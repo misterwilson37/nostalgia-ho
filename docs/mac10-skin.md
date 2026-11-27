@@ -135,6 +135,14 @@ window says "You were destroyed immediately." (p. 11). The four left for Jake we
 - **Zoom's keys** (p. 37): the manual says Zoom In ⌘-, Zoom Out ⌘+, the reverse of every later Mac program; the skin keeps the later
   keys (Jake: the manual most likely has them crossed).
 
+## The manual on the site
+
+The 1.0 manual itself is in the Help menu for 1.0 games (`assets/manuals/1.0/`, English only; `HOMANUALS['10']` in `js/help.js`). It is
+Jake's own copy, bought from PC Games Vault (pcgamesvault.com) and scanned by him at 300 dpi; the text is the transcription that came
+with the scans, the figures cut from the 300 dpi pages (`tools/manuals/import-1.0.py <scans> <bundle>`, then
+`python3 tools/manuals/build-manuals.py 1.0`). The 1.0 rules' hover help (`HOHELP_RULES['10']`, what the Help Window shows) quotes it
+for the Budget, Tech Spending and Planet Windows and for moving fleets; the rest is 1.2's.
+
 ## Not built
 
 - **The Fleet Window** (named on p. 7, never shown).
