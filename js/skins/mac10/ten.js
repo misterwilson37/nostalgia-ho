@@ -133,6 +133,8 @@ window.HOMAC10_BUILD = (K) => {
     const chg = p.chg || {};
     q.text(`ΔMoney : ${money(chg.money || 0)}`, 9, 74);
     q.text(`ΔMetal:  ${nice(chg.metal || 0)}`, 9, 83);
+    // (a later ruleset's interest, 2.0 on: the remake's own line; 1.0 paid none)
+    if (!H().rules(g).noInterest && p.lastInterest) q.text(`Interest:  ${money(p.lastInterest)}`, 9, 98);
     // the bars
     q.text('0', x0 + 1, 12); q.text(SOME ? 'some' : 'all', 0, 12, K.G9, { center: x0 + L / 2 }); q.text('100', 0, 12, K.G9, { right: x0 + L });
     q.hline(x0, 265, 16); q.vline(x0, 16, HT);
@@ -613,7 +615,7 @@ window.HOMAC10_BUILD = (K) => {
     setTimeout(() => name.focus(), 0);
   }
   const battleWindow0 = window.HOMAC12 && window.HOMAC12.battleWindow;
-  const window0 = window.HOMAC12 && window.HOMAC12.window, panel0 = window.HOMAC12 && window.HOMAC12.panel;
+  const window0 = window.HOMAC12 && window.HOMAC12.window, panel0 = window.HOMAC12 && window.HOMAC12.panel, youWon0 = window.HOMAC12 && window.HOMAC12.youWonLayout;
   function windows10(name, ...x) {
     if (G() && en()) {
       if (name === 'build' && build10(x[0])) return true;
@@ -621,6 +623,38 @@ window.HOMAC10_BUILD = (K) => {
       if ((name === 'split' || name === 'group' || name === 'organize') && G()) { const f = name === 'split' ? x[0] : (K.selFleet() && K.selFleet().star === x[0] ? K.selFleet() : G().fleets.find(f => f.owner === ME() && f.star === x[0] && f.to == null && !f.sat)); if (f && organize10(f)) return true; }
     }
     return window0 ? window0(name, ...x) : false;
+  }
+
+  // ---------- the alerts (pp. 38-40) ----------
+  // An alert in 1.0's dialog frame (pp. 21-37): the words in Chicago, OK the default button. "Announce Events: Will inform you with dialogs
+  // about the most important events (besides battles) that occurred during turn update, like technology advances, new planets, and things
+  // like that" (p. 39): with it on, those reports come as these alerts, the rest only in the Report Window (1.0 had no report bubble: 1.2's).
+  // You Won and You Lost (later rulesets: 1.0 named no winner) come the same way. The alert's size and its lack of an icon are the remake's.
+  function alert10(text, done) {
+    const a = A(), el = a.el, W = 340;
+    const p = el('p', { style: `position:absolute;left:14px;top:12px;width:${W - 28}px;margin:0;font:15px/16px 'Mac Chicago 12', Chicago, sans-serif;color:#000;white-space:normal` });
+    p.append(a.degText(text)); p.setAttribute('translate', 'no');
+    const lines = Math.max(1, Math.ceil(text.length / 38)), Hh = 12 + 16 * lines + 46;
+    const ok = button('OK', [Hh - 32, W - 80, Hh - 13, W - 22], () => { a.closeModal(); if (done) done(); }, { def: true });
+    a.modal('', K.dlog20(W, Hh, ok, p), { cls: 'mac12 dl20w mac10dlg', label: text.slice(0, 60) });
+    setTimeout(() => ok.focus(), 0);
+    return true;
+  }
+  const important = (m) => !!(m.tech || m.big || /colonized|new colony|eliminated|won the game|has just become a profitable colony|destroyed your colony|supernova|has gone nova/i.test(String(m.text || '')));
+  const afterMsg0 = window.HOMAC12 && window.HOMAC12.afterMsg;
+  function afterMsg10(box, ctx) {
+    if (afterMsg0) afterMsg0(box, ctx);
+    const on = K.own() && en() && document.documentElement.classList.contains('mac10lay');
+    const card = box && box.querySelector('.card:not(.end):not(.waiting)'), m = ctx && ctx.inbox && ctx.inbox[ctx.idx];
+    // (the message area takes no room and no clicks while a report is passed by: html.mac10lay #msg.m10wait)
+    if (box) box.classList.toggle('m10wait', !!(on && card && m));
+    if (!on || !card || !m || card.dataset.m10) return;
+    card.dataset.m10 = '1';
+    const next = () => { if (card.isConnected) card.click(); };
+    const go = () => { if (important(m) && !m.battle) alert10(H().say(G(), m.text), next); else next(); };
+    // (a battle this report announces opens first, with Always Review Battles on: wait for it to close)
+    const wait = () => { if (document.querySelector('.scrim')) setTimeout(wait, 150); else go(); };
+    setTimeout(wait, 60);
   }
 
   // ---------- the menus ----------
@@ -692,6 +726,10 @@ window.HOMAC10_BUILD = (K) => {
     // Ships there. (English only, as the windows: in another language the 1.2 skin's)
     starDbl(s) { if (!en() || !K.own()) return false; A().UI.sel = s; if (closed.has('planet') || hideAll) { closed.delete('planet'); hideAll = false; saveClosed(); } redraw(); return true; },
     window: windows10,
+    afterMsg: afterMsg10,
+    showMsgsPref: true, // (Announce Events off: the reports go only to the Report Window, as the page does for a version with that option)
+    quietNext: true, // (no "next message" click: 1.0's reports went by unseen, into the Report Window)
+    youWonLayout(kind, Y, done) { if (K.own() && en() && G()) return alert10(Y.text, done); const f = window.HOMAC12 && youWon0; return f ? f(kind, Y, done) : false; },
     // an ally's star (a later ruleset's alliances; 1.0 had none): a white ring over the picture, the remake's own (tools/skins/mac10_icons.py)
     allyAt: ({ x, y, view }) => (view.s / 2 >= 17 ? { x: Math.round(x - 14), y: Math.round(y - 21), w: 28, h: 8, small: false } : null),
     allyPic: () => (PIC.halo.complete && PIC.halo.naturalWidth ? PIC.halo : null),
