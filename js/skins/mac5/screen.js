@@ -1214,8 +1214,39 @@ function armWindow() {
   a.modal(TL('Armageddon'), body, { cls: 'm5dlg m5armwin' });
   return true;
 }
+// ---------- Radical Research (PPob 153; shot 055) ----------
+// FUN_1005f280: the four programs of the hand (player +0x1118, a mask: listed by number, lowest first, so the remake's hand is sorted here;
+// the Palm and iOS, which share its cards, are not read for this), each a bevel button 52 x 52 at (31, 43 + 60.x n) with PICT 9010, its
+// name at (126, 62 + 59 n); "Don’t Cancel Any Programs" at (24, 298), picked on opening; a line at (73, 288); OK (344, 333). A click on a
+// button picks it (radio group 10) and plays sound 7001; the button picked shows PICT 9011 (shot 055: the first). OK cancels the program
+// picked; nothing else is said.
+function radWindow() {
+  const a = A(), g = a.G, RH = g && H().rules(g).radicalHand; if (!RH || !RH.words) return false;
+  const cards = RH.cards(g, a.me()).slice().sort((x, y) => x.id - y.id).slice(0, 4); if (cards.length < 4) return false;
+  let pick = -1;
+  const body = elx('div', 'm5build m5rad'); body.style.width = U(428); body.style.height = U(369);
+  body.append(at(elx('span', 'm5boxtxt', TL('You may cancel one research program:')), 11, 10, 278, 18), at(elx('div', 'm5sepl'), 73, 288, 300, 3));
+  const Y = [8, 69, 129, 190], btns = [];
+  const keep = elx('label', 'm5chk m5radkeep'); const kr = document.createElement('input'); kr.type = 'radio'; kr.name = 'm5rad'; kr.checked = true;
+  keep.append(kr, document.createTextNode(TL('Don’t Cancel Any Programs'))); at(keep, 24, 298, 392, 18);
+  const paint = () => { btns.forEach((b, i) => { b.classList.toggle('on', i === pick); b.firstChild.src = 'assets/sprites/m' + (i === pick ? 9011 : 9010) + '.png'; b.setAttribute('aria-pressed', String(i === pick)); }); kr.checked = pick < 0; };
+  cards.forEach((c, i) => {
+    const b = at(elx('button', 'm5rbev'), 31, 35 + Y[i], 52, 52); b.type = 'button'; const im = document.createElement('img'); im.alt = ''; b.append(im);
+    const name = H().say(g, c.text); b.setAttribute('aria-label', name);
+    b.addEventListener('click', () => { pick = i; a.Sound.play(7001); paint(); });
+    btns.push(b); body.append(b, at(elx('span', 'm5radname', name), 126, 62 + [0, 59, 118, 177][i], 276, 20));
+  });
+  kr.addEventListener('change', () => { if (kr.checked) { pick = -1; a.Sound.play(7001); paint(); } });
+  const ok = at(elx('button', 'm5btn def', TL('OK')), 344, 333, 69, 20); ok.type = 'button';
+  ok.addEventListener('click', () => { a.closeModal(); if (pick >= 0) { RH.discard(g, a.me(), cards[pick].id); a.save(); } });
+  body.append(keep, ok); paint();
+  const w = a.modal(TL('Radical Research'), body, { cls: 'm5dlg m5radwin', label: 'Radical Research' });
+  // (its default button and its cancel button are both OK, 900: Return and Escape answer OK as the window stands)
+  w.addEventListener('keydown', (e) => { if (e.key === 'Enter' || e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); ok.click(); } });
+  return true;
+}
 const prevWindow = T.window;
-T.window = (name, ...args) => { if (mapOn() && ['dip', 'surrender', 'chat', 'give', 'prefs'].includes(name)) setTimeout(() => dress(name)); if (mapOn() && name === 'ranks' && rankWindow()) return true; if (mapOn() && name === 'armageddon' && armWindow()) return true; if (mapOn() && name === 'build' && buildWindow(args[0])) return true; if (mapOn() && name === 'types' && H().rules(A().G).flagScrapDesign && scrapWindow()) return true; if (mapOn() && name === 'fleets' && fleetsWindow()) return true; if (mapOn() && name === 'group' && groupWindow(args[0])) return true; if (mapOn() && name === 'stars' && starsWindow()) return true; return prevWindow ? prevWindow(name, ...args) : false; };
+T.window = (name, ...args) => { if (mapOn() && ['dip', 'surrender', 'chat', 'give', 'prefs'].includes(name)) setTimeout(() => dress(name)); if (mapOn() && name === 'ranks' && rankWindow()) return true; if (mapOn() && name === 'armageddon' && armWindow()) return true; if (mapOn() && name === 'radical' && radWindow()) return true; if (mapOn() && name === 'build' && buildWindow(args[0])) return true; if (mapOn() && name === 'types' && H().rules(A().G).flagScrapDesign && scrapWindow()) return true; if (mapOn() && name === 'fleets' && fleetsWindow()) return true; if (mapOn() && name === 'group' && groupWindow(args[0])) return true; if (mapOn() && name === 'stars' && starsWindow()) return true; return prevWindow ? prevWindow(name, ...args) : false; };
 const line = (cls, text) => { const e = document.createElement('div'); e.className = cls; e.textContent = text; return e; };
 const span2 = (cls, text) => { const e = document.createElement('span'); e.className = cls; e.textContent = text; return e; };
 // the terraform / mine gauge at the box's left (FUN_100933f0, to read): green above for terraforming, blue below for mining, the red

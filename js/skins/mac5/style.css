@@ -459,3 +459,12 @@ html.m5win .m5boxtxt { font: bold calc(12 * var(--u)) / calc(16 * var(--u)) Char
 html.m5win .win.m5behind > .wtitle { color: #8c8c8c; }
 html.m5win .win.m5behind button { color: #8c8c8c !important; }
 html.m5win .win.m5boxwin:focus { outline: 0; }
+/* Radical Research (PPob 153; shot 055): the bevel buttons, the one picked pressed in */
+html.m5win .m5sepl { border-top: var(--u) solid #888; border-bottom: var(--u) solid #fff; height: 0 !important; }
+html.m5win .m5rbev { padding: 0 !important; min-width: 0; display: flex; align-items: center; justify-content: center; border: var(--u) solid #444 !important; border-radius: 0 !important; background: #ccc !important;
+  box-shadow: inset var(--u) var(--u) 0 #fff, inset calc(2 * var(--u)) calc(2 * var(--u)) 0 #eee, inset calc(-1 * var(--u)) calc(-1 * var(--u)) 0 #777, inset calc(-2 * var(--u)) calc(-2 * var(--u)) 0 #999 !important; }
+html.m5win .m5rbev.on { background: #888 !important; box-shadow: inset var(--u) var(--u) 0 #555, inset calc(-1 * var(--u)) calc(-1 * var(--u)) 0 #aaa !important; }
+html.m5win .m5rbev img { width: calc(40 * var(--u)); height: calc(40 * var(--u)); image-rendering: pixelated; }
+html.m5win .m5radkeep { font: bold calc(12 * var(--u)) / 1 Charcoal, Chicago, "Lucida Grande", Geneva, sans-serif; }
+html.m5win .m5radname { font: calc(13 * var(--u)) / calc(20 * var(--u)) Geneva, Verdana, sans-serif; overflow: hidden; white-space: normal; } /* (Txtr 200, the application font 13; the pane 20 high cuts a second line, as shot 055's "...without development") */
+html.m5win .m5rbev:focus { outline: 0; }
