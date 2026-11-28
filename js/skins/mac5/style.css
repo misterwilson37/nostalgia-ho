@@ -395,3 +395,43 @@ html.m5fam #titlescreen .m5squit { left: 124px; top: 350px; width: 69px; }
 html.m5fam #titlescreen .tsplash.m5start .wbody { display: block !important; overflow: hidden; }
 html.m5fam #titlescreen .tsplash.m5start .wbody canvas { position: absolute; left: 0; top: 0; margin: 0 !important; max-width: none; }
 html.m5fam #titlescreen .tbtns > #tcont { display: none !important; }
+/* New Single Player Game (PPob 233), while the edition is 5.0.5's */
+html.m5win .win.m5ngwin { width: calc(449 * var(--u) + 34 * var(--u)) !important; }
+html.m5win form.newgame .m5ngdeco, html.m5win form.newgame .m5ngcancel { display: none; }
+html.m5win form.newgame.m5ng { position: relative; padding-top: calc(406 * var(--u)) !important; }
+html.m5win form.newgame.m5ng .m5ngdeco { display: block; position: absolute; left: 0; top: 0; width: calc(449 * var(--u)); height: calc(406 * var(--u)); pointer-events: none; }
+html.m5win form.newgame.m5ng .m5ngdeco > * { position: absolute; }
+html.m5win form.newgame.m5ng .m5ngmap { background: #000; border: var(--u) solid #444; box-sizing: border-box; }
+html.m5win form.newgame.m5ng .m5ngcancel { display: block; position: absolute; }
+html.m5win form.newgame.m5ng .group { position: static !important; padding: 0 !important; margin: 0 !important; border: 0 !important; background: none !important; }
+html.m5win form.newgame.m5ng label[data-m5] { position: absolute !important; margin: 0 !important; padding: 0 !important; display: grid !important; align-items: center; column-gap: calc(22 * var(--u)); font-size: 0 !important; }
+html.m5win form.newgame.m5ng label[data-m5]::before { content: attr(data-m5); text-align: right; font: bold calc(9 * var(--u)) / 1 Geneva, "Lucida Grande", Verdana, sans-serif; color: #000; }
+html.m5win form.newgame.m5ng label[data-m5] > span:first-child:not(:only-child) { display: none; }
+html.m5win form.newgame.m5ng label[data-m5] select, html.m5win form.newgame.m5ng label[data-m5] input { font-size: calc(9 * var(--u)) !important; margin: 0 !important; height: calc(17 * var(--u)); min-height: 0; box-sizing: border-box; }
+html.m5win form.newgame.m5ng label[data-m5] output { font: calc(9 * var(--u)) / 1 Geneva, "Lucida Grande", Verdana, sans-serif !important; }
+html.m5win form.newgame.m5ng .m5f-galaxy { left: calc(18 * var(--u)); top: calc(3 * var(--u)); grid-template-columns: calc(100 * var(--u)) calc(120 * var(--u)); }
+html.m5win form.newgame.m5ng .m5f-galaxy input { height: calc(23 * var(--u)) !important; }
+html.m5win form.newgame.m5ng .m5f-start { left: calc(18 * var(--u)); top: calc(51 * var(--u)); grid-template-columns: calc(100 * var(--u)) calc(140 * var(--u)); }
+html.m5win form.newgame.m5ng .m5f-computers { left: calc(18 * var(--u)); top: calc(93 * var(--u)); grid-template-columns: calc(100 * var(--u)) calc(80 * var(--u)); }
+html.m5win form.newgame.m5ng .m5f-o_iq { left: calc(243 * var(--u)); top: calc(93 * var(--u)); grid-template-columns: calc(30 * var(--u)) calc(100 * var(--u)) calc(30 * var(--u)); column-gap: calc(3 * var(--u)); }
+html.m5win form.newgame.m5ng .m5f-o_iq input { order: 2; width: calc(100 * var(--u)); } html.m5win form.newgame.m5ng .m5f-o_iq output { order: 1; }
+html.m5win form.newgame.m5ng .m5f-o_cstart { left: calc(18 * var(--u)); top: calc(124 * var(--u)); grid-template-columns: calc(100 * var(--u)) calc(140 * var(--u)); }
+html.m5win form.newgame.m5ng .m5f-buddies { position: absolute !important; left: calc(310 * var(--u)); top: calc(133 * var(--u)); font-size: calc(9 * var(--u)); }
+html.m5win form.newgame.m5ng .buddyrow { position: static !important; }
+html.m5win form.newgame.m5ng .m5f-o_shape { left: calc(166 * var(--u)); top: calc(174 * var(--u)); grid-template-columns: calc(72 * var(--u)) calc(120 * var(--u)); }
+html.m5win form.newgame.m5ng .m5f-o_size { left: calc(166 * var(--u)); top: calc(201 * var(--u)); grid-template-columns: calc(72 * var(--u)) calc(150 * var(--u)); }
+html.m5win form.newgame.m5ng .m5f-o_density { left: calc(166 * var(--u)); top: calc(250 * var(--u)); grid-template-columns: calc(72 * var(--u)) calc(150 * var(--u)); }
+html.m5win form.newgame.m5ng .m5f-o_size output, html.m5win form.newgame.m5ng .m5f-o_density output { display: none; }
+html.m5win form.newgame.m5ng .m5f-o_years { left: calc(18 * var(--u)); top: calc(320 * var(--u)); grid-template-columns: calc(100 * var(--u)) calc(100 * var(--u)); }
+html.m5win form.newgame.m5ng .m5f-rating { position: absolute; left: calc(18 * var(--u)); top: calc(365 * var(--u)); font: bold calc(9 * var(--u)) / 1 Geneva, "Lucida Grande", Verdana, sans-serif; }
+html.m5win form.newgame.m5ng .ngtop { position: absolute; left: calc(359 * var(--u)); top: calc(362 * var(--u)); margin: 0 !important; }
+html.m5win form.newgame.m5ng .ngtop button.ngcreate { width: calc(69 * var(--u)); height: calc(20 * var(--u)); padding: 0 !important; font-size: 0 !important; }
+html.m5win form.newgame.m5ng .ngtop button.ngcreate::before { content: attr(data-m5); font: bold calc(12 * var(--u)) / 1 Charcoal, Chicago, "Lucida Grande", Geneva, sans-serif; }
+html.m5win form.newgame.m5ng .m5ngdeco .m5t { font: bold calc(9 * var(--u)) / calc(14 * var(--u)) Geneva, "Lucida Grande", Verdana, sans-serif !important; color: #000; white-space: nowrap; }
+html.m5win form.newgame.m5ng .m5f-rating { display: flex; gap: calc(6 * var(--u)); align-items: baseline; font-size: 0 !important; }
+html.m5win form.newgame.m5ng .m5f-rating::before { content: attr(data-m5); font: bold calc(9 * var(--u)) / 1 Geneva, "Lucida Grande", Verdana, sans-serif; }
+html.m5win form.newgame.m5ng .m5f-rating > span:first-child { display: none; }
+html.m5win form.newgame.m5ng .m5f-rating b, html.m5win form.newgame.m5ng .m5f-rating output { font: bold calc(9 * var(--u)) / 1 Geneva, "Lucida Grande", Verdana, sans-serif !important; }
+html.m5win form.newgame.m5ng .m5f-buddies { font-size: 0 !important; display: flex; align-items: center; gap: calc(4 * var(--u)); }
+html.m5win form.newgame.m5ng .m5f-buddies::after { content: attr(data-m5b); font: calc(9 * var(--u)) / 1 Geneva, "Lucida Grande", Verdana, sans-serif; }
+html.m5win form.newgame.m5ng .m5f-buddies > span { display: none; }

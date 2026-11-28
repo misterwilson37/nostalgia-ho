@@ -44,6 +44,7 @@ new MutationObserver(() => {
   const w = document.querySelector('.scrim .win'); if (w && M5ON() && !w.classList.contains('m5dlg') && w.querySelector('.wbody > .prefs')) dress('prefs');
   if (w && M5ON() && !w.classList.contains('m5dlg') && w.querySelector('form.autoplay505')) dress('auto');
   if (w && M5ON() && !w.classList.contains('m5battle') && w.querySelector('canvas.bcv')) dressBattle(w);
+  if (w && de.classList.contains('m5win') && w.querySelector('form.newgame input[name=galaxy]') && !w.querySelector('form.newgame[data-m5]')) dress('newgame');
 }).observe(document.body, { childList: true });
 T.m5 = M5;
 const M5ON = () => de.classList.contains('m5win') && !!(A() && A().G);
@@ -1062,6 +1063,28 @@ function dress(name) {
     const ct = [...fs.querySelectorAll(':scope > label')].find(l => l.querySelector('input[name=every]'));
     if (ct) { put(ct, 14, 249, 380, 44); const z = elx('span', 'm5z0', '0'), t = elx('span', 'm5z10', '10'); ct.append(z, t); } // (the page's figure already says "4 Seconds")
     put(f.querySelector(':scope > .btns'), 276, 323, 155, 22);
+  }
+  // New Single Player Game (PPob 233, shots 002-004): while the edition is 5.0.5's, its fields at the layout's places in the window's 449 x 406,
+  // in its words ("Galaxy Name:", "Home System:", "Bad Guys:", "IQ:", "Shape:", "Size:", "Density:", "Years Per Turn:", "Game Difficulty
+  // Rating:"), the four headings with their rules, Cancel and Create; the remake's own choices (your name and hat, the people at this
+  // computer, the options, the version, edition and skin) under it. The sample map (LHoSampleMapView, 120 x 120) is a black box for now.
+  if (name === 'newgame') {
+    const f = w.querySelector('form.newgame'); if (!f || f.dataset.m5) return; f.dataset.m5 = '1';
+    const ttl = w.querySelector('.wtitle span'); if (ttl) ttl.textContent = TL('New Single Player Game');
+    const words = { galaxy: 'Galaxy Name:', start: 'Home System:', computers: 'Bad Guys:', o_iq: 'IQ:', o_cstart: 'Home System:', o_shape: 'Shape:', o_size: 'Size:', o_density: 'Density:', o_years: 'Years Per Turn:' };
+    for (const k in words) { const c = f.querySelector(`[name="${k}"]`), l = c && c.closest('label'); if (l) { l.dataset.m5 = TL(words[k]); l.classList.add('m5f-' + k); } }
+    const bud = f.querySelector('input[name=buddies]'); if (bud) { const l = bud.closest('label'); l.classList.add('m5f-buddies'); l.dataset.m5b = TL('Best Buddies'); }
+    const rt = f.querySelector('.rating'); if (rt) { rt.classList.add('m5f-rating'); rt.dataset.m5 = TL('Game Difficulty Rating:'); }
+    const deco = elx('div', 'm5ngdeco'); deco.setAttribute('aria-hidden', 'true');
+    [['Player Information', 12, 28, 112, 37, 320], ['Computer Players', 12, 74, 106, 83, 326], ['Galaxy', 12, 150, 51, 159, 381], ['Details', 12, 293, 51, 302, 381]].forEach(([t, x, y, lx, ly, lw]) => {
+      deco.append(at(elx('span', 'm5t b', TL(t)), x, y, null, 14), at(elx('i', 'm5sepl'), lx, ly, lw, 3)); });
+    deco.append(at(elx('i', 'm5ngmap'), 57, 171, 120, 120));
+    [['Small', 261 - 15, 222], ['Large', 375, 222], ['Dense', 248, 271], ['Sparse', 374, 271]].forEach(([t, x, y]) => deco.append(at(elx('span', 'm5t b', TL(t)), x, y, 50, 14)));
+    const cancel = at(elx('button', 'm5btn m5ngcancel', TL('Cancel')), 272, 362, 69, 20); cancel.type = 'button'; cancel.addEventListener('click', () => A().closeModal());
+    f.prepend(deco, cancel);
+    const create = f.querySelector('button.ngcreate'); if (create) create.dataset.m5 = TL('Create');
+    const sync = () => { const r = f.querySelector('select[name=rules]'); const on = !r || r.value === 'original'; f.classList.toggle('m5ng', on); w.classList.toggle('m5ngwin', on); };
+    const r = f.querySelector('select[name=rules]'); if (r) r.addEventListener('change', () => setTimeout(sync)); f.addEventListener('change', () => setTimeout(sync)); sync();
   }
   // Preferences (PPob 139, shot 012): the program's part in its 429 x 300 at the layout's places; the remake's own options stay under the
   // line, as they are (no 5.0.5 window has them)
