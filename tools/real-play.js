@@ -17,6 +17,8 @@ const ROOT = path.join(__dirname, '..');
 const SCRATCH = '/tmp/claude-0/-home-user/f4e25d25-7ae4-5644-8ddc-00cda7d3e23b/scratchpad/realplay';
 const OUT0 = opt('out', path.join(SCRATCH, 'run-' + new Date().toISOString().replace(/[:.]/g, '-').slice(0, 19)));
 const OS = opt('os', ''), BROWSER = opt('browser', 'chromium'), JOBS = +opt('jobs', 3), PORT = +opt('port', 8741), STRICT = flag('strict'), THOROUGH = flag('thorough'), TURNS = +opt('turns', 5), RUN_TIMEOUT = +opt('timeout', 240) * 1000;
+// --url: play a copy served elsewhere (another checkout, another branch) instead of serving this one (it had been listed but not read: the page always came from here)
+const BASE = (opt('url', '') || `http://localhost:${PORT}/`).replace(/\/?$/, '/');
 // the zoom-out key: the DOS program's -, the Windows program's Ctrl+- (WINHO's menu; the skin takes only the look's own keys)
 const ZOOM_OUT = OS === 'win31' ? 'Control+-' : '-';
 
@@ -98,7 +100,7 @@ const PAGE_HELPERS = () => {
     bounds(sel) { const out = []; for (const e of document.querySelectorAll(sel)) { if (!H.vis(e)) continue; const r = e.getBoundingClientRect(), pos = getComputedStyle(e).position, fixedish = pos === 'fixed' || pos === 'absolute' || pos === 'sticky'; if (r.right > innerWidth + 4 || r.left < -4 || (fixedish && (r.bottom > innerHeight + 4 || r.top < -4))) out.push(H.desc(e).slice(0, 40) + ' at ' + Math.round(r.left) + ',' + Math.round(r.top) + ' ' + Math.round(r.width) + 'x' + Math.round(r.height) + ' in ' + innerWidth + 'x' + innerHeight); } return [...new Set(out)].slice(0, 4); },
     hscroll() { const d = document.documentElement, b = document.body; return Math.max(d.scrollWidth, b.scrollWidth) > innerWidth + 1 ? 'page scrolls horizontally: scrollWidth ' + Math.max(d.scrollWidth, b.scrollWidth) + ' > ' + innerWidth : ''; },
     snap() { const a = window.HOAPI, G = a && a.G; if (!G) return null; const p = a.me(); const mine = G.stars.filter(s => s.owner === a.ME);
-      return JSON.stringify({ b: p.budget, t: p.talloc, sv: Math.round(p.savings), m: Math.round(p.metal), q: mine.map(s => (s.queue || []).map(i => i.n || 1)), f: G.fleets.filter(f => f.owner === a.ME).map(f => [f.id, f.star, f.dest, f.to, JSON.stringify(f.ships), (f.path || []).join('.')]), turn: G.turn }); },
+      return JSON.stringify({ b: p.budget, t: p.talloc, sv: Math.round(p.savings), m: Math.round(p.metal), q: mine.map(s => (s.queue || []).map(i => i.n || 1)), c: mine.map(s => [s.ship, s.terra]) /* (a colony's own bars: Mac 1.0's Trrfmg, Mining and Ships; they had read as "changed nothing") */, f: G.fleets.filter(f => f.owner === a.ME).map(f => [f.id, f.star, f.dest, f.to, JSON.stringify(f.ships), (f.path || []).join('.')]), turn: G.turn }); },
   };
 };
 
@@ -116,6 +118,9 @@ async function playRun(browser, job, outDir, idx) {
   await page.addInitScript(() => { try { localStorage.clear(); for (const k of ['rules.claude', 'rules.gemini', 'skins.cozy', 'skins.gemini']) localStorage.setItem('ho5.homage.hide.' + k, '1'); } catch (e) {} });
   await page.addInitScript(PAGE_HELPERS);
   let cdp = null; if (job.touch && BROWSER === 'chromium') cdp = await ctx.newCDPSession(page);
+  // (a touch goes in the screen's pixels: where the page is wider than the phone and shown zoomed out (the older Mac skins at 390 wide lay out
+  // 401), a point in the page's pixels is scaled by the page's zoom first; unscaled, the touch landed 10 pixels low, a bar row below the one aimed at)
+  const tp = async (pts) => { const v = await page.evaluate(() => { const q = window.visualViewport; return q ? [q.scale, q.offsetLeft, q.offsetTop] : [1, 0, 0]; }); return pts.map(p => p && [(p[0] - v[1]) * v[0], (p[1] - v[2]) * v[0]]); };
   let stepName = 'boot';
   const fail = (m) => { R.fails.push(`[${stepName}] ${m}`); }, warn = (m) => { R.warns.push(`[${stepName}] ${m}`); }, note = (m) => R.notes.push(m);
   let nshot = 0;
@@ -123,10 +128,10 @@ async function playRun(browser, job, outDir, idx) {
   const ev = (fn, a) => page.evaluate(fn, a);
   // ---- pointer ----
   const ptr = {
-    async tap(x, y) { if (cdp) { await cdp.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [{ x, y }] }); await sleep(40); await cdp.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] }); } else { await page.mouse.move(x, y); await page.mouse.down(); await sleep(30); await page.mouse.up(); } },
-    async drag(pts, hold) { // pts: [[x,y],...]: down at the first, move through, up at the last
-      if (cdp) { const t = (type, p) => cdp.send('Input.dispatchTouchEvent', { type, touchPoints: type === 'touchEnd' ? [] : [{ x: p[0], y: p[1] }] }); await t('touchStart', pts[0]); for (const p of pts.slice(1)) { await t('touchMove', p); await sleep(25); } if (hold) await sleep(hold); await t('touchEnd', pts[pts.length - 1]); }
-      else { await page.mouse.move(pts[0][0], pts[0][1]); await page.mouse.down(); for (const p of pts.slice(1)) { await page.mouse.move(p[0], p[1]); await sleep(15); } if (hold) await sleep(hold); await page.mouse.up(); }
+    async tap(x, y) { if (cdp) { [[x, y]] = await tp([[x, y]]); await cdp.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [{ x, y }] }); await sleep(40); await cdp.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] }); } else { await page.mouse.move(x, y); await page.mouse.down(); await sleep(30); await page.mouse.up(); } },
+    async drag(pts, hold, mid) { // pts: [[x,y],...]: down at the first, move through, up at the last; mid(): called before letting go
+      if (cdp) { pts = await tp(pts); const t = (type, p) => cdp.send('Input.dispatchTouchEvent', { type, touchPoints: type === 'touchEnd' ? [] : [{ x: p[0], y: p[1] }] }); await t('touchStart', pts[0]); for (const p of pts.slice(1)) { await t('touchMove', p); await sleep(25); } if (hold) await sleep(hold); if (mid) await mid(); await t('touchEnd', pts[pts.length - 1]); }
+      else { await page.mouse.move(pts[0][0], pts[0][1]); await page.mouse.down(); for (const p of pts.slice(1)) { await page.mouse.move(p[0], p[1]); await sleep(15); } if (hold) await sleep(hold); if (mid) await mid(); await page.mouse.up(); }
     },
     async dbl(x, y) { if (cdp) { await this.tap(x, y); await sleep(90); await this.tap(x, y); } else { await page.mouse.dblclick(x, y); } },
   };
@@ -211,7 +216,7 @@ async function playRun(browser, job, outDir, idx) {
   try {
     // ============ 1. boot, title, new game ============
     await step('boot', async () => {
-      await page.goto(`http://localhost:${PORT}/?skin=${job.skin}`); await sleep(500); await page.waitForSelector('#tnew', { state: 'visible', timeout: 12000 }).catch(() => {}); await sleep(400);
+      await page.goto(`${BASE}?skin=${job.skin}`); await sleep(500); await page.waitForSelector('#tnew', { state: 'visible', timeout: 12000 }).catch(() => {}); await sleep(400);
       if (!await page.locator('#tnew').isVisible().catch(() => false)) { fail('the title screen has no visible New game button'); await shot('title'); }
       if (job.w < job.h && job.w <= 500) { if (await rotateNotice()) { note('rotate notice shown'); await shot('rotate-notice', true); } }
       await checkText('title', '#title, #tframe, body > *:not(script)');
@@ -305,13 +310,19 @@ async function playRun(browser, job, outDir, idx) {
       for (let i = 0; i < n; i++) {
         const t = await G((i) => { const tr = [...document.querySelectorAll('#panel .track')].filter(window.__rp.vis).filter(window.__rp.front)[i]; if (!tr) return null; tr.setAttribute('data-rp-bar', '1'); const fl = tr.querySelector('.fill'); const r = tr.getBoundingClientRect(), f = fl ? fl.getBoundingClientRect() : null; const vert = r.height > r.width * 1.5; return { vert, frac: f ? (vert ? f.height / r.height : f.width / r.width) : 0.5, tech: !!tr.closest('.tbar, .tech12, [class*=tech]') || !!(tr.parentElement && tr.parentElement.classList.contains('tbar')), label: ((tr.parentElement.querySelector('.blabel') || {}).textContent || '').trim() }; }, i);
         if (!t) continue;
-        const a = await aim('[data-rp-bar]', { what: `bar "${t.label}"`, soft: false }); await G(() => document.querySelectorAll('[data-rp-bar]').forEach(e => e.removeAttribute('data-rp-bar')));
-        if (!a) continue;
+        const a = await aim('[data-rp-bar]', { what: `bar "${t.label}"`, soft: false });
+        // (the dragged bar's own fill, read while the finger is still down: it must follow the finger then, not only once let go; the DOS skin
+        // drew the Tech bar moving while Savings was dragged, Jake 28 Nov 2026)
+        const fillNow = () => G(() => { const tr = document.querySelector('[data-rp-bar]'), f = tr && tr.querySelector('.fill'); if (!f) return null; const r = tr.getBoundingClientRect(), q = f.getBoundingClientRect(); return r.height > r.width * 1.5 ? q.height / r.height : q.width / r.width; });
+        const f0 = a ? await fillNow() : null; let fMid = null;
+        if (!a) { await G(() => document.querySelectorAll('[data-rp-bar]').forEach(e => e.removeAttribute('data-rp-bar'))); continue; }
         const half = (t.vert ? a.h : a.w) / 2, c = [a.x, a.y], along = (f) => t.vert ? [c[0], c[1] + half - (f * 2 * half)] : [c[0] - half + f * 2 * half, c[1]]; // (a vertical bar grows upwards)
         const from = Math.max(0.05, Math.min(0.95, t.frac)), to = t.frac < 0.5 ? 0.85 : 0.15, s0 = await state();
         const over = t.vert ? [c[0], c[1] - half - 40] : [c[0] + half + 40, c[1]], under = t.vert ? [c[0], c[1] + half + 40] : [c[0] - half - 40, c[1]];
-        await ptr.drag([along(from), ...lerp(along(from), along(to), 5).slice(1), over, under, along(to)]); await sleep(120);
+        await ptr.drag([along(from), ...lerp(along(from), along(to), 5).slice(1), over, under, along(to)], 60, async () => { fMid = await fillNow(); }); await sleep(120);
+        await G(() => document.querySelectorAll('[data-rp-bar]').forEach(e => e.removeAttribute('data-rp-bar')));
         const s1 = await state(); if (s1 !== s0) moved++; else { same++; warn(`dragging bar "${t.label}" changed nothing (it may be locked)`); }
+        if (s1 !== s0 && f0 != null && fMid != null && Math.abs(fMid - to) > 0.15) warn(`dragging bar "${t.label}": while held at ${Math.round(to * 100)}% along, its fill showed ${Math.round(fMid * 100)}% (another bar's value?)`);
         await G(() => { const s = HOAPI.G.stars.find(s => s.owner === HOAPI.ME); if (s && !HOAPI.UI.sel) { HOAPI.UI.sel = s.id; HOAPI.renderPanel(); } });
         if (R.fails.length && /pageerror|console/.test([...errs].join())) break;
       }
@@ -444,9 +455,9 @@ async function playRun(browser, job, outDir, idx) {
       if (!tgt) { fail('every star in reach is off-screen or covered by the interface: ' + cand.slice(0, 4).join(',')); await shot('no-target'); return; }
       await shot('fleet-before-drag');
       await G(() => { window.__pe = []; const m = document.getElementById('map'); for (const t of ['pointerdown','pointermove','pointerup','pointercancel']) m.addEventListener(t, (e) => { if (window.__pe.length < 12 || t !== 'pointermove') window.__pe.push([t, e.pointerType, e.isTrusted, Math.round(e.offsetX), Math.round(e.offsetY)].join(' ')); }, true); });
-      const pts = [[src.x, src.y], [src.x + (tgt.x - src.x) * 0.05, src.y + (tgt.y - src.y) * 0.05 - 6], ...lerp([src.x, src.y], [tgt.x, tgt.y], 14).slice(1)];
+      let pts = [[src.x, src.y], [src.x + (tgt.x - src.x) * 0.05, src.y + (tgt.y - src.y) * 0.05 - 6], ...lerp([src.x, src.y], [tgt.x, tgt.y], 14).slice(1)];
       // mid-drag screenshot: down and move, look, then drop
-      if (cdp) { const t = (type, p) => cdp.send('Input.dispatchTouchEvent', { type, touchPoints: type === 'touchEnd' ? [] : [{ x: p[0], y: p[1] }] }); await t('touchStart', pts[0]); for (const p of pts.slice(1)) { await t('touchMove', p); await sleep(20); } await sleep(200); await shot('fleet-dragging'); await t('touchEnd'); }
+      if (cdp) { pts = await tp(pts); const t = (type, p) => cdp.send('Input.dispatchTouchEvent', { type, touchPoints: type === 'touchEnd' ? [] : [{ x: p[0], y: p[1] }] }); await t('touchStart', pts[0]); for (const p of pts.slice(1)) { await t('touchMove', p); await sleep(20); } await sleep(200); await shot('fleet-dragging'); await t('touchEnd'); }
       else { await page.mouse.move(pts[0][0], pts[0][1]); await page.mouse.down(); for (const p of pts.slice(1)) { await page.mouse.move(p[0], p[1]); await sleep(15); } await sleep(200); await shot('fleet-dragging'); await page.mouse.up(); }
       await sleep(350);
       const dest = await G((fid) => { const x = HOAPI.G.fleets.find(f => f.id === fid); return x ? (x.dest != null ? x.dest : x.to) : null; }, f.id);
@@ -611,7 +622,7 @@ const up = (u) => new Promise(r => { http.get(u, (res) => { res.resume(); r(res.
 (async () => {
   if (flag('list')) { console.log('skins: ' + SKIN_IDS.join(' ')); console.log('rules: ' + RULE_IDS.join(' ')); console.log('sizes: ' + Object.keys(SIZES).join(' ')); return; }
   const jobs = matrix(); fs.mkdirSync(OUT0, { recursive: true });
-  let srv = null; if (!(await up(`http://localhost:${PORT}/`))) { srv = spawn('python3', ['-m', 'http.server', String(PORT)], { cwd: ROOT, stdio: 'ignore' }); for (let i = 0; i < 50 && !(await up(`http://localhost:${PORT}/`)); i++) await sleep(100); }
+  let srv = null; if (!opt('url', '') && !(await up(BASE))) { srv = spawn('python3', ['-m', 'http.server', String(PORT)], { cwd: ROOT, stdio: 'ignore' }); for (let i = 0; i < 50 && !(await up(`http://localhost:${PORT}/`)); i++) await sleep(100); }
   let browser; try { browser = await pw[BROWSER].launch(); } catch (e) { console.error(`cannot launch ${BROWSER}: ${String(e.message).split('\n')[0]}`); if (srv) srv.kill(); process.exit(2); }
   console.log(`real-play: ${jobs.length} runs in ${BROWSER} (${JOBS} at a time) -> ${OUT0}`);
   const results = []; let next = 0;

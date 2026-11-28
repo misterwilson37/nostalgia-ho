@@ -1227,6 +1227,19 @@ function vScroll(target, l, t, h) {
   target.addEventListener('scroll', upd); if (window.HOAPI && HOAPI.wheelList) HOAPI.wheelList(target, (n) => step(14 * n), () => target.scrollHeight > target.clientHeight); // (the wheel: a modern convenience, a 14-pixel line a row)
   setTimeout(upd, 0); return bar;
 }
+// (a finger on the budget's first bar, Savings, near its left end while it is empty: the browser's touch targeting gave the press to the scale strip
+// above it, a tap target (it flips the bars' scale), so dragging Savings did nothing on a phone and a tap could flip the scale instead; found by
+// tools/real-play.js at the phone's landscape size, 29 Nov 2026. The press, and the click after it, go back to the bar under the finger)
+{
+  const under = (e) => { if (!e.isTrusted || !e.target || !e.target.closest || !e.target.closest('.dosbudget .scaleflip')) return null; const h = document.elementFromPoint(e.clientX, e.clientY), t = h && h.closest && h.closest('.dosbudget .track'); return t || null; };
+  let moved = 0;
+  document.addEventListener('pointerdown', (e) => {
+    const t = under(e); if (!t) return;
+    e.stopImmediatePropagation(); e.preventDefault(); moved = Date.now();
+    t.dispatchEvent(new PointerEvent('pointerdown', { bubbles: true, cancelable: true, composed: true, pointerId: e.pointerId, pointerType: e.pointerType, isPrimary: e.isPrimary, clientX: e.clientX, clientY: e.clientY, screenX: e.screenX, screenY: e.screenY, button: e.button, buttons: e.buttons, width: e.width, height: e.height, pressure: e.pressure }));
+  }, true);
+  document.addEventListener('click', (e) => { if (moved && Date.now() - moved < 2000 && e.target && e.target.closest && e.target.closest('.dosbudget .scaleflip')) { e.stopImmediatePropagation(); e.preventDefault(); moved = 0; } }, true);
+}
 function panelDos(panel, B) {
   if (!frameOn() || !window.HOAPI || !window.HOAPI.G) return;
   const a = window.HOAPI, w = winOn(); loadFonts();
