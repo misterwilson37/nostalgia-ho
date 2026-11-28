@@ -120,7 +120,7 @@ ${S} #panel .dosbudget { left: ${u(92)}; width: ${u(131)}; }
 ${S} #panel .dosbudget::before { left: ${u(53)}; top: ${u(15)}; }
 ${S} #panel .dosbudget h3.dosstrip { margin: 0 0 0 ${u(54)}; height: ${u(15)}; width: ${u(77)}; font: bold ${u(8)}/${u(12)} Arial, sans-serif; align-items: flex-start; padding-top: ${u(3)}; box-sizing: border-box; }
 ${S} #panel .dosbudget .barrow { grid-template-columns: ${u(53)} ${u(77)}; }
-${S} #panel .dosbudget .barrow:first-of-type { margin-top: ${u(3)}; }
+${S} #panel .dosbudget h3.dosstrip { margin-bottom: ${u(3)}; flex: none; } /* (the 3 above the first row: the rows are put in order by style.order, so not :first-of-type) */
 ${S} #panel .dosbudget .blabel { font: ${u(11)}/${u(12)} ${F}; }
 ${S} #panel .dosbudget .track { margin-left: ${u(1)}; }
 /* the budget bars and the chosen star's name: green, in 16 colours as the VGA screen shows it (0, 170, 85), in 256 the game's own (48, 207, 0): measured */
