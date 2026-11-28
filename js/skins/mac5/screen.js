@@ -45,6 +45,9 @@ new MutationObserver(() => {
   if (w && M5ON() && !w.classList.contains('m5dlg') && w.querySelector('form.autoplay505')) dress('auto');
   if (w && M5ON() && !w.classList.contains('m5battle') && w.querySelector('canvas.bcv')) dressBattle(w);
   if (w && de.classList.contains('m5win') && w.querySelector('form.newgame input[name=galaxy]') && !w.querySelector('form.newgame[data-m5]')) dress('newgame');
+  // You Won / You Lost (PPob 150 / 151, shots 144 and 157): a plain dialog box (proc 1, no title bar), 225 x 282: the sentence at (24, 23),
+  // 179 wide, PICT 3030 / 3040 at (38, 73), OK at (138, 242)
+  if (w && M5ON() && !w.classList.contains('m5end') && w.querySelector('.wbody > .conquered')) w.classList.add('m5dlg', 'm5end');
 }).observe(document.body, { childList: true });
 T.m5 = M5;
 const M5ON = () => de.classList.contains('m5win') && !!(A() && A().G);
@@ -1159,8 +1162,60 @@ function dressBattle(w) {
   };
   new MutationObserver(sync).observe(st, { childList: true, characterData: true, subtree: true }); sync();
 }
+// ---------- the program's two message boxes (PPob 1002 "OK Cancel Message Dialog", 1003 "OK Message Dialog"; shot 160) ----------
+// FUN_10096550 asks a question of STR# 6004 in 1002 (403 x 156, no title: PICT 4902 at (16, 16), the words at (88, 16), Cancel (233, 121),
+// OK (317, 121)); FUN_100966c0 says one in 1003 (411 x 158: the words at (94, 16), OK (324, 116)). Each opens over the window that asked
+// (shot 160: the armageddon device stays behind it, its buttons dimmed), and the remake closes that window with the box, as the page's
+// own question box did on opening. Return: OK, Escape: Cancel.
+function m5box(text, ok, cancel, labels) {
+  const a = A(), two = !!cancel, W = two ? 403 : 411, Hh = two ? 156 : 158;
+  const body = elx('div', 'm5build m5box'); body.style.width = U(W); body.style.height = U(Hh);
+  const msg = at(elx('div', 'm5t m5boxtxt'), two ? 88 : 94, 16, 300, 72); if (text && text.nodeType) msg.append(text); else msg.textContent = text;
+  body.append(at(elx('div', 'm5p4902'), 16, 16, 64, 64), msg);
+  const win = elx('div', 'win m5dlg m5boxwin notitle'); win.setAttribute('role', 'alertdialog'); win.setAttribute('aria-modal', 'true');
+  const wb = elx('div', 'wbody'); wb.append(body); win.append(elx('div', 'wtitle'), wb);
+  const back = elx('div', 'scrim m5boxscrim'); back.append(win);
+  const below = a.UI.modal && a.UI.modal.querySelector('.win'); if (below) below.classList.add('m5behind');
+  const done = (f) => { window.removeEventListener('keydown', key, true); back.remove(); a.closeModal(); if (f) f(); };
+  const okB = at(elx('button', 'm5btn def', labels ? labels[0] : TL('OK')), two ? 317 : 324, two ? 121 : 116, 69, 20); okB.type = 'button';
+  okB.addEventListener('click', () => done(ok)); body.append(okB);
+  if (two) { const no = at(elx('button', 'm5btn', labels ? labels[1] : TL('Cancel')), 233, 121, 69, 20); no.type = 'button'; no.addEventListener('click', () => done(cancel === true ? null : cancel)); body.append(no); a.markYesNo(win, okB, no); }
+  const key = (e) => { if (e.key === 'Enter') { e.preventDefault(); e.stopImmediatePropagation(); okB.click(); } else if (e.key === 'Escape') { e.preventDefault(); e.stopImmediatePropagation(); done(cancel === true ? null : cancel || ok); } };
+  window.addEventListener('keydown', key, true);
+  win.tabIndex = -1; document.body.append(back); win.focus(); // (Return answers OK: the default button's ring says so)
+  return win;
+}
+T.confirm = (text, yes, labels) => { if (!M5ON()) return false; m5box(text, yes, true, labels); return true; };
+
+// ---------- Armageddon (PPob 152; shots 158-160) ----------
+// Galaxy > Armageddon… opens the device: its words (10, 10), PICT 9401 (off, shot 158) or 9400 (on: the eyes lit, shot 159) at (24, 89),
+// a two-step switch 'advc' at (143, 115) with "On" and "Off" beside it, Cancel and OK. Its loop (the function that runs PPob 0x98): OK
+// with the switch moved to on asks STR# 6004 #4 (FUN_10096550(4), shot 160), and Cancel there leaves it off; moved to off, it is off and
+// FUN_100966c0(5) says "Whew! It's good to see that that clearer heads have prevailed!". The window closes after either.
+function armWindow() {
+  const a = A(), g = a.G, p = a.me(); if (!g || g.over) return false;
+  let on = !!p.armageddon;
+  const body = elx('div', 'm5build m5arm'); body.style.width = U(307); body.style.height = U(260);
+  const txt = at(elx('p', 'm5big b', TL('Here is your armageddon device. If all living human players turn their devices on, a cataclysm of unprecedented proportions will lay waste to half the galaxy…')), 10, 10, 288, 69);
+  const pic = at(elx('div', 'm5armpic'), 24, 89, 110, 110);
+  const sw = at(elx('input', 'm5armsw'), 143, 115, 24, 60); sw.type = 'range'; sw.min = 0; sw.max = 1; sw.step = 1; sw.setAttribute('aria-label', TL('Armageddon'));
+  const lon = at(elx('span', 'm5t b', '– ' + TL('On')), 171, 121, 40, 14), loff = at(elx('span', 'm5t b', '– ' + TL('Off')), 171, 156, 40, 14);
+  const cancel = at(elx('button', 'm5btn', TL('Cancel')), 132, 220, 69, 20), ok = at(elx('button', 'm5btn def', TL('OK')), 220, 220, 69, 20); cancel.type = ok.type = 'button';
+  const paint = () => { sw.value = on ? '1' : '0'; pic.style.backgroundImage = `url("assets/skins/mac5/p${on ? 9400 : 9401}.png")`; };
+  sw.addEventListener('input', () => { on = sw.value === '1'; paint(); });
+  cancel.addEventListener('click', () => a.closeModal());
+  ok.addEventListener('click', () => {
+    if (on === !!p.armageddon) return a.closeModal();
+    const al = H().DATA.alerts || [];
+    if (!on) { H().setArmageddon(g, a.ME, false); a.save(); m5box(H().say(g, al[4] || 'Whew!'), null); return; }
+    m5box(H().say(g, al[3] || 'Are you sure you want to destroy half the galaxy?'), () => { H().setArmageddon(g, a.ME, true); a.save(); }, true);
+  });
+  body.append(txt, pic, sw, lon, loff, cancel, ok); paint();
+  a.modal(TL('Armageddon'), body, { cls: 'm5dlg m5armwin' });
+  return true;
+}
 const prevWindow = T.window;
-T.window = (name, ...args) => { if (mapOn() && ['dip', 'surrender', 'chat', 'give', 'prefs'].includes(name)) setTimeout(() => dress(name)); if (mapOn() && name === 'ranks' && rankWindow()) return true; if (mapOn() && name === 'build' && buildWindow(args[0])) return true; if (mapOn() && name === 'types' && H().rules(A().G).flagScrapDesign && scrapWindow()) return true; if (mapOn() && name === 'fleets' && fleetsWindow()) return true; if (mapOn() && name === 'group' && groupWindow(args[0])) return true; if (mapOn() && name === 'stars' && starsWindow()) return true; return prevWindow ? prevWindow(name, ...args) : false; };
+T.window = (name, ...args) => { if (mapOn() && ['dip', 'surrender', 'chat', 'give', 'prefs'].includes(name)) setTimeout(() => dress(name)); if (mapOn() && name === 'ranks' && rankWindow()) return true; if (mapOn() && name === 'armageddon' && armWindow()) return true; if (mapOn() && name === 'build' && buildWindow(args[0])) return true; if (mapOn() && name === 'types' && H().rules(A().G).flagScrapDesign && scrapWindow()) return true; if (mapOn() && name === 'fleets' && fleetsWindow()) return true; if (mapOn() && name === 'group' && groupWindow(args[0])) return true; if (mapOn() && name === 'stars' && starsWindow()) return true; return prevWindow ? prevWindow(name, ...args) : false; };
 const line = (cls, text) => { const e = document.createElement('div'); e.className = cls; e.textContent = text; return e; };
 const span2 = (cls, text) => { const e = document.createElement('span'); e.className = cls; e.textContent = text; return e; };
 // the terraform / mine gauge at the box's left (FUN_100933f0, to read): green above for terraforming, blue below for mining, the red
