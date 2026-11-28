@@ -3451,6 +3451,8 @@ function openBattlePanel(b, live) {
     }));
     if (P.end) { x.font = 'bold 13px ' + font; x.fillStyle = ink; x.fillText(P.end.map(e => tl(e)).join(' '), W / 2, H - 14); }
     for (const sh of [].concat(shot || [])) {
+      // T.battleShot(ctx, shot, info): a skin draws the shot its version's way (js/skins/mac5: 5.0.5's bar and burst); true: done
+      if (T.battleShot && T.battleShot(x, sh, { IMG, viewer, b })) continue;
       x.strokeStyle = dark ? '#000' : sh.a === viewer ? '#ffe066' : '#ff6fb5'; x.lineWidth = 2;
       x.beginPath(); x.moveTo(sh.x1, sh.y1); x.lineTo(sh.x2, sh.y2); x.stroke();
       // (rs.battleFaces: 1.2's DrawExplosion @d40f8: a hit puts one of the small explosion icons, ics# 12000-12003, at a random place on
@@ -3483,7 +3485,8 @@ function openBattlePanel(b, live) {
       return { x1: a.x, y1: a.y, x2: t.x, y2: t.y, a: ev.a, snd: ev.snd, q };
     });
     drawAll(shots);
-    if (VB.full && ev.k && !ev.p) x.drawImage(IMG.debris, 0, 0, 288, 138, t.x - 30, t.y - 18, 60, 36);
+    if (T.battleKill && ev.k && !ev.p) T.battleKill(x, t, { IMG, b });
+    else if (VB.full && ev.k && !ev.p) x.drawImage(IMG.debris, 0, 0, 288, 138, t.x - 30, t.y - 18, 60, 36);
     e += evs.length;
     setTimeout(step, Math.max(18, 110 - b.rounds[r].length * 2) * VB.f);
   };

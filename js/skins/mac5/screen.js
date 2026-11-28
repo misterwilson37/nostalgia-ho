@@ -96,7 +96,7 @@ T.menuLayout = {
     [lab('Scrap Ship Types…'), 'Ships/Scrap ship types…'], '-',
     [lab('Review Battle…'), 'Ships/Review battle…']],
   Galaxy: [[lab('List All Explored Stars…'), 'Galaxy/List explored stars…'],
-    [() => TL(sel() && sel().abandon301 ? "Don't Evacuate Planet" : 'Evacuate Planet'), () => A().evacuateHere && A().evacuateHere(), null, null, () => noGame() || over() || !mineSel(), 'E'], '-',
+    [() => TL(sel() && sel().abandon301 ? "Don't Evacuate Planet" : 'Evacuate Planet'), () => { const a = A(); if (a.UI.sel != null && a.evacuateClick) a.evacuateClick(a.UI.sel); }, null, null, () => noGame() || over() || !mineSel(), 'E'], '-',
     [lab('Dip Into Savings…'), 'Galaxy/Dip into savings…'], '-',
     [lab('Give Money/Metal To…'), 'Galaxy/Give money or metal…'], [lab('Send Message To…'), 'Galaxy/Send a message…'], [lab('Surrender To…'), 'Galaxy/#9'], '-',
     [lab('Auto Play…'), 'Game/Auto play…'], [lab('Play One Turn For Me'), 'Game/Auto-play this turn'], '-',
@@ -1063,7 +1063,24 @@ function dress(name) {
 T.battleBg = '#000';
 T.battleFont = 'Geneva, "Lucida Grande", Verdana, sans-serif';
 let BSKIP = null;
-T.battleSkip = (skip, isOver, b) => { BSKIP = { skip, isOver, b }; };
+// the shots (CBattleStageMac FUN_100aec20, FUN_100ad754; shots 035-043): a short orange bar on its way from the shooter to the target, and on
+// the target the burst, PICT 5100-5110 (assets/skins/mac5/burst.png, 200 x 59 each): green as the hits come (frames 0-4), orange and red
+// (5-7), fading (8-10) when the group dies. The page draws one picture a shot; the frame steps with the hits on that target.
+const BURST = new Image(); BURST.src = 'assets/skins/mac5/burst.png';
+const HITS = new Map();
+T.battleShot = (x, sh) => {
+  const dx = sh.x2 - sh.x1, dy = sh.y2 - sh.y1, L = Math.hypot(dx, dy) || 1, ux = dx / L, uy = dy / L, f = 0.55 + ((sh.q || 0) % 4) * 0.08;
+  const cx = sh.x1 + dx * f, cy = sh.y1 + dy * f;
+  x.save(); x.lineCap = 'butt';
+  x.strokeStyle = '#7a3a08'; x.lineWidth = 4; x.beginPath(); x.moveTo(cx - ux * 20, cy - uy * 20); x.lineTo(cx + ux * 20, cy + uy * 20); x.stroke();
+  x.strokeStyle = '#e0801c'; x.lineWidth = 2; x.beginPath(); x.moveTo(cx - ux * 20, cy - uy * 20 - 1); x.lineTo(cx + ux * 20, cy + uy * 20 - 1); x.stroke();
+  x.restore();
+  const key = sh.x2 + ',' + sh.y2, n = (HITS.get(key) || 0) + 1; HITS.set(key, n);
+  if (BURST.complete && BURST.width) x.drawImage(BURST, Math.min(6, n % 7) * 200, 0, 200, 59, sh.x2 - 100, sh.y2 - 30, 200, 59);
+  return true;
+};
+T.battleKill = (x, t) => { if (BURST.complete && BURST.width) x.drawImage(BURST, 7 * 200, 0, 200, 59, t.x - 100, t.y - 30, 200, 59); };
+T.battleSkip = (skip, isOver, b) => { BSKIP = { skip, isOver, b }; HITS.clear(); };
 function dressBattle(w) {
   const cv = w.querySelector('canvas.bcv'), st = w.querySelector('.wbody p.sub'); if (!cv || !st || w.classList.contains('m5battle')) return;
   w.classList.add('m5dlg', 'm5battle');
