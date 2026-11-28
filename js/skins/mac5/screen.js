@@ -311,9 +311,15 @@ const seriesOf = (rec, i) => { if (!rec) return null; const hx = rec.hx || {}; r
 function drawGraph(cv, W, H, big) {
   const a = A(), g = a.G, x = cv.getContext('2d'), z = (M5.s || 1) * (window.devicePixelRatio || 1);
   cv.width = W * z; cv.height = H * z; x.setTransform(z, 0, 0, z, 0, 0); x.clearRect(0, 0, W, H);
-  const L = big ? 60 : 6, T0 = big ? 10 : 4, R = W - (big ? 20 : 6), B = H - (big ? 75 : 24);
-  x.strokeStyle = '#000'; x.lineWidth = 1; x.beginPath(); x.moveTo(L + .5, T0); x.lineTo(L + .5, B + .5); x.lineTo(R, B + .5); x.stroke();
-  for (let i = 1; i <= 10; i++) { const y = Math.round(B - (B - T0) * i / 10) + .5, xx = Math.round(L + (R - L) * i / 10) + .5; x.beginPath(); x.moveTo(L, y); x.lineTo(L + (i % 2 ? 2 : 4), y); x.moveTo(xx, B); x.lineTo(xx, B - (i % 2 ? 2 : 4)); x.stroke(); }
+  // FUN_100ba580: a view 200 or more wide (the window) is inset 80 left, 20 right, 75 below; the column's is not inset at the sides or top,
+  // its foot at 69 (shot 008: the foot's ticks end on row 69, above the buttons at 70). Pen 1 pixel, QuickDraw's lines: Line(n) covers n + 1.
+  // The left axis from the top to the foot, the foot axis; the column's a line along its top too. Ticks at each tenth: on the left axis
+  // (bottom - i (bottom - top - 1) / 10) 2 long (odd i) or 4 (even), the window's 4 or 6; along the foot (left + i (right - left) / 10)
+  // 2 up, the window's 4.
+  const L = big ? 80 : 0, T0 = 0, R = W - (big ? 20 : 0), B = big ? H - 75 : 69, hh = B - T0 - 1, ww = R - L;
+  x.fillStyle = '#000'; const px1 = (X, Y, w, h) => x.fillRect(X, Y, w, h);
+  px1(L, B - hh, 1, hh + 1); px1(L, B, ww + 1, 1); if (!big) px1(L, T0, ww + 1, 1);
+  for (let i = 1; i <= 10; i++) { px1(L, B - Math.trunc(i * hh / 10), (i % 2 ? 1 : 3) + (big ? 2 : 0) + 1, 1); px1(L + Math.trunc(i * ww / 10), B - 1 - (big ? 3 : 1), 1, (big ? 3 : 1) + 1); }
   const me = a.me(), hist = me.hist || [], vs = GRAPH.pick >= 4;
   x.font = '9px Geneva, "Lucida Grande", Verdana, sans-serif'; x.fillStyle = '#000';
   if (hist.length < 2) { x.fillText(TL('No Graph Information Available'), L + 10, (T0 + B) / 2 + 5); return; }
@@ -331,7 +337,11 @@ function drawGraph(cv, W, H, big) {
 function graphButtons(big, onPick) {
   const bar = document.createElement('div'); bar.className = big ? 'm5gbtnsbig' : 'm5gbtns';
   GRAPH_HINTS.forEach((h, i) => { const b = document.createElement('button'); b.type = 'button'; b.className = 'm5bevel' + (GRAPH.pick === i ? ' on' : ''); b.title = TL(big && i === 0 ? 'Money' : big && i === 2 ? 'Ship Money' : h); b.setAttribute('aria-label', b.title);
-    const im = document.createElement('img'); im.src = `assets/sprites/m900${i}.png`; im.alt = ''; b.append(im); b.addEventListener('click', () => { GRAPH.pick = i; onPick(); }); bar.append(b); });
+    const im = document.createElement('img'); im.alt = ''; b.append(im);
+    // (the column's small buttons: PICT 9900-9909, not the window's 9000-9009. 9900-9908 are 32 x 14 slices of one strip, each masked to its
+    // 14 x 14 icon 6 from the left (opcode 0x9b's region; assets/skins/mac5/g99xx.png, the region applied); the button centres the 32 pixels
+    // in its inside (16 x 16), so the icon sits at (-1, 2) and its first two columns are cut, as shot 008's last rows show. 9909 is 14 wide: (2, 2).)
+    if (big) im.src = `assets/sprites/m900${i}.png`; else { im.src = `assets/skins/mac5/g990${i}.png`; im.className = 'm5g99'; im.style.left = U(i === 9 ? 1 : -2); } b.addEventListener('click', () => { GRAPH.pick = i; onPick(); }); bar.append(b); });
   return bar;
 }
 function graphView() {

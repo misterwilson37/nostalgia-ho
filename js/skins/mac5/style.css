@@ -468,3 +468,6 @@ html.m5win .m5rbev img { width: calc(40 * var(--u)); height: calc(40 * var(--u))
 html.m5win .m5radkeep { font: bold calc(12 * var(--u)) / 1 Charcoal, Chicago, "Lucida Grande", Geneva, sans-serif; }
 html.m5win .m5radname { font: calc(13 * var(--u)) / calc(20 * var(--u)) Geneva, Verdana, sans-serif; overflow: hidden; white-space: normal; } /* (Txtr 200, the application font 13; the pane 20 high cuts a second line, as shot 055's "...without development") */
 html.m5win .m5rbev:focus { outline: 0; }
+/* the column's graph buttons (PICT 9900-9909): the picture placed as the bevel button places it, clipped to its inside */
+html.m5win .m5gbtns .m5bevel { position: relative; overflow: hidden; }
+html.m5win .m5gbtns .m5bevel img.m5g99 { position: absolute; top: var(--u); width: calc(14 * var(--u)); height: calc(14 * var(--u)); margin: 0; object-fit: fill; image-rendering: pixelated; }
