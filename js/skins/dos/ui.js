@@ -294,7 +294,7 @@ window.HOTHEME = {
   mapNameStyle(cx) { if (winOn()) cx.fillStyle = '#fff'; },
   mapName(cx, o) {
     if (!winOn() || !window.HOWIN31 || !window.HOWIN31.smallText || !atZoomD(1)) return false;
-    window.HOWIN31.smallText(cx, o.s.name, o.x, o.y + o.ps / 2 + 11, '#fff', 'center'); return true;
+    window.HOWIN31.smallText(cx, o.s.name, o.x, o.y + o.ps / 2 + 7, '#fff', 'center'); return true; // (4 higher than the other zooms' names: shot 4 of Jake's 28 Nov set)
   },
   alertBox(paras) { return frameOn() ? alertDos(paras, [{ label: 'OK', def: true }]) : null; },
   youWonLayout(kind, Y, done) { return frameOn() ? youWonDos(kind, Y, done) : false; },
@@ -429,7 +429,7 @@ function menuLayoutDos() {
     M.File = [['New…', 'Game/New game…'], it('Open…', () => A().openSavedGames()), it('Save…', () => A().save(true), { ghost: noGame, key: 'Ctrl+S' }), it('Revert to Saved…', () => {}, { ghost: off }),
       it('Close…', () => A().quitToTitle(), { ghost: noGame, key: 'Ctrl+W' }), '-', endTurn,
       it('End Turn & Switch Players', () => A().switchPlayers(), { ghost: () => noGame() || !rs().switchPlayers || !A().hotSeat(), key: 'Ctrl+/' }), '-',
-      it('Page Setup…', () => {}, { ghost: off }), it('Print Map…', () => printMapAlert(), { ghost: noGame, key: 'Ctrl+P' }), '-', exit];
+      it('Page Setup…', () => printMapAlert(), { ghost: noGame }), it('Print Map…', () => printMapAlert(), { ghost: noGame, key: 'Ctrl+P' }), '-', exit];
     // Save... and I'll Update Turns are enabled in the program (shots 7 and 8, I'll Update Turns ticked: the machine works out its own turns). Save... saves the game
     // now (the remake also saves after every move); I'll Update Turns stays ticked (there is no other machine to wait for). Revert to Saved... stays dimmed: the
     // remake keeps no older copy of the game to go back to.
@@ -465,7 +465,7 @@ function playAloneWin(g, go) {
     [{ label: 'Wait' }, { label: 'Continue', def: true, fn: () => { g.alone20 = true; go(); } }]);
 }
 // Print Map without a printer: the program's alert (captured, win20-jake-vga16-shot0067.png), the remake prints nothing
-function printMapAlert() { if (!(window.HOWIN31 && window.HOWIN31.printAlert && window.HOWIN31.printAlert())) window.HOAPI.toast('Unable to create printer device context'); }
+function printMapAlert() { if (!(window.HOWIN31 && window.HOWIN31.printAlert && window.HOWIN31.printAlert())) window.HOAPI.toast('There is no printer available'); } // (Page Setup... too: Jake's 28 Nov set)
 function hotMenus() {
   // (the Windows program's items end in three full stops, "Save...": menus.txt and every captured menu, win20-jake-vga16-shot0007-0011; MS Sans Serif and the
   // System font have no "…", which they drew as a block)

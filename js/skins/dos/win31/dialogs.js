@@ -493,7 +493,7 @@ D.group = function (sid) {
     const pic = W.shipPic(d, true);
     shown().forEach((i, k) => {
       const px = 1 + 136 * Math.floor(k / 4), py = 1 + 45 * (k % 4), p = piles[i];
-      if (p.n) { x.drawImage(pic, px + 16, py); x.fillStyle = '#000'; x.font = 'bold 13px ' + SANS; x.textAlign = 'right'; x.textBaseline = 'alphabetic'; x.fillText(String(p.n), px + 14, py + 37); }
+      if (p.n) { x.drawImage(pic, px + 16, py); x.fillStyle = '#000'; x.font = "13px 'Win31 System', " + SANS; x.textAlign = 'right'; /* (the System font, bold already: Jake's win20-jake2-vga16-shot0016) */ x.textBaseline = 'alphabetic'; x.fillText(String(p.n), px + 16, py + 37); }
       if (sel && sel.pile === i) { x.save(); x.setLineDash([1, 1]); x.strokeRect(px + 0.5, py + 0.5, 135, 43); x.restore(); }
     });
   };
@@ -635,15 +635,20 @@ W.youWon = function (kind, Y, done) {
 // #2 ALERTBOX with the information icon: the message the program's Print Map gives when there is no printer ("Unable to create printer device context", captured, win20-jake-vga16-shot0067.png,
 // measured): the caption "Spaceward Ho!" with its control-menu box, a client 346 x 88; the icon (the system's information icon, drawn here: a navy ball with a white "i") 32 x 32 at 19, 21; the words at 69, 23; OK
 // 39 x 28 at 150, 51; the frame's corner at 141, 180. The remake prints nothing, so Print Map says this (js/skins/dos/ui.js printMapAlert).
+// (Jake's 28 Nov set: Print Map... and Page Setup... both give "There is no printer available", the program's message when Windows has no printer at all, as a page
+// has none; his first game's "Unable to create printer device context" came from a printer set up that could not open. The box is centred and sized to the words:
+// 282 wide for these, frame at 174, 180; win20-jake2-vga16-shot0009, 0011)
 W.printAlert = function () {
   const a = root.HOAPI; if (!W.templates || !W.templates[2]) return false;
-  const words = a.tl ? a.tl('Unable to create printer device context') : 'Unable to create printer device context';
-  const icon = (x, w, h) => { x.fillStyle = '#fff'; x.fillRect(0, 0, w, h); x.fillStyle = '#000'; x.beginPath(); x.arc(16, 16, 15.5, 0, 7); x.fill(); x.fillStyle = '#000080'; x.beginPath(); x.arc(16, 16, 14, 0, 7); x.fill();
-    x.fillStyle = '#fff'; x.fillRect(14, 12, 5, 12); x.fillRect(14, 6, 5, 4); };
-  const dlg = W.open(2, { title: 'Spaceward Ho!', label: words, client: [346, 88], at: [141, 180], rects: { 101: [19, 21, 32, 32], 100: [69, 23, 265, 20], 201: [150, 51, 39, 28], 202: [0, 0, 0, 0], 203: [0, 0, 0, 0], 204: [0, 0, 0, 0] },
+  const words = a.tl ? a.tl('There is no printer available') : 'There is no printer available';
+  // (Windows' information icon, its 32 x 32 pixels as Jake's win20-jake2-vga16-shot0011 shows them: K black, N navy, the rest white)
+  const ICON = ['............KKKKKKKK............', '.........KKKNNNNNNNNKKK.........', '.......KKNNNNN....NNNNNKK.......', '......KNNNNNN......NNNNNNK......', '.....KNNNNNN........NNNNNNK.....', '....KNNNNNNN........NNNNNNNK....', '...KNNNNNNNN........NNNNNNNNK...', '..KNNNNNNNNNN......NNNNNNNNNNK..', '..KNNNNNNNNNNN....NNNNNNNNNNNK..', '.KNNNNNNNNNNNNNNNNNNNNNNNNNNNNK.', '.KNNNNNNNNNNNNNNNNNNNNNNNNNNNNK.', '.KNNNNNNNNN.........NNNNNNNNNNK.', 'KNNNNNNNNNN.........NNNNNNNNNNNK', 'KNNNNNNNNNNNNN......NNNNNNNNNNNK', 'KNNNNNNNNNNNNN......NNNNNNNNNNNK', 'KNNNNNNNNNNNNN......NNNNNNNNNNNK', 'KNNNNNNNNNNNNN......NNNNNNNNNNNK', 'KNNNNNNNNNNNNN......NNNNNNNNNNNK', 'KNNNNNNNNNNNNN......NNNNNNNNNNNK', 'KNNNNNNNNNNNNN......NNNNNNNNNNNK', '.KNNNNNNNNNNNN......NNNNNNNNNNK.', '.KNNNNNNNNNNNN......NNNNNNNNNNK.', '.KNNNNNNNNNNNN......NNNNNNNNNNK.', '..KNNNNNNNNNNN......NNNNNNNNNK..', '..KNNNNNNNNNNN......NNNNNNNNNK..', '...KNNNNNNN............NNNNNK...', '....KNNNNNN............NNNNK....', '.....KNNNNN............NNNK.....', '......KNNNNNNNNNNNNNNNNNNK......', '.......KKNNNNNNNNNNNNNNKK.......', '.........KKKNNNNNNNNKKK.........', '............KKKKKKKK............'];
+  const icon = (x, w, h) => { x.fillStyle = '#fff'; x.fillRect(0, 0, w, h); ICON.forEach((r, yy) => { for (let xx = 0; xx < r.length; xx++) { const ch = r[xx]; if (ch === '.') continue; x.fillStyle = ch === 'K' ? '#000' : '#000080'; x.fillRect(xx, yy, 1, 1); } }); };
+  const dlg = W.open(2, { title: 'Spaceward Ho!', label: words, client: [282, 90], at: [174, 180], rects: { 101: [20, 24, 32, 32], 100: [70, 25, 201, 20], 201: [118, 52, 39, 28], 202: [0, 0, 0, 0], 203: [0, 0, 0, 0], 204: [0, 0, 0, 0] },
     text: { 100: words, 201: '&OK' }, pics: { 101: icon }, on: { 201: (_, d) => d.close() } });
   if (!dlg) return false;
   ['202', '203', '204'].forEach((k) => { const e = dlg.get(k); if (e) e.style.display = 'none'; });
+  const cl = dlg.el.querySelector('.w31client'); if (cl) cl.style.boxShadow = 'inset 0 0 0 var(--wu) #000'; // (the message box's own black line inside the frame: shot 11)
   const ok = dlg.get('201'); if (ok) { ok.classList.add('def'); ok.focus(); } // (the program's one button is the default one)
   dlg.el.setAttribute('role', 'alertdialog');
   return true;
@@ -678,17 +683,19 @@ W.status = function (g, go) {
   setTimeout(step, 40);
 };
 // New Game's Status window (FUN_1050_01c4: string 1025, "Writing New Game File...", AX 0x401 at 1050:02f9, while the new galaxy's file is written): template 33 where End
-// Turn's opens, the bar filled a player at a time (as Mac 2.0.1's same window, the remake's js/skins/mac12/ui.js beforeFirstTurn), then the first turn.
+// Turn's opens, then the first turn. Timed from Jake's video of a Humongous galaxy with 19 computer players (win20-jake2-vga16-video0001.avi, 60 frames a second):
+// the window is up 18 frames, its bar from 41% to 79% of its 311 pixels (the first part of the writing is done before the window draws).
 W.statusNew = function (g, go) {
-  const a = root.HOAPI, tl = (t) => (a.tl ? a.tl(t) : t), n = Math.max(1, g.players.length); if (!W.templates) return false;
+  const a = root.HOAPI, tl = (t) => (a.tl ? a.tl(t) : t), n = 18; if (!W.templates) return false;
   let i = 0;
-  const bar = (x, w, h) => { x.fillStyle = '#fff'; x.fillRect(0, 0, w, h); x.fillStyle = document.documentElement.classList.contains('w31-256') ? '#008200' : '#00aa55'; x.fillRect(1, 1, Math.round((w - 2) * i / n), h - 2); x.strokeStyle = '#000'; x.lineWidth = 1; x.strokeRect(0.5, 0.5, w - 1, h - 1); };
+  const frac = () => 0.41 + (0.79 - 0.41) * Math.min(i, n - 1) / (n - 1);
+  const bar = (x, w, h) => { x.fillStyle = '#fff'; x.fillRect(0, 0, w, h); x.fillStyle = document.documentElement.classList.contains('w31-256') ? '#008200' : '#00aa55'; x.fillRect(1, 1, Math.round((w - 2) * frac()), h - 2); x.strokeStyle = '#000'; x.lineWidth = 1; x.strokeRect(0.5, 0.5, w - 1, h - 1); };
   const dlg = W.open(33, { title: 'Spaceward Ho! Status', label: 'Spaceward Ho! Status', text: { 100: tl('Writing New Game File...') }, pics: { 101: bar }, at: [W.snap(222), 54] });
   if (!dlg) return false;
   dlg.el.setAttribute('aria-busy', 'true');
   const b = dlg.get('101');
-  const step = () => { if (!dlg.el.isConnected) return go(); if (++i > n) { a.closeModal(); go(); return; } if (b && b.w31) b.w31.repaint(); setTimeout(step, 40); };
-  setTimeout(step, 40);
+  const step = () => { if (!dlg.el.isConnected) return go(); if (++i >= n) { a.closeModal(); go(); return; } if (b && b.w31) b.w31.repaint(); setTimeout(step, 1000 / 60); };
+  setTimeout(step, 1000 / 60);
   return true;
 };
 // #23 NOTIFY1 (NOTIFYDLGPROC; FUN_1008_0788: CreateDialog, modeless, with "Closing Game..." while the game file is closed, FUN_1050_0d02: File, Close and opening
