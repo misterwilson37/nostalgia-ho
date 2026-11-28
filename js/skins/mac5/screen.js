@@ -58,7 +58,30 @@ function caption() {
   const app = document.getElementById('app'); if (app) app.insertBefore(cap, document.getElementById('main'));
 }
 // (T.page: the page has just been written; js/skins/classic/ui.js)
-T.page = () => caption();
+T.page = (doc) => { caption(); startup(doc || document); };
+// The start-up dialog (PPob 130 "Spaceward Ho! 5", 304 x 384; shot 001): the animated title picture (304 x 200: the page's own), Name and
+// Screen Name (the licence lines: the signed-in account's name, else the last New Game name; Jake's rule), "What would you like to do?",
+// New… (the default), Open…, spacewardho.net and Quit. Open… is the page's Continue / saved games; spacewardho.net and Quit are dimmed (the
+// 2003 site is gone; a web page can't close itself). The site's own title page stays round it, as Jake allowed (20 Nov).
+const prevTitle5 = T.title;
+T.title = (frame, IMG, Sound) => { const r = prevTitle5 ? prevTitle5(frame, IMG, Sound) : false; const t = document.querySelector('#titlescreen .m5start #tname'); if (t) t.textContent = 'Spaceward Ho! 5'; return r; };
+function startup(doc) {
+  const sp = doc.querySelector('#titlescreen .tsplash'), body = sp && sp.querySelector('.wbody'); if (!body || sp.classList.contains('m5start')) return;
+  sp.classList.add('m5start');
+  const t = sp.querySelector('#tname'); if (t) t.textContent = 'Spaceward Ho! 5';
+  let nm = ''; try { nm = localStorage.getItem('ho5.name') || ''; } catch (e) {}
+  const row = (label, val, y) => { const l = elx('span', 'm5t m5sys m5sl', TL(label)), v = elx('span', 'm5t m5sys m5sv', val); l.style.top = U(y); v.style.top = U(y); body.append(l, v); };
+  row('Name:', nm, 203); row('Screen Name:', nm, 223);
+  const q = elx('span', 'm5t m5sys m5sq', TL('What would you like to do?')); body.append(q);
+  const n = doc.querySelector('#tnew'), o = doc.querySelector('#tcont');
+  const mk = (cls, text) => { const b = elx('button', 'm5btn ' + cls, TL(text)); b.type = 'button'; return b; };
+  // (New… is the page's own button, moved in: its handler and the test tools' hold on it stay)
+  const nb = n || mk('', 'New…'), ob = mk('m5sopen', 'Open…'), web = mk('m5sweb', 'spacewardho.net'), quit = mk('m5squit', 'Quit');
+  nb.textContent = TL('New…'); nb.classList.add('m5btn', 'def', 'm5snew');
+  ob.addEventListener('click', () => { const a = A(); if (o && !o.hidden) o.click(); else if (a && a.openSavedGames) a.openSavedGames(); });
+  web.disabled = quit.disabled = true; quit.title = 'A web page can’t close itself';
+  body.append(nb, ob, web, quit);
+}
 
 // ---------- the menus ----------
 // MBAR 128: Apple, File, Edit, Ships, Galaxy, Window (MENU 128-136, docs/505-windows.md), and Help (Mac OS 9's own, with the

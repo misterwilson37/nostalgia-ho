@@ -418,6 +418,7 @@ root.HOUI.add([
 ['Fleet', 'Flotte', 'Flotte', 'Filo', 'Flota'],
 ['Fuel: %s', 'Carburant : %s', 'Tank: %s', 'Yakıt: %s', 'Combustible: %s', { de: '~Amiga' }],
 ['Empty Fleet', 'Flotte vide', 'Leere Flotte', 'Boş Filo', 'Flota vacía', I],
+['What would you like to do?', 'Que voulez-vous faire ?', 'Was möchten Sie tun?', 'Ne yapmak istersiniz?', '¿Qué desea hacer?'],
 ['Ship Money', 'Argent des vaisseaux', 'Schiffsgeld', 'Gemi Parası', 'Dinero en naves'],
 ['About Spaceward Ho!…', 'À propos de Spaceward Ho!…', 'Über Spaceward Ho!…', 'Spaceward Ho! Hakkında…', 'Acerca de Spaceward Ho!…'],
 ['Written By Peter Commons', 'Écrit par Peter Commons', 'Geschrieben von Peter Commons', 'Yazan: Peter Commons', 'Escrito por Peter Commons'],

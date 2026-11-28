@@ -375,3 +375,23 @@ html.m5win .win.m5battle.over .wbody p.sub { left: calc(75 * var(--u)); top: cal
 html.m5win .win.m5battle .m5bskip { position: absolute; left: calc(280 * var(--u)); top: calc(362 * var(--u)); width: calc(69 * var(--u)); height: calc(20 * var(--u)); }
 html.m5win .win.m5battle .m5bres { position: absolute; left: calc(280 * var(--u)); top: calc(32 * var(--u)); width: calc(40 * var(--u)); height: calc(40 * var(--u)); }
 html.m5win .win.m5battle .btns, html.m5win .win.m5battle .battlereport { display: none; }
+/* the start-up dialog (PPob 130), on the title page */
+html.m5fam #titlescreen .tsplash.m5start { width: 306px; }
+html.m5fam #titlescreen .tsplash.m5start .wbody { position: relative; width: 304px; height: 384px; padding: 0; background: #dddddd; }
+html.m5fam #titlescreen .tsplash.m5start .wbody canvas { display: block; width: 304px; height: 200px; }
+html.m5fam #titlescreen .tsplash.m5start .wtitle::after { display: none; }
+html.m5fam #titlescreen .m5start .m5t { position: absolute; color: #000; white-space: nowrap; font: 12px / 18px Charcoal, Chicago, "Lucida Grande", Geneva, sans-serif; }
+html.m5fam #titlescreen .m5start .m5sl { left: 2px; width: 100px; font-weight: bold; }
+html.m5fam #titlescreen .m5start .m5sv { left: 102px; width: 200px; }
+html.m5fam #titlescreen .m5start .m5sq { left: 55px; top: 249px; width: 194px; text-align: center; font-weight: bold; }
+html.m5fam #titlescreen .m5start .m5btn { position: absolute; height: 20px; padding: 0 !important; font: bold 12px / 1 Charcoal, Chicago, "Lucida Grande", Geneva, sans-serif !important;
+  border: 1px solid #333 !important; border-radius: 4px !important; background: linear-gradient(#f8f8f8, #d4d4d4) !important; box-shadow: inset 1px 1px 0 #fff, inset -1px -1px 0 #999 !important; color: #000; min-width: 0; }
+html.m5fam #titlescreen .m5start .m5btn.def { box-shadow: 0 0 0 2px #dddddd, 0 0 0 3px #333, inset 1px 1px 0 #fff, inset -1px -1px 0 #999 !important; }
+html.m5fam #titlescreen .m5start .m5btn:disabled { color: #999; }
+html.m5fam #titlescreen .m5snew { left: 67px; top: 285px; width: 69px; }
+html.m5fam #titlescreen .m5sopen { left: 168px; top: 285px; width: 69px; }
+html.m5fam #titlescreen .m5sweb { left: 93px; top: 318px; width: 130px; }
+html.m5fam #titlescreen .m5squit { left: 124px; top: 350px; width: 69px; }
+html.m5fam #titlescreen .tsplash.m5start .wbody { display: block !important; overflow: hidden; }
+html.m5fam #titlescreen .tsplash.m5start .wbody canvas { position: absolute; left: 0; top: 0; margin: 0 !important; max-width: none; }
+html.m5fam #titlescreen .tbtns > #tcont { display: none !important; }
