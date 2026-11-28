@@ -113,4 +113,8 @@ Everything they settle, each compared beside the remake:
    button (optional), star names in the small face at the 9-pixel zoom (waits on the font), one bevel helper with no caller found.
 4. Done 28 Nov: the battle groups' words in Small Fonts 6 point; the star names white, and in Small Fonts at the 9-pixel zoom.
 5. Done 28 Nov: pictures in 16 colours (see Kept differences).
-6. Not captured, so not checked: Organize Ships with more than four piles, Page Setup, the Printing box (docs/missing-screenshots.md).
+6. Done 28 Nov (Jake's notes on his 28 Nov shots): one fleet mark a star, at its top right, as WINHO.EXE draws it (offsets from shots 2-4 at the three
+   zooms; the DOS look keeps its dots); dragging Savings no longer moves Tech until let go (both looks); with modern conveniences on, the screen grows to the
+   window at the same scale, the windows where Clean Up Windows puts them on a screen that size (frame.js "a bigger screen"); without them the screen keeps
+   the program's 640 x 480 at the largest half-step scale the window allows (in-between scales would blur the bitmap faces and pictures).
+7. Not captured, so not checked: Organize Ships with more than four piles, Page Setup, the Printing box (docs/missing-screenshots.md).

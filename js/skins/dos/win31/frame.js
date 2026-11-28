@@ -156,6 +156,19 @@ ${S} #w31rep .w31rsb * { box-sizing: border-box; } ${S} #w31rep .w31rsb .w31c { 
 ${S} .w31rep img, ${S} .w31rep canvas { width: ${u(32)}; height: ${u(32)}; flex: none; image-rendering: pixelated; }
 ${S} .w31rep .cap { padding-top: ${u(2)}; }
 ${S} .w31rep:focus-visible { outline: ${u(1)} dotted #000; outline-offset: ${u(-1)}; }
+/* a bigger screen (a modern convenience, Jake 28 Nov 2026: html.dosgrow, js/skins/dos/ui.js setUnit): the screen --dw x --dh of the program's pixels at the
+   same scale, the windows where the program's Clean Up Windows puts them on a screen that size (the main window 0, 0 to the width, the height - 124; Tech
+   Spending under it at the left, Reports at the right); the panes keep their size and the map window takes the rest */
+html.dosframe.os-win31.dosgrow #app { left: 0; top: 0; margin: 0; width: calc(var(--dw) * var(--du)); height: calc(var(--dh) * var(--du)); }
+html.dosframe.os-win31.dosgrow #app::before { width: calc(var(--dw) * var(--du)); height: calc((var(--dh) - 124) * var(--du)); }
+html.dosframe.os-win31.dosgrow #menubar { width: calc((var(--dw) - 8) * var(--du)); }
+html.dosframe.os-win31.dosgrow #main { width: calc((var(--dw) - 8) * var(--du)); height: calc((var(--dh) - 170) * var(--du)); }
+html.dosframe.os-win31.dosgrow #mapwrap { width: calc((var(--dw) - 248) * var(--du)); }
+html.dosframe.os-win31.dosgrow .dosbar.v { left: calc((var(--dw) - 265) * var(--du)); height: calc((var(--dh) - 187) * var(--du)); }
+html.dosframe.os-win31.dosgrow .dosbar.h { top: calc((var(--dh) - 187) * var(--du)); width: calc((var(--dw) - 265) * var(--du)); }
+html.dosframe.os-win31.dosgrow #w31tech, html.dosframe.os-win31.dosgrow #w31rep { top: calc((var(--dh) - 124) * var(--du)); }
+html.dosframe.os-win31.dosgrow #w31rep { left: calc((var(--dw) - 258) * var(--du)); }
+html.dosframe.os-win31.dosgrow .dropdown { max-height: calc(100vh - ${u(42)}); }
 `;
 function style() {
   if (document.getElementById('w31-frame-css')) return;

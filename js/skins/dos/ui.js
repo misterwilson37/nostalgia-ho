@@ -925,13 +925,14 @@ function dWire(b) {
 function dEnsureBars() {
   const win = winOn();
   // (with the modern convenience's bigger frame the bars run the map window's length: 433 and 391 on the program's 640 x 476)
-  const lv = DOSGROW.on ? DOSGROW.h - 43 : 433, lh = DOSGROW.on ? DOSGROW.w - 249 : 391;
-  if (DB.wrap && DB.wrap.isConnected && DB.win === win && (win || (DB.lv === lv && DB.lh === lh))) return true;
+  // (the Windows look's 293 and 375 on its 640 x 480: the screen's height - 187 and width - 265)
+  const lv = win ? (DOSGROW.on ? DOSGROW.h - 187 : 293) : DOSGROW.on ? DOSGROW.h - 43 : 433, lh = win ? (DOSGROW.on ? DOSGROW.w - 265 : 375) : DOSGROW.on ? DOSGROW.w - 249 : 391;
+  if (DB.wrap && DB.wrap.isConnected && DB.win === win && DB.lv === lv && DB.lh === lh) return true;
   if (DB.v) { DB.v.el.remove(); DB.h.el.remove(); }
   const a = window.HOAPI, host = document.getElementById('mapwrap'); if (!a || !host) return false;
   // (the Windows program's: Windows' bars, 17 across, the vertical 293 long, the horizontal 375 (measured); the arrow boxes and the thumb 17 and 15 along: wBar)
   const mk = (vertical) => {
-    const L = win ? (vertical ? 293 : 375) : vertical ? lv : lh, T = win ? 17 : vertical ? 7 : 13, q = dq(vertical ? T : L, vertical ? L : T, vertical ? 'Vertical scroll bar' : 'Horizontal scroll bar'), el = a.el('div', { class: 'dosbar ' + (vertical ? 'v' : 'h'), role: 'scrollbar', tabindex: 0, 'aria-orientation': vertical ? 'vertical' : 'horizontal', 'aria-controls': 'map', 'aria-label': vertical ? 'Map, up and down' : 'Map, left and right' }, q.c);
+    const L = vertical ? lv : lh, T = win ? 17 : vertical ? 7 : 13, q = dq(vertical ? T : L, vertical ? L : T, vertical ? 'Vertical scroll bar' : 'Horizontal scroll bar'), el = a.el('div', { class: 'dosbar ' + (vertical ? 'v' : 'h'), role: 'scrollbar', tabindex: 0, 'aria-orientation': vertical ? 'vertical' : 'horizontal', 'aria-controls': 'map', 'aria-label': vertical ? 'Map, up and down' : 'Map, left and right' }, q.c);
     q.c.removeAttribute('role'); q.c.setAttribute('aria-hidden', 'true'); return { vertical, q, el, L, key: '', win, e: win ? 17 : vertical ? 14 : 8, th: win ? 15 : vertical ? 13 : 7 };
   };
   DB.v = mk(true); DB.h = mk(false); host.append(DB.v.el, DB.h.el); DB.wrap = host; DB.win = win; DB.lv = lv; DB.lh = lh; [DB.v, DB.h].forEach(dWire); return true;
@@ -962,9 +963,10 @@ function setUnit() {
   de.style.setProperty('--u', String(U));
   // (a modern convenience, Jake 22 Nov 2026: DOS had one 640 x 476 screen and no way to make it bigger; with the conveniences on, in a
   // game, the frame takes the whole window at the same scale, the left column the program's 240 and the map window all the rest)
-  const a = window.HOAPI, grow = frameOn() && !winOn() && !!(a && a.G && a.modern && a.modern()) && !!(document.getElementById('titlescreen') || {}).hidden;
+  // (and the Windows 3.1 look's too, Jake 28 Nov 2026: the program's windows laid out for a screen that size, js/skins/dos/win31/frame.js "a bigger screen")
+  const a = window.HOAPI, grow = frameOn() && !!(a && a.G && a.modern && a.modern()) && !!(document.getElementById('titlescreen') || {}).hidden, h0 = winOn() ? 480 : 476;
   de.classList.toggle('dosgrow', grow);
-  DOSGROW.w = grow ? Math.max(640, Math.floor(window.innerWidth / U)) : 640; DOSGROW.h = grow ? Math.max(476, Math.floor(window.innerHeight / U)) : 476;
+  DOSGROW.w = grow ? Math.max(640, Math.floor(window.innerWidth / U)) : 640; DOSGROW.h = grow ? Math.max(h0, Math.floor(window.innerHeight / U)) : h0;
   if (grow) { de.style.setProperty('--dw', String(DOSGROW.w)); de.style.setProperty('--dh', String(DOSGROW.h)); }
   DOSGROW.on = grow;
 }
