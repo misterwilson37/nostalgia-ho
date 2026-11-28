@@ -76,10 +76,10 @@ Everything they settle, each compared beside the remake:
 
 ## Needs a shared file
 
-- **The link `?skin=dos&os=win31&rules=dos` opens the game in the DOS look.** `rulesFromAddress` (js/skins/classic/ui.js) opens the New Game window
-  and its `forEdition` (skinOSPickers) puts the edition's skin's first look on (`fillOS(osSel, ..., HOSKINS.osDefault(...))`) even when the address
-  names a look; the game then starts in `os-dos`. A link that names `os` should keep it, as one that names `skin` keeps the skin (the same file's
-  "a link that names one keeps it"). Until then `tools/win31-compare.js` opens the window with `&form`, picks the look in it and submits.
+- **Fixed 28 Nov (with Jake's go-ahead): the link `?skin=dos&os=win31&rules=dos` opened the game in the DOS look.** `rulesFromAddress`
+  (js/skins/classic/ui.js) opens the New Game window, whose `forEdition` puts the skin's first look on; it now puts back a look the address names, as
+  it already did a skin (a comment there says so). Checked: that link starts in `os-win31`, `os=dos` in the DOS look, no `os` in the skin's first,
+  `rules=mac20` and `skin=classic&rules=301` as before. `tools/win31-compare.js` still picks the look in the window itself (`&form`); harmless.
 
 ## Kept differences (whole-look)
 
