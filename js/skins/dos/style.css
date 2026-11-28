@@ -165,7 +165,7 @@ html.dosframe.os-win31 .scrim > .win.notitle:not(.dosw):not(.dosx):not(.w31dlg) 
 .dd-vs .a.u::after { top: calc(1 * var(--du)); border-bottom-color: #000; border-top-width: 0; }
 .dd-vs .a.d::after { bottom: calc(1 * var(--du)); border-top-color: #000; border-bottom-width: 0; }
 .dd-vs .th { position: absolute; left: 0; right: 0; background: #ddd; box-shadow: inset calc(1 * var(--du)) calc(1 * var(--du)) 0 #fff, inset calc(-1 * var(--du)) calc(-1 * var(--du)) 0 #555; cursor: pointer; }
-html.dosframe #panel .dosbudget { overflow: hidden; }
+html.dosframe #panel .dosbudget { overflow: hidden; display: flex; flex-direction: column; } /* (the rows ordered by their style.order: js/skins/dos/ui.js panelDos) */
 html.dosframe #panel .dosbudget .grid { display: none; }
 html.dosframe #panel .dosbudget h3.dosstrip { position: relative; border-bottom: calc(1 * var(--du)) solid #000; }
 html.dosframe #panel .dosbudget h3.dosstrip::after { content: ""; position: absolute; left: 0; bottom: calc(-1 * var(--du)); width: 100%; height: calc(4 * var(--du)); background: repeating-linear-gradient(to right, #000 0, #000 calc(1 * var(--du)), transparent calc(1 * var(--du)), transparent calc(7.7 * var(--du))); }

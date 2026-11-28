@@ -132,6 +132,21 @@ window.HOTHEME = {
   // ring. (The game draws nothing for fleets in flight; this remake keeps
   // the icon on them so they can still be picked out.)
   marker: (f, mine) => (mine && !f.sat ? P + 's3114' : null),
+  // The Windows program marks a star with ONE such icon at its top right however many of your fleets are there (Jake's win20-jake-vga16-shot0004: three fleets,
+  // one mark; win20-jake2-vga16-shot0014: four, one), its drawing (6 x 6 of the 16 x 16 picture) at the star picture's top right (below). One fleet is dragged from it: the one chosen in the fleet list when it is here, else the first, as in the
+  // program (you choose the fleet, then drag from the star). The DOS look keeps a mark a fleet.
+  get markerAt() {
+    if (!winOn()) return undefined;
+    return (f, o) => {
+      const a = window.HOAPI, g = a.G; if (!o.mine || f.sat) return null;
+      const here = g.fleets.filter(q => q.owner === a.ME && q.star === o.s.id && q.to == null && !q.sat), sel = here.find(q => q.id === a.UI.selFleet), rep = sel || here[0];
+      if (!rep || rep.id !== f.id) return null;
+      // (where the 6 x 6 drawing starts, from the star's centre: +17, -18 with the large picture (the 17-pixel cell, shot 4; the closer modern zooms in proportion),
+      // +5, -11 with the small one at the 12- and 9-pixel cells, partly over the planet (shots 3 and 4 of the 28 Nov set); the picture's 16 x 16 has 5 blank round it)
+      const big = o.view.s >= 34, dx = big ? Math.round(o.ps / 2 + 5) : 5, dy = big ? Math.round(o.ps / 2 + 6) : 11;
+      return { x: Math.round(o.x) + dx - 5, y: Math.round(o.y) - dy - 5, w: 16 };
+    };
+  },
   endTurnPic: P + 'd5000', // English; the other languages' own: German is the German DOS 2.0's (d5000-de), the rest drawn in its lettering (tools/skins/endturn_langs.py)
   endTurnPics: { de: P + 'd5000-de', fr: P + 'd5000-fr', tr: P + 'd5000-tr', es: P + 'd5000-es' },
   // pressed (FUN_2000_9b03: on the press the program draws picture 5001, 5501 in German, and holds the mouse until it is let go); the drawn languages have none
@@ -265,7 +280,12 @@ window.HOTHEME = {
   menuLayoutNow() { return menuLayoutDos(); },
   gameInfo(win) { return gameInfo(win); },
   licensee() { return licensee(); },
-  turnProgress(g, go) { if (winOn() && window.HOWIN31 && window.HOWIN31.status) window.HOWIN31.status(g, go); else go(); }, // (the Windows program's Status window while the turn is worked out: template 33) // (the licence lines' name and organisation: licensee below)
+  // (the Windows program's Status window "Writing New Game File..." while a new galaxy is written: js/skins/dos/win31/dialogs.js statusNew)
+  beforeFirstTurn(go) { const g = window.HOAPI.G; return !!(winOn() && g && window.HOWIN31 && window.HOWIN31.statusNew && window.HO.rules(g).id === 'dos' && window.HOWIN31.statusNew(g, go)); },
+  turnProgress(g, go) {
+    if (winOn() && playAloneWin(g, () => this.turnProgress(g, go))) return;
+    if (winOn() && window.HOWIN31 && window.HOWIN31.status) window.HOWIN31.status(g, go); else go();
+  }, // (the Windows program's Status window while the turn is worked out: template 33) // (the licence lines' name and organisation: licensee below)
   fleetList() { return fleetList(); },
   // the words of a ship type and of a number of ships, as the panes and the DOS look's windows write them (for the Windows look's dialogs, js/skins/dos/win31/dialogs.js):
   // caption "Patton (2/2) Fighter"; ships "one Patton (2/2) Fighter", "2 Patton (2/2) Fighters" (the program's fleet rows and its queue cells, captured)
@@ -284,6 +304,13 @@ window.HOTHEME = {
   mapBg: /\bos-(dos|win31)\b/.test(document.documentElement.className) ? '#000' : undefined, // (the program's map is plain black, in DOS and in Windows)
   bgStars: /\bos-(dos|win31)\b/.test(document.documentElement.className) ? false : undefined,
   mapFont(n) { return winOn() ? '11px ' + WSANS : frameOn() ? "12px 'DOS Geneva 9'" : null; },
+  // The Windows program's star names (FUN_1088_0fb5): white, centred under the star by DrawText; at the 9-pixel cell in its small font (handle 0x5b39: Small Fonts
+  // 6 point, js/skins/dos/win31/smallfont.js, drawn on whole pixels), at 12 and 17 in MS Sans Serif (mapFont above)
+  mapNameStyle(cx) { if (winOn()) cx.fillStyle = '#fff'; },
+  mapName(cx, o) {
+    if (!winOn() || !window.HOWIN31 || !window.HOWIN31.smallText || !atZoomD(1)) return false;
+    window.HOWIN31.smallText(cx, o.s.name, o.x, o.y + o.ps / 2 + 7, '#fff', 'center'); return true; // (4 higher than the other zooms' names: shot 4 of Jake's 28 Nov set)
+  },
   alertBox(paras) { return frameOn() ? alertDos(paras, [{ label: 'OK', def: true }]) : null; },
   youWonLayout(kind, Y, done) { return frameOn() ? youWonDos(kind, Y, done) : false; },
   nameStarLayout(f, o) { return winOn() && window.HOWIN31 && window.HOWIN31.nameStar ? window.HOWIN31.nameStar(f, o) : frameOn() ? nameStarDos(f, o) : false; },
@@ -299,6 +326,8 @@ window.HOTHEME = {
     if (!frameOn()) return false;
     // (End Turn with colonies left short: the program's box 5060, its words and its buttons Cancel and Let 'em Die, captured (Jake's image0056, 0087))
     if (kind === 'underfunded' && !winOn()) return !!alertDos([tx('Warning! You are not spending enough money to support some of your colonies.  Do you really want to abandon them?')], [{ label: tx('Cancel') }, { label: tx('Let ’em Die'), fn: yes }]);
+    // (the Windows program's the same box, its words and Cancel, Let 'em Die with a straight quote: Jake's win20-jake-vga16-shot0025.png, 0029)
+    if (kind === 'underfunded') return !!alertDos([tx('Warning! You are not spending enough money to support some of your colonies.  Do you really want to abandon them?')], [{ label: tx('Cancel') }, { label: tx('Let ’em Die').replace(/’/g, "'"), def: true, fn: yes }]);
     return !!alertDos([typeof text === 'string' ? text : (text.textContent || '')], winOn() ? [{ label: 'OK', def: true, fn: yes }, { label: 'Cancel' }] : [{ label: 'Cancel' }, { label: 'OK', fn: yes }]); // (DOS: Cancel first, as in its captured questions)
   },
   plainAlert(text) { return frameOn() && !winOn() ? !!alertDos([text], [{ label: 'OK', def: true }], { plain: true }) : false; }, // (the box without the mascot: MsgBox)
@@ -412,12 +441,17 @@ function menuLayoutDos() {
     // Page Setup and Print Map: the program's Print Map says "Unable to create printer device context" when there is no printer (shot0067); the remake prints nothing, so
     // it says that (T.printAlert); Page Setup is dimmed (its box was not captured).
     const endTurn = M.File.find(i => i[0] === 'End Turn'), exit = M.File.find(i => i[0] === 'Exit');
-    M.File = [['New…', 'Game/New game…'], it('Open…', () => A().openSavedGames()), it('Save…', () => {}, { ghost: off, key: 'Ctrl+S' }), it('Revert to Saved…', () => {}, { ghost: off }),
+    M.File = [['New…', 'Game/New game…'], it('Open…', () => A().openSavedGames()), it('Save…', () => A().save(true), { ghost: noGame, key: 'Ctrl+S' }), it('Revert to Saved…', () => {}, { ghost: off }),
       it('Close…', () => A().quitToTitle(), { ghost: noGame, key: 'Ctrl+W' }), '-', endTurn,
       it('End Turn & Switch Players', () => A().switchPlayers(), { ghost: () => noGame() || !rs().switchPlayers || !A().hotSeat(), key: 'Ctrl+/' }), '-',
-      it('Page Setup…', () => {}, { ghost: off }), it('Print Map…', () => printMapAlert(), { ghost: noGame, key: 'Ctrl+P' }), '-', exit];
+      it('Page Setup…', () => printMapAlert(), { ghost: noGame }), it('Print Map…', () => printMapAlert(), { ghost: noGame, key: 'Ctrl+P' }), '-', exit];
+    // Save... and I'll Update Turns are enabled in the program (shots 7 and 8, I'll Update Turns ticked: the machine works out its own turns). Save... saves the game
+    // now (the remake also saves after every move); I'll Update Turns stays ticked (there is no other machine to wait for). Revert to Saved... stays dimmed: the
+    // remake keeps no older copy of the game to go back to.
+    const iu = M.Options.findIndex(i => i[0] === 'I’ll Update Turns');
+    if (iu >= 0) M.Options[iu] = it('I’ll Update Turns', () => {}, { ghost: noGame, checked: () => !noGame() });
     M.Window = [it('Tech Spending Window', () => {}, { key: 'Alt+1' }), ['Report Window', 'Galaxy/Report window…'], '-', it('Clean Up Windows', () => {}, { ghost: off }), M.Window[2]];
-    M.Help = [['Help on Ho!', 'Help/How to play']];
+    M.Help = [it('Help on Ho!', () => A().openHelp(), { key: 'F1' })]; // (F1 shown and taken, as captured: shot 54; dosKeys)
   } else if (win === 'win31') M.Help = [['How to play', 'Help/How to play']];
   return M;
 }
@@ -433,10 +467,35 @@ const MENU_HOT = { 'About Ho!…': 0, 'New Game…': 0, 'Open Game…': 0, 'Clos
 // win20-orig-vga16-shipsmenu.png: it sets them from its strings, 354-361, which have no "&"; menus.txt's "&L", "&O", "&B", "&S", "He&re" never show)
 const WIN_HOT = Object.assign({}, MENU_HOT, { 'Give Overspending Warnings': 5, 'End Turn & Switch Players': 'End Turn & Switch Players'.indexOf('Switch') + 2, 'List Ship Types…': -1, 'Organize Ships…': -1, 'Scrap Current Fleet': -1, 'No Battles Here…': -1, 'Review Battle at': -1, 'Save Game': 0, 'Revert To Saved': 0,
   'New…': 0, 'Open…': 0, 'Save…': 0, 'Revert to Saved…': 0, 'Close…': 0, 'Page Setup…': 7, 'Print Map…': 0, 'Tech Spending Window': 0, 'Report Window': 0, 'Clean Up Windows': 0, 'Help on Ho!': 0 });
+// The Windows program's End Turn in 2000 (WINHO.EXE 1050:0fcd-10b2, read in the disassembly: Ghidra's C of FUN_1050_0d02 lost it): when the year-2000 turn is
+// done and the header's +0xc is still -1, unless the galaxy has 20 players, one human is asked ALERT 3230 (kind 1, "&Wait", "&Continue": "%s, do you want to play
+// alone, or wait for more humans to join?\n\n(Computer Opponents: %s)", Jake's win20-jake-vga16-shot0005.png); Continue (201) sets +0xc to 0 and the turn is
+// worked out, Wait leaves the turn undone, so End Turn asks again. (Two humans or more are asked ALERT 3070 instead: the remake's hot seat has its own hand-over.)
+// The same as Mac 3.0.1's ALRT 3230 (js/skins/mac12/ui.js playAlone301). Asked in the DOS ruleset only (the question is 2.0's); the answer is kept with the game.
+function playAloneWin(g, go) {
+  const a = window.HOAPI; if (!g || g.year !== 2000 || g.alone20 || g.players.length >= 20 || window.HO.rules(g).id !== 'dos') return false;
+  if (g.players.filter(p => p.human).length >= 2 || (a.me && !a.me())) return false;
+  const me = a.me(), comps = g.players.filter(p => !p.human).length;
+  return !!alertDos([`${me.name}, do you want to play alone, or wait for more humans to join?`, `(Computer Opponents: ${comps})`],
+    [{ label: 'Wait' }, { label: 'Continue', def: true, fn: () => { g.alone20 = true; go(); } }]);
+}
 // Print Map without a printer: the program's alert (captured, win20-jake-vga16-shot0067.png), the remake prints nothing
-function printMapAlert() { if (!(window.HOWIN31 && window.HOWIN31.printAlert && window.HOWIN31.printAlert())) window.HOAPI.toast('Unable to create printer device context'); }
+function printMapAlert() { if (!(window.HOWIN31 && window.HOWIN31.printAlert && window.HOWIN31.printAlert())) window.HOAPI.toast('There is no printer available'); } // (Page Setup... too: Jake's 28 Nov set)
 function hotMenus() {
-  const mark = (dd) => dd.querySelectorAll('button[role=menuitem]').forEach(b => {
+  // (the Windows program's items end in three full stops, "Save...": menus.txt and every captured menu, win20-jake-vga16-shot0007-0011; MS Sans Serif and the
+  // System font have no "…", which they drew as a block)
+  const dots = (b) => { if (!winOn()) return; const w = document.createTreeWalker(b, NodeFilter.SHOW_TEXT); for (let n; (n = w.nextNode());) if (n.nodeValue.includes('…')) n.nodeValue = n.nodeValue.replace(/…/g, '...'); };
+  // (each Windows menu's key column and width as captured, from the words' left edge and between the borders: File, shot 7; Options 8; Ships 9; Galaxy 10;
+  // Window 11; Help 54. Windows' own rule did not come out of these five: the column is 9 past the widest words in File and Ships, but not in Galaxy or
+  // Window. A longer star name in "Build Ships at" widens the column, as Windows would.)
+  const WCOL = { File: [180, 252], Options: [0, 221], Ships: [168, 236], Galaxy: [175, 235], Window: [168, 229], Help: [144, 186] };
+  const cols = (dd) => {
+    const b = dd.previousElementSibling, k = b && WCOL[(b.textContent || '').trim()];
+    dd.style.gridTemplateColumns = winOn() && k && k[0] ? `minmax(calc(${k[0] + 16} * var(--du)), max-content) auto` : '';
+    dd.style.minWidth = winOn() && k ? `calc(${k[1] + 2} * var(--du))` : '';
+  };
+  const mark = (dd) => { cols(dd); dd.querySelectorAll('button[role=menuitem]').forEach(b => { mark1(b); dots(b); }); };
+  const mark1 = (b) => {
     if (b.dataset.hot || (b.disabled && !winOn()) || !frameOn()) return;
     const n = b.firstChild; if (!n || n.nodeType !== 3) return;
     const t = n.nodeValue, W = winOn(); let i = (W ? WIN_HOT : MENU_HOT)[t];
@@ -445,7 +504,7 @@ function hotMenus() {
     if (i == null || i < 0 || i >= t.length) return;
     b.dataset.hot = '1'; const sp = document.createElement('span'); sp.className = 'mhot'; sp.textContent = t[i];
     const w = document.createElement('span'); w.setAttribute('translate', 'no'); w.append(t.slice(0, i), sp, t.slice(i + 1)); n.replaceWith(w);
-  });
+  };
   new MutationObserver(() => document.querySelectorAll('.dropdown.open').forEach(mark)).observe(document.body, { subtree: true, childList: true, attributes: true, attributeFilter: ['class'] });
 }
 // The key equivalents the menus show ("[Ctrl+K]"): the keys the browser lets a page have. Ctrl+W, Ctrl+T and Ctrl+N belong to the browser (kept difference); the first letter T
@@ -456,6 +515,11 @@ function hotMenus() {
 const WINKEY = { 'Ctrl+Y': 'Ctrl+M', '+': 'Ctrl+=', '-': 'Ctrl+-' }, WINKEY_DOS = { 'Ctrl+M': 'Ctrl+Y', 'Ctrl+=': '+', 'Ctrl+-': '-' };
 function dosKeys() {
   // The Windows look's menu bar: Alt+letter opens the menu whose underlined first letter it is, and a letter chosen in an open menu presses the item with that underlined letter
+  // F1: Help on Ho! (the Windows program's Help menu, shot 54), the remake's How to play; not while a window of the remake's is open
+  document.addEventListener('keydown', (e) => {
+    if (e.key !== 'F1' || !frameOn() || !winOn() || e.ctrlKey || e.metaKey || e.altKey || document.querySelector('.scrim')) return;
+    e.preventDefault(); window.HOAPI.openHelp();
+  });
   document.addEventListener('keydown', (e) => {
     if (!frameOn() || !winOn() || e.ctrlKey || e.metaKey || e.shiftKey || e.key.length !== 1 || !/[a-z]/i.test(e.key)) return;
     const k = e.key.toLowerCase(), open = document.querySelector('#menubar .dropdown.open');
@@ -513,6 +577,49 @@ function win16(cols, bolt) {
   const near = (c) => { const v = rgb(c); let b = WIN16[0], d = 1e9; for (const p of WIN16) { const e = (p[0] - v[0]) ** 2 + (p[1] - v[1]) ** 2 + (p[2] - v[2]) ** 2; if (e < d) { d = e; b = p; } } return `rgb(${b.join(',')})`; };
   const out = cols.map(near); if (bolt) out[2] = out[1]; return out;
 }
+// The Windows program's cross over a beaten side's face (FUN_1018_2590: two lines with a 2-pixel pen of 128, 0, 0, the face's rectangle grown by one): 34 x 34, its
+// pixels as Jake's win20-jake-vga16-shot0049.png has them (the same pen pattern as the players pane's, frame.js .rx), the colour through the 16 colours (170, 0, 85 there)
+function crossW(x, h, v) {
+  const N = 34; x.fillStyle = win16(['#800000'])[0];
+  for (let y = 0; y < N; y++) { const a = Math.max(0, y - 2), b = Math.min(N - 1, y + 1); x.fillRect(h + a, v + y, b - a + 1, 1); x.fillRect(h + N - 1 - b, v + y, b - a + 1, 1); }
+}
+// The pictures in 16 colours (the Windows look's "16 colours (VGA)" choice): Windows 3.1's VGA driver shows a 256-colour bitmap by putting each colour on the
+// nearest of the 16 colours the VGA's DAC holds (the EGA palette: the dark ones at 42 of 63, the bright ones 63 with 21 in the other channels, the greys 21
+// and 42), compared in the DAC's own 6-bit units (the 8-bit value >> 2), the first of Windows' order on a tie. Worked out from Jake's captures: every one of the
+// 438 colours of the won, lost, About and Startup pictures (win20-jake-vga16-shot0037, 0050, 0057, 0001; 196,186 pixels) as captured, no dithering. Shown in
+// Windows' own values for those 16 (navy 0, 0, 128 ...), as the rest of this look's frame. Done to every picture of the page's table (HOAPI.IMG) in place, and
+// undone for 256 colours and the DOS look.
+const VGA_WIN = [[0, 0, 0], [128, 0, 0], [0, 128, 0], [128, 128, 0], [0, 0, 128], [128, 0, 128], [0, 128, 128], [192, 192, 192], [128, 128, 128], [255, 0, 0], [0, 255, 0], [255, 255, 0], [0, 0, 255], [255, 0, 255], [0, 255, 255], [255, 255, 255]];
+const VGA_DAC = [[0, 0, 0], [42, 0, 0], [0, 42, 0], [42, 42, 0], [0, 0, 42], [42, 0, 42], [0, 42, 42], [42, 42, 42], [21, 21, 21], [63, 21, 21], [21, 63, 21], [63, 63, 21], [21, 21, 63], [63, 21, 63], [21, 63, 63], [63, 63, 63]];
+const VGA_MEMO = new Map();
+function vga16(r, g, b) {
+  const key = (r << 16) | (g << 8) | b; let i = VGA_MEMO.get(key);
+  if (i == null) { const v = [r >> 2, g >> 2, b >> 2]; let e0 = 1e9; i = 0; VGA_DAC.forEach((d, k) => { const e = (v[0] - d[0]) ** 2 + (v[1] - d[1]) ** 2 + (v[2] - d[2]) ** 2; if (e < e0) { e0 = e; i = k; } }); VGA_MEMO.set(key, i); }
+  return VGA_WIN[i];
+}
+const pics16 = { on: false, pending: 0 };
+function pictures16() {
+  const a = window.HOAPI, de = document.documentElement; if (!a || !a.IMG) return;
+  const on = winOn() && !de.classList.contains('w31-256');
+  let changed = false;
+  for (const im of Object.values(a.IMG)) {
+    if (!im || !im.src || typeof im.src !== 'string') continue;
+    if (on && !im._src256) {
+      if (!im.complete || !im.naturalWidth) continue; // (looked at again when it has loaded)
+      try {
+        const c = document.createElement('canvas'); c.width = im.naturalWidth; c.height = im.naturalHeight; const x = c.getContext('2d'); x.drawImage(im, 0, 0);
+        const d = x.getImageData(0, 0, c.width, c.height), p = d.data;
+        for (let k = 0; k < p.length; k += 4) { if (!p[k + 3]) continue; const q = vga16(p[k], p[k + 1], p[k + 2]); p[k] = q[0]; p[k + 1] = q[1]; p[k + 2] = q[2]; }
+        x.putImageData(d, 0, 0); im._src256 = im.src; pics16.pending++; im.addEventListener('load', () => { if (--pics16.pending === 0) redraw16(); }, { once: true }); im.src = c.toDataURL(); changed = true;
+      } catch (e) { /* (a picture the page may not read stays as it is) */ }
+    } else if (!on && im._src256) { pics16.pending++; im.addEventListener('load', () => { if (--pics16.pending === 0) redraw16(); }, { once: true }); im.src = im._src256; delete im._src256; changed = true; }
+  }
+  pics16.on = on;
+  return changed;
+}
+function redraw16() { const a = window.HOAPI; if (a && a.G && a.renderPanel) { a.renderPanel(); a.draw(); } }
+new MutationObserver(() => pictures16()).observe(document.documentElement, { attributes: true, attributeFilter: ['class'] });
+setInterval(pictures16, 1000); // (pictures that load later: a new skin's, a ruleset's)
 // The bolt's three colours in the DOS program, by the shooting group's Weapons (Mac 2.0.1 DrawLaserBlast @d3e20: the middle line at hue (W - 1) x 4000,
 // full value; the lines 1 and 2 to each side 7500 and 15000 further round at values 45000 and 25000; the DOS program's palette puts them on these,
 // measured on its battles, W 1 to 5: battles/v20dos-orig-battle01..06, and 9: Jake's image0134). Between and past those, not captured, the hue is interpolated.
@@ -566,10 +673,10 @@ function battleDos(b, k) {
   let stop = false, skip = false, done = false, btn, d, S1 = U;
   const onBtn = () => { if (done) a.closeModal(); else skip = true; };
   if (win) {
-    const dlg = window.HOWIN31.open(7, { label: 'Summary of battle', client: [446, 358], text: { 2: 'Skip' }, on: { 2: onBtn }, close: () => a.closeModal() });
+    const dlg = window.HOWIN31.open(7, { label: 'Summary of battle', client: [446, 358], at: [32, 19], text: { 2: 'Skip' }, on: { 2: onBtn }, close: () => a.closeModal() }); // (its frame at 32, 19: the template's x, y from the screen's corner, not the main window's: captured, shots 13-60)
     d = dlg.el; btn = dlg.get('2'); S1 = parseFloat(getComputedStyle(d).getPropertyValue('--wu')) || U;
     Object.assign(c.style, { background: '#000', position: 'absolute', left: '0', top: '0', width: 'calc(446 * var(--wu))', height: 'calc(358 * var(--wu))' }); Hh = 358;
-    d.querySelector('.w31client').prepend(c); d.style.transform = 'translate(calc(-60 * var(--wu)), calc(-37 * var(--wu)))'; // (placed by the template's x, y, not centred)
+    d.querySelector('.w31client').prepend(c);
   }
   c.width = Math.round(W * S1 * dpr * 1); c.height = Math.round(Hh * S1 * dpr);
   if (!win) dAt(c, 5, 5, W, Hh);
@@ -579,7 +686,8 @@ function battleDos(b, k) {
   const mo = new MutationObserver(() => { if (!d.isConnected) { stop = true; mo.disconnect(); } }); mo.observe(document.body, { childList: true });
   const pat = (col) => { const p = document.createElement('canvas'); p.width = p.height = 2; const q = p.getContext('2d'); q.fillStyle = col; q.fillRect(0, 0, 1, 1); q.fillRect(1, 1, 1, 1); return x.createPattern(p, 'repeat'); };
   const grayPat = pat('#000'), whiteGray = pat('#fff');
-  const text = (t, h, v, bold, center) => { x.font = win ? (bold ? "13px 'Win31 System', 'MS Sans Serif', 'Microsoft Sans Serif', Arial, sans-serif" : F9) : bold ? C12 : F9; /* (the Windows look's group words too in the small pixel face: Jake's Windows battles, audit/win-2.0/captures/image0030-0060) */ x.fillStyle = '#fff'; x.textAlign = center ? 'center' : 'left'; x.fillText(t, h, v); }; // (the title, the names, the result and "Round n" in Chicago 12, the groups' words in Geneva 9: Jake's battle captures, image0033-0174)
+  const text = (t, h, v, bold, center) => { if (win && !bold && window.HOWIN31 && window.HOWIN31.smallText) { window.HOWIN31.smallText(x, t, h, v, '#fff', center ? 'center' : 'left'); return; } // (the groups' words in Windows' Small Fonts 6 point: Jake's shot 13, 171 of 173 pixels; js/skins/dos/win31/smallfont.js)
+    x.font = win ? (bold ? "13px 'Win31 System', 'MS Sans Serif', 'Microsoft Sans Serif', Arial, sans-serif" : F9) : bold ? C12 : F9; /* (the Windows look's group words too in the small pixel face: Jake's Windows battles, audit/win-2.0/captures/image0030-0060) */ x.fillStyle = '#fff'; x.textAlign = center ? 'center' : 'left'; x.fillText(t, h, v); }; // (the title, the names, the result and "Round n" in Chicago 12, the groups' words in Geneva 9: Jake's battle captures, image0033-0174)
   let seed = (b.id | 0) * 7919 + 13; const rnd = (lo, hi) => { seed = (seed * 16807) % 2147483647; return lo + (seed % (hi - lo + 1)); };
   const stars = Array.from({ length: 35 }, () => [rnd(5, 440), rnd(5, 348)]);
   const drawStars = () => { x.fillStyle = '#fff'; for (const [h, v] of stars) x.fillRect(h, v, 1, 1); };
@@ -612,7 +720,7 @@ function battleDos(b, k) {
   const paintHead = () => { x.fillStyle = '#000'; x.fillRect(0, 0, W, Hh); drawStars(); text(P0.head[0], win ? 219 : 220, 34, true, true); text(P0.head[1], win ? 219 : 220, 50, true, true); [0, 1].forEach(ci => { if (owners[ci] != null) face(owners[ci], ci); }); };
   const roundLabel = (n) => { x.fillStyle = '#000'; x.fillRect(190, 263, 80, 21); text(tx('Round %d').replace('%d', n), 198, win ? 280 : 277, true); }; // (DOS: 3 higher, image0033)
   paintHead();
-  [0, 1].forEach(ci => { if (hidden[ci]) { const L = rs.battleLines || {}; text(L.noInfo || '', win ? 150 : 159, win ? 100 : 116, true); text(L.destroyed || '', win ? 150 : 159, win ? 116 : 132, true); /* (DOS: at 164, 112 and 128 of the window, the glyphs' tops: Jake's image0058, 0063, 0170) */ skip = true; } else cols[ci].forEach(drawGroup); });
+  [0, 1].forEach(ci => { if (hidden[ci]) { const L = rs.battleLines || {}; text(L.noInfo || '', win ? 155 : 159, win ? 117 : 116, true); text(L.destroyed || '', win ? 155 : 159, win ? 133 : 132, true); /* (Windows: TextOut at 155, 95 and 155, 95 + 16 of the client, cell tops, FUN_1018_1f67 at 1018:1fd0-2024: the System font's baselines 13 lower, and this canvas draws 9 higher) */ /* (DOS: at 164, 112 and 128 of the window, the glyphs' tops: Jake's image0058, 0063, 0170) */ skip = true; } else cols[ci].forEach(drawGroup); });
   const wait = (until) => new Promise(res => { const f = () => (stop || skip || performance.now() >= until ? res() : setTimeout(f, Math.min(TICK, until - performance.now()))); f(); });
   const cellOf = (ev, shooter) => shooter ? (ev.si >= 0 ? where.get(ev.si) : planetAt[ev.a]) : (ev.p ? planetAt[b.planetOwner] : where.get(ev.ti));
   const pxLine = (h0, v0, h1, v1, col) => { x.fillStyle = col; let dx = Math.abs(h1 - h0), dy = -Math.abs(v1 - v0), sx = h0 < h1 ? 1 : -1, sy = v0 < v1 ? 1 : -1, e = dx + dy;
@@ -659,7 +767,7 @@ function battleDos(b, k) {
     pop = fPop; done = true; paintHead(); roundLabel(Math.max(1, b.rounds.length));
     [0, 1].forEach(ci => { if (!hidden[ci]) cols[ci].forEach(drawGroup); });
     [0, 1].forEach(ci => { const o = owners[ci]; if (o == null) return; const left = b.start.some((u, i) => alive[i] && u.o === o) || (b.planetOwner === o && pop > 0.0005);
-      if (!left) { const [h, v] = FACE[ci]; x.strokeStyle = '#8a0000'; x.lineWidth = 2; x.beginPath(); x.moveTo(h + 1, v + 1); x.lineTo(h + 33, v + 32); x.moveTo(h + 1, v + 32); x.lineTo(h + 33, v + 1); x.stroke(); } });
+      if (!left) { const [h, v] = FACE[ci]; if (winOn()) crossW(x, h - 1, v - 1); else { x.strokeStyle = '#8a0000'; x.lineWidth = 2; x.beginPath(); x.moveTo(h + 1, v + 1); x.lineTo(h + 33, v + 32); x.moveTo(h + 1, v + 32); x.lineTo(h + 33, v + 1); x.stroke(); } } });
     const P = rs.battlePanel(g, b, { alive, hurt, pop, over: true, won }, ME);
     (P.end || []).forEach((t, i) => text(t, 217.5, i ? 172 : 156, true, true));
     const im = pic(won ? 'd3500' : 'd3510'); if (im) x.drawImage(im, 183, 184, 74, 74);
@@ -817,13 +925,14 @@ function dWire(b) {
 function dEnsureBars() {
   const win = winOn();
   // (with the modern convenience's bigger frame the bars run the map window's length: 433 and 391 on the program's 640 x 476)
-  const lv = DOSGROW.on ? DOSGROW.h - 43 : 433, lh = DOSGROW.on ? DOSGROW.w - 249 : 391;
-  if (DB.wrap && DB.wrap.isConnected && DB.win === win && (win || (DB.lv === lv && DB.lh === lh))) return true;
+  // (the Windows look's 293 and 375 on its 640 x 480: the screen's height - 187 and width - 265)
+  const lv = win ? (DOSGROW.on ? DOSGROW.h - 187 : 293) : DOSGROW.on ? DOSGROW.h - 43 : 433, lh = win ? (DOSGROW.on ? DOSGROW.w - 265 : 375) : DOSGROW.on ? DOSGROW.w - 249 : 391;
+  if (DB.wrap && DB.wrap.isConnected && DB.win === win && DB.lv === lv && DB.lh === lh) return true;
   if (DB.v) { DB.v.el.remove(); DB.h.el.remove(); }
   const a = window.HOAPI, host = document.getElementById('mapwrap'); if (!a || !host) return false;
   // (the Windows program's: Windows' bars, 17 across, the vertical 293 long, the horizontal 375 (measured); the arrow boxes and the thumb 17 and 15 along: wBar)
   const mk = (vertical) => {
-    const L = win ? (vertical ? 293 : 375) : vertical ? lv : lh, T = win ? 17 : vertical ? 7 : 13, q = dq(vertical ? T : L, vertical ? L : T, vertical ? 'Vertical scroll bar' : 'Horizontal scroll bar'), el = a.el('div', { class: 'dosbar ' + (vertical ? 'v' : 'h'), role: 'scrollbar', tabindex: 0, 'aria-orientation': vertical ? 'vertical' : 'horizontal', 'aria-controls': 'map', 'aria-label': vertical ? 'Map, up and down' : 'Map, left and right' }, q.c);
+    const L = vertical ? lv : lh, T = win ? 17 : vertical ? 7 : 13, q = dq(vertical ? T : L, vertical ? L : T, vertical ? 'Vertical scroll bar' : 'Horizontal scroll bar'), el = a.el('div', { class: 'dosbar ' + (vertical ? 'v' : 'h'), role: 'scrollbar', tabindex: 0, 'aria-orientation': vertical ? 'vertical' : 'horizontal', 'aria-controls': 'map', 'aria-label': vertical ? 'Map, up and down' : 'Map, left and right' }, q.c);
     q.c.removeAttribute('role'); q.c.setAttribute('aria-hidden', 'true'); return { vertical, q, el, L, key: '', win, e: win ? 17 : vertical ? 14 : 8, th: win ? 15 : vertical ? 13 : 7 };
   };
   DB.v = mk(true); DB.h = mk(false); host.append(DB.v.el, DB.h.el); DB.wrap = host; DB.win = win; DB.lv = lv; DB.lh = lh; [DB.v, DB.h].forEach(dWire); return true;
@@ -854,9 +963,10 @@ function setUnit() {
   de.style.setProperty('--u', String(U));
   // (a modern convenience, Jake 22 Nov 2026: DOS had one 640 x 476 screen and no way to make it bigger; with the conveniences on, in a
   // game, the frame takes the whole window at the same scale, the left column the program's 240 and the map window all the rest)
-  const a = window.HOAPI, grow = frameOn() && !winOn() && !!(a && a.G && a.modern && a.modern()) && !!(document.getElementById('titlescreen') || {}).hidden;
+  // (and the Windows 3.1 look's too, Jake 28 Nov 2026: the program's windows laid out for a screen that size, js/skins/dos/win31/frame.js "a bigger screen")
+  const a = window.HOAPI, grow = frameOn() && !!(a && a.G && a.modern && a.modern()) && !!(document.getElementById('titlescreen') || {}).hidden, h0 = winOn() ? 480 : 476;
   de.classList.toggle('dosgrow', grow);
-  DOSGROW.w = grow ? Math.max(640, Math.floor(window.innerWidth / U)) : 640; DOSGROW.h = grow ? Math.max(476, Math.floor(window.innerHeight / U)) : 476;
+  DOSGROW.w = grow ? Math.max(640, Math.floor(window.innerWidth / U)) : 640; DOSGROW.h = grow ? Math.max(h0, Math.floor(window.innerHeight / U)) : h0;
   if (grow) { de.style.setProperty('--dw', String(DOSGROW.w)); de.style.setProperty('--dh', String(DOSGROW.h)); }
   DOSGROW.on = grow;
 }
@@ -1089,7 +1199,9 @@ function rosterDos() {
   for (const p of g.players.filter(x => x.human || g.turn > 0)) {
     const im = a.IMG[p.id === a.ME ? 'white0_0' : 'bad' + (p.face || 0) + '_0'], done = !p.human || (g.done || []).includes(p.id);
     const row = a.el('div', { class: 'rrow' + (p.alive ? '' : ' out') }, im ? a.el('img', { src: im.src, alt: '', width: 16, height: 16 }) : a.el('span'), a.el('span', { class: 'rname', translate: 'no' }, p.name));
-    if (g.turn > 0 && p.alive && done) row.prepend(a.el('span', { class: 'rdone', translate: 'no' }, '\u2713'));
+    // (the Windows program ticks an eliminated player too, and crosses out the face: FUN_1088_2a6b, Jake's win20-jake-vga16-shot0039.png; the DOS look dims the row)
+    if (g.turn > 0 && (p.alive || winOn()) && done) row.prepend(a.el('span', { class: 'rdone', translate: 'no' }, '\u2713'));
+    if (!p.alive && winOn()) row.append(a.el('span', { class: 'rx', 'aria-hidden': 'true' }));
     box.append(row);
   }
   return box;
@@ -1128,7 +1240,10 @@ function panelDos(panel, B) {
       if (e.key === 'tech') { lab.textContent = WD().techBar; lab.setAttribute('translate', 'no'); } else if (e.key === 'savings') { lab.textContent = WD().sav; lab.setAttribute('translate', 'no'); }
       if (e.star != null) { lab.style.textDecoration = a.UI.sel === e.star ? 'underline' : ''; lab.style.cursor = 'pointer'; lab.onclick = (ev) => { ev.stopPropagation(); a.UI.sel = e.star; a.centerOn(e.star); a.renderPanel(); a.draw(); }; }
     });
-    { const rr = Array.from(bx.querySelectorAll('.barrow')), ti = (B.ents || []).findIndex(e => e.key === 'tech'), si = (B.ents || []).findIndex(e => e.key === 'savings'); if (ti >= 0 && si >= 0 && rr[ti] && rr[si] && ti < si) rr[ti].before(rr[si]); }
+    // (Savings above Tech, as the program lists them, by the rows' display order: moving the row itself put it out of step with the classic page's redraw while
+    // dragging, which writes the values back by the rows' places, so dragging Savings drew Tech until let go: Jake, 28 Nov)
+    { const rr = Array.from(bx.querySelectorAll('.barrow')), ti = (B.ents || []).findIndex(e => e.key === 'tech'), si = (B.ents || []).findIndex(e => e.key === 'savings');
+      rr.forEach((r, k) => { r.style.order = String(2 * k + 2); }); if (ti >= 0 && si >= 0 && rr[ti] && rr[si] && ti < si) rr[si].style.order = String(2 * ti + 1); }
     bx.classList.add('dosbudget'); low.append(bx); setTimeout(() => { const r = bx.querySelector('.barrow:has(.blabel[style*=underline])'); if (r && r.offsetTop + r.offsetHeight > bx.clientHeight) bx.scrollTop = r.offsetTop - 28; }, 0);
   }
   // (the Windows program's players and budget pane, 240 x 85: the roster 75 wide, its bar at 75, the budget's at 223: measured)
@@ -1970,6 +2085,8 @@ function faces() {
 // a skin built on this one (js/skins/amiga, mac3) changes what it needs; its
 // hooks can call this skin's own as HOTHEME.base
 window.HOTHEME = Object.assign({ base: window.HOTHEME }, window.HOTHEME, window.HOTHEME_OVER || {});
+// (Object.assign turns the theme's getters into their values at load: the ones that follow the look as it changes, markerAt, is put back as a getter)
+for (const k of ['markerAt']) { const d = Object.getOwnPropertyDescriptor(window.HOTHEME.base, k); if (d && d.get && !(window.HOTHEME_OVER && k in window.HOTHEME_OVER)) Object.defineProperty(window.HOTHEME, k, d); } // (not menuLayout: js/skins/dos/win31/hook.js patches the one object it gives)
 if (!window.HOSKINS_INLINE) document.write('<script src="js/skins/dos/win31/hook.js' + (window.HO_BUILD || '') + '"><\/script>'); // the win31 look's own dialogs (js/skins/dos/win31/hook.js)
 if (!window.HOSKINS_INLINE) document.write('<script src="js/skins/classic/ui.js' + (window.HO_BUILD || '') + '"><\/script>');
 })();

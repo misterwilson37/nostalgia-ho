@@ -6372,6 +6372,12 @@ function rulesFromAddress() {
   let named = null; try { named = new URLSearchParams(location.search).get('skin'); } catch (e) {}
   const sk = f.querySelector('select[name=skin]'), cur = window.HOSKINS && HOSKINS.current;
   if (named && sk && cur && sk.querySelector('option[value="' + cur + '"]')) { sk.value = cur; sk.dispatchEvent(new Event('change')); }
+  // (and a link that names a look keeps it: ?skin=dos&os=win31&rules=dos is the Windows 3.1 look, not the DOS skin's first. Picking the edition, then
+  // the skin, put the skin's own first look on the New Game window; until 28 Nov 2026 such a link came up in the DOS look. Fixed by the Windows 3.1
+  // look's session, with Jake's go-ahead; docs/status-win31.md "Needs a shared file" says so)
+  let namedOS = null; try { namedOS = new URLSearchParams(location.search).get('os'); } catch (e) {}
+  const os = f.querySelector('select[name=os]');
+  if (namedOS && os && os.querySelector('option[value="' + namedOS + '"]')) { os.value = namedOS; os.dispatchEvent(new Event('change')); }
   // any other parameter sets the New Game field of that name, the ruleset's own one first (shape=ring is 3.0.1's m_shape, DOS 2.0's d_shape ...):
   // a select's value, a slider's number, a box's 1 or 0
   // (every ruleset's field of that name is set, where the value is one of its choices: the game reads its own ruleset's)
