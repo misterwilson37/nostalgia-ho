@@ -57,6 +57,23 @@ Sources (private repo `nostalgia-ho-sources`):
 | Event alert without a picture (5 ALERT_NOPIC) | none | not built: unreachable | The nine ALERT resources of kind 3 (3090-3170: revolution, metal offer and find, hyperspace loss, nova, Terraforming level, surrender, destroyed system, stolen technology; read from WINHO.EXE's resource table) are never raised: no code segment of WINHO.EXE holds any of their numbers as an immediate (scanned 27 Nov; the one hit, 0x0c26 at 10c0:10a7, is the report bubble's picture 3110), and docs/coverage-20.md found nothing reaching them in 2.0. Jake's game shows those events as reports ("Your Shield Technology has reached level 3.", shots 45-67), as the remake does. |
 | Dialogs' places and byte alignment | every dialog capture | done 27 Nov | Measured every captured dialog opened from a menu: the template's x, y put the client that many units (2 pixels each) from the owner's client corner (the main window's 4, 42; Rename's: List Ship Types'; Show Skills': Compare Players'), the frame 5 outside (24 above with a caption), and the left edge byte-aligned by (x + 4) & ~7. It gives About 120, 56; Battle Speed 152, 141; Auto Play 112, 97; Polling Time 120, 127; Build Ships 48, 63; Create New Ship Type 24, 73; List Ship Types 32, 57; Rename 72, 93; Organize 32, 73; Compare Players 32, 73; Send Message 32, 69; both lists 24, 40; File Open 8, 65; the won box 168, 93: every capture. dialog.js W.place, used by W.open unless o.at or o.centre (the licence window, centred by LICENSEEDLGPROC); they had all been centred. Not by the rule, as captured: the battle window (32, 19: from the screen's corner), Startup, Player Entry, New Player Registration and Create New Galaxy (centred and not byte-aligned: 163, 172, 91, 9), the alerts (centred by ALERTPICDLGPROC). The main caption now goes white while a dialog is up, as in every such capture. |
 
+## Jake's captures of 28 Nov (private repo: win20-jake2-vga16-shot0001-0029, -video0001-0002)
+
+Everything they settle, each compared beside the remake:
+- **The map's four zooms** (shots 2-5): names white at every zoom; MS Sans Serif at 17 and 12; Small Fonts 6 point at 9, now 4 pixels higher (the capture leaves
+  about 2 pixels between planet and name); dots only at 6.
+- **"Writing New Game File..."** caught in video0001 (Humongous, 19 computers, 60 frames a second): 18 frames, the bar from 41% to 79% of its 311 pixels; the
+  remake's window now runs so. video0002 also has End Turn's "Pass 1 for Player n..." and "Writing Game File..." frames.
+- **Organize Ships with up to seven piles** (shots 14-28): four piles a column, 136 apart, column by column, as the remake had them; the counts are the System
+  font's bold digits (the remake had a thin scaled face), now on the capture's pixels.
+- **Print Map... and Page Setup...** (shots 9, 11): both "There is no printer available", the message for a Windows with no printer at all (the first game's
+  "Unable to create printer device context" came from a printer that could not open). Built: the box centred and sized to the words, with the message box's own
+  inner black line and Windows' information icon (both from the capture); every pixel as captured but under the mouse pointer and a pixel of the title. Page
+  Setup... enabled (it was dimmed, its box never seen).
+- **"You have no information." / "You were destroyed immediately."** (shot 29): at x 192, capitals on rows 122-131 and 138-147: exactly where the disassembly
+  put them (28 Nov).
+- **"Ships Queued: None."** (shot 14) in the planet pane once both bars are finished: already built; the same places.
+
 ## Needs a shared file
 
 - **The link `?skin=dos&os=win31&rules=dos` opens the game in the DOS look.** `rulesFromAddress` (js/skins/classic/ui.js) opens the New Game window
