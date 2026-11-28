@@ -43,6 +43,7 @@ new MutationObserver(() => {
   // (windows the page opens without asking the skin first: known by their contents, then dressed)
   const w = document.querySelector('.scrim .win'); if (w && M5ON() && !w.classList.contains('m5dlg') && w.querySelector('.wbody > .prefs')) dress('prefs');
   if (w && M5ON() && !w.classList.contains('m5dlg') && w.querySelector('form.autoplay505')) dress('auto');
+  if (w && M5ON() && !w.classList.contains('m5battle') && w.querySelector('canvas.bcv')) dressBattle(w);
 }).observe(document.body, { childList: true });
 T.m5 = M5;
 const M5ON = () => de.classList.contains('m5win') && !!(A() && A().G);
@@ -1052,6 +1053,48 @@ function dress(name) {
     put(fs[0], 10, 13, 238, 116); put(sp, 267, 19, 150, 60); put(sx, 267, 110, 150, 44); put(chks[0], 19, 143, 219, 16); put(chks[1], 19, 165, 219, 16); put(fs[1], 10, 192, 238, 48); put(bt, 255, 260, 160, 22);
     part.forEach(e => { if (!box.contains(e)) box.append(e); });
   }
+}
+// ---------- the battle window (PPob 141, LReviewBattleDialog; unit 10) ----------
+// The page draws 5.0.5's groups already (js/skins/classic/ui.js drawGroup505: FUN_100ac8c0, FUN_100aceb0); the skin gives the window:
+// the title "Review Battle at %s in %d" (STR# 6001.13) in the title bar, the plain black field (T.battleBg: no stars, the page's own heading
+// unseen), "Round %d" in white (Txtr 207, the application font at 12, centred) at (255, 326), Skip under it at (280, 362); at the end
+// (FUN_100ae1c0) the result at the top (Txtr 207 at (75, 8): STR# 6001.54-59, "Congratulations! You won the battle." ...), PICT 9036 (won)
+// or 9037 (lost) at (280, 32), and OK in Skip's place. The field is 600 x 400; the window has no close box.
+T.battleBg = '#000';
+T.battleFont = 'Geneva, "Lucida Grande", Verdana, sans-serif';
+let BSKIP = null;
+T.battleSkip = (skip, isOver, b) => { BSKIP = { skip, isOver, b }; };
+function dressBattle(w) {
+  const cv = w.querySelector('canvas.bcv'), st = w.querySelector('.wbody p.sub'); if (!cv || !st || w.classList.contains('m5battle')) return;
+  w.classList.add('m5dlg', 'm5battle');
+  const a = A(), g = a.G, ttl = w.querySelector('.wtitle span'), m = ttl && ttl.textContent.match(/^(?:Battle at )?(.+?), (\d+)/);
+  if (ttl && m) ttl.textContent = a.tl ? a.tl('Review Battle at %s in %d', m[1], m[2]) : `Review Battle at ${m[1]} in ${m[2]}`;
+  const btn = elx('button', 'm5btn m5bskip', TL('Skip')); btn.type = 'button'; w.querySelector('.wbody').append(btn);
+  const pic = elx('img', 'm5bres'); pic.alt = ''; pic.hidden = true; w.querySelector('.wbody').append(pic);
+  btn.addEventListener('click', () => { if (BSKIP) BSKIP.skip(); });
+  const sync = () => {
+    const over = BSKIP && BSKIP.isOver(), t = st.textContent || '';
+    w.classList.toggle('over', !!over); btn.textContent = TL(over ? 'OK' : 'Skip');
+    if (over && !w.dataset.done) {
+      w.dataset.done = '1';
+      // who won (as the page works it out): the viewer's side, or the viewer's best buddy's, still standing and no foe left
+      const b = BSKIP && BSKIP.b; let won = /Congratulations|won|Cool/i.test(t), info = true, buddy = false;
+      if (b) {
+        const al = b.start.map(() => true); for (const r of b.rounds) for (const ev of r) if (ev.k && !ev.p) al[ev.ti] = false;
+        const pop = b.popR && b.popR.length ? b.popR[b.popR.length - 1] : b.pop0, me = a.ME, foe = (o) => o !== me && !H().isAllied(g, o, me);
+        const live = (pred) => b.start.some((u, i) => al[i] && pred(u.o));
+        won = (live(o => !foe(o)) || (b.planetOwner >= 0 && !foe(b.planetOwner) && pop > 0.0005)) && !live(foe) && !(b.planetOwner >= 0 && foe(b.planetOwner) && pop > 0.0005);
+        buddy = !b.sides.includes(me); info = !(b.rounds.length === 1 && !won);
+      }
+      // STR# 6001.54-59: "Congratulations! You won the battle." / "Unfortunately, you lost the battle." / "You have no information about the
+      // battle; your fleet was destroyed too quickly." and the best buddy's three
+      const S5 = buddy ? ['Cool! Your best buddy won this battle.', 'Darn. Your best buddy lost this battle.', 'Your buddy was destroyed too fast and has no information about this battle.']
+        : ['Congratulations! You won the battle.', 'Unfortunately, you lost the battle.', 'You have no information about the battle; your fleet was destroyed too quickly.'];
+      st.textContent = TL(!info ? S5[2] : won ? S5[0] : S5[1]);
+      pic.src = 'assets/sprites/m' + (won ? 9036 : 9037) + '.png'; pic.hidden = false;
+    }
+  };
+  new MutationObserver(sync).observe(st, { childList: true, characterData: true, subtree: true }); sync();
 }
 const prevWindow = T.window;
 T.window = (name, ...args) => { if (mapOn() && ['dip', 'surrender', 'chat', 'give', 'prefs'].includes(name)) setTimeout(() => dress(name)); if (mapOn() && name === 'ranks' && rankWindow()) return true; if (mapOn() && name === 'build' && buildWindow(args[0])) return true; if (mapOn() && name === 'types' && H().rules(A().G).flagScrapDesign && scrapWindow()) return true; if (mapOn() && name === 'fleets' && fleetsWindow()) return true; if (mapOn() && name === 'group' && groupWindow(args[0])) return true; if (mapOn() && name === 'stars' && starsWindow()) return true; return prevWindow ? prevWindow(name, ...args) : false; };

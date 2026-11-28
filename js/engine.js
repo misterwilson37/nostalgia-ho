@@ -2136,7 +2136,7 @@ function makeBattlePanel(cfg) {
           r.shade = n === 0 ? [0, 1] : sat ? [1 / 3, 1 / 3 + f / 3] : [0, f];
         }
       }
-      if (cfg.owner) r.owner = (mine ? 'You' : P ? P.name : '?');
+      if (cfg.owner) r.owner = (mine && !cfg.ownerName ? 'You' : P ? P.name : '?'); // (cfg.ownerName: the player's own name, as 5.0.5 writes it: shot 060's "Peter")
       if (cfg.owner === 'luck' && b.luck) { const l = b.luck[g.o] | 0; r.owner = (l > 0 ? '+' : l < 0 ? '-' : '') + r.owner; }
       cols[left(g.o) ? 0 : 1].push(r);
     }

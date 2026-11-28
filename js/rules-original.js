@@ -2748,7 +2748,7 @@ const words505 = {
 // (tr: the window's words in another language, js/languages.js: the head
 // and a text's own translation)
 const battlePanel505In = (tr) => E.makeBattlePanel(Object.assign({
-  cols: 'viewer', byStance: true, owner: 'pill', luck: true, layout: 'pile505',
+  cols: 'viewer', byStance: true, owner: 'pill', ownerName: true, luck: true, layout: 'pile505',
   pics: (n) => n <= 1 ? n : clamp(trunc(0.5 + Math.pow(n, 0.68)), 1, 30),
   head: (G, b) => [tr ? tr.head(G.stars[b.star].name, b.year) : `Review Battle at ${G.stars[b.star].name} in ${b.year}`],
 }, tr ? { ship: (...a) => tr.text(words505.ship(...a)), planet: (...a) => tr.text(words505.planet(...a)) } : words505));

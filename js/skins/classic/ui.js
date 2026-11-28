@@ -3495,6 +3495,8 @@ function openBattlePanel(b, live) {
     step();
   };
   status.textContent = tl('Round %s', 1);
+  // T.battleSkip(skip, isOver): a skin's own Skip / OK button (js/skins/mac5: PPob 141's): skip shows the rest at once, or closes it once over
+  if (T.battleSkip) T.battleSkip(() => { if (over) closeModal(); else finish(); }, () => over, b);
   drawAll(); setTimeout(step, 400);
 }
 // 5.0.5's battle window (FUN_1007f560, FUN_1007f7f0, FUN_1007f9f0 lay the

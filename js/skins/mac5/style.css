@@ -365,3 +365,13 @@ html.m5win .m5gcvbig { position: absolute; left: 0; top: calc(14 * var(--u)); wi
 html.m5win .m5gbtnsbig { position: absolute; left: calc(4 * var(--u)); top: calc(14 * var(--u) + 259 * var(--u)); display: flex; gap: calc(7 * var(--u)); }
 html.m5win .m5gbtnsbig .m5bevel { width: calc(52 * var(--u)); height: calc(52 * var(--u)); padding: 0 !important; min-width: 0; border: var(--u) solid #666 !important; border-radius: 0 !important; }
 html.m5win .m5bevel img { width: 85%; height: 85%; object-fit: contain; pointer-events: none; display: block; margin: auto; }
+/* the battle window (PPob 141): 600 x 400 */
+html.m5win .win.m5battle { width: calc(600 * var(--u) + 2 * var(--u)) !important; }
+html.m5win .win.m5battle > .wbody { position: relative; width: calc(600 * var(--u)); height: calc(400 * var(--u)); padding: 0 !important; background: #000; overflow: hidden; }
+html.m5win .win.m5battle canvas.bcv { position: absolute; left: 0; top: calc(-24 * var(--u)); width: calc(600 * var(--u)) !important; height: auto !important; }
+html.m5win .win.m5battle .wbody p.sub { position: absolute; left: calc(255 * var(--u) - 60 * var(--u)); top: calc(326 * var(--u)); width: calc(238 * var(--u)); margin: 0; text-align: center; color: #fff;
+  font: calc(12 * var(--u)) / calc(16 * var(--u)) Charcoal, Chicago, "Lucida Grande", Geneva, sans-serif; }
+html.m5win .win.m5battle.over .wbody p.sub { left: calc(75 * var(--u)); top: calc(8 * var(--u)); width: calc(500 * var(--u)); }
+html.m5win .win.m5battle .m5bskip { position: absolute; left: calc(280 * var(--u)); top: calc(362 * var(--u)); width: calc(69 * var(--u)); height: calc(20 * var(--u)); }
+html.m5win .win.m5battle .m5bres { position: absolute; left: calc(280 * var(--u)); top: calc(32 * var(--u)); width: calc(40 * var(--u)); height: calc(40 * var(--u)); }
+html.m5win .win.m5battle .btns, html.m5win .win.m5battle .battlereport { display: none; }
