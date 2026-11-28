@@ -132,6 +132,21 @@ window.HOTHEME = {
   // ring. (The game draws nothing for fleets in flight; this remake keeps
   // the icon on them so they can still be picked out.)
   marker: (f, mine) => (mine && !f.sat ? P + 's3114' : null),
+  // The Windows program marks a star with ONE such icon at its top right however many of your fleets are there (Jake's win20-jake-vga16-shot0004: three fleets,
+  // one mark; win20-jake2-vga16-shot0014: four, one), its drawing (6 x 6 of the 16 x 16 picture) at the star picture's top right (below). One fleet is dragged from it: the one chosen in the fleet list when it is here, else the first, as in the
+  // program (you choose the fleet, then drag from the star). The DOS look keeps a mark a fleet.
+  get markerAt() {
+    if (!winOn()) return undefined;
+    return (f, o) => {
+      const a = window.HOAPI, g = a.G; if (!o.mine || f.sat) return null;
+      const here = g.fleets.filter(q => q.owner === a.ME && q.star === o.s.id && q.to == null && !q.sat), sel = here.find(q => q.id === a.UI.selFleet), rep = sel || here[0];
+      if (!rep || rep.id !== f.id) return null;
+      // (where the 6 x 6 drawing starts, from the star's centre: +17, -18 with the large picture (the 17-pixel cell, shot 4; the closer modern zooms in proportion),
+      // +5, -11 with the small one at the 12- and 9-pixel cells, partly over the planet (shots 3 and 4 of the 28 Nov set); the picture's 16 x 16 has 5 blank round it)
+      const big = o.view.s >= 34, dx = big ? Math.round(o.ps / 2 + 5) : 5, dy = big ? Math.round(o.ps / 2 + 6) : 11;
+      return { x: Math.round(o.x) + dx - 5, y: Math.round(o.y) - dy - 5, w: 16 };
+    };
+  },
   endTurnPic: P + 'd5000', // English; the other languages' own: German is the German DOS 2.0's (d5000-de), the rest drawn in its lettering (tools/skins/endturn_langs.py)
   endTurnPics: { de: P + 'd5000-de', fr: P + 'd5000-fr', tr: P + 'd5000-tr', es: P + 'd5000-es' },
   // pressed (FUN_2000_9b03: on the press the program draws picture 5001, 5501 in German, and holds the mouse until it is let go); the drawn languages have none
@@ -2068,6 +2083,8 @@ function faces() {
 // a skin built on this one (js/skins/amiga, mac3) changes what it needs; its
 // hooks can call this skin's own as HOTHEME.base
 window.HOTHEME = Object.assign({ base: window.HOTHEME }, window.HOTHEME, window.HOTHEME_OVER || {});
+// (Object.assign turns the theme's getters into their values at load: the ones that follow the look as it changes, markerAt, is put back as a getter)
+for (const k of ['markerAt']) { const d = Object.getOwnPropertyDescriptor(window.HOTHEME.base, k); if (d && d.get && !(window.HOTHEME_OVER && k in window.HOTHEME_OVER)) Object.defineProperty(window.HOTHEME, k, d); } // (not menuLayout: js/skins/dos/win31/hook.js patches the one object it gives)
 if (!window.HOSKINS_INLINE) document.write('<script src="js/skins/dos/win31/hook.js' + (window.HO_BUILD || '') + '"><\/script>'); // the win31 look's own dialogs (js/skins/dos/win31/hook.js)
 if (!window.HOSKINS_INLINE) document.write('<script src="js/skins/classic/ui.js' + (window.HO_BUILD || '') + '"><\/script>');
 })();
