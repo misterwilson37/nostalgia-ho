@@ -1061,6 +1061,7 @@ function sidebar(box, parts) {
   parts.budget.classList.add('ios-bud'); // (the iPad's PlayerPlanetsLayer takes the height the others leave: style.css, 'the iPad's combined container')
   if (parts.planet && !appRules) parts.planet.dataset.c = 'stars';
   box.replaceChildren(income, parts.tech, parts.budget, ...(parts.planet && !appRules ? [parts.planet] : []));
+  box.classList.toggle('ios-combined', !!appRules); // (the app's own layout of the container, style.css: only with what it held; another ruleset's star box follows the bars as before)
   for (const r of parts.budget.querySelectorAll('.blabel')) { const row = r.closest('.barrow'); if (row && row._k && row._k.star != null) { r.style.cursor = 'pointer'; r.onclick = () => { const a = A(); if (a && a.G) { a.UI.sel = row._k.star; a.centerOn(row._k.star); a.renderPanel(); a.draw(); } }; } } // PlayerPlanetsLayer pressed: selects the star and scrolls the map to it
   placeGrid(parts.tech); placeGrid(parts.budget);
   box.append(playersList(), historySection());
@@ -1180,7 +1181,7 @@ function openGraphs() {
   const x = UIEl('button', 'ios-gx', { type: 'button', 'aria-label': 'Close' }, pic('button-x'));
   x.addEventListener('click', closeGraphs);
   const graph = UIEl('div', 'ios-ggraph', { style: `left:calc(${a88} * var(--pt));bottom:0;width:calc(${gw} * var(--pt));height:calc(${gh} * var(--pt))` }, cv, bar);
-  const dlg = UIEl('div', 'ios-gdlg', { role: 'dialog', 'aria-label': 'Graphs', style: `width:calc(${cw} * var(--pt));height:calc(${ch} * var(--pt));transform:translate(-50%,-50%) scale(${k})` }, UIEl('div', 'ios-gbg'), graph, x);
+  const dlg = UIEl('div', 'ios-gdlg', { role: 'dialog', 'aria-label': 'Graphs', style: `width:calc(${cw} * var(--pt));height:calc(${ch} * var(--pt));transform:translate(-50%,-50%) scale(${k})` }, dialogBg(), graph, x);
   let began = false; // (the layer swallows every touch: this is it)
   gdEl = UIEl('div', 'ios-gscrim', null, dlg);
   gdEl.addEventListener('pointerdown', (e) => { began = e.target === gdEl; e.stopPropagation(); });
@@ -1384,9 +1385,31 @@ function dlgGeom() {
   const cw = Math.min(W, 620), ch = Math.min(H, 400);
   return { cw, ch, k: Math.min(W * 0.8 / cw, H * 0.8 / ch) };
 }
+// The dialogs' background, dialog-background.png as the app's nine-patch (CCScale9Sprite, 40 points all round of a 405 x 319-point picture: 80 of its 810 x 638 pixels), drawn on a canvas
+// in device pixels with every piece's edges on whole pixels. (29 Nov 2026: as a CSS border-image Chromium left hairlines where the nine pieces meet at a fractional size, across every
+// dialog; Jake's iOS shots have none.) It redraws when the window changes size, while it is on the page.
+let dlgBgImg = null;
+function dialogBg() {
+  const bg = UIEl('div', 'ios-gbg ios-gbg9'), cv = UIEl('canvas', null, { 'aria-hidden': 'true' }); bg.append(cv);
+  if (!dlgBgImg) { dlgBgImg = new Image(); dlgBgImg.src = HOTHEME.dir + 'sprites/dialog-background.png'; }
+  const draw = () => {
+    if (!bg.isConnected) { window.removeEventListener('resize', later); return; }
+    const im = dlgBgImg; if (!im.complete || !im.naturalWidth) { im.addEventListener('load', draw, { once: true }); return; }
+    const r = bg.getBoundingClientRect(), dpr = window.devicePixelRatio || 1, w = Math.max(1, Math.round(r.width * dpr)), h = Math.max(1, Math.round(r.height * dpr));
+    if (cv.width !== w || cv.height !== h) { cv.width = w; cv.height = h; }
+    const x = cv.getContext('2d'), sw = im.naturalWidth, sh = im.naturalHeight, c = 80 * sw / 810; // (the cap, in the picture's pixels)
+    const pt = w / Math.max(1, bg.offsetWidth) * (parseFloat(getComputedStyle(bg).getPropertyValue('--pt')) || 1), d = Math.round(40 * pt); // (40 points, in the canvas's pixels)
+    const sx = [0, c, sw - c, sw], sy = [0, c, sh - c, sh], dx = [0, Math.min(d, w / 2), Math.max(w - d, w / 2), w].map(Math.round), dy = [0, Math.min(d, h / 2), Math.max(h - d, h / 2), h].map(Math.round);
+    x.clearRect(0, 0, w, h); x.imageSmoothingEnabled = true;
+    for (let i = 0; i < 3; i++) for (let j = 0; j < 3; j++) { const ww = dx[i + 1] - dx[i], hh = dy[j + 1] - dy[j]; if (ww > 0 && hh > 0) x.drawImage(im, sx[i], sy[j], sx[i + 1] - sx[i], sy[j + 1] - sy[j], dx[i], dy[j], ww, hh); }
+  };
+  const later = () => requestAnimationFrame(draw);
+  window.addEventListener('resize', later); requestAnimationFrame(() => requestAnimationFrame(draw));
+  return bg;
+}
 // the layer: scrim (swallows touches; a touch that begins and ends outside the dialog is a cancel: ccTouchBegan/Ended 0x1000bce5c, 0x1000bcf0c), nine-patch, content
 function dialogLayer(cw, ch, k, label, onCancel) {
-  const bg = UIEl('div', 'ios-gbg');
+  const bg = dialogBg();
   const dlg = UIEl('div', 'ios-gdlg ios-bdlg', { role: 'dialog', 'aria-label': label, style: `width:${bpt(cw)};height:${bpt(ch)};transform:translate(-50%,-50%) scale(${k})` }, bg);
   const scrim = UIEl('div', 'ios-gscrim', null, dlg);
   // a question opened from one of the page's windows (Account saves: Delete) is above it, not behind: the page's window is a child of the body at z-index 50, and #app, where the dialogs go, is one layer under it
@@ -1434,7 +1457,7 @@ function ccSlider(width, onFrac) {
 // SliderArray (0x1000afb98): [left arrow] [slider] [right arrow] [label] 4 apart, the label the value or its word; value min..max
 // (valueChanged:tag: 0x1000b03b0 truncates min + (max - min) x fraction), setValue: clamps and moves the thumb to it
 function sliderArray(o) {
-  const gd = BGD(), pad = o.pad != null ? o.pad : gd.a80, fz = o.font || gd.f, lw = o.lw != null ? o.lw : textW('0', fz);
+  const gd = BGD(), pad = o.pad != null ? o.pad : gd.a80, fz = o.font || gd.f, lw = o.lw != null ? o.lw : textW('000', fz); // (the label is made with "000", cf_000 in initWithStrings:withWidth:arrows:withBlock:, so its place is three digits wide and the value is centred in it; Jake's shot 020)
   const arrows = o.arrows !== false;
   const sl = ccSlider(o.width, (f) => { let v = Math.trunc(S.min + (S.max - S.min) * f); v = Math.min(Math.max(v, S.min), S.max); S.value = v; S.show(); o.change && o.change(); });
   const lab = UIEl('span', 'ios-bt ios-bsl'); lab.style.fontSize = bpt(fz);
@@ -1556,7 +1579,7 @@ const miscS = (i) => IOSTR('Misc Strings', i), alertS = (n) => IOSTR('Alert Stri
 const fillT = (t, ...v) => t.replace(/%(?:l|h)?[dus@]/g, () => String(v.shift())).replace(/%%/g, '%');
 // +[DialogLayerSprite message:closeButton:cancelButton:] 0x1000bc9dc and DialogLayerSprite init 0x1000bc294 (FUN_10008ecb0 calls it with the check button on and the cross off): a dialog (dlgGeom), the message
 // (addMessage: 0x1000bcad0: Arial 18, 24 on an iPad, centred, in a box (width - 4 a80) x (height - 8 a80) about the dialog's middle, so the text's top is 4 a80 under the top), the check and
-// cancel buttons in a menu aligned horizontally (a80 apart) at (width - 4 a80, a80), anchored right bottom (enableCloseButton:cancelButton: 0x1000bca44 hides one and leaves its place).
+// cancel buttons in a menu aligned horizontally (a80 apart) at (width - 4 a80, 4 a80), anchored right bottom (enableCloseButton:cancelButton: 0x1000bca44 hides one and leaves its place).
 // A touch outside the dialog is its cancel (doCancel 0x1000bcda8 -> doClose: YES).
 //   o.message  the message text (addMessage:), o.ok  the check's work (doClose: NO), o.build(dlg, cw, ch, gd)  the subclass's own nodes, o.cross / o.check  false hides that button
 function appDialog(o) {
@@ -1577,7 +1600,7 @@ function appDialog(o) {
   if (o.cross === false) bx.style.visibility = 'hidden';
   L.bx = bx; L.bk = bk; L.gd = gd; L.cw = cw; L.ch = ch;
   if (o.build) o.build(L.dlg, cw, ch, gd, L);
-  L.dlg.append(put(UIEl('div', 'ios-bbtns', { style: `gap:${bpt(gd.a80)}` }, bx, bk), cw - gd.a80 * 4, gd.a80, 1, 0));
+  L.dlg.append(put(UIEl('div', 'ios-bbtns', { style: `gap:${bpt(gd.a80)}` }, bx, bk), cw - gd.a80 * 4, gd.a80 * 4, 1, 0)); // (setContentSize: 0x1000bcd34-0x1000bcd48: d1 = 4 a80, d0 = width - d1, setPosition: (d0, d1); the decompile hides the y, read as a80 until 29 Nov 2026: Jake's shot 009 has the buttons 4 a80 up)
   pushScrim(L.scrim);
   return L;
 }
@@ -1926,8 +1949,9 @@ function openGiveIOS() {
         dlg.append(put(sl.el, sx, sy, 0, 0), lab, dlabel(text0(tag), gd.a38, sx + 2 * a88, sy - 2 * a88, 0.5, 0.5), dlabel(maxText, gd.a38, sx + sw - 2 * a88, sy - 2 * a88, 0.5, 0.5));
       };
       const text0 = (tag) => tag === 1 ? bnum(0, true) : '0';
-      row(yB, have, 1, bnum(0, true), bnum(have, true), (v, lab) => { mAmt = v; lab.textContent = bnum(v, true); });
-      row(yC, hasM, 2, '0', bnum(hasM, false), (v, lab) => { xAmt = v; lab.textContent = bnum(v, false); });
+      // (the most in full, Jake's iOS shot 012: "$257,180", "33,359"; bnum's short form, "$250K", was the remake's)
+      row(yB, have, 1, bnum(0, true), a.money(have), (v, lab) => { mAmt = v; lab.textContent = bnum(v, true); });
+      row(yC, hasM, 2, '0', a.fmt(hasM), (v, lab) => { xAmt = v; lab.textContent = bnum(v, false); });
     },
     ok() {
       const to = can[pick].id, r = HO.give(G, a.ME, to, mAmt, xAmt);
@@ -1977,7 +2001,8 @@ function openScrapIOS(own) { // (own: a ruleset other than the app's; see openSc
       const list = UIEl('div', 'ios-scl', { style: `top:${bpt(gd.a88 * 10)};bottom:${bpt(gd.a88 * 10)}` });
       for (const d of types) {
         const cv = a.IMG && HOTHEME.shipPic(d, a.IMG), sw = cv ? cv.width : 0, sh = cv ? cv.height : 0;
-        const t1 = d.name, t2 = fillT(tmplS(26), count[d.id] || 0), tw = Math.max(labelW(t1, 16), labelW(t2, 16));
+        // the type's words: FUN_1000358c8 (the type, no count, mine): "%s (%d/%d) %s", the name, Weapons / Shields and the class, cut to 39 (Jake's shot 013: "Stopper (2/2) Satellite"; the remake had the name alone)
+        const t1 = `${d.name} (${d.W}/${d.S}) ${CLASS_NAMES[Math.max(0, classOf(d.type))]}`.slice(0, 39), t2 = fillT(tmplS(26), count[d.id] || 0), tw = Math.max(labelW(t1, 16), labelW(t2, 16));
         const w = sw + gd.a80 + tw, h = Math.max(sh, 16 * ARIAL_LINE * 2 + gd.a80);
         const item = UIEl('button', 'ios-scitem', { type: 'button', style: `width:${bpt(w * 0.8)};height:${bpt(h * 0.8)}` });
         const inner = UIEl('div', 'ios-scin', { style: `width:${bpt(w)};height:${bpt(h)};transform:scale(0.8)` });
@@ -2997,7 +3022,7 @@ function openSingleShip(flow, cls, index) {
   const inSvc = bLabel('', gd.f, xc, nameY - 5 - 32 - 90, 0.5, 1, '#fff'); dlg.append(inSvc);
   // five technologies: the label at x 20, the SliderArray's right edge at width / 2 - 10, 30 apart (an iPad's 32)
   const labs = ['Range', 'Speed', 'Weapons', 'Shields', 'Mini'], maxLab = Math.max(...labs.map(t => textW(t, gd.f)));
-  const dummy = 24 + 0 + textW('0', gd.f) + gd.a80 * 3;
+  const dummy = 24 + 0 + textW('000', gd.f) + gd.a80 * 3; // (a SliderArray of width 0: the arrows, its "000" label, the gaps)
   const sw = hw - maxLab - dummy - 20;
   const T = labs.map((t, i) => {
     const y = H - 30 - i * step;
@@ -3027,11 +3052,11 @@ function openSingleShip(flow, cls, index) {
   // modern conveniences: the ruleset's limit on the ships built at a colony in a turn (one for each thousand people) is said when it is what holds the count back (the app only stops the slider)
   const popEl = UIEl('div', 'ios-bpop', { style: `width:${bpt(W * 0.4)};font-size:${bpt(Math.max(7, gd.f - 6))}` }); popEl.style.display = 'none'; dlg.append(put(popEl, W * 0.55, Y[4] - 8, 0, 0.5)); // (right of Allow Debt, which is empty: up to three lines in any language)
   const warnT = UIEl('div', 'ios-bwarnt'), warn = UIEl('div', 'ios-bwarn', { style: `width:${bpt(222.222)};font-size:${bpt(gd.f)}` }, warnT); dlg.append(put(warn, xc, nameY - 5 - 32 - 90 - 20, 0.5, 1)); warn.style.display = 'none';
-  // the buttons: the cancel cross and the check, 4 apart, at (width - 4 a80, a80), anchored right bottom (enableCloseButton:cancelButton: 0x1000bca44, setContentSize: 0x1000bcc94)
+  // the buttons: the cancel cross and the check, 4 apart, at (width - 4 a80, 4 a80), anchored right bottom (enableCloseButton:cancelButton: 0x1000bca44, setContentSize: 0x1000bcc94)
   const bx = UIEl('button', 'ios-bcancel', { type: 'button', 'aria-label': 'Cancel' }, pic('button-x')), bk = UIEl('button', 'ios-bcheck', { type: 'button', 'aria-label': 'Build' }, pic('button-check'));
   bx.addEventListener('click', (e) => { e.stopPropagation(); close(); });
   bk.addEventListener('click', (e) => { e.stopPropagation(); buildNow(); });
-  const bm = UIEl('div', 'ios-bbtns', { style: `gap:${bpt(gd.a80)}` }, bx, bk); dlg.append(put(bm, W - gd.a80 * 4, gd.a80, 1, 0));
+  const bm = UIEl('div', 'ios-bbtns', { style: `gap:${bpt(gd.a80)}` }, bx, bk); dlg.append(put(bm, W - gd.a80 * 4, gd.a80 * 4, 1, 0)); // (4 a80 up: setContentSize: 0x1000bcd34, as appDialog)
 
   // ---- the logic (BuildSingleShipDialog) ----
   const specOf = () => ({ type: cur.type, R: T[0].value, V: T[1].value, W: T[2].value, S: T[3].value, M: T[4].value });
@@ -3107,8 +3132,9 @@ function openSingleShip(flow, cls, index) {
     bs.lab.style.color = many ? '#f00' : '#fff';
     warn.style.display = many ? '' : 'none';
     if (many) warnT.textContent = HO.say(G, HO.DATA.alerts[cur.type === 'scout' ? 35 : 36]);
-    tot.val.textContent = bnum(money, true); totM.val.textContent = bnum(metal, false);
-    mon.val.textContent = bnum(p.savings - (queueMode ? 0 : money), true); metL.val.textContent = bnum(p.metal - (queueMode ? 0 : metal), false);
+    // (in full: the strings object's +0xe0 with the dollar flag, as the totals box writes savings; Jake's shot 020: "$359,249", "52,848"; bnum's short form was the remake's)
+    const A_ = A(); tot.val.textContent = A_.money(money); totM.val.textContent = A_.fmt(metal);
+    mon.val.textContent = A_.money(p.savings - (queueMode ? 0 : money)); metL.val.textContent = A_.fmt(p.metal - (queueMode ? 0 : metal));
   }
   function updateDebt() { determineCapacity(); updateCosts(); }
   // -[BuildSingleShipDialog updateExtraShipData] 0x1000b64b8
@@ -3136,6 +3162,7 @@ function openSingleShip(flow, cls, index) {
     else if (was || T[0].value > m || T[0].value === 0) T[0].setValue(m);
     m = lvl.V - (c === 3 ? 1 : 0); was = T[1].maxed(); T[1].max = m; T[1].min = 1;
     if (c === 5 || was || T[1].value > m) T[1].setValue(m);
+    if (c === 5) T[1].enable(false); // (enableTech:1 enabled:NO for a satellite, 0x1000b70f4; Jake's shot 020: Speed's 2 without its slider)
     [2, 3].forEach((i) => { const mm = (i === 2 ? lvl.W : lvl.S) - (c === 0 ? 1 : 0), w = T[i].maxed(); T[i].max = mm; T[i].min = 1; if (w || T[i].value > mm) T[i].setValue(mm); });
     if (c === 6) T.forEach(S => S.enable(false));
   }

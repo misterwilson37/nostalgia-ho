@@ -60,10 +60,10 @@ html.skin-ios.ios-side #panel { transform: scaleX(1); visibility: visible; trans
 html.skin-ios #panel > .box { margin: 0; position: relative; }
 /* the iPad's combined container (-[CombinedInfoContainer initWithWidth:height:button:] 0x1000b0e44): the totals and the technology from the top, the players list anchored (0, 0)
    on the dollar button's top, and the budget bars (PlayerPlanetsLayer) given the height left between, scrolling inside it (Jake's iOS shots 005, 006: the list at the foot) */
-html.skin-ios.ios-pad:not([data-iosc=history]) #panel { display: flex; flex-direction: column; }
-html.skin-ios.ios-pad:not([data-iosc=history]) #panel > * { flex: none; }
-html.skin-ios.ios-pad:not([data-iosc=history]) #panel > .ios-bud { flex: 1 1 auto; min-height: calc(var(--row) * 2 * var(--pt)); overflow-y: auto; scrollbar-width: none; }
-html.skin-ios.ios-pad:not([data-iosc=history]) #panel > .ios-plist { margin-top: auto; }
+html.skin-ios.ios-pad:not([data-iosc=history]) #panel.ios-combined { display: flex; flex-direction: column; }
+html.skin-ios.ios-pad:not([data-iosc=history]) #panel.ios-combined > * { flex: none; }
+html.skin-ios.ios-pad:not([data-iosc=history]) #panel.ios-combined > .ios-bud { flex: 1 1 auto; min-height: calc(var(--row) * 2 * var(--pt)); overflow-y: auto; scrollbar-width: none; }
+html.skin-ios.ios-pad:not([data-iosc=history]) #panel.ios-combined > .ios-plist { margin-top: auto; }
 html.skin-ios .ios-income { position: relative; height: calc(var(--row) * 2.5 * var(--pt)); background: #181c5a; box-shadow: inset 0 0 0 calc(3 * var(--pt)) #393cd6, inset 0 0 0 calc(1 * var(--pt)) #181c5a; color: #fff; font: calc((var(--row) * 2.5 / 3 - 4) * .9 * var(--pt)) / 1 var(--appfont, Arial, Helvetica, sans-serif); }
 /* the three labels sit at y 4, 4 + L and 4 + 2 L from the box's bottom (L = 2.5 rows / 3 - 2; cocos2d's y runs up), Income lowest */
 html.skin-ios .ios-inrow { position: absolute; left: 0; right: 0; bottom: calc((4 + var(--k, 0) * (var(--row) * 2.5 / 3 - 2)) * var(--pt)); height: 1em; white-space: nowrap; }
@@ -243,6 +243,8 @@ html.skin-ios .ios-gscrim { position: fixed; inset: 0; z-index: 40; }
 html.skin-ios .ios-gscrim.ios-gtop { z-index: 90; }
 html.skin-ios .ios-gdlg { position: absolute; left: 50%; top: 50%; }
 html.skin-ios .ios-gbg { position: absolute; inset: 0; box-sizing: border-box; border-style: solid; border-width: calc(40 * var(--pt)); border-image: url("../../../assets/skins/ios/sprites/dialog-background.png") 80 fill / calc(40 * var(--pt)) stretch; }
+html.skin-ios .ios-gbg.ios-gbg9 { border: 0; border-image: none; } /* drawn on its canvas (dialogBg in ui.js) */
+html.skin-ios .ios-gbg9 > canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
 html.skin-ios .ios-ggraph { position: absolute; }
 html.skin-ios .ios-gcv { display: block; width: 100%; height: 100%; }
 html.skin-ios .ios-gbar { position: absolute; left: 50%; bottom: calc(4 * var(--pt)); transform: translateX(-50%); display: flex; gap: calc(1 * var(--pt)); }
@@ -287,9 +289,9 @@ html.skin-ios .ios-sla { position: relative; flex: none; }
 html.skin-ios .ios-sla-b { appearance: none; border: 0 !important; border-radius: 0 !important; background: none !important; padding: 0 !important; margin: 0; min-width: 0; min-height: 0; line-height: 0; width: calc(12 * var(--pt)); height: calc(18 * var(--pt)); cursor: pointer; box-shadow: none !important; }
 html.skin-ios .ios-sla-b img { width: 100%; height: 100%; display: block; }
 html.skin-ios .ios-bsl { white-space: nowrap; }
-html.skin-ios .ios-bnbg { position: absolute; background: #5a1c18; }
+html.skin-ios .ios-bnbg { position: absolute; background: #181c5a; }
 html.skin-ios .ios-bnbg i { position: absolute; inset: calc(1 * var(--pt)); border: calc(2 * var(--pt)) solid #fff; }
-html.skin-ios .ios-bname { position: absolute; box-sizing: border-box; appearance: none; background: transparent !important; border: 0 !important; outline: 0; box-shadow: none !important; color: #fff !important; text-align: center; padding: 0 !important; margin: 0; font-family: var(--appfont, Arial, Helvetica, sans-serif); border-radius: 0 !important; }
+html.skin-ios .ios-bname { position: absolute; box-sizing: border-box; appearance: none; background: transparent !important; border: 0 !important; outline: 0; box-shadow: none !important; color: #fff !important; text-align: center; padding: 0 0 calc(10 * var(--pt)) !important; /* (the text 5 points over the field's middle, so centred in its box: the field is placed 5 under the box's top, layout 0x1000b5e14; Jake's shot 020 has the name centred) */ margin: 0; font-family: var(--appfont, Arial, Helvetica, sans-serif); border-radius: 0 !important; }
 html.skin-ios .ios-bpop { color: #cfe1ff; line-height: 1.15; font-family: var(--appfont, Arial, Helvetica, sans-serif); text-align: left; pointer-events: auto; cursor: help; }
 html.skin-ios .ios-bwarn { position: absolute; color: #f00; text-align: center; line-height: 1.15; font-family: var(--appfont, Arial, Helvetica, sans-serif); }
 html.skin-ios .ios-bwarnt { transform: scale(.9); transform-origin: 50% 0; }
@@ -444,7 +446,7 @@ html.skin-ios .ios-ngown input[type=checkbox] { width: calc(16 * var(--pt)); hei
 html.skin-ios .ios-radm { position: absolute; }
 html.skin-ios .ios-radi { position: absolute; left: 0; cursor: pointer; }
 html.skin-ios .ios-radi img { display: block; }
-html.skin-ios .ios-rkbd { background: #5a1c18; border: 1px solid #fff; box-sizing: border-box; }
+html.skin-ios .ios-rkbd { background: #181c5a; border: 1px solid #fff; box-sizing: border-box; }
 html.skin-ios .ios-rkin { background: transparent !important; color: #fff !important; border: 0 !important; outline: none; padding: 0 !important; margin: 0; font-family: var(--appfont, Arial, Helvetica, sans-serif); }
 html.skin-ios .ios-rkpic { display: block; pointer-events: none; }
 /* the satellites' menu (satMenu): a black quad (alpha 175 of 255) at the star's upper left, the names in Arial 16 */
@@ -479,7 +481,7 @@ html.skin-ios .win.ios-remake tr.click:active { opacity: 0.59; }
 html.skin-ios .ios-rsteps { align-items: stretch; }
 html.skin-ios .ios-rcol { display: flex; flex-direction: column; align-items: flex-start; gap: calc(2 * var(--pt)); }
 html.skin-ios .ios-rlab { position: static; }
-html.skin-ios .ios-rtext { box-sizing: border-box; width: calc(200 * var(--pt)); height: calc(32 * var(--pt)); background: #5a1c18 !important; color: #fff !important; border: calc(2 * var(--pt)) solid #fff !important; outline: 0; padding: 0 calc(6 * var(--pt)) !important; font-family: var(--appfont, Arial, Helvetica, sans-serif); border-radius: 0 !important; }
+html.skin-ios .ios-rtext { box-sizing: border-box; width: calc(200 * var(--pt)); height: calc(32 * var(--pt)); background: #181c5a !important; color: #fff !important; border: calc(2 * var(--pt)) solid #fff !important; outline: 0; padding: 0 calc(6 * var(--pt)) !important; font-family: var(--appfont, Arial, Helvetica, sans-serif); border-radius: 0 !important; }
 html.skin-ios .ios-rnone { position: static; }
 /* the dressed windows' buttons and close box in the app's own sprites (THE REMAKE'S OWN look on the page's windows): button-text.png as a nine-patch, button-x.png for the close box */
 html.skin-ios .win.ios-remake button:not(.close):not(.picbtn):not(.givetoggle) { appearance: none; box-sizing: border-box; min-width: calc(60 * var(--pt)); min-height: calc(28 * var(--pt)); padding: 0 calc(10 * var(--pt)) !important; color: #fff !important; background: none !important; border: calc(5 * var(--pt)) solid transparent !important; border-image: url("../../../assets/skins/ios/sprites/button-text.png") 10 fill / calc(5 * var(--pt)) stretch !important; border-radius: 0 !important; box-shadow: none !important; font-family: var(--appfont, Arial, Helvetica, sans-serif); font-weight: 400 !important; font-size: calc(14 * var(--pt)); cursor: pointer; }
@@ -487,7 +489,7 @@ html.skin-ios .win.ios-remake button:not(.close):not(.picbtn):active { opacity: 
 html.skin-ios .win.ios-remake button:disabled { opacity: 0.45; }
 html.skin-ios .win.ios-remake .wtitle .close { width: calc(28 * var(--pt)); height: calc(28 * var(--pt)); border: 0 !important; border-radius: 0 !important; background: url("../../../assets/skins/ios/sprites/button-x.png") center / contain no-repeat !important; box-shadow: none !important; }
 html.skin-ios .win.ios-remake .wtitle .close::before, html.skin-ios .win.ios-remake .wtitle .close::after { content: none !important; }
-html.skin-ios .win.ios-remake select { background-color: #5a1c18; color: #fff; border: calc(2 * var(--pt)) solid #fff; border-radius: 0; font-family: var(--appfont, Arial, Helvetica, sans-serif); }
+html.skin-ios .win.ios-remake select { background-color: #181c5a; color: #fff; border: calc(2 * var(--pt)) solid #fff; border-radius: 0; font-family: var(--appfont, Arial, Helvetica, sans-serif); }
 
 html.skin-ios .win.ios-remake .cmptitle { color: #fff; }
 /* Compare Players has no title bar (the chart carries its own title at the top left): the close box floats at the top right, and the body does not scroll (focusing its Show Skills button scrolled the title out of sight) */
