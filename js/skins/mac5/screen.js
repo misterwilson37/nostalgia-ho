@@ -545,14 +545,14 @@ T.afterDraw = () => {
 // taken, minutes:seconds, Geneva 9, right-aligned at 55 on the baseline 63, in the colour table's +0x12 (green, sampled from shot 034).
 // A click inside the oval ends the turn (FUN_100a6dd4: PtInRgn on the oval). It stands at the map's foot left (shots 008, 034: 7 in
 // from the map's edge, 4 above the scroll bar). (The arc the routine can paint over it for a timed turn shows in no capture: left out.)
-const CLK = { t0: Date.now(), turn: null, timer: null };
+const CLK = { last: null, timer: null };
 function globe() {
   const wrap = document.getElementById('mapwrap'); if (!wrap) return null;
   let g = document.getElementById('m5clk');
   if (!g) {
     g = document.createElement('div'); g.id = 'm5clk';
     const b = document.createElement('button'); b.type = 'button'; b.className = 'clock m5globe'; b.setAttribute('aria-label', TL('End Turn')); b.setAttribute('aria-keyshortcuts', 'T');
-    const t = document.createElement('span'); t.className = 'm5time'; b.append(t);
+    const wd = document.createElement('span'); wd.className = 'm5wedge'; const t = document.createElement('span'); t.className = 'm5time'; b.append(wd, t);
     // (inside the oval only, as the program's PtInRgn)
     const inOval = (e) => { const r = b.getBoundingClientRect(), x = (e.clientX - r.left) / r.width - 0.5, y = (e.clientY - r.top) / r.height - 0.5; return x * x + y * y <= 0.25; };
     b.addEventListener('pointerdown', (e) => { if (inOval(e)) b.classList.add('down'); });
@@ -562,12 +562,21 @@ function globe() {
   }
   return g;
 }
+// The clock and the wedge (FUN_100a6f64): with no time limit on turns (the remake's games), the clock is the game's time played, hours:minutes
+// ((+0x98 + +0x9c) ticks / 60 / 60: a reloaded game goes on counting, Jake's shot 039 reads 2:09 in 3190), and the wedge a second hand:
+// PaintArc from 12 o'clock clockwise over (seconds % 60) x 6 degrees, in greenColor blended over the globe (PenMode 0x20; the blend's
+// weight is OpColor's, not read: rgba(30, 160, 10, .25) fits shots 006, 008 and jake2 003). (With a turn time limit, a network game's,
+// the clock is the time left in minutes:seconds and the wedge the share of the turn gone: not in the remake.) The time is kept with the
+// game (G.played505, seconds), counted while the page is shown.
 function clockTick() {
   const a = A(), g = document.getElementById('m5clk'); if (!g) return;
-  const on = mapOn() && a && a.G && !a.G.over; g.hidden = !on; if (!on) return;
-  if (CLK.turn !== a.G.turn) { CLK.turn = a.G.turn; CLK.t0 = Date.now(); }
-  const sec = Math.floor((Date.now() - CLK.t0) / 1000);
-  g.querySelector('.m5time').textContent = Math.floor(sec / 60) + ':' + String(sec % 60).padStart(2, '0');
+  const on = mapOn() && a && a.G && !a.G.over; g.hidden = !on; if (!on) { CLK.last = null; return; }
+  const now = Date.now();
+  if (CLK.last != null && !document.hidden) a.G.played505 = (a.G.played505 || 0) + Math.min(5, (now - CLK.last) / 1000);
+  CLK.last = now;
+  const t = Math.floor(a.G.played505 || 0), min = Math.floor(t / 60);
+  g.querySelector('.m5time').textContent = Math.floor(min / 60) + ':' + String(min % 60).padStart(2, '0');
+  const w = g.querySelector('.m5wedge'); if (w) w.style.setProperty('--deg', ((t % 60) * 6) + 'deg');
 }
 const prevAfterDraw2 = T.afterDraw;
 T.afterDraw = () => { if (prevAfterDraw2) prevAfterDraw2(); if (!mapOn()) { const g = document.getElementById('m5clk'); if (g) g.hidden = true; return; } globe(); clockTick(); if (!CLK.timer) CLK.timer = setInterval(clockTick, 1000); };
