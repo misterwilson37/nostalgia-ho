@@ -1207,6 +1207,25 @@ function m5box(text, ok, cancel, labels) {
 }
 T.confirm = (text, yes, labels) => { if (!M5ON()) return false; m5box(text, yes, true, labels); return true; };
 
+// Evacuate Planet's questions (FUN_10060eb0's block in FUN_10060fac): a profitable colony, alert 0x12 in the OK / Cancel box (1002); Kansas,
+// alert 0x26 in the OK box (1003), then evacuated; Hope, PPob 158 "Abandon Hope": a window titled "Misery, Sadness, Despair..." (277 x 124),
+// its words (10, 10, 247 x 49, the system font), Cancel (100, 82), OK (188, 81, the default); OK evacuates.
+T.notice = (text, then) => { if (!M5ON()) return false; m5box(text, then); return true; };
+const prevAlert5 = T.alert;
+T.alert = (kind, text, yes) => {
+  if (!M5ON() || (kind !== 'evacuate' && kind !== 'hope')) return prevAlert5 ? prevAlert5(kind, text, yes) : false;
+  const a = A();
+  if (kind === 'evacuate') { m5box(text, yes, true); return true; }
+  const body = elx('div', 'm5build m5hope'); body.style.width = U(277); body.style.height = U(124);
+  const no = at(elx('button', 'm5btn', TL('Cancel')), 100, 82, 69, 20), ok = at(elx('button', 'm5btn def', TL('OK')), 188, 81, 69, 20); no.type = ok.type = 'button';
+  no.addEventListener('click', () => a.closeModal()); ok.addEventListener('click', () => { a.closeModal(); yes(); });
+  body.append(at(elx('div', 'm5boxtxt', text), 10, 10, 247, 49), no, ok);
+  const w = a.modal(TL('Misery, Sadness, Despair...'), body, { cls: 'm5dlg m5hopewin', sticky: true });
+  a.markYesNo(w, ok, no); w.tabIndex = -1; w.focus(); // (Return answers OK, the default)
+  w.addEventListener('keydown', (e) => { if (e.key === 'Enter') { e.preventDefault(); e.stopPropagation(); ok.click(); } });
+  return true;
+};
+
 // ---------- Armageddon (PPob 152; shots 158-160) ----------
 // Galaxy > Armageddon… opens the device: its words (10, 10), PICT 9401 (off, shot 158) or 9400 (on: the eyes lit, shot 159) at (24, 89),
 // a two-step switch 'advc' at (143, 115) with "On" and "Off" beside it, Cancel and OK. Its loop (the function that runs PPob 0x98): OK
@@ -1265,8 +1284,38 @@ function radWindow() {
   w.addEventListener('keydown', (e) => { if (e.key === 'Enter' || e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); ok.click(); } });
   return true;
 }
+// ---------- Congratulations! / Name a Star (PPob 156; no capture: Jake's wins so far brought no new rank) ----------
+// FUN_1005e2b0: after You Won, when the win brings a new rank. 546 x 459, titled "Congratulations!": the rank's picture (LQuickTimeImage,
+// 400 x 300, the program's NN.jpg) at (75, 12); "Congratulations! You have achieved the rank of:" (8, 328) and the rank (337, 328), Txtr 200;
+// "You may name a star for use in future games:" (8, 358) and the field 'NAME' (337, 356, 160 x 23, 11 letters, Txtr 206); pane 3
+// (8, 388): "You have earned the ability to %s." (STR# 6003.20) or "You have already earned all abilities."; Never Mind (343, 420) and
+// Cool! (459, 420, the default). Cool! with a name keeps it unless a star already has it (alert 10, the OK box, and the window stays);
+// blank, or Never Mind, names none.
+function rankWindow505(i, then, X) {
+  const a = A(), R = (H().DATA.ranks || [])[i]; if (!R || !X || !X.NS) return false;
+  const NS = X.NS, body = elx('div', 'm5build m5rank'); body.style.width = U(546); body.style.height = U(459);
+  const pic = at(document.createElement('img'), 75, 12, 400, 300); pic.alt = ''; if (X.jpg) pic.src = X.jpg;
+  const inp = at(document.createElement('input'), 337, 356, 160, 23); inp.className = 'm5field'; inp.maxLength = NS.max || 11; inp.autocomplete = 'off'; inp.setAttribute('aria-label', TL('You may name a star for use in future games:'));
+  const ability = R[2] ? TL('You have earned the ability to %s.').replace('%s', TL(R[2])) : TL(NS.allEarned || 'You have already earned all abilities.');
+  const never = at(elx('button', 'm5btn', TL(NS.cancel || 'Never Mind')), 343, 420, 95, 20), cool = at(elx('button', 'm5btn def', TL(NS.ok || 'Cool!')), 459, 420, 69, 20); never.type = cool.type = 'button';
+  const done = () => { a.closeModal(); if (then) then(); };
+  never.addEventListener('click', done);
+  cool.addEventListener('click', () => {
+    const n = inp.value.trim().slice(0, NS.max || 11);
+    if (n && X.taken(n)) { m5box(H().say(a.G, (NS.taken || '').replace('%s', n)), () => {}); return; }
+    if (n) X.keep(n);
+    done();
+  });
+  body.append(pic, at(elx('span', 'm5radname', TL('Congratulations! You have achieved the rank of:')), 8, 328, 323, 18), at(elx('span', 'm5radname', TL(R[0])), 337, 328, 191, 18),
+    at(elx('span', 'm5radname', TL(NS.text || 'You may name a star for use in future games:')), 8, 358, 320, 18), inp, at(elx('span', 'm5radname', ability), 8, 388, 521, 18), never, cool);
+  a.Sound.play(7021);
+  const w = a.modal(TL(NS.title || 'Congratulations!'), body, { cls: 'm5dlg m5rankwin', sticky: true });
+  w.addEventListener('keydown', (e) => { if (e.key === 'Enter') { e.preventDefault(); e.stopPropagation(); cool.click(); } else if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); never.click(); } });
+  inp.focus();
+  return true;
+}
 const prevWindow = T.window;
-T.window = (name, ...args) => { if (mapOn() && ['dip', 'surrender', 'chat', 'give', 'prefs'].includes(name)) setTimeout(() => dress(name)); if (mapOn() && name === 'ranks' && rankWindow()) return true; if (mapOn() && name === 'armageddon' && armWindow()) return true; if (mapOn() && name === 'radical' && radWindow()) return true; if (mapOn() && name === 'build' && buildWindow(args[0])) return true; if (mapOn() && name === 'types' && H().rules(A().G).flagScrapDesign && scrapWindow()) return true; if (mapOn() && name === 'fleets' && fleetsWindow()) return true; if (mapOn() && name === 'group' && groupWindow(args[0])) return true; if (mapOn() && name === 'stars' && starsWindow()) return true; return prevWindow ? prevWindow(name, ...args) : false; };
+T.window = (name, ...args) => { if (mapOn() && ['dip', 'surrender', 'chat', 'give', 'prefs'].includes(name)) setTimeout(() => dress(name)); if (mapOn() && name === 'ranks' && rankWindow()) return true; if (mapOn() && name === 'armageddon' && armWindow()) return true; if (mapOn() && name === 'radical' && radWindow()) return true; if (mapOn() && name === 'rank' && rankWindow505(...args)) return true; if (mapOn() && name === 'build' && buildWindow(args[0])) return true; if (mapOn() && name === 'types' && H().rules(A().G).flagScrapDesign && scrapWindow()) return true; if (mapOn() && name === 'fleets' && fleetsWindow()) return true; if (mapOn() && name === 'group' && groupWindow(args[0])) return true; if (mapOn() && name === 'stars' && starsWindow()) return true; return prevWindow ? prevWindow(name, ...args) : false; };
 const line = (cls, text) => { const e = document.createElement('div'); e.className = cls; e.textContent = text; return e; };
 const span2 = (cls, text) => { const e = document.createElement('span'); e.className = cls; e.textContent = text; return e; };
 // the terraform / mine gauge at the box's left (FUN_100933f0, to read): green above for terraforming, blue below for mining, the red
