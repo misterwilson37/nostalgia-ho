@@ -299,7 +299,7 @@ function setCont(name) {
   // (the iPad's two containers: the combined one the dollar button shows and the history the news button does; each button closes the one it shows)
   if (sideOpen() && cont === name) { setSide(false); return; }
   cont = name; document.documentElement.dataset.iosc = name; setSide(true);
-  const a = A(); if (name === 'history' && a && a.G) a.renderPanel(); // (the history list is built while it shows)
+  const a = A(); if (name === 'history' && a && a.G) { a.renderPanel(); const pan = document.getElementById('panel'); if (pan) requestAnimationFrame(() => { pan.scrollTop = pan.scrollHeight; }); } // (the history list is built while it shows, and opens at its newest end)
 }
 function colButtons(open) { for (const b of document.querySelectorAll('.ios-col .ios-btn')) { const c = CBTN[b.dataset.ios]; b.classList.toggle('on', !!open && !!c && c === cont); b.setAttribute('aria-pressed', open && c === cont ? 'true' : 'false'); } }
 function sideLayout() {
@@ -1015,7 +1015,9 @@ function historySection() {
   const H = SCREEN.row * 3, s0 = Math.floor(Math.fround(H / 6)), gap = SCREEN.gap;
   const pt = (n) => `calc(${n} * var(--pt))`;
   const list = UIEl('div', 'ios-hlist');
-  for (let i = ms.length - 1; i >= 0; i--) {
+  // oldest at the top, the newest at the bottom: the items in the order the player's reports are kept (updateData 0x1000931fc, alignItemsVerticallyWithPadding:), and the list
+  // opened at its end (setCont below); Jake's iOS shots 235 and 379: the years go up down the list (2620, then 2630) and its last report sits at the bottom, the first ones cut off
+  for (let i = 0; i < ms.length; i++) {
     const m = ms[i], txt = a.degText(HO.say(G, m.text)), ym = /^Year (\d+):?$/.exec(String(m.text || '')), lv = /^Your (?:Range|Speed|Weapons|Shield|Miniaturization) Technology has reached level (\d+)\.$/.exec(String(m.text || ''));
     const it = UIEl('div', 'ios-hitem', { role: 'button', tabindex: '0' });
     if (ym) {
@@ -3770,6 +3772,17 @@ window.HOTHEME = {
   confirm(text, yes, labels) {
     const a = A(); if (!a || !a.G || /^(ios|android)$/.test(a.G.rules || '') || typeof text !== 'string') return false;
     confirmRemake(text, yes, labels); return true;
+  },
+  // You won / You lost (+[EndGameLayer youWon] 0x10009cd18 / youLost, setup: 0x10009cd90): an ordinary DialogLayerSprite with the check only (enableCloseButton:YES cancelButton:NO, the
+  // cross's place kept), the message (addMessage:) and Game_You_Won / Game_You_Lost centred in it (centerInParent; the pictures are 2x: 149 points). Jake's iOS shot 341. With the
+  // app's rulesets only; until 29 Nov 2026 the iOS skin showed the page's small window here.
+  youWonLayout(kind, Y, done) {
+    const a = A(); if (!a || !a.G || !/^(ios|android)$/.test(a.G.rules || '')) return false;
+    let closed = false; const fin = () => { if (closed) return; closed = true; if (done) done(); };
+    const L = appDialog({ message: Y.text, label: Y.text, cross: false, ok: fin,
+      build(dlg, cw, ch) { const im = pic(kind === 'won' ? 'Game_You_Won' : 'Game_You_Lost'); const f = () => { im.style.width = bpt(im.naturalWidth / 2); im.style.height = bpt(im.naturalHeight / 2); }; if (im.complete && im.naturalWidth) f(); else im.addEventListener('load', f); dlg.append(put(im, cw / 2, ch / 2, 0.5, 0.5)); } });
+    const close0 = L.close; L.close = () => { close0(); fin(); };
+    return true;
   },
   alert(kind, text, yes) {
     const a = A(); if ((kind !== 'evacuate' && kind !== 'hope') || !a || !a.G || !/^(ios|android)$/.test(a.G.rules || '')) return false;
