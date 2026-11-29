@@ -12,6 +12,13 @@ Each skin's own way of doing things is known to the tool: iOS/Android pick a fle
 
 `NODE_PATH=$(npm root -g) node tools/real-play.js --quick --out=/tmp/rp` (or `--skin= --rules= --size=` with sizes phone-p, phone-l, pad, desktop, 4k; `--browser=firefox`; `--jobs=3`). A run takes 1-4 minutes. `RP_DEBUG=1` prints each press and the drag state.
 
+- `--url=http://host/` plays a copy served elsewhere (another checkout or branch, e.g. a `git worktree` of an old commit, to see whether a finding is
+  new). Until 29 Nov the option was listed but ignored: the page always came from this checkout. Without `--url` the tool serves the repo itself on
+  `--port` (default 8741), and **reuses whatever already answers on that port**, so two runs at once, or a run beside your own server on 8741, can
+  test the same copy: give parallel runs their own `--port`.
+- For one drag that looks wrong, `tools/bar-drag.js --skin= --rules= [--os=] --size=` is quicker: it drags every bar the same way and prints what
+  each showed while held and what the game kept (below).
+
 ## Bugs found
 
 | Where | What | Kind | Status |
@@ -25,4 +32,25 @@ Each skin's own way of doing things is known to the tool: iOS/Android pick a fle
 | ios/claude/phone-l | End Turn did nothing | open | not triaged |
 | ios/12/phone-l | fleet's star covered by the HUD's Organize button | open (HUD strip?) | not triaged |
 
-Not yet done: the full matrix, Firefox, a systematic look at the contact sheets.
+| DOS skin (both looks), touch | dragging the empty Savings bar did nothing: the browser's touch targeting gave a finger near its left end to the scale strip above it (a tap could flip the scale) | real | fixed 29 Nov (`js/skins/dos/ui.js`) |
+| DOS skin (both looks) | dragging Savings drew the Tech bar moving until let go (Jake, 28 Nov) | real | fixed 28 Nov; the held check below catches it |
+| w95, phone and pad | the Technology bars never showed a fill (built standing, drawn lying down): HANDOFF's "finger-drag failure at phone-l / pad" | real | fixed 29 Nov (`js/skins/w95/screen.js`) |
+| Amiga | with two fleets at a star, dragging the one marker sent the other fleet, not the one chosen in the pane | real | fixed 29 Nov |
+| Amiga | depth gadget over the Ho! menu while the menus were shown by focus; that menu opened past the screen's edge at 844 x 390 | real | fixed 29 Nov |
+| Amiga, 844 x 390 | Build window's designer covered the ship list's + buttons (no ship could be built) | real | fixed 29 Nov (stacks under 760 page pixels) |
+| Mac 3.0.1 / 4.0.5, phone upright | Build / Design Ships wider than the phone: list and OK off both sides | real | fixed 29 Nov (`js/skins/mac12/ui.js` fits any dialog to the window) |
+| Mac 1.0, phone upright | two fixed columns kept the map, Reports and End Turn off the screen | real | fixed 29 Nov (stacks under 760) |
+| older Mac skins, phone upright | "Savings moves Tech", colony bar "changed nothing": touches landed a bar row low (the page, 401 wide, is shown zoomed out) | tool | fixed: touches scaled by the page's zoom |
+| Mac 1.0 | Mining and Ships "changed nothing" | tool | fixed: the snapshot has a colony's own bars |
+| Amiga, phone upright | budget bars "covered": a bar below the fold counted as in the front window | tool | fixed: scrolled into view first |
+| Amiga, desktop | "every star in reach is off-screen": the small map window, Reports over its corner | tool | fixed: zooms out with "-" as a person would |
+| Gemini, loaded machine | a bar "showed 0% while held": read before the last moves were handled | tool | fixed: the held reading waits up to 0.5 s |
+
+## Bar drags, 29 Nov
+
+Checked for Jake in every skin with its own ruleset at phone-p, phone-l, pad and desktop (and Gemini, Amiga, w95, DOS with three rulesets each,
+six runs at once): every bar a person can reach drags and follows the finger. The drag-bars step now also reads the dragged bar's fill **while
+held** and warns when it is not where the finger is ("its fill showed 2%: another bar's value?"); run on the code before 28 Nov's fix it reports
+the Savings/Tech bug. iOS and Android at phone-p show their "turn the phone" notice (by design, no bars).
+
+Not yet done: Firefox, a systematic look at the contact sheets.

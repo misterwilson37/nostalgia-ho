@@ -159,6 +159,11 @@ All twelve units have had a pass. What is left, in order of value:
 3. Each unit's "Left" notes:
    none of the units' own; the shared-file questions below.
 4. Merging: the work is on `claude/eager-lovelace-ovw5uv` in both repos; staging and live are the main session's.
+5. Fixed 29 Nov by the Windows 3.1 look's session (checking every skin's bar drags for Jake): on phones and tablets the Technology bars never
+   showed a fill, though dragging them changed the spending. `T.techBars = 'vertical'` held everywhere, and the one-column panel draws the bars
+   lying down, so a fill that grows in height showed nothing; it is now a getter, standing bars only with the program's screen (`W95ON()`,
+   `js/skins/w95/screen.js`). This was real-play's "finger-drag failure at phone-l / pad" (HANDOFF): w95 now passes drag-bars at all four sizes
+   (`docs/real-play.md`, "Bar drags, 29 Nov").
 
 To compare: serve the repo (`python3 -m http.server 8765 --bind 127.0.0.1` from the repo, in the background), then
 `OUT=<folder> node tools/skins/w95-compare.js 010,052 '<js to run first>'` writes `w95-side-NNN.png` (ours left, the capture right).
