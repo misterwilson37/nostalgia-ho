@@ -49,6 +49,20 @@ function setMacScale() {
   if (s0 !== MACS.s && A() && A().G) { A().UI.fitted = false; A().resize(); A().renderPanel(); }
 }
 setMacScale(); window.addEventListener('resize', setMacScale);
+// a dialog wider (or taller) than the window, as Build / Design Ships (3.0.1's 470, 4.0.5's 500 pixels) on a phone held upright: shown smaller, to fit,
+// so its list and its OK are on the screen (they had run off both sides, and a ship could not be built: real-play, 29 Nov 2026); the dialog's own
+// zoom (the large screens' --mac) is put back first, and the scale is never more than it
+function fitMacDialogs() {
+  const vw = document.documentElement.clientWidth || window.innerWidth, vh = window.innerHeight;
+  for (const w of document.querySelectorAll('.scrim > .win')) {
+    if (w.dataset.fitZ0 == null) w.dataset.fitZ0 = w.style.zoom || ''; else w.style.zoom = w.dataset.fitZ0;
+    const r = w.getBoundingClientRect(); if (!r.width) continue;
+    const k = Math.min((vw - 8) / r.width, (vh - 8) / r.height);
+    if (k < 1) w.style.zoom = String((parseFloat(getComputedStyle(w).zoom) || 1) * k);
+  }
+}
+new MutationObserver((ms) => { if (ms.some(m => [...m.addedNodes].some(n => n.nodeType === 1 && (n.matches('.scrim, .scrim > .win') || n.querySelector && n.querySelector('.scrim > .win'))))) requestAnimationFrame(fitMacDialogs); }).observe(document.documentElement, { childList: true, subtree: true });
+window.addEventListener('resize', () => requestAnimationFrame(fitMacDialogs));
 document.documentElement.classList.add('macfam'); // (the Mac 1.2, 2.0.1 and 3.0.1 skins: their End Turn's place, js/skins/mac12/panel.css)
 const macPixel = () => (MACS.s > 1 ? [MACS.s, MACS.s] : null);
 // a pane's canvas has enough pixels for the zoom and the screen (twice the Mac's at the least)
