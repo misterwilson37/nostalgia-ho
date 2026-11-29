@@ -40,13 +40,22 @@ screenshot beside the crop. Zoom on each part. `HOVIEW()` gives the map's number
 | Graphs shade, End Turn, gear, buttons | 005 | Matches | Sizes in points (see the captures note). |
 | Title | 002 | **Done 29 Nov** (order, version) | Shot 002 is the app in a window, not full screen: its crop is not to scale. Twitter over Facebook (shot 002 and the Fire's title; the code makes the menu [facebook, twitter], its layout helper not read); the version label is `FUN_10008efb4`'s "%@ (%@)", "1.2.9 (811605)" (the remake had the e-mail's "Spaceward Ho: Version %@ (%@)"). The guy's size matches at a Retina pixel ratio (the app's enableRetinaDisplay; Jake's Mac is Retina). |
 | New Game | 003, 004 | Close; to measure | The lower rows (Your / Their Home System) sit about 30 crop pixels higher than the app's; the pile shows more cards. Read `layoutScreen` 0x100015298 again before moving them. |
-| Radical Research, Dip, Auto Play, Armageddon, Give, Scrap, Preferences | 007-014 | Not yet compared | |
-| Build | 020 | Not yet compared | |
+| The dialogs' check and cross | 007-020 | **Done 29 Nov** | At (width - 4 a80, **4 a80**), not a80: `-[DialogLayerSprite setContentSize:]` 0x1000bcd34-0x1000bcd48 puts 4 a80 in d1 and passes it as the y (the decompile hides it). Every app dialog and the Build window. |
+| The dialogs' background | 007-020 | **Done 29 Nov** | dialog-background.png as the app's nine-patch, now drawn on a canvas in device pixels (`dialogBg`): as a CSS border-image Chromium left hairlines where its nine pieces meet. The picture itself has none. |
+| Radical Research, Dip, Auto Play, Armageddon, Preferences | 007-011, 014 | **Done 29 Nov** | Measured: the box at x 103, y 120 in both; the rows within about 4 pixels. (Preferences' "Remake options…" under the dialog is the remake's own way to its settings.) |
+| Give Money/Metal | 012 | **Done 29 Nov** | The slider's most in full ("$257,180", "33,359"), not bnum's "$250K". The amount over the slider is still bnum's (no capture with a large amount). |
+| Scrap Ship Types | 013 | **Done 29 Nov** (words); order open | Each row is `FUN_1000358c8`'s "%s (%d/%d) %s", "Stopper (2/2) Satellite", not the name alone. The rows follow the player's list of types (`addShipMenu:player:` 0 … n-1), and the app's starting types come Satellite, Colony Ship, Tanker, Fighter, Scout (shot 013); the remake's are made Scout, Tanker, Satellite, Colony, Fighter (`defaultDesigns` in `js/rules-original.js`, the 5.0.5 ruleset's file): open, below. |
+| Build: one ship type | 020 | **Done 29 Nov** | A satellite's Speed has no slider (`adjustControlsFor:` 0x1000b70f4: `enableTech:1 enabled:NO` for class 5); Savings and Metal (and the totals) in full (`updateCosts` 0x1000b6704 formats with the strings object's +0xe0: "$359,249"); the slider's label is made with "000" (`SliderArray initWithStrings:…` cf_000), so its place is three digits wide and the sliders 24 points shorter, as in the shot; the name box navy (0xff5a1c18 is a b g r: 24, 28, 90; the CSS had the bytes the wrong way round, red, here and in the Send Message and Rank boxes); the name centred in its box. Dev, Pro and Metal Cost stay short (`updateExtraShipData` uses +0xe8). |
+| Build: the classes screen | (none) | Not captured | |
 | Battle window | 016-318 | Not yet compared | |
 | Evacuate, reports list, moving fleets, conquered, Armageddon's map | 158, 235, 339-379 | Not yet compared | |
 | Android's windows | Fire shots | Not yet compared | |
 
 ## Open (found, not changed)
+
+- **The order of the starting ship types** (`js/rules-original.js` `defaultDesigns`, the 5.0.5 ruleset's file, so not changed here): the app's
+  list starts Satellite, Colony Ship, Tanker, Fighter, Scout (shot 013; new types are added at the end, shot 234); the remake makes them Scout,
+  Tanker, Satellite, Colony, Fighter. Read the iOS app's new-player set-up before changing it: 5.0.5's own order may be the remake's.
 
 - **The star selected at the start.** The app selects `myPlayerState`'s star (`-[MapLayer updateSelectedStar]` 0x10000fac4) and in shot 005
   (Abundant) that is the second colony (Petro), with the colony ship and a scout; the remake selects the home star. Where a new game sets
