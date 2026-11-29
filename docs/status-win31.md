@@ -11,6 +11,7 @@ the capture beside it (a few pixels off is fine) and **Evidence** says where eve
    `OUT=<folder> CLEAR=1 node tools/win31-compare.js <name> <capture file> '<js run in the page first>'` writes `win31-<name>-side.png`
    (ours at 1280 x 960 halved to the program's 640 x 480, left; the capture right) and, with `ZOOM=x,y,w,h`, `win31-<name>-zoom.png` (that part
    of both at x3). Look at the whole screen first, then each part zoomed (Jake's lesson of 20 Nov). Fix from the code or a capture, never a guess.
+   A drag that looks wrong: `node tools/bar-drag.js --skin=dos --rules=dos --os=win31 --size=phone-l` (every bar, what it showed while held).
 3. Commit after each screen; when a piece passes the checks (below), merge `origin/main` and fast-forward `main`.
 
 Files this work may touch: `js/skins/dos/*` (the Windows 3.1 look lives in `js/skins/dos/win31/` and the `winOn()` branches of
@@ -117,4 +118,9 @@ Everything they settle, each compared beside the remake:
    zooms; the DOS look keeps its dots); dragging Savings no longer moves Tech until let go (both looks); with modern conveniences on, the screen grows to the
    window at the same scale, the windows where Clean Up Windows puts them on a screen that size (frame.js "a bigger screen"); without them the screen keeps
    the program's 640 x 480 at the largest half-step scale the window allows (in-between scales would blur the bitmap faces and pictures).
-7. Not captured, so not checked: Organize Ships with more than four piles, Page Setup, the Printing box (docs/missing-screenshots.md).
+7. Done 29 Nov (Jake asked where all the bar drags stand): the DOS skin's empty Savings bar lost a finger near its left end to the scale strip above it
+   (the browser's touch targeting; dragging did nothing on a phone, a tap could flip the scale): the press goes back to the bar (`js/skins/dos/ui.js`,
+   above `panelDos`). Every skin's drags checked at four sizes, and the other skins' finds fixed with Jake's go-ahead (w95's Technology bars on phones,
+   the Amiga's fleet marker, Ho! menu and Build window, the older Mac skins' Build window and Mac 1.0's layout on an upright phone): `docs/real-play.md`,
+   "Bugs found" and "Bar drags, 29 Nov". New tool: `tools/bar-drag.js`. Each change in another skin's file has a dated comment saying why.
+8. Not captured, so not checked: Organize Ships with more than four piles, Page Setup, the Printing box (docs/missing-screenshots.md).
