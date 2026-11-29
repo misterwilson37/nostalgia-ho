@@ -457,7 +457,10 @@ function cleanUp() { for (const k in WIN_HOME) { WS[k] = Object.assign(WS[k] || 
 // Tech Spending (dialog 102, drawn by the program): "Current Levels:" and the five levels at the left (the names left, the levels right at
 // 69); the six bars standing on an axis at the right, 18 wide, 22 apart, magenta; their names under them in two staggered rows
 // ("Range Weapons Mini" / "Speed Shields Radical"). The bars are the classic page's own (T.techBars 'vertical': dragged up and down).
-T.techBars = 'vertical';
+// (only with the program's screen (W95ON): the phone's and the tablet's one-column panel lays the bars down, and a standing bar's fill, which
+// grows in height, showed nothing there: real-play's "finger-drag failure at phone-l / pad" in HANDOFF; found and fixed 29 Nov 2026 by the
+// Windows 3.1 look's session, checking every skin's bar drags for Jake)
+Object.defineProperty(T, 'techBars', { configurable: true, enumerable: true, get: () => (W95ON() ? 'vertical' : undefined) });
 function techWindow(B) {
   const a = A(), p = a.me(), w = toolWin('tech', TL('Tech Spending')), body = w.querySelector('.tbody');
   body.innerHTML = '';

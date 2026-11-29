@@ -293,6 +293,9 @@ function layout() {
   S.setProperty('--tx', tx + 'px'); S.setProperty('--ty', tx * r + 'px');
   root.classList.toggle('am-tall', r === 2); root.classList.toggle('am-square', r === 1);
   root.classList.toggle('am-phone', phone); root.classList.toggle('am-desk', !phone);
+  // (the windows are drawn in the Amiga's screen, 640 of its pixels: under 760 of the page's, as at a phone's landscape size, the page's two-column
+  // windows stack as the classic page's do in a narrow browser; the Build window's designer had covered the ship list's + buttons: 29 Nov 2026)
+  root.classList.toggle('am-narrow', 640 * dx < 760);
   // (a modern convenience, Jake 22 Nov 2026: the Amiga game had its own 640 x 256 screen and no way to make it bigger; with the conveniences
   // on, in a game, the screen takes the whole window at the same scale, the panel the program's 241 pixels and the map window all the rest)
   const a = api(), ts = document.getElementById('titlescreen'), grow = !phone && !!(a && a.G && a.modern && a.modern()) && !!(ts && ts.hidden);
@@ -837,7 +840,11 @@ function allyAt({ x, y, view }) {
 }
 // your fleets at a star: the one marker, where the Amiga puts it (T.markerAt);
 // at the far zoom none is drawn, but a drag can still pick the fleets up there
-function markerAt(f, { x, y, view }) {
+// (the one marker stands for the fleet chosen in the fleet pane, if it is here, else the first of yours: every fleet's marker had been
+// put at the same place, and a press took the last one's, so dragging the marker sent another fleet than the chosen one; 29 Nov 2026)
+function markerAt(f, { x, y, view, mine }) {
+  const a = api();
+  if (a && mine && !f.sat) { const here = a.G.fleets.filter(o => o.star === f.star && o.to == null && o.owner === a.ME && !o.sat), rep = here.find(o => o.id === a.UI.selFleet) || here[0]; if (rep && rep.id !== f.id) return null; }
   const z = zoomOf(view), X = Math.round(x), Y = Math.round(y);
   if (z <= 6) return { x: X - 4, y: Y - 3, w: 9, hidden: true };
   const big = z >= 17, n = big ? 32 : 16;

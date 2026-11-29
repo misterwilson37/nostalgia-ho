@@ -704,10 +704,12 @@ html.amiga .am-aslbtns .am-btn { position: static; flex: 1; height: calc(14 * va
    white text; the boxes are white with a black frame and black text; the item under the pointer inverts */
 html.amiga #menubar.am-menus, html.amiga #menubar:has(.dropdown.open), html.amiga #menubar:focus-within { background: #fff; border-bottom-color: #fff; }
 @media (hover: hover) { html.amiga #menubar:hover { background: #fff; border-bottom-color: #fff; } html.amiga #menubar:hover .am-sdepth { visibility: hidden; } }
-html.amiga #menubar.am-menus .am-sdepth, html.amiga #menubar:has(.dropdown.open) .am-sdepth { visibility: hidden; }
+html.amiga #menubar.am-menus .am-sdepth, html.amiga #menubar:has(.dropdown.open) .am-sdepth, html.amiga #menubar:focus-within .am-sdepth { visibility: hidden; } /* (and with the menus shown by focus, after a menu closes: the gadget had come back over the Ho! menu, 29 Nov 2026) */
 html.amiga #menubar .mbtn, html.amiga #menubar .mbtn.logo { color: #000; }
 html.amiga #menubar .mbtn:hover, html.amiga #menubar .mbtn[aria-expanded=true], html.amiga #menubar .mbtn:focus-visible { background: #000; color: #fff; }
 html.amiga #menubar .menu:has(.logo) { order: 30; margin-left: auto; margin-right: calc(4 * var(--u)); }
+/* (its menu opens leftward from its right edge: opened rightward from the bar's right end it ran past the screen, which clips it, and could not be seen or pressed: 29 Nov 2026) */
+html.amiga #menubar .menu:has(.logo) .dropdown { left: auto; right: 0; }
 html.amiga .dropdown { background: #fff; border: calc(1 * var(--v)) solid #000; border-left-width: calc(1 * var(--u)); border-right-width: calc(1 * var(--u)); }
 html.amiga .dropdown button[role=menuitem] { color: #000; }
 html.amiga .dropdown button[role=menuitem]:hover, html.amiga .dropdown button[role=menuitem]:focus-visible { background: #000; color: #fff; }
@@ -938,3 +940,6 @@ html.amiga .win.am-walert.am-walertsmall { width: calc(226 * var(--u)); height: 
 html.amiga .am-walertsmall .am-apic { left: calc(10 * var(--u)); top: calc(9 * var(--v)); width: calc(74 * var(--u)); height: calc(74 * var(--v)); }
 html.amiga .am-walertsmall .am-atext { left: calc(100 * var(--u)); top: calc(9 * var(--v)); width: calc(114 * var(--u)); height: calc(46 * var(--v)); }
 html.amiga .am-walertsmall .am-abtn1 { left: calc(100 * var(--u)); top: calc(66 * var(--v)); width: calc(114 * var(--u)); }
+
+/* the Amiga's screen narrower than 760 page pixels (html.am-narrow, ui.js layout): the two-column windows stack, as the classic page's do in a narrow browser */
+html.amiga.am-narrow .build { grid-template-columns: 1fr; }
