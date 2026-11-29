@@ -876,7 +876,7 @@ function fleetsWindow() {
     { note: 'Double-click a fleet to select it in the map view.' });
 }
 function starsWindow() {
-  const a = A(), g = a.G; if (!g || !a.exploredData) return false;
+  const a = A(), g = a.G; if (!g || !a.exploredData || !H().rules(g).exploredList) return false; // (a ruleset without 5.0.5's list: the page's own window)
   const X = a.exploredData(), yrs = (g.opts && +g.opts.yearsPerTurn) || 10;
   const rows = X.seen.map(s => {
     const k = X.rec(s), c = X.climate(s), q = X.q(s);

@@ -25,7 +25,7 @@ const ZOOM_OUT = OS === 'win31' ? 'Control+-' : '-';
 // ---------- the matrix: skins and rulesets are read from the code, not listed here ----------
 const SKIN_IDS = [...fs.readFileSync(path.join(ROOT, 'js/skins.js'), 'utf8').match(/const SKINS = \[([\s\S]*?)\n\]\.map/)[1].matchAll(/\{ id: '(\w+)'/g)].map(m => m[1]);
 const RULE_IDS = [...new Set(fs.readdirSync(path.join(ROOT, 'js')).filter(f => /^rules-.*\.js$/.test(f)).flatMap(f => [...fs.readFileSync(path.join(ROOT, 'js', f), 'utf8').matchAll(/registerRules\('(\w+)'/g)].map(m => m[1])))].sort();
-const OWN = { classic: 'original', dos: 'dos', amiga: 'dos', mac12: '12', mac2: 'mac20', mac2c: 'mac20', mac3: '301', mac3c: '301', mac4: '405', mac4c: '405', w95: '405', palm: 'palm', ios: 'ios', android: 'android', cozy: 'claude', gemini: 'gemini' };
+const OWN = { classic: 'original', mac5: 'original', mac10: '10', dos: 'dos', amiga: 'dos', mac12: '12', mac2: 'mac20', mac2c: 'mac20', mac3: '301', mac3c: '301', mac4: '405', mac4c: '405', w95: '405', palm: 'palm', ios: 'ios', android: 'android', cozy: 'claude', gemini: 'gemini' };
 const SIZES = {
   'phone-p': { w: 390, h: 844, touch: true }, 'phone-l': { w: 844, h: 390, touch: true }, pad: { w: 1024, h: 768, touch: true },
   desktop: { w: 1920, h: 1080, touch: false }, '4k': { w: 3840, h: 2160, touch: false },

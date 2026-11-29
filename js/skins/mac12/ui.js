@@ -593,7 +593,7 @@ function temp405(d) {
 }
 let EX405 = null;
 function stars405() {
-  const a = A(), el = a.el, p = a.me(), X = a.exploredData ? a.exploredData() : null; if (!X) return false;
+  const a = A(), el = a.el, p = a.me(), X = a.exploredData ? a.exploredData() : null; if (!X || !X.L) return false; // (no rs.exploredList: the page's own window)
   const L = X.L, P = a.Prefs || {}, menu = L.sortBy || ['Metal', 'Quality', 'Gravity', 'Owner'];
   let mode = P.starSort405 != null ? P.starSort405 : EX405 != null ? EX405 : (L.sortDefault != null ? L.sortDefault : 1);
   const rec = X.rec, ex = (s) => !!rec(s).explored, ownerOf = X.ownerOf;
@@ -2556,6 +2556,7 @@ function alliances301() {
 // ten in a turn: ALRT 5010 with STR# 1020.17, and the window closes. Done closes it.
 function chat301() {
   const a = A(), el = a.el, g = G(), ME = a.ME, C = H().rules(g).cannedChat, me = a.me();
+  if (!C) return false; // (a ruleset without 3.0.1's canned messages: the page's own window)
   const limitText = STR301(1020)[16] || 'Sorry, you can only send ten messages per turn.';
   const lim = H().rules(g).chatLimit;
   if (lim && (me.outbox || []).length >= lim) { alert5010(limitText); return true; }
