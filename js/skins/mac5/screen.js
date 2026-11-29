@@ -986,7 +986,7 @@ function groupWindow(sid) {
       if (f) piles(f).forEach(did => {
         const d = H().getDesign(g, f.owner, did), row = elx('div', 'm5grow m5gp' + (W.sel && W.sel.key === key && W.sel.did === did ? ' on' : '')); row.dataset.key = key;
         if (a.shipImgEl) row.append(a.shipImgEl(d, 30)); row.append(elx('span', 'm5gn', String(f.ships[did])));
-        row.addEventListener('pointerdown', (e) => { W.sel = { key, did }; drag = { key, did, alt: e.altKey, x: e.clientX, y: e.clientY, moved: false }; render(); });
+        row.addEventListener('pointerdown', (e) => { W.sel = { key, did }; drag = { key, did, alt: e.altKey, shift: e.shiftKey, x: e.clientX, y: e.clientY, moved: false }; render(); });
         list.append(row);
       });
     });
@@ -999,7 +999,8 @@ function groupWindow(sid) {
     const t = document.elementFromPoint(e.clientX, e.clientY), row = t && t.closest && t.closest('.m5grow'); if (!row || !list.contains(row)) return;
     const toKey = row.dataset.key; if (toKey === d0.key) return;
     const f = fleetOf(d0.key); if (!f) return;
-    if (d0.alt || e.altKey) howMany(f.ships[d0.did], (n) => move(d0.key, d0.did, toKey, n)); else move(d0.key, d0.did, toKey, 0);
+    // (the keys as the drag starts, FUN_100a8480: Option asks How Many?, Option and Shift move one ship, none the whole pile)
+    if (d0.alt && d0.shift) move(d0.key, d0.did, toKey, 1); else if (d0.alt) howMany(f.ships[d0.did], (n) => move(d0.key, d0.did, toKey, n)); else move(d0.key, d0.did, toKey, 0);
   };
   window.addEventListener('pointerup', up);
   split.addEventListener('click', () => {
