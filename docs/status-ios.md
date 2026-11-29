@@ -48,7 +48,11 @@ screenshot beside the crop. Zoom on each part. `HOVIEW()` gives the map's number
 | Build: one ship type | 020 | **Done 29 Nov** | A satellite's Speed has no slider (`adjustControlsFor:` 0x1000b70f4: `enableTech:1 enabled:NO` for class 5); Savings and Metal (and the totals) in full (`updateCosts` 0x1000b6704 formats with the strings object's +0xe0: "$359,249"); the slider's label is made with "000" (`SliderArray initWithStrings:…` cf_000), so its place is three digits wide and the sliders 24 points shorter, as in the shot; the name box navy (0xff5a1c18 is a b g r: 24, 28, 90; the CSS had the bytes the wrong way round, red, here and in the Send Message and Rank boxes); the name centred in its box. Dev, Pro and Metal Cost stay short (`updateExtraShipData` uses +0xe8). |
 | Build: the classes screen | (none) | Not captured | |
 | Battle window | 016-318 | **Done 29 Nov** (size) | Drawn at scale 1: `-[BattleStageLayer setup:]` widens the dialog (x 1.2, 744 points on an iPad) and then `setScale: 1.0`, undoing the dialogs' 0.8 of the screen; the remake drew it x 1.28 at 1024 x 768. Shot 124's window is 540 crop pixels = 754 of the Mac's points; its Arial 16 measures 15.4. Measured in the remake: 744 wide, centred; the heading 4 a80 under the top as in the shots. The frames' groups, labels and luck icons sit in the same places relative to the window. |
-| Evacuate, reports list, moving fleets, conquered, Armageddon's map | 158, 235, 339-379 | Not yet compared | |
+| Reports list (the news button) | 235, 379 | **Done 29 Nov** | Oldest at the top, newest at the bottom, opened at its end: the shots' years go up down the list (2620, then 2630) and the last report sits at the bottom with the first ones cut off; the remake listed the newest first. Sizes and pictures match in points. |
+| Organize Fleets | 339, 340 | Matches | `-[OrganizeFleetsLayer initDialog]` 0x1000bfe20 sizes it by the screen and sets scale 1, as the skin does; its type looks 1.4 x bigger than the shots only because of the Mac's points (see the captures note). |
+| You won / You lost | 341 | **Done 29 Nov** | `EndGameLayer` (setup: 0x10009cd90) is an ordinary DialogLayerSprite: the message, the picture centred (149 points), the check only (`enableCloseButton:YES cancelButton:NO`). The iOS skin now draws it (`youWonLayout`); it showed the page's small window. |
+| Evacuate, Armageddon's questions | 158, 343, 344 | Matches | The app's message dialog (appDialog), with the dialogs' fixes above. |
+| Armageddon's map | 345-378 | Not yet compared | |
 | Android's windows | Fire shots | Not yet compared | |
 
 ## Open (found, not changed)
@@ -65,5 +69,8 @@ screenshot beside the crop. Zoom on each part. `HOVIEW()` gives the map's number
   counted) and (Int: $5,000). For the ruleset's owner to check against the code.
 - **real-play, iOS rules at phone-l:** one of 16 runs (29 Nov) failed send-fleet with the fleets dialog over the target star; the same case then passed
   6 of 6 runs, as `main` before these changes did. Intermittent, depending on the random galaxy.
+- **The star information over the sidebar:** the remake draws the iPad's star box (z-index 5) over the sidebar (4); in the app the map, which holds
+  it, is under the containers. Not changed without a shot that shows a star by the sidebar.
+- **`tools/skin-endgame.js` with the iOS skin** stops at the same New Game step (before these changes too).
 - **`tools/skin-remake-ios.js` is out of date:** it waits for the page's New Game form, which the iOS skin no longer shows (it fails the same way
   on `main` before these changes).
