@@ -3455,6 +3455,9 @@ function openBattleIOS(b, k) {
   let cw, ch, kk;
   const dg = dlgGeom(); kk = dg.k;
   if (!SCREEN.pad) { cw = 480; ch = 320; } else { cw = dg.cw * 1.2; ch = Math.min(total + gd.a80 * 32, dlgH() * 0.9); }
+  // scale 1: -[BattleStageLayer setup:] widens the layer, then setScale: 1.0 (0x3f800000), undoing the dialogs' 0.8 of the screen (Jake's iOS shots 016-318: the window 744 points
+  // wide, Arial 16; it was drawn x1.28 at 1024 x 768); smaller only where a window is smaller than the app's screens (the remake's)
+  kk = Math.min(1, dlgW() / cw, dlgH() / ch);
   const finishNow = () => { if (S.done) closeBattleIOS(); else { S.skip = true; } };
   const L = dialogLayer(cw, ch, kk, 'Battle', finishNow);
   const S = battleWin = { scrim: L.scrim, closed: false, skip: false, done: false, timer: 0 };
