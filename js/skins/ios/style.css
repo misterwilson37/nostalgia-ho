@@ -58,6 +58,12 @@ html.skin-ios #panel { position: absolute; left: 0; top: 0; bottom: 0; width: ca
 html.skin-ios.ios-pad #panel { bottom: calc(44 * var(--pt)); }
 html.skin-ios.ios-side #panel { transform: scaleX(1); visibility: visible; transition: transform .2s; }
 html.skin-ios #panel > .box { margin: 0; position: relative; }
+/* the iPad's combined container (-[CombinedInfoContainer initWithWidth:height:button:] 0x1000b0e44): the totals and the technology from the top, the players list anchored (0, 0)
+   on the dollar button's top, and the budget bars (PlayerPlanetsLayer) given the height left between, scrolling inside it (Jake's iOS shots 005, 006: the list at the foot) */
+html.skin-ios.ios-pad:not([data-iosc=history]) #panel { display: flex; flex-direction: column; }
+html.skin-ios.ios-pad:not([data-iosc=history]) #panel > * { flex: none; }
+html.skin-ios.ios-pad:not([data-iosc=history]) #panel > .ios-bud { flex: 1 1 auto; min-height: calc(var(--row) * 2 * var(--pt)); overflow-y: auto; scrollbar-width: none; }
+html.skin-ios.ios-pad:not([data-iosc=history]) #panel > .ios-plist { margin-top: auto; }
 html.skin-ios .ios-income { position: relative; height: calc(var(--row) * 2.5 * var(--pt)); background: #181c5a; box-shadow: inset 0 0 0 calc(3 * var(--pt)) #393cd6, inset 0 0 0 calc(1 * var(--pt)) #181c5a; color: #fff; font: calc((var(--row) * 2.5 / 3 - 4) * .9 * var(--pt)) / 1 var(--appfont, Arial, Helvetica, sans-serif); }
 /* the three labels sit at y 4, 4 + L and 4 + 2 L from the box's bottom (L = 2.5 rows / 3 - 2; cocos2d's y runs up), Income lowest */
 html.skin-ios .ios-inrow { position: absolute; left: 0; right: 0; bottom: calc((4 + var(--k, 0) * (var(--row) * 2.5 / 3 - 2)) * var(--pt)); height: 1em; white-space: nowrap; }
@@ -398,6 +404,12 @@ html.skin-ios .ios-slide-l { animation: ios-slide-l .5s cubic-bezier(.33, .66, .
 html.skin-ios .ios-sgl, html.skin-ios .ios-fdl { touch-action: none; }
 /* an iPad's fleets list: the map's FleetMovementPlanetNode, beside the selected star (fleetNode in ui.js) */
 html.skin-ios .ios-fd.ios-fdnode { right: auto; transform: none; }
+/* the iPad's map box (FleetMovementPlanetNode) answers includeClose NO (0x1000cb2e8): -[FleetMovementDialog init] 0x1000c2f5c then makes no title ("Fleets") and no X, and
+   setContentSize: 0x1000c3618 gives the menu the box less a80 all round (Jake's iOS shot 005: the rows from the box's top, no title) */
+html.skin-ios .ios-fd.ios-fdnode .ios-fdt, html.skin-ios .ios-fd.ios-fdnode .ios-fdx { display: none; }
+html.skin-ios .ios-fd.ios-fdnode .ios-fdl { top: calc(var(--gap) * var(--pt)); }
+/* no line over the list: FleetMovementDialog and FleetMovementMenu draw none (the page's star box's border, kept for the star box itself) */
+html.skin-ios .ios-fd .fleets { border-top: 0; }
 
 /* the iPad's star information (starInfo in ui.js: -[StarInfoLayer init] 0x1000188c0): units are the layer's points, --sk pixels each */
 html.skin-ios .ios-si { position: fixed; z-index: 5; pointer-events: none; font-family: var(--appfont, Arial, Helvetica, sans-serif); color: #00ff00; }

@@ -521,10 +521,10 @@ function fleetNode(x, y, target, unit) {
   fdEl.hidden = false; fdEl.style.setProperty('--pt', nz + 'px'); fdEl.style.left = (x + 40 * nko) + 'px'; fdEl.style.top = (y - 20 * nko) + 'px';
   const menuH = fl ? fl.getBoundingClientRect().height / nz : 0;
   fdEl.style.width = (Math.min(100 + 2 * gap, 120) * nz) + 'px'; fdEl.style.height = (Math.min(menuH + 2 * gap, 250) * nz) + 'px';
-  { const a = A(), G = a && a.G; // the patch (rs.fixes 'fleetsBoxFits'; always with a ruleset that is not iOS's or Android's): the box is as tall as the whole list, the title strip over it and the gap under it
+  { const a = A(), G = a && a.G; // the patch (rs.fixes 'fleetsBoxFits'; always with a ruleset that is not iOS's or Android's): the box is as tall as the whole list and the gaps over and under it (the map's box has no title strip: includeClose NO)
     if (G && (!/^(ios|android)$/.test(G.rules || '') || HO.fixed(G, 'fleetsBoxFits'))) {
       const kept = fdList.style.bottom; fdList.style.bottom = 'auto'; const content = fdList.offsetHeight / nz; fdList.style.bottom = kept; // (the list let to take the height of its content, then put back)
-      fdEl.style.height = (Math.min(gap + 44 * 0.3 + 4 + content + gap, 250) * nz) + 'px';
+      fdEl.style.height = (Math.min(gap + content + gap, 250) * nz) + 'px';
     } }
   return true;
 }
@@ -665,7 +665,7 @@ function starInfo() {
   const key = JSON.stringify([d, st.terra, a.G.over]);
   if (key !== siKey || siEl.hidden) {
     siKey = key; siEl.replaceChildren();
-    const put = (node, x0, y0, w, h, cls) => { node.className = (cls || '') + ' ios-sic'; node.style.cssText += `;left:calc(${x0} * var(--sk));bottom:calc(${y0} * var(--sk));width:calc(${w} * var(--sk));height:calc(${h} * var(--sk))`; siEl.append(node); return node; };
+    const put = (node, x0, y0, w, h, cls) => { node.className = [node.className, cls, 'ios-sic'].filter(Boolean).join(' '); /* (adds to the label's own classes: replacing them, as until 29 Nov 2026, lost ios-sil / ios-sicap / ios-sival, so the captions were left-aligned and the type too big) */ node.style.cssText += `;left:calc(${x0} * var(--sk));bottom:calc(${y0} * var(--sk));width:calc(${w} * var(--sk));height:calc(${h} * var(--sk))`; siEl.append(node); return node; };
     const bg = pic(d.tm != null ? 'starinfo_tm' : 'starinfo_without_tm'); bg.style.cssText = 'opacity:' + (0xc3 / 255); put(bg, 0, 0, W, H, 'ios-sibg');
     const own = !!(window.HOLANG && window.HOLANG.ios && window.HOLANG.ios[uiLang()]), tn = own ? { translate: 'no' } : null; // (the app's own words where it has the language; else the page's translation)
     const name = UIEl('span', 'ios-sil ios-sinm', { translate: 'no' }, d.name); put(name, W / 2 - 40, 60, 80, 11.2, '');
@@ -994,9 +994,13 @@ function playersList() {
     }
     box.append(row);
   }
-  const more = UIEl('button', 'ios-pmore', { type: 'button' }, 'Players and history…');
-  more.addEventListener('click', () => { const x = A(); if (x && x.G) x.openPlayers(); });
-  list.append(more);
+  // the remake's Players window (Players and history): the apps have none, so with their rulesets it is a modern convenience (Jake's rule: what the original
+  // lacked goes under modern conveniences); other rulesets keep it (29 Nov 2026: it showed under the iPad list in every iOS game, not in Jake's shots)
+  if (!/^(ios|android)$/.test(G.rules || '') || (G.opts && G.opts.modern)) {
+    const more = UIEl('button', 'ios-pmore', { type: 'button' }, 'Players and history…');
+    more.addEventListener('click', () => { const x = A(); if (x && x.G) x.openPlayers(); });
+    list.append(more);
+  }
   return list;
 }
 // The news screen (HistoryContainer / MessageHistoryNode: a CCInertialMenu of MessageNodes, one for each report the player has been sent, 80 at most): the
@@ -1060,6 +1064,7 @@ function sidebar(box, parts) {
   // CombinedInfoContainer 0x1000b0e44: the totals, the technology bars (TechLayer), the budget bars (PlayerPlanetsLayer), the players
   styleBars(parts.tech, 'tech', parts); styleBars(parts.budget, 'budget', parts);
   income.dataset.c = 'info'; parts.tech.dataset.c = 'info'; parts.budget.dataset.c = 'stars';
+  parts.budget.classList.add('ios-bud'); // (the iPad's PlayerPlanetsLayer takes the height the others leave: style.css, 'the iPad's combined container')
   if (parts.planet && !appRules) parts.planet.dataset.c = 'stars';
   box.replaceChildren(income, parts.tech, parts.budget, ...(parts.planet && !appRules ? [parts.planet] : []));
   for (const r of parts.budget.querySelectorAll('.blabel')) { const row = r.closest('.barrow'); if (row && row._k && row._k.star != null) { r.style.cursor = 'pointer'; r.onclick = () => { const a = A(); if (a && a.G) { a.UI.sel = row._k.star; a.centerOn(row._k.star); a.renderPanel(); a.draw(); } }; } } // PlayerPlanetsLayer pressed: selects the star and scrolls the map to it
@@ -2679,7 +2684,9 @@ function sceneChrome(root, B) {
     col.append(row, rank); root.append(col);
   }
   const sc = UIEl('div', 'ios-ccs'); sc.style.cssText = `position:absolute;right:${bpt(stripW + a80)};top:${bpt(a80)};display:flex;flex-direction:column;align-items:flex-end;gap:${bpt(a80)}`;
-  sc.append(btn('facebook', 'Facebook', () => leaveNotice('Facebook', 'http://facebook.com/AritonGames'), 'facebook-highlighted'), btn('twitter', 'Twitter', () => leaveNotice('Twitter', 'http://twitter.com/aritongames'), 'twitter-highlighted'));
+  // Twitter over Facebook: the menu is made [facebook, twitter] and laid out by the app's own alignChildrenVerticallyWithPadding:, which the decompile does not show; Jake's iOS shot 002 and
+  // the Fire's title shot both have Twitter on top (29 Nov 2026; the remake had Facebook on top)
+  sc.append(btn('twitter', 'Twitter', () => leaveNotice('Twitter', 'http://twitter.com/aritongames'), 'twitter-highlighted'), btn('facebook', 'Facebook', () => leaveNotice('Facebook', 'http://facebook.com/AritonGames'), 'facebook-highlighted'));
   root.append(sc);
 }
 // a StarMenuItem: the picture, the label at its right end
@@ -2696,7 +2703,7 @@ const starItem = (text, hat, size, onClick, scale) => {
 // -[WelcomeScene init] 0x10001dad0 (read in the disassembly): the scene's base with p3 = 200 (sceneBase), the HoGuy sprite (hoguy_0-19, the first frame) at (W - strip / 2, 0.7 H) scaled 2 s x the content scale factor
 // (CCDirector's: enableRetinaDisplay 0x100077a78, called at launch, sets 2 unless UIScreen's scale is 1, here the page's devicePixelRatio; the guy's scale is (H / 768) x 2 x it, read from the code), the StarMenuItems New Game (Misc 70, the default one, with the hat), Continue (71, disabled with no saved game: opacity 100 of 255) and Help (72), all
 // at the scale that makes the first's width a quarter of the strip, spaced (strip - their widths) / 5 (also at both ends), in a menu anchored (0.5, 0) at (W - strip / 2, 100 s); the version label (Arial a38, white,
-// "Spaceward Ho: Version %@ (%@)" with CFBundleShortVersionString and CFBundleVersion: 1.2.9 (811605); the Android build's own are 1.2.8 (811597)) anchored (1, 0) at (W - 3 a80, 3 a80); and the base scene's other parts (sceneChrome).
+// "%@ (%@)" (FUN_10008efb4) with CFBundleShortVersionString and CFBundleVersion: 1.2.9 (811605); the Android build's own are 1.2.8 (811597)) anchored (1, 0) at (W - 3 a80, 3 a80); and the base scene's other parts (sceneChrome).
 // The three buttons are the page's own #tnew, #tcont and #thelp (their handlers kept), put in the scene; the page's other controls (importing a game, the skin and language pickers, the account, the credits) are the
 // remake's and sit in a panel behind a small "Remake options" button (the app has none of them).
 function buildWelcome(ts) {
@@ -2726,7 +2733,7 @@ function buildWelcomeIn(ts, root, wslide, dw, dh) {
     menu.append(x.b);
   }
   root.append(menu);
-  const ver = /android/.test(rulesNow()) ? '1.2.8 (811597)' : '1.2.9 (811605)', vl = UIEl('div', 'ios-wver'); vl.textContent = `Spaceward Ho: Version ${ver.split(' ')[0]} ${ver.split(' ')[1]}`;
+  const ver = /android/.test(rulesNow()) ? '1.2.8 (811597)' : '1.2.9 (811605)', vl = UIEl('div', 'ios-wver'); vl.textContent = ver; /* FUN_10008efb4 (WelcomeScene init's caller): "%@ (%@)"; "Spaceward Ho: Version %@ (%@)" is the e-mail's (WelcomeScene email, SavedGameScene emailGame). Jake's shot 002: "1.2.9 (811605)" */
   vl.style.cssText = `font-size:${bpt(gd.a38)};color:#fff;white-space:nowrap`; root.append(put(vl, W - 3 * a80, 3 * a80, 1, 0));
   sceneChrome(root, B);
   const inner = UIEl('div', 'ios-fscr', null, root), fr = UIEl('div', 'ios-frame' + (SCREEN.pad ? ' pad' : ' phone'), null, inner);
@@ -3803,6 +3810,11 @@ window.HOTHEME = {
   // and minScale = the scale that makes the content cover the bounds (the larger of bounds / content in each direction), rubberEffectRatio 0: the map never leaves its bounds (the screen without the sidebar). The
   // remake's view.s is pixels for one of its map units, which is 2 x 40 points x the scale (the extent counts the other map unit, 0.5 of this one: G.W = extent / 2, taken so, not seen set).
   zoomTo(s, f) { const k = 80 * SCREEN.u0, a = A(), G = a && a.G, m = a && a.map && a.map(); const lo = G && m ? panMinScale(G, m.w, m.h) : 12; return Math.max(lo, Math.min(k * (SCREEN.pad ? 2 : 1.5) * (G && G.opts && G.opts.modern ? 2 : 1), s * f)); }, // (modern conveniences: twice as close as the app's limit, the remake's)
+  // the classic page's planets' scale (planetTarget, -[MapLayer setScale:] 0x10000e590) on the app's own scales: a map point is 80 x the scale of the page's galaxy unit (as above), the smallest scale is
+  // minScale (the galaxy covering the pan rectangle), and the result is in pixels to a planet point (u0 of them to a point at 100%: the map keeps the window at every Interface size)
+  // the map is black: -[MapLayer init] 0x10000d50c and -[MainGameScene init] add no picture behind the stars (Jake's iOS and Android shots); the page's own star field is off
+  bgStars: false,
+  mapUnit: 80, pointPx: () => SCREEN.u0, minViewScale: (G, mapW, mapH) => panMinScale(G, mapW, mapH),
   // -[MapLayer onEnter] 0x10000ff44: the layer's scale is set to 0.5 (0.7 on an iPad: 0x1000cef8c) and zoomTo: the player's star (myPlayerState's, else his first fleet's) follows, in 0.2 s (0x1000cef84), putting it in the middle
   // revealRect:duration: 0x1000a1a80 stops the layer's move action and runs a CCMoveTo of the given duration (0.2 s): the view slides from where it stands (the scale is set at once).
   // Settled (ninth pass). The layer's position when onEnter runs: -[MapLayer init] 0x10000d50c sets the anchor (0.5, 0.5) and the position winSize / 2, so the galaxy's middle is at the window's middle (the start here).

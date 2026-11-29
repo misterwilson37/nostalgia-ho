@@ -927,7 +927,7 @@ function iosFleetPath(f, tgt) {
     path = rs.route ? rs.route(G, f, tgt) : modern() && HO.feature(G, 'waypoints') && !f.sat ? findRoute(f, tgt) : null;
     if (!path || !path.length) { path = [tgt]; ok = false; }
   }
-  iosLegs(G.stars[f.star], path, ok, ok && f.star !== UI.sel ? dotStart(f, -1, [sx(G.stars[f.star].x), sy(G.stars[f.star].y)], UI.view.s / 40) : null);
+  iosLegs(G.stars[f.star], path, ok, ok && f.star !== UI.sel ? dotStart(f, -1, [sx(G.stars[f.star].x), sy(G.stars[f.star].y)], mapK()) : null);
   UI.lastPath = { fleet: f.id, to: tgt, stops: path.slice(), ok }; // for the test tools (HOVIEW)
 }
 // the legs of a route, 2 wide, white (red when it can't be flown), each labelled (the route's start: a star, the first leg's start moved when given)
@@ -942,7 +942,7 @@ function iosLegs(a, path, ok, start) {
   }
   // the label: Arial 16 and its disc (the 80-point supernovaed picture, 220/255) at the planets' scale (planetTarget()), the label's
   // middle at the leg's middle + (10, -10) or (-22, -10) (the map's units, k pixels each; cocos2d's y runs up), the disc 2 units right and below it
-  const disc = IMG[(T.prefix || '') + 'supernovaed'], k = UI.view.s / 40, tg = planetTarget();
+  const disc = IMG[(T.prefix || '') + 'supernovaed'], k = mapK(), tg = planetTarget();
   cx.font = mapFont(16 * tg, 'Arial, Helvetica, sans-serif'); cx.textAlign = 'center'; cx.textBaseline = 'middle';
   for (const [p, q, st] of legs) {
     const x1 = st ? st[0] : sx(p.x), y1 = st ? st[1] : sy(p.y), x2 = sx(q.x), y2 = sy(q.y);
@@ -1066,7 +1066,7 @@ function drawDotsApp(s, x, y, here) {
 // orders in turn, 2 wide, one dash per turn of each leg (the turns of the leg's length at the fleet's speed), a dash
 // from its slot's start 4 map units in to 4 map units short of its end, the first and last slot without that gap at the
 // leg's ends; for a fleet on the way only the dashes of the turns left. Green (31, 183, 20) when the fleet has a colony
-// ship, else cyan (187, 255, 255). The map's units are 40 to a galaxy unit (UI.view.s / 40 of them to a pixel).
+// ship, else cyan (187, 255, 255). The map's units are T.mapUnit (40, the app skins 80) to a galaxy unit (mapK() pixels to one).
 // -[MapLayer calcFleetInitialStarOffset:fleet:current:player:] 0x10000eb5c: a line starts at the fleet's dot, not the star: (35, 15 - 14 row)
 // map units from it (cocos2d's y up), the row counting your earlier fleets at the star that are not satellites, at most 3 (30, -27 then);
 // from the selected star it starts at the star's middle
@@ -1079,7 +1079,7 @@ function dotStart(f, fi, a, k) {
 }
 const PATH_GREEN = 'rgb(31,183,20)', PATH_CYAN = 'rgb(187,255,255)';
 function appFleetPaths() {
-  const k = UI.view.s / 40, pt = (a) => [sx(a.x), sy(a.y)];
+  const k = mapK(), pt = (a) => [sx(a.x), sy(a.y)];
   const sel = UI.sel;
   cx.save(); cx.lineWidth = 2; cx.lineCap = 'butt';
   G.fleets.forEach((f, fi) => {
@@ -1262,18 +1262,26 @@ const FUEL_ALERT = 'Sorry, but that fleet doesn’t have enough fuel to reach th
 // side is 600 points or more counts as a tablet (every iPad has 768 or more,
 // every iPhone 430 or less: the remake's choice of line between them)
 const isTablet = () => Math.min(window.innerWidth, window.innerHeight) >= 600;
-// The planets' scale (-[MapLayer setScale:]): zoomed in past 1.0 (iPhone) or
+// The planets' scale (-[MapLayer setScale:] 0x10000e590): zoomed in past 1.0 (iPhone) or
 // 1.7 (iPad), or 0.1 past the smallest scale if that is larger, a planet is
 // drawn 2.0 (iPhone) or 3.0 (iPad) times its map size whatever the zoom;
-// below that, from 0.2 (0.6) at the smallest scale up to it, in a line. The
-// map's scale 1.0 is 40 points to a galaxy unit (UI.view.s / 40); a
+// below that, from 0.2 (0.6) at the smallest scale up to it, in a line. A
 // planet's scale is this over the map's. What a tap picks and the selected
 // star's square grow and shrink with it.
+// The map's scale 1.0 is T.mapUnit points to one of the page's galaxy units (mapK(): UI.view.s / T.mapUnit pixels to a map point). A skin built
+// on the app's map (iOS, Android: T.mapUnit 80, the app's extent being twice the page's units) also gives the app's smallest scale
+// (T.minViewScale: CCLayerPanZoom's minScale, the galaxy covering the pan rectangle, in UI.view.s's pixels) and its pixels to a point (T.pointPx):
+// the formula then runs on the app's own scales and the result is pixels to a planet point. (29 Nov 2026: with the 40 and the page's fitScale()
+// it ran on twice the app's scale and from the wrong smallest one, so an iPad's planets and star names opened at 2.15 where Jake's iOS shot 005
+// has 0.74 (a planet 29.6 points, "Vega" 10.7) on his Mac's 1431 x 1073-point screen; the app's numbers give 0.74 there.) Other skins keep 40.
+const mapK = () => UI.view.s / (T.mapUnit || 40);
 function planetTarget() {
-  const pad = isTablet(), s = UI.view.s / 40, lo = Math.min(fitScale(), UI.view.s) / 40;
+  const pad = isTablet(), px = T.pointPx ? T.pointPx() : 1, unit = (T.mapUnit || 40) * px;
+  const low = T.minViewScale && G && mapW ? T.minViewScale(G, mapW, mapH) : fitScale();
+  const s = UI.view.s / unit, lo = Math.min(low, UI.view.s) / unit;
   let thr = pad ? 1.7 : 1.0;
   if (lo >= thr) thr = lo + 0.1;
-  return s >= thr ? (pad ? 3 : 2) : (pad ? 0.6 : 0.2) + (pad ? 2.4 : 1.8) / (thr - lo) * (s - lo);
+  return px * (s >= thr ? (pad ? 3 : 2) : (pad ? 0.6 : 0.2) + (pad ? 2.4 : 1.8) / (thr - lo) * (s - lo));
 }
 // What hangs off a planet (the satellite ovals, the fleets' dots, the orders line's start, the round buttons' places) is laid out in the app's points of the
 // StarNode, which the planets' scale (planetTarget()) multiplies: 40 points of planet, so about 120 pixels at 3. This page draws the planet itself at planetPx(),
@@ -1302,7 +1310,7 @@ function clampView() {
 // planets' scale x 2,200 and under 32,768, not one gone supernova; on the
 // screen that is sqrt(2,200 x planetTarget() x map scale) points
 function pickStar(px, py) {
-  const k = UI.view.s / 40, t = planetTarget();
+  const k = mapK(), t = planetTarget();
   const r = Math.min(Math.sqrt(TOUCH.PICK * t / k), Math.sqrt(TOUCH.PICK_MAX)) * k;
   let best = null, bd = r * r;
   for (const s of G.stars) {
