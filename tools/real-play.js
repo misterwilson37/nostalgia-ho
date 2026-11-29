@@ -304,7 +304,7 @@ async function playRun(browser, job, outDir, idx) {
       if (opener) { if (await ev(() => document.querySelectorAll('#panel .track').length && [...document.querySelectorAll('#panel .track')].some(window.__rp.vis)) && !await ev(() => document.documentElement.classList.contains('skin-ios'))) break; if (!await press(opener, { soft: true, what: 'sidebar button', wait: 400 })) continue; }
       // (the Amiga: the spending window and Tech Spending are two windows, one in front of the other: the bars of the one behind are
       // out of reach until its depth gadget brings it forward, so only the front window's bars are a person's: window.__rp.front)
-      await G(() => { window.__rp.front = (tr) => { if (!document.documentElement.classList.contains('amiga')) return true; const r = tr.getBoundingClientRect(), h = document.elementFromPoint(r.x + r.width / 2, r.y + r.height / 2); return !h || h === tr || tr.contains(h) || h.closest('.box') === tr.closest('.box'); }; });
+      await G(() => { window.__rp.front = (tr) => { if (!document.documentElement.classList.contains('amiga')) return true; let r = tr.getBoundingClientRect(), h = document.elementFromPoint(r.x + r.width / 2, r.y + r.height / 2); if (!h) { tr.scrollIntoView({ block: 'center', inline: 'nearest' }); r = tr.getBoundingClientRect(); h = document.elementFromPoint(r.x + r.width / 2, r.y + r.height / 2); } /* (off the screen, the phone's column below the fold, had counted as in front) */ return !h || h === tr || tr.contains(h) || h.closest('.box') === tr.closest('.box'); }; });
       const n = await G(() => [...document.querySelectorAll('#panel .track')].filter(window.__rp.vis).filter(window.__rp.front).length);
       if (!n) continue; total += n;
       for (let i = 0; i < n; i++) {
@@ -319,7 +319,7 @@ async function playRun(browser, job, outDir, idx) {
         const half = (t.vert ? a.h : a.w) / 2, c = [a.x, a.y], along = (f) => t.vert ? [c[0], c[1] + half - (f * 2 * half)] : [c[0] - half + f * 2 * half, c[1]]; // (a vertical bar grows upwards)
         const from = Math.max(0.05, Math.min(0.95, t.frac)), to = t.frac < 0.5 ? 0.85 : 0.15, s0 = await state();
         const over = t.vert ? [c[0], c[1] - half - 40] : [c[0] + half + 40, c[1]], under = t.vert ? [c[0], c[1] + half + 40] : [c[0] - half - 40, c[1]];
-        await ptr.drag([along(from), ...lerp(along(from), along(to), 5).slice(1), over, under, along(to)], 60, async () => { fMid = await fillNow(); }); await sleep(120);
+        await ptr.drag([along(from), ...lerp(along(from), along(to), 5).slice(1), over, under, along(to)], 60, async () => { for (let k = 0; k < 6; k++) { fMid = await fillNow(); if (fMid == null || Math.abs(fMid - to) <= 0.15) break; await sleep(100); } } /* (read again while the last moves are still being handled: a loaded machine read the swing past the bar's end, 0%, the Gemini skin's two false alarms) */); await sleep(120);
         await G(() => document.querySelectorAll('[data-rp-bar]').forEach(e => e.removeAttribute('data-rp-bar')));
         const s1 = await state(); if (s1 !== s0) moved++; else { same++; warn(`dragging bar "${t.label}" changed nothing (it may be locked)`); }
         if (s1 !== s0 && f0 != null && fMid != null && Math.abs(fMid - to) > 0.15) warn(`dragging bar "${t.label}": while held at ${Math.round(to * 100)}% along, its fill showed ${Math.round(fMid * 100)}% (another bar's value?)`);
