@@ -1,0 +1,60 @@
+# iOS 1.2.9 (and Android 1.2.8): status, screen by screen
+
+**Read this first when working on the iOS or Android look** (skins `ios`, `android`; rules `ios`, `android`: `?skin=ios&rules=ios`). It works like
+`docs/status-win31.md`: each line is one screen of the app. A line is done only when the remake, loaded as the screen first appears, matches Jake's
+capture beside it (a few pixels off is fine) and **Evidence** says where every part came from. The code was read routine by routine before this
+(`docs/ios-findings.md`, the display audit `docs/display/ios.json`: 5,044 rows, 0 open); this file is the comparison with the running app.
+
+## The captures
+
+- **iOS** (private repo `audit/ios-1.2.9/`): Jake's 19 Nov 2026 game, the iPad app running full screen on his Mac. `captures-mac/` are the
+  3420 x 2214 originals; `crops/ios-jake-shotNNN.png` are the app's own area scaled to 1024 x 768 (`crop.py`; `crops/INDEX.txt` lists them, and
+  which have macOS's screenshot thumbnail over the bottom right). Shot 001 is the Mac desktop; 002 the title; 003-004 New Game; 005 the first
+  turn; 007-014 Radical Research, Dip, Auto Play, Armageddon, Give, Scrap, Preferences; 020 Build; 016-318 battles in bursts; 158 Evacuate;
+  235, 379 the reports list; 339-340 moving fleets; 341 conquered; 342-379 Armageddon and its map.
+- **How the app saw the Mac's screen.** It kept an iPad's 4:3 but laid itself out on the Mac's 1431 x 1073 points, not 1024 x 768: what the app
+  sizes as a share of the screen (the sidebar 0.3, a row 0.08 of it, dialogs 0.8) compares directly with the remake at 1024 x 768, but what it
+  sizes in points (the Graphs shade 200 wide, the star information 101 x 75, star names, planets) shows 1024 / 1431 = 0.716 of its iPad size in
+  the crops. The Graphs shade measures 143 of 1024 crop pixels: 200 points. Keep this in mind before calling a size wrong.
+- **Android** (`audit/android-1.2.8/captures-fire/`): 40 shots from a Fire tablet, 1280 x 800 with Android's navigation bar at the bottom; the
+  app's points are about 1.5 pixels there. Android is the iOS program recompiled (Apportable); its panel lines drawn over windows are the port's
+  bug (`docs/issues-505-android.md` A1), not to copy.
+- **Not captured:** any iPhone layout (Jake has no iPhone; he may borrow one later), the Hall of Fame, Master Points, Help.
+
+## How to compare
+
+Serve the repo on a port of your own; open `?skin=ios&rules=ios&shape=ring&size=0&density=0&computers=4&start=abundant&cstart=outpost` (Jake's
+New Game, shot 004: Ring, the smallest Density and Size, four computers, IQ 50, Abundant, Outpost) in Playwright at 1024 x 768 and put the
+screenshot beside the crop. Zoom on each part. `HOVIEW()` gives the map's numbers (`s`, `target`: the planets' on-screen scale).
+
+## Screens
+
+| Screen | Shots | State | Evidence |
+|---|---|---|---|
+| Main screen, the map | 005, 006 | **Done 29 Nov** (planets and names) | The planets' scale ran on twice the app's map scale and the page's own smallest scale: 2.15 where shot 005 measures 0.74 (a planet 29.6 points, "Vega" 10.7). Now `planetTarget` takes the skin's `mapUnit` (80), `minViewScale` (minScale) and `pointPx`; the app's formula (`-[MapLayer setScale:]` 0x10000e590) with its numbers on the Mac's screen gives 0.74. On an iPad (1024 x 768) the remake now opens at 1.13. The ring's spread (shot 005: 530 x 657 points; ours 625 x 660 at the same 0.7) settles the 80-point unit. |
+| Main screen, the map's background | 005 | **Done 29 Nov** | Black: `-[MapLayer init]` and `-[MainGameScene init]` add no picture; the page's star field off (`bgStars: false`). |
+| Main screen, the sidebar | 005, 006 | **Done 29 Nov** | `-[CombinedInfoContainer initWithWidth:height:button:]` 0x1000b0e44: the players list anchored at the dollar button's top, the budget bars given the height left (the grid lines run down to the list). The list's height and order were already the app's. |
+| Main screen, "Players and history…" | 005 | **Done 29 Nov** | Not in the app: with the iOS and Android rules it shows only with modern conveniences. |
+| Star information (iPad) | 005 | **Done 29 Nov** | The labels lost their classes (`put()` replaced them), so the captions were left-aligned and the type too big; now as `StarInfoLayer` lays them out (captions right-aligned to the middle). |
+| Fleets on the map (iPad) | 005 | **Done 29 Nov** | `FleetMovementPlanetNode includeClose` 0x1000cb2e8 is NO, so `FleetMovementDialog init` 0x1000c2f5c makes no "Fleets" title and no X, and the menu fills the box less a80 all round (`setContentSize:` 0x1000c3618); no line over the list. The rows cut off at the bottom are the app's (patch `fleetsBoxFits`). |
+| Graphs shade, End Turn, gear, buttons | 005 | Matches | Sizes in points (see the captures note). |
+| Title | 002 | **Done 29 Nov** (order, version) | Shot 002 is the app in a window, not full screen: its crop is not to scale. Twitter over Facebook (shot 002 and the Fire's title; the code makes the menu [facebook, twitter], its layout helper not read); the version label is `FUN_10008efb4`'s "%@ (%@)", "1.2.9 (811605)" (the remake had the e-mail's "Spaceward Ho: Version %@ (%@)"). The guy's size matches at a Retina pixel ratio (the app's enableRetinaDisplay; Jake's Mac is Retina). |
+| New Game | 003, 004 | Close; to measure | The lower rows (Your / Their Home System) sit about 30 crop pixels higher than the app's; the pile shows more cards. Read `layoutScreen` 0x100015298 again before moving them. |
+| Radical Research, Dip, Auto Play, Armageddon, Give, Scrap, Preferences | 007-014 | Not yet compared | |
+| Build | 020 | Not yet compared | |
+| Battle window | 016-318 | Not yet compared | |
+| Evacuate, reports list, moving fleets, conquered, Armageddon's map | 158, 235, 339-379 | Not yet compared | |
+| Android's windows | Fire shots | Not yet compared | |
+
+## Open (found, not changed)
+
+- **The star selected at the start.** The app selects `myPlayerState`'s star (`-[MapLayer updateSelectedStar]` 0x10000fac4) and in shot 005
+  (Abundant) that is the second colony (Petro), with the colony ship and a scout; the remake selects the home star. Where a new game sets
+  `myPlayerState` was not found yet: read that before changing it.
+- **The opening Income and interest (rules, `js/rules-original.js`: the 5.0.5 session's file, so not touched here).** Shot 005, Abundant, year
+  2000: Income $51,020 (+ $0), Savings $250,000 (Int: $0). The remake with the same settings: Income $43,577 (the second colony's -$7,500 already
+  counted) and (Int: $5,000). For the ruleset's owner to check against the code.
+- **real-play, iOS rules at phone-l:** one of 16 runs (29 Nov) failed send-fleet with the fleets dialog over the target star; the same case then passed
+  6 of 6 runs, as `main` before these changes did. Intermittent, depending on the random galaxy.
+- **`tools/skin-remake-ios.js` is out of date:** it waits for the page's New Game form, which the iOS skin no longer shows (it fails the same way
+  on `main` before these changes).
