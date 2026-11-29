@@ -3735,7 +3735,7 @@ window.HOTHEME = {
     confirmRemake(text, yes, labels); return true;
   },
   alert(kind, text, yes) {
-    const a = A(); if (kind !== 'evacuate' || !a || !a.G || !/^(ios|android)$/.test(a.G.rules || '')) return false;
+    const a = A(); if ((kind !== 'evacuate' && kind !== 'hope') || !a || !a.G || !/^(ios|android)$/.test(a.G.rules || '')) return false;
     appMessage(text, yes); return true;
   },
   // the title: the app's welcome screen, its name down the side and the

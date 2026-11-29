@@ -2656,7 +2656,7 @@ const evacuateToggle = {
     // their result ignored; and the Palm's "Ship" (4.0.5's, cut by 5.0.5)
     const H = E.hoedown(G);
     if (nm === 'kansas' && (RI(G, 1, 3) === 1 || H)) return { text: 'Dorothy, I guess that means we’re not in Kansas anymore', notice: true };
-    if (nm === 'hope' && (RI(G, 1, 3) === 1 || H)) return { text: 'Dost thou truly wish to abandon Hope? All is not yet lost...' };
+    if (nm === 'hope' && (RI(G, 1, 3) === 1 || H)) return { text: 'Dost thou truly wish to abandon Hope? All is not yet lost...', kind: 'hope' }; // (its own window, PPob 158: kind 'hope')
     if (nm === 'ship' && H) return { text: 'Abandon Ship? Abandon Ship! All hands abandon ship! Women and children first!' };
     if ((s.oInc || 0) > 0) return { text: `Do you really want to evacuate ${s.name}? It's a profitable colony!` };
     return null;

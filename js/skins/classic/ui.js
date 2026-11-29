@@ -275,7 +275,8 @@ function evacuateClick(sid, tog) {
   const on = !t.marked(G, sid);
   const go = () => { HO.evacuate(G, ME, sid); Sound.play(on ? 7002 : 4000); renderPanel(); draw(); save(); };
   const a = on ? t.ask(G, me(), sid) : null;
-  if (!a) go(); else if (a.notice) { toast(HO.say(G, a.text)); go(); } else confirmBox(HO.say(G, a.text), go, 'evacuate');
+  // (a.notice: a skin's own message box first, T.notice(text, then), else a toast)
+  if (!a) go(); else if (a.notice) { if (!(T.notice && T.notice(HO.say(G, a.text), go))) { toast(HO.say(G, a.text)); go(); } } else confirmBox(HO.say(G, a.text), go, a.kind || 'evacuate'); // (a.kind: a question with its own window in a skin, T.alert(kind, ...))
 }
 const evacuateLabel = (sid, plain) => { const t = HO.rules(G).evacuateToggle; return t ? t.words[t.marked(G, sid) ? 1 : 0] : plain; };
 const evacuateHere = (s) => evacuateShown() && (HO.rules(G).evacuateToggle || s.id !== me().homeStar || HO.colonies(G, ME).length > 1);
