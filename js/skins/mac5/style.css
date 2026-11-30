@@ -472,7 +472,7 @@ html.m5win .m5rbev:focus { outline: 0; }
 html.m5win .m5gbtns .m5bevel { position: relative; overflow: hidden; }
 html.m5win .m5gbtns .m5bevel img.m5g99 { position: absolute; top: var(--u); width: calc(14 * var(--u)); height: calc(14 * var(--u)); margin: 0; object-fit: fill; image-rendering: pixelated; }
 /* the globe's second hand (FUN_100a6f64's PaintArc over the globe's 83 x 83, before the clock's window is drawn on top) */
-html.m5win #m5clk .m5wedge { position: absolute; inset: 0; border-radius: 50%; pointer-events: none; background: conic-gradient(rgba(30, 160, 10, .25) 0 var(--deg, 0deg), transparent 0); }
+html.m5win #m5clk .m5wedge { position: absolute; inset: 0; border-radius: 50%; pointer-events: none; background: conic-gradient(rgba(0, 100, 17, .305) 0 var(--deg, 0deg), transparent 0); }
 html.m5win #m5clk .m5time { z-index: 1; }
 /* Congratulations! / Name a Star (PPob 156): the field (Txtr 206, 11 points), Mac OS 9's edit text */
 html.m5win .m5field { border-radius: 0 !important; box-sizing: border-box; margin: 0; padding: 0 calc(3 * var(--u)); border: var(--u) solid #666; box-shadow: inset var(--u) var(--u) 0 #aaa; background: #fff; font: calc(11 * var(--u)) Charcoal, Chicago, "Lucida Grande", Geneva, sans-serif; }
