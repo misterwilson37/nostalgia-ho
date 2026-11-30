@@ -52,7 +52,7 @@ screenshot beside the crop. Zoom on each part. `HOVIEW()` gives the map's number
 | Organize Fleets | 339, 340 | Matches | `-[OrganizeFleetsLayer initDialog]` 0x1000bfe20 sizes it by the screen and sets scale 1, as the skin does; its type looks 1.4 x bigger than the shots only because of the Mac's points (see the captures note). |
 | You won / You lost | 341 | **Done 29 Nov** | `EndGameLayer` (setup: 0x10009cd90) is an ordinary DialogLayerSprite: the message, the picture centred (149 points), the check only (`enableCloseButton:YES cancelButton:NO`). The iOS skin now draws it (`youWonLayout`); it showed the page's small window. |
 | Evacuate, Armageddon's questions | 158, 343, 344 | Matches | The app's message dialog (appDialog), with the dialogs' fixes above. |
-| Armageddon's map | 345-378 | Not yet compared | |
+| Armageddon's map | 345-378 | **Done 29 Nov** | The explosion waits for its report: `-[MessageNode doReportAction:game:]` 0x1000137cc, run by `TurnMessageLayer updateMessageState` as a report comes up, sends report 0x46f ("…half of the stars to supernova!") to `displaySupernova:` for that year's stars and 0x43b to one star's; before it the star stays supernova_going3 (shots 345-360: red planets; 361-377: the explosion right after the report). The remake ran it as the turn opened. The rings' dust was counted in years, not turns (0x1000323c0 takes 1 a turn), so with 10 years a turn they were gone after two turns; they now fade over 19 turns. |
 | Android's windows | Fire shots | Not yet compared | |
 
 ## Open (found, not changed)

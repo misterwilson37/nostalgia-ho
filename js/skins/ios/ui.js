@@ -96,11 +96,25 @@ function row(p, g) {
 // battles). Drawn: stardust under the special.
 const novaStart = {}, novaPics = {};
 let novaTimer = 0;
+// When the explosion runs (-[MessageNode doReportAction:game:] 0x1000137cc, called by -[TurnMessageLayer updateMessageState] 0x10001cde0 as a report comes up, and by the reports list's
+// tap): report 0x46f ("The armageddon device has caused half of the stars to supernova!") runs -[MapLayer displaySupernova:] for the stars whose nova year is its year, 0x43b
+// (one star's supernova) for that one's; until then such a star still shows supernova_going3. Jake's iOS shots 345-360 (the red planets while he read the year's reports, the
+// Armageddon report up in 360) and 361-377 (the explosion just after). With the app's rulesets; others keep the explosion as the turn opens.
+const novaGo = new Set();
+function novaReleased(G, s, n) { return !/^(ios|android)$/.test(G.rules || '') || novaGo.has('y:' + n) || novaGo.has('s:' + s.id + ':' + n); }
+function novaRelease(a, m) {
+  const G = a && a.G; if (!G || !m || !a.msgReportNo) return;
+  const id = a.msgReportNo(m);
+  if (id === 0x46f) novaGo.add('y:' + G.year); else if (id === 0x43b && m.star != null) novaGo.add('s:' + m.star + ':' + G.year); else return;
+  try { a.draw(); } catch (e) {}
+}
 function novaLook(G, p, s, k, IMG, redraw) {
   const n = ((s.owner === p.id ? s : k) || {}).nova || 0;
   if (n < 210) return null;
-  const age = Math.max(0, G.year - n), dust = 19 - age;
+  // (age in turns: the dust loses 1 a turn, 0x1000323c0; until 29 Nov 2026 it was counted in years, so with 10 years a turn the rings were gone after two turns. Jake's shots 378-379)
+  const age = Math.max(0, Math.round((G.year - n) / Math.max(1, (G.opts && G.opts.yearsPerTurn) || 10))), dust = 19 - age;
   const im = (x) => IMG[P + x], ok = (x) => x && x.complete !== false && x.width;
+  if (age === 0 && !novaReleased(G, s, n)) return { base: P + 'supernova_going3' }; // (waiting for its report)
   if (age === 0) {
     const key = (G.opts && G.opts.seed) + ':' + s.id + ':' + n;
     const now = (typeof performance !== 'undefined' ? performance : Date).now();
@@ -1288,6 +1302,7 @@ function fitMsgText(p) {
   p.style.fontSize = `calc(${s0 - 1} * var(--pt))`; p.style.lineHeight = `calc(${(s0 - 1) * ARIAL_LINE} * var(--pt))`;
 }
 function afterMsg(box, ctx) {
+  { const a = A(), m = ctx && ctx.inbox && ctx.inbox[ctx.idx]; if (m) novaRelease(a, m); } // (a report coming up: its action, as updateMessageState runs it)
   sizeApply(); // (a game just started or loaded: its modern conveniences decide the interface size before anything is measured)
   const clock = box.querySelector('.clock'), card = box.querySelector('.card');
   box.classList.toggle('ios-clockbox', !!clock && !card);
@@ -3753,6 +3768,7 @@ window.HOTHEME = {
   // was your best buddy. A number the table doesn't name plays item 16 "Next Message"
   reportTap(m, id, ctx) {
     const a = A(); if (!a || !a.G || !/^(ios|android)$/.test(a.G.rules || '') || id == null) return;
+    novaRelease(a, m); // (the reports list's tap runs the report's action too)
     if (id === 0x46d) shakeMap(a); // -[MessageNode doReportAction:game:] 0x1000137cc: the Armageddon report runs -[MapLayer displayArmageddon]
     const item = tapItem(id, m, a);
     if (item != null) a.Sound.play(TAP_FILE[item]);
