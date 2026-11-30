@@ -17,6 +17,9 @@ const { chromium } = require('playwright'); const { spawn } = require('child_pro
 const sleep = ms => new Promise(r => setTimeout(r, ms));
 const RULES = (process.argv[2] || '12,dos,301,405,original,palm,claude,mac20,mac405,ios,gemini,android').split(','), MODES = (process.argv[3] || 'conquer,lose').split(','), SKIN = process.argv[4] || 'mac12';
 const PORT = +(process.env.PORT || 8000);
+const setSel = async (form, name, val) => { const l = form.locator(`select[name=${name}]`); if (!await l.count()) return; if (await l.isVisible().catch(() => false)) { try { await l.selectOption(val, { timeout: 3000 }); return; } catch (e) {} } await form.evaluate((f, [n, v]) => { const s = f.querySelector(`select[name=${n}]`); if (s && [...s.options].some(o => o.value === v)) { s.value = v; s.dispatchEvent(new Event('input', { bubbles: true })); s.dispatchEvent(new Event('change', { bubbles: true })); } }, [name, val]); };
+// (a skin with its own New game screen, iOS's and Android's, keeps the page's form as its model, hidden: its fields are set and it is submitted through it, as tools/real-play.js does)
+const submitForm = async (form) => { const b = form.locator('button[type=submit]'); if (await b.isVisible().catch(() => false)) await b.click(); else await form.evaluate((f) => f.querySelector('button[type=submit]').click()); };
 (async () => {
   const srv = spawn('python3', ['-m', 'http.server', String(PORT)], { cwd: process.env.REPO || process.cwd(), stdio: 'ignore' }); await sleep(800);
   const b = await chromium.launch(); const all = [];
@@ -47,11 +50,13 @@ const PORT = +(process.env.PORT || 8000);
         for (let step = 0; step < 50; step++) {
           const st = await page.evaluate(() => {
             const w = document.querySelector('.scrim .win'); if (w) return { kind: 'window', text: w.textContent.replace(/\s+/g, ' ').slice(0, 70) };
+            const g = [...document.querySelectorAll('.ios-gscrim .ios-gdlg')].pop(); if (g) return { kind: 'app', text: g.textContent.replace(/\s+/g, ' ').slice(0, 70) }; // (a skin with the app's own dialogs: iOS, Android)
             if (document.querySelector('#msg .card.end')) return { kind: 'end' }; if (document.querySelector('#msg .card:not(.waiting)')) return { kind: 'card' }; return { kind: 'nothing' };
           });
-          if (st.kind !== seen[seen.length - 1]) seen.push(st.kind === 'window' ? 'window "' + st.text.slice(0, 40) + '"' : st.kind);
+          if (st.kind !== seen[seen.length - 1]) seen.push(st.kind === 'window' || st.kind === 'app' ? st.kind + ' "' + st.text.slice(0, 40) + '"' : st.kind);
           if (st.kind === 'end') return true;
           if (st.kind === 'nothing') { await sleep(400); if (step > 6) return false; continue; }
+          if (st.kind === 'app') { const ok = await page.evaluate(() => { const g = [...document.querySelectorAll('.ios-gscrim .ios-gdlg')].pop(); const b = g && [...g.querySelectorAll('.ios-bcheck, .ios-gx, button')].find(x => x.offsetParent && getComputedStyle(x).visibility !== 'hidden'); if (b) { b.click(); return true; } return false; }); if (!ok) await page.keyboard.press('Escape'); await sleep(300); continue; } // (its check, as a person answers it; else Escape, the Back key)
           if (st.kind === 'window') { await page.evaluate(() => { const bs = [...document.querySelectorAll('.scrim .win button')].filter(x => !x.classList.contains('close') && !x.disabled); const x = bs.find(y => /^Not now/i.test(y.textContent.trim())) || [...bs].reverse().find(y => /^(OK|Yes|Oui|Continue|Name|Done|Close)/i.test(y.textContent.trim())) || bs[0]; if (x) x.click(); else document.querySelector('.scrim').remove(); }); await sleep(500); }
           else { await page.locator('#msg .card').first().click().catch(() => {}); await sleep(250); }
         }

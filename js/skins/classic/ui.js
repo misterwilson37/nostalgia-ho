@@ -2529,10 +2529,17 @@ function awardGameCenter() {
   const r = GC.gameOver(gameCenterRec(GC), { gameId: String(G.opts.seed), won, difficulty: d }, keptStars(G.rules).length);
   try { localStorage.setItem(GC.key, JSON.stringify(r.rec)); } catch (e) {}
   if (r.points) { const pr = profile(); pr.points = r.rec.master_points; pr.games.push({ date: new Date().toISOString().slice(0, 10), year: G.year, difficulty: d, points: r.points, rules: G.rules }); try { localStorage.setItem('ho5.profile', JSON.stringify(pr)); } catch (e) {} } // (the shared total)
-  if (r.points) me().inbox.push({ text: HO.report(79, d, fmt(r.points)), icon: 'm9035' });
+  // (the report is 0x436: in iOS its action is +[EndGameLayer youWon] 0x10009cd18, the You Won dialog, as it comes up (Jake's iOS shot 341: the dialog over
+  // the map, this report in the bar); so it is the win report here (big: the You Won picture), and the rank window waits for it: youWon, then doUpdateMPs)
+  const winRep = won && youWonWords() && !G.conqueredSeen;
+  if (r.points) me().inbox.push(Object.assign({ text: HO.report(79, d, fmt(r.points)), icon: 'm9035' }, winRep ? { big: 'p3030' } : {}));
   const decline = () => { const rec = gameCenterRec(GC) || GC.blank(); rec.starsDeclined = true; try { localStorage.setItem(GC.key, JSON.stringify(rec)); } catch (e) {} };
-  const name = r.askName && rs.nameAStar ? () => openNameStar(null, decline) : null;
-  if (r.newRank) setTimeout(() => showRank(r.rank, name), 300);
+  // (rs.nameAStar.inRank, iOS: the rank window asks for the name itself, after a new rank and, with none, while fewer stars are named than the rank
+  // (-[EndGameLayer doUpdateMPs] 0x10009ce54, RankLevelDialogLayer); no Name a Star window follows it. Its cross is not yet kept as the decline (+0x373))
+  const inRank = rs.nameAStar && rs.nameAStar.inRank;
+  const name = r.askName && rs.nameAStar && !inRank ? () => openNameStar(null, decline) : null;
+  if ((r.newRank || (inRank && r.askName)) && winRep && r.points) { G.rankAfter = r.rank; return; } // (openWinWindows shows it after You Won)
+  if (r.newRank || (inRank && r.askName)) setTimeout(() => showRank(r.rank, name), 300);
   else if (name) setTimeout(name, 300);
 }
 function openGameCenter() {

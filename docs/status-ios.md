@@ -39,7 +39,7 @@ screenshot beside the crop. Zoom on each part. `HOVIEW()` gives the map's number
 | Fleets on the map (iPad) | 005 | **Done 29 Nov** | `FleetMovementPlanetNode includeClose` 0x1000cb2e8 is NO, so `FleetMovementDialog init` 0x1000c2f5c makes no "Fleets" title and no X, and the menu fills the box less a80 all round (`setContentSize:` 0x1000c3618); no line over the list. The rows cut off at the bottom are the app's (patch `fleetsBoxFits`). |
 | Graphs shade, End Turn, gear, buttons | 005 | Matches | Sizes in points (see the captures note). |
 | Title | 002 | **Done 29 Nov** (order, version) | Shot 002 is the app in a window, not full screen: its crop is not to scale. Twitter over Facebook (shot 002 and the Fire's title; the code makes the menu [facebook, twitter], its layout helper not read); the version label is `FUN_10008efb4`'s "%@ (%@)", "1.2.9 (811605)" (the remake had the e-mail's "Spaceward Ho: Version %@ (%@)"). The guy's size matches at a Retina pixel ratio (the app's enableRetinaDisplay; Jake's Mac is Retina). |
-| New Game | 003, 004 | Close; to measure | The lower rows (Your / Their Home System) sit about 30 crop pixels higher than the app's; the pile shows more cards. Read `layoutScreen` 0x100015298 again before moving them. |
+| New Game | 003, 004 | Close; unsettled | The lower rows (Your / Their Home System) sit about 30 crop pixels higher than the app's. `layoutScreen` 0x100015298 mixes shares of the screen with sizes in points, so on the Mac's 1431 x 1073 points the two scale differently in the crop and the shot cannot say which row is off; the Fire's shot 2 has another height again. Left until a capture at an iPad's own 1024 x 768 points (or the iPhone). |
 | The dialogs' check and cross | 007-020 | **Done 29 Nov** | At (width - 4 a80, **4 a80**), not a80: `-[DialogLayerSprite setContentSize:]` 0x1000bcd34-0x1000bcd48 puts 4 a80 in d1 and passes it as the y (the decompile hides it). Every app dialog and the Build window. |
 | The dialogs' background | 007-020 | **Done 29 Nov** | dialog-background.png as the app's nine-patch, now drawn on a canvas in device pixels (`dialogBg`): as a CSS border-image Chromium left hairlines where its nine pieces meet. The picture itself has none. |
 | Radical Research, Dip, Auto Play, Armageddon, Preferences | 007-011, 014 | **Done 29 Nov** | Measured: the box at x 103, y 120 in both; the rows within about 4 pixels. (Preferences' "Remake options…" under the dialog is the remake's own way to its settings.) |
@@ -52,6 +52,8 @@ screenshot beside the crop. Zoom on each part. `HOVIEW()` gives the map's number
 | Reports list (the news button) | 235, 379 | **Done 29 Nov** | Oldest at the top, newest at the bottom, opened at its end: the shots' years go up down the list (2620, then 2630) and the last report sits at the bottom with the first ones cut off; the remake listed the newest first. Sizes and pictures match in points. |
 | Organize Fleets | 339, 340 | Matches | `-[OrganizeFleetsLayer initDialog]` 0x1000bfe20 sizes it by the screen and sets scale 1, as the skin does; its type looks 1.4 x bigger than the shots only because of the Mac's points (see the captures note). |
 | You won / You lost | 341 | **Done 29 Nov** | `EndGameLayer` (setup: 0x10009cd90) is an ordinary DialogLayerSprite: the message, the picture centred (149 points), the check only (`enableCloseButton:YES cancelButton:NO`). The iOS skin now draws it (`youWonLayout`); it showed the page's small window. |
+| The end of a won game | 341 | **Done 30 Nov** | In iOS the win report is 0x436 ("Congratulations! You won a … difficulty game and have earned … master points"), whose action is `+[EndGameLayer youWon]` as it comes up; then `doUpdateMPs` opens the rank window. The remake added it without the win mark, so You Won never opened, and showed the rank window first. Now: the report comes up with You Won over it, then the rank window, then the end card (`awardGameCenter`, Game Center rulesets only). |
+| Naming a star at a new rank | (none) | **Done 30 Nov** | The field is the rank dialog's own (`RankLevelDialogLayer`), so `nameAStar.inRank` in `js/rules-ios.js`: no second Name a Star window after it, in any skin (one followed it, which `tools/skin-endgame.js` could not close). The dialog's cross is not yet kept as the app's "stop asking" (+0x373). |
 | Evacuate, Armageddon's questions | 158, 343, 344 | Matches | The app's message dialog (appDialog), with the dialogs' fixes above. |
 | Armageddon's map | 345-378 | **Done 29 Nov** | The explosion waits for its report: `-[MessageNode doReportAction:game:]` 0x1000137cc, run by `TurnMessageLayer updateMessageState` as a report comes up, sends report 0x46f ("…half of the stars to supernova!") to `displaySupernova:` for that year's stars and 0x43b to one star's; before it the star stays supernova_going3 (shots 345-360: red planets; 361-377: the explosion right after the report). The remake ran it as the turn opened. The rings' dust was counted in years, not turns (0x1000323c0 takes 1 a turn), so with 10 years a turn they were gone after two turns; they now fade over 19 turns. |
 | Android's windows | Fire shots | Not yet compared | |
@@ -62,20 +64,22 @@ screenshot beside the crop. Zoom on each part. `HOVIEW()` gives the map's number
   600), the skin from the window's short side (600 CSS pixels or more); a browser on the same Fire reports a window under 600 high once its own
   toolbar is taken off, so the skin would lay out the phone's screen. Using the screen's size instead would change every desktop window too: left.
 
-- **The order of the starting ship types** (`js/rules-original.js` `defaultDesigns`, the 5.0.5 ruleset's file, so not changed here): the app's
-  list starts Satellite, Colony Ship, Tanker, Fighter, Scout (shot 013; new types are added at the end, shot 234); the remake makes them Scout,
-  Tanker, Satellite, Colony, Fighter. Read the iOS app's new-player set-up before changing it: 5.0.5's own order may be the remake's.
-
-- **The star selected at the start.** The app selects `myPlayerState`'s star (`-[MapLayer updateSelectedStar]` 0x10000fac4) and in shot 005
-  (Abundant) that is the second colony (Petro), with the colony ship and a scout; the remake selects the home star. Where a new game sets
-  `myPlayerState` was not found yet: read that before changing it.
-- **The opening Income and interest (rules, `js/rules-original.js`: the 5.0.5 session's file, so not touched here).** Shot 005, Abundant, year
-  2000: Income $51,020 (+ $0), Savings $250,000 (Int: $0). The remake with the same settings: Income $43,577 (the second colony's -$7,500 already
-  counted) and (Int: $5,000). For the ruleset's owner to check against the code.
+- **The order of the ship types in Scrap.** Not the starting order: the iOS set-up (`FUN_10002a38c`) makes Scout, Tanker, Satellite, Colony Ship,
+  Fighter, each appended (`FUN_10003dfd4` adds at the end), as the remake does. But the app's list changes order in play: shot 013 has Stopper,
+  People Mover, Union 76, Dagger, Explorer; shot 234 Stopper, Dagger, People Mover, then the new ones. What reorders it is not found yet.
+  A lead: "a type moves to the end of the list when something happens to it" fits both shots (Tanker, Fighter, Scout moved in that order give
+  013; then, Union 76 and Explorer scrapped, People Mover moved gives 234). Find the routine that removes and re-adds a type (building it?).
+- **The star selected at the start.** `-[MainGameScene onEnter]` selects `myPlayerState`'s star (`selectPlanet:zoom:`); in shot 005 (Abundant)
+  that is the second colony (Petro), in the remake the home star. Where a new game fills the player state is not found yet.
+- **The opening Income and interest.** The app's Income line is the last turn's figure: shot 006 (2010) has $49,526 "(- $1,494)", from shot
+  005's $51,020; in 2000 it is what the set-up stored, before the second colony's cost, and the interest is $0. The remake's panel shows a forecast
+  ($43,577, interest $5,000). The figure comes from the shared engine and panel (`js/rules-original.js`, `js/skins/classic`): a question for
+  the 5.0.5 session first (does 5.0.5's own panel show the stored figure at the start too?).
 - **real-play, iOS rules at phone-l:** one of 16 runs (29 Nov) failed send-fleet with the fleets dialog over the target star; the same case then passed
   6 of 6 runs, as `main` before these changes did. Intermittent, depending on the random galaxy.
-- **The star information over the sidebar:** the remake draws the iPad's star box (z-index 5) over the sidebar (4); in the app the map, which holds
-  it, is under the containers. Not changed without a shot that shows a star by the sidebar.
-- **`tools/skin-endgame.js` with the iOS skin** stops at the same New Game step (before these changes too).
-- **`tools/skin-remake-ios.js` is out of date:** it waits for the page's New Game form, which the iOS skin no longer shows (it fails the same way
+- **The star information over the sidebar (fixed 30 Nov):** it is the map's child and the map is under the containers (`MainGameScene init` adds the map
+  first), so it now goes under the sidebar. The planet buttons, the fleets box and the satellite menu are the map's too and still draw over it: they take
+  touches, so they wait for a check of how a touch by the sidebar's edge behaves in the app.
+- **Fixed 30 Nov:** `tools/skin-remake-ios.js` and `tools/skin-endgame.js` set the New Game through the page's hidden form, as real-play does, and the end test answers the app's dialogs; both pass with the iOS and Android skins.
+- **(was) `tools/skin-remake-ios.js` is out of date:** it waits for the page's New Game form, which the iOS skin no longer shows (it fails the same way
   on `main` before these changes).

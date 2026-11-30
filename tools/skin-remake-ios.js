@@ -12,6 +12,9 @@ const SIZES = { phone: { width: 844, height: 390, hasTouch: true }, pad: { width
 // where the classic window stays (listed in the HANDOFF), by command: 'steps' message windows
 const STAYS = { chat: [] };
 const HOAPI_dimmed = (has, k) => has.dim.includes(k);
+const setSel = async (form, name, val) => { const l = form.locator(`select[name=${name}]`); if (!await l.count()) return; if (await l.isVisible().catch(() => false)) { try { await l.selectOption(val, { timeout: 3000 }); return; } catch (e) {} } await form.evaluate((f, [n, v]) => { const s = f.querySelector(`select[name=${n}]`); if (s && [...s.options].some(o => o.value === v)) { s.value = v; s.dispatchEvent(new Event('input', { bubbles: true })); s.dispatchEvent(new Event('change', { bubbles: true })); } }, [name, val]); };
+// (a skin with its own New game screen, iOS's and Android's, keeps the page's form as its model, hidden: its fields are set and it is submitted through it, as tools/real-play.js does)
+const submitForm = async (form) => { const b = form.locator('button[type=submit]'); if (await b.isVisible().catch(() => false)) await b.click(); else await form.evaluate((f) => f.querySelector('button[type=submit]').click()); };
 (async () => {
   const srv = spawn('python3', ['-m', 'http.server', '8000'], { cwd: process.env.REPO || process.cwd(), stdio: 'ignore' }); await sleep(800);
   const b = await chromium.launch(); const problems = []; if (SHOTS) fs.mkdirSync(SHOTS, { recursive: true });
