@@ -423,21 +423,48 @@ const prevPixel = T.mapPixel;
 T.mapPixel = () => (de.classList.contains('m5win') && M5.s > 1 ? [M5.s, M5.s] : prevPixel ? prevPixel() : null); // (by the layout alone: the canvas is sized before a game is on)
 const prevPx = T.planetPx;
 T.planetPx = (sc) => (!mapOn() ? (prevPx ? prevPx(sc) : Math.max(18, Math.min(52, sc * 0.9))) : cellOf(sc) >= 9 ? 40 : cellOf(sc));
-T.mapNames = (sc) => (mapOn() ? cellOf(sc) >= 9 : sc > 18);
-// the names: Geneva 9, bold, light grey, under the picture (shots 008, 011, 034)
-T.mapNameStyle = (cx) => { if (mapOn()) { cx.font = 'bold 9px Geneva, "Lucida Grande", Verdana, sans-serif'; cx.fillStyle = '#d7d7d7'; } };
+T.mapNames = (sc) => (mapOn() ? cellOf(sc) > 4 : sc > 18);
+// The names (FUN_10090a00): with a cell over 4; not the selected star's at 9 or more while its Planet Info Box shows; none for a star
+// gone supernova. Geneva 9, plain, white; the selected star's bold italic. Centred under the star's rect (the dot's; at 9 or more the
+// 40 x 40 picture's): x = left + half - (text width / 2) - 3, the words at x + 3 on the line rect bottom + 7; at 9 or more a round rect
+// (10) behind them, x to x + width + 6, bottom - 2 to bottom + 9, black blended at OpColor 45000 / 65535 (the code section's constant,
+// TOC -0x6724). A colony being evacuated has its name struck through (a line at bottom + 4, width + 2 long, from x + 2).
+const NAME_FONT = '9px Geneva, "Lucida Grande", Verdana, sans-serif';
+function name505(cx, s, x, y, cell, sel, G, ME) {
+  if (cell <= 4 || (s.nova || 0) > 209) return;
+  if (sel && cell >= 9 && !boxOff()) return;
+  const half = cell >= 9 ? 20 : cell / 2, bottom = Math.round(y + half);
+  cx.save(); cx.font = (sel ? 'italic bold ' : '') + NAME_FONT; cx.textAlign = 'left'; cx.textBaseline = 'alphabetic';
+  const w = Math.round(cx.measureText(s.name).width), x0 = Math.round(x) - Math.trunc(w / 2) - 3;
+  if (cell > 8) { cx.fillStyle = 'rgba(0,0,0,' + (45000 / 65535).toFixed(3) + ')'; cx.beginPath(); cx.roundRect(x0, bottom - 2, w + 6, 11, 5); cx.fill(); }
+  cx.fillStyle = '#ffffff'; cx.fillText(s.name, x0 + 3, bottom + 7);
+  if (s.owner === ME && s.abandon301) cx.fillRect(x0 + 2, bottom + 4, w + 3, 1);
+  cx.restore();
+}
+T.mapName = (cx, i) => { if (!mapOn()) return false; name505(cx, i.s, i.x, i.y, cellOf(A().UI.view.s), i.sel, A().G, i.ME); return true; };
 T.selectScale = () => (mapOn() ? 0 : 1); // (the selection is 5.0.5's ring, drawn under the stars)
 // (a blank picture as the page's selection, so that it draws neither its own picture nor its yellow glow: the ring is 5.0.5's)
 Object.defineProperty(T, 'select', { configurable: true, get: () => { const a = A(); if (!mapOn() || !a || !a.IMG) return undefined; if (!a.IMG.m5none) { const c = document.createElement('canvas'); c.width = c.height = 1; a.IMG.m5none = c; } return 'm5none'; } });
+// The far zooms (cell under 9, FUN_1008f470): a dot the size of the star's cell, PaintOval in
+// - entry 0 (black: not drawn on the black sky) for a star gone supernova (FUN_1008c180: star +0x14, the nova, past 209);
+// - entry 2 (red, 221 / 8 / 6) for one turning red (+0x14 not 0);
+// - cyanColor, old-style QuickDraw's (2, 171, 234), for the star selected;
+// - white for a star the player has never explored (the record's year, +0, before 2000);
+// - else the palette entry the player's record of it holds (+0x28): set only as a game is made (FUN_1006f640 and its copies, the players' set-up):
+//   16 (31 / 183 / 212) for the player's home, 3 (31 / 183 / 20) for the second star of a home system of kind 7, 9 (127 / 128 / 127)
+//   for every other star. So the far map shows no owners' colours: jake2 shot 010, the home Colma blue, the selected star cyan, the
+//   unexplored white. The palette: data section 0x23788 (TOC _DAT_100ef770; the unpacked PEF data, base 0x100ee630), 6 bytes an entry.
+const PAL505 = { 0: '#000000', 2: 'rgb(221,8,6)', 3: 'rgb(31,183,20)', 9: 'rgb(127,128,127)', 16: 'rgb(31,183,212)' };
 const prevDrawStar = T.drawStar;
 T.drawStar = (cx, i) => {
   if (!mapOn() || cellOf(i.view.s) >= 9) return prevDrawStar ? prevDrawStar(cx, i) : false;
-  const k = H().know(i.G, i.G.players[i.ME], i.s.id), cell = cellOf(i.view.s);
-  cx.fillStyle = i.sel ? '#02abea' : !(k && k.explored) && i.s.owner !== i.ME ? '#ffffff' : ownerColour(i.G, i.s.owner === i.ME ? i.ME : k.owner);
+  const p = i.G.players[i.ME], k = H().know(i.G, p, i.s.id), cell = cellOf(i.view.s), nova = i.s.nova || 0;
+  cx.fillStyle = nova > 209 ? PAL505[0] : nova ? PAL505[2] : i.sel ? '#02abea' : !(k && k.explored) && i.s.owner !== i.ME ? '#ffffff' : PAL505[i.s.id === p.homeStar ? 16 : 9];
   cx.beginPath(); cx.ellipse(i.x, i.y, cell / 2, cell / 2, 0, 0, Math.PI * 2); cx.fill();
+  name505(cx, i.s, i.x, i.y, cell, i.sel, i.G, i.ME); // (here with each star, as the page draws them; whether the program draws its names in a later pass is not read)
   return 'all';
 };
-// (an owner's colour: 5.0.5's colour table (_DAT_100ef770 + owner x 6) is not extracted; the hats' main colours stand in, grey for nobody)
+// (an owner's colour where the remake still wants one, the graphs' lines: the hats' main colours stand in, grey for nobody)
 const OWNER = ['#3cc83c', '#d22828', '#2850dc', '#e6c828', '#c83cc8', '#28c8c8', '#e68228', '#8c8c8c', '#a05028', '#50a050', '#ffffff'];
 function ownerColour(g, o) { return o == null || o < 0 ? '#8c8c8c' : OWNER[o % OWNER.length]; }
 // the selection ring (FUN_1008f300): frame (n mod 8) of the eight 82 x 82 rings at (84 n, 590) in PICT 10000
@@ -565,7 +592,7 @@ function globe() {
 // The clock and the wedge (FUN_100a6f64): with no time limit on turns (the remake's games), the clock is the game's time played, hours:minutes
 // ((+0x98 + +0x9c) ticks / 60 / 60: a reloaded game goes on counting, Jake's shot 039 reads 2:09 in 3190), and the wedge a second hand:
 // PaintArc from 12 o'clock clockwise over (seconds % 60) x 6 degrees, in greenColor blended over the globe (PenMode 0x20; the blend's
-// weight is OpColor's, not read: rgba(30, 160, 10, .25) fits shots 006, 008 and jake2 003). (With a turn time limit, a network game's,
+// weight OpColor 20000 / 65535, the code section's constant at TOC -0x668c; greenColor is old-style QuickDraw's (0, 100, 17), the palette's entry 11). (With a turn time limit, a network game's,
 // the clock is the time left in minutes:seconds and the wedge the share of the turn gone: not in the remake.) The time is kept with the
 // game (G.played505, seconds), counted while the page is shown.
 function clockTick() {
