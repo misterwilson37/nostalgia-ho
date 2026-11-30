@@ -1117,7 +1117,7 @@ function dress(name) {
   // New Single Player Game (PPob 233, shots 002-004): while the edition is 5.0.5's, its fields at the layout's places in the window's 449 x 406,
   // in its words ("Galaxy Name:", "Home System:", "Bad Guys:", "IQ:", "Shape:", "Size:", "Density:", "Years Per Turn:", "Game Difficulty
   // Rating:"), the four headings with their rules, Cancel and Create; the remake's own choices (your name and hat, the people at this
-  // computer, the options, the version, edition and skin) under it. The sample map (LHoSampleMapView, 120 x 120) is a black box for now.
+  // computer, the options, the version, edition and skin) under it. The sample map (LHoSampleMapView, 120 x 120): drawSample.
   if (name === 'newgame') {
     const f = w.querySelector('form.newgame'); if (!f || f.dataset.m5) return; f.dataset.m5 = '1';
     const ttl = w.querySelector('.wtitle span'); if (ttl) ttl.textContent = TL('New Single Player Game');
@@ -1341,6 +1341,34 @@ function rankWindow505(i, then, X) {
   inp.focus();
   return true;
 }
+// ---------- New Game's sample map (LHoSampleMapView 'HMAP', 120 x 120 at (57, 171) in PPob 233; jake2 shots 001, 002, 024-032) ----------
+// A map view of its own (the class is LHoMapView's) showing the galaxy the window's settings make, made again on each change (the same
+// settings twice give two galaxies: jake2 shots 001 and 002): at a cell of 1, a light year a pixel, so each star is FUN_1008f470's
+// 1 x 1 oval, white (no player, so no record: every star unexplored), the galaxy centred (FUN_100935c0) and cut at the box (a large
+// spiral, shot 028). The remake makes the galaxy with the rules' own makeGalaxy and a seed of its own (the game Create makes is drawn
+// afresh, as the program's is).
+const NG = { ctx: null, form: null };
+function drawSample() {
+  const f = NG.form, box = f && f.querySelector('.m5ngmap'); if (!box || !NG.ctx || !NG.ctx.options) return;
+  let o; try { o = NG.ctx.options().o; } catch (e) { return; }
+  const R = H().RULESETS[o.rules || 'original'] || H().RULESETS.original; if (!R || !R.makeGalaxy) return;
+  const Gs = { v: 1, rules: 'original', rs: (Math.random() * 0x7fffffff) >>> 0, year: 2000, turn: 0, opts: {}, stars: [], players: [], fleets: [] };
+  let g; try { g = R.makeGalaxy(Gs, o, (o.computers | 0) + 1); } catch (e) { return; }
+  let cv = box.querySelector('canvas'); if (!cv) { cv = document.createElement('canvas'); cv.width = cv.height = 120; cv.style.cssText = 'width:100%;height:100%;image-rendering:pixelated;display:block'; box.append(cv); }
+  const x = cv.getContext('2d'); x.fillStyle = '#000'; x.fillRect(0, 0, 120, 120);
+  const P = g.pts.map(q => [q.x10 != null ? q.x10 / 10 : q.x, q.y10 != null ? q.y10 / 10 : q.y]);
+  const xs = P.map(q => q[0]), ys = P.map(q => q[1]), cx0 = (Math.min(...xs) + Math.max(...xs)) / 2, cy0 = (Math.min(...ys) + Math.max(...ys)) / 2;
+  x.fillStyle = '#ffffff';
+  for (const [px, py] of P) x.fillRect(Math.round(60 + px - cx0), Math.round(60 + py - cy0), 1, 1);
+}
+const prevNewGame = T.newGame;
+T.newGame = (f, ctx) => {
+  if (prevNewGame) prevNewGame(f, ctx);
+  NG.ctx = ctx; NG.form = f;
+  const go = () => { if (de.classList.contains('m5win')) drawSample(); };
+  f.addEventListener('input', go); f.addEventListener('change', go);
+  setTimeout(go, 0); setTimeout(go, 200); // (after the window is dressed and its box made)
+};
 const prevWindow = T.window;
 T.window = (name, ...args) => { if (mapOn() && ['dip', 'surrender', 'chat', 'give', 'prefs'].includes(name)) setTimeout(() => dress(name)); if (mapOn() && name === 'ranks' && rankWindow()) return true; if (mapOn() && name === 'armageddon' && armWindow()) return true; if (mapOn() && name === 'radical' && radWindow()) return true; if (mapOn() && name === 'rank' && rankWindow505(...args)) return true; if (mapOn() && name === 'build' && buildWindow(args[0])) return true; if (mapOn() && name === 'types' && H().rules(A().G).flagScrapDesign && scrapWindow()) return true; if (mapOn() && name === 'fleets' && fleetsWindow()) return true; if (mapOn() && name === 'group' && groupWindow(args[0])) return true; if (mapOn() && name === 'stars' && starsWindow()) return true; return prevWindow ? prevWindow(name, ...args) : false; };
 const line = (cls, text) => { const e = document.createElement('div'); e.className = cls; e.textContent = text; return e; };

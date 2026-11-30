@@ -6800,7 +6800,7 @@ function newGameDialog() {
   refresh();
   // T.newGame(form, ctx): a skin dresses the window its own way (the Amiga's
   // Neue Galaxis erstellen and Spieler Registration), the form staying the same
-  if (T.newGame) T.newGame(f, { refresh });
+  if (T.newGame) T.newGame(f, { refresh, options }); // (options(): the game's options as Create would make them; it throws for a form it can't read)
 }
 // resumed: the game was just started (or saved) in another skin, so keep its messages
 function continueGame(resumed) {
