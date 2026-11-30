@@ -477,3 +477,8 @@ html.m5win #m5clk .m5time { z-index: 1; }
 /* Congratulations! / Name a Star (PPob 156): the field (Txtr 206, 11 points), Mac OS 9's edit text */
 html.m5win .m5field { border-radius: 0 !important; box-sizing: border-box; margin: 0; padding: 0 calc(3 * var(--u)); border: var(--u) solid #666; box-shadow: inset var(--u) var(--u) 0 #aaa; background: #fff; font: calc(11 * var(--u)) Charcoal, Chicago, "Lucida Grande", Geneva, sans-serif; }
 html.m5win .m5rank img { object-fit: fill; }
+/* the players list's icons (PICT 10000's strip: assets/skins/mac5/players.png, 42 x 399, cells 20 x 20 every 21) */
+html.m5win .m5prow .face.m5pic { display: inline-block; position: relative; flex: none; width: calc(20 * var(--u)); height: calc(20 * var(--u)); margin: 0 calc(2 * var(--u)) 0 0; align-self: flex-start; background: url("../../../assets/skins/mac5/players.png") 0 0 / calc(42 * var(--u)) calc(399 * var(--u)) no-repeat; image-rendering: pixelated; }
+html.m5win .m5prow .m5picx { position: absolute; inset: 0; background: url("../../../assets/skins/mac5/players.png") 0 calc(-357 * var(--u)) / calc(42 * var(--u)) calc(399 * var(--u)) no-repeat; image-rendering: pixelated; }
+/* (FUN_100a59f4: the tick at x 2 on the row's line 14, the icon at (8, 0), the name at 30 on line 14; rows 24 apart) */
+html.m5win .m5prow:has(.m5pic) .ck { width: calc(8 * var(--u)); padding-left: calc(2 * var(--u)); box-sizing: border-box; text-align: left; overflow: visible; }
