@@ -414,7 +414,7 @@ html.skin-ios .ios-fd.ios-fdnode .ios-fdl { top: calc(var(--gap) * var(--pt)); }
 html.skin-ios .ios-fd .fleets { border-top: 0; }
 
 /* the iPad's star information (starInfo in ui.js: -[StarInfoLayer init] 0x1000188c0): units are the layer's points, --sk pixels each */
-html.skin-ios .ios-si { position: fixed; z-index: 5; pointer-events: none; font-family: var(--appfont, Arial, Helvetica, sans-serif); color: #00ff00; }
+html.skin-ios .ios-si { position: fixed; z-index: 3; /* (under the sidebar (4): the star information is the map's child (MapLayer init 0x10000d50c), and the map is under the containers (MainGameScene init 0x10000c734 adds it first)) */ pointer-events: none; font-family: var(--appfont, Arial, Helvetica, sans-serif); color: #00ff00; }
 html.skin-ios .ios-si[hidden], html.fleetdrag.skin-ios .ios-si { display: none; }
 html.skin-ios .ios-sic { position: absolute; display: block; }
 html.skin-ios .ios-sibg { image-rendering: auto; }

@@ -17,6 +17,9 @@ const { chromium } = require('playwright'); const { spawn } = require('child_pro
 const sleep = ms => new Promise(r => setTimeout(r, ms));
 const RULES = (process.argv[2] || '12,dos,301,405,original,palm,claude,mac20,mac405,ios,gemini,android').split(','), MODES = (process.argv[3] || 'conquer,lose').split(','), SKIN = process.argv[4] || 'mac12';
 const PORT = +(process.env.PORT || 8000);
+const setSel = async (form, name, val) => { const l = form.locator(`select[name=${name}]`); if (!await l.count()) return; if (await l.isVisible().catch(() => false)) { try { await l.selectOption(val, { timeout: 3000 }); return; } catch (e) {} } await form.evaluate((f, [n, v]) => { const s = f.querySelector(`select[name=${n}]`); if (s && [...s.options].some(o => o.value === v)) { s.value = v; s.dispatchEvent(new Event('input', { bubbles: true })); s.dispatchEvent(new Event('change', { bubbles: true })); } }, [name, val]); };
+// (a skin with its own New game screen, iOS's and Android's, keeps the page's form as its model, hidden: its fields are set and it is submitted through it, as tools/real-play.js does)
+const submitForm = async (form) => { const b = form.locator('button[type=submit]'); if (await b.isVisible().catch(() => false)) await b.click(); else await form.evaluate((f) => f.querySelector('button[type=submit]').click()); };
 (async () => {
   const srv = spawn('python3', ['-m', 'http.server', String(PORT)], { cwd: process.env.REPO || process.cwd(), stdio: 'ignore' }); await sleep(800);
   const b = await chromium.launch(); const all = [];
@@ -28,10 +31,10 @@ const PORT = +(process.env.PORT || 8000);
     const seen = [];
     try {
       await page.goto(`http://localhost:${PORT}/?skin=${SKIN}`); await page.waitForSelector('#tnew', { state: 'visible' }); await page.click('#tnew');
-      const form = page.locator('form.newgame'); await form.waitFor(); await form.locator('select[name=rules]').selectOption(rules);
-      { const sk = form.locator('select[name=skin]'); if (await sk.count()) await sk.selectOption(SKIN); }
-      await form.locator('select[name=computers]').selectOption('2').catch(() => {});
-      await form.locator('button[type=submit]').click(); await page.waitForFunction(() => window.HOAPI && HOAPI.G, null, { timeout: 15000 }); await sleep(600);
+      const form = page.locator('form.newgame'); await form.waitFor({ state: 'attached' }); await setSel(form, 'rules', rules);
+      await setSel(form, 'skin', SKIN);
+      await setSel(form, 'computers', '2');
+      await submitForm(form); await page.waitForFunction(() => window.HOAPI && HOAPI.G, null, { timeout: 15000 }); await sleep(600);
       const drain = async () => { for (let n = 0; n < 40 && await page.locator('.card:not(.end):not(.waiting)').count(); n++) { if (await page.locator('.scrim').count()) { await page.keyboard.press('Escape'); await sleep(60); continue; } await page.locator('.card').first().click().catch(() => {}); await sleep(40); } };
       const endTurn = async () => { await page.evaluate(() => { const c = document.querySelector('#msg .clock'); if (c) c.click(); }); await sleep(1500); };
       await drain(); await endTurn(); await drain(); await page.evaluate(() => document.querySelectorAll('.scrim').forEach(x => x.remove())); // one real turn: a first-year dimming is over
@@ -46,11 +49,13 @@ const PORT = +(process.env.PORT || 8000);
         for (let step = 0; step < 50; step++) {
           const st = await page.evaluate(() => {
             const w = document.querySelector('.scrim .win'); if (w) return { kind: 'window', text: w.textContent.replace(/\s+/g, ' ').slice(0, 70) };
+            const g = [...document.querySelectorAll('.ios-gscrim .ios-gdlg')].pop(); if (g) return { kind: 'app', text: g.textContent.replace(/\s+/g, ' ').slice(0, 70) }; // (a skin with the app's own dialogs: iOS, Android)
             if (document.querySelector('#msg .card.end')) return { kind: 'end' }; if (document.querySelector('#msg .card:not(.waiting)')) return { kind: 'card' }; return { kind: 'nothing' };
           });
-          if (st.kind !== seen[seen.length - 1]) seen.push(st.kind === 'window' ? 'window "' + st.text.slice(0, 40) + '"' : st.kind);
+          if (st.kind !== seen[seen.length - 1]) seen.push(st.kind === 'window' || st.kind === 'app' ? st.kind + ' "' + st.text.slice(0, 40) + '"' : st.kind);
           if (st.kind === 'end') return true;
           if (st.kind === 'nothing') { await sleep(400); if (step > 6) return false; continue; }
+          if (st.kind === 'app') { const ok = await page.evaluate(() => { const g = [...document.querySelectorAll('.ios-gscrim .ios-gdlg')].pop(); const b = g && [...g.querySelectorAll('.ios-bcheck, .ios-gx, button')].find(x => x.offsetParent && getComputedStyle(x).visibility !== 'hidden'); if (b) { b.click(); return true; } return false; }); if (!ok) await page.keyboard.press('Escape'); await sleep(300); continue; } // (its check, as a person answers it; else Escape, the Back key)
           if (st.kind === 'window') { await page.evaluate(() => { const bs = [...document.querySelectorAll('.scrim .win button')].filter(x => !x.classList.contains('close') && !x.disabled); const x = bs.find(y => /^Not now/i.test(y.textContent.trim())) || [...bs].reverse().find(y => /^(OK|Yes|Oui|Continue|Name|Done|Close)/i.test(y.textContent.trim())) || bs[0]; if (x) x.click(); else document.querySelector('.scrim').remove(); }); await sleep(500); }
           else { await page.locator('#msg .card').first().click().catch(() => {}); await sleep(250); }
         }
@@ -69,8 +74,8 @@ const PORT = +(process.env.PORT || 8000);
         const ng = await page.evaluate(() => { const x = [...document.querySelectorAll('#msg .card.end button')].find(y => /New game/i.test(y.textContent)); if (x) { x.click(); return true; } return false; }); await sleep(600);
         if (!ng) note('no "New game" on the end card');
         else if (!(await page.locator('form.newgame').count())) note('"New game" did not open the New Game window');
-        else { await page.locator('form.newgame button[type=submit]').click(); await sleep(1800); await drain();
-          const a2 = await page.evaluate(() => ({ turn: HOAPI.G.turn, over: !!HOAPI.G.over, canvases: document.querySelectorAll('#panel canvas').length, menubar: !!document.querySelector('#menubar') }));
+        else { await submitForm(page.locator('form.newgame').last()); await sleep(1800); await drain(); // (the window just opened: the last form; an app-style skin keeps it hidden)
+          const a2 = await page.evaluate(() => ({ turn: HOAPI.G.turn, over: !!HOAPI.G.over, canvases: document.querySelectorAll('#panel canvas, #panel .barrow').length /* (a skin whose bars are elements: iOS, Android) */, menubar: !!document.querySelector('#menubar') }));
           if (a2.turn !== 0 || a2.over || a2.canvases < 1 || !a2.menubar) note('the new game after the end is not a fresh game: ' + JSON.stringify(a2)); }
       }
     } catch (e) { note('script stopped: ' + e.message.split('\n')[0].slice(0, 160)); }
