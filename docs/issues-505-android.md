@@ -126,6 +126,24 @@ has nothing to reproduce unless the code shows a fault it would always make.
   (`FUN_1007dcf0` names, the build window, `FUN_1007bcb0` new fleet) and where Range/Weapons/Shields are set.
 - For the patch: whatever the cause, the fix is to never create such a design (and to clamp stats to the
   player's tech).
+- **29-30 Nov, with Jake's shots (jake2 038-040) and his save (private repo `audit/mac-5.0.5/saves/Milky Way`):**
+  - Group Fleets with the pile picked (jake2 039) shows the design: Range 0, Speed 0, Weapons 0, **Shields 514, Mini 513**, Dev
+    Cost $400, Pro Cost $0, Metal 0, **Num. Built 7,537, # Existing 2,881**; Build Ships lists "(0/514) Scout" first, its figures the
+    layout's placeholders (M1 again, jake2 040). The pile's count reads 0.
+  - The design record (0x3c bytes, the player's list at +0x1180, the count at +0x1174; +0 kind, +2 Range, +4 Speed, +6 Weapons, +8
+    Shields, +0xa Mini, +0x20 built, +0x22 in existence, +0x2c the name; a fleet counts its ships per design at +0x28 + 2 x index).
+  - The save (FUN_1006bde0): at 0x2800 the game's block, then one block per player (a header: id, the year, two lengths
+    (0x1579 / 0x475e for Peter), then **compressed** data: not zlib or deflate, the program's own), then 187 battle records (12-byte
+    header: id 1001.., the year, the length; 3,346 bytes each, Review Battle's). The file parses to its last byte this way.
+  - Each battle record holds copies of the designs that fought; its unused slots are never cleared and carry the same bytes every
+    time: 0x0202, 0x0201 and heap addresses (0x1d60...: the 135 copies in the save). **The Scout's design is exactly such a slot:**
+    Shields 0x0202 = 514, Mini 0x0201 = 513, an empty name, and figures that are halves of memory addresses (7,537 = 0x1d71), which
+    differ from run to run (the save's copies read 0x1d60...). So the design was made from uninitialised memory of that kind, most
+    likely a battle record's unused slot. Not settled: the code that makes a player's design from a battle's copy (or the 24-design
+    limit, M2), and the player's own list (in the compressed block).
+  - Next: the player block's decompressor (the loader FUN_1006c170 reads the same layout; its parsing is behind virtual calls), then
+    Peter's design list and the Scout's fleet; and the routines that write a player's designs (+0x1180) from anything but the Build
+    window.
 
 ### M5. Fleet fuel and colonists on the map (REQUEST)
 
