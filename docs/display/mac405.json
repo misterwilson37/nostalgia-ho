@@ -271,9 +271,12 @@
    "a": "10f5e",
    "seg": "Main",
    "size": 858,
-   "status": "open",
-   "shows": null,
-   "reason": "Not read yet. Display calls of its own: DlgSetControlItemValue, GetNewDialog, ModalDialog, MySetCursor, Pack0_ListMgr, SetCtlMax, SetCtlMin, SetCtlValue, SetIText, ShowCentered, thunk_FUN_000205be, thunk_FUN_000205ec"
+   "status": "matched",
+   "shows": "Create New Galaxy (DLOG 6080).",
+   "remake": [
+    "js/skins/mac12/ui.js:createGalaxy405"
+   ],
+   "how": "docs/status-mac405.md, row \"Create New Galaxy\": built from this routine and its DITL, rendered and set beside shots 002, 003, 188."
   },
   {
    "r": "NumCompSBResponse",
@@ -1657,9 +1660,12 @@
    "a": "50a80",
    "seg": "BarControl",
    "size": 2658,
-   "status": "open",
-   "shows": null,
-   "reason": "Not read yet. Display calls of its own: BackColor, ForeColor, Line, LineTo, MoveTo, PenPat, RGBBackColor, RGBForeColor, TextFace, thunk_FUN_000205ec"
+   "status": "matched",
+   "shows": "The budget bars and their scroll bar.",
+   "remake": [
+    "js/skins/mac12/ui.js:lowBox301"
+   ],
+   "how": "docs/status-mac405.md, row \"Players and budget pane\": built from this routine and its DITL, rendered and set beside shot 008, pixel for pixel."
   },
   {
    "r": "DoHBarClick",
@@ -1720,9 +1726,12 @@
    "a": "52080",
    "seg": "BarControl",
    "size": 334,
-   "status": "open",
-   "shows": null,
-   "reason": "Not read yet. Display calls of its own: GetNewDialog, ModalDialog, MySetCursor, ShowCentered"
+   "status": "matched",
+   "shows": "Statistics (DLOG 6160).",
+   "remake": [
+    "js/skins/mac12/ui.js:stats405"
+   ],
+   "how": "docs/status-mac405.md, row \"Statistics\": built from this routine and its DITL, rendered and set beside shot 019."
   },
   {
    "r": "DoTerraformDlg",
@@ -1783,9 +1792,12 @@
    "a": "6094e",
    "seg": "Battles",
    "size": 2874,
-   "status": "open",
-   "shows": null,
-   "reason": "Not read yet. Display calls of its own: BackColor, ForeColor, GetNewDialog, ModalDialog, MoveTo, MySetCursor, SetCTitle, ShowWindow, TextSize, thunk_FUN_000205ec, thunk_FUN_00030812"
+   "status": "matched",
+   "shows": "The battle window: sides, faces, luck icons, groups, Round, Skip.",
+   "remake": [
+    "js/skins/mac12/ui.js:battleWindow"
+   ],
+   "how": "docs/status-mac405.md, row \"Battle window\": built from this routine and its DITL, rendered and set beside shots 033-100 and the System 7 battle frames."
   },
   {
    "r": "SNDCHANNELCALLBACK",
@@ -2638,9 +2650,12 @@
    "a": "83c66",
    "seg": "Rare",
    "size": 646,
-   "status": "open",
-   "shows": null,
-   "reason": "Not read yet. Display calls of its own: GetNewDialog, ModalDialog, MySetCursor, ParamText, ShowCentered, thunk_FUN_000205be"
+   "status": "matched",
+   "shows": "Dip Into Savings (DLOG 4070): the amount asked for.",
+   "remake": [
+    "js/skins/mac12/ui.js:dip405"
+   ],
+   "how": "docs/status-mac405.md, row \"Dip Into Savings\": built from this routine and its DITL, rendered and set beside Jake's System 7 capture."
   },
   {
    "r": "DoWindowMenu",
@@ -2665,9 +2680,12 @@
    "a": "84028",
    "seg": "Rare",
    "size": 1570,
-   "status": "open",
-   "shows": null,
-   "reason": "Not read yet. Display calls of its own: CheckItem, DisableItem, EnableItem, SetItem, thunk_FUN_000205ec, thunk_FUN_00030812"
+   "status": "matched",
+   "shows": "4.0.5's menus: words, order, keys, dimming.",
+   "remake": [
+    "js/skins/mac12/ui.js:menuLayout405"
+   ],
+   "how": "docs/status-mac405.md, row \"Menu bar\": built from this routine and its DITL, rendered and set beside Jake's captures of the menus."
   },
   {
    "r": "ExploreEverything",
@@ -2944,9 +2962,12 @@
    "a": "a007a",
    "seg": "DialogUtils",
    "size": 68,
-   "status": "open",
-   "shows": null,
-   "reason": "Not read yet. Display calls of its own: ShowWindow"
+   "status": "matched",
+   "shows": "Shows a dialog where its DLOG puts it (position 0x300A: alertPositionMainScreen).",
+   "remake": [
+    "js/skins/mac12/ui.js:place405"
+   ],
+   "how": "docs/status-mac405.md, row \"Where the dialogs go\": built from this routine and its DITL, rendered and set beside shots 033, 163, 164."
   },
   {
    "r": "DlgCheckBox",
@@ -3691,9 +3712,12 @@
    "a": "f0d8e",
    "seg": "Fleets",
    "size": 1988,
-   "status": "open",
-   "shows": null,
-   "reason": "Not read yet. Display calls of its own: GetNewDialog, ModalDialog, Pack0_ListMgr, SetCtlValue, SetIText, ShowCentered, thunk_FUN_000205ec"
+   "status": "matched",
+   "shows": "Build / Design Ships (DLOG 6000).",
+   "remake": [
+    "js/skins/mac12/ui.js:build405"
+   ],
+   "how": "docs/status-mac405.md, row \"Build / Design Ships\": built from this routine and its DITL, rendered and set beside shot 015."
   },
   {
    "r": "BuildSomeShips",
@@ -3898,9 +3922,12 @@
    "a": "f3804",
    "seg": "Fleets",
    "size": 1796,
-   "status": "open",
-   "shows": null,
-   "reason": "Not read yet. Display calls of its own: GetNewDialog, ModalDialog, MySetCursor, ShowCentered"
+   "status": "matched",
+   "shows": "Organize Fleets (DLOG 6060) with Split All.",
+   "remake": [
+    "js/skins/mac12/ui.js:organize301"
+   ],
+   "how": "docs/status-mac405.md, row \"Organize Fleets\": built from this routine and its DITL, rendered and set beside Jake's System 7 capture."
   },
   {
    "r": "DRAWORGFLEETS",
@@ -3988,18 +4015,24 @@
    "a": "10000c",
    "seg": "Galaxy",
    "size": 406,
-   "status": "open",
-   "shows": null,
-   "reason": "Not read yet. Display calls of its own: DlgSetControlItemValue, GetNewDialog, ModalDialog, MySetCursor, Pack0_ListMgr, ShowCentered"
+   "status": "matched",
+   "shows": "List of All Explored Stars (DLOG 6040).",
+   "remake": [
+    "js/skins/mac12/ui.js:stars405"
+   ],
+   "how": "docs/status-mac405.md, row \"List All Explored Stars\": built from this routine and its DITL, rendered and set beside Jake's System 7 capture (index 6)."
   },
   {
    "r": "InitStarsList",
    "a": "1001a2",
    "seg": "Galaxy",
    "size": 1070,
-   "status": "open",
-   "shows": null,
-   "reason": "Not read yet. Display calls of its own: Pack0_ListMgr"
+   "status": "matched",
+   "shows": "The explored stars' list and its sort orders.",
+   "remake": [
+    "js/skins/mac12/ui.js:stars405"
+   ],
+   "how": "docs/status-mac405.md, row \"List All Explored Stars\": built from this routine and its DITL, rendered and set beside Jake's System 7 capture (index 6)."
   },
   {
    "r": "MakeOneListedStar",
@@ -4159,9 +4192,12 @@
    "a": "10244c",
    "seg": "Galaxy",
    "size": 644,
-   "status": "open",
-   "shows": null,
-   "reason": "Not read yet. Display calls of its own: GetNewDialog, ModalDialog, MySetCursor, ParamText, SetIText, ShowCentered, StandardAlert"
+   "status": "matched",
+   "shows": "Name a Star (DLOG 4050).",
+   "remake": [
+    "js/skins/mac12/ui.js:nameStarLayout"
+   ],
+   "how": "docs/status-mac405.md, row \"Name a Star\": built from this routine and its DITL, rendered and set beside shot 164."
   },
   {
    "r": "ListPlayerSkills",
@@ -4186,9 +4222,12 @@
    "a": "102922",
    "seg": "Galaxy",
    "size": 504,
-   "status": "open",
-   "shows": null,
-   "reason": "Not read yet. Display calls of its own: GetNewDialog, InvalWindow, ModalDialog, MySetCursor, Pack0_ListMgr, ShowWindow, StandardAlert"
+   "status": "matched",
+   "shows": "Graph History (DLOG 6055 / 6056).",
+   "remake": [
+    "js/skins/mac12/ui.js:graph405"
+   ],
+   "how": "docs/status-mac405.md, row \"Graph History\": built from this routine and its DITL, rendered and set beside shot 018."
   },
   {
    "r": "InitGraphIconList",
@@ -4240,9 +4279,12 @@
    "a": "10349a",
    "seg": "Galaxy",
    "size": 654,
-   "status": "open",
-   "shows": null,
-   "reason": "Not read yet. Display calls of its own: GetNewDialog, ModalDialog, MySetCursor, Pack0_ListMgr, ShowCentered"
+   "status": "matched",
+   "shows": "Alliances (DLOG 6110).",
+   "remake": [
+    "js/skins/mac12/ui.js:alliances405"
+   ],
+   "how": "docs/status-mac405.md, row \"Alliances\": built from this routine and its DITL, rendered and set beside shot 020."
   },
   {
    "r": "InitAllianceLists",
@@ -4267,9 +4309,12 @@
    "a": "103880",
    "seg": "Galaxy",
    "size": 496,
-   "status": "open",
-   "shows": null,
-   "reason": "Not read yet. Display calls of its own: Pack0_ListMgr"
+   "status": "matched",
+   "shows": "Alliances' three lists.",
+   "remake": [
+    "js/skins/mac12/ui.js:alliances405"
+   ],
+   "how": "docs/status-mac405.md, row \"Alliances\": built from this routine and its DITL, rendered and set beside shot 020."
   },
   {
    "r": "DoGiveThingsDlg",
@@ -4303,9 +4348,12 @@
    "a": "103eb8",
    "seg": "Galaxy",
    "size": 632,
-   "status": "open",
-   "shows": null,
-   "reason": "Not read yet. Display calls of its own: Alert, GetNewDialog, ModalDialog, MySetCursor, Pack0_ListMgr, ParamText, ShowCentered, thunk_FUN_000205ec"
+   "status": "matched",
+   "shows": "Surrender To (DLOG 6130) and ALRT 3380 / 3390.",
+   "remake": [
+    "js/skins/mac12/ui.js:surrender405"
+   ],
+   "how": "docs/status-mac405.md, row \"Surrender\": built from this routine and its DITL, rendered and set beside Jake's System 7 capture."
   },
   {
    "r": "DRAWSTLISTBORDER",
@@ -4321,9 +4369,12 @@
    "a": "10417e",
    "seg": "Galaxy",
    "size": 502,
-   "status": "open",
-   "shows": null,
-   "reason": "Not read yet. Display calls of its own: GetNewDialog, HiliteControl, ModalDialog, MySetCursor, SetCtlMax, SetCtlMin, SetCtlValue, SetIText, ShowCentered, thunk_FUN_000205be"
+   "status": "matched",
+   "shows": "Auto Play Options (DLOG 4020).",
+   "remake": [
+    "js/skins/mac12/ui.js:autoPlay405"
+   ],
+   "how": "docs/status-mac405.md, row \"Auto Play Options, Config…\": built from this routine and its DITL, rendered and set beside Jake's System 7 capture."
   },
   {
    "r": "AutoplaySBResponse",
@@ -4339,9 +4390,12 @@
    "a": "10440e",
    "seg": "Galaxy",
    "size": 336,
-   "status": "open",
-   "shows": null,
-   "reason": "Not read yet. Display calls of its own: GetNewDialog, ModalDialog, MySetCursor, SetCtlMax, SetCtlMin, SetCtlValue, ShowCentered"
+   "status": "matched",
+   "shows": "Configure Computer's Auto Play Style (DLOG 4021).",
+   "remake": [
+    "js/skins/mac12/ui.js:config405"
+   ],
+   "how": "docs/status-mac405.md, row \"Auto Play Options, Config…\": built from this routine and its DITL, rendered and set beside its DITL (no capture of it)."
   },
   {
    "r": "ConfigAutoplaySBResponse",
@@ -4357,9 +4411,12 @@
    "a": "1045fe",
    "seg": "Galaxy",
    "size": 1116,
-   "status": "open",
-   "shows": null,
-   "reason": "Not read yet. Display calls of its own: GetNewDialog, HiliteControl, InvalWindow, ModalDialog, MySetCursor, SetCtlMax, SetCtlMin, SetCtlValue, SetIText, ShowCentered"
+   "status": "matched",
+   "shows": "Preferences (DLOG 6150).",
+   "remake": [
+    "js/skins/mac12/ui.js:prefs405"
+   ],
+   "how": "docs/status-mac405.md, row \"Preferences\": built from this routine and its DITL, rendered and set beside Jake's System 7 capture."
   },
   {
    "r": "PreferencesSBResponse",
@@ -4384,36 +4441,48 @@
    "a": "105020",
    "seg": "Galaxy",
    "size": 326,
-   "status": "open",
-   "shows": null,
-   "reason": "Not read yet. Display calls of its own: GetNewDialog, ModalDialog, MySetCursor, Pack0_ListMgr, ShowCentered"
+   "status": "matched",
+   "shows": "The Hall of Fame / Hall of Shame window (DLOG 4080 / 4090).",
+   "remake": [
+    "js/skins/mac12/ui.js:hall405"
+   ],
+   "how": "docs/status-mac405.md, row \"Hall of Fame / Hall of Shame\": built from this routine and its DITL, rendered and set beside Jake's System 7 captures (Halls, empty and filled)."
   },
   {
    "r": "InitHOFList",
    "a": "105166",
    "seg": "Galaxy",
    "size": 552,
-   "status": "open",
-   "shows": null,
-   "reason": "Not read yet. Display calls of its own: HiliteControl, Pack0_ListMgr, thunk_FUN_00030812"
+   "status": "matched",
+   "shows": "The Halls' list: name, date (%d/%d/%d) and difficulty, 100-pixel columns.",
+   "remake": [
+    "js/skins/mac12/ui.js:hall405"
+   ],
+   "how": "docs/status-mac405.md, row \"Hall of Fame / Hall of Shame\": built from this routine and its DITL, rendered and set beside Jake's System 7 captures."
   },
   {
    "r": "doMasterListDlg",
    "a": "10538e",
    "seg": "Galaxy",
    "size": 784,
-   "status": "open",
-   "shows": null,
-   "reason": "Not read yet. Display calls of its own: GetNewDialog, ModalDialog, MySetCursor, Pack0_ListMgr, ShowCentered, thunk_FUN_000205be, thunk_FUN_000205ec"
+   "status": "matched",
+   "shows": "The Master Point List (DLOG 6180): name, points, rank.",
+   "remake": [
+    "js/skins/mac12/ui.js:master405"
+   ],
+   "how": "docs/status-mac405.md, row \"Master Point List\": built from this routine and its DITL, rendered and set beside Jake's System 7 captures (empty and filled)."
   },
   {
    "r": "DRAWMASTERICON",
    "a": "10569e",
    "seg": "Galaxy",
    "size": 250,
-   "status": "open",
-   "shows": null,
-   "reason": "Not read yet. Display calls of its own: Pack0_ListMgr"
+   "status": "matched",
+   "shows": "The picked player's rank icon (cicn 3030-3033) at (408, 8).",
+   "remake": [
+    "js/skins/mac12/ui.js:master405"
+   ],
+   "how": "docs/status-mac405.md, row \"Master Point List\": built from this routine and its DITL, rendered and set beside Jake's System 7 capture."
   },
   {
    "r": "DRAWLISTBORDER",
@@ -4429,9 +4498,12 @@
    "a": "1057e4",
    "seg": "Galaxy",
    "size": 722,
-   "status": "open",
-   "shows": null,
-   "reason": "Not read yet. Display calls of its own: GetNewDialog, ModalDialog, MySetCursor, ShowCentered, thunk_FUN_000205ec, thunk_FUN_00030812"
+   "status": "matched",
+   "shows": "The Summary of Game Victory / Loss window (DLOG 4100 / 4110) with PICT 3500 / 3510.",
+   "remake": [
+    "js/skins/mac12/ui.js:summary405"
+   ],
+   "how": "docs/status-mac405.md, row \"Summary of Game Victory / Loss\": built from this routine and its DITL, rendered and set beside Jake's System 7 capture of the Summary."
   },
   {
    "r": "ClickInMapWindow",
@@ -4663,9 +4735,12 @@
    "a": "113340",
    "seg": "MapWinProc",
    "size": 1504,
-   "status": "open",
-   "shows": null,
-   "reason": "Not read yet. Display calls of its own: BackColor, ForeColor, LineTo, MoveTo, RGBForeColor, TextFace, TextFont, thunk_FUN_00030812"
+   "status": "matched",
+   "shows": "The money pane: Metal, Savings, Net Income and their changes.",
+   "remake": [
+    "js/skins/mac12/ui.js:incomeBox405"
+   ],
+   "how": "docs/status-mac405.md, row \"Money pane\": built from this routine and its DITL, rendered and set beside shot 008, pixel for pixel."
   },
   {
    "r": "DrawFleetPaths",
@@ -4744,18 +4819,24 @@
    "a": "115252",
    "seg": "MapWinProc",
    "size": 298,
-   "status": "open",
-   "shows": null,
-   "reason": "Not read yet. Display calls of its own: ForeColor, LineTo, MoveTo, RGBForeColor"
+   "status": "matched",
+   "shows": "The budget pane: the 100% heading, the bars, the colonies' list.",
+   "remake": [
+    "js/skins/mac12/ui.js:lowBox301"
+   ],
+   "how": "docs/status-mac405.md, row \"Players and budget pane\": built from this routine and its DITL, rendered and set beside shot 008, pixel for pixel."
   },
   {
    "r": "DrawIconRect",
    "a": "11537c",
    "seg": "MapWinProc",
    "size": 1840,
-   "status": "open",
-   "shows": null,
-   "reason": "Not read yet. Display calls of its own: ForeColor, LineTo, MoveTo, PenMode, PenPat, PenSize, RGBForeColor, TextFace, thunk_FUN_00030812"
+   "status": "matched",
+   "shows": "The players' pane: icons, names, check marks, known homes' line.",
+   "remake": [
+    "js/skins/mac12/ui.js:lowBox301"
+   ],
+   "how": "docs/status-mac405.md, row \"Players and budget pane\": built from this routine and its DITL, rendered and set beside shots 008 and 204, pixel for pixel."
   },
   {
    "r": "UpdatePlayerStates",
@@ -4771,9 +4852,12 @@
    "a": "115af2",
    "seg": "MapWinProc",
    "size": 1182,
-   "status": "open",
-   "shows": null,
-   "reason": "Not read yet. Display calls of its own: BackColor, CopyBits, DrawPicture, ForeColor, GetPicture, Line, MoveTo, PenPat, PenSize, RGBForeColor, thunk_FUN_00030812"
+   "status": "matched",
+   "shows": "The End Turn clock windoid.",
+   "remake": [
+    "js/skins/mac12/ui.js:clock405"
+   ],
+   "how": "docs/status-mac405.md, row \"End Turn clock\": built from this routine and its DITL, rendered and set beside shot 008."
   },
   {
    "r": "InitDelta",
@@ -5473,9 +5557,12 @@
    "a": "144696",
    "seg": "Network",
    "size": 542,
-   "status": "open",
-   "shows": null,
-   "reason": "Not read yet. Display calls of its own: GetNewDialog, HiliteControl, ModalDialog, MySetCursor, SetDItem, SetIText, ShowCentered"
+   "status": "matched",
+   "shows": "Please Identify Yourself (DLOG 4000) and Join (4010).",
+   "remake": [
+    "js/skins/mac12/ui.js:identify405"
+   ],
+   "how": "docs/status-mac405.md, row \"Please Identify Yourself, Join\": built from this routine and its DITL, rendered and set beside shots 005, 006, 190, 191."
   },
   {
    "r": "UpdateMailboxHeader",
@@ -6436,9 +6523,12 @@
    "a": "1800f0",
    "seg": "TechWinProc",
    "size": 362,
-   "status": "open",
-   "shows": null,
-   "reason": "Not read yet. Display calls of its own: ForeColor, MoveTo, RGBBackColor, TextFont, TextSize, thunk_FUN_000205be"
+   "status": "matched",
+   "shows": "The Tech Spending window: levels and bars.",
+   "remake": [
+    "js/skins/mac12/ui.js:techBox301"
+   ],
+   "how": "docs/status-mac405.md, row \"Tech Spending\": built from this routine and its DITL, rendered and set beside shot 008, pixel for pixel."
   },
   {
    "r": "ClickInTechWin",
