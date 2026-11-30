@@ -126,6 +126,43 @@ has nothing to reproduce unless the code shows a fault it would always make.
   (`FUN_1007dcf0` names, the build window, `FUN_1007bcb0` new fleet) and where Range/Weapons/Shields are set.
 - For the patch: whatever the cause, the fix is to never create such a design (and to clamp stats to the
   player's tech).
+- **29-30 Nov, with Jake's shots (jake2 038-040) and his save (private repo `audit/mac-5.0.5/saves/Milky Way`):**
+  - Group Fleets with the pile picked (jake2 039) shows the design: Range 0, Speed 0, Weapons 0, **Shields 514, Mini 513**, Dev
+    Cost $400, Pro Cost $0, Metal 0, **Num. Built 7,537, # Existing 2,881**; Build Ships lists "(0/514) Scout" first, its figures the
+    layout's placeholders (M1 again, jake2 040). The pile's count reads 0.
+  - The design record (0x3c bytes, the player's list at +0x1180, the count at +0x1174; +0 kind, +2 Range, +4 Speed, +6 Weapons, +8
+    Shields, +0xa Mini, +0x20 built, +0x22 in existence, +0x2c the name; a fleet counts its ships per design at +0x28 + 2 x index).
+  - The save (FUN_1006bde0): at 0x2800 the game's block, then one block per player (a header: id, the year, two lengths
+    (0x1579 / 0x475e for Peter), then **compressed** data: not zlib or deflate, the program's own), then 187 battle records (12-byte
+    header: id 1001.., the year, the length; 3,346 bytes each, Review Battle's). The file parses to its last byte this way.
+  - Each battle record holds copies of the designs that fought; its unused slots are never cleared and carry the same bytes every
+    time: 0x0202, 0x0201 and heap addresses (0x1d60...: the 135 copies in the save). **The Scout's design is exactly such a slot:**
+    Shields 0x0202 = 514, Mini 0x0201 = 513, an empty name, and figures that are halves of memory addresses (7,537 = 0x1d71), which
+    differ from run to run (the save's copies read 0x1d60...). So the design was made from uninitialised memory of that kind, most
+    likely a battle record's unused slot. Not settled: the code that makes a player's design from a battle's copy (or the 24-design
+    limit, M2), and the player's own list (in the compressed block).
+  - **30 Nov: the player's block read** (LZW, FUN_100c05c0; `tools/extract/ho5save.py`): Peter has 24 designs (the most there can
+    be); **the 24th, index 23, is the junk design**, saved as a real entry: kind 0 (Scout), Range 0, Speed 0, Weapons 0, Shields 514,
+    Mini 513, Dev Cost $400, Pro Cost $0, Metal 0, built 7,537, in existence 2,881, no name. Fleet 5 holds its one ship. So the game
+    **appended a design made of junk**, not a stale index (the remembered "design chosen last", global TOC -0x6ecc, is unchecked
+    against the count but is reset with the year, and nothing shrinks the list within a turn: retiring (FUN_10074580) and
+    dismantling (FUN_10062c10) checked).
+  - **Where it comes from (from the code; not yet seen happen):** a design is appended by FUN_1007b5f0 from the game's set-up (every
+    field set), the three Radical gifts (FUN_10079860, FUN_1007997c, FUN_10079c18: every field set and named, capped below 24), and
+    **Build Ships (FUN_1005cf40): with no design selected in its list, Build appends the window's own scratch record (window +0x17c)
+    as it stands** (capped: none past 24, message 16). That record is filled only by the window's controls' messages (the name by
+    the 'NAME' field, FUN_100997e0; the figures by the sliders: M1); the window is new memory each time (not cleared), and such
+    memory holds exactly this pattern (the battle records' unused slots: 0x0202, 0x0201, heap addresses). Then building charges
+    the record's prices: with "built" at 1 or more (7,537 here) the production price, $0 and no metal: **free ships**, of a design
+    with no Range or Speed (stranded where built) and Shields 514 (hard to kill).
+  - **Recipe to try (Jake, on the Mac):** with fewer than 24 designs, open Ships > Build Ships, make no design selected in the list
+    (click the list's empty space under the last design, or Cmd-click the selected one), touch no slider and leave the name empty,
+    then click Build. Expected: a new nameless design with odd figures and its ships; what it costs and what it holds depends on
+    the memory, so it may differ every time (and may cost too much to build). Claude could not test it here (no SheepShaver in
+    this container).
+  - **The remake:** the remake's Build window fills its figures on opening and makes no design from an unfilled record, so it never
+    makes one; the original's depends on memory contents (not deterministic), so unpatched does not reproduce it. **The patch:**
+    the same (Build with nothing selected makes a design only from what the window shows).
 
 ### M5. Fleet fuel and colonists on the map (REQUEST)
 

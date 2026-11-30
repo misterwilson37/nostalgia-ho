@@ -268,12 +268,17 @@ function playersList() {
   const list = document.createElement('div'); list.className = 'm5plist';
   const rs = H().rules(g), pacts = !!(rs.alliances !== false && g.opts && g.opts.alliances !== false), buddies = !!(H().isBuddy);
   for (const p of g.players) {
-    if (!p.alive && !p.surrendered) continue;
-    const row = document.createElement('div'); row.className = 'm5prow';
+    const out = !p.alive && !p.surrendered; // (an eliminated player stays in the list, the X over its icon: FUN_100a59f4, player +0x34)
+    const row = document.createElement('div'); row.className = 'm5prow' + (out ? ' out' : '');
     const done = !p.human || p.id !== a.ME && p.turnDone;
     const ck = document.createElement('span'); ck.className = 'ck'; ck.textContent = done ? '√' : '';
-    const face = p.human ? 'white0_' + (p.female ? 1 : 0) : 'bad' + p.face + '_' + (p.female ? 1 : 0);
-    const im = document.createElement('img'); im.alt = ''; im.className = 'face'; im.src = (a.A && a.A.img && a.A.img[face]) || 'assets/sprites/' + face + '.png';
+    // the icon (FUN_100a59f4): a 20 x 20 cell of PICT 10000's player strip at (422, 14) (assets/skins/mac5/players.png, white transparent,
+    // as CopyBits' transparent mode over the list's white): column 0 a man, 1 a woman (+0x28); the row the player's hat (+0x8d), the
+    // white hat (row 16) for yourself; an eliminated player's X (422, 371) over it
+    const im = document.createElement('span'); im.className = 'face m5pic'; im.setAttribute('aria-hidden', 'true');
+    const prow = p.id === a.ME || p.face == null ? 16 : p.face % 16, pcol = p.female ? 1 : 0;
+    im.style.backgroundPosition = `${U(-21 * pcol)} ${U(-21 * prow)}`;
+    if (out) { const x = document.createElement('span'); x.className = 'm5picx'; im.append(x); }
     const nm = document.createElement('span'); nm.className = 'nm'; nm.textContent = p.name;
     const pop = document.createElement('select'); pop.className = 'm5pop'; pop.setAttribute('aria-label', TL('Relation with') + ' ' + p.name);
     if (p.id === a.ME) { pop.append(new Option(TL('Myself'), 'me')); pop.disabled = true; }
