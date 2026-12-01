@@ -311,49 +311,82 @@ function playersList() {
 // years under the foot's ticks. The records are the engine's history (p.hist: inc, hx.met, hx.sav, hx.pw, hx.rk, hx.tr). (The line
 // colours and the exact margins: from the shots, not yet read in the routine's second half.)
 const GRAPH_HINTS = ['Income', 'Metal', 'Savings', 'Ship Power', 'Rank vs. Other Players', 'Range vs. Other Players', 'Speed vs. Other Players', 'Weapons vs. Other Players', 'Shields vs. Other Players', 'Mini vs. Other Players'];
-const GRAPH = { pick: 0 };
-const seriesOf = (rec, i) => { if (!rec) return null; const hx = rec.hx || {}; return [rec.inc, hx.met, hx.sav, hx.pw != null ? hx.pw : rec.ships, hx.rk][i] ?? (hx.tr ? hx.tr[i - 5] : null); };
+// LHoGraphView (FUN_100ba580, its maximums FUN_100bb4f0, its constructor FUN_100ba160) draws the player's own history only (the record list
+// at player +0x1188, FUN_1007a7a0 adds one a year: the year, income, metal, savings, ship power, then the rank and the five technologies as
+// shares of 100 of the players still in: the engine's p.hist, hx.rk and hx.tr, the same rule). The ten bevel buttons toggle (behaviour
+// 0x100): each line has its own flag, the column's at prefs +0x1f4.., the window's at +0x1fe.. (FUN_10072490: Income, Savings, Weapons and
+// Shields on), so several lines show at once. Colours: the data section's table at TOC -0x6540 (0x29154), 6 bytes a line, read from the
+// program. Money, metal, savings and ship power are scaled to a maximum the view keeps, starting at 100,000 / 100,000 / 1,000,000 / 10,000
+// and stepped up by as much until it covers every record (FUN_100bb4f0 leaves out the fifth record, as it does); rank to 100; the
+// technologies' shares to the height. The years: the first record's to the last's + 10; in the column a span under 1,001 years is made
+// 1,000, a longer one the last 990. In the window each line is drawn first in light grey a pixel down and right (the palette's entry 22),
+// the lines' maximums are written down the left of the axis in their colours ("$" before money and savings; not rank's), the two years
+// under the end ticks, and each player out of the game is shown at the year he went out (his icon with the X, as the players list).
+const GRAPH_RGB = ['rgb(0,173,40)', 'rgb(107,107,107)', 'rgb(107,255,107)', 'rgb(140,23,189)', 'rgb(217,217,89)', 'rgb(0,0,235)', 'rgb(255,156,0)', 'rgb(48,48,48)', 'rgb(0,255,255)', 'rgb(255,0,0)'];
+const GRAPH_MAX0 = [100000, 100000, 1000000, 10000, 100], GRAPH_STEP = [100000, 100000, 1000000, 10000, 0];
+const GRAPH = { on: { col: [0, 2, 7, 8], win: [0, 2, 7, 8] }, max: { col: GRAPH_MAX0.slice(), win: GRAPH_MAX0.slice() } };
+try { const v = JSON.parse(localStorage.getItem('ho5.m5graph') || 'null'); if (v && Array.isArray(v.col) && Array.isArray(v.win)) GRAPH.on = v; } catch (e) {}
+const graphSave = () => { try { localStorage.setItem('ho5.m5graph', JSON.stringify(GRAPH.on)); } catch (e) {} };
+const valueOf = (rec, i) => { if (!rec) return null; const hx = rec.hx || {}; return i < 5 ? [rec.inc, hx.met, hx.sav, hx.pw, hx.rk][i] : (hx.tr ? hx.tr[i - 5] : null); };
+const PLAYERS_IMG = new Image(); PLAYERS_IMG.src = 'assets/skins/mac5/players.png';
 function drawGraph(cv, W, H, big) {
-  const a = A(), g = a.G, x = cv.getContext('2d'), z = (M5.s || 1) * (window.devicePixelRatio || 1);
-  cv.width = W * z; cv.height = H * z; x.setTransform(z, 0, 0, z, 0, 0); x.clearRect(0, 0, W, H);
-  // FUN_100ba580: a view 200 or more wide (the window) is inset 80 left, 20 right, 75 below; the column's is not inset at the sides or top,
-  // its foot at 69 (shot 008: the foot's ticks end on row 69, above the buttons at 70). Pen 1 pixel, QuickDraw's lines: Line(n) covers n + 1.
-  // The left axis from the top to the foot, the foot axis; the column's a line along its top too. Ticks at each tenth: on the left axis
-  // (bottom - i (bottom - top - 1) / 10) 2 long (odd i) or 4 (even), the window's 4 or 6; along the foot (left + i (right - left) / 10)
-  // 2 up, the window's 4.
-  const L = big ? 80 : 0, T0 = 0, R = W - (big ? 20 : 0), B = big ? H - 75 : 69, hh = B - T0 - 1, ww = R - L;
+  const a = A(), g = a.G, x = cv.getContext('2d'), z = (M5.s || 1) * (window.devicePixelRatio || 1), set = big ? 'win' : 'col';
+  cv.width = W * z; cv.height = H * z; x.setTransform(z, 0, 0, z, 0, 0); x.clearRect(0, 0, W, H); x.imageSmoothingEnabled = false;
+  // FUN_100ba580: a view 200 or more wide (the window) is inset 80 left, 20 right, 75 below; the column's as its constructor sets it,
+  // 0 at the sides and the top and 20 below (its foot at 70). Pen 1 pixel, QuickDraw's lines: Line(n) covers n + 1. The left axis from the
+  // top to the foot, the foot axis; the column's a line along its top too. Ticks at each tenth: on the left axis (bottom - i (bottom - top - 1)
+  // / 10) 2 long (odd i) or 4 (even), the window's 4 or 6; along the foot (left + i (right - left) / 10) 2 up, the window's 4.
+  const L = big ? 80 : 0, T0 = 0, R = W - (big ? 20 : 0), B = H - (big ? 75 : 20), hh = B - T0 - 1, ww = R - L;
   x.fillStyle = '#000'; const px1 = (X, Y, w, h) => x.fillRect(X, Y, w, h);
   px1(L, B - hh, 1, hh + 1); px1(L, B, ww + 1, 1); if (!big) px1(L, T0, ww + 1, 1);
   for (let i = 1; i <= 10; i++) { px1(L, B - Math.trunc(i * hh / 10), (i % 2 ? 1 : 3) + (big ? 2 : 0) + 1, 1); px1(L + Math.trunc(i * ww / 10), B - 1 - (big ? 3 : 1), 1, (big ? 3 : 1) + 1); }
-  const me = a.me(), hist = me.hist || [], vs = GRAPH.pick >= 4;
-  x.font = '9px "M5 Geneva 9", Geneva, "Lucida Grande", Verdana, sans-serif'; x.fillStyle = '#000';
-  if (hist.length < 2) { x.fillText(TL('No Graph Information Available'), L + 10, (T0 + B) / 2 + 5); return; }
-  const who = vs ? g.players.filter(q => q.hist && q.hist.length) : [me];
-  let max = vs ? 100 : 1; if (!vs) for (const r of hist) max = Math.max(max, seriesOf(r, GRAPH.pick) || 0);
-  const y0 = hist[0].y, y1 = hist[hist.length - 1].y, span = Math.max(1, y1 - y0);
-  const px = (yr) => L + (R - L) * (yr - y0) / span, py = (v) => B - (B - T0) * Math.max(0, v) / max;
-  if (big) { x.textAlign = 'center'; const step = (g.opts && +g.opts.yearsPerTurn) || 10; for (let i = 0; i <= 4; i++) { const yr = y0 + Math.round(span * i / 4 / step) * step; x.fillText(String(yr), px(yr), B + 14); } x.textAlign = 'left'; }
-  who.forEach(q => {
-    const hs = q.hist; x.strokeStyle = q === me ? '#20c020' : ownerColour(g, q.id); x.beginPath();
-    hs.forEach((r, i) => { const v = seriesOf(r, GRAPH.pick); if (v == null) return; const X = px(r.y), Y = py(v); if (i === 0) x.moveTo(X, Y); else x.lineTo(X, Y); });
-    x.stroke();
-  });
+  const me = a.me(), hist = (me.hist || []).filter(r => r && r.hx);
+  x.font = '9px "M5 Geneva 9", Geneva, "Lucida Grande", Verdana, sans-serif'; x.fillStyle = '#000'; x.textBaseline = 'alphabetic';
+  if (hist.length < 2) { x.fillText(TL('No Graph Information Available'), L + 10, Math.trunc((T0 + B) / 2) + 5); return; }
+  let y0 = hist[0].y, y1 = hist[hist.length - 1].y + 10;
+  if (!big) { if (y1 - y0 < 1001) y1 = y0 + 1000; else y0 = hist[hist.length - 1].y - 990; }
+  const k = Math.trunc(ww * 100 / (y1 - y0)), X = (yr) => L + Math.trunc(k * (yr - y0) / 100);
+  for (const yr of [y0, y1]) { const tx = yr === y1 ? R : X(yr); px1(tx, B - 2, 1, 5); if (big) { x.textAlign = 'center'; x.fillText(String(yr), tx, B + 12); x.textAlign = 'left'; } }
+  // the maximums (FUN_100bb4f0: the view keeps them; they only grow)
+  const mx = GRAPH.max[set];
+  for (let i = 0; i < 5; i++) hist.forEach((r, n) => { if (n === 4) return; const v = valueOf(r, i) || 0; while (GRAPH_STEP[i] > 0 && mx[i] < v) mx[i] += GRAPH_STEP[i]; });
+  const on = GRAPH.on[set], inRange = (r) => r.y >= y0 && r.y <= y1;
+  const line = (i, colour, dx) => { x.strokeStyle = colour; x.lineWidth = 1; x.beginPath(); let first = true;
+    for (const r of hist) { if (!inRange(r)) continue; const v = valueOf(r, i); if (v == null) continue;
+      const yy = i < 5 ? B - Math.trunc(v * hh / mx[i]) : B - Math.trunc(v * hh / 100);
+      if (first) { x.moveTo(X(r.y) + dx + 0.5, yy + dx + 0.5); first = false; } else x.lineTo(X(r.y) + dx + 0.5, yy + dx + 0.5); }
+    x.stroke(); };
+  for (let i = 0; i < 10; i++) {
+    if (!on.includes(i)) continue;
+    if (big && i < 4) { x.fillStyle = GRAPH_RGB[i]; const t = (i === 0 || i === 2 ? '$' : '') + Number(mx[i]).toLocaleString('en-US'); x.textAlign = 'right'; x.fillText(t, L - 5, T0 + 10 + 12 * i); x.textAlign = 'left'; }
+    if (big) line(i, 'rgb(226,226,226)', 1);
+    line(i, GRAPH_RGB[i], 0);
+  }
+  // the players out of the game, at the year each went out (the window only)
+  if (big && PLAYERS_IMG.complete && PLAYERS_IMG.width) {
+    const outs = g.players.filter(q => q.outYear505).sort((p1, p2) => p1.outYear505 - p2.outYear505), n = g.players.length;
+    outs.forEach((q, j) => { const cx = X(q.outYear505), cy = n === 1 ? B - Math.trunc(hh / 2) : B - hh + j * Math.trunc(hh / Math.max(1, n - 1)) + 7;
+      const row = q.id === a.ME || q.face == null ? 16 : q.face % 16, col = q.female ? 1 : 0;
+      x.drawImage(PLAYERS_IMG, col * 21, row * 21, 20, 20, cx - 10, cy - 10, 20, 20); x.drawImage(PLAYERS_IMG, 0, 357, 20, 20, cx - 10, cy - 10, 20, 20); });
+  }
 }
 function graphButtons(big, onPick) {
-  const bar = document.createElement('div'); bar.className = big ? 'm5gbtnsbig' : 'm5gbtns';
-  GRAPH_HINTS.forEach((h, i) => { const b = document.createElement('button'); b.type = 'button'; b.className = 'm5bevel' + (GRAPH.pick === i ? ' on' : ''); b.title = TL(big && i === 0 ? 'Money' : big && i === 2 ? 'Ship Money' : h); b.setAttribute('aria-label', b.title);
+  const bar = document.createElement('div'); bar.className = big ? 'm5gbtnsbig' : 'm5gbtns'; const set = big ? 'win' : 'col';
+  GRAPH_HINTS.forEach((h, i) => { const b = document.createElement('button'); b.type = 'button'; b.className = 'm5bevel' + (GRAPH.on[set].includes(i) ? ' on' : ''); b.title = TL(big && i === 0 ? 'Money' : big && i === 2 ? 'Ship Money' : h); b.setAttribute('aria-label', b.title); b.setAttribute('aria-pressed', String(GRAPH.on[set].includes(i)));
     const im = document.createElement('img'); im.alt = ''; b.append(im);
     // (the column's small buttons: PICT 9900-9909, not the window's 9000-9009. 9900-9908 are 32 x 14 slices of one strip, each masked to its
     // 14 x 14 icon 6 from the left (opcode 0x9b's region; assets/skins/mac5/g99xx.png, the region applied); the button centres the 32 pixels
     // in its inside (16 x 16), so the icon sits at (-1, 2) and its first two columns are cut, as shot 008's last rows show. 9909 is 14 wide: (2, 2).)
-    if (big) im.src = `assets/sprites/m900${i}.png`; else { im.src = `assets/skins/mac5/g990${i}.png`; im.className = 'm5g99'; im.style.left = U(i === 9 ? 1 : -2); } b.addEventListener('click', () => { GRAPH.pick = i; onPick(); }); bar.append(b); });
+    if (big) im.src = `assets/sprites/m900${i}.png`; else { im.src = `assets/skins/mac5/g990${i}.png`; im.className = 'm5g99'; im.style.left = U(i === 9 ? 1 : -2); }
+    b.addEventListener('click', () => { const L = GRAPH.on[set], at = L.indexOf(i); if (at >= 0) L.splice(at, 1); else L.push(i); graphSave(); onPick(); }); bar.append(b); });
   return bar;
 }
+const toggles = (box, set) => box.querySelectorAll('.m5bevel').forEach((b, i) => { const on = GRAPH.on[set].includes(i); b.classList.toggle('on', on); b.setAttribute('aria-pressed', String(on)); });
 function graphView() {
   const box = document.createElement('section'); box.className = 'm5graph';
   const cv = document.createElement('canvas'); cv.className = 'm5gcv'; box.append(cv);
-  const redraw = () => { drawGraph(cv, 197, 90, false); box.querySelectorAll('.m5bevel').forEach((b, i) => b.classList.toggle('on', i === GRAPH.pick)); };
-  box.append(graphButtons(false, () => { redraw(); const w = document.getElementById('m5graphwin'); if (w && w.redraw) w.redraw(); }));
+  const redraw = () => { drawGraph(cv, 197, 90, false); toggles(box, 'col'); };
+  box.append(graphButtons(false, () => { redraw(); }));
   requestAnimationFrame(redraw);
   return box;
 }
@@ -367,8 +400,8 @@ function graphWindow() {
     const bar = document.createElement('div'); bar.className = 'm5wtitle'; bar.innerHTML = '<i class="m5close"></i><span></span><i class="m5wbox"></i>'; bar.querySelector('span').textContent = TL('Graph History');
     bar.querySelector('.m5close').addEventListener('click', () => { w.hidden = true; });
     const cv = document.createElement('canvas'); cv.className = 'm5gcvbig';
-    w.redraw = () => { drawGraph(cv, 600, 320, true); w.querySelectorAll('.m5bevel').forEach((b, i) => b.classList.toggle('on', i === GRAPH.pick)); };
-    w.append(bar, cv, graphButtons(true, () => { w.redraw(); A().renderPanel(); }));
+    w.redraw = () => { drawGraph(cv, 600, 320, true); toggles(w, 'win'); };
+    w.append(bar, cv, graphButtons(true, () => { w.redraw(); }));
     wrap.append(w); dragBy(bar, w);
   }
   w.hidden = false; w.redraw();
@@ -471,9 +504,6 @@ T.drawStar = (cx, i) => {
   name505(cx, i.s, i.x, i.y, cell, i.sel, i.G, i.ME); // (here with each star, as the page draws them; whether the program draws its names in a later pass is not read)
   return 'all';
 };
-// (an owner's colour where the remake still wants one, the graphs' lines: the hats' main colours stand in, grey for nobody)
-const OWNER = ['#3cc83c', '#d22828', '#2850dc', '#e6c828', '#c83cc8', '#28c8c8', '#e68228', '#8c8c8c', '#a05028', '#50a050', '#ffffff'];
-function ownerColour(g, o) { return o == null || o < 0 ? '#8c8c8c' : OWNER[o % OWNER.length]; }
 // the selection ring (FUN_1008f300): frame (n mod 8) of the eight 82 x 82 rings at (84 n, 590) in PICT 10000
 // (assets/skins/mac5/ring.png), drawn in transparent mode 23 pixels outside the 40-pixel picture; n steps with the map's idle
 // animation (the view's +0x1e8). Its rate is the machine's; the remake steps six a second.
