@@ -3486,7 +3486,9 @@ function openBattlePanel(b, live) {
       const a = center(ev.si), q = e + j;
       if (ev.p) { t = center(-1); if (!j) Sound.play(shotSnd(ev, 3000)); }
       else { t = center(ev.ti); if (ev.f != null) hurt[ev.ti] = { n: ++seq, f: ev.f }; if (ev.k) { alive[ev.ti] = false; if (!j) Sound.play(shotSnd(ev, q % 3 === 0 ? 3003 : 3002)); } else if (!j && (HO.rules(G).battleSounds || q % 4 === 0)) Sound.play(shotSnd(ev, 3000 + (q % 2))); }
-      return { x1: a.x, y1: a.y, x2: t.x, y2: t.y, a: ev.a, snd: ev.snd, q, si: ev.si };
+      // (5.0.5, pile505: each end at its group's inner edge, FUN_100aea64)
+      const edge = (c) => (c && c.hw != null ? c.x + (c.col ? -c.hw : c.hw) : c.x);
+      return { x1: edge(a), y1: a.y, x2: edge(t), y2: t.y, a: ev.a, snd: ev.snd, q, si: ev.si };
     });
     const gen0 = b._gen || 0;
     const rest = () => {
@@ -3541,9 +3543,10 @@ function pile505Layout(P) { // the window's own coordinates: a column's first gr
       if (g.o !== last && y > 0) y += 5;
       last = g.o;
       const x0 = ci ? 465 : 145, dx = g.st === 'o' ? 9 : g.st === 'd' ? -9 : 0;
-      at[ci][k] = { x: x0 + dx, y: y + (g.type === 'dread' ? 95 : 75) };
-      if (g.planet) y += 84 + 12;
-      else { const p = pile505Pic(g); y += pile505Size(p.w, p.h, g.pics0 || 1).h + 24; }
+      at[ci][k] = { x: x0 + dx, y: y + (g.type === 'dread' ? 95 : 75), col: ci };
+      // (hw: half the pile's width, the union of its pictures (FUN_100aceb0), from which FUN_100aea64 fires: the left column's right edge, the right's left)
+      if (g.planet) { y += 84 + 12; at[ci][k].hw = 31; }
+      else { const p = pile505Pic(g), sz = pile505Size(p.w, p.h, g.pics0 || 1); y += sz.h + 24; at[ci][k].hw = Math.trunc(sz.w / 2); }
     });
     H = Math.max(H, y + 75);
   });
