@@ -143,7 +143,7 @@ T.menuLayout = {
     [() => TL(boxOff() ? 'Show Planet Info Box' : 'Hide Planet Info Box'), () => setBox(boxOff()), null, null, noGame, 'I'],
     [lab('Zoom In'), 'View/Zoom in'], [lab('Zoom Out'), 'View/Zoom out'], '-',
     [lab('Lobby Window'), () => {}, null, null, dim, 'Y'], [lab('Pre-Start Window'), () => {}, null, null, dim], [lab('Map Window'), () => {}, null, null, dim], '-',
-    [lab('Clean Up Windows'), () => { const w = document.getElementById('m5hist'); if (w) ['left', 'top', 'right', 'bottom'].forEach(k => { w.style[k] = ''; }); }, null, null, noGame]],
+    [lab('Clean Up Windows'), () => { const w = document.getElementById('m5hist'); if (w) ['left', 'top', 'right', 'bottom', 'width', 'height', 'maxHeight'].forEach(k => { w.style[k] = ''; }); }, null, null, noGame]],
   Help: [[lab('About Balloon Help…'), () => {}, null, null, dim], [lab('Show Balloons'), () => {}, null, null, dim], '-', [lab('Spaceward Ho! Help'), () => A().openHelp(), null, null, null, '?']], /* (⌘? as shot 033; the two Balloon Help items are Mac OS's own, enabled there: dimmed here) */
 };
 // the keys MENU 129-136 give the items the page already has (the layout's own items carry theirs above)
@@ -890,7 +890,12 @@ function history(inbox) {
     bar.querySelector('span').textContent = TL('Message History');
     bar.querySelector('.m5close').addEventListener('click', () => { HIST.shown = false; w.hidden = true; });
     const list = document.createElement('div'); list.className = 'm5hlist';
-    w.append(bar, list); document.getElementById('main').append(w);
+    const body = document.createElement('div'); body.className = 'm5hbody';
+    const sb = document.createElement('div'); sb.className = 'm5hsb off'; sb.setAttribute('aria-hidden', 'true');
+    sb.innerHTML = '<i class="tr"><i class="th"></i></i><i class="ln"></i><i class="ar a0"></i><i class="ln"></i><i class="ar a1"></i><i class="ln"></i><i class="gr"></i>';
+    body.append(list, sb); const grow = document.createElement('i'); grow.className = 'm5grow'; grow.setAttribute('aria-hidden', 'true');
+    w.append(bar, body, grow); document.getElementById('main').append(w);
+    barFor(list, sb); growBy(grow, w);
     dragBy(bar, w);
   }
   const list = w.querySelector('.m5hlist'); list.innerHTML = '';
@@ -899,6 +904,17 @@ function history(inbox) {
   return w;
 }
 const HIST = { shown: true };
+// (its size box: the window grows from its top left, no smaller than WIND 143's min [222, 100] of contents, 8 and 23 of frame round them)
+function growBy(box, w) {
+  box.addEventListener('pointerdown', (e) => {
+    e.preventDefault(); e.stopPropagation();
+    const r = w.getBoundingClientRect(), p = w.offsetParent.getBoundingClientRect(), z = M5.s || 1, x0 = e.clientX, y0 = e.clientY;
+    w.style.right = 'auto'; w.style.bottom = 'auto'; w.style.left = (r.left - p.left) + 'px'; w.style.top = (r.top - p.top) + 'px'; w.style.maxHeight = 'none';
+    const mv = (ev) => { w.style.width = Math.max(230 * z, r.width + ev.clientX - x0) + 'px'; w.style.height = Math.max(123 * z, r.height + ev.clientY - y0) + 'px'; };
+    const up = () => { window.removeEventListener('pointermove', mv); window.removeEventListener('pointerup', up); };
+    window.addEventListener('pointermove', mv); window.addEventListener('pointerup', up);
+  });
+}
 // (a floating window moves by its title bar)
 function dragBy(bar, w) {
   bar.addEventListener('pointerdown', (e) => {
@@ -942,6 +958,15 @@ function listFrame(list, x, y, w, h) {
   const b = document.createElement('div'); b.className = 'm5sb v m5lsb off'; b.setAttribute('aria-hidden', 'true');
   b.innerHTML = '<i class="tr"><i class="th"></i></i><i class="ar a0"></i><i class="ar a1"></i>';
   at(b, x + w - 18, y + 3, 15, h - 6);
+  barFor(list, b);
+  const cond = () => list.querySelectorAll('.m5brow .nm').forEach(n => { n.classList.remove('cond'); if (n.scrollWidth > n.parentElement.clientWidth) n.classList.add('cond'); });
+  new MutationObserver(cond).observe(list, { childList: true }); setTimeout(cond);
+  list.after(b); // (placed once the list is in its window: see the callers)
+  list.m5bar = b;
+  return list;
+}
+// (a scroll bar's working parts: the arrows step a row, the track a page, the thumb drags; 'off' while the list fits)
+function barFor(list, b) {
   const tr = b.querySelector('.tr'), th = b.querySelector('.th');
   const upd = () => { const H0 = list.scrollHeight, V = list.clientHeight, max = H0 - V; b.classList.toggle('off', max <= 1);
     th.style.setProperty('--z', String(Math.max(0.06, Math.min(1, V / Math.max(1, H0))))); th.style.setProperty('--f', String(max > 0 ? list.scrollTop / max : 0)); };
@@ -953,13 +978,9 @@ function listFrame(list, x, y, w, h) {
     const mv = (ev) => { list.scrollTop = s0 + (ev.clientY - p0) / span0 * (list.scrollHeight - list.clientHeight); upd(); };
     const up = () => { window.removeEventListener('pointermove', mv); window.removeEventListener('pointerup', up); }; window.addEventListener('pointermove', mv); window.addEventListener('pointerup', up); });
   list.addEventListener('scroll', upd);
-  const cond = () => list.querySelectorAll('.m5brow .nm').forEach(n => { n.classList.remove('cond'); if (n.scrollWidth > n.parentElement.clientWidth) n.classList.add('cond'); });
-  new MutationObserver(cond).observe(list, { childList: true }); setTimeout(cond);
   if (window.ResizeObserver) new ResizeObserver(upd).observe(list);
   new MutationObserver(upd).observe(list, { childList: true, subtree: true });
-  list.after(b); // (placed once the list is in its window: see the callers)
-  list.m5bar = b;
-  return list;
+  b.update = upd; return b;
 }
 const BUILD = { game: null, last: null };
 const TYPE_ORDER = ['scout', 'dread', 'fighter', 'tanker', 'colony', 'satellite', 'bio']; // (MENU 210)
