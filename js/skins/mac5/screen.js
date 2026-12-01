@@ -1442,6 +1442,11 @@ function dress(name) {
       deco.append(at(elx('span', 'm5t b', TL(t)), x, y, null, 14), at(elx('i', 'm5sepl'), lx, ly, lw, 3)); });
     deco.append(at(elx('i', 'm5ngmap'), 57, 171, 120, 120));
     [['Small', 261 - 15, 222], ['Large', 375, 222], ['Dense', 248, 271], ['Sparse', 374, 271]].forEach(([t, x, y]) => deco.append(at(elx('span', 'm5t b', TL(t)), x, y, 50, 14)));
+    // (IQ's ends, Txtr 133 centred: "50" at (310, 114) and the highest IQ, 'mxIQ', at (383, 114); the sliders Platinum's with ticks, shot 002)
+    const iq = f.querySelector('input[name=o_iq]');
+    if (iq) { const lo = at(elx('span', 'm5t b m5c', iq.min || '50'), 310, 114, 25, 14), hi = at(elx('span', 'm5t b m5c', iq.max || '100'), 383, 114, 30, 14); deco.append(lo, hi);
+      const upd = () => { lo.textContent = iq.min || '50'; hi.textContent = iq.max || '100'; }; iq.addEventListener('input', upd); f.addEventListener('change', () => setTimeout(upd)); }
+    ['o_iq', 'o_size', 'o_density'].forEach(n => { const c = f.querySelector(`input[name=${n}]`); if (c) c.classList.add('m5slid', 'pt', 'm5tk'); });
     const cancel = at(elx('button', 'm5btn m5ngcancel', TL('Cancel')), 272, 362, 69, 20); cancel.type = 'button'; cancel.addEventListener('click', () => A().closeModal());
     f.prepend(deco, cancel);
     const create = f.querySelector('button.ngcreate'); if (create) create.dataset.m5 = TL('Create');

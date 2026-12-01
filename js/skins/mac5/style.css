@@ -488,7 +488,13 @@ html.m5win form.newgame.m5ng .m5f-galaxy { left: calc(18 * var(--u)); top: calc(
 html.m5win form.newgame.m5ng .m5f-galaxy input { height: calc(23 * var(--u)) !important; }
 html.m5win form.newgame.m5ng .m5f-start { left: calc(18 * var(--u)); top: calc(51 * var(--u)); grid-template-columns: calc(100 * var(--u)) calc(140 * var(--u)); }
 html.m5win form.newgame.m5ng .m5f-computers { left: calc(18 * var(--u)); top: calc(93 * var(--u)); grid-template-columns: calc(100 * var(--u)) calc(80 * var(--u)); }
-html.m5win form.newgame.m5ng .m5f-o_iq { left: calc(243 * var(--u)); top: calc(93 * var(--u)); grid-template-columns: calc(30 * var(--u)) calc(100 * var(--u)) calc(30 * var(--u)); column-gap: calc(3 * var(--u)); }
+/* IQ (PPob 233, shot 002): the label at 243, the figure at 276 (Txtr 130, plain, black), the slider at 310, 100 wide */
+html.m5win form.newgame.m5ng .m5f-o_iq { left: calc(243 * var(--u)); top: calc(93 * var(--u)); grid-template-columns: calc(30 * var(--u)) calc(30 * var(--u)) calc(100 * var(--u)); column-gap: calc(3 * var(--u)) !important; }
+html.m5win form.newgame.m5ng .m5f-o_iq output { color: #000 !important; opacity: 1 !important; text-align: left; font-weight: normal !important; }
+html.m5win form.newgame.m5ng .m5c { text-align: center; }
+/* a slider with ticks (PPob "ticks 2"): a 2 x 1 mark under each end, 15 below the rect's top, under the thumb's point (shot 002) */
+html.m5win form.newgame.m5ng input.m5tk { height: calc(18 * var(--u)) !important; padding-top: calc(3 * var(--u)) !important; box-sizing: border-box;
+  background: linear-gradient(#000, #000) calc(9 * var(--u)) calc(15 * var(--u)) / calc(2 * var(--u)) var(--u) no-repeat, linear-gradient(#000, #000) calc(100% - 12 * var(--u)) calc(15 * var(--u)) / calc(2 * var(--u)) var(--u) no-repeat !important; border: 0 !important; }
 html.m5win form.newgame.m5ng .m5f-o_iq input { order: 2; width: calc(100 * var(--u)); } html.m5win form.newgame.m5ng .m5f-o_iq output { order: 1; }
 html.m5win form.newgame.m5ng .m5f-o_cstart { left: calc(18 * var(--u)); top: calc(124 * var(--u)); grid-template-columns: calc(100 * var(--u)) calc(140 * var(--u)); }
 html.m5win form.newgame.m5ng .m5f-buddies { position: absolute !important; left: calc(310 * var(--u)); top: calc(133 * var(--u)); font-size: calc(9 * var(--u)); }
@@ -592,3 +598,5 @@ html.m5win #menubar .m5mbr .m5ic { width: calc(16 * var(--u)); height: calc(16 *
 html.m5win #menubar::before, html.m5win #menubar::after { content: ''; position: absolute; top: 0; width: calc(6 * var(--u)); height: calc(6 * var(--u)); pointer-events: none; }
 html.m5win #menubar::before { left: 0; background: radial-gradient(circle at 100% 100%, transparent calc(5.5 * var(--u)), #000 calc(6 * var(--u))); }
 html.m5win #menubar::after { right: 0; background: radial-gradient(circle at 0 100%, transparent calc(5.5 * var(--u)), #000 calc(6 * var(--u))); }
+html.m5win form.newgame.m5ng .m5f-o_iq > .slider { display: contents; }
+html.m5win form.newgame.m5ng label[data-m5].m5f-o_iq input { margin-left: calc(5 * var(--u)) !important; } /* (as the Size and Density sliders sit 5 in: shot 002) */
