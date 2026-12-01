@@ -1401,6 +1401,7 @@ root.HOUI.add([
 ['Help on Ho!', 'Aide sur Ho!', 'Hilfe zu Ho!', 'Ho! yardımı', 'Ayuda de Ho!'],
 ['Unable to create printer device context', 'Impossible de créer le contexte du périphérique d’impression', 'Druckergerätekontext kann nicht erstellt werden', 'Yazıcı aygıt bağlamı oluşturulamıyor', 'No se puede crear el contexto del dispositivo de impresión'],
 ['Undo', 'Annuler', 'Widerrufen', 'Geri al', 'Deshacer', { fr: '1.2F' }],
+["Can't Undo", 'Annulation impossible', 'Kein Widerrufen', 'Geri alınamaz', 'No se puede deshacer'],
 ['Cut', 'Couper', 'Ausschneiden', 'Kes', 'Cortar', { fr: '1.2F' }],
 ['Copy', 'Copier', 'Kopieren', 'Kopyala', 'Copiar', { fr: '1.2F' }],
 ['Paste', 'Coller', 'Einsetzen', 'Yapıştır', 'Pegar', { fr: '1.2F' }],

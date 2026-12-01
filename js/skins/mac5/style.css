@@ -31,7 +31,7 @@ html.m5win #menubar .dropdown button[role=menuitem] { display: flex; justify-con
   background: none; border: 0; text-align: left; font: inherit; color: #000; white-space: nowrap; }
 html.m5win #menubar .dropdown button[role=menuitem]:hover:not(:disabled) { background: #3d3dc8; color: #fff; }
 html.m5win #menubar .dropdown button[role=menuitem]:disabled { color: #8c8c8c; }
-html.m5win #menubar .dropdown button.check.on::before { content: '✓'; position: absolute; margin-left: calc(-14 * var(--u)); }
+html.m5win #menubar .dropdown button.check::before { content: '✓'; position: absolute; width: auto; margin-left: calc(-14 * var(--u)); }
 html.m5win #menubar .dropdown hr { margin: calc(3 * var(--u)) 0; border: 0; border-top: var(--u) solid #999; box-shadow: 0 var(--u) 0 #fff; }
 html.m5win #menubar .mkey { font: inherit; }
 /* the window's title, moved out of the menu bar into the title bar */

@@ -109,12 +109,12 @@ const boxOff = () => de.classList.contains('m5nobox');
 const setBox = (on) => { de.classList.toggle('m5nobox', !on); const a = A(); if (a && a.G) a.draw(); };
 T.menuLayout = {
   // (the Apple menu: MENU 128; the page's Ho! button stands in its place, its own items after these two)
-  File: [[lab('New Local Game…'), 'Game/New game…', null, null, null], [lab('Open Local Game…'), 'Game/Saved games…'], [lab('Connect To Server...'), () => {}, null, null, dim], '-',
+  File: [[lab('New Local Game…'), 'Game/New game…', null, null, null], [lab('Open Local Game…'), () => A().importGame(), null, null, null, 'O'], [lab('Connect To Server...'), () => {}, null, null, dim], '-',
     [lab('End Turn'), clickEndTurn, null, null, () => noGame() || over(), 'T'], '-',
     [lab('Close'), () => A().quitToTitle(), null, null, noGame, 'W'], '-',
-    [lab('Save'), 'Game/Export this game…'], [lab('Save As…'), 'Game/Export this game…'], '-',
+    [lab('Save'), 'Game/Export this game…'], [lab('Save As…'), () => A().exportGame(), null, null, noGame], '-',
     [lab('Quit'), 'Game/Quit to title']],
-  Edit: [[lab('Undo'), () => {}, null, null, dim, 'Z'], '-', [lab('Cut'), () => {}, null, null, dim, 'X'], [lab('Copy'), () => {}, null, null, dim, 'C'], [lab('Paste'), () => {}, null, null, dim, 'V'],
+  Edit: [[lab("Can't Undo"), () => {}, null, null, dim, 'Z'], /* (MENU 130's first item as the menu shows it with nothing to undo: shot 011) */ '-', [lab('Cut'), () => {}, null, null, dim, 'X'], [lab('Copy'), () => {}, null, null, dim, 'C'], [lab('Paste'), () => {}, null, null, dim, 'V'],
     [lab('Clear'), () => {}, null, null, dim], [lab('Select All'), () => {}, null, null, dim, 'A'], '-',
     [lab('Preferences…'), 'Game/Preferences…'], [lab('Rank History…'), 'Game/Rank history…']],
   Ships: [[lab('Build Ships…'), 'Ships/Build ships at selected colony…'], '-',
@@ -134,7 +134,7 @@ T.menuLayout = {
     [lab('Zoom In'), 'View/Zoom in'], [lab('Zoom Out'), 'View/Zoom out'], '-',
     [lab('Lobby Window'), () => {}, null, null, dim, 'Y'], [lab('Pre-Start Window'), () => {}, null, null, dim], [lab('Map Window'), () => {}, null, null, dim], '-',
     [lab('Clean Up Windows'), () => { const w = document.getElementById('m5hist'); if (w) ['left', 'top', 'right', 'bottom'].forEach(k => { w.style[k] = ''; }); }, null, null, noGame]],
-  Help: [[lab('About Balloon Help…'), () => {}, null, null, dim], [lab('Show Balloons'), () => {}, null, null, dim], '-', [lab('Spaceward Ho! Help'), 'Help/How to play']],
+  Help: [[lab('About Balloon Help…'), () => {}, null, null, dim], [lab('Show Balloons'), () => {}, null, null, dim], '-', [lab('Spaceward Ho! Help'), () => A().openHelp(), null, null, null, '?']], /* (⌘? as shot 033; the two Balloon Help items are Mac OS's own, enabled there: dimmed here) */
 };
 // the keys MENU 129-136 give the items the page already has (the layout's own items carry theirs above)
 const KEYS = { 'New game…': 'N', 'Saved games…': 'O', 'Export this game…': 'S', 'Quit to title': 'Q', 'Build ships at selected colony…': 'B',
