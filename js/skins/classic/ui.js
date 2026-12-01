@@ -3492,10 +3492,11 @@ function openBattlePanel(b, live) {
     const rest = () => {
       if (b._stop || (b._gen || 0) !== gen0) return; // (skipped while a skin's flight was on its way)
       drawAll(shots);
-      if (T.battleKill && ev.k && !ev.p) T.battleKill(x, t, { IMG, b });
+      const next = () => { if (b._stop || (b._gen || 0) !== gen0) return; e += evs.length; setTimeout(step, Math.max(18, 110 - b.rounds[r].length * 2) * VB.f); };
+      // (T.battleKill(ctx, target, { IMG, b, then, VB, alive }): 'wait' when the skin animates the death itself and calls then)
+      if (T.battleKill && ev.k && !ev.p) { if (T.battleKill(x, t, { IMG, b, then: next, VB, live: () => !b._stop && (b._gen || 0) === gen0 }) === 'wait') return; }
       else if (VB.full && ev.k && !ev.p) x.drawImage(IMG.debris, 0, 0, 288, 138, t.x - 30, t.y - 18, 60, 36);
-      e += evs.length;
-      setTimeout(step, Math.max(18, 110 - b.rounds[r].length * 2) * VB.f);
+      next();
     };
     // T.battleFlight(ctx, shots, draw, then, VB): a skin animates the shots on their way first (js/skins/mac5: 5.0.5's five steps) and calls then; true: it will
     if (T.battleFlight && T.battleFlight(x, shots, (sh) => drawAll(sh), rest, VB)) return;

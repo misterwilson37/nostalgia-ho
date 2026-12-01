@@ -1476,14 +1476,17 @@ function dress(name) {
 T.battleBg = '#000';
 T.battleFont = 'Geneva, "Lucida Grande", Verdana, sans-serif';
 let BSKIP = null;
-// the shots (CBattleStageMac FUN_100aec20, FUN_100ad754; shots 035-043): a short orange bar on its way from the shooter to the target, and on
-// the target the burst, PICT 5100-5110 (assets/skins/mac5/burst.png, 200 x 59 each): green as the hits come (frames 0-4), orange and red
-// (5-7), fading (8-10) when the group dies. The page draws one picture a shot; the frame steps with the hits on that target.
+// A group's death (FUN_100af440, the battle stage's eleventh virtual: shots 039-041): PICT 5100-5110 (assets/skins/mac5/burst.png, 200 x 59
+// each) one after another, centred on the group, each held Preferences' Battle Replay Speed / 5 ticks (4 by default); the first five
+// in transparent mode (their black left out: CopyBits mode 36, back colour black), the last six copied whole, so the explosion fades out
+// to black over the group. The battle waits for it. A hit that kills nothing shows no burst (shots 036-038: only the shot's bar).
 const BURST = new Image(); BURST.src = 'assets/skins/mac5/burst.png';
-const HITS = new Map();
+let BURSTK = null;
+BURST.onload = () => { const c = document.createElement('canvas'); c.width = BURST.width; c.height = BURST.height; const x = c.getContext('2d'); x.drawImage(BURST, 0, 0);
+  try { const d = x.getImageData(0, 0, c.width, c.height), q = d.data; for (let i = 0; i < q.length; i += 4) if (q[i] === 0 && q[i + 1] === 0 && q[i + 2] === 0) q[i + 3] = 0; x.putImageData(d, 0, 0); BURSTK = c; } catch (e) { BURSTK = BURST; } };
 // The flight (FUN_100aec20): the bar moves in five steps of a fifth of the way, each a segment from where it was to where it is, five pixels
 // thick (the lines at y - 2 .. y + 2 in three shades: barColours), the segment before erased; each step waits until TickCount +
-// Preferences' Battle Replay Speed / 10 (20 by default: 2 ticks, 1/30 s); then it is erased and the burst drawn (T.battleShot, below).
+// Preferences' Battle Replay Speed / 10 (20 by default: 2 ticks, 1/30 s); then it is erased (no burst: that is a death's, T.battleKill above).
 // The bar's three colours (FUN_100aec20's HSV2RGB): the shooter group's Weapons W (group +0xc; hue (W - 1) x 4000 of 65,536, full saturation):
 // the centre line at that hue at full value, the lines a pixel off at hue + 7,500 and value 45,000, the outer ones at hue + 15,000 and value
 // 25,000 (shot 035, a Weapons-1 Scout's bar: centre (216, 56, 33), the next lines (161, 105, 35), the outer (72, 87, 22): red, orange, olive as
@@ -1512,14 +1515,21 @@ T.battleFlight = (x, shots, draw, then, VB) => {
   frame();
   return true;
 };
-T.battleShot = (x, sh) => {
-  if (FLY) return true;
-  const key = sh.x2 + ',' + sh.y2, n = (HITS.get(key) || 0) + 1; HITS.set(key, n);
-  if (BURST.complete && BURST.width) x.drawImage(BURST, Math.min(6, n % 7) * 200, 0, 200, 59, sh.x2 - 100, sh.y2 - 30, 200, 59);
-  return true;
+T.battleShot = () => M5ON(); // (no burst for a hit: the bar's flight is all of it)
+T.battleKill = (x, t, i) => {
+  if (!M5ON() || !BURST.complete || !BURST.width || !i || !i.then) return false;
+  const tick = 1000 / 60 * 4 * ((i.VB && i.VB.f) || 1);
+  let k = 0;
+  const frame = () => {
+    if (i.live && !i.live()) return;
+    if (k > 10) { i.then(); return; }
+    x.drawImage(k < 5 && BURSTK ? BURSTK : BURST, k * 200, 0, 200, 59, Math.round(t.x) - 100, Math.round(t.y) - 29, 200, 59);
+    k++; setTimeout(frame, tick);
+  };
+  frame();
+  return 'wait';
 };
-T.battleKill = (x, t) => { if (BURST.complete && BURST.width) x.drawImage(BURST, 7 * 200, 0, 200, 59, t.x - 100, t.y - 30, 200, 59); };
-T.battleSkip = (skip, isOver, b) => { BSKIP = { skip, isOver, b }; HITS.clear(); };
+T.battleSkip = (skip, isOver, b) => { BSKIP = { skip, isOver, b }; };
 function dressBattle(w) {
   const cv = w.querySelector('canvas.bcv'), st = w.querySelector('.wbody p.sub'); if (!cv || !st || w.classList.contains('m5battle')) return;
   w.classList.add('m5dlg', 'm5battle');
