@@ -3488,13 +3488,21 @@ function openBattlePanel(b, live) {
       else { t = center(ev.ti); if (ev.f != null) hurt[ev.ti] = { n: ++seq, f: ev.f }; if (ev.k) { alive[ev.ti] = false; if (!j) Sound.play(shotSnd(ev, q % 3 === 0 ? 3003 : 3002)); } else if (!j && (HO.rules(G).battleSounds || q % 4 === 0)) Sound.play(shotSnd(ev, 3000 + (q % 2))); }
       return { x1: a.x, y1: a.y, x2: t.x, y2: t.y, a: ev.a, snd: ev.snd, q };
     });
-    drawAll(shots);
-    if (T.battleKill && ev.k && !ev.p) T.battleKill(x, t, { IMG, b });
-    else if (VB.full && ev.k && !ev.p) x.drawImage(IMG.debris, 0, 0, 288, 138, t.x - 30, t.y - 18, 60, 36);
-    e += evs.length;
-    setTimeout(step, Math.max(18, 110 - b.rounds[r].length * 2) * VB.f);
+    const gen0 = b._gen || 0;
+    const rest = () => {
+      if (b._stop || (b._gen || 0) !== gen0) return; // (skipped while a skin's flight was on its way)
+      drawAll(shots);
+      if (T.battleKill && ev.k && !ev.p) T.battleKill(x, t, { IMG, b });
+      else if (VB.full && ev.k && !ev.p) x.drawImage(IMG.debris, 0, 0, 288, 138, t.x - 30, t.y - 18, 60, 36);
+      e += evs.length;
+      setTimeout(step, Math.max(18, 110 - b.rounds[r].length * 2) * VB.f);
+    };
+    // T.battleFlight(ctx, shots, draw, then, VB): a skin animates the shots on their way first (js/skins/mac5: 5.0.5's five steps) and calls then; true: it will
+    if (T.battleFlight && T.battleFlight(x, shots, (sh) => drawAll(sh), rest, VB)) return;
+    rest();
   };
   const finish = () => {
+    b._gen = (b._gen || 0) + 1;
     for (; r < b.rounds.length; r++, e = 0) {
       for (; e < b.rounds[r].length; e++) { const ev = b.rounds[r][e]; if (ev.f != null && !ev.p) hurt[ev.ti] = { n: ++seq, f: ev.f }; if (ev.k && !ev.p) alive[ev.ti] = false; }
       if (b.popR) pop = b.popR[r];

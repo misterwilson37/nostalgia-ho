@@ -1261,13 +1261,29 @@ let BSKIP = null;
 // (5-7), fading (8-10) when the group dies. The page draws one picture a shot; the frame steps with the hits on that target.
 const BURST = new Image(); BURST.src = 'assets/skins/mac5/burst.png';
 const HITS = new Map();
+// The flight (FUN_100aec20): the bar moves in five steps of a fifth of the way, each a segment from where it was to where it is, five pixels
+// thick (the lines at y - 2 .. y + 2 in three shades the code builds from HSV, not read: the two sampled from shots 035-043 stand in), the segment before erased; each step waits until TickCount +
+// Preferences' Battle Replay Speed / 10 (20 by default: 2 ticks, 1/30 s); then it is erased and the burst drawn (T.battleShot, below).
+const barSeg = (x, x1, y1, x2, y2) => { x.save(); x.lineCap = 'butt';
+  x.strokeStyle = '#7a3a08'; x.lineWidth = 5; x.beginPath(); x.moveTo(x1, y1); x.lineTo(x2, y2); x.stroke();
+  x.strokeStyle = '#e0801c'; x.lineWidth = 3; x.beginPath(); x.moveTo(x1, y1); x.lineTo(x2, y2); x.stroke();
+  x.restore(); };
+let FLY = false;
+T.battleFlight = (x, shots, draw, then, VB) => {
+  if (!M5ON() || !shots.length) return false;
+  const tick = 1000 / 60 * 2 * ((VB && VB.f) || 1);
+  let k = 0;
+  const frame = () => {
+    FLY = true; draw([]); FLY = false;
+    if (k >= 5) { then(); return; }
+    for (const sh of shots) { const fx = (sh.x2 - sh.x1) / 5, fy = (sh.y2 - sh.y1) / 5; barSeg(x, sh.x1 + fx * k, sh.y1 + fy * k, sh.x1 + fx * (k + 1), sh.y1 + fy * (k + 1)); }
+    k++; setTimeout(frame, tick);
+  };
+  frame();
+  return true;
+};
 T.battleShot = (x, sh) => {
-  const dx = sh.x2 - sh.x1, dy = sh.y2 - sh.y1, L = Math.hypot(dx, dy) || 1, ux = dx / L, uy = dy / L, f = 0.55 + ((sh.q || 0) % 4) * 0.08;
-  const cx = sh.x1 + dx * f, cy = sh.y1 + dy * f;
-  x.save(); x.lineCap = 'butt';
-  x.strokeStyle = '#7a3a08'; x.lineWidth = 4; x.beginPath(); x.moveTo(cx - ux * 20, cy - uy * 20); x.lineTo(cx + ux * 20, cy + uy * 20); x.stroke();
-  x.strokeStyle = '#e0801c'; x.lineWidth = 2; x.beginPath(); x.moveTo(cx - ux * 20, cy - uy * 20 - 1); x.lineTo(cx + ux * 20, cy + uy * 20 - 1); x.stroke();
-  x.restore();
+  if (FLY) return true;
   const key = sh.x2 + ',' + sh.y2, n = (HITS.get(key) || 0) + 1; HITS.set(key, n);
   if (BURST.complete && BURST.width) x.drawImage(BURST, Math.min(6, n % 7) * 200, 0, 200, 59, sh.x2 - 100, sh.y2 - 30, 200, 59);
   return true;
