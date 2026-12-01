@@ -933,6 +933,34 @@ T.afterMsg = (box, info) => {
 // lower of what the money allows (the savings, with Allow Debt the borrowing limit too; a design never built pays its Dev Cost for the
 // first) and what the metal allows, then no more than the colony's capacity left; the cost of n is Dev + (n - 1) Pro (or n Pro), n Metal.
 // The window opens on the design chosen last in this game, else the newest (FUN_10099420); with none, on a Scout at the best tech.
+// A Platinum list (the Build Ships, Scrap Ship Types and Group Fleets lists: shots 015, 019, 090, jake3 004): the PPob rect holds a 2-pixel
+// focus ring (#7575c8 outside, #5959ac in), then the list's dark frame, #eeeeee inside, and at its right a scroll bar 15 wide (a black line,
+// then a 14-pixel track) with both arrows together at the foot, 15 each. While the list fits there is no thumb and the arrows are grey on the
+// flat track (the shots); while it does not, the thumb and arrows are the map's bars' (shot 008).
+function listFrame(list, x, y, w, h) {
+  at(list, x + 2, y + 2, w - 4, h - 4); list.classList.add('m5pl');
+  const b = document.createElement('div'); b.className = 'm5sb v m5lsb off'; b.setAttribute('aria-hidden', 'true');
+  b.innerHTML = '<i class="tr"><i class="th"></i></i><i class="ar a0"></i><i class="ar a1"></i>';
+  at(b, x + w - 18, y + 3, 15, h - 6);
+  const tr = b.querySelector('.tr'), th = b.querySelector('.th');
+  const upd = () => { const H0 = list.scrollHeight, V = list.clientHeight, max = H0 - V; b.classList.toggle('off', max <= 1);
+    th.style.setProperty('--z', String(Math.max(0.06, Math.min(1, V / Math.max(1, H0))))); th.style.setProperty('--f', String(max > 0 ? list.scrollTop / max : 0)); };
+  const rowH = () => { const r = list.firstElementChild; return r ? r.getBoundingClientRect().height : 20; };
+  const step = (d, page) => { list.scrollTop += d * (page ? list.clientHeight : rowH()); upd(); };
+  for (const [sel, d] of [['.a0', -1], ['.a1', 1]]) b.querySelector(sel).addEventListener('pointerdown', (e) => { e.preventDefault(); if (b.classList.contains('off')) return; step(d); const t = setInterval(() => step(d), 80); const up = () => { clearInterval(t); window.removeEventListener('pointerup', up); }; window.addEventListener('pointerup', up); });
+  tr.addEventListener('pointerdown', (e) => { if (e.target !== tr || b.classList.contains('off')) return; e.preventDefault(); const r = th.getBoundingClientRect(); step(e.clientY < r.top ? -1 : 1, true); });
+  th.addEventListener('pointerdown', (e) => { e.preventDefault(); e.stopPropagation(); const R = tr.getBoundingClientRect(), T0 = th.getBoundingClientRect(), span0 = (R.height - T0.height) || 1, p0 = e.clientY, s0 = list.scrollTop;
+    const mv = (ev) => { list.scrollTop = s0 + (ev.clientY - p0) / span0 * (list.scrollHeight - list.clientHeight); upd(); };
+    const up = () => { window.removeEventListener('pointermove', mv); window.removeEventListener('pointerup', up); }; window.addEventListener('pointermove', mv); window.addEventListener('pointerup', up); });
+  list.addEventListener('scroll', upd);
+  const cond = () => list.querySelectorAll('.m5brow .nm').forEach(n => { n.classList.remove('cond'); if (n.scrollWidth > n.parentElement.clientWidth) n.classList.add('cond'); });
+  new MutationObserver(cond).observe(list, { childList: true }); setTimeout(cond);
+  if (window.ResizeObserver) new ResizeObserver(upd).observe(list);
+  new MutationObserver(upd).observe(list, { childList: true, subtree: true });
+  list.after(b); // (placed once the list is in its window: see the callers)
+  list.m5bar = b;
+  return list;
+}
 const BUILD = { game: null, last: null };
 const TYPE_ORDER = ['scout', 'dread', 'fighter', 'tanker', 'colony', 'satellite', 'bio']; // (MENU 210)
 const KEYS5 = ['R', 'V', 'W', 'S', 'M'], LAB5 = ['Range:', 'Speed:', 'Weapons:', 'Shields:', 'Mini:'];
@@ -970,7 +998,7 @@ function buildWindow(sid) {
   { const ds = live(), last = ds.find(d => d.id === BUILD.last); if (last) pick(last); else if (ds.length) pick(ds[ds.length - 1]); else { st.spec = maxSpec('scout'); } }
   const same = (d, sp) => d.type === sp.type && KEYS5.every(k => (d[k] | 0) === (sp[k] | 0));
   const body = elx('div', 'm5build');
-  const list = at(elx('div', 'm5blist'), 6, 6, 150, 405);
+  const list = elx('div', 'm5blist');
   const mid = (cls, text, x, y, w) => at(elx('span', 'm5t ' + cls, text), x, y, w, 14);
   const lb = (t, x, y, w) => body.append(mid('r b', TL(t), x, y, w));
   lb('Dev Cost:', 191, 9, 65); lb('Pro Cost:', 191, 29, 65); lb('Metal Cost:', 191, 49, 65); lb('Built:', 217, 67, 40); lb('In Service:', 192, 86, 65);
@@ -990,17 +1018,18 @@ function buildWindow(sid) {
     return { k, l, mn, mx, r };
   });
   const res = at(elx('fieldset', 'm5grp'), 355, 113, 240, 94); res.append(elx('legend', '', TL('Your Current Reserves:')));
+  // (the panes below at their PPob places less the box's 1-pixel border; the slider's groove sits lower in its rect than Platinum's, so it stays 7 higher: jake3 shot 004)
   const nb = at(elx('fieldset', 'm5grp'), 355, 210, 240, 120); nb.append(elx('legend', '', TL('Number To Build:')));
-  const n2 = at(elx('input', 'm5n2'), 21, 20 - 8, 50, 24); n2.inputMode = 'numeric'; n2.maxLength = 3; n2.setAttribute('aria-label', TL('Number To Build:'));
-  const nsl = at(elx('input', 'm5slid'), 94, 24 - 8, 85, 20); nsl.type = 'range'; nsl.min = 0; nsl.setAttribute('aria-label', TL('Number To Build:'));
-  const zero = at(elx('span', 'm5t b', '0'), 79, 25 - 8, 10, 14), maxn = at(elx('span', 'm5t b', ''), 185, 25 - 8, 40, 14);
-  const debtL = at(elx('label', 'm5chk'), 96, 51 - 8, 120, 16); const debt = elx('input'); debt.type = 'checkbox'; debtL.append(debt, elx('span', '', TL('Allow Debt')));
-  const mon = at(elx('span', 'm5t b', ''), 132, 78 - 8, 100, 14), met = at(elx('span', 'm5t b', ''), 132, 98 - 8, 100, 14);
-  nb.append(n2, nsl, zero, maxn, debtL, at(elx('span', 'm5t r b', TL('Money:')), 86 - 44, 78 - 8, 82, 14), mon, at(elx('span', 'm5t b', TL('Cost:')), 20, 88 - 8, 38, 14), at(elx('span', 'm5t r b', TL('Metal:')), 86 - 44, 98 - 8, 82, 14), met);
+  const n2 = at(elx('input', 'm5n2'), 21, 20 - 1, 50, 24); n2.inputMode = 'numeric'; n2.maxLength = 3; n2.setAttribute('aria-label', TL('Number To Build:'));
+  const nsl = at(elx('input', 'm5slid pt'), 94, 24 - 8, 85, 20); nsl.type = 'range'; nsl.min = 0; nsl.setAttribute('aria-label', TL('Number To Build:'));
+  const zero = at(elx('span', 'm5t b', '0'), 79, 25 - 1, 10, 14), maxn = at(elx('span', 'm5t b', ''), 185, 25 - 1, 40, 14);
+  const debtL = at(elx('label', 'm5chk'), 96, 51 - 1, 120, 16); const debt = elx('input'); debt.type = 'checkbox'; debtL.append(debt, elx('span', '', TL('Allow Debt')));
+  const mon = at(elx('span', 'm5t b', ''), 132, 78 - 1, 100, 14), met = at(elx('span', 'm5t b', ''), 132, 98 - 1, 100, 14);
+  nb.append(n2, nsl, zero, maxn, debtL, at(elx('span', 'm5t r b', TL('Money:')), 86 - 44, 78 - 1, 82, 14), mon, at(elx('span', 'm5t b', TL('Cost:')), 20, 88 - 1, 38, 14), at(elx('span', 'm5t r b', TL('Metal:')), 86 - 44, 98 - 1, 82, 14), met);
   const bcapL = at(elx('span', 'm5t b', TL('Ship Build Capacity Left:')), 355, 335, 141, 15), bcap = at(elx('span', 'm5t b', ''), 500, 335, 92, 14);
   const btn = (t, x, w, def) => { const b = at(elx('button', 'm5btn' + (def ? ' def' : ''), TL(t)), x, 383, w, 20); b.type = 'button'; return b; };
   const maxO = btn('Max Out', 215, 80), cancel = btn('Cancel', 308, 69), bcont = btn('Build & Continue', 390, 130), build = btn('Build', 536, 69, true);
-  body.append(list, shipView, name, typeSel, res, nb, bcapL, bcap, maxO, cancel, bcont, build);
+  body.append(list, shipView, name, typeSel, res, nb, bcapL, bcap, maxO, cancel, bcont, build); listFrame(list, 6, 6, 150, 405);
   const money = (n) => a.money(n);
   let maxNow = 0;
   const figures = () => {
@@ -1025,7 +1054,7 @@ function buildWindow(sid) {
     const cm = st.n > 0 ? (built === 0 ? dev + (st.n - 1) * pro : st.n * pro) : 0, cmt = st.n * mtl;
     mon.textContent = money(cm); met.textContent = H().niceNum(cmt);
     res.querySelectorAll('.m5pile').forEach(x => x.remove());
-    res.append(at(pile(0, Math.max(0, p.savings), cm), 26, 6, 100, 72), at(pile(1, Math.max(0, p.metal), cmt), 137, 6, 100, 72));
+    res.append(at(pile(0, Math.max(0, p.savings), cm), 26, 13, 100, 72), at(pile(1, Math.max(0, p.metal), cmt), 137, 13, 100, 72)); // (a group box's panes: their PPob places from its frame; the box's own border is 1)
     build.disabled = bcont.disabled = st.n < 1;
     // the picture and the name
     shipView.innerHTML = ''; if (a.shipImgEl) { const im = a.shipImgEl(sp, 48); im.classList.add('m5ship'); shipView.append(im); }
@@ -1087,7 +1116,7 @@ function scrapWindow() {
   const live = p.designs.filter(d => !d.scrapped);
   const chosen = new Set(live.filter(d => d.scrap301).map(d => d.id));
   const body = elx('div', 'm5build m5scrap');
-  const list = at(elx('div', 'm5blist m5slist'), 6, 6, 150, 334);
+  const list = elx('div', 'm5blist m5slist');
   live.forEach(d => {
     const row = elx('button', 'm5brow'); row.type = 'button'; row.setAttribute('aria-pressed', String(chosen.has(d.id)));
     row.append(elx('span', 'nm', `${d.name} (${d.W}/${d.S}) ${TL(H().TYPES[d.type].name)}`), elx('span', 'nm', TL('Number In Existence:') + ' ' + inService(g, a.ME, d.id)));
@@ -1102,7 +1131,7 @@ function scrapWindow() {
   cancel.type = ok.type = 'button';
   cancel.addEventListener('click', () => a.closeModal());
   ok.addEventListener('click', () => { const rs = H().rules(g); live.forEach(d => rs.flagScrapDesign(g, p, d, chosen.has(d.id))); a.save(); a.closeModal(); a.renderPanel(); a.draw(); });
-  body.append(list, t1, t2, cancel, ok);
+  body.append(list, t1, t2, cancel, ok); listFrame(list, 6, 6, 150, 334);
   a.modal(TL('Scrap Ship Types'), body, { cls: 'm5dlg m5scrapwin' });
   return true;
 }
@@ -1200,22 +1229,22 @@ function groupWindow(sid) {
     const rest = H().fleetCount(f) - n0; return `${n0} ${d0.name} (${d0.W}/${d0.S}) ${TL(n0 === 1 ? T0.name : T0.plural)}` + (rest ? ' +' + rest : ''); };
   const stance = (f, did) => (f.dstance && f.dstance[did] != null ? f.dstance[did] : (f.delayed ? 1 : 0) | (f.stance === 'defensive' ? 2 : f.stance === 'offensive' ? 4 : 0));
   const body = elx('div', 'm5build m5group'); body.style.width = U(587); body.style.height = U(399);
-  const list = at(elx('div', 'm5blist m5glist'), 8, 8, 210, 383);
+  const list = elx('div', 'm5blist m5glist');
   const box = (title, x, y, w, h) => { const b = at(elx('fieldset', 'm5grp'), x, y, w, h); b.append(elx('legend', '', TL(title))); body.append(b); return b; };
-  const finf = box('Fleet Information', 228, 8, 350, 120), shin = box('Ship Information', 228, 136, 350, 80), shty = box('Ship Type Information', 228, 224, 350, 116);
-  const pair = (bx, label, x, y, vx, w) => { bx.append(at(elx('span', 'm5t b', TL(label)), x, y - 8, w || 90, 14)); const v = at(elx('span', 'm5t', ''), vx, y - 8, 70, 14); bx.append(v); return v; };
+  const finf = box('Fleet Information', 228, 8, 350, 120), shin = box('Ship Information', 228, 136, 350, 80), shty = box('Ship Type Information', 228, 224, 350, 116); shty.classList.add('pl'); // (its words in Txtr 130, plain)
+  const pair = (bx, label, x, y, vx, w) => { bx.append(at(elx('span', bx.classList.contains('pl') ? 'm5t' : 'm5t b', TL(label)), x, y - 1, w || 90, 14)); /* (Txtr 130: plain) */ const v = at(elx('span', 'm5t', ''), vx, y - 1, 70, 14); bx.append(v); return v; };
   const F = { rng: pair(finf, 'Range:', 13, 18, 97), fue: pair(finf, 'Current Fuel:', 169, 18, 276, 101), spd: pair(finf, 'Speed:', 13, 38, 97), col: pair(finf, 'Num. Colonists:', 169, 38, 276, 101),
     dst: pair(finf, 'Departing To:', 12, 58, 97), fds: pair(finf, 'Final Destination:', 169, 58, 276, 101), atm: pair(finf, 'Arriving In:', 12, 78, 97), fsa: pair(finf, 'Arriving In:', 169, 78, 276, 101),
     sval: pair(finf, 'Scrap Value:', 12, 98, 97) };
-  const dela = at(elx('label', 'm5chk'), 11, 14 - 8, 159, 18); const delc = elx('input'); delc.type = 'checkbox'; dela.append(delc, elx('span', '', TL('Delayed Arrival'))); shin.append(dela);
-  const att = at(elx('fieldset', 'm5grp m5sub'), 10, 36 - 8, 328, 35); att.append(elx('legend', '', TL('Battle Attitude'))); shin.append(att);
-  const radios = [['Offensive', 4, 11], ['Defensive', 2, 129], ['Normal', 0, 235]].map(([t, bit, x]) => { const l = at(elx('label', 'm5chk'), x + 2, 5 + 8 - 8, 90, 18); const r = elx('input'); r.type = 'radio'; r.name = 'm5att'; l.append(r, elx('span', '', TL(t))); att.append(l); return { r, bit }; });
+  const dela = at(elx('label', 'm5chk'), 11, 14 - 1, 159, 18); const delc = elx('input'); delc.type = 'checkbox'; dela.append(delc, elx('span', '', TL('Delayed Arrival'))); shin.append(dela);
+  const att = at(elx('fieldset', 'm5grp m5sub pl'), 10, 36 - 1, 328, 35); att.append(elx('legend', '', TL('Battle Attitude'))); shin.append(att);
+  const radios = [['Offensive', 4, 11], ['Defensive', 2, 129], ['Normal', 0, 235]].map(([t, bit, x]) => { const l = at(elx('label', 'm5chk'), x + 2 - 1, 5 + 8 - 1, 90, 18); const r = elx('input'); r.type = 'radio'; r.name = 'm5att'; l.append(r, elx('span', '', TL(t))); att.append(l); return { r, bit }; });
   const T = { r: pair(shty, 'Range:', 10, 16, 66, 49), dev: pair(shty, 'Dev Cost:', 154, 16, 225, 65), v: pair(shty, 'Speed:', 9, 36, 66, 49), pro: pair(shty, 'Pro Cost:', 154, 36, 225, 65),
     w: pair(shty, 'Weapons:', 9, 56, 66, 49), met: pair(shty, 'Metal Cost:', 154, 56, 225, 65), sh: pair(shty, 'Shields:', 9, 76, 66, 49), nb: pair(shty, 'Num. Built:', 154, 76, 225, 65),
     m: pair(shty, 'Mini:', 9, 96, 66, 49), ne: pair(shty, '# Existing:', 154, 96, 225, 65) };
   const btn = (t, x, w, def) => { const b = at(elx('button', 'm5btn' + (def ? ' def' : ''), TL(t)), x, 358, w, 20); b.type = 'button'; body.append(b); return b; };
   const split = btn('Split', 239, 80), group = btn('Group All', 332, 80), done = btn('Done', 498, 69, true);
-  body.prepend(list);
+  body.prepend(list); listFrame(list, 8, 8, 210, 383);
   const nm = (id) => (id != null && g.stars[id] ? g.stars[id].name : '');
   const turnsTo = (f, to) => { const d = H().starDist(g, f.star, to), v = Math.max(1, H().fleetSpeed(g, f)); return Math.ceil(d / v); };
   const show = () => {

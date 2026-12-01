@@ -215,23 +215,39 @@ html.m5win .m5t.b { font-weight: bold; }
 html.m5win .m5t.r { text-align: right; }
 html.m5win .m5t.c { text-align: center; }
 html.m5win .m5t.dim { color: #8c8c8c; }
-html.m5win .m5blist { background: #c8c8f0; border: var(--u) solid #555; overflow-y: scroll; scrollbar-color: #bcbcbc #eeeeee; }
-html.m5win .m5brow { display: flex; flex-direction: column; align-items: center; width: 100%; min-height: calc(42 * var(--u)); padding: calc(2 * var(--u)) 0; margin: 0; border: 0 !important; border-bottom: var(--u) solid #bbb !important;
-  border-radius: 0 !important; box-shadow: none !important; background: #fff !important; font: calc(9 * var(--u)) / calc(11 * var(--u)) "M5 Geneva 9", Geneva, "Lucida Grande", Verdana, sans-serif; min-width: 0; }
+html.m5win .m5blist { background: #eeeeee; border: var(--u) solid #2b2b36; box-shadow: 0 0 0 var(--u) #5959ac, 0 0 0 calc(2 * var(--u)) #7575c8; overflow-y: scroll; scrollbar-width: none; padding-right: calc(15 * var(--u)); }
+html.m5win .m5blist::-webkit-scrollbar { display: none; }
+html.m5win .m5lsb { z-index: 1; right: auto !important; bottom: auto !important; background: #eeeeee; border-left-color: #000; }
+html.m5win .m5lsb.off .tr { background: #eeeeee; box-shadow: none; }
+html.m5win .m5lsb.off .ar { background: #eeeeee; border-top-color: #000; }
+html.m5win .m5lsb.off .ar::after { opacity: .47; } /* (grey arrows while the list fits: the shots' 136 on 238) */
+html.m5win .m5brow { display: flex; flex-direction: column; align-items: center; width: 100%; min-height: calc(42 * var(--u)); padding: calc(2 * var(--u)) 0; margin: 0; border: 0 !important; border-bottom: var(--u) solid #fff !important;
+  border-radius: 0 !important; box-shadow: none !important; background: #eeeeee !important; font-weight: normal; font: calc(9 * var(--u)) / calc(11 * var(--u)) "M5 Geneva 9", Geneva, "Lucida Grande", Verdana, sans-serif; min-width: 0; }
 html.m5win .m5brow.on { background: #ccccff !important; }
+/* (a name too wide for the list is drawn condensed, a pixel less a letter: shot 015's "Santa Maria (2/2) Colony Ship") */
+html.m5win .m5brow .nm { white-space: nowrap; font-weight: normal; }
+html.m5win .m5brow .nm.cond { letter-spacing: calc(-1 * var(--u)); }
 html.m5win .m5brow .shippic { height: calc(24 * var(--u)) !important; }
 html.m5win .m5shipv { display: flex; align-items: center; justify-content: center; }
 html.m5win .m5shipv .m5ship { height: calc(48 * var(--u)) !important; }
 html.m5win .m5name, html.m5win .m5n2 { border: var(--u) solid #555; box-shadow: inset var(--u) var(--u) 0 #aaa; background: #fff; font: calc(12 * var(--u)) / 1 Charcoal, "Charcoal Stand-in", Chicago, "Lucida Grande", Geneva, sans-serif; padding: 0 calc(4 * var(--u)); border-radius: 0; }
 html.m5win .m5pop5 { appearance: none; -webkit-appearance: none; border: var(--u) solid #333; border-radius: calc(3 * var(--u)); padding: 0 calc(20 * var(--u)) 0 calc(6 * var(--u)); font: bold calc(9 * var(--u)) / 1 "M5 Geneva 9", Geneva, "Lucida Grande", Verdana, sans-serif;
   background: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='16' height='14'><path d='M.5 0v14' stroke='%23777'/><path d='M5 5.5l3-3.5 3 3.5z M5 8.5l3 3.5 3-3.5z'/></svg>") right center / calc(16 * var(--u)) calc(14 * var(--u)) no-repeat, linear-gradient(#f4f4f4, #d4d4d4); }
-html.m5win .m5slid { -webkit-appearance: none; appearance: none; background: transparent; margin: 0; padding: 0; }
-html.m5win .m5slid::-webkit-slider-runnable-track { height: calc(5 * var(--u)); background: #bbb; border: var(--u) solid #666; border-radius: calc(3 * var(--u)); box-shadow: inset var(--u) var(--u) 0 #888; }
-html.m5win .m5slid::-webkit-slider-thumb { -webkit-appearance: none; width: calc(11 * var(--u)); height: calc(16 * var(--u)); margin-top: calc(-6 * var(--u)); border: var(--u) solid #333; border-radius: calc(2 * var(--u)); background: linear-gradient(90deg, #ccccff, #8080e0); }
-html.m5win .m5slid::-moz-range-track { height: calc(5 * var(--u)); background: #bbb; border: var(--u) solid #666; border-radius: calc(3 * var(--u)); }
-html.m5win .m5slid::-moz-range-thumb { width: calc(11 * var(--u)); height: calc(16 * var(--u)); border: var(--u) solid #333; border-radius: calc(2 * var(--u)); background: linear-gradient(90deg, #ccccff, #8080e0); }
-html.m5win .m5grp { margin: 0; padding: 0; border: var(--u) solid #888; box-shadow: var(--u) var(--u) 0 #fff, inset var(--u) var(--u) 0 #fff; border-radius: 0; }
-html.m5win .m5grp legend { position: absolute; left: calc(8 * var(--u)); top: calc(-6 * var(--u)); padding: 0 calc(3 * var(--u)); background: #dddddd; font: bold calc(9 * var(--u)) / 1 "M5 Geneva 9", Geneva, "Lucida Grande", Verdana, sans-serif; }
+/* Platinum's slider (jake3 shot 004, pixel by pixel): a groove 7 rows tall: an outer ring (#a0a0a0 above and left, #dfdfdf below and right), a dark rim, the
+   grey inside (#999, #aaa, #999); the thumb 13 x 16 with three grip lines, 4 rows above the groove; Number To Build's thumb (.pt) 15 x 17, pointing down, 3 above */
+html.m5win .m5slid { -webkit-appearance: none; appearance: none; background: transparent; margin: 0; padding: 0; border: 0; }
+html.m5win .m5slid:focus:not(:focus-visible) { outline: none; }
+html.m5win .m5slid::-webkit-slider-runnable-track { height: calc(5 * var(--u)); box-sizing: border-box; background: linear-gradient(#999 0 var(--u), #aaa var(--u) calc(2 * var(--u)), #999 calc(2 * var(--u))); border: var(--u) solid #4a4a4a; border-radius: calc(3 * var(--u)); box-shadow: calc(-1 * var(--u)) 0 0 #a0a0a0, 0 calc(-1 * var(--u)) 0 #a0a0a0, var(--u) 0 0 #dfdfdf, 0 var(--u) 0 #dfdfdf; }
+html.m5win .m5slid::-webkit-slider-thumb { -webkit-appearance: none; width: calc(13 * var(--u)); height: calc(16 * var(--u)); margin-top: calc(-6 * var(--u)); border: 0; background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='13' height='16' shape-rendering='crispEdges'%3E%3Cpath d='M1 0H12V1H13V15H12V16H1V15H0V1H1Z' fill='%23353535'/%3E%3Crect x='1' y='1' width='11' height='14' fill='%23a0a0f9'/%3E%3Crect x='1' y='1' width='10' height='1' fill='%23ccccff'/%3E%3Crect x='1' y='1' width='1' height='13' fill='%23ccccff'/%3E%3Crect x='11' y='2' width='1' height='13' fill='%236060b3'/%3E%3Crect x='2' y='14' width='10' height='1' fill='%236060b3'/%3E%3Cpath d='M3 5h1v7H3zM5 5h1v7H5zM7 5h1v7H7z' fill='%23ccccff'/%3E%3Cpath d='M4 5h1v7H4zM6 5h1v7H6zM8 5h1v7H8z' fill='%235858ac'/%3E%3C/svg%3E") 0 0 / 100% 100%; image-rendering: pixelated; }
+html.m5win .m5slid.pt::-webkit-slider-thumb { width: calc(15 * var(--u)); height: calc(17 * var(--u)); margin-top: calc(-5 * var(--u)); background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='15' height='17' shape-rendering='crispEdges'%3E%3Cpath d='M1 0H14V1H15V10H14V11H13V12H12V13H11V14H10V15H9V16H6V15H5V14H4V13H3V12H2V11H1V10H0V1H1Z' fill='%23353535'/%3E%3Cpath d='M1 1H14V10H13V11H12V12H11V13H10V14H9V15H6V14H5V13H4V12H3V11H2V10H1Z' fill='%23a0a0f9'/%3E%3Crect x='1' y='1' width='12' height='1' fill='%23ccccff'/%3E%3Crect x='1' y='1' width='1' height='9' fill='%23ccccff'/%3E%3Cpath d='M13 2h1v8h-1v1h-1v1h-1v1h-1v1h-1v1H8v-1h1v-1h1v-1h1v-1h1v-1h1z' fill='%236060b3'/%3E%3Cpath d='M4 3h1v7H4zM6 3h1v7H6zM8 3h1v7H8z' fill='%23ccccff'/%3E%3Cpath d='M5 3h1v7H5zM7 3h1v7H7zM9 3h1v7H9z' fill='%235858ac'/%3E%3C/svg%3E"); }
+html.m5win .m5slid::-moz-range-track { height: calc(3 * var(--u)); background: linear-gradient(#999 0 var(--u), #aaa var(--u) calc(2 * var(--u)), #999 calc(2 * var(--u))); border: var(--u) solid #4a4a4a; border-radius: calc(3 * var(--u)); box-shadow: calc(-1 * var(--u)) 0 0 #a0a0a0, 0 calc(-1 * var(--u)) 0 #a0a0a0, var(--u) 0 0 #dfdfdf, 0 var(--u) 0 #dfdfdf; }
+html.m5win .m5slid::-moz-range-thumb { width: calc(13 * var(--u)); height: calc(16 * var(--u)); border: 0; border-radius: 0; background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='13' height='16' shape-rendering='crispEdges'%3E%3Cpath d='M1 0H12V1H13V15H12V16H1V15H0V1H1Z' fill='%23353535'/%3E%3Crect x='1' y='1' width='11' height='14' fill='%23a0a0f9'/%3E%3Crect x='1' y='1' width='10' height='1' fill='%23ccccff'/%3E%3Crect x='1' y='1' width='1' height='13' fill='%23ccccff'/%3E%3Crect x='11' y='2' width='1' height='13' fill='%236060b3'/%3E%3Crect x='2' y='14' width='10' height='1' fill='%236060b3'/%3E%3Cpath d='M3 5h1v7H3zM5 5h1v7H5zM7 5h1v7H7z' fill='%23ccccff'/%3E%3Cpath d='M4 5h1v7H4zM6 5h1v7H6zM8 5h1v7H8z' fill='%235858ac'/%3E%3C/svg%3E") 0 0 / 100% 100%; image-rendering: pixelated; }
+html.m5win .m5slid.pt::-moz-range-thumb { width: calc(15 * var(--u)); height: calc(17 * var(--u)); background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='15' height='17' shape-rendering='crispEdges'%3E%3Cpath d='M1 0H14V1H15V10H14V11H13V12H12V13H11V14H10V15H9V16H6V15H5V14H4V13H3V12H2V11H1V10H0V1H1Z' fill='%23353535'/%3E%3Cpath d='M1 1H14V10H13V11H12V12H11V13H10V14H9V15H6V14H5V13H4V12H3V11H2V10H1Z' fill='%23a0a0f9'/%3E%3Crect x='1' y='1' width='12' height='1' fill='%23ccccff'/%3E%3Crect x='1' y='1' width='1' height='9' fill='%23ccccff'/%3E%3Cpath d='M13 2h1v8h-1v1h-1v1h-1v1h-1v1h-1v1H8v-1h1v-1h1v-1h1v-1h1v-1h1z' fill='%236060b3'/%3E%3Cpath d='M4 3h1v7H4zM6 3h1v7H6zM8 3h1v7H8z' fill='%23ccccff'/%3E%3Cpath d='M5 3h1v7H5zM7 3h1v7H7zM9 3h1v7H9z' fill='%235858ac'/%3E%3C/svg%3E"); }
+/* the Appearance group box (jake3 shot 004, Build Ships): its etched line 7 below the frame's top, 4 above its bottom, 2 in from its right; the title
+   on the top line (the box's own border stays, transparent, so that its panes keep their places) */
+html.m5win .m5grp { margin: 0; padding: 0; border: var(--u) solid transparent; box-shadow: none; border-radius: 0; }
+html.m5win .m5grp::before { content: ''; position: absolute; left: calc(-1 * var(--u)); top: calc(6 * var(--u)); width: calc(100% + var(--u)); height: calc(100% - 8 * var(--u)); box-sizing: border-box; border: var(--u) solid #999; box-shadow: var(--u) var(--u) 0 #fff, inset var(--u) var(--u) 0 #fff; pointer-events: none; }
+html.m5win .m5grp legend { position: absolute; left: calc(8 * var(--u)); top: calc(1 * var(--u)); padding: 0 calc(3 * var(--u)); background: #dddddd; font: bold calc(9 * var(--u)) / 1 "M5 Geneva 9", Geneva, "Lucida Grande", Verdana, sans-serif; }
 html.m5win .m5pile { image-rendering: pixelated; }
 html.m5win .m5chk { display: flex; align-items: center; gap: calc(4 * var(--u)); font: bold calc(9 * var(--u)) / 1 "M5 Geneva 9", Geneva, "Lucida Grande", Verdana, sans-serif; }
 html.m5win .m5chk input { width: calc(12 * var(--u)); height: calc(12 * var(--u)); margin: 0; }
@@ -274,7 +290,7 @@ html.m5win .m5lvpic { width: calc(40 * var(--u)); height: calc(40 * var(--u)); o
 html.m5win .m5pic4900 { background: url("../../../assets/skins/mac5/p4900.png") 0 0 / 100% 100%; }
 html.m5win .m5list .m5big { font-size: calc(12 * var(--u)); }
 /* Group Fleets (PPob 140) */
-html.m5win .m5glist { background: #fff; }
+html.m5win .m5glist { background: #eeeeee; }
 html.m5win .m5grow { position: relative; box-sizing: border-box; border-bottom: var(--u) solid #e0e0e0; font: calc(9 * var(--u)) / calc(11 * var(--u)) "M5 Geneva 9", Geneva, "Lucida Grande", Verdana, sans-serif; user-select: none; }
 html.m5win .m5gh { padding: calc(4 * var(--u)) calc(8 * var(--u)); cursor: default; white-space: nowrap; overflow: hidden; }
 html.m5win .m5gh.on { background: #ccccff; }
@@ -283,6 +299,7 @@ html.m5win .m5gp.on { background: #ccccff; }
 html.m5win .m5gp .shippic { height: calc(30 * var(--u)) !important; pointer-events: none; }
 html.m5win .m5gn { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); min-width: calc(14 * var(--u)); padding: 0 calc(2 * var(--u)); background: #fff; border-radius: calc(3 * var(--u)); text-align: center; font-size: calc(9 * var(--u)); pointer-events: none; }
 html.m5win .m5grp.dim, html.m5win .m5grp.dim .m5t, html.m5win .m5grp.dim legend { color: #999; }
+html.m5win .m5grp.pl > legend { font-weight: normal; }
 html.m5win .m5sub legend { font-weight: normal; }
 /* a finished colony: its income in place of the bar (shot 090) */
 html.m5win .m5budget .m5row.txt .fill { display: none; }
