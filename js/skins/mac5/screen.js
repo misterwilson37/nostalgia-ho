@@ -504,6 +504,67 @@ T.drawStar = (cx, i) => {
   name505(cx, i.s, i.x, i.y, cell, i.sel, i.G, i.ME); // (here with each star, as the page draws them; whether the program draws its names in a later pass is not read)
   return 'all';
 };
+// The fleets at a star (FUN_10090d00, FUN_10090f40, FUN_10091640, FUN_100914b0, the order FUN_1007c6f0), with a cell over 8 only: your own
+// first (your fleet list's order), then each player's you can see, in turn. Satellites in a column at the left of the star, the rest at its
+// right, a row each 14 apart from (centre - cell); at any star but the selected one more than 4 show 3 and "..." (three 2 x 2 marks in the
+// palette's entry 16 on the fourth row). A fleet is its designs' icons, 11 x 11 every 13 (PICT 10000, assets/skins/mac5/sheet10000.png,
+// white transparent): the column the kind (x 802 + 13 x kind), the row the count (more than 1, 10, 30: 13 each); your own from y 1, 60
+// lower when it has orders (fleet +0x7a, read as so) or is a colony ship without colonists, 120 lower when its Weapons are 3 below yours;
+// others' from y 448. The selected fleet at the selected star has its words beside its icons on a white round rect (10) blended at OpColor
+// 30000 (TOC -0x6728): the description (another player's after his name and "'s ", TOC -0x5f88), Geneva 9 in black, italic while new this
+// turn (+0x74), struck through when marked to be dismantled (+0x72). Each satellite row (up to 3) has its orbit, PICT 10000's 62 x 40 arc
+// at (576, 465 + 42 x row), its back half drawn before the planet and its front half (x + 64) after, at (centre - cell - 8, centre - cell).
+const SHEET = new Image(); SHEET.src = 'assets/skins/mac5/sheet10000.png';
+SHEET.onload = () => { const a = A(); if (a && a.G && mapOn()) try { a.draw(); } catch (e) {} };
+function fleetsHere(a, s) {
+  const g = a.G, ME = a.ME, vis = a.visibleTo ? a.visibleTo(s.id) : false;
+  const L = g.fleets.filter(f => f.star === s.id && f.to == null && Object.values(f.ships || {}).some(n => n > 0) && (f.owner === ME || vis));
+  return L.filter(f => f.owner === ME).concat(L.filter(f => f.owner !== ME).sort((p1, p2) => p1.owner - p2.owner));
+}
+function ringsAt(cx, a, s, x, y, cell, front) {
+  if (!SHEET.complete || !SHEET.width) return;
+  const n = Math.min(3, fleetsHere(a, s).filter(f => f.sat).length);
+  for (let r = 0; r < n; r++) cx.drawImage(SHEET, 576 + (front ? 64 : 0), 465 + 42 * r, 62, 40, Math.round(x) - cell - 8, Math.round(y) - cell, 62, 40);
+}
+const prevDrawStar2 = T.drawStar;
+T.drawStar = (cx, i) => { if (mapOn() && cellOf(i.view.s) > 8) ringsAt(cx, A(), i.s, i.x, i.y, cellOf(i.view.s), false); return prevDrawStar2 ? prevDrawStar2(cx, i) : false; };
+T.drawFleets = (cx, info) => {
+  if (!mapOn()) return null;
+  const a = A(), g = a.G, cell = cellOf(info.view.s), boxes = [];
+  if (cell <= 8) return boxes; // (FUN_10090d00: no fleets at the far zooms)
+  const X = Math.round(info.x), Y = Math.round(info.y), me = g.players[info.ME], all = fleetsHere(a, info.s);
+  ringsAt(cx, a, info.s, X, Y, cell, true);
+  for (const side of [true, false]) {
+    let L = all.filter(f => !!f.sat === side), more = false;
+    if (!info.sel && L.length > 4) { L = L.slice(0, 3); more = true; }
+    L.forEach((f, r) => {
+      const mine = f.owner === info.ME, ids = Object.keys(f.ships).filter(k => f.ships[k] > 0), n = ids.length, top = Y - cell + 14 * r - 2;
+      const selF = info.sel && f.id === info.selFleet;
+      let words = '';
+      if (selF) { words = desc505(g, f); if (!mine) words = g.players[f.owner].name + '’s ' + words; }
+      cx.save(); cx.font = (f.newThisTurn ? 'italic ' : '') + NAME_FONT; const tw = words ? Math.round(cx.measureText(words).width) : 0;
+      const left = side ? X - cell - n * 13 - tw - 4 : X + cell, right = side ? X - cell : X + cell + n * 13 + tw + 4;
+      if (selF) { cx.fillStyle = 'rgba(255,255,255,' + (30000 / 65535).toFixed(3) + ')'; cx.beginPath(); cx.roundRect(left, top, right - left, 13, 5); cx.fill(); }
+      // the icons (FUN_10091640): from the left edge going right, or (satellites) from the right edge going left
+      ids.forEach((k, j) => {
+        const d = H().getDesign(g, f.owner, +k), cnt = f.ships[k], T0 = d && H().TYPES[d.type]; if (!T0) return;
+        let sy = (cnt > 1 ? 13 : 0) + (cnt > 10 ? 13 : 0) + (cnt > 30 ? 13 : 0);
+        if (mine) { sy += 1; if (f.dest != null || (d.type === 'colony' && !(f.colonists > 0))) sy += 60; if ((d.W || 0) + 3 < ((me.tech || {}).weapons || 0)) sy += 120; } else sy += 448;
+        const dx = side ? right - 12 - 13 * j : left + 1 + 13 * j;
+        if (SHEET.complete && SHEET.width) cx.drawImage(SHEET, 802 + 13 * T0.dot, sy, 11, 11, dx, top + 1, 11, 11);
+      });
+      if (words) {
+        const tx = side ? left + 4 : left + n * 13 - 1 + 4, base = top + 13 - 3;
+        cx.fillStyle = '#000'; cx.textAlign = 'left'; cx.textBaseline = 'alphabetic'; cx.fillText(words, tx, base);
+        if (f.scrap301) cx.fillRect(tx, base - 3, tw - 1 + 1, 1);
+      }
+      cx.restore();
+      boxes.push({ x: side ? right - n * 13 : left, y: top, w: n * 13, h: 13, f: f.id, star: info.s.id, mine, sat: !!f.sat });
+    });
+    if (more) { cx.fillStyle = 'rgb(31,183,212)'; const t = Y - cell + 14 * 3, x0 = side ? X - cell - 9 : X + cell + 2; for (let m = 0; m < 3; m++) cx.fillRect(x0 + 3 * m, t, 2, 2); }
+  }
+  return boxes;
+};
 // the selection ring (FUN_1008f300): frame (n mod 8) of the eight 82 x 82 rings at (84 n, 590) in PICT 10000
 // (assets/skins/mac5/ring.png), drawn in transparent mode 23 pixels outside the 40-pixel picture; n steps with the map's idle
 // animation (the view's +0x1e8). Its rate is the machine's; the remake steps six a second.

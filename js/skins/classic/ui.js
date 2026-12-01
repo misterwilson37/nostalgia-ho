@@ -929,6 +929,9 @@ function drawMarkers(f, dx, dy, w, dir) {
 function drawDots(s, x, y, ps) {
   const here = G.fleets.filter(f => f.star === s.id && f.to == null && (f.owner === ME || visibleTo(s.id)));
   if (!here.length) return;
+  // (T.drawFleets(cx, info): a skin draws the fleets at a star itself, labels and all, and returns their hit boxes ({ x, y, w, h, f, star, mine, sat }):
+  // 5.0.5's FUN_10090f40 in the mac5 skin; null: the page draws them)
+  if (T.drawFleets) { const boxes = T.drawFleets(cx, { s, x, y, ps, here, ME, sel: UI.sel === s.id, selFleet: UI.selFleet, view: UI.view }); if (boxes) { for (const b of boxes) UI.dots.push(b); return; } }
   if (T.dotLayout) return drawDotsApp(s, x, y, here);
   const w = Math.max(13, Math.min(18, ps * 0.36));
   let ri = 0, li = 0;
@@ -7042,7 +7045,7 @@ window.addEventListener('DOMContentLoaded', () => {
     openBuild, openSplit, openOrganize, organizeStyle, openPlayers, openCompare, openSkills, openScrapTypes, openBattle, lastBattles, battleName, openReports, openAbout, openHelp,
     openRadicalHand, showRank, openWinWindows, openYouWon, openYouLost, // (the originals' own windows, for the tests)
     quitToTitle, evacuateClick, evacuateHere, evacuateLabel, evacuateShown, // (the iOS skin's evacuate button beside the selected colony's bar)
-    newGameDialog, titleScreen, hideTitle, continueChecked, importGame, exportGame, doEndTurn, flipBarScale, marksScrap, scrapWords, toggleScrapFleet,
+    newGameDialog, titleScreen, hideTitle, continueChecked, importGame, exportGame, visibleTo, doEndTurn, flipBarScale, marksScrap, scrapWords, toggleScrapFleet,
     verOpts, modern, wheelRows, wheelList, wheelBox, hotSeat, openGameText, Prefs, savePrefs, switchPlayers, forceEndTurn, openBattleList, openFixSpending, lastBattles, playOneTurn, showMessages,
     // (and the windows tools/ui-lang-audit.js opens in every skin and language)
     openPrefs, openAccount, openHall, hasHall, openMasterList, openRanks, profile, rankOf, // (profile, rankOf: the rank window a skin draws itself)
