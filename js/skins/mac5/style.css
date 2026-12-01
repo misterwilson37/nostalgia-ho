@@ -18,14 +18,15 @@ html.m5win { --u: calc(var(--m5) * 1px); }
 html.m5win body { background: #565685; overflow: hidden; }
 html.m5win #app { position: fixed; inset: 0; background: #565685; }
 /* the menu bar: Mac OS 9's, 20 high (shot 008) */
-html.m5win #menubar { position: fixed; left: 0; top: 0; right: 0; height: calc(19 * var(--u)); border-bottom: var(--u) solid #000;
-  background: linear-gradient(#f4f4f4, #dcdcdc); padding: 0 0 0 calc(10 * var(--u)); display: flex; align-items: center; gap: 0;
+/* (Mac OS 9's bar, shot 015: a white top row, #ddd, two shading rows, the black rule at row 19) */
+html.m5win #menubar { position: fixed; left: 0; top: 0; right: 0; height: calc(20 * var(--u)); box-sizing: border-box; border-bottom: var(--u) solid #000;
+  background: linear-gradient(#fafafa 0 var(--u), #dddddd var(--u) calc(100% - 2 * var(--u)), #d4d4d4 calc(100% - 2 * var(--u)) calc(100% - var(--u)), #8e8e8e calc(100% - var(--u))); padding: 0 0 0 calc(10 * var(--u)); display: flex; align-items: center; gap: 0;
   font: bold calc(12 * var(--u)) / 1 Charcoal, "Charcoal Stand-in", Chicago, "Lucida Grande", Geneva, sans-serif; }
 html.m5win #menubar .mbtn { height: calc(19 * var(--u)); padding: 0 calc(8 * var(--u)); font: inherit; background: none; border: 0; color: #000; }
 html.m5win #menubar .mbtn[aria-expanded="true"] { background: #3d3dc8; color: #fff; }
 /* (the Ho! menu stands in the Apple menu's place, as in the other Mac skins: Jake, 20 Nov) */
 html.m5win #menubar .mbtn.logo { padding: 0 calc(8 * var(--u)); }
-html.m5win #menubar .dropdown { top: calc(19 * var(--u)); min-width: calc(160 * var(--u)); background: #dddddd; border: var(--u) solid #444; box-shadow: calc(2 * var(--u)) calc(2 * var(--u)) calc(3 * var(--u)) rgba(0,0,0,.45);
+html.m5win #menubar .dropdown { top: calc(20 * var(--u)); min-width: calc(160 * var(--u)); background: #dddddd; border: var(--u) solid #444; box-shadow: calc(2 * var(--u)) calc(2 * var(--u)) calc(3 * var(--u)) rgba(0,0,0,.45);
   padding: calc(2 * var(--u)) 0; font: bold calc(12 * var(--u)) / 1 Charcoal, "Charcoal Stand-in", Chicago, "Lucida Grande", Geneva, sans-serif; }
 html.m5win #menubar .dropdown button[role=menuitem] { display: flex; justify-content: space-between; gap: calc(24 * var(--u)); width: 100%; height: calc(16 * var(--u)); padding: 0 calc(14 * var(--u)) 0 calc(20 * var(--u));
   background: none; border: 0; text-align: left; font: inherit; color: #000; white-space: nowrap; }
@@ -579,3 +580,15 @@ html.m5win .m5prow .m5pact.frown { display: block; background-position: calc(-21
 html.m5win .m5prow .face.m5pic.veil::after { content: ''; position: absolute; inset: 0; background: repeating-conic-gradient(#fff 0 25%, transparent 0 50%) 0 0 / calc(2 * var(--u)) calc(2 * var(--u)); }
 /* dialogs in the alert position (placeAlert sets the margin): from the top, centred across */
 html.m5win .scrim { place-items: start center; padding-top: 0; }
+
+/* the bar's right end (Mac OS 9's, shot 015): the time, right-aligned 6 before a 2-pixel groove, then the application menu (the
+   program's icon, generic in the shots, and its name) to the bar's end; the screen's top corners rounded black (5) */
+html.m5win #menubar .m5mbr { margin-left: auto; display: flex; align-items: center; height: calc(19 * var(--u)); pointer-events: none; }
+html.m5win #menubar .m5mbr .m5tm { padding: 0 calc(6 * var(--u)) 0 calc(8 * var(--u)); text-align: right; }
+html.m5win #menubar .m5mbr .m5gv { width: calc(2 * var(--u)); align-self: stretch; margin: var(--u) 0 calc(2 * var(--u)); background: linear-gradient(90deg, #aaaaaa 0 var(--u), #d4d4d4 var(--u)); }
+html.m5win #menubar .m5mbr .m5ap { display: flex; align-items: center; gap: calc(6 * var(--u)); padding: 0 calc(21 * var(--u)) 0 calc(8 * var(--u)); }
+html.m5win #menubar .m5mbr .m5ic { width: calc(16 * var(--u)); height: calc(16 * var(--u)); image-rendering: pixelated;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' shape-rendering='crispEdges'%3E%3Cpath d='M8 1L15 8L8 15L1 8Z' fill='%23f0f0f0' stroke='%23444'/%3E%3Cpath d='M5 9h1v-1h1v-1h1v-1h1v-1h1v-1h1v-1h1v1h1v1h-1v1h-1v1h-1v1h-1v1h-1v1h-1v1h-2z' fill='%23d8b878' stroke='%23553'/%3E%3Cpath d='M12 2h1v1h1v1h-1v-1h-1z' fill='%23c03030'/%3E%3C/svg%3E") 0 0 / 100% 100%; }
+html.m5win #menubar::before, html.m5win #menubar::after { content: ''; position: absolute; top: 0; width: calc(6 * var(--u)); height: calc(6 * var(--u)); pointer-events: none; }
+html.m5win #menubar::before { left: 0; background: radial-gradient(circle at 100% 100%, transparent calc(5.5 * var(--u)), #000 calc(6 * var(--u))); }
+html.m5win #menubar::after { right: 0; background: radial-gradient(circle at 0 100%, transparent calc(5.5 * var(--u)), #000 calc(6 * var(--u))); }

@@ -808,9 +808,20 @@ function scrollBar(vertical) {
   });
   return b;
 }
+// The bar's right end (Mac OS 9's, shot 015): the time as the Date & Time control panel shows it, "3:28 PM", and the application menu
+// (the front program's icon and name). Not the game's: the system's, as the captures show it; nothing to click.
+function menuRight() {
+  const mb = document.getElementById('menubar'); if (!mb) return;
+  let r = mb.querySelector('.m5mbr');
+  if (!r) { r = document.createElement('div'); r.className = 'm5mbr'; r.setAttribute('aria-hidden', 'true'); r.innerHTML = '<span class="m5tm" translate="no"></span><i class="m5gv"></i><span class="m5ap"><i class="m5ic"></i><span translate="no">Spaceward Ho!</span></span>'; mb.append(r); }
+  const d = new Date(), h = d.getHours(), t = (h % 12 || 12) + ':' + String(d.getMinutes()).padStart(2, '0') + (h < 12 ? ' AM' : ' PM');
+  const tm = r.querySelector('.m5tm'); if (tm.textContent !== t) tm.textContent = t;
+}
+setInterval(() => { if (de.classList.contains('m5win')) menuRight(); }, 10000);
 const prevAfterDrawSB = T.afterDraw;
 T.afterDraw = () => {
   if (prevAfterDrawSB) prevAfterDrawSB();
+  if (mapOn()) menuRight();
   const wrap = document.getElementById('mapwrap'); if (!wrap) return;
   if (!mapOn()) { wrap.querySelectorAll('.m5sb, .m5corner').forEach(x => x.remove()); SB.h = SB.v = null; return; }
   if (!SB.h || !SB.h.isConnected) { SB.h = scrollBar(false); SB.v = scrollBar(true); const c = document.createElement('i'); c.className = 'm5corner'; wrap.append(SB.h, SB.v, c); }
