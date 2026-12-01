@@ -492,3 +492,14 @@ html.m5win .m5prow .face.m5pic { display: inline-block; position: relative; flex
 html.m5win .m5prow .m5picx { position: absolute; inset: 0; background: url("../../../assets/skins/mac5/players.png") 0 calc(-357 * var(--u)) / calc(42 * var(--u)) calc(399 * var(--u)) no-repeat; image-rendering: pixelated; }
 /* (FUN_100a59f4: the tick at x 2 on the row's line 14, the icon at (8, 0), the name at 30 on line 14; rows 24 apart) */
 html.m5win .m5prow:has(.m5pic) .ck { width: calc(8 * var(--u)); padding-left: calc(2 * var(--u)); box-sizing: border-box; text-align: left; overflow: visible; }
+/* How Many? (PPob 155): its title bar shown (proc 1 with a title, jake3 shot 012) */
+html.m5win .win.m5hmwin > .wtitle { display: flex !important; }
+html.m5win .m5hmnum { text-align: left; font-size: calc(12 * var(--u)); }
+html.m5win .m5hmsl { margin: 0; accent-color: #9999ff; }
+html.m5win .m5hmlab { text-align: center; font: bold calc(9 * var(--u)) / 1 "M5 Geneva 9", Geneva, "Lucida Grande", Verdana, sans-serif; }
+/* (the slider as Platinum draws it, jake3 shot 012: a thin groove, the lavender thumb pointing down, a tick under each end) */
+html.m5win .m5hmsl { -webkit-appearance: none; appearance: none; height: calc(20 * var(--u)); background: linear-gradient(transparent calc(7 * var(--u)), #777 calc(7 * var(--u)), #777 calc(8 * var(--u)), #fff calc(8 * var(--u)), #fff calc(10 * var(--u)), #bbb calc(10 * var(--u)), #bbb calc(11 * var(--u)), transparent calc(11 * var(--u))), linear-gradient(#000, #000) calc(5 * var(--u)) calc(17 * var(--u)) / var(--u) calc(2 * var(--u)) no-repeat, linear-gradient(#000, #000) calc(94 * var(--u)) calc(17 * var(--u)) / var(--u) calc(2 * var(--u)) no-repeat; border: 0; outline: 0; }
+html.m5win .m5hmsl::-webkit-slider-runnable-track { background: none; height: calc(20 * var(--u)); }
+html.m5win .m5hmsl::-webkit-slider-thumb { -webkit-appearance: none; width: calc(11 * var(--u)); height: calc(16 * var(--u)); background: #ccf; border: var(--u) solid #000; clip-path: polygon(0 0, 100% 0, 100% 65%, 50% 100%, 0 65%); }
+html.m5win .m5hmsl::-moz-range-thumb { width: calc(11 * var(--u)); height: calc(16 * var(--u)); background: #ccf; border: var(--u) solid #000; border-radius: 0; clip-path: polygon(0 0, 100% 0, 100% 65%, 50% 100%, 0 65%); }
+html.m5win .m5field::selection, html.m5win input::selection { background: #ccccff; color: #000; } /* (Mac OS 9's highlight colour in the captures: lavender) */

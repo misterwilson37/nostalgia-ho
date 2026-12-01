@@ -1005,10 +1005,7 @@ function groupWindow(sid) {
     else { const i = W.order.indexOf(toKey); W.order[i] = 'f' + nf.id; } // (an Empty Fleet row becomes the new fleet: shots 090-091)
     W.sel = { key: to ? toKey : 'f' + nf.id, did }; a.save(); a.renderPanel(); a.draw(); render();
   };
-  const howMany = (max, go) => {
-    // PPob 155 "How Many?": "How many ships would you like to move?"
-    const v = window.prompt(TL('How many ships would you like to move?'), String(max)); if (v == null) return; const n = parseInt(v, 10); if (n > 0) go(Math.min(max, n));
-  };
+  const howMany = (max, go) => howMany505(max, go);
   let drag = null;
   const render = () => {
     list.innerHTML = '';
@@ -1259,6 +1256,31 @@ T.alert = (kind, text, yes) => {
   w.addEventListener('keydown', (e) => { if (e.key === 'Enter') { e.preventDefault(); e.stopPropagation(); ok.click(); } });
   return true;
 };
+
+// ---------- How Many? (PPob 155; FUN_100a8780, Group Fleets' drop with Option; jake3 shots 012-013) ----------
+// 300 x 163, titled "How Many?", over Group Fleets: "How many ships would you like to move?" (14, 13); the field 'nums' (125, 41, 50 x 24,
+// 5 characters) and the slider 'move' (100, 70, 100 x 20, 0 to the pile's count, two ticks), "0" (99, 94) and the count 'maxs' (174, 94)
+// under its ends (Txtr 133, Geneva 9 bold centred); Cancel (123, 124), OK (209, 124, the default). Both start at 1; typing sets the slider
+// (message 1234), the slider sets the field. OK moves the slider's number (0: none); Cancel none.
+function howMany505(max, go) {
+  const a = A();
+  const body = elx('div', 'm5build m5hm'); body.style.width = U(300); body.style.height = U(163);
+  const fld = at(document.createElement('input'), 125, 41, 50, 24); fld.className = 'm5field m5hmnum'; fld.maxLength = 5; fld.inputMode = 'numeric'; fld.value = '1'; fld.setAttribute('aria-label', TL('How many ships would you like to move?'));
+  const sl = at(document.createElement('input'), 100, 70, 100, 20); sl.type = 'range'; sl.min = 0; sl.max = max; sl.step = 1; sl.value = 1; sl.className = 'm5hmsl'; sl.setAttribute('aria-label', TL('How many ships would you like to move?'));
+  const lab = (t, x) => at(elx('span', 'm5hmlab', t), x, 94, 30, 14);
+  const no = at(elx('button', 'm5btn', TL('Cancel')), 123, 124, 69, 20), ok = at(elx('button', 'm5btn def', TL('OK')), 209, 124, 69, 20); no.type = ok.type = 'button';
+  fld.addEventListener('input', () => { const v = parseInt(fld.value, 10); sl.value = isNaN(v) ? 0 : Math.max(0, Math.min(max, v)); });
+  sl.addEventListener('input', () => { fld.value = String(sl.value); });
+  body.append(at(elx('span', 'm5boxtxt', TL('How many ships would you like to move?')), 14, 13, 266, 17), fld, sl, lab('0', 99), lab(String(max), 174), no, ok);
+  const win = elx('div', 'win m5dlg m5boxwin m5hmwin'); win.setAttribute('role', 'dialog'); win.setAttribute('aria-modal', 'true');
+  const ttl = elx('div', 'wtitle'); ttl.append(elx('span', null, TL('How Many?'))); const wb = elx('div', 'wbody'); wb.append(body); win.append(ttl, wb);
+  const back = elx('div', 'scrim m5boxscrim'); back.append(win);
+  const done = (n) => { window.removeEventListener('keydown', key, true); back.remove(); if (n > 0) go(n); };
+  no.addEventListener('click', () => done(0)); ok.addEventListener('click', () => done(+sl.value | 0));
+  const key = (e) => { if (e.key === 'Enter') { e.preventDefault(); e.stopImmediatePropagation(); ok.click(); } else if (e.key === 'Escape') { e.preventDefault(); e.stopImmediatePropagation(); no.click(); } };
+  window.addEventListener('keydown', key, true);
+  document.body.append(back); fld.focus(); fld.select();
+}
 
 // ---------- Armageddon (PPob 152; shots 158-160) ----------
 // Galaxy > Armageddon… opens the device: its words (10, 10), PICT 9401 (off, shot 158) or 9400 (on: the eyes lit, shot 159) at (24, 89),

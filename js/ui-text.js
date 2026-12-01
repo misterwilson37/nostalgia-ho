@@ -457,6 +457,7 @@ root.HOUI.add([
 ['Battle Attitude', 'Attitude au combat', 'Kampfhaltung', 'Savaş Tutumu', 'Actitud en combate'],
 ['Num. Built:', 'Nb construits :', 'Anz. gebaut:', 'Yapılan Sayı:', 'N.º construidas:'],
 ['# Existing:', 'Nb existants :', 'Anz. vorhanden:', 'Mevcut:', 'N.º existentes:'],
+['How Many?', 'Combien ?', 'Wie viele?', 'Kaç tane?', '¿Cuántas?'],
 ['How many ships would you like to move?', 'Combien de vaisseaux voulez-vous déplacer ?', 'Wie viele Schiffe wollen Sie bewegen?', 'Kaç gemi taşımak istiyorsunuz?', '¿Cuántas naves desea mover?'],
 ['n/a', 's.o.', 'k. A.', 'yok', 'n/d'],
 ['one', 'un', 'ein', 'bir', 'un'],
