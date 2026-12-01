@@ -174,6 +174,7 @@ Jake can't find the ships' fuel and population.
 - Android/iOS show them on the map: tapping a fleet gives its label with "Fuel: n" (Android 181218: "1 Col
   (2/2) Fuel: 6", "1 Sco (1/1) Fuel: 6").
 - Jake (20 Nov): List All Fleets is "too far away from useful"; he likes the modern-conveniences label.
+- **Done 1 Dec in the mac5 skin:** with modern conveniences, the selected fleet's label on the map (5.0.5's own, FUN_10090f40) adds "Fuel: %d/%d" and, with colonists, "Colonists: %d" (js/ui-text.js, five languages).
 - Remake: add the fuel (and colonists) line to the classic skin's fleet label **under modern conveniences**,
   in iOS's wording, `MODERN_TEXT` in five languages. Not a patch item (the original's data is right, only
   hidden).

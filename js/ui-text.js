@@ -458,6 +458,8 @@ root.HOUI.add([
 ['Num. Built:', 'Nb construits :', 'Anz. gebaut:', 'Yapılan Sayı:', 'N.º construidas:'],
 ['# Existing:', 'Nb existants :', 'Anz. vorhanden:', 'Mevcut:', 'N.º existentes:'],
 ['How Many?', 'Combien ?', 'Wie viele?', 'Kaç tane?', '¿Cuántas?'],
+['Fuel: %d/%d', 'Carburant : %d/%d', 'Treibstoff: %d/%d', 'Yakıt: %d/%d', 'Combustible: %d/%d'],
+['Colonists: %d', 'Colons : %d', 'Kolonisten: %d', 'Koloniciler: %d', 'Colonos: %d'],
 ['How many ships would you like to move?', 'Combien de vaisseaux voulez-vous déplacer ?', 'Wie viele Schiffe wollen Sie bewegen?', 'Kaç gemi taşımak istiyorsunuz?', '¿Cuántas naves desea mover?'],
 ['n/a', 's.o.', 'k. A.', 'yok', 'n/d'],
 ['one', 'un', 'ein', 'bir', 'un'],

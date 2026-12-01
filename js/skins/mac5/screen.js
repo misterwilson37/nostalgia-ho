@@ -542,6 +542,8 @@ T.drawFleets = (cx, info) => {
       const selF = info.sel && f.id === info.selFleet;
       let words = '';
       if (selF) { words = desc505(g, f); if (!mine) words = g.players[f.owner].name + '’s ' + words; }
+      // (modern conveniences, Jake's M5 request: your own fleet's fuel, and its colonists, after its words, as the phone versions show them)
+      if (selF && mine && !f.sat && g.opts && g.opts.modern) { words += '  ' + TL('Fuel: %d/%d').replace('%d', Math.floor(f.fuel)).replace('%d', H().fleetMaxRange(g, f)); if (f.colonists > 0) words += '  ' + TL('Colonists: %d').replace('%d', f.colonists); }
       cx.save(); cx.font = (f.newThisTurn ? 'italic ' : '') + NAME_FONT; const tw = words ? Math.round(cx.measureText(words).width) : 0;
       const left = side ? X - cell - n * 13 - tw - 4 : X + cell, right = side ? X - cell : X + cell + n * 13 + tw + 4;
       if (selF) { cx.fillStyle = 'rgba(255,255,255,' + (30000 / 65535).toFixed(3) + ')'; cx.beginPath(); cx.roundRect(left, top, right - left, 13, 5); cx.fill(); }
