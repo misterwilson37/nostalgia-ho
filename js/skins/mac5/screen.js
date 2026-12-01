@@ -547,6 +547,36 @@ function ringsAt(cx, a, s, x, y, cell, front) {
 }
 const prevDrawStar2 = T.drawStar;
 T.drawStar = (cx, i) => { if (mapOn() && cellOf(i.view.s) > 8) ringsAt(cx, A(), i.s, i.x, i.y, cellOf(i.view.s), false); return prevDrawStar2 ? prevDrawStar2(cx, i) : false; };
+// A star going nova at the near zooms (FUN_1008f470, a cell of 9 or more): while its nova count (star +0x14) runs, a 64 x 64 picture from
+// PICT 10000, centred, in transparent mode: (609, 84), then 65 right once the count passes 70 and 65 lower once it passes 90 (the red star
+// swelling); gone supernova (FUN_1008c180), a dot of the cell's size in palette entry 0, black. The explosion (FUN_10092f10 starts it, at a
+// cell over 15, for the stars whose +0x14 holds the value given; the map's idle routine FUN_10093d00 steps it every 6 ticks): PICT 5000 + the
+// frame, 80 x 80, centred, white left out (assets/skins/mac5/nova5000.png), 20 frames, then the stars are marked gone. Its caller is a
+// virtual not traced: the remake starts it with the "has just gone supernova" report (and Armageddon's), the value being that turn's year,
+// which is what the stars blown up that turn hold; play goes on meanwhile, as the idle routine's would.
+const NOVA = { val: 0, f: 0, timer: null }, NOVAIMG = new Image(); NOVAIMG.src = 'assets/skins/mac5/nova5000.png';
+const prevDrawStar3 = T.drawStar;
+T.drawStar = (cx, i) => {
+  const cell = cellOf(i.view.s), n = i.s.nova || 0;
+  if (!mapOn() || cell < 9 || !n) return prevDrawStar3 ? prevDrawStar3(cx, i) : false;
+  const x = Math.round(i.x), y = Math.round(i.y);
+  if (NOVA.val && n === NOVA.val && NOVAIMG.complete && NOVAIMG.width) { cx.drawImage(NOVAIMG, NOVA.f * 80, 0, 80, 80, x - 40, y - 40, 80, 80); return 'all'; }
+  if (n > 209) return 'all'; // (black on the black sky)
+  if (SHEET.complete && SHEET.width) { const sx = n > 70 ? 674 : 609, sy = n > 90 ? 149 : 84; cx.drawImage(SHEET, sx, sy, 64, 64, x - 32, y - 32, 64, 64); }
+  return 'all';
+};
+function novaGo(val) {
+  if (NOVA.timer) clearInterval(NOVA.timer);
+  if (cellOf(A().UI.view.s) <= 15) return;
+  NOVA.val = val; NOVA.f = 0;
+  NOVA.timer = setInterval(() => { NOVA.f++; if (NOVA.f > 19) { clearInterval(NOVA.timer); NOVA.timer = null; NOVA.val = 0; } try { A().draw(); } catch (e) {} }, 100);
+  A().draw();
+}
+const prevBeforeCard = T.beforeCard;
+T.beforeCard = (m, again) => {
+  if (mapOn() && /has just gone supernova|caused half of the stars to supernova/.test(String(m.text || ''))) { const g = A().G; if (g.stars.some(s => s.nova === g.year)) novaGo(g.year); }
+  return prevBeforeCard ? prevBeforeCard(m, again) : false;
+};
 T.drawFleets = (cx, info) => {
   if (!mapOn()) return null;
   const a = A(), g = a.G, cell = cellOf(info.view.s), boxes = [];
@@ -718,9 +748,9 @@ T.fleetPaths = (cx, i) => {
   const a = A(), cell = cellOf(i.view.s), W = cx.canvas.width, Hh = cx.canvas.height;
   if (cell > 4) for (const s of i.G.stars) { const x = i.sx(s.x), y = i.sy(s.y); if (x < -80 || y < -40 || x > W + 80 || y > Hh + 40) continue; name505(cx, s, x, y, cell, a.UI.sel === s.id, i.G, i.ME); }
 };
-// the selection ring (FUN_1008f300): frame (n mod 8) of the eight 82 x 82 rings at (84 n, 590) in PICT 10000
-// (assets/skins/mac5/ring.png), drawn in transparent mode 23 pixels outside the 40-pixel picture; n steps with the map's idle
-// animation (the view's +0x1e8). Its rate is the machine's; the remake steps six a second.
+// the selection ring (FUN_1008f300): frame n of the eight 82 x 82 rings at (84 n, 590) in PICT 10000 (assets/skins/mac5/ring.png),
+// drawn in transparent mode 23 pixels outside the 40-pixel picture; n is the view's +0x1e8, which the map's idle routine (FUN_10093d00)
+// sets every 6 ticks from its count mod 14: 0 to 7, then back 6 to 1.
 const RING_IMG = new Image(); RING_IMG.src = 'assets/skins/mac5/ring.png';
 // (transparent mode leaves the sheet's black out: the frames' near-black is made see-through, each pixel's alpha its brightest channel)
 let RING = { complete: false, width: 0 };
@@ -737,9 +767,10 @@ T.mapUnder = (cx, i) => {
   const a = A(), sid = a.UI.sel; if (sid == null || cellOf(i.view.s) < 9 || !RING.complete || !RING.width) return;
   const st = i.G.stars[sid], x = Math.round(i.sx(st.x)), y = Math.round(i.sy(st.y));
   cx.save(); cx.imageSmoothingEnabled = false;
-  cx.drawImage(RING, (SEL.n % 8) * 82, 0, 82, 82, x - 20 - 23 + 2, y - 20 - 23 + 2, 82, 82);
+  const fr = SEL.n % 14 < 8 ? SEL.n % 14 : 14 - SEL.n % 14; // (FUN_10093d00: the count mod 14, 0-7 then back 6-1)
+  cx.drawImage(RING, fr * 82, 0, 82, 82, x - 20 - 23 + 2, y - 20 - 23 + 2, 82, 82);
   cx.restore();
-  if (!SEL.timer) SEL.timer = setInterval(() => { if (!mapOn() || document.hidden) return; SEL.n = (SEL.n + 1) % 8; A().draw(); }, 1000 / 6);
+  if (!SEL.timer) SEL.timer = setInterval(() => { if (!mapOn() || document.hidden) return; SEL.n = (SEL.n + 1) % 14; A().draw(); }, 100); // (every 6 ticks)
 };
 // The Planet Info Box (FUN_10092300; Window > Hide Planet Info Box, ⌘I): with a cell over 8, under the selected star's picture, 101 x 75
 // (120 x 75 for a colony of yours with its terraform / mine gauge), its backdrop PICT 10000 (109, 246)-(210, 321) or (473, 163)-(593, 238)
