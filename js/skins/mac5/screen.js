@@ -1262,12 +1262,22 @@ let BSKIP = null;
 const BURST = new Image(); BURST.src = 'assets/skins/mac5/burst.png';
 const HITS = new Map();
 // The flight (FUN_100aec20): the bar moves in five steps of a fifth of the way, each a segment from where it was to where it is, five pixels
-// thick (the lines at y - 2 .. y + 2 in three shades the code builds from HSV, not read: the two sampled from shots 035-043 stand in), the segment before erased; each step waits until TickCount +
+// thick (the lines at y - 2 .. y + 2 in three shades: barColours), the segment before erased; each step waits until TickCount +
 // Preferences' Battle Replay Speed / 10 (20 by default: 2 ticks, 1/30 s); then it is erased and the burst drawn (T.battleShot, below).
-const barSeg = (x, x1, y1, x2, y2) => { x.save(); x.lineCap = 'butt';
-  x.strokeStyle = '#7a3a08'; x.lineWidth = 5; x.beginPath(); x.moveTo(x1, y1); x.lineTo(x2, y2); x.stroke();
-  x.strokeStyle = '#e0801c'; x.lineWidth = 3; x.beginPath(); x.moveTo(x1, y1); x.lineTo(x2, y2); x.stroke();
+// The bar's three colours (FUN_100aec20's HSV2RGB): the shooter group's Weapons W (group +0xc; hue (W - 1) x 4000 of 65,536, full saturation):
+// the centre line at that hue at full value, the lines a pixel off at hue + 7,500 and value 45,000, the outer ones at hue + 15,000 and value
+// 25,000 (shot 035, a Weapons-1 Scout's bar: centre (216, 56, 33), the next lines (161, 105, 35), the outer (72, 87, 22): red, orange, olive as
+// the code gives them). A planet's: the level its shot has (rec.pw).
+const hsv = (h, v) => { const H6 = ((h % 65536) + 65536) % 65536 / 65536 * 6, i = Math.floor(H6), f = H6 - i, V = v / 65535 * 255, q = V * (1 - f), t = V * f;
+  const [r, g, b] = [[V, t, 0], [q, V, 0], [0, V, t], [0, q, V], [t, 0, V], [V, 0, q]][i % 6]; return `rgb(${Math.round(r)},${Math.round(g)},${Math.round(b)})`; };
+const barColours = (W) => { const h = ((Math.max(1, W | 0) - 1) * 4000) % 65535; return [hsv(h, 65535), hsv(h + 7500, 45000), hsv(h + 15000, 25000)]; };
+const barSeg = (x, x1, y1, x2, y2, C) => { x.save(); x.lineCap = 'butt';
+  x.strokeStyle = C[2]; x.lineWidth = 5; x.beginPath(); x.moveTo(x1, y1); x.lineTo(x2, y2); x.stroke();
+  x.strokeStyle = C[1]; x.lineWidth = 3; x.beginPath(); x.moveTo(x1, y1); x.lineTo(x2, y2); x.stroke();
+  x.strokeStyle = C[0]; x.lineWidth = 1; x.beginPath(); x.moveTo(x1, y1); x.lineTo(x2, y2); x.stroke();
   x.restore(); };
+const shooterW = (b, si) => { const a = A(), g = a.G; if (si == null || si < 0) return b && b.pw != null ? b.pw : 2; // (a planet: its shot's level, rec.pw)
+  const u = b && b.start && b.start[si]; const d = u && H().getDesign(g, u.o, u.did); return d ? d.W : 2; };
 let FLY = false;
 T.battleFlight = (x, shots, draw, then, VB) => {
   if (!M5ON() || !shots.length) return false;
@@ -1276,7 +1286,7 @@ T.battleFlight = (x, shots, draw, then, VB) => {
   const frame = () => {
     FLY = true; draw([]); FLY = false;
     if (k >= 5) { then(); return; }
-    for (const sh of shots) { const fx = (sh.x2 - sh.x1) / 5, fy = (sh.y2 - sh.y1) / 5; barSeg(x, sh.x1 + fx * k, sh.y1 + fy * k, sh.x1 + fx * (k + 1), sh.y1 + fy * (k + 1)); }
+    for (const sh of shots) { const fx = (sh.x2 - sh.x1) / 5, fy = (sh.y2 - sh.y1) / 5; barSeg(x, sh.x1 + fx * k, sh.y1 + fy * k, sh.x1 + fx * (k + 1), sh.y1 + fy * (k + 1), barColours(shooterW(BSKIP && BSKIP.b, sh.si))); }
     k++; setTimeout(frame, tick);
   };
   frame();

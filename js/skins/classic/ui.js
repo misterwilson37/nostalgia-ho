@@ -3486,7 +3486,7 @@ function openBattlePanel(b, live) {
       const a = center(ev.si), q = e + j;
       if (ev.p) { t = center(-1); if (!j) Sound.play(shotSnd(ev, 3000)); }
       else { t = center(ev.ti); if (ev.f != null) hurt[ev.ti] = { n: ++seq, f: ev.f }; if (ev.k) { alive[ev.ti] = false; if (!j) Sound.play(shotSnd(ev, q % 3 === 0 ? 3003 : 3002)); } else if (!j && (HO.rules(G).battleSounds || q % 4 === 0)) Sound.play(shotSnd(ev, 3000 + (q % 2))); }
-      return { x1: a.x, y1: a.y, x2: t.x, y2: t.y, a: ev.a, snd: ev.snd, q };
+      return { x1: a.x, y1: a.y, x2: t.x, y2: t.y, a: ev.a, snd: ev.snd, q, si: ev.si };
     });
     const gen0 = b._gen || 0;
     const rest = () => {
