@@ -396,7 +396,7 @@ function graphButtons(big, onPick) {
     // (the column's small buttons: PICT 9900-9909, not the window's 9000-9009. 9900-9908 are 32 x 14 slices of one strip, each masked to its
     // 14 x 14 icon 6 from the left (opcode 0x9b's region; assets/skins/mac5/g99xx.png, the region applied); the button centres the 32 pixels
     // in its inside (16 x 16), so the icon sits at (-1, 2) and its first two columns are cut, as shot 008's last rows show. 9909 is 14 wide: (2, 2).)
-    if (big) im.src = `assets/sprites/m900${i}.png`; else { im.src = `assets/skins/mac5/g990${i}.png`; im.className = 'm5g99'; im.style.left = U(i === 9 ? 1 : -2); }
+    if (big) { im.src = `assets/skins/mac5/b900${i}.png`; /* (PICT 9000-9009 through their own mask regions, opcode 0x9b; 9005 has none: its white square shows, shot 032) */ im.onload = () => { im.style.width = U(im.naturalWidth); im.style.height = U(im.naturalHeight); }; } else { im.src = `assets/skins/mac5/g990${i}.png`; im.className = 'm5g99'; im.style.left = U(i === 9 ? 1 : -2); }
     b.addEventListener('click', () => { const L = GRAPH.on[set], at = L.indexOf(i); if (at >= 0) L.splice(at, 1); else L.push(i); graphSave(); onPick(); }); bar.append(b); });
   return bar;
 }
@@ -416,7 +416,7 @@ function graphWindow() {
   if (w && !w.hidden) { w.hidden = true; return; }
   if (!w) {
     w = document.createElement('section'); w.id = 'm5graphwin'; w.dataset.rpClose = '.m5close';
-    const bar = document.createElement('div'); bar.className = 'm5wtitle'; bar.innerHTML = '<i class="m5close"></i><span></span><i class="m5wbox"></i>'; bar.querySelector('span').textContent = TL('Graph History');
+    const bar = document.createElement('div'); bar.className = 'm5wtitle'; bar.innerHTML = '<i class="m5close"></i><span></span><i class="m5zbox"></i><i class="m5wbox"></i>'; bar.querySelector('span').textContent = TL('Graph History');
     bar.querySelector('.m5close').addEventListener('click', () => { w.hidden = true; });
     const cv = document.createElement('canvas'); cv.className = 'm5gcvbig';
     w.redraw = () => { drawGraph(cv, 600, 320, true); toggles(w, 'win'); };
@@ -424,6 +424,9 @@ function graphWindow() {
     wrap.append(w); dragBy(bar, w);
   }
   w.hidden = false; w.redraw();
+  // (first opened centred on the screen below the menu bar, as shot 032 shows; where it is dragged it stays)
+  if (!w.dataset.placed) { w.dataset.placed = '1'; const p = w.offsetParent ? w.offsetParent.getBoundingClientRect() : { left: 0, top: 0 }, mb = document.getElementById('menubar'), top = mb ? mb.getBoundingClientRect().bottom : 0;
+    w.style.left = Math.round((innerWidth - w.offsetWidth) / 2 - p.left) + 'px'; w.style.top = Math.round(top + (innerHeight - top - w.offsetHeight) / 2 - p.top) + 'px'; }
 }
 T.panel = (panel, B) => {
   if (!M5ON()) return;
