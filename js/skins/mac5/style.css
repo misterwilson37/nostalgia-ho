@@ -513,3 +513,5 @@ html.m5win .m5prow .m5pact { position: absolute; left: calc(66 * var(--u)); top:
 html.m5win .m5prow .m5pact.smile { display: block; }
 html.m5win .m5prow .m5pact.frown { display: block; background-position: calc(-21 * var(--u)) calc(-378 * var(--u)); }
 html.m5win .m5prow .face.m5pic.veil::after { content: ''; position: absolute; inset: 0; background: repeating-conic-gradient(#fff 0 25%, transparent 0 50%) 0 0 / calc(2 * var(--u)) calc(2 * var(--u)); }
+/* dialogs in the alert position (placeAlert sets the margin): from the top, centred across */
+html.m5win .scrim { place-items: start center; padding-top: 0; }

@@ -48,7 +48,17 @@ new MutationObserver(() => {
   // You Won / You Lost (PPob 150 / 151, shots 144 and 157): a plain dialog box (proc 1, no title bar), 225 x 282: the sentence at (24, 23),
   // 179 wide, PICT 3030 / 3040 at (38, 73), OK at (138, 242)
   if (w && M5ON() && !w.classList.contains('m5end') && w.querySelector('.wbody > .conquered')) w.classList.add('m5dlg', 'm5end');
+  if (de.classList.contains('m5win')) document.querySelectorAll('.scrim > .win').forEach(placeAlert);
 }).observe(document.body, { childList: true });
+// Where a dialog opens: the WINDs say "alert position on the main screen" (0x300a; most of the others carry no position, and the program
+// places them the same way): centred across, a fifth of the space under the menu bar above it (shot 160: the OK / Cancel box's top at 133 of
+// 768, the Armageddon device's at 112 in shot 158). The window is placed again whenever its size changes (dressed after it opens).
+function placeAlert(w) {
+  if (w.dataset.m5pos) return; w.dataset.m5pos = '1';
+  const go = () => { if (!w.isConnected || !de.classList.contains('m5win')) return; const mb = document.getElementById('menubar'), top = mb ? mb.getBoundingClientRect().bottom : 0;
+    const h = w.getBoundingClientRect().height, free = Math.max(0, window.innerHeight - top - h); w.style.marginTop = Math.round(top + free / 5) + 'px'; };
+  go(); if (window.ResizeObserver) new ResizeObserver(go).observe(w);
+}
 T.m5 = M5;
 const M5ON = () => de.classList.contains('m5win') && !!(A() && A().G);
 
