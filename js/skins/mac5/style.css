@@ -507,3 +507,9 @@ html.m5win .m5field::selection, html.m5win input::selection { background: #ccccf
 html.m5win #m5info .gauge { left: calc(9 * var(--u)) !important; top: calc(7 * var(--u)) !important; width: calc(10 * var(--u)) !important; height: calc(61 * var(--u)) !important; border: 0 !important; background: url("../../../assets/skins/mac5/gauge.png") 0 0 / 100% 100% !important; image-rendering: pixelated; }
 html.m5win #m5info .gauge::before, html.m5win #m5info .gauge::after { content: none !important; display: none !important; }
 html.m5win #m5info .gauge .gmark { position: absolute; left: 0; width: calc(10 * var(--u)); height: calc(4 * var(--u)); background: url("../../../assets/skins/mac5/gaugemark.png") 0 0 / 100% 100%; image-rendering: pixelated; }
+/* the pact faces (the players strip's last row: the smile at (0, 378), the frown at (21, 378)) at the row's x 66 (the list's right - 114), and
+   the grey veil over a finished human's icon (QuickDraw's gray pattern in white over it) */
+html.m5win .m5prow .m5pact { position: absolute; left: calc(66 * var(--u)); top: calc(1 * var(--u)); width: calc(20 * var(--u)); height: calc(20 * var(--u)); display: none; background: url("../../../assets/skins/mac5/players.png") 0 calc(-378 * var(--u)) / calc(42 * var(--u)) calc(399 * var(--u)) no-repeat; image-rendering: pixelated; }
+html.m5win .m5prow .m5pact.smile { display: block; }
+html.m5win .m5prow .m5pact.frown { display: block; background-position: calc(-21 * var(--u)) calc(-378 * var(--u)); }
+html.m5win .m5prow .face.m5pic.veil::after { content: ''; position: absolute; inset: 0; background: repeating-conic-gradient(#fff 0 25%, transparent 0 50%) 0 0 / calc(2 * var(--u)) calc(2 * var(--u)); }

@@ -279,6 +279,14 @@ function playersList() {
     const prow = p.id === a.ME || p.face == null ? 16 : p.face % 16, pcol = p.female ? 1 : 0;
     im.style.backgroundPosition = `${U(-21 * pcol)} ${U(-21 * prow)}`;
     if (out) { const x = document.createElement('span'); x.className = 'm5picx'; im.append(x); }
+    // a human who has ended his turn: his icon under a grey veil (the game's mask +0x204, the remake's turnDone)
+    if (p.human && p.id !== a.ME && p.turnDone) im.classList.add('veil');
+    // the pact faces (FUN_100a59f4 / FUN_100a5fa4: view +0x104 / +0x114, from the players' Ally and Best Buddy marks, +0x110c / +0x110e):
+    // a smile where he has marked you and you have not marked him (an offer), a frown where you have marked him and he has not; players still in only
+    const wantsOf = (x, y, k) => { const q = g.players[x]; return !!(q && q[k] && q[k].includes(y)); };
+    let face = null;
+    if (!out && p.id !== a.ME) for (const k of ['allies', 'buddies']) { const his = wantsOf(p.id, a.ME, k), mine2 = wantsOf(a.ME, p.id, k); if (his && !mine2) face = face || 'smile'; else if (!his && mine2) face = face || 'frown'; }
+    const pf = document.createElement('span'); pf.className = 'm5pact' + (face ? ' ' + face : ''); pf.setAttribute('aria-hidden', 'true');
     const nm = document.createElement('span'); nm.className = 'nm'; nm.textContent = p.name;
     const pop = document.createElement('select'); pop.className = 'm5pop'; pop.setAttribute('aria-label', TL('Relation with') + ' ' + p.name);
     if (p.id === a.ME) { pop.append(new Option(TL('Myself'), 'me')); pop.disabled = true; }
@@ -297,7 +305,7 @@ function playersList() {
         a.save(); a.renderPanel(); a.draw();
       });
     }
-    row.append(ck, im, nm, pop);
+    row.append(ck, im, nm, pf, pop);
     list.append(row);
   }
   box.append(list);
