@@ -12,6 +12,13 @@ Sources (private repo `nostalgia-ho-sources`):
   each routine is read.
 - Words: `HOLANG.mac405En` (js/lang-data.js: 4.0.5's own STR#, MENU, DITL, DLOG and CNTL, `tools/extract/languages.py --mac405-en`).
 
+
+**Two measures, not one.** The table below goes screen by screen against Jake's captures: every row is done or close (no row wrong).
+The display audit (`docs/display/mac405.json`, begun 30 Nov 2026) goes routine by routine through the program's 756: 363 shown to draw
+nothing, 30 matched, 363 `open`. There `open` means "not read yet against the remake", not "wrong" or "not built": many open routines
+draw screens this table already has done or close (`InitCreateGalaxyLists`, `DoBattleStage`, `DrawOneGroup` …), and they are marked
+matched as the audit reaches them. The audit's own rows say which routine and why.
+
 ## How the skin is built
 
 `js/skins/mac4/ui.js` sets `window.HOMAC4V` and loads `js/skins/mac12/ui.js`, which runs as version 4.0.5: the 3.0.1 path (`V3`) with
