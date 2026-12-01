@@ -326,7 +326,7 @@ function drawGraph(cv, W, H, big) {
   px1(L, B - hh, 1, hh + 1); px1(L, B, ww + 1, 1); if (!big) px1(L, T0, ww + 1, 1);
   for (let i = 1; i <= 10; i++) { px1(L, B - Math.trunc(i * hh / 10), (i % 2 ? 1 : 3) + (big ? 2 : 0) + 1, 1); px1(L + Math.trunc(i * ww / 10), B - 1 - (big ? 3 : 1), 1, (big ? 3 : 1) + 1); }
   const me = a.me(), hist = me.hist || [], vs = GRAPH.pick >= 4;
-  x.font = '9px Geneva, "Lucida Grande", Verdana, sans-serif'; x.fillStyle = '#000';
+  x.font = '9px "M5 Geneva 9", Geneva, "Lucida Grande", Verdana, sans-serif'; x.fillStyle = '#000';
   if (hist.length < 2) { x.fillText(TL('No Graph Information Available'), L + 10, (T0 + B) / 2 + 5); return; }
   const who = vs ? g.players.filter(q => q.hist && q.hist.length) : [me];
   let max = vs ? 100 : 1; if (!vs) for (const r of hist) max = Math.max(max, seriesOf(r, GRAPH.pick) || 0);
@@ -434,7 +434,9 @@ T.mapNames = (sc) => (mapOn() ? cellOf(sc) > 4 : sc > 18);
 // 40 x 40 picture's): x = left + half - (text width / 2) - 3, the words at x + 3 on the line rect bottom + 7; at 9 or more a round rect
 // (10) behind them, x to x + width + 6, bottom - 2 to bottom + 9, black blended at OpColor 45000 / 65535 (the code section's constant,
 // TOC -0x6724). A colony being evacuated has its name struck through (a line at bottom + 4, width + 2 long, from x + 2).
-const NAME_FONT = '9px Geneva, "Lucida Grande", Verdana, sans-serif';
+const NAME_FONT = '9px "M5 Geneva 9", Geneva, "Lucida Grande", Verdana, sans-serif';
+// (the canvas text waits for the pixel face: once it has loaded, the map and the panel are drawn again)
+if (document.fonts && document.fonts.load) document.fonts.load('9px "M5 Geneva 9"').then(() => { const a = A(); if (a && a.G && mapOn()) { try { a.draw(); a.renderPanel(); } catch (e) {} } }).catch(() => {});
 function name505(cx, s, x, y, cell, sel, G, ME) {
   if (cell <= 4 || (s.nova || 0) > 209) return;
   if (sel && cell >= 9 && !boxOff()) return;
