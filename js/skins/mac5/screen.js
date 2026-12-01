@@ -1521,12 +1521,13 @@ const prevWindow = T.window;
 T.window = (name, ...args) => { if (mapOn() && ['dip', 'surrender', 'chat', 'give', 'prefs'].includes(name)) setTimeout(() => dress(name)); if (mapOn() && name === 'ranks' && rankWindow()) return true; if (mapOn() && name === 'armageddon' && armWindow()) return true; if (mapOn() && name === 'radical' && radWindow()) return true; if (mapOn() && name === 'rank' && rankWindow505(...args)) return true; if (mapOn() && name === 'build' && buildWindow(args[0])) return true; if (mapOn() && name === 'types' && H().rules(A().G).flagScrapDesign && scrapWindow()) return true; if (mapOn() && name === 'fleets' && fleetsWindow()) return true; if (mapOn() && name === 'group' && groupWindow(args[0])) return true; if (mapOn() && name === 'stars' && starsWindow()) return true; return prevWindow ? prevWindow(name, ...args) : false; };
 const line = (cls, text) => { const e = document.createElement('div'); e.className = cls; e.textContent = text; return e; };
 const span2 = (cls, text) => { const e = document.createElement('span'); e.className = cls; e.textContent = text; return e; };
-// the terraform / mine gauge at the box's left (FUN_100933f0, to read): green above for terraforming, blue below for mining, the red
-// mark between them at the split (shot 008, x3)
+// the terraform / mine gauge (FUN_100933f0, its rect FUN_100932e0): PICT 10000 (101, 16)-(111, 77) copied as is (assets/skins/mac5/gauge.png:
+// the tree above, the pick below) at the star's centre - 51 across and the picture's foot + 8 down (the box's (9, 7)), and the 10 x 4 marker
+// (101, 78) (gaugemark.png) at 10 + 37 x the colony's share (per mille, its record's +4) / 1000 down (shot 008: Kamino's half way)
 function gaugeOf(st) {
   const g = document.createElement('div'); g.className = 'gauge';
   const rs = H().rules(A().G); let t = st.terra == null ? 0.5 : st.terra; if (rs.bars) { const bb = rs.bars(st); t = bb[0] < 0 ? 0 : bb[1] < 0 ? 1 : bb[0] / 1000; }
-  g.style.setProperty('--t', String(t));
+  const m = document.createElement('i'); m.className = 'gmark'; m.style.top = U(10 + Math.trunc(Math.round(t * 1000) * 37 / 1000)); g.append(m);
   return g;
 }
 })();

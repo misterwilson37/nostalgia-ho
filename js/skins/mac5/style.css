@@ -503,3 +503,7 @@ html.m5win .m5hmsl::-webkit-slider-runnable-track { background: none; height: ca
 html.m5win .m5hmsl::-webkit-slider-thumb { -webkit-appearance: none; width: calc(11 * var(--u)); height: calc(16 * var(--u)); background: #ccf; border: var(--u) solid #000; clip-path: polygon(0 0, 100% 0, 100% 65%, 50% 100%, 0 65%); }
 html.m5win .m5hmsl::-moz-range-thumb { width: calc(11 * var(--u)); height: calc(16 * var(--u)); background: #ccf; border: var(--u) solid #000; border-radius: 0; clip-path: polygon(0 0, 100% 0, 100% 65%, 50% 100%, 0 65%); }
 html.m5win .m5field::selection, html.m5win input::selection { background: #ccccff; color: #000; } /* (Mac OS 9's highlight colour in the captures: lavender) */
+/* the gauge as the program copies it (FUN_100933f0): its picture and its marker, no border */
+html.m5win #m5info .gauge { left: calc(9 * var(--u)) !important; top: calc(7 * var(--u)) !important; width: calc(10 * var(--u)) !important; height: calc(61 * var(--u)) !important; border: 0 !important; background: url("../../../assets/skins/mac5/gauge.png") 0 0 / 100% 100% !important; image-rendering: pixelated; }
+html.m5win #m5info .gauge::before, html.m5win #m5info .gauge::after { content: none !important; display: none !important; }
+html.m5win #m5info .gauge .gmark { position: absolute; left: 0; width: calc(10 * var(--u)); height: calc(4 * var(--u)); background: url("../../../assets/skins/mac5/gaugemark.png") 0 0 / 100% 100%; image-rendering: pixelated; }
