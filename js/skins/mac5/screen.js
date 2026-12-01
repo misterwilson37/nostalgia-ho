@@ -500,7 +500,7 @@ function name505(cx, s, x, y, cell, sel, G, ME) {
   if (s.owner === ME && s.abandon301) cx.fillRect(x0 + 2, bottom + 4, w + 3, 1);
   cx.restore();
 }
-T.mapName = (cx, i) => { if (!mapOn()) return false; name505(cx, i.s, i.x, i.y, cellOf(A().UI.view.s), i.sel, A().G, i.ME); return true; };
+T.mapName = () => mapOn(); // (in the map 5.0.5's names are drawn after the fleets' paths: T.fleetPaths)
 T.selectScale = () => (mapOn() ? 0 : 1); // (the selection is 5.0.5's ring, drawn under the stars)
 // (a blank picture as the page's selection, so that it draws neither its own picture nor its yellow glow: the ring is 5.0.5's)
 Object.defineProperty(T, 'select', { configurable: true, get: () => { const a = A(); if (!mapOn() || !a || !a.IMG) return undefined; if (!a.IMG.m5none) { const c = document.createElement('canvas'); c.width = c.height = 1; a.IMG.m5none = c; } return 'm5none'; } });
@@ -520,7 +520,7 @@ T.drawStar = (cx, i) => {
   const p = i.G.players[i.ME], k = H().know(i.G, p, i.s.id), cell = cellOf(i.view.s), nova = i.s.nova || 0;
   cx.fillStyle = nova > 209 ? PAL505[0] : nova ? PAL505[2] : i.sel ? '#02abea' : !(k && k.explored) && i.s.owner !== i.ME ? '#ffffff' : PAL505[i.s.id === p.homeStar ? 16 : 9];
   cx.beginPath(); cx.ellipse(i.x, i.y, cell / 2, cell / 2, 0, 0, Math.PI * 2); cx.fill();
-  name505(cx, i.s, i.x, i.y, cell, i.sel, i.G, i.ME); // (here with each star, as the page draws them; whether the program draws its names in a later pass is not read)
+  // (the name: after the fleets' paths, T.fleetPaths)
   return 'all';
 };
 // The fleets at a star (FUN_10090d00, FUN_10090f40, FUN_10091640, FUN_100914b0, the order FUN_1007c6f0), with a cell over 8 only: your own
@@ -586,6 +586,138 @@ T.drawFleets = (cx, info) => {
   }
   return boxes;
 };
+// The fleets' paths (FUN_100918e0, drawn after the stars, the ring and the fleets, before the names: FUN_1008efc0): each of your fleets
+// with ships, orders (+0x7c legs) and no dismantle mark (+0x72), in PenMode 8 (patCopy) with a 2 x 2 pen, ForeColor cyanColor (2, 171,
+// 234) or, when it holds colony ships (FUN_1007ced0 kind 4), greenColor (0, 128, 17). It starts at the fleet's row beside its star: the
+// star's centre + (cell + 4, 4 - cell + 14 x row) (FUN_10091ef0: the row among the star's fleets, FUN_1007c920, 3 at most but at the
+// selected star; FUN_10091fb0 for a fleet on its way: from the star it left, the row after those its fellows on the same leg take).
+// Each leg (FUN_10091c20) is one dash a turn (the turns ceil(distance / speed)), each pulled in 40000 / length ten-thousandths (4 pixels)
+// at the ends where dashes meet; only the turns still to fly are drawn (+0x92), the first leg's first (fuel left) / (distance per turn)
+// dashes solid and the rest in QuickDraw's gray pattern on black (the fuel left: the range less +0x7a, which a leg adds as it ends, so a
+// fleet on its way has the leg's fuel still counted); the later legs all solid. In flight a fleet has no picture of its own (FUN_10090d00
+// draws the fleets at a star, +0x76, only): its path is all the map shows of it.
+const GRAY505 = {};
+function gray505(cx, rgb) { // (gray: rows 0xAA and 0x55; copy mode, so the 0 bits are the back colour, black, BackColor 0x21)
+  if (!GRAY505[rgb]) { const t = document.createElement('canvas'); t.width = t.height = 2; const c = t.getContext('2d'); c.fillStyle = '#000'; c.fillRect(0, 0, 2, 2); c.fillStyle = rgb; c.fillRect(0, 0, 1, 1); c.fillRect(1, 1, 1, 1); GRAY505[rgb] = t; }
+  return cx.createPattern(GRAY505[rgb], 'repeat');
+}
+// (LineTo with a 2 x 2 pen: the pen's top left walks the line's pixels)
+function pen505(cx, h1, v1, h2, v2) {
+  const dh = h2 - h1, dv = v2 - v1, n = Math.max(Math.abs(dh), Math.abs(dv));
+  for (let k = 0; k <= n; k++) cx.rect(n ? h1 + Math.round(dh * k / n) : h1, n ? v1 + Math.round(dv * k / n) : v1, 2, 2);
+}
+function leg505(cx, A0, B0, turns, left, solid, rgb) {
+  if (left < 0) left = turns;
+  const len = Math.trunc(Math.hypot(B0[0] - A0[0], B0[1] - A0[1])); if (!len) return;
+  const g = Math.trunc(40000 / len);
+  let drawn = 0;
+  for (let j = 0; j < turns; j++) {
+    if (j < turns - left) continue;
+    cx.fillStyle = solid < 0 || drawn < solid ? rgb : gray505(cx, rgb);
+    let w1 = Math.trunc((turns - j) * 10000 / turns), w2 = Math.trunc((turns - j - 1) * 10000 / turns);
+    drawn++;
+    if (j > 0) w1 -= g;
+    if (j < turns - 1) w2 += g;
+    const at = (w) => [Math.trunc((A0[0] * w + B0[0] * (10000 - w)) / 10000), Math.trunc((A0[1] * w + B0[1] * (10000 - w)) / 10000)];
+    const p = at(w1), q = at(w2);
+    cx.beginPath(); pen505(cx, p[0], p[1], q[0], q[1]); cx.fill();
+  }
+}
+function paths505(cx, i) {
+  const a = A(), g = i.G, cell = cellOf(i.view.s), sel = a.UI.sel, mine = g.fleets.filter(f => f.owner === i.ME);
+  const pt = (s) => [Math.round(i.sx(s.x)), Math.round(i.sy(s.y))];
+  const rowAt = (f, s) => { const r = fleetsHere(a, s).filter(x => !x.sat).indexOf(f); return Math.max(0, s.id !== sel && r > 3 ? 3 : r); };
+  const turnsOf = (d, v) => Math.max(1, Math.ceil(d / v - 1e-9));
+  mine.forEach((f, fi) => {
+    if (f.scrap301 || f.sat || !Object.values(f.ships || {}).some(n => n > 0)) return;
+    const stops = f.to != null ? [f.to].concat(f.path || []) : f.dest != null ? [f.dest].concat(f.path || []) : null;
+    if (!stops) return;
+    const v = H().fleetSpeed(g, f) || 1, from = g.stars[f.to != null ? f.from : f.star];
+    let row;
+    if (f.to == null) row = rowAt(f, from);
+    else {
+      // (FUN_10091fb0: the rows at the star its fellows on their way out to the same star hold, then its own after the earlier ones of those in flight)
+      const busy = []; let ahead = 0;
+      mine.forEach((x, xi) => {
+        if (xi < fi && x.to != null && x.from === f.from && x.to === f.to) ahead++;
+        else if (x.to == null && x.star === f.from && x.dest === f.to && !x.sat) { const r = fleetsHere(a, from).filter(y => !y.sat).indexOf(x); if (r >= 0 && r < 10) busy[r] = true; }
+      });
+      row = 0; while (ahead > 0 || (row < 10 && busy[row])) { if (row > 9 || !busy[row]) ahead--; row++; }
+    }
+    const c = pt(from), rgb = H().fleetDesigns(g, f).some(d => d.type === 'colony') ? 'rgb(0,128,17)' : 'rgb(2,171,234)';
+    let p0 = [c[0] + cell + 4, c[1] + 4 - cell + 14 * row], prev = from;
+    stops.forEach((sid, k) => {
+      const to = g.stars[sid], d = H().starDist(g, prev.id, sid), T0 = turnsOf(d, v), p1 = pt(to);
+      if (k === 0) {
+        const left = f.to != null ? Math.max(0, T0 - Math.round((f.prog || 0) / v)) : -1;
+        const fuel = f.to != null ? (f.fuel || 0) + (f.dist || d) : (f.fuel || 0);
+        leg505(cx, p0, p1, T0, left, Math.trunc(fuel / (d / T0)), rgb);
+      } else leg505(cx, p0, p1, T0, T0, T0, rgb);
+      p0 = p1; prev = to;
+    });
+  });
+}
+// The line while a fleet is dragged (FUN_1008d140, drawn by FUN_1008e0d0): worked out again only when the pointer comes over a star
+// (FUN_1008c220), so over empty space the last star's line stays. Each leg as the paths' legs are (FUN_10091c20, a dash a turn), from the
+// fleet's row on the first, in PenMode 10 (patXor) with a 2 x 2 pen in white: solid when the fleet can go (+0x3a), else every dash in the
+// light gray pattern (rows 0x88, 0x22). An arrowhead at each leg's far end when it can go, and at its near end for a round trip (+0x38):
+// (11, 6) and (-11, 6) turned by PtToAngle's angle (FUN_1008e710 / FUN_1008e7a0: h cos - v sin, h sin + v cos, the tables hundredths:
+// filled as the program starts, not read; taken as round(100 sin), round(100 cos)). Each leg's distance (NumToString) in Geneva 9, white
+// on a black box (left - 2, base - 9, right + 1, base + 1), its base 5 above the leg's middle and its left 5 right of it (or its right 5
+// left of it when the leg runs down to the left or up to the right).
+const LTGRAY505 = (() => { const t = document.createElement('canvas'); t.width = t.height = 4; const c = t.getContext('2d'); c.fillStyle = '#fff'; [[0, 0], [2, 1], [0, 2], [2, 3]].forEach(([h, v]) => c.fillRect(h, v, 1, 1)); return t; })();
+const DRAG505 = { fleet: null, d: null };
+function dragLine505(cx, d) {
+  const a = A(), g = a.G, f = a.UI.drag && g.fleets.find(x => x.id === a.UI.drag.fleet); if (!f) return true;
+  if (DRAG505.fleet !== f.id) { DRAG505.fleet = f.id; DRAG505.d = null; }
+  if (d.star) DRAG505.d = d; else d = DRAG505.d;
+  if (!d) return true;
+  const cell = cellOf(a.UI.view.s), v = H().fleetSpeed(g, f) || 1, from = g.stars[f.star];
+  const r = fleetsHere(a, from).filter(x => !x.sat).indexOf(f), row = Math.max(0, from.id !== a.UI.sel && r > 3 ? 3 : r);
+  const legs = d.legs && d.legs.length > 1 ? d.legs : [{ x: d.x1, y: d.y1 }, { x: d.x2, y: d.y2, dist: d.dist }];
+  const P = legs.map(L => [Math.round(L.x), Math.round(L.y)]);
+  P[0] = [P[0][0] + cell + 4, P[0][1] + 4 - cell + 14 * row];
+  cx.save(); cx.globalCompositeOperation = 'difference';
+  const pat = d.ok ? '#fff' : cx.createPattern(LTGRAY505, 'repeat');
+  const head = (at, to) => { // (PtToAngle: 0 straight up, clockwise, whole degrees)
+    const deg = ((Math.round(Math.atan2(to[0] - at[0], at[1] - to[1]) * 180 / Math.PI) % 360) + 360) % 360, c = Math.round(100 * Math.cos(deg * Math.PI / 180)), s = Math.round(100 * Math.sin(deg * Math.PI / 180));
+    const turn = (h, vv) => [Math.trunc((h * c - vv * s) / 100), Math.trunc((h * s + vv * c) / 100)], b1 = turn(11, 6), b2 = turn(-11, 6);
+    cx.fillStyle = '#fff'; cx.beginPath(); pen505(cx, to[0] + b1[0], to[1] + b1[1], to[0], to[1]); cx.fill(); cx.beginPath(); pen505(cx, to[0], to[1], to[0] + b2[0], to[1] + b2[1]); cx.fill(); // (two LineTos, each XORed)
+  };
+  for (let i = 1; i < P.length; i++) {
+    const dist = legs[i].dist != null ? legs[i].dist : 0, T0 = Math.max(1, Math.ceil(dist / v - 1e-9));
+    if (d.ok) leg505(cx, P[i - 1], P[i], T0, T0, T0, '#fff');
+    else { // (no pattern change per dash: each in the light gray)
+      const len = Math.trunc(Math.hypot(P[i][0] - P[i - 1][0], P[i][1] - P[i - 1][1])); if (!len) continue;
+      const gp = Math.trunc(40000 / len), at = (w) => [Math.trunc((P[i - 1][0] * w + P[i][0] * (10000 - w)) / 10000), Math.trunc((P[i - 1][1] * w + P[i][1] * (10000 - w)) / 10000)];
+      cx.fillStyle = pat; cx.beginPath();
+      for (let j = 0; j < T0; j++) { let w1 = Math.trunc((T0 - j) * 10000 / T0), w2 = Math.trunc((T0 - j - 1) * 10000 / T0); if (j > 0) w1 -= gp; if (j < T0 - 1) w2 += gp; const p = at(w1), q = at(w2); pen505(cx, p[0], p[1], q[0], q[1]); }
+      cx.fill();
+    }
+    if (d.round) head(P[i], P[i - 1]); // (both for each leg, as the loop draws them)
+    if (d.ok) head(P[i - 1], P[i]);
+  }
+  cx.globalCompositeOperation = 'source-over'; cx.font = NAME_FONT; cx.textAlign = 'left'; cx.textBaseline = 'alphabetic';
+  for (let i = 1; i < P.length; i++) {
+    if (legs[i].dist == null) continue;
+    const t = String(legs[i].dist), w = Math.round(cx.measureText(t).width), mx = Math.trunc((P[i][0] + P[i - 1][0]) / 2), my = Math.trunc((P[i][1] + P[i - 1][1]) / 2) - 5;
+    const lx = (P[i][0] - P[i - 1][0]) * (P[i][1] - P[i - 1][1]) < 0 ? mx - 5 - w : mx + 5;
+    cx.fillStyle = '#000'; cx.fillRect(lx - 2, my - 9, w + 3, 10); cx.fillStyle = '#fff'; cx.fillText(t, lx, my);
+  }
+  cx.restore();
+  return true;
+}
+T.dragRoute = (cx, d) => (mapOn() ? dragLine505(cx, d) : false);
+Object.defineProperty(T, 'routes', { configurable: true, get: () => (mapOn() ? false : undefined) });
+Object.defineProperty(T, 'routesOver', { configurable: true, get: () => (mapOn() ? true : undefined) });
+Object.defineProperty(T, 'transitDots', { configurable: true, get: () => (mapOn() ? false : undefined) });
+T.fleetPaths = (cx, i) => {
+  if (!mapOn()) return;
+  paths505(cx, i);
+  // then the names (FUN_10090a00), over the paths
+  const a = A(), cell = cellOf(i.view.s), W = cx.canvas.width, Hh = cx.canvas.height;
+  if (cell > 4) for (const s of i.G.stars) { const x = i.sx(s.x), y = i.sy(s.y); if (x < -80 || y < -40 || x > W + 80 || y > Hh + 40) continue; name505(cx, s, x, y, cell, a.UI.sel === s.id, i.G, i.ME); }
+};
 // the selection ring (FUN_1008f300): frame (n mod 8) of the eight 82 x 82 rings at (84 n, 590) in PICT 10000
 // (assets/skins/mac5/ring.png), drawn in transparent mode 23 pixels outside the 40-pixel picture; n steps with the map's idle
 // animation (the view's +0x1e8). Its rate is the machine's; the remake steps six a second.
@@ -627,7 +759,10 @@ T.afterDraw = () => {
   if (prevAfterDraw) prevAfterDraw();
   const b = infoBox(); if (!b) return;
   const a = A(), g = a && a.G, sid = a && a.UI.sel;
-  if (!mapOn() || boxOff() || sid == null || !g || cellOf(a.UI.view.s) < 9) { b.hidden = true; return; }
+  // (a drag that has reached another star: FUN_1008d140 erases the box, FUN_10092160's rect, and draws it again on release)
+  const drag = a && a.UI.drag && a.UI.drag.fleet != null ? a.UI.drag : null;
+  if (!drag) { DRAG505.fleet = null; DRAG505.d = null; }
+  if (!mapOn() || boxOff() || sid == null || !g || cellOf(a.UI.view.s) < 9 || (drag && drag.moved && DRAG505.fleet === drag.fleet && DRAG505.d)) { b.hidden = true; return; }
   const st = g.stars[sid], p = a.me(), k = H().know(g, p, sid), mine = st.owner === a.ME && st.pop > 0;
   const gauge = mine && !(Math.abs(H().seenT(p, st) - 72) <= 0.5) && st.metal > 0;
   const v = a.UI.view, z = M5.s || 1, x = v.ox + st.x * v.s, y = v.oy + st.y * v.s;
