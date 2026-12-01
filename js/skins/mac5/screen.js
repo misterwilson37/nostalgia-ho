@@ -270,7 +270,8 @@ function playersList() {
   for (const p of g.players) {
     const out = !p.alive && !p.surrendered; // (an eliminated player stays in the list, the X over its icon: FUN_100a59f4, player +0x34)
     const row = document.createElement('div'); row.className = 'm5prow' + (out ? ' out' : '');
-    const done = !p.human || p.id !== a.ME && p.turnDone;
+    // the tick (FUN_100a59f4): every computer; a human once out of the game (+0x34) or done with his turn (his bit of +0x204 clear)
+    const done = !p.human || out || p.id !== a.ME && p.turnDone;
     const ck = document.createElement('span'); ck.className = 'ck'; ck.textContent = done ? '√' : '';
     // the icon (FUN_100a59f4): a 20 x 20 cell of PICT 10000's player strip at (422, 14) (assets/skins/mac5/players.png, white transparent,
     // as CopyBits' transparent mode over the list's white): column 0 a man, 1 a woman (+0x28); the row the player's hat (+0x8d), the
