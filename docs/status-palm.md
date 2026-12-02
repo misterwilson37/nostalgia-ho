@@ -51,7 +51,8 @@ but the map is one 160 x 160 picture drawn pixel by pixel (no smoothing); the ma
 | 6c | Find A Star (shots 153-156) as a Palm form | open: the page's box | |
 | 7 | Build Ships (1800) | **done** (captures 020, 050, 068, 077) | below |
 | 7b | Organize Fleets (2300) | **done** (captures 019, 071) | below |
-| 7c | Preferences (3200), Auto Play (1700), Battle (video001) and the rest | open: the page's windows | |
+| 7c | Preferences (3200) | **done** (capture 092: every pixel) | below |
+| 7d | Auto Play (1700), Battle (video001) and the rest | open: the page's windows | |
 
 ### 1. Galaxy form: what is built and from where
 
@@ -194,7 +195,18 @@ readers and real-play; a tap there is the form's own.
 Not yet: what the "ships ◀ N" counter (2345-2347) does (drawn as the captures show it: the pile's count, ◀ only); the Delayed Arrival
 check mark's pixels (no capture shows it checked); more than three piles in a list (no scrolling); the help "i".
 
+### 7c. Preferences
+
+`paintPrefs` / `prefsDown` / `openPalmPrefs` (the Game menu's Preferences…): tFRM 3200 (its frame at (2, 2): objects 2 right and 2
+lower) drawn from js/skins/palm/forms.js, every pixel as capture 092 but the navy's shade: the modal frame and title (the alerts', now
+`modalFrame`), Player Sex and its list, the check boxes (Palm OS 4.1's box and check mark, `CHECK_BOX`, taken from capture 092; Organize
+Fleets' Delayed Arrival uses them now), Sound, Cancel, OK. What they do is the page's Palm Preferences (rs.prefsWindow 'palm'), opened
+unseen and worked by the form: a box ticks its check box, the list sets its select, Cancel and OK press its buttons. The page window's
+"Remake options" (modern conveniences, the pointer's explanations, temperatures) are a card beside the screen, or under it, or folded
+at the window's foot when there is no room.
+Not yet: Disable Auto-Off (3212) and the field 3213 are in the form but not on capture 092, so not drawn (what hides them is not traced).
+
 ## Next
 
-Preferences (3200, capture 092), Auto Play (1700, 103-104), Find A Star (6c),
+Auto Play (1700, 103-104), Find A Star (6c),
 then the battle screen (video001).

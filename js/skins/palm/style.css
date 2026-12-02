@@ -70,3 +70,10 @@ html.palmscr.palmform .palmbtn, html.palmscr.palmform .palmstrip, html.palmscr.p
 /* a Palm OS alert (Talt) over the screen: its taps (buttons) go to one layer over everything else */
 .palmalerthit { display: none; }
 html.palmscr.palmalert .palmalerthit { display: block; position: absolute; inset: 0; z-index: 12; }
+
+/* the Palm Preferences form's companion: the page window's Remake options, beside or under the screen (js/skins/palm/screen.js placeRemakeCard) */
+.palmremake { position: fixed; z-index: 3001; background: var(--panel, #fff); color: var(--ink, #000); border: 1px solid #888; border-radius: 6px; padding: 6px 10px; max-height: 70vh; overflow: auto; font-size: 14px; box-shadow: 0 2px 8px rgba(0,0,0,.25); }
+.palmremake > summary { cursor: pointer; font-weight: bold; }
+.palmremake fieldset { border: 0; margin: 4px 0 0; padding: 0; }
+.palmremake legend { display: none; }
+.palmremake label.chk, .palmremake > fieldset > div, .palmremake > fieldset > label { display: block; margin: 4px 0; }
