@@ -1358,6 +1358,7 @@ function aboutBox() {
   // (3.0.1's DoAppleMenu @f3b48: the colour box, DLOG 1100, plays sound 10000, "Move 'em out!"; the black-and-white one, 1101, none. Its
   // licensee's plate, PICT 4010, is drawn by the program (GetLicensePict) and isn't in the resources: not drawn here)
   if (V3 && COLOUR3) a.Sound.play(10000);
+  if (V3 && a.markInferred && a.UI.modal) a.markInferred(a.UI.modal.querySelector('.win'), 'mac301-about'); // (DLOG 1100 / 1101: no 3.0.1 capture)
 }
 
 // DLOG 6060 "Organize “<type>” Fleets…" (OrganizeFleets @113896): the fleets of the selected fleet's design at the star as piles of ship
@@ -1846,6 +1847,7 @@ function yearsPerTurn301(sel, done) {
     el('div', { class: 'win mac12 dl20w', role: 'dialog', 'aria-modal': 'true', 'aria-label': 'Years Per Turn', style: 'background:#fff;border:1px solid #000;box-shadow:2px 2px 0 #000;padding:0;zoom:var(--mac, 1)' }, dl));
   const close = () => scrim.remove();
   document.body.append(scrim);
+  if (A().markInferred) A().markInferred(scrim.querySelector('.win'), 'mac301-years-per-turn'); // (DLOG 4120: no 3.0.1 capture)
 }
 
 // DLOG 6000 "Build / Design Ships" (BuildDesignShips @131150 and its helpers, read in the decompile and, for the item cases, the assembly's
@@ -2218,7 +2220,6 @@ function terraform405(sid) {
   const cv = el('canvas', { width: 190, height: 100, style: at20(R(6, 6, 190, 100)) + ';image-rendering:pixelated' });
   const img = pict && a.IMG['dos:' + pict]; if (img && img.width) { const x = cv.getContext('2d'); x.imageSmoothingEnabled = false; x.drawImage(img, 0, 0); }
   const close = () => a.closeModal();
-  const ink = el('span', { class: 'inferred405', title: a.tl ? a.tl('Built from the original program’s code: no one has captured this screen from a real game yet.') : 'Built from the original program’s code: no one has captured this screen from a real game yet.' }, 'i');
   a.modal('', dlog20(396, 204,
     el('button', { type: 'button', class: 'ok20 def20', style: at20(R(312, 160, 58, 20)) + ';min-width:0;padding:0', onclick: close }, raw('span', 'OK')),
     ok20('Cancel', R(232, 160, 58, 20), close),
@@ -2226,8 +2227,8 @@ function terraform405(sid) {
     t9(v[9], R(88, 152, 75, 14)), t9(v[10], R(88, 172, 75, 14)), t9(v[11], R(308, 128, 75, 14)), t9(v[12], R(308, 74, 75, 14)), t9(v[13], R(308, 98, 75, 14)), cv,
     t9('Planet Info For:', R(224, 12, 74, 14)), t9('Population:', R(224, 52, 75, 14)), t9('Temperature:', R(8, 132, 75, 14)), t9('Gravity:', R(8, 112, 75, 14)),
     t9('Metal:', R(8, 152, 75, 14)), t9('Owner:', R(8, 172, 75, 14)), t9('Info Date:', R(224, 32, 75, 14)), t9('Battle Date:', R(224, 74, 77, 14)),
-    t9('Income:', R(224, 128, 75, 14)), (() => { const e = t9('Ships Built This Turn:', R(224, 94, 75, 30)); e.style.whiteSpace = 'normal'; return e; })(), ink),
-    { cls: 'mac12 dl20w terra405', label: 'Planet Info' });
+    t9('Income:', R(224, 128, 75, 14)), (() => { const e = t9('Ships Built This Turn:', R(224, 94, 75, 30)); e.style.whiteSpace = 'normal'; return e; })()),
+    { cls: 'mac12 dl20w terra405', label: 'Planet Info', inferred: 'mac405-terraform' });
   return true;
 }
 // 4.0.5's Hall of Fame and Hall of Shame (doHallOfFameDlg @105020, InitHOFList @105166: DLOG 4080 / 4090, 344 x 247). "Hall Of Fame" /
@@ -2416,7 +2417,7 @@ function config405(back) {
   a.modal('', dlog20(345, 162, el('button', { type: 'button', class: 'ok20 def20', style: at20([114, 260, 134, 318]) + ';min-width:0;padding:0', onclick: () => done(true) }, raw('span', 'OK')),
     txt20('Configure Computer’s Auto Play Style:', [10, 10, 27, 269]), txt20('Friendly', [40, 10, 58, 73]), s1, txt20('Aggressive', [40, 250, 56, 333]),
     txt20('No Defense', [70, 10, 86, 85]), s2, txt20('Dig In', [70, 250, 86, 325]), ok20('Cancel', [114, 190, 134, 248], () => done(false))),
-    { cls: 'mac12 dl20w', label: 'Configure Computer’s Auto Play Style' });
+    { cls: 'mac12 dl20w', label: 'Configure Computer’s Auto Play Style', inferred: 'mac405-autoplay-config' }); // (no capture of it: the "i")
 }
 // 4.0.5's end of the game (DLOG 5041 / 5051 in colour, 5040 / 5050 in black and white, 226 x 262; shot 163): "Congratulations! You have conquered
 // the galaxy!" (13, 13, 215, 49), PICT 3530 (39, 52), OK (92, 220); "Unfortunately, you have been eliminated from the game…" (13, 13, 222, 47),
@@ -2654,7 +2655,9 @@ function chat301() {
 }
 
 // an ALRT of 3.0.1's (its DITL in HOLANG.mac301En: the static texts joined, OK), as the standard alert
-function alertById301(id) { const D = (window.HOLANG && HOLANG.mac301En.DITL[String(id)]) || []; std301(D.filter(x => x[0] === 'text').map(x => x[1]).join(' ')); }
+// (the ALRTs no capture of a 3.0.1 game has shown (docs/status-301.md, "Not in Jake's games"): the "i", one id for them all on the master list)
+const NOTSEEN301 = new Set([3010, 3020, 3030, 3180, 3280, 3330, 3380, 3390, 3410, 3420, 5000]);
+function alertById301(id) { const D = (window.HOLANG && HOLANG.mac301En.DITL[String(id)]) || []; std301(D.filter(x => x[0] === 'text').map(x => x[1]).join(' '), null, NOTSEEN301.has(+id) ? 'mac301-alerts-not-seen' : null); } // (inferred: the "i" on the alerts no capture has shown)
 
 // DLOG 6060 "Organize Fleets" (OrganizeFleets @133d14, DrawOneOrgFleet @13459a, DRAWORGFLEETS @134532; 427 x 283, DITL 6060: the heading
 // (0, 13), the two lines (18, 16) and (35, 16), the piles (56, 12, 236, 417), Next Type (249, 27), Group All (249, 107), Divide All (249, 187),
@@ -2734,7 +2737,7 @@ function organize301(sid) {
 
 // 3.0.1's standard alert (StandardAlert @13030: DLOG 6140, colour 6141, 240 x 200; DITL: the line of STR# 4001 at (10, 10, 97, 230), OK at
 // (160, 160) with the default ring, PICT 3020 at (110, 10)); the system beep
-function std301(text, done) {
+function std301(text, done, inferred) { // (inferred: the screen's id on the master list of uncaptured screens, docs/missing-screenshots.md: the "i")
   const a = A(), el = a.el, im = a.IMG['dos:p3020'];
   const back = el('div', { class: 'scrim', onkeydown: (e) => { if (e.key === 'Escape' || e.key === 'Enter') { e.stopPropagation(); close(); } } },
     el('div', { class: 'win small alert notitle mac12 dl20w', role: 'alertdialog', 'aria-modal': 'true', 'aria-label': text },
@@ -2742,6 +2745,7 @@ function std301(text, done) {
         el('button', { type: 'button', class: 'ok20 def20', style: at20([160, 160, 180, 218]) + ';min-width:0;padding:0', onclick: () => close() }, raw('span', 'OK')))));
   const close = () => { back.remove(); if (done) done(); };
   document.body.append(back); back.querySelector('button').focus();
+  if (inferred && a.markInferred) a.markInferred(back.querySelector('.win'), inferred);
   if (a.beep) a.beep();
 }
 // DLOG 6030 "List of All Fleets" (ListAllFleets @13311a, InitFleetsList @133378, MakeListFleetsStr @1336e8; 486 x 296, DITL 6030: the heading at
@@ -4626,7 +4630,7 @@ const clampCell = (H, V) => [Math.max(0, Math.min(MB.maxH, H)), Math.max(0, Math
 function centerCells(st, g) { const [cw, ch] = cellsOf(g); return clampCell(Math.round(st.x * 2) - Math.trunc((cw - (MB.maxH - 1)) / 2), Math.round(st.y * 2) - Math.trunc((ch - (MB.maxV - 1)) / 2)); }
 function syncMapView(v, c) {
   if (!barsOn()) return;
-  // (free zoom, a modern convenience on trial (js/skins/classic/ui.js, freeOn): a scale between the levels stays, and so does the view's place
+  // (free zoom, a modern convenience (js/skins/classic/ui.js, freeOn): a scale between the levels stays, and so does the view's place
   // in cells, with the bars still kept to their limits; on a level the view settles as the program's does)
   const free = !!c.free && !zooms().includes(v.s);
   if (!free) v.s = snapZoom(v.s);

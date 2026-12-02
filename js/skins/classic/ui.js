@@ -645,20 +645,18 @@ function centerOn(sid) {
 }
 // T.zoomTo(s, f): a skin's own zoom levels (the Amiga's four): the scale
 // that a zoom by f from s gives (a pinch passes its whole factor so far)
-// Smooth zoom (a modern convenience, being tried out, ?glide=1): with modern conveniences on, a zoom glides to its new scale in GLIDE_MS instead of
+// Smooth zoom (a modern convenience): with modern conveniences on, a zoom glides to its new scale in GLIDE_MS instead of
 // jumping; the skin's own zoom levels stay its levels (only the way between two is animated), the point under the pointer (or the map's
 // middle, from a menu or key) stays put, and a zoom asked for during a glide goes on from where that glide was heading. Off when the
 // system asks for reduced motion; a click or touch on the map ends it at once where it was going.
 const GLIDE_MS = 180, ZG = { raf: 0, to: null };
-// (still a trial: only for a browser that asked for it with ?glide=1 in the address, kept until ?glide=0)
-// (read from anywhere in the address, so it still counts pasted after one that already has a "?" or a "#")
-const GLIDE_ASKED = (() => { const m = /[?&#]glide=([01])\b/.exec(location.href); try { if (m) localStorage.setItem('ho5.glide', m[1]); return localStorage.getItem('ho5.glide') === '1'; } catch (e) { return !!m && m[1] === '1'; } })();
-const glideOn = () => GLIDE_ASKED && modern() && T.smoothZoom !== false && !(window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches);
-// Free zoom (the same trial, ?glide=1, with modern conveniences on): a trackpad's scroll or pinch, a smooth-scrolling wheel and a pinch
+// (a modern convenience since 2 Dec 2026 (Jake: "I like the glide. Make it official"): on with them, nothing else to ask for)
+const glideOn = () => modern() && T.smoothZoom !== false && !(window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches);
+// Free zoom (a modern convenience, with the glide): a trackpad's scroll or pinch, a smooth-scrolling wheel and a pinch
 // on a touch screen zoom by as much as they move, to any scale between the skin's furthest and closest levels, not only its levels; a
 // notched wheel, the menu and the keys still step through the levels (with the glide). A skin that settles the view to its levels and
 // cells (T.syncView: the Mac 1.2-4.0.5 skins, the DOS frame) leaves a scale between levels as it is (ctx.free).
-const freeOn = () => GLIDE_ASKED && modern();
+const freeOn = () => modern();
 function levelRange(s) { // the skin's furthest and closest scales, found by zooming out and in as far as its T.zoomTo goes
   if (!T.zoomTo) return [12, 140];
   let lo = s, hi = s;
@@ -2655,8 +2653,24 @@ function modal(title, content, opts) {
   const back = el('div', { class: 'scrim', onclick: (e) => { if (e.target === back && !opts.sticky) closeModal(); } }, win);
   document.body.append(back);
   UI.modal = back; UI.onClose = opts.onClose;
+  if (opts.inferred) markInferred(win, opts.inferred); // (a screen no capture has shown yet: the "i")
   const f = win.querySelector('button:not(.close), input, select'); if (f) f.focus();
   return win;
+}
+// A screen built from the original program's code (or from another edition of it) that no capture of a real game has shown yet carries a
+// small "i": its words, on hover, say so (Jake, 2 Dec 2026). id names the screen in the master list, docs/missing-screenshots.md ("Screens
+// marked i"); node tools/inferred-list.js prints the marks the code makes, to check against that list. On a window with a title bar the
+// mark sits at the bar's right; on one without, at the window's top right. A skin with its own look for it passes T.inferredLook(mark).
+const INFERRED_WORDS = 'Built from the original program’s code: no one has captured this screen from a real game yet.';
+function markInferred(win, id) {
+  if (!win || win.querySelector('[data-inferred]')) return null;
+  const bar = !win.classList.contains('notitle') && win.querySelector('.wtitle'), host = bar || win;
+  const m = el('span', { class: 'ho-inferred', 'data-inferred': id || '', title: tl(INFERRED_WORDS), 'aria-label': tl(INFERRED_WORDS), role: 'img' }, 'i');
+  Object.assign(m.style, { position: 'absolute', right: bar ? '26px' : '4px', top: bar ? '50%' : '4px', transform: bar ? 'translateY(-50%)' : '', width: '12px', height: '12px',
+    borderRadius: '50%', background: '#3d6fd6', color: '#fff', font: 'italic bold 9px/12px Georgia, serif', textAlign: 'center', cursor: 'help', zIndex: '5' });
+  if (getComputedStyle(host).position === 'static') host.style.position = 'relative';
+  if (T.inferredLook) T.inferredLook(m);
+  host.append(m); return m;
 }
 function closeModal() { if (UI.modal) { UI.modal.remove(); UI.modal = null; const c = UI.onClose; UI.onClose = null; if (c) c(); } }
 document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && UI.modal) closeModal(); });
@@ -5089,7 +5103,7 @@ const menuDim = (k) => { const D = G && HO.rules(G).menuDimmed; return !!(D && G
 // ----- the Ho menu: this version, skin, sounds, modern conveniences -----
 // Each version plays as it was released; the conveniences a player may add
 // are choices here, and can be changed in the middle of a game.
-const MODERN_TEXT = 'Modern conveniences: automatic routes, fleet route lines kept on the map after you let go, the map follows the news, written battle reports, Game Info in the DOS and Windows 3.1 Window menu, answering a question by typing yes or no, and in the games with map scroll bars dragging the map with the mouse and the wheel zoom (not in the original games)';
+const MODERN_TEXT = 'Modern conveniences: automatic routes, fleet route lines kept on the map after you let go, the map follows the news, written battle reports, Game Info in the DOS and Windows 3.1 Window menu, answering a question by typing yes or no, smooth zoom (the map glides between its zoom steps, and a trackpad or a pinch zooms freely), and in the games with map scroll bars dragging the map with the mouse and the wheel zoom (not in the original games)';
 function setModern(on) { if (!G) return; G.opts.modern = !!on; save(); renderPanel(); draw(); }
 // Full Hoedown (G.opts.hoedown, js/hoedown.js): Delta Tao's own jokes at
 // their most, never the play; chosen at New Game ("ho5.hoedown") and in the
@@ -7119,7 +7133,7 @@ window.addEventListener('DOMContentLoaded', () => {
   T.api = {
     get G() { return G; }, get ME() { return ME; }, UI, IMG, A, el, $, me, money, fmt, degF, gravF, toC, degText, panelFig,
     toast, modal, closeModal, confirmBox, markYesNo, alertOver, renderPanel, prefReview, budgetScale: () => HO.barScale(G, 'budget', barPick()), flipBarScale, renderMsg, draw, save, Sound, beep, guard,
-    shipPic, shipImgEl, starLook, fleetOrder, reportAction, msgIconEl, msgReportNo: (m) => { const l = originalLook(m); return l ? l.id : null; }, curFleet, centerOn, zoomAt, resize, map: () => ({ w: mapW, h: mapH, ready: !!cv }),
+    shipPic, shipImgEl, starLook, fleetOrder, reportAction, msgIconEl, msgReportNo: (m) => { const l = originalLook(m); return l ? l.id : null; }, curFleet, centerOn, zoomAt, markInferred, resize, map: () => ({ w: mapW, h: mapH, ready: !!cv }),
     fit() { UI.fitted = false; fit(); draw(); }, clampView,
     openBuild, openSplit, openOrganize, organizeStyle, openPlayers, openCompare, openSkills, openScrapTypes, openBattle, lastBattles, battleName, openReports, openAbout, openHelp,
     openRadicalHand, showRank, openWinWindows, openYouWon, openYouLost, // (the originals' own windows, for the tests)

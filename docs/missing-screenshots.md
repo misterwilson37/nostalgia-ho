@@ -1,13 +1,53 @@
-# Missing screenshots: DOS 2.0, Windows 3.1 2.0, Windows 95 4.0.5 (23 Nov 2026)
+# Missing screenshots: the master list, every version (begun 23 Nov 2026; made the master list 2 Dec)
 
 What the remake still builds from code or from another version because no picture of the original shows it. **Jake takes them (23 Nov):** the shooting list, with how to reach each screen, is in the private repo's
 `emulators/ON-YOUR-MAC.md`, under each version's **Wanted** heading (DOS has its own section there now). Each line says
 who can get it: **Claude** (in the emulators in the private repo, `emulators/`, no human needed) or **Jake** (needs real play:
 a long game, a win, a network game). Captures go to the private repo, `audit/<version>/captures/`.
 
-Where things stand: every DOS capture so far was taken by Claude in DOSBox (`v20dos-orig-*`); Jake has never played the DOS
-version (`emulators/ON-YOUR-MAC.md` has no DOS section). Windows 3.1 and Windows 95 have Jake's own games (`win20-jake-*`,
-`win405-jake-shot*`) as well as Claude's.
+Every display audit (`node tools/display-audit.js <version>`) adds what it finds here: a whole screen built without a capture gets a row
+under **Screens marked i** and the mark in the remake; a smaller part (a colour, a menu's items) goes under its version below.
+
+## Screens marked i
+
+These screens are in the remake with a small blue **i** (at the title bar's right, or the window's top right): its words on hover say it
+was built from the original program's code and no one has captured it from a real game yet (Jake, 2 Dec 2026). The code makes the mark
+with `markInferred(win, id)` or a window's `{ inferred: id }` (js/skins/classic/ui.js; the 5.0.5 skin's own `inferred(w, id)`), and
+`node tools/inferred-list.js` checks that this table and the code agree. When a capture reaches one: check the screen beside it, take
+the mark out, and move the row to its version's "captured" notes.
+
+| Id | Version (skin) | Screen | How to reach it | Who |
+|---|---|---|---|---|
+| `mac505-name-a-star` | Mac 5.0.5 (mac5) | Congratulations! / Name a Star (PPob 156): a win that brings a new rank | Win a game at a rank you haven't reached | Jake |
+| `mac505-hope` | Mac 5.0.5 (mac5) | Misery, Sadness, Despair... (Abandon Hope, PPob 158) | Evacuate Planet on your colony named Hope: one time in three the question comes in this window | Jake |
+| `mac405-terraform` | Mac 4.0.5 (mac4, mac4c) | Terraform Planet Dialog, "Planet Info For:" (DLOG 4130, its fractal planet picture) | A click in the planet pane, or a double-click on a colony's name in the budget pane | Jake or Claude (Basilisk II) |
+| `mac405-autoplay-config` | Mac 4.0.5 (mac4, mac4c) | Configure Computer's Auto Play Style (DLOG 4021) | Options > Auto Play..., "Have computer play for me.", Config... | Jake or Claude |
+| `ios-ipad-battle` | iOS 1.2.9 (ios, on an iPad-sized screen) | The battle screen's iPad layout (BattleStageLayer's iPad branch) | Any battle on an iPad | Jake (an iPad) |
+| `mac301-about` | Mac 3.0.1 (mac3, mac3c) | About Spaceward Ho! 3.0… (DLOG 1100 colour, 1101 black and white; "Move 'em out!" in colour) | The Apple menu's first item | Jake or Claude |
+| `mac301-years-per-turn` | Mac 3.0.1 (mac3, mac3c) | Years Per Turn (DLOG 4120); its picture, user item 9, is still to read and draw (below) | Create New Galaxy, Years Per Turn… | Jake or Claude |
+| `mac301-alerts-not-seen` | Mac 3.0.1 (mac3, mac3c) | The alerts no 3.0.1 game has shown: Quick Help 3010, Hope 3020, Ship 3030, Play a Game 3180, Too Many Ship Types 3280, Fleet Can't Reach 3330, the surrender questions 3380 / 3390, the abandon questions 3410 / 3420, Save Before Closing 5000 | Each its own way (Hope: evacuate a colony named Hope; Fleet Can't Reach: drag a fleet past its fuel; ...) | Jake or Claude |
+| `win31-organize-5-piles` | Windows 3.1 2.0 (dos, Windows look) | Organize Ships with more than four piles (the remake's own columns past four) | Ships > Organize Ships... with five or more fleets of one type at a star | Claude |
+
+## In the original, not built yet
+
+The rule: what the original shows, the remake shows; a capture missing is no reason to leave it out. These are known and still to do.
+
+| Version | What | Why it isn't built | Next |
+|---|---|---|---|
+| Mac 5.0.5 | The End Turn button's arc for a timed turn (js/skins/mac5/screen.js, the clock's notes) | Left out because no capture shows it | Build it from the code, with the mark |
+| Windows 95 4.0.5 | "Save changes?" (dialog 405, OK / Don't Save) | Whether the program ever shows it is open (docs/status-w95.md, 26 Nov) | Settle from the code; build if it shows |
+| Mac 3.0.1 | Preferences (DLOG 6150), Graph History (6055 / 6056), Auto Play (4020) and its Config… (4021), the Halls with Play Again (4080 / 4090) and their Details (4100 / 4110), Dip Into Savings (4070) and Surrender To (6130) | The 3.0.1 skins show the remake's own windows for them (docs/display/mac301.json, the gaps) | Build each from 3.0.1's resource and routine, with the mark |
+| Mac 3.0.1 | Years Per Turn's picture (DLOG 4120, user item 9, 74 x 74) | Its drawing routine is not read yet: left empty | Read the routine (doYearsPerTurnDialog's user item proc), draw it |
+| Windows 3.1 2.0 | The system menu (the box at a window's top left) | Not built; Jake's shot 56 has it | Build it beside shot 56 |
+| Windows 3.1 2.0 | Event alert without a picture (template 5) | The code never calls it (docs/status-win31.md: unreachable) | Nothing, unless a caller turns up |
+
+## The other versions
+
+- **Audited, nothing else missing as a whole screen:** Mac 1.2, Mac 2.0.1, Mac 4.0.5, Mac 5.0.5, iOS, DOS 2.0.1, Windows 3.1 2.0 (docs/display/). Smaller parts
+  still to see: Mac 4.0.5's title bars and the pressed End Turn clock in black and white (js/skins/mac12/ui.js).
+- **Mac 3.0.1:** audited 2 Dec (docs/display/mac301.json): its uncaptured screens are marked above; its unbuilt windows are listed under "In the original, not built yet".
+- **No display audit yet:** the Amiga (docs/amiga-skin.md: the Info menu's items, the sizing gadget and the pressed window gadgets
+  not captured), Mac 1.0, Windows 95 4.0.5 (Jake's 327 shots; see below), and the Palm (the other session's: docs/status-palm.md).
 
 ## DOS 2.0 (DOSHO.EXE)
 
