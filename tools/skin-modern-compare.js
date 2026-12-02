@@ -34,14 +34,15 @@ const OUT = process.env.OUT || path.join(os.tmpdir(), 'ho-modern-compare');
   const errs = []; page.on('pageerror', e => errs.push(e.message)); page.on('console', m => { if (m.type() === 'error' && /HO bug/.test(m.text())) errs.push(m.text().replace(/\s+/g, ' ').slice(0, 200)); });
   await page.addInitScript(() => { try { localStorage.clear(); } catch (e) {} });
   await page.goto('http://localhost:8000/?skin=mac12'); await page.waitForSelector('#tnew', { state: 'visible' }); await page.click('#tnew');
-  const form = page.locator('form.newgame'); await form.waitFor(); await form.locator('select[name=rules]').selectOption(rules);
+  const form = page.locator('form.newgame'); await form.waitFor({ state: 'attached' }); // (the iOS skin draws its own New Game screen over the form, which it fills)
+    await form.locator('select[name=rules]').selectOption(rules, { force: true });
   { const sk = form.locator('select[name=skin]'); if (await sk.count()) await sk.selectOption('mac12'); }
   const set = async (n, v) => { const el = form.locator(`select[name=${n}]`); if (await el.count()) await el.selectOption(v).catch(() => {}); };
   await set('computers', '3'); await set('iq', 'diabolical'); await set('cstart', 'abundant'); await set('start', 'outpost'); await set('size', 'small'); await set('density', 'dense'); await set('shape', 'random'); await set('c_years', '50');
   const mc = form.locator('input[name=modern]'); if (await mc.count()) { if (MOD) await mc.check().catch(() => {}); else await mc.uncheck().catch(() => {}); }
   // the same galaxy every time: a fixed random sequence for the moment the game is made (the seed is drawn from Math.random)
   await page.evaluate(() => { window.__R = Math.random; let a = 424242; Math.random = () => { a |= 0; a = a + 0x6D2B79F5 | 0; let t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; });
-  await form.locator('button[type=submit]').click(); await page.waitForFunction(() => window.HOAPI && HOAPI.G, null, { timeout: 15000 }); await sleep(500);
+  await (async (l) => { if (await l.locator('button[type=submit]:visible').count()) await l.locator('button[type=submit]:visible').first().click(); else await l.evaluate(f => f.requestSubmit()); })(form); await page.waitForFunction(() => window.HOAPI && HOAPI.G, null, { timeout: 15000 }); await sleep(500);
   await page.evaluate(() => { Math.random = window.__R; });
   const head = await page.evaluate(() => { const g = HOAPI.G; return { seed: g.opts.seed, modern: !!g.opts.modern, years: g.opts.yearsPerTurn, stars: g.stars.length, players: g.players.length, galaxy: g.stars.slice(0, 5).map(s => Math.round(s.x) + ',' + Math.round(s.y)).join(' '), rules: g.rules }; });
   console.log(TAG, 'game:', JSON.stringify(head));

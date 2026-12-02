@@ -13,10 +13,11 @@ const SIZES = { phone: { width: 844, height: 390 }, pad: { width: 1024, height: 
     const page = await (await b.newContext({ viewport: SIZES[size], hasTouch: true })).newPage(); const errs = []; page.on('pageerror', e => errs.push(e.message)); page.on('dialog', d => d.accept());
     await page.addInitScript(() => { try { localStorage.clear(); for (const k of ['rules.claude', 'rules.gemini']) localStorage.setItem('ho5.homage.hide.' + k, '1'); } catch (e) {} });
     await page.goto(`http://localhost:8000/?skin=${SKIN}`); await page.waitForSelector('#tnew', { state: 'visible' }); await page.click('#tnew');
-    const form = page.locator('form.newgame'); await form.waitFor(); await form.locator('select[name=rules]').selectOption(rules);
-    { const sk = form.locator('select[name=skin]'); if (await sk.count()) await sk.selectOption(SKIN); }
-    const hot = rules === 'mac20'; if (hot) await form.locator('select[name=humans]').selectOption('2'); await form.locator('select[name=computers]').selectOption(hot ? '1' : '2').catch(() => {});
-    await form.locator('button[type=submit]').click(); await page.waitForFunction(() => window.HOAPI && HOAPI.G); await sleep(800);
+    const form = page.locator('form.newgame'); await form.waitFor({ state: 'attached' }); // (the iOS skin draws its own New Game screen over the form, which it fills)
+    await form.locator('select[name=rules]').selectOption(rules, { force: true });
+    { const sk = form.locator('select[name=skin]'); if (await sk.count()) await sk.selectOption(SKIN, { force: true }); }
+    const hot = rules === 'mac20'; if (hot) await form.locator('select[name=humans]').selectOption('2', { force: true }); await form.locator('select[name=computers]').selectOption(hot ? '1' : '2', { force: true }).catch(() => {});
+    await (async (l) => { if (await l.locator('button[type=submit]:visible').count()) await l.locator('button[type=submit]:visible').first().click(); else await l.evaluate(f => f.requestSubmit()); })(form); await page.waitForFunction(() => window.HOAPI && HOAPI.G); await sleep(800);
     if (hot && await page.locator('#handover button').count()) { await page.locator('#handover button').click(); await sleep(500); } // (the hot-seat cover waits for the first player)
     for (let n = 0; n < 30 && await page.locator('.card:not(.end):not(.waiting):not(.hand)').count(); n++) { await page.locator('.card:not(.hand)').first().click().catch(() => {}); await sleep(40); }
     await page.evaluate(() => { const D = HO.rules(HOAPI.G).menuDimmed; if (D) HOAPI.G.year = D.before; });

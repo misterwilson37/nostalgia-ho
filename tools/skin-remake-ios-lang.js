@@ -17,11 +17,12 @@ const OPEN = [['give', 'HOAPI.openGive()'], ['chat', 'HOAPI.openChat()'], ['surr
     page.on('pageerror', e => errs.push(e.message)); page.on('dialog', d => d.accept());
     await page.addInitScript(([l]) => { try { localStorage.clear(); localStorage.setItem('ho5.language', l); localStorage.setItem('ho5.language.at', String(Date.now())); } catch (e) {} }, [lang]);
     await page.goto('http://localhost:8000/?skin=ios'); await page.waitForSelector('#tnew', { state: 'visible' }); await page.click('#tnew');
-    const form = page.locator('form.newgame'); await form.waitFor(); await form.locator('select[name=rules]').selectOption(rules);
+    const form = page.locator('form.newgame'); await form.waitFor({ state: 'attached' }); // (the iOS skin draws its own New Game screen over the form, which it fills)
+    await form.locator('select[name=rules]').selectOption(rules, { force: true });
     const lg = form.locator('select[name=lang]'); if (await lg.count() && await lg.isVisible()) { if (!await lg.locator(`option[value=${lang}]`).count()) { await page.context().close(); return null; } await lg.selectOption(lang); }
     else if (lang !== 'en') { await page.context().close(); return null; }
-    { const sk = form.locator('select[name=skin]'); if (await sk.count()) await sk.selectOption('ios'); } await form.locator('select[name=computers]').selectOption('2').catch(() => {});
-    await form.locator('button[type=submit]').click(); await page.waitForFunction(() => window.HOAPI && HOAPI.G); await sleep(800);
+    { const sk = form.locator('select[name=skin]'); if (await sk.count()) await sk.selectOption('ios'); } await form.locator('select[name=computers]').selectOption('2', { force: true }).catch(() => {});
+    await (async (l) => { if (await l.locator('button[type=submit]:visible').count()) await l.locator('button[type=submit]:visible').first().click(); else await l.evaluate(f => f.requestSubmit()); })(form); await page.waitForFunction(() => window.HOAPI && HOAPI.G); await sleep(800);
     for (let n = 0; n < 30 && await page.locator('.card:not(.end):not(.waiting)').count(); n++) { await page.locator('.card').first().click().catch(() => {}); await sleep(40); }
     await page.evaluate(() => { const D = HO.rules(HOAPI.G).menuDimmed; if (D) HOAPI.G.year = D.before; const p = HOAPI.me(); p.savings = 100000; p.metal = 5000; });
     const out = {};
