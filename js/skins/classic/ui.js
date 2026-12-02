@@ -644,7 +644,8 @@ function centerOn(sid) {
 // system asks for reduced motion; a click or touch on the map ends it at once where it was going.
 const GLIDE_MS = 180, ZG = { raf: 0, to: null };
 // (still a trial: only for a browser that asked for it with ?glide=1 in the address, kept until ?glide=0)
-const GLIDE_ASKED = (() => { try { const q = new URLSearchParams(location.search).get('glide'); if (q === '1' || q === '0') localStorage.setItem('ho5.glide', q); return localStorage.getItem('ho5.glide') === '1'; } catch (e) { return /[?&]glide=1\b/.test(location.search); } })();
+// (read from anywhere in the address, so it still counts pasted after one that already has a "?" or a "#")
+const GLIDE_ASKED = (() => { const m = /[?&#]glide=([01])\b/.exec(location.href); try { if (m) localStorage.setItem('ho5.glide', m[1]); return localStorage.getItem('ho5.glide') === '1'; } catch (e) { return !!m && m[1] === '1'; } })();
 const glideOn = () => GLIDE_ASKED && modern() && T.smoothZoom !== false && !(window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches);
 function stopGlide() { if (ZG.raf) cancelAnimationFrame(ZG.raf); ZG.raf = 0; ZG.to = null; }
 // (a click or touch on the map during a glide: the zoom ends where it was going, at once, so a skin's levels stay its levels)
