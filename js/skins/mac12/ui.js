@@ -4865,7 +4865,8 @@ function blinkPoints(g) {
   BLINK.key = key;
   return BLINK.pts;
 }
-const in2000 = (g) => g.year === 2000 && g.opts && (g.opts.shape === 'spiral' || g.opts.shape === 'cluster');
+// (3.0.1's alone: 4.0.5 has no such map (no "Map will be created in 2010." in its strings, its PICT 6000 is the Terraform Planet Dialog's picture))
+const in2000 = (g) => window.HOMAC_VERSION === '3.0.1' && g.year === 2000 && g.opts && (g.opts.shape === 'spiral' || g.opts.shape === 'cluster');
 function mapUnder301(cx, i) {
   const g = i.G, col = COL301(), u = i.view.s / 2;
   if (in2000(g)) {
