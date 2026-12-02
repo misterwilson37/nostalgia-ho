@@ -1707,7 +1707,8 @@
    "shows": "The panel's bars: the technology and budget bars drawn and dragged.",
    "remake": [
     "js/skins/mac12/ui.js:bars301",
-    "js/skins/mac12/ui.js:techBox301"
+    "js/skins/mac12/ui.js:techBox301",
+    "js/skins/mac12/ui.js:terraform405"
    ],
    "how": "docs/status-mac405.md, row \"Players and budget pane\": built from this routine and set beside shots 008-012."
   },
@@ -1777,20 +1778,26 @@
    "a": "521ce",
    "seg": "BarControl",
    "size": 1090,
-   "status": "notShown",
-   "shows": "Terraform Planet Dialog (DLOG 4130, 396 x 204: \"Planet Info For:\", Population, Temperature, Gravity, Metal, Owner, battles, a fractal picture of the planet), opened by a double click on the terraform bar's label or in the map window.",
-   "reason": "Not in the Mac 4.0.5 skin (the Windows and DOS skins have their own planet window).",
-   "gap": true
+   "status": "fixed",
+   "shows": "Terraform Planet Dialog (DLOG 4130, 396 x 204): \"Planet Info For:\", the info and battle years, population, gravity, temperature, metal, owner, income, ships built this turn; opened for the selected star by a click in the planet pane (not its slider column) or a double-click on a colony's name in the budget pane.",
+   "remake": [
+    "js/skins/mac12/ui.js:terraform405"
+   ],
+   "fix": "1c2d05e",
+   "how": "Not in the skin before; built from this routine (the fields, STR# 6170 #5, #19, #30, the literals \"$0\" and \"$%.*s\" from the A5 world) and DITL 4130. No capture: the dialog carries the inferred mark. Checked in the page (colour and black and white, owned and unexplored stars, both ways of opening it)."
   },
   {
    "r": "DRAWFRACTALPICT",
    "a": "52610",
    "seg": "BarControl",
    "size": 198,
-   "status": "notShown",
-   "shows": "Terraform Planet Dialog (DLOG 4130, 396 x 204: \"Planet Info For:\", Population, Temperature, Gravity, Metal, Owner, battles, a fractal picture of the planet), opened by a double click on the terraform bar's label or in the map window.",
-   "reason": "Not in the Mac 4.0.5 skin (the Windows and DOS skins have their own planet window).",
-   "gap": true
+   "status": "fixed",
+   "shows": "The Terraform Planet Dialog's picture (user item 14, 190 x 100): with the record from 2000 on, PICT 6000-6005 by the star's temperature over the home's in tenths (above 1500, 750, 0, -750, -1500, else 6005; read from the machine code), PICT 6050 on a screen of fewer than 4 bits.",
+   "remake": [
+    "js/skins/mac12/ui.js:terraform405"
+   ],
+   "fix": "1c2d05e",
+   "how": "Not drawn before; now the colour skin draws 6000-6005 and the black-and-white one 6050, as the code chooses. Checked in the page."
   },
   {
    "r": "DoBattleStage",
@@ -5032,7 +5039,8 @@
    "remake": [
     "js/skins/mac12/ui.js:mapBox405",
     "js/skins/mac12/ui.js:panel301",
-    "js/skins/classic/ui.js:starAt"
+    "js/skins/classic/ui.js:starAt",
+    "js/skins/mac12/ui.js:terraform405"
    ],
    "how": "docs/status-mac405.md, rows \"Map\", \"Fleet pane\", \"Planet pane\", \"Scroll bars\": built from this routine and set beside shots 008-012."
   },
