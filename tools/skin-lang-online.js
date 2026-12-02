@@ -18,9 +18,9 @@ const LANGS = ['en', 'fr', 'de', 'tr', 'es'];
     await host.click('#tacct'); await host.waitForSelector('.cloudform'); got.AccountSignedOut = await texts(host);
     await host.click('.scrim .win button >> nth=-1').catch(() => {}); // the last button: Play as a guest
     await sleep(1500); const w1 = await texts(host); if (w1.length) got.AccountAfter = w1; await host.keyboard.press('Escape'); await sleep(300);
-    await host.click('#tnew'); const form = host.locator('form.newgame'); await form.waitFor(); await form.locator('select[name=rules]').selectOption('405'); await sleep(200); { const sk = form.locator('select[name=skin]'); if (await sk.count()) await sk.selectOption('mac12'); }
+    await host.click('#tnew'); const form = host.locator('form.newgame'); await form.waitFor(); await form.locator('select[name=rules]').selectOption('405', { force: true }); await sleep(200); { const sk = form.locator('select[name=skin]'); if (await sk.count()) await sk.selectOption('mac12'); }
     const lg = form.locator('select[name=lang]'); if (await lg.isVisible() && await lg.locator(`option[value=${lang}]`).count()) await lg.selectOption(lang);
-    await form.locator('select[name=computers]').selectOption('1').catch(() => {}); await form.locator('select[name=humans]').selectOption('2').catch(() => {});
+    await form.locator('select[name=computers]').selectOption('1', { force: true }).catch(() => {}); await form.locator('select[name=humans]').selectOption('2', { force: true }).catch(() => {});
     if (lang === 'en') globalThis.__idx = await form.locator('button').evaluateAll(bs => bs.findIndex(x => x.textContent.trim() === 'Play online…'));
     const online = form.locator('button').nth(globalThis.__idx);
     got.NewGameOnlineButton = [await online.textContent().catch(() => '(none)')];

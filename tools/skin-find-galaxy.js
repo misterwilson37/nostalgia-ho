@@ -12,14 +12,15 @@ const rules = process.argv[2] || 'original', N = +(process.argv[3] || 200);
   const b = await chromium.launch(); const page = await (await b.newContext({ viewport: { width: 1100, height: 800 } })).newPage(); page.setDefaultTimeout(8000);
   await page.addInitScript(() => { try { localStorage.clear(); } catch (e) {} });
   await page.goto('http://localhost:8000/?skin=mac12'); await page.waitForSelector('#tnew', { state: 'visible' }); await page.click('#tnew');
-  const form = page.locator('form.newgame'); await form.waitFor(); await form.locator('select[name=rules]').selectOption(rules);
+  const form = page.locator('form.newgame'); await form.waitFor({ state: 'attached' }); // (the iOS skin draws its own New Game screen over the form, which it fills)
+    await form.locator('select[name=rules]').selectOption(rules, { force: true });
   { const sk = form.locator('select[name=skin]'); if (await sk.count()) await sk.selectOption('mac12'); }
   const setSel = async (n, v) => { const el = form.locator(`select[name=${n}]`); if (await el.count()) await el.selectOption(v).catch(() => {}); };
   const setRange = async (n, v) => { await page.evaluate(([n, v]) => { const e = document.querySelector(`form.newgame input[name=${n}]`); if (e) { e.value = v; e.dispatchEvent(new Event('input', { bubbles: true })); e.dispatchEvent(new Event('change', { bubbles: true })); } }, [n, String(v)]); };
   await sleep(300); await setSel('computers', process.env.COMP || '1');
   if (rules === 'original' || rules === 'palm') { await setRange('o_size', process.env.SIZE || 0); await setRange('o_iq', 50); await setRange('o_density', process.env.DENS || 0); await setSel('start', 'abundant'); await setSel('o_cstart', 'outpost'); await setSel('o_shape', process.env.SHAPE || 'hex'); }
   else { const pre = rules === '301' ? 'm_' : rules === '405' ? 'w_' : 'd_'; await setSel(pre + 'iq', 'dumb'); await setSel(pre + 'size', 'small'); await setSel(pre + 'density', 'dense'); await setSel(pre + 'skill', 'expert'); await setSel(pre + 'shape', process.env.SHAPE || 'hex'); }
-  await form.locator('button[type=submit]').click(); await page.waitForFunction(() => window.HOAPI && HOAPI.G, null, { timeout: 15000 }); await sleep(300);
+  await (async (l) => { if (await l.locator('button[type=submit]:visible').count()) await l.locator('button[type=submit]:visible').first().click(); else await l.evaluate(f => f.requestSubmit()); })(form); await page.waitForFunction(() => window.HOAPI && HOAPI.G, null, { timeout: 15000 }); await sleep(300);
   const res = await page.evaluate((N) => {
     const base = JSON.parse(JSON.stringify(HOAPI.G.opts)); const out = []; const R = 6;
     for (let seed = 1; seed <= N; seed++) {

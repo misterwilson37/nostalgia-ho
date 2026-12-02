@@ -221,7 +221,7 @@ async function playOne(browser, rules, url) {
   // (an edition the window can't start yet is made through its version's other edition: FORM_AS)
   const knows = !FORM_AS[rules] || await page.evaluate(() => !!window.HONEWGAME_EDITIONS);
   if (!knows) await page.evaluate(() => { window.__hpEdition = true; });
-  await form.locator('select[name=rules]').selectOption(knows ? rules : FORM_AS[rules]);
+  await form.locator('select[name=rules]').selectOption(knows ? rules : FORM_AS[rules], { force: true });
   // stay in the classic skin: picking a ruleset offers its own skin first (Cozy for the
   // Claude rules, Gemini's for Gemini's), which would reload the page into it; this test
   // is about the rules, and runs through the classic page
@@ -229,11 +229,11 @@ async function playOne(browser, rules, url) {
   // in English: the test finds the page's controls by their English words (a
   // version's other languages change only words, never the rules: js/ui-lang.js)
   { const lg = form.locator('select[name=lang]'); if (await lg.isVisible() && await lg.locator('option[value=en]').count()) await lg.selectOption('en'); }
-  if (rules !== '12') await form.locator('select[name=computers]').selectOption('3');
+  if (rules !== '12') await form.locator('select[name=computers]').selectOption('3', { force: true });
   if (rules === 'original' || rules === 'palm' || rules === 'ios' || rules === 'android') {
     // Abundant for both: the second colony from the start (and its shares)
-    await form.locator('select[name=start]').selectOption('abundant');
-    await form.locator('select[name=o_cstart]').selectOption('abundant');
+    await form.locator('select[name=start]').selectOption('abundant', { force: true });
+    await form.locator('select[name=o_cstart]').selectOption('abundant', { force: true });
   }
   await form.locator('button[type=submit]').first().click();
   await sleep(300);

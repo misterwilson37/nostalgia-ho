@@ -16,10 +16,11 @@ const SIZES = { pad: { width: 1600, height: 1000, touch: false }, phone: { width
     await page.addInitScript(() => { try { localStorage.clear(); } catch (e) {} });
     try {
       await page.goto(`http://localhost:8000/?skin=${SKIN}`); await page.waitForSelector('#tnew', { state: 'visible' }); await page.click('#tnew');
-      const form = page.locator('form.newgame'); await form.waitFor(); await form.locator('select[name=rules]').selectOption(rules);
-      { const sk = form.locator('select[name=skin]'); if (await sk.count()) await sk.selectOption(SKIN); }
-      await form.locator('select[name=computers]').selectOption('2').catch(() => {});
-      await form.locator('button[type=submit]').click(); await page.waitForFunction(() => window.HOAPI && HOAPI.G, null, { timeout: 15000 }); await sleep(600);
+      const form = page.locator('form.newgame'); await form.waitFor({ state: 'attached' }); // (the iOS skin draws its own New Game screen over the form, which it fills)
+    await form.locator('select[name=rules]').selectOption(rules, { force: true });
+      { const sk = form.locator('select[name=skin]'); if (await sk.count()) await sk.selectOption(SKIN, { force: true }); }
+      await form.locator('select[name=computers]').selectOption('2', { force: true }).catch(() => {});
+      await (async (l) => { if (await l.locator('button[type=submit]:visible').count()) await l.locator('button[type=submit]:visible').first().click(); else await l.evaluate(f => f.requestSubmit()); })(form); await page.waitForFunction(() => window.HOAPI && HOAPI.G, null, { timeout: 15000 }); await sleep(600);
       await page.evaluate(() => document.querySelectorAll('.scrim, .ios-gscrim, .card').forEach(x => x.classList.contains('card') ? 0 : x.remove()));
       const home = await page.evaluate(() => { const a = HOAPI, G = a.G, me = a.me(); const h = G.stars.find(x => x.owner === a.ME); const sc = me.designs.find(d => d.type === 'scout');
         HO.addShipsToStar(G, a.ME, h.id, sc, 2); for (const s of G.stars) HO.observe(G, me, s.id); G.fleets.forEach(f => { f.newThisTurn = false; }); a.UI.sel = h.id; a.renderPanel(); a.draw(); return h.id; });

@@ -33,10 +33,11 @@ const pick = (xs) => xs[Math.floor(rng() * xs.length)];
     const counts = { buy: 0, send: 0, bars: 0, design: 0, windows: 0, options: 0, turns: 0 };
     try {
       await page.goto(`http://localhost:${PORT}/?skin=${SKIN}`); await page.waitForSelector('#tnew', { state: 'visible' }); await page.click('#tnew');
-      const form = page.locator('form.newgame'); await form.waitFor(); await form.locator('select[name=rules]').selectOption(rules);
-      { const sk = form.locator('select[name=skin]'); if (await sk.count()) await sk.selectOption(SKIN); }
-      await form.locator('select[name=computers]').selectOption('3').catch(() => {});
-      await form.locator('button[type=submit]').click(); await page.waitForFunction(() => window.HOAPI && HOAPI.G, null, { timeout: 15000 }); await sleep(600);
+      const form = page.locator('form.newgame'); await form.waitFor({ state: 'attached' }); // (the iOS skin draws its own New Game screen over the form, which it fills)
+    await form.locator('select[name=rules]').selectOption(rules, { force: true });
+      { const sk = form.locator('select[name=skin]'); if (await sk.count()) await sk.selectOption(SKIN, { force: true }); }
+      await form.locator('select[name=computers]').selectOption('3', { force: true }).catch(() => {});
+      await (async (l) => { if (await l.locator('button[type=submit]:visible').count()) await l.locator('button[type=submit]:visible').first().click(); else await l.evaluate(f => f.requestSubmit()); })(form); await page.waitForFunction(() => window.HOAPI && HOAPI.G, null, { timeout: 15000 }); await sleep(600);
 
       const closeAll = async (why) => {
         for (let k = 0; k < 5 && await page.locator('.scrim').count(); k++) { await page.keyboard.press('Escape'); await sleep(100); if (await page.locator('.scrim').count()) { const x = page.locator('.scrim .close:visible'); if (await x.count()) await x.last().click({ timeout: 1500 }).catch(() => {}); await sleep(80); } }

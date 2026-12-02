@@ -29,10 +29,11 @@ const GOOD = { mac: /^(DOS Chicago 12|DOS Geneva 9( Bold)?)$/, dos: /^(DOS Bios|
   const stages = [];
   await page.goto(`${BASE}/?skin=${SKIN}` + (OSID ? '&os=' + OSID : '')); await page.waitForSelector('#tnew', { state: 'visible' }); await sleep(500);
   stages.push(await collect('title'));
-  await page.keyboard.press('Escape').catch(()=>{}); await page.evaluate(() => document.querySelectorAll('.scrim').forEach(x => x.remove())); await page.click('#tnew'); const form = page.locator('form.newgame'); await form.waitFor(); await sleep(300); stages.push(await collect('newgame'));
-  await form.locator('select[name=rules]').selectOption(RULES); { const sk = form.locator('select[name=skin]'); if (await sk.count() && await sk.isVisible()) await sk.selectOption(SKIN); }
+  await page.keyboard.press('Escape').catch(()=>{}); await page.evaluate(() => document.querySelectorAll('.scrim').forEach(x => x.remove())); await page.click('#tnew'); const form = page.locator('form.newgame'); await form.waitFor({ state: 'attached' }); // (the iOS skin draws its own New Game screen over the form, which it fills)
+    await sleep(300); stages.push(await collect('newgame'));
+  await form.locator('select[name=rules]').selectOption(RULES, { force: true }); { const sk = form.locator('select[name=skin]'); if (await sk.count() && await sk.isVisible()) await sk.selectOption(SKIN, { force: true }); }
   if (OSID) { const o = form.locator('select[name=os]'); if (await o.count()) await o.selectOption(OSID).catch(() => {}); await sleep(600); }
-  await form.locator('select[name=computers]').selectOption('2').catch(() => {});
+  await form.locator('select[name=computers]').selectOption('2', { force: true }).catch(() => {});
   await page.evaluate(() => document.querySelector('form.newgame').requestSubmit()); await page.waitForFunction(() => window.HOAPI && HOAPI.G, null, { timeout: 15000 }); await sleep(800);
   stages.push(await collect('game+cards'));
   for (let n = 0; n < 30 && await page.locator('.card:not(.end):not(.waiting)').count(); n++) { if (await page.locator('.scrim').count()) { await page.keyboard.press('Escape'); await sleep(60); continue; } await page.locator('.card').first().click().catch(() => {}); await sleep(40); }

@@ -65,7 +65,8 @@ const OUT = process.env.OUT || path.join(os.tmpdir(), 'ho-modern-win-compare');
   const errs = []; page.on('pageerror', e => errs.push(e.message)); page.on('console', m => { if (m.type() === 'error' && /HO bug/.test(m.text())) errs.push(m.text().replace(/\s+/g, ' ').slice(0, 200)); });
   await page.addInitScript(() => { try { localStorage.clear(); for (const k of ['rules.claude', 'rules.gemini']) localStorage.setItem('ho5.homage.hide.' + k, '1'); } catch (e) {} });
   await page.goto('http://localhost:8000/?skin=mac12'); await page.waitForSelector('#tnew', { state: 'visible' }); await page.click('#tnew');
-  const form = page.locator('form.newgame'); await form.waitFor(); await form.locator('select[name=rules]').selectOption(rules);
+  const form = page.locator('form.newgame'); await form.waitFor({ state: 'attached' }); // (the iOS skin draws its own New Game screen over the form, which it fills)
+    await form.locator('select[name=rules]').selectOption(rules, { force: true });
   { const sk = form.locator('select[name=skin]'); if (await sk.count()) await sk.selectOption('mac12'); }
   const setSel = async (n, v) => { const el = form.locator(`select[name=${n}]`); if (await el.count()) await el.selectOption(v).catch(() => {}); };
   const setRange = async (n, v) => { await page.evaluate(([n, v]) => { const e = document.querySelector(`form.newgame input[name=${n}]`); if (e) { e.value = v; e.dispatchEvent(new Event('input', { bubbles: true })); e.dispatchEvent(new Event('change', { bubbles: true })); } }, [n, String(v)]); };
@@ -75,7 +76,7 @@ const OUT = process.env.OUT || path.join(os.tmpdir(), 'ho-modern-win-compare');
   else { const pre = rules === '301' ? 'm_' : rules === '405' ? 'w_' : 'd_'; await setSel(pre + 'iq', 'dumb'); await setSel(pre + 'size', 'small'); await setSel(pre + 'density', 'dense'); await setSel(pre + 'skill', 'expert'); await setSel(pre + 'shape', 'hex'); }
   const mc = form.locator('input[name=modern]'); if (await mc.count()) { if (MOD) await mc.check().catch(() => {}); else await mc.uncheck().catch(() => {}); }
   await page.evaluate((sd) => { window.__R = Math.random; Math.random = () => (sd + 0.5) / 2147483648; }, +(process.env.SEED || 138)); // the seed the game draws is exactly this one
-  await form.locator('button[type=submit]').click(); await page.waitForFunction(() => window.HOAPI && HOAPI.G, null, { timeout: 15000 }); await sleep(500);
+  await (async (l) => { if (await l.locator('button[type=submit]:visible').count()) await l.locator('button[type=submit]:visible').first().click(); else await l.evaluate(f => f.requestSubmit()); })(form); await page.waitForFunction(() => window.HOAPI && HOAPI.G, null, { timeout: 15000 }); await sleep(500);
   await page.evaluate(() => { Math.random = window.__R; });
   if (process.env.REVIEW) await page.evaluate(() => { HOAPI.Prefs.review = true; });
   const head = await page.evaluate(() => { const g = HOAPI.G; return { seed: g.opts.seed, modern: !!g.opts.modern, stars: g.stars.length, players: g.players.length, rules: g.rules }; });

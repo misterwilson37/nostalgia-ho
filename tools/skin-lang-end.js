@@ -13,12 +13,13 @@ const RULES = (process.argv[2] || '301,405,original').split(','), LANGS = (proce
       const page = await (await b.newContext({ viewport: { width: 1100, height: 800 } })).newPage(); page.on('dialog', d => d.accept()); page.setDefaultTimeout(8000);
       await page.addInitScript(() => { try { localStorage.clear(); } catch (e) {} });
       await page.goto('http://localhost:8000/?skin=mac12'); await page.waitForSelector('#tnew', { state: 'visible' }); await page.click('#tnew');
-      const form = page.locator('form.newgame'); await form.waitFor(); await form.locator('select[name=rules]').selectOption(rules); await sleep(200);
+      const form = page.locator('form.newgame'); await form.waitFor({ state: 'attached' }); // (the iOS skin draws its own New Game screen over the form, which it fills)
+    await form.locator('select[name=rules]').selectOption(rules, { force: true }); await sleep(200);
       { const sk = form.locator('select[name=skin]'); if (await sk.count()) await sk.selectOption('mac12'); }
       if (process.env.PATCH) { const pc = form.locator('input[name=patch]'); if (await pc.count()) await pc.check().catch(() => {}); }
       const lg = form.locator('select[name=lang]'); if (await lg.isVisible()) { if (await lg.locator(`option[value=${lang}]`).count()) await lg.selectOption(lang); else if (lang !== 'en') { await page.close(); continue; } }
-      await form.locator('select[name=computers]').selectOption('2').catch(() => {});
-      await form.locator('button[type=submit]').click(); await page.waitForFunction(() => window.HOAPI && HOAPI.G, null, { timeout: 15000 }); await sleep(600);
+      await form.locator('select[name=computers]').selectOption('2', { force: true }).catch(() => {});
+      await (async (l) => { if (await l.locator('button[type=submit]:visible').count()) await l.locator('button[type=submit]:visible').first().click(); else await l.evaluate(f => f.requestSubmit()); })(form); await page.waitForFunction(() => window.HOAPI && HOAPI.G, null, { timeout: 15000 }); await sleep(600);
       const drain = async () => { for (let n = 0; n < 30 && await page.locator('.card:not(.end):not(.waiting)').count(); n++) { if (await page.locator('.scrim').count()) { await page.keyboard.press('Escape'); await sleep(60); continue; } await page.locator('.card').first().click().catch(() => {}); await sleep(40); } };
       await drain(); await page.evaluate(() => { const c = document.querySelector('#msg .clock'); if (c) c.click(); }); await sleep(1400); await drain(); await page.evaluate(() => document.querySelectorAll('.scrim').forEach(x => x.remove()));
       await page.evaluate((mode) => { const a = HOAPI, g = a.G, ME = a.ME, ai = g.players.filter(p => !p.human && p.alive); const who = mode === 'conquer' ? ai : [g.players[ME]]; for (const p of who) { for (const s of g.stars) if (s.owner === p.id) { s.owner = -1; s.pop = 0; } p.alive = false; delete p.slots301; } g.fleets = g.fleets.filter(f => !who.some(p => p.id === f.owner)); }, mode);

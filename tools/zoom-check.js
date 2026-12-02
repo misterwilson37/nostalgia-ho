@@ -29,10 +29,11 @@ async function start(b, W, H, F, rules) {
   page.on('pageerror', e => errs.push(e.message)); page.on('dialog', d => d.accept());
   await page.addInitScript(([F]) => { try { localStorage.clear(); localStorage.setItem('ho5.modern', '1'); if (+F !== 1) localStorage.setItem('ho5.ios.size', String(F)); for (const k of ['rules.claude', 'rules.gemini', 'skins.cozy', 'skins.gemini']) localStorage.setItem('ho5.homage.hide.' + k, '1'); } catch (e) {} }, [F]);
   await page.goto(`${URL0}?skin=${SKIN}`); await page.waitForSelector('#tnew', { state: 'visible' }); await page.click('#tnew');
-  const form = page.locator('form.newgame'); await form.waitFor(); await form.locator('select[name=rules]').selectOption(rules);
-  { const sk = form.locator('select[name=skin]'); if (await sk.count()) await sk.selectOption(SKIN); }
-  await form.locator('select[name=computers]').selectOption('2').catch(() => {});
-  await form.locator('button[type=submit]').click(); await page.waitForFunction(() => window.HOAPI && HOAPI.G, null, { timeout: 15000 }); await sleep(900);
+  const form = page.locator('form.newgame'); await form.waitFor({ state: 'attached' }); // (the iOS skin draws its own New Game screen over the form, which it fills)
+    await form.locator('select[name=rules]').selectOption(rules, { force: true });
+  { const sk = form.locator('select[name=skin]'); if (await sk.count()) await sk.selectOption(SKIN, { force: true }); }
+  await form.locator('select[name=computers]').selectOption('2', { force: true }).catch(() => {});
+  await (async (l) => { if (await l.locator('button[type=submit]:visible').count()) await l.locator('button[type=submit]:visible').first().click(); else await l.evaluate(f => f.requestSubmit()); })(form); await page.waitForFunction(() => window.HOAPI && HOAPI.G, null, { timeout: 15000 }); await sleep(900);
   return { ctx, page, errs };
 }
 // ships at the home colony, which is selected (what a player has after a turn or two)

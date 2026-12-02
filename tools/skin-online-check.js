@@ -40,9 +40,9 @@ return (async () => {
   const host = P[0].pg;
   // New Game, Play online…
   await host.click('#tnew'); const form = host.locator('form.newgame'); await form.waitFor();
-  await form.locator('select[name=rules]').selectOption(RULES); await form.locator('input[name=name]').fill('Host');
-  { const sk = form.locator('select[name=skin]'); if (await sk.count()) await sk.selectOption(SKIN); }
-  await form.locator('select[name=computers]').selectOption(process.env.COMP || '1').catch(() => {});
+  await form.locator('select[name=rules]').selectOption(RULES, { force: true }); await form.locator('input[name=name]').fill('Host');
+  { const sk = form.locator('select[name=skin]'); if (await sk.count()) await sk.selectOption(SKIN, { force: true }); }
+  await form.locator('select[name=computers]').selectOption(process.env.COMP || '1', { force: true }).catch(() => {});
   if (RULES === 'original') await host.evaluate(() => { const e = document.querySelector('form.newgame input[name=o_size]'); if (e) { e.value = '0'; e.dispatchEvent(new Event('input', { bubbles: true })); } });
   await form.locator('select[name=humans]').selectOption(String(SEATS));
   await host.click('form.newgame button:text-is("Play online…")');
@@ -105,10 +105,11 @@ return (async () => {
     out.push('after Play as a guest: ' + JSON.stringify(await page.evaluate(() => { const w = document.querySelector('.scrim .win'); return w ? w.textContent.replace(/\s+/g, ' ').slice(0, 150) : 'no window'; })));
     await page.keyboard.press('Escape'); await sleep(300);
     out.push('title account button: ' + JSON.stringify(await page.evaluate(() => (document.querySelector('#tacct') || {}).textContent)));
-    await page.click('#tnew'); const form = page.locator('form.newgame'); await form.waitFor(); await form.locator('select[name=rules]').selectOption(RULES);
-    { const sk = form.locator('select[name=skin]'); if (await sk.count()) await sk.selectOption(skin); }
-    await form.locator('select[name=computers]').selectOption('2').catch(() => {});
-    await form.locator('button[type=submit]').click(); await page.waitForFunction(() => window.HOAPI && HOAPI.G, null, { timeout: 15000 }); await sleep(800);
+    await page.click('#tnew'); const form = page.locator('form.newgame'); await form.waitFor({ state: 'attached' }); // (the iOS skin draws its own New Game screen over the form, which it fills)
+    await form.locator('select[name=rules]').selectOption(RULES, { force: true });
+    { const sk = form.locator('select[name=skin]'); if (await sk.count()) await sk.selectOption(skin, { force: true }); }
+    await form.locator('select[name=computers]').selectOption('2', { force: true }).catch(() => {});
+    await (async (l) => { if (await l.locator('button[type=submit]:visible').count()) await l.locator('button[type=submit]:visible').first().click(); else await l.evaluate(f => f.requestSubmit()); })(form); await page.waitForFunction(() => window.HOAPI && HOAPI.G, null, { timeout: 15000 }); await sleep(800);
     for (let n = 0; n < 30 && await page.locator('.card:not(.end):not(.waiting)').count(); n++) { if (await page.locator('.scrim').count()) { await page.keyboard.press('Escape'); await sleep(60); continue; } await page.locator('.card').first().click().catch(() => {}); await sleep(40); }
     await page.evaluate(() => { const c = document.querySelector('#msg .clock'); if (c) c.click(); }); await sleep(2500);
     out.push('docs in the fake server after one End Turn: ' + JSON.stringify([...server.docs.keys()].slice(0, 6)));

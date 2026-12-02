@@ -279,7 +279,8 @@ async function main() {
       await page.goto(URL0 + (URL0.includes('?') ? '&' : '?') + 'skin=' + skin);
       await page.waitForSelector('#tnew', { state: 'visible' });
       await page.click('#tnew');
-      const form = page.locator('form.newgame'); await form.waitFor();
+      const form = page.locator('form.newgame'); await form.waitFor({ state: 'attached' }); // (the iOS skin draws its own New Game screen over the form, which it fills)
+   
       const knows = !FORM_AS[rules] || await page.evaluate(() => !!window.HONEWGAME_EDITIONS);
       if (!knows) await page.evaluate(() => { window.__hpEdition = true; });
       // (a ruleset with its own New game window, the DOS one's Create New Galaxy in any skin, hides this form: its fields are then set directly, as real-play does)
@@ -288,7 +289,7 @@ async function main() {
       { const sk = form.locator('select[name=skin]'); if (await sk.count() && await sk.locator(`option[value=${skin}]`).count()) await setSel('skin', skin); }
       { const lg = form.locator('select[name=lang]'); if (await lg.isVisible() && await lg.locator('option[value=en]').count()) await lg.selectOption('en'); }
       if (rules !== '12') await setSel('computers', '3').catch(() => {});
-      if (await form.locator('button[type=submit]').isVisible().catch(() => false)) await form.locator('button[type=submit]').click();
+      if (await form.locator('button[type=submit]').isVisible().catch(() => false)) await (async (l) => { if (await l.locator('button[type=submit]:visible').count()) await l.locator('button[type=submit]:visible').first().click(); else await l.evaluate(f => f.requestSubmit()); })(form);
       else await page.evaluate(() => document.querySelector('form.newgame button[type=submit]').click());
       await sleep(700);
       // (the DOS ruleset asks each player's name first, Player Entry, in the skin's own window: type one and press Return)
