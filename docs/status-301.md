@@ -14,6 +14,17 @@ Sources (private repo `nostalgia-ho-sources`):
 
 ## Next (keep this list current)
 
+0. **The display audit's 17 gaps (2 Dec; `node tools/display-audit.js mac301 --gaps`)**: 3.0.1's own Preferences (DLOG 6150), Graph
+   History (6055 / 6056), Auto Play (4020) and Config… (4021), the Halls with Play Again (4080 / 4090) and their Details (4100 / 4110),
+   Dip Into Savings (4070) and Surrender To (6130) are not built (the 3.0.1 skins open the remake's own windows: the menus in
+   `menuLayout301`'s caller in js/skins/mac12/ui.js, and the `T.classic` hook's `V4 &&` lines); Years Per Turn's user item 9 is not
+   drawn. Build each from its DLOG / DITL (`HOLANG.mac301En.DITL`, audit/mac-3.0.1/dialogs-301.tsv) and its 3.0.1 routine (the gap
+   row names it; read decompiled/mac-3.0.1), the 4.0.5 version (`prefs405`, `graph405`, `autoPlay405`, `config405`, `hall405`,
+   `summary405`, `dip405`, `surrender405`) as the model where the resource is the same. None is in Jake's 3.0.1 games, so each opens with
+   the i (`{ inferred: 'mac301-…' }` on its window, a row in docs/missing-screenshots.md, `node tools/inferred-list.js`). Then the gap
+   row becomes `fixed` with the commit (audit/mac-3.0.1/tools/decide301.py's GAPS in the private repo, or the JSON row by hand), this
+   table gets its line, and the master list's to-build row loses the window.
+
 1. ~~The main screen's arrangement.~~ Done: `js/skins/mac3/ui.js` sets `window.HOMAC3` and loads `js/skins/mac12/ui.js`
    (`HOMAC_VERSION` '3.0.1'), which gives 3.0.1 only `window.HOMAC301` (the panel's arrangement, `panel301`; the Tech Spending
    window's words); then `js/skins/mac3/pictures.js` (the old `mac3/ui.js`). The arrangement's CSS is `js/skins/mac12/panel.css`.
