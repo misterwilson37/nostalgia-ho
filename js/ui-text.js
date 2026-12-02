@@ -28,6 +28,7 @@ root.HOUI.add([
 ['Privacy and terms', 'Confidentialité et conditions', 'Datenschutz und Bedingungen', 'Gizlilik ve koşullar', 'Privacidad y condiciones'],
 ['Spaceward Ho! %s', 'Spaceward Ho! %s', 'Spaceward Ho! %s', 'Spaceward Ho! %s', 'Spaceward Ho! %s'],
 ['The Spaceward Ho! title picture', 'L’image de titre de Spaceward Ho!', 'Das Titelbild von Spaceward Ho!', 'Spaceward Ho! başlık resmi', 'La imagen de título de Spaceward Ho!'],
+['Menu', 'Menu', 'Menü', 'Menü', 'Menú'],
 ['Menus', 'Menus', 'Menüs', 'Menüler', 'Menús'],
 ['Ho menu: this version, skin, sounds and modern conveniences', 'Menu Ho : cette version, habillage, sons et commodités modernes', 'Ho-Menü: diese Version, Oberfläche, Klänge und moderne Annehmlichkeiten', 'Ho menüsü: bu sürüm, görünüm, sesler ve modern kolaylıklar', 'Menú Ho: esta versión, aspecto, sonidos y comodidades modernas'],
 ['Budget, technology and planet', 'Budget, technologie et planète', 'Budget, Technik und Planet', 'Bütçe, teknoloji ve gezegen', 'Presupuesto, tecnología y planeta'],

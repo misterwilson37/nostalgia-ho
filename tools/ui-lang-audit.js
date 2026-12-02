@@ -47,6 +47,8 @@ if (args.includes('--count')) {
   for (const l in c) console.log(`${N[l]}: ${c[l].official} official, ${c[l].adapted} adapted, ${c[l].remake} the remake's${c[l].missing ? `, ${c[l].missing} missing` : ''}`);
   process.exit(0);
 }
+// the skins' own tables (js/skins/<skin>/lang.js, registered with HOUI.add at load): their words are in the vocabularies too
+for (const s of require('fs').readdirSync(path.join(root, 'js/skins'))) { const f = path.join(root, 'js/skins', s, 'lang.js'); if (require('fs').existsSync(f)) require(f); }
 let chromium;
 try { ({ chromium } = require('playwright')); } catch (e) { console.error('Playwright is needed (NODE_PATH=$(npm root -g)).'); process.exit(2); }
 const HO = require(path.join(root, 'js/engine.js'));
@@ -57,6 +59,11 @@ const words = (s) => (String(s).match(/[A-Za-zÀ-ÖØ-öø-ÿĀ-ſ]+(?:['’][A-
 const V = {}; for (const l of LANGS) V[l] = new Set();
 // every string of the table in each language (a translation may be another row's English: Turkish "Tip" for Type)
 const TRANSLATED = {}; LANGS.forEach((l, i) => { TRANSLATED[l] = new Set(HOUI.rows().map(r => r[i]).filter(x => typeof x === 'string')); });
+// the language's own templates, filled in ("%s · %s de metal"): a string they make is translated, even where English's template fits it too
+// (HOUI.tr("$1,989 · 663 de metal") reads it as "%s · %s metal" and adds another "de")
+const esc = (t) => t.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+const FILLED = {}; LANGS.forEach((l, i) => { FILLED[l] = [...new Set(HOUI.rows().filter(r => typeof r[i] === 'string' && r[i] !== r[0]).map(r => r[i]))].filter(t => /%(\d+\$)?[sd]/.test(t) && /[A-Za-zÀ-ÿ]{3}/.test(t.replace(/%(\d+\$)?[sd]/g, ''))).map(t => new RegExp('^' + t.split(/%(?:\d+\$)?[sd]/).map(esc).join('.+?') + '$')); });
+const filled = (s, L) => FILLED[L].some(re => re.test(s));
 for (const r of HOUI.rows()) LANGS.forEach((l, i) => { if (typeof r[i] === 'string') for (const w of words(r[i].replace(/%(\d+\$)?[sd]/g, ' '))) V[l].add(w); });
 // the official texts' words: the iOS game's French and Turkish, 1.2F's French, the German DOS 2.0
 const HOLANG = require(path.join(root, 'js/lang-data.js'));
@@ -64,6 +71,8 @@ const addAll = (l, o) => { if (typeof o === 'string') for (const w of words(o.re
 const iosSets = (L) => ['Report Window Templates', 'Alert Strings', 'Misc Strings', 'sprintf Templates', 'Help Messages'].map(k => HOLANG.ios[L][k]);
 addAll('fr', iosSets('fr')); addAll('tr', iosSets('tr')); addAll('en', iosSets('en'));
 addAll('fr', HOLANG.mac12Fr['1000']); addAll('fr', HOLANG.mac12Fr['1005']); addAll('fr', HOLANG.mac12Fr['4000']);
+// 3.0.1F's windows' words (its DITLs' text: "Product.:" for Pro. Cost, which the skins show in French)
+for (const id in HOLANG.mac301Fr.DITL) for (const it of HOLANG.mac301Fr.DITL[id]) if (it[0] === 'text' && typeof it[1] === 'string') addAll('fr', it[1]);
 for (const k in HOLANG.dosDe.s) if (+k >= 600 || +k < 432) addAll('de', HOLANG.dosDe.s[k]);
 // the Amiga skin's own words (its WORDS: German, English, French, Turkish, Spanish)
 // (in the Amiga skin, a word of its own is never one left in English: its French "Mine" is 1.2F's)
@@ -110,8 +119,12 @@ function pageText() {
   const keep = (e) => !!(e && e.closest('[translate=no], script, style, svg'));
   const w = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
   for (let n = w.nextNode(); n; n = w.nextNode()) {
-    const t = n.data.trim(), e = n.parentElement;
+    let t = n.data.trim(); const e = n.parentElement;
     if (!t || !/[A-Za-zÀ-ÿ]/.test(t) || keep(e)) continue;
+    // a word split by its hotkey letter (DOS's <b>O</b>ptions): the letter's element and the rest are one word
+    const L1 = /^[A-Za-zÀ-ÿ]/, L9 = /[A-Za-zÀ-ÿ]$/, prev = n.previousSibling, next = e.nextSibling;
+    if (prev && prev.nodeType === 1 && L9.test(prev.textContent) && L1.test(n.data)) continue;
+    if (e.childNodes.length === 1 && L9.test(n.data) && next && next.nodeType === 3 && L1.test(next.data)) t += next.data.trim();
     // a select's options all count (they show when it opens); else only what shows
     if (e.tagName === 'OPTION' ? !visible(e.closest('select') || e) : !visible(e)) continue;
     out.add(t);
@@ -241,7 +254,7 @@ async function audit(browser, url, run) {
     if (SHOW) console.log(`   ${where}: ${s}`);
     const ws = words(s).filter(w => !names.has(w) && w.length > 1);
     if (!ws.length || SAME.test(s)) continue;
-    if (L !== 'en' && HOUI.tr(s, L) !== s && !TRANSLATED[L].has(s) && !(run.skin === 'amiga' && AMIGA_OWN[L].has(s))) { found.push({ kind: 'untranslated', where, s }); continue; }
+    if (L !== 'en' && HOUI.tr(s, L) !== s && !TRANSLATED[L].has(s) && !filled(s, L) && !(run.skin === 'amiga' && AMIGA_OWN[L].has(s))) { found.push({ kind: 'untranslated', where, s }); continue; }
     const third = [];
     for (const M of LANGS) if (M !== 'en' && M !== L) for (const w of ws) if (distinct(w, M, L)) third.push(`${w} (${M})`);
     if (third.length) { found.push({ kind: 'foreign', where, s, why: third.join(', ') }); continue; }
