@@ -14,10 +14,7 @@ Sources (private repo `nostalgia-ho-sources`):
 
 
 **Two measures, not one.** The table below goes screen by screen against Jake's captures: every row is done or close (no row wrong).
-The display audit (`docs/display/mac405.json`, begun 30 Nov 2026) goes routine by routine through the program's 756: 363 shown to draw
-nothing, 30 matched, 363 `open`. There `open` means "not read yet against the remake", not "wrong" or "not built": many open routines
-draw screens this table already has done or close (`InitCreateGalaxyLists`, `DoBattleStage`, `DrawOneGroup` …), and they are marked
-matched as the audit reaches them. The audit's own rows say which routine and why.
+The display audit (`docs/display/mac405.json`, begun 30 Nov 2026, finished 2 Dec) has a row for each of the program's 756 routines: 363 shown to draw nothing (the call graph), 289 matched, 104 not shown, none open. The 363 that were open were decided on 2 Dec by their names and calls: each window's routines tied to the skin function that builds it (`js/skins/mac12/ui.js` for the 4.0.5 windows, `js/skins/mac4/ui.js` for the title and its licence lines, the shared page for the battle replay and the bars), the turn's rules routines to `js/rules-405.js`'s reports, and not shown with the reason: AppleTalk play and the mailbox file, the Chat and Server windows (network only), printing, the licence dialog, the start-up checks, the Mac OS file questions, and the runtime library's unnamed segments (a console window no game routine opens). Gaps (`node tools/display-audit.js mac405 --gaps`): the Terraform Planet Dialog (DLOG 4130, "Planet Info For:" with its fractal planet picture, a double click on the terraform bar's label: `DoTerraformDlg`, `DRAWFRACTALPICT`), not in the Mac skin. Many rows were decided window by window (the window was checked beside its shots), not routine by routine; the audit's own rows say which.
 
 ## How the skin is built
 
