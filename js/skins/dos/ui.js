@@ -824,7 +824,7 @@ const dClamp = (H, V) => [Math.max(0, Math.min(DB.maxH, H)), Math.max(0, Math.mi
 function dCenter(st, g) { const [cw, ch] = dcells(g); return dClamp(Math.round((st.x - DMG) * 2) - Math.trunc((cw - (DB.maxH - 1)) / 2), Math.round((st.y - DMG) * 2) - Math.trunc((ch - (DB.maxV - 1)) / 2)); }
 function dSync(v, c) {
   if (!frameOn()) return;
-  const free = !!c.free && !dzs().includes(v.s); // (free zoom, the modern convenience on trial: a scale between the levels stays, as does the view's place)
+  const free = !!c.free && !dzs().includes(v.s); // (free zoom, a modern convenience: a scale between the levels stays, as does the view's place)
   if (!free) v.s = dzs()[dzIdx(v.s)]; dMetrics(v.s, c.mapW, c.mapH, c.G);
   let [H, V] = dCellOf(v);
   if (!free && !(c.free && DB.free) && DB.s && DB.s !== v.s && c.sel != null && c.G.stars[c.sel]) [H, V] = dCenter(c.G.stars[c.sel], c.G); // (Zoom In / Zoom Out: the selected star is centred)

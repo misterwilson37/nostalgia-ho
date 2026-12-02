@@ -2218,7 +2218,6 @@ function terraform405(sid) {
   const cv = el('canvas', { width: 190, height: 100, style: at20(R(6, 6, 190, 100)) + ';image-rendering:pixelated' });
   const img = pict && a.IMG['dos:' + pict]; if (img && img.width) { const x = cv.getContext('2d'); x.imageSmoothingEnabled = false; x.drawImage(img, 0, 0); }
   const close = () => a.closeModal();
-  const ink = el('span', { class: 'inferred405', title: a.tl ? a.tl('Built from the original program’s code: no one has captured this screen from a real game yet.') : 'Built from the original program’s code: no one has captured this screen from a real game yet.' }, 'i');
   a.modal('', dlog20(396, 204,
     el('button', { type: 'button', class: 'ok20 def20', style: at20(R(312, 160, 58, 20)) + ';min-width:0;padding:0', onclick: close }, raw('span', 'OK')),
     ok20('Cancel', R(232, 160, 58, 20), close),
@@ -2226,8 +2225,8 @@ function terraform405(sid) {
     t9(v[9], R(88, 152, 75, 14)), t9(v[10], R(88, 172, 75, 14)), t9(v[11], R(308, 128, 75, 14)), t9(v[12], R(308, 74, 75, 14)), t9(v[13], R(308, 98, 75, 14)), cv,
     t9('Planet Info For:', R(224, 12, 74, 14)), t9('Population:', R(224, 52, 75, 14)), t9('Temperature:', R(8, 132, 75, 14)), t9('Gravity:', R(8, 112, 75, 14)),
     t9('Metal:', R(8, 152, 75, 14)), t9('Owner:', R(8, 172, 75, 14)), t9('Info Date:', R(224, 32, 75, 14)), t9('Battle Date:', R(224, 74, 77, 14)),
-    t9('Income:', R(224, 128, 75, 14)), (() => { const e = t9('Ships Built This Turn:', R(224, 94, 75, 30)); e.style.whiteSpace = 'normal'; return e; })(), ink),
-    { cls: 'mac12 dl20w terra405', label: 'Planet Info' });
+    t9('Income:', R(224, 128, 75, 14)), (() => { const e = t9('Ships Built This Turn:', R(224, 94, 75, 30)); e.style.whiteSpace = 'normal'; return e; })()),
+    { cls: 'mac12 dl20w terra405', label: 'Planet Info', inferred: 'mac405-terraform' });
   return true;
 }
 // 4.0.5's Hall of Fame and Hall of Shame (doHallOfFameDlg @105020, InitHOFList @105166: DLOG 4080 / 4090, 344 x 247). "Hall Of Fame" /
@@ -2416,7 +2415,7 @@ function config405(back) {
   a.modal('', dlog20(345, 162, el('button', { type: 'button', class: 'ok20 def20', style: at20([114, 260, 134, 318]) + ';min-width:0;padding:0', onclick: () => done(true) }, raw('span', 'OK')),
     txt20('Configure Computer’s Auto Play Style:', [10, 10, 27, 269]), txt20('Friendly', [40, 10, 58, 73]), s1, txt20('Aggressive', [40, 250, 56, 333]),
     txt20('No Defense', [70, 10, 86, 85]), s2, txt20('Dig In', [70, 250, 86, 325]), ok20('Cancel', [114, 190, 134, 248], () => done(false))),
-    { cls: 'mac12 dl20w', label: 'Configure Computer’s Auto Play Style' });
+    { cls: 'mac12 dl20w', label: 'Configure Computer’s Auto Play Style', inferred: 'mac405-autoplay-config' }); // (no capture of it: the "i")
 }
 // 4.0.5's end of the game (DLOG 5041 / 5051 in colour, 5040 / 5050 in black and white, 226 x 262; shot 163): "Congratulations! You have conquered
 // the galaxy!" (13, 13, 215, 49), PICT 3530 (39, 52), OK (92, 220); "Unfortunately, you have been eliminated from the game…" (13, 13, 222, 47),
@@ -4626,7 +4625,7 @@ const clampCell = (H, V) => [Math.max(0, Math.min(MB.maxH, H)), Math.max(0, Math
 function centerCells(st, g) { const [cw, ch] = cellsOf(g); return clampCell(Math.round(st.x * 2) - Math.trunc((cw - (MB.maxH - 1)) / 2), Math.round(st.y * 2) - Math.trunc((ch - (MB.maxV - 1)) / 2)); }
 function syncMapView(v, c) {
   if (!barsOn()) return;
-  // (free zoom, a modern convenience on trial (js/skins/classic/ui.js, freeOn): a scale between the levels stays, and so does the view's place
+  // (free zoom, a modern convenience (js/skins/classic/ui.js, freeOn): a scale between the levels stays, and so does the view's place
   // in cells, with the bars still kept to their limits; on a level the view settles as the program's does)
   const free = !!c.free && !zooms().includes(v.s);
   if (!free) v.s = snapZoom(v.s);

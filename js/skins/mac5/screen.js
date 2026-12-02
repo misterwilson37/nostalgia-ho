@@ -1715,7 +1715,7 @@ T.alert = (kind, text, yes) => {
   const no = at(elx('button', 'm5btn', TL('Cancel')), 100, 82, 69, 20), ok = at(elx('button', 'm5btn def', TL('OK')), 188, 81, 69, 20); no.type = ok.type = 'button';
   no.addEventListener('click', () => a.closeModal()); ok.addEventListener('click', () => { a.closeModal(); yes(); });
   body.append(at(elx('div', 'm5boxtxt', text), 10, 10, 247, 49), no, ok);
-  const w = a.modal(TL('Misery, Sadness, Despair...'), body, { cls: 'm5dlg m5hopewin', sticky: true }); inferred(w);
+  const w = a.modal(TL('Misery, Sadness, Despair...'), body, { cls: 'm5dlg m5hopewin', sticky: true }); inferred(w, 'mac505-hope');
   a.markYesNo(w, ok, no); w.tabIndex = -1; w.focus(); // (Return answers OK, the default)
   w.addEventListener('keydown', (e) => { if (e.key === 'Enter') { e.preventDefault(); e.stopPropagation(); ok.click(); } });
   return true;
@@ -1813,9 +1813,9 @@ function radWindow() {
 // blank, or Never Mind, names none.
 // A window built from the code alone (no capture yet): a small mark at its title bar's right, its words on hover (Jake, 2 Dec 2026: until
 // the screen is reached in a real game on the original). Not the program's: the remake's own note.
-function inferred(w) {
+function inferred(w, id) {
   const t = w && (w.querySelector('.wtitle') || w); if (!t || t.querySelector('.m5inferred')) return;
-  const i = elx('span', 'm5inferred', 'i'); i.title = TL('Built from the original program’s code: no one has captured this screen from a real game yet.');
+  const i = elx('span', 'm5inferred', 'i'); i.dataset.inferred = id || ''; // (the master list: docs/missing-screenshots.md) i.title = TL('Built from the original program’s code: no one has captured this screen from a real game yet.');
   i.setAttribute('role', 'note'); i.setAttribute('aria-label', i.title); i.tabIndex = 0; t.append(i);
 }
 function rankWindow505(i, then, X) {
@@ -1836,7 +1836,7 @@ function rankWindow505(i, then, X) {
   body.append(pic, at(elx('span', 'm5radname', TL('Congratulations! You have achieved the rank of:')), 8, 328, 323, 18), at(elx('span', 'm5radname', TL(R[0])), 337, 328, 191, 18),
     at(elx('span', 'm5radname', TL(NS.text || 'You may name a star for use in future games:')), 8, 358, 320, 18), inp, at(elx('span', 'm5radname', ability), 8, 388, 521, 18), never, cool);
   a.Sound.play(7021);
-  const w = a.modal(TL(NS.title || 'Congratulations!'), body, { cls: 'm5dlg m5rankwin', sticky: true }); inferred(w);
+  const w = a.modal(TL(NS.title || 'Congratulations!'), body, { cls: 'm5dlg m5rankwin', sticky: true }); inferred(w, 'mac505-name-a-star');
   w.addEventListener('keydown', (e) => { if (e.key === 'Enter') { e.preventDefault(); e.stopPropagation(); cool.click(); } else if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); never.click(); } });
   inp.focus();
   return true;

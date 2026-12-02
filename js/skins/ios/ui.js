@@ -3425,6 +3425,7 @@ function openBattleIOS(b, k) {
   const L = dialogLayer(cw, ch, kk, 'Battle', finishNow);
   const S = battleWin = { scrim: L.scrim, closed: false, skip: false, done: false, timer: 0 };
   const dlg = L.dlg;
+  if (SCREEN.pad && a.markInferred) a.markInferred(dlg, 'ios-ipad-battle'); // (the iPad's branch of BattleStageLayer was read, never seen running: the "i")
   const x = UIEl('button', 'ios-gx', { type: 'button', 'aria-label': 'Close' }, pic('button-x'));
   x.addEventListener('click', (e) => { e.stopPropagation(); finishNow(); });
   dlg.append(x);

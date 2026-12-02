@@ -491,6 +491,7 @@ D.group = function (sid) {
   const draw = (x, w, h) => {
     x.fillStyle = '#fff'; x.fillRect(0, 0, w, h); x.strokeStyle = '#000'; x.lineWidth = 1; x.strokeRect(0.5, 0.5, w - 1, h - 1);
     const pic = W.shipPic(d, true);
+    if (dlg && dlg.el && shown().length > 4 && a.markInferred) a.markInferred(dlg.el, 'win31-organize-5-piles'); // (past four piles: the remake's own columns, never captured: the "i")
     shown().forEach((i, k) => {
       const px = 1 + 136 * Math.floor(k / 4), py = 1 + 45 * (k % 4), p = piles[i];
       if (p.n) { x.drawImage(pic, px + 16, py); x.fillStyle = '#000'; x.font = "13px 'Win31 System', " + SANS; x.textAlign = 'right'; /* (the System font, bold already: Jake's win20-jake2-vga16-shot0016) */ x.textBaseline = 'alphabetic'; x.fillText(String(p.n), px + 16, py + 37); }
