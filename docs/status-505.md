@@ -33,6 +33,26 @@ Whole screen at 1024 x 768, `?skin=classic&rules=original` beside shot 011 (firs
 
 So 5.0.5 is where 4.0.5 was on 19 Nov: the screen has to be built from its own layout and routines, then each window.
 
+## The display audit (2 Dec 2026)
+
+`docs/display/mac505.json` (`node tools/display-audit.js mac505`; scripts in the private repo, audit/mac-5.0.5/tools) has a row for each of the
+decompile's 6,476 routines: 1,085 matched, 259 not shown, 5,132 internal, none open. How the rows were made:
+- **The call graph** marks a routine internal when it reaches no Toolbox call that changes the screen (drawing, text, windows, dialogs, controls,
+  menus, lists and Data Browsers, sounds, the cursor) and builds no text. PowerPlant's routines that do draw are matched window by window (the
+  remake's Platinum parts); the loader glue and MSL are internal (their drawing is their callers').
+- **The game's 438 drawing routines** were read one by one and tied to the remake's function that does the same (each window's builder, the
+  map's, the battle's ...), or marked not shown with the reason (network play, registration, the debug windows, the sanity beeps, Mac OS's file
+  boxes and errors). Each window opener's PPob number was read from its call (FUN_10024610 / FUN_10024ad0), each STR# 6004 sentence from its
+  message box call, and checked against what the remake uses.
+- **Classes** come from the PEF data's virtual tables (type information, then each method's TVector) and, for routines in no table, from their
+  neighbours. Ghidra's decompile hides virtual calls behind FUN_100de420, so 625 interface-class routines that only call virtuals were judged by
+  their class's window ("Class by class": not read on their own).
+- **Gaps** (`node tools/display-audit.js mac505 --gaps`): Review Battle's refusals for battles you have no record of (STR# 6004 #9, #17, #18, #29:
+  the remake keeps every battle you fought and lists no other); Name a Star's QuickTime picture pane (400 x 300); the map's shake (FUN_10092fe0 /
+  fe4: ScrollRect two pixels each way, its caller a virtual not traced, 4.0.5 shakes so for Armageddon); a shot's arc between two groups of one
+  column (its side unset by the callers); the battle view's contextual menu (Control-click, FUN_100c1350-100c1660).
+- Found and set right on the way: nothing new beyond the gaps (the "build that many" questions, #36 / #37, turned out to be asked already).
+
 ## Plan (units, in order; each stands alone)
 
 | # | Unit | Shots | Done |
