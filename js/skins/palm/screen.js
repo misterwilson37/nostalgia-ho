@@ -268,6 +268,7 @@ const FORM_BUTTONS = { G: [1405, 1403, 1404, 1402, 1408, 1406, 1407], $: [1405, 
 function finishPaint(G) {
   for (const [id, l, x0, y0] of BUTTONS) if (FORM_BUTTONS[PS.form].includes(id)) pushButton(l, ...at(id, x0, y0), (id === 1405 && PS.form === 'G') || (id === 1403 && PS.form === '$') || (id === 1404 && PS.form === 'H') || (id === 1407 && PS.strip));
   year(G.year);
+  drawFind();
   drawAlert();
   drawMenus();
   fbCtx.putImageData(img, 0, 0);
@@ -697,7 +698,7 @@ function formRole(name) {
   const h = document.querySelector('.palmformhit'); if (!h) return; h.querySelectorAll('.palmformclose').forEach(e => e.remove());
   if (!name) { h.removeAttribute('role'); h.removeAttribute('aria-label'); delete h.dataset.form; return; }
   h.setAttribute('role', 'dialog'); h.setAttribute('aria-label', name); h.dataset.form = PS.form;
-  const c = FORM_CLOSE[PS.form]; if (!c) return;
+  const c = FS.on ? ['Cancel', 49, fsTop() + 44, 36, () => closeFind()] : FORM_CLOSE[PS.form]; if (!c) return;
   const btn = document.createElement('button'); btn.className = 'palmformclose'; btn.type = 'button'; btn.setAttribute('aria-label', TL(c[0]));
   Object.assign(btn.style, { left: `calc(${c[1]}px * var(--pp))`, top: `calc(${c[2]}px * var(--pp))`, width: `calc(${c[3]}px * var(--pp))`, height: `calc(12px * var(--pp))` });
   btn.addEventListener('click', (e) => { if (e.detail === 0) c[4](); }); h.append(btn);
@@ -986,12 +987,12 @@ function buildScreen() {
   document.addEventListener('keydown', (e) => { if (!PS.alert) return; if (e.key === 'Enter' || e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); closeAlert(e.key === 'Escape' ? PS.alert.buttons.length - 1 : 0); } }, true);
   const fh = document.createElement('div'); fh.className = 'palmformhit';
   const fat = (e) => { const r = main.getBoundingClientRect(); return [Math.floor((e.clientX - r.left) / PS.s), Math.floor((e.clientY - r.top) / PS.s)]; };
-  fh.addEventListener('pointerdown', (e) => { if (PS.form === 'creation') { fh.setPointerCapture(e.pointerId); creationDown(...fat(e)); } else if (PS.form === 'build') buildDown(...fat(e)); else if (PS.form === 'organize') organizeDown(...fat(e)); else if (PS.form === 'prefs') prefsDown(...fat(e)); else if (PS.form === 'autoplay') { fh.setPointerCapture(e.pointerId); autoPlayDown(...fat(e)); } });
+  fh.addEventListener('pointerdown', (e) => { if (FS.on) { e.preventDefault(); findDown(...fat(e)); } else if (PS.form === 'creation') { fh.setPointerCapture(e.pointerId); creationDown(...fat(e)); } else if (PS.form === 'build') buildDown(...fat(e)); else if (PS.form === 'organize') organizeDown(...fat(e)); else if (PS.form === 'prefs') prefsDown(...fat(e)); else if (PS.form === 'autoplay') { fh.setPointerCapture(e.pointerId); autoPlayDown(...fat(e)); } });
   fh.addEventListener('pointermove', (e) => { if (PS.form === 'creation' && CR.drag) creationMove(fat(e)[0]); else if (PS.form === 'autoplay' && AP.drag) autoPlayMove(fat(e)[0]); });
   fh.addEventListener('pointerup', () => { CR.drag = null; AP.drag = null; });
   main.append(fh);
   // (a Palm form is a dialog: its name for screen readers and the tests; Escape cancels it, as its Cancel or Quit)
-  document.addEventListener('keydown', (e) => { if (e.key !== 'Escape' || PS.alert || PM.open) return; if (PS.form === 'build') { e.preventDefault(); closeBuild(); } else if (PS.form === 'organize') { e.preventDefault(); closeOrganize(); } else if (PS.form === 'prefs') { e.preventDefault(); const C = pfControls(); if (C && C[3214]) C[3214].click(); closePrefs(); } else if (PS.form === 'autoplay') { e.preventDefault(); closeAutoPlay(); } else if (PS.form === 'creation' && CR.f) { e.preventDefault(); const a = API(); closeCreation(); a.closeModal(); } });
+  document.addEventListener('keydown', (e) => { if (e.key !== 'Escape' || PS.alert || PM.open) return; if (FS.on) { e.preventDefault(); closeFind(); } else if (PS.form === 'build') { e.preventDefault(); closeBuild(); } else if (PS.form === 'organize') { e.preventDefault(); closeOrganize(); } else if (PS.form === 'prefs') { e.preventDefault(); const C = pfControls(); if (C && C[3214]) C[3214].click(); closePrefs(); } else if (PS.form === 'autoplay') { e.preventDefault(); closeAutoPlay(); } else if (PS.form === 'creation' && CR.f) { e.preventDefault(); const a = API(); closeCreation(); a.closeModal(); } });
   const hh = document.createElement('div'); hh.className = 'palmhisthit';
   hh.addEventListener('click', (e) => { const r = main.getBoundingClientRect(); historyTap(Math.floor((e.clientX - r.left) / PS.s), Math.floor((e.clientY - r.top) / PS.s)); });
   main.append(hh);
@@ -1141,13 +1142,58 @@ function buildShips(a, G, UI) { const sid = UI.sel; if (sid == null) return palm
 function groupFleets(a, G, UI) { const sid = UI.sel; if (sid == null) return palmAlert(1400) || palmAlertMsg(TL('You have not selected a planet.')); if (!fleetsHere(G, a.ME, sid, false).length) return palmAlert(1500, [G.stars[sid].name]) || palmAlertMsg(TL("You don't have any fleets at ^1!").replace('^1', G.stars[sid].name)); a.openOrganize(sid); }
 function zoomStep(dir) { const a = API(); if (!a || !a.G) return; const m = a.map(); a.zoomAt(m.w / 2, m.h / 2, dir > 0 ? 2 : 0.5); }
 function centerOnStar(a, G, UI) { if (UI.sel == null) return palmAlert(1400) || palmAlertMsg(TL('You have not selected a planet.')); const s = G.stars[UI.sel], v = UI.view, m = a.map(); v.ox = m.w / 2 - s.x * v.s; v.oy = m.h / 2 - s.y * v.s; a.draw(); }
-// Find A Star (shots 153-156: "Find:" and a field, OK, Cancel): the first star whose name begins with the words (not traced in the code yet)
-function findStar(a, G, UI) {
-  const inp = a.el('input', { type: 'text', 'aria-label': TL('Find:'), style: 'width: 12em' });
-  const go = () => { const t = inp.value.trim().toLowerCase(); a.closeModal(); if (!t) return; const s = G.stars.find(x => x.name.toLowerCase().startsWith(t)) || G.stars.find(x => x.name.toLowerCase().includes(t)); if (!s) return; UI.sel = s.id; UI.selFleet = null; centerOnStar(a, G, UI); a.renderPanel(); a.draw(); };
-  inp.addEventListener('keydown', (e) => { if (e.key === 'Enter') go(); });
-  a.modal(TL('Find A Star'), a.el('div', null, a.el('label', null, TL('Find:'), ' ', inp), a.el('div', { class: 'btns' }, a.el('button', { onclick: go }, TL('OK')), ' ', a.el('button', { onclick: () => a.closeModal() }, TL('Cancel')))));
-  setTimeout(() => inp.focus(), 50);
+// Find A Star (tFRM 3800; captures 154, 155): a modal form at the screen's foot over the map (its frame (2, 100, 156, 58): the alerts'
+// frame from y 98), "Find:" bold, the field (12 characters) with Palm OS's dotted underline (every other pixel at the field's foot, the
+// grey as the captures show it, (143, 143, 143): not from the palette), OK (bold) and Cancel. What OK does is not traced: the first star
+// whose name begins with the words (or has them), selected and centred, as the page's own did. The field is a real input laid over it
+// (its words drawn in the Palm's font, the insertion point a line after them). Not drawn: the Graffiti shift indicator (capture 154).
+const FS = { on: false, inp: null };
+const FIND_GREY = [143, 143, 143];
+function fsTop() { return PS.H - 62; }
+function drawFind() {
+  if (!FS.on) return;
+  const top = fsTop(), oy = top + 2, F = window.PALMFORMS.forms[3800];
+  modalFrame(top, PS.W, PS.H);
+  const t = TL(F.objects[0].text); text(t, Math.ceil((PS.W - width(t, true)) / 2), top + 2, WHITE, true);
+  for (const o of F.objects) {
+    if (!o.frame || o.type === 'title') continue;
+    const x = o.frame[0] + 2, y = o.frame[1] + oy;
+    if (o.type === 'label') text(TL(o.text), x, y, BLACK, o.font === 1);
+    else if (o.kind === 'button') button(TL(o.text), x, y, o.frame[2], o.font === 1);
+    else if (o.type === 'field') {
+      for (let i = 0; i < o.frame[2]; i += 2) px(x + i, y + 10, FIND_GREY);
+      const v = FS.inp ? FS.inp.value : ''; text(v, x, y, BLACK, false, o.frame[2], true);
+      if (FS.inp && document.activeElement === FS.inp) fill(x + Math.min(o.frame[2] - 1, width(v)), y, 1, 10, BLACK);
+    }
+  }
+}
+function findGo() {
+  const a = API(), G = a.G, UI = a.UI, t = FS.inp ? FS.inp.value.trim().toLowerCase() : ''; closeFind();
+  if (!t || !G) return;
+  const st = G.stars.find(x => x.name.toLowerCase().startsWith(t)) || G.stars.find(x => x.name.toLowerCase().includes(t)); if (!st) return;
+  UI.sel = st.id; UI.selFleet = null; centerOnStar(a, G, UI); a.renderPanel(); a.draw();
+}
+function findDown(x, y) {
+  const top = fsTop(), oy = top + 2, inR = (r) => x >= r[0] && x < r[0] + r[2] && y >= r[1] && y < r[1] + r[3];
+  if (inR([9, 42 + oy, 36, 12])) return findGo();
+  if (inR([49, 42 + oy, 36, 12])) return closeFind();
+  if (FS.inp) FS.inp.focus(); paint();
+}
+function findStar() {
+  const main = document.getElementById('main');
+  if (!FS.inp) {
+    const inp = FS.inp = document.createElement('input'); inp.className = 'palmfind'; inp.maxLength = 12; inp.setAttribute('aria-label', TL('Find:'));
+    inp.addEventListener('input', () => paint()); inp.addEventListener('focus', () => paint()); inp.addEventListener('blur', () => paint());
+    inp.addEventListener('keydown', (e) => { if (e.key === 'Enter') { e.preventDefault(); findGo(); } else if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); closeFind(); } });
+    main.append(inp);
+  }
+  FS.inp.value = ''; FS.on = true; FS.inp.style.top = `calc(${fsTop() + 22}px * var(--pp))`;
+  de.classList.add('palmform', 'palmfinding'); formRole(TL('Find A Star')); paint();
+  setTimeout(() => { FS.inp.focus(); paint(); }, 30);
+}
+function closeFind() {
+  if (!FS.on) return; FS.on = false; if (FS.inp) FS.inp.blur();
+  formRole(null); de.classList.remove('palmform', 'palmfinding'); paint();
 }
 function showShipInfo(a, G, UI) { if (!PS.strip) return; PS.mode = UI.selFleet != null && (G.fleets.find(f => f.id === UI.selFleet) || {}).sat ? 'sats' : 'ships'; paint(); }
 const dismantleLabel = () => { const a = API(), f = a && a.G && a.curFleet && a.curFleet(); return TL(f && f.scrap301 ? 'Don’t Dismantle Current Fleet' : 'Dismantle Current Fleet'); };
@@ -1168,7 +1214,7 @@ T.menuLayout = {
     [tl('AutoPlay…'), cmd(() => openPalmAutoPlay()), null, null, null, 'A'], [tl('Play One Turn For Me'), cmd((a) => a.playOneTurn()), null, null, null, 'U'], '-',
     [tl('Armageddon…'), cmd((a) => a.toggleArmageddon())]],
   Map: [[tl('Zoom In'), () => zoomStep(1), null, null, null, '+'], [tl('Zoom Out'), () => zoomStep(-1), null, null, null, '-'], '-',
-    [tl('Center On Star'), cmd(centerOnStar), null, null, null, 'C'], '-', [tl('Find A Star…'), cmd(findStar), null, null, null, 'F']],
+    [tl('Center On Star'), cmd(centerOnStar), null, null, null, 'C'], '-', [tl('Find A Star…'), cmd(() => findStar()), null, null, null, 'F']],
 };
 T.leftoversIntoHo = () => true;
 T.keyName = (k) => '/' + k; // (the Graffiti command stroke, then the letter)

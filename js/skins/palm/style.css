@@ -77,3 +77,7 @@ html.palmscr.palmalert .palmalerthit { display: block; position: absolute; inset
 .palmremake fieldset { border: 0; margin: 4px 0 0; padding: 0; }
 .palmremake legend { display: none; }
 .palmremake label.chk, .palmremake > fieldset > div, .palmremake > fieldset > label { display: block; margin: 4px 0; }
+
+/* Find A Star's field (js/skins/palm/screen.js findStar): a real input over the drawn one, its words and insertion point drawn by the screen */
+.palmfind { display: none; }
+html.palmscr.palmfinding .palmfind { display: block; position: absolute; z-index: 10; left: calc(36px * var(--pp)); width: calc(110px * var(--pp)); height: calc(11px * var(--pp)); margin: 0; padding: 0; border: 0; outline: none; background: transparent; color: transparent; caret-color: transparent; font-size: calc(9px * var(--pp)); }

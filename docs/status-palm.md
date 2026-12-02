@@ -48,7 +48,7 @@ but the map is one 160 x 160 picture drawn pixel by pixel (no smoothing); the ma
 | 5 | Creation (tFRM 1200) | **done** (captures 010, 202) | below |
 | 6 | The menus (MBAR 1000) | **done** (captures 093, 105, 106, 135, 186, 198) | below |
 | 6b | Palm alerts (Talt) | **done** (captures 054, 199) | below |
-| 6c | Find A Star (shots 153-156) as a Palm form | open: the page's box | |
+| 6c | Find A Star (tFRM 3800) | **done** (captures 154, 155) | below |
 | 7 | Build Ships (1800) | **done** (captures 020, 050, 068, 077) | below |
 | 7b | Organize Fleets (2300) | **done** (captures 019, 071) | below |
 | 7c | Preferences (3200) | **done** (capture 092: every pixel) | below |
@@ -219,7 +219,17 @@ Measured on the way: a modal form's title is centred with the half pixel to the 
 thumb is white between its edges on every row (104).
 Not yet: the field 1714 (not on the captures); the "i" help.
 
+### 6c. Find A Star
+
+`findStar` / `drawFind` / `findDown` (the Map menu's Find A Star…, Ctrl/⌘ F): tFRM 3800, a modal form at the screen's foot over the
+galaxy form (its frame (2, 100, 156, 58), so the alerts' frame from y 98), measured on captures 154 and 155: every pixel but the map
+under the round corners, the insertion point (it blinks on the Palm; drawn steady here) and the Graffiti shift indicator (not drawn).
+"Find:" bold, the 12-character field with Palm OS's dotted underline (every other pixel at the field's foot; the grey (143, 143, 143)
+as the captures show it, not from the palette), OK bold, Cancel. The field is a real input laid over it, its words drawn in the
+Palm's font. Enter is OK, Escape Cancel.
+Not yet: what OK does in the program (not traced: here the first star whose name begins with the words, or has them, is selected and
+centred, as the page's box did; no capture shows the result).
+
 ## Next
 
-Find A Star (6c),
-then the battle screen (video001).
+The battle screen (video001), then the rest of 7e (the remaining menu windows, still the page's).
