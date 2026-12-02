@@ -38,7 +38,7 @@ The rule: what the original shows, the remake shows; a capture missing is no rea
 | Windows 95 4.0.5 | "Save changes?" (dialog 405, OK / Don't Save) | Whether the program ever shows it is open (docs/status-w95.md, 26 Nov) | Settle from the code; build if it shows |
 | Mac 3.0.1 | Preferences (DLOG 6150), Graph History (6055 / 6056), Auto Play (4020) and its Config… (4021), the Halls with Play Again (4080 / 4090) and their Details (4100 / 4110), Dip Into Savings (4070) and Surrender To (6130) | The 3.0.1 skins show the remake's own windows for them (docs/display/mac301.json, the gaps) | Build each from 3.0.1's resource and routine, with the mark |
 | Mac 3.0.1 | Years Per Turn's picture (DLOG 4120, user item 9, 74 x 74) | Its drawing routine is not read yet: left empty | Read the routine (doYearsPerTurnDialog's user item proc), draw it |
-| Windows 3.1 2.0 | The system menu (the box at a window's top left) | Not built; Jake's shot 56 has it | Build it beside shot 56 |
+| Windows 3.1 2.0 | The display audit's 3 gaps (`node tools/display-audit.js win20 --gaps`): SUBCLASSALERTBTN (an alert button's letter flashed when typed), FUN_1088_0bc6 (Close: the empty main window left with the panes hidden), FUN_1110_032a (a frame helper with no caller found) | Close's window skipped by Jake (28 Nov); the letter flash optional; the frame helper maybe never called | Build the letter flash; find the frame helper's caller (or show it has none); ask Jake again about Close |
 | Windows 3.1 2.0 | Event alert without a picture (template 5) | The code never calls it (docs/status-win31.md: unreachable) | Nothing, unless a caller turns up |
 
 ## The other versions
