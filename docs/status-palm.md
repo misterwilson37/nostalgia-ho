@@ -52,7 +52,8 @@ but the map is one 160 x 160 picture drawn pixel by pixel (no smoothing); the ma
 | 7 | Build Ships (1800) | **done** (captures 020, 050, 068, 077) | below |
 | 7b | Organize Fleets (2300) | **done** (captures 019, 071) | below |
 | 7c | Preferences (3200) | **done** (capture 092: every pixel) | below |
-| 7d | Auto Play (1700), Battle (video001) and the rest | open: the page's windows | |
+| 7d | Auto Play (1700) | **done** (captures 103, 104: 2 pixels apart) | below |
+| 7e | Battle (video001) and the rest | open: the page's windows | |
 
 ### 1. Galaxy form: what is built and from where
 
@@ -206,7 +207,19 @@ unseen and worked by the form: a box ticks its check box, the list sets its sele
 at the window's foot when there is no room.
 Not yet: Disable Auto-Off (3212) and the field 3213 are in the form but not on capture 092, so not drawn (what hides them is not traced).
 
+### 7d. Auto Play
+
+`paintAutoPlay` / `autoPlayDown` / `openPalmAutoPlay` (the menu's AutoPlay…, Ctrl/⌘ A): tFRM 1700 drawn from forms.js, measured on
+captures 103 (off: only the Auto Play box, Cancel, OK) and 104 (on: all of it; 2 pixels apart, under a slider's thumb): the push
+buttons (a 12 x 12 square, filled when chosen), the two sliders (0-100, rs.autoPlayRange; "Friendly" at the left, "Dig in" at the
+right), "Turn Off When Something Interesting Happens: battles, colonizations, tech level changes, etc." in its four lines. What they do
+is the page's 5.0.5 Auto Play window (rs.autoPlayWindow '505'), opened unseen and worked by the form; its "Click through messages
+every" has no place on the Palm's form and keeps its value (what the Palm does with the messages while it plays is not traced).
+Measured on the way: a modal form's title is centred with the half pixel to the right (Math.ceil: 103, 104, 019, 050); a slider's
+thumb is white between its edges on every row (104).
+Not yet: the field 1714 (not on the captures); the "i" help.
+
 ## Next
 
-Auto Play (1700, 103-104), Find A Star (6c),
+Find A Star (6c),
 then the battle screen (video001).

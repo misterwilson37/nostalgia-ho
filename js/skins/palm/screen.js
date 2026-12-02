@@ -239,6 +239,7 @@ function paint() {
   if (PS.form === 'build' && a.G) { clear(); paintBuild(a); fbCtx.putImageData(img, 0, 0); return; }
   if (PS.form === 'organize' && a.G) { clear(); paintOrganize(a); fbCtx.putImageData(img, 0, 0); return; }
   if (PS.form === 'prefs') { clear(); paintPrefs(); fbCtx.putImageData(img, 0, 0); return; }
+  if (PS.form === 'autoplay') { clear(); paintAutoPlay(); fbCtx.putImageData(img, 0, 0); return; }
   if (!a.G) return;
   const G = a.G, ME = a.ME, UI = a.UI;
   // the selection's changes pick the strip's mode: a star picked shows the star, a fleet picked (its dot on the map) the ships
@@ -263,7 +264,7 @@ function paint() {
   finishPaint(G);
 }
 // the buttons a form has (tFRM 1400: all; tFRM 1600: G $ H E), the year, the menus
-const FORM_BUTTONS = { G: [1405, 1403, 1404, 1402, 1408, 1406, 1407], $: [1405, 1403, 1404, 1406], H: [1405, 1403, 1404, 1406], creation: [], build: [], organize: [], prefs: [] };
+const FORM_BUTTONS = { G: [1405, 1403, 1404, 1402, 1408, 1406, 1407], $: [1405, 1403, 1404, 1406], H: [1405, 1403, 1404, 1406], creation: [], build: [], organize: [], prefs: [], autoplay: [] };
 function finishPaint(G) {
   for (const [id, l, x0, y0] of BUTTONS) if (FORM_BUTTONS[PS.form].includes(id)) pushButton(l, ...at(id, x0, y0), (id === 1405 && PS.form === 'G') || (id === 1403 && PS.form === '$') || (id === 1404 && PS.form === 'H') || (id === 1407 && PS.strip));
   year(G.year);
@@ -450,7 +451,7 @@ function slider(o, value) {
   const [x, y, w] = o.frame, bg = SLIDER['13351'], th = SLIDER['13350'], lw = Math.floor(w / 2) + 1, rw = w - lw;
   bg.forEach((row, j) => { for (let i = 0; i < lw; i++) if (row[i] === '1') px(x + i, y + j, BLACK); for (let i = 0; i < rw; i++) if (row[row.length - rw + i] === '1') px(x + lw + i, y + j, BLACK); });
   const tx = x + Math.round((Math.max(o.min, Math.min(o.max, value)) - o.min) * (w - 9) / Math.max(1, o.max - o.min));
-  th.forEach((row, j) => { for (let i = 0; i < 9; i++) { if (row[i] === '1') px(tx + i, y + 2 + j, BLACK); else if (i > 1 && i < 7 && j > 0 && j < 10) px(tx + i, y + 2 + j, WHITE); } });
+  th.forEach((row, j) => { const l = row.indexOf('1'), r = row.lastIndexOf('1'); for (let i = 0; i < 9; i++) { if (row[i] === '1') px(tx + i, y + 2 + j, BLACK); else if (i > l && i < r) px(tx + i, y + 2 + j, WHITE); } });
 }
 const sliderValue = (o, x) => Math.round(o.min + Math.max(0, Math.min(1, (x - o.frame[0] - 4) / (o.frame[2] - 9))) * (o.max - o.min));
 // a popup list open over a trigger: the list's frame (its height the items' 11 each), a 1-pixel frame and a shadow, the chosen item #330099
@@ -595,7 +596,7 @@ function bsCosts(a) {
 function paintBuild(a) {
   const H = window.HO, G = a.G, p = G.players[a.ME], s = G.stars[BS.sid], D = bsDesigns(G, p), Y = 2;
   fill(0, 0, PS.W, PS.H, WHITE);
-  fill(0, 0, PS.W, 14, PUSHED); const t = TL('Build Ships'); text(t, Math.floor((PS.W - width(t, true)) / 2), 2, WHITE, true);
+  fill(0, 0, PS.W, 14, PUSHED); const t = TL('Build Ships'); text(t, Math.ceil((PS.W - width(t, true)) / 2), 2, WHITE, true);
   INFO_ICON.forEach((row, j) => { for (let i = 0; i < 12; i++) if (row[i] === '1') px(146 + i, 2 + j, WHITE); });
   // the list
   frame(1, 15 + Y, 86, 44, BLACK, false);
@@ -691,7 +692,7 @@ function openPalmBuild(sid) {
 }
 // (and its way out as a real button over the drawn one, for the keyboard, screen readers and the tests: a tap there is the form's own,
 // through the hit layer; the button acts only when the keyboard presses it)
-const FORM_CLOSE = { build: ['Cancel', 123, 119, 32, () => closeBuild()], organize: ['Done', 119, 147, 40, () => closeOrganize()], prefs: ['Cancel', 79, 143, 36, () => { const C = pfControls(); if (C && C[3214]) C[3214].click(); closePrefs(); }] };
+const FORM_CLOSE = { build: ['Cancel', 123, 119, 32, () => closeBuild()], organize: ['Done', 119, 147, 40, () => closeOrganize()], autoplay: ['Cancel', 79, 143, 36, () => closeAutoPlay()], prefs: ['Cancel', 79, 143, 36, () => { const C = pfControls(); if (C && C[3214]) C[3214].click(); closePrefs(); }] };
 function formRole(name) {
   const h = document.querySelector('.palmformhit'); if (!h) return; h.querySelectorAll('.palmformclose').forEach(e => e.remove());
   if (!name) { h.removeAttribute('role'); h.removeAttribute('aria-label'); delete h.dataset.form; return; }
@@ -823,7 +824,7 @@ function paintPrefs() {
   const F = window.PALMFORMS.forms[3200], C = pfControls(); if (!C) return;
   fill(0, 0, PS.W, PS.H, WHITE);
   modalFrame(0, 160, 160);
-  const t = TL(F.objects[0].text); text(t, Math.floor((160 - width(t, true)) / 2), 2, WHITE, true);
+  const t = TL(F.objects[0].text); text(t, Math.ceil((160 - width(t, true)) / 2), 2, WHITE, true);
   for (const o of F.objects) {
     if (PF_HIDDEN.includes(o.id) || !o.frame) continue;
     const x = o.frame[0] + 2, y = o.frame[1] + 2;
@@ -873,6 +874,72 @@ function closePrefs() {
 setInterval(() => { if (PS.form === 'prefs' && PF.root && !PF.root.isConnected) closePrefs(); }, 200);
 addEventListener('resize', () => { if (PF.card) placeRemakeCard(); });
 
+
+// ---------- Auto Play (tFRM 1700; FUN_000713be, FUN_000718c2) ----------
+// The form from tFRM 1700 (frame (2, 2): objects 2 right and 2 lower), measured on captures 103 and 104: with Auto Play off only its
+// check box and Cancel, OK; on, the two push buttons (a 12 x 12 square, filled when chosen) "Have Computer Play For Me" over its two
+// sliders ("Friendly" at the left of the first, "Dig in" at the right of the second: aggressiveness and colonies defended, 0-100,
+// rs.autoPlayRange) and "Just End My Turns"; the check box "Turn Off When Something Interesting Happens: battles, colonizations, tech
+// level changes, etc." in four lines. What they do is the page's 5.0.5 Auto Play window (rs.autoPlayWindow '505'), opened unseen and
+// worked by the form. Its "Click through messages every" slider has nothing on the Palm's form and keeps its value; the field 1714
+// isn't on the captures and isn't drawn.
+const AP = { root: null, drag: null };
+const AP_ON_ONLY = [1703, 1704, 1705, 1706, 1707, 1708, 1709, 1710, 1711, 1712];
+function apControls() {
+  const r = AP.root; if (!r) return null; const q = (sel) => r.querySelector(sel);
+  return { 1702: q('input[name=on]'), 1703: q('input[name=mode][value=computer]'), 1704: q('input[name=mode][value=end]'), 1705: q('input[name=stop]'),
+    1709: q('input[name=aggr]'), 1710: q('input[name=dig]'), 1713: q('button.quiet'), 1701: q('button[type=submit]') };
+}
+const apSlider = (o, inp) => ({ frame: [o.frame[0] + 2, o.frame[1] + 2, o.frame[2]], min: +inp.min, max: +inp.max });
+function paintAutoPlay() {
+  const F = window.PALMFORMS.forms[1700], C = apControls(); if (!C) return;
+  fill(0, 0, PS.W, PS.H, WHITE); modalFrame(0, 160, 160);
+  const t = TL(F.objects[0].text); text(t, Math.ceil((160 - width(t, true)) / 2), 2, WHITE, true);
+  const on = !!(C[1702] && C[1702].checked);
+  for (const o of F.objects) {
+    if (!o.frame || o.type === 'title' || o.id === 1714 || (!on && AP_ON_ONLY.includes(o.id))) continue;
+    const x = o.frame[0] + 2, y = o.frame[1] + 2;
+    if (o.type === 'label') String(o.text).split('\r').forEach((ln, i) => text(TL(ln.trim()), x, y + 11 * i, BLACK, o.font === 1));
+    else if (o.kind === 'check box') { checkBox(x, y, !!(C[o.id] && C[o.id].checked)); if (o.text) text(TL(o.text), x + 17, y, BLACK, o.font === 1); }
+    else if (o.kind === 'push button') { if (C[o.id] && C[o.id].checked) fill(x - 1, y - 1, 14, 14, BLACK); else frame(x, y, 12, 12, BLACK, false); }
+    else if (o.kind === 'slider' && C[o.id]) slider(apSlider(o, C[o.id]), +C[o.id].value);
+    else if (o.kind === 'button') button(TL(o.text), x, y, o.frame[2], o.font === 1);
+  }
+}
+function autoPlayDown(x, y) {
+  const F = window.PALMFORMS.forms[1700], C = apControls(); if (!C) return closeAutoPlay();
+  const on = !!(C[1702] && C[1702].checked), inR = (r) => x >= r[0] && x < r[0] + r[2] && y >= r[1] && y < r[1] + r[3];
+  const poke = (e, ev) => e.dispatchEvent(new Event(ev, { bubbles: true }));
+  for (const o of F.objects) {
+    if (o.type !== 'control' || (!on && AP_ON_ONLY.includes(o.id)) || !C[o.id]) continue;
+    const r = [o.frame[0] + 2, o.frame[1] + 2, o.frame[2], o.frame[3]];
+    if (o.id === 1705) r[2] = 130; if (o.kind === 'push button') r[2] = 140; // (the words beside a box or button take the tap too)
+    if (!inR(r)) continue;
+    const e = C[o.id];
+    if (o.kind === 'check box') { e.checked = !e.checked; poke(e, 'change'); paint(); return; }
+    if (o.kind === 'push button') { e.checked = true; poke(e, 'change'); paint(); return; }
+    if (o.kind === 'slider') { if (e.disabled) return; AP.drag = o.id; autoPlayMove(x); return; }
+    if (o.kind === 'button') { e.click(); closeAutoPlay(); return; }
+  }
+}
+function autoPlayMove(x) {
+  const C = apControls(), o = AP.drag && window.PALMFORMS.forms[1700].objects.find(q => q.id === AP.drag); if (!C || !o) return;
+  const e = C[o.id]; e.value = String(sliderValue(apSlider(o, e), x)); e.dispatchEvent(new Event('input', { bubbles: true })); paint();
+}
+function openPalmAutoPlay() {
+  const a = API(); a.openAutoPlay(); const root = document.querySelector('form.autoplay505');
+  if (!root) return; // (another version's Auto Play: the page's own window)
+  AP.root = root; AP.drag = null;
+  de.classList.add('palmform'); PS.prevForm = PS.form; PS.form = 'autoplay'; formRole(TL('Auto Play')); layoutButtons(); paint();
+}
+function closeAutoPlay() {
+  if (PS.form !== 'autoplay') return;
+  if (AP.root && AP.root.isConnected) API().closeModal();
+  AP.root = null; AP.drag = null; formRole(null); de.classList.remove('palmform');
+  PS.form = PS.prevForm && !['organize', 'build', 'prefs', 'autoplay'].includes(PS.prevForm) ? PS.prevForm : 'G'; const a = API(); if (a && a.G) { a.renderPanel(); a.draw(); } layoutButtons(); paint();
+}
+setInterval(() => { if (PS.form === 'autoplay' && AP.root && !AP.root.isConnected) closeAutoPlay(); }, 200);
+
 // ---------- the buttons ----------
 function setForm(f) { PS.form = f; de.classList.toggle('palmmoney', f === '$'); de.classList.toggle('palmhist', f === 'H'); layoutButtons(); paint(); }
 function tapButton(id) {
@@ -919,12 +986,12 @@ function buildScreen() {
   document.addEventListener('keydown', (e) => { if (!PS.alert) return; if (e.key === 'Enter' || e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); closeAlert(e.key === 'Escape' ? PS.alert.buttons.length - 1 : 0); } }, true);
   const fh = document.createElement('div'); fh.className = 'palmformhit';
   const fat = (e) => { const r = main.getBoundingClientRect(); return [Math.floor((e.clientX - r.left) / PS.s), Math.floor((e.clientY - r.top) / PS.s)]; };
-  fh.addEventListener('pointerdown', (e) => { if (PS.form === 'creation') { fh.setPointerCapture(e.pointerId); creationDown(...fat(e)); } else if (PS.form === 'build') buildDown(...fat(e)); else if (PS.form === 'organize') organizeDown(...fat(e)); else if (PS.form === 'prefs') prefsDown(...fat(e)); });
-  fh.addEventListener('pointermove', (e) => { if (PS.form === 'creation' && CR.drag) creationMove(fat(e)[0]); });
-  fh.addEventListener('pointerup', () => { CR.drag = null; });
+  fh.addEventListener('pointerdown', (e) => { if (PS.form === 'creation') { fh.setPointerCapture(e.pointerId); creationDown(...fat(e)); } else if (PS.form === 'build') buildDown(...fat(e)); else if (PS.form === 'organize') organizeDown(...fat(e)); else if (PS.form === 'prefs') prefsDown(...fat(e)); else if (PS.form === 'autoplay') { fh.setPointerCapture(e.pointerId); autoPlayDown(...fat(e)); } });
+  fh.addEventListener('pointermove', (e) => { if (PS.form === 'creation' && CR.drag) creationMove(fat(e)[0]); else if (PS.form === 'autoplay' && AP.drag) autoPlayMove(fat(e)[0]); });
+  fh.addEventListener('pointerup', () => { CR.drag = null; AP.drag = null; });
   main.append(fh);
   // (a Palm form is a dialog: its name for screen readers and the tests; Escape cancels it, as its Cancel or Quit)
-  document.addEventListener('keydown', (e) => { if (e.key !== 'Escape' || PS.alert || PM.open) return; if (PS.form === 'build') { e.preventDefault(); closeBuild(); } else if (PS.form === 'organize') { e.preventDefault(); closeOrganize(); } else if (PS.form === 'prefs') { e.preventDefault(); const C = pfControls(); if (C && C[3214]) C[3214].click(); closePrefs(); } else if (PS.form === 'creation' && CR.f) { e.preventDefault(); const a = API(); closeCreation(); a.closeModal(); } });
+  document.addEventListener('keydown', (e) => { if (e.key !== 'Escape' || PS.alert || PM.open) return; if (PS.form === 'build') { e.preventDefault(); closeBuild(); } else if (PS.form === 'organize') { e.preventDefault(); closeOrganize(); } else if (PS.form === 'prefs') { e.preventDefault(); const C = pfControls(); if (C && C[3214]) C[3214].click(); closePrefs(); } else if (PS.form === 'autoplay') { e.preventDefault(); closeAutoPlay(); } else if (PS.form === 'creation' && CR.f) { e.preventDefault(); const a = API(); closeCreation(); a.closeModal(); } });
   const hh = document.createElement('div'); hh.className = 'palmhisthit';
   hh.addEventListener('click', (e) => { const r = main.getBoundingClientRect(); historyTap(Math.floor((e.clientX - r.left) / PS.s), Math.floor((e.clientY - r.top) / PS.s)); });
   main.append(hh);
@@ -1098,7 +1165,7 @@ T.menuLayout = {
   Galaxy: [[tl('List All Explored Stars…'), cmd((a) => a.openStarList()), null, null, null, 'L'], [evacuateLabel, cmd((a, G, UI) => { if (UI.sel != null && a.evacuateHere(G.stars[UI.sel])) a.evacuateClick(UI.sel); }), null, null, null, 'E'], '-',
     [tl('Dip Into Savings…'), cmd((a) => a.openDip())], '-',
     [tl('Give Money/Metal To…'), cmd((a) => a.openGive())], [tl('Send Msg To…'), cmd((a) => a.openChat())], [tl('Surrender To…'), cmd((a) => a.openSurrender())], '-',
-    [tl('AutoPlay…'), cmd((a) => a.openAutoPlay()), null, null, null, 'A'], [tl('Play One Turn For Me'), cmd((a) => a.playOneTurn()), null, null, null, 'U'], '-',
+    [tl('AutoPlay…'), cmd(() => openPalmAutoPlay()), null, null, null, 'A'], [tl('Play One Turn For Me'), cmd((a) => a.playOneTurn()), null, null, null, 'U'], '-',
     [tl('Armageddon…'), cmd((a) => a.toggleArmageddon())]],
   Map: [[tl('Zoom In'), () => zoomStep(1), null, null, null, '+'], [tl('Zoom Out'), () => zoomStep(-1), null, null, null, '-'], '-',
     [tl('Center On Star'), cmd(centerOnStar), null, null, null, 'C'], '-', [tl('Find A Star…'), cmd(findStar), null, null, null, 'F']],
