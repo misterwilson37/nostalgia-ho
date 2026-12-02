@@ -34,7 +34,7 @@ Checks before pushing: `node tools/human-play.js palm --turns=10`; `NODE_PATH=$(
 
 ## The screen (js/skins/palm/screen.js)
 
-The Galaxy form is drawn on its own 160 x 160 screen, scaled by a whole number (2 and up; below 2x the page keeps its own layout). All
+The Galaxy form is drawn on its own 160 x 160 screen, scaled by a whole number (2 and up; below 2x the page keeps its own layout). With modern conveniences on, in a game, the screen takes the whole window at the same scale, any shape (as the DOS skin's frame, Jake 2 Dec 2026): the buttons and year stay at its right edge, the strip at its bottom (as wide as the map), and the map has the rest; the report cards then lie over the map. All
 but the map is one 160 x 160 picture drawn pixel by pixel (no smoothing); the map is the page's own map drawn at the Palm's pixels.
 
 ## Units
