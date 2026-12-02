@@ -264,8 +264,10 @@ const FORM_BUTTONS = { G: [1405, 1403, 1404, 1402, 1408, 1406, 1407], $: [1405, 
 function finishPaint(G) {
   for (const [id, l, x0, y0] of BUTTONS) if (FORM_BUTTONS[PS.form].includes(id)) pushButton(l, ...at(id, x0, y0), (id === 1405 && PS.form === 'G') || (id === 1403 && PS.form === '$') || (id === 1404 && PS.form === 'H') || (id === 1407 && PS.strip));
   year(G.year);
+  drawAlert();
   drawMenus();
   fbCtx.putImageData(img, 0, 0);
+  if (PS.alert && PS.alert.iconAt) { const im = API().IMG['palm:os' + ALERT_ICON[PS.alert.type]]; if (im && im.width) { fbCtx.imageSmoothingEnabled = false; fbCtx.drawImage(im, ...PS.alert.iconAt); } }
   if (PS.form === 'H' && PS.hPic && !PM.open) { fbCtx.imageSmoothingEnabled = false; fbCtx.drawImage(PS.hPic.im, PS.hPic.x, PS.hPic.y); }
 }
 
@@ -383,8 +385,8 @@ function keepHistory(a) {
   G.palmHistTurn = G.turn;
   PS.hNum = Math.max(1, (p.inbox || []).length); // (this turn's first message: its year's header)
 }
-function wrapWords(t, w) {
-  const out = []; for (const para of String(t).split('\n')) { let line = ''; for (const word of para.split(' ')) { const tryL = line ? line + ' ' + word : word; if (width(tryL) <= w || !line) line = tryL; else { out.push(line); line = word; } } out.push(line); } return out;
+function wrapWords(t, w, bold) {
+  const out = []; for (const para of String(t).split('\n')) { let line = ''; for (const word of para.split(' ')) { const tryL = line ? line + ' ' + word : word; if (width(tryL, bold) <= w || !line) line = tryL; else { out.push(line); line = word; } } out.push(line); } return out;
 }
 function button(label, x, y, w, bold) { frame(x, y, w, 12, BLACK, true); text(label, x + Math.ceil((w - width(label, bold)) / 2), y, BLACK, bold); }
 function historyButtons(a, G, m) {
@@ -516,21 +518,58 @@ function openCreation(f) {
 setInterval(() => { if (CR.f && !CR.f.isConnected) closeCreation(); }, 200);
 function closeCreation() { CR.f = null; CR.open = null; de.classList.remove('palmform'); PS.form = PS.prevForm && PS.prevForm !== 'creation' ? PS.prevForm : 'G'; layoutButtons(); paint(); }
 
+
+// ---------- Palm OS alerts (Talt, js/skins/palm/forms.js; FrmCustomAlert) ----------
+// As Palm OS 4.1 draws them (captures 054, 199): at the foot of the screen, 49 + 11 x the message's lines high; the title bar #330099
+// 14 high (its top corners round) with the title in boldFont, white, centred; a 2-pixel #330099 frame with round bottom corners; the
+// icon (the ROM's Tbmp 10004 information, 10005 confirmation, 10006 warning, 10007 error) at (10, top + 21); the message in boldFont
+// from (34, top + 21), 11 to a line, ^1 ^2 ^3 filled in; the buttons (round frames, 36 wide or their words' plus 6) from x 7, 6 apart,
+// at the foot less 19.
+const ALERT_ICON = { information: 10004, confirmation: 10005, warning: 10006, error: 10007 };
+function palmAlert(id, args, done) {
+  const A0 = window.PALMFORMS && window.PALMFORMS.alerts[id]; if (!A0 || !ON()) return false;
+  let msg = TL(A0.message); (args || []).forEach((v, i) => { msg = msg.split('^' + (i + 1)).join(v); }); msg = msg.replace(/\^\d/g, '');
+  PS.alert = { title: TL(A0.title), type: A0.type, lines: wrapWords(msg, 120, true), buttons: A0.buttons.map(TL), done };
+  de.classList.add('palmalert'); paint(); return true;
+}
+function alertGeom() {
+  const A = PS.alert, h = 49 + 11 * A.lines.length, top = PS.H - h; let x = 7;
+  const bs = A.buttons.map(t => { const w = Math.max(36, width(t) + 6), b = { t, x, w }; x += w + 6; return b; });
+  return { h, top, bs, by: PS.H - 19 };
+}
+function drawAlert() {
+  const A = PS.alert; if (!A) return;
+  const { top, bs, by } = alertGeom(), W = PS.W;
+  fill(2, top, W - 4, 1, PUSHED); fill(1, top + 1, W - 2, 1, PUSHED); fill(0, top + 2, W, 12, PUSHED);
+  fill(2, top + 14, W - 4, PS.H - top - 16, WHITE); fill(0, top + 14, 2, PS.H - top - 16, PUSHED); fill(W - 2, top + 14, 2, PS.H - top - 16, PUSHED);
+  fill(0, PS.H - 3, 3, 1, PUSHED); fill(W - 3, PS.H - 3, 3, 1, PUSHED); fill(1, PS.H - 2, W - 2, 1, PUSHED); fill(2, PS.H - 1, W - 4, 1, PUSHED);
+  const tw = width(A.title, true); text(A.title, Math.floor((W - tw) / 2), top + 2, WHITE, true);
+  A.lines.forEach((ln, i) => text(ln, 34, top + 21 + 11 * i, BLACK, true));
+  for (const b of bs) button(b.t, b.x, by, b.w);
+  A.iconAt = [10, top + 21];
+}
+function closeAlert(b) { const A = PS.alert; PS.alert = null; de.classList.remove('palmalert'); paint(); if (A && A.done) A.done(b); }
+function alertTap(x, y) {
+  const A = PS.alert; if (!A) return;
+  const { bs, by } = alertGeom(), b = bs.findIndex(b => x >= b.x - 1 && x <= b.x + b.w && y >= by - 1 && y <= by + 12);
+  if (b >= 0) closeAlert(b);
+}
+
 // ---------- the buttons ----------
 function setForm(f) { PS.form = f; de.classList.toggle('palmmoney', f === '$'); de.classList.toggle('palmhist', f === 'H'); layoutButtons(); paint(); }
 function tapButton(id) {
   const a = API(); if (!a || !a.G) return;
   const G = a.G, UI = a.UI, sid = UI.sel;
   // (the alerts' words are the Talts'; their Palm OS look, a titled alert form, is still the page's alert)
-  const alert = (title, msg) => a.alertOver([msg]);
+  const alert = (id, msg, arg) => (palmAlert(id, arg != null ? [arg] : []) || a.alertOver([msg]));
   if (id === 1402) { // B
-    if (sid == null) return alert('No Planet Selected', TL('You have not selected a planet.'));
-    if (G.stars[sid].owner !== a.ME) return alert('Not Your Planet', TL("You don't own ^1!").replace('^1', G.stars[sid].name));
+    if (sid == null) return alert(1400, TL('You have not selected a planet.'));
+    if (G.stars[sid].owner !== a.ME) return alert(1300, TL("You don't own ^1!").replace('^1', G.stars[sid].name), G.stars[sid].name);
     return a.openBuild(sid);
   }
   if (id === 1408) { // F
-    if (sid == null) return alert('No Planet Selected', TL('You have not selected a planet.'));
-    if (!fleetsHere(G, a.ME, sid, false).length) return alert('No Fleets at Planet', TL("You don't have any fleets at ^1!").replace('^1', G.stars[sid].name));
+    if (sid == null) return alert(1400, TL('You have not selected a planet.'));
+    if (!fleetsHere(G, a.ME, sid, false).length) return alert(1500, TL("You don't have any fleets at ^1!").replace('^1', G.stars[sid].name), G.stars[sid].name);
     return a.openOrganize(sid);
   }
   // ($ and H: the money form, tFRM 1600, and the Message History, tFRM 2200, are the next to be built. Until then $ shows the page's own
@@ -555,6 +594,11 @@ function buildScreen() {
     b.addEventListener('click', () => { const a = API(); (a && a.guard ? a.guard(tapButton) : tapButton)(id); });
     main.append(b);
   }
+  const ah = document.createElement('div'); ah.className = 'palmalerthit';
+  ah.addEventListener('click', (e) => { const r = main.getBoundingClientRect(); alertTap(Math.floor((e.clientX - r.left) / PS.s), Math.floor((e.clientY - r.top) / PS.s)); });
+  main.append(ah);
+  // (Enter: the first button; Escape: the last, as Palm OS's own default for a confirmation)
+  document.addEventListener('keydown', (e) => { if (!PS.alert) return; if (e.key === 'Enter' || e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); closeAlert(e.key === 'Escape' ? PS.alert.buttons.length - 1 : 0); } }, true);
   const fh = document.createElement('div'); fh.className = 'palmformhit';
   const fat = (e) => { const r = main.getBoundingClientRect(); return [Math.floor((e.clientX - r.left) / PS.s), Math.floor((e.clientY - r.top) / PS.s)]; };
   fh.addEventListener('pointerdown', (e) => { if (PS.form === 'creation') { fh.setPointerCapture(e.pointerId); creationDown(...fat(e)); } });
@@ -705,11 +749,11 @@ function drawFleetsPalm(cx, o) {
 // keep within the screen; the chosen item #330099 with white words.
 const tl = (w) => () => TL(w);
 const cmd = (fn) => () => { const a = API(); if (a && a.G) fn(a, a.G, a.UI); };
-const palmAlert = (msg) => { const a = API(); a.alertOver([msg]); };
-function buildShips(a, G, UI) { const sid = UI.sel; if (sid == null) return palmAlert(TL('You have not selected a planet.')); if (G.stars[sid].owner !== a.ME) return palmAlert(TL("You don't own ^1!").replace('^1', G.stars[sid].name)); a.openBuild(sid); }
-function groupFleets(a, G, UI) { const sid = UI.sel; if (sid == null) return palmAlert(TL('You have not selected a planet.')); if (!fleetsHere(G, a.ME, sid, false).length) return palmAlert(TL("You don't have any fleets at ^1!").replace('^1', G.stars[sid].name)); a.openOrganize(sid); }
+const palmAlertMsg = (msg) => { const a = API(); a.alertOver([msg]); };
+function buildShips(a, G, UI) { const sid = UI.sel; if (sid == null) return palmAlert(1400) || palmAlertMsg(TL('You have not selected a planet.')); if (G.stars[sid].owner !== a.ME) return palmAlert(1300, [G.stars[sid].name]) || palmAlertMsg(TL("You don't own ^1!").replace('^1', G.stars[sid].name)); a.openBuild(sid); }
+function groupFleets(a, G, UI) { const sid = UI.sel; if (sid == null) return palmAlert(1400) || palmAlertMsg(TL('You have not selected a planet.')); if (!fleetsHere(G, a.ME, sid, false).length) return palmAlert(1500, [G.stars[sid].name]) || palmAlertMsg(TL("You don't have any fleets at ^1!").replace('^1', G.stars[sid].name)); a.openOrganize(sid); }
 function zoomStep(dir) { const a = API(); if (!a || !a.G) return; const m = a.map(); a.zoomAt(m.w / 2, m.h / 2, dir > 0 ? 2 : 0.5); }
-function centerOnStar(a, G, UI) { if (UI.sel == null) return palmAlert(TL('You have not selected a planet.')); const s = G.stars[UI.sel], v = UI.view, m = a.map(); v.ox = m.w / 2 - s.x * v.s; v.oy = m.h / 2 - s.y * v.s; a.draw(); }
+function centerOnStar(a, G, UI) { if (UI.sel == null) return palmAlert(1400) || palmAlertMsg(TL('You have not selected a planet.')); const s = G.stars[UI.sel], v = UI.view, m = a.map(); v.ox = m.w / 2 - s.x * v.s; v.oy = m.h / 2 - s.y * v.s; a.draw(); }
 // Find A Star (shots 153-156: "Find:" and a field, OK, Cancel): the first star whose name begins with the words (not traced in the code yet)
 function findStar(a, G, UI) {
   const inp = a.el('input', { type: 'text', 'aria-label': TL('Find:'), style: 'width: 12em' });
@@ -724,7 +768,7 @@ const evacuateLabel = () => { const a = API(), sid = a && a.G ? a.UI.sel : null;
 // [label, action, feature, checked, ghosted, key]
 T.menuLayout = {
   Game: [[tl('About Spaceward Ho!…'), () => API().openAbout()], '-',
-    [tl('New Game…'), () => { const a = API(); if (a.G && !a.G.over && a.confirmBox) a.confirmBox(TL('Starting a new game will replace the current game. Are you sure?'), () => a.newGameDialog()); else a.newGameDialog(); }, null, null, null, 'N'], '-',
+    [tl('New Game…'), () => { const a = API(); if (a.G && !a.G.over) { if (!palmAlert(2100, [], (b) => { if (b === 0) a.newGameDialog(); })) a.confirmBox(TL('Starting a new game will replace the current game. Are you sure?'), () => a.newGameDialog()); } else a.newGameDialog(); }, null, null, null, 'N'], '-',
     [tl('End Turn'), cmd((a) => a.doEndTurn()), null, null, null, 'T'], '-',
     [tl('Enemies and Allies…'), cmd((a) => a.openPlayers())], [tl('Rank History…'), () => API().openRanks()], [tl('Preferences…'), cmd((a) => a.openPrefs())]],
   Ships: [[tl('Build Ships…'), cmd(buildShips), null, null, null, 'B'], [tl('List All Fleets…'), cmd((a) => a.openFleetList())], [tl('Show Ship Info'), cmd(showShipInfo), null, null, null, 'S'], '-',

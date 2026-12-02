@@ -47,7 +47,8 @@ but the map is one 160 x 160 picture drawn pixel by pixel (no smoothing); the ma
 | 4 | H Message History (tFRM 2200) | **done** (captures 014, 015, 025, 036, 080, 082) | below |
 | 5 | Creation (tFRM 1200) | **done** (captures 010, 202) | below |
 | 6 | The menus (MBAR 1000) | **done** (captures 093, 105, 106, 135, 186, 198) | below |
-| 6b | Palm alerts (Talt) and Find A Star (shots 153-156) as Palm forms | open: the page's alert box with the Talts' words; Find A Star the page's box | |
+| 6b | Palm alerts (Talt) | **done** (captures 054, 199) | below |
+| 6c | Find A Star (shots 153-156) as a Palm form | open: the page's box | |
 | 7 | Build Ships (1800), Organize Fleets (2300), Battle (video001) and the rest | open | |
 
 ### 1. Galaxy form: what is built and from where
@@ -151,7 +152,17 @@ at the Palm's own defaults (rs.newGameDefaults: 4 computers, Circle, size 20, de
 Not yet: the rank's limits (FUN_000384e0's IQ cap, the Bad Guys list 1 to the rank's limit: capture 202 offers 1-4; the remake has no
 Palm ranks' locks); the Best Buddies check box (the captures don't show it); the Edit menu (MBAR 1300); the Graffiti state indicator.
 
+### 6b. Alerts
+
+`palmAlert(id, args, done)` draws a Talt (js/skins/palm/forms.js alerts) as Palm OS 4.1 does, measured on captures 054 and 199: at the
+foot, 49 + 11 x lines high; the title bar #330099 14 high with round top corners and the title bold, white, centred; a 2-pixel frame
+with round bottom corners; the icon from the ROM (Tbmp 10004-10007, now in sprites as os10004-os10007 by `tools/extract/palmrom.py`,
+which also saves the slider's 13350 / 13351) at (10, top + 21); the message bold from (34, top + 21), 120 wide, 11 to a line; buttons
+36 wide (or the words' plus 6) from x 7, 6 apart, at the foot less 19. Used for Talt 1300, 1400, 1500 (B, F, the menus) and 2100 (New
+Game during a game). Enter is the first button, Escape the last. The page's other alerts (the remake's own) are still its box.
+Not yet: the pushed B while its alert shows (capture 054: the push button stays pushed until the form is drawn again).
+
 ## Next
 
-Unit 6b: the Palm alerts (Talt, js/skins/palm/forms.js alerts) as Palm OS alert forms, with the controls made for Creation; then Build
-Ships (1800), Organize Fleets (2300), Preferences (3200), Auto Play (1700).
+Build Ships (tFRM 1800, captures 020, 050, 068, 069, 077, 161) with the controls made for Creation; then Organize Fleets (2300),
+Preferences (3200), Auto Play (1700), Find A Star (6c).
