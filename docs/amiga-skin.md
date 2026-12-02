@@ -524,6 +524,24 @@ amitools 0.8.1 (`hunktool`), unicorn 2.1.4 (running the decruncher), Ghidra 11.4
 decompile and listing), capstone 5 (spot disassembly), fontTools (the fonts), Pillow, and
 Playwright with Chromium for the side-by-side screenshots.
 
+## Display audit (3 December 2026)
+
+`docs/display/amiga20.json` (`node tools/display-audit.js amiga20`): every one of the German 2.0 program's 861 functions
+(`decompiled/amiga-2.0-de` in the private repo). Which reach the screen is the decompile's call graph: 355 functions reach an Intuition,
+graphics, layers, diskfont or asl call or write a menu item, through the allocator, a decoding loop and an empty stub cut out (none of them
+shows anything); 245 of those are real functions, read one by one in `all.c` beside the skin (the rest are jumps). 203 matched, 46 not
+shown (the program's files, the shared game file, play by mail, copy protection, printing, quitting, and the engine's out-of-memory
+messages), 610 internal. Five of Ghidra's "thunks" are a jump with an unnamed routine after it (the menus' dispatch, a click's dispatch,
+the main loop, a list's scroll, Schiffsbau's types redrawn); each has its own row. Fixed then (b9b1e7f1):
+- **Datei > Aufteilen and Vereinen** (FUN_0010708c, FUN_00126464, FUN_0012682a): the program splits the game file for play by mail; the skin
+  had them run the fleet Split and Merge. Now ghosted, as the program has them for people at one computer.
+- **Schiffe > Kampf auf %s zeigen** (string 20): the German item had said "Kampf ansehen".
+- **SpielInformation** (FUN_0010ceca, table data+0x1d02, 544 × 158): Spieleintrag's Info.. had opened the players' list. Built from the
+  table: the cowboy on white, the galaxy in a sentence (strings 691, 695-709), the year (692), the game's people in a list; Ok hands back
+  the name picked. No capture yet (`amiga-game-info` in docs/missing-screenshots.md).
+
+The English 2.1's display changes are `docs/amiga-21.md`'s. The tools are `audit/amiga-2.0/tools` in the private repo.
+
 ## Real-Amiga captures (Jake, October 2026, FS-UAE, Kickstart 2.04 37.175 A500+)
 
 Jake ran the German 2.0 under emulation and captured the screens below (the images are kept

@@ -54,8 +54,10 @@ The rule: what the original shows, the remake shows; a capture missing is no rea
 - **Mac 1.0:** audited 3 Dec against its manual (docs/display/mac10.json: no program survives, so each unit is a statement of the manual
   about the screen). Five fixed; four gaps for Jake (`node tools/display-audit.js mac10 --gaps`): the colonizing report's words, 1.0's own
   Create New Ship Type, text battles (Graphic Battles off), and Zoom's keys (the manual has Zoom In ⌘-).
-- **No display audit yet:** the Amiga (docs/amiga-skin.md: the Info menu's items, the sizing gadget and the pressed window gadgets
-  not captured), Windows 95 4.0.5 (Jake's 327 shots; see below), and the Palm (the other session's: docs/status-palm.md).
+- **Amiga 2.0:** audited 3 Dec against the German 2.0 program, all 861 functions (docs/display/amiga20.json; docs/amiga-skin.md,
+  "Display audit"). Three fixed (b9b1e7f1), no gaps; SpielInformation (`amiga-game-info`, above) is built from its table and waits for a
+  capture. Still uncaptured: the Info menu's items, the sizing gadget and the pressed window gadgets.
+- **No display audit yet:** Windows 95 4.0.5 (Jake's 327 shots; see below), and the Palm (the other session's: docs/status-palm.md).
 
 ## DOS 2.0 (DOSHO.EXE)
 
