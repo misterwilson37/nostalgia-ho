@@ -504,7 +504,9 @@ function setupMap() {
   cv.addEventListener('pointerup', guard((e) => { if (fingerFleet.delete(e.pointerId)) { onUp(e); return; } isTouch(e) ? Touch.mapUp(e) : onUp(e); }));
   cv.addEventListener('pointercancel', guard((e) => { if (fingerFleet.delete(e.pointerId)) { UI.drag = null; draw(); return; } if (isTouch(e)) Touch.mapCancel(e); else { UI.drag = null; draw(); } }));
   cv.addEventListener('dblclick', guard((e) => { if (lastPointer !== 'touch') onDbl(e); })); // iOS: a double tap on the map does nothing
-  cv.addEventListener('contextmenu', guard((e) => { if (!G) return; e.preventDefault(); if (lastPointer === 'touch') return; const s = starAt(ox(e), oy(e)); if (s != null) starMenu(s, e.clientX, e.clientY); }));
+  cv.addEventListener('contextmenu', guard((e) => { if (!G) return; e.preventDefault(); if (lastPointer === 'touch') return; const s = starAt(ox(e), oy(e));
+    // (T.mapContextMenu(x, y, star): a skin's own contextual menu for the map; true: shown)
+    if (T.mapContextMenu && T.mapContextMenu(e.clientX, e.clientY, s)) return; if (s != null) starMenu(s, e.clientX, e.clientY); }));
   // T.modernPan(): the skin's map is scrolled by its scroll bars (the Mac 1.2 / 2.0.1 skins); dragging it with a mouse and zooming by the wheel are then
   // modern conveniences (1.2, 1992, had neither), a finger always drags (and pinches)
   cv.addEventListener('wheel', guard((e) => { e.preventDefault(); if (noMousePan()) return; wheelZoom(e); }), { passive: false });
@@ -4987,6 +4989,9 @@ function reportAction(m) {
   if (winReport(m) && youWonWords()) { openYouWon(); return; }
   if (lostReport(m)) { openYouLost(); return; }
   if (m.battle) { openBattle(m.battle); return; }
+  // (5.0.5's FUN_10060580, report 1099 "The amount of energy emanating from %s suggests a big battle just took place.": clicked, it says
+  // STR# 6004 #29, "Sorry, but you have no detailed information about the battle. All you know was that it was big.")
+  if (originalLook(m) && originalLook(m).id === 1099 && (HO.DATA.alerts || [])[28]) { const t = HO.say(G, HO.DATA.alerts[28]); if (!(T.notice && T.notice(t))) toast(t); return; }
   if (radicalReport(m) && (HO.rules(G).radicalHand || {}).announce && !G.over) { openRadicalHand(); return; } // (4.0.5's FUN_00470dec case 0x461: a click on the report opens the radical window)
   if (m.star != null) { UI.sel = m.star; centerOn(m.star); renderPanel(); draw(); }
 }

@@ -109,7 +109,14 @@ const noGame = () => !(A() && A().G), over = () => !!(A() && A().G && A().G.over
 const clickEndTurn = () => { const b = document.querySelector('#msg .clock') || document.querySelector('#m5clk .clock'); if (b) b.click(); };
 const sel = () => { const a = A(); return a && a.G && a.UI.sel != null ? a.G.stars[a.UI.sel] : null; };
 const mineSel = () => { const s = sel(); return !!(s && s.owner === A().ME && s.pop > 0); };
-const battleHere = () => { const a = A(); return !!(a && a.G && a.UI.sel != null && a.lastBattles(a.UI.sel).length); };
+// Galaxy > Review Battle (FUN_10060580's caller with the selected star's record, +0x12): the star's battle, or, for a battle you only
+// sensed (the big-battle report's -8: a battle record but no replay), STR# 6004 #18 "Sorry, but you have no additional information about
+// this battle; all you know is that is was pretty big." (FUN_100ae1c0); dimmed while the star has neither.
+const sensedOnly = () => { const a = A(); if (!(a && a.G && a.UI.sel != null) || a.lastBattles(a.UI.sel).length) return false; const k = H().know(a.G, a.me(), a.UI.sel); return !!(k && k.by505); };
+const battleHere = () => { const a = A(); return !!(a && a.G && a.UI.sel != null && (a.lastBattles(a.UI.sel).length || sensedOnly())); };
+const reviewHere = () => { const a = A(); if (!battleHere()) return; const bs = a.lastBattles(a.UI.sel);
+  if (bs.length) { a.openBattle(bs[bs.length - 1].id); return; }
+  const t = H().say(a.G, (H().DATA.alerts || [])[17] || ''); if (t) m5box(t, () => {}); };
 const fleetSel = () => { const a = A(); const f = a && a.G && a.curFleet && a.curFleet(); return f && f.owner === a.ME ? f : null; };
 // Hide Information (Mcmd 5029): the column goes and the map takes the window; Hide Planet Info Box (5038, ⌘I): the box beside the
 // selected star (shot 031's words while each is shown)
@@ -131,7 +138,7 @@ T.menuLayout = {
     [lab('List All Fleets…'), 'Ships/List all fleets…'], [lab('Group Fleets…'), 'Ships/#4'], [lab('Dismantle Fleet'), 'Ships/#3'],
     [lab('Cancel Fleet Trip'), () => cancelTrip(), null, null, () => !tripOf()], '-',
     [lab('Scrap Ship Types…'), 'Ships/Scrap ship types…'], '-',
-    [lab('Review Battle…'), 'Ships/Review battle…']],
+    [lab('Review Battle…'), () => reviewHere(), null, null, () => noGame() || !battleHere()]],
   Galaxy: [[lab('List All Explored Stars…'), 'Galaxy/List explored stars…'],
     [() => TL(sel() && sel().abandon301 ? "Don't Evacuate Planet" : 'Evacuate Planet'), () => { const a = A(); if (a.UI.sel != null && a.evacuateClick) a.evacuateClick(a.UI.sel); }, null, null, () => noGame() || over() || !mineSel(), 'E'], '-',
     [lab('Dip Into Savings…'), 'Galaxy/Dip into savings…'], '-',
@@ -149,8 +156,10 @@ T.menuLayout = {
 // the keys MENU 129-136 give the items the page already has (the layout's own items carry theirs above)
 const KEYS = { 'New game…': 'N', 'Saved games…': 'O', 'Export this game…': 'S', 'Quit to title': 'Q', 'Build ships at selected colony…': 'B',
   'Review battle…': 'R', 'List explored stars…': 'L', 'Auto-play this turn': 'U', 'Zoom in': '=', 'Zoom out': '-' };
-const DIMS = { 'Review battle…': () => !battleHere() };
+const DIMS = { 'Review battle…': () => !battleHere(), 'Zoom in': () => !!(A() && A().G && near(A().UI.view.s) >= CELLS.length - 1), 'Zoom out': () => !!(A() && A().G && near(A().UI.view.s) <= 0) }; // (Zoom In dimmed at the closest cell, 24: shot 031)
+let M5MENUS = null;
 T.menus = (menus, ho) => {
+  M5MENUS = menus;
   // (the Apple menu, MENU 128: About Spaceward Ho!... and Rank History..., first in the Ho! menu, which stands in its place)
   if (ho && mapOn() !== null) ho.unshift([lab('About Spaceward Ho!…'), () => aboutWindow()], ['-']);
   for (const m in menus) for (const it of menus[m]) {
@@ -161,6 +170,44 @@ T.menus = (menus, ho) => {
   // Group Fleets ⌘G and Dismantle Fleet ⌘D (MENU 133), by place: their words change with the fleet
   if (menus.Ships && menus.Ships[4]) { menus.Ships[4] = menus.Ships[4].slice(); menus.Ships[4][2] = null; menus.Ships[4][5] = 'G'; }
   if (menus.Ships && menus.Ships[3]) { menus.Ships[3] = menus.Ships[3].slice(); menus.Ships[3][4] = () => !fleetSel(); menus.Ships[3][5] = 'D'; }
+};
+// The map's contextual menu (FUN_100c1350, from the map's click, FUN_1008c5f0, with the Control key: a right-click here): the menu bar's own
+// commands for what is selected, in this order, those that are enabled only, with the menu bar's words: Evacuate Planet (Mcmd 5018), Show /
+// Hide Planet Info Box (5038); Group Fleets (5015), Dismantle Fleet (5016), Cancel Fleet Trip (5036) (5037 has no menu item, so no words: not
+// shown); Review Battle (5017); Zoom In (5011), Zoom Out (5012); the separators between them (FUN_100c1520), none doubled, none at either end
+// (FUN_100c0f30, FUN_100c0e00, FUN_100c0e90). The click itself selects nothing: the commands act on the selection as it is.
+function ctxItem(menu, word) {
+  const L = (T.menuLayout || {})[menu] || [], tw = TL(word);
+  const e = L.find(x => Array.isArray(x) && (typeof x[0] === 'function' ? [tw, TL("Don't Evacuate Planet"), TL('Show Planet Info Box')].includes(x[0]()) : x[0] === tw));
+  if (!e) return null;
+  let it = e;
+  if (typeof e[1] === 'string') { const [m, k] = e[1].split('/'), items = (M5MENUS || {})[m] || []; const i = k[0] === '#' ? +k.slice(1) : items.findIndex(x => x[0] === k); if (!items[i]) return null; it = items[i]; }
+  const feat = it[2], ghost = e[4] || it[4];
+  if (feat && !(typeof feat === 'function' ? feat() : true)) return null;
+  if (ghost && ghost()) return null;
+  return { text: typeof e[0] === 'function' ? e[0]() : e[0], fn: it[1] };
+}
+T.mapContextMenu = (x, y) => {
+  if (!mapOn()) return false;
+  document.querySelectorAll('.m5ctx').forEach(m => m.remove());
+  const want = [['Galaxy', 'Evacuate Planet'], ['Window', 'Hide Planet Info Box'], '-', ['Ships', 'Group Fleets…'], ['Ships', 'Dismantle Fleet'], ['Ships', 'Cancel Fleet Trip'], '-',
+    ['Ships', 'Review Battle…'], '-', ['Window', 'Zoom In'], ['Window', 'Zoom Out']];
+  let rows = want.map(w => (w === '-' ? '-' : ctxItem(w[0], w[1]))).filter(Boolean);
+  rows = rows.filter((r, i) => !(r === '-' && rows[i - 1] === '-'));
+  while (rows[0] === '-') rows.shift(); while (rows[rows.length - 1] === '-') rows.pop();
+  if (!rows.length) return true;
+  const m = elx('div', 'dropdown open m5ctx'); m.setAttribute('role', 'menu');
+  const close = () => { m.remove(); document.removeEventListener('pointerdown', out, true); };
+  const out = (e) => { if (!m.contains(e.target)) close(); };
+  for (const r of rows) {
+    if (r === '-') { m.append(document.createElement('hr')); continue; }
+    const b = elx('button', '', r.text); b.setAttribute('role', 'menuitem'); b.type = 'button';
+    b.addEventListener('click', () => { close(); r.fn(); }); m.append(b);
+  }
+  document.body.append(m);
+  const rc = m.getBoundingClientRect(); m.style.left = Math.min(x, innerWidth - rc.width - 4) + 'px'; m.style.top = Math.min(y, innerHeight - rc.height - 4) + 'px';
+  setTimeout(() => document.addEventListener('pointerdown', out, true));
+  return true;
 };
 T.keyName = (k) => '⌘' + k;
 T.ownOrganize = false;
@@ -554,9 +601,10 @@ T.drawStar = (cx, i) => { if (mapOn() && cellOf(i.view.s) > 8) ringsAt(cx, A(), 
 // PICT 10000, centred, in transparent mode: (609, 84), then 65 right once the count passes 70 and 65 lower once it passes 90 (the red star
 // swelling); gone supernova (FUN_1008c180), a dot of the cell's size in palette entry 0, black. The explosion (FUN_10092f10 starts it, at a
 // cell over 15, for the stars whose +0x14 holds the value given; the map's idle routine FUN_10093d00 steps it every 6 ticks): PICT 5000 + the
-// frame, 80 x 80, centred, white left out (assets/skins/mac5/nova5000.png), 20 frames, then the stars are marked gone. Its caller is a
-// virtual not traced: the remake starts it with the "has just gone supernova" report (and Armageddon's), the value being that turn's year,
-// which is what the stars blown up that turn hold; play goes on meanwhile, as the idle routine's would.
+// frame, 80 x 80, centred, white left out (assets/skins/mac5/nova5000.png), 20 frames, then the stars are marked gone. It is the map view's
+// virtual slot 136, called by the report handler FUN_10060580 for 1083 "%s has just gone supernova..." and 1135 "The
+// armageddon device has caused half of the stars to supernova!" (read from the machine code), with that report's value, the year the stars
+// hold; play goes on meanwhile, as the idle routine's would.
 const NOVA = { val: 0, f: 0, timer: null }, NOVAIMG = new Image(); NOVAIMG.src = 'assets/skins/mac5/nova5000.png';
 const prevDrawStar3 = T.drawStar;
 T.drawStar = (cx, i) => {
@@ -575,8 +623,17 @@ function novaGo(val) {
   NOVA.timer = setInterval(() => { NOVA.f++; if (NOVA.f > 19) { clearInterval(NOVA.timer); NOVA.timer = null; NOVA.val = 0; } try { A().draw(); } catch (e) {} }, 100);
   A().draw();
 }
+// Armageddon's shake (FUN_10092fe0, the map view's virtual slot 135, called by the report handler FUN_10060580 for report 1133 "Oh No!
+// It's armageddon!": read from the machine code, lwz r12,548 before the call): the map's contents scrolled (ScrollRect) +2,+2, then -2,0,
+// then +2,-2, then -2,0, each held 6 ticks, twice; then redrawn.
+function shake505() {
+  const cv = document.querySelector('#mapwrap canvas'); if (!cv) return;
+  const z = M5.s || 1, steps = [[2, 2], [0, 2], [2, 0], [0, 0], [2, 2], [0, 2], [2, 0], [0, 0]];
+  steps.forEach(([x, y], k) => setTimeout(() => { cv.style.transform = x || y ? `translate(${x * z}px, ${y * z}px)` : ''; if (k === steps.length - 1) { try { A().draw(); } catch (e) {} } }, k * 100));
+}
 const prevBeforeCard = T.beforeCard;
 T.beforeCard = (m, again) => {
+  if (mapOn() && /^Oh No! It.s armageddon!/.test(String(m.text || ''))) shake505();
   if (mapOn() && /has just gone supernova|caused half of the stars to supernova/.test(String(m.text || ''))) { const g = A().G; if (g.stars.some(s => s.nova === g.year)) novaGo(g.year); }
   return prevBeforeCard ? prevBeforeCard(m, again) : false;
 };
@@ -944,7 +1001,9 @@ function history(inbox) {
     dragBy(bar, w);
   }
   const list = w.querySelector('.m5hlist'); list.innerHTML = '';
-  inbox.forEach((m) => list.append(entry(m, false)));
+  // (a report clicked, FUN_100b9254: inverted while the button is down, then its action: its battle, its star, the big battle's sentence ...)
+  inbox.forEach((m) => { const e = entry(m, false); e.addEventListener('pointerdown', () => e.classList.add('m5inv')); e.addEventListener('pointerleave', () => e.classList.remove('m5inv'));
+    e.addEventListener('click', () => { e.classList.remove('m5inv'); const a = A(); if (a.reportAction) a.reportAction(m); }); list.append(e); });
   w.hidden = !(HIST.shown && mapOn());
   return w;
 }
@@ -1535,6 +1594,24 @@ const barSeg = (x, x1, y1, x2, y2, C) => { x.save(); x.lineCap = 'butt';
   x.restore(); };
 const shooterW = (b, si) => { const a = A(), g = a.G; if (si == null || si < 0) return b && b.pw != null ? b.pw : 2; // (a planet: its shot's level, rec.pw)
   const u = b && b.start && b.start[si]; const d = u && H().getDesign(g, u.o, u.did); return d ? d.W : 2; };
+// A shot between two groups of one column (FUN_100aec20's first branch: the two ends at one x, which happens when two sides in the right-hand
+// column, neither yours, fight each other): an arc, not a bar, in the rect 50 either side of that x from one end's y to the other's,
+// starting at 0 degrees (QuickDraw's: the top, clockwise) when the shooter is above, 180 when below, and stepping 36 a step, five steps,
+// its sign set so that the arc bulges toward the field's middle: the seventh argument is the shooter group's side (+0x26, read from the
+// machine code: lbz r9,0x26(r30) before the call). Its lines: the rect in the full-value colour, the rects 2 in and 2 out in the darkest
+// (the two middle rects are both the rect itself, a slip in the original, so the middle colour is drawn over).
+function arcSeg(x, sh, k, C) {
+  const cx = Math.round(sh.x1), top = Math.min(sh.y1, sh.y2), bot = Math.max(sh.y1, sh.y2), cy = (top + bot) / 2, rx = 50, ry = (bot - top) / 2;
+  const start = sh.y1 < sh.y2 ? 0 : 180, right = cx < 305; // (the left column's groups: side 0)
+  const d = (right ? (start === 0 ? 36 : -36) : (start === 0 ? -36 : 36));
+  const a0 = start + d * k, a1 = a0 + d, rad = (q) => (q - 90) * Math.PI / 180;
+  x.save(); x.lineWidth = 1;
+  for (const [inset, col] of [[2, C[2]], [-2, C[2]], [0, C[0]]]) {
+    if (rx - inset <= 0 || ry - inset <= 0) continue;
+    x.strokeStyle = col; x.beginPath(); x.ellipse(cx, cy, rx - inset, ry - inset, 0, rad(Math.min(a0, a1)), rad(Math.max(a0, a1))); x.stroke();
+  }
+  x.restore();
+}
 let FLY = false;
 T.battleFlight = (x, shots, draw, then, VB) => {
   if (!M5ON() || !shots.length) return false;
@@ -1543,7 +1620,11 @@ T.battleFlight = (x, shots, draw, then, VB) => {
   const frame = () => {
     FLY = true; draw([]); FLY = false;
     if (k >= 5) { then(); return; }
-    for (const sh of shots) { const fx = (sh.x2 - sh.x1) / 5, fy = (sh.y2 - sh.y1) / 5; barSeg(x, sh.x1 + fx * k, sh.y1 + fy * k, sh.x1 + fx * (k + 1), sh.y1 + fy * (k + 1), barColours(shooterW(BSKIP && BSKIP.b, sh.si))); }
+    for (const sh of shots) {
+      const C = barColours(shooterW(BSKIP && BSKIP.b, sh.si));
+      if (Math.round(sh.x1) === Math.round(sh.x2) && sh.y1 !== sh.y2) { arcSeg(x, sh, k, C); continue; }
+      const fx = (sh.x2 - sh.x1) / 5, fy = (sh.y2 - sh.y1) / 5; barSeg(x, sh.x1 + fx * k, sh.y1 + fy * k, sh.x1 + fx * (k + 1), sh.y1 + fy * (k + 1), C);
+    }
     k++; setTimeout(frame, tick);
   };
   frame();
@@ -1634,7 +1715,7 @@ T.alert = (kind, text, yes) => {
   const no = at(elx('button', 'm5btn', TL('Cancel')), 100, 82, 69, 20), ok = at(elx('button', 'm5btn def', TL('OK')), 188, 81, 69, 20); no.type = ok.type = 'button';
   no.addEventListener('click', () => a.closeModal()); ok.addEventListener('click', () => { a.closeModal(); yes(); });
   body.append(at(elx('div', 'm5boxtxt', text), 10, 10, 247, 49), no, ok);
-  const w = a.modal(TL('Misery, Sadness, Despair...'), body, { cls: 'm5dlg m5hopewin', sticky: true });
+  const w = a.modal(TL('Misery, Sadness, Despair...'), body, { cls: 'm5dlg m5hopewin', sticky: true }); inferred(w);
   a.markYesNo(w, ok, no); w.tabIndex = -1; w.focus(); // (Return answers OK, the default)
   w.addEventListener('keydown', (e) => { if (e.key === 'Enter') { e.preventDefault(); e.stopPropagation(); ok.click(); } });
   return true;
@@ -1730,6 +1811,13 @@ function radWindow() {
 // (8, 388): "You have earned the ability to %s." (STR# 6003.20) or "You have already earned all abilities."; Never Mind (343, 420) and
 // Cool! (459, 420, the default). Cool! with a name keeps it unless a star already has it (alert 10, the OK box, and the window stays);
 // blank, or Never Mind, names none.
+// A window built from the code alone (no capture yet): a small mark at its title bar's right, its words on hover (Jake, 2 Dec 2026: until
+// the screen is reached in a real game on the original). Not the program's: the remake's own note.
+function inferred(w) {
+  const t = w && (w.querySelector('.wtitle') || w); if (!t || t.querySelector('.m5inferred')) return;
+  const i = elx('span', 'm5inferred', 'i'); i.title = TL('Built from the original program’s code: no one has captured this screen from a real game yet.');
+  i.setAttribute('role', 'note'); i.setAttribute('aria-label', i.title); i.tabIndex = 0; t.append(i);
+}
 function rankWindow505(i, then, X) {
   const a = A(), R = (H().DATA.ranks || [])[i]; if (!R || !X || !X.NS) return false;
   const NS = X.NS, body = elx('div', 'm5build m5rank'); body.style.width = U(546); body.style.height = U(459);
@@ -1748,7 +1836,7 @@ function rankWindow505(i, then, X) {
   body.append(pic, at(elx('span', 'm5radname', TL('Congratulations! You have achieved the rank of:')), 8, 328, 323, 18), at(elx('span', 'm5radname', TL(R[0])), 337, 328, 191, 18),
     at(elx('span', 'm5radname', TL(NS.text || 'You may name a star for use in future games:')), 8, 358, 320, 18), inp, at(elx('span', 'm5radname', ability), 8, 388, 521, 18), never, cool);
   a.Sound.play(7021);
-  const w = a.modal(TL(NS.title || 'Congratulations!'), body, { cls: 'm5dlg m5rankwin', sticky: true });
+  const w = a.modal(TL(NS.title || 'Congratulations!'), body, { cls: 'm5dlg m5rankwin', sticky: true }); inferred(w);
   w.addEventListener('keydown', (e) => { if (e.key === 'Enter') { e.preventDefault(); e.stopPropagation(); cool.click(); } else if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); never.click(); } });
   inp.focus();
   return true;

@@ -26,14 +26,14 @@ html.m5win #menubar .mbtn { height: calc(19 * var(--u)); padding: 0 calc(8 * var
 html.m5win #menubar .mbtn[aria-expanded="true"] { background: #3d3dc8; color: #fff; }
 /* (the Ho! menu stands in the Apple menu's place, as in the other Mac skins: Jake, 20 Nov) */
 html.m5win #menubar .mbtn.logo { padding: 0 calc(8 * var(--u)); }
-html.m5win #menubar .dropdown { top: calc(20 * var(--u)); min-width: calc(160 * var(--u)); background: #dddddd; border: var(--u) solid #444; box-shadow: calc(2 * var(--u)) calc(2 * var(--u)) calc(3 * var(--u)) rgba(0,0,0,.45);
+html.m5win #menubar .dropdown, html.m5win .m5ctx { top: calc(20 * var(--u)); min-width: calc(160 * var(--u)); background: #dddddd; border: var(--u) solid #444; box-shadow: calc(2 * var(--u)) calc(2 * var(--u)) calc(3 * var(--u)) rgba(0,0,0,.45);
   padding: calc(2 * var(--u)) 0; font: bold calc(12 * var(--u)) / 1 Charcoal, "Charcoal Stand-in", Chicago, "Lucida Grande", Geneva, sans-serif; }
-html.m5win #menubar .dropdown button[role=menuitem] { display: flex; justify-content: space-between; gap: calc(24 * var(--u)); width: 100%; height: calc(16 * var(--u)); padding: 0 calc(14 * var(--u)) 0 calc(20 * var(--u));
+html.m5win #menubar .dropdown button[role=menuitem], html.m5win .m5ctx button[role=menuitem] { display: flex; justify-content: space-between; gap: calc(24 * var(--u)); width: 100%; height: calc(16 * var(--u)); padding: 0 calc(14 * var(--u)) 0 calc(20 * var(--u));
   background: none; border: 0; text-align: left; font: inherit; color: #000; white-space: nowrap; }
-html.m5win #menubar .dropdown button[role=menuitem]:hover:not(:disabled) { background: #3d3dc8; color: #fff; }
-html.m5win #menubar .dropdown button[role=menuitem]:disabled { color: #8c8c8c; }
-html.m5win #menubar .dropdown button.check::before { content: '✓'; position: absolute; width: auto; margin-left: calc(-14 * var(--u)); }
-html.m5win #menubar .dropdown hr { margin: calc(3 * var(--u)) 0; border: 0; border-top: var(--u) solid #999; box-shadow: 0 var(--u) 0 #fff; }
+html.m5win #menubar .dropdown button[role=menuitem]:hover:not(:disabled), html.m5win .m5ctx button[role=menuitem]:hover:not(:disabled) { background: #3d3dc8; color: #fff; }
+html.m5win #menubar .dropdown button[role=menuitem]:disabled, html.m5win .m5ctx button[role=menuitem]:disabled { color: #8c8c8c; }
+html.m5win #menubar .dropdown button.check::before, html.m5win .m5ctx button.check::before { content: '✓'; position: absolute; width: auto; margin-left: calc(-14 * var(--u)); }
+html.m5win #menubar .dropdown hr, html.m5win .m5ctx hr { margin: calc(3 * var(--u)) 0; border: 0; border-top: var(--u) solid #999; box-shadow: 0 var(--u) 0 #fff; }
 html.m5win #menubar .mkey { font: inherit; }
 /* the window's title, moved out of the menu bar into the title bar */
 html.m5win #menubar #title { display: none; }
@@ -587,3 +587,10 @@ html.m5win #m5graphwin .m5zbox::after { content: ''; position: absolute; left: 0
 html.m5win #m5graphwin .m5wbox { top: calc(3 * var(--u)); height: calc(8 * var(--u)); background: linear-gradient(#aeaeae 0 var(--u), #494949 var(--u) calc(2 * var(--u)), #8c8c8c calc(2 * var(--u)) calc(3 * var(--u)), #494949 calc(3 * var(--u)) calc(4 * var(--u)), #b8b8b8 calc(4 * var(--u)) calc(5 * var(--u)), #8a8a8a calc(5 * var(--u))); }
 html.m5win .m5gbtnsbig .m5bevel { background-color: #d5d5d5 !important; background-image: none !important; }
 html.m5win .m5gbtnsbig .m5bevel.on { background-color: #888888 !important; box-shadow: inset var(--u) var(--u) 0 #5a5a5a, inset calc(-1 * var(--u)) calc(-1 * var(--u)) 0 #a8a8a8 !important; } /* (pressed: shot 032's (136, 136, 136)) */
+html.m5win #m5hist .m5rep { cursor: default; }
+html.m5win #m5hist .m5rep.m5inv { filter: invert(1); } /* (InvertRect while held: FUN_100b9254) */
+/* the remake's mark on a window built from the code without a capture (inferred(): its words on hover) */
+html.m5win .m5inferred { position: absolute; right: calc(6 * var(--u)); top: 50%; transform: translateY(-50%); width: calc(12 * var(--u)); height: calc(12 * var(--u)); border-radius: 50%;
+  background: #3d6fd6; color: #fff; font: italic bold calc(9 * var(--u)) / calc(12 * var(--u)) Georgia, serif; text-align: center; cursor: help; z-index: 2; }
+
+html.m5win .m5ctx { position: fixed; z-index: 1000; top: auto; display: block; font: bold calc(12 * var(--u)) / 1 Charcoal, "Charcoal Stand-in", Chicago, "Lucida Grande", Geneva, sans-serif; } /* (the map's contextual menu, FUN_100c1350) */

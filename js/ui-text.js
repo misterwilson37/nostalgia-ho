@@ -458,6 +458,7 @@ root.HOUI.add([
 ['Num. Built:', 'Nb construits :', 'Anz. gebaut:', 'Yapılan Sayı:', 'N.º construidas:'],
 ['# Existing:', 'Nb existants :', 'Anz. vorhanden:', 'Mevcut:', 'N.º existentes:'],
 ['How Many?', 'Combien ?', 'Wie viele?', 'Kaç tane?', '¿Cuántas?'],
+['Built from the original program’s code: no one has captured this screen from a real game yet.', 'Reconstruit d’après le code du programme d’origine : personne n’a encore capturé cet écran dans une vraie partie.', 'Aus dem Code des Originalprogramms nachgebaut: Niemand hat diesen Bildschirm bisher in einem echten Spiel aufgenommen.', 'Orijinal programın kodundan kuruldu: bu ekranı henüz kimse gerçek bir oyunda yakalamadı.', 'Reconstruida a partir del código del programa original: nadie ha capturado aún esta pantalla en una partida real.'],
 ['Fuel: %d/%d', 'Carburant : %d/%d', 'Treibstoff: %d/%d', 'Yakıt: %d/%d', 'Combustible: %d/%d'],
 ['Colonists: %d', 'Colons : %d', 'Kolonisten: %d', 'Koloniciler: %d', 'Colonos: %d'],
 ['How many ships would you like to move?', 'Combien de vaisseaux voulez-vous déplacer ?', 'Wie viele Schiffe wollen Sie bewegen?', 'Kaç gemi taşımak istiyorsunuz?', '¿Cuántas naves desea mover?'],
