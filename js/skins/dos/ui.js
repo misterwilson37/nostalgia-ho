@@ -824,15 +824,16 @@ const dClamp = (H, V) => [Math.max(0, Math.min(DB.maxH, H)), Math.max(0, Math.mi
 function dCenter(st, g) { const [cw, ch] = dcells(g); return dClamp(Math.round((st.x - DMG) * 2) - Math.trunc((cw - (DB.maxH - 1)) / 2), Math.round((st.y - DMG) * 2) - Math.trunc((ch - (DB.maxV - 1)) / 2)); }
 function dSync(v, c) {
   if (!frameOn()) return;
-  v.s = dzs()[dzIdx(v.s)]; dMetrics(v.s, c.mapW, c.mapH, c.G);
+  const free = !!c.free && !dzs().includes(v.s); // (free zoom, the modern convenience on trial: a scale between the levels stays, as does the view's place)
+  if (!free) v.s = dzs()[dzIdx(v.s)]; dMetrics(v.s, c.mapW, c.mapH, c.G);
   let [H, V] = dCellOf(v);
-  if (DB.s && DB.s !== v.s && c.sel != null && c.G.stars[c.sel]) [H, V] = dCenter(c.G.stars[c.sel], c.G); // (Zoom In / Zoom Out: the selected star is centred)
-  else if (!c.live) { H = Math.round(H); V = Math.round(V); }
-  [H, V] = dClamp(H, V); dPut(v, H, V); DB.H = H; DB.V = V; DB.s = v.s;
+  if (!free && !(c.free && DB.free) && DB.s && DB.s !== v.s && c.sel != null && c.G.stars[c.sel]) [H, V] = dCenter(c.G.stars[c.sel], c.G); // (Zoom In / Zoom Out: the selected star is centred)
+  else if (!c.live && !free) { H = Math.round(H); V = Math.round(V); }
+  [H, V] = dClamp(H, V); dPut(v, H, V); DB.H = H; DB.V = V; DB.s = v.s; DB.free = free; // (a free zoom that reaches a level doesn't then jump to the selected star)
 }
 function dCenterOn(v, sid, c) {
   if (!frameOn()) return false; const st = c.G.stars[sid]; if (!st) return false;
-  v.s = dzs()[dzIdx(v.s)]; dMetrics(v.s, c.mapW, c.mapH, c.G);
+  if (!(c.free && !dzs().includes(v.s))) v.s = dzs()[dzIdx(v.s)]; dMetrics(v.s, c.mapW, c.mapH, c.G);
   const [H, V] = dCellOf(v), z = v.s / 2, px = (((st.x - DMG) * 2) - H + 0.5) * z, py = (((st.y - DMG) * 2) - V + 0.5) * z;
   if (px > 40 && px < c.mapW - 40 && py > 40 && py < c.mapH - 85) return true;
   const [h2, v2] = dCenter(st, c.G); dPut(v, h2, v2); return true;

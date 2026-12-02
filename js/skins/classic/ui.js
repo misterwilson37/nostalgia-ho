@@ -527,6 +527,13 @@ function wheelZoom(e) {
   let d = e.deltaY * (e.deltaMode === 1 ? 16 : e.deltaMode === 2 ? 400 : 1);
   if (e.ctrlKey) d *= WHEEL.PINCH;
   if (!d) return;
+  // (free zoom: a notched wheel steps as before; anything smoother (a trackpad, a pinch on it, a free-spinning wheel) zooms by its delta.
+  // A notch: lines or pages (Firefox), Chrome's and Safari's multiples of 120 in wheelDeltaY, or a whole jump of 50 pixels or more; once smooth events come, the next
+  // half second counts as smooth too, so a fast trackpad swipe that happens to send a round number doesn't jump a level)
+  if (freeOn()) {
+    const notch = !e.ctrlKey && (e.deltaMode !== 0 || (!!e.wheelDeltaY && Math.abs(e.wheelDeltaY) % 120 === 0) || (Math.abs(e.deltaY) >= 50 && Number.isInteger(e.deltaY)));
+    if (!notch || now - (wheelSt.smoothT || 0) < 500) { wheelSt.smoothT = now; zoomAt(ox(e), oy(e), Math.exp(-Math.max(-150, Math.min(150, d)) * WHEEL.K), { free: true }); return; }
+  }
   if (!steppedZoom((ZG.to || UI.view).s)) { zoomAt(ox(e), oy(e), Math.exp(-Math.max(-150, Math.min(150, d)) * WHEEL.K)); return; }
   if (wheelSt.locked) {
     if (gap < WHEEL.GAP && now - wheelSt.stepT < WHEEL.HOLD) return;
@@ -631,7 +638,7 @@ document.addEventListener('keydown', (e) => { if (e.key === 'Escape') closeStarM
 // bring a star to the middle of the map (zooming in a little if the map is far out)
 function centerOn(sid) {
   const s = G.stars[sid]; if (!s || !UI.view) return;
-  if (T.centerOnStar && T.centerOnStar(UI.view, sid, { G, mapW, mapH })) return; // (a skin with scroll bars: CenterOnStar's own rule)
+  if (T.centerOnStar && T.centerOnStar(UI.view, sid, { G, mapW, mapH, free: freeOn() })) return; // (a skin with scroll bars: CenterOnStar's own rule)
   const x = sx(s.x), y = sy(s.y);
   if (x > mapW * 0.2 && x < mapW * 0.8 && y > mapH * 0.2 && y < mapH * 0.8) return; // already in view
   UI.view.ox += mapW / 2 - x; UI.view.oy += mapH / 2 - y;
@@ -647,10 +654,32 @@ const GLIDE_MS = 180, ZG = { raf: 0, to: null };
 // (read from anywhere in the address, so it still counts pasted after one that already has a "?" or a "#")
 const GLIDE_ASKED = (() => { const m = /[?&#]glide=([01])\b/.exec(location.href); try { if (m) localStorage.setItem('ho5.glide', m[1]); return localStorage.getItem('ho5.glide') === '1'; } catch (e) { return !!m && m[1] === '1'; } })();
 const glideOn = () => GLIDE_ASKED && modern() && T.smoothZoom !== false && !(window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches);
+// Free zoom (the same trial, ?glide=1, with modern conveniences on): a trackpad's scroll or pinch, a smooth-scrolling wheel and a pinch
+// on a touch screen zoom by as much as they move, to any scale between the skin's furthest and closest levels, not only its levels; a
+// notched wheel, the menu and the keys still step through the levels (with the glide). A skin that settles the view to its levels and
+// cells (T.syncView: the Mac 1.2-4.0.5 skins, the DOS frame) leaves a scale between levels as it is (ctx.free).
+const freeOn = () => GLIDE_ASKED && modern();
+function levelRange(s) { // the skin's furthest and closest scales, found by zooming out and in as far as its T.zoomTo goes
+  if (!T.zoomTo) return [12, 140];
+  let lo = s, hi = s;
+  for (let i = 0; i < 40; i++) { const n = T.zoomTo(lo, 1e-3); if (!(n < lo)) break; lo = n; }
+  for (let i = 0; i < 40; i++) { const n = T.zoomTo(hi, 1e3); if (!(n > hi)) break; hi = n; }
+  return [lo, hi];
+}
 function stopGlide() { if (ZG.raf) cancelAnimationFrame(ZG.raf); ZG.raf = 0; ZG.to = null; }
 // (a click or touch on the map during a glide: the zoom ends where it was going, at once, so a skin's levels stay its levels)
 function endGlide() { const to = ZG.to, told = ZG.told; if (!to) return; stopGlide(); Object.assign(UI.view, to); if (!told && T.zoomed) T.zoomed({ px: mapW / 2, py: mapH / 2, mapW, mapH, sel: UI.sel, menu: false }); draw(); }
-function zoomAt(px, py, f) {
+function zoomAt(px, py, f, opt) {
+  if (opt && opt.free && freeOn()) {
+    endGlide();
+    const v = UI.view, [lo, hi] = levelRange(v.s), ns = Math.max(lo, Math.min(hi, v.s * f));
+    if (ns === v.s) return;
+    const wx = (px - v.ox) / v.s, wy = (py - v.oy) / v.s;
+    v.s = ns; v.ox = px - wx * ns; v.oy = py - wy * ns;
+    if (!T.syncView) clampView();
+    if (T.zoomed) T.zoomed({ px, py, mapW, mapH, sel: UI.sel, menu: false });
+    draw(); return;
+  }
   const v = UI.view, base = ZG.to || v;
   const ns = T.zoomTo ? T.zoomTo(base.s, f) : Math.max(12, Math.min(140, base.s * f));
   let wx = (px - base.ox) / base.s, wy = (py - base.oy) / base.s;
@@ -699,7 +728,7 @@ function draw() {
 function draw0() {
   if (!cx) return;
   // T.syncView(view, ctx): a skin that scrolls the map its own way (the Mac skins: whole cells, between the scroll bars' limits) settles the view first
-  if (T.syncView && G && UI.view && !ZG.raf) T.syncView(UI.view, { G, mapW, mapH, sel: UI.sel, live: !!(UI.drag && UI.drag.pan && UI.drag.moved) || !!Touch.mode || !!Touch.fling });
+  if (T.syncView && G && UI.view && !ZG.raf) T.syncView(UI.view, { G, mapW, mapH, sel: UI.sel, free: freeOn(), live: !!(UI.drag && UI.drag.pan && UI.drag.moved) || !!Touch.mode || !!Touch.fling });
   cx.setTransform(dpr * mapPx()[0], 0, 0, dpr * mapPx()[1], 0, 0);
   cx.fillStyle = T.mapBg || '#04030c'; cx.fillRect(0, 0, mapW, mapH);
   if (T.bgStars !== false) for (const b of bgStars) { cx.fillStyle = `rgba(200,210,255,${0.15 + b.b * 0.5})`; cx.fillRect(b.x * mapW, b.y * mapH, b.b > 0.9 ? 2 : 1, b.b > 0.9 ? 2 : 1); }
@@ -1320,7 +1349,7 @@ const Touch = {
       const mx = (a.x + b.x) / 2, my = (a.y + b.y) / 2;
       const pf = Math.hypot(a.x - b.x, a.y - b.y) / this.d0;
       // (a skin's own zoom levels: a level for each 0.35 of the pinch's log, about a 40% spread, so the levels don't flicker under the fingers)
-      v.s = steppedZoom(this.s0) ? (Math.abs(Math.log(pf)) < 0.35 ? this.s0 : T.zoomTo(this.s0, Math.exp(Math.trunc(Math.log(pf) / 0.35) * 0.35))) : T.zoomTo ? T.zoomTo(this.s0, pf) : Math.max(lo, Math.min(hi, this.s0 * pf));
+      v.s = freeOn() ? (() => { const [l2, h2] = levelRange(this.s0); return Math.max(l2, Math.min(h2, this.s0 * pf)); })() : steppedZoom(this.s0) ? (Math.abs(Math.log(pf)) < 0.35 ? this.s0 : T.zoomTo(this.s0, Math.exp(Math.trunc(Math.log(pf) / 0.35) * 0.35))) : T.zoomTo ? T.zoomTo(this.s0, pf) : Math.max(lo, Math.min(hi, this.s0 * pf));
       v.ox = mx - this.wx * v.s; v.oy = my - this.wy * v.s; // about the fingers' midpoint, panning with it
       clampView(); draw(); return;
     }

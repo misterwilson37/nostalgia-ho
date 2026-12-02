@@ -4626,13 +4626,16 @@ const clampCell = (H, V) => [Math.max(0, Math.min(MB.maxH, H)), Math.max(0, Math
 function centerCells(st, g) { const [cw, ch] = cellsOf(g); return clampCell(Math.round(st.x * 2) - Math.trunc((cw - (MB.maxH - 1)) / 2), Math.round(st.y * 2) - Math.trunc((ch - (MB.maxV - 1)) / 2)); }
 function syncMapView(v, c) {
   if (!barsOn()) return;
-  v.s = snapZoom(v.s);
+  // (free zoom, a modern convenience on trial (js/skins/classic/ui.js, freeOn): a scale between the levels stays, and so does the view's place
+  // in cells, with the bars still kept to their limits; on a level the view settles as the program's does)
+  const free = !!c.free && !zooms().includes(v.s);
+  if (!free) v.s = snapZoom(v.s);
   barMetrics(v.s, c.mapW, c.mapH, c.G);
   if (FILL.s && v.s === FILL.s) MB.maxH = MB.maxV = 0; // (the window filled: the stars all show, the bars have nothing to scroll)
   if (!MB.maxH && !MB.maxV) { centreStars(v, c); MB.H = 0; MB.V = 0; MB.s = v.s; MB.centerSel = false; return; }
   let [H, V] = cellOf(v);
-  if (MB.s && MB.s !== v.s && MB.centerSel && c.sel != null && c.G.stars[c.sel]) [H, V] = centerCells(c.G.stars[c.sel], c.G); // (Zoom In / Zoom Out: CenterOnStar, forced)
-  else if (!c.live) { H = Math.round(H); V = Math.round(V); } // (whole cells; while a drag or a throw is on, the map follows it and settles at its end)
+  if (!free && MB.s && MB.s !== v.s && MB.centerSel && c.sel != null && c.G.stars[c.sel]) [H, V] = centerCells(c.G.stars[c.sel], c.G); // (Zoom In / Zoom Out: CenterOnStar, forced)
+  else if (!c.live && !free) { H = Math.round(H); V = Math.round(V); } // (whole cells; while a drag or a throw is on, the map follows it and settles at its end)
   [H, V] = clampCell(H, V);
   putCell(v, H, V);
   MB.H = H; MB.V = V; MB.s = v.s; MB.centerSel = false;
@@ -4643,7 +4646,7 @@ function centreStars(v, c) { const b = starBox(c.G, v.s); v.ox = (c.mapW - (b.x1
 function centerOnStar12(v, sid, c) {
   if (!barsOn()) return false;
   const st = c.G.stars[sid]; if (!st) return false;
-  v.s = snapZoom(v.s); barMetrics(v.s, c.mapW, c.mapH, c.G);
+  if (!(c.free && !zooms().includes(v.s))) v.s = snapZoom(v.s); barMetrics(v.s, c.mapW, c.mapH, c.G);
   if ((FILL.s && v.s === FILL.s) || (!MB.maxH && !MB.maxV)) { centreStars(v, c); return true; } // (all of it in view: nothing to bring nearer)
   const [H, V] = cellOf(v), z = v.s / 2, px = (st.x * 2 - H) * z - 6, py = (st.y * 2 - V) * z - 7;
   if (px > 40 && px < c.mapW - 40 && py > 40 && py < c.mapH - 85) return true; // (already in view: CenterOnStar leaves the map)
