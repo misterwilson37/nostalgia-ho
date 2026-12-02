@@ -2186,6 +2186,50 @@ function stats405() {
     { cls: 'mac12 dl20w', label: 'Statistics' });
   return true;
 }
+// 4.0.5's DLOG 4130 "Terraform Planet Dialog" (DoTerraformDlg @521ce; 396 x 204, DITL 4130; no capture yet, built from the code): opened for
+// the selected star by a click in the planet pane anywhere but its slider column (ClickInMapWindow @11000c) or a double-click on a colony's
+// name in the budget pane (DoHBarClick @514e2). The DITL's text in Geneva 9 (TextFont 3, TextSize 9 before ShowCentered); its defaults stay
+// when the code sets nothing: the star's name (4); with the player's record of it from 2000 on (+0): that year (5, else "Never Explored."),
+// the gravity (100 x the record's over the home's, "%d.%2.2dG", STR# 6170.5; 7), the temperature (CreateTempString; 8), the metal
+// (LongToNiceString; 9); the owner (+0x22): nobody: population "" (6), "No One" (6170.30; 10) and income "$0" (11); you: "you" (6170.19),
+// the colony's people (6) and income ("$%.*s"; 11); another: the player's name, population and income left "unknown". The battle year
+// (+0xe) from 2000 on (12, else "No battles."); your colony's ships built there this turn (13, else "n/a"). User item 14 is DRAWFRACTALPICT
+// @52610: with the record from 2000 on, PICT 6000-6005 by the star's temperature over the home's in tenths (above 1500, 750, 0, -750, -1500,
+// else 6005), or 6050 on a screen of fewer than 4 bits. OK or Cancel closes it; nothing is changed (its terraform setting is dead code).
+function terraform405(sid) {
+  const a = A(), el = a.el, g = G(), p = a.me(), s = sid != null ? g.stars[sid] : null; if (!s || !p) return false;
+  const S7 = STR405(6170), yours = s.owner === a.ME, k = H().know(g, p, sid), rs = H().rules(g);
+  const yr = yours ? g.year : k && k.explored ? g.year - (g.turn - Math.max(0, k.seen)) * (rs.yearsPerTurn || 10) : 0;
+  const src = yours ? s : k, own = yours ? a.ME : k ? k.owner : -1;
+  const v = { 5: 'Never Explored.', 6: 'unknown', 7: 'unknown', 8: 'unknown', 9: 'unknown', 10: 'unknown', 11: 'unknown', 12: 'No battles.', 13: 'n/a' };
+  let pict = null;
+  if (yr >= 2000) {
+    const gr = Math.trunc(100 * src.g / Math.max(0.01, p.homeG)), d10 = Math.round(10 * (src.t - p.homeT));
+    v[5] = String(yr); v[7] = cfmt(S7[4] || '%d.%2.2dG', Math.trunc(gr / 100), gr % 100); v[8] = temp405(d10); v[9] = H().niceNum(Math.round(src.metal));
+    if (own < 0) { v[6] = ''; v[10] = S7[29] || 'No One'; v[11] = '$0'; }
+    else if (own === a.ME) { v[10] = S7[18] || 'you'; v[6] = H().niceNum(H().popNum(g, s.pop)); v[11] = '$' + H().niceNum(Math.round(H().planetIncome(g, p, s))); }
+    else v[10] = (g.players[own] || {}).name || '';
+    pict = !COL301() ? 'p6050' : 'p' + (d10 > 1500 ? 6000 : d10 > 750 ? 6001 : d10 > 0 ? 6002 : d10 > -750 ? 6003 : d10 > -1500 ? 6004 : 6005);
+  }
+  const bs = a.lastBattles ? a.lastBattles(sid) : [], by = Math.max(bs.length ? bs[bs.length - 1].year : 0, (k && k.x301 && k.x301.by) || 0);
+  if (by >= 2000) v[12] = String(by);
+  if (yours) v[13] = String((p.spentThisTurn || []).filter(e => e.sid === sid).length);
+  const R = (x, y, w, h) => [y, x, y + h, x + w], t9 = (t, r) => { const e = txt20(t, r); e.style.font = G9M; e.style.whiteSpace = 'nowrap'; return e; };
+  const cv = el('canvas', { width: 190, height: 100, style: at20(R(6, 6, 190, 100)) + ';image-rendering:pixelated' });
+  const img = pict && a.IMG['dos:' + pict]; if (img && img.width) { const x = cv.getContext('2d'); x.imageSmoothingEnabled = false; x.drawImage(img, 0, 0); }
+  const close = () => a.closeModal();
+  const ink = el('span', { class: 'inferred405', title: a.tl ? a.tl('Built from the original program’s code: no one has captured this screen from a real game yet.') : 'Built from the original program’s code: no one has captured this screen from a real game yet.' }, 'i');
+  a.modal('', dlog20(396, 204,
+    el('button', { type: 'button', class: 'ok20 def20', style: at20(R(312, 160, 58, 20)) + ';min-width:0;padding:0', onclick: close }, raw('span', 'OK')),
+    ok20('Cancel', R(232, 160, 58, 20), close),
+    t9(s.name, R(308, 12, 78, 14)), t9(v[5], R(308, 32, 75, 14)), t9(v[6], R(308, 52, 75, 14)), t9(v[7], R(88, 112, 75, 14)), t9(v[8], R(88, 132, 75, 14)),
+    t9(v[9], R(88, 152, 75, 14)), t9(v[10], R(88, 172, 75, 14)), t9(v[11], R(308, 128, 75, 14)), t9(v[12], R(308, 74, 75, 14)), t9(v[13], R(308, 98, 75, 14)), cv,
+    t9('Planet Info For:', R(224, 12, 74, 14)), t9('Population:', R(224, 52, 75, 14)), t9('Temperature:', R(8, 132, 75, 14)), t9('Gravity:', R(8, 112, 75, 14)),
+    t9('Metal:', R(8, 152, 75, 14)), t9('Owner:', R(8, 172, 75, 14)), t9('Info Date:', R(224, 32, 75, 14)), t9('Battle Date:', R(224, 74, 77, 14)),
+    t9('Income:', R(224, 128, 75, 14)), (() => { const e = t9('Ships Built This Turn:', R(224, 94, 75, 30)); e.style.whiteSpace = 'normal'; return e; })(), ink),
+    { cls: 'mac12 dl20w terra405', label: 'Planet Info' });
+  return true;
+}
 // 4.0.5's Hall of Fame and Hall of Shame (doHallOfFameDlg @105020, InitHOFList @105166: DLOG 4080 / 4090, 344 x 247). "Hall Of Fame" /
 // "Hall Of Shame" (16, 8), the heads Name, When, Difficulty (16 / 116 / 216, 32); the list (user item 3, 16..333 x 48..200, a List Manager
 // list inset a pixel, its scroll bar on the right): three columns 100 wide, rows 15 high, each game's name, its date ("%d/%d/%d") and its
@@ -3541,6 +3585,8 @@ function planetBox405() {
     }
   }
   q.hline(0, 226, 65); q.hline(0, 226, 66); q.hline(0, 226, 67); q.vline(225, 0, 68);
+  // (ClickInMapWindow: a click in the pane but its slider column, right - 130 .. right - 120 while the slider is there, opens DoTerraformDlg)
+  if (s) q.c.addEventListener('click', (ev) => { const h = q.at(ev).h; if (slider && h >= 96 && h < 108) return; terraform405(s.id); });
   return box;
 }
 function planetBox301() {
@@ -3997,7 +4043,11 @@ function lowBox301(B) {
     if (pt.h < BL) return;
     if (v < 181) { if (pt.h >= x0 && a.flipBarScale) a.flipBarScale(); return; }
     const e = V4 ? (v < 181 + 28 ? slots[Math.floor((v - 181) / 14)] : v >= 181 + 35 ? slots[2 + LOW301.bTop + Math.floor((v - 181 - 35) / 14)] : null) : slots[LOW301.bTop + Math.floor((v - 181) / 14)]; if (!e) return;
-    if (pt.h < x0 - 1) { if (e.star != null) { a.UI.sel = e.star; if (a.centerOn) a.centerOn(e.star); a.renderPanel(); a.draw(); } return; }
+    if (pt.h < x0 - 1) {
+      // (4.0.5's DoHBarClick: a second click on the same name within the double-click time opens DoTerraformDlg for it)
+      if (V4 && e.star != null && LOW301.dbl && LOW301.dbl.star === e.star && ev.timeStamp - LOW301.dbl.t < 500) { LOW301.dbl = null; terraform405(e.star); return; }
+      if (V4) LOW301.dbl = { star: e.star, t: ev.timeStamp };
+      if (e.star != null) { a.UI.sel = e.star; if (a.centerOn) a.centerOn(e.star); a.renderPanel(); a.draw(); } return; }
     ev.preventDefault();
     const lk = rs.barLocked ? rs.barLocked(g, p, e.key) : null; if (lk) { a.beep(); return; }
     const start = JSON.stringify(p.budget);
