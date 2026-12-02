@@ -44,7 +44,7 @@ but the map is one 160 x 160 picture drawn pixel by pixel (no smoothing); the ma
 | 1 | Galaxy form (tFRM 1400): side buttons, year, strip, map frame | **done** (pixel-exact on capture 012's right column and strip, 016's ships strip) | below |
 | 2 | Galaxy map's stars (FUN_000128e8, FUN_000137ac) | **done** (captures 012, 016, 048, 109, 147) | below |
 | 3 | $ money form (tFRM 1600): Metal/Savings/Income, Planets/Tech tabs, bars | **done** (captures 013, 062: the tech rows pixel-identical) | below |
-| 4 | H Message History (tFRM 2200) | open: H opens the page's messages; the turn's cards beside the screen | |
+| 4 | H Message History (tFRM 2200) | **done** (captures 014, 015, 025, 036, 080, 082) | below |
 | 5 | Creation (tFRM 1200) | open | captures 010, 011, 200-203 |
 | 6 | The menus (MBAR 1000) | **done** (captures 093, 105, 106, 135, 186, 198) | below |
 | 6b | Palm alerts (Talt) and Find A Star (shots 153-156) as Palm forms | open: the page's alert box with the Talts' words; Find A Star the page's box | |
@@ -123,7 +123,23 @@ menu bar below 2x; the remake's other commands are in the Ho! menu.
   Not yet: a tap on a colony's name (the original picks the star?), the money's negative colour (entry 4 assumed), the colonies' colour
   byte (colony +0x13) other than 16 (the fixed colours of the table at 0xefec1e: not traced which states use them).
 
+### 4. The Message History
+
+`paintHistory` / `historyButtons` / `historyTap` in screen.js, from FUN_0004070c (the form), FUN_00040232 (its buttons), FUN_000412cc
+("Research" for message 1126, else "Go See"), FUN_00040c9e (Evacuate for messages 1015 and 1029 about your colony), FUN_0004116c (Battle
+Info for 1011, 1036-1038, 1151). Every message of the game, newest numbered 1 (capture 015's "3 of 9": the 2010 header after 2000's six
+hints); a year's header (1012) as "Year" in largeBoldFont at (17, 29) and the year in the large digits, NFNT 10003, at (27, 44), entry 7
+(pixel-exact on 015); the picture at (6, 16); the words in stdFont from (4, 80), 11 to a line; the buttons as standard round-framed
+Palm buttons. The scroll bar 2202 measured on 015 and 080 (arrows, dotted track, a 10-row car at 38 x value / max): up an older
+message, down a newer; the keyboard's arrows too. The $ form's scroll bar is drawn the same way now. A new turn's reports go into the
+history (G.palmHist, saved with the game); with Jump To History on (Preferences), the turn opens H at its year's header. The page's
+report cards are not shown on the Palm screen. The remake's messages are recognised by their English template (js/data.js reports,
+report n = message 999 + n), so the buttons need the English text.
+Not yet: the Research button only when four radical projects are ready (FUN_00041a6a); Go See's exact rule (FUN_000419e2's ranges of
+message numbers that show it without a star); Go See's Auto-Zoom (12); how many messages the Palm keeps (all, here); the tap on the
+picture (it presses the first button: FUN_00040aee).
+
 ## Next
 
-Unit 4: the Message History (tFRM 2200): the report's picture, "N of M", Go See / Battle Info / Research buttons, the words, the scroll
-arrows, the year down the right; then unit 5, Creation (tFRM 1200).
+Unit 5: Creation (tFRM 1200: Galaxy shape / size / density, Computer Players, Other Details; captures 010, 011, 200-203), then the
+Palm alerts (Talt) as Palm forms (6b), then Build Ships (1800) and Organize Fleets (2300).

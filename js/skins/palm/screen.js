@@ -240,8 +240,10 @@ function paint() {
   if (UI.selFleet !== PS.last.fleet && UI.selFleet != null) { const f = G.fleets.find(x => x.id === UI.selFleet); PS.mode = f && f.sat ? 'sats' : 'ships'; }
   else if (UI.sel !== PS.last.sel) PS.mode = 'planet';
   PS.last = { sel: UI.sel, fleet: UI.selFleet };
+  if (G.palmHistTurn !== G.turn) keepHistory(a);
   clear();
   if (PS.form === '$') { paintMoney(a, G, ME); finishPaint(G); return; }
+  if (PS.form === 'H') { paintHistory(a, G, ME); finishPaint(G); return; }
   // the map's corners (its erase, a corner of 7, white round it)
   for (let k = 0; k < 4; k++) { const n = inset(7, k); fill(0, k, n, 1, WHITE); fill(MW() - n, k, n, 1, WHITE); }
   fill(MW(), 0, 17, PS.H, WHITE);
@@ -256,12 +258,13 @@ function paint() {
   finishPaint(G);
 }
 // the buttons a form has (tFRM 1400: all; tFRM 1600: G $ H E), the year, the menus
-const FORM_BUTTONS = { G: [1405, 1403, 1404, 1402, 1408, 1406, 1407], $: [1405, 1403, 1404, 1406] };
+const FORM_BUTTONS = { G: [1405, 1403, 1404, 1402, 1408, 1406, 1407], $: [1405, 1403, 1404, 1406], H: [1405, 1403, 1404, 1406] };
 function finishPaint(G) {
-  for (const [id, l, x0, y0] of BUTTONS) if (FORM_BUTTONS[PS.form].includes(id)) pushButton(l, ...at(id, x0, y0), (id === 1405 && PS.form === 'G') || (id === 1403 && PS.form === '$') || (id === 1407 && PS.strip));
+  for (const [id, l, x0, y0] of BUTTONS) if (FORM_BUTTONS[PS.form].includes(id)) pushButton(l, ...at(id, x0, y0), (id === 1405 && PS.form === 'G') || (id === 1403 && PS.form === '$') || (id === 1404 && PS.form === 'H') || (id === 1407 && PS.strip));
   year(G.year);
   drawMenus();
   fbCtx.putImageData(img, 0, 0);
+  if (PS.form === 'H' && PS.hPic && !PM.open) { fbCtx.imageSmoothingEnabled = false; fbCtx.drawImage(PS.hPic.im, PS.hPic.x, PS.hPic.y); }
 }
 
 
@@ -338,22 +341,99 @@ function paintMoney(a, G, ME) {
   }
   if (rs.barGrid) for (let k = 1; k <= 10; k++) { const x = 52 + Math.round(sc.toX(100 * k) * BW); for (let y = 70; y < bottom; y++) if (!(PS.tab === 'planets' && y === 96)) px(x, y, entry(3)); }
   PS.moneyRows = rows;
-  // the scroll bar (1612 at 145, 97, 7 x 60), when the colonies don't all fit. NOT CHECKED against the original: no capture shows it;
-  // drawn as Palm OS's own (an arrow at each end, a line between, the car on it)
+  // the scroll bar (1612 at 145, 97, 7 x 60), when the colonies don't all fit (drawn as the Message History's, captures 080, 015)
   const n = PS.tab === 'planets' ? H.colonies(G, ME).length : 0, fit = colFit();
   PS.scrollOn = n > fit; scrollHit();
-  if (PS.scrollOn) {
-    const X = 145 + DX, Y = 97, Hh = 60;
-    for (let k = 0; k < 3; k++) { fill(X + 3 - k, Y + 1 + k, 1 + 2 * k, 1, BLACK); fill(X + 3 - k, Y + Hh - 2 - k, 1 + 2 * k, 1, BLACK); }
-    const t0 = Y + 6, th = Hh - 12; fill(X + 3, t0, 1, th, BLACK);
-    const ch = Math.max(4, Math.round(th * fit / n)), cy = t0 + Math.round((th - ch) * PS.mscroll / Math.max(1, n - fit));
-    fill(X + 2, cy, 3, ch, BLACK);
-  }
+  if (PS.scrollOn) scrollBar(145 + DX, 97, PS.mscroll, n - fit);
 }
-function scrollHit() { const e = document.querySelector('.palmscroll'); if (e) { e.style.display = ON() && PS.form === '$' && PS.scrollOn ? 'block' : 'none'; e.style.left = `calc(${145 + DX}px * var(--pp))`; } }
+// A Palm OS scroll bar 7 x 60 at (X, Y), as captures 015 and 080 show 2202: an arrow 1, 3, 5, 7 wide at each end (rows 1-4 and 55-58), the
+// track a dotted 3-wide column (rows 6-53), the car solid 3 x 10 with a white row above and below, its top at the track's top plus 38 x
+// value / max.
+function scrollBar(X, Y, value, max) {
+  for (let k = 0; k < 4; k++) { fill(X + 3 - k, Y + 1 + k, 1 + 2 * k, 1, BLACK); fill(X + 3 - k, Y + 58 - k, 1 + 2 * k, 1, BLACK); }
+  for (let y = Y + 6; y <= Y + 53; y++) { if ((y - Y) % 2) px(X + 3, y, BLACK); else { px(X + 2, y, BLACK); px(X + 4, y, BLACK); } }
+  const cy = Y + 6 + Math.round(38 * Math.max(0, Math.min(1, max > 0 ? value / max : 0)));
+  fill(X + 2, cy - 1, 3, 12, WHITE); fill(X + 2, cy, 3, 10, BLACK);
+}
+function scrollHit() { const e = document.querySelector('.palmscroll'); if (e) { e.style.display = ON() && ((PS.form === '$' && PS.scrollOn) || PS.form === 'H') ? 'block' : 'none'; e.style.left = `calc(${145 + DX}px * var(--pp))`; } }
 function moneyScroll(d) { PS.mscroll += d; const a = API(); if (a) a.renderPanel(); paint(); }
 
+
+// ---------- H, the Message History (tFRM 2200; FUN_0004070c, FUN_00040232, FUN_000412cc, FUN_00040c9e, FUN_0004116c) ----------
+// Every message of the game, the newest numbered 1: "Message History" (boldFont, 5, 2) and "N of M" (field 2211 at 102, 2); the
+// message's picture at (6, 16); its words in field 2205 (4, 80, 135 x 80), stdFont, 11 to a line; a year's header (message 1012, "Year
+// %d:") drawn as "Year" in largeBoldFont at (17, 29) and the year in the large digits (NFNT 10003) at (27, 44), in the colour-table's
+// entry 7 (capture 015). The buttons (standard Palm OS buttons, round frames): Go See (90, 26, 50 x 12) for a message with a star (it
+// picks the star and shows the map); relabelled Research for message 1126 (the radical researchers), which opens the radical projects;
+// Battle Info (90, 42) for messages 1011, 1036-1038, 1151 (a battle); Evacuate / Don't Evacuate (70, 58, 70 x 12) for 1015 and 1029
+// about a colony of yours (rs.messageEvacuate). The scroll bar 2202 (145, 97) goes from the oldest at the top to the newest: its up
+// arrow an older message, its down arrow a newer one (and the keyboard's up and down arrows). The remake's messages are recognised by
+// their English template (js/data.js reports: report n is message 999 + n); another language's are shown without those buttons.
+// The history is kept in the game (G.palmHist: each turn's reports in order, as the turn hands them over).
+PS.hNum = 1;
+const REPORT = (() => { let res = null; return () => { if (res) return res; const L = (window.HO && window.HO.DATA && window.HO.DATA.reports) || []; res = L.map(t => new RegExp('^' + String(t).replace(/[.*+?^${}()|[\]\\]/g, '\\$&').replace(/%(\d+\.\d+)?[sdl]+/g, '[\\s\\S]*') + '$')); return res; }; })();
+const msgNo = (m) => { const L = REPORT(), t = String(m.text || ''); for (let i = 0; i < L.length; i++) if (L[i].test(t)) return 1000 + i; return null; };
+function history(G) { return (G.palmHist || []); }
+function keepHistory(a) {
+  const G = a.G; if (!G) return; const p = G.players[a.ME];
+  if (G.palmHistTurn === G.turn) return;
+  G.palmHist = (G.palmHist || []).concat((p.inbox || []).map(m => ({ text: m.text, icon: m.icon, star: m.star, battle: m.battle })));
+  G.palmHistTurn = G.turn;
+  PS.hNum = Math.max(1, (p.inbox || []).length); // (this turn's first message: its year's header)
+}
+function wrapWords(t, w) {
+  const out = []; for (const para of String(t).split('\n')) { let line = ''; for (const word of para.split(' ')) { const tryL = line ? line + ' ' + word : word; if (width(tryL) <= w || !line) line = tryL; else { out.push(line); line = word; } } out.push(line); } return out;
+}
+function button(label, x, y, w) { frame(x, y, w, 12, BLACK, true); text(label, x + Math.ceil((w - width(label)) / 2), y, BLACK); }
+function historyButtons(a, G, m) {
+  if (!m) return [];
+  const n = msgNo(m), out = [], ME = a.ME;
+  if (n === 1126) out.push({ id: 'research', label: TL('Research'), x: 90, y: 26, w: 50 });
+  else if (m.star != null && n !== 1012) out.push({ id: 'gosee', label: TL('Go See'), x: 90, y: 26, w: 50 });
+  if (m.battle != null || [1011, 1036, 1037, 1038, 1151].includes(n)) out.push({ id: 'battle', label: TL('Battle Info'), x: 90, y: 42, w: 50 });
+  const ME2 = window.HO.rules(G).messageEvacuate;
+  if (ME2 && (n === 1015 || n === 1029) && m.star != null && G.stars[m.star].owner === ME) out.push({ id: 'evac', label: TL(ME2.words[ME2.marked(G, m.star) ? 1 : 0]), x: 70, y: 58, w: 70 });
+  return out;
+}
+function paintHistory(a, G, ME) {
+  const RW = MW(), L = history(G), N = L.length;
+  PS.hNum = Math.max(1, Math.min(PS.hNum, N || 1));
+  const m = N ? L[N - PS.hNum] : null;
+  fill(0, 0, RW, PS.H, WHITE); fill(RW, 0, 17, PS.H, WHITE);
+  frame(1, 1, RW - 2, PS.H - 2, BLACK, true);
+  text(TL('Message History'), 5, 2, BLACK, true);
+  if (N) text(TL('%d of %d').replace('%d', PS.hNum).replace('%d', N), 102, 2, BLACK);
+  if (m) {
+    const yr = /^Year (\d+):?$/.exec(String(m.text).trim()) || (msgNo(m) === 1012 && /(\d+)/.exec(m.text));
+    if (yr) {
+      const c = entry(7), f = window.PALMFONTS, put = (fnt, str, x, y) => { let pen = x; for (const ch of str) { const g = glyph(fnt, ch), cols = g[2]; for (let r = 0; r < fnt.height; r++) { const b = g[3 + r]; if (b) for (let i = 0; i < cols; i++) if ((b >> (cols - 1 - i)) & 1) px(pen + g[0] + i, y + r, c); } pen += g[1]; } };
+      put(f.largeBold, TL('Year'), 17, 29); put(f.digits || f.largeBold, yr[1], 27, 44);
+    } else {
+      const IMG = a.IMG, n = m.icon ? +String(m.icon).replace(/\D/g, '') : null, im = n && (IMG['palm:l' + n] || IMG['palm:b' + n]);
+      if (im && im.width) PS.hPic = { im, x: 6, y: 16 }; else PS.hPic = null;
+      wrapWords(window.HO.say(G, m.text), 135).slice(0, 7).forEach((ln, i) => text(ln, 4, 80 + 11 * i, BLACK));
+    }
+    if (yr) PS.hPic = null;
+    PS.hButtons = historyButtons(a, G, m);
+    for (const b of PS.hButtons) button(b.label, b.x, b.y, b.w);
+  } else { PS.hPic = null; PS.hButtons = []; }
+  scrollBar(145 + DX, 97, N - PS.hNum, Math.max(1, N - 1));
+  scrollHit();
+}
+function historyTap(x, y) {
+  const a = API(); if (!a || !a.G) return;
+  const L = history(a.G), m = L[L.length - PS.hNum], G = a.G;
+  if (x >= 145 + DX && x <= 151 + DX && y >= 97 && y <= 156) { PS.hNum += y < 127 ? 1 : -1; paint(); return; }
+  const b = (PS.hButtons || []).find(b => x >= b.x - 1 && x <= b.x + b.w && y >= b.y - 1 && y <= b.y + 12);
+  if (!b || !m) return;
+  if (b.id === 'gosee') { const s = G.stars[m.star]; a.UI.sel = m.star; a.UI.selFleet = null; const v = a.UI.view, mm = a.map(); v.ox = mm.w / 2 - s.x * v.s; v.oy = mm.h / 2 - s.y * v.s; setForm('G'); a.renderPanel(); a.draw(); return; }
+  if (b.id === 'research') return a.openRadicalHand();
+  if (b.id === 'battle') { if (m.battle != null) return a.openBattle(m.battle); return a.openBattleList(); }
+  if (b.id === 'evac') { a.evacuateClick(m.star, window.HO.rules(G).messageEvacuate); paint(); }
+}
+
 // ---------- the buttons ----------
+function setForm(f) { PS.form = f; de.classList.toggle('palmmoney', f === '$'); de.classList.toggle('palmhist', f === 'H'); layoutButtons(); paint(); }
 function tapButton(id) {
   const a = API(); if (!a || !a.G) return;
   const G = a.G, UI = a.UI, sid = UI.sel;
@@ -371,9 +451,8 @@ function tapButton(id) {
   }
   // ($ and H: the money form, tFRM 1600, and the Message History, tFRM 2200, are the next to be built. Until then $ shows the page's own
   // panel (the budget and technology bars, the money) in the screen's left part, G the map again, and H opens the page's own messages)
-  if (id === 1403 || id === 1405) { PS.form = id === 1403 ? '$' : 'G'; de.classList.toggle('palmmoney', PS.form === '$'); layoutButtons(); a.renderPanel(); paint(); return; }
+  if (id === 1403 || id === 1405 || id === 1404) { setForm(id === 1403 ? '$' : id === 1404 ? 'H' : 'G'); a.renderPanel(); paint(); return; }
   if (id === 1611 || id === 1610) { PS.tab = id === 1610 ? 'tech' : 'planets'; de.classList.toggle('palmtech', PS.tab === 'tech'); a.renderPanel(); paint(); return; }
-  if (id === 1404) return a.showMessages && a.showMessages();
   if (id === 1406) return a.doEndTurn && a.doEndTurn();
   if (id === 1407) { PS.strip = !PS.strip; paint(); }
 }
@@ -392,8 +471,12 @@ function buildScreen() {
     b.addEventListener('click', () => { const a = API(); (a && a.guard ? a.guard(tapButton) : tapButton)(id); });
     main.append(b);
   }
+  const hh = document.createElement('div'); hh.className = 'palmhisthit';
+  hh.addEventListener('click', (e) => { const r = main.getBoundingClientRect(); historyTap(Math.floor((e.clientX - r.left) / PS.s), Math.floor((e.clientY - r.top) / PS.s)); });
+  main.append(hh);
+  document.addEventListener('keydown', (e) => { if (!ON() || PS.form !== 'H' || PM.open || (API() && API().UI.modal)) return; if (e.key === 'ArrowUp' || e.key === 'PageUp') { PS.hNum++; paint(); e.preventDefault(); } else if (e.key === 'ArrowDown' || e.key === 'PageDown') { PS.hNum--; paint(); e.preventDefault(); } });
   const sc = document.createElement('div'); sc.className = 'palmscroll';
-  sc.addEventListener('click', (e) => { const r = sc.getBoundingClientRect(), y = (e.clientY - r.top) / PS.s; moneyScroll(y < 30 ? -1 : 1); });
+  sc.addEventListener('click', (e) => { const r = sc.getBoundingClientRect(), y = (e.clientY - r.top) / PS.s; if (PS.form === 'H') { PS.hNum += y < 30 ? 1 : -1; paint(); } else moneyScroll(y < 30 ? -1 : 1); });
   main.append(sc);
   main.addEventListener('wheel', (e) => { if (!ON() || PS.form !== '$' || !PS.scrollOn) return; e.preventDefault(); moneyScroll(e.deltaY > 0 ? 1 : -1); }, { passive: false });
   // the strip: a tap on a fleet's dot picks it
@@ -695,6 +778,9 @@ T.starLook = (look, ctx) => {
   const n = +m[1], lo = n >= 2101 && n <= 2107 ? n + 100 : n;
   return Object.assign({}, r, { base: 'palm:l' + lo });
 };
+// a new turn: its reports go into the history; with Jump To History on (the Preferences' 3205), the Message History opens at the year
+const prevAfterTurn = T.afterTurn;
+T.afterTurn = (go) => { const a = API(); if (ON() && a && a.G) { keepHistory(a); if (!a.Prefs || a.Prefs.jumpHistory !== false) setForm('H'); } return prevAfterTurn ? prevAfterTurn(go) : go(); };
 const prevAfterDraw = T.afterDraw;
 T.afterDraw = () => { if (prevAfterDraw) prevAfterDraw(); paint(); };
 })();

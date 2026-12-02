@@ -206,6 +206,8 @@ async function playRun(browser, job, outDir, idx) {
       }
       break;
     }
+    // (the Palm skin's screen opens its Message History after a turn, as the Palm does with Jump To History on: a person reads it, then taps G)
+    if (await ev(() => document.documentElement.classList.contains('palmhist'))) await press('.palmbtn[data-id="1405"]', { soft: true, what: 'the Palm G button', wait: 200 });
   };
 
   const T0 = Date.now(); const timedOut = () => Date.now() - T0 > RUN_TIMEOUT;

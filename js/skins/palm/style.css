@@ -22,7 +22,6 @@
 html.palmscr body { background: #fff; }
 html.palmscr #main { display: block; position: relative; width: calc(var(--pw, 160) * var(--pp) * 1px); height: calc(var(--ph, 160) * var(--pp) * 1px); margin: calc(4px * var(--pp)) auto 0; background: #fff; overflow: hidden; }
 html.palmscr #panel { display: none; }
-/* (the turn's report cards stay over the map until the Message History form, tFRM 2200, is built) */
 html.palmscr #mapwrap { position: absolute; left: 0; top: 0; width: calc((143 + var(--pdx, 0)) * var(--pp) * 1px); height: calc((132 + var(--pdy, 0)) * var(--pp) * 1px); background: #000; }
 #palmchrome { display: none; }
 html.palmscr #palmchrome { display: block; position: absolute; left: 0; top: 0; width: 100%; height: 100%; image-rendering: pixelated; pointer-events: none; z-index: 3; }
@@ -52,3 +51,9 @@ html.palmscr.palmmenuopen .palmmenuhit { display: block; position: absolute; ins
 html.palmscr.palmmoney #panel, html.palmscr.palmmoney #panel .palmbars { pointer-events: none; }
 html.palmscr.palmmoney #panel .barrow { pointer-events: auto; }
 .palmscroll { display: none; position: absolute; z-index: 6; top: calc(97px * var(--pp)); width: calc(7px * var(--pp)); height: calc(60px * var(--pp)); cursor: pointer; }
+/* H (tFRM 2200): drawn in the screen's picture; its taps go to one layer over the left part (buttons, scroll bar) */
+.palmhisthit { display: none; }
+html.palmscr.palmhist .palmhisthit { display: block; position: absolute; left: 0; top: 0; width: calc((143 + var(--pdx, 0)) * var(--pp) * 1px); height: 100%; z-index: 5; }
+html.palmscr.palmhist #mapwrap { visibility: hidden; }
+/* the turn's reports are the Message History's (H): the page's report cards are not shown on the Palm screen */
+html.palmscr #msg .card { display: none; }
