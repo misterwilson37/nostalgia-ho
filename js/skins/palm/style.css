@@ -63,6 +63,8 @@ html.palmscr #msg .card { display: none; }
 html.palmscr.palmform #main { position: fixed; left: 50%; top: calc(var(--mbh, 26px) + 4px * var(--pp)); transform: translateX(-50%); margin: 0; z-index: 3000; }
 html.palmscr.palmform .scrim, html.palmscr.palmform .modal { opacity: 0 !important; pointer-events: none !important; }
 html.palmscr.palmform .palmformhit { display: block; position: absolute; inset: 0; z-index: 9; touch-action: none; }
+.palmformclose { position: absolute; margin: 0; padding: 0; border: 0 none !important; background: transparent !important; opacity: 0; cursor: pointer; }
+.palmformclose:focus-visible { opacity: 1; outline: 2px solid #330099; }
 html.palmscr.palmform.palmcreation .palmname { display: block; position: absolute; z-index: 10; left: 0; top: calc(147px * var(--pp)); width: calc(70px * var(--pp)); height: calc(11px * var(--pp)); margin: 0; padding: 0; border: 0; outline: none; background: transparent; font: calc(11px * var(--pp))/1 "Palm OS", sans-serif; color: #000; }
 html.palmscr.palmform .palmbtn, html.palmscr.palmform .palmstrip, html.palmscr.palmform .palmscroll { display: none !important; }
 /* a Palm OS alert (Talt) over the screen: its taps (buttons) go to one layer over everything else */

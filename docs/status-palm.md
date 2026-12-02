@@ -50,7 +50,8 @@ but the map is one 160 x 160 picture drawn pixel by pixel (no smoothing); the ma
 | 6b | Palm alerts (Talt) | **done** (captures 054, 199) | below |
 | 6c | Find A Star (shots 153-156) as a Palm form | open: the page's box | |
 | 7 | Build Ships (1800) | **done** (captures 020, 050, 068, 077) | below |
-| 7b | Organize Fleets (2300), Preferences (3200), Auto Play (1700), Battle (video001) and the rest | open: the page's windows | |
+| 7b | Organize Fleets (2300) | **done** (captures 019, 071) | below |
+| 7c | Preferences (3200), Auto Play (1700), Battle (video001) and the rest | open: the page's windows | |
 
 ### 1. Galaxy form: what is built and from where
 
@@ -177,7 +178,23 @@ The Palm forms are dialogs now (role, name; Escape cancels them); real-play taps
 Not yet: the name field's editing (the type's name is shown, not editable); the help "i" (the Tips, form 2000 + help string 2002);
 Dev/Pro's exact meaning for a type already built (shown as the next ship's); the list's order as the program keeps it.
 
+### 7b. Organize Fleets
+
+`paintOrganize` / `organizeDown` / `openPalmOrganize` (T.window 'group', when the ruleset has the Palm's pileMove): the form from tFRM
+2300, objects 2 lower, measured on captures 019 and 071 (every pixel the same but the game's own numbers and names): two fleet popups
+(your fleets at the star, then "Empty Fleet"; each fleet by its first pile), each over its list of piles ("1 Col (2/2)": the count,
+the class's first three letters, Weapons / Shields; the selected one navy); the arrow between them, pointing away from the selected
+pile's side, moves the whole pile to the other side's fleet or a new one (rs.pileMove, FUN_0004af48); for the selected pile R and S
+(its type's range and speed), F (the fleet's fuel), C (colonists), Delayed Arrival and Battle Attitude (Normal, Offensive, Defensive:
+the pile's stance bits); for its fleet ETA, Scrap (the metal scrapping would give, the ruleset's scrapReturn), To and Final ("n/a"
+with no orders); Split and Group All (5.0.5's, FUN_00079ea8 and FUN_00079a18, as the page's window does them); Done (Escape too).
+Measured: the popup triggers' labels are 1 left of Creation's (x + 15, not 16); the check box is 8 x 8 at (149, 85).
+The Palm forms' way out (Build's Cancel, Organize's Done) is also a real button laid over the drawn one, for the keyboard, screen
+readers and real-play; a tap there is the form's own.
+Not yet: what the "ships ◀ N" counter (2345-2347) does (drawn as the captures show it: the pile's count, ◀ only); the Delayed Arrival
+check mark's pixels (no capture shows it checked); more than three piles in a list (no scrolling); the help "i".
+
 ## Next
 
-Organize Fleets (2300, captures 019, 055, 071-073, 162), Preferences (3200, capture 092), Auto Play (1700, 103-104), Find A Star (6c),
+Preferences (3200, capture 092), Auto Play (1700, 103-104), Find A Star (6c),
 then the battle screen (video001).
