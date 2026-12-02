@@ -337,7 +337,8 @@ html.mac405 .origdlg.skills .skillrow span:first-child { flex: 0 0 150px; }
 /* 4.0.5's LDEF 1001 cells (Create New Galaxy's lists, Surrender's and Give's players): the words in the bitmap Geneva 9 (12 CSS pixels to its 9;
    Jake's captures 002, and Surrender in the System 7 set, index 5); in Create New Galaxy the chosen cell black behind its icon and white words,
    the icon itself not inverted, and each icon on its own dark ground (the icl8's, which the Sparse sprite lost) */
-html.mac405 .cl20 .c20, html.mac405 .cl20 .n20 { font: 12px 'Mac Geneva 9', Geneva, Verdana, sans-serif; letter-spacing: 0; }
+/* (3.0.1 too, 2 Dec 2026: the cells' names in the Geneva 9 bitmap font, as captures 074 and 208 show them) */
+html.mac301 .cl20 .c20, html.mac301 .cl20 .n20 { font: 12px 'Mac Geneva 9', Geneva, Verdana, sans-serif; letter-spacing: 0; }
 html.mac405 .cg20 .cl20 .c20.sel img { filter: none; }
 html.mac405 .cg20 .cl20 .c20 img { background: #000011; }
 /* System 7.5's menu bar (3.0.1's shot 012, 4.0.5's 008): white, a black line under it; not the remake's grey 7.5 look (js/os/system75.css) */

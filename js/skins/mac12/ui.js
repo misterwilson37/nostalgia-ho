@@ -212,7 +212,7 @@ function menuLayout301() {
       it('Sound', () => { A().Sound.on = !A().Sound.on; A().savePrefs(); }, { ghost: noGame, checked: () => A().Sound.on }),
       it('I’ll Update Turns', () => {}, { ghost: () => noGame() || humans() < 2, checked: () => true }),
       '-',
-      it('Preferences…', () => (V4 ? prefs405() : A().openPrefs()), { ghost: noGame }),
+      it('Preferences…', () => (V4 ? prefs405() : V3 ? prefs301() : A().openPrefs()), { ghost: noGame }),
       it('Hall Of Fame…', () => A().openHall('fame')),
       it('Hall Of Shame…', () => A().openHall('shame'))],
     Ships: [
@@ -225,7 +225,7 @@ function menuLayout301() {
       it(() => (lastBattle() ? S(5).replace('%s', selStar().name) : S(6)), () => { const b = lastBattle(); if (b) A().openBattle(b.id); }, { ghost: () => noGame() || !lastBattle(), key: 'R' })],
     Galaxy: [
       it('Compare Players…', () => A().openCompare(), { ghost: noGame }),
-      it('Graph History…', () => (V4 ? graph405() : A().openPlayers()), { ghost: noGame }),
+      it('Graph History…', () => (V4 ? graph405() : V3 ? graph301() : A().openPlayers()), { ghost: noGame }),
       it('List All Explored Stars…', () => A().openStarList(), { ghost: noGame }),
       '-',
       it('Fix Spending', cmd(/^fix spending/i), { ghost: () => noGame() || A().UI.msgIdx < (A().UI.inbox || []).length, key: 'F' }),
@@ -1839,7 +1839,10 @@ function yearsPerTurn301(sel, done) {
   let pick = Math.max(0, V.indexOf(sel ? sel.value : '10'));
   const radios = V.map((v, i) => el('label', { style: at20([56 + 24 * i, 12, 74 + 24 * i, i ? 118 : 160]) + ';display:flex;align-items:center;gap:4px' },
     el('input', { type: 'radio', name: 'ypt301', checked: i === pick ? 'checked' : false, onchange: () => { pick = i; } }), raw('span', W[i])));
-  const dl = dlog20(293, 228, txt20('How many years should go by every time the turn is ended?', [12, 12, 44, 283]), ...radios,
+  // (user item 9, DRAWBWCOLORNEUTRALGUY @110a22 (SetDItemProc 9, jump table 0x5c2): PICT 3520 on a screen of 4 bits or more, else 3020; the
+  // skin's p3020 is the one for its screen: mac3c's is the colour file's 3520)
+  const im = a.IMG['dos:p3020'], pic = im && im.src ? el('img', { src: im.src, alt: '', style: at20([80, 188, 154, 262]) + ';image-rendering:pixelated' }) : null;
+  const dl = dlog20(293, 228, txt20('How many years should go by every time the turn is ended?', [12, 12, 44, 283]), ...radios, pic,
     ok20('Cancel', [192, 144, 212, 202], () => close()),
     el('button', { type: 'button', class: 'ok20 def20', style: at20([192, 220, 212, 278]) + ';min-width:0;padding:0', onclick: () => { if (sel) { sel.value = V[pick]; sel.dispatchEvent(new Event('change', { bubbles: true })); } done(V[pick]); close(); } }, raw('span', 'OK')));
   // (over the New Game window, which is a modal itself: a layer of its own)
@@ -2314,12 +2317,12 @@ function master405() {
 // when it opens. Cancel (140, 274) leaves it as it was; OK (180, 274, default): nothing picked ends a surrender; "No One" asks ALRT 3380 "Do
 // you really, really, REALLY want to surrender?", a player ALRT 3390 "... to ^0?" (Really / Cancel, PICT 3020), Really making it so
 // (rules: HO.surrender, -1 for no one). Not checked against a capture (none yet).
-function really405(text, go) {
-  const a = A(), el = a.el, im = a.IMG['dos:p3020'], close = () => back.remove();
-  const back = el('div', { class: 'scrim', onkeydown: (e) => { if (e.key === 'Escape') { e.stopPropagation(); close(); } } },
+function really405(text, go, no) { // (no: what Cancel does besides closing, 3.0.1's surrender)
+  const a = A(), el = a.el, im = a.IMG['dos:p3020'], close = () => back.remove(), cancel = () => { close(); if (no) no(); };
+  const back = el('div', { class: 'scrim', onkeydown: (e) => { if (e.key === 'Escape') { e.stopPropagation(); cancel(); } } },
     el('div', { class: 'win small alert notitle mac12 dl20w', role: 'alertdialog', 'aria-modal': 'true', 'aria-label': text },
       dlog20(277, 162, el('button', { type: 'button', class: 'ok20 def20', style: at20([120, 210, 140, 268]) + ';min-width:0;padding:0', onclick: () => { close(); go(); } }, raw('span', 'Really')),
-        ok20('Cancel', [120, 120, 140, 178], close), txt20(text, [10, 20, 49, 232]),
+        ok20('Cancel', [120, 120, 140, 178], cancel), txt20(text, [10, 20, 49, 232]),
         im ? el('img', { src: im.src, alt: '', style: at20([70, 20, 144, 94]) + ';image-rendering:pixelated' }) : null)));
   document.body.append(back); back.querySelector('button').focus();
 }
@@ -2418,6 +2421,261 @@ function config405(back) {
     txt20('Configure Computer’s Auto Play Style:', [10, 10, 27, 269]), txt20('Friendly', [40, 10, 58, 73]), s1, txt20('Aggressive', [40, 250, 56, 333]),
     txt20('No Defense', [70, 10, 86, 85]), s2, txt20('Dig In', [70, 250, 86, 325]), ok20('Cancel', [114, 190, 134, 248], () => done(false))),
     { cls: 'mac12 dl20w', label: 'Configure Computer’s Auto Play Style', inferred: 'mac405-autoplay-config' }); // (no capture of it: the "i")
+}
+// ---------- Mac 3.0.1's own windows from the menus (the display audit's gaps, 2 Dec 2026) ----------
+// Each from its DLOG / DITL in 3.0.1's resource fork (rectangles [top, left, bottom, right]) and its 3.0.1 routine (decompiled/mac-3.0.1 in the
+// sources repo, the assembly where Ghidra lost a jump table). Jake's captures 197-209 (System 7.5.5, colour, 23 Nov) show Preferences (197), the
+// two Halls (198, 199), Graph History (201), Dip Into Savings (202) and Surrender To (208); Auto Play, its Config… and a Hall's Details are in
+// no capture: those open with the i.
+//
+// doPreferencesDialog @1443f6 (DLOG 6150, 466 x 292; capture 197): Show Fleets Paths (4, 'Stup' +0x5c), Automatically Sort Planet List (5,
+// +0x5e), Show Event Messages (6, +0x44), Review Event Battles (7, +0x46), Fully Animated Battles (10, +0x48), Groups Shoot Together (11, +0x4a),
+// all on by default; Your Password (8: the player's, 8 letters at most, a beep past them; the remake keeps none: dimmed); Battle Speed (CNTL
+// 4040: 4 to 60, +0x52, 10: the ticks a drawn shot, rs.options.battleSpeed); Polling Time (CNTL 4060: 1 to 30 seconds, +0x40 / 60, 8; its
+// seconds in item 13 as the bar moves, PreferencesSBResponse @144720). OK keeps them, Cancel leaves them. 4.0.5's window has more (But Only
+// The Most Important Ones, Hints, Celsius) and other places. The remake's own options: "Remake options…" (not the program's).
+function prefs301() {
+  const a = A(), el = a.el, P = a.Prefs, O = (a.verOpts && a.verOpts()) || {};
+  const ck = (label, r, on) => { const i = el('input', { type: 'checkbox' }); i.checked = !!on; const lb = el('label', { class: 'chk20', style: at20(r) + ';display:flex;align-items:center;gap:4px;white-space:nowrap' }, i, raw('span', label)); return { lb, i }; };
+  const paths = ck('Show Fleets Paths', [52, 264, 68, 457], P.fleetPaths !== false), sort = ck('Automatically Sort Planet List', [52, 16, 68, 232], P.sortPlanets !== false);
+  const show = ck('Show Event Messages', [72, 16, 88, 189], P.showMsgs !== false), rev = ck('Review Event Battles', [92, 16, 108, 204], a.prefReview ? a.prefReview() : P.review !== false);
+  const full = ck('Fully Animated Battles', [172, 16, 188, 192], P.fullAnim !== false), grp = ck('Groups Shoot Together', [172, 200, 188, 392], P.groupsTogether !== false);
+  const pw = el('input', { type: 'password', disabled: 'disabled', title: 'The remake keeps no password', 'aria-label': 'Your Password', style: at20([116, 272, 132, 411]) });
+  const BS = O.battleSpeed || { min: 4, max: 60, def: 10 }, PO = O.poll || { min: 1, max: 30, def: 8 };
+  const val = (C, k) => { const v = P[k]; return v != null && v >= C.min && v <= C.max ? v : C.def; };
+  const bs = sbar405([152, 156, 168, 286], { min: 4, max: 60 }, val(BS, 'battleSpeed')), po = sbar405([228, 160, 244, 290], { min: 1, max: 30 }, val(PO, 'poll'));
+  bs.cv.setAttribute('aria-label', 'Battle Speed'); po.cv.setAttribute('aria-label', 'Polling Time');
+  const pv = raw('span', '', { class: 'dt20', style: at20([228, 336, 244, 356]) });
+  po.onset = () => { pv.textContent = String(po.v); };
+  const okFn = () => {
+    P.fleetPaths = paths.i.checked; P.sortPlanets = sort.i.checked; P.showMsgs = show.i.checked; P.review = rev.i.checked; P.fullAnim = full.i.checked; P.groupsTogether = grp.i.checked;
+    P.battleSpeed = bs.v === BS.def ? null : bs.v; P.poll = po.v === PO.def ? null : po.v;
+    a.savePrefs(); a.closeModal(); a.renderPanel(); a.draw();
+  };
+  a.modal('', dlog20(466, 292, el('button', { type: 'button', class: 'ok20 def20', style: at20([256, 390, 276, 448]) + ';min-width:0;padding:0', onclick: okFn }, raw('span', 'OK')),
+    ok20('Cancel', [256, 300, 276, 358], () => a.closeModal()),
+    paths.lb, sort.lb, show.lb, rev.lb, pw, bs.cv, full.lb, grp.lb, po.cv, pv,
+    txt20('Preferences', [4, 188, 19, 286]), txt20('Your Password:', [92, 256, 108, 392]), txt20('Battle Speed:', [152, 16, 168, 111]), txt20('Fast', [152, 116, 168, 150]), txt20('Slow', [152, 292, 168, 335]),
+    txt20('Polling Time:', [228, 24, 244, 114]), txt20('Fast', [228, 120, 244, 153]), txt20('Slow', [228, 296, 244, 331]), txt20('Seconds', [228, 360, 244, 435]),
+    txt20('After Every Turn Update:', [32, 8, 48, 191]), txt20('On The Star Map:', [32, 256, 48, 418]), txt20('When Reviewing Battles:', [132, 8, 147, 180]),
+    txt20('When Checking To See If All Players Have Ended Their Turn:', [208, 8, 224, 402]),
+    (() => { const b = ok20('Remake options…', [256, 8, 276, 150], () => { a.closeModal(); a.openPrefs(); }); b.classList.add('ios-bremake'); return b; })()), // (the remake's, not the program's: the class the test tools know)
+    { cls: 'mac12 dl20w', label: 'Preferences' });
+  bs.draw(); po.draw();
+  return true;
+}
+// doAutoPlayDialog @143f70 (DLOG 4020 "Auto Play Dialog", 347 x 244; no capture: the i). "Auto Play:" (13, 13); three radio buttons, the player's
+// state (+0x2b8: 3 "Have computer play for me.", 2 "Just mark me done every turn.", else "I'll play my own turns, thank you."; 4.0.5 adds "Mark me
+// done until something interesting happens."); Config… (38, 259), hilited only while the first is chosen (the assembly at @144086); "Under auto
+// play, event messages disappear after:" (121, 13), the seconds (164, 13) on CNTL 4020 (164, 104 .. 234: 0 to 15, 'Stup' +0x42 / 60, 2;
+// AutoplaySBResponse @14419a), "Seconds"; OK (204, 263). The item cases are the jump table at @1440c4 (3-5 a radio button, 8 Config…).
+function autoPlay301(mode0) {
+  const a = A(), el = a.el, P = a.Prefs, secs0 = P.autoSecs != null ? P.autoSecs : 2;
+  const opts = [['Have computer play for me.', [39, 12, 57, 236]], ['Just mark me done every turn.', [65, 12, 82, 275]], ['I’ll play my own turns, thank you.', [90, 12, 109, 300]]];
+  let mode = mode0 != null ? mode0 : 2;
+  const radios = opts.map(([w, r], i) => el('label', { style: at20(r) + ';display:flex;align-items:center;gap:4px;white-space:nowrap' },
+    el('input', { type: 'radio', name: 'ap301', checked: i === mode ? 'checked' : false, onchange: () => { mode = i; dimCfg(); } }), raw('span', w)));
+  const num = raw('span', String(secs0), { class: 'dt20', style: at20([164, 13, 180, 34]) });
+  const sb = sbar405([164, 104, 180, 234], { min: 0, max: 15 }, secs0);
+  sb.cv.setAttribute('aria-label', 'Seconds'); sb.onset = () => { num.textContent = String(sb.v); };
+  const ok = () => { P.autoSecs = sb.v; a.savePrefs(); a.closeModal(); if (mode < 2) a.runAutoPlay({ turns: Infinity, computer: mode === 0, every: P.autoSecs }); };
+  const cfg = H().rules(G()).autoPlaySettings ? ok20('Config…', [38, 259, 58, 324], () => { P.autoSecs = sb.v; a.savePrefs(); a.closeModal(); config301(() => autoPlay301(mode)); }) : null;
+  function dimCfg() { if (cfg) cfg.disabled = mode !== 0; }
+  dimCfg();
+  a.modal('', dlog20(347, 244, el('button', { type: 'button', class: 'ok20 def20', style: at20([204, 263, 224, 321]) + ';min-width:0;padding:0', onclick: ok }, raw('span', 'OK')),
+    ...radios, sb.cv, num, cfg, Object.assign(txt20('Under auto play, event messages disappear after:', [121, 13, 153, 245]), { style: at20([121, 13, 153, 245]) + ';line-height:16px' }),
+    txt20('Seconds', [164, 39, 180, 95]), txt20('Auto Play:', [13, 13, 29, 88])),
+    { cls: 'mac12 dl20w', label: 'Auto Play', inferred: 'mac301-autoplay' });
+  sb.draw();
+  return true;
+}
+// DoConfigAutoPlayDialog @144226 (DLOG 4021, 345 x 162; no capture: the i): "Configure Computer’s Auto Play Style:" (10, 10); Friendly to
+// Aggressive on CNTL 4021 (40, 100 .. 230: 0 to 10, player +0x4de), No Defense to Dig In on CNTL 4022 (70, 100 .. 230: 0 to 100, +0x4ca, the
+// share of colonies defended); Cancel (114, 190), OK (114, 260) writes both (rules: autoPlaySettings). 4.0.5's has the same items elsewhere.
+function config301(back) {
+  const a = A(), el = a.el, g = G(), rs = H().rules(g), cur = rs.autoPlaySettings(g, a.me()) || { aggr: 5, colDef: 50 };
+  const s1 = sbar405([40, 100, 56, 230], { min: 0, max: 10 }, cur.aggr), s2 = sbar405([70, 100, 86, 230], { min: 0, max: 100 }, cur.colDef);
+  s1.cv.setAttribute('aria-label', 'Friendly to Aggressive'); s2.cv.setAttribute('aria-label', 'No Defense to Dig In');
+  const done = (save) => { if (save) { rs.autoPlaySettings(g, a.me(), { aggr: s1.v, colDef: s2.v }); a.save(); } a.closeModal(); if (back) back(); };
+  a.modal('', dlog20(345, 162, el('button', { type: 'button', class: 'ok20 def20', style: at20([114, 260, 134, 318]) + ';min-width:0;padding:0', onclick: () => done(true) }, raw('span', 'OK')),
+    ok20('Cancel', [114, 190, 134, 248], () => done(false)), s1.cv, s2.cv,
+    txt20('Configure Computer’s Auto Play Style:', [10, 10, 27, 269]), txt20('Friendly', [40, 10, 58, 73]), txt20('Aggressive', [40, 250, 56, 333]), txt20('Dig In', [70, 250, 86, 325]), txt20('No Defense', [70, 10, 86, 85])),
+    { cls: 'mac12 dl20w', label: 'Configure Computer’s Auto Play Style', inferred: 'mac301-autoplay-config' });
+  s1.draw(); s2.draw();
+  return true;
+}
+// DoSurrenderToDlg @143c14 (DLOG 6130, 357 x 211, 4.0.5's same resource; capture 208). "Surrender To:" (0, 20) over the Give window's list
+// (InitGTPlayerList, SetCellsToPlayers: the other players still in the game, in the players' order, five across), then a cell of its own: ICON
+// 1009 and "No One" (STR# 4000.38), whose number is the count of players (the three constants 4.0.5's routine lacks). The player's choice (+0x5a)
+// is selected as it opens, at the cell of that number (No One's: the count less one): the original's own indexing, which misses when you come
+// before the one chosen. OK (180, 274): nothing selected, no surrender; No One, ALRT 3380 "Do you really, really, REALLY want to surrender?",
+// a player, ALRT 3390 "... to ^0?": Really makes it so, Cancel there takes the surrender back (+0x5a = -1). Cancel (140, 274) leaves it as it was.
+function surrender301() {
+  const a = A(), el = a.el, g = G(), me = a.me(), ME = a.ME;
+  const hat = (q) => 'dos:i' + ((q.female ? 2500 : 2000) + ((q.face || 0) % 20));
+  const order = (H().rules(g).giveWindow && H().rules(g).giveWindow.order) ? H().rules(g).giveWindow.order(g) : g.players;
+  const ps = order.filter(q => q.id !== ME && q.alive && !q.surrendered);
+  const cells = ps.map((q, i) => ({ icon: hat(q), name: q.name, id: i })).concat([{ icon: 'dos:i1009', name: STR301(4000)[37] || 'No One', id: ps.length }]);
+  const cur = me.surrenderTo, at0 = cur == null ? null : cur === -1 ? g.players.length - 1 : cur;
+  let pick = at0 != null && at0 < cells.length ? at0 : null;
+  const cl = cells20(5, 4, cells, { sel: pick, pick: (c) => { pick = c.id; } });
+  cl.el.setAttribute('style', cl.el.getAttribute('style') + ';' + at20([21, 21, 201, 246]));
+  const set = (to) => { H().surrender(g, ME, to); a.save(); a.renderPanel(); };
+  const ok = () => {
+    a.closeModal();
+    if (pick == null) { if (cur != null) set(null); return; }
+    const back = () => { if (me.surrenderTo != null) set(null); };
+    if (pick === ps.length) really405('Do you really, really, REALLY want to surrender?', () => set(-1), back);
+    else really405(fill('Do you really, really, REALLY want to surrender to %s?', ps[pick].name), () => set(ps[pick].id), back);
+  };
+  a.modal('', dlog20(357, 211, el('button', { type: 'button', class: 'ok20 def20', style: at20([180, 274, 200, 332]) + ';min-width:0;padding:0', onclick: ok }, raw('span', 'OK')),
+    ok20('Cancel', [140, 274, 160, 332], () => a.closeModal()),
+    el('div', { style: at20([20, 20, 202, 247]) + ';border:1px solid #000;box-sizing:border-box' }), cl.el, txt20('Surrender To:', [0, 20, 18, 173])),
+    { cls: 'mac12 dl20w', label: 'Surrender To' });
+  return true;
+}
+// doHallOfFameDlg @144af4, InitHOFList @144c8e (DLOG 4080 / 4090, 344 x 247; captures 198, 199, both empty). "Hall Of Fame" / "Hall Of Shame"
+// (8, 16), the heads Name, When, Difficulty (32: 16 / 116 / 216); the list (user item 3, 48, 16 .. 200, 333, DRAWLISTBORDER; inset a pixel,
+// its scroll bar on the right): three columns 100 wide, rows 15 high, from 'HaLL' 1000 / 1001 (58 bytes a game): the name, the date
+// ("%d/%d/%d") and the difficulty ("%d"). Nothing is selected as it opens; Details (100, Shame's 104) and Play Again (176) work on the row last
+// clicked (the first until then) and are dimmed with no games; a double-click opens Details (doDetailsDlg). Play Again closes the window and
+// starts the game again from that entry's setup (NewGame with the entry; rules: hall.again). OK closes. The remake's every-edition window is a
+// button away ("All editions…", the remake's: Jake, 21 Nov).
+function hall301(kind) {
+  const a = A(), el = a.el, g = G(), Hh = H().rules(g).hall; if (!Hh || !a.hallTables) return false;
+  const shame = kind === 'shame', L = a.hallTables(g)[shame ? 'shame' : 'fame'] || [];
+  const date = (e) => Hh.date ? Hh.date(e.time, g) : '';
+  let cur = 0, picked = -1;
+  const box = el('div', { class: 'lst301 hall405', role: 'listbox', 'aria-label': shame ? 'Hall Of Shame' : 'Hall Of Fame', style: at20([49, 17, 199, 317]) });
+  const show = () => {
+    box.textContent = '';
+    L.forEach((e, i) => box.append(el('div', { class: 'li301' + (i === picked ? ' sel' : ''), role: 'option', 'aria-selected': i === picked ? 'true' : 'false', style: 'display:flex;height:15px;line-height:15px;padding:0',
+      onclick: () => { cur = picked = i; show(); }, ondblclick: () => { cur = picked = i; details(); } },
+      ...[e.name, date(e), String(e.difficulty)].map(t => raw('span', t, { style: 'flex:none;width:100px;padding-left:3px;box-sizing:border-box;overflow:hidden;white-space:nowrap' })))));
+  };
+  const details = () => { if (L[cur]) details301(L[cur], shame, () => hall301(kind)); };
+  const det = ok20('Details', shame ? [212, 104, 232, 162] : [212, 100, 232, 158], details);
+  const again = ok20('Play Again', [212, 176, 232, 250], () => { const e = L[cur], o = e && Hh.again && Hh.again(e); if (o) { a.closeModal(); a.playAgain(o); } });
+  if (!L.length) det.disabled = again.disabled = true;
+  const more = ok20('', [212, 8, 232, shame ? 98 : 94], () => { a.closeModal(); a.UI.hallRules = null; a.classic('hall', a.openHall, kind); }); more.textContent = ''; more.append(el('span', null, 'All editions…'));
+  show();
+  a.modal('', dlog20(344, 247, el('button', { type: 'button', class: 'ok20 def20', style: at20([212, 268, 232, 326]) + ';min-width:0;padding:0', onclick: () => a.closeModal() }, raw('span', 'OK')),
+    el('div', { style: at20([48, 16, 200, 333]) + ';border:1px solid #000;box-sizing:border-box;background:#fff' }), box, listBar20(box, [48, 317, 200, 333], 15),
+    again, det, txt20(shame ? 'Hall Of Shame' : 'Hall Of Fame', [8, 16, 24, 128]), txt20('Name', [32, 16, 46, 66]), txt20('When', [32, 116, 47, 176]), txt20('Difficulty', [32, 216, 48, 316]), more),
+    { cls: 'mac12 dl20w', label: shame ? 'Hall Of Shame' : 'Hall Of Fame' });
+  return true;
+}
+// doDetailsDlg @144f4e (DLOG 4100 "Details (Fame)" 410 x 272, 4110 "Details (Shame)" 420 x 265; no capture: the i). The labels (Winner: / Loser:,
+// Date:, Difficulty:, # Humans:, # Computers:, # Allies:, Computer Intelligence:, Game Date:, Galaxy Style:, Player Skill:, Times Replayed:,
+// Armageddons:) end at 159; the values from 164, each in its item: the name (14), the date (12, "%d/%d/%d": month/day/year), the difficulty
+// (13), humans (3), computers (4), allies (10), intelligence (8), the game's year (9), the size, density and style (7, 6, 5: 164, 244, 324),
+// the skill (15), times replayed (11), Armageddons (16); user item 17 the picture, DRAWBWCOLORGOODGUY (PICT 3500 in colour, 3000 in black and
+// white) or DRAWBWCOLORBADGUY (3510 / 3010): the skin's p3500 / p3510. OK (224, 308). The rows are the ruleset's hall.summary.
+function details301(e, shame, back) {
+  const a = A(), el = a.el, g = G(), Hh = H().rules(g).hall, S = Hh && Hh.summary ? Hh.summary(g, e, shame) : [];
+  const lab = (t, r) => raw('span', t, { class: 'dt20', style: at20(r) + ';text-align:right;white-space:nowrap' });
+  const v = (k) => (S[k] || []).slice(1).map(String);
+  // [label's rect, the values' rects] for each row of hall.summary, in its order
+  const L = [[shame ? [24, 115, 39, 159] : [24, 105, 39, 159], [[24, 164, 41, shame ? 363 : 354]]], [[44, 121, 60, 159], [[44, 164, 60, 269]]], [[64, shame ? 90 : 89, 80, 159], [[64, 164, 80, 239]]],
+    [[84, 86, 100, 159], [[84, 164, 100, 239]]], [[104, 66, 120, 159], [[104, 164, 120, 239]]], [[124, 101, 140, 159], [[124, 164, 140, 239]]], [[144, 4, 160, 159], [[144, 164, 160, 239]]],
+    [[164, 80, 180, 159], [[164, 164, 180, 239]]], [[184, 70, 200, 159], [[184, 164, 200, 239], [184, 244, 200, 319], [184, 324, 200, 399]]], [[204, 77, 221, 159], [[204, 164, 220, 239]]],
+    [[224, 49, 240, 159], [[224, 164, 240, 239]]], [[244, 60, 260, 159], [[244, 164, 260, 239]]]];
+  const items = [];
+  L.forEach(([lr, vr], k) => { if (!S[k]) return; items.push(lab(S[k][0], lr)); v(k).forEach((t, j) => { if (vr[j]) items.push(txt20(t, vr[j])); }); });
+  const pic = a.IMG['dos:p' + (shame ? 3510 : 3500)];
+  a.modal('', dlog20(shame ? 420 : 410, shame ? 265 : 272, el('button', { type: 'button', class: 'ok20 def20', style: at20([224, 308, 244, 366]) + ';min-width:0;padding:0', onclick: () => a.closeModal() }, raw('span', 'OK')),
+    ...items, pic && pic.width ? el('img', { src: pic.src, alt: '', style: at20(shame ? [44, 300, 118, 374] : [52, 308, 126, 382]) + ';image-rendering:pixelated' }) : null,
+    txt20(shame ? 'Summary of Game Loss' : 'Summary of Game Victory', [4, 4, 21, 183])),
+    { cls: 'mac12 dl20w', label: shame ? 'Summary of Game Loss' : 'Summary of Game Victory', onClose: back, inferred: 'mac301-hall-details' });
+}
+// GraphHistory @14293c (DLOG 6055 in colour, 6056 in black and white, 492 x 304; capture 201). "Your Stats Over the last 1000 years:" (1, 4);
+// the graph (user item 3, DRAWGHBARGRAPH @142e26); the icons (item 4: a list of nine 45-pixel cells, InitGraphIconList @142a74, framed by
+// DRAWGRAPHICONBORDER), each ICON and its name (STR# 1011.1-9: Total Money 3110, Metal 3162, Ship Money 3117, Ship Power 4011, Range ... Mini
+// 3100-3104; SetGraphIconList @142c74), chosen ones inverted, a click flipping one; under them each series' colour (item 5, DRAWGRAPHBARS
+// @142b8a: a 35-pixel line 2 thick from 5 in; in black and white black, dark grey, grey, light grey by turn). OK keeps the choice ('Stup'
+// +0x6e, 7: the first three; here this browser's). The graph: Geneva 9; the axis 14 above the item's foot and 50 in from its left, the top
+// 13 below its top (a tick there); a step of (width - 70) / 99 = 4 pixels a record, the newest at the 100th; for each chosen money series
+// (0-3) its most, LongToNiceString'd into STR# 1011.10-13 ("$%s", "%sM", "$%s", "%sP"), right-aligned 3 left of the axis, a line each, in
+// its colour; the years under the axis every 100 from 2000 (the year less 990 + 10 a record: 10 years a turn); each chosen series a line 2
+// thick through its records, a gap (-1) left out. The records (SaveGraphInfo @a6732, each turn; CreatePlayer @f26a0): a ring of the last 100
+// turns, nine signed bytes each. The money series (Total Money +8, Metal +0x1c, Ship Money +0x10, Ship Power CalcShipPower) are their value
+// over a hundred-and-twenty-seventh of their most; the most starts at $100,000, 50,000, $100,000, 10,000 and when passed becomes the value
+// rounded up to 50,000s, the older records scaled down with it. The techs (from 2010) are where the player stands: 6 for each other player
+// still in the game whose level is not above his, over 6 x (those players): drawn as that share of the height. The remake's records are the
+// players' p.hist (engine recordHistory: hx.net, met, sav, pw; hx.t301 and hx.o301, the techs' standing and the others still in, where the ruleset asks for it: rs.graphStanding).
+const GRAPH301 = {
+  pics: [3110, 3162, 3117, 4011, 3100, 3101, 3102, 3103, 3104],
+  colors: ['#996633', '#dd0000', '#330099', '#00bb00', '#663300', '#cccccc', '#ff6600', '#0000dd', '#444444'], // (capture 201, item 5)
+  start: [100000, 50000, 100000, 10000],
+  get mask() { try { const v = localStorage.getItem('ho5.mac3.graph'); return v == null ? 7 : +v || 0; } catch (e) { return 7; } },
+  set mask(v) { try { localStorage.setItem('ho5.mac3.graph', String(v)); } catch (e) {} },
+};
+// the records as SaveGraphInfo keeps them: { max: [the four mosts], ring: the last 100 records' nine values (-1 none; the techs as a share) }
+function graphRecords301(p) {
+  const h = (p.hist || []).filter(e => e && e.y != null), max = GRAPH301.start.slice(), rows = [];
+  for (const e of h) {
+    const hx = e.hx || {}, vals = [hx.net != null ? hx.net : e.inc, hx.met, hx.sav, hx.pw], row = [];
+    for (let i = 0; i < 4; i++) {
+      const v = vals[i];
+      if (v == null) { row.push(-1); continue; }
+      if (v > max[i]) { const old = max[i]; max[i] = Math.trunc((v + 49999) / 50000) * 50000; for (const r of rows) if (r[i] !== -1) r[i] = Math.trunc(r[i] * old / max[i]); }
+      const q = Math.trunc(max[i] / 127); row.push(q ? Math.max(-128, Math.min(127, Math.trunc(v / q))) : -1);
+    }
+    for (let i = 0; i < 5; i++) row.push(hx.t301 ? (hx.o301 > 0 ? hx.t301[i] / hx.o301 : 0) : -1); // (a share: the original's bytes, scaled again whenever the count of players changes)
+    rows.push(row);
+  }
+  return { max, ring: rows.slice(-100) };
+}
+function graph301() {
+  const a = A(), el = a.el, g = G(), p = a.me(), S = STR301(1011), names = S.slice(0, 9), fmt = S.slice(9, 13);
+  const rec = graphRecords301(p), col = COL301();
+  const W = 484, Hh = 223, K = 2, cv = el('canvas', { width: W * K, height: Hh * K, style: at20([20, 4, 243, 488]), 'aria-label': 'History graph', role: 'img' });
+  // (black and white: the pen patterns by turn, QuickDraw's black, dkGray, gray and ltGray)
+  const PATS = [[255, 255, 255, 255, 255, 255, 255, 255], [0x77, 0xdd, 0x77, 0xdd, 0x77, 0xdd, 0x77, 0xdd], [0xaa, 0x55, 0xaa, 0x55, 0xaa, 0x55, 0xaa, 0x55], [0x88, 0x22, 0x88, 0x22, 0x88, 0x22, 0x88, 0x22]];
+  const pat = (x, i) => { const c = document.createElement('canvas'); c.width = c.height = 8; const y = c.getContext('2d'); PATS[i % 4].forEach((b, r) => { for (let k = 0; k < 8; k++) if (b & (128 >> k)) { y.fillStyle = '#000'; y.fillRect(k, r, 1, 1); } }); return x.createPattern(c, 'repeat'); };
+  const ink = (x, i) => (col ? GRAPH301.colors[i] : pat(x, i));
+  const icons = GRAPH301.pics.map((pic, i) => {
+    const im = a.IMG['dos:i' + pic];
+    const c = el('div', { role: 'button', tabindex: 0, 'aria-label': names[i] || '', style: `position:absolute;left:${5 + 45 * i}px;top:248px;width:45px;height:45px;cursor:pointer;text-align:center;font:12px 'Mac Geneva 9',Geneva,sans-serif;line-height:10px;overflow:hidden` },
+      im ? el('img', { src: im.src, alt: '', style: 'display:block;margin:1px auto 0;width:32px;height:32px;image-rendering:pixelated' }) : null, raw('span', names[i] || '', { style: 'display:inline-block;white-space:nowrap;transform-origin:center' }));
+    const flip = () => { mask ^= 1 << i; paint(); };
+    c.addEventListener('click', flip); c.addEventListener('keydown', (e) => { if (e.key === ' ' || e.key === 'Enter') { e.preventDefault(); flip(); } });
+    return c;
+  });
+  let mask = GRAPH301.mask;
+  const lines = el('canvas', { width: 407 * K, height: 7 * K, 'aria-hidden': 'true', style: at20([295, 4, 302, 411]) });
+  function paint() {
+    icons.forEach((c, i) => { const on = !!(mask & (1 << i)); c.style.background = on ? '#000' : '#fff'; c.style.color = on ? '#fff' : '#000'; c.setAttribute('aria-pressed', on ? 'true' : 'false'); });
+    const y = lines.getContext('2d'); y.setTransform(K, 0, 0, K, 0, 0); y.clearRect(0, 0, 407, 7);
+    for (let i = 0; i < 9; i++) { y.fillStyle = ink(y, i); y.fillRect(5 + 45 * i, 1, 37, 2); } // (MoveTo(left + 5 + 45i, top + 1), Line(35, 0) with a 2 x 2 pen)
+    const x = cv.getContext('2d'); x.setTransform(K, 0, 0, K, 0, 0); x.fillStyle = '#fff'; x.fillRect(0, 0, W, Hh);
+    const top = 0, axis = Hh - 14, x0 = 50, step = Math.trunc((W - x0 - 20) / 99), cH = axis - top - 13;
+    x.fillStyle = '#000'; x.fillRect(x0, top, 2, axis - top + 2); x.fillRect(x0, axis, W - x0 + 1, 2); x.fillRect(x0 - 2, top + 13, 6, 2); // (the axes and the top's tick, pen 2 x 2)
+    x.font = G9; x.textBaseline = 'alphabetic'; x.textAlign = 'right';
+    for (let i = 0; i < 4; i++) if (mask & (1 << i)) { x.fillStyle = col ? GRAPH301.colors[i] : '#000'; x.fillText(fill(fmt[i] || '%s', nice(rec.max[i])), x0 - 3, top + 8 + i * 10); }
+    x.fillStyle = '#000'; x.textAlign = 'center';
+    for (let k = 0; k < 100; k++) { const yr = g.year - 990 + k * 10; if (yr >= 2000 && (g.year - yr) % 100 === 0) { const px = x0 + step * k; x.fillRect(px, axis - 2, 1, 5); x.fillText(String(yr), px, axis + 14); } }
+    const n = rec.ring.length;
+    for (let i = 0; i < 9; i++) {
+      if (!(mask & (1 << i))) continue;
+      x.strokeStyle = ink(x, i); x.lineWidth = 2; x.lineCap = 'square'; x.beginPath(); let on = false;
+      rec.ring.forEach((r, j) => {
+        const v = r[i]; if (v == null || v === -1) return;
+        const k = 100 - n + j, px = x0 + step * k + 1, py = axis - Math.trunc(i < 4 ? v * cH / 127 : v * cH) + 1;
+        if (!on) { x.moveTo(px, py); on = true; } else x.lineTo(px, py);
+      });
+      x.stroke();
+    }
+  }
+  const close = () => { GRAPH301.mask = mask; a.closeModal(); };
+  a.modal('', dlog20(492, 304, el('button', { type: 'button', class: 'ok20 def20', style: at20([263, 423, 283, 477]) + ';min-width:0;padding:0', onclick: close }, raw('span', 'OK')),
+    cv, el('div', { style: at20([247, 4, 294, 411]) + ';border:1px solid #000;box-sizing:border-box' }), ...icons, lines, txt20('Your Stats Over the last 1000 years:', [1, 4, 18, 456])),
+    { cls: 'mac12 dl20w', label: 'Graph History' });
+  paint();
+  // (a name wider than its cell condensed, as the list draws it: capture 201; measured again once the bitmap font is in)
+  const fit = () => icons.forEach((c) => { const sp = c.querySelector('span'); if (!sp) return; sp.style.transform = ''; const w = sp.scrollWidth; if (w > 44) { sp.style.transformOrigin = '0 0'; sp.style.transform = `scaleX(${44 / w})`; } });
+  requestAnimationFrame(fit); if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => requestAnimationFrame(fit));
+  return true;
 }
 // 4.0.5's end of the game (DLOG 5041 / 5051 in colour, 5040 / 5050 in black and white, 226 x 262; shot 163): "Congratulations! You have conquered
 // the galaxy!" (13, 13, 215, 49), PICT 3530 (39, 52), OK (92, 220); "Unfortunately, you have been eliminated from the game…" (13, 13, 222, 47),
@@ -2519,7 +2777,7 @@ function graph405() {
     el('button', { type: 'button', class: 'ok20 def20', style: at20([266, 468, 286, 522]) + ';min-width:0;padding:0', onclick: () => a.closeModal() }, raw('span', 'OK'))),
     { cls: 'mac12 dl20w', label: 'Graph History' });
   paint();
-  requestAnimationFrame(() => icons.forEach((c) => { const sp = c.querySelector('span'); if (!sp) return; const w = sp.scrollWidth; if (w > 44) sp.style.transform = `scaleX(${44 / w})`; })); // (a name wider than its cell condensed, as the list draws it: shot 018)
+  requestAnimationFrame(() => icons.forEach((c) => { const sp = c.querySelector('span'); if (!sp) return; const w = sp.scrollWidth; if (w > 44) { sp.style.transformOrigin = '0 0'; sp.style.transform = `scaleX(${44 / w})`; } })); // (a name wider than its cell condensed, as the list draws it: shot 018; from its left edge, where a name too wide for the cell starts: 2 Dec, it was clipped)
   return true;
 }
 // 4.0.5's DLOG 6110 "Alliances" (DoAlliancesDlg @10349a, SetAllianceLists @103880; 472 x 302, DITL 6110; Jake's shot 020): "Click on a
@@ -5090,10 +5348,13 @@ if (V3) {
       if (name === 'chat') return chat301();
       if (name === 'organize' || name === 'group') return organize301(x[0]);
       if (V4 && name === 'hall') return hall405(x[0]);
+      if (V3 && name === 'hall') return hall301(x[0]);
       if (V4 && name === 'master') return master405();
       if (V4 && name === 'surrender') return surrender405();
-      if (V4 && name === 'dip') return dip405();
+      if (V3 && name === 'surrender') return surrender301();
+      if ((V4 || V3) && name === 'dip') return dip405(); // (3.0.1's DLOG 4070 is the same resource, and its window the same: capture 202)
       if (V4 && name === 'autoplay') return autoPlay405();
+      if (V3 && name === 'autoplay') return autoPlay301();
       if (V4 && name === 'stars') return stars405();
       return false;
     },

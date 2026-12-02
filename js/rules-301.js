@@ -383,12 +383,13 @@ function economy(G, p) {
 // CONFIRMED (BuildAShip @132e04): buying a ship works the interest out again
 // on the Ship Savings left (a computer's buying, BuildAFleet @92fc2, doesn't).
 const dipMax = (G, p) => Math.max(0, p.savings - borrowLimit(G, p));
-const dipAmt = (G, p) => p.dip > 0 ? trunc(dipMax(G, p) * Math.min(100, p.dip) / 100) : 0;
+// (the program's window, DLOG 4070, asks for an amount, not a share: p.dipAmt, at most the most there is; the 3.0.1 skins' Dip window, as 4.0.5's)
+const dipAmt = (G, p) => p.dipAmt > 0 ? Math.min(dipMax(G, p), trunc(p.dipAmt)) : p.dip > 0 ? trunc(dipMax(G, p) * Math.min(100, p.dip) / 100) : 0;
 function dipAndInterest(G, p) {
   const bought = (p.spentThisTurn || []).length - (p.ai && p.ai.built || 0);
   if (p.ai) p.ai.built = 0;
   const amt = dipAmt(G, p);
-  p.dip = 0;
+  p.dip = 0; if (p.dipAmt) delete p.dipAmt; // (only where the window set it: the saved game is otherwise as before)
   p.tm = (p.tm || 0) + amt;
   if (amt > 0) p.savings -= amt;
   if (amt > 0 || (p.human && bought > 0)) p.oInterest = interestOn(p, p.savings);
@@ -2165,7 +2166,14 @@ E.registerRules('301', Object.assign({}, D, {
   barScale: { budget: 'log', tech: 'log', toggle: true },
   // CONFIRMED ('Stup' 1000 "Default Setup" +0x46 = 1, as 1.2's; Jake's capture 197, a new game's Preferences: Review Event Battles checked):
   // the battles you were in are shown with each turn by default
-  options: Object.assign({}, D.options || {}, { reviewDefault: true }),
+  // CONFIRMED (doPreferencesDialog @1443f6: CNTL 4040 from 4 to 60, 'Stup' +0x52 = 10, the ticks a drawn shot; CNTL 4060 from 1 to 30 seconds,
+  // +0x40 = 480 ticks, 8 seconds): the Preferences' Battle Speed and Polling Time
+  options: Object.assign({}, D.options || {}, { reviewDefault: true,
+    battleSpeed: Object.assign({}, (D.options || {}).battleSpeed, { min: 4, max: 60, def: 10 }), poll: Object.assign({}, (D.options || {}).poll, { max: 30, def: 8 }) }),
+  // Dip Into Savings (DipIntoSavings @f41cc, DLOG 4070): the amount the window asks for, up to Ship Savings less the borrowing limit
+  dipLimit: (G, p) => dipMax(G, p), dipAmount: (G, p, n) => { const v = Math.max(0, trunc(n || 0)); if (v) p.dipAmt = v; else delete p.dipAmt; p.dip = 0; },
+  // the Graph History's technologies (SaveGraphInfo @a6732): where the player stands, kept with each turn's record (engine recordHistory)
+  graphStanding: true,
   // CONFIRMED (AddNewMessage @161796: the player's +0x58a count, 50-byte reports from +0x58c; at 80 the oldest 10 go; UpdateReportWin @1603aa
   // shows them all from its scroll bar's value): the Report Window keeps the reports of past years (p.reportLog, as 1.2's 50; not in the digest)
   reportHistory: 80,
