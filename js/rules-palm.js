@@ -312,9 +312,11 @@ const battlePanelPalm = battlePanelPalmIn(null);
 // own (+0x70 is set, not added to). A fleet left empty is taken out
 // (FUN_0004b134). Nothing stops a pile going into a Biological fleet or a
 // Biological pile into another (5.0.5's window keeps them apart).
-function pileMove(G, f, did, to) {
-  const n = f.ships[did] || 0, d = E.getDesign(G, f.owner, did);
-  if (!n || !d || to === f) return null;
+// CONFIRMED (FUN_000790ea, FUN_0004af48(src, dst, slot, count)): the count is Organize's "ships" field (all the pile when it is
+// empty); nothing moves when it is over the pile; with Colony Ships the colonists that go are min(10 x count, the fleet's).
+function pileMove(G, f, did, to, count) {
+  const all = f.ships[did] || 0, n = count == null ? all : count, d = E.getDesign(G, f.owner, did);
+  if (!n || n > all || !d || to === f) return null;
   const bits = f.dstance && f.dstance[did] != null ? f.dstance[did] : (f.delayed ? 1 : 0) | (f.stance === 'defensive' ? 2 : f.stance === 'offensive' ? 4 : 0);
   if (!to) {
     to = E.newFleet(G, f.owner, f.star, false);
@@ -323,7 +325,7 @@ function pileMove(G, f, did, to) {
     to.fuel = d.type === 'bio' ? 0 : E.fleetMaxRange(G, to);
   } else to.ships[did] = (to.ships[did] || 0) + n;
   (to.dstance = to.dstance || {})[did] = bits;
-  delete f.ships[did];
+  if (n < all) f.ships[did] = all - n; else delete f.ships[did];
   if (d.type === 'colony') { const moved = Math.min(f.colonists || 0, n * 10); f.colonists = (f.colonists || 0) - moved; to.colonists = moved; }
   if (E.fleetCount(f) === 0) G.fleets.splice(G.fleets.indexOf(f), 1);
   return to;

@@ -139,7 +139,7 @@ function dot(x, y, n, c) {
 const CP = { 0x20AC: 0x80, 0x201A: 0x82, 0x192: 0x83, 0x201E: 0x84, 0x2026: 0x85, 0x2020: 0x86, 0x2021: 0x87, 0x2C6: 0x88, 0x2030: 0x89, 0x160: 0x8A,
   0x2039: 0x8B, 0x152: 0x8C, 0x17D: 0x8E, 0x2018: 0x91, 0x2019: 0x92, 0x201C: 0x93, 0x201D: 0x94, 0x2022: 0x95, 0x2013: 0x96, 0x2014: 0x97,
   0x2DC: 0x98, 0x2122: 0x99, 0x161: 0x9A, 0x203A: 0x9B, 0x153: 0x9C, 0x17E: 0x9E, 0x178: 0x9F };
-const fontOf = (bold) => window.PALMFONTS[bold ? 'bold' : 'std'];
+const fontOf = (bold) => window.PALMFONTS[bold === 2 ? 'large' : bold === 3 ? 'largeBold' : bold ? 'bold' : 'std']; // (a form object's font: 0 std, 1 bold, 2 large, 3 large bold)
 const glyph = (f, ch) => { const u = ch.codePointAt(0), c = u < 256 ? u : CP[u]; return (c != null && f.g[c]) || f.g.m; };
 function width(s, bold) { const f = fontOf(bold); let w = 0; for (const ch of s) w += glyph(f, ch)[1]; return w; }
 // (maxW: cut to that width, with the ellipsis as WinDrawTruncChars does; plain: without, as FntCharsInWidth does, FUN_0003e41e's cells)
@@ -241,6 +241,7 @@ function paint() {
   if (PS.form === 'prefs') { clear(); paintPrefs(); fbCtx.putImageData(img, 0, 0); return; }
   if (PS.form === 'autoplay') { clear(); paintAutoPlay(); fbCtx.putImageData(img, 0, 0); return; }
   if (PS.form === 'battle' && a.G && BT.b) { clear(); paintBattle(); fbCtx.putImageData(img, 0, 0); return; }
+  if (PS.form === 'pd' && PD.on) { clear(); pdPaint(); fbCtx.putImageData(img, 0, 0); return; }
   if (!a.G) return;
   const G = a.G, ME = a.ME, UI = a.UI;
   // the selection's changes pick the strip's mode: a star picked shows the star, a fleet picked (its dot on the map) the ships
@@ -265,11 +266,12 @@ function paint() {
   finishPaint(G);
 }
 // the buttons a form has (tFRM 1400: all; tFRM 1600: G $ H E), the year, the menus
-const FORM_BUTTONS = { G: [1405, 1403, 1404, 1402, 1408, 1406, 1407], $: [1405, 1403, 1404, 1406], H: [1405, 1403, 1404, 1406], creation: [], build: [], organize: [], prefs: [], autoplay: [], battle: [] };
+const FORM_BUTTONS = { G: [1405, 1403, 1404, 1402, 1408, 1406, 1407], $: [1405, 1403, 1404, 1406], H: [1405, 1403, 1404, 1406], creation: [], build: [], organize: [], prefs: [], autoplay: [], battle: [], pd: [] };
 function finishPaint(G) {
   for (const [id, l, x0, y0] of BUTTONS) if (FORM_BUTTONS[PS.form].includes(id)) pushButton(l, ...at(id, x0, y0), (id === 1405 && PS.form === 'G') || (id === 1403 && PS.form === '$') || (id === 1404 && PS.form === 'H') || (id === 1407 && PS.strip));
   year(G.year);
   drawFind();
+  if (PD.on && PD.overlay) pdPaint();
   drawAlert();
   drawMenus();
   fbCtx.putImageData(img, 0, 0);
@@ -398,8 +400,11 @@ function button(label, x, y, w, bold) { frame(x, y, w, 12, BLACK, true); text(la
 function historyButtons(a, G, m) {
   if (!m) return [];
   const n = msgNo(m), out = [], ME = a.ME;
-  if (n === 1126) out.push({ id: 'research', label: TL('Research'), x: 90, y: 26, w: 50 });
-  else if (m.star != null && n !== 1012) out.push({ id: 'gosee', label: TL('Go See'), x: 90, y: 26, w: 50 });
+  // FUN_0004070c (button 2207): for message 1126 only with a full hand (FUN_00041a6a: 4 of the 20 radical bits, player +0x1e0), else
+  // shown when the message names a star (FUN_000290ea) or its number is one of FUN_000419e2's (one without a star here does nothing)
+  const SEE = (k) => (k >= 1000 && k <= 1002) || k === 1011 || (k >= 1036 && k <= 1038) || k === 1075 || k === 1078 || (k >= 1086 && k <= 1099) || k === 1113 || k === 1126 || k === 1159;
+  if (n === 1126) { if (((G.players[ME] || {}).deck || []).length >= 4) out.push({ id: 'research', label: TL('Research'), x: 90, y: 26, w: 50 }); }
+  else if ((m.star != null && n !== 1012) || SEE(n)) out.push({ id: 'gosee', label: TL('Go See'), x: 90, y: 26, w: 50 });
   if (m.battle != null || [1011, 1036, 1037, 1038, 1151].includes(n)) out.push({ id: 'battle', label: TL('Battle Info'), x: 90, y: 42, w: 50 });
   const ME2 = window.HO.rules(G).messageEvacuate;
   if (ME2 && (n === 1015 || n === 1029) && m.star != null && G.stars[m.star].owner === ME) out.push({ id: 'evac', label: TL(ME2.words[ME2.marked(G, m.star) ? 1 : 0]), x: 70, y: 58, w: 70 });
@@ -436,7 +441,7 @@ function historyTap(x, y) {
   if (x >= 145 + DX && x <= 151 + DX && y >= 97 && y <= 156) { PS.hNum += y < 127 ? 1 : -1; paint(); return; }
   const b = (PS.hButtons || []).find(b => x >= b.x - 1 && x <= b.x + b.w && y >= b.y - 1 && y <= b.y + 12);
   if (!b || !m) return;
-  if (b.id === 'gosee') { const s = G.stars[m.star]; a.UI.sel = m.star; a.UI.selFleet = null; const v = a.UI.view, mm = a.map(); v.ox = mm.w / 2 - s.x * v.s; v.oy = mm.h / 2 - s.y * v.s; setForm('G'); a.renderPanel(); a.draw(); return; }
+  if (b.id === 'gosee') { if (m.star == null) return; const s = G.stars[m.star]; a.UI.sel = m.star; a.UI.selFleet = null; const v = a.UI.view, mm = a.map(); v.ox = mm.w / 2 - s.x * v.s; v.oy = mm.h / 2 - s.y * v.s; setForm('G'); a.renderPanel(); a.draw(); return; }
   if (b.id === 'research') return a.openRadicalHand();
   if (b.id === 'battle') { if (m.battle != null) return a.openBattle(m.battle); return a.openBattleList(); }
   if (b.id === 'evac') { a.evacuateClick(m.star, window.HO.rules(G).messageEvacuate); paint(); }
@@ -620,7 +625,10 @@ function paintBuild(a) {
     else { const sv = String(v); text(sv, 154 - width(sv), y, BLACK); }
   });
   // the name, Allow Debt
-  text(BS.name, 2, 61 + Y, BLACK, false, 70, true); for (let x = 2; x < 72; x += 2) px(x, 71 + Y, entry(3));
+  // (the name field 1823: a real input laid over it, 16 characters; FUN_00043754 reads it only at Build, for a new type)
+  const ni = bsNameInput(); if (ni.dataset.src !== BS.name) { ni.value = BS.name; ni.dataset.src = BS.name; }
+  const nw = text(ni.value, 2, 61 + Y, BLACK, false, 70, true); if (document.activeElement === ni) fill(Math.min(71, 2 + width(ni.value)), 61 + Y, 1, 10, BLACK);
+  for (let x = 2; x < 72; x += 2) px(x, 71 + Y, entry(3));
   frame(3, 76 + Y, 8, 8, BLACK, false); if (BS.debt) { for (let k = 0; k < 4; k++) { px(4 + k, 79 + Y + k, BLACK); px(4 + k, 80 + Y + k, BLACK); } for (let k = 0; k < 5; k++) { px(7 + k, 82 + Y - k, BLACK); px(7 + k, 83 + Y - k, BLACK); } }
   text(TL('Allow Debt'), 18, 74 + Y, BLACK, true);
   // C and S, the box
@@ -673,7 +681,10 @@ function buildDown(x, y) {
   if (inR([148, 147 + Y, 12, 12])) { BS.n = Math.min(999, BS.n + 1); paint(); return; }
   if (inR([123, 117 + Y, 32, 12])) { closeBuild(); return; }
   if (inR([123, 133 + Y, 32, 12])) {
-    const spec = Object.assign({}, BS.spec); if (!bsMatch(p) && BS.name) spec.name = BS.name;
+    // FUN_00043754: for a new type, the field's first 16 characters, those below 32 (signed: 0x80-0xFF too) taken out
+    // (FUN_0002a556), trailing spaces and tabs trimmed (FUN_0002a5a4); it names the type when it is not empty and not the made-up name
+    const typed = String(BS.inp ? BS.inp.value : '').slice(0, 16).replace(/[\u0000-\u001f\u0080-\uffff]/g, '').replace(/[ \t]+$/, '');
+    const spec = Object.assign({}, BS.spec); if (!bsMatch(p) && BS.name) spec.name = typed && typed !== BS.name ? typed : BS.name;
     const lim = H.rules(G).maxDesigns;
     if (lim && !bsMatch(p) && H.liveDesigns(p) >= lim) { a.toast(H.say(G, H.DATA.alerts[15] || 'Your assembly lines are full.')); return; }
     const k = bsCosts(a), n = Math.min(BS.n, k.max);
@@ -689,7 +700,7 @@ function openPalmBuild(sid) {
   BS.sid = sid; BS.open = null; BS.scroll = 0; BS.view = 'C'; BS.n = 1; BS.debt = !!(window.HO.rules(G).allowDebt || {}).on;
   if (D.length) { BS.sel = 0; bsLoad(D[0]); } else bsKind(G, p, 'fighter');
   BS.name = BS.name || '';
-  de.classList.add('palmform'); PS.prevForm = PS.form; PS.form = 'build'; formRole(TL('Build Ships')); layoutButtons(); paint();
+  de.classList.add('palmform', 'palmbuilding'); PS.prevForm = PS.form; PS.form = 'build'; formRole(TL('Build Ships')); layoutButtons(); paint();
   return true;
 }
 // (and its way out as a real button over the drawn one, for the keyboard, screen readers and the tests: a tap there is the form's own,
@@ -699,12 +710,21 @@ function formRole(name) {
   const h = document.querySelector('.palmformhit'); if (!h) return; h.querySelectorAll('.palmformclose').forEach(e => e.remove());
   if (!name) { h.removeAttribute('role'); h.removeAttribute('aria-label'); delete h.dataset.form; return; }
   h.setAttribute('role', 'dialog'); h.setAttribute('aria-label', name); h.dataset.form = PS.form;
-  const c = FS.on ? ['Cancel', 49, fsTop() + 44, 36, () => closeFind()] : FORM_CLOSE[PS.form]; if (!c) return;
+  let c = FS.on ? ['Cancel', 49, fsTop() + 44, 36, () => closeFind()] : FORM_CLOSE[PS.form];
+  if (PD.on && PD.def.close) { const F = pdF(), o = F.objects.find(q => q.id === PD.def.close[0]); if (o) c = [o.text, o.frame[0] + F.frame[0], o.frame[1] + F.frame[1], o.frame[2], () => pdCancel()]; }
+  if (!c) return;
   const btn = document.createElement('button'); btn.className = 'palmformclose'; btn.type = 'button'; btn.setAttribute('aria-label', TL(c[0]));
   Object.assign(btn.style, { left: `calc(${c[1]}px * var(--pp))`, top: `calc(${c[2]}px * var(--pp))`, width: `calc(${c[3]}px * var(--pp))`, height: `calc(12px * var(--pp))` });
   btn.addEventListener('click', (e) => { if (e.detail === 0) c[4](); }); h.append(btn);
 }
-function closeBuild() { BS.open = null; formRole(null); de.classList.remove('palmform'); PS.form = PS.prevForm && PS.prevForm !== 'build' ? PS.prevForm : 'G'; layoutButtons(); paint(); }
+function bsNameInput() {
+  if (BS.inp) return BS.inp;
+  const inp = BS.inp = document.createElement('input'); inp.className = 'palmbsname'; inp.maxLength = 16; inp.setAttribute('aria-label', TL('Name'));
+  ['input', 'focus', 'blur'].forEach(t => inp.addEventListener(t, () => paint()));
+  inp.addEventListener('keydown', (e) => { e.stopPropagation(); if (e.key === 'Enter' || e.key === 'Escape') { e.preventDefault(); inp.blur(); } });
+  document.getElementById('main').append(inp); return inp;
+}
+function closeBuild() { if (BS.inp) BS.inp.blur(); BS.open = null; formRole(null); de.classList.remove('palmform', 'palmbuilding'); PS.form = PS.prevForm && PS.prevForm !== 'build' ? PS.prevForm : 'G'; layoutButtons(); paint(); }
 
 
 // ---------- Organize Fleets (tFRM 2300; FUN_00077b6e, FUN_00078724, FUN_000790ea, FUN_00079a18, FUN_00079ea8) ----------
@@ -715,8 +735,13 @@ function closeBuild() { BS.open = null; formRole(null); de.classList.remove('pal
 // Delayed Arrival and Battle Attitude (Normal, Offensive, Defensive: the pile's stance bits, fleet dstance); for its fleet ETA, Scrap
 // (the metal its scrapping would give, the engine's scrapReturn), To and Final; Split and Group All (5.0.5's, as the page's window), Done.
 // The popup triggers' labels are 15 to the right, not Creation's 16, as captures 019 and 071 show (why is not traced).
-// The "ships" counter (2345-2347) is drawn as captured (the pile's count); what its arrows change is not traced.
-const OF = { sid: null, L: null, R: 'empty', sel: null, open: null };
+// The "ships" counter (field 2328, label 2345, arrows 2346 ▶ and 2347 ◀; FUN_0007937a, FUN_000782fc, FUN_00078724, FUN_00079204):
+// picking a pile sets the count and its most to the pile's ships; the arrows step it 1 + the repeats while held, within 0 and the most;
+// the big arrow moves that many (FUN_000790ea). At 0 only ▶ shows (no big arrow, no ◀); at the most ◀ shows, not ▶; between, both.
+// No pile, or both popups on the same fleet: none of the four. After a move both lists are deselected and the counter hidden.
+// (Typing a count into the field is the Palm's; here the arrows only.)
+const OF = { sid: null, L: null, R: 'empty', sel: null, open: null, cnt: 0, max: 0, none: false, rep: null };
+function ofPick(sel, n) { OF.sel = sel; OF.none = false; OF.cnt = OF.max = n; }
 const ABBR3 = (t) => TL(KIND_NAME[t] || 'Fighter').slice(0, 3);
 function ofFleets(a) { const G = a.G; const fl = G.fleets.filter(f => f.owner === a.ME && f.star === OF.sid && f.to == null && !f.sat && window.HO.fleetCount(f) > 0); return a.fleetOrder ? a.fleetOrder(fl) : fl; }
 function ofPiles(a, f) { if (!f) return []; const out = []; for (const k in f.ships) if (f.ships[k] > 0) { const d = window.HO.getDesign(a.G, f.owner, +k); if (d) out.push({ did: +k, d, n: f.ships[k], text: `${f.ships[k]} ${ABBR3(d.type)} (${d.W}/${d.S})` }); } return out; }
@@ -730,7 +755,7 @@ function paintOrganize(a) {
   if (OF.R !== 'empty' && !ofF(a, OF.R)) OF.R = 'empty';
   const FL = ofF(a, OF.L), FR = ofF(a, OF.R);
   if (OF.sel && !(ofF(a, OF.sel.fid) && ofF(a, OF.sel.fid).ships[OF.sel.did] > 0)) OF.sel = null;
-  if (!OF.sel && FL) { const p0 = ofPiles(a, FL)[0]; if (p0) OF.sel = { fid: FL.id, did: p0.did, side: 'L' }; }
+  if (!OF.sel && FL && !OF.none) { const p0 = ofPiles(a, FL)[0]; if (p0) ofPick({ fid: FL.id, did: p0.did, side: 'L' }, p0.n); }
   fill(0, 0, PS.W, PS.H, WHITE);
   fill(0, 0, PS.W, 14, PUSHED); const t = TL('Organize Fleets'); text(t, Math.floor((PS.W - width(t, true)) / 2), 2, WHITE, true);
   INFO_ICON.forEach((row, j) => { for (let i = 0; i < 12; i++) if (row[i] === '1') px(146 + i, 2 + j, WHITE); });
@@ -741,9 +766,13 @@ function paintOrganize(a) {
   }
   const sf = OF.sel && ofF(a, OF.sel.fid), sp = sf && ofPiles(a, sf).find(q => q.did === OF.sel.did);
   if (!sp) checkBox(147, 81 + Y, false);
-  if (sp) { const ax = 74 + 3, ay = 33 + Y + 1; for (let k = 0; k < 6; k++) { if (OF.sel.side === 'L') fill(ax + k, ay + k, 1, 11 - 2 * k, BLACK); else fill(ax + 5 - k, ay + k, 1, 11 - 2 * k, BLACK); } }
-  text(TL('ships'), 1, 67 + Y, BLACK, true);
-  if (sp) { for (let k = 0; k < 6; k++) fill(32 + k, 66 + Y + 5 - k, 1, 1 + 2 * k, BLACK); const ns = String(sp.n); text(ns, 61 - width(ns), 66 + Y, BLACK); }
+  const same = OF.L !== 'empty' && OF.L === OF.R, arrows = sp && !same && OF.max > 0;
+  if (arrows && OF.cnt > 0) { const ax = 74 + 3, ay = 33 + Y + 1; for (let k = 0; k < 6; k++) { if (OF.sel.side === 'L') fill(ax + k, ay + k, 1, 11 - 2 * k, BLACK); else fill(ax + 5 - k, ay + k, 1, 11 - 2 * k, BLACK); } }
+  if (sp) {
+    text(TL('ships'), 1, 67 + Y, BLACK, true); const ns = String(OF.cnt); text(ns, 61 - width(ns), 66 + Y, BLACK);
+    if (arrows && OF.cnt > 0) for (let k = 0; k < 6; k++) fill(32 + k, 66 + Y + 5 - k, 1, 1 + 2 * k, BLACK); // ◀ 2347
+    if (arrows && OF.cnt < OF.max) for (let k = 0; k < 6; k++) fill(64 + k, 66 + Y + k, 1, 11 - 2 * k, BLACK); // ▶ 2346
+  }
   text('R:', 2, 81 + Y, BLACK, true); text('S:', 4, 92 + Y, BLACK, true); text('F:', 30, 81 + Y, BLACK, true); text('C:', 29, 92 + Y, BLACK, true);
   text(TL('Delayed Arrival'), 67, 81 + Y, BLACK, true); text(TL('Battle Attitude'), 77, 93 + Y, BLACK, true);
   if (sp) {
@@ -773,13 +802,20 @@ function organizeDown(x, y) {
   for (const [side, x0, id] of [['L', 1, OF.L], ['R', 89, OF.R]]) {
     if (!inR([x0, 29 + Y, 70, 33])) continue;
     const f = ofF(a, id), pl = ofPiles(a, f)[Math.floor((y - 29 - Y) / 11)];
-    if (pl) OF.sel = { fid: f.id, did: pl.did, side }; paint(); return;
+    if (pl) ofPick({ fid: f.id, did: pl.did, side }, pl.n); paint(); return;
   }
   const sf = OF.sel && ofF(a, OF.sel.fid);
-  if (sf && inR([74, 33 + Y, 12, 12])) {
-    const to = ofF(a, OF.sel.side === 'L' ? OF.R : OF.L), nf = H.rules(G).pileMove(G, sf, OF.sel.did, to);
-    if (nf) { if (OF.sel.side === 'L') OF.R = nf.id; else OF.L = nf.id; OF.sel = { fid: nf.id, did: OF.sel.did, side: OF.sel.side === 'L' ? 'R' : 'L' }; }
+  const arrows = sf && !(OF.L !== 'empty' && OF.L === OF.R) && OF.max > 0;
+  if (arrows && OF.cnt > 0 && inR([74, 33 + Y, 12, 12])) {
+    const to = ofF(a, OF.sel.side === 'L' ? OF.R : OF.L), nf = H.rules(G).pileMove(G, sf, OF.sel.did, to, OF.cnt);
+    if (nf) { if (OF.sel.side === 'L') OF.R = nf.id; else OF.L = nf.id; if (!ofF(a, OF.L)) OF.L = nf.id; }
+    OF.sel = null; OF.none = true; OF.cnt = OF.max = 0; // (FUN_00079204: both lists deselected, the counter hidden)
     a.renderPanel(); a.draw(); paint(); return;
+  }
+  for (const [r, d] of [[[29, 66 + Y, 12, 12], -1], [[61, 66 + Y, 12, 12], 1]]) {
+    if (!arrows || !inR(r) || (d < 0 ? OF.cnt <= 0 : OF.cnt >= OF.max)) continue;
+    let reps = 0; const step = () => { OF.cnt = Math.max(0, Math.min(OF.max, OF.cnt + d * (1 + reps))); reps++; paint(); if (OF.cnt <= 0 || OF.cnt >= OF.max) { clearInterval(OF.rep); OF.rep = null; } };
+    clearInterval(OF.rep); step(); OF.rep = setInterval(step, 160); return; // (a repeating button: held, it steps 1 + the repeats)
   }
   if (sf && inR([147, 81 + Y, 19, 12])) { const b = ofBits(sf, OF.sel.did) ^ 1; (sf.dstance = sf.dstance || {})[OF.sel.did] = b; paint(); return; }
   if (sf && inR([100, 105 + Y, 47, 12])) { const bits = ofBits(sf, OF.sel.did); OF.open = [[100, 105 + Y, 58], STANCES.map(st => TL(st[0])), STANCES.findIndex(st => st[1] === (bits & 6)), (i) => { (sf.dstance = sf.dstance || {})[OF.sel.did] = (ofBits(sf, OF.sel.did) & 1) | STANCES[i][1]; }]; paint(); return; }
@@ -798,7 +834,7 @@ function organizeDown(x, y) {
   if (inR([119, 145 + Y, 40, 12])) { closeOrganize(); return; }
 }
 function openPalmOrganize(sid) {
-  const a = API(); OF.sid = sid; OF.open = null; OF.sel = null; const fl = ofFleets(a); OF.L = fl[0] ? fl[0].id : 'empty'; OF.R = 'empty';
+  const a = API(); OF.sid = sid; OF.open = null; OF.sel = null; OF.none = false; OF.cnt = OF.max = 0; const fl = ofFleets(a); OF.L = fl[0] ? fl[0].id : 'empty'; OF.R = 'empty';
   de.classList.add('palmform'); PS.prevForm = PS.form; PS.form = 'organize'; formRole(TL('Organize Fleets')); layoutButtons(); paint(); return true;
 }
 function closeOrganize() { OF.open = null; formRole(null); de.classList.remove('palmform'); PS.form = PS.prevForm && !['organize', 'build'].includes(PS.prevForm) ? PS.prevForm : 'G'; const a = API(); if (a) { a.save(); a.renderPanel(); a.draw(); } layoutButtons(); paint(); }
@@ -1009,7 +1045,8 @@ function btPic(g, ci) {
   const put = (n, x0, y0) => { const sp = sprite(n); if (!sp) return; for (let j = 0; j < sp.h; j++) for (let i = 0; i < sp.w; i++) { const k = (j * sp.w + i) * 4, x = x0 + i, y = y0 + j; if (sp.d[k + 3] < 128 || x >= W || y >= H) continue; const o = (y * W + x) * 4; d[o] = sp.d[k]; d[o + 1] = sp.d[k + 1]; d[o + 2] = sp.d[k + 2]; } };
   if (g.planet) put(6009, 0, 0);
   else { const ds = window.HO.getDesign(G, g.o, g.did) || { type: 'fighter', W: 1, S: 1, R: 1, V: 1 }; for (const [n, x] of btShipParts(ds, !!window.HO.fixed(G, 'palmPictures'))) put(n, x, 0); }
-  const pct = Math.round(btDamage(g) * 100), hs = sprite(3500);
+  // (a planet (FUN_00030768): 0% passed with the people as the count, so FUN_00030a80 hatches all of it once they are 0, else none)
+  const pct = g.planet ? (BT.pop <= 0.0005 ? 100 : 0) : Math.round(btDamage(g) * 100), hs = sprite(3500);
   if (pct > 0 && hs) { const x0 = W - Math.round(W * pct / 100); for (let j = 0; j < H; j++) for (let i = x0; i < W; i++) { const k = (j * hs.w + i) * 4; if (hs.d[k + 3] < 128) continue; const o = (j * W + i) * 4; d[o] = hs.d[k]; d[o + 1] = hs.d[k + 1]; d[o + 2] = hs.d[k + 2]; } }
   if (ci) for (let j = 0; j < H; j++) for (let i = 0; i < W >> 1; i++) for (let c = 0; c < 4; c++) { const p1 = (j * W + i) * 4 + c, p2 = (j * W + W - 1 - i) * 4 + c, t = d[p1]; d[p1] = d[p2]; d[p2] = t; }
   return { w: W, h: H, d };
@@ -1076,7 +1113,13 @@ function btEvent(r, e) {
   const apply = () => { if (ev.p) { /* the people's loss shows when the round ends */ } else { if (ev.f != null) BT.hurt[ev.ti] = { n: ++BT.seq, f: ev.f }; if (ev.k) BT.alive[ev.ti] = false; } };
   if (!(last || ev.k) || !from || !to) { apply(); return btEvent(r, e + 1); }
   btWait(10, () => {
-    const L = from.ci === 0, x1 = L ? 66 : 90, x2 = L ? 90 : 66, y1 = 13 + from.y - 35 * BT.scroll, y2 = 13 + to.y - 35 * BT.scroll, same = from.ci === to.ci;
+    // FUN_000314ec: each end from the group's y less the scroll: above the window (80, 0), below it (80, 140), else (66 or 90, y + 13);
+    // both ends above, or both below: no line; both groups on one side: the x step turns back after the second segment
+    const end = (g, x) => { const rel = g.y - 35 * BT.scroll; return rel < 0 ? [80, 0, -1] : rel >= 140 ? [80, 140, 1] : [x, rel + 13, 0]; };
+    const same = from.ci === to.ci, A = end(from, from.ci === 0 ? 66 : 90), B = end(to, same ? (from.ci === 0 ? 66 : 90) : to.ci === 0 ? 66 : 90);
+    if (same) B[0] = from.ci === 0 ? 90 : 66;
+    if (A[2] && A[2] === B[2]) { apply(); return btWait(50, () => btEvent(r, e + 1)); }
+    const [x1, y1] = A, [x2, y2] = B;
     const pts = [0, 1, 2, 3, 4].map(j => { const q = same && j > 2 ? 4 - j : j; return [Math.round(x1 + (x2 - x1) * q / 4), Math.round(y1 + (y2 - y1) * j / 4)]; });
     let j = 0;
     const step = () => {
@@ -1110,6 +1153,114 @@ function battleDown(x, y) {
   if (BT.mode !== 2 && rows >= 4 && inR([75, 20, 11, 11])) { BT.scroll = Math.max(0, BT.scroll - 1); paint(); }
   if (BT.mode !== 2 && rows >= 4 && inR([75, 35, 11, 11])) { BT.scroll = Math.min(Math.max(0, rows - 3), BT.scroll + 1); paint(); }
 }
+
+
+// ---------- Palm forms drawn from their tFRM, working the page's own window (PD) ----------
+// The menus' other forms (7f in docs/status-palm.md): each is tFRM n drawn as Palm OS draws its objects (labels, fields, buttons, popup
+// triggers, sliders, push buttons, check boxes, lists, bitmaps), over the page's own window for that command, opened unseen. A form's
+// binding (PDF below) names which of the page window's controls each object works (a select for a popup trigger, a range for a
+// slider, a button for a button) and draws what the program draws in code. A form at the screen's foot (its frame lower than 2 and
+// shorter than the screen) is drawn over the form under it, as Find A Star.
+const PD = { on: false, def: null, root: null, pop: null, drag: null, overlay: false, st: {} };
+const pdF = () => window.PALMFORMS.forms[PD.def.form];
+const pdQ = (sel) => (PD.root ? PD.root.querySelector(sel) : null);
+const pdQA = (sel) => (PD.root ? [...PD.root.querySelectorAll(sel)] : []);
+function pdHidden(o) { const D = PD.def; if (D.hide && D.hide(o.id, o)) return true; if (D.show && D.show(o.id, o)) return false; return !!o.hidden; }
+function pdItemsOf(e) { return e && e.options ? [...e.options].filter(o => !o.disabled && o.textContent !== '-').map(o => ({ t: o.textContent, v: o.value })) : []; }
+function pdPaint() {
+  const D = PD.def, F = pdF(), ox = F.frame[0], oy = F.frame[1], top = oy - 2;
+  if (!PD.overlay) fill(0, 0, PS.W, PS.H, WHITE);
+  modalFrame(top, 160, 160);
+  const t = D.title ? D.title() : TL((F.objects.find(o => o.type === 'title') || {}).text || ''); text(t, Math.ceil((160 - width(t, true)) / 2), top + 2, WHITE, true);
+  for (const o of F.objects) {
+    if (!o.frame || o.type === 'title' || pdHidden(o)) continue;
+    const x = o.frame[0] + ox, y = o.frame[1] + oy, own = D.draw && D.draw(o, x, y); if (own) continue;
+    const e = D.ctl && D.ctl(o.id);
+    if (o.type === 'label') { const tx = D.text ? D.text(o.id) : null; const lh = fontOf(o.font).height; String(tx != null ? tx : TL(o.text)).split('\r').forEach((ln, i) => text(TL(ln), x, y + lh * i, BLACK, o.font, 160 - x, true)); }
+    else if (o.type === 'field') { const tx = D.text ? D.text(o.id) : null; if (tx != null) { const lines = String(tx).split('\n').flatMap(l => wrapWords(l, o.frame[2])); lines.slice(0, Math.max(1, Math.floor(o.frame[3] / 11))).forEach((ln, i) => text(ln, x, y + 11 * i, BLACK, D.fieldFont ? D.fieldFont(o.id) : 0, o.frame[2], true)); } }
+    else if (o.kind === 'button') { if (o.bitmaps) { blit(o.bitmaps[0], x, y); } else button(TL(D.label ? D.label(o.id) || o.text : o.text), x, y, o.frame[2], o.font === 1); }
+    else if (o.kind === 'popup trigger') { const lab = D.trig ? D.trig(o.id) : null; const sel = e && e.options && e.options[e.selectedIndex]; popupTrigger({ frame: [x, y], tx: 15 }, lab != null ? lab : sel ? TL(sel.textContent) : TL(o.text)); }
+    else if (o.kind === 'slider' || o.kind === 'feedback slider') { if (e) slider({ frame: [x, y, o.frame[2]], min: +e.min, max: Math.max(+e.min + 1, +e.max) }, +e.value); else slider({ frame: [x, y, o.frame[2]], min: 0, max: 1 }, 0); }
+    else if (o.kind === 'check box') { checkBox(x, y, !!(e && e.checked)); if (o.text) text(TL(o.text), x + 17, y, BLACK, o.font === 1); }
+    else if (o.kind === 'push button') { const on = D.push ? D.push(o.id) : !!(e && e.checked); if (o.bitmaps) blit(o.bitmaps[on ? 1 : 0], x, y); else { frame(x, y, o.frame[2], o.frame[3], BLACK, false); if (on) fill(x, y, o.frame[2], o.frame[3], BLACK); const tw = width(TL(o.text)); text(TL(o.text), x + Math.ceil((o.frame[2] - tw) / 2), y, on ? WHITE : BLACK); } }
+    else if (o.type === 'list' && o.frame[3] > 0 && !F.objects.some(q => q.type === 'popup' && q.list === o.id)) { /* (a popup trigger's list shows only when tapped) */ const L = D.list ? D.list(o.id) : null; frame(x, y, o.frame[2], o.frame[3], BLACK, false); if (L) L.items.slice(L.top || 0, (L.top || 0) + Math.floor(o.frame[3] / 11)).forEach((it, i) => { const on = (L.top || 0) + i === L.sel; if (on) fill(x, y + 11 * i, o.frame[2], 11, BLACK); text(it, x + 1, y + 11 * i, on ? WHITE : BLACK, false, o.frame[2] - 2, true); }); }
+    else if (o.type === 'bitmap') { if (D.bitmap && D.bitmap(o)) blit(o.bitmap, x, y); }
+  }
+  if (D.paint) D.paint(ox, oy);
+  if (PD.pop) popupList({ frame: PD.pop.fr }, PD.pop.items.map(i => i.t), PD.pop.chosen);
+}
+function pdPick(e, v) { e.value = v; e.dispatchEvent(new Event('change', { bubbles: true })); e.dispatchEvent(new Event('input', { bubbles: true })); }
+function pdDown(x, y) {
+  const D = PD.def, F = pdF(), ox = F.frame[0], oy = F.frame[1], inR = (r) => x >= r[0] && x < r[0] + r[2] && y >= r[1] && y < r[1] + r[3];
+  if (PD.pop) { const P = PD.pop; PD.pop = null; if (inR([P.fr[0], P.fr[1], P.fr[2], P.items.length * 11])) P.pick(P.items[Math.floor((y - P.fr[1]) / 11)]); pdAfter(); return; }
+  if (D.down && D.down(x, y, ox, oy)) return pdAfter();
+  for (const o of F.objects) {
+    if (!o.frame || pdHidden(o) || (o.type !== 'control' && o.type !== 'list')) continue;
+    const r = [o.frame[0] + ox, o.frame[1] + oy, o.frame[2], o.frame[3]]; if (o.kind === 'popup trigger') r[2] = Math.max(r[2], 70);
+    if (!inR(r)) continue;
+    const e = D.ctl && D.ctl(o.id);
+    if (o.kind === 'popup trigger') {
+      const lo = F.objects.find(q => q.type === 'popup' && q.control === o.id), L = lo && F.objects.find(q => q.type === 'list' && q.id === lo.list);
+      const items = D.items ? D.items(o.id) : pdItemsOf(e); if (!items.length) return;
+      const cur = D.trig ? D.trig(o.id) : e && e.options[e.selectedIndex] ? e.options[e.selectedIndex].textContent : null;
+      const fr = [(L ? L.frame[0] : o.frame[0]) + ox, (L ? L.frame[1] : o.frame[1]) + oy, Math.max(L ? L.frame[2] : 50, ...items.map(i => width(TL(i.t)) + 4))];
+      fr[1] = Math.min(fr[1], 158 - items.length * 11); fr[0] = Math.min(fr[0], 157 - fr[2]);
+      PD.pop = { fr, items: items.map(i => ({ ...i, t: TL(i.t) })), chosen: Math.max(0, items.findIndex(i => i.t === cur)), pick: (it) => (it.pick ? it.pick() : e && pdPick(e, it.v)) };
+      return pdAfter();
+    }
+    if (o.kind === 'slider' || o.kind === 'feedback slider') { if (e && !e.disabled) { PD.drag = { o, e, x0: o.frame[0] + ox }; pdMove(x); } return; }
+    if (o.kind === 'button') { if (D.press) D.press(o.id); else if (e) e.click(); return pdAfter(); }
+    if (o.kind === 'check box' || o.kind === 'push button') { if (D.toggle) D.toggle(o.id); else if (e) { e.checked = o.kind === 'push button' ? true : !e.checked; e.dispatchEvent(new Event('change', { bubbles: true })); } return pdAfter(); }
+    if (o.type === 'list' && D.listTap) { D.listTap(o.id, Math.floor((y - r[1]) / 11)); return pdAfter(); }
+  }
+}
+function pdMove(x) {
+  const d = PD.drag; if (!d) return; const o = d.o, e = d.e, min = +e.min, max = +e.max;
+  const v = Math.round(min + Math.max(0, Math.min(1, (x - d.x0 - 4) / (o.frame[2] - 9))) * (max - min));
+  e.value = String(v); e.dispatchEvent(new Event('input', { bubbles: true })); e.dispatchEvent(new Event('change', { bubbles: true })); paint();
+}
+function pdAfter() { if (PD.on && PD.root && !PD.root.isConnected) pdClose(); else paint(); }
+// open: the binding's open() opens the page's window (or does nothing and returns false: the page's own way, an alert or a toast)
+function pdOpen(D) {
+  if (PD.on) pdClose();
+  const a = API(), before = document.querySelector('.scrim:last-of-type .win');
+  const r = D.open(a); if (r === false) return false;
+  const win = [...document.querySelectorAll('.scrim .win')].pop();
+  if (!win || win === before) return false; // (nothing opened: the page said why, a toast or an alert)
+  PD.def = D; PD.root = win; PD.on = true; PD.pop = null; PD.drag = null; PD.st = {};
+  const F = pdF(); PD.overlay = F.frame[1] > 2 && F.frame[3] < 140;
+  if (D.init) D.init();
+  de.classList.add('palmform'); if (!PD.overlay) { PS.prevForm = PS.form; PS.form = 'pd'; }
+  formRole(D.title ? D.title() : TL((F.objects.find(o => o.type === 'title') || {}).text || '')); layoutButtons(); paint();
+  return true;
+}
+function pdClose() {
+  if (!PD.on) return; const wasOverlay = PD.overlay; PD.on = false; PD.pop = null; PD.drag = null;
+  if (PD.root && PD.root.isConnected) API().closeModal();
+  PD.root = null; formRole(null); de.classList.remove('palmform');
+  if (!wasOverlay) PS.form = PS.prevForm && !['organize', 'build', 'prefs', 'autoplay', 'battle', 'pd'].includes(PS.prevForm) ? PS.prevForm : 'G';
+  const a = API(); if (a && a.G) { a.renderPanel(); a.draw(); } layoutButtons(); paint();
+}
+function pdCancel() { const D = PD.def; const b = D && D.cancel && D.cancel(); if (b) b.click(); if (PD.on && PD.root && PD.root.isConnected) API().closeModal(); pdClose(); }
+setInterval(() => { if (PD.on && PD.root && !PD.root.isConnected) pdClose(); }, 200);
+const pdBtn = (i) => pdQA('.btns button')[i]; // (the page window's buttons, in order: Cancel then OK, as the Palm's)
+// the bindings
+const PDF = {
+  // Dip Into Savings (tFRM 2000; capture 099): the slider (0-30%) is the page's 5.0.5 window's (rs.dipMax), Cancel, OK
+  dip: { form: 2000, open: (a) => a.openDip(), ctl: (id) => (id === 2001 ? pdQ('input[name=dip]') : id === 2008 ? pdBtn(0) : id === 2007 ? pdBtn(1) : null), cancel: () => pdBtn(0), close: [2008] },
+  // Surrender (tFRM 2700, at the foot): "Who would you like to surrender to?", the popup (the page's list: the players, "No One"), OK, Cancel
+  surrender: { form: 2700, open: (a) => a.openSurrender(), ctl: (id) => (id === 2702 ? pdQ('select[name=to]') : id === 2705 ? pdBtn(0) : id === 2704 ? pdBtn(1) : null), cancel: () => pdBtn(0), close: [2705] },
+  // Send Message (tFRM 2600, at the foot): To Whom, Say What ("Thank You", "Sorry", "%$*^&%!!"), Cancel, OK (rs.cannedChat)
+  chat: { form: 2600, open: (a) => a.openChat(), ctl: (id) => (id === 2602 ? pdQ('select[name=to]') : id === 2604 ? pdQ('select[name=say]') : id === 2608 ? pdBtn(0) : id === 2607 ? pdBtn(1) : null), cancel: () => pdBtn(0), close: [2608] },
+  // Give Money/Metal (tFRM 2500; captures 100, 101): Recipient, the two sliders (rs.giveWindow 'palm': 1000 steps), each one's
+  // amount beside its name and its ends under it (0 and what you have), Cancel, Give
+  give: { form: 2500, open: (a) => a.openGive(), ctl: (id) => { const r = pdQA('input[type=range]'); return id === 2502 ? pdQ('select[name=to]') : id === 2512 ? r[0] : id === 2513 ? r[1] : id === 2511 ? pdBtn(0) : id === 2510 ? pdBtn(1) : null; },
+    text: (id) => { const o = pdQA('output'), ends = pdQA('.giveends span'); return id === 2508 ? (ends[0] || {}).textContent : id === 2509 ? (ends[2] || {}).textContent : null; },
+    paint: (ox, oy) => { const o = pdQA('output'), ends = pdQA('.giveends span');
+      text((o[0] || {}).textContent || '', 52, 45 + oy, BLACK); text((o[1] || {}).textContent || '', 52, 95 + oy, BLACK);
+      for (const [k, y] of [[1, 78], [3, 128]]) { const t = (ends[k] || {}).textContent || ''; text(t, 125 + ox - width(t, true), y + oy, BLACK, true); } },
+    cancel: () => pdBtn(0), close: [2511] },
+};
 
 // ---------- the buttons ----------
 function setForm(f) { PS.form = f; de.classList.toggle('palmmoney', f === '$'); de.classList.toggle('palmhist', f === 'H'); layoutButtons(); paint(); }
@@ -1157,12 +1308,12 @@ function buildScreen() {
   document.addEventListener('keydown', (e) => { if (!PS.alert) return; if (e.key === 'Enter' || e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); closeAlert(e.key === 'Escape' ? PS.alert.buttons.length - 1 : 0); } }, true);
   const fh = document.createElement('div'); fh.className = 'palmformhit';
   const fat = (e) => { const r = main.getBoundingClientRect(); return [Math.floor((e.clientX - r.left) / PS.s), Math.floor((e.clientY - r.top) / PS.s)]; };
-  fh.addEventListener('pointerdown', (e) => { if (FS.on) { e.preventDefault(); findDown(...fat(e)); } else if (PS.form === 'creation') { fh.setPointerCapture(e.pointerId); creationDown(...fat(e)); } else if (PS.form === 'build') buildDown(...fat(e)); else if (PS.form === 'organize') organizeDown(...fat(e)); else if (PS.form === 'prefs') prefsDown(...fat(e)); else if (PS.form === 'battle') battleDown(...fat(e)); else if (PS.form === 'autoplay') { fh.setPointerCapture(e.pointerId); autoPlayDown(...fat(e)); } });
-  fh.addEventListener('pointermove', (e) => { if (PS.form === 'creation' && CR.drag) creationMove(fat(e)[0]); else if (PS.form === 'autoplay' && AP.drag) autoPlayMove(fat(e)[0]); });
-  fh.addEventListener('pointerup', () => { CR.drag = null; AP.drag = null; });
+  fh.addEventListener('pointerdown', (e) => { if (FS.on) { e.preventDefault(); findDown(...fat(e)); } else if (PD.on) { e.preventDefault(); fh.setPointerCapture(e.pointerId); pdDown(...fat(e)); } else if (PS.form === 'creation') { fh.setPointerCapture(e.pointerId); creationDown(...fat(e)); } else if (PS.form === 'build') buildDown(...fat(e)); else if (PS.form === 'organize') organizeDown(...fat(e)); else if (PS.form === 'prefs') prefsDown(...fat(e)); else if (PS.form === 'battle') battleDown(...fat(e)); else if (PS.form === 'autoplay') { fh.setPointerCapture(e.pointerId); autoPlayDown(...fat(e)); } });
+  fh.addEventListener('pointermove', (e) => { if (PS.form === 'creation' && CR.drag) creationMove(fat(e)[0]); else if (PS.form === 'autoplay' && AP.drag) autoPlayMove(fat(e)[0]); else if (PD.on && PD.drag) pdMove(fat(e)[0]); });
+  fh.addEventListener('pointerup', () => { CR.drag = null; AP.drag = null; clearInterval(OF.rep); OF.rep = null; if (PD.drag) { PD.drag = null; pdAfter(); } });
   main.append(fh);
   // (a Palm form is a dialog: its name for screen readers and the tests; Escape cancels it, as its Cancel or Quit)
-  document.addEventListener('keydown', (e) => { if (e.key !== 'Escape' || PS.alert || PM.open) return; if (FS.on) { e.preventDefault(); closeFind(); } else if (PS.form === 'build') { e.preventDefault(); closeBuild(); } else if (PS.form === 'organize') { e.preventDefault(); closeOrganize(); } else if (PS.form === 'prefs') { e.preventDefault(); const C = pfControls(); if (C && C[3214]) C[3214].click(); closePrefs(); } else if (PS.form === 'autoplay') { e.preventDefault(); closeAutoPlay(); } else if (PS.form === 'battle') { e.preventDefault(); if (!BT.over) battleDown(0, 0); else closeBattle(false); } else if (PS.form === 'creation' && CR.f) { e.preventDefault(); const a = API(); closeCreation(); a.closeModal(); } });
+  document.addEventListener('keydown', (e) => { if (e.key !== 'Escape' || PS.alert || PM.open) return; if (FS.on) { e.preventDefault(); closeFind(); } else if (PD.on) { e.preventDefault(); if (PD.pop) { PD.pop = null; paint(); } else pdCancel(); } else if (PS.form === 'build') { e.preventDefault(); closeBuild(); } else if (PS.form === 'organize') { e.preventDefault(); closeOrganize(); } else if (PS.form === 'prefs') { e.preventDefault(); const C = pfControls(); if (C && C[3214]) C[3214].click(); closePrefs(); } else if (PS.form === 'autoplay') { e.preventDefault(); closeAutoPlay(); } else if (PS.form === 'battle') { e.preventDefault(); if (!BT.over) battleDown(0, 0); else closeBattle(false); } else if (PS.form === 'creation' && CR.f) { e.preventDefault(); const a = API(); closeCreation(); a.closeModal(); } });
   const hh = document.createElement('div'); hh.className = 'palmhisthit';
   hh.addEventListener('click', (e) => { const r = main.getBoundingClientRect(); historyTap(Math.floor((e.clientX - r.left) / PS.s), Math.floor((e.clientY - r.top) / PS.s)); });
   main.append(hh);
@@ -1338,9 +1489,11 @@ function drawFind() {
   }
 }
 function findGo() {
-  const a = API(), G = a.G, UI = a.UI, t = FS.inp ? FS.inp.value.trim().toLowerCase() : ''; closeFind();
+  // FUN_00070516 / FUN_000705ca: both lowercased, StrStr: the first star in the list whose name has the words anywhere; none: the
+  // form closes (with sndError there)
+  const a = API(), G = a.G, UI = a.UI, t = FS.inp ? FS.inp.value.toLowerCase() : ''; closeFind();
   if (!t || !G) return;
-  const st = G.stars.find(x => x.name.toLowerCase().startsWith(t)) || G.stars.find(x => x.name.toLowerCase().includes(t)); if (!st) return;
+  const st = G.stars.find(x => x.name.toLowerCase().includes(t)); if (!st) return;
   UI.sel = st.id; UI.selFleet = null; centerOnStar(a, G, UI); a.renderPanel(); a.draw();
 }
 function findDown(x, y) {
@@ -1379,8 +1532,8 @@ T.menuLayout = {
     [tl('Cancel Fleet Trip'), cmd((a, G) => { const f = a.curFleet(); if (f && (f.dest != null || (f.path && f.path.length))) { window.HO.cancelMove(G, f); a.draw(); a.renderPanel(); a.save(); } })], '-',
     [tl('Scrap Ship Types…'), cmd((a) => a.openScrapTypes())], '-', [tl('Review Battle…'), cmd((a) => a.openBattleList()), null, null, null, 'R']],
   Galaxy: [[tl('List All Explored Stars…'), cmd((a) => a.openStarList()), null, null, null, 'L'], [evacuateLabel, cmd((a, G, UI) => { if (UI.sel != null && a.evacuateHere(G.stars[UI.sel])) a.evacuateClick(UI.sel); }), null, null, null, 'E'], '-',
-    [tl('Dip Into Savings…'), cmd((a) => a.openDip())], '-',
-    [tl('Give Money/Metal To…'), cmd((a) => a.openGive())], [tl('Send Msg To…'), cmd((a) => a.openChat())], [tl('Surrender To…'), cmd((a) => a.openSurrender())], '-',
+    [tl('Dip Into Savings…'), cmd((a) => pdOpen(PDF.dip))], '-',
+    [tl('Give Money/Metal To…'), cmd(() => pdOpen(PDF.give))], [tl('Send Msg To…'), cmd(() => pdOpen(PDF.chat))], [tl('Surrender To…'), cmd(() => pdOpen(PDF.surrender))], '-',
     [tl('AutoPlay…'), cmd(() => openPalmAutoPlay()), null, null, null, 'A'], [tl('Play One Turn For Me'), cmd((a) => a.playOneTurn()), null, null, null, 'U'], '-',
     [tl('Armageddon…'), cmd((a) => a.toggleArmageddon())]],
   Map: [[tl('Zoom In'), () => zoomStep(1), null, null, null, '+'], [tl('Zoom Out'), () => zoomStep(-1), null, null, null, '-'], '-',

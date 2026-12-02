@@ -54,7 +54,7 @@ but the map is one 160 x 160 picture drawn pixel by pixel (no smoothing); the ma
 | 7c | Preferences (3200) | **done** (capture 092: every pixel) | below |
 | 7d | Auto Play (1700) | **done** (captures 103, 104: 2 pixels apart) | below |
 | 7e | The battle screen (tFRM 2100) | **done** (video001: the boxes and buttons on its pixels) | below |
-| 7f | The rest (the remaining menu windows) | open: the page's windows | |
+| 7f | The rest (the remaining menu windows): Dip, Give, Send Message, Surrender done | in progress | Dip 0 px from 099; Give 100 |
 
 ### 1. Galaxy form: what is built and from where
 
@@ -76,9 +76,13 @@ but the map is one 160 x 160 picture drawn pixel by pixel (no smoothing); the ma
   round white frame, its words at (4, 147): `FUN_0004b30c` / `FUN_0004b70c` "one %s (%ld/%ld) %s", "%ld %s (%ld/%ld) %ss" of the most
   costly design (its Weapons/Shields and kind), " +%ld" the others; none "No Ships" / "No Satellites", bold, centred at (4, 141)
   (`FUN_0003c4ca`). A tap on a dot picks the fleet. Which strip: a star picked shows the star, a fleet picked the ships.
-- **Not yet as the original**: the strip's production bar beside a colony's name (`FUN_0003b3ae`, the name then at x 14); others'
-  fleets in the ships strip (the original also lists a player's whose record +9 is set: not traced); a fleet's own name (Palm players
-  can name fleets; the remake has no Palm way to); the income shown is the remake's projected figure (the colony record +6 not traced).
+- **Not yet as the original**: the strip's production bar beside a colony's name (`FUN_0003b3ae`, the name then at x 14); a fleet's
+  own name (Palm players can name fleets; the remake has no Palm way to); the income shown is the remake's projected figure: the
+  colony's +6 is the last turn's, stored in FUN_00054d94 by the same formula as js/rules-301.js (trunc(pop x mult / 76) - trunc(7500 +
+  pop x (100 + H / 40) / 10000)), so it differs only when the people have changed since.
+- Traced: others' fleets. The record +9 is a byte in the viewer's own map-view record (FUN_0002cfa2); set, every player's fleets at the
+  star are listed (FUN_0003c004, FUN_0003ba76), but nothing sets it (only cleared, FUN_00044d76, and saved and loaded): only your own
+  are listed, as here.
 
 ### 2. The map's stars
 
@@ -93,7 +97,7 @@ three; an icon a design, 9 apart, in the owner's colour), and the icons FUN_0001
 centre pixel for a fleet under orders or an empty colony ship. The Palm's inversion is the palette index XOR 0xFF (capture 109's cross).
 Calibrated on capture 012 (Hadar's box at 66, 75 from its name; the colony-ship marker and, on 016, its white selection frame exactly).
 The page's dot hit test now prefers a dot right under the pointer before its slop (the markers are 8 apart; a finger's 8 took the next).
-Not yet: others' fleets at a star (the original shows a player's whose record +9 is set), an evacuating colony's underline, the colours
+Not yet: an evacuating colony's underline, the colours
 of the zoomed-out dots beyond the captures' (grey #555555 unexplored, white explored, the owner's colour), fleets in flight and routes
 (still the page's), the map's frame with the strip off.
 
@@ -141,8 +145,10 @@ message, down a newer; the keyboard's arrows too. The $ form's scroll bar is dra
 history (G.palmHist, saved with the game); with Jump To History on (Preferences), the turn opens H at its year's header. The page's
 report cards are not shown on the Palm screen. The remake's messages are recognised by their English template (js/data.js reports,
 report n = message 999 + n), so the buttons need the English text.
-Not yet: the Research button only when four radical projects are ready (FUN_00041a6a); Go See's exact rule (FUN_000419e2's ranges of
-message numbers that show it without a star); Go See's Auto-Zoom (12); how many messages the Palm keeps (all, here); the tap on the
+Traced and done: button 2207 (FUN_0004070c) for message 1126 is Research only with a full hand (FUN_00041a6a: 4 of the 20 radical
+bits, player +0x1e0), else hidden; otherwise Go See when the message names a star (FUN_000290ea) or its number is one of FUN_000419e2's
+(1000-1002, 1011, 1036-1038, 1075, 1078, 1086-1099, 1113, 1126, 1159; one of those without a star does nothing here).
+Not yet: Go See's Auto-Zoom (12); how many messages the Palm keeps (all, here); the tap on the
 picture (it presses the first button: FUN_00040aee).
 
 ### 5. Creation
@@ -154,8 +160,12 @@ the title tab and rule, popup triggers (the arrow at +3, +4, the words at +16), 
 bitmaps (Tbmp 13351, 13350: `SLIDER` in screen.js), round-framed buttons, the name's dotted line (a real input laid over it), the shape's
 30 x 30 picture (3201-3207) at (2, 29). IQ is the slider + 50 written at (96, 76) (FUN_000384e0). The Palm rules now start the page's form
 at the Palm's own defaults (rs.newGameDefaults: 4 computers, Circle, size 20, density 10, IQ 70, 10 years; FUN_0002b274).
-Not yet: the rank's limits (FUN_000384e0's IQ cap, the Bad Guys list 1 to the rank's limit: capture 202 offers 1-4; the remake has no
-Palm ranks' locks); the Best Buddies check box (the captures don't show it); the Edit menu (MBAR 1300); the Graffiti state indicator.
+Traced, not applied (the remake keeps no rank locks in any ruleset: Jake's call): the rank record (RANK 1000, 25 of 114 bytes). IQ (the
+slider + 50) is taken only up to +0x2e (FUN_000384e0, FUN_0003825a); the Bad Guys list runs 1 to +0x2b (FUN_00038e72): ranks 1-2 IQ 100
+and 4; 3-6 125, 4; 7-8 150, 4; 9-10 150, 5; 11-12 175, 5; 13-15 175, 6; 16 200, 6; 17-19 200, 7; 20-25 200, 8 (capture 202 offers 1-4).
+The rest, matched to each rank's words: +0x2d most years per turn (10; 20 from rank 5, 30 from 10, 50 from 15), +0x2a the lowest home
+system offered (4 down to 1), +0x2c the computers' home-system list's length, +0x30 the number of shapes, +0x31 Best Buddies (rank 22).
+Not yet: the Best Buddies check box (the captures don't show it); the Edit menu (MBAR 1300); the Graffiti state indicator.
 
 ### 6b. Alerts
 
@@ -178,7 +188,10 @@ as the first ship's cost : each one's, metal, Cost and Reserves for the count; t
 Max (as many as the money, metal and the debt floor allow), Cancel, Build (the count, as many as can be paid for), the count's arrows.
 The rules are the page's own (designLimits, designCost, findOrCreateDesign, buildShips, borrowLimit, yardLeft, rs.maxDesigns).
 The Palm forms are dialogs now (role, name; Escape cancels them); real-play taps the form's Build.
-Not yet: the name field's editing (the type's name is shown, not editable); the help "i" (the Tips, form 2000 + help string 2002);
+The name field (1823) is a real input laid over it (16 characters): FUN_00043754 reads it only at Build, for a new type with a count
+over 0: the first 16 characters, those below 32 taken out (signed, so 0x80-0xFF too: FUN_0002a556), trailing spaces and tabs trimmed
+(FUN_0002a5a4); it names the type when not empty and not the made-up name. Edits for a type already made are ignored, as there.
+Not yet: the help "i" (the Tips, form 2000 + help string 2002);
 Dev/Pro's exact meaning for a type already built (shown as the next ship's); the list's order as the program keeps it.
 
 ### 7b. Organize Fleets
@@ -194,7 +207,12 @@ with no orders); Split and Group All (5.0.5's, FUN_00079ea8 and FUN_00079a18, as
 Measured: the popup triggers' labels are 1 left of Creation's (x + 15, not 16); the check box is 8 x 8 at (149, 85).
 The Palm forms' way out (Build's Cancel, Organize's Done) is also a real button laid over the drawn one, for the keyboard, screen
 readers and real-play; a tap there is the form's own.
-Not yet: what the "ships ◀ N" counter (2345-2347) does (drawn as the captures show it: the pile's count, ◀ only); the Delayed Arrival
+The "ships" counter (field 2328, label 2345, arrows 2346 ▶ and 2347 ◀): picking a pile sets the count and its most to the pile's ships
+(FUN_0007937a); the arrows step it 1 + the repeats while held, within 0 and the most (FUN_000782fc); at 0 only ▶ shows and no big arrow,
+at the most ◀ only (the captures), between both; no pile or both popups on one fleet: none (FUN_00078724). The big arrow moves that many
+(FUN_000790ea, FUN_0004af48(src, dst, slot, count): nothing when over the pile; Colony Ships' colonists min(10 x count, the fleet's));
+after it both lists are deselected and the counter hidden (FUN_00079204). Typing a count into the field: not here (arrows only).
+Not yet: the Delayed Arrival
 check mark's pixels (no capture shows it checked); more than three piles in a list (no scrolling); the help "i".
 
 ### 7c. Preferences
@@ -206,7 +224,10 @@ Fleets' Delayed Arrival uses them now), Sound, Cancel, OK. What they do is the p
 unseen and worked by the form: a box ticks its check box, the list sets its select, Cancel and OK press its buttons. The page window's
 "Remake options" (modern conveniences, the pointer's explanations, temperatures) are a card beside the screen, or under it, or folded
 at the window's foot when there is no room.
-Not yet: Disable Auto-Off (3212) and the field 3213 are in the form but not on capture 092, so not drawn (what hides them is not traced).
+Traced: Disable Auto-Off (3212) is hidden at the form's start (FUN_00070938) and never shown. The field 3213 (FUN_00070a86) takes the
+controls' place only in demo mode (app vtable +0xd0, or from form 1400 with game +0x4a): a 135 x 90 framed box at (10, 40), bold, tSTL
+1001 item 27 ("You are in DEMO mode. To activate this feature, you need to register your copy…"). The remake has no demo mode: neither
+is drawn.
 
 ### 7d. Auto Play
 
@@ -215,10 +236,13 @@ captures 103 (off: only the Auto Play box, Cancel, OK) and 104 (on: all of it; 2
 buttons (a 12 x 12 square, filled when chosen), the two sliders (0-100, rs.autoPlayRange; "Friendly" at the left, "Dig in" at the
 right), "Turn Off When Something Interesting Happens: battles, colonizations, tech level changes, etc." in its four lines. What they do
 is the page's 5.0.5 Auto Play window (rs.autoPlayWindow '505'), opened unseen and worked by the form; its "Click through messages
-every" has no place on the Palm's form and keeps its value (what the Palm does with the messages while it plays is not traced).
+every" has no place on the Palm's form and keeps its value (traced: FUN_0002d078 counts idle events, EvtGetEvent's timeout 70 ticks; at 10 the computer plans your turn with your sliders, at 20
+it ends it, each at least 2 seconds; the messages are not shown while it plays; with "Turn Off When…" and anything flagged this turn
+(player +0xa0 & 0xff) it turns off, and with Jump To History opens the History, form 2200).
 Measured on the way: a modal form's title is centred with the half pixel to the right (Math.ceil: 103, 104, 019, 050); a slider's
 thumb is white between its edges on every row (104).
-Not yet: the field 1714 (not on the captures); the "i" help.
+The field 1714 (FUN_00071260): as Preferences' 3213, only in demo mode (check box 1702 hidden then): not drawn here.
+Not yet: the "i" help.
 
 ### 6c. Find A Star
 
@@ -228,8 +252,9 @@ under the round corners, the insertion point (it blinks on the Palm; drawn stead
 "Find:" bold, the 12-character field with Palm OS's dotted underline (every other pixel at the field's foot; the grey (143, 143, 143)
 as the captures show it, not from the palette), OK bold, Cancel. The field is a real input laid over it, its words drawn in the
 Palm's font. Enter is OK, Escape Cancel.
-Not yet: what OK does in the program (not traced: here the first star whose name begins with the words, or has them, is selected and
-centred, as the page's box did; no capture shows the result).
+OK (FUN_00070516, FUN_000705ca): the words and each name lowercased (StrToLower), then StrStr: the first star in the list whose name
+has them anywhere becomes the selected star and is centred (FUN_0003d3f2); none: the form closes (sndError there; no sound here).
+Not yet: the Auto-Zoom preference (+0x36d, LIKELY) setting the zoom to 12 on a find.
 
 ### 7e. The battle screen
 
@@ -247,11 +272,24 @@ FUN_00031d5c and the battle engine's FUN_0002144e, and measured on video001 mapp
 - the end: the box with 9036 (won) or 9037 (lost) and tSTL 6001.54-59's words (you or your best buddy; won, lost, lost in the first
   round) on video001's pixels; Info and OK (white, round corners 2, 1: on the video's pixels); Info goes result, words, names;
   OK closes. A tap while it plays goes straight to the end, as FUN_00031c8c's pen check.
-Not yet: the off-screen shot's ends ((80, 0) or (80, 140): the shot is drawn to the scrolled place); a planet's hatch for its people
-(not fully read; drawn as a ship's: dead when the people are); the waits are the code's ticks at 100 a second (LIKELY).
+A shot's ends (FUN_000314ec): the group's y less the scroll; above the window (80, 0), below it (80, 140), else (66 or 90, y + 13);
+both ends above or both below: no line. A planet's hatch (FUN_00030768): 0% with the people as the count, so FUN_00030a80 hatches all
+of it once they are 0, else none. The waits (FUN_00031982, vtable +0xbc) busy-wait on TimGetTicks to n + 5: 80, 25 and 5 ticks;
+taken at 100 a second (LIKELY: a device's rate, not in the code).
+
+### 7f. The other menu windows, drawn from their tFRM
+
+`pdPaint` / `pdDown` / `pdOpen` and the bindings `PDF`: one engine draws a form from its tFRM as Palm OS draws its objects (labels in
+their font, fields, buttons, popup triggers with the arrow at x + 3 and the words at x + 15, sliders, push buttons, check boxes, lists,
+bitmaps; a popup trigger's list only when tapped) over the page's own window for that command, opened unseen. Each binding names which
+of the page window's controls each object works, so the rules stay the page's. A form at the screen's foot is drawn over the galaxy.
+Escape closes an open popup list, then the form (Cancel).
+- Dip Into Savings (tFRM 2000): capture 099, 0 pixels apart. The slider is the page's 5.0.5 window's (0-30%).
+- Give Money/Metal (tFRM 2500): capture 100, apart only where the game differs (the recipient, the amounts). The amounts beside
+  "Money:" and "Metal:" at x 52 (measured), each slider's ends under it (0 left, what you have right, bold).
+- Send Message (tFRM 2600) and Surrender (tFRM 2700): at the screen's foot; no capture, drawn from the tFRM alone.
 
 ## Next
 
-The remaining windows still the page's (7f): Enemies and Allies (3100), Rank History (2800), List All (3600), Give (2500), Send
-Message (2600), Surrender (2700), Scrap Ship Types (2400), Radical Research (3000), Dip Into Savings (2000), Game Over (3400),
-Congratulation (2900), New Game Wizard (4000).
+The remaining windows still the page's (7f): Enemies and Allies (3100), Rank History (2800), List All (3600), Scrap Ship Types
+(2400), Radical Research (3000), Game Over (3400), Congratulation (2900), New Game Wizard (4000).
