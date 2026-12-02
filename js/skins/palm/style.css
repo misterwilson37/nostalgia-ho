@@ -39,3 +39,8 @@ html.palmscr #msg { z-index: 6; }
 html.palmscr #msg .mbtns { margin-bottom: 16px; }
 /* grown (modern conveniences): the screen fills the window under the menu bar */
 html.palmscr.palmgrow #main { margin: 0; }
+/* The Palm's menus (js/skins/palm/screen.js): the top bar's Menu button opens them inside the screen; the page's own menus give way */
+.palmmenu, .palmmenuhit { display: none; }
+html.palmscr #menubar .menu:has(.mbtn:not(.logo)) { display: none; }
+html.palmscr #menubar .palmmenu { display: inline-block; }
+html.palmscr.palmmenuopen .palmmenuhit { display: block; position: absolute; inset: 0; z-index: 7; }

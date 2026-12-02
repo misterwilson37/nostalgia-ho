@@ -142,9 +142,10 @@ const CP = { 0x20AC: 0x80, 0x201A: 0x82, 0x192: 0x83, 0x201E: 0x84, 0x2026: 0x85
 const fontOf = (bold) => window.PALMFONTS[bold ? 'bold' : 'std'];
 const glyph = (f, ch) => { const u = ch.codePointAt(0), c = u < 256 ? u : CP[u]; return (c != null && f.g[c]) || f.g.m; };
 function width(s, bold) { const f = fontOf(bold); let w = 0; for (const ch of s) w += glyph(f, ch)[1]; return w; }
-function text(s, x, y, c, bold, maxW) {
+// (maxW: cut to that width, with the ellipsis as WinDrawTruncChars does; plain: without, as FntCharsInWidth does, FUN_0003e41e's cells)
+function text(s, x, y, c, bold, maxW, plain) {
   if (!s) return 0;
-  if (maxW != null) s = cut(s, maxW, bold);
+  if (maxW != null) s = plain ? cutPlain(s, maxW, bold) : cut(s, maxW, bold);
   const f = fontOf(bold); let pen = x;
   for (const ch of s) {
     const g = glyph(f, ch), off = g[0], cols = g[2];
@@ -154,6 +155,7 @@ function text(s, x, y, c, bold, maxW) {
   return pen - x;
 }
 // WinDrawTruncChars: as many letters as fit, a cut word ending in the ellipsis (chrEllipsis, 0x85)
+function cutPlain(s, w, bold) { while (s.length && width(s, bold) > w) s = s.slice(0, -1); return s; }
 function cut(s, w, bold) { if (width(s, bold) <= w) return s; while (s.length && width(s + '\u2026', bold) > w) s = s.slice(0, -1); return s + '\u2026'; }
 
 // ---------- the form ----------
@@ -205,12 +207,12 @@ function stripPlanet(G, ME, sid) {
     const src = mine ? s : k;
     if (mine) {
       const pop = H.popNum(G, s.pop), S = H.rules(G).shortMoney;
-      text(pop < 1e6 || !S ? a.fmt(pop) : S.fn(pop, false), 4, 147 + DY, BLACK, false, 50);
-      text(a.panelFig('planetIncome', H.planetIncome(G, p, s), true), 54, 135 + DY, BLACK, false, 50);
+      text(pop < 1e6 || !S ? a.fmt(pop) : S.fn(pop, false), 4, 147 + DY, BLACK, false, 50, true);
+      text(a.panelFig('planetIncome', H.planetIncome(G, p, s), true), 54, 135 + DY, BLACK, false, 50, true);
     }
-    text(a.degF(72 + (src.t - p.homeT)), 108, 135 + DY, BLACK, false, 50);
-    text(H.gravText(G, src.g, p.homeG), 108, 147 + DY, BLACK, false, 50);
-    text(src.metal >= 1 ? a.panelFig('planetMetal', src.metal, false) : TL('no metal'), 54, 147 + DY, BLACK, false, 50);
+    text(a.degF(72 + (src.t - p.homeT)), 108, 135 + DY, BLACK, false, 50, true);
+    text(H.gravText(G, src.g, p.homeG), 108, 147 + DY, BLACK, false, 50, true);
+    text(src.metal >= 1 ? a.panelFig('planetMetal', src.metal, false) : TL('no metal'), 54, 147 + DY, BLACK, false, 50, true);
     nameW = 54 - (mine ? 8 : 0);
   }
   text(s.name, 4, 135 + DY, BLACK, true, nameW);
@@ -225,7 +227,7 @@ function stripFleets(G, ME, sid, sat) {
     if (f.id === UI.selFleet) {
       frame(x, 137 + DY, 9, 9, WHITE, true);
       dot(x + 1, 138 + DY, 7, col);
-      text(fleetWords(G, f), 4, 147 + DY, BLACK, false, MW() - 4);
+      text(fleetWords(G, f), 4, 147 + DY, BLACK, false, MW() - 4, true);
     } else dot(x, 137 + DY, 9, col);
   });
 }
@@ -252,6 +254,7 @@ function paint() {
   }
   for (const [id, l, x0, y0] of BUTTONS) pushButton(l, ...at(id, x0, y0), (id === 1405 && PS.form === 'G') || (id === 1403 && PS.form === '$') || (id === 1407 && PS.strip));
   year(G.year);
+  drawMenus();
   fbCtx.putImageData(img, 0, 0);
 }
 
@@ -307,9 +310,233 @@ function layoutButtons() {
   }
 }
 
+
+// ---------- the map's stars (FUN_0003ad58, FUN_000128e8, FUN_000137ac) ----------
+// Each star in a box (FUN_0003ad58): at zoom 6 and 12 a 20 x 20 box, at 3 a 7 x 7 square. Here the box is centred on the page's own star
+// position (the Palm's is its position less (20 - zoom) / 2, centred 6 on at zoom 12: the same picture, and the page's clicks stay
+// right). In the box (FUN_000128e8): the selected star's ring (3101) at -11, -10, first; the planet (FUN_000144b4; 2201-2207 in a box
+// under 26) or 3000 / 2706 / 2708 at the box; a star going nova 2712-2714 32 x 32 at -6 (-5 under 71), -5; another player's hat
+// (2918 + hat, +9 for the other sex) at -2, -4, then the halo (3400 / 3401) at 0, -4 for an ally; your hat (2901-2908) at 0, -2; above
+// zoom 8 the name, white, in boldFont for the selected star (cut to nine letters and the ellipsis) else stdFont, centred, 25 below the
+// box's top. At zoom 3: a 7 x 7 dot (corner 4), grey #555555 unexplored, white explored, the owner's colour for a colony with, by
+// inverting (the Palm's inversion is the palette index XOR 0xFF), a cross on yours and a line across on another's; the selected one
+// in a round frame 11 x 11 #66FF99 (capture 109).
+// The fleets (FUN_000137ac, above zoom 4): your fleets at the star, one marker under another 8 apart (four at most but at the selected
+// star, then "..." three dots at the box's right, 9 below it), from the box's right less an inset for the planet's size (FUN_000137ac:
+// 1 to 7 by its gravity over your home's) plus zoom / 2, 2 above the box; satellites (three at most) from its left plus the inset less
+// zoom / 2, 1 above. A marker (FUN_00013e00): an icon a design in the fleet, 9 apart (FUN_00014156: scout, dreadnought, fighter,
+// tanker, colony ship, satellite, biological, FUN_00014a5c ... FUN_00015aee, pixel lists read from the 68k code), in the owner's colour,
+// pointing right for yours; outline only for a rusty design (its Weapons 3 or more below its owner's); no centre pixel for a fleet
+// under orders or an empty colony ship. The selected fleet of yours in a round white frame. (Others' fleets: not drawn yet.)
+const ICONS = {"scout":{"L11":"3,2;4,1;4,2;4,3;5,0;5,1;5,2;5,3;5,4","L10":"3,2;4,1;4,2;4,3;5,0;5,1;5,3;5,4","L01":"3,2;4,1;4,3;5,0;5,2;5,4","L00":"3,2;4,1;4,3;5,0;5,4","R11":"2,0;2,1;2,2;2,3;2,4;3,1;3,2;3,3;4,2","R10":"2,0;2,1;2,3;2,4;3,1;3,2;3,3;4,2","R01":"2,0;2,2;2,4;3,1;3,3;4,2","R00":"2,0;2,4;3,1;3,3;4,2"},"dread":{"L11":"1,2;2,1;2,2;2,3;3,0;3,1;3,2;3,3;3,4;4,0;4,1;4,2;4,3;4,4;5,0;5,1;5,2;5,3;5,4","L10":"1,2;2,1;2,2;2,3;3,0;3,1;3,2;3,3;3,4;4,0;4,1;4,3;4,4;5,0;5,1;5,3;5,4","L01":"1,2;2,1;2,3;3,0;3,4;4,0;4,2;4,4;5,0;5,2;5,4","L00":"1,2;2,1;2,3;3,0;3,4;4,0;4,4;5,0;5,4","R11":"2,0;2,1;2,2;2,3;2,4;3,0;3,1;3,2;3,3;3,4;4,0;4,1;4,2;4,3;4,4;5,1;5,2;5,3;6,2","R10":"2,0;2,1;2,3;2,4;3,0;3,1;3,3;3,4;4,0;4,1;4,2;4,3;4,4;5,1;5,2;5,3;6,2","R01":"2,0;2,2;2,4;3,0;3,2;3,4;4,0;4,4;5,1;5,3;6,2","R00":"2,0;2,4;3,0;3,4;4,0;4,4;5,1;5,3;6,2"},"fighter":{"L11":"2,2;3,1;3,2;3,3;4,0;4,1;4,2;4,3;4,4;5,0;5,1;5,2;5,3;5,4","L10":"2,2;3,1;3,2;3,3;4,0;4,1;4,2;4,3;4,4;5,0;5,1;5,3;5,4","L01":"2,2;3,1;3,3;4,0;4,2;4,4;5,0;5,2;5,4","L00":"2,2;3,1;3,3;4,0;4,4;5,0;5,4","R11":"2,0;2,1;2,2;2,3;2,4;3,0;3,1;3,2;3,3;3,4;4,1;4,2;4,3;5,2","R10":"2,0;2,1;2,3;2,4;3,0;3,1;3,2;3,3;3,4;4,1;4,2;4,3;5,2","R01":"2,0;2,2;2,4;3,0;3,2;3,4;4,1;4,3;5,2","R00":"2,0;2,4;3,0;3,4;4,1;4,3;5,2"},"tanker":{"L11":"0,2;1,1;1,2;1,3;2,1;2,2;2,3;3,2;4,2;5,1;5,2;5,3;6,1;6,2;6,3","L10":"0,2;1,1;1,2;1,3;2,1;2,2;2,3;3,2;4,2;5,1;5,3;6,1;6,3","L01":"0,2;1,1;1,3;2,1;2,3;5,1;5,2;5,3;6,1;6,2;6,3","L00":"0,2;1,1;1,3;2,1;2,3;5,1;5,3;6,1;6,3","R11":"0,1;0,2;0,3;1,1;1,2;1,3;2,2;3,2;4,1;4,2;4,3;5,1;5,2;5,3;6,2","R10":"0,1;0,3;1,1;1,3;2,2;3,2;4,1;4,2;4,3;5,1;5,2;5,3;6,2","R01":"0,1;0,2;0,3;1,1;1,2;1,3;4,1;4,3;5,1;5,3;6,2","R00":"0,1;0,3;1,1;1,3;4,1;4,3;5,1;5,3;6,2"},"colony":{"L11":"0,2;1,1;1,2;1,3;2,1;2,2;2,3;3,1;3,2;3,3;4,2;5,1;5,2;5,3;6,1;6,2;6,3;7,1;7,2;7,3","L10":"0,2;1,1;1,2;1,3;2,1;2,2;2,3;3,1;3,2;3,3;4,2;5,1;5,2;5,3;6,1;6,3;7,1;7,3","L01":"0,2;1,1;1,3;2,1;2,3;3,1;3,3;5,1;5,3;6,1;6,2;6,3;7,1;7,2;7,3","L00":"0,2;1,1;1,3;2,1;2,3;3,1;3,3;5,1;5,3;6,1;6,3;7,1;7,3","R11":"0,1;0,2;0,3;1,1;1,2;1,3;2,1;2,2;2,3;3,2;4,1;4,2;4,3;5,1;5,2;5,3;6,1;6,2;6,3;7,2","R10":"0,1;0,3;1,1;1,3;2,1;2,2;2,3;3,2;4,1;4,2;4,3;5,1;5,2;5,3;6,1;6,2;6,3;7,2","R01":"0,1;0,2;0,3;1,1;1,2;1,3;2,1;2,3;4,1;4,3;5,1;5,3;6,1;6,3;7,2","R00":"0,1;0,3;1,1;1,3;2,1;2,3;4,1;4,3;5,1;5,3;6,1;6,3;7,2"},"satellite":{"L11":"-3,2;-3,3;-2,2;-2,3;-1,0;-1,1;-1,2;-1,3;-1,4;0,1;0,2;1,1;1,2","L10":"-3,2;-3,3;-2,2;-2,3;-1,0;-1,1;-1,2;-1,3;-1,4;0,1;0,2;1,1;1,2","L01":"-3,2;-3,3;-2,2;-2,3;-1,0;-1,1;-1,3;-1,4;0,1;0,2;1,1;1,2","L00":"-3,2;-3,3;-2,2;-2,3;-1,0;-1,1;-1,3;-1,4;0,1;0,2;1,1;1,2","R11":"-3,2;-2,2;-1,0;-1,1;-1,2;-1,3;-1,4;0,2;1,2","R10":"-3,2;-2,2;-1,0;-1,1;-1,2;-1,3;-1,4;0,2;1,2","R01":"-3,2;-2,2;-1,0;-1,1;-1,3;-1,4;0,2;1,2","R00":"-3,2;-2,2;-1,0;-1,1;-1,3;-1,4;0,2;1,2"},"bio":{"L11":"1,1;2,0;2,1;2,2;3,1;4,1;5,0;5,1;5,2","L10":"1,1;2,0;2,1;2,2;3,1;4,1;5,0;5,2","L01":"1,1;2,0;2,2;5,0;5,1;5,2","L00":"1,1;2,0;2,2;5,0;5,2","R11":"1,0;1,1;1,2;2,1;3,1;4,0;4,1;4,2;5,1","R10":"1,0;1,2;2,1;3,1;4,0;4,1;4,2;5,1","R01":"1,0;1,1;1,2;4,0;4,2;5,1","R00":"1,0;1,2;4,0;4,2;5,1"}};
+const KIND = { scout: 'scout', dread: 'dread', fighter: 'fighter', tanker: 'tanker', colony: 'colony', satellite: 'satellite', bio: 'bio' };
+const css = (c) => `rgb(${c[0]},${c[1]},${c[2]})`;
+const RING = PAL[0x42];
+const zoomOf = (v) => Math.round(v.s / 2); // (the Palm's zoom: 3, 6, 12)
+function cxPx(cx, x, y, c) { cx.fillStyle = css(c); cx.fillRect(x, y, 1, 1); }
+function cxText(cx, str, x, y, c, bold) {
+  const f = fontOf(bold); let pen = x; cx.fillStyle = css(c);
+  for (const ch of str) { const g = glyph(f, ch), off = g[0], cols = g[2];
+    for (let r = 0; r < f.height; r++) { const b = g[3 + r]; if (b) for (let i = 0; i < cols; i++) if ((b >> (cols - 1 - i)) & 1) cx.fillRect(pen + off + i, y + r, 1, 1); }
+    pen += g[1]; }
+}
+function cxImg(cx, IMG, n, x, y) { const im = IMG['palm:l' + n] || IMG['palm:b' + n]; if (im && im.width) cx.drawImage(im, x, y); }
+const invert = (c) => PAL[(PAL.findIndex(q => q[0] === c[0] && q[1] === c[1] && q[2] === c[2]) ^ 0xFF) & 0xFF];
+function gravInset(G, p, k) { // FUN_000137ac
+  const r = k && k.explored && k.g != null ? Math.trunc(Math.round(k.g * 100) * 100 / Math.max(1, Math.round(p.homeG * 100))) : 0;
+  return r < 40 ? 7 : r < 51 ? 6 : r < 76 ? 5 : r < 126 ? 4 : r < 201 ? 3 : r < 251 ? 2 : 1;
+}
+function drawStarPalm(cx, o) {
+  const { s, x, y, look, sel, IMG, view, G, ME } = o, z = zoomOf(view), p = G.players[ME], H = window.HO, k = H.know(G, p, s.id);
+  cx.imageSmoothingEnabled = false;
+  const mine = s.owner === ME, other = !mine && k.explored && k.owner >= 0 && k.owner !== ME;
+  if (z < 5) {
+    const X = Math.round(x) - 3, Y = Math.round(y) - 3;
+    if (sel) { cx.save(); cx.translate(0, 0); const fr = (dx, dy) => cxPx(cx, X + dx, Y + dy, RING); for (let i = 2; i <= 6; i++) { fr(i - 1, -2); fr(i - 1, 8); fr(-2, i - 1); fr(8, i - 1); } fr(0, -1); fr(-1, 0); fr(6, -1); fr(7, 0); fr(-1, 6); fr(0, 7); fr(7, 6); fr(6, 7); cx.restore(); }
+    const col = (s.nova || 0) >= 10 ? PAL[0x76] : mine ? playerColour(ME) : other ? playerColour(k.owner) : k.explored ? WHITE : PAL[0xdb];
+    const ins = [2, 1, 0, 0, 0, 1, 2];
+    for (let j = 0; j < 7; j++) { cx.fillStyle = css(col); cx.fillRect(X + ins[j], Y + j, 7 - 2 * ins[j], 1); }
+    const inv = invert(col);
+    if (mine) { for (let j = 1; j <= 5; j++) if (j !== 3) cxPx(cx, X + 3, Y + j, inv); for (let i = 0; i <= 6; i++) if (i !== 3) cxPx(cx, X + i, Y + 3, inv); }
+    else if (other) for (let i = 0; i <= 6; i++) cxPx(cx, X + i, Y + 3, inv);
+    return 'all';
+  }
+  const bx = Math.round(x) - 10, by = Math.round(y) - 10;
+  if (sel) cxImg(cx, IMG, 3101, bx - 11, by - 10);
+  const nova = s.nova || 0;
+  const m = /^palm:[bl](\d+)$/.exec(look.base || '');
+  if (nova >= 10 && m && +m[1] >= 2712) cxImg(cx, IMG, +m[1], bx - (nova < 71 ? 5 : 6), by - 5);
+  else if (m) cxImg(cx, IMG, +m[1], bx, by);
+  const hm = /(white|bad)(\d+)_(\d)/.exec(look.hat || '');
+  if (hm && hm[1] === 'bad') {
+    cxImg(cx, IMG, 2918 + (+hm[2] % 9) + 9 * +hm[3], bx - 2, by - 4);
+    if (H.feature(G, 'alliances') && H.isAllied(G, ME, s.owner)) cxImg(cx, IMG, H.isBuddy(G, ME, s.owner) ? 3401 : 3400, bx, by - 4);
+  } else if (hm) cxImg(cx, IMG, 2901 + +hm[2] + 4 * +hm[3], bx, by - 2);
+  if (z > 8) {
+    let name = s.name; if (sel && name.length > 9) name = name.slice(0, 9) + '…';
+    const w = width(name, sel);
+    cxText(cx, name, bx + 10 - Math.floor(w / 2), by + 25, WHITE, sel);
+  }
+  return 'all';
+}
+function drawFleetsPalm(cx, o) {
+  const { s, x, y, here, ME, sel, selFleet, view } = o, z = zoomOf(view), a = API(), G = a.G, H = window.HO;
+  if (z < 5) return [];
+  const p = G.players[ME], k = H.know(G, p, s.id), inset = gravInset(G, p, k), bx = Math.round(x) - 10, by = Math.round(y) - 10;
+  const mineF = here.filter(f => f.owner === ME), ordered = a.fleetOrder ? a.fleetOrder(mineF) : mineF;
+  const ships = ordered.filter(f => !f.sat), sats = ordered.filter(f => f.sat), boxes = [];
+  const marker = (f, X, Y, satRow) => {
+    const own = f.owner === ME, col = playerColour(f.owner), owner = G.players[f.owner];
+    const ds = []; for (const kk in f.ships) if (f.ships[kk] > 0) { const d = H.getDesign(G, f.owner, +kk); if (d) ds.push(d); }
+    const noDot = f.dest != null || !!(f.path && f.path.length), step = satRow ? -6 : 9;
+    ds.forEach((d, j) => {
+      const rusty = owner && owner.tech && d.W + 3 < owner.tech.weapons, emptyCol = d.type === 'colony' && !f.colonists;
+      const key = (own ? 'R' : 'L') + (rusty ? 0 : 1) + (noDot || emptyCol ? 0 : 1);
+      const pts = (ICONS[KIND[d.type] || 'fighter'] || ICONS.fighter)[key];
+      cx.fillStyle = css(col); for (const q of pts.split(';')) { const [dx, dy] = q.split(',').map(Number); cx.fillRect(X + j * step + dx, Y + dy, 1, 1); }
+    });
+    const n = Math.max(1, ds.length);
+    if (own && f.id === selFleet && !satRow) { // (FUN_00013e00: the frame round the icons)
+      const fx = X - 1, fy = Y - 1, fw = n * 8 + 2, fh = 8;
+      cx.fillStyle = css(WHITE);
+      cx.fillRect(fx + 2, fy - 1, fw - 4, 1); cx.fillRect(fx + 2, fy + fh, fw - 4, 1); cx.fillRect(fx - 1, fy + 2, 1, fh - 4); cx.fillRect(fx + fw, fy + 2, 1, fh - 4);
+      for (const [dx, dy] of [[0, 0], [1, 0], [0, 1]]) { cx.fillRect(fx + dx, fy + dy, 1, 1); cx.fillRect(fx + fw - 1 - dx, fy + dy, 1, 1); cx.fillRect(fx + dx, fy + fh - 1 - dy, 1, 1); cx.fillRect(fx + fw - 1 - dx, fy + fh - 1 - dy, 1, 1); }
+    }
+    boxes.push(satRow ? { x: X - 4 - 9 * (n - 1), y: Y, w: 9 * n, h: 7, f: f.id, star: s.id, mine: own, sat: true } : { x: X - 1, y: Y, w: 9 * n, h: 7, f: f.id, star: s.id, mine: own, sat: false });
+  };
+  const maxShips = sel ? ships.length : 4;
+  ships.slice(0, maxShips).forEach((f, i) => marker(f, bx + 20 - inset + Math.trunc(z * 2 / 4), by - 2 + 8 * i, false));
+  if (ships.length > maxShips) { cx.fillStyle = css(WHITE); for (let i = 0; i < 3; i++) cx.fillRect(bx + 20 + 6 + 2 * i, by + 20 + 9, 1, 1); }
+  sats.slice(0, 3).forEach((f, i) => marker(f, bx + inset - Math.trunc(z * 2 / 4), by - 1 + 8 * i, true));
+  return boxes;
+}
+
+
+// ---------- the menus (MBAR 1000; Jake, 2 Dec 2026: the page's top bar is the Palm's Menu button) ----------
+// The Galaxy form's menu bar, MBAR 1000 (docs/status-palm.md), with "About Spaceward Ho!…" first in Game, as the program adds it (captures
+// 093, 105, 106, 135, 186, 198). On the Palm it drops down inside the screen's top when the silkscreen's Menu button is tapped; here the
+// page's top bar holds that button ("Menu", beside Ho!), and with a mouse the screen's top edge opens it too. The same layout is the
+// page's own menu bar where the screen is not shown (a phone below 2x). The remake's other commands stay in the Ho! menu. Keys: the
+// Palm's command letters (the Graffiti command stroke and a letter) as Ctrl or Cmd and the letter.
+// Drawing (Palm OS 4.1's menus, measured on the captures): the bar 0..158 x 0..13 with its shadow, the titles in boldFont from x 9, each 7
+// past the last, a pushed title #330099 from 4 before it to 2 past it; a menu's items in boldFont 11 high from y 14, 4 in, the command
+// stroke (boldFont 0x16) and letter 20 in from the right border; a separator 5 high, dotted on its middle row; the menu its longest item
+// plus 35 wide (the About item not counted: the program adds it after the menu is made), at the title's pushed box less 2, moved left to
+// keep within the screen; the chosen item #330099 with white words.
+const tl = (w) => () => TL(w);
+const cmd = (fn) => () => { const a = API(); if (a && a.G) fn(a, a.G, a.UI); };
+const palmAlert = (msg) => { const a = API(); a.alertOver([msg]); };
+function buildShips(a, G, UI) { const sid = UI.sel; if (sid == null) return palmAlert(TL('You have not selected a planet.')); if (G.stars[sid].owner !== a.ME) return palmAlert(TL("You don't own ^1!").replace('^1', G.stars[sid].name)); a.openBuild(sid); }
+function groupFleets(a, G, UI) { const sid = UI.sel; if (sid == null) return palmAlert(TL('You have not selected a planet.')); if (!fleetsHere(G, a.ME, sid, false).length) return palmAlert(TL("You don't have any fleets at ^1!").replace('^1', G.stars[sid].name)); a.openOrganize(sid); }
+function zoomStep(dir) { const a = API(); if (!a || !a.G) return; const m = a.map(); a.zoomAt(m.w / 2, m.h / 2, dir > 0 ? 2 : 0.5); }
+function centerOnStar(a, G, UI) { if (UI.sel == null) return palmAlert(TL('You have not selected a planet.')); const s = G.stars[UI.sel], v = UI.view, m = a.map(); v.ox = m.w / 2 - s.x * v.s; v.oy = m.h / 2 - s.y * v.s; a.draw(); }
+// Find A Star (shots 153-156: "Find:" and a field, OK, Cancel): the first star whose name begins with the words (not traced in the code yet)
+function findStar(a, G, UI) {
+  const inp = a.el('input', { type: 'text', 'aria-label': TL('Find:'), style: 'width: 12em' });
+  const go = () => { const t = inp.value.trim().toLowerCase(); a.closeModal(); if (!t) return; const s = G.stars.find(x => x.name.toLowerCase().startsWith(t)) || G.stars.find(x => x.name.toLowerCase().includes(t)); if (!s) return; UI.sel = s.id; UI.selFleet = null; centerOnStar(a, G, UI); a.renderPanel(); a.draw(); };
+  inp.addEventListener('keydown', (e) => { if (e.key === 'Enter') go(); });
+  a.modal(TL('Find A Star'), a.el('div', null, a.el('label', null, TL('Find:'), ' ', inp), a.el('div', { class: 'btns' }, a.el('button', { onclick: go }, TL('OK')), ' ', a.el('button', { onclick: () => a.closeModal() }, TL('Cancel')))));
+  setTimeout(() => inp.focus(), 50);
+}
+function showShipInfo(a, G, UI) { if (!PS.strip) return; PS.mode = UI.selFleet != null && (G.fleets.find(f => f.id === UI.selFleet) || {}).sat ? 'sats' : 'ships'; paint(); }
+const dismantleLabel = () => { const a = API(), f = a && a.G && a.curFleet && a.curFleet(); return TL(f && f.scrap301 ? 'Don’t Dismantle Current Fleet' : 'Dismantle Current Fleet'); };
+const evacuateLabel = () => { const a = API(), sid = a && a.G ? a.UI.sel : null; return sid != null && a.evacuateLabel ? a.evacuateLabel(sid, TL('Evacuate Planet')) : TL('Evacuate Planet'); };
+// [label, action, feature, checked, ghosted, key]
+T.menuLayout = {
+  Game: [[tl('About Spaceward Ho!…'), () => API().openAbout()], '-',
+    [tl('New Game…'), () => { const a = API(); if (a.G && !a.G.over && a.confirmBox) a.confirmBox(TL('Starting a new game will replace the current game. Are you sure?'), () => a.newGameDialog()); else a.newGameDialog(); }, null, null, null, 'N'], '-',
+    [tl('End Turn'), cmd((a) => a.doEndTurn()), null, null, null, 'T'], '-',
+    [tl('Enemies and Allies…'), cmd((a) => a.openPlayers())], [tl('Rank History…'), () => API().openRanks()], [tl('Preferences…'), cmd((a) => a.openPrefs())]],
+  Ships: [[tl('Build Ships…'), cmd(buildShips), null, null, null, 'B'], [tl('List All Fleets…'), cmd((a) => a.openFleetList())], [tl('Show Ship Info'), cmd(showShipInfo), null, null, null, 'S'], '-',
+    [tl('Group Fleets…'), cmd(groupFleets), null, null, null, 'G'], [dismantleLabel, cmd((a) => { const f = a.curFleet(); if (f) a.toggleScrapFleet(f); }), null, null, null, 'D'],
+    [tl('Cancel Fleet Trip'), cmd((a, G) => { const f = a.curFleet(); if (f && (f.dest != null || (f.path && f.path.length))) { window.HO.cancelMove(G, f); a.draw(); a.renderPanel(); a.save(); } })], '-',
+    [tl('Scrap Ship Types…'), cmd((a) => a.openScrapTypes())], '-', [tl('Review Battle…'), cmd((a) => a.openBattleList()), null, null, null, 'R']],
+  Galaxy: [[tl('List All Explored Stars…'), cmd((a) => a.openStarList()), null, null, null, 'L'], [evacuateLabel, cmd((a, G, UI) => { if (UI.sel != null && a.evacuateHere(G.stars[UI.sel])) a.evacuateClick(UI.sel); }), null, null, null, 'E'], '-',
+    [tl('Dip Into Savings…'), cmd((a) => a.openDip())], '-',
+    [tl('Give Money/Metal To…'), cmd((a) => a.openGive())], [tl('Send Msg To…'), cmd((a) => a.openChat())], [tl('Surrender To…'), cmd((a) => a.openSurrender())], '-',
+    [tl('AutoPlay…'), cmd((a) => a.openAutoPlay()), null, null, null, 'A'], [tl('Play One Turn For Me'), cmd((a) => a.playOneTurn()), null, null, null, 'U'], '-',
+    [tl('Armageddon…'), cmd((a) => a.toggleArmageddon())]],
+  Map: [[tl('Zoom In'), () => zoomStep(1), null, null, null, '+'], [tl('Zoom Out'), () => zoomStep(-1), null, null, null, '-'], '-',
+    [tl('Center On Star'), cmd(centerOnStar), null, null, null, 'C'], '-', [tl('Find A Star…'), cmd(findStar), null, null, null, 'F']],
+};
+T.leftoversIntoHo = () => true;
+T.keyName = (k) => '/' + k; // (the Graffiti command stroke, then the letter)
+const MENUS = () => Object.keys(T.menuLayout).map(name => ({ name, items: T.menuLayout[name] }));
+const itemText = (it) => (typeof it[0] === 'function' ? it[0]() : it[0]);
+function menuGeom() {
+  const ms = MENUS(); let x = 9;
+  return ms.map((m) => {
+    const t = TL(m.name), w = width(t, true), g = { name: m.name, text: t, x, w, items: m.items };
+    x += w + 7;
+    const keyed = m.items.some(it => it !== '-' && it[5]);
+    const counted = m.items.filter(it => it !== '-' && !(m.name === 'Game' && it === m.items[0]));
+    const maxW = Math.max(...counted.map(it => width(itemText(it), true)), ...m.items.filter(it => it !== '-').map(it => width(itemText(it), true) - 30));
+    const outer = Math.min(158, maxW + (keyed ? 35 : 18));
+    g.dx = Math.max(0, Math.min(g.x - 4 - 2, PS.W - 1 - outer)); g.dw = outer;
+    let y = 14; g.rows = m.items.map(it => { const r = { it, y, h: it === '-' ? 5 : 11 }; y += r.h; return r; }); g.dh = y - 14;
+    return g;
+  });
+}
+const PM = { open: false, m: 0, hi: -1 };
+function drawMenus() {
+  if (!PM.open) return;
+  const gs = menuGeom(), g = gs[PM.m];
+  // the bar
+  const RW = PS.W; // (a grown screen: the bar as wide as it)
+  fill(1, 1, RW - 3, 12, WHITE); fill(1, 0, RW - 3, 1, BLACK); fill(1, 13, RW - 2, 1, BLACK); fill(0, 1, 1, 12, BLACK); fill(RW - 2, 1, 1, 12, BLACK); fill(RW - 1, 2, 1, 12, BLACK);
+  gs.forEach((t, i) => { if (i === PM.m) fill(t.x - 4, 1, t.w + 7, 12, PUSHED); text(t.text, t.x, 1, i === PM.m ? WHITE : BLACK, true); });
+  // the menu
+  const L = g.dx, R = g.dx + g.dw - 1, B = 14 + g.dh;
+  fill(L + 1, 14, R - L - 1, g.dh, WHITE); fill(L, 14, 1, g.dh, BLACK); fill(R, 14, 1, g.dh + 1, BLACK); fill(L, B, R - L + 1, 1, BLACK); fill(R + 1, 15, 1, g.dh + 1, BLACK); fill(L + 1, B + 1, R - L + 1, 1, BLACK);
+  g.rows.forEach((r, i) => {
+    if (r.it === '-') { for (let x = L + 1; x < R; x += 2) px(x, r.y + 2, BLACK); return; }
+    const on = i === PM.hi, c = on ? WHITE : BLACK;
+    if (on) fill(L + 1, r.y, R - L - 1, 11, PUSHED);
+    text(itemText(r.it), L + 4, r.y, c, true, R - L - 6);
+    if (r.it[5]) text('\u0016' + r.it[5], R - 20, r.y, c, true);
+  });
+}
+function menuHit(x, y) {
+  const gs = menuGeom(), g = gs[PM.m];
+  if (y >= 0 && y <= 13) { const t = gs.findIndex(t => x >= t.x - 4 && x <= t.x + t.w + 2); return { title: t }; }
+  if (x > g.dx && x < g.dx + g.dw - 1 && y >= 14 && y < 14 + g.dh) { const i = g.rows.findIndex(r => y >= r.y && y < r.y + r.h); return { item: i >= 0 && g.rows[i].it !== '-' ? i : -1 }; }
+  return null;
+}
+function openMenu(on) { PM.open = on; PM.hi = -1; de.classList.toggle('palmmenuopen', on); paint(); }
+function runItem(g, i) { const it = g.rows[i].it; openMenu(false); const a = API(); (a && a.guard ? a.guard(it[1]) : it[1])(); }
+function buildMenuParts() {
+  const bar = document.getElementById('menubar'); if (!bar || bar.querySelector('.palmmenu')) return;
+  const b = document.createElement('button'); b.className = 'mbtn palmmenu'; b.textContent = TL('Menu'); b.setAttribute('aria-label', TL('Menu') + ': Game, Ships, Galaxy, Map');
+  b.addEventListener('click', (e) => { e.stopPropagation(); if (!ON()) return; openMenu(!PM.open); });
+  const logo = bar.querySelector('.menu') || bar.firstChild; if (logo && logo.nextSibling) bar.insertBefore(b, logo.nextSibling); else bar.append(b);
+  const main = document.getElementById('main'), hit = document.createElement('div'); hit.className = 'palmmenuhit';
+  const at = (e) => { const r = main.getBoundingClientRect(); return [Math.floor((e.clientX - r.left) / PS.s), Math.floor((e.clientY - r.top) / PS.s)]; };
+  hit.addEventListener('pointermove', (e) => { const h = menuHit(...at(e)); if (!h) return; if (h.title != null && h.title >= 0 && h.title !== PM.m) { PM.m = h.title; PM.hi = -1; paint(); } else if (h.item != null && h.item !== PM.hi) { PM.hi = h.item; paint(); } });
+  hit.addEventListener('click', (e) => { const h = menuHit(...at(e)); if (!h) return openMenu(false); if (h.title != null) { if (h.title >= 0) { PM.m = h.title; PM.hi = -1; paint(); } return; } if (h.item >= 0) runItem(menuGeom()[PM.m], h.item); });
+  main.append(hit);
+  // (a mouse at the screen's top edge opens the menu, as the Amiga's does)
+  let edge = null;
+  main.addEventListener('pointermove', (e) => { if (e.pointerType !== 'mouse' || PM.open || !ON()) return; const [, y] = at(e); if (y <= 1) { if (!edge) edge = setTimeout(() => { edge = null; if (!PM.open) openMenu(true); }, 300); } else if (edge) { clearTimeout(edge); edge = null; } });
+  document.addEventListener('keydown', (e) => {
+    if (!ON()) return;
+    if (PM.open && e.key === 'Escape') { openMenu(false); e.preventDefault(); return; }
+    if (PM.open && (e.key === 'ArrowRight' || e.key === 'ArrowLeft')) { PM.m = (PM.m + (e.key === 'ArrowRight' ? 1 : MENUS().length - 1)) % MENUS().length; PM.hi = -1; paint(); e.preventDefault(); return; }
+    if (PM.open && (e.key === 'ArrowDown' || e.key === 'ArrowUp')) { const g = menuGeom()[PM.m], n = g.rows.length; let i = PM.hi; for (let k = 0; k < n; k++) { i = (i + (e.key === 'ArrowDown' ? 1 : n - 1) + n) % n; if (g.rows[i].it !== '-') break; } PM.hi = i; paint(); e.preventDefault(); return; }
+    if (PM.open && e.key === 'Enter' && PM.hi >= 0) { runItem(menuGeom()[PM.m], PM.hi); e.preventDefault(); return; }
+    if (!(e.ctrlKey || e.metaKey) || e.altKey) return;
+    const a = API(); if (!a || !a.G || a.UI.modal) return;
+    const k = e.key.length === 1 ? e.key.toUpperCase() : null; if (!k) return;
+    for (const g of menuGeom()) { const i = g.rows.findIndex(r => r.it !== '-' && r.it[5] === (k === '=' ? '+' : k)); if (i >= 0) { e.preventDefault(); runItem(g, i); return; } }
+  });
+}
+
 // ---------- the hooks ----------
 const prevPage = T.page;
-T.page = (doc) => { if (prevPage) prevPage(doc); buildScreen(); setScale(); };
+T.page = (doc) => { if (prevPage) prevPage(doc); buildScreen(); buildMenuParts(); setScale(); };
+T.drawStar = (cx, o) => (ON() ? drawStarPalm(cx, o) : false);
+T.drawFleets = (cx, o) => (ON() ? drawFleetsPalm(cx, o) : null);
+// (an ally's halo: drawn by drawStarPalm on the Palm screen; elsewhere where the page puts it)
+T.allyAt = ({ x, y, view }) => { if (ON()) return null; const ps = Math.max(18, Math.min(52, view.s * 0.9)); return { x: x - ps * 0.85, y: y - ps * 0.85, w: ps * 1.7, h: ps * 1.7, small: ps < 24 }; };
 T.mapPixel = () => (ON() ? [PS.s, PS.s] : null);
 T.mapBg = '#000';
 T.bgStars = false;

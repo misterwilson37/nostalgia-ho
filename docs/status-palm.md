@@ -42,11 +42,12 @@ but the map is one 160 x 160 picture drawn pixel by pixel (no smoothing); the ma
 | # | Form | State | Evidence |
 |---|------|-------|----------|
 | 1 | Galaxy form (tFRM 1400): side buttons, year, strip, map frame | **done** (pixel-exact on capture 012's right column and strip, 016's ships strip) | below |
-| 2 | Galaxy map's stars (FUN_000128e8, FUN_000137ac) | open: the page's own star drawing with the 1x pictures | |
+| 2 | Galaxy map's stars (FUN_000128e8, FUN_000137ac) | **done** (captures 012, 016, 048, 109, 147) | below |
 | 3 | $ money form (tFRM 1600): Metal/Savings/Income, Planets/Tech tabs, bars | open: $ shows the page's panel in the left part | |
 | 4 | H Message History (tFRM 2200) | open: H opens the page's messages; the turn's cards beside the screen | |
 | 5 | Creation (tFRM 1200) | open | captures 010, 011, 200-203 |
-| 6 | The menus (MBAR 1000) and Palm alerts (Talt) | open: the page's menus; alerts in the page's box with the Talts' words | |
+| 6 | The menus (MBAR 1000) | **done** (captures 093, 105, 106, 135, 186, 198) | below |
+| 6b | Palm alerts (Talt) and Find A Star (shots 153-156) as Palm forms | open: the page's alert box with the Talts' words; Find A Star the page's box | |
 | 7 | Build Ships (1800), Organize Fleets (2300), Battle (video001) and the rest | open | |
 
 ### 1. Galaxy form: what is built and from where
@@ -71,10 +72,50 @@ but the map is one 160 x 160 picture drawn pixel by pixel (no smoothing); the ma
   (`FUN_0003c4ca`). A tap on a dot picks the fleet. Which strip: a star picked shows the star, a fleet picked the ships.
 - **Not yet as the original**: the strip's production bar beside a colony's name (`FUN_0003b3ae`, the name then at x 14); others'
   fleets in the ships strip (the original also lists a player's whose record +9 is set: not traced); a fleet's own name (Palm players
-  can name fleets; the remake has no Palm way to); the income shown is the remake's projected figure (the colony record +6 not traced);
-  Show Ship Info and the Map menu items are not on the menus yet.
+  can name fleets; the remake has no Palm way to); the income shown is the remake's projected figure (the colony record +6 not traced).
+
+### 2. The map's stars
+
+`drawStarPalm` / `drawFleetsPalm` in screen.js, from FUN_0003ad58 (the loop: a 20 x 20 box at zoom 6 and 12, the map 24 taller with the
+strip off), FUN_000128e8 (ring 3101 at -11, -10; the planet, 2201-2207 in a box under 26; 3000 / 2706 / 2708; 2712-2714 32 x 32; another's
+hat 2918 + hat (+9) at -2, -4 and the ally's halo at 0, -4; your hat 2901-2908 at 0, -2; above zoom 8 the name white, bold and cut to nine
+letters for the selected star, centred 25 below the box; at zoom 3 the 7 x 7 dots, a cross inverted on yours, a line on another's, the
+selected one in a round 11 x 11 frame), FUN_000137ac / FUN_00013a08 / FUN_00013c26 / FUN_00013e00 (the markers: ships from the box's right
+less the planet's inset plus zoom / 2, 2 above, 8 apart, four at most but at the selected star, "..." past that; satellites from the left,
+three; an icon a design, 9 apart, in the owner's colour), and the icons FUN_00014a5c ... FUN_00015aee, read by interpreting their 68k code
+(Ghidra's C dropped the fill and centre-pixel calls): pointing right for yours, outline only for a rusty design (Weapons 3 below), no
+centre pixel for a fleet under orders or an empty colony ship. The Palm's inversion is the palette index XOR 0xFF (capture 109's cross).
+Calibrated on capture 012 (Hadar's box at 66, 75 from its name; the colony-ship marker and, on 016, its white selection frame exactly).
+The page's dot hit test now prefers a dot right under the pointer before its slop (the markers are 8 apart; a finger's 8 took the next).
+Not yet: others' fleets at a star (the original shows a player's whose record +9 is set), an evacuating colony's underline, the colours
+of the zoomed-out dots beyond the captures' (grey #555555 unexplored, white explored, the owner's colour), fleets in flight and routes
+(still the page's), the map's frame with the strip off.
+
+### 6. The menus
+
+MBAR 1000 with "About Spaceward Ho!…" first, as the captures show (the program adds it). The page's top bar is the Palm's Menu button
+(Jake, 2 Dec 2026): "Menu" beside Ho! opens the menu bar inside the screen's top; a mouse resting on the screen's top edge opens it too;
+Ctrl or Cmd and the command letter run an item (N, T, B, S, G, D, R, L, E, A, U, +, -, C, F); arrows and Enter move in an open menu.
+Drawn as measured on the captures: the bar with its shadow, bold titles from x 9 each 7 past the last, the pushed title #330099 from 4
+before to 2 past; items 11 high from y 14, 4 in; separators 5 high, dotted; the command stroke (boldFont 0x16) and letter 20 in from the
+right border; a menu its longest item plus 35 (About not counted), at its title less 2, kept on the screen. The same layout is the page's
+menu bar below 2x; the remake's other commands are in the Ho! menu.
+
+### 3. The $ money form: what is read so far (not built)
+
+- Form tFRM 1600: G (147,1), $ (147,14, pushed), H (147,27), E (147,71); no B, F or I; Planets (37,50,40,12) and Tech (77,50,40,12) push
+  buttons (group 5, stdFont); scroll bar 1612 at (145,97,7,60), shown only when the list is longer than the screen; the year as on G.
+- The figures (`FUN_00047f54`, positions from its 68k code): "Metal:" (9,2), "Savings:" (2,16), "Income:" (4,30) (tSTL 6001.23-26);
+  their figures at (39,2), (36,16), (36,30); their changes at (89,2), (89,16), (89,30) (tSTL 6003.3-7); Savings' figure in the
+  negative colour when below 0. Compact figures from 1,000,000 metal, $10,000,000 savings, $100,000,000 income (rs.shortMoney).
+- The bars (`FUN_00048e7a`, capture 013): rows on a 13-pixel pitch from y 70, the bar 10 high from x 52 to 141 (a black line at x 51
+  from the top), names at x 2 in stdFont; in the budget a black rule under Tech/Savings (y 96 with two rows) and the colonies after it;
+  the grey grid (#666666) at the log scale's 100 ... 1,000 per mille. A row's colour (`FUN_0004a522`, a palette byte a row kept at
+  control +0x32 by `FUN_0004a4be`): technology rows palette 5 + 6 x (share / 66); in the budget Tech the same, Savings 0x74 + 6 x (share
+  / 166), a colony a blend of two RGB tables (A5 globals 0xefec27...) by its terraforming and mining shares, through WinRGBToIndex. The
+  locked rows as `barLockedPalm` (docs/palm-findings.md).
 
 ## Next
 
-Unit 2: the map's stars as `FUN_000128e8` draws them (the box, the ring 3101 at -11, -10, the names at y + h + 5 in white, bold for
-yours, the squares at zoom 3, the fleets' markers `FUN_000137ac`), then the map menu (zoom, Center On Star, Find A Star).
+Unit 3: the $ money form (tFRM 1600: the Metal / Savings / Income panel `FUN_00047f54`, the Planets / Tech push buttons, the bars with the
+scroll bar 1612), then unit 4, the Message History (tFRM 2200).
