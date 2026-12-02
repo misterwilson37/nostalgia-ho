@@ -57,3 +57,11 @@ html.palmscr.palmhist .palmhisthit { display: block; position: absolute; left: 0
 html.palmscr.palmhist #mapwrap { visibility: hidden; }
 /* the turn's reports are the Message History's (H): the page's report cards are not shown on the Palm screen */
 html.palmscr #msg .card { display: none; }
+/* Creation (tFRM 1200) and the Palm forms to come: drawn on the Palm screen, which comes in front of the title screen and the page's
+   own window (kept unseen behind, its fields read and written) */
+.palmformhit, .palmname { display: none; }
+html.palmscr.palmform #main { position: fixed; left: 50%; top: calc(var(--mbh, 26px) + 4px * var(--pp)); transform: translateX(-50%); margin: 0; z-index: 3000; }
+html.palmscr.palmform .scrim, html.palmscr.palmform .modal { opacity: 0 !important; pointer-events: none !important; }
+html.palmscr.palmform .palmformhit { display: block; position: absolute; inset: 0; z-index: 9; touch-action: none; }
+html.palmscr.palmform .palmname { display: block; position: absolute; z-index: 10; left: 0; top: calc(147px * var(--pp)); width: calc(70px * var(--pp)); height: calc(11px * var(--pp)); margin: 0; padding: 0; border: 0; outline: none; background: transparent; font: calc(11px * var(--pp))/1 "Palm OS", sans-serif; color: #000; }
+html.palmscr.palmform .palmbtn, html.palmscr.palmform .palmstrip, html.palmscr.palmform .palmscroll { display: none !important; }

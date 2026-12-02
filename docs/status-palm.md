@@ -45,7 +45,7 @@ but the map is one 160 x 160 picture drawn pixel by pixel (no smoothing); the ma
 | 2 | Galaxy map's stars (FUN_000128e8, FUN_000137ac) | **done** (captures 012, 016, 048, 109, 147) | below |
 | 3 | $ money form (tFRM 1600): Metal/Savings/Income, Planets/Tech tabs, bars | **done** (captures 013, 062: the tech rows pixel-identical) | below |
 | 4 | H Message History (tFRM 2200) | **done** (captures 014, 015, 025, 036, 080, 082) | below |
-| 5 | Creation (tFRM 1200) | open | captures 010, 011, 200-203 |
+| 5 | Creation (tFRM 1200) | **done** (captures 010, 202) | below |
 | 6 | The menus (MBAR 1000) | **done** (captures 093, 105, 106, 135, 186, 198) | below |
 | 6b | Palm alerts (Talt) and Find A Star (shots 153-156) as Palm forms | open: the page's alert box with the Talts' words; Find A Star the page's box | |
 | 7 | Build Ships (1800), Organize Fleets (2300), Battle (video001) and the rest | open | |
@@ -139,7 +139,19 @@ Not yet: the Research button only when four radical projects are ready (FUN_0004
 message numbers that show it without a star); Go See's Auto-Zoom (12); how many messages the Palm keeps (all, here); the tap on the
 picture (it presses the first button: FUN_00040aee).
 
+### 5. Creation
+
+Drawn from the form's own resource (js/skins/palm/forms.js, now made by `tools/extract/palmforms.py ... js`, with each control's font)
+over the page's New Game window, kept unseen behind: its fields are read and written (o_shape, o_size, o_density, computers, o_iq,
+o_cstart, o_years, start, name; the rating) and its Create makes the game. Palm OS parts drawn as 4.1 draws them, measured on capture 010:
+the title tab and rule, popup triggers (the arrow at +3, +4, the words at +16), popup lists, the feedback sliders from the ROM's own
+bitmaps (Tbmp 13351, 13350: `SLIDER` in screen.js), round-framed buttons, the name's dotted line (a real input laid over it), the shape's
+30 x 30 picture (3201-3207) at (2, 29). IQ is the slider + 50 written at (96, 76) (FUN_000384e0). The Palm rules now start the page's form
+at the Palm's own defaults (rs.newGameDefaults: 4 computers, Circle, size 20, density 10, IQ 70, 10 years; FUN_0002b274).
+Not yet: the rank's limits (FUN_000384e0's IQ cap, the Bad Guys list 1 to the rank's limit: capture 202 offers 1-4; the remake has no
+Palm ranks' locks); the Best Buddies check box (the captures don't show it); the Edit menu (MBAR 1300); the Graffiti state indicator.
+
 ## Next
 
-Unit 5: Creation (tFRM 1200: Galaxy shape / size / density, Computer Players, Other Details; captures 010, 011, 200-203), then the
-Palm alerts (Talt) as Palm forms (6b), then Build Ships (1800) and Organize Fleets (2300).
+Unit 6b: the Palm alerts (Talt, js/skins/palm/forms.js alerts) as Palm OS alert forms, with the controls made for Creation; then Build
+Ships (1800), Organize Fleets (2300), Preferences (3200), Auto Play (1700).

@@ -234,7 +234,9 @@ function stripFleets(G, ME, sid, sat) {
 
 function paint() {
   const a = API();
-  if (!ON() || !a || !a.G || !fb) return;
+  if (!ON() || !a || !fb) return;
+  if (PS.form === 'creation') { clear(); paintCreation(a); fbCtx.putImageData(img, 0, 0); if (CR.pic) { fbCtx.imageSmoothingEnabled = false; fbCtx.drawImage(CR.pic, 2, 29); } return; }
+  if (!a.G) return;
   const G = a.G, ME = a.ME, UI = a.UI;
   // the selection's changes pick the strip's mode: a star picked shows the star, a fleet picked (its dot on the map) the ships
   if (UI.selFleet !== PS.last.fleet && UI.selFleet != null) { const f = G.fleets.find(x => x.id === UI.selFleet); PS.mode = f && f.sat ? 'sats' : 'ships'; }
@@ -258,7 +260,7 @@ function paint() {
   finishPaint(G);
 }
 // the buttons a form has (tFRM 1400: all; tFRM 1600: G $ H E), the year, the menus
-const FORM_BUTTONS = { G: [1405, 1403, 1404, 1402, 1408, 1406, 1407], $: [1405, 1403, 1404, 1406], H: [1405, 1403, 1404, 1406] };
+const FORM_BUTTONS = { G: [1405, 1403, 1404, 1402, 1408, 1406, 1407], $: [1405, 1403, 1404, 1406], H: [1405, 1403, 1404, 1406], creation: [] };
 function finishPaint(G) {
   for (const [id, l, x0, y0] of BUTTONS) if (FORM_BUTTONS[PS.form].includes(id)) pushButton(l, ...at(id, x0, y0), (id === 1405 && PS.form === 'G') || (id === 1403 && PS.form === '$') || (id === 1404 && PS.form === 'H') || (id === 1407 && PS.strip));
   year(G.year);
@@ -384,7 +386,7 @@ function keepHistory(a) {
 function wrapWords(t, w) {
   const out = []; for (const para of String(t).split('\n')) { let line = ''; for (const word of para.split(' ')) { const tryL = line ? line + ' ' + word : word; if (width(tryL) <= w || !line) line = tryL; else { out.push(line); line = word; } } out.push(line); } return out;
 }
-function button(label, x, y, w) { frame(x, y, w, 12, BLACK, true); text(label, x + Math.ceil((w - width(label)) / 2), y, BLACK); }
+function button(label, x, y, w, bold) { frame(x, y, w, 12, BLACK, true); text(label, x + Math.ceil((w - width(label, bold)) / 2), y, BLACK, bold); }
 function historyButtons(a, G, m) {
   if (!m) return [];
   const n = msgNo(m), out = [], ME = a.ME;
@@ -432,6 +434,88 @@ function historyTap(x, y) {
   if (b.id === 'evac') { a.evacuateClick(m.star, window.HO.rules(G).messageEvacuate); paint(); }
 }
 
+
+// ---------- Palm OS controls, drawn as Palm OS 4.1 draws them (measured on the captures) ----------
+// a popup trigger: the down arrow (rows 8, 6, 4, 2 wide) at (x + 3, y + 4), its words at x + 16 (capture 010)
+function popupTrigger(o, label) { const [x, y] = o.frame; for (let k = 0; k < 4; k++) fill(x + 3 + k, y + 4 + k, 8 - 2 * k, 1, BLACK); text(label, x + 16, y, BLACK, o.font === 1); }
+// a feedback slider: Palm OS's own bitmaps from the ROM (Tbmp 13351 the background, 114 x 15, drawn as its left w / 2 + 1 and its right
+// w / 2 - 1 columns; Tbmp 13350 the thumb, 9 x 11, 2 down, at (value - min) x (w - 9) / (max - min)) (capture 010)
+const SLIDER = {"13350":["000111000","001000100","011000110","101000101","101000101","101000101","101000101","101000101","011000110","001000100","000111000"],"13351":["000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000","000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000","000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000","000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000","000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000","000000111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111000000","000011000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000110000","000010111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111010000","000011000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000110000","000000111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111000000","000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000","000010000001000000100000010000001000000100000010000001000000100000010000001000000100000010000001000000100000010000","000010000001000000100000010000001000000100000010000001000000100000010000001000000100000010000001000000100000010000","000010000001000000100000010000001000000100000010000001000000100000010000001000000100000010000001000000100000010000","000111000000000000000000111000000000000000000111000000000000000000111000000000000000000111000000000000000000111000"]};
+function slider(o, value) {
+  const [x, y, w] = o.frame, bg = SLIDER['13351'], th = SLIDER['13350'], lw = Math.floor(w / 2) + 1, rw = w - lw;
+  bg.forEach((row, j) => { for (let i = 0; i < lw; i++) if (row[i] === '1') px(x + i, y + j, BLACK); for (let i = 0; i < rw; i++) if (row[row.length - rw + i] === '1') px(x + lw + i, y + j, BLACK); });
+  const tx = x + Math.round((Math.max(o.min, Math.min(o.max, value)) - o.min) * (w - 9) / Math.max(1, o.max - o.min));
+  th.forEach((row, j) => { for (let i = 0; i < 9; i++) { if (row[i] === '1') px(tx + i, y + 2 + j, BLACK); else if (i > 1 && i < 7 && j > 0 && j < 10) px(tx + i, y + 2 + j, WHITE); } });
+}
+const sliderValue = (o, x) => Math.round(o.min + Math.max(0, Math.min(1, (x - o.frame[0] - 4) / (o.frame[2] - 9))) * (o.max - o.min));
+// a popup list open over a trigger: the list's frame (its height the items' 11 each), a 1-pixel frame and a shadow, the chosen item #330099
+function popupList(L, items, chosen) {
+  const [x, y, w] = L.frame, h = items.length * 11;
+  fill(x, y, w, h, WHITE); frame(x, y, w, h, BLACK, false); fill(x + w + 1, y + 1, 1, h + 1, BLACK); fill(x + 1, y + h + 1, w + 1, 1, BLACK);
+  items.forEach((t, i) => { const on = i === chosen; if (on) fill(x, y + 11 * i, w, 11, PUSHED); text(t, x + 2, y + 11 * i, on ? WHITE : BLACK, false, w - 3, true); });
+}
+// a form's title (Palm OS 4.1, capture 010): the title tab #330099 from 0 to its words' end plus 6, 13 high (its top-left corner round),
+// the words in boldFont, white; a 2-pixel rule under it across the screen
+function formTitle(t) { const w = width(t, true) + 6; fill(1, 0, w - 1, 1, PUSHED); fill(0, 1, w, 12, PUSHED); fill(0, 13, PS.W, 2, PUSHED); text(t, 3, 1, WHITE, true); }
+
+// ---------- Creation (tFRM 1200; FUN_00037a9e, FUN_00037e00, FUN_0003825a, FUN_000384e0) ----------
+// Drawn from the form's resource (js/skins/palm/forms.js) over the page's own New Game form, whose fields it reads and writes (the page
+// makes the game): Shape (o_shape, the 30 x 30 picture 3201-3207 at 2, 29), Size and Density (o_size, o_density, 0-100), Bad Guys
+// (computers, 1-8), IQ (o_iq: the slider + 50, written at 96, 76; FUN_000384e0 caps it at the rank's own limit, which the remake
+// doesn't keep yet), the computers' start ("Based on IQ", o_cstart), Years Per Turn (o_years), Home System (start), the name (field 1213)
+// and the difficulty (field 1203, the page's own rating). Quit and Create. The Best Buddies check box is left out: the captures don't show
+// it (not traced when the program shows it).
+const CR = { f: null, open: null, drag: null };
+const crField = (n) => CR.f && CR.f.querySelector(`[name="${n}"]`);
+const crSet = (n, v) => { const e = crField(n); if (!e) return; e.value = String(v); e.dispatchEvent(new Event('input', { bubbles: true })); e.dispatchEvent(new Event('change', { bubbles: true })); paint(); };
+const crOpts = (n) => { const e = crField(n); return e && e.options ? [...e.options].filter(o => o.value !== 'any' && !(n === 'computers' && (+o.value < 1 || +o.value > 8))) : []; };
+const CR_POP = { 1209: ['o_shape', 1208], 1210: ['computers', 1226], 1211: ['o_years', 1220], 1222: ['start', 1223], 1230: ['o_cstart', 1231] };
+const CR_SLIDE = { 1233: ['o_iq', 50], 1234: ['o_density', 0], 1235: ['o_size', 0] };
+function paintCreation(a) {
+  const F = window.PALMFORMS.forms[1200], byId = (id) => F.objects.find(o => o.id === id);
+  fill(0, 0, PS.W, PS.H, WHITE);
+  formTitle(TL('Creation'));
+  for (const o of F.objects) {
+    if (o.type === 'label') text(TL(o.text), o.frame[0], o.frame[1], BLACK, o.font === 1);
+    else if (o.type === 'control' && o.kind === 'popup trigger') { const [n] = CR_POP[o.id] || []; const e = crField(n); const opt = e && e.options && e.options[e.selectedIndex]; popupTrigger(o, opt ? TL(opt.textContent) : ''); }
+    else if (o.type === 'control' && o.kind === 'feedback slider') { const [n, off] = CR_SLIDE[o.id]; const e = crField(n); slider(o, e ? +e.value - off : 0); }
+    else if (o.type === 'control' && o.kind === 'button') button(TL(o.text), o.frame[0], o.frame[1], o.frame[2], o.font === 1);
+  }
+  const iq = crField('o_iq'); if (iq) text(String(iq.value), 96, 76, BLACK);
+  const rb = CR.f && CR.f.querySelector('.rating b'); if (rb) text(rb.textContent.trim(), 135, 1, BLACK);
+  // the name's field: a dotted line under it (the words are the page's input, laid over it)
+  for (let x = 0; x < 70; x += 2) px(x, 157, entry(3));
+  const sh = crField('o_shape'), si = sh ? Math.max(0, sh.selectedIndex) : 0, pic = a.IMG['palm:l' + (3201 + si)] || a.IMG['palm:b' + (3201 + si)];
+  CR.pic = pic && pic.width ? pic : null;
+  if (CR.open) { const [n, lid] = CR_POP[CR.open], e = crField(n), os = crOpts(n); popupList(byId(lid), os.map(o => TL(o.textContent)), os.findIndex(o => o.value === e.value)); }
+}
+function creationDown(x, y) {
+  const F = window.PALMFORMS.forms[1200], byId = (id) => F.objects.find(o => o.id === id), inR = (r) => x >= r[0] && x < r[0] + r[2] && y >= r[1] && y < r[1] + (r[3] || 0);
+  if (CR.open) {
+    const [n, lid] = CR_POP[CR.open], L = byId(lid), os = crOpts(n), r = [L.frame[0], L.frame[1], L.frame[2], os.length * 11];
+    if (inR(r)) crSet(n, os[Math.floor((y - r[1]) / 11)].value);
+    CR.open = null; paint(); return;
+  }
+  for (const o of F.objects) {
+    if (o.type !== 'control' || !inR(o.frame)) continue;
+    if (CR_POP[o.id]) { CR.open = o.id; paint(); return; }
+    if (CR_SLIDE[o.id]) { CR.drag = o; creationMove(x); return; }
+    if (o.id === 1221) { const a = API(); closeCreation(); a.closeModal(); return; }
+    if (o.id === 1212) { const f = CR.f; closeCreation(); f.requestSubmit(); return; }
+  }
+}
+function creationMove(x) { const o = CR.drag; if (!o) return; const [n, off] = CR_SLIDE[o.id]; crSet(n, sliderValue(o, x) + off); }
+function openCreation(f) {
+  CR.f = f; CR.open = null; de.classList.add('palmform'); PS.prevForm = PS.form; PS.form = 'creation';
+  const main = document.getElementById('main'); let inp = main.querySelector('.palmname');
+  if (!inp) { inp = document.createElement('input'); inp.className = 'palmname'; inp.maxLength = 16; inp.setAttribute('aria-label', TL('Name')); main.append(inp); }
+  const nm = crField('name'); inp.value = nm ? nm.value : ''; inp.oninput = () => { if (nm) { nm.value = inp.value; nm.dispatchEvent(new Event('input', { bubbles: true })); } };
+  layoutButtons(); paint();
+}
+// (the page's window gone, whichever way: Create, Escape, a game started by other means: Creation goes with it)
+setInterval(() => { if (CR.f && !CR.f.isConnected) closeCreation(); }, 200);
+function closeCreation() { CR.f = null; CR.open = null; de.classList.remove('palmform'); PS.form = PS.prevForm && PS.prevForm !== 'creation' ? PS.prevForm : 'G'; layoutButtons(); paint(); }
+
 // ---------- the buttons ----------
 function setForm(f) { PS.form = f; de.classList.toggle('palmmoney', f === '$'); de.classList.toggle('palmhist', f === 'H'); layoutButtons(); paint(); }
 function tapButton(id) {
@@ -471,6 +555,12 @@ function buildScreen() {
     b.addEventListener('click', () => { const a = API(); (a && a.guard ? a.guard(tapButton) : tapButton)(id); });
     main.append(b);
   }
+  const fh = document.createElement('div'); fh.className = 'palmformhit';
+  const fat = (e) => { const r = main.getBoundingClientRect(); return [Math.floor((e.clientX - r.left) / PS.s), Math.floor((e.clientY - r.top) / PS.s)]; };
+  fh.addEventListener('pointerdown', (e) => { if (PS.form === 'creation') { fh.setPointerCapture(e.pointerId); creationDown(...fat(e)); } });
+  fh.addEventListener('pointermove', (e) => { if (PS.form === 'creation' && CR.drag) creationMove(fat(e)[0]); });
+  fh.addEventListener('pointerup', () => { CR.drag = null; });
+  main.append(fh);
   const hh = document.createElement('div'); hh.className = 'palmhisthit';
   hh.addEventListener('click', (e) => { const r = main.getBoundingClientRect(); historyTap(Math.floor((e.clientX - r.left) / PS.s), Math.floor((e.clientY - r.top) / PS.s)); });
   main.append(hh);
@@ -721,6 +811,9 @@ function buildMenuParts() {
 }
 
 // ---------- the hooks ----------
+// the New Game window: on the Palm screen, Creation over it (the page's window unseen behind)
+const prevNewGame = T.newGame;
+T.newGame = (f, ctx) => { if (prevNewGame) prevNewGame(f, ctx); if (ON()) openCreation(f); };
 // The page's bar controls, unseen, over the $ form's drawn bars (so a drag is the page's, with the Palm's rules)
 const prevPanel = T.panel;
 T.panel = (panel, B) => {
