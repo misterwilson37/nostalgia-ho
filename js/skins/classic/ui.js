@@ -1200,6 +1200,7 @@ function onDbl(e) {
   if (!G) return;
   const s = starAt(ox(e), oy(e));
   if (s == null) return;
+  if (T.starDbl && T.starDbl(s)) return; // (a skin's own: the Mac 1.0 skin opens the star's Planet Window, its manual p. 15)
   if (G.stars[s].owner === ME) openBuild(s);
   else { const b = [...G.battles].reverse().find(b => b.star === s && b.sides.includes(ME)); if (b) openBattle(b.id); }
 }
@@ -2497,7 +2498,7 @@ function openMasterList() {
 function doEndTurn(confirmed) {
   if (!G || G.over) return;
   if (UI.route) finishRoute();
-  if (confirmed !== true && confirmed !== 'progress' && HO.feature(G, 'buildQueue')) {
+  if (confirmed !== true && confirmed !== 'progress' && HO.feature(G, 'buildQueue') && G.opts.underfundWarnings !== false) { // (off: the Mac 1.0 skin's Spending Warnings, its manual p. 38)
     const rs = HO.rules(G), starved = rs.underfunded ? rs.underfunded(G, me()) : HO.colonies(G, ME).filter(s => s.id !== me().homeStar && !(me().budget.col[s.id] > 0));
     // 1.2's ALRT 5060 (GiveSpendingWarning @102498): one question for all of them, its own words and buttons
     const aw = starved.length ? alertWords('spend') : null;

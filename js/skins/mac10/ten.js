@@ -277,7 +277,9 @@ window.HOMAC10_BUILD = (K) => {
     ms.forEach((m) => {
       const y = m.year != null ? m.year : g.year;
       if (y !== yr) { if (yr != null) { line(`End of report for ${yr}.`); line(''); line(''); } line(`Report for new turn starting in ${y}.`); line(''); yr = y; }
-      const li = el('li', { class: 'click', tabindex: 0, onclick: () => a.reportAction(m) }); li.append(a.degText(H().say(g, m.text))); ul.append(li); line('');
+      // ("Using the mouse, select the name of a planet or fleet. Spaceward Ho! will automatically select that star or fleet and open the star
+      // and/or fleet window if they aren't already open", p. 12: the star chosen and its Planet Window opened, then the report's own action)
+      const li = el('li', { class: 'click', tabindex: 0, onclick: () => { if (m.star != null && g.stars[m.star]) { a.UI.sel = m.star; if (closed.has('planet') || hideAll) { closed.delete('planet'); hideAll = false; saveClosed(); } redraw(); } a.reportAction(m); } }); li.append(a.degText(H().say(g, m.text))); ul.append(li); line('');
     });
     if (yr != null) line(`End of report for ${yr}.`);
     const bc = el('canvas', { class: 'cv12' }), bar = el('div', { class: 'rbar10', 'aria-hidden': 'true' }, bc);
@@ -569,7 +571,9 @@ window.HOMAC10_BUILD = (K) => {
       it('I’ll Update Turns', () => {}, { ghost: () => true, checked: () => true }),
       '-',
       it('Show Report Window', () => { P().m10report = P().m10report === false; A().savePrefs(); }, { ghost: noGame, checked: () => P().m10report !== false }),
-      it('Spending Warnings', () => { const g = G(); g.opts.overspendWarnings = g.opts.overspendWarnings === false; A().save(); }, { ghost: noGame, checked: () => !!G() && G().opts.overspendWarnings !== false }),
+      // ("Warns you when you end your turn if you're not spending enough money to support some of your planets", p. 38: the End Turn
+      // question, js/skins/classic/ui.js doEndTurn; the Report Window's notes on spending, p. 12, come whatever it says)
+      it('Spending Warnings', () => { const g = G(); g.opts.underfundWarnings = g.opts.underfundWarnings === false; A().save(); }, { ghost: noGame, checked: () => !!G() && G().opts.underfundWarnings !== false }),
       it('Always Review Battles', () => { P().review = !A().prefReview(); A().savePrefs(); }, { ghost: noGame, checked: () => A().prefReview() }),
       it('Announce Events', () => { P().showMsgs = P().showMsgs === false; A().savePrefs(); }, { ghost: noGame, checked: () => P().showMsgs !== false }),
       '-',
@@ -577,7 +581,9 @@ window.HOMAC10_BUILD = (K) => {
       it('Graphic Battles', () => {}, { ghost: () => true, checked: () => true }),
       // (a ruleset's own choice where it has one: the 1.0 reconstruction's opts.scouts10; elsewhere what the ruleset does, dimmed)
       it('Scouts in New Fleets', () => { const g = G(); g.opts.scouts10 = g.opts.scouts10 === false; A().save(); }, { ghost: () => noGame() || !H().rules(G()).reconstructed, checked: () => !G() || G().opts.scouts10 !== false }),
-      it('Spend On New Stars', () => {}, { ghost: () => true, checked: () => true }),
+      // ("Automatically spend enough money on newly colonized stars", p. 40: the rules' share for a new colony, rules-dos's, which the 1.2
+      // rules and the 1.0 reconstruction share; off, a new colony gets nothing until you give it some. Dimmed with the rulesets that don't)
+      it('Spend On New Stars', () => { const p = A().me(); p.noSpendNew = !p.noSpendNew; A().save(); }, { ghost: () => noGame() || !H().rules(G()).reconstructed, checked: () => !G() || !A().me().noSpendNew }),
       '-',
       it('Sound', () => { A().Sound.on = !A().Sound.on; A().savePrefs(); }, { ghost: noGame, checked: () => A().Sound.on }),
     ];
@@ -601,6 +607,9 @@ window.HOMAC10_BUILD = (K) => {
   const afterTurn0 = window.HOMAC12 && window.HOMAC12.afterTurn;
   return {
     drawStar,
+    // "If you double click on the star name, or the star itself in the Star Map, you will open up its Planet Window" (p. 15); 1.2 opens Build
+    // Ships there. (English only, as the windows: in another language the 1.2 skin's)
+    starDbl(s) { if (!en() || !K.own()) return false; A().UI.sel = s; if (closed.has('planet') || hideAll) { closed.delete('planet'); hideAll = false; saveClosed(); } redraw(); return true; },
     window: windows10,
     // an ally's star (a later ruleset's alliances; 1.0 had none): a white ring over the picture, the remake's own (tools/skins/mac10_icons.py)
     allyAt: ({ x, y, view }) => (view.s / 2 >= 17 ? { x: Math.round(x - 14), y: Math.round(y - 21), w: 28, h: 8, small: false } : null),
