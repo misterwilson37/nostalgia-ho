@@ -941,6 +941,27 @@ function closeAutoPlay() {
 }
 setInterval(() => { if (PS.form === 'autoplay' && AP.root && !AP.root.isConnected) closeAutoPlay(); }, 200);
 
+
+// ---------- the battle screen (tFRM 2100; FUN_00030768, FUN_00030a80, FUN_000310a6) ----------
+// A sprite's pixels copied into the framebuffer (so later drawing can cover them): the low-density Tbmp ('palm:l' + id)
+const SPR = new Map();
+function sprite(n) {
+  if (SPR.has(n)) return SPR.get(n);
+  const a = API(), im = a && a.IMG && a.IMG['palm:l' + n]; if (!im || !im.width) return null;
+  const c = document.createElement('canvas'); c.width = im.width; c.height = im.height; const x = c.getContext('2d'); x.drawImage(im, 0, 0);
+  const s = { w: im.width, h: im.height, d: x.getImageData(0, 0, im.width, im.height).data }; SPR.set(n, s); return s;
+}
+function blit(n, x0, y0, clip) {
+  const s = typeof n === 'number' ? sprite(n) : n; if (!s) return 0;
+  for (let j = 0; j < s.h; j++) for (let i = 0; i < s.w; i++) {
+    const k = (j * s.w + i) * 4; if (s.d[k + 3] < 128) continue;
+    const x = x0 + i, y = y0 + j; if (clip && (x < clip[0] || y < clip[1] || x >= clip[0] + clip[2] || y >= clip[1] + clip[3])) continue;
+    px(x, y, [s.d[k], s.d[k + 1], s.d[k + 2]]);
+  }
+  return s.w;
+}
+const BT = { b: null, k: null, view: 'names', round: 0, shot: null, alive: null, hurt: null, seq: 0, pop: 0, over: false, timer: null, top: 0, win: null };
+
 // ---------- the buttons ----------
 function setForm(f) { PS.form = f; de.classList.toggle('palmmoney', f === '$'); de.classList.toggle('palmhist', f === 'H'); layoutButtons(); paint(); }
 function tapButton(id) {
