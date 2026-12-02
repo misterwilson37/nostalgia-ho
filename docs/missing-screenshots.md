@@ -18,13 +18,17 @@ the mark out, and move the row to its version's "captured" notes.
 
 | Id | Version (skin) | Screen | How to reach it | Who |
 |---|---|---|---|---|
+| `amiga-game-info` | Amiga 2.0 (amiga) | SpielInformation / Game Information (table data+0x1d02, 544 × 158: the galaxy in a sentence, the year, the people) | At the start of a turn, Spieleintrag: type a name, then Info.. | Jake |
 | `mac505-name-a-star` | Mac 5.0.5 (mac5) | Congratulations! / Name a Star (PPob 156): a win that brings a new rank | Win a game at a rank you haven't reached | Jake |
 | `mac505-hope` | Mac 5.0.5 (mac5) | Misery, Sadness, Despair... (Abandon Hope, PPob 158) | Evacuate Planet on your colony named Hope: one time in three the question comes in this window | Jake |
 | `mac405-terraform` | Mac 4.0.5 (mac4, mac4c) | Terraform Planet Dialog, "Planet Info For:" (DLOG 4130, its fractal planet picture) | A click in the planet pane, or a double-click on a colony's name in the budget pane | Jake or Claude (Basilisk II) |
 | `mac405-autoplay-config` | Mac 4.0.5 (mac4, mac4c) | Configure Computer's Auto Play Style (DLOG 4021) | Options > Auto Play..., "Have computer play for me.", Config... | Jake or Claude |
 | `ios-ipad-battle` | iOS 1.2.9 (ios, on an iPad-sized screen) | The battle screen's iPad layout (BattleStageLayer's iPad branch) | Any battle on an iPad | Jake (an iPad) |
 | `mac301-about` | Mac 3.0.1 (mac3, mac3c) | About Spaceward Ho! 3.0… (DLOG 1100 colour, 1101 black and white; "Move 'em out!" in colour) | The Apple menu's first item | Jake or Claude |
-| `mac301-years-per-turn` | Mac 3.0.1 (mac3, mac3c) | Years Per Turn (DLOG 4120); its picture, user item 9, is still to read and draw (below) | Create New Galaxy, Years Per Turn… | Jake or Claude |
+| `mac301-years-per-turn` | Mac 3.0.1 (mac3, mac3c) | Years Per Turn (DLOG 4120), with its picture (user item 9: PICT 3520 in colour, 3020 in black and white) | Create New Galaxy, Years Per Turn… | Jake or Claude |
+| `mac301-autoplay` | Mac 3.0.1 (mac3, mac3c) | Auto Play (DLOG 4020: three choices, Config…, the seconds' scroll bar) | Options > Auto Play… | Jake or Claude |
+| `mac301-autoplay-config` | Mac 3.0.1 (mac3, mac3c) | Configure Computer's Auto Play Style (DLOG 4021) | Options > Auto Play…, "Have computer play for me.", Config… | Jake or Claude |
+| `mac301-hall-details` | Mac 3.0.1 (mac3, mac3c) | A Hall entry's Details (DLOG 4100 Summary of Game Victory, 4110 Summary of Game Loss, with the picture) | Win or lose a game, then Options > Hall Of Fame… (or Shame), Details | Jake |
 | `mac301-alerts-not-seen` | Mac 3.0.1 (mac3, mac3c) | The alerts no 3.0.1 game has shown: Quick Help 3010, Hope 3020, Ship 3030, Play a Game 3180, Too Many Ship Types 3280, Fleet Can't Reach 3330, the surrender questions 3380 / 3390, the abandon questions 3410 / 3420, Save Before Closing 5000 | Each its own way (Hope: evacuate a colony named Hope; Fleet Can't Reach: drag a fleet past its fuel; ...) | Jake or Claude |
 | `win31-organize-5-piles` | Windows 3.1 2.0 (dos, Windows look) | Organize Ships with more than four piles (the remake's own columns past four) | Ships > Organize Ships... with five or more fleets of one type at a star | Claude |
 
@@ -36,8 +40,6 @@ The rule: what the original shows, the remake shows; a capture missing is no rea
 |---|---|---|---|
 | Mac 5.0.5 | The End Turn button's arc for a timed turn (js/skins/mac5/screen.js, the clock's notes) | Left out because no capture shows it | Build it from the code, with the mark |
 | Windows 95 4.0.5 | "Save changes?" (dialog 405, OK / Don't Save) | Whether the program ever shows it is open (docs/status-w95.md, 26 Nov) | Settle from the code; build if it shows |
-| Mac 3.0.1 | Preferences (DLOG 6150), Graph History (6055 / 6056), Auto Play (4020) and its Config… (4021), the Halls with Play Again (4080 / 4090) and their Details (4100 / 4110), Dip Into Savings (4070) and Surrender To (6130) | The 3.0.1 skins show the remake's own windows for them (docs/display/mac301.json, the gaps) | Build each from 3.0.1's resource and routine, with the mark |
-| Mac 3.0.1 | Years Per Turn's picture (DLOG 4120, user item 9, 74 x 74) | Its drawing routine is not read yet: left empty | Read the routine (doYearsPerTurnDialog's user item proc), draw it |
 | Windows 3.1 2.0 | The display audit's 3 gaps (`node tools/display-audit.js win20 --gaps`): SUBCLASSALERTBTN (an alert button's letter flashed when typed), FUN_1088_0bc6 (Close: the empty main window left with the panes hidden), FUN_1110_032a (a frame helper with no caller found) | Close's window skipped by Jake (28 Nov); the letter flash optional; the frame helper maybe never called | Build the letter flash; find the frame helper's caller (or show it has none); ask Jake again about Close |
 | Windows 3.1 2.0 | Event alert without a picture (template 5) | The code never calls it (docs/status-win31.md: unreachable) | Nothing, unless a caller turns up |
 
@@ -45,9 +47,17 @@ The rule: what the original shows, the remake shows; a capture missing is no rea
 
 - **Audited, nothing else missing as a whole screen:** Mac 1.2, Mac 2.0.1, Mac 4.0.5, Mac 5.0.5, iOS, DOS 2.0.1, Windows 3.1 2.0 (docs/display/). Smaller parts
   still to see: Mac 4.0.5's title bars and the pressed End Turn clock in black and white (js/skins/mac12/ui.js).
-- **Mac 3.0.1:** audited 2 Dec (docs/display/mac301.json): its uncaptured screens are marked above; its unbuilt windows are listed under "In the original, not built yet".
-- **No display audit yet:** the Amiga (docs/amiga-skin.md: the Info menu's items, the sizing gadget and the pressed window gadgets
-  not captured), Mac 1.0, Windows 95 4.0.5 (Jake's 327 shots; see below), and the Palm (the other session's: docs/status-palm.md).
+- **Mac 3.0.1:** audited 2 Dec (docs/display/mac301.json): its uncaptured screens are marked above. The 17 gaps were closed on 2 Dec (night): its own
+  Preferences, Graph History, Auto Play and Config…, the Halls and their Details, Dip Into Savings, Surrender To and Years Per Turn's picture.
+  Captured (Jake's shots 197-209, cropped 2 Dec): Preferences (197), the Halls empty (198, 199), Graph History (201), Dip Into Savings (202),
+  Surrender To (208); each checked beside its shot (docs/status-301.md, "Windows from the menus").
+- **Mac 1.0:** audited 3 Dec against its manual (docs/display/mac10.json: no program survives, so each unit is a statement of the manual
+  about the screen). Five fixed; four gaps for Jake (`node tools/display-audit.js mac10 --gaps`): the colonizing report's words, 1.0's own
+  Create New Ship Type, text battles (Graphic Battles off), and Zoom's keys (the manual has Zoom In ⌘-).
+- **Amiga 2.0:** audited 3 Dec against the German 2.0 program, all 861 functions (docs/display/amiga20.json; docs/amiga-skin.md,
+  "Display audit"). Three fixed (b9b1e7f1), no gaps; SpielInformation (`amiga-game-info`, above) is built from its table and waits for a
+  capture. Still uncaptured: the Info menu's items, the sizing gadget and the pressed window gadgets.
+- **No display audit yet:** Windows 95 4.0.5 (Jake's 327 shots; see below), and the Palm (the other session's: docs/status-palm.md).
 
 ## DOS 2.0 (DOSHO.EXE)
 

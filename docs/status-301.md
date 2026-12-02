@@ -14,16 +14,10 @@ Sources (private repo `nostalgia-ho-sources`):
 
 ## Next (keep this list current)
 
-0. **The display audit's 17 gaps (2 Dec; `node tools/display-audit.js mac301 --gaps`)**: 3.0.1's own Preferences (DLOG 6150), Graph
-   History (6055 / 6056), Auto Play (4020) and Config… (4021), the Halls with Play Again (4080 / 4090) and their Details (4100 / 4110),
-   Dip Into Savings (4070) and Surrender To (6130) are not built (the 3.0.1 skins open the remake's own windows: the menus in
-   `menuLayout301`'s caller in js/skins/mac12/ui.js, and the `T.classic` hook's `V4 &&` lines); Years Per Turn's user item 9 is not
-   drawn. Build each from its DLOG / DITL (`HOLANG.mac301En.DITL`, audit/mac-3.0.1/dialogs-301.tsv) and its 3.0.1 routine (the gap
-   row names it; read decompiled/mac-3.0.1), the 4.0.5 version (`prefs405`, `graph405`, `autoPlay405`, `config405`, `hall405`,
-   `summary405`, `dip405`, `surrender405`) as the model where the resource is the same. None is in Jake's 3.0.1 games, so each opens with
-   the i (`{ inferred: 'mac301-…' }` on its window, a row in docs/missing-screenshots.md, `node tools/inferred-list.js`). Then the gap
-   row becomes `fixed` with the commit (audit/mac-3.0.1/tools/decide301.py's GAPS in the private repo, or the JSON row by hand), this
-   table gets its line, and the master list's to-build row loses the window.
+0. ~~The display audit's 17 gaps~~ (done 2 Dec: the table, "Windows from the menus"; `node tools/display-audit.js mac301 --gaps`
+   shows none). Jake's shots 197-209 (2 Dec) caught Preferences, the empty Halls, Graph History, Dip Into Savings and Surrender To;
+   Auto Play, its Config…, a Hall entry's Details and Years Per Turn are still uncaptured and open with the i.
+   `tools/mac301-dialogs.js` opens each from the menus for a screenshot (no server needed).
 
 1. ~~The main screen's arrangement.~~ Done: `js/skins/mac3/ui.js` sets `window.HOMAC3` and loads `js/skins/mac12/ui.js`
    (`HOMAC_VERSION` '3.0.1'), which gives 3.0.1 only `window.HOMAC301` (the panel's arrangement, `panel301`; the Tech Spending
@@ -174,6 +168,14 @@ another version.
 | Alliances | 073 | DLOG 6110 | new | **done** (`alliances301`, from `DoAlliancesDlg` @1432a4, `InitAllianceLists`, `SetAllianceLists`): DITL 6110's rectangles; the four lists by whether you like them and they like you, four cells across, the players still in (yourself too, icon 1000); a click moves a player across (on yourself a beep); OK keeps it (the remake's allies, `HO.setPact`) |
 | Give Stuff | 074 | DLOG 6120 | new | **done** (`give301`, from `DoGiveThingsDlg` @1437e0, `InitGTPlayerList`, `SetCellsToPlayers`): DITL 6120's rectangles; the other players still in, 5 x 4 cells of their icons and names, the first picked; the two fields kept between 0 and what you have; Give (default) under Cancel, sound 5000; three gifts a turn: ALRT 5010 with STR# 1020.21 |
 | Send Message | 075 | DLOG 6070 | differs | close (`chat301`, from `SendMessage` @140fa2; the messages are the engine's `cannedSteps`, 3.0.1's codes $40a-$417): DITL 6070's rectangles; the steps' prompts (STR# 3002, then the message's own), the left list of what is chosen (a click takes it back), the right list's choices (the players still in and Everyone; ICN# 3000-3013; the stars or players named); Erase dimmed with nothing chosen, Send only with a whole message and Done dimmed then; a sent message (sound 5000) starts the window again; ten a turn: ALRT 5010 with STR# 1020.17. Left: Everyone's icon (the capture's grey ball; its ICN# not found yet) |
+| Preferences | 197 | DLOG 6150 | differs | **done** (2 Dec, `prefs301`, from `DoPreferences`): DITL 6150's rectangles; the six check boxes (Show Fleets Paths, Automatically Sort Planet List, Show Event Messages, Review Event Battles, Fully Animated Battles, Groups Shoot Together; 'Stup' 1000's defaults), the dimmed password field, Battle Speed (4-60, default 10) and Polling (1-30 s, default 8) scroll bars; Cancel, OK. Within a pixel of 197. Modern convenience: Remake options… |
+| Graph History | 201 | DLOG 6055, 6056 | new | close (2 Dec, `graph301`, from `DoGraphDlg` and `SaveGraphInfo`): the last 100 turns, each series scaled to 127 (money rounded up to 50,000s, older records rescaled), the techs as your share of the players still in; legends, the axis and a year every 100; the nine icon cells toggle a series (kept, default the first three); black and white with QuickDraw's patterns. Left: the colours are read from 201, the patterns from their A5 offsets |
+| Auto Play, Config… | none | DLOG 4020, 4021 | new | **inferred** (2 Dec, `autoPlay301`, `config301`): DITL 4020's three choices, Config… dimmed unless the computer plays, the message seconds (0-15, default 2); 4021's two scroll bars. Opens with the i |
+| Hall of Fame, Hall of Shame | 198, 199 | DLOG 4080, 4090 | new | **done** (2 Dec, `hall301`): the list, Details, Play Again (`Hh.again`), OK at DITL 4080 / 4090's rectangles; nothing picked on opening. Matches 198 / 199 (empty). Modern convenience: All editions… |
+| A Hall entry's Details | none | DLOG 4100, 4110 | new | **inferred** (2 Dec, `details301`): the game's summary at DITL 4100 / 4110's rectangles with PICT 3500 / 3510. Opens with the i |
+| Dip Into Savings | 202 | DLOG 4070 | same as 4.0.5 | **done** (2 Dec): 4.0.5's `dip405` (the same DLOG), with 3.0.1's limit and amount (rules-301 `dipLimit`, `dipAmount`). Matches 202 |
+| Surrender To | 208 | DLOG 6130, ALRT 3380, 3390 | new | **done** (2 Dec, `surrender301`): the players still in, then No One; the first pick follows the original's index (the cell numbered by your player id: its bug, kept); the alert's Cancel takes it back. Matches 208 (the cells' names in Geneva 9, as 074 and 208) |
+| Years Per Turn's picture | none | DLOG 4120 item 9 | new | **inferred** (2 Dec): PICT 3520 (colour) / 3020 (black and white) at item 9's rectangle, as DRAWBWCOLORNEUTRALGUY |
 
 ## End of the game
 
@@ -188,9 +190,8 @@ another version.
 
 ## Not in Jake's games (the resource decides; marked so in the remake)
 
-About (DLOG 1100, 1101, 1150, 1151), Preferences (6150), Hall of Fame and Shame (4080, 4090, details 4100, 4110), Surrender (6130,
-ALRT 3380, 3390), Dip Into Savings (4070), Join Fleets (4060), Abandon a planet (ALRT 3410, 3420), Hope and Ship jokes (3020, 3030),
-Print (4040), Auto Play (4020, 4021), Graph (6055, 6056), Quick Help (3010), Fleet can't reach (3330),
+About (DLOG 1100, 1101, 1150, 1151; since caught in 205), the Halls' Details (4100, 4110), Join Fleets (4060), Abandon a planet (ALRT 3410, 3420), Hope and Ship jokes (3020, 3030),
+Print (4040), Auto Play (4020, 4021), Quick Help (3010), Fleet can't reach (3330),
 Too many ship types (3280), Save before closing (5000), Play a Game (3180).
 
 Not shown by 3.0.1 at all: the spending warning (ALRT 5060 is still in its resources, but 3.0.1 has no `GiveSpendingWarning`, the

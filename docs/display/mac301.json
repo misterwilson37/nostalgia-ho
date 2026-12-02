@@ -3394,13 +3394,13 @@
    "a": "f0c28",
    "seg": "Rare",
    "size": 334,
-   "status": "matched",
+   "status": "fixed",
    "shows": "Years Per Turn, DLOG 4120: the question, five radio buttons, Cancel, OK, and user item 9 (74 x 74 at 80, 188).",
    "remake": [
     "js/skins/mac12/ui.js:yearsPerTurn301"
    ],
-   "how": "docs/status-301.md, Years Per Turn: from DITL 4120 and this routine; not in Jake's games. Gap: user item 9 (74 x 74 at 80, 188), the picture beside the choices, is drawn by a routine not read yet: the remake leaves it empty (docs/missing-screenshots.md).",
-   "gap": true
+   "how": "docs/status-301.md, Years Per Turn: from DITL 4120 and this routine; not in Jake's games. User item 9 (74 x 74 at 80, 188), not drawn before, is now PICT 3520 in colour, 3020 in black and white (DRAWBWCOLORNEUTRALGUY, jump table 5c2). Not in Jake's games: the window carries the i mark.",
+   "fix": "b4eafae"
   },
   {
    "r": "RedesignGalaxy",
@@ -3722,10 +3722,14 @@
    "a": "f41cc",
    "seg": "Rare",
    "size": 472,
-   "status": "notShown",
+   "status": "fixed",
    "shows": "Dip Into Savings, DLOG 4070 (the same resource as 4.0.5's, but 3.0.1's routine is its own: 472 bytes to 646)",
-   "reason": "3.0.1's own window is not built yet: the 3.0.1 skins show the remake's own Dip window (classic openDip). To build from its resources and this routine, with the i mark (docs/missing-screenshots.md).",
-   "gap": true
+   "remake": [
+    "js/skins/mac12/ui.js:dip405",
+    "js/rules-301.js:dipAmount"
+   ],
+   "fix": "b4eafae",
+   "how": "Not built before (the remake's own Dip window); now 4.0.5's window for the same DLOG, with 3.0.1's limit and amount from this routine (js/rules-301.js dipLimit, dipAmount). Checked beside Jake's shot 202."
   },
   {
    "r": "DoWindowMenu",
@@ -5180,60 +5184,80 @@
    "a": "14293c",
    "seg": "Galaxy",
    "size": 312,
-   "status": "notShown",
+   "status": "fixed",
    "shows": "Graph History, DLOG 6055 / 6056 (492 x 304; differs from 4.0.5's)",
-   "reason": "3.0.1's own window is not built yet: the 3.0.1 skins show the remake's players window (classic openPlayers). To build from its resources and this routine, with the i mark (docs/missing-screenshots.md).",
-   "gap": true
+   "remake": [
+    "js/skins/mac12/ui.js:graph301",
+    "js/skins/mac12/ui.js:graphRecords301"
+   ],
+   "fix": "b4eafae",
+   "how": "Not built before (the remake's players window); built from DLOG / DITL 6055 / 6056, this routine and SaveGraphInfo (the last 100 records, each series scaled to 127, money rounded up to 50,000s and the older records rescaled, the techs as a share of the players still in): the legends, axis, years every 100, the nine icon cells that toggle a series, QuickDraw's patterns in black and white. Checked beside Jake's shot 201."
   },
   {
    "r": "InitGraphIconList",
    "a": "142a74",
    "seg": "Galaxy",
    "size": 194,
-   "status": "notShown",
+   "status": "fixed",
    "shows": "Graph History's player icons (DLOG 6055 / 6056)",
-   "reason": "3.0.1's own window is not built yet: the 3.0.1 skins show the remake's players window. To build from its resources and this routine, with the i mark (docs/missing-screenshots.md).",
-   "gap": true
+   "remake": [
+    "js/skins/mac12/ui.js:graph301"
+   ],
+   "fix": "b4eafae",
+   "how": "Not built before (the remake's players window); built from DLOG / DITL 6055 / 6056, this routine and SaveGraphInfo (the last 100 records, each series scaled to 127, money rounded up to 50,000s and the older records rescaled, the techs as a share of the players still in): the legends, axis, years every 100, the nine icon cells that toggle a series, QuickDraw's patterns in black and white. Checked beside Jake's shot 201."
   },
   {
    "r": "DRAWGRAPHICONBORDER",
    "a": "142b36",
    "seg": "Galaxy",
    "size": 84,
-   "status": "notShown",
+   "status": "fixed",
    "shows": "Graph History's icon list border",
-   "reason": "3.0.1's own window is not built yet: the 3.0.1 skins show the remake's players window. To build from its resources and this routine, with the i mark (docs/missing-screenshots.md).",
-   "gap": true
+   "remake": [
+    "js/skins/mac12/ui.js:graph301"
+   ],
+   "fix": "b4eafae",
+   "how": "Not built before (the remake's players window); built from DLOG / DITL 6055 / 6056, this routine and SaveGraphInfo (the last 100 records, each series scaled to 127, money rounded up to 50,000s and the older records rescaled, the techs as a share of the players still in): the legends, axis, years every 100, the nine icon cells that toggle a series, QuickDraw's patterns in black and white. Checked beside Jake's shot 201."
   },
   {
    "r": "DRAWGRAPHBARS",
    "a": "142b8a",
    "seg": "Galaxy",
    "size": 234,
-   "status": "notShown",
+   "status": "fixed",
    "shows": "Graph History's bars",
-   "reason": "3.0.1's own window is not built yet: the 3.0.1 skins show the remake's players window. To build from its resources and this routine, with the i mark (docs/missing-screenshots.md).",
-   "gap": true
+   "remake": [
+    "js/skins/mac12/ui.js:graph301"
+   ],
+   "fix": "b4eafae",
+   "how": "Not built before (the remake's players window); built from DLOG / DITL 6055 / 6056, this routine and SaveGraphInfo (the last 100 records, each series scaled to 127, money rounded up to 50,000s and the older records rescaled, the techs as a share of the players still in): the legends, axis, years every 100, the nine icon cells that toggle a series, QuickDraw's patterns in black and white. Checked beside Jake's shot 201."
   },
   {
    "r": "SetGraphIconList",
    "a": "142c74",
    "seg": "Galaxy",
    "size": 434,
-   "status": "notShown",
+   "status": "fixed",
    "shows": "Graph History's player icons",
-   "reason": "3.0.1's own window is not built yet: the 3.0.1 skins show the remake's players window. To build from its resources and this routine, with the i mark (docs/missing-screenshots.md).",
-   "gap": true
+   "remake": [
+    "js/skins/mac12/ui.js:graph301"
+   ],
+   "fix": "b4eafae",
+   "how": "Not built before (the remake's players window); built from DLOG / DITL 6055 / 6056, this routine and SaveGraphInfo (the last 100 records, each series scaled to 127, money rounded up to 50,000s and the older records rescaled, the techs as a share of the players still in): the legends, axis, years every 100, the nine icon cells that toggle a series, QuickDraw's patterns in black and white. Checked beside Jake's shot 201."
   },
   {
    "r": "DRAWGHBARGRAPH",
    "a": "142e26",
    "seg": "Galaxy",
    "size": 1150,
-   "status": "notShown",
+   "status": "fixed",
    "shows": "Graph History's bar graph",
-   "reason": "3.0.1's own window is not built yet: the 3.0.1 skins show the remake's players window. To build from its resources and this routine, with the i mark (docs/missing-screenshots.md).",
-   "gap": true
+   "remake": [
+    "js/skins/mac12/ui.js:graph301",
+    "js/skins/mac12/ui.js:graphRecords301"
+   ],
+   "fix": "b4eafae",
+   "how": "Not built before (the remake's players window); built from DLOG / DITL 6055 / 6056, this routine and SaveGraphInfo (the last 100 records, each series scaled to 127, money rounded up to 50,000s and the older records rescaled, the techs as a share of the players still in): the legends, axis, years every 100, the nine icon cells that toggle a series, QuickDraw's patterns in black and white. Checked beside Jake's shot 201."
   },
   {
    "r": "DoAlliancesDlg",
@@ -5324,10 +5348,14 @@
    "a": "143c14",
    "seg": "Galaxy",
    "size": 590,
-   "status": "notShown",
-   "shows": "Surrender To, DLOG 6130 (4.0.5's resource; 3.0.1's routine has three constants 4.0.5's lacks, not read yet)",
-   "reason": "3.0.1's own window is not built yet: the 3.0.1 skins show the remake's own Surrender window (classic openSurrender). To build from its resources and this routine, with the i mark (docs/missing-screenshots.md).",
-   "gap": true
+   "status": "fixed",
+   "shows": "Surrender To, DLOG 6130 (4.0.5's resource)",
+   "remake": [
+    "js/skins/mac12/ui.js:surrender301",
+    "js/skins/mac12/ui.js:really405"
+   ],
+   "fix": "b4eafae",
+   "how": "Not built before (the remake's own Surrender window); built from DITL 6130 and this routine: the players still in, then No One (STR# 4000 #37); the first pick follows the routine's index (the cell numbered by the player's id: its quirk, kept); ALRT 3380 / 3390's Cancel takes it back. Checked beside Jake's shot 208 (the cells' names in Geneva 9)."
   },
   {
    "r": "DRAWSTLISTBORDER",
@@ -5358,30 +5386,40 @@
    "a": "143f70",
    "seg": "Galaxy",
    "size": 554,
-   "status": "notShown",
+   "status": "fixed",
    "shows": "Auto Play, DLOG 4020 (differs from 4.0.5's)",
-   "reason": "3.0.1's own window is not built yet: the 3.0.1 skins show the remake's own auto play window. To build from its resources and this routine, with the i mark (docs/missing-screenshots.md).",
-   "gap": true
+   "remake": [
+    "js/skins/mac12/ui.js:autoPlay301"
+   ],
+   "fix": "b4eafae",
+   "how": "Not built before (the remake's own auto play window); built from DITL 4020 and this routine: the three choices, Config... dimmed unless the computer plays, the message seconds' scroll bar (0-15). Not in Jake's games: it carries the i mark. Checked in the page (colour and black and white)."
   },
   {
    "r": "AutoplaySBResponse",
    "a": "14419a",
    "seg": "Galaxy",
    "size": 140,
-   "status": "notShown",
+   "status": "fixed",
    "shows": "Auto Play's scroll bar (DLOG 4020)",
-   "reason": "3.0.1's own window is not built yet: the 3.0.1 skins show the remake's own auto play window. To build from its resources and this routine, with the i mark (docs/missing-screenshots.md).",
-   "gap": true
+   "remake": [
+    "js/skins/mac12/ui.js:autoPlay301",
+    "js/skins/mac12/ui.js:sbar405"
+   ],
+   "fix": "b4eafae",
+   "how": "Not built before (the remake's own auto play window); built from DITL 4020 and this routine: the three choices, Config... dimmed unless the computer plays, the message seconds' scroll bar (0-15). Not in Jake's games: it carries the i mark. Checked in the page (colour and black and white)."
   },
   {
    "r": "DoConfigAutoPlayDialog",
    "a": "144226",
    "seg": "Galaxy",
    "size": 328,
-   "status": "notShown",
+   "status": "fixed",
    "shows": "Configure Computer's Auto Play Style, DLOG 4021 (items differ from 4.0.5's)",
-   "reason": "3.0.1's own window is not built yet: the 3.0.1 skins show nothing (the remake's auto play window has no Config...). To build from its resources and this routine, with the i mark (docs/missing-screenshots.md).",
-   "gap": true
+   "remake": [
+    "js/skins/mac12/ui.js:config301"
+   ],
+   "fix": "b4eafae",
+   "how": "Not built before (the remake had no Config...); built from DITL 4021 and this routine: its two scroll bars (0-10, 0-100). Not in Jake's games: it carries the i mark. Checked in the page."
   },
   {
    "r": "ConfigAutoplaySBResponse",
@@ -5397,20 +5435,27 @@
    "a": "1443f6",
    "seg": "Galaxy",
    "size": 810,
-   "status": "notShown",
+   "status": "fixed",
    "shows": "Preferences, DLOG 6150 (466 x 292; differs from 4.0.5's)",
-   "reason": "3.0.1's own window is not built yet: the 3.0.1 skins show the remake's own Preferences window (classic openPrefs). To build from its resources and this routine, with the i mark (docs/missing-screenshots.md).",
-   "gap": true
+   "remake": [
+    "js/skins/mac12/ui.js:prefs301"
+   ],
+   "fix": "b4eafae",
+   "how": "Not built before (the 3.0.1 skins showed the remake's own Preferences); built from DITL 6150 and this routine: the six check boxes with 'Stup' 1000's defaults, the dimmed password field, Battle Speed (4-60) and Polling (1-30 s) scroll bars, Cancel, OK. Checked beside Jake's shot 197 (within a pixel)."
   },
   {
    "r": "PreferencesSBResponse",
    "a": "144720",
    "seg": "Galaxy",
    "size": 118,
-   "status": "notShown",
-   "shows": "Preferences' scroll bar (DLOG 6150)",
-   "reason": "3.0.1's own window is not built yet: the 3.0.1 skins show the remake's own Preferences window. To build from its resources and this routine, with the i mark (docs/missing-screenshots.md).",
-   "gap": true
+   "status": "fixed",
+   "shows": "Preferences' scroll bars (DLOG 6150)",
+   "remake": [
+    "js/skins/mac12/ui.js:prefs301",
+    "js/skins/mac12/ui.js:sbar405"
+   ],
+   "fix": "b4eafae",
+   "how": "Not built before (the 3.0.1 skins showed the remake's own Preferences); built from DITL 6150 and this routine: the six check boxes with 'Stup' 1000's defaults, the dimmed password field, Battle Speed (4-60) and Polling (1-30 s) scroll bars, Cancel, OK. Checked beside Jake's shot 197 (within a pixel)."
   },
   {
    "r": "AddToHall",
@@ -5426,20 +5471,26 @@
    "a": "144af4",
    "seg": "Galaxy",
    "size": 410,
-   "status": "notShown",
+   "status": "fixed",
    "shows": "Hall Of Fame / Shame, DLOG 4080 / 4090 (4.0.5's window with a Play Again button)",
-   "reason": "3.0.1's own window is not built yet: the 3.0.1 skins show the remake's Hall window in the Mac's dress (classic openHall). To build from its resources and this routine, with the i mark (docs/missing-screenshots.md).",
-   "gap": true
+   "remake": [
+    "js/skins/mac12/ui.js:hall301"
+   ],
+   "fix": "b4eafae",
+   "how": "Not built before (the remake's Hall window); built from DITL 4080 / 4090 and this routine: the list, Details, Play Again, OK; nothing picked on opening. Checked beside Jake's shots 198 and 199 (the Halls empty)."
   },
   {
    "r": "InitHOFList",
    "a": "144c8e",
    "seg": "Galaxy",
    "size": 624,
-   "status": "notShown",
+   "status": "fixed",
    "shows": "the Halls' list (DLOG 4080 / 4090)",
-   "reason": "3.0.1's own window is not built yet: the 3.0.1 skins show the remake's Hall window. To build from its resources and this routine, with the i mark (docs/missing-screenshots.md).",
-   "gap": true
+   "remake": [
+    "js/skins/mac12/ui.js:hall301"
+   ],
+   "fix": "b4eafae",
+   "how": "Not built before (the remake's Hall window); built from DITL 4080 / 4090 and this routine: the list, Details, Play Again, OK; nothing picked on opening. Checked beside Jake's shots 198 and 199 (the Halls empty)."
   },
   {
    "r": "DRAWLISTBORDER",
@@ -5458,10 +5509,13 @@
    "a": "144f4e",
    "seg": "Galaxy",
    "size": 732,
-   "status": "notShown",
+   "status": "fixed",
    "shows": "a Hall entry's Details, DLOG 4100 / 4110 (items differ from 4.0.5's)",
-   "reason": "3.0.1's own window is not built yet: the 3.0.1 skins show the remake's Hall details. To build from its resources and this routine, with the i mark (docs/missing-screenshots.md).",
-   "gap": true
+   "remake": [
+    "js/skins/mac12/ui.js:details301"
+   ],
+   "fix": "b4eafae",
+   "how": "Not built before (the remake's Hall details); built from DITL 4100 / 4110 and this routine: the game's summary at the items' rectangles, PICT 3500 / 3510. Not in Jake's games: it carries the i mark. Checked in the page."
   },
   {
    "r": "ClickInMapWindow",

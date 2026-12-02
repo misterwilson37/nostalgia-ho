@@ -517,7 +517,7 @@ function afterMovement(G, p) {
   for (const s of colonies(G, p.id)) {
     if (!s.oNew) continue;
     s.oNew = false;
-    if (p.savings > 20000) giveShare(G, p, s.id, 15000 / p.savings);
+    if (p.savings > 20000 && !p.noSpendNew) giveShare(G, p, s.id, 15000 / p.savings); // (p.noSpendNew: the Mac 1.0 skin's Spend On New Stars off)
   }
 }
 function giveShare(G, p, sid, want) {

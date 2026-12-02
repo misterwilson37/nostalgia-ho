@@ -164,7 +164,7 @@ const WORDS = {
   iLike: ['ich mag', 'i like', 'j’aime', 'severim', 'me gusta'], iDislike: ['ich hasse', 'i don`t like', 'je n’aime pas', 'sevmem', 'no me gusta'], iOwn: ['ich habe', 'i own', 'je possède', 'bende', 'tengo'], starW: ['Planet', 'Star', 'Étoile', 'Yıldız', 'Estrella'], player: ['Spieler', 'Player', 'Joueur', 'Oyuncu', 'Jugador'],
   mNoBuild: ['Kein Bau hier möglich', 'Can`t Build Ships Here', 'Pas de construction ici', 'Burada gemi yapılamaz', 'Aquí no se puede construir'],
   mNoOrganize: ['Keine Schiffe da', 'No Ships to Organize', 'Aucun vaisseau à répartir', 'Bölünecek gemi yok', 'No hay naves que dividir'],
-  mScrap2: ['Nicht verschrotten', 'Don`t Scrap Fleet', 'Ne pas recycler', 'Hurdaya çıkarma', 'No desguazar'], mBattle: ['Kampf ansehen', 'Review Battle on %1', 'Revoir le combat', 'Savaşı gözden geçir', 'Revisar el combate'], mNoBattle: ['Kein Kampf hier', 'No Battle here', 'Pas de combat ici', 'Burada savaş yok', 'Aquí no hay combate'],
+  mScrap2: ['Nicht verschrotten', 'Don`t Scrap Fleet', 'Ne pas recycler', 'Hurdaya çıkarma', 'No desguazar'], mBattle: ['Kampf auf %1 zeigen', 'Review Battle on %1', 'Revoir le combat à %1', '%1 savaşını gözden geçir', 'Revisar el combate en %1'], mNoBattle: ['Kein Kampf hier', 'No Battle here', 'Pas de combat ici', 'Burada savaş yok', 'Aquí no hay combate'],
   mCompare: ['Spielervergleich', 'Compare Players', 'Comparaison des joueurs', 'Oyuncu karşılaştırması', 'Comparar jugadores'], mStarList: ['Liste der Sterne', 'Star List', 'Liste des étoiles', 'Yıldız listesi', 'Lista de estrellas'],
   mMessage: ['Funkspruch', 'Send Message', 'Message radio', 'Telsiz mesajı', 'Mensaje de radio'], mZoomIn: ['Vergrößern', 'Zoom In', 'Agrandir', 'Yakınlaştır', 'Acercar'], mZoomOut: ['Verkleinern', 'Zoom Out', 'Réduire', 'Uzaklaştır', 'Alejar'],
   mFix: ['Ausgaben anpassen', 'Fix Spendings', 'Ajuster les dépenses', 'Harcamaları ayarla', 'Ajustar los gastos'], mTidy: ['Fenster aufräumen', 'Cleanup Windows', 'Ranger les fenêtres', 'Pencereleri topla', 'Ordenar las ventanas'],
@@ -174,6 +174,19 @@ const WORDS = {
   aslNew: ['Name der neuen Galaxis:', 'File name of new galaxy:', 'Nom de la nouvelle galaxie :', 'Yeni galaksinin adı:', 'Nombre de la galaxia nueva:'],
   entryTitle: ['Spaceward Ho! Spieleintrag', 'Spaceward Ho! Enter game', 'Spaceward Ho! Entrée dans la partie', 'Spaceward Ho! Oyuna giriş', 'Spaceward Ho! Entrada en la partida'], identify: ['Identifizieren Sie sich:', 'Please indentify:', 'Identifiez-vous :', 'Kendini tanıt:', 'Identifícate:'],
   infoDots: ['Info..', 'Info..', 'Info..', 'Bilgi..', 'Info..'],
+  // SpielInformation (strings 691-709; the English 2.1's "Game Information", its table at 20157e)
+  gameInfo: ['SpielInformation', 'Game Information', 'Informations sur la partie', 'Oyun bilgisi', 'Información de la partida'],
+  giText: ['Dies ist eine %1, %2 und %3 Galaxis mit %4 Menschen und %5.', 'This is a %1, %2 and %3 galaxy with %4 humans and %5.',
+    'C’est une galaxie %1, %2 et %3 avec %4 humains et %5.', 'Bu, %4 insan ve %5 içeren %1, %2 ve %3 bir galaksi.', 'Es una galaxia %1, %2 y %3 con %4 humanos y %5.'],
+  giYear: ['Wir befinden uns im Jahre\u00a0%1.', 'Now we are in year %1.', 'Nous sommes en %1.', 'Şu an %1 yılındayız.', 'Estamos en el año %1.'],
+  giComps: ['%1 Computerspieler(n)', '%1 Computerplayer(s)', '%1 ordinateur(s)', '%1 bilgisayar oyuncusu', '%1 ordenador(es)'],
+  giNoComps: ['keinem Computerspieler', 'No Computerplayers', 'aucun ordinateur', 'bilgisayar oyuncusu olmadan', 'ningún ordenador'],
+  giDense: ['dichte', 'dense', 'dense', 'yoğun', 'densa'], giSparse: ['lichte', 'sparse', 'clairsemée', 'seyrek', 'dispersa'],
+  giCircle: ['kreisförmige', 'circle', 'circulaire', 'dairesel', 'circular'], giRandom: ['zufällige', 'random', 'aléatoire', 'rastgele', 'aleatoria'],
+  giRing: ['ringförmige', 'ring', 'en anneau', 'halka biçimli', 'en anillo'], giSpiral: ['spiralförmige', 'spiral', 'spirale', 'sarmal', 'espiral'],
+  giGrid: ['gitterförmige', 'grid', 'en grille', 'ızgara biçimli', 'en cuadrícula'],
+  giSmall: ['kleine', 'small', 'petite', 'küçük', 'pequeña'], giMedium: ['mittlere', 'big', 'moyenne', 'orta', 'mediana'], giLarge: ['große', 'huge', 'grande', 'büyük', 'grande'],
+  giXl: ['sehr große', 'giant', 'très grande', 'çok büyük', 'muy grande'], giHuge: ['riesige', 'extra large', 'immense', 'devasa', 'enorme'],
   pickColony: ['Wählen Sie eine Ihrer Kolonien.', 'Select one of your colonies first.', 'Choisissez d’abord une de vos colonies.', 'Önce kolonilerinden birini seç.', 'Elige primero una de tus colonias.'],
   pickFleet: ['Wählen Sie eine Flotte.', 'Select one of your fleets first.', 'Choisissez d’abord une de vos flottes.', 'Önce filolarından birini seç.', 'Elige primero una de tus flotas.'],
   stance: ['Haltung: ', 'Battle stance: ', 'Attitude : ', 'Savaş tutumu: ', 'Actitud: '], one: ['Ein', 'One', 'Un', 'Bir', 'Una'], metalWord: ['Metall', 'metal', 'métal', 'metâl', 'de metal'],
@@ -1891,21 +1904,55 @@ function openAsl(mode) {
 }
 const openAslLoad = () => openAsl('open');
 
+// SpielInformation (FUN_0010ceca, table data+0x1d02, 544 x 158; "Game Information" in the English 2.1): Spieleintrag's Info..
+// opens it. The cowboy (picture 238) on white in a frame; "Dies ist eine <size>, <density> und <shape> Galaxis mit <n> Menschen
+// und <computers>." (string 691 with 705-709, 695-696, 697-701, 693 or 694) wrapped in the frame beside it; "Wir befinden uns im
+// Jahre <year>." (692) below; on the right the game's people, seven rows with a scroll bar; Ok hands the name picked back to
+// Spieleintrag's Name field. No capture shows it: the "i".
+function openGameInfoAm(back) {
+  const a = api(), G = a.G;
+  if (!G) return;
+  const o = G.opts || {};
+  const size = { small: 'giSmall', medium: 'giMedium', large: 'giLarge', xl: 'giXl', huge: 'giHuge' }[o.size] || 'giMedium';
+  const shape = { circle: 'giCircle', random: 'giRandom', ring: 'giRing', spiral: 'giSpiral', grid: 'giGrid' }[o.shape] || 'giRandom';
+  const dens = o.density === 'sparse' || (typeof o.density === 'number' && o.density >= 50) ? 'giSparse' : 'giDense'; // (as rules-dos makeGalaxy reads it)
+  const humans = G.players.filter(q => q.human), comps = G.players.length - humans.length;
+  const text = w('giText', w(size), w(dens), w(shape), String(humans.length), comps ? w('giComps', comps) : w('giNoComps'));
+  let sel = -1;
+  const list = el('div', { class: 'am-girows' });
+  const paint = () => list.replaceChildren(...humans.map((q, i) => el('div', { class: 'am-lrw' + (i === sel ? ' sel' : ''), role: 'option', tabindex: 0,
+    onclick: () => { sel = i; paint(); } }, q.name)), ...Array.from({ length: Math.max(0, 7 - humans.length) }, () => el('div', { class: 'am-lrw am-lempty', 'aria-hidden': 'true' })));
+  paint();
+  const bar = scroller(list, true); bar.classList.add('am-gibar');
+  const done = () => { a.closeModal(); back(sel >= 0 ? humans[sel].name : null); };
+  tableWin(w('gameInfo'), 544, 158, [
+    place(frame('am-gipic', el('div', { class: 'am-giwhite' }), img(P + 'd3520')), 16, 8, 80, 80),
+    place(frame('am-gitext', el('p', null, text)), 112, 8, 168, 80),
+    place(frame('am-giyear', el('p', null, w('giYear', String(G.year)))), 16, 96, 264, 24),
+    place(frame('am-gilist', list, bar), 296, 8, 232, 144),
+    place(btn(w('ok'), done, 'am-default'), 100, 132, 100, 20),
+  ], 'am-wginfo');
+  const win = document.querySelector('.win.am-wginfo');
+  if (win && a.markInferred) a.markInferred(win, 'amiga-game-info');
+}
+
 // Spaceward Ho! Spieleintrag (capture 33; FUN_0010ce20, data+0x41a4): the program asks who is playing at the start of
 // a game: "Identifizieren Sie sich:", Name, Paßwort, and Ok and Info... (ghosted until a name is typed) and Abbruch.
 // The remake keeps no passwords, so the field is there and used for nothing; Ok goes on to the first turn, Info...
-// shows the players, and Abbruch goes on too (there is no program to leave).
+// opens SpielInformation (above), whose Ok brings back here with the name picked, and Abbruch goes on too (there is no
+// program to leave).
 let identified = false; // (a new galaxy's player has identified already, in New Galaxy's Enter game: not asked again)
-function spieleintrag(done) {
+function spieleintrag(done, name0) {
   const a = api();
   if (!game()) return false;
   if (identified) { identified = false; return false; }
   const name = el('input', { class: 'am-field am-enname', maxlength: 20, 'aria-label': w('name'), spellcheck: 'false', autocomplete: 'off' });
+  if (name0) name.value = name0;
   const pass = el('input', { class: 'am-field am-enpass', type: 'password', maxlength: 8, 'aria-label': w('password'), autocomplete: 'off' });
   let ok = null, info = null;
   const next = () => { a.closeModal(); done(); };
   ok = btn(w('ok'), () => { if (name.value.trim()) next(); });
-  info = btn(w('infoDots'), () => { if (name.value.trim()) openPlayerList(); });
+  info = btn(w('infoDots'), () => { if (name.value.trim()) { const was = name.value; openGameInfoAm((n) => spieleintrag(done, n || was)); } });
   const sync = () => { const none = !name.value.trim(); ok.disabled = none; info.disabled = none; };
   name.addEventListener('input', sync);
   name.addEventListener('keydown', (e) => { if (e.key === 'Enter') { e.preventDefault(); if (name.value.trim()) next(); } });
@@ -2230,8 +2277,6 @@ function menus(M, ho) {
   const classicItem = (menu, en) => (C[menu] || []).find(it => it[0] === en || (typeof it[0] === 'function' && it[0]() === en));
   const classicFn = (menu, en) => { const it = classicItem(menu, en); return it ? it[1] : null; };
   const splitNow = () => { const A2 = a(), G = A2.G; if (!G) return; const f = A2.curFleet() || G.fleets.find(x => x.owner === A2.ME && x.star === A2.UI.sel && x.to == null && !x.sat); if (f) openSplitter(f); else A2.toast(w('pickFleet')); };
-  const hasCmd = (re) => !!(planetBox && [...planetBox.querySelectorAll('button')].some(n => !n.disabled && re.test(enOf(n))));
-  const clickCmd = (re) => { const n = planetBox && [...planetBox.querySelectorAll('button')].find(x => !x.disabled && re.test(enOf(x))); if (n) n.click(); };
   const ownStar = () => { const A2 = a(), G = A2.G; return G && A2.UI.sel != null && G.stars[A2.UI.sel].owner === A2.ME ? G.stars[A2.UI.sel] : null; };
   const fleetHere = () => { const A2 = a(), G = A2.G; return !!G && (!!A2.curFleet() || (A2.UI.sel != null && G.fleets.some(x => x.owner === A2.ME && x.star === A2.UI.sel && x.to == null && !x.sat))); };
   const zoomIdxNow = () => { const v = a().UI.view; return v ? zoomIdx(v.s) : 3; };
@@ -2244,8 +2289,11 @@ function menus(M, ho) {
       [() => w('mSave'), () => saveGame(), null, null, () => !G0(), 'S'],
       [() => w('mRevert'), () => revertGame(), null, null, () => !G0() || !savedSnapshot()],
       [() => w('mClose'), () => classicFn('Game', 'Quit to title')(), null, null, () => !G0(), 'W'],
-      [() => w('mSplit'), () => clickCmd(/^Split/), null, null, () => !hasCmd(/^Split/)],
-      [() => w('mMerge'), () => clickCmd(/^Merge/), null, null, () => !hasCmd(/^Merge/)],
+      // Aufteilen and Vereinen split the shared game file into a file for each player and join them again (play by mail:
+      // FUN_00126464, FUN_0012682a), offered to the game's host when two or more people play (FUN_0010708c). The remake keeps its
+      // games in the browser, so they stay ghosted (the display audit, docs/display/amiga20.json; they had run the fleet commands)
+      [() => w('mSplit'), () => {}, null, null, () => true],
+      [() => w('mMerge'), () => {}, null, null, () => true],
       [() => w('endTurn'), () => a().doEndTurn(), null, null, () => !alive(), 'Z'],
       [() => w('mEndSwitch'), () => a().switchPlayers(), null, null, () => !(G0() && HO.rules(G0()).switchPlayers && a().hotSeat()), 'Y'],
       [() => w('mPrint'), () => window.print()],

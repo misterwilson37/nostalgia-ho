@@ -100,6 +100,18 @@ number worked out from a 1.0 figure and checked against something else), **GUESS
 Not in the rules: Turn Length's clock, joining a game until two turns have passed (the remake's people all start together), Spend On New
 Stars as a choice (1.2's automatic share is always on), Graphic Battles off.
 
+## Display audit (3 December 2026)
+
+`docs/display/mac10.json` (`node tools/display-audit.js mac10`): each of the manual's statements about the screen, 58 in all, against the
+skin. Fixed then (452d1b79): a double click on a star opens its Planet Window (p. 15), a click on a report opens the Planet Window too
+(p. 12), Spending Warnings switches the End Turn question (p. 38), Spend On New Stars works with the 1.0 rules (p. 40), and the battle
+window says "You were destroyed immediately." (p. 11). Left for Jake (`--gaps`):
+- **The colonizing report** (p. 24: "Sixth Fleet has just colonized Sol. The population there is now 10.", "something like"): the rules keep
+  1.2's "You have colonized %s."; the manual's fleet name ("Sixth Fleet") doesn't fit the figures' "Fleet 1".
+- **Create New Ship Type** (pp. 24, 28-29): 1.0's had a Colony Ship box and no classes; no figure, so the skin shows 1.2's.
+- **Graphic Battles off** (pp. 12, 30, 40): battles as text in the Report Window; the remake has no text battle report and no example of 1.0's.
+- **Zoom's keys** (p. 37): the manual says Zoom In ⌘-, Zoom Out ⌘+, the reverse of every later Mac program; the skin has the later keys.
+
 ## Not built
 
 - **The Fleet Window** (named on p. 7, never shown).

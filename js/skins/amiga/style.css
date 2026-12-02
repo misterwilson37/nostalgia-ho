@@ -646,6 +646,12 @@ html.amiga .am-plframe > .am-prop { position: absolute; left: calc(306 * var(--u
 html.amiga .am-pliq { left: calc(32 * var(--u)); top: calc(163 * var(--v)); margin: 0 !important; white-space: nowrap; }
 html.amiga .am-plbtns { inset: 0; pointer-events: none; }
 html.amiga .am-plbtns .am-btn { pointer-events: auto; left: calc(246 * var(--u)); top: calc(158 * var(--v)); width: calc(100 * var(--u)); }
+/* SpielInformation (table data+0x1d02: 544 x 158): the cowboy on white (items 11 and 2), the sentence and the year in frames, the people */
+html.amiga .am-gipic > .am-giwhite { position: absolute; left: calc(1 * var(--u)); top: calc(1 * var(--v)); width: calc(78 * var(--u)); height: calc(78 * var(--v)); background: #fff; }
+html.amiga .am-gipic > img { position: absolute; left: calc(2 * var(--u)); top: calc(4 * var(--v)); width: calc(74 * var(--u)); height: calc(74 * var(--v)); } /* (picture 238 at 18,12: 74 x 74) */
+html.amiga .am-gitext > p, html.amiga .am-giyear > p { position: absolute; margin: 0; white-space: normal; left: calc(8 * var(--u)); right: calc(8 * var(--u)); top: calc(4 * var(--v)); }
+html.amiga .am-girows { position: absolute; left: calc(7 * var(--u)); top: calc(3 * var(--v)); width: calc(200 * var(--u)); height: calc(140 * var(--v)); overflow: hidden; }
+html.amiga .am-gilist > .am-gibar { position: absolute; left: calc(209 * var(--u)); top: calc(3 * var(--v)); width: calc(16 * var(--u)); height: calc(139 * var(--v)); }
 /* the list windows (Liste der Flotten, Liste der erforschten Planeten): rows 20 pixels apart */
 html.amiga .am-listwin { position: absolute; inset: 0; }
 html.amiga .am-listwin > * { position: absolute; }

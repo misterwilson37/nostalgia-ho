@@ -2001,6 +2001,12 @@ function recordHistory(G, p) {
   // each type's attack (the type record's +0x84) times its count, satellites out of hyperspace left out)
   const rsh = rules(G);
   if (rsh.shipPower) { let pw = 0; for (const f of G.fleets) if (f.owner === p.id) for (const k in f.ships) { const d = getDesign(G, p.id, +k); if (!d || (d.type === 'satellite' && f.sat)) continue; pw += f.ships[k] * (rsh.shipPower(G, d) || 0); } hx.pw = Math.round(pw); }
+  // (rs.graphStanding, 3.0.1: SaveGraphInfo @a6732 keeps, from 2010, where the player stands in each technology: the others still in the game
+  // whose level (the Compare Players table) is not above his, t301, and how many others are in, o301; the Graph History draws their share)
+  if (rsh.graphStanding && G.year > 2000 && p.alive && !p.surrendered) {
+    const others = G.players.filter(q => q !== p && q.alive && !q.surrendered);
+    hx.t301 = tl.map(t => others.filter(q => ((q.tech || {})[t] || 0) <= ((p.tech || {})[t] || 0)).length); hx.o301 = others.length;
+  }
   p.hist.push({ y: G.year, pop: Math.round(cols.reduce((a, s) => a + s.pop, 0)), cols: cols.length, ships, tech: techSum(p) + p.tech.mini, inc: Math.round(p.lastGross), hx });
   if (p.hist.length > 400) p.hist.shift();
 }

@@ -92,6 +92,10 @@ E.registerRules('10', Object.assign({}, R12, {
   languages: ['en'], ownLanguage: undefined, lang: {}, ownFix: undefined, celsius: false,
   fmtNum: E.niceNum, fmtMoney: E.moneyNice, maleNames: D.maleNames, femaleNames: D.femaleNames, shipNames: D.shipNames, starNames: D.starNames,
   youLost: EN.youLost, youWon: EN.youWon, options: EN.options, exploredList: EN.exploredList, scrapWords: EN.scrapWords,
+  // the battle window's lines for a side wiped out in the first round, as the 1.2 skin's battle window draws them: MANUAL "If you get a
+  // message like, 'You were destroyed immediately,' that means there was a big, bad fleet there" (p. 11); GUESS: its partner, "You have no
+  // information.", 2.0's (the DOS program's strings 74 and 75, where the 1.2 rules' English takes them: js/languages.js)
+  battleLines: { noInfo: 'You have no information.', destroyed: 'You were destroyed immediately.' },
   windowTitle: { en: '%s:%s' }, // MANUAL: the Star Map's title "Joe:Milky Way", the player and the galaxy (p. 9)
   galaxyNames: {}, welcome: WELCOME10,
   // MANUAL: "You'll want to set it to 1 if you're playing alone" ... up to 10 players in all (pp. 4, 33)
