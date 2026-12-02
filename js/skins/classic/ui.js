@@ -499,7 +499,7 @@ function setupMap() {
   const fingerFleet = new Set();
   const fingerDot = (e) => { if (!G || G.over || document.documentElement.classList.contains('skin-ios') || Touch.pts.size) return false; const px = ox(e), py = oy(e);
     return (UI.dots || []).some(d => d.mine && !d.sat && !d.transit && px >= d.x - 8 && px <= d.x + d.w + 8 && py >= d.y - 8 && py <= d.y + d.h + 8); };
-  cv.addEventListener('pointerdown', guard((e) => { if (T.mouseAsTouch && e.pointerType === 'mouse' && e.button !== 0) return; if (isTouch(e) && fingerDot(e)) { fingerFleet.add(e.pointerId); onDown(e, 8); return; } isTouch(e) ? Touch.mapDown(e) : onDown(e); })); // guard(): an exception shows the bug report window
+  cv.addEventListener('pointerdown', guard((e) => { endGlide(); if (T.mouseAsTouch && e.pointerType === 'mouse' && e.button !== 0) return; if (isTouch(e) && fingerDot(e)) { fingerFleet.add(e.pointerId); onDown(e, 8); return; } isTouch(e) ? Touch.mapDown(e) : onDown(e); })); // guard(): an exception shows the bug report window
   cv.addEventListener('pointermove', guard((e) => fingerFleet.has(e.pointerId) ? onMove(e) : isTouch(e) ? Touch.mapMove(e) : onMove(e)));
   cv.addEventListener('pointerup', guard((e) => { if (fingerFleet.delete(e.pointerId)) { onUp(e); return; } isTouch(e) ? Touch.mapUp(e) : onUp(e); }));
   cv.addEventListener('pointercancel', guard((e) => { if (fingerFleet.delete(e.pointerId)) { UI.drag = null; draw(); return; } if (isTouch(e)) Touch.mapCancel(e); else { UI.drag = null; draw(); } }));
@@ -527,7 +527,7 @@ function wheelZoom(e) {
   let d = e.deltaY * (e.deltaMode === 1 ? 16 : e.deltaMode === 2 ? 400 : 1);
   if (e.ctrlKey) d *= WHEEL.PINCH;
   if (!d) return;
-  if (!steppedZoom(UI.view.s)) { zoomAt(ox(e), oy(e), Math.exp(-Math.max(-150, Math.min(150, d)) * WHEEL.K)); return; }
+  if (!steppedZoom((ZG.to || UI.view).s)) { zoomAt(ox(e), oy(e), Math.exp(-Math.max(-150, Math.min(150, d)) * WHEEL.K)); return; }
   if (wheelSt.locked) {
     if (gap < WHEEL.GAP && now - wheelSt.stepT < WHEEL.HOLD) return;
     wheelSt.locked = false; wheelSt.acc = 0;
@@ -638,13 +638,42 @@ function centerOn(sid) {
 }
 // T.zoomTo(s, f): a skin's own zoom levels (the Amiga's four): the scale
 // that a zoom by f from s gives (a pinch passes its whole factor so far)
+// Smooth zoom (a modern convenience, being tried out, ?glide=1): with modern conveniences on, a zoom glides to its new scale in GLIDE_MS instead of
+// jumping; the skin's own zoom levels stay its levels (only the way between two is animated), the point under the pointer (or the map's
+// middle, from a menu or key) stays put, and a zoom asked for during a glide goes on from where that glide was heading. Off when the
+// system asks for reduced motion; a click or touch on the map ends it at once where it was going.
+const GLIDE_MS = 180, ZG = { raf: 0, to: null };
+// (still a trial: only for a browser that asked for it with ?glide=1 in the address, kept until ?glide=0)
+const GLIDE_ASKED = (() => { try { const q = new URLSearchParams(location.search).get('glide'); if (q === '1' || q === '0') localStorage.setItem('ho5.glide', q); return localStorage.getItem('ho5.glide') === '1'; } catch (e) { return /[?&]glide=1\b/.test(location.search); } })();
+const glideOn = () => GLIDE_ASKED && modern() && T.smoothZoom !== false && !(window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches);
+function stopGlide() { if (ZG.raf) cancelAnimationFrame(ZG.raf); ZG.raf = 0; ZG.to = null; }
+// (a click or touch on the map during a glide: the zoom ends where it was going, at once, so a skin's levels stay its levels)
+function endGlide() { const to = ZG.to, told = ZG.told; if (!to) return; stopGlide(); Object.assign(UI.view, to); if (!told && T.zoomed) T.zoomed({ px: mapW / 2, py: mapH / 2, mapW, mapH, sel: UI.sel, menu: false }); draw(); }
 function zoomAt(px, py, f) {
-  const v = UI.view;
-  const ns = T.zoomTo ? T.zoomTo(v.s, f) : Math.max(12, Math.min(140, v.s * f));
-  const wx = (px - v.ox) / v.s, wy = (py - v.oy) / v.s;
-  v.s = ns; v.ox = px - wx * ns; v.oy = py - wy * ns;
-  if (T.zoomed) T.zoomed({ px, py, mapW, mapH, sel: UI.sel, menu: px === mapW / 2 && py === mapH / 2 });
-  draw();
+  const v = UI.view, base = ZG.to || v;
+  const ns = T.zoomTo ? T.zoomTo(base.s, f) : Math.max(12, Math.min(140, base.s * f));
+  let wx = (px - base.ox) / base.s, wy = (py - base.oy) / base.s;
+  const to = { s: ns, ox: px - wx * ns, oy: py - wy * ns };
+  const tell = () => { if (T.zoomed) T.zoomed({ px, py, mapW, mapH, sel: UI.sel, menu: px === mapW / 2 && py === mapH / 2 }); };
+  if (!glideOn()) { stopGlide(); Object.assign(v, to); tell(); draw(); return; }
+  // (a skin that settles the view its own way, T.syncView (the Mac skins' whole cells, Zoom In's centring on the selected star): the glide
+  // goes to where that settles, worked out now; while it runs the view isn't settled, and at its end it is already where it settles)
+  let told = false;
+  if (T.syncView) { tell(); told = true; T.syncView(to, { G, mapW, mapH, sel: UI.sel, live: false }); wx = (px - to.ox) / to.s; wy = (py - to.oy) / to.s; }
+  if (to.s === v.s && to.ox === v.ox && to.oy === v.oy) { stopGlide(); if (!told) tell(); draw(); return; }
+  // (the glide: the scale on a log scale, and the galaxy's point under (px, py) moved from where it is now to where it ends up)
+  const s0 = v.s, a0x = (px - v.ox) / v.s, a0y = (py - v.oy) / v.s, t0 = performance.now();
+  if (ZG.raf) cancelAnimationFrame(ZG.raf);
+  ZG.to = to; ZG.told = told;
+  const step = (now) => {
+    if (UI.view !== v) { stopGlide(); return; }
+    const k = Math.max(0, Math.min(1, (now - t0) / GLIDE_MS)), e = 1 - Math.pow(1 - k, 3); // (a frame's time is its start, which can be before the call)
+    if (k >= 1) { ZG.raf = 0; ZG.to = null; Object.assign(v, to); if (!told) tell(); draw(); return; }
+    const sc = Math.exp(Math.log(s0) + (Math.log(to.s) - Math.log(s0)) * e), ax = a0x + (wx - a0x) * e, ay = a0y + (wy - a0y) * e;
+    v.s = sc; v.ox = px - ax * sc; v.oy = py - ay * sc; draw();
+    ZG.raf = requestAnimationFrame(step);
+  };
+  ZG.raf = requestAnimationFrame(step);
 }
 const sx = (x) => UI.view.ox + x * UI.view.s;
 const sy = (y) => UI.view.oy + y * UI.view.s;
@@ -669,7 +698,7 @@ function draw() {
 function draw0() {
   if (!cx) return;
   // T.syncView(view, ctx): a skin that scrolls the map its own way (the Mac skins: whole cells, between the scroll bars' limits) settles the view first
-  if (T.syncView && G && UI.view) T.syncView(UI.view, { G, mapW, mapH, sel: UI.sel, live: !!(UI.drag && UI.drag.pan && UI.drag.moved) || !!Touch.mode || !!Touch.fling });
+  if (T.syncView && G && UI.view && !ZG.raf) T.syncView(UI.view, { G, mapW, mapH, sel: UI.sel, live: !!(UI.drag && UI.drag.pan && UI.drag.moved) || !!Touch.mode || !!Touch.fling });
   cx.setTransform(dpr * mapPx()[0], 0, 0, dpr * mapPx()[1], 0, 0);
   cx.fillStyle = T.mapBg || '#04030c'; cx.fillRect(0, 0, mapW, mapH);
   if (T.bgStars !== false) for (const b of bgStars) { cx.fillStyle = `rgba(200,210,255,${0.15 + b.b * 0.5})`; cx.fillRect(b.x * mapW, b.y * mapH, b.b > 0.9 ? 2 : 1, b.b > 0.9 ? 2 : 1); }
