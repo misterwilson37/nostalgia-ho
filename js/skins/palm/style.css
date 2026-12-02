@@ -33,7 +33,12 @@ html.palmscr .palmstrip { display: block; position: absolute; z-index: 4; left: 
 /* the Palm has its E button: the page's End Turn clock is not shown */
 html.palmscr #msg .clock { display: none; }
 /* $ until the money form (tFRM 1600) is built: the page's own panel in the screen's left part */
-html.palmscr.palmmoney #panel { display: block; position: absolute; left: 0; top: 0; width: calc((143 + var(--pdx, 0)) * var(--pp) * 1px); height: calc(var(--ph, 160) * var(--pp) * 1px); z-index: 5; overflow-y: auto; box-sizing: border-box; border: 1px solid #000; }
+/* $ (tFRM 1600): the form is drawn in the screen's picture; the page's panel lies over it unseen, only its bar controls placed (T.panel) */
+html.palmscr.palmmoney #mapwrap { visibility: hidden; }
+html.palmscr.palmmoney #panel { display: block; position: absolute; left: 0; top: 0; width: calc((143 + var(--pdx, 0)) * var(--pp) * 1px); height: calc(var(--ph, 160) * var(--pp) * 1px); z-index: 5; overflow: hidden; padding: 0; border: 0; background: transparent; opacity: 0; }
+html.palmscr.palmmoney #panel > * { display: none; }
+html.palmscr.palmmoney:not(.palmtech) #panel > .palmbudget, html.palmscr.palmmoney.palmtech #panel > .palmtechbars { display: block; position: absolute; inset: 0; margin: 0; padding: 0; border: 0; }
+html.palmscr.palmmoney #panel .palmbars > :not(.barrow) { display: none; }
 html.palmscr #msg { z-index: 6; }
 /* (beside the screen a card is narrow: its own buttons kept a finger's width from its "click to continue" line, which a tap near them would press) */
 html.palmscr #msg .mbtns { margin-bottom: 16px; }
@@ -44,3 +49,6 @@ html.palmscr.palmgrow #main { margin: 0; }
 html.palmscr #menubar .menu:has(.mbtn:not(.logo)) { display: none; }
 html.palmscr #menubar .palmmenu { display: inline-block; }
 html.palmscr.palmmenuopen .palmmenuhit { display: block; position: absolute; inset: 0; z-index: 7; }
+html.palmscr.palmmoney #panel, html.palmscr.palmmoney #panel .palmbars { pointer-events: none; }
+html.palmscr.palmmoney #panel .barrow { pointer-events: auto; }
+.palmscroll { display: none; position: absolute; z-index: 6; top: calc(97px * var(--pp)); width: calc(7px * var(--pp)); height: calc(60px * var(--pp)); cursor: pointer; }

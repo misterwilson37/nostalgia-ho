@@ -241,6 +241,7 @@ function paint() {
   else if (UI.sel !== PS.last.sel) PS.mode = 'planet';
   PS.last = { sel: UI.sel, fleet: UI.selFleet };
   clear();
+  if (PS.form === '$') { paintMoney(a, G, ME); finishPaint(G); return; }
   // the map's corners (its erase, a corner of 7, white round it)
   for (let k = 0; k < 4; k++) { const n = inset(7, k); fill(0, k, n, 1, WHITE); fill(MW() - n, k, n, 1, WHITE); }
   fill(MW(), 0, 17, PS.H, WHITE);
@@ -252,11 +253,105 @@ function paint() {
     if (PS.mode === 'planet') stripPlanet(G, ME, UI.sel);
     else stripFleets(G, ME, UI.sel, PS.mode === 'sats');
   }
-  for (const [id, l, x0, y0] of BUTTONS) pushButton(l, ...at(id, x0, y0), (id === 1405 && PS.form === 'G') || (id === 1403 && PS.form === '$') || (id === 1407 && PS.strip));
+  finishPaint(G);
+}
+// the buttons a form has (tFRM 1400: all; tFRM 1600: G $ H E), the year, the menus
+const FORM_BUTTONS = { G: [1405, 1403, 1404, 1402, 1408, 1406, 1407], $: [1405, 1403, 1404, 1406] };
+function finishPaint(G) {
+  for (const [id, l, x0, y0] of BUTTONS) if (FORM_BUTTONS[PS.form].includes(id)) pushButton(l, ...at(id, x0, y0), (id === 1405 && PS.form === 'G') || (id === 1403 && PS.form === '$') || (id === 1407 && PS.strip));
   year(G.year);
   drawMenus();
   fbCtx.putImageData(img, 0, 0);
 }
+
+
+// ---------- the $ form (tFRM 1600, FUN_00047f54, FUN_00048e7a; docs/status-palm.md, unit 3) ----------
+// A round frame round the left part; "Metal:" (9,2), "Savings:" (2,16), "Income:" (4,30) and their figures at x 39, 36, 36, their changes
+// at x 89; the Planets (37,50,40,12) and Tech (77,50,40,12) push buttons; then the bars: rows 13 apart from y 70, a bar 10 high from x 52
+// to 141 with a black line at x 51, the names at x 2; in Planets Savings then Tech, a black rule at y 96, then the colonies (the
+// selected one's name in the colour-table's entry 6, underlined); in Tech the six areas. The grey grid at the scale's 100 ... 1,000 per
+// mille. A bar's colour (FUN_0004a522): technology palette 5 + 6 x (share / 66); Tech in the budget the same; Savings 0x74 + 6 x
+// (share / 166); a colony green x its terraforming share + blue x its mining share (red for green when its gravity is more than 2.56
+// times off yours), the nearest palette colour (WinRGBToIndex). A locked bar: its words 11 in, no bar (barLockedPalm). The page's own
+// bar controls lie over these, unseen, so a drag keeps the Palm's rules (rs.dragShare, rs.barScale).
+PS.tab = 'planets'; PS.mscroll = 0;
+// (the colonies that fit under the rule: rows 13 apart from y 99 down to the frame)
+const colFit = () => Math.max(1, Math.floor((PS.H - 4 - 99 + 3) / 13));
+const nearestPal = (c) => { let best = 0, bd = 1e9; for (let i = 0; i < 231; i++) { const q = PAL[i], d = (q[0] - c[0]) ** 2 + (q[1] - c[1]) ** 2 + (q[2] - c[2]) ** 2; if (d < bd) { bd = d; best = i; } } return PAL[best]; };
+const pm = (f) => Math.max(0, Math.min(1000, Math.round((f || 0) * 1000)));
+function moneyRows(a, G, ME) {
+  const H = window.HO, p = G.players[ME], rows = [];
+  if (PS.tab === 'tech') {
+    const names = { range: 'Range', speed: 'Speed', weapons: 'Weapons', shields: 'Shields', mini: 'Mini', radical: 'Radical' };
+    H.TECHS.filter(k => !(k === 'radical' && H.feature(G, 'noRadical'))).forEach((k, i) => {
+      const lvl = k === 'radical' ? '--' : String(p.tech[k]).padStart(2, '0');
+      rows.push({ key: k, y: 70 + 13 * i, label: lvl + '| ' + TL(names[k]), share: p.talloc[k], col: PAL[(5 + 6 * Math.trunc(pm(p.talloc[k]) / 66)) & 0xff], tech: true });
+    });
+    return rows;
+  }
+  const b = p.budget;
+  rows.push({ key: 'savings', y: 70, label: TL('Savings'), share: b.savings, col: PAL[(0x74 + 6 * Math.trunc(pm(b.savings) / 166)) & 0xff] });
+  rows.push({ key: 'tech', y: 83, label: TL('Tech'), share: b.tech, col: PAL[(5 + 6 * Math.trunc(pm(b.tech) / 66)) & 0xff] });
+  const cols = H.colonies(G, ME);
+  PS.mscroll = Math.max(0, Math.min(PS.mscroll, cols.length - colFit()));
+  cols.forEach((s, i) => {
+    if (i < PS.mscroll) return;
+    const g = s.g, hg = p.homeG, ratio = g < hg ? hg * 100 / g : g * 100 / hg;
+    const terraOK = s.t !== p.homeT, metalOK = s.metal > 0;
+    let tf = s.terra || 0; if (!terraOK) tf = 0; if (!metalOK) tf = terraOK ? 1 : 0;
+    const t = terraOK ? pm(tf) : 0, m = metalOK ? 1000 - pm(tf) : 0;
+    const c = ratio < 257 ? [0, Math.trunc(255 * t / 1000), Math.trunc(255 * m / 1000)] : [Math.trunc(255 * t / 1000), 0, Math.trunc(255 * m / 1000)];
+    rows.push({ key: s.id, star: s.id, y: 99 + 13 * (i - PS.mscroll), label: s.name, share: b.col[s.id] || 0, col: nearestPal(c) });
+  });
+  return rows;
+}
+function paintMoney(a, G, ME) {
+  const H = window.HO, p = G.players[ME], pr = H.projected(G, p), rs = H.rules(G), RW = MW();
+  fill(0, 0, RW, PS.H, WHITE); fill(RW, 0, 17, PS.H, WHITE);
+  frame(1, 1, RW - 2, PS.H - 2, BLACK, true);
+  const chg = (w) => { const c = H.totalChange(G, p, w); return c ? H.sumText(G, a.tl(c[0], c[1])) : ''; };
+  text(TL('Metal:'), 9, 2, BLACK); text(a.panelFig('metal', p.metal, false), 39, 2, BLACK); text(chg('metal'), 89, 2, BLACK);
+  text(TL('Savings:'), 2, 16, BLACK); text(a.panelFig('savings', p.savings, true), 36, 16, p.savings < 0 ? entry(4) : BLACK); // (beside Savings the interest, player +0x4e, set by the interest routine FUN_00050ed4: tSTL 6003.7 "( %s%s)", the currency and the figure,
+  // in full under 10,000 either way, else compact; the remake's interest of the turn just processed, p.oInterest)
+  { const iv = Math.round(p.oInterest || 0), cur = H.currency(G), S = rs.shortMoney; text('( ' + cur + (Math.abs(iv) < 10000 || !S ? (iv < 0 ? '-' : '') + Math.abs(iv).toLocaleString('en-US') : S.fn(iv, false)) + ')', 89, 16, BLACK); }
+  text(TL('Income:'), 4, 30, BLACK); text(a.panelFig('income', pr.income, true), 36, 30, BLACK); text(chg('income'), 89, 30, BLACK);
+  // the Planets and Tech push buttons
+  for (const [tab, label, x] of [['planets', TL('Planets'), 37], ['tech', TL('Tech'), 77]]) {
+    const on = PS.tab === tab; frame(x, 50, 40, 12, BLACK, false); fill(x, 50, 40, 12, on ? PUSHED : WHITE);
+    text(label, x + Math.ceil((40 - width(label)) / 2), 50, on ? WHITE : BLACK);
+  }
+  // the bars
+  const rows = moneyRows(a, G, ME), sc = H.barScale(G, PS.tab === 'tech' ? 'tech' : 'budget', PS.tab === 'tech' ? undefined : a.budgetScale().id);
+  const bottom = Math.min(PS.H - 5, Math.max(...rows.map(r => r.y + 10)));
+  fill(51, 70, 1, PS.H - 5 - 70, BLACK);
+  const BW = 90 + DX;
+  if (PS.tab === 'planets') fill(51, 96, BW + 1, 1, BLACK);
+  for (const r of rows) {
+    if (r.y + 10 > PS.H - 4) continue;
+    const sel = r.star != null && r.star === a.UI.sel;
+    text(r.label, 2, r.y, sel ? entry(6) : BLACK, false, 48, true);
+    if (sel) fill(2, r.y + 10, Math.min(48, width(r.label)), 1, entry(6));
+    const lock = rs.barLocked && !r.tech ? rs.barLocked(G, p, r.key) : null;
+    if (lock) { if (lock.text) text(lock.text, 52 + 11, r.y, BLACK, false, BW - 11, true); continue; }
+    const w = Math.round(sc.toX(pm(r.share)) * BW);
+    fill(52, r.y, w, 10, r.col);
+  }
+  if (rs.barGrid) for (let k = 1; k <= 10; k++) { const x = 52 + Math.round(sc.toX(100 * k) * BW); for (let y = 70; y < bottom; y++) if (!(PS.tab === 'planets' && y === 96)) px(x, y, entry(3)); }
+  PS.moneyRows = rows;
+  // the scroll bar (1612 at 145, 97, 7 x 60), when the colonies don't all fit. NOT CHECKED against the original: no capture shows it;
+  // drawn as Palm OS's own (an arrow at each end, a line between, the car on it)
+  const n = PS.tab === 'planets' ? H.colonies(G, ME).length : 0, fit = colFit();
+  PS.scrollOn = n > fit; scrollHit();
+  if (PS.scrollOn) {
+    const X = 145 + DX, Y = 97, Hh = 60;
+    for (let k = 0; k < 3; k++) { fill(X + 3 - k, Y + 1 + k, 1 + 2 * k, 1, BLACK); fill(X + 3 - k, Y + Hh - 2 - k, 1 + 2 * k, 1, BLACK); }
+    const t0 = Y + 6, th = Hh - 12; fill(X + 3, t0, 1, th, BLACK);
+    const ch = Math.max(4, Math.round(th * fit / n)), cy = t0 + Math.round((th - ch) * PS.mscroll / Math.max(1, n - fit));
+    fill(X + 2, cy, 3, ch, BLACK);
+  }
+}
+function scrollHit() { const e = document.querySelector('.palmscroll'); if (e) { e.style.display = ON() && PS.form === '$' && PS.scrollOn ? 'block' : 'none'; e.style.left = `calc(${145 + DX}px * var(--pp))`; } }
+function moneyScroll(d) { PS.mscroll += d; const a = API(); if (a) a.renderPanel(); paint(); }
 
 // ---------- the buttons ----------
 function tapButton(id) {
@@ -276,7 +371,8 @@ function tapButton(id) {
   }
   // ($ and H: the money form, tFRM 1600, and the Message History, tFRM 2200, are the next to be built. Until then $ shows the page's own
   // panel (the budget and technology bars, the money) in the screen's left part, G the map again, and H opens the page's own messages)
-  if (id === 1403 || id === 1405) { PS.form = id === 1403 ? '$' : 'G'; de.classList.toggle('palmmoney', PS.form === '$'); a.renderPanel(); paint(); return; }
+  if (id === 1403 || id === 1405) { PS.form = id === 1403 ? '$' : 'G'; de.classList.toggle('palmmoney', PS.form === '$'); layoutButtons(); a.renderPanel(); paint(); return; }
+  if (id === 1611 || id === 1610) { PS.tab = id === 1610 ? 'tech' : 'planets'; de.classList.toggle('palmtech', PS.tab === 'tech'); a.renderPanel(); paint(); return; }
   if (id === 1404) return a.showMessages && a.showMessages();
   if (id === 1406) return a.doEndTurn && a.doEndTurn();
   if (id === 1407) { PS.strip = !PS.strip; paint(); }
@@ -291,6 +387,15 @@ function buildScreen() {
     b.addEventListener('click', () => { const a = API(); (a && a.guard ? a.guard(tapButton) : tapButton)(id); });
     main.append(b);
   }
+  for (const [id, l] of [[1611, 'Planets'], [1610, 'Tech']]) {
+    const b = document.createElement('button'); b.className = 'palmbtn palmtab'; b.dataset.id = id; b.setAttribute('aria-label', l);
+    b.addEventListener('click', () => { const a = API(); (a && a.guard ? a.guard(tapButton) : tapButton)(id); });
+    main.append(b);
+  }
+  const sc = document.createElement('div'); sc.className = 'palmscroll';
+  sc.addEventListener('click', (e) => { const r = sc.getBoundingClientRect(), y = (e.clientY - r.top) / PS.s; moneyScroll(y < 30 ? -1 : 1); });
+  main.append(sc);
+  main.addEventListener('wheel', (e) => { if (!ON() || PS.form !== '$' || !PS.scrollOn) return; e.preventDefault(); moneyScroll(e.deltaY > 0 ? 1 : -1); }, { passive: false });
   // the strip: a tap on a fleet's dot picks it
   const hit = document.createElement('div'); hit.className = 'palmstrip';
   hit.addEventListener('click', (e) => {
@@ -305,7 +410,9 @@ function buildScreen() {
 }
 function layoutButtons() {
   for (const b of document.querySelectorAll('.palmbtn')) {
+    if (+b.dataset.id === 1611 || +b.dataset.id === 1610) { const x = +b.dataset.id === 1611 ? 37 : 77; b.style.cssText = `left:calc(${x - 1}px * var(--pp));top:calc(49px * var(--pp));width:calc(42px * var(--pp));height:calc(14px * var(--pp));display:${PS.form === '$' ? 'block' : 'none'}`; continue; }
     const d = BUTTONS.find(e => e[0] === +b.dataset.id), [x, y] = at(d[0], d[2], d[3]);
+    if (!FORM_BUTTONS[PS.form].includes(d[0])) { b.style.cssText = 'display:none'; continue; }
     b.style.cssText = `left:calc(${x - 1}px * var(--pp));top:calc(${y - 1}px * var(--pp));width:calc(14px * var(--pp));height:calc(14px * var(--pp))`;
   }
 }
@@ -531,6 +638,25 @@ function buildMenuParts() {
 }
 
 // ---------- the hooks ----------
+// The page's bar controls, unseen, over the $ form's drawn bars (so a drag is the page's, with the Palm's rules)
+const prevPanel = T.panel;
+T.panel = (panel, B) => {
+  if (prevPanel) prevPanel(panel, B);
+  if (!ON() || PS.form !== '$') return;
+  const a = API(); if (!a || !a.G) return;
+  B.budget.classList.add('palmbars', 'palmbudget'); B.tech.classList.add('palmbars', 'palmtechbars');
+  const rows = moneyRows(a, a.G, a.ME), BW = 90 + DX;
+  const place = (box, ents) => [...box.querySelectorAll('.barrow')].forEach((row, i) => {
+    const r = rows.find(q => ents[i] && q.key === ents[i].key);
+    if (!r || r.y + 10 > PS.H - 4) { row.style.display = 'none'; return; }
+    row.style.cssText = `position:absolute;left:0;top:calc(${r.y}px * var(--pp));width:calc(${52 + BW}px * var(--pp));height:calc(10px * var(--pp));margin:0;padding:0`;
+    const t = row.querySelector('.track'); if (t) t.style.cssText = `position:absolute;left:calc(52px * var(--pp));top:0;width:calc(${BW}px * var(--pp));height:calc(10px * var(--pp));margin:0`;
+  });
+  if (PS.tab === 'tech') place(B.tech, B.tents); else place(B.budget, B.ents);
+  if (!panel._palmPaint) { panel._palmPaint = true; ['pointermove', 'pointerup', 'pointerdown'].forEach(t => panel.addEventListener(t, () => requestAnimationFrame(paint))); }
+  requestAnimationFrame(paint);
+};
+
 const prevPage = T.page;
 T.page = (doc) => { if (prevPage) prevPage(doc); buildScreen(); buildMenuParts(); setScale(); };
 T.drawStar = (cx, o) => (ON() ? drawStarPalm(cx, o) : false);

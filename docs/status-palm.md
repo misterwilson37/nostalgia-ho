@@ -43,7 +43,7 @@ but the map is one 160 x 160 picture drawn pixel by pixel (no smoothing); the ma
 |---|------|-------|----------|
 | 1 | Galaxy form (tFRM 1400): side buttons, year, strip, map frame | **done** (pixel-exact on capture 012's right column and strip, 016's ships strip) | below |
 | 2 | Galaxy map's stars (FUN_000128e8, FUN_000137ac) | **done** (captures 012, 016, 048, 109, 147) | below |
-| 3 | $ money form (tFRM 1600): Metal/Savings/Income, Planets/Tech tabs, bars | open: $ shows the page's panel in the left part | |
+| 3 | $ money form (tFRM 1600): Metal/Savings/Income, Planets/Tech tabs, bars | **done** (captures 013, 062: the tech rows pixel-identical) | below |
 | 4 | H Message History (tFRM 2200) | open: H opens the page's messages; the turn's cards beside the screen | |
 | 5 | Creation (tFRM 1200) | open | captures 010, 011, 200-203 |
 | 6 | The menus (MBAR 1000) | **done** (captures 093, 105, 106, 135, 186, 198) | below |
@@ -101,7 +101,7 @@ before to 2 past; items 11 high from y 14, 4 in; separators 5 high, dotted; the 
 right border; a menu its longest item plus 35 (About not counted), at its title less 2, kept on the screen. The same layout is the page's
 menu bar below 2x; the remake's other commands are in the Ho! menu.
 
-### 3. The $ money form: what is read so far (not built)
+### 3. The $ money form
 
 - Form tFRM 1600: G (147,1), $ (147,14, pushed), H (147,27), E (147,71); no B, F or I; Planets (37,50,40,12) and Tech (77,50,40,12) push
   buttons (group 5, stdFont); scroll bar 1612 at (145,97,7,60), shown only when the list is longer than the screen; the year as on G.
@@ -114,8 +114,16 @@ menu bar below 2x; the remake's other commands are in the Ho! menu.
   control +0x32 by `FUN_0004a4be`): technology rows palette 5 + 6 x (share / 66); in the budget Tech the same, Savings 0x74 + 6 x (share
   / 166), a colony a blend of two RGB tables (A5 globals 0xefec27...) by its terraforming and mining shares, through WinRGBToIndex. The
   locked rows as `barLockedPalm` (docs/palm-findings.md).
+- Beside Savings: the interest (player +0x4e, set by the interest routine `FUN_00050ed4`), "( %s%s)" (6003.7): the currency and the
+  figure; the remake's `p.oInterest`. Technology rows' names "06| Range" (capture 062).
+- Built (`paintMoney`, `moneyRows`): drawn in the screen's picture; the page's own bar controls lie over the drawn bars unseen (T.panel
+  places each row's track at the Palm bar's rectangle), so a drag is the page's with the Palm's rules (rs.dragShare, the log scale).
+  More colonies than fit (four on a 160 x 160 screen): the list scrolls by the scroll bar 1612 (its arrows' halves) or the wheel; **the
+  scroll bar's look is Palm OS's from memory: no capture shows it** (a capture of a $ screen with five or more colonies would settle it).
+  Not yet: a tap on a colony's name (the original picks the star?), the money's negative colour (entry 4 assumed), the colonies' colour
+  byte (colony +0x13) other than 16 (the fixed colours of the table at 0xefec1e: not traced which states use them).
 
 ## Next
 
-Unit 3: the $ money form (tFRM 1600: the Metal / Savings / Income panel `FUN_00047f54`, the Planets / Tech push buttons, the bars with the
-scroll bar 1612), then unit 4, the Message History (tFRM 2200).
+Unit 4: the Message History (tFRM 2200): the report's picture, "N of M", Go See / Battle Info / Research buttons, the words, the scroll
+arrows, the year down the right; then unit 5, Creation (tFRM 1200).
