@@ -361,11 +361,12 @@ function paintMoney(a, G, ME) {
 // A Palm OS scroll bar 7 x 60 at (X, Y), as captures 015 and 080 show 2202: an arrow 1, 3, 5, 7 wide at each end (rows 1-4 and 55-58), the
 // track a dotted 3-wide column (rows 6-53), the car solid 3 x 10 with a white row above and below, its top at the track's top plus 38 x
 // value / max.
-function scrollBar(X, Y, value, max) {
-  for (let k = 0; k < 4; k++) { fill(X + 3 - k, Y + 1 + k, 1 + 2 * k, 1, BLACK); fill(X + 3 - k, Y + 58 - k, 1 + 2 * k, 1, BLACK); }
-  for (let y = Y + 6; y <= Y + 53; y++) { if ((y - Y) % 2) px(X + 3, y, BLACK); else { px(X + 2, y, BLACK); px(X + 4, y, BLACK); } }
-  const cy = Y + 6 + Math.round(38 * Math.max(0, Math.min(1, max > 0 ? value / max : 0)));
-  fill(X + 2, cy - 1, 3, 12, WHITE); fill(X + 2, cy, 3, 10, BLACK);
+// (h: another bar's height; page: the car sized to the page, (h - 12) x page / (max + page), as Enemies and Allies' 3101 on 087, 088)
+function scrollBar(X, Y, value, max, h = 60, page = 0) {
+  for (let k = 0; k < 4; k++) { fill(X + 3 - k, Y + 1 + k, 1 + 2 * k, 1, BLACK); fill(X + 3 - k, Y + h - 2 - k, 1 + 2 * k, 1, BLACK); }
+  for (let y = Y + 6; y <= Y + h - 7; y++) { if ((y - Y) % 2) px(X + 3, y, BLACK); else { px(X + 2, y, BLACK); px(X + 4, y, BLACK); } }
+  const ch = page ? Math.floor((h - 12) * page / (max + page)) : 10, cy = Y + 6 + Math.round((h - 12 - ch) * Math.max(0, Math.min(1, max > 0 ? value / max : 0)));
+  fill(X + 2, Math.max(Y + 5, cy - 1), 3, ch + 2, WHITE); fill(X + 2, cy, 3, ch, BLACK);
 }
 function scrollHit() { const e = document.querySelector('.palmscroll'); if (e) { e.style.display = ON() && ((PS.form === '$' && PS.scrollOn) || PS.form === 'H') ? 'block' : 'none'; e.style.left = `calc(${145 + DX}px * var(--pp))`; } }
 function moneyScroll(d) { PS.mscroll += d; const a = API(); if (a) a.renderPanel(); paint(); }
@@ -1177,12 +1178,14 @@ function pdPaint() {
     const x = o.frame[0] + ox, y = o.frame[1] + oy, own = D.draw && D.draw(o, x, y); if (own) continue;
     const e = D.ctl && D.ctl(o.id);
     if (o.type === 'label') { const tx = D.text ? D.text(o.id) : null; const lh = fontOf(o.font).height; String(tx != null ? tx : TL(o.text)).split('\r').forEach((ln, i) => text(TL(ln), x, y + lh * i, BLACK, o.font, 160 - x, true)); }
+    else if (o.type === 'field' && D.input && D.input.id === o.id) { const v = PD.inp ? PD.inp.value : ''; text(v, x, y, BLACK, false, o.frame[2], true);
+      if (PD.inp && document.activeElement === PD.inp) fill(Math.min(x + o.frame[2] - 1, x + width(v)), y, 1, 10, BLACK); for (let k = x; k < x + o.frame[2]; k += 2) px(k, y + 10, entry(3)); }
     else if (o.type === 'field') { const tx = D.text ? D.text(o.id) : null; if (tx != null) { const lines = String(tx).split('\n').flatMap(l => wrapWords(l, o.frame[2])); lines.slice(0, Math.max(1, Math.floor(o.frame[3] / 11))).forEach((ln, i) => text(ln, x, y + 11 * i, BLACK, D.fieldFont ? D.fieldFont(o.id) : 0, o.frame[2], true)); } }
     else if (o.kind === 'button') { if (o.bitmaps) { blit(o.bitmaps[0], x, y); } else button(TL(D.label ? D.label(o.id) || o.text : o.text), x, y, o.frame[2], o.font === 1); }
     else if (o.kind === 'popup trigger') { const lab = D.trig ? D.trig(o.id) : null; const sel = e && e.options && e.options[e.selectedIndex]; popupTrigger({ frame: [x, y], tx: 15 }, lab != null ? lab : sel ? TL(sel.textContent) : TL(o.text)); }
     else if (o.kind === 'slider' || o.kind === 'feedback slider') { if (e) slider({ frame: [x, y, o.frame[2]], min: +e.min, max: Math.max(+e.min + 1, +e.max) }, +e.value); else slider({ frame: [x, y, o.frame[2]], min: 0, max: 1 }, 0); }
     else if (o.kind === 'check box') { checkBox(x, y, !!(e && e.checked)); if (o.text) text(TL(o.text), x + 17, y, BLACK, o.font === 1); }
-    else if (o.kind === 'push button') { const on = D.push ? D.push(o.id) : !!(e && e.checked); if (o.bitmaps) blit(o.bitmaps[on ? 1 : 0], x, y); else { frame(x, y, o.frame[2], o.frame[3], BLACK, false); if (on) fill(x, y, o.frame[2], o.frame[3], BLACK); const tw = width(TL(o.text)); text(TL(o.text), x + Math.ceil((o.frame[2] - tw) / 2), y, on ? WHITE : BLACK); } }
+    else if (o.kind === 'push button') { const on = D.push ? D.push(o.id) : !!(e && e.checked); if (o.bitmaps) { blit(o.bitmaps[on ? 1 : 0], x, y); frame(x, y, o.frame[2], o.frame[3], BLACK, false); } /* (framed as a text one: captures 026, 168) */ else { frame(x, y, o.frame[2], o.frame[3], BLACK, false); if (on) fill(x, y, o.frame[2], o.frame[3], BLACK); const tw = width(TL(o.text)); text(TL(o.text), x + Math.ceil((o.frame[2] - tw) / 2), y, on ? WHITE : BLACK); } }
     else if (o.type === 'list' && o.frame[3] > 0 && !F.objects.some(q => q.type === 'popup' && q.list === o.id)) { /* (a popup trigger's list shows only when tapped) */ const L = D.list ? D.list(o.id) : null; frame(x, y, o.frame[2], o.frame[3], BLACK, false); if (L) L.items.slice(L.top || 0, (L.top || 0) + Math.floor(o.frame[3] / 11)).forEach((it, i) => { const on = (L.top || 0) + i === L.sel; if (on) fill(x, y + 11 * i, o.frame[2], 11, BLACK); text(it, x + 1, y + 11 * i, on ? WHITE : BLACK, false, o.frame[2] - 2, true); }); }
     else if (o.type === 'bitmap') { if (D.bitmap && D.bitmap(o)) blit(o.bitmap, x, y); }
   }
@@ -1223,13 +1226,22 @@ function pdAfter() { if (PD.on && PD.root && !PD.root.isConnected) pdClose(); el
 // open: the binding's open() opens the page's window (or does nothing and returns false: the page's own way, an alert or a toast)
 function pdOpen(D) {
   if (PD.on) pdClose();
-  const a = API(), before = document.querySelector('.scrim:last-of-type .win');
+  const a = API(), before = [...document.querySelectorAll('.scrim .win')].pop();
   const r = D.open(a); if (r === false) return false;
-  const win = [...document.querySelectorAll('.scrim .win')].pop();
-  if (!win || win === before) return false; // (nothing opened: the page said why, a toast or an alert)
+  const win = r === 'own' ? null : [...document.querySelectorAll('.scrim .win')].pop(); // ('own': the form draws from the page's data, no window)
+  if (r !== 'own' && (!win || win === before)) return false; // (nothing opened: the page said why, a toast or an alert)
   PD.def = D; PD.root = win; PD.on = true; PD.pop = null; PD.drag = null; PD.st = {};
   const F = pdF(); PD.overlay = F.frame[1] > 2 && F.frame[3] < 140;
   if (D.init) D.init();
+  if (D.input) { // (an editable field: a real input laid over it, its words drawn in the Palm's font)
+    if (!PD.inp) { const inp = PD.inp = document.createElement('input'); inp.className = 'palmpdinput'; ['input', 'focus', 'blur'].forEach(t => inp.addEventListener(t, () => paint()));
+      inp.addEventListener('keydown', (e) => { e.stopPropagation(); if (e.key === 'Enter') { e.preventDefault(); if (PD.def.enter) PD.def.enter(); pdAfter(); } else if (e.key === 'Escape') { e.preventDefault(); pdCancel(); } });
+      document.getElementById('main').append(inp); }
+    const o = F.objects.find(q => q.id === D.input.id), st = PD.inp.style;
+    PD.inp.value = ''; PD.inp.maxLength = o.maxChars || 80; PD.inp.setAttribute('aria-label', TL(D.input.label || ''));
+    st.left = `calc(${o.frame[0] + F.frame[0]}px * var(--pp))`; st.top = `calc(${o.frame[1] + F.frame[1]}px * var(--pp))`; st.width = `calc(${o.frame[2]}px * var(--pp))`;
+    de.classList.add('palmpdtyping'); setTimeout(() => { if (PD.on && PD.inp) { PD.inp.focus(); paint(); } }, 30);
+  }
   de.classList.add('palmform'); if (!PD.overlay) { PS.prevForm = PS.form; PS.form = 'pd'; }
   formRole(D.title ? D.title() : TL((F.objects.find(o => o.type === 'title') || {}).text || '')); layoutButtons(); paint();
   return true;
@@ -1237,24 +1249,224 @@ function pdOpen(D) {
 function pdClose() {
   if (!PD.on) return; const wasOverlay = PD.overlay; PD.on = false; PD.pop = null; PD.drag = null;
   if (PD.root && PD.root.isConnected) API().closeModal();
-  PD.root = null; formRole(null); de.classList.remove('palmform');
+  PD.root = null; formRole(null); de.classList.remove('palmform', 'palmpdtyping'); if (PD.inp) PD.inp.blur(); const after = PD.def && PD.def.after; if (after) { PD.def.after = null; setTimeout(after, 0); }
   if (!wasOverlay) PS.form = PS.prevForm && !['organize', 'build', 'prefs', 'autoplay', 'battle', 'pd'].includes(PS.prevForm) ? PS.prevForm : 'G';
   const a = API(); if (a && a.G) { a.renderPanel(); a.draw(); } layoutButtons(); paint();
 }
-function pdCancel() { const D = PD.def; const b = D && D.cancel && D.cancel(); if (b) b.click(); if (PD.on && PD.root && PD.root.isConnected) API().closeModal(); pdClose(); }
+function pdCancel() { const D = PD.def; const b = D && D.cancel && D.cancel(); if (b && b.click) b.click(); else if (typeof b === 'function') b(); if (PD.on && PD.root && PD.root.isConnected) API().closeModal(); pdClose(); }
 setInterval(() => { if (PD.on && PD.root && !PD.root.isConnected) pdClose(); }, 200);
 const pdBtn = (i) => pdQA('.btns button')[i]; // (the page window's buttons, in order: Cancel then OK, as the Palm's)
 // the bindings
+// Rank History (tFRM 2800; captures 091, 207, 210): from the page's record of wins (profile, rankOf). The rank's date: the day the
+// wins' points first reached it; the first rank's, the day this skin first ran (the Palm keeps the day each rank came).
+const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+const palmDate = (iso) => { const m = /^(\d{4})-(\d\d)-(\d\d)/.exec(iso || ''); return m ? `${+m[3]} ${TL(MONTHS[+m[2] - 1])} ${m[1]}` : ''; };
+function palmSince() { let d = null; try { d = localStorage.getItem('ho5.palm.since'); if (!d) { d = new Date().toISOString().slice(0, 10); localStorage.setItem('ho5.palm.since', d); } } catch (e) { d = new Date().toISOString().slice(0, 10); } return d; }
+function rankRows(a) {
+  const pr = a.profile(), R = window.HO.DATA.ranks || [], cur = a.rankOf(pr.points), first = (pr.games[0] || {}).date, since = palmSince();
+  const rows = [[since < (first || since) ? since : first || since, R[0][0]]]; let sum = 0, k = 1;
+  for (const g of pr.games) { sum += g.points || 0; while (k <= cur && k < R.length && sum >= R[k][1]) rows.push([g.date, R[k++][0]]); }
+  while (k <= cur && k < R.length) rows.push([since, R[k++][0]]);
+  return rows;
+}
+// a Palm OS list's scroll arrows (as Build's list: 8 in from its right, in its first and last rows)
+function listArrows(x, y, w, rows, up, down, dy = 1, stem = 4) {
+  const ax = x + w - 8;
+  if (down) { const yy = y + 11 * (rows - 1) + dy; fill(ax + 2, yy, 3, stem, BLACK); for (let k = 0; k < 4; k++) fill(ax + k, yy + stem + k, 7 - 2 * k, 1, BLACK); }
+  if (up) { const yy = y + 1; for (let k = 0; k < 4; k++) fill(ax + 3 - k, yy + k, 1 + 2 * k, 1, BLACK); fill(ax + 2, yy + 4, 3, stem, BLACK); }
+}
+// Scrap Ship Types (tFRM 2400; capture 096; FUN at 0x73cdc-0x74054): one row a type you have, "{%3ld} [%s] (%ld/%ld) %s" (tSTL
+// 1001.69's inline copy: the ships of it in service, the class's first two letters, Weapons / Shields, the name); a type marked to
+// scrap is drawn bold, nothing else; a tap marks or unmarks it (type +0x0c: the page's flagScrapDesign); OK.
+function scrapRows(a) {
+  const G = a.G, p = G.players[a.ME], n = {}; for (const f of G.fleets) if (f.owner === a.ME) for (const k in f.ships) n[k] = (n[k] || 0) + f.ships[k];
+  return p.designs.filter(d => !d.scrapped).map(d => ({ d, t: `{${String(n[d.id] || 0).padStart(3, ' ')}} [${TL(KIND_NAME[d.type] || 'Fighter').slice(0, 2)}] (${d.W}/${d.S}) ${d.name}` }));
+}
+// Radical Research (tFRM 3000; captures 026, 168; 0x75dba-0x75ff0): the first four projects of the hand (player +0x1e0, bit order:
+// the page's cards by number) in the slots 3001/3006 (y 16), 3002/3007 (42), 3004/3009 (68), 3003/3008 (94): the graphic push
+// button (8010, 8011 picked) and the program's name (tSTL 6260); "Don't Cancel Any Programs" (3005) picked at the start; OK cancels the
+// program picked (the page's rs.radicalHand.discard). Opened only with a full hand (FUN_00041aa4), as the page's window.
+const RAD_SLOTS = [[3001, 3006], [3002, 3007], [3004, 3009], [3003, 3008]];
+const radCards = () => { const a = API(), RH = window.HO.rules(a.G).radicalHand; return RH.cards(a.G, a.G.players[a.ME]).slice().sort((x, y) => x.id - y.id).slice(0, 4); };
+// Congratulation! (tFRM 2900, its frame from y 22; 0x75a9c-0x75c40): the new rank's name (2906), "You have earned the ability to %s."
+// (tSTL 6003.19 with the rank's words, 2907, only when it has some), the star's name (2901, 11 characters, focused). Cool! with a name:
+// one already kept gives the alert (tSTL 6004.9) and the form stays; else it is kept for future galaxies (the page's keepStar). Nevermind
+// closes. The Palm opens it once a won Game Over closes; here when the page's new rank comes (T.window 'rank'). The page's Name a Star
+// window after it (its then) is this form's own field, so it isn't opened.
+function congratsCool() {
+  const H = PD.def.helpers, n = (PD.inp ? PD.inp.value : '').trim();
+  if (n && n.length >= 12) return palmAlertMsg(TL("That star's name is too long!"));
+  if (n && H.taken(n)) return palmAlertMsg(TL(H.NS.taken).replace('%s', n));
+  if (n) H.keep(n); pdClose();
+}
+// Enemies and Allies (tFRM 3100; captures 087-090; 0x7606e-0x778ba): a block of 37 a player, 3 to a page (the scroll bar 3101), the
+// living by score, then the dead, the last out first. Each (window y = 25 + 37 k, so 27 + 37 k here): the 25 x 25 picture at x 10 (you
+// 2901, 2905 a woman; another 2918 + hat, + 9 a woman; Tbmp 3300 over a dead one); the name bold at 40 (11 characters at most, cut to
+// 52, or 32 beside a smile or frown, with an ellipsis); the popup at 92 (its items by the pact below, its label the picked one); the
+// second line at 12 (39 for a computer), 20 down (10 for best buddies): "Start: %s" (the start level: the code's own names), then
+// "IQ: %ld" for a computer or, for you and best buddies, their home's gravity and temperature against yours, 8 after it (on the next
+// line at 39 when past 80). Tbmp 3301 (a smile: they offer and you haven't) or 3302 (a frown: you offer and they haven't) at (72, y - 2).
+// A pick sets or clears your ally / best-buddy wish (the page's setPact), no alert.
+const EA_START = ['Outpost', 'Barren', 'Backwards', 'Normal', 'Advanced', 'Thriving', 'Abundant'];
+const EA_KEY = ['outpost', 'barren', 'backward', 'normal', 'advanced', 'thriving', 'abundant'];
+function eaRows(a) {
+  const G = a.G, H = window.HO, live = G.players.filter(p => p.alive && !p.surrendered).sort((x, y) => H.score(G, y) - H.score(G, x));
+  const dead = G.players.filter(p => !(p.alive && !p.surrendered)).sort((x, y) => (y.outYear || 0) - (x.outYear || 0));
+  return [...live, ...dead];
+}
+function eaState(a, p) {
+  const G = a.G, H = window.HO, me = G.players[a.ME], wA = (x, y) => (x.allies || []).includes(y.id), wB = (x, y) => (x.buddies || []).includes(y.id);
+  const t = (s) => TL(s);
+  if (p.id === a.ME) return { items: [[t('Myself')]], sel: 0, kind: 'me' };
+  if (H.isBuddy(G, a.ME, p.id)) return { items: [[t('Buddies'), 'buddy', true], [t('Only Ally'), 'buddy', false]], sel: wB(me, p) ? 0 : 1, kind: 'buddies' };
+  if (H.isAllied(G, a.ME, p.id)) { const they = wB(p, me); return { items: [[t(they ? 'Buddy!' : 'Buddy?'), 'buddy', true], [t('Allies'), wB(me, p) ? 'buddy' : 'ally', wB(me, p) ? false : true], [t('Go to War'), 'ally', false]], sel: wB(me, p) ? 0 : wA(me, p) ? 1 : 2, kind: 'allies' }; }
+  const they = wA(p, me); return { items: [[t(they ? 'Ally!' : 'Ally?'), 'ally', true], [t('Enemy'), 'ally', false]], sel: wA(me, p) ? 0 : 1, kind: 'none' };
+}
+const eaCut = (s, w) => { s = String(s).slice(0, 11); if (width(s, true) <= w) return s; while (s.length > 1 && width(s + '\u2026', true) > w) s = s.slice(0, -1); return s + '\u2026'; };
+function eaPaint() {
+  const a = API(), G = a.G, H = window.HO, me = G.players[a.ME], R = eaRows(a), top = PD.st.top = Math.max(0, Math.min(PD.st.top || 0, R.length - 3));
+  INFO_ICON.forEach((row, j) => { for (let i = 0; i < 12; i++) if (row[i] === '1') px(145 + i, 2 + j, WHITE); }); // (a modal form's: 1 left of Organize's, 087)
+  R.slice(top, top + 3).forEach((p, k) => {
+    const y = 27 + 37 * k, mine = p.id === a.ME, dead = !(p.alive && !p.surrendered), st = eaState(a, p), wA = (x, q) => (x.allies || []).includes(q.id), wB = (x, q) => (x.buddies || []).includes(q.id);
+    blit(mine ? (p.female ? 2905 : 2901) : 2918 + ((p.face || 0) % 9) + (p.female ? 9 : 0), 10, y);
+    if (dead) blit(3300, mine ? 10 : 13, mine ? y - 3 : y);
+    const smile = !mine && ((wA(p, me) && !wA(me, p)) || (wB(p, me) && !wB(me, p))), frown = !mine && !smile && ((wA(me, p) && !wA(p, me)) || (wB(me, p) && !wB(p, me)));
+    if (smile || frown) blit(smile ? 3301 : 3302, 72, (mine && dead ? y - 5 : y - 2));
+    text(eaCut(p.name, smile || frown ? 32 : 52), 40, y, BLACK, true);
+    popupTrigger({ frame: [92, y], tx: 15 }, st.items[st.sel][0]);
+    const comp = !p.human, x0 = comp ? 39 : 12, y2 = y + (st.kind === 'buddies' ? 10 : 20);
+    const sk = EA_KEY.indexOf(p.start), sw = sk >= 0 ? `${TL('Start:')} ${TL(EA_START[sk])}` : '';
+    if (sw) text(sw, x0, y2, BLACK);
+    let x = x0 + (sw ? width(sw) + 8 : 0), yy = y2;
+    if (comp) text(`${TL('IQ:')} ${(G.opts && G.opts.iqNum) || 100}`, x, yy, BLACK);
+    else if (mine || st.kind === 'buddies') {
+      const gr = Math.round(p.homeG * 100 / me.homeG), w = `${Math.floor(gr / 100)}.${String(gr % 100).padStart(2, '0')}G, ${a.degF(72 + (p.homeT - me.homeT))}`;
+      if (x > 80) { x = 39; yy += 11; } text(w, x, yy, BLACK);
+    }
+  });
+  scrollBar(149, 19, top, Math.max(0, R.length - 3), 118, 3);
+}
+// List All (tFRM 3600; captures 094 fleets, 098 stars; 0x72006-0x7340e): 40 a row, 3 to a page (scroll bar 3602), "Sort By:" and the
+// mode's popup (3607 fleets: Name, Fuel, People, Orders; 3604 stars: Name, Quality, Temp, Gravity, Date, Metal). The sort's cell bold.
+// Fleets (all yours; a tap does nothing): the fleet's name (FUN_0004b30c: the type with the most ships x cost, LIKELY cost, "%ld %s
+// (%ld/%ld) %ss" or "one %s (%ld/%ld) %s", " +%ld" the rest, 39 characters at most; "Empty Fleet"); "Fuel: %ld/%ld" (left / most) and
+// "People: %ld/%ld" (colonists / 10 a Colony Ship; "n/a" with none) at 58 (69 sorting by Fuel); the orders ("Orbitting %s", "Leaving
+// %s for %s [via %s]", "OTW to %s [via %s]": the last stop, via the next). Stars (explored, from 2000): the planet (2201-2207 by its
+// gravity over your home's) and the owner's hat; the name, "Qual: %2ld.%1ld" (the rating out of 20, halved: LIKELY), "Grv:", "Tmp:",
+// "Met:", "Yr: %ld" or "Yr: Current"; the right column 11 further sorting by Grv or Met. A tap picks the star there (row (y - 18) / 48,
+// the program's own sum) and centres it, and the form closes. Name sorts A-Z without case, the others most first.
+const LA = { fleetKey: 0, starKey: 0 }; // (the sort, kept while the page is open, as the program's globals)
+const LA_FLEET = ['Name', 'Fuel', 'People', 'Orders'], LA_STAR = ['Name', 'Quality', 'Temp', 'Gravity', 'Date', 'Metal'];
+const laKindPlural = (d) => TL(KIND_NAME[d.type] || 'Fighter') + 's';
+function laFleetName(a, f) {
+  const H = window.HO, G = a.G, ps = Object.keys(f.ships).filter(k => f.ships[k] > 0).map(k => ({ d: H.getDesign(G, f.owner, +k), n: f.ships[k] })).filter(q => q.d);
+  if (f.name && f.custom) return f.name;
+  if (!ps.length) return TL('Empty Fleet');
+  const top = ps.slice().sort((x, y) => y.n * H.designCost(G, y.d).money - x.n * H.designCost(G, x.d).money)[0], rest = ps.reduce((t, q) => t + q.n, 0) - top.n;
+  const t = top.n === 1 ? `${TL('one')} ${top.d.name} (${top.d.W}/${top.d.S}) ${TL(KIND_NAME[top.d.type] || 'Fighter')}` : `${top.n} ${top.d.name} (${top.d.W}/${top.d.S}) ${laKindPlural(top.d)}`;
+  return (t + (rest ? ` +${rest}` : '')).slice(0, 39);
+}
+function laOrders(a, f) {
+  const G = a.G, nm = (i) => G.stars[i].name;
+  if (f.to != null) { const legs = [f.to, ...(f.path || [])]; return legs.length > 1 ? `${TL('OTW to')} ${nm(legs[legs.length - 1])} ${TL('via')} ${nm(legs[0])}` : `${TL('OTW to')} ${nm(legs[0])}`; }
+  if (f.dest == null) return `${TL('Orbitting')} ${nm(f.star)}`;
+  const legs = [f.dest, ...(f.path || [])];
+  return legs.length > 1 ? `${TL('Leaving')} ${nm(f.star)} ${TL('for')} ${nm(legs[legs.length - 1])} ${TL('via')} ${nm(legs[0])}` : `${TL('Leaving')} ${nm(f.star)} ${TL('for')} ${nm(legs[0])}`;
+}
+function laFleets(a) {
+  const H = window.HO, G = a.G, cap = (f) => { let n = 0; for (const k in f.ships) { const d = H.getDesign(G, f.owner, +k); if (d && d.type === 'colony') n += f.ships[k] * 10; } return n; };
+  const R = G.fleets.filter(f => f.owner === a.ME).map(f => ({ f, name: laFleetName(a, f), fuel: Math.trunc(f.fuel || 0), max: H.fleetMaxRange(G, f), cap: cap(f), ppl: f.colonists || 0, ord: laOrders(a, f) }));
+  const k = LA.fleetKey, cmp = [(x, y) => (x.f.custom ? x.name : '').toLowerCase().localeCompare((y.f.custom ? y.name : '').toLowerCase()), (x, y) => y.fuel - x.fuel, (x, y) => y.cap - x.cap, (x, y) => x.ord.toLowerCase().localeCompare(y.ord.toLowerCase())][k];
+  return R.sort(cmp);
+}
+function laStars(a) {
+  const H = window.HO, G = a.G, p = G.players[a.ME], yp = H.rules(G).yearsPerTurn || 10;
+  const R = G.stars.map(s => { const k = s.owner === a.ME ? { explored: true, owner: a.ME, g: s.g, t: s.t, metal: s.metal, seen: G.turn } : H.know(G, p, s.id); return { s, k }; })
+    .filter(o => o.k.explored).map(o => ({ ...o, yr: G.year - (G.turn - o.k.seen) * yp, q: (H.rules(G).starRating || (() => 0))(p, o.k) }));
+  const k = LA.starKey, cmp = [(x, y) => x.s.name.toLowerCase().localeCompare(y.s.name.toLowerCase()), (x, y) => y.q - x.q, (x, y) => y.k.t - x.k.t, (x, y) => y.k.g - x.k.g, (x, y) => y.yr - x.yr, (x, y) => y.k.metal - x.k.metal][k];
+  return R.sort(cmp);
+}
+function laPaint() {
+  const a = API(), G = a.G, H = window.HO, p = G.players[a.ME], stars = PD.def.mode === 'stars', R = stars ? laStars(a) : laFleets(a), top = PD.st.top = Math.max(0, Math.min(PD.st.top || 0, R.length - 3));
+  const cell = (t, x, y, w, on) => text(t, x, y, BLACK, on, w); // (cut with the ellipsis, 0x18: FUN at 0x73104)
+  R.slice(top, top + 3).forEach((r, i) => {
+    if (!stars) { const y = 14 + 40 * i, k = LA.fleetKey, px2 = k === 1 ? 71 : 60;
+      cell(r.name, 6, y + 2, 142, k === 0); cell(`${TL('Fuel:')} ${r.fuel}/${r.max}`, 6, y + 13, k === 1 ? 76 : 65, k === 1);
+      cell(r.cap ? `${TL('People:')} ${r.ppl}/${r.cap}` : `${TL('People:')} ${TL('n/a')}`, px2, y + 13, k === 1 ? 110 : 99, k === 2); cell(r.ord, 6, y + 24, 142, k === 3); return; }
+    const y = 24 + 40 * i, k = LA.starKey, wide = k === 3 || k === 5, rx = wide ? 91 : 80, gr = Math.round(r.k.g * 100 / p.homeG);
+    const pic = gr > 250 ? 2201 : gr > 200 ? 2202 : gr > 125 ? 2203 : gr > 75 ? 2204 : gr > 50 ? 2205 : gr >= 40 ? 2206 : 2207;
+    blit(pic, 4, y + 10);
+    const o = r.k.owner; if (o === a.ME) blit(2901 + 4 * (p.female ? 1 : 0), 4, y + 8); else if (o >= 0 && G.players[o]) blit(2918 + ((G.players[o].face || 0) % 9) + (G.players[o].female ? 9 : 0), 2, y + 6);
+    cell(r.s.name, 30, y + 2, 50, k === 0); cell(`${TL('Qual:')} ${String(Math.floor(r.q / 2)).padStart(2, ' ')}.${(r.q % 2) * 5}`, rx, y + 2, 68, k === 1);
+    cell(`${TL('Grv:')} ${H.gravText(G, r.k.g, p.homeG)}`, 30, y + 13, wide ? 72 : 61, k === 3); cell(`${TL('Tmp:')} ${a.degF(72 + (r.k.t - p.homeT))}`, rx, y + 13, 68, k === 2);
+    cell(`${TL('Met:')} ${a.fmt(Math.max(0, r.k.metal || 0))}`, 30, y + 24, wide ? 72 : 61, k === 5); cell(`${TL('Yr:')} ${r.yr >= G.year ? TL('Current') : r.yr}`, rx, y + 24, 68, k === 4);
+  });
+  scrollBar(148, 17, top, Math.max(0, R.length - 3), 120, 3);
+}
+function laDown(x, y) {
+  const a = API(), stars = PD.def.mode === 'stars', R = stars ? laStars(a) : laFleets(a);
+  if (x >= 146 && x < 157 && y >= 17 && y < 137) { PD.st.top = Math.max(0, Math.min(R.length - 3, (PD.st.top || 0) + (y < 77 ? -1 : 1))); return true; }
+  if (stars && x >= 2 && x < 142 && y >= 24 && y < 142) { const r = R[Math.floor((y - 18) / 48) + (PD.st.top || 0)]; if (r) { const UI = a.UI; UI.sel = r.s.id; UI.selFleet = null; pdClose(); centerOnStar(a, a.G, UI); a.renderPanel(); a.draw(); } return true; }
+  return false;
+}
 const PDF = {
+  list: { form: 3600, open: () => 'own', init: () => { PD.st.top = 0; }, paint: () => laPaint(), down: (x, y) => laDown(x, y),
+    hide: (id) => (PD.def.mode === 'stars' ? id === 3607 || id === 3606 : id === 3604 || id === 3605),
+    trig: (id) => TL(id === 3607 ? LA_FLEET[LA.fleetKey] : LA_STAR[LA.starKey]),
+    items: (id) => (id === 3607 ? LA_FLEET : LA_STAR).map((t, i) => ({ t, pick: () => { if (id === 3607) LA.fleetKey = i; else LA.starKey = i; PD.st.top = 0; } })),
+    press: (id) => { if (id === 3601) pdClose(); }, cancel: () => () => {}, close: [3601] },
+  players: { form: 3100, open: () => 'own', init: () => { PD.st.top = 0; }, hide: (id) => id >= 3150 && id <= 3168, paint: () => eaPaint(),
+    down: (x, y) => {
+      const a = API(), R = eaRows(a);
+      if (x >= 147 && x < 158 && y >= 19 && y < 137) { PD.st.top = Math.max(0, Math.min(R.length - 3, (PD.st.top || 0) + (y < 78 ? -1 : 1))); return true; }
+      for (let k = 0; k < 3; k++) { const p = R[(PD.st.top || 0) + k], yy = 27 + 37 * k; if (!p || x < 92 || x >= 145 || y < yy || y >= yy + 12) continue;
+        const st = eaState(a, p); if (st.kind === 'me') return true;
+        PD.pop = { fr: [92, yy, Math.max(50, ...st.items.map(i => width(i[0]) + 4))], items: st.items.map(i => ({ t: i[0], pick: () => { window.HO.setPact(a.G, a.ME, p.id, i[1], i[2]); a.save(); } })), chosen: st.sel, pick: (it) => it.pick() };
+        return true; }
+      return false; },
+    press: (id) => { if (id === 3102) pdClose(); }, cancel: () => () => {}, close: [3102] },
+  congrats: { form: 2900, open: () => 'own', input: { id: 2901, label: 'Star name' }, enter: () => congratsCool(),
+    text: (id) => { const R = window.HO.DATA.ranks[PD.def.rank] || []; return id === 2906 ? TL(R[0] || '') : id === 2907 ? (R[2] ? TL('You have earned the ability to %s.').replace('%s', TL(R[2])) : '') : null; },
+    press: (id) => { if (id === 2902) congratsCool(); else if (id === 2908) pdClose(); }, cancel: () => () => {}, close: [2908] },
+  radical: { form: 3000, open: () => 'own', init: () => { PD.st.pick = 3005; },
+    push: (id) => PD.st.pick === id, toggle: (id) => { if (PD.st.pick !== id) { PD.st.pick = id; const S = API().Sound; if (S) S.play(7001); } },
+    text: (id) => { const k = RAD_SLOTS.findIndex(sl => sl[1] === id); if (k < 0) return null; const c = radCards()[k]; return c ? window.HO.say(API().G, c.text) : ''; },
+    press: (id) => { if (id !== 3010) return; const a = API(), RH = window.HO.rules(a.G).radicalHand, k = RAD_SLOTS.findIndex(sl => sl[0] === PD.st.pick), c = k >= 0 && radCards()[k];
+      if (c) { RH.discard(a.G, a.G.players[a.ME], c.id); a.save(); if (a.Sound) a.Sound.play(7002); } pdClose(); },
+    cancel: () => () => {}, close: [3010] },
+  types: { form: 2400, open: () => 'own', init: () => { PD.st.top = 0; },
+    draw: (o, x, y) => { if (o.id !== 2401) return false; const R = scrapRows(API()), V = 7, top = PD.st.top = Math.max(0, Math.min(PD.st.top, R.length - V));
+      frame(x, y, o.frame[2], o.frame[3], BLACK, false);
+      R.slice(top, top + V).forEach((r, i) => text(r.t, x + 1, y + 11 * i, BLACK, !!r.d.scrap301, o.frame[2] - (i === V - 1 && top + V < R.length ? 11 : 2), true));
+      listArrows(x, y, o.frame[2], V, top > 0, top + V < R.length, 2, 3); return true; }, // (the ▼ 2 down in its row, its stem 3: capture 096)
+    down: (x, y, ox, oy) => { const L = pdF().objects.find(q => q.id === 2401), lx = L.frame[0] + ox, ly = L.frame[1] + oy, R = scrapRows(API()), V = 7;
+      if (x < lx || x >= lx + L.frame[2] || y < ly || y >= ly + L.frame[3]) return false;
+      const row = Math.floor((y - ly) / 11);
+      if (x >= lx + L.frame[2] - 9 && row === 0 && PD.st.top > 0) { PD.st.top = Math.max(0, PD.st.top - V + 1); return true; }
+      if (x >= lx + L.frame[2] - 9 && row === V - 1 && PD.st.top + V < R.length) { PD.st.top = Math.min(R.length - V, PD.st.top + V - 1); return true; }
+      const r = R[PD.st.top + row]; if (r) { const a = API(); window.HO.rules(a.G).flagScrapDesign(a.G, a.G.players[a.ME], r.d, 'command'); a.save(); } return true; },
+    press: (id) => { if (id === 2403) pdClose(); }, cancel: () => () => {}, close: [2403] },
+  // Game Over (tFRM 3400; captures 180, 209): the page's You Won / You Lost words (rs.youWon, rs.youLost) in field 3404, the picture
+  // 9403 (won) or 9404 (lost) at (2, 42), OK (T.youWonLayout)
+  gameover: { form: 3400, open: () => 'own', text: (id) => (id === 3404 ? TL(PD.def.Y.text) : null),
+    bitmap: (o) => o.bitmap === (PD.def.kind === 'won' ? 9403 : 9404), press: (id) => { if (id === 3403) pdClose(); }, cancel: () => () => {}, close: [3403] },
+  ranks: { form: 2800, open: () => 'own', init: () => { PD.st.top = 0; },
+    text: (id) => { const a = API(), pr = a.profile(), R = window.HO.DATA.ranks || [], cur = a.rankOf(pr.points);
+      return id === 2807 ? TL(R[cur][0]) : id === 2805 ? a.fmt(pr.points) : id === 2806 ? (R[cur + 1] ? a.fmt(R[cur + 1][1] - pr.points) : '') : id === 2811 ? '' : null; },
+    fieldFont: (id) => (id === 2807 ? 1 : 0),
+    draw: (o, x, y) => { if (o.id !== 2801) return false; frame(x, y, o.frame[2], o.frame[3], BLACK, false);
+      rankRows(API()).slice(PD.st.top, PD.st.top + Math.floor(o.frame[3] / 11)).forEach(([d, n], i) => { text(palmDate(d), x + 2, y + 11 * i, BLACK); text(TL(n), x + 77, y + 11 * i, BLACK, false, o.frame[2] - 78, true); });
+      return true; },
+    press: (id) => { if (id === 2802) pdClose(); }, cancel: () => () => {}, close: [2802] },
   // Dip Into Savings (tFRM 2000; capture 099): the slider (0-30%) is the page's 5.0.5 window's (rs.dipMax), Cancel, OK
-  dip: { form: 2000, open: (a) => a.openDip(), ctl: (id) => (id === 2001 ? pdQ('input[name=dip]') : id === 2008 ? pdBtn(0) : id === 2007 ? pdBtn(1) : null), cancel: () => pdBtn(0), close: [2008] },
+  dip: { form: 2000, open: (a) => a.classic('dip', a.openDip), ctl: (id) => (id === 2001 ? pdQ('input[name=dip]') : id === 2008 ? pdBtn(0) : id === 2007 ? pdBtn(1) : null), cancel: () => pdBtn(0), close: [2008] },
   // Surrender (tFRM 2700, at the foot): "Who would you like to surrender to?", the popup (the page's list: the players, "No One"), OK, Cancel
-  surrender: { form: 2700, open: (a) => a.openSurrender(), ctl: (id) => (id === 2702 ? pdQ('select[name=to]') : id === 2705 ? pdBtn(0) : id === 2704 ? pdBtn(1) : null), cancel: () => pdBtn(0), close: [2705] },
+  surrender: { form: 2700, open: (a) => a.classic('surrender', a.openSurrender), ctl: (id) => (id === 2702 ? pdQ('select[name=to]') : id === 2705 ? pdBtn(0) : id === 2704 ? pdBtn(1) : null), cancel: () => pdBtn(0), close: [2705] },
   // Send Message (tFRM 2600, at the foot): To Whom, Say What ("Thank You", "Sorry", "%$*^&%!!"), Cancel, OK (rs.cannedChat)
-  chat: { form: 2600, open: (a) => a.openChat(), ctl: (id) => (id === 2602 ? pdQ('select[name=to]') : id === 2604 ? pdQ('select[name=say]') : id === 2608 ? pdBtn(0) : id === 2607 ? pdBtn(1) : null), cancel: () => pdBtn(0), close: [2608] },
+  chat: { form: 2600, open: (a) => a.classic('chat', a.openChat), ctl: (id) => (id === 2602 ? pdQ('select[name=to]') : id === 2604 ? pdQ('select[name=say]') : id === 2608 ? pdBtn(0) : id === 2607 ? pdBtn(1) : null), cancel: () => pdBtn(0), close: [2608] },
   // Give Money/Metal (tFRM 2500; captures 100, 101): Recipient, the two sliders (rs.giveWindow 'palm': 1000 steps), each one's
   // amount beside its name and its ends under it (0 and what you have), Cancel, Give
-  give: { form: 2500, open: (a) => a.openGive(), ctl: (id) => { const r = pdQA('input[type=range]'); return id === 2502 ? pdQ('select[name=to]') : id === 2512 ? r[0] : id === 2513 ? r[1] : id === 2511 ? pdBtn(0) : id === 2510 ? pdBtn(1) : null; },
+  give: { form: 2500, open: (a) => a.classic('give', a.openGive), ctl: (id) => { const r = pdQA('input[type=range]'); return id === 2502 ? pdQ('select[name=to]') : id === 2512 ? r[0] : id === 2513 ? r[1] : id === 2511 ? pdBtn(0) : id === 2510 ? pdBtn(1) : null; },
     text: (id) => { const o = pdQA('output'), ends = pdQA('.giveends span'); return id === 2508 ? (ends[0] || {}).textContent : id === 2509 ? (ends[2] || {}).textContent : null; },
     paint: (ox, oy) => { const o = pdQA('output'), ends = pdQA('.giveends span');
       text((o[0] || {}).textContent || '', 52, 45 + oy, BLACK); text((o[1] || {}).textContent || '', 52, 95 + oy, BLACK);
@@ -1526,14 +1738,14 @@ T.menuLayout = {
   Game: [[tl('About Spaceward Ho!…'), () => API().openAbout()], '-',
     [tl('New Game…'), () => { const a = API(); if (a.G && !a.G.over) { if (!palmAlert(2100, [], (b) => { if (b === 0) a.newGameDialog(); })) a.confirmBox(TL('Starting a new game will replace the current game. Are you sure?'), () => a.newGameDialog()); } else a.newGameDialog(); }, null, null, null, 'N'], '-',
     [tl('End Turn'), cmd((a) => a.doEndTurn()), null, null, null, 'T'], '-',
-    [tl('Enemies and Allies…'), cmd((a) => a.openPlayers())], [tl('Rank History…'), () => API().openRanks()], [tl('Preferences…'), cmd(() => openPalmPrefs())]],
+    [tl('Enemies and Allies…'), cmd((a) => a.openPlayers())], [tl('Rank History…'), () => pdOpen(PDF.ranks)], [tl('Preferences…'), cmd(() => openPalmPrefs())]],
   Ships: [[tl('Build Ships…'), cmd(buildShips), null, null, null, 'B'], [tl('List All Fleets…'), cmd((a) => a.openFleetList())], [tl('Show Ship Info'), cmd(showShipInfo), null, null, null, 'S'], '-',
     [tl('Group Fleets…'), cmd(groupFleets), null, null, null, 'G'], [dismantleLabel, cmd((a) => { const f = a.curFleet(); if (f) a.toggleScrapFleet(f); }), null, null, null, 'D'],
     [tl('Cancel Fleet Trip'), cmd((a, G) => { const f = a.curFleet(); if (f && (f.dest != null || (f.path && f.path.length))) { window.HO.cancelMove(G, f); a.draw(); a.renderPanel(); a.save(); } })], '-',
     [tl('Scrap Ship Types…'), cmd((a) => a.openScrapTypes())], '-', [tl('Review Battle…'), cmd((a) => a.openBattleList()), null, null, null, 'R']],
   Galaxy: [[tl('List All Explored Stars…'), cmd((a) => a.openStarList()), null, null, null, 'L'], [evacuateLabel, cmd((a, G, UI) => { if (UI.sel != null && a.evacuateHere(G.stars[UI.sel])) a.evacuateClick(UI.sel); }), null, null, null, 'E'], '-',
-    [tl('Dip Into Savings…'), cmd((a) => pdOpen(PDF.dip))], '-',
-    [tl('Give Money/Metal To…'), cmd(() => pdOpen(PDF.give))], [tl('Send Msg To…'), cmd(() => pdOpen(PDF.chat))], [tl('Surrender To…'), cmd(() => pdOpen(PDF.surrender))], '-',
+    [tl('Dip Into Savings…'), cmd((a) => a.openDip())], '-',
+    [tl('Give Money/Metal To…'), cmd((a) => a.openGive())], [tl('Send Msg To…'), cmd((a) => a.openChat())], [tl('Surrender To…'), cmd((a) => a.openSurrender())], '-',
     [tl('AutoPlay…'), cmd(() => openPalmAutoPlay()), null, null, null, 'A'], [tl('Play One Turn For Me'), cmd((a) => a.playOneTurn()), null, null, null, 'U'], '-',
     [tl('Armageddon…'), cmd((a) => a.toggleArmageddon())]],
   Map: [[tl('Zoom In'), () => zoomStep(1), null, null, null, '+'], [tl('Zoom Out'), () => zoomStep(-1), null, null, null, '-'], '-',
@@ -1618,7 +1830,9 @@ const prevBattleWindow = T.battleWindow;
 const palmBattleWindow = (b, k) => openPalmBattle(b, k);
 Object.defineProperty(T, 'battleWindow', { configurable: true, get: () => (ON() && API() && API().G ? palmBattleWindow : prevBattleWindow) });
 Object.defineProperty(T, 'battleWindowAlways', { configurable: true, get: () => ON() });
-T.window = (name, ...args) => (name === 'build' && ON() && API() && API().G ? openPalmBuild(args[0]) : name === 'group' && ON() && API() && API().G && window.HO.rules(API().G).pileMove ? openPalmOrganize(args[0]) : prevWindow ? prevWindow(name, ...args) : false);
+T.window = (name, ...args) => (['dip', 'give', 'chat', 'surrender'].includes(name) && ON() && API() && API().G && !PD.on ? (pdOpen(PDF[name]), true) /* (the page's own call ran inside: shown, or its toast) */ : (name === 'fleets' || name === 'stars') && ON() && API() && API().G ? pdOpen(Object.assign({}, PDF.list, { mode: name })) : name === 'players' && ON() && API() && API().G && window.HO.feature(API().G, 'alliances') ? pdOpen(PDF.players) : name === 'rank' && ON() && API() && API().G && args[2] && args[2].NS && args[2].NS.when === 'rank' ? pdOpen(Object.assign({}, PDF.congrats, { rank: args[0], helpers: args[2] })) : name === 'radical' && ON() && API() && API().G ? pdOpen(PDF.radical) : name === 'types' && ON() && API() && API().G && window.HO.rules(API().G).flagScrapDesign ? pdOpen(PDF.types) : name === 'build' && ON() && API() && API().G ? openPalmBuild(args[0]) : name === 'group' && ON() && API() && API().G && window.HO.rules(API().G).pileMove ? openPalmOrganize(args[0]) : prevWindow ? prevWindow(name, ...args) : false);
+const prevYouWon = T.youWonLayout;
+T.youWonLayout = (kind, Y, done) => (ON() && API() && API().G ? pdOpen(Object.assign({}, PDF.gameover, { kind, Y, after: done })) : prevYouWon ? prevYouWon(kind, Y, done) : false);
 // the New Game window: on the Palm screen, Creation over it (the page's window unseen behind)
 const prevNewGame = T.newGame;
 T.newGame = (f, ctx) => { if (prevNewGame) prevNewGame(f, ctx); if (ON()) openCreation(f); };

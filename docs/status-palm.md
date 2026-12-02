@@ -54,7 +54,7 @@ but the map is one 160 x 160 picture drawn pixel by pixel (no smoothing); the ma
 | 7c | Preferences (3200) | **done** (capture 092: every pixel) | below |
 | 7d | Auto Play (1700) | **done** (captures 103, 104: 2 pixels apart) | below |
 | 7e | The battle screen (tFRM 2100) | **done** (video001: the boxes and buttons on its pixels) | below |
-| 7f | The rest (the remaining menu windows): Dip, Give, Send Message, Surrender done | in progress | Dip 0 px from 099; Give 100 |
+| 7f | The rest (the remaining menu windows) | done | Dip 099, Rank History 091: 0 px; the others to their captures but the data |
 
 ### 1. Galaxy form: what is built and from where
 
@@ -288,8 +288,42 @@ Escape closes an open popup list, then the form (Cancel).
 - Give Money/Metal (tFRM 2500): capture 100, apart only where the game differs (the recipient, the amounts). The amounts beside
   "Money:" and "Metal:" at x 52 (measured), each slider's ends under it (0 left, what you have right, bold).
 - Send Message (tFRM 2600) and Surrender (tFRM 2700): at the screen's foot; no capture, drawn from the tFRM alone.
+These four go through the page's skin hooks (T.window 'dip', 'give', 'chat', 'surrender'), so every way in opens the Palm's form; the
+page's own checks run first (a toast in place of the window, as before).
+The rest draw from the page's data with no page window ('own'), each read in its code (a second research agent, offsets from the asm):
+- Rank History (tFRM 2800; 0x75576-0x759c4): capture 091, 0 pixels apart. The rank (2807, bold), Total Master Points (2805), MPs Needed
+  (2806: the next rank's points less yours, 0 at the last); the list: "^0z ^2r ^4r" ("30 Nov 2026") and the rank 75 further, 6 rows.
+  The page keeps no day for each rank: here the day the wins' points first reached it, the first rank's the day this skin first ran
+  (localStorage ho5.palm.since). Field 2811 is the demo-mode box only (hidden, as on 091).
+- Scrap Ship Types (tFRM 2400; 0x73cdc-0x74054): capture 096, apart only in the data. "{%3ld} [%s] (%ld/%ld) %s" (1001.69's inline copy:
+  the ships of the type, the class's two letters, W/S, the name); a type marked to scrap is bold, nothing else; a tap toggles it (the
+  page's flagScrapDesign); the list's ▼ as 096 shows it (2 down in the last row, its stem 3).
+- Radical Research (tFRM 3000; 0x75dba-0x75ff0): captures 026, 168, apart only in the programs and the pictures' colour depth. The hand's
+  first four by number in the slots 3001/3006, 3002/3007, 3004/3009, 3003/3008 (y 16, 42, 68, 94); the graphic push buttons 8010 / 8011
+  (picked), framed as a text push button (the captures); "Don't Cancel Any Programs" picked at first; OK cancels the one picked.
+- Game Over (tFRM 3400; 0x71d66): captures 180, 209, apart only in the pictures' colour depth (T.youWonLayout). Field 3404 with the words,
+  9403 (won) or 9404 (lost) at (2, 42). The demo layout (9036 / 9037, 3405) is not drawn.
+- Congratulation! (tFRM 2900; 0x75a9c-0x75c40): no capture. The rank's name (2906), "You have earned the ability to %s." (2907, when the
+  rank has words), the star's name (2901, 11 characters, a real input laid over it); Cool! keeps it (the page's keepStar) or gives the
+  alert when it is taken (6004.9); Nevermind closes. The Palm opens it once a won Game Over closes; here when the page's new rank comes
+  (T.window 'rank'); the page's Name a Star window after it is this form's own field, so it isn't opened.
+- Enemies and Allies (tFRM 3100; 0x7606e-0x778ba): captures 087, 088, apart only in the players. 37 a player, 3 to a page; the living by
+  score, then the dead (last out first); the picture (you 2901 / 2905, another 2918 + hat (+9), 3300 over the dead), the name bold (11
+  characters, cut to 52, 32 beside 3301 / 3302 with the ellipsis), the popup at 92 (Myself; Buddies / Only Ally; Buddy! or Buddy? /
+  Allies / Go to War; Ally! or Ally? / Enemy: the page's setPact), "Start: %s" with the code's own names (Backwards, not tSTL 6300's
+  Backward) at 12 (39 for a computer), then "IQ: %ld" or, for you and best buddies, the home's gravity and temperature against yours.
+  The scroll bar 3101's car is sized to the page ((h - 12) x 3 / (players), on 087, 088); the "i" 1 left of Organize's (087). The
+  player's start level is now kept on the player (engine: p.start).
+- List All (tFRM 3600; 0x72006-0x7340e): captures 094, 098, apart only in the data. Fleets: the name (FUN_0004b30c), Fuel and People
+  (People 11 right sorting by Fuel), the orders (Orbitting / Leaving … for … via … / OTW to … via …); stars (explored): the planet by
+  gravity and the owner's hat, the name, Qual, Grv, Tmp, Met, Yr (the right column 11 right sorting by Grv or Met); the sort's cells bold
+  and cut with the ellipsis; Sort By's popups; a star's tap picks and centres it (row (y - 18) / 48, the program's sum).
+Not yet: List All's Qual (the 5.0.5 rating out of 20, halved: LIKELY, the Palm's not read) and a fleet's "most ships x value" (cost:
+LIKELY); the sorts' first values (Name here); Enemies and Allies' "i" help (tSTR 2005, not extracted) and the "Only Ally" rule for
+another human (game +0x46 & 0x10); the New Game Wizard (tFRM 4000): the code opens it only in demo mode (prefs +0x32d, its Register
+hidden), so, as the demo boxes, not drawn.
 
 ## Next
 
-The remaining windows still the page's (7f): Enemies and Allies (3100), Rank History (2800), List All (3600), Scrap Ship Types
-(2400), Radical Research (3000), Game Over (3400), Congratulation (2900), New Game Wizard (4000).
+Every Palm form of the menus is drawn now (7f). What is left is in each unit's "Not yet" above, and the rank limits (traced, not
+applied: Jake's call).
