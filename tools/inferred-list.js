@@ -4,7 +4,8 @@
 // marked i"). Every mark's id must have a row there and every row there a mark in the code.
 //   node tools/inferred-list.js          (exit 1 when the two disagree)
 // The code marks a screen with markInferred(win, 'id') or a window's { inferred: 'id' } (js/skins/classic/ui.js), or the 5.0.5 skin's
-// inferred(w, 'id') (its own look in the title bar).
+// inferred(w, 'id') (its own look in the title bar); an id chosen in an expression is found as any quoted screen id on a line that
+// mentions the mark.
 const fs = require('fs'), path = require('path');
 const ROOT = path.join(__dirname, '..');
 const files = [];
@@ -15,6 +16,8 @@ for (const f of files) {
   for (const re of [/markInferred\([^,()]+(?:\([^)]*\))?[^,()]*,\s*'([a-z0-9-]+)'\)/g, /inferred:\s*'([a-z0-9-]+)'/g, /\binferred\(w,\s*'([a-z0-9-]+)'\)/g]) {
     let m; while ((m = re.exec(src))) { const line = src.slice(0, m.index).split('\n').length; if (!inCode.has(m[1])) inCode.set(m[1], path.relative(ROOT, f) + ':' + line); }
   }
+  // (an id chosen in an expression, as 3.0.1's alerts: any quoted screen id on a line that makes or passes the mark)
+  src.split('\n').forEach((l, i) => { if (!/inferred/i.test(l)) return; for (const m of l.matchAll(/'((?:mac\d+|ios|win\d+|w95|dos|amiga|palm)-[a-z0-9-]+)'/g)) if (!inCode.has(m[1])) inCode.set(m[1], path.relative(ROOT, f) + ':' + (i + 1)); });
 }
 const doc = fs.readFileSync(path.join(ROOT, 'docs', 'missing-screenshots.md'), 'utf8');
 const sec = doc.split(/^## /m).find(s => /^Screens marked i/.test(s)) || '';

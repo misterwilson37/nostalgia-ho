@@ -1358,6 +1358,7 @@ function aboutBox() {
   // (3.0.1's DoAppleMenu @f3b48: the colour box, DLOG 1100, plays sound 10000, "Move 'em out!"; the black-and-white one, 1101, none. Its
   // licensee's plate, PICT 4010, is drawn by the program (GetLicensePict) and isn't in the resources: not drawn here)
   if (V3 && COLOUR3) a.Sound.play(10000);
+  if (V3 && a.markInferred && a.UI.modal) a.markInferred(a.UI.modal.querySelector('.win'), 'mac301-about'); // (DLOG 1100 / 1101: no 3.0.1 capture)
 }
 
 // DLOG 6060 "Organize “<type>” Fleets…" (OrganizeFleets @113896): the fleets of the selected fleet's design at the star as piles of ship
@@ -1846,6 +1847,7 @@ function yearsPerTurn301(sel, done) {
     el('div', { class: 'win mac12 dl20w', role: 'dialog', 'aria-modal': 'true', 'aria-label': 'Years Per Turn', style: 'background:#fff;border:1px solid #000;box-shadow:2px 2px 0 #000;padding:0;zoom:var(--mac, 1)' }, dl));
   const close = () => scrim.remove();
   document.body.append(scrim);
+  if (A().markInferred) A().markInferred(scrim.querySelector('.win'), 'mac301-years-per-turn'); // (DLOG 4120: no 3.0.1 capture)
 }
 
 // DLOG 6000 "Build / Design Ships" (BuildDesignShips @131150 and its helpers, read in the decompile and, for the item cases, the assembly's
@@ -2653,7 +2655,9 @@ function chat301() {
 }
 
 // an ALRT of 3.0.1's (its DITL in HOLANG.mac301En: the static texts joined, OK), as the standard alert
-function alertById301(id) { const D = (window.HOLANG && HOLANG.mac301En.DITL[String(id)]) || []; std301(D.filter(x => x[0] === 'text').map(x => x[1]).join(' ')); }
+// (the ALRTs no capture of a 3.0.1 game has shown (docs/status-301.md, "Not in Jake's games"): the "i", one id for them all on the master list)
+const NOTSEEN301 = new Set([3010, 3020, 3030, 3180, 3280, 3330, 3380, 3390, 3410, 3420, 5000]);
+function alertById301(id) { const D = (window.HOLANG && HOLANG.mac301En.DITL[String(id)]) || []; std301(D.filter(x => x[0] === 'text').map(x => x[1]).join(' '), null, NOTSEEN301.has(+id) ? 'mac301-alerts-not-seen' : null); } // (inferred: the "i" on the alerts no capture has shown)
 
 // DLOG 6060 "Organize Fleets" (OrganizeFleets @133d14, DrawOneOrgFleet @13459a, DRAWORGFLEETS @134532; 427 x 283, DITL 6060: the heading
 // (0, 13), the two lines (18, 16) and (35, 16), the piles (56, 12, 236, 417), Next Type (249, 27), Group All (249, 107), Divide All (249, 187),
@@ -2733,7 +2737,7 @@ function organize301(sid) {
 
 // 3.0.1's standard alert (StandardAlert @13030: DLOG 6140, colour 6141, 240 x 200; DITL: the line of STR# 4001 at (10, 10, 97, 230), OK at
 // (160, 160) with the default ring, PICT 3020 at (110, 10)); the system beep
-function std301(text, done) {
+function std301(text, done, inferred) { // (inferred: the screen's id on the master list of uncaptured screens, docs/missing-screenshots.md: the "i")
   const a = A(), el = a.el, im = a.IMG['dos:p3020'];
   const back = el('div', { class: 'scrim', onkeydown: (e) => { if (e.key === 'Escape' || e.key === 'Enter') { e.stopPropagation(); close(); } } },
     el('div', { class: 'win small alert notitle mac12 dl20w', role: 'alertdialog', 'aria-modal': 'true', 'aria-label': text },
@@ -2741,6 +2745,7 @@ function std301(text, done) {
         el('button', { type: 'button', class: 'ok20 def20', style: at20([160, 160, 180, 218]) + ';min-width:0;padding:0', onclick: () => close() }, raw('span', 'OK')))));
   const close = () => { back.remove(); if (done) done(); };
   document.body.append(back); back.querySelector('button').focus();
+  if (inferred && a.markInferred) a.markInferred(back.querySelector('.win'), inferred);
   if (a.beep) a.beep();
 }
 // DLOG 6030 "List of All Fleets" (ListAllFleets @13311a, InitFleetsList @133378, MakeListFleetsStr @1336e8; 486 x 296, DITL 6030: the heading at
