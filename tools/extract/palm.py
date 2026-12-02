@@ -144,10 +144,17 @@ def main(src):
     for (t, i), d in sorted(res.items()):
         if t != 'Tbmp':
             continue
-        im = max(family(d), key=lambda b: (b[2], b[1]))[0]
+        fam = family(d)
+        im = max(fam, key=lambda b: (b[2], b[1]))[0]
         key = 'b%d' % i
         im.save(os.path.join(OUT, 'sprites', key + '.png'), optimize=True)
         sprites.append(key)
+        # the 160 x 160 screen's own picture (low density, the deepest), where the best is a double-density one: 'l' + the number. The
+        # Palm skin's 160 x 160 screen draws these at 1x, as an m515 does (js/skins/palm/screen.js)
+        lo = [b for b in fam if b[2] == 72]
+        if lo and max(fam, key=lambda b: (b[2], b[1]))[2] != 72:
+            max(lo, key=lambda b: b[1])[0].save(os.path.join(OUT, 'sprites', 'l%d.png' % i), optimize=True)
+            sprites.append('l%d' % i)
     json.dump({'sprites': sprites, 'sounds': []}, open(os.path.join(OUT, 'manifest.json'), 'w'), indent=1)
     print(len(sprites), 'sprites ->', OUT)
 

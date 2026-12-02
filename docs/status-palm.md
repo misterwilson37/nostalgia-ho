@@ -1,0 +1,80 @@
+# Palm OS 1.0.4: status, screen by screen
+
+**Read this first when working on the `palm` skin.** It works like `docs/status-w95.md`: each line is one screen (form) of the
+original. A line is done only when the remake matches Jake's captures and **Evidence** says where every part came from. Update the
+line in the same commit as the work, so the next session starts here.
+
+## How a session runs
+
+1. `git pull --no-rebase` in both repos, read **Next** below, take the first open unit.
+2. Work the unit; compare with the captures at the Palm's own pixels (below); commit and push after each screen.
+3. Tick the unit, move **Next**, push.
+
+Checks before pushing: `node tools/human-play.js palm --turns=10`; `NODE_PATH=$(npm root -g) node tools/real-play.js --skin=palm
+--rules=palm` (all five sizes); a classic-page change also `--skin=classic,w95 --rules=original --size=desktop,phone-l`.
+
+## Sources
+
+- Captures (private repo): `audit/palm-5/captures/palm5-jake-shotNNN.png` (Jake's CloudpilotEmu, an m515 on Palm OS 4.1, cropped on a
+  Mac: 6 screen pixels to a Palm pixel and one Palm pixel of border round the screen); **`audit/palm-5/captures160/`** the same at the
+  Palm's own 160 x 160 (`audit/palm-5/tools/to160.py`, checked on tFRM 1400's push-button frames, top and bottom). Videos:
+  `video001-battle.mov` and two more.
+- Forms, alerts, string lists: `docs/palm-windows.md` (`tools/extract/palmforms.py`). Menus: MBAR 1000 is the Galaxy form's own (Game,
+  Ships, Galaxy, Map: Zoom In 10100, Zoom Out 10101, Center On Star 10103, Find A Star 10105); MBAR 1100 the same without Map.
+- Code: `decompiled/palm-5-1.0.4` (private), routine names are Ghidra's FUN_ addresses. `docs/palm-findings.md` has the rules' and
+  pictures' readings.
+- Pictures: `assets/skins/palm/sprites/` b + number (the best of each family, double density where there is one) and, new, **l +
+  number: the low-density picture** where the best is double density (`tools/extract/palm.py`): the 160 x 160 screen draws these at 1x.
+- Fonts: **Palm OS 4.1's own** stdFont, boldFont, largeFont, largeBoldFont (NFNT 32000-32003 in the m515's English ROM, private
+  `originals/palm-5/Palm-m515-4.1-en.rom`), extracted by `tools/extract/palmfont.py` to `js/skins/palm/romfonts.js`. The FontStruction
+  TTFs (`assets/skins/palm/fonts`) differ from them in widths (bold H is 8 in the ROM, 7 in the TTF; bold I) and stay for the page's own
+  windows until those are Palm forms.
+- Colours: the app's colour table (A5-0x16b6, `FUN_00014418`): entry 21 #9999CC the strip, 6 + player a player's dots (6 #0000CC for
+  player 0), 3 #666666 the bars' grid. Palm OS 4's pushed button #330099 (the captures' (37, 22, 139), the palette's 0x59).
+
+## The screen (js/skins/palm/screen.js)
+
+The Galaxy form is drawn on its own 160 x 160 screen, scaled by a whole number (2 and up; below 2x the page keeps its own layout). All
+but the map is one 160 x 160 picture drawn pixel by pixel (no smoothing); the map is the page's own map drawn at the Palm's pixels.
+
+## Units
+
+| # | Form | State | Evidence |
+|---|------|-------|----------|
+| 1 | Galaxy form (tFRM 1400): side buttons, year, strip, map frame | **done** (pixel-exact on capture 012's right column and strip, 016's ships strip) | below |
+| 2 | Galaxy map's stars (FUN_000128e8, FUN_000137ac) | open: the page's own star drawing with the 1x pictures | |
+| 3 | $ money form (tFRM 1600): Metal/Savings/Income, Planets/Tech tabs, bars | open: $ shows the page's panel in the left part | |
+| 4 | H Message History (tFRM 2200) | open: H opens the page's messages; the turn's cards beside the screen | |
+| 5 | Creation (tFRM 1200) | open | captures 010, 011, 200-203 |
+| 6 | The menus (MBAR 1000) and Palm alerts (Talt) | open: the page's menus; alerts in the page's box with the Talts' words | |
+| 7 | Build Ships (1800), Organize Fleets (2300), Battle (video001) and the rest | open | |
+
+### 1. Galaxy form: what is built and from where
+
+- **Buttons** (tFRM 1400 frames): G (147,1), $ (147,14), H (147,27), B (147,42), F (147,55), E (147,71), and the strip's button at
+  (147,146) labelled "I" (`FUN_00035f1c` sets the label; pushed while the strip shows). 12 x 12, square 1-pixel frames sharing edges;
+  pushed #330099 with a white label, else white with black; labels in boldFont, centred (12 - width + 1) / 2 in (the captures). Actions
+  (`FUN_00034854`): B Build Ships if the selected star is your colony, else Talt 1300 "You don't own ^1!" (Talt 1400 with none
+  selected); F Organize Fleets if you have ships there, else Talt 1500; I shows or hides the strip; E ends the turn. $ and H: see 3, 4.
+- **Year**: boldFont figures downwards from (154, 94), 9 apart (capture 012).
+- **Map**: 143 x 132 at (0, 0), its top corners round (insets 4, 2, 1, 1: the erase with a corner of 7, `FUN_0003ad58`), the bottom
+  hidden by the strip's erase. Zoom (`FUN_00035cca`, `FUN_0003a2ac`): 3, 6, 12 tenths of a pixel per tenth of a light year; the remake's
+  unit is 2 ly, so 6, 12, 24 pixels a unit. First view: zoom 12 (the captures show names: zoom above 8) centred on your home (the
+  captures; **the origin's first value is not traced**). Pictures: the 1x ones (2201-2207 for a planet: a box under 26 px).
+- **Strip** (`FUN_0003b230`): white from y 132; the box (0, 135, 143, 24) in entry 21 (its fill shows a pixel past the frame's
+  corners), the frame 0x401 a pixel in at each side. Star (`FUN_0003b4e0`): name bold at (4, 135) cut to fit; your colony's population
+  (4, 147) and income (54, 135); an explored star's temperature (108, 135), gravity (108, 147), metal (54, 147) or "no metal"; an
+  unexplored star "No Info" at (50, 135); 211 and up on the star's counter "Gone Supernova!" (54, 135); none "No Planet Selected".
+  Ships (`FUN_0003c004`): a 9 x 9 dot a fleet at x 4 + 12n, y 137 (ten at most) in the owner's colour, the selected one 7 x 7 in a
+  round white frame, its words at (4, 147): `FUN_0004b30c` / `FUN_0004b70c` "one %s (%ld/%ld) %s", "%ld %s (%ld/%ld) %ss" of the most
+  costly design (its Weapons/Shields and kind), " +%ld" the others; none "No Ships" / "No Satellites", bold, centred at (4, 141)
+  (`FUN_0003c4ca`). A tap on a dot picks the fleet. Which strip: a star picked shows the star, a fleet picked the ships.
+- **Not yet as the original**: the strip's production bar beside a colony's name (`FUN_0003b3ae`, the name then at x 14); others'
+  fleets in the ships strip (the original also lists a player's whose record +9 is set: not traced); a fleet's own name (Palm players
+  can name fleets; the remake has no Palm way to); the income shown is the remake's projected figure (the colony record +6 not traced);
+  Show Ship Info and the Map menu items are not on the menus yet.
+
+## Next
+
+Unit 2: the map's stars as `FUN_000128e8` draws them (the box, the ring 3101 at -11, -10, the names at y + h + 5 in white, bold for
+yours, the squares at zoom 3, the fleets' markers `FUN_000137ac`), then the map menu (zoom, Center On Star, Find A Star).

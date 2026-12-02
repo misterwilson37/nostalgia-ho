@@ -302,8 +302,8 @@ async function playRun(browser, job, outDir, idx) {
     // ============ 3. the budget and tech bars ============
     await step('drag-bars', async () => {
       let moved = 0, same = 0, total = 0;
-      // (the iOS phone keeps the bars in the sidebar the $ and stars buttons open)
-      for (const opener of [null, '.ios-col [data-ios=dollar]', '.ios-col [data-ios=planet]']) {
+      // (the iOS phone keeps the bars in the sidebar the $ and stars buttons open; the Palm skin's 160 x 160 screen behind its $ button)
+      for (const opener of [null, '.ios-col [data-ios=dollar]', '.ios-col [data-ios=planet]', '.palmbtn[data-id="1403"]']) {
       if (opener) { if (await ev(() => document.querySelectorAll('#panel .track').length && [...document.querySelectorAll('#panel .track')].some(window.__rp.vis)) && !await ev(() => document.documentElement.classList.contains('skin-ios'))) break; if (!await press(opener, { soft: true, what: 'sidebar button', wait: 400 })) continue; }
       // (the Amiga: the spending window and Tech Spending are two windows, one in front of the other: the bars of the one behind are
       // out of reach until its depth gadget brings it forward, so only the front window's bars are a person's: window.__rp.front)
@@ -345,6 +345,8 @@ async function playRun(browser, job, outDir, idx) {
         }
       }
       if (!total) { fail('no budget or tech bars are visible in the panel (and no button opens them)'); return; }
+      // (the Palm skin's screen: back to the map with G, as a person does)
+      if (await ev(() => document.documentElement.classList.contains('palmmoney'))) await press('.palmbtn[data-id="1405"]', { soft: true, what: 'the Palm G button', wait: 200 });
       if (!moved) fail(`none of the ${total} bars changed anything when dragged`);
       note(`${moved}/${total} bars moved`); await shot('bars-dragged'); await checkText('after dragging bars');
       const bsum = await G(() => { const b = HOAPI.me().budget; return (b.tech || 0) + (b.savings || 0) + Object.values(b.col || {}).reduce((a, x) => a + x, 0); });
