@@ -20,20 +20,22 @@
 
 /* The 160 x 160 screen (js/skins/palm/screen.js): html.palmscr while the window holds it at 2x or more; --pp the Palm pixel's size */
 html.palmscr body { background: #fff; }
-html.palmscr #main { display: block; position: relative; width: calc(160px * var(--pp)); height: calc(160px * var(--pp)); margin: calc(4px * var(--pp)) auto 0; background: #fff; overflow: hidden; }
+html.palmscr #main { display: block; position: relative; width: calc(var(--pw, 160) * var(--pp) * 1px); height: calc(var(--ph, 160) * var(--pp) * 1px); margin: calc(4px * var(--pp)) auto 0; background: #fff; overflow: hidden; }
 html.palmscr #panel { display: none; }
 /* (the turn's report cards stay over the map until the Message History form, tFRM 2200, is built) */
-html.palmscr #mapwrap { position: absolute; left: 0; top: 0; width: calc(143px * var(--pp)); height: calc(132px * var(--pp)); background: #000; }
+html.palmscr #mapwrap { position: absolute; left: 0; top: 0; width: calc((143 + var(--pdx, 0)) * var(--pp) * 1px); height: calc((132 + var(--pdy, 0)) * var(--pp) * 1px); background: #000; }
 #palmchrome { display: none; }
 html.palmscr #palmchrome { display: block; position: absolute; left: 0; top: 0; width: 100%; height: 100%; image-rendering: pixelated; pointer-events: none; z-index: 3; }
 .palmbtn, .palmstrip { display: none; }
 html.palmscr .palmbtn { display: block; position: absolute; z-index: 4; margin: 0; padding: 0; border: 0 none !important; border-radius: 0; background: transparent !important; outline: none; box-shadow: none !important; color: transparent; cursor: pointer; }
 html.palmscr .palmbtn:focus-visible { outline: 2px dotted #000; outline-offset: -2px; }
-html.palmscr .palmstrip { display: block; position: absolute; z-index: 4; left: 0; top: calc(135px * var(--pp)); width: calc(143px * var(--pp)); height: calc(24px * var(--pp)); }
+html.palmscr .palmstrip { display: block; position: absolute; z-index: 4; left: 0; top: calc((135 + var(--pdy, 0)) * var(--pp) * 1px); width: calc((143 + var(--pdx, 0)) * var(--pp) * 1px); height: calc(24px * var(--pp)); }
 /* the Palm has its E button: the page's End Turn clock is not shown */
 html.palmscr #msg .clock { display: none; }
 /* $ until the money form (tFRM 1600) is built: the page's own panel in the screen's left part */
-html.palmscr.palmmoney #panel { display: block; position: absolute; left: 0; top: 0; width: calc(143px * var(--pp)); height: calc(160px * var(--pp)); z-index: 5; overflow-y: auto; box-sizing: border-box; border: 1px solid #000; }
+html.palmscr.palmmoney #panel { display: block; position: absolute; left: 0; top: 0; width: calc((143 + var(--pdx, 0)) * var(--pp) * 1px); height: calc(var(--ph, 160) * var(--pp) * 1px); z-index: 5; overflow-y: auto; box-sizing: border-box; border: 1px solid #000; }
 html.palmscr #msg { z-index: 6; }
 /* (beside the screen a card is narrow: its own buttons kept a finger's width from its "click to continue" line, which a tap near them would press) */
 html.palmscr #msg .mbtns { margin-bottom: 16px; }
+/* grown (modern conveniences): the screen fills the window under the menu bar */
+html.palmscr.palmgrow #main { margin: 0; }

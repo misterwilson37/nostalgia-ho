@@ -56,22 +56,38 @@ const STRIP = entry(21);
 const playerColour = (id) => entry(6 + Math.max(0, Math.min(17, id)));
 
 // ---------- the screen made big ----------
-const PS = { s: 0, form: 'G', mode: 'planet', strip: true, last: { sel: undefined, fleet: undefined } };
+const PS = { s: 0, W: 160, H: 160, grow: false, form: 'G', mode: 'planet', strip: true, last: { sel: undefined, fleet: undefined } };
 function palmScale() {
   const mb = document.getElementById('menubar'), h = mb ? mb.getBoundingClientRect().height : 26;
   const u = Math.min(window.innerWidth, window.innerHeight - h) / 160;
   return u >= 2 ? Math.floor(u) : 0;
 }
 const ON = () => PS.s >= 2;
+// (a modern convenience, as the DOS skin's frame (Jake, 2 Dec 2026): the Palm had one 160 x 160 screen; with the conveniences on, in a
+// game, the screen takes the whole window at the same scale, any shape: the buttons stay at its right edge, the strip at its bottom, and
+// the map has the rest. DX, DY: how much wider and taller than 160 it is, in Palm pixels)
+let DX = 0, DY = 0;
+const MW = () => 143 + DX; // the map's and the strip's width
 function setScale() {
-  const s0 = PS.s; PS.s = palmScale();
+  const s0 = PS.s, w0 = PS.W, h0 = PS.H; PS.s = palmScale();
+  const a = API(), mb = document.getElementById('menubar'), mh = mb ? mb.getBoundingClientRect().height : 26;
+  PS.grow = ON() && !!(a && a.G && a.modern && a.modern()) && !!(document.getElementById('titlescreen') || {}).hidden;
+  PS.W = PS.grow ? Math.max(160, Math.floor(window.innerWidth / PS.s)) : 160;
+  PS.H = PS.grow ? Math.max(160, Math.floor((window.innerHeight - mh) / PS.s)) : 160;
+  DX = PS.W - 160; DY = PS.H - 160;
   de.style.setProperty('--pp', String(PS.s || 1));
+  de.style.setProperty('--pw', String(PS.W)); de.style.setProperty('--ph', String(PS.H));
+  de.style.setProperty('--pdx', String(DX)); de.style.setProperty('--pdy', String(DY));
   de.classList.toggle('palmscr', ON());
-  const a = API();
-  if (s0 !== PS.s && a && a.G) { a.UI.fitted = false; a.resize(); }
+  de.classList.toggle('palmgrow', PS.grow);
+  if (fb && (fb.width !== PS.W || fb.height !== PS.H)) { fb.width = PS.W; fb.height = PS.H; img = fbCtx.createImageData(PS.W, PS.H); }
+  layoutButtons();
+  if ((s0 !== PS.s || w0 !== PS.W || h0 !== PS.H) && a && a.G) { if (s0 !== PS.s) a.UI.fitted = false; a.resize(); }
   placeCards();
   paint();
 }
+// (the setting and the game come and go without a resize: looked at twice a second, as the DOS skin does)
+setInterval(() => { const a = API(); const g = ON() && !!(a && a.G && a.modern && a.modern()) && !!(document.getElementById('titlescreen') || {}).hidden; if (g !== PS.grow) setScale(); }, 500);
 // The page's report cards (until the Message History form, tFRM 2200, is built): beside the screen where there is room, else under it.
 // (Inside the 143 x 132 map a card is squeezed, and on a phone its "click to continue" line lies within a finger of its own buttons.)
 function placeCards() {
@@ -80,7 +96,8 @@ function placeCards() {
   if (!ON()) { m.style.position = m.style.left = m.style.top = m.style.bottom = m.style.maxWidth = m.style.width = ''; return; }
   const r = main.getBoundingClientRect(), side = window.innerWidth - r.right - 24;
   m.style.position = 'fixed';
-  if (side >= 220) { m.style.left = (r.right + 12) + 'px'; m.style.top = r.top + 'px'; m.style.bottom = 'auto'; m.style.maxWidth = Math.min(420, side) + 'px'; }
+  if (PS.grow) { const mw = document.getElementById('mapwrap').getBoundingClientRect(); m.style.left = (mw.left + 12) + 'px'; m.style.top = 'auto'; m.style.bottom = (window.innerHeight - mw.bottom + 12) + 'px'; m.style.maxWidth = Math.min(560, mw.width - 24) + 'px'; }
+  else if (side >= 220) { m.style.left = (r.right + 12) + 'px'; m.style.top = r.top + 'px'; m.style.bottom = 'auto'; m.style.maxWidth = Math.min(420, side) + 'px'; }
   else { m.style.left = Math.max(8, r.left) + 'px'; m.style.top = (r.bottom + 8) + 'px'; m.style.bottom = 'auto'; m.style.maxWidth = Math.max(200, Math.min(r.width, window.innerWidth - 16)) + 'px'; }
 }
 window.addEventListener('resize', setScale);
@@ -94,7 +111,7 @@ function fbInit() {
   fbCtx = fb.getContext('2d'); img = fbCtx.createImageData(160, 160);
 }
 const clear = () => { const d = img.data; for (let i = 0; i < d.length; i += 4) { d[i] = d[i + 1] = d[i + 2] = 0; d[i + 3] = 0; } };
-function px(x, y, c) { if (x < 0 || y < 0 || x > 159 || y > 159) return; const i = (y * 160 + x) * 4, d = img.data; d[i] = c[0]; d[i + 1] = c[1]; d[i + 2] = c[2]; d[i + 3] = 255; }
+function px(x, y, c) { if (x < 0 || y < 0 || x >= PS.W || y >= PS.H) return; const i = (y * PS.W + x) * 4, d = img.data; d[i] = c[0]; d[i + 1] = c[1]; d[i + 2] = c[2]; d[i + 3] = 255; }
 function fill(x, y, w, h, c) { for (let j = y; j < y + h; j++) for (let i = x; i < x + w; i++) px(i, j, c); }
 // Palm OS's rounded rectangles: the corner's pixels as the captures show them (the map's
 // corner of 7: 4, 2, 1, 1); `inset(k)` the row k from the top or bottom edge
@@ -142,6 +159,8 @@ function cut(s, w, bold) { if (width(s, bold) <= w) return s; while (s.length &&
 // ---------- the form ----------
 // tFRM 1400's push buttons: [id, label, x, y], 12 x 12 each (group 1: G $ H B F; E alone; the strip's 1407)
 const BUTTONS = [[1405, 'G', 147, 1], [1403, '$', 147, 14], [1404, 'H', 147, 27], [1402, 'B', 147, 42], [1408, 'F', 147, 55], [1406, 'E', 147, 71], [1407, 'I', 147, 146]];
+// (where a button is on a grown screen: the column at the right edge, the strip's button at the bottom)
+const at = (id, x, y) => [x + DX, id === 1407 ? y + DY : y];
 function pushButton(label, x, y, on) {
   frame(x, y, 12, 12, BLACK, false);
   fill(x, y, 12, 12, on ? PUSHED : WHITE);
@@ -150,7 +169,7 @@ function pushButton(label, x, y, on) {
     on ? WHITE : BLACK, true);
 }
 // the year downwards: bold figures 9 pixels apart from (154, 94) (the captures)
-function year(y) { String(y).split('').forEach((ch, i) => text(ch, 154, 94 + 9 * i, BLACK, true)); }
+function year(y) { String(y).split('').forEach((ch, i) => text(ch, 154 + DX, 94 + 9 * i, BLACK, true)); }
 
 const fleetsHere = (G, ME, sid, sat) => { const a = API(); const fl = G.fleets.filter(f => f.owner === ME && f.star === sid && f.to == null && !!f.sat === !!sat); return a.fleetOrder ? a.fleetOrder(fl) : fl; };
 // FUN_0004b30c / FUN_0004b70c: a fleet's words
@@ -177,26 +196,26 @@ function stripPlanet(G, ME, sid) {
   const p = G.players[ME], s = G.stars[sid], k = H.know(G, p, sid), mine = s.owner === ME;
   let nameW;
   if ((s.nova || 0) >= 211) { // (the star's counter, star +0x14, 211 and up: gone supernova; js/rules-original.js keeps the year there)
-    text(TL('Gone Supernova!'), 54, 135, BLACK);
+    text(TL('Gone Supernova!'), 54, 135 + DY, BLACK);
     nameW = 54 - 8;
   } else if (!mine && !k.explored) {
-    text(TL('No Info'), 50, 135, BLACK);
+    text(TL('No Info'), 50, 135 + DY, BLACK);
     nameW = 50 - 4;
   } else {
     const src = mine ? s : k;
     if (mine) {
       const pop = H.popNum(G, s.pop), S = H.rules(G).shortMoney;
-      text(pop < 1e6 || !S ? a.fmt(pop) : S.fn(pop, false), 4, 147, BLACK, false, 50);
-      text(a.panelFig('planetIncome', H.planetIncome(G, p, s), true), 54, 135, BLACK, false, 50);
+      text(pop < 1e6 || !S ? a.fmt(pop) : S.fn(pop, false), 4, 147 + DY, BLACK, false, 50);
+      text(a.panelFig('planetIncome', H.planetIncome(G, p, s), true), 54, 135 + DY, BLACK, false, 50);
     }
-    text(a.degF(72 + (src.t - p.homeT)), 108, 135, BLACK, false, 50);
-    text(H.gravText(G, src.g, p.homeG), 108, 147, BLACK, false, 50);
-    text(src.metal >= 1 ? a.panelFig('planetMetal', src.metal, false) : TL('no metal'), 54, 147, BLACK, false, 50);
+    text(a.degF(72 + (src.t - p.homeT)), 108, 135 + DY, BLACK, false, 50);
+    text(H.gravText(G, src.g, p.homeG), 108, 147 + DY, BLACK, false, 50);
+    text(src.metal >= 1 ? a.panelFig('planetMetal', src.metal, false) : TL('no metal'), 54, 147 + DY, BLACK, false, 50);
     nameW = 54 - (mine ? 8 : 0);
   }
-  text(s.name, 4, 135, BLACK, true, nameW);
+  text(s.name, 4, 135 + DY, BLACK, true, nameW);
 }
-function lineAlone(s) { const w = width(s, true); text(s, 4 + Math.max(0, Math.floor((143 - w) / 2)), 141, BLACK, true); }
+function lineAlone(s) { const w = width(s, true); text(s, 4 + Math.max(0, Math.floor((MW() - w) / 2)), 141 + DY, BLACK, true); }
 function stripFleets(G, ME, sid, sat) {
   if (sid == null) return lineAlone(TL('No Planet Selected'));
   const UI = API().UI, fl = fleetsHere(G, ME, sid, sat).slice(0, 10);
@@ -204,10 +223,10 @@ function stripFleets(G, ME, sid, sat) {
   fl.forEach((f, n) => {
     const x = 4 + 12 * n, col = playerColour(f.owner);
     if (f.id === UI.selFleet) {
-      frame(x, 137, 9, 9, WHITE, true);
-      dot(x + 1, 138, 7, col);
-      text(fleetWords(G, f), 4, 147, BLACK, false, 143 - 4);
-    } else dot(x, 137, 9, col);
+      frame(x, 137 + DY, 9, 9, WHITE, true);
+      dot(x + 1, 138 + DY, 7, col);
+      text(fleetWords(G, f), 4, 147 + DY, BLACK, false, MW() - 4);
+    } else dot(x, 137 + DY, 9, col);
   });
 }
 
@@ -221,17 +240,17 @@ function paint() {
   PS.last = { sel: UI.sel, fleet: UI.selFleet };
   clear();
   // the map's corners (its erase, a corner of 7, white round it)
-  for (let k = 0; k < 4; k++) { const n = inset(7, k); fill(0, k, n, 1, WHITE); fill(143 - n, k, n, 1, WHITE); }
-  fill(143, 0, 17, 160, WHITE);
+  for (let k = 0; k < 4; k++) { const n = inset(7, k); fill(0, k, n, 1, WHITE); fill(MW() - n, k, n, 1, WHITE); }
+  fill(MW(), 0, 17, PS.H, WHITE);
   // the strip (FUN_0003b230)
-  fill(0, 132, 143, 28, WHITE);
+  fill(0, 132 + DY, MW(), 28, WHITE);
   if (PS.strip) {
-    fillRound(0, 135, 143, 24, 3, STRIP);
-    frame(1, 135, 141, 24, BLACK, true);
+    fillRound(0, 135 + DY, MW(), 24, 3, STRIP);
+    frame(1, 135 + DY, MW() - 2, 24, BLACK, true);
     if (PS.mode === 'planet') stripPlanet(G, ME, UI.sel);
     else stripFleets(G, ME, UI.sel, PS.mode === 'sats');
   }
-  for (const [id, l, x, y] of BUTTONS) pushButton(l, x, y, (id === 1405 && PS.form === 'G') || (id === 1403 && PS.form === '$') || (id === 1407 && PS.strip));
+  for (const [id, l, x0, y0] of BUTTONS) pushButton(l, ...at(id, x0, y0), (id === 1405 && PS.form === 'G') || (id === 1403 && PS.form === '$') || (id === 1407 && PS.strip));
   year(G.year);
   fbCtx.putImageData(img, 0, 0);
 }
@@ -266,7 +285,6 @@ function buildScreen() {
   for (const [id, l, x, y] of BUTTONS) {
     const b = document.createElement('button');
     b.className = 'palmbtn'; b.dataset.id = id; b.setAttribute('aria-label', { G: 'Galaxy', $: 'Money', H: 'Message History', B: 'Build Ships', F: 'Organize Fleets', E: 'End Turn', I: 'Information strip' }[l]);
-    b.style.cssText = `left:calc(${x - 1}px * var(--pp));top:calc(${y - 1}px * var(--pp));width:calc(14px * var(--pp));height:calc(14px * var(--pp))`;
     b.addEventListener('click', () => { const a = API(); (a && a.guard ? a.guard(tapButton) : tapButton)(id); });
     main.append(b);
   }
@@ -280,6 +298,13 @@ function buildScreen() {
     if (y >= 136 && y <= 147 && n >= 0 && n < fl.length && x - 4 - 12 * n < 10) { a.UI.selFleet = fl[n].id; PS.last.fleet = fl[n].id; a.renderPanel(); a.draw(); }
   });
   main.append(hit);
+  layoutButtons();
+}
+function layoutButtons() {
+  for (const b of document.querySelectorAll('.palmbtn')) {
+    const d = BUTTONS.find(e => e[0] === +b.dataset.id), [x, y] = at(d[0], d[2], d[3]);
+    b.style.cssText = `left:calc(${x - 1}px * var(--pp));top:calc(${y - 1}px * var(--pp));width:calc(14px * var(--pp));height:calc(14px * var(--pp))`;
+  }
 }
 
 // ---------- the hooks ----------
