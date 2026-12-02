@@ -368,6 +368,12 @@ async function playRun(browser, job, outDir, idx) {
       if (!(await dialogs()).length) { fail('no way found to open Build (no Build button, double-click on the colony or Ships menu item opened a window)'); return; }
       note('build via ' + how); await sleep(300);
       const top = await checkTop('Build window'); await shot('build-open'); await checkText('Build window');
+      // (the Palm skin's own Build Ships form, drawn on its screen: a person taps its Build button, 123 + 16, 135 + 6 in Palm pixels)
+      if (await ev(() => !!document.querySelector('.palmformhit[data-form=build]'))) {
+        const b = await ev(() => { const m = document.getElementById('main').getBoundingClientRect(), pp = +getComputedStyle(document.documentElement).getPropertyValue('--pp'); return { x: m.left + 139 * pp, y: m.top + 141 * pp }; });
+        await ptr.tap(b.x, b.y); await sleep(400); await shot('build-done');
+        const s1 = await state(); if (s1 === s0) fail('Build: nothing changed after the Palm form\'s Build'); return;
+      }
       // buy or queue: the first "+" / item, then a confirm if there is one
       let did = false;
       for (const [sel, re] of [['.win button, .ios-gdlg button, .ios-remake button', /^\+$|^add$|^buy$/i], ['.ios-gdlg .ios-bitem, .ios-remake .ios-bitem', null], ['.am-wyard .am-ytype', null], ['.win .li, .win li', 'dbl'], ['.win .drow, .win tr', null], ['.win .dd-type', null], ['.win .w31olist [role=option]', null]]) {

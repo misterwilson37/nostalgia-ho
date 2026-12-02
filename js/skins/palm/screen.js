@@ -236,6 +236,7 @@ function paint() {
   const a = API();
   if (!ON() || !a || !fb) return;
   if (PS.form === 'creation') { clear(); paintCreation(a); fbCtx.putImageData(img, 0, 0); if (CR.pic) { fbCtx.imageSmoothingEnabled = false; fbCtx.drawImage(CR.pic, 2, 29); } return; }
+  if (PS.form === 'build' && a.G) { clear(); paintBuild(a); fbCtx.putImageData(img, 0, 0); return; }
   if (!a.G) return;
   const G = a.G, ME = a.ME, UI = a.UI;
   // the selection's changes pick the strip's mode: a star picked shows the star, a fleet picked (its dot on the map) the ships
@@ -260,7 +261,7 @@ function paint() {
   finishPaint(G);
 }
 // the buttons a form has (tFRM 1400: all; tFRM 1600: G $ H E), the year, the menus
-const FORM_BUTTONS = { G: [1405, 1403, 1404, 1402, 1408, 1406, 1407], $: [1405, 1403, 1404, 1406], H: [1405, 1403, 1404, 1406], creation: [] };
+const FORM_BUTTONS = { G: [1405, 1403, 1404, 1402, 1408, 1406, 1407], $: [1405, 1403, 1404, 1406], H: [1405, 1403, 1404, 1406], creation: [], build: [] };
 function finishPaint(G) {
   for (const [id, l, x0, y0] of BUTTONS) if (FORM_BUTTONS[PS.form].includes(id)) pushButton(l, ...at(id, x0, y0), (id === 1405 && PS.form === 'G') || (id === 1403 && PS.form === '$') || (id === 1404 && PS.form === 'H') || (id === 1407 && PS.strip));
   year(G.year);
@@ -508,7 +509,7 @@ function creationDown(x, y) {
 }
 function creationMove(x) { const o = CR.drag; if (!o) return; const [n, off] = CR_SLIDE[o.id]; crSet(n, sliderValue(o, x) + off); }
 function openCreation(f) {
-  CR.f = f; CR.open = null; de.classList.add('palmform'); PS.prevForm = PS.form; PS.form = 'creation';
+  CR.f = f; CR.open = null; de.classList.add('palmform', 'palmcreation'); formRole(TL('Creation')); PS.prevForm = PS.form; PS.form = 'creation';
   const main = document.getElementById('main'); let inp = main.querySelector('.palmname');
   if (!inp) { inp = document.createElement('input'); inp.className = 'palmname'; inp.maxLength = 16; inp.setAttribute('aria-label', TL('Name')); main.append(inp); }
   const nm = crField('name'); inp.value = nm ? nm.value : ''; inp.oninput = () => { if (nm) { nm.value = inp.value; nm.dispatchEvent(new Event('input', { bubbles: true })); } };
@@ -516,7 +517,7 @@ function openCreation(f) {
 }
 // (the page's window gone, whichever way: Create, Escape, a game started by other means: Creation goes with it)
 setInterval(() => { if (CR.f && !CR.f.isConnected) closeCreation(); }, 200);
-function closeCreation() { CR.f = null; CR.open = null; de.classList.remove('palmform'); PS.form = PS.prevForm && PS.prevForm !== 'creation' ? PS.prevForm : 'G'; layoutButtons(); paint(); }
+function closeCreation() { CR.f = null; CR.open = null; formRole(null); de.classList.remove('palmform', 'palmcreation'); PS.form = PS.prevForm && PS.prevForm !== 'creation' ? PS.prevForm : 'G'; layoutButtons(); paint(); }
 
 
 // ---------- Palm OS alerts (Talt, js/skins/palm/forms.js; FrmCustomAlert) ----------
@@ -554,6 +555,135 @@ function alertTap(x, y) {
   const { bs, by } = alertGeom(), b = bs.findIndex(b => x >= b.x - 1 && x <= b.x + b.w && y >= by - 1 && y <= by + 12);
   if (b >= 0) closeAlert(b);
 }
+
+
+// ---------- Build Ships (tFRM 1800; FUN_00041eee, FUN_00042902 ... FUN_00044f6a) ----------
+// The form as the resource lays it out, every object 2 lower (the form's own origin is y 2) and as captures 020, 050, 068, 077 show it:
+// a modal title bar (#330099 across, the title bold and centred, the help "i" at the right); the list of your ship types (1824: 1, 17,
+// 86 x 44, four rows of 11 in a frame; "[Sa] (2/2) Stone": tSTL 1001.41 "[%s] (%ld/%ld) %s", the class's first two letters, Weapons /
+// Shields, the name); the class (popup 1821, its list the six classes); five rows "(06) Rng 0" at y 29 + 12 n from x 90 (tSTL 1001.79
+// "(%02ld) " your technology's level, the abbreviation bold, 1001.80-84), the value with a popup (1810-1814) where it can change; the
+// type's name (field 1823, a dotted line); Allow Debt (1801); C and S (1833, 1839): the cost ("Dev/Pro Cost ($)", "$8,000 : $2,000",
+// "Metal:", "Cost" and "Reserves" with the money and metal) or the service ("Build capacity left:", "Built: %s", "In Service: %s",
+// 1001.86-88); Max, Cancel, Build; the count with its arrows (1803, 1802). The rules are the page's (the same as its own Build window):
+// designLimits, designCost, shipCostNow, findOrCreateDesign, buildShips, borrowLimit (Allow Debt: rs.allowDebt), yardLeft.
+const BS = { sid: null, open: null, scroll: 0, view: 'C', n: 1, debt: false, spec: null, name: '', sel: -1 };
+const KINDS = ['scout', 'dread', 'fighter', 'tanker', 'colony', 'satellite'];
+const KIND_NAME = { scout: 'Scout', dread: 'Dreadnought', fighter: 'Fighter', tanker: 'Tanker', colony: 'Colony Ship', satellite: 'Satellite', bio: 'Biological' };
+const STATS = [['R', 'range', 'Rng'], ['V', 'speed', 'Spd'], ['W', 'weapons', 'Wpn'], ['S', 'shields', 'Shl'], ['M', 'mini', 'Min']];
+const INFO_ICON = ['000111111000', '001110011100', '011110011110', '011111111110', '011100011110', '011110011110', '011110011110', '011110011110', '001100001100', '000111111000'];
+function bsDesigns(G, p) { return p.designs.filter(d => !d.scrapped && window.HO.canBuildType(G, p, d.type)); }
+function bsLoad(d) { BS.spec = { type: d.type, R: d.R, V: d.V, W: d.W, S: d.S, M: d.M }; BS.name = d.name; }
+function bsKind(G, p, t) { const L = window.HO.designLimits(G, p, t); BS.spec = { type: t, R: t === 'satellite' ? 0 : L.R, V: L.V, W: L.W, S: L.S, M: L.M }; const m = bsMatch(p); BS.sel = m ? bsDesigns(G, p).indexOf(m) : -1; BS.name = m ? m.name : bsNewName(G, p); }
+// (a new type is given a name at once, as capture 077's "Mercy": the page's own naming, rs.designName / the ships' names list)
+const bsNewName = (G, p) => { try { return window.HO.designName(G, p, BS.spec.type); } catch (e) { return ''; } };
+function bsMatch(p) { const c = BS.spec; return p.designs.find(d => !d.scrapped && d.type === c.type && d.R === c.R && d.V === c.V && d.W === c.W && d.S === c.S && d.M === c.M); }
+function bsCosts(a) {
+  const H = window.HO, G = a.G, p = G.players[a.ME], d = bsMatch(p), c = H.designCost(G, BS.spec), proto = d && (d.built || d.free) ? 0 : c.proto;
+  const first = c.money + proto, floor = BS.debt ? H.borrowLimit(G, p) : 0;
+  const cost = (n) => ({ money: n > 0 ? first + (n - 1) * c.money : 0, metal: n * c.metal });
+  let max = 0; while (max < 999 && p.savings - cost(max + 1).money >= floor && p.metal >= cost(max + 1).metal) max++;
+  return { c, first, cost, max, d };
+}
+function paintBuild(a) {
+  const H = window.HO, G = a.G, p = G.players[a.ME], s = G.stars[BS.sid], D = bsDesigns(G, p), Y = 2;
+  fill(0, 0, PS.W, PS.H, WHITE);
+  fill(0, 0, PS.W, 14, PUSHED); const t = TL('Build Ships'); text(t, Math.floor((PS.W - width(t, true)) / 2), 2, WHITE, true);
+  INFO_ICON.forEach((row, j) => { for (let i = 0; i < 12; i++) if (row[i] === '1') px(146 + i, 2 + j, WHITE); });
+  // the list
+  frame(1, 15 + Y, 86, 44, BLACK, false);
+  D.slice(BS.scroll, BS.scroll + 4).forEach((d, i) => {
+    const on = BS.sel === BS.scroll + i, y = 15 + Y + 11 * i;
+    if (on) fill(1, y, 86, 11, PUSHED);
+    text(`[${TL(KIND_NAME[d.type]).slice(0, 2)}] (${d.W}/${d.S}) ${d.name}`, 3, y, on ? WHITE : BLACK, false, D.length > BS.scroll + 4 && i === 3 ? 74 : 83, true);
+  });
+  if (D.length > BS.scroll + 4) { const x = 79, y = 15 + Y + 33 + 1; fill(x + 2, y, 3, 4, BLACK); for (let k = 0; k < 4; k++) fill(x + k, y + 4 + k, 7 - 2 * k, 1, BLACK); }
+  if (BS.scroll > 0) { const x = 79, y = 15 + Y + 1; for (let k = 0; k < 4; k++) fill(x + 3 - k, y + k, 1 + 2 * k, 1, BLACK); fill(x + 2, y + 4, 3, 4, BLACK); }
+  // the class and the five values
+  popupTrigger({ frame: [90, 15 + Y], font: 0 }, TL(KIND_NAME[BS.spec.type]));
+  const L = H.designLimits(G, p, BS.spec.type);
+  STATS.forEach(([k, tk, ab], i) => {
+    const y = 27 + Y + 12 * i, lvl = '(' + String(p.tech[tk] || 0).padStart(2, '0') + ') ';
+    const w0 = text(lvl, 90, y, BLACK); text(TL(ab), 90 + w0, y, BLACK, true);
+    const min = H.designMin(G, k, BS.spec.type), max = Math.max(min, L[k] || min), v = BS.spec[k] || 0;
+    if (!(k === 'R' && BS.spec.type === 'satellite') && max > min) popupTrigger({ frame: [134, y], font: 0 }, String(v));
+    else { const sv = String(v); text(sv, 154 - width(sv), y, BLACK); }
+  });
+  // the name, Allow Debt
+  text(BS.name, 2, 61 + Y, BLACK, false, 70, true); for (let x = 2; x < 72; x += 2) px(x, 71 + Y, entry(3));
+  frame(3, 76 + Y, 8, 8, BLACK, false); if (BS.debt) { for (let k = 0; k < 4; k++) { px(4 + k, 79 + Y + k, BLACK); px(4 + k, 80 + Y + k, BLACK); } for (let k = 0; k < 5; k++) { px(7 + k, 82 + Y - k, BLACK); px(7 + k, 83 + Y - k, BLACK); } }
+  text(TL('Allow Debt'), 18, 74 + Y, BLACK, true);
+  // C and S, the box
+  for (const [l, x, on] of [['C', 94, BS.view === 'C'], ['S', 106, BS.view === 'S']]) pushButton(l, x, 90 + Y, on);
+  fill(0, 89, 91, 1, BLACK); fill(90, 89, 1, PS.H - 89, BLACK);
+  const k = bsCosts(a);
+  if (BS.view === 'C') {
+    text(TL('Dev/Pro Cost ($)'), 0, 91 + Y, BLACK, true);
+    text(a.money(k.first) + ' : ' + a.money(k.c.money), 0, 101 + Y, BLACK, false, 90, true);
+    text(TL('Metal:'), 0, 112 + Y, BLACK, true); text(a.fmt(k.c.metal), 39, 111 + Y, BLACK);
+    text(TL('Cost'), 1, 123 + Y, BLACK, true); text(TL('Reserves'), 42, 123 + Y, BLACK, true);
+    const c = k.cost(BS.n);
+    text(a.money(c.money), 0, 134 + Y, BLACK, false, 44, true); text(a.money(p.savings - c.money), 44, 134 + Y, p.savings - c.money < 0 ? entry(4) : BLACK, false, 46, true);
+    text(a.fmt(c.metal), 0, 148 + Y, BLACK, false, 44, true); text(a.fmt(p.metal - c.metal), 44, 148 + Y, BLACK, false, 46, true);
+    button(TL('Max'), 123, 101 + Y, 32);
+  } else {
+    const yl = H.yardLeft ? H.yardLeft(G, p, s) : null, d = k.d;
+    const inService = d ? G.fleets.filter(f => f.owner === a.ME).reduce((n, f) => n + (f.ships[d.id] || 0), 0) : 0;
+    text(TL('Build capacity left:'), 1, 93 + Y, BLACK); text(yl ? String(yl.left) : '-', 30, 104 + Y, BLACK);
+    text(TL('Built: %s').replace('%s', d ? d.built || 0 : 0), 1, 115 + Y, BLACK); text(TL('In Service: %s').replace('%s', inService), 1, 126 + Y, BLACK);
+  }
+  button(TL('Cancel'), 123, 117 + Y, 32); button(TL('Build'), 123, 133 + Y, 32, true);
+  // the count and its arrows
+  for (let k2 = 0; k2 < 6; k2++) { fill(120 + k2, 154 - k2, 1, 1 + 2 * k2, BLACK); fill(155 - k2, 154 - k2, 1, 1 + 2 * k2, BLACK); }
+  const ns = String(BS.n); text(ns, 147 - width(ns), 147 + Y, BLACK);
+  if (BS.open) { const [lid, items, chosen] = BS.open; popupList({ frame: lid }, items, chosen); }
+}
+function buildDown(x, y) {
+  const a = API(), H = window.HO, G = a.G, p = G.players[a.ME], D = bsDesigns(G, p), Y = 2, inR = (r) => x >= r[0] && x < r[0] + r[2] && y >= r[1] && y < r[1] + r[3];
+  if (BS.open) { const [lid, items, , pick] = BS.open, r = [lid[0], lid[1], lid[2], items.length * 11]; BS.open = null; if (inR(r)) pick(Math.floor((y - r[1]) / 11)); paint(); return; }
+  if (inR([1, 15 + Y, 86, 44])) {
+    if (x >= 78 && y >= 15 + Y + 33 && D.length > BS.scroll + 4) { BS.scroll++; paint(); return; }
+    if (x >= 78 && y < 15 + Y + 11 && BS.scroll > 0) { BS.scroll--; paint(); return; }
+    const i = BS.scroll + Math.floor((y - 15 - Y) / 11); if (D[i]) { BS.sel = i; bsLoad(D[i]); BS.n = 1; } paint(); return;
+  }
+  if (inR([90, 15 + Y, 70, 12])) { const ks = KINDS.filter(t => H.canBuildType(G, p, t)); BS.open = [[90, 15 + Y, 68], ks.map(t => TL(KIND_NAME[t])), ks.indexOf(BS.spec.type), (i) => { bsKind(G, p, ks[i]); BS.n = 1; }]; paint(); return; }
+  const L = H.designLimits(G, p, BS.spec.type);
+  for (let i = 0; i < 5; i++) {
+    const [k] = STATS[i], yy = 27 + Y + 12 * i, min = H.designMin(G, k, BS.spec.type), max = Math.max(min, L[k] || min);
+    if (inR([134, yy, 24, 12]) && max > min && !(k === 'R' && BS.spec.type === 'satellite')) {
+      const vals = []; for (let v = max; v >= min; v--) vals.push(v);
+      BS.open = [[134, yy, 24], vals.map(String), vals.indexOf(BS.spec[k]), (j) => { BS.spec[k] = vals[j]; const m = bsMatch(p); BS.sel = m ? D.indexOf(m) : -1; BS.name = m ? m.name : (BS.sel < 0 && BS.name && !D.some(d => d.name === BS.name) ? BS.name : bsNewName(G, p)); BS.n = 1; }]; paint(); return;
+    }
+  }
+  if (inR([1, 74 + Y, 74, 12])) { BS.debt = !BS.debt; paint(); return; }
+  if (inR([94, 90 + Y, 12, 12])) { BS.view = 'C'; paint(); return; }
+  if (inR([106, 90 + Y, 12, 12])) { BS.view = 'S'; paint(); return; }
+  if (BS.view === 'C' && inR([123, 101 + Y, 32, 12])) { BS.n = Math.max(1, bsCosts(a).max); paint(); return; }
+  if (inR([116, 147 + Y, 12, 12])) { BS.n = Math.max(1, BS.n - 1); paint(); return; }
+  if (inR([148, 147 + Y, 12, 12])) { BS.n = Math.min(999, BS.n + 1); paint(); return; }
+  if (inR([123, 117 + Y, 32, 12])) { closeBuild(); return; }
+  if (inR([123, 133 + Y, 32, 12])) {
+    const spec = Object.assign({}, BS.spec); if (!bsMatch(p) && BS.name) spec.name = BS.name;
+    const lim = H.rules(G).maxDesigns;
+    if (lim && !bsMatch(p) && H.liveDesigns(p) >= lim) { a.toast(H.say(G, H.DATA.alerts[15] || 'Your assembly lines are full.')); return; }
+    const k = bsCosts(a), n = Math.min(BS.n, k.max);
+    if (n < 1) { a.toast(TL('Not enough money or metal.')); return; }
+    const d = H.findOrCreateDesign(G, p, spec); let built = 0;
+    for (let i = 0; i < n; i++) if (H.buildShips(G, a.ME, BS.sid, d.id, 1)) built++; else break;
+    if (built && a.Sound) a.Sound.play(7006);
+    closeBuild(); a.renderPanel(); a.draw(); a.save(); return;
+  }
+}
+function openPalmBuild(sid) {
+  const a = API(), G = a.G, p = G.players[a.ME], D = bsDesigns(G, p);
+  BS.sid = sid; BS.open = null; BS.scroll = 0; BS.view = 'C'; BS.n = 1; BS.debt = !!(window.HO.rules(G).allowDebt || {}).on;
+  if (D.length) { BS.sel = 0; bsLoad(D[0]); } else bsKind(G, p, 'fighter');
+  BS.name = BS.name || '';
+  de.classList.add('palmform'); PS.prevForm = PS.form; PS.form = 'build'; formRole(TL('Build Ships')); layoutButtons(); paint();
+  return true;
+}
+function formRole(name) { const h = document.querySelector('.palmformhit'); if (!h) return; if (name) { h.setAttribute('role', 'dialog'); h.setAttribute('aria-label', name); h.dataset.form = PS.form; } else { h.removeAttribute('role'); h.removeAttribute('aria-label'); delete h.dataset.form; } }
+function closeBuild() { BS.open = null; formRole(null); de.classList.remove('palmform'); PS.form = PS.prevForm && PS.prevForm !== 'build' ? PS.prevForm : 'G'; layoutButtons(); paint(); }
 
 // ---------- the buttons ----------
 function setForm(f) { PS.form = f; de.classList.toggle('palmmoney', f === '$'); de.classList.toggle('palmhist', f === 'H'); layoutButtons(); paint(); }
@@ -601,10 +731,12 @@ function buildScreen() {
   document.addEventListener('keydown', (e) => { if (!PS.alert) return; if (e.key === 'Enter' || e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); closeAlert(e.key === 'Escape' ? PS.alert.buttons.length - 1 : 0); } }, true);
   const fh = document.createElement('div'); fh.className = 'palmformhit';
   const fat = (e) => { const r = main.getBoundingClientRect(); return [Math.floor((e.clientX - r.left) / PS.s), Math.floor((e.clientY - r.top) / PS.s)]; };
-  fh.addEventListener('pointerdown', (e) => { if (PS.form === 'creation') { fh.setPointerCapture(e.pointerId); creationDown(...fat(e)); } });
+  fh.addEventListener('pointerdown', (e) => { if (PS.form === 'creation') { fh.setPointerCapture(e.pointerId); creationDown(...fat(e)); } else if (PS.form === 'build') buildDown(...fat(e)); });
   fh.addEventListener('pointermove', (e) => { if (PS.form === 'creation' && CR.drag) creationMove(fat(e)[0]); });
   fh.addEventListener('pointerup', () => { CR.drag = null; });
   main.append(fh);
+  // (a Palm form is a dialog: its name for screen readers and the tests; Escape cancels it, as its Cancel or Quit)
+  document.addEventListener('keydown', (e) => { if (e.key !== 'Escape' || PS.alert || PM.open) return; if (PS.form === 'build') { e.preventDefault(); closeBuild(); } else if (PS.form === 'creation' && CR.f) { e.preventDefault(); const a = API(); closeCreation(); a.closeModal(); } });
   const hh = document.createElement('div'); hh.className = 'palmhisthit';
   hh.addEventListener('click', (e) => { const r = main.getBoundingClientRect(); historyTap(Math.floor((e.clientX - r.left) / PS.s), Math.floor((e.clientY - r.top) / PS.s)); });
   main.append(hh);
@@ -855,6 +987,9 @@ function buildMenuParts() {
 }
 
 // ---------- the hooks ----------
+// the page's windows a Palm form takes the place of on the Palm screen (Build Ships)
+const prevWindow = T.window;
+T.window = (name, ...args) => (name === 'build' && ON() && API() && API().G ? openPalmBuild(args[0]) : prevWindow ? prevWindow(name, ...args) : false);
 // the New Game window: on the Palm screen, Creation over it (the page's window unseen behind)
 const prevNewGame = T.newGame;
 T.newGame = (f, ctx) => { if (prevNewGame) prevNewGame(f, ctx); if (ON()) openCreation(f); };

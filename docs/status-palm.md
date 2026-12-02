@@ -49,7 +49,8 @@ but the map is one 160 x 160 picture drawn pixel by pixel (no smoothing); the ma
 | 6 | The menus (MBAR 1000) | **done** (captures 093, 105, 106, 135, 186, 198) | below |
 | 6b | Palm alerts (Talt) | **done** (captures 054, 199) | below |
 | 6c | Find A Star (shots 153-156) as a Palm form | open: the page's box | |
-| 7 | Build Ships (1800), Organize Fleets (2300), Battle (video001) and the rest | open | |
+| 7 | Build Ships (1800) | **done** (captures 020, 050, 068, 077) | below |
+| 7b | Organize Fleets (2300), Preferences (3200), Auto Play (1700), Battle (video001) and the rest | open: the page's windows | |
 
 ### 1. Galaxy form: what is built and from where
 
@@ -162,7 +163,21 @@ which also saves the slider's 13350 / 13351) at (10, top + 21); the message bold
 Game during a game). Enter is the first button, Escape the last. The page's other alerts (the remake's own) are still its box.
 Not yet: the pushed B while its alert shows (capture 054: the push button stays pushed until the form is drawn again).
 
+### 7. Build Ships
+
+`paintBuild` / `buildDown` / `openPalmBuild` (T.window 'build'): the form from tFRM 1800 with every object 2 lower (the form's origin
+is y 2), measured on captures 020 and 050: the modal title bar (title bold, centred; the help "i"); the list of your types "[Sa] (2/2)
+Stone" (tSTL 1001.41), four rows, its scroll arrows; the class popup (six classes; a class chosen picks the existing type of those
+values or a new one with a name of the page's own naming, as 077's "Mercy"); the rows "(06) Rng 0" (your level, the abbreviation bold,
+the value, a popup where it can change, its list the values from the top down); the type's name; Allow Debt; C / S (the cost: Dev/Pro
+as the first ship's cost : each one's, metal, Cost and Reserves for the count; the service: build capacity left, built, in service);
+Max (as many as the money, metal and the debt floor allow), Cancel, Build (the count, as many as can be paid for), the count's arrows.
+The rules are the page's own (designLimits, designCost, findOrCreateDesign, buildShips, borrowLimit, yardLeft, rs.maxDesigns).
+The Palm forms are dialogs now (role, name; Escape cancels them); real-play taps the form's Build.
+Not yet: the name field's editing (the type's name is shown, not editable); the help "i" (the Tips, form 2000 + help string 2002);
+Dev/Pro's exact meaning for a type already built (shown as the next ship's); the list's order as the program keeps it.
+
 ## Next
 
-Build Ships (tFRM 1800, captures 020, 050, 068, 069, 077, 161) with the controls made for Creation; then Organize Fleets (2300),
-Preferences (3200), Auto Play (1700), Find A Star (6c).
+Organize Fleets (2300, captures 019, 055, 071-073, 162), Preferences (3200, capture 092), Auto Play (1700, 103-104), Find A Star (6c),
+then the battle screen (video001).
