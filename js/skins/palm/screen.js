@@ -115,7 +115,7 @@ function px(x, y, c) { if (x < 0 || y < 0 || x >= PS.W || y >= PS.H) return; con
 function fill(x, y, w, h, c) { for (let j = y; j < y + h; j++) for (let i = x; i < x + w; i++) px(i, j, c); }
 // Palm OS's rounded rectangles: the corner's pixels as the captures show them (the map's
 // corner of 7: 4, 2, 1, 1); `inset(k)` the row k from the top or bottom edge
-const ROUND = { 3: [1], 4: [3, 1, 1], 7: [4, 2, 1, 1] }; // (3: the strip's fill, which shows past its frame's corners: capture 012)
+const ROUND = { 2: [2, 1], 3: [1], 4: [3, 1, 1], 7: [4, 2, 1, 1] }; // (2: a button's white fill on black, video001's Info and OK) // (3: the strip's fill, which shows past its frame's corners: capture 012)
 const inset = (r, k) => { const t = ROUND[r] || []; return k < t.length ? t[k] : 0; };
 function fillRound(x, y, w, h, r, c) {
   for (let j = 0; j < h; j++) { const k = Math.min(j, h - 1 - j), n = inset(r, k); fill(x + n, y + j, w - 2 * n, 1, c); }
@@ -240,6 +240,7 @@ function paint() {
   if (PS.form === 'organize' && a.G) { clear(); paintOrganize(a); fbCtx.putImageData(img, 0, 0); return; }
   if (PS.form === 'prefs') { clear(); paintPrefs(); fbCtx.putImageData(img, 0, 0); return; }
   if (PS.form === 'autoplay') { clear(); paintAutoPlay(); fbCtx.putImageData(img, 0, 0); return; }
+  if (PS.form === 'battle' && a.G && BT.b) { clear(); paintBattle(); fbCtx.putImageData(img, 0, 0); return; }
   if (!a.G) return;
   const G = a.G, ME = a.ME, UI = a.UI;
   // the selection's changes pick the strip's mode: a star picked shows the star, a fleet picked (its dot on the map) the ships
@@ -264,7 +265,7 @@ function paint() {
   finishPaint(G);
 }
 // the buttons a form has (tFRM 1400: all; tFRM 1600: G $ H E), the year, the menus
-const FORM_BUTTONS = { G: [1405, 1403, 1404, 1402, 1408, 1406, 1407], $: [1405, 1403, 1404, 1406], H: [1405, 1403, 1404, 1406], creation: [], build: [], organize: [], prefs: [], autoplay: [] };
+const FORM_BUTTONS = { G: [1405, 1403, 1404, 1402, 1408, 1406, 1407], $: [1405, 1403, 1404, 1406], H: [1405, 1403, 1404, 1406], creation: [], build: [], organize: [], prefs: [], autoplay: [], battle: [] };
 function finishPaint(G) {
   for (const [id, l, x0, y0] of BUTTONS) if (FORM_BUTTONS[PS.form].includes(id)) pushButton(l, ...at(id, x0, y0), (id === 1405 && PS.form === 'G') || (id === 1403 && PS.form === '$') || (id === 1404 && PS.form === 'H') || (id === 1407 && PS.strip));
   year(G.year);
@@ -693,7 +694,7 @@ function openPalmBuild(sid) {
 }
 // (and its way out as a real button over the drawn one, for the keyboard, screen readers and the tests: a tap there is the form's own,
 // through the hit layer; the button acts only when the keyboard presses it)
-const FORM_CLOSE = { build: ['Cancel', 123, 119, 32, () => closeBuild()], organize: ['Done', 119, 147, 40, () => closeOrganize()], autoplay: ['Cancel', 79, 143, 36, () => closeAutoPlay()], prefs: ['Cancel', 79, 143, 36, () => { const C = pfControls(); if (C && C[3214]) C[3214].click(); closePrefs(); }] };
+const FORM_CLOSE = { build: ['Cancel', 123, 119, 32, () => closeBuild()], organize: ['Done', 119, 147, 40, () => closeOrganize()], autoplay: ['Cancel', 79, 143, 36, () => closeAutoPlay()], battle: ['OK', 69, 142, 24, () => { if (!BT.over) btFinish(); closeBattle(false); }], prefs: ['Cancel', 79, 143, 36, () => { const C = pfControls(); if (C && C[3214]) C[3214].click(); closePrefs(); }] };
 function formRole(name) {
   const h = document.querySelector('.palmformhit'); if (!h) return; h.querySelectorAll('.palmformclose').forEach(e => e.remove());
   if (!name) { h.removeAttribute('role'); h.removeAttribute('aria-label'); delete h.dataset.form; return; }
@@ -947,7 +948,7 @@ setInterval(() => { if (PS.form === 'autoplay' && AP.root && !AP.root.isConnecte
 const SPR = new Map();
 function sprite(n) {
   if (SPR.has(n)) return SPR.get(n);
-  const a = API(), im = a && a.IMG && a.IMG['palm:l' + n]; if (!im || !im.width) return null;
+  const a = API(), im = a && a.IMG && (a.IMG['palm:l' + n] || a.IMG['palm:b' + n]); if (!im || !im.width) return null; // (b: the only one when it has no double-density twin)
   const c = document.createElement('canvas'); c.width = im.width; c.height = im.height; const x = c.getContext('2d'); x.drawImage(im, 0, 0);
   const s = { w: im.width, h: im.height, d: x.getImageData(0, 0, im.width, im.height).data }; SPR.set(n, s); return s;
 }
@@ -960,7 +961,155 @@ function blit(n, x0, y0, clip) {
   }
   return s.w;
 }
-const BT = { b: null, k: null, view: 'names', round: 0, shot: null, alive: null, hurt: null, seq: 0, pop: 0, over: false, timer: null, top: 0, win: null };
+// Measured on video001 (Jake's battle, mapped to the Palm's pixels) and read in the code:
+// - the form: a modal frame, the title "%s in %ld" (FUN_00031910: the star, the year); the groups, shots and explosions in a 156 x 144
+//   offscreen window shown at the form's (0, 12) (FUN_0003de56, FUN_0003e018), black with white words (FUN_0003069c)
+// - the groups (FUN_00020cc8, FUN_000210ee): the viewer's side at x 1, the other at x 90, one under another 35 apart; 4 rows show
+//   (FUN_00030768), the arrows 2103 / 2104 scroll a row once it is over, out of the result (FUN_00031cca, FUN_0003057a)
+// - a group (FUN_00030a80): a 65 x 26 picture (FUN_000310a6 on black), the right column's mirrored, then Tbmp 3500's hatch over the
+//   rightmost damage % of it (the lead ship's damage; all of it when the group is dead); under it (y + 25) the words, centred in 77
+//   (the right column's 12 to the left); with the names (mode 0) the owner's "+name" / "-name" centred in 65 and the hat at (20, 1):
+//   yours 2901, another's 2918 + hat (+9 a woman) (FUN_00014670)
+// - a round (FUN_000319b2, FUN_00031a6c): "Round %ld" (tSTL 6003.14) in a white box framed #330066 (2 pixels, corner 3) centred on
+//   the form's (77, 66); 80 ticks for the first, 25 for the others; the words after it
+// - a shot (FUN_000314ec), only a group's last one or one that kills: a red (#FF0000) line from x 66 to 90 (or 90 to 66) between the
+//   two groups' y + 13, drawn as a moving quarter in 4 steps of 5 ticks (back the other way after two when both are on one side);
+//   a kill: Tbmp 5000, 5001, 5002 over the target, 8 ticks each (FUN_0003137a); each group's turn waits 10 ticks, a shot 60, a kill
+//   60 more (FUN_0002144e)
+// - the end (FUN_00030306, FUN_00031728): the box with the picture (9036 won, 9037 lost) and the words (tSTL 6001.54-59: you or your
+//   best buddy, won, lost, lost in the first round), Info (2102) and OK (2109); Info goes result -> words -> names -> result
+//   (FUN_0003043c); OK goes back (FUN_000303a8). A tap while it plays skips to the end (FUN_00031c8c).
+const BT = { b: null, mode: 0, alive: null, hurt: null, seq: 0, pop: 0, over: false, gen: 0, scroll: 0, skip: false, box: null, shot: null, boom: null, root: null };
+const BT_NAVY = [0x33, 0x00, 0x66], RED = [255, 0, 0];
+const btGroups = () => { const a = API(), G = a.G, b = BT.b; return window.HO.rules(G).battlePanel(G, b, { alive: BT.alive, hurt: BT.hurt, pop: BT.pop, over: BT.over, won: false }, a.ME).cols; };
+function btWhere() { const m = new Map(); btGroups().forEach((col, ci) => col.forEach((g, k) => { const at = { x: ci ? 90 : 1, y: 35 * k, ci }; if (g.planet) m.set(-1, at); for (const i of g.units || []) m.set(i, at); })); return m; }
+// the ship's picture at the Palm's own density (the special pictures, else engine, hull and nose 20 apart: js/skins/palm/ui.js shipPic)
+function btShipParts(d, fix) {
+  const W = d.W || 0, S = d.S || 0, R = d.R || 0, V = d.V || 0, M = d.M || 0, cl = (v, lo, hi) => Math.max(lo, Math.min(hi, v)), tr = Math.trunc;
+  let one = null;
+  if (d.type === 'bio') one = W < 7 ? 6000 : W >= 13 && W <= 15 ? 6001 : 6002;
+  else if (d.type === 'scout' && W === 1) one = 6014;
+  else if (d.type === 'dread') one = W > 30 ? 6006 : W === 8 && R >= 11 && R <= 13 && M > 1 ? 6005 : 6004;
+  else if (d.type === 'fighter' && W < 9 && V > 5) one = 6007;
+  else if (d.type === 'fighter' && W === 12 && S < 11) one = 6008;
+  else if (d.type === 'satellite') one = W === 5 && S >= 4 && S <= 6 ? 6010 : W === 15 && S >= 14 && S <= 16 ? 6011 : W < 9 && S >= 10 && S <= 14 ? 6012 : S < 5 && W >= 16 && W <= 20 ? 6013 : 6400 + cl(tr((W - 1) / 6), 0, 4);
+  if (one != null) return [[one, 0]];
+  const top = fix ? 4 : 5;
+  return [[6200 + cl(tr((R + V - 8) / 5), 0, top), 0], [d.type === 'colony' ? 6003 : d.type === 'tanker' ? 6015 : 6300 + cl(tr((S - 1) / 6), 0, 4), 20], [6100 + cl(tr((W - 1) / 5), 0, top), 40]];
+}
+function btDamage(g) {
+  if (!g.n) return 1; let f = 0, q = -1;
+  for (const i of g.units || []) { const h = BT.hurt[i]; if (h && h.n > q && BT.alive[i] !== false) { q = h.n; f = h.f; } }
+  return Math.max(0, Math.min(1, f));
+}
+// a group's 65 x 26 picture, as FUN_00030a80 builds it
+function btPic(g, ci) {
+  const a = API(), G = a.G, W = 65, H = 26, d = new Uint8ClampedArray(W * H * 4);
+  for (let k = 3; k < d.length; k += 4) d[k] = 255;
+  const put = (n, x0, y0) => { const sp = sprite(n); if (!sp) return; for (let j = 0; j < sp.h; j++) for (let i = 0; i < sp.w; i++) { const k = (j * sp.w + i) * 4, x = x0 + i, y = y0 + j; if (sp.d[k + 3] < 128 || x >= W || y >= H) continue; const o = (y * W + x) * 4; d[o] = sp.d[k]; d[o + 1] = sp.d[k + 1]; d[o + 2] = sp.d[k + 2]; } };
+  if (g.planet) put(6009, 0, 0);
+  else { const ds = window.HO.getDesign(G, g.o, g.did) || { type: 'fighter', W: 1, S: 1, R: 1, V: 1 }; for (const [n, x] of btShipParts(ds, !!window.HO.fixed(G, 'palmPictures'))) put(n, x, 0); }
+  const pct = Math.round(btDamage(g) * 100), hs = sprite(3500);
+  if (pct > 0 && hs) { const x0 = W - Math.round(W * pct / 100); for (let j = 0; j < H; j++) for (let i = x0; i < W; i++) { const k = (j * hs.w + i) * 4; if (hs.d[k + 3] < 128) continue; const o = (j * W + i) * 4; d[o] = hs.d[k]; d[o + 1] = hs.d[k + 1]; d[o + 2] = hs.d[k + 2]; } }
+  if (ci) for (let j = 0; j < H; j++) for (let i = 0; i < W >> 1; i++) for (let c = 0; c < 4; c++) { const p1 = (j * W + i) * 4 + c, p2 = (j * W + W - 1 - i) * 4 + c, t = d[p1]; d[p1] = d[p2]; d[p2] = t; }
+  return { w: W, h: H, d };
+}
+function paintBattle() {
+  const a = API(), G = a.G, b = BT.b, OX = 2, OY = 14, clip = [2, 14, 156, 144];
+  fill(0, 0, PS.W, PS.H, WHITE); modalFrame(0, 160, 160);
+  const t = `${G.stars[b.star].name} ${TL('in')} ${b.year}`; text(t, Math.ceil((160 - width(t, true)) / 2), 2, WHITE, true);
+  fill(2, 14, 156, 144, BLACK);
+  btGroups().forEach((col, ci) => col.forEach((g, k) => {
+    const x = (ci ? 90 : 1) + OX, y = 35 * (k - BT.scroll) + OY; if (y < OY || y - OY >= 140) return;
+    if (BT.mode !== 0) { const rx = ci ? x - 12 : x, w = width(a.tl(g.text)); const tt = cut(a.tl(g.text), 77); text(tt, rx + Math.max(0, Math.floor((77 - width(tt)) / 2)), y + 25, WHITE, false, 160, true); }
+    else if (g.o != null) { const lk = /^[+-]/.exec(g.owner || ''), nm = (lk ? lk[0] : '') + ((G.players[g.o] || {}).name || ''); // (the name, not the page's "You": video001's "+Peter")
+      const tt = cut(nm, 65); text(tt, x + Math.max(0, Math.floor((65 - width(tt)) / 2)), y + 25, WHITE, false, 160, true); }
+    blit(btPic(g, ci), x, y, clip);
+    if (BT.boom && BT.boom.at && BT.boom.at.ci === ci && BT.boom.at.y === 35 * k) blit(BT.boom.n, x, y, clip);
+    if (BT.mode === 0 && g.o != null) { const pl = G.players[g.o] || {}; blit(g.o === a.ME ? 2901 : 2918 + ((pl.face || 0) % 9) + (pl.female ? 9 : 0), x + 20, y + 1, clip); }
+  }));
+  if (BT.shot) for (const [x1, y1, x2, y2] of BT.shot) btLine(x1 + OX, y1 + OY, x2 + OX, y2 + OY, RED);
+  if (BT.box) btBox(BT.box);
+  if (BT.over && BT.mode === 2 && BT.result) btBox(BT.result);
+  if (BT.over) for (const [w, y] of [['Info', 126], ['OK', 142]]) { fillRound(69, y, 24, 12, 2, WHITE); const tw = width(TL(w), true); text(TL(w), 69 + Math.ceil((24 - tw) / 2), y, BLACK, true); }
+}
+function btLine(x1, y1, x2, y2, c) { const n = Math.max(Math.abs(x2 - x1), Math.abs(y2 - y1), 1); for (let i = 0; i <= n; i++) px(Math.round(x1 + (x2 - x1) * i / n), Math.round(y1 + (y2 - y1) * i / n), c); }
+// FUN_00031a6c: the words wrapped at 130, centred on the form's (77, 66), a white box with a 2-pixel frame, room above for a picture
+function btBoxOf(words, extra, pic) {
+  const lines = wrapWords(words, 130), tw = lines.length > 1 ? 130 : width(lines[0] || ''), w = tw + 8, h = lines.length * 11 + 8 + extra;
+  return { lines, x: 77 - (tw >> 1) - 4 + 2, y: 66 - ((11 + extra) >> 1) - 4 + 2, w, h, extra, pic };
+}
+function btBox(B) {
+  fill(B.x, B.y, B.w, B.h, WHITE); frame(B.x, B.y, B.w, B.h, BT_NAVY, true); frame(B.x - 1, B.y - 1, B.w + 2, B.h + 2, BT_NAVY, true);
+  if (B.pic) blit(B.pic, B.x + ((B.w - 40) >> 1), B.y + 2);
+  B.lines.forEach((ln, i) => text(ln, B.x + 4, B.y + 4 + B.extra + 11 * i, BT_NAVY, false, 160, true));
+}
+const btWait = (ticks, f) => { const g = BT.gen; setTimeout(() => { if (g === BT.gen && PS.form === 'battle') f(); }, BT.skip ? 0 : ticks * 10); };
+function btResult() {
+  const a = API(), G = a.G, b = BT.b, ME = a.ME, foe = (o) => o !== ME && !window.HO.isAllied(G, o, ME);
+  const live = (pred) => b.start.some((u, i) => BT.alive[i] && pred(u.o));
+  const won = (live(o => !foe(o)) || (b.planetOwner >= 0 && !foe(b.planetOwner) && BT.pop > 0.0005)) && !live(foe) && !(b.planetOwner >= 0 && foe(b.planetOwner) && BT.pop > 0.0005);
+  const me = b.sides.includes(ME), quick = b.rounds.length <= 1;
+  const words = won ? (me ? 'Congratulations! You won the battle.' : 'Cool! Your best buddy won this battle.')
+    : quick ? (me ? 'You have no information about the battle; your fleet was destroyed too quickly.' : 'Your buddy was destroyed too fast and has no information about this battle.')
+    : (me ? 'Unfortunately, you lost the battle.' : 'Darn. Your best buddy lost this battle.');
+  return btBoxOf(a.tl(words), 40, won ? 9036 : 9037);
+}
+function btFinish() {
+  const b = BT.b; BT.gen++; BT.box = null; BT.shot = null; BT.boom = null;
+  for (const r of b.rounds) for (const ev of r) { if (ev.f != null && !ev.p) BT.hurt[ev.ti] = { n: ++BT.seq, f: ev.f }; if (ev.k && !ev.p) BT.alive[ev.ti] = false; }
+  if (b.popR && b.popR.length) BT.pop = b.popR[b.popR.length - 1];
+  BT.over = true; BT.mode = 2; BT.result = btResult(); paint();
+}
+function btRound(r) {
+  const b = BT.b; if (r >= b.rounds.length) return btFinish();
+  if (BT.skip) return btFinish();
+  BT.box = btBoxOf(API().tl('Round %s', r + 1).replace('%s', r + 1), 0); paint();
+  btWait(r ? 25 : 80, () => { BT.box = null; BT.mode = 1; paint(); btEvent(r, 0); });
+}
+function btEvent(r, e) {
+  const b = BT.b, round = b.rounds[r];
+  if (e >= round.length) { if (b.popR) BT.pop = b.popR[r]; return btRound(r + 1); }
+  if (BT.skip) return btFinish();
+  const ev = round[e], W = btWhere(), from = W.get(ev.si != null && ev.si >= 0 ? ev.si : -1), to = ev.p ? W.get(-1) : W.get(ev.ti);
+  const next = round[e + 1], last = !next || W.get(next.si) !== from;
+  const apply = () => { if (ev.p) { /* the people's loss shows when the round ends */ } else { if (ev.f != null) BT.hurt[ev.ti] = { n: ++BT.seq, f: ev.f }; if (ev.k) BT.alive[ev.ti] = false; } };
+  if (!(last || ev.k) || !from || !to) { apply(); return btEvent(r, e + 1); }
+  btWait(10, () => {
+    const L = from.ci === 0, x1 = L ? 66 : 90, x2 = L ? 90 : 66, y1 = 13 + from.y - 35 * BT.scroll, y2 = 13 + to.y - 35 * BT.scroll, same = from.ci === to.ci;
+    const pts = [0, 1, 2, 3, 4].map(j => { const q = same && j > 2 ? 4 - j : j; return [Math.round(x1 + (x2 - x1) * q / 4), Math.round(y1 + (y2 - y1) * j / 4)]; });
+    let j = 0;
+    const step = () => {
+      if (j >= 4) { BT.shot = null; apply(); paint(); if (ev.k && !ev.p) return boom(0); return btWait(50, () => btEvent(r, e + 1)); }
+      BT.shot = [[...pts[j], ...pts[j + 1]]]; paint(); j++; btWait(5, step);
+    };
+    const boom = (k) => { if (k > 2) { BT.boom = null; paint(); return btWait(36, () => btEvent(r, e + 1)); } BT.boom = { n: 5000 + k, at: to }; paint(); btWait(8, () => boom(k + 1)); };
+    step();
+  });
+}
+function openPalmBattle(b) {
+  const a = API(); BT.b = b; BT.gen++; BT.mode = 0; BT.over = false; BT.skip = false; BT.scroll = 0; BT.box = null; BT.shot = null; BT.boom = null; BT.result = null;
+  BT.alive = b.start.map(() => true); BT.hurt = []; BT.seq = 0; BT.pop = b.pop0;
+  // the page's own window, unseen: the turn's reports wait for it to close
+  BT.root = a.el('div', null); a.modal(`${a.G.stars[b.star].name} ${TL('in')} ${b.year}`, BT.root, { label: 'Summary of battle', onClose: () => { b._stop = true; if (PS.form === 'battle') closeBattle(true); } });
+  de.classList.add('palmform'); PS.prevForm = PS.form; PS.form = 'battle'; formRole(TL('Battle')); layoutButtons(); paint();
+  btRound(0);
+  return true;
+}
+function closeBattle(fromModal) {
+  BT.gen++; formRole(null); de.classList.remove('palmform');
+  PS.form = PS.prevForm && !['organize', 'build', 'prefs', 'autoplay', 'battle'].includes(PS.prevForm) ? PS.prevForm : 'H';
+  if (!fromModal) API().closeModal(); layoutButtons(); paint();
+}
+function battleDown(x, y) {
+  if (!BT.over) { BT.skip = true; BT.gen++; btFinish(); return; }
+  const inR = (r) => x >= r[0] && x < r[0] + r[2] && y >= r[1] && y < r[1] + r[3];
+  if (inR([69, 126, 24, 12])) { BT.mode = BT.mode === 2 ? 1 : BT.mode === 1 ? 0 : 2; paint(); return; }
+  if (inR([69, 142, 24, 12])) { closeBattle(false); return; }
+  const rows = Math.max(...btGroups().map(c => c.length));
+  if (BT.mode !== 2 && rows >= 4 && inR([75, 20, 11, 11])) { BT.scroll = Math.max(0, BT.scroll - 1); paint(); }
+  if (BT.mode !== 2 && rows >= 4 && inR([75, 35, 11, 11])) { BT.scroll = Math.min(Math.max(0, rows - 3), BT.scroll + 1); paint(); }
+}
 
 // ---------- the buttons ----------
 function setForm(f) { PS.form = f; de.classList.toggle('palmmoney', f === '$'); de.classList.toggle('palmhist', f === 'H'); layoutButtons(); paint(); }
@@ -1008,12 +1157,12 @@ function buildScreen() {
   document.addEventListener('keydown', (e) => { if (!PS.alert) return; if (e.key === 'Enter' || e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); closeAlert(e.key === 'Escape' ? PS.alert.buttons.length - 1 : 0); } }, true);
   const fh = document.createElement('div'); fh.className = 'palmformhit';
   const fat = (e) => { const r = main.getBoundingClientRect(); return [Math.floor((e.clientX - r.left) / PS.s), Math.floor((e.clientY - r.top) / PS.s)]; };
-  fh.addEventListener('pointerdown', (e) => { if (FS.on) { e.preventDefault(); findDown(...fat(e)); } else if (PS.form === 'creation') { fh.setPointerCapture(e.pointerId); creationDown(...fat(e)); } else if (PS.form === 'build') buildDown(...fat(e)); else if (PS.form === 'organize') organizeDown(...fat(e)); else if (PS.form === 'prefs') prefsDown(...fat(e)); else if (PS.form === 'autoplay') { fh.setPointerCapture(e.pointerId); autoPlayDown(...fat(e)); } });
+  fh.addEventListener('pointerdown', (e) => { if (FS.on) { e.preventDefault(); findDown(...fat(e)); } else if (PS.form === 'creation') { fh.setPointerCapture(e.pointerId); creationDown(...fat(e)); } else if (PS.form === 'build') buildDown(...fat(e)); else if (PS.form === 'organize') organizeDown(...fat(e)); else if (PS.form === 'prefs') prefsDown(...fat(e)); else if (PS.form === 'battle') battleDown(...fat(e)); else if (PS.form === 'autoplay') { fh.setPointerCapture(e.pointerId); autoPlayDown(...fat(e)); } });
   fh.addEventListener('pointermove', (e) => { if (PS.form === 'creation' && CR.drag) creationMove(fat(e)[0]); else if (PS.form === 'autoplay' && AP.drag) autoPlayMove(fat(e)[0]); });
   fh.addEventListener('pointerup', () => { CR.drag = null; AP.drag = null; });
   main.append(fh);
   // (a Palm form is a dialog: its name for screen readers and the tests; Escape cancels it, as its Cancel or Quit)
-  document.addEventListener('keydown', (e) => { if (e.key !== 'Escape' || PS.alert || PM.open) return; if (FS.on) { e.preventDefault(); closeFind(); } else if (PS.form === 'build') { e.preventDefault(); closeBuild(); } else if (PS.form === 'organize') { e.preventDefault(); closeOrganize(); } else if (PS.form === 'prefs') { e.preventDefault(); const C = pfControls(); if (C && C[3214]) C[3214].click(); closePrefs(); } else if (PS.form === 'autoplay') { e.preventDefault(); closeAutoPlay(); } else if (PS.form === 'creation' && CR.f) { e.preventDefault(); const a = API(); closeCreation(); a.closeModal(); } });
+  document.addEventListener('keydown', (e) => { if (e.key !== 'Escape' || PS.alert || PM.open) return; if (FS.on) { e.preventDefault(); closeFind(); } else if (PS.form === 'build') { e.preventDefault(); closeBuild(); } else if (PS.form === 'organize') { e.preventDefault(); closeOrganize(); } else if (PS.form === 'prefs') { e.preventDefault(); const C = pfControls(); if (C && C[3214]) C[3214].click(); closePrefs(); } else if (PS.form === 'autoplay') { e.preventDefault(); closeAutoPlay(); } else if (PS.form === 'battle') { e.preventDefault(); if (!BT.over) battleDown(0, 0); else closeBattle(false); } else if (PS.form === 'creation' && CR.f) { e.preventDefault(); const a = API(); closeCreation(); a.closeModal(); } });
   const hh = document.createElement('div'); hh.className = 'palmhisthit';
   hh.addEventListener('click', (e) => { const r = main.getBoundingClientRect(); historyTap(Math.floor((e.clientX - r.left) / PS.s), Math.floor((e.clientY - r.top) / PS.s)); });
   main.append(hh);
@@ -1311,6 +1460,11 @@ function buildMenuParts() {
 // ---------- the hooks ----------
 // the page's windows a Palm form takes the place of on the Palm screen (Build Ships)
 const prevWindow = T.window;
+// the battle screen: the Palm's own, with modern conveniences too (the page's battle window has no room on this screen)
+const prevBattleWindow = T.battleWindow;
+const palmBattleWindow = (b, k) => openPalmBattle(b, k);
+Object.defineProperty(T, 'battleWindow', { configurable: true, get: () => (ON() && API() && API().G ? palmBattleWindow : prevBattleWindow) });
+Object.defineProperty(T, 'battleWindowAlways', { configurable: true, get: () => ON() });
 T.window = (name, ...args) => (name === 'build' && ON() && API() && API().G ? openPalmBuild(args[0]) : name === 'group' && ON() && API() && API().G && window.HO.rules(API().G).pileMove ? openPalmOrganize(args[0]) : prevWindow ? prevWindow(name, ...args) : false);
 // the New Game window: on the Palm screen, Creation over it (the page's window unseen behind)
 const prevNewGame = T.newGame;

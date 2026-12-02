@@ -53,7 +53,8 @@ but the map is one 160 x 160 picture drawn pixel by pixel (no smoothing); the ma
 | 7b | Organize Fleets (2300) | **done** (captures 019, 071) | below |
 | 7c | Preferences (3200) | **done** (capture 092: every pixel) | below |
 | 7d | Auto Play (1700) | **done** (captures 103, 104: 2 pixels apart) | below |
-| 7e | Battle (video001) and the rest | open: the page's windows | |
+| 7e | The battle screen (tFRM 2100) | **done** (video001: the boxes and buttons on its pixels) | below |
+| 7f | The rest (the remaining menu windows) | open: the page's windows | |
 
 ### 1. Galaxy form: what is built and from where
 
@@ -230,6 +231,27 @@ Palm's font. Enter is OK, Escape Cancel.
 Not yet: what OK does in the program (not traced: here the first star whose name begins with the words, or has them, is selected and
 centred, as the page's box did; no capture shows the result).
 
+### 7e. The battle screen
+
+`openPalmBattle` / `paintBattle` / `battleDown` (T.battleWindow, the Palm's own with modern conveniences too): read in FUN_00030242 …
+FUN_00031d5c and the battle engine's FUN_0002144e, and measured on video001 mapped to the Palm's pixels (Jake's battle at Fluxer):
+- the modal frame, the title "%s in %ld" (FUN_00031910); the battle in a black 156 x 144 window at the form's (0, 12), words white
+- the groups from the ruleset's panel (rs.battlePanel: the viewer's side left at x 1, the other at x 90, 35 apart, 4 rows; the
+  arrows scroll once it is over): each a 65 x 26 picture on black (the ship at the Palm's density: special pictures or engine, hull,
+  nose 20 apart; the planet 6009), the right column mirrored, Tbmp 3500's hatch over the rightmost damage % (all of it when dead)
+- the names view (first, and with Info): "+name" / "-name" (the luck) centred in 65 under the picture, the hat at (20, 1): yours 2901,
+  another's 2918 + hat (+9 a woman); the words view: the panel's words centred in 77 (the right column's 12 to the left)
+- "Round N" in a white box framed #330066 (2 pixels) centred on the form's (77, 66), 0.8 s for the first, 0.25 s for the others
+  (on video001's pixels); a shot: a red line from x 66 to 90 (or back) between the groups' y + 13, a quarter at a time, 4 steps of
+  50 ms, only for a group's last shot or a kill; a kill: Tbmp 5000-5002 over the target, 80 ms each
+- the end: the box with 9036 (won) or 9037 (lost) and tSTL 6001.54-59's words (you or your best buddy; won, lost, lost in the first
+  round) on video001's pixels; Info and OK (white, round corners 2, 1: on the video's pixels); Info goes result, words, names;
+  OK closes. A tap while it plays goes straight to the end, as FUN_00031c8c's pen check.
+Not yet: the off-screen shot's ends ((80, 0) or (80, 140): the shot is drawn to the scrolled place); a planet's hatch for its people
+(not fully read; drawn as a ship's: dead when the people are); the waits are the code's ticks at 100 a second (LIKELY).
+
 ## Next
 
-The battle screen (video001), then the rest of 7e (the remaining menu windows, still the page's).
+The remaining windows still the page's (7f): Enemies and Allies (3100), Rank History (2800), List All (3600), Give (2500), Send
+Message (2600), Surrender (2700), Scrap Ship Types (2400), Radical Research (3000), Dip Into Savings (2000), Game Over (3400),
+Congratulation (2900), New Game Wizard (4000).
