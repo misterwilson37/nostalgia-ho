@@ -1,0 +1,717 @@
+{
+ "version": "mac10",
+ "program": "Spaceward Ho! 1.0 (Mac, 1990): no copy survives; audited against its manual (44 pages, provided by PC Games Vault)",
+ "routines": "docs/mac10-skin.md",
+ "routineList": "docs/display/mac10-routines.tsv",
+ "note": "No program survives to decompile, so each unit is one of the manual's statements about the screen (a figure, or a sentence on what a window, menu or click does), its page as the segment. The skin (js/skins/mac10) draws the figures; what the manual doesn't show is 1.2's (docs/mac10-skin.md).",
+ "rows": [
+  {
+   "r": "StartUpDialog",
+   "a": "6.1",
+   "seg": "p6",
+   "size": 0,
+   "status": "notShown",
+   "shows": "When the program starts, \"a dialog which lets you start a new game or resume a saved one\"; \"Select New Game\".",
+   "reason": "No figure and no words of it survive beyond its \"New Game\" button. The remake's title screen does the same job (New Game, and Continue for the saved game); a 1.0 dialog built from one button's name would be a guess."
+  },
+  {
+   "r": "NameTheGame",
+   "a": "6.2",
+   "seg": "p6",
+   "size": 0,
+   "status": "matched",
+   "shows": "\"A big dialog will come up asking you to set up your galaxy. For now, just give the game a name and click OK.\"",
+   "remake": [
+    "js/skins/mac10/ten.js:createGalaxy10"
+   ],
+   "how": "The galaxy's name is the New Game form's (\"Galaxy name\", default Milky Way), shown in the Star Map's title (p. 9). Checked in the page beside the figure (docs/mac10-skin.md, \"What each part rests on\": the figures measured at 1.67 printed pixels a Mac pixel).",
+   "diff": "1.0 asked for the name as the game's file name; in the remake's 1.0 dress the name field is under More…, with the remake's other choices."
+  },
+  {
+   "r": "WindowConfiguration",
+   "a": "6.3",
+   "seg": "p6",
+   "size": 0,
+   "status": "matched",
+   "shows": "\"Spaceward Ho! automatically saves your window configuration when you quit and restores it the next time you play.\"",
+   "remake": [
+    "js/skins/mac10/ten.js:saveClosed",
+    "js/skins/mac10/ten.js:windoid"
+   ],
+   "how": "Which windows are closed is kept for the next game (localStorage ho5.mac10.closed). Read in the code.",
+   "diff": "1.0's windows floated where the player put them; the remake's stand in a column beside the map, so only open or closed is kept."
+  },
+  {
+   "r": "HelpWindowCloseBox",
+   "a": "6.4",
+   "seg": "p6",
+   "size": 0,
+   "status": "matched",
+   "shows": "The Help Window closes by its close box and opens again from \"Help Window\" in the Windows menu.",
+   "remake": [
+    "js/skins/mac10/ten.js:windoid",
+    "js/skins/mac10/ten.js:menu10"
+   ],
+   "how": "Each window's close box (the title bar's box at 5-16) closes it; the Windows menu ticks and opens it. Read in the code."
+  },
+  {
+   "r": "WindowsMenu",
+   "a": "7.5",
+   "seg": "p7",
+   "size": 0,
+   "status": "matched",
+   "shows": "The Windows menu (figure): Budget Window, Planet Window, Fleet Window, Tech Spending Window, Report Window, Help Window, Hide Floating Windows ⌘W; \"Windows\" before Ships.",
+   "remake": [
+    "js/skins/mac10/ten.js:menu10"
+   ],
+   "how": "The items in the figure's order, each ticked while open; Hide Floating Windows ⌘W hides all but the map. Checked in the page beside the figure (docs/mac10-skin.md, \"What each part rests on\": the figures measured at 1.67 printed pixels a Mac pixel).",
+   "diff": "Fleet Window is dimmed: the manual names it and shows nothing of it (row FleetWindow)."
+  },
+  {
+   "r": "FleetWindow",
+   "a": "7.6",
+   "seg": "p7",
+   "size": 0,
+   "status": "notShown",
+   "shows": "A \"Fleet Window\", named in the Windows menu (p. 7) and on p. 12 (\"open the star and/or fleet window\").",
+   "reason": "The manual never shows or describes it; the fleets at a star are in the Planet Window's list (p. 21: \"select the fleet you want to move in the Planet Window\"). Its menu item is there, dimmed."
+  },
+  {
+   "r": "HelpWindow",
+   "a": "7.7",
+   "seg": "p7",
+   "size": 0,
+   "status": "matched",
+   "shows": "The Help Window (figure, 174 x 67): \"point to that something and read the Help Window\"; a cowboy-hat planet explained.",
+   "remake": [
+    "js/skins/mac10/ten.js:help10",
+    "js/skins/mac10/ten.js:STAR_HELP"
+   ],
+   "how": "Its first words as the figure has them; over a star on the map, the manual's own sentence for its kind (pp. 8-11). Checked in the page beside the figure (docs/mac10-skin.md, \"What each part rests on\": the figures measured at 1.67 printed pixels a Mac pixel).",
+   "diff": "Over the other controls it says the remake's hover help (HOHELP): 1.0's own help texts are lost."
+  },
+  {
+   "r": "HelpNotForMenus",
+   "a": "7.8",
+   "seg": "p7",
+   "size": 0,
+   "status": "matched",
+   "shows": "\"As of this writing, the Help Window didn't help with the menus.\"",
+   "remake": [
+    "js/skins/mac10/ten.js:help10"
+   ],
+   "how": "The menus carry no help text (no data-help in the menu bar), so the Help Window keeps what it said. Read in the code."
+  },
+  {
+   "r": "StarMap",
+   "a": "8.9",
+   "seg": "p8",
+   "size": 0,
+   "status": "matched",
+   "shows": "The main window, the Star Map: black, stars as 32 x 32 pictures with their names under them; zoom in and out.",
+   "remake": [
+    "js/skins/mac10/ten.js:drawStar",
+    "js/skins/mac10/ten.js:zoomTo"
+   ],
+   "how": "Black with no star field, white Geneva 9 names 14 under the picture; three zooms (2.0 \"added a zoom level between medium and far\", 2.0 manual p. 69). Checked in the page beside the figure (docs/mac10-skin.md, \"What each part rests on\": the figures measured at 1.67 printed pixels a Mac pixel)."
+  },
+  {
+   "r": "ColonyPicture",
+   "a": "8.10",
+   "seg": "p8",
+   "size": 0,
+   "status": "matched",
+   "shows": "A colony (Canopus): the planet in a cowboy hat; \"Your colonies are the planets that look like good guys\".",
+   "remake": [
+    "js/skins/mac10/ten.js:drawStar"
+   ],
+   "how": "m10colony, read pixel for pixel from the 300 dpi scan (tools/skins/mac10_icons.py). Checked in the page beside the figure (docs/mac10-skin.md, \"What each part rests on\": the figures measured at 1.67 printed pixels a Mac pixel).",
+   "diff": "\"It will be green (if you have color)... red ... pink\": the skin is the black-and-white Mac of the figures; 1.0's colour pictures are lost."
+  },
+  {
+   "r": "SatelliteCircle",
+   "a": "8.11",
+   "seg": "p8",
+   "size": 0,
+   "status": "matched",
+   "shows": "\"If you put satellites up at any planet, it will have a circle around it in the star map.\"",
+   "remake": [
+    "js/skins/mac10/ten.js:drawStar"
+   ],
+   "how": "A white circle round the picture where satellites are. Read in the code.",
+   "diff": "Its size is the remake's: no figure shows one."
+  },
+  {
+   "r": "StarMapTitle",
+   "a": "9.12",
+   "seg": "p9",
+   "size": 0,
+   "status": "matched",
+   "shows": "The window's title \"Joe:Milky Way\": the player's name and the galaxy's.",
+   "remake": [
+    "js/skins/mac10/ten.js:panel10"
+   ],
+   "how": "The map's title is \"name:galaxy\". Checked in the page beside the figure (docs/mac10-skin.md, \"What each part rests on\": the figures measured at 1.67 printed pixels a Mac pixel)."
+  },
+  {
+   "r": "SelectedStar",
+   "a": "9.13",
+   "seg": "p9",
+   "size": 0,
+   "status": "matched",
+   "shows": "Nasl \"looks funny because it is selected\".",
+   "remake": [
+    "js/skins/mac10/ten.js:drawStar"
+   ],
+   "how": "Every pixel inside the outline inverted, the name bold (the -sel pictures). Checked in the page beside the figure (docs/mac10-skin.md, \"What each part rests on\": the figures measured at 1.67 printed pixels a Mac pixel)."
+  },
+  {
+   "r": "ExploredPicture",
+   "a": "10.14",
+   "seg": "p10",
+   "size": 0,
+   "status": "matched",
+   "shows": "An explored star (Adhara), and \"Any planet with a dot next to it has at least one fleet there\".",
+   "remake": [
+    "js/skins/mac10/ten.js:drawStar"
+   ],
+   "how": "m10explored pixel for pixel; m10fleet, a 5 x 5 checkerboard 16 right and 20 above the middle (measured). Checked in the page beside the figure (docs/mac10-skin.md, \"What each part rests on\": the figures measured at 1.67 printed pixels a Mac pixel)."
+  },
+  {
+   "r": "UnexploredPicture",
+   "a": "11.15",
+   "seg": "p11",
+   "size": 0,
+   "status": "matched",
+   "shows": "An unexplored star (Mizar): the \"?\" picture.",
+   "remake": [
+    "js/skins/mac10/ten.js:drawStar"
+   ],
+   "how": "m10unexplored pixel for pixel (pp. 9 and 11 agree). Checked in the page beside the figure (docs/mac10-skin.md, \"What each part rests on\": the figures measured at 1.67 printed pixels a Mac pixel).",
+   "diff": "\"If it's the latter [not been there for a long time], it will be a different color ... on a color Macintosh\": the skin is black and white."
+  },
+  {
+   "r": "EnemyPicture",
+   "a": "11.16",
+   "seg": "p11",
+   "size": 0,
+   "status": "matched",
+   "shows": "An enemy star (Merak): \"Enemy planets look like a wide variety of bad guys\"; any star you lose a battle at.",
+   "remake": [
+    "js/skins/mac10/ten.js:drawStar"
+   ],
+   "how": "The manual's bandit, then a bad guy for each rival (tools/skins/mac10_icons.py); a star where a battle was lost and whose owner isn't known, the first. Checked in the page beside the figure (docs/mac10-skin.md, \"What each part rests on\": the figures measured at 1.67 printed pixels a Mac pixel).",
+   "diff": "Only the bandit is 1.0's; the other rivals' pictures are the remake's own in its style."
+  },
+  {
+   "r": "DestroyedImmediately",
+   "a": "11.17",
+   "seg": "p11",
+   "size": 0,
+   "status": "fixed",
+   "shows": "The battle's \"You were destroyed immediately\" when a side is wiped out before it can see the other.",
+   "remake": [
+    "js/rules-10.js:battleLines",
+    "js/skins/mac12/ui.js:battleWindow"
+   ],
+   "fix": "452d1b79",
+   "how": "The 1.0 rules had no battle lines, so the 1.2 battle window left the space blank; they now carry the manual's words and 2.0's partner line \"You have no information.\". Checked in the page: the ruleset gives both lines."
+  },
+  {
+   "r": "ReportWindow",
+   "a": "12.18",
+   "seg": "p12",
+   "size": 0,
+   "status": "matched",
+   "shows": "The Report Window (figure, 352 x 117): a text copy of everything that happens in a turn.",
+   "remake": [
+    "js/skins/mac10/ten.js:report10"
+   ],
+   "how": "Plain Geneva 9, each turn between \"Report for new turn starting in 2020.\" and \"End of report for 2020.\", its scroll bar and grow box. Checked in the page beside the figure (docs/mac10-skin.md, \"What each part rests on\": the figures measured at 1.67 printed pixels a Mac pixel)."
+  },
+  {
+   "r": "ReportClick",
+   "a": "12.19",
+   "seg": "p12",
+   "size": 0,
+   "status": "fixed",
+   "shows": "\"Using the mouse, select the name of a planet or fleet. Spaceward Ho! will automatically select that star or fleet and open the star and/or fleet window if they aren't already open.\"",
+   "remake": [
+    "js/skins/mac10/ten.js:report10",
+    "js/skins/classic/ui.js:reportAction"
+   ],
+   "fix": "452d1b79",
+   "how": "A click on a report went to what it is about but left a closed Planet Window closed; now it picks the report's star and opens the window. Checked in the page: with the Planet Window closed, a click on \"You are spending money on shipbuilding at Cursa…\" picked Cursa and opened it."
+  },
+  {
+   "r": "ReportNotes",
+   "a": "12.20",
+   "seg": "p12",
+   "size": 0,
+   "status": "matched",
+   "shows": "Notes in the Report Window when money goes to ships with none queued, when metal runs out, when money is saved (pp. 12, 15).",
+   "remake": [
+    "js/rules-dos.js:underfunded"
+   ],
+   "how": "The 1.2 rules' own notes (\"You are spending money on shipbuilding at %s but have no ships queued.\" and the rest), shown in the Report Window. Read in the code.",
+   "diff": "Their words are 1.2's: the manual describes 1.0's without quoting them."
+  },
+  {
+   "r": "ShowReportWindow",
+   "a": "12.21",
+   "seg": "p12",
+   "size": 0,
+   "status": "matched",
+   "shows": "\"Show Report Window\": the Report Window opens at the beginning of each turn, even if closed (pp. 12, 38).",
+   "remake": [
+    "js/skins/mac10/ten.js:afterTurn",
+    "js/skins/mac10/ten.js:menu10"
+   ],
+   "how": "With the item ticked, a closed Report Window opens after each turn. Read in the code."
+  },
+  {
+   "r": "BudgetWindow",
+   "a": "13.22",
+   "seg": "p13",
+   "size": 0,
+   "status": "matched",
+   "shows": "The Budget Window (figure, 283 x 128): Current Year, Current Resources (Money, Metal), Income Last Turn (ΔMoney, ΔMetal) on the left; the bars on the right.",
+   "remake": [
+    "js/skins/mac10/ten.js:budget10"
+   ],
+   "how": "The figure's lines and places; bars from 150, 100 pixels for 100%, a row of 16 a slot (Savings, the colonies home first, Tech). Checked in the page beside the figure (docs/mac10-skin.md, \"What each part rests on\": the figures measured at 1.67 printed pixels a Mac pixel)."
+  },
+  {
+   "r": "BudgetBars",
+   "a": "14.23",
+   "seg": "p14",
+   "size": 0,
+   "status": "matched",
+   "shows": "\"Clicking the mouse in the area designated for the bar will lengthen/shorten the bar to where you clicked, adding or subtracting from other bars proportionally\"; a drag does the same.",
+   "remake": [
+    "js/skins/mac10/ten.js:budget10"
+   ],
+   "how": "A click or a drag sets the bar, the others making room in proportion (the rules' dragShare). Read in the code; tools/real-play.js drags these bars."
+  },
+  {
+   "r": "BudgetTechClick",
+   "a": "14.24",
+   "seg": "p14",
+   "size": 0,
+   "status": "matched",
+   "shows": "\"Click on the word Tech in the Budget Window. The Tech Window will pop up.\"",
+   "remake": [
+    "js/skins/mac10/ten.js:budget10"
+   ],
+   "how": "A click on \"Tech\" opens the Tech Spending Window. Read in the code."
+  },
+  {
+   "r": "BudgetStarClick",
+   "a": "15.25",
+   "seg": "p15",
+   "size": 0,
+   "status": "matched",
+   "shows": "\"Click on the name of a star in the Budget Window to scroll the Star Map to that star and select it. If you double click on the star name ... you will open up its Planet Window.\"",
+   "remake": [
+    "js/skins/mac10/ten.js:budget10"
+   ],
+   "how": "A click selects the star and brings the map to it; a double click opens its Planet Window. Read in the code."
+  },
+  {
+   "r": "MapStarDoubleClick",
+   "a": "15.26",
+   "seg": "p15",
+   "size": 0,
+   "status": "fixed",
+   "shows": "\"If you double click on ... the star itself in the Star Map, you will open up its Planet Window.\"",
+   "remake": [
+    "js/skins/mac10/ten.js:starDbl",
+    "js/skins/classic/ui.js:onDbl"
+   ],
+   "fix": "452d1b79",
+   "how": "A double click on the map opened 1.2's Build Ships (or a battle); the 1.0 skin now selects the star and opens its Planet Window (a new skin hook, T.starDbl). Checked in the page: on a star of yours and on another, with the Planet Window closed first."
+  },
+  {
+   "r": "BudgetAllSome",
+   "a": "15.27",
+   "seg": "p15",
+   "size": 0,
+   "status": "matched",
+   "shows": "The \"All\" / \"Some\" word at the top middle: all your planets, or only those you spend money on.",
+   "remake": [
+    "js/skins/mac10/ten.js:budget10"
+   ],
+   "how": "A click on \"all\" / \"some\" toggles; \"some\" keeps Savings, Tech, every colony with a share and every one losing money. Read in the code."
+  },
+  {
+   "r": "BudgetDone",
+   "a": "15.28",
+   "seg": "p15",
+   "size": 0,
+   "status": "matched",
+   "shows": "\"(done)\" after the year once your turn is done, in a game of several humans.",
+   "remake": [
+    "js/skins/mac10/ten.js:budget10"
+   ],
+   "how": "Shown after the year when more than one human plays and you have ended the turn."
+  },
+  {
+   "r": "BudgetBlackLine",
+   "a": "24.29",
+   "seg": "p24",
+   "size": 0,
+   "status": "matched",
+   "shows": "A new colony's slot, with \"a black line in that window ... the minimum amount of money you'll have to spend on the new planet to keep it alive\".",
+   "remake": [
+    "js/skins/mac10/ten.js:budget10"
+   ],
+   "how": "A colony losing money has the line at what keeps it alive (the rules' minShare). Read in the code."
+  },
+  {
+   "r": "PlanetWindow",
+   "a": "16.30",
+   "seg": "p16",
+   "size": 0,
+   "status": "matched",
+   "shows": "The Planet Window (figure, 247 x 113): name and place, Income, the bars Trrfmg / Mining / Ships, Population, Temperature, Gravity, Metal Est.",
+   "remake": [
+    "js/skins/mac10/ten.js:planet10"
+   ],
+   "how": "The figure's items and places; 1.2's bar drawing, which the figure matches (18 wide, 9 apart, 50 high). Checked in the page beside the figure (docs/mac10-skin.md, \"What each part rests on\": the figures measured at 1.67 printed pixels a Mac pixel)."
+  },
+  {
+   "r": "PlanetBarsShut",
+   "a": "16.31",
+   "seg": "p16",
+   "size": 0,
+   "status": "matched",
+   "shows": "\"If a planet is already 72°, you won't be able to spend money on terraforming ... If a planet is out of metal, you won't be able to mine it any more.\"",
+   "remake": [
+    "js/skins/mac12/ui.js:colonyBars"
+   ],
+   "how": "At 72° the Trrfmg bar is shut, with no metal the Mining bar (colonyBars gives -1). Read in the code."
+  },
+  {
+   "r": "PlanetFleetList",
+   "a": "21.32",
+   "seg": "p21",
+   "size": 0,
+   "status": "matched",
+   "shows": "\"Select the fleet you want to move in the Planet Window.\"",
+   "remake": [
+    "js/skins/mac10/ten.js:planet10"
+   ],
+   "how": "The list of your fleets at the star, \"Fleet 1\", \"Fleet 2\" as the Organize Fleets figure names them; a click selects one. Read in the code."
+  },
+  {
+   "r": "TechWindow",
+   "a": "18.33",
+   "seg": "p18",
+   "size": 0,
+   "status": "matched",
+   "shows": "The Tech Spending Window (figure, 245 x 93): Current Levels on the left; bars for Range, Speed, Weapons, Defense, Mini.",
+   "remake": [
+    "js/skins/mac10/ten.js:tech10"
+   ],
+   "how": "1.0's \"Defense\" where 1.2 says Shields; the figure's places, no ticks. Checked in the page beside the figure (docs/mac10-skin.md, \"What each part rests on\": the figures measured at 1.67 printed pixels a Mac pixel)."
+  },
+  {
+   "r": "BuildShips",
+   "a": "20.34",
+   "seg": "p20",
+   "size": 0,
+   "status": "matched",
+   "shows": "Build Ships... (figure, \"Ship Building Queue For Albireo\", 465 x 305): queue on the left, types on the right, Add, Delete, % Done, Loop Queue.",
+   "remake": [
+    "js/skins/mac10/ten.js:build10"
+   ],
+   "how": "The figure's items at their measured places; \"$2746(P)\" and \"$95053(D)\" for the first of a type (p. 30); Loop Queue works with the 1.0 rules. Checked in the page beside the figure (docs/mac10-skin.md, \"What each part rests on\": the figures measured at 1.67 printed pixels a Mac pixel)."
+  },
+  {
+   "r": "MovingFleets",
+   "a": "21.35",
+   "seg": "p21",
+   "size": 0,
+   "status": "matched",
+   "shows": "A drag from the star: \"If the destination is reachable ... a solid line ... If the destination cannot be reached, the path will be shown by a gray line.\"",
+   "remake": [
+    "js/skins/mac12/ui.js:starLine"
+   ],
+   "how": "1.2's line: white where reachable, the 50% grey pattern where not. Read in the code."
+  },
+  {
+   "r": "HoldToStay",
+   "a": "21.36",
+   "seg": "p21",
+   "size": 0,
+   "status": "matched",
+   "shows": "\"To prevent a fleet from moving, click and hold on the planet where the fleet is located for at least a second.\"",
+   "remake": [
+    "js/skins/classic/ui.js:onUp"
+   ],
+   "how": "A press held on the fleet's star cancels its order (and letting go there does too).",
+   "diff": "The remake waits 700 ms, 1.2's; the manual says \"at least a second\"."
+  },
+  {
+   "r": "OrganizeFleets",
+   "a": "22.37",
+   "seg": "p22",
+   "size": 0,
+   "status": "matched",
+   "shows": "Organize Fleets (figure, 431 x 281, \"works a lot like the Font/DA Mover\"): two lists under pop-ups, New under each, the arrow buttons.",
+   "remake": [
+    "js/skins/mac10/ten.js:organize10"
+   ],
+   "how": "\">> 1 >>\" and \">> 10 >>\" pointing from the side chosen; New and Delete under each list; Done. Checked in the page beside the figure (docs/mac10-skin.md, \"What each part rests on\": the figures measured at 1.67 printed pixels a Mac pixel)."
+  },
+  {
+   "r": "ColonizedReport",
+   "a": "24.38",
+   "seg": "p24",
+   "size": 0,
+   "status": "notShown",
+   "shows": "The report \"Sixth Fleet has just colonized Sol. The population there is now 10.\" (\"something like\").",
+   "reason": "The 1.0 rules keep 1.2's \"You have colonized %s.\". The manual's sentence is offered as \"something like\", and it names fleets \"Sixth Fleet\" where the Planet Window and Organize Fleets figures say \"Fleet 1\": which 1.0 printed in its reports isn't settled. For Jake to decide.",
+   "gap": true
+  },
+  {
+   "r": "CreateNewShipType",
+   "a": "28.39",
+   "seg": "p28",
+   "size": 0,
+   "status": "notShown",
+   "shows": "Create New Ship Type: scroll bars for the qualities, \"the rightmost side ... is always whatever your current Tech level is\"; a \"Colony Ship\" check box; a satellite is any ship with no Speed or Range; a scout is any ship named \"Scout...\" (pp. 24, 28-29).",
+   "reason": "No figure of it. The skin shows 1.2's dialog (2.0.1's English), which picks a class from a menu; 1.0's had no classes, only the Colony Ship box (the 1.0 rules already treat a ship named \"Scout...\" as a scout, fleetFor10). A 1.0 dialog would be built from these sentences alone, its layout a guess.",
+   "gap": true
+  },
+  {
+   "r": "ListShipTypes",
+   "a": "30.40",
+   "seg": "p30",
+   "size": 0,
+   "status": "matched",
+   "shows": "List Ship Types... with \"Scrap Type\" for a type; marked types scrapped at the turn's end, unchecked to keep them.",
+   "remake": [
+    "js/skins/classic/ui.js:openScrapTypes"
+   ],
+   "how": "The remake's list, with each type's scrap box. Read in the code.",
+   "diff": "1.0's own window isn't shown anywhere; the list is the remake's."
+  },
+  {
+   "r": "ScrapCurrentFleet",
+   "a": "30.41",
+   "seg": "p30",
+   "size": 0,
+   "status": "matched",
+   "shows": "Ships > Scrap Current Fleet: 75% of the metal back, done at the turn's end, undone by choosing it again.",
+   "remake": [
+    "js/skins/mac10/ten.js:menu10",
+    "js/skins/classic/ui.js:toggleScrapFleet"
+   ],
+   "how": "The item marks the selected fleet; it then reads \"Don't Scrap Current Fleet\" (1.2's)."
+  },
+  {
+   "r": "ReviewBattle",
+   "a": "30.42",
+   "seg": "p30",
+   "size": 0,
+   "status": "matched",
+   "shows": "Galaxy > Review Battle at this Star: the most recent battle at the selected star.",
+   "remake": [
+    "js/skins/mac10/ten.js:menu10",
+    "js/skins/classic/ui.js:openBattle"
+   ],
+   "how": "Dimmed where no battle was seen; the last one opens. Read in the code.",
+   "diff": "The battle's drawing is 1.2's: no figure of 1.0's."
+  },
+  {
+   "r": "GraphicBattles",
+   "a": "30.43",
+   "seg": "p30",
+   "size": 0,
+   "status": "notShown",
+   "shows": "\"Graphic Battles\" off: battles reviewed \"as text in the Report Window\"; \"A full text report of the battle will always be put in the Report Window whenever you review a battle\" (pp. 12, 30, 40).",
+   "reason": "The remake has no text report of a battle in any version, and no example of 1.0's survives; the item is shown ticked and dimmed (always graphic).",
+   "gap": true
+  },
+  {
+   "r": "AlwaysReviewBattles",
+   "a": "30.44",
+   "seg": "p30",
+   "size": 0,
+   "status": "matched",
+   "shows": "\"Always Review Battles\": the turn's battles reviewed at the start of the next.",
+   "remake": [
+    "js/skins/mac10/ten.js:menu10"
+   ],
+   "how": "The item works (the remake's review preference). Read in the code."
+  },
+  {
+   "r": "NetworkPlay",
+   "a": "31.45",
+   "seg": "p31",
+   "size": 0,
+   "status": "notShown",
+   "shows": "A game on a file server (AppleShare, System 7), each player updating turns on his own Mac.",
+   "reason": "The remake plays on one computer; its people take turns (p. 31: \"use one machine and take turns\")."
+  },
+  {
+   "r": "TurnAlwaysDone",
+   "a": "38.46",
+   "seg": "p38",
+   "size": 0,
+   "status": "notShown",
+   "shows": "\"Turn Always Done\": the game goes on without your turn.",
+   "reason": "For a game on several Macs; shown dimmed as in the figure."
+  },
+  {
+   "r": "IllUpdateTurns",
+   "a": "32.47",
+   "seg": "p32",
+   "size": 0,
+   "status": "notShown",
+   "shows": "\"I'll Update Turns\": which Mac updates the turn.",
+   "reason": "For a game on several Macs; shown dimmed and ticked as in the figure."
+  },
+  {
+   "r": "CreateNewGalaxy",
+   "a": "34.48",
+   "seg": "p34",
+   "size": 0,
+   "status": "matched",
+   "shows": "Create New Galaxy (figure, 501 x 299): Max # of Human Players, # of Computer Players, Number of Stars (32-109), Map Style, Game Speed, Comp. Skill, Turn Length.",
+   "remake": [
+    "js/skins/mac10/ten.js:createGalaxy10"
+   ],
+   "how": "The figure's items at their places over the remake's New Game form. Checked in the page beside the figure (docs/mac10-skin.md, \"What each part rests on\": the figures measured at 1.67 printed pixels a Mac pixel).",
+   "diff": "Turn Length's timed choices are dimmed: the remake keeps no clock for them (2.0 dropped them too, 2.0 manual p. 69)."
+  },
+  {
+   "r": "LateJoiners",
+   "a": "33.49",
+   "seg": "p33",
+   "size": 0,
+   "status": "notShown",
+   "shows": "\"New players can't join after two turns have been processed.\"",
+   "reason": "The remake's people all start together at New Game."
+  },
+  {
+   "r": "ComparePlayers",
+   "a": "36.50",
+   "seg": "p36",
+   "size": 0,
+   "status": "matched",
+   "shows": "Compare Players... (figure, 460 x 281): Item and Rank, the techs, stars, income, ship power, the turn's time limit, the number of players still in.",
+   "remake": [
+    "js/skins/mac10/ten.js:compare10"
+   ],
+   "how": "\"1st (tied)\" and so on; players out (income 0) not counted (p. 36). Checked in the page beside the figure (docs/mac10-skin.md, \"What each part rests on\": the figures measured at 1.67 printed pixels a Mac pixel)."
+  },
+  {
+   "r": "ZoomKeys",
+   "a": "37.51",
+   "seg": "p37",
+   "size": 0,
+   "status": "matched",
+   "shows": "\"Zoom in\" or \"Zoom out\" from the Galaxy menu: \"They are Command-minus and Command-plus, respectively.\"",
+   "remake": [
+    "js/skins/mac10/ten.js:menu10",
+    "js/skins/mac10/ten.js:zoomTo"
+   ],
+   "how": "Both items, three zoom levels. Read in the code.",
+   "gap": true,
+   "diff": "The keys: the manual gives Zoom In ⌘- and Zoom Out ⌘+; the skin has Zoom In ⌘= (⌘+) and Zoom Out ⌘-, as every later Mac program has. The manual is the only record and may have them crossed: for Jake to decide."
+  },
+  {
+   "r": "OptionsMenu",
+   "a": "38.52",
+   "seg": "p38",
+   "size": 0,
+   "status": "matched",
+   "shows": "The Options menu (figure): Turn Always Done, I'll Update Turns, Show Report Window, Spending Warnings, Always Review Battles, Announce Events, Graphic Battles, Scouts in New Fleets, Spend On New Stars, Sound.",
+   "remake": [
+    "js/skins/mac10/ten.js:menu10"
+   ],
+   "how": "The figure's items, order and separators. Checked in the page (the menu as drawn)."
+  },
+  {
+   "r": "SpendingWarnings",
+   "a": "38.53",
+   "seg": "p38",
+   "size": 0,
+   "status": "fixed",
+   "shows": "\"Spending Warnings\": \"Warns you when you end your turn if you're not spending enough money to support some of your planets.\"",
+   "remake": [
+    "js/skins/mac10/ten.js:menu10",
+    "js/skins/classic/ui.js:doEndTurn"
+   ],
+   "fix": "452d1b79",
+   "how": "The item switched the Report Window's shipbuilding notes, and the End Turn question could not be turned off; now it switches the End Turn question (G.opts.underfundWarnings). Checked in the page: the item unticks and the option is set."
+  },
+  {
+   "r": "AnnounceEvents",
+   "a": "38.54",
+   "seg": "p38",
+   "size": 0,
+   "status": "matched",
+   "shows": "\"Announce Events\": dialogs about the turn's important events.",
+   "remake": [
+    "js/skins/mac10/ten.js:menu10"
+   ],
+   "how": "The item switches the turn's announcements. Read in the code.",
+   "diff": "The announcements are 1.2's: 1.0's dialogs aren't shown anywhere."
+  },
+  {
+   "r": "ScoutsInNewFleets",
+   "a": "40.55",
+   "seg": "p40",
+   "size": 0,
+   "status": "matched",
+   "shows": "\"Scouts in New Fleets\": a new ship named \"Scout...\" in a fleet of its own; others join a fleet of their type.",
+   "remake": [
+    "js/skins/mac10/ten.js:menu10",
+    "js/rules-10.js:fleetFor10"
+   ],
+   "how": "The item works with the 1.0 rules (opts.scouts10). Read in the code."
+  },
+  {
+   "r": "SpendOnNewStars",
+   "a": "40.56",
+   "seg": "p40",
+   "size": 0,
+   "status": "fixed",
+   "shows": "\"Spend on New Stars\": \"Automatically spend enough money on newly colonized stars.\"",
+   "remake": [
+    "js/skins/mac10/ten.js:menu10",
+    "js/rules-dos.js:giveShare"
+   ],
+   "fix": "452d1b79",
+   "how": "The item was dimmed and always on; with the 1.0 rules it now turns off the new colony's automatic share (p.noSpendNew). Checked in the page: the item unticks and the player's option is set; game digests unchanged."
+  },
+  {
+   "r": "Sound",
+   "a": "40.57",
+   "seg": "p40",
+   "size": 0,
+   "status": "matched",
+   "shows": "\"Sound\": sound effects on and off.",
+   "remake": [
+    "js/skins/mac10/ten.js:menu10"
+   ],
+   "how": "The item switches the sounds."
+  },
+  {
+   "r": "TitlePicture",
+   "a": "0.58",
+   "seg": "p0",
+   "size": 0,
+   "status": "matched",
+   "shows": "The cover: the cowboy planet (1.0's own start-up picture isn't known).",
+   "remake": [
+    "js/skins/mac10/ten.js:title"
+   ],
+   "how": "The manual's cover in 1 bit as the title picture, with the credit to PC Games Vault.",
+   "diff": "1.0's own start-up picture is lost; the cover stands for it."
+  }
+ ]
+}
