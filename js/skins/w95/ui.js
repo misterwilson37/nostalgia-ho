@@ -152,7 +152,8 @@ window.HOTHEME = {
   // The "Version 4" title animation (FUN_0041f840): the cowboy planet taps
   // his foot, draws, twirls his six-gun and holsters it. Frames 200-220 are
   // 240x128, 221-223 (the foot) 96x73 at the bottom right. 1 tick = 1/60 s.
-  title(frame, IMG, Sound) {
+  // The About box runs the same (FUN_004203d1, from its timer): `alive` says when its window has closed.
+  title(frame, IMG, Sound, alive) {
     if (!IMG[B(200)] || !IMG[B(316)]) return false;
     // The splash is bitmap 316 (304x200); the animation frames are its lower
     // right part (the cowboy from the shoulders down), 240x128, drawn over it
@@ -181,7 +182,7 @@ window.HOTHEME = {
     const ts = document.getElementById('titlescreen');
     const gen = frame._gen = (frame._gen || 0) + 1; // a newer title screen takes over
     const tick = () => {
-      if (!ts || ts.hidden || frame._gen !== gen) return; // the title screen has closed
+      if ((alive ? !alive() : (!ts || ts.hidden)) || frame._gen !== gen) return; // the title screen (or the About box) has closed
       if (!seq.length) build();
       const [n, ticks, snd] = seq.shift();
       show(n); if (snd) Sound.play(snd);

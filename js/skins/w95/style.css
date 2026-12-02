@@ -148,6 +148,7 @@ html.w95win #panel .w95players .tick { position: absolute; left: 2px; top: 6px; 
 html.w95win #panel .w95players .face { position: absolute; left: 14px; top: 4px; width: 16px; height: 16px; background: center / 16px 16px no-repeat; image-rendering: pixelated; }
 html.w95win #panel .w95players .prow.out .face::after { content: ''; position: absolute; inset: -2px; background: linear-gradient(45deg, transparent 44%, #000 44% 56%, transparent 56%), linear-gradient(-45deg, transparent 44%, #000 44% 56%, transparent 56%); }
 html.w95win #panel .w95players .pn { position: absolute; left: 33px; top: 6px; }
+html.w95win #panel .w95players .ps { position: absolute; left: 33px; top: 19px; white-space: nowrap; } /* (FUN_00489232: the known rival's home line, a text line under the name; shot 321) */
 html.w95win #panel .w95budget { flex: 1 1 auto; position: relative; min-width: 0; }
 html.w95win #panel .w95budget .pct { position: absolute; right: 21px; top: 8px; }
 html.w95win #panel .w95budget .w95ticks { position: absolute; z-index: 2; left: 44px; top: 22px; width: 80px; height: 1px; pointer-events: none; }

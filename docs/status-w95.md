@@ -172,10 +172,10 @@ To compare: serve the repo (`python3 -m http.server 8765 --bind 127.0.0.1` from 
 
 - Battle Speed's range: 4.0.5 for Windows sets its scroll bar from 4 to 60 ticks a shot (FUN_00410d1c); the 405 options (from the
   1.2 ruleset's `battleSpeed`, 10 to 60, 30) stop at 10, and the classic page treats a value under 10 as the default.
-- Battle moods: 4.0.5 keeps each side's luck in its battle record (+0x104 / +0x106, FUN_00421430) and the window draws picture
+- ~~Battle moods~~ Done 3 Dec (display audit): the 405 rules keep the luck as `b.lk` (as 3.0.1's), which the w95 window now reads (it read `b.luck`, never written). Was: 4.0.5 keeps each side's luck in its battle record (+0x104 / +0x106, FUN_00421430) and the window draws picture
   3140 / 3142 beside the face for -1 / +1 (FUN_00422339). `js/rules-405.js` duel rolls the luck (`lA`, `lD`) but doesn't keep it: one line,
   `rec.luck = [lA, lD]` after the roll, and the w95 window (screen.js `battleWindow95`, `b.luck`) shows them.
-- Players' home stats: 4.0.5 writes a rival's home gravity and temperature under his name once he has told you ("My Stats",
+- ~~Players' home stats~~ Done 3 Dec (display audit): the rules keep `p.knows405`; `playersPane` writes FUN_00489232's line, string 724 "%d.%1.1dG %d°", under a known rival's name (shot 321). Was: 4.0.5 writes a rival's home gravity and temperature under his name once he has told you ("My Stats",
   FUN_00489232, the player's +0x77c / +0x7a4); the remake's canned message doesn't record them for the receiver.
 - Graph History (dialog 354): 4.0.5 records Ship Power each turn (FUN_0043b47f, FUN_0041adc6's strength of your fleets); the remake's
   history (`js/engine.js` recordHistory) keeps no such number, so the w95 window's Ship Power line stays empty. Income is the record's
@@ -207,6 +207,12 @@ To compare: serve the repo (`python3 -m http.server 8765 --bind 127.0.0.1` from 
   destroyed) needs counters the engine doesn't keep (`G.stat` has battles, captures, colonized).
 - Design names: answered, not a bug. A design is named at random from its class's list (FUN_0046472b; `js/rules-405.js` SHIP_NAMES,
   nameFor), and Jake's Rudolph, Hardy, Chevron, Talon and Apple are all in those lists.
+
+## Display audit (3 Dec 2026)
+
+`docs/display/win405.json` (`node tools/display-audit.js win405`): every routine of SPACEHO.EXE. Fixed then: the battle window's luck
+pictures (FUN_00422339; `b.lk`), the rivals' home line in the players list (FUN_00489232, shot 321), and the About box's cowboy, which
+animates as on the splash (FUN_004203d1 runs FUN_0041f840's sequence and sounds from the About box's timer; it was a still).
 
 ## Open questions
 
@@ -259,6 +265,7 @@ Then the rest of the same set (40 more shots, missed at first):
   as the original). The Ctrl+ keys are shown, not wired, as before. The start-up screens, Build Ships and Tech Spending in the set
   repeat earlier shots and were already built from them.
 
-**Open (26 Nov):** whether 4.0.5 ever shows "Save changes?" (dialog 405, OK / Don't Save): Jake's 26 Nov shots don't have it; to settle
-from the code (its caller), not with another capture. The windows' 12-16 pixel placement difference (above). Keyboard shortcuts:
+**Settled 3 Dec (display audit):** "Save changes?" (dialog 405, OK / Don't Save) does show: FUN_004804c8 asks "%s, do you want to save the changes
+you've made before closing the current game?" on New Game, Open Game or Exit (FUN_00480971) when a one-human game has changed since it was
+last saved. The remake keeps the game as it goes, so nothing is ever unsaved: not shown (docs/display/win405.json). The windows' 12-16 pixel placement difference (above). Keyboard shortcuts:
 `docs/shortcuts-plan.md`.

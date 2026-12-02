@@ -364,6 +364,14 @@ function playersPane() {
     const lv = q.id === a.ME ? 0 : pactLevel(g, a.ME, q.id), bd = lv && IMG['w95:b' + (lv === 2 ? 13001 : 13000)];
     if (bd && bd.width) { const k = document.createElement('canvas'); k.width = k.height = 16; k.className = 'pact'; k.getContext('2d').drawImage(whiteClear(bd) || bd, 0, 0); f.append(k); }
     r.append(span('pn', q.name));
+    // a rival who has sent you "My Stats" (FUN_004320f8 keeps his home's gravity and temperature at +0x77c / +0x7a4; the rules' knows405):
+    // FUN_00489232 writes string 724, "%d.%1.1dG %d°", a line under the name: his gravity over your home's to a tenth, and his home's
+    // temperature as your home would feel it (FUN_0042f6e3: 72°F + the difference, in °C with Preferences' Celsius), rounded (shot 321)
+    if (q.id !== a.ME && a.me() && a.me().knows405 && a.me().knows405[q.id]) {
+      const me = a.me(), g100 = Math.trunc(100 * (q.homeG || 1) / Math.max(0.01, me.homeG || 1)) + 5;
+      let t10 = 720 + Math.round(10 * ((q.homeT || 0) - (me.homeT || 0))); if (a.Prefs && a.Prefs.celsius) t10 = Math.trunc((t10 * 5 - 1620) / 9);
+      r.append(span('ps', cfmt('%d.%1.1dG %d°', Math.trunc(g100 / 100), Math.trunc(g100 / 10) % 10, Math.trunc((t10 + 5) / 10))));
+    }
     box.append(r);
   });
   return box;
@@ -1177,6 +1185,14 @@ function aboutDialog() {
   const a = A(), dl = W95DLG(108); if (!dl) { a.openAbout(); return; }
   const gb = dl.by[1007], im = a.IMG['w95:b316'];
   if (gb && im && im.src) { gb.style.background = `#fff url("${im.src}") center / 100% 100% no-repeat`; gb.style.border = '0'; gb.style.imageRendering = 'pixelated'; }
+  // the cowboy's animation, as on the splash (FUN_004203d1: the About box's timer runs FUN_0041f840's sequence and sounds over its picture;
+  // it had been a still: display audit, 3 Dec 2026)
+  if (gb && window.HOTHEME && HOTHEME.title) {
+    const cv = document.createElement('canvas'); cv.setAttribute('aria-hidden', 'true');
+    cv.style.cssText = 'position:absolute;left:0;top:0;width:100%;height:100%;image-rendering:pixelated';
+    gb.append(cv);
+    if (!HOTHEME.title(cv, a.IMG, a.Sound, () => cv.isConnected)) cv.remove();
+  }
   const lg = dl.by[1174], li = a.IMG['w95:b383']; if (lg && li && li.src && !(li.complete && li.naturalWidth)) li.addEventListener('load', () => { if (lg.isConnected) lg.style.backgroundImage = `url("${whiteURL(li)}")`; }, { once: true }); if (lg && li && li.src) { lg.style.background = `url("${whiteURL(li)}") left top / 80px 121px no-repeat`; lg.style.overflow = 'visible'; lg.style.width = '80px'; lg.style.height = '121px'; }
   const L = licensee95(), lic = dl.by[1173];
   if (lic) { lic.innerHTML = ''; lic.classList.add('lic');
@@ -1520,8 +1536,8 @@ function splash315(doc) {
   body.append(cred, logo, row);
 }
 const prevTitle = T.title;
-T.title = (frame, IMG, Sound) => {
-  const r = prevTitle ? prevTitle(frame, IMG, Sound) : false;
+T.title = (frame, IMG, Sound, alive) => {
+  const r = prevTitle ? prevTitle(frame, IMG, Sound, alive) : false;
   const lg = document.querySelector('#titlescreen .w95logo'), im = IMG && IMG['w95:b383'];
   const setLogo = () => { if (lg && im && im.src) lg.style.backgroundImage = `url("${whiteURL(im)}")`; }; setLogo();
   if (im && !(im.complete && im.naturalWidth)) im.addEventListener('load', setLogo, { once: true }); // (made before the picture had loaded, its white stayed) // (all its white see-through: shot 001's globe shows the grey)
@@ -1582,9 +1598,9 @@ function battleWindow95(b, k) {
     const id = o === ME ? (p.female ? 1905 : 1405) : (p.female ? 2500 : 2000) + ((p.face || 0) % 20);
     const im = pic(id); if (im) x.drawImage(im, colX[ci], 2, 32, 32);
     // the side's luck (FUN_00422339: picture 3141 + the record's +0x104 / +0x106, beside the face, 32 to the right, none at 0; the
-    // record keeps rand(-1, 1) with Luck in Battles on, FUN_00421430). The remake's battle record keeps it as b.luck when the rules
-    // write it (docs/status-w95.md, needs a shared file).
-    const lk = b.luck ? b.luck[b.sides ? b.sides.indexOf(o) : ci] : 0;
+    // record keeps rand(-1, 1) with Luck in Battles on, FUN_00421430). The 405 rules keep it as b.lk, in the record's sides order
+    // (js/rules-405.js duel; it had read b.luck, which these rules never write: display audit, 3 Dec 2026).
+    const L = b.lk || b.luck, lk = L ? L[b.sides ? b.sides.indexOf(o) : ci] | 0 : 0;
     if (lk) { const mp = pic(3141 + lk); if (mp) x.drawImage(mp, colX[ci] + 32, 2); }
     text(p.name || '', colX[ci] + 67, p.name && p.name.length > 7 ? 24 : 20, p.name && p.name.length > 7 ? '600 11px Arial, sans-serif' : BAT_FONT);
   };
