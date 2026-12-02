@@ -47,11 +47,13 @@ decompile's 6,476 routines: 1,085 matched, 259 not shown, 5,132 internal, none o
 - **Classes** come from the PEF data's virtual tables (type information, then each method's TVector) and, for routines in no table, from their
   neighbours. Ghidra's decompile hides virtual calls behind FUN_100de420, so 625 interface-class routines that only call virtuals were judged by
   their class's window ("Class by class": not read on their own).
-- **Gaps** (`node tools/display-audit.js mac505 --gaps`): Review Battle's refusals for battles you have no record of (STR# 6004 #9, #17, #18, #29:
-  the remake keeps every battle you fought and lists no other); Name a Star's QuickTime picture pane (400 x 300); the map's shake (FUN_10092fe0 /
-  fe4: ScrollRect two pixels each way, its caller a virtual not traced, 4.0.5 shakes so for Armageddon); a shot's arc between two groups of one
-  column (its side unset by the callers); the battle view's contextual menu (Control-click, FUN_100c1350-100c1660).
-- Found and set right on the way: nothing new beyond the gaps (the "build that many" questions, #36 / #37, turned out to be asked already).
+- **Gaps found, then made (2 Dec, commit 98917b0):** the big-battle report's #29 and Review Battle's #18 (a battle only sensed); the
+  Message History's reports acting when clicked; Armageddon's map shake (report 1133, the map view's slot 135: the trigger read from the
+  machine code, `lwz r12,548` before the call); the map window's contextual menu (FUN_100c1350, which the class neighbours had placed in the
+  battle view); Zoom In / Out dimmed at the ends; a shot's arc between two groups of one column (its side the shooter's, read from the code).
+  Name a Star's picture was there already (the program's own %02d.jpg, assets/explore): the audit's first row was wrong. Windows built from the
+  code alone carry a small mark in their title bar, its words on hover (Name a Star, Hope), until a capture reaches them. #17 (an ally's
+  battle you have no record of, battle -11) is set by no local routine: network play only.
 
 ## Plan (units, in order; each stands alone)
 
