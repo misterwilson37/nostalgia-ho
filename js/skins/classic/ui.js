@@ -675,7 +675,8 @@ function draw0() {
   if (T.bgStars !== false) for (const b of bgStars) { cx.fillStyle = `rgba(200,210,255,${0.15 + b.b * 0.5})`; cx.fillRect(b.x * mapW, b.y * mapH, b.b > 0.9 ? 2 : 1, b.b > 0.9 ? 2 : 1); }
   if (!G) return;
   const ps = planetPx();
-  cx.imageSmoothingEnabled = ps < 40;
+  // (T.mapSmooth(): a skin's own choice, true or false, for its pictures; null: smoothed below 40 pixels)
+  { const sm = T.mapSmooth ? T.mapSmooth() : null; cx.imageSmoothingEnabled = sm != null ? sm : ps < 40; }
   UI.dots = [];
   // T.mapUnder(cx, info): a skin's own drawing under the stars (the Mac 3.0.1 skin: its map in 2000, the stars' blinking points)
   if (T.mapUnder) T.mapUnder(cx, { mapW, mapH, view: UI.view, G, ME, sx, sy, IMG });
