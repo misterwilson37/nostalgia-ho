@@ -39,7 +39,6 @@ The rule: what the original shows, the remake shows; a capture missing is no rea
 | Version | What | Why it isn't built | Next |
 |---|---|---|---|
 | Mac 5.0.5 | The End Turn button's arc for a timed turn (js/skins/mac5/screen.js, the clock's notes) | Left out because no capture shows it | Build it from the code, with the mark |
-| Windows 95 4.0.5 | "Save changes?" (dialog 405, OK / Don't Save) | Whether the program ever shows it is open (docs/status-w95.md, 26 Nov) | Settle from the code; build if it shows |
 | Windows 3.1 2.0 | The display audit's 3 gaps (`node tools/display-audit.js win20 --gaps`): SUBCLASSALERTBTN (an alert button's letter flashed when typed), FUN_1088_0bc6 (Close: the empty main window left with the panes hidden), FUN_1110_032a (a frame helper with no caller found) | Close's window skipped by Jake (28 Nov); the letter flash optional; the frame helper maybe never called | Build the letter flash; find the frame helper's caller (or show it has none); ask Jake again about Close |
 | Windows 3.1 2.0 | Event alert without a picture (template 5) | The code never calls it (docs/status-win31.md: unreachable) | Nothing, unless a caller turns up |
 
@@ -57,7 +56,11 @@ The rule: what the original shows, the remake shows; a capture missing is no rea
 - **Amiga 2.0:** audited 3 Dec against the German 2.0 program, all 861 functions (docs/display/amiga20.json; docs/amiga-skin.md,
   "Display audit"). Three fixed (b9b1e7f1), no gaps; SpielInformation (`amiga-game-info`, above) is built from its table and waits for a
   capture. Still uncaptured: the Info menu's items, the sizing gadget and the pressed window gadgets.
-- **No display audit yet:** Windows 95 4.0.5 (Jake's 327 shots; see below), and the Palm (the other session's: docs/status-palm.md).
+- **Windows 95 4.0.5:** audited 3 Dec, all 8,703 routines (docs/display/win405.json; docs/status-w95.md, "Display audit"). Fixed: the
+  battle window's luck pictures, the rivals' home line in the players list, the About box's animation, and the start-up windows (Please
+  Identify Yourself, Waiting For Other Players). No gaps. "Save changes?" is settled: it shows on New, Open or Exit when a one-human game
+  has changed; the remake keeps the game as it goes, so it has nothing to ask.
+- **No display audit yet:** the Palm (the other session's: docs/status-palm.md).
 
 ## DOS 2.0 (DOSHO.EXE)
 
@@ -102,7 +105,7 @@ checked (status-w95.md). Still not captured, and not needed:
 
 | Screen | Why it matters | Who |
 |---|---|---|
-| **Save changes?** (dialog 405, OK / Don't Save) on New Game or Exit with an unsaved game | Not built | Jake or Claude |
+| **Save changes?** (dialog 405, OK / Don't Save) on New Game or Exit with an unsaved game | Not built: the remake keeps the game as it goes (settled from FUN_004804c8, 3 Dec); one picture would still show its look | Jake |
 | **Open Game**'s file window (Windows 95 common dialog) | A browser can't show it: a kept difference, but worth one picture | Jake |
 | **Chat** window and the take-over windows (dialogs 389-391, 404) | Network play only | Nobody (no network game) |
 
