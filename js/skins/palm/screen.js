@@ -139,7 +139,7 @@ function dot(x, y, n, c) {
 const CP = { 0x20AC: 0x80, 0x201A: 0x82, 0x192: 0x83, 0x201E: 0x84, 0x2026: 0x85, 0x2020: 0x86, 0x2021: 0x87, 0x2C6: 0x88, 0x2030: 0x89, 0x160: 0x8A,
   0x2039: 0x8B, 0x152: 0x8C, 0x17D: 0x8E, 0x2018: 0x91, 0x2019: 0x92, 0x201C: 0x93, 0x201D: 0x94, 0x2022: 0x95, 0x2013: 0x96, 0x2014: 0x97,
   0x2DC: 0x98, 0x2122: 0x99, 0x161: 0x9A, 0x203A: 0x9B, 0x153: 0x9C, 0x17E: 0x9E, 0x178: 0x9F };
-const fontOf = (bold) => window.PALMFONTS[bold ? 'bold' : 'std'];
+const fontOf = (bold) => window.PALMFONTS[bold === 2 ? 'large' : bold === 3 ? 'largeBold' : bold ? 'bold' : 'std']; // (a form object's font: 0 std, 1 bold, 2 large, 3 large bold)
 const glyph = (f, ch) => { const u = ch.codePointAt(0), c = u < 256 ? u : CP[u]; return (c != null && f.g[c]) || f.g.m; };
 function width(s, bold) { const f = fontOf(bold); let w = 0; for (const ch of s) w += glyph(f, ch)[1]; return w; }
 // (maxW: cut to that width, with the ellipsis as WinDrawTruncChars does; plain: without, as FntCharsInWidth does, FUN_0003e41e's cells)
@@ -241,6 +241,7 @@ function paint() {
   if (PS.form === 'prefs') { clear(); paintPrefs(); fbCtx.putImageData(img, 0, 0); return; }
   if (PS.form === 'autoplay') { clear(); paintAutoPlay(); fbCtx.putImageData(img, 0, 0); return; }
   if (PS.form === 'battle' && a.G && BT.b) { clear(); paintBattle(); fbCtx.putImageData(img, 0, 0); return; }
+  if (PS.form === 'pd' && PD.on) { clear(); pdPaint(); fbCtx.putImageData(img, 0, 0); return; }
   if (!a.G) return;
   const G = a.G, ME = a.ME, UI = a.UI;
   // the selection's changes pick the strip's mode: a star picked shows the star, a fleet picked (its dot on the map) the ships
@@ -265,11 +266,12 @@ function paint() {
   finishPaint(G);
 }
 // the buttons a form has (tFRM 1400: all; tFRM 1600: G $ H E), the year, the menus
-const FORM_BUTTONS = { G: [1405, 1403, 1404, 1402, 1408, 1406, 1407], $: [1405, 1403, 1404, 1406], H: [1405, 1403, 1404, 1406], creation: [], build: [], organize: [], prefs: [], autoplay: [], battle: [] };
+const FORM_BUTTONS = { G: [1405, 1403, 1404, 1402, 1408, 1406, 1407], $: [1405, 1403, 1404, 1406], H: [1405, 1403, 1404, 1406], creation: [], build: [], organize: [], prefs: [], autoplay: [], battle: [], pd: [] };
 function finishPaint(G) {
   for (const [id, l, x0, y0] of BUTTONS) if (FORM_BUTTONS[PS.form].includes(id)) pushButton(l, ...at(id, x0, y0), (id === 1405 && PS.form === 'G') || (id === 1403 && PS.form === '$') || (id === 1404 && PS.form === 'H') || (id === 1407 && PS.strip));
   year(G.year);
   drawFind();
+  if (PD.on && PD.overlay) pdPaint();
   drawAlert();
   drawMenus();
   fbCtx.putImageData(img, 0, 0);
@@ -699,7 +701,9 @@ function formRole(name) {
   const h = document.querySelector('.palmformhit'); if (!h) return; h.querySelectorAll('.palmformclose').forEach(e => e.remove());
   if (!name) { h.removeAttribute('role'); h.removeAttribute('aria-label'); delete h.dataset.form; return; }
   h.setAttribute('role', 'dialog'); h.setAttribute('aria-label', name); h.dataset.form = PS.form;
-  const c = FS.on ? ['Cancel', 49, fsTop() + 44, 36, () => closeFind()] : FORM_CLOSE[PS.form]; if (!c) return;
+  let c = FS.on ? ['Cancel', 49, fsTop() + 44, 36, () => closeFind()] : FORM_CLOSE[PS.form];
+  if (PD.on && PD.def.close) { const F = pdF(), o = F.objects.find(q => q.id === PD.def.close[0]); if (o) c = [o.text, o.frame[0] + F.frame[0], o.frame[1] + F.frame[1], o.frame[2], () => pdCancel()]; }
+  if (!c) return;
   const btn = document.createElement('button'); btn.className = 'palmformclose'; btn.type = 'button'; btn.setAttribute('aria-label', TL(c[0]));
   Object.assign(btn.style, { left: `calc(${c[1]}px * var(--pp))`, top: `calc(${c[2]}px * var(--pp))`, width: `calc(${c[3]}px * var(--pp))`, height: `calc(12px * var(--pp))` });
   btn.addEventListener('click', (e) => { if (e.detail === 0) c[4](); }); h.append(btn);
@@ -1111,6 +1115,114 @@ function battleDown(x, y) {
   if (BT.mode !== 2 && rows >= 4 && inR([75, 35, 11, 11])) { BT.scroll = Math.min(Math.max(0, rows - 3), BT.scroll + 1); paint(); }
 }
 
+
+// ---------- Palm forms drawn from their tFRM, working the page's own window (PD) ----------
+// The menus' other forms (7f in docs/status-palm.md): each is tFRM n drawn as Palm OS draws its objects (labels, fields, buttons, popup
+// triggers, sliders, push buttons, check boxes, lists, bitmaps), over the page's own window for that command, opened unseen. A form's
+// binding (PDF below) names which of the page window's controls each object works (a select for a popup trigger, a range for a
+// slider, a button for a button) and draws what the program draws in code. A form at the screen's foot (its frame lower than 2 and
+// shorter than the screen) is drawn over the form under it, as Find A Star.
+const PD = { on: false, def: null, root: null, pop: null, drag: null, overlay: false, st: {} };
+const pdF = () => window.PALMFORMS.forms[PD.def.form];
+const pdQ = (sel) => (PD.root ? PD.root.querySelector(sel) : null);
+const pdQA = (sel) => (PD.root ? [...PD.root.querySelectorAll(sel)] : []);
+function pdHidden(o) { const D = PD.def; if (D.hide && D.hide(o.id, o)) return true; if (D.show && D.show(o.id, o)) return false; return !!o.hidden; }
+function pdItemsOf(e) { return e && e.options ? [...e.options].filter(o => !o.disabled && o.textContent !== '-').map(o => ({ t: o.textContent, v: o.value })) : []; }
+function pdPaint() {
+  const D = PD.def, F = pdF(), ox = F.frame[0], oy = F.frame[1], top = oy - 2;
+  if (!PD.overlay) fill(0, 0, PS.W, PS.H, WHITE);
+  modalFrame(top, 160, 160);
+  const t = D.title ? D.title() : TL((F.objects.find(o => o.type === 'title') || {}).text || ''); text(t, Math.ceil((160 - width(t, true)) / 2), top + 2, WHITE, true);
+  for (const o of F.objects) {
+    if (!o.frame || o.type === 'title' || pdHidden(o)) continue;
+    const x = o.frame[0] + ox, y = o.frame[1] + oy, own = D.draw && D.draw(o, x, y); if (own) continue;
+    const e = D.ctl && D.ctl(o.id);
+    if (o.type === 'label') { const tx = D.text ? D.text(o.id) : null; const lh = fontOf(o.font).height; String(tx != null ? tx : TL(o.text)).split('\r').forEach((ln, i) => text(TL(ln), x, y + lh * i, BLACK, o.font, 160 - x, true)); }
+    else if (o.type === 'field') { const tx = D.text ? D.text(o.id) : null; if (tx != null) { const lines = String(tx).split('\n').flatMap(l => wrapWords(l, o.frame[2])); lines.slice(0, Math.max(1, Math.floor(o.frame[3] / 11))).forEach((ln, i) => text(ln, x, y + 11 * i, BLACK, D.fieldFont ? D.fieldFont(o.id) : 0, o.frame[2], true)); } }
+    else if (o.kind === 'button') { if (o.bitmaps) { blit(o.bitmaps[0], x, y); } else button(TL(D.label ? D.label(o.id) || o.text : o.text), x, y, o.frame[2], o.font === 1); }
+    else if (o.kind === 'popup trigger') { const lab = D.trig ? D.trig(o.id) : null; const sel = e && e.options && e.options[e.selectedIndex]; popupTrigger({ frame: [x, y], tx: 15 }, lab != null ? lab : sel ? TL(sel.textContent) : TL(o.text)); }
+    else if (o.kind === 'slider' || o.kind === 'feedback slider') { if (e) slider({ frame: [x, y, o.frame[2]], min: +e.min, max: Math.max(+e.min + 1, +e.max) }, +e.value); else slider({ frame: [x, y, o.frame[2]], min: 0, max: 1 }, 0); }
+    else if (o.kind === 'check box') { checkBox(x, y, !!(e && e.checked)); if (o.text) text(TL(o.text), x + 17, y, BLACK, o.font === 1); }
+    else if (o.kind === 'push button') { const on = D.push ? D.push(o.id) : !!(e && e.checked); if (o.bitmaps) blit(o.bitmaps[on ? 1 : 0], x, y); else { frame(x, y, o.frame[2], o.frame[3], BLACK, false); if (on) fill(x, y, o.frame[2], o.frame[3], BLACK); const tw = width(TL(o.text)); text(TL(o.text), x + Math.ceil((o.frame[2] - tw) / 2), y, on ? WHITE : BLACK); } }
+    else if (o.type === 'list' && o.frame[3] > 0 && !F.objects.some(q => q.type === 'popup' && q.list === o.id)) { /* (a popup trigger's list shows only when tapped) */ const L = D.list ? D.list(o.id) : null; frame(x, y, o.frame[2], o.frame[3], BLACK, false); if (L) L.items.slice(L.top || 0, (L.top || 0) + Math.floor(o.frame[3] / 11)).forEach((it, i) => { const on = (L.top || 0) + i === L.sel; if (on) fill(x, y + 11 * i, o.frame[2], 11, BLACK); text(it, x + 1, y + 11 * i, on ? WHITE : BLACK, false, o.frame[2] - 2, true); }); }
+    else if (o.type === 'bitmap') { if (D.bitmap && D.bitmap(o)) blit(o.bitmap, x, y); }
+  }
+  if (D.paint) D.paint(ox, oy);
+  if (PD.pop) popupList({ frame: PD.pop.fr }, PD.pop.items.map(i => i.t), PD.pop.chosen);
+}
+function pdPick(e, v) { e.value = v; e.dispatchEvent(new Event('change', { bubbles: true })); e.dispatchEvent(new Event('input', { bubbles: true })); }
+function pdDown(x, y) {
+  const D = PD.def, F = pdF(), ox = F.frame[0], oy = F.frame[1], inR = (r) => x >= r[0] && x < r[0] + r[2] && y >= r[1] && y < r[1] + r[3];
+  if (PD.pop) { const P = PD.pop; PD.pop = null; if (inR([P.fr[0], P.fr[1], P.fr[2], P.items.length * 11])) P.pick(P.items[Math.floor((y - P.fr[1]) / 11)]); pdAfter(); return; }
+  if (D.down && D.down(x, y, ox, oy)) return pdAfter();
+  for (const o of F.objects) {
+    if (!o.frame || pdHidden(o) || (o.type !== 'control' && o.type !== 'list')) continue;
+    const r = [o.frame[0] + ox, o.frame[1] + oy, o.frame[2], o.frame[3]]; if (o.kind === 'popup trigger') r[2] = Math.max(r[2], 70);
+    if (!inR(r)) continue;
+    const e = D.ctl && D.ctl(o.id);
+    if (o.kind === 'popup trigger') {
+      const lo = F.objects.find(q => q.type === 'popup' && q.control === o.id), L = lo && F.objects.find(q => q.type === 'list' && q.id === lo.list);
+      const items = D.items ? D.items(o.id) : pdItemsOf(e); if (!items.length) return;
+      const cur = D.trig ? D.trig(o.id) : e && e.options[e.selectedIndex] ? e.options[e.selectedIndex].textContent : null;
+      const fr = [(L ? L.frame[0] : o.frame[0]) + ox, (L ? L.frame[1] : o.frame[1]) + oy, Math.max(L ? L.frame[2] : 50, ...items.map(i => width(TL(i.t)) + 4))];
+      fr[1] = Math.min(fr[1], 158 - items.length * 11); fr[0] = Math.min(fr[0], 157 - fr[2]);
+      PD.pop = { fr, items: items.map(i => ({ ...i, t: TL(i.t) })), chosen: Math.max(0, items.findIndex(i => i.t === cur)), pick: (it) => (it.pick ? it.pick() : e && pdPick(e, it.v)) };
+      return pdAfter();
+    }
+    if (o.kind === 'slider' || o.kind === 'feedback slider') { if (e && !e.disabled) { PD.drag = { o, e, x0: o.frame[0] + ox }; pdMove(x); } return; }
+    if (o.kind === 'button') { if (D.press) D.press(o.id); else if (e) e.click(); return pdAfter(); }
+    if (o.kind === 'check box' || o.kind === 'push button') { if (D.toggle) D.toggle(o.id); else if (e) { e.checked = o.kind === 'push button' ? true : !e.checked; e.dispatchEvent(new Event('change', { bubbles: true })); } return pdAfter(); }
+    if (o.type === 'list' && D.listTap) { D.listTap(o.id, Math.floor((y - r[1]) / 11)); return pdAfter(); }
+  }
+}
+function pdMove(x) {
+  const d = PD.drag; if (!d) return; const o = d.o, e = d.e, min = +e.min, max = +e.max;
+  const v = Math.round(min + Math.max(0, Math.min(1, (x - d.x0 - 4) / (o.frame[2] - 9))) * (max - min));
+  e.value = String(v); e.dispatchEvent(new Event('input', { bubbles: true })); e.dispatchEvent(new Event('change', { bubbles: true })); paint();
+}
+function pdAfter() { if (PD.on && PD.root && !PD.root.isConnected) pdClose(); else paint(); }
+// open: the binding's open() opens the page's window (or does nothing and returns false: the page's own way, an alert or a toast)
+function pdOpen(D) {
+  if (PD.on) pdClose();
+  const a = API(), before = document.querySelector('.scrim:last-of-type .win');
+  const r = D.open(a); if (r === false) return false;
+  const win = [...document.querySelectorAll('.scrim .win')].pop();
+  if (!win || win === before) return false; // (nothing opened: the page said why, a toast or an alert)
+  PD.def = D; PD.root = win; PD.on = true; PD.pop = null; PD.drag = null; PD.st = {};
+  const F = pdF(); PD.overlay = F.frame[1] > 2 && F.frame[3] < 140;
+  if (D.init) D.init();
+  de.classList.add('palmform'); if (!PD.overlay) { PS.prevForm = PS.form; PS.form = 'pd'; }
+  formRole(D.title ? D.title() : TL((F.objects.find(o => o.type === 'title') || {}).text || '')); layoutButtons(); paint();
+  return true;
+}
+function pdClose() {
+  if (!PD.on) return; const wasOverlay = PD.overlay; PD.on = false; PD.pop = null; PD.drag = null;
+  if (PD.root && PD.root.isConnected) API().closeModal();
+  PD.root = null; formRole(null); de.classList.remove('palmform');
+  if (!wasOverlay) PS.form = PS.prevForm && !['organize', 'build', 'prefs', 'autoplay', 'battle', 'pd'].includes(PS.prevForm) ? PS.prevForm : 'G';
+  const a = API(); if (a && a.G) { a.renderPanel(); a.draw(); } layoutButtons(); paint();
+}
+function pdCancel() { const D = PD.def; const b = D && D.cancel && D.cancel(); if (b) b.click(); if (PD.on && PD.root && PD.root.isConnected) API().closeModal(); pdClose(); }
+setInterval(() => { if (PD.on && PD.root && !PD.root.isConnected) pdClose(); }, 200);
+const pdBtn = (i) => pdQA('.btns button')[i]; // (the page window's buttons, in order: Cancel then OK, as the Palm's)
+// the bindings
+const PDF = {
+  // Dip Into Savings (tFRM 2000; capture 099): the slider (0-30%) is the page's 5.0.5 window's (rs.dipMax), Cancel, OK
+  dip: { form: 2000, open: (a) => a.openDip(), ctl: (id) => (id === 2001 ? pdQ('input[name=dip]') : id === 2008 ? pdBtn(0) : id === 2007 ? pdBtn(1) : null), cancel: () => pdBtn(0), close: [2008] },
+  // Surrender (tFRM 2700, at the foot): "Who would you like to surrender to?", the popup (the page's list: the players, "No One"), OK, Cancel
+  surrender: { form: 2700, open: (a) => a.openSurrender(), ctl: (id) => (id === 2702 ? pdQ('select[name=to]') : id === 2705 ? pdBtn(0) : id === 2704 ? pdBtn(1) : null), cancel: () => pdBtn(0), close: [2705] },
+  // Send Message (tFRM 2600, at the foot): To Whom, Say What ("Thank You", "Sorry", "%$*^&%!!"), Cancel, OK (rs.cannedChat)
+  chat: { form: 2600, open: (a) => a.openChat(), ctl: (id) => (id === 2602 ? pdQ('select[name=to]') : id === 2604 ? pdQ('select[name=say]') : id === 2608 ? pdBtn(0) : id === 2607 ? pdBtn(1) : null), cancel: () => pdBtn(0), close: [2608] },
+  // Give Money/Metal (tFRM 2500; captures 100, 101): Recipient, the two sliders (rs.giveWindow 'palm': 1000 steps), each one's
+  // amount beside its name and its ends under it (0 and what you have), Cancel, Give
+  give: { form: 2500, open: (a) => a.openGive(), ctl: (id) => { const r = pdQA('input[type=range]'); return id === 2502 ? pdQ('select[name=to]') : id === 2512 ? r[0] : id === 2513 ? r[1] : id === 2511 ? pdBtn(0) : id === 2510 ? pdBtn(1) : null; },
+    text: (id) => { const o = pdQA('output'), ends = pdQA('.giveends span'); return id === 2508 ? (ends[0] || {}).textContent : id === 2509 ? (ends[2] || {}).textContent : null; },
+    paint: (ox, oy) => { const o = pdQA('output'), ends = pdQA('.giveends span');
+      text((o[0] || {}).textContent || '', 52, 45 + oy, BLACK); text((o[1] || {}).textContent || '', 52, 95 + oy, BLACK);
+      for (const [k, y] of [[1, 78], [3, 128]]) { const t = (ends[k] || {}).textContent || ''; text(t, 125 + ox - width(t, true), y + oy, BLACK, true); } },
+    cancel: () => pdBtn(0), close: [2511] },
+};
+
 // ---------- the buttons ----------
 function setForm(f) { PS.form = f; de.classList.toggle('palmmoney', f === '$'); de.classList.toggle('palmhist', f === 'H'); layoutButtons(); paint(); }
 function tapButton(id) {
@@ -1157,12 +1269,12 @@ function buildScreen() {
   document.addEventListener('keydown', (e) => { if (!PS.alert) return; if (e.key === 'Enter' || e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); closeAlert(e.key === 'Escape' ? PS.alert.buttons.length - 1 : 0); } }, true);
   const fh = document.createElement('div'); fh.className = 'palmformhit';
   const fat = (e) => { const r = main.getBoundingClientRect(); return [Math.floor((e.clientX - r.left) / PS.s), Math.floor((e.clientY - r.top) / PS.s)]; };
-  fh.addEventListener('pointerdown', (e) => { if (FS.on) { e.preventDefault(); findDown(...fat(e)); } else if (PS.form === 'creation') { fh.setPointerCapture(e.pointerId); creationDown(...fat(e)); } else if (PS.form === 'build') buildDown(...fat(e)); else if (PS.form === 'organize') organizeDown(...fat(e)); else if (PS.form === 'prefs') prefsDown(...fat(e)); else if (PS.form === 'battle') battleDown(...fat(e)); else if (PS.form === 'autoplay') { fh.setPointerCapture(e.pointerId); autoPlayDown(...fat(e)); } });
-  fh.addEventListener('pointermove', (e) => { if (PS.form === 'creation' && CR.drag) creationMove(fat(e)[0]); else if (PS.form === 'autoplay' && AP.drag) autoPlayMove(fat(e)[0]); });
-  fh.addEventListener('pointerup', () => { CR.drag = null; AP.drag = null; });
+  fh.addEventListener('pointerdown', (e) => { if (FS.on) { e.preventDefault(); findDown(...fat(e)); } else if (PD.on) { e.preventDefault(); fh.setPointerCapture(e.pointerId); pdDown(...fat(e)); } else if (PS.form === 'creation') { fh.setPointerCapture(e.pointerId); creationDown(...fat(e)); } else if (PS.form === 'build') buildDown(...fat(e)); else if (PS.form === 'organize') organizeDown(...fat(e)); else if (PS.form === 'prefs') prefsDown(...fat(e)); else if (PS.form === 'battle') battleDown(...fat(e)); else if (PS.form === 'autoplay') { fh.setPointerCapture(e.pointerId); autoPlayDown(...fat(e)); } });
+  fh.addEventListener('pointermove', (e) => { if (PS.form === 'creation' && CR.drag) creationMove(fat(e)[0]); else if (PS.form === 'autoplay' && AP.drag) autoPlayMove(fat(e)[0]); else if (PD.on && PD.drag) pdMove(fat(e)[0]); });
+  fh.addEventListener('pointerup', () => { CR.drag = null; AP.drag = null; if (PD.drag) { PD.drag = null; pdAfter(); } });
   main.append(fh);
   // (a Palm form is a dialog: its name for screen readers and the tests; Escape cancels it, as its Cancel or Quit)
-  document.addEventListener('keydown', (e) => { if (e.key !== 'Escape' || PS.alert || PM.open) return; if (FS.on) { e.preventDefault(); closeFind(); } else if (PS.form === 'build') { e.preventDefault(); closeBuild(); } else if (PS.form === 'organize') { e.preventDefault(); closeOrganize(); } else if (PS.form === 'prefs') { e.preventDefault(); const C = pfControls(); if (C && C[3214]) C[3214].click(); closePrefs(); } else if (PS.form === 'autoplay') { e.preventDefault(); closeAutoPlay(); } else if (PS.form === 'battle') { e.preventDefault(); if (!BT.over) battleDown(0, 0); else closeBattle(false); } else if (PS.form === 'creation' && CR.f) { e.preventDefault(); const a = API(); closeCreation(); a.closeModal(); } });
+  document.addEventListener('keydown', (e) => { if (e.key !== 'Escape' || PS.alert || PM.open) return; if (FS.on) { e.preventDefault(); closeFind(); } else if (PD.on) { e.preventDefault(); if (PD.pop) { PD.pop = null; paint(); } else pdCancel(); } else if (PS.form === 'build') { e.preventDefault(); closeBuild(); } else if (PS.form === 'organize') { e.preventDefault(); closeOrganize(); } else if (PS.form === 'prefs') { e.preventDefault(); const C = pfControls(); if (C && C[3214]) C[3214].click(); closePrefs(); } else if (PS.form === 'autoplay') { e.preventDefault(); closeAutoPlay(); } else if (PS.form === 'battle') { e.preventDefault(); if (!BT.over) battleDown(0, 0); else closeBattle(false); } else if (PS.form === 'creation' && CR.f) { e.preventDefault(); const a = API(); closeCreation(); a.closeModal(); } });
   const hh = document.createElement('div'); hh.className = 'palmhisthit';
   hh.addEventListener('click', (e) => { const r = main.getBoundingClientRect(); historyTap(Math.floor((e.clientX - r.left) / PS.s), Math.floor((e.clientY - r.top) / PS.s)); });
   main.append(hh);
@@ -1379,8 +1491,8 @@ T.menuLayout = {
     [tl('Cancel Fleet Trip'), cmd((a, G) => { const f = a.curFleet(); if (f && (f.dest != null || (f.path && f.path.length))) { window.HO.cancelMove(G, f); a.draw(); a.renderPanel(); a.save(); } })], '-',
     [tl('Scrap Ship Types…'), cmd((a) => a.openScrapTypes())], '-', [tl('Review Battle…'), cmd((a) => a.openBattleList()), null, null, null, 'R']],
   Galaxy: [[tl('List All Explored Stars…'), cmd((a) => a.openStarList()), null, null, null, 'L'], [evacuateLabel, cmd((a, G, UI) => { if (UI.sel != null && a.evacuateHere(G.stars[UI.sel])) a.evacuateClick(UI.sel); }), null, null, null, 'E'], '-',
-    [tl('Dip Into Savings…'), cmd((a) => a.openDip())], '-',
-    [tl('Give Money/Metal To…'), cmd((a) => a.openGive())], [tl('Send Msg To…'), cmd((a) => a.openChat())], [tl('Surrender To…'), cmd((a) => a.openSurrender())], '-',
+    [tl('Dip Into Savings…'), cmd((a) => pdOpen(PDF.dip))], '-',
+    [tl('Give Money/Metal To…'), cmd(() => pdOpen(PDF.give))], [tl('Send Msg To…'), cmd(() => pdOpen(PDF.chat))], [tl('Surrender To…'), cmd(() => pdOpen(PDF.surrender))], '-',
     [tl('AutoPlay…'), cmd(() => openPalmAutoPlay()), null, null, null, 'A'], [tl('Play One Turn For Me'), cmd((a) => a.playOneTurn()), null, null, null, 'U'], '-',
     [tl('Armageddon…'), cmd((a) => a.toggleArmageddon())]],
   Map: [[tl('Zoom In'), () => zoomStep(1), null, null, null, '+'], [tl('Zoom Out'), () => zoomStep(-1), null, null, null, '-'], '-',

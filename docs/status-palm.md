@@ -54,7 +54,7 @@ but the map is one 160 x 160 picture drawn pixel by pixel (no smoothing); the ma
 | 7c | Preferences (3200) | **done** (capture 092: every pixel) | below |
 | 7d | Auto Play (1700) | **done** (captures 103, 104: 2 pixels apart) | below |
 | 7e | The battle screen (tFRM 2100) | **done** (video001: the boxes and buttons on its pixels) | below |
-| 7f | The rest (the remaining menu windows) | open: the page's windows | |
+| 7f | The rest (the remaining menu windows): Dip, Give, Send Message, Surrender done | in progress | Dip 0 px from 099; Give 100 |
 
 ### 1. Galaxy form: what is built and from where
 
@@ -250,8 +250,19 @@ FUN_00031d5c and the battle engine's FUN_0002144e, and measured on video001 mapp
 Not yet: the off-screen shot's ends ((80, 0) or (80, 140): the shot is drawn to the scrolled place); a planet's hatch for its people
 (not fully read; drawn as a ship's: dead when the people are); the waits are the code's ticks at 100 a second (LIKELY).
 
+### 7f. The other menu windows, drawn from their tFRM
+
+`pdPaint` / `pdDown` / `pdOpen` and the bindings `PDF`: one engine draws a form from its tFRM as Palm OS draws its objects (labels in
+their font, fields, buttons, popup triggers with the arrow at x + 3 and the words at x + 15, sliders, push buttons, check boxes, lists,
+bitmaps; a popup trigger's list only when tapped) over the page's own window for that command, opened unseen. Each binding names which
+of the page window's controls each object works, so the rules stay the page's. A form at the screen's foot is drawn over the galaxy.
+Escape closes an open popup list, then the form (Cancel).
+- Dip Into Savings (tFRM 2000): capture 099, 0 pixels apart. The slider is the page's 5.0.5 window's (0-30%).
+- Give Money/Metal (tFRM 2500): capture 100, apart only where the game differs (the recipient, the amounts). The amounts beside
+  "Money:" and "Metal:" at x 52 (measured), each slider's ends under it (0 left, what you have right, bold).
+- Send Message (tFRM 2600) and Surrender (tFRM 2700): at the screen's foot; no capture, drawn from the tFRM alone.
+
 ## Next
 
-The remaining windows still the page's (7f): Enemies and Allies (3100), Rank History (2800), List All (3600), Give (2500), Send
-Message (2600), Surrender (2700), Scrap Ship Types (2400), Radical Research (3000), Dip Into Savings (2000), Game Over (3400),
-Congratulation (2900), New Game Wizard (4000).
+The remaining windows still the page's (7f): Enemies and Allies (3100), Rank History (2800), List All (3600), Scrap Ship Types
+(2400), Radical Research (3000), Game Over (3400), Congratulation (2900), New Game Wizard (4000).
