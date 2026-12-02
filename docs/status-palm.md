@@ -48,9 +48,13 @@ but the map is one 160 x 160 picture drawn pixel by pixel (no smoothing); the ma
 | 5 | Creation (tFRM 1200) | **done** (captures 010, 202) | below |
 | 6 | The menus (MBAR 1000) | **done** (captures 093, 105, 106, 135, 186, 198) | below |
 | 6b | Palm alerts (Talt) | **done** (captures 054, 199) | below |
-| 6c | Find A Star (shots 153-156) as a Palm form | open: the page's box | |
+| 6c | Find A Star (tFRM 3800) | **done** (captures 154, 155) | below |
 | 7 | Build Ships (1800) | **done** (captures 020, 050, 068, 077) | below |
-| 7b | Organize Fleets (2300), Preferences (3200), Auto Play (1700), Battle (video001) and the rest | open: the page's windows | |
+| 7b | Organize Fleets (2300) | **done** (captures 019, 071) | below |
+| 7c | Preferences (3200) | **done** (capture 092: every pixel) | below |
+| 7d | Auto Play (1700) | **done** (captures 103, 104: 2 pixels apart) | below |
+| 7e | The battle screen (tFRM 2100) | **done** (video001: the boxes and buttons on its pixels) | below |
+| 7f | The rest (the remaining menu windows) | open: the page's windows | |
 
 ### 1. Galaxy form: what is built and from where
 
@@ -177,7 +181,77 @@ The Palm forms are dialogs now (role, name; Escape cancels them); real-play taps
 Not yet: the name field's editing (the type's name is shown, not editable); the help "i" (the Tips, form 2000 + help string 2002);
 Dev/Pro's exact meaning for a type already built (shown as the next ship's); the list's order as the program keeps it.
 
+### 7b. Organize Fleets
+
+`paintOrganize` / `organizeDown` / `openPalmOrganize` (T.window 'group', when the ruleset has the Palm's pileMove): the form from tFRM
+2300, objects 2 lower, measured on captures 019 and 071 (every pixel the same but the game's own numbers and names): two fleet popups
+(your fleets at the star, then "Empty Fleet"; each fleet by its first pile), each over its list of piles ("1 Col (2/2)": the count,
+the class's first three letters, Weapons / Shields; the selected one navy); the arrow between them, pointing away from the selected
+pile's side, moves the whole pile to the other side's fleet or a new one (rs.pileMove, FUN_0004af48); for the selected pile R and S
+(its type's range and speed), F (the fleet's fuel), C (colonists), Delayed Arrival and Battle Attitude (Normal, Offensive, Defensive:
+the pile's stance bits); for its fleet ETA, Scrap (the metal scrapping would give, the ruleset's scrapReturn), To and Final ("n/a"
+with no orders); Split and Group All (5.0.5's, FUN_00079ea8 and FUN_00079a18, as the page's window does them); Done (Escape too).
+Measured: the popup triggers' labels are 1 left of Creation's (x + 15, not 16); the check box is 8 x 8 at (149, 85).
+The Palm forms' way out (Build's Cancel, Organize's Done) is also a real button laid over the drawn one, for the keyboard, screen
+readers and real-play; a tap there is the form's own.
+Not yet: what the "ships ◀ N" counter (2345-2347) does (drawn as the captures show it: the pile's count, ◀ only); the Delayed Arrival
+check mark's pixels (no capture shows it checked); more than three piles in a list (no scrolling); the help "i".
+
+### 7c. Preferences
+
+`paintPrefs` / `prefsDown` / `openPalmPrefs` (the Game menu's Preferences…): tFRM 3200 (its frame at (2, 2): objects 2 right and 2
+lower) drawn from js/skins/palm/forms.js, every pixel as capture 092 but the navy's shade: the modal frame and title (the alerts', now
+`modalFrame`), Player Sex and its list, the check boxes (Palm OS 4.1's box and check mark, `CHECK_BOX`, taken from capture 092; Organize
+Fleets' Delayed Arrival uses them now), Sound, Cancel, OK. What they do is the page's Palm Preferences (rs.prefsWindow 'palm'), opened
+unseen and worked by the form: a box ticks its check box, the list sets its select, Cancel and OK press its buttons. The page window's
+"Remake options" (modern conveniences, the pointer's explanations, temperatures) are a card beside the screen, or under it, or folded
+at the window's foot when there is no room.
+Not yet: Disable Auto-Off (3212) and the field 3213 are in the form but not on capture 092, so not drawn (what hides them is not traced).
+
+### 7d. Auto Play
+
+`paintAutoPlay` / `autoPlayDown` / `openPalmAutoPlay` (the menu's AutoPlay…, Ctrl/⌘ A): tFRM 1700 drawn from forms.js, measured on
+captures 103 (off: only the Auto Play box, Cancel, OK) and 104 (on: all of it; 2 pixels apart, under a slider's thumb): the push
+buttons (a 12 x 12 square, filled when chosen), the two sliders (0-100, rs.autoPlayRange; "Friendly" at the left, "Dig in" at the
+right), "Turn Off When Something Interesting Happens: battles, colonizations, tech level changes, etc." in its four lines. What they do
+is the page's 5.0.5 Auto Play window (rs.autoPlayWindow '505'), opened unseen and worked by the form; its "Click through messages
+every" has no place on the Palm's form and keeps its value (what the Palm does with the messages while it plays is not traced).
+Measured on the way: a modal form's title is centred with the half pixel to the right (Math.ceil: 103, 104, 019, 050); a slider's
+thumb is white between its edges on every row (104).
+Not yet: the field 1714 (not on the captures); the "i" help.
+
+### 6c. Find A Star
+
+`findStar` / `drawFind` / `findDown` (the Map menu's Find A Star…, Ctrl/⌘ F): tFRM 3800, a modal form at the screen's foot over the
+galaxy form (its frame (2, 100, 156, 58), so the alerts' frame from y 98), measured on captures 154 and 155: every pixel but the map
+under the round corners, the insertion point (it blinks on the Palm; drawn steady here) and the Graffiti shift indicator (not drawn).
+"Find:" bold, the 12-character field with Palm OS's dotted underline (every other pixel at the field's foot; the grey (143, 143, 143)
+as the captures show it, not from the palette), OK bold, Cancel. The field is a real input laid over it, its words drawn in the
+Palm's font. Enter is OK, Escape Cancel.
+Not yet: what OK does in the program (not traced: here the first star whose name begins with the words, or has them, is selected and
+centred, as the page's box did; no capture shows the result).
+
+### 7e. The battle screen
+
+`openPalmBattle` / `paintBattle` / `battleDown` (T.battleWindow, the Palm's own with modern conveniences too): read in FUN_00030242 …
+FUN_00031d5c and the battle engine's FUN_0002144e, and measured on video001 mapped to the Palm's pixels (Jake's battle at Fluxer):
+- the modal frame, the title "%s in %ld" (FUN_00031910); the battle in a black 156 x 144 window at the form's (0, 12), words white
+- the groups from the ruleset's panel (rs.battlePanel: the viewer's side left at x 1, the other at x 90, 35 apart, 4 rows; the
+  arrows scroll once it is over): each a 65 x 26 picture on black (the ship at the Palm's density: special pictures or engine, hull,
+  nose 20 apart; the planet 6009), the right column mirrored, Tbmp 3500's hatch over the rightmost damage % (all of it when dead)
+- the names view (first, and with Info): "+name" / "-name" (the luck) centred in 65 under the picture, the hat at (20, 1): yours 2901,
+  another's 2918 + hat (+9 a woman); the words view: the panel's words centred in 77 (the right column's 12 to the left)
+- "Round N" in a white box framed #330066 (2 pixels) centred on the form's (77, 66), 0.8 s for the first, 0.25 s for the others
+  (on video001's pixels); a shot: a red line from x 66 to 90 (or back) between the groups' y + 13, a quarter at a time, 4 steps of
+  50 ms, only for a group's last shot or a kill; a kill: Tbmp 5000-5002 over the target, 80 ms each
+- the end: the box with 9036 (won) or 9037 (lost) and tSTL 6001.54-59's words (you or your best buddy; won, lost, lost in the first
+  round) on video001's pixels; Info and OK (white, round corners 2, 1: on the video's pixels); Info goes result, words, names;
+  OK closes. A tap while it plays goes straight to the end, as FUN_00031c8c's pen check.
+Not yet: the off-screen shot's ends ((80, 0) or (80, 140): the shot is drawn to the scrolled place); a planet's hatch for its people
+(not fully read; drawn as a ship's: dead when the people are); the waits are the code's ticks at 100 a second (LIKELY).
+
 ## Next
 
-Organize Fleets (2300, captures 019, 055, 071-073, 162), Preferences (3200, capture 092), Auto Play (1700, 103-104), Find A Star (6c),
-then the battle screen (video001).
+The remaining windows still the page's (7f): Enemies and Allies (3100), Rank History (2800), List All (3600), Give (2500), Send
+Message (2600), Surrender (2700), Scrap Ship Types (2400), Radical Research (3000), Dip Into Savings (2000), Game Over (3400),
+Congratulation (2900), New Game Wizard (4000).

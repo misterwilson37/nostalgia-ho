@@ -115,7 +115,7 @@ function px(x, y, c) { if (x < 0 || y < 0 || x >= PS.W || y >= PS.H) return; con
 function fill(x, y, w, h, c) { for (let j = y; j < y + h; j++) for (let i = x; i < x + w; i++) px(i, j, c); }
 // Palm OS's rounded rectangles: the corner's pixels as the captures show them (the map's
 // corner of 7: 4, 2, 1, 1); `inset(k)` the row k from the top or bottom edge
-const ROUND = { 3: [1], 4: [3, 1, 1], 7: [4, 2, 1, 1] }; // (3: the strip's fill, which shows past its frame's corners: capture 012)
+const ROUND = { 2: [2, 1], 3: [1], 4: [3, 1, 1], 7: [4, 2, 1, 1] }; // (2: a button's white fill on black, video001's Info and OK) // (3: the strip's fill, which shows past its frame's corners: capture 012)
 const inset = (r, k) => { const t = ROUND[r] || []; return k < t.length ? t[k] : 0; };
 function fillRound(x, y, w, h, r, c) {
   for (let j = 0; j < h; j++) { const k = Math.min(j, h - 1 - j), n = inset(r, k); fill(x + n, y + j, w - 2 * n, 1, c); }
@@ -237,6 +237,10 @@ function paint() {
   if (!ON() || !a || !fb) return;
   if (PS.form === 'creation') { clear(); paintCreation(a); fbCtx.putImageData(img, 0, 0); if (CR.pic) { fbCtx.imageSmoothingEnabled = false; fbCtx.drawImage(CR.pic, 2, 29); } return; }
   if (PS.form === 'build' && a.G) { clear(); paintBuild(a); fbCtx.putImageData(img, 0, 0); return; }
+  if (PS.form === 'organize' && a.G) { clear(); paintOrganize(a); fbCtx.putImageData(img, 0, 0); return; }
+  if (PS.form === 'prefs') { clear(); paintPrefs(); fbCtx.putImageData(img, 0, 0); return; }
+  if (PS.form === 'autoplay') { clear(); paintAutoPlay(); fbCtx.putImageData(img, 0, 0); return; }
+  if (PS.form === 'battle' && a.G && BT.b) { clear(); paintBattle(); fbCtx.putImageData(img, 0, 0); return; }
   if (!a.G) return;
   const G = a.G, ME = a.ME, UI = a.UI;
   // the selection's changes pick the strip's mode: a star picked shows the star, a fleet picked (its dot on the map) the ships
@@ -261,10 +265,11 @@ function paint() {
   finishPaint(G);
 }
 // the buttons a form has (tFRM 1400: all; tFRM 1600: G $ H E), the year, the menus
-const FORM_BUTTONS = { G: [1405, 1403, 1404, 1402, 1408, 1406, 1407], $: [1405, 1403, 1404, 1406], H: [1405, 1403, 1404, 1406], creation: [], build: [] };
+const FORM_BUTTONS = { G: [1405, 1403, 1404, 1402, 1408, 1406, 1407], $: [1405, 1403, 1404, 1406], H: [1405, 1403, 1404, 1406], creation: [], build: [], organize: [], prefs: [], autoplay: [], battle: [] };
 function finishPaint(G) {
   for (const [id, l, x0, y0] of BUTTONS) if (FORM_BUTTONS[PS.form].includes(id)) pushButton(l, ...at(id, x0, y0), (id === 1405 && PS.form === 'G') || (id === 1403 && PS.form === '$') || (id === 1404 && PS.form === 'H') || (id === 1407 && PS.strip));
   year(G.year);
+  drawFind();
   drawAlert();
   drawMenus();
   fbCtx.putImageData(img, 0, 0);
@@ -440,7 +445,7 @@ function historyTap(x, y) {
 
 // ---------- Palm OS controls, drawn as Palm OS 4.1 draws them (measured on the captures) ----------
 // a popup trigger: the down arrow (rows 8, 6, 4, 2 wide) at (x + 3, y + 4), its words at x + 16 (capture 010)
-function popupTrigger(o, label) { const [x, y] = o.frame; for (let k = 0; k < 4; k++) fill(x + 3 + k, y + 4 + k, 8 - 2 * k, 1, BLACK); text(label, x + 16, y, BLACK, o.font === 1); }
+function popupTrigger(o, label) { const [x, y] = o.frame; for (let k = 0; k < 4; k++) fill(x + 3 + k, y + 4 + k, 8 - 2 * k, 1, BLACK); text(label, x + (o.tx || 16), y, BLACK, o.font === 1); }
 // a feedback slider: Palm OS's own bitmaps from the ROM (Tbmp 13351 the background, 114 x 15, drawn as its left w / 2 + 1 and its right
 // w / 2 - 1 columns; Tbmp 13350 the thumb, 9 x 11, 2 down, at (value - min) x (w - 9) / (max - min)) (capture 010)
 const SLIDER = {"13350":["000111000","001000100","011000110","101000101","101000101","101000101","101000101","101000101","011000110","001000100","000111000"],"13351":["000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000","000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000","000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000","000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000","000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000","000000111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111000000","000011000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000110000","000010111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111010000","000011000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000110000","000000111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111000000","000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000","000010000001000000100000010000001000000100000010000001000000100000010000001000000100000010000001000000100000010000","000010000001000000100000010000001000000100000010000001000000100000010000001000000100000010000001000000100000010000","000010000001000000100000010000001000000100000010000001000000100000010000001000000100000010000001000000100000010000","000111000000000000000000111000000000000000000111000000000000000000111000000000000000000111000000000000000000111000"]};
@@ -448,7 +453,7 @@ function slider(o, value) {
   const [x, y, w] = o.frame, bg = SLIDER['13351'], th = SLIDER['13350'], lw = Math.floor(w / 2) + 1, rw = w - lw;
   bg.forEach((row, j) => { for (let i = 0; i < lw; i++) if (row[i] === '1') px(x + i, y + j, BLACK); for (let i = 0; i < rw; i++) if (row[row.length - rw + i] === '1') px(x + lw + i, y + j, BLACK); });
   const tx = x + Math.round((Math.max(o.min, Math.min(o.max, value)) - o.min) * (w - 9) / Math.max(1, o.max - o.min));
-  th.forEach((row, j) => { for (let i = 0; i < 9; i++) { if (row[i] === '1') px(tx + i, y + 2 + j, BLACK); else if (i > 1 && i < 7 && j > 0 && j < 10) px(tx + i, y + 2 + j, WHITE); } });
+  th.forEach((row, j) => { const l = row.indexOf('1'), r = row.lastIndexOf('1'); for (let i = 0; i < 9; i++) { if (row[i] === '1') px(tx + i, y + 2 + j, BLACK); else if (i > l && i < r) px(tx + i, y + 2 + j, WHITE); } });
 }
 const sliderValue = (o, x) => Math.round(o.min + Math.max(0, Math.min(1, (x - o.frame[0] - 4) / (o.frame[2] - 9))) * (o.max - o.min));
 // a popup list open over a trigger: the list's frame (its height the items' 11 each), a 1-pixel frame and a shadow, the chosen item #330099
@@ -538,12 +543,17 @@ function alertGeom() {
   const bs = A.buttons.map(t => { const w = Math.max(36, width(t) + 6), b = { t, x, w }; x += w + 6; return b; });
   return { h, top, bs, by: PS.H - 19 };
 }
+// a modal form's frame (Palm OS 4.1's, as the alerts and Preferences show it): a title bar with round top corners, a 2-pixel frame
+// with round bottom corners, all #330099
+function modalFrame(top, W, H) {
+  fill(2, top, W - 4, 1, PUSHED); fill(1, top + 1, W - 2, 1, PUSHED); fill(0, top + 2, W, 12, PUSHED);
+  fill(2, top + 14, W - 4, H - top - 16, WHITE); fill(0, top + 14, 2, H - top - 16, PUSHED); fill(W - 2, top + 14, 2, H - top - 16, PUSHED);
+  fill(0, H - 3, 3, 1, PUSHED); fill(W - 3, H - 3, 3, 1, PUSHED); fill(1, H - 2, W - 2, 1, PUSHED); fill(2, H - 1, W - 4, 1, PUSHED);
+}
 function drawAlert() {
   const A = PS.alert; if (!A) return;
   const { top, bs, by } = alertGeom(), W = PS.W;
-  fill(2, top, W - 4, 1, PUSHED); fill(1, top + 1, W - 2, 1, PUSHED); fill(0, top + 2, W, 12, PUSHED);
-  fill(2, top + 14, W - 4, PS.H - top - 16, WHITE); fill(0, top + 14, 2, PS.H - top - 16, PUSHED); fill(W - 2, top + 14, 2, PS.H - top - 16, PUSHED);
-  fill(0, PS.H - 3, 3, 1, PUSHED); fill(W - 3, PS.H - 3, 3, 1, PUSHED); fill(1, PS.H - 2, W - 2, 1, PUSHED); fill(2, PS.H - 1, W - 4, 1, PUSHED);
+  modalFrame(top, W, PS.H);
   const tw = width(A.title, true); text(A.title, Math.floor((W - tw) / 2), top + 2, WHITE, true);
   A.lines.forEach((ln, i) => text(ln, 34, top + 21 + 11 * i, BLACK, true));
   for (const b of bs) button(b.t, b.x, by, b.w);
@@ -588,7 +598,7 @@ function bsCosts(a) {
 function paintBuild(a) {
   const H = window.HO, G = a.G, p = G.players[a.ME], s = G.stars[BS.sid], D = bsDesigns(G, p), Y = 2;
   fill(0, 0, PS.W, PS.H, WHITE);
-  fill(0, 0, PS.W, 14, PUSHED); const t = TL('Build Ships'); text(t, Math.floor((PS.W - width(t, true)) / 2), 2, WHITE, true);
+  fill(0, 0, PS.W, 14, PUSHED); const t = TL('Build Ships'); text(t, Math.ceil((PS.W - width(t, true)) / 2), 2, WHITE, true);
   INFO_ICON.forEach((row, j) => { for (let i = 0; i < 12; i++) if (row[i] === '1') px(146 + i, 2 + j, WHITE); });
   // the list
   frame(1, 15 + Y, 86, 44, BLACK, false);
@@ -682,8 +692,424 @@ function openPalmBuild(sid) {
   de.classList.add('palmform'); PS.prevForm = PS.form; PS.form = 'build'; formRole(TL('Build Ships')); layoutButtons(); paint();
   return true;
 }
-function formRole(name) { const h = document.querySelector('.palmformhit'); if (!h) return; if (name) { h.setAttribute('role', 'dialog'); h.setAttribute('aria-label', name); h.dataset.form = PS.form; } else { h.removeAttribute('role'); h.removeAttribute('aria-label'); delete h.dataset.form; } }
+// (and its way out as a real button over the drawn one, for the keyboard, screen readers and the tests: a tap there is the form's own,
+// through the hit layer; the button acts only when the keyboard presses it)
+const FORM_CLOSE = { build: ['Cancel', 123, 119, 32, () => closeBuild()], organize: ['Done', 119, 147, 40, () => closeOrganize()], autoplay: ['Cancel', 79, 143, 36, () => closeAutoPlay()], battle: ['OK', 69, 142, 24, () => { if (!BT.over) btFinish(); closeBattle(false); }], prefs: ['Cancel', 79, 143, 36, () => { const C = pfControls(); if (C && C[3214]) C[3214].click(); closePrefs(); }] };
+function formRole(name) {
+  const h = document.querySelector('.palmformhit'); if (!h) return; h.querySelectorAll('.palmformclose').forEach(e => e.remove());
+  if (!name) { h.removeAttribute('role'); h.removeAttribute('aria-label'); delete h.dataset.form; return; }
+  h.setAttribute('role', 'dialog'); h.setAttribute('aria-label', name); h.dataset.form = PS.form;
+  const c = FS.on ? ['Cancel', 49, fsTop() + 44, 36, () => closeFind()] : FORM_CLOSE[PS.form]; if (!c) return;
+  const btn = document.createElement('button'); btn.className = 'palmformclose'; btn.type = 'button'; btn.setAttribute('aria-label', TL(c[0]));
+  Object.assign(btn.style, { left: `calc(${c[1]}px * var(--pp))`, top: `calc(${c[2]}px * var(--pp))`, width: `calc(${c[3]}px * var(--pp))`, height: `calc(12px * var(--pp))` });
+  btn.addEventListener('click', (e) => { if (e.detail === 0) c[4](); }); h.append(btn);
+}
 function closeBuild() { BS.open = null; formRole(null); de.classList.remove('palmform'); PS.form = PS.prevForm && PS.prevForm !== 'build' ? PS.prevForm : 'G'; layoutButtons(); paint(); }
+
+
+// ---------- Organize Fleets (tFRM 2300; FUN_00077b6e, FUN_00078724, FUN_000790ea, FUN_00079a18, FUN_00079ea8) ----------
+// The form from tFRM 2300, objects 2 lower, as captures 019, 055, 071, 072 show it: two fleet popups (your fleets at the star and "Empty
+// Fleet"), each with the list of its piles ("1 Col (2/2)": the count, the class's first three letters, Weapons / Shields); the arrow
+// between them (▶ when the selected pile is on the left, ◀ on the right) moves the whole selected pile to the other side's fleet or to a
+// new one (rs.pileMove, FUN_0004af48); for the selected pile R, S (its design's range and speed), F (the fleet's fuel), C (colonists),
+// Delayed Arrival and Battle Attitude (Normal, Offensive, Defensive: the pile's stance bits, fleet dstance); for its fleet ETA, Scrap
+// (the metal its scrapping would give, the engine's scrapReturn), To and Final; Split and Group All (5.0.5's, as the page's window), Done.
+// The popup triggers' labels are 15 to the right, not Creation's 16, as captures 019 and 071 show (why is not traced).
+// The "ships" counter (2345-2347) is drawn as captured (the pile's count); what its arrows change is not traced.
+const OF = { sid: null, L: null, R: 'empty', sel: null, open: null };
+const ABBR3 = (t) => TL(KIND_NAME[t] || 'Fighter').slice(0, 3);
+function ofFleets(a) { const G = a.G; const fl = G.fleets.filter(f => f.owner === a.ME && f.star === OF.sid && f.to == null && !f.sat && window.HO.fleetCount(f) > 0); return a.fleetOrder ? a.fleetOrder(fl) : fl; }
+function ofPiles(a, f) { if (!f) return []; const out = []; for (const k in f.ships) if (f.ships[k] > 0) { const d = window.HO.getDesign(a.G, f.owner, +k); if (d) out.push({ did: +k, d, n: f.ships[k], text: `${f.ships[k]} ${ABBR3(d.type)} (${d.W}/${d.S})` }); } return out; }
+const ofF = (a, id) => (id === 'empty' || id == null ? null : a.G.fleets.find(f => f.id === id && f.star === OF.sid && window.HO.fleetCount(f) > 0) || null);
+const ofLabel = (a, f) => (f ? (ofPiles(a, f)[0] || {}).text || '' : TL('Empty Fleet'));
+const STANCES = [['Normal', 0], ['Offensive', 4], ['Defensive', 2]];
+function ofBits(f, did) { return f.dstance && f.dstance[did] != null ? f.dstance[did] : (f.delayed ? 1 : 0) | (f.stance === 'defensive' ? 2 : f.stance === 'offensive' ? 4 : 0); }
+function paintOrganize(a) {
+  const H = window.HO, G = a.G, Y = 2, fl = ofFleets(a);
+  if (OF.L !== 'empty' && !ofF(a, OF.L)) OF.L = fl[0] ? fl[0].id : 'empty';
+  if (OF.R !== 'empty' && !ofF(a, OF.R)) OF.R = 'empty';
+  const FL = ofF(a, OF.L), FR = ofF(a, OF.R);
+  if (OF.sel && !(ofF(a, OF.sel.fid) && ofF(a, OF.sel.fid).ships[OF.sel.did] > 0)) OF.sel = null;
+  if (!OF.sel && FL) { const p0 = ofPiles(a, FL)[0]; if (p0) OF.sel = { fid: FL.id, did: p0.did, side: 'L' }; }
+  fill(0, 0, PS.W, PS.H, WHITE);
+  fill(0, 0, PS.W, 14, PUSHED); const t = TL('Organize Fleets'); text(t, Math.floor((PS.W - width(t, true)) / 2), 2, WHITE, true);
+  INFO_ICON.forEach((row, j) => { for (let i = 0; i < 12; i++) if (row[i] === '1') px(146 + i, 2 + j, WHITE); });
+  popupTrigger({ frame: [0, 14 + Y], tx: 15 }, ofLabel(a, FL)); popupTrigger({ frame: [92, 14 + Y], tx: 15 }, ofLabel(a, FR));
+  for (const [side, x, f] of [['L', 1, FL], ['R', 89, FR]]) {
+    frame(x, 29 + Y, 70, 33, BLACK, false);
+    ofPiles(a, f).slice(0, 3).forEach((pl, i) => { const on = OF.sel && OF.sel.side === side && f && OF.sel.fid === f.id && OF.sel.did === pl.did; if (on) fill(x, 29 + Y + 11 * i, 70, 11, PUSHED); text(pl.text, x + 2, 29 + Y + 11 * i, on ? WHITE : BLACK, false, 67, true); });
+  }
+  const sf = OF.sel && ofF(a, OF.sel.fid), sp = sf && ofPiles(a, sf).find(q => q.did === OF.sel.did);
+  if (!sp) checkBox(147, 81 + Y, false);
+  if (sp) { const ax = 74 + 3, ay = 33 + Y + 1; for (let k = 0; k < 6; k++) { if (OF.sel.side === 'L') fill(ax + k, ay + k, 1, 11 - 2 * k, BLACK); else fill(ax + 5 - k, ay + k, 1, 11 - 2 * k, BLACK); } }
+  text(TL('ships'), 1, 67 + Y, BLACK, true);
+  if (sp) { for (let k = 0; k < 6; k++) fill(32 + k, 66 + Y + 5 - k, 1, 1 + 2 * k, BLACK); const ns = String(sp.n); text(ns, 61 - width(ns), 66 + Y, BLACK); }
+  text('R:', 2, 81 + Y, BLACK, true); text('S:', 4, 92 + Y, BLACK, true); text('F:', 30, 81 + Y, BLACK, true); text('C:', 29, 92 + Y, BLACK, true);
+  text(TL('Delayed Arrival'), 67, 81 + Y, BLACK, true); text(TL('Battle Attitude'), 77, 93 + Y, BLACK, true);
+  if (sp) {
+    text(String(sp.d.type === 'satellite' ? 0 : sp.d.R), 14, 81 + Y, BLACK); text(String(sp.d.V), 14, 92 + Y, BLACK);
+    text(String(Math.round(sf.fuel || 0)), 40, 81 + Y, BLACK); text(String(sf.colonists || 0), 40, 92 + Y, BLACK);
+    const bits = ofBits(sf, sp.did);
+    checkBox(147, 81 + Y, !!(bits & 1));
+    popupTrigger({ frame: [100, 105 + Y], tx: 15 }, TL((STANCES.find(st => st[1] === (bits & 6)) || STANCES[0])[0]));
+  }
+  text(TL('ETA'), 4, 118 + Y, BLACK, true); text(TL('Scrap'), 30, 118 + Y, BLACK, true); text(TL('To:'), 76, 118 + Y, BLACK, true); text(TL('Final:'), 66, 130 + Y, BLACK, true);
+  if (sf) {
+    const dest = sf.dest != null ? sf.dest : null, last = sf.path && sf.path.length ? sf.path[sf.path.length - 1] : dest;
+    const eta = dest != null ? H.arrivalYear(G, Math.ceil(H.starDist(G, sf.star, dest) / H.fleetSpeed(G, sf))) : 0;
+    let metal = 0; const rate = H.rules(G).scrapReturn(G, G.players[sf.owner]); for (const k in sf.ships) { const d = H.getDesign(G, sf.owner, +k); if (d) metal += H.designCost(G, d).metal * sf.ships[k] * rate; }
+    text(String(eta), 4, 130 + Y, BLACK); text(a.fmt(Math.round(metal)), 30, 130 + Y, BLACK, false, 34, true);
+    text(dest != null ? G.stars[dest].name : TL('n/a'), 95, 118 + Y, BLACK, false, 64, true); text(last != null ? G.stars[last].name : TL('n/a'), 95, 130 + Y, BLACK, false, 64, true);
+  }
+  button(TL('Split'), 1, 145 + Y, 40); button(TL('Group All'), 45, 145 + Y, 40); button(TL('Done'), 119, 145 + Y, 40, true);
+  if (OF.open) { const [fr, items, chosen] = OF.open; popupList({ frame: fr }, items, chosen); }
+}
+function organizeDown(x, y) {
+  const a = API(), H = window.HO, G = a.G, Y = 2, inR = (r) => x >= r[0] && x < r[0] + r[2] && y >= r[1] && y < r[1] + r[3];
+  if (OF.open) { const [fr, items, , pick] = OF.open, r = [fr[0], fr[1], fr[2], items.length * 11]; OF.open = null; if (inR(r)) pick(Math.floor((y - r[1]) / 11)); paint(); return; }
+  const fl = ofFleets(a), choices = [...fl.map(f => f.id), 'empty'], labels = choices.map(id => ofLabel(a, ofF(a, id)));
+  if (inR([0, 14 + Y, 70, 12])) { OF.open = [[0, 15 + Y, 68], labels, choices.indexOf(OF.L), (i) => { OF.L = choices[i]; OF.sel = null; }]; paint(); return; }
+  if (inR([92, 14 + Y, 66, 12])) { OF.open = [[92, 15 + Y, 68], labels, choices.indexOf(OF.R), (i) => { OF.R = choices[i]; }]; paint(); return; }
+  for (const [side, x0, id] of [['L', 1, OF.L], ['R', 89, OF.R]]) {
+    if (!inR([x0, 29 + Y, 70, 33])) continue;
+    const f = ofF(a, id), pl = ofPiles(a, f)[Math.floor((y - 29 - Y) / 11)];
+    if (pl) OF.sel = { fid: f.id, did: pl.did, side }; paint(); return;
+  }
+  const sf = OF.sel && ofF(a, OF.sel.fid);
+  if (sf && inR([74, 33 + Y, 12, 12])) {
+    const to = ofF(a, OF.sel.side === 'L' ? OF.R : OF.L), nf = H.rules(G).pileMove(G, sf, OF.sel.did, to);
+    if (nf) { if (OF.sel.side === 'L') OF.R = nf.id; else OF.L = nf.id; OF.sel = { fid: nf.id, did: OF.sel.did, side: OF.sel.side === 'L' ? 'R' : 'L' }; }
+    a.renderPanel(); a.draw(); paint(); return;
+  }
+  if (sf && inR([147, 81 + Y, 19, 12])) { const b = ofBits(sf, OF.sel.did) ^ 1; (sf.dstance = sf.dstance || {})[OF.sel.did] = b; paint(); return; }
+  if (sf && inR([100, 105 + Y, 47, 12])) { const bits = ofBits(sf, OF.sel.did); OF.open = [[100, 105 + Y, 58], STANCES.map(st => TL(st[0])), STANCES.findIndex(st => st[1] === (bits & 6)), (i) => { (sf.dstance = sf.dstance || {})[OF.sel.did] = (ofBits(sf, OF.sel.did) & 1) | STANCES[i][1]; }]; paint(); return; }
+  if (inR([1, 145 + Y, 40, 12]) && sf) { // Split (5.0.5's, as the page's window)
+    const n = sf.ships[OF.sel.did]; let nf = null;
+    if (n > 1) nf = H.splitFleet(G, sf, { [OF.sel.did]: n >> 1 });
+    else for (const k of Object.keys(sf.ships).filter(k => sf.ships[k] > 0).slice(1)) nf = H.splitFleet(G, sf, { [k]: sf.ships[k] }) || nf;
+    if (nf) OF.R = nf.id; a.renderPanel(); a.draw(); paint(); return;
+  }
+  if (inR([45, 145 + Y, 40, 12])) { // Group All (5.0.5's, as the page's window)
+    const allBio = (f) => { const ds = H.fleetDesigns(G, f); return ds.length > 0 && ds.every(d => d.type === 'bio'); };
+    for (const bio of [false, true]) { const same = fl.filter(f => allBio(f) === bio), tgt = sf && allBio(sf) === bio ? sf : same[0];
+      for (const f of same) if (f !== tgt && G.fleets.includes(f) && G.fleets.includes(tgt) && H.canMerge(G, tgt, f)) H.mergeFleets(G, tgt, f); }
+    OF.R = 'empty'; OF.sel = null; a.renderPanel(); a.draw(); paint(); return;
+  }
+  if (inR([119, 145 + Y, 40, 12])) { closeOrganize(); return; }
+}
+function openPalmOrganize(sid) {
+  const a = API(); OF.sid = sid; OF.open = null; OF.sel = null; const fl = ofFleets(a); OF.L = fl[0] ? fl[0].id : 'empty'; OF.R = 'empty';
+  de.classList.add('palmform'); PS.prevForm = PS.form; PS.form = 'organize'; formRole(TL('Organize Fleets')); layoutButtons(); paint(); return true;
+}
+function closeOrganize() { OF.open = null; formRole(null); de.classList.remove('palmform'); PS.form = PS.prevForm && !['organize', 'build'].includes(PS.prevForm) ? PS.prevForm : 'G'; const a = API(); if (a) { a.save(); a.renderPanel(); a.draw(); } layoutButtons(); paint(); }
+
+
+// ---------- Preferences (tFRM 3200) ----------
+// The form from tFRM 3200 (its frame (2, 2, 156, 156): objects 2 right and 2 lower), measured on capture 092: the modal frame and title
+// (as the alerts'), Player Sex and its popup (3205, list 3206: Female, Male), the check boxes in their words, Sound, Cancel and OK. The
+// capture doesn't show Disable Auto-Off (3212) or the field 3213: not drawn (why they are hidden is not traced). What each one does is
+// the page's Palm Preferences (rs.prefsWindow 'palm'), which this form opens unseen and works: its controls are set and its Cancel or
+// OK pressed. The page window's "Remake options" (modern conveniences and the rest, not the Palm's) are a card beside or under the screen.
+// Palm OS 4.1's check box, from capture 092 (from the control's x + 2, y + 1): off, and on with its check mark
+const CHECK_BOX = { off: ['0000000000', '1111111100', '1000000100', '1000000100', '1000000100', '1000000100', '1000000100', '1000000100', '1111111100', '0000000000'],
+  on: ['0000000011', '1111110111', '1000001110', '1011011100', '1011111000', '1001110100', '1000100100', '1000000100', '1111111100', '0000000000'] };
+function checkBox(x, y, on) { CHECK_BOX[on ? 'on' : 'off'].forEach((row, j) => { for (let i = 0; i < 10; i++) if (row[i] === '1') px(x + 2 + i, y + 1 + j, BLACK); }); }
+const PF = { root: null, open: false, card: null };
+const PF_HIDDEN = [3212, 3213];
+function pfControls() {
+  const r = PF.root; if (!r) return null;
+  const chk = [...r.querySelectorAll(':scope > label.chk input')], btns = r.querySelector(':scope > .btns');
+  return { sex: r.querySelector('.sexrow select'), 3203: chk[0], 3204: chk[1], 3208: chk[2], 3209: chk[3], 3210: chk[4], 3211: chk[5], 3212: chk[6],
+    3202: btns && btns.querySelector('input'), 3214: btns && btns.querySelectorAll('button')[0], 3201: btns && btns.querySelectorAll('button')[1] };
+}
+function paintPrefs() {
+  const F = window.PALMFORMS.forms[3200], C = pfControls(); if (!C) return;
+  fill(0, 0, PS.W, PS.H, WHITE);
+  modalFrame(0, 160, 160);
+  const t = TL(F.objects[0].text); text(t, Math.ceil((160 - width(t, true)) / 2), 2, WHITE, true);
+  for (const o of F.objects) {
+    if (PF_HIDDEN.includes(o.id) || !o.frame) continue;
+    const x = o.frame[0] + 2, y = o.frame[1] + 2;
+    if (o.type === 'label') text(TL(o.text), x, y, BLACK, o.font === 1);
+    else if (o.kind === 'check box') { checkBox(x, y, !!(C[o.id] && C[o.id].checked)); text(TL(o.text), x + 17, y, BLACK, o.font === 1); }
+    else if (o.kind === 'button') button(TL(o.text), x, y, o.frame[2], o.font === 1);
+    else if (o.kind === 'popup trigger') { const e = C.sex, opt = e && e.options[e.selectedIndex]; popupTrigger({ frame: [x, y], tx: 15 }, opt ? TL(opt.textContent) : ''); }
+  }
+  if (PF.open) { const e = C.sex; popupList({ frame: [65, 17, 68] }, [...e.options].map(o => TL(o.textContent)), e.selectedIndex); }
+}
+function prefsDown(x, y) {
+  const F = window.PALMFORMS.forms[3200], C = pfControls(); if (!C) return closePrefs();
+  const inR = (r) => x >= r[0] && x < r[0] + r[2] && y >= r[1] && y < r[1] + r[3];
+  if (PF.open) { const e = C.sex; PF.open = false; if (inR([65, 17, 68, e.options.length * 11])) { e.selectedIndex = Math.floor((y - 17) / 11); e.dispatchEvent(new Event('change', { bubbles: true })); } paint(); return; }
+  for (const o of F.objects) {
+    if (PF_HIDDEN.includes(o.id) || o.type !== 'control') continue;
+    const r = [o.frame[0] + 2, o.frame[1] + 2, o.frame[2], o.frame[3]]; if (o.kind === 'popup trigger') r[2] = 68;
+    if (!inR(r)) continue;
+    if (o.kind === 'check box' && C[o.id]) { C[o.id].checked = !C[o.id].checked; C[o.id].dispatchEvent(new Event('change', { bubbles: true })); paint(); return; }
+    if (o.kind === 'popup trigger') { PF.open = true; paint(); return; }
+    if (o.kind === 'button' && C[o.id]) { C[o.id].click(); closePrefs(); return; }
+  }
+}
+function placeRemakeCard() {
+  const c = PF.card, m = document.getElementById('main'); if (!c || !m) return;
+  const r = m.getBoundingClientRect(), W = innerWidth, H = innerHeight;
+  c.style.left = c.style.top = c.style.right = c.style.bottom = c.style.width = '';
+  if (W - r.right >= 250) Object.assign(c.style, { left: `${r.right + 12}px`, top: `${r.top}px`, width: `${Math.min(340, W - r.right - 24)}px` });
+  else if (H - r.bottom >= 120) Object.assign(c.style, { left: `${Math.max(8, r.left)}px`, top: `${r.bottom + 8}px`, width: `${Math.min(W - 16, Math.max(r.width, 280))}px` });
+  else { Object.assign(c.style, { left: '8px', right: '8px', bottom: '8px' }); c.open = false; }
+}
+function openPalmPrefs() {
+  const a = API(); a.openPrefs(); const root = document.querySelector('.prefs-palm');
+  if (!root) return; // (another version's Preferences: the page's own window)
+  PF.root = root; PF.open = false;
+  const fs = root.querySelector(':scope > fieldset.opts');
+  if (fs) { const card = document.createElement('details'); card.className = 'palmremake'; card.open = true; const sm = document.createElement('summary'); sm.textContent = (fs.querySelector('legend') || {}).textContent || 'Remake options'; card.append(sm, fs); document.body.append(card); PF.card = card; placeRemakeCard(); }
+  de.classList.add('palmform'); PS.prevForm = PS.form; PS.form = 'prefs'; formRole(TL('Preferences')); layoutButtons(); paint();
+}
+function closePrefs() {
+  if (PS.form !== 'prefs') return;
+  if (PF.card) { PF.card.remove(); PF.card = null; }
+  if (PF.root && PF.root.isConnected) { const a = API(); a.closeModal(); }
+  PF.root = null; PF.open = false; formRole(null); de.classList.remove('palmform');
+  PS.form = PS.prevForm && !['organize', 'build', 'prefs'].includes(PS.prevForm) ? PS.prevForm : 'G'; const a = API(); if (a && a.G) { a.renderPanel(); a.draw(); } layoutButtons(); paint();
+}
+setInterval(() => { if (PS.form === 'prefs' && PF.root && !PF.root.isConnected) closePrefs(); }, 200);
+addEventListener('resize', () => { if (PF.card) placeRemakeCard(); });
+
+
+// ---------- Auto Play (tFRM 1700; FUN_000713be, FUN_000718c2) ----------
+// The form from tFRM 1700 (frame (2, 2): objects 2 right and 2 lower), measured on captures 103 and 104: with Auto Play off only its
+// check box and Cancel, OK; on, the two push buttons (a 12 x 12 square, filled when chosen) "Have Computer Play For Me" over its two
+// sliders ("Friendly" at the left of the first, "Dig in" at the right of the second: aggressiveness and colonies defended, 0-100,
+// rs.autoPlayRange) and "Just End My Turns"; the check box "Turn Off When Something Interesting Happens: battles, colonizations, tech
+// level changes, etc." in four lines. What they do is the page's 5.0.5 Auto Play window (rs.autoPlayWindow '505'), opened unseen and
+// worked by the form. Its "Click through messages every" slider has nothing on the Palm's form and keeps its value; the field 1714
+// isn't on the captures and isn't drawn.
+const AP = { root: null, drag: null };
+const AP_ON_ONLY = [1703, 1704, 1705, 1706, 1707, 1708, 1709, 1710, 1711, 1712];
+function apControls() {
+  const r = AP.root; if (!r) return null; const q = (sel) => r.querySelector(sel);
+  return { 1702: q('input[name=on]'), 1703: q('input[name=mode][value=computer]'), 1704: q('input[name=mode][value=end]'), 1705: q('input[name=stop]'),
+    1709: q('input[name=aggr]'), 1710: q('input[name=dig]'), 1713: q('button.quiet'), 1701: q('button[type=submit]') };
+}
+const apSlider = (o, inp) => ({ frame: [o.frame[0] + 2, o.frame[1] + 2, o.frame[2]], min: +inp.min, max: +inp.max });
+function paintAutoPlay() {
+  const F = window.PALMFORMS.forms[1700], C = apControls(); if (!C) return;
+  fill(0, 0, PS.W, PS.H, WHITE); modalFrame(0, 160, 160);
+  const t = TL(F.objects[0].text); text(t, Math.ceil((160 - width(t, true)) / 2), 2, WHITE, true);
+  const on = !!(C[1702] && C[1702].checked);
+  for (const o of F.objects) {
+    if (!o.frame || o.type === 'title' || o.id === 1714 || (!on && AP_ON_ONLY.includes(o.id))) continue;
+    const x = o.frame[0] + 2, y = o.frame[1] + 2;
+    if (o.type === 'label') String(o.text).split('\r').forEach((ln, i) => text(TL(ln.trim()), x, y + 11 * i, BLACK, o.font === 1));
+    else if (o.kind === 'check box') { checkBox(x, y, !!(C[o.id] && C[o.id].checked)); if (o.text) text(TL(o.text), x + 17, y, BLACK, o.font === 1); }
+    else if (o.kind === 'push button') { if (C[o.id] && C[o.id].checked) fill(x - 1, y - 1, 14, 14, BLACK); else frame(x, y, 12, 12, BLACK, false); }
+    else if (o.kind === 'slider' && C[o.id]) slider(apSlider(o, C[o.id]), +C[o.id].value);
+    else if (o.kind === 'button') button(TL(o.text), x, y, o.frame[2], o.font === 1);
+  }
+}
+function autoPlayDown(x, y) {
+  const F = window.PALMFORMS.forms[1700], C = apControls(); if (!C) return closeAutoPlay();
+  const on = !!(C[1702] && C[1702].checked), inR = (r) => x >= r[0] && x < r[0] + r[2] && y >= r[1] && y < r[1] + r[3];
+  const poke = (e, ev) => e.dispatchEvent(new Event(ev, { bubbles: true }));
+  for (const o of F.objects) {
+    if (o.type !== 'control' || (!on && AP_ON_ONLY.includes(o.id)) || !C[o.id]) continue;
+    const r = [o.frame[0] + 2, o.frame[1] + 2, o.frame[2], o.frame[3]];
+    if (o.id === 1705) r[2] = 130; if (o.kind === 'push button') r[2] = 140; // (the words beside a box or button take the tap too)
+    if (!inR(r)) continue;
+    const e = C[o.id];
+    if (o.kind === 'check box') { e.checked = !e.checked; poke(e, 'change'); paint(); return; }
+    if (o.kind === 'push button') { e.checked = true; poke(e, 'change'); paint(); return; }
+    if (o.kind === 'slider') { if (e.disabled) return; AP.drag = o.id; autoPlayMove(x); return; }
+    if (o.kind === 'button') { e.click(); closeAutoPlay(); return; }
+  }
+}
+function autoPlayMove(x) {
+  const C = apControls(), o = AP.drag && window.PALMFORMS.forms[1700].objects.find(q => q.id === AP.drag); if (!C || !o) return;
+  const e = C[o.id]; e.value = String(sliderValue(apSlider(o, e), x)); e.dispatchEvent(new Event('input', { bubbles: true })); paint();
+}
+function openPalmAutoPlay() {
+  const a = API(); a.openAutoPlay(); const root = document.querySelector('form.autoplay505');
+  if (!root) return; // (another version's Auto Play: the page's own window)
+  AP.root = root; AP.drag = null;
+  de.classList.add('palmform'); PS.prevForm = PS.form; PS.form = 'autoplay'; formRole(TL('Auto Play')); layoutButtons(); paint();
+}
+function closeAutoPlay() {
+  if (PS.form !== 'autoplay') return;
+  if (AP.root && AP.root.isConnected) API().closeModal();
+  AP.root = null; AP.drag = null; formRole(null); de.classList.remove('palmform');
+  PS.form = PS.prevForm && !['organize', 'build', 'prefs', 'autoplay'].includes(PS.prevForm) ? PS.prevForm : 'G'; const a = API(); if (a && a.G) { a.renderPanel(); a.draw(); } layoutButtons(); paint();
+}
+setInterval(() => { if (PS.form === 'autoplay' && AP.root && !AP.root.isConnected) closeAutoPlay(); }, 200);
+
+
+// ---------- the battle screen (tFRM 2100; FUN_00030768, FUN_00030a80, FUN_000310a6) ----------
+// A sprite's pixels copied into the framebuffer (so later drawing can cover them): the low-density Tbmp ('palm:l' + id)
+const SPR = new Map();
+function sprite(n) {
+  if (SPR.has(n)) return SPR.get(n);
+  const a = API(), im = a && a.IMG && (a.IMG['palm:l' + n] || a.IMG['palm:b' + n]); if (!im || !im.width) return null; // (b: the only one when it has no double-density twin)
+  const c = document.createElement('canvas'); c.width = im.width; c.height = im.height; const x = c.getContext('2d'); x.drawImage(im, 0, 0);
+  const s = { w: im.width, h: im.height, d: x.getImageData(0, 0, im.width, im.height).data }; SPR.set(n, s); return s;
+}
+function blit(n, x0, y0, clip) {
+  const s = typeof n === 'number' ? sprite(n) : n; if (!s) return 0;
+  for (let j = 0; j < s.h; j++) for (let i = 0; i < s.w; i++) {
+    const k = (j * s.w + i) * 4; if (s.d[k + 3] < 128) continue;
+    const x = x0 + i, y = y0 + j; if (clip && (x < clip[0] || y < clip[1] || x >= clip[0] + clip[2] || y >= clip[1] + clip[3])) continue;
+    px(x, y, [s.d[k], s.d[k + 1], s.d[k + 2]]);
+  }
+  return s.w;
+}
+// Measured on video001 (Jake's battle, mapped to the Palm's pixels) and read in the code:
+// - the form: a modal frame, the title "%s in %ld" (FUN_00031910: the star, the year); the groups, shots and explosions in a 156 x 144
+//   offscreen window shown at the form's (0, 12) (FUN_0003de56, FUN_0003e018), black with white words (FUN_0003069c)
+// - the groups (FUN_00020cc8, FUN_000210ee): the viewer's side at x 1, the other at x 90, one under another 35 apart; 4 rows show
+//   (FUN_00030768), the arrows 2103 / 2104 scroll a row once it is over, out of the result (FUN_00031cca, FUN_0003057a)
+// - a group (FUN_00030a80): a 65 x 26 picture (FUN_000310a6 on black), the right column's mirrored, then Tbmp 3500's hatch over the
+//   rightmost damage % of it (the lead ship's damage; all of it when the group is dead); under it (y + 25) the words, centred in 77
+//   (the right column's 12 to the left); with the names (mode 0) the owner's "+name" / "-name" centred in 65 and the hat at (20, 1):
+//   yours 2901, another's 2918 + hat (+9 a woman) (FUN_00014670)
+// - a round (FUN_000319b2, FUN_00031a6c): "Round %ld" (tSTL 6003.14) in a white box framed #330066 (2 pixels, corner 3) centred on
+//   the form's (77, 66); 80 ticks for the first, 25 for the others; the words after it
+// - a shot (FUN_000314ec), only a group's last one or one that kills: a red (#FF0000) line from x 66 to 90 (or 90 to 66) between the
+//   two groups' y + 13, drawn as a moving quarter in 4 steps of 5 ticks (back the other way after two when both are on one side);
+//   a kill: Tbmp 5000, 5001, 5002 over the target, 8 ticks each (FUN_0003137a); each group's turn waits 10 ticks, a shot 60, a kill
+//   60 more (FUN_0002144e)
+// - the end (FUN_00030306, FUN_00031728): the box with the picture (9036 won, 9037 lost) and the words (tSTL 6001.54-59: you or your
+//   best buddy, won, lost, lost in the first round), Info (2102) and OK (2109); Info goes result -> words -> names -> result
+//   (FUN_0003043c); OK goes back (FUN_000303a8). A tap while it plays skips to the end (FUN_00031c8c).
+const BT = { b: null, mode: 0, alive: null, hurt: null, seq: 0, pop: 0, over: false, gen: 0, scroll: 0, skip: false, box: null, shot: null, boom: null, root: null };
+const BT_NAVY = [0x33, 0x00, 0x66], RED = [255, 0, 0];
+const btGroups = () => { const a = API(), G = a.G, b = BT.b; return window.HO.rules(G).battlePanel(G, b, { alive: BT.alive, hurt: BT.hurt, pop: BT.pop, over: BT.over, won: false }, a.ME).cols; };
+function btWhere() { const m = new Map(); btGroups().forEach((col, ci) => col.forEach((g, k) => { const at = { x: ci ? 90 : 1, y: 35 * k, ci }; if (g.planet) m.set(-1, at); for (const i of g.units || []) m.set(i, at); })); return m; }
+// the ship's picture at the Palm's own density (the special pictures, else engine, hull and nose 20 apart: js/skins/palm/ui.js shipPic)
+function btShipParts(d, fix) {
+  const W = d.W || 0, S = d.S || 0, R = d.R || 0, V = d.V || 0, M = d.M || 0, cl = (v, lo, hi) => Math.max(lo, Math.min(hi, v)), tr = Math.trunc;
+  let one = null;
+  if (d.type === 'bio') one = W < 7 ? 6000 : W >= 13 && W <= 15 ? 6001 : 6002;
+  else if (d.type === 'scout' && W === 1) one = 6014;
+  else if (d.type === 'dread') one = W > 30 ? 6006 : W === 8 && R >= 11 && R <= 13 && M > 1 ? 6005 : 6004;
+  else if (d.type === 'fighter' && W < 9 && V > 5) one = 6007;
+  else if (d.type === 'fighter' && W === 12 && S < 11) one = 6008;
+  else if (d.type === 'satellite') one = W === 5 && S >= 4 && S <= 6 ? 6010 : W === 15 && S >= 14 && S <= 16 ? 6011 : W < 9 && S >= 10 && S <= 14 ? 6012 : S < 5 && W >= 16 && W <= 20 ? 6013 : 6400 + cl(tr((W - 1) / 6), 0, 4);
+  if (one != null) return [[one, 0]];
+  const top = fix ? 4 : 5;
+  return [[6200 + cl(tr((R + V - 8) / 5), 0, top), 0], [d.type === 'colony' ? 6003 : d.type === 'tanker' ? 6015 : 6300 + cl(tr((S - 1) / 6), 0, 4), 20], [6100 + cl(tr((W - 1) / 5), 0, top), 40]];
+}
+function btDamage(g) {
+  if (!g.n) return 1; let f = 0, q = -1;
+  for (const i of g.units || []) { const h = BT.hurt[i]; if (h && h.n > q && BT.alive[i] !== false) { q = h.n; f = h.f; } }
+  return Math.max(0, Math.min(1, f));
+}
+// a group's 65 x 26 picture, as FUN_00030a80 builds it
+function btPic(g, ci) {
+  const a = API(), G = a.G, W = 65, H = 26, d = new Uint8ClampedArray(W * H * 4);
+  for (let k = 3; k < d.length; k += 4) d[k] = 255;
+  const put = (n, x0, y0) => { const sp = sprite(n); if (!sp) return; for (let j = 0; j < sp.h; j++) for (let i = 0; i < sp.w; i++) { const k = (j * sp.w + i) * 4, x = x0 + i, y = y0 + j; if (sp.d[k + 3] < 128 || x >= W || y >= H) continue; const o = (y * W + x) * 4; d[o] = sp.d[k]; d[o + 1] = sp.d[k + 1]; d[o + 2] = sp.d[k + 2]; } };
+  if (g.planet) put(6009, 0, 0);
+  else { const ds = window.HO.getDesign(G, g.o, g.did) || { type: 'fighter', W: 1, S: 1, R: 1, V: 1 }; for (const [n, x] of btShipParts(ds, !!window.HO.fixed(G, 'palmPictures'))) put(n, x, 0); }
+  const pct = Math.round(btDamage(g) * 100), hs = sprite(3500);
+  if (pct > 0 && hs) { const x0 = W - Math.round(W * pct / 100); for (let j = 0; j < H; j++) for (let i = x0; i < W; i++) { const k = (j * hs.w + i) * 4; if (hs.d[k + 3] < 128) continue; const o = (j * W + i) * 4; d[o] = hs.d[k]; d[o + 1] = hs.d[k + 1]; d[o + 2] = hs.d[k + 2]; } }
+  if (ci) for (let j = 0; j < H; j++) for (let i = 0; i < W >> 1; i++) for (let c = 0; c < 4; c++) { const p1 = (j * W + i) * 4 + c, p2 = (j * W + W - 1 - i) * 4 + c, t = d[p1]; d[p1] = d[p2]; d[p2] = t; }
+  return { w: W, h: H, d };
+}
+function paintBattle() {
+  const a = API(), G = a.G, b = BT.b, OX = 2, OY = 14, clip = [2, 14, 156, 144];
+  fill(0, 0, PS.W, PS.H, WHITE); modalFrame(0, 160, 160);
+  const t = `${G.stars[b.star].name} ${TL('in')} ${b.year}`; text(t, Math.ceil((160 - width(t, true)) / 2), 2, WHITE, true);
+  fill(2, 14, 156, 144, BLACK);
+  btGroups().forEach((col, ci) => col.forEach((g, k) => {
+    const x = (ci ? 90 : 1) + OX, y = 35 * (k - BT.scroll) + OY; if (y < OY || y - OY >= 140) return;
+    if (BT.mode !== 0) { const rx = ci ? x - 12 : x, w = width(a.tl(g.text)); const tt = cut(a.tl(g.text), 77); text(tt, rx + Math.max(0, Math.floor((77 - width(tt)) / 2)), y + 25, WHITE, false, 160, true); }
+    else if (g.o != null) { const lk = /^[+-]/.exec(g.owner || ''), nm = (lk ? lk[0] : '') + ((G.players[g.o] || {}).name || ''); // (the name, not the page's "You": video001's "+Peter")
+      const tt = cut(nm, 65); text(tt, x + Math.max(0, Math.floor((65 - width(tt)) / 2)), y + 25, WHITE, false, 160, true); }
+    blit(btPic(g, ci), x, y, clip);
+    if (BT.boom && BT.boom.at && BT.boom.at.ci === ci && BT.boom.at.y === 35 * k) blit(BT.boom.n, x, y, clip);
+    if (BT.mode === 0 && g.o != null) { const pl = G.players[g.o] || {}; blit(g.o === a.ME ? 2901 : 2918 + ((pl.face || 0) % 9) + (pl.female ? 9 : 0), x + 20, y + 1, clip); }
+  }));
+  if (BT.shot) for (const [x1, y1, x2, y2] of BT.shot) btLine(x1 + OX, y1 + OY, x2 + OX, y2 + OY, RED);
+  if (BT.box) btBox(BT.box);
+  if (BT.over && BT.mode === 2 && BT.result) btBox(BT.result);
+  if (BT.over) for (const [w, y] of [['Info', 126], ['OK', 142]]) { fillRound(69, y, 24, 12, 2, WHITE); const tw = width(TL(w), true); text(TL(w), 69 + Math.ceil((24 - tw) / 2), y, BLACK, true); }
+}
+function btLine(x1, y1, x2, y2, c) { const n = Math.max(Math.abs(x2 - x1), Math.abs(y2 - y1), 1); for (let i = 0; i <= n; i++) px(Math.round(x1 + (x2 - x1) * i / n), Math.round(y1 + (y2 - y1) * i / n), c); }
+// FUN_00031a6c: the words wrapped at 130, centred on the form's (77, 66), a white box with a 2-pixel frame, room above for a picture
+function btBoxOf(words, extra, pic) {
+  const lines = wrapWords(words, 130), tw = lines.length > 1 ? 130 : width(lines[0] || ''), w = tw + 8, h = lines.length * 11 + 8 + extra;
+  return { lines, x: 77 - (tw >> 1) - 4 + 2, y: 66 - ((11 + extra) >> 1) - 4 + 2, w, h, extra, pic };
+}
+function btBox(B) {
+  fill(B.x, B.y, B.w, B.h, WHITE); frame(B.x, B.y, B.w, B.h, BT_NAVY, true); frame(B.x - 1, B.y - 1, B.w + 2, B.h + 2, BT_NAVY, true);
+  if (B.pic) blit(B.pic, B.x + ((B.w - 40) >> 1), B.y + 2);
+  B.lines.forEach((ln, i) => text(ln, B.x + 4, B.y + 4 + B.extra + 11 * i, BT_NAVY, false, 160, true));
+}
+const btWait = (ticks, f) => { const g = BT.gen; setTimeout(() => { if (g === BT.gen && PS.form === 'battle') f(); }, BT.skip ? 0 : ticks * 10); };
+function btResult() {
+  const a = API(), G = a.G, b = BT.b, ME = a.ME, foe = (o) => o !== ME && !window.HO.isAllied(G, o, ME);
+  const live = (pred) => b.start.some((u, i) => BT.alive[i] && pred(u.o));
+  const won = (live(o => !foe(o)) || (b.planetOwner >= 0 && !foe(b.planetOwner) && BT.pop > 0.0005)) && !live(foe) && !(b.planetOwner >= 0 && foe(b.planetOwner) && BT.pop > 0.0005);
+  const me = b.sides.includes(ME), quick = b.rounds.length <= 1;
+  const words = won ? (me ? 'Congratulations! You won the battle.' : 'Cool! Your best buddy won this battle.')
+    : quick ? (me ? 'You have no information about the battle; your fleet was destroyed too quickly.' : 'Your buddy was destroyed too fast and has no information about this battle.')
+    : (me ? 'Unfortunately, you lost the battle.' : 'Darn. Your best buddy lost this battle.');
+  return btBoxOf(a.tl(words), 40, won ? 9036 : 9037);
+}
+function btFinish() {
+  const b = BT.b; BT.gen++; BT.box = null; BT.shot = null; BT.boom = null;
+  for (const r of b.rounds) for (const ev of r) { if (ev.f != null && !ev.p) BT.hurt[ev.ti] = { n: ++BT.seq, f: ev.f }; if (ev.k && !ev.p) BT.alive[ev.ti] = false; }
+  if (b.popR && b.popR.length) BT.pop = b.popR[b.popR.length - 1];
+  BT.over = true; BT.mode = 2; BT.result = btResult(); paint();
+}
+function btRound(r) {
+  const b = BT.b; if (r >= b.rounds.length) return btFinish();
+  if (BT.skip) return btFinish();
+  BT.box = btBoxOf(API().tl('Round %s', r + 1).replace('%s', r + 1), 0); paint();
+  btWait(r ? 25 : 80, () => { BT.box = null; BT.mode = 1; paint(); btEvent(r, 0); });
+}
+function btEvent(r, e) {
+  const b = BT.b, round = b.rounds[r];
+  if (e >= round.length) { if (b.popR) BT.pop = b.popR[r]; return btRound(r + 1); }
+  if (BT.skip) return btFinish();
+  const ev = round[e], W = btWhere(), from = W.get(ev.si != null && ev.si >= 0 ? ev.si : -1), to = ev.p ? W.get(-1) : W.get(ev.ti);
+  const next = round[e + 1], last = !next || W.get(next.si) !== from;
+  const apply = () => { if (ev.p) { /* the people's loss shows when the round ends */ } else { if (ev.f != null) BT.hurt[ev.ti] = { n: ++BT.seq, f: ev.f }; if (ev.k) BT.alive[ev.ti] = false; } };
+  if (!(last || ev.k) || !from || !to) { apply(); return btEvent(r, e + 1); }
+  btWait(10, () => {
+    const L = from.ci === 0, x1 = L ? 66 : 90, x2 = L ? 90 : 66, y1 = 13 + from.y - 35 * BT.scroll, y2 = 13 + to.y - 35 * BT.scroll, same = from.ci === to.ci;
+    const pts = [0, 1, 2, 3, 4].map(j => { const q = same && j > 2 ? 4 - j : j; return [Math.round(x1 + (x2 - x1) * q / 4), Math.round(y1 + (y2 - y1) * j / 4)]; });
+    let j = 0;
+    const step = () => {
+      if (j >= 4) { BT.shot = null; apply(); paint(); if (ev.k && !ev.p) return boom(0); return btWait(50, () => btEvent(r, e + 1)); }
+      BT.shot = [[...pts[j], ...pts[j + 1]]]; paint(); j++; btWait(5, step);
+    };
+    const boom = (k) => { if (k > 2) { BT.boom = null; paint(); return btWait(36, () => btEvent(r, e + 1)); } BT.boom = { n: 5000 + k, at: to }; paint(); btWait(8, () => boom(k + 1)); };
+    step();
+  });
+}
+function openPalmBattle(b) {
+  const a = API(); BT.b = b; BT.gen++; BT.mode = 0; BT.over = false; BT.skip = false; BT.scroll = 0; BT.box = null; BT.shot = null; BT.boom = null; BT.result = null;
+  BT.alive = b.start.map(() => true); BT.hurt = []; BT.seq = 0; BT.pop = b.pop0;
+  // the page's own window, unseen: the turn's reports wait for it to close
+  BT.root = a.el('div', null); a.modal(`${a.G.stars[b.star].name} ${TL('in')} ${b.year}`, BT.root, { label: 'Summary of battle', onClose: () => { b._stop = true; if (PS.form === 'battle') closeBattle(true); } });
+  de.classList.add('palmform'); PS.prevForm = PS.form; PS.form = 'battle'; formRole(TL('Battle')); layoutButtons(); paint();
+  btRound(0);
+  return true;
+}
+function closeBattle(fromModal) {
+  BT.gen++; formRole(null); de.classList.remove('palmform');
+  PS.form = PS.prevForm && !['organize', 'build', 'prefs', 'autoplay', 'battle'].includes(PS.prevForm) ? PS.prevForm : 'H';
+  if (!fromModal) API().closeModal(); layoutButtons(); paint();
+}
+function battleDown(x, y) {
+  if (!BT.over) { BT.skip = true; BT.gen++; btFinish(); return; }
+  const inR = (r) => x >= r[0] && x < r[0] + r[2] && y >= r[1] && y < r[1] + r[3];
+  if (inR([69, 126, 24, 12])) { BT.mode = BT.mode === 2 ? 1 : BT.mode === 1 ? 0 : 2; paint(); return; }
+  if (inR([69, 142, 24, 12])) { closeBattle(false); return; }
+  const rows = Math.max(...btGroups().map(c => c.length));
+  if (BT.mode !== 2 && rows >= 4 && inR([75, 20, 11, 11])) { BT.scroll = Math.max(0, BT.scroll - 1); paint(); }
+  if (BT.mode !== 2 && rows >= 4 && inR([75, 35, 11, 11])) { BT.scroll = Math.min(Math.max(0, rows - 3), BT.scroll + 1); paint(); }
+}
 
 // ---------- the buttons ----------
 function setForm(f) { PS.form = f; de.classList.toggle('palmmoney', f === '$'); de.classList.toggle('palmhist', f === 'H'); layoutButtons(); paint(); }
@@ -731,12 +1157,12 @@ function buildScreen() {
   document.addEventListener('keydown', (e) => { if (!PS.alert) return; if (e.key === 'Enter' || e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); closeAlert(e.key === 'Escape' ? PS.alert.buttons.length - 1 : 0); } }, true);
   const fh = document.createElement('div'); fh.className = 'palmformhit';
   const fat = (e) => { const r = main.getBoundingClientRect(); return [Math.floor((e.clientX - r.left) / PS.s), Math.floor((e.clientY - r.top) / PS.s)]; };
-  fh.addEventListener('pointerdown', (e) => { if (PS.form === 'creation') { fh.setPointerCapture(e.pointerId); creationDown(...fat(e)); } else if (PS.form === 'build') buildDown(...fat(e)); });
-  fh.addEventListener('pointermove', (e) => { if (PS.form === 'creation' && CR.drag) creationMove(fat(e)[0]); });
-  fh.addEventListener('pointerup', () => { CR.drag = null; });
+  fh.addEventListener('pointerdown', (e) => { if (FS.on) { e.preventDefault(); findDown(...fat(e)); } else if (PS.form === 'creation') { fh.setPointerCapture(e.pointerId); creationDown(...fat(e)); } else if (PS.form === 'build') buildDown(...fat(e)); else if (PS.form === 'organize') organizeDown(...fat(e)); else if (PS.form === 'prefs') prefsDown(...fat(e)); else if (PS.form === 'battle') battleDown(...fat(e)); else if (PS.form === 'autoplay') { fh.setPointerCapture(e.pointerId); autoPlayDown(...fat(e)); } });
+  fh.addEventListener('pointermove', (e) => { if (PS.form === 'creation' && CR.drag) creationMove(fat(e)[0]); else if (PS.form === 'autoplay' && AP.drag) autoPlayMove(fat(e)[0]); });
+  fh.addEventListener('pointerup', () => { CR.drag = null; AP.drag = null; });
   main.append(fh);
   // (a Palm form is a dialog: its name for screen readers and the tests; Escape cancels it, as its Cancel or Quit)
-  document.addEventListener('keydown', (e) => { if (e.key !== 'Escape' || PS.alert || PM.open) return; if (PS.form === 'build') { e.preventDefault(); closeBuild(); } else if (PS.form === 'creation' && CR.f) { e.preventDefault(); const a = API(); closeCreation(); a.closeModal(); } });
+  document.addEventListener('keydown', (e) => { if (e.key !== 'Escape' || PS.alert || PM.open) return; if (FS.on) { e.preventDefault(); closeFind(); } else if (PS.form === 'build') { e.preventDefault(); closeBuild(); } else if (PS.form === 'organize') { e.preventDefault(); closeOrganize(); } else if (PS.form === 'prefs') { e.preventDefault(); const C = pfControls(); if (C && C[3214]) C[3214].click(); closePrefs(); } else if (PS.form === 'autoplay') { e.preventDefault(); closeAutoPlay(); } else if (PS.form === 'battle') { e.preventDefault(); if (!BT.over) battleDown(0, 0); else closeBattle(false); } else if (PS.form === 'creation' && CR.f) { e.preventDefault(); const a = API(); closeCreation(); a.closeModal(); } });
   const hh = document.createElement('div'); hh.className = 'palmhisthit';
   hh.addEventListener('click', (e) => { const r = main.getBoundingClientRect(); historyTap(Math.floor((e.clientX - r.left) / PS.s), Math.floor((e.clientY - r.top) / PS.s)); });
   main.append(hh);
@@ -886,13 +1312,58 @@ function buildShips(a, G, UI) { const sid = UI.sel; if (sid == null) return palm
 function groupFleets(a, G, UI) { const sid = UI.sel; if (sid == null) return palmAlert(1400) || palmAlertMsg(TL('You have not selected a planet.')); if (!fleetsHere(G, a.ME, sid, false).length) return palmAlert(1500, [G.stars[sid].name]) || palmAlertMsg(TL("You don't have any fleets at ^1!").replace('^1', G.stars[sid].name)); a.openOrganize(sid); }
 function zoomStep(dir) { const a = API(); if (!a || !a.G) return; const m = a.map(); a.zoomAt(m.w / 2, m.h / 2, dir > 0 ? 2 : 0.5); }
 function centerOnStar(a, G, UI) { if (UI.sel == null) return palmAlert(1400) || palmAlertMsg(TL('You have not selected a planet.')); const s = G.stars[UI.sel], v = UI.view, m = a.map(); v.ox = m.w / 2 - s.x * v.s; v.oy = m.h / 2 - s.y * v.s; a.draw(); }
-// Find A Star (shots 153-156: "Find:" and a field, OK, Cancel): the first star whose name begins with the words (not traced in the code yet)
-function findStar(a, G, UI) {
-  const inp = a.el('input', { type: 'text', 'aria-label': TL('Find:'), style: 'width: 12em' });
-  const go = () => { const t = inp.value.trim().toLowerCase(); a.closeModal(); if (!t) return; const s = G.stars.find(x => x.name.toLowerCase().startsWith(t)) || G.stars.find(x => x.name.toLowerCase().includes(t)); if (!s) return; UI.sel = s.id; UI.selFleet = null; centerOnStar(a, G, UI); a.renderPanel(); a.draw(); };
-  inp.addEventListener('keydown', (e) => { if (e.key === 'Enter') go(); });
-  a.modal(TL('Find A Star'), a.el('div', null, a.el('label', null, TL('Find:'), ' ', inp), a.el('div', { class: 'btns' }, a.el('button', { onclick: go }, TL('OK')), ' ', a.el('button', { onclick: () => a.closeModal() }, TL('Cancel')))));
-  setTimeout(() => inp.focus(), 50);
+// Find A Star (tFRM 3800; captures 154, 155): a modal form at the screen's foot over the map (its frame (2, 100, 156, 58): the alerts'
+// frame from y 98), "Find:" bold, the field (12 characters) with Palm OS's dotted underline (every other pixel at the field's foot, the
+// grey as the captures show it, (143, 143, 143): not from the palette), OK (bold) and Cancel. What OK does is not traced: the first star
+// whose name begins with the words (or has them), selected and centred, as the page's own did. The field is a real input laid over it
+// (its words drawn in the Palm's font, the insertion point a line after them). Not drawn: the Graffiti shift indicator (capture 154).
+const FS = { on: false, inp: null };
+const FIND_GREY = [143, 143, 143];
+function fsTop() { return PS.H - 62; }
+function drawFind() {
+  if (!FS.on) return;
+  const top = fsTop(), oy = top + 2, F = window.PALMFORMS.forms[3800];
+  modalFrame(top, PS.W, PS.H);
+  const t = TL(F.objects[0].text); text(t, Math.ceil((PS.W - width(t, true)) / 2), top + 2, WHITE, true);
+  for (const o of F.objects) {
+    if (!o.frame || o.type === 'title') continue;
+    const x = o.frame[0] + 2, y = o.frame[1] + oy;
+    if (o.type === 'label') text(TL(o.text), x, y, BLACK, o.font === 1);
+    else if (o.kind === 'button') button(TL(o.text), x, y, o.frame[2], o.font === 1);
+    else if (o.type === 'field') {
+      for (let i = 0; i < o.frame[2]; i += 2) px(x + i, y + 10, FIND_GREY);
+      const v = FS.inp ? FS.inp.value : ''; text(v, x, y, BLACK, false, o.frame[2], true);
+      if (FS.inp && document.activeElement === FS.inp) fill(x + Math.min(o.frame[2] - 1, width(v)), y, 1, 10, BLACK);
+    }
+  }
+}
+function findGo() {
+  const a = API(), G = a.G, UI = a.UI, t = FS.inp ? FS.inp.value.trim().toLowerCase() : ''; closeFind();
+  if (!t || !G) return;
+  const st = G.stars.find(x => x.name.toLowerCase().startsWith(t)) || G.stars.find(x => x.name.toLowerCase().includes(t)); if (!st) return;
+  UI.sel = st.id; UI.selFleet = null; centerOnStar(a, G, UI); a.renderPanel(); a.draw();
+}
+function findDown(x, y) {
+  const top = fsTop(), oy = top + 2, inR = (r) => x >= r[0] && x < r[0] + r[2] && y >= r[1] && y < r[1] + r[3];
+  if (inR([9, 42 + oy, 36, 12])) return findGo();
+  if (inR([49, 42 + oy, 36, 12])) return closeFind();
+  if (FS.inp) FS.inp.focus(); paint();
+}
+function findStar() {
+  const main = document.getElementById('main');
+  if (!FS.inp) {
+    const inp = FS.inp = document.createElement('input'); inp.className = 'palmfind'; inp.maxLength = 12; inp.setAttribute('aria-label', TL('Find:'));
+    inp.addEventListener('input', () => paint()); inp.addEventListener('focus', () => paint()); inp.addEventListener('blur', () => paint());
+    inp.addEventListener('keydown', (e) => { if (e.key === 'Enter') { e.preventDefault(); findGo(); } else if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); closeFind(); } });
+    main.append(inp);
+  }
+  FS.inp.value = ''; FS.on = true; FS.inp.style.top = `calc(${fsTop() + 22}px * var(--pp))`;
+  de.classList.add('palmform', 'palmfinding'); formRole(TL('Find A Star')); paint();
+  setTimeout(() => { FS.inp.focus(); paint(); }, 30);
+}
+function closeFind() {
+  if (!FS.on) return; FS.on = false; if (FS.inp) FS.inp.blur();
+  formRole(null); de.classList.remove('palmform', 'palmfinding'); paint();
 }
 function showShipInfo(a, G, UI) { if (!PS.strip) return; PS.mode = UI.selFleet != null && (G.fleets.find(f => f.id === UI.selFleet) || {}).sat ? 'sats' : 'ships'; paint(); }
 const dismantleLabel = () => { const a = API(), f = a && a.G && a.curFleet && a.curFleet(); return TL(f && f.scrap301 ? 'Don’t Dismantle Current Fleet' : 'Dismantle Current Fleet'); };
@@ -902,7 +1373,7 @@ T.menuLayout = {
   Game: [[tl('About Spaceward Ho!…'), () => API().openAbout()], '-',
     [tl('New Game…'), () => { const a = API(); if (a.G && !a.G.over) { if (!palmAlert(2100, [], (b) => { if (b === 0) a.newGameDialog(); })) a.confirmBox(TL('Starting a new game will replace the current game. Are you sure?'), () => a.newGameDialog()); } else a.newGameDialog(); }, null, null, null, 'N'], '-',
     [tl('End Turn'), cmd((a) => a.doEndTurn()), null, null, null, 'T'], '-',
-    [tl('Enemies and Allies…'), cmd((a) => a.openPlayers())], [tl('Rank History…'), () => API().openRanks()], [tl('Preferences…'), cmd((a) => a.openPrefs())]],
+    [tl('Enemies and Allies…'), cmd((a) => a.openPlayers())], [tl('Rank History…'), () => API().openRanks()], [tl('Preferences…'), cmd(() => openPalmPrefs())]],
   Ships: [[tl('Build Ships…'), cmd(buildShips), null, null, null, 'B'], [tl('List All Fleets…'), cmd((a) => a.openFleetList())], [tl('Show Ship Info'), cmd(showShipInfo), null, null, null, 'S'], '-',
     [tl('Group Fleets…'), cmd(groupFleets), null, null, null, 'G'], [dismantleLabel, cmd((a) => { const f = a.curFleet(); if (f) a.toggleScrapFleet(f); }), null, null, null, 'D'],
     [tl('Cancel Fleet Trip'), cmd((a, G) => { const f = a.curFleet(); if (f && (f.dest != null || (f.path && f.path.length))) { window.HO.cancelMove(G, f); a.draw(); a.renderPanel(); a.save(); } })], '-',
@@ -910,10 +1381,10 @@ T.menuLayout = {
   Galaxy: [[tl('List All Explored Stars…'), cmd((a) => a.openStarList()), null, null, null, 'L'], [evacuateLabel, cmd((a, G, UI) => { if (UI.sel != null && a.evacuateHere(G.stars[UI.sel])) a.evacuateClick(UI.sel); }), null, null, null, 'E'], '-',
     [tl('Dip Into Savings…'), cmd((a) => a.openDip())], '-',
     [tl('Give Money/Metal To…'), cmd((a) => a.openGive())], [tl('Send Msg To…'), cmd((a) => a.openChat())], [tl('Surrender To…'), cmd((a) => a.openSurrender())], '-',
-    [tl('AutoPlay…'), cmd((a) => a.openAutoPlay()), null, null, null, 'A'], [tl('Play One Turn For Me'), cmd((a) => a.playOneTurn()), null, null, null, 'U'], '-',
+    [tl('AutoPlay…'), cmd(() => openPalmAutoPlay()), null, null, null, 'A'], [tl('Play One Turn For Me'), cmd((a) => a.playOneTurn()), null, null, null, 'U'], '-',
     [tl('Armageddon…'), cmd((a) => a.toggleArmageddon())]],
   Map: [[tl('Zoom In'), () => zoomStep(1), null, null, null, '+'], [tl('Zoom Out'), () => zoomStep(-1), null, null, null, '-'], '-',
-    [tl('Center On Star'), cmd(centerOnStar), null, null, null, 'C'], '-', [tl('Find A Star…'), cmd(findStar), null, null, null, 'F']],
+    [tl('Center On Star'), cmd(centerOnStar), null, null, null, 'C'], '-', [tl('Find A Star…'), cmd(() => findStar()), null, null, null, 'F']],
 };
 T.leftoversIntoHo = () => true;
 T.keyName = (k) => '/' + k; // (the Graffiti command stroke, then the letter)
@@ -989,7 +1460,12 @@ function buildMenuParts() {
 // ---------- the hooks ----------
 // the page's windows a Palm form takes the place of on the Palm screen (Build Ships)
 const prevWindow = T.window;
-T.window = (name, ...args) => (name === 'build' && ON() && API() && API().G ? openPalmBuild(args[0]) : prevWindow ? prevWindow(name, ...args) : false);
+// the battle screen: the Palm's own, with modern conveniences too (the page's battle window has no room on this screen)
+const prevBattleWindow = T.battleWindow;
+const palmBattleWindow = (b, k) => openPalmBattle(b, k);
+Object.defineProperty(T, 'battleWindow', { configurable: true, get: () => (ON() && API() && API().G ? palmBattleWindow : prevBattleWindow) });
+Object.defineProperty(T, 'battleWindowAlways', { configurable: true, get: () => ON() });
+T.window = (name, ...args) => (name === 'build' && ON() && API() && API().G ? openPalmBuild(args[0]) : name === 'group' && ON() && API() && API().G && window.HO.rules(API().G).pileMove ? openPalmOrganize(args[0]) : prevWindow ? prevWindow(name, ...args) : false);
 // the New Game window: on the Palm screen, Creation over it (the page's window unseen behind)
 const prevNewGame = T.newGame;
 T.newGame = (f, ctx) => { if (prevNewGame) prevNewGame(f, ctx); if (ON()) openCreation(f); };

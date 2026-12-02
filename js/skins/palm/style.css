@@ -63,8 +63,21 @@ html.palmscr #msg .card { display: none; }
 html.palmscr.palmform #main { position: fixed; left: 50%; top: calc(var(--mbh, 26px) + 4px * var(--pp)); transform: translateX(-50%); margin: 0; z-index: 3000; }
 html.palmscr.palmform .scrim, html.palmscr.palmform .modal { opacity: 0 !important; pointer-events: none !important; }
 html.palmscr.palmform .palmformhit { display: block; position: absolute; inset: 0; z-index: 9; touch-action: none; }
+.palmformclose { position: absolute; margin: 0; padding: 0; border: 0 none !important; background: transparent !important; opacity: 0; cursor: pointer; }
+.palmformclose:focus-visible { opacity: 1; outline: 2px solid #330099; }
 html.palmscr.palmform.palmcreation .palmname { display: block; position: absolute; z-index: 10; left: 0; top: calc(147px * var(--pp)); width: calc(70px * var(--pp)); height: calc(11px * var(--pp)); margin: 0; padding: 0; border: 0; outline: none; background: transparent; font: calc(11px * var(--pp))/1 "Palm OS", sans-serif; color: #000; }
 html.palmscr.palmform .palmbtn, html.palmscr.palmform .palmstrip, html.palmscr.palmform .palmscroll { display: none !important; }
 /* a Palm OS alert (Talt) over the screen: its taps (buttons) go to one layer over everything else */
 .palmalerthit { display: none; }
 html.palmscr.palmalert .palmalerthit { display: block; position: absolute; inset: 0; z-index: 12; }
+
+/* the Palm Preferences form's companion: the page window's Remake options, beside or under the screen (js/skins/palm/screen.js placeRemakeCard) */
+.palmremake { position: fixed; z-index: 3001; background: var(--panel, #fff); color: var(--ink, #000); border: 1px solid #888; border-radius: 6px; padding: 6px 10px; max-height: 70vh; overflow: auto; font-size: 14px; box-shadow: 0 2px 8px rgba(0,0,0,.25); }
+.palmremake > summary { cursor: pointer; font-weight: bold; }
+.palmremake fieldset { border: 0; margin: 4px 0 0; padding: 0; }
+.palmremake legend { display: none; }
+.palmremake label.chk, .palmremake > fieldset > div, .palmremake > fieldset > label { display: block; margin: 4px 0; }
+
+/* Find A Star's field (js/skins/palm/screen.js findStar): a real input over the drawn one, its words and insertion point drawn by the screen */
+.palmfind { display: none; }
+html.palmscr.palmfinding .palmfind { display: block; position: absolute; z-index: 10; left: calc(36px * var(--pp)); width: calc(110px * var(--pp)); height: calc(11px * var(--pp)); margin: 0; padding: 0; border: 0; outline: none; background: transparent; color: transparent; caret-color: transparent; font-size: calc(9px * var(--pp)); }
