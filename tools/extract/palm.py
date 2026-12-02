@@ -155,6 +155,11 @@ def main(src):
         if lo and max(fam, key=lambda b: (b[2], b[1]))[2] != 72:
             max(lo, key=lambda b: b[1])[0].save(os.path.join(OUT, 'sprites', 'l%d.png' % i), optimize=True)
             sprites.append('l%d' % i)
+    # (Palm OS's own pictures, tools/extract/palmrom.py's 'os' + number, are kept)
+    try:
+        sprites += [k for k in json.load(open(os.path.join(OUT, 'manifest.json')))['sprites'] if k.startswith('os')]
+    except (OSError, ValueError, KeyError):
+        pass
     json.dump({'sprites': sprites, 'sounds': []}, open(os.path.join(OUT, 'manifest.json'), 'w'), indent=1)
     print(len(sprites), 'sprites ->', OUT)
 

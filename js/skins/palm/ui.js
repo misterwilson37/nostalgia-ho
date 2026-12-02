@@ -103,6 +103,7 @@ window.HOTHEME = {
   },
 };
 // the 160 x 160 screen (js/skins/palm/screen.js) adds its hooks, then the classic page
+if (!window.HOSKINS_INLINE) document.write('<script src="js/skins/palm/forms.js' + (window.HO_BUILD || '') + '"><\/script>');
 if (!window.HOSKINS_INLINE) document.write('<script src="js/skins/palm/romfonts.js' + (window.HO_BUILD || '') + '"><\/script>');
 if (!window.HOSKINS_INLINE) document.write('<script src="js/skins/palm/screen.js' + (window.HO_BUILD || '') + '"><\/script>');
 if (!window.HOSKINS_INLINE) document.write('<script src="js/skins/classic/ui.js' + (window.HO_BUILD || '') + '"><\/script>');

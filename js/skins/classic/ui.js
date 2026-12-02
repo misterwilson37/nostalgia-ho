@@ -713,7 +713,9 @@ function starAt(px, py) {
   return best;
 }
 function dotAt(px, py, slop = 2) { // (slop: how far outside the dot still counts; a finger's 8)
-  for (let i = UI.dots.length - 1; i >= 0; i--) { const d = UI.dots[i]; if (px >= d.x - slop && px <= d.x + d.w + slop && py >= d.y - slop && py <= d.y + d.h + slop) return d; }
+  // (a dot right under the pointer first, then the slop: the Palm's markers are 8 pixels apart, and a finger's slop round one reached the
+  // next, so a drag took the fleet below the one touched)
+  for (const k of slop > 0 ? [0, slop] : [slop]) for (let i = UI.dots.length - 1; i >= 0; i--) { const d = UI.dots[i]; if (px >= d.x - k && px <= d.x + d.w + k && py >= d.y - k && py <= d.y + d.h + k) return d; }
   return null;
 }
 function countBucket(n) { return n <= 1 ? 0 : n <= 10 ? 1 : n <= 30 ? 2 : 3; }

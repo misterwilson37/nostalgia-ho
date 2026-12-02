@@ -42,12 +42,15 @@ but the map is one 160 x 160 picture drawn pixel by pixel (no smoothing); the ma
 | # | Form | State | Evidence |
 |---|------|-------|----------|
 | 1 | Galaxy form (tFRM 1400): side buttons, year, strip, map frame | **done** (pixel-exact on capture 012's right column and strip, 016's ships strip) | below |
-| 2 | Galaxy map's stars (FUN_000128e8, FUN_000137ac) | open: the page's own star drawing with the 1x pictures | |
-| 3 | $ money form (tFRM 1600): Metal/Savings/Income, Planets/Tech tabs, bars | open: $ shows the page's panel in the left part | |
-| 4 | H Message History (tFRM 2200) | open: H opens the page's messages; the turn's cards beside the screen | |
-| 5 | Creation (tFRM 1200) | open | captures 010, 011, 200-203 |
-| 6 | The menus (MBAR 1000) and Palm alerts (Talt) | open: the page's menus; alerts in the page's box with the Talts' words | |
-| 7 | Build Ships (1800), Organize Fleets (2300), Battle (video001) and the rest | open | |
+| 2 | Galaxy map's stars (FUN_000128e8, FUN_000137ac) | **done** (captures 012, 016, 048, 109, 147) | below |
+| 3 | $ money form (tFRM 1600): Metal/Savings/Income, Planets/Tech tabs, bars | **done** (captures 013, 062: the tech rows pixel-identical) | below |
+| 4 | H Message History (tFRM 2200) | **done** (captures 014, 015, 025, 036, 080, 082) | below |
+| 5 | Creation (tFRM 1200) | **done** (captures 010, 202) | below |
+| 6 | The menus (MBAR 1000) | **done** (captures 093, 105, 106, 135, 186, 198) | below |
+| 6b | Palm alerts (Talt) | **done** (captures 054, 199) | below |
+| 6c | Find A Star (shots 153-156) as a Palm form | open: the page's box | |
+| 7 | Build Ships (1800) | **done** (captures 020, 050, 068, 077) | below |
+| 7b | Organize Fleets (2300), Preferences (3200), Auto Play (1700), Battle (video001) and the rest | open: the page's windows | |
 
 ### 1. Galaxy form: what is built and from where
 
@@ -71,10 +74,110 @@ but the map is one 160 x 160 picture drawn pixel by pixel (no smoothing); the ma
   (`FUN_0003c4ca`). A tap on a dot picks the fleet. Which strip: a star picked shows the star, a fleet picked the ships.
 - **Not yet as the original**: the strip's production bar beside a colony's name (`FUN_0003b3ae`, the name then at x 14); others'
   fleets in the ships strip (the original also lists a player's whose record +9 is set: not traced); a fleet's own name (Palm players
-  can name fleets; the remake has no Palm way to); the income shown is the remake's projected figure (the colony record +6 not traced);
-  Show Ship Info and the Map menu items are not on the menus yet.
+  can name fleets; the remake has no Palm way to); the income shown is the remake's projected figure (the colony record +6 not traced).
+
+### 2. The map's stars
+
+`drawStarPalm` / `drawFleetsPalm` in screen.js, from FUN_0003ad58 (the loop: a 20 x 20 box at zoom 6 and 12, the map 24 taller with the
+strip off), FUN_000128e8 (ring 3101 at -11, -10; the planet, 2201-2207 in a box under 26; 3000 / 2706 / 2708; 2712-2714 32 x 32; another's
+hat 2918 + hat (+9) at -2, -4 and the ally's halo at 0, -4; your hat 2901-2908 at 0, -2; above zoom 8 the name white, bold and cut to nine
+letters for the selected star, centred 25 below the box; at zoom 3 the 7 x 7 dots, a cross inverted on yours, a line on another's, the
+selected one in a round 11 x 11 frame), FUN_000137ac / FUN_00013a08 / FUN_00013c26 / FUN_00013e00 (the markers: ships from the box's right
+less the planet's inset plus zoom / 2, 2 above, 8 apart, four at most but at the selected star, "..." past that; satellites from the left,
+three; an icon a design, 9 apart, in the owner's colour), and the icons FUN_00014a5c ... FUN_00015aee, read by interpreting their 68k code
+(Ghidra's C dropped the fill and centre-pixel calls): pointing right for yours, outline only for a rusty design (Weapons 3 below), no
+centre pixel for a fleet under orders or an empty colony ship. The Palm's inversion is the palette index XOR 0xFF (capture 109's cross).
+Calibrated on capture 012 (Hadar's box at 66, 75 from its name; the colony-ship marker and, on 016, its white selection frame exactly).
+The page's dot hit test now prefers a dot right under the pointer before its slop (the markers are 8 apart; a finger's 8 took the next).
+Not yet: others' fleets at a star (the original shows a player's whose record +9 is set), an evacuating colony's underline, the colours
+of the zoomed-out dots beyond the captures' (grey #555555 unexplored, white explored, the owner's colour), fleets in flight and routes
+(still the page's), the map's frame with the strip off.
+
+### 6. The menus
+
+MBAR 1000 with "About Spaceward Ho!…" first, as the captures show (the program adds it). The page's top bar is the Palm's Menu button
+(Jake, 2 Dec 2026): "Menu" beside Ho! opens the menu bar inside the screen's top; a mouse resting on the screen's top edge opens it too;
+Ctrl or Cmd and the command letter run an item (N, T, B, S, G, D, R, L, E, A, U, +, -, C, F); arrows and Enter move in an open menu.
+Drawn as measured on the captures: the bar with its shadow, bold titles from x 9 each 7 past the last, the pushed title #330099 from 4
+before to 2 past; items 11 high from y 14, 4 in; separators 5 high, dotted; the command stroke (boldFont 0x16) and letter 20 in from the
+right border; a menu its longest item plus 35 (About not counted), at its title less 2, kept on the screen. The same layout is the page's
+menu bar below 2x; the remake's other commands are in the Ho! menu.
+
+### 3. The $ money form
+
+- Form tFRM 1600: G (147,1), $ (147,14, pushed), H (147,27), E (147,71); no B, F or I; Planets (37,50,40,12) and Tech (77,50,40,12) push
+  buttons (group 5, stdFont); scroll bar 1612 at (145,97,7,60), shown only when the list is longer than the screen; the year as on G.
+- The figures (`FUN_00047f54`, positions from its 68k code): "Metal:" (9,2), "Savings:" (2,16), "Income:" (4,30) (tSTL 6001.23-26);
+  their figures at (39,2), (36,16), (36,30); their changes at (89,2), (89,16), (89,30) (tSTL 6003.3-7); Savings' figure in the
+  negative colour when below 0. Compact figures from 1,000,000 metal, $10,000,000 savings, $100,000,000 income (rs.shortMoney).
+- The bars (`FUN_00048e7a`, capture 013): rows on a 13-pixel pitch from y 70, the bar 10 high from x 52 to 141 (a black line at x 51
+  from the top), names at x 2 in stdFont; in the budget a black rule under Tech/Savings (y 96 with two rows) and the colonies after it;
+  the grey grid (#666666) at the log scale's 100 ... 1,000 per mille. A row's colour (`FUN_0004a522`, a palette byte a row kept at
+  control +0x32 by `FUN_0004a4be`): technology rows palette 5 + 6 x (share / 66); in the budget Tech the same, Savings 0x74 + 6 x (share
+  / 166), a colony a blend of two RGB tables (A5 globals 0xefec27...) by its terraforming and mining shares, through WinRGBToIndex. The
+  locked rows as `barLockedPalm` (docs/palm-findings.md).
+- Beside Savings: the interest (player +0x4e, set by the interest routine `FUN_00050ed4`), "( %s%s)" (6003.7): the currency and the
+  figure; the remake's `p.oInterest`. Technology rows' names "06| Range" (capture 062).
+- Built (`paintMoney`, `moneyRows`): drawn in the screen's picture; the page's own bar controls lie over the drawn bars unseen (T.panel
+  places each row's track at the Palm bar's rectangle), so a drag is the page's with the Palm's rules (rs.dragShare, the log scale).
+  More colonies than fit (four on a 160 x 160 screen): the list scrolls by the scroll bar 1612 (its arrows' halves) or the wheel; **the
+  scroll bar's look is Palm OS's from memory: no capture shows it** (a capture of a $ screen with five or more colonies would settle it).
+  Not yet: a tap on a colony's name (the original picks the star?), the money's negative colour (entry 4 assumed), the colonies' colour
+  byte (colony +0x13) other than 16 (the fixed colours of the table at 0xefec1e: not traced which states use them).
+
+### 4. The Message History
+
+`paintHistory` / `historyButtons` / `historyTap` in screen.js, from FUN_0004070c (the form), FUN_00040232 (its buttons), FUN_000412cc
+("Research" for message 1126, else "Go See"), FUN_00040c9e (Evacuate for messages 1015 and 1029 about your colony), FUN_0004116c (Battle
+Info for 1011, 1036-1038, 1151). Every message of the game, newest numbered 1 (capture 015's "3 of 9": the 2010 header after 2000's six
+hints); a year's header (1012) as "Year" in largeBoldFont at (17, 29) and the year in the large digits, NFNT 10003, at (27, 44), entry 7
+(pixel-exact on 015); the picture at (6, 16); the words in stdFont from (4, 80), 11 to a line; the buttons as standard round-framed
+Palm buttons. The scroll bar 2202 measured on 015 and 080 (arrows, dotted track, a 10-row car at 38 x value / max): up an older
+message, down a newer; the keyboard's arrows too. The $ form's scroll bar is drawn the same way now. A new turn's reports go into the
+history (G.palmHist, saved with the game); with Jump To History on (Preferences), the turn opens H at its year's header. The page's
+report cards are not shown on the Palm screen. The remake's messages are recognised by their English template (js/data.js reports,
+report n = message 999 + n), so the buttons need the English text.
+Not yet: the Research button only when four radical projects are ready (FUN_00041a6a); Go See's exact rule (FUN_000419e2's ranges of
+message numbers that show it without a star); Go See's Auto-Zoom (12); how many messages the Palm keeps (all, here); the tap on the
+picture (it presses the first button: FUN_00040aee).
+
+### 5. Creation
+
+Drawn from the form's own resource (js/skins/palm/forms.js, now made by `tools/extract/palmforms.py ... js`, with each control's font)
+over the page's New Game window, kept unseen behind: its fields are read and written (o_shape, o_size, o_density, computers, o_iq,
+o_cstart, o_years, start, name; the rating) and its Create makes the game. Palm OS parts drawn as 4.1 draws them, measured on capture 010:
+the title tab and rule, popup triggers (the arrow at +3, +4, the words at +16), popup lists, the feedback sliders from the ROM's own
+bitmaps (Tbmp 13351, 13350: `SLIDER` in screen.js), round-framed buttons, the name's dotted line (a real input laid over it), the shape's
+30 x 30 picture (3201-3207) at (2, 29). IQ is the slider + 50 written at (96, 76) (FUN_000384e0). The Palm rules now start the page's form
+at the Palm's own defaults (rs.newGameDefaults: 4 computers, Circle, size 20, density 10, IQ 70, 10 years; FUN_0002b274).
+Not yet: the rank's limits (FUN_000384e0's IQ cap, the Bad Guys list 1 to the rank's limit: capture 202 offers 1-4; the remake has no
+Palm ranks' locks); the Best Buddies check box (the captures don't show it); the Edit menu (MBAR 1300); the Graffiti state indicator.
+
+### 6b. Alerts
+
+`palmAlert(id, args, done)` draws a Talt (js/skins/palm/forms.js alerts) as Palm OS 4.1 does, measured on captures 054 and 199: at the
+foot, 49 + 11 x lines high; the title bar #330099 14 high with round top corners and the title bold, white, centred; a 2-pixel frame
+with round bottom corners; the icon from the ROM (Tbmp 10004-10007, now in sprites as os10004-os10007 by `tools/extract/palmrom.py`,
+which also saves the slider's 13350 / 13351) at (10, top + 21); the message bold from (34, top + 21), 120 wide, 11 to a line; buttons
+36 wide (or the words' plus 6) from x 7, 6 apart, at the foot less 19. Used for Talt 1300, 1400, 1500 (B, F, the menus) and 2100 (New
+Game during a game). Enter is the first button, Escape the last. The page's other alerts (the remake's own) are still its box.
+Not yet: the pushed B while its alert shows (capture 054: the push button stays pushed until the form is drawn again).
+
+### 7. Build Ships
+
+`paintBuild` / `buildDown` / `openPalmBuild` (T.window 'build'): the form from tFRM 1800 with every object 2 lower (the form's origin
+is y 2), measured on captures 020 and 050: the modal title bar (title bold, centred; the help "i"); the list of your types "[Sa] (2/2)
+Stone" (tSTL 1001.41), four rows, its scroll arrows; the class popup (six classes; a class chosen picks the existing type of those
+values or a new one with a name of the page's own naming, as 077's "Mercy"); the rows "(06) Rng 0" (your level, the abbreviation bold,
+the value, a popup where it can change, its list the values from the top down); the type's name; Allow Debt; C / S (the cost: Dev/Pro
+as the first ship's cost : each one's, metal, Cost and Reserves for the count; the service: build capacity left, built, in service);
+Max (as many as the money, metal and the debt floor allow), Cancel, Build (the count, as many as can be paid for), the count's arrows.
+The rules are the page's own (designLimits, designCost, findOrCreateDesign, buildShips, borrowLimit, yardLeft, rs.maxDesigns).
+The Palm forms are dialogs now (role, name; Escape cancels them); real-play taps the form's Build.
+Not yet: the name field's editing (the type's name is shown, not editable); the help "i" (the Tips, form 2000 + help string 2002);
+Dev/Pro's exact meaning for a type already built (shown as the next ship's); the list's order as the program keeps it.
 
 ## Next
 
-Unit 2: the map's stars as `FUN_000128e8` draws them (the box, the ring 3101 at -11, -10, the names at y + h + 5 in white, bold for
-yours, the squares at zoom 3, the fleets' markers `FUN_000137ac`), then the map menu (zoom, Center On Star, Find A Star).
+Organize Fleets (2300, captures 019, 055, 071-073, 162), Preferences (3200, capture 092), Auto Play (1700, 103-104), Find A Star (6c),
+then the battle screen (video001).

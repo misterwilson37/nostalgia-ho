@@ -2,6 +2,7 @@
 """Print a Palm OS program's forms, alerts, string lists and menus, in words.
 
     python3 tools/extract/palmforms.py "Spaceward Ho.prc" [forms|alerts|strings|menus]
+    python3 tools/extract/palmforms.py "Spaceward Ho.prc" js js/skins/palm/forms.js    (the forms and alerts for the Palm skin)
 
 tFRM (a form: its title and objects), Talt (an alert: type, title, message,
 buttons), tSTL (a string list: prefix, count, strings), tSTR (one string),
@@ -60,6 +61,8 @@ def form(d):
                 cid, cx, cy, cw, ch = struct.unpack('>Hhhhh', d[off:off + 10])
                 cattr, style = struct.unpack('>HB', d[off + 14:off + 17])
                 o.update(id=cid, frame=(cx, cy, cw, ch), kind=CTL.get(style, str(style)))
+                if style not in (6, 7):
+                    o['font'] = d[off + 17]
                 if style in (6, 7):  # SliderControlType: thumb, background, attr, style, min, max, page, value
                     mn, mx, pg, val = struct.unpack('>hhhh', d[off + 18:off + 26])
                     o.update(min=mn, max=mx, value=val, page=pg)
@@ -160,5 +163,20 @@ def main(path, what='all'):
                 print('tSTR %d: %r' % (rid, cstr(d, 0)[0]))
 
 
+def to_js(path, out):
+    """js/skins/palm/forms.js: window.PALMFORMS = { forms: { id: form }, alerts: { id: alert } } (the Palm skin draws its forms from these)"""
+    import json
+    r = prc(path)
+    forms = {rid: form(d) for (t, rid), d in sorted(r.items()) if t == 'tFRM'}
+    alerts = {rid: alert(d) for (t, rid), d in sorted(r.items()) if t == 'Talt'}
+    with open(out, 'w') as o:
+        o.write('// Spaceward Ho! 5 for Palm OS 1.0.4\'s forms (tFRM) and alerts (Talt), made by tools/extract/palmforms.py from the .prc: each form\'s\n'
+                '// frame and objects (labels, controls with their kind, font and group, fields, lists, popups, scroll bars) as docs/palm-windows.md lists them.\n')
+        o.write('window.PALMFORMS = ' + json.dumps({'forms': forms, 'alerts': alerts}, separators=(',', ':'), ensure_ascii=False) + ';\n')
+
+
 if __name__ == '__main__':
-    main(*sys.argv[1:])
+    if len(sys.argv) > 2 and sys.argv[2] == 'js':
+        to_js(sys.argv[1], sys.argv[3])
+    else:
+        main(*sys.argv[1:])

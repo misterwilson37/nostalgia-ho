@@ -52,13 +52,13 @@ def render(f, text):
 
 
 def to_js(rom, out):
-    """js/skins/palm/romfonts.js: window.PALMFONTS, Palm OS 4.1's stdFont, boldFont, largeFont and largeBoldFont (NFNT 32000-32003 in
+    """js/skins/palm/romfonts.js: window.PALMFONTS, Palm OS 4.1's stdFont, boldFont, largeFont and largeBoldFont (NFNT 32000-32003) and the large digits (NFNT 10003) in
     the m515's English ROM), by Palm character code: [offset, width, columns, row bits ...] (row bits: the leftmost column the
     highest bit); key 'm' the missing-character glyph."""
     import json
     F = fonts(rom)
     res = {}
-    for name, rid in (('std', 32000), ('bold', 32001), ('large', 32002), ('largeBold', 32003)):
+    for name, rid in (('std', 32000), ('bold', 32001), ('large', 32002), ('largeBold', 32003), ('digits', 10003)):
         f = F[rid]
         g = {}
         for c, (off, wid, pix) in f['glyphs'].items():
@@ -66,7 +66,7 @@ def to_js(rom, out):
             g['m' if c is None else str(c)] = [off, wid, cols] + [int(''.join(map(str, r)) or '0', 2) for r in pix]
         res[name] = {'height': f['height'], 'ascent': f['ascent'], 'descent': f['descent'], 'g': g}
     with open(out, 'w') as o:
-        o.write('// Palm OS 4.1\'s own fonts, from the m515\'s English ROM (NFNT 32000-32003: stdFont, boldFont, largeFont, largeBoldFont), made by\n'
+        o.write('// Palm OS 4.1\'s own fonts, from the m515\'s English ROM (NFNT 32000-32003: stdFont, boldFont, largeFont, largeBoldFont; 10003 the large digits), made by\n'
                 '// tools/extract/palmfont.py. By Palm character code (Palm OS\'s Latin set, Windows-1252\'s for 128-255):\n'
                 '// [offset, width, columns, one number a row: its pixels, the leftmost column the highest bit]; "m" the missing-character glyph.\n')
         o.write('window.PALMFONTS = ' + json.dumps(res, separators=(',', ':')) + ';\n')

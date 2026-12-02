@@ -369,6 +369,9 @@ const rs = Object.assign(base, {
   changes: { read: (G, p) => ({ metal: p.metal, money: 0, income: p.net505 || 0 }),
     line: (G, which, v) => { const up = v >= 0, a = Math.abs(v); return which === 'metal' ? [up ? '(+ %s)' : '(- %s)', a.toLocaleString('en-US')] : [up ? '(+ $%s)' : '(- $%s)', a > 9999 ? moneyPalm(a, false) : a.toLocaleString('en-US')]; } },
   // the New Game window's Version and Edition menus (engine.js editions)
+  // CONFIRMED (FUN_0002b274, docs/palm-findings.md): the Creation form's own first settings, 4 computers, Circle, size 20, density 10,
+  // IQ 70, 10 years per turn (capture 010 shows them)
+  newGameDefaults: { computers: '4', o_shape: 'circle', o_size: '20', o_density: '10', o_iq: '70', o_years: '10' },
   family: '5', edition: { version: '5', name: 'Palm OS', platform: 'Palm OS, version 1.0.4', year: 2003 }, skins: ['palm'],
   // the New Game window lists rulesets by year, then version (engine.js ruleOptions)
   version: '5', platform: 'Palm OS, version 1.0.4', year: 2003,
