@@ -1884,7 +1884,7 @@ function createGalaxy95(f) {
     dl.el.append(lab, val); put(); if (rb) try { new MutationObserver(put).observe(rb, { childList: true, characterData: true, subtree: true }); } catch (e) {} }
   setTimeout(() => { try { f.dispatchEvent(new Event('change')); } catch (e) {} }, 0);
   dl.by[2].addEventListener('click', () => a.closeModal());
-  dl.by[1].addEventListener('click', () => f.requestSubmit());
+  dl.by[1].addEventListener('click', () => identify95(f));
   let opened = false;
   const more = document.createElement('button'); more.type = 'button'; more.className = 'pb cngmore'; more.textContent = TL('More…'); more.title = TL('More… (the remake’s own)'); dl.el.append(more);
   const holder = document.createElement('div'); holder.className = 'w95cngh'; holder.append(dl.el);
@@ -1895,6 +1895,58 @@ function createGalaxy95(f) {
     for (const n of rest) if (n.style && !keep(n)) n.style.display = on && !opened ? 'none' : ''; boxes.forEach(d => d && d()); };
   more.addEventListener('click', () => { opened = !opened; dress(); });
   if (rs) rs.addEventListener('change', dress); dress();
+}
+// After Create (shots 002-006): Please Identify Yourself, then the server's Waiting For Other Players, whose I'm Playing Alone starts the
+// game. Each stands above Create New Galaxy (the form stays, to be sent at the end) in a layer of its own; Escape or Cancel closes only it.
+function layer95(inner, label, cls) {
+  const back = document.createElement('div'); back.className = 'scrim w95layer';
+  const win = document.createElement('div'); win.className = 'win notitle ' + (cls || 'w95dlgwin'); win.setAttribute('role', 'dialog'); win.setAttribute('aria-modal', 'true'); win.setAttribute('aria-label', label);
+  const body = document.createElement('div'); body.className = 'wbody'; body.append(inner); win.append(body); back.append(win); document.body.append(back);
+  const L = { el: win, close: () => back.remove() };
+  back.addEventListener('keydown', (e) => { if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); L.close(); } });
+  return L;
+}
+// Please Identify Yourself (dialog 317; FUN_0044b7ee, its picture FUN_0044b72b: icon 3520 in control 1159; shots 004, 005): "Player Name:"
+// with the New Game window's name, all of it selected; "Player Password:" (the remake keeps no password, so it takes nothing); Cancel, OK.
+function identify95(f) {
+  const a = A(), dl = W95DLG(317); if (!dl) { f.requestSubmit(); return; }
+  const nm = f.querySelector('[name="name"]'), name = dl.by[1052], pw = dl.by[1053];
+  name.type = 'text'; name.maxLength = 31; name.value = nm ? nm.value : ''; name.setAttribute('aria-label', TL('Player Name:'));
+  pw.type = 'password'; pw.disabled = true; pw.title = 'The remake keeps no password'; pw.setAttribute('aria-label', TL('Player Password:'));
+  const im = a.IMG['w95:b3520'], pic = dl.by[1159]; if (pic && im && im.src) pic.style.background = `url("${edgeURL(im)}") center / contain no-repeat`;
+  const ok = () => { const v = name.value.trim(); if (nm && v && v !== nm.value) { nm.value = v; nm.dispatchEvent(new Event('change', { bubbles: true })); } L.close(); wait95(f); };
+  dl.by[1].addEventListener('click', ok); dl.by[2].addEventListener('click', () => L.close());
+  name.addEventListener('keydown', (e) => { if (e.key === 'Enter') { e.preventDefault(); ok(); } });
+  const L = layer95(dl.el, TL('Please Identify Yourself:'));
+  setTimeout(() => { name.focus(); name.select(); }, 0);
+}
+// Waiting For Other Players (SERVRWIN.CPP: FUN_0041d237 makes it, 340 x 180 with a caption and no close box; FUN_0041d434 paints it; shots
+// 006, 313): the client white (FUN_0041c839); icon 3520 at (10, 20, 74, 84); in 14-pixel Arial from (92, 10), a line each: "Current Game:
+// %s", "Current Player: %s", "The game is waiting to start. Humans: %d", "Computer Players: %d" (strings 1204, 1205, 1208, 1211); the
+// galaxy's style, size, density and intelligence, each its picture over its name in a 64-wide box from (74, 70), 52 apart (FUN_0041c9b6);
+// "I'm Playing Alone" (string 1203) at (140, 125), which starts the game. The font: Arial, a 14-pixel cell (FUN_0041c8dd).
+function wait95(f) {
+  const a = A(), v = (n) => { const e = f.querySelector(`[name="${n}"]`); return e ? e.value : ''; };
+  const opt = (n) => { const e = f.querySelector(`[name="${n}"]`); return e && e.selectedOptions && e.selectedOptions[0] ? e.selectedOptions[0].textContent : ''; };
+  const box = document.createElement('div'); box.className = 'w95msg w95wait';
+  box.innerHTML = '<div class="mcap"><span></span></div><div class="wcl"></div>';
+  box.querySelector('.mcap span').textContent = TL('Waiting For Other Players');
+  const cl = box.querySelector('.wcl'), put = (e, x, y, w, h) => { e.style.left = x + 'px'; e.style.top = y + 'px'; if (w) e.style.width = w + 'px'; if (h) e.style.height = h + 'px'; cl.append(e); return e; };
+  const im = a.IMG['w95:b3520']; if (im && im.src) { const c = document.createElement('i'); c.className = 'wpic'; c.style.backgroundImage = `url("${edgeURL(im)}")`; put(c, 10, 20, 64, 64); }
+  const humans = +v('humans') || 1, comps = v('computers') === 'any' ? '?' : v('computers');
+  [cfmt(TL('Current Game: %s'), v('galaxy')), cfmt(TL('Current Player: %s'), v('name')), cfmt(TL('The game is waiting to start. Humans: %d'), humans), cfmt(TL('Computer Players: %d'), comps)]
+    .forEach((t, i) => put(span('wl', t), 92, 10 + 14 * i)); // (one tmHeight, 14, apart)
+  const NAME = { xl: 'Extra Large', huge: 'Humongous' };
+  ['w_shape', 'w_size', 'w_density', 'w_iq'].forEach((n, i) => {
+    const B = CNG.find(c => c.f === n), val = v(n), pi = B && a.IMG['w95:b' + B.pics[val]];
+    const cell = document.createElement('div'); cell.className = 'wgx';
+    const p = document.createElement('i'); if (pi && pi.src) p.style.backgroundImage = `url("${pi.src}")`; cell.append(p, span('wn', TL(NAME[val] || opt(n))));
+    put(cell, 74 + 52 * i, 70, 64, 49);
+  });
+  const go = document.createElement('button'); go.type = 'button'; go.className = 'pb wgo'; go.textContent = TL('I\'m Playing Alone'); put(go, 140, 125, 132, 24); // (shot 006: 132 x 24; its bottom tmHeight + 135)
+  go.addEventListener('click', () => { L.close(); f.requestSubmit(); });
+  const L = layer95(box, TL('Waiting For Other Players'), 'w95msgwin w95waitwin');
+  setTimeout(() => go.focus(), 0);
 }
 const prevNewGame = T.newGame;
 T.newGame = (f, ctx) => { if (prevNewGame) prevNewGame(f, ctx); if (de.classList.contains('w95win')) createGalaxy95(f); };

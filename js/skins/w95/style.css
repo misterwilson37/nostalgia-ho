@@ -521,3 +521,14 @@ html.w95win .w95hv .mcap .mn { background: #c0c0c0 url("data:image/svg+xml,%3Csv
 html.w95win .w95hv .mcap .mx { background: #c0c0c0 url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='14'%3E%3Cpath d='M3 2h9v9H3z' fill='none' stroke='%23000'/%3E%3Cpath d='M3 3h9' stroke='%23000'/%3E%3C/svg%3E") no-repeat; }
 html.w95win .w95hv .hvpage { box-shadow: inset 0 1px 0 #808080, inset 0 2px 0 #fff; }
 html.w95win .scrim > .win .w95hv .hvbar .pb, html.w95win .scrim > .win .w95hv .hvbar .pb:focus { outline: none !important; border: 0 !important; box-shadow: inset -1px -1px 0 #000, inset 1px 1px 0 #fff, inset -2px -2px 0 #808080, inset 2px 2px 0 #dfdfdf !important; }
+
+/* Waiting For Other Players (FUN_0041d237 / FUN_0041d434; shots 006, 313): 340 x 180 with a caption, the client white, 14-pixel Arial */
+html.w95win .scrim > .win.w95waitwin { width: 340px; max-width: none; }
+html.w95win .w95wait .wcl { position: relative; height: 158px; background: #fff; border: 1px solid #000; box-sizing: border-box; font: 10.5px/14px Arial, sans-serif; color: #000; } /* (shot 006's widths: Arial's 14-pixel cell, about 10.5 here) */
+html.w95win .w95wait .wcl > * { position: absolute; }
+html.w95win .w95wait .wl { white-space: nowrap; }
+html.w95win .w95wait .wpic { background: center / contain no-repeat; image-rendering: pixelated; }
+html.w95win .w95wait .wgx { display: flex; flex-direction: column; align-items: center; gap: 3px; }
+html.w95win .w95wait .wgx i { width: 32px; height: 32px; background: center / 32px 32px no-repeat; image-rendering: pixelated; }
+html.w95win .w95wait .wgx .wn { font: 10.5px/14px Arial, sans-serif; white-space: nowrap; }
+html.w95win .scrim > .win .w95wait button.wgo:not(.close) { font: bold 14px Arial, sans-serif; padding: 0; } /* (shot 006: the words 116 wide) */

@@ -19,6 +19,12 @@ const CREDITS = {
 const ABOUT_TAIL = ' \n \n \n \n\n(408) 730-9336';
 const about = (l) => CREDITS[l].replace('Howard Vives', 'Howard Wives').replace('Sunnyvale, CA 94087', 'Sunnyvale, CA 94087' + ABOUT_TAIL);
 window.HOUI.add([
+['Waiting For Other Players', 'En attente des autres joueurs', 'Warten auf andere Spieler', 'Diğer oyuncular bekleniyor', 'Esperando a otros jugadores'],
+['Current Game: %s', 'Partie en cours : %s', 'Aktuelles Spiel: %s', 'Şimdiki oyun: %s', 'Partida actual: %s'],
+['Current Player: %s', 'Joueur actuel : %s', 'Aktueller Spieler: %s', 'Şimdiki oyuncu: %s', 'Jugador actual: %s'],
+['The game is waiting to start. Humans: %d', 'La partie attend de commencer. Humains : %d', 'Das Spiel wartet auf den Start. Menschen: %d', 'Oyun başlamayı bekliyor. İnsan: %d', 'La partida espera para empezar. Humanos: %d'],
+['Computer Players: %d', 'Joueurs ordinateur : %d', 'Computerspieler: %d', 'Bilgisayar oyuncuları: %d', 'Jugadores del ordenador: %d'],
+["I'm Playing Alone", 'Je joue seul', 'Ich spiele allein', 'Yalnız oynuyorum', 'Juego solo'],
 ['(Int: %s)', '(Int. : %s)', '(Zins: %s)', '(Faiz: %s)', '(Int.: %s)'],
 ['# To Build:', 'À construire :', 'Anzahl bauen:', 'İnşa edilecek:', 'Cuántas construir:'],
 ['Go To Fleet', 'Aller à la flotte', 'Zur Flotte', 'Filoya git', 'Ir a la flota'],
