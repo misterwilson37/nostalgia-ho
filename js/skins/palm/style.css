@@ -61,7 +61,7 @@ html.palmscr #msg .card { display: none; }
    own window (kept unseen behind, its fields read and written) */
 .palmformhit, .palmname { display: none; }
 html.palmscr.palmform #main { position: fixed; left: 50%; top: calc(var(--mbh, 26px) + 4px * var(--pp)); transform: translateX(-50%); margin: 0; z-index: 3000; }
-html.palmscr.palmform .scrim, html.palmscr.palmform .modal { opacity: 0 !important; pointer-events: none !important; }
+html.palmscr.palmform .scrim, html.palmscr.palmform .modal { opacity: 0 !important; visibility: hidden !important; pointer-events: none !important; } /* (the page window a Palm form works, unseen: out of reach and out of the accessibility tree; its controls still take the form's events) */
 html.palmscr.palmform .palmformhit { display: block; position: absolute; inset: 0; z-index: 9; touch-action: none; }
 .palmformclose { position: absolute; margin: 0; padding: 0; border: 0 none !important; background: transparent !important; opacity: 0; cursor: pointer; }
 .palmformclose:focus-visible { opacity: 1; outline: 2px solid #330099; }
@@ -79,6 +79,7 @@ html.palmscr.palmalert .palmalerthit { display: block; position: absolute; inset
 .palmremake label.chk, .palmremake > fieldset > div, .palmremake > fieldset > label { display: block; margin: 4px 0; }
 
 /* Find A Star's field (js/skins/palm/screen.js findStar): a real input over the drawn one, its words and insertion point drawn by the screen */
-.palmfind, .palmbsname { display: none; }
+.palmfind, .palmbsname, .palmpdinput { display: none; }
+html.palmscr.palmpdtyping .palmpdinput { display: block; position: absolute; z-index: 10; height: calc(11px * var(--pp)); margin: 0; padding: 0; border: 0; outline: none; background: transparent; color: transparent; caret-color: transparent; font-size: calc(9px * var(--pp)); }
 html.palmscr.palmbuilding .palmbsname { display: block; position: absolute; z-index: 10; left: calc(2px * var(--pp)); top: calc(63px * var(--pp)); width: calc(70px * var(--pp)); height: calc(11px * var(--pp)); margin: 0; padding: 0; border: 0; outline: none; background: transparent; color: transparent; caret-color: transparent; font-size: calc(9px * var(--pp)); }
 html.palmscr.palmfinding .palmfind { display: block; position: absolute; z-index: 10; left: calc(36px * var(--pp)); width: calc(110px * var(--pp)); height: calc(11px * var(--pp)); margin: 0; padding: 0; border: 0; outline: none; background: transparent; color: transparent; caret-color: transparent; font-size: calc(9px * var(--pp)); }

@@ -1561,7 +1561,7 @@ function newGame(opts) {
     const start = human ? (opts.start || 'normal') : cs ? cs.start : (opts.cstart || 'normal');
     const p = {
       id: i, name, human, female, face: human ? -1 : faces[i % 16], alive: true, surrendered: false,
-      homeG: home.g, homeT: home.t, homeStar: home.id,
+      homeG: home.g, homeT: home.t, homeStar: home.id, start, // (start: the start level, as the Palm's player +0x27 shown by Enemies and Allies)
       savings: 0, metal: 0, lastGross: 0, lastIncome: 0, lastNet: 0,
       designs: [], know: {}, spentThisTurn: [],
       hist: [], ai: null, profitNoted: {}, lastTechMsg: {}, iq: opts.iq || 'average',
