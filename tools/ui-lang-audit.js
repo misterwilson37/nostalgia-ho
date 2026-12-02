@@ -47,8 +47,11 @@ if (args.includes('--count')) {
   for (const l in c) console.log(`${N[l]}: ${c[l].official} official, ${c[l].adapted} adapted, ${c[l].remake} the remake's${c[l].missing ? `, ${c[l].missing} missing` : ''}`);
   process.exit(0);
 }
-// the skins' own tables (js/skins/<skin>/lang.js, registered with HOUI.add at load): their words are in the vocabularies too
-for (const s of require('fs').readdirSync(path.join(root, 'js/skins'))) { const f = path.join(root, 'js/skins', s, 'lang.js'); if (require('fs').existsSync(f)) require(f); }
+// the skins' own tables (js/skins/<skin>/lang.js, which the page registers with HOUI.add only for its skin): read, not registered here, so
+// their rows don't translate other skins' strings; their words join the vocabularies, and their same-as-English rows count for their skin
+const SKIN_ROWS = {};
+{ const add0 = HOUI.add; for (const s of require('fs').readdirSync(path.join(root, 'js/skins'))) { const f = path.join(root, 'js/skins', s, 'lang.js');
+    if (!require('fs').existsSync(f)) continue; HOUI.add = (rows) => { (SKIN_ROWS[s] = SKIN_ROWS[s] || []).push(...rows); }; try { require(f); } finally { HOUI.add = add0; } } }
 let chromium;
 try { ({ chromium } = require('playwright')); } catch (e) { console.error('Playwright is needed (NODE_PATH=$(npm root -g)).'); process.exit(2); }
 const HO = require(path.join(root, 'js/engine.js'));
@@ -58,13 +61,17 @@ const LANGS = ['en', 'fr', 'de', 'tr', 'es'];
 const words = (s) => (String(s).match(/[A-Za-zÀ-ÖØ-öø-ÿĀ-ſ]+(?:['’][A-Za-zÀ-ÖØ-öø-ÿĀ-ſ]+)?/g) || []).map(w => w.toLocaleLowerCase('tr').replace(/’/g, "'"));
 const V = {}; for (const l of LANGS) V[l] = new Set();
 // every string of the table in each language (a translation may be another row's English: Turkish "Tip" for Type)
-const TRANSLATED = {}; LANGS.forEach((l, i) => { TRANSLATED[l] = new Set(HOUI.rows().map(r => r[i]).filter(x => typeof x === 'string')); });
+const TRANSLATED = {}; LANGS.forEach((l, i) => { TRANSLATED[l] = new Set([...HOUI.rows(), ...Object.values(SKIN_ROWS).flat()].map(r => r[i]).filter(x => typeof x === 'string')); });
 // the language's own templates, filled in ("%s · %s de metal"): a string they make is translated, even where English's template fits it too
 // (HOUI.tr("$1,989 · 663 de metal") reads it as "%s · %s metal" and adds another "de")
 const esc = (t) => t.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 const FILLED = {}; LANGS.forEach((l, i) => { FILLED[l] = [...new Set(HOUI.rows().filter(r => typeof r[i] === 'string' && r[i] !== r[0]).map(r => r[i]))].filter(t => /%(\d+\$)?[sd]/.test(t) && /[A-Za-zÀ-ÿ]{3}/.test(t.replace(/%(\d+\$)?[sd]/g, ''))).map(t => new RegExp('^' + t.split(/%(?:\d+\$)?[sd]/).map(esc).join('.+?') + '$')); });
 const filled = (s, L) => FILLED[L].some(re => re.test(s));
-for (const r of HOUI.rows()) LANGS.forEach((l, i) => { if (typeof r[i] === 'string') for (const w of words(r[i].replace(/%(\d+\$)?[sd]/g, ' '))) V[l].add(w); });
+// a string of the game's names and words the language has as English has them (a ship type's name and its class: "Chevron (2/2) Tanker", German "Tanker"),
+// not a table string: shown the same, rightly
+const sharedOnly = (ws, s, L) => !TRANSLATED.en.has(s) && ws.every(w => V[L].has(w) && V.en.has(w));
+const SKIN_SAME = (skin, L) => new Set((SKIN_ROWS[skin] || []).filter(r => r[LANGS.indexOf(L)] === r[0]).map(r => r[0]));
+for (const r of [...HOUI.rows(), ...Object.values(SKIN_ROWS).flat()]) LANGS.forEach((l, i) => { if (typeof r[i] === 'string') for (const w of words(r[i].replace(/%(\d+\$)?[sd]/g, ' '))) V[l].add(w); });
 // the official texts' words: the iOS game's French and Turkish, 1.2F's French, the German DOS 2.0
 const HOLANG = require(path.join(root, 'js/lang-data.js'));
 const addAll = (l, o) => { if (typeof o === 'string') for (const w of words(o.replace(/%[-.*0-9]*l?[sdu@F]+/g, ' '))) V[l].add(w); else if (o && typeof o === 'object') for (const k in o) addAll(l, o[k]); };
@@ -260,7 +267,7 @@ async function audit(browser, url, run) {
     if (third.length) { found.push({ kind: 'foreign', where, s, why: third.join(', ') }); continue; }
     if (L === 'en') continue;
     // shown the same as in the English run, and the table doesn't say it is the same in this language
-    if (enRun.has(s) && !(HOUI.known(s, L) && HOUI.tr(s, L) === s) && !TRANSLATED[L].has(s) && !(run.skin === 'amiga' && AMIGA_OWN[L].has(s))) { found.push({ kind: 'same as English', where, s }); continue; }
+    if (enRun.has(s) && !(HOUI.known(s, L) && HOUI.tr(s, L) === s) && !SKIN_SAME(run.skin, L).has(s) && !sharedOnly(ws, s, L) && !TRANSLATED[L].has(s) && !(run.skin === 'amiga' && AMIGA_OWN[L].has(s))) { found.push({ kind: 'same as English', where, s }); continue; }
     const e = ws.filter(w => isEnglish(w, L)); if (e.length >= 2 || (e.length && e.length === ws.length)) found.push({ kind: 'English', where, s, why: e.join(' ') });
   }
   return { found, errors };
