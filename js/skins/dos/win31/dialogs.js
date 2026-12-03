@@ -208,6 +208,7 @@ W.newGame = function (f) {
       on: { 100: (v, d) => { const b = d.get('1'); if (b) b.disabled = !String(v).trim(); }, 2: () => a.closeModal(), 1: (_, d) => { const v = String(d.value(100) || '').trim(); if (!v) return; if (nm) nm.value = v; put(register(v, String(d.value(101) || ''))); } },
     });
     const ok = dlg.get('1'), info = dlg.get('102'); if (ok) ok.disabled = true; if (info) info.disabled = true;
+    [['100', 15], ['101', 8]].forEach(([k, n]) => { const e = dlg.get(k); if (e) e.maxLength = n; }); // (EM_LIMITTEXT: the name 15 letters, the password 8, 1108:214c-2175)
     setTimeout(() => { const e = dlg.get('100'); if (e) e.focus(); }, 0);
     return dlg;
   }
