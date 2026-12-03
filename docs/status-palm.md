@@ -377,8 +377,8 @@ hidden), so, as the demo boxes, not drawn.
 Every routine of the program (1,041, decompiled/palm-5-1.0.4/index.tsv in the private sources) has a row in docs/display/palm5.json
 (`node tools/display-audit.js palm5`): those that call a Palm OS display trap, directly or through the routines they call
 (audit/palm-5/tools/disp5p.py), were read against the remake, segment by segment; the rest reach no display trap. None is open: built
-rows name their commits; seven gaps stay, each with its reason (the Palm's system sounds; the start-up's busy lines; two readings for
-the device, the recentre at a form's close and the $ list's scroll at open; the fleet's words in reports 1021, 1023 and 1025). What
+rows name their commits; six gaps stay, each with its reason (the Palm's system sounds; the start-up's busy lines; two readings for
+the device, the recentre at a form's close and the $ list's scroll at open). What
 it found and what was built:
 
 - **Alerts.** The program's questions and notes are Palm alerts (CMiscUtilsPalm: FUN_0002c474 / FUN_0002c4e0 Talt 2400, OK / Cancel;
@@ -479,14 +479,17 @@ it found and what was built:
   (FUN_00033f00, the page's starRating, 0-20): above 15 none, 6-15 one, 2-5 two, 0-1 three, or two when the colony's +6 (+0x200 table;
   LIKELY its income) is above 0. List All draws another player's hat at its box's (x - 1, y - 2), (3, y + 8) (FUN_0001360c); capture 098
   shows only your own.
-- **Not built: the fleet's words in reports** 1021, 1023 and 1025's allies' list (FUN_00053702): they are the strip's (FUN_0004b30c,
-  FUN_0004b70c: "%s (%ld/%ld) %s", "%s %s (%ld/%ld) %s", "%ld %s (%ld/%ld) %ss"), where the remake keeps 5.0.5's label. With its
-  flag set and the design's +0x24 = 1 the class word is item 2 of a string list not yet named; that flag and list are to read first.
+- **The fleet's words in reports** 1021, 1023 and 1025's allies' list (FUN_00053702): the strip's (FUN_0004b30c, FUN_0004b70c:
+  "%s (%ld/%ld) %s", "%s %s (%ld/%ld) %s", "%ld %s (%ld/%ld) %ss", " +%ld" for the rest, cut to 39), with the reports' flag: a decoy
+  design (+0x24 = 1) reads tSTL 6001 item 2, "Decoy" (item 1 is "one"), where the strip writes its class. Built (js/rules-palm.js
+  fleetWordsPalm), and put in each language's order and class words (js/languages.js sayFleet).
+- **The screen's place** (a modern convenience): the scale leaves 4 Palm pixels below the screen as well as above, and the screen sits
+  midway in the room under the menu bar (Jake, 3 Dec 2026: the setup's buttons touched the window's bottom).
 
 ## Next
 
 Every Palm form of the menus is drawn now (7f), and every gap traced (Dec 2026). The four LIKELY readings left (the Tips' scroll step, the routes' fuel and turns-left fields, Organize's list-arrow taps, the
 battle's tick rate) are read now, in the program and the m505 ROM (Dec 2026). The display audit is done (section 8: no row open,
-seven gaps with their reasons). What is left: the gaps' readings (the fleet words' flag, the two for the device). 5.0.5's New Game window
+six gaps with their reasons). What is left: the gaps' readings (the two for the device). 5.0.5's New Game window
 locks the same choices by rank (its table is the Palm's, value for value) and does so in the remake now, greyed with " (Need more
 MPs)"; the Palm, 5.0.5, iOS and Android share one master-point total (docs/original-findings.md 13).

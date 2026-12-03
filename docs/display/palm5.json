@@ -7279,10 +7279,11 @@
    "a": "00053702",
    "seg": "code5",
    "size": 958,
-   "shows": "The turn's fleet movement for one player: for each fleet that arrives, reports with the fleet's words built by FUN_0004b30c (the strip's: its name, or the pile of the most count x attack as \"%ld %s (%ld/%ld) %ss\", \" +%ld\" for the rest, cut to 39; flag 1, which in FUN_0004b70c LIKELY picks another class word for a one-ship type): 1021 (tSTL 6020.21 \"Your fleet of %s disappeared through a wormhole in space and is lost.\", star +0x14 >= 210) and 1023 (6020.23 \"Your fleet of %s has arrived at %s.\"); the same words kept in the arrivals list (DAT 0xefe93a) for the allies' \"%s's fleet of %s has arrived at %s.\" (1025).",
-   "status": "notShown",
-   "gap": true,
-   "reason": "Not built: reports 1021, 1023 and 1025's allies name the fleet with the strip's words (FUN_0004b30c / FUN_0004b70c), where the remake keeps 5.0.5's label; FUN_0004b70c's flag (with the design's +0x24 = 1, the class word item 2 of a string list not yet named) is to read first, and the words reach every language's reports."
+   "shows": "The turn's fleet movement for one player: for each fleet that arrives, reports with the fleet's words built by FUN_0004b30c (the strip's: its name, or the pile of the most count x attack as \"%ld %s (%ld/%ld) %ss\", \" +%ld\" for the rest, cut to 39; flag 1, with which FUN_0004b70c writes a decoy design (+0x24 = 1) as tSTL 6001 item 2, \"Decoy\", where the strip writes its class): 1021 (tSTL 6020.21 \"Your fleet of %s disappeared through a wormhole in space and is lost.\", star +0x14 >= 210) and 1023 (6020.23 \"Your fleet of %s has arrived at %s.\"); the same words kept in the arrivals list (DAT 0xefe93a) for the allies' \"%s's fleet of %s has arrived at %s.\" (1025).",
+   "status": "fixed",
+   "fix": "123dd64",
+   "how": "The remake wrote 5.0.5's label (\"one Scout\", \"3 Scouts\"); now the Palm's words with the reports' flag. Verified in node: one, many, decoy and mixed fleets give \"one De Gama (1/1) Scout\", \"3 De Gama (1/1) Scouts\", \"2 Ghost (0/0) Decoys\", \"one Ghost (0/0) Decoy +4\" (a tie on attack keeps the first pile), and the reports read in fr, de, tr and es with their class words; tools/lang-test.js palm all ok.",
+   "remake": ["js/rules-palm.js:fleetWordsPalm", "js/rules-original.js:fleetArrives505", "js/languages.js:sayFleet"]
   },
   {
    "r": "FUN_00053ac0",
