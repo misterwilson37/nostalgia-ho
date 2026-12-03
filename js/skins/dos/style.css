@@ -184,6 +184,7 @@ html.dosframe #panel .dosbudget h3.dosstrip::after { content: ""; position: abso
 .dd-qcell.sel .cap { color: #fff; }
 
 .dd-rep { display: flex; align-items: center; gap: calc(8 * var(--du)); min-height: calc(36 * var(--du)); padding: calc(2 * var(--du)) calc(4 * var(--du)); cursor: pointer; }
+.dd-rep.dd-inv { background: #fff; filter: invert(1); } /* (InvertRect: the row clicked, FUN_b000_7742) */
 .dd-rep img { width: calc(32 * var(--du)); height: calc(32 * var(--du)); flex: none; image-rendering: pixelated; }
 .dd-rep .cap { font: calc(12 * var(--du))/calc(14 * var(--du)) "DOS Geneva 9", sans-serif; }
 .dd-reports { padding: 0; }

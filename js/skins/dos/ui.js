@@ -199,9 +199,21 @@ window.HOTHEME = {
     }
     return L(gOK ? 1004 : src.metal >= 100 ? 1005 : 1006);
   },
+  // Report sounds by the report's kind (FUN_b000_80e1, Windows FUN_10c0_0c50: the same jump table, read 3 Dec 2026): nothing for 1000, 1001
+  // and the battles 1033-1035; 2000 for the tech levels 1002-1006, the new year 1010, a profitable colony 1028, a new colony 1032, another
+  // player eliminated 1054 and winning 1057; 2001 for a destroyed colony 1009, being eliminated 1055 and another's win 1056; 3002 for an
+  // underfunded colony 1011; for an explored star 1031 by its score (below); every other kind -1, which the sound routine (3748:03e4) turns
+  // into 1000, the click. The kind is the report's 2.0 template (HO.report20Kind); a report in no 2.0 words keeps the sound chosen below.
+  messageLook(m, cur, ctx) {
+    const r = (this && this.messageLook0 ? this : window.HOTHEME.base).messageLook0(m, cur, ctx), k = window.HO.report20Kind && HO.report20Kind(m.text);
+    if (!r || k == null || k === 1031) return r;
+    const snd = [1000, 1001, 1033, 1034, 1035].includes(k) ? null : [1002, 1003, 1004, 1005, 1006, 1010, 1028, 1032, 1054, 1057].includes(k) ? 2000
+      : [1009, 1055, 1056].includes(k) ? 2001 : k === 1011 ? 3002 : 1000;
+    return Object.assign({}, r, { sound: snd });
+  },
   // Report pictures and sounds (FUN_10c0_0b3b, FUN_10c0_0c50), matched
   // here by the report's text.
-  messageLook(m, cur, { G, ME, starLook }) {
+  messageLook0(m, cur, { G, ME, starLook }) {
     const t = String(m.text || ''), me = G.players[ME];
     const own = 'i' + (me.female ? 1500 : 1000);
     const tech = ['Range', 'Speed', 'Weapon', 'Shield', 'Miniaturization'].findIndex(n => new RegExp('Your ' + n + 's? Technology').test(t));
@@ -1886,6 +1898,14 @@ function nameStarDos(f, o) {
   setTimeout(() => { placeDos(f.closest('.win'), 392, 224); o.inp.focus(); }, 0);
   return 'dosw';
 }
+// A click on a row of the Reports window (FUN_b000_7742, then FUN_b000_78d9; read 3 Dec 2026): the row is inverted and held so at least 5 timer
+// ticks (about 0.27 s), put back, and the report's star selected (FUN_b000_87fb, FUN_2000_8f73); a win's or a loss's report then opens its box
+// (FUN_b000_88b3). The window stays up, and a battle's report opens no replay (that is Ships > Review Battle).
+function repClickDos(row, m) {
+  const a = window.HOAPI; if (row.classList.contains('dd-inv')) return;
+  row.classList.add('dd-inv');
+  setTimeout(() => { row.classList.remove('dd-inv'); if (a.G) a.reportAction(Object.assign({}, m, { battle: null })); }, 275);
+}
 // Window, Reports: the program's report window, 321 x 125, a title bar and the reports, each its picture and its sentence, a scroll bar
 function reportsDos() {
   const a = window.HOAPI, H = window.HO, g = a.G, p = a.me(), rs = H.rules(g);
@@ -1893,7 +1913,10 @@ function reportsDos() {
   const box = dListBox(307, 99, 5, 21); box.classList.add('dd-reports'); box.style.padding = '0';
   if (!ms.length) box.append(a.el('div', { class: 'dd-rep' }, a.el('span', { class: 'cap' }, tx('No reports this turn.'))));
   ms.forEach((m, i) => { const t = a.el('span', { class: 'cap', translate: 'no' }); t.append(a.degText(H.say(g, m.text)));
-    box.append(a.el('div', { class: 'dd-rep', 'data-now': i === old.length ? '1' : null, tabindex: 0, role: 'option', onclick: () => { a.closeModal(); a.reportAction(m); } }, a.msgIconEl(m), t)); });
+    const row = a.el('div', { class: 'dd-rep', 'data-now': i === old.length ? '1' : null, tabindex: 0, role: 'option', onclick: () => repClickDos(row, m),
+      onkeydown: (e) => { if (e.key === 'Enter') { e.preventDefault(); repClickDos(row, m); } } }, a.msgIconEl(m), t);
+    box.append(row); });
+  box.addEventListener('click', (e) => { if (e.target === box && a.Sound) a.Sound.play(1000); }); // (below the last row: FUN_b000_7742's -1, the click)
   const d = dDialog(321, 125, 'Reports', [box], 'Reports'); let vs = vScroll(box, 305, 21, 99); d.append(vs);
   // (the program's Reports window has a teal title bar like the main window's, and at its left the control-menu box of three bars: its System Menu, sysMenuDos)
   const tb = d.querySelector('.dd-title');
