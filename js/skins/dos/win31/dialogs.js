@@ -330,8 +330,10 @@ D.build = function (sid) {
     t1.textContent = '$' + nf(c.money) + (d.built === 0 && !d.free ? ' (D)' : ' (P)'); t2.textContent = (pr ? pr.pct : 0) + '% Done';
   };
   const repaint = () => { for (const id of [300, 301, 302, 303]) { const e = dlg.get(String(id)); if (e && e.w31) e.w31.repaint(); } lines(); };
-  const add = (i) => { const d = ds[i]; if (!d) return; const e = q.find(x => x.did === d.id); if (e) e.n++; else if (q.length < slots) q.push({ did: d.id, n: 1 }); else { if (a.beep) a.beep(); return; } repaint(); };
-  const take = (i) => { if (!q[i]) return; if (--q[i].n <= 0) q.splice(i, 1); const L = dlg.get('200'); if (L && L.w31) L.w31.set(-1); repaint(); };
+  // (10e8:16e4: a double-clicked type goes in the first empty place or onto its own; with no place for it the click, Sound 1000 (1100:03c9 with -1))
+  const add = (i) => { const d = ds[i]; if (!d) return; const e = q.find(x => x.did === d.id); if (e) e.n++; else if (q.length < slots) q.push({ did: d.id, n: 1 }); else { a.Sound.play(1000); return; } repaint(); };
+  // (10e8:17af: a queue cell takes one ship off, the rest moving up when it empties; an empty cell plays the click)
+  const take = (i) => { if (!q[i]) { a.Sound.play(1000); return; } if (--q[i].n <= 0) q.splice(i, 1); const L = dlg.get('200'); if (L && L.w31) L.w31.set(-1); repaint(); };
   const commit = () => {
     const cur = () => (s.queue || []).slice();
     for (let i = cur().length - 1; i >= 0; i--) { const w = q.find(x => x.did === cur()[i].did); let have = cur()[i].n; const want = w ? w.n : 0; while (have-- > want) H.unqueueShip(g, a.ME, sid, i); }
@@ -345,9 +347,9 @@ D.build = function (sid) {
   dlg = W.open(9, Object.assign({
     label: 'Shipbuilding queue at:',
     text: { '#0': 'Shipbuilding queue at:', 100: s.name, '#3': 'Available Types', 101: '', 102: '', '#7': 'In The Queue:', 2: 'Cancel', 1: 'OK' },
-    lists: { 200: { items: ds.map(d => SW.caption(d)), sel: -1, rowH: 54, draw: rowDraw } },
+    lists: { 200: { items: ds.map(d => SW.caption(d)), sel: -1, rowH: 54, draw: rowDraw, dbl: (i) => add(i), blurClear: true } }, // (a type is queued by a double click, LBN_DBLCLK; a single click only chooses it: 10e8:2136)
     pics, picLabel: { 300: 'Shipbuilding queue', 301: 'In The Queue: 1', 302: 'In The Queue: 2', 303: 'In The Queue: 3' },
-    on: { 200: (i) => add(i), 301: () => take(0), 302: () => take(1), 303: () => take(2), 2: (_, d) => d.close(), 1: (_, d) => { commit(); d.close(); } },
+    on: { 301: () => take(0), 302: () => take(1), 303: () => take(2), 2: (_, d) => d.close(), 1: (_, d) => { commit(); d.close(); } },
   }, BLD));
   if (!dlg) return false;
   for (const k of ['100', '101', '102']) { const e = dlg.get(k); if (e) e.setAttribute('translate', 'no'); } // (the star's name and the numbers)

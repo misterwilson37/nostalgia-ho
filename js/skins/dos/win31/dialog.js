@@ -169,7 +169,7 @@ function scrollBar(r, o, fire, vertical) {
 function ownerList(r, L, fire, vs) {
   const [x, y, w, h] = r, e = at(mk('div', 'w31c w31list w31olist'), x, y, w, h); e.tabIndex = 0; e.setAttribute('role', 'listbox'); e.style.overflow = 'hidden';
   const rows = mk('div'); rows.style.position = 'absolute'; rows.style.left = rows.style.top = '0'; e.append(rows);
-  let sel = L.sel == null ? -1 : L.sel, top = 0, bar = null;
+  let sel = L.sel == null ? -1 : L.sel, top = 0, bar = null, dbl = null;
   const fit = Math.max(1, Math.floor((h - 2) / L.rowH));
   const draw = () => {
     const n = L.items.length, more = vs && n > fit, rw = w - 2 - (more ? 16 : 0);
@@ -178,12 +178,13 @@ function ownerList(r, L, fire, vs) {
       const c = at(mk('canvas', 'w31pic'), 0, (i - top) * L.rowH, rw, L.rowH); c.width = rw; c.height = L.rowH; c.setAttribute('role', 'option');
       c.setAttribute('aria-label', L.items[i]); c.setAttribute('aria-selected', String(i === sel)); c.style.position = 'absolute'; c.style.cursor = 'pointer';
       L.draw(c.getContext('2d'), i, rw, L.rowH, i === sel);
-      c.addEventListener('click', () => { sel = i; draw(); fire(i); }); rows.append(c);
+      c.addEventListener('click', () => { const t = Date.now(), hit = L.dbl && dbl && dbl.i === i && t - dbl.t < 500; dbl = hit ? null : { i, t }; sel = i; draw(); fire(i); if (hit) L.dbl(i); }); rows.append(c); // (L.dbl: a double click, as plainList's)
     }
     if (bar) { bar.remove(); bar = null; }
     if (more) { bar = scrollBar([w - 18, -1, 17, h], { min: 0, max: n - fit, pos: top }, (p) => { top = p; draw(); }, true); bar.tabIndex = -1; e.append(bar); }
   };
   e.addEventListener('keydown', (ev) => { const d = { ArrowDown: 1, ArrowUp: -1 }[ev.key]; if (d && L.items.length) { ev.preventDefault(); sel = Math.max(0, Math.min(L.items.length - 1, sel + d)); if (sel < top) top = sel; if (sel >= top + fit) top = sel - fit + 1; draw(); fire(sel); } });
+  if (L.blurClear) e.addEventListener('focusout', (ev) => { if (!e.contains(ev.relatedTarget) && sel >= 0) { sel = -1; draw(); } }); // (L.blurClear: LBN_KILLFOCUS's LB_SETCURSEL -1, the list's choice let go when it loses the focus)
   e.w31 = { get value() { return sel; }, set: (i) => { sel = i; draw(); }, items: (a) => { L.items = a; draw(); }, redraw: () => draw() };
   draw();
   return e;
