@@ -1283,7 +1283,7 @@ function panelDos(panel, B) {
 function reportRows() {
   const a = window.HOAPI, H = window.HO, g = a.G, p = a.me(), rs = H.rules(g);
   const old = rs.reportHistory ? (p.reportLog || []) : [], ms = old.concat(p.inbox || []);
-  return ms.map((m, i) => { const t = a.el('span', { class: 'cap', translate: 'no' }); t.append(a.degText(H.say(g, m.text))); return { el: a.el('div', { class: 'w31rep', 'data-now': i === old.length ? '1' : null, tabindex: 0, role: 'option' }, a.msgIconEl(m), t), go: () => a.reportAction(m) }; });
+  return ms.map((m, i) => { const t = a.el('span', { class: 'cap', translate: 'no' }); t.append(a.degText(H.say(g, m.text))); const row = a.el('div', { class: 'w31rep', 'data-now': i === old.length ? '1' : null, tabindex: 0, role: 'option' }, a.msgIconEl(m), t); return { el: row, go: () => repClickDos(row, m) }; }); // (a click: REPORTWNDDLGPROC's, the same as DOS's, below)
 }
 
 // A finger on one of your fleets drags it, as a mouse does (the program has no other way to send a fleet; the classic skin's touch gestures only pan, and the
@@ -1900,7 +1900,9 @@ function nameStarDos(f, o) {
 }
 // A click on a row of the Reports window (FUN_b000_7742, then FUN_b000_78d9; read 3 Dec 2026): the row is inverted and held so at least 5 timer
 // ticks (about 0.27 s), put back, and the report's star selected (FUN_b000_87fb, FUN_2000_8f73); a win's or a loss's report then opens its box
-// (FUN_b000_88b3). The window stays up, and a battle's report opens no replay (that is Ships > Review Battle).
+// (FUN_b000_88b3). The window stays up, and a battle's report opens no replay (that is Ships > Review Battle). The Windows program's Reports window
+// does the same (REPORTWNDDLGPROC 10c0:0042, its WM_LBUTTONDOWN at 10c0:04e9 and WM_LBUTTONUP at 10c0:05d4: InvertRect, 5 ticks, FUN_10c0_1222's
+// star selected, FUN_10c0_12de; a click below the rows the click sound).
 function repClickDos(row, m) {
   const a = window.HOAPI; if (row.classList.contains('dd-inv')) return;
   row.classList.add('dd-inv');
