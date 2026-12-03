@@ -5139,7 +5139,7 @@ const inEnglish = (text, lines) => UIL.lang === 'en' || inLang(lines) ? null : e
 // changed mid-game) and remembered for the next New Game ("ho5.patch"). Its
 // number is the version's + ".1" (HO.patchVersion). Hidden for a ruleset
 // with no fixes.
-const PATCH_TEXT = (rs) => `Apply the ${HO.patchVersion(rs)} patch: fixes for obvious bugs (not an official release)`;
+const PATCH_TEXT = (rs) => (rs && rs.patchLine ? rs.patchLine.replace('%s', HO.patchVersion(rs)) : `Apply the ${HO.patchVersion(rs)} patch: fixes for obvious bugs (not an official release)`); // (rs.patchLine: a version's own words, js/ui-text.js)
 const patchName = (rs) => `${HO.patchVersion(rs)} (unofficial patch)`;
 const patchOn = () => !!(G && G.opts && G.opts.patch) && HO.fixes(HO.rules(G)).length > 0;
 const titleTag = () => patchOn() ? ` · ${patchName(HO.rules(G))}` : '';
