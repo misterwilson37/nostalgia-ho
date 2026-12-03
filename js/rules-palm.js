@@ -74,7 +74,7 @@ function afterSetup(G) {
 // mark, the income off the net, the share to 0 by FUN_00033180, sounds 7002 /
 // 4000), but the star's name is compared whole, letter case aside
 // (FUN_0002a466), and with no one-in-three draw: "Kansas" always gets
-// "Dorothy, I guess that means we're not in Kansas anymore" (tSTL 6004.38,
+// "Dorothy, I guess that means we're not in Kansas anymore…" (tSTL 6004.37,
 // alert 2300) and is evacuated; "Hope" always asks "Dost thou truly wish to
 // abandon Hope? All is not yet lost..." (OK / Cancel); and a star named "Ship"
 // asks "Abandon Ship? Abandon Ship! All hands abandon ship! Women and children
@@ -88,7 +88,7 @@ const evacuateToggle = {
   marked: (G, sid) => !!G.stars[sid].abandon301,
   ask(G, p, sid) {
     const s = G.stars[sid], nm = String(E.ownName(G, s.name, 'stars')).toLowerCase(); // (its own name, in any language)
-    if (nm === 'kansas') return { text: 'Dorothy, I guess that means we’re not in Kansas anymore', notice: true };
+    if (nm === 'kansas') return { text: "Dorothy, I guess that means we're not in Kansas anymore…", notice: true }; // (tSTL 6004.37 as it is: the straight apostrophe, the ellipsis 0x85)
     if (nm === 'hope') return { text: 'Dost thou truly wish to abandon Hope? All is not yet lost...' };
     if (nm === 'ship') return { text: 'Abandon Ship? Abandon Ship! All hands abandon ship! Women and children first!' };
     if ((s.oInc || 0) > 0) return { text: `Do you really want to evacuate ${s.name}? It's a profitable colony!` };
@@ -144,7 +144,7 @@ function msgTextPalm(G, text) {
 // time in three, the Dorothy line; Hope, one time in three, asks; a profitable colony asks; no
 // "Ship" joke), then it is marked (GiveBarPercent to 0, the income off the net), as the menu's.
 // rs.messageEvacuate is that toggle; the skin puts the button on a message about your colony.
-const messageEvacuate = Object.assign({}, O.evacuateToggle, { words: ['Evacuate', 'Don’t Evacuate'] });
+const messageEvacuate = Object.assign({}, O.evacuateToggle, { words: ['Evacuate', "Don't Evacuate"] }); // (tSTL 1001.76-77: 1001.77's apostrophe straight, where the menu's 6001.20 has 0x92)
 
 // CONFIRMED (tSTL 6021, read by FUN_00027c4c for report 500; the End Turn,
 // FUN_000500d4, sends one each turn to a player whose hints preference is on,

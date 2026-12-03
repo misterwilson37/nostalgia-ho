@@ -392,6 +392,24 @@ what was built:
   to No One tells Talt 2300 (6004.2).
 - **Congratulation's** name already kept: Talt 2300 with 6004.9 (FUN_00075c40); the page's length check is gone (the field takes 11).
 - **Radical Research** plays no sound (FUN_00075ff0: form 3000's code plays none).
+- **The buttons and the year**: $ reads "€" with Money in € (FUN_000687e0: prefs +0x2e6); E reads "A", pushed, while Auto Play runs,
+  and a tap on it stops the run (FUN_0006876a, FUN_000682ae; the page's STOP is hidden); a year of five figures starts at y 84
+  (FUN_0006854a).
+- **Build Ships** (FUN_00042902 ... FUN_00044722): the two rules in the form's window (row 91); the stat rows from x 92; a fixed value at
+  the trigger's x + 18 (one figure) or + 13, grey for a Satellite's Range and a Biological's; Max (FUN_00043a7e) puts the five values at
+  their tops (the matching type or a new name, the count kept), shown in either view while one can still go up (FUN_00043c02); the
+  count within 0 and the most that can be paid, ◀ shown above 0 and ▶ below the most, both repeating while held with a growing step
+  (FUN_000425b6); a type marked to scrap struck through in the list (0x44c90); the S view at (1, 92), (20, 104), (1, 116), (1, 128) and
+  "rusty" bold at (1, 140); "(no cost)" for a Dev of 0; Build: the full assembly lines Talt 2300 (6004.15), 10 or more Scouts or
+  Tankers Talt 2400 (6004.35 / 36), then back to the Galaxy always; PageUp / PageDown move the list's selection (FUN_00042890).
+- **Rusty** (FUN_0005249e): more than 3 below in both Weapons and Shields (the map's outline ships too; it tested Weapons alone).
+- **$**: opens on Planets every time (FUN_00047e04); PageUp / PageDown scroll the colonies a page (FUN_0004a37c); on Tech, a tap on the
+  Radical row with all four programs held opens Radical Research (FUN_00049496). Not built: the list scrolled to the selected colony
+  at open (FUN_000489f2: max(0, row - page - 1), then clamped by two counts not yet named).
+- **Names**: the strip names a fleet by its pile of the most count x attack, cut to 39 (FUN_0004b30c); Organize's popups the same, with
+  "+" for more than one pile, cut to 17 (FUN_0004b4fc).
+- **Evacuate** (History's button, the menu): the questions Talt 2400 and Kansas Talt 2300 (T.alert, T.notice); the Kansas words as
+  tSTL 6004.37 (straight apostrophe, the ellipsis); the History button's "Don't Evacuate" with 1001.77's straight apostrophe.
 
 ## Next
 

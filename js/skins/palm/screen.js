@@ -170,8 +170,12 @@ function pushButton(label, x, y, on) {
   text(label, x + Math.ceil((12 - w) / 2), y, // (CtlDrawControl: (12 - width + 1) / 2 in, the captures
     on ? WHITE : BLACK, true);
 }
-// the year downwards: bold figures 9 pixels apart from (154, 94) (the captures)
-function year(y) { String(y).split('').forEach((ch, i) => text(ch, 154 + DX, 94 + 9 * i, BLACK, true)); }
+// the year downwards: bold figures 9 pixels apart from (154, 94) (the captures), from (154, 84) once it has five (FUN_0006854a)
+function year(y) { const y0 = y >= 10000 ? 84 : 94; String(y).split('').forEach((ch, i) => text(ch, 154 + DX, y0 + 9 * i, BLACK, true)); }
+// Auto Play running (the page's run, its STOP button): E reads "A", pushed, and a tap on it stops the run (FUN_0006876a, FUN_000682ae)
+const autoOn = () => !!document.getElementById('autostop');
+// the buttons' labels: $ reads "€" with Money in € (FUN_000687e0: prefs +0x2e6), E "A" while Auto Play runs
+const btnLabel = (id, l) => (id === 1403 && API() && API().G && window.HO.currency(API().G) === '€' ? '€' : id === 1406 && autoOn() ? 'A' : l);
 
 const fleetsHere = (G, ME, sid, sat) => { const a = API(); const fl = G.fleets.filter(f => f.owner === ME && f.star === sid && f.to == null && !!f.sat === !!sat); return a.fleetOrder ? a.fleetOrder(fl) : fl; };
 // FUN_0004b30c / FUN_0004b70c: a fleet's words
@@ -181,7 +185,8 @@ function fleetWords(G, f) {
   if (!ds.length) return TL('Empty Fleet');
   // (a fleet's own name, fleet +0, is set only by the player in the Palm game; the remake's fleets carry their first design's name and
   // the remake has no Palm way to name one, so the words are always the design's)
-  const cost = (d) => { try { const c = H.designCost(G, d); return c.money || 0; } catch (e) { return 0; } };
+  // (FUN_0004b30c: the pile with the greatest count x attack, type +0x1a, designCost's att; the first on a tie; cut to 39)
+  const cost = (d) => { try { const c = H.designCost(G, d); return c.att || 0; } catch (e) { return 0; } };
   let best = ds[0]; for (const e of ds) if (e[1] * cost(e[0]) > best[1] * cost(best[0])) best = e;
   const [d, n] = best, total = ds.reduce((a, e) => a + e[1], 0);
   const kinds = { scout: 0, dread: 1, fighter: 2, tanker: 3, colony: 4, satellite: 5, bio: 6 };
@@ -189,7 +194,7 @@ function fleetWords(G, f) {
   const kind = TL(SING[kinds[d.type] != null ? kinds[d.type] : 2]);
   let s = n === 1 ? `${TL('one')} ${d.name} (${d.W}/${d.S}) ${kind}` : `${n} ${d.name} (${d.W}/${d.S}) ${kind}s`;
   if (ds.length > 1) s += ` +${total - n}`;
-  return s;
+  return s.slice(0, 39);
 }
 
 // the production bar (FUN_0003b3ae): for your colony that can both terraform and mine (colony +2 and +4 not -1), Tbmp 9500 (7 x 22,
@@ -249,9 +254,11 @@ function stripFleets(G, ME, sid, sat) {
   });
 }
 
+const radFull = () => { const a = API(); if (!a || !a.G) return false; const RH = window.HO.rules(a.G).radicalHand; return !!RH && !window.HO.feature(a.G, 'noRadical') && RH.cards(a.G, a.G.players[a.ME]).length >= 4; };
 function paint() {
   const a = API();
   if (!ON() || !a || !fb) return;
+  de.classList.toggle('palmradfull', PS.form === '$' && PS.tab === 'tech' && radFull());
   if (PS.form === 'creation') { clear(); paintCreation(a); fbCtx.putImageData(img, 0, 0); if (CR.pic) { fbCtx.imageSmoothingEnabled = false; fbCtx.drawImage(CR.pic, 2, 29); } return; }
   if (PS.form === 'build' && a.G) { clear(); paintBuild(a); drawAlert(); fbCtx.putImageData(img, 0, 0); return; }
   if (PS.form === 'organize' && a.G) { clear(); paintOrganize(a); drawAlert(); fbCtx.putImageData(img, 0, 0); return; }
@@ -285,7 +292,7 @@ function paint() {
 // the buttons a form has (tFRM 1400: all; tFRM 1600: G $ H E), the year, the menus
 const FORM_BUTTONS = { G: [1405, 1403, 1404, 1402, 1408, 1406, 1407], $: [1405, 1403, 1404, 1406], H: [1405, 1403, 1404, 1406], creation: [], build: [], organize: [], prefs: [], autoplay: [], battle: [], pd: [] };
 function finishPaint(G) {
-  for (const [id, l, x0, y0] of BUTTONS) if (FORM_BUTTONS[PS.form].includes(id)) pushButton(l, ...at(id, x0, y0), (id === 1405 && PS.form === 'G' && !PS.held) || (id === 1403 && PS.form === '$') || (id === 1404 && PS.form === 'H') || (id === 1407 && PS.strip) || id === PS.held);
+  for (const [id, l, x0, y0] of BUTTONS) if (FORM_BUTTONS[PS.form].includes(id)) pushButton(btnLabel(id, l), ...at(id, x0, y0), (id === 1406 && autoOn()) || (id === 1405 && PS.form === 'G' && !PS.held) || (id === 1403 && PS.form === '$') || (id === 1404 && PS.form === 'H') || (id === 1407 && PS.strip) || id === PS.held);
   year(G.year);
   drawFind();
   if (PD.on && PD.overlay) pdPaint();
@@ -320,7 +327,7 @@ function moneyRows(a, G, ME) {
   if (PS.tab === 'tech') {
     const names = { range: 'Range', speed: 'Speed', weapons: 'Weapons', shields: 'Shields', mini: 'Mini', radical: 'Radical' };
     H.TECHS.filter(k => !(k === 'radical' && H.feature(G, 'noRadical'))).forEach((k, i) => {
-      const lvl = k === 'radical' ? '--' : String(p.tech[k]).padStart(2, '0');
+      const lvl = k === 'radical' ? ' --' : String(p.tech[k]).padStart(2, '0'); // (" --": its bar under the figures' bars, capture 062; FUN_0004a1a8)
       rows.push({ key: k, y: 70 + 13 * i, label: lvl + '| ' + TL(names[k]), share: p.talloc[k], col: PAL[(5 + 6 * Math.trunc(pm(p.talloc[k]) / 66)) & 0xff], tech: true });
     });
     return rows;
@@ -587,6 +594,8 @@ function palmAlert(id, args, done) {
 // as ^1; FUN_0002c438 / FUN_0002c4b0 Talt 2300, OK). A question with its own button words (the page's) keeps the page's box.
 const prevConfirm = T.confirm, prevAlertBox = T.alertBox;
 T.confirm = (text, yes, labels) => (ON() && !labels ? palmAlert(2400, [text], (b) => { if (b === 0) yes(); }) : prevConfirm ? prevConfirm(text, yes, labels) : false);
+T.alert = (kind, text, yes) => (ON() ? palmAlert(2400, [text], (b) => { if (b === 0) yes(); }) : false); // (a question of its own kind: the Evacuate questions, FUN_0002c4e0)
+T.notice = (text, then) => (ON() ? palmAlert(2300, [text], () => { if (then) then(); }) : false); // (a note: Kansas, FUN_0002c438)
 T.alertBox = (paras, lang) => (ON() && palmAlert(2300, [paras.join(' ')]) ? { remove() {}, isConnected: false } : prevAlertBox ? prevAlertBox(paras, lang) : null);
 function alertGeom() {
   const A = PS.alert, h = 49 + 11 * A.lines.length, top = PS.H - h; let x = 7;
@@ -669,6 +678,9 @@ function alertTap(x, y) {
 const BS = { sid: null, open: null, scroll: 0, view: 'C', n: 1, debt: false, spec: null, name: '', sel: -1 };
 const KINDS = ['scout', 'dread', 'fighter', 'tanker', 'colony', 'satellite'];
 const KIND_NAME = { scout: 'Scout', dread: 'Dreadnought', fighter: 'Fighter', tanker: 'Tanker', colony: 'Colony Ship', satellite: 'Satellite', bio: 'Biological' };
+// a rusty type (FUN_0005249e sets type +0xd): more than 3 below its owner's technology in both Weapons (player +0x6c, type +6) and
+// Shields (+0x6e, +8); the map draws its ships in outline, Build's S view says "rusty"
+const isRusty = (owner, d) => !!(owner && owner.tech && d && owner.tech.weapons - d.W > 3 && owner.tech.shields - d.S > 3);
 const STATS = [['R', 'range', 'Rng'], ['V', 'speed', 'Spd'], ['W', 'weapons', 'Wpn'], ['S', 'shields', 'Shl'], ['M', 'mini', 'Min']];
 const INFO_ICON = ['000111111000', '001110011100', '011110011110', '011111111110', '011100011110', '011110011110', '011110011110', '011110011110', '001100001100', '000111111000'];
 function bsDesigns(G, p) { return p.designs.filter(d => !d.scrapped && window.HO.canBuildType(G, p, d.type)); }
@@ -695,6 +707,7 @@ function paintBuild(a) {
     const on = BS.sel === BS.scroll + i, y = 15 + Y + 11 * i;
     if (on) fill(1, y, 86, 11, PUSHED);
     text(`[${TL(KIND_NAME[d.type]).slice(0, 2)}] (${d.W}/${d.S}) ${d.name}`, 3, y, on ? WHITE : BLACK, false, D.length > BS.scroll + 4 && i === 3 ? 74 : 83, true);
+    if (d.scrap301) fill(2, y + 5, 83, 1, on ? WHITE : BLACK); // (a type marked to scrap: struck through, the list's draw function at 0x44c90)
   });
   if (D.length > BS.scroll + 4) { const x = 79, y = 15 + Y + 33 + 1; fill(x + 2, y, 3, 4, BLACK); for (let k = 0; k < 4; k++) fill(x + k, y + 4 + k, 7 - 2 * k, 1, BLACK); }
   if (BS.scroll > 0) { const x = 79, y = 15 + Y + 1; for (let k = 0; k < 4; k++) fill(x + 3 - k, y + k, 1 + 2 * k, 1, BLACK); fill(x + 2, y + 4, 3, 4, BLACK); }
@@ -703,10 +716,10 @@ function paintBuild(a) {
   const L = H.designLimits(G, p, BS.spec.type);
   STATS.forEach(([k, tk, ab], i) => {
     const y = 27 + Y + 12 * i, lvl = '(' + String(p.tech[tk] || 0).padStart(2, '0') + ') ';
-    const w0 = text(lvl, 90, y, BLACK); text(TL(ab), 90 + w0, y, BLACK, true);
+    const w0 = text(lvl, 92, y, BLACK); text(TL(ab), 92 + w0, y, BLACK, true); // (FUN_00043206: x 0x5c)
     const min = H.designMin(G, k, BS.spec.type), max = Math.max(min, L[k] || min), v = BS.spec[k] || 0;
     if (!(k === 'R' && BS.spec.type === 'satellite') && max > min) popupTrigger({ frame: [134, y], font: 0 }, String(v));
-    else { const sv = String(v); text(sv, 154 - width(sv), y, BLACK); }
+    else { const sv = String(v); text(sv, 134 + (sv.length > 1 ? 13 : 18), y, (k === 'R' && BS.spec.type === 'satellite') || BS.spec.type === 'bio' ? entry(3) : BLACK); } // (FUN_00043efa)
   });
   // the name, Allow Debt
   // (the name field 1823: a real input laid over it, 16 characters; FUN_00043754 reads it only at Build, for a new type)
@@ -717,32 +730,41 @@ function paintBuild(a) {
   text(TL('Allow Debt'), 18, 74 + Y, BLACK, true);
   // C and S, the box
   for (const [l, x, on] of [['C', 94, BS.view === 'C'], ['S', 106, BS.view === 'S']]) pushButton(l, x, 90 + Y, on);
-  fill(0, 89, 91, 1, BLACK); fill(90, 89, 1, PS.H - 89, BLACK);
+  fill(0, 89 + Y, 91, 1, BLACK); fill(90, 89 + Y, 1, PS.H - 89 - Y, BLACK); // (FUN_00042902: (0, 89)-(90, 89), (90, 89) down, in the form's window)
   const k = bsCosts(a);
   if (BS.view === 'C') {
     text(TL('Dev/Pro Cost ($)'), 0, 91 + Y, BLACK, true);
     // (FUN_00044722: "dev : pro", the type's stored Dev (type +0xe, the first ship's whole price) in entry 3, grey, once built (type
     // +0x1e over 0): then every ship is charged Pro, FUN at 0x445d8)
-    const dv = a.money(k.c.money + k.c.proto), w1 = text(dv, 0, 101 + Y, k.d && (k.d.built || k.d.free) ? entry(3) : BLACK, false, 90, true);
+    const dv = k.c.money + k.c.proto ? a.money(k.c.money + k.c.proto) : TL('(no cost)'), w1 = text(dv, 0, 101 + Y, k.d && (k.d.built || k.d.free) ? entry(3) : BLACK, false, 90, true);
     text(' : ' + a.money(k.c.money), w1, 101 + Y, BLACK, false, 90 - w1, true);
     text(TL('Metal:'), 0, 112 + Y, BLACK, true); text(a.fmt(k.c.metal), 39, 111 + Y, BLACK);
     text(TL('Cost'), 1, 123 + Y, BLACK, true); text(TL('Reserves'), 42, 123 + Y, BLACK, true);
     const c = k.cost(BS.n);
     text(a.money(c.money), 0, 134 + Y, BLACK, false, 44, true); text(a.money(p.savings - c.money), 44, 134 + Y, p.savings - c.money < 0 ? entry(4) : BLACK, false, 46, true);
     text(a.fmt(c.metal), 0, 148 + Y, BLACK, false, 44, true); text(a.fmt(p.metal - c.metal), 44, 148 + Y, BLACK, false, 46, true);
-    button(TL('Max'), 123, 101 + Y, 32);
   } else {
     const yl = H.yardLeft ? H.yardLeft(G, p, s) : null, d = k.d;
     const inService = d ? G.fleets.filter(f => f.owner === a.ME).reduce((n, f) => n + (f.ships[d.id] || 0), 0) : 0;
-    text(TL('Build capacity left:'), 1, 93 + Y, BLACK); text(yl ? String(yl.left) : '-', 30, 104 + Y, BLACK);
-    text(TL('Built: %s').replace('%s', d ? d.built || 0 : 0), 1, 115 + Y, BLACK); text(TL('In Service: %s').replace('%s', inService), 1, 126 + Y, BLACK);
+    // (FUN_00044722: at (1, 92), (20, 104), (1, 116), (1, 128) in the form's window; "rusty" bold at (1, 140) for a rusty type)
+    text(TL('Build capacity left:'), 1, 92 + Y, BLACK); text(yl ? String(yl.left) : '-', 20, 104 + Y, BLACK);
+    text(TL('Built: %s').replace('%s', d ? d.built || 0 : 0), 1, 116 + Y, BLACK); text(TL('In Service: %s').replace('%s', inService), 1, 128 + Y, BLACK);
+    if (d && isRusty(p, d)) text(TL('rusty'), 1, 140 + Y, BLACK, true);
   }
+  if (bsCanMax(G, p)) button(TL('Max'), 123, 101 + Y, 32); // (FUN_00043c02: in either view while a value can still go up)
   button(TL('Cancel'), 123, 117 + Y, 32); button(TL('Build'), 123, 133 + Y, 32, true);
   // the count and its arrows
-  for (let k2 = 0; k2 < 6; k2++) { fill(120 + k2, 154 - k2, 1, 1 + 2 * k2, BLACK); fill(155 - k2, 154 - k2, 1, 1 + 2 * k2, BLACK); }
+  BS.n = Math.max(0, Math.min(BS.n, k.max)); // (FUN_000425b6: the count within 0 and the most that can be built, +0x17a)
+  for (let k2 = 0; k2 < 6; k2++) { if (BS.n > 0) fill(120 + k2, 154 - k2, 1, 1 + 2 * k2, BLACK); if (BS.n < k.max) fill(155 - k2, 154 - k2, 1, 1 + 2 * k2, BLACK); } // (◀ only above 0, ▶ only below the most: 0x42d90-0x42e0a)
   const ns = String(BS.n); text(ns, 147 - width(ns), 147 + Y, BLACK);
   if (BS.open) { const [lid, items, chosen] = BS.open; popupList({ frame: lid }, items, chosen); }
 }
+// Max (FUN_00043a7e): the five values to the tops the technology allows for the class (designLimits), then the matching type or a
+// new name; the count stays. Shown while some value is below its top (a Satellite's Range not counted; never for a Biological).
+function bsCanMax(G, p) { const L = window.HO.designLimits(G, p, BS.spec.type); return BS.spec.type !== 'bio' && STATS.some(([k]) => !(k === 'R' && BS.spec.type === 'satellite') && (BS.spec[k] || 0) < (L[k] || 0)); }
+function bsMax(G, p) { const D = bsDesigns(G, p), L = window.HO.designLimits(G, p, BS.spec.type); for (const [k] of STATS) if (!(k === 'R' && BS.spec.type === 'satellite')) BS.spec[k] = Math.max(BS.spec[k] || 0, L[k] || 0); const m = bsMatch(p); BS.sel = m ? D.indexOf(m) : -1; BS.name = m ? m.name : bsNewName(G, p); }
+// the count arrows are repeating buttons: held, each repeat steps one more than the last (+0x1a6), within 0 and the most
+function bsStep(d) { const a = API(); let reps = 0; const step = () => { const mx = bsCosts(a).max; BS.n = Math.max(0, Math.min(mx, BS.n + d * (1 + reps))); reps++; paint(); if (BS.n <= 0 || BS.n >= mx) { clearInterval(OF.rep); OF.rep = null; } }; clearInterval(OF.rep); step(); OF.rep = setInterval(step, 160); }
 function buildDown(x, y) {
   const a = API(), H = window.HO, G = a.G, p = G.players[a.ME], D = bsDesigns(G, p), Y = 2, inR = (r) => x >= r[0] && x < r[0] + r[2] && y >= r[1] && y < r[1] + r[3];
   if (!BS.open && x >= 146 && y < 14) { palmHelp(window.PALMFORMS.forms[1800].help); return; }
@@ -764,9 +786,9 @@ function buildDown(x, y) {
   if (inR([1, 74 + Y, 74, 12])) { BS.debt = !BS.debt; paint(); return; }
   if (inR([94, 90 + Y, 12, 12])) { BS.view = 'C'; paint(); return; }
   if (inR([106, 90 + Y, 12, 12])) { BS.view = 'S'; paint(); return; }
-  if (BS.view === 'C' && inR([123, 101 + Y, 32, 12])) { BS.n = Math.max(1, bsCosts(a).max); paint(); return; }
-  if (inR([116, 147 + Y, 12, 12])) { BS.n = Math.max(1, BS.n - 1); paint(); return; }
-  if (inR([148, 147 + Y, 12, 12])) { BS.n = Math.min(999, BS.n + 1); paint(); return; }
+  if (bsCanMax(G, p) && inR([123, 101 + Y, 32, 12])) { bsMax(G, p); paint(); return; }
+  if (BS.n > 0 && inR([116, 147 + Y, 12, 12])) return bsStep(-1);
+  if (BS.n < bsCosts(a).max && inR([148, 147 + Y, 12, 12])) return bsStep(1);
   if (inR([123, 117 + Y, 32, 12])) { closeBuild(); return; }
   if (inR([123, 133 + Y, 32, 12])) {
     // FUN_00043754: for a new type, the field's first 16 characters, those below 32 (signed: 0x80-0xFF too) taken out
@@ -774,13 +796,18 @@ function buildDown(x, y) {
     const typed = String(BS.inp ? BS.inp.value : '').slice(0, 16).replace(/[\u0000-\u001f\u0080-\uffff]/g, '').replace(/[ \t]+$/, '');
     const spec = Object.assign({}, BS.spec); if (!bsMatch(p) && BS.name) spec.name = typed && typed !== BS.name ? typed : BS.name;
     const lim = H.rules(G).maxDesigns;
-    if (lim && !bsMatch(p) && H.liveDesigns(p) >= lim) { a.toast(H.say(G, H.DATA.alerts[15] || 'Your assembly lines are full.')); return; }
+    // (FUN_00043754: a new type past the assembly lines: Talt 2300 with tSTL 6004.15, the form stays; 10 or more Scouts or Tankers:
+    // Talt 2400 with 6004.35 / 6004.36, Cancel builds none; then as many as can be paid, and always back to the Galaxy form)
+    if (lim && !bsMatch(p) && H.liveDesigns(p) >= lim) { if (!palmAlert(2300, [H.say(G, H.DATA.alerts[15]).trim()])) a.toast(H.say(G, H.DATA.alerts[15])); return; }
     const k = bsCosts(a), n = Math.min(BS.n, k.max);
-    if (n < 1) { a.toast(TL('Not enough money or metal.')); return; }
-    const d = H.findOrCreateDesign(G, p, spec); let built = 0;
-    for (let i = 0; i < n; i++) if (H.buildShips(G, a.ME, BS.sid, d.id, 1)) built++; else break;
-    if (built && a.Sound) a.Sound.play(7006);
-    closeBuild(); a.renderPanel(); a.draw(); a.save(); return;
+    const go = () => {
+      if (n >= 1) { const d = H.findOrCreateDesign(G, p, spec); let built = 0;
+        for (let i = 0; i < n; i++) if (H.buildShips(G, a.ME, BS.sid, d.id, 1)) built++; else break;
+        if (built && a.Sound) a.Sound.play(7006); }
+      closeBuild(); a.renderPanel(); a.draw(); a.save(); };
+    const MS = H.rules(G).manyShips, ask = MS && n >= MS.at && (spec.type === 'scout' ? 35 : spec.type === 'tanker' ? 36 : 0);
+    if (ask) { palmAlert(2400, [H.say(G, H.DATA.alerts[ask])], (b) => { if (b === 0) go(); else { closeBuild(); a.renderPanel(); a.draw(); } }); return; }
+    go(); return;
   }
 }
 function openPalmBuild(sid) {
@@ -834,7 +861,10 @@ const ABBR3 = (t) => TL(KIND_NAME[t] || 'Fighter').slice(0, 3);
 function ofFleets(a) { const G = a.G; const fl = G.fleets.filter(f => f.owner === a.ME && f.star === OF.sid && f.to == null && !f.sat && window.HO.fleetCount(f) > 0); return a.fleetOrder ? a.fleetOrder(fl) : fl; }
 function ofPiles(a, f) { if (!f) return []; const out = []; for (const k in f.ships) if (f.ships[k] > 0) { const d = window.HO.getDesign(a.G, f.owner, +k); if (d) out.push({ did: +k, d, n: f.ships[k], text: `${f.ships[k]} ${ABBR3(d.type)} (${d.W}/${d.S})` }); } return out; }
 const ofF = (a, id) => (id === 'empty' || id == null ? null : a.G.fleets.find(f => f.id === id && f.star === OF.sid && window.HO.fleetCount(f) > 0) || null);
-const ofLabel = (a, f) => (f ? (ofPiles(a, f)[0] || {}).text || '' : TL('Empty Fleet'));
+// (FUN_0004b4fc: a fleet by its pile with the greatest count x attack, type +0x1a, the first on a tie, with "+" when it has more than
+// one pile; each popup item cut to 17)
+const ofLabel = (a, f) => { if (!f) return TL('Empty Fleet'); const P = ofPiles(a, f); if (!P.length) return ''; const att = (q) => { try { return q.n * (window.HO.designCost(a.G, q.d).att || 0); } catch (e) { return 0; } };
+  const top = P.reduce((b, q) => (att(q) > att(b) ? q : b)); return (top.text + (P.length > 1 ? '+' : '')).slice(0, 17); };
 const STANCES = [['Normal', 0], ['Offensive', 4], ['Defensive', 2]];
 function ofBits(f, did) { return f.dstance && f.dstance[did] != null ? f.dstance[did] : (f.delayed ? 1 : 0) | (f.stance === 'defensive' ? 2 : f.stance === 'offensive' ? 4 : 0); }
 function paintOrganize(a) {
@@ -1366,6 +1396,7 @@ function pdClose() {
 }
 function pdCancel() { const D = PD.def; const b = D && D.cancel && D.cancel(); if (b && b.click) b.click(); else if (typeof b === 'function') b(); if (PD.on && PD.root && PD.root.isConnected) API().closeModal(); pdClose(); }
 setInterval(() => { if (PD.on && PD.root && !PD.root.isConnected) pdClose(); }, 200);
+{ let was = false; setInterval(() => { const on = ON() && autoOn(); if (on !== was) { was = on; paint(); } }, 250); } // (E's "A" comes and goes with the run)
 const pdBtn = (i) => pdQA('.btns button')[i]; // (the page window's buttons, in order: Cancel then OK, as the Palm's)
 // the bindings
 // Rank History (tFRM 2800; captures 091, 207, 210): from the page's record of wins (profile, rankOf). The rank's date: the day the
@@ -1614,7 +1645,7 @@ const PDF = {
 };
 
 // ---------- the buttons ----------
-function setForm(f) { PS.form = f; de.classList.toggle('palmmoney', f === '$'); de.classList.toggle('palmhist', f === 'H'); layoutButtons(); paint(); }
+function setForm(f) { if (f === '$' && PS.form !== '$') { PS.tab = 'planets'; de.classList.remove('palmtech'); } /* (FUN_00047e04: Planets pushed at every open) */ PS.form = f; de.classList.toggle('palmmoney', f === '$'); de.classList.toggle('palmhist', f === 'H'); layoutButtons(); paint(); }
 function tapButton(id) {
   const a = API(); if (!a || !a.G) return;
   const G = a.G, UI = a.UI, sid = UI.sel;
@@ -1635,6 +1666,7 @@ function tapButton(id) {
   // panel (the budget and technology bars, the money) in the screen's left part, G the map again, and H opens the page's own messages)
   if (id === 1403 || id === 1405 || id === 1404) { setForm(id === 1403 ? '$' : id === 1404 ? 'H' : 'G'); a.renderPanel(); paint(); return; }
   if (id === 1611 || id === 1610) { PS.tab = id === 1610 ? 'tech' : 'planets'; de.classList.toggle('palmtech', PS.tab === 'tech'); a.renderPanel(); paint(); return; }
+  if (id === 1406 && autoOn()) { document.getElementById('autostop').click(); paint(); return; }
   if (id === 1406) return a.doEndTurn && a.doEndTurn();
   if (id === 1407) { PS.strip = !PS.strip; paint(); }
 }
@@ -1663,6 +1695,13 @@ function buildScreen() {
   ah.addEventListener('click', (e) => { const [x, y] = ahXY(e); if (PS.alert && PS.alert.tips && onTipsArrow(x, y)) return; alertTap(x, y); });
   main.append(ah);
   // (Enter: the first button; Escape: the last, as Palm OS's own default for a confirmation)
+  // (FUN_0004a37c: on $, page up / page down scroll the colony list a page, clamped)
+  document.addEventListener('keydown', (e) => { if (!ON() || PS.alert || PD.on || PS.form !== '$' || PS.tab !== 'planets' || !/^(PageUp|PageDown)$/.test(e.key)) return;
+    e.preventDefault(); e.stopPropagation(); moneyScroll(e.key === 'PageUp' ? -colFit() : colFit()); }, true);
+  // (FUN_00042890: Build Ships' page up / page down move the type list's selection a row; the keyboard's PageUp / PageDown)
+  document.addEventListener('keydown', (e) => { if (!ON() || PS.alert || PS.form !== 'build' || BS.open || !/^(PageUp|PageDown)$/.test(e.key) || document.activeElement === BS.inp) return;
+    const a = API(), G = a.G, p = G.players[a.ME], D = bsDesigns(G, p); if (!D.length) return; e.preventDefault(); e.stopPropagation();
+    const i = Math.max(0, Math.min(D.length - 1, (BS.sel < 0 ? 0 : BS.sel + (e.key === 'PageUp' ? -1 : 1)))); BS.sel = i; bsLoad(D[i]); BS.scroll = Math.max(Math.min(BS.scroll, i), i - 3); paint(); }, true);
   document.addEventListener('keydown', (e) => { if (!PS.alert) return; if (PS.alert.tips && /^(ArrowUp|ArrowDown|PageUp|PageDown)$/.test(e.key)) { e.preventDefault(); e.stopPropagation(); tipsTap(PS.alert, 146, /Up$/.test(e.key) ? 140 : 150); return; } if (e.key === 'Enter' || e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); closeAlert(e.key === 'Escape' ? PS.alert.buttons.length - 1 : 0); } }, true);
   const fh = document.createElement('div'); fh.className = 'palmformhit';
   const fat = (e) => { const r = main.getBoundingClientRect(); return [Math.floor((e.clientX - r.left) / PS.s), Math.floor((e.clientY - r.top) / PS.s)]; };
@@ -1675,6 +1714,11 @@ function buildScreen() {
   const mh = document.createElement('div'); mh.className = 'palmmoneyhit';
   mh.addEventListener('click', (e) => { const r = main.getBoundingClientRect(); moneyTap(Math.floor((e.clientX - r.left) / PS.s), Math.floor((e.clientY - r.top) / PS.s)); });
   main.append(mh);
+  // (FUN_00049496: on Tech, the pen on the Radical row, 5, with all four programs held, player +0x1e0, opens Radical Research,
+  // FUN_00075dba, in place of the drag)
+  const rh = document.createElement('div'); rh.className = 'palmradhit'; rh.setAttribute('role', 'button'); rh.setAttribute('aria-label', TL('Radical Research'));
+  rh.addEventListener('pointerdown', (e) => { e.preventDefault(); e.stopPropagation(); if (radFull()) pdOpen(PDF.radical); });
+  main.append(rh);
   const hh = document.createElement('div'); hh.className = 'palmhisthit';
   hh.addEventListener('click', (e) => { const r = main.getBoundingClientRect(); historyTap(Math.floor((e.clientX - r.left) / PS.s), Math.floor((e.clientY - r.top) / PS.s)); });
   main.append(hh);
@@ -1796,7 +1840,7 @@ function drawFleetsPalm(cx, o) {
     const ds = []; for (const kk in f.ships) if (f.ships[kk] > 0) { const d = H.getDesign(G, f.owner, +kk); if (d) ds.push(d); }
     const noDot = f.dest != null || !!(f.path && f.path.length), step = satRow ? -6 : 9;
     ds.forEach((d, j) => {
-      const rusty = owner && owner.tech && d.W + 3 < owner.tech.weapons, emptyCol = d.type === 'colony' && !f.colonists;
+      const rusty = isRusty(owner, d), emptyCol = d.type === 'colony' && !f.colonists;
       const key = (own ? 'R' : 'L') + (rusty ? 0 : 1) + (noDot || emptyCol ? 0 : 1);
       const pts = (ICONS[KIND[d.type] || 'fighter'] || ICONS.fighter)[key];
       cx.fillStyle = css(col); for (const q of pts.split(';')) { const [dx, dy] = q.split(',').map(Number); cx.fillRect(X + j * step + dx, Y + dy, 1, 1); }
