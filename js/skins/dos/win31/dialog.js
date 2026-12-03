@@ -142,7 +142,7 @@ function scrollBar(r, o, fire, vertical) {
     sb.setAttribute('aria-valuemin', min); sb.setAttribute('aria-valuemax', max); sb.setAttribute('aria-valuenow', pos);
   };
   const set = (v) => { v = Math.max(min, Math.min(max, Math.round(v))); if (v === pos) return; pos = v; place(); fire(pos); };
-  const page = Math.max(1, Math.round((max - min) / 10));
+  const page = o.page || Math.max(1, Math.round((max - min) / 10)); // (o.page: the dialog's own, where its WM_HSCROLL was read; else a tenth of the range, the remake's)
   sb.addEventListener('pointerdown', (e) => {
     e.preventDefault(); sb.focus();
     const rc = sb.getBoundingClientRect(), k = (vertical ? rc.height : rc.width) / L, at0 = ((vertical ? e.clientY - rc.top : e.clientX - rc.left) / k);

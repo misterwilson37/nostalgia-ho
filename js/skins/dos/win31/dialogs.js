@@ -172,10 +172,10 @@ W.newGame = function (f) {
   const green = () => (document.documentElement.classList.contains('w31-256') ? '#008200' : '#00aa55');
   function create() {
     const comp = field('computers'), n0 = comp && /^\d+$/.test(comp.value) ? +comp.value : 1;
-    const pics = {}, painters = {};
+    const pics = {}, painters = {}; let held = null;
     CG.forEach((G) => G.ids.forEach((id, i) => {
       painters[id] = (x, w, h) => {
-        const sel = field(G.sel), on = !!sel && sel.value === [...sel.options].map(o => o.value)[i], im = a.IMG['dos:i' + G.icons[i]];
+        const sel = field(G.sel), on = held === id || (!!sel && sel.value === [...sel.options].map(o => o.value)[i]), im = a.IMG['dos:i' + G.icons[i]]; // (held: green while pressed too, ODS_SELECTED, 1108:1815-1832)
         x.fillStyle = on ? green() : '#fff'; x.fillRect(0, 0, w, h);
         if (im && im.width) x.drawImage(im, Math.floor((w - 32) / 2), 3);
         x.fillStyle = '#000'; x.font = "11px 'MS Sans Serif', 'Microsoft Sans Serif', Arial, sans-serif"; x.textAlign = 'left'; x.textBaseline = 'alphabetic';
@@ -187,13 +187,15 @@ W.newGame = function (f) {
     const dlg = W.build(11, {
       title: 'Create New Galaxy', label: 'Create New Galaxy', baseX: 9.87, close: () => a.closeModal(),
       text: { 501: String(n0), '#19': 'Galaxy Density:', '#20': 'Galaxy Style:', '#21': 'Computer Intelligence:', '#22': 'Galaxy Size:', '#23': 'Number of Computer Players:', 2: 'Cancel', 1: 'Create' },
-      pics, scroll: { 500: { min: 0, max: 19, pos: n0 } },
+      pics, scroll: { 500: { min: 0, max: 19, pos: n0, page: 5 } }, // (WM_HSCROLL, 1108:1bf4 -> 00c5: a page is the range over 4 rounded up, over 16 past a range of 64)
       on: { 500: (n, d) => { if (comp) { comp.value = String(n); fire(comp); } const t = d.get('501'); if (t) t.textContent = String(n); }, 2: () => a.closeModal(), 1: () => put(entry()) },
     });
     CG.forEach((G) => G.ids.forEach((id, i) => {
       const c = dlg.get(String(id)); if (!c) return;
       c.tabIndex = 0; c.setAttribute('role', 'radio'); c.setAttribute('aria-label', tl(G.names[i])); c.style.cursor = 'pointer';
       const pick = () => { const sel = field(G.sel); if (!sel) return; sel.value = [...sel.options].map(o => o.value)[i]; fire(sel); G.ids.forEach((j) => { const cj = dlg.get(String(j)); if (cj) painters[j](cj.getContext('2d'), cj.width, cj.height); }); };
+      const hold = (v) => { held = v; painters[id](c.getContext('2d'), c.width, c.height); };
+      c.addEventListener('pointerdown', () => hold(id)); for (const ev of ['pointerup', 'pointerleave', 'pointercancel']) c.addEventListener(ev, () => { if (held === id) hold(null); });
       c.addEventListener('click', pick); c.addEventListener('keydown', (e) => { if (e.key === ' ' || e.key === 'Enter') { e.preventDefault(); e.stopPropagation(); pick(); } });
     }));
     return dlg;
