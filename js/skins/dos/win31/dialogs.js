@@ -23,8 +23,11 @@ D.about = function () {
     text: { '#2': 'Licensed to:', 100: W.licence().lines },
     pics: { 999: (x, w, h) => { x.fillStyle = '#fff'; x.fillRect(0, 0, w, h); if (img && img.width) x.drawImage(img, 1, 0); } },
     picLabel: { 999: 'Spaceward Ho! 2.0: credits' },
-    onKey: (e, dlg) => { if (e.key === 'Enter' || e.key === ' ') { dlg.close(); return true; } return false; },
-    closeOnClick: true,
+    // (BUTTONDLGPROC, 1108:0aa0, the About window's procedure (1090:00e8 opens it with picture 1000): its template has no buttons, so only Enter and Escape
+    // (IDOK, IDCANCEL) and the system menu's Close end it; a click on the picture, a plain static, does nothing. Closing on a click is the remake's own,
+    // a modern convenience)
+    onKey: (e, dlg) => { if (e.key === 'Enter' || e.key === 'Escape') { dlg.close(); return true; } return false; },
+    closeOnClick: !!(a.modern && a.modern()),
   });
 };
 
