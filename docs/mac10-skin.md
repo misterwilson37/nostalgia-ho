@@ -100,10 +100,11 @@ number worked out from a 1.0 figure and checked against something else), **GUESS
 Not in the rules: Turn Length's clock, joining a game until two turns have passed (the remake's people all start together), Spend On New
 Stars as a choice (1.2's automatic share is always on). (Graphic Battles is the skin's: below.)
 
-Not in 1.0, added at Jake's request (3 December 2026): **the End Turn button**, 1.2's picture at 1.2's place (the map's top left, 3 and 2
-pixels in) with 1.2's click. The 1.0 manual names no way to end a turn, and its Star Map figure (p. 9) has a star where 1.2's button sits.
-1.2's is invisible in the System 6 look (a colour picture a Mac Plus can't draw: `docs/12-findings.md`); 1.0's shows in every look
-(`endTurnUnseenOn: null`, `js/skins/mac10/ten.js`).
+**The End Turn button** is the 1.0.1 patch's (fix `endTurnButton`, `js/rules-10.js`; Jake, 3 December 2026): the 1.0 manual names no
+way to end a turn, and its Star Map figure (p. 9) has a star where 1.2's button sits, so unpatched 1.0 has none and File > End Turn ends
+the turn. Patched, 1.2's picture at 1.2's place (the map's top left, 3 and 2 pixels in) with 1.2's click. 1.2's is invisible in the System
+6 look (a colour picture a Mac Plus can't draw: `docs/12-findings.md`); 1.0.1's shows in every look (`endTurnShown`, `endTurnUnseenOn:
+null`, `js/skins/mac10/ten.js`).
 
 ## Display audit (3 December 2026)
 

@@ -127,6 +127,12 @@ E.registerRules('10', Object.assign({}, R12, {
   compare: D.compare, // MANUAL: Compare Players (pp. 36-37); the Mac 1.0 skin draws its own window, other skins 2.0's
   nameAStar: null, // (no winner, so no star to name)
   ai: '12', // GUESS: 1.2's computer players (2.0 "rewrote" 1.0's: p. 69), playing at 1.0's rates (rs.grLimit)
-  patchVersion: null, fixes: [],
+  // (1.0.1: no copy of 1.0 survives, so there is nothing of its own to fix; the patch gives it 1.2's End Turn button, which the manual's
+  // Star Map figure, p. 9, doesn't have, and which the Mac 1.0 skin shows in every look: Jake, 3 Dec 2026)
+  patchVersion: null,
+  fixes: [
+    { id: 'endTurnButton', title: 'An End Turn button on the map',
+      text: 'The 1.0 manual names no way to end a turn but the menu, and its picture of the Star Map has no button. The patch puts 1.2’s End Turn button at the map’s top left, where 1.2 has it; a click on it ends the turn. Unlike 1.2’s, it shows on a black and white Mac too.' },
+  ],
 }));
 })(this);
