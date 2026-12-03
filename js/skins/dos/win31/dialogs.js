@@ -873,6 +873,9 @@ D.sendMsg = function () {
   const a = root.HOAPI, H = root.HO, g = a.G, ME = a.ME, C = g && H.rules(g).cannedChat; if (!C || !W.templates || !W.templates[30]) return false;
   const tos = C.to(g, ME), ok = tos.filter(o => !o[2]);
   if (!ok.length) { a.toast(H.say(g, H.DATA.alerts[6] || 'There is no one else to send something to.')); return true; }
+  // (ten sent this turn: the program says so instead of opening the window, its WM_INITDIALOG (1070:1434-1467, string 160, then EndDialog))
+  const L = H.rules(g).chatLimit, lim = typeof L === 'function' ? L(g) : L;
+  if (lim && (a.me().chatThisTurn || 0) >= lim) { a.chatLimitToast(); return true; }
   const PR = ['Send Message To Who?', 'Saying What?', 'About What?', 'Which One?'];
   const hat = (q) => 'dos:i' + (q.id === ME ? (q.female ? 1500 : 1000) : (q.female ? 2500 : 2000) + ((q.face || 0) % 20));
   const pl = (id) => g.players[+id];
@@ -893,11 +896,24 @@ D.sendMsg = function () {
     if (step === 0) return tos.map(o => ({ id: String(o[0]), name: o[1], icon: pl(o[0]) ? hat(pl(o[0])) : null, off: !!o[2] }));
     if (step === 1) return C.actions.map((x, i) => ({ id: i, i, name: x.label, icon: 'dos:i' + (3000 + i) }));
     if (step === 2) return C.actions[ch[1].i].parts[0][2].map((o, i) => ({ id: i, i, name: o[0], icon: 'dos:i' + (3010 + i), kind: o[1] }));
-    const kind = ch[2].kind; return C.list(g, ME, kind, a.UI.sel).map(o => ({ id: String(o[0]), name: o[1], icon: kind === 'players' && pl(o[0]) ? hat(pl(o[0])) : null, off: !!o[2] }));
+    // (a star's cell draws the star's picture as the map shows it, the star record's picture word (1070:1051, 10e1, 1181; drawn by 1100:0642): captured,
+    // win20-orig-vga16-sendmsg-which.png)
+    const kind = ch[2].kind, look = (id) => { const b = ((a.starLook && a.starLook(+id)) || {}).base; return typeof b === 'string' && /^dos:i\d+$/.test(b) ? b : null; };
+    // (I Own's stars in the colony slots' order, newest first (the slots' star word, 1070:0fff-107d; js/rules-dos.js colOrder), not the star numbers')
+    const rows = kind === 'owned' ? owned().slice(0, 20).map(s => [s.id, s.name]) : C.list(g, ME, kind, a.UI.sel);
+    return rows.map(o => ({ id: String(o[0]), name: o[1], icon: kind === 'players' ? (pl(o[0]) ? hat(pl(o[0])) : null) : look(o[0]), off: !!o[2] }));
   };
+  const owned = () => { const p = a.me(), o = (p.colOrder || []).map(id => g.stars[id]).filter(s => s && s.owner === ME); return o.concat(H.colonies(g, ME).filter(s => !o.includes(s))); };
+  // The program's bug, kept: with more than 20 colonies its I Own list (1070:1083-1108) looks past the 20th for the selected star and writes that one cell past the
+  // list's end, which is the chosen list's first cell (0x4fa0 + 20 x 24 = 0x5180): the "To" cell then shows the star's picture and name. Only the drawing: what is
+  // sent is kept elsewhere (0x4f92), so the message still goes to the player chosen.
+  const spill = () => { if (step !== 3 || !ch[2] || ch[2].kind !== 'owned' || !ch[0]) return; const o = owned(); if (o.length <= 20) return;
+    const s = o.slice(20).find(x => x.id === a.UI.sel); if (!s) return; const look = ((a.starLook && a.starLook(s.id)) || {}).base;
+    ch[0] = Object.assign({}, ch[0], { name: s.name, icon: typeof look === 'string' && /^dos:i\d+$/.test(look) ? look : null }); };
   let dlg;
   const refresh = () => {
     right = step > 3 ? [] : choices().slice(0, 20);
+    spill();
     const q = dlg.get('100'); if (q) q.textContent = step > 3 ? '' : a.tl(PR[step]);
     for (let k = 0; k < 4; k++) { const e = dlg.get(String(200 + k)); if (e) { e.w31.repaint(); e.style.cursor = ch[k] ? 'pointer' : 'default'; e.tabIndex = ch[k] ? 0 : -1; } }
     for (let i = 0; i < 20; i++) { const e = dlg.get(String(300 + i)); if (e) { e.w31.repaint(); const c = right[i]; e.style.cursor = c && !c.off ? 'pointer' : 'default'; e.tabIndex = c && !c.off ? 0 : -1; e.setAttribute('aria-label', c ? c.name : ''); e.style.display = c ? '' : 'none'; } }
