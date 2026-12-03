@@ -949,6 +949,18 @@ At the end of a game it is adjusted:
   10^((D-25)/25) a win against 5.0.5's 3^((D-30)/10), so at difficulty 75 a
   4.0.5 win is worth 10,000 (before the cap) and a 5.0.5 win 140; 4,933 points
   are 4.0.5's Cowpoke and 5.0.5's rank 16.
+- **Points for every edition** (3 Dec 2026, Jake: "credit for playing any
+  version … how many points in each game and at what levels"): each win in
+  "ho5.profile" keeps its edition (rules). The editions with no points of
+  their own (Mac 1.0, 1.2, 2.0.1, DOS 2.0.1, 3.0.1, the Claude and Gemini
+  rules) score a win as 5.0.5 would (ui.js awardEditionPoints: 5.0.5's
+  difficulty, points and cap; an IQ by name read as the middle of 5.0.5's
+  band, computers starting as you where the edition has no choice), added
+  to the same total: the remake's own scoring, marked "(scored as 5.0.5)".
+  The Ho menu's "Your points…" (openPoints) shows the total, each edition's
+  wins, points, highest difficulty and the rank the total holds there, and
+  the last 30 wins. Wins from before this kept no edition: "Edition not
+  recorded".
 - **A new name** (ui.js renamePlayer): Keep (the points go with it), Switch
   (each name keeps its own: "ho5.players") or Reset; New Game keeps them, the
   Palm's Creation asks (docs/status-palm.md).

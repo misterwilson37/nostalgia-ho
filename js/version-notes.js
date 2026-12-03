@@ -105,6 +105,7 @@ const OFFICIAL_LANG = (what) => 'Language… also offers ' + what + '. It change
 const REMAKE_LANG = (what) => 'Language… also offers ' + what + ': the remake’s own translation, not an official one, and marked so in the list. It changes only words and names: the same game plays in every language.';
 // the remake's Spanish, for every version (docs/translations.md, "Spanish glossary")
 const SPANISH = (more) => REMAKE_LANG('Spanish (“Español (traducción del remake)”): there was never an official Spanish Spaceward Ho!, so every line of it is the remake’s, written in the official translations’ spirit (their words for the game’s things, the informal “tú”, the jokes kept); the names stay English' + (more || ''));
+const POINTS_ALL = 'Every win earns points, though this version kept none: the remake scores them as 5.0.5 would and adds them to the total the editions with ranks share (the Ho menu’s “Your points…”).';
 const SHARED_MP = 'Your master points are one total for every edition with ranks (5.0.5, the Palm, iOS, Android and 4.0.5), and each names your rank from its own table; each kept its own.';
 const HOTSEAT = 'Several people play on one computer and take turns. The original let each player join a shared game file, with a password.';
 root.HOVERSIONS = {
@@ -127,6 +128,7 @@ root.HOVERSIONS = {
       { text: 'The End Turn button is a picture in a colour format that a Mac Plus or SE can’t draw: on those Macs (the System 6 look here) it is invisible, though a click where it should be still ends the turn.', fix: 'endTurnSeen' },
     ],
     differs: [
+      POINTS_ALL,
       RANDOM,
       'If every player is out at once, the game ends with no winner. 1.2 just went on with no one able to win.',
       HOTSEAT + ' (1.2 allowed up to 19 humans.)',
@@ -165,6 +167,7 @@ root.HOVERSIONS = {
       'There is no command to give up a colony, so there is no Evacuate button: a colony goes only when it is left unfunded until its people are gone (the “Let ’em die” warning).',
     ],
     differs: [
+      POINTS_ALL,
       RANDOM,
       'When every human is out, the game ends (with no winner if nobody is left). 2.0 went on as long as the computers played.',
       HOTSEAT + ' (2.0 could also play across machines.)',
@@ -210,6 +213,7 @@ root.HOVERSIONS = {
       'Fix Spending only cuts overspending colonies, sharing the difference between Savings and Technology by whole per cents, so a per mille or two can vanish; a colony being abandoned or finished is cut to 1 per mille.',
     ],
     differs: [
+      POINTS_ALL,
       'The colour-monitor joke: 3.0.1 sent it, in a random year, only to a screen set to black and white that could show colour. Here a black-and-white skin is that screen; its year comes from the game’s seed.',
       RANDOM,
       'When every human is out, the game ends. 3.0.1 went on as long as the computers played.',
@@ -323,6 +327,7 @@ root.HOVERSIONS = {
       'There is no command to give up a colony, so there is no Evacuate button: a colony goes only when it is left unfunded until its people are gone (the “Let ’em die” warning).',
     ],
     differs: [
+      POINTS_ALL,
       RANDOM,
       'When every human is out, the game ends (with no winner if nobody is left). 2.0.1 went on as long as the computers played.',
       HOTSEAT + ' (2.0.1 could also play across a network.)',
