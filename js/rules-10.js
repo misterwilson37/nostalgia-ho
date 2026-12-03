@@ -77,6 +77,14 @@ function fleetFor10(G, pid, sid, d) {
 // Satellites still don't mix with ships that move (GUESS).
 const canMerge10 = (G, a, b) => !!a.sat === !!b.sat;
 
+// ---------- the colonizing report ----------
+// MANUAL (p. 24): "It'll say something like, 'Sixth Fleet has just colonized Sol. The population there is now 10.'" GUESS: the fleet's
+// name as the remake names fleets (the manual's own figures say "Fleet 1": pp. 17, 23), the population as the Planet Window shows it.
+// (Jake, 3 Dec 2026: no copy of 1.0 survives, so the manual's sentence is the report.)
+function colonizedText10(G, p, f, s) {
+  return `${(f && f.name) || 'Your fleet'} has just colonized ${s.name}. The population there is now ${E.niceNum(E.popNum(G, s.pop))}.`;
+}
+
 // ---------- the welcome ----------
 // GUESS: 1.2's first messages, with 1.0's number (1.2's: "Spaceward Ho! Version 1.2 by Peter Commons.", "Artwork by Howard Vives.";
 // the 1.0 manual names no artist: its cover was drawn in Color MacCheese, p. 44)
@@ -111,6 +119,7 @@ E.registerRules('10', Object.assign({}, R12, {
   // each ship built back on its end
   queueSlots: 20, queueMergeAny: false, loopQueue: true,
   fleetFor: fleetFor10, canMerge: canMerge10, organized: undefined,
+  colonizedText: colonizedText10,
   features: Object.assign({}, R12.features, { singleTypeFleets: false, chat: false, skills: false, arrivalNotices: false }), // MANUAL: no messages ("We added message passing", 2.0 p. 69)
   // 2.0 MANUAL: "We went to a log scale spending window" (p. 69): 1.0's budget bars are linear ("0 all 100", p. 14), with no switch.
   // GUESS: its technology bars too

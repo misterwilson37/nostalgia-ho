@@ -281,6 +281,9 @@ window.HOMAC10_BUILD = (K) => {
       // and/or fleet window if they aren't already open", p. 12: the star chosen and its Planet Window opened, then the report's own action)
       const li = el('li', { class: 'click', tabindex: 0, onclick: () => { if (m.star != null && g.stars[m.star]) { a.UI.sel = m.star; if (closed.has('planet') || hideAll) { closed.delete('planet'); hideAll = false; saveClosed(); } redraw(); } a.reportAction(m); } }); li.append(a.degText(H().say(g, m.text))); ul.append(li); line('');
     });
+    // the battles reviewed this turn, as text (pp. 31, 40: below)
+    for (const t of battleTexts(g)) { if (t.year !== yr) { if (yr != null) { line(`End of report for ${yr}.`); line(''); line(''); } line(`Report for new turn starting in ${t.year}.`); line(''); yr = t.year; }
+      t.lines.forEach((x, i) => { const li = line(x, i ? null : { class: 'click', tabindex: 0, onclick: () => { if (g.stars[t.star]) { a.UI.sel = t.star; redraw(); } } }); if (!i) li.style.fontWeight = 'bold'; }); line(''); }
     if (yr != null) line(`End of report for ${yr}.`);
     const bc = el('canvas', { class: 'cv12' }), bar = el('div', { class: 'rbar10', 'aria-hidden': 'true' }, bc);
     const grow = K.qdCanvas(16, 16, ''); grow.c.classList.add('grow10'); grow.c.setAttribute('aria-hidden', 'true');
@@ -299,6 +302,33 @@ window.HOMAC10_BUILD = (K) => {
     const key = g.turn + ':' + ms.length;
     setTimeout(() => { if (REP.key === key && REP.top != null) ul.scrollTop = REP.top; else ul.scrollTop = ul.scrollHeight; REP.key = key; paint(); }, 0);
     return body;
+  }
+
+  // Battles as text (pp. 31, 40): "You can review the battles graphically or just as a report by checking or unchecking 'Graphic Battles' in
+  // the 'Options' menu. Non-graphic battles will appear as text in the Report Window"; "A full text report of the battle will always be put
+  // in the Report Window whenever you review a battle"; "If you lose a battle, you don't get a report about the last round of the battle,
+  // since your ships were destroyed before they could send in a final report" (p. 31). No example of 1.0's text survives: the words are the
+  // remake's, read from the battle's record round by round (Jake, 3 Dec 2026: an interpretation of the manual, as the whole of 1.0 is).
+  const BTXT = new WeakMap();
+  const battleTexts = (g) => (g && BTXT.get(g)) || [];
+  const graphic = () => { const P = A().Prefs; return !P || P.m10graphic !== false; };
+  function battleText10(b) {
+    const g = G(), me = ME(), who = (o) => (o === me ? 'you' : g.players[o] ? g.players[o].name : '?'), cap = (t) => t.charAt(0).toUpperCase() + t.slice(1);
+    const poss = (o) => (o === me ? 'Your' : `${who(o)}’s`);
+    const unit = (i, low) => { const u = b.start[i], d = u && H().getDesign(g, u.o, u.did), t = `${poss(u ? u.o : -1)} ${d ? d.name : 'ship'}`; return low && u && u.o === me ? 'your' + t.slice(4) : t; };
+    const s = g.stars[b.star], L = [`The battle at ${s ? s.name : '?'} in ${b.year}:`];
+    const lost = b.sides.includes(me) && b.survivors && !b.survivors[me];
+    const rounds = lost ? b.rounds.slice(0, -1) : b.rounds; // (p. 31: no report of the round you were wiped out in)
+    if (lost && !rounds.length) L.push(H().rules(g).battleLines ? H().rules(g).battleLines.destroyed : 'You were destroyed immediately.');
+    rounds.forEach((evs, ri) => {
+      const shots = new Map(); let ph = 0; const kills = [];
+      for (const ev of evs) { const o = ev.si >= 0 ? b.start[ev.si].o : b.planetOwner; shots.set(o, (shots.get(o) || 0) + 1); if (ev.p) ph++; else if (ev.k) kills.push(`${ev.si >= 0 ? unit(ev.si) : `${poss(b.planetOwner)} planet`} destroyed ${unit(ev.ti, true)}.`); }
+      const sh = [...shots].map(([o, n]) => `${who(o)} fired ${n} shot${n === 1 ? '' : 's'}`).join(', ');
+      L.push(`Round ${ri + 1}: ${sh ? cap(sh) : 'No shots'}.` + (ph ? ` ${ph} shot${ph === 1 ? '' : 's'} hit the planet.` : ''), ...kills);
+      if (ph && b.popR && b.popR[ri] != null) L.push(`The population of ${s.name} is now ${nice(H().popNum(g, b.popR[ri]))}.`);
+    });
+    L.push(cap(b.sides.map(o => `${who(o)} lost ${b.lost && b.lost[o] || 0}`).join('; ')) + '.' + (b.planetDied && !lost ? ` The colony on ${s.name} was wiped out.` : ''));
+    const list = BTXT.get(g) || []; list.push({ year: g.year, star: b.star, lines: L }); BTXT.set(g, list);
   }
 
   // The Help Window (p. 7; the figure is 174 x 67): what the pointer is over, in a few lines
@@ -532,6 +562,57 @@ window.HOMAC10_BUILD = (K) => {
     const rs = field('rules'), dress = () => { const on = !rs || rs.value === '10'; box.style.display = on ? '' : 'none'; win.classList.toggle('mac10dlg', on && !opened); for (const n of rest) if (n.style && !keep(n)) n.style.display = on && !opened ? 'none' : ''; };
     if (rs) rs.addEventListener('change', dress); dress();
   }
+  // Create New Ship Type (pp. 24, 28-29; no figure): "You just move the scroll bars around to set the qualities of the new ship. The rightmost
+  // side of the scroll bar is always whatever your current Tech level is." No classes to choose: "A Colony Ship is any ship that has
+  // 'Colony Ship' checked"; a satellite is a ship whose "Speed or their Range is zero. Probably both"; a scout "any ship whose name begins with
+  // the word 'Scout'" (p. 29); the rest are fighters. The layout is the remake's (in the manner of 1.0's other dialogs: Chicago 12, the
+  // scroll bars of Create New Galaxy), as is the line saying what the ship will be. The qualities are 1.0's words (Defense: the Tech Spending
+  // Window, p. 18). The design is then the ruleset's: a satellite or a scout takes that kind's limits (Jake, 3 Dec 2026: an interpretation).
+  function createType10() {
+    const a = A(), el = a.el, g = G(), p = a.me();
+    if (p.designs.filter(d => !d.scrapped).length >= (H().rules(g).maxDesigns || 20)) { if (a.beep) a.beep(); return; }
+    const Q = [['R', 'Range:'], ['V', 'Speed:'], ['W', 'Weapons:'], ['S', 'Defense:'], ['M', 'Mini:']];
+    const top = { R: p.tech.range, V: p.tech.speed, W: p.tech.weapons, S: p.tech.shields, M: p.tech.mini };
+    const st = { R: Math.min(3, top.R), V: Math.min(1, top.V), W: Math.min(1, top.W), S: Math.min(1, top.S), M: 0, colony: false, name: '' };
+    const kind = () => (st.colony ? 'colony' : (!st.R || !st.V) ? 'satellite' : /^scout/i.test(st.name) ? 'scout' : 'fighter');
+    const spec = () => { const t = kind(), L = H().designLimits(g, p, t), o = { type: t, name: st.name };
+      for (const [k] of Q) { const mn = H().designMin(g, k, t); o[k] = Math.max(mn, Math.min(Math.max(mn, L[k] || mn), st[k])); } return o; };
+    const parts = [label('Create New Ship Type', [8, 105, 24, 300])];
+    const name = el('input', { type: 'text', maxlength: 15, 'aria-label': 'Name', style: K.at20([36, 75, 54, 240]) + ';font:' + CH + ';box-sizing:border-box;border:1px solid #000;padding:0 2px',
+      oninput: () => { st.name = name.value.trim(); show(); }, onkeydown: (e) => { if (e.key === 'Enter') { e.preventDefault(); create(); } } });
+    name.setAttribute('translate', 'no'); parts.push(label('Name:', [37, 21, 53, 70]), name);
+    const vals = {};
+    Q.forEach(([k, t], i) => {
+      const y = 66 + 24 * i, v = K.raw('span', '', { class: 'dt20', style: K.at20([y + 1, 100, y + 17, 134]) + ';text-align:right' });
+      const sl = el('input', { type: 'range', min: 0, max: top[k], value: st[k], style: K.at20([y, 170, y + 16, 300]), 'aria-label': t.slice(0, -1),
+        oninput: (e) => { st[k] = +e.target.value; show(); } });
+      parts.push(label(t, [y + 1, 21, y + 17, 95]), v, label('0', [y + 1, 150, y + 17, 166]), sl, label(String(top[k]), [y + 1, 306, y + 17, 330])); vals[k] = v;
+    });
+    const cb = el('input', { type: 'checkbox', style: 'margin:0', 'aria-label': 'Colony Ship', onchange: (e) => { st.colony = e.target.checked; show(); } });
+    parts.push(el('label', { style: K.at20([188, 21, 204, 160]) + ';display:flex;align-items:center;gap:4px;white-space:nowrap;font:' + CH }, cb, K.raw('span', 'Colony Ship')));
+    const what = K.raw('span', '', { class: 'dt20', style: K.at20([212, 21, 228, 330]) + ';white-space:nowrap' }), cost = K.raw('span', '', { class: 'dt20', style: K.at20([230, 21, 246, 330]) + ';white-space:nowrap' });
+    parts.push(what, cost);
+    const KIND = { colony: 'a Colony Ship', satellite: 'a Satellite (no Speed or no Range)', scout: 'a Scout (its name begins with “Scout”)', fighter: 'a Fighter' };
+    const show = () => {
+      for (const [k] of Q) vals[k].textContent = String(st[k]);
+      const o = spec(), c = H().designCost(g, o);
+      what.textContent = 'This will be ' + KIND[o.type] + '.';
+      cost.textContent = `Cost: $${nice(c.protoTotal != null ? c.protoTotal : c.money)}(D)  $${nice(c.money)}(P)  ${nice(c.metal)} Metal`;
+    };
+    const create = () => {
+      const o = spec(); if (!o.name) o.name = H().designName(g, p, o.type);
+      H().findOrCreateDesign(g, p, o); a.closeModal(); a.save(); a.renderPanel();
+    };
+    const box = K.dlog20(350, 290,
+      button('Create', [258, 254, 277, 318], create, { def: true }),
+      button('Cancel', [260, 176, 277, 237], () => a.closeModal()),
+      el('div', { style: 'position:absolute;inset:0' }, ...parts));
+    box.classList.add('ct10');
+    show();
+    a.modal('', box, { cls: 'mac12 dl20w', label: 'Create New Ship Type' });
+    setTimeout(() => name.focus(), 0);
+  }
+  const battleWindow0 = window.HOMAC12 && window.HOMAC12.battleWindow;
   const window0 = window.HOMAC12 && window.HOMAC12.window, panel0 = window.HOMAC12 && window.HOMAC12.panel;
   function windows10(name, ...x) {
     if (G() && en()) {
@@ -554,7 +635,7 @@ window.HOMAC10_BUILD = (K) => {
       it(() => (K.mine() ? 'Build Ships…' : 'Build Ships…'), () => { if (K.mine()) A().openBuild(K.selStar().id); }, { ghost: () => noGame() || !K.mine(), key: 'B' }),
       it('Organize Fleets…', () => { const f = K.selFleet(); if (f && f.star != null && f.to == null) organize10(f); }, { ghost: () => noGame() || !(K.selFleet() && K.selFleet().star != null) }),
       '-',
-      it('Create New Ship Type', () => K.createType(), { ghost: noGame, key: 'K' }),
+      it('Create New Ship Type', () => (en() ? createType10() : K.createType()), { ghost: noGame, key: 'K' }),
       it('List Ship Types…', () => A().openScrapTypes(), { ghost: () => noGame() || !A().me().designs.some(d => !d.scrapped) }),
       it(() => (K.selFleet() && K.selFleet().scrap301 ? 'Don’t Scrap Current Fleet' : 'Scrap Current Fleet'), () => { const f = K.selFleet(); if (f) A().toggleScrapFleet(f); }, { ghost: () => noGame() || !K.selFleet() }),
     ];
@@ -577,8 +658,8 @@ window.HOMAC10_BUILD = (K) => {
       it('Always Review Battles', () => { P().review = !A().prefReview(); A().savePrefs(); }, { ghost: noGame, checked: () => A().prefReview() }),
       it('Announce Events', () => { P().showMsgs = P().showMsgs === false; A().savePrefs(); }, { ghost: noGame, checked: () => P().showMsgs !== false }),
       '-',
-      // (the rules these three choose are the ruleset's, not the skin's: shown as they stand, dimmed)
-      it('Graphic Battles', () => {}, { ghost: () => true, checked: () => true }),
+      // (pp. 31, 40: off, a battle reviewed is only the text in the Report Window; on, the battle window too)
+      it('Graphic Battles', () => { P().m10graphic = !graphic(); A().savePrefs(); }, { ghost: () => noGame() || !en(), checked: () => !en() || graphic() }),
       // (a ruleset's own choice where it has one: the 1.0 reconstruction's opts.scouts10; elsewhere what the ruleset does, dimmed)
       it('Scouts in New Fleets', () => { const g = G(); g.opts.scouts10 = g.opts.scouts10 === false; A().save(); }, { ghost: () => noGame() || !H().rules(G()).reconstructed, checked: () => !G() || G().opts.scouts10 !== false }),
       // ("Automatically spend enough money on newly colonized stars", p. 40: the rules' share for a new colony, rules-dos's, which the 1.2
@@ -628,6 +709,11 @@ window.HOMAC10_BUILD = (K) => {
       const Z = K.zooms().filter(z => Math.abs(z - 18) > 0.5), near = (v) => Z.reduce((b, z, j) => (Math.abs(Math.log(z / v)) < Math.abs(Math.log(Z[b] / v)) ? j : b), 0);
       const cur = near(s0); let j = near(s0 * f); if (j === cur && Math.abs(Math.log(f)) >= 0.13) j = cur + (f > 1 ? 1 : -1);
       return Z[Math.max(0, Math.min(Z.length - 1, j))];
+    },
+    // a battle reviewed: its text in the Report Window always, the battle window only with Graphic Battles on (pp. 31, 40)
+    battleWindow(b, k) {
+      if (en() && G()) { battleText10(b); if (closed.has('report') || hideAll) { closed.delete('report'); hideAll = false; saveClosed(); } if (!graphic()) { REP.key = ''; A().renderPanel(); return true; } A().renderPanel(); }
+      return battleWindow0 ? battleWindow0(b, k) : false;
     },
     mapBg: '#000', bgStars: false,
     panel(panel, B) { if (en()) return panel10(panel, B || {}); const low = document.getElementById('low10'); if (low) low.remove(); document.documentElement.classList.remove('mac10lay', 'mac10help'); if (panel0) panel0(panel, B); },
