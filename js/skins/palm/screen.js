@@ -223,7 +223,9 @@ function stripPlanet(G, ME, sid) {
     if (mine) {
       const pop = H.popNum(G, s.pop), S = H.rules(G).shortMoney;
       text(pop < 1e6 || !S ? a.fmt(pop) : S.fn(pop, false), nx, 147 + DY, BLACK, false, 50, true);
-      text(a.panelFig('planetIncome', H.planetIncome(G, p, s), true), 54, 135 + DY, BLACK, false, 50, true);
+      // (colony +6: last turn's income, stored by the turn (FUN_00054d94) as the 5.0.5 turn keeps s.oInc; a colony without one, the
+      // projection)
+      text(a.panelFig('planetIncome', s.oInc != null ? s.oInc : H.planetIncome(G, p, s), true), 54, 135 + DY, BLACK, false, 50, true);
     }
     text(a.degF(72 + (src.t - p.homeT)), 108, 135 + DY, BLACK, false, 50, true);
     text(H.gravText(G, src.g, p.homeG), 108, 147 + DY, BLACK, false, 50, true);
@@ -1247,8 +1249,21 @@ const pdQ = (sel) => (PD.root ? PD.root.querySelector(sel) : null);
 const pdQA = (sel) => (PD.root ? [...PD.root.querySelectorAll(sel)] : []);
 function pdHidden(o) { const D = PD.def; if (D.hide && D.hide(o.id, o)) return true; if (D.show && D.show(o.id, o)) return false; return !!o.hidden; }
 function pdItemsOf(e) { return e && e.options ? [...e.options].filter(o => !o.disabled && o.textContent !== '-').map(o => ({ t: o.textContent, v: o.value })) : []; }
+// the small blue i (docs/missing-screenshots.md, "Screens marked i"): a Palm form built from its code with no capture yet gets the
+// page's mark (markInferred) at its title bar's right, over the screen (a binding's inferred id)
+function palmInferred(id, top) {
+  let h = document.querySelector('.palminf');
+  if (!id || !ON()) { if (h) h.remove(); return; }
+  if (h && h.dataset.id === id && h.dataset.top === String(top)) return;
+  if (h) h.remove();
+  h = document.createElement('div'); h.className = 'palminf'; h.dataset.id = id; h.dataset.top = String(top);
+  h.style.cssText = `position:absolute;left:0;top:calc(${top}px * var(--pp));width:calc(160px * var(--pp));height:calc(14px * var(--pp));z-index:13;pointer-events:none`;
+  document.getElementById('main').append(h);
+  const m = API().markInferred(h, id); if (m) Object.assign(m.style, { pointerEvents: 'auto', top: '50%', transform: 'translateY(-50%)', right: 'calc(4px * var(--pp))', width: 'calc(10px * var(--pp))', height: 'calc(10px * var(--pp))', fontSize: 'calc(7.5px * var(--pp))', lineHeight: 'calc(10px * var(--pp))' }); // (sized in the screen's pixels)
+}
 function pdPaint() {
   const D = PD.def, F = pdF(), ox = F.frame[0], oy = F.frame[1], top = oy - 2;
+  palmInferred(D.inferred, top);
   if (!PD.overlay) fill(0, 0, PS.W, PS.H, WHITE);
   modalFrame(top, 160, 160);
   const t = D.title ? D.title() : TL((F.objects.find(o => o.type === 'title') || {}).text || ''); text(t, Math.ceil((160 - width(t, true)) / 2), top + 2, WHITE, true);
@@ -1326,7 +1341,7 @@ function pdOpen(D) {
   return true;
 }
 function pdClose() {
-  if (!PD.on) return; const wasOverlay = PD.overlay; PD.on = false; PD.pop = null; PD.drag = null;
+  if (!PD.on) return; const wasOverlay = PD.overlay; PD.on = false; PD.pop = null; PD.drag = null; palmInferred(null);
   if (PD.root && PD.root.isConnected) API().closeModal();
   PD.root = null; formRole(null); de.classList.remove('palmform', 'palmpdtyping'); if (PD.inp) PD.inp.blur(); const after = PD.def && PD.def.after; if (after) { PD.def.after = null; setTimeout(after, 0); }
   if (!wasOverlay) PS.form = PS.prevForm && !['organize', 'build', 'prefs', 'autoplay', 'battle', 'pd'].includes(PS.prevForm) ? PS.prevForm : 'G';
@@ -1506,7 +1521,7 @@ const PDF = {
         return true; }
       return false; },
     press: (id) => { if (id === 3102) pdClose(); }, cancel: () => () => {}, close: [3102] },
-  congrats: { form: 2900, open: () => 'own', input: { id: 2901, label: 'Star name' }, enter: () => congratsCool(),
+  congrats: { form: 2900, inferred: 'palm-congratulation', open: () => 'own', input: { id: 2901, label: 'Star name' }, enter: () => congratsCool(),
     text: (id) => { const R = window.HO.DATA.ranks[PD.def.rank] || []; return id === 2906 ? TL(R[0] || '') : id === 2907 ? (R[2] ? TL('You have earned the ability to %s.').replace('%s', TL(R[2])) : '') : null; },
     press: (id) => { if (id === 2902) congratsCool(); else if (id === 2908) pdClose(); }, cancel: () => () => {}, close: [2908] },
   radical: { form: 3000, open: () => 'own', init: () => { PD.st.pick = 3005; },
@@ -1542,9 +1557,9 @@ const PDF = {
   // Dip Into Savings (tFRM 2000; capture 099): the slider (0-30%) is the page's 5.0.5 window's (rs.dipMax), Cancel, OK
   dip: { form: 2000, open: (a) => a.classic('dip', a.openDip), ctl: (id) => (id === 2001 ? pdQ('input[name=dip]') : id === 2008 ? pdBtn(0) : id === 2007 ? pdBtn(1) : null), cancel: () => pdBtn(0), close: [2008] },
   // Surrender (tFRM 2700, at the foot): "Who would you like to surrender to?", the popup (the page's list: the players, "No One"), OK, Cancel
-  surrender: { form: 2700, open: (a) => a.classic('surrender', a.openSurrender), ctl: (id) => (id === 2702 ? pdQ('select[name=to]') : id === 2705 ? pdBtn(0) : id === 2704 ? pdBtn(1) : null), cancel: () => pdBtn(0), close: [2705] },
+  surrender: { form: 2700, inferred: 'palm-surrender', open: (a) => a.classic('surrender', a.openSurrender), ctl: (id) => (id === 2702 ? pdQ('select[name=to]') : id === 2705 ? pdBtn(0) : id === 2704 ? pdBtn(1) : null), cancel: () => pdBtn(0), close: [2705] },
   // Send Message (tFRM 2600, at the foot): To Whom, Say What ("Thank You", "Sorry", "%$*^&%!!"), Cancel, OK (rs.cannedChat)
-  chat: { form: 2600, open: (a) => a.classic('chat', a.openChat), ctl: (id) => (id === 2602 ? pdQ('select[name=to]') : id === 2604 ? pdQ('select[name=say]') : id === 2608 ? pdBtn(0) : id === 2607 ? pdBtn(1) : null), cancel: () => pdBtn(0), close: [2608] },
+  chat: { form: 2600, inferred: 'palm-send-message', open: (a) => a.classic('chat', a.openChat), ctl: (id) => (id === 2602 ? pdQ('select[name=to]') : id === 2604 ? pdQ('select[name=say]') : id === 2608 ? pdBtn(0) : id === 2607 ? pdBtn(1) : null), cancel: () => pdBtn(0), close: [2608] },
   // Give Money/Metal (tFRM 2500; captures 100, 101): Recipient, the two sliders (rs.giveWindow 'palm': 1000 steps), each one's
   // amount beside its name and its ends under it (0 and what you have), Cancel, Give
   give: { form: 2500, open: (a) => a.classic('give', a.openGive), ctl: (id) => { const r = pdQA('input[type=range]'); return id === 2502 ? pdQ('select[name=to]') : id === 2512 ? r[0] : id === 2513 ? r[1] : id === 2511 ? pdBtn(0) : id === 2510 ? pdBtn(1) : null; },
