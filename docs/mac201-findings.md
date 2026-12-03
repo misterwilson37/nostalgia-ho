@@ -38,12 +38,16 @@ cannot do is there and dimmed: Page Setup and Print Map (a browser has no Mac pr
   `STR# 1003` is the same 190 names, in the same order, as the Mac 2.0.1 ruleset's.
 - **Windows built from 2.0.1's resources** (mac2 / mac2c, `js/skins/mac12/ui.js`): Polling Time (DLOG 4060), Auto Play (4020), Battle Speed at 2.0.1's rectangles (4040), and **Send Message** (DLOG 6070): the cell lists of
   LDEF 1001 (a 45 x 45 cell, the 32 x 32 ICN# at the cell's centre less (16, 21), the name in Geneva 9 under it, a chosen cell inverted), one column of four cells on the left and five by four on the right,
-  with the four prompts of STR# 3002, the icons ICN# 3000-3002 and 3010-3011, and Send dimmed until all four steps are chosen. The stars' cells (`SetCellsToNearbyStars`, `SetCellsToOwnedStars`) are listed by name only (gap).
+  with the four prompts of STR# 3002, the icons ICN# 3000-3002 and 3010-3011, and Send dimmed until all four steps are chosen. The stars' cells (`SetCellsToNearbyStars`, `SetCellsToOwnedStars`) were listed by name only (closed 3 Dec 2026: below).
 - **Third pass: 0 open.** Built since: the Create New Galaxy dialog (DLOG 6080, `createGalaxy20`), the Force End Turn alert (ALRT 3210), and the two menu conditions read (the header's +6 word is the number of computers, so Force Turn Update is for the first human; mode 4 and up is a player out of the game, so Auto Play needs a player still in it). Compare Players, Show Skills were already drawn at 2.0.1's DITL rectangles by the classic page (`DRAWCPBARGRAPH` read: the rows match) and are left as they are; Identify / Join (4000, 4010) are not shown (a game file shared between machines); the stars' cells of Send Message are the gap. `node tools/display-audit.js mac201` passes with 7 gaps.
 - **Earlier note (superseded): not built:** Compare Players (DLOG 6050) with its bar graph (`DRAWCPBARGRAPH`), Show Skills, the Create Galaxy dialog (DLOG 6080: four lists of pictures ICN# 3020-3051 and a size slider), the Identify / Join dialogs
   (4000, 4010). They stay the classic page's windows (docs/remake-controls.md); their rows stay open.
 
 - **Fourth pass: 3 gaps left of 7.** Closed: the Explored Stars window (DLOG 6040, `rs.exploredList.dlg`), List Ship Types (DLOG 6000, `shipTypes20`), Organize Fleets (DLOG 6060), and the alerts (every ALRT's size and DITL rectangles, `alert20`, via `T.alertBox` in `alertOver`). Kept: the pictures of the stars' cells in Send Message's "Which One?" (`SetCellsToNearbyStars`, `SetCellsToOwnedStars`): each cell draws the icon whose id is a word of the star's record (+$e of the 0x32-byte table at -$1ce(a5)); which resource that id names was not traced (nothing found that writes it), so the skin lists the names without a picture rather than guess.
+  **Closed 3 Dec 2026 (60387599):** the table is the player's own, made per player by `CreatePlayer @e1bba` (DAT_00effe32: the home star's
+  word set to 1000, +500 for a woman), so +$e is the picture the player's map draws for that star, in the 1000-2000s numbering the skin
+  already uses for the map (`a.starLook`). Each cell now shows it; checked in the page (the home with its hat, explored planets, unknown
+  stars). No gaps left: `node tools/display-audit.js mac201 --gaps` lists none.
 
 ## Jake's captures: fleet arrows (item 1)
 
