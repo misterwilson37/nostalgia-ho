@@ -20,6 +20,7 @@ the mark out, and move the row to its version's "captured" notes.
 |---|---|---|---|---|
 | `amiga-game-info` | Amiga 2.0 (amiga) | SpielInformation / Game Information (table data+0x1d02, 544 × 158: the galaxy in a sentence, the year, the people) | At the start of a turn, Spieleintrag: type a name, then Info.. | Jake |
 | `mac505-name-a-star` | Mac 5.0.5 (mac5) | Congratulations! / Name a Star (PPob 156): a win that brings a new rank | Win a game at a rank you haven't reached | Jake |
+| `mac505-timed-clock` | Mac 5.0.5 (mac5) | The End Turn globe in a timed game: the bank as minutes:seconds, the wedge the share of the turn's limit used (FUN_100a6f64) | New Game with a Turn Time Limit (a network game in the original) | Jake |
 | `mac505-hope` | Mac 5.0.5 (mac5) | Misery, Sadness, Despair... (Abandon Hope, PPob 158) | Evacuate Planet on your colony named Hope: one time in three the question comes in this window | Jake |
 | `mac405-terraform` | Mac 4.0.5 (mac4, mac4c) | Terraform Planet Dialog, "Planet Info For:" (DLOG 4130, its fractal planet picture) | A click in the planet pane, or a double-click on a colony's name in the budget pane | Jake or Claude (Basilisk II) |
 | `mac405-autoplay-config` | Mac 4.0.5 (mac4, mac4c) | Configure Computer's Auto Play Style (DLOG 4021) | Options > Auto Play..., "Have computer play for me.", Config... | Jake or Claude |
@@ -41,7 +42,7 @@ The rule: what the original shows, the remake shows; a capture missing is no rea
 
 | Version | What | Why it isn't built | Next |
 |---|---|---|---|
-| Mac 5.0.5 | The End Turn button's arc for a timed turn (js/skins/mac5/screen.js, the clock's notes) | Left out because no capture shows it | Build it from the code, with the mark |
+| Mac 5.0.5 | The End Turn button's arc for a timed turn (js/skins/mac5/screen.js, the clock's notes) | Built 3 Dec 2026 from the code, with the "i" (`mac505-timed-clock`) | A capture of a timed game |
 | Windows 3.1 2.0 | The display audit's 1 gap (`node tools/display-audit.js win20 --gaps`): FUN_1088_0bc6 (Close: the empty main window left with the panes hidden). Closed 3 Dec 2026: the alert's plain letter (SUBCLASSALERTBTN, run in Windows 3.1 and built), the frame helper (FUN_1110_032a: the alert's and notify's white client, called through their procedures' jump tables) | Close's window skipped by Jake (28 Nov) | Ask Jake again about Close |
 | Windows 3.1 2.0 | Event alert without a picture (template 5) | The code never calls it (docs/status-win31.md: unreachable) | Nothing, unless a caller turns up |
 

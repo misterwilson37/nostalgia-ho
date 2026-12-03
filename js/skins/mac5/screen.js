@@ -927,7 +927,7 @@ T.afterDraw = () => {
 // pressed, in transparent mode; on it the clock's window, PICT 10000 (158, 147)-(196, 167) at (22, 50), and in it the time the turn has
 // taken, minutes:seconds, Geneva 9, right-aligned at 55 on the baseline 63, in the colour table's +0x12 (green, sampled from shot 034).
 // A click inside the oval ends the turn (FUN_100a6dd4: PtInRgn on the oval). It stands at the map's foot left (shots 008, 034: 7 in
-// from the map's edge, 4 above the scroll bar). (The arc the routine can paint over it for a timed turn shows in no capture: left out.)
+// from the map's edge, 4 above the scroll bar). (The timed turn's clock and arc: below.)
 const CLK = { last: null, timer: null };
 function globe() {
   const wrap = document.getElementById('mapwrap'); if (!wrap) return null;
@@ -948,18 +948,30 @@ function globe() {
 // The clock and the wedge (FUN_100a6f64): with no time limit on turns (the remake's games), the clock is the game's time played, hours:minutes
 // ((+0x98 + +0x9c) ticks / 60 / 60: a reloaded game goes on counting, Jake's shot 039 reads 2:09 in 3190), and the wedge a second hand:
 // PaintArc from 12 o'clock clockwise over (seconds % 60) x 6 degrees, in greenColor blended over the globe (PenMode 0x20; the blend's
-// weight OpColor 20000 / 65535, the code section's constant at TOC -0x668c; greenColor is old-style QuickDraw's (0, 100, 17), the palette's entry 11). (With a turn time limit, a network game's,
-// the clock is the time left in minutes:seconds and the wedge the share of the turn gone: not in the remake.) The time is kept with the
-// game (G.played505, seconds), counted while the page is shown.
+// weight OpColor 20000 / 65535, the code section's constant at TOC -0x668c; greenColor is old-style QuickDraw's (0, 100, 17), the palette's entry 11).
+// With a turn time limit (the game's +100, ticks; the remake's G.opts.timeLimit, rules-original.js TIME_LIMIT_505) the same routine reads the
+// player's record instead: the clock is the bank (+0x94, ticks / 60 as minutes:seconds; the remake's p.timeBank), not the time left in all,
+// and the wedge the share of the limit this turn has used (+0x98 x 360 / +100; p.timeUsed), PaintArc(360 - that, that): it ends at 12 o'clock
+// and grows anticlockwise, the whole oval once the limit is passed and the bank pays. No capture shows it: the globe carries the "i"
+// (mac505-timed-clock). The untimed time is kept with the game (G.played505, seconds), counted while the page is shown.
 function clockTick() {
   const a = A(), g = document.getElementById('m5clk'); if (!g) return;
   const on = mapOn() && a && a.G && !a.G.over; g.hidden = !on; if (!on) { CLK.last = null; return; }
   const now = Date.now();
   if (CLK.last != null && !document.hidden) a.G.played505 = (a.G.played505 || 0) + Math.min(5, (now - CLK.last) / 1000);
   CLK.last = now;
+  const lim = a.G.opts && a.G.opts.timeLimit > 0 && H().rules(a.G).timeLimit, p = a.me(), w = g.querySelector('.m5wedge');
+  if (lim && lim.ids.includes(a.G.rules) && p) {
+    const L = a.G.opts.timeLimit, sec = Math.floor(Math.max(0, p.timeBank || 0) / 60), arc = Math.trunc(Math.min(L, p.timeUsed || 0) * 360 / L);
+    g.querySelector('.m5time').textContent = Math.floor(sec / 60) + ':' + String(sec % 60).padStart(2, '0');
+    if (w) { w.style.setProperty('--from', (360 - arc) + 'deg'); w.style.setProperty('--deg', arc + 'deg'); }
+    inferred(g, 'mac505-timed-clock');
+    return;
+  }
   const t = Math.floor(a.G.played505 || 0), min = Math.floor(t / 60);
   g.querySelector('.m5time').textContent = Math.floor(min / 60) + ':' + String(min % 60).padStart(2, '0');
-  const w = g.querySelector('.m5wedge'); if (w) w.style.setProperty('--deg', ((t % 60) * 6) + 'deg');
+  if (w) { w.style.setProperty('--from', '0deg'); w.style.setProperty('--deg', ((t % 60) * 6) + 'deg'); }
+  const i = g.querySelector('.m5inferred'); if (i) i.remove();
 }
 const prevAfterDraw2 = T.afterDraw;
 T.afterDraw = () => { if (prevAfterDraw2) prevAfterDraw2(); if (!mapOn()) { const g = document.getElementById('m5clk'); if (g) g.hidden = true; return; } globe(); clockTick(); if (!CLK.timer) CLK.timer = setInterval(clockTick, 1000); };
