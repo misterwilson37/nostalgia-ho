@@ -364,8 +364,9 @@ const designName505 = (G, p, type) => shipName505(G, p, type, false);
 // woman: a woman one time in two), then a place the clock's rand(0, count
 // - 1) in the list for that sex (FUN_10095ea0, FUN_10095d50: the
 // Preferences' names of past players of that sex first, then STR# 6280 men /
-// 6281 women, js/data.js; the remake keeps no past players and uses the
-// lists); both are drawn again while an earlier slot of the same sex has the
+// 6281 women, js/data.js; the remake keeps past players for the Palm rules,
+// rs.pastPlayers, and not yet for 5.0.5, whose adding routine is not
+// traced); both are drawn again while an earlier slot of the same sex has the
 // same name (FUN_10055760). The record goes to the server (0x190 bytes, the
 // names at +0x48, the sexes at +0x148), which puts computer k's name and sex
 // in the player records after the humans' (FUN_100b8770 @100b8948-100b89ac;
@@ -379,7 +380,9 @@ const RENAME_MEN = ['Peter', 'Joe', 'Timmer', 'Howard', 'Bob', 'Ed', 'Mark', 'Gu
 const RENAME_WOMEN = ['Christie', 'Suzy', 'Ann', 'Julia', 'Nancy', 'Xena', 'Athena', 'Heather', 'Caryl', 'Jennifer', 'Sabrina', 'Kathy', 'Claire', 'Kate', 'Jane', 'Alexis'];
 function computerIdentity505(G, k, nComp, humans) {
   if (k === 0) {
-    const men = DATA.maleNames, women = DATA.femaleNames, slots = [];
+    // (rs.pastPlayers, the Palm's: the past players kept in this browser, opts.pastPlayers, before the lists)
+    const past = (E.rules(G).pastPlayers && G.opts && G.opts.pastPlayers) || {};
+    const men = (past.men || []).concat(DATA.maleNames), women = (past.women || []).concat(DATA.femaleNames), slots = [];
     for (let i = 0; i < Math.max(8, nComp); i++) {
       let male, name;
       do {

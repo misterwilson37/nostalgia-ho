@@ -441,6 +441,14 @@ what was built:
   technology; 1003-1007 the new level's figures in ledFont (Palm OS font 6, the ROM's NFNT 10003) at (4, 32), red (winMask then
   winOverlay). The arguments are read back from the report's words (the remake keeps the words, not the numbers). Compared: 080's hat
   and place, 082's newspaper, 036's professor.
+- **Past players** (FUN_0002bf90, FUN_0002d4ce): at End Turn in 2000 every player's name not yet among the past players of that sex
+  nor in tSTL 6280 / 6281 (letter case aside, FUN_0002a4b4) is kept ("ho5.past.palm" in this browser), and a new game's computers
+  draw from those first, then the lists (rs.pastPlayers, opts.pastPlayers, computerIdentity505).
+- **Zoom In / Out** (FUN_00035cca): one whole zoom at a time (3 -> 4, 5, 6; 6 -> 7 ... 12, and back), a frame each, then the view as
+  before. The in-between frames keep the map's centre: LIKELY (the map object's SetZoom is not read).
+- **Dragging a fleet** (FUN_0003cffa): the planned path's legs as 1-pixel lines, white, red when the path is out of reach (LIKELY the
+  meaning of +0x3a), each leg's distance labelled as the orders' are; with no star under the pen, a white line to the pen (LIKELY).
+  The page's yellow line and its "away · turns" label are gone on the Palm screen.
 - **Something interesting** (FUN_0002d68a): after a turn with report 1075, 1076, 1077, 1078, 1106, 1107 or 1129, Auto Play stops, and
   with Jump To History off Talt 2600 (OK, Show: the History).
 

@@ -453,6 +453,10 @@ const rs = Object.assign(base, {
   // +0x210, 50 and 50 at first, FUN_0002b274; tFRM 1700 labels "Friendly" at
   // the first's left and "Dig in" at the second's right)
   autoPlayRange: { aggr: [0, 100], where: 'autoplay', digRight: true },
+  // past players (FUN_0002bf90, FUN_0002d4ce): at End Turn in 2000 every player's name not yet among the past players of that sex nor
+  // in tSTL 6280 / 6281 (letter case aside, FUN_0002a4b4) is kept in the Preferences (+0x2fc / +0x310), and a new game's computers
+  // draw from those first, then the lists (js/skins/classic/ui.js keepPastPlayers, opts.pastPlayers; computerIdentity505)
+  pastPlayers: true,
   // the Radical Research form (tFRM 3000): its title, the programs (tSTL 6260,
   // 5.0.5's names) beside their pictures (Tbmp 8010, 8011 picked), "Don't
   // Cancel Any Programs" and OK; no line of words above them

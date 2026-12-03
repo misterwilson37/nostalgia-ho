@@ -2889,6 +2889,7 @@ window.addEventListener('unhandledrejection', (ev) => { if (autoplayRefused(ev.r
 // turn throws, so a turn is never half played
 // (T.beforeTurn(G): a skin notes what it needs as the turn is played)
 function playTurn(where, before) {
+  keepPastPlayers();
   try { if (T.beforeTurn) T.beforeTurn(G); } catch (e) { /* a skin's note never stops a turn */ }
   // T.busy(on): a skin's busy pointer while the turn runs (the Amiga's W A I T)
   if (T.busy) try { T.busy(true); } catch (e) { /* (a skin's pointer never stops a turn) */ }
@@ -4645,6 +4646,21 @@ function keepName(kind, name, type) {
   if (G.online) return;
   G.opts.namesKept = G.opts.namesKept || {};
   HO.namesFileAdd(rs, G.opts.namesKept, kind, name, type);
+}
+// The past players (rs.pastPlayers, the Palm's Preferences +0x2fc / +0x310): kept in this browser for the version ("ho5.past.<rules>")
+// at End Turn in 2000, passed to later games (opts.pastPlayers), where the computers draw from them first
+const pastKey = (id) => 'ho5.past.' + id;
+function pastPlayersOf(id) { try { const v = JSON.parse(localStorage.getItem(pastKey(id)) || '{}'); return v && typeof v === 'object' && !Array.isArray(v) ? v : {}; } catch (e) { return {}; } }
+const pastOpt = (id) => { const rs = HO.RULESETS[id]; if (!rs || !rs.pastPlayers) return {}; const k = pastPlayersOf(id); return (k.men && k.men.length) || (k.women && k.women.length) ? { pastPlayers: k } : {}; };
+function keepPastPlayers() {
+  if (!G || G.online || !HO.rules(G).pastPlayers || G.year !== 2000) return;
+  const id = G.rules, k = pastPlayersOf(id), up = (x) => String(x).toUpperCase();
+  for (const p of G.players) {
+    if (!p || !p.name) continue;
+    const kind = p.female ? 'women' : 'men', own = kind === 'women' ? HO.DATA.femaleNames : HO.DATA.maleNames, L = (k[kind] = k[kind] || []);
+    if (!L.concat(own).some(n => up(n) === up(p.name))) L.push(p.name);
+  }
+  try { localStorage.setItem(pastKey(id), JSON.stringify(k)); } catch (e) {}
 }
 // ----- shared names (js/cloud.js, names/{pool}/{kind}) -----
 // The pool is the version ('1.2' … '5': its editions share one), the remake's
@@ -6844,7 +6860,7 @@ function newGameDialog() {
     const snd = sounds.value(); localStorage.setItem('ho5.sounds', snd || '');
     const lang = !langRow.hidden && d.lang ? d.lang : null;
     // hints: the creator's "Give helpful game play hints" preference, which 5.0.5 and the Palm game read for the first messages (rs.welcome)
-    const common = { modern: !!d.modern, ...(patch ? { patch: true } : {}), ...(hoedown ? { hoedown: true } : {}), ...(hoedownAll ? { hoedownAll: true } : {}), ...(snd ? { sounds: snd } : {}), ...(lang ? { lang } : {}), hints: !!Prefs.hints, humans, seed: (Math.random() * 2 ** 31) | 0, name: d.name || 'You', galaxy: d.galaxy || 'Milky Way', female: d.female === '1', computers: +d.computers, start: d.start, rules: d.rules, alliances: !!d.alliances, luck: !!d.luck, novas: !!d.novas, ...keptStarsOpt(d.rules), ...keptNamesOpt(d.rules),
+    const common = { modern: !!d.modern, ...(patch ? { patch: true } : {}), ...(hoedown ? { hoedown: true } : {}), ...(hoedownAll ? { hoedownAll: true } : {}), ...(snd ? { sounds: snd } : {}), ...(lang ? { lang } : {}), hints: !!Prefs.hints, humans, seed: (Math.random() * 2 ** 31) | 0, name: d.name || 'You', galaxy: d.galaxy || 'Milky Way', female: d.female === '1', computers: +d.computers, start: d.start, rules: d.rules, alliances: !!d.alliances, luck: !!d.luck, novas: !!d.novas, ...keptStarsOpt(d.rules), ...keptNamesOpt(d.rules), ...pastOpt(d.rules),
       ...(+d.timelimit > 0 && !tlRow.hidden ? { timeLimit: +d.timelimit } : {}), ...(d.autoend && !autoEndBox.hidden ? { autoEnd: true } : {}) };
     const k = kindOf(d.rules);
     if (k === 'original') {

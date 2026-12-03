@@ -1976,7 +1976,24 @@ function reviewBattle(a, G, UI) {
 const palmAlertMsg = (msg) => { const a = API(); a.alertOver([msg]); };
 function buildShips(a, G, UI) { const sid = UI.sel; if (sid == null) return palmAlert(1400) || palmAlertMsg(TL('You have not selected a planet.')); if (G.stars[sid].owner !== a.ME) return palmAlert(1300, [G.stars[sid].name]) || palmAlertMsg(TL("You don't own ^1!").replace('^1', G.stars[sid].name)); a.openBuild(sid); }
 function groupFleets(a, G, UI) { const sid = UI.sel; if (sid == null) return palmAlert(1400) || palmAlertMsg(TL('You have not selected a planet.')); if (!fleetsHere(G, a.ME, sid, false).length) return palmAlert(1500, [G.stars[sid].name]) || palmAlertMsg(TL("You don't have any fleets at ^1!").replace('^1', G.stars[sid].name)); a.openOrganize(sid); }
-function zoomStep(dir) { const a = API(); if (!a || !a.G) return; const m = a.map(); a.zoomAt(m.w / 2, m.h / 2, dir > 0 ? 2 : 0.5); }
+// (FUN_00035cca: Zoom In / Out goes 3 -> 6 -> 12 or back one whole zoom at a time, each drawn offscreen and copied to the screen,
+// 0x35d26-0x35d94, then the form redrawn; here a frame each. The in-between frames keep the map's centre: LIKELY, the map object's
+// SetZoom, vtable +0x10, is not read; the last is the page's own zoom, as before)
+let zoomAnim = 0;
+function zoomStep(dir) {
+  const a = API(); if (!a || !a.G) return; const m = a.map(), v = a.UI.view, px = m.w / 2, py = m.h / 2;
+  if (zoomAnim) { cancelAnimationFrame(zoomAnim); zoomAnim = 0; }
+  const z0 = zoomOf(v), z1 = dir > 0 ? (z0 === 3 ? 6 : z0 === 6 ? 12 : z0) : (z0 === 6 ? 3 : z0 === 12 ? 6 : z0);
+  if (z1 === z0) return a.zoomAt(px, py, dir > 0 ? 2 : 0.5);
+  const v0 = { s: v.s, ox: v.ox, oy: v.oy }, wx = (px - v.ox) / v.s, wy = (py - v.oy) / v.s, d = dir > 0 ? 1 : -1;
+  let z = z0;
+  const tick = () => {
+    z += d; zoomAnim = 0;
+    if (z === z1) { Object.assign(v, v0); a.zoomAt(px, py, dir > 0 ? 2 : 0.5); return; }
+    v.s = 2 * z; v.ox = px - wx * v.s; v.oy = py - wy * v.s; a.draw(); zoomAnim = requestAnimationFrame(tick);
+  };
+  zoomAnim = requestAnimationFrame(tick);
+}
 // a star picked from another form (Go See FUN_00040232, Find A Star FUN_000705ca, List All FUN_0007278a, the $ form's colony
 // FUN_00049496): selected and centred at the view's zoom, or at 12 (the closest, with the names) when Enable Auto-Zoom (3211, prefs
 // +0x36d) is on
@@ -2213,13 +2230,27 @@ function palmRoutes(cx, o) {
       if (sel) labels.push({ d: String(Math.round(dist)), mx: Math.trunc((x1 + x2) / 2), my: Math.trunc((y1 + y2) / 2), dx: x2 - x1, dy: y2 - y1 });
     });
   }
-  for (const l of labels) {
-    const w = width(l.d, true); let tx = Math.trunc(l.dx * l.dy >= 0 ? l.mx + 5 : l.mx - 5 - w), ty = Math.trunc(l.my - 5); // (FUN_0003cad2, 0x3cb7c-0x3cb92)
-    if (tx > 143) tx = 138; if (ty >= 135) ty = 134;
-    cx.fillStyle = css(BLACK); for (let j = 0; j < 15; j++) { const n = j < 4 ? [3, 2, 1, 1][j] : j > 10 ? [1, 1, 2, 3][j - 11] : 0; cx.fillRect(tx - 2 + n, ty - 2 + j, w + 4 - 2 * n, 1); }
-    cxText(cx, l.d, tx, ty, WHITE, true);
-  }
+  for (const l of labels) routeLabel(cx, l);
 }
+function routeLabel(cx, l) {
+  const w = width(l.d, true); let tx = Math.trunc(l.dx * l.dy >= 0 ? l.mx + 5 : l.mx - 5 - w), ty = Math.trunc(l.my - 5); // (FUN_0003cad2, 0x3cb7c-0x3cb92)
+  if (tx > 143) tx = 138; if (ty >= 135) ty = 134;
+  cx.fillStyle = css(BLACK); for (let j = 0; j < 15; j++) { const n = j < 4 ? [3, 2, 1, 1][j] : j > 10 ? [1, 1, 2, 3][j - 11] : 0; cx.fillRect(tx - 2 + n, ty - 2 + j, w + 4 - 2 * n, 1); }
+  cxText(cx, l.d, tx, ty, WHITE, true);
+}
+// The route while a fleet is dragged (FUN_0003cffa, from FUN_00034d08): each leg of the planned path a 1-pixel line star to star, in
+// entry 5 (white) or, when the path's +0x3a is 0, entry 4 (red: LIKELY the out-of-reach case), each leg's distance labelled as the
+// orders' are (FUN_0003cad2). With no star under the pen, a line to the pen (LIKELY). The ends' clamps inside the map are not drawn
+// (the canvas's own edge clips).
+const prevDragRoute = T.dragRoute;
+T.dragRoute = (cx, d) => {
+  if (!ON()) return prevDragRoute ? prevDragRoute(cx, d) : false;
+  const col = d.ok || !d.star ? entry(5) : entry(4);
+  const pts = d.legs && d.legs.length > 1 ? d.legs : [{ x: d.x1, y: d.y1 }, { x: d.x2, y: d.y2, dist: d.dist }];
+  for (let i = 1; i < pts.length; i++) palmLine(cx, pts[i - 1].x, pts[i - 1].y, pts[i].x, pts[i].y, col);
+  if (d.star) for (let i = 1; i < pts.length; i++) if (pts[i].dist != null) routeLabel(cx, { d: String(pts[i].dist), mx: Math.trunc((pts[i - 1].x + pts[i].x) / 2), my: Math.trunc((pts[i - 1].y + pts[i].y) / 2), dx: pts[i].x - pts[i - 1].x, dy: pts[i].y - pts[i - 1].y });
+  return true;
+};
 const prevFleetPaths = T.fleetPaths, prevRoutes = T.routes, prevTransit = T.transitDots;
 T.fleetPaths = (cx, o) => (ON() ? palmRoutes(cx, o) : prevFleetPaths && prevFleetPaths(cx, o));
 Object.defineProperty(T, 'routes', { configurable: true, get: () => (ON() ? false : prevRoutes) });
