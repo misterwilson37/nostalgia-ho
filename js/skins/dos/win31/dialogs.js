@@ -844,7 +844,7 @@ D.skills = function (under, done) {
 // hands it to the skin, T.nameStarLayout). From the template (the System font's units, as the window is not one the program sizes; NOT CAPTURED: reaching it needs a
 // won game): the words (static #0, wrapped: the sentence, the rule and the hint, as the DOS program's NameStarBox has them), picture 3500 (the DOS skin's d3500,
 // 74 x 74, the size of control 999's black frame) in it, "New Star Name:", the field (100, at most 7 letters), OK; no Cancel (OK with the field blank names no
-// star). A taken name brings the program's alert (the DOS look's alert box).
+// star). A taken name brings the program's alert (the DOS look's alert box), 3340 with the name (1070:1f92-1fb5).
 W.nameStar = function (f, o) {
   const a = root.HOAPI, T = root.HOTHEME, NS = o.NS, img = a.IMG['dos:d3500'];
   const decline = f.querySelector('button[type=button]');
@@ -861,6 +861,12 @@ W.nameStar = function (f, o) {
   if (!dlg) return false;
   const ed = dlg.get('100');
   if (ed) { o.inp.className = ed.className; o.inp.style.cssText = ed.style.cssText; o.inp.dataset.w31 = '100'; o.inp.maxLength = NS.max || 7; o.inp.setAttribute('spellcheck', 'false'); ed.replaceWith(o.inp); }
+  // (OK is dimmed on opening and while the field holds 1 to 3 letters, the program's WM_INITDIALOG and EN_CHANGE (1070:1d03, 1df8-1e2a): blank (no star) or 4 and up
+  // let it go; Enter with 1 to 3 letters does nothing. Enter on the blank field as the window opens declines, as before: whether Windows sent IDOK to a dimmed default
+  // button there was not read)
+  const okB = dlg.get('1'), short = () => { const n = o.inp.value.length; return n > 0 && n <= 3; };
+  if (okB) { okB.disabled = true; o.inp.addEventListener('input', () => { okB.disabled = short(); }); }
+  f.addEventListener('submit', (e) => { if (short()) { e.preventDefault(); e.stopImmediatePropagation(); } }, true); // (blank: the decline above)
   o.err.style.display = 'none';
   f.innerHTML = ''; f.className = 'w31-namestar'; f.append(dlg.el, o.err);
   setTimeout(() => W.placeAt(dlg, [32, 74]), 0); // (the frame's corner at 32, 74 in the 640 x 480 screen, as captured)
