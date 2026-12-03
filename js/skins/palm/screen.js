@@ -578,10 +578,16 @@ function closeCreation() { CR.f = null; CR.open = null; formRole(null); de.class
 const ALERT_ICON = { information: 10004, confirmation: 10005, warning: 10006, error: 10007 };
 function palmAlert(id, args, done) {
   const A0 = window.PALMFORMS && window.PALMFORMS.alerts[id]; if (!A0 || !ON()) return false;
+  if (PS.alert) { (PS.queue = PS.queue || []).push([id, args, done]); return true; } // (one at a time, as FrmCustomAlert's: the next once this one closes)
   let msg = TL(A0.message); (args || []).forEach((v, i) => { msg = msg.split('^' + (i + 1)).join(v); }); msg = msg.replace(/\^\d/g, '');
   PS.alert = { title: TL(A0.title), type: A0.type, lines: wrapWords(msg, 120, true), buttons: A0.buttons.map(TL), done };
   de.classList.add('palmalert'); paint(); return true;
 }
+// the page's own questions and notes as the Palm's (CMiscUtilsPalm: FUN_0002c474 / FUN_0002c4e0 Talt 2400, OK / Cancel, the question
+// as ^1; FUN_0002c438 / FUN_0002c4b0 Talt 2300, OK). A question with its own button words (the page's) keeps the page's box.
+const prevConfirm = T.confirm, prevAlertBox = T.alertBox;
+T.confirm = (text, yes, labels) => (ON() && !labels ? palmAlert(2400, [text], (b) => { if (b === 0) yes(); }) : prevConfirm ? prevConfirm(text, yes, labels) : false);
+T.alertBox = (paras, lang) => (ON() && palmAlert(2300, [paras.join(' ')]) ? { remove() {}, isConnected: false } : prevAlertBox ? prevAlertBox(paras, lang) : null);
 function alertGeom() {
   const A = PS.alert, h = 49 + 11 * A.lines.length, top = PS.H - h; let x = 7;
   const bs = A.buttons.map(t => { const w = Math.max(36, width(t) + 6), b = { t, x, w }; x += w + 6; return b; });
@@ -593,6 +599,13 @@ function modalFrame(top, W, H) {
   fill(2, top, W - 4, 1, PUSHED); fill(1, top + 1, W - 2, 1, PUSHED); fill(0, top + 2, W, 12, PUSHED);
   fill(2, top + 14, W - 4, H - top - 16, WHITE); fill(0, top + 14, 2, H - top - 16, PUSHED); fill(W - 2, top + 14, 2, H - top - 16, PUSHED);
   fill(0, H - 3, 3, 1, PUSHED); fill(W - 3, H - 3, 3, 1, PUSHED); fill(1, H - 2, W - 2, 1, PUSHED); fill(2, H - 1, W - 4, 1, PUSHED);
+}
+// a modal form with no title (the splash 1100, Armageddon 3300; both modal in their tFRM attributes): Palm OS's dialog frame alone,
+// 2 pixels just outside the form's bounds (#330099, the corners as modalFrame's foot), so a full-screen one's is off the screen
+function bareFrame(x, y, w, h) {
+  fill(x + 2, y - 2, w - 4, 1, PUSHED); fill(x + 1, y - 1, w - 2, 1, PUSHED); fill(x - 2, y, 2, h, PUSHED); fill(x + w, y, 2, h, PUSHED);
+  fill(x - 2, y, 3, 1, PUSHED); fill(x + w - 1, y, 3, 1, PUSHED); fill(x - 2, y + h - 1, 3, 1, PUSHED); fill(x + w - 1, y + h - 1, 3, 1, PUSHED);
+  fill(x + 1, y + h, w - 2, 1, PUSHED); fill(x + 2, y + h + 1, w - 4, 1, PUSHED);
 }
 function drawAlert() {
   const A = PS.alert; if (!A) return;
@@ -634,7 +647,7 @@ function tipsTap(A, x, y) {
   if (x >= 140 && x < 153 && y >= 139 && y < 147) { A.top = Math.max(0, A.top - step); paint(); }
   else if (x >= 140 && x < 153 && y >= 147 && y < 155) { A.top = Math.min(last, A.top + step); paint(); }
 }
-function closeAlert(b) { const A = PS.alert; PS.alert = null; de.classList.remove('palmalert'); paint(); if (A && A.done) A.done(b); }
+function closeAlert(b) { const A = PS.alert; PS.alert = null; de.classList.remove('palmalert'); paint(); if (A && A.done) A.done(b); const q = PS.queue && PS.queue.shift(); if (q) palmAlert(...q); }
 function alertTap(x, y) {
   const A = PS.alert; if (!A) return;
   if (A.tips) return tipsTap(A, x, y);
@@ -1268,8 +1281,9 @@ function pdPaint() {
   const D = PD.def, F = pdF(), ox = F.frame[0], oy = F.frame[1], top = oy - 2;
   palmInferred(D.inferred, top);
   if (!PD.overlay) fill(0, 0, PS.W, PS.H, WHITE);
-  modalFrame(top, 160, 160);
-  const t = D.title ? D.title() : TL((F.objects.find(o => o.type === 'title') || {}).text || ''); text(t, Math.ceil((160 - width(t, true)) / 2), top + 2, WHITE, true);
+  const titled = D.title || F.objects.some(o => o.type === 'title');
+  if (titled) { modalFrame(top, 160, 160); const t = D.title ? D.title() : TL((F.objects.find(o => o.type === 'title') || {}).text || ''); text(t, Math.ceil((160 - width(t, true)) / 2), top + 2, WHITE, true); }
+  else bareFrame(ox, oy, F.frame[2], F.frame[3]);
   for (const o of F.objects) {
     if (!o.frame || o.type === 'title' || pdHidden(o)) continue;
     const x = o.frame[0] + ox, y = o.frame[1] + oy, own = D.draw && D.draw(o, x, y); if (own) continue;
@@ -1340,7 +1354,7 @@ function pdOpen(D) {
     de.classList.add('palmpdtyping'); setTimeout(() => { if (PD.on && PD.inp) { PD.inp.focus(); paint(); } }, 30);
   }
   de.classList.add('palmform'); if (!PD.overlay) { PS.prevForm = PS.form; PS.form = 'pd'; }
-  formRole(D.title ? D.title() : TL((F.objects.find(o => o.type === 'title') || {}).text || '')); layoutButtons(); paint();
+  formRole(D.title ? D.title() : TL((F.objects.find(o => o.type === 'title') || {}).text || D.name || '')); layoutButtons(); paint(); // (D.name: a form with no title's name for screen readers)
   return true;
 }
 function pdClose() {
@@ -1392,8 +1406,7 @@ const radCards = () => { const a = API(), RH = window.HO.rules(a.G).radicalHand;
 // window after it (its then) is this form's own field, so it isn't opened.
 function congratsCool() {
   const H = PD.def.helpers, n = (PD.inp ? PD.inp.value : '').trim();
-  if (n && n.length >= 12) return palmAlertMsg(TL("That star's name is too long!"));
-  if (n && H.taken(n)) return palmAlertMsg(TL(H.NS.taken).replace('%s', n));
+  if (n && H.taken(n)) return palmAlert(2300, [window.HO.say(API().G, window.HO.DATA.alerts[9])]) || palmAlertMsg(TL(H.NS.taken).replace('%s', n)); // (FUN_00075c40: Talt 2300, tSTL 6004.9)
   if (n) H.keep(n); pdClose();
 }
 // Enemies and Allies (tFRM 3100; captures 087-090; 0x7606e-0x778ba): a block of 37 a player, 3 to a page (the scroll bar 3101), the
@@ -1528,10 +1541,10 @@ const PDF = {
     text: (id) => { const R = window.HO.DATA.ranks[PD.def.rank] || []; return id === 2906 ? TL(R[0] || '') : id === 2907 ? (R[2] ? TL('You have earned the ability to %s.').replace('%s', TL(R[2])) : '') : null; },
     press: (id) => { if (id === 2902) congratsCool(); else if (id === 2908) pdClose(); }, cancel: () => () => {}, close: [2908] },
   radical: { form: 3000, open: () => 'own', init: () => { PD.st.pick = 3005; },
-    push: (id) => PD.st.pick === id, toggle: (id) => { if (PD.st.pick !== id) { PD.st.pick = id; const S = API().Sound; if (S) S.play(7001); } },
+    push: (id) => PD.st.pick === id, toggle: (id) => { PD.st.pick = id; }, // (Palm OS's push button: silent, FUN_00075ff0)
     text: (id) => { const k = RAD_SLOTS.findIndex(sl => sl[1] === id); if (k < 0) return null; const c = radCards()[k]; return c ? window.HO.say(API().G, c.text) : ''; },
     press: (id) => { if (id !== 3010) return; const a = API(), RH = window.HO.rules(a.G).radicalHand, k = RAD_SLOTS.findIndex(sl => sl[0] === PD.st.pick), c = k >= 0 && radCards()[k];
-      if (c) { RH.discard(a.G, a.G.players[a.ME], c.id); a.save(); if (a.Sound) a.Sound.play(7002); } pdClose(); },
+      if (c) { RH.discard(a.G, a.G.players[a.ME], c.id); a.save(); } pdClose(); },
     cancel: () => () => {}, close: [3010] },
   types: { form: 2400, open: () => 'own', init: () => { PD.st.top = 0; },
     draw: (o, x, y) => { if (o.id !== 2401) return false; const R = scrapRows(API()), V = 7, top = PD.st.top = Math.max(0, Math.min(PD.st.top, R.length - V));
@@ -1560,7 +1573,34 @@ const PDF = {
   // Dip Into Savings (tFRM 2000; capture 099): the slider (0-30%) is the page's 5.0.5 window's (rs.dipMax), Cancel, OK
   dip: { form: 2000, open: (a) => a.classic('dip', a.openDip), ctl: (id) => (id === 2001 ? pdQ('input[name=dip]') : id === 2008 ? pdBtn(0) : id === 2007 ? pdBtn(1) : null), cancel: () => pdBtn(0), close: [2008] },
   // Surrender (tFRM 2700, at the foot): "Who would you like to surrender to?", the popup (the page's list: the players, "No One"), OK, Cancel
-  surrender: { form: 2700, inferred: 'palm-surrender', open: (a) => a.classic('surrender', a.openSurrender), ctl: (id) => (id === 2702 ? pdQ('select[name=to]') : id === 2705 ? pdBtn(0) : id === 2704 ? pdBtn(1) : null), cancel: () => pdBtn(0), close: [2705] },
+  // (FUN_00075042 / FUN_000750be: Cancel only closes; OK from no one to someone asks Talt 2400 with tSTL 6004.1, Cancel keeping it; from
+  // someone to No One tells Talt 2300 with 6004.2; to someone else, stored)
+  surrender: { form: 2700, inferred: 'palm-surrender', open: (a) => a.classic('surrender', a.openSurrender), ctl: (id) => (id === 2702 ? pdQ('select[name=to]') : null),
+    press: (id) => { if (id === 2705) return pdClose(); if (id !== 2704) return; const a = API(), G = a.G, H = window.HO, cur = G.players[a.ME].surrenderTo, sel = pdQ('select[name=to]'), to = sel ? +sel.value : -1;
+      const set = (v) => { H.surrender(G, a.ME, v); a.save(); a.renderPanel(); }, none = cur == null || cur === -1;
+      if (none && to >= 0) palmAlert(2400, [H.say(G, H.DATA.alerts[1])], (b) => { if (b === 0) set(to); pdClose(); });
+      else if (!none && to < 0) { set(null); palmAlert(2300, [H.say(G, H.DATA.alerts[2])], () => pdClose()); }
+      else { if (to >= 0 && to !== cur) set(to); pdClose(); } },
+    cancel: () => () => {}, close: [2705] },
+  // Armageddon (tFRM 3300; FUN_00071acc, FUN_00071bc0, FUN_00071cd6): the words (tSTL 1001.78) in field 3303, the picture 9401 (on) or
+  // 9402 (off) at (1, 50), swapped at once by On / Off (push buttons 3304 / 3305, group 7); OK: turning it on asks Talt 2400 with tSTL
+  // 6004.3 (Cancel keeps it off), turning it off tells Talt 2300 with 6004.4; then the Galaxy. Cancel changes nothing.
+  armageddon: { form: 3300, name: 'Armageddon', inferred: 'palm-armageddon', open: () => 'own', init: () => { const a = API(); PD.st.on = !!a.G.players[a.ME].armageddon; },
+    text: (id) => (id === 3303 ? TL('Here is your armageddon device. If you turn it on, a cataclysm of unprecedented proportions will lay waste to half the galaxy...') : null),
+    bitmap: (o) => o.bitmap === (PD.st.on ? 9401 : 9402), push: (id) => (id === 3304 ? PD.st.on : !PD.st.on), toggle: (id) => { PD.st.on = id === 3304; },
+    press: (id) => { if (id === 3309) return pdClose(); if (id !== 3302) return; const a = API(), G = a.G, H = window.HO, was = !!G.players[a.ME].armageddon, set = (v) => { H.setArmageddon(G, a.ME, v); a.save(); a.renderPanel(); };
+      if (PD.st.on && !was) palmAlert(2400, [H.say(G, H.DATA.alerts[3])], (b) => { if (b === 0) set(true); pdClose(); });
+      else if (!PD.st.on && was) { set(false); palmAlert(2300, [H.say(G, H.DATA.alerts[4])], () => pdClose()); }
+      else pdClose(); },
+    cancel: () => () => {}, close: [3309] },
+  // About / the splash (tFRM 1100; FUN_0007a482, FUN_0007a7b2, FUN_0007a8ae): Tbmp 1007 at (4, 0); the version (tver 1000, "1.0.4")
+  // bold at (5, 100); "© 2003 Delta Tao" and "© 2003 Mobilefreon"; OK once the saved game is loaded (at once here), back to the form
+  // it came from. Not shown: field 1103's "This copy is registered to %s" (the Palm's registration name; the remake has none) and
+  // Register (demo only); the start-up's " Loading saved game…" line (tSTL 1001.74: the remake loads at once).
+  about: { form: 1100, name: 'About Spaceward Ho!', inferred: 'palm-about', open: () => 'own', hide: (id) => id === 1104,
+    bitmap: (o) => o.bitmap === 1007, text: (id) => (id === 1102 || id === 1103 ? '' : null),
+    paint: (ox, oy) => text('1.0.4', ox + 5, oy + 100, BLACK, true),
+    press: (id) => { if (id === 1105) pdClose(); }, cancel: () => () => {}, close: [1105] },
   // Send Message (tFRM 2600, at the foot): To Whom, Say What ("Thank You", "Sorry", "%$*^&%!!"), Cancel, OK (rs.cannedChat)
   chat: { form: 2600, inferred: 'palm-send-message', open: (a) => a.classic('chat', a.openChat), ctl: (id) => (id === 2602 ? pdQ('select[name=to]') : id === 2604 ? pdQ('select[name=say]') : id === 2608 ? pdBtn(0) : id === 2607 ? pdBtn(1) : null), cancel: () => pdBtn(0), close: [2608] },
   // Give Money/Metal (tFRM 2500; captures 100, 101): Recipient, the two sliders (rs.giveWindow 'palm': 1000 steps), each one's
@@ -1864,7 +1904,7 @@ const dismantleLabel = () => { const a = API(), f = a && a.G && a.curFleet && a.
 const evacuateLabel = () => { const a = API(), sid = a && a.G ? a.UI.sel : null; return sid != null && a.evacuateLabel ? a.evacuateLabel(sid, TL('Evacuate Planet')) : TL('Evacuate Planet'); };
 // [label, action, feature, checked, ghosted, key]
 T.menuLayout = {
-  Game: [[tl('About Spaceward Ho!…'), () => API().openAbout()], '-',
+  Game: [[tl('About Spaceward Ho!…'), () => pdOpen(PDF.about)], '-',
     [tl('New Game…'), () => { const a = API(); if (a.G && !a.G.over) { if (!palmAlert(2100, [], (b) => { if (b === 0) a.newGameDialog(); })) a.confirmBox(TL('Starting a new game will replace the current game. Are you sure?'), () => a.newGameDialog()); } else a.newGameDialog(); }, null, null, null, 'N'], '-',
     [tl('End Turn'), cmd((a) => a.doEndTurn()), null, null, null, 'T'], '-',
     [tl('Enemies and Allies…'), cmd((a) => a.openPlayers())], [tl('Rank History…'), () => pdOpen(PDF.ranks)], [tl('Preferences…'), cmd(() => openPalmPrefs())]],
@@ -1876,7 +1916,7 @@ T.menuLayout = {
     [tl('Dip Into Savings…'), cmd((a) => a.openDip())], '-',
     [tl('Give Money/Metal To…'), cmd((a) => a.openGive())], [tl('Send Msg To…'), cmd((a) => a.openChat())], [tl('Surrender To…'), cmd((a) => a.openSurrender())], '-',
     [tl('AutoPlay…'), cmd(() => openPalmAutoPlay()), null, null, null, 'A'], [tl('Play One Turn For Me'), cmd((a) => a.playOneTurn()), null, null, null, 'U'], '-',
-    [tl('Armageddon…'), cmd((a) => a.toggleArmageddon())]],
+    [tl('Armageddon…'), cmd(() => pdOpen(PDF.armageddon))]],
   Map: [[tl('Zoom In'), () => zoomStep(1), null, null, null, '+'], [tl('Zoom Out'), () => zoomStep(-1), null, null, null, '-'], '-',
     [tl('Center On Star'), cmd(centerOnStar), null, null, null, 'C'], '-', [tl('Find A Star…'), cmd(() => findStar()), null, null, null, 'F']],
 };
@@ -1959,12 +1999,17 @@ const prevBattleWindow = T.battleWindow;
 const palmBattleWindow = (b, k) => openPalmBattle(b, k);
 Object.defineProperty(T, 'battleWindow', { configurable: true, get: () => (ON() && API() && API().G ? palmBattleWindow : prevBattleWindow) });
 Object.defineProperty(T, 'battleWindowAlways', { configurable: true, get: () => ON() });
-T.window = (name, ...args) => (['dip', 'give', 'chat', 'surrender'].includes(name) && ON() && API() && API().G && !PD.on ? (pdOpen(PDF[name]), true) /* (the page's own call ran inside: shown, or its toast) */ : (name === 'fleets' || name === 'stars') && ON() && API() && API().G ? pdOpen(Object.assign({}, PDF.list, { mode: name })) : name === 'players' && ON() && API() && API().G && window.HO.feature(API().G, 'alliances') ? pdOpen(PDF.players) : name === 'rank' && ON() && API() && API().G && args[2] && args[2].NS && args[2].NS.when === 'rank' ? pdOpen(Object.assign({}, PDF.congrats, { rank: args[0], helpers: args[2] })) : name === 'radical' && ON() && API() && API().G ? pdOpen(PDF.radical) : name === 'types' && ON() && API() && API().G && window.HO.rules(API().G).flagScrapDesign ? pdOpen(PDF.types) : name === 'build' && ON() && API() && API().G ? openPalmBuild(args[0]) : name === 'group' && ON() && API() && API().G && window.HO.rules(API().G).pileMove ? openPalmOrganize(args[0]) : prevWindow ? prevWindow(name, ...args) : false);
+T.window = (name, ...args) => (name === 'armageddon' && ON() && API() && API().G && !PD.on ? pdOpen(PDF.armageddon) : ['dip', 'give', 'chat', 'surrender'].includes(name) && ON() && API() && API().G && !PD.on ? (pdOpen(PDF[name]), true) /* (the page's own call ran inside: shown, or its toast) */ : (name === 'fleets' || name === 'stars') && ON() && API() && API().G ? pdOpen(Object.assign({}, PDF.list, { mode: name })) : name === 'players' && ON() && API() && API().G && window.HO.feature(API().G, 'alliances') ? pdOpen(PDF.players) : name === 'rank' && ON() && API() && API().G && args[2] && args[2].NS && args[2].NS.when === 'rank' ? pdOpen(Object.assign({}, PDF.congrats, { rank: args[0], helpers: args[2] })) : name === 'radical' && ON() && API() && API().G ? pdOpen(PDF.radical) : name === 'types' && ON() && API() && API().G && window.HO.rules(API().G).flagScrapDesign ? pdOpen(PDF.types) : name === 'build' && ON() && API() && API().G ? openPalmBuild(args[0]) : name === 'group' && ON() && API() && API().G && window.HO.rules(API().G).pileMove ? openPalmOrganize(args[0]) : prevWindow ? prevWindow(name, ...args) : false);
 const prevYouWon = T.youWonLayout;
 T.youWonLayout = (kind, Y, done) => (ON() && API() && API().G ? pdOpen(Object.assign({}, PDF.gameover, { kind, Y, after: done })) : prevYouWon ? prevYouWon(kind, Y, done) : false);
 // the New Game window: on the Palm screen, Creation over it (the page's window unseen behind)
 const prevNewGame = T.newGame;
-T.newGame = (f, ctx) => { if (prevNewGame) prevNewGame(f, ctx); if (ON()) openCreation(f); };
+T.newGame = (f, ctx) => { if (prevNewGame) prevNewGame(f, ctx); if (ON() && !palmSplash(() => { if (f.isConnected && ON()) openCreation(f); })) openCreation(f); };
+// the start-up (FUN_0007a8ae): the splash, once a page load; its OK goes to the loaded game's Galaxy, or with no saved game to Creation
+let splashDone = false;
+function palmSplash(then) { if (splashDone || !ON() || PD.on) return false; splashDone = true; return pdOpen(Object.assign({}, PDF.about, { after: then || null })); }
+const prevLoaded = T.gameLoaded;
+T.gameLoaded = (resumed) => { if (prevLoaded) prevLoaded(resumed); if (!resumed) palmSplash(); };
 // The page's bar controls, unseen, over the $ form's drawn bars (so a drag is the page's, with the Palm's rules)
 const prevPanel = T.panel;
 T.panel = (panel, B) => {

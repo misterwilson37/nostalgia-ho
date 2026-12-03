@@ -6912,6 +6912,7 @@ function continueGame(resumed) {
     hideTitle(); UI.sel = G.players[ME].homeStar; UI.fitted = false; fit(); renderPanel(); draw();
     if (resumed !== true || !me().inbox.length) me().inbox = [{ text: `Welcome back. It’s the year ${G.year}.`, icon: 'm9024' }];
     showMessages();
+    if (T.gameLoaded) T.gameLoaded(resumed === true); // (a skin's start-up over the loaded game: the Palm's splash)
   });
 }
 // urgent (End Turn): the account's copy goes now, not within the minute

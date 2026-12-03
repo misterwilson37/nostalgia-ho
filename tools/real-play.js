@@ -187,6 +187,8 @@ async function playRun(browser, job, outDir, idx) {
   // the message cards and dialogs that come with a turn: clicked away like a person does
   const drain = async (what) => {
     for (let n = 0; n < 60; n++) {
+      // (the Palm's start-up splash, tFRM 1100: a person taps its OK)
+      if (await ev(() => !!document.querySelector('.palmformhit .palmformclose[aria-label="OK"]') && document.documentElement.classList.contains('palmform'))) { await press('.palmformhit .palmformclose[aria-label="OK"]', { soft: true, what: 'the Palm splash OK', wait: 300 }); continue; }
       const card = await aim('.card:not(.end):not(.waiting):not(#routebar), #msg .mtext', { what: 'message card', soft: true });
       const ds = await dialogs();
       if (ds.length) {
@@ -230,7 +232,10 @@ async function playRun(browser, job, outDir, idx) {
     }
     await step('new-game', async () => {
       if (!await press('#tnew', { what: 'New game button' })) return;
-      const form = page.locator('form.newgame'); await form.waitFor({ state: 'attached', timeout: 6000 }); await sleep(250); await shot('new-game-form');
+      const form = page.locator('form.newgame'); await form.waitFor({ state: 'attached', timeout: 6000 }); await sleep(250);
+      // (the Palm's start-up splash, tFRM 1100, comes first: a person taps its OK, and Creation opens)
+      if (await ev(() => !!document.querySelector('.palmformhit .palmformclose[aria-label="OK"]'))) await press('.palmformhit .palmformclose[aria-label="OK"]', { soft: true, what: 'the Palm splash OK', wait: 400 });
+      await shot('new-game-form');
       const has = await ev((r) => !!document.querySelector(`form.newgame select[name=rules] option[value="${r}"]`), job.rules);
       if (!has) { fail(`the New game window has no ruleset "${job.rules}"`); return; }
       // (a person picks the ruleset from the list; a skin with its own New game window keeps this form as its model, hidden: set through it)

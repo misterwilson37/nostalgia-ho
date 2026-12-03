@@ -372,6 +372,27 @@ maxPlayers), so it is always offered there; the remake's hot seat (its own) does
 Game +0x3e is the number of computers (players are kept humans first). Not drawn: the New Game Wizard (tFRM 4000): the code opens it only in demo mode (prefs +0x32d, its Register
 hidden), so, as the demo boxes, not drawn.
 
+### 8. The display audit (Dec 2026)
+
+Every routine of the program that draws or builds text (audit/palm-5/tools/disp5p.py, in the private sources: 271 call a display
+trap, 39 more build text) was read against the remake, segment by segment; the rows are docs/display/palm5.json. What it found and
+what was built:
+
+- **Alerts.** The program's questions and notes are Palm alerts (CMiscUtilsPalm: FUN_0002c474 / FUN_0002c4e0 Talt 2400, OK / Cancel;
+  FUN_0002c438 / FUN_0002c4b0 Talt 2300, OK; the words tSTL 6004 or the caller's). The page's confirm box and alert box are now those
+  (T.confirm, T.alertBox); a question with the page's own button words keeps the page's box. Alerts come one at a time (a queue).
+- **Armageddon** (tFRM 3300; FUN_00071acc, FUN_00071bc0, FUN_00071cd6; no capture: the i): the words (tSTL 1001.78), the picture
+  9401 / 9402 swapped at once by On / Off, Cancel, OK; on: Talt 2400 with 6004.3 (Cancel keeps it off); off: Talt 2300 with 6004.4.
+- **The splash and About** (tFRM 1100; FUN_0007a482, FUN_0007a7b2, FUN_0007a8ae; no capture: the i): Tbmp 1007, the version (tver
+  1000, "1.0.4") bold at (5, 100), the two © labels, OK; once a page load at the start (OK to the loaded game, or to Creation), and
+  from Game > About. A modal form with no title draws only its frame, 2 pixels outside its bounds (bareFrame). Not shown: the
+  "registered to" line (the Palm's registration name; the remake has none), Register (demo only), and " Loading saved game…" (the
+  remake loads at once).
+- **Surrender** (FUN_00075042, FUN_000750be): Cancel only closes; OK from no one to someone asks Talt 2400 (6004.1), from someone
+  to No One tells Talt 2300 (6004.2).
+- **Congratulation's** name already kept: Talt 2300 with 6004.9 (FUN_00075c40); the page's length check is gone (the field takes 11).
+- **Radical Research** plays no sound (FUN_00075ff0: form 3000's code plays none).
+
 ## Next
 
 Every Palm form of the menus is drawn now (7f), and every gap traced (Dec 2026). The four LIKELY readings left (the Tips' scroll step, the routes' fuel and turns-left fields, Organize's list-arrow taps, the
