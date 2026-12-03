@@ -3153,21 +3153,31 @@ function starLine(cx, d) {
   if (d.ok) pts.push([w + 10, -L + 12 - w], [w + 12, -L + 10 - w], [0, -L], [-w - 12, -L + 10 - w], [-w - 10, -L + 12 - w]);
   pts.push([-w, -L + w], [-w, L - w]);
   if (d.ok && d.round) pts.push([-w - 10, L - 12 + w], [-w - 12, L - 10 + w], [0, L], [w + 12, L - 10 + w], [w + 10, L - 12 + w]);
-  cx.save();
-  cx.beginPath();
-  pts.forEach(([h, v], i) => { const X = mx + k * (h * nx - v * ux), Y = my + k * (h * ny - v * uy); if (i) cx.lineTo(X, Y); else cx.moveTo(X, Y); });
-  cx.closePath();
-  if (d.ok) cx.fillStyle = '#fff';
-  else { const p = document.createElement('canvas'); p.width = 2 * k; p.height = 2 * k; const q = p.getContext('2d'); q.fillStyle = '#fff'; q.fillRect(0, 0, k, k); q.fillRect(k, k, k, k); cx.fillStyle = cx.createPattern(p, 'repeat'); }
-  cx.fill();
-  if (d.turns != null) {
-    const t = String(V2 && d.dist != null ? d.dist : d.turns); // (the label is the leg's distance: Mac 2.0.1 captures, "Dist 5; Time 3" under a line marked 5)
-    cx.font = (9 * k) + 'px Geneva, Verdana, sans-serif'; cx.textAlign = 'left'; cx.textBaseline = 'alphabetic';
-    const tw = cx.measureText(t).width;
-    cx.fillStyle = '#000'; cx.fillRect(mx, my - 11 * k, tw + 4 * k, 11 * k);
-    cx.fillStyle = '#fff'; cx.fillText(t, mx + 3 * k, my - 2 * k);
+  // (a region is whole pixels: the shape is filled at the program's own pixel size, each pixel on or off, the grey one every other pixel, then
+  // laid on the map two of the page's to one of the program's with no smoothing; filled at the page's size the browser softened its edges)
+  const P = pts.map(([h, v]) => [(mx + k * (h * nx - v * ux)) / k, (my + k * (h * ny - v * uy)) / k]);
+  const t = d.turns != null ? String(V2 && d.dist != null ? d.dist : d.turns) : null; // (the label is the leg's distance: Mac 2.0.1 captures, "Dist 5; Time 3" under a line marked 5)
+  const X0 = Math.floor(Math.min(...P.map(p => p[0]))) - 1, Y0 = Math.floor(Math.min(my / k - 12, ...P.map(p => p[1]))) - 1;
+  const X1 = Math.ceil(Math.max(mx / k + 40, ...P.map(p => p[0]))) + 1, Y1 = Math.ceil(Math.max(...P.map(p => p[1]))) + 1;
+  const W = X1 - X0, Hh = Y1 - Y0, c = document.createElement('canvas'); c.width = W; c.height = Hh;
+  const q = c.getContext('2d');
+  q.fillStyle = '#fff'; q.beginPath(); P.forEach(([x, y], i) => (i ? q.lineTo(x - X0, y - Y0) : q.moveTo(x - X0, y - Y0))); q.closePath(); q.fill();
+  const img = q.getImageData(0, 0, W, Hh), px = img.data;
+  for (let y = 0; y < Hh; y++) for (let x = 0; x < W; x++) { const i = (y * W + x) * 4, on = px[i + 3] >= 128 && (d.ok || ((x + X0 + y + Y0) & 1) === 0); px[i] = px[i + 1] = px[i + 2] = 255; px[i + 3] = on ? 255 : 0; }
+  q.putImageData(img, 0, 0);
+  if (t != null) {
+    const bx = Math.floor(mx / k) - X0, by = Math.floor(my / k) - Y0;
+    q.font = G9; q.textAlign = 'left'; q.textBaseline = 'alphabetic';
+    const tw = Math.ceil(q.measureText(t).width);
+    q.fillStyle = '#000'; q.fillRect(bx, by - 11, tw + 4, 11);
+    // (the number in the Mac's bitmap Geneva 9, each pixel on or off)
+    const tc = document.createElement('canvas'); tc.width = tw + 4; tc.height = 11; const tq = tc.getContext('2d');
+    tq.font = G9; tq.textBaseline = 'alphabetic'; tq.fillStyle = '#fff'; tq.fillText(t, 3, 9);
+    const ti = tq.getImageData(0, 0, tw + 4, 11), td = ti.data;
+    for (let i = 0; i < td.length; i += 4) { const on = td[i + 3] >= 128; td[i] = td[i + 1] = td[i + 2] = 255; td[i + 3] = on ? 255 : 0; }
+    tq.putImageData(ti, 0, 0); q.drawImage(tc, bx, by - 11);
   }
-  cx.restore();
+  cx.save(); cx.imageSmoothingEnabled = false; cx.drawImage(c, X0 * k, Y0 * k, W * k, Hh * k); cx.restore();
   return true;
 }
 
