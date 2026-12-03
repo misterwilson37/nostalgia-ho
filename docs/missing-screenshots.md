@@ -69,8 +69,9 @@ The rule: what the original shows, the remake shows; a capture missing is no rea
   has changed; the remake keeps the game as it goes, so it has nothing to ask.
 - **Palm OS 5 1.0.4:** marked above: Send Message, Surrender, Congratulation!. Smaller parts no capture shows yet: the $ form's scroll
   bar (five or more colonies), the Creation form's Best Buddies box (rank 22 and up), Organize Fleets' Delayed Arrival ticked and its
-  lists past three piles, the zoom-3 map's nova and gone stars, an evacuating colony's red line, a fleet's route dashes past its fuel.
-  No display audit yet (docs/status-palm.md).
+  lists past three piles, the zoom-3 map's nova and gone stars, an evacuating colony's red line, a fleet's route dashes past its fuel,
+  Creation's menu (MBAR 1300), the battle's scroll arrows (four rows or more), another player's hat in List All. From the display
+  audit (docs/display/palm5.json, docs/status-palm.md 8), which found these last three.
 
 ## DOS 2.0 (DOSHO.EXE)
 

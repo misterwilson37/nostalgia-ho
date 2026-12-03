@@ -167,7 +167,7 @@ report cards are not shown on the Palm screen. The remake's messages are recogni
 report n = message 999 + n), so the buttons need the English text.
 Traced and done: button 2207 (FUN_0004070c) for message 1126 is Research only with a full hand (FUN_00041a6a: 4 of the 20 radical
 bits, player +0x1e0), else hidden; otherwise Go See when the message names a star (FUN_000290ea) or its number is one of FUN_000419e2's
-(1000-1002, 1011, 1036-1038, 1075, 1078, 1086-1099, 1113, 1126, 1159; one of those without a star does nothing here).
+(1000-1002, 1011, 1036-1038, 1075, 1078, 1086-1099, 1113, 1126, 1159; for one without a star see section 8, Go See).
 Traced and done: Go See (FUN_00040232) centres the star at the view's zoom, or at 12 with Enable Auto-Zoom (Preferences 3211, prefs
 +0x36d); the Palm keeps 80 messages (FUN_000479e8: with 80 in "ho-messages", the 10 oldest go before the next is added); a tap in
 (1, 1)-(141, 158) off a shown button presses 2207, Go See or Research (FUN_00040aee, CtlHitControl), and nothing when it is hidden.
@@ -374,9 +374,12 @@ hidden), so, as the demo boxes, not drawn.
 
 ### 8. The display audit (Dec 2026)
 
-Every routine of the program that draws or builds text (audit/palm-5/tools/disp5p.py, in the private sources: 271 call a display
-trap, 39 more build text) was read against the remake, segment by segment; the rows are docs/display/palm5.json. What it found and
-what was built:
+Every routine of the program (1,041, decompiled/palm-5-1.0.4/index.tsv in the private sources) has a row in docs/display/palm5.json
+(`node tools/display-audit.js palm5`): those that call a Palm OS display trap, directly or through the routines they call
+(audit/palm-5/tools/disp5p.py), were read against the remake, segment by segment; the rest reach no display trap. None is open: built
+rows name their commits; seven gaps stay, each with its reason (the Palm's system sounds; the start-up's busy lines; two readings for
+the device, the recentre at a form's close and the $ list's scroll at open; the fleet's words in reports 1021, 1023 and 1025). What
+it found and what was built:
 
 - **Alerts.** The program's questions and notes are Palm alerts (CMiscUtilsPalm: FUN_0002c474 / FUN_0002c4e0 Talt 2400, OK / Cancel;
   FUN_0002c438 / FUN_0002c4b0 Talt 2300, OK; the words tSTL 6004 or the caller's). The page's confirm box and alert box are now those
@@ -451,9 +454,32 @@ what was built:
   The page's yellow line and its "away · turns" label are gone on the Palm screen.
 - **Something interesting** (FUN_0002d68a): after a turn with report 1075, 1076, 1077, 1078, 1106, 1107 or 1129, Auto Play stops, and
   with Jump To History off Talt 2600 (OK, Show: the History).
+- **Go See without a star** (FUN_00040232 on 2207 with record +0x14a = -1: FUN_00041604): the credits (1000-1002, 1159) open About;
+  1011 and 1036-1038 Battle Info; 1075 / 1078 Game Over lost / won (FUN_00071d66; 1078's FUN_00041348 gives the rank once a game, so
+  after the page has given it nothing more opens); the alliance news 1087-1098 Enemies and Allies (FUN_0007606e); 1086 and 1113 set the
+  device's screen depth (nothing here). 1099 has Talt 2300 with 6004.28, but its record is made with the star (0x567da, as 1011's at
+  0x21ff8), so LIKELY its Go See goes to the map first, as here.
+- **Build Ships' most** (FUN_0004435a): the least of money, metal and the colony's room left this turn (star +10 - +0xe: the page's
+  yardLeft), 0 for a type marked to scrap (+0xc); so the count, ▶ and the Cost / Reserves lines stop where building does.
+- **Give, Send, Surrender** (FUN_000370ac, FUN_000371d6, FUN_0003716a, FUN_00036b88): with three gifts given (player +0x1b0) Give gives
+  Talt 2300 with 6004.5; with no other player in (+0x36) all three give Talt 2300 with 6004.6 and nothing opens (Surrender too, where
+  the page opened it anyway).
+- **Creation's menu** (MBAR 1300, FUN_00039980): Game with About Spaceward Ho!… (back to Creation), Rank History… and Preferences…
+  (FUN_000399f6, FUN_00039a66, FUN_00039ad0). Preferences is the page's window: Creation's is parked, unseen, while it is up.
+- **The battle's arrows** (FUN_00031cca): 2103 / 2104, Tbmp 1171 / 1173 at the screen's (75, 20) / (75, 35), shown once the battle is
+  over with 4 rows or more, in views 0 and 1 (their pressed looks 1170 / 1172 are not drawn: a tap scrolls at once); PageUp / PageDown
+  scroll a row in any view (0x3db30, FUN_0003057a).
+- **Your colony's hat** (FUN_000145ac from FUN_00013580, on the map and in List All): 2901, + 4 a woman, + a step by the star's rating
+  (FUN_00033f00, the page's starRating, 0-20): above 15 none, 6-15 one, 2-5 two, 0-1 three, or two when the colony's +6 (+0x200 table;
+  LIKELY its income) is above 0. List All draws another player's hat at its box's (x - 1, y - 2), (3, y + 8) (FUN_0001360c); capture 098
+  shows only your own.
+- **Not built: the fleet's words in reports** 1021, 1023 and 1025's allies' list (FUN_00053702): they are the strip's (FUN_0004b30c,
+  FUN_0004b70c: "%s (%ld/%ld) %s", "%s %s (%ld/%ld) %s", "%ld %s (%ld/%ld) %ss"), where the remake keeps 5.0.5's label. With its
+  flag set and the design's +0x24 = 1 the class word is item 2 of a string list not yet named; that flag and list are to read first.
 
 ## Next
 
 Every Palm form of the menus is drawn now (7f), and every gap traced (Dec 2026). The four LIKELY readings left (the Tips' scroll step, the routes' fuel and turns-left fields, Organize's list-arrow taps, the
-battle's tick rate) are read now, in the program and the m505 ROM (Dec 2026). What is left: the display audit; and whether 5.0.5's own New Game window locks the same choices by rank
-(the Palm's are applied).
+battle's tick rate) are read now, in the program and the m505 ROM (Dec 2026). The display audit is done (section 8: no row open,
+seven gaps with their reasons). What is left: the gaps' readings (the fleet words' flag, the two for the device); and whether 5.0.5's
+own New Game window locks the same choices by rank (the Palm's are applied).

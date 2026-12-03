@@ -47,7 +47,7 @@ html.palmscr.palmgrow #main { margin: 0; }
 .palmmenu, .palmmenuhit { display: none; }
 html.palmscr #menubar .menu:has(.mbtn:not(.logo)) { display: none; }
 html.palmscr #menubar .palmmenu { display: inline-block; }
-html.palmscr.palmmenuopen .palmmenuhit { display: block; position: absolute; inset: 0; z-index: 7; }
+html.palmscr.palmmenuopen .palmmenuhit { display: block; position: absolute; inset: 0; z-index: 11; }
 html.palmscr.palmmoney #panel, html.palmscr.palmmoney #panel .palmbars { pointer-events: none; }
 html.palmscr.palmmoney #panel .barrow { pointer-events: auto; }
 .palmscroll { display: none; position: absolute; z-index: 6; top: calc(97px * var(--pp)); width: calc(7px * var(--pp)); height: calc(60px * var(--pp)); cursor: pointer; }
