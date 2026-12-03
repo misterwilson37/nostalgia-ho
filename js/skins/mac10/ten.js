@@ -716,6 +716,10 @@ window.HOMAC10_BUILD = (K) => {
       return battleWindow0 ? battleWindow0(b, k) : false;
     },
     mapBg: '#000', bgStars: false,
+    // End Turn: 1.2's button at the map's top left (the same picture, place and press: Jake, 3 Dec 2026). Not in 1.0: the manual names no way
+    // to end a turn, and its Star Map figure (p. 9) has a star where 1.2's button sits. 1.2's is invisible on a Mac Plus (a colour picture
+    // System 6's QuickDraw can't draw: endTurnUnseenOn, docs/12-findings.md), which is 1.2's own fault; 1.0's shows in every look.
+    endTurnUnseenOn: null,
     panel(panel, B) { if (en()) return panel10(panel, B || {}); const low = document.getElementById('low10'); if (low) low.remove(); document.documentElement.classList.remove('mac10lay', 'mac10help'); if (panel0) panel0(panel, B); },
     afterTurn: (go) => { const a = A(); if (a && a.Prefs && a.Prefs.m10report !== false && closed.has('report')) { closed.delete('report'); saveClosed(); } return afterTurn0 ? afterTurn0(go) : go(); },
     get menuLayout() { return menu10(); },
