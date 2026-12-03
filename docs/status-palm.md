@@ -148,8 +148,9 @@ report n = message 999 + n), so the buttons need the English text.
 Traced and done: button 2207 (FUN_0004070c) for message 1126 is Research only with a full hand (FUN_00041a6a: 4 of the 20 radical
 bits, player +0x1e0), else hidden; otherwise Go See when the message names a star (FUN_000290ea) or its number is one of FUN_000419e2's
 (1000-1002, 1011, 1036-1038, 1075, 1078, 1086-1099, 1113, 1126, 1159; one of those without a star does nothing here).
-Not yet: Go See's Auto-Zoom (12); how many messages the Palm keeps (all, here); the tap on the
-picture (it presses the first button: FUN_00040aee).
+Traced and done: Go See (FUN_00040232) centres the star at the view's zoom, or at 12 with Enable Auto-Zoom (Preferences 3211, prefs
++0x36d); the Palm keeps 80 messages (FUN_000479e8: with 80 in "ho-messages", the 10 oldest go before the next is added); a tap in
+(1, 1)-(141, 158) off a shown button presses 2207, Go See or Research (FUN_00040aee, CtlHitControl), and nothing when it is hidden.
 
 ### 5. Creation
 
@@ -165,7 +166,11 @@ slider + 50) is taken only up to +0x2e (FUN_000384e0, FUN_0003825a); the Bad Guy
 and 4; 3-6 125, 4; 7-8 150, 4; 9-10 150, 5; 11-12 175, 5; 13-15 175, 6; 16 200, 6; 17-19 200, 7; 20-25 200, 8 (capture 202 offers 1-4).
 The rest, matched to each rank's words: +0x2d most years per turn (10; 20 from rank 5, 30 from 10, 50 from 15), +0x2a the lowest home
 system offered (4 down to 1), +0x2c the computers' home-system list's length, +0x30 the number of shapes, +0x31 Best Buddies (rank 22).
-Not yet: the Best Buddies check box (the captures don't show it); the Edit menu (MBAR 1300); the Graffiti state indicator.
+Traced: the Best Buddies check box 1219 (86, 92, 70 x 12) shows only from rank 22, Desperado (the rank record's +0x31, FUN_000390fa),
+its value the new-game flags' 0x20 (FUN_0003825a; disabled in demo). What 0x20 does in the game was not read, so it is not drawn (the
+captures, below rank 22, don't show it). MBAR 1300 has no Edit menu: one menu, Game (About Spaceward Ho!…, Rank History…,
+Preferences…), as here; MBAR 1100's Edit menu is used by no form. The Graffiti state indicator (at (52, 2) on 1200) shows only while a
+shift is on (LIKELY): the remake has no Graffiti, so it is not drawn.
 
 ### 6b. Alerts
 
@@ -175,7 +180,17 @@ with round bottom corners; the icon from the ROM (Tbmp 10004-10007, now in sprit
 which also saves the slider's 13350 / 13351) at (10, top + 21); the message bold from (34, top + 21), 120 wide, 11 to a line; buttons
 36 wide (or the words' plus 6) from x 7, 6 apart, at the foot less 19. Used for Talt 1300, 1400, 1500 (B, F, the menus) and 2100 (New
 Game during a game). Enter is the first button, Escape the last. The page's other alerts (the remake's own) are still its box.
-Not yet: the pushed B while its alert shows (capture 054: the push button stays pushed until the form is drawn again).
+The pushed B (or F) while its alert shows (FUN_00034854: FrmSetControlValue 0 and the full redraw only after FrmAlert returns): B
+stays pushed and G let go (one push-button group) until the alert closes; capture 054's button column, 0 pixels apart.
+
+### 6d. Tips (the help "i")
+
+`palmHelp(id)` / `drawTips`: FrmHelp's Tips, Palm OS 4.1's form 10400 (read in the m505 ROM), capture 114 6 pixels apart (and the navy's
+shade): the modal frame, "Tips" bold, the help string bold from (7, 17), 146 wide, 11 lines of 11; Done at (7, 141); the arrows at
+(140, 139) and (140, 147), grey-dotted when that way can't scroll (an arrow scrolls a page less a line: LIKELY, the ROM's code not read;
+the keyboard's arrows too). The strings are the .prc's tSTR (js/skins/palm/forms.js helps, by tools/extract/palmforms.py). The "i" is a
+tFRM's help id: Build Ships 2000, Organize Fleets 2002; Enemies and Allies calls FrmHelp(2005) itself for a tap at x 150 or more, y 12
+or less (FUN_000778ba; 2004, the demo's words, in demo mode only). No other form has one (Preferences and Auto Play: help 0).
 
 ### 7. Build Ships
 
@@ -191,8 +206,9 @@ The Palm forms are dialogs now (role, name; Escape cancels them); real-play taps
 The name field (1823) is a real input laid over it (16 characters): FUN_00043754 reads it only at Build, for a new type with a count
 over 0: the first 16 characters, those below 32 taken out (signed, so 0x80-0xFF too: FUN_0002a556), trailing spaces and tabs trimmed
 (FUN_0002a5a4); it names the type when not empty and not the made-up name. Edits for a type already made are ignored, as there.
-Not yet: the help "i" (the Tips, form 2000 + help string 2002);
-Dev/Pro's exact meaning for a type already built (shown as the next ship's); the list's order as the program keeps it.
+Traced and done: the help "i" (the Tips, 6d: tSTR 2000). Dev/Pro (FUN_00044722): the type's stored Dev (+0xe, the first ship's whole
+price) : Pro (+0x12); once the type is built (+0x1e over 0) Dev is drawn grey (entry 3, #666666) and every ship costs Pro (0x445d8);
+the list is player +0x23c in the order made (FUN_0002b636 appends; nothing sorts it), as the page's designs.
 
 ### 7b. Organize Fleets
 
@@ -212,8 +228,10 @@ The "ships" counter (field 2328, label 2345, arrows 2346 ▶ and 2347 ◀): pick
 at the most ◀ only (the captures), between both; no pile or both popups on one fleet: none (FUN_00078724). The big arrow moves that many
 (FUN_000790ea, FUN_0004af48(src, dst, slot, count): nothing when over the pile; Colony Ships' colonists min(10 x count, the fleet's));
 after it both lists are deselected and the counter hidden (FUN_00079204). Typing a count into the field: not here (arrows only).
-Not yet: the Delayed Arrival
-check mark's pixels (no capture shows it checked); more than three piles in a list (no scrolling); the help "i".
+Traced and done: the help "i" (6d: tSTR 2002); more than three piles: lists 2304 / 2305 are LstSetHeight 3 with no draw function of
+the program's (0x78d70-0x78da6), so Palm OS's list arrows scroll them (drawn as Scrap Ship Types', 096; a tap on one scrolls a row:
+LIKELY). The Delayed Arrival box is a standard check box, so its tick is Palm OS's (Preferences' from 092: LIKELY the same whatever
+the label's font; no capture shows it ticked).
 
 ### 7c. Preferences
 
@@ -242,7 +260,7 @@ it ends it, each at least 2 seconds; the messages are not shown while it plays; 
 Measured on the way: a modal form's title is centred with the half pixel to the right (Math.ceil: 103, 104, 019, 050); a slider's
 thumb is white between its edges on every row (104).
 The field 1714 (FUN_00071260): as Preferences' 3213, only in demo mode (check box 1702 hidden then): not drawn here.
-Not yet: the "i" help.
+The form has no "i" (help 0; captures 103, 104).
 
 ### 6c. Find A Star
 
@@ -254,7 +272,8 @@ as the captures show it, not from the palette), OK bold, Cancel. The field is a 
 Palm's font. Enter is OK, Escape Cancel.
 OK (FUN_00070516, FUN_000705ca): the words and each name lowercased (StrToLower), then StrStr: the first star in the list whose name
 has them anywhere becomes the selected star and is centred (FUN_0003d3f2); none: the form closes (sndError there; no sound here).
-Not yet: the Auto-Zoom preference (+0x36d, LIKELY) setting the zoom to 12 on a find.
+Traced and done: +0x36d is Enable Auto-Zoom (3211: FUN_00070d72, init 0x7088c, OK 0x70e94); a find (0x706fe) sets the zoom to 12 when
+it is on, as Go See does, then centres the star and selects it.
 
 ### 7e. The battle screen
 
@@ -318,9 +337,13 @@ The rest draw from the page's data with no page window ('own'), each read in its
   (People 11 right sorting by Fuel), the orders (Orbitting / Leaving … for … via … / OTW to … via …); stars (explored): the planet by
   gravity and the owner's hat, the name, Qual, Grv, Tmp, Met, Yr (the right column 11 right sorting by Grv or Met); the sort's cells bold
   and cut with the ellipsis; Sort By's popups; a star's tap picks and centres it (row (y - 18) / 48, the program's sum).
-Not yet: List All's Qual (the 5.0.5 rating out of 20, halved: LIKELY, the Palm's not read) and a fleet's "most ships x value" (cost:
-LIKELY); the sorts' first values (Name here); Enemies and Allies' "i" help (tSTR 2005, not extracted) and the "Only Ally" rule for
-another human (game +0x46 & 0x10); the New Game Wizard (tFRM 4000): the code opens it only in demo mode (prefs +0x32d, its Register
+Traced and done: List All's Qual is 5.0.5's starRating (FUN_00033f00: the same limits, floors and metal bonus; -1 unexplored), printed
+q / 2 and (q mod 2) x 5 (FUN_00072b64); a fleet is named after the pile with the most count x attack (type +0x1a, FUN_0004ce40: the
+page's designCost att; the first on a tie); the sorts start at Quality for stars and Name for fleets (A5-0xf16 = 2, -0xf15 = 7);
+Enemies and Allies' "i" (6d). The "Only Ally" rule (FUN_0007723c, 0x77352): a best buddy's popup has Only Ally when that player is a
+computer or the new-game flags' 0x10 (the humans start as best buddies, FUN_000232e6) is off. The Palm has one human (rules-palm
+maxPlayers), so it is always offered there; the remake's hot seat (its own) doesn't start humans allied, so it is offered here too.
+Game +0x3e is the number of computers (players are kept humans first). Not drawn: the New Game Wizard (tFRM 4000): the code opens it only in demo mode (prefs +0x32d, its Register
 hidden), so, as the demo boxes, not drawn.
 
 ## Next

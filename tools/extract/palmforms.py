@@ -164,15 +164,16 @@ def main(path, what='all'):
 
 
 def to_js(path, out):
-    """js/skins/palm/forms.js: window.PALMFORMS = { forms: { id: form }, alerts: { id: alert } } (the Palm skin draws its forms from these)"""
+    """js/skins/palm/forms.js: window.PALMFORMS = { forms: { id: form }, alerts: { id: alert }, helps: { id: text } } (the Palm skin draws its forms from these)"""
     import json
     r = prc(path)
     forms = {rid: form(d) for (t, rid), d in sorted(r.items()) if t == 'tFRM'}
     alerts = {rid: alert(d) for (t, rid), d in sorted(r.items()) if t == 'Talt'}
+    helps = {rid: cstr(d, 0)[0] for (t, rid), d in sorted(r.items()) if t == 'tSTR' and rid != 25000}  # (the forms' help, FrmHelp's Tips)
     with open(out, 'w') as o:
-        o.write('// Spaceward Ho! 5 for Palm OS 1.0.4\'s forms (tFRM) and alerts (Talt), made by tools/extract/palmforms.py from the .prc: each form\'s\n'
+        o.write('// Spaceward Ho! 5 for Palm OS 1.0.4\'s forms (tFRM), alerts (Talt) and help strings (tSTR), made by tools/extract/palmforms.py from the .prc: each form\'s\n'
                 '// frame and objects (labels, controls with their kind, font and group, fields, lists, popups, scroll bars) as docs/palm-windows.md lists them.\n')
-        o.write('window.PALMFORMS = ' + json.dumps({'forms': forms, 'alerts': alerts}, separators=(',', ':'), ensure_ascii=False) + ';\n')
+        o.write('window.PALMFORMS = ' + json.dumps({'forms': forms, 'alerts': alerts, 'helps': helps}, separators=(',', ':'), ensure_ascii=False) + ';\n')
 
 
 if __name__ == '__main__':

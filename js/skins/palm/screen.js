@@ -236,12 +236,12 @@ function paint() {
   const a = API();
   if (!ON() || !a || !fb) return;
   if (PS.form === 'creation') { clear(); paintCreation(a); fbCtx.putImageData(img, 0, 0); if (CR.pic) { fbCtx.imageSmoothingEnabled = false; fbCtx.drawImage(CR.pic, 2, 29); } return; }
-  if (PS.form === 'build' && a.G) { clear(); paintBuild(a); fbCtx.putImageData(img, 0, 0); return; }
-  if (PS.form === 'organize' && a.G) { clear(); paintOrganize(a); fbCtx.putImageData(img, 0, 0); return; }
+  if (PS.form === 'build' && a.G) { clear(); paintBuild(a); drawAlert(); fbCtx.putImageData(img, 0, 0); return; }
+  if (PS.form === 'organize' && a.G) { clear(); paintOrganize(a); drawAlert(); fbCtx.putImageData(img, 0, 0); return; }
   if (PS.form === 'prefs') { clear(); paintPrefs(); fbCtx.putImageData(img, 0, 0); return; }
   if (PS.form === 'autoplay') { clear(); paintAutoPlay(); fbCtx.putImageData(img, 0, 0); return; }
   if (PS.form === 'battle' && a.G && BT.b) { clear(); paintBattle(); fbCtx.putImageData(img, 0, 0); return; }
-  if (PS.form === 'pd' && PD.on) { clear(); pdPaint(); fbCtx.putImageData(img, 0, 0); return; }
+  if (PS.form === 'pd' && PD.on) { clear(); pdPaint(); drawAlert(); fbCtx.putImageData(img, 0, 0); return; }
   if (!a.G) return;
   const G = a.G, ME = a.ME, UI = a.UI;
   // the selection's changes pick the strip's mode: a star picked shows the star, a fleet picked (its dot on the map) the ships
@@ -268,7 +268,7 @@ function paint() {
 // the buttons a form has (tFRM 1400: all; tFRM 1600: G $ H E), the year, the menus
 const FORM_BUTTONS = { G: [1405, 1403, 1404, 1402, 1408, 1406, 1407], $: [1405, 1403, 1404, 1406], H: [1405, 1403, 1404, 1406], creation: [], build: [], organize: [], prefs: [], autoplay: [], battle: [], pd: [] };
 function finishPaint(G) {
-  for (const [id, l, x0, y0] of BUTTONS) if (FORM_BUTTONS[PS.form].includes(id)) pushButton(l, ...at(id, x0, y0), (id === 1405 && PS.form === 'G') || (id === 1403 && PS.form === '$') || (id === 1404 && PS.form === 'H') || (id === 1407 && PS.strip));
+  for (const [id, l, x0, y0] of BUTTONS) if (FORM_BUTTONS[PS.form].includes(id)) pushButton(l, ...at(id, x0, y0), (id === 1405 && PS.form === 'G' && !PS.held) || (id === 1403 && PS.form === '$') || (id === 1404 && PS.form === 'H') || (id === 1407 && PS.strip) || id === PS.held);
   year(G.year);
   drawFind();
   if (PD.on && PD.overlay) pdPaint();
@@ -390,7 +390,10 @@ function history(G) { return (G.palmHist || []); }
 function keepHistory(a) {
   const G = a.G; if (!G) return; const p = G.players[a.ME];
   if (G.palmHistTurn === G.turn) return;
-  G.palmHist = (G.palmHist || []).concat((p.inbox || []).map(m => ({ text: m.text, icon: m.icon, star: m.star, battle: m.battle })));
+  // (FUN_000479e8: one record a message in "ho-messages"; with 80 kept, the 10 oldest go before the next is added)
+  const H0 = (G.palmHist || []).slice();
+  for (const m of p.inbox || []) { if (H0.length >= 80) H0.splice(0, 10); H0.push({ text: m.text, icon: m.icon, star: m.star, battle: m.battle }); }
+  G.palmHist = H0;
   G.palmHistTurn = G.turn;
   PS.hNum = Math.max(1, (p.inbox || []).length); // (this turn's first message: its year's header)
 }
@@ -440,9 +443,10 @@ function historyTap(x, y) {
   const a = API(); if (!a || !a.G) return;
   const L = history(a.G), m = L[L.length - PS.hNum], G = a.G;
   if (x >= 145 + DX && x <= 151 + DX && y >= 97 && y <= 156) { PS.hNum += y < 127 ? 1 : -1; paint(); return; }
-  const b = (PS.hButtons || []).find(b => x >= b.x - 1 && x <= b.x + b.w && y >= b.y - 1 && y <= b.y + 12);
+  // (FUN_00040aee: a tap in (1, 1)-(141, 158) not on a shown button presses 2207, Go See or Research, whether it shows or not)
+  const b = (PS.hButtons || []).find(b => x >= b.x - 1 && x <= b.x + b.w && y >= b.y - 1 && y <= b.y + 12) || (x >= 1 && x <= 141 && y >= 1 && y <= 158 ? (PS.hButtons || []).find(b => b.id === 'gosee' || b.id === 'research') : null);
   if (!b || !m) return;
-  if (b.id === 'gosee') { if (m.star == null) return; const s = G.stars[m.star]; a.UI.sel = m.star; a.UI.selFleet = null; const v = a.UI.view, mm = a.map(); v.ox = mm.w / 2 - s.x * v.s; v.oy = mm.h / 2 - s.y * v.s; setForm('G'); a.renderPanel(); a.draw(); return; }
+  if (b.id === 'gosee') { if (m.star == null) return; setForm('G'); goStar(a, m.star); return; }
   if (b.id === 'research') return a.openRadicalHand();
   if (b.id === 'battle') { if (m.battle != null) return a.openBattle(m.battle); return a.openBattleList(); }
   if (b.id === 'evac') { a.evacuateClick(m.star, window.HO.rules(G).messageEvacuate); paint(); }
@@ -477,8 +481,8 @@ function formTitle(t) { const w = width(t, true) + 6; fill(1, 0, w - 1, 1, PUSHE
 // makes the game): Shape (o_shape, the 30 x 30 picture 3201-3207 at 2, 29), Size and Density (o_size, o_density, 0-100), Bad Guys
 // (computers, 1-8), IQ (o_iq: the slider + 50, written at 96, 76; FUN_000384e0 caps it at the rank's own limit, which the remake
 // doesn't keep yet), the computers' start ("Based on IQ", o_cstart), Years Per Turn (o_years), Home System (start), the name (field 1213)
-// and the difficulty (field 1203, the page's own rating). Quit and Create. The Best Buddies check box is left out: the captures don't show
-// it (not traced when the program shows it).
+// and the difficulty (field 1203, the page's own rating). Quit and Create. The Best Buddies check box (1219) is left out: it shows only from
+// rank 22 (FUN_000390fa, the rank record's +0x31) and what its flag (0x20) does in the game was not read.
 const CR = { f: null, open: null, drag: null };
 const crField = (n) => CR.f && CR.f.querySelector(`[name="${n}"]`);
 const crSet = (n, v) => { const e = crField(n); if (!e) return; e.value = String(v); e.dispatchEvent(new Event('input', { bubbles: true })); e.dispatchEvent(new Event('change', { bubbles: true })); paint(); };
@@ -558,6 +562,7 @@ function modalFrame(top, W, H) {
 }
 function drawAlert() {
   const A = PS.alert; if (!A) return;
+  if (A.tips) return drawTips(A);
   const { top, bs, by } = alertGeom(), W = PS.W;
   modalFrame(top, W, PS.H);
   const tw = width(A.title, true); text(A.title, Math.floor((W - tw) / 2), top + 2, WHITE, true);
@@ -565,9 +570,39 @@ function drawAlert() {
   for (const b of bs) button(b.t, b.x, by, b.w);
   A.iconAt = [10, top + 21];
 }
+// FrmHelp's Tips (Palm OS 4.1's form 10400, read in the m505 ROM, and capture 114, pixel for pixel): the modal frame over the screen,
+// "Tips" bold and centred; the form's help string (tSTR: js/skins/palm/forms.js helps) in boldFont from (7, 17), 146 wide, 11 lines of
+// 11; Done at (7, 141), 37 wide; the scroll arrows (13 x 8 at (140, 139) and (140, 147), symbol7Font's 1 and 2), grey-dotted when that
+// way can't scroll. An arrow scrolls a page less a line (LIKELY: the ROM's code not read). The help ids are each tFRM's own (Build 2000,
+// Organize 2002); Enemies and Allies calls FrmHelp(2005) itself (FUN_000778ba; 2004, the demo's words, only in demo mode).
+function palmHelp(id) {
+  const t = window.PALMFORMS && window.PALMFORMS.helps && window.PALMFORMS.helps[id]; if (!t || !ON()) return false;
+  PS.alert = { tips: true, lines: wrapWords(TL(t), 146, true), top: 0, buttons: [TL('Done')] };
+  de.classList.add('palmalert'); paint(); return true;
+}
+const TIPS_ROWS = 11;
+function drawTips(A) {
+  modalFrame(0, 160, 160);
+  const t = TL('Tips'); text(t, Math.ceil((160 - width(t, true)) / 2), 2, WHITE, true);
+  A.lines.slice(A.top, A.top + TIPS_ROWS).forEach((ln, i) => text(ln, 7, 17 + 11 * i, BLACK, true));
+  button(A.buttons[0], 7, 141, 37);
+  const up = A.top > 0, down = A.top + TIPS_ROWS < A.lines.length;
+  for (let k = 0; k < 6; k++) for (let i = -k; i <= k; i++) {
+    const x = 146 + i, yu = 140 + k, yd = 153 - k;
+    if (up || (x + yu) % 2 === 0) px(x, yu, BLACK);
+    if (down || (x + yd) % 2 === 0) px(x, yd, BLACK);
+  }
+}
+function tipsTap(A, x, y) {
+  const step = TIPS_ROWS - 1, last = Math.max(0, A.lines.length - TIPS_ROWS);
+  if (x >= 6 && x <= 44 && y >= 140 && y <= 153) return closeAlert(0);
+  if (x >= 140 && x < 153 && y >= 139 && y < 147) { A.top = Math.max(0, A.top - step); paint(); }
+  else if (x >= 140 && x < 153 && y >= 147 && y < 155) { A.top = Math.min(last, A.top + step); paint(); }
+}
 function closeAlert(b) { const A = PS.alert; PS.alert = null; de.classList.remove('palmalert'); paint(); if (A && A.done) A.done(b); }
 function alertTap(x, y) {
   const A = PS.alert; if (!A) return;
+  if (A.tips) return tipsTap(A, x, y);
   const { bs, by } = alertGeom(), b = bs.findIndex(b => x >= b.x - 1 && x <= b.x + b.w && y >= by - 1 && y <= by + 12);
   if (b >= 0) closeAlert(b);
 }
@@ -638,7 +673,10 @@ function paintBuild(a) {
   const k = bsCosts(a);
   if (BS.view === 'C') {
     text(TL('Dev/Pro Cost ($)'), 0, 91 + Y, BLACK, true);
-    text(a.money(k.first) + ' : ' + a.money(k.c.money), 0, 101 + Y, BLACK, false, 90, true);
+    // (FUN_00044722: "dev : pro", the type's stored Dev (type +0xe, the first ship's whole price) in entry 3, grey, once built (type
+    // +0x1e over 0): then every ship is charged Pro, FUN at 0x445d8)
+    const dv = a.money(k.c.money + k.c.proto), w1 = text(dv, 0, 101 + Y, k.d && (k.d.built || k.d.free) ? entry(3) : BLACK, false, 90, true);
+    text(' : ' + a.money(k.c.money), w1, 101 + Y, BLACK, false, 90 - w1, true);
     text(TL('Metal:'), 0, 112 + Y, BLACK, true); text(a.fmt(k.c.metal), 39, 111 + Y, BLACK);
     text(TL('Cost'), 1, 123 + Y, BLACK, true); text(TL('Reserves'), 42, 123 + Y, BLACK, true);
     const c = k.cost(BS.n);
@@ -659,6 +697,7 @@ function paintBuild(a) {
 }
 function buildDown(x, y) {
   const a = API(), H = window.HO, G = a.G, p = G.players[a.ME], D = bsDesigns(G, p), Y = 2, inR = (r) => x >= r[0] && x < r[0] + r[2] && y >= r[1] && y < r[1] + r[3];
+  if (!BS.open && x >= 146 && y < 14) { palmHelp(window.PALMFORMS.forms[1800].help); return; }
   if (BS.open) { const [lid, items, , pick] = BS.open, r = [lid[0], lid[1], lid[2], items.length * 11]; BS.open = null; if (inR(r)) pick(Math.floor((y - r[1]) / 11)); paint(); return; }
   if (inR([1, 15 + Y, 86, 44])) {
     if (x >= 78 && y >= 15 + Y + 33 && D.length > BS.scroll + 4) { BS.scroll++; paint(); return; }
@@ -741,7 +780,7 @@ function closeBuild() { if (BS.inp) BS.inp.blur(); BS.open = null; formRole(null
 // the big arrow moves that many (FUN_000790ea). At 0 only ▶ shows (no big arrow, no ◀); at the most ◀ shows, not ▶; between, both.
 // No pile, or both popups on the same fleet: none of the four. After a move both lists are deselected and the counter hidden.
 // (Typing a count into the field is the Palm's; here the arrows only.)
-const OF = { sid: null, L: null, R: 'empty', sel: null, open: null, cnt: 0, max: 0, none: false, rep: null };
+const OF = { sid: null, L: null, R: 'empty', sel: null, open: null, cnt: 0, max: 0, none: false, rep: null, top: { L: 0, R: 0 } };
 function ofPick(sel, n) { OF.sel = sel; OF.none = false; OF.cnt = OF.max = n; }
 const ABBR3 = (t) => TL(KIND_NAME[t] || 'Fighter').slice(0, 3);
 function ofFleets(a) { const G = a.G; const fl = G.fleets.filter(f => f.owner === a.ME && f.star === OF.sid && f.to == null && !f.sat && window.HO.fleetCount(f) > 0); return a.fleetOrder ? a.fleetOrder(fl) : fl; }
@@ -763,7 +802,11 @@ function paintOrganize(a) {
   popupTrigger({ frame: [0, 14 + Y], tx: 15 }, ofLabel(a, FL)); popupTrigger({ frame: [92, 14 + Y], tx: 15 }, ofLabel(a, FR));
   for (const [side, x, f] of [['L', 1, FL], ['R', 89, FR]]) {
     frame(x, 29 + Y, 70, 33, BLACK, false);
-    ofPiles(a, f).slice(0, 3).forEach((pl, i) => { const on = OF.sel && OF.sel.side === side && f && OF.sel.fid === f.id && OF.sel.did === pl.did; if (on) fill(x, 29 + Y + 11 * i, 70, 11, PUSHED); text(pl.text, x + 2, 29 + Y + 11 * i, on ? WHITE : BLACK, false, 67, true); });
+    // (lists 2304 / 2305: LstSetHeight 3, no draw function of the program's own (0x78d70-0x78da6), so more piles scroll with Palm OS's
+    // list arrows, as Scrap Ship Types' (096); a tap on one scrolls a row: LIKELY)
+    const P = ofPiles(a, f), top = OF.top[side] = Math.max(0, Math.min(OF.top[side] || 0, P.length - 3));
+    listArrows(x, 29 + Y, 70, 3, top > 0, top + 3 < P.length, 2, 3);
+    P.slice(top, top + 3).forEach((pl, i) => { const on = OF.sel && OF.sel.side === side && f && OF.sel.fid === f.id && OF.sel.did === pl.did; if (on) fill(x, 29 + Y + 11 * i, 70, 11, PUSHED); text(pl.text, x + 2, 29 + Y + 11 * i, on ? WHITE : BLACK, false, (i === 0 && top > 0) || (i === 2 && top + 3 < P.length) ? 59 : 67, true); });
   }
   const sf = OF.sel && ofF(a, OF.sel.fid), sp = sf && ofPiles(a, sf).find(q => q.did === OF.sel.did);
   if (!sp) checkBox(147, 81 + Y, false);
@@ -796,13 +839,17 @@ function paintOrganize(a) {
 }
 function organizeDown(x, y) {
   const a = API(), H = window.HO, G = a.G, Y = 2, inR = (r) => x >= r[0] && x < r[0] + r[2] && y >= r[1] && y < r[1] + r[3];
+  if (!OF.open && x >= 146 && y < 14) { palmHelp(window.PALMFORMS.forms[2300].help); return; }
   if (OF.open) { const [fr, items, , pick] = OF.open, r = [fr[0], fr[1], fr[2], items.length * 11]; OF.open = null; if (inR(r)) pick(Math.floor((y - r[1]) / 11)); paint(); return; }
   const fl = ofFleets(a), choices = [...fl.map(f => f.id), 'empty'], labels = choices.map(id => ofLabel(a, ofF(a, id)));
   if (inR([0, 14 + Y, 70, 12])) { OF.open = [[0, 15 + Y, 68], labels, choices.indexOf(OF.L), (i) => { OF.L = choices[i]; OF.sel = null; }]; paint(); return; }
   if (inR([92, 14 + Y, 66, 12])) { OF.open = [[92, 15 + Y, 68], labels, choices.indexOf(OF.R), (i) => { OF.R = choices[i]; }]; paint(); return; }
   for (const [side, x0, id] of [['L', 1, OF.L], ['R', 89, OF.R]]) {
     if (!inR([x0, 29 + Y, 70, 33])) continue;
-    const f = ofF(a, id), pl = ofPiles(a, f)[Math.floor((y - 29 - Y) / 11)];
+    const f = ofF(a, id), P = ofPiles(a, f), top = OF.top[side] || 0, row = Math.floor((y - 29 - Y) / 11);
+    if (x >= x0 + 61 && row === 0 && top > 0) { OF.top[side]--; paint(); return; }
+    if (x >= x0 + 61 && row === 2 && top + 3 < P.length) { OF.top[side]++; paint(); return; }
+    const pl = P[top + row];
     if (pl) ofPick({ fid: f.id, did: pl.did, side }, pl.n); paint(); return;
   }
   const sf = OF.sel && ofF(a, OF.sel.fid);
@@ -835,7 +882,7 @@ function organizeDown(x, y) {
   if (inR([119, 145 + Y, 40, 12])) { closeOrganize(); return; }
 }
 function openPalmOrganize(sid) {
-  const a = API(); OF.sid = sid; OF.open = null; OF.sel = null; OF.none = false; OF.cnt = OF.max = 0; const fl = ofFleets(a); OF.L = fl[0] ? fl[0].id : 'empty'; OF.R = 'empty';
+  const a = API(); OF.sid = sid; OF.open = null; OF.top = { L: 0, R: 0 }; OF.sel = null; OF.none = false; OF.cnt = OF.max = 0; const fl = ofFleets(a); OF.L = fl[0] ? fl[0].id : 'empty'; OF.R = 'empty';
   de.classList.add('palmform'); PS.prevForm = PS.form; PS.form = 'organize'; formRole(TL('Organize Fleets')); layoutButtons(); paint(); return true;
 }
 function closeOrganize() { OF.open = null; formRole(null); de.classList.remove('palmform'); PS.form = PS.prevForm && !['organize', 'build'].includes(PS.prevForm) ? PS.prevForm : 'G'; const a = API(); if (a) { a.save(); a.renderPanel(); a.draw(); } layoutButtons(); paint(); }
@@ -1355,14 +1402,15 @@ function eaPaint() {
 // gravity over your home's) and the owner's hat; the name, "Qual: %2ld.%1ld" (the rating out of 20, halved: LIKELY), "Grv:", "Tmp:",
 // "Met:", "Yr: %ld" or "Yr: Current"; the right column 11 further sorting by Grv or Met. A tap picks the star there (row (y - 18) / 48,
 // the program's own sum) and centres it, and the form closes. Name sorts A-Z without case, the others most first.
-const LA = { fleetKey: 0, starKey: 0 }; // (the sort, kept while the page is open, as the program's globals)
+const LA = { fleetKey: 0, starKey: 1 }; // (the sort, kept while the page is open, as the program's globals)
 const LA_FLEET = ['Name', 'Fuel', 'People', 'Orders'], LA_STAR = ['Name', 'Quality', 'Temp', 'Gravity', 'Date', 'Metal'];
 const laKindPlural = (d) => TL(KIND_NAME[d.type] || 'Fighter') + 's';
 function laFleetName(a, f) {
   const H = window.HO, G = a.G, ps = Object.keys(f.ships).filter(k => f.ships[k] > 0).map(k => ({ d: H.getDesign(G, f.owner, +k), n: f.ships[k] })).filter(q => q.d);
   if (f.name && f.custom) return f.name;
   if (!ps.length) return TL('Empty Fleet');
-  const top = ps.slice().sort((x, y) => y.n * H.designCost(G, y.d).money - x.n * H.designCost(G, x.d).money)[0], rest = ps.reduce((t, q) => t + q.n, 0) - top.n;
+  // (FUN_0004b30c: the pile with the most count x attack, type +0x1a (FUN_0004ce40: designCost's att); the first on a tie)
+  const top = ps.reduce((b, q) => (q.n * H.designCost(G, q.d).att > b.n * H.designCost(G, b.d).att ? q : b)), rest = ps.reduce((t, q) => t + q.n, 0) - top.n;
   const t = top.n === 1 ? `${TL('one')} ${top.d.name} (${top.d.W}/${top.d.S}) ${TL(KIND_NAME[top.d.type] || 'Fighter')}` : `${top.n} ${top.d.name} (${top.d.W}/${top.d.S}) ${laKindPlural(top.d)}`;
   return (t + (rest ? ` +${rest}` : '')).slice(0, 39);
 }
@@ -1406,7 +1454,7 @@ function laPaint() {
 function laDown(x, y) {
   const a = API(), stars = PD.def.mode === 'stars', R = stars ? laStars(a) : laFleets(a);
   if (x >= 146 && x < 157 && y >= 17 && y < 137) { PD.st.top = Math.max(0, Math.min(R.length - 3, (PD.st.top || 0) + (y < 77 ? -1 : 1))); return true; }
-  if (stars && x >= 2 && x < 142 && y >= 24 && y < 142) { const r = R[Math.floor((y - 18) / 48) + (PD.st.top || 0)]; if (r) { const UI = a.UI; UI.sel = r.s.id; UI.selFleet = null; pdClose(); centerOnStar(a, a.G, UI); a.renderPanel(); a.draw(); } return true; }
+  if (stars && x >= 2 && x < 142 && y >= 24 && y < 142) { const r = R[Math.floor((y - 18) / 48) + (PD.st.top || 0)]; if (r) { pdClose(); goStar(a, r.s.id); } return true; }
   return false;
 }
 const PDF = {
@@ -1418,6 +1466,7 @@ const PDF = {
   players: { form: 3100, open: () => 'own', init: () => { PD.st.top = 0; }, hide: (id) => id >= 3150 && id <= 3168, paint: () => eaPaint(),
     down: (x, y) => {
       const a = API(), R = eaRows(a);
+      if (x >= 150 && y <= 12) { palmHelp(2005); return true; } // (FUN_000778ba: FrmHelp(2005) for a tap at x 150 or more, y 12 or less)
       if (x >= 147 && x < 158 && y >= 19 && y < 137) { PD.st.top = Math.max(0, Math.min(R.length - 3, (PD.st.top || 0) + (y < 78 ? -1 : 1))); return true; }
       for (let k = 0; k < 3; k++) { const p = R[(PD.st.top || 0) + k], yy = 27 + 37 * k; if (!p || x < 92 || x >= 145 || y < yy || y >= yy + 12) continue;
         const st = eaState(a, p); if (st.kind === 'me') return true;
@@ -1480,7 +1529,8 @@ function tapButton(id) {
   const a = API(); if (!a || !a.G) return;
   const G = a.G, UI = a.UI, sid = UI.sel;
   // (the alerts' words are the Talts'; their Palm OS look, a titled alert form, is still the page's alert)
-  const alert = (id, msg, arg) => (palmAlert(id, arg != null ? [arg] : []) || a.alertOver([msg]));
+  // (FUN_00034854: the push button is let go, FrmSetControlValue 0 and the form redrawn, only once the alert returns: capture 054)
+  const alert = (aid, msg, arg) => { PS.held = id; if (palmAlert(aid, arg != null ? [arg] : [], () => { PS.held = null; paint(); })) return true; PS.held = null; return a.alertOver([msg]); };
   if (id === 1402) { // B
     if (sid == null) return alert(1400, TL('You have not selected a planet.'));
     if (G.stars[sid].owner !== a.ME) return alert(1300, TL("You don't own ^1!").replace('^1', G.stars[sid].name), G.stars[sid].name);
@@ -1517,7 +1567,7 @@ function buildScreen() {
   ah.addEventListener('click', (e) => { const r = main.getBoundingClientRect(); alertTap(Math.floor((e.clientX - r.left) / PS.s), Math.floor((e.clientY - r.top) / PS.s)); });
   main.append(ah);
   // (Enter: the first button; Escape: the last, as Palm OS's own default for a confirmation)
-  document.addEventListener('keydown', (e) => { if (!PS.alert) return; if (e.key === 'Enter' || e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); closeAlert(e.key === 'Escape' ? PS.alert.buttons.length - 1 : 0); } }, true);
+  document.addEventListener('keydown', (e) => { if (!PS.alert) return; if (PS.alert.tips && /^(ArrowUp|ArrowDown|PageUp|PageDown)$/.test(e.key)) { e.preventDefault(); e.stopPropagation(); tipsTap(PS.alert, 146, /Up$/.test(e.key) ? 140 : 150); return; } if (e.key === 'Enter' || e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); closeAlert(e.key === 'Escape' ? PS.alert.buttons.length - 1 : 0); } }, true);
   const fh = document.createElement('div'); fh.className = 'palmformhit';
   const fat = (e) => { const r = main.getBoundingClientRect(); return [Math.floor((e.clientX - r.left) / PS.s), Math.floor((e.clientY - r.top) / PS.s)]; };
   fh.addEventListener('pointerdown', (e) => { if (FS.on) { e.preventDefault(); findDown(...fat(e)); } else if (PD.on) { e.preventDefault(); fh.setPointerCapture(e.pointerId); pdDown(...fat(e)); } else if (PS.form === 'creation') { fh.setPointerCapture(e.pointerId); creationDown(...fat(e)); } else if (PS.form === 'build') buildDown(...fat(e)); else if (PS.form === 'organize') organizeDown(...fat(e)); else if (PS.form === 'prefs') prefsDown(...fat(e)); else if (PS.form === 'battle') battleDown(...fat(e)); else if (PS.form === 'autoplay') { fh.setPointerCapture(e.pointerId); autoPlayDown(...fat(e)); } });
@@ -1674,11 +1724,19 @@ const palmAlertMsg = (msg) => { const a = API(); a.alertOver([msg]); };
 function buildShips(a, G, UI) { const sid = UI.sel; if (sid == null) return palmAlert(1400) || palmAlertMsg(TL('You have not selected a planet.')); if (G.stars[sid].owner !== a.ME) return palmAlert(1300, [G.stars[sid].name]) || palmAlertMsg(TL("You don't own ^1!").replace('^1', G.stars[sid].name)); a.openBuild(sid); }
 function groupFleets(a, G, UI) { const sid = UI.sel; if (sid == null) return palmAlert(1400) || palmAlertMsg(TL('You have not selected a planet.')); if (!fleetsHere(G, a.ME, sid, false).length) return palmAlert(1500, [G.stars[sid].name]) || palmAlertMsg(TL("You don't have any fleets at ^1!").replace('^1', G.stars[sid].name)); a.openOrganize(sid); }
 function zoomStep(dir) { const a = API(); if (!a || !a.G) return; const m = a.map(); a.zoomAt(m.w / 2, m.h / 2, dir > 0 ? 2 : 0.5); }
+// a star picked from another form (Go See FUN_00040232, Find A Star FUN_000705ca, List All FUN_0007278a, the $ form's colony
+// FUN_00049496): selected and centred at the view's zoom, or at 12 (the closest, with the names) when Enable Auto-Zoom (3211, prefs
+// +0x36d) is on
+function goStar(a, sid) {
+  const UI = a.UI; UI.sel = sid; UI.selFleet = null;
+  if (ON() && a.Prefs && a.Prefs.autoZoom) UI.view.s = 24;
+  centerOnStar(a, a.G, UI); a.renderPanel(); a.draw();
+}
 function centerOnStar(a, G, UI) { if (UI.sel == null) return palmAlert(1400) || palmAlertMsg(TL('You have not selected a planet.')); const s = G.stars[UI.sel], v = UI.view, m = a.map(); v.ox = m.w / 2 - s.x * v.s; v.oy = m.h / 2 - s.y * v.s; a.draw(); }
 // Find A Star (tFRM 3800; captures 154, 155): a modal form at the screen's foot over the map (its frame (2, 100, 156, 58): the alerts'
 // frame from y 98), "Find:" bold, the field (12 characters) with Palm OS's dotted underline (every other pixel at the field's foot, the
-// grey as the captures show it, (143, 143, 143): not from the palette), OK (bold) and Cancel. What OK does is not traced: the first star
-// whose name begins with the words (or has them), selected and centred, as the page's own did. The field is a real input laid over it
+// grey as the captures show it, (143, 143, 143): not from the palette), OK (bold) and Cancel. OK: findGo (FUN_00070516, FUN_000705ca), then
+// goStar (Auto-Zoom). The field is a real input laid over it
 // (its words drawn in the Palm's font, the insertion point a line after them). Not drawn: the Graffiti shift indicator (capture 154).
 const FS = { on: false, inp: null };
 const FIND_GREY = [143, 143, 143];
@@ -1706,7 +1764,7 @@ function findGo() {
   const a = API(), G = a.G, UI = a.UI, t = FS.inp ? FS.inp.value.toLowerCase() : ''; closeFind();
   if (!t || !G) return;
   const st = G.stars.find(x => x.name.toLowerCase().includes(t)); if (!st) return;
-  UI.sel = st.id; UI.selFleet = null; centerOnStar(a, G, UI); a.renderPanel(); a.draw();
+  goStar(a, st.id);
 }
 function findDown(x, y) {
   const top = fsTop(), oy = top + 2, inR = (r) => x >= r[0] && x < r[0] + r[2] && y >= r[1] && y < r[1] + r[3];
