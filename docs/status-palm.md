@@ -410,6 +410,14 @@ what was built:
   "+" for more than one pile, cut to 17 (FUN_0004b4fc).
 - **Evacuate** (History's button, the menu): the questions Talt 2400 and Kansas Talt 2300 (T.alert, T.notice); the Kansas words as
   tSTL 6004.37 (straight apostrophe, the ellipsis); the History button's "Don't Evacuate" with 1001.77's straight apostrophe.
+- **Out of the game** (FUN_00036c0e): a player who is out gets Talt 1200 from the Game, Galaxy and Ships commands (Build, Group,
+  Dismantle, Cancel Trip, Scrap Types, Review Battle, Evacuate, Dip, Give, Send, Surrender, Auto Play, Play One Turn, Armageddon) and
+  from the B and F buttons.
+- **The fleet commands' alerts**: no star picked Talt 1400; no fleet Talt 2000; Cancel Trip with no trip Talt 1900. Evacuate: no star
+  1400, another's star 1300.
+- **Review Battle**: the last battle at the star with the player in it; an ally's battle 6004.16, none 6004.8 (Talt 2300). History's
+  Battle Info with no record: 6004.8.
+- **A double tap on a star** opens Build only on the player's own colony; elsewhere it does nothing (T.starDbl).
 
 ## Next
 

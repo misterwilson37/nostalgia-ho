@@ -1314,6 +1314,7 @@ function tapCount(x, y, where) {
 // at your colony; elsewhere, the replay of a battle you were in there
 function starDoubleTap(sid) {
   if (sid == null) return;
+  if (T.starDbl && T.starDbl(sid)) return; // (a skin's own, as onDbl's)
   if (G.stars[sid].owner === ME && !G.over) { openBuild(sid); return; }
   const b = [...G.battles].reverse().find(b => b.star === sid && b.sides.includes(ME));
   if (b) openBattle(b.id);

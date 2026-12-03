@@ -484,7 +484,7 @@ function historyTap(x, y) {
   if (!b || !m) return;
   if (b.id === 'gosee') { if (m.star == null) return; setForm('G'); goStar(a, m.star); return; }
   if (b.id === 'research') return a.openRadicalHand();
-  if (b.id === 'battle') { if (m.battle != null) return a.openBattle(m.battle); return a.openBattleList(); }
+  if (b.id === 'battle') { if (m.battle != null) return a.openBattle(m.battle); return palmAlert(2300, [window.HO.say(a.G, window.HO.DATA.alerts[8])]) || a.openBattleList(); } // (no record: tSTL 6004.8, FUN_00031d5c)
   if (b.id === 'evac') { a.evacuateClick(m.star, window.HO.rules(G).messageEvacuate); paint(); }
 }
 
@@ -1652,6 +1652,7 @@ function tapButton(id) {
   // (the alerts' words are the Talts'; their Palm OS look, a titled alert form, is still the page's alert)
   // (FUN_00034854: the push button is let go, FrmSetControlValue 0 and the form redrawn, only once the alert returns: capture 054)
   const alert = (aid, msg, arg) => { PS.held = id; if (palmAlert(aid, arg != null ? [arg] : [], () => { PS.held = null; paint(); })) return true; PS.held = null; return a.alertOver([msg]); };
+  if ((id === 1402 || id === 1408) && outAlert(a)) return; // (FUN_00034854: Talt 1200 once you are out)
   if (id === 1402) { // B
     if (sid == null) return alert(1400, TL('You have not selected a planet.'));
     if (G.stars[sid].owner !== a.ME) return alert(1300, TL("You don't own ^1!").replace('^1', G.stars[sid].name), G.stars[sid].name);
@@ -1875,6 +1876,21 @@ function drawFleetsPalm(cx, o) {
 // keep within the screen; the chosen item #330099 with white words.
 const tl = (w) => () => TL(w);
 const cmd = (fn) => () => { const a = API(); if (a && a.G) fn(a, a.G, a.UI); };
+// (FUN_00036c0e: before B, F and the game's commands, once you are out, player +0x36: Talt 1200 and nothing more)
+const outAlert = (a) => { const p = a.G.players[a.ME]; return !!(p && !p.alive) && (palmAlert(1200) || true); };
+const gcmd = (fn) => cmd((a, G, UI) => { if (!outAlert(a)) fn(a, G, UI); });
+// (Dismantle Current Fleet 1305, Cancel Fleet Trip 1306: Talt 1400 with no star, 2000 with no fleet, 1306's 1900 with no orders)
+function fleetCmd(a, G, UI, orders) { if (UI.sel == null) return palmAlert(1400), null; const f = a.curFleet(); if (!f) return palmAlert(2000), null;
+  if (orders && !(f.dest != null || (f.path && f.path.length))) return palmAlert(1900), null; return f; }
+// (Review Battle, FUN_00036fb2 / FUN_00031d5c: Talt 1400 with no star; else the selected star's last battle replayed; with none of
+// yours there, an ally's: tSTL 6004.16, else 6004.8, both Talt 2300)
+function reviewBattle(a, G, UI) {
+  if (UI.sel == null) return palmAlert(1400);
+  const at = G.battles.filter(b => b.star === UI.sel), mine = at.filter(b => b.sides.includes(a.ME)).pop(), p = G.players[a.ME];
+  if (mine) return a.openBattle(mine.id);
+  const ally = at.some(b => b.sides.some(o => window.HO.isAllied ? window.HO.isAllied(G, a.ME, o) : (p.allies || []).includes(o)));
+  palmAlert(2300, [window.HO.say(G, window.HO.DATA.alerts[ally ? 16 : 8])]);
+}
 const palmAlertMsg = (msg) => { const a = API(); a.alertOver([msg]); };
 function buildShips(a, G, UI) { const sid = UI.sel; if (sid == null) return palmAlert(1400) || palmAlertMsg(TL('You have not selected a planet.')); if (G.stars[sid].owner !== a.ME) return palmAlert(1300, [G.stars[sid].name]) || palmAlertMsg(TL("You don't own ^1!").replace('^1', G.stars[sid].name)); a.openBuild(sid); }
 function groupFleets(a, G, UI) { const sid = UI.sel; if (sid == null) return palmAlert(1400) || palmAlertMsg(TL('You have not selected a planet.')); if (!fleetsHere(G, a.ME, sid, false).length) return palmAlert(1500, [G.stars[sid].name]) || palmAlertMsg(TL("You don't have any fleets at ^1!").replace('^1', G.stars[sid].name)); a.openOrganize(sid); }
@@ -1952,15 +1968,17 @@ T.menuLayout = {
     [tl('New Game…'), () => { const a = API(); if (a.G && !a.G.over) { if (!palmAlert(2100, [], (b) => { if (b === 0) a.newGameDialog(); })) a.confirmBox(TL('Starting a new game will replace the current game. Are you sure?'), () => a.newGameDialog()); } else a.newGameDialog(); }, null, null, null, 'N'], '-',
     [tl('End Turn'), cmd((a) => a.doEndTurn()), null, null, null, 'T'], '-',
     [tl('Enemies and Allies…'), cmd((a) => a.openPlayers())], [tl('Rank History…'), () => pdOpen(PDF.ranks)], [tl('Preferences…'), cmd(() => openPalmPrefs())]],
-  Ships: [[tl('Build Ships…'), cmd(buildShips), null, null, null, 'B'], [tl('List All Fleets…'), cmd((a) => a.openFleetList())], [tl('Show Ship Info'), cmd(showShipInfo), null, null, null, 'S'], '-',
-    [tl('Group Fleets…'), cmd(groupFleets), null, null, null, 'G'], [dismantleLabel, cmd((a) => { const f = a.curFleet(); if (f) a.toggleScrapFleet(f); }), null, null, null, 'D'],
-    [tl('Cancel Fleet Trip'), cmd((a, G) => { const f = a.curFleet(); if (f && (f.dest != null || (f.path && f.path.length))) { window.HO.cancelMove(G, f); a.draw(); a.renderPanel(); a.save(); } })], '-',
-    [tl('Scrap Ship Types…'), cmd((a) => a.openScrapTypes())], '-', [tl('Review Battle…'), cmd((a) => a.openBattleList()), null, null, null, 'R']],
-  Galaxy: [[tl('List All Explored Stars…'), cmd((a) => a.openStarList()), null, null, null, 'L'], [evacuateLabel, cmd((a, G, UI) => { if (UI.sel != null && a.evacuateHere(G.stars[UI.sel])) a.evacuateClick(UI.sel); }), null, null, null, 'E'], '-',
-    [tl('Dip Into Savings…'), cmd((a) => a.openDip())], '-',
-    [tl('Give Money/Metal To…'), cmd((a) => a.openGive())], [tl('Send Msg To…'), cmd((a) => a.openChat())], [tl('Surrender To…'), cmd((a) => a.openSurrender())], '-',
-    [tl('AutoPlay…'), cmd(() => openPalmAutoPlay()), null, null, null, 'A'], [tl('Play One Turn For Me'), cmd((a) => a.playOneTurn()), null, null, null, 'U'], '-',
-    [tl('Armageddon…'), cmd(() => pdOpen(PDF.armageddon))]],
+  Ships: [[tl('Build Ships…'), gcmd(buildShips), null, null, null, 'B'], [tl('List All Fleets…'), cmd((a) => a.openFleetList())], [tl('Show Ship Info'), cmd(showShipInfo), null, null, null, 'S'], '-',
+    [tl('Group Fleets…'), gcmd(groupFleets), null, null, null, 'G'], [dismantleLabel, gcmd((a, G, UI) => { const f = fleetCmd(a, G, UI, false); if (f) a.toggleScrapFleet(f); }), null, null, null, 'D'],
+    [tl('Cancel Fleet Trip'), gcmd((a, G, UI) => { const f = fleetCmd(a, G, UI, true); if (f) { window.HO.cancelMove(G, f); a.draw(); a.renderPanel(); a.save(); } })], '-',
+    [tl('Scrap Ship Types…'), gcmd((a) => a.openScrapTypes())], '-', [tl('Review Battle…'), gcmd(reviewBattle), null, null, null, 'R']],
+  Galaxy: [[tl('List All Explored Stars…'), cmd((a) => a.openStarList()), null, null, null, 'L'],
+    // (FUN_0003734e: Talt 1400 with no star, 1300 on another's; the questions Talt 2400, T.alert)
+    [evacuateLabel, gcmd((a, G, UI) => { if (UI.sel == null) return palmAlert(1400); const st = G.stars[UI.sel]; if (st.owner !== a.ME) return palmAlert(1300, [st.name]); if (a.evacuateHere(st)) a.evacuateClick(UI.sel); }), null, null, null, 'E'], '-',
+    [tl('Dip Into Savings…'), gcmd((a) => a.openDip())], '-',
+    [tl('Give Money/Metal To…'), gcmd((a) => a.openGive())], [tl('Send Msg To…'), gcmd((a) => a.openChat())], [tl('Surrender To…'), gcmd((a) => a.openSurrender())], '-',
+    [tl('AutoPlay…'), gcmd(() => openPalmAutoPlay()), null, null, null, 'A'], [tl('Play One Turn For Me'), gcmd((a) => a.playOneTurn()), null, null, null, 'U'], '-',
+    [tl('Armageddon…'), gcmd(() => pdOpen(PDF.armageddon))]],
   Map: [[tl('Zoom In'), () => zoomStep(1), null, null, null, '+'], [tl('Zoom Out'), () => zoomStep(-1), null, null, null, '-'], '-',
     [tl('Center On Star'), cmd(centerOnStar), null, null, null, 'C'], '-', [tl('Find A Star…'), cmd(() => findStar()), null, null, null, 'F']],
 };
@@ -2047,6 +2065,10 @@ T.window = (name, ...args) => (name === 'armageddon' && ON() && API() && API().G
 const prevYouWon = T.youWonLayout;
 T.youWonLayout = (kind, Y, done) => (ON() && API() && API().G ? pdOpen(Object.assign({}, PDF.gameover, { kind, Y, after: done })) : prevYouWon ? prevYouWon(kind, Y, done) : false);
 // the New Game window: on the Palm screen, Creation over it (the page's window unseen behind)
+// (FUN_00034d08: a second tap on the same star within 100 ticks opens Build Ships only on your own colony, after Talt 1200's check;
+// a star not yours does nothing, no battle replay)
+const prevStarDbl = T.starDbl;
+T.starDbl = (sid) => { if (!ON()) return prevStarDbl ? prevStarDbl(sid) : false; const a = API(); if (a && a.G && a.G.stars[sid].owner === a.ME && !a.G.over && !outAlert(a)) a.openBuild(sid); return true; };
 const prevNewGame = T.newGame;
 T.newGame = (f, ctx) => { if (prevNewGame) prevNewGame(f, ctx); if (ON() && !palmSplash(() => { if (f.isConnected && ON()) openCreation(f); })) openCreation(f); };
 // the start-up (FUN_0007a8ae): the splash, once a page load; its OK goes to the loaded game's Galaxy, or with no saved game to Creation
