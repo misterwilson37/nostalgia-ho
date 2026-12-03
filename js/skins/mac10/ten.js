@@ -557,7 +557,7 @@ window.HOMAC10_BUILD = (K) => {
       button('Cancel', [251, 298, 268, 359], () => a.closeModal()), more,
       el('div', { style: 'position:absolute;inset:0' }, ...parts));
     const holder = el('div', { class: 'cg20 cg10' }, box);
-    const rest = [...f.childNodes]; f.prepend(holder);
+    const rest = [...f.childNodes]; f.prepend(holder); K.fit20(holder, box);
     const keep = (n) => n.classList && (n.classList.contains('picks') || n.classList.contains('langnote') || n.classList.contains('btns'));
     const rs = field('rules'), dress = () => { const on = !rs || rs.value === '10'; box.style.display = on ? '' : 'none'; win.classList.toggle('mac10dlg', on && !opened); for (const n of rest) if (n.style && !keep(n)) n.style.display = on && !opened ? 'none' : ''; };
     if (rs) rs.addEventListener('change', dress); dress();
