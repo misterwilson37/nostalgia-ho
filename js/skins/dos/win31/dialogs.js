@@ -37,7 +37,7 @@ D.battleSpeed = function () {
   W.open(8, {
     label: 'Battle Speed',
     text: { '#0': 'Battle Speed:', '#2': 'Fast', '#3': 'Slow', 101: 'Fully Animated Battles', 1: 'OK' },
-    scroll: { 100: { min: O.min, max: O.max, pos: v } }, checks: { 101: full },
+    scroll: { 100: { min: O.min, max: O.max, pos: v, page: W.page00c5(O.min, O.max) } }, checks: { 101: full }, // (the program's bar is 4 to 60 (10a0:0444); the page its rule's on the remake's range)
     on: { 100: (n) => { v = n; }, 101: (on) => { full = on; }, 1: (_, dlg) => { P.battleSpeed = v; P.fullAnim = full; a.savePrefs(); dlg.close(); } },
   });
 };
@@ -187,7 +187,7 @@ W.newGame = function (f) {
     const dlg = W.build(11, {
       title: 'Create New Galaxy', label: 'Create New Galaxy', baseX: 9.87, close: () => a.closeModal(),
       text: { 501: String(n0), '#19': 'Galaxy Density:', '#20': 'Galaxy Style:', '#21': 'Computer Intelligence:', '#22': 'Galaxy Size:', '#23': 'Number of Computer Players:', 2: 'Cancel', 1: 'Create' },
-      pics, scroll: { 500: { min: 0, max: 19, pos: n0, page: 5 } }, // (WM_HSCROLL, 1108:1bf4 -> 00c5: a page is the range over 4 rounded up, over 16 past a range of 64)
+      pics, scroll: { 500: { min: 0, max: 19, pos: n0, page: W.page00c5(0, 19) } }, // (WM_HSCROLL, 1108:1bf4 -> 00c5)
       on: { 500: (n, d) => { if (comp) { comp.value = String(n); fire(comp); } const t = d.get('501'); if (t) t.textContent = String(n); }, 2: () => a.closeModal(), 1: () => put(entry()) },
     });
     CG.forEach((G) => G.ids.forEach((id, i) => {
@@ -568,7 +568,7 @@ D.autoPlay = function () {
     label: 'Auto Play',
     text: { '#0': 'Auto Play:', 100: 'Have computer play for me.', 101: 'Just mark me done every turn.', 102: "I'll play my own turns, thank you.",
       '#4': 'Under auto play, event messages should disappear after:', 201: String(secs), '#6': 'Seconds', 1: 'OK' },
-    scroll: { 200: { min: 0, max: 15, pos: secs } }, on,
+    scroll: { 200: { min: 0, max: 15, pos: secs, page: W.page00c5(0, 15) } }, on, // (WM_HSCROLL, 10a0:01ab -> 1108:00c5)
   });
   if (!dlg) return false;
   radios(dlg); const r = dlg.get('102'); if (r) r.focus();
@@ -583,7 +583,7 @@ D.pollSpeed = function () {
   W.open(26, {
     label: 'Polling Time',
     text: { '#0': 'Polling Time:', '#2': 'Fast', '#3': 'Slow', 101: String(v), '#5': 'Seconds', '#6': 'A fast polling time will let you know about turn updates more quickly but may slow down the computer.', 1: 'OK' },
-    scroll: { 100: { min: 1, max: 30, pos: v } },
+    scroll: { 100: { min: 1, max: 30, pos: v, page: W.page00c5(1, 30) } }, // (WM_HSCROLL, 10a0:0393 -> 1108:00c5)
     on: { 100: (n, d) => { v = n; const t = d.get('101'); if (t) t.textContent = String(n); }, 1: (_, d) => { P.poll = v; a.savePrefs(); d.close(); } },
   });
 };

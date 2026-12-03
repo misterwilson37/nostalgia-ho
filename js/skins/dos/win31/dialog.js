@@ -309,6 +309,9 @@ function scale(ow, oh) {
   return fit >= 2 ? 2 : fit >= 1 ? 1 : Math.max(0.5, fit);
 }
 
+// The program's dialogs' scroll bars (Create New Galaxy, Auto Play, Polling Time, Battle Speed) all go through 1108:00c5: a page is the range over 4, rounded up
+// (over 16 past a range of 64), a line 1, the thumb where it is dragged.
+W.page00c5 = (min, max) => { const r = max - min; return Math.max(1, Math.ceil(r / (r > 64 ? 16 : 4))); };
 W.scrollBar = (...a) => { style(); return scrollBar(...a); }; // (the Reports window's, js/skins/dos/win31/frame.js: in a .w31sbw box with --wu set, not a .w31d, which is a dialog)
 W.has = (id) => !!(W.templates && W.templates[id]);
 // HOWIN31.build(id, o): the dialog's element and its handle without opening it (for a window that lives in the page, as the Startup window on the title page);
