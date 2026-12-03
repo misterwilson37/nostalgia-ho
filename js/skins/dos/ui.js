@@ -1074,11 +1074,16 @@ function spread(vals, i, nv) {
   if (!others.length) out[i] = 1000;
   return out;
 }
-function dragBars(q, x0, y0, getVals, kind, set, fromPix, geo) {
+function dragBars(q, x0, y0, getVals, kind, set, fromPix, geo, o) {
   q.c.style.touchAction = 'none';
   q.c.addEventListener('pointerdown', (ev) => {
-    const i = vbarHit(x0, y0, getVals().length, q.at(ev), geo); if (i < 0) return;
-    ev.preventDefault(); if (getVals()[i] < 0) { window.HOAPI.beep(); return; }
+    // (FUN_1010_04a7, read 3 Dec 2026: the column is (x - (x0 + 4)) / 27 held to the first and last bar, so a press beside the bars takes the
+    // nearest; a bar that cannot be set (-1) plays the click, 1000 (FUN_1100_03c9 with -1). TECHWNDDLGPROC's WM_LBUTTONDOWN plays the click for
+    // a press left of x0 or above y0 (o.outsideClick). A later version's sixth bar (geo) keeps its own hit test.)
+    const pt = q.at(ev), n = getVals().length, click = () => { const a = window.HOAPI; if (a.Sound) a.Sound.play(1000); };
+    if (!geo && (pt.h < x0 || pt.v < y0)) { if (o && o.outsideClick) { ev.preventDefault(); click(); } return; }
+    const i = geo ? vbarHit(x0, y0, n, pt, geo) : Math.max(0, Math.min(n - 1, Math.floor((pt.h - x0 - 4) / 27))); if (i < 0) return;
+    ev.preventDefault(); if (getVals()[i] < 0) { click(); return; }
     const start = getVals();
     const move = (e) => { const pt = q.at(e), px = Math.max(0, Math.min(50, y0 + 50 - pt.v)); set(spread(start, i, kind === 2 ? fromPix(px) : px * 1000 / 50), false); };
     const up = (e) => { window.removeEventListener('pointermove', move); window.removeEventListener('pointerup', up); move(e); set(null, true); };
@@ -1204,7 +1209,7 @@ function techBoxDos() {
     vbars(q, 80, y0, vals(), 2, names, toPix, [techc()], rad ? { b: 14, g: 8 } : null);
   };
   draw();
-  dragBars(q, 80, y0, vals, 2, (v, end) => { if (v) { keys.forEach((k, i) => { p.talloc[k] = v[i] / 1000; }); draw(); } if (end) { a.save(); a.renderPanel(); } }, fromPix, rad ? { b: 14, g: 8 } : null);
+  dragBars(q, 80, y0, vals, 2, (v, end) => { if (v) { keys.forEach((k, i) => { p.talloc[k] = v[i] / 1000; }); draw(); } if (end) { a.save(); a.renderPanel(); } }, fromPix, rad ? { b: 14, g: 8 } : null, { outsideClick: true });
   return q.c;
 }
 function rosterDos() {
