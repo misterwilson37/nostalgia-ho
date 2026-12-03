@@ -2664,7 +2664,7 @@ function sceneChrome(root, B) {
     const row = UIEl('div', 'ios-ccr'); row.style.cssText = `display:flex;gap:${bpt(a80)}`;
     row.append(btn('button-leaderboards', 'Leaderboards', gc('Leaderboards')), btn('button-achievements', 'Achievements', gc('Achievements')));
     const rank = UIEl('div', 'ios-ccrank'); rank.style.cssText = `display:none;flex-direction:column;align-items:center;gap:${bpt(a80)};color:#fff;font-size:${bpt(pad ? 16 : BGD().a38)};line-height:${bpt(Math.ceil((pad ? 16 : BGD().a38) * ARIAL_LINE))};white-space:nowrap`;
-    let pts = 0; try { pts = (JSON.parse(localStorage.getItem(RS.gameCenter.key)) || {}).master_points | 0; } catch (e) {}
+    let pts = 0; try { pts = ((A() && A().gameCenterRec ? A().gameCenterRec(RS.gameCenter) : JSON.parse(localStorage.getItem(RS.gameCenter.key))) || {}).master_points | 0; } catch (e) {} // (the shared total of 5.0.5's family: js/skins/classic/ui.js joinRanks)
     if (pts) {
       const R = (HO.DATA.ranks || []).map(r => r[1]); let i = 0; while (i + 1 < R.length && pts >= R[i + 1]) i++;
       const t1 = UIEl('span'), t2 = UIEl('span'); t1.textContent = fillT(tmplS(24), (HO.DATA.ranks[i] || [''])[0]); t2.textContent = fillT(tmplS(25), pts);

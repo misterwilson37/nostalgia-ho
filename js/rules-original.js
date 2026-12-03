@@ -751,6 +751,16 @@ function difficulty(o) {
   if (y >= 5000) sc -= trunc(y / 5000);
   return trunc(clamp(sc, 30, 140));
 }
+const RANK_LIMITS = [[4, 4, 4, 10, 100, 4, 0], [4, 4, 4, 10, 100, 5, 0], [4, 4, 4, 10, 125, 5, 0], [3, 4, 4, 10, 125, 5, 0], [3, 4, 4, 20, 125, 5, 0],
+  [3, 4, 5, 20, 125, 5, 0], [3, 4, 5, 20, 150, 5, 0], [2, 4, 5, 20, 150, 5, 0], [2, 5, 5, 20, 150, 5, 0], [2, 5, 5, 30, 150, 5, 0],
+  [2, 5, 5, 30, 175, 5, 0], [2, 5, 6, 30, 175, 5, 0], [2, 6, 6, 30, 175, 5, 0], [2, 6, 6, 30, 175, 6, 0], [2, 6, 6, 50, 175, 6, 0],
+  [2, 6, 6, 50, 200, 6, 0], [2, 7, 6, 50, 200, 6, 0], [1, 7, 6, 50, 200, 6, 0], [1, 7, 7, 50, 200, 6, 0], [1, 8, 7, 50, 200, 6, 0],
+  [1, 8, 7, 50, 200, 7, 0], [1, 8, 7, 50, 200, 7, 1], [1, 8, 7, 50, 200, 7, 1], [1, 8, 7, 50, 200, 7, 1], [1, 8, 7, 50, 200, 7, 1]];
+// what a rank lets you choose in the New Game window (see rankLimits below)
+function rankLimits505(rank) {
+  const r = RANK_LIMITS[Math.max(0, Math.min(RANK_LIMITS.length - 1, rank | 0))];
+  return { lowStart: r[0], computers: r[1], cstarts: r[2], years: r[3], iq: r[4], shapes: r[5], buddies: !!r[6] };
+}
 // master points for a win at that difficulty (FUN_10055f60)
 const masterPoints = (d) => d < 10 ? 0 : Math.min(10000000, trunc(3 ** ((Math.max(30, d) - 30) / 10)));
 
@@ -2944,6 +2954,15 @@ E.registerRules('original', {
 Object.defineProperties(E.RULESETS.original, Object.fromEntries(Object.entries({
   // the 5.0.5 turn (is505 above); js/rules-palm.js sets it too
   turn505: true,
+  // CONFIRMED (FUN_10059570, the New Game window; its table, 25 records of 0x74 bytes, the rank's name first, at 0xeaa50 of the
+  // program's PEF, the rank by the preferences' master points): from +0x2c, the lowest home system you may start as (HumS: the
+  // items below it greyed, 1 Outpost ... 7 Abundant), the most computers (NumC), how many home systems the computers may be given
+  // from Outpost up (ComS; Based on IQ after them), the most years a turn (YrPT: 20, 30, 50 greyed below them), the highest IQ
+  // (a word at +0x30: CpIQ and mxIQ), how many galaxy shapes (Gshp), the Best Buddies box (cbud, greyed when 0). Each greyed
+  // menu item gets " (Need more MPs)" (misc string 0x3c) after its words (rs.rankGrey). The Palm's RANK 1000 is this table
+  // value for value (js/rules-palm.js). Every rank can be left: the hardest game a rank allows earns at least the next rank's
+  // points in one win up to Desperado (156 points at City Slicker), then 5, 51 and 508 wins under addMasterPoints505's cap.
+  rankLimits: rankLimits505, rankGrey: true,
   // 5.0.5 marks fleets and ship types and dismantles them at End Turn (FUN_10062c10, FUN_10074580)
   flagScrap, flagScrapDesign, scrapWords: { fleet: ['Dismantle Current Fleet', 'Don’t Dismantle Current Fleet'] },
   // the turn (above): pass 1 for everyone in `economy`, battles in `battle`,

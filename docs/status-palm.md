@@ -481,5 +481,6 @@ it found and what was built:
 
 Every Palm form of the menus is drawn now (7f), and every gap traced (Dec 2026). The four LIKELY readings left (the Tips' scroll step, the routes' fuel and turns-left fields, Organize's list-arrow taps, the
 battle's tick rate) are read now, in the program and the m505 ROM (Dec 2026). The display audit is done (section 8: no row open,
-seven gaps with their reasons). What is left: the gaps' readings (the fleet words' flag, the two for the device); and whether 5.0.5's
-own New Game window locks the same choices by rank (the Palm's are applied).
+seven gaps with their reasons). What is left: the gaps' readings (the fleet words' flag, the two for the device). 5.0.5's New Game window
+locks the same choices by rank (its table is the Palm's, value for value) and does so in the remake now, greyed with " (Need more
+MPs)"; the Palm, 5.0.5, iOS and Android share one master-point total (docs/original-findings.md 13).

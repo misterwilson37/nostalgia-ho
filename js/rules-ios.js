@@ -203,7 +203,7 @@ function autoPlaySettings(G, p, set) {
 // (RankLevelDialogLayer, below); with no new rank it asks again while you
 // have named fewer stars than your rank, unless you once cancelled (+0x373).
 // The remake has no Game Center: the skin keeps this record in the browser,
-// under its own key for this ruleset (never 5.0.5's or another's), and the
+// under its own key for this ruleset, its points the shared total of 5.0.5's family (ui.js joinRanks), and the
 // achievements are listed, not shown as Game Center's.
 const RANKS = () => (DATA.ranks || []).map(r => r[1]);
 const rankOf = (pts) => { const R = RANKS(); let i = 0; while (i + 1 < R.length && pts >= R[i + 1]) i++; return i; };
@@ -436,10 +436,13 @@ const rs = Object.assign(base, {
   nameAStar: { when: 'rank', text: 'Congratulations! You may name a star for use in future games:', keep: 0, use: 'put', put: 5, max: 11,
     taken: 'Sorry, but there is already a star with that name. How about a different name?' },
   // CONFIRMED (Game Center, above): master points are the leaderboard's, not
-  // 5.0.5's, so they aren't kept with 5.0.5's records: the skin awards them
-  // through rs.gameCenter (masterPoints left out, so the 5.0.5 rank history
-  // isn't written for this ruleset).
+  // 5.0.5's: the skin awards them through rs.gameCenter (masterPoints left
+  // out, so 5.0.5's award isn't run twice); the remake then adds them to the
+  // total 5.0.5's family shares (Jake, 3 Dec 2026: ui.js joinRanks).
   masterPoints: undefined,
+  // CONFIRMED (docs/ios-findings.md, "Locking settings by rank"): the app reads none of the rank records' unlock fields, so
+  // nothing in its New Game screen is locked; 5.0.5's table (rankLimits) left out. Android, built on this, the same.
+  rankLimits: undefined, rankGrey: undefined,
 });
 // CONFIRMED (Star Names, 257, read by 0x10008eab0 / 0x10008eae4; dealt by the
 // galaxy set-up 0x10002a38c @0x10002b9d8-0x10002bcac): 5.0.5's 255 with

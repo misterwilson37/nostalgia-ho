@@ -924,10 +924,20 @@ At the end of a game it is adjusted:
 - Reaching a rank shows "Congratulations! You have achieved the rank of: …"
   with its picture and what it unlocks. Game > Rank history shows your rank,
   your points and your wins.
-- NOT IMPLEMENTED: **locking options by rank.** The original greys out
-  settings until you reach the rank, marked "(Need more MPs)". The web app
-  leaves every setting open, so a parent and child can play any game from the
-  start. The unlock list is shown for interest.
+- **Locking options by rank** (Dec 2026, Jake: "lock them by rank like the
+  original"): the New Game window greys what your rank doesn't allow, with
+  " (Need more MPs)" after it (FUN_10059570; the table, 25 records of 0x74
+  bytes at 0xeaa50 of the PEF, is the Palm's RANK 1000 value for value). Every
+  rank can be left: the hardest game a rank allows reaches the next rank in one
+  win up to Desperado (156 points at City Slicker, where 10 are needed), then
+  5, 51 and 508 wins under the award's cap; any win with a computer earns at
+  least 1 point (the difficulty is never below 30). The remake's "Any (1-8)"
+  computers (5.0.5's "Any (1-8)" is MENU 206, its hidden Number of Humans) is
+  hidden while the rank allows fewer than 8.
+- **One total for 5.0.5's family** (Dec 2026, Jake): 5.0.5, the Palm, iOS and
+  Android rank by the same points, so they share one total ("ho5.profile"); the
+  iOS and Android records keep their achievements and take their points from
+  it (ui.js joinRanks: once, the points they had earned alone are added).
 - INFERRED: in the web app, no points are given when the computer was playing
   your final turn (Auto play). The original's rule for this wasn't found.
 

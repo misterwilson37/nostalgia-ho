@@ -2260,7 +2260,32 @@ function awardMasterPoints(byComputer) {
 // report (79), a new rank's window, then the Name a Star window
 // (rs.nameAStar) when the record asks for one; Cancel there stops the asking.
 // The Game menu's "Game Center…" shows the record.
-function gameCenterRec(GC) { try { return JSON.parse(localStorage.getItem(GC.key) || 'null'); } catch (e) { return null; } }
+// One rank for 5.0.5's family (Jake, 3 Dec 2026): 5.0.5, the Palm, iOS and Android rank by the same master points (the same 25
+// ranks, award and cap), so they share one total, "ho5.profile". The Game Center records (iOS, Android) keep their achievements and
+// games won under their own keys and take their points from the shared total; a rank already reached in any of them is dated in
+// the record, so it isn't announced again. Once, the points a record had earned on its own are added to the shared total.
+function joinRanks() {
+  try {
+    if (localStorage.getItem('ho5.ranksJoined')) return;
+    const pr = profile(), today = new Date().toISOString().slice(0, 10);
+    for (const rs of Object.values(HO.RULESETS)) {
+      const GC = rs && rs.gameCenter; if (!GC || !GC.key) continue;
+      const r = JSON.parse(localStorage.getItem(GC.key) || 'null'), pts = r ? r.master_points | 0 : 0;
+      if (pts > 0) { pr.points += pts; pr.games.push({ date: today, year: 0, difficulty: 0, points: pts }); }
+    }
+    localStorage.setItem('ho5.profile', JSON.stringify(pr)); localStorage.setItem('ho5.ranksJoined', '1');
+  } catch (e) {}
+}
+function gameCenterRec(GC) {
+  joinRanks();
+  let r = null; try { r = JSON.parse(localStorage.getItem(GC.key) || 'null'); } catch (e) {}
+  const pr = profile(); if (!r && !pr.points) return r;
+  r = Object.assign(GC.blank(), r || {}); r.master_points = pr.points;
+  const cur = rankOf(pr.points), R = HO.DATA.ranks || [], ranks = r.ranks = Object.assign({}, r.ranks);
+  let sum = 0, k = 0; const when = (i) => { for (; k < pr.games.length && sum < R[i][1]; k++) sum += pr.games[k].points || 0; return (pr.games[k - 1] || {}).date || new Date().toISOString().slice(0, 10); };
+  for (let i = 0; i <= cur; i++) if (!ranks[i]) ranks[i] = i ? when(i) : (pr.games[0] || {}).date || new Date().toISOString().slice(0, 10);
+  return r;
+}
 function awardGameCenter() {
   const rs = G && HO.rules(G), GC = rs && rs.gameCenter;
   if (!GC || G.gcDone || hotSeat() || !(G.over || !me().alive)) return;
@@ -2269,6 +2294,7 @@ function awardGameCenter() {
   const d = won && rs.difficulty ? rs.difficulty(Object.assign({}, G.opts, { armageddons: G.armageddons || 0, won: true, year: G.year })) : 0;
   const r = GC.gameOver(gameCenterRec(GC), { gameId: String(G.opts.seed), won, difficulty: d }, keptStars(G.rules).length);
   try { localStorage.setItem(GC.key, JSON.stringify(r.rec)); } catch (e) {}
+  if (r.points) { const pr = profile(); pr.points = r.rec.master_points; pr.games.push({ date: new Date().toISOString().slice(0, 10), year: G.year, difficulty: d, points: r.points }); try { localStorage.setItem('ho5.profile', JSON.stringify(pr)); } catch (e) {} } // (the shared total)
   if (r.points) me().inbox.push({ text: HO.report(79, d, fmt(r.points)), icon: 'm9035' });
   const decline = () => { const rec = gameCenterRec(GC) || GC.blank(); rec.starsDeclined = true; try { localStorage.setItem(GC.key, JSON.stringify(rec)); } catch (e) {} };
   const name = r.askName && rs.nameAStar ? () => openNameStar(null, decline) : null;
@@ -2323,7 +2349,7 @@ function openRanks() {
   const body = el('div', { class: 'rank' },
     el('img', { src: A.jpg[cur], alt: '' }),
     el('h3', null, R[cur][0]), el('p', null, `Total master points: ${fmt(pr.points)}`),
-    el('p', { class: 'sub' }, 'You earn master points by winning games with the 5.0.5 or Palm OS 5 rules. The harder the game, the more points.'),
+    el('p', { class: 'sub' }, 'You earn master points by winning games with the 5.0.5, Palm OS 5, iOS or Android rules: one total for all four. The harder the game, the more points.'),
     el('table', { class: 'ptable' }, el('tr', null, el('th', null, 'Rank'), el('th', null, 'Points'), el('th', null, 'Unlocks')),
       ...R.map((r, i) => el('tr', { class: i === cur ? 'me' : '' }, el('td', null, i <= cur ? '★ ' : null, r[0]), el('td', null, fmt(r[1])), el('td', null, r[2] || '')))));
   if (pr.games.length) body.append(el('h4', null, 'Wins'), el('table', { class: 'ptable' }, el('tr', null, el('th', null, 'Date'), el('th', null, 'Year'), el('th', null, 'Difficulty'), el('th', null, 'Points')),
@@ -6742,7 +6768,10 @@ function newGameDialog() {
     // your home system just after the computers' IQ, as the original window has it
     const box = k === 'claude' ? claudeBox : orig ? origBox : null;
     if (box && startSel.parentNode !== box) box.insertBefore(startSel, box.children[1]);
-    buddyO.hidden = !orig || !!(ngr.rankLimits && !ngr.rankLimits(rankOf(profile().points)).buddies); buddyC.hidden = k !== 'claude';
+    // (rs.rankGrey: 5.0.5 keeps a locked choice in its menu, greyed, " (Need more MPs)" after it, and greys the Best Buddies box,
+    // FUN_10059570; the Palm's Creation lists only what the rank allows and shows the box from rank 22)
+    const RL0 = ngr.rankLimits ? ngr.rankLimits(rankOf(profile().points)) : null, grey = !!(RL0 && ngr.rankGrey);
+    buddyO.hidden = !orig || (!!RL0 && !RL0.buddies && !grey); buddyO.querySelector('input').disabled = grey && !RL0.buddies; buddyC.hidden = k !== 'claude';
     // 1.2 fixes the computers (one) and has no women
     f.querySelector('select[name=computers]').closest('label').hidden = mac12;
     f.querySelector('select[name=female]').closest('label').hidden = mac12 || ten;
@@ -6750,16 +6779,21 @@ function newGameDialog() {
     const csel = f.querySelector('select[name=computers]');
     // rs.rankLimits(rank): what your rank lets you choose, as the version's own New Game window (the Palm's RANK 1000)
     const RL = ngr.rankLimits ? ngr.rankLimits(rankOf(profile().points)) : null;
-    for (const o of csel.options) if (/^\d+$/.test(o.value)) o.hidden = (+o.value > 8 && !w95 && !mac3 && !(ten && +o.value <= 10)) || !!(RL && +o.value > RL.computers); // (1.0: up to 10)
+    const NEED = tl(' (Need more MPs)'), lockOpt = (o, locked) => { // (a choice the rank doesn't allow: hidden, or greyed with the words)
+      if (o.dataset.mp) { o.textContent = o.textContent.slice(0, -o.dataset.mp.length); delete o.dataset.mp; }
+      o.disabled = grey && locked; if (grey && locked) { o.textContent += NEED; o.dataset.mp = NEED; }
+      return !grey && locked; };
+    for (const o of csel.options) if (/^\d+$/.test(o.value)) { const lk = lockOpt(o, !!(RL && +o.value > RL.computers)); o.hidden = (+o.value > 8 && !w95 && !mac3 && !(ten && +o.value <= 10)) || lk; } // (1.0: up to 10)
     if (!w95 && !mac3 && +csel.value > (ten ? 10 : 8)) csel.value = ten ? '10' : '8';
     if (RL && +csel.value > RL.computers) csel.value = String(RL.computers);
-    { const lim = (name, ok) => { const e = f.querySelector(`select[name=${name}]`); if (!e) return; [...e.options].forEach((o, i) => { o.hidden = !!RL && !ok(o, i); }); if (e.selectedOptions[0] && e.selectedOptions[0].hidden) { const vis = [...e.options].filter(o => !o.hidden); if (vis.length) e.value = vis[name === 'start' ? 0 : vis.length - 1].value; } };
+    { const lim = (name, ok) => { const e = f.querySelector(`select[name=${name}]`); if (!e) return; [...e.options].forEach((o, i) => { o.hidden = lockOpt(o, !!RL && !ok(o, i)); }); const so = e.selectedOptions[0]; if (so && (so.hidden || so.disabled)) { const vis = [...e.options].filter(o => !o.hidden && !o.disabled); if (vis.length) e.value = vis[name === 'start' ? 0 : vis.length - 1].value; } };
       lim('start', (o, i) => i >= RL.lowStart - 1); lim('o_cstart', (o, i) => o.value === 'iq' || i < RL.cstarts); lim('o_years', (o) => +o.value <= RL.years); lim('o_shape', (o, i) => i < RL.shapes);
       const iqE = f.querySelector('input[name=o_iq]'), mx = String(RL ? RL.iq : 200); if (iqE && iqE.max !== mx) { iqE.max = mx; if (+iqE.value > +mx) { iqE.value = mx; iqE.nextElementSibling.textContent = mx; } }
       const bud = buddyO.querySelector('input'); if (RL && !RL.buddies) bud.checked = false; }
     // Palm OS 5 has no "Any" choice for the computers, and alliances, luck and novas are always on
     const noAny = palm || ngr.anyComputers === false, noBoxes = palm || ngr.optionBoxes === false;
-    csel.querySelector('option[value=any]').hidden = noAny;
+    csel.querySelector('option[value=any]').hidden = noAny || !!(RL && RL.computers < 8); // (the remake's "Any (1-8)" would get past the rank's limit)
+    if (RL && RL.computers < 8 && csel.value === 'any') csel.value = String(Math.min(4, RL.computers));
     if (noAny && csel.value === 'any') csel.value = '4';
     // the IQ in steps (iOS: 50, 60, … 200)
     const iq = f.querySelector('input[name=o_iq]'), step = String(ngr.iqStep || 1);
@@ -7167,7 +7201,7 @@ window.addEventListener('DOMContentLoaded', () => {
     newGameDialog, titleScreen, hideTitle, continueChecked, importGame, exportGame, visibleTo, doEndTurn, flipBarScale, marksScrap, scrapWords, toggleScrapFleet,
     verOpts, modern, wheelRows, wheelList, wheelBox, hotSeat, openGameText, Prefs, savePrefs, switchPlayers, forceEndTurn, openBattleList, openFixSpending, lastBattles, playOneTurn, showMessages,
     // (and the windows tools/ui-lang-audit.js opens in every skin and language)
-    openPrefs, openAccount, openHall, hasHall, openMasterList, openRanks, profile, rankOf, // (profile, rankOf: the rank window a skin draws itself)
+    openPrefs, openAccount, openHall, hasHall, openMasterList, openRanks, profile, rankOf, gameCenterRec, // (profile, rankOf: the rank window a skin draws itself)
     arrivesText, markedLine, hallTables, playAgain, openTemperature, compareWords, tl, CMP_EN, CMP_ICONS, openSkillsList: () => openSkills(), hasCloud: () => !!CLOUD, cloudHall: (kind, order) => CLOUD.hallTop(G.rules, kind, order), cloudError: (e) => CLOUD.errorText(e), cloudUser: () => cloudUser(), // (what the iOS skin's own fleet list, Hall and Master Point List need)
     openGameCenter, switchPlayers, openFleetList, openStarList, exploredText, exploredData, openGive, openChat, winWords, others, menuDim, chatLimitToast, openNameStar, findRoute, autoRoute, runAutoPlay, autoPlaySliders, autoPlayWhere, openAutoPlaySettings, // (what a skin's own Give, Message, Dip and Surrender windows need)
     toggleArmageddon, openSkin, openSounds, openLanguage, openAutoPlay, openDip, openSurrender, openSavedGames, closeScreen, openPatchNotes,

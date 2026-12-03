@@ -739,7 +739,7 @@ stars and 16 player slots, and its alliance, luck and nova rules.
 
 | Area | 5.0.5 | iOS 1.2.9 |
 |---|---|---|
-| New Game options | Alliances, Luck in Battles and Best Buddies, "Any (1-8)" computers, IQ 50-200, options locked by rank | only Best Buddies; options always 7 (+0x20 with Best Buddies); computers 1-8; the IQ in tens; nothing locked (`-[NewGameScene updateCreationInfo]`, `newGameOptions`) |
+| New Game options | Alliances, Luck in Battles and Best Buddies, computers None-8 (MENU 207; MENU 206's "Any (1-8)" is the hidden Number of Humans), IQ 50-200, options locked by rank | only Best Buddies; options always 7 (+0x20 with Best Buddies); computers 1-8; the IQ in tens; nothing locked (`-[NewGameScene updateCreationInfo]`, `newGameOptions`) |
 | Players | up to 8 people and 8 computers, network play | one person (`-[SimpleServer isSinglePlayer]`), no network |
 | Commands | Surrender, Send Message | neither (`-[AdditionalMenu init]`); the computers still surrender and send messages |
 | Evacuate Planet | asks only for a profitable colony | asks for every colony ("Do you really want to evacuate %s?"); Kansas, one time in three, now with Cancel; the names compared whole (`tryEvacuatePlanet:`) |
