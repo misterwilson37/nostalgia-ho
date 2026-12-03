@@ -2185,6 +2185,8 @@ function renderMsg0() {
   }
   // online: once this player's orders are in (or they have no turn), who the turn waits for
   if (G.online && (ONL.sent || !onlineCanMove()) && !G.over) { box.append(waitingCard()); maybeHallOffer(); return; }
+  // T.endTurnShown(): false where the version's map has no End Turn button (the Mac 1.0 skin, unpatched); the menu's End Turn still ends it
+  if (T.endTurnShown && !T.endTurnShown()) { maybeHallOffer(); return; }
   const endPic = (T.endTurnPics && window.HOUI && T.endTurnPics[HOUI.lang]) || T.endTurnPic; // (a picture in the game's language, where the original has one: T.endTurnPics)
   if (endPic && A.img[endPic]) { // the theme's own End Turn button picture
     const btn = el('button', { class: 'clock pic', onclick: doEndTurn, 'aria-label': 'End turn', 'aria-keyshortcuts': 'T', 'data-help': 'endTurn', 'data-key': END_KEY() }, el('img', { src: A.img[endPic], alt: '' }));
@@ -5180,7 +5182,7 @@ const inEnglish = (text, lines) => UIL.lang === 'en' || inLang(lines) ? null : e
 // changed mid-game) and remembered for the next New Game ("ho5.patch"). Its
 // number is the version's + ".1" (HO.patchVersion). Hidden for a ruleset
 // with no fixes.
-const PATCH_TEXT = (rs) => `Apply the ${HO.patchVersion(rs)} patch: fixes for obvious bugs (not an official release)`;
+const PATCH_TEXT = (rs) => (rs && rs.patchLine ? rs.patchLine.replace('%s', HO.patchVersion(rs)) : `Apply the ${HO.patchVersion(rs)} patch: fixes for obvious bugs (not an official release)`); // (rs.patchLine: a version's own words, js/ui-text.js)
 const patchName = (rs) => `${HO.patchVersion(rs)} (unofficial patch)`;
 const patchOn = () => !!(G && G.opts && G.opts.patch) && HO.fixes(HO.rules(G)).length > 0;
 const titleTag = () => patchOn() ? ` · ${patchName(HO.rules(G))}` : '';
