@@ -435,6 +435,12 @@ what was built:
   or the map. Under Auto Play " Calculating Turn…" stays up while the run goes (the Palm holds it 2 seconds a turn; the page's run goes
   turn after turn). Marked i (`palm-processing-turn`): no capture of it. Not shown: " Creating game…" and " Loading saved game…"
   (FUN_00015d18), there only while the device works; here that work takes no time.
+- **The History's picture** (FUN_00013250, the table FUN_000292f8 decoded whole): Tbmp 9000 + the report's entry at (6, 16), 0x21
+  for a report not in the table, none for 1012; 1033-1035 the star's planet by gravity against home (FUN_000144b4: 2101 + 0..6) at
+  (4, 20); 1037 the other side's hat (FUN_00014670: 2818 + hat, + 9 a woman; 0x19 with no one) at (4, 14); 1085 0x27 + the
+  technology; 1003-1007 the new level's figures in ledFont (Palm OS font 6, the ROM's NFNT 10003) at (4, 32), red (winMask then
+  winOverlay). The arguments are read back from the report's words (the remake keeps the words, not the numbers). Compared: 080's hat
+  and place, 082's newspaper, 036's professor.
 - **Something interesting** (FUN_0002d68a): after a turn with report 1075, 1076, 1077, 1078, 1106, 1107 or 1129, Auto Play stops, and
   with Jump To History off Talt 2600 (OK, Show: the History).
 

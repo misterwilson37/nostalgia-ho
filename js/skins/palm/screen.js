@@ -328,7 +328,13 @@ function finishPaint(G) {
     const im = API().IMG['palm:l9500']; if (im && im.width) { fbCtx.imageSmoothingEnabled = false; fbCtx.drawImage(im, 4, 136 + DY); }
     fbCtx.fillStyle = css(entry(17)); fbCtx.fillRect(4, 136 + DY + Math.trunc(20 * PS.bar.m / 1000), 7, 2);
   }
-  if (PS.form === 'H' && PS.hPic && !PM.open) { fbCtx.imageSmoothingEnabled = false; fbCtx.drawImage(PS.hPic.im, PS.hPic.x, PS.hPic.y); }
+  if (PS.form === 'H' && PS.hPic && !PM.open) {
+    fbCtx.imageSmoothingEnabled = false; fbCtx.drawImage(PS.hPic.im, PS.hPic.x, PS.hPic.y);
+    // (0x13434-0x1355c: a technology's new level in ledFont, NFNT 10003, at the place + (2, 18): winMask in entry 0 then winOverlay
+    // in entry 4, the same glyphs at the same place, so red figures over the picture)
+    const f = window.PALMFONTS.digits;
+    if (PS.hPic.lvl != null && f) { fbCtx.fillStyle = css(entry(4)); let pen = 4; for (const ch of String(PS.hPic.lvl)) { const g = glyph(f, ch), cols = g[2]; for (let r = 0; r < f.height; r++) { const bb = g[3 + r]; if (bb) for (let i = 0; i < cols; i++) if ((bb >> (cols - 1 - i)) & 1) fbCtx.fillRect(pen + g[0] + i, 32 + r, 1, 1); } pen += g[1]; } }
+  }
 }
 
 
@@ -446,6 +452,41 @@ function moneyScroll(d) { PS.mscroll += d; const a = API(); if (a) a.renderPanel
 PS.hNum = 1;
 const REPORT = (() => { let res = null; return () => { if (res) return res; const L = (window.HO && window.HO.DATA && window.HO.DATA.reports) || []; res = L.map(t => new RegExp('^' + String(t).replace(/[.*+?^${}()|[\]\\]/g, '\\$&').replace(/%(\d+\.\d+)?[sdl]+/g, '[\\s\\S]*') + '$')); return res; }; })();
 const msgNo = (m) => { const L = REPORT(), t = String(m.text || ''); for (let i = 0; i < L.length; i++) if (L[i].test(t)) return 1000 + i; return null; };
+// The History's picture (FUN_00013250, the table FUN_000292f8, from the place (2, 14, 64, 64)): Tbmp 9000 + the report's entry at
+// (6, 16); none for 1012; 1033-1035 the star's planet by its gravity against home's (FUN_000144b4: 2101 + 0..6, the place wider than 25)
+// at (4, 20); 1037 the other side's hat (FUN_00014670: 2818 + the hat, + 9 a woman) at (4, 14), entry 0x19 with no one; 1085 0x27 + the
+// technology; 1003-1007 also the new level's figures (PS.hPic.lvl). Reports not in the table: 0x21.
+const HPIC = (() => { const t = {}, put = (v, ks) => ks.forEach(k => { t[k] = v; });
+  put(-1, [1012]); put(0x1f, [1000]); put(0x20, [1002]); put(5, [1003]); put(6, [1004]); put(7, [1005]); put(8, [1006]); put(9, [1007]); put(0x26, [1009]);
+  put(0x0a, [1008, 1086, 1113, 1114, 1115, 1121, 1126]); put(0x0c, [1133, 1134, 1136, 1137]); put(0x14, [1013, 1014, 1079, 1128, 1131, 1132]);
+  put(0x0d, [1015, 1029]); put(0x11, [1119]); put(0x0e, [1018, 1020, 1120, 1138]); put(0x0f, [1010, 1021, 1081, 1082, 1083, 1135, 1157, 1158]);
+  put(0x10, [1084, 1099]); put(0x13, [1025, 1034, 1087, 1088, 1089, 1090, 1091, 1092, 1093, 1094, 1095, 1096, 1097, 1098]);
+  put(0x15, [1017, 1019, 1073, 1080]); put(0x16, [1104, 1105, 1106, 1107, 1147, 1148, 1149]); put(0x17, [1031]); put(0, [1030, 1100, 1102]);
+  put(0x30, [1125]); put(0x2f, [1122, 1123]); put(0x2d, [1108]); put(0x2e, [1109]); put(3, [1022, 1023, 1024, 1110, 1111, 1112, 1150, 1152, 1153, 1156]);
+  put(0x1a, [1026, 1027]); put(0x24, [1036, 1038]); put(0x2c, [1117]); put(0x19, [1011, 1151]); put(1, [1028, 1071, 1072, 1101, 1103, 1116]);
+  put(2, [1127, 1130]); put(0x1e, [1032, 1139, 1154]); put(0x1b, [1016, 1033, 1035, 1118]); put(0x23, [1074, 1077, 1078, 1129]);
+  put(0x22, [1076, 1140]); put(0x25, [1075]); put(0x33, [1159]);
+  for (let k = 1039; k <= 1070; k++) t[k] = 0x18;
+  return t; })();
+function reportArgs(n, text) {
+  const t = ((window.HO.DATA || {}).reports || [])[n - 1000]; if (t == null) return null;
+  const re = new RegExp('^' + String(t).replace(/[.*+?^${}()|[\]\\]/g, '\\$&').replace(/%(\d+\.\d+)?[sdl]+/g, '([\\s\\S]*?)') + '$');
+  const m = re.exec(String(text)); return m ? m.slice(1) : null;
+}
+function histPic(a, G, m) {
+  const n = msgNo(m);
+  if (n == null) { const k = m.icon ? +String(m.icon).replace(/\D/g, '') : null; return k ? { n: k, x: 6, y: 16 } : null; }
+  const p = G.players[a.ME], H = window.HO;
+  if (n >= 1033 && n <= 1035 && m.star != null && p) return { n: 2101 + gravInset(G, p, H.know(G, p, m.star)) - 1, x: 4, y: 20 };
+  const v = n in HPIC ? HPIC[n] : 0x21, args = reportArgs(n, m.text) || [];
+  if (n === 1037) { // ("...%s lost %d.": the other side, by name)
+    const who = args[args.length - 2], o = G.players.findIndex(q => q && q.name === who);
+    return o >= 0 ? { n: 2818 + ((G.players[o].face || 0) % 9) + (G.players[o].female ? 9 : 0), x: 4, y: 14 } : { n: 9000 + 0x19, x: 6, y: 16 };
+  }
+  if (n === 1085) { const i = ['range', 'speed', 'weapons', 'shield', 'miniaturization'].findIndex(w => String(args[0] || '').toLowerCase().startsWith(w)); return { n: 9000 + 0x27 + Math.max(0, i), x: 6, y: 16 }; }
+  if (v < 0) return null;
+  return { n: 9000 + v, x: 6, y: 16, lvl: n >= 1003 && n <= 1007 && args[0] != null ? String(args[0]).trim() : null };
+}
 function history(G) { return (G.palmHist || []); }
 function keepHistory(a) {
   const G = a.G; if (!G) return; const p = G.players[a.ME];
@@ -488,8 +529,8 @@ function paintHistory(a, G, ME) {
       const c = entry(7), f = window.PALMFONTS, put = (fnt, str, x, y) => { let pen = x; for (const ch of str) { const g = glyph(fnt, ch), cols = g[2]; for (let r = 0; r < fnt.height; r++) { const b = g[3 + r]; if (b) for (let i = 0; i < cols; i++) if ((b >> (cols - 1 - i)) & 1) px(pen + g[0] + i, y + r, c); } pen += g[1]; } };
       put(f.largeBold, TL('Year'), 17, 29); put(f.digits || f.largeBold, yr[1], 27, 44);
     } else {
-      const IMG = a.IMG, n = m.icon ? +String(m.icon).replace(/\D/g, '') : null, im = n && (IMG['palm:l' + n] || IMG['palm:b' + n]);
-      if (im && im.width) PS.hPic = { im, x: 6, y: 16 }; else PS.hPic = null;
+      const IMG = a.IMG, pp = histPic(a, G, m), n = pp ? pp.n : null, im = n && (IMG['palm:l' + n] || IMG['palm:b' + n]);
+      if (im && im.width) PS.hPic = { im, x: pp.x, y: pp.y, lvl: pp.lvl }; else PS.hPic = null;
       wrapWords(window.HO.say(G, m.text), 135).slice(0, 7).forEach((ln, i) => text(ln, 4, 80 + 11 * i, BLACK));
     }
     if (yr) PS.hPic = null;
