@@ -36,6 +36,9 @@ html.mac10lay #map { background: #000; }
 .win.mac10dlg .wtitle { display: none; }
 .win.mac10dlg .wbody { padding: 0; background: transparent; }
 .win.mac10dlg .dl20 { margin: 5px; }
+/* (the remake's own rows under Create New Galaxy, the version and skin picks and Create galaxy, inside the frame's double border, not over it) */
+.win.mac10dlg form.newgame > .picks, .win.mac10dlg form.newgame > .btns, .win.mac10dlg form.newgame > .langnote { margin-left: 10px; margin-right: 10px; }
+.win.mac10dlg form.newgame > :last-child { margin-bottom: 10px; }
 .win.mac10dlg .dl20 select { font: 15px 'Mac Chicago 12', Chicago, sans-serif; border: 1px solid #000; box-shadow: 1px 1px 0 #000; background: #fff; color: #000; border-radius: 0; padding: 0 4px; appearance: none; }
 /* a narrow window (a phone held upright; the classic page's 760 pixels): the map on top, the windows under it, as the other skins stack; the
    two columns placed above had kept the map and the Report Window off the right of the screen, End Turn with them (real-play, 29 Nov 2026) */
