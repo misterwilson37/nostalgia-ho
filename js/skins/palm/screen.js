@@ -140,7 +140,10 @@ const CP = { 0x20AC: 0x80, 0x201A: 0x82, 0x192: 0x83, 0x201E: 0x84, 0x2026: 0x85
   0x2039: 0x8B, 0x152: 0x8C, 0x17D: 0x8E, 0x2018: 0x91, 0x2019: 0x92, 0x201C: 0x93, 0x201D: 0x94, 0x2022: 0x95, 0x2013: 0x96, 0x2014: 0x97,
   0x2DC: 0x98, 0x2122: 0x99, 0x161: 0x9A, 0x203A: 0x9B, 0x153: 0x9C, 0x17E: 0x9E, 0x178: 0x9F };
 const fontOf = (bold) => window.PALMFONTS[bold === 2 ? 'large' : bold === 3 ? 'largeBold' : bold ? 'bold' : 'std']; // (a form object's font: 0 std, 1 bold, 2 large, 3 large bold)
-const glyph = (f, ch) => { const u = ch.codePointAt(0), c = u < 256 ? u : CP[u]; return (c != null && f.g[c]) || f.g.m; };
+// (a letter the Palm's fonts, Palm OS's Latin set as Windows' 1252, don't have, such as Turkish ı ğ ş İ: its plain letter, as the
+// fonts can't draw the mark; the remake's own languages only)
+const plainLetter = (ch) => (ch === '\u0131' ? 'i' : ch.normalize('NFD')[0]);
+const glyph = (f, ch) => { const u = ch.codePointAt(0), c = u < 256 ? u : CP[u]; if (c == null || !f.g[c]) { const b = plainLetter(ch); if (b !== ch && b.codePointAt(0) < 256 && f.g[b.codePointAt(0)]) return f.g[b.codePointAt(0)]; } return (c != null && f.g[c]) || f.g.m; };
 function width(s, bold) { const f = fontOf(bold); let w = 0; for (const ch of s) w += glyph(f, ch)[1]; return w; }
 // (maxW: cut to that width, with the ellipsis as WinDrawTruncChars does; plain: without, as FntCharsInWidth does, FUN_0003e41e's cells)
 function text(s, x, y, c, bold, maxW, plain) {
@@ -284,13 +287,13 @@ function paint0() {
   if (!ON() || !a || !fb) return;
   de.classList.toggle('palmradfull', PS.form === '$' && PS.tab === 'tech' && radFull());
   if (PS.form === 'creation' && CR.f && !CR.away) de.classList.add('palmform', 'palmcreation'); else de.classList.remove('palmcreation'); // (back from a form its menu opened)
-  if (PS.form === 'creation') { clear(); paintCreation(a); drawMenus(); fbCtx.putImageData(img, 0, 0); if (CR.pic) { fbCtx.imageSmoothingEnabled = false; fbCtx.drawImage(CR.pic, 2, 29); if (PM.open) { const g = menuGeom()[PM.m]; fbCtx.putImageData(img, 0, 0, 0, 0, PS.W, 14); fbCtx.putImageData(img, 0, 0, g.dx, 14, g.dw + 2, g.dh + 2); } } return; }
-  if (PS.form === 'build' && a.G) { clear(); paintBuild(a); drawAlert(); fbCtx.putImageData(img, 0, 0); return; }
-  if (PS.form === 'organize' && a.G) { clear(); paintOrganize(a); drawAlert(); fbCtx.putImageData(img, 0, 0); return; }
+  if (PS.form === 'creation') { clear(); paintCreation(a); drawMenus(); drawAlert(); fbCtx.putImageData(img, 0, 0); if (CR.pic) { fbCtx.imageSmoothingEnabled = false; fbCtx.drawImage(CR.pic, 2, 29); if (PM.open) { const g = menuGeom()[PM.m]; fbCtx.putImageData(img, 0, 0, 0, 0, PS.W, 14); fbCtx.putImageData(img, 0, 0, g.dx, 14, g.dw + 2, g.dh + 2); } if (PS.alert && !PS.alert.tips) { const t = alertGeom().top; fbCtx.putImageData(img, 0, 0, 0, t, PS.W, PS.H - t); } } alertIcon(); return; } // (an alert over Creation: over the galaxy's picture too)
+  if (PS.form === 'build' && a.G) { clear(); paintBuild(a); drawAlert(); fbCtx.putImageData(img, 0, 0); alertIcon(); return; }
+  if (PS.form === 'organize' && a.G) { clear(); paintOrganize(a); drawAlert(); fbCtx.putImageData(img, 0, 0); alertIcon(); return; }
   if (PS.form === 'prefs') { clear(); paintPrefs(); fbCtx.putImageData(img, 0, 0); return; }
   if (PS.form === 'autoplay') { clear(); paintAutoPlay(); fbCtx.putImageData(img, 0, 0); return; }
   if (PS.form === 'battle' && a.G && BT.b) { clear(); paintBattle(); fbCtx.putImageData(img, 0, 0); return; }
-  if (PS.form === 'pd' && PD.on) { clear(); pdPaint(); drawAlert(); fbCtx.putImageData(img, 0, 0); return; }
+  if (PS.form === 'pd' && PD.on) { clear(); pdPaint(); drawAlert(); fbCtx.putImageData(img, 0, 0); alertIcon(); return; }
   if (!a.G) return;
   const G = a.G, ME = a.ME, UI = a.UI;
   // the selection's changes pick the strip's mode: a star picked shows the star, a fleet picked (its dot on the map) the ships
@@ -324,7 +327,7 @@ function finishPaint(G) {
   drawAlert();
   drawMenus();
   fbCtx.putImageData(img, 0, 0);
-  if (PS.alert && PS.alert.iconAt) { const im = API().IMG['palm:os' + ALERT_ICON[PS.alert.type]]; if (im && im.width) { fbCtx.imageSmoothingEnabled = false; fbCtx.drawImage(im, ...PS.alert.iconAt); } }
+  alertIcon();
   if (PS.form === 'G' && PS.strip && PS.mode === 'planet' && PS.bar && !PM.open) {
     const im = API().IMG['palm:l9500']; if (im && im.width) { fbCtx.imageSmoothingEnabled = false; fbCtx.drawImage(im, 4, 136 + DY); }
     fbCtx.fillStyle = css(entry(17)); fbCtx.fillRect(4, 136 + DY + Math.trunc(20 * PS.bar.m / 1000), 7, 2);
@@ -644,19 +647,24 @@ function creationDown(x, y) {
   }
 }
 // (FUN_000393d6, from Create 1212 and Quit 1221 alike: FUN_0003825a, FUN_000395a6) a name that is not the stored one, with master
-// points (FUN_00017228), asks Talt 2400 with the string at 0x39566; Cancel puts the stored name back in the field and stays; OK, or no
-// points, keeps the first 15 characters, and OK clears the rank (the rank history and the master points: the page's profile)
+// points (FUN_00017228), asks Talt 2400 with the string at 0x39566, "Changing the player's name will reset your rank. Are you sure?":
+// Cancel puts the stored name back in the field and stays; OK, or no points, keeps the first 15 characters, and OK clears the rank.
+// The remake asks instead (Jake, 3 Dec 2026: no points are lost without asking), in the alert's look with its own words and buttons:
+// Keep (the points go with the new name), Switch (another player: the points stay with the old name, and a name played before gets
+// its own back), Reset (as the Palm did) or Cancel (as the Palm's). The page's renamePlayer does the first three.
 function crName(go) {
   const a = API(), inp = document.querySelector('#main .palmname'), nm = crField('name'); if (!inp) return go();
   let stored = ''; try { stored = localStorage.getItem('ho5.name') || ''; } catch (e) {}
   const keep = () => { const v = inp.value.slice(0, 15); inp.value = v; if (nm) { nm.value = v; nm.dispatchEvent(new Event('input', { bubbles: true })); } go(); };
   const pr = a && a.profile ? a.profile() : null;
   if (!stored || inp.value === stored || !pr || !(pr.points > 0)) return keep();
-  palmAlert(2400, [TL("Changing the player's name will reset your rank. Are you sure?")], (b) => {
-    if (b !== 0) { inp.value = stored; if (nm) { nm.value = stored; nm.dispatchEvent(new Event('input', { bubbles: true })); } paint(); return; }
-    try { localStorage.setItem('ho5.profile', JSON.stringify(Object.assign({}, pr, { points: 0, games: [] }))); } catch (e) {}
-    keep();
-  });
+  const how = ['keep', 'switch', 'reset'];
+  palmAsk(TL('Creation'), TL('The Palm game resets the rank for a new name. Keep the points, switch players (each name keeps its own), or reset?'),
+    [TL('Keep'), TL('Switch'), TL('Reset'), TL('Cancel')], (b) => {
+      if (!how[b]) { inp.value = stored; if (nm) { nm.value = stored; nm.dispatchEvent(new Event('input', { bubbles: true })); } paint(); return; }
+      if (a.renamePlayer) a.renamePlayer(inp.value.slice(0, 15), how[b]);
+      keep();
+    });
 }
 function creationMove(x) { const o = CR.drag; if (!o) return; const [n, off] = CR_SLIDE[o.id]; crSet(n, sliderValue(o, x) + off); }
 function openCreation(f) {
@@ -678,6 +686,16 @@ function closeCreation() { CR.f = null; CR.open = null; formRole(null); de.class
 // from (34, top + 21), 11 to a line, ^1 ^2 ^3 filled in; the buttons (round frames, 36 wide or their words' plus 6) from x 7, 6 apart,
 // at the foot less 19.
 const ALERT_ICON = { information: 10004, confirmation: 10005, warning: 10006, error: 10007 };
+// (the icon, a picture drawn over the screen once it is put on the canvas: every form's way of painting)
+function alertIcon() { if (PS.alert && PS.alert.iconAt) { const im = API().IMG['palm:os' + ALERT_ICON[PS.alert.type]]; if (im && im.width) { fbCtx.imageSmoothingEnabled = false; fbCtx.drawImage(im, ...PS.alert.iconAt); } } }
+// the remake's own question in the alert's look (its own title, words and buttons, centred; buttons that don't fit on one row go on to
+// another, 17 higher); Enter takes the first button, Escape the last
+function palmAsk(title, msg, buttons, done, type) {
+  if (!ON()) return false;
+  if (PS.alert) { (PS.queue = PS.queue || []).push(['ask', title, msg, buttons, done, type]); return true; }
+  PS.alert = { title, type: type || 'confirmation', lines: wrapWords(msg, 120, true), buttons, done, center: true };
+  de.classList.add('palmalert'); paint(); return true;
+}
 function palmAlert(id, args, done) {
   const A0 = window.PALMFORMS && window.PALMFORMS.alerts[id]; if (!A0 || !ON()) return false;
   if (PS.alert) { (PS.queue = PS.queue || []).push([id, args, done]); return true; } // (one at a time, as FrmCustomAlert's: the next once this one closes)
@@ -693,8 +711,12 @@ T.alert = (kind, text, yes) => (ON() ? palmAlert(2400, [text], (b) => { if (b ==
 T.notice = (text, then) => (ON() ? palmAlert(2300, [text], () => { if (then) then(); }) : false); // (a note: Kansas, FUN_0002c438)
 T.alertBox = (paras, lang) => (ON() && palmAlert(2300, [paras.join(' ')]) ? { remove() {}, isConnected: false } : prevAlertBox ? prevAlertBox(paras, lang) : null);
 function alertGeom() {
-  const A = PS.alert, h = 49 + 11 * A.lines.length, top = PS.H - h; let x = 7;
-  const bs = A.buttons.map(t => { const w = Math.max(36, width(t) + 6), b = { t, x, w }; x += w + 6; return b; });
+  const A = PS.alert; let x = 7, row = 0;
+  const bs = A.buttons.map(t => { const w = Math.max(36, width(t) + 6); if (x > 7 && x + w > PS.W - 7) { x = 7; row++; } const b = { t, x, w, row }; x += w + 6; return b; });
+  const h = 49 + 11 * A.lines.length + 17 * row, top = PS.H - h;
+  for (const b of bs) b.y = PS.H - 19 - 17 * (row - b.row);
+  // (the remake's own questions, palmAsk: each row centred; the Palm's alerts keep theirs from x 7, as the captures show)
+  if (A.center) for (let r = 0; r <= row; r++) { const R = bs.filter(b => b.row === r), w = R[R.length - 1].x + R[R.length - 1].w - R[0].x, d = Math.floor((PS.W - w) / 2) - R[0].x; for (const b of R) b.x += d; }
   return { h, top, bs, by: PS.H - 19 };
 }
 // a modal form's frame (Palm OS 4.1's, as the alerts and Preferences show it): a title bar with round top corners, a 2-pixel frame
@@ -719,7 +741,7 @@ function drawAlert() {
   modalFrame(top, W, PS.H);
   const tw = width(A.title, true); text(A.title, Math.floor((W - tw) / 2), top + 2, WHITE, true);
   A.lines.forEach((ln, i) => text(ln, 34, top + 21 + 11 * i, BLACK, true));
-  for (const b of bs) button(b.t, b.x, by, b.w);
+  for (const b of bs) button(b.t, b.x, b.y, b.w);
   A.iconAt = [10, top + 21];
 }
 // FrmHelp's Tips (Palm OS 4.1's form 10400, read in the m505 ROM, and capture 114, pixel for pixel): the modal frame over the screen,
@@ -752,11 +774,11 @@ function tipsTap(A, x, y) {
   if (x >= 140 && x < 153 && y >= 139 && y < 147) { A.top = Math.max(0, A.top - step); paint(); }
   else if (x >= 140 && x < 153 && y >= 147 && y < 155) { A.top = Math.min(last, A.top + step); paint(); }
 }
-function closeAlert(b) { const A = PS.alert; PS.alert = null; de.classList.remove('palmalert'); paint(); if (A && A.done) A.done(b); const q = PS.queue && PS.queue.shift(); if (q) palmAlert(...q); }
+function closeAlert(b) { const A = PS.alert; PS.alert = null; de.classList.remove('palmalert'); paint(); if (A && A.done) A.done(b); const q = PS.queue && PS.queue.shift(); if (q) { if (q[0] === 'ask') palmAsk(...q.slice(1)); else palmAlert(...q); } }
 function alertTap(x, y) {
   const A = PS.alert; if (!A) return;
   if (A.tips) return tipsTap(A, x, y);
-  const { bs, by } = alertGeom(), b = bs.findIndex(b => x >= b.x - 1 && x <= b.x + b.w && y >= by - 1 && y <= by + 12);
+  const { bs, by } = alertGeom(), b = bs.findIndex(b => x >= b.x - 1 && x <= b.x + b.w && y >= b.y - 1 && y <= b.y + 12);
   if (b >= 0) closeAlert(b);
 }
 

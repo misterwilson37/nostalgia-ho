@@ -2223,7 +2223,77 @@ function renderMsg0() {
 // (difficulty - 30) / 10), and enough points raise your rank. The 25 rank
 // pictures are assets/explore/01.jpg to 25.jpg.
 function profile() {
+  joinHallPoints();
   try { return Object.assign({ points: 0, games: [] }, JSON.parse(localStorage.getItem('ho5.profile') || '{}')); } catch (e) { return { points: 0, games: [] }; }
+}
+// One points total for every ranked edition (Jake, 3 Dec 2026): 4.0.5's Master Point List (Windows 95 and Mac, rs.hall.master)
+// keeps a row for each name; the player's own row (the name in 'ho5.name') is the shared total, "ho5.profile", and each edition
+// names the rank from its own table (5.0.5's 25 ranks, Windows 4.0.5's ten, Mac 4.0.5's eleven). Each win is still worked out by
+// the edition it was played in: its own points for the difficulty and its own cap on what one win may add, applied to the shared
+// total. Other names (hot seat) keep their own rows. Once, the points the player's rows had earned on their own are added to it.
+const sharesHallPoints = (rs) => !!(rs && rs.hall && rs.hall.master !== false && rs.masterPoints && rs.addMasterPoints && rs.hall.sum);
+function joinHallPoints() {
+  try {
+    if (localStorage.getItem('ho5.ranksJoined405')) return;
+    localStorage.setItem('ho5.ranksJoined405', '1');
+    const name = localStorage.getItem('ho5.name'); if (!name) return;
+    let pr = {}; try { pr = JSON.parse(localStorage.getItem('ho5.profile') || '{}') || {}; } catch (e) {}
+    pr = Object.assign({ points: 0, games: [] }, pr);
+    const today = new Date().toISOString().slice(0, 10);
+    for (const r of Object.keys(HO.RULESETS)) {
+      if (!sharesHallPoints(HO.RULESETS[r])) continue;
+      const T = JSON.parse(localStorage.getItem('ho5.hall.' + r) || '{}') || {}, L = (T.master || {}).list || [];
+      const row = L.find(x => x && x.name === name), pts = row ? row.points | 0 : 0;
+      if (pts > 0) { pr.points += pts; pr.games.push({ date: today, year: 0, difficulty: 0, points: pts, rules: r }); }
+    }
+    localStorage.setItem('ho5.profile', JSON.stringify(pr));
+  } catch (e) {}
+}
+// A new name for the player (Jake, 3 Dec 2026: the Palm's Creation reset the rank when the name changed; the remake asks).
+// how: 'keep' the points under the new name; 'switch' players: the points stay with the old name ("ho5.players", the names
+// put aside), and the new name gets its own back (a name not played before: its rows in the Master Point Lists, else none);
+// 'reset' the points, as the Palm did. With 'keep' and 'reset' the old name's rows in the Master Point Lists take the new name.
+function renamePlayer(name, how) {
+  try {
+    const old = localStorage.getItem('ho5.name') || '';
+    if (!name || name === old) return;
+    let P = {}; try { P = JSON.parse(localStorage.getItem('ho5.players') || '{}') || {}; } catch (e) { P = {}; }
+    let pr = profile();
+    const lists = Object.keys(HO.RULESETS).filter(r => sharesHallPoints(HO.RULESETS[r])).map(r => {
+      let T = {}; try { T = JSON.parse(localStorage.getItem('ho5.hall.' + r) || '{}') || {}; } catch (e) { T = {}; }
+      return { r, T, H: HO.RULESETS[r].hall, L: (T.master || {}).list || [] };
+    });
+    if (how === 'switch') {
+      if (old) P[old] = pr;
+      pr = P[name] || { points: lists.reduce((a, x) => a + ((x.L.find(r => r.name === name) || {}).points | 0), 0), games: [] };
+      delete P[name];
+    } else {
+      for (const x of lists) {
+        const M = x.T.master; if (!M || x.H.sum(M.list) !== (M.sum | 0)) continue;
+        const i = M.list.findIndex(r => r.name === old); if (i < 0) continue;
+        M.list = M.list.filter(r => r.name !== name); M.list.find(r => r.name === old).name = name; M.sum = x.H.sum(M.list);
+        localStorage.setItem('ho5.hall.' + x.r, JSON.stringify(x.T));
+      }
+      delete P[name]; // (a name put aside before: this player's points are its now)
+      if (how === 'reset') pr = { points: 0, games: [] };
+    }
+    localStorage.setItem('ho5.players', JSON.stringify(P));
+    localStorage.setItem('ho5.profile', JSON.stringify(pr));
+    localStorage.setItem('ho5.name', name);
+  } catch (e) {}
+}
+// the player's row in a Master Point List, set to the shared total (a table whose checksum is already wrong is left for the
+// ruleset to wipe, as 4.0.5 does)
+function hallShare(T, rs) {
+  const name = localStorage.getItem('ho5.name'), M = T.master, H = rs.hall;
+  if (!name || H.sum(M.list) !== (M.sum | 0)) return T;
+  const pts = profile().points | 0;
+  let i = M.list.findIndex(r => r.name === name);
+  if (i < 0) { if (!pts) return T; i = Math.min(M.list.length, 24); M.list[i] = { name, points: 0 }; }
+  M.list[i].points = pts;
+  M.list.sort((a, b) => b.points - a.points);
+  M.sum = H.sum(M.list);
+  return T;
 }
 function rankOf(points) { const R = HO.DATA.ranks || []; let i = 0; while (i + 1 < R.length && points >= R[i + 1][1]) i++; return i; }
 // The rulesets with 5.0.5's ranks: a difficulty rating and master points,
@@ -2351,11 +2421,11 @@ function openRanks() {
   const body = el('div', { class: 'rank' },
     el('img', { src: A.jpg[cur], alt: '' }),
     el('h3', null, R[cur][0]), el('p', null, `Total master points: ${fmt(pr.points)}`),
-    el('p', { class: 'sub' }, 'You earn master points by winning games with the 5.0.5, Palm OS 5, iOS or Android rules: one total for all four. The harder the game, the more points.'),
+    el('p', { class: 'sub' }, 'You earn master points by winning games with the 5.0.5, Palm OS 5, iOS, Android or 4.0.5 rules: one total for all of them, and each edition names your rank from its own table. The harder the game, the more points.'),
     el('table', { class: 'ptable' }, el('tr', null, el('th', null, 'Rank'), el('th', null, 'Points'), el('th', null, 'Unlocks')),
       ...R.map((r, i) => el('tr', { class: i === cur ? 'me' : '' }, el('td', null, i <= cur ? '★ ' : null, r[0]), el('td', null, fmt(r[1])), el('td', null, r[2] || '')))));
   if (pr.games.length) body.append(el('h4', null, 'Wins'), el('table', { class: 'ptable' }, el('tr', null, el('th', null, 'Date'), el('th', null, 'Year'), el('th', null, 'Difficulty'), el('th', null, 'Points')),
-    ...pr.games.slice(-30).reverse().map(g => el('tr', null, el('td', null, g.date), el('td', null, String(g.year)), el('td', null, String(g.difficulty)), el('td', null, fmt(g.points))))));
+    ...pr.games.slice(-30).reverse().map(g => el('tr', null, el('td', null, g.date), el('td', null, g.year ? String(g.year) : '—'), el('td', null, g.difficulty ? String(g.difficulty) : '—'), el('td', null, fmt(g.points))))));
   modal('Rank history', body, { cls: 'mid' });
 }
 // ---------- the Hall of Fame, the Hall of Shame and the Master Point List ----------
@@ -2388,7 +2458,9 @@ const hallEdition = (r) => { const rs = HO.RULESETS[r] || {}, v = (rs.edition ||
 function hallTables(g) {
   let T = {};
   try { T = JSON.parse(localStorage.getItem(hallKey(g)) || '{}') || {}; } catch (e) { T = {}; }
-  return { fame: T.fame || [], shame: T.shame || [], master: T.master || { list: [], sum: 0 } };
+  T = { fame: T.fame || [], shame: T.shame || [], master: T.master || { list: [], sum: 0 } };
+  const rs = HO.rules(g);
+  return sharesHallPoints(rs) ? hallShare(T, rs) : T;
 }
 function recordHall() {
   if (!hasHall(G)) return;
@@ -2403,7 +2475,14 @@ function recordHall() {
     e.rules = G.rules; e.skin = (window.HOSKINS && HOSKINS.current) || null; // (the edition and skin it was played in; this computer's Hall only: js/cloud.js keeps its own fields)
     // (a copy: hall.record keeps the entry it is given)
     const shared = Object.assign({}, e);
-    try { localStorage.setItem(hallKey(G), JSON.stringify(H.record(hallTables(G), e, won))); } catch (err) {}
+    let T = null;
+    try { T = H.record(hallTables(G), e, won); localStorage.setItem(hallKey(G), JSON.stringify(T)); } catch (err) {}
+    // (the player's win: what it added goes to the shared total)
+    const RS = HO.rules(G);
+    if (T && won && sharesHallPoints(RS) && p.name === localStorage.getItem('ho5.name')) {
+      const pr = profile(), row = T.master.list.find(r => r.name === p.name), add = row ? (row.points | 0) - (pr.points | 0) : 0;
+      if (add > 0) { pr.points += add; pr.games.push({ date: new Date().toISOString().slice(0, 10), year: G.year, difficulty: e.difficulty, points: add, rules: G.rules }); try { localStorage.setItem('ho5.profile', JSON.stringify(pr)); } catch (err) {} }
+    }
     done[p.id] = 1;
     // the shared Hall too, when signed in (else the offer, once the game's own windows are done)
     cloudHall({ rules: G.rules, edition: editionLabel(G.rules), kind: won ? 'fame' : 'shame', entry: shared, name: p.name });
@@ -6878,7 +6957,7 @@ function newGameDialog() {
   // values, d): Create galaxy plays them here, Play online… takes them to the lobby
   const options = () => {
     const d = Object.fromEntries(new FormData(f).entries());
-    localStorage.setItem('ho5.name', d.name); localStorage.setItem('ho5.rules', d.rules);
+    renamePlayer(d.name, 'keep'); localStorage.setItem('ho5.name', d.name); localStorage.setItem('ho5.rules', d.rules); // (a new name keeps the points: the Palm's Creation asks first, crName)
     if (d.computers === 'any') d.computers = String(1 + Math.floor(Math.random() * 8));
     const ngr = HO.RULESETS[d.rules] || {};
     const nh = Math.min(+d.humans || 1, HO.rulesIn(d.rules, !langRow.hidden && d.lang ? d.lang : null, !patchBox.hidden && !!d.patch).maxHumans || 6);
@@ -7203,7 +7282,7 @@ window.addEventListener('DOMContentLoaded', () => {
     newGameDialog, titleScreen, hideTitle, continueChecked, importGame, exportGame, visibleTo, doEndTurn, flipBarScale, marksScrap, scrapWords, toggleScrapFleet,
     verOpts, modern, wheelRows, wheelList, wheelBox, hotSeat, openGameText, Prefs, savePrefs, switchPlayers, forceEndTurn, openBattleList, openFixSpending, lastBattles, playOneTurn, showMessages,
     // (and the windows tools/ui-lang-audit.js opens in every skin and language)
-    openPrefs, openAccount, openHall, hasHall, openMasterList, openRanks, profile, rankOf, gameCenterRec, // (profile, rankOf: the rank window a skin draws itself)
+    openPrefs, openAccount, openHall, hasHall, openMasterList, openRanks, profile, rankOf, renamePlayer, gameCenterRec, // (profile, rankOf: the rank window a skin draws itself)
     arrivesText, markedLine, hallTables, playAgain, openTemperature, compareWords, tl, CMP_EN, CMP_ICONS, openSkillsList: () => openSkills(), hasCloud: () => !!CLOUD, cloudHall: (kind, order) => CLOUD.hallTop(G.rules, kind, order), cloudError: (e) => CLOUD.errorText(e), cloudUser: () => cloudUser(), // (what the iOS skin's own fleet list, Hall and Master Point List need)
     openGameCenter, switchPlayers, openFleetList, openStarList, exploredText, exploredData, openGive, openChat, winWords, others, menuDim, chatLimitToast, openNameStar, findRoute, autoRoute, runAutoPlay, autoPlaySliders, autoPlayWhere, openAutoPlaySettings, // (what a skin's own Give, Message, Dip and Surrender windows need)
     toggleArmageddon, openSkin, openSounds, openLanguage, openAutoPlay, openDip, openSurrender, openSavedGames, closeScreen, openPatchNotes,

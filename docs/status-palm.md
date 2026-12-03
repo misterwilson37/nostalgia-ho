@@ -431,7 +431,11 @@ it found and what was built:
   capture of a selected fleet's route with its figures yet: read from the code alone.
 - **Creation's name** (FUN_000393d6, from Create and Quit both): a name not the stored one, with master points, asks Talt 2400
   "Changing the player's name will reset your rank. Are you sure?" (the string at 0x39566); Cancel puts the stored name back and
-  stays; OK clears the rank (the page's profile: points and games); the name kept to 15 characters.
+  stays; OK clears the rank; the name kept to 15 characters. The remake asks instead (Jake, 3 Dec 2026: no points lost without
+  asking), in the alert's look with its own words and centred buttons: Keep (the points go with the new name), Switch (another
+  player: the points stay with the old name, "ho5.players", and a name played before gets its own back), Reset (as the Palm) or
+  Cancel (as the Palm's). Creation also draws alerts over itself now (it didn't, so the question was never seen), with the icon.
+- **Letters the Palm's fonts lack** (Palm OS's Latin set is Windows' 1252: Turkish ı ğ ş İ): drawn as their plain letters.
 - **Menu and Find from $ and H** (FUN_00068422): the Menu goes to the Galaxy form and opens its menu there; Find's OK goes to the Galaxy.
 - **The turn's busy box** (FUN_0002d7c4, FUN_0002d6ec, FUN_0002d758): centred, erased white, Palm OS's dialog frame (0x302) and bold
   words in entry 20 (#330066): " Processing Turn…" at End Turn, held until 2 seconds from its start, then the History (Jump To History)

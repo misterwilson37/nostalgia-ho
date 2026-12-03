@@ -938,6 +938,20 @@ At the end of a game it is adjusted:
   Android rank by the same points, so they share one total ("ho5.profile"); the
   iOS and Android records keep their achievements and take their points from
   it (ui.js joinRanks: once, the points they had earned alone are added).
+- **4.0.5 joins it** (3 Dec 2026, Jake: "trace points across games and match the
+  rank to the ruleset"): in 4.0.5's Master Point List (Windows and Mac), the
+  player's row (the name in "ho5.name") is the shared total, and each edition
+  names the rank from its own table (5.0.5's 25, Windows 4.0.5's ten, Mac
+  4.0.5's eleven). A win is worked out by the edition it was played in, its
+  points and its cap on one win applied to the shared total (ui.js hallShare,
+  recordHall); other names (hot seat) keep their own rows. Once, the player's
+  rows' points are added (joinHallPoints). The scales differ: 4.0.5 gives 100 x
+  10^((D-25)/25) a win against 5.0.5's 3^((D-30)/10), so at difficulty 75 a
+  4.0.5 win is worth 10,000 (before the cap) and a 5.0.5 win 140; 4,933 points
+  are 4.0.5's Cowpoke and 5.0.5's rank 16.
+- **A new name** (ui.js renamePlayer): Keep (the points go with it), Switch
+  (each name keeps its own: "ho5.players") or Reset; New Game keeps them, the
+  Palm's Creation asks (docs/status-palm.md).
 - INFERRED: in the web app, no points are given when the computer was playing
   your final turn (Auto play). The original's rule for this wasn't found.
 

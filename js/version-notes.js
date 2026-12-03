@@ -105,6 +105,7 @@ const OFFICIAL_LANG = (what) => 'Language… also offers ' + what + '. It change
 const REMAKE_LANG = (what) => 'Language… also offers ' + what + ': the remake’s own translation, not an official one, and marked so in the list. It changes only words and names: the same game plays in every language.';
 // the remake's Spanish, for every version (docs/translations.md, "Spanish glossary")
 const SPANISH = (more) => REMAKE_LANG('Spanish (“Español (traducción del remake)”): there was never an official Spanish Spaceward Ho!, so every line of it is the remake’s, written in the official translations’ spirit (their words for the game’s things, the informal “tú”, the jokes kept); the names stay English' + (more || ''));
+const SHARED_MP = 'Your master points are one total for every edition with ranks (5.0.5, the Palm, iOS, Android and 4.0.5), and each names your rank from its own table; each kept its own.';
 const HOTSEAT = 'Several people play on one computer and take turns. The original let each player join a shared game file, with a password.';
 root.HOVERSIONS = {
   '12': {
@@ -275,6 +276,7 @@ root.HOVERSIONS = {
       'A fifth star name replaces the fourth kept and goes first, so the newest of the four is the one dropped.',
     ],
     differs: [
+      SHARED_MP,
       RANDOM,
       HOTSEAT + ' (4.0.5 could also play across a network.)',
       'The computers all plan, and every fleet moves, for all players at once; 4.0.5 did both in each player’s own turn. It comes out the same but for rare cases.',
@@ -372,6 +374,7 @@ root.HOVERSIONS = {
       'A star name found inside another name (“Veg” in “Vega”) counts as taken.',
     ],
     differs: [
+      SHARED_MP,
       'The colour-monitor joke: the Mac 4.0.5 sent it, in a random year, only to a screen set to black and white that could show colour. Here a black-and-white skin is that screen.',
       RANDOM,
       HOTSEAT + ' (4.0.5 could also play across a network.)',
@@ -427,6 +430,7 @@ root.HOVERSIONS = {
       'A computer whose name begins another player’s, or is the start of it, is renamed from the designers’ names: play as “Edward” and a computer called Ed becomes Peter.',
     ],
     differs: [
+      SHARED_MP,
       RANDOM,
       HOTSEAT,
       'The computers’ names come from the game’s 20 men’s and 22 women’s names; 5.0.5 also added the name of every player who had played on that Mac. Ship type names come from the game’s 15 a class.',
@@ -483,6 +487,8 @@ root.HOVERSIONS = {
       'With an Abundant start your second colony comes before your home in the budget list.',
     ],
     differs: [
+      SHARED_MP,
+      'Changing your name on Creation asks whether to keep your points, switch to another player (each name keeps its own) or reset them; the Palm game could only reset them.',
       RANDOM.replace('own', 'own (the Palm game reads a fixed table of 5,000 numbers)'),
       HOTSEAT.replace('The original let each player join a shared game file, with a password.', 'The Palm game had room for one person: its Players window’s Add refuses anyone once the game exists.'),
       'The computers all plan, and every fleet moves, for all players at once; the Palm game did both in each player’s own turn. It comes out the same but for rare cases.',
@@ -497,7 +503,6 @@ root.HOVERSIONS = {
     ],
 
     missing: [
-      'Options locked by rank.',
     ],
     deltaTao: DT_5, // the Palm game is a port of 5.0: Delta Tao's 4-to-5 list
     changes: [
@@ -532,6 +537,7 @@ root.HOVERSIONS = {
       'Evacuating always asks first, even for a colony losing money; Kansas, one time in three, gets the Dorothy line, now with a Cancel button.',
     ],
     differs: [
+      SHARED_MP,
       RANDOM,
       'The computers all plan, and every fleet moves, for all players at once; the iOS game did both in each player’s own turn. It comes out the same but for rare cases.',
       'Dragging a budget bar works out the others once, from where the drag began.',
@@ -573,6 +579,7 @@ root.HOVERSIONS = {
     previous: 'iOS 1.2.9',
     quirks: [],
     differs: [
+      SHARED_MP,
       RANDOM,
       'Master points are one number kept in this browser; the game kept it in its preferences file.',
       'The Back key is Escape.',

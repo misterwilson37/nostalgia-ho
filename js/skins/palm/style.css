@@ -69,6 +69,7 @@ html.palmscr.palmform.palmcreation .palmname { display: block; position: absolut
 html.palmscr.palmform .palmbtn, html.palmscr.palmform .palmstrip, html.palmscr.palmform .palmscroll { display: none !important; }
 /* a Palm OS alert (Talt) over the screen: its taps (buttons) go to one layer over everything else */
 .palmalerthit { display: none; }
+html.palmscr.palmalert .palmname { visibility: hidden; } /* (Creation's name field, under an alert) */
 html.palmscr.palmalert .palmalerthit { display: block; position: absolute; inset: 0; z-index: 12; }
 
 /* the Palm Preferences form's companion: the page window's Remake options, beside or under the screen (js/skins/palm/screen.js placeRemakeCard) */

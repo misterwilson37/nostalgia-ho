@@ -2445,7 +2445,7 @@ const HALL_NAMES = {
   skill: ['Novice', 'Beginner', 'Normal', 'Advanced', 'Expert'],
 };
 const hall = {
-  entry: hallEntry, record: hallRecord, out: (G, p) => !!p.out405, rank: rankName, picture: hallPicture, date: hallDate, names: HALL_NAMES,
+  entry: hallEntry, record: hallRecord, sum: hallSum, out: (G, p) => !!p.out405, rank: rankName, picture: hallPicture, date: hallDate, names: HALL_NAMES,
   // the Hall of Shame summary's label (FUN_0046d1e8): "Loser", without the
   // colon of "Winner:"; the patch (fix 'loserColon') adds it
   loser: (G) => E.fixed(G, 'loserColon') ? 'Loser:' : 'Loser',
