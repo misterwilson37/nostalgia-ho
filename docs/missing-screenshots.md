@@ -34,7 +34,7 @@ the mark out, and move the row to its version's "captured" notes.
 | `palm-send-message` | Palm OS 5 1.0.4 (palm) | Send Message (tFRM 2600, FUN_00075266 / FUN_000754b6: To Whom, Say What) | Galaxy menu > Send Msg To… | Jake |
 | `palm-surrender` | Palm OS 5 1.0.4 (palm) | Surrender (tFRM 2700) | Galaxy menu > Surrender To… | Jake |
 | `palm-congratulation` | Palm OS 5 1.0.4 (palm) | Congratulation! (tFRM 2900: the new rank, what it unlocks, name a star) | Win a game that brings a new rank, then close Game Over | Jake |
-| `win31-organize-5-piles` | Windows 3.1 2.0 (dos, Windows look) | Organize Ships with more than four piles (the remake's own columns past four) | Ships > Organize Ships... with five or more fleets of one type at a star | Claude |
+| `win31-organize-5-piles` | Windows 3.1 2.0 (dos, Windows look) | Organize Ships with a pile past the first column (read in ORGFLEETSDLGPROC 3 Dec 2026: twelve places, 4 a column, 135 apart) | Ships > Organize Ships... with five or more fleets of one type at a star | Claude |
 
 ## In the original, not built yet
 
@@ -100,7 +100,7 @@ choices set (`-newgalaxy-set`), **Player Entry** (`-playerentry`, `-playerentry-
 | **Event alert without a picture** (template 5, ALERT_NOPIC) | Not built; no capture shows one | Claude or Jake: any game with event messages on |
 | Alert template 2 (ALERTBOX) | Seen: it is Print Map's alert (shot 67), opened by FUN_1008_043f | Done |
 | The **Printing** box (template 27) and **Page Setup** | The emulator's printer setup never showed the box | Jake, if his setup can print; low value (the remake prints nothing) |
-| Organize Ships with **more than four piles** | The remake's own layout | Claude |
+| Organize Ships with **more than four piles** | Read in the code 3 Dec 2026 (twelve places, 4 a column); a capture would confirm it | Claude |
 | The unbuilt part of a build bar in **256 colours** | A pattern bitmap not seen | Claude (S3 driver) |
 | The **system menu** (the box at a window's top left) | Built 27 Nov from shots 6, 56 and 58 (frame.js sysMenu) | Done |
 

@@ -476,7 +476,11 @@ D.renameType = function (d, back) {
 // "· Shift-Click selects an entire pile" (static #1), the black frame (100) holding the piles of the star's fleets of the chosen fleet's type: one a row, 45 apart,
 // the number right-aligned at 35 (the bold System font) and the small picture at 16, 1 in; Group All, Divide All, Cancel, OK. THE REMAKE'S (not captured): a
 // pile is moved by dragging or, for touch, a tap on a pile and a tap on another (or on the empty part of the frame for a new pile), one ship, the whole pile with
-// Shift; more than four piles go on in columns 136 apart; OK applies it as the DOS look's window.
+// Shift; OK applies it as the DOS look's window. READ 3 Dec 2026 (ORGFLEETSDLGPROC: INITDIALOG 10e8:2a2c, WM_LBUTTONDOWN 2b87, WM_COMMAND 2d36):
+// twelve places for piles (a count each, 0x62ae), 4 a column, 45 apart, the columns 135 apart, a place being 4 x ((x - 1) / 135) + (y - 1) / 45 in the
+// frame; the star's fleets of the type fill places 0-10 in order and any more all go into place 11; a press on an empty place or outside them plays
+// the click, a drop on any place (an empty one too) moves one ship there or, with Shift, the pile, a drop outside them nothing; Group All puts all in
+// place 0, Divide All gives places 0-10 each max(1, total / 12) while ships are left and place 11 the rest.
 const ORG = { baseX: 8.11, baseY: 16.74, floor: true };
 D.group = function (sid) {
   const a = root.HOAPI, H = root.HO, g = a.G; if (!g) return false;
@@ -484,21 +488,24 @@ D.group = function (sid) {
   if (!f0 || f0.star !== sid || Object.keys(f0.ships).length !== 1) return false;
   const did = +Object.keys(f0.ships)[0], d = H.getDesign(g, a.ME, did);
   const fleets = g.fleets.filter(f => f.owner === a.ME && f.star === sid && f.to == null && Object.keys(f.ships).length === 1 && +Object.keys(f.ships)[0] === did);
-  const piles = fleets.map(f => ({ f, n: f.ships[did] })); let sel = null, dlg = null;
-  const shown = () => piles.map((p, i) => i).filter(i => piles[i].n || piles[i].f);
-  const at = (x, y) => { const k = Math.floor((y - 1) / 45) + 4 * Math.floor((x - 1) / 136), l = shown(); return k < l.length ? l[k] : -1; };
+  // (piles 0-11 are the places; a fleet past the eleventh is a pile of its own with n 0, its ships counted in place 11, so OK can take them from it)
+  const piles = Array.from({ length: 12 }, () => ({ f: null, n: 0 })); let sel = null, dlg = null;
+  fleets.forEach((f, k) => { if (k < 11) piles[k] = { f, n: f.ships[did] }; else { if (!piles[11].f) piles[11].f = f; else piles.push({ f, n: 0 }); piles[11].n += f.ships[did]; } });
+  const shown = () => piles.slice(0, 12).map((p, i) => i).filter(i => piles[i].n);
+  const at = (x, y) => { if (x < 1 || y < 1) return -1; const r = Math.floor((y - 1) / 45), c = Math.floor((x - 1) / 135), k = r + 4 * c; return r < 4 && k < 12 ? k : -1; };
+  const click = () => { if (a.Sound) a.Sound.play(1000); };
   const paint = () => { const c = dlg && dlg.get('100'); if (c && c.w31) c.w31.repaint(); };
   const draw = (x, w, h) => {
     x.fillStyle = '#fff'; x.fillRect(0, 0, w, h); x.strokeStyle = '#000'; x.lineWidth = 1; x.strokeRect(0.5, 0.5, w - 1, h - 1);
     const pic = W.shipPic(d, true);
-    if (dlg && dlg.el && shown().length > 4 && a.markInferred) a.markInferred(dlg.el, 'win31-organize-5-piles'); // (past four piles: the remake's own columns, never captured: the "i")
-    shown().forEach((i, k) => {
-      const px = 1 + 136 * Math.floor(k / 4), py = 1 + 45 * (k % 4), p = piles[i];
+    if (dlg && dlg.el && shown().some(i => i > 3) && a.markInferred) a.markInferred(dlg.el, 'win31-organize-5-piles'); // (a pile past the first column: read in the code, never captured: the "i")
+    shown().forEach((i) => {
+      const px = 1 + 135 * Math.floor(i / 4), py = 1 + 45 * (i % 4), p = piles[i];
       if (p.n) { x.drawImage(pic, px + 16, py); x.fillStyle = '#000'; x.font = "13px 'Win31 System', " + SANS; x.textAlign = 'right'; /* (the System font, bold already: Jake's win20-jake2-vga16-shot0016) */ x.textBaseline = 'alphabetic'; x.fillText(String(p.n), px + 16, py + 37); }
       if (sel && sel.pile === i) { x.save(); x.setLineDash([1, 1]); x.strokeRect(px + 0.5, py + 0.5, 135, 43); x.restore(); }
     });
   };
-  const moveTo = (i) => { if (!sel) return; const from = piles[sel.pile], n = sel.all ? from.n : 1; if (i === -1) { piles.push({ f: null, n: 0 }); i = piles.length - 1; } if (i !== sel.pile) { from.n -= n; piles[i].n += n; } sel = null; paint(); };
+  const moveTo = (i) => { if (!sel) return; const from = piles[sel.pile], n = sel.all ? from.n : 1; if (i >= 0 && i !== sel.pile) { from.n -= n; piles[i].n += n; } sel = null; paint(); };
   const apply = (dl) => {
     const temps = [];
     for (const p of piles) if (p.f && p.n < p.f.ships[did]) { if (p.n === 0) temps.push(p.f); else { const t = H.splitFleet(g, p.f, { [did]: p.f.ships[did] - p.n }); if (t) temps.push(t); } }
@@ -514,17 +521,18 @@ D.group = function (sid) {
     pics: { 100: draw }, picLabel: { 100: 'Piles' },
     on: {
       101: () => { const t = total(); piles.forEach((p, i) => { p.n = i ? 0 : t; }); sel = null; paint(); },
-      102: () => { const t = total(); piles.forEach(p => { p.n = 0; }); for (let k = 0; k < t; k++) { if (k < piles.length) piles[k].n = 1; else piles.push({ f: null, n: 1 }); } sel = null; paint(); },
+      102: () => { let t = total(); const per = Math.max(1, Math.trunc(t / 12)); piles.forEach(p => { p.n = 0; }); for (let k = 0; k < 11; k++) { piles[k].n = Math.min(per, t); t -= piles[k].n; } piles[11].n = Math.max(0, t); sel = null; paint(); },
       2: (_, dl) => dl.close(), 1: (_, dl) => apply(dl),
     },
   }, ORG));
   if (!dlg) return false;
+  paint(); // (the first draw came before dlg was set: the "i" with it)
   const c = dlg.get('100');
   if (c) {
     c.style.cursor = 'pointer'; c.style.touchAction = 'none'; c.tabIndex = 0;
     const pt = (e) => { const r = c.getBoundingClientRect(); return [(e.clientX - r.left) * c.width / r.width, (e.clientY - r.top) * c.height / r.height]; };
     let down = null;
-    c.addEventListener('pointerdown', (e) => { const i = at(...pt(e)); down = { i, moved: false }; if (sel && sel.pile !== i) return; if (i >= 0 && piles[i].n) { sel = { pile: i, all: e.shiftKey }; paint(); } });
+    c.addEventListener('pointerdown', (e) => { const i = at(...pt(e)); down = { i, moved: false }; if (sel && sel.pile !== i) return; if (i >= 0 && piles[i].n) { sel = { pile: i, all: e.shiftKey }; paint(); } else if (!sel) click(); });
     c.addEventListener('pointermove', (e) => { if (down && e.buttons) down.moved = true; });
     c.addEventListener('pointerup', (e) => { const i = at(...pt(e)); const dn = down; down = null; if (!sel) return; if (i === sel.pile && !(dn && dn.i !== i)) return; moveTo(i); });
   }
