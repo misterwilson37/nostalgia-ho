@@ -42,7 +42,7 @@ The rule: what the original shows, the remake shows; a capture missing is no rea
 | Version | What | Why it isn't built | Next |
 |---|---|---|---|
 | Mac 5.0.5 | The End Turn button's arc for a timed turn (js/skins/mac5/screen.js, the clock's notes) | Left out because no capture shows it | Build it from the code, with the mark |
-| Windows 3.1 2.0 | The display audit's 3 gaps (`node tools/display-audit.js win20 --gaps`): SUBCLASSALERTBTN (an alert button's letter flashed when typed), FUN_1088_0bc6 (Close: the empty main window left with the panes hidden), FUN_1110_032a (a frame helper with no caller found) | Close's window skipped by Jake (28 Nov); the letter flash optional; the frame helper maybe never called | Build the letter flash; find the frame helper's caller (or show it has none); ask Jake again about Close |
+| Windows 3.1 2.0 | The display audit's 1 gap (`node tools/display-audit.js win20 --gaps`): FUN_1088_0bc6 (Close: the empty main window left with the panes hidden). Closed 3 Dec 2026: the alert's plain letter (SUBCLASSALERTBTN, run in Windows 3.1 and built), the frame helper (FUN_1110_032a: the alert's and notify's white client, called through their procedures' jump tables) | Close's window skipped by Jake (28 Nov) | Ask Jake again about Close |
 | Windows 3.1 2.0 | Event alert without a picture (template 5) | The code never calls it (docs/status-win31.md: unreachable) | Nothing, unless a caller turns up |
 
 ## The other versions
@@ -97,11 +97,11 @@ choices set (`-newgalaxy-set`), **Player Entry** (`-playerentry`, `-playerentry-
 | Screen | Why it matters | Who |
 |---|---|---|
 | **Event alert without a picture** (template 5, ALERT_NOPIC) | Not built; no capture shows one | Claude or Jake: any game with event messages on |
-| Alert template 2 (ALERTBOX) | Its caller is not found; may never show | Nobody, unless it turns up |
+| Alert template 2 (ALERTBOX) | Seen: it is Print Map's alert (shot 67), opened by FUN_1008_043f | Done |
 | The **Printing** box (template 27) and **Page Setup** | The emulator's printer setup never showed the box | Jake, if his setup can print; low value (the remake prints nothing) |
 | Organize Ships with **more than four piles** | The remake's own layout | Claude |
 | The unbuilt part of a build bar in **256 colours** | A pattern bitmap not seen | Claude (S3 driver) |
-| The **system menu** (the box at a window's top left) | Not built; Jake's shot 56 has it | Have it: to build |
+| The **system menu** (the box at a window's top left) | Built 27 Nov from shots 6, 56 and 58 (frame.js sysMenu) | Done |
 
 ## Windows 95 4.0.5 (SPACEHO.EXE)
 

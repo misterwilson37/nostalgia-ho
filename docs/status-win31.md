@@ -112,6 +112,8 @@ Everything they settle, each compared beside the remake:
    pixels, the hidden side's two lines at the program's 155, 95, New Game's "Writing New Game File..." Status window; and the battle window's place, which the
    placement rule had moved twice (now its own 32, 19). The audit's 4 gaps left: Close's empty main window (skipped, Jake 28 Nov), a letter flashing an ALERTBOX
    button (optional), star names in the small face at the 9-pixel zoom (waits on the font), one bevel helper with no caller found.
+   3 Dec: the letter is built (a plain letter presses the alert's button: run in Windows 3.1) and the helper's callers found (the
+   alert's and notify's white client with its line, already drawn); Close's window is the one gap left.
 4. Done 28 Nov: the battle groups' words in Small Fonts 6 point; the star names white, and in Small Fonts at the 9-pixel zoom.
 5. Done 28 Nov: pictures in 16 colours (see Kept differences).
 6. Done 28 Nov (Jake's notes on his 28 Nov shots): one fleet mark a star, at its top right, as WINHO.EXE draws it (offsets from shots 2-4 at the three
