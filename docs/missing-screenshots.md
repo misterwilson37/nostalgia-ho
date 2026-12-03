@@ -43,7 +43,7 @@ The rule: what the original shows, the remake shows; a capture missing is no rea
 | Version | What | Why it isn't built | Next |
 |---|---|---|---|
 | Mac 5.0.5 | The End Turn button's arc for a timed turn (js/skins/mac5/screen.js, the clock's notes) | Built 3 Dec 2026 from the code, with the "i" (`mac505-timed-clock`) | A capture of a timed game |
-| Windows 3.1 2.0 | The display audit's 1 gap (`node tools/display-audit.js win20 --gaps`): FUN_1088_0bc6 (Close: the empty main window left with the panes hidden). Closed 3 Dec 2026: the alert's plain letter (SUBCLASSALERTBTN, run in Windows 3.1 and built), the frame helper (FUN_1110_032a: the alert's and notify's white client, called through their procedures' jump tables) | Close's window skipped by Jake (28 Nov) | Ask Jake again about Close |
+| Windows 3.1 2.0 | No audit gaps left. Decided 3 Dec 2026 (Jake): after Close the remake goes to the Startup window, not the original's empty white main window (FUN_1088_0bc6), a kept difference. Closed 3 Dec 2026: the alert's plain letter (SUBCLASSALERTBTN, run in Windows 3.1 and built), the frame helper (FUN_1110_032a: the alert's and notify's white client, called through their procedures' jump tables) | Decided | Nothing |
 | Windows 3.1 2.0 | Event alert without a picture (template 5) | The code never calls it (docs/status-win31.md: unreachable) | Nothing, unless a caller turns up |
 
 ## The other versions
