@@ -1519,6 +1519,13 @@ function wheel12(el, step, can) { const a = A(); if (a && a.wheelList) a.wheelLi
 // a dialog's item at its DITL rectangle (top, left, bottom, right), in the DLOG's pixels
 const at20 = (r) => `position:absolute;left:${r[1]}px;top:${r[0]}px;width:${r[3] - r[1]}px;height:${r[2] - r[0]}px`;
 const dlog20 = (w, h, ...items) => A().el('div', { class: 'dl20', style: `position:relative;width:${w}px;height:${h}px` }, ...items);
+// A dialog drawn at its own size inside a window that can be narrower (a phone): zoomed down to fit the window's width, the remake's own (fit20; the New Game windows'
+// Create New Galaxy, which sit over the remake's form). The dialog's margins (up to 7 on each side, panel.css) are counted in.
+const fit20 = (holder, box) => {
+  const host = holder.parentElement; if (!host || typeof ResizeObserver === 'undefined') return;
+  const go = () => { const w = host.clientWidth, need = (parseFloat(box.style.width) || box.offsetWidth) + 14; holder.style.zoom = w && need > w ? String(Math.max(0.5, Math.floor(w / need * 1000) / 1000)) : ''; };
+  new ResizeObserver(go).observe(host); go();
+};
 const txt20 = (t, r) => raw('span', t, { class: 'dt20', style: at20(r) });
 // A List Manager list's scroll bar (3.0.1, 4.0.5: 16 wide inside the list's frame at its right; System 7.5's colour bar in a colour skin,
 // shot 016, the plain one in black and white): r = [top, left, bottom, right] in the window, the list's place in it; arrows a row, the grey a page
@@ -1658,7 +1665,7 @@ function createGalaxy20(f, ctx) {
     el('button', { type: 'button', class: 'ok20 def20', style: at20([225, 351, 245, 409]) + ';min-width:0;padding:0', onclick: () => f.requestSubmit() }, raw('span', 'Create')),
     el('button', { type: 'button', class: 'ok20', style: at20([225, 273, 245, 331]) + ';min-width:0;padding:0', onclick: () => a.closeModal() }, raw('span', 'Cancel')), moreBtn);
   const holder = el('div', { class: 'cg20' }, box);
-  const rest = [...f.childNodes]; f.prepend(holder);
+  const rest = [...f.childNodes]; f.prepend(holder); fit20(holder, box);
   // (the version, language and skin choices stay where they are: they are the remake's own and the skin's rules checks use them)
   const keep = (n) => n.classList && (n.classList.contains('picks') || n.classList.contains('langnote') || n.classList.contains('btns'));
   const rs = field('rules'), dress = () => { const on = !rs || rs.value === 'mac20'; box.style.display = on ? '' : 'none'; moreBtn.style.display = on ? '' : 'none'; for (const n of rest) if (n.style && !keep(n)) n.style.display = on && !opened ? 'none' : ''; };
@@ -1702,7 +1709,7 @@ function createGalaxy301(f) {
     el('button', { type: 'button', class: 'ok20', style: at20([228, 301, 248, 359]) + ';min-width:0;padding:0', onclick: () => a.closeModal() }, raw('span', 'Cancel')), moreBtn);
   box.style.marginBottom = '30px';
   const holder = el('div', { class: 'cg20' }, box);
-  const rest = [...f.childNodes]; f.prepend(holder);
+  const rest = [...f.childNodes]; f.prepend(holder); fit20(holder, box);
   const keep = (n) => n.classList && (n.classList.contains('picks') || n.classList.contains('langnote') || n.classList.contains('btns'));
   const rs = field('rules'), dress = () => { const on = !rs || /^301/.test(rs.value); box.style.display = on ? '' : 'none'; moreBtn.style.display = on ? '' : 'none'; for (const n of rest) if (n.style && !keep(n)) n.style.display = on && !opened ? 'none' : ''; };
   if (rs) rs.addEventListener('change', dress); dress();
@@ -1758,7 +1765,7 @@ function createGalaxy405(f) {
     ok20('Cancel', [272, 288, 292, 346], () => a.closeModal()), moreBtn);
   box.style.marginBottom = '30px';
   const holder = el('div', { class: 'cg20' }, box);
-  const rest = [...f.childNodes]; f.prepend(holder);
+  const rest = [...f.childNodes]; f.prepend(holder); fit20(holder, box);
   const keep = (n) => n.classList && (n.classList.contains('picks') || n.classList.contains('langnote') || n.classList.contains('btns'));
   const rs = field('rules'), dress = () => { const on = !rs || rs.value === '405' || rs.value === 'mac405'; box.style.display = on ? '' : 'none'; moreBtn.style.display = on ? '' : 'none'; for (const n of rest) if (n.style && !keep(n)) n.style.display = on && !opened ? 'none' : ''; };
   if (rs) rs.addEventListener('change', dress); dress();
@@ -5508,7 +5515,7 @@ window.HOMAC12 = {
 if (window.HOMAC10 && window.HOMAC10_BUILD) {
   const K = { A, G, H, lang, own, own12Rules, qdCanvas, G9, G9B, SYS12, vbars, dragBars, drawBar, colonyBars, setColonyBars, planetWords, RS12, langView, titleBar12,
     orPat, GRAY, wheel12, zoomIdx, zooms, atZoom, it, run, noGame, selStar, selFleet, mine, lastBattle, createType, organize, battleSpeed12, fixStep, menuLayout12,
-    measureMac, MACS, raw, nice, ask12, alertBox, win, btn, buildShips, ranksWindow, menus12, dlog20, txt20, at20, put20, dbl12, fill, DONE,
+    measureMac, MACS, raw, nice, ask12, alertBox, win, btn, buildShips, ranksWindow, menus12, dlog20, fit20, txt20, at20, put20, dbl12, fill, DONE,
     keyEquiv: (e) => keyEquiv(e), get ITEMS() { return ITEMS; } };
   Object.defineProperties(window.HOMAC12, Object.getOwnPropertyDescriptors(window.HOMAC10_BUILD(K)));
 }
