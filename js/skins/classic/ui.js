@@ -2223,7 +2223,7 @@ function renderMsg0() {
 // (difficulty - 30) / 10), and enough points raise your rank. The 25 rank
 // pictures are assets/explore/01.jpg to 25.jpg.
 function profile() {
-  joinHallPoints(); points505();
+  joinHallPoints(); points505(); rescale405();
   try { return Object.assign({ points: 0, games: [] }, JSON.parse(localStorage.getItem('ho5.profile') || '{}')); } catch (e) { return { points: 0, games: [] }; }
 }
 // One points total for every ranked edition (Jake, 3 Dec 2026): 4.0.5's Master Point List (Windows 95 and Mac, rs.hall.master)
@@ -2282,23 +2282,57 @@ function renamePlayer(name, how) {
     localStorage.setItem('ho5.name', name);
   } catch (e) {}
 }
-// 4.0.5's points from the total (Jake, 3 Dec 2026: "convert to 5's logical numbers, and back for 4's ranks … anchor based on the
-// scores, not the names"). The total is kept in 5.0.5's points; 4.0.5's ladders (Windows' ten ranks, the Mac's eleven) read it on
-// 4.0.5's scale through the two editions' own numbers: every 4.0.5 New Game (1-19 computers, each intelligence, skill, size,
-// density, shape, 0-2 Armageddons: 68,400 games) rated by both (4.0.5's winDifficulty and 100 x 10^((D-25)/25); 5.0.5's difficulty
-// and 3^((d-30)/10), the game read as 5.0.5's: skill as the home system with the same money, income, metal and people, Novice
-// Thriving, Beginner Advanced, Normal Normal, Advanced Backward, Expert Barren; the computers' start from their intelligence as
-// 4.0.5's, FUN_004768cc), and 2,000 wins in a row of each under each one's cap on a win (4.0.5's, FUN_00497e58; 5.0.5's,
-// FUN_10063a40): the totals rise together as 5.0.5's = 0.1175 x 4.0.5's ^ 0.905 (log-log fit over 925,540 pairs, r = 0.98;
-// docs/points-scales.md).
-const P405 = { k: 0.1175, e: 0.905 };
-const to405 = (rs, p5) => (p5 > 0 ? Math.round((p5 / P405.k) ** (1 / P405.e)) : 0);
-const to505 = (rs, p4) => (p4 > 0 ? Math.round(P405.k * p4 ** P405.e) : 0);
+// 4.0.5's points from the total, matched win for win (Jake, 3 Dec 2026: "anchor based on the scores, not the names"; then, of the
+// ways to line the two ladders up, "option 2": by wins). The total is kept in 5.0.5's points; 4.0.5's ladders (Windows' ten ranks,
+// the Mac's eleven) read it on 4.0.5's scale. The two editions' climbs are paired by wins at each one's hardest game: k wins of 4.0.5
+// at its highest rating (winDifficulty 116: 19 Diabolical computers, Expert, Small, no time limit; 436,500 points) under its cap on a
+// win (FUN_00497e58: 500 while under 500, then a third of the total) reach the same place as k wins of 5.0.5 at its highest (difficulty
+// 140; 177,147 points) under its cap (FUN_10063a40: halfway past the next rank). Between two wins, a straight line; past the table,
+// both climb by their whole win, so the line goes on at 177,147 to 436,500. 4.0.5's top, Ho! Champion (500,000 on Windows: 26 wins;
+// 1,000,000 on the Mac: 28), meets 5.0.5's Shootist; 5.0.5's Antares Kid and Ho! Champion lie past 4.0.5's ladder
+// (docs/points-scales.md). (The fit this replaced, 0.1175 x 4.0.5's ^ 0.905 over simulated careers, put 4.0.5's top at Ranger.)
+const P405 = { old: { k: 0.1175, e: 0.905 }, t: null };
+function climbs() {
+  if (P405.t) return P405.t;
+  const R4 = HO.RULESETS['405'], R5 = HO.RULESETS.original, w4 = R4.masterPoints(116), w5 = R5.masterPoints(140);
+  const T4 = [0], T5 = [0];
+  while (T5[T5.length - 1] < 2e8 && T5.length < 5000) { T4.push(R4.addMasterPoints(T4[T4.length - 1], w4)); T5.push(R5.addMasterPoints(T5[T5.length - 1], w5)); }
+  return (P405.t = { T4, T5, w4, w5 });
+}
+function along(A, B, x, wa, wb) {
+  if (!(x > 0)) return 0;
+  const n = A.length - 1;
+  if (x >= A[n]) return Math.round(B[n] + (x - A[n]) * wb / wa);
+  let lo = 0, hi = n; while (hi - lo > 1) { const m = (lo + hi) >> 1; if (A[m] <= x) lo = m; else hi = m; }
+  return Math.round(B[lo] + (x - A[lo]) * (B[hi] - B[lo]) / (A[hi] - A[lo]));
+}
+const to405 = (rs, p5) => { const c = climbs(); return along(c.T5, c.T4, p5, c.w5, c.w4); };
+const to505 = (rs, p4) => { const c = climbs(); return along(c.T4, c.T5, p4, c.w4, c.w5); };
+// (once: the 4.0.5 points the first migration below put on 5.0.5's scale by the fit, put there again by wins; a profile the first
+// migration reaches now is converted by wins already and marked so)
+function rescale405() {
+  try {
+    if (localStorage.getItem('ho5.points505w')) return;
+    localStorage.setItem('ho5.points505w', '1');
+    let pr = {}; try { pr = JSON.parse(localStorage.getItem('ho5.profile') || '{}') || {}; } catch (e) {}
+    if (!pr.games || !pr.games.length) return;
+    const by = {};
+    for (const g of pr.games) if (g.scale === '405') (by[g.rules] = by[g.rules] || []).push(g);
+    let changed = false;
+    for (const r of Object.keys(by)) {
+      const E = by[r], A = E.reduce((a, g) => a + (g.points | 0), 0); if (!A) continue;
+      const T4 = Math.round((A / P405.old.k) ** (1 / P405.old.e)), B = to505(HO.RULESETS[r], T4); let left = B;
+      E.forEach((g, i) => { const v = i === E.length - 1 ? left : Math.round(B * (g.points | 0) / A); left -= v; g.points = v; });
+      pr.points = Math.max(0, (pr.points | 0) - A + B); changed = true;
+    }
+    if (changed) localStorage.setItem('ho5.profile', JSON.stringify(pr));
+  } catch (e) {}
+}
 // (once: points kept before on 4.0.5's scale, the rows joined and the wins it scored itself, put on 5.0.5's)
 function points505() {
   try {
     if (localStorage.getItem('ho5.points505')) return;
-    localStorage.setItem('ho5.points505', '1');
+    localStorage.setItem('ho5.points505', '1'); localStorage.setItem('ho5.points505w', '1');
     let pr = {}; try { pr = JSON.parse(localStorage.getItem('ho5.profile') || '{}') || {}; } catch (e) {}
     if (!pr.games || !pr.games.length) return;
     for (const r of Object.keys(HO.RULESETS)) {
@@ -2400,7 +2434,7 @@ function openPoints() {
   const row = (name, b, rank, note) => el('tr', null, el('td', null, name, note ? el('small', null, ' ' + note) : null), el('td', null, String(b ? b.wins : 0)), el('td', null, fmt(b ? b.points : 0)), el('td', null, b && b.top ? String(b.top) : '—'), el('td', { style: 'white-space: nowrap' }, rank));
   const body = el('div', { class: 'rank points' },
     el('h3', null, tl('Total points: %s', fmt(tot))),
-    el('p', { class: 'sub' }, 'Every win earns points, in every edition, on 5.0.5’s scale. 5.0.5, the Palm, iOS and Android score a win their own way; the other editions, 4.0.5 too, are scored as 5.0.5 would. Each edition with ranks names your rank from the total; 4.0.5 reads it on its own scale, converted by how the two editions’ points grow over the same games.'),
+    el('p', { class: 'sub' }, 'Every win earns points, in every edition, on 5.0.5’s scale. 5.0.5, the Palm, iOS and Android score a win their own way; the other editions, 4.0.5 too, are scored as 5.0.5 would. Each edition with ranks names your rank from the total; 4.0.5 reads it on its own scale, converted win for win: the same number of wins at each edition’s hardest game gives the same place on both.'),
     el('table', { class: 'ptable' }, el('tr', null, el('th', null, 'Edition'), el('th', null, 'Wins'), el('th', null, 'Points'), el('th', null, 'Highest difficulty'), el('th', null, 'Rank')),
       ...ids.map(k => row(editionLabel(k), by[k], rankIn(k), ownScoring(HO.RULESETS[k]) && !sharesHallPoints(HO.RULESETS[k]) ? '' : tl('(scored as 5.0.5)'))),
       ...(by[''] ? [row(tl('Edition not recorded'), by[''], '—')] : [])));

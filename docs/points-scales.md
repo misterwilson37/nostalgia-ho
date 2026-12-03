@@ -43,41 +43,85 @@ were compared after 1, 2, 3, 5, 10, 20, 30, 50, 100, 200, 300, 500, 1,000 and 2,
 | 7,498,942 | 165,331 | 55,330-464,153 |
 | 74,989,421 | 1,390,365 | 346,710-2,995,360 |
 
-The fit over all the pairs: **5.0.5's total = 0.1175 x 4.0.5's total ^ 0.905** (log-log r = 0.98). The remake uses it both ways
-(js/skins/classic/ui.js to405 / to505), and scores a 4.0.5 win as 5.0.5 would score the same game (score505).
+The fit over all the pairs: 5.0.5's total = 0.1175 x 4.0.5's total ^ 0.905 (log-log r = 0.98). The remake used it first; it is
+fitted on the middle of the ladders and holds neither end (it put 4.0.5's Ho! Champion at 5.0.5's Ranger, rank 19 of 25, and
+5.0.5's Ho! Champion at 7.4 billion on 4.0.5's scale), so it was replaced by the climbs below.
 
-## What 4.0.5's ranks come to
+## The conversion: win for win
+
+Jake chose to line the two ladders up by wins (3 Dec 2026, "option 2"). Each edition is climbed with its hardest game every time,
+under its own cap on a win:
+
+- **4.0.5:** winDifficulty 116 (19 Diabolical computers, Expert, Small, Dense, no time limit), 436,500 points a win; at most 500 while
+  under 500, then at most a third of the total (FUN_00497e58).
+- **5.0.5:** difficulty 140 (its ceiling), 177,147 points a win; at most halfway past the next rank, no limit once that room is 65,535
+  or more (FUN_10063a40).
+
+After k wins each edition's total is T4(k) and T5(k); those two totals are the same place. Between two wins the conversion is a
+straight line; past the table (5.0.5 at 200,000,000) both climb by a whole win each time, so the line goes on at 177,147 to 436,500.
+The remake uses it both ways (js/skins/classic/ui.js climbs, to405, to505) and still scores a 4.0.5 win as 5.0.5 would score the
+same game (score505). Points migrated by the fit were converted again by wins, once ("ho5.points505w").
 
 **Windows 4.0.5**
 
-| 4.0.5 rank | 4.0.5 points | 5.0.5 points | 5.0.5 rank at that total |
-|---|---|---|---|
-| Red-Neck | 0 | 0 | City Slicker |
-| Bow-legs | 1,000 | 61 | Miner |
-| Cowpoke | 2,500 | 140 | Sourdough |
-| Deputy Gunfighter | 5,000 | 262 | Ranch Hand |
-| Town Sheriff | 10,000 | 490 | Horseman |
-| Federal Marshall | 25,000 | 1,122 | Vaquero |
-| Lone Ranger | 50,000 | 2,102 | Lawman |
-| Quickdraw McGraw | 100,000 | 3,936 | Sherriff |
-| Best in the West | 250,000 | 9,019 | Marshall |
-| Ho! Champion | 500,000 | 16,889 | Ranger |
+| 4.0.5 rank | 4.0.5 points | fewest wins | 5.0.5 points | 5.0.5 rank at that total |
+|---|---|---|---|---|
+| Red-Neck | 0 | 0 | 0 | City Slicker |
+| Bow-legs | 1,000 | 4 | 71 | Miner |
+| Cowpoke | 2,500 | 7 | 203 | Cowpoke |
+| Deputy Gunfighter | 5,000 | 10 | 351 | Buckaroo |
+| Town Sheriff | 10,000 | 12 | 721 | Horse Breaker |
+| Federal Marshall | 25,000 | 15 | 2,177 | Lawman |
+| Lone Ranger | 50,000 | 18 | 7,591 | Marshall |
+| Quickdraw McGraw | 100,000 | 20 | 50,549 | Outlaw |
+| Best in the West | 250,000 | 23 | 530,989 | Desperado |
+| Ho! Champion | 500,000 | 26 | 963,503 | Desperado |
 
 **Mac 4.0.5**
 
-| 4.0.5 rank | 4.0.5 points | 5.0.5 points | 5.0.5 rank at that total |
-|---|---|---|---|
-| Red-neck | 0 | 0 | City Slicker |
-| Bow-legs | 1,000 | 61 | Miner |
-| Cowpoke | 2,500 | 140 | Sourdough |
-| Deputy | 5,000 | 262 | Ranch Hand |
-| Gunfighter | 10,000 | 490 | Horseman |
-| Town Sheriff | 25,000 | 1,122 | Vaquero |
-| Federal Marshall | 50,000 | 2,102 | Lawman |
-| Lone Ranger | 100,000 | 3,936 | Sherriff |
-| QuickDraw™ McGraw | 250,000 | 9,019 | Marshall |
-| Best in the West | 500,000 | 16,889 | Ranger |
-| Ho! Champion | 1,000,000 | 31,626 | Gunfighter |
+| 4.0.5 rank | 4.0.5 points | fewest wins | 5.0.5 points | 5.0.5 rank at that total |
+|---|---|---|---|---|
+| Red-neck | 0 | 0 | 0 | City Slicker |
+| Bow-legs | 1,000 | 4 | 71 | Miner |
+| Cowpoke | 2,500 | 7 | 203 | Cowpoke |
+| Deputy | 5,000 | 10 | 351 | Buckaroo |
+| Gunfighter | 10,000 | 12 | 721 | Horse Breaker |
+| Town Sheriff | 25,000 | 15 | 2,177 | Lawman |
+| Federal Marshall | 50,000 | 18 | 7,591 | Marshall |
+| Lone Ranger | 100,000 | 20 | 50,549 | Outlaw |
+| QuickDraw™ McGraw | 250,000 | 23 | 530,989 | Desperado |
+| Best in the West | 500,000 | 26 | 963,503 | Desperado |
+| Ho! Champion | 1,000,000 | 28 | 1,384,574 | Shootist |
 
-5.0.5's Ho! Champion (100,000,000) is about 7.4 billion on 4.0.5's scale: 4.0.5's whole ladder fits under 5.0.5's Ranger
-(Windows) or Gunfighter (Mac).
+**5.0.5's ranks on 4.0.5's scale**
+
+| 5.0.5 rank | 5.0.5 points | fewest wins | 4.0.5 points |
+|---|---|---|---|
+| City Slicker | 0 | 0 | 0 |
+| Shopkeeper | 10 | 1 | 294 |
+| Farmer | 25 | 2 | 566 |
+| Miner | 50 | 3 | 781 |
+| Greenhorn | 75 | 4 | 1,042 |
+| Sourdough | 100 | 5 | 1,319 |
+| Muletender | 150 | 6 | 1,841 |
+| Cowpoke | 200 | 7 | 2,455 |
+| Ranch Hand | 250 | 8 | 3,273 |
+| Buckaroo | 300 | 9 | 4,155 |
+| Horseman | 400 | 10 | 5,817 |
+| Horse Breaker | 500 | 11 | 7,281 |
+| Cowboy | 750 | 12 | 10,341 |
+| Vaquero | 1,000 | 13 | 13,131 |
+| Deputy | 1,500 | 14 | 18,383 |
+| Lawman | 2,000 | 15 | 23,343 |
+| Sherriff | 3,000 | 16 | 31,124 |
+| Marshall | 5,000 | 17 | 40,906 |
+| Ranger | 10,000 | 18 | 55,331 |
+| Gunfighter | 20,000 | 19 | 71,930 |
+| Outlaw | 50,000 | 20 | 99,595 |
+| Desperado | 100,000 | 21 | 123,591 |
+| Shootist | 1,000,000 | 26 | 534,160 |
+| Antares Kid | 10,000,000 | 77 | 22,099,305 |
+| Ho! Champion | 100,000,000 | 585 | 244,266,025 |
+
+4.0.5's top (26 wins on Windows, 28 on the Mac) meets 5.0.5 near Shootist (26 wins). 5.0.5's Antares Kid (77 wins) and Ho! Champion
+(585) have nothing beside them in 4.0.5: there the total goes on growing under Ho! Champion, as 4.0.5's own list does.
