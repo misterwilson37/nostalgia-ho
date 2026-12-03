@@ -59,7 +59,9 @@ const playerColour = (id) => entry(6 + Math.max(0, Math.min(17, id)));
 const PS = { s: 0, W: 160, H: 160, grow: false, form: 'G', mode: 'planet', strip: true, last: { sel: undefined, fleet: undefined } };
 function palmScale() {
   const mb = document.getElementById('menubar'), h = mb ? mb.getBoundingClientRect().height : 26;
-  const u = Math.min(window.innerWidth, window.innerHeight - h) / 160;
+  // (168: the screen's 160 and a gap of 4 Palm pixels on each side, so the bottom gets the same room as the top under the menu bar (Jake,
+  // 3 Dec 2026: the setup's buttons sat against the window's bottom while the menus had a border above))
+  const u = Math.min(window.innerWidth, window.innerHeight - h) / 168;
   return u >= 2 ? Math.floor(u) : 0;
 }
 const ON = () => PS.s >= 2;
@@ -76,6 +78,8 @@ function setScale() {
   PS.H = PS.grow ? Math.max(160, Math.floor((window.innerHeight - mh) / PS.s)) : 160;
   DX = PS.W - 160; DY = PS.H - 160;
   de.style.setProperty('--pp', String(PS.s || 1));
+  // (the screen sits midway in the room under the menu bar, at least 4 Palm pixels from each edge: --ptop, its gap above)
+  de.style.setProperty('--ptop', (PS.grow ? 0 : Math.max(4 * PS.s, Math.floor((window.innerHeight - mh - PS.H * PS.s) / 2))) + 'px');
   de.style.setProperty('--pw', String(PS.W)); de.style.setProperty('--ph', String(PS.H));
   de.style.setProperty('--pdx', String(DX)); de.style.setProperty('--pdy', String(DY));
   de.classList.toggle('palmscr', ON());

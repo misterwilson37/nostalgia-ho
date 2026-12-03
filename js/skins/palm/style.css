@@ -20,7 +20,7 @@
 
 /* The 160 x 160 screen (js/skins/palm/screen.js): html.palmscr while the window holds it at 2x or more; --pp the Palm pixel's size */
 html.palmscr body { background: #fff; }
-html.palmscr #main { display: block; position: relative; width: calc(var(--pw, 160) * var(--pp) * 1px); height: calc(var(--ph, 160) * var(--pp) * 1px); margin: calc(4px * var(--pp)) auto 0; background: #fff; overflow: hidden; }
+html.palmscr #main { display: block; position: relative; width: calc(var(--pw, 160) * var(--pp) * 1px); height: calc(var(--ph, 160) * var(--pp) * 1px); margin: var(--ptop, calc(4px * var(--pp))) auto 0; background: #fff; overflow: hidden; }
 html.palmscr #panel { display: none; }
 html.palmscr #mapwrap { position: absolute; left: 0; top: 0; width: calc((143 + var(--pdx, 0)) * var(--pp) * 1px); height: calc((132 + var(--pdy, 0)) * var(--pp) * 1px); background: #000; }
 #palmchrome { display: none; }
@@ -60,7 +60,7 @@ html.palmscr #msg .card { display: none; }
 /* Creation (tFRM 1200) and the Palm forms to come: drawn on the Palm screen, which comes in front of the title screen and the page's
    own window (kept unseen behind, its fields read and written) */
 .palmformhit, .palmname { display: none; }
-html.palmscr.palmform #main { position: fixed; left: 50%; top: calc(var(--mbh, 26px) + 4px * var(--pp)); transform: translateX(-50%); margin: 0; z-index: 3000; }
+html.palmscr.palmform #main { position: fixed; left: 50%; top: calc(var(--mbh, 26px) + var(--ptop, calc(4px * var(--pp)))); transform: translateX(-50%); margin: 0; z-index: 3000; }
 html.palmscr.palmform .scrim, html.palmscr.palmform .modal { opacity: 0 !important; visibility: hidden !important; pointer-events: none !important; } /* (the page window a Palm form works, unseen: out of reach and out of the accessibility tree; its controls still take the form's events) */
 html.palmscr.palmform .palmformhit { display: block; position: absolute; inset: 0; z-index: 9; touch-action: none; }
 .palmformclose { position: absolute; margin: 0; padding: 0; border: 0 none !important; background: transparent !important; opacity: 0; cursor: pointer; }

@@ -2784,7 +2784,8 @@ function dipSet505(G, p, pct) {
 // an owner, or none and the fleet isn't all Colony Ships; at a star that isn't
 // its owner's the arrival is listed for the allies (FUN_100782a0).
 function fleetArrives505(G, f) {
-  const s = G.stars[f.star], p = G.players[f.owner], label = fleetLabel(G, f);
+  // (rs.fleetWords: the Palm's words for the fleet in these reports, js/rules-palm.js fleetWordsPalm)
+  const s = G.stars[f.star], p = G.players[f.owner], label = E.rules(G).fleetWords ? E.rules(G).fleetWords(G, f, true) : fleetLabel(G, f);
   if (s.nova >= 210) { rep(G, p, 0x3fd, [label], { icon: 'm9036', star: s.id }); return false; }
   const k = know(G, p, s.id);
   f.arrived505 = true; f.new505 = !k.explored;

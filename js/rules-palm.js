@@ -286,6 +286,24 @@ function barLockedPalm(G, p, slot) {
 // (6003.10-11, LIKELY: the call's string number is lost in the decompile);
 // a colony "N People", "n of N People survived" (6003.15), "N People killed"
 // (6003.9). The window's title is "Review Battle at %s in %ld" (6003.12).
+// CONFIRMED (FUN_0004b30c, FUN_0004b70c): a fleet's words, the strip's and the turn's arrival reports' alike: the pile with the
+// greatest count x attack (designCost's att; the first on a tie), "%ld %s (%ld/%ld) %ss" (6003: "%s %s (%ld/%ld) %s" with tSTL 6001
+// item 1 "one" for one ship, "%s (%ld/%ld) %s" for none), " +%ld" for the rest of the fleet's ships, cut to 39. The reports
+// (FUN_00053702: 1021 lost through a wormhole, 1023 arrived, and the allies' 1025) pass the flag that makes a decoy design (+0x24 = 1)
+// tSTL 6001 item 2, "Decoy"; the strip doesn't, so there a decoy is its class, a Fighter. A fleet's own name (+0) is set only by the
+// player, which the remake's Palm has no way to do. (report: the reports' flag)
+function fleetWordsPalm(G, f, report) {
+  const ds = [];
+  for (const k in f.ships) { const n = f.ships[k]; if (!n) continue; const d = E.getDesign(G, f.owner, +k); if (d) ds.push([d, n]); }
+  if (!ds.length) return 'Empty Fleet';
+  const att = (d) => { try { return E.designCost(G, d).att || 0; } catch (e) { return 0; } };
+  let best = ds[0]; for (const e of ds) if (e[1] * att(e[0]) > best[1] * att(best[0])) best = e;
+  const [d, n] = best, total = ds.reduce((a, e) => a + e[1], 0);
+  const cls = d.type === 'decoy' ? (report ? 'Decoy' : 'Fighter') : (E.TYPES[d.type] || E.TYPES.fighter).name, ws = `(${d.W}/${d.S})`;
+  let s = n < 1 ? `${d.name} ${ws} ${cls}` : n === 1 ? `one ${d.name} ${ws} ${cls}` : `${n} ${d.name} ${ws} ${cls}s`;
+  if (ds.length > 1) s += ` +${total - n}`;
+  return s.slice(0, 39);
+}
 function shipDescPalm(d, n, mine) {
   const cls = d.type === 'decoy' && !mine ? 'Fighter' : (E.TYPES[d.type] || { name: '' }).name, ws = `(${d.W}/${d.S})`;
   return n < 1 ? `${cls} ${ws}` : n === 1 ? `1 ${cls} ${ws}` : `${n} ${cls} ${ws}`;
@@ -346,7 +364,7 @@ const rs = Object.assign(base, {
   // 3-pixel tick and a faint line); the budget and technology bars alike
   // (the same control, kind +0x28 2 or 1).
   barGrid: { n: 10, tick: 0, line: true, color: '#666666', tech: true },
-  barLocked: barLockedPalm, battlePanel: battlePanelPalm, battlePanelIn: battlePanelPalmIn,
+  barLocked: barLockedPalm, battlePanel: battlePanelPalm, battlePanelIn: battlePanelPalmIn, fleetWords: fleetWordsPalm,
 
   // CONFIRMED (FUN_0002c510, the CMiscUtilsPalm method +0x68 the report
   // formatter FUN_00027c4c calls): numbers in full with commas, however big,
