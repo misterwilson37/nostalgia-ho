@@ -192,8 +192,21 @@ function fleetWords(G, f) {
   return s;
 }
 
+// the production bar (FUN_0003b3ae): for your colony that can both terraform and mine (colony +2 and +4 not -1), Tbmp 9500 (7 x 22,
+// green at the top to blue) at (4, 136) and a 7 x 2 line in entry 17, red, at 136 + trunc(20 x the mining share / 1000); the name and
+// the population then at x 14 (FUN_0003b4e0). A pen in (2, 134, 11, 26) drags it (FUN_0003ab0a): the mining share clamp(y - 136, 0,
+// 20) x 1000 / 20, terraforming the rest; the page's own split (star.terra).
+function prodBar(G, p, s) {
+  if (s.owner !== API().ME || s.t === p.homeT || !(s.metal > 0)) return null;
+  return { m: 1000 - pm(s.terra || 0), sid: s.id };
+}
+function barDrag(y) {
+  const a = API(), b = PS.bar; if (!a || !b) return;
+  const m = Math.trunc(Math.max(0, Math.min(20, y - 136)) * 1000 / 20);
+  a.G.stars[b.sid].terra = (1000 - m) / 1000; a.save && a.save(); a.renderPanel(); paint();
+}
 function stripPlanet(G, ME, sid) {
-  const a = API(), H = window.HO;
+  const a = API(), H = window.HO; PS.bar = null;
   if (sid == null) return lineAlone(TL('No Planet Selected'));
   const p = G.players[ME], s = G.stars[sid], k = H.know(G, p, sid), mine = s.owner === ME;
   let nameW;
@@ -205,17 +218,19 @@ function stripPlanet(G, ME, sid) {
     nameW = 50 - 4;
   } else {
     const src = mine ? s : k;
+    PS.bar = mine ? prodBar(G, p, s) : null;
+    const nx = PS.bar ? 14 : 4;
     if (mine) {
       const pop = H.popNum(G, s.pop), S = H.rules(G).shortMoney;
-      text(pop < 1e6 || !S ? a.fmt(pop) : S.fn(pop, false), 4, 147 + DY, BLACK, false, 50, true);
+      text(pop < 1e6 || !S ? a.fmt(pop) : S.fn(pop, false), nx, 147 + DY, BLACK, false, 50, true);
       text(a.panelFig('planetIncome', H.planetIncome(G, p, s), true), 54, 135 + DY, BLACK, false, 50, true);
     }
     text(a.degF(72 + (src.t - p.homeT)), 108, 135 + DY, BLACK, false, 50, true);
     text(H.gravText(G, src.g, p.homeG), 108, 147 + DY, BLACK, false, 50, true);
     text(src.metal >= 1 ? a.panelFig('planetMetal', src.metal, false) : TL('no metal'), 54, 147 + DY, BLACK, false, 50, true);
-    nameW = 54 - (mine ? 8 : 0);
+    nameW = 54 - (mine ? nx + 4 : 0);
   }
-  text(s.name, 4, 135 + DY, BLACK, true, nameW);
+  text(s.name, PS.bar ? 14 : 4, 135 + DY, BLACK, true, nameW);
 }
 function lineAlone(s) { const w = width(s, true); text(s, 4 + Math.max(0, Math.floor((MW() - w) / 2)), 141 + DY, BLACK, true); }
 function stripFleets(G, ME, sid, sat) {
@@ -276,6 +291,10 @@ function finishPaint(G) {
   drawMenus();
   fbCtx.putImageData(img, 0, 0);
   if (PS.alert && PS.alert.iconAt) { const im = API().IMG['palm:os' + ALERT_ICON[PS.alert.type]]; if (im && im.width) { fbCtx.imageSmoothingEnabled = false; fbCtx.drawImage(im, ...PS.alert.iconAt); } }
+  if (PS.form === 'G' && PS.strip && PS.mode === 'planet' && PS.bar && !PM.open) {
+    const im = API().IMG['palm:l9500']; if (im && im.width) { fbCtx.imageSmoothingEnabled = false; fbCtx.drawImage(im, 4, 136 + DY); }
+    fbCtx.fillStyle = css(entry(17)); fbCtx.fillRect(4, 136 + DY + Math.trunc(20 * PS.bar.m / 1000), 7, 2);
+  }
   if (PS.form === 'H' && PS.hPic && !PM.open) { fbCtx.imageSmoothingEnabled = false; fbCtx.drawImage(PS.hPic.im, PS.hPic.x, PS.hPic.y); }
 }
 
@@ -369,6 +388,14 @@ function scrollBar(X, Y, value, max, h = 60, page = 0) {
   fill(X + 2, Math.max(Y + 5, cy - 1), 3, ch + 2, WHITE); fill(X + 2, cy, 3, ch, BLACK);
 }
 function scrollHit() { const e = document.querySelector('.palmscroll'); if (e) { e.style.display = ON() && ((PS.form === '$' && PS.scrollOn) || PS.form === 'H') ? 'block' : 'none'; e.style.left = `calc(${145 + DX}px * var(--pp))`; } }
+// a tap on a name (FUN_00049496: the list's (2, 70, 135, 85), x under 50; row (y - 70) / 13 plus the scroll, rows 2 on the colonies, 3
+// above where they are drawn): the colony picked and centred (Auto-Zoom: 12), the Galaxy form
+function moneyTap(x, y) {
+  const a = API(); if (!a || !a.G || PS.form !== '$' || PS.tab !== 'planets' || x < 2 || x >= 50 || y < 70 || y >= 155) return;
+  const r = Math.floor((y - 70) / 13); if (r < 2) return;
+  const s = window.HO.colonies(a.G, a.ME)[r - 2 + PS.mscroll]; if (!s) return;
+  setForm('G'); goStar(a, s.id);
+}
 function moneyScroll(d) { PS.mscroll += d; const a = API(); if (a) a.renderPanel(); paint(); }
 
 
@@ -1576,6 +1603,9 @@ function buildScreen() {
   main.append(fh);
   // (a Palm form is a dialog: its name for screen readers and the tests; Escape cancels it, as its Cancel or Quit)
   document.addEventListener('keydown', (e) => { if (e.key !== 'Escape' || PS.alert || PM.open) return; if (FS.on) { e.preventDefault(); closeFind(); } else if (PD.on) { e.preventDefault(); if (PD.pop) { PD.pop = null; paint(); } else pdCancel(); } else if (PS.form === 'build') { e.preventDefault(); closeBuild(); } else if (PS.form === 'organize') { e.preventDefault(); closeOrganize(); } else if (PS.form === 'prefs') { e.preventDefault(); const C = pfControls(); if (C && C[3214]) C[3214].click(); closePrefs(); } else if (PS.form === 'autoplay') { e.preventDefault(); closeAutoPlay(); } else if (PS.form === 'battle') { e.preventDefault(); if (!BT.over) battleDown(0, 0); else closeBattle(false); } else if (PS.form === 'creation' && CR.f) { e.preventDefault(); const a = API(); closeCreation(); a.closeModal(); } });
+  const mh = document.createElement('div'); mh.className = 'palmmoneyhit';
+  mh.addEventListener('click', (e) => { const r = main.getBoundingClientRect(); moneyTap(Math.floor((e.clientX - r.left) / PS.s), Math.floor((e.clientY - r.top) / PS.s)); });
+  main.append(mh);
   const hh = document.createElement('div'); hh.className = 'palmhisthit';
   hh.addEventListener('click', (e) => { const r = main.getBoundingClientRect(); historyTap(Math.floor((e.clientX - r.left) / PS.s), Math.floor((e.clientY - r.top) / PS.s)); });
   main.append(hh);
@@ -1593,6 +1623,10 @@ function buildScreen() {
     const n = Math.floor((x - 4) / 12);
     if (y >= 136 && y <= 147 && n >= 0 && n < fl.length && x - 4 - 12 * n < 10) { a.UI.selFleet = fl[n].id; PS.last.fleet = fl[n].id; a.renderPanel(); a.draw(); }
   });
+  const sy = (e) => { const r = hit.getBoundingClientRect(); return [Math.floor((e.clientX - r.left) / PS.s), Math.floor((e.clientY - r.top) / PS.s) + 135]; };
+  hit.addEventListener('pointerdown', (e) => { if (!PS.strip || PS.mode !== 'planet' || !PS.bar) return; const [x, y] = sy(e); if (x >= 2 && x < 13) { hit.setPointerCapture(e.pointerId); PS.barDrag = true; barDrag(y); } });
+  hit.addEventListener('pointermove', (e) => { if (PS.barDrag) barDrag(sy(e)[1]); });
+  hit.addEventListener('pointerup', () => { PS.barDrag = false; });
   main.append(hit);
   layoutButtons();
 }
@@ -1648,11 +1682,15 @@ function drawStarPalm(cx, o) {
   if (z < 5) {
     const X = Math.round(x) - 3, Y = Math.round(y) - 3;
     if (sel) { cx.save(); cx.translate(0, 0); const fr = (dx, dy) => cxPx(cx, X + dx, Y + dy, RING); for (let i = 2; i <= 6; i++) { fr(i - 1, -2); fr(i - 1, 8); fr(-2, i - 1); fr(8, i - 1); } fr(0, -1); fr(-1, 0); fr(6, -1); fr(7, 0); fr(-1, 6); fr(0, 7); fr(7, 6); fr(6, 7); cx.restore(); }
-    const col = (s.nova || 0) >= 10 ? PAL[0x76] : mine ? playerColour(ME) : other ? playerColour(k.owner) : k.explored ? WHITE : PAL[0xdb];
+    // (FUN_000128e8: unexplored entry 3, #666666; explored white; an owner entry 6 + p; a nova under way (star +0x14 1-209) entry 17
+    // with an inverted X; gone (210 and up) the box black: nothing shows)
+    const nova = s.nova || 0; if (nova >= 210) return 'all';
+    const col = nova > 0 ? entry(17) : mine ? playerColour(ME) : other ? playerColour(k.owner) : k.explored ? WHITE : entry(3);
     const ins = [2, 1, 0, 0, 0, 1, 2];
     for (let j = 0; j < 7; j++) { cx.fillStyle = css(col); cx.fillRect(X + ins[j], Y + j, 7 - 2 * ins[j], 1); }
     const inv = invert(col);
-    if (mine) { for (let j = 1; j <= 5; j++) if (j !== 3) cxPx(cx, X + 3, Y + j, inv); for (let i = 0; i <= 6; i++) if (i !== 3) cxPx(cx, X + i, Y + 3, inv); }
+    if (nova > 0) { for (let i = 1; i <= 5; i++) { cxPx(cx, X + i, Y + i, inv); cxPx(cx, X + i, Y + 6 - i, inv); } }
+    else if (mine) { for (let j = 1; j <= 5; j++) if (j !== 3) cxPx(cx, X + 3, Y + j, inv); for (let i = 0; i <= 6; i++) if (i !== 3) cxPx(cx, X + i, Y + 3, inv); }
     else if (other) for (let i = 0; i <= 6; i++) cxPx(cx, X + i, Y + 3, inv);
     return 'all';
   }
@@ -1669,8 +1707,12 @@ function drawStarPalm(cx, o) {
   } else if (hm) cxImg(cx, IMG, 2901 + +hm[2] + 4 * +hm[3], bx, by - 2);
   if (z > 8) {
     let name = s.name; if (sel && name.length > 9) name = name.slice(0, 9) + '…';
-    const w = width(name, sel);
-    cxText(cx, name, bx + 10 - Math.floor(w / 2), by + 25, WHITE, sel);
+    const w = width(name, sel), nx = bx + 10 - Math.floor(w / 2);
+    cxText(cx, name, nx, by + 25, WHITE, sel);
+    // (your colony to be evacuated (colony +0x11): a line in entry 4, red, from 2 before the name to 2 past it, 6 below its top: through
+    // the letters; not on a star gone supernova)
+    const EV = H.rules(G).evacuateToggle;
+    if (mine && nova < 210 && EV && EV.marked && EV.marked(G, s.id)) { cx.fillStyle = css(entry(4)); cx.fillRect(nx - 2, by + 31, w + 5, 1); }
   }
   return 'all';
 }
@@ -1917,6 +1959,46 @@ const prevPage = T.page;
 T.page = (doc) => { if (prevPage) prevPage(doc); buildScreen(); buildMenuParts(); setScale(); };
 T.drawStar = (cx, o) => (ON() ? drawStarPalm(cx, o) : false);
 T.drawFleets = (cx, o) => (ON() ? drawFleetsPalm(cx, o) : null);
+// Your fleets' orders (FUN_0003c51c; the line FUN_0003cc4c, the label FUN_0003cad2): drawn after the stars (T.routesOver), your own fleets only, nothing for others' and no picture for a fleet between
+// stars. A leg is one 1-pixel dash a turn (n = ceil(distance / the slowest's speed)), each dash's inner ends pulled in 4 pixels (an
+// 8-pixel gap between dashes, none at the stars), from the star's point (its box's centre; at zoom 3 one past the dot's). The first
+// leg shows only the dashes still to fly, and of those the first trunc(fuel / (distance / n)) in the route's colour and the rest in black
+// (LIKELY: +0x7a read as fuel used, +0x92 as the turns left); later legs all of them. White (entry 5), the selected fleet's in entry 15
+// (#00FF99), each of its legs with its distance bold, white on black (a box (x - 2, y - 2, w + 4, 15), corner 5) off the leg's middle.
+function palmLine(cx, x1, y1, x2, y2, c) { const n = Math.max(Math.abs(x2 - x1), Math.abs(y2 - y1), 1); cx.fillStyle = css(c); for (let i = 0; i <= n; i++) cx.fillRect(Math.round(x1 + (x2 - x1) * i / n), Math.round(y1 + (y2 - y1) * i / n), 1, 1); }
+function palmRoutes(cx, o) {
+  const a = API(), G = o.G, H = window.HO, z = zoomOf(o.view), UI = a.UI, pt = (sid) => { const st = G.stars[sid]; return [Math.round(o.sx(st.x)) + (z < 5 ? 1 : 0), Math.round(o.sy(st.y)) + (z < 5 ? 1 : 0)]; };
+  const labels = [];
+  for (const f of G.fleets) {
+    if (f.owner !== o.ME) continue;
+    const first = f.to != null ? [f.from, f.to] : f.dest != null ? [f.star, f.dest] : null; if (!first) continue;
+    const legs = [first]; let at = first[1]; for (const sid of f.path || []) { legs.push([at, sid]); at = sid; }
+    const sel = f.id === UI.selFleet, col = sel ? entry(15) : entry(5), sp = H.fleetSpeed(G, f) || 1;
+    legs.forEach(([u, v], li) => {
+      const dist = H.starDist(G, u, v), n = Math.max(1, Math.ceil(dist / sp - 1e-9)), [x1, y1] = pt(u), [x2, y2] = pt(v), L = Math.hypot(x2 - x1, y2 - y1) || 1;
+      let from = 0, k = n;
+      if (li === 0) { if (f.to != null) from = n - Math.max(0, Math.ceil((dist - (f.prog || 0)) / sp - 1e-9)); k = from + Math.trunc((f.fuel || 0) / (dist / n)); }
+      for (let i = from; i < n; i++) {
+        const t0 = i / n, t1 = (i + 1) / n, in0 = i > 0 ? 4 / L : 0, in1 = i < n - 1 ? 4 / L : 0;
+        if (t1 - in1 <= t0 + in0) continue;
+        palmLine(cx, x1 + (x2 - x1) * (t0 + in0), y1 + (y2 - y1) * (t0 + in0), x1 + (x2 - x1) * (t1 - in1), y1 + (y2 - y1) * (t1 - in1), i < k ? col : BLACK);
+      }
+      if (sel) labels.push({ d: String(Math.round(dist)), mx: (x1 + x2) / 2, my: (y1 + y2) / 2, dx: x2 - x1, dy: y2 - y1 });
+    });
+  }
+  for (const l of labels) {
+    const w = width(l.d, true); let tx = Math.round(l.dx * l.dy >= 0 ? l.mx - w : l.mx - 5 - w), ty = Math.round(l.dx * l.dy >= 0 ? l.my - 10 : l.my - 5);
+    if (tx > 143) tx = 138; if (ty >= 135) ty = 134;
+    cx.fillStyle = css(BLACK); for (let j = 0; j < 15; j++) { const n = j < 4 ? [3, 2, 1, 1][j] : j > 10 ? [1, 1, 2, 3][j - 11] : 0; cx.fillRect(tx - 2 + n, ty - 2 + j, w + 4 - 2 * n, 1); }
+    cxText(cx, l.d, tx, ty, WHITE, true);
+  }
+}
+const prevFleetPaths = T.fleetPaths, prevRoutes = T.routes, prevTransit = T.transitDots;
+T.fleetPaths = (cx, o) => (ON() ? palmRoutes(cx, o) : prevFleetPaths && prevFleetPaths(cx, o));
+Object.defineProperty(T, 'routes', { configurable: true, get: () => (ON() ? false : prevRoutes) });
+const prevOver = T.routesOver;
+Object.defineProperty(T, 'routesOver', { configurable: true, get: () => (ON() ? true : prevOver) });
+Object.defineProperty(T, 'transitDots', { configurable: true, get: () => (ON() ? false : prevTransit) });
 // (an ally's halo: drawn by drawStarPalm on the Palm screen; elsewhere where the page puts it)
 T.allyAt = ({ x, y, view }) => { if (ON()) return null; const ps = Math.max(18, Math.min(52, view.s * 0.9)); return { x: x - ps * 0.85, y: y - ps * 0.85, w: ps * 1.7, h: ps * 1.7, small: ps < 24 }; };
 T.mapPixel = () => (ON() ? [PS.s, PS.s] : null);
@@ -1927,7 +2009,7 @@ T.mapSmooth = () => (ON() ? false : null);
 // The map's zoom (FUN_00035cca, Map > Zoom In / Zoom Out, MBAR 1000's 10100 and 10101): 3, 6 or 12, a star at the map's origin plus its
 // position (star +0x1c, +0x1e: tenths of a light year) x zoom / 10 (FUN_0003a2ac). The remake's unit is 2 light years (js/rules-original.js
 // LY_PER_UNIT), so a unit is 2 x zoom Palm pixels: 6, 12 or 24. At 3 the stars are squares, from 5 pictures, from 9 with names
-// (FUN_000128e8). The first view: zoom 12 (the captures' names) on your home (the captures; the origin's first value is not traced yet).
+// (FUN_000128e8). The first view: zoom 12 (the captures' names) on your home (FUN_000696ba: your home's box at (66, 75), T.fitView).
 const ZOOMS = [6, 12, 24];
 const prevZoomTo = T.zoomTo, prevFitView = T.fitView, prevPlanetPx = T.planetPx;
 T.zoomTo = (s0, f) => {
@@ -1938,7 +2020,9 @@ T.zoomTo = (s0, f) => {
 T.fitView = (v, c) => {
   if (!ON()) return prevFitView && prevFitView(v, c);
   const home = c.G.stars[c.G.players[c.ME].homeStar];
-  v.s = 24; v.ox = c.mapW / 2 - home.x * v.s; v.oy = c.mapH / 2 - home.y * v.s;
+  // (FUN_000696ba, FUN_0003d3f2: zoom 12, the origin 70 - trunc(x10 x 12 / 10), 79 - ...: your home's box at (66, 75), its centre (76, 85),
+  // as capture 012's Hadar; the clamp, FUN_0003d354, never bites there)
+  v.s = 24; v.ox = 76 - home.x * v.s; v.oy = 85 - home.y * v.s;
 };
 // the 160 x 160 screen's own pictures: the low-density ones (tools/extract/palm.py, 'l' + the number) where the game has them (a planet
 // in a box under 26 pixels: 2201-2207 for 2101-2107, FUN_000144b4)

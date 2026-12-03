@@ -66,8 +66,8 @@ but the map is one 160 x 160 picture drawn pixel by pixel (no smoothing); the ma
 - **Year**: boldFont figures downwards from (154, 94), 9 apart (capture 012).
 - **Map**: 143 x 132 at (0, 0), its top corners round (insets 4, 2, 1, 1: the erase with a corner of 7, `FUN_0003ad58`), the bottom
   hidden by the strip's erase. Zoom (`FUN_00035cca`, `FUN_0003a2ac`): 3, 6, 12 tenths of a pixel per tenth of a light year; the remake's
-  unit is 2 ly, so 6, 12, 24 pixels a unit. First view: zoom 12 (the captures show names: zoom above 8) centred on your home (the
-  captures; **the origin's first value is not traced**). Pictures: the 1x ones (2201-2207 for a planet: a box under 26 px).
+  unit is 2 ly, so 6, 12, 24 pixels a unit. First view (`FUN_000696ba`, `FUN_0003d3f2`): zoom 12, your home selected, the origin 70 - trunc(x10 x 12 / 10), 79 - trunc(y10 x 12 /
+  10): your home's box always at (66, 75), its centre (76, 85), as capture 012's Hadar (the clamp, `FUN_0003d354`, doesn't bite there). Pictures: the 1x ones (2201-2207 for a planet: a box under 26 px).
 - **Strip** (`FUN_0003b230`): white from y 132; the box (0, 135, 143, 24) in entry 21 (its fill shows a pixel past the frame's
   corners), the frame 0x401 a pixel in at each side. Star (`FUN_0003b4e0`): name bold at (4, 135) cut to fit; your colony's population
   (4, 147) and income (54, 135); an explored star's temperature (108, 135), gravity (108, 147), metal (54, 147) or "no metal"; an
@@ -76,8 +76,12 @@ but the map is one 160 x 160 picture drawn pixel by pixel (no smoothing); the ma
   round white frame, its words at (4, 147): `FUN_0004b30c` / `FUN_0004b70c` "one %s (%ld/%ld) %s", "%ld %s (%ld/%ld) %ss" of the most
   costly design (its Weapons/Shields and kind), " +%ld" the others; none "No Ships" / "No Satellites", bold, centred at (4, 141)
   (`FUN_0003c4ca`). A tap on a dot picks the fleet. Which strip: a star picked shows the star, a fleet picked the ships.
-- **Not yet as the original**: the strip's production bar beside a colony's name (`FUN_0003b3ae`, the name then at x 14); a fleet's
-  own name (Palm players can name fleets; the remake has no Palm way to); the income shown is the remake's projected figure: the
+- The production bar (`FUN_0003b3ae`): for your colony that can both terraform and mine (colony +2 and +4 not -1), Tbmp 9500 (7 x 22)
+  at (4, 136) and a 7 x 2 line in entry 17 (#FF0000) at 136 + trunc(20 x the mining share / 1000); the name (cut to 36) and the
+  population then at x 14, the rest in place (`FUN_0003b4e0`). A pen in (2, 134, 11, 26) drags the split (`FUN_0003ab0a`: mining
+  clamp(y - 136, 0, 20) x 1000 / 20). Traced: no Palm form names a fleet (the record's +0 is written by nothing); a name a record
+  already has is shown in place of the summary (`FUN_0004b30c`).
+- **Not yet as the original**: the income shown is the remake's projected figure: the
   colony's +6 is the last turn's, stored in FUN_00054d94 by the same formula as js/rules-301.js (trunc(pop x mult / 76) - trunc(7500 +
   pop x (100 + H / 40) / 10000)), so it differs only when the people have changed since.
 - Traced: others' fleets. The record +9 is a byte in the viewer's own map-view record (FUN_0002cfa2); set, every player's fleets at the
@@ -97,9 +101,21 @@ three; an icon a design, 9 apart, in the owner's colour), and the icons FUN_0001
 centre pixel for a fleet under orders or an empty colony ship. The Palm's inversion is the palette index XOR 0xFF (capture 109's cross).
 Calibrated on capture 012 (Hadar's box at 66, 75 from its name; the colony-ship marker and, on 016, its white selection frame exactly).
 The page's dot hit test now prefers a dot right under the pointer before its slop (the markers are 8 apart; a finger's 8 took the next).
-Not yet: an evacuating colony's underline, the colours
-of the zoomed-out dots beyond the captures' (grey #555555 unexplored, white explored, the owner's colour), fleets in flight and routes
-(still the page's), the map's frame with the strip off.
+Traced and done (FUN_000128e8, FUN_0003c51c, FUN_0003ad58):
+- your colony to be evacuated (colony +0x11): a red line (entry 4) through its name, 6 below its top, from 2 before to 2 past it
+  (zoom above 8, not on a star gone supernova).
+- the zoom-3 dots: unexplored entry 3 (#666666: the captures' grid reads it as (90, 90, 90), as the dots on 109); explored white; an
+  owner entry 6 + p (an inverted line on another's, a cross on yours); a nova under way (1-209) red (entry 17) with an inverted X; gone
+  (210 and up) nothing. The selected dot's frame: the code's table byte is 0x66 (#00FF99), capture 109 reads (99, 248, 150): kept as
+  the capture (0x42).
+- your fleets' orders (`palmRoutes`, T.fleetPaths over the stars; the page's routes and in-flight dots off): only your own, no picture
+  between stars; a leg is one dash a turn (ceil(distance / the slowest's speed)), each dash's inner ends 4 pixels in, from the stars'
+  points (the box's centre; zoom 3 one past the dot's); the first leg only the dashes still to fly, and past the fuel's reach in black
+  (LIKELY: +0x7a read as fuel used, +0x92 as the turns left); later legs whole. White (entry 5), the selected fleet's #00FF99 (entry
+  15) with each leg's distance bold, white on a black round box (x - 2, y - 2, w + 4, 15) off the leg's middle (138 / 134 at most).
+  The distances are the page's units (the Palm's are its own +0x8e: LIKELY the same figures).
+- the map's frame with the strip off: (0, 0, 143, 160) erased black with corner 7; the white frame drawn outside it is clipped away,
+  so nothing shows (022, 052, 079), as here.
 
 ### 6. The menus
 
@@ -130,8 +146,11 @@ menu bar below 2x; the remake's other commands are in the Ho! menu.
   places each row's track at the Palm bar's rectangle), so a drag is the page's with the Palm's rules (rs.dragShare, the log scale).
   More colonies than fit (four on a 160 x 160 screen): the list scrolls by the scroll bar 1612 (its arrows' halves) or the wheel; **the
   scroll bar's look is Palm OS's from memory: no capture shows it** (a capture of a $ screen with five or more colonies would settle it).
-  Not yet: a tap on a colony's name (the original picks the star?), the money's negative colour (entry 4 assumed), the colonies' colour
-  byte (colony +0x13) other than 16 (the fixed colours of the table at 0xefec1e: not traced which states use them).
+  Traced and done: a tap on a name (`FUN_00049496`: x under 50 in the list's (2, 70, 135, 85), row (y - 70) / 13 plus the scroll,
+  rows 2 on the colonies) selects the colony and goes to the Galaxy form centred on it (zoom 12 with Auto-Zoom); Savings below 0 in
+  entry 4 (#FF0000, 0x48198); the colony byte +0x13 (set by `FUN_00054d94` and at founding): 16 the blend, 4 #0000FF when
+  terraforming is done (your home), 2 #FF0000 with no metal and gravity over 2.56 times off, 3 #00FF00 with no metal otherwise: what
+  `moneyRows`' blend gives. (In Tech, row 5 with a full hand opens the radical projects: LIKELY, not done.)
 
 ### 4. The Message History
 
@@ -348,5 +367,7 @@ hidden), so, as the demo boxes, not drawn.
 
 ## Next
 
-Every Palm form of the menus is drawn now (7f). What is left is in each unit's "Not yet" above, and the rank limits (traced, not
-applied: Jake's call).
+Every Palm form of the menus is drawn now (7f), and every gap traced (Dec 2026). What is left: the strip's income (last turn's on the
+Palm, the projection here: 1); the few LIKELY readings above (the Tips' scroll step, the routes' fuel and turns-left fields, Organize's
+list-arrow taps, the battle's tick rate); the Best Buddies box (its flag's effect not read); and the rank limits (traced, not applied:
+Jake's call).
