@@ -389,6 +389,21 @@ const rs = Object.assign(base, {
   // drawn, FUN_000692c4; the rank's limit, FUN_00038e72). The remake's hot
   // seat (its own) shares the 9.
   maxPlayers: 9,
+  // CONFIRMED (RANK 1000: 25 records of 114 bytes, the name, then from +0x2a what the rank allows in the Creation form): +0x2a the
+  // lowest home system you may start as (1 Outpost ... 7 Abundant; FUN_000392ee lists from it up to Abundant), +0x2b the most
+  // computers (FUN_00038e72: 1 to it), +0x2c how many home systems the computers may be given, from Outpost up (FUN_00038f5e;
+  // "Based on IQ" after them), +0x2d the most years a turn (10, 20, 30 or 50: 0x39190-0x39202), +0x2e the highest IQ (FUN_000384e0,
+  // FUN_0003825a), +0x30 how many galaxy shapes (Circle, Spiral, Cluster, Ring, then Grid, Random, Hex: 0x38ca2), +0x31 the Best
+  // Buddies box (FUN_000390fa; "play against best-buddy computers"). The rank is 0-24 by the master points (data.js ranks).
+  rankLimits: (rank) => {
+    const R = [[4, 4, 4, 10, 100, 4, 0], [4, 4, 4, 10, 100, 5, 0], [4, 4, 4, 10, 125, 5, 0], [3, 4, 4, 10, 125, 5, 0], [3, 4, 4, 20, 125, 5, 0],
+      [3, 4, 5, 20, 125, 5, 0], [3, 4, 5, 20, 150, 5, 0], [2, 4, 5, 20, 150, 5, 0], [2, 5, 5, 20, 150, 5, 0], [2, 5, 5, 30, 150, 5, 0],
+      [2, 5, 5, 30, 175, 5, 0], [2, 5, 6, 30, 175, 5, 0], [2, 6, 6, 30, 175, 5, 0], [2, 6, 6, 30, 175, 6, 0], [2, 6, 6, 50, 175, 6, 0],
+      [2, 6, 6, 50, 200, 6, 0], [2, 7, 6, 50, 200, 6, 0], [1, 7, 6, 50, 200, 6, 0], [1, 7, 7, 50, 200, 6, 0], [1, 8, 7, 50, 200, 6, 0],
+      [1, 8, 7, 50, 200, 7, 0], [1, 8, 7, 50, 200, 7, 1], [1, 8, 7, 50, 200, 7, 1], [1, 8, 7, 50, 200, 7, 1], [1, 8, 7, 50, 200, 7, 1]];
+    const r = R[Math.max(0, Math.min(R.length - 1, rank | 0))];
+    return { lowStart: r[0], computers: r[1], cstarts: r[2], years: r[3], iq: r[4], shapes: r[5], buddies: !!r[6] };
+  },
   // CONFIRMED (FUN_000371d6, Send Message; FUN_000754b6, its Send): unlike
   // 5.0.5 (js/rules-original.js chatLimit) the Palm game doesn't count a
   // human's messages: each Send adds one to the outbox (player +0x124, room

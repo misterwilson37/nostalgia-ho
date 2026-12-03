@@ -6725,14 +6725,21 @@ function newGameDialog() {
     // your home system just after the computers' IQ, as the original window has it
     const box = k === 'claude' ? claudeBox : orig ? origBox : null;
     if (box && startSel.parentNode !== box) box.insertBefore(startSel, box.children[1]);
-    buddyO.hidden = !orig; buddyC.hidden = k !== 'claude';
+    buddyO.hidden = !orig || !!(ngr.rankLimits && !ngr.rankLimits(rankOf(profile().points)).buddies); buddyC.hidden = k !== 'claude';
     // 1.2 fixes the computers (one) and has no women
     f.querySelector('select[name=computers]').closest('label').hidden = mac12;
     f.querySelector('select[name=female]').closest('label').hidden = mac12 || ten;
     // up to 19 computers with 4.0.5 and 3.0.1 rules, 8 otherwise
     const csel = f.querySelector('select[name=computers]');
-    for (const o of csel.options) if (/^\d+$/.test(o.value) && +o.value > 8) o.hidden = !w95 && !mac3 && !(ten && +o.value <= 10); // (1.0: up to 10)
+    // rs.rankLimits(rank): what your rank lets you choose, as the version's own New Game window (the Palm's RANK 1000)
+    const RL = ngr.rankLimits ? ngr.rankLimits(rankOf(profile().points)) : null;
+    for (const o of csel.options) if (/^\d+$/.test(o.value)) o.hidden = (+o.value > 8 && !w95 && !mac3 && !(ten && +o.value <= 10)) || !!(RL && +o.value > RL.computers); // (1.0: up to 10)
     if (!w95 && !mac3 && +csel.value > (ten ? 10 : 8)) csel.value = ten ? '10' : '8';
+    if (RL && +csel.value > RL.computers) csel.value = String(RL.computers);
+    { const lim = (name, ok) => { const e = f.querySelector(`select[name=${name}]`); if (!e) return; [...e.options].forEach((o, i) => { o.hidden = !!RL && !ok(o, i); }); if (e.selectedOptions[0] && e.selectedOptions[0].hidden) { const vis = [...e.options].filter(o => !o.hidden); if (vis.length) e.value = vis[name === 'start' ? 0 : vis.length - 1].value; } };
+      lim('start', (o, i) => i >= RL.lowStart - 1); lim('o_cstart', (o, i) => o.value === 'iq' || i < RL.cstarts); lim('o_years', (o) => +o.value <= RL.years); lim('o_shape', (o, i) => i < RL.shapes);
+      const iqE = f.querySelector('input[name=o_iq]'), mx = String(RL ? RL.iq : 200); if (iqE && iqE.max !== mx) { iqE.max = mx; if (+iqE.value > +mx) { iqE.value = mx; iqE.nextElementSibling.textContent = mx; } }
+      const bud = buddyO.querySelector('input'); if (RL && !RL.buddies) bud.checked = false; }
     // Palm OS 5 has no "Any" choice for the computers, and alliances, luck and novas are always on
     const noAny = palm || ngr.anyComputers === false, noBoxes = palm || ngr.optionBoxes === false;
     csel.querySelector('option[value=any]').hidden = noAny;

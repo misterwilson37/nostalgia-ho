@@ -180,14 +180,17 @@ the title tab and rule, popup triggers (the arrow at +3, +4, the words at +16), 
 bitmaps (Tbmp 13351, 13350: `SLIDER` in screen.js), round-framed buttons, the name's dotted line (a real input laid over it), the shape's
 30 x 30 picture (3201-3207) at (2, 29). IQ is the slider + 50 written at (96, 76) (FUN_000384e0). The Palm rules now start the page's form
 at the Palm's own defaults (rs.newGameDefaults: 4 computers, Circle, size 20, density 10, IQ 70, 10 years; FUN_0002b274).
-Traced, not applied (the remake keeps no rank locks in any ruleset: Jake's call): the rank record (RANK 1000, 25 of 114 bytes). IQ (the
+Applied (Jake, 3 Dec 2026: the original had them, so this does) as rs.rankLimits, from the rank record (RANK 1000, 25 of 114
+bytes), by the rank your master points give (the page's profile): the page's New Game form hides what the rank doesn't allow, so the
+Palm's Creation, which lists the page's choices, offers the same. IQ (the
 slider + 50) is taken only up to +0x2e (FUN_000384e0, FUN_0003825a); the Bad Guys list runs 1 to +0x2b (FUN_00038e72): ranks 1-2 IQ 100
 and 4; 3-6 125, 4; 7-8 150, 4; 9-10 150, 5; 11-12 175, 5; 13-15 175, 6; 16 200, 6; 17-19 200, 7; 20-25 200, 8 (capture 202 offers 1-4).
 The rest, matched to each rank's words: +0x2d most years per turn (10; 20 from rank 5, 30 from 10, 50 from 15), +0x2a the lowest home
-system offered (4 down to 1), +0x2c the computers' home-system list's length, +0x30 the number of shapes, +0x31 Best Buddies (rank 22).
-Traced: the Best Buddies check box 1219 (86, 92, 70 x 12) shows only from rank 22, Desperado (the rank record's +0x31, FUN_000390fa),
-its value the new-game flags' 0x20 (FUN_0003825a; disabled in demo). What 0x20 does in the game was not read, so it is not drawn (the
-captures, below rank 22, don't show it). MBAR 1300 has no Edit menu: one menu, Game (About Spaceward Ho!…, Rank History…,
+system offered (4 down to 1; FUN_000392ee lists from it up to Abundant), +0x2c how many of the computers' home systems from Outpost up
+("Based on IQ" after them, FUN_00038f5e), +0x30 the number of shapes (Circle, Spiral, Cluster, Ring, then Grid, Random, Hex), +0x31 Best Buddies (rank 22).
+The Best Buddies check box 1219 (86, 92, 70 x 12) shows from rank 22, Desperado (+0x31, FUN_000390fa; "play against best-buddy
+computers"), its value the new-game flags' 0x20 (FUN_0003825a): the page's "Computers are best buddies" (5.0.5's afterSetup). The
+captures, below rank 22, don't show it. MBAR 1300 has no Edit menu: one menu, Game (About Spaceward Ho!…, Rank History…,
 Preferences…), as here; MBAR 1100's Edit menu is used by no form. The Graffiti state indicator (at (52, 2) on 1200) shows only while a
 shift is on (LIKELY): the remake has no Graffiti, so it is not drawn.
 
@@ -369,5 +372,5 @@ hidden), so, as the demo boxes, not drawn.
 
 Every Palm form of the menus is drawn now (7f), and every gap traced (Dec 2026). What is left: the strip's income (last turn's on the
 Palm, the projection here: 1); the few LIKELY readings above (the Tips' scroll step, the routes' fuel and turns-left fields, Organize's
-list-arrow taps, the battle's tick rate); the Best Buddies box (its flag's effect not read); and the rank limits (traced, not applied:
-Jake's call).
+list-arrow taps, the battle's tick rate); and whether 5.0.5's own New Game window locks the same choices by rank
+(the Palm's are applied).

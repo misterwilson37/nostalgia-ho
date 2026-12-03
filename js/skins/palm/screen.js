@@ -508,12 +508,15 @@ function formTitle(t) { const w = width(t, true) + 6; fill(1, 0, w - 1, 1, PUSHE
 // makes the game): Shape (o_shape, the 30 x 30 picture 3201-3207 at 2, 29), Size and Density (o_size, o_density, 0-100), Bad Guys
 // (computers, 1-8), IQ (o_iq: the slider + 50, written at 96, 76; FUN_000384e0 caps it at the rank's own limit, which the remake
 // doesn't keep yet), the computers' start ("Based on IQ", o_cstart), Years Per Turn (o_years), Home System (start), the name (field 1213)
-// and the difficulty (field 1203, the page's own rating). Quit and Create. The Best Buddies check box (1219) is left out: it shows only from
-// rank 22 (FUN_000390fa, the rank record's +0x31) and what its flag (0x20) does in the game was not read.
+// and the difficulty (field 1203, the page's own rating). Quit and Create. The lists, the IQ and the Best Buddies box (1219) are as your
+// rank allows (rs.rankLimits, RANK 1000: the page's form hides what it doesn't).
 const CR = { f: null, open: null, drag: null };
 const crField = (n) => CR.f && CR.f.querySelector(`[name="${n}"]`);
 const crSet = (n, v) => { const e = crField(n); if (!e) return; e.value = String(v); e.dispatchEvent(new Event('input', { bubbles: true })); e.dispatchEvent(new Event('change', { bubbles: true })); paint(); };
-const crOpts = (n) => { const e = crField(n); return e && e.options ? [...e.options].filter(o => o.value !== 'any' && !(n === 'computers' && (+o.value < 1 || +o.value > 8))) : []; };
+const crOpts = (n) => { const e = crField(n); return e && e.options ? [...e.options].filter(o => o.value !== 'any' && !o.hidden && !(n === 'computers' && (+o.value < 1 || +o.value > 8))) : []; };
+// the Best Buddies box (1219): shown from rank 22 (the rank's +0x31, FUN_000390fa: rs.rankLimits), the page's "Computers are best
+// buddies" (the new-game flags' 0x20)
+const crBuddies = () => { const b = crField('buddies'); return b && !b.closest('label').hidden ? b : null; };
 const CR_POP = { 1209: ['o_shape', 1208], 1210: ['computers', 1226], 1211: ['o_years', 1220], 1222: ['start', 1223], 1230: ['o_cstart', 1231] };
 const CR_SLIDE = { 1233: ['o_iq', 50], 1234: ['o_density', 0], 1235: ['o_size', 0] };
 function paintCreation(a) {
@@ -525,6 +528,7 @@ function paintCreation(a) {
     else if (o.type === 'control' && o.kind === 'popup trigger') { const [n] = CR_POP[o.id] || []; const e = crField(n); const opt = e && e.options && e.options[e.selectedIndex]; popupTrigger(o, opt ? TL(opt.textContent) : ''); }
     else if (o.type === 'control' && o.kind === 'feedback slider') { const [n, off] = CR_SLIDE[o.id]; const e = crField(n); slider(o, e ? +e.value - off : 0); }
     else if (o.type === 'control' && o.kind === 'button') button(TL(o.text), o.frame[0], o.frame[1], o.frame[2], o.font === 1);
+    else if (o.id === 1219 && crBuddies()) { checkBox(o.frame[0], o.frame[1], crBuddies().checked); text(TL(o.text), o.frame[0] + 17, o.frame[1], BLACK, o.font === 1); }
   }
   const iq = crField('o_iq'); if (iq) text(String(iq.value), 96, 76, BLACK);
   const rb = CR.f && CR.f.querySelector('.rating b'); if (rb) text(rb.textContent.trim(), 135, 1, BLACK);
@@ -545,6 +549,7 @@ function creationDown(x, y) {
     if (o.type !== 'control' || !inR(o.frame)) continue;
     if (CR_POP[o.id]) { CR.open = o.id; paint(); return; }
     if (CR_SLIDE[o.id]) { CR.drag = o; creationMove(x); return; }
+    if (o.id === 1219) { const b = crBuddies(); if (b) { b.checked = !b.checked; b.dispatchEvent(new Event('change', { bubbles: true })); paint(); } return; }
     if (o.id === 1221) { const a = API(); closeCreation(); a.closeModal(); return; }
     if (o.id === 1212) { const f = CR.f; closeCreation(); f.requestSubmit(); return; }
   }
