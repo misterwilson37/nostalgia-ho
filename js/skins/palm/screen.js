@@ -245,17 +245,41 @@ function stripFleets(G, ME, sid, sat) {
   const UI = API().UI, fl = fleetsHere(G, ME, sid, sat).slice(0, 10);
   if (!fl.length) return lineAlone(TL(sat ? 'No Satellites' : 'No Ships'));
   fl.forEach((f, n) => {
-    const x = 4 + 12 * n, col = playerColour(f.owner);
-    if (f.id === UI.selFleet) {
+    const x = 4 + 12 * n, col = playerColour(f.owner), on = f.id === UI.selFleet;
+    if (on) {
       frame(x, 137 + DY, 9, 9, WHITE, true);
       dot(x + 1, 138 + DY, 7, col);
-      text(fleetWords(G, f), 4, 147 + DY, BLACK, false, MW() - 4, true);
     } else dot(x, 137 + DY, 9, col);
+    // (0x3bd8a-0x3bdee, 0x3c30e-0x3c374: a fleet marked by Dismantle Current Fleet, fleet +0x72, gets WinInvertLine from corner to
+    // corner of its dot's box, both ends inclusive, so the X runs one pixel past the box at the right-hand ends)
+    if (f.scrap301) { const bx = on ? x + 1 : x, by = (on ? 138 : 137) + DY, w = on ? 7 : 9; invLine(bx, by, w, 1); invLine(bx + w, by, w, -1); }
+    if (on) {
+      const words = fleetWords(G, f);
+      text(sat ? words : stripCut(words, MW() - 4), 4, 147 + DY, BLACK, false, MW() - 4, true);
+    }
   });
 }
+// (FUN_0003ba76, 0x3be96-0x3bf48) the ships strip's words: FntCharsInWidth gives the characters that fit (trailing spaces dropped);
+// when they do not all fit and there is a "+", the tail from the "+" is kept after the ellipsis (0x18) and the head cut to make room
+// (so "...Fighte…+3": the space before the "+" goes); with no "+", the last character that fits becomes the ellipsis
+function stripCut(s, w) {
+  let L = 0; while (L < s.length && width(s.slice(0, L + 1)) <= w) L++;
+  if (L >= s.length) return s;
+  while (L > 0 && s[L - 1] === ' ') L--;
+  const p = s.indexOf('+');
+  if (p < 0) return s.slice(0, Math.max(0, L - 1)) + '\u2026';
+  const t = s.length - p;
+  return s.slice(0, Math.max(0, L - t - 2)) + '\u2026' + s.slice(p, p + t);
+}
+function invPx(x, y) {
+  if (x < 0 || y < 0 || x >= PS.W || y >= PS.H) return;
+  const i = (y * PS.W + x) * 4, d = img.data; px(x, y, invert([d[i], d[i + 1], d[i + 2]]) || BLACK);
+}
+function invLine(x, y, n, dir) { for (let k = 0; k <= n; k++) invPx(x + dir * k, y + k); }
 
 const radFull = () => { const a = API(); if (!a || !a.G) return false; const RH = window.HO.rules(a.G).radicalHand; return !!RH && !window.HO.feature(a.G, 'noRadical') && RH.cards(a.G, a.G.players[a.ME]).length >= 4; };
-function paint() {
+function paint() { paint0(); busyOver(); }
+function paint0() {
   const a = API();
   if (!ON() || !a || !fb) return;
   de.classList.toggle('palmradfull', PS.form === '$' && PS.tab === 'tech' && radFull());
@@ -559,9 +583,24 @@ function creationDown(x, y) {
     if (CR_POP[o.id]) { CR.open = o.id; paint(); return; }
     if (CR_SLIDE[o.id]) { CR.drag = o; creationMove(x); return; }
     if (o.id === 1219) { const b = crBuddies(); if (b) { b.checked = !b.checked; b.dispatchEvent(new Event('change', { bubbles: true })); paint(); } return; }
-    if (o.id === 1221) { const a = API(); closeCreation(); a.closeModal(); return; }
-    if (o.id === 1212) { const f = CR.f; closeCreation(); f.requestSubmit(); return; }
+    if (o.id === 1221) { crName(() => { const a = API(); closeCreation(); a.closeModal(); }); return; }
+    if (o.id === 1212) { crName(() => { const f = CR.f; closeCreation(); f.requestSubmit(); }); return; }
   }
+}
+// (FUN_000393d6, from Create 1212 and Quit 1221 alike: FUN_0003825a, FUN_000395a6) a name that is not the stored one, with master
+// points (FUN_00017228), asks Talt 2400 with the string at 0x39566; Cancel puts the stored name back in the field and stays; OK, or no
+// points, keeps the first 15 characters, and OK clears the rank (the rank history and the master points: the page's profile)
+function crName(go) {
+  const a = API(), inp = document.querySelector('#main .palmname'), nm = crField('name'); if (!inp) return go();
+  let stored = ''; try { stored = localStorage.getItem('ho5.name') || ''; } catch (e) {}
+  const keep = () => { const v = inp.value.slice(0, 15); inp.value = v; if (nm) { nm.value = v; nm.dispatchEvent(new Event('input', { bubbles: true })); } go(); };
+  const pr = a && a.profile ? a.profile() : null;
+  if (!stored || inp.value === stored || !pr || !(pr.points > 0)) return keep();
+  palmAlert(2400, [TL("Changing the player's name will reset your rank. Are you sure?")], (b) => {
+    if (b !== 0) { inp.value = stored; if (nm) { nm.value = stored; nm.dispatchEvent(new Event('input', { bubbles: true })); } paint(); return; }
+    try { localStorage.setItem('ho5.profile', JSON.stringify(Object.assign({}, pr, { points: 0, games: [] }))); } catch (e) {}
+    keep();
+  });
 }
 function creationMove(x) { const o = CR.drag; if (!o) return; const [n, off] = CR_SLIDE[o.id]; crSet(n, sliderValue(o, x) + off); }
 function openCreation(f) {
@@ -611,10 +650,11 @@ function modalFrame(top, W, H) {
 }
 // a modal form with no title (the splash 1100, Armageddon 3300; both modal in their tFRM attributes): Palm OS's dialog frame alone,
 // 2 pixels just outside the form's bounds (#330099, the corners as modalFrame's foot), so a full-screen one's is off the screen
-function bareFrame(x, y, w, h) {
-  fill(x + 2, y - 2, w - 4, 1, PUSHED); fill(x + 1, y - 1, w - 2, 1, PUSHED); fill(x - 2, y, 2, h, PUSHED); fill(x + w, y, 2, h, PUSHED);
-  fill(x - 2, y, 3, 1, PUSHED); fill(x + w - 1, y, 3, 1, PUSHED); fill(x - 2, y + h - 1, 3, 1, PUSHED); fill(x + w - 1, y + h - 1, 3, 1, PUSHED);
-  fill(x + 1, y + h, w - 2, 1, PUSHED); fill(x + 2, y + h + 1, w - 4, 1, PUSHED);
+function bareFrame(x, y, w, h, c) {
+  c = c || PUSHED;
+  fill(x + 2, y - 2, w - 4, 1, c); fill(x + 1, y - 1, w - 2, 1, c); fill(x - 2, y, 2, h, c); fill(x + w, y, 2, h, c);
+  fill(x - 2, y, 3, 1, c); fill(x + w - 1, y, 3, 1, c); fill(x - 2, y + h - 1, 3, 1, c); fill(x + w - 1, y + h - 1, 3, 1, c);
+  fill(x + 1, y + h, w - 2, 1, c); fill(x + 2, y + h + 1, w - 4, 1, c);
 }
 function drawAlert() {
   const A = PS.alert; if (!A) return;
@@ -1396,7 +1436,7 @@ function pdClose() {
 }
 function pdCancel() { const D = PD.def; const b = D && D.cancel && D.cancel(); if (b && b.click) b.click(); else if (typeof b === 'function') b(); if (PD.on && PD.root && PD.root.isConnected) API().closeModal(); pdClose(); }
 setInterval(() => { if (PD.on && PD.root && !PD.root.isConnected) pdClose(); }, 200);
-{ let was = false; setInterval(() => { const on = ON() && autoOn(); if (on !== was) { was = on; paint(); } }, 250); } // (E's "A" comes and goes with the run)
+{ let was = false; setInterval(() => { const on = ON() && autoOn(); if (on !== was) { was = on; if (!on && BUSY.auto) { BUSY.t = null; BUSY.auto = false; } paint(); } }, 250); } // (E's "A" comes and goes with the run)
 const pdBtn = (i) => pdQA('.btns button')[i]; // (the page window's buttons, in order: Cancel then OK, as the Palm's)
 // the bindings
 // Rank History (tFRM 2800; captures 091, 207, 210): from the page's record of wins (profile, rankOf). The rank's date: the day the
@@ -1847,8 +1887,9 @@ function drawFleetsPalm(cx, o) {
       cx.fillStyle = css(col); for (const q of pts.split(';')) { const [dx, dy] = q.split(',').map(Number); cx.fillRect(X + j * step + dx, Y + dy, 1, 1); }
     });
     const n = Math.max(1, ds.length);
-    if (own && f.id === selFleet && !satRow) { // (FUN_00013e00: the frame round the icons)
-      const fx = X - 1, fy = Y - 1, fw = n * 8 + 2, fh = 8;
+    if (own && f.id === selFleet) { // (FUN_00013e00, 0x13fa6-0x1407a: the round frame from the markers' box, ships (x - 1, y - 1, n x 8 + 2,
+      // 8), satellites (x - 4, y - 1, n x 8 + 1, 9))
+      const fx = satRow ? X - 4 : X - 1, fy = Y - 1, fw = satRow ? n * 8 + 1 : n * 8 + 2, fh = satRow ? 9 : 8;
       cx.fillStyle = css(WHITE);
       cx.fillRect(fx + 2, fy - 1, fw - 4, 1); cx.fillRect(fx + 2, fy + fh, fw - 4, 1); cx.fillRect(fx - 1, fy + 2, 1, fh - 4); cx.fillRect(fx + fw, fy + 2, 1, fh - 4);
       for (const [dx, dy] of [[0, 0], [1, 0], [0, 1]]) { cx.fillRect(fx + dx, fy + dy, 1, 1); cx.fillRect(fx + fw - 1 - dx, fy + dy, 1, 1); cx.fillRect(fx + dx, fy + fh - 1 - dy, 1, 1); cx.fillRect(fx + fw - 1 - dx, fy + fh - 1 - dy, 1, 1); }
@@ -1932,7 +1973,7 @@ function drawFind() {
 function findGo() {
   // FUN_00070516 / FUN_000705ca: both lowercased, StrStr: the first star in the list whose name has the words anywhere; none: the
   // form closes (with sndError there)
-  const a = API(), G = a.G, UI = a.UI, t = FS.inp ? FS.inp.value.toLowerCase() : ''; closeFind();
+  const a = API(), G = a.G, UI = a.UI, t = FS.inp ? FS.inp.value.toLowerCase() : ''; closeFind(); toGalaxy();
   if (!t || !G) return;
   const st = G.stars.find(x => x.name.toLowerCase().includes(t)); if (!st) return;
   goStar(a, st.id);
@@ -2025,7 +2066,10 @@ function menuHit(x, y) {
   if (x > g.dx && x < g.dx + g.dw - 1 && y >= 14 && y < 14 + g.dh) { const i = g.rows.findIndex(r => y >= r.y && y < r.y + r.h); return { item: i >= 0 && g.rows[i].it !== '-' ? i : -1 }; }
   return null;
 }
-function openMenu(on) { PM.open = on; PM.hi = -1; de.classList.toggle('palmmenuopen', on); paint(); }
+// (FUN_00068422: the $ and History forms have no menu bar: the silkscreen's Menu goes to the Galaxy form, FrmGotoForm 1400, and posts
+// the key again, so the Galaxy's menu opens there; Find's OK, 3802, goes to the Galaxy form too)
+function toGalaxy() { if (PS.form !== '$' && PS.form !== 'H') return; setForm('G'); const a = API(); if (a && a.G) a.renderPanel(); }
+function openMenu(on) { if (on) toGalaxy(); PM.open = on; PM.hi = -1; de.classList.toggle('palmmenuopen', on); paint(); }
 function runItem(g, i) { const it = g.rows[i].it; openMenu(false); const a = API(); (a && a.guard ? a.guard(it[1]) : it[1])(); }
 function buildMenuParts() {
   const bar = document.getElementById('menubar'); if (!bar || bar.querySelector('.palmmenu')) return;
@@ -2125,11 +2169,11 @@ function palmRoutes(cx, o) {
         if (t1 - in1 <= t0 + in0) continue;
         palmLine(cx, x1 + (x2 - x1) * (t0 + in0), y1 + (y2 - y1) * (t0 + in0), x1 + (x2 - x1) * (t1 - in1), y1 + (y2 - y1) * (t1 - in1), i < k ? col : BLACK);
       }
-      if (sel) labels.push({ d: String(Math.round(dist)), mx: (x1 + x2) / 2, my: (y1 + y2) / 2, dx: x2 - x1, dy: y2 - y1 });
+      if (sel) labels.push({ d: String(Math.round(dist)), mx: Math.trunc((x1 + x2) / 2), my: Math.trunc((y1 + y2) / 2), dx: x2 - x1, dy: y2 - y1 });
     });
   }
   for (const l of labels) {
-    const w = width(l.d, true); let tx = Math.round(l.dx * l.dy >= 0 ? l.mx - w : l.mx - 5 - w), ty = Math.round(l.dx * l.dy >= 0 ? l.my - 10 : l.my - 5);
+    const w = width(l.d, true); let tx = Math.trunc(l.dx * l.dy >= 0 ? l.mx + 5 : l.mx - 5 - w), ty = Math.trunc(l.my - 5); // (FUN_0003cad2, 0x3cb7c-0x3cb92)
     if (tx > 143) tx = 138; if (ty >= 135) ty = 134;
     cx.fillStyle = css(BLACK); for (let j = 0; j < 15; j++) { const n = j < 4 ? [3, 2, 1, 1][j] : j > 10 ? [1, 1, 2, 3][j - 11] : 0; cx.fillRect(tx - 2 + n, ty - 2 + j, w + 4 - 2 * n, 1); }
     cxText(cx, l.d, tx, ty, WHITE, true);
@@ -2178,8 +2222,51 @@ T.starLook = (look, ctx) => {
   return Object.assign({}, r, { base: 'palm:l' + lo });
 };
 // a new turn: its reports go into the history; with Jump To History on (the Preferences' 3205), the Message History opens at the year
+// The turn's busy box (FUN_0002d7c4: centred in the form, erased in entry 1, Palm OS's dialog frame 0x302 and the words in boldFont,
+// both entry 20): " Processing Turn…" (tSTL 1001.8 and 0x18, FUN_0002d6ec) at each End Turn, " Calculating Turn…" (1001.7,
+// FUN_0002d758) while the computer plays your turn (Auto Play); End Turn holds it until 2 seconds from its start (0x2d39e-0x2d3b6,
+// TimGetTicks against 2 x SysTicksPerSecond), then FUN_0002d68a, then the form is redrawn. (The Palm holds " Calculating Turn…" 2
+// seconds too, 0x2d250; the page's Auto Play runs its turns back to back, so here that box stays up while the run goes on.)
+const BUSY = { t: null, at: 0 };
+function busyOver() {
+  de.classList.toggle('palmbusy', !!BUSY.t && ON());
+  if (!BUSY.t || !ON() || !fb) { const h = document.querySelector('.palminf[data-id="palm-processing-turn"]'); if (h) h.remove(); return; }
+  const s = BUSY.t, tw = width(s, true), x = Math.trunc((PS.W - tw) / 2) - 4, y = Math.trunc((PS.H - 11) / 2) - 4, w = tw + 8, h = 11 + 8;
+  fill(x, y, w, h, entry(1)); bareFrame(x, y, w, h, entry(20)); text(s, x + 4, y + 4, entry(20), true);
+  palmInferred('palm-processing-turn', y + 2); // (built from the code: no capture of it yet)
+  fbCtx.putImageData(img, 0, 0);
+}
+const prevBusy = T.busy;
+T.busy = (on) => {
+  if (ON()) {
+    if (on) { BUSY.t = TL(autoOn() ? ' Calculating Turn\u2026' : ' Processing Turn\u2026'); BUSY.at = Date.now(); BUSY.auto = autoOn(); busyOver(); }
+    else if (BUSY.auto) interesting(); // (the box stays while the run goes on: cleared when E's "A" goes)
+    else { const at = BUSY.at; setTimeout(() => { if (BUSY.t && BUSY.at === at) { BUSY.t = null; paint(); } }, 2600); } // (a turn that failed: no afterTurn)
+  }
+  if (prevBusy) prevBusy(on);
+};
+// FUN_0002d68a: after a turn in which one of your reports was 1075 (you were eliminated), 1076 (someone won), 1077 (your ally won),
+// 1078 (you won), 1106 / 1107 (you surrendered) or 1129 (your alliance wins next turn) (document +4, set at 0x4776e): Auto Play off,
+// and with Jump To History off Talt 2600, OK or Show (button 1: the Message History)
+function interesting() {
+  const a = API(); if (!a || !a.G) return;
+  const p = a.G.players[a.ME], hit = (p && p.inbox || []).some(m => [1075, 1076, 1077, 1078, 1106, 1107, 1129].includes(msgNo(m)));
+  if (!hit) return;
+  const stop = document.getElementById('autostop'); if (stop) stop.click();
+  if (a.Prefs && a.Prefs.jumpHistory === false) palmAlert(2600, [], (b) => { if (b === 1) { setForm('H'); a.renderPanel(); } });
+}
 const prevAfterTurn = T.afterTurn;
-T.afterTurn = (go) => { const a = API(); if (ON() && a && a.G) { keepHistory(a); if (!a.Prefs || a.Prefs.jumpHistory !== false) setForm('H'); } return prevAfterTurn ? prevAfterTurn(go) : go(); };
+T.afterTurn = (go) => {
+  const a = API();
+  if (!(ON() && a && a.G)) return prevAfterTurn ? prevAfterTurn(go) : go();
+  const rest = Math.max(0, 2000 - (Date.now() - BUSY.at));
+  setTimeout(() => {
+    BUSY.t = null; keepHistory(a);
+    if (!a.Prefs || a.Prefs.jumpHistory !== false) setForm('H');
+    interesting(); paint();
+    return prevAfterTurn ? prevAfterTurn(go) : go();
+  }, BUSY.t ? rest : 0);
+};
 const prevAfterDraw = T.afterDraw;
 T.afterDraw = () => { if (prevAfterDraw) prevAfterDraw(); paint(); };
 })();

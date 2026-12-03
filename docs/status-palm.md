@@ -418,6 +418,25 @@ what was built:
 - **Review Battle**: the last battle at the star with the player in it; an ally's battle 6004.16, none 6004.8 (Talt 2300). History's
   Battle Info with no record: 6004.8.
 - **A double tap on a star** opens Build only on the player's own colony; elsewhere it does nothing (T.starDbl).
+- **The strip** (FUN_0003ba76, FUN_0003c004): a fleet marked by Dismantle Current Fleet gets an inverted X, WinInvertLine corner to
+  corner of its dot's box, both ends kept (so one pixel past the box at the right-hand ends; the palette's XOR, so blue goes red and
+  the strip's lilac green at the corners). The ships strip's words: the characters that fit (trailing spaces dropped); cut, with a "+",
+  the tail from the "+" kept after the ellipsis ("…+3": the space goes), else the last that fits becomes the ellipsis. The satellites'
+  words are cut plain.
+- **The selected fleet's frame** (FUN_00013e00): satellites too, (x - 4, y - 1, n x 8 + 1, 9) from their markers' box.
+- **A route's distance** (FUN_0003cad2): at (mx + 5, my - 5) when dx x dy >= 0, else (mx - 5 - w, my - 5), the middle truncated. No
+  capture of a selected fleet's route with its figures yet: read from the code alone.
+- **Creation's name** (FUN_000393d6, from Create and Quit both): a name not the stored one, with master points, asks Talt 2400
+  "Changing the player's name will reset your rank. Are you sure?" (the string at 0x39566); Cancel puts the stored name back and
+  stays; OK clears the rank (the page's profile: points and games); the name kept to 15 characters.
+- **Menu and Find from $ and H** (FUN_00068422): the Menu goes to the Galaxy form and opens its menu there; Find's OK goes to the Galaxy.
+- **The turn's busy box** (FUN_0002d7c4, FUN_0002d6ec, FUN_0002d758): centred, erased white, Palm OS's dialog frame (0x302) and bold
+  words in entry 20 (#330066): " Processing Turn…" at End Turn, held until 2 seconds from its start, then the History (Jump To History)
+  or the map. Under Auto Play " Calculating Turn…" stays up while the run goes (the Palm holds it 2 seconds a turn; the page's run goes
+  turn after turn). Marked i (`palm-processing-turn`): no capture of it. Not shown: " Creating game…" and " Loading saved game…"
+  (FUN_00015d18), there only while the device works; here that work takes no time.
+- **Something interesting** (FUN_0002d68a): after a turn with report 1075, 1076, 1077, 1078, 1106, 1107 or 1129, Auto Play stops, and
+  with Jump To History off Talt 2600 (OK, Show: the History).
 
 ## Next
 
