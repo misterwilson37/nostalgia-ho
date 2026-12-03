@@ -135,6 +135,8 @@ window.HOTHEME = {
   // The Windows program marks a star with ONE such icon at its top right however many of your fleets are there (Jake's win20-jake-vga16-shot0004: three fleets,
   // one mark; win20-jake2-vga16-shot0014: four, one), its drawing (6 x 6 of the 16 x 16 picture) at the star picture's top right (below). One fleet is dragged from it: the one chosen in the fleet list when it is here, else the first, as in the
   // program (you choose the fleet, then drag from the star). The DOS look keeps a mark a fleet.
+  // (the Windows look: letters pick a star, as the Windows program's main window does; winKeys below)
+  get lettersPickStars() { return frameOn() && winOn(); },
   get markerAt() {
     if (!winOn()) return undefined;
     return (f, o) => {
@@ -557,6 +559,34 @@ function dosKeys() {
     for (const m in M) for (const it of M[m]) if (it[5] === k) { if (typeof it[1] !== 'function' || (it[2] && !it[2]()) || (it[4] && it[4]())) return; e.preventDefault(); it[1](); return; }
   });
 }
+// The Windows program's main window keys (WNDPROC 10e0:02fd, its WM_CHAR at 10e0:0435; read 3 Dec 2026): a letter picks a star by the first letters
+// of its name (FUN_1080_0364: what was typed with no pause of a second (60 of GetTickCount / 16), six letters at most and the click past them, matched
+// without case, the selected star first and then from the first star; no match, nothing); Tab the next of your fleets at the star (FUN_1080_0831).
+// So plain T picks a star there; Ctrl+T ends the turn (lettersPickStars). Enter steps the report bubble (the remake's card takes Enter). The DOS
+// program's keys are not read: the DOS look keeps the remake's.
+const typedW = { s: '', t: 0 };
+function winKeys() {
+  document.addEventListener('keydown', (e) => {
+    const a = window.HOAPI, g = a && a.G;
+    if (!frameOn() || !winOn() || !g || a.UI.modal || document.querySelector('.scrim') || e.metaKey || e.ctrlKey || e.altKey || /^(INPUT|SELECT|TEXTAREA)$/.test(e.target.tagName)) return;
+    if (document.querySelector('#menubar .dropdown.open')) return;
+    if (e.key === 'Tab') {
+      const s = a.UI.sel != null && g.stars[a.UI.sel]; if (!s) return;
+      e.preventDefault(); e.stopImmediatePropagation();
+      const fs = a.fleetOrder(g.fleets.filter(f => f.owner === a.ME && f.star === s.id && f.to == null)); if (!fs.length) return;
+      const i = fs.findIndex(f => f.id === a.UI.selFleet); a.UI.selFleet = fs[(i + 1) % fs.length].id; a.renderPanel(); a.draw(); return;
+    }
+    if (!/^[A-Za-z]$/.test(e.key)) return;
+    e.preventDefault(); e.stopImmediatePropagation();
+    const now = Date.now(); if (now - typedW.t > 960) typedW.s = '';
+    if (typedW.s.length >= 6) { if (a.Sound) a.Sound.play(1000); return; }
+    typedW.s += e.key.toLowerCase(); typedW.t = now;
+    const hit = (x) => x && x.name.toLowerCase().startsWith(typedW.s), cur = a.UI.sel != null ? g.stars[a.UI.sel] : null;
+    const st = hit(cur) ? cur : g.stars.find(hit);
+    if (st && st !== cur) { a.UI.sel = st.id; a.UI.selFleet = null; a.renderPanel(); a.draw(); }
+  }, true);
+}
+winKeys();
 // F10, the program's boss key (FUN_9000_7450, which its event loop FUN_2000_fd17 calls on the key code 0x10c4, at any time, over any window): the screen goes to
 // text mode and shows a DOS prompt, "C:\>" in grey at its top left, until a key is pressed, then the program sets its graphics mode again and redraws its screen
 // (captured over the licence window: v20dos-orig-bosskey.png). Here a black page with the prompt in the VGA text mode's own 9 x 16 font (IBM VGA 9x16, int10h.org, CC BY-SA 4.0); a key or a click brings the page back.
@@ -2130,7 +2160,7 @@ function faces() {
 // hooks can call this skin's own as HOTHEME.base
 window.HOTHEME = Object.assign({ base: window.HOTHEME }, window.HOTHEME, window.HOTHEME_OVER || {});
 // (Object.assign turns the theme's getters into their values at load: the ones that follow the look as it changes, markerAt, is put back as a getter)
-for (const k of ['markerAt']) { const d = Object.getOwnPropertyDescriptor(window.HOTHEME.base, k); if (d && d.get && !(window.HOTHEME_OVER && k in window.HOTHEME_OVER)) Object.defineProperty(window.HOTHEME, k, d); } // (not menuLayout: js/skins/dos/win31/hook.js patches the one object it gives)
+for (const k of ['markerAt', 'lettersPickStars']) { const d = Object.getOwnPropertyDescriptor(window.HOTHEME.base, k); if (d && d.get && !(window.HOTHEME_OVER && k in window.HOTHEME_OVER)) Object.defineProperty(window.HOTHEME, k, d); } // (not menuLayout: js/skins/dos/win31/hook.js patches the one object it gives)
 if (!window.HOSKINS_INLINE) document.write('<script src="js/skins/dos/win31/hook.js' + (window.HO_BUILD || '') + '"><\/script>'); // the win31 look's own dialogs (js/skins/dos/win31/hook.js)
 if (!window.HOSKINS_INLINE) document.write('<script src="js/skins/classic/ui.js' + (window.HO_BUILD || '') + '"><\/script>');
 })();
