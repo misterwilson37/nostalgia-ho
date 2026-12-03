@@ -2223,7 +2223,7 @@ function renderMsg0() {
 // (difficulty - 30) / 10), and enough points raise your rank. The 25 rank
 // pictures are assets/explore/01.jpg to 25.jpg.
 function profile() {
-  joinHallPoints();
+  joinHallPoints(); points505();
   try { return Object.assign({ points: 0, games: [] }, JSON.parse(localStorage.getItem('ho5.profile') || '{}')); } catch (e) { return { points: 0, games: [] }; }
 }
 // One points total for every ranked edition (Jake, 3 Dec 2026): 4.0.5's Master Point List (Windows 95 and Mac, rs.hall.master)
@@ -2265,7 +2265,7 @@ function renamePlayer(name, how) {
     });
     if (how === 'switch') {
       if (old) P[old] = pr;
-      pr = P[name] || { points: lists.reduce((a, x) => a + ((x.L.find(r => r.name === name) || {}).points | 0), 0), games: [] };
+      pr = P[name] || { points: lists.reduce((a, x) => a + to505(HO.RULESETS[x.r], (x.L.find(r => r.name === name) || {}).points | 0), 0), games: [] };
       delete P[name];
     } else {
       for (const x of lists) {
@@ -2282,12 +2282,41 @@ function renamePlayer(name, how) {
     localStorage.setItem('ho5.name', name);
   } catch (e) {}
 }
+// 4.0.5's points from the total (Jake, 3 Dec 2026: "convert to 5's logical numbers, and back for 4's ranks … anchor based on the
+// scores, not the names"). The total is kept in 5.0.5's points; 4.0.5's ladders (Windows' ten ranks, the Mac's eleven) read it on
+// 4.0.5's scale through the two editions' own numbers: every 4.0.5 New Game (1-19 computers, each intelligence, skill, size,
+// density, shape, 0-2 Armageddons: 68,400 games) rated by both (4.0.5's winDifficulty and 100 x 10^((D-25)/25); 5.0.5's difficulty
+// and 3^((d-30)/10), the game read as 5.0.5's: skill as the home system with the same money, income, metal and people, Novice
+// Thriving, Beginner Advanced, Normal Normal, Advanced Backward, Expert Barren; the computers' start from their intelligence as
+// 4.0.5's, FUN_004768cc), and 2,000 wins in a row of each under each one's cap on a win (4.0.5's, FUN_00497e58; 5.0.5's,
+// FUN_10063a40): the totals rise together as 5.0.5's = 0.1175 x 4.0.5's ^ 0.905 (log-log fit over 925,540 pairs, r = 0.98;
+// docs/points-scales.md).
+const P405 = { k: 0.1175, e: 0.905 };
+const to405 = (rs, p5) => (p5 > 0 ? Math.round((p5 / P405.k) ** (1 / P405.e)) : 0);
+const to505 = (rs, p4) => (p4 > 0 ? Math.round(P405.k * p4 ** P405.e) : 0);
+// (once: points kept before on 4.0.5's scale, the rows joined and the wins it scored itself, put on 5.0.5's)
+function points505() {
+  try {
+    if (localStorage.getItem('ho5.points505')) return;
+    localStorage.setItem('ho5.points505', '1');
+    let pr = {}; try { pr = JSON.parse(localStorage.getItem('ho5.profile') || '{}') || {}; } catch (e) {}
+    if (!pr.games || !pr.games.length) return;
+    for (const r of Object.keys(HO.RULESETS)) {
+      const rs = HO.RULESETS[r]; if (!sharesHallPoints(rs)) continue;
+      const E = pr.games.filter(g => g.rules === r && !g.scored), T4 = E.reduce((a, g) => a + (g.points | 0), 0); if (!T4) continue;
+      const T5 = to505(rs, T4); let left = T5;
+      E.forEach((g, i) => { const v = i === E.length - 1 ? left : Math.round(T5 * (g.points | 0) / T4); left -= v; g.points = v; g.scale = '405'; });
+      pr.points = Math.max(0, (pr.points | 0) - T4 + T5);
+    }
+    localStorage.setItem('ho5.profile', JSON.stringify(pr));
+  } catch (e) {}
+}
 // the player's row in a Master Point List, set to the shared total (a table whose checksum is already wrong is left for the
 // ruleset to wipe, as 4.0.5 does)
 function hallShare(T, rs) {
   const name = localStorage.getItem('ho5.name'), M = T.master, H = rs.hall;
   if (!name || H.sum(M.list) !== (M.sum | 0)) return T;
-  const pts = profile().points | 0;
+  const pts = to405(rs, profile().points | 0);
   let i = M.list.findIndex(r => r.name === name);
   if (i < 0) { if (!pts) return T; i = Math.min(M.list.length, 24); M.list[i] = { name, points: 0 }; }
   M.list[i].points = pts;
@@ -2329,24 +2358,32 @@ function awardMasterPoints(byComputer) {
 // score a win as 5.0.5 would: its difficulty for the game's settings, its points for that difficulty and its cap on one win, added
 // to the same total (the remake's own scoring: none of them kept points). Each win in "ho5.profile" keeps its edition (rules), so
 // the Points window adds them up edition by edition; the total is the one every edition with ranks names a rank from.
-const ownScoring = (rs) => !!(rs && ((rs.masterPoints && rs.difficulty && !rs.RANKS) || rs.gameCenter || sharesHallPoints(rs)));
-function awardEditionPoints(byComputer) {
-  if (!G || !G.over || G.epDone || hotSeat()) return;
-  const RS = HO.rules(G), O = HO.RULESETS.original; if (ownScoring(RS) || !O || !O.difficulty || !O.masterPoints) return;
-  G.epDone = true;
-  const won = G.winner === ME || (G.winners || []).includes(ME);
-  if (!won || byComputer) return; // (as 5.0.5's: no points when the computer played your last turn)
-  // (the settings as 5.0.5 reads them: an IQ named as the older editions name it, the middle of 5.0.5's band for it (FUN_1006f640:
-  // skill from (IQ - 50) x 2/3, under 25 Dumb, 50 Average, 75 Smart); computers that start as you do where the edition has no
-  // choice for theirs; a size by name on 5.0.5's slider)
-  const o = G.opts || {}, IQN = { dumb: 69, average: 106, smart: 144, diabolical: 181 }, SZ = { tiny: 10, small: 25, medium: 50, large: 75, 'x-large': 88, xlarge: 88, huge: 100, humongous: 100 };
-  const d = O.difficulty(Object.assign({}, o, { iqNum: typeof o.iqNum === 'number' ? o.iqNum : IQN[o.iq] ?? 100, cstart: o.cstart || o.start || 'normal',
-    size: typeof o.size === 'number' ? o.size : SZ[o.size] ?? 50, armageddons: G.armageddons || 0, won: true, year: G.year }));
+const ownScoring = (rs) => !!(rs && ((rs.masterPoints && rs.difficulty && !rs.RANKS) || rs.gameCenter));
+// a win scored as 5.0.5 would (the settings as 5.0.5 reads them: an IQ named as the older editions name it, the middle of 5.0.5's
+// band for it (FUN_1006f640: skill from (IQ - 50) x 2/3, under 25 Dumb, 50 Average, 75 Smart); computers that start as you do where
+// the edition has no choice for theirs; a size by name on 5.0.5's slider), added to the total. Returns [difficulty, points].
+function score505(g) {
+  const O = HO.RULESETS.original, o0 = g.opts || {}, IQN = { dumb: 69, average: 106, smart: 144, diabolical: 181 }, SZ = { tiny: 10, small: 25, medium: 50, large: 75, xl: 88, 'x-large': 88, xlarge: 88, huge: 100, humongous: 100 };
+  // (a 4.0.5 game: its skill as the 5.0.5 home system with the same money, income, metal and people (rules-405.js SKILLS against
+  // rules-original.js's), the computers' start from their intelligence as 4.0.5 sets it (FUN_004768cc))
+  const HOME = { novice: 'thriving', beginner: 'advanced', normal: 'normal', advanced: 'backward', expert: 'barren' }, C405 = { dumb: 'expert', average: 'advanced', smart: 'normal', diabolical: 'novice' };
+  const o = sharesHallPoints(HO.rules(g)) ? Object.assign({}, o0, { start: HOME[o0.start] || 'normal', cstart: HOME[C405[String(o0.iq).toLowerCase()]] || 'normal' }) : o0;
+  const d = O.difficulty(Object.assign({}, o, { iqNum: typeof o.iqNum === 'number' ? o.iqNum : IQN[String(o.iq).toLowerCase()] ?? 100, cstart: o.cstart || o.start || 'normal',
+    size: typeof o.size === 'number' ? o.size : SZ[String(o.size).toLowerCase()] ?? 50, armageddons: g.armageddons || 0, won: true, year: g.year }));
   const pr = profile(), was = pr.points;
   pr.points = O.addMasterPoints ? O.addMasterPoints(was, O.masterPoints(d)) : was + O.masterPoints(d);
   const pts = pr.points - was;
-  pr.games.push({ date: new Date().toISOString().slice(0, 10), year: G.year, difficulty: d, points: pts, rules: G.rules, scored: 'original' });
+  pr.games.push({ date: new Date().toISOString().slice(0, 10), year: g.year, difficulty: d, points: pts, rules: g.rules, scored: 'original' });
   try { localStorage.setItem('ho5.profile', JSON.stringify(pr)); } catch (e) {}
+  return [d, pts];
+}
+function awardEditionPoints(byComputer) {
+  if (!G || !G.over || G.epDone || hotSeat()) return;
+  const RS = HO.rules(G), O = HO.RULESETS.original; if (ownScoring(RS) || sharesHallPoints(RS) || !O || !O.difficulty || !O.masterPoints) return;
+  G.epDone = true;
+  const won = G.winner === ME || (G.winners || []).includes(ME);
+  if (!won || byComputer) return; // (as 5.0.5's: no points when the computer played your last turn)
+  const [d, pts] = score505(G);
   if (pts > 0) toast(tl('%s points for this win (scored as 5.0.5 would, difficulty %s).', fmt(pts), String(d)));
 }
 // The Points window (the Ho menu's "Your points…"): the total, then each edition's wins, points, highest difficulty and the rank
@@ -2355,7 +2392,7 @@ function openPoints() {
   const pr = profile(), by = {}, tot = pr.points | 0;
   for (const g of pr.games) { const k = g.rules || ''; const b = by[k] = by[k] || { wins: 0, points: 0, top: 0, own: true }; b.wins++; b.points += g.points | 0; b.top = Math.max(b.top, g.difficulty | 0); if (g.scored) b.own = false; }
   const rankIn = (k) => { const rs = HO.RULESETS[k]; if (!rs) return '—';
-    if (rs.RANKS && rs.hall && rs.hall.rank) return rs.hall.rank(tot, G && G.rules === k ? G : null);
+    if (rs.RANKS && rs.hall && rs.hall.rank) return rs.hall.rank(sharesHallPoints(rs) ? to405(rs, tot) : tot, G && G.rules === k ? G : null);
     if ((rs.masterPoints && rs.difficulty) || rs.gameCenter) return (HO.DATA.ranks[rankOf(tot)] || [])[0] || '—';
     return '—'; };
   const yr = (k) => { const rs = HO.RULESETS[k], e = rs.edition || {}; return famKey(familyOf(k)) === 'remake' ? 9999 : +(e.year || rs.year) || 9000; };
@@ -2363,9 +2400,9 @@ function openPoints() {
   const row = (name, b, rank, note) => el('tr', null, el('td', null, name, note ? el('small', null, ' ' + note) : null), el('td', null, String(b ? b.wins : 0)), el('td', null, fmt(b ? b.points : 0)), el('td', null, b && b.top ? String(b.top) : '—'), el('td', { style: 'white-space: nowrap' }, rank));
   const body = el('div', { class: 'rank points' },
     el('h3', null, tl('Total points: %s', fmt(tot))),
-    el('p', { class: 'sub' }, 'Every win earns points, in every edition. The editions with ranks (5.0.5, the Palm, iOS, Android and 4.0.5) score a win their own way and name your rank from the total with their own table; the others never kept points, so the remake scores their wins as 5.0.5 would.'),
+    el('p', { class: 'sub' }, 'Every win earns points, in every edition, on 5.0.5’s scale. 5.0.5, the Palm, iOS and Android score a win their own way; the other editions, 4.0.5 too, are scored as 5.0.5 would. Each edition with ranks names your rank from the total; 4.0.5 reads it on its own scale, converted by how the two editions’ points grow over the same games.'),
     el('table', { class: 'ptable' }, el('tr', null, el('th', null, 'Edition'), el('th', null, 'Wins'), el('th', null, 'Points'), el('th', null, 'Highest difficulty'), el('th', null, 'Rank')),
-      ...ids.map(k => row(editionLabel(k), by[k], rankIn(k), ownScoring(HO.RULESETS[k]) ? '' : tl('(scored as 5.0.5)'))),
+      ...ids.map(k => row(editionLabel(k), by[k], rankIn(k), ownScoring(HO.RULESETS[k]) && !sharesHallPoints(HO.RULESETS[k]) ? '' : tl('(scored as 5.0.5)'))),
       ...(by[''] ? [row(tl('Edition not recorded'), by[''], '—')] : [])));
   if (pr.games.length) body.append(el('h4', null, 'Wins'), el('table', { class: 'ptable' }, el('tr', null, el('th', null, 'Date'), el('th', null, 'Edition'), el('th', null, 'Year'), el('th', null, 'Difficulty'), el('th', null, 'Points')),
     ...pr.games.slice(-30).reverse().map(g => el('tr', null, el('td', null, g.date), el('td', null, g.rules && HO.RULESETS[g.rules] ? editionLabel(g.rules) : '—'), el('td', null, g.year ? String(g.year) : '—'), el('td', null, g.difficulty ? String(g.difficulty) : '—'), el('td', null, fmt(g.points))))));
@@ -2524,11 +2561,13 @@ function recordHall() {
     const shared = Object.assign({}, e);
     let T = null;
     try { T = H.record(hallTables(G), e, won); localStorage.setItem(hallKey(G), JSON.stringify(T)); } catch (err) {}
-    // (the player's win: what it added goes to the shared total)
+    // (the player's win: scored as 5.0.5 would, into the shared total, and the player's row set to the total on this edition's
+    // scale, hallShare; other names keep 4.0.5's own points)
     const RS = HO.rules(G);
-    if (T && won && sharesHallPoints(RS) && p.name === localStorage.getItem('ho5.name')) {
-      const pr = profile(), row = T.master.list.find(r => r.name === p.name), add = row ? (row.points | 0) - (pr.points | 0) : 0;
-      if (add > 0) { pr.points += add; pr.games.push({ date: new Date().toISOString().slice(0, 10), year: G.year, difficulty: e.difficulty, points: add, rules: G.rules }); try { localStorage.setItem('ho5.profile', JSON.stringify(pr)); } catch (err) {} }
+    if (T && won && sharesHallPoints(RS) && p.name === localStorage.getItem('ho5.name') && HO.RULESETS.original) {
+      const [d, pts] = score505(G);
+      try { localStorage.setItem(hallKey(G), JSON.stringify(hallShare(T, RS))); } catch (err) {}
+      if (pts > 0) toast(tl('%s points for this win (scored as 5.0.5 would, difficulty %s).', fmt(pts), String(d)));
     }
     done[p.id] = 1;
     // the shared Hall too, when signed in (else the offer, once the game's own windows are done)
@@ -7329,7 +7368,7 @@ window.addEventListener('DOMContentLoaded', () => {
     newGameDialog, titleScreen, hideTitle, continueChecked, importGame, exportGame, visibleTo, doEndTurn, flipBarScale, marksScrap, scrapWords, toggleScrapFleet,
     verOpts, modern, wheelRows, wheelList, wheelBox, hotSeat, openGameText, Prefs, savePrefs, switchPlayers, forceEndTurn, openBattleList, openFixSpending, lastBattles, playOneTurn, showMessages,
     // (and the windows tools/ui-lang-audit.js opens in every skin and language)
-    openPrefs, openAccount, openHall, hasHall, openMasterList, openRanks, openPoints, awardEditionPoints, profile, rankOf, renamePlayer, gameCenterRec, // (profile, rankOf: the rank window a skin draws itself)
+    openPrefs, openAccount, openHall, hasHall, openMasterList, openRanks, openPoints, awardEditionPoints, recordHall, to405, to505, profile, rankOf, renamePlayer, gameCenterRec, // (profile, rankOf: the rank window a skin draws itself)
     arrivesText, markedLine, hallTables, playAgain, openTemperature, compareWords, tl, CMP_EN, CMP_ICONS, openSkillsList: () => openSkills(), hasCloud: () => !!CLOUD, cloudHall: (kind, order) => CLOUD.hallTop(G.rules, kind, order), cloudError: (e) => CLOUD.errorText(e), cloudUser: () => cloudUser(), // (what the iOS skin's own fleet list, Hall and Master Point List need)
     openGameCenter, switchPlayers, openFleetList, openStarList, exploredText, exploredData, openGive, openChat, winWords, others, menuDim, chatLimitToast, openNameStar, findRoute, autoRoute, runAutoPlay, autoPlaySliders, autoPlayWhere, openAutoPlaySettings, // (what a skin's own Give, Message, Dip and Surrender windows need)
     toggleArmageddon, openSkin, openSounds, openLanguage, openAutoPlay, openDip, openSurrender, openSavedGames, closeScreen, openPatchNotes,

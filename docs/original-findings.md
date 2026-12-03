@@ -961,6 +961,16 @@ At the end of a game it is adjusted:
   wins, points, highest difficulty and the rank the total holds there, and
   the last 30 wins. Wins from before this kept no edition: "Edition not
   recorded".
+- **One scale: 5.0.5's** (3 Dec 2026, Jake: "convert to 5's logical numbers,
+  and back for 4's ranks … anchor based on the scores, not the names"): the
+  total is kept in 5.0.5's points, so a 4.0.5 win is scored as 5.0.5 would
+  score the same game (ui.js score505: the skill as the 5.0.5 home system with
+  the same money, income, metal and people, the computers' start from their
+  intelligence as 4.0.5 sets it). 4.0.5's ladders read the total converted by
+  how the two editions' totals grow over the same games: 5.0.5's = 0.1175 x
+  4.0.5's ^ 0.905 (to405 / to505; the sweep and the fit in
+  docs/points-scales.md). Points kept before on 4.0.5's scale are converted
+  once (points505). Other names in a Master Point List keep 4.0.5's own points.
 - **A new name** (ui.js renamePlayer): Keep (the points go with it), Switch
   (each name keeps its own: "ho5.players") or Reset; New Game keeps them, the
   Palm's Creation asks (docs/status-palm.md).

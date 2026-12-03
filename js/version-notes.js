@@ -106,6 +106,7 @@ const REMAKE_LANG = (what) => 'Language… also offers ' + what + ': the remake�
 // the remake's Spanish, for every version (docs/translations.md, "Spanish glossary")
 const SPANISH = (more) => REMAKE_LANG('Spanish (“Español (traducción del remake)”): there was never an official Spanish Spaceward Ho!, so every line of it is the remake’s, written in the official translations’ spirit (their words for the game’s things, the informal “tú”, the jokes kept); the names stay English' + (more || ''));
 const POINTS_ALL = 'Every win earns points, though this version kept none: the remake scores them as 5.0.5 would and adds them to the total the editions with ranks share (the Ho menu’s “Your points…”).';
+const POINTS_405 = 'A win is scored as 5.0.5 would score the same game, into the total every edition shares; the Master Point List shows that total on 4.0.5’s scale, converted by how the two editions’ totals grow over the same games (5.0.5’s ≈ 0.1175 × 4.0.5’s ^ 0.905). Other names (hot seat) keep 4.0.5’s own points.';
 const SHARED_MP = 'Your master points are one total for every edition with ranks (5.0.5, the Palm, iOS, Android and 4.0.5), and each names your rank from its own table; each kept its own.';
 const HOTSEAT = 'Several people play on one computer and take turns. The original let each player join a shared game file, with a password.';
 root.HOVERSIONS = {
@@ -281,6 +282,7 @@ root.HOVERSIONS = {
     ],
     differs: [
       SHARED_MP,
+      POINTS_405,
       RANDOM,
       HOTSEAT + ' (4.0.5 could also play across a network.)',
       'The computers all plan, and every fleet moves, for all players at once; 4.0.5 did both in each player’s own turn. It comes out the same but for rare cases.',
@@ -380,6 +382,7 @@ root.HOVERSIONS = {
     ],
     differs: [
       SHARED_MP,
+      POINTS_405,
       'The colour-monitor joke: the Mac 4.0.5 sent it, in a random year, only to a screen set to black and white that could show colour. Here a black-and-white skin is that screen.',
       RANDOM,
       HOTSEAT + ' (4.0.5 could also play across a network.)',
