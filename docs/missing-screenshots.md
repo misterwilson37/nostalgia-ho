@@ -87,8 +87,8 @@ choices set (`-newgalaxy-set`), **Player Entry** (`-playerentry`, `-playerentry-
 | **Skip** pressed in the middle of a battle | What Skip does on DOS is not known | Claude |
 | **Won game** box, **Name a Star**, **lost game** box | Built from the Windows boxes and the Mac's | Jake (a win), Claude (a loss) |
 | Alerts other than the fuel one: "abandon them?" (Let 'em Die), Revert to Saved, Force Turn Update | The box's height, picture and buttons follow the fuel alert | Claude |
-| The report bubble stepping to the next report ("--more--" clicked) | One of the four open audit gaps (FUN_b000_78d9) | Claude |
-| Report **sounds** by kind (a recording, not a picture) | One of the four open audit gaps (FUN_b000_80e1) | Claude (DOSBox can record sound) |
+| A click on a row of the Reports window (FUN_b000_7742, 78d9: read 3 Dec 2026; it is not the bubble's step) | Built from the code: the row inverted for 5 ticks, then its star selected | Done; a capture would only confirm it |
+| Report **sounds** by kind (a recording, not a picture) | The jump table read in full 3 Dec 2026 (FUN_b000_80e1) and built; the default is the click (1000) | Done; a recording would only confirm it |
 | The map: page click on a scroll bar, a dragged thumb, the smallest zoom's stars | Taken from Mac 1.2 | Claude |
 | Ship building: queueing ships by dragging | Not checked | Claude |
 | Show Skills with Dumb computers | The remake says "Expert" | Claude |

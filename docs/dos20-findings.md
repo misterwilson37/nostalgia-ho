@@ -132,4 +132,4 @@ From Jake's DOSBox captures of 24 Nov (private repo `audit/dos-2.0.1/captures/im
   levels between interpolated by hue.
 - **The screen**: the title bar stays at the program's own 640 (a narrow-screen rule had hidden it); the End Turn button stays beside the report
   bubble (`afterMsg`) at 245, 33. **Show Skills**: in the names' order, computers Novice.
-- **Not done**: Revert To Saved stays dimmed (the remake saves as it goes); the report bubble's step and sounds (the two audit gaps).
+- **Not done**: Revert To Saved stays dimmed (the remake saves as it goes); the report bubble's step and sounds (the two audit gaps). **Closed 3 Dec 2026:** FUN_b000_80e1's jump table read in full (the report's sound by its kind; the default -1 is the click, 1000, in the sound routine 3748:03e4) and the skin plays it by the report's kind (HO.report20Kind); FUN_b000_78d9 is the second half of a click on a Reports window row (FUN_b000_7742 the first: the row inverted, held at least 5 ticks, then the report's star selected and the win or loss box), built in reportsDos.
