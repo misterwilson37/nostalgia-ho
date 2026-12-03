@@ -110,7 +110,9 @@ Traced and done (FUN_000128e8, FUN_0003c51c, FUN_0003ad58):
 - your fleets' orders (`palmRoutes`, T.fleetPaths over the stars; the page's routes and in-flight dots off): only your own, no picture
   between stars; a leg is one dash a turn (ceil(distance / the slowest's speed)), each dash's inner ends 4 pixels in, from the stars'
   points (the box's centre; zoom 3 one past the dot's); the first leg only the dashes still to fly, and past the fuel's reach in black
-  (LIKELY: +0x7a read as fuel used, +0x92 as the turns left); later legs whole. White (entry 5), the selected fleet's #00FF99 (entry
+  (traced: +0x92 is the first leg's turns left, -1 for a fleet that can't reach its next stop, which draws the whole leg; +0x7a is
+  the distance flown since the last refuel, grown only on arrival, so in flight the fuel is the engine's f.fuel plus the leg it took
+  at departure: every dash still to fly is in colour; FUN_0004b950, FUN_00053ac0, FUN_00053702, FUN_0003cc4c); later legs whole. White (entry 5), the selected fleet's #00FF99 (entry
   15) with each leg's distance bold, white on a black round box (x - 2, y - 2, w + 4, 15) off the leg's middle (138 / 134 at most).
   The distances are the page's units (the Palm's are its own +0x8e: LIKELY the same figures).
 - the map's frame with the strip off: (0, 0, 143, 160) erased black with corner 7; the white frame drawn outside it is clipped away,
@@ -208,8 +210,9 @@ stays pushed and G let go (one push-button group) until the alert closes; captur
 
 `palmHelp(id)` / `drawTips`: FrmHelp's Tips, Palm OS 4.1's form 10400 (read in the m505 ROM), capture 114 6 pixels apart (and the navy's
 shade): the modal frame, "Tips" bold, the help string bold from (7, 17), 146 wide, 11 lines of 11; Done at (7, 141); the arrows at
-(140, 139) and (140, 147), grey-dotted when that way can't scroll (an arrow scrolls a page less a line: LIKELY, the ROM's code not read;
-the keyboard's arrows too). The strings are the .prc's tSTR (js/skins/palm/forms.js helps, by tools/extract/palmforms.py). The "i" is a
+(140, 139) and (140, 147), grey-dotted when that way can't scroll (an arrow scrolls a page less a line, FrmHelpScroll's FldScrollField(visible lines - 1),
+and repeats while held, a repeating button: at the press, 21 ticks later, then each tick; read in the m505 ROM; the keyboard's arrows
+and PageUp / PageDown too). The strings are the .prc's tSTR (js/skins/palm/forms.js helps, by tools/extract/palmforms.py). The "i" is a
 tFRM's help id: Build Ships 2000, Organize Fleets 2002; Enemies and Allies calls FrmHelp(2005) itself for a tap at x 150 or more, y 12
 or less (FUN_000778ba; 2004, the demo's words, in demo mode only). No other form has one (Preferences and Auto Play: help 0).
 
@@ -250,8 +253,8 @@ at the most ◀ only (the captures), between both; no pile or both popups on one
 (FUN_000790ea, FUN_0004af48(src, dst, slot, count): nothing when over the pile; Colony Ships' colonists min(10 x count, the fleet's));
 after it both lists are deselected and the counter hidden (FUN_00079204). Typing a count into the field: not here (arrows only).
 Traced and done: the help "i" (6d: tSTR 2002); more than three piles: lists 2304 / 2305 are LstSetHeight 3 with no draw function of
-the program's (0x78d70-0x78da6), so Palm OS's list arrows scroll them (drawn as Scrap Ship Types', 096; a tap on one scrolls a row:
-LIKELY). The Delayed Arrival box is a standard check box, so its tick is Palm OS's (Preferences' from 092: LIKELY the same whatever
+the program's (0x78d70-0x78da6), so Palm OS's list arrows scroll them (drawn as Scrap Ship Types', 096; a tap on one scrolls the visible rows less one, 2: Palm OS 4.1's LstHandleEvent,
+PrvHandleScrollingIndicators, LstScrollList(visible - 1) on the pen's lift, no repeat; read in the m505 ROM). The Delayed Arrival box is a standard check box, so its tick is Palm OS's (Preferences' from 092: LIKELY the same whatever
 the label's font; no capture shows it ticked).
 
 ### 7c. Preferences
@@ -315,7 +318,8 @@ FUN_00031d5c and the battle engine's FUN_0002144e, and measured on video001 mapp
 A shot's ends (FUN_000314ec): the group's y less the scroll; above the window (80, 0), below it (80, 140), else (66 or 90, y + 13);
 both ends above or both below: no line. A planet's hatch (FUN_00030768): 0% with the people as the count, so FUN_00030a80 hatches all
 of it once they are 0, else none. The waits (FUN_00031982, vtable +0xbc) busy-wait on TimGetTicks to n + 5: 80, 25 and 5 ticks;
-taken at 100 a second (LIKELY: a device's rate, not in the code).
+taken at 100 a second (Palm OS 4.1's SysTicksPerSecond returns 100, and its timer runs at 100 Hz: m505 and m515 ROMs),
+so 0.85, 0.30 and 0.10 seconds.
 
 ### 7f. The other menu windows, drawn from their tFRM
 
@@ -370,6 +374,6 @@ hidden), so, as the demo boxes, not drawn.
 
 ## Next
 
-Every Palm form of the menus is drawn now (7f), and every gap traced (Dec 2026). What is left: the few LIKELY readings above (the Tips' scroll step, the routes' fuel and turns-left fields, Organize's
-list-arrow taps, the battle's tick rate); and whether 5.0.5's own New Game window locks the same choices by rank
+Every Palm form of the menus is drawn now (7f), and every gap traced (Dec 2026). The four LIKELY readings left (the Tips' scroll step, the routes' fuel and turns-left fields, Organize's list-arrow taps, the
+battle's tick rate) are read now, in the program and the m505 ROM (Dec 2026). What is left: the display audit; and whether 5.0.5's own New Game window locks the same choices by rank
 (the Palm's are applied).
