@@ -469,20 +469,29 @@
    "a": "24.38",
    "seg": "p24",
    "size": 0,
-   "status": "notShown",
+   "status": "fixed",
    "shows": "The report \"Sixth Fleet has just colonized Sol. The population there is now 10.\" (\"something like\").",
-   "reason": "The 1.0 rules keep 1.2's \"You have colonized %s.\". The manual's sentence is offered as \"something like\", and it names fleets \"Sixth Fleet\" where the Planet Window and Organize Fleets figures say \"Fleet 1\": which 1.0 printed in its reports isn't settled. For Jake to decide.",
-   "gap": true
+   "fix": "3f6fe7a4",
+   "remake": [
+    "js/rules-10.js:colonizedText10",
+    "js/rules-dos.js:colonizedText"
+   ],
+   "how": "The rules kept 1.2's \"You have colonized %s.\". Now the manual's sentence: the fleet's name and the colony's population (\"Sixth Fleet has just colonized Cursa. The population there is now 10.\" in a test game).",
+   "diff": "An interpretation (Jake, 3 Dec 2026): the manual offers the sentence as \"something like\"; the fleet's name is the remake's."
   },
   {
    "r": "CreateNewShipType",
    "a": "28.39",
    "seg": "p28",
    "size": 0,
-   "status": "notShown",
+   "status": "fixed",
    "shows": "Create New Ship Type: scroll bars for the qualities, \"the rightmost side ... is always whatever your current Tech level is\"; a \"Colony Ship\" check box; a satellite is any ship with no Speed or Range; a scout is any ship named \"Scout...\" (pp. 24, 28-29).",
-   "reason": "No figure of it. The skin shows 1.2's dialog (2.0.1's English), which picks a class from a menu; 1.0's had no classes, only the Colony Ship box (the 1.0 rules already treat a ship named \"Scout...\" as a scout, fleetFor10). A 1.0 dialog would be built from these sentences alone, its layout a guess.",
-   "gap": true
+   "fix": "3f6fe7a4",
+   "remake": [
+    "js/skins/mac10/ten.js:createType10"
+   ],
+   "how": "The skin showed 1.2's dialog with its class menu. Now 1.0's as the manual describes it: a scroll bar a quality up to the current tech level, a Colony Ship box, no classes; the kind follows the manual's rules (no Speed or Range: a satellite; a name beginning \"Scout\": a scout). Opened and looked at in the page.",
+   "diff": "An interpretation (Jake, 3 Dec 2026): no figure survives, so the layout and the line saying what the ship will be are the remake's."
   },
   {
    "r": "ListShipTypes",
@@ -529,10 +538,15 @@
    "a": "30.43",
    "seg": "p30",
    "size": 0,
-   "status": "notShown",
+   "status": "fixed",
    "shows": "\"Graphic Battles\" off: battles reviewed \"as text in the Report Window\"; \"A full text report of the battle will always be put in the Report Window whenever you review a battle\" (pp. 12, 30, 40).",
-   "reason": "The remake has no text report of a battle in any version, and no example of 1.0's survives; the item is shown ticked and dimmed (always graphic).",
-   "gap": true
+   "fix": "3f6fe7a4",
+   "remake": [
+    "js/skins/mac10/ten.js:battleText10",
+    "js/skins/mac10/ten.js:m10graphic"
+   ],
+   "how": "The item was ticked and dimmed. Now it switches: a battle reviewed always puts a full text report in the Report Window (round by round: shots, ships destroyed, the colony's population, the losses), and with the item off that is all; a lost battle's last round is left out (p. 31). Checked in the page with a battle at the home star.",
+   "diff": "An interpretation (Jake, 3 Dec 2026): no example of 1.0's text survives; the words are the remake's."
   },
   {
    "r": "AlwaysReviewBattles",
@@ -619,8 +633,7 @@
     "js/skins/mac10/ten.js:zoomTo"
    ],
    "how": "Both items, three zoom levels. Read in the code.",
-   "gap": true,
-   "diff": "The keys: the manual gives Zoom In ⌘- and Zoom Out ⌘+; the skin has Zoom In ⌘= (⌘+) and Zoom Out ⌘-, as every later Mac program has. The manual is the only record and may have them crossed: for Jake to decide."
+   "diff": "The keys: the manual gives Zoom In ⌘- and Zoom Out ⌘+; the skin keeps Zoom In ⌘= (⌘+) and Zoom Out ⌘-, as every later Mac program has. Settled with Jake (3 Dec 2026): the manual most likely has them crossed."
   },
   {
    "r": "OptionsMenu",

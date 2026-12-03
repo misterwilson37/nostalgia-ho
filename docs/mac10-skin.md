@@ -58,7 +58,7 @@ prints, so a pixel or two either way is within what they can tell.
 | Report Window | p. 12, figure 352 x 117 | text only, no pictures (1.2's has them); each turn's reports between "Report for new turn starting in 2020." and "End of report for 2020."; a click on a report goes to what it is about (p. 12: "select the name of a planet or fleet"); "Show Report Window" reopens it each turn |
 | Help Window | p. 7, figure 174 x 67 | its first words as the figure has them; then the hover help of whatever the pointer is over (the remake's `HOHELP`), and for a star on the map the manual's own sentence for its kind; while it is open the remake's tooltip stays hidden |
 | Windows menu | p. 7 | Budget, Planet, Fleet, Tech Spending, Report and Help Window, each ticked while open; Hide Floating Windows ⌘W. Fleet Window is dimmed: the manual names it and shows nothing of it |
-| Options menu | p. 38 | as the figure: Turn Always Done and I'll Update Turns dimmed (network play; the latter ticked); Show Report Window, Spending Warnings, Always Review Battles, Announce Events work; Scouts in New Fleets works with the 1.0 rules (dimmed with others); Graphic Battles and Spend On New Stars are what the ruleset does, shown ticked and dimmed; Sound |
+| Options menu | p. 38 | as the figure: Turn Always Done and I'll Update Turns dimmed (network play; the latter ticked); Show Report Window, Spending Warnings, Always Review Battles, Announce Events work; Scouts in New Fleets works with the 1.0 rules (dimmed with others); Graphic Battles switches between the battle window and the text alone (pp. 31, 40); Spend On New Stars works with the 1.0 rules; Sound |
 | Ships, Galaxy menus | pp. 20-30, 36-37 | the commands the manual names: Build Ships…, Organize Fleets…, Create New Ship Type, List Ship Types…, Scrap Current Fleet; Review Battle at this Star, Compare Players…, Zoom In, Zoom Out. Their order isn't shown anywhere |
 | Ship Building Queue | p. 21, figure 465 x 305 | "Ship Building Queue For <star>", Loop Queue (with the 1.0 rules: a ship built goes back on the queue's end; dimmed with the others), Type / Cost / % Done with a row a ship, "$2746(P)" or "$95053(D)" for the first of a type never built (p. 30, "Development Cost"), "0%" on the first; Avail. Types, the first chosen when it opens (a guess: the figure shows one chosen, and Add live); Delete (dimmed until a ship in the queue is chosen, as in the figure), Add, Done, Cancel; Done and Cancel are the dialog's first items, as a Mac dialog's are. The ruleset's queue holds (1.2's has three slots: a fourth type beeps) |
 | Organize Fleets | p. 23, figure 431 x 281 ("works a lot like the Font/DA Mover") | two lists of a fleet's ships under pop-ups of the fleets at the star; ">> 1 >>" and ">> 10 >>" (pointing from the side chosen); New, Delete (for an empty new fleet), Done. What may join what is the ruleset's (`HO.canMerge`: 1.0's fleets hold anything; 1.2's one design, so a mixed move beeps there) |
@@ -98,24 +98,28 @@ number worked out from a 1.0 figure and checked against something else), **GUESS
 | The welcome: "Spaceward Ho! Version 1.0 by Peter Commons." | GUESS (1.2's, with 1.0's number) | `welcome` |
 
 Not in the rules: Turn Length's clock, joining a game until two turns have passed (the remake's people all start together), Spend On New
-Stars as a choice (1.2's automatic share is always on), Graphic Battles off.
+Stars as a choice (1.2's automatic share is always on). (Graphic Battles is the skin's: below.)
 
 ## Display audit (3 December 2026)
 
 `docs/display/mac10.json` (`node tools/display-audit.js mac10`): each of the manual's statements about the screen, 58 in all, against the
 skin. Fixed then (452d1b79): a double click on a star opens its Planet Window (p. 15), a click on a report opens the Planet Window too
 (p. 12), Spending Warnings switches the End Turn question (p. 38), Spend On New Stars works with the 1.0 rules (p. 40), and the battle
-window says "You were destroyed immediately." (p. 11). Left for Jake (`--gaps`):
-- **The colonizing report** (p. 24: "Sixth Fleet has just colonized Sol. The population there is now 10.", "something like"): the rules keep
-  1.2's "You have colonized %s."; the manual's fleet name ("Sixth Fleet") doesn't fit the figures' "Fleet 1".
-- **Create New Ship Type** (pp. 24, 28-29): 1.0's had a Colony Ship box and no classes; no figure, so the skin shows 1.2's.
-- **Graphic Battles off** (pp. 12, 30, 40): battles as text in the Report Window; the remake has no text battle report and no example of 1.0's.
-- **Zoom's keys** (p. 37): the manual says Zoom In ⌘-, Zoom Out ⌘+, the reverse of every later Mac program; the skin has the later keys.
+window says "You were destroyed immediately." (p. 11). The four left for Jake were settled with him the same day (3f6fe7a4): no copy of
+1.0 survives, so the manual's words are built as an interpretation, marked so in the audit. No gaps.
+- **The colonizing report** (p. 24): the manual's sentence, "Sixth Fleet has just colonized Sol. The population there is now 10.", with
+  the fleet's name and the colony's population (js/rules-10.js `colonizedText10`).
+- **Create New Ship Type** (pp. 24, 28-29): 1.0's own (`createType10`): a scroll bar a quality up to the current tech level, a Colony
+  Ship box, no classes; no Speed or Range makes a satellite, a name beginning "Scout" a scout. The layout is the remake's.
+- **Graphic Battles** (pp. 31, 40): a battle reviewed always puts a full text report in the Report Window (`battleText10`); with the item
+  off, that is all. A lost battle's last round is left out ("your ships were destroyed before they could send in a final report", p. 31).
+- **Zoom's keys** (p. 37): the manual says Zoom In ⌘-, Zoom Out ⌘+, the reverse of every later Mac program; the skin keeps the later
+  keys (Jake: the manual most likely has them crossed).
 
 ## Not built
 
 - **The Fleet Window** (named on p. 7, never shown).
-- **1.0's battle display**, alerts, the start-up dialog ("New Game" / resume, p. 6) and Create New Ship Type: no figures; they are 1.2's.
+- **1.0's battle display**, alerts and the start-up dialog ("New Game" / resume, p. 6): no figures; they are 1.2's.
 - **Announce Events' dialogs** (p. 38): the reports still come as 1.2's announcements.
 - **A window's position**: 1.0's windows floated where the player put them; here they stand in a column beside the map, the Report
   Window under it.

@@ -51,8 +51,8 @@ The rule: what the original shows, the remake shows; a capture missing is no rea
   Captured (Jake's shots 197-209, cropped 2 Dec): Preferences (197), the Halls empty (198, 199), Graph History (201), Dip Into Savings (202),
   Surrender To (208); each checked beside its shot (docs/status-301.md, "Windows from the menus").
 - **Mac 1.0:** audited 3 Dec against its manual (docs/display/mac10.json: no program survives, so each unit is a statement of the manual
-  about the screen). Five fixed; four gaps for Jake (`node tools/display-audit.js mac10 --gaps`): the colonizing report's words, 1.0's own
-  Create New Ship Type, text battles (Graphic Battles off), and Zoom's keys (the manual has Zoom In ⌘-).
+  about the screen). Five fixed, then the four left for Jake built as interpretations of the manual (3 Dec, with Jake: no copy of
+  1.0 survives): the colonizing report's words, 1.0's own Create New Ship Type, text battles (Graphic Battles), Zoom's keys kept. No gaps.
 - **Amiga 2.0:** audited 3 Dec against the German 2.0 program, all 861 functions (docs/display/amiga20.json; docs/amiga-skin.md,
   "Display audit"). Three fixed (b9b1e7f1), no gaps; SpielInformation (`amiga-game-info`, above) is built from its table and waits for a
   capture. Still uncaptured: the Info menu's items, the sizing gadget and the pressed window gadgets.
