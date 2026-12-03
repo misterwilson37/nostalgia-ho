@@ -81,9 +81,8 @@ but the map is one 160 x 160 picture drawn pixel by pixel (no smoothing); the ma
   population then at x 14, the rest in place (`FUN_0003b4e0`). A pen in (2, 134, 11, 26) drags the split (`FUN_0003ab0a`: mining
   clamp(y - 136, 0, 20) x 1000 / 20). Traced: no Palm form names a fleet (the record's +0 is written by nothing); a name a record
   already has is shown in place of the summary (`FUN_0004b30c`).
-- **Not yet as the original**: the income shown is the remake's projected figure: the
-  colony's +6 is the last turn's, stored in FUN_00054d94 by the same formula as js/rules-301.js (trunc(pop x mult / 76) - trunc(7500 +
-  pop x (100 + H / 40) / 10000)), so it differs only when the people have changed since.
+- The income is the colony's +6, last turn's, stored by the turn (FUN_00054d94: trunc(pop x mult / 76) - trunc(7500 + pop x (100 + H /
+  40) / 10000)): the 5.0.5 turn's s.oInc, which the Palm's turn is (the projection only for a colony without one).
 - Traced: others' fleets. The record +9 is a byte in the viewer's own map-view record (FUN_0002cfa2); set, every player's fleets at the
   star are listed (FUN_0003c004, FUN_0003ba76), but nothing sets it (only cleared, FUN_00044d76, and saved and loaded): only your own
   are listed, as here.
@@ -328,7 +327,8 @@ Escape closes an open popup list, then the form (Cancel).
 - Dip Into Savings (tFRM 2000): capture 099, 0 pixels apart. The slider is the page's 5.0.5 window's (0-30%).
 - Give Money/Metal (tFRM 2500): capture 100, apart only where the game differs (the recipient, the amounts). The amounts beside
   "Money:" and "Metal:" at x 52 (measured), each slider's ends under it (0 left, what you have right, bold).
-- Send Message (tFRM 2600) and Surrender (tFRM 2700): at the screen's foot; no capture, drawn from the tFRM alone.
+- Send Message (tFRM 2600) and Surrender (tFRM 2700): at the screen's foot; no capture, drawn from the tFRM alone: marked i
+  (`palm-send-message`, `palm-surrender`; docs/missing-screenshots.md).
 These four go through the page's skin hooks (T.window 'dip', 'give', 'chat', 'surrender'), so every way in opens the Palm's form; the
 page's own checks run first (a toast in place of the window, as before).
 The rest draw from the page's data with no page window ('own'), each read in its code (a second research agent, offsets from the asm):
@@ -344,7 +344,7 @@ The rest draw from the page's data with no page window ('own'), each read in its
   (picked), framed as a text push button (the captures); "Don't Cancel Any Programs" picked at first; OK cancels the one picked.
 - Game Over (tFRM 3400; 0x71d66): captures 180, 209, apart only in the pictures' colour depth (T.youWonLayout). Field 3404 with the words,
   9403 (won) or 9404 (lost) at (2, 42). The demo layout (9036 / 9037, 3405) is not drawn.
-- Congratulation! (tFRM 2900; 0x75a9c-0x75c40): no capture. The rank's name (2906), "You have earned the ability to %s." (2907, when the
+- Congratulation! (tFRM 2900; 0x75a9c-0x75c40): no capture: marked i (`palm-congratulation`). The rank's name (2906), "You have earned the ability to %s." (2907, when the
   rank has words), the star's name (2901, 11 characters, a real input laid over it); Cool! keeps it (the page's keepStar) or gives the
   alert when it is taken (6004.9); Nevermind closes. The Palm opens it once a won Game Over closes; here when the page's new rank comes
   (T.window 'rank'); the page's Name a Star window after it is this form's own field, so it isn't opened.
@@ -370,7 +370,6 @@ hidden), so, as the demo boxes, not drawn.
 
 ## Next
 
-Every Palm form of the menus is drawn now (7f), and every gap traced (Dec 2026). What is left: the strip's income (last turn's on the
-Palm, the projection here: 1); the few LIKELY readings above (the Tips' scroll step, the routes' fuel and turns-left fields, Organize's
+Every Palm form of the menus is drawn now (7f), and every gap traced (Dec 2026). What is left: the few LIKELY readings above (the Tips' scroll step, the routes' fuel and turns-left fields, Organize's
 list-arrow taps, the battle's tick rate); and whether 5.0.5's own New Game window locks the same choices by rank
 (the Palm's are applied).

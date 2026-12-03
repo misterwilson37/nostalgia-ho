@@ -30,6 +30,9 @@ the mark out, and move the row to its version's "captured" notes.
 | `mac301-autoplay-config` | Mac 3.0.1 (mac3, mac3c) | Configure Computer's Auto Play Style (DLOG 4021) | Options > Auto Play…, "Have computer play for me.", Config… | Jake or Claude |
 | `mac301-hall-details` | Mac 3.0.1 (mac3, mac3c) | A Hall entry's Details (DLOG 4100 Summary of Game Victory, 4110 Summary of Game Loss, with the picture) | Win or lose a game, then Options > Hall Of Fame… (or Shame), Details | Jake |
 | `mac301-alerts-not-seen` | Mac 3.0.1 (mac3, mac3c) | The alerts no 3.0.1 game has shown: Quick Help 3010, Hope 3020, Ship 3030, Play a Game 3180, Too Many Ship Types 3280, Fleet Can't Reach 3330, the surrender questions 3380 / 3390, the abandon questions 3410 / 3420, Save Before Closing 5000 | Each its own way (Hope: evacuate a colony named Hope; Fleet Can't Reach: drag a fleet past its fuel; ...) | Jake or Claude |
+| `palm-send-message` | Palm OS 5 1.0.4 (palm) | Send Message (tFRM 2600, FUN_00075266 / FUN_000754b6: To Whom, Say What) | Galaxy menu > Send Msg To… | Jake |
+| `palm-surrender` | Palm OS 5 1.0.4 (palm) | Surrender (tFRM 2700) | Galaxy menu > Surrender To… | Jake |
+| `palm-congratulation` | Palm OS 5 1.0.4 (palm) | Congratulation! (tFRM 2900: the new rank, what it unlocks, name a star) | Win a game that brings a new rank, then close Game Over | Jake |
 | `win31-organize-5-piles` | Windows 3.1 2.0 (dos, Windows look) | Organize Ships with more than four piles (the remake's own columns past four) | Ships > Organize Ships... with five or more fleets of one type at a star | Claude |
 
 ## In the original, not built yet
@@ -60,7 +63,10 @@ The rule: what the original shows, the remake shows; a capture missing is no rea
   battle window's luck pictures, the rivals' home line in the players list, the About box's animation, and the start-up windows (Please
   Identify Yourself, Waiting For Other Players). No gaps. "Save changes?" is settled: it shows on New, Open or Exit when a one-human game
   has changed; the remake keeps the game as it goes, so it has nothing to ask.
-- **No display audit yet:** the Palm (the other session's: docs/status-palm.md).
+- **Palm OS 5 1.0.4:** marked above: Send Message, Surrender, Congratulation!. Smaller parts no capture shows yet: the $ form's scroll
+  bar (five or more colonies), the Creation form's Best Buddies box (rank 22 and up), Organize Fleets' Delayed Arrival ticked and its
+  lists past three piles, the zoom-3 map's nova and gone stars, an evacuating colony's red line, a fleet's route dashes past its fuel.
+  No display audit yet (docs/status-palm.md).
 
 ## DOS 2.0 (DOSHO.EXE)
 
