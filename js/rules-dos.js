@@ -798,7 +798,7 @@ function refuel(G) {
         G.stat.colonized++;
         rs.settle(G, p, s, f);
         observe(G, p, s.id);
-        msg(G, p.id, `You have colonized ${s.name}.`, { icon: 'm9031', sound: 7018, star: s.id });
+        msg(G, p.id, rs.colonizedText ? rs.colonizedText(G, p, f, s) : `You have colonized ${s.name}.`, { icon: 'm9031', sound: 7018, star: s.id });
       }
     }
   }
@@ -1637,7 +1637,8 @@ function colonize20(G, p) {
 // $20,000 in the pool the slot is given 15,000,000 / pool per mille
 // (FUN_1010_16f2), taken from the others (FUN_1010_179a).
 function settle20(G, p, s, f) {
-  msg(G, p.id, `You have colonized ${s.name}.`, { icon: 'm9031', sound: 7018, star: s.id });
+  const own = E.rules(G).colonizedText; // (a ruleset's own words, said once the colony is settled: the Mac 1.0 reconstruction's)
+  if (!own) msg(G, p.id, `You have colonized ${s.name}.`, { icon: 'm9031', sound: 7018, star: s.id });
   const n = f.colonists || 10;
   f.colonists = 0;
   s.owner = p.id; setPopU(s, n); s.everProfit = false; s._warned = false;
@@ -1650,6 +1651,7 @@ function settle20(G, p, s, f) {
   p.budget.col[s.id] = 0;
   if (hab(p, s).gR > 256) { s.cls20 = 2; setBars20(s, 0, 1000, 0); } else { s.cls20 = 1; setBars20(s, 900, 100, 0); }
   if (p.savings > 20000) giveShare20(G, p, s.id, trunc(15000000 / p.savings));
+  if (own) msg(G, p.id, own(G, p, f, s), { icon: 'm9031', sound: 7018, star: s.id });
 }
 // CONFIRMED (FUN_1010_218e @1010:218e-2264): the least share a losing
 // colony needs, per mille: ceil(loss x 1000 / pool) when the pool is $1,000

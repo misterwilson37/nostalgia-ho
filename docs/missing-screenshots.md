@@ -20,6 +20,7 @@ the mark out, and move the row to its version's "captured" notes.
 |---|---|---|---|---|
 | `amiga-game-info` | Amiga 2.0 (amiga) | SpielInformation / Game Information (table data+0x1d02, 544 × 158: the galaxy in a sentence, the year, the people) | At the start of a turn, Spieleintrag: type a name, then Info.. | Jake |
 | `mac505-name-a-star` | Mac 5.0.5 (mac5) | Congratulations! / Name a Star (PPob 156): a win that brings a new rank | Win a game at a rank you haven't reached | Jake |
+| `mac505-timed-clock` | Mac 5.0.5 (mac5) | The End Turn globe in a timed game: the bank as minutes:seconds, the wedge the share of the turn's limit used (FUN_100a6f64) | New Game with a Turn Time Limit (a network game in the original) | Jake |
 | `mac505-hope` | Mac 5.0.5 (mac5) | Misery, Sadness, Despair... (Abandon Hope, PPob 158) | Evacuate Planet on your colony named Hope: one time in three the question comes in this window | Jake |
 | `mac405-terraform` | Mac 4.0.5 (mac4, mac4c) | Terraform Planet Dialog, "Planet Info For:" (DLOG 4130, its fractal planet picture) | A click in the planet pane, or a double-click on a colony's name in the budget pane | Jake or Claude (Basilisk II) |
 | `mac405-autoplay-config` | Mac 4.0.5 (mac4, mac4c) | Configure Computer's Auto Play Style (DLOG 4021) | Options > Auto Play..., "Have computer play for me.", Config... | Jake or Claude |
@@ -41,8 +42,8 @@ The rule: what the original shows, the remake shows; a capture missing is no rea
 
 | Version | What | Why it isn't built | Next |
 |---|---|---|---|
-| Mac 5.0.5 | The End Turn button's arc for a timed turn (js/skins/mac5/screen.js, the clock's notes) | Left out because no capture shows it | Build it from the code, with the mark |
-| Windows 3.1 2.0 | The display audit's 3 gaps (`node tools/display-audit.js win20 --gaps`): SUBCLASSALERTBTN (an alert button's letter flashed when typed), FUN_1088_0bc6 (Close: the empty main window left with the panes hidden), FUN_1110_032a (a frame helper with no caller found) | Close's window skipped by Jake (28 Nov); the letter flash optional; the frame helper maybe never called | Build the letter flash; find the frame helper's caller (or show it has none); ask Jake again about Close |
+| Mac 5.0.5 | The End Turn button's arc for a timed turn (js/skins/mac5/screen.js, the clock's notes) | Built 3 Dec 2026 from the code, with the "i" (`mac505-timed-clock`) | A capture of a timed game |
+| Windows 3.1 2.0 | No audit gaps left. Decided 3 Dec 2026 (Jake): after Close the remake goes to the Startup window, not the original's empty white main window (FUN_1088_0bc6), a kept difference. Closed 3 Dec 2026: the alert's plain letter (SUBCLASSALERTBTN, run in Windows 3.1 and built), the frame helper (FUN_1110_032a: the alert's and notify's white client, called through their procedures' jump tables) | Decided | Nothing |
 | Windows 3.1 2.0 | Event alert without a picture (template 5) | The code never calls it (docs/status-win31.md: unreachable) | Nothing, unless a caller turns up |
 
 ## The other versions
@@ -54,8 +55,8 @@ The rule: what the original shows, the remake shows; a capture missing is no rea
   Captured (Jake's shots 197-209, cropped 2 Dec): Preferences (197), the Halls empty (198, 199), Graph History (201), Dip Into Savings (202),
   Surrender To (208); each checked beside its shot (docs/status-301.md, "Windows from the menus").
 - **Mac 1.0:** audited 3 Dec against its manual (docs/display/mac10.json: no program survives, so each unit is a statement of the manual
-  about the screen). Five fixed; four gaps for Jake (`node tools/display-audit.js mac10 --gaps`): the colonizing report's words, 1.0's own
-  Create New Ship Type, text battles (Graphic Battles off), and Zoom's keys (the manual has Zoom In ⌘-).
+  about the screen). Five fixed, then the four left for Jake built as interpretations of the manual (3 Dec, with Jake: no copy of
+  1.0 survives): the colonizing report's words, 1.0's own Create New Ship Type, text battles (Graphic Battles), Zoom's keys kept. No gaps.
 - **Amiga 2.0:** audited 3 Dec against the German 2.0 program, all 861 functions (docs/display/amiga20.json; docs/amiga-skin.md,
   "Display audit"). Three fixed (b9b1e7f1), no gaps; SpielInformation (`amiga-game-info`, above) is built from its table and waits for a
   capture. Still uncaptured: the Info menu's items, the sizing gadget and the pressed window gadgets.
@@ -86,8 +87,8 @@ choices set (`-newgalaxy-set`), **Player Entry** (`-playerentry`, `-playerentry-
 | **Skip** pressed in the middle of a battle | What Skip does on DOS is not known | Claude |
 | **Won game** box, **Name a Star**, **lost game** box | Built from the Windows boxes and the Mac's | Jake (a win), Claude (a loss) |
 | Alerts other than the fuel one: "abandon them?" (Let 'em Die), Revert to Saved, Force Turn Update | The box's height, picture and buttons follow the fuel alert | Claude |
-| The report bubble stepping to the next report ("--more--" clicked) | One of the four open audit gaps (FUN_b000_78d9) | Claude |
-| Report **sounds** by kind (a recording, not a picture) | One of the four open audit gaps (FUN_b000_80e1) | Claude (DOSBox can record sound) |
+| A click on a row of the Reports window (FUN_b000_7742, 78d9: read 3 Dec 2026; it is not the bubble's step) | Built from the code: the row inverted for 5 ticks, then its star selected | Done; a capture would only confirm it |
+| Report **sounds** by kind (a recording, not a picture) | The jump table read in full 3 Dec 2026 (FUN_b000_80e1) and built; the default is the click (1000) | Done; a recording would only confirm it |
 | The map: page click on a scroll bar, a dragged thumb, the smallest zoom's stars | Taken from Mac 1.2 | Claude |
 | Ship building: queueing ships by dragging | Not checked | Claude |
 | Show Skills with Dumb computers | The remake says "Expert" | Claude |
@@ -97,11 +98,11 @@ choices set (`-newgalaxy-set`), **Player Entry** (`-playerentry`, `-playerentry-
 | Screen | Why it matters | Who |
 |---|---|---|
 | **Event alert without a picture** (template 5, ALERT_NOPIC) | Not built; no capture shows one | Claude or Jake: any game with event messages on |
-| Alert template 2 (ALERTBOX) | Its caller is not found; may never show | Nobody, unless it turns up |
+| Alert template 2 (ALERTBOX) | Seen: it is Print Map's alert (shot 67), opened by FUN_1008_043f | Done |
 | The **Printing** box (template 27) and **Page Setup** | The emulator's printer setup never showed the box | Jake, if his setup can print; low value (the remake prints nothing) |
 | Organize Ships with **more than four piles** | The remake's own layout | Claude |
 | The unbuilt part of a build bar in **256 colours** | A pattern bitmap not seen | Claude (S3 driver) |
-| The **system menu** (the box at a window's top left) | Not built; Jake's shot 56 has it | Have it: to build |
+| The **system menu** (the box at a window's top left) | Built 27 Nov from shots 6, 56 and 58 (frame.js sysMenu) | Done |
 
 ## Windows 95 4.0.5 (SPACEHO.EXE)
 

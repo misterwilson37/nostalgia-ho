@@ -155,6 +155,7 @@ ${S} #w31rep .w31rsb { position: absolute; left: ${u(237)}; top: ${u(21)}; width
 ${S} #w31rep .w31rsb * { box-sizing: border-box; } ${S} #w31rep .w31rsb .w31c { position: absolute; } /* (what a dialog's .w31d gives its controls: dialog.js) */
 ${S} .w31rep img, ${S} .w31rep canvas { width: ${u(32)}; height: ${u(32)}; flex: none; image-rendering: pixelated; }
 ${S} .w31rep .cap { padding-top: ${u(2)}; }
+${S} .w31rep.dd-inv { background: #fff; filter: invert(1); } /* (InvertRect: the row clicked, REPORTWNDDLGPROC) */
 ${S} .w31rep:focus-visible { outline: ${u(1)} dotted #000; outline-offset: ${u(-1)}; }
 /* a bigger screen (a modern convenience, Jake 28 Nov 2026: html.dosgrow, js/skins/dos/ui.js setUnit): the screen --dw x --dh of the program's pixels at the
    same scale, the windows where the program's Clean Up Windows puts them on a screen that size (the main window 0, 0 to the width, the height - 124; Tech
@@ -203,6 +204,7 @@ W.frame = {
     if (t) { const cl = t.querySelector('.w31pcl'); cl.textContent = ''; cl.append(techCanvas); }
     if (r) {
       const cl = r.querySelector('.w31pcl'), keep = cl.scrollTop; cl.textContent = ''; cl.setAttribute('role', 'listbox'); cl.setAttribute('aria-label', 'Reports');
+      cl.onclick = (e) => { if (e.target === cl && window.HOAPI.Sound) window.HOAPI.Sound.play(1000); }; // (below the last row: the click, 10c0:05b7)
       for (const x of reps) { x.el.addEventListener('click', x.go); x.el.addEventListener('keydown', (e) => { if (e.key === 'Enter') { e.preventDefault(); x.go(); } }); cl.append(x.el); }
       // the window's vertical scroll bar (WS_VSCROLL: from the caption's black line to the frame's, over the client's right 16 pixels) when the rows do not
       // fit, a row a step; the words then wrap 16 pixels sooner (captured: win20-orig-vga16-reports.png, three reports of 2140). The rows' offsets are the steps.

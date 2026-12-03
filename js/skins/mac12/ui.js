@@ -22,7 +22,6 @@ const V2 = window.HOMAC_VERSION === '2.0.1';
 const V4 = window.HOMAC_VERSION === '4.0.5';
 const V3 = window.HOMAC_VERSION === '3.0.1' || V4; // (3.0.1's path: 4.0.5 takes it too, with V4 where it differs)
 const COLOUR3 = !!(window.HOMAC3_COLOUR || window.HOMAC4_COLOUR); // (a colour 3.0.1 or 4.0.5)
-let HOMAC_RE20 = null;
 const A = () => window.HOAPI;
 // ---------- the Mac's screen, made as big as the window allows (Jake, 17 November 2026: "scale the whole Mac", every Mac skin) ----------
 // As the DOS look's frame (js/skins/dos/ui.js setUnit): S is how many times the program's 640 x 480 screen fits the window, in half steps, from
@@ -1606,7 +1605,10 @@ function chat20() {
     if (step === 0) return tos.map(o => ({ id: String(o[0]), name: o[1], icon: pl(o[0]) ? hat(pl(o[0])) : null, off: !!o[2] }));
     if (step === 1) return C.actions.map((x, i) => ({ id: i, i, name: x.label, icon: 'dos:i' + (3000 + i) }));
     if (step === 2) return C.actions[ch[1].i].parts[0][2].map((o, i) => ({ id: i, i, name: o[0], icon: 'dos:i' + (3010 + i), kind: o[1] }));
-    const kind = ch[2].kind; return C.list(g, ME, kind, a.UI.sel).map(o => ({ id: String(o[0]), name: o[1], icon: kind === 'players' && pl(o[0]) ? hat(pl(o[0])) : null, off: !!o[2] }));
+    // (a star's cell: the star's picture as you know it, the map's own (SetCellsToNearbyStars @121910 / SetCellsToOwnedStars @1216d0: the
+    // icon whose id is the word at +$e of your record of the star), with its name)
+    const kind = ch[2].kind, look = (id) => { const b = ((a.starLook && a.starLook(+id)) || {}).base; return typeof b === 'string' && /^dos:i\d+$/.test(b) ? b : null; };
+    return C.list(g, ME, kind, a.UI.sel).map(o => ({ id: String(o[0]), name: o[1], icon: kind === 'players' ? (pl(o[0]) ? hat(pl(o[0])) : null) : look(o[0]), off: !!o[2] }));
   };
   const refresh = () => {
     prompt.textContent = PR[Math.min(step, 3)];
@@ -5429,11 +5431,7 @@ window.HOMAC12 = {
   messageLook(m, cur, ctx) {
     const B = window.HOTHEME && HOTHEME.base && HOTHEME.base.messageLook, look = B && ctx ? B.call(window.HOTHEME, m, cur, ctx) : null;
     if (!V2 || !G() || H().rules(G()).id !== 'mac20') return look;
-    const R = H().REPORTS20 || [];
-    const t = String(m.text || '');
-    if (!HOMAC_RE20) HOMAC_RE20 = R.map((x, i) => ({ i, re: new RegExp('^' + x.split(/(%(?:\.\*|\d*\.?\d*)?[sd]|%%)/).map((y, j) => j % 2 ? (y === '%%' ? '%' : '.*?') : y.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')).join('')), len: x.length })).filter(o => o.len > 8).sort((a, b) => b.len - a.len);
-    const hit = HOMAC_RE20.find(o => o.re.test(t));
-    const code = hit ? 1000 + hit.i : 9999;
+    const code = (H().report20Kind && H().report20Kind(m.text)) || 9999;
     const snd = [1002, 1003, 1004, 1005, 1006, 1010, 1028, 1032, 1054, 1057].includes(code) ? 2000 : [1009, 1055, 1056].includes(code) ? 2001 : code === 1011 ? 3002 : null;
     return { icon: look ? look.icon : cur.icon, sound: snd };
   },

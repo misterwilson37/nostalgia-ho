@@ -65,8 +65,8 @@ html.w31-256 { --w31cap: #a6caf0; --w31captext: #000; }
 ${B} { position: absolute; margin: 0; padding: 0; min-width: 0; min-height: 0; font: inherit; color: #000; text-shadow: none; cursor: pointer;
   background: var(--w31face); border: ${U(1)} solid #000; border-radius: 0; clip-path: polygon(${U(1)} 0, calc(100% - ${U(1)}) 0, 100% ${U(1)}, 100% calc(100% - ${U(1)}), calc(100% - ${U(1)}) 100%, ${U(1)} 100%, 0 calc(100% - ${U(1)}), 0 ${U(1)}); box-shadow: inset ${U(2)} ${U(2)} 0 #fff, inset ${U(-2)} ${U(-2)} 0 var(--w31shade); }
 ${B}.def { border-width: ${U(2)}; } /* (a corner pixel cut, as the plain one's: measured on the Startup window's Open Game) */
-${B}:active { box-shadow: inset ${U(1)} ${U(1)} 0 var(--w31shade); }
-${B}:active span { position: relative; left: ${U(1)}; top: ${U(1)}; }
+${B}:active, ${B}.w31pressed { box-shadow: inset ${U(1)} ${U(1)} 0 var(--w31shade); }
+${B}:active span, ${B}.w31pressed span { position: relative; left: ${U(1)}; top: ${U(1)}; }
 ${B}:focus-visible { outline: none; }
 ${B}:focus-visible span, html .w31d .w31chk:focus-visible span.t { outline: ${U(1)} dotted #000; }
 .w31d .w31chk { cursor: pointer; }
@@ -368,6 +368,15 @@ W.build = function (id, o) {
     if (e.key === 'Enter' && !(e.target && e.target.tagName === 'BUTTON')) { const b = client.querySelector('button.w31b.def') || dlg.get('1'); if (b) { e.preventDefault(); b.click(); } }
   });
   if (o.closeOnClick) d.addEventListener('click', () => dlg.close());
+  // o.plainLetters (template 2, ALERTBOX): a plain letter presses the button whose access letter it is. The program subclasses that template's
+  // buttons (SUBCLASSALERTBTN @1008:0000): on WM_CHAR, a letter matching the one after "&" in the button's words sends it BM_SETSTATE 1 then 0
+  // (it shows pressed for a moment); Windows' dialog manager then presses it (seen in WINHO.EXE under Windows 3.1: "o" in the no-printer
+  // alert closes it, as OK does)
+  if (o.plainLetters) d.addEventListener('keydown', (e) => {
+    if (e.altKey || e.ctrlKey || e.metaKey || e.key.length !== 1) return;
+    const k = e.key.toLowerCase(), b = [...client.querySelectorAll('button.w31b')].find((x) => x.dataset.acc === k && !x.disabled && x.style.display !== 'none'); if (!b) return;
+    e.preventDefault(); e.stopPropagation(); b.classList.add('w31pressed'); setTimeout(() => { b.classList.remove('w31pressed'); b.click(); }, 60);
+  });
   // Alt+letter: the button or box with that access letter is pressed or takes the focus; a label's letter moves the focus to the control after it
   d.addEventListener('keydown', (e) => {
     if (!e.altKey || e.ctrlKey || e.metaKey || e.key.length !== 1) return;

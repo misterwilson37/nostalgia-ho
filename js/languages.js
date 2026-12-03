@@ -128,6 +128,15 @@ const CHAT20 = [
 // the 1.2 / 2.0 report templates in English, for the 1.2 skin to tell its
 // own reports from later versions' (js/skins/mac3/ui.js)
 E.REPORTS20 = REPORTS20.concat(CHAT20).map(([t]) => t).concat(['Spaceward Ho! Version 1.2 by Peter Commons.']);
+// A report's kind (1000 + its template's place: HO.PRS 672-730, STR# 1000 in 1.2 / 2.0.1), the number the report routines switch on
+// (PlayAnnounceSound, DOS FUN_b000_80e1, Windows FUN_10c0_0c50), from its English words; null when it is none of 2.0's. (The template's
+// id, not its place in REPORTS20: that list holds two wordings of 688 and three of 689.)
+const KIND20 = REPORTS20.concat(CHAT20).map(([, id]) => 1000 + id - 672).concat([1000]);
+let RE20K = null;
+E.report20Kind = (t) => {
+  if (!RE20K) RE20K = E.REPORTS20.map((x, i) => ({ i, re: new RegExp('^' + x.split(/(%(?:\.\*|\d*\.?\d*)?[sd]|%%)/).map((y, j) => j % 2 ? (y === '%%' ? '%' : '.*?') : y.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')).join('')), len: x.length })).filter(o => o.len > 8).sort((a, b) => b.len - a.len);
+  const h = RE20K.find(o => o.re.test(String(t || ''))); return h ? KIND20[h.i] : null;
+};
 const SAY_DE = {
   cap: true, num: numDE,
   // the remake's report (its English, 2.0's own words) -> the German string with the same id
