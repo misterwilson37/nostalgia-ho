@@ -931,6 +931,9 @@ D.sendMsg = function () {
   // (the template's left black frame shares id 100 with the question: put it where it was measured)
   dlg.el.querySelectorAll('[data-w31="100"]').forEach((e) => { if (!e.classList.contains('w31s')) Object.assign(e.style, { left: 'calc(103 * var(--wu))', top: 'calc(41 * var(--wu))', width: 'calc(80 * var(--wu))', height: 'calc(211 * var(--wu))' }); });
   dlg.el.querySelectorAll('canvas.w31pic').forEach((e) => { e.addEventListener('focus', () => { e.style.outline = 'calc(1 * var(--wu)) dotted #000'; e.style.outlineOffset = 'calc(-1 * var(--wu))'; }); e.addEventListener('blur', () => { e.style.outline = ''; }); });
+  // (a cell with something in it is inverted while it is held down, WM_DRAWITEM's ODS_SELECTED: InvertRect, 1070:178c-17a2, 1828-1839)
+  dlg.el.querySelectorAll('canvas.w31pic').forEach((e) => { const k = +e.dataset.w31, has = () => (k >= 300 ? right[k - 300] : ch[k - 200]), up = () => { e.style.filter = ''; };
+    e.style.background = '#fff'; e.addEventListener('pointerdown', () => { if (has()) e.style.filter = 'invert(1)'; }); e.addEventListener('pointerleave', up); e.addEventListener('pointerup', up); e.addEventListener('pointercancel', up); });
   const q = dlg.get('100'); if (q) q.setAttribute('translate', 'no');
   refresh();
   return true;
