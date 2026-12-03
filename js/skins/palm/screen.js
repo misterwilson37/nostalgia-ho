@@ -607,7 +607,8 @@ function drawAlert() {
 // FrmHelp's Tips (Palm OS 4.1's form 10400, read in the m505 ROM, and capture 114, pixel for pixel): the modal frame over the screen,
 // "Tips" bold and centred; the form's help string (tSTR: js/skins/palm/forms.js helps) in boldFont from (7, 17), 146 wide, 11 lines of
 // 11; Done at (7, 141), 37 wide; the scroll arrows (13 x 8 at (140, 139) and (140, 147), symbol7Font's 1 and 2), grey-dotted when that
-// way can't scroll. An arrow scrolls a page less a line (LIKELY: the ROM's code not read). The help ids are each tFRM's own (Build 2000,
+// way can't scroll. An arrow scrolls a page less a line (FrmHelpScroll: FldScrollField by the visible lines - 1) and repeats while held
+// (a repeating button: once at the press, again 21 ticks later, then each tick; the keyboard's arrows and PageUp / PageDown too). The help ids are each tFRM's own (Build 2000,
 // Organize 2002); Enemies and Allies calls FrmHelp(2005) itself (FUN_000778ba; 2004, the demo's words, only in demo mode).
 function palmHelp(id) {
   const t = window.PALMFORMS && window.PALMFORMS.helps && window.PALMFORMS.helps[id]; if (!t || !ON()) return false;
@@ -837,7 +838,8 @@ function paintOrganize(a) {
   for (const [side, x, f] of [['L', 1, FL], ['R', 89, FR]]) {
     frame(x, 29 + Y, 70, 33, BLACK, false);
     // (lists 2304 / 2305: LstSetHeight 3, no draw function of the program's own (0x78d70-0x78da6), so more piles scroll with Palm OS's
-    // list arrows, as Scrap Ship Types' (096); a tap on one scrolls a row: LIKELY)
+    // list arrows, as Scrap Ship Types' (096); a tap on one scrolls the visible rows less one, 2 (Palm OS 4.1's LstHandleEvent:
+    // PrvHandleScrollingIndicators, LstScrollList(visible - 1), on the pen's lift, no repeat))
     const P = ofPiles(a, f), top = OF.top[side] = Math.max(0, Math.min(OF.top[side] || 0, P.length - 3));
     listArrows(x, 29 + Y, 70, 3, top > 0, top + 3 < P.length, 2, 3);
     P.slice(top, top + 3).forEach((pl, i) => { const on = OF.sel && OF.sel.side === side && f && OF.sel.fid === f.id && OF.sel.did === pl.did; if (on) fill(x, 29 + Y + 11 * i, 70, 11, PUSHED); text(pl.text, x + 2, 29 + Y + 11 * i, on ? WHITE : BLACK, false, (i === 0 && top > 0) || (i === 2 && top + 3 < P.length) ? 59 : 67, true); });
@@ -881,8 +883,8 @@ function organizeDown(x, y) {
   for (const [side, x0, id] of [['L', 1, OF.L], ['R', 89, OF.R]]) {
     if (!inR([x0, 29 + Y, 70, 33])) continue;
     const f = ofF(a, id), P = ofPiles(a, f), top = OF.top[side] || 0, row = Math.floor((y - 29 - Y) / 11);
-    if (x >= x0 + 61 && row === 0 && top > 0) { OF.top[side]--; paint(); return; }
-    if (x >= x0 + 61 && row === 2 && top + 3 < P.length) { OF.top[side]++; paint(); return; }
+    if (x >= x0 + 61 && row === 0 && top > 0) { OF.top[side] = Math.max(0, top - 2); paint(); return; }
+    if (x >= x0 + 61 && row === 2 && top + 3 < P.length) { OF.top[side] = Math.min(P.length - 3, top + 2); paint(); return; }
     const pl = P[top + row];
     if (pl) ofPick({ fid: f.id, did: pl.did, side }, pl.n); paint(); return;
   }
@@ -1163,6 +1165,7 @@ function btBox(B) {
   if (B.pic) blit(B.pic, B.x + ((B.w - 40) >> 1), B.y + 2);
   B.lines.forEach((ln, i) => text(ln, B.x + 4, B.y + 4 + B.extra + 11 * i, BT_NAVY, false, 160, true));
 }
+// (a tick is 10 ms: Palm OS 4.1's SysTicksPerSecond is 100, its timer 100 Hz)
 const btWait = (ticks, f) => { const g = BT.gen; setTimeout(() => { if (g === BT.gen && PS.form === 'battle') f(); }, BT.skip ? 0 : ticks * 10); };
 function btResult() {
   const a = API(), G = a.G, b = BT.b, ME = a.ME, foe = (o) => o !== ME && !window.HO.isAllied(G, o, ME);
@@ -1611,7 +1614,13 @@ function buildScreen() {
     main.append(b);
   }
   const ah = document.createElement('div'); ah.className = 'palmalerthit';
-  ah.addEventListener('click', (e) => { const r = main.getBoundingClientRect(); alertTap(Math.floor((e.clientX - r.left) / PS.s), Math.floor((e.clientY - r.top) / PS.s)); });
+  const ahXY = (e) => { const r = main.getBoundingClientRect(); return [Math.floor((e.clientX - r.left) / PS.s), Math.floor((e.clientY - r.top) / PS.s)]; };
+  const onTipsArrow = (x, y) => x >= 140 && x < 153 && y >= 139 && y < 155;
+  // the Tips arrows are repeating buttons (CtlHandleEvent): a scroll at the press, the next 21 ticks later, then one a tick (100 a second)
+  let rep = null; const stopRep = () => { if (rep) clearTimeout(rep); rep = null; };
+  ah.addEventListener('pointerdown', (e) => { const A = PS.alert, [x, y] = ahXY(e); if (!A || !A.tips || !onTipsArrow(x, y)) return; stopRep(); tipsTap(A, x, y); const go = () => { if (PS.alert !== A) return stopRep(); tipsTap(A, x, y); rep = setTimeout(go, 10); }; rep = setTimeout(go, 210); });
+  for (const ev of ['pointerup', 'pointerleave', 'pointercancel']) ah.addEventListener(ev, stopRep);
+  ah.addEventListener('click', (e) => { const [x, y] = ahXY(e); if (PS.alert && PS.alert.tips && onTipsArrow(x, y)) return; alertTap(x, y); });
   main.append(ah);
   // (Enter: the first button; Escape: the last, as Palm OS's own default for a confirmation)
   document.addEventListener('keydown', (e) => { if (!PS.alert) return; if (PS.alert.tips && /^(ArrowUp|ArrowDown|PageUp|PageDown)$/.test(e.key)) { e.preventDefault(); e.stopPropagation(); tipsTap(PS.alert, 146, /Up$/.test(e.key) ? 140 : 150); return; } if (e.key === 'Enter' || e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); closeAlert(e.key === 'Escape' ? PS.alert.buttons.length - 1 : 0); } }, true);
@@ -1982,8 +1991,10 @@ T.drawFleets = (cx, o) => (ON() ? drawFleetsPalm(cx, o) : null);
 // Your fleets' orders (FUN_0003c51c; the line FUN_0003cc4c, the label FUN_0003cad2): drawn after the stars (T.routesOver), your own fleets only, nothing for others' and no picture for a fleet between
 // stars. A leg is one 1-pixel dash a turn (n = ceil(distance / the slowest's speed)), each dash's inner ends pulled in 4 pixels (an
 // 8-pixel gap between dashes, none at the stars), from the star's point (its box's centre; at zoom 3 one past the dot's). The first
-// leg shows only the dashes still to fly, and of those the first trunc(fuel / (distance / n)) in the route's colour and the rest in black
-// (LIKELY: +0x7a read as fuel used, +0x92 as the turns left); later legs all of them. White (entry 5), the selected fleet's in entry 15
+// leg shows only the dashes still to fly (+0x92, the turns left; -1, a fleet that can't reach its next stop, draws the whole leg), and of
+// those the first trunc(fuel / (distance / n)) in the route's colour and the rest in black (0xE7); the fuel is the range less +0x7a, the
+// distance flown since the last refuel, which grows only on arrival, so in flight it is the fuel at the leg's start (the engine's f.fuel
+// plus the leg it took at departure); later legs all of them. White (entry 5), the selected fleet's in entry 15
 // (#00FF99), each of its legs with its distance bold, white on black (a box (x - 2, y - 2, w + 4, 15), corner 5) off the leg's middle.
 function palmLine(cx, x1, y1, x2, y2, c) { const n = Math.max(Math.abs(x2 - x1), Math.abs(y2 - y1), 1); cx.fillStyle = css(c); for (let i = 0; i <= n; i++) cx.fillRect(Math.round(x1 + (x2 - x1) * i / n), Math.round(y1 + (y2 - y1) * i / n), 1, 1); }
 function palmRoutes(cx, o) {
@@ -1997,7 +2008,7 @@ function palmRoutes(cx, o) {
     legs.forEach(([u, v], li) => {
       const dist = H.starDist(G, u, v), n = Math.max(1, Math.ceil(dist / sp - 1e-9)), [x1, y1] = pt(u), [x2, y2] = pt(v), L = Math.hypot(x2 - x1, y2 - y1) || 1;
       let from = 0, k = n;
-      if (li === 0) { if (f.to != null) from = n - Math.max(0, Math.ceil((dist - (f.prog || 0)) / sp - 1e-9)); k = from + Math.trunc((f.fuel || 0) / (dist / n)); }
+      if (li === 0) { if (f.to != null) from = n - Math.max(0, Math.ceil((dist - (f.prog || 0)) / sp - 1e-9)); k = from + Math.trunc(((f.fuel || 0) + (f.to != null ? (f.dist || dist) : 0)) / (dist / n) + 1e-9); }
       for (let i = from; i < n; i++) {
         const t0 = i / n, t1 = (i + 1) / n, in0 = i > 0 ? 4 / L : 0, in1 = i < n - 1 ? 4 / L : 0;
         if (t1 - in1 <= t0 + in0) continue;
