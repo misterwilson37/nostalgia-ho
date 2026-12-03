@@ -140,10 +140,56 @@ const CP = { 0x20AC: 0x80, 0x201A: 0x82, 0x192: 0x83, 0x201E: 0x84, 0x2026: 0x85
   0x2039: 0x8B, 0x152: 0x8C, 0x17D: 0x8E, 0x2018: 0x91, 0x2019: 0x92, 0x201C: 0x93, 0x201D: 0x94, 0x2022: 0x95, 0x2013: 0x96, 0x2014: 0x97,
   0x2DC: 0x98, 0x2122: 0x99, 0x161: 0x9A, 0x203A: 0x9B, 0x153: 0x9C, 0x17E: 0x9E, 0x178: 0x9F };
 const fontOf = (bold) => window.PALMFONTS[bold === 2 ? 'large' : bold === 3 ? 'largeBold' : bold ? 'bold' : 'std']; // (a form object's font: 0 std, 1 bold, 2 large, 3 large bold)
-// (a letter the Palm's fonts, Palm OS's Latin set as Windows' 1252, don't have, such as Turkish ı ğ ş İ: its plain letter, as the
-// fonts can't draw the mark; the remake's own languages only)
-const plainLetter = (ch) => (ch === '\u0131' ? 'i' : ch.normalize('NFD')[0]);
-const glyph = (f, ch) => { const u = ch.codePointAt(0), c = u < 256 ? u : CP[u]; if (c == null || !f.g[c]) { const b = plainLetter(ch); if (b !== ch && b.codePointAt(0) < 256 && f.g[b.codePointAt(0)]) return f.g[b.codePointAt(0)]; } return (c != null && f.g[c]) || f.g.m; };
+// Turkish letters the Palm's fonts (Palm OS's Latin set, Windows' 1252) don't have, built from the font's own pieces (the remake's
+// own languages only): ı is i without its dot; İ is Ï with i's one dot; ş and Ş take ç's and Ç's cedilla; ğ and Ğ a breve (a u, two
+// pixels wider than its foot) where š and Š have their caron, Ğ squeezed a row as the font squeezes Š (the row most like the next one
+// dropped). Any other letter missing: its plain letter.
+// BEGIN trGlyph
+function trGlyph(f, ch, cp) {
+  const G = (c) => { const u = c.codePointAt(0); return f.g[u < 256 ? u : cp[u]]; };
+  const R = (g) => g.slice(3), mk = (g, rows) => [g[0], g[1], g[2], ...rows];
+  const cluster = (r) => { const s = r.findIndex(Boolean); let e = s; while (e < r.length && r[e]) e++; return [s, e]; };
+  const place = (v, w, W, dx) => { const x = W >= w ? v << (W - w) : v >> (w - W); return dx >= 0 ? x >> dx : x << -dx; };
+  const bits = (v) => { let n = 0; while (v) { n += v & 1; v >>= 1; } return n; };
+  const lo = (v, w) => { for (let i = 0; i < w; i++) if ((v >> (w - 1 - i)) & 1) return i; return 0; };
+  // the accented letter's mark: its top rows, above the plain letter's top (where the mark runs into the letter, as large Š)
+  const markOf = (d, p) => { const dr = R(d), top = R(p).findIndex(Boolean), [s, e] = cluster(dr);
+    const rows = []; for (let k = s; k < (e <= top + 1 ? e : top); k++) if (dr[k]) rows.push(k);
+    const end = rows.length ? rows[rows.length - 1] + 1 : top, body = dr.findIndex((v, k) => k >= end && v); return { rows, drop: Math.max(0, body - top) }; };
+  const breve = (base, rows) => {
+    const r = R(base).slice(), W = base[2];
+    if (rows.length === 1 && rows[0] > 0) rows = [rows[0] - 1, rows[0]];
+    let all = 0; r.forEach(v => { all |= v; }); let l = W, h = -1;
+    for (let i = 0; i < W; i++) if ((all >> (W - 1 - i)) & 1) { l = Math.min(l, i); h = Math.max(h, i); }
+    const c = (l + h) / 2, at = (i) => (i >= 0 && i < W ? 1 << (W - 1 - i) : 0);
+    rows.forEach((k, j) => { r[k] = j === rows.length - 1 ? at(Math.floor(c - 0.5)) | at(Math.floor(c + 0.5)) : at(Math.floor(c - 1.5)) | at(Math.floor(c + 1.5)); });
+    return r;
+  };
+  switch (ch) {
+    case 'ı': { const g = G('i'); if (!g) return null; const r = R(g).slice(), [s, e] = cluster(r); for (let k = s; k < e; k++) r[k] = 0; return mk(g, r); }
+    case 'İ': { const d = G('Ï'), i = G('i'); if (!d || !i) return null; const r = R(d).slice(), [s, e] = cluster(r), ir = R(i), [is, ie] = cluster(ir);
+      const dx = lo(r[r.length - 1] || r.find((v, k) => k >= e && v), d[2]) - lo(ir.find((v, k) => k >= ie && v), i[2]);
+      for (let k = s; k < e; k++) r[k] = 0; for (let k = 0; k < ie - is; k++) if (e - (ie - is) + k >= 0) r[e - (ie - is) + k] = place(ir[is + k], i[2], d[2], dx); return mk(d, r); }
+    case 'ş': case 'Ş': { const up = ch === 'Ş', b = G(up ? 'S' : 's'), d = G(up ? 'Ç' : 'ç'), p = G(up ? 'C' : 'c'); if (!b || !d || !p) return null;
+      const r = R(b).slice(), dx = Math.max(0, Math.floor((b[2] - d[2]) / 2));
+      R(d).forEach((v, k) => { const m = v & ~(R(p)[k] || 0); if (m) r[k] |= place(m, d[2], b[2], dx); }); return mk(b, r); }
+    case 'ğ': { const b = G('g'), d = G('š'), p = G('s'); if (!b || !d || !p) return null; return mk(b, breve(b, markOf(d, p).rows)); }
+    case 'Ğ': { const b = G('G'), d = G('Š'), p = G('S'); if (!b || !d || !p) return null;
+      const M = markOf(d, p); let r = R(b).slice();
+      // (squeezed as the font squeezes Š: of the two rows most alike, the one with less ink goes)
+      for (let n = 0; n < M.drop; n++) { const [s, e] = cluster(r); let best = -1, bv = 99; for (let j = s + 1; j < e - 2; j++) { const v = bits(r[j] ^ r[j + 1]); if (v < bv) { bv = v; best = bits(r[j]) <= bits(r[j + 1]) ? j : j + 1; } } if (best < 0) break; r.splice(best, 1); r.unshift(0); }
+      return mk(b, breve(mk(b, r), M.rows)); }
+  }
+  return null;
+}
+// END trGlyph
+const TRG = new Map();
+const glyph = (f, ch) => {
+  const u = ch.codePointAt(0), c = u < 256 ? u : CP[u]; if (c != null && f.g[c]) return f.g[c];
+  const key = f.height + (f === fontOf(true) ? 'b' : f === fontOf(3) ? 'B' : f === fontOf(2) ? 'L' : 's') + ch;
+  if (!TRG.has(key)) { let g = trGlyph(f, ch, CP); if (!g) { const b = ch.normalize('NFD')[0]; g = b !== ch && b.codePointAt(0) < 256 ? f.g[b.codePointAt(0)] || null : null; } TRG.set(key, g); }
+  return TRG.get(key) || f.g.m;
+};
 function width(s, bold) { const f = fontOf(bold); let w = 0; for (const ch of s) w += glyph(f, ch)[1]; return w; }
 // (maxW: cut to that width, with the ellipsis as WinDrawTruncChars does; plain: without, as FntCharsInWidth does, FUN_0003e41e's cells)
 function text(s, x, y, c, bold, maxW, plain) {

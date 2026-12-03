@@ -435,7 +435,9 @@ it found and what was built:
   asking), in the alert's look with its own words and centred buttons: Keep (the points go with the new name), Switch (another
   player: the points stay with the old name, "ho5.players", and a name played before gets its own back), Reset (as the Palm) or
   Cancel (as the Palm's). Creation also draws alerts over itself now (it didn't, so the question was never seen), with the icon.
-- **Letters the Palm's fonts lack** (Palm OS's Latin set is Windows' 1252: Turkish ı ğ ş İ): drawn as their plain letters.
+- **Turkish letters the Palm's fonts lack** (Palm OS's Latin set is Windows' 1252): built from the font's own pieces (screen.js
+  trGlyph): ı is i without its dot, İ is Ï with one dot, ş / Ş take ç's / Ç's cedilla, ğ / Ğ a breve where š / Š have their caron (Ğ
+  squeezed a row as the font squeezes Š). Any other missing letter: its plain letter.
 - **Menu and Find from $ and H** (FUN_00068422): the Menu goes to the Galaxy form and opens its menu there; Find's OK goes to the Galaxy.
 - **The turn's busy box** (FUN_0002d7c4, FUN_0002d6ec, FUN_0002d758): centred, erased white, Palm OS's dialog frame (0x302) and bold
   words in entry 20 (#330066): " Processing Turn…" at End Turn, held until 2 seconds from its start, then the History (Jump To History)
