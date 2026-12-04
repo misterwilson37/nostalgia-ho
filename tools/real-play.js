@@ -168,7 +168,9 @@ async function playRun(browser, job, outDir, idx) {
       const d = await ev(() => { const l = window.__rp.dialogs(), d = l[l.length - 1]; if (!d) return null; d.setAttribute('data-rp-top', '1'); return 1; });
       let ok = d && await press('[data-rp-top] ' + CLOSE_SEL.split(', ').join(', [data-rp-top] '), { what: 'close button', soft: true, wait: 220 });
       if (!ok && d) ok = await press('[data-rp-top] .ios-bcheck, [data-rp-top] .ios-bcancel', { what: 'the app dialog\'s check mark', soft: true, wait: 250 });
-      if (!ok && d) ok = await press('[data-rp-top] button, [data-rp-top] .btn', { re: /^(close|cancel|done|ok|back|no|×|✕|x|✓)$/i, what: 'dialog OK/Close button', soft: true, wait: 220 });
+      // (Cancel / Close first: in a confirm (Surrender To, Armageddon) OK is an action that may leave the window open, not a way out)
+      if (!ok && d) ok = await press('[data-rp-top] button, [data-rp-top] .btn', { re: /^(close|cancel|done|back|no|×|✕|x|✓)$/i, what: 'dialog Close/Cancel button', soft: true, wait: 220 });
+      if (!ok && d) ok = await press('[data-rp-top] button, [data-rp-top] .btn', { re: /^ok$/i, what: 'dialog OK button', soft: true, wait: 220 });
       await ev(() => document.querySelectorAll('[data-rp-top]').forEach(e => e.removeAttribute('data-rp-top')));
       if (!ok) return 'nobutton';
     }

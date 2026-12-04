@@ -672,7 +672,7 @@ function W95DLG(id) {
     else { e = document.createElement('div'); e.className = 'od'; }
     e.style.left = l + 'px'; e.style.top = t + 'px'; e.style.width = ww + 'px';
     if (kind !== 'COMBOBOX') e.style.height = hh + 'px';
-    e.dataset.cid = String(cid); root.append(e);
+    e.dataset.cid = String(cid); if (kind === 'group box') root.prepend(e); else root.append(e); // (a group box lies under the controls it frames, wherever the template lists it: 363 lists it after OK)
     if (cid !== 65535) by[cid] = e; else if (text) by[text] = e;
   }
   return { el: root, by, D };
