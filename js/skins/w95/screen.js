@@ -1906,6 +1906,15 @@ function layer95(inner, label, cls) {
   back.addEventListener('keydown', (e) => { if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); L.close(); } });
   return L;
 }
+// the program's message box with any number of buttons (the last is Cancel): pick(i) for the one pressed; Escape and the box's close do nothing
+function ask95(words, labels, pick) {
+  const a = A(), box = document.createElement('div'); box.className = 'w95msg';
+  box.innerHTML = '<div class="mcap"><span>V4.0.5</span><i class="x"></i></div><div class="mbody"><i class="warn"></i><p></p></div><div class="mbtns"></div>';
+  box.querySelector('p').textContent = words;
+  const bs = labels.map((l, i) => { const b = document.createElement('button'); b.type = 'button'; b.textContent = l; b.addEventListener('click', () => { a.closeModal(); if (i < labels.length - 1) pick(i); }); return b; });
+  box.querySelector('.mbtns').append(...bs); box.querySelector('.x').addEventListener('click', () => a.closeModal());
+  a.modal('', box, { cls: 'w95msgwin', label: 'V4.0.5' }); bs[0].focus();
+}
 // Please Identify Yourself (dialog 317; FUN_0044b7ee, its picture FUN_0044b72b: icon 3520 in control 1159; shots 004, 005): "Player Name:"
 // with the New Game window's name, all of it selected; "Player Password:" (the remake keeps no password, so it takes nothing); Cancel, OK.
 function identify95(f) {
@@ -1914,7 +1923,9 @@ function identify95(f) {
   name.type = 'text'; name.maxLength = 31; name.value = nm ? nm.value : ''; name.setAttribute('aria-label', TL('Player Name:'));
   pw.type = 'password'; pw.disabled = true; pw.title = 'The remake keeps no password'; pw.setAttribute('aria-label', TL('Player Password:'));
   const im = a.IMG['w95:b3520'], pic = dl.by[1159]; if (pic && im && im.src) pic.style.background = `url("${edgeURL(im)}") center / contain no-repeat`;
-  const ok = () => { const v = name.value.trim(); if (nm && v && v !== nm.value) { nm.value = v; nm.dispatchEvent(new Event('change', { bubbles: true })); } L.close(); wait95(f); };
+  const proceed = () => { const v = name.value.trim(); if (nm && v && v !== nm.value) { nm.value = v; nm.dispatchEvent(new Event('change', { bubbles: true })); } L.close(); wait95(f); };
+  // (a new name for a player with points: Keep / Switch / Reset, as the Palm's Creation asks; the program's message box, js/skins/classic/ui.js renameChoice)
+  const ok = () => { const v = name.value.trim(); if (a.renameChoice && v) a.renameChoice(v, (words, labels, pick) => ask95(words, labels, pick), proceed); else proceed(); };
   dl.by[1].addEventListener('click', ok); dl.by[2].addEventListener('click', () => L.close());
   name.addEventListener('keydown', (e) => { if (e.key === 'Enter') { e.preventDefault(); ok(); } });
   const L = layer95(dl.el, TL('Please Identify Yourself:'));

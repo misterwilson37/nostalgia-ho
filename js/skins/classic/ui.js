@@ -2282,6 +2282,20 @@ function renamePlayer(name, how) {
     localStorage.setItem('ho5.name', name);
   } catch (e) {}
 }
+// A skin's own name dialog (the Windows 95, DOS and Windows 3.1 looks' Please Identify Yourself) asks before it takes a name that is not the
+// stored one and the player has points (as the Palm's Creation does, crName): Keep, Switch or Reset, then renamePlayer does it. ask(words,
+// labels, pick) draws the question in the skin's own look and calls pick(i) with the label chosen (0 Keep, 1 Switch, 2 Reset; Cancel, 3, and
+// Escape call nothing); go() carries on with the name. With no points, or the same name, it goes straight on.
+function renameChoice(name, ask, go) {
+  let stored = ''; try { stored = localStorage.getItem('ho5.name') || ''; } catch (e) {}
+  const pr = profile();
+  if (!stored || !name || name === stored || !pr || !(pr.points > 0)) return go();
+  const how = ['keep', 'switch', 'reset'];
+  ask(tl('A new name: keep your points under it, switch players (each name keeps its own), or reset them?'), [tl('Keep'), tl('Switch'), tl('Reset'), tl('Cancel')], (i) => {
+    if (!how[i]) return;
+    renamePlayer(name, how[i]); go();
+  });
+}
 // 4.0.5's points from the total, matched win for win (Jake, 3 Dec 2026: "anchor based on the scores, not the names"; then, of the
 // ways to line the two ladders up, "option 2": by wins). The total is kept in 5.0.5's points; 4.0.5's ladders (Windows' ten ranks,
 // the Mac's eleven) read it on 4.0.5's scale. The two editions' climbs are paired by wins at each one's hardest game: k wins of 4.0.5
@@ -7402,7 +7416,7 @@ window.addEventListener('DOMContentLoaded', () => {
     newGameDialog, titleScreen, hideTitle, continueChecked, importGame, exportGame, visibleTo, doEndTurn, flipBarScale, marksScrap, scrapWords, toggleScrapFleet,
     verOpts, modern, wheelRows, wheelList, wheelBox, hotSeat, openGameText, Prefs, savePrefs, switchPlayers, forceEndTurn, openBattleList, openFixSpending, lastBattles, playOneTurn, showMessages,
     // (and the windows tools/ui-lang-audit.js opens in every skin and language)
-    openPrefs, openAccount, openHall, hasHall, openMasterList, openRanks, openPoints, awardEditionPoints, recordHall, to405, to505, profile, rankOf, renamePlayer, gameCenterRec, // (profile, rankOf: the rank window a skin draws itself)
+    openPrefs, openAccount, openHall, hasHall, openMasterList, openRanks, openPoints, awardEditionPoints, recordHall, to405, to505, profile, rankOf, renamePlayer, renameChoice, gameCenterRec, // (profile, rankOf: the rank window a skin draws itself)
     arrivesText, markedLine, hallTables, playAgain, openTemperature, compareWords, tl, CMP_EN, CMP_ICONS, openSkillsList: () => openSkills(), hasCloud: () => !!CLOUD, cloudHall: (kind, order) => CLOUD.hallTop(G.rules, kind, order), cloudError: (e) => CLOUD.errorText(e), cloudUser: () => cloudUser(), // (what the iOS skin's own fleet list, Hall and Master Point List need)
     openGameCenter, switchPlayers, openFleetList, openStarList, exploredText, exploredData, openGive, openChat, winWords, others, menuDim, chatLimitToast, openNameStar, findRoute, autoRoute, runAutoPlay, autoPlaySliders, autoPlayWhere, openAutoPlaySettings, // (what a skin's own Give, Message, Dip and Surrender windows need)
     toggleArmageddon, openSkin, openSounds, openLanguage, openAutoPlay, openDip, openSurrender, openSavedGames, closeScreen, openPatchNotes,

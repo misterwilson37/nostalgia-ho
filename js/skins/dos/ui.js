@@ -1528,9 +1528,11 @@ function createGalaxyDos(f) {
     nb.append(dAt(el('div', { class: 'dd-title', translate: 'no' }, title), 5, 5, w - 10, 17), ...kids);
     const cur = stage.querySelector(':scope > .dd'); if (cur) cur.replaceWith(dAt(nb, l, t, w, h)); else stage.append(dAt(nb, l, t, w, h)); return nb;
   };
+  // a new name for a player with points: Keep / Switch / Reset in the program's alert (js/skins/classic/ui.js renameChoice; Windows look: its alert's three buttons, Escape cancels)
+  const askNewName = (nm, go) => a.renameChoice ? a.renameChoice(nm, (words, labels, pick) => alertDos([words], (winOn() ? labels.slice(0, 3) : labels).map((l, i) => ({ label: l, fn: i < 3 ? () => pick(i) : undefined })), {}), go) : go();
   function playerEntryDos() {
     const nm = field('name'); let name = '', pw = '';
-    const ok = dButton('OK', 112, 140, 72, 28, () => { if (name.trim()) registrationDos(name.trim(), pw); }, { hot: 0, def: true }), info = dButton('Info...', 200, 140, 72, 28, () => {}, { hot: 0 });
+    const ok = dButton('OK', 112, 140, 72, 28, () => { if (name.trim()) askNewName(name.trim(), () => registrationDos(name.trim(), pw)); }, { hot: 0, def: true }), info = dButton('Info...', 200, 140, 72, 28, () => {}, { hot: 0 });
     ok.disabled = true; info.disabled = true;
     const nf = dField(40, 70, 216, 14, '', 31, (v) => { name = v; ok.disabled = !v.trim(); }, 'Player Name'), pf = dField(40, 112, 216, 14, '', 31, (v) => { pw = v; }, 'Player Password');
     [nf, pf].forEach(i => i.addEventListener('keydown', (e) => { if (e.key === 'Enter') { e.preventDefault(); e.stopPropagation(); if (!ok.disabled) ok.click(); } }));
