@@ -14,7 +14,7 @@ The picker sets **how auto play runs**:
 
 It does not change **who plays**. Your turns are always played by the computer player of the game's own ruleset. Each version's computer player reads its own version's state, so a 4.0.5 computer can't play a 5.0.5 game. For example, picking "2.0" in a 5.0.5 game gives you 2.0's window and stop rules, with 5.0.5's computer making the moves.
 
-Without modern conveniences, the remake keeps to what the originals had. A version's own auto play is in that version's own menu, and a version that had none shows none.
+Auto play follows the game's version, not its look. Play 5.0.5 in the 1.0 look and 5.0.5's Auto Play and Play One Turn are in that look's menus (its Options menu, or the Ho! menu where the look has no place for them); play 1.0 in any look and there is none, as 1.0 had none. The picker is extra, a modern convenience.
 
 ## The versions side by side
 

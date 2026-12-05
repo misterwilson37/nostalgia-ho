@@ -4789,7 +4789,7 @@ function openAutoPlayCompare(back) {
   const list = el('div', { class: 'help apcompare', style: 'max-height:min(52vh,460px);overflow:auto;padding-right:6px' }); // (the list scrolls; the title and Back stay)
   const body = list;
   body.append(el('p', null, 'Whatever version you pick, the computer that plays your turns is this game’s own. The version sets the choices, what stops auto play, how long messages stay, and the settings.'),
-    el('p', null, 'Without modern conveniences, each version has only its own auto play, in its own menu.'));
+    el('p', null, 'Without modern conveniences, a game has its own version’s auto play, in whatever look it is played; a version that had none has none.'));
   for (const c of AP_COMPARE) {
     const st = c.id ? AP_STYLES.find(x => x.id === c.id) : null;
     body.append(el('h4', { style: 'font-weight:bold;margin:14px 0 4px' }, st ? st.name : c.name));
@@ -7402,20 +7402,25 @@ function setupMenus(again) {
 // (End Turn). Every item it leaves out goes at the end of its last menu, so
 // a skin can move and rename controls but never drop one.
 // The page's commands that are the game's own (a skin's layout leaves them out when its original's menus have no such command): the Ships and
-// Galaxy menus, and of the Game menu the players, the auto plays, switching players and the Halls. The rest (View, Help, Account saves,
+// Galaxy menus, and of the Game menu the players, the auto plays, rank history, switching players and the Halls. The rest (View, Help, Account saves,
 // Export, Import, Preferences, Quit to title...) are the remake's.
-const PLAY_GAME = new Set(['Players and history', 'Auto-play this turn', 'Auto play…', 'Master Point List…', 'Hall of Fame…', 'Hall of Shame…', 'Force end turn…']);
+const PLAY_GAME = new Set(['Players and history', 'Auto-play this turn', 'Auto play…', 'Rank history…', 'Master Point List…', 'Hall of Fame…', 'Hall of Shame…', 'Force end turn…']);
 function PLAY_LEFT(m, it, i) { return m === 'Ships' || m === 'Galaxy' || (m === 'Game' && (i === 1 || PLAY_GAME.has(it[0]))); }
 const featOn = (f) => !f || (typeof f === 'function' ? f() : !!(G && HO.feature(G, f)));
-// a command of the game with no place in the skin's menus: shown only with modern conveniences on (the 1.2 skins' menus12 and 1.0's ten.js
-// use it too, through HOAPI.leftoverGate; m and i say where the command is in the page's menus, null for a skin's own)
-// (the auto plays the game's ruleset had in its original, rs.autoPlayOwn, show without modern conveniences: the ruleset says what the game
-// has, the skin only how it looks; their feature test already hides them where the original had none)
+// a command of the game with no place in the skin's menus: shown whenever the game's ruleset has it (its feature test), modern conveniences
+// or not: the ruleset says what the game has, the skin only how it looks (Jake, 5 Dec 2026: 5.0.5 played in the 1.0 skin keeps 5.0.5's
+// commands, in the skin's gameplay menu, T.leftoverMenu). The auto plays follow rs.autoPlayOwn: only where the ruleset's original had them.
+// The page's own windows that stand for no version's command (no feature test: every ruleset has them, and a skin shows its original's
+// equivalents itself; and Radical research…, which 5.0.5's menus never showed: its menu dispatch opens the cards) stay modern conveniences.
+// (the 1.2 skins' menus12 and 1.0's ten.js use it too, through HOAPI.leftoverGate; m and i say where the command is in the page's menus,
+// null for a skin's own)
 const OWN_AUTO = { 'Auto play…': 'auto', 'Auto-play this turn': 'turn' };
+const REMAKE_PLAY = new Set(['Radical research…']);
 function leftoverGate(m, it, i, play) {
   if (!(play || PLAY_LEFT(m, it, i))) return it;
   const f0 = it[2], c = it.slice(), own = typeof it[0] === 'string' ? OWN_AUTO[it[0]] : null;
-  c[2] = () => (modern() || (!!own && autoPlayOwn(own))) && featOn(f0); return c;
+  const mine = !f0 || REMAKE_PLAY.has(typeof it[0] === 'function' ? '' : it[0]); // (the remake's own: modern conveniences)
+  c[2] = () => (own ? autoPlayOwn(own) : !mine || modern()) && featOn(f0); return c;
 }
 function layoutMenus(menus, layout, extra) { // (extra: an array: the commands the layout leaves out go there, not to the last menu)
   const out = {}, used = new Set();
