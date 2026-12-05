@@ -104,7 +104,7 @@ function startup(doc) {
 // Info Box" (031). Network play's items (Connect To Server..., Lobby Window, Pre-Start Window) are dimmed, as in a local game.
 // The remake's own commands, which 5.0.5 has no menu for, go into the Apple menu after the program's two items (the place a Mac
 // keeps a program's own), so nothing is dropped.
-const lab = (w) => () => TL(w);
+const lab = (w) => Object.assign(() => TL(w), { en: w }); // (en: the English words, by which the page's commands know the item: layoutMenus)
 const noGame = () => !(A() && A().G), over = () => !!(A() && A().G && A().G.over), dim = () => true;
 const clickEndTurn = () => { const b = document.querySelector('#msg .clock') || document.querySelector('#m5clk .clock'); if (b) b.click(); };
 const sel = () => { const a = A(); return a && a.G && a.UI.sel != null ? a.G.stars[a.UI.sel] : null; };
@@ -211,6 +211,7 @@ T.mapContextMenu = (x, y) => {
 };
 T.keyName = (k) => '⌘' + k;
 T.ownOrganize = false;
+T.leftoverMenu = 'Galaxy'; // (the page's game commands 5.0.5's menus lack, modern conveniences only: Galaxy, beside its Auto Play, not the Ho! menu)
 T.leftoversIntoHo = () => true;
 T.menuName = (name) => TL(name);
 // Cancel Fleet Trip (Mcmd 5036): the selected fleet of yours, under way to another star, stays where it is

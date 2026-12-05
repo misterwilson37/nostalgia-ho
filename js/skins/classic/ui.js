@@ -4613,6 +4613,10 @@ function openExploredList() {
   modal(L.title.replace(/:$/, ''), el('div', null, el('p', { class: 'sub' }, L.title), rowsBox,
     el('div', { class: 'btns right' }, ...(sortBox ? [sortBox] : []), go, el('button', { onclick: closeModal }, 'OK'))), { cls: 'mid' });
 }
+// Which auto play commands the game's ruleset had in its original (rs.autoPlayOwn: auto = Auto Play…, turn = Play One Turn); a ruleset that
+// says nothing (Claude, Gemini: the remake's own) keeps both. Jake, 5 Dec 2026: only the versions that had auto play have it; the others reach
+// it only through the Ho! menu's picker, a modern convenience (openAutoPlayPicker).
+function autoPlayOwn(k) { const o = G && HO.rules(G).autoPlayOwn; return !G || !o || o[k] !== false; }
 // the computer plays this one turn for you (the Game menu's "Auto-play this
 // turn"; iOS's Play One Turn)
 function playOneTurn() {
@@ -4710,6 +4714,64 @@ function openAutoPlay505() {
   f.addEventListener('change', sync);
   sync();
   modal('Auto Play', f, { cls: 'mid' });
+}
+// ---------- Auto play, any version (the Ho! menu, a modern convenience; Jake, 5 Dec 2026) ----------
+// Each version's own way of auto play, for any game: its choices, when it stops, how long a message stays, its settings. What it runs is the
+// remake's auto play (runAutoPlay) with the computer player of THIS game's ruleset: another version's computer reads its own rules' state, so it
+// can't play here. docs/autoplay-versions.md compares the versions (the window's "How the versions differ…" opens it).
+//   modes: computer (the computer plays your turns), end (your turns are ended as they are), until (4.0.5: ended until something interesting
+//   happens); stop: 'none' (2.0, 3.0.1: it runs until a window is opened or STOP), 'mode' (4.0.5: its third choice), 'switch' (5.0.5, Palm,
+//   iOS: one check box), 'three' (the remake's: battles won, battles lost, other news); secs: [min, max, first] of the message slider.
+const AP_DOC = 'https://github.com/misterwilson37/nostalgia-ho/blob/main/docs/autoplay-versions.md';
+const AP_STYLES = [
+  { id: '20', name: '2.0 (DOS, Windows 3.1, Mac 2.0.1)', modes: [['computer', 'Have computer play for me.'], ['end', 'Just mark me done every turn.']], stop: 'none', secs: [0, 15, 2], secsWords: 'Under auto play, event messages disappear after:' },
+  { id: '301', name: '3.0.1 (Mac)', modes: [['computer', 'Have computer play for me.'], ['end', 'Just mark me done every turn.']], stop: 'none', secs: [0, 15, 2], secsWords: 'Under auto play, event messages disappear after:', config: true },
+  { id: '405', name: '4.0.5 (Windows 95, Mac)', modes: [['computer', 'Have computer play for me.'], ['end', 'Just mark me done every turn.'], ['until', 'Mark me done until something interesting happens.']], stop: 'mode', secs: [0, 10, 2], secsWords: 'Under auto play, event messages disappear after:', config: true },
+  { id: '505', name: '5.0.5 and Palm', modes: [['computer', 'Have Computer Play For Me'], ['end', 'Just End My Turns']], stop: 'switch', stopWords: 'Turn Off When Something Interesting Happens', secs: [0, 10, 4], secsWords: 'Click through messages every:', config: true, oneTurn: true },
+  { id: 'ios', name: 'iOS and Android', modes: [['computer', 'Computer Play For Me'], ['end', 'Just End My Turns Only']], stop: 'switch', stopWords: 'Turn Off When Something Interesting Happens', secs: [0, 10, 4], secsWords: 'Click through messages every:', config: true, oneTurn: true },
+  { id: 'remake', name: 'The remake’s own', modes: [['computer', 'Have the computer play for me'], ['end', 'Just end my turns']], stop: 'three', turns: true, config: true, oneTurn: true },
+];
+// the style a game's ruleset had (its own version's), else the remake's
+const AP_OF = { original: '505', palm: '505', ios: 'ios', android: 'ios', '405': '405', mac405: '405', '301': '301', dos: '20', mac20: '20' };
+function openAutoPlayPicker(styleId) {
+  if (!G || G.over) return;
+  const own = AP_OF[G.rules] || 'remake';
+  let st = AP_STYLES.find(x => x.id === (styleId || Prefs.autoPick || own)) || AP_STYLES[AP_STYLES.length - 1];
+  const sel = el('select', { name: 'style', 'aria-label': 'Auto play the way of:' }, ...AP_STYLES.map(x => el('option', { value: x.id, selected: x.id === st.id ? 'selected' : false }, x.name)));
+  let rows = []; // (the window's rows sit in the form itself, as every newgame form's do, so each skin's form layout applies)
+  const body = { append: (...n) => rows.push(...n) };
+  const f = el('form', { class: 'newgame autopick', onsubmit: (e) => {
+    e.preventDefault();
+    if (hotSeat() || G.online) { toast('Auto play is for one-player games.'); return; }
+    const d = Object.fromEntries(new FormData(f).entries()), mode = d.mode || 'computer';
+    Prefs.autoPick = st.id; savePrefs(); closeModal();
+    const stop = st.stop === 'switch' ? !!d.stop : st.stop === 'mode' ? mode === 'until' : false;
+    runAutoPlay({ turns: st.turns ? Math.max(1, +d.turns || 20) : Infinity, computer: mode === 'computer', every: st.secs ? +d.every || 0 : 0, stopButton: true,
+      won: st.stop === 'three' ? !!d.won : stop, lost: st.stop === 'three' ? !!d.lost : stop, news: st.stop === 'three' ? !!d.news : stop });
+  } });
+  const draw = () => {
+    rows.forEach(n => n.remove()); rows = [];
+    body.append(el('fieldset', { class: 'opts' }, el('legend', null, 'Play'), ...st.modes.map(([v, w], i) => el('label', { class: 'chk' }, el('input', { type: 'radio', name: 'mode', value: v, checked: i === 0 ? 'checked' : false }), el('span', null, w)))));
+    if (st.turns) body.append(el('label', null, el('span', null, 'For up to this many turns'), el('input', { name: 'turns', type: 'number', min: 1, max: 500, value: 20 })));
+    if (st.stop === 'switch') body.append(el('label', { class: 'chk' }, el('input', { type: 'checkbox', name: 'stop', checked: 'checked' }), el('span', null, st.stopWords)));
+    if (st.stop === 'three') body.append(el('fieldset', { class: 'opts' }, el('legend', null, 'Stop when something interesting happens'),
+      ...[['won', 'Battles I win'], ['lost', 'Battles I lose'], ['news', 'Colonies, tech levels and other news']].map(([n, w]) => el('label', { class: 'chk' }, el('input', { type: 'checkbox', name: n, checked: 'checked' }), el('span', null, w)))));
+    if (st.secs) {
+      const [lo, hi, v0] = st.secs, out = el('b', null, String(v0));
+      body.append(el('label', null, el('span', null, st.secsWords), el('span', { class: 'slider' }, el('input', { type: 'range', name: 'every', min: lo, max: hi, value: v0, 'aria-label': 'Seconds', oninput: (e) => { out.textContent = e.target.value; } }), el('output', null, out, ' ', 'Seconds'))));
+    }
+    body.append(el('p', { class: 'note' }, 'The computer that plays is this game’s own; the version picked sets how auto play runs.'));
+    btns.before(...rows); btns.innerHTML = '';
+    btns.append(el('button', { type: 'button', class: 'quiet', onclick: () => window.open(AP_DOC, '_blank', 'noopener') }, 'How the versions differ…'));
+    if (st.config && autoPlayWhere() != null) btns.append(el('button', { type: 'button', class: 'quiet', onclick: () => { const id = st.id; closeModal(); openAutoPlaySettings(() => openAutoPlayPicker(id)); } }, 'Config…'));
+    if (st.oneTurn) btns.append(el('button', { type: 'button', class: 'quiet', onclick: () => { Prefs.autoPick = st.id; savePrefs(); closeModal(); playOneTurn(); } }, 'Play One Turn'));
+    btns.append(el('button', { type: 'button', class: 'quiet', onclick: closeModal }, 'Cancel'), el('button', { type: 'submit' }, 'Start'));
+  };
+  const btns = el('div', { class: 'btns right' });
+  sel.addEventListener('change', () => { st = AP_STYLES.find(x => x.id === sel.value) || st; draw(); });
+  f.append(el('label', null, el('span', null, 'Auto play the way of:'), sel), btns);
+  draw();
+  modal('Auto play, any version', f, { cls: 'mid' });
 }
 function runAutoPlay(o) {
   let n = 0;
@@ -7216,11 +7278,11 @@ function quitToTitleNow() {
 }
 function setupMenus(again) {
   const menus = {
-    Game: [['New game…', newGameDialog], [() => (G && HO.rules(G).switchPlayers) || 'End turn and switch players', () => switchPlayers(), () => !!(G && HO.rules(G).switchPlayers && hotSeat())], ['Players and history', () => G && openPlayers()], ['Auto-play this turn', () => playOneTurn()], ['Auto play…', () => G && !G.over && (hotSeat() || G.online ? toast('Auto play is for one-player games.') : openAutoPlay())], ['Online game…', () => openOnlineInfo(), () => !!(G && G.online)], ['Preferences…', openPrefs], ['Saved games…', () => openSavedGames(), () => !!(screensOf(rulesId()) || {}).savedGames], ['Account saves…', () => openAccountSaves(), () => !!CLOUD], ['Export this game…', () => exportGame(), () => !!G], ['Import a game…', () => importGame()], ['Rank history…', openRanks, () => !G || hasRanks(G)], [() => ((HO.RULESETS[rulesId()] || {}).gameCenter || {}).menu || 'Rank and Game Center…', openGameCenter, () => !!(HO.RULESETS[rulesId()] || {}).gameCenter],
+    Game: [['New game…', newGameDialog], [() => (G && HO.rules(G).switchPlayers) || 'End turn and switch players', () => switchPlayers(), () => !!(G && HO.rules(G).switchPlayers && hotSeat())], ['Players and history', () => G && openPlayers()], ['Auto-play this turn', () => playOneTurn(), () => autoPlayOwn('turn')], ['Auto play…', () => G && !G.over && (hotSeat() || G.online ? toast('Auto play is for one-player games.') : openAutoPlay()), () => autoPlayOwn('auto')], ['Online game…', () => openOnlineInfo(), () => !!(G && G.online)], ['Preferences…', openPrefs], ['Saved games…', () => openSavedGames(), () => !!(screensOf(rulesId()) || {}).savedGames], ['Account saves…', () => openAccountSaves(), () => !!CLOUD], ['Export this game…', () => exportGame(), () => !!G], ['Import a game…', () => importGame()], ['Rank history…', openRanks, () => !G || hasRanks(G)], [() => ((HO.RULESETS[rulesId()] || {}).gameCenter || {}).menu || 'Rank and Game Center…', openGameCenter, () => !!(HO.RULESETS[rulesId()] || {}).gameCenter],
       ['Master Point List…', () => openMasterList(), () => hasHall(G) && HO.rules(G).hall.master !== false], ['Hall of Fame…', () => openHall('fame'), () => hasHall(G)], ['Hall of Shame…', () => openHall('shame'), () => hasHall(G)], ['-'], ['Quit to title', quitToTitle]],
     Ships: [['Build ships at selected colony…', () => { if (G && UI.sel != null && G.stars[UI.sel].owner === ME) openBuild(UI.sel); else toast('Select one of your colonies first.'); }], ['Review battle…', () => G && openBattleList()], ['List all fleets…', () => G && openFleetList()],
       [() => scrapWords('fleet')[G && curFleet() && curFleet().scrap301 ? 1 : 0], () => { if (!G || G.over) return; const f = curFleet(); if (f) toggleScrapFleet(f); else toast('Select one of your fleets first.'); }, () => marksScrap()],
-      [() => (G && !T.ownOrganize && organizeName()), () => { if (G && UI.sel != null) openOrganize(UI.sel); }, () => !!organizeStyle()], // (T.ownOrganize: a skin whose menus carry the program's own Organize)
+      [() => (G && !T.ownOrganize && organizeName()), () => { if (G && UI.sel != null) openOrganize(UI.sel); }, () => !!organizeStyle() && !T.ownOrganize], // (T.ownOrganize: a skin whose menus carry the program's own Organize; then the page's item is not shown at all: its words were empty, a blank row)
       ['Scrap ship types…', () => G && openScrapTypes()], ['Next fleet', nextFleet]],
     Galaxy: [['Compare players…', () => G && openCompare(), () => !!(G && HO.rules(G).compare) && T.compareMenu !== false],
       ['Players and alliances…', () => G && openPlayers(), null, null, () => menuDim('alliances')], ['List explored stars…', () => G && openStarList()],
@@ -7243,6 +7305,8 @@ function setupMenus(again) {
   const ho = [['About this version…', openAbout], ['Patch notes…', openPatchNotes, () => patchOn()], ['Account…', () => openAccount(), () => !!CLOUD], ['Your points…', () => openPoints()], ['-'],
     ['Skin and OS look…', openSkin], ['Sounds…', () => openSounds()], ['Language…', openLanguage, () => !!(G && !G.online && HO.languages(HO.ownRules(G)).length)], ['Temperatures…', openTemperature],
     [MODERN_TEXT.replace(/:.*/, ''), () => { if (G) setModern(!modern()); else toast('Modern conveniences are chosen for each game: start or continue one first.'); }, null, () => modern()],
+    // (any version's auto play for this game, the only one for a version that had none: modern conveniences; Jake, 5 Dec 2026)
+    ['Auto play, any version…', () => openAutoPlayPicker(), () => !!(G && !G.over && modern())],
     // (not in an online game: the language and Hoedown are everyone's, chosen at New Game)
     ['Full Hoedown', () => setHoedown(!hoedownOn()), () => !!(G && !G.online && HO.ownRules(G).hoedown), () => hoedownOn()],
     // (only while Full Hoedown is on)
@@ -7271,6 +7335,9 @@ function setupMenus(again) {
         dd.append(el('button', { role: 'menuitem', 'aria-label': checked ? `${text}: ${on ? 'on' : 'off'}` : null, class: checked ? 'check' + (on ? ' on' : '') : null, disabled: off ? 'disabled' : false,
           onclick: () => { dd.classList.remove('open'); btn.setAttribute('aria-expanded', 'false'); fn(); } }, text, key ? el('span', { class: 'mkey', 'aria-hidden': 'true', translate: 'no' }, T.keyName ? T.keyName(key) : '⌘' + key) : null));
       }
+      // (a rule with nothing shown after it, before it or next to another goes: the commands a skin adds after a rule may all be hidden)
+      for (const h of [...dd.querySelectorAll(':scope > hr')]) { const p = h.previousElementSibling, n = h.nextElementSibling; if (!p || !n || p.tagName === 'HR') h.remove(); }
+      while (dd.lastElementChild && dd.lastElementChild.tagName === 'HR') dd.lastElementChild.remove();
       dd.classList.add('open'); btn.setAttribute('aria-expanded', 'true');
       dd.scrollTop = 0; // (a long menu opens at its first item, not where it was last scrolled to)
       // a menu near the right edge opens leftward so it stays on screen
@@ -7308,6 +7375,22 @@ function setupMenus(again) {
 // [label, fn] is the skin's own item, for a control already on the page
 // (End Turn). Every item it leaves out goes at the end of its last menu, so
 // a skin can move and rename controls but never drop one.
+// The page's commands that are the game's own (a skin's layout leaves them out when its original's menus have no such command): the Ships and
+// Galaxy menus, and of the Game menu the players, the auto plays, switching players and the Halls. The rest (View, Help, Account saves,
+// Export, Import, Preferences, Quit to title...) are the remake's.
+const PLAY_GAME = new Set(['Players and history', 'Auto-play this turn', 'Auto play…', 'Master Point List…', 'Hall of Fame…', 'Hall of Shame…', 'Force end turn…']);
+function PLAY_LEFT(m, it, i) { return m === 'Ships' || m === 'Galaxy' || (m === 'Game' && (i === 1 || PLAY_GAME.has(it[0]))); }
+const featOn = (f) => !f || (typeof f === 'function' ? f() : !!(G && HO.feature(G, f)));
+// a command of the game with no place in the skin's menus: shown only with modern conveniences on (the 1.2 skins' menus12 and 1.0's ten.js
+// use it too, through HOAPI.leftoverGate; m and i say where the command is in the page's menus, null for a skin's own)
+// (the auto plays the game's ruleset had in its original, rs.autoPlayOwn, show without modern conveniences: the ruleset says what the game
+// has, the skin only how it looks; their feature test already hides them where the original had none)
+const OWN_AUTO = { 'Auto play…': 'auto', 'Auto-play this turn': 'turn' };
+function leftoverGate(m, it, i, play) {
+  if (!(play || PLAY_LEFT(m, it, i))) return it;
+  const f0 = it[2], c = it.slice(), own = typeof it[0] === 'string' ? OWN_AUTO[it[0]] : null;
+  c[2] = () => (modern() || (!!own && autoPlayOwn(own))) && featOn(f0); return c;
+}
 function layoutMenus(menus, layout, extra) { // (extra: an array: the commands the layout leaves out go there, not to the last menu)
   const out = {}, used = new Set();
   const find = (ref) => {
@@ -7323,13 +7406,37 @@ function layoutMenus(menus, layout, extra) { // (extra: an array: the commands t
       const f = find(e[1]); if (!f) continue;
       used.add(f[0]);
       const it = f[1].slice(); if (e[0]) it[0] = e[0];
+      for (let k = 2; k < e.length; k++) if (e[k] != null) it[k] = e[k]; // (a layout's own fields: its key, a ghost; the command's feature test stays unless the layout gives one)
       out[name].push(it);
     }
   }
-  const last = out[Object.keys(out).pop()];
+  // Commands the skin's layout does not place (Jake, 5 Dec 2026: the Ho! menu is for the remake's own things, not the game's):
+  //   - one the skin's own item already does is not added again: an item of the layout whose words are the command's (w95's "Dip Into
+  //     Savings..." is "Dip into savings…"), or one the skin names in T.covers (refs like 'Ships/Build ships at selected colony…': the
+  //     skin's screen or menus do it under other words);
+  //   - a command of the game (PLAY_LEFT) the original's menus lack shows only with modern conveniences on, in the skin's T.leftoverMenu
+  //     (else where the rest go), never in Help;
+  //   - the remake's own (Account saves, Export, Import, How to play, the manual, sounds, Fit galaxy...) go where they went before.
+  const norm = (t) => (typeof t === 'string' ? t : t && t.en ? t.en : '').toLowerCase().replace(/\[.*?\]|ctrl\+.*$|alt\+.*$|⌘.*$/g, '').replace(/…|\.\.\.|&/g, '').replace(/[^a-z0-9]+/g, ' ').trim();
+  const named = new Set();
+  for (const name in layout) for (const e of layout[name]) if (e !== '-' && typeof e[1] === 'function' && norm(e[0])) named.add(norm(e[0]));
+  const covers = T.covers ? (typeof T.covers === 'function' ? T.covers() : T.covers) : [];
+  for (const ref of covers) { const f = find(ref); if (f) used.add(f[0]); }
+  const keys = Object.keys(out), last = out[keys[keys.length - 1]];
+  const lm = T.leftoverMenu && out[typeof T.leftoverMenu === 'function' ? T.leftoverMenu() : T.leftoverMenu];
   // (a look with its own Help menu, T.hoIntoLast: the remake's own commands start after a separator)
-  let sep = !!(T.hoIntoLast && T.hoIntoLast());
-  for (const m in menus) menus[m].forEach((it, i) => { if (it[0] !== '-' && !used.has(m + '#' + i)) { if (extra) { extra.push(it); return; } if (sep) { last.push(['-']); sep = false; } last.push(it); } });
+  let sep = !!(T.hoIntoLast && T.hoIntoLast()), sepL = true;
+  for (const m in menus) menus[m].forEach((it, i) => {
+    if (it[0] === '-' || used.has(m + '#' + i) || (norm(it[0]) && named.has(norm(it[0])))) return;
+    if (PLAY_LEFT(m, it, i)) {
+      const c = leftoverGate(m, it, i);
+      if (lm) { if (sepL) { lm.push(['-']); sepL = false; } lm.push(c); return; }
+      if (extra) { extra.push(c); return; }
+      if (sep) { last.push(['-']); sep = false; } last.push(c); return;
+    }
+    if (extra) { extra.push(it); return; }
+    if (sep) { last.push(['-']); sep = false; } last.push(it);
+  });
   return out;
 }
 function nextFleet() {
@@ -7416,7 +7523,7 @@ window.addEventListener('DOMContentLoaded', () => {
     newGameDialog, titleScreen, hideTitle, continueChecked, importGame, exportGame, visibleTo, doEndTurn, flipBarScale, marksScrap, scrapWords, toggleScrapFleet,
     verOpts, modern, wheelRows, wheelList, wheelBox, hotSeat, openGameText, Prefs, savePrefs, switchPlayers, forceEndTurn, openBattleList, openFixSpending, lastBattles, playOneTurn, showMessages,
     // (and the windows tools/ui-lang-audit.js opens in every skin and language)
-    openPrefs, openAccount, openHall, hasHall, openMasterList, openRanks, openPoints, awardEditionPoints, recordHall, to405, to505, profile, rankOf, renamePlayer, renameChoice, gameCenterRec, // (profile, rankOf: the rank window a skin draws itself)
+    openPrefs, openAccount, openHall, hasHall, openMasterList, openRanks, openPoints, awardEditionPoints, recordHall, to405, to505, profile, rankOf, renamePlayer, renameChoice, leftoverGate, autoPlayOwn, openAutoPlayPicker, gameCenterRec, // (profile, rankOf: the rank window a skin draws itself)
     arrivesText, markedLine, hallTables, playAgain, openTemperature, compareWords, tl, CMP_EN, CMP_ICONS, openSkillsList: () => openSkills(), hasCloud: () => !!CLOUD, cloudHall: (kind, order) => CLOUD.hallTop(G.rules, kind, order), cloudError: (e) => CLOUD.errorText(e), cloudUser: () => cloudUser(), // (what the iOS skin's own fleet list, Hall and Master Point List need)
     openGameCenter, switchPlayers, openFleetList, openStarList, exploredText, exploredData, openGive, openChat, winWords, others, menuDim, chatLimitToast, openNameStar, findRoute, autoRoute, runAutoPlay, autoPlaySliders, autoPlayWhere, openAutoPlaySettings, // (what a skin's own Give, Message, Dip and Surrender windows need)
     toggleArmageddon, openSkin, openSounds, openLanguage, openAutoPlay, openDip, openSurrender, openSavedGames, closeScreen, openPatchNotes,

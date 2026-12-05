@@ -2049,6 +2049,9 @@ function battlePanel20(opt) {
 const BATTLE_PANEL_DOS = battlePanel20({ name: 15, cls: 11, dots: '...', cols: 'mac', shade: true }), BATTLE_PANEL_MAC = battlePanel20({ dots: '…', cols: 'mac', shade: true }), BATTLE_PANEL_WIN = battlePanel20({ dots: '...', cols: 'mac', shade: true });
 
 E.registerRules('dos', Object.assign({}, O, {
+  // the auto play commands of 2.0 (DOS and Windows: Options > Auto Play…; Mac 2.0.1: doAutoPlayDialog @12243c), kept by 2.0.1, 3.0.1 and
+  // 4.0.5, which are made from these rules: Auto Play, and no Play One Turn (none of their menus has it)
+  autoPlayOwn: { auto: true, turn: false },
   // CONFIRMED (DOS: the budget window's drawing FUN_9000_0cd5 and click
   // FUN_9000_1554, which switches the scale, the setup's +0x2a 0 by default
   // FUN_3000_b405; Mac 2.0.1 InitHLogBarAmts

@@ -2893,6 +2893,9 @@ const TIME_LIMIT_505 = {
 };
 E.registerRules('original', {
   label: 'Original (decompiled from 5.0.5)',
+  // which auto play commands the original had (js/skins/classic/ui.js autoPlayOwn; Jake, 5 Dec 2026: only the versions that had it): 5.0.5's
+  // Auto Play… and Play One Turn For Me (js/skins/mac5/screen.js); the Palm, iOS and Android keep both (their own menus and AutoPlayLayer)
+  autoPlayOwn: { auto: true, turn: true },
   // CONFIRMED (FUN_10098650, the income view, draws; FUN_10072a10 keeps the metal in +0x60 when the player's first pass begins and settles
   // +0x60 and +0x44 after the clamps; FUN_10077200 keeps the net, +0x40, in +0x44 when it works the income out; the Palm FUN_00047f54 and
   // @00031029/@00031309/@00033428, iOS -[IncomeLayer updateData] 0x100009200 and the keeping at 0x10002df98): beside Metal and the net income

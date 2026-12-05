@@ -348,6 +348,10 @@ window.HOTHEME = {
     if (!frameOn() || !window.HOAPI.G) return false; if (name === 'autoplay') return autoPlayDos(); if (name === 'fleets') return fleetsDos(); if (name === 'types') return shipTypesDos(arguments[1]); if (name === 'build') return buildDos(arguments[1]); if (name === 'stars') return starsDos(); if (name === 'compare') return compareDos(); if (name === 'reports') return reportsDos(); if (name === 'group') return organizeDos(arguments[1]); if (name === 'chat') return chatDos(); return false; },
   newGame(f) { createGalaxyDos(f); },
   keyName(k) { return winOn() ? ((WINKEY[k]) || k) : '[' + k + ']'; }, // (the Windows menus write the key plain, "Ctrl+S", as captured, win20-jake-vga16-shot0007.png)
+  // (the page's game commands with no place in the program's menus, modern conveniences only: in Options, never Help; the Ships menu's own
+  // "Build Ships at <star>…" and "Review Battle at <star>…" are the page's Build ships and Review battle: layoutMenus)
+  leftoverMenu: 'Options',
+  covers: ['Ships/Build ships at selected colony…', 'Ships/Review battle…'],
   hoIntoLast() { return winOn() && frameOn(); }, // (the Windows program has no Ho! item: the remake's own commands go to the end of Help) // (the Windows look: the Windows program's keys, WINKEY)
   menus(menus) { const k = (m, l, key) => { const f = (menus[m] || []).find(i => i[0] === l); if (f) f[5] = key; }; k('Ships', 'List all fleets…', 'Ctrl+L'); k('Galaxy', 'Report window…', 'Alt+2'); },
   // the DOS title screen: the two halves of its credits picture

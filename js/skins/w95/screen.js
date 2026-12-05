@@ -43,7 +43,7 @@ const battleHere = () => { const a = window.HOAPI; return !!(a && a.G && a.UI.se
 const infoOff = () => de.classList.contains('w95noinfo');
 const setInfo = (on) => { de.classList.toggle('w95noinfo', !on); const a = window.HOAPI; if (a && a.G) { a.resize(); a.draw(); } };
 // (each item's words a function: the menus follow a change of language)
-const lab = (w) => () => TL(w);
+const lab = (w) => Object.assign(() => TL(w), { en: w }); // (en: the English words, by which the page's commands know the item: layoutMenus)
 T.menuLayout = {
   File: [[lab('New Game'), () => askFirst('Are you sure you want to start a new game?', () => HOAPI.newGameDialog()), null, null, null, 'N'], [lab('Open Game...'), () => askFirst('Are you sure you want to open a game?', () => HOAPI.openSavedGames()), null, null, null, 'O'], '-',
     [lab('Save Game'), 'Game/Export this game…'], '-',
@@ -52,7 +52,7 @@ T.menuLayout = {
     [lab('Exit'), () => askFirst('Are you sure you want to leave Spaceward Ho?', () => HOAPI.quitToTitle()), null, null, null, 'Ctrl-Q']], // ("Ctrl-Q" with a hyphen: menu 2's own, shot 032)
   // (4.0.5's Edit menu has nothing the remake does: shown dimmed, as in shot 035)
   Edit: [[lab('Undo'), () => {}, null, null, dim, 'Z'], '-', [lab('Cut'), () => {}, null, null, dim, 'X'], [lab('Copy'), () => {}, null, null, dim, 'C'], [lab('Paste'), () => {}, null, null, dim, 'V']],
-  Options: [[lab('Auto Play...'), () => (W95ON() ? autoPlayDialog() : HOAPI.openAutoPlay()), null, null, () => noGame() || !!(HOAPI.G && HOAPI.G.over)], '-', [null, 'View/#4'], '-',
+  Options: [[lab('Auto Play...'), 'Game/Auto play…', null, null, () => noGame() || !!(HOAPI.G && HOAPI.G.over)], '-', [null, 'View/#4'], '-',
     [lab('Master Point List...'), 'Game/Master Point List…'], [lab('Hall of Fame...'), 'Game/Hall of Fame…'], [lab('Hall of Shame...'), 'Game/Hall of Shame…'], '-',
     [lab('Preferences...'), () => (W95ON() ? prefsDialog() : HOAPI.openPrefs()), null, null, noGame]],
   Ships: [[lab('Build/Design Ships...'), 'Ships/Build ships at selected colony…'], '-',
@@ -152,6 +152,8 @@ accMenus();
 // Windows 95 keeps a window's own menu: Jake 18 Nov. style.css puts the Ho! button over the icon)
 T.hoIntoLast = () => false;
 T.ownOrganize = true; // (Ships > Organize Ships..., the skin's own window: the classic page's item not repeated)
+T.covers = ['Galaxy/Players and alliances…', 'Game/Players and history']; // (Galaxy's Alliances... is the page's players window with the Windows look off: not again in the Ho! menu)
+T.leftoverMenu = 'Options'; // (the page's game commands 4.0.5's menus lack, with modern conveniences or another version's own auto play: Options, not the Ho! menu)
 T.leftoversIntoHo = () => true; // (the remake's commands with no place in 4.0.5's menus: in the Ho! menu too, Help keeps shot 282's two items)
 // (the menu's name as one text, so that the page's languages can swap it; its first letter underlined by the CSS, as Windows marks its key)
 T.menuName = (name) => TL(name);
@@ -949,6 +951,14 @@ function autoPlayDialog() {
   });
   showDlg(dl, 'Auto Play Options');
 }
+
+// (the page's Auto play… is this dialog with the Windows look: the Options item names the page's command, so the command is laid out here
+// and is not left over for the Ho! menu (it had been, under its own name: two Auto Plays))
+const prevWindowAP = T.window;
+T.window = (name, ...args) => {
+  if (name === 'autoplay' && W95ON() && !AP.busy) { AP.busy = true; try { autoPlayDialog(); } finally { AP.busy = false; } return true; }
+  return prevWindowAP ? prevWindowAP(name, ...args) : false;
+};
 
 // Configure Computer's Auto Play Style (dialog 380, Auto Play's Config...; Jake's capture of 26 Nov, 9.39.19): "Friendly" and "Aggressive" either side
 // of scroll bar 1171 (the rules' aggressiveness, rs.autoPlayRange.aggr), "No Defense" and "Dig In" of 1172 (the share of colonies defended, 0 to 100),

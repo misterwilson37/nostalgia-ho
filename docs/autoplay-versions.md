@@ -1,0 +1,49 @@
+# Auto play, version by version
+
+Spaceward Ho! went through many versions, and auto play changed between them. This page compares them. The remake's **Ho! menu → Auto play, any version…** lets you run any version's style in any game. It appears when modern conveniences are on; the iOS look puts it in the gear menu.
+
+## What the picker changes, and what it doesn't
+
+The picker sets **how auto play runs**:
+- the choices you get
+- what stops it
+- how long each message stays up
+- which settings you can adjust
+
+It does not change **who plays**. Your turns are always played by the computer player of the game's own ruleset. Each version's computer player reads its own version's state, so a 4.0.5 computer can't play a 5.0.5 game. For example, picking "2.0" in a 5.0.5 game gives you 2.0's window and stop rules, with 5.0.5's computer making the moves.
+
+Without modern conveniences, the remake keeps to what the originals had. A version's own auto play is in that version's own menu, and a version that had none shows none.
+
+## The versions side by side
+
+| | 1.0, 1.2 (Mac) | 2.0 (DOS, Windows 3.1, Mac 2.0.1) | 3.0.1 (Mac) | 4.0.5 (Windows 95, Mac) | 5.0.5 (Mac) and Palm | iOS and Android |
+|---|---|---|---|---|---|---|
+| Has auto play | No | Yes: Options → Auto Play | Yes: Options → Auto Play | Yes: Options → Auto Play | Yes: Auto Play… and Play One Turn For Me | Yes: gear → Auto Play |
+| Choices | — | Have computer play for me / Just mark me done every turn / I'll play my own turns | same three | the three, plus **Mark me done until something interesting happens** | Have Computer Play For Me / Just End My Turns | Computer Play For Me / Just End My Turns Only |
+| Stops when something interesting happens | — | No. It runs until you open a window (the remake also adds STOP) | No, same as 2.0 | Only with the fourth choice, which ends your turns | One check box: **Turn Off When Something Interesting Happens** (on at first) | Same check box (on at first) |
+| Message timing | — | "event messages disappear after" 0–15 seconds, first 2 | 0–15 s, first 2 | 0–15 s, first 2 on the Mac; the remake's Windows 95 slider runs 0–10 | "Click through messages every" 0–10 s, first 4 | 0–10 s, first 4 |
+| Settings (Config…) | — | None | Friendly–Aggressive 0–10, No Defense–Dig In 0–100. Usable only with "Have computer play" | Same two sliders (see the note below) | Same two sliders on the window itself, both 0–100, first 50 and 50 | Same as 5.0.5 |
+| Play one turn | — | No | No | No | Yes | Yes (Play One Turn) |
+| Number of turns | — | Until it stops | Until it stops | Until it stops | Until it stops | Until it stops (STOP button) |
+
+**The remake's own style** is in the picker too. It came from earlier remake work, not from any version. You set a number of turns (1–500) and pick three separate stop rules: battles you win, battles you lose, and other news (colonies, tech levels and so on). It has Play One Turn, and the settings when the game's ruleset has them. The picker offers it first for 1.0 and 1.2 games, which had nothing of their own.
+
+## Notes
+
+- **The 4.0.5 Windows slip.** In 4.0.5 for Windows, OK in "Configure Computer's Auto Play Style" sets the metal kept for defence to the *old* colonies-defended value. The Mac version sets it to the new value. The remake keeps both behaviors, one for each ruleset (`js/rules-405.js`, `js/rules-mac405.js`).
+- **The sliders' scale.** In 5.0.5, iOS and Android, aggressiveness is a tenth of the 0–100 slider. So 50 there is 5 on the 0–10 scale of 3.0.1 and 4.0.5.
+- **When the settings take effect.** In 3.0.1 and 4.0.5 the auto play settings live in the auto play record, which is made at the first auto play turn. Settings chosen before then are kept until it exists. In 5.0.5, Palm and iOS they live in the preferences.
+- **1.0 and 1.2.** Their menus have no auto play. The 1.2 program does contain auto play strings, but they appear to be network administrator text, so the remake treats 1.2 as having none.
+- **"Something interesting."** In the remake this means a battle report or a news message. The originals decided it in their own code, so their exact triggers may differ.
+- **One-player games only.** Auto play is offered only when you're the only human. Play One Turn works anywhere.
+
+## Sources
+
+The code comments carry the decompile references:
+
+- 2.0: `js/skins/dos/ui.js` `autoPlayDos`, `js/skins/mac12/ui.js` `autoPlay20`.
+- 3.0.1: `doAutoPlayDialog` @143f70 and `ConfigAutoplaySBResponse` (`js/skins/mac12/ui.js` `autoPlay301`, `js/rules-301.js`).
+- 4.0.5: dialogs 379 and 380 (Windows: `js/skins/w95/screen.js`), DLOG 4020 and 4021 (Mac: `js/skins/mac12/ui.js` `autoPlay405`), `FUN_00404c4e` and `DoConfigAutoPlayDialog` @10440e (`js/rules-405.js`, `js/rules-mac405.js`).
+- 5.0.5 and Palm: PPob 159 (`js/skins/mac5/screen.js`), tFRM 1700 (`js/skins/palm/screen.js`), preferences +0x210–0x216 (`js/rules-original.js`).
+- iOS and Android: AutoPlayLayer and CPrefs (`js/rules-ios.js`).
+- Which versions had auto play: `autoPlayOwn` in `js/rules-original.js`, `js/rules-dos.js` and `js/rules-12.js`.

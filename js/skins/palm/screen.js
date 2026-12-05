@@ -2193,6 +2193,11 @@ T.menuLayout = {
   Map: [[tl('Zoom In'), () => zoomStep(1), null, null, null, '+'], [tl('Zoom Out'), () => zoomStep(-1), null, null, null, '-'], '-',
     [tl('Center On Star'), cmd(centerOnStar), null, null, null, 'C'], '-', [tl('Find A Star…'), cmd(() => findStar()), null, null, null, 'F']],
 };
+// (the page's commands the Palm's own menus above already give, under the Palm's words: not again in the Ho! menu, layoutMenus)
+T.covers = ['Game/New game…', 'Game/Players and history', 'Game/Auto-play this turn', 'Game/Auto play…', 'Game/Preferences…', 'Game/Rank history…',
+  'Ships/Build ships at selected colony…', 'Ships/Review battle…', 'Ships/List all fleets…', 'Ships/#3', 'Ships/#4', 'Ships/Scrap ship types…',
+  'Galaxy/Players and alliances…', 'Galaxy/List explored stars…', 'Galaxy/Give money or metal…', 'Galaxy/Send a message…', 'Galaxy/Dip into savings…',
+  'Galaxy/#9', 'Galaxy/#10', 'View/Zoom in', 'View/Zoom out'];
 T.leftoversIntoHo = () => true;
 T.keyName = (k) => '/' + k; // (the Graffiti command stroke, then the letter)
 // Creation's own menu bar, MBAR 1300 (tFRM 1200's menu; FUN_00039980): one menu, Game, with About Spaceward Ho!… (FUN_000399f6: About,
