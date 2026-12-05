@@ -4718,11 +4718,10 @@ function openAutoPlay505() {
 // ---------- Auto play, any version (the Ho! menu, a modern convenience; Jake, 5 Dec 2026) ----------
 // Each version's own way of auto play, for any game: its choices, when it stops, how long a message stays, its settings. What it runs is the
 // remake's auto play (runAutoPlay) with the computer player of THIS game's ruleset: another version's computer reads its own rules' state, so it
-// can't play here. docs/autoplay-versions.md compares the versions (the window's "How the versions differ…" opens it).
+// can't play here. The window's "How the versions differ…" compares them in the game (openAutoPlayCompare; docs/autoplay-versions.md has the same, with sources).
 //   modes: computer (the computer plays your turns), end (your turns are ended as they are), until (4.0.5: ended until something interesting
 //   happens); stop: 'none' (2.0, 3.0.1: it runs until a window is opened or STOP), 'mode' (4.0.5: its third choice), 'switch' (5.0.5, Palm,
 //   iOS: one check box), 'three' (the remake's: battles won, battles lost, other news); secs: [min, max, first] of the message slider.
-const AP_DOC = 'https://github.com/misterwilson37/nostalgia-ho/blob/main/docs/autoplay-versions.md';
 const AP_STYLES = [
   { id: '20', name: '2.0 (DOS, Windows 3.1, Mac 2.0.1)', modes: [['computer', 'Have computer play for me.'], ['end', 'Just mark me done every turn.']], stop: 'none', secs: [0, 15, 2], secsWords: 'Under auto play, event messages disappear after:' },
   { id: '301', name: '3.0.1 (Mac)', modes: [['computer', 'Have computer play for me.'], ['end', 'Just mark me done every turn.']], stop: 'none', secs: [0, 15, 2], secsWords: 'Under auto play, event messages disappear after:', config: true },
@@ -4762,7 +4761,7 @@ function openAutoPlayPicker(styleId) {
     }
     body.append(el('p', { class: 'note' }, 'The computer that plays is this game’s own; the version picked sets how auto play runs.'));
     btns.before(...rows); btns.innerHTML = '';
-    btns.append(el('button', { type: 'button', class: 'quiet', onclick: () => window.open(AP_DOC, '_blank', 'noopener') }, 'How the versions differ…'));
+    btns.append(el('button', { type: 'button', class: 'quiet', onclick: () => { const id = st.id; closeModal(); openAutoPlayCompare(() => openAutoPlayPicker(id)); } }, 'How the versions differ…'));
     if (st.config && autoPlayWhere() != null) btns.append(el('button', { type: 'button', class: 'quiet', onclick: () => { const id = st.id; closeModal(); openAutoPlaySettings(() => openAutoPlayPicker(id)); } }, 'Config…'));
     if (st.oneTurn) btns.append(el('button', { type: 'button', class: 'quiet', onclick: () => { Prefs.autoPick = st.id; savePrefs(); closeModal(); playOneTurn(); } }, 'Play One Turn'));
     btns.append(el('button', { type: 'button', class: 'quiet', onclick: closeModal }, 'Cancel'), el('button', { type: 'submit' }, 'Start'));
@@ -4772,6 +4771,33 @@ function openAutoPlayPicker(styleId) {
   f.append(el('label', null, el('span', null, 'Auto play the way of:'), sel), btns);
   draw();
   modal('Auto play, any version', f, { cls: 'mid' });
+}
+// The versions' auto play side by side, in the game (the picker's "How the versions differ…"; Jake, 5 Dec 2026: readable in the game, from the
+// picker). One section a version, so it reads at a phone's width too; the choices are AP_STYLES' own words. docs/autoplay-versions.md says
+// the same for the repository, with the sources.
+const AP_COMPARE = [
+  { name: '1.0 and 1.2 (Mac)', none: true },
+  { id: '20', where: 'Options > Auto Play', stops: 'Not on its own: it runs until a window is opened.', msgs: 'Stay up 0 to 15 seconds (2 at first).', settings: 'None.', one: 'No' },
+  { id: '301', where: 'Options > Auto Play', stops: 'Not on its own: it runs until a window is opened.', msgs: 'Stay up 0 to 15 seconds (2 at first).', settings: 'Config…: Friendly to Aggressive (0 to 10) and No Defense to Dig In (0 to 100).', one: 'No' },
+  { id: '405', where: 'Options > Auto Play', stops: 'Only with its third choice, which ends your turns.', msgs: 'Stay up 0 to 15 seconds on the Mac (2 at first); the remake’s Windows 95 window goes to 10.', settings: 'Config…, as 3.0.1. On OK, Windows keeps the old defence value for metal; the Mac uses the new one.', one: 'No' },
+  { id: '505', where: 'Auto Play… and Play One Turn For Me (the Palm: its own menu)', stops: 'One check box, on at first: "Turn Off When Something Interesting Happens".', msgs: 'Clicked through every 0 to 10 seconds (4 at first).', settings: 'Two sliders, 0 to 100 (50 and 50 at first); aggressiveness is a tenth of the first, so 50 is 5 on the older scale.', one: 'Yes' },
+  { id: 'ios', where: 'The gear > Auto Play', stops: 'One check box, on at first: "Turn Off When Something Interesting Happens".', msgs: 'Clicked through every 0 to 10 seconds (4 at first).', settings: 'Two sliders, 0 to 100 (50 and 50 at first); aggressiveness is a tenth of the first, so 50 is 5 on the older scale.', one: 'Yes, and a STOP button' },
+  { id: 'remake', where: 'This remake’s Auto play window (no version had it)', stops: 'Three check boxes: battles you win, battles you lose, other news. Up to a number of turns you choose (1 to 500).', msgs: 'Shown when it stops.', settings: 'The game’s ruleset’s, if it has them.', one: 'Yes' },
+];
+function openAutoPlayCompare(back) {
+  const line = (k, v) => el('p', null, el('b', null, k + ':'), ' ', v); // (el translates each text: the labels' rows carry their colons, French's space before)
+  const list = el('div', { class: 'help apcompare', style: 'max-height:min(52vh,460px);overflow:auto;padding-right:6px' }); // (the list scrolls; the title and Back stay)
+  const body = list;
+  body.append(el('p', null, 'Whatever version you pick, the computer that plays your turns is this game’s own. The version sets the choices, what stops auto play, how long messages stay, and the settings.'),
+    el('p', null, 'Without modern conveniences, each version has only its own auto play, in its own menu.'));
+  for (const c of AP_COMPARE) {
+    const st = c.id ? AP_STYLES.find(x => x.id === c.id) : null;
+    body.append(el('h4', { style: 'font-weight:bold;margin:14px 0 4px' }, st ? st.name : c.name));
+    if (c.none) { body.append(el('p', null, 'No auto play: their menus have none.')); continue; }
+    body.append(line('Where', c.where), el('p', null, el('b', null, 'Choices:'), ' ', ...st.modes.flatMap((m, i) => i ? [' / ', m[1]] : [m[1]])),
+      line('Stops', c.stops), line('Messages', c.msgs), line('Settings', c.settings), line('Play One Turn', c.one));
+  }
+  modal('How the versions differ', el('div', null, list, el('div', { class: 'btns right' }, el('button', { type: 'button', onclick: () => { closeModal(); if (back) back(); } }, back ? 'Back' : 'OK'))), { cls: 'mid' });
 }
 function runAutoPlay(o) {
   let n = 0;
