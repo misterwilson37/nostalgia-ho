@@ -435,6 +435,15 @@ async function playRun(browser, job, outDir, idx) {
       // the clock, or the skin's own End Turn button (a person finds it on screen)
       let ok = false; for (const sel of ['button.clock', '.clock', '.ios-endt', '.ios-end']) { if (await press(sel, { soft: true, what: 'End Turn clock', wait: 100 })) { ok = true; break; } }
       if (!ok) ok = await press('button, [role=button]', { re: /^end\s*turn/i, soft: true, what: 'End Turn button', wait: 100 });
+      // a version with no End Turn on screen (1.0: File > End Turn; js/skins/mac10/ten.js endTurnShown): the menu command, as a person ends it
+      if (!ok && await menuBarOn()) {
+        const names = await ev(() => [...document.querySelectorAll('#menubar .mbtn')].map(b => b.textContent.trim()));
+        for (let m = 0; m < names.length && !ok; m++) {
+          if (!await press('#menubar .mbtn', { nth: m, what: 'menu ' + names[m], soft: true, wait: 200 })) continue;
+          ok = await press('#menubar .dropdown.open [role=menuitem]:not([disabled])', { re: /^end\s*turn\b(?!.*switch)/i, soft: true, what: 'End Turn menu item', wait: 100 });
+          if (!ok) await ev(() => document.body.click());
+        }
+      }
       if (!ok) { fail('no End Turn control found on screen'); return false; }
       // a question the program asks at End Turn, answered with its default button (the Mac 3.0.1 skins' play-alone alert, ALRT 3230: "Continue";
       // its other button, Wait, leaves the turn unended, so a person who wants to play presses Continue)
@@ -472,11 +481,12 @@ async function playRun(browser, job, outDir, idx) {
       for (let k = 0; k < 3 && src && src.dot && ((await mapHit(src.x, src.y)) || await edge()) && await ev(() => !!document.querySelector('.dosbar')); k++) { await page.keyboard.press(ZOOM_OUT); await sleep(250); src = await dotSrc(); }
       if (!src) { fail('no way to pick up the fleet: no row in a fleet dialog and no fleet dot on the map'); await shot('no-fleet-handle'); return; }
       const sh = await mapHit(src.x, src.y); if (src.dot && sh) fail(`the fleet's dot at ${Math.round(src.x)},${Math.round(src.y)} is ${sh}`);
-      let tgt = null;
+      let tgt = null, close = false;
       // (a map window with every star in reach outside it or under another window, the Amiga's small one with Reports over its corner: a person zooms out, "-")
       for (let k = 0; k < 4 && !tgt; k++) {
-      if (k) { if (!src.dot || !await ev(() => !!document.querySelector('.dosbar, html.amiga #mapwrap'))) break; await page.keyboard.press(ZOOM_OUT); await sleep(300); src = await dotSrc(); if (!src) break; }
-      for (const id of cand) { const p = await starPoint(id); const m = await mapHit(p.x, p.y); const fd = await G(([x, y]) => { const e = document.querySelector('.ios-fd'); if (!e) return false; const r = e.getBoundingClientRect(); return x > r.left - 30 && x < r.right + 30 && y > r.top - 30 && y < r.bottom + 30; }, [p.x, p.y]); if (!m && !fd && Math.hypot(p.x - src.x, p.y - src.y) >= 30) { tgt = { id, ...p }; break; } } } // (a star under the fleet's own dot, a few pixels away, cannot be dragged to: the drag would not pass the click's slop; a person takes another star)
+      if (k && close && src.dot) { await page.mouse.move(src.x, src.y); for (let w = 0; w < 3; w++) { await page.mouse.wheel(0, -240); await sleep(120); } await sleep(250); src = await dotSrc(); if (!src) break; close = false; } // (stars in reach only a few pixels from the fleet, on a galaxy fitted to a phone: a person zooms in on it)
+      else if (k) { if (!src.dot || !await ev(() => !!document.querySelector('.dosbar, html.amiga #mapwrap'))) break; await page.keyboard.press(ZOOM_OUT); await sleep(300); src = await dotSrc(); if (!src) break; }
+      for (const id of cand) { const p = await starPoint(id); const m = await mapHit(p.x, p.y); const fd = await G(([x, y]) => { const e = document.querySelector('.ios-fd'); if (!e) return false; const r = e.getBoundingClientRect(); return x > r.left - 30 && x < r.right + 30 && y > r.top - 30 && y < r.bottom + 30; }, [p.x, p.y]); if (!m && !fd && Math.hypot(p.x - src.x, p.y - src.y) >= 30) { tgt = { id, ...p }; break; } if (!m && !fd) close = true; } } // (a star under the fleet's own dot, a few pixels away, cannot be dragged to: the drag would not pass the click's slop; a person takes another star)
       if (!tgt) { fail('every star in reach is off-screen or covered by the interface: ' + cand.slice(0, 4).join(',')); await shot('no-target'); return; }
       await shot('fleet-before-drag');
       await G(() => { window.__pe = []; const m = document.getElementById('map'); for (const t of ['pointerdown','pointermove','pointerup','pointercancel']) m.addEventListener(t, (e) => { if (window.__pe.length < 12 || t !== 'pointermove') window.__pe.push([t, e.pointerType, e.isTrusted, Math.round(e.offsetX), Math.round(e.offsetY)].join(' ')); }, true); });

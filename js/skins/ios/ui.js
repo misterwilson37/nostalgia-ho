@@ -564,7 +564,7 @@ function buildAdditionalMenu() {
   amEl.classList.toggle('xtra', !/^(ios|android)$/.test(G.rules || ''));
   // any version's auto play (the Ho! menu's, a modern convenience: js/skins/classic/ui.js openAutoPlayPicker): one more item, not the app's
   if (G.opts && G.opts.modern && !G.over && a.openAutoPlayPicker) {
-    const b = UIEl('button', 'ios-ami ios-amx', { type: 'button' }, 'Auto play, any version…'); b.setAttribute('translate', 'yes');
+    const b = UIEl('button', 'ios-ami ios-amp', { type: 'button' }, 'Auto play, any version…'); b.setAttribute('translate', 'yes');
     b.addEventListener('click', (e) => { e.stopPropagation(); setGear(false); A().openAutoPlayPicker(); });
     amEl.append(UIEl('div', 'ios-amr', null, b));
   }
