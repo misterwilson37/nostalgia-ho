@@ -88,6 +88,24 @@ order, ends the emptied ones, makes new ones for the rest. The remake had a free
 `v20dos-orig-organize.png` pixel by pixel: the same but for the ship pictures (the capture's design is another). A pile past the first column carries the
 "i" (`dos-organize-5-piles`). Not read: how the picked pile is shown (FUN_1000_3f25's selected flag); the remake keeps its dotted outline.
 
+**The main window's keys, 6 Dec 2026** (tried in DOSBox; no code found for them: the main window has no window procedure of its own, and the one BIOS
+tick reader, FUN_1000_ba2b, only serves a delay loop). A letter picks a star by the start of its name, as WINHO.EXE's FUN_1080_0364: R picked Remus,
+"reg" typed quickly Regulus, "ro" Romula; T and then U a second later Ursula, with 0.8 seconds between them Turin (the pause that starts a new name is between
+0.8 and 1 second; the Windows program's is 960 ms); X, which no star starts with, left the star chosen. The star's first fleet is chosen with it; Tab chooses
+the next of the star's fleets and comes round to the first. Ctrl+T ends the turn (the End Turn button says so); Return steps the report bubble and, with no
+bubble, does nothing (an older note said it ended the turn: it does not). The DOS look now takes the letters and Tab as the Windows look did
+(`winKeys`, `lettersPickStars`), so plain T picks a star and Ctrl+T ends the turn. Not seen in DOS: the six-letter limit and its beep (no two stars of the
+test galaxy share six letters, and DOSBox's sound capture recorded nothing from this install, not even the turn's reports): kept from the Windows program.
+Found on the way: in the DOS look Ctrl+T ended two turns (the menu's key and the classic skin's T both pressed End Turn); now once.
+
+**Play alone or wait, 6 Dec 2026.** The first End Turn of 2000 asks "…do you want to play alone, or wait for more humans to join? (Computer Opponents: n)"
+in the DOS program too (captured 23 Nov, `v20dos-orig-alert-playalone.png`), but only the Windows look asked it. The DOS look asks it now (`playAloneWin`,
+the program's alert box): compared pixel by pixel, the box, words and buttons match but for the mascot's colours and "Continue", one pixel left of the
+program's (its centring not read). The buttons are the program's labels "  ~Wait  " and "~Continue" (linear 52764 in the unpacked image, beside "   OK   ", "~Force End",
+" Cancel ", "Let 'em ~Die", " ~Revert "): 9 cells, 80 pixels wide each, W and C underlined (`alertDos`'s `cells` and `hot`). The underline of every
+button's letter was a row too high: the program's is two rows under the letter (About's OK and these two, captured); `.dd .hotu` moved down. Its left
+end is a pixel left of the letter's ink in the program, the start of the letter's box in the remake: the same for O, a pixel off for W and C (kept).
+
 **Left (before round 2):** the Startup window (FUN_b000_4130: captured `v20dos-orig-startup.png`, 320 x 406, the picture 1002, the New World Computing logo 9999, Open Game / New Game / Cancel; the remake's title page is its own); the report bubble's step to the next report (FUN_b000_78d9); the report sounds by the report's kind (FUN_b000_80e1, its table read, not tied to the remake's texts one by one); the System Menu of the Reports window's control-menu box (FUN_b000_ea30: Move, Size, Close; ours closes the window).
 
 **A caution for the rest of the table.** The first table's rows of overlay routines (segments 9000 to c000) were classified from the decompile with the wrong far calls: a row that says "no call of a routine that draws" can be wrong (FUN_b000_82f5, the report bubble's drawing, and FUN_b000_871a, the news after a turn, are rows of that kind; FUN_b000_562b is called "a developer's trace" and is the Game Info window's procedure). They should be read again with en2.flat (`audit/dos-2.0.1/tools/dz2.py` annotates a routine's calls, string ids and strings). **Done: see "Re-check of the overlay rows" at the end of this file.**

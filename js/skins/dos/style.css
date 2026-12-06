@@ -96,7 +96,7 @@ html.dosframe #msg .clock.pic { padding: 0; }
 .dd { position: relative; background: #fff; font: calc(14 * var(--du))/calc(14 * var(--du)) "DOS Bios", monospace; color: #000; -webkit-font-smoothing: none; }
 .dd-t { white-space: pre; line-height: calc(14 * var(--du)); }
 .dd .hot { color: #a00000; }
-.dd .hotu { text-decoration: underline; }
+.dd .hotu { text-decoration: underline; text-decoration-thickness: var(--du); text-underline-offset: calc(2 * var(--du)); } /* (two rows under the letter: the About window's OK and the play-alone question's Wait and Continue, captured; the browser's own place was a row higher) */
 .dd-title { background: #aaa; text-align: center; line-height: calc(17 * var(--du)); border-bottom: calc(1 * var(--du)) solid #000; }
 .dd-pic { image-rendering: pixelated; }
 .dd-btn { background: #aaa; color: #000; border: calc(1 * var(--du)) solid #000; border-radius: 0; box-shadow: inset calc(1 * var(--du)) calc(1 * var(--du)) 0 #fff, inset calc(-2 * var(--du)) calc(-2 * var(--du)) 0 #555; font: inherit; font-weight: normal; padding: 0; min-width: 0; text-shadow: none; }

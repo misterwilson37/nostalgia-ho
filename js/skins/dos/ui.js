@@ -135,8 +135,8 @@ window.HOTHEME = {
   // The Windows program marks a star with ONE such icon at its top right however many of your fleets are there (Jake's win20-jake-vga16-shot0004: three fleets,
   // one mark; win20-jake2-vga16-shot0014: four, one), its drawing (6 x 6 of the 16 x 16 picture) at the star picture's top right (below). One fleet is dragged from it: the one chosen in the fleet list when it is here, else the first, as in the
   // program (you choose the fleet, then drag from the star). The DOS look keeps a mark a fleet.
-  // (the Windows look: letters pick a star, as the Windows program's main window does; winKeys below)
-  get lettersPickStars() { return frameOn() && winOn(); },
+  // (both looks: letters pick a star, as both programs' main windows do; winKeys below)
+  get lettersPickStars() { return frameOn(); },
   get markerAt() {
     if (!winOn()) return undefined;
     return (f, o) => {
@@ -297,7 +297,7 @@ window.HOTHEME = {
   // (the Windows program's Status window "Writing New Game File..." while a new galaxy is written: js/skins/dos/win31/dialogs.js statusNew)
   beforeFirstTurn(go) { const g = window.HOAPI.G; return !!(winOn() && g && window.HOWIN31 && window.HOWIN31.statusNew && window.HO.rules(g).id === 'dos' && window.HOWIN31.statusNew(g, go)); },
   turnProgress(g, go) {
-    if (winOn() && playAloneWin(g, () => this.turnProgress(g, go))) return;
+    if (frameOn() && playAloneWin(g, () => this.turnProgress(g, go))) return; // (both programs ask: the DOS one captured, v20dos-orig-alert-playalone.png)
     if (winOn() && window.HOWIN31 && window.HOWIN31.status) window.HOWIN31.status(g, go); else go();
   }, // (the Windows program's Status window while the turn is worked out: template 33) // (the licence lines' name and organisation: licensee below)
   fleetList() { return fleetList(); },
@@ -496,7 +496,7 @@ function playAloneWin(g, go) {
   if (g.players.filter(p => p.human).length >= 2 || (a.me && !a.me())) return false;
   const me = a.me(), comps = g.players.filter(p => !p.human).length;
   return !!alertDos([`${me.name}, do you want to play alone, or wait for more humans to join?`, `(Computer Opponents: ${comps})`],
-    [{ label: 'Wait' }, { label: 'Continue', def: true, fn: () => { g.alone20 = true; go(); } }]);
+    [{ label: 'Wait', cells: 9, hot: 0 }, { label: 'Continue', cells: 9, hot: 0, def: true, fn: () => { g.alone20 = true; go(); } }]); // (the DOS program's labels "  ~Wait  " and "~Continue": 80 wide, W and C underlined, captured)
 }
 // Print Map without a printer: the program's alert (captured, win20-jake-vga16-shot0067.png), the remake prints nothing
 function printMapAlert() { if (!(window.HOWIN31 && window.HOWIN31.printAlert && window.HOWIN31.printAlert())) window.HOAPI.toast('There is no printer available'); } // (Page Setup... too: Jake's 28 Nov set)
@@ -559,6 +559,7 @@ function dosKeys() {
     else if (e.altKey && !e.ctrlKey && /^[12]$/.test(e.key)) k = 'Alt+' + e.key;
     else if (!e.ctrlKey && !e.altKey && !e.metaKey && (e.key === '+' || e.key === '-' || e.key === '=')) k = e.key === '=' ? '+' : e.key;
     if (!k) return;
+    if (k === 'Ctrl+T' && document.querySelector('#msg .clock')) return; // (the classic skin's T key takes Ctrl+T too and presses End Turn: once, not twice, which ended two turns, 6 Dec 2026)
     if (winOn()) { if (WINKEY_DOS[k]) k = WINKEY_DOS[k]; else if (WINKEY[k]) return; } // (the Windows look takes the Windows program's keys, not the DOS ones)
     const M = menuLayoutDos();
     for (const m in M) for (const it of M[m]) if (it[5] === k) { if (typeof it[1] !== 'function' || (it[2] && !it[2]()) || (it[4] && it[4]())) return; e.preventDefault(); it[1](); return; }
@@ -568,12 +569,15 @@ function dosKeys() {
 // of its name (FUN_1080_0364: what was typed with no pause of a second (60 of GetTickCount / 16), six letters at most and the click past them, matched
 // without case, the selected star first and then from the first star; no match, nothing); Tab the next of your fleets at the star (FUN_1080_0831).
 // So plain T picks a star there; Ctrl+T ends the turn (lettersPickStars). Enter steps the report bubble (the remake's card takes Enter). The DOS
-// program's keys are not read: the DOS look keeps the remake's.
+// program does the same, tried in DOSBox on 6 Dec 2026 (its code not found): R picked Remus, "reg" typed quickly Regulus, "ro" Romula; T and then U
+// a second later Ursula (with 0.8 seconds between, Turin: the pause is between 0.8 and 1 second); X, which no star starts with, nothing; Tab the next
+// of the star's fleets, around to the first again; Ctrl+T ends the turn; Return steps the report bubble and with none does nothing. Not seen in DOS:
+// the six-letter cap and its beep (no two of its stars share six letters, and its sound did not reach DOSBox's capture), kept from the Windows program.
 const typedW = { s: '', t: 0 };
 function winKeys() {
   document.addEventListener('keydown', (e) => {
     const a = window.HOAPI, g = a && a.G;
-    if (!frameOn() || !winOn() || !g || a.UI.modal || document.querySelector('.scrim') || e.metaKey || e.ctrlKey || e.altKey || /^(INPUT|SELECT|TEXTAREA)$/.test(e.target.tagName)) return;
+    if (!frameOn() || !g || a.UI.modal || document.querySelector('.scrim') || e.metaKey || e.ctrlKey || e.altKey || /^(INPUT|SELECT|TEXTAREA)$/.test(e.target.tagName)) return;
     if (document.querySelector('#menubar .dropdown.open')) return;
     if (e.key === 'Tab') {
       const s = a.UI.sel != null && g.stars[a.UI.sel]; if (!s) return;
@@ -1797,7 +1801,7 @@ function alertDos(paras, btns, o) {
   const a = window.HOAPI, plain = !!(o && o.plain), wrap = (t) => { const out = []; String(t).split('\n').forEach(par => { let line = ''; par.split(' ').forEach(w => { if (line && (line + ' ' + w).length > 40) { out.push(line); line = w; } else line = line ? line + ' ' + w : w; }); out.push(line); }); return out; };
   const dosq = (t) => String(t).replace(/[‘’]/g, "'").replace(/[“”]/g, '"'); // (the DOS character set has no curly quotes: the program's straight ones, captured)
   const lines = []; paras.forEach((t, i) => { if (i) lines.push(''); wrap(dosq(t)).forEach(l => lines.push(l)); }); btns.forEach(b => { b.label = dosq(b.label); });
-  const n = btns.length, bw = Math.max(8, ...btns.map(b => { const L = String(b.label).length; return (/\s/.test(b.label) ? L : L + 2) + 1; }));
+  const n = btns.length, bw = Math.max(8, ...btns.map(b => { if (b.cells) return b.cells; const L = String(b.label).length; return (/\s/.test(b.label) ? L : L + 2) + 1; })); // (cells: the length of the program's own label, "~" and spaces counted: "  ~Wait  ", "~Continue", 9)
   const L0 = plain ? 1 : 11, need = L0 + n * bw + 2 * (n + 1) + 1 + 4, cols = Math.max(Math.max(0, ...lines.map(l => l.length)) + 6, need), rows = lines.length + (plain ? 6 : 8);
   const w = 8 * cols, h = 14 * rows, pic = 13 + 14 * lines.length + 6, by = plain ? 28 + 14 * lines.length + 14 : pic + 23;
   const d = a.el('div', { class: 'dd dd-alert' + (plain ? ' plain' : ''), role: 'alertdialog', 'aria-modal': 'true', 'aria-label': paras[0] });
@@ -1808,7 +1812,7 @@ function alertDos(paras, btns, o) {
   const R = cols - 4, gap = Math.floor((R - L0 - n * bw) / (n + 1));
   // (the thick border: on the first button, the one the program gives the focus: Cancel in its questions, a lone OK (images 0165, 0190, the fuel alert; the
   // hyperspace alert, opened over the fleet list, left the focus there, image 0159))
-  btns.forEach((b, i) => d.append(dButton(b.label, 8 + 8 * (L0 + gap * (i + 1) + bw * i), by, 8 * bw + 8, 28, () => { done(); if (b.fn) b.fn(); }, { hot: /^Revert$/.test(b.label) ? 0 : -1, def: i === 0 }))); // (an underlined letter only where the program's label has one: Revert; " OK ", " Cancel " and Let 'em Die none)
+  btns.forEach((b, i) => d.append(dButton(b.label, 8 + 8 * (L0 + gap * (i + 1) + bw * i), by, 8 * bw + 8, 28, () => { done(); if (b.fn) b.fn(); }, { hot: b.hot != null ? b.hot : /^Revert$/.test(b.label) ? 0 : -1, def: i === 0 }))); // (an underlined letter only where the program's label has one: Revert; " OK ", " Cancel " and Let 'em Die none)
   const cb = [...d.querySelectorAll('.dd-btn')].find(x => /cancel/i.test(x.textContent)) || [...d.querySelectorAll('.dd-btn')].pop(); if (cb) cb.setAttribute('data-esc-close', '1');
   const bs = d.querySelectorAll('.dd-btn');
   const yi = btns.findIndex(b => b.fn), ni = btns.findIndex(b => !b.fn);
