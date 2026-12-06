@@ -23,8 +23,11 @@ D.about = function () {
     text: { '#2': 'Licensed to:', 100: W.licence().lines },
     pics: { 999: (x, w, h) => { x.fillStyle = '#fff'; x.fillRect(0, 0, w, h); if (img && img.width) x.drawImage(img, 1, 0); } },
     picLabel: { 999: 'Spaceward Ho! 2.0: credits' },
-    onKey: (e, dlg) => { if (e.key === 'Enter' || e.key === ' ') { dlg.close(); return true; } return false; },
-    closeOnClick: true,
+    // (BUTTONDLGPROC, 1108:0aa0, the About window's procedure (1090:00e8 opens it with picture 1000): its template has no buttons, so only Enter and Escape
+    // (IDOK, IDCANCEL) and the system menu's Close end it; a click on the picture, a plain static, does nothing. Closing on a click is the remake's own,
+    // a modern convenience)
+    onKey: (e, dlg) => { if (e.key === 'Enter' || e.key === 'Escape') { dlg.close(); return true; } return false; },
+    closeOnClick: !!(a.modern && a.modern()),
   });
 };
 
@@ -37,7 +40,7 @@ D.battleSpeed = function () {
   W.open(8, {
     label: 'Battle Speed',
     text: { '#0': 'Battle Speed:', '#2': 'Fast', '#3': 'Slow', 101: 'Fully Animated Battles', 1: 'OK' },
-    scroll: { 100: { min: O.min, max: O.max, pos: v } }, checks: { 101: full },
+    scroll: { 100: { min: O.min, max: O.max, pos: v, page: W.page00c5(O.min, O.max) } }, checks: { 101: full }, // (the program's bar is 4 to 60 (10a0:0444); the page its rule's on the remake's range)
     on: { 100: (n) => { v = n; }, 101: (on) => { full = on; }, 1: (_, dlg) => { P.battleSpeed = v; P.fullAnim = full; a.savePrefs(); dlg.close(); } },
   });
 };
@@ -67,9 +70,15 @@ D.fileOpen = function (o) {
   if (a.G) files.push({ name: nm(a.G.opts && a.G.opts.galaxy, a.G.year), go: () => true });
   else { let raw = null; try { raw = localStorage.getItem('ho5.save'); } catch (e) {} if (raw) { let g = null; try { g = root.HO.load(raw); } catch (e) {} if (g) files.push({ name: nm(g.opts && g.opts.galaxy, g.year), go: () => { const b = document.getElementById('tcont'); if (b) b.click(); return true; } }); } }
   for (const g of o.list || []) files.push({ name: nm(g.galaxy, g.year), go: () => { o.open(g); return true; } });
-  let sel = -1;
+  let sel = -1, shown = files;
+  // (FILEOPENDLGPROC's OK, read in the disassembly: a name with * or ? lists the files that match it (DlgDirList) and puts the pattern back in the field;
+  // any other name is parsed (OpenFile, OF_PARSE) and the window ends, its caller opening the file. The remake opens only a game it lists: another name beeps)
+  const glob = (p) => new RegExp('^' + p.toLowerCase().replace(/[.+^${}()|[\]\\]/g, '\\$&').replace(/\*/g, '.*').replace(/\?/g, '.') + '$');
+  const relist = (d, pat) => { const re = glob(pat); shown = files.filter(f => re.test(f.name)); sel = -1; const L = d.get('18'); if (L && L.w31) { L.w31.items(shown.map(f => f.name)); L.w31.set(-1); } const e = d.get('16'); if (e) { e.value = pat; e.select(); } };
   const openIt = (dlg) => {
-    const want = String(dlg.value(16) || '').trim().toLowerCase(), f = sel >= 0 ? files[sel] : files.find(x => x.name === want);
+    const want = String(dlg.value(16) || '').trim().toLowerCase();
+    if (/[*?]/.test(want)) { relist(dlg, String(dlg.value(16)).trim()); return; }
+    const f = sel >= 0 ? shown[sel] : files.find(x => x.name === want);
     if (!f) { if (a.beep) a.beep(); return; }
     dlg.close(); f.go();
   };
@@ -78,13 +87,14 @@ D.fileOpen = function (o) {
     text: { 15: 'File name of galaxy to open:', '#6': '&Directories', '#7': '&Files', '#8': 'Directory:', 17: a.tl ? a.tl('this browser') : 'this browser', 16: '*.HO!', 1: 'OK', 2: 'Cancel' },
     lists: { 18: { items: files.map(f => f.name), sel: -1, dbl: () => { if (sel >= 0) openIt(dlg); } }, 19: { items: [], sel: -1 } },
     on: {
-      18: (i, d) => { sel = i; const e = d.get('16'); if (e && files[i]) e.value = files[i].name; },
-      16: () => { sel = -1; },
+      18: (i, d) => { sel = i; const e = d.get('16'); if (e && shown[i]) { e.value = shown[i].name; const ok = d.get('1'); if (ok) ok.disabled = false; } },
+      // (EN_CHANGE: OK is dimmed while the field is empty, WM_GETTEXTLENGTH)
+      16: (v, d) => { sel = -1; const ok = d.get('1'); if (ok) ok.disabled = !String(v).length; },
       1: (_, d) => openIt(d), 2: (_, d) => d.close(),
     },
   });
   if (!dlg) return false;
-  const ed = dlg.get('16'); if (ed) { ed.focus(); ed.select(); }
+  const ed = dlg.get('16'); if (ed) { ed.maxLength = 80; ed.focus(); ed.select(); } // (EM_LIMITTEXT 80)
   return true;
 };
 // #32 STARTUP, on the title page (js/skins/dos/ui.js startupDos puts it in the title page's frame, as the DOS look's Startup window): HOCOLOR's 1002 (the DOS
@@ -172,10 +182,10 @@ W.newGame = function (f) {
   const green = () => (document.documentElement.classList.contains('w31-256') ? '#008200' : '#00aa55');
   function create() {
     const comp = field('computers'), n0 = comp && /^\d+$/.test(comp.value) ? +comp.value : 1;
-    const pics = {}, painters = {};
+    const pics = {}, painters = {}; let held = null;
     CG.forEach((G) => G.ids.forEach((id, i) => {
       painters[id] = (x, w, h) => {
-        const sel = field(G.sel), on = !!sel && sel.value === [...sel.options].map(o => o.value)[i], im = a.IMG['dos:i' + G.icons[i]];
+        const sel = field(G.sel), on = held === id || (!!sel && sel.value === [...sel.options].map(o => o.value)[i]), im = a.IMG['dos:i' + G.icons[i]]; // (held: green while pressed too, ODS_SELECTED, 1108:1815-1832)
         x.fillStyle = on ? green() : '#fff'; x.fillRect(0, 0, w, h);
         if (im && im.width) x.drawImage(im, Math.floor((w - 32) / 2), 3);
         x.fillStyle = '#000'; x.font = "11px 'MS Sans Serif', 'Microsoft Sans Serif', Arial, sans-serif"; x.textAlign = 'left'; x.textBaseline = 'alphabetic';
@@ -187,13 +197,15 @@ W.newGame = function (f) {
     const dlg = W.build(11, {
       title: 'Create New Galaxy', label: 'Create New Galaxy', baseX: 9.87, close: () => a.closeModal(),
       text: { 501: String(n0), '#19': 'Galaxy Density:', '#20': 'Galaxy Style:', '#21': 'Computer Intelligence:', '#22': 'Galaxy Size:', '#23': 'Number of Computer Players:', 2: 'Cancel', 1: 'Create' },
-      pics, scroll: { 500: { min: 0, max: 19, pos: n0 } },
+      pics, scroll: { 500: { min: 0, max: 19, pos: n0, page: W.page00c5(0, 19) } }, // (WM_HSCROLL, 1108:1bf4 -> 00c5)
       on: { 500: (n, d) => { if (comp) { comp.value = String(n); fire(comp); } const t = d.get('501'); if (t) t.textContent = String(n); }, 2: () => a.closeModal(), 1: () => put(entry()) },
     });
     CG.forEach((G) => G.ids.forEach((id, i) => {
       const c = dlg.get(String(id)); if (!c) return;
       c.tabIndex = 0; c.setAttribute('role', 'radio'); c.setAttribute('aria-label', tl(G.names[i])); c.style.cursor = 'pointer';
       const pick = () => { const sel = field(G.sel); if (!sel) return; sel.value = [...sel.options].map(o => o.value)[i]; fire(sel); G.ids.forEach((j) => { const cj = dlg.get(String(j)); if (cj) painters[j](cj.getContext('2d'), cj.width, cj.height); }); };
+      const hold = (v) => { held = v; painters[id](c.getContext('2d'), c.width, c.height); };
+      c.addEventListener('pointerdown', () => hold(id)); for (const ev of ['pointerup', 'pointerleave', 'pointercancel']) c.addEventListener(ev, () => { if (held === id) hold(null); });
       c.addEventListener('click', pick); c.addEventListener('keydown', (e) => { if (e.key === ' ' || e.key === 'Enter') { e.preventDefault(); e.stopPropagation(); pick(); } });
     }));
     return dlg;
@@ -206,6 +218,7 @@ W.newGame = function (f) {
       on: { 100: (v, d) => { const b = d.get('1'); if (b) b.disabled = !String(v).trim(); }, 2: () => a.closeModal(), 1: (_, d) => { const v = String(d.value(100) || '').trim(), pw = String(d.value(101) || ''); if (!v) return; askNewName(v, () => { if (nm) nm.value = v; put(register(v, pw)); }); } },
     });
     const ok = dlg.get('1'), info = dlg.get('102'); if (ok) ok.disabled = true; if (info) info.disabled = true;
+    [['100', 15], ['101', 8]].forEach(([k, n]) => { const e = dlg.get(k); if (e) e.maxLength = n; }); // (EM_LIMITTEXT: the name 15 letters, the password 8, 1108:214c-2175)
     setTimeout(() => { const e = dlg.get('100'); if (e) e.focus(); }, 0);
     return dlg;
   }
@@ -328,8 +341,10 @@ D.build = function (sid) {
     t1.textContent = '$' + nf(c.money) + (d.built === 0 && !d.free ? ' (D)' : ' (P)'); t2.textContent = (pr ? pr.pct : 0) + '% Done';
   };
   const repaint = () => { for (const id of [300, 301, 302, 303]) { const e = dlg.get(String(id)); if (e && e.w31) e.w31.repaint(); } lines(); };
-  const add = (i) => { const d = ds[i]; if (!d) return; const e = q.find(x => x.did === d.id); if (e) e.n++; else if (q.length < slots) q.push({ did: d.id, n: 1 }); else { if (a.beep) a.beep(); return; } repaint(); };
-  const take = (i) => { if (!q[i]) return; if (--q[i].n <= 0) q.splice(i, 1); const L = dlg.get('200'); if (L && L.w31) L.w31.set(-1); repaint(); };
+  // (10e8:16e4: a double-clicked type goes in the first empty place or onto its own; with no place for it the click, Sound 1000 (1100:03c9 with -1))
+  const add = (i) => { const d = ds[i]; if (!d) return; const e = q.find(x => x.did === d.id); if (e) e.n++; else if (q.length < slots) q.push({ did: d.id, n: 1 }); else { a.Sound.play(1000); return; } repaint(); };
+  // (10e8:17af: a queue cell takes one ship off, the rest moving up when it empties; an empty cell plays the click)
+  const take = (i) => { if (!q[i]) { a.Sound.play(1000); return; } if (--q[i].n <= 0) q.splice(i, 1); const L = dlg.get('200'); if (L && L.w31) L.w31.set(-1); repaint(); };
   const commit = () => {
     const cur = () => (s.queue || []).slice();
     for (let i = cur().length - 1; i >= 0; i--) { const w = q.find(x => x.did === cur()[i].did); let have = cur()[i].n; const want = w ? w.n : 0; while (have-- > want) H.unqueueShip(g, a.ME, sid, i); }
@@ -343,9 +358,9 @@ D.build = function (sid) {
   dlg = W.open(9, Object.assign({
     label: 'Shipbuilding queue at:',
     text: { '#0': 'Shipbuilding queue at:', 100: s.name, '#3': 'Available Types', 101: '', 102: '', '#7': 'In The Queue:', 2: 'Cancel', 1: 'OK' },
-    lists: { 200: { items: ds.map(d => SW.caption(d)), sel: -1, rowH: 54, draw: rowDraw } },
+    lists: { 200: { items: ds.map(d => SW.caption(d)), sel: -1, rowH: 54, draw: rowDraw, dbl: (i) => add(i), blurClear: true } }, // (a type is queued by a double click, LBN_DBLCLK; a single click only chooses it: 10e8:2136)
     pics, picLabel: { 300: 'Shipbuilding queue', 301: 'In The Queue: 1', 302: 'In The Queue: 2', 303: 'In The Queue: 3' },
-    on: { 200: (i) => add(i), 301: () => take(0), 302: () => take(1), 303: () => take(2), 2: (_, d) => d.close(), 1: (_, d) => { commit(); d.close(); } },
+    on: { 301: () => take(0), 302: () => take(1), 303: () => take(2), 2: (_, d) => d.close(), 1: (_, d) => { commit(); d.close(); } },
   }, BLD));
   if (!dlg) return false;
   for (const k of ['100', '101', '102']) { const e = dlg.get(k); if (e) e.setAttribute('translate', 'no'); } // (the star's name and the numbers)
@@ -385,7 +400,7 @@ D.newShip = function () {
     const ok = dlg.get('1'); if (ok) ok.disabled = !st.name.trim();
   };
   const scroll = {}, on = {};
-  KEYS.forEach((k, i) => { scroll[300 + i] = { min: 0, max: 0, pos: 0 }; on[300 + i] = (n) => { if (k === 'R' && st.type === 'satellite') return; st[k] = n; show(); }; });
+  KEYS.forEach((k, i) => { scroll[300 + i] = { min: 0, max: 0, pos: 0, page: W.pageHalf }; on[300 + i] = (n) => { if (k === 'R' && st.type === 'satellite') return; st[k] = n; show(); }; });
   on[100] = (v) => { st.name = String(v).slice(0, 15); const ok = dlg.get('1'); if (ok) ok.disabled = !st.name.trim(); };
   on[400] = (i) => { st.type = types[i] || types[0]; show(); };
   on[600] = (_, d) => { st.name = H.designName(g, p, st.type); const e = d.get('100'); if (e) e.value = st.name; show(); };
@@ -443,7 +458,9 @@ D.types = function (selId) {
     lists: { 600: { items: ds.map(d => SW.caption(d)), sel: i0, rowH: 54, draw: rowDraw } },
     pics: { 700: (x, w, h) => { x.fillStyle = '#fff'; x.fillRect(0, 0, w, h); x.drawImage(W.shipPic(cur, false), 0, 0); } },
     picLabel: { 700: 'List Ship Types' },
-    on: { 600: (i) => { cur = ds[i] || cur; show(); }, 400: () => scrap(), 500: (_, d) => { const keep = cur; d.close(); W.show('renameType', keep, () => D.types(keep.id)); }, 1: (_, d) => d.close() },
+    // (Rename: RENAMETYPEDLGPROC's window over this one, which stays (LISTSHIPTYPESDLGPROC's WM_COMMAND 500: DialogBox owned by it, then the list filled again
+    // on the same type; captured, win20-orig-vga16-nametype.png)
+    on: { 600: (i) => { cur = ds[i] || cur; show(); }, 400: () => scrap(), 500: (_, d) => { D.renameType(cur, () => { const L = d.get('600'); if (L && L.w31) { L.w31.items(ds.map(x => SW.caption(x))); L.w31.set(ds.indexOf(cur)); } show(); const b = d.get('500'); if (b) b.focus(); }, d); }, 1: (_, d) => d.close() },
   }, SHT));
   if (!dlg) return false;
   show();
@@ -452,19 +469,31 @@ D.types = function (selId) {
 // #20 NAMETYPE, the List Ship Types window's Rename: RENAMETYPEDLGPROC. Captured (win20-orig-vga16-nametype.png; the System font's units): "Type your new ship name or
 // click on "Name It" for a suggestion:", the field (100: empty, at most 15 letters, EM_LIMITTEXT 15), Name It (101), Cancel, OK (dimmed while the field is empty).
 // Back to List Ship Types after (back()).
-D.renameType = function (d, back) {
+D.renameType = function (d, back, under) {
   const a = root.HOAPI, H = root.HO, g = a.G; if (!g || !d) return false;
-  let v = '';
-  const dlg = W.open(20, {
+  let v = '', dlg = null, cover = null;
+  // (with under, List Ship Types' dialog: built in it, as Show Skills in Compare Players, the list behind it covered (its owner takes no clicks while it is open))
+  const end = () => { if (under) { if (dlg) dlg.el.remove(); if (cover) cover.remove(); } else a.closeModal(); if (back) back(); };
+  const o = {
     label: 'Rename', parent: 31, // (placed in List Ship Types' client: captured at 72, 93, win20-orig-vga16-nametype.png)
     text: { '#0': 'Type your new ship name or click on "Name It" for a suggestion:', 100: '', 101: 'Name It', 2: 'Cancel', 1: 'OK' },
     on: {
       100: (x, dl) => { v = String(x); const ok = dl.get('1'); if (ok) ok.disabled = !v.trim(); },
       101: (_, dl) => { v = H.designName(g, a.me(), d.type); const e = dl.get('100'); if (e) e.value = v; const ok = dl.get('1'); if (ok) ok.disabled = false; },
-      2: () => { a.closeModal(); if (back) back(); },
-      1: () => { const n = v.trim(); if (!n) return; d.name = n.slice(0, 15); a.save(); a.renderPanel(); a.closeModal(); if (back) back(); },
+      2: () => end(),
+      1: () => { const n = v.trim(); if (!n) return; d.name = n.slice(0, 15); a.save(); a.renderPanel(); end(); },
     },
-  });
+  };
+  if (under) {
+    o.close = end;
+    o.onKey = (e) => { e.stopPropagation(); if (e.key === 'Escape') { end(); return true; } return false; }; // (its keys stay in it: the list's Return is its own OK)
+    dlg = W.build(20, o); if (!dlg) return false;
+    const p = W.place(20, 31), q = W.place(31);
+    cover = a.el('div', { class: 'w31cover', 'aria-hidden': 'true' }); Object.assign(cover.style, { position: 'absolute', inset: '0', zIndex: '1' });
+    Object.assign(dlg.el.style, { position: 'absolute', left: `calc(${p[0] - q[0]} * var(--wu))`, top: `calc(${p[1] - q[1]} * var(--wu))`, zIndex: '2' });
+    dlg.el.setAttribute('role', 'dialog'); dlg.el.setAttribute('aria-modal', 'true'); dlg.el.setAttribute('aria-label', 'Rename');
+    under.el.append(cover, dlg.el);
+  } else dlg = W.open(20, o);
   if (!dlg) return false;
   const ok = dlg.get('1'); if (ok) ok.disabled = true;
   const ed = dlg.get('100'); if (ed) { ed.maxLength = 15; setTimeout(() => ed.focus(), 0); }
@@ -476,7 +505,11 @@ D.renameType = function (d, back) {
 // "· Shift-Click selects an entire pile" (static #1), the black frame (100) holding the piles of the star's fleets of the chosen fleet's type: one a row, 45 apart,
 // the number right-aligned at 35 (the bold System font) and the small picture at 16, 1 in; Group All, Divide All, Cancel, OK. THE REMAKE'S (not captured): a
 // pile is moved by dragging or, for touch, a tap on a pile and a tap on another (or on the empty part of the frame for a new pile), one ship, the whole pile with
-// Shift; more than four piles go on in columns 136 apart; OK applies it as the DOS look's window.
+// Shift; OK applies it as the DOS look's window. READ 3 Dec 2026 (ORGFLEETSDLGPROC: INITDIALOG 10e8:2a2c, WM_LBUTTONDOWN 2b87, WM_COMMAND 2d36):
+// twelve places for piles (a count each, 0x62ae), 4 a column, 45 apart, the columns 135 apart, a place being 4 x ((x - 1) / 135) + (y - 1) / 45 in the
+// frame; the star's fleets of the type fill places 0-10 in order and any more all go into place 11; a press on an empty place or outside them plays
+// the click, a drop on any place (an empty one too) moves one ship there or, with Shift, the pile, a drop outside them nothing; Group All puts all in
+// place 0, Divide All gives places 0-10 each max(1, total / 12) while ships are left and place 11 the rest.
 const ORG = { baseX: 8.11, baseY: 16.74, floor: true };
 D.group = function (sid) {
   const a = root.HOAPI, H = root.HO, g = a.G; if (!g) return false;
@@ -484,21 +517,24 @@ D.group = function (sid) {
   if (!f0 || f0.star !== sid || Object.keys(f0.ships).length !== 1) return false;
   const did = +Object.keys(f0.ships)[0], d = H.getDesign(g, a.ME, did);
   const fleets = g.fleets.filter(f => f.owner === a.ME && f.star === sid && f.to == null && Object.keys(f.ships).length === 1 && +Object.keys(f.ships)[0] === did);
-  const piles = fleets.map(f => ({ f, n: f.ships[did] })); let sel = null, dlg = null;
-  const shown = () => piles.map((p, i) => i).filter(i => piles[i].n || piles[i].f);
-  const at = (x, y) => { const k = Math.floor((y - 1) / 45) + 4 * Math.floor((x - 1) / 136), l = shown(); return k < l.length ? l[k] : -1; };
+  // (piles 0-11 are the places; a fleet past the eleventh is a pile of its own with n 0, its ships counted in place 11, so OK can take them from it)
+  const piles = Array.from({ length: 12 }, () => ({ f: null, n: 0 })); let sel = null, dlg = null;
+  fleets.forEach((f, k) => { if (k < 11) piles[k] = { f, n: f.ships[did] }; else { if (!piles[11].f) piles[11].f = f; else piles.push({ f, n: 0 }); piles[11].n += f.ships[did]; } });
+  const shown = () => piles.slice(0, 12).map((p, i) => i).filter(i => piles[i].n);
+  const at = (x, y) => { if (x < 1 || y < 1) return -1; const r = Math.floor((y - 1) / 45), c = Math.floor((x - 1) / 135), k = r + 4 * c; return r < 4 && k < 12 ? k : -1; };
+  const click = () => { if (a.Sound) a.Sound.play(1000); };
   const paint = () => { const c = dlg && dlg.get('100'); if (c && c.w31) c.w31.repaint(); };
   const draw = (x, w, h) => {
     x.fillStyle = '#fff'; x.fillRect(0, 0, w, h); x.strokeStyle = '#000'; x.lineWidth = 1; x.strokeRect(0.5, 0.5, w - 1, h - 1);
     const pic = W.shipPic(d, true);
-    if (dlg && dlg.el && shown().length > 4 && a.markInferred) a.markInferred(dlg.el, 'win31-organize-5-piles'); // (past four piles: the remake's own columns, never captured: the "i")
-    shown().forEach((i, k) => {
-      const px = 1 + 136 * Math.floor(k / 4), py = 1 + 45 * (k % 4), p = piles[i];
+    if (dlg && dlg.el && shown().some(i => i > 3) && a.markInferred) a.markInferred(dlg.el, 'win31-organize-5-piles'); // (a pile past the first column: read in the code, never captured: the "i")
+    shown().forEach((i) => {
+      const px = 1 + 135 * Math.floor(i / 4), py = 1 + 45 * (i % 4), p = piles[i];
       if (p.n) { x.drawImage(pic, px + 16, py); x.fillStyle = '#000'; x.font = "13px 'Win31 System', " + SANS; x.textAlign = 'right'; /* (the System font, bold already: Jake's win20-jake2-vga16-shot0016) */ x.textBaseline = 'alphabetic'; x.fillText(String(p.n), px + 16, py + 37); }
       if (sel && sel.pile === i) { x.save(); x.setLineDash([1, 1]); x.strokeRect(px + 0.5, py + 0.5, 135, 43); x.restore(); }
     });
   };
-  const moveTo = (i) => { if (!sel) return; const from = piles[sel.pile], n = sel.all ? from.n : 1; if (i === -1) { piles.push({ f: null, n: 0 }); i = piles.length - 1; } if (i !== sel.pile) { from.n -= n; piles[i].n += n; } sel = null; paint(); };
+  const moveTo = (i) => { if (!sel) return; const from = piles[sel.pile], n = sel.all ? from.n : 1; if (i >= 0 && i !== sel.pile) { from.n -= n; piles[i].n += n; } sel = null; paint(); };
   const apply = (dl) => {
     const temps = [];
     for (const p of piles) if (p.f && p.n < p.f.ships[did]) { if (p.n === 0) temps.push(p.f); else { const t = H.splitFleet(g, p.f, { [did]: p.f.ships[did] - p.n }); if (t) temps.push(t); } }
@@ -514,17 +550,18 @@ D.group = function (sid) {
     pics: { 100: draw }, picLabel: { 100: 'Piles' },
     on: {
       101: () => { const t = total(); piles.forEach((p, i) => { p.n = i ? 0 : t; }); sel = null; paint(); },
-      102: () => { const t = total(); piles.forEach(p => { p.n = 0; }); for (let k = 0; k < t; k++) { if (k < piles.length) piles[k].n = 1; else piles.push({ f: null, n: 1 }); } sel = null; paint(); },
+      102: () => { let t = total(); const per = Math.max(1, Math.trunc(t / 12)); piles.forEach(p => { p.n = 0; }); for (let k = 0; k < 11; k++) { piles[k].n = Math.min(per, t); t -= piles[k].n; } piles[11].n = Math.max(0, t); sel = null; paint(); },
       2: (_, dl) => dl.close(), 1: (_, dl) => apply(dl),
     },
   }, ORG));
   if (!dlg) return false;
+  paint(); // (the first draw came before dlg was set: the "i" with it)
   const c = dlg.get('100');
   if (c) {
     c.style.cursor = 'pointer'; c.style.touchAction = 'none'; c.tabIndex = 0;
     const pt = (e) => { const r = c.getBoundingClientRect(); return [(e.clientX - r.left) * c.width / r.width, (e.clientY - r.top) * c.height / r.height]; };
     let down = null;
-    c.addEventListener('pointerdown', (e) => { const i = at(...pt(e)); down = { i, moved: false }; if (sel && sel.pile !== i) return; if (i >= 0 && piles[i].n) { sel = { pile: i, all: e.shiftKey }; paint(); } });
+    c.addEventListener('pointerdown', (e) => { const i = at(...pt(e)); down = { i, moved: false }; if (sel && sel.pile !== i) return; if (i >= 0 && piles[i].n) { sel = { pile: i, all: e.shiftKey }; paint(); } else if (!sel) click(); });
     c.addEventListener('pointermove', (e) => { if (down && e.buttons) down.moved = true; });
     c.addEventListener('pointerup', (e) => { const i = at(...pt(e)); const dn = down; down = null; if (!sel) return; if (i === sel.pile && !(dn && dn.i !== i)) return; moveTo(i); });
   }
@@ -556,7 +593,7 @@ D.autoPlay = function () {
     label: 'Auto Play',
     text: { '#0': 'Auto Play:', 100: 'Have computer play for me.', 101: 'Just mark me done every turn.', 102: "I'll play my own turns, thank you.",
       '#4': 'Under auto play, event messages should disappear after:', 201: String(secs), '#6': 'Seconds', 1: 'OK' },
-    scroll: { 200: { min: 0, max: 15, pos: secs } }, on,
+    scroll: { 200: { min: 0, max: 15, pos: secs, page: W.page00c5(0, 15) } }, on, // (WM_HSCROLL, 10a0:01ab -> 1108:00c5)
   });
   if (!dlg) return false;
   radios(dlg); const r = dlg.get('102'); if (r) r.focus();
@@ -571,7 +608,7 @@ D.pollSpeed = function () {
   W.open(26, {
     label: 'Polling Time',
     text: { '#0': 'Polling Time:', '#2': 'Fast', '#3': 'Slow', 101: String(v), '#5': 'Seconds', '#6': 'A fast polling time will let you know about turn updates more quickly but may slow down the computer.', 1: 'OK' },
-    scroll: { 100: { min: 1, max: 30, pos: v } },
+    scroll: { 100: { min: 1, max: 30, pos: v, page: W.page00c5(1, 30) } }, // (WM_HSCROLL, 10a0:0393 -> 1108:00c5)
     on: { 100: (n, d) => { v = n; const t = d.get('101'); if (t) t.textContent = String(n); }, 1: (_, d) => { P.poll = v; a.savePrefs(); d.close(); } },
   });
 };
@@ -605,7 +642,8 @@ W.alert = function (paras, btns, o) {
   // (the resource's "&OK", "&Cancel", "&Yes", "&No": the first letter is the access letter, captured under the wait alert's Wait and Continue)
   [201, 202, 203].forEach((id, i) => { rects[id] = [xr - i * step, H0 - 68, bw, 28]; const b = order[k - 1 - i]; text0[id] = b ? '&' + String(b.label).replace(/&/g, '&&') : ''; if (b) on[id] = () => { done(); if (b.fn) b.fn(); }; });
   const img = a.IMG['dos:d3520'];
-  const dlg = W.build(4, { label: paras[0], client: [CW, CH], rects, text: text0, on, close: done,
+  // (plainLetters: ALERTPICDLGPROC's WM_INITDIALOG gives its three buttons SUBCLASSALERTBTN, as ALERTBOXDLGPROC does: a plain W presses Wait)
+  const dlg = W.build(4, { label: paras[0], client: [CW, CH], rects, text: text0, on, close: done, plainLetters: true,
     pics: { 999: (x, w, h) => { x.fillStyle = '#fff'; x.fillRect(0, 0, w, h); if (img && img.width) x.drawImage(img, 0, 0); } } });
   if (!dlg) return null;
   [201, 202, 203].forEach((id, i) => { const e = dlg.get(String(id)); if (e && i >= k) e.style.display = 'none'; });
@@ -838,7 +876,7 @@ D.skills = function (under, done) {
 // hands it to the skin, T.nameStarLayout). From the template (the System font's units, as the window is not one the program sizes; NOT CAPTURED: reaching it needs a
 // won game): the words (static #0, wrapped: the sentence, the rule and the hint, as the DOS program's NameStarBox has them), picture 3500 (the DOS skin's d3500,
 // 74 x 74, the size of control 999's black frame) in it, "New Star Name:", the field (100, at most 7 letters), OK; no Cancel (OK with the field blank names no
-// star). A taken name brings the program's alert (the DOS look's alert box).
+// star). A taken name brings the program's alert (the DOS look's alert box), 3340 with the name (1070:1f92-1fb5).
 W.nameStar = function (f, o) {
   const a = root.HOAPI, T = root.HOTHEME, NS = o.NS, img = a.IMG['dos:d3500'];
   const decline = f.querySelector('button[type=button]');
@@ -855,6 +893,12 @@ W.nameStar = function (f, o) {
   if (!dlg) return false;
   const ed = dlg.get('100');
   if (ed) { o.inp.className = ed.className; o.inp.style.cssText = ed.style.cssText; o.inp.dataset.w31 = '100'; o.inp.maxLength = NS.max || 7; o.inp.setAttribute('spellcheck', 'false'); ed.replaceWith(o.inp); }
+  // (OK is dimmed on opening and while the field holds 1 to 3 letters, the program's WM_INITDIALOG and EN_CHANGE (1070:1d03, 1df8-1e2a): blank (no star) or 4 and up
+  // let it go; Enter with 1 to 3 letters does nothing. Enter on the blank field as the window opens declines, as before: whether Windows sent IDOK to a dimmed default
+  // button there was not read)
+  const okB = dlg.get('1'), short = () => { const n = o.inp.value.length; return n > 0 && n <= 3; };
+  if (okB) { okB.disabled = true; o.inp.addEventListener('input', () => { okB.disabled = short(); }); }
+  f.addEventListener('submit', (e) => { if (short()) { e.preventDefault(); e.stopImmediatePropagation(); } }, true); // (blank: the decline above)
   o.err.style.display = 'none';
   f.innerHTML = ''; f.className = 'w31-namestar'; f.append(dlg.el, o.err);
   setTimeout(() => W.placeAt(dlg, [32, 74]), 0); // (the frame's corner at 32, 74 in the 640 x 480 screen, as captured)
@@ -871,6 +915,9 @@ D.sendMsg = function () {
   const a = root.HOAPI, H = root.HO, g = a.G, ME = a.ME, C = g && H.rules(g).cannedChat; if (!C || !W.templates || !W.templates[30]) return false;
   const tos = C.to(g, ME), ok = tos.filter(o => !o[2]);
   if (!ok.length) { a.toast(H.say(g, H.DATA.alerts[6] || 'There is no one else to send something to.')); return true; }
+  // (ten sent this turn: the program says so instead of opening the window, its WM_INITDIALOG (1070:1434-1467, string 160, then EndDialog))
+  const L = H.rules(g).chatLimit, lim = typeof L === 'function' ? L(g) : L;
+  if (lim && (a.me().chatThisTurn || 0) >= lim) { a.chatLimitToast(); return true; }
   const PR = ['Send Message To Who?', 'Saying What?', 'About What?', 'Which One?'];
   const hat = (q) => 'dos:i' + (q.id === ME ? (q.female ? 1500 : 1000) : (q.female ? 2500 : 2000) + ((q.face || 0) % 20));
   const pl = (id) => g.players[+id];
@@ -891,11 +938,24 @@ D.sendMsg = function () {
     if (step === 0) return tos.map(o => ({ id: String(o[0]), name: o[1], icon: pl(o[0]) ? hat(pl(o[0])) : null, off: !!o[2] }));
     if (step === 1) return C.actions.map((x, i) => ({ id: i, i, name: x.label, icon: 'dos:i' + (3000 + i) }));
     if (step === 2) return C.actions[ch[1].i].parts[0][2].map((o, i) => ({ id: i, i, name: o[0], icon: 'dos:i' + (3010 + i), kind: o[1] }));
-    const kind = ch[2].kind; return C.list(g, ME, kind, a.UI.sel).map(o => ({ id: String(o[0]), name: o[1], icon: kind === 'players' && pl(o[0]) ? hat(pl(o[0])) : null, off: !!o[2] }));
+    // (a star's cell draws the star's picture as the map shows it, the star record's picture word (1070:1051, 10e1, 1181; drawn by 1100:0642): captured,
+    // win20-orig-vga16-sendmsg-which.png)
+    const kind = ch[2].kind, look = (id) => { const b = ((a.starLook && a.starLook(+id)) || {}).base; return typeof b === 'string' && /^dos:i\d+$/.test(b) ? b : null; };
+    // (I Own's stars in the colony slots' order, newest first (the slots' star word, 1070:0fff-107d; js/rules-dos.js colOrder), not the star numbers')
+    const rows = kind === 'owned' ? owned().slice(0, 20).map(s => [s.id, s.name]) : C.list(g, ME, kind, a.UI.sel);
+    return rows.map(o => ({ id: String(o[0]), name: o[1], icon: kind === 'players' ? (pl(o[0]) ? hat(pl(o[0])) : null) : look(o[0]), off: !!o[2] }));
   };
+  const owned = () => { const p = a.me(), o = (p.colOrder || []).map(id => g.stars[id]).filter(s => s && s.owner === ME); return o.concat(H.colonies(g, ME).filter(s => !o.includes(s))); };
+  // The program's bug, kept: with more than 20 colonies its I Own list (1070:1083-1108) looks past the 20th for the selected star and writes that one cell past the
+  // list's end, which is the chosen list's first cell (0x4fa0 + 20 x 24 = 0x5180): the "To" cell then shows the star's picture and name. Only the drawing: what is
+  // sent is kept elsewhere (0x4f92), so the message still goes to the player chosen.
+  const spill = () => { if (step !== 3 || !ch[2] || ch[2].kind !== 'owned' || !ch[0]) return; const o = owned(); if (o.length <= 20) return;
+    const s = o.slice(20).find(x => x.id === a.UI.sel); if (!s) return; const look = ((a.starLook && a.starLook(s.id)) || {}).base;
+    ch[0] = Object.assign({}, ch[0], { name: s.name, icon: typeof look === 'string' && /^dos:i\d+$/.test(look) ? look : null }); };
   let dlg;
   const refresh = () => {
     right = step > 3 ? [] : choices().slice(0, 20);
+    spill();
     const q = dlg.get('100'); if (q) q.textContent = step > 3 ? '' : a.tl(PR[step]);
     for (let k = 0; k < 4; k++) { const e = dlg.get(String(200 + k)); if (e) { e.w31.repaint(); e.style.cursor = ch[k] ? 'pointer' : 'default'; e.tabIndex = ch[k] ? 0 : -1; } }
     for (let i = 0; i < 20; i++) { const e = dlg.get(String(300 + i)); if (e) { e.w31.repaint(); const c = right[i]; e.style.cursor = c && !c.off ? 'pointer' : 'default'; e.tabIndex = c && !c.off ? 0 : -1; e.setAttribute('aria-label', c ? c.name : ''); e.style.display = c ? '' : 'none'; } }
@@ -913,6 +973,9 @@ D.sendMsg = function () {
   // (the template's left black frame shares id 100 with the question: put it where it was measured)
   dlg.el.querySelectorAll('[data-w31="100"]').forEach((e) => { if (!e.classList.contains('w31s')) Object.assign(e.style, { left: 'calc(103 * var(--wu))', top: 'calc(41 * var(--wu))', width: 'calc(80 * var(--wu))', height: 'calc(211 * var(--wu))' }); });
   dlg.el.querySelectorAll('canvas.w31pic').forEach((e) => { e.addEventListener('focus', () => { e.style.outline = 'calc(1 * var(--wu)) dotted #000'; e.style.outlineOffset = 'calc(-1 * var(--wu))'; }); e.addEventListener('blur', () => { e.style.outline = ''; }); });
+  // (a cell with something in it is inverted while it is held down, WM_DRAWITEM's ODS_SELECTED: InvertRect, 1070:178c-17a2, 1828-1839)
+  dlg.el.querySelectorAll('canvas.w31pic').forEach((e) => { const k = +e.dataset.w31, has = () => (k >= 300 ? right[k - 300] : ch[k - 200]), up = () => { e.style.filter = ''; };
+    e.style.background = '#fff'; e.addEventListener('pointerdown', () => { if (has()) e.style.filter = 'invert(1)'; }); e.addEventListener('pointerleave', up); e.addEventListener('pointerup', up); e.addEventListener('pointercancel', up); });
   const q = dlg.get('100'); if (q) q.setAttribute('translate', 'no');
   refresh();
   return true;

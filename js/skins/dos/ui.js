@@ -135,6 +135,8 @@ window.HOTHEME = {
   // The Windows program marks a star with ONE such icon at its top right however many of your fleets are there (Jake's win20-jake-vga16-shot0004: three fleets,
   // one mark; win20-jake2-vga16-shot0014: four, one), its drawing (6 x 6 of the 16 x 16 picture) at the star picture's top right (below). One fleet is dragged from it: the one chosen in the fleet list when it is here, else the first, as in the
   // program (you choose the fleet, then drag from the star). The DOS look keeps a mark a fleet.
+  // (the Windows look: letters pick a star, as the Windows program's main window does; winKeys below)
+  get lettersPickStars() { return frameOn() && winOn(); },
   get markerAt() {
     if (!winOn()) return undefined;
     return (f, o) => {
@@ -343,7 +345,8 @@ window.HOTHEME = {
     return !!alertDos([typeof text === 'string' ? text : (text.textContent || '')], winOn() ? [{ label: 'OK', def: true, fn: yes }, { label: 'Cancel' }] : [{ label: 'Cancel' }, { label: 'OK', fn: yes }]); // (DOS: Cancel first, as in its captured questions)
   },
   plainAlert(text) { return frameOn() && !winOn() ? !!alertDos([text], [{ label: 'OK', def: true }], { plain: true }) : false; }, // (the box without the mascot: MsgBox)
-  window(name) { if (name === 'saved' && winOn() && window.HOWIN31 && window.HOWIN31.show('fileOpen', arguments[1])) return true; // (the Windows program's File Open window, template 12)
+  window(name) { if (name === 'fixspending' && window.HOAPI.G) { fixStepDos(); return true; } // (Fix Spending in the report bubble: fixStepDos below)
+    if (name === 'saved' && winOn() && window.HOWIN31 && window.HOWIN31.show('fileOpen', arguments[1])) return true; // (the Windows program's File Open window, template 12)
     if (winOn() && window.HOAPI.G && window.HOWIN31 && W31WIN[name] && window.HOWIN31.show(W31WIN[name], arguments[1])) return true; // (the Windows program's own windows: js/skins/dos/win31/dialogs.js)
     if (!frameOn() || !window.HOAPI.G) return false; if (name === 'autoplay') return autoPlayDos(); if (name === 'fleets') return fleetsDos(); if (name === 'types') return shipTypesDos(arguments[1]); if (name === 'build') return buildDos(arguments[1]); if (name === 'stars') return starsDos(); if (name === 'compare') return compareDos(); if (name === 'reports') return reportsDos(); if (name === 'group') return organizeDos(arguments[1]); if (name === 'chat') return chatDos(); return false; },
   newGame(f) { createGalaxyDos(f); },
@@ -561,6 +564,34 @@ function dosKeys() {
     for (const m in M) for (const it of M[m]) if (it[5] === k) { if (typeof it[1] !== 'function' || (it[2] && !it[2]()) || (it[4] && it[4]())) return; e.preventDefault(); it[1](); return; }
   });
 }
+// The Windows program's main window keys (WNDPROC 10e0:02fd, its WM_CHAR at 10e0:0435; read 3 Dec 2026): a letter picks a star by the first letters
+// of its name (FUN_1080_0364: what was typed with no pause of a second (60 of GetTickCount / 16), six letters at most and the click past them, matched
+// without case, the selected star first and then from the first star; no match, nothing); Tab the next of your fleets at the star (FUN_1080_0831).
+// So plain T picks a star there; Ctrl+T ends the turn (lettersPickStars). Enter steps the report bubble (the remake's card takes Enter). The DOS
+// program's keys are not read: the DOS look keeps the remake's.
+const typedW = { s: '', t: 0 };
+function winKeys() {
+  document.addEventListener('keydown', (e) => {
+    const a = window.HOAPI, g = a && a.G;
+    if (!frameOn() || !winOn() || !g || a.UI.modal || document.querySelector('.scrim') || e.metaKey || e.ctrlKey || e.altKey || /^(INPUT|SELECT|TEXTAREA)$/.test(e.target.tagName)) return;
+    if (document.querySelector('#menubar .dropdown.open')) return;
+    if (e.key === 'Tab') {
+      const s = a.UI.sel != null && g.stars[a.UI.sel]; if (!s) return;
+      e.preventDefault(); e.stopImmediatePropagation();
+      const fs = a.fleetOrder(g.fleets.filter(f => f.owner === a.ME && f.star === s.id && f.to == null)); if (!fs.length) return;
+      const i = fs.findIndex(f => f.id === a.UI.selFleet); a.UI.selFleet = fs[(i + 1) % fs.length].id; a.renderPanel(); a.draw(); return;
+    }
+    if (!/^[A-Za-z]$/.test(e.key)) return;
+    e.preventDefault(); e.stopImmediatePropagation();
+    const now = Date.now(); if (now - typedW.t > 960) typedW.s = '';
+    if (typedW.s.length >= 6) { if (a.Sound) a.Sound.play(1000); return; }
+    typedW.s += e.key.toLowerCase(); typedW.t = now;
+    const hit = (x) => x && x.name.toLowerCase().startsWith(typedW.s), cur = a.UI.sel != null ? g.stars[a.UI.sel] : null;
+    const st = hit(cur) ? cur : g.stars.find(hit);
+    if (st && st !== cur) { a.UI.sel = st.id; a.UI.selFleet = null; a.renderPanel(); a.draw(); }
+  }, true);
+}
+winKeys();
 // F10, the program's boss key (FUN_9000_7450, which its event loop FUN_2000_fd17 calls on the key code 0x10c4, at any time, over any window): the screen goes to
 // text mode and shows a DOS prompt, "C:\>" in grey at its top left, until a key is pressed, then the program sets its graphics mode again and redraws its screen
 // (captured over the licence window: v20dos-orig-bosskey.png). Here a black page with the prompt in the VGA text mode's own 9 x 16 font (IBM VGA 9x16, int10h.org, CC BY-SA 4.0); a key or a click brings the page back.
@@ -689,7 +720,9 @@ function battleDos(b, k) {
   let stop = false, skip = false, done = false, btn, d, S1 = U;
   const onBtn = () => { if (done) a.closeModal(); else skip = true; };
   if (win) {
-    const dlg = window.HOWIN31.open(7, { label: 'Summary of battle', client: [446, 358], at: [32, 19], text: { 2: 'Skip' }, on: { 2: onBtn }, close: () => a.closeModal() }); // (its frame at 32, 19: the template's x, y from the screen's corner, not the main window's: captured, shots 13-60)
+    const dlg = window.HOWIN31.open(7, { label: 'Summary of battle', client: [446, 358], at: [32, 19], text: { 2: 'Skip' }, on: { 2: onBtn }, close: () => a.closeModal(),
+      // (Escape is the dialog's Cancel, id 2, as the button: BATTLEDLGPROC's WM_COMMAND 2 sets the skip flag (0x34e8) while the shots are fired; the close box's SC_CLOSE sends the same)
+      onKey: (e) => { if (e.key !== 'Escape') return false; e.stopPropagation(); onBtn(); return true; } }); // (its frame at 32, 19: the template's x, y from the screen's corner, not the main window's: captured, shots 13-60)
     d = dlg.el; btn = dlg.get('2'); S1 = parseFloat(getComputedStyle(d).getPropertyValue('--wu')) || U;
     Object.assign(c.style, { background: '#000', position: 'absolute', left: '0', top: '0', width: 'calc(446 * var(--wu))', height: 'calc(358 * var(--wu))' }); Hh = 358;
     d.querySelector('.w31client').prepend(c);
@@ -1078,11 +1111,16 @@ function spread(vals, i, nv) {
   if (!others.length) out[i] = 1000;
   return out;
 }
-function dragBars(q, x0, y0, getVals, kind, set, fromPix, geo) {
+function dragBars(q, x0, y0, getVals, kind, set, fromPix, geo, o) {
   q.c.style.touchAction = 'none';
   q.c.addEventListener('pointerdown', (ev) => {
-    const i = vbarHit(x0, y0, getVals().length, q.at(ev), geo); if (i < 0) return;
-    ev.preventDefault(); if (getVals()[i] < 0) { window.HOAPI.beep(); return; }
+    // (FUN_1010_04a7, read 3 Dec 2026: the column is (x - (x0 + 4)) / 27 held to the first and last bar, so a press beside the bars takes the
+    // nearest; a bar that cannot be set (-1) plays the click, 1000 (FUN_1100_03c9 with -1). TECHWNDDLGPROC's WM_LBUTTONDOWN plays the click for
+    // a press left of x0 or above y0 (o.outsideClick). A later version's sixth bar (geo) keeps its own hit test.)
+    const pt = q.at(ev), n = getVals().length, click = () => { const a = window.HOAPI; if (a.Sound) a.Sound.play(1000); };
+    if (!geo && (pt.h < x0 || pt.v < y0)) { if (o && o.outsideClick) { ev.preventDefault(); click(); } return; }
+    const i = geo ? vbarHit(x0, y0, n, pt, geo) : Math.max(0, Math.min(n - 1, Math.floor((pt.h - x0 - 4) / 27))); if (i < 0) return;
+    ev.preventDefault(); if (getVals()[i] < 0) { click(); return; }
     const start = getVals();
     const move = (e) => { const pt = q.at(e), px = Math.max(0, Math.min(50, y0 + 50 - pt.v)); set(spread(start, i, kind === 2 ? fromPix(px) : px * 1000 / 50), false); };
     const up = (e) => { window.removeEventListener('pointermove', move); window.removeEventListener('pointerup', up); move(e); set(null, true); };
@@ -1208,7 +1246,7 @@ function techBoxDos() {
     vbars(q, 80, y0, vals(), 2, names, toPix, [techc()], rad ? { b: 14, g: 8 } : null);
   };
   draw();
-  dragBars(q, 80, y0, vals, 2, (v, end) => { if (v) { keys.forEach((k, i) => { p.talloc[k] = v[i] / 1000; }); draw(); } if (end) { a.save(); a.renderPanel(); } }, fromPix, rad ? { b: 14, g: 8 } : null);
+  dragBars(q, 80, y0, vals, 2, (v, end) => { if (v) { keys.forEach((k, i) => { p.talloc[k] = v[i] / 1000; }); draw(); } if (end) { a.save(); a.renderPanel(); } }, fromPix, rad ? { b: 14, g: 8 } : null, { outsideClick: true });
   return q.c;
 }
 function rosterDos() {
@@ -1324,6 +1362,25 @@ function frameSetup(de) {
   loadFonts(); hotMenus(); dosKeys(); bossKey(); condenseCaps();
 }
 
+// ======== Fix Spending in the report bubble (WINHO.EXE: the main window's WM_CHAR Enter (10e0:0467) steps the reports (10c0:116b), then, while the step's
+// colony index 0x208e is in range, FUN_1010_1ce7: the next colony's bars put right and its line; the bubble (10c0:0eca) shows that line, "--more--" while
+// colonies are left; a click on the bubble does the same (1080:0000)). The DOS program is the same code. One step at a time, as the Mac 1.2 skin's fixStep
+// (js/skins/mac12/ui.js); the picture is the report picture 3110, as Mac 2.0.1's FixNextSpendingBar draws (the Windows program's id was not read). ========
+const FIXD = { cur: null };
+function fixStepDos() {
+  const a = window.HOAPI, g = a.G, H = window.HO, FS = H.rules(g).fixSpending; if (!FS) return;
+  const r = FS.next(g, a.me(), FIXD.cur == null ? -1 : FIXD.cur);
+  FIXD.cur = r.cur; a.renderPanel(); a.save();
+  const box = document.querySelector('#msg');
+  if (r.text == null || !box) { FIXD.cur = null; a.renderMsg(); return; }
+  const im = a.IMG['dos:i3110'], slots = 2 + H.colonies(g, a.ME).length, more = FIXD.cur < slots - 1, el = a.el;
+  const L = (g.opts && g.opts.lang) || 'en', word = (H.rules(g).bubbleMore || {})[L] || (H.rules(g).bubbleMore || {}).en || '';
+  box.innerHTML = '';
+  const card = el('div', { class: 'card', tabindex: 0, role: 'button', onclick: fixStepDos, onkeydown: (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); fixStepDos(); } } },
+    im ? el('img', { src: im.src, alt: '', class: 'micon' }) : el('span'),
+    el('div', { class: 'mtext' }, el('p', null, r.text.indexOf('{') >= 0 ? H.trSuffixes(r.text) : r.text), more ? el('div', { class: 'count' }, word) : null));
+  box.append(card); card.focus({ preventScroll: true });
+}
 // ======== The original's own windows (docs/dos20-findings.md; geometry measured on the running program, v20dos-orig-*.png) ========
 // A dialog is a box with a five-pixel frame (black, light grey, dark grey twice, black), white inside, its text in the screen font (the VGA 8x14), the hot
 // letter of a control red, a button grey with a black edge. Every rectangle below is in the program's pixels from the dialog's outer corner, in the unit --u.
@@ -2131,7 +2188,7 @@ function faces() {
 // hooks can call this skin's own as HOTHEME.base
 window.HOTHEME = Object.assign({ base: window.HOTHEME }, window.HOTHEME, window.HOTHEME_OVER || {});
 // (Object.assign turns the theme's getters into their values at load: the ones that follow the look as it changes, markerAt, is put back as a getter)
-for (const k of ['markerAt']) { const d = Object.getOwnPropertyDescriptor(window.HOTHEME.base, k); if (d && d.get && !(window.HOTHEME_OVER && k in window.HOTHEME_OVER)) Object.defineProperty(window.HOTHEME, k, d); } // (not menuLayout: js/skins/dos/win31/hook.js patches the one object it gives)
+for (const k of ['markerAt', 'lettersPickStars']) { const d = Object.getOwnPropertyDescriptor(window.HOTHEME.base, k); if (d && d.get && !(window.HOTHEME_OVER && k in window.HOTHEME_OVER)) Object.defineProperty(window.HOTHEME, k, d); } // (not menuLayout: js/skins/dos/win31/hook.js patches the one object it gives)
 if (!window.HOSKINS_INLINE) document.write('<script src="js/skins/dos/win31/hook.js' + (window.HO_BUILD || '') + '"><\/script>'); // the win31 look's own dialogs (js/skins/dos/win31/hook.js)
 if (!window.HOSKINS_INLINE) document.write('<script src="js/skins/classic/ui.js' + (window.HO_BUILD || '') + '"><\/script>');
 })();

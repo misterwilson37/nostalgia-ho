@@ -142,20 +142,21 @@ function scrollBar(r, o, fire, vertical) {
     sb.setAttribute('aria-valuemin', min); sb.setAttribute('aria-valuemax', max); sb.setAttribute('aria-valuenow', pos);
   };
   const set = (v) => { v = Math.max(min, Math.min(max, Math.round(v))); if (v === pos) return; pos = v; place(); fire(pos); };
-  const page = Math.max(1, Math.round((max - min) / 10));
+  // (o.page: the dialog's own, where its WM_HSCROLL was read, a number or a function of the bar's range now; else a tenth of the range, the remake's)
+  const pg = () => (typeof o.page === 'function' ? o.page(min, max) : o.page || Math.max(1, Math.round((max - min) / 10)));
   sb.addEventListener('pointerdown', (e) => {
     e.preventDefault(); sb.focus();
     const rc = sb.getBoundingClientRect(), k = (vertical ? rc.height : rc.width) / L, at0 = ((vertical ? e.clientY - rc.top : e.clientX - rc.left) / k);
     const tPos = A - 1 + (max > min ? mulDiv(pos - min, L - 2 * (A - 1) - A, max - min) : 0);
     if (at0 < A) { set(pos - 1); return; } if (at0 >= L - A) { set(pos + 1); return; }
-    if (at0 < tPos) { set(pos - page); return; } if (at0 >= tPos + A) { set(pos + page); return; }
+    if (at0 < tPos) { set(pos - pg()); return; } if (at0 >= tPos + A) { set(pos + pg()); return; }
     sb.setPointerCapture(e.pointerId); const grab = at0 - tPos;
     const mv = (ev) => { const p = (vertical ? ev.clientY - rc.top : ev.clientX - rc.left) / k - grab - (A - 1); set(min + p / (L - 2 * (A - 1) - A) * (max - min)); };
     const up = () => { sb.removeEventListener('pointermove', mv); sb.removeEventListener('pointerup', up); sb.removeEventListener('pointercancel', up); };
     sb.addEventListener('pointermove', mv); sb.addEventListener('pointerup', up); sb.addEventListener('pointercancel', up);
   });
   sb.addEventListener('keydown', (e) => {
-    const k = e.key, d = { ArrowLeft: -1, ArrowUp: -1, ArrowRight: 1, ArrowDown: 1, PageUp: -page, PageDown: page }[k];
+    const k = e.key, d = { ArrowLeft: -1, ArrowUp: -1, ArrowRight: 1, ArrowDown: 1, PageUp: -pg(), PageDown: pg() }[k];
     if (d) { e.preventDefault(); set(pos + d); } else if (k === 'Home') { e.preventDefault(); set(min); } else if (k === 'End') { e.preventDefault(); set(max); }
   });
   place();
@@ -169,7 +170,7 @@ function scrollBar(r, o, fire, vertical) {
 function ownerList(r, L, fire, vs) {
   const [x, y, w, h] = r, e = at(mk('div', 'w31c w31list w31olist'), x, y, w, h); e.tabIndex = 0; e.setAttribute('role', 'listbox'); e.style.overflow = 'hidden';
   const rows = mk('div'); rows.style.position = 'absolute'; rows.style.left = rows.style.top = '0'; e.append(rows);
-  let sel = L.sel == null ? -1 : L.sel, top = 0, bar = null;
+  let sel = L.sel == null ? -1 : L.sel, top = 0, bar = null, dbl = null;
   const fit = Math.max(1, Math.floor((h - 2) / L.rowH));
   const draw = () => {
     const n = L.items.length, more = vs && n > fit, rw = w - 2 - (more ? 16 : 0);
@@ -178,12 +179,13 @@ function ownerList(r, L, fire, vs) {
       const c = at(mk('canvas', 'w31pic'), 0, (i - top) * L.rowH, rw, L.rowH); c.width = rw; c.height = L.rowH; c.setAttribute('role', 'option');
       c.setAttribute('aria-label', L.items[i]); c.setAttribute('aria-selected', String(i === sel)); c.style.position = 'absolute'; c.style.cursor = 'pointer';
       L.draw(c.getContext('2d'), i, rw, L.rowH, i === sel);
-      c.addEventListener('click', () => { sel = i; draw(); fire(i); }); rows.append(c);
+      c.addEventListener('click', () => { const t = Date.now(), hit = L.dbl && dbl && dbl.i === i && t - dbl.t < 500; dbl = hit ? null : { i, t }; sel = i; draw(); fire(i); if (hit) L.dbl(i); }); rows.append(c); // (L.dbl: a double click, as plainList's)
     }
     if (bar) { bar.remove(); bar = null; }
     if (more) { bar = scrollBar([w - 18, -1, 17, h], { min: 0, max: n - fit, pos: top }, (p) => { top = p; draw(); }, true); bar.tabIndex = -1; e.append(bar); }
   };
   e.addEventListener('keydown', (ev) => { const d = { ArrowDown: 1, ArrowUp: -1 }[ev.key]; if (d && L.items.length) { ev.preventDefault(); sel = Math.max(0, Math.min(L.items.length - 1, sel + d)); if (sel < top) top = sel; if (sel >= top + fit) top = sel - fit + 1; draw(); fire(sel); } });
+  if (L.blurClear) e.addEventListener('focusout', (ev) => { if (!e.contains(ev.relatedTarget) && sel >= 0) { sel = -1; draw(); } }); // (L.blurClear: LBN_KILLFOCUS's LB_SETCURSEL -1, the list's choice let go when it loses the focus)
   e.w31 = { get value() { return sel; }, set: (i) => { sel = i; draw(); }, items: (a) => { L.items = a; draw(); }, redraw: () => draw() };
   draw();
   return e;
@@ -308,6 +310,11 @@ function scale(ow, oh) {
   return fit >= 2 ? 2 : fit >= 1 ? 1 : Math.max(0.5, fit);
 }
 
+// The program's dialogs' scroll bars (Create New Galaxy, Auto Play, Polling Time, Battle Speed) all go through 1108:00c5: a page is the range over 4, rounded up
+// (over 16 past a range of 64), a line 1, the thumb where it is dragged.
+// (CREATETYPEDLGPROC's own, 10e8:13eb: half the range, rounded up, or a quarter when the range is over 16)
+W.pageHalf = (min, max) => { const r = max - min; return Math.ceil(r / (r > 16 ? 4 : 2)); };
+W.page00c5 = (min, max) => { const r = max - min; return Math.max(1, Math.ceil(r / (r > 64 ? 16 : 4))); };
 W.scrollBar = (...a) => { style(); return scrollBar(...a); }; // (the Reports window's, js/skins/dos/win31/frame.js: in a .w31sbw box with --wu set, not a .w31d, which is a dialog)
 W.has = (id) => !!(W.templates && W.templates[id]);
 // HOWIN31.build(id, o): the dialog's element and its handle without opening it (for a window that lives in the page, as the Startup window on the title page);
@@ -368,7 +375,7 @@ W.build = function (id, o) {
     if (e.key === 'Enter' && !(e.target && e.target.tagName === 'BUTTON')) { const b = client.querySelector('button.w31b.def') || dlg.get('1'); if (b) { e.preventDefault(); b.click(); } }
   });
   if (o.closeOnClick) d.addEventListener('click', () => dlg.close());
-  // o.plainLetters (template 2, ALERTBOX): a plain letter presses the button whose access letter it is. The program subclasses that template's
+  // o.plainLetters (template 2, ALERTBOX, and template 4, ALERT_LLPIC): a plain letter presses the button whose access letter it is. The program subclasses those templates'
   // buttons (SUBCLASSALERTBTN @1008:0000): on WM_CHAR, a letter matching the one after "&" in the button's words sends it BM_SETSTATE 1 then 0
   // (it shows pressed for a moment); Windows' dialog manager then presses it (seen in WINHO.EXE under Windows 3.1: "o" in the no-printer
   // alert closes it, as OK does)

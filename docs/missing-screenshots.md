@@ -37,7 +37,7 @@ the mark out, and move the row to its version's "captured" notes.
 | `palm-armageddon` | Palm OS 5 1.0.4 (palm) | Armageddon (tFRM 3300: the words, the picture 9401 / 9402, On / Off, and its two alerts) | Galaxy menu > Armageddon…, then On and OK | Jake |
 | `palm-about` | Palm OS 5 1.0.4 (palm) | The splash and About (tFRM 1100: Tbmp 1007, the version, the © lines, OK) | Start the program, or Game menu > About Spaceward Ho!… | Jake |
 | `palm-processing-turn` | Palm OS 5 1.0.4 (palm) | The turn's busy box (" Processing Turn…", and " Calculating Turn…" under Auto Play: its place, frame and colours) | Tap E (End Turn) and catch the screen in the 2 seconds it shows; or run Auto Play | Jake |
-| `win31-organize-5-piles` | Windows 3.1 2.0 (dos, Windows look) | Organize Ships with more than four piles (the remake's own columns past four) | Ships > Organize Ships... with five or more fleets of one type at a star | Claude |
+| `win31-organize-5-piles` | Windows 3.1 2.0 (dos, Windows look) | Organize Ships with a pile past the first column (read in ORGFLEETSDLGPROC 3 Dec 2026: twelve places, 4 a column, 135 apart) | Ships > Organize Ships... with five or more fleets of one type at a star | Claude |
 
 ## In the original, not built yet
 
@@ -104,7 +104,7 @@ choices set (`-newgalaxy-set`), **Player Entry** (`-playerentry`, `-playerentry-
 | **Event alert without a picture** (template 5, ALERT_NOPIC) | Not built; no capture shows one | Claude or Jake: any game with event messages on |
 | Alert template 2 (ALERTBOX) | Seen: it is Print Map's alert (shot 67), opened by FUN_1008_043f | Done |
 | The **Printing** box (template 27) and **Page Setup** | The emulator's printer setup never showed the box | Jake, if his setup can print; low value (the remake prints nothing) |
-| Organize Ships with **more than four piles** | The remake's own layout | Claude |
+| Organize Ships with **more than four piles** | Read in the code 3 Dec 2026 (twelve places, 4 a column); a capture would confirm it | Claude |
 | The unbuilt part of a build bar in **256 colours** | A pattern bitmap not seen | Claude (S3 driver) |
 | The **system menu** (the box at a window's top left) | Built 27 Nov from shots 6, 56 and 58 (frame.js sysMenu) | Done |
 
