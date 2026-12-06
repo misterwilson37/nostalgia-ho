@@ -36,7 +36,7 @@ const SKINS = {
   // (the remake's first layout, once labelled 5.0.5: its own words, Jake's, 6 Dec 2026)
   classic: { name: 'the Classic layout', lines: [
     'This was Claude’s first attempt at making 5.0.5, without any screenshots of the original game to go by: the layout is the remake’s own, not 5.0.5’s.',
-    'It’s an homage, not one of the original programs’ looks, so enjoy it at your own risk. For 5.0.5 as it looked, choose “5.0.5 (Mac OS 9, 2003)”.',
+    'It’s an homage, not one of the original programs’ looks, so enjoy it at your own risk. For 5.0.5 as it looked, choose “5.0.5 (Mac OS 9 and X, 2003)”.',
   ] },
 };
 const tr = (s) => (root.HOUI && root.HOUI.t ? root.HOUI.t(s) : s);

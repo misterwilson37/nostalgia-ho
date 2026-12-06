@@ -180,9 +180,9 @@ const SKINS = [
   { id: 'cozy', version: 'Cozy western', platform: 'by Claude', year: 2026, homage: true, os: ['macos8', 'macos9', 'macosx', 'firefox', 'safari', 'edge', 'safari1', 'firefox1'] },
   { id: 'gemini', version: 'Tactical console', platform: 'by Gemini', year: 2026, homage: true, os: ['macosx', 'macos9', 'win95', 'macos8', 'system7', 'win31', 'firefox', 'safari', 'edge', 'safari1', 'firefox1'] },
   // 5.0.5 as its own window draws it (js/skins/mac5, docs/status-505.md; Jake, 27 Nov 2026: the classic page's layout is not 5.0.5's)
-  { id: 'mac5', version: '5.0.5', platform: 'Mac OS 9', year: 2003, os: ['macos9', 'macos8'], icon: 'classic' },
+  { id: 'mac5', version: '5.0.5', platform: 'Mac OS 9 and X', year: 2003, os: ['macos9', 'macos8'], icon: 'classic' }, // (a Carbon program: it ran on 8.6/9 and X; the looks are 9 and 8 only, every capture being OS 9's: docs/roadmap.md, Long term)
   // the remake's first layout: Claude's first attempt at 5.0.5, made before any screenshot of the original was at hand. Listed with the AI-made skins,
-  // with their note (js/homage.js), since 6 Dec 2026 (Jake); the 5.0.5 skin is mac5 above. Still the default skin and the base the others build on.
+  // with their note (js/homage.js), since 6 Dec 2026 (Jake); the 5.0.5 skin is mac5 above, the default. Still the base the other skins build on.
   { id: 'classic', version: 'Classic layout', platform: 'by Claude', year: 2026, homage: true, os: ['macos8', 'macos9', 'macosx', 'safari1'], icon: 'classic' },
 ].map(k => Object.assign(k, { name: k.label || `${k.version} (${k.platform}, ${k.year})`, sounds: k.id in SOUNDS ? SOUNDS[k.id] && k.id : 'classic' }))
   .sort((a, b) => a.year - b.year || a.version.localeCompare(b.version, 'en', { numeric: true }));
@@ -195,9 +195,9 @@ const list = root.HOSKINS_INLINE ? SKINS.filter(s => s.id === root.HOSKINS_INLIN
 const valid = (id) => list.some(s => s.id === id);
 let wanted = null;
 try { wanted = new URLSearchParams(root.location.search).get('skin'); } catch (e) {}
-// the default: the classic (Mac 5.0.5) skin, Jake's choice; the newest
-// one only if this copy has no classic (the single-file build of another skin)
-const fallback = valid('classic') ? 'classic' : (list.filter(s => !s.homage).pop() || list[list.length - 1]).id; // the list runs oldest to newest
+// the default: the Mac 5.0.5 skin (Jake, 6 Dec 2026; the classic layout before); the
+// newest one only if this copy has no 5.0.5 (the single-file build of another skin)
+const fallback = valid('mac5') ? 'mac5' : (list.filter(s => !s.homage).pop() || list[list.length - 1]).id; // the list runs oldest to newest
 const current = [wanted, store.get('ho5.skin')].find(valid) || fallback;
 const skinOf = (id) => list.find(s => s.id === id) || list[0];
 const validOS = (id) => OSES.some(o => o.id === id);

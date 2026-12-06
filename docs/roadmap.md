@@ -334,3 +334,13 @@ https://www.deltatao.com/ho/ho4faq/.
    snapshot of the page's copy; imported, it opens as a local game (its `online` dropped),
    and says so. Export also makes the deliberate-save sign-in offer, as Saved Games'
    Download does.
+
+## Long term (no rush; Jake, 6 Dec 2026)
+
+- **The AI-made skins' note in every language.** The homage note's title ("An AI homage, not the original"), its "Don't show this again
+  for …" box, "Got it", and the Cozy and Tactical console notes' sentences are English only (`js/homage.js`); only the Classic layout's
+  two sentences go through `js/ui-text.js`. Jake: zero rush, the AI skins were largely a thought experiment.
+- **5.0.5 under Mac OS X.** 5.0.5 is a Carbon program (`Spaceward Ho!.app`; its ALRT 1002 asks for CarbonLib 1.4), so it ran on Mac OS
+  8.6/9 with CarbonLib and on Mac OS X in Aqua. Every capture of it is from SheepShaver running Mac OS 9.0.4, so the mac5 skin offers
+  only the OS 9 and 8 looks (under the Mac OS X look it would draw the same Platinum frames). A capture of 5.0.5 on Mac OS X (10.1-10.4
+  on PowerPC, or Rosetta up to 10.6) would let the skin take the X look.
