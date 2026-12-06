@@ -338,7 +338,8 @@ needs the skin to go on with no human in the game; items 1 and 3 stay at the use
   plus each queue slot's count × its price (the prototype's while none was built) less
   what was paid, with Ship on, over the pool, rounded up (1,000 when the need isn't under
   the pool). The lines are in WINHO.EXE's data (0x3f6e4-0x3f776) and Mac 2.0.1's code
-  (@c1f6e-c1ff8). The original's message bubble is the remake's small window (Next).
+  (@c1f6e-c1ff8). The DOS and Windows looks show each step in the report bubble, as the original does
+  (Enter or a click steps it, `FUN_1010_1ce7`); the other looks use a small window (Next).
 - **Design names for the computers** (`FUN_10e8_0f64`, Mac `AddNewTypeNameToPrefs`): the
   names humans give their designs go into the names file, and the computers' later
   designs draw from it. The remake keeps no names file.

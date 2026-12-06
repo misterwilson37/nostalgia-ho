@@ -406,7 +406,8 @@ See `docs/open-questions.md` (2.0 section). Not implemented, by choice or not ye
   menu's polling time, battle speed, Show Event Messages and Review Announced Battles,
   `POLLSPEEDDLGPROC`, `BATTLESPEEDDLGPROC`, dialogs 26 and 8, as `rs.options`.) (The
   Fix Spending command is done: js/rules-dos.js `fixSpending20`, `maxShare20`; each step
-  in a small window, Next being the original's click on the message bubble.)
+  in the report bubble, as in WINHO.EXE: Enter or a click on the bubble takes the next step,
+  `FUN_1010_1ce7`, with "--more--" while more follow; js/skins/dos/ui.js `fixStepDos`.)
 - Numbers: every number in a report or window is written "1,234", "1,234,567" and from
   ten million "12,345K" (WINHO.EXE's formats; Mac `LongToNiceString`), so "$12,345K" in
   a report with a "$" (`rs.fmtNum`, engine `niceNum`).

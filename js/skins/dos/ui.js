@@ -345,7 +345,8 @@ window.HOTHEME = {
     return !!alertDos([typeof text === 'string' ? text : (text.textContent || '')], winOn() ? [{ label: 'OK', def: true, fn: yes }, { label: 'Cancel' }] : [{ label: 'Cancel' }, { label: 'OK', fn: yes }]); // (DOS: Cancel first, as in its captured questions)
   },
   plainAlert(text) { return frameOn() && !winOn() ? !!alertDos([text], [{ label: 'OK', def: true }], { plain: true }) : false; }, // (the box without the mascot: MsgBox)
-  window(name) { if (name === 'saved' && winOn() && window.HOWIN31 && window.HOWIN31.show('fileOpen', arguments[1])) return true; // (the Windows program's File Open window, template 12)
+  window(name) { if (name === 'fixspending' && window.HOAPI.G) { fixStepDos(); return true; } // (Fix Spending in the report bubble: fixStepDos below)
+    if (name === 'saved' && winOn() && window.HOWIN31 && window.HOWIN31.show('fileOpen', arguments[1])) return true; // (the Windows program's File Open window, template 12)
     if (winOn() && window.HOAPI.G && window.HOWIN31 && W31WIN[name] && window.HOWIN31.show(W31WIN[name], arguments[1])) return true; // (the Windows program's own windows: js/skins/dos/win31/dialogs.js)
     if (!frameOn() || !window.HOAPI.G) return false; if (name === 'autoplay') return autoPlayDos(); if (name === 'fleets') return fleetsDos(); if (name === 'types') return shipTypesDos(arguments[1]); if (name === 'build') return buildDos(arguments[1]); if (name === 'stars') return starsDos(); if (name === 'compare') return compareDos(); if (name === 'reports') return reportsDos(); if (name === 'group') return organizeDos(arguments[1]); if (name === 'chat') return chatDos(); return false; },
   newGame(f) { createGalaxyDos(f); },
@@ -1361,6 +1362,25 @@ function frameSetup(de) {
   loadFonts(); hotMenus(); dosKeys(); bossKey(); condenseCaps();
 }
 
+// ======== Fix Spending in the report bubble (WINHO.EXE: the main window's WM_CHAR Enter (10e0:0467) steps the reports (10c0:116b), then, while the step's
+// colony index 0x208e is in range, FUN_1010_1ce7: the next colony's bars put right and its line; the bubble (10c0:0eca) shows that line, "--more--" while
+// colonies are left; a click on the bubble does the same (1080:0000)). The DOS program is the same code. One step at a time, as the Mac 1.2 skin's fixStep
+// (js/skins/mac12/ui.js); the picture is the report picture 3110, as Mac 2.0.1's FixNextSpendingBar draws (the Windows program's id was not read). ========
+const FIXD = { cur: null };
+function fixStepDos() {
+  const a = window.HOAPI, g = a.G, H = window.HO, FS = H.rules(g).fixSpending; if (!FS) return;
+  const r = FS.next(g, a.me(), FIXD.cur == null ? -1 : FIXD.cur);
+  FIXD.cur = r.cur; a.renderPanel(); a.save();
+  const box = document.querySelector('#msg');
+  if (r.text == null || !box) { FIXD.cur = null; a.renderMsg(); return; }
+  const im = a.IMG['dos:i3110'], slots = 2 + H.colonies(g, a.ME).length, more = FIXD.cur < slots - 1, el = a.el;
+  const L = (g.opts && g.opts.lang) || 'en', word = (H.rules(g).bubbleMore || {})[L] || (H.rules(g).bubbleMore || {}).en || '';
+  box.innerHTML = '';
+  const card = el('div', { class: 'card', tabindex: 0, role: 'button', onclick: fixStepDos, onkeydown: (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); fixStepDos(); } } },
+    im ? el('img', { src: im.src, alt: '', class: 'micon' }) : el('span'),
+    el('div', { class: 'mtext' }, el('p', null, r.text.indexOf('{') >= 0 ? H.trSuffixes(r.text) : r.text), more ? el('div', { class: 'count' }, word) : null));
+  box.append(card); card.focus({ preventScroll: true });
+}
 // ======== The original's own windows (docs/dos20-findings.md; geometry measured on the running program, v20dos-orig-*.png) ========
 // A dialog is a box with a five-pixel frame (black, light grey, dark grey twice, black), white inside, its text in the screen font (the VGA 8x14), the hot
 // letter of a control red, a button grey with a black edge. Every rectangle below is in the program's pixels from the dialog's outer corner, in the unit --u.

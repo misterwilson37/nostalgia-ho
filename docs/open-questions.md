@@ -259,7 +259,7 @@ Where a browser can't do what the original did, or the remake had to pick.
   to 20 have no glyph, so QuickDraw drew the font's missing-character symbol, a 6 x 7 empty
   box, as the remake does.
 - Fix Spending's steps are shown in a small window with Next (the originals used the
-  message bubble).
+  message bubble). The DOS and Windows looks now use the bubble, as WINHO.EXE does.
 - **The remake's own translations**, marked in the Language list: French for 2.0 (1.2F's
   French, 2.0's reports line for line, carried forward; the remake's words for four
   lines) and German for 1.2 (the German DOS 2.0's, carried back; the remake's words for
