@@ -719,7 +719,9 @@ function battleDos(b, k) {
   let stop = false, skip = false, done = false, btn, d, S1 = U;
   const onBtn = () => { if (done) a.closeModal(); else skip = true; };
   if (win) {
-    const dlg = window.HOWIN31.open(7, { label: 'Summary of battle', client: [446, 358], at: [32, 19], text: { 2: 'Skip' }, on: { 2: onBtn }, close: () => a.closeModal() }); // (its frame at 32, 19: the template's x, y from the screen's corner, not the main window's: captured, shots 13-60)
+    const dlg = window.HOWIN31.open(7, { label: 'Summary of battle', client: [446, 358], at: [32, 19], text: { 2: 'Skip' }, on: { 2: onBtn }, close: () => a.closeModal(),
+      // (Escape is the dialog's Cancel, id 2, as the button: BATTLEDLGPROC's WM_COMMAND 2 sets the skip flag (0x34e8) while the shots are fired; the close box's SC_CLOSE sends the same)
+      onKey: (e) => { if (e.key !== 'Escape') return false; e.stopPropagation(); onBtn(); return true; } }); // (its frame at 32, 19: the template's x, y from the screen's corner, not the main window's: captured, shots 13-60)
     d = dlg.el; btn = dlg.get('2'); S1 = parseFloat(getComputedStyle(d).getPropertyValue('--wu')) || U;
     Object.assign(c.style, { background: '#000', position: 'absolute', left: '0', top: '0', width: 'calc(446 * var(--wu))', height: 'calc(358 * var(--wu))' }); Hh = 358;
     d.querySelector('.w31client').prepend(c);
