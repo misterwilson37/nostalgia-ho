@@ -90,7 +90,7 @@ computers** (`v20dos-orig-skills-dumb.png`: the computer reads Novice, as built;
 |---|---|---|
 | A battle **at a planet** (the planet's group) | **Taken** by Jake 24 Nov (images 0033, 0153, 0171-0174); the planet's place fitted to them with no pixel off | Done |
 | "You were destroyed immediately"; "You have no information" | **Taken** by Jake (images 0058, 0063, 0170); the lines placed from them | Done |
-| Bolts of Weapons 6, 7, 8 and 10 and over | W 9 measured on Jake's image0134; the rest follow the hue rule. Jake's Stingray (10/8) battle is said to be in his set but its frames are not found yet | Claude (find the frames, or a longer game) |
+| Bolts of Weapons 6, 7, 8 and 10 and over | W 9 measured on Jake's image0134; the rest follow the hue rule (Jake's set has no other: checked 6 Dec 2026) | Claude or Jake (a game long enough for Weapons 10) |
 | **Skip** pressed in the middle of a battle | **Taken** by Jake (images 49-51, 172-174): the battle's end at once; the remake does the same | Done |
 | **Won game** box, **Name a Star**, **lost game** box | **Taken** by Jake (images 0160-0165, 0179); built from them | Done |
 | Alerts other than the fuel one: Force Turn Update (dimmed in a one-player game). Revert to Saved: taken by Jake (images 0084, 0164), but the remake never asks it (it saves every move; the item stays dimmed) | The box's height, picture and buttons follow the fuel alert. **"abandon them?" taken 6 Dec 2026** (`v20dos-orig-alert-abandon.png`): matches but for the D's underline, added | Claude |
