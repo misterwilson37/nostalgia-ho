@@ -3066,7 +3066,8 @@ function organize301(sid) {
 
 // 3.0.1's standard alert (StandardAlert @13030: DLOG 6140, colour 6141, 240 x 200; DITL: the line of STR# 4001 at (10, 10, 97, 230), OK at
 // (160, 160) with the default ring, PICT 3020 at (110, 10)); the system beep. On a colour screen DLOG 6141 draws the colour guy (4.0.5 in
-// SheepShaver on Mac OS 9, 6 Dec: 405c-stdalert), unlike the ALRTs, which draw the black-and-white PICT 3020
+// SheepShaver on Mac OS 9, 6 Dec: 405c-stdalert), unlike the ALRTs, which draw the black-and-white PICT 3020. 3.0.1 the same: StandardAlert
+// asks DLOG 6140 + (depth > 4) (@13040-1304c), the resources 4.0.5's byte for byte; the skin's p3020 is the screen's (b&w on mac3 / mac4)
 function std301(text, done, inferred) { // (inferred: the screen's id on the master list of uncaptured screens, docs/missing-screenshots.md: the "i")
   const a = A(), el = a.el, im = a.IMG['dos:p3020'];
   const back = el('div', { class: 'scrim', onkeydown: (e) => { if (e.key === 'Escape' || e.key === 'Enter') { e.stopPropagation(); close(); } } },
@@ -3109,8 +3110,8 @@ function fleets301() {
   const show = () => { box.textContent = ''; list.forEach((f, i) => box.append(raw('div', line(f), { class: 'li301' + (i === cur ? ' sel' : ''), role: 'option', 'aria-selected': i === cur ? 'true' : 'false', onclick: () => { cur = i; show(); }, ondblclick: () => { cur = i; go(); } }))); };
   const go = () => {
     const f = list[cur]; if (!f) return;
-    if (f.to != null || f.star == null) { std301(STR301(4001)[13] || FLEET_LINES.en.hyper); return; }
-    a.closeModal(); a.UI.sel = f.star; a.UI.selFleet = f.id; a.centerOn(f.star); a.renderPanel(); a.draw();
+    a.closeModal(); // (the list goes first, then the alert over the map: ListAllFleets disposes the dialog before StandardAlert; 3.0.1 and 4.0.5 in SheepShaver, 6 Dec)
+    if (f.to != null || f.star == null) { std301(STR301(4001)[13] || FLEET_LINES.en.hyper); return; } a.UI.sel = f.star; a.UI.selFleet = f.id; a.centerOn(f.star); a.renderPanel(); a.draw();
   };
   const M = (window.HOLANG && HOLANG.mac301En && HOLANG.mac301En.MENU && HOLANG.mac301En.MENU['6030']) || [0, 'Ship Power', 'Ship Class'];
   // (the pop-up menu's title, "Sort By:", is drawn inside the control's rectangle at its left, as capture 068 shows)

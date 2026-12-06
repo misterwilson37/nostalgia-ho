@@ -28,7 +28,11 @@ Sources (private repo `nostalgia-ho-sources`):
    and white, in colour too (`alert301`, `BW3020`). Play a Game 3180 comes after Please Identify Yourself when the Player Password is
    "Joshua" (the remake keeps no password, so it never asks); Save Before Closing 5000 has the system's caution icon (the remake saves by
    itself). Still uncaptured: the Hall Of Fame's Details (4100), Quick Help 3010 (no caller found), and the Ship joke 3030. The Hope joke 3020
-   was captured in Mac 4.0.5, whose Abandon code and alert resources are the same.)
+   was captured in Mac 4.0.5, whose Abandon code and alert resources are the same. The standard alert (DLOG 6140 / 6141, `std301`) is
+   not an ALRT: on a colour screen it draws the colour guy (4.0.5 in SheepShaver; 3.0.1's StandardAlert picks 6141 by the screen's depth
+   the same way, and the resources are the same), so mac3c's shows the colour picture and mac3's the black-and-white one. Then captured
+   in 3.0.1 itself (Go To Fleet on a fleet in hyperspace), with the gift limit 5010: both as 4.0.5's. Go To Fleet closes the list before
+   the alert (ListAllFleets disposes the dialog first); the remake kept the list open behind it and now closes it.)
    `tools/mac301-dialogs.js` opens each from the menus for a screenshot (no server needed).
 
 1. ~~The main screen's arrangement.~~ Done: `js/skins/mac3/ui.js` sets `window.HOMAC3` and loads `js/skins/mac12/ui.js`
