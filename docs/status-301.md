@@ -27,7 +27,8 @@ Sources (private repo `nostalgia-ho-sources`):
    question (3380 / 3390) comes over Surrender To, which stays behind it, and Cancel closes both. Every ALRT's picture is PICT 3020 in black
    and white, in colour too (`alert301`, `BW3020`). Play a Game 3180 comes after Please Identify Yourself when the Player Password is
    "Joshua" (the remake keeps no password, so it never asks); Save Before Closing 5000 has the system's caution icon (the remake saves by
-   itself). Still uncaptured: the Hall Of Fame's Details (4100), Quick Help 3010 (no caller found), and the Hope and Ship jokes 3020 / 3030.)
+   itself). Still uncaptured: the Hall Of Fame's Details (4100), Quick Help 3010 (no caller found), and the Ship joke 3030. The Hope joke 3020
+   was captured in Mac 4.0.5, whose Abandon code and alert resources are the same.)
    `tools/mac301-dialogs.js` opens each from the menus for a screenshot (no server needed).
 
 1. ~~The main screen's arrangement.~~ Done: `js/skins/mac3/ui.js` sets `window.HOMAC3` and loads `js/skins/mac12/ui.js`
