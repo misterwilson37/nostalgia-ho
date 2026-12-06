@@ -1904,8 +1904,9 @@ function abandon(G, p, sid) { G.stars[sid].abandon301 = true; }
 // (DITL 3030); OK goes on. On, the colony's income comes off the net (player
 // +8); off, it goes back on; either way the colony's share goes to 0 and the
 // others take it up (GiveBarPercent(slot, 0)). MaintainKillStars gives the
-// colony up at End Turn. The remake's Evacuate button is this command (its own
-// confirmation stands for 3.0.1's).
+// colony up at End Turn. The Mac 3.0.1 skins ask the original's alerts
+// (js/skins/mac12/ui.js abandon301, captured 6 Dec); the remake's other skins'
+// Evacuate button asks its own confirmation.
 function evacuate301(G, p, sid) {
   const s = G.stars[sid];
   if (s.owner !== p.id || !colSlots(G, p).includes(sid)) return;

@@ -186,7 +186,7 @@ function menuLayout301() {
   const gone = () => true;
   const S = (i) => (STR301(1010)[i - 1] || '');
   const fleetHere = () => { const s = selStar(), f = selFleet(); return s && f && f.star === s.id ? f : null; };
-  const abandonMarked = () => { const t = H().rules(g()).evacuateToggle, s = selStar(); return !!(t && s && t.marked(g(), s.id)); };
+  const abandonMarked = () => { const t = H().rules(g()).evacuateToggle, s = selStar(); return !!(s && (t ? t.marked(g(), s.id) : V3 && !V4 && s.abandon301)); }; // (3.0.1: SetMenuItems @f47e0, STR# 1010.15 while the colony's +0xf is set)
   const hideInfo = () => { INFO301 = !INFO301; document.documentElement.classList.toggle('mac301noinfo', !INFO301); A().resize(); A().renderPanel(); A().draw(); };
   const M = {
     File: [
@@ -229,7 +229,7 @@ function menuLayout301() {
       '-',
       it('Fix Spending', cmd(/^fix spending/i), { ghost: () => noGame() || A().UI.msgIdx < (A().UI.inbox || []).length, key: 'F' }),
       it('Dip Into Savings…', () => A().openDip(), { ghost: noGame, key: 'D' }),
-      it(() => (mine() ? (abandonMarked() ? S(15) : S(16)) : 'Abandon Planet…'), () => { if (mine()) A().evacuateClick(selStar().id); }, { ghost: () => noGame() || !mine(), key: 'A' }),
+      it(() => (mine() ? (abandonMarked() ? S(15) : S(16)) : 'Abandon Planet…'), () => { if (mine()) { if (V3 && !V4) abandon301(selStar().id); else A().evacuateClick(selStar().id); } }, { ghost: () => noGame() || !mine(), key: 'A' }),
       '-',
       it('Alliances…', () => (V4 ? alliances405() : alliances301()), { ghost: () => noGame() || early() || out() }),
       it('Give Money/Metal…', () => A().openGive(), { ghost: () => noGame() || early() }),
@@ -2117,7 +2117,7 @@ function build405(sid) {
 }
 // ALRT 5010 (3.0.1: 240 x 200; "^0^1^2^3" at (8, 12, 116, 236), PICT 3020 at (117, 13), OK at (156, 156)): the program's alert of a line
 function alert5010(text) {
-  const a = A(), el = a.el, im = a.IMG['dos:p3020'];
+  const a = A(), el = a.el, im = V3 && !V4 ? { src: BW3020() } : a.IMG['dos:p3020'];
   const back = el('div', { class: 'scrim', onkeydown: (e) => { if (e.key === 'Escape' || e.key === 'Enter') { e.stopPropagation(); back.remove(); } } },
     el('div', { class: 'win small alert notitle mac12 dl20w', role: 'alertdialog', 'aria-modal': 'true', 'aria-label': text },
       dlog20(240, 200, txt20(text, [8, 12, 116, 236]), im ? el('img', { src: im.src, alt: '', style: at20([117, 13, 191, 87]) + ';image-rendering:pixelated' }) : null,
@@ -2335,7 +2335,7 @@ function master405() {
 // you really, really, REALLY want to surrender?", a player ALRT 3390 "... to ^0?" (Really / Cancel, PICT 3020), Really making it so
 // (rules: HO.surrender, -1 for no one). Not checked against a capture (none yet).
 function really405(text, go, no) { // (no: what Cancel does besides closing, 3.0.1's surrender)
-  const a = A(), el = a.el, im = a.IMG['dos:p3020'], close = () => back.remove(), cancel = () => { close(); if (no) no(); };
+  const a = A(), el = a.el, im = V3 && !V4 ? { src: BW3020() } : a.IMG['dos:p3020'], close = () => back.remove(), cancel = () => { close(); if (no) no(); };
   const back = el('div', { class: 'scrim', onkeydown: (e) => { if (e.key === 'Escape') { e.stopPropagation(); cancel(); } } },
     el('div', { class: 'win small alert notitle mac12 dl20w', role: 'alertdialog', 'aria-modal': 'true', 'aria-label': text },
       dlog20(277, 162, el('button', { type: 'button', class: 'ok20 def20', style: at20([120, 210, 140, 268]) + ';min-width:0;padding:0', onclick: () => { close(); go(); } }, raw('span', 'Really')),
@@ -2552,12 +2552,12 @@ function surrender301() {
   const cl = cells20(5, 4, cells, { sel: pick, pick: (c) => { pick = c.id; } });
   cl.el.setAttribute('style', cl.el.getAttribute('style') + ';' + at20([21, 21, 201, 246]));
   const set = (to) => { H().surrender(g, ME, to); a.save(); a.renderPanel(); };
+  // (the question comes over Surrender To, which stays behind it; Really and Cancel close both: 301c-alert3380, 3390)
   const ok = () => {
-    a.closeModal();
-    if (pick == null) { if (cur != null) set(null); return; }
-    const back = () => { if (me.surrenderTo != null) set(null); };
-    if (pick === ps.length) really405('Do you really, really, REALLY want to surrender?', () => set(-1), back);
-    else really405(fill('Do you really, really, REALLY want to surrender to %s?', ps[pick].name), () => set(ps[pick].id), back);
+    if (pick == null) { a.closeModal(); if (cur != null) set(null); return; }
+    const back = () => { a.closeModal(); if (me.surrenderTo != null) set(null); }, to = pick === ps.length ? -1 : ps[pick].id;
+    if (pick === ps.length) really405('Do you really, really, REALLY want to surrender?', () => { a.closeModal(); set(to); }, back);
+    else really405(fill('Do you really, really, REALLY want to surrender to %s?', ps[pick].name), () => { a.closeModal(); set(to); }, back);
   };
   a.modal('', dlog20(357, 211, el('button', { type: 'button', class: 'ok20 def20', style: at20([180, 274, 200, 332]) + ';min-width:0;padding:0', onclick: ok }, raw('span', 'OK')),
     ok20('Cancel', [140, 274, 160, 332], () => a.closeModal()),
@@ -2596,7 +2596,7 @@ function hall301(kind) {
     { cls: 'mac12 dl20w', label: shame ? 'Hall Of Shame' : 'Hall Of Fame' });
   return true;
 }
-// doDetailsDlg @144f4e (DLOG 4100 "Details (Fame)" 410 x 272, 4110 "Details (Shame)" 420 x 265; no capture: the i). The labels (Winner: / Loser:,
+// doDetailsDlg @144f4e (DLOG 4100 "Details (Fame)" 410 x 272, 4110 "Details (Shame)" 420 x 265; Shame's seen in colour in SheepShaver, 6 Dec: 301c-hall-details). The labels (Winner: / Loser:,
 // Date:, Difficulty:, # Humans:, # Computers:, # Allies:, Computer Intelligence:, Game Date:, Galaxy Style:, Player Skill:, Times Replayed:,
 // Armageddons:) end at 159; the values from 164, each in its item: the name (14), the date (12, "%d/%d/%d": month/day/year), the difficulty
 // (13), humans (3), computers (4), allies (10), intelligence (8), the game's year (9), the size, density and style (7, 6, 5: 164, 244, 324),
@@ -2617,7 +2617,7 @@ function details301(e, shame, back) {
   a.modal('', dlog20(shame ? 420 : 410, shame ? 265 : 272, el('button', { type: 'button', class: 'ok20 def20', style: at20([224, 308, 244, 366]) + ';min-width:0;padding:0', onclick: () => a.closeModal() }, raw('span', 'OK')),
     ...items, pic && pic.width ? el('img', { src: pic.src, alt: '', style: at20(shame ? [44, 300, 118, 374] : [52, 308, 126, 382]) + ';image-rendering:pixelated' }) : null,
     txt20(shame ? 'Summary of Game Loss' : 'Summary of Game Victory', [4, 4, 21, 183])),
-    { cls: 'mac12 dl20w', label: shame ? 'Summary of Game Loss' : 'Summary of Game Victory', onClose: back, inferred: 'mac301-hall-details' });
+    { cls: 'mac12 dl20w', label: shame ? 'Summary of Game Loss' : 'Summary of Game Victory', onClose: back, inferred: shame ? null : 'mac301-hall-details' }); // (Fame's 4100 not yet seen: the i)
 }
 // GraphHistory @14293c (DLOG 6055 in colour, 6056 in black and white, 492 x 304; capture 201). "Your Stats Over the last 1000 years:" (1, 4);
 // the graph (user item 3, DRAWGHBARGRAPH @142e26); the icons (item 4: a list of nine 45-pixel cells, InitGraphIconList @142a74, framed by
@@ -2945,8 +2945,46 @@ function chat301() {
 
 // an ALRT of 3.0.1's (its DITL in HOLANG.mac301En: the static texts joined, OK), as the standard alert
 // (the ALRTs no capture of a 3.0.1 game has shown (docs/status-301.md, "Not in Jake's games"): the "i", one id for them all on the master list)
-const NOTSEEN301 = new Set([3010, 3020, 3030, 3180, 3280, 3330, 3380, 3390, 3410, 3420, 5000]);
-function alertById301(id) { const D = (window.HOLANG && HOLANG.mac301En.DITL[String(id)]) || []; std301(D.filter(x => x[0] === 'text').map(x => x[1]).join(' '), null, NOTSEEN301.has(+id) ? 'mac301-alerts-not-seen' : null); } // (inferred: the "i" on the alerts no capture has shown)
+// 3.0.1's ALRTs by their DITLs ([width, height, the items' rects in DITL order], [top, left, bottom, right]; the words are HOLANG.mac301En's
+// DITL): 3020 and 3030 (the Abandon jokes), 3280 (a 21st ship type), 3330 (out of fuel), 3410 and 3420 (Abandon). Seen in colour in SheepShaver
+// (6 Dec: 301c-alert3280, 3330, 3410, 3420); every picture item is PICT 3020 in black and white, in colour too.
+const ALERTS301 = {"3020":[250,144,[[108,168,128,226],[108,92,128,150],[16,8,55,222],[60,8,134,82]]],"3030":[273,166,[[132,180,152,256],[132,92,152,168],[16,8,66,233],[80,8,154,82]]],"3280":[329,258,[[208,182,228,240],[182,26,256,100],[13,26,49,320],[52,26,119,320],[130,26,178,325]]],"3330":[240,200,[[171,156,191,214],[119,13,193,87],[13,13,61,234],[67,13,117,234]]],"3410":[236,149,[[104,164,124,222],[104,92,124,150],[11,10,85,84],[11,92,71,223]]],"3420":[236,149,[[104,164,124,222],[104,92,124,150],[11,10,85,84],[11,92,92,228]]]};
+const NOTSEEN301 = new Set([3010, 3020, 3030, 3180, 5000]);
+let FUEL301 = false;
+const BW3020 = () => 'assets/skins/' + (V4 ? 'mac4' : 'mac3') + '/sprites/p3020.png';
+// (acts: what each button does besides closing, in DITL order; item 1 is the default, Return; Escape is the second button when there is one)
+function alert301(id, acts = [], done) {
+  const G3 = ALERTS301[id], D = (window.HOLANG && HOLANG.mac301En.DITL[String(id)]) || [];
+  if (!G3) return alertById301std(id, D);
+  const a = A(), el = a.el, [w, h, R] = G3, btns = [];
+  const close = (i) => { back.remove(); if (acts[i]) acts[i](); if (done) done(); };
+  const kids = D.map((it, n) => {
+    if (it[0] === 'pict') return el('img', { src: BW3020(), alt: '', style: at20(R[n]) + ';image-rendering:pixelated' });
+    if (it[0] === 'text') return raw('span', it[1], { class: 'dt20', style: at20(R[n]) + ';white-space:pre-line;line-height:16px' }); // (TextEdit's line for the system font, 16: 3420's four lines in 301c-alert3420)
+    const i = btns.length, b = el('button', { type: 'button', class: 'ok20' + (i ? '' : ' def20'), style: at20(R[n]) + ';min-width:0;padding:0', onclick: () => close(i) }, raw('span', it[1]));
+    btns.push(b); return b;
+  });
+  const back = el('div', { class: 'scrim', onkeydown: (e) => { if (e.key === 'Enter') { e.stopPropagation(); close(0); } else if (e.key === 'Escape') { e.stopPropagation(); close(btns.length > 1 ? 1 : 0); } } },
+    el('div', { class: 'win small alert notitle mac12 dl20w', role: 'alertdialog', 'aria-modal': 'true', 'aria-label': (D.find(x => x[0] === 'text') || [0, ''])[1] }, dlog20(w, h, ...kids)));
+  document.body.append(back); btns[0].focus();
+  if (NOTSEEN301.has(+id) && a.markInferred) a.markInferred(back.querySelector('.win'), 'mac301-alerts-not-seen'); // (Hope and Ship: the i)
+  return back;
+}
+function alertById301std(id, D) { std301(D.filter(x => x[0] === 'text').map(x => x[1]).join(' '), null, NOTSEEN301.has(+id) ? 'mac301-alerts-not-seen' : null); } // (inferred: the "i" on the alerts no capture has shown)
+const alertById301 = (id) => alert301(id);
+// DoGalaxyMenu @f3ece-f4110, 3.0.1's Abandon Planet: turning the mark on asks by the star's name and the colony's income (the slot's +6,
+// s.oInc): "Hope" ALRT 3020, "Ship" 3030, an income of 0 or more 3410, between -$7,500 and 0 3420, else nothing; item 1 goes on. Turning it
+// off asks nothing. (A new colony starts at -$7,501, so it goes without a question: SheepShaver, 6 Dec, 301c-alert3410 and 3420.)
+function abandon301(sid) {
+  const a = A(), g = G(), s = g.stars[sid];
+  const go = () => { H().evacuate(g, a.ME, sid); if (a.Sound) a.Sound.play(7002); a.renderPanel(); a.draw(); a.save(); };
+  if (s.abandon301) return go();
+  const nm = H().ownName(g, s.name, 'stars'), inc = s.oInc || 0;
+  const id = nm === 'Hope' ? 3020 : nm === 'Ship' ? 3030 : inc >= 0 ? 3410 : inc > -7500 ? 3420 : null;
+  if (id) return alert301(id, [go]);
+  if (H().hoedownEvacuate(g, s)) return a.evacuateClick(sid); // (Full Hoedown's "Every version's jokes": the Kansas joke, the remake's)
+  go();
+}
 
 // DLOG 6060 "Organize Fleets" (OrganizeFleets @133d14, DrawOneOrgFleet @13459a, DRAWORGFLEETS @134532; 427 x 283, DITL 6060: the heading
 // (0, 13), the two lines (18, 16) and (35, 16), the piles (56, 12, 236, 417), Next Type (249, 27), Group All (249, 107), Divide All (249, 187),
@@ -3027,7 +3065,7 @@ function organize301(sid) {
 // 3.0.1's standard alert (StandardAlert @13030: DLOG 6140, colour 6141, 240 x 200; DITL: the line of STR# 4001 at (10, 10, 97, 230), OK at
 // (160, 160) with the default ring, PICT 3020 at (110, 10)); the system beep
 function std301(text, done, inferred) { // (inferred: the screen's id on the master list of uncaptured screens, docs/missing-screenshots.md: the "i")
-  const a = A(), el = a.el, im = a.IMG['dos:p3020'];
+  const a = A(), el = a.el, im = V3 && !V4 ? { src: BW3020() } : a.IMG['dos:p3020'];
   const back = el('div', { class: 'scrim', onkeydown: (e) => { if (e.key === 'Escape' || e.key === 'Enter') { e.stopPropagation(); close(); } } },
     el('div', { class: 'win small alert notitle mac12 dl20w', role: 'alertdialog', 'aria-modal': 'true', 'aria-label': text },
       dlog20(240, 200, txt20(text, [10, 10, 97, 230]), im ? el('img', { src: im.src, alt: '', style: at20([110, 10, 184, 84]) + ';image-rendering:pixelated' }) : null,
@@ -3089,7 +3127,7 @@ function fleets301() {
 // Wait leaves the game unupdated (CheckTurnDone's +6 test), so End Turn asks again. Jake's captures 015 and 166.
 // (With two humans or more the program asks ALRT 3070 instead, when the last one is done: the remake's hot seat has its own hand-over.)
 function playAlone301(g, go) {
-  const a = A(), el = a.el, im = a.IMG['dos:p3020'], me = a.me(), comps = g.players.filter(p => !p.human).length;
+  const a = A(), el = a.el, im = V3 && !V4 ? { src: BW3020() } : a.IMG['dos:p3020'], me = a.me(), comps = g.players.filter(p => !p.human).length;
   const pic = im ? el('img', { src: im.src, alt: '', style: at20([99, 13, 173, 87]) + ';image-rendering:pixelated' }) : null;
   a.modal('', dlog20(286, 190, pic, txt20(`${me.name}, do you want to play alone, or wait for more humans to join?`, [13, 13, 63, 278]), txt20(`(Computer Opponents: ${comps})`, [64, 13, 84, 264]),
     ok20('Wait', [145, 110, 165, 168], () => a.closeModal()),
@@ -3100,7 +3138,7 @@ function playAlone301(g, go) {
 // ALRT / DITL 3210 (ForceEndTurn @122382, 335 x 210): PICT 3020 at (117, 13), the two paragraphs at (13, 13) and (52, 13), "Wait" at (143, 117) and "Force End" (default) at (143, 222);
 // the words are the ruleset's (rs.forceEndTurn.ask, the paragraphs split at the blank line). The second alert (3220, "the file was busy") has no cause in a page.
 function forceEnd20(text, go) {
-  const a = A(), el = a.el, im = a.IMG['dos:p3020'], [p1, p2] = String(text).split('\n\n');
+  const a = A(), el = a.el, im = V3 && !V4 ? { src: BW3020() } : a.IMG['dos:p3020'], [p1, p2] = String(text).split('\n\n');
   const pic = im ? el('img', { src: im.src, alt: '', style: at20([117, 13, 191, 87]) + ';image-rendering:pixelated' }) : null;
   a.modal('', dlog20(335, 210, pic, raw('span', p1, { class: 'dt20', style: at20([13, 13, 46, 327]) }), raw('span', p2 || '', { class: 'dt20', style: at20([52, 13, 92, 328]) }),
     el('button', { type: 'button', class: 'ok20', style: at20([143, 117, 163, 194]) + ';min-width:0;padding:0', onclick: () => a.closeModal() }, raw('span', 'Wait')),
@@ -5372,6 +5410,9 @@ if (V3) {
     // (3.0.1: the Armageddon alerts and Name a Star are 4.0.5's (ALRT 3240-3255, DLOG 4050: the same items and sizes, audit dialogs-301.tsv);
     // You Won and You Lost 2.0.1's ALRT 5040 / 5050 and their colour twins (Jake's shots 149-195))
     ...(V3 ? { nameStarLayout, youWonLayout: (kind, Y, done) => { if (!own() || !G()) return false; alertById20(String((kind === 'won' ? 5040 : 5050) + (COLOUR3 ? 1 : 0)), [Y.text], Y.ok, done); return true; },
+      // (3.0.1's FollowPathDrag, before @151aa0: ALRT 3330 the first time in a session a fleet is dragged out of its reach, the flag DAT_00eff3c8; after that the
+      // line with no arrows says it. 301c-alert3330)
+      outOfRangeAlert: () => { if (V4 || !G() || H().rules(G()).id !== '301') return false; if (!FUEL301) { FUEL301 = true; alert301(3330); } return true; },
       confirm: (text, yes, labels) => (own() && /armageddon|losing big time|sissy way|ultimate feeling|laughing matter|really late|not launching/.test(String(text)) ? armAsk405(text, yes, labels) : false) } : {}),
     get ownPanel() { return !!G() && own(); },
     // (the New Game window, for 3.0.1's own rules: its Create New Galaxy dialog over the form)

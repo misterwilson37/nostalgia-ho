@@ -21,6 +21,13 @@ Sources (private repo `nostalgia-ho-sources`):
    and in colour (with "Ho! 3.0 Color Picts" from the second disk, 256 colours): mac3 and mac3c both match;
    their i is gone. The program's dialogs are plain boxes (dBoxProc), no title bar or close box: panel.css's black-and-white frame. Config…
    opens over Auto Play, which stays on screen behind it (under20). Only a Hall entry's Details is still uncaptured.)
+   (6 Dec, later: the alerts and the Hall Of Shame's Details, in colour, from the same SheepShaver setup. Abandon Planet asks 3410 / 3420 by the
+   colony's income, or nothing for a new colony (it starts at -$7,501), and only when it sets the mark; the Galaxy menu then reads "Don't
+   Abandon Planet" (`abandon301`). The fuel alert 3330 comes once a session (`outOfRangeAlert`); 3280 at a 21st ship type; the surrender
+   question (3380 / 3390) comes over Surrender To, which stays behind it, and Cancel closes both. Every ALRT's picture is PICT 3020 in black
+   and white, in colour too (`alert301`, `BW3020`). Play a Game 3180 comes after Please Identify Yourself when the Player Password is
+   "Joshua" (the remake keeps no password, so it never asks); Save Before Closing 5000 has the system's caution icon (the remake saves by
+   itself). Still uncaptured: the Hall Of Fame's Details (4100), Quick Help 3010 (no caller found), and the Hope and Ship jokes 3020 / 3030.)
    `tools/mac301-dialogs.js` opens each from the menus for a screenshot (no server needed).
 
 1. ~~The main screen's arrangement.~~ Done: `js/skins/mac3/ui.js` sets `window.HOMAC3` and loads `js/skins/mac12/ui.js`
@@ -176,7 +183,7 @@ another version.
 | Graph History | 201 | DLOG 6055, 6056 | new | close (2 Dec, `graph301`, from `DoGraphDlg` and `SaveGraphInfo`): the last 100 turns, each series scaled to 127 (money rounded up to 50,000s, older records rescaled), the techs as your share of the players still in; legends, the axis and a year every 100; the nine icon cells toggle a series (kept, default the first three); black and white with QuickDraw's patterns. Left: the colours are read from 201, the patterns from their A5 offsets |
 | Auto Play, Config… | none | DLOG 4020, 4021 | new | **inferred** (2 Dec, `autoPlay301`, `config301`): DITL 4020's three choices, Config… dimmed unless the computer plays, the message seconds (0-15, default 2); 4021's two scroll bars. **Captured** 6 Dec (SheepShaver, black and white): as built; Config… opens over Auto Play, which stays behind it, both boxes at DLOG's top (106, 68) |
 | Hall of Fame, Hall of Shame | 198, 199 | DLOG 4080, 4090 | new | **done** (2 Dec, `hall301`): the list, Details, Play Again (`Hh.again`), OK at DITL 4080 / 4090's rectangles; nothing picked on opening. Matches 198 / 199 (empty). Modern convenience: All editions… |
-| A Hall entry's Details | none | DLOG 4100, 4110 | new | **inferred** (2 Dec, `details301`): the game's summary at DITL 4100 / 4110's rectangles with PICT 3500 / 3510. Opens with the i |
+| A Hall entry's Details | 4110: SheepShaver 6 Dec | DLOG 4100, 4110 | new | **done** for 4110 (`details301`): the game's summary at DITL 4100 / 4110's rectangles with PICT 3500 / 3510; Shame's matches the capture. Fame's (4100) still opens with the i |
 | Dip Into Savings | 202 | DLOG 4070 | same as 4.0.5 | **done** (2 Dec): 4.0.5's `dip405` (the same DLOG), with 3.0.1's limit and amount (rules-301 `dipLimit`, `dipAmount`). Matches 202 |
 | Surrender To | 208 | DLOG 6130, ALRT 3380, 3390 | new | **done** (2 Dec, `surrender301`): the players still in, then No One; the first pick follows the original's index (the cell numbered by your player id: its bug, kept); the alert's Cancel takes it back. Matches 208 (the cells' names in Geneva 9, as 074 and 208) |
 | Years Per Turn's picture | none | DLOG 4120 item 9 | new | **inferred** (2 Dec): PICT 3520 (colour) / 3020 (black and white) at item 9's rectangle, as DRAWBWCOLORNEUTRALGUY. 3020 and 3520 **captured** 6 Dec (SheepShaver, black and white and colour) |
@@ -194,9 +201,9 @@ another version.
 
 ## Not in Jake's games (the resource decides; marked so in the remake)
 
-About (DLOG 1100, 1101, 1150, 1151; since caught in 205), the Halls' Details (4100, 4110), Join Fleets (4060), Abandon a planet (ALRT 3410, 3420), Hope and Ship jokes (3020, 3030),
-Print (4040), Auto Play (4020, 4021; since captured in SheepShaver, 6 Dec), Quick Help (3010), Fleet can't reach (3330),
-Too many ship types (3280), Save before closing (5000), Play a Game (3180).
+About (DLOG 1100, 1101, 1150, 1151; since caught in 205), the Halls' Details (4100; 4110 since captured in SheepShaver, 6 Dec), Join Fleets (4060), Abandon a planet (ALRT 3410, 3420; since
+captured, 6 Dec), Hope and Ship jokes (3020, 3030), Print (4040), Auto Play (4020, 4021; since captured, 6 Dec), Quick Help (3010),
+Fleet can't reach (3330), Too many ship types (3280), Save before closing (5000) and Play a Game (3180) (these four since captured, 6 Dec).
 
 Not shown by 3.0.1 at all: the spending warning (ALRT 5060 is still in its resources, but 3.0.1 has no `GiveSpendingWarning`, the
 1.2 / 2.0.1 routine that asked it; the Windows 4.0.5 program has neither the routine nor its words, and Jake saw none in three turns of a
