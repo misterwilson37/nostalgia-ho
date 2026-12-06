@@ -38,6 +38,7 @@ the mark out, and move the row to its version's "captured" notes.
 | `palm-about` | Palm OS 5 1.0.4 (palm) | The splash and About (tFRM 1100: Tbmp 1007, the version, the © lines, OK) | Start the program, or Game menu > About Spaceward Ho!… | Jake |
 | `palm-processing-turn` | Palm OS 5 1.0.4 (palm) | The turn's busy box (" Processing Turn…", and " Calculating Turn…" under Auto Play: its place, frame and colours) | Tap E (End Turn) and catch the screen in the 2 seconds it shows; or run Auto Play | Jake |
 | `win31-organize-5-piles` | Windows 3.1 2.0 (dos, Windows look) | Organize Ships with a pile past the first column (read in ORGFLEETSDLGPROC 3 Dec 2026: twelve places, 4 a column, 135 apart) | Ships > Organize Ships... with five or more fleets of one type at a star | Claude |
+| `dos-organize-5-piles` | DOS 2.0.1 (dos) | Organize Ships with a pile past the first column (read in FUN_b000_d170 6 Dec 2026: twelve places, 4 a column, 136 apart) | Ships > Organize Ships... with five or more fleets of one type at a star | Claude (DOSBox) |
 
 ## In the original, not built yet
 

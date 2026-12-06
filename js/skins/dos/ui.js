@@ -2108,24 +2108,38 @@ function gameInfoDos() {
   return true;
 }
 
-// Ships, Organize Ships: 457 x 323 (the program's Organize Fleets window: the fleets of one design at the star as piles; click a pile, then another to move a ship, Shift-click moves the whole pile)
+// Ships, Organize Ships: the program's Organize Fleets window (OrgFleetsBox, 57 x 23 cells, 456 x 322; FUN_b000_d170, read 6 Dec 2026, as WINHO.EXE's ORGFLEETSDLGPROC):
+// twelve places for piles (a count each, the words at 0x8674), 4 a column 45 apart, the columns 136 apart (Windows: 135), each 136 x 40 from the picture item's
+// corner (25, 71), its count right-aligned to 16 and the design's picture at 16 (FUN_b000_cfa1). At the opening the star's fleets of the chosen fleet's design fill
+// places 0-10 in order, and any more all go into place 11 (case 5). A press on a place with ships picks it up; the release on another place (an empty one too) moves
+// one ship there, or the whole pile with Shift (key flag 4); a press on an empty place or outside them plays the click, a release outside them does nothing
+// (case 0x2e). Group All (b000:d584) puts all in place 0; Divide All (d5b9) gives places 0-10 each max(1, total / 12) while ships are left and place 11 the rest;
+// OK (d644) gives the fleets the places' counts in order, ends the emptied ones and makes new fleets for the rest. Captured with two piles
+// (v20dos-orig-organize.png); a pile past the first column is read, not captured: the "i" (dos-organize-5-piles). THE REMAKE'S: a tap on a pile and a tap on
+// another place does what the drag does (touch); the picked pile's dotted outline (the program draws the picture with its selected flag, FUN_1000_3f25, not read).
 function organizeDos(sid) {
   const a = window.HOAPI, H = window.HO, g = a.G, f0 = (a.curFleet && a.curFleet()) || g.fleets.find(f => f.owner === a.ME && f.star === sid && f.to == null && !f.sat);
   if (!f0 || f0.star !== sid || Object.keys(f0.ships).length !== 1) return false;
   const did = +Object.keys(f0.ships)[0], d = H.getDesign(g, a.ME, did);
   const fleets = g.fleets.filter(f => f.owner === a.ME && f.star === sid && f.to == null && Object.keys(f.ships).length === 1 && +Object.keys(f.ships)[0] === did);
-  const piles = fleets.map(f => ({ f, n: f.ships[did] })); let sel = null;
-  const box = dListBox(416, 195, 20, 64); box.classList.add('dd-piles'); box.style.padding = '0';
-  const moveTo = (i) => { if (!sel) return; const from = piles[sel.pile], n = sel.all ? from.n : 1; if (i === -1) { piles.push({ f: null, n: 0 }); i = piles.length - 1; } if (i === sel.pile) { sel = null; show(); return; } from.n -= n; piles[i].n += n; sel = null; show(); };
+  // (piles 0-11 are the places; a fleet past the eleventh is a pile of its own with n 0, its ships counted in place 11, so OK can take them from it)
+  const piles = Array.from({ length: 12 }, () => ({ f: null, n: 0 })); let sel = null, dlg = null;
+  fleets.forEach((f, k) => { if (k < 11) piles[k] = { f, n: f.ships[did] }; else { if (!piles[11].f) piles[11].f = f; else piles.push({ f, n: 0 }); piles[11].n += f.ships[did]; } });
+  const frame = a.el('div', { class: 'dd-orgframe', 'aria-hidden': 'true' }); dAt(frame, 19, 63, 418, 197);
+  const area = a.el('div', { class: 'dd-piles', role: 'listbox', 'aria-label': 'Piles', tabindex: 0 }); dAt(area, 25, 71, 408, 182);
+  const at = (e) => { const r = area.getBoundingClientRect(), k = r.width / 408, x = (e.clientX - r.left) / k, y = (e.clientY - r.top) / k; if (x < 0 || y < 0) return -1; const c = Math.floor(x / 136), w = Math.floor(y / 45), i = c * 4 + w; return w < 4 && i < 12 ? i : -1; };
+  const click = () => { if (a.Sound) a.Sound.play(1000); };
   function show() {
-    box.textContent = '';
-    piles.forEach((p, i) => { if (!p.n && !p.f) return;
-      const row = a.el('div', { class: 'dd-pile' + (sel && sel.pile === i ? ' sel' : ''), role: 'option', tabindex: 0, draggable: p.n ? 'true' : null, onclick: (e) => { if (sel && sel.pile !== i) { moveTo(i); return; } if (p.n) { sel = { pile: i, all: e.shiftKey }; show(); } },
-        ondragstart: (e) => { sel = { pile: i, all: e.shiftKey }; try { e.dataTransfer.setData('text/plain', 'ship'); } catch (x) {} }, ondragover: (e) => e.preventDefault(), ondrop: (e) => { e.preventDefault(); moveTo(i); } },
-        a.el('span', { class: 'n', translate: 'no' }, p.n ? String(p.n) : ''), p.n ? shipPicEl(d, 40) : a.el('span'));
-      box.append(row); });
-    box.append(a.el('div', { class: 'dd-pile new', 'aria-label': 'New pile', onclick: () => { if (sel) moveTo(-1); }, ondragover: (e) => e.preventDefault(), ondrop: (e) => { e.preventDefault(); moveTo(-1); } }));
+    area.textContent = '';
+    piles.slice(0, 12).forEach((p, i) => { if (!p.n) return;
+      const pl = a.el('div', { class: 'dd-pile' + (sel && sel.pile === i ? ' sel' : ''), role: 'option', translate: 'no' }); dAt(pl, 136 * Math.floor(i / 4), 45 * (i % 4), 136, 40);
+      const n = a.el('span', { class: 'n' }, String(p.n)); dAt(n, 1, 13, 16, 14); /* (Chicago 12, its ink ending 13 in and 23 down, as captured) */ const pic = shipPicEl(d, 40); dAt(pic, 16, 0, null, 40);
+      pl.append(n, pic); area.append(pl); });
+    if (dlg && piles.slice(0, 12).some((p, i) => p.n && i > 3) && a.markInferred) a.markInferred(dlg.closest('.win') || dlg, 'dos-organize-5-piles');
   }
+  let down = null;
+  area.addEventListener('pointerdown', (e) => { e.preventDefault(); const i = at(e); down = i; if (sel && sel.pile !== i) return; if (i >= 0 && piles[i].n) { sel = { pile: i, all: e.shiftKey }; show(); } else if (!sel) click(); });
+  area.addEventListener('pointerup', (e) => { const i = at(e), dn = down; down = null; if (!sel) return; if (i === sel.pile && dn === i) return; const from = piles[sel.pile], n = sel.all ? from.n : 1; if (i >= 0 && i !== sel.pile) { from.n -= n; piles[i].n += n; } sel = null; show(); });
   const apply = () => {
     const temps = [];
     for (const p of piles) if (p.f && p.n < p.f.ships[did]) { if (p.n === 0) temps.push(p.f); else { const t = H.splitFleet(g, p.f, { [did]: p.f.ships[did] - p.n }); if (t) temps.push(t); } }
@@ -2134,9 +2148,10 @@ function organizeDos(sid) {
     for (const p of piles) if (!p.f && p.n > 0) take(p.n);
     a.closeModal(); a.save(); a.renderPanel(); a.draw();
   };
-  const grp = () => { const t = piles.reduce((x, p) => x + p.n, 0); piles.forEach((p, i) => { p.n = i ? 0 : t; }); sel = null; show(); };
-  const dvd = () => { const t = piles.reduce((x, p) => x + p.n, 0); piles.forEach(p => { p.n = 0; }); for (let k = 0; k < t; k++) { if (k < piles.length) piles[k].n = 1; else piles.push({ f: null, n: 1 }); } sel = null; show(); };
-  dDialog(457, 323, null, [dText(tx('To Organize Fleets:'), 24, 14), dText('♦ ' + tx('Click and drag fleets into desired number of piles'), 24, 28), dText('♦ ' + tx('Shift-Click selects an entire pile'), 24, 42), box,
+  const total = () => piles.reduce((x, p) => x + p.n, 0);
+  const grp = () => { const t = total(); piles.forEach((p, i) => { p.n = i ? 0 : t; }); sel = null; show(); };
+  const dvd = () => { let t = total(); const per = Math.max(1, Math.trunc(t / 12)); piles.forEach(p => { p.n = 0; }); for (let k = 0; k < 11; k++) { piles[k].n = Math.min(per, t); t -= piles[k].n; } piles[11].n = Math.max(0, t); sel = null; show(); };
+  dlg = dDialog(456, 322, null, [dText(tx('To Organize Fleets:'), 24, 14), dText('♦ ' + tx('Click and drag fleets into desired number of piles'), 24, 28), dText('♦ ' + tx('Shift-Click selects an entire pile'), 24, 42), frame, area,
     dButton('Group All', 33, 281, 94, 25, grp, { hot: 0 }), dButton('Divide All', 145, 281, 102, 25, dvd, { hot: 0 }), dButton('Cancel', 272, 281, 71, 25, () => a.closeModal(), { hot: 0 }), dButton('OK', 361, 281, 70, 25, apply, { hot: 0 })], 'Organize Fleets');
   show(); return true;
 }

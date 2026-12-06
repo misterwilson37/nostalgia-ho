@@ -79,6 +79,15 @@ words' ink 5 down and 38 in. After the change the window differs from the captur
 scroll bar's thumb in the Reports window has a 2-pixel black line down its middle (rows 2-9 of its 13), which the main window's fleet-list thumb in the same
 capture does not; the remake draws neither.
 
+**Organize Ships, 6 Dec 2026** (`organizeDos`; FUN_b000_d170 read, its command cases disassembled from the flat image: Group All b000:d584, Divide All d5b9, OK
+d644): the window is the template's 57 x 23 cells (456 x 322; the remake had 457 x 323), and the piles are the program's twelve places, as WINHO.EXE's
+ORGFLEETSDLGPROC: 4 a column 45 apart, the columns 136 apart (Windows 135), each 136 x 40 from (25, 71), the count right-aligned to 16 in Chicago 12 and the
+picture at 16 (FUN_b000_cfa1). The star's fleets of the design fill places 0-10 and the rest go into place 11; a drop on a place moves one ship or, with
+Shift, the pile; Group All all into place 0; Divide All max(1, total / 12) to each of places 0-10 and the rest to place 11; OK gives the fleets the counts in
+order, ends the emptied ones, makes new ones for the rest. The remake had a free list with a "new pile" row and no limit. Compared with
+`v20dos-orig-organize.png` pixel by pixel: the same but for the ship pictures (the capture's design is another). A pile past the first column carries the
+"i" (`dos-organize-5-piles`). Not read: how the picked pile is shown (FUN_1000_3f25's selected flag); the remake keeps its dotted outline.
+
 **Left (before round 2):** the Startup window (FUN_b000_4130: captured `v20dos-orig-startup.png`, 320 x 406, the picture 1002, the New World Computing logo 9999, Open Game / New Game / Cancel; the remake's title page is its own); the report bubble's step to the next report (FUN_b000_78d9); the report sounds by the report's kind (FUN_b000_80e1, its table read, not tied to the remake's texts one by one); the System Menu of the Reports window's control-menu box (FUN_b000_ea30: Move, Size, Close; ours closes the window).
 
 **A caution for the rest of the table.** The first table's rows of overlay routines (segments 9000 to c000) were classified from the decompile with the wrong far calls: a row that says "no call of a routine that draws" can be wrong (FUN_b000_82f5, the report bubble's drawing, and FUN_b000_871a, the news after a turn, are rows of that kind; FUN_b000_562b is called "a developer's trace" and is the Game Info window's procedure). They should be read again with en2.flat (`audit/dos-2.0.1/tools/dz2.py` annotates a routine's calls, string ids and strings). **Done: see "Re-check of the overlay rows" at the end of this file.**

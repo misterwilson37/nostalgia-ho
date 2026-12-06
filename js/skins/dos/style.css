@@ -207,11 +207,12 @@ html.dosframe #msg .card .count { font: calc(14 * var(--du))/calc(14 * var(--du)
 html.dosframe #msg .card .mbtns { margin-top: calc(4 * var(--du)); }
 html.dosframe .dosroster .rdone { margin-left: 0; padding: 0; position: absolute; left: calc(1 * var(--du)); }
 
-.dd-pile { display: flex; align-items: center; gap: calc(8 * var(--du)); height: calc(45 * var(--du)); padding-left: calc(14 * var(--du)); cursor: pointer; box-sizing: border-box; }
-.dd-pile .n { width: calc(16 * var(--du)); }
-.dd-pile img { height: calc(40 * var(--du)); width: auto; image-rendering: pixelated; }
-.dd-pile.sel { outline: calc(1 * var(--du)) dotted #000; outline-offset: calc(-3 * var(--du)); }
-.dd-piles { padding: 0; }
+.dd-pile { cursor: pointer; }
+.dd-pile .n { text-align: right; font: calc(15 * var(--du))/calc(14 * var(--du)) "DOS Chicago 12", sans-serif; font-synthesis: none; } /* (the count's ink 9 high, its foot 23 below the place's top: v20dos-orig-organize.png) */
+.dd-pile img { image-rendering: pixelated; }
+.dd-pile.sel { outline: calc(1 * var(--du)) dotted #000; outline-offset: calc(-1 * var(--du)); }
+.dd-piles { background: #fff; cursor: pointer; touch-action: none; }
+.dd-orgframe { box-sizing: border-box; border: solid #000; border-width: calc(1 * var(--du)) calc(2 * var(--du)); } /* (captured: 2 across at the sides, 1 at top and bottom) */
 
 .dd-cells { overflow: hidden; }
 .dd-cell2 { cursor: pointer; }
