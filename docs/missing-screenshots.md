@@ -88,12 +88,12 @@ computers** (`v20dos-orig-skills-dumb.png`: the computer reads Novice, as built;
 
 | Screen | Why it matters | Who |
 |---|---|---|
-| A battle **at a planet** (the planet's group) | Still from Mac 1.2 (battles while fought, several groups, won and lost: captured 23 Nov, `captures/battles/`) | Claude |
-| "You were destroyed immediately"; "You have no information" | Words placed from the Mac | Claude |
-| Bolts of Weapons 6 and over | Colours past 5 follow the hue rule, not a capture | Claude (a longer game) |
-| **Skip** pressed in the middle of a battle | What Skip does on DOS is not known | Claude |
-| **Won game** box, **Name a Star**, **lost game** box | Built from the Windows boxes and the Mac's | Jake (a win), Claude (a loss) |
-| Alerts other than the fuel one: Revert to Saved, Force Turn Update (dimmed in a one-player game) | The box's height, picture and buttons follow the fuel alert. **"abandon them?" taken 6 Dec 2026** (`v20dos-orig-alert-abandon.png`): matches but for the D's underline, added | Claude |
+| A battle **at a planet** (the planet's group) | **Taken** by Jake 24 Nov (images 0033, 0153, 0171-0174); the planet's place fitted to them with no pixel off | Done |
+| "You were destroyed immediately"; "You have no information" | **Taken** by Jake (images 0058, 0063, 0170); the lines placed from them | Done |
+| Bolts of Weapons 6, 7, 8 and 10 and over | W 9 measured on Jake's image0134; the rest follow the hue rule. Jake's Stingray (10/8) battle is said to be in his set but its frames are not found yet | Claude (find the frames, or a longer game) |
+| **Skip** pressed in the middle of a battle | **Taken** by Jake (images 49-51, 172-174): the battle's end at once; the remake does the same | Done |
+| **Won game** box, **Name a Star**, **lost game** box | **Taken** by Jake (images 0160-0165, 0179); built from them | Done |
+| Alerts other than the fuel one: Force Turn Update (dimmed in a one-player game). Revert to Saved: taken by Jake (images 0084, 0164), but the remake never asks it (it saves every move; the item stays dimmed) | The box's height, picture and buttons follow the fuel alert. **"abandon them?" taken 6 Dec 2026** (`v20dos-orig-alert-abandon.png`): matches but for the D's underline, added | Claude |
 | A click on a row of the Reports window (FUN_b000_7742, 78d9: read 3 Dec 2026; it is not the bubble's step) | Built from the code: the row inverted for 5 ticks, then its star selected | Done; a capture would only confirm it |
 | Report **sounds** by kind (a recording, not a picture) | The jump table read in full 3 Dec 2026 (FUN_b000_80e1) and built; the default is the click (1000) | Done; a recording would only confirm it |
 | The map: page click on a scroll bar, a dragged thumb, the smallest zoom's stars | Taken from Mac 1.2 | Claude |
