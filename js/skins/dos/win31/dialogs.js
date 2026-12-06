@@ -621,7 +621,8 @@ W.alert = function (paras, btns, o) {
   // (the resource's "&OK", "&Cancel", "&Yes", "&No": the first letter is the access letter, captured under the wait alert's Wait and Continue)
   [201, 202, 203].forEach((id, i) => { rects[id] = [xr - i * step, H0 - 68, bw, 28]; const b = order[k - 1 - i]; text0[id] = b ? '&' + String(b.label).replace(/&/g, '&&') : ''; if (b) on[id] = () => { done(); if (b.fn) b.fn(); }; });
   const img = a.IMG['dos:d3520'];
-  const dlg = W.build(4, { label: paras[0], client: [CW, CH], rects, text: text0, on, close: done,
+  // (plainLetters: ALERTPICDLGPROC's WM_INITDIALOG gives its three buttons SUBCLASSALERTBTN, as ALERTBOXDLGPROC does: a plain W presses Wait)
+  const dlg = W.build(4, { label: paras[0], client: [CW, CH], rects, text: text0, on, close: done, plainLetters: true,
     pics: { 999: (x, w, h) => { x.fillStyle = '#fff'; x.fillRect(0, 0, w, h); if (img && img.width) x.drawImage(img, 0, 0); } } });
   if (!dlg) return null;
   [201, 202, 203].forEach((id, i) => { const e = dlg.get(String(id)); if (e && i >= k) e.style.display = 'none'; });

@@ -372,7 +372,7 @@ W.build = function (id, o) {
     if (e.key === 'Enter' && !(e.target && e.target.tagName === 'BUTTON')) { const b = client.querySelector('button.w31b.def') || dlg.get('1'); if (b) { e.preventDefault(); b.click(); } }
   });
   if (o.closeOnClick) d.addEventListener('click', () => dlg.close());
-  // o.plainLetters (template 2, ALERTBOX): a plain letter presses the button whose access letter it is. The program subclasses that template's
+  // o.plainLetters (template 2, ALERTBOX, and template 4, ALERT_LLPIC): a plain letter presses the button whose access letter it is. The program subclasses those templates'
   // buttons (SUBCLASSALERTBTN @1008:0000): on WM_CHAR, a letter matching the one after "&" in the button's words sends it BM_SETSTATE 1 then 0
   // (it shows pressed for a moment); Windows' dialog manager then presses it (seen in WINHO.EXE under Windows 3.1: "o" in the no-printer
   // alert closes it, as OK does)
