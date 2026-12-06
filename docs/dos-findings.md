@@ -895,3 +895,8 @@ a teal End Turn button, after the DOS game's `d5000` button picture.
   `SetCellsTo*`, the same window as `SENDMESSAGEDLGPROC`): to whom, I Like / I Don't Like /
   I Own, Planet or Player, which one; codes 0x40c-0x410, ten a turn, reported in pass 2
   (reports 1036-1050, she 1041-1045) with a true "I own" marking the star (`rs.cannedChat`).
+  Read 6 Dec 2026 in DOS 2.0.1 (a000:ecba I Own, a000:ee3c a planet; WINHO.EXE's 1070:0fe1 and 113a are
+  the same): a star's cell holds the star's own picture word (the map's look) and its name; I Own lists
+  the colony slots in order, a planet the chosen star then the nearest (ties by name). With more than 20
+  colonies I Own's search past the 20th writes the selected star one cell past the choices (0x75c4 + 20 x
+  24), into the chosen list's "To" cell (0x77a4): the remake's DOS look keeps that, as its Windows look does.

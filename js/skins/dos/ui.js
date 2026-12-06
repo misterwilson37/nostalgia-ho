@@ -2167,9 +2167,20 @@ function chatDos() {
     if (step === 0) return tos.map(o => ({ id: String(o[0]), name: o[1], icon: pl(o[0]) ? hat(pl(o[0])) : null, off: !!o[2] }));
     if (step === 1) return C.actions.map((x, i) => ({ id: i, i, name: x.label, icon: 'dos:i' + (3000 + i) }));
     if (step === 2) return C.actions[ch[1].i].parts[0][2].map((o, i) => ({ id: i, i, name: o[0], icon: 'dos:i' + (3010 + i), kind: o[1] }));
-    const kind = ch[2].kind; return C.list(g, ME, kind, a.UI.sel).map(o => ({ id: String(o[0]), name: o[1], icon: kind === 'players' && pl(o[0]) ? hat(pl(o[0])) : null, off: !!o[2] }));
+    // (a star's cell holds the star's picture as the map shows it, the star record's picture word, and its name: a000:ecba for I Own, a000:ee3c for a planet,
+    // the same routines as WINHO.EXE's 1070:0fe1 and 113a; I Own's stars in the colony slots' order (js/rules-dos.js colOrder), the others the chosen star then the nearest)
+    const kind = ch[2].kind, look = (id) => { const b = ((a.starLook && a.starLook(+id)) || {}).base; return typeof b === 'string' && /^dos:i\d+$/.test(b) ? b : null; };
+    const rows = kind === 'owned' ? owned().slice(0, 20).map(s => [s.id, s.name]) : C.list(g, ME, kind, a.UI.sel);
+    return rows.map(o => ({ id: String(o[0]), name: o[1], icon: kind === 'players' ? (pl(o[0]) ? hat(pl(o[0])) : null) : look(o[0]), off: !!o[2] }));
   };
+  const owned = () => { const p = a.me(), o = (p.colOrder || []).map(id => g.stars[id]).filter(s => s && s.owner === ME); return o.concat(H.colonies(g, ME).filter(s => !o.includes(s))); };
+  // The program's bug, kept (as in the Windows look): with more than 20 colonies I Own (a000:ecba) looks past the 20th for the selected star and writes that one
+  // cell past the choices' end (0x75c4 + 20 x 24), which is the chosen list's first cell (0x77a4): the "To" cell shows the star. Only the drawing: the message still goes to the player chosen.
+  const spill = () => { if (step !== 3 || !ch[2] || ch[2].kind !== 'owned' || !ch[0]) return; const o = owned(); if (o.length <= 20) return;
+    const s = o.slice(20).find(x => x.id === a.UI.sel); if (!s) return; const lk = ((a.starLook && a.starLook(s.id)) || {}).base;
+    ch[0] = Object.assign({}, ch[0], { name: s.name, icon: typeof lk === 'string' && /^dos:i\d+$/.test(lk) ? lk : null }); };
   const refresh = () => {
+    spill();
     prompt.textContent = tx(PR[Math.min(step, 3)]);
     left.set(ch.map((c, i) => c ? { name: c.name, icon: c.icon, pick: () => { for (let k = i; k < 4; k++) ch[k] = null; step = i; refresh(); } } : { name: '' }));
     right.set(step > 3 ? [] : choices().map(c => Object.assign(c, { pick: c.off ? null : () => { ch[step] = { id: c.id, i: c.i, name: c.name, icon: c.icon, kind: c.kind }; step = ch[1] && ch[1].i === 2 && step === 1 ? 2 : step + 1; refresh(); } })));
