@@ -19,6 +19,7 @@ the mark out, and move the row to its version's "captured" notes.
 | Id | Version (skin) | Screen | How to reach it | Who |
 |---|---|---|---|---|
 | `amiga-game-info` | Amiga 2.0 (amiga) | SpielInformation / Game Information (table data+0x1d02, 544 × 158: the galaxy in a sentence, the year, the people) | At the start of a turn, Spieleintrag: type a name, then Info.. | Jake |
+| `mac505-aqua` | Mac 5.0.5 (mac5, Mac OS X look) | The whole window under Aqua: menu bar, title bars, scroll bars, pop-ups, push buttons (the program's own drawing as on OS 9) | Run 5.0.5 on Mac OS X 10.1-10.4 (PowerPC) or 10.4-10.6 (Rosetta) | Jake or Claude (an emulator for PowerPC Mac OS X, e.g. QEMU) |
 | `mac505-name-a-star` | Mac 5.0.5 (mac5) | Congratulations! / Name a Star (PPob 156): a win that brings a new rank | Win a game at a rank you haven't reached | Jake |
 | `mac505-timed-clock` | Mac 5.0.5 (mac5) | The End Turn globe in a timed game: the bank as minutes:seconds, the wedge the share of the turn's limit used (FUN_100a6f64) | New Game with a Turn Time Limit (a network game in the original) | Jake |
 | `mac505-hope` | Mac 5.0.5 (mac5) | Misery, Sadness, Despair... (Abandon Hope, PPob 158) | Evacuate Planet on your colony named Hope: one time in three the question comes in this window | Jake |

@@ -595,3 +595,87 @@ html.m5win .m5inferred { position: absolute; right: calc(6 * var(--u)); top: 50%
   background: #3d6fd6; color: #fff; font: italic bold calc(9 * var(--u)) / calc(12 * var(--u)) Georgia, serif; text-align: center; cursor: help; z-index: 2; }
 
 html.m5win .m5ctx { position: fixed; z-index: 1000; top: auto; display: block; font: bold calc(12 * var(--u)) / 1 Charcoal, "Charcoal Stand-in", Chicago, "Lucida Grande", Geneva, sans-serif; } /* (the map's contextual menu, FUN_100c1350) */
+
+/* ======== the Aqua look (os-macosx): 5.0.5 is a Carbon program, which Mac OS X dressed in Aqua (Jake, 6 Dec 2026). No capture of it
+   running on X: only what the system draws changes (the menu bar and menus, title bars and their lights, scroll bars, pop-ups, push
+   buttons, window backgrounds, the system font Lucida Grande); what the program draws itself (the column, the map, the bubble, the
+   globe, the pictures) stays as on OS 9. The windows keep 5.0.5's sizes (Aqua's title and menu bars are 22 high, these 20), so
+   nothing inside them moves. The main window's title carries the remake's "i" while this look is on. ======== */
+html.m5win #m5cap .m5inferred { display: none; }
+html.m5win.os-macosx #m5cap .m5inferred { display: block; }
+html.m5win.os-macosx { --aqf: "Lucida Grande", "Lucida Sans Unicode", "Luxi Sans", "Helvetica Neue", Helvetica, Arial, sans-serif;
+  --aqpin: repeating-linear-gradient(#f6f6f6 0 var(--u), #e8e8e8 var(--u) calc(2 * var(--u)));
+  --aqgel: linear-gradient(#fdfdfd 0%, #eaeaea 48%, #d7d7d7 52%, #ececec 80%, #ffffff 100%);
+  --aqblue: linear-gradient(#d4e8fc 0%, #7fb6ef 45%, #4c94e6 52%, #6db1f3 80%, #b8e1ff 100%);
+  --aqblueh: linear-gradient(90deg, #d4e8fc 0%, #7fb6ef 45%, #4c94e6 52%, #6db1f3 80%, #b8e1ff 100%); }
+/* the menu bar: white with faint stripes, the menus at the left in Lucida Grande, the clock at the right; no application menu at the
+   right (OS 9's); the remake's Ho! menu stands where the Apple menu's items went, in the application menu, bold */
+html.m5win.os-macosx #menubar { background: linear-gradient(#ffffff, #f2f2f2 50%, #e6e6e6 51%, #f6f6f6); border-bottom: var(--u) solid #a8a8a8;
+  font: calc(14 * var(--u)) / 1 var(--aqf); padding-left: calc(8 * var(--u)); }
+html.m5win.os-macosx #menubar .menu { order: 0; }
+html.m5win.os-macosx #menubar .m5mbr { order: 9; }
+html.m5win.os-macosx #menubar .mbtn { font: calc(14 * var(--u)) / 1 var(--aqf); color: #000; padding: 0 calc(10 * var(--u)); }
+html.m5win.os-macosx #menubar .mbtn.logo { font-weight: bold; }
+html.m5win.os-macosx #menubar .mbtn[aria-expanded="true"] { background: linear-gradient(#5a99f0, #2a69d6); color: #fff; }
+html.m5win.os-macosx #menubar::before, html.m5win.os-macosx #menubar::after { display: none; }
+html.m5win.os-macosx #menubar .m5mbr .m5gv, html.m5win.os-macosx #menubar .m5mbr .m5ap { display: none; }
+html.m5win.os-macosx #menubar .m5mbr .m5tm { padding-right: calc(14 * var(--u)); }
+html.m5win.os-macosx #menubar .dropdown, html.m5win.os-macosx .m5ctx { background: rgba(250, 250, 250, .96); border: var(--u) solid rgba(0, 0, 0, .25); border-top: 0;
+  border-radius: 0 0 calc(5 * var(--u)) calc(5 * var(--u)); box-shadow: 0 calc(5 * var(--u)) calc(14 * var(--u)) rgba(0, 0, 0, .35); padding: calc(4 * var(--u)) 0; font: calc(14 * var(--u)) / 1 var(--aqf); }
+html.m5win.os-macosx #menubar .dropdown button[role=menuitem], html.m5win.os-macosx .m5ctx button[role=menuitem] { height: calc(19 * var(--u)); font: calc(14 * var(--u)) / 1 var(--aqf); }
+html.m5win.os-macosx #menubar .dropdown button[role=menuitem]:hover:not(:disabled), html.m5win.os-macosx .m5ctx button[role=menuitem]:hover:not(:disabled) { background: linear-gradient(#5a99f0, #2a69d6); }
+html.m5win.os-macosx #menubar .dropdown hr, html.m5win.os-macosx .m5ctx hr { border-top-color: #dadada; box-shadow: none; }
+/* title bars: pinstriped silver, the title in Lucida Grande 13, the three lights at the left (close red, minimise yellow, zoom green) */
+html.m5win.os-macosx #m5cap, html.m5win.os-macosx .win.m5dlg > .wtitle, html.m5win.os-macosx #m5hist .m5wtitle, html.m5win.os-macosx #m5graphwin .m5wtitle {
+  background: repeating-linear-gradient(rgba(255, 255, 255, .35) 0 var(--u), transparent var(--u) calc(2 * var(--u))), linear-gradient(#ededed, #d1d1d1); border-color: #8f8f8f; }
+html.m5win.os-macosx #m5cap { border: var(--u) solid #8f8f8f; border-bottom: var(--u) solid #8f8f8f; border-radius: calc(6 * var(--u)) calc(6 * var(--u)) 0 0; }
+html.m5win.os-macosx #m5cap #title, html.m5win.os-macosx .win.m5dlg > .wtitle, html.m5win.os-macosx .win.m5dlg > .wtitle span { background: none; font: calc(13 * var(--u)) / calc(20 * var(--u)) var(--aqf); color: #222; }
+html.m5win.os-macosx #m5hist .m5wtitle span, html.m5win.os-macosx #m5graphwin .m5wtitle span { background: none; font: calc(11 * var(--u)) / calc(13 * var(--u)) var(--aqf); color: #222; }
+html.m5win.os-macosx #m5cap .m5close, html.m5win.os-macosx #m5cap .m5boxes { top: calc(3 * var(--u)); height: calc(13 * var(--u)); border: 0; }
+html.m5win.os-macosx #m5cap .m5close { left: calc(8 * var(--u)); width: calc(13 * var(--u)); border-radius: 50%; box-shadow: inset 0 0 0 var(--u) #9e2b20;
+  background: radial-gradient(circle at 50% 28%, rgba(255, 255, 255, .95) 0 calc(2 * var(--u)), transparent calc(3.5 * var(--u))), radial-gradient(circle at 50% 75%, #ff9e8a, #e2443a 60%, #b8241b); }
+html.m5win.os-macosx #m5cap .m5boxes { left: calc(29 * var(--u)); right: auto; width: calc(34 * var(--u));
+  background: radial-gradient(circle at calc(6.5 * var(--u)) calc(3.6 * var(--u)), rgba(255, 255, 255, .95) 0 calc(2 * var(--u)), transparent calc(3.5 * var(--u))),
+    radial-gradient(circle at calc(27.5 * var(--u)) calc(3.6 * var(--u)), rgba(255, 255, 255, .95) 0 calc(2 * var(--u)), transparent calc(3.5 * var(--u))),
+    radial-gradient(circle at calc(6.5 * var(--u)) calc(6.5 * var(--u)), #ffd96a, #e6a81a calc(5.5 * var(--u)), #9c6d00 calc(6.5 * var(--u)), transparent calc(6.6 * var(--u))),
+    radial-gradient(circle at calc(27.5 * var(--u)) calc(6.5 * var(--u)), #a6e98a, #4fb535 calc(5.5 * var(--u)), #2f7a1c calc(6.5 * var(--u)), transparent calc(6.6 * var(--u))); }
+html.m5win.os-macosx.m5modal #m5cap .m5close, html.m5win.os-macosx.m5modal #m5cap .m5boxes { visibility: visible; filter: grayscale(1) opacity(.5); }
+html.m5win.os-macosx #m5hist .m5close, html.m5win.os-macosx #m5graphwin .m5close { top: calc(1.5 * var(--u)); width: calc(10 * var(--u)); height: calc(10 * var(--u)); border: 0; border-radius: 50%;
+  box-shadow: inset 0 0 0 var(--u) #9e2b20; background: radial-gradient(circle at 50% 30%, rgba(255, 255, 255, .9) 0 var(--u), transparent calc(2.5 * var(--u))), radial-gradient(circle at 50% 75%, #ff9e8a, #e2443a 60%, #b8241b); }
+html.m5win.os-macosx #m5hist .m5wbox, html.m5win.os-macosx #m5graphwin .m5wbox { display: none; }
+/* window and dialog backgrounds: the pinstripes; the dialogs with Aqua's rounded top and soft shadow */
+html.m5win.os-macosx .win.m5dlg { background: var(--aqpin); border-color: rgba(0, 0, 0, .45); border-radius: calc(6 * var(--u)) calc(6 * var(--u)) calc(3 * var(--u)) calc(3 * var(--u));
+  box-shadow: 0 calc(10 * var(--u)) calc(28 * var(--u)) rgba(0, 0, 0, .5); overflow: hidden; }
+html.m5win.os-macosx .win.m5dlg > .wbody { background: transparent; }
+/* scroll bars: a white, softly inset track, the blue gel thumb with round ends, the arrows in white gel */
+html.m5win.os-macosx .m5sb, html.m5win.os-macosx #m5hist .m5hsb { background: #f2f2f2; border-color: #a0a0a0; }
+html.m5win.os-macosx .m5sb .tr, html.m5win.os-macosx #m5hist .m5hsb .tr { background: linear-gradient(90deg, #d8d8d8, #f8f8f8 35%, #fff 60%, #e8e8e8); box-shadow: none; }
+html.m5win.os-macosx .m5sb.h .tr { background: linear-gradient(#d8d8d8, #f8f8f8 35%, #fff 60%, #e8e8e8); }
+html.m5win.os-macosx .m5sb .th, html.m5win.os-macosx #m5hist .m5hsb .th { border: var(--u) solid #3f73c0; border-radius: calc(7 * var(--u)); background: var(--aqblueh); }
+html.m5win.os-macosx .m5sb.h .th { background: var(--aqblue); }
+html.m5win.os-macosx #m5hist .m5hsb .th::after { display: none; }
+html.m5win.os-macosx .m5sb .ar, html.m5win.os-macosx #m5hist .m5hsb .ar { border-color: #a0a0a0; background-color: transparent; background-image: var(--aqgel); }
+html.m5win.os-macosx #m5hist .m5hsb .a0 { background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='9' height='9'%3E%3Cpath d='M4.5 2L7 6H2z' fill='%23333'/%3E%3C/svg%3E"), var(--aqgel); }
+html.m5win.os-macosx #m5hist .m5hsb .a1 { background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='9' height='9'%3E%3Cpath d='M2 3h5L4.5 7z' fill='%23333'/%3E%3C/svg%3E"), var(--aqgel); }
+html.m5win.os-macosx .m5sb .ar:active, html.m5win.os-macosx #m5hist .m5hsb .ar:active { background-image: var(--aqblue); }
+html.m5win.os-macosx .m5corner { background: #f2f2f2; border-color: #a0a0a0; }
+/* pop-up menus: white gel with the blue cap and its two arrows at the right */
+html.m5win.os-macosx .m5pop { min-height: 0; border: var(--u) solid #8a8a8a; border-radius: calc(5 * var(--u)); font: calc(12 * var(--u)) / 1 var(--aqf);
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='18' height='18'%3E%3Cpath d='M6 7.5l3-3.5 3 3.5zM6 10.5l3 3.5 3-3.5z' fill='%23fff'/%3E%3C/svg%3E") right center / calc(18 * var(--u)) 100% no-repeat,
+    var(--aqblue) right center / calc(18 * var(--u)) 100% no-repeat, var(--aqgel); }
+/* push buttons: the gel pill, the default one blue */
+html.m5win.os-macosx .m5btn, html.m5win.os-macosx .win.m5dlg .btns button { border: var(--u) solid #7a7a7a !important; border-radius: calc(10 * var(--u)) !important;
+  background: var(--aqgel) !important; box-shadow: 0 var(--u) calc(2 * var(--u)) rgba(0, 0, 0, .25) !important; font: calc(13 * var(--u)) / 1 var(--aqf) !important; color: #000; }
+html.m5win.os-macosx .m5btn.def, html.m5win.os-macosx .win.m5dlg .btns button[type=submit] { border-color: #3f73c0 !important; background: var(--aqblue) !important; }
+html.m5win.os-macosx .m5btn:disabled { color: #9a9a9a; background: linear-gradient(#fafafa, #eeeeee) !important; box-shadow: none !important; }
+html.m5win.os-macosx .m5pop5, html.m5win.os-macosx .win.m5dlg select { min-height: 0; border: var(--u) solid #8a8a8a; border-radius: calc(5 * var(--u));
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='18' height='18'%3E%3Cpath d='M6 7.5l3-3.5 3 3.5zM6 10.5l3 3.5 3-3.5z' fill='%23fff'/%3E%3C/svg%3E") right center / calc(16 * var(--u)) 100% no-repeat,
+    var(--aqblue) right center / calc(16 * var(--u)) 100% no-repeat, var(--aqgel) !important; border-color: #8a8a8a !important; }
+/* sliders: Aqua's blue gel knob (a round one; with tick marks, the pointed one) */
+html.m5win.os-macosx .m5slid::-webkit-slider-thumb { width: calc(15 * var(--u)); height: calc(15 * var(--u)); margin-top: calc(-6 * var(--u)); border-radius: 50%; box-shadow: inset 0 0 0 var(--u) #3f73c0, 0 var(--u) calc(2 * var(--u)) rgba(0, 0, 0, .3);
+  background: radial-gradient(circle at 50% 30%, rgba(255, 255, 255, .9) 0 calc(2 * var(--u)), transparent calc(4 * var(--u))), radial-gradient(circle at 50% 75%, #b8e1ff, #6db1f3 40%, #3a82dc 75%); }
+html.m5win.os-macosx .m5slid.pt::-webkit-slider-thumb { border-radius: 50% 50% 50% 50% / 40% 40% 60% 60%; clip-path: polygon(0 0, 100% 0, 100% 62%, 50% 100%, 0 62%); height: calc(17 * var(--u)); margin-top: calc(-5 * var(--u)); border-radius: calc(3 * var(--u)); }
+html.m5win.os-macosx .m5slid::-moz-range-thumb { width: calc(15 * var(--u)); height: calc(15 * var(--u)); border-radius: 50%; box-shadow: inset 0 0 0 var(--u) #3f73c0;
+  background: radial-gradient(circle at 50% 30%, rgba(255, 255, 255, .9) 0 calc(2 * var(--u)), transparent calc(4 * var(--u))), radial-gradient(circle at 50% 75%, #b8e1ff, #6db1f3 40%, #3a82dc 75%); }
+html.m5win.os-macosx .m5slid.pt::-moz-range-thumb { clip-path: polygon(0 0, 100% 0, 100% 62%, 50% 100%, 0 62%); height: calc(17 * var(--u)); border-radius: calc(3 * var(--u)); }
+html.m5win.os-macosx .m5btn:active:not(:disabled), html.m5win.os-macosx .win.m5dlg .btns button:active { background: linear-gradient(#b3b3b3, #d6d6d6 50%, #c2c2c2 52%, #dadada) !important; }

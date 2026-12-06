@@ -341,6 +341,8 @@ https://www.deltatao.com/ho/ho4faq/.
   for …" box, "Got it", and the Cozy and Tactical console notes' sentences are English only (`js/homage.js`); only the Classic layout's
   two sentences go through `js/ui-text.js`. Jake: zero rush, the AI skins were largely a thought experiment.
 - **5.0.5 under Mac OS X.** 5.0.5 is a Carbon program (`Spaceward Ho!.app`; its ALRT 1002 asks for CarbonLib 1.4), so it ran on Mac OS
-  8.6/9 with CarbonLib and on Mac OS X in Aqua. Every capture of it is from SheepShaver running Mac OS 9.0.4, so the mac5 skin offers
-  only the OS 9 and 8 looks (under the Mac OS X look it would draw the same Platinum frames). A capture of 5.0.5 on Mac OS X (10.1-10.4
-  on PowerPC, or Rosetta up to 10.6) would let the skin take the X look.
+  8.6/9 with CarbonLib and on Mac OS X in Aqua. Every capture of it is from SheepShaver running Mac OS 9.0.4. **Since 6 Dec 2026 (Jake)** the
+  mac5 skin offers the Mac OS X look too (OS 9 stays the default): only what the system draws is dressed in Aqua (menu bar and menus, title
+  bars and their lights, scroll bars, pop-ups, push buttons, sliders, the pinstripes, Lucida Grande), the program's own drawing unchanged,
+  5.0.5's window sizes kept; `js/skins/mac5/style.css` "the Aqua look", marked "i" (`mac505-aqua`). A capture of 5.0.5 on Mac OS X (10.1-10.4
+  on PowerPC, or Rosetta up to 10.6) would check it: the application menu's items, the Help menu, the pop-ups' and bevel buttons' Aqua forms.

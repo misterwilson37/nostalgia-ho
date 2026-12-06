@@ -180,7 +180,7 @@ const SKINS = [
   { id: 'cozy', version: 'Cozy western', platform: 'by Claude', year: 2026, homage: true, os: ['macos8', 'macos9', 'macosx', 'firefox', 'safari', 'edge', 'safari1', 'firefox1'] },
   { id: 'gemini', version: 'Tactical console', platform: 'by Gemini', year: 2026, homage: true, os: ['macosx', 'macos9', 'win95', 'macos8', 'system7', 'win31', 'firefox', 'safari', 'edge', 'safari1', 'firefox1'] },
   // 5.0.5 as its own window draws it (js/skins/mac5, docs/status-505.md; Jake, 27 Nov 2026: the classic page's layout is not 5.0.5's)
-  { id: 'mac5', version: '5.0.5', platform: 'Mac OS 9 and X', year: 2003, os: ['macos9', 'macos8'], icon: 'classic' }, // (a Carbon program: it ran on 8.6/9 and X; the looks are 9 and 8 only, every capture being OS 9's: docs/roadmap.md, Long term)
+  { id: 'mac5', version: '5.0.5', platform: 'Mac OS 9 and X', year: 2003, os: ['macos9', 'macos8', 'macosx'], icon: 'classic' }, // (a Carbon program: it ran on 8.6/9 and X. Every capture is OS 9's, the default; the X look since 6 Dec 2026 (Jake), the system's parts in Aqua, marked "i": docs/roadmap.md, Long term)
   // the remake's first layout: Claude's first attempt at 5.0.5, made before any screenshot of the original was at hand. Listed with the AI-made skins,
   // with their note (js/homage.js), since 6 Dec 2026 (Jake); the 5.0.5 skin is mac5 above, the default. Still the base the other skins build on.
   { id: 'classic', version: 'Classic layout', platform: 'by Claude', year: 2026, homage: true, os: ['macos8', 'macos9', 'macosx', 'safari1'], icon: 'classic' },

@@ -70,6 +70,8 @@ function caption() {
   cap.innerHTML = '<i class="m5close"></i><i class="m5boxes"></i>';
   const t = document.getElementById('title'); if (t) cap.insertBefore(t, cap.lastChild);
   const app = document.getElementById('app'); if (app) app.insertBefore(cap, document.getElementById('main'));
+  // (the Aqua look, Mac OS X's, which 5.0.5 ran under as a Carbon program: Jake, 6 Dec 2026, no capture of it yet; the mark shows under that look only, style.css)
+  const w = cap; inferred(w, 'mac505-aqua', 'Mac OS X’s look, drawn from how Aqua dressed Carbon programs: no one has captured 5.0.5 running on Mac OS X yet.');
 }
 // (T.page: the page has just been written; js/skins/classic/ui.js)
 T.page = (doc) => { caption(); startup(doc || document); };
@@ -1827,9 +1829,10 @@ function radWindow() {
 // blank, or Never Mind, names none.
 // A window built from the code alone (no capture yet): a small mark at its title bar's right, its words on hover (Jake, 2 Dec 2026: until
 // the screen is reached in a real game on the original). Not the program's: the remake's own note.
-function inferred(w, id) {
+function inferred(w, id, note) {
   const t = w && (w.querySelector('.wtitle') || w); if (!t || t.querySelector('.m5inferred')) return;
-  const i = elx('span', 'm5inferred', 'i'); i.dataset.inferred = id || ''; // (the master list: docs/missing-screenshots.md) i.title = TL('Built from the original program’s code: no one has captured this screen from a real game yet.');
+  const i = elx('span', 'm5inferred', 'i'); i.dataset.inferred = id || ''; // (the master list: docs/missing-screenshots.md)
+  i.title = TL(note || 'Built from the original program’s code: no one has captured this screen from a real game yet.');
   i.setAttribute('role', 'note'); i.setAttribute('aria-label', i.title); i.tabIndex = 0; t.append(i);
 }
 function rankWindow505(i, then, X) {
