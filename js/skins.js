@@ -181,7 +181,9 @@ const SKINS = [
   { id: 'gemini', version: 'Tactical console', platform: 'by Gemini', year: 2026, homage: true, os: ['macosx', 'macos9', 'win95', 'macos8', 'system7', 'win31', 'firefox', 'safari', 'edge', 'safari1', 'firefox1'] },
   // 5.0.5 as its own window draws it (js/skins/mac5, docs/status-505.md; Jake, 27 Nov 2026: the classic page's layout is not 5.0.5's)
   { id: 'mac5', version: '5.0.5', platform: 'Mac OS 9', year: 2003, os: ['macos9', 'macos8'], icon: 'classic' },
-  { id: 'classic', version: '5.0.5', platform: 'Mac OS 9 and X', year: 2003, os: ['macos8', 'macos9', 'macosx', 'safari1'], icon: 'classic' },
+  // the remake's first layout: Claude's first attempt at 5.0.5, made before any screenshot of the original was at hand. Listed with the AI-made skins,
+  // with their note (js/homage.js), since 6 Dec 2026 (Jake); the 5.0.5 skin is mac5 above. Still the default skin and the base the others build on.
+  { id: 'classic', version: 'Classic layout', platform: 'by Claude', year: 2026, homage: true, os: ['macos8', 'macos9', 'macosx', 'safari1'], icon: 'classic' },
 ].map(k => Object.assign(k, { name: k.label || `${k.version} (${k.platform}, ${k.year})`, sounds: k.id in SOUNDS ? SOUNDS[k.id] && k.id : 'classic' }))
   .sort((a, b) => a.year - b.year || a.version.localeCompare(b.version, 'en', { numeric: true }));
 const store = {
