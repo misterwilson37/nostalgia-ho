@@ -211,7 +211,8 @@ T.mapContextMenu = (x, y) => {
 };
 T.keyName = (k) => '⌘' + k;
 T.ownOrganize = false;
-T.leftoverMenu = 'Galaxy'; // (the page's game commands 5.0.5's menus lack, modern conveniences only: Galaxy, beside its Auto Play, not the Ho! menu)
+T.leftoverMenu = 'Galaxy';
+T.covers = ['Galaxy/Players and alliances…']; // (5.0.5 sets a pact with the pop-up in its players list, above: no menu item; the page's window is not added) // (the page's game commands 5.0.5's menus lack, modern conveniences only: Galaxy, beside its Auto Play, not the Ho! menu)
 T.leftoversIntoHo = () => true;
 T.menuName = (name) => TL(name);
 // Cancel Fleet Trip (Mcmd 5036): the selected fleet of yours, under way to another star, stays where it is

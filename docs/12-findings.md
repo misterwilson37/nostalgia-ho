@@ -737,17 +737,18 @@ A classic window is a **fallback and fails the check**, so the check is red now 
 ### What falls back, and in which rulesets
 
 Rulesets: 12 = 1.2, dos = DOS 2.0, 301 = 3.0.1, 405 = 4.0.5, orig = 5.0.5, palm = Palm, clm = Claude, m20 = Mac 2.0.1, m405 =
-Windows/Mac 4.0.5, gem = Gemini, ios/and = iOS and Android. A command shows only in the rulesets that have the feature.
+Windows/Mac 4.0.5, gem = Gemini, ios/and = iOS and Android. A command shows only in the rulesets that have the feature, with modern
+conveniences on or off (6 Dec 2026: the ruleset says what the game has, the look only how it looks); any look puts such a command in its
+gameplay menu (`T.leftoverMenu`), or the Ho! menu where it has none. Players and history is the Ho! menu's in every look.
 
 | Command (Ho! 1.2 menu) | Opens (classic) | Rulesets |
 |---|---|---|
-| Players and history; Players and alliances… | Players: the list, history, and the alliance, best-buddy and surrender controls | the first in all; the second in all but ios, and |
+| Players and history (the Ho! menu); Players and alliances… | Players: the list, history, and the alliance, best-buddy and surrender controls | the first in all; the second in the rulesets with alliances (not 1.0, 1.2) |
 | Give money or metal… | Give Money/Metal | 301, 405, orig, palm, clm, m405, gem |
 | Send a message… | Send Message | all but 12, ios, and |
 | Dip into savings… | Dip Into Savings | 301, 405, orig, palm, m405 |
 | Surrender… | Surrender (and "Take back surrender") | 301, 405, orig, palm, clm, m405, gem |
 | Armageddon device… | an "Are you sure?" alert | 301, 405, orig, palm, m405 |
-| Radical research… | Radical Research | orig, palm |
 | Compare players… | Compare Players | dos, 301, 405, m20, m405 |
 | Hall of Fame…, Hall of Shame… | Hall of Fame / Shame | 301, 405, m405 |
 | Master Point List… | Master Point List | 405, m405 |
@@ -755,7 +756,11 @@ Windows/Mac 4.0.5, gem = Gemini, ios/and = iOS and Android. A command shows only
 | Group fleets… | Group Fleets (1.2 has its own Organize Ships…, which is not touched) | orig |
 | Organize fleets… | Organize Fleets (the Palm's) | palm |
 | Preferences… | Preferences | all |
-| Auto play… | Auto Play | all |
+| Auto play…; Auto-play this turn | Auto Play; one turn played for you | the versions that had them (`autoPlayOwn`: both in orig, palm, ios, and; Auto play only in dos, 301, 405, m20, m405; none in 10, 12) |
+| Scrap ship types… | Scrap Ship Types | orig, palm, ios, and |
+
+Radical Research has no menu item: the versions open the cards only in play (a report's button, the Palm's Research), and a menu item
+would give more access than the game had (Jake, 6 Dec 2026).
 
 ### Not reached by a menu item (found by playing 5.0.5 and 1.2, or by reading the code)
 
