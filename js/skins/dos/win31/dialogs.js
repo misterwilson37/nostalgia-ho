@@ -458,7 +458,9 @@ D.types = function (selId) {
     lists: { 600: { items: ds.map(d => SW.caption(d)), sel: i0, rowH: 54, draw: rowDraw } },
     pics: { 700: (x, w, h) => { x.fillStyle = '#fff'; x.fillRect(0, 0, w, h); x.drawImage(W.shipPic(cur, false), 0, 0); } },
     picLabel: { 700: 'List Ship Types' },
-    on: { 600: (i) => { cur = ds[i] || cur; show(); }, 400: () => scrap(), 500: (_, d) => { const keep = cur; d.close(); W.show('renameType', keep, () => D.types(keep.id)); }, 1: (_, d) => d.close() },
+    // (Rename: RENAMETYPEDLGPROC's window over this one, which stays (LISTSHIPTYPESDLGPROC's WM_COMMAND 500: DialogBox owned by it, then the list filled again
+    // on the same type; captured, win20-orig-vga16-nametype.png)
+    on: { 600: (i) => { cur = ds[i] || cur; show(); }, 400: () => scrap(), 500: (_, d) => { D.renameType(cur, () => { const L = d.get('600'); if (L && L.w31) { L.w31.items(ds.map(x => SW.caption(x))); L.w31.set(ds.indexOf(cur)); } show(); const b = d.get('500'); if (b) b.focus(); }, d); }, 1: (_, d) => d.close() },
   }, SHT));
   if (!dlg) return false;
   show();
@@ -467,19 +469,31 @@ D.types = function (selId) {
 // #20 NAMETYPE, the List Ship Types window's Rename: RENAMETYPEDLGPROC. Captured (win20-orig-vga16-nametype.png; the System font's units): "Type your new ship name or
 // click on "Name It" for a suggestion:", the field (100: empty, at most 15 letters, EM_LIMITTEXT 15), Name It (101), Cancel, OK (dimmed while the field is empty).
 // Back to List Ship Types after (back()).
-D.renameType = function (d, back) {
+D.renameType = function (d, back, under) {
   const a = root.HOAPI, H = root.HO, g = a.G; if (!g || !d) return false;
-  let v = '';
-  const dlg = W.open(20, {
+  let v = '', dlg = null, cover = null;
+  // (with under, List Ship Types' dialog: built in it, as Show Skills in Compare Players, the list behind it covered (its owner takes no clicks while it is open))
+  const end = () => { if (under) { if (dlg) dlg.el.remove(); if (cover) cover.remove(); } else a.closeModal(); if (back) back(); };
+  const o = {
     label: 'Rename', parent: 31, // (placed in List Ship Types' client: captured at 72, 93, win20-orig-vga16-nametype.png)
     text: { '#0': 'Type your new ship name or click on "Name It" for a suggestion:', 100: '', 101: 'Name It', 2: 'Cancel', 1: 'OK' },
     on: {
       100: (x, dl) => { v = String(x); const ok = dl.get('1'); if (ok) ok.disabled = !v.trim(); },
       101: (_, dl) => { v = H.designName(g, a.me(), d.type); const e = dl.get('100'); if (e) e.value = v; const ok = dl.get('1'); if (ok) ok.disabled = false; },
-      2: () => { a.closeModal(); if (back) back(); },
-      1: () => { const n = v.trim(); if (!n) return; d.name = n.slice(0, 15); a.save(); a.renderPanel(); a.closeModal(); if (back) back(); },
+      2: () => end(),
+      1: () => { const n = v.trim(); if (!n) return; d.name = n.slice(0, 15); a.save(); a.renderPanel(); end(); },
     },
-  });
+  };
+  if (under) {
+    o.close = end;
+    o.onKey = (e) => { e.stopPropagation(); if (e.key === 'Escape') { end(); return true; } return false; }; // (its keys stay in it: the list's Return is its own OK)
+    dlg = W.build(20, o); if (!dlg) return false;
+    const p = W.place(20, 31), q = W.place(31);
+    cover = a.el('div', { class: 'w31cover', 'aria-hidden': 'true' }); Object.assign(cover.style, { position: 'absolute', inset: '0', zIndex: '1' });
+    Object.assign(dlg.el.style, { position: 'absolute', left: `calc(${p[0] - q[0]} * var(--wu))`, top: `calc(${p[1] - q[1]} * var(--wu))`, zIndex: '2' });
+    dlg.el.setAttribute('role', 'dialog'); dlg.el.setAttribute('aria-modal', 'true'); dlg.el.setAttribute('aria-label', 'Rename');
+    under.el.append(cover, dlg.el);
+  } else dlg = W.open(20, o);
   if (!dlg) return false;
   const ok = dlg.get('1'); if (ok) ok.disabled = true;
   const ed = dlg.get('100'); if (ed) { ed.maxLength = 15; setTimeout(() => ed.focus(), 0); }
