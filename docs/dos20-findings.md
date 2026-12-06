@@ -106,6 +106,16 @@ program's (its centring not read). The buttons are the program's labels "  ~Wait
 button's letter was a row too high: the program's is two rows under the letter (About's OK and these two, captured); `.dd .hotu` moved down. Its left
 end is a pixel left of the letter's ink in the program, the start of the letter's box in the remake: the same for O, a pixel off for W and C (kept).
 
+**More from DOSBox, 6 Dec 2026.** (1) **End Turn and the report bubble never show together**: the program takes the button away while a report shows
+(our captures: 6 with the bubble, none with the button; Jake's 3x photos: 33 and 29, none with both); Ctrl+T still ends the turn then (tried: 2010 to 2020
+with the bubble up, its reports unread). The DOS look hides the button while the bubble shows (style.css, `#msg:has(> .card) > .clock`). (2) **The red** of
+the hot letters is 170, 0, 0 (VGA's dark red) in every capture and Jake's photos; the remake had 160, 0, 0 (`#a00000`) in the menus, the windows and
+the System menu: now `#aa0000` (the edit field's caret and `--neg` not checked, left). (3) **List boxes** have 2-pixel sides: "##W##" across a side,
+the tops 1 pixel (List of All Fleets and Show Skills); the remake drew "#W#". `.dd-list` now draws them so; Show Skills' frame then matched to the pixel.
+(4) **Show Skills with Dumb computers**, captured (`v20dos-orig-skills-dumb.png`): the computer Novice, "Computer Intelligence: Dumb", as built; its two
+lines of words were 2 pixels left and 1 high, OK 71 x 27 (the program's 72 x 28), the list's bar 2 pixels short at each side and its words a pixel high:
+all corrected and compared (the same but for the names, the pointer, and OK's word, a pixel left, as Continue's above).
+
 **Left (before round 2):** the Startup window (FUN_b000_4130: captured `v20dos-orig-startup.png`, 320 x 406, the picture 1002, the New World Computing logo 9999, Open Game / New Game / Cancel; the remake's title page is its own); the report bubble's step to the next report (FUN_b000_78d9); the report sounds by the report's kind (FUN_b000_80e1, its table read, not tied to the remake's texts one by one); the System Menu of the Reports window's control-menu box (FUN_b000_ea30: Move, Size, Close; ours closes the window).
 
 **A caution for the rest of the table.** The first table's rows of overlay routines (segments 9000 to c000) were classified from the decompile with the wrong far calls: a row that says "no call of a routine that draws" can be wrong (FUN_b000_82f5, the report bubble's drawing, and FUN_b000_871a, the news after a turn, are rows of that kind; FUN_b000_562b is called "a developer's trace" and is the Game Info window's procedure). They should be read again with en2.flat (`audit/dos-2.0.1/tools/dz2.py` annotates a routine's calls, string ids and strings). **Done: see "Re-check of the overlay rows" at the end of this file.**

@@ -82,7 +82,8 @@ The rule: what the original shows, the remake shows; a capture missing is no rea
 Taken 23 Nov by Claude in DOSBox (no longer missing): the licence window (`v20dos-orig-license`), Create New Galaxy with
 choices set (`-newgalaxy-set`), **Player Entry** (`-playerentry`, `-playerentry-name`) and **New Player Registration**
 (`-registration`), two of the four open audit gaps, the first End Turn's "play alone or wait" question (`-alert-playalone`), and
-**seven battles while fought** (`battles/`, 140 frames: won and lost, one to four groups a side, the loser's picture).
+**seven battles while fought** (`battles/`, 140 frames: won and lost, one to four groups a side, the loser's picture). Taken 6 Dec by Claude: **Show Skills with Dumb
+computers** (`v20dos-orig-skills-dumb.png`: the computer reads Novice, as built; the window's words and list frame corrected from it).
 
 | Screen | Why it matters | Who |
 |---|---|---|
@@ -96,7 +97,6 @@ choices set (`-newgalaxy-set`), **Player Entry** (`-playerentry`, `-playerentry-
 | Report **sounds** by kind (a recording, not a picture) | The jump table read in full 3 Dec 2026 (FUN_b000_80e1) and built; the default is the click (1000) | Done; a recording would only confirm it |
 | The map: page click on a scroll bar, a dragged thumb, the smallest zoom's stars | Taken from Mac 1.2 | Claude |
 | Ship building: queueing ships by dragging | Not checked | Claude |
-| Show Skills with Dumb computers | The remake says "Expert" | Claude |
 
 ## Windows 3.1 2.0 (WINHO.EXE)
 

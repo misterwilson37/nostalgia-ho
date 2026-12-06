@@ -39,7 +39,7 @@
 @font-face { font-family: "IBM VGA 9x16"; src: url("../../../assets/skins/dos/fonts/ibmvga9x16.woff") format("woff"); font-display: block; }
 html.os-dos #menubar { background: #aaa; border-bottom: 0; }
 html.os-dos #menubar .mbtn, html.os-dos .dropdown button { font: 14px/14px "DOS Bios", monospace; color: #000; border-radius: 0; font-synthesis: none; -webkit-font-smoothing: none; }
-html.os-dos #menubar .menu > .mbtn::first-letter { color: #a00000; }
+html.os-dos #menubar .menu > .mbtn::first-letter { color: #aa0000; }
 html.os-dos #menubar .mbtn:hover, html.os-dos #menubar .mbtn:focus-visible, html.os-dos .dropdown button:hover:not(:disabled), html.os-dos .dropdown button:focus-visible { background: #00aa00; color: #000; }
 html.os-dos .dropdown { background: #aaa; border: 2px solid #000; box-shadow: none; padding: 2px 0; }
 html.os-dos .dropdown button { padding: 1px 8px 1px 18px; }
@@ -95,7 +95,7 @@ html.dosframe #msg .clock.pic { padding: 0; }
 .win.dosw .wbody { padding: 0; overflow: visible; }
 .dd { position: relative; background: #fff; font: calc(14 * var(--du))/calc(14 * var(--du)) "DOS Bios", monospace; color: #000; -webkit-font-smoothing: none; }
 .dd-t { white-space: pre; line-height: calc(14 * var(--du)); }
-.dd .hot { color: #a00000; }
+.dd .hot { color: #aa0000; }
 .dd .hotu { text-decoration: underline; text-decoration-thickness: var(--du); text-underline-offset: calc(2 * var(--du)); } /* (two rows under the letter: the About window's OK and the play-alone question's Wait and Continue, captured; the browser's own place was a row higher) */
 .dd-title { background: #aaa; text-align: center; line-height: calc(17 * var(--du)); border-bottom: calc(1 * var(--du)) solid #000; }
 .dd-pic { image-rendering: pixelated; }
@@ -126,7 +126,7 @@ html.dosframe.os-win31 .scrim > .win:not(.dosw):not(.dosx):not(.w31dlg) > .wtitl
 html.dosframe.os-win31 .scrim > .win:not(.dosw):not(.dosx):not(.w31dlg) > .wbody { background: #fff; }
 html.dosframe.os-win31 .scrim > .win.notitle:not(.dosw):not(.dosx):not(.w31dlg) { padding-top: 4px; }
 
-.dd-list, .win.dosx .exlist { box-sizing: border-box; background: #fff; border: calc(1 * var(--du)) solid #000; box-shadow: inset 0 0 0 calc(1 * var(--du)) #fff, inset 0 0 0 calc(2 * var(--du)) #000; overflow-y: auto; padding: calc(8 * var(--du)) calc(3 * var(--du)) 0; }
+.dd-list, .win.dosx .exlist { box-sizing: border-box; background: #fff; border: solid #000; border-width: calc(1 * var(--du)) calc(2 * var(--du)); box-shadow: inset 0 calc(1 * var(--du)) #fff, inset calc(1 * var(--du)) 0 #fff, inset calc(-1 * var(--du)) 0 #fff, inset 0 calc(-1 * var(--du)) #fff, inset 0 calc(2 * var(--du)) #000, inset calc(3 * var(--du)) 0 #000, inset calc(-3 * var(--du)) 0 #000, inset 0 calc(-2 * var(--du)) #000; /* (the two lines' sides 2 pixels wide, their tops 1: "##W##" across List of All Fleets and Show Skills, captured) */ overflow-y: auto; padding: calc(8 * var(--du)) calc(3 * var(--du)) 0; }
 .dd-row, .win.dosx .exrow { height: calc(14 * var(--du)); line-height: calc(14 * var(--du)); white-space: pre; cursor: default; overflow: hidden; padding: 0; border: 0; background: none; }
 .dd-row.sel, .win.dosx .exrow.sel { background: #000; color: #fff; }
 .win.dosx { background: #fff; border: 0; outline: 0; position: relative; width: calc(528 * var(--du)); height: calc(322 * var(--du)); max-width: none; padding: 0; font: calc(14 * var(--du))/calc(14 * var(--du)) "DOS Bios", monospace; color: #000; }
@@ -194,6 +194,7 @@ html.dosframe #panel .dosbudget h3.dosstrip::after { content: ""; position: abso
 /* the reports' cards: the End Turn button keeps the map's top-left corner (the program's), the cards stand at the map's foot, never wider than the map */
 html.dosframe #msg { position: absolute; inset: 0; left: 0; top: 0; bottom: 0; max-width: none; display: block; pointer-events: none; }
 html.dosframe #msg .clock { position: absolute; left: calc(3 * var(--du)); top: calc(2 * var(--du)); pointer-events: auto; } /* (at 245, 33 of the screen: Jake's image0015, 0182) */
+html.os-dos.dosframe #msg:has(> .card) > .clock { visibility: hidden; } /* (the DOS program takes the button away while a report shows: no capture has both, 6 of ours and 33 of Jake's photos with the bubble, 29 with the button; Ctrl+T still ends the turn then, tried in DOSBox 6 Dec 2026) */
 html.dosframe #msg .card { position: absolute; left: calc(4 * var(--du)); bottom: calc(4 * var(--du)); max-width: calc(380 * var(--du)); pointer-events: auto; }
 
 /* the program's window frame: five pixels, light on the top and left, dark at the bottom and right (an 11 x 11 picture cut in nine, drawn over the box) */
@@ -237,17 +238,17 @@ html.dosframe .dosroster .rdone { margin-left: 0; padding: 0; position: absolute
 /* Show Skills: the second window over the chart; the player's name and the skill in a second column (measured: 160 apart) */
 .dd-over { z-index: 5; }
 .dd-skill { display: flex; padding-left: calc(1 * var(--du)); } .dd-skill .n { width: calc(159 * var(--du)); } .dd-skill .k { flex: 1; }
-.dd-list .dd-skill { margin: 0 calc(3 * var(--du)) 0 calc(3 * var(--du)); }
+.dd-list .dd-skill { margin: 0 0 0 calc(1 * var(--du)); } .dd-list .dd-skill > span { position: relative; top: calc(1 * var(--du)); } /* (the bar 128-513 in the list's 122-518, the words a pixel under the bar's top + 1: v20dos-orig-skills-dumb.png) */
 
 /* the program's alert box over the frame (the scrim carries no dimming; the box sits 7 pixels above the middle) */
 .dd-alertscrim { background: transparent; display: flex; align-items: center; justify-content: center; }
 .dd-alertpos { transform: translateY(calc(-7 * var(--du))); }
 .dd-alert .dd-t { white-space: pre; }
 
-html.os-dos .dropdown .mhot { color: #a00000; }
+html.os-dos .dropdown .mhot { color: #aa0000; }
 html.os-win31 .dropdown .mhot, html.os-win31 .dropdown button:hover .mhot, html.os-win31 .dropdown button:focus-visible .mhot { color: inherit; text-decoration: underline; }
 html.os-win31 #menubar .mbtn:not(.logo)::first-letter { text-decoration: underline; }
-html.os-dos .dropdown button:hover .mhot, html.os-dos .dropdown button:focus-visible .mhot { color: #a00000; }
+html.os-dos .dropdown button:hover .mhot, html.os-dos .dropdown button:focus-visible .mhot { color: #aa0000; }
 
 /* a caption longer than the cell wraps to a second line ("Your Buddies" in Send Message) */
 .dd-cell2 .cap { white-space: normal; line-height: calc(11 * var(--du)); overflow: hidden; }
@@ -288,7 +289,7 @@ html.dosgrow .dosbar.h { top: calc((var(--dh) - 41) * var(--du)); width: calc((v
 .dd-sysmenu { position: absolute; z-index: 6; display: flex; flex-direction: column; min-width: calc(72 * var(--du)); background: #aaa; border: calc(2 * var(--du)) solid #000; padding: calc(2 * var(--du)) 0; }
 .dd-sysmenu button { display: block; text-align: left; background: none; border: 0; border-radius: 0; box-shadow: none; margin: 0; min-width: 0; color: #000; font: calc(14 * var(--du))/calc(14 * var(--du)) "DOS Bios", monospace; padding: calc(1 * var(--du)) calc(8 * var(--du)) calc(1 * var(--du)) calc(18 * var(--du)); white-space: pre; text-shadow: none; -webkit-font-smoothing: none; }
 .dd-sysmenu button:hover, .dd-sysmenu button:focus-visible { background: #00aa00; outline: 0; }
-.dd-sysmenu .mhot { color: #a00000; }
+.dd-sysmenu .mhot { color: #aa0000; }
 .dd-sysrule { border-top: calc(1 * var(--du)) solid #000; margin: calc(3 * var(--du)) 0; }
 .dd-track { position: absolute; z-index: 7; box-sizing: border-box; border: calc(3 * var(--du)) solid #fff; mix-blend-mode: difference; pointer-events: none; }
 .dd-tracklayer { position: fixed; inset: 0; z-index: 100; cursor: move; touch-action: none; }

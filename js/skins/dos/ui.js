@@ -1783,8 +1783,8 @@ function skillsDos(under) {
   const show = () => { box.textContent = ''; order.forEach((q, i) => box.append(a.el('div', { class: 'dd-row dd-skill' + (i === cur ? ' sel' : ''), role: 'option', 'aria-selected': String(i === cur), translate: 'no', onclick: () => { cur = i; show(); } },
     a.el('span', { class: 'n' }, q.name), a.el('span', { class: 'k' }, skillName(q.human ? q.skill : 'novice'))))); };
   show();
-  const ok = dButton('OK', 328, 266, 71, 27, () => d.remove(), { hot: 0 });
-  d.append(dText(tx('List of all players and their skill levels:'), 22, 14, { hot: lang === 'en' || !lang ? 0 : -1 }), box, dText(tx('Computer Intelligence:') + ' ' + iq, 22, 266), ok);
+  const ok = dButton('OK', 328, 266, 72, 28, () => d.remove(), { hot: 0 }); // (the words 2 right and 1 lower, OK 72 x 28: v20dos-orig-skills-dumb.png, measured 6 Dec 2026)
+  d.append(dText(tx('List of all players and their skill levels:'), 24, 15, { hot: lang === 'en' || !lang ? 0 : -1 }), box, dText(tx('Computer Intelligence:') + ' ' + iq, 24, 267), ok);
   under.append(d); ok.focus();
   d.addEventListener('keydown', (e) => { if (e.key === 'Escape') { e.stopPropagation(); e.preventDefault(); d.remove(); } }, true);
   return d;
