@@ -2200,7 +2200,7 @@ function stats405() {
     { cls: 'mac12 dl20w', label: 'Statistics' });
   return true;
 }
-// 4.0.5's DLOG 4130 "Terraform Planet Dialog" (DoTerraformDlg @521ce; 396 x 204, DITL 4130; no capture yet, built from the code): opened for
+// 4.0.5's DLOG 4130 "Terraform Planet Dialog" (DoTerraformDlg @521ce; 396 x 204, DITL 4130; built from the code, then captured 6 Dec 2026): opened for
 // the selected star by a click in the planet pane anywhere but its slider column (ClickInMapWindow @11000c) or a double-click on a colony's
 // name in the budget pane (DoHBarClick @514e2). The DITL's text in Geneva 9 (TextFont 3, TextSize 9 before ShowCentered); its defaults stay
 // when the code sets nothing: the star's name (4); with the player's record of it from 2000 on (+0): that year (5, else "Never Explored."),
@@ -2240,7 +2240,7 @@ function terraform405(sid) {
     t9('Planet Info For:', R(224, 12, 74, 14)), t9('Population:', R(224, 52, 75, 14)), t9('Temperature:', R(8, 132, 75, 14)), t9('Gravity:', R(8, 112, 75, 14)),
     t9('Metal:', R(8, 152, 75, 14)), t9('Owner:', R(8, 172, 75, 14)), t9('Info Date:', R(224, 32, 75, 14)), t9('Battle Date:', R(224, 74, 77, 14)),
     t9('Income:', R(224, 128, 75, 14)), (() => { const e = t9('Ships Built This Turn:', R(224, 94, 75, 30)); e.style.whiteSpace = 'normal'; return e; })()),
-    { cls: 'mac12 dl20w terra405', label: 'Planet Info', inferred: 'mac405-terraform' });
+    { cls: 'mac12 dl20w terra405', label: 'Planet Info' }); // (captured in SheepShaver on Mac OS 9, 6 Dec 2026: the layout as built, within a pixel)
   return true;
 }
 // 4.0.5's Hall of Fame and Hall of Shame (doHallOfFameDlg @105020, InitHOFList @105166: DLOG 4080 / 4090, 344 x 247). "Hall Of Fame" /
@@ -2423,13 +2423,16 @@ function autoPlay405(mode0) {
 // Cancel (190, 114), OK (260, 114). (rules: autoPlaySettings)
 function config405(back) {
   const a = A(), el = a.el, g = G(), rs = H().rules(g), cur = rs.autoPlaySettings(g, a.me()) || { aggr: 0, colDef: 50 };
-  const s1 = el('input', { type: 'range', min: 0, max: 10, value: cur.aggr, 'aria-label': 'Friendly to Aggressive', style: at20([40, 100, 56, 230]) });
-  const s2 = el('input', { type: 'range', min: 0, max: 100, value: cur.colDef, 'aria-label': 'No Defense to Dig In', style: at20([70, 100, 86, 230]) });
+  // (two scroll bars, CNTL 4021 and 4022, as the Auto Play window's: captured in SheepShaver on Mac OS 9, 6 Dec 2026, both 130 wide, the thumb where the value puts it)
+  const b1 = sbar405([40, 100, 56, 230], { min: 0, max: 10 }, cur.aggr), b2 = sbar405([70, 100, 86, 230], { min: 0, max: 100 }, cur.colDef);
+  b1.cv.setAttribute('aria-label', 'Friendly to Aggressive'); b2.cv.setAttribute('aria-label', 'No Defense to Dig In');
+  const s1 = { get value() { return b1.v; } }, s2 = { get value() { return b2.v; } };
   const done = (save) => { if (save) { rs.autoPlaySettings(g, a.me(), { aggr: +s1.value, colDef: +s2.value }); a.save(); } a.closeModal(); if (back) back(); };
   a.modal('', dlog20(345, 162, el('button', { type: 'button', class: 'ok20 def20', style: at20([114, 260, 134, 318]) + ';min-width:0;padding:0', onclick: () => done(true) }, raw('span', 'OK')),
-    txt20('Configure Computer’s Auto Play Style:', [10, 10, 27, 269]), txt20('Friendly', [40, 10, 58, 73]), s1, txt20('Aggressive', [40, 250, 56, 333]),
-    txt20('No Defense', [70, 10, 86, 85]), s2, txt20('Dig In', [70, 250, 86, 325]), ok20('Cancel', [114, 190, 134, 248], () => done(false))),
-    { cls: 'mac12 dl20w', label: 'Configure Computer’s Auto Play Style', inferred: 'mac405-autoplay-config' }); // (no capture of it: the "i")
+    txt20('Configure Computer’s Auto Play Style:', [10, 10, 27, 269]), txt20('Friendly', [40, 10, 58, 73]), b1.cv, txt20('Aggressive', [40, 250, 56, 333]),
+    txt20('No Defense', [70, 10, 86, 85]), b2.cv, txt20('Dig In', [70, 250, 86, 325]), ok20('Cancel', [114, 190, 134, 248], () => done(false))),
+    { cls: 'mac12 dl20w', label: 'Configure Computer’s Auto Play Style' });
+  b1.draw(); b2.draw();
 }
 // ---------- Mac 3.0.1's own windows from the menus (the display audit's gaps, 2 Dec 2026) ----------
 // Each from its DLOG / DITL in 3.0.1's resource fork (rectangles [top, left, bottom, right]) and its 3.0.1 routine (decompiled/mac-3.0.1 in the

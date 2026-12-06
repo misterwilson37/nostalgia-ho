@@ -23,8 +23,6 @@ the mark out, and move the row to its version's "captured" notes.
 | `mac505-name-a-star` | Mac 5.0.5 (mac5) | Congratulations! / Name a Star (PPob 156): a win that brings a new rank | Win a game at a rank you haven't reached | Jake |
 | `mac505-timed-clock` | Mac 5.0.5 (mac5) | The End Turn globe in a timed game: the bank as minutes:seconds, the wedge the share of the turn's limit used (FUN_100a6f64) | New Game with a Turn Time Limit (a network game in the original) | Jake |
 | `mac505-hope` | Mac 5.0.5 (mac5) | Misery, Sadness, Despair... (Abandon Hope, PPob 158) | Evacuate Planet on your colony named Hope: one time in three the question comes in this window | Jake |
-| `mac405-terraform` | Mac 4.0.5 (mac4, mac4c) | Terraform Planet Dialog, "Planet Info For:" (DLOG 4130, its fractal planet picture) | A click in the planet pane, or a double-click on a colony's name in the budget pane | Jake or Claude (Basilisk II) |
-| `mac405-autoplay-config` | Mac 4.0.5 (mac4, mac4c) | Configure Computer's Auto Play Style (DLOG 4021) | Options > Auto Play..., "Have computer play for me.", Config... | Jake or Claude |
 | `ios-ipad-battle` | iOS 1.2.9 (ios, on an iPad-sized screen) | The battle screen's iPad layout (BattleStageLayer's iPad branch) | Any battle on an iPad | Jake (an iPad) |
 | `mac301-about` | Mac 3.0.1 (mac3, mac3c) | About Spaceward Ho! 3.0… (DLOG 1100 colour, 1101 black and white; "Move 'em out!" in colour) | The Apple menu's first item | Jake or Claude |
 | `mac301-years-per-turn` | Mac 3.0.1 (mac3, mac3c) | Years Per Turn (DLOG 4120), with its picture (user item 9: PICT 3520 in colour, 3020 in black and white) | Create New Galaxy, Years Per Turn… | Jake or Claude |
