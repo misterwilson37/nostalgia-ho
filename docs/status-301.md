@@ -17,7 +17,8 @@ Sources (private repo `nostalgia-ho-sources`):
 0. ~~The display audit's 17 gaps~~ (done 2 Dec: the table, "Windows from the menus"; `node tools/display-audit.js mac301 --gaps`
    shows none). Jake's shots 197-209 (2 Dec) caught Preferences, the empty Halls, Graph History, Dip Into Savings and Surrender To;
    Auto Play, its Config…, a Hall entry's Details and Years Per Turn are still uncaptured and open with the i.
-   (6 Dec: Claude captured About, Auto Play, Config… and Years Per Turn from the real 3.0.1 in SheepShaver on Mac OS 9, black and white;
+   (6 Dec: Claude captured About, Auto Play, Config… and Years Per Turn from the real 3.0.1 in SheepShaver on Mac OS 9, in black and white
+   and in colour (with "Ho! 3.0 Color Picts" from the second disk, 256 colours): mac3 and mac3c both match;
    their i is gone. The program's dialogs are plain boxes (dBoxProc), no title bar or close box: panel.css's black-and-white frame. Config…
    opens over Auto Play, which stays on screen behind it (under20). Only a Hall entry's Details is still uncaptured.)
    `tools/mac301-dialogs.js` opens each from the menus for a screenshot (no server needed).
@@ -140,7 +141,7 @@ another version.
 
 | Menu | Capture | Resource | Against 2.0.1 | Remake |
 |---|---|---|---|---|
-| Apple | 031 | MENU 128 | differs | close: "About Spaceward Ho! 3.0…" first in the skin's "Ho! 3.0.1" menu, then the remake's own items; the About box is PICT 1000 / 1001 (DLOG 1100 / 1101, `DoAppleMenu` @f3b48: sound 10000 in colour), without the licensee's plate. **Captured** 6 Dec (SheepShaver, black and white, DLOG 1101): the picture and credits as built; the plate (PICT 4010 and the licence) is left blank |
+| Apple | 031 | MENU 128 | differs | close: "About Spaceward Ho! 3.0…" first in the skin's "Ho! 3.0.1" menu, then the remake's own items; the About box is PICT 1000 / 1001 (DLOG 1100 / 1101, `DoAppleMenu` @f3b48: sound 10000 in colour), without the licensee's plate. **Captured** 6 Dec (SheepShaver, DLOG 1101 black and white, 1100 colour): the picture and credits as built; the plate (PICT 4010 and the licence) is left blank |
 | File | 032 | MENU 129 | differs | **done** (`menuLayout301`): items, ⌘ keys (⌘† for End Turn & Switch Players) and dimming as `SetMenuItems` @f4492: Save and Revert dimmed (the remake saves every change), Force Turn Update for the first human with two humans or more, Page Setup and Print dimmed (no Mac printing in a browser) |
 | Edit | 033 | MENU 130 | same | **done**: every item enabled, as the capture and the MENU's flags have them (1.2's and 2.0.1's dim them) |
 | Options | 034 | MENU 131 | differs | **done**: Auto Play (dimmed for a player out of the game), Sound checked, I'll Update Turns checked and dimmed under two humans, Preferences, the two Halls (always enabled) |
@@ -178,7 +179,7 @@ another version.
 | A Hall entry's Details | none | DLOG 4100, 4110 | new | **inferred** (2 Dec, `details301`): the game's summary at DITL 4100 / 4110's rectangles with PICT 3500 / 3510. Opens with the i |
 | Dip Into Savings | 202 | DLOG 4070 | same as 4.0.5 | **done** (2 Dec): 4.0.5's `dip405` (the same DLOG), with 3.0.1's limit and amount (rules-301 `dipLimit`, `dipAmount`). Matches 202 |
 | Surrender To | 208 | DLOG 6130, ALRT 3380, 3390 | new | **done** (2 Dec, `surrender301`): the players still in, then No One; the first pick follows the original's index (the cell numbered by your player id: its bug, kept); the alert's Cancel takes it back. Matches 208 (the cells' names in Geneva 9, as 074 and 208) |
-| Years Per Turn's picture | none | DLOG 4120 item 9 | new | **inferred** (2 Dec): PICT 3520 (colour) / 3020 (black and white) at item 9's rectangle, as DRAWBWCOLORNEUTRALGUY. 3020 **captured** 6 Dec (SheepShaver); 3520 in colour not yet |
+| Years Per Turn's picture | none | DLOG 4120 item 9 | new | **inferred** (2 Dec): PICT 3520 (colour) / 3020 (black and white) at item 9's rectangle, as DRAWBWCOLORNEUTRALGUY. 3020 and 3520 **captured** 6 Dec (SheepShaver, black and white and colour) |
 
 ## End of the game
 
