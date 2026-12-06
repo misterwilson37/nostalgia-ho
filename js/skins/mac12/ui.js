@@ -3065,9 +3065,10 @@ function organize301(sid) {
 }
 
 // 3.0.1's standard alert (StandardAlert @13030: DLOG 6140, colour 6141, 240 x 200; DITL: the line of STR# 4001 at (10, 10, 97, 230), OK at
-// (160, 160) with the default ring, PICT 3020 at (110, 10)); the system beep
+// (160, 160) with the default ring, PICT 3020 at (110, 10)); the system beep. On a colour screen DLOG 6141 draws the colour guy (4.0.5 in
+// SheepShaver on Mac OS 9, 6 Dec: 405c-stdalert), unlike the ALRTs, which draw the black-and-white PICT 3020
 function std301(text, done, inferred) { // (inferred: the screen's id on the master list of uncaptured screens, docs/missing-screenshots.md: the "i")
-  const a = A(), el = a.el, im = V3 ? { src: BW3020() } : a.IMG['dos:p3020'];
+  const a = A(), el = a.el, im = a.IMG['dos:p3020'];
   const back = el('div', { class: 'scrim', onkeydown: (e) => { if (e.key === 'Escape' || e.key === 'Enter') { e.stopPropagation(); close(); } } },
     el('div', { class: 'win small alert notitle mac12 dl20w', role: 'alertdialog', 'aria-modal': 'true', 'aria-label': text },
       dlog20(240, 200, txt20(text, [10, 10, 97, 230]), im ? el('img', { src: im.src, alt: '', style: at20([110, 10, 184, 84]) + ';image-rendering:pixelated' }) : null,
