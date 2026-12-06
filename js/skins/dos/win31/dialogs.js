@@ -70,9 +70,15 @@ D.fileOpen = function (o) {
   if (a.G) files.push({ name: nm(a.G.opts && a.G.opts.galaxy, a.G.year), go: () => true });
   else { let raw = null; try { raw = localStorage.getItem('ho5.save'); } catch (e) {} if (raw) { let g = null; try { g = root.HO.load(raw); } catch (e) {} if (g) files.push({ name: nm(g.opts && g.opts.galaxy, g.year), go: () => { const b = document.getElementById('tcont'); if (b) b.click(); return true; } }); } }
   for (const g of o.list || []) files.push({ name: nm(g.galaxy, g.year), go: () => { o.open(g); return true; } });
-  let sel = -1;
+  let sel = -1, shown = files;
+  // (FILEOPENDLGPROC's OK, read in the disassembly: a name with * or ? lists the files that match it (DlgDirList) and puts the pattern back in the field;
+  // any other name is parsed (OpenFile, OF_PARSE) and the window ends, its caller opening the file. The remake opens only a game it lists: another name beeps)
+  const glob = (p) => new RegExp('^' + p.toLowerCase().replace(/[.+^${}()|[\]\\]/g, '\\$&').replace(/\*/g, '.*').replace(/\?/g, '.') + '$');
+  const relist = (d, pat) => { const re = glob(pat); shown = files.filter(f => re.test(f.name)); sel = -1; const L = d.get('18'); if (L && L.w31) { L.w31.items(shown.map(f => f.name)); L.w31.set(-1); } const e = d.get('16'); if (e) { e.value = pat; e.select(); } };
   const openIt = (dlg) => {
-    const want = String(dlg.value(16) || '').trim().toLowerCase(), f = sel >= 0 ? files[sel] : files.find(x => x.name === want);
+    const want = String(dlg.value(16) || '').trim().toLowerCase();
+    if (/[*?]/.test(want)) { relist(dlg, String(dlg.value(16)).trim()); return; }
+    const f = sel >= 0 ? shown[sel] : files.find(x => x.name === want);
     if (!f) { if (a.beep) a.beep(); return; }
     dlg.close(); f.go();
   };
@@ -81,13 +87,14 @@ D.fileOpen = function (o) {
     text: { 15: 'File name of galaxy to open:', '#6': '&Directories', '#7': '&Files', '#8': 'Directory:', 17: a.tl ? a.tl('this browser') : 'this browser', 16: '*.HO!', 1: 'OK', 2: 'Cancel' },
     lists: { 18: { items: files.map(f => f.name), sel: -1, dbl: () => { if (sel >= 0) openIt(dlg); } }, 19: { items: [], sel: -1 } },
     on: {
-      18: (i, d) => { sel = i; const e = d.get('16'); if (e && files[i]) e.value = files[i].name; },
-      16: () => { sel = -1; },
+      18: (i, d) => { sel = i; const e = d.get('16'); if (e && shown[i]) { e.value = shown[i].name; const ok = d.get('1'); if (ok) ok.disabled = false; } },
+      // (EN_CHANGE: OK is dimmed while the field is empty, WM_GETTEXTLENGTH)
+      16: (v, d) => { sel = -1; const ok = d.get('1'); if (ok) ok.disabled = !String(v).length; },
       1: (_, d) => openIt(d), 2: (_, d) => d.close(),
     },
   });
   if (!dlg) return false;
-  const ed = dlg.get('16'); if (ed) { ed.focus(); ed.select(); }
+  const ed = dlg.get('16'); if (ed) { ed.maxLength = 80; ed.focus(); ed.select(); } // (EM_LIMITTEXT 80)
   return true;
 };
 // #32 STARTUP, on the title page (js/skins/dos/ui.js startupDos puts it in the title page's frame, as the DOS look's Startup window): HOCOLOR's 1002 (the DOS
