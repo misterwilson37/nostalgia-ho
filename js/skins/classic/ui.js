@@ -7304,14 +7304,14 @@ function quitToTitleNow() {
 }
 function setupMenus(again) {
   const menus = {
-    Game: [['New game…', newGameDialog], [() => (G && HO.rules(G).switchPlayers) || 'End turn and switch players', () => switchPlayers(), () => !!(G && HO.rules(G).switchPlayers && hotSeat())], ['Players and history', () => G && openPlayers()], ['Auto-play this turn', () => playOneTurn(), () => autoPlayOwn('turn')], ['Auto play…', () => G && !G.over && (hotSeat() || G.online ? toast('Auto play is for one-player games.') : openAutoPlay()), () => autoPlayOwn('auto')], ['Online game…', () => openOnlineInfo(), () => !!(G && G.online)], ['Preferences…', openPrefs], ['Saved games…', () => openSavedGames(), () => !!(screensOf(rulesId()) || {}).savedGames], ['Account saves…', () => openAccountSaves(), () => !!CLOUD], ['Export this game…', () => exportGame(), () => !!G], ['Import a game…', () => importGame()], ['Rank history…', openRanks, () => !G || hasRanks(G)], [() => ((HO.RULESETS[rulesId()] || {}).gameCenter || {}).menu || 'Rank and Game Center…', openGameCenter, () => !!(HO.RULESETS[rulesId()] || {}).gameCenter],
+    Game: [['New game…', newGameDialog], [() => (G && HO.rules(G).switchPlayers) || 'End turn and switch players', () => switchPlayers(), () => !!(G && HO.rules(G).switchPlayers && hotSeat())], ['Auto-play this turn', () => playOneTurn(), () => autoPlayOwn('turn')], ['Auto play…', () => G && !G.over && (hotSeat() || G.online ? toast('Auto play is for one-player games.') : openAutoPlay()), () => autoPlayOwn('auto')], ['Online game…', () => openOnlineInfo(), () => !!(G && G.online)], ['Preferences…', openPrefs], ['Saved games…', () => openSavedGames(), () => !!(screensOf(rulesId()) || {}).savedGames], ['Account saves…', () => openAccountSaves(), () => !!CLOUD], ['Export this game…', () => exportGame(), () => !!G], ['Import a game…', () => importGame()], ['Rank history…', openRanks, () => !G || hasRanks(G)], [() => ((HO.RULESETS[rulesId()] || {}).gameCenter || {}).menu || 'Rank and Game Center…', openGameCenter, () => !!(HO.RULESETS[rulesId()] || {}).gameCenter],
       ['Master Point List…', () => openMasterList(), () => hasHall(G) && HO.rules(G).hall.master !== false], ['Hall of Fame…', () => openHall('fame'), () => hasHall(G)], ['Hall of Shame…', () => openHall('shame'), () => hasHall(G)], ['-'], ['Quit to title', quitToTitle]],
     Ships: [['Build ships at selected colony…', () => { if (G && UI.sel != null && G.stars[UI.sel].owner === ME) openBuild(UI.sel); else toast('Select one of your colonies first.'); }], ['Review battle…', () => G && openBattleList()], ['List all fleets…', () => G && openFleetList()],
       [() => scrapWords('fleet')[G && curFleet() && curFleet().scrap301 ? 1 : 0], () => { if (!G || G.over) return; const f = curFleet(); if (f) toggleScrapFleet(f); else toast('Select one of your fleets first.'); }, () => marksScrap()],
       [() => (G && !T.ownOrganize && organizeName()), () => { if (G && UI.sel != null) openOrganize(UI.sel); }, () => !!organizeStyle() && !T.ownOrganize], // (T.ownOrganize: a skin whose menus carry the program's own Organize; then the page's item is not shown at all: its words were empty, a blank row)
-      ['Scrap ship types…', () => G && openScrapTypes()], ['Next fleet', nextFleet]],
+      ['Scrap ship types…', () => G && openScrapTypes(), () => !!(G && (HO.rules(G).windowWords || {}).scrapTypes)], ['Next fleet', nextFleet]], // (Scrap Ship Types: the versions with that window, 5.0.5, the Palm, iOS)
     Galaxy: [['Compare players…', () => G && openCompare(), () => !!(G && HO.rules(G).compare) && T.compareMenu !== false],
-      ['Players and alliances…', () => G && openPlayers(), null, null, () => menuDim('alliances')], ['List explored stars…', () => G && openStarList()],
+      ['Players and alliances…', () => G && openPlayers(), 'alliances', null, () => menuDim('alliances')], ['List explored stars…', () => G && openStarList(), () => true],
       ['Give money or metal…', () => G && !G.over && openGive(), 'gifts', null, () => menuDim('give')],
       ['Send a message…', () => G && !G.over && openChat(), () => commandShown('chat'), null, () => menuDim('chat')],
       ['Dip into savings…', () => G && !G.over && openDip(), 'dip'],
@@ -7320,7 +7320,6 @@ function setupMenus(again) {
       ['-'],
       [() => (G && me().surrenderTo != null ? 'Take back surrender' : 'Surrender…'), () => G && !G.over && openSurrender(), () => commandShown('surrender'), null, () => menuDim('surrender')],
       [() => (G && me().armageddon ? 'Turn off the armageddon device' : 'Armageddon device…'), () => G && !G.over && toggleArmageddon(), 'armageddon'],
-      ['Radical research…', () => openRadicalHand(), () => !!(G && (HO.rules(G).radicalHand || {}).menu)],
       ['Force end turn…', () => forceEndTurn(), () => !!(G && HO.rules(G).forceEndTurn && hotSeat())]],
     View: [['Zoom in', () => zoomAt(mapW / 2, mapH / 2, 1.3)], ['Zoom out', () => zoomAt(mapW / 2, mapH / 2, 1 / 1.3)], ['Fit galaxy', () => { UI.fitted = false; fit(); draw(); }], ['-'], [() => (Sound.on ? 'Turn sound off' : 'Turn sound on'), () => { Sound.on = !Sound.on; savePrefs(); }], [() => (Sound.music ? 'Turn theme music off' : 'Turn theme music on'), () => { Sound.music = !Sound.music; savePrefs(); if (Sound.music && !$('#titlescreen').hidden) Sound.startTheme(); else Sound.stopTheme(); }]],
     Help: [['How to play', openHelp], [() => { const s = manualEnglish() ? tl('%s (in English)', manualFor()[1]) : tl(manualFor()[1]); return s.charAt(0).toUpperCase() + s.slice(1); }, () => window.open(manualFor()[0], '_blank', 'noopener')]],
@@ -7328,7 +7327,10 @@ function setupMenus(again) {
   // The Ho menu, under the skin's "Ho!" at the top left: this version, and
   // the modern conveniences a player may choose (all of them can change in
   // the middle of a game). Items: [label, fn, feature or null, checked()].
-  const ho = [['About this version…', openAbout], ['Patch notes…', openPatchNotes, () => patchOn()], ['Account…', () => openAccount(), () => !!CLOUD], ['Your points…', () => openPoints()], ['-'],
+  const ho = [['About this version…', openAbout], ['Patch notes…', openPatchNotes, () => patchOn()], ['Account…', () => openAccount(), () => !!CLOUD], ['Your points…', () => openPoints()],
+    // (the remake's own players window, in the Ho! menu in every look, modern conveniences or not: Jake, 6 Dec 2026; each version's own players and
+    // compare windows stay in its look's menus)
+    ['Players and history', () => G && openPlayers(), () => !!G], ['-'],
     ['Skin and OS look…', openSkin], ['Sounds…', () => openSounds()], ['Language…', openLanguage, () => !!(G && !G.online && HO.languages(HO.ownRules(G)).length)], ['Temperatures…', openTemperature],
     [MODERN_TEXT.replace(/:.*/, ''), () => { if (G) setModern(!modern()); else toast('Modern conveniences are chosen for each game: start or continue one first.'); }, null, () => modern()],
     // (any version's auto play for this game, the only one for a version that had none: modern conveniences; Jake, 5 Dec 2026)
@@ -7402,24 +7404,24 @@ function setupMenus(again) {
 // (End Turn). Every item it leaves out goes at the end of its last menu, so
 // a skin can move and rename controls but never drop one.
 // The page's commands that are the game's own (a skin's layout leaves them out when its original's menus have no such command): the Ships and
-// Galaxy menus, and of the Game menu the players, the auto plays, rank history, switching players and the Halls. The rest (View, Help, Account saves,
+// Galaxy menus, and of the Game menu the auto plays, rank history, switching players and the Halls. The rest (View, Help, Account saves,
 // Export, Import, Preferences, Quit to title...) are the remake's.
-const PLAY_GAME = new Set(['Players and history', 'Auto-play this turn', 'Auto play…', 'Rank history…', 'Master Point List…', 'Hall of Fame…', 'Hall of Shame…', 'Force end turn…']);
+const PLAY_GAME = new Set(['Auto-play this turn', 'Auto play…', 'Rank history…', 'Master Point List…', 'Hall of Fame…', 'Hall of Shame…', 'Force end turn…']);
 function PLAY_LEFT(m, it, i) { return m === 'Ships' || m === 'Galaxy' || (m === 'Game' && (i === 1 || PLAY_GAME.has(it[0]))); }
 const featOn = (f) => !f || (typeof f === 'function' ? f() : !!(G && HO.feature(G, f)));
 // a command of the game with no place in the skin's menus: shown whenever the game's ruleset has it (its feature test), modern conveniences
 // or not: the ruleset says what the game has, the skin only how it looks (Jake, 5 Dec 2026: 5.0.5 played in the 1.0 skin keeps 5.0.5's
 // commands, in the skin's gameplay menu, T.leftoverMenu). The auto plays follow rs.autoPlayOwn: only where the ruleset's original had them.
-// The page's own windows that stand for no version's command (no feature test: every ruleset has them, and a skin shows its original's
-// equivalents itself; and Radical research…, which 5.0.5's menus never showed: its menu dispatch opens the cards) stay modern conveniences.
+// The page's own commands that stand for no version's (no feature test: Next fleet; the build, battle and fleet windows every look has its
+// own of) stay modern conveniences. (Radical research has no menu item at all: the versions open the cards only in play, from their
+// window, and a menu item would give more access than the game had: Jake, 6 Dec 2026. Players and history is the Ho! menu's.)
 // (the 1.2 skins' menus12 and 1.0's ten.js use it too, through HOAPI.leftoverGate; m and i say where the command is in the page's menus,
 // null for a skin's own)
 const OWN_AUTO = { 'Auto play…': 'auto', 'Auto-play this turn': 'turn' };
-const REMAKE_PLAY = new Set(['Radical research…']);
 function leftoverGate(m, it, i, play) {
   if (!(play || PLAY_LEFT(m, it, i))) return it;
   const f0 = it[2], c = it.slice(), own = typeof it[0] === 'string' ? OWN_AUTO[it[0]] : null;
-  const mine = !f0 || REMAKE_PLAY.has(typeof it[0] === 'function' ? '' : it[0]); // (the remake's own: modern conveniences)
+  const mine = !f0; // (the remake's own: modern conveniences)
   c[2] = () => (own ? autoPlayOwn(own) : !mine || modern()) && featOn(f0); return c;
 }
 function layoutMenus(menus, layout, extra) { // (extra: an array: the commands the layout leaves out go there, not to the last menu)

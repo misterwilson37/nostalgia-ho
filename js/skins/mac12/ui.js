@@ -5281,16 +5281,16 @@ function menuName12(name) {
   return sp;
 }
 // the remake's own commands that 1.2 has no menu item for (Import, Export, Account saves, the manual ...) go to the Ho! menu; the game's (the Halls,
-// Players, another version's auto play ...) stay for layoutMenus, which puts them in Options (modern conveniences, or the ruleset's own auto play)
+// another version's auto play ...) stay for layoutMenus, which puts them in Options when the game's ruleset has them
 function menus12(M, ho) {
   ITEMS = {};
   for (const k in M) for (const x of M[k]) if (x[0] !== '-' && typeof x[0] === 'string') ITEMS[x[0]] = x;
   const own = new Set(['New game…', 'Quit to title', 'Build ships at selected colony…', 'Review battle…', 'List all fleets…', 'Scrap ship types…', 'Next fleet',
     'List explored stars…', 'Fix spending', 'Report window…', 'Zoom in', 'Zoom out', ...(V2 || V3 ? ['Compare players…', 'Send a message…', 'Force end turn…', 'Auto play…', 'End turn and switch players'] : []),
-    ...(V3 ? ['Players and history', 'Players and alliances…', 'Give money or metal…', 'Dip into savings…', 'Preferences…', 'Hall of Fame…', 'Hall of Shame…'] : []),
+    ...(V3 ? ['Players and alliances…', 'Give money or metal…', 'Dip into savings…', 'Preferences…', 'Hall of Fame…', 'Hall of Shame…'] : []),
     ...(V4 ? ['Master Point List…'] : [])]); // (4.0.5's Options has it: not again in the Ho! menu)
   const extra = [];
-  // (a command of the game that 1.2's menus have no item for shows only with modern conveniences on: HOAPI.leftoverGate, Jake, 5 Dec 2026)
+  // (a command of the game that 1.2's menus have no item for shows when the game's ruleset has it: HOAPI.leftoverGate, Jake, 5 Dec 2026)
   // the game's commands are left in the page's menus, which lays them out (layoutMenus): in Options (leftoverMenu), not the Ho! menu
   const play = (k, x, i) => !!A().leftoverGate && A().leftoverGate(k, x, i) !== x;
   const dropped = (x) => typeof x[0] === 'function' && (V3 ? /scrap|organize|organi|switch players|surrender|armageddon/i : /scrap|organize|organi|switch players/i).test(String(x[0]()));

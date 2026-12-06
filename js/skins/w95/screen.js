@@ -152,7 +152,7 @@ accMenus();
 // Windows 95 keeps a window's own menu: Jake 18 Nov. style.css puts the Ho! button over the icon)
 T.hoIntoLast = () => false;
 T.ownOrganize = true; // (Ships > Organize Ships..., the skin's own window: the classic page's item not repeated)
-T.covers = ['Galaxy/Players and alliances…', 'Game/Players and history']; // (Galaxy's Alliances... is the page's players window with the Windows look off: not again in the Ho! menu)
+T.covers = ['Galaxy/Players and alliances…']; // (Galaxy's Alliances... is the page's players window with the Windows look off: not again in the Ho! menu)
 T.leftoverMenu = 'Options'; // (the page's game commands 4.0.5's menus lack, with modern conveniences or another version's own auto play: Options, not the Ho! menu)
 T.leftoversIntoHo = () => true; // (the remake's commands with no place in 4.0.5's menus: in the Ho! menu too, Help keeps shot 282's two items)
 // (the menu's name as one text, so that the page's languages can swap it; its first letter underlined by the CSS, as Windows marks its key)

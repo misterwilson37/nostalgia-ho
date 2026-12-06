@@ -2194,7 +2194,7 @@ T.menuLayout = {
     [tl('Center On Star'), cmd(centerOnStar), null, null, null, 'C'], '-', [tl('Find A Star…'), cmd(() => findStar()), null, null, null, 'F']],
 };
 // (the page's commands the Palm's own menus above already give, under the Palm's words: not again in the Ho! menu, layoutMenus)
-T.covers = ['Game/New game…', 'Game/Players and history', 'Game/Auto-play this turn', 'Game/Auto play…', 'Game/Preferences…', 'Game/Rank history…',
+T.covers = ['Game/New game…', 'Game/Auto-play this turn', 'Game/Auto play…', 'Game/Preferences…', 'Game/Rank history…',
   'Ships/Build ships at selected colony…', 'Ships/Review battle…', 'Ships/List all fleets…', 'Ships/#3', 'Ships/#4', 'Ships/Scrap ship types…',
   'Galaxy/Players and alliances…', 'Galaxy/List explored stars…', 'Galaxy/Give money or metal…', 'Galaxy/Send a message…', 'Galaxy/Dip into savings…',
   'Galaxy/#9', 'Galaxy/#10', 'View/Zoom in', 'View/Zoom out'];
