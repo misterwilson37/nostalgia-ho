@@ -142,20 +142,21 @@ function scrollBar(r, o, fire, vertical) {
     sb.setAttribute('aria-valuemin', min); sb.setAttribute('aria-valuemax', max); sb.setAttribute('aria-valuenow', pos);
   };
   const set = (v) => { v = Math.max(min, Math.min(max, Math.round(v))); if (v === pos) return; pos = v; place(); fire(pos); };
-  const page = o.page || Math.max(1, Math.round((max - min) / 10)); // (o.page: the dialog's own, where its WM_HSCROLL was read; else a tenth of the range, the remake's)
+  // (o.page: the dialog's own, where its WM_HSCROLL was read, a number or a function of the bar's range now; else a tenth of the range, the remake's)
+  const pg = () => (typeof o.page === 'function' ? o.page(min, max) : o.page || Math.max(1, Math.round((max - min) / 10)));
   sb.addEventListener('pointerdown', (e) => {
     e.preventDefault(); sb.focus();
     const rc = sb.getBoundingClientRect(), k = (vertical ? rc.height : rc.width) / L, at0 = ((vertical ? e.clientY - rc.top : e.clientX - rc.left) / k);
     const tPos = A - 1 + (max > min ? mulDiv(pos - min, L - 2 * (A - 1) - A, max - min) : 0);
     if (at0 < A) { set(pos - 1); return; } if (at0 >= L - A) { set(pos + 1); return; }
-    if (at0 < tPos) { set(pos - page); return; } if (at0 >= tPos + A) { set(pos + page); return; }
+    if (at0 < tPos) { set(pos - pg()); return; } if (at0 >= tPos + A) { set(pos + pg()); return; }
     sb.setPointerCapture(e.pointerId); const grab = at0 - tPos;
     const mv = (ev) => { const p = (vertical ? ev.clientY - rc.top : ev.clientX - rc.left) / k - grab - (A - 1); set(min + p / (L - 2 * (A - 1) - A) * (max - min)); };
     const up = () => { sb.removeEventListener('pointermove', mv); sb.removeEventListener('pointerup', up); sb.removeEventListener('pointercancel', up); };
     sb.addEventListener('pointermove', mv); sb.addEventListener('pointerup', up); sb.addEventListener('pointercancel', up);
   });
   sb.addEventListener('keydown', (e) => {
-    const k = e.key, d = { ArrowLeft: -1, ArrowUp: -1, ArrowRight: 1, ArrowDown: 1, PageUp: -page, PageDown: page }[k];
+    const k = e.key, d = { ArrowLeft: -1, ArrowUp: -1, ArrowRight: 1, ArrowDown: 1, PageUp: -pg(), PageDown: pg() }[k];
     if (d) { e.preventDefault(); set(pos + d); } else if (k === 'Home') { e.preventDefault(); set(min); } else if (k === 'End') { e.preventDefault(); set(max); }
   });
   place();
@@ -311,6 +312,8 @@ function scale(ow, oh) {
 
 // The program's dialogs' scroll bars (Create New Galaxy, Auto Play, Polling Time, Battle Speed) all go through 1108:00c5: a page is the range over 4, rounded up
 // (over 16 past a range of 64), a line 1, the thumb where it is dragged.
+// (CREATETYPEDLGPROC's own, 10e8:13eb: half the range, rounded up, or a quarter when the range is over 16)
+W.pageHalf = (min, max) => { const r = max - min; return Math.ceil(r / (r > 16 ? 4 : 2)); };
 W.page00c5 = (min, max) => { const r = max - min; return Math.max(1, Math.ceil(r / (r > 64 ? 16 : 4))); };
 W.scrollBar = (...a) => { style(); return scrollBar(...a); }; // (the Reports window's, js/skins/dos/win31/frame.js: in a .w31sbw box with --wu set, not a .w31d, which is a dialog)
 W.has = (id) => !!(W.templates && W.templates[id]);

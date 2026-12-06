@@ -400,7 +400,7 @@ D.newShip = function () {
     const ok = dlg.get('1'); if (ok) ok.disabled = !st.name.trim();
   };
   const scroll = {}, on = {};
-  KEYS.forEach((k, i) => { scroll[300 + i] = { min: 0, max: 0, pos: 0 }; on[300 + i] = (n) => { if (k === 'R' && st.type === 'satellite') return; st[k] = n; show(); }; });
+  KEYS.forEach((k, i) => { scroll[300 + i] = { min: 0, max: 0, pos: 0, page: W.pageHalf }; on[300 + i] = (n) => { if (k === 'R' && st.type === 'satellite') return; st[k] = n; show(); }; });
   on[100] = (v) => { st.name = String(v).slice(0, 15); const ok = dlg.get('1'); if (ok) ok.disabled = !st.name.trim(); };
   on[400] = (i) => { st.type = types[i] || types[0]; show(); };
   on[600] = (_, d) => { st.name = H.designName(g, p, st.type); const e = d.get('100'); if (e) e.value = st.name; show(); };
