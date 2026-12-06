@@ -1971,23 +1971,25 @@ function repClickDos(row, m) {
   row.classList.add('dd-inv');
   setTimeout(() => { row.classList.remove('dd-inv'); if (a.G) a.reportAction(Object.assign({}, m, { battle: null })); }, 275);
 }
-// Window, Reports: the program's report window, 321 x 125, a title bar and the reports, each its picture and its sentence, a scroll bar
+// Window, Reports: the program's report window (ReportBox, its template: 41 x 9 cells, 328 x 126; read 6 Dec 2026 and as captured, v20dos-orig-reports.png): the teal
+// title bar over the frame's top, 8 in from each side and 14 high, the reports below it to the scroll bar (each its picture and its sentence, 32 high), the scroll
+// bar the template's one item (class 20 at cell 38, 0, 7 high: 8 x 98 at 312, 14)
 function reportsDos() {
   const a = window.HOAPI, H = window.HO, g = a.G, p = a.me(), rs = H.rules(g);
   const old = rs.reportHistory ? (p.reportLog || []) : [], ms = old.concat(p.inbox || []);
-  const box = dListBox(307, 99, 5, 21); box.classList.add('dd-reports'); box.style.padding = '0';
+  const box = dListBox(307, 107, 5, 14); box.classList.add('dd-reports'); box.style.padding = '0';
   if (!ms.length) box.append(a.el('div', { class: 'dd-rep' }, a.el('span', { class: 'cap' }, tx('No reports this turn.'))));
   ms.forEach((m, i) => { const t = a.el('span', { class: 'cap', translate: 'no' }); t.append(a.degText(H.say(g, m.text)));
     const row = a.el('div', { class: 'dd-rep', 'data-now': i === old.length ? '1' : null, tabindex: 0, role: 'option', onclick: () => repClickDos(row, m),
       onkeydown: (e) => { if (e.key === 'Enter') { e.preventDefault(); repClickDos(row, m); } } }, a.msgIconEl(m), t);
     box.append(row); });
   box.addEventListener('click', (e) => { if (e.target === box && a.Sound) a.Sound.play(1000); }); // (below the last row: FUN_b000_7742's -1, the click)
-  const d = dDialog(321, 125, 'Reports', [box], 'Reports'); let vs = vScroll(box, 305, 21, 99); d.append(vs);
+  const d = dDialog(328, 126, 'Reports', [box], 'Reports'); let vs = vScroll(box, 312, 14, 98); d.append(vs);
   // (the program's Reports window has a teal title bar like the main window's, and at its left the control-menu box of three bars: its System Menu, sysMenuDos)
   const tb = d.querySelector('.dd-title');
   if (tb) {
-    tb.classList.add('teal');
-    sysMenuDos(d, tb, { minW: 160, minH: 70, resize: (w, h) => { box.style.width = du(w - 14); box.style.height = du(h - 26); vs.remove(); vs = vScroll(box, w - 16, 21, h - 26); d.append(vs); tb.style.width = du(w - 10); } });
+    tb.classList.add('teal'); dAt(tb, 8, 0, 312, 14); tb.style.lineHeight = du(16); tb.style.overflow = 'hidden'; // (the words' ink 2 to 12 down, as captured)
+    sysMenuDos(d, tb, { minW: 160, minH: 70, resize: (w, h) => { box.style.width = du(w - 21); box.style.height = du(h - 19); vs.remove(); vs = vScroll(box, w - 16, 14, h - 28); d.append(vs); tb.style.width = du(w - 16); } });
   }
   const now = box.querySelector('[data-now]'); if (now) box.scrollTop = now.offsetTop - box.offsetTop;
   return true;
@@ -2004,9 +2006,9 @@ function reportsDos() {
 // THE REMAKE'S OWN: the menu's look is the menu bar's drop-down (the program's menus: grey, red letters, the green bar), and the smallest size (20 x 5 cells).
 function sysMenuDos(d, tb, o) {
   const a = window.HOAPI, win = d.closest('.win'); if (!win) return;
-  const sz = { w: o.w || 321, h: o.h || 125 }; sz.x = 8 * Math.floor((80 - Math.round(sz.w / 8)) / 2); sz.y = 14 * Math.floor((34 - Math.round(sz.h / 14)) / 2);
+  const sz = { w: o.w || 328, h: o.h || 126 }; sz.x = 8 * Math.floor((80 - Math.round(sz.w / 8)) / 2); sz.y = 14 * Math.floor((34 - Math.round(sz.h / 14)) / 2);
   const put = () => { win.style.transform = `translate(${du(sz.x - (640 - sz.w) / 2)}, ${du(sz.y - (476 - sz.h) / 2)})`; };
-  const sb = a.el('button', { type: 'button', class: 'dd-sysbox', 'aria-label': 'System Menu', 'aria-haspopup': 'menu' }); dAt(sb, 8, 0, 14, 17); tb.append(sb);
+  const sb = a.el('button', { type: 'button', class: 'dd-sysbox', 'aria-label': 'System Menu', 'aria-haspopup': 'menu' }); dAt(sb, 5, 0, 13, 14); tb.append(sb); // (its three bars 7 long at 16 to 22 across the window and 3, 6, 9 down: captured)
   let menu = null, track = null;
   const closeMenu = () => { if (menu) { menu.remove(); menu = null; sb.setAttribute('aria-expanded', 'false'); } };
   const openMenu = () => {
@@ -2024,7 +2026,7 @@ function sysMenuDos(d, tb, o) {
       else if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); closeMenu(); sb.focus(); }
       else if (k.length === 1 && !e.ctrlKey && !e.altKey && !e.metaKey) { const b = bs.find(x => x.textContent.trim()[0].toLowerCase() === k); if (b) { e.preventDefault(); b.click(); } }
     });
-    dAt(menu, 13, 22); d.append(menu); sb.setAttribute('aria-expanded', 'true');
+    dAt(menu, 13, 14); d.append(menu); // (just under the title bar) sb.setAttribute('aria-expanded', 'true');
     const f = menu.querySelector('button'); if (f) f.focus();
     setTimeout(() => document.addEventListener('pointerdown', function off(e) { if (menu && !menu.contains(e.target) && e.target !== sb) closeMenu(); if (!menu) document.removeEventListener('pointerdown', off, true); }, true), 0);
   };

@@ -71,6 +71,14 @@ Taken from the Mac 1.2 program and **not measured on DOS**: a page click moves t
 
 **Round 2 (later in November 2026):** the Startup window (cb68ca6, framed on the title page), the System Menu (3306b05: Move, Size, Close, Alt+Space) and the "Closing Game..." box (801513c, about a second on Close, Exit and the quit question) are built and their rows fixed; the Yes / No boxes now answer Y and N whatever the language (68857d6, with the patch's own letters and modern conveniences' whole words); the Windows look has a 16 / 256 colour choice (5a2d0e0).
 
+**The Reports window, 6 Dec 2026** (`reportsDos`, compared pixel by pixel with `v20dos-orig-reports.png`): its template, ReportBox, is 41 x 9 cells, 328 x 126
+(the remake had 321 x 125, from no source the history keeps), centred at 152, 168 of the screen; its one item is the scroll bar (8 x 98 at 312, 14). The teal
+title bar lies over the frame's top, 8 in from each side and 14 high, its System Menu box's three bars at 16-22 across and 3, 6, 9 down. The reports fill the
+client to the scroll bar with no frame of their own, each row 32 high as FUN_b000_7742 counts them (the remake's were 36): the picture 1 down and 3 in, the
+words' ink 5 down and 38 in. After the change the window differs from the capture only in the pictures' colours, the pointer and one thing not understood: the
+scroll bar's thumb in the Reports window has a 2-pixel black line down its middle (rows 2-9 of its 13), which the main window's fleet-list thumb in the same
+capture does not; the remake draws neither.
+
 **Left (before round 2):** the Startup window (FUN_b000_4130: captured `v20dos-orig-startup.png`, 320 x 406, the picture 1002, the New World Computing logo 9999, Open Game / New Game / Cancel; the remake's title page is its own); the report bubble's step to the next report (FUN_b000_78d9); the report sounds by the report's kind (FUN_b000_80e1, its table read, not tied to the remake's texts one by one); the System Menu of the Reports window's control-menu box (FUN_b000_ea30: Move, Size, Close; ours closes the window).
 
 **A caution for the rest of the table.** The first table's rows of overlay routines (segments 9000 to c000) were classified from the decompile with the wrong far calls: a row that says "no call of a routine that draws" can be wrong (FUN_b000_82f5, the report bubble's drawing, and FUN_b000_871a, the news after a turn, are rows of that kind; FUN_b000_562b is called "a developer's trace" and is the Game Info window's procedure). They should be read again with en2.flat (`audit/dos-2.0.1/tools/dz2.py` annotates a routine's calls, string ids and strings). **Done: see "Re-check of the overlay rows" at the end of this file.**

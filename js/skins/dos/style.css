@@ -183,11 +183,13 @@ html.dosframe #panel .dosbudget h3.dosstrip::after { content: ""; position: abso
 .dd-qcell.sel { background: #000; color: #fff; }
 .dd-qcell.sel .cap { color: #fff; }
 
-.dd-rep { display: flex; align-items: center; gap: calc(8 * var(--du)); min-height: calc(36 * var(--du)); padding: calc(2 * var(--du)) calc(4 * var(--du)); cursor: pointer; }
+/* (a row is 32 high, as FUN_b000_7742 counts them (y / 32) and inverts them, and as captured (v20dos-orig-reports.png: the rows' words 32 apart, each picture
+   1 below the row's top and 3 in, the words' ink 5 below it and 38 in)) */
+.dd-rep { display: flex; align-items: flex-start; gap: calc(3 * var(--du)); height: calc(32 * var(--du)); box-sizing: border-box; overflow: hidden; padding: 0 calc(3 * var(--du)); cursor: pointer; }
 .dd-rep.dd-inv { background: #fff; filter: invert(1); } /* (InvertRect: the row clicked, FUN_b000_7742) */
-.dd-rep img { width: calc(32 * var(--du)); height: calc(32 * var(--du)); flex: none; image-rendering: pixelated; }
+.dd-rep img { width: calc(32 * var(--du)); height: calc(32 * var(--du)); margin-top: calc(1 * var(--du)); flex: none; image-rendering: pixelated; }
 .dd-rep .cap { font: calc(12 * var(--du))/calc(14 * var(--du)) "DOS Geneva 9", sans-serif; }
-.dd-reports { padding: 0; }
+.dd-reports { padding: 0; border: 0; box-shadow: none; } /* (the window's client is the list: no frame of its own inside the window's, as captured) */
 
 /* the reports' cards: the End Turn button keeps the map's top-left corner (the program's), the cards stand at the map's foot, never wider than the map */
 html.dosframe #msg { position: absolute; inset: 0; left: 0; top: 0; bottom: 0; max-width: none; display: block; pointer-events: none; }
@@ -249,9 +251,9 @@ html.os-dos .dropdown button:hover .mhot, html.os-dos .dropdown button:focus-vis
 /* a caption longer than the cell wraps to a second line ("Your Buddies" in Send Message) */
 .dd-cell2 .cap { white-space: normal; line-height: calc(11 * var(--du)); overflow: hidden; }
 
-.dd-title.teal { background: #009a9a; border-bottom: 0; position: absolute; }
-.dd-sysbox { background: linear-gradient(#000 0 0) 3px 6px / 7px 1px no-repeat, linear-gradient(#000 0 0) 3px 9px / 7px 1px no-repeat, linear-gradient(#000 0 0) 3px 12px / 7px 1px no-repeat; border: 0; padding: 0; cursor: pointer; }
-.dd .dd-sysbox, html.os-dos .dd .dd-sysbox { background: linear-gradient(#000 0 0) calc(3 * var(--du)) calc(6 * var(--du)) / calc(7 * var(--du)) calc(1 * var(--du)) no-repeat, linear-gradient(#000 0 0) calc(3 * var(--du)) calc(9 * var(--du)) / calc(7 * var(--du)) calc(1 * var(--du)) no-repeat, linear-gradient(#000 0 0) calc(3 * var(--du)) calc(12 * var(--du)) / calc(7 * var(--du)) calc(1 * var(--du)) no-repeat !important; border: 0 !important; box-shadow: none !important; padding: 0 !important; min-width: 0; }
+.dd-title.teal { background: #009a9a; border-bottom: 0; position: absolute; z-index: 4; } /* (over the window's frame, as the program draws it: v20dos-orig-reports.png) */
+.dd-sysbox { background: linear-gradient(#000 0 0) 3px 3px / 7px 1px no-repeat, linear-gradient(#000 0 0) 3px 6px / 7px 1px no-repeat, linear-gradient(#000 0 0) 3px 9px / 7px 1px no-repeat; border: 0; padding: 0; cursor: pointer; }
+.dd .dd-sysbox, html.os-dos .dd .dd-sysbox { background: linear-gradient(#000 0 0) calc(3 * var(--du)) calc(3 * var(--du)) / calc(7 * var(--du)) calc(1 * var(--du)) no-repeat, linear-gradient(#000 0 0) calc(3 * var(--du)) calc(6 * var(--du)) / calc(7 * var(--du)) calc(1 * var(--du)) no-repeat, linear-gradient(#000 0 0) calc(3 * var(--du)) calc(9 * var(--du)) / calc(7 * var(--du)) calc(1 * var(--du)) no-repeat !important; border: 0 !important; box-shadow: none !important; padding: 0 !important; min-width: 0; }
 
 /* the map's scroll bars (measured): the vertical 7 x 433 at 393 right, 1 down; the horizontal 391 x 13 at 1 right, 435 down, in the pane's gutter (8 right, 14 down) */
 .dosbar { position: absolute; z-index: 6; }
