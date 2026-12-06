@@ -1353,11 +1353,20 @@ function bars(panel, B) {
 function aboutBox() {
   const a = A(), el = a.el, im = a.IMG['dos:p1001'], pl = a.IMG['dos:p4010'];
   const body = el('div', { class: 'about12', onclick: () => a.closeModal() }, im ? el('img', { src: im.src, alt: 'Spaceward Ho!' }) : null, pl ? el('img', { src: pl.src, alt: '' }) : null);
-  a.modal('', body, { cls: 'mac12 about', label: V4 ? 'About Spaceward Ho! 4.0…' : V3 ? 'About Spaceward Ho! 3.0…' : V2 ? 'About Spaceward Ho! 2.0…' : 'About Spaceward Ho! 1.2…' });
+  // (3.0.1: DLOG 1101 (1100 in colour) is a plain dialog box (procID 1), no title bar or close box: 383 x 304, PICT 1001 at (-2, -1) to (384, 257)
+  // and the licensee's plate, PICT 4010, below it from 258 (1100: 384 x 316, PICT 1000 at 0, 0 to 384, 270, the plate from 270). Captured 6 Dec 2026
+  // on Mac OS 9 in black and white. The plate is the program's licence, "Licensed to:" and the registration: the remake has none, so it stays blank)
+  if (V3) {
+    const c = COLOUR3 && a.IMG['dos:p1000'] && a.IMG['dos:p1000'].src, src = c ? a.IMG['dos:p1000'].src : im && im.src, pr = c ? [0, 0, 270, 384] : [-1, -2, 257, 384];
+    const d = dlog20(c ? 384 : 383, c ? 316 : 304, src ? el('img', { src, alt: 'Spaceward Ho!', style: at20(pr) + ';image-rendering:pixelated' }) : null);
+    d.addEventListener('click', () => a.closeModal());
+    a.modal('', d, { cls: 'mac12 dl20w', label: 'About Spaceward Ho! 3.0…' });
+    if (COLOUR3) a.Sound.play(10000);
+    return;
+  }
+  a.modal('', body, { cls: 'mac12 about', label: V4 ? 'About Spaceward Ho! 4.0…' : V2 ? 'About Spaceward Ho! 2.0…' : 'About Spaceward Ho! 1.2…' });
   // (3.0.1's DoAppleMenu @f3b48: the colour box, DLOG 1100, plays sound 10000, "Move 'em out!"; the black-and-white one, 1101, none. Its
   // licensee's plate, PICT 4010, is drawn by the program (GetLicensePict) and isn't in the resources: not drawn here)
-  if (V3 && COLOUR3) a.Sound.play(10000);
-  if (V3 && a.markInferred && a.UI.modal) a.markInferred(a.UI.modal.querySelector('.win'), 'mac301-about'); // (DLOG 1100 / 1101: no 3.0.1 capture)
 }
 
 // DLOG 6060 "Organize “<type>” Fleets…" (OrganizeFleets @113896): the fleets of the selected fleet's design at the star as piles of ship
@@ -1842,7 +1851,7 @@ function wait405(f) {
 }
 // DLOG 4120 (doYearsPerTurnDialog @f0c28, 293 x 228; DITL 4120): "How many years should go by every time the turn is ended?" (12, 12), five
 // radio buttons 10 (Normal), 20, 30, 50, 100 Years (56, 80, 104, 128, 152 at 12), Cancel (192, 144) and OK (192, 220, default ring);
-// user item 9 (80, 188, 154, 262) is drawn by a routine of the program not read yet: left empty. Not in Jake's games.
+// user item 9 (80, 188, 154, 262): the picture below. Captured 6 Dec 2026 on Mac OS 9 (black and white, PICT 3020): as built.
 function yearsPerTurn301(sel, done) {
   const a = A(), el = a.el, V = ['10', '20', '30', '50', '100'], W = ['10 Years (Normal)', '20 Years', '30 Years', '50 Years', '100 Years'];
   let pick = Math.max(0, V.indexOf(sel ? sel.value : '10'));
@@ -1859,7 +1868,6 @@ function yearsPerTurn301(sel, done) {
     el('div', { class: 'win mac12 dl20w', role: 'dialog', 'aria-modal': 'true', 'aria-label': 'Years Per Turn', style: 'background:#fff;border:1px solid #000;box-shadow:2px 2px 0 #000;padding:0;zoom:var(--mac, 1)' }, dl));
   const close = () => scrim.remove();
   document.body.append(scrim);
-  if (A().markInferred) A().markInferred(scrim.querySelector('.win'), 'mac301-years-per-turn'); // (DLOG 4120: no 3.0.1 capture)
 }
 
 // DLOG 6000 "Build / Design Ships" (BuildDesignShips @131150 and its helpers, read in the decompile and, for the item cases, the assembly's
@@ -2408,7 +2416,7 @@ function autoPlay405(mode0) {
     P.autoSecs = +sl.value; a.savePrefs(); a.closeModal();
     if (mode < 3) a.runAutoPlay({ turns: Infinity, computer: mode === 0, won: mode === 2, lost: mode === 2, news: mode === 2, every: P.autoSecs });
   };
-  const cfg = H().rules(G()).autoPlaySettings ? ok20('Config…', [34, 292, 54, 357], () => { P.autoSecs = +sl.value; a.savePrefs(); a.closeModal(); config405(() => autoPlay405(mode)); }) : null;
+  const cfg = H().rules(G()).autoPlaySettings ? ok20('Config…', [34, 292, 54, 357], () => { P.autoSecs = +sl.value; a.savePrefs(); const w = cfg.closest('.win'), r = w.getBoundingClientRect(); w.remove(); a.closeModal(); config405(() => autoPlay405(mode)); under20(w, r); }) : null;
   // (Config…, item 9, is hilited 0 only while item 3, "Have computer play for me.", is chosen, else 255: dimmed; Jake's capture 10)
   function dimCfg() { if (cfg) cfg.disabled = mode !== 0; }
   dimCfg();
@@ -2476,7 +2484,7 @@ function prefs301() {
   bs.draw(); po.draw();
   return true;
 }
-// doAutoPlayDialog @143f70 (DLOG 4020 "Auto Play Dialog", 347 x 244; no capture: the i). "Auto Play:" (13, 13); three radio buttons, the player's
+// doAutoPlayDialog @143f70 (DLOG 4020 "Auto Play Dialog", 347 x 244; captured 6 Dec 2026 on Mac OS 9, black and white: as built). "Auto Play:" (13, 13); three radio buttons, the player's
 // state (+0x2b8: 3 "Have computer play for me.", 2 "Just mark me done every turn.", else "I'll play my own turns, thank you."; 4.0.5 adds "Mark me
 // done until something interesting happens."); Config… (38, 259), hilited only while the first is chosen (the assembly at @144086); "Under auto
 // play, event messages disappear after:" (121, 13), the seconds (164, 13) on CNTL 4020 (164, 104 .. 234: 0 to 15, 'Stup' +0x42 / 60, 2;
@@ -2491,19 +2499,30 @@ function autoPlay301(mode0) {
   const sb = sbar405([164, 104, 180, 234], { min: 0, max: 15 }, secs0);
   sb.cv.setAttribute('aria-label', 'Seconds'); sb.onset = () => { num.textContent = String(sb.v); };
   const ok = () => { P.autoSecs = sb.v; a.savePrefs(); a.closeModal(); if (mode < 2) a.runAutoPlay({ turns: Infinity, computer: mode === 0, every: P.autoSecs }); };
-  const cfg = H().rules(G()).autoPlaySettings ? ok20('Config…', [38, 259, 58, 324], () => { P.autoSecs = sb.v; a.savePrefs(); a.closeModal(); config301(() => autoPlay301(mode)); }) : null;
+  const cfg = H().rules(G()).autoPlaySettings ? ok20('Config…', [38, 259, 58, 324], () => { P.autoSecs = sb.v; a.savePrefs(); const w = cfg.closest('.win'), r = w.getBoundingClientRect(); w.remove(); a.closeModal(); config301(() => autoPlay301(mode)); under20(w, r, true); }) : null;
   function dimCfg() { if (cfg) cfg.disabled = mode !== 0; }
   dimCfg();
   a.modal('', dlog20(347, 244, el('button', { type: 'button', class: 'ok20 def20', style: at20([204, 263, 224, 321]) + ';min-width:0;padding:0', onclick: ok }, raw('span', 'OK')),
     ...radios, sb.cv, num, cfg, Object.assign(txt20('Under auto play, event messages disappear after:', [121, 13, 153, 245]), { style: at20([121, 13, 153, 245]) + ';line-height:16px' }),
     txt20('Seconds', [164, 39, 180, 95]), txt20('Auto Play:', [13, 13, 29, 88])),
-    { cls: 'mac12 dl20w', label: 'Auto Play', inferred: 'mac301-autoplay' });
+    { cls: 'mac12 dl20w', label: 'Auto Play' });
   sb.draw();
   return true;
 }
-// DoConfigAutoPlayDialog @144226 (DLOG 4021, 345 x 162; no capture: the i): "Configure Computer’s Auto Play Style:" (10, 10); Friendly to
+// DoConfigAutoPlayDialog @144226 (DLOG 4021, 345 x 162; captured 6 Dec 2026 on Mac OS 9: as built): "Configure Computer’s Auto Play Style:" (10, 10); Friendly to
 // Aggressive on CNTL 4021 (40, 100 .. 230: 0 to 10, player +0x4de), No Defense to Dig In on CNTL 4022 (70, 100 .. 230: 0 to 100, +0x4ca, the
 // share of colonies defended); Cancel (114, 190), OK (114, 260) writes both (rules: autoPlaySettings). 4.0.5's has the same items elsewhere.
+// The original opens DLOG 4021 over DLOG 4020, which stays on screen until Config's OK or Cancel (captured 6 Dec 2026 on Mac OS 9, both
+// editions). The remake has one modal at a time, so the Auto Play box is kept, inert, behind the new one, where it was. 3.0.1's two share a
+// top, each centred across (sameTop); 4.0.5's are placed by place405 (alertPositionMainScreen), which puts Config 14 lower, as the capture shows.
+function under20(w, r, sameTop) {
+  const top = document.querySelector('.scrim .win.dl20w'); if (!top || !w) return;
+  w.inert = true; w.setAttribute('aria-hidden', 'true'); Object.assign(w.style, { position: 'fixed', left: '0px', top: '0px', margin: '0' });
+  top.parentNode.insertBefore(w, top);
+  const q = w.getBoundingClientRect(), k = q.width / w.offsetWidth || 1; // (the page's scale, --mac)
+  w.style.left = (r.left - q.left) / k + 'px'; w.style.top = (r.top - q.top) / k + 'px';
+  if (sameTop) { const t = top.getBoundingClientRect(); top.style.position = 'relative'; top.style.top = (r.top - t.top) / k + 'px'; }
+}
 function config301(back) {
   const a = A(), el = a.el, g = G(), rs = H().rules(g), cur = rs.autoPlaySettings(g, a.me()) || { aggr: 5, colDef: 50 };
   const s1 = sbar405([40, 100, 56, 230], { min: 0, max: 10 }, cur.aggr), s2 = sbar405([70, 100, 86, 230], { min: 0, max: 100 }, cur.colDef);
@@ -2512,7 +2531,7 @@ function config301(back) {
   a.modal('', dlog20(345, 162, el('button', { type: 'button', class: 'ok20 def20', style: at20([114, 260, 134, 318]) + ';min-width:0;padding:0', onclick: () => done(true) }, raw('span', 'OK')),
     ok20('Cancel', [114, 190, 134, 248], () => done(false)), s1.cv, s2.cv,
     txt20('Configure Computer’s Auto Play Style:', [10, 10, 27, 269]), txt20('Friendly', [40, 10, 58, 73]), txt20('Aggressive', [40, 250, 56, 333]), txt20('Dig In', [70, 250, 86, 325]), txt20('No Defense', [70, 10, 86, 85])),
-    { cls: 'mac12 dl20w', label: 'Configure Computer’s Auto Play Style', inferred: 'mac301-autoplay-config' });
+    { cls: 'mac12 dl20w', label: 'Configure Computer’s Auto Play Style' });
   s1.draw(); s2.draw();
   return true;
 }
@@ -5341,7 +5360,8 @@ function place405(win) {
   const sk = V4 && d.matches('.origdlg.skills') ? d.querySelector('.skillist') : null;
   if (sk && !d.querySelector('canvas.skbar405')) { const bar = listBar20(sk, [26, 347, 252, 363], 16); bar.classList.add('skbar405'); d.append(bar); }
 }
-if (V4) new MutationObserver((ms) => { for (const mu of ms) for (const n of mu.addedNodes) if (n.nodeType === 1) { const q = '.win.dl20w, .win:has(> .wbody > .origdlg)', w = n.matches(q) ? n : n.querySelector && n.querySelector(q); if (w) requestAnimationFrame(() => place405(w)); } }).observe(document.body, { childList: true, subtree: true });
+// (every window an added node holds: Config's box arrives with Auto Play's kept behind it, under20)
+if (V4) new MutationObserver((ms) => { for (const mu of ms) for (const n of mu.addedNodes) if (n.nodeType === 1) { const q = '.win.dl20w, .win:has(> .wbody > .origdlg)'; for (const w of n.matches(q) ? [n] : n.querySelectorAll(q)) requestAnimationFrame(() => place405(w)); } }).observe(document.body, { childList: true, subtree: true });
 // 3.0.1 (js/skins/mac3): only the arrangement and the shared windows, above; the rest of this file is 1.2's and 2.0.1's
 if (V3) {
   document.documentElement.classList.add('mac301'); if (V4) document.documentElement.classList.add('mac405');

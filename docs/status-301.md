@@ -17,6 +17,9 @@ Sources (private repo `nostalgia-ho-sources`):
 0. ~~The display audit's 17 gaps~~ (done 2 Dec: the table, "Windows from the menus"; `node tools/display-audit.js mac301 --gaps`
    shows none). Jake's shots 197-209 (2 Dec) caught Preferences, the empty Halls, Graph History, Dip Into Savings and Surrender To;
    Auto Play, its Config…, a Hall entry's Details and Years Per Turn are still uncaptured and open with the i.
+   (6 Dec: Claude captured About, Auto Play, Config… and Years Per Turn from the real 3.0.1 in SheepShaver on Mac OS 9, black and white;
+   their i is gone. The program's dialogs are plain boxes (dBoxProc), no title bar or close box: panel.css's black-and-white frame. Config…
+   opens over Auto Play, which stays on screen behind it (under20). Only a Hall entry's Details is still uncaptured.)
    `tools/mac301-dialogs.js` opens each from the menus for a screenshot (no server needed).
 
 1. ~~The main screen's arrangement.~~ Done: `js/skins/mac3/ui.js` sets `window.HOMAC3` and loads `js/skins/mac12/ui.js`
@@ -115,7 +118,7 @@ another version.
 | New player: name, skill, sex | 008 | DLOG 4010 | differs | not built (as 4000): the skill is New Game's, the sex the Preferences' |
 | Play alone or wait for more humans | 015, 166 | ALRT 3230 | same window, items differ | **done** (`playAlone301`): asked at the year-2000 End Turn with one human until Continue (`EndTurnMenuCall` @120da4, the header's +6 byte); Wait leaves the turn unended, as `CheckTurnDone` does. ALRT 3070 (two humans or more) is not shown: the hot seat hands over instead |
 | Status box (Writing Game File, Pass N for Player N, Battle Stage) | 017-019, 169-174 | DLOG 7000 | items same, window differs | **done**: 2.0.1's `status20` (the same items) in the colour Mac's frame (`html.col20`), "Writing New Game File..." (STR# 4000.1) after Create, the passes at each End Turn |
-| Years Per Turn | not seen | DLOG 4120 | new | close (`yearsPerTurn301`, from DITL 4120 and `doYearsPerTurnDialog` @f0c28): the question, five radio buttons, Cancel, OK; user item 9 (74 x 74 at 80, 188) is drawn by a routine not read yet and is left empty |
+| Years Per Turn | not seen | DLOG 4120 | new | close (`yearsPerTurn301`, from DITL 4120 and `doYearsPerTurnDialog` @f0c28): the question, five radio buttons, Cancel, OK; user item 9 (74 x 74 at 80, 188) is drawn by a routine not read yet and is left empty. **Captured** 6 Dec (SheepShaver, black and white): the layout and PICT 3020 as built |
 
 ## The main screen
 
@@ -137,7 +140,7 @@ another version.
 
 | Menu | Capture | Resource | Against 2.0.1 | Remake |
 |---|---|---|---|---|
-| Apple | 031 | MENU 128 | differs | close: "About Spaceward Ho! 3.0…" first in the skin's "Ho! 3.0.1" menu, then the remake's own items; the About box is PICT 1000 / 1001 (DLOG 1100 / 1101, `DoAppleMenu` @f3b48: sound 10000 in colour), without the licensee's plate |
+| Apple | 031 | MENU 128 | differs | close: "About Spaceward Ho! 3.0…" first in the skin's "Ho! 3.0.1" menu, then the remake's own items; the About box is PICT 1000 / 1001 (DLOG 1100 / 1101, `DoAppleMenu` @f3b48: sound 10000 in colour), without the licensee's plate. **Captured** 6 Dec (SheepShaver, black and white, DLOG 1101): the picture and credits as built; the plate (PICT 4010 and the licence) is left blank |
 | File | 032 | MENU 129 | differs | **done** (`menuLayout301`): items, ⌘ keys (⌘† for End Turn & Switch Players) and dimming as `SetMenuItems` @f4492: Save and Revert dimmed (the remake saves every change), Force Turn Update for the first human with two humans or more, Page Setup and Print dimmed (no Mac printing in a browser) |
 | Edit | 033 | MENU 130 | same | **done**: every item enabled, as the capture and the MENU's flags have them (1.2's and 2.0.1's dim them) |
 | Options | 034 | MENU 131 | differs | **done**: Auto Play (dimmed for a player out of the game), Sound checked, I'll Update Turns checked and dimmed under two humans, Preferences, the two Halls (always enabled) |
@@ -170,12 +173,12 @@ another version.
 | Send Message | 075 | DLOG 6070 | differs | close (`chat301`, from `SendMessage` @140fa2; the messages are the engine's `cannedSteps`, 3.0.1's codes $40a-$417): DITL 6070's rectangles; the steps' prompts (STR# 3002, then the message's own), the left list of what is chosen (a click takes it back), the right list's choices (the players still in and Everyone; ICN# 3000-3013; the stars or players named); Erase dimmed with nothing chosen, Send only with a whole message and Done dimmed then; a sent message (sound 5000) starts the window again; ten a turn: ALRT 5010 with STR# 1020.17. Left: Everyone's icon (the capture's grey ball; its ICN# not found yet) |
 | Preferences | 197 | DLOG 6150 | differs | **done** (2 Dec, `prefs301`, from `DoPreferences`): DITL 6150's rectangles; the six check boxes (Show Fleets Paths, Automatically Sort Planet List, Show Event Messages, Review Event Battles, Fully Animated Battles, Groups Shoot Together; 'Stup' 1000's defaults), the dimmed password field, Battle Speed (4-60, default 10) and Polling (1-30 s, default 8) scroll bars; Cancel, OK. Within a pixel of 197. Modern convenience: Remake options… |
 | Graph History | 201 | DLOG 6055, 6056 | new | close (2 Dec, `graph301`, from `DoGraphDlg` and `SaveGraphInfo`): the last 100 turns, each series scaled to 127 (money rounded up to 50,000s, older records rescaled), the techs as your share of the players still in; legends, the axis and a year every 100; the nine icon cells toggle a series (kept, default the first three); black and white with QuickDraw's patterns. Left: the colours are read from 201, the patterns from their A5 offsets |
-| Auto Play, Config… | none | DLOG 4020, 4021 | new | **inferred** (2 Dec, `autoPlay301`, `config301`): DITL 4020's three choices, Config… dimmed unless the computer plays, the message seconds (0-15, default 2); 4021's two scroll bars. Opens with the i |
+| Auto Play, Config… | none | DLOG 4020, 4021 | new | **inferred** (2 Dec, `autoPlay301`, `config301`): DITL 4020's three choices, Config… dimmed unless the computer plays, the message seconds (0-15, default 2); 4021's two scroll bars. **Captured** 6 Dec (SheepShaver, black and white): as built; Config… opens over Auto Play, which stays behind it, both boxes at DLOG's top (106, 68) |
 | Hall of Fame, Hall of Shame | 198, 199 | DLOG 4080, 4090 | new | **done** (2 Dec, `hall301`): the list, Details, Play Again (`Hh.again`), OK at DITL 4080 / 4090's rectangles; nothing picked on opening. Matches 198 / 199 (empty). Modern convenience: All editions… |
 | A Hall entry's Details | none | DLOG 4100, 4110 | new | **inferred** (2 Dec, `details301`): the game's summary at DITL 4100 / 4110's rectangles with PICT 3500 / 3510. Opens with the i |
 | Dip Into Savings | 202 | DLOG 4070 | same as 4.0.5 | **done** (2 Dec): 4.0.5's `dip405` (the same DLOG), with 3.0.1's limit and amount (rules-301 `dipLimit`, `dipAmount`). Matches 202 |
 | Surrender To | 208 | DLOG 6130, ALRT 3380, 3390 | new | **done** (2 Dec, `surrender301`): the players still in, then No One; the first pick follows the original's index (the cell numbered by your player id: its bug, kept); the alert's Cancel takes it back. Matches 208 (the cells' names in Geneva 9, as 074 and 208) |
-| Years Per Turn's picture | none | DLOG 4120 item 9 | new | **inferred** (2 Dec): PICT 3520 (colour) / 3020 (black and white) at item 9's rectangle, as DRAWBWCOLORNEUTRALGUY |
+| Years Per Turn's picture | none | DLOG 4120 item 9 | new | **inferred** (2 Dec): PICT 3520 (colour) / 3020 (black and white) at item 9's rectangle, as DRAWBWCOLORNEUTRALGUY. 3020 **captured** 6 Dec (SheepShaver); 3520 in colour not yet |
 
 ## End of the game
 
@@ -191,7 +194,7 @@ another version.
 ## Not in Jake's games (the resource decides; marked so in the remake)
 
 About (DLOG 1100, 1101, 1150, 1151; since caught in 205), the Halls' Details (4100, 4110), Join Fleets (4060), Abandon a planet (ALRT 3410, 3420), Hope and Ship jokes (3020, 3030),
-Print (4040), Auto Play (4020, 4021), Quick Help (3010), Fleet can't reach (3330),
+Print (4040), Auto Play (4020, 4021; since captured in SheepShaver, 6 Dec), Quick Help (3010), Fleet can't reach (3330),
 Too many ship types (3280), Save before closing (5000), Play a Game (3180).
 
 Not shown by 3.0.1 at all: the spending warning (ALRT 5060 is still in its resources, but 3.0.1 has no `GiveSpendingWarning`, the
