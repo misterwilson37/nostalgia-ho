@@ -1314,6 +1314,7 @@ function tapCount(x, y, where) {
 // at your colony; elsewhere, the replay of a battle you were in there
 function starDoubleTap(sid) {
   if (sid == null) return;
+  if (T.starDbl && T.starDbl(sid)) return; // (a skin's own, as onDbl's)
   if (G.stars[sid].owner === ME && !G.over) { openBuild(sid); return; }
   const b = [...G.battles].reverse().find(b => b.star === sid && b.sides.includes(ME));
   if (b) openBattle(b.id);
@@ -2222,7 +2223,154 @@ function renderMsg0() {
 // (difficulty - 30) / 10), and enough points raise your rank. The 25 rank
 // pictures are assets/explore/01.jpg to 25.jpg.
 function profile() {
+  joinHallPoints(); points505(); rescale405();
   try { return Object.assign({ points: 0, games: [] }, JSON.parse(localStorage.getItem('ho5.profile') || '{}')); } catch (e) { return { points: 0, games: [] }; }
+}
+// One points total for every ranked edition (Jake, 3 Dec 2026): 4.0.5's Master Point List (Windows 95 and Mac, rs.hall.master)
+// keeps a row for each name; the player's own row (the name in 'ho5.name') is the shared total, "ho5.profile", and each edition
+// names the rank from its own table (5.0.5's 25 ranks, Windows 4.0.5's ten, Mac 4.0.5's eleven). Each win is still worked out by
+// the edition it was played in: its own points for the difficulty and its own cap on what one win may add, applied to the shared
+// total. Other names (hot seat) keep their own rows. Once, the points the player's rows had earned on their own are added to it.
+const sharesHallPoints = (rs) => !!(rs && rs.hall && rs.hall.master !== false && rs.masterPoints && rs.addMasterPoints && rs.hall.sum);
+function joinHallPoints() {
+  try {
+    if (localStorage.getItem('ho5.ranksJoined405')) return;
+    localStorage.setItem('ho5.ranksJoined405', '1');
+    const name = localStorage.getItem('ho5.name'); if (!name) return;
+    let pr = {}; try { pr = JSON.parse(localStorage.getItem('ho5.profile') || '{}') || {}; } catch (e) {}
+    pr = Object.assign({ points: 0, games: [] }, pr);
+    const today = new Date().toISOString().slice(0, 10);
+    for (const r of Object.keys(HO.RULESETS)) {
+      if (!sharesHallPoints(HO.RULESETS[r])) continue;
+      const T = JSON.parse(localStorage.getItem('ho5.hall.' + r) || '{}') || {}, L = (T.master || {}).list || [];
+      const row = L.find(x => x && x.name === name), pts = row ? row.points | 0 : 0;
+      if (pts > 0) { pr.points += pts; pr.games.push({ date: today, year: 0, difficulty: 0, points: pts, rules: r }); }
+    }
+    localStorage.setItem('ho5.profile', JSON.stringify(pr));
+  } catch (e) {}
+}
+// A new name for the player (Jake, 3 Dec 2026: the Palm's Creation reset the rank when the name changed; the remake asks).
+// how: 'keep' the points under the new name; 'switch' players: the points stay with the old name ("ho5.players", the names
+// put aside), and the new name gets its own back (a name not played before: its rows in the Master Point Lists, else none);
+// 'reset' the points, as the Palm did. With 'keep' and 'reset' the old name's rows in the Master Point Lists take the new name.
+function renamePlayer(name, how) {
+  try {
+    const old = localStorage.getItem('ho5.name') || '';
+    if (!name || name === old) return;
+    let P = {}; try { P = JSON.parse(localStorage.getItem('ho5.players') || '{}') || {}; } catch (e) { P = {}; }
+    let pr = profile();
+    const lists = Object.keys(HO.RULESETS).filter(r => sharesHallPoints(HO.RULESETS[r])).map(r => {
+      let T = {}; try { T = JSON.parse(localStorage.getItem('ho5.hall.' + r) || '{}') || {}; } catch (e) { T = {}; }
+      return { r, T, H: HO.RULESETS[r].hall, L: (T.master || {}).list || [] };
+    });
+    if (how === 'switch') {
+      if (old) P[old] = pr;
+      pr = P[name] || { points: lists.reduce((a, x) => a + to505(HO.RULESETS[x.r], (x.L.find(r => r.name === name) || {}).points | 0), 0), games: [] };
+      delete P[name];
+    } else {
+      for (const x of lists) {
+        const M = x.T.master; if (!M || x.H.sum(M.list) !== (M.sum | 0)) continue;
+        const i = M.list.findIndex(r => r.name === old); if (i < 0) continue;
+        M.list = M.list.filter(r => r.name !== name); M.list.find(r => r.name === old).name = name; M.sum = x.H.sum(M.list);
+        localStorage.setItem('ho5.hall.' + x.r, JSON.stringify(x.T));
+      }
+      delete P[name]; // (a name put aside before: this player's points are its now)
+      if (how === 'reset') pr = { points: 0, games: [] };
+    }
+    localStorage.setItem('ho5.players', JSON.stringify(P));
+    localStorage.setItem('ho5.profile', JSON.stringify(pr));
+    localStorage.setItem('ho5.name', name);
+  } catch (e) {}
+}
+// A skin's own name dialog (the Windows 95, DOS and Windows 3.1 looks' Please Identify Yourself) asks before it takes a name that is not the
+// stored one and the player has points (as the Palm's Creation does, crName): Keep, Switch or Reset, then renamePlayer does it. ask(words,
+// labels, pick) draws the question in the skin's own look and calls pick(i) with the label chosen (0 Keep, 1 Switch, 2 Reset; Cancel, 3, and
+// Escape call nothing); go() carries on with the name. With no points, or the same name, it goes straight on.
+function renameChoice(name, ask, go) {
+  let stored = ''; try { stored = localStorage.getItem('ho5.name') || ''; } catch (e) {}
+  const pr = profile();
+  if (!stored || !name || name === stored || !pr || !(pr.points > 0)) return go();
+  const how = ['keep', 'switch', 'reset'];
+  ask(tl('A new name: keep your points under it, switch players (each name keeps its own), or reset them?'), [tl('Keep'), tl('Switch'), tl('Reset'), tl('Cancel')], (i) => {
+    if (!how[i]) return;
+    renamePlayer(name, how[i]); go();
+  });
+}
+// 4.0.5's points from the total, matched win for win (Jake, 3 Dec 2026: "anchor based on the scores, not the names"; then, of the
+// ways to line the two ladders up, "option 2": by wins). The total is kept in 5.0.5's points; 4.0.5's ladders (Windows' ten ranks,
+// the Mac's eleven) read it on 4.0.5's scale. The two editions' climbs are paired by wins at each one's hardest game: k wins of 4.0.5
+// at its highest rating (winDifficulty 116: 19 Diabolical computers, Expert, Small, no time limit; 436,500 points) under its cap on a
+// win (FUN_00497e58: 500 while under 500, then a third of the total) reach the same place as k wins of 5.0.5 at its highest (difficulty
+// 140; 177,147 points) under its cap (FUN_10063a40: halfway past the next rank). Between two wins, a straight line; past the table,
+// both climb by their whole win, so the line goes on at 177,147 to 436,500. 4.0.5's top, Ho! Champion (500,000 on Windows: 26 wins;
+// 1,000,000 on the Mac: 28), meets 5.0.5's Shootist; 5.0.5's Antares Kid and Ho! Champion lie past 4.0.5's ladder
+// (docs/points-scales.md). (The fit this replaced, 0.1175 x 4.0.5's ^ 0.905 over simulated careers, put 4.0.5's top at Ranger.)
+const P405 = { old: { k: 0.1175, e: 0.905 }, t: null };
+function climbs() {
+  if (P405.t) return P405.t;
+  const R4 = HO.RULESETS['405'], R5 = HO.RULESETS.original, w4 = R4.masterPoints(116), w5 = R5.masterPoints(140);
+  const T4 = [0], T5 = [0];
+  while (T5[T5.length - 1] < 2e8 && T5.length < 5000) { T4.push(R4.addMasterPoints(T4[T4.length - 1], w4)); T5.push(R5.addMasterPoints(T5[T5.length - 1], w5)); }
+  return (P405.t = { T4, T5, w4, w5 });
+}
+function along(A, B, x, wa, wb) {
+  if (!(x > 0)) return 0;
+  const n = A.length - 1;
+  if (x >= A[n]) return Math.round(B[n] + (x - A[n]) * wb / wa);
+  let lo = 0, hi = n; while (hi - lo > 1) { const m = (lo + hi) >> 1; if (A[m] <= x) lo = m; else hi = m; }
+  return Math.round(B[lo] + (x - A[lo]) * (B[hi] - B[lo]) / (A[hi] - A[lo]));
+}
+const to405 = (rs, p5) => { const c = climbs(); return along(c.T5, c.T4, p5, c.w5, c.w4); };
+const to505 = (rs, p4) => { const c = climbs(); return along(c.T4, c.T5, p4, c.w4, c.w5); };
+// (once: the 4.0.5 points the first migration below put on 5.0.5's scale by the fit, put there again by wins; a profile the first
+// migration reaches now is converted by wins already and marked so)
+function rescale405() {
+  try {
+    if (localStorage.getItem('ho5.points505w')) return;
+    localStorage.setItem('ho5.points505w', '1');
+    let pr = {}; try { pr = JSON.parse(localStorage.getItem('ho5.profile') || '{}') || {}; } catch (e) {}
+    if (!pr.games || !pr.games.length) return;
+    const by = {};
+    for (const g of pr.games) if (g.scale === '405') (by[g.rules] = by[g.rules] || []).push(g);
+    let changed = false;
+    for (const r of Object.keys(by)) {
+      const E = by[r], A = E.reduce((a, g) => a + (g.points | 0), 0); if (!A) continue;
+      const T4 = Math.round((A / P405.old.k) ** (1 / P405.old.e)), B = to505(HO.RULESETS[r], T4); let left = B;
+      E.forEach((g, i) => { const v = i === E.length - 1 ? left : Math.round(B * (g.points | 0) / A); left -= v; g.points = v; });
+      pr.points = Math.max(0, (pr.points | 0) - A + B); changed = true;
+    }
+    if (changed) localStorage.setItem('ho5.profile', JSON.stringify(pr));
+  } catch (e) {}
+}
+// (once: points kept before on 4.0.5's scale, the rows joined and the wins it scored itself, put on 5.0.5's)
+function points505() {
+  try {
+    if (localStorage.getItem('ho5.points505')) return;
+    localStorage.setItem('ho5.points505', '1'); localStorage.setItem('ho5.points505w', '1');
+    let pr = {}; try { pr = JSON.parse(localStorage.getItem('ho5.profile') || '{}') || {}; } catch (e) {}
+    if (!pr.games || !pr.games.length) return;
+    for (const r of Object.keys(HO.RULESETS)) {
+      const rs = HO.RULESETS[r]; if (!sharesHallPoints(rs)) continue;
+      const E = pr.games.filter(g => g.rules === r && !g.scored), T4 = E.reduce((a, g) => a + (g.points | 0), 0); if (!T4) continue;
+      const T5 = to505(rs, T4); let left = T5;
+      E.forEach((g, i) => { const v = i === E.length - 1 ? left : Math.round(T5 * (g.points | 0) / T4); left -= v; g.points = v; g.scale = '405'; });
+      pr.points = Math.max(0, (pr.points | 0) - T4 + T5);
+    }
+    localStorage.setItem('ho5.profile', JSON.stringify(pr));
+  } catch (e) {}
+}
+// the player's row in a Master Point List, set to the shared total (a table whose checksum is already wrong is left for the
+// ruleset to wipe, as 4.0.5 does)
+function hallShare(T, rs) {
+  const name = localStorage.getItem('ho5.name'), M = T.master, H = rs.hall;
+  if (!name || H.sum(M.list) !== (M.sum | 0)) return T;
+  const pts = to405(rs, profile().points | 0);
+  let i = M.list.findIndex(r => r.name === name);
+  if (i < 0) { if (!pts) return T; i = Math.min(M.list.length, 24); M.list[i] = { name, points: 0 }; }
+  M.list[i].points = pts;
+  M.list.sort((a, b) => b.points - a.points);
+  M.sum = H.sum(M.list);
+  return T;
 }
 function rankOf(points) { const R = HO.DATA.ranks || []; let i = 0; while (i + 1 < R.length && points >= R[i + 1][1]) i++; return i; }
 // The rulesets with 5.0.5's ranks: a difficulty rating and master points,
@@ -2242,7 +2390,7 @@ function awardMasterPoints(byComputer) {
   const was = pr.points;
   pr.points = RS.addMasterPoints ? RS.addMasterPoints(was, RS.masterPoints(d)) : was + RS.masterPoints(d);
   const pts = pr.points - was;
-  pr.games.push({ date: new Date().toISOString().slice(0, 10), year: G.year, difficulty: d, points: pts });
+  pr.games.push({ date: new Date().toISOString().slice(0, 10), year: G.year, difficulty: d, points: pts, rules: G.rules });
   try { localStorage.setItem('ho5.profile', JSON.stringify(pr)); } catch (e) {}
   me().inbox.push({ text: HO.report(79, d, fmt(pts)), icon: 'm9035' });
   const after = rankOf(pr.points);
@@ -2253,6 +2401,61 @@ function awardMasterPoints(byComputer) {
   if (after > before && RS.rankAfterWin && youWonWords() && !G.conqueredSeen && !byComputer) { G.rankAfter = after; return; }
   if (after > before) setTimeout(() => showRank(after, named), 300);
 }
+// Points for every edition (Jake, 3 Dec 2026: "credit for playing any version … how many points they've earned in each game and at
+// what levels"). The editions with no points of their own (Mac 1.0, 1.2 and 2.0.1, DOS 2.0.1, 3.0.1, the Claude and Gemini rules)
+// score a win as 5.0.5 would: its difficulty for the game's settings, its points for that difficulty and its cap on one win, added
+// to the same total (the remake's own scoring: none of them kept points). Each win in "ho5.profile" keeps its edition (rules), so
+// the Points window adds them up edition by edition; the total is the one every edition with ranks names a rank from.
+const ownScoring = (rs) => !!(rs && ((rs.masterPoints && rs.difficulty && !rs.RANKS) || rs.gameCenter));
+// a win scored as 5.0.5 would (the settings as 5.0.5 reads them: an IQ named as the older editions name it, the middle of 5.0.5's
+// band for it (FUN_1006f640: skill from (IQ - 50) x 2/3, under 25 Dumb, 50 Average, 75 Smart); computers that start as you do where
+// the edition has no choice for theirs; a size by name on 5.0.5's slider), added to the total. Returns [difficulty, points].
+function score505(g) {
+  const O = HO.RULESETS.original, o0 = g.opts || {}, IQN = { dumb: 69, average: 106, smart: 144, diabolical: 181 }, SZ = { tiny: 10, small: 25, medium: 50, large: 75, xl: 88, 'x-large': 88, xlarge: 88, huge: 100, humongous: 100 };
+  // (a 4.0.5 game: its skill as the 5.0.5 home system with the same money, income, metal and people (rules-405.js SKILLS against
+  // rules-original.js's), the computers' start from their intelligence as 4.0.5 sets it (FUN_004768cc))
+  const HOME = { novice: 'thriving', beginner: 'advanced', normal: 'normal', advanced: 'backward', expert: 'barren' }, C405 = { dumb: 'expert', average: 'advanced', smart: 'normal', diabolical: 'novice' };
+  const o = sharesHallPoints(HO.rules(g)) ? Object.assign({}, o0, { start: HOME[o0.start] || 'normal', cstart: HOME[C405[String(o0.iq).toLowerCase()]] || 'normal' }) : o0;
+  const d = O.difficulty(Object.assign({}, o, { iqNum: typeof o.iqNum === 'number' ? o.iqNum : IQN[String(o.iq).toLowerCase()] ?? 100, cstart: o.cstart || o.start || 'normal',
+    size: typeof o.size === 'number' ? o.size : SZ[String(o.size).toLowerCase()] ?? 50, armageddons: g.armageddons || 0, won: true, year: g.year }));
+  const pr = profile(), was = pr.points;
+  pr.points = O.addMasterPoints ? O.addMasterPoints(was, O.masterPoints(d)) : was + O.masterPoints(d);
+  const pts = pr.points - was;
+  pr.games.push({ date: new Date().toISOString().slice(0, 10), year: g.year, difficulty: d, points: pts, rules: g.rules, scored: 'original' });
+  try { localStorage.setItem('ho5.profile', JSON.stringify(pr)); } catch (e) {}
+  return [d, pts];
+}
+function awardEditionPoints(byComputer) {
+  if (!G || !G.over || G.epDone || hotSeat()) return;
+  const RS = HO.rules(G), O = HO.RULESETS.original; if (ownScoring(RS) || sharesHallPoints(RS) || !O || !O.difficulty || !O.masterPoints) return;
+  G.epDone = true;
+  const won = G.winner === ME || (G.winners || []).includes(ME);
+  if (!won || byComputer) return; // (as 5.0.5's: no points when the computer played your last turn)
+  const [d, pts] = score505(G);
+  if (pts > 0) toast(tl('%s points for this win (scored as 5.0.5 would, difficulty %s).', fmt(pts), String(d)));
+}
+// The Points window (the Ho menu's "Your points…"): the total, then each edition's wins, points, highest difficulty and the rank
+// the total holds there (an edition with ranks: its own table), then the last 30 wins with their editions.
+function openPoints() {
+  const pr = profile(), by = {}, tot = pr.points | 0;
+  for (const g of pr.games) { const k = g.rules || ''; const b = by[k] = by[k] || { wins: 0, points: 0, top: 0, own: true }; b.wins++; b.points += g.points | 0; b.top = Math.max(b.top, g.difficulty | 0); if (g.scored) b.own = false; }
+  const rankIn = (k) => { const rs = HO.RULESETS[k]; if (!rs) return '—';
+    if (rs.RANKS && rs.hall && rs.hall.rank) return rs.hall.rank(sharesHallPoints(rs) ? to405(rs, tot) : tot, G && G.rules === k ? G : null);
+    if ((rs.masterPoints && rs.difficulty) || rs.gameCenter) return (HO.DATA.ranks[rankOf(tot)] || [])[0] || '—';
+    return '—'; };
+  const yr = (k) => { const rs = HO.RULESETS[k], e = rs.edition || {}; return famKey(familyOf(k)) === 'remake' ? 9999 : +(e.year || rs.year) || 9000; };
+  const ids = Object.keys(HO.RULESETS).filter(k => !HO.RULESETS[k].hidden).sort((a, b) => yr(a) - yr(b)); // (by year: the remake's own rules last)
+  const row = (name, b, rank, note) => el('tr', null, el('td', null, name, note ? el('small', null, ' ' + note) : null), el('td', null, String(b ? b.wins : 0)), el('td', null, fmt(b ? b.points : 0)), el('td', null, b && b.top ? String(b.top) : '—'), el('td', { style: 'white-space: nowrap' }, rank));
+  const body = el('div', { class: 'rank points' },
+    el('h3', null, tl('Total points: %s', fmt(tot))),
+    el('p', { class: 'sub' }, 'Every win earns points, in every edition, on 5.0.5’s scale. 5.0.5, the Palm, iOS and Android score a win their own way; the other editions, 4.0.5 too, are scored as 5.0.5 would. Each edition with ranks names your rank from the total; 4.0.5 reads it on its own scale, converted win for win: the same number of wins at each edition’s hardest game gives the same place on both.'),
+    el('table', { class: 'ptable' }, el('tr', null, el('th', null, 'Edition'), el('th', null, 'Wins'), el('th', null, 'Points'), el('th', null, 'Highest difficulty'), el('th', null, 'Rank')),
+      ...ids.map(k => row(editionLabel(k), by[k], rankIn(k), ownScoring(HO.RULESETS[k]) && !sharesHallPoints(HO.RULESETS[k]) ? '' : tl('(scored as 5.0.5)'))),
+      ...(by[''] ? [row(tl('Edition not recorded'), by[''], '—')] : [])));
+  if (pr.games.length) body.append(el('h4', null, 'Wins'), el('table', { class: 'ptable' }, el('tr', null, el('th', null, 'Date'), el('th', null, 'Edition'), el('th', null, 'Year'), el('th', null, 'Difficulty'), el('th', null, 'Points')),
+    ...pr.games.slice(-30).reverse().map(g => el('tr', null, el('td', null, g.date), el('td', null, g.rules && HO.RULESETS[g.rules] ? editionLabel(g.rules) : '—'), el('td', null, g.year ? String(g.year) : '—'), el('td', null, g.difficulty ? String(g.difficulty) : '—'), el('td', null, fmt(g.points))))));
+  modal('Your points', body, { cls: 'mid' });
+}
 // Game Center (rs.gameCenter, iOS 1.2.9): the app keeps master points and
 // games won on Game Center leaderboards, with seven achievements. The remake
 // keeps that record in the browser (localStorage, the ruleset's own key), and
@@ -2261,7 +2464,32 @@ function awardMasterPoints(byComputer) {
 // report (79), a new rank's window, then the Name a Star window
 // (rs.nameAStar) when the record asks for one; Cancel there stops the asking.
 // The Game menu's "Game Center…" shows the record.
-function gameCenterRec(GC) { try { return JSON.parse(localStorage.getItem(GC.key) || 'null'); } catch (e) { return null; } }
+// One rank for 5.0.5's family (Jake, 3 Dec 2026): 5.0.5, the Palm, iOS and Android rank by the same master points (the same 25
+// ranks, award and cap), so they share one total, "ho5.profile". The Game Center records (iOS, Android) keep their achievements and
+// games won under their own keys and take their points from the shared total; a rank already reached in any of them is dated in
+// the record, so it isn't announced again. Once, the points a record had earned on its own are added to the shared total.
+function joinRanks() {
+  try {
+    if (localStorage.getItem('ho5.ranksJoined')) return;
+    const pr = profile(), today = new Date().toISOString().slice(0, 10);
+    for (const rs of Object.values(HO.RULESETS)) {
+      const GC = rs && rs.gameCenter; if (!GC || !GC.key) continue;
+      const r = JSON.parse(localStorage.getItem(GC.key) || 'null'), pts = r ? r.master_points | 0 : 0;
+      if (pts > 0) { pr.points += pts; pr.games.push({ date: today, year: 0, difficulty: 0, points: pts, rules: Object.keys(HO.RULESETS).find(k => HO.RULESETS[k] === rs) }); }
+    }
+    localStorage.setItem('ho5.profile', JSON.stringify(pr)); localStorage.setItem('ho5.ranksJoined', '1');
+  } catch (e) {}
+}
+function gameCenterRec(GC) {
+  joinRanks();
+  let r = null; try { r = JSON.parse(localStorage.getItem(GC.key) || 'null'); } catch (e) {}
+  const pr = profile(); if (!r && !pr.points) return r;
+  r = Object.assign(GC.blank(), r || {}); r.master_points = pr.points;
+  const cur = rankOf(pr.points), R = HO.DATA.ranks || [], ranks = r.ranks = Object.assign({}, r.ranks);
+  let sum = 0, k = 0; const when = (i) => { for (; k < pr.games.length && sum < R[i][1]; k++) sum += pr.games[k].points || 0; return (pr.games[k - 1] || {}).date || new Date().toISOString().slice(0, 10); };
+  for (let i = 0; i <= cur; i++) if (!ranks[i]) ranks[i] = i ? when(i) : (pr.games[0] || {}).date || new Date().toISOString().slice(0, 10);
+  return r;
+}
 function awardGameCenter() {
   const rs = G && HO.rules(G), GC = rs && rs.gameCenter;
   if (!GC || G.gcDone || hotSeat() || !(G.over || !me().alive)) return;
@@ -2270,6 +2498,7 @@ function awardGameCenter() {
   const d = won && rs.difficulty ? rs.difficulty(Object.assign({}, G.opts, { armageddons: G.armageddons || 0, won: true, year: G.year })) : 0;
   const r = GC.gameOver(gameCenterRec(GC), { gameId: String(G.opts.seed), won, difficulty: d }, keptStars(G.rules).length);
   try { localStorage.setItem(GC.key, JSON.stringify(r.rec)); } catch (e) {}
+  if (r.points) { const pr = profile(); pr.points = r.rec.master_points; pr.games.push({ date: new Date().toISOString().slice(0, 10), year: G.year, difficulty: d, points: r.points, rules: G.rules }); try { localStorage.setItem('ho5.profile', JSON.stringify(pr)); } catch (e) {} } // (the shared total)
   if (r.points) me().inbox.push({ text: HO.report(79, d, fmt(r.points)), icon: 'm9035' });
   const decline = () => { const rec = gameCenterRec(GC) || GC.blank(); rec.starsDeclined = true; try { localStorage.setItem(GC.key, JSON.stringify(rec)); } catch (e) {} };
   const name = r.askName && rs.nameAStar ? () => openNameStar(null, decline) : null;
@@ -2324,11 +2553,11 @@ function openRanks() {
   const body = el('div', { class: 'rank' },
     el('img', { src: A.jpg[cur], alt: '' }),
     el('h3', null, R[cur][0]), el('p', null, `Total master points: ${fmt(pr.points)}`),
-    el('p', { class: 'sub' }, 'You earn master points by winning games with the 5.0.5 or Palm OS 5 rules. The harder the game, the more points.'),
+    el('p', { class: 'sub' }, 'You earn master points by winning games with the 5.0.5, Palm OS 5, iOS, Android or 4.0.5 rules: one total for all of them, and each edition names your rank from its own table. The harder the game, the more points.'),
     el('table', { class: 'ptable' }, el('tr', null, el('th', null, 'Rank'), el('th', null, 'Points'), el('th', null, 'Unlocks')),
       ...R.map((r, i) => el('tr', { class: i === cur ? 'me' : '' }, el('td', null, i <= cur ? '★ ' : null, r[0]), el('td', null, fmt(r[1])), el('td', null, r[2] || '')))));
   if (pr.games.length) body.append(el('h4', null, 'Wins'), el('table', { class: 'ptable' }, el('tr', null, el('th', null, 'Date'), el('th', null, 'Year'), el('th', null, 'Difficulty'), el('th', null, 'Points')),
-    ...pr.games.slice(-30).reverse().map(g => el('tr', null, el('td', null, g.date), el('td', null, String(g.year)), el('td', null, String(g.difficulty)), el('td', null, fmt(g.points))))));
+    ...pr.games.slice(-30).reverse().map(g => el('tr', null, el('td', null, g.date), el('td', null, g.year ? String(g.year) : '—'), el('td', null, g.difficulty ? String(g.difficulty) : '—'), el('td', null, fmt(g.points))))));
   modal('Rank history', body, { cls: 'mid' });
 }
 // ---------- the Hall of Fame, the Hall of Shame and the Master Point List ----------
@@ -2361,7 +2590,9 @@ const hallEdition = (r) => { const rs = HO.RULESETS[r] || {}, v = (rs.edition ||
 function hallTables(g) {
   let T = {};
   try { T = JSON.parse(localStorage.getItem(hallKey(g)) || '{}') || {}; } catch (e) { T = {}; }
-  return { fame: T.fame || [], shame: T.shame || [], master: T.master || { list: [], sum: 0 } };
+  T = { fame: T.fame || [], shame: T.shame || [], master: T.master || { list: [], sum: 0 } };
+  const rs = HO.rules(g);
+  return sharesHallPoints(rs) ? hallShare(T, rs) : T;
 }
 function recordHall() {
   if (!hasHall(G)) return;
@@ -2376,7 +2607,16 @@ function recordHall() {
     e.rules = G.rules; e.skin = (window.HOSKINS && HOSKINS.current) || null; // (the edition and skin it was played in; this computer's Hall only: js/cloud.js keeps its own fields)
     // (a copy: hall.record keeps the entry it is given)
     const shared = Object.assign({}, e);
-    try { localStorage.setItem(hallKey(G), JSON.stringify(H.record(hallTables(G), e, won))); } catch (err) {}
+    let T = null;
+    try { T = H.record(hallTables(G), e, won); localStorage.setItem(hallKey(G), JSON.stringify(T)); } catch (err) {}
+    // (the player's win: scored as 5.0.5 would, into the shared total, and the player's row set to the total on this edition's
+    // scale, hallShare; other names keep 4.0.5's own points)
+    const RS = HO.rules(G);
+    if (T && won && sharesHallPoints(RS) && p.name === localStorage.getItem('ho5.name') && HO.RULESETS.original) {
+      const [d, pts] = score505(G);
+      try { localStorage.setItem(hallKey(G), JSON.stringify(hallShare(T, RS))); } catch (err) {}
+      if (pts > 0) toast(tl('%s points for this win (scored as 5.0.5 would, difficulty %s).', fmt(pts), String(d)));
+    }
     done[p.id] = 1;
     // the shared Hall too, when signed in (else the offer, once the game's own windows are done)
     cloudHall({ rules: G.rules, edition: editionLabel(G.rules), kind: won ? 'fame' : 'shame', entry: shared, name: p.name });
@@ -2526,7 +2766,7 @@ function doEndTurn(confirmed) {
     G.done = [];
   }
   if (!playTurn('End Turn', before)) return;
-  awardMasterPoints(); awardGameCenter();
+  awardMasterPoints(); awardEditionPoints(); awardGameCenter();
   recordHall();
   Sound.play(11111);
   for (const p of HO.humans(G)) addTurnNotes(p);
@@ -2890,6 +3130,7 @@ window.addEventListener('unhandledrejection', (ev) => { if (autoplayRefused(ev.r
 // turn throws, so a turn is never half played
 // (T.beforeTurn(G): a skin notes what it needs as the turn is played)
 function playTurn(where, before) {
+  keepPastPlayers();
   try { if (T.beforeTurn) T.beforeTurn(G); } catch (e) { /* a skin's note never stops a turn */ }
   // T.busy(on): a skin's busy pointer while the turn runs (the Amiga's W A I T)
   if (T.busy) try { T.busy(true); } catch (e) { /* (a skin's pointer never stops a turn) */ }
@@ -4372,6 +4613,10 @@ function openExploredList() {
   modal(L.title.replace(/:$/, ''), el('div', null, el('p', { class: 'sub' }, L.title), rowsBox,
     el('div', { class: 'btns right' }, ...(sortBox ? [sortBox] : []), go, el('button', { onclick: closeModal }, 'OK'))), { cls: 'mid' });
 }
+// Which auto play commands the game's ruleset had in its original (rs.autoPlayOwn: auto = Auto Play…, turn = Play One Turn); a ruleset that
+// says nothing (Claude, Gemini: the remake's own) keeps both. Jake, 5 Dec 2026: only the versions that had auto play have it; the others reach
+// it only through the Ho! menu's picker, a modern convenience (openAutoPlayPicker).
+function autoPlayOwn(k) { const o = G && HO.rules(G).autoPlayOwn; return !G || !o || o[k] !== false; }
 // the computer plays this one turn for you (the Game menu's "Auto-play this
 // turn"; iOS's Play One Turn)
 function playOneTurn() {
@@ -4470,6 +4715,90 @@ function openAutoPlay505() {
   sync();
   modal('Auto Play', f, { cls: 'mid' });
 }
+// ---------- Auto play, any version (the Ho! menu, a modern convenience; Jake, 5 Dec 2026) ----------
+// Each version's own way of auto play, for any game: its choices, when it stops, how long a message stays, its settings. What it runs is the
+// remake's auto play (runAutoPlay) with the computer player of THIS game's ruleset: another version's computer reads its own rules' state, so it
+// can't play here. The window's "How the versions differ…" compares them in the game (openAutoPlayCompare; docs/autoplay-versions.md has the same, with sources).
+//   modes: computer (the computer plays your turns), end (your turns are ended as they are), until (4.0.5: ended until something interesting
+//   happens); stop: 'none' (2.0, 3.0.1: it runs until a window is opened or STOP), 'mode' (4.0.5: its third choice), 'switch' (5.0.5, Palm,
+//   iOS: one check box), 'three' (the remake's: battles won, battles lost, other news); secs: [min, max, first] of the message slider.
+const AP_STYLES = [
+  { id: '20', name: '2.0 (DOS, Windows 3.1, Mac 2.0.1)', modes: [['computer', 'Have computer play for me.'], ['end', 'Just mark me done every turn.']], stop: 'none', secs: [0, 15, 2], secsWords: 'Under auto play, event messages disappear after:' },
+  { id: '301', name: '3.0.1 (Mac)', modes: [['computer', 'Have computer play for me.'], ['end', 'Just mark me done every turn.']], stop: 'none', secs: [0, 15, 2], secsWords: 'Under auto play, event messages disappear after:', config: true },
+  { id: '405', name: '4.0.5 (Windows 95, Mac)', modes: [['computer', 'Have computer play for me.'], ['end', 'Just mark me done every turn.'], ['until', 'Mark me done until something interesting happens.']], stop: 'mode', secs: [0, 10, 2], secsWords: 'Under auto play, event messages disappear after:', config: true },
+  { id: '505', name: '5.0.5 and Palm', modes: [['computer', 'Have Computer Play For Me'], ['end', 'Just End My Turns']], stop: 'switch', stopWords: 'Turn Off When Something Interesting Happens', secs: [0, 10, 4], secsWords: 'Click through messages every:', config: true, oneTurn: true },
+  { id: 'ios', name: 'iOS and Android', modes: [['computer', 'Computer Play For Me'], ['end', 'Just End My Turns Only']], stop: 'switch', stopWords: 'Turn Off When Something Interesting Happens', secs: [0, 10, 4], secsWords: 'Click through messages every:', config: true, oneTurn: true },
+  { id: 'remake', name: 'The remake’s own', modes: [['computer', 'Have the computer play for me'], ['end', 'Just end my turns']], stop: 'three', turns: true, config: true, oneTurn: true },
+];
+// the style a game's ruleset had (its own version's), else the remake's
+const AP_OF = { original: '505', palm: '505', ios: 'ios', android: 'ios', '405': '405', mac405: '405', '301': '301', dos: '20', mac20: '20' };
+function openAutoPlayPicker(styleId) {
+  if (!G || G.over) return;
+  const own = AP_OF[G.rules] || 'remake';
+  let st = AP_STYLES.find(x => x.id === (styleId || Prefs.autoPick || own)) || AP_STYLES[AP_STYLES.length - 1];
+  const sel = el('select', { name: 'style', 'aria-label': 'Auto play the way of:' }, ...AP_STYLES.map(x => el('option', { value: x.id, selected: x.id === st.id ? 'selected' : false }, x.name)));
+  let rows = []; // (the window's rows sit in the form itself, as every newgame form's do, so each skin's form layout applies)
+  const body = { append: (...n) => rows.push(...n) };
+  const f = el('form', { class: 'newgame autopick', onsubmit: (e) => {
+    e.preventDefault();
+    if (hotSeat() || G.online) { toast('Auto play is for one-player games.'); return; }
+    const d = Object.fromEntries(new FormData(f).entries()), mode = d.mode || 'computer';
+    Prefs.autoPick = st.id; savePrefs(); closeModal();
+    const stop = st.stop === 'switch' ? !!d.stop : st.stop === 'mode' ? mode === 'until' : false;
+    runAutoPlay({ turns: st.turns ? Math.max(1, +d.turns || 20) : Infinity, computer: mode === 'computer', every: st.secs ? +d.every || 0 : 0, stopButton: true,
+      won: st.stop === 'three' ? !!d.won : stop, lost: st.stop === 'three' ? !!d.lost : stop, news: st.stop === 'three' ? !!d.news : stop });
+  } });
+  const draw = () => {
+    rows.forEach(n => n.remove()); rows = [];
+    body.append(el('fieldset', { class: 'opts' }, el('legend', null, 'Play'), ...st.modes.map(([v, w], i) => el('label', { class: 'chk' }, el('input', { type: 'radio', name: 'mode', value: v, checked: i === 0 ? 'checked' : false }), el('span', null, w)))));
+    if (st.turns) body.append(el('label', null, el('span', null, 'For up to this many turns'), el('input', { name: 'turns', type: 'number', min: 1, max: 500, value: 20 })));
+    if (st.stop === 'switch') body.append(el('label', { class: 'chk' }, el('input', { type: 'checkbox', name: 'stop', checked: 'checked' }), el('span', null, st.stopWords)));
+    if (st.stop === 'three') body.append(el('fieldset', { class: 'opts' }, el('legend', null, 'Stop when something interesting happens'),
+      ...[['won', 'Battles I win'], ['lost', 'Battles I lose'], ['news', 'Colonies, tech levels and other news']].map(([n, w]) => el('label', { class: 'chk' }, el('input', { type: 'checkbox', name: n, checked: 'checked' }), el('span', null, w)))));
+    if (st.secs) {
+      const [lo, hi, v0] = st.secs, out = el('b', null, String(v0));
+      body.append(el('label', null, el('span', null, st.secsWords), el('span', { class: 'slider' }, el('input', { type: 'range', name: 'every', min: lo, max: hi, value: v0, 'aria-label': 'Seconds', oninput: (e) => { out.textContent = e.target.value; } }), el('output', null, out, ' ', 'Seconds'))));
+    }
+    body.append(el('p', { class: 'note' }, 'The computer that plays is this game’s own; the version picked sets how auto play runs.'));
+    btns.before(...rows); btns.innerHTML = '';
+    btns.append(el('button', { type: 'button', class: 'quiet', onclick: () => { const id = st.id; closeModal(); openAutoPlayCompare(() => openAutoPlayPicker(id)); } }, 'How the versions differ…'));
+    if (st.config && autoPlayWhere() != null) btns.append(el('button', { type: 'button', class: 'quiet', onclick: () => { const id = st.id; closeModal(); openAutoPlaySettings(() => openAutoPlayPicker(id)); } }, 'Config…'));
+    if (st.oneTurn) btns.append(el('button', { type: 'button', class: 'quiet', onclick: () => { Prefs.autoPick = st.id; savePrefs(); closeModal(); playOneTurn(); } }, 'Play One Turn'));
+    btns.append(el('button', { type: 'button', class: 'quiet', onclick: closeModal }, 'Cancel'), el('button', { type: 'submit' }, 'Start'));
+  };
+  const btns = el('div', { class: 'btns right' });
+  sel.addEventListener('change', () => { st = AP_STYLES.find(x => x.id === sel.value) || st; draw(); });
+  f.append(el('label', null, el('span', null, 'Auto play the way of:'), sel), btns);
+  draw();
+  modal('Auto play, any version', f, { cls: 'mid' });
+}
+// The versions' auto play side by side, in the game (the picker's "How the versions differ…"; Jake, 5 Dec 2026: readable in the game, from the
+// picker). One section a version, so it reads at a phone's width too; the choices are AP_STYLES' own words. docs/autoplay-versions.md says
+// the same for the repository, with the sources.
+const AP_COMPARE = [
+  { name: '1.0 and 1.2 (Mac)', none: true },
+  { id: '20', where: 'Options > Auto Play', stops: 'Not on its own: it runs until a window is opened.', msgs: 'Stay up 0 to 15 seconds (2 at first).', settings: 'None.', one: 'No' },
+  { id: '301', where: 'Options > Auto Play', stops: 'Not on its own: it runs until a window is opened.', msgs: 'Stay up 0 to 15 seconds (2 at first).', settings: 'Config…: Friendly to Aggressive (0 to 10) and No Defense to Dig In (0 to 100).', one: 'No' },
+  { id: '405', where: 'Options > Auto Play', stops: 'Only with its third choice, which ends your turns.', msgs: 'Stay up 0 to 15 seconds on the Mac (2 at first); the remake’s Windows 95 window goes to 10.', settings: 'Config…, as 3.0.1. On OK, Windows keeps the old defence value for metal; the Mac uses the new one.', one: 'No' },
+  { id: '505', where: 'Auto Play… and Play One Turn For Me (the Palm: its own menu)', stops: 'One check box, on at first: "Turn Off When Something Interesting Happens".', msgs: 'Clicked through every 0 to 10 seconds (4 at first).', settings: 'Two sliders, 0 to 100 (50 and 50 at first); aggressiveness is a tenth of the first, so 50 is 5 on the older scale.', one: 'Yes' },
+  { id: 'ios', where: 'The gear > Auto Play', stops: 'One check box, on at first: "Turn Off When Something Interesting Happens".', msgs: 'Clicked through every 0 to 10 seconds (4 at first).', settings: 'Two sliders, 0 to 100 (50 and 50 at first); aggressiveness is a tenth of the first, so 50 is 5 on the older scale.', one: 'Yes, and a STOP button' },
+  { id: 'remake', where: 'This remake’s Auto play window (no version had it)', stops: 'Three check boxes: battles you win, battles you lose, other news. Up to a number of turns you choose (1 to 500).', msgs: 'Shown when it stops.', settings: 'The game’s ruleset’s, if it has them.', one: 'Yes' },
+];
+function openAutoPlayCompare(back) {
+  const line = (k, v) => el('p', null, el('b', null, k + ':'), ' ', v); // (el translates each text: the labels' rows carry their colons, French's space before)
+  const list = el('div', { class: 'help apcompare', style: 'max-height:min(52vh,460px);overflow:auto;padding-right:6px' }); // (the list scrolls; the title and Back stay)
+  const body = list;
+  body.append(el('p', null, 'Whatever version you pick, the computer that plays your turns is this game’s own. The version sets the choices, what stops auto play, how long messages stay, and the settings.'),
+    el('p', null, 'Without modern conveniences, a game has its own version’s auto play, in whatever look it is played; a version that had none has none.'));
+  for (const c of AP_COMPARE) {
+    const st = c.id ? AP_STYLES.find(x => x.id === c.id) : null;
+    body.append(el('h4', { style: 'font-weight:bold;margin:14px 0 4px' }, st ? st.name : c.name));
+    if (c.none) { body.append(el('p', null, 'No auto play: their menus have none.')); continue; }
+    body.append(line('Where', c.where), el('p', null, el('b', null, 'Choices:'), ' ', ...st.modes.flatMap((m, i) => i ? [' / ', m[1]] : [m[1]])),
+      line('Stops', c.stops), line('Messages', c.msgs), line('Settings', c.settings), line('Play One Turn', c.one));
+  }
+  modal('How the versions differ', el('div', null, list, el('div', { class: 'btns right' }, el('button', { type: 'button', onclick: () => { closeModal(); if (back) back(); } }, back ? 'Back' : 'OK'))), { cls: 'mid' });
+}
 function runAutoPlay(o) {
   let n = 0;
   // the STOP button (iOS), over the map while auto play runs
@@ -4493,7 +4822,7 @@ function runAutoPlay(o) {
     const before = HO.save(G);
     me().auto = o.computer;
     if (!playTurn('Auto play', before)) { finish(); return; }
-    me().auto = false; awardMasterPoints(o.computer); awardGameCenter(); recordHall(); save();
+    me().auto = false; awardMasterPoints(o.computer); awardEditionPoints(o.computer); awardGameCenter(); recordHall(); save();
     renderPanel(); draw();
     const stop = me().inbox.some(m => (o.won && isBattleNews(m) && wonBattle(m)) || (o.lost && isBattleNews(m) && !wonBattle(m)) || (o.news && !m.quiet && !isBattleNews(m) && !m.chat));
     $('#title').textContent = `${me().name} in ${G.opts.galaxy || 'Milky Way'} in ${G.year}${titleTag()} (auto play)`;
@@ -4646,6 +4975,21 @@ function keepName(kind, name, type) {
   if (G.online) return;
   G.opts.namesKept = G.opts.namesKept || {};
   HO.namesFileAdd(rs, G.opts.namesKept, kind, name, type);
+}
+// The past players (rs.pastPlayers, the Palm's Preferences +0x2fc / +0x310): kept in this browser for the version ("ho5.past.<rules>")
+// at End Turn in 2000, passed to later games (opts.pastPlayers), where the computers draw from them first
+const pastKey = (id) => 'ho5.past.' + id;
+function pastPlayersOf(id) { try { const v = JSON.parse(localStorage.getItem(pastKey(id)) || '{}'); return v && typeof v === 'object' && !Array.isArray(v) ? v : {}; } catch (e) { return {}; } }
+const pastOpt = (id) => { const rs = HO.RULESETS[id]; if (!rs || !rs.pastPlayers) return {}; const k = pastPlayersOf(id); return (k.men && k.men.length) || (k.women && k.women.length) ? { pastPlayers: k } : {}; };
+function keepPastPlayers() {
+  if (!G || G.online || !HO.rules(G).pastPlayers || G.year !== 2000) return;
+  const id = G.rules, k = pastPlayersOf(id), up = (x) => String(x).toUpperCase();
+  for (const p of G.players) {
+    if (!p || !p.name) continue;
+    const kind = p.female ? 'women' : 'men', own = kind === 'women' ? HO.DATA.femaleNames : HO.DATA.maleNames, L = (k[kind] = k[kind] || []);
+    if (!L.concat(own).some(n => up(n) === up(p.name))) L.push(p.name);
+  }
+  try { localStorage.setItem(pastKey(id), JSON.stringify(k)); } catch (e) {}
 }
 // ----- shared names (js/cloud.js, names/{pool}/{kind}) -----
 // The pool is the version ('1.2' … '5': its editions share one), the remake's
@@ -6189,7 +6533,7 @@ function openJoin(code0) {
       e.preventDefault();
       const c = CLOUD.cleanCode(code.value), n = name.value.trim() || 'Player';
       if (c.length !== 6) { msg.textContent = 'A code has six letters and numbers.'; return; }
-      lsSet('ho5.name', n);
+      renamePlayer(n, 'keep'); lsSet('ho5.name', n);
       msg.textContent = 'Joining…';
       // the name others will see goes through the decency filter, like the Hall's
       CLOUD.decency().then(D => (D ? D.clean(n, 'Cowpoke') : n)).then(nn => CLOUD.games.find(c).then((id) => {
@@ -6275,7 +6619,7 @@ function enterTurn(json, turn, prev, opening) {
     UI.sel = G.stars[p.homeStar].owner === ME ? p.homeStar : ((HO.colonies(G, ME)[0] || G.stars[p.homeStar]).id);
     if (opening) { UI.selFleet = null; UI.fitted = false; fit(); }
     if (UI.selFleet != null && !G.fleets.some(f => f.id === UI.selFleet)) UI.selFleet = null;
-    if (!opening) { awardMasterPoints(); awardGameCenter(); recordHall(); }
+    if (!opening) { awardMasterPoints(); awardEditionPoints(); awardGameCenter(); recordHall(); }
     addTurnNotes(p);
     save(); renderPanel(); draw(); showMessages();
   });
@@ -6727,7 +7071,10 @@ function newGameDialog() {
     // your home system just after the computers' IQ, as the original window has it
     const box = k === 'claude' ? claudeBox : orig ? origBox : null;
     if (box && startSel.parentNode !== box) box.insertBefore(startSel, box.children[1]);
-    buddyO.hidden = !orig || !!(ngr.rankLimits && !ngr.rankLimits(rankOf(profile().points)).buddies); buddyC.hidden = k !== 'claude';
+    // (rs.rankGrey: 5.0.5 keeps a locked choice in its menu, greyed, " (Need more MPs)" after it, and greys the Best Buddies box,
+    // FUN_10059570; the Palm's Creation lists only what the rank allows and shows the box from rank 22)
+    const RL0 = ngr.rankLimits ? ngr.rankLimits(rankOf(profile().points)) : null, grey = !!(RL0 && ngr.rankGrey);
+    buddyO.hidden = !orig || (!!RL0 && !RL0.buddies && !grey); buddyO.querySelector('input').disabled = grey && !RL0.buddies; buddyC.hidden = k !== 'claude';
     // 1.2 fixes the computers (one) and has no women
     f.querySelector('select[name=computers]').closest('label').hidden = mac12;
     f.querySelector('select[name=female]').closest('label').hidden = mac12 || ten;
@@ -6735,16 +7082,21 @@ function newGameDialog() {
     const csel = f.querySelector('select[name=computers]');
     // rs.rankLimits(rank): what your rank lets you choose, as the version's own New Game window (the Palm's RANK 1000)
     const RL = ngr.rankLimits ? ngr.rankLimits(rankOf(profile().points)) : null;
-    for (const o of csel.options) if (/^\d+$/.test(o.value)) o.hidden = (+o.value > 8 && !w95 && !mac3 && !(ten && +o.value <= 10)) || !!(RL && +o.value > RL.computers); // (1.0: up to 10)
+    const NEED = tl(' (Need more MPs)'), lockOpt = (o, locked) => { // (a choice the rank doesn't allow: hidden, or greyed with the words)
+      if (o.dataset.mp) { o.textContent = o.textContent.slice(0, -o.dataset.mp.length); delete o.dataset.mp; }
+      o.disabled = grey && locked; if (grey && locked) { o.textContent += NEED; o.dataset.mp = NEED; }
+      return !grey && locked; };
+    for (const o of csel.options) if (/^\d+$/.test(o.value)) { const lk = lockOpt(o, !!(RL && +o.value > RL.computers)); o.hidden = (+o.value > 8 && !w95 && !mac3 && !(ten && +o.value <= 10)) || lk; } // (1.0: up to 10)
     if (!w95 && !mac3 && +csel.value > (ten ? 10 : 8)) csel.value = ten ? '10' : '8';
     if (RL && +csel.value > RL.computers) csel.value = String(RL.computers);
-    { const lim = (name, ok) => { const e = f.querySelector(`select[name=${name}]`); if (!e) return; [...e.options].forEach((o, i) => { o.hidden = !!RL && !ok(o, i); }); if (e.selectedOptions[0] && e.selectedOptions[0].hidden) { const vis = [...e.options].filter(o => !o.hidden); if (vis.length) e.value = vis[name === 'start' ? 0 : vis.length - 1].value; } };
+    { const lim = (name, ok) => { const e = f.querySelector(`select[name=${name}]`); if (!e) return; [...e.options].forEach((o, i) => { o.hidden = lockOpt(o, !!RL && !ok(o, i)); }); const so = e.selectedOptions[0]; if (so && (so.hidden || so.disabled)) { const vis = [...e.options].filter(o => !o.hidden && !o.disabled); if (vis.length) e.value = vis[name === 'start' ? 0 : vis.length - 1].value; } };
       lim('start', (o, i) => i >= RL.lowStart - 1); lim('o_cstart', (o, i) => o.value === 'iq' || i < RL.cstarts); lim('o_years', (o) => +o.value <= RL.years); lim('o_shape', (o, i) => i < RL.shapes);
       const iqE = f.querySelector('input[name=o_iq]'), mx = String(RL ? RL.iq : 200); if (iqE && iqE.max !== mx) { iqE.max = mx; if (+iqE.value > +mx) { iqE.value = mx; iqE.nextElementSibling.textContent = mx; } }
       const bud = buddyO.querySelector('input'); if (RL && !RL.buddies) bud.checked = false; }
     // Palm OS 5 has no "Any" choice for the computers, and alliances, luck and novas are always on
     const noAny = palm || ngr.anyComputers === false, noBoxes = palm || ngr.optionBoxes === false;
-    csel.querySelector('option[value=any]').hidden = noAny;
+    csel.querySelector('option[value=any]').hidden = noAny || !!(RL && RL.computers < 8); // (the remake's "Any (1-8)" would get past the rank's limit)
+    if (RL && RL.computers < 8 && csel.value === 'any') csel.value = String(Math.min(4, RL.computers));
     if (noAny && csel.value === 'any') csel.value = '4';
     // the IQ in steps (iOS: 50, 60, … 200)
     const iq = f.querySelector('input[name=o_iq]'), step = String(ngr.iqStep || 1);
@@ -6827,7 +7179,7 @@ function newGameDialog() {
   // values, d): Create galaxy plays them here, Play online… takes them to the lobby
   const options = () => {
     const d = Object.fromEntries(new FormData(f).entries());
-    localStorage.setItem('ho5.name', d.name); localStorage.setItem('ho5.rules', d.rules);
+    renamePlayer(d.name, 'keep'); localStorage.setItem('ho5.name', d.name); localStorage.setItem('ho5.rules', d.rules); // (a new name keeps the points: the Palm's Creation asks first, crName)
     if (d.computers === 'any') d.computers = String(1 + Math.floor(Math.random() * 8));
     const ngr = HO.RULESETS[d.rules] || {};
     const nh = Math.min(+d.humans || 1, HO.rulesIn(d.rules, !langRow.hidden && d.lang ? d.lang : null, !patchBox.hidden && !!d.patch).maxHumans || 6);
@@ -6845,7 +7197,7 @@ function newGameDialog() {
     const snd = sounds.value(); localStorage.setItem('ho5.sounds', snd || '');
     const lang = !langRow.hidden && d.lang ? d.lang : null;
     // hints: the creator's "Give helpful game play hints" preference, which 5.0.5 and the Palm game read for the first messages (rs.welcome)
-    const common = { modern: !!d.modern, ...(patch ? { patch: true } : {}), ...(hoedown ? { hoedown: true } : {}), ...(hoedownAll ? { hoedownAll: true } : {}), ...(snd ? { sounds: snd } : {}), ...(lang ? { lang } : {}), hints: !!Prefs.hints, humans, seed: (Math.random() * 2 ** 31) | 0, name: d.name || 'You', galaxy: d.galaxy || 'Milky Way', female: d.female === '1', computers: +d.computers, start: d.start, rules: d.rules, alliances: !!d.alliances, luck: !!d.luck, novas: !!d.novas, ...keptStarsOpt(d.rules), ...keptNamesOpt(d.rules),
+    const common = { modern: !!d.modern, ...(patch ? { patch: true } : {}), ...(hoedown ? { hoedown: true } : {}), ...(hoedownAll ? { hoedownAll: true } : {}), ...(snd ? { sounds: snd } : {}), ...(lang ? { lang } : {}), hints: !!Prefs.hints, humans, seed: (Math.random() * 2 ** 31) | 0, name: d.name || 'You', galaxy: d.galaxy || 'Milky Way', female: d.female === '1', computers: +d.computers, start: d.start, rules: d.rules, alliances: !!d.alliances, luck: !!d.luck, novas: !!d.novas, ...keptStarsOpt(d.rules), ...keptNamesOpt(d.rules), ...pastOpt(d.rules),
       ...(+d.timelimit > 0 && !tlRow.hidden ? { timeLimit: +d.timelimit } : {}), ...(d.autoend && !autoEndBox.hidden ? { autoEnd: true } : {}) };
     const k = kindOf(d.rules);
     if (k === 'original') {
@@ -6914,6 +7266,7 @@ function continueGame(resumed) {
     hideTitle(); UI.sel = G.players[ME].homeStar; UI.fitted = false; fit(); renderPanel(); draw();
     if (resumed !== true || !me().inbox.length) me().inbox = [{ text: `Welcome back. It’s the year ${G.year}.`, icon: 'm9024' }];
     showMessages();
+    if (T.gameLoaded) T.gameLoaded(resumed === true); // (a skin's start-up over the loaded game: the Palm's splash)
   });
 }
 // urgent (End Turn): the account's copy goes now, not within the minute
@@ -6951,11 +7304,11 @@ function quitToTitleNow() {
 }
 function setupMenus(again) {
   const menus = {
-    Game: [['New game…', newGameDialog], [() => (G && HO.rules(G).switchPlayers) || 'End turn and switch players', () => switchPlayers(), () => !!(G && HO.rules(G).switchPlayers && hotSeat())], ['Players and history', () => G && openPlayers()], ['Auto-play this turn', () => playOneTurn()], ['Auto play…', () => G && !G.over && (hotSeat() || G.online ? toast('Auto play is for one-player games.') : openAutoPlay())], ['Online game…', () => openOnlineInfo(), () => !!(G && G.online)], ['Preferences…', openPrefs], ['Saved games…', () => openSavedGames(), () => !!(screensOf(rulesId()) || {}).savedGames], ['Account saves…', () => openAccountSaves(), () => !!CLOUD], ['Export this game…', () => exportGame(), () => !!G], ['Import a game…', () => importGame()], ['Rank history…', openRanks, () => !G || hasRanks(G)], [() => ((HO.RULESETS[rulesId()] || {}).gameCenter || {}).menu || 'Rank and Game Center…', openGameCenter, () => !!(HO.RULESETS[rulesId()] || {}).gameCenter],
+    Game: [['New game…', newGameDialog], [() => (G && HO.rules(G).switchPlayers) || 'End turn and switch players', () => switchPlayers(), () => !!(G && HO.rules(G).switchPlayers && hotSeat())], ['Players and history', () => G && openPlayers()], ['Auto-play this turn', () => playOneTurn(), () => autoPlayOwn('turn')], ['Auto play…', () => G && !G.over && (hotSeat() || G.online ? toast('Auto play is for one-player games.') : openAutoPlay()), () => autoPlayOwn('auto')], ['Online game…', () => openOnlineInfo(), () => !!(G && G.online)], ['Preferences…', openPrefs], ['Saved games…', () => openSavedGames(), () => !!(screensOf(rulesId()) || {}).savedGames], ['Account saves…', () => openAccountSaves(), () => !!CLOUD], ['Export this game…', () => exportGame(), () => !!G], ['Import a game…', () => importGame()], ['Rank history…', openRanks, () => !G || hasRanks(G)], [() => ((HO.RULESETS[rulesId()] || {}).gameCenter || {}).menu || 'Rank and Game Center…', openGameCenter, () => !!(HO.RULESETS[rulesId()] || {}).gameCenter],
       ['Master Point List…', () => openMasterList(), () => hasHall(G) && HO.rules(G).hall.master !== false], ['Hall of Fame…', () => openHall('fame'), () => hasHall(G)], ['Hall of Shame…', () => openHall('shame'), () => hasHall(G)], ['-'], ['Quit to title', quitToTitle]],
     Ships: [['Build ships at selected colony…', () => { if (G && UI.sel != null && G.stars[UI.sel].owner === ME) openBuild(UI.sel); else toast('Select one of your colonies first.'); }], ['Review battle…', () => G && openBattleList()], ['List all fleets…', () => G && openFleetList()],
       [() => scrapWords('fleet')[G && curFleet() && curFleet().scrap301 ? 1 : 0], () => { if (!G || G.over) return; const f = curFleet(); if (f) toggleScrapFleet(f); else toast('Select one of your fleets first.'); }, () => marksScrap()],
-      [() => (G && !T.ownOrganize && organizeName()), () => { if (G && UI.sel != null) openOrganize(UI.sel); }, () => !!organizeStyle()], // (T.ownOrganize: a skin whose menus carry the program's own Organize)
+      [() => (G && !T.ownOrganize && organizeName()), () => { if (G && UI.sel != null) openOrganize(UI.sel); }, () => !!organizeStyle() && !T.ownOrganize], // (T.ownOrganize: a skin whose menus carry the program's own Organize; then the page's item is not shown at all: its words were empty, a blank row)
       ['Scrap ship types…', () => G && openScrapTypes()], ['Next fleet', nextFleet]],
     Galaxy: [['Compare players…', () => G && openCompare(), () => !!(G && HO.rules(G).compare) && T.compareMenu !== false],
       ['Players and alliances…', () => G && openPlayers(), null, null, () => menuDim('alliances')], ['List explored stars…', () => G && openStarList()],
@@ -6975,9 +7328,11 @@ function setupMenus(again) {
   // The Ho menu, under the skin's "Ho!" at the top left: this version, and
   // the modern conveniences a player may choose (all of them can change in
   // the middle of a game). Items: [label, fn, feature or null, checked()].
-  const ho = [['About this version…', openAbout], ['Patch notes…', openPatchNotes, () => patchOn()], ['Account…', () => openAccount(), () => !!CLOUD], ['-'],
+  const ho = [['About this version…', openAbout], ['Patch notes…', openPatchNotes, () => patchOn()], ['Account…', () => openAccount(), () => !!CLOUD], ['Your points…', () => openPoints()], ['-'],
     ['Skin and OS look…', openSkin], ['Sounds…', () => openSounds()], ['Language…', openLanguage, () => !!(G && !G.online && HO.languages(HO.ownRules(G)).length)], ['Temperatures…', openTemperature],
     [MODERN_TEXT.replace(/:.*/, ''), () => { if (G) setModern(!modern()); else toast('Modern conveniences are chosen for each game: start or continue one first.'); }, null, () => modern()],
+    // (any version's auto play for this game, the only one for a version that had none: modern conveniences; Jake, 5 Dec 2026)
+    ['Auto play, any version…', () => openAutoPlayPicker(), () => !!(G && !G.over && modern())],
     // (not in an online game: the language and Hoedown are everyone's, chosen at New Game)
     ['Full Hoedown', () => setHoedown(!hoedownOn()), () => !!(G && !G.online && HO.ownRules(G).hoedown), () => hoedownOn()],
     // (only while Full Hoedown is on)
@@ -7006,6 +7361,9 @@ function setupMenus(again) {
         dd.append(el('button', { role: 'menuitem', 'aria-label': checked ? `${text}: ${on ? 'on' : 'off'}` : null, class: checked ? 'check' + (on ? ' on' : '') : null, disabled: off ? 'disabled' : false,
           onclick: () => { dd.classList.remove('open'); btn.setAttribute('aria-expanded', 'false'); fn(); } }, text, key ? el('span', { class: 'mkey', 'aria-hidden': 'true', translate: 'no' }, T.keyName ? T.keyName(key) : '⌘' + key) : null));
       }
+      // (a rule with nothing shown after it, before it or next to another goes: the commands a skin adds after a rule may all be hidden)
+      for (const h of [...dd.querySelectorAll(':scope > hr')]) { const p = h.previousElementSibling, n = h.nextElementSibling; if (!p || !n || p.tagName === 'HR') h.remove(); }
+      while (dd.lastElementChild && dd.lastElementChild.tagName === 'HR') dd.lastElementChild.remove();
       dd.classList.add('open'); btn.setAttribute('aria-expanded', 'true');
       dd.scrollTop = 0; // (a long menu opens at its first item, not where it was last scrolled to)
       // a menu near the right edge opens leftward so it stays on screen
@@ -7043,6 +7401,27 @@ function setupMenus(again) {
 // [label, fn] is the skin's own item, for a control already on the page
 // (End Turn). Every item it leaves out goes at the end of its last menu, so
 // a skin can move and rename controls but never drop one.
+// The page's commands that are the game's own (a skin's layout leaves them out when its original's menus have no such command): the Ships and
+// Galaxy menus, and of the Game menu the players, the auto plays, rank history, switching players and the Halls. The rest (View, Help, Account saves,
+// Export, Import, Preferences, Quit to title...) are the remake's.
+const PLAY_GAME = new Set(['Players and history', 'Auto-play this turn', 'Auto play…', 'Rank history…', 'Master Point List…', 'Hall of Fame…', 'Hall of Shame…', 'Force end turn…']);
+function PLAY_LEFT(m, it, i) { return m === 'Ships' || m === 'Galaxy' || (m === 'Game' && (i === 1 || PLAY_GAME.has(it[0]))); }
+const featOn = (f) => !f || (typeof f === 'function' ? f() : !!(G && HO.feature(G, f)));
+// a command of the game with no place in the skin's menus: shown whenever the game's ruleset has it (its feature test), modern conveniences
+// or not: the ruleset says what the game has, the skin only how it looks (Jake, 5 Dec 2026: 5.0.5 played in the 1.0 skin keeps 5.0.5's
+// commands, in the skin's gameplay menu, T.leftoverMenu). The auto plays follow rs.autoPlayOwn: only where the ruleset's original had them.
+// The page's own windows that stand for no version's command (no feature test: every ruleset has them, and a skin shows its original's
+// equivalents itself; and Radical research…, which 5.0.5's menus never showed: its menu dispatch opens the cards) stay modern conveniences.
+// (the 1.2 skins' menus12 and 1.0's ten.js use it too, through HOAPI.leftoverGate; m and i say where the command is in the page's menus,
+// null for a skin's own)
+const OWN_AUTO = { 'Auto play…': 'auto', 'Auto-play this turn': 'turn' };
+const REMAKE_PLAY = new Set(['Radical research…']);
+function leftoverGate(m, it, i, play) {
+  if (!(play || PLAY_LEFT(m, it, i))) return it;
+  const f0 = it[2], c = it.slice(), own = typeof it[0] === 'string' ? OWN_AUTO[it[0]] : null;
+  const mine = !f0 || REMAKE_PLAY.has(typeof it[0] === 'function' ? '' : it[0]); // (the remake's own: modern conveniences)
+  c[2] = () => (own ? autoPlayOwn(own) : !mine || modern()) && featOn(f0); return c;
+}
 function layoutMenus(menus, layout, extra) { // (extra: an array: the commands the layout leaves out go there, not to the last menu)
   const out = {}, used = new Set();
   const find = (ref) => {
@@ -7058,13 +7437,37 @@ function layoutMenus(menus, layout, extra) { // (extra: an array: the commands t
       const f = find(e[1]); if (!f) continue;
       used.add(f[0]);
       const it = f[1].slice(); if (e[0]) it[0] = e[0];
+      for (let k = 2; k < e.length; k++) if (e[k] != null) it[k] = e[k]; // (a layout's own fields: its key, a ghost; the command's feature test stays unless the layout gives one)
       out[name].push(it);
     }
   }
-  const last = out[Object.keys(out).pop()];
+  // Commands the skin's layout does not place (Jake, 5 Dec 2026: the Ho! menu is for the remake's own things, not the game's):
+  //   - one the skin's own item already does is not added again: an item of the layout whose words are the command's (w95's "Dip Into
+  //     Savings..." is "Dip into savings…"), or one the skin names in T.covers (refs like 'Ships/Build ships at selected colony…': the
+  //     skin's screen or menus do it under other words);
+  //   - a command of the game (PLAY_LEFT) the original's menus lack shows only with modern conveniences on, in the skin's T.leftoverMenu
+  //     (else where the rest go), never in Help;
+  //   - the remake's own (Account saves, Export, Import, How to play, the manual, sounds, Fit galaxy...) go where they went before.
+  const norm = (t) => (typeof t === 'string' ? t : t && t.en ? t.en : '').toLowerCase().replace(/\[.*?\]|ctrl\+.*$|alt\+.*$|⌘.*$/g, '').replace(/…|\.\.\.|&/g, '').replace(/[^a-z0-9]+/g, ' ').trim();
+  const named = new Set();
+  for (const name in layout) for (const e of layout[name]) if (e !== '-' && typeof e[1] === 'function' && norm(e[0])) named.add(norm(e[0]));
+  const covers = T.covers ? (typeof T.covers === 'function' ? T.covers() : T.covers) : [];
+  for (const ref of covers) { const f = find(ref); if (f) used.add(f[0]); }
+  const keys = Object.keys(out), last = out[keys[keys.length - 1]];
+  const lm = T.leftoverMenu && out[typeof T.leftoverMenu === 'function' ? T.leftoverMenu() : T.leftoverMenu];
   // (a look with its own Help menu, T.hoIntoLast: the remake's own commands start after a separator)
-  let sep = !!(T.hoIntoLast && T.hoIntoLast());
-  for (const m in menus) menus[m].forEach((it, i) => { if (it[0] !== '-' && !used.has(m + '#' + i)) { if (extra) { extra.push(it); return; } if (sep) { last.push(['-']); sep = false; } last.push(it); } });
+  let sep = !!(T.hoIntoLast && T.hoIntoLast()), sepL = true;
+  for (const m in menus) menus[m].forEach((it, i) => {
+    if (it[0] === '-' || used.has(m + '#' + i) || (norm(it[0]) && named.has(norm(it[0])))) return;
+    if (PLAY_LEFT(m, it, i)) {
+      const c = leftoverGate(m, it, i);
+      if (lm) { if (sepL) { lm.push(['-']); sepL = false; } lm.push(c); return; }
+      if (extra) { extra.push(c); return; }
+      if (sep) { last.push(['-']); sep = false; } last.push(c); return;
+    }
+    if (extra) { extra.push(it); return; }
+    if (sep) { last.push(['-']); sep = false; } last.push(it);
+  });
   return out;
 }
 function nextFleet() {
@@ -7151,7 +7554,7 @@ window.addEventListener('DOMContentLoaded', () => {
     newGameDialog, titleScreen, hideTitle, continueChecked, importGame, exportGame, visibleTo, doEndTurn, flipBarScale, marksScrap, scrapWords, toggleScrapFleet,
     verOpts, modern, wheelRows, wheelList, wheelBox, hotSeat, openGameText, Prefs, savePrefs, switchPlayers, forceEndTurn, openBattleList, openFixSpending, lastBattles, playOneTurn, showMessages,
     // (and the windows tools/ui-lang-audit.js opens in every skin and language)
-    openPrefs, openAccount, openHall, hasHall, openMasterList, openRanks, profile, rankOf, // (profile, rankOf: the rank window a skin draws itself)
+    openPrefs, openAccount, openHall, hasHall, openMasterList, openRanks, openPoints, awardEditionPoints, recordHall, to405, to505, profile, rankOf, renamePlayer, renameChoice, leftoverGate, autoPlayOwn, openAutoPlayPicker, gameCenterRec, // (profile, rankOf: the rank window a skin draws itself)
     arrivesText, markedLine, hallTables, playAgain, openTemperature, compareWords, tl, CMP_EN, CMP_ICONS, openSkillsList: () => openSkills(), hasCloud: () => !!CLOUD, cloudHall: (kind, order) => CLOUD.hallTop(G.rules, kind, order), cloudError: (e) => CLOUD.errorText(e), cloudUser: () => cloudUser(), // (what the iOS skin's own fleet list, Hall and Master Point List need)
     openGameCenter, switchPlayers, openFleetList, openStarList, exploredText, exploredData, openGive, openChat, winWords, others, menuDim, chatLimitToast, openNameStar, findRoute, autoRoute, runAutoPlay, autoPlaySliders, autoPlayWhere, openAutoPlaySettings, // (what a skin's own Give, Message, Dip and Surrender windows need)
     toggleArmageddon, openSkin, openSounds, openLanguage, openAutoPlay, openDip, openSurrender, openSavedGames, closeScreen, openPatchNotes,

@@ -391,6 +391,9 @@ function organized12(G, f, merged, nf, orders) {
 
 // 1.2 plays 2.0's turn (js/rules-dos.js), with the differences above
 E.registerRules('12', Object.assign({}, D, {
+  // 1.2's menus (MENU 128-134) have no Auto Play, nor 1.0's (its manual); the resource fork's "Auto Play Change Failed" and "Set
+  // Computer/Auto-Play Attributes:" sit among the network administrator's strings, not reached from a menu
+  autoPlayOwn: { auto: false, turn: false },
   // CONFIRMED (SetShipTypeAttrs @1153c items 14 and 15: the Build window's Savings and Metal are LongToNiceString with no "$")
   buildSavingsPlain: true,
   arrivalYear: true, // (InitFleetsList @1123a0: "Prévision: %d" is the year plus Time x 10)

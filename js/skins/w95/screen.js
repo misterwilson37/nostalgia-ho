@@ -43,7 +43,7 @@ const battleHere = () => { const a = window.HOAPI; return !!(a && a.G && a.UI.se
 const infoOff = () => de.classList.contains('w95noinfo');
 const setInfo = (on) => { de.classList.toggle('w95noinfo', !on); const a = window.HOAPI; if (a && a.G) { a.resize(); a.draw(); } };
 // (each item's words a function: the menus follow a change of language)
-const lab = (w) => () => TL(w);
+const lab = (w) => Object.assign(() => TL(w), { en: w }); // (en: the English words, by which the page's commands know the item: layoutMenus)
 T.menuLayout = {
   File: [[lab('New Game'), () => askFirst('Are you sure you want to start a new game?', () => HOAPI.newGameDialog()), null, null, null, 'N'], [lab('Open Game...'), () => askFirst('Are you sure you want to open a game?', () => HOAPI.openSavedGames()), null, null, null, 'O'], '-',
     [lab('Save Game'), 'Game/Export this game…'], '-',
@@ -52,7 +52,7 @@ T.menuLayout = {
     [lab('Exit'), () => askFirst('Are you sure you want to leave Spaceward Ho?', () => HOAPI.quitToTitle()), null, null, null, 'Ctrl-Q']], // ("Ctrl-Q" with a hyphen: menu 2's own, shot 032)
   // (4.0.5's Edit menu has nothing the remake does: shown dimmed, as in shot 035)
   Edit: [[lab('Undo'), () => {}, null, null, dim, 'Z'], '-', [lab('Cut'), () => {}, null, null, dim, 'X'], [lab('Copy'), () => {}, null, null, dim, 'C'], [lab('Paste'), () => {}, null, null, dim, 'V']],
-  Options: [[lab('Auto Play...'), () => (W95ON() ? autoPlayDialog() : HOAPI.openAutoPlay()), null, null, () => noGame() || !!(HOAPI.G && HOAPI.G.over)], '-', [null, 'View/#4'], '-',
+  Options: [[lab('Auto Play...'), 'Game/Auto play…', null, null, () => noGame() || !!(HOAPI.G && HOAPI.G.over)], '-', [null, 'View/#4'], '-',
     [lab('Master Point List...'), 'Game/Master Point List…'], [lab('Hall of Fame...'), 'Game/Hall of Fame…'], [lab('Hall of Shame...'), 'Game/Hall of Shame…'], '-',
     [lab('Preferences...'), () => (W95ON() ? prefsDialog() : HOAPI.openPrefs()), null, null, noGame]],
   Ships: [[lab('Build/Design Ships...'), 'Ships/Build ships at selected colony…'], '-',
@@ -152,6 +152,8 @@ accMenus();
 // Windows 95 keeps a window's own menu: Jake 18 Nov. style.css puts the Ho! button over the icon)
 T.hoIntoLast = () => false;
 T.ownOrganize = true; // (Ships > Organize Ships..., the skin's own window: the classic page's item not repeated)
+T.covers = ['Galaxy/Players and alliances…', 'Game/Players and history']; // (Galaxy's Alliances... is the page's players window with the Windows look off: not again in the Ho! menu)
+T.leftoverMenu = 'Options'; // (the page's game commands 4.0.5's menus lack, with modern conveniences or another version's own auto play: Options, not the Ho! menu)
 T.leftoversIntoHo = () => true; // (the remake's commands with no place in 4.0.5's menus: in the Ho! menu too, Help keeps shot 282's two items)
 // (the menu's name as one text, so that the page's languages can swap it; its first letter underlined by the CSS, as Windows marks its key)
 T.menuName = (name) => TL(name);
@@ -672,7 +674,7 @@ function W95DLG(id) {
     else { e = document.createElement('div'); e.className = 'od'; }
     e.style.left = l + 'px'; e.style.top = t + 'px'; e.style.width = ww + 'px';
     if (kind !== 'COMBOBOX') e.style.height = hh + 'px';
-    e.dataset.cid = String(cid); root.append(e);
+    e.dataset.cid = String(cid); if (kind === 'group box') root.prepend(e); else root.append(e); // (a group box lies under the controls it frames, wherever the template lists it: 363 lists it after OK)
     if (cid !== 65535) by[cid] = e; else if (text) by[text] = e;
   }
   return { el: root, by, D };
@@ -949,6 +951,14 @@ function autoPlayDialog() {
   });
   showDlg(dl, 'Auto Play Options');
 }
+
+// (the page's Auto play… is this dialog with the Windows look: the Options item names the page's command, so the command is laid out here
+// and is not left over for the Ho! menu (it had been, under its own name: two Auto Plays))
+const prevWindowAP = T.window;
+T.window = (name, ...args) => {
+  if (name === 'autoplay' && W95ON() && !AP.busy) { AP.busy = true; try { autoPlayDialog(); } finally { AP.busy = false; } return true; }
+  return prevWindowAP ? prevWindowAP(name, ...args) : false;
+};
 
 // Configure Computer's Auto Play Style (dialog 380, Auto Play's Config...; Jake's capture of 26 Nov, 9.39.19): "Friendly" and "Aggressive" either side
 // of scroll bar 1171 (the rules' aggressiveness, rs.autoPlayRange.aggr), "No Defense" and "Dig In" of 1172 (the share of colonies defended, 0 to 100),
@@ -1906,6 +1916,15 @@ function layer95(inner, label, cls) {
   back.addEventListener('keydown', (e) => { if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); L.close(); } });
   return L;
 }
+// the program's message box with any number of buttons (the last is Cancel): pick(i) for the one pressed; Escape and the box's close do nothing
+function ask95(words, labels, pick) {
+  const a = A(), box = document.createElement('div'); box.className = 'w95msg';
+  box.innerHTML = '<div class="mcap"><span>V4.0.5</span><i class="x"></i></div><div class="mbody"><i class="warn"></i><p></p></div><div class="mbtns"></div>';
+  box.querySelector('p').textContent = words;
+  const bs = labels.map((l, i) => { const b = document.createElement('button'); b.type = 'button'; b.textContent = l; b.addEventListener('click', () => { a.closeModal(); if (i < labels.length - 1) pick(i); }); return b; });
+  box.querySelector('.mbtns').append(...bs); box.querySelector('.x').addEventListener('click', () => a.closeModal());
+  a.modal('', box, { cls: 'w95msgwin', label: 'V4.0.5' }); bs[0].focus();
+}
 // Please Identify Yourself (dialog 317; FUN_0044b7ee, its picture FUN_0044b72b: icon 3520 in control 1159; shots 004, 005): "Player Name:"
 // with the New Game window's name, all of it selected; "Player Password:" (the remake keeps no password, so it takes nothing); Cancel, OK.
 function identify95(f) {
@@ -1914,7 +1933,9 @@ function identify95(f) {
   name.type = 'text'; name.maxLength = 31; name.value = nm ? nm.value : ''; name.setAttribute('aria-label', TL('Player Name:'));
   pw.type = 'password'; pw.disabled = true; pw.title = 'The remake keeps no password'; pw.setAttribute('aria-label', TL('Player Password:'));
   const im = a.IMG['w95:b3520'], pic = dl.by[1159]; if (pic && im && im.src) pic.style.background = `url("${edgeURL(im)}") center / contain no-repeat`;
-  const ok = () => { const v = name.value.trim(); if (nm && v && v !== nm.value) { nm.value = v; nm.dispatchEvent(new Event('change', { bubbles: true })); } L.close(); wait95(f); };
+  const proceed = () => { const v = name.value.trim(); if (nm && v && v !== nm.value) { nm.value = v; nm.dispatchEvent(new Event('change', { bubbles: true })); } L.close(); wait95(f); };
+  // (a new name for a player with points: Keep / Switch / Reset, as the Palm's Creation asks; the program's message box, js/skins/classic/ui.js renameChoice)
+  const ok = () => { const v = name.value.trim(); if (a.renameChoice && v) a.renameChoice(v, (words, labels, pick) => ask95(words, labels, pick), proceed); else proceed(); };
   dl.by[1].addEventListener('click', ok); dl.by[2].addEventListener('click', () => L.close());
   name.addEventListener('keydown', (e) => { if (e.key === 'Enter') { e.preventDefault(); ok(); } });
   const L = layer95(dl.el, TL('Please Identify Yourself:'));

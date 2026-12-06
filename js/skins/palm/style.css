@@ -20,7 +20,7 @@
 
 /* The 160 x 160 screen (js/skins/palm/screen.js): html.palmscr while the window holds it at 2x or more; --pp the Palm pixel's size */
 html.palmscr body { background: #fff; }
-html.palmscr #main { display: block; position: relative; width: calc(var(--pw, 160) * var(--pp) * 1px); height: calc(var(--ph, 160) * var(--pp) * 1px); margin: calc(4px * var(--pp)) auto 0; background: #fff; overflow: hidden; }
+html.palmscr #main { display: block; position: relative; width: calc(var(--pw, 160) * var(--pp) * 1px); height: calc(var(--ph, 160) * var(--pp) * 1px); margin: var(--ptop, calc(4px * var(--pp))) auto 0; background: #fff; overflow: hidden; }
 html.palmscr #panel { display: none; }
 html.palmscr #mapwrap { position: absolute; left: 0; top: 0; width: calc((143 + var(--pdx, 0)) * var(--pp) * 1px); height: calc((132 + var(--pdy, 0)) * var(--pp) * 1px); background: #000; }
 #palmchrome { display: none; }
@@ -47,7 +47,7 @@ html.palmscr.palmgrow #main { margin: 0; }
 .palmmenu, .palmmenuhit { display: none; }
 html.palmscr #menubar .menu:has(.mbtn:not(.logo)) { display: none; }
 html.palmscr #menubar .palmmenu { display: inline-block; }
-html.palmscr.palmmenuopen .palmmenuhit { display: block; position: absolute; inset: 0; z-index: 7; }
+html.palmscr.palmmenuopen .palmmenuhit { display: block; position: absolute; inset: 0; z-index: 11; }
 html.palmscr.palmmoney #panel, html.palmscr.palmmoney #panel .palmbars { pointer-events: none; }
 html.palmscr.palmmoney #panel .barrow { pointer-events: auto; }
 .palmscroll { display: none; position: absolute; z-index: 6; top: calc(97px * var(--pp)); width: calc(7px * var(--pp)); height: calc(60px * var(--pp)); cursor: pointer; }
@@ -60,7 +60,7 @@ html.palmscr #msg .card { display: none; }
 /* Creation (tFRM 1200) and the Palm forms to come: drawn on the Palm screen, which comes in front of the title screen and the page's
    own window (kept unseen behind, its fields read and written) */
 .palmformhit, .palmname { display: none; }
-html.palmscr.palmform #main { position: fixed; left: 50%; top: calc(var(--mbh, 26px) + 4px * var(--pp)); transform: translateX(-50%); margin: 0; z-index: 3000; }
+html.palmscr.palmform #main { position: fixed; left: 50%; top: calc(var(--mbh, 26px) + var(--ptop, calc(4px * var(--pp)))); transform: translateX(-50%); margin: 0; z-index: 3000; }
 html.palmscr.palmform .scrim, html.palmscr.palmform .modal { opacity: 0 !important; visibility: hidden !important; pointer-events: none !important; } /* (the page window a Palm form works, unseen: out of reach and out of the accessibility tree; its controls still take the form's events) */
 html.palmscr.palmform .palmformhit { display: block; position: absolute; inset: 0; z-index: 9; touch-action: none; }
 .palmformclose { position: absolute; margin: 0; padding: 0; border: 0 none !important; background: transparent !important; opacity: 0; cursor: pointer; }
@@ -69,6 +69,7 @@ html.palmscr.palmform.palmcreation .palmname { display: block; position: absolut
 html.palmscr.palmform .palmbtn, html.palmscr.palmform .palmstrip, html.palmscr.palmform .palmscroll { display: none !important; }
 /* a Palm OS alert (Talt) over the screen: its taps (buttons) go to one layer over everything else */
 .palmalerthit { display: none; }
+html.palmscr.palmalert .palmname { visibility: hidden; } /* (Creation's name field, under an alert) */
 html.palmscr.palmalert .palmalerthit { display: block; position: absolute; inset: 0; z-index: 12; }
 
 /* the Palm Preferences form's companion: the page window's Remake options, beside or under the screen (js/skins/palm/screen.js placeRemakeCard) */
@@ -86,3 +87,9 @@ html.palmscr.palmfinding .palmfind { display: block; position: absolute; z-index
 /* the $ form's names: a tap picks the colony (FUN_00049496; the bars' own controls lie over x 52 on) */
 .palmmoneyhit { display: none; }
 html.palmscr.palmmoney:not(.palmtech) .palmmoneyhit { display: block; position: absolute; left: 0; top: calc(70px * var(--pp)); width: calc(50px * var(--pp)); height: calc(85px * var(--pp)); z-index: 6; }
+
+/* Auto Play's STOP: on the Palm, E reads "A" while it runs and a tap on it stops it (screen.js autoOn) */
+html.palmscr #autostop { display: none; }
+/* the Tech tab's Radical row with all four programs held: a tap opens Radical Research (screen.js radFull) */
+.palmradhit { display: none; }
+html.palmscr.palmmoney.palmtech.palmradfull .palmradhit { display: block; position: absolute; left: 0; top: calc(135px * var(--pp)); width: calc(143px * var(--pp)); height: calc(13px * var(--pp)); z-index: 7; cursor: pointer; }

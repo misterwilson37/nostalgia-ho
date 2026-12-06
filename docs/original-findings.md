@@ -924,10 +924,58 @@ At the end of a game it is adjusted:
 - Reaching a rank shows "Congratulations! You have achieved the rank of: …"
   with its picture and what it unlocks. Game > Rank history shows your rank,
   your points and your wins.
-- NOT IMPLEMENTED: **locking options by rank.** The original greys out
-  settings until you reach the rank, marked "(Need more MPs)". The web app
-  leaves every setting open, so a parent and child can play any game from the
-  start. The unlock list is shown for interest.
+- **Locking options by rank** (Dec 2026, Jake: "lock them by rank like the
+  original"): the New Game window greys what your rank doesn't allow, with
+  " (Need more MPs)" after it (FUN_10059570; the table, 25 records of 0x74
+  bytes at 0xeaa50 of the PEF, is the Palm's RANK 1000 value for value). Every
+  rank can be left: the hardest game a rank allows reaches the next rank in one
+  win up to Desperado (156 points at City Slicker, where 10 are needed), then
+  5, 51 and 508 wins under the award's cap; any win with a computer earns at
+  least 1 point (the difficulty is never below 30). The remake's "Any (1-8)"
+  computers (5.0.5's "Any (1-8)" is MENU 206, its hidden Number of Humans) is
+  hidden while the rank allows fewer than 8.
+- **One total for 5.0.5's family** (Dec 2026, Jake): 5.0.5, the Palm, iOS and
+  Android rank by the same points, so they share one total ("ho5.profile"); the
+  iOS and Android records keep their achievements and take their points from
+  it (ui.js joinRanks: once, the points they had earned alone are added).
+- **4.0.5 joins it** (3 Dec 2026, Jake: "trace points across games and match the
+  rank to the ruleset"): in 4.0.5's Master Point List (Windows and Mac), the
+  player's row (the name in "ho5.name") is the shared total, and each edition
+  names the rank from its own table (5.0.5's 25, Windows 4.0.5's ten, Mac
+  4.0.5's eleven). A win is worked out by the edition it was played in, its
+  points and its cap on one win applied to the shared total (ui.js hallShare,
+  recordHall); other names (hot seat) keep their own rows. Once, the player's
+  rows' points are added (joinHallPoints). The scales differ: 4.0.5 gives 100 x
+  10^((D-25)/25) a win against 5.0.5's 3^((D-30)/10), so at difficulty 75 a
+  4.0.5 win is worth 10,000 (before the cap) and a 5.0.5 win 140; 4,933 points
+  are 4.0.5's Cowpoke and 5.0.5's rank 16.
+- **Points for every edition** (3 Dec 2026, Jake: "credit for playing any
+  version … how many points in each game and at what levels"): each win in
+  "ho5.profile" keeps its edition (rules). The editions with no points of
+  their own (Mac 1.0, 1.2, 2.0.1, DOS 2.0.1, 3.0.1, the Claude and Gemini
+  rules) score a win as 5.0.5 would (ui.js awardEditionPoints: 5.0.5's
+  difficulty, points and cap; an IQ by name read as the middle of 5.0.5's
+  band, computers starting as you where the edition has no choice), added
+  to the same total: the remake's own scoring, marked "(scored as 5.0.5)".
+  The Ho menu's "Your points…" (openPoints) shows the total, each edition's
+  wins, points, highest difficulty and the rank the total holds there, and
+  the last 30 wins. Wins from before this kept no edition: "Edition not
+  recorded".
+- **One scale: 5.0.5's** (3 Dec 2026, Jake: "convert to 5's logical numbers,
+  and back for 4's ranks … anchor based on the scores, not the names"): the
+  total is kept in 5.0.5's points, so a 4.0.5 win is scored as 5.0.5 would
+  score the same game (ui.js score505: the skill as the 5.0.5 home system with
+  the same money, income, metal and people, the computers' start from their
+  intelligence as 4.0.5 sets it). 4.0.5's ladders read the total converted win
+  for win (Jake's choice): k wins of each edition's hardest game under its own
+  cap are the same place on both, a straight line between wins (climbs, to405
+  / to505; docs/points-scales.md, which also has the first fit, 0.1175 x
+  4.0.5's ^ 0.905, and why it was dropped). 4.0.5's Ho! Champion meets 5.0.5
+  near Shootist. Points kept before on 4.0.5's scale are converted once
+  (points505; again by wins, rescale405). Other names in a Master Point List keep 4.0.5's own points.
+- **A new name** (ui.js renamePlayer): Keep (the points go with it), Switch
+  (each name keeps its own: "ho5.players") or Reset; New Game keeps them, the
+  Palm's Creation asks (docs/status-palm.md).
 - INFERRED: in the web app, no points are given when the computer was playing
   your final turn (Auto play). The original's rule for this wasn't found.
 

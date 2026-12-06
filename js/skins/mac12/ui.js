@@ -206,7 +206,7 @@ function menuLayout301() {
       it('Quit', cmd(/^quit to title/i), { key: 'Q' })],
     Edit: [it('Undo', () => {}, { key: 'Z' }), '-', it('Cut', () => {}, { key: 'X' }), it('Copy', () => {}, { key: 'C' }), it('Paste', () => {}, { key: 'V' }), it('Clear', () => {})],
     Options: [
-      it('Auto Play…', cmd(/^auto play/i), { ghost: () => noGame() || out() }),
+      it('Auto Play…', cmd(/^auto play/i), { ghost: () => noGame() || out(), shown: () => !A().autoPlayOwn || A().autoPlayOwn('auto') }), // (a ruleset whose original had none: not shown, Jake 5 Dec 2026)
       '-',
       it('Sound', () => { A().Sound.on = !A().Sound.on; A().savePrefs(); }, { ghost: noGame, checked: () => A().Sound.on }),
       it('I’ll Update Turns', () => {}, { ghost: () => noGame() || humans() < 2, checked: () => true }),
@@ -294,7 +294,7 @@ function menuLayout20(M) {
     it('End Turn & Switch Players', cmd(/switch players/i), { ghost: no(has(/switch players/i)) }), '-',
     it('Page Setup…', () => {}, { ghost: gone }), it('Print Map…', () => {}, { ghost: gone, key: 'P' }), '-', pick(F, 'Quit')];
   M.Options = [// (SetMenuItems @e2f2e: Force Turn Update needs the player whose number is the game header's +6 word, the number of computers, so the first human, and two humans; Auto Play a player still in the game: mode below 4)
-    it('Force Turn Update…', cmd(/force end turn/i), { ghost: () => noGame() || !has(/force end turn/i)() || A().ME !== G().players.findIndex(p => p.human) }), it('Auto Play…', cmd(/^auto play/i), { ghost: () => noGame() || !has(/^auto play/i)() || !(A().me().alive && !A().me().surrendered) }),
+    it('Force Turn Update…', cmd(/force end turn/i), { ghost: () => noGame() || !has(/force end turn/i)() || A().ME !== G().players.findIndex(p => p.human) }), it('Auto Play…', cmd(/^auto play/i), { shown: () => !A().autoPlayOwn || A().autoPlayOwn('auto'), ghost: () => noGame() || !has(/^auto play/i)() || !(A().me().alive && !A().me().surrendered) }),
     it('I’ll Update Turns', () => {}, { ghost: gone, checked: () => true }), '-', it('Set Polling Time…', () => pollingTime20(), { ghost: noGame }), speed, '-', shows, review, warn, snd, ...extra];
   M.Galaxy = [it('Compare Players…', cmd(/^compare players/i), { ghost: no(has(/^compare players/i)) }), pick(Gx, 'List All Explored Stars…'), it('Send Message…', cmd(/^send a message/i), { ghost: () => noGame() || !has(/^send a message/i)() || G().year <= 2000 }) /* (SetMenuItems @e2f2e: item 3 is dimmed while the year is 2000 or less) */, '-',
     ...Gx.slice(Gx.findIndex(x => x !== '-' && x[0] === 'Zoom In'))];
@@ -5280,15 +5280,25 @@ function menuName12(name) {
   sp.setAttribute('translate', 'no'); set(); if (window.HOUI && HOUI.onChange) HOUI.onChange(set);
   return sp;
 }
-// the remake's commands that 1.2 has no menu item for (Import, Export, the Halls, Auto play, Players ...) go to the Ho! menu
+// the remake's own commands that 1.2 has no menu item for (Import, Export, Account saves, the manual ...) go to the Ho! menu; the game's (the Halls,
+// Players, another version's auto play ...) stay for layoutMenus, which puts them in Options (modern conveniences, or the ruleset's own auto play)
 function menus12(M, ho) {
   ITEMS = {};
   for (const k in M) for (const x of M[k]) if (x[0] !== '-' && typeof x[0] === 'string') ITEMS[x[0]] = x;
   const own = new Set(['New game…', 'Quit to title', 'Build ships at selected colony…', 'Review battle…', 'List all fleets…', 'Scrap ship types…', 'Next fleet',
     'List explored stars…', 'Fix spending', 'Report window…', 'Zoom in', 'Zoom out', ...(V2 || V3 ? ['Compare players…', 'Send a message…', 'Force end turn…', 'Auto play…', 'End turn and switch players'] : []),
-    ...(V3 ? ['Players and history', 'Players and alliances…', 'Give money or metal…', 'Dip into savings…', 'Preferences…', 'Hall of Fame…', 'Hall of Shame…'] : [])]);
+    ...(V3 ? ['Players and history', 'Players and alliances…', 'Give money or metal…', 'Dip into savings…', 'Preferences…', 'Hall of Fame…', 'Hall of Shame…'] : []),
+    ...(V4 ? ['Master Point List…'] : [])]); // (4.0.5's Options has it: not again in the Ho! menu)
   const extra = [];
-  for (const k in M) { for (const x of M[k]) if (x[0] !== '-' && !(typeof x[0] === 'string' && own.has(x[0]))) extra.push(x); M[k].length = 0; }
+  // (a command of the game that 1.2's menus have no item for shows only with modern conveniences on: HOAPI.leftoverGate, Jake, 5 Dec 2026)
+  // the game's commands are left in the page's menus, which lays them out (layoutMenus): in Options (leftoverMenu), not the Ho! menu
+  const play = (k, x, i) => !!A().leftoverGate && A().leftoverGate(k, x, i) !== x;
+  const dropped = (x) => typeof x[0] === 'function' && (V3 ? /scrap|organize|organi|switch players|surrender|armageddon/i : /scrap|organize|organi|switch players/i).test(String(x[0]()));
+  for (const k in M) {
+    const keep = [];
+    M[k].forEach((x, i) => { if (x[0] === '-' || (typeof x[0] === 'string' && own.has(x[0]))) return; if (play(k, x, i)) { if (!dropped(x)) keep.push(x); } else extra.push(x); });
+    M[k].length = 0; M[k].push(...keep);
+  }
   // (View's sound and music, Help's How to play and the manual stay reachable)
   // (3.0.1's About box: DLOG 1100 / 1101, PICT 1000 / 1001, which the skins have as p1001)
   ho.unshift([V4 ? 'About Spaceward Ho! 4.0…' : V3 ? 'About Spaceward Ho! 3.0…' : V2 ? 'About Spaceward Ho! 2.0…' : 'About Spaceward Ho! 1.2…', aboutBox], ['-']);
@@ -5412,6 +5422,7 @@ if (V3) {
     marker: () => 'none',
     // the menus (menuLayout301 above); the remake's commands that 3.0.1 has no item for go to the Ho! menu, as in 1.2's and 2.0.1's
     menus: (M, ho) => menus12(M, ho),
+    leftoverMenu: 'Options', // (the game's commands the version's menus lack: modern conveniences, or another version's own auto play)
     get menuLayout() { return menuLayout(); },
     menuLayoutNow() { return menuLayout(); },
     menuName: (name) => menuName12(name),
@@ -5516,6 +5527,7 @@ window.HOMAC12 = {
     return false;
   },
   menus: (M, ho) => menus12(M, ho),
+  leftoverMenu: 'Options', // (as 3.0.1's theme above)
   get menuLayout() { return menuLayout(); },
   // (the menus laid out again when the OS look changes ask for this: without it they took the DOS skin's, js/skins/dos/ui.js, with no New and no Edit
   // menu: Jake's 1.2 game in the System 7 look, 17 Nov 2026)

@@ -1160,12 +1160,13 @@ function build505(lang, rs, o) {
   const panelText = es ? (o.panelEs ? o.panelEs() : PANEL505_ES) : de ? (o.panelDe ? o.panelDe() : PANEL505_DE) : iosPanelText(lang);
   const panelOf = (pt, patched) => (rs.battlePanelIn && rs.battlePanel === O505.battlePanel ? rs.battlePanelIn(pt) : (o.battlePanel ? o.battlePanel(pt, patched) : rs.battlePanel));
   out.battlePanel = panelOf(panelText);
+  if (o.sayFleet) out.say.fleet = o.sayFleet(false);
   // the patch's: iOS's lists with its words (the classes, the techs, the battle window, Name a Star)
   let extra;
   if (iosP) {
     const P = iosWords(lang, techs, true);
     const nas = { text: (patchOfficial(lang, L('en', 'Misc Strings')[74]) || L(lang, 'Misc Strings')[74]).trim(), taken: patchOfficial(lang, L('en', 'Alert Strings')[9]) || L(lang, 'Alert Strings')[9] };
-    extra = { say: { args: P.args, words: P.words }, battlePanel: panelOf(iosPanelText(lang, true), true), nameAStar: Object.assign({}, out.nameAStar, nas) };
+    extra = { say: Object.assign({ args: P.args, words: P.words }, o.sayFleet ? { fleet: o.sayFleet(true) } : {}), battlePanel: panelOf(iosPanelText(lang, true), true), nameAStar: Object.assign({}, out.nameAStar, nas) };
   }
   if (lang === 'fr') {
     const nas = { text: (patchOfficial(lang, L('en', 'Misc Strings')[74]) || out.nameAStar.text).trim(), taken: patchOfficial(lang, L('en', 'Alert Strings')[9]) || out.nameAStar.taken };
@@ -1238,6 +1239,9 @@ if (PALM) {
     // tFRM 2900's title and buttons: iOS's "Congratulations!" (Misc Strings 73), the remake's buttons
     nameAStar: (l) => (l === 'es' ? Object.assign({}, ES.win.nameAStarPalm) : l === 'de' ? { title: 'Glückwunsch!', ok: 'Cool!', cancel: 'Lieber nicht' } : { title: L(l, 'Misc Strings')[73], ok: { fr: 'Cool !', tr: 'Süper!' }[l], cancel: { fr: 'Laisse tomber', tr: 'Boşver' }[l] }),
     battlePanel: (pt, patched) => PALM.battlePanelIn(palmPanelText(lang, patched)),
+    // (the arrival reports' fleet words, js/rules-palm.js fleetWordsPalm: "3 Columbus (1/1) Scouts +2", in the language's order and
+    // class words as the other editions' fleets; the " +2", the rest of the fleet, as it is. A line the 39-character cut broke stays English)
+    sayFleet: (patched) => { const f = fleetSay(words20(lang, patched)); return (label, inSentence) => { const m = /^(.*?)( \+\d+)?$/.exec(String(label)), r = f(m[1], inSentence); return r == null ? null : r + (m[2] || ''); }; },
   }), LANG_KEYS);
   PALM.languages = ['en', 'fr', 'tr', 'de', 'es'];
   PALM.lang = Object.assign({}, PALM.lang, { fr: palm('fr'), tr: palm('tr'), de: palm('de'), es: palm('es') });

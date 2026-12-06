@@ -246,15 +246,14 @@ The 44 routines Ghidra could not decompile were read in the disassembly (a full 
 | `FUN_00041eee` | Design window: the type, its stats and costs | 100a0ee0.. | Interface | ui.js design window; js/rules-original.js designCost |
 | `FUN_00042902` | Design window: the stats | 100a0ee0.. | Interface | ui.js |
 | `FUN_000436f8` | Design window: a new type's default name | `FUN_1007dcf0` | Interface | engine designName |
-| `FUN_0003825a` | New Game window: Create; options locked by rank | `FUN_10059570` | Rule, in part | engine newGame (rank locks not, on purpose) |
-| `FUN_0003871c` | New Game window: the settings and their rank locks | `FUN_10059570` | Rule, in part | engine newGame (rank locks not, on purpose) |
+| `FUN_0003825a` | New Game window: Create; options locked by rank | `FUN_10059570` | Rule, implemented | engine newGame; the rank locks: rs.rankLimits (Creation lists only what is allowed) |
+| `FUN_0003871c` | New Game window: the settings and their rank locks | `FUN_10059570` | Rule, implemented | engine newGame; the rank locks: rs.rankLimits (Creation lists only what is allowed) |
 | `FUN_00030306` | Battle screen: a battle replayed from its record | 100ac840.. | Interface | ui.js battle replay |
 
 ### Rules not implemented, or in part
 
 - `FUN_00041aa4`, `FUN_00075dba`-`FUN_00075ff0` (and the Spending Levels' Radical bar, `FUN_00049496`): the **Radical Research window**. When the hand of four radical programs is full, tapping the report "Your Radical researchers are hard at work on another discovery!" (0x466) or the Radical bar opens it, and the player may cancel one program (it leaves the hand, player +0x1e0; the next draw refills it). 5.0.5 has the same window (`FUN_1005f280`, dialog 0x99, which `docs/coverage-505.md` lists as display). Not in the remake.
 - `FUN_000713be`, `FUN_0002d14a`: the auto play settings (Friendly and Dig In sliders, 0-100; "Just end my turns" or "Have computer play for me"; turn auto play off when something interesting happens). The remake's auto play keeps the auto play personality and stops on battles.
-- `FUN_0003825a`, `FUN_0003871c`: options locked by rank, left open on purpose (as for 5.0.5).
 - `FUN_00052832`, `FUN_0005730c`: the demo's technology cap (report 0x474, the table at 0xEFF00A); nothing to register in the remake.
 
 Organize Fleets' pile moves (`FUN_000790ea`, `FUN_0004af48`), the first turn's shares kept as the next game's defaults (`FUN_0002d91c`), the hints' every-turn timing and the Palm report texts are interface; they are in `docs/open-questions.md` (Palm).

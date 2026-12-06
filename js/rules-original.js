@@ -364,8 +364,9 @@ const designName505 = (G, p, type) => shipName505(G, p, type, false);
 // woman: a woman one time in two), then a place the clock's rand(0, count
 // - 1) in the list for that sex (FUN_10095ea0, FUN_10095d50: the
 // Preferences' names of past players of that sex first, then STR# 6280 men /
-// 6281 women, js/data.js; the remake keeps no past players and uses the
-// lists); both are drawn again while an earlier slot of the same sex has the
+// 6281 women, js/data.js; the remake keeps past players for the Palm rules,
+// rs.pastPlayers, and not yet for 5.0.5, whose adding routine is not
+// traced); both are drawn again while an earlier slot of the same sex has the
 // same name (FUN_10055760). The record goes to the server (0x190 bytes, the
 // names at +0x48, the sexes at +0x148), which puts computer k's name and sex
 // in the player records after the humans' (FUN_100b8770 @100b8948-100b89ac;
@@ -379,7 +380,9 @@ const RENAME_MEN = ['Peter', 'Joe', 'Timmer', 'Howard', 'Bob', 'Ed', 'Mark', 'Gu
 const RENAME_WOMEN = ['Christie', 'Suzy', 'Ann', 'Julia', 'Nancy', 'Xena', 'Athena', 'Heather', 'Caryl', 'Jennifer', 'Sabrina', 'Kathy', 'Claire', 'Kate', 'Jane', 'Alexis'];
 function computerIdentity505(G, k, nComp, humans) {
   if (k === 0) {
-    const men = DATA.maleNames, women = DATA.femaleNames, slots = [];
+    // (rs.pastPlayers, the Palm's: the past players kept in this browser, opts.pastPlayers, before the lists)
+    const past = (E.rules(G).pastPlayers && G.opts && G.opts.pastPlayers) || {};
+    const men = (past.men || []).concat(DATA.maleNames), women = (past.women || []).concat(DATA.femaleNames), slots = [];
     for (let i = 0; i < Math.max(8, nComp); i++) {
       let male, name;
       do {
@@ -747,6 +750,16 @@ function difficulty(o) {
   if (y >= 2000 && y <= 3000) sc += 1;
   if (y >= 5000) sc -= trunc(y / 5000);
   return trunc(clamp(sc, 30, 140));
+}
+const RANK_LIMITS = [[4, 4, 4, 10, 100, 4, 0], [4, 4, 4, 10, 100, 5, 0], [4, 4, 4, 10, 125, 5, 0], [3, 4, 4, 10, 125, 5, 0], [3, 4, 4, 20, 125, 5, 0],
+  [3, 4, 5, 20, 125, 5, 0], [3, 4, 5, 20, 150, 5, 0], [2, 4, 5, 20, 150, 5, 0], [2, 5, 5, 20, 150, 5, 0], [2, 5, 5, 30, 150, 5, 0],
+  [2, 5, 5, 30, 175, 5, 0], [2, 5, 6, 30, 175, 5, 0], [2, 6, 6, 30, 175, 5, 0], [2, 6, 6, 30, 175, 6, 0], [2, 6, 6, 50, 175, 6, 0],
+  [2, 6, 6, 50, 200, 6, 0], [2, 7, 6, 50, 200, 6, 0], [1, 7, 6, 50, 200, 6, 0], [1, 7, 7, 50, 200, 6, 0], [1, 8, 7, 50, 200, 6, 0],
+  [1, 8, 7, 50, 200, 7, 0], [1, 8, 7, 50, 200, 7, 1], [1, 8, 7, 50, 200, 7, 1], [1, 8, 7, 50, 200, 7, 1], [1, 8, 7, 50, 200, 7, 1]];
+// what a rank lets you choose in the New Game window (see rankLimits below)
+function rankLimits505(rank) {
+  const r = RANK_LIMITS[Math.max(0, Math.min(RANK_LIMITS.length - 1, rank | 0))];
+  return { lowStart: r[0], computers: r[1], cstarts: r[2], years: r[3], iq: r[4], shapes: r[5], buddies: !!r[6] };
 }
 // master points for a win at that difficulty (FUN_10055f60)
 const masterPoints = (d) => d < 10 ? 0 : Math.min(10000000, trunc(3 ** ((Math.max(30, d) - 30) / 10)));
@@ -2771,7 +2784,8 @@ function dipSet505(G, p, pct) {
 // an owner, or none and the fleet isn't all Colony Ships; at a star that isn't
 // its owner's the arrival is listed for the allies (FUN_100782a0).
 function fleetArrives505(G, f) {
-  const s = G.stars[f.star], p = G.players[f.owner], label = fleetLabel(G, f);
+  // (rs.fleetWords: the Palm's words for the fleet in these reports, js/rules-palm.js fleetWordsPalm)
+  const s = G.stars[f.star], p = G.players[f.owner], label = E.rules(G).fleetWords ? E.rules(G).fleetWords(G, f, true) : fleetLabel(G, f);
   if (s.nova >= 210) { rep(G, p, 0x3fd, [label], { icon: 'm9036', star: s.id }); return false; }
   const k = know(G, p, s.id);
   f.arrived505 = true; f.new505 = !k.explored;
@@ -2879,6 +2893,9 @@ const TIME_LIMIT_505 = {
 };
 E.registerRules('original', {
   label: 'Original (decompiled from 5.0.5)',
+  // which auto play commands the original had (js/skins/classic/ui.js autoPlayOwn; Jake, 5 Dec 2026: only the versions that had it): 5.0.5's
+  // Auto Play… and Play One Turn For Me (js/skins/mac5/screen.js); the Palm, iOS and Android keep both (their own menus and AutoPlayLayer)
+  autoPlayOwn: { auto: true, turn: true },
   // CONFIRMED (FUN_10098650, the income view, draws; FUN_10072a10 keeps the metal in +0x60 when the player's first pass begins and settles
   // +0x60 and +0x44 after the clamps; FUN_10077200 keeps the net, +0x40, in +0x44 when it works the income out; the Palm FUN_00047f54 and
   // @00031029/@00031309/@00033428, iOS -[IncomeLayer updateData] 0x100009200 and the keeping at 0x10002df98): beside Metal and the net income
@@ -2941,6 +2958,15 @@ E.registerRules('original', {
 Object.defineProperties(E.RULESETS.original, Object.fromEntries(Object.entries({
   // the 5.0.5 turn (is505 above); js/rules-palm.js sets it too
   turn505: true,
+  // CONFIRMED (FUN_10059570, the New Game window; its table, 25 records of 0x74 bytes, the rank's name first, at 0xeaa50 of the
+  // program's PEF, the rank by the preferences' master points): from +0x2c, the lowest home system you may start as (HumS: the
+  // items below it greyed, 1 Outpost ... 7 Abundant), the most computers (NumC), how many home systems the computers may be given
+  // from Outpost up (ComS; Based on IQ after them), the most years a turn (YrPT: 20, 30, 50 greyed below them), the highest IQ
+  // (a word at +0x30: CpIQ and mxIQ), how many galaxy shapes (Gshp), the Best Buddies box (cbud, greyed when 0). Each greyed
+  // menu item gets " (Need more MPs)" (misc string 0x3c) after its words (rs.rankGrey). The Palm's RANK 1000 is this table
+  // value for value (js/rules-palm.js). Every rank can be left: the hardest game a rank allows earns at least the next rank's
+  // points in one win up to Desperado (156 points at City Slicker), then 5, 51 and 508 wins under addMasterPoints505's cap.
+  rankLimits: rankLimits505, rankGrey: true,
   // 5.0.5 marks fleets and ship types and dismantles them at End Turn (FUN_10062c10, FUN_10074580)
   flagScrap, flagScrapDesign, scrapWords: { fleet: ['Dismantle Current Fleet', 'Don’t Dismantle Current Fleet'] },
   // the turn (above): pass 1 for everyone in `economy`, battles in `battle`,

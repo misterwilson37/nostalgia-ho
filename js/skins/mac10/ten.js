@@ -695,12 +695,14 @@ window.HOMAC10_BUILD = (K) => {
     // an ally's star (a later ruleset's alliances; 1.0 had none): a white ring over the picture, the remake's own (tools/skins/mac10_icons.py)
     allyAt: ({ x, y, view }) => (view.s / 2 >= 17 ? { x: Math.round(x - 14), y: Math.round(y - 21), w: 28, h: 8, small: false } : null),
     allyPic: () => (PIC.halo.complete && PIC.halo.naturalWidth ? PIC.halo : null),
-    // the commands 1.2 has and 1.0 hasn't (Set Battle Speed, List All Fleets, List All Explored Stars, Fix Spending) stay reachable, in the
-    // Ho! menu with the remake's own (1.2 skin's menus12 puts the rest there)
+    // the commands 1.2 has and 1.0 hasn't (Set Battle Speed, List All Fleets, List All Explored Stars, Fix Spending) stay reachable with
+    // modern conveniences on (1.2 skin's menus12 puts the remake's own in the Ho! menu, the game's in Options)
     menus(M, ho) {
       K.menus12(M, ho);
       const M12 = K.menuLayout12();
-      ho.push(['-'], M12.Options[0], M12.Ships[3], M12.Galaxy[0], M12.Galaxy[5]);
+      // (1.0 had none of them: modern conveniences only, at the foot of Options with the page's other game commands: layoutMenus, leftoverMenu)
+      const gate = (x) => (window.HOAPI.leftoverGate ? window.HOAPI.leftoverGate(null, x, null, true) : x);
+      M.Galaxy.push(...[M12.Options[0], M12.Ships[3], M12.Galaxy[0], M12.Galaxy[5]].map(gate));
     },
     // three zooms, not 1.2's four: 2.0 "added a zoom level between medium and far" (the 2.0 manual, p. 69, "Changes From Version 1"), so
     // 1.0 had 1.2's far (6), medium (12) and near (17), without the 9 (the remake's closer ones with modern conveniences, as in 1.2)
@@ -724,6 +726,7 @@ window.HOMAC10_BUILD = (K) => {
     endTurnUnseenOn: null,
     panel(panel, B) { if (en()) return panel10(panel, B || {}); const low = document.getElementById('low10'); if (low) low.remove(); document.documentElement.classList.remove('mac10lay', 'mac10help'); if (panel0) panel0(panel, B); },
     afterTurn: (go) => { const a = A(); if (a && a.Prefs && a.Prefs.m10report !== false && closed.has('report')) { closed.delete('report'); saveClosed(); } return afterTurn0 ? afterTurn0(go) : go(); },
+    leftoverMenu: 'Options',
     get menuLayout() { return menu10(); },
     menuLayoutNow() { return menu10(); },
     // the title: the manual's cover (the cowboy planet), as 1.0's own start-up picture isn't known

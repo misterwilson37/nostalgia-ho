@@ -168,7 +168,9 @@ async function playRun(browser, job, outDir, idx) {
       const d = await ev(() => { const l = window.__rp.dialogs(), d = l[l.length - 1]; if (!d) return null; d.setAttribute('data-rp-top', '1'); return 1; });
       let ok = d && await press('[data-rp-top] ' + CLOSE_SEL.split(', ').join(', [data-rp-top] '), { what: 'close button', soft: true, wait: 220 });
       if (!ok && d) ok = await press('[data-rp-top] .ios-bcheck, [data-rp-top] .ios-bcancel', { what: 'the app dialog\'s check mark', soft: true, wait: 250 });
-      if (!ok && d) ok = await press('[data-rp-top] button, [data-rp-top] .btn', { re: /^(close|cancel|done|ok|back|no|×|✕|x|✓)$/i, what: 'dialog OK/Close button', soft: true, wait: 220 });
+      // (Cancel / Close first: in a confirm (Surrender To, Armageddon) OK is an action that may leave the window open, not a way out)
+      if (!ok && d) ok = await press('[data-rp-top] button, [data-rp-top] .btn', { re: /^(close|cancel|done|back|no|×|✕|x|✓)$/i, what: 'dialog Close/Cancel button', soft: true, wait: 220 });
+      if (!ok && d) ok = await press('[data-rp-top] button, [data-rp-top] .btn', { re: /^ok$/i, what: 'dialog OK button', soft: true, wait: 220 });
       await ev(() => document.querySelectorAll('[data-rp-top]').forEach(e => e.removeAttribute('data-rp-top')));
       if (!ok) return 'nobutton';
     }
@@ -187,6 +189,8 @@ async function playRun(browser, job, outDir, idx) {
   // the message cards and dialogs that come with a turn: clicked away like a person does
   const drain = async (what) => {
     for (let n = 0; n < 60; n++) {
+      // (the Palm's start-up splash, tFRM 1100: a person taps its OK)
+      if (await ev(() => !!document.querySelector('.palmformhit .palmformclose[aria-label="OK"]') && document.documentElement.classList.contains('palmform'))) { await press('.palmformhit .palmformclose[aria-label="OK"]', { soft: true, what: 'the Palm splash OK', wait: 300 }); continue; }
       const card = await aim('.card:not(.end):not(.waiting):not(#routebar), #msg .mtext', { what: 'message card', soft: true });
       const ds = await dialogs();
       if (ds.length) {
@@ -230,7 +234,10 @@ async function playRun(browser, job, outDir, idx) {
     }
     await step('new-game', async () => {
       if (!await press('#tnew', { what: 'New game button' })) return;
-      const form = page.locator('form.newgame'); await form.waitFor({ state: 'attached', timeout: 6000 }); await sleep(250); await shot('new-game-form');
+      const form = page.locator('form.newgame'); await form.waitFor({ state: 'attached', timeout: 6000 }); await sleep(250);
+      // (the Palm's start-up splash, tFRM 1100, comes first: a person taps its OK, and Creation opens)
+      if (await ev(() => !!document.querySelector('.palmformhit .palmformclose[aria-label="OK"]'))) await press('.palmformhit .palmformclose[aria-label="OK"]', { soft: true, what: 'the Palm splash OK', wait: 400 });
+      await shot('new-game-form');
       const has = await ev((r) => !!document.querySelector(`form.newgame select[name=rules] option[value="${r}"]`), job.rules);
       if (!has) { fail(`the New game window has no ruleset "${job.rules}"`); return; }
       // (a person picks the ruleset from the list; a skin with its own New game window keeps this form as its model, hidden: set through it)
@@ -428,6 +435,15 @@ async function playRun(browser, job, outDir, idx) {
       // the clock, or the skin's own End Turn button (a person finds it on screen)
       let ok = false; for (const sel of ['button.clock', '.clock', '.ios-endt', '.ios-end']) { if (await press(sel, { soft: true, what: 'End Turn clock', wait: 100 })) { ok = true; break; } }
       if (!ok) ok = await press('button, [role=button]', { re: /^end\s*turn/i, soft: true, what: 'End Turn button', wait: 100 });
+      // a version with no End Turn on screen (1.0: File > End Turn; js/skins/mac10/ten.js endTurnShown): the menu command, as a person ends it
+      if (!ok && await menuBarOn()) {
+        const names = await ev(() => [...document.querySelectorAll('#menubar .mbtn')].map(b => b.textContent.trim()));
+        for (let m = 0; m < names.length && !ok; m++) {
+          if (!await press('#menubar .mbtn', { nth: m, what: 'menu ' + names[m], soft: true, wait: 200 })) continue;
+          ok = await press('#menubar .dropdown.open [role=menuitem]:not([disabled])', { re: /^end\s*turn\b(?!.*switch)/i, soft: true, what: 'End Turn menu item', wait: 100 });
+          if (!ok) await ev(() => document.body.click());
+        }
+      }
       if (!ok) { fail('no End Turn control found on screen'); return false; }
       // a question the program asks at End Turn, answered with its default button (the Mac 3.0.1 skins' play-alone alert, ALRT 3230: "Continue";
       // its other button, Wait, leaves the turn unended, so a person who wants to play presses Continue)
@@ -435,6 +451,8 @@ async function playRun(browser, job, outDir, idx) {
       // (the Windows 3.1 look's same question, ALERT 3230 in WINHO.EXE: "Continue" is the program's rightmost button, the leftmost, Wait, drawn as the default; docs/status-win31.md)
       await press('.w31alert button', { re: /^continue$/i, soft: true, what: 'End Turn question (Continue)', wait: 150 });
       for (let i = 0; i < 40; i++) { await sleep(150); if ((await G(() => HOAPI.G.turn)) !== t0) break; await drain('end turn'); }
+      // (the Palm skin's " Processing Turn…" box, held 2 seconds as the Palm holds it: a person waits for it to go)
+      await ev(() => new Promise(r => { const t = Date.now(), i = setInterval(() => { if (!document.documentElement.classList.contains('palmbusy') || Date.now() - t > 5000) { clearInterval(i); r(); } }, 100); }));
       await sleep(200); await drain(what || 'end turn');
       const t1 = await G(() => HOAPI.G.turn); if (t1 === t0 && !(await G(() => HOAPI.G.over))) { fail('End Turn did nothing (turn stays ' + t0 + ')'); return false; }
       return true;
@@ -463,11 +481,12 @@ async function playRun(browser, job, outDir, idx) {
       for (let k = 0; k < 3 && src && src.dot && ((await mapHit(src.x, src.y)) || await edge()) && await ev(() => !!document.querySelector('.dosbar')); k++) { await page.keyboard.press(ZOOM_OUT); await sleep(250); src = await dotSrc(); }
       if (!src) { fail('no way to pick up the fleet: no row in a fleet dialog and no fleet dot on the map'); await shot('no-fleet-handle'); return; }
       const sh = await mapHit(src.x, src.y); if (src.dot && sh) fail(`the fleet's dot at ${Math.round(src.x)},${Math.round(src.y)} is ${sh}`);
-      let tgt = null;
+      let tgt = null, close = false;
       // (a map window with every star in reach outside it or under another window, the Amiga's small one with Reports over its corner: a person zooms out, "-")
       for (let k = 0; k < 4 && !tgt; k++) {
-      if (k) { if (!src.dot || !await ev(() => !!document.querySelector('.dosbar, html.amiga #mapwrap'))) break; await page.keyboard.press(ZOOM_OUT); await sleep(300); src = await dotSrc(); if (!src) break; }
-      for (const id of cand) { const p = await starPoint(id); const m = await mapHit(p.x, p.y); const fd = await G(([x, y]) => { const e = document.querySelector('.ios-fd'); if (!e) return false; const r = e.getBoundingClientRect(); return x > r.left - 30 && x < r.right + 30 && y > r.top - 30 && y < r.bottom + 30; }, [p.x, p.y]); if (!m && !fd && Math.hypot(p.x - src.x, p.y - src.y) >= 30) { tgt = { id, ...p }; break; } } } // (a star under the fleet's own dot, a few pixels away, cannot be dragged to: the drag would not pass the click's slop; a person takes another star)
+      if (k && close && src.dot) { await page.mouse.move(src.x, src.y); for (let w = 0; w < 3; w++) { await page.mouse.wheel(0, -240); await sleep(120); } await sleep(250); src = await dotSrc(); if (!src) break; close = false; } // (stars in reach only a few pixels from the fleet, on a galaxy fitted to a phone: a person zooms in on it)
+      else if (k) { if (!src.dot || !await ev(() => !!document.querySelector('.dosbar, html.amiga #mapwrap'))) break; await page.keyboard.press(ZOOM_OUT); await sleep(300); src = await dotSrc(); if (!src) break; }
+      for (const id of cand) { const p = await starPoint(id); const m = await mapHit(p.x, p.y); const fd = await G(([x, y]) => { const e = document.querySelector('.ios-fd'); if (!e) return false; const r = e.getBoundingClientRect(); return x > r.left - 30 && x < r.right + 30 && y > r.top - 30 && y < r.bottom + 30; }, [p.x, p.y]); if (!m && !fd && Math.hypot(p.x - src.x, p.y - src.y) >= 30) { tgt = { id, ...p }; break; } if (!m && !fd) close = true; } } // (a star under the fleet's own dot, a few pixels away, cannot be dragged to: the drag would not pass the click's slop; a person takes another star)
       if (!tgt) { fail('every star in reach is off-screen or covered by the interface: ' + cand.slice(0, 4).join(',')); await shot('no-target'); return; }
       await shot('fleet-before-drag');
       await G(() => { window.__pe = []; const m = document.getElementById('map'); for (const t of ['pointerdown','pointermove','pointerup','pointercancel']) m.addEventListener(t, (e) => { if (window.__pe.length < 12 || t !== 'pointermove') window.__pe.push([t, e.pointerType, e.isTrusted, Math.round(e.offsetX), Math.round(e.offsetY)].join(' ')); }, true); });

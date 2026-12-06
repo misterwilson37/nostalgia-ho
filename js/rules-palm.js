@@ -74,7 +74,7 @@ function afterSetup(G) {
 // mark, the income off the net, the share to 0 by FUN_00033180, sounds 7002 /
 // 4000), but the star's name is compared whole, letter case aside
 // (FUN_0002a466), and with no one-in-three draw: "Kansas" always gets
-// "Dorothy, I guess that means we're not in Kansas anymore" (tSTL 6004.38,
+// "Dorothy, I guess that means we're not in Kansas anymore…" (tSTL 6004.37,
 // alert 2300) and is evacuated; "Hope" always asks "Dost thou truly wish to
 // abandon Hope? All is not yet lost..." (OK / Cancel); and a star named "Ship"
 // asks "Abandon Ship? Abandon Ship! All hands abandon ship! Women and children
@@ -88,7 +88,7 @@ const evacuateToggle = {
   marked: (G, sid) => !!G.stars[sid].abandon301,
   ask(G, p, sid) {
     const s = G.stars[sid], nm = String(E.ownName(G, s.name, 'stars')).toLowerCase(); // (its own name, in any language)
-    if (nm === 'kansas') return { text: 'Dorothy, I guess that means we’re not in Kansas anymore', notice: true };
+    if (nm === 'kansas') return { text: "Dorothy, I guess that means we're not in Kansas anymore…", notice: true }; // (tSTL 6004.37 as it is: the straight apostrophe, the ellipsis 0x85)
     if (nm === 'hope') return { text: 'Dost thou truly wish to abandon Hope? All is not yet lost...' };
     if (nm === 'ship') return { text: 'Abandon Ship? Abandon Ship! All hands abandon ship! Women and children first!' };
     if ((s.oInc || 0) > 0) return { text: `Do you really want to evacuate ${s.name}? It's a profitable colony!` };
@@ -144,7 +144,7 @@ function msgTextPalm(G, text) {
 // time in three, the Dorothy line; Hope, one time in three, asks; a profitable colony asks; no
 // "Ship" joke), then it is marked (GiveBarPercent to 0, the income off the net), as the menu's.
 // rs.messageEvacuate is that toggle; the skin puts the button on a message about your colony.
-const messageEvacuate = Object.assign({}, O.evacuateToggle, { words: ['Evacuate', 'Don’t Evacuate'] });
+const messageEvacuate = Object.assign({}, O.evacuateToggle, { words: ['Evacuate', "Don't Evacuate"] }); // (tSTL 1001.76-77: 1001.77's apostrophe straight, where the menu's 6001.20 has 0x92)
 
 // CONFIRMED (tSTL 6021, read by FUN_00027c4c for report 500; the End Turn,
 // FUN_000500d4, sends one each turn to a player whose hints preference is on,
@@ -286,6 +286,24 @@ function barLockedPalm(G, p, slot) {
 // (6003.10-11, LIKELY: the call's string number is lost in the decompile);
 // a colony "N People", "n of N People survived" (6003.15), "N People killed"
 // (6003.9). The window's title is "Review Battle at %s in %ld" (6003.12).
+// CONFIRMED (FUN_0004b30c, FUN_0004b70c): a fleet's words, the strip's and the turn's arrival reports' alike: the pile with the
+// greatest count x attack (designCost's att; the first on a tie), "%ld %s (%ld/%ld) %ss" (6003: "%s %s (%ld/%ld) %s" with tSTL 6001
+// item 1 "one" for one ship, "%s (%ld/%ld) %s" for none), " +%ld" for the rest of the fleet's ships, cut to 39. The reports
+// (FUN_00053702: 1021 lost through a wormhole, 1023 arrived, and the allies' 1025) pass the flag that makes a decoy design (+0x24 = 1)
+// tSTL 6001 item 2, "Decoy"; the strip doesn't, so there a decoy is its class, a Fighter. A fleet's own name (+0) is set only by the
+// player, which the remake's Palm has no way to do. (report: the reports' flag)
+function fleetWordsPalm(G, f, report) {
+  const ds = [];
+  for (const k in f.ships) { const n = f.ships[k]; if (!n) continue; const d = E.getDesign(G, f.owner, +k); if (d) ds.push([d, n]); }
+  if (!ds.length) return 'Empty Fleet';
+  const att = (d) => { try { return E.designCost(G, d).att || 0; } catch (e) { return 0; } };
+  let best = ds[0]; for (const e of ds) if (e[1] * att(e[0]) > best[1] * att(best[0])) best = e;
+  const [d, n] = best, total = ds.reduce((a, e) => a + e[1], 0);
+  const cls = d.type === 'decoy' ? (report ? 'Decoy' : 'Fighter') : (E.TYPES[d.type] || E.TYPES.fighter).name, ws = `(${d.W}/${d.S})`;
+  let s = n < 1 ? `${d.name} ${ws} ${cls}` : n === 1 ? `one ${d.name} ${ws} ${cls}` : `${n} ${d.name} ${ws} ${cls}s`;
+  if (ds.length > 1) s += ` +${total - n}`;
+  return s.slice(0, 39);
+}
 function shipDescPalm(d, n, mine) {
   const cls = d.type === 'decoy' && !mine ? 'Fighter' : (E.TYPES[d.type] || { name: '' }).name, ws = `(${d.W}/${d.S})`;
   return n < 1 ? `${cls} ${ws}` : n === 1 ? `1 ${cls} ${ws}` : `${n} ${cls} ${ws}`;
@@ -346,7 +364,7 @@ const rs = Object.assign(base, {
   // 3-pixel tick and a faint line); the budget and technology bars alike
   // (the same control, kind +0x28 2 or 1).
   barGrid: { n: 10, tick: 0, line: true, color: '#666666', tech: true },
-  barLocked: barLockedPalm, battlePanel: battlePanelPalm, battlePanelIn: battlePanelPalmIn,
+  barLocked: barLockedPalm, battlePanel: battlePanelPalm, battlePanelIn: battlePanelPalmIn, fleetWords: fleetWordsPalm,
 
   // CONFIRMED (FUN_0002c510, the CMiscUtilsPalm method +0x68 the report
   // formatter FUN_00027c4c calls): numbers in full with commas, however big,
@@ -395,15 +413,8 @@ const rs = Object.assign(base, {
   // "Based on IQ" after them), +0x2d the most years a turn (10, 20, 30 or 50: 0x39190-0x39202), +0x2e the highest IQ (FUN_000384e0,
   // FUN_0003825a), +0x30 how many galaxy shapes (Circle, Spiral, Cluster, Ring, then Grid, Random, Hex: 0x38ca2), +0x31 the Best
   // Buddies box (FUN_000390fa; "play against best-buddy computers"). The rank is 0-24 by the master points (data.js ranks).
-  rankLimits: (rank) => {
-    const R = [[4, 4, 4, 10, 100, 4, 0], [4, 4, 4, 10, 100, 5, 0], [4, 4, 4, 10, 125, 5, 0], [3, 4, 4, 10, 125, 5, 0], [3, 4, 4, 20, 125, 5, 0],
-      [3, 4, 5, 20, 125, 5, 0], [3, 4, 5, 20, 150, 5, 0], [2, 4, 5, 20, 150, 5, 0], [2, 5, 5, 20, 150, 5, 0], [2, 5, 5, 30, 150, 5, 0],
-      [2, 5, 5, 30, 175, 5, 0], [2, 5, 6, 30, 175, 5, 0], [2, 6, 6, 30, 175, 5, 0], [2, 6, 6, 30, 175, 6, 0], [2, 6, 6, 50, 175, 6, 0],
-      [2, 6, 6, 50, 200, 6, 0], [2, 7, 6, 50, 200, 6, 0], [1, 7, 6, 50, 200, 6, 0], [1, 7, 7, 50, 200, 6, 0], [1, 8, 7, 50, 200, 6, 0],
-      [1, 8, 7, 50, 200, 7, 0], [1, 8, 7, 50, 200, 7, 1], [1, 8, 7, 50, 200, 7, 1], [1, 8, 7, 50, 200, 7, 1], [1, 8, 7, 50, 200, 7, 1]];
-    const r = R[Math.max(0, Math.min(R.length - 1, rank | 0))];
-    return { lowStart: r[0], computers: r[1], cstarts: r[2], years: r[3], iq: r[4], shapes: r[5], buddies: !!r[6] };
-  },
+  // (the same table as 5.0.5's, value for value: js/rules-original.js rankLimits; Creation lists only what is allowed, not greyed)
+  rankLimits: O.rankLimits, rankGrey: false,
   // CONFIRMED (FUN_000371d6, Send Message; FUN_000754b6, its Send): unlike
   // 5.0.5 (js/rules-original.js chatLimit) the Palm game doesn't count a
   // human's messages: each Send adds one to the outbox (player +0x124, room
@@ -453,6 +464,10 @@ const rs = Object.assign(base, {
   // +0x210, 50 and 50 at first, FUN_0002b274; tFRM 1700 labels "Friendly" at
   // the first's left and "Dig in" at the second's right)
   autoPlayRange: { aggr: [0, 100], where: 'autoplay', digRight: true },
+  // past players (FUN_0002bf90, FUN_0002d4ce): at End Turn in 2000 every player's name not yet among the past players of that sex nor
+  // in tSTL 6280 / 6281 (letter case aside, FUN_0002a4b4) is kept in the Preferences (+0x2fc / +0x310), and a new game's computers
+  // draw from those first, then the lists (js/skins/classic/ui.js keepPastPlayers, opts.pastPlayers; computerIdentity505)
+  pastPlayers: true,
   // the Radical Research form (tFRM 3000): its title, the programs (tSTL 6260,
   // 5.0.5's names) beside their pictures (Tbmp 8010, 8011 picked), "Don't
   // Cancel Any Programs" and OK; no line of words above them

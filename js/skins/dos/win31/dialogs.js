@@ -124,7 +124,7 @@ W.licenceFirst = function (next) {
   const on = {
     100: (v, d) => { const b = d.get('1'); if (b) b.disabled = !String(v).trim(); },
     2: (_, d) => d.close(),
-    1: (_, d) => { const n = String(d.value(100) || '').trim(); if (!n) return; put('ho5.name', n); put('ho5.w31.org', String(d.value(101) || '').trim()); put('ho5.w31.warranty', String(ans)); d.close(); if (next) next(); },
+    1: (_, d) => { const n = String(d.value(100) || '').trim(), org = String(d.value(101) || '').trim(); if (!n) return; askNewName(n, () => { put('ho5.name', n); put('ho5.w31.org', org); put('ho5.w31.warranty', String(ans)); d.close(); if (next) next(); }); },
   };
   [200, 201, 202].forEach((id, i) => { on[id] = (_, d) => { ans = i; radios(d); }; });
   const dlg = W.open(14, {
@@ -208,7 +208,7 @@ W.newGame = function (f) {
     const dlg = W.build(25, {
       title: 'Spaceward Ho! Player Entry', label: 'Spaceward Ho! Player Entry', close: () => a.closeModal(),
       text: { '#5': 'Please Identify Yourself:', '#6': 'Player Password:', '#7': 'Player Name:', 100: '', 101: '', 2: 'Cancel', 1: 'OK', 102: 'Info...' },
-      on: { 100: (v, d) => { const b = d.get('1'); if (b) b.disabled = !String(v).trim(); }, 2: () => a.closeModal(), 1: (_, d) => { const v = String(d.value(100) || '').trim(); if (!v) return; if (nm) nm.value = v; put(register(v, String(d.value(101) || ''))); } },
+      on: { 100: (v, d) => { const b = d.get('1'); if (b) b.disabled = !String(v).trim(); }, 2: () => a.closeModal(), 1: (_, d) => { const v = String(d.value(100) || '').trim(), pw = String(d.value(101) || ''); if (!v) return; askNewName(v, () => { if (nm) nm.value = v; put(register(v, pw)); }); } },
     });
     const ok = dlg.get('1'), info = dlg.get('102'); if (ok) ok.disabled = true; if (info) info.disabled = true;
     [['100', 15], ['101', 8]].forEach(([k, n]) => { const e = dlg.get(k); if (e) e.maxLength = n; }); // (EM_LIMITTEXT: the name 15 letters, the password 8, 1108:214c-2175)
@@ -591,6 +591,12 @@ D.pollSpeed = function () {
     on: { 100: (n, d) => { v = n; const t = d.get('101'); if (t) t.textContent = String(n); }, 1: (_, d) => { P.poll = v; a.savePrefs(); d.close(); } },
   });
 };
+// a name that is not the stored one, for a player with points: Keep / Switch / Reset in the program's alert (three buttons, the first the default;
+// Escape cancels), js/skins/classic/ui.js renameChoice does the choosing
+function askNewName(name, go) {
+  const a = root.HOAPI; if (!a || !a.renameChoice) return go();
+  a.renameChoice(name, (words, labels, pick) => { if (!W.alert([words], labels.slice(0, 3).map((l, i) => ({ label: l, fn: () => pick(i) })), {})) pick(0); }, go);
+}
 // #4 ALERT_LLPIC, the program's alert box (the ALERT resources 3010-5090: their kind 1, FUN_1108_01fc; ALERTPICDLGPROC, read in the disassembly; captured, the
 // hyperspace alert win20-orig-vga16-fleets-hyper.png, the fuel alert win20-orig-vga16-alert-fuel.png, the two-button wait alert win20-orig-vga16-alert-wait.png): no caption; the words (static 100 at 14, 12, wrapped)
 // measured by DrawText (DT_CALCRECT | DT_WORDBREAK) and the window grown by what they need, centred on the screen (measured: 421 wide for the template's 410, 146

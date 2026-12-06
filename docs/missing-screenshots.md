@@ -34,6 +34,9 @@ the mark out, and move the row to its version's "captured" notes.
 | `palm-send-message` | Palm OS 5 1.0.4 (palm) | Send Message (tFRM 2600, FUN_00075266 / FUN_000754b6: To Whom, Say What) | Galaxy menu > Send Msg To… | Jake |
 | `palm-surrender` | Palm OS 5 1.0.4 (palm) | Surrender (tFRM 2700) | Galaxy menu > Surrender To… | Jake |
 | `palm-congratulation` | Palm OS 5 1.0.4 (palm) | Congratulation! (tFRM 2900: the new rank, what it unlocks, name a star) | Win a game that brings a new rank, then close Game Over | Jake |
+| `palm-armageddon` | Palm OS 5 1.0.4 (palm) | Armageddon (tFRM 3300: the words, the picture 9401 / 9402, On / Off, and its two alerts) | Galaxy menu > Armageddon…, then On and OK | Jake |
+| `palm-about` | Palm OS 5 1.0.4 (palm) | The splash and About (tFRM 1100: Tbmp 1007, the version, the © lines, OK) | Start the program, or Game menu > About Spaceward Ho!… | Jake |
+| `palm-processing-turn` | Palm OS 5 1.0.4 (palm) | The turn's busy box (" Processing Turn…", and " Calculating Turn…" under Auto Play: its place, frame and colours) | Tap E (End Turn) and catch the screen in the 2 seconds it shows; or run Auto Play | Jake |
 | `win31-organize-5-piles` | Windows 3.1 2.0 (dos, Windows look) | Organize Ships with a pile past the first column (read in ORGFLEETSDLGPROC 3 Dec 2026: twelve places, 4 a column, 135 apart) | Ships > Organize Ships... with five or more fleets of one type at a star | Claude |
 
 ## In the original, not built yet
@@ -66,8 +69,9 @@ The rule: what the original shows, the remake shows; a capture missing is no rea
   has changed; the remake keeps the game as it goes, so it has nothing to ask.
 - **Palm OS 5 1.0.4:** marked above: Send Message, Surrender, Congratulation!. Smaller parts no capture shows yet: the $ form's scroll
   bar (five or more colonies), the Creation form's Best Buddies box (rank 22 and up), Organize Fleets' Delayed Arrival ticked and its
-  lists past three piles, the zoom-3 map's nova and gone stars, an evacuating colony's red line, a fleet's route dashes past its fuel.
-  No display audit yet (docs/status-palm.md).
+  lists past three piles, the zoom-3 map's nova and gone stars, an evacuating colony's red line, a fleet's route dashes past its fuel,
+  Creation's menu (MBAR 1300), the battle's scroll arrows (four rows or more), another player's hat in List All. From the display
+  audit (docs/display/palm5.json, docs/status-palm.md 8), which found these last three.
 
 ## DOS 2.0 (DOSHO.EXE)
 

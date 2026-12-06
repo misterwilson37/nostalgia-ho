@@ -167,7 +167,7 @@ report cards are not shown on the Palm screen. The remake's messages are recogni
 report n = message 999 + n), so the buttons need the English text.
 Traced and done: button 2207 (FUN_0004070c) for message 1126 is Research only with a full hand (FUN_00041a6a: 4 of the 20 radical
 bits, player +0x1e0), else hidden; otherwise Go See when the message names a star (FUN_000290ea) or its number is one of FUN_000419e2's
-(1000-1002, 1011, 1036-1038, 1075, 1078, 1086-1099, 1113, 1126, 1159; one of those without a star does nothing here).
+(1000-1002, 1011, 1036-1038, 1075, 1078, 1086-1099, 1113, 1126, 1159; for one without a star see section 8, Go See).
 Traced and done: Go See (FUN_00040232) centres the star at the view's zoom, or at 12 with Enable Auto-Zoom (Preferences 3211, prefs
 +0x36d); the Palm keeps 80 messages (FUN_000479e8: with 80 in "ho-messages", the 10 oldest go before the next is added); a tap in
 (1, 1)-(141, 158) off a shown button presses 2207, Go See or Research (FUN_00040aee, CtlHitControl), and nothing when it is hidden.
@@ -372,8 +372,124 @@ maxPlayers), so it is always offered there; the remake's hot seat (its own) does
 Game +0x3e is the number of computers (players are kept humans first). Not drawn: the New Game Wizard (tFRM 4000): the code opens it only in demo mode (prefs +0x32d, its Register
 hidden), so, as the demo boxes, not drawn.
 
+### 8. The display audit (Dec 2026)
+
+Every routine of the program (1,041, decompiled/palm-5-1.0.4/index.tsv in the private sources) has a row in docs/display/palm5.json
+(`node tools/display-audit.js palm5`): those that call a Palm OS display trap, directly or through the routines they call
+(audit/palm-5/tools/disp5p.py), were read against the remake, segment by segment; the rest reach no display trap. None is open: built
+rows name their commits; six gaps stay, each with its reason (the Palm's system sounds; the start-up's busy lines; two readings for
+the device, the recentre at a form's close and the $ list's scroll at open). What
+it found and what was built:
+
+- **Alerts.** The program's questions and notes are Palm alerts (CMiscUtilsPalm: FUN_0002c474 / FUN_0002c4e0 Talt 2400, OK / Cancel;
+  FUN_0002c438 / FUN_0002c4b0 Talt 2300, OK; the words tSTL 6004 or the caller's). The page's confirm box and alert box are now those
+  (T.confirm, T.alertBox); a question with the page's own button words keeps the page's box. Alerts come one at a time (a queue).
+- **Armageddon** (tFRM 3300; FUN_00071acc, FUN_00071bc0, FUN_00071cd6; no capture: the i): the words (tSTL 1001.78), the picture
+  9401 / 9402 swapped at once by On / Off, Cancel, OK; on: Talt 2400 with 6004.3 (Cancel keeps it off); off: Talt 2300 with 6004.4.
+- **The splash and About** (tFRM 1100; FUN_0007a482, FUN_0007a7b2, FUN_0007a8ae; no capture: the i): Tbmp 1007, the version (tver
+  1000, "1.0.4") bold at (5, 100), the two © labels, OK; once a page load at the start (OK to the loaded game, or to Creation), and
+  from Game > About. A modal form with no title draws only its frame, 2 pixels outside its bounds (bareFrame). Not shown: the
+  "registered to" line (the Palm's registration name; the remake has none), Register (demo only), and " Loading saved game…" (the
+  remake loads at once).
+- **Surrender** (FUN_00075042, FUN_000750be): Cancel only closes; OK from no one to someone asks Talt 2400 (6004.1), from someone
+  to No One tells Talt 2300 (6004.2).
+- **Congratulation's** name already kept: Talt 2300 with 6004.9 (FUN_00075c40); the page's length check is gone (the field takes 11).
+- **Radical Research** plays no sound (FUN_00075ff0: form 3000's code plays none).
+- **The buttons and the year**: $ reads "€" with Money in € (FUN_000687e0: prefs +0x2e6); E reads "A", pushed, while Auto Play runs,
+  and a tap on it stops the run (FUN_0006876a, FUN_000682ae; the page's STOP is hidden); a year of five figures starts at y 84
+  (FUN_0006854a).
+- **Build Ships** (FUN_00042902 ... FUN_00044722): the two rules in the form's window (row 91); the stat rows from x 92; a fixed value at
+  the trigger's x + 18 (one figure) or + 13, grey for a Satellite's Range and a Biological's; Max (FUN_00043a7e) puts the five values at
+  their tops (the matching type or a new name, the count kept), shown in either view while one can still go up (FUN_00043c02); the
+  count within 0 and the most that can be paid, ◀ shown above 0 and ▶ below the most, both repeating while held with a growing step
+  (FUN_000425b6); a type marked to scrap struck through in the list (0x44c90); the S view at (1, 92), (20, 104), (1, 116), (1, 128) and
+  "rusty" bold at (1, 140); "(no cost)" for a Dev of 0; Build: the full assembly lines Talt 2300 (6004.15), 10 or more Scouts or
+  Tankers Talt 2400 (6004.35 / 36), then back to the Galaxy always; PageUp / PageDown move the list's selection (FUN_00042890).
+- **Rusty** (FUN_0005249e): more than 3 below in both Weapons and Shields (the map's outline ships too; it tested Weapons alone).
+- **$**: opens on Planets every time (FUN_00047e04); PageUp / PageDown scroll the colonies a page (FUN_0004a37c); on Tech, a tap on the
+  Radical row with all four programs held opens Radical Research (FUN_00049496). Not built: the list scrolled to the selected colony
+  at open (FUN_000489f2: max(0, row - page - 1), then clamped by two counts not yet named).
+- **Names**: the strip names a fleet by its pile of the most count x attack, cut to 39 (FUN_0004b30c); Organize's popups the same, with
+  "+" for more than one pile, cut to 17 (FUN_0004b4fc).
+- **Evacuate** (History's button, the menu): the questions Talt 2400 and Kansas Talt 2300 (T.alert, T.notice); the Kansas words as
+  tSTL 6004.37 (straight apostrophe, the ellipsis); the History button's "Don't Evacuate" with 1001.77's straight apostrophe.
+- **Out of the game** (FUN_00036c0e): a player who is out gets Talt 1200 from the Game, Galaxy and Ships commands (Build, Group,
+  Dismantle, Cancel Trip, Scrap Types, Review Battle, Evacuate, Dip, Give, Send, Surrender, Auto Play, Play One Turn, Armageddon) and
+  from the B and F buttons.
+- **The fleet commands' alerts**: no star picked Talt 1400; no fleet Talt 2000; Cancel Trip with no trip Talt 1900. Evacuate: no star
+  1400, another's star 1300.
+- **Review Battle**: the last battle at the star with the player in it; an ally's battle 6004.16, none 6004.8 (Talt 2300). History's
+  Battle Info with no record: 6004.8.
+- **A double tap on a star** opens Build only on the player's own colony; elsewhere it does nothing (T.starDbl).
+- **The strip** (FUN_0003ba76, FUN_0003c004): a fleet marked by Dismantle Current Fleet gets an inverted X, WinInvertLine corner to
+  corner of its dot's box, both ends kept (so one pixel past the box at the right-hand ends; the palette's XOR, so blue goes red and
+  the strip's lilac green at the corners). The ships strip's words: the characters that fit (trailing spaces dropped); cut, with a "+",
+  the tail from the "+" kept after the ellipsis ("…+3": the space goes), else the last that fits becomes the ellipsis. The satellites'
+  words are cut plain.
+- **The selected fleet's frame** (FUN_00013e00): satellites too, (x - 4, y - 1, n x 8 + 1, 9) from their markers' box.
+- **A route's distance** (FUN_0003cad2): at (mx + 5, my - 5) when dx x dy >= 0, else (mx - 5 - w, my - 5), the middle truncated. No
+  capture of a selected fleet's route with its figures yet: read from the code alone.
+- **Creation's name** (FUN_000393d6, from Create and Quit both): a name not the stored one, with master points, asks Talt 2400
+  "Changing the player's name will reset your rank. Are you sure?" (the string at 0x39566); Cancel puts the stored name back and
+  stays; OK clears the rank; the name kept to 15 characters. The remake asks instead (Jake, 3 Dec 2026: no points lost without
+  asking), in the alert's look with its own words and centred buttons: Keep (the points go with the new name), Switch (another
+  player: the points stay with the old name, "ho5.players", and a name played before gets its own back), Reset (as the Palm) or
+  Cancel (as the Palm's). Creation also draws alerts over itself now (it didn't, so the question was never seen), with the icon.
+- **Turkish letters the Palm's fonts lack** (Palm OS's Latin set is Windows' 1252): built from the font's own pieces (screen.js
+  trGlyph): ı is i without its dot, İ is Ï with one dot, ş / Ş take ç's / Ç's cedilla, ğ / Ğ a breve where š / Š have their caron (Ğ
+  squeezed a row as the font squeezes Š). Any other missing letter: its plain letter.
+- **Menu and Find from $ and H** (FUN_00068422): the Menu goes to the Galaxy form and opens its menu there; Find's OK goes to the Galaxy.
+- **The turn's busy box** (FUN_0002d7c4, FUN_0002d6ec, FUN_0002d758): centred, erased white, Palm OS's dialog frame (0x302) and bold
+  words in entry 20 (#330066): " Processing Turn…" at End Turn, held until 2 seconds from its start, then the History (Jump To History)
+  or the map. Under Auto Play " Calculating Turn…" stays up while the run goes (the Palm holds it 2 seconds a turn; the page's run goes
+  turn after turn). Marked i (`palm-processing-turn`): no capture of it. Not shown: " Creating game…" and " Loading saved game…"
+  (FUN_00015d18), there only while the device works; here that work takes no time.
+- **The History's picture** (FUN_00013250, the table FUN_000292f8 decoded whole): Tbmp 9000 + the report's entry at (6, 16), 0x21
+  for a report not in the table, none for 1012; 1033-1035 the star's planet by gravity against home (FUN_000144b4: 2101 + 0..6) at
+  (4, 20); 1037 the other side's hat (FUN_00014670: 2818 + hat, + 9 a woman; 0x19 with no one) at (4, 14); 1085 0x27 + the
+  technology; 1003-1007 the new level's figures in ledFont (Palm OS font 6, the ROM's NFNT 10003) at (4, 32), red (winMask then
+  winOverlay). The arguments are read back from the report's words (the remake keeps the words, not the numbers). Compared: 080's hat
+  and place, 082's newspaper, 036's professor.
+- **Past players** (FUN_0002bf90, FUN_0002d4ce): at End Turn in 2000 every player's name not yet among the past players of that sex
+  nor in tSTL 6280 / 6281 (letter case aside, FUN_0002a4b4) is kept ("ho5.past.palm" in this browser), and a new game's computers
+  draw from those first, then the lists (rs.pastPlayers, opts.pastPlayers, computerIdentity505).
+- **Zoom In / Out** (FUN_00035cca): one whole zoom at a time (3 -> 4, 5, 6; 6 -> 7 ... 12, and back), a frame each, then the view as
+  before. The in-between frames keep the map's centre: LIKELY (the map object's SetZoom is not read).
+- **Dragging a fleet** (FUN_0003cffa): the planned path's legs as 1-pixel lines, white, red when the path is out of reach (LIKELY the
+  meaning of +0x3a), each leg's distance labelled as the orders' are; with no star under the pen, a white line to the pen (LIKELY).
+  The page's yellow line and its "away · turns" label are gone on the Palm screen.
+- **Something interesting** (FUN_0002d68a): after a turn with report 1075, 1076, 1077, 1078, 1106, 1107 or 1129, Auto Play stops, and
+  with Jump To History off Talt 2600 (OK, Show: the History).
+- **Go See without a star** (FUN_00040232 on 2207 with record +0x14a = -1: FUN_00041604): the credits (1000-1002, 1159) open About;
+  1011 and 1036-1038 Battle Info; 1075 / 1078 Game Over lost / won (FUN_00071d66; 1078's FUN_00041348 gives the rank once a game, so
+  after the page has given it nothing more opens); the alliance news 1087-1098 Enemies and Allies (FUN_0007606e); 1086 and 1113 set the
+  device's screen depth (nothing here). 1099 has Talt 2300 with 6004.28, but its record is made with the star (0x567da, as 1011's at
+  0x21ff8), so LIKELY its Go See goes to the map first, as here.
+- **Build Ships' most** (FUN_0004435a): the least of money, metal and the colony's room left this turn (star +10 - +0xe: the page's
+  yardLeft), 0 for a type marked to scrap (+0xc); so the count, ▶ and the Cost / Reserves lines stop where building does.
+- **Give, Send, Surrender** (FUN_000370ac, FUN_000371d6, FUN_0003716a, FUN_00036b88): with three gifts given (player +0x1b0) Give gives
+  Talt 2300 with 6004.5; with no other player in (+0x36) all three give Talt 2300 with 6004.6 and nothing opens (Surrender too, where
+  the page opened it anyway).
+- **Creation's menu** (MBAR 1300, FUN_00039980): Game with About Spaceward Ho!… (back to Creation), Rank History… and Preferences…
+  (FUN_000399f6, FUN_00039a66, FUN_00039ad0). Preferences is the page's window: Creation's is parked, unseen, while it is up.
+- **The battle's arrows** (FUN_00031cca): 2103 / 2104, Tbmp 1171 / 1173 at the screen's (75, 20) / (75, 35), shown once the battle is
+  over with 4 rows or more, in views 0 and 1 (their pressed looks 1170 / 1172 are not drawn: a tap scrolls at once); PageUp / PageDown
+  scroll a row in any view (0x3db30, FUN_0003057a).
+- **Your colony's hat** (FUN_000145ac from FUN_00013580, on the map and in List All): 2901, + 4 a woman, + a step by the star's rating
+  (FUN_00033f00, the page's starRating, 0-20): above 15 none, 6-15 one, 2-5 two, 0-1 three, or two when the colony's +6 (+0x200 table;
+  LIKELY its income) is above 0. List All draws another player's hat at its box's (x - 1, y - 2), (3, y + 8) (FUN_0001360c); capture 098
+  shows only your own.
+- **The fleet's words in reports** 1021, 1023 and 1025's allies' list (FUN_00053702): the strip's (FUN_0004b30c, FUN_0004b70c:
+  "%s (%ld/%ld) %s", "%s %s (%ld/%ld) %s", "%ld %s (%ld/%ld) %ss", " +%ld" for the rest, cut to 39), with the reports' flag: a decoy
+  design (+0x24 = 1) reads tSTL 6001 item 2, "Decoy" (item 1 is "one"), where the strip writes its class. Built (js/rules-palm.js
+  fleetWordsPalm), and put in each language's order and class words (js/languages.js sayFleet).
+- **The screen's place** (a modern convenience): the scale leaves 4 Palm pixels below the screen as well as above, and the screen sits
+  midway in the room under the menu bar (Jake, 3 Dec 2026: the setup's buttons touched the window's bottom).
+
 ## Next
 
 Every Palm form of the menus is drawn now (7f), and every gap traced (Dec 2026). The four LIKELY readings left (the Tips' scroll step, the routes' fuel and turns-left fields, Organize's list-arrow taps, the
-battle's tick rate) are read now, in the program and the m505 ROM (Dec 2026). What is left: the display audit; and whether 5.0.5's own New Game window locks the same choices by rank
-(the Palm's are applied).
+battle's tick rate) are read now, in the program and the m505 ROM (Dec 2026). The display audit is done (section 8: no row open,
+six gaps with their reasons). What is left: the gaps' readings (the two for the device). 5.0.5's New Game window
+locks the same choices by rank (its table is the Palm's, value for value) and does so in the remake now, greyed with " (Need more
+MPs)"; the Palm, 5.0.5, iOS and Android share one master-point total (docs/original-findings.md 13).
