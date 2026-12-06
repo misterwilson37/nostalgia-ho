@@ -337,6 +337,11 @@ isn't supported (.12); 6000 / 6002 / 6001 for exploring a good / middling / bad 
 (`DetermineStarQuality` ≥ 15, 1–14, 0); the credits and battle results (.34–.36) are silent, and
 everything else plays the default sound. As DOS 2.0. The remake now follows this: no
 sound on battle reports, which carry `won: true / false` for auto play instead.
+Checked again 6 Dec 2026 against the remake: the mac12 skin takes DOS 2.0's table (the DOS skin's
+`messageLook`), which differs from 1.2's in two places. 1020 (a fleet lost in a wormhole, .21) is 2001
+in 1.2 and the default in 2.0: the mac12 skin now gives it 2001 (js/skins/mac12/ui.js `messageLook`).
+The default is the system beep in 1.2 (SysBeep, `rs.sysBeep`) and the click 1000 in 2.0; the 1.2 skin
+has no sound 1000, so the beep plays, as in 1.2. (Mac 2.0.1 drops 1020 to the beep, as its own table.)
 
 ## Names
 

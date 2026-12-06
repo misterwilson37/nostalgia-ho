@@ -5458,7 +5458,10 @@ window.HOMAC12 = {
   // black-and-white skins (HOTHEME.base is the DOS skin's; without it the reports showed 5.0.5's colour pictures, m9020 ...). 2.0.1's sounds below.
   messageLook(m, cur, ctx) {
     const B = window.HOTHEME && HOTHEME.base && HOTHEME.base.messageLook, look = B && ctx ? B.call(window.HOTHEME, m, cur, ctx) : null;
-    if (!V2 || !G() || H().rules(G()).id !== 'mac20') return look;
+    // (1.2's own PlayAnnounceSound @130f08 is DOS 2.0's table, which the DOS skin's messageLook gives, but for 1020, a fleet lost in a wormhole: 2001, the bad news,
+    // where 2.0 has the default; and its default is the system beep, not 2.0's click 1000, which this skin's sounds lack, so rs.sysBeep's beep plays: docs/12-findings.md)
+    if (!V2) return look && H().report20Kind && H().report20Kind(m.text) === 1020 ? Object.assign({}, look, { sound: 2001 }) : look;
+    if (!G() || H().rules(G()).id !== 'mac20') return look;
     const code = (H().report20Kind && H().report20Kind(m.text)) || 9999;
     const snd = [1002, 1003, 1004, 1005, 1006, 1010, 1028, 1032, 1054, 1057].includes(code) ? 2000 : [1009, 1055, 1056].includes(code) ? 2001 : code === 1011 ? 3002 : null;
     return { icon: look ? look.icon : cur.icon, sound: snd };
