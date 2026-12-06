@@ -38,7 +38,6 @@ the mark out, and move the row to its version's "captured" notes.
 | `palm-about` | Palm OS 5 1.0.4 (palm) | The splash and About (tFRM 1100: Tbmp 1007, the version, the © lines, OK) | Start the program, or Game menu > About Spaceward Ho!… | Jake |
 | `palm-processing-turn` | Palm OS 5 1.0.4 (palm) | The turn's busy box (" Processing Turn…", and " Calculating Turn…" under Auto Play: its place, frame and colours) | Tap E (End Turn) and catch the screen in the 2 seconds it shows; or run Auto Play | Jake |
 | `win31-organize-5-piles` | Windows 3.1 2.0 (dos, Windows look) | Organize Ships with a pile past the first column (read in ORGFLEETSDLGPROC 3 Dec 2026: twelve places, 4 a column, 135 apart) | Ships > Organize Ships... with five or more fleets of one type at a star | Claude |
-| `dos-organize-5-piles` | DOS 2.0.1 (dos) | Organize Ships with a pile past the first column (read in FUN_b000_d170 6 Dec 2026: twelve places, 4 a column, 136 apart) | Ships > Organize Ships... with five or more fleets of one type at a star | Claude (DOSBox) |
 
 ## In the original, not built yet
 
@@ -83,7 +82,8 @@ Taken 23 Nov by Claude in DOSBox (no longer missing): the licence window (`v20do
 choices set (`-newgalaxy-set`), **Player Entry** (`-playerentry`, `-playerentry-name`) and **New Player Registration**
 (`-registration`), two of the four open audit gaps, the first End Turn's "play alone or wait" question (`-alert-playalone`), and
 **seven battles while fought** (`battles/`, 140 frames: won and lost, one to four groups a side, the loser's picture). Taken 6 Dec by Claude: **Show Skills with Dumb
-computers** (`v20dos-orig-skills-dumb.png`: the computer reads Novice, as built; the window's words and list frame corrected from it).
+computers** (`v20dos-orig-skills-dumb.png`: the computer reads Novice, as built; the window's words and list frame corrected from it). And **Organize Ships with five piles**
+(`v20dos-orig-organize-5piles.png`, Divide All on five satellites: the fifth pile atop the second column, 136 to the right, as read; its "i" taken out).
 
 | Screen | Why it matters | Who |
 |---|---|---|
@@ -92,7 +92,7 @@ computers** (`v20dos-orig-skills-dumb.png`: the computer reads Novice, as built;
 | Bolts of Weapons 6 and over | Colours past 5 follow the hue rule, not a capture | Claude (a longer game) |
 | **Skip** pressed in the middle of a battle | What Skip does on DOS is not known | Claude |
 | **Won game** box, **Name a Star**, **lost game** box | Built from the Windows boxes and the Mac's | Jake (a win), Claude (a loss) |
-| Alerts other than the fuel one: "abandon them?" (Let 'em Die), Revert to Saved, Force Turn Update | The box's height, picture and buttons follow the fuel alert | Claude |
+| Alerts other than the fuel one: Revert to Saved, Force Turn Update (dimmed in a one-player game) | The box's height, picture and buttons follow the fuel alert. **"abandon them?" taken 6 Dec 2026** (`v20dos-orig-alert-abandon.png`): matches but for the D's underline, added | Claude |
 | A click on a row of the Reports window (FUN_b000_7742, 78d9: read 3 Dec 2026; it is not the bubble's step) | Built from the code: the row inverted for 5 ticks, then its star selected | Done; a capture would only confirm it |
 | Report **sounds** by kind (a recording, not a picture) | The jump table read in full 3 Dec 2026 (FUN_b000_80e1) and built; the default is the click (1000) | Done; a recording would only confirm it |
 | The map: page click on a scroll bar, a dragged thumb, the smallest zoom's stars | Taken from Mac 1.2 | Claude |
@@ -105,7 +105,6 @@ computers** (`v20dos-orig-skills-dumb.png`: the computer reads Novice, as built;
 | **Event alert without a picture** (template 5, ALERT_NOPIC) | Not built; no capture shows one | Claude or Jake: any game with event messages on |
 | Alert template 2 (ALERTBOX) | Seen: it is Print Map's alert (shot 67), opened by FUN_1008_043f | Done |
 | The **Printing** box (template 27) and **Page Setup** | The emulator's printer setup never showed the box | Jake, if his setup can print; low value (the remake prints nothing) |
-| Organize Ships with **more than four piles** | Read in the code 3 Dec 2026 (twelve places, 4 a column); a capture would confirm it | Claude |
 | The unbuilt part of a build bar in **256 colours** | A pattern bitmap not seen | Claude (S3 driver) |
 | The **system menu** (the box at a window's top left) | Built 27 Nov from shots 6, 56 and 58 (frame.js sysMenu) | Done |
 

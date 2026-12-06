@@ -338,8 +338,9 @@ window.HOTHEME = {
   },
   alert(kind, text, yes) {
     if (!frameOn()) return false;
-    // (End Turn with colonies left short: the program's box 5060, its words and its buttons Cancel and Let 'em Die, captured (Jake's image0056, 0087))
-    if (kind === 'underfunded' && !winOn()) return !!alertDos([tx('Warning! You are not spending enough money to support some of your colonies.  Do you really want to abandon them?')], [{ label: tx('Cancel') }, { label: tx('Let ’em Die'), fn: yes }]);
+    // (End Turn with colonies left short: the program's box 5060, its words and its buttons Cancel and Let 'em Die, captured (Jake's image0056, 0087; DOSBox 6 Dec 2026,
+    // v20dos-orig-alert-abandon.png: the D underlined, the label "Let 'em ~Die" in the program; the English only, as no other build's label is known)
+    if (kind === 'underfunded' && !winOn()) return !!alertDos([tx('Warning! You are not spending enough money to support some of your colonies.  Do you really want to abandon them?')], [{ label: tx('Cancel') }, { label: tx('Let ’em Die'), hot: tx('Let ’em Die') === 'Let ’em Die' ? 8 : -1, fn: yes }]);
     // (the Windows program's the same box, its words and Cancel, Let 'em Die with a straight quote: Jake's win20-jake-vga16-shot0025.png, 0029)
     if (kind === 'underfunded') return !!alertDos([tx('Warning! You are not spending enough money to support some of your colonies.  Do you really want to abandon them?')], [{ label: tx('Cancel') }, { label: tx('Let ’em Die').replace(/’/g, "'"), def: true, fn: yes }]);
     return !!alertDos([typeof text === 'string' ? text : (text.textContent || '')], winOn() ? [{ label: 'OK', def: true, fn: yes }, { label: 'Cancel' }] : [{ label: 'Cancel' }, { label: 'OK', fn: yes }]); // (DOS: Cancel first, as in its captured questions)
@@ -1812,7 +1813,7 @@ function alertDos(paras, btns, o) {
   const R = cols - 4, gap = Math.floor((R - L0 - n * bw) / (n + 1));
   // (the thick border: on the first button, the one the program gives the focus: Cancel in its questions, a lone OK (images 0165, 0190, the fuel alert; the
   // hyperspace alert, opened over the fleet list, left the focus there, image 0159))
-  btns.forEach((b, i) => d.append(dButton(b.label, 8 + 8 * (L0 + gap * (i + 1) + bw * i), by, 8 * bw + 8, 28, () => { done(); if (b.fn) b.fn(); }, { hot: b.hot != null ? b.hot : /^Revert$/.test(b.label) ? 0 : -1, def: i === 0 }))); // (an underlined letter only where the program's label has one: Revert; " OK ", " Cancel " and Let 'em Die none)
+  btns.forEach((b, i) => d.append(dButton(b.label, 8 + 8 * (L0 + gap * (i + 1) + bw * i), by, 8 * bw + 8, 28, () => { done(); if (b.fn) b.fn(); }, { hot: b.hot != null ? b.hot : /^Revert$/.test(b.label) ? 0 : -1, def: i === 0 }))); // (an underlined letter only where the program's label has one: Revert, Let 'em Die (D), Wait, Continue; " OK " and " Cancel " none)
   const cb = [...d.querySelectorAll('.dd-btn')].find(x => /cancel/i.test(x.textContent)) || [...d.querySelectorAll('.dd-btn')].pop(); if (cb) cb.setAttribute('data-esc-close', '1');
   const bs = d.querySelectorAll('.dd-btn');
   const yi = btns.findIndex(b => b.fn), ni = btns.findIndex(b => !b.fn);
@@ -2119,7 +2120,7 @@ function gameInfoDos() {
 // one ship there, or the whole pile with Shift (key flag 4); a press on an empty place or outside them plays the click, a release outside them does nothing
 // (case 0x2e). Group All (b000:d584) puts all in place 0; Divide All (d5b9) gives places 0-10 each max(1, total / 12) while ships are left and place 11 the rest;
 // OK (d644) gives the fleets the places' counts in order, ends the emptied ones and makes new fleets for the rest. Captured with two piles
-// (v20dos-orig-organize.png); a pile past the first column is read, not captured: the "i" (dos-organize-5-piles). THE REMAKE'S: a tap on a pile and a tap on
+// (v20dos-orig-organize.png); five piles, the fifth atop the second column, captured 6 Dec 2026 (v20dos-orig-organize-5piles.png). THE REMAKE'S: a tap on a pile and a tap on
 // another place does what the drag does (touch); the picked pile's dotted outline (the program draws the picture with its selected flag, FUN_1000_3f25, not read).
 function organizeDos(sid) {
   const a = window.HOAPI, H = window.HO, g = a.G, f0 = (a.curFleet && a.curFleet()) || g.fleets.find(f => f.owner === a.ME && f.star === sid && f.to == null && !f.sat);
@@ -2139,7 +2140,6 @@ function organizeDos(sid) {
       const pl = a.el('div', { class: 'dd-pile' + (sel && sel.pile === i ? ' sel' : ''), role: 'option', translate: 'no' }); dAt(pl, 136 * Math.floor(i / 4), 45 * (i % 4), 136, 40);
       const n = a.el('span', { class: 'n' }, String(p.n)); dAt(n, 1, 13, 16, 14); /* (Chicago 12, its ink ending 13 in and 23 down, as captured) */ const pic = shipPicEl(d, 40); dAt(pic, 16, 0, null, 40);
       pl.append(n, pic); area.append(pl); });
-    if (dlg && piles.slice(0, 12).some((p, i) => p.n && i > 3) && a.markInferred) a.markInferred(dlg.closest('.win') || dlg, 'dos-organize-5-piles');
   }
   let down = null;
   area.addEventListener('pointerdown', (e) => { e.preventDefault(); const i = at(e); down = i; if (sel && sel.pile !== i) return; if (i >= 0 && piles[i].n) { sel = { pile: i, all: e.shiftKey }; show(); } else if (!sel) click(); });
