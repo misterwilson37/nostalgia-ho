@@ -602,6 +602,8 @@ battles), read in 3.0.1's code:
 
 The questions 3.0.1's code doesn't settle, and the remake's own choices, are in
 `docs/open-questions.md` ("Mac 3.0.1").
+What is left for the skin is `docs/status-301.md`, "What is left". This file was checked against the code on 7 Dec 2026:
+every "built" item below is in `js/rules-301.js`; the one change that day was the galaxy's angles (Galaxy, "Angles").
 
 ## Built later (October 2026)
 

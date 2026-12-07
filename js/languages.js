@@ -85,7 +85,7 @@ const REPORTS20 = [
   ['You are not supporting %s enough. The people have revolted and now belong to %s.', 684],
   ['Warning: you are terraforming %s, a planet that will never become profitable.', 685],
   ['You have completely terraformed %s.', 686],
-  // the remake words 2.0's scrapped fleet as 5.0.5's "dismantled" (engine.js report 19); its scrapped ship type is 2.0's own (rules-dos scrapTypeReport)
+  // 2.0 writes its own "scrapped" (rules-dos scrapMarked20 and scrapTypeReport); 5.0.5's "dismantled" (engine.js report 19, 21) takes the same German line
   ['Your fleet of %s at %s has been dismantled for %s metal.', 688],
   ['Your fleet of %s at %s has been scrapped for %s metal.', 688],
   ['Your “%s” ship type has been dismantled. %d of this type scrapped for %s metal.', 689],
