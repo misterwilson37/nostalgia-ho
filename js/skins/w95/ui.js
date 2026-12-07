@@ -143,7 +143,11 @@ window.HOTHEME = {
     else if (d.type === 'scout' && d.W === 1 && d.S === 1) parts = [im(2762)];
     else parts = [im(2600 + clamp(d.R + d.V - 8, 0, 23)), d.type === 'colony' ? im(2750) : d.type === 'tanker' ? im(2758) : im(2699 + clamp(d.S - 1, 0, 25)), im(2850 + clamp(d.W - 1, 0, 29))];
     if (parts.some(x => !x || !x.width)) return null;
-    const w = parts.reduce((a, x) => a + x.width, 0), h = Math.max(...parts.map(x => x.height));
+    // CONFIRMED (7 Dec 2026): the Dreadnought (7260) and the eye ship (2762) are 128-pixel bitmaps whose last 8 columns are white;
+    // FUN_00419e79 draws them into the three parts' 120-pixel rectangle and FUN_0041a72c BitBlts the smaller of the two widths,
+    // so the white never shows (the Biological's rectangle is 127 wide, its bitmap 123). Until then the skin drew all 128.
+    const clip = parts.length === 1 && (d.type === 'dread' || (d.type === 'scout' && d.W === 1 && d.S === 1)) ? 120 : Infinity;
+    const w = Math.min(clip, parts.reduce((a, x) => a + x.width, 0)), h = Math.max(...parts.map(x => x.height));
     const c = document.createElement('canvas'); c.width = w; c.height = h;
     const x = c.getContext('2d'); let at = 0;
     for (const pt of parts) { x.drawImage(pt, at, (h - pt.height) / 2); at += pt.width; }

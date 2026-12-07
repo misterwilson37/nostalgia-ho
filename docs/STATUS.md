@@ -93,8 +93,11 @@ code on 7 Dec unless it says otherwise.
   showed the alliance picture; they now match whole words, as the dos skin did (`docs/mac12-fill/HANDOFF.md`).
 - **Chat under 5.0.5's rules** shows 5.0.5's colour chat picture (`m9024`) in the dos, amiga, mac2 and mac2c skins
   (`docs/mac12-fill/HANDOFF.md`). Not changed.
-- **The w95 skin's own Dreadnought** has a white strip down its right edge (`docs/forward-fill/HANDOFF.md`). Not rechecked.
-- **The `part3_*` satellite crops** start a pixel lower than the game's rectangles (`docs/sprite-names/HANDOFF.md`). Not rechecked.
+- ~~**The w95 skin's own Dreadnought** has a white strip down its right edge~~ (`docs/forward-fill/HANDOFF.md`). **Fixed 7 Dec:**
+  the Dreadnought (7260) and the eye ship (2762) are 128-pixel bitmaps with 8 white columns, which 4.0.5 never shows: it draws
+  them into a 120-pixel rectangle and BitBlts the smaller width (`FUN_00419e79`, `FUN_0041a72c`); the skin now does the same.
+- **The `part3_*` satellite crops** start a pixel lower than the game's rectangles (`docs/sprite-names/HANDOFF.md`). Checked 7 Dec:
+  no code draws them by name (they are only listed in `assets/manifest.json`), so nothing in the game shows the stray row. Not changed.
 - **4.0.5's planet-window globes and landscapes** (w95 `b6100`-`b6130`, `b1300`-`b1305`; Mac `p6100`-`p6130`, `p6001`-`p6005`) are
   used by no skin, not even 4.0.5's own; the piles, the slider and the ice-cap masks are. UI work, not started
   (`docs/backward/README.md`, "Suggestions").
