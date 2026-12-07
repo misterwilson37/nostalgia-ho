@@ -708,6 +708,7 @@ const sy = (y) => UI.view.oy + y * UI.view.s;
 function planetPx() { return T.planetPx ? T.planetPx(UI.view.s) : Math.max(18, Math.min(52, UI.view.s * 0.9)); }
 function starAt(px, py) {
   if (T.mapClickOff && T.mapClickOff()) return null; // (T.mapClickOff(): the map takes no clicks now; Mac 3.0.1's 2000 view)
+  if (T.starAt) { const k = T.starAt(px, py); if (k !== undefined) return k; } // (T.starAt(px, py): a skin's own pick, a star's id or null; undefined: this one)
   const r = planetPx() * 0.6;
   let best = null, bd = 1e9;
   for (const s of G.stars) { const d = Math.hypot(sx(s.x) - px, sy(s.y) - py); if (d < r && d < bd) { bd = d; best = s.id; } }
@@ -848,10 +849,17 @@ function draw0() {
   // over a star, and for a finger over empty space nothing: iosFleetPath)
   const iosPath = T.fleetPath === 'ios' && UI.drag && UI.drag.fleet != null && UI.drag.moved && (UI.hover != null || UI.drag.touch);
   if (iosPath) iosFleetPath(G.fleets.find(f => f.id === UI.drag.fleet), UI.hover);
+  else if (UI.drag && UI.drag.from != null && UI.drag.moved && T.dragRoute) {
+    // (a drag from a star with no fleet of yours to move, T.starDrag: the line to the star under the pointer, grey, with its distance)
+    const a = G.stars[UI.drag.from], tgt = UI.hover != null ? UI.hover : UI.drag.last;
+    const inReach = tgt != null && tgt !== UI.drag.from;
+    T.dragRoute(cx, { x1: sx(a.x), y1: sy(a.y), x2: inReach ? sx(G.stars[tgt].x) : UI.drag.x, y2: inReach ? sy(G.stars[tgt].y) : UI.drag.y, ok: false, turns: null, dist: inReach ? Math.round(HO.starDist(G, UI.drag.from, tgt)) : null, round: false, star: inReach, legs: null });
+  }
   else if (UI.drag && UI.drag.fleet != null && UI.drag.moved) {
     const f = G.fleets.find(f => f.id === UI.drag.fleet);
     const a = G.stars[f.star];
-    const tgt = UI.hover;
+    // (T.dragKeep(): over empty space the line stays on the last star the pointer was over, as 3.0.1's and 4.0.5's FollowPathDrag keep it)
+    const tgt = UI.hover != null ? UI.hover : T.dragKeep && T.dragKeep() ? UI.drag.last : null;
     let x2 = UI.drag.x, y2 = UI.drag.y;
     let ok = true, round = false;
     if (tgt != null && tgt !== f.star) {
@@ -1138,6 +1146,15 @@ function onDown(e, slop) {
     return;
   }
   if (dot) { UI.selFleet = dot.f; const f = G.fleets.find(f => f.id === dot.f); if (f && f.star != null) UI.sel = f.star; renderPanel(); draw(); return; }
+  // (T.cmdDrag(e): a skin's own drag of the selected star's fleet from a ⌘-click on another star, { fleet } or null; T.starDrag(s): a press on a
+  // star picks it and starts a drag from it: { fleet, sel }, the fleet to move (null: a line only) and the fleet to select; false: not this way)
+  const cd = !G.over && T.cmdDrag ? T.cmdDrag(e, starAt(px, py)) : null;
+  if (cd) { UI.drag = { fleet: cd.fleet, x: px, y: py, sx: px, sy: py, moved: true, t: performance.now(), cmd: true, last: starAt(px, py) }; UI.hover = starAt(px, py); draw(); return; }
+  const s0 = !G.over && T.starDrag ? starAt(px, py) : null, sd = s0 != null ? T.starDrag(s0) : false;
+  if (sd) {
+    UI.drag = sd.fleet != null ? { fleet: sd.fleet, x: px, y: py, sx: px, sy: py, moved: false, t: performance.now() } : { from: s0, x: px, y: py, sx: px, sy: py, moved: false, t: performance.now() };
+    UI.sel = s0; UI.selFleet = sd.sel; renderPanel(); draw(); return;
+  }
   UI.drag = { pan: true, x: px, y: py, sx: px, sy: py, ox: UI.view.ox, oy: UI.view.oy, moved: false };
 }
 function onMove(e) {
@@ -1149,7 +1166,8 @@ function onMove(e) {
   d.x = px; d.y = py;
   if (d.pan) { if (d.moved) { UI.view.ox = d.ox + (px - d.sx); UI.view.oy = d.oy + (py - d.sy); draw(); } return; }
   const h = starAt(px, py);
-  if (h !== UI.hover) { UI.hover = h; dragTick(d.fleet, h); }
+  if (h != null) d.last = h;
+  if (h !== UI.hover) { UI.hover = h; if (d.fleet != null) dragTick(d.fleet, h); }
   draw();
 }
 // rs.dragTick (iOS 1.2.5 and later, Android; -[FleetMovementMenu updateFleetPath:] 0x1000c90d0): each
@@ -1168,9 +1186,12 @@ function onUp(e) {
     else if (T.syncView) draw(); // (a skin that scrolls in whole cells settles the view now)
     return;
   }
+  if (d.from != null) { UI.hover = null; draw(); return; } // (the line from a star with no fleet to move: let go, nothing)
   const f = G.fleets.find(f => f.id === d.fleet);
   if (!f) return;
   const tgt = starAt(px, py);
+  // (T.dropFleet(f, star, { moved, ms, cmd }): a skin's own ending of the drag, true when done)
+  if (T.dropFleet && T.dropFleet(f, tgt, { moved: d.moved, ms: performance.now() - d.t, cmd: !!d.cmd })) { UI.hover = null; draw(); renderPanel(); save(); return; }
   if (!d.moved) {
     if (performance.now() - d.t > 700 && f.dest != null) { HO.cancelMove(G, f); Sound.play(4000); }
     draw(); renderPanel(); return;

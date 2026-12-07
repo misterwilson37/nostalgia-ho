@@ -2758,12 +2758,15 @@ function armAsk405(text, yes, labels) {
 // a turn, 100 turns across (the same program as the Windows 4.0.5's Graph History: js/skins/w95/screen.js graphDialog, whose reading of
 // the record this follows). The icons (247, 4, 294, 456): ten cells of 45, ICON 3110, 3162, 3117, 4011, 4017, 3100-3104, black behind
 // a chosen one, their names under them (Geneva 9); their colours' lines under the row (295, 4, 302, 456); a click flips one (the
-// preferences' +0x7e, kept in this browser). Colours: Income #996633, Metal #dd0000, Ship Money #330099 (shot 018); the others as the
-// Windows program's table. Ship Power: the history's hx.pw (engine recordHistory with rs.shipPower; turns recorded before it have none).
+// preferences' +0x7e, kept in this browser). Colours: the program's own table (SetupMiscStructures @1a0cba fills -$272a(a5), 6 bytes a
+// series, R G B: Income 9090 7171 3a3a, Metal dddd 0808 0606, Ship Money 4646 0000 a5a5, Ship Power 1f1f b7b7 1414, Population 5656 2c2c
+// 0505, Range 7ffe 0 0, Speed ffff 6464 0202, Weapons 0 0 d4d4, Shields 4040 4040 4040; Mini is never set, black), drawn with RGBForeColor
+// on the 8-bit screen (css8): #996633, #dd0000 and #330099 as Jake's shot 018 shows them. Ship Power: the history's hx.pw (engine recordHistory with rs.shipPower; turns recorded before it have none).
 const GRAPH405 = {
   pics: [3110, 3162, 3117, 4011, 4017, 3100, 3101, 3102, 3103, 3104],
   names: ['Net Income', 'Metal', 'Ship Money', 'Ship Power', 'Population', 'Range', 'Speed', 'Weapons', 'Shields', 'Mini'],
-  colors: ['#996633', '#dd0000', '#330099', '#1fb814', '#562c05', '#800000', '#ff6402', '#0000d5', '#404040', '#000000'],
+  rgb: [[0x9090, 0x7171, 0x3a3a], [0xdddd, 0x0808, 0x0606], [0x4646, 0, 0xa5a5], [0x1f1f, 0xb7b7, 0x1414], [0x5656, 0x2c2c, 0x0505], [0x7ffe, 0, 0], [0xffff, 0x6464, 0x0202], [0, 0, 0xd4d4], [0x4040, 0x4040, 0x4040], [0, 0, 0]],
+  get colors() { return this.rgb.map(c => css8(c)); },
   fmt: ['$%s', '%sM', '$%s', '%sP', '%s'], start: [100000, 50000, 100000, 10000, 1000000],
   get mask() { try { const v = localStorage.getItem('ho5.mac4.graph'); return v == null ? 7 : +v || 0; } catch (e) { return 7; } },
   set mask(v) { try { localStorage.setItem('ho5.mac4.graph', String(v)); } catch (e) {} },
@@ -2792,25 +2795,34 @@ function graph405() {
   });
   const lines = el('canvas', { width: 452 * K, height: 7 * K, 'aria-hidden': 'true', style: at20([295, 4, 302, 456]) });
   const kfmt = (n) => nice(n);
+  // (black and white, DRAWGHBARGRAPH @102f46 and DRAWGRAPHBARS @102c40 on a screen of under 4 bits: no grey ground, frame, shadow or
+  // colours; the legends black and each series' pen (2 x 2) black in QuickDraw's black, dkGray, gray or ltGray by its number mod 4, copied
+  // (the 0 bits white), the patterns aligned to the window: the graph at (4, 20) in it, the swatches at (4, 295))
+  const bw = !COL301(), PATS = [[255, 255, 255, 255, 255, 255, 255, 255], DKGRAY, GRAY, LTGRAY];
+  const penOf = (c2, i, ox, oy) => { if (!bw) return GRAPH405.colors[i];
+    const t = document.createElement('canvas'); t.width = t.height = 8; const c = t.getContext('2d'); c.fillStyle = '#fff'; c.fillRect(0, 0, 8, 8); c.fillStyle = '#000';
+    PATS[i % 4].forEach((r, v) => { for (let h = 0; h < 8; h++) if (r & (0x80 >> h)) c.fillRect(h, v, 1, 1); });
+    const pt = c2.createPattern(t, 'repeat'); pt.setTransform(new DOMMatrix([1, 0, 0, 1, -ox, -oy])); return pt; };
   function paint() {
     const m = GRAPH405.mask;
     icons.forEach((c, i) => { const on = !!(m & (1 << i)); c.style.background = on ? '#000' : '#fff'; c.style.color = on ? '#fff' : '#000'; c.setAttribute('aria-pressed', on ? 'true' : 'false'); });
-    const y = lines.getContext('2d'); y.setTransform(K, 0, 0, K, 0, 0); y.clearRect(0, 0, 452, 7); GRAPH405.colors.forEach((col, i) => { y.fillStyle = col; y.fillRect(45 * i + 4, 2, 37, 2); });
+    const y = lines.getContext('2d'); y.setTransform(K, 0, 0, K, 0, 0); y.clearRect(0, 0, 452, 7); GRAPH405.colors.forEach((col, i) => { y.fillStyle = penOf(y, i, 4, 295 % 8); y.fillRect(45 * i + 4, 2, 37, 2); });
     const x = cv.getContext('2d'); x.setTransform(K, 0, 0, K, 0, 0); x.clearRect(0, 0, W, Hh);
     const L = 80, T0 = 0, R = W, B = Hh;
-    x.fillStyle = '#cccccc'; x.fillRect(L, T0, R - L, B - T0); x.fillStyle = '#000'; x.fillRect(L, T0, R - L, 2); x.fillRect(L, B - 2, R - L, 2); x.fillRect(L, T0, 2, B - T0); x.fillRect(R - 2, T0, 2, B - T0);
+    if (!bw) { x.fillStyle = '#cccccc'; x.fillRect(L, T0, R - L, B - T0); x.fillStyle = '#000'; x.fillRect(L, T0, R - L, 2); x.fillRect(L, B - 2, R - L, 2); x.fillRect(L, T0, 2, B - T0); x.fillRect(R - 2, T0, 2, B - T0); }
+    x.fillStyle = '#000';
     const d0 = Math.round(B - Hh / 6), cH = d0 - T0 - 13, col = Math.trunc((R - L) / 100);
     x.fillRect(L, d0, R - L, 2); x.fillRect(L - 3, T0 + 13, 4, 1);
     x.font = G9; x.textBaseline = 'alphabetic';
     let ink = '#000';
-    if (sr) for (let e = 0; e < 5; e++) if (m & (1 << e)) { ink = GRAPH405.colors[e]; x.fillStyle = ink; x.textAlign = 'right'; x.fillText(GRAPH405.fmt[e].replace('%s', kfmt(sr.max[e])), L - 4, T0 + 9 + e * 10); }
+    if (sr) for (let e = 0; e < 5; e++) if (m & (1 << e)) { ink = bw ? '#000' : GRAPH405.colors[e]; x.fillStyle = ink; x.textAlign = 'right'; x.fillText(GRAPH405.fmt[e].replace('%s', kfmt(sr.max[e])), L - 4, T0 + 9 + e * 10); }
     if (sr) {
       let step = Math.trunc((sr.end - sr.first) / 4); if (step < 101) step = 100; step -= step % 10;
       x.textAlign = 'center';
       for (let yr = sr.first; yr <= sr.end; yr += step) { const px = R - 20 - (Math.trunc((sr.end - yr) / 10) + 1) * col; x.fillStyle = '#000'; x.fillRect(px, d0 - 2, 1, 5); x.fillText(String(yr), px, d0 + 14); }
       for (let i = 0; i < 10; i++) {
         if (!(m & (1 << i))) continue;
-        for (const [pen, dy] of [['#fff', 1], [GRAPH405.colors[i], 0]]) {
+        for (const [pen, dy] of bw ? [[penOf(x, i, 4, 20), 0]] : [['#fff', 1], [GRAPH405.colors[i], 0]]) {
           x.strokeStyle = pen; x.lineWidth = 2; x.beginPath(); let on = false;
           for (const [b, v] of sr.pts[i]) { if (!(v > 0)) continue; const px = R - (sr.n + 1 - b) * col - 19, py = d0 - Math.trunc(v * cH / 127) + dy; if (!on) { x.moveTo(px, py); on = true; } else x.lineTo(px, py); }
           x.stroke();
@@ -4161,9 +4173,10 @@ function rgb2hsv([r, g, b]) { const R = r / 65535, Gc = g / 65535, B = b / 65535
 function hsv2rgb([h, s, v]) { const H = (h & 0xffff) / 65536 * 6, S = s / 65535, V = v / 65535, i = Math.floor(H), f = H - i, p = V * (1 - S), q = V * (1 - S * f), t = V * (1 - S * (1 - f));
   const [R, Gc, B] = [[V, t, p], [q, V, p], [p, V, t], [p, q, V], [t, p, V], [V, p, q]][i % 6]; return [R, Gc, B].map(x => Math.round(x * 65535)); }
 // GetHPercBarAmt @d0a30: a share's length on the 77-pixel log bar (InitHLogBarAmts: pixel x worth trunc(10 (e^(2.302 + x / 32.11) - 10)), the
-// last 1,000): the first pixel whose worth passes it, less one
+// last 1,000): the first pixel from 1 worth more than it, less one; 77 when none is (4.0.5's @50a40 the same, its table built by
+// InitHLogBarAmts @50924 with the same 10, 2.302 and 32.11)
 const HLOG = Array.from({ length: 78 }, (_, x) => x === 77 ? 1000 : Math.trunc(10 * (Math.exp(2.302 + x / 32.11) - 10)));
-const hPercBar = (pm) => { for (let x = 0; x < 78; x++) if (HLOG[x] >= pm) return Math.max(0, x - 1); return 77; };
+const hPercBar = (pm) => { for (let x = 1; x < 78; x++) if (pm < HLOG[x]) return x - 1; return 77; };
 // The players and the budget, the panel's rows 166 to 330 (the map window's foot):
 //   DrawIconRect @155d9e: the players' rect (0..67 x 167..330), 18 pixels a row; each player on the row of its place in the order (the
 //     header's +0x2f4 bytes, which are also its face: CreateGalaxy numbers them, DoGameSolidificationStuff shuffles them; before 2010 only
@@ -4363,8 +4376,9 @@ function lowBox301(B) {
   const L = BL, x0 = L + 45, sc = a.budgetScale(), log = sc.id === 'log';
   x.font = G9;
   const pc100 = S1[10] || '100%';
-  if (V4) { // (4.0.5's heading: "100%" ending at the rect's left + 128, with its shadow, and the ticks; no Sort, no "0%", no scale's name: shot 008)
-    q.text(pc100, 0, Y(178), G9, Object.assign({ right: L + 128 }, SH)); q.hline(x0 - 1, 215, Y(181));
+  if (V4) { // (4.0.5's heading, DrawHBarControl @50a80-50b24: "100%" ending at the left + 123, base line top + 12, over its white shadow one
+    // right and one down, and the ticks; no Sort, no "0%", no scale's name: shot 008)
+    q.text(pc100, 0, Y(178), G9, Object.assign({ right: L + 123 }, SH)); q.hline(x0 - 1, 215, Y(181));
   } else {
     const sw = q.width('Sort');
     x.strokeStyle = '#000'; x.lineWidth = 1; x.beginPath(); x.roundRect(x0 - sw - 7 + 0.5, Y(169) + 0.5, (x0 - 2) - (x0 - sw - 7) - 1, 10, 3); x.stroke();
@@ -5465,6 +5479,67 @@ function drawStar301(cx, i) {
 // is (its star, or between the two stars by the turns left, +0x12, of the trip's turns, the distance (+0x10) over the speed rounded up) to the
 // destination star's middle: greenColor for colony ships, cyanColor for the others (0000 8000 11B0 and 0241 AB54 EAFF; black on a 1-bit screen,
 // where they don't show on the black map).
+// ---------- FollowPathDrag (3.0.1 @15118e, 4.0.5 @110dca) ----------
+// ClickInGalaxyMap @1501e0 (4.0.5 @110310): a press on a star (PickStar) selects it and calls FollowPathDrag with it, which moves the star's
+// selected fleet (the star's +0x2c) while the button is down; with none of yours there, or a satellite, the line is drawn all the same (no fleet:
+// DeterminePath finds no way, a grey line with its distance) and letting go does nothing. 4.0.5 also has a ⌘-click on a star: FollowPathDrag
+// with the selected star and flag 0, so the selected star's fleet is sent to the star clicked. While the button is down: PickStar under the
+// pointer each time round; a new star gets DeterminePath and the line (MapLine); over empty space the line stays on the last star. Near the
+// pane's edges (within a cell, the setup's zoom +0x26) the map scrolls while its bar can move: 2 cells at zoom 17, else 3 (4.0.5: 4, else 6).
+// Let go: over empty space nothing; on the fleet's own star a press shorter than 16 ticks does nothing (not after a ⌘-click in 4.0.5), a
+// longer one clears the orders, sound 4000 (orders or none); at another star with no way there ALRT 3330 the first time (not for a
+// satellite), no sound; else a fleet marked for scrapping gets StandardAlert 22 (4.0.5: 18), no orders, sound 4000, and any other its path
+// (GiveFleetPath), sound 4001, and then an empty colony ship sent to a star not yours StandardAlert 15 (4.0.5: 11, and only for a one-leg
+// path), unless it leaves a colony of yours being abandoned (slot +0xf, 4.0.5 +0x11). (4.0.5's turn-ended branch, GiveTurnEndedWarning, is
+// for a network game whose turn has been ended; the remake has none.)
+const DRAG301 = () => own() && !!G() && ['301', 'mac405'].includes(H().rules(G()).id);
+// PickStar @15039c (4.0.5 @1104ba): the first star, in the galaxy's order, whose cell is within one of the pointer's (a 3 x 3 cell square),
+// skipping a star gone supernova (+0x5c, 4.0.5 +0x72, 111 or more: not drawn either, drawStar301)
+function pick301(px, py) {
+  const g = G(), v = mapView(); if (!g || !v) return null;
+  const z = v.s / 2, h = Math.floor((px - v.ox + z / 2) / z), w = Math.floor((py - v.oy + z / 2) / z);
+  for (const s of g.stars) if (Math.abs(Math.round(s.x * 2) - h) <= 1 && Math.abs(Math.round(s.y * 2) - w) <= 1 && !(s.nova >= 210 && s.nova < g.year)) return s.id;
+  return null;
+}
+function fleetAt301(sid) { // the star's selected fleet: the fleet pane's
+  const a = A(), here = a.fleetOrder(G().fleets.filter(x => x.owner === a.ME && x.star === sid && x.to == null));
+  return here.find(x => x.id === a.UI.selFleet) || here[0] || null;
+}
+function starDrag301(sid) {
+  const f = fleetAt301(sid); setTimeout(dragOn301);
+  return f && !f.sat ? { fleet: f.id, sel: f.id } : { fleet: null, sel: f ? f.id : null };
+}
+function cmdDrag405(e, sid) {
+  if (!V4 || !e.metaKey || sid == null) return null;
+  const a = A(), from = a.UI.sel; if (from == null) return null;
+  const f = fleetAt301(from); if (!f || f.sat) return null; setTimeout(dragOn301); return { fleet: f.id };
+}
+// the edges: each time round the loop (the program's loop runs as fast as the machine; the remake's runs once a tick, 60 a second: inferred)
+let EDGE301 = null;
+function edge301() {
+  const a = A(), d = a && a.UI.drag, v = mapView();
+  if (!d || !(d.fleet != null || d.from != null) || !DRAG301() || !v) { clearInterval(EDGE301); EDGE301 = null; return; }
+  const [w, h] = mapSize(), z = v.s / 2, step = (V4 ? 2 : 1) * (z === 17 ? 2 : 3);
+  const dh = d.x < z ? -step : d.x > w - z ? step : 0, dv = d.y < z ? -step : d.y > h - z ? step : 0;
+  let moved = false;
+  if (dh && MB.h) moved = scrollBy12(MB.h, dh) || moved;
+  if (dv && MB.v) moved = scrollBy12(MB.v, dv) || moved;
+  if (moved) { const k = pick301(d.x, d.y); if (k != null) d.last = k; a.UI.hover = k; a.draw(); }
+}
+function dragOn301() { if (!EDGE301 && DRAG301()) EDGE301 = setInterval(edge301, 1000 / 60); }
+function drop301(f, tgt, o) {
+  const a = A(), g = G(), RS = H().rules(g), ME = a.ME;
+  if (tgt == null) return true;
+  if (tgt === f.star) { if (o.ms < 16000 / 60 && !o.cmd) return true; H().cancelMove(g, f); a.Sound.play(4000); return true; }
+  const way = H().canReach(g, f, tgt) ? [tgt] : RS.route ? RS.route(g, Object.assign({}, f), tgt) : null;
+  if (!way || !way.length) { if (!FUEL301 && !f.sat) { FUEL301 = true; alert301(3330); } return true; }
+  if (f.scrap301 && !RS.scrapMarkedMoves) { std301((V4 ? STR405(6180)[17] : STR301(4001)[21]) || 'Sorry, but you have that fleet marked for the scrap heap. It’s not going anywhere!'); H().cancelMove(g, f); a.Sound.play(4000); return true; }
+  const from = g.stars[f.star];
+  H().orderMove(g, f, tgt); a.Sound.play(4001);
+  if (H().fleetDesigns(g, f).some(d => d.type === 'colony') && !(f.colonists > 0) && g.stars[tgt].owner !== ME && (!V4 || way.length === 1) && !(from.owner === ME && from.abandon301))
+    std301((V4 ? STR405(6180)[10] : STR301(4001)[14]) || 'There are no colonists aboard that colony ship. To refill it, you must either wait one turn or abandon the colony.');
+  return true;
+}
 function fleetPaths301(cx, i) {
   if (A().Prefs && A().Prefs.fleetPaths === false) return; // (the Preferences' Show Fleets Paths: DrawGalaxyMap and DrawOneStar ask 'Stup' +0x5c, 4.0.5 +0x6c)
   const g = i.G, col = COL301(), u = i.view.s / 2;
@@ -5679,7 +5754,12 @@ if (V3) {
     // only after it; your home drawn in the middle is not a button either)
     mapClickOff: () => own() && !!G() && in2000(G()),
     afterMsg: (box, info) => { if (own()) afterMsg301(box, info); },
-    dragRoute: (cx, d) => (own() ? dragLine301(cx, d) : false),
+    dragRoute: (cx, d) => { if (!own()) return false; dragOn301(); return dragLine301(cx, d); },
+    starAt: (px, py) => (DRAG301() ? pick301(px, py) : undefined),
+    dragKeep: () => DRAG301(),
+    starDrag: (sid) => (DRAG301() ? starDrag301(sid) : false),
+    cmdDrag: (e, sid) => (DRAG301() ? cmdDrag405(e, sid) : null),
+    dropFleet: (f, tgt, o) => (DRAG301() ? drop301(f, tgt, o) : false),
     mapUnder: (cx, i) => { if (own()) mapUnder301(cx, i); },
     drawStar: (cx, i) => (own() ? drawStar301(cx, i) : false),
     // your selected fleet is picked up from its star, as FollowPathDrag does (an unseen handle over the star's icon); no markers are drawn
@@ -5692,7 +5772,8 @@ if (V3) {
     menuName: (name) => menuName12(name),
     // (a Mac menu's key equivalent is ⌘ and the key, as the MENU resources and every capture have it; the DOS skin under this one writes "[N]")
     keyName: (k) => '⌘' + k,
-    markerAt(f, i) { if (!own() || !i.mine) return null; const a = A(), here = a.fleetOrder(a.G.fleets.filter(x => x.owner === a.ME && x.star === i.s.id && x.to == null)), cur = here.find(x => x.id === a.UI.selFleet) || here[0]; if (!cur || f.id !== cur.id) return null; const u = i.view.s / 2, d = u >= 17 ? 32 * Math.max(1, u / 17) : u < 7 ? u + 4 : 16; return { x: i.x - d / 2, y: i.y - d / 2, w: d, hidden: true }; },
+    // (3.0.1's and 4.0.5's own rules: no handle, a press on the star itself, starDrag above)
+    markerAt(f, i) { if (!own() || !i.mine || DRAG301()) return null; const a = A(), here = a.fleetOrder(a.G.fleets.filter(x => x.owner === a.ME && x.star === i.s.id && x.to == null)), cur = here.find(x => x.id === a.UI.selFleet) || here[0]; if (!cur || f.id !== cur.id) return null; const u = i.view.s / 2, d = u >= 17 ? 32 * Math.max(1, u / 17) : u < 7 ? u + 4 : 16; return { x: i.x - d / 2, y: i.y - d / 2, w: d, hidden: true }; },
   };
   document.addEventListener('keydown', keyEquiv);
   return;
