@@ -1538,6 +1538,7 @@ const fit20 = (holder, box) => {
   new ResizeObserver(go).observe(host); go();
 };
 const txt20 = (t, r) => raw('span', t, { class: 'dt20', style: at20(r) });
+const pre20 = (t, r) => { const s = txt20(t, r); s.style.whiteSpace = 'pre-wrap'; return s; }; // (a DITL text whose spaces count: DITL 6060's "•", 0xCA and a space, drawn as two spaces, the remake's Chicago having no 0xCA of its own)
 // A List Manager list's scroll bar (3.0.1, 4.0.5: 16 wide inside the list's frame at its right; System 7.5's colour bar in a colour skin,
 // shot 016, the plain one in black and white): r = [top, left, bottom, right] in the window, the list's place in it; arrows a row, the grey a page
 function listBar20(listEl, r, rowH) {
@@ -1889,6 +1890,15 @@ function yearsPerTurn301(sel, done) {
 // - Scrap All marks the type to be scrapped (Don't Scrap unmarks it) and takes back this visit's orders of it; - and Scrap are dimmed
 //   as SetButtonStates has them.
 // - OK builds every type's count at once (BuildAShip a ship: 3.0.1 builds when OK is pressed); Cancel builds nothing (a type made stays).
+// DrawShipPicture @1346ea's size 30 (the Organize Fleets piles, DrawOneOrgFleet; the type list's rows, LDEF 1002 handed DrawShipPicture):
+// in colour the picture is drawn on black off screen, then InvertRect in hilite mode (BitClr of HiliteMode) swaps the background colour,
+// white, with the highlight colour; in black and white it is drawn notSrcCopy (MYBITSPROC's mode 4) on white. Jake's shots 065 and 069
+// show the ground white: black and white swapped. A picked row or pile is inverted again (the List Manager's hilite, InvertRect), so black.
+function swapBW30(cv) {
+  const x = cv.getContext('2d'), im = x.getImageData(0, 0, cv.width, cv.height), d = im.data;
+  for (let i = 0; i < d.length; i += 4) { const r = d[i], g = d[i + 1], b = d[i + 2]; if (r === 0 && g === 0 && b === 0) d[i] = d[i + 1] = d[i + 2] = 255; else if (r === 255 && g === 255 && b === 255) d[i] = d[i + 1] = d[i + 2] = 0; }
+  x.putImageData(im, 0, 0);
+}
 let BUILD301 = null; // (the setup's +0x72: the type last shown)
 function build301(sid) {
   const a = A(), el = a.el, g = G(), p = a.me(), rs = H().rules(g), star = g.stars[sid], S4 = STR301(4000), S41 = STR301(4001);
@@ -1913,7 +1923,7 @@ function build301(sid) {
     list.textContent = '';
     for (const d of live().slice().reverse()) {
       const n = counts[d.id] || 0, row = el('div', { class: 'tr301' + (sel && d.id === sel.id ? ' sel' : '') + (d.scrap301 ? ' scrap' : ''), role: 'option', onclick: () => pick(d) });
-      const cv = el('canvas', { width: 120, height: 40, style: 'display:block;margin:0 auto;width:120px;height:40px' }); drawPic(cv, d);
+      const cv = el('canvas', { width: 120, height: 40, style: 'display:block;margin:0 auto;width:120px;height:40px' }); drawPic(cv, d); if (!(sel && d.id === sel.id)) swapBW30(cv);
       row.append(cv, raw('div', n > 0 ? descN(d, n) : desc0(d), { class: 'tl301' }));
       list.append(row);
     }
@@ -1987,7 +1997,7 @@ function build301(sid) {
     a.closeModal(); a.save(); a.renderPanel(); a.draw();
   };
   const L = (t, r) => txt20(t, r);
-  const box = dlog20(492, 285, el('div', { style: at20([4, 4, 218, 141]) + ';border:1px solid #000;box-sizing:border-box' }), list,
+  const box = dlog20(492, 285, el('div', { style: at20([4, 4, 218, 141]) + ';border:1px solid #000;box-sizing:border-box' }), list, listBar20(list, [4, 125, 218, 141], 53), // (InitShipTypesList @131e9a: item 8 inset 1, the bar's 15 off the right; cells 53 high)
     L('Ship Money:', [4, 144, 20, 234]), tx('money', [4, 236, 20, 337]), mBar, L('Metal:', [4, 347, 20, 393]), tx('metal', [4, 396, 20, 492]), tBar,
     big, L('# To Build:', [56, 352, 72, 427]), numIn, plus, minus,
     L('Name:', [88, 144, 104, 200]), nameIn, L('Class:', [114, 144, 130, 200]), clsSel,
@@ -2994,7 +3004,7 @@ function abandon301(sid) {
 }
 
 // DLOG 6060 "Organize Fleets" (OrganizeFleets @133d14, DrawOneOrgFleet @13459a, DRAWORGFLEETS @134532; 427 x 283, DITL 6060: the heading
-// (0, 13), the two lines (18, 16) and (35, 16), the piles (56, 12, 236, 417), Next Type (249, 27), Group All (249, 107), Divide All (249, 187),
+// (0, 13), the two lines (18, 16) and (35, 16) ("•", 0xCA and a space before each: pre20), the piles (56, 12, 236, 417), Next Type (249, 27), Group All (249, 107), Divide All (249, 187),
 // Cancel (249, 264), OK (249, 340, default)). The fleets of the selected fleet's design at the selected star, in the order of the fleet records,
 // one a pile (from the twelfth on, all in the last); twelve piles in three columns of four, a pile 135 x 45 (col = pile / 4, row = pile mod 4),
 // its ship count (condensed past 99) at its left and the small ship picture (120 x 40) 15 in, the pile being dragged inverted. A drag from a
@@ -3023,7 +3033,7 @@ function organize301(sid) {
     piles.forEach((n, k) => {
       const c = el('div', { class: 'pile301' + (k === drag ? ' sel' : ''), 'data-pile': k, style: `position:absolute;left:${Math.floor(k / 4) * 135}px;top:${(k % 4) * 45}px;width:135px;height:40px` });
       if (n > 0) {
-        if (pic) { const cv = el('canvas', { width: 120, height: 40, style: 'position:absolute;left:15px;top:0;width:120px;height:40px' }); cv.getContext('2d').drawImage(pic, 0, 0, 120, 40); c.append(cv); }
+        if (pic) { const cv = el('canvas', { width: 120, height: 40, style: 'position:absolute;left:15px;top:0;width:120px;height:40px' }), q = cv.getContext('2d'); q.fillStyle = '#000'; q.fillRect(0, 0, 120, 40); q.drawImage(pic, 0, 0, 120, 40); if (k !== drag) swapBW30(cv); c.append(cv); }
         c.append(raw('span', a.fmt ? a.fmt(n) : String(n), { class: 'n301' + (n > 99 ? ' cond' : ''), style: 'position:absolute;left:0;top:22px' }));
       }
       area.append(c);
@@ -3063,7 +3073,7 @@ function organize301(sid) {
   // (4.0.5's DLOG 6060: 487 x 284, the piles from 36, Next Type, Group All, Divide All, Split All, Cancel, OK along 248)
   const B = V4 ? { w: 487, h: 284, next: [248, 16, 268, 88], group: [248, 108, 268, 174], divide: [248, 184, 268, 250], split: [248, 260, 268, 326], cancel: [248, 340, 268, 405], ok: [248, 416, 268, 474] }
     : { w: 427, h: 283, next: [249, 27, 269, 92], group: [249, 107, 269, 172], divide: [249, 187, 269, 252], cancel: [249, 264, 269, 329], ok: [249, 340, 269, 412] };
-  a.modal('', dlog20(B.w, B.h, el('button', { type: 'button', class: 'ok20 def20', style: at20(B.ok) + ';min-width:0;padding:0', onclick: () => { apply(); a.closeModal(); } }, raw('span', 'OK')), /* (first: the window's focus) */ txt20('To Organize Fleets:', [0, 13, 16, 142]), txt20('• Click and drag fleets into desired number of piles', [18, 16, 35, 363]), txt20('• Shift-Click selects an entire pile', [35, 16, 51, 362]), area,
+  a.modal('', dlog20(B.w, B.h, el('button', { type: 'button', class: 'ok20 def20', style: at20(B.ok) + ';min-width:0;padding:0', onclick: () => { apply(); a.closeModal(); } }, raw('span', 'OK')), /* (first: the window's focus) */ txt20('To Organize Fleets:', [0, 13, 16, 142]), pre20('•  Click and drag fleets into desired number of piles', [18, 16, 35, 363]), pre20('•  Shift-Click selects an entire pile', [35, 16, 51, 362]), area,
     ok20('Next Type', B.next, next), ok20('Group All', B.group, group), ok20('Divide All', B.divide, divide), B.split ? ok20('Split All', B.split, split) : null, ok20('Cancel', B.cancel, () => a.closeModal())),
     { cls: 'mac12 dl20w', label: 'Organize Fleets' });
   return true;
@@ -4012,6 +4022,31 @@ function planetBox301() {
 //     in black and white).
 //   ClickInFleetRect @150f3c: a click on a row of your fleets selects it.
 const FLT301 = { top: 0 };
+// The drag bar's place (ClickInDragBar @150de2, 4.0.5 @110a10; GrowMapWin @1523fc, 4.0.5 @120306): 'Stup' +0x70 (4.0.5's +0x80), P, is the
+// fleet rect's foot, 129 at first; the drag bar is P + 1 to P + 4, the money pane P + 4 to P + 38, the players and budget below it. A drag on the
+// bar (DragGrayRgn, the bar's outline in grey, up and down only, the pointer held to 129 .. the window's foot less 100 and to the bar's width;
+// let go outside that, nothing) sets P to the old one plus the move, held to those, then down to 129 + 10 k: k more rows of fleets. GrowMapWin sets
+// it back to 129 when less than 85 would be left under it (the foot less 15). Kept with the Preferences, as 'Stup' is.
+let FOOT301 = 331;
+const DRAGKEY = () => (V4 ? 'dragBar405' : 'dragBar301');
+const paneP301 = () => { const v = A().Prefs[DRAGKEY()], P = typeof v === 'number' && v >= 129 && (v - 129) % 10 === 0 ? v : 129; return (FOOT301 - 15) - P < 85 ? 129 : P; };
+function dragBar301(ev, cv, P, Y0) {
+  const a = A(), r = cv.getBoundingClientRect(), k = r.height / (parseFloat(cv.dataset.h) || 65); // (screen pixels a window pixel)
+  const lo = 129, hi = FOOT301 - 100, top = (v) => r.top + (v - Y0) * k;
+  const ghost = a.el('div', { 'aria-hidden': 'true', style: `position:fixed;left:${r.left}px;width:${r.width}px;top:${top(P + 1)}px;height:${3 * k}px;box-sizing:border-box;border:${Math.max(1, k)}px solid transparent;border-image:repeating-conic-gradient(#000 0 25%, #fff 0 50%) 1 / ${Math.max(1, k)}px / 0 round;mix-blend-mode:difference;pointer-events:none;z-index:50` });
+  document.body.append(ghost);
+  const vOf = (e) => (e.clientY - r.top) / k + Y0, v0 = vOf(ev);
+  const inside = (e) => { const v = vOf(e); return e.clientX >= r.left && e.clientX < r.right && v >= lo && v <= hi; };
+  const dv = (e) => Math.round(Math.max(lo, Math.min(hi, vOf(e))) - v0);
+  const move = (e) => { ghost.style.top = top(P + 1 + dv(e)) + 'px'; };
+  const up = (e) => {
+    window.removeEventListener('pointermove', move); window.removeEventListener('pointerup', up); window.removeEventListener('pointercancel', up); ghost.remove();
+    if (e.type !== 'pointerup' || !inside(e)) return;
+    const n = Math.max(lo, Math.min(hi, P + dv(e))), P2 = 129 + 10 * Math.trunc((n - 129) / 10);
+    if (P2 !== P) { a.Prefs[DRAGKEY()] = P2; a.savePrefs(); a.renderPanel(); }
+  };
+  window.addEventListener('pointermove', move); window.addEventListener('pointerup', up); window.addEventListener('pointercancel', up);
+}
 const GRAY = [0xaa, 0x55, 0xaa, 0x55, 0xaa, 0x55, 0xaa, 0x55];
 const orPat = (x, rows, colour) => { const t = document.createElement('canvas'); t.width = t.height = 8; const c = t.getContext('2d'); c.fillStyle = colour; rows.forEach((r, v) => { for (let h = 0; h < 8; h++) if (r & (0x80 >> h)) c.fillRect(h, v, 1, 1); }); return x.createPattern(t, 'repeat'); };
 // (4.0.5's STR# 6170 has 3.0.1's STR# 4000 lines at four places less: "There are no fleets at this planet." 6170.7 = 4000.11 ... "Scrap: %s"
@@ -4046,11 +4081,12 @@ function fleetBox301() {
   // (4.0.5 draws every line of the pane twice, white one pixel down and right, then black, on its grey (DrawSelectedFleetInfo @114c12,
   // DrawOneFleet @1148d6), in the Mac's Geneva 9)
   const T4 = V4 ? { shadow: '#fff' } : null, F9 = V4 ? G9M : G9, BG = col ? (V4 ? '#ccc' : RGB301.grey) : '#fff';
-  const Y0 = 68, q = qdCanvas(226, 65, 'Fleets'), x = q.x, Y = (v) => v - Y0;
+  const P = paneP301(), D = P - 129, NR = 4 + D / 10; // (the drag bar's place: NR rows of fleets)
+  const Y0 = 68, q = qdCanvas(226, 65 + D, 'Fleets'), x = q.x, Y = (v) => v - Y0;
   const here = s ? a.fleetOrder(g.fleets.filter(f => f.star === s.id && f.to == null && f.owner === a.ME)) : [];
   const others = s && (s.owner === a.ME || here.length) ? g.fleets.filter(f => f.star === s.id && f.to == null && f.owner !== a.ME && !f.newThisTurn) : [];
   const total = here.length + others.length;
-  FLT301.top = Math.max(0, Math.min(FLT301.top, total - 4));
+  FLT301.top = Math.max(0, Math.min(FLT301.top, total - NR));
   // RecalcFleetsAtNewStar (3.0.1 @15078c, 4.0.5 @110644, the same start): the selected fleet is dropped when it isn't at the star, and the
   // first of yours there becomes the selected one (Jake's 4.0.5 shots 008, 027, 065: the star's first fleet highlighted)
   // (the patch's firstShip, Jake 20 Nov 2026: a ship that can move first, Scout, Fighter, Dreadnought, Tanker, Colony Ship, then the rest,
@@ -4067,11 +4103,11 @@ function fleetBox301() {
     t(L[1][0], 4, Y(86)); t(L[1][1], 71, Y(86)); t(L[1][2], 126, Y(86));
   }
   // DrawFleetRect: the list
-  q.rect(0, Y(90), 214, Y(130), BG);
+  q.rect(0, Y(90), 214, Y(130 + D), BG);
   const rows = [];
   here.forEach((f) => rows.push({ f }));
   others.forEach((f) => rows.push({ f, other: true }));
-  rows.slice(FLT301.top, FLT301.top + 4).forEach((r, i) => {
+  rows.slice(FLT301.top, FLT301.top + NR).forEach((r, i) => {
     const top = Y(90 + 10 * i), f = r.f, selRow = !r.other && sel && f.id === sel.id;
     x.save(); x.beginPath(); x.rect(0, top, 214, 10); x.clip();
     q.rect(0, top, 214, top + 10, selRow ? '#000' : BG);
@@ -4084,23 +4120,26 @@ function fleetBox301() {
     x.restore();
   });
   if (!total) q.text(S[10] || 'There are no fleets at this planet.', 3, Y(99), F9, T4);
-  q.hline(0, 227, Y(89)); q.vline(225, 0, 65);
-  q.rect(0, Y(130), 226, Y(133), '#000'); // DrawDragBarRect
+  q.hline(0, 227, Y(89)); q.vline(225, 0, 65 + D);
+  q.rect(0, Y(130 + D), 226, Y(133 + D), '#000'); // DrawDragBarRect
   // the scroll bar (an OS control), 214..226 x 89..131: arrows at its ends, the thumb when there is more than fits
-  if (BAR75()) scrollBar75s(q, x, 214, Y(89), Y(131), Math.max(0, total - 4), FLT301.top, 2, 108); // (216..227 x 129..170 on the screen, the last column under the divider: shots 008, 012)
+  if (BAR75()) scrollBar75s(q, x, 214, Y(89), Y(131 + D), Math.max(0, total - NR), FLT301.top, 2, 108); // (216..227 x 129..170 on the screen, the last column under the divider: shots 008, 012)
   else {
-  q.rect(214, Y(89), 226, Y(130), '#fff'); x.strokeStyle = '#000'; x.lineWidth = 1; x.strokeRect(214.5, Y(89) + 0.5, 11, 41);
-  [[Y(89), 1], [Y(119), -1]].forEach(([t0, d]) => { x.strokeRect(214.5, t0 + 0.5, 11, 11); x.beginPath(); const cy = t0 + 6; x.moveTo(217, cy + 2 * d); x.lineTo(220, cy - 2 * d); x.lineTo(223, cy + 2 * d); x.closePath(); x.stroke(); });
-  if (total > 4) { x.fillStyle = orPat(x, GRAY, '#000'); x.fillRect(215, Y(101), 10, 18); const ty = Y(101) + Math.round(10 * FLT301.top / (total - 4)); q.rect(215, ty, 225, ty + 8, '#fff'); x.strokeRect(214.5, ty + 0.5, 11, 7); }
+  q.rect(214, Y(89), 226, Y(130 + D), '#fff'); x.strokeStyle = '#000'; x.lineWidth = 1; x.strokeRect(214.5, Y(89) + 0.5, 11, 41 + D);
+  [[Y(89), 1], [Y(119 + D), -1]].forEach(([t0, d]) => { x.strokeRect(214.5, t0 + 0.5, 11, 11); x.beginPath(); const cy = t0 + 6; x.moveTo(217, cy + 2 * d); x.lineTo(220, cy - 2 * d); x.lineTo(223, cy + 2 * d); x.closePath(); x.stroke(); });
+  if (total > NR) { x.fillStyle = orPat(x, GRAY, '#000'); x.fillRect(215, Y(101), 10, 18 + D); const ty = Y(101) + Math.round((10 + D) * FLT301.top / (total - NR)); q.rect(215, ty, 225, ty + 8, '#fff'); x.strokeRect(214.5, ty + 0.5, 11, 7); }
   }
   q.c.addEventListener('click', (ev) => {
     const pt = q.at(ev), v = pt.v + Y0;
-    if (pt.h >= 214) { if (v < 101) FLT301.top--; else if (v >= 119) FLT301.top++; else return; a.renderPanel(); return; }
-    if (v <= 89 || v >= 131) return;
+    if (v > P && v < P + 4) return; // (the drag bar: pointerdown, below)
+    if (pt.h >= 214) { if (v < 101) FLT301.top--; else if (v >= 119 + D) FLT301.top++; else return; a.renderPanel(); return; }
+    if (v <= 89 || v >= 131 + D) return;
     const r = rows[FLT301.top + Math.floor((v - 90) / 10)];
     if (r && !r.other && r.f.id !== a.UI.selFleet) { a.UI.selFleet = r.f.id; a.renderPanel(); a.draw(); }
   });
-  wheel12(q.c, (n) => { FLT301.top += n; a.renderPanel(); }, () => total > 4);
+  wheel12(q.c, (n) => { FLT301.top += n; a.renderPanel(); }, () => total > NR);
+  q.c.dataset.h = String(65 + D);
+  q.c.addEventListener('pointerdown', (ev) => { const v = q.at(ev).v + Y0; if (v > P && v < P + 4) { ev.preventDefault(); dragBar301(ev, q.c, P, Y0); } });
   return a.el('section', { class: 'box fleets12 fleets301' }, q.c);
 }
 // 3.0.1's colour table (XWinProc @180bae), all eighteen, as RGB 0..65535: the bars mix and shade them
@@ -4282,7 +4321,8 @@ function lowBox301(B) {
   const a = A(), g = G(), p = a.me(), rs = H().rules(g), col = COL301(), S5 = STR301(1005), S1 = STR301(1001);
   // (the window's foot: 331 on the 640 x 480 screen; on a taller one GrowMapWin runs the players' and budget's rects and scroll bars to the
   // map window's foot, eff60c (4.0.5 @120306), so the pane grows with the window: html.mac75)
-  const pnl = document.getElementById('panel'), FT = document.documentElement.classList.contains('mac75') && pnl ? Math.max(331, Math.floor(pnl.getBoundingClientRect().height / (MACS.s || 1))) : 331;
+  const pnl = document.getElementById('panel'), FT0 = document.documentElement.classList.contains('mac75') && pnl ? Math.max(331, Math.floor(pnl.getBoundingClientRect().height / (MACS.s || 1))) : 331;
+  FOOT301 = FT0; const FT = FT0 - (paneP301() - 129); // (the drag bar moved down by D: the players and budget panes D shorter, drawn from their own top)
   const Y0 = 166, q = qdCanvas(226, FT - 166, ''), x = q.x, Y = (v) => v - Y0, bg = col ? (V4 ? '#ccc' : RGB301.grey) : '#fff'; // (4.0.5's grey: #cccccc, shot 008)
   // 4.0.5 (Jake's shot 008, at 640 x 480): the players' rect 0..77 with its scroll bar 77..89, 22 pixels a row from 166, the icon at (10, row + 7),
   // the name at (29, row + 19), the check mark (2, row + 15) (4, row + 19) (7, row + 12), every player from the start (2000 shows all seven);
@@ -4318,7 +4358,7 @@ function lowBox301(B) {
   });
   scrollBar301(q, x, PW, Y(165), Y(FT), Math.max(0, nP - prow), LOW301.pTop);
   // DrawBudgetRect, DrawHBarControl
-  q.rect(BL, Y(166), 214, Y(FT), bg); q.rect(214, Y(V4 ? 166 : 181), 225, Y(FT), bg); if (V4 && col) q.rect(224, Y(166), 225, Y(FT), '#fff');
+  q.rect(BL, Y(166), 214, Y(FT), bg); q.rect(214, Y(166), 225, Y(FT), bg); /* (DrawBudgetRect @155c86: the strip from the budget's right to the window's less 1, from the same top: the corner above the scroll bar grey too, shot 012) */ if (V4 && col) q.rect(224, Y(166), 225, Y(FT), '#fff');
   const L = BL, x0 = L + 45, sc = a.budgetScale(), log = sc.id === 'log';
   x.font = G9;
   const pc100 = S1[10] || '100%';

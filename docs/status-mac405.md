@@ -24,7 +24,9 @@ Claude's Mac OS 9 ones in SheepShaver); docs/missing-screenshots.md lists none f
 **Shared with 3.0.1** (the skin draws them with the same code; docs/status-301.md, "What is left"): the Preferences' choices all work
 (Show Fleets Paths and Automatically Sort Planet List 7 Dec; 4.0.5's SortPlayerStars @171e7e is the same code, OpenPlayer @e000c reads
 +0x6e, DrawFleetPaths +0x6c; the 4.0.5 skin draws no Sort button, so only the End Turn sort applies there; the battle's three, below);
-the panes' scroll bars drawn plainly; dragging the drag bar to resize the panes. The items that were 3.0.1's routines were read again in
+the panes' scroll bars and colours (checked against shot 008's numbers before), the drag bar that resizes the panes (ClickInDragBar
+@110a10: 3.0.1's code with 'Stup' +0x80; done 7 Dec, `dragBar301`) and the size-30 ship pictures on white in Organize Fleets (DrawShipPicture
+@f40b4 has 3.0.1's hilite swap; DrawOneOrgFleet @f3f6c). The items that were 3.0.1's routines were read again in
 4.0.5's code (7 Dec): the map at zoom 6 (DrawOneColorStarSubProc @112206: the same 50% white over the colour table, DAT_00efd912, whose
 index 5 is black where 3.0.1's is a near-black grey), novas (@112206 paints a black oval once the counter at star +0x72 is over 110; its
 exception, the counter above the year less the years a turn with the icon 1403, never holds after the update that sets it to the year

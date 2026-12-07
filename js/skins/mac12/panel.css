@@ -161,15 +161,15 @@ html.mac301 .origdlg button.default { outline: 3px solid #000; outline-offset: 1
 /* 3.0.1's Organize Fleets piles (DrawOneOrgFleet): the count at the pile's left, condensed past 99; the pile being dragged inverted */
 .org301 { background: #fff; overflow: hidden; }
 .org301 .pile301 { cursor: default; }
-.org301 .pile301.sel { filter: invert(1); background: #fff; }
+.org301 .pile301.sel { background: #000; color: #fff; } /* (DrawOneOrgFleet: the dragged pile inverted in hilite mode; its picture drawn unswapped, ui.js swapBW30) */
 .org301 .n301.cond { letter-spacing: -1px; }
 /* 3.0.1's dialogs: this Chicago with no added spacing (as the 2.0.1 skins' end up), a word a pixel closer, and buttons on one line, so the
    DITLs' words fit their rectangles as the program's do (Organize Fleets' heading is 129 wide, Jake's capture 069) */
 html.mac301 .dl20, html.mac301 .dl20 button { letter-spacing: 0 !important; }
 html.mac301 .dl20 .ok20 { white-space: nowrap; }
 /* 3.0.1's Build / Design Ships: the type list's rows (the picture over its words), the picked one inverted, a marked one in the grey */
-.types301 .tr301 { padding: 2px 0 1px; text-align: center; cursor: default; }
-.types301 .tr301 .tl301 { font: 10px Geneva, Verdana, sans-serif; white-space: nowrap; overflow: hidden; }
+.types301 .tr301 { height: 53px; box-sizing: border-box; padding: 2px 0 1px; text-align: center; cursor: default; overflow: hidden; } /* (InitShipTypesList's cell, 53 high) */
+.types301 .tr301 .tl301 { font: 12px 'Mac Geneva 9', Geneva, Verdana, sans-serif; white-space: nowrap; overflow: hidden; }
 .types301 .tr301.sel { background: #000; color: #fff; }
 .types301 .tr301.scrap .tl301 { color: #888; }
 .dl20 input[type=text] { box-sizing: border-box; font: inherit; padding: 0 2px; border: 1px solid #000; }
