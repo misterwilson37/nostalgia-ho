@@ -4,9 +4,12 @@
 The display audit is finished (`node tools/display-audit.js dos20`: 1,965 routines, 0 open, 0 gaps; the "430 open" and "none
 compared yet" below are the November starting point, kept as history), and Jake's whole DOS capture list is in hand
 (`docs/missing-screenshots.md`, "DOS 2.0"). Open:
-1. **The budget heading "0% Linear 100%"** (`h3.dosstrip`, js/skins/dos/style.css): the capture's words are a pixel narrower, its
-   ticks 2 rows at x0 + trunc(77k / 10) + 1, the line two rows lower (`docs/briefs/brief-dos-pixel-pass.md`, "Known differences"). Still
-   the even 7.7 spacing in the code on 7 Dec.
+1. ~~**The budget heading "0% Linear 100%"**~~ **Done 7 Dec 2026.** Built from the routine that draws the pane, `FUN_9000_0cd5`
+   (with x0 the pane's right edge less 77): the rule at y + 15 from x0 to the edge, ten ticks over it at x0 + trunc(77k / 10) (on the
+   log scale at `FUN_9000_0cae`'s pixel for 100k per mille), the line at x0 - 1 from y + 13 down, a row every 14 with its bar from x0,
+   rows + 5 to + 13, ceil(77v / 1,000) pixels for v per mille (`barPx20`, js/skins/dos/ui.js), and its label right-aligned to x0 - 1;
+   the words a pixel tighter (letter-spacing -1). Against `v20dos-orig-g3` (x 190-311, the heading, the Savings and Tech rows): no
+   pixel differs. The Windows 3.1 look keeps its own (`js/skins/dos/win31/frame.js`).
 2. ~~**The dialogs' scale**~~ **Done 7 Dec 2026.** In a game the dialogs were already drawn at the screen's own unit (`--du` is
    `--u`, setUnit's half steps), as the original draws them on the same 640 x 480 screen. Only the windows outside the frame used
    quarter steps: the DOS and Windows 3.1 start screens and the DOS window the Mac 3.0.1 skins open. They now take the frame's half

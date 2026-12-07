@@ -1680,7 +1680,8 @@ function bar(label, val, max, onSet, opts) {
 // GetHPercBarAmt, or the share itself)
 const barWidth = (f, sc) => (sc || HO.BAR_SCALES.linear).toX(f * 1000) * 100 + '%';
 // a bar's fill: its width, or its height when the bar stands up
-const setFill = (fill, f, sc) => { if (fill.parentElement && fill.parentElement.classList.contains('vert') || fill._vert) fill.style.height = barWidth(f, sc); else fill.style.width = barWidth(f, sc); };
+// (fill._px: a skin's own length in whole pixels, the program's rounding: the DOS skin's budget bars, js/skins/dos/ui.js panelDos)
+const setFill = (fill, f, sc) => { if (fill.parentElement && fill.parentElement.classList.contains('vert') || fill._vert) fill.style.height = barWidth(f, sc); else fill.style.width = fill._px ? fill._px(f, sc) : barWidth(f, sc); };
 // The budget bars' scale switch (rs.barScale.toggle: Mac 1.2 to 3.0.1, DOS
 // 2.0): a click on the strip above the bars flips the setup's scale, kept
 // with the player's other settings (the original kept it in its setup file),

@@ -333,3 +333,15 @@ html.dosframe.dosgrow #main { height: calc((var(--dh) - 28) * var(--du)); }
 .dd-alert .dd-btn:focus-visible { outline: none !important; }
 /* the program's title bar stays at every width: the page's narrow-screen rule (max-width 760px: #title none) hid it at the program's own 640 (found against Jake's captures) */
 html.dosframe #menubar #title { display: block; }
+/* The budget pane as FUN_9000_0cd5 draws it (checked against v20dos-orig-g3, 7 Dec 2026). From the pane's top y and x0 = the pane's
+   right edge less 77: the three words in the rows under y; the rule at y + 15 from x0 to the right edge; ten ticks at y + 13 and
+   y + 14 (--ticks, set by panelDos); the line at x0 - 1 from y + 13 down; then a row every 14 from y + 13: its bar from x0, rows
+   + 5 to + 13, its label right-aligned to x0 - 1, its bottom at + 15. The words are the program's Geneva 9 with a pixel less
+   between letters. (The Windows 3.1 look keeps its own: js/skins/dos/win31/frame.js.) */
+html.dosframe:not(.os-win31) #panel .dosbudget::before { left: calc(58 * var(--du)); top: calc(13 * var(--du)); }
+html.dosframe:not(.os-win31) #panel .dosbudget h3.dosstrip { flex: none; box-sizing: border-box; height: calc(13 * var(--du)); padding-top: calc(1 * var(--du)); margin: 0 0 0 calc(59 * var(--du)); width: calc(77 * var(--du)); border: 0; overflow: visible; align-items: flex-start; letter-spacing: calc(-1 * var(--du)); }
+html.dosframe:not(.os-win31) #panel .dosbudget h3.dosstrip::after { left: 0; right: auto; top: calc(13 * var(--du)); bottom: auto; width: calc(78 * var(--du)); height: calc(3 * var(--du)); pointer-events: none;
+  background: linear-gradient(#000, #000) 0 100% / 100% calc(1 * var(--du)) no-repeat, var(--ticks, none); }
+html.dosframe:not(.os-win31) #panel .dosbudget .barrow { grid-template-columns: calc(58 * var(--du)) calc(77 * var(--du)); column-gap: 0; align-items: start; }
+html.dosframe:not(.os-win31) #panel .dosbudget .blabel { padding-right: calc(1 * var(--du)); margin-top: calc(3 * var(--du)); }
+html.dosframe:not(.os-win31) #panel .dosbudget .track { margin: calc(5 * var(--du)) 0 0 calc(1 * var(--du)); }

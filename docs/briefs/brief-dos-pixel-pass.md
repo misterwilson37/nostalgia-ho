@@ -1,6 +1,6 @@
 # Brief: the DOS 2.0 skin, screen by screen against the captures
 
-> **Brief still partly open (7 Dec 2026 audit):** its "Known differences, not yet fixed" are still open on 7 Dec 2026 (`docs/dos20-findings.md`, "What is left"). Any branch it names is merged into `main`, the live site; work from `main`. What is left anywhere: `docs/STATUS.md`.
+> **Brief still partly open (7 Dec 2026):** of its "Known differences, not yet fixed", the budget heading is done (7 Dec 2026; `docs/dos20-findings.md`, "What is left", item 1); the half-step scale and the rest of the screens are open. Any branch it names is merged into `main`, the live site; work from `main`. What is left anywhere: `docs/STATUS.md`.
 
 Jake (20 Nov 2026): "the whole DOS version is kind of a mess". His examples were "Gal axy", "Wi ndows", "Pl ayers" (gaps after narrow
 letters) and smeared New Game buttons. Those are fixed (below). The job now is the method that put the Mac 3.0.1 and 4.0.5 screens
@@ -34,15 +34,9 @@ on their captures' pixels, applied to DOS: every screen beside its capture until
 - The pane scroll bars (`.dd-vs`): 0 pixels differ from v20dos-orig-turn2.
 
 ## Known differences, not yet fixed
-- **The budget heading "0% Linear 100%"** (`h3.dosstrip`, style.css ~82 and ~170). In the capture:
-  - The words are plain Geneva 9 condensed by 1 px: "Linear" 22 px wide (ours 27), "100%" 22 (25), "0%" 13 (14).
-  - The line runs 226-304 at y 339, 16 rows under the pane's top line (ours: 227-304 at 337).
-  - The ticks are 2 rows at x0 + trunc(77k / 10) + 1 (k = 1..10) and at x0 (ours: 3 rows, an even 7.7 spacing).
-  - The bars' rows start 1 row lower than ours.
-
-  A first try (letter-spacing -1 on the spans, an SVG tick strip) mangled "Linear" (it is greyed and overlapped). It was backed
-  out, so start fresh. Drawing the heading on a canvas, as the panes are, is probably simpler than spans.
-- **The DOS dialogs scale by a non-integer `--du`** (1.5 at a 1000 px window), which blurs every bitmap face in them. Look at how
+- ~~**The budget heading "0% Linear 100%"**~~ **Done 7 Dec 2026** from `FUN_9000_0cd5`, the routine that draws the pane: no
+  pixel differs from `v20dos-orig-g3` (`docs/dos20-findings.md`, "What is left", item 1).
+- **The DOS dialogs scale by a non-integer `--du`** (1.5 at a 1000 px window; since 7 Dec 2026 the dialogs take the screen's own half steps, `docs/dos20-findings.md`, "What is left", item 2, so the screen and its dialogs are equally sharp, but the half steps remain), which blurs every bitmap face in them. Look at how
   `--du` is chosen; whole multiples (or 1 when it doesn't fit) keep the pixels crisp.
 - **The rest of the screens** have not been compared at all: menus (`-menu-*`), Build (`-build`), fleets, compare, organize,
   shiptypes, stars, reports, battle summary, alerts, about, title, startup.

@@ -1300,16 +1300,34 @@ function vScroll(target, l, t, h) {
   }, true);
   document.addEventListener('click', (e) => { if (moved && Date.now() - moved < 2000 && e.target && e.target.closest && e.target.closest('.dosbudget .scaleflip')) { e.stopImmediatePropagation(); e.preventDefault(); moved = 0; } }, true);
 }
+// A budget share's bar in pixels, DOS 2.0's (FUN_9000_0cd5, the 77-pixel bar): nothing under 1 per mille; linear, ceil(77v / 1,000);
+// on the log scale (the setup's +0x2a) FUN_9000_0cae, the first pixel whose entry passes the share, less one (the entries here are the
+// remake's log table, engine BAR_SCALES.log). The ticks over the rule are at the same pixels for 100, 200 ... 1,000 per mille, the
+// linear ones at trunc(77k / 10)
+function barPx20(v, sc) {
+  if (!(v >= 1)) return 0;
+  if (sc && sc.id === 'log') { for (let x = 1; x <= 77; x++) if (v < sc.toValue(x / 77)) return x - 1; return 77; }
+  return Math.min(77, Math.ceil(Math.round(v * 77) / 1000));
+}
 function panelDos(panel, B) {
   if (!frameOn() || !window.HOAPI || !window.HOAPI.G) return;
   const a = window.HOAPI, w = winOn(); loadFonts();
   const low = a.el('div', { class: 'doslow' }, rosterDos());
   if (B.budget) {
     const bx = B.budget, h = bx.querySelector('h3'), sc = a.budgetScale();
-    if (h) { h.textContent = ''; h.classList.add('dosstrip'); ['0%', sc.id === 'log' ? WD().log : WD().lin, '100%'].forEach(t => h.append(a.el('span', { translate: 'no' }, t))); }
+    if (h) {
+      h.textContent = ''; h.classList.add('dosstrip'); ['0%', sc.id === 'log' ? WD().log : WD().lin, '100%'].forEach(t => h.append(a.el('span', { translate: 'no' }, t)));
+      // the ten ticks over the rule, at x0 + 77k / 10 (linear) or at the log table's pixel for 100k per mille (FUN_9000_0cd5)
+      // (the middle word centred between the other two, on a whole pixel: the program's text is at whole pixels)
+      requestAnimationFrame(() => { const m = h.children[1]; if (!m || !m.isConnected) return; m.style.transform = ''; const x = m.getBoundingClientRect().left; if (x !== Math.floor(x)) m.style.transform = `translateX(${Math.floor(x) - x}px)`; });
+      h.style.setProperty('--ticks', [1, 2, 3, 4, 5, 6, 7, 8, 9, 10].map(k => `linear-gradient(#000, #000) calc(${sc.id === 'log' ? barPx20(k * 100, sc) : Math.trunc(77 * k / 10)} * var(--du)) 0 / calc(1 * var(--du)) 100% no-repeat`).join(', '));
+    }
     const rows = bx.querySelectorAll('.barrow');
     (B.ents || []).forEach((e, i) => {
-      const r = rows[i], lab = r && r.querySelector('.blabel'); if (!lab) return;
+      const r = rows[i], lab = r && r.querySelector('.blabel'), fill = r && r.querySelector('.fill');
+      // (a bar's length in whole pixels, as the program draws it, FUN_9000_0cd5)
+      if (fill && !winOn()) { fill._px = (f, s) => `calc(${barPx20(f * 1000, s)} * var(--du))`; if (e.get) fill.style.width = fill._px(e.get(), sc); }
+      if (!lab) return;
       if (e.key === 'tech') { lab.textContent = WD().techBar; lab.setAttribute('translate', 'no'); } else if (e.key === 'savings') { lab.textContent = WD().sav; lab.setAttribute('translate', 'no'); }
       if (e.star != null) { lab.style.textDecoration = a.UI.sel === e.star ? 'underline' : ''; lab.style.cursor = 'pointer'; lab.onclick = (ev) => { ev.stopPropagation(); a.UI.sel = e.star; a.centerOn(e.star); a.renderPanel(); a.draw(); }; }
     });
