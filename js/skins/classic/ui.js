@@ -2412,7 +2412,10 @@ function awardMasterPoints(byComputer) {
   if (!G || !G.over || G.mpDone || !hasRanks(G) || hotSeat()) return;
   G.mpDone = true;
   const won = G.winner === ME || (G.winners || []).includes(ME);
-  if (!won || byComputer) return; // INFERRED: no points when the computer played your last turn
+  // CONFIRMED (7 Dec 2026): 5.0.5 gives a win's points however the last turn was played. The win check (FUN_1007acf0) sends
+  // the points report (0x436) to every winner, and the award (FUN_100b24c0) checks only the demo (FUN_100c1a80); neither
+  // looks at Auto Play. Until then the remake gave none when the computer played your last turn; byComputer now only keeps the rank window from opening over Auto Play.
+  if (!won) return;
   const RS = HO.rules(G);
   const d = RS.difficulty(Object.assign({}, G.opts, { armageddons: G.armageddons || 0, won: true, year: G.year }));
   const pr = profile(), before = rankOf(pr.points);
@@ -2460,7 +2463,7 @@ function awardEditionPoints(byComputer) {
   const RS = HO.rules(G), O = HO.RULESETS.original; if (ownScoring(RS) || sharesHallPoints(RS) || !O || !O.difficulty || !O.masterPoints) return;
   G.epDone = true;
   const won = G.winner === ME || (G.winners || []).includes(ME);
-  if (!won || byComputer) return; // (as 5.0.5's: no points when the computer played your last turn)
+  if (!won) return; // (as 5.0.5's: the points however the last turn was played, awardMasterPoints)
   const [d, pts] = score505(G);
   if (pts > 0) toast(tl('%s points for this win (scored as 5.0.5 would, difficulty %s).', fmt(pts), String(d)));
 }

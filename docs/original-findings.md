@@ -977,9 +977,9 @@ At the end of a game it is adjusted:
 - **A new name** (ui.js renamePlayer): Keep (the points go with it), Switch
   (each name keeps its own: "ho5.players") or Reset; New Game keeps them, the
   Palm's Creation asks (docs/status-palm.md).
-- **Open (7 Dec 2026):** the web app gives no points when the computer played your final turn (Auto Play), a guess
-  (`js/skins/classic/ui.js` awardMasterPoints). The award (`FUN_100b24c0`) checks only `FUN_100c1a80`, not yet read,
-  and is reached by no direct call; `docs/STATUS.md` lists it.
+- **After an Auto Play win** (CONFIRMED, 7 Dec 2026): the points come however your last turn was played. The win check
+  (`FUN_1007acf0`) sends the points report (0x436) to every winner, and the award (`FUN_100b24c0`) checks only the demo
+  (`FUN_100c1a80`). The web app had given none when the computer played your last turn (a guess); it now gives them.
 
 ## 14. What you see and hear
 
