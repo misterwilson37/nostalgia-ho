@@ -16,6 +16,25 @@ Sources (private repo `nostalgia-ho-sources`):
 **Two measures, not one.** The table below goes screen by screen against Jake's captures: every row is done or close (no row wrong).
 The display audit (`docs/display/mac405.json`, begun 30 Nov 2026, finished 2 Dec) has a row for each of the program's 756 routines: 363 shown to draw nothing (the call graph), 289 matched, 2 fixed, 102 not shown, none open. The 363 that were open were decided on 2 Dec by their names and calls: each window's routines tied to the skin function that builds it (`js/skins/mac12/ui.js` for the 4.0.5 windows, `js/skins/mac4/ui.js` for the title and its licence lines, the shared page for the battle replay and the bars), the turn's rules routines to `js/rules-405.js`'s reports, and not shown with the reason: AppleTalk play and the mailbox file, the Chat and Server windows (network only), printing, the licence dialog, the start-up checks, the Mac OS file questions, and the runtime library's unnamed segments (a console window no game routine opens). The one gap it found, the Terraform Planet Dialog (DLOG 4130, "Planet Info For:" with the planet's picture: `DoTerraformDlg`, `DRAWFRACTALPICT`), is built (commit 1c2d05e): a click in the planet pane (not its slider column) or a double-click on a colony's name in the budget pane opens it for the selected star; its fields and strings (STR# 6170), and the picture (PICT 6000-6005 by the planet's temperature over your home's, 6050 in black and white), are read from the code. No one has captured it yet, so it shows the "i" mark (built from the code). Many rows were decided window by window (the window was checked beside its shots), not routine by routine; the audit's own rows say which.
 
+## What is left (inventory, 7 Dec 2026; each item checked against the code that day; keep it current)
+
+Every row below is done or close, and every window and alert 4.0.5 shows has been checked against a capture (Jake's System 7 set and
+Claude's Mac OS 9 ones in SheepShaver); docs/missing-screenshots.md lists none for 4.0.5. What is still open:
+
+**Shared with 3.0.1** (the skin draws them with the same code; docs/status-301.md, "What is left"): the Preferences' Show Fleets Paths,
+Automatically Sort Planet List and Groups Shoot Together change nothing; the panes' scroll bars drawn plainly; dragging the drag bar
+to resize the panes. Each item there marked as 3.0.1's routine (the map at zoom 6, novas, the battle routines, the Report Window's
+scroll, the hot-seat branches) is to be read again in 4.0.5's code before it is called the same.
+
+**4.0.5's own:**
+1. The Help menu's icon (Apple's) is not drawn (the frame, "The screen's frame").
+2. The budget bars' lengths are the rules' shares; in shot 008 the Ships bar ends shorter: find why (DrawHBarControl @50a80).
+3. Graph History: the series not in Jake's shot 018 take the Windows version's colours; read 4.0.5's own (`GraphHistory` @102922).
+
+**For Jake to decide** (not the original's, kept until he says): the remake's New Game window round Create New Galaxy (its title bar,
+the version and language choices, "More…"); the bitmap fonts' gap after the digit 1 ("201 0"; the shots have none); no Save dialog
+(the remake keeps no game files).
+
 ## How the skin is built
 
 `js/skins/mac4/ui.js` sets `window.HOMAC4V` and loads `js/skins/mac12/ui.js`, which runs as version 4.0.5: the 3.0.1 path (`V3`) with
@@ -126,12 +145,11 @@ labels from 12 on were a few places off (from thumbnails): corrected in the priv
   the seconds on a System 7.5 scroll bar (`sbar405`, shared with Preferences).
 - **Compare Players and the skills list:** placed as the other dialogs (place405 now takes the classic page's origDialog windows), no
   dimming; the chart's words in Geneva 9 (they were 9 CSS pixels of Chicago: a theme `chartFont`); the skills list's rows 16 high, the
-  skill at 150 (InitSkillsList). Left: its scroll bar. Its order is the galaxy's +0x318 table (a random order dealt once a game,
+  skill at 150 (InitSkillsList). Its scroll bar: done (`skbar405`). Its order is the galaxy's +0x318 table (a random order dealt once a game,
   DoGameSolidificationStuff): the remake now deals one the first time the list is shown (the browser's random numbers, not the game's,
   so the digests stay) and keeps it with the game (`G.deal318`; Jake, 21 Nov: "give them a random number at the start").
 - Checked the same: Master Points, Hall of Fame / Shame (empty), Preferences, Surrender, Organize, List All Fleets, You won (5041), Name a
-  Star (4050), the eliminated and won bubbles. The Hall's "All editions…" stays (Jake, 21 Nov: always), opening on this game's edition each time. Left:
-  Surrender's names look a size smaller, the battle frames (12-66) compared (21 Nov): the frame, sides, Round line, the won ending and OK match; a group just wiped out now keeps its grey over the whole cell (the redraw after a kill ran only with the kill sound 3003, and the explosion put the picture back). The filled Master Points (73), Hall of Fame (74) and Summary of Game Victory (75) match (21 Nov); the Hall now opens with its first game picked, as 74 shows.
+  Star (4050), the eliminated and won bubbles. The Hall's "All editions…" stays (Jake, 21 Nov: always), opening on this game's edition each time. (Surrender's names, once "a size smaller": the same size as the Mac OS 9 capture, 7 Dec.) the battle frames (12-66) compared (21 Nov): the frame, sides, Round line, the won ending and OK match; a group just wiped out now keeps its grey over the whole cell (the redraw after a kill ran only with the kill sound 3003, and the explosion put the picture back). The filled Master Points (73), Hall of Fame (74) and Summary of Game Victory (75) match (21 Nov); the Hall now opens with its first game picked, as 74 shows.
 - **Shot 204's players list without Jake: answered.** DrawIconRect @11537c sorts the players before drawing: those still in by Total
   Money (the player record's +0, last turn's income) from the most down, then those out from the latest out (+0x2dc). Jake, losing, is
   below seven richer rivals, scrolled out of sight; shot 200 (2000) has him fifth already (every Total Money starts with rand(1, 100)

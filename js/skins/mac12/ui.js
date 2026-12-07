@@ -2158,7 +2158,7 @@ function give301() {
   return true;
 }
 
-// 4.0.5's DLOG 6150 "Preferences" (482 x 297, DITL 6150, read from the resource fork; no capture of it). Wired to the remake's settings as
+// 4.0.5's DLOG 6150 "Preferences" (482 x 297, DITL 6150, read from the resource fork; checked beside Jake's System 7 capture, docs/status-mac405.md). Wired to the remake's settings as
 // the Windows 4.0.5's dialog 350 (js/skins/w95/screen.js prefsDialog, the same program): Show Event Messages, But Only The Most Important
 // Ones, Review Event Battles, Give Helpful Game Play Hints, Battle Speed (its scroll bar, Fast to Slow), Fully Animated Battles, Polling
 // Time (and its seconds), Temp. in Celsius; kept as chosen with nothing to act on: Automatically Sort Planet List, Groups Shoot Together,
