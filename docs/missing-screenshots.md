@@ -91,6 +91,7 @@ computers** (`v20dos-orig-skills-dumb.png`: the computer reads Novice, as built;
 | Report **sounds** by kind (a recording, not a picture) | The jump table read in full 3 Dec 2026 (FUN_b000_80e1) and built; the default is the click (1000) | Done; a recording would only confirm it |
 | The map: page click on a scroll bar, a dragged thumb, the smallest zoom's stars | Taken from Mac 1.2 | Claude |
 | Ship building: queueing ships by dragging | Not checked | Claude |
+| **List of All Fleets with a line longer than the box** (a fleet sent far: "one Santa Maria (2/2) Colony Ship leaving Remulak for Antares to arrive in 2020.", about 70 characters in a box of about 62) | The program adds the whole sentence (`FUN_b000_c9fe`); how the list control shows the rest (cut at the box, wrapped, scrolled) is the library's and not read. The remake cuts it at the box (7 Dec 2026) | Jake or Claude (DOSBox) |
 
 ## Windows 3.1 2.0 (WINHO.EXE)
 
