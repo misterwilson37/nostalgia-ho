@@ -5883,10 +5883,10 @@ function openSounds() {
 // ----- help -----
 // the manual for the rules being played (or last chosen on the New Game window)
 // (a version with none of its own, the Palm's, takes 5.0.5's)
-const manualEntry = () => { const M = window.HOMANUALS || {}; return M[rulesId()] || M.original; };
-function manualFor() {
-  // a version's help in the game's language (HOMANUALS[id][lang])
-  const e = manualEntry(), lang = UIL.lang || 'en';
+const manualEntry = (id) => { const M = window.HOMANUALS || {}; return M[id || rulesId()] || M.original; };
+function manualFor(id) {
+  // a version's help in the game's language (HOMANUALS[id][lang]); id: another version's (a tip's texts' own manual)
+  const e = manualEntry(id), lang = UIL.lang || 'en';
   if (e && !Array.isArray(e)) return e[lang] || e.en;
   return e || ['assets/manuals/5.0.5/index.html', 'Spaceward Ho! 5 manual'];
 }
@@ -7551,7 +7551,7 @@ function tipShow(target) {
   if (!h || !Prefs.tips) return;
   if (!Tip.el) { Tip.el = el('div', { class: 'tip', role: 'tooltip', id: 'hotip' }); document.body.append(Tip.el); }
   Tip.el.innerHTML = '';
-  put(Tip.el, el('p', null, h[0]), el('small', null, own ? tl('A note from the remake') : `Adapted from the ${R[k] ? manualFor()[1] : 'Spaceward Ho! 5 manual'}: ${h[1]}`), !own && UIL && UIL.lang !== 'en' && UIL.tr(h[0]) === h[0] ? inEnglish('This help is in English.') : null);
+  put(Tip.el, el('p', null, h[0]), el('small', null, own ? tl('A note from the remake') : `Adapted from the ${R[k] ? manualFor(R.manual)[1] : 'Spaceward Ho! 5 manual'}: ${h[1]}`), !own && UIL && UIL.lang !== 'en' && UIL.tr(h[0]) === h[0] ? inEnglish('This help is in English.') : null);
   if (target.dataset.key) Tip.el.append(el('p', { class: 'key' }, target.dataset.key));
   tempDom(Tip.el); // (°C chosen: a manual's "72°" in °C)
   Tip.el.hidden = false; Tip.at = target;

@@ -292,7 +292,8 @@ title screen the player's choice (else English), in New Game the one it has chos
 there and always complete. The hover help is translated too; the long documents (the
 version notes, patch notes and the four manuals) are translated too in French, German, Spanish and
 Turkish, the remake's own (`js/ui-text-notes-<code>.js`, `assets/manuals/<version>-<code>/`); only the
-Full Hoedown list and the 1.0 manual (`assets/manuals/1.0/`, from Jake's own copy, bought from PC Games Vault) stay English (`docs/translations.md`, "The remake's interface"). The Amiga skin starts in English like
+Full Hoedown list and the two Mac manuals Jake scanned from PC Games Vault's copies, 1.0's (`assets/manuals/1.0/`) and 2.0's
+(`assets/manuals/2.0-mac/`, Help for Mac 2.0.1 games), stay English (`docs/translations.md`, "The remake's interface"). The Amiga skin starts in English like
 every skin; its German (the Amiga's own words) is a choice, and it has its own words in
 every language.
 `node tools/ui-lang-audit.js` opens every skin in every language its versions offer and

@@ -192,7 +192,9 @@ def verify(outdir):
         for m in re.finditer(r'(?:href|src)="([^"#]+)"', t):
             u = m.group(1)
             if u.startswith(('http:', 'https:', 'mailto:')): continue
-            if not os.path.exists(os.path.join(outdir, u)): errs.append('%s -> missing %s' % (f, u))
+            # a link out of the manual's folder (../1.0.pdf) is checked against assets/manuals/, also under --check
+            base = OUT if u.startswith('../') else outdir
+            if not os.path.exists(os.path.join(base, u[3:] if u.startswith('../') else u)): errs.append('%s -> missing %s' % (f, u))
         for tag in ('p', 'ul', 'dl', 'li', 'b', 'i', 'main'):
             if len(re.findall(r'<%s[ >]' % tag, t)) != len(re.findall(r'</%s>' % tag, t)): errs.append('%s: unbalanced <%s>' % (f, tag))
         if '**' in t or '[[' in t or '{{' in t or '&lt;&lt;' in t: errs.append('%s: unconverted markup' % f)

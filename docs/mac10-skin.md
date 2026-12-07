@@ -24,7 +24,11 @@ put beside its manual figure (25-26 Nov). No copy of 1.0 survives, so nothing ca
    session's Announce Events as 1.0-style alerts, You Won / You Lost alerts and the Interest line (b8932e44), and the 1.0 manual
    as a web page in the Help menu, `assets/manuals/1.0/`, its cover linking the scanned PDF, `assets/manuals/1.0.pdf` (4ee64574).
    Its battles as text were not taken: `main` had since built its own (the Display audit's row).
-   Small: the 1.0 menu's About item reads "About Spaceward Ho! 1.2…" (it comes from the 1.2 skin); the manual names no About box.
+   **Done 7 Dec 2026:** the Apple menu's first item is now "About Spaceward Ho! 1.0…" (`about10()` in `js/skins/mac10/ten.js`, at Jake's
+   request). The manual names no About box, so it is the remake's own: a dialog in the 1.0 look saying no copy of 1.0 survives, how this
+   one was rebuilt (windows from the manual's figures; 1.2's rules with every difference the 1.0 manual states and every change the
+   2.0 manual lists in "Changes From Version 1"; 1.2's behaviour where neither says), crediting PC Games Vault and Jake's scans, and
+   linking the 1.0 manual and its PDF.
 3. **Optional:** 1.0-style drawings of what later rulesets add (section "Still 1.2's or the remake's"): only if Jake wants them.
 
 ## How it is built

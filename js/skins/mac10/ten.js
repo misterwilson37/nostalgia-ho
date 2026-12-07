@@ -640,6 +640,26 @@ window.HOMAC10_BUILD = (K) => {
     setTimeout(() => ok.focus(), 0);
     return true;
   }
+  // About Spaceward Ho! 1.0…: no copy of 1.0 survives, so its own About box is unknown (the manual names none). This one is the remake's: it says
+  // how this version was made and opens the manual it was made from (Jake, 7 Dec 2026). The alerts' box and Chicago 12, as alert10.
+  function about10() {
+    const a = A(), el = a.el, W = 420, F = "font:15px/17px 'Mac Chicago 12', Chicago, sans-serif;color:#000";
+    const M = (window.HOMANUALS || {})['10'], man = M && M.en ? M.en[0] : 'assets/manuals/1.0/index.html';
+    const link = (href, t) => { const x = el('a', { href, target: '_blank', rel: 'noopener', style: 'color:#000;text-decoration:underline' }); x.textContent = t; return x; };
+    const para = (gap, ...kids) => { const q = el('p', { style: `margin:${gap}px 0 0;${F};white-space:normal` }); q.append(...kids); q.setAttribute('translate', 'no'); return q; };
+    const T = (t) => document.createTextNode(t);
+    const text = el('div', { style: `position:relative;padding:14px 18px 56px;width:${W}px;box-sizing:border-box` },
+      para(0, el('b', null, 'Spaceward Ho! 1.0')),
+      para(0, T('Delta Tao Software, 1990. By Peter Commons and Joe Williams.')),
+      para(14, T('No copy of the 1.0 program is known to survive. This version was rebuilt from its manual, the only part of it left: every window is redrawn to match the manual\u2019s screen shots, and the rules are Mac 1.2\u2019s (read from its code) with every difference the 1.0 manual states and every change the 2.0 manual lists in \u201cChanges From Version 1.\u201d Where neither manual says, it does what 1.2 does.')),
+      para(14, T('Both manuals come from PC Games Vault (pcgamesvault.com); Jake Wilson scanned them at 300 dpi.')),
+      para(14, link(man, 'Read the 1.0 manual'), T('  \u2022  '), link('assets/manuals/1.0.pdf', 'The scanned manual (PDF)')));
+    const ok = button('OK', [0, 0, 20, 62], () => a.closeModal(), { def: true });
+    ok.style.top = 'auto'; ok.style.left = 'auto'; ok.style.right = '24px'; ok.style.bottom = '14px';
+    const box = K.dlog20(W, 0, text, ok); box.style.height = 'auto';
+    a.modal('', box, { cls: 'mac12 dl20w mac10dlg', label: 'About Spaceward Ho! 1.0' });
+    setTimeout(() => ok.focus(), 0);
+  }
   const important = (m) => !!(m.tech || m.big || /colonized|new colony|eliminated|won the game|has just become a profitable colony|destroyed your colony|supernova|has gone nova/i.test(String(m.text || '')));
   const afterMsg0 = window.HOMAC12 && window.HOMAC12.afterMsg;
   function afterMsg10(box, ctx) {
@@ -737,6 +757,8 @@ window.HOMAC10_BUILD = (K) => {
     // modern conveniences on (1.2 skin's menus12 puts the remake's own in the Ho! menu, the game's in Options)
     menus(M, ho) {
       K.menus12(M, ho);
+      // (the Ho! menu's first item: 1.0's own About box in place of 1.2's, about10)
+      if (ho[0] && /^About Spaceward Ho!/.test(String(ho[0][0]))) ho[0] = ['About Spaceward Ho! 1.0…', about10];
       const M12 = K.menuLayout12();
       // (1.0 had none of them: modern conveniences only, at the foot of Options with the page's other game commands: layoutMenus, leftoverMenu)
       const gate = (x) => (window.HOAPI.leftoverGate ? window.HOAPI.leftoverGate(null, x, null, true) : x);

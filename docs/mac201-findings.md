@@ -7,6 +7,12 @@ since). Open: the End Turn button in French, German, Turkish and Spanish (the bu
 Join (4000, 4010: a game file shared between machines), Revert To Saved (the remake saves as it goes). The progress line just below
 is from 16 Nov; read it as history.
 
+**The manual (7 Dec 2026).** Help opens 2.0's own Mac manual: Jake's 300 dpi scan of the copy PC Games Vault provided (private repo,
+`originals/mac-2.0-manual/`), as web pages (`assets/manuals/2.0-mac/`, source `tools/manuals/src/2.0-mac/`: the text read from the
+scans with tesseract and checked against them, the 24 figures cut from them) and as a PDF of every page (`assets/manuals/2.0-mac.pdf`,
+7.5 MB: text pages 1-bit at 200 dpi, figure pages grey at 150 dpi, covers in colour). It is English only (`HOMANUALS.mac20` in
+`js/help.js`; before, Help opened the DOS 2.0 manual). The hover tips are still the DOS 2.0 manual's texts and now name that manual.
+
 **Progress (comparison with Jake's two real games): 1 fleet arrows done; 2 battle animation done (colour); 3 menus and windows partly done (see below), 4 elimination checked in the code: the original too brings an out player back, nothing to fix. 5 (16 Nov, later) touch drag of a fleet fixed in the Mac skins (it only ran under the DOS frame); alerts and dialogs have the colour Mac's frame (K, L M D bevel, K), the default button's 3-pixel ring and the skin's Chicago 12; the status window (DLOG 7000) matches lost005; the planet's bolt hue is the star owner's weapons tech / 100 (DoBattleStage @d0004, psVar1[0x56] from player + 0x30), as guessed. Not built: the Identify and Join dialogs (Player Entry) and the personalise box (the remake takes names from the account).**
 
 **Provided by PC Games Vault (pcgamesvault.com) and digitized by Britt Dodd.** (Jake, November 2026: credit for everything that came, or could have come, from the Mac 2.0.1 disks, including copies of the same files from elsewhere.)

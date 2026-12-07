@@ -1,0 +1,96 @@
+{
+ "title": "Spaceward Ho! 2.0 Manual (Macintosh)",
+ "footer": "Spaceward Ho! 2.0 Manual (Macintosh, 1991&ndash;1992) &mdash; provided by PC Games Vault (pcgamesvault.com) and scanned at 300 dpi by Jake Wilson; the text read from the scans and checked against them, the figures cut from them.",
+ "smart": true,
+ "imgscale": 1.25,
+ "front": "!fig cover.jpg | Cover of the Spaceward Ho! 2.0 manual: a cowboy planet riding a shark | center | w=420\n\n!raw <div class=\"credits\">\n<p><b class=\"big\"><i>Spaceward Ho!</i> 2.0</b></p>\n<p>Galactic Strategy Game for Macintosh</p>\n<p><i>by Peter Commons<br>Artwork by Howard Vives<br>Designed by Joe Williams and Peter Commons<br>Manual and software &copy; Copyright 1991&ndash;1992<br>by Delta Tao Software, Inc.</i></p>\n<p class=\"sub\">This copy: provided by PC Games Vault (pcgamesvault.com) and scanned by Jake Wilson.</p>\n</div>\n<p class=\"note\"><a href=\"../2.0-mac.pdf\" target=\"_blank\" rel=\"noopener\">The original manual (PDF)</a> &ndash; Jake Wilson&rsquo;s 300 dpi scan, every page as printed, with the warranty card and back cover. The web pages leave out the cover, the title page, the contents, the warranty card and the running page headers.</p>",
+ "contents": [
+  {
+   "group": "Playing the Game",
+   "items": [
+    "ultra-quick-ho-instructions",
+    "a-quick-summary",
+    "more-detailed-information",
+    "the-economy",
+    "ships",
+    "exploring-planets-temperature-gravity",
+    "advancing-technology",
+    "sending-messages",
+    "reviewing-battles",
+    "comparing-players",
+    "multiple-players",
+    "custom-galaxies",
+    "the-computer-players",
+    "fix-spending",
+    "the-prefs-file",
+    "the-options-menu",
+    "shortcuts",
+    "system-7-0"
+   ],
+   "pages": {
+    "ultra-quick-ho-instructions": "p. 1",
+    "a-quick-summary": "p. 2",
+    "more-detailed-information": "p. 4",
+    "the-economy": "p. 13",
+    "ships": "p. 15",
+    "exploring-planets-temperature-gravity": "p. 20",
+    "advancing-technology": "p. 30",
+    "sending-messages": "p. 35",
+    "reviewing-battles": "p. 36",
+    "comparing-players": "p. 38",
+    "multiple-players": "p. 39",
+    "custom-galaxies": "p. 41",
+    "the-computer-players": "p. 43",
+    "fix-spending": "p. 44",
+    "the-prefs-file": "p. 45",
+    "the-options-menu": "p. 46",
+    "shortcuts": "p. 50",
+    "system-7-0": "p. 52"
+   }
+  },
+  {
+   "group": "About Delta Tao and the Ho!",
+   "items": [
+    "the-story-of-delta-tao",
+    "about-delta-tao",
+    "about-the-packaging",
+    "about-this-manual",
+    "about-spaceward-ho",
+    "organize-a-ho-down",
+    "future-directions",
+    "about-the-space-program"
+   ],
+   "pages": {
+    "the-story-of-delta-tao": "p. 53",
+    "about-delta-tao": "p. 57",
+    "about-the-packaging": "p. 59",
+    "about-this-manual": "p. 60",
+    "about-spaceward-ho": "p. 61",
+    "organize-a-ho-down": "p. 63",
+    "future-directions": "p. 64",
+    "about-the-space-program": "p. 65"
+   }
+  },
+  {
+   "group": "Help and Reference",
+   "items": [
+    "common-problems",
+    "changes-from-version-1",
+    "recommended-reading",
+    "delta-taos-favorite-games",
+    "glossary",
+    "the-fine-print",
+    "technical-support"
+   ],
+   "pages": {
+    "common-problems": "p. 66",
+    "changes-from-version-1": "p. 69",
+    "recommended-reading": "p. 71",
+    "delta-taos-favorite-games": "p. 72",
+    "glossary": "p. 73",
+    "the-fine-print": "p. 75",
+    "technical-support": "p. 76"
+   }
+  }
+ ]
+}

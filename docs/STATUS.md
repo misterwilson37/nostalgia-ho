@@ -34,16 +34,16 @@ back; all are now on `main` (public) and in the private repo, from these branche
 | `claude/intelligent-turing-68s5cd` (private) | 19 Nov | `audit/mac-1.2F/captures-system6-jake2/` (13 System 6 captures of 1.2F) and `originals/fonts/int10h-oldschool-pc-v2.2/SOURCE.md` | Back |
 
 Not lost: `claude/wizardly-turing-apg8js`'s four 20 Nov commits to `docs/issues-505-android.md` are on main, mostly in later wording;
-the old branches' stray `image00NN.png` and `.DS_Store` files are junk. Not yet done: the Mac 2.0 manual (85 scanned pages in the
-private repo, `originals/mac-2.0-manual/`) could become 2.0.1's Help the same way, if Jake wants it.
+the old branches' stray `image00NN.png` and `.DS_Store` files are junk. The Mac 2.0 manual (85 scanned pages in the
+private repo, `originals/mac-2.0-manual/`) is now 2.0.1's Help the same way (7 Dec; see the 2.0.1 row).
 
 ## Versions 1 to 4
 
 | Version | Skins | Detail | Done | What is left |
 |---|---|---|---|---|
-| Mac 1.0 (1990, from its manual) | mac10 | `docs/mac10-skin.md`, "What is left" | Audit 58/58, 0 gaps; every window beside its manual figure; the manual (web and PDF) in Help, 1.0-style alerts (back 7 Dec) | Not built: the Fleet Window (never shown in the manual), the start-up dialog, windows' free placement. The About item still reads 1.2. Optional: 1.0 looks for what later rulesets add |
+| Mac 1.0 (1990, from its manual) | mac10 | `docs/mac10-skin.md`, "What is left" | Audit 58/58, 0 gaps; every window beside its manual figure; the manual (web and PDF) in Help, 1.0-style alerts (back 7 Dec); its own About box ("About Spaceward Ho! 1.0…": how this version was rebuilt, with links to the manual and the PDF, 7 Dec) | Not built: the Fleet Window (never shown in the manual), the start-up dialog, windows' free placement. Optional: 1.0 looks for what later rulesets add |
 | Mac 1.2F (1992) | mac12 | `docs/12-findings.md`, "What is left" | Audit 548/548, 0 gaps; the losing colony's name settled 7 Dec (the original does not blink it) | Uncaptured: budget bars with 11+ colonies, the win screen, Build's veil. Files not in hand: 1.2F's colour pictures |
-| Mac 2.0.1 (1992) | mac2, mac2c | `docs/mac201-findings.md`, "What is left" | Audit 564/564, 0 gaps | End Turn button in French, German, Turkish, Spanish (drawn in the Mac's lettering). Identify / Join not shown by choice (a shared game file) |
+| Mac 2.0.1 (1992) | mac2, mac2c | `docs/mac201-findings.md`, "What is left" | Audit 564/564, 0 gaps; its own manual in Help (7 Dec): Jake's scan of the Mac 2.0 manual as web pages, `assets/manuals/2.0-mac/`, and as a PDF, `assets/manuals/2.0-mac.pdf` (English only; its hover tips still come from the DOS 2.0 manual and say so) | End Turn button in French, German, Turkish, Spanish (drawn in the Mac's lettering). Identify / Join not shown by choice (a shared game file) |
 | DOS 2.0 (1993) | dos (DOS look) | `docs/dos20-findings.md`, "What is left" | Audit 1965/1965, 0 gaps; Jake's whole DOS capture list in hand (24 Nov); every window at the screen's own scale (7 Dec) | The budget heading "0% Linear 100%" (spacing and ticks off by a pixel or two); report sounds never recorded |
 | Windows 3.1 2.0 (1993) | dos (Windows 3.1 look) | `docs/status-win31.md`, "What is left" | Audit 750/750, 0 gaps; 25 of the 27 screens done (Organize Ships past four piles 7 Dec: columns 136 apart, the "i" out), Help a kept difference, copy protection and an alert the code never calls not built | The Printing box uncaptured; Jake's look at the preview |
 | Amiga 2.0 / 2.1 (1994-95) | amiga | `docs/amiga-skin.md`, "What is left" | Audit 861/861, 0 gaps; "Amiga finished" 23 Nov | Uncaptured: the Info menu's items, the sizing gadget, pressed window gadgets, Game Information (the "i"); real-play's fleet drag starts a few pixels off the marker (tool only) |
@@ -77,8 +77,6 @@ private repo, `originals/mac-2.0-manual/`) could become 2.0.1's Help the same wa
 | The AI homages | Claude rules + Cozy skin; Gemini rules + Gemini skin; Claude's Classic layout | `docs/ai-homages/`, `docs/claude-rules/`, `docs/cozy-skin/`, `docs/gemini-rules/` | Integrated and tested; "made by an AI" note shown | By choice of their authors: Gemini's endgames can stall in large galaxies (its own design, kept); Claude rules' optional step 4 (difficulty rating, master points) is Jake's call |
 | Translations | every skin | `docs/translations.md`, `docs/translations-notes/HANDOFF.md` | Notes and manuals in French, German, Spanish, Turkish, each Gemini-reviewed and wired into Help | The translation notice (designed, not built); a click-through of a Spanish and a Turkish game's Help; the interface strings (about 1,180 a language) never reviewed by Gemini; the Turkish suffix patches; the Full Hoedown list |
 
-Not on any list until now: Jake's scan of the **Mac 2.0 manual** (85 pages, private repo `originals/mac-2.0-manual/`) could be 2.0.1's
-Help as 1.0's now is (`js/help.js` still says "their manuals aren't in the archive" and opens the DOS 2.0 manual for Mac 2.0.1).
 
 ## Old commit ids in the docs
 

@@ -144,13 +144,14 @@ root.HOMANUALS = {
   // no 1.2F manual is in the archive; its rules are DOS 2.0's, so the DOS
   // 2.0 manual is the closest
   12: { en: ['assets/manuals/2.0-dos/index.html', 'Spaceward Ho! 2.0 manual (DOS; closest to Mac 1.2)'], fr: ['assets/manuals/2.0-dos-fr/index.html', 'Spaceward Ho! 2.0 manual (DOS; closest to Mac 1.2)'], de: ['assets/manuals/2.0-dos-de/index.html', 'Spaceward Ho! 2.0 manual (DOS; closest to Mac 1.2)'], es: ['assets/manuals/2.0-dos-es/index.html', 'Spaceward Ho! 2.0 manual (DOS; closest to Mac 1.2)'], tr: ['assets/manuals/2.0-dos-tr/index.html', 'Spaceward Ho! 2.0 manual (DOS; closest to Mac 1.2)'] },
-  // the Mac editions (js/rules-mac20.js, js/rules-mac405.js): their manuals
-  // aren't in the archive; the same version's other edition's is the closest
-  mac20: { en: ['assets/manuals/2.0-dos/index.html', 'Spaceward Ho! 2.0 manual (DOS; the same version as Mac 2.0.1)'], fr: ['assets/manuals/2.0-dos-fr/index.html', 'Spaceward Ho! 2.0 manual (DOS; the same version as Mac 2.0.1)'], de: ['assets/manuals/2.0-dos-de/index.html', 'Spaceward Ho! 2.0 manual (DOS; the same version as Mac 2.0.1)'], es: ['assets/manuals/2.0-dos-es/index.html', 'Spaceward Ho! 2.0 manual (DOS; the same version as Mac 2.0.1)'], tr: ['assets/manuals/2.0-dos-tr/index.html', 'Spaceward Ho! 2.0 manual (DOS; the same version as Mac 2.0.1)'] },
+  // the Mac 2.0 manual (Delta Tao, 1991-1992), from PC Games Vault, scanned by Jake (tools/manuals/src/2.0-mac); English only
+  mac20: { en: ['assets/manuals/2.0-mac/index.html', 'Spaceward Ho! 2.0 manual (Mac)'] },
+  // Mac 4.0.5 (js/rules-mac405.js): its manual isn't in the archive; the same version's Windows help is the closest
   mac405: { en: ['assets/manuals/4.0.5/index.html', 'Spaceward Ho! 4.0.5 help (Windows; the same version as Mac 4.0.5)'], fr: ['assets/manuals/4.0.5-fr/index.html', 'Spaceward Ho! 4.0.5 help (Windows; the same version as Mac 4.0.5)'], de: ['assets/manuals/4.0.5-de/index.html', 'Spaceward Ho! 4.0.5 help (Windows; the same version as Mac 4.0.5)'], es: ['assets/manuals/4.0.5-es/index.html', 'Spaceward Ho! 4.0.5 help (Windows; the same version as Mac 4.0.5)'], tr: ['assets/manuals/4.0.5-tr/index.html', 'Spaceward Ho! 4.0.5 help (Windows; the same version as Mac 4.0.5)'] },
 };
 root.HOMANUALS.android = root.HOMANUALS.ios;
-// the Mac editions' hover help: the same version's other edition's texts
-root.HOHELP_RULES.mac20 = root.HOHELP_RULES.mac20 || root.HOHELP_RULES.dos;
+// the Mac editions' hover help: the same version's other edition's texts. Mac 2.0.1's are the DOS 2.0
+// manual's (its tips were written from that one), so its tips name that manual (manual: the HOMANUALS id)
+root.HOHELP_RULES.mac20 = root.HOHELP_RULES.mac20 || Object.defineProperty(Object.assign({}, root.HOHELP_RULES.dos), 'manual', { value: 'dos' });
 root.HOHELP_RULES.mac405 = root.HOHELP_RULES.mac405 || root.HOHELP_RULES['405'];
 })(this);
