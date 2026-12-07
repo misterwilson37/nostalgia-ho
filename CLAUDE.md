@@ -43,8 +43,11 @@ code before acting on it, and then fix whichever is wrong.
 
 ## Before you commit
 
-- Changed `js/` or `index.html`: `node tools/stamp.js` (the pre-commit hook does it with
-  `git config core.hooksPath .githooks`). If only the stamp changed in `index.html`, revert it.
+- **First thing in a fresh clone:** `git config core.hooksPath .githooks`. The pre-commit hook then stamps the build and
+  runs `node tools/docs-check.js`, which stops a commit that leaves a broken link, a path that doesn't exist, a doc missing
+  from `docs/README.md` or a brief without its banner.
+- Changed `js/` or `index.html`: `node tools/stamp.js` (the hook does it). If only the stamp changed in `index.html`,
+  revert it.
 - Changed a ruleset: `node tools/test.js <id>` (headless games), `node tools/fallbacks.js`, `node tools/notes-check.js`.
 - Changed a skin's windows: `node tools/display-audit.js <id> --gaps`.
 - Changed a manual: `python3 tools/manuals/build-manuals.py --check`, `node tools/manual-links.js`.

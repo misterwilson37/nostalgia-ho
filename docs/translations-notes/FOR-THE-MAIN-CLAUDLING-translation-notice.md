@@ -1,5 +1,7 @@
 # For the main Claudling: the translation notice and a "Translation notes…" item
 
+> **Still open (7 Dec 2026):** a spec, not built: no notice window and no "Translation notes…" item in the code.
+
 Jake's request (Paşa Pişmaniye's session). A spec, not code: `js/skins/classic/ui.js`, `js/ui-text.js` and the manual
 footer are shared files, so their owner writes the code. The words in every language are below, ready to paste as rows.
 

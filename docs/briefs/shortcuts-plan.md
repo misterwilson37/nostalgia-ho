@@ -1,5 +1,7 @@
 # Keyboard shortcuts with Shift: the plan (Jake, 26 Nov 2026)
 
+> **Still open (7 Dec 2026):** not started; the key list (`docs/briefs/brief-shortcuts.md`) waits on Jake's approval.
+
 **Not started.** Agreed in outline with Jake; the next session lists the keys and brings the list back to him before building.
 
 The problem: the originals' keys (Mac Cmd+T, Windows Ctrl+T / Ctrl+N / Ctrl+W, Cmd+Q) belong to the browser, which a page can't

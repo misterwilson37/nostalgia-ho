@@ -1,6 +1,10 @@
 #!/bin/sh
-# a new build stamp in index.html when a commit changes the page or its code
-# (tools/stamp.js); set up with: git config core.hooksPath .githooks
+# set up with: git config core.hooksPath .githooks
+# 1. a new build stamp in index.html when a commit changes the page or its code (tools/stamp.js)
 if git diff --cached --name-only | grep -q -E '^(js/|index\.html$)'; then
   node tools/stamp.js >/dev/null && git add index.html
+fi
+# 2. the docs still match the repository (tools/docs-check.js; CLAUDE.md, "Keeping the docs true")
+if git diff --cached --name-only | grep -q -E '(\.md$|^js/|^tools/|^docs/)'; then
+  node tools/docs-check.js >/dev/null || { node tools/docs-check.js; echo 'pre-commit: fix the docs above (node tools/docs-check.js)'; exit 1; }
 fi

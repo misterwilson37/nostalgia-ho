@@ -2,7 +2,7 @@
 
 Start at **`STATUS.md`**: what is done and what is left, for every version, checked against the code. The rest is
 detail behind it. Everything here falls into one of the kinds below; when you add a doc, put it in the right kind and
-add its line here.
+add its line here (`node tools/docs-check.js` fails until you do).
 
 ## 1. Status (the record of what is left)
 
@@ -67,8 +67,9 @@ their routine lists.
 
 ## 5. Briefs: jobs written for another session
 
-`briefs/`: the jobs still open (the Android 5 look, the boss key, the keyboard shortcuts and their plan, the DOS pixel
-pass's known differences, `briefs-for-other-claudes.md`). Each has a banner saying what is open. When one is finished,
+`briefs/`: the jobs still open: `brief-android5-look.md` (the Android 5 look), `brief-boss-key.md` (the boss key),
+`brief-shortcuts.md` and `shortcuts-plan.md` (the keyboard shortcuts), `brief-dos-pixel-pass.md` (the DOS pixel pass's
+known differences), `briefs-for-other-claudes.md` (several small jobs). Each has a banner saying what is open. When one is finished,
 move it to `archive/`, fix the links (`grep -rn brief-<name>`), and update `STATUS.md`.
 
 ## 6. Hand-back packages (one session's work, integrated)

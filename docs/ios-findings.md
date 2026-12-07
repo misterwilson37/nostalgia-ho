@@ -228,7 +228,7 @@ iOS and Android are offered in English, their own language, and in **French** an
 `fr.lproj` and `tr.lproj` each hold the whole `objectdictionary.plist`, the same 27 lists
 with the same counts as `en.lproj` (the Turkish sprintf Templates lack the last, "Fleet
 %d"), which the program reads in the device's language; the Android build's
-`assets/fr.lproj` and `tr.lproj` have the same lists, line for line, and the same help
+`fr.lproj` and `tr.lproj` (in the APK's `assets` folder) have the same lists, line for line, and the same help
 pages. `tools/extract/languages.py` copies the lists the remake reads into
 `js/lang-data.js` and the help pages to `assets/skins/ios/help-fr/` and `help-tr/`
 (pictures decoded from the iPhone's PNGs, as `tools/extract/ios.py` does the English ones).
@@ -1242,7 +1242,7 @@ Not settled: a colony's shot colour (player record +0x14 + luck: what +0x14 is w
 
 ### The app's other dialogs (November 2026, fifth pass; `appDialog`, `openDipIOS`, `openAutoPlayIOS`, `openArmageddonIOS`, `openScrapIOS` in `js/skins/ios/ui.js`)
 
-Dip Into Savings (`DipIntoSavingsDialogLayer`), Auto Play (`AutoPlayLayer`), Armageddon (`ArmageddonLayer`), Scrap Ship Types (`ScrapShipTypesLayer`, `ScrapShipMenuItem`) and the Evacuate question are the app's own dialogs now (the classic page's modal is not shown in this skin for the iOS and Android rulesets): layout from `tools/floats.py` and the assembly, the wording from the app's own lists in the game's language (Misc Strings are read by index, **Alert Strings and sprintf Templates by number less one**: `FUN_10008ecfc` and the strings object's `+0x60` method, so Armageddon's questions are Alert Strings 3 and 4 by index and the percent is template 26 "%ld%%"). Details in the comments of each function. Read and kept as differences or unsettled:
+Dip Into Savings (`DipIntoSavingsDialogLayer`), Auto Play (`AutoPlayLayer`), Armageddon (`ArmageddonLayer`), Scrap Ship Types (`ScrapShipTypesLayer`, `ScrapShipMenuItem`) and the Evacuate question are the app's own dialogs now (the classic page's modal is not shown in this skin for the iOS and Android rulesets): layout from `audit/ios-1.2.9/tools/floats.py` (private repo) and the assembly, the wording from the app's own lists in the game's language (Misc Strings are read by index, **Alert Strings and sprintf Templates by number less one**: `FUN_10008ecfc` and the strings object's `+0x60` method, so Armageddon's questions are Alert Strings 3 and 4 by index and the percent is template 26 "%ld%%"). Details in the comments of each function. Read and kept as differences or unsettled:
 - Auto Play: the toggle of "Do (NOT) Turn Off When Something Interesting Happens" is a `CCMenuItemFont` whose size is the class's global (`+[CCMenuItemFont setFontSize:]`); the gear's init sets 24, other windows set 16 or 32 later. The remake takes 24 (drawn at 0.75). The first values are CPrefs' (`0x10003dbd8`: 50, 50, "turn off", 4 seconds); the browser keeps the toggle and the seconds in `ho.ios.auto`. "Play One Turn" has the computer plan the orders only (`computerPlayMyTurn`), and does not end the turn (the remake's old window ended it).
 - Armageddon: the menu's size after `alignChildrenVerticallyWithPadding:` (the toggle item's contentSize times its scale) was taken as the picture's own 110 points.
 - `showOff` of the Auto Play window has no caller.
