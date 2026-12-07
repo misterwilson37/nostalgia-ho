@@ -14,7 +14,24 @@ Sources:
   every routine; `docs/original-findings.md` the rules.
 - Jake's play-test issues (bugs of the original, patch candidates): `docs/issues-505-android.md` (M1-M6 Mac, A1-A5 Android).
 
-## Where it stands (26 Nov 2026)
+## What is left (inventory, 7 Dec 2026; checked against the code that day; keep it current, and `docs/STATUS.md`'s line with it)
+
+The rules are done (`coverage-505.md`), the display audit is finished (`node tools/display-audit.js mac505`: 6,476 routines, 0 open,
+0 gaps), and the `mac5` skin is built and the default (units 0-12 below, each beside its capture). What is still open:
+
+1. **Unit 13, the wrap-up**, never started: real-play at four sizes, digests, human-play, ui-lang-audit, notes-check, and the screens put
+   beside the captures for Jake.
+2. **The units' "Left:" lines** (all small): Charcoal stands in as Chicago 12 (unit 1; Apple's font is not shipped); the colonies'
+   colour mix sampled, not read from FUN_10089750, and PBAR's scroll bar drawn as Platinum's (2); a network game's turn time limit and
+   the report pictures' white edges on the bubble (5); Connect To Server and Balloon Help dimmed (6, by choice); the name field's rules
+   for an existing design and Arriving In from the engine's arrival (7); the dressed windows' last pixels (8); the pause between a
+   battle's rounds, not found in the code (10).
+3. **The Mac OS X (Aqua) look** carries the "i" (`mac505-aqua`) until Jake has a capture of 5.0.5 on Mac OS X (`docs/roadmap.md`).
+4. **Jake's play-test issues** (`docs/issues-505-android.md`): M1, M3 and M5 settled or done; M2 answered by the code (Build
+   opens on the design chosen last this game, else the newest: FUN_10099420, unit 7, as the remake does); M4 (the nameless design)
+   not settled in the code, and the remake never makes one.
+
+## Where it stood (26 Nov 2026; history: `mac5` has been built since, see the units)
 
 The rules are done (`js/rules-original.js`: 185 of 190 rule routines, `coverage-505.md`). **The look is not.** No 5.0.5 skin
 exists: ruleset `original` opens in `classic`, the remake's own page (a grey sidebar with Savings / Budget / Technology / star

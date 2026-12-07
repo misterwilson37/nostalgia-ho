@@ -67,6 +67,19 @@ private repo, `originals/mac-2.0-manual/`) could become 2.0.1's Help the same wa
   German DOS 2.0's disk 2); a real Amiga (optional).
 - **Other versions** (5.0.5, the Palm, iOS / Android, the remake's own skins): see "Other versions" below.
 
+## Other versions (audited 7 Dec)
+
+| Version | Skins | Detail | Done | What is left |
+|---|---|---|---|---|
+| Mac 5.0.5 | mac5 (the default), Claude's Classic layout | `docs/status-505.md`, "What is left" | Rules 185/190 routines; audit 6476/6476, 0 gaps; units 0-12 built, each beside a capture; mac5 the default skin (6 Dec) | Unit 13, the wrap-up checks, never run; small "Left:" lines in units 1-10; the Mac OS X look's "i" (needs a capture); M4 (Jake's nameless design) unsettled in the code |
+| Palm 5 1.0.4 | palm | `docs/status-palm.md`, "Next" | Every form done beside its capture (units 1-7f); audit 1041/1041, 0 open | The audit's 6 gaps are recorded differences: the Palm's two system sounds, the start-up busy box, and two readings that need a real device (the recentre when a form closes, the $ list's scroll when it opens) |
+| iOS 1.2.9 / Android 1.2.8 | ios, android | `docs/status-ios.md`, "What is left" (back 7 Dec) | Audit 5044/5044, 0 gaps; iOS screens done beside Jake's iPad captures | Android's windows not yet compared with the Fire shots; New Game's lower rows; Scrap's type order; the start star and opening income; Android issues A1, A2, A5 (`docs/issues-505-android.md`). No iPhone, Hall of Fame, Master Points or Help captures |
+| The AI homages | Claude rules + Cozy skin; Gemini rules + Gemini skin; Claude's Classic layout | `docs/ai-homages/`, `docs/claude-rules/`, `docs/cozy-skin/`, `docs/gemini-rules/` | Integrated and tested; "made by an AI" note shown | By choice of their authors: Gemini's endgames can stall in large galaxies (its own design, kept); Claude rules' optional step 4 (difficulty rating, master points) is Jake's call |
+| Translations | every skin | `docs/translations.md`, `docs/translations-notes/HANDOFF.md` | Notes and manuals in French, German, Spanish, Turkish, each Gemini-reviewed and wired into Help | The translation notice (designed, not built); a click-through of a Spanish and a Turkish game's Help; the interface strings (about 1,180 a language) never reviewed by Gemini; the Turkish suffix patches; the Full Hoedown list |
+
+Not on any list until now: Jake's scan of the **Mac 2.0 manual** (85 pages, private repo `originals/mac-2.0-manual/`) could be 2.0.1's
+Help as 1.0's now is (`js/help.js` still says "their manuals aren't in the archive" and opens the DOS 2.0 manual for Mac 2.0.1).
+
 ## Old commit ids in the docs
 
 Commit ids written before 3 Dec (e.g. `1c2d05e`, `925cc53`) are from the history the squash replaced: they are not on `main`, but

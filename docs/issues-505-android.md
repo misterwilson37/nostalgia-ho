@@ -1,7 +1,7 @@
 # 5.0.5 and Android 1.2.8: Jake's play-test issues (catalogue, 20 Nov 2026)
 
 A place to collect what Jake found playing the Mac 5.0.5 original (the full "cracked" copy, SheepShaver, Mac OS
-9.0.4) and the Android 1.2.8 original (a Fire tablet), 19 Nov 2026, with what his captures show. **M1 settled 27 Nov (below); the rest not yet.** Each item says whether it is a bug in the original (so a candidate for the
+9.0.4) and the Android 1.2.8 original (a Fire tablet), 19 Nov 2026, with what his captures show. **7 Dec 2026: M1 settled (27 Nov), M3 works in the remake (27 Nov), M5 done (1 Dec); M2 answered by the code (Build opens on the design chosen last, FUN_10099420: `docs/status-505.md` unit 7); M4 not settled; A1, A2 and A5 open (`docs/status-ios.md`). The "Next" at the foot is from 20 Nov.** Each item says whether it is a bug in the original (so a candidate for the
 patch, `rs.fixes`) or something for the remake's own screens (modern conveniences), and what is still a guess.
 
 The rulesets: 5.0.5 is `original` (`js/rules-original.js`, skin `classic`); Android is `android`

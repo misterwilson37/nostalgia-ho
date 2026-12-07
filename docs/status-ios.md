@@ -58,6 +58,14 @@ screenshot beside the crop. Zoom on each part. `HOVIEW()` gives the map's number
 | Armageddon's map | 345-378 | **Done 29 Nov** | The explosion waits for its report: `-[MessageNode doReportAction:game:]` 0x1000137cc, run by `TurnMessageLayer updateMessageState` as a report comes up, sends report 0x46f ("…half of the stars to supernova!") to `displaySupernova:` for that year's stars and 0x43b to one star's; before it the star stays supernova_going3 (shots 345-360: red planets; 361-377: the explosion right after the report). The remake ran it as the turn opened. The rings' dust was counted in years, not turns (0x1000323c0 takes 1 a turn), so with 10 years a turn they were gone after two turns; they now fade over 19 turns. |
 | Android's windows | Fire shots | Not yet compared | |
 
+## What is left (inventory, 7 Dec 2026)
+
+This file was written 29-30 Nov and lost in the 3 Dec history squash; it came back on 7 Dec (`docs/STATUS.md`). The display audit is
+finished (`node tools/display-audit.js ios`: 5,044 routines, 0 open, 0 gaps). Open: every screen above but **Android's windows** (not yet
+compared beside the Fire shots); New Game's lower rows (about 30 crop pixels, unsettled); the order of Scrap's types; the items under
+"Open" below. Not captured at all: any iPhone layout, the Hall of Fame, Master Points, Help. Jake's Android issues A1 (the panel drawn
+over windows: the port's bug, not copied), A2 (battle windows taller than the screen) and A5 are in `docs/issues-505-android.md`.
+
 ## Open (found, not changed)
 
 - **Phone or tablet layout on an Android tablet's browser.** The app takes the tablet layout from the device (the Fire: 962 x 601 dp, over Android's
@@ -81,5 +89,5 @@ screenshot beside the crop. Zoom on each part. `HOVIEW()` gives the map's number
   first), so it now goes under the sidebar. The planet buttons, the fleets box and the satellite menu are the map's too and still draw over it: they take
   touches, so they wait for a check of how a touch by the sidebar's edge behaves in the app.
 - **Fixed 30 Nov:** `tools/skin-remake-ios.js` and `tools/skin-endgame.js` set the New Game through the page's hidden form, as real-play does, and the end test answers the app's dialogs; both pass with the iOS and Android skins.
-- **(was) `tools/skin-remake-ios.js` is out of date:** it waits for the page's New Game form, which the iOS skin no longer shows (it fails the same way
+- ~~**(was) `tools/skin-remake-ios.js` is out of date:**~~ (fixed 30 Nov, the item above) it waits for the page's New Game form, which the iOS skin no longer shows (it fails the same way
   on `main` before these changes).
