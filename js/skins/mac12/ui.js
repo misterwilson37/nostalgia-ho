@@ -4560,10 +4560,10 @@ function watchInact75() {
   INACT75.obs = new MutationObserver(check); INACT75.obs.observe(document.body, { childList: true }); check();
 }
 // The menu bar's right end under System 7.5 (Jake's shots, 4.0.5's 008 and 3.0.1's 012): the Date & Time control panel's clock, the day and
-// the time to the second ("Sun 7:25:45 PM"), Chicago 12 in (102, 51, 204), ending at 569; then the Help menu's icon (Apple's balloon, `mbhelp75`, colour only: no B&W capture)
+// the time to the second ("Sun 7:25:45 PM"), Chicago 12 in (102, 51, 204), ending at 569; then the Help menu's icon (Apple's balloon, `mbhelp75`)
 // and the application menu's icon, 16 x 16 at (608, 1) in 4.0.5 and (608, 2) in 3.0.1: the program's own (not the Color Picts file's) ics8
 // 200 in 3.0.1, icl8 200 made small by System 7.5's rule in 4.0.5 (tools/extract/shrink_icon.py; both the shots' pixels exactly; app16.png
-// in mac3c and mac4c). Colour only (no black-and-white capture). The time is this computer's.
+// in mac3c and mac4c; black and white: the 1-bit members, ics# 200 / ICN# 200 made small by the same rule, in mac3 and mac4: no capture). The time is this computer's.
 function menuClock75() {
   const mb = document.getElementById('menubar'); if (!mb) return;
   let ck = document.getElementById('mbclock75');
@@ -4571,15 +4571,17 @@ function menuClock75() {
     mb.style.position = 'relative';
     ck = A().el('span', { id: 'mbclock75', 'aria-hidden': 'true', style: `position:absolute;right:70px;top:1px;height:20px;line-height:20px;white-space:nowrap;pointer-events:none;color:${COLOUR3 ? '#6633cc' : '#000'};font:15px/20px 'Mac Chicago 12', Chicago, Charcoal, Geneva, sans-serif` });
     mb.append(ck);
-    if (COLOUR3) { // the Help menu's balloon, 15 x 15 at (579, 2) in 4.0.5's s7-67 and (580, 2) in 3.0.1's shot 012, the same pixels
-      const P = { '.': '#fff', 0: '#aaa', 1: '#bbb', 2: '#ccc', 3: '#eee', 4: '#555', 5: '#333', 6: '#000', 7: '#ff0', 8: '#ddd', 9: '#111', A: '#222', B: '#777', C: '#888', D: '#444' };
-      const R = ['..00000000000..', '.1231456541320.', '023160716661324', '08796A..9666784', '087B6C.75666784', '087.8..86661784', '0877..1C6A27784', '08377.C6B177384',
+    { // the Help menu's balloon, 15 x 15 at (579, 2) in 4.0.5's s7-67 and (580, 2) in 3.0.1's shot 012, the same pixels: System 7.5.5's
+      // icon -16490 (its ics8 those pixels exactly). In black and white its ics# -16490, the dotted balloon (no capture: the System's 1-bit member)
+      const P = COLOUR3 ? { '.': '#fff', 0: '#aaa', 1: '#bbb', 2: '#ccc', 3: '#eee', 4: '#555', 5: '#333', 6: '#000', 7: '#ff0', 8: '#ddd', 9: '#111', A: '#222', B: '#777', C: '#888', D: '#444' } : { '#': '#000', o: '#fff' };
+      const R = !COLOUR3 ? ['  #o#o#o#o#o#  ', ' #ooo#####ooo# ', '#ooo#ooo###ooo#', 'ooo###ooo###oo#', '#oo###ooo###oo#', 'oooo#ooo####oo#', '#ooooooo###ooo#',
+        'ooooooo###oooo#', '#oooooo##ooooo#', 'ooooooo#oooooo#', '#oooo#####oooo#', 'oooooooooooooo#', '#oooo#####ooo##', ' #oooo###ooo## ', '  ###########  '] : ['..00000000000..', '.1231456541320.', '023160716661324', '08796A..9666784', '087B6C.75666784', '087.8..86661784', '0877..1C6A27784', '08377.C6B177384',
         '008377CD1773814', '0018372C8738104', 'C00184D6D4810C4', 'CC0012838210CC4', 'CBCC04D6D40CCB4', '.BBCC0A6A0CCB4.', '..44444444444..'];
       const cv = A().el('canvas', { id: 'mbhelp75', width: 15, height: 15, style: `position:absolute;left:auto;right:${V4 ? 46 : 45}px;top:2px;width:15px;height:15px;image-rendering:pixelated;pointer-events:none` });
-      const x = cv.getContext('2d'); R.forEach((r, y) => [...r].forEach((c, i) => { x.fillStyle = P[c]; x.fillRect(i, y, 1, 1); }));
+      const x = cv.getContext('2d'); R.forEach((r, y) => [...r].forEach((c, i) => { if (!P[c]) return; x.fillStyle = P[c]; x.fillRect(i, y, 1, 1); }));
       mb.append(cv);
     }
-    if (COLOUR3) mb.append(A().el('img', { id: 'mbapp75', src: `assets/skins/${V4 ? 'mac4c' : 'mac3c'}/sprites/app16.png`, alt: '', style: `position:absolute;left:auto;right:16px;top:${V4 ? 1 : 2}px;width:16px;height:16px;image-rendering:pixelated;pointer-events:none` }));
+    mb.append(A().el('img', { id: 'mbapp75', src: `assets/skins/${V4 ? 'mac4' : 'mac3'}${COLOUR3 ? 'c' : ''}/sprites/app16.png`, alt: '', style: `position:absolute;left:auto;right:16px;top:${V4 ? 1 : 2}px;width:16px;height:16px;image-rendering:pixelated;pointer-events:none` }));
     const D = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
     const tick = () => { const c = document.getElementById('mbclock75'); if (!c) return; const d = new Date(), h = d.getHours() % 12 || 12;
       c.textContent = `${D[d.getDay()]} ${h}:${String(d.getMinutes()).padStart(2, '0')}:${String(d.getSeconds()).padStart(2, '0')} ${d.getHours() < 12 ? 'AM' : 'PM'}`; setTimeout(tick, 1000 - d.getMilliseconds()); };

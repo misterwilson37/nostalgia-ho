@@ -50,7 +50,7 @@ SheepShaver held two planets by 2200); Quick Help 3010 (no caller found in the c
 
 **(e) Not built by choice** (no change unless Jake asks): the System 7 file boxes, Personalize, Please Identify Yourself and the new
 player box (the remake sets players at New Game: the Ho! menu's "New game options…"), Balloon Help and the Application menu (their
-icons are drawn, 7 Dec, from shot 012; the menus don't open), printing, network and file alerts, the save question (the remake saves by
+icons are drawn, 7 Dec: shot 012's pixels in colour, the 1-bit icons in black and white; the menus don't open), printing, network and file alerts, the save question (the remake saves by
 itself; File > Save keeps a copy to come back to, 7 Dec: `saveCopy`); the bubble's Review button is hidden (battles open from the Report
 Window).
 
