@@ -401,7 +401,7 @@ See `docs/open-questions.md` (2.0 section). Not implemented, by choice or not ye
 
 - Several human players: 2.0 joins humans one at a time with passwords; the remake's hot
   seat takes turns on one computer instead.
-- 2.0's Send Message window (`SENDMESSAGEDLGPROC`). (Built since: the Explored Planets list,
+- ~~2.0's Send Message window (`SENDMESSAGEDLGPROC`)~~ (built since: js/rules-dos.js `canned20`, `chatLimit: 10`; js/skins/dos/ui.js `chatDos`; 7 Dec audit). (Built since: the Explored Planets list,
   `LISTSTARSDLGPROC`/`FUN_1070_0033`, dialog 17, as `rs.exploredList`, and the Options
   menu's polling time, battle speed, Show Event Messages and Review Announced Battles,
   `POLLSPEEDDLGPROC`, `BATTLESPEEDDLGPROC`, dialogs 26 and 8, as `rs.options`.) (The

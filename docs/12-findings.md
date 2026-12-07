@@ -285,6 +285,22 @@ Four 1.2 rules were changed after comparing 1.2's code with 2.0's; each is 1.2's
   before then (the build window queues a marked type). The remake scraped a type when it
   was ordered; it now marks it (js/rules-dos.js `flagScrapDesign20`, `scrapMarked20`).
 
+## What is left (inventory, 7 Dec 2026; checked against the code that day; keep it current, and `docs/STATUS.md`'s line with it)
+
+The rules are read and implemented (`docs/coverage-12.md`), the display audit is finished (`node tools/display-audit.js 12`: 548
+routines, 0 gaps), and the skin's screens were compared with Jake's captures (section "The skin against the captures", below). Open:
+
+1. **A losing colony's blinking name** (DrawHBarControl @c091e erases the name when its last argument is set): this file says not
+   built; the audit's DrawHBarControl row is `fixed` without mentioning it. Unsettled: the callers that toggle the argument were not
+   traced, and the remake doesn't blink.
+2. **Not yet seen in a capture:** the budget bars with 11 or more colonies, the win screen, Build Ships' veil over the unbuilt part
+   (its pen mode read from the code: GUESS).
+3. **Lost captures:** `audit/mac-1.2F/captures-system6-jake2/` (Jake's second System 6 set, cited below for List Ship Types,
+   Rename and Organize) is not on the private repo's `main`: it is on branch `claude/intelligent-turing-68s5cd` only (dropped in the
+   history squash). Bring it back.
+4. **Files not in hand:** 1.2F's colour pictures file (`docs/roadmap.md`, "Waiting on others").
+5. **Not built by choice:** DLOG 6100 (no menu item opens it); the grow box (kept difference).
+
 ## Pictures and sounds the skin needs
 
 ### Map icons (`SetPlanetTypesForStar @a3806`)

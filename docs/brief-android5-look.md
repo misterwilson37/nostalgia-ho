@@ -1,5 +1,7 @@
 # Brief: an Android 5–6 (Material) look for the Android skin
 
+> **Brief still open (7 Dec 2026 audit):** not built: no Material look in js/os/ on 7 Dec 2026. Any branch it names is merged into `main`, the live site; work from `main`. What is left anywhere: `docs/STATUS.md`.
+
 For another Claude (or Gemini). Work from the repo `misterwilson37/nostalgia-ho`, branch
 `claude/kind-davinci-ziq9bk` (the live site, spacewardho.com). Hand back a package like
 `docs/browser-looks/`: the CSS file plus a HANDOFF.md and screenshots.

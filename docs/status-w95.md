@@ -4,9 +4,22 @@
 A line is done only when the remake matches Jake's capture (a few pixels off is fine) and **Evidence** says where every part
 came from. Update the line in the same commit as the work, so the next session starts here, not from a handoff.
 
+## What is left (inventory, 7 Dec 2026; checked against the code that day; keep it current, and `docs/STATUS.md`'s line with it)
+
+All twelve units are done, the display audit is finished (`node tools/display-audit.js win405`: 8,703 routines, 0 gaps), and Jake's
+26 Nov captures are built. Every "Needs a shared file" question below has been answered in the code (each marked there). Open:
+1. **The windows' place:** the original centres its windows on the screen above the taskbar, so they sit 12-16 pixels higher than
+   the remake's (which centres on the whole page). Not fixed as of 7 Dec.
+2. **The Ctrl+ keys** are shown in the menus but do nothing: the Shift plan (`docs/shortcuts-plan.md`), waiting on Jake.
+3. **Jake's look** at `audit/win-4.0.5/remake-compare/` (private repo) and the preview.
+Not shown by choice: the Open Game file window, Chat and the take-over windows (network play only), "Save changes?" (the remake
+keeps the game as it goes).
+
 ## How a session runs
 
-1. `git pull --no-rebase` in both repos (branch `claude/eager-lovelace-ovw5uv`), read **Next** below, take the first open unit.
+(Written 18 Nov for the work branch; that branch is merged and `main` is now where work starts.)
+
+1. `git pull --no-rebase` in both repos, read **What is left** above, take the first open item.
 2. Work the unit. Commit and push after each screen, not each unit, so a cut-off loses at most one screen.
 3. Tick the unit, move **Next**, push. If time is left, take the next unit; never start a unit you can't finish its first screen of.
 
@@ -22,7 +35,7 @@ Sources (private repo `nostalgia-ho-sources`):
 - Code: `docs/coverage-405.md` names every routine; the decompile is in the private repo, `decompiled/win-4.0.5` (all.c, one file a
   routine under c/, HOW.md; the program is `extracted/win-2.0/SpcHo3x/CD/SPACEHO.EXE`, whose MFC message maps lead to each window's code).
 
-## Where it stands (18 Nov)
+## Where it stood (18 Nov; history: the screen has since been rebuilt, units below)
 
 The `w95` skin is the classic skin's layout (left sidebar, map, Game/Ships/Galaxy/View/Help menus) dressed with 4.0.5's
 pictures and sounds. The original's screen is quite different: a captioned window ("Juko in Milky Way in 2306"), the menu bar
@@ -158,7 +171,7 @@ All twelve units have had a pass. What is left, in order of value:
    defaults, Organize, Statistics, Battle Speed's range, battle luck, rivals' home stats, Ship Power): for the main session or Jake.
 3. Each unit's "Left" notes:
    none of the units' own; the shared-file questions below.
-4. Merging: the work is on `claude/eager-lovelace-ovw5uv` in both repos; staging and live are the main session's.
+4. ~~Merging~~ (done: the 18 Nov work branch is in `main`).
 5. Fixed 29 Nov by the Windows 3.1 look's session (checking every skin's bar drags for Jake): on phones and tablets the Technology bars never
    showed a fill, though dragging them changed the spending. `T.techBars = 'vertical'` held everywhere, and the one-column panel draws the bars
    lying down, so a fill that grows in height showed nothing; it is now a getter, standing bars only with the program's screen (`W95ON()`,
@@ -170,14 +183,15 @@ To compare: serve the repo (`python3 -m http.server 8765 --bind 127.0.0.1` from 
 
 ## Needs a shared file
 
-- Battle Speed's range: 4.0.5 for Windows sets its scroll bar from 4 to 60 ticks a shot (FUN_00410d1c); the 405 options (from the
+- ~~Battle Speed's range~~ Done (7 Dec audit: `js/rules-405.js` options battleSpeed min 4, max 60, def 10). Was: 4.0.5 for Windows sets its scroll bar from 4 to 60 ticks a shot (FUN_00410d1c); the 405 options (from the
   1.2 ruleset's `battleSpeed`, 10 to 60, 30) stop at 10, and the classic page treats a value under 10 as the default.
 - ~~Battle moods~~ Done 3 Dec (display audit): the 405 rules keep the luck as `b.lk` (as 3.0.1's), which the w95 window now reads (it read `b.luck`, never written). Was: 4.0.5 keeps each side's luck in its battle record (+0x104 / +0x106, FUN_00421430) and the window draws picture
   3140 / 3142 beside the face for -1 / +1 (FUN_00422339). `js/rules-405.js` duel rolls the luck (`lA`, `lD`) but doesn't keep it: one line,
   `rec.luck = [lA, lD]` after the roll, and the w95 window (screen.js `battleWindow95`, `b.luck`) shows them.
 - ~~Players' home stats~~ Done 3 Dec (display audit): the rules keep `p.knows405`; `playersPane` writes FUN_00489232's line, string 724 "%d.%1.1dG %d°", under a known rival's name (shot 321). Was: 4.0.5 writes a rival's home gravity and temperature under his name once he has told you ("My Stats",
   FUN_00489232, the player's +0x77c / +0x7a4); the remake's canned message doesn't record them for the receiver.
-- Graph History (dialog 354): 4.0.5 records Ship Power each turn (FUN_0043b47f, FUN_0041adc6's strength of your fleets); the remake's
+- ~~Graph History~~ Done 21 Nov (Ship Power: engine `recordHistory`'s `hx.pw`; net income: `hx.net`, which `graphDialog` draws as
+  Income). Was: (dialog 354): 4.0.5 records Ship Power each turn (FUN_0043b47f, FUN_0041adc6's strength of your fleets); the remake's
   history (`js/engine.js` recordHistory) keeps no such number, so the w95 window's Ship Power line stays empty. Income is the record's
   player +8, which the money pane shows as Net Income (FUN_00489ebe); the history's `inc` is gross: the record wants net.
 - Starting money and ships: answered, not a bug. Jake's game (shots 010 on: $100,000, 20,000 metal, Income $51,0xx, Pop 750,000, two
@@ -189,21 +203,21 @@ To compare: serve the repo (`python3 -m http.server 8765 --bind 127.0.0.1` from 
   go through it (screen.js `fleetRow` keeps its own wording only for a ruleset without one). The game is unchanged: over 60 turns, 405
   and mac405, patched and not, the state differs only in the arrivals' stored labels (`arr301[].label`), which moves the digests:
   405 a2373d0f6c4bd7b4 -> 5781574657a4a191, mac405 aa5282296ab6c4da -> a3844690ba4003fa.
-- Dip Into Savings, confirmed (FUN_00469757, Galaxy menu Ctrl+D): one sum, once. Dialog 358 asks "You currently have $%s in savings.
+- ~~Dip Into Savings~~ Done (7 Dec audit: `dipDialog` in js/skins/w95/screen.js, dialog 358, Ctrl+D). Was: confirmed (FUN_00469757, Galaxy menu Ctrl+D): one sum, once. Dialog 358 asks "You currently have $%s in savings.
   You can take out up to $%s. How much would you like?" (the most is savings less the borrowing limit, player +0x10 - +0x18, which is
   negative, so a dip can go into debt; the field starts at that most); OK takes the sum from savings (+0x10) and adds it to this turn's
   money (Total Money +0 and Net Income +8), the interest (+0x14) worked again. The 405 ruleset's standing share (classic `openDip`) is
   not 4.0.5's.
-- Preferences' and New Game's defaults, now read from the code (the profile reads at FUN_0047d8e8's callers, keys under "prefs", with
+- ~~Preferences' and New Game's defaults~~ Done 22 Nov (`rs.newGameDefaults`; battleSpeed def 10, poll def 1). Was: now read from the code (the profile reads at FUN_0047d8e8's callers, keys under "prefs", with
   these fallbacks): reviewBattles 1, shipShootDelay 10 (Battle Speed, ticks), pollTicks 60 (1 second), graphicBattles 1,
   groupBattleShots 1, showMessages 1, showFleetPaths 1, autoSortPlanets 1 (sortPlanetMethod 2), useLogScale 1, mapScale 17, sound 1,
   giveSpendingWarnings 1, giveOverspendingWarnings 1; for a new game playerSkill 0 (Novice), numCompPlayers 3, computerInt 1
   (Average), galaxySize 2, galaxyStyle 1, galaxyDensity 1, galaxyAttrs 15. Shot 040 agrees (Review ticked, Fast, 1 second). The 405
   options start unticked, 30 and 8, and the New Game form at Normal skill: the ruleset's defaults to change.
-- Organize Ships: 4.0.5 has it (shots 042, 044; FUN_0042b278 is 3.0.1's OrganizeFleets), the 405 ruleset has no `organizeFleets`, so the
+- ~~Organize Ships~~ Done 22 Nov (the 405 ruleset's organizeFleets; Open questions below). Was: 4.0.5 has it (shots 042, 044; FUN_0042b278 is 3.0.1's OrganizeFleets), the 405 ruleset has no `organizeFleets`, so the
   classic page offers none; the w95 skin's own Organize (screen.js `organizeDialog`, engine splitFleet / mergeFleets) is in its Ships
   menu. Give the ruleset `organizeFleets` if the other skins should have it too.
-- Statistics (Galaxy menu; dialog 355, shot 079: population gained / killed, enemy population killed, ships built / destroyed / enemy
+- ~~Statistics~~ Done 21 Nov (`statsDialog` on `p.st405`; Open questions below). Was: (Galaxy menu; dialog 355, shot 079: population gained / killed, enemy population killed, ships built / destroyed / enemy
   destroyed) needs counters the engine doesn't keep (`G.stat` has battles, captures, colonized).
 - Design names: answered, not a bug. A design is named at random from its class's list (FUN_0046472b; `js/rules-405.js` SHIP_NAMES,
   nameFor), and Jake's Rudolph, Hardy, Chevron, Talon and Apple are all in those lists.

@@ -4,7 +4,17 @@
 `docs/status-w95.md`: each line is one screen of the original. A line is done only when the remake, loaded as the screen first appears, matches
 the capture beside it (a few pixels off is fine) and **Evidence** says where every part came from. Update the line in the same commit as the work.
 
-## How a session runs
+## What is left (inventory, 7 Dec 2026; checked against the code that day; keep it current, and `docs/STATUS.md`'s line with it)
+
+The display audit is finished (`node tools/display-audit.js win20`: 750 routines, 0 gaps). In the table below 24 of 27 screens are
+done; Help is a kept difference (WinHelp), copy protection is not built, and the alert without a picture is never called. Open:
+1. **Organize Ships past four piles** still shows the "i" (`win31-organize-5-piles`, js/skins/dos/win31/dialogs.js), but Jake's
+   28 Nov shots 14-28 (`win20-jake2-vga16-shot0014..0028`) show piles in the second column (shot 24: five). Compare the column step
+   (the code's 135, the 28 Nov note's 136) beside shot 24, then take the "i" and its `docs/missing-screenshots.md` row out.
+2. **The Printing box** has never been captured (Print Map and Page Setup were, 28 Nov: "There is no printer available").
+3. **Jake's look at the preview** (Next, item 1).
+Decided (Jake, 3 Dec): after Close the remake goes to the Startup window, not the original's empty main window.
+
 
 1. `git pull --no-rebase` in both repos; read **Next** below.
 2. Serve the repo (`python3 -m http.server 8765 --bind 127.0.0.1 &`, note the PID, stop it by that PID), then for a screen:
@@ -125,4 +135,5 @@ Everything they settle, each compared beside the remake:
    above `panelDos`). Every skin's drags checked at four sizes, and the other skins' finds fixed with Jake's go-ahead (w95's Technology bars on phones,
    the Amiga's fleet marker, Ho! menu and Build window, the older Mac skins' Build window and Mac 1.0's layout on an upright phone): `docs/real-play.md`,
    "Bugs found" and "Bar drags, 29 Nov". New tool: `tools/bar-drag.js`. Each change in another skin's file has a dated comment saying why.
-8. Not captured, so not checked: Organize Ships with more than four piles, Page Setup, the Printing box (docs/missing-screenshots.md).
+8. ~~Not captured, so not checked: Organize Ships with more than four piles, Page Setup~~ (both captured 28 Nov: shots 14-28 and 11;
+   the five-pile "i" still to come off, "What is left" item 1), the Printing box (docs/missing-screenshots.md).

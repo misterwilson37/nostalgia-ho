@@ -1,5 +1,7 @@
 # Brief: the DOS 2.0 skin, screen by screen against the captures
 
+> **Brief still partly open (7 Dec 2026 audit):** its "Known differences, not yet fixed" are still open on 7 Dec 2026 (`docs/dos20-findings.md`, "What is left"). Any branch it names is merged into `main`, the live site; work from `main`. What is left anywhere: `docs/STATUS.md`.
+
 Jake (20 Nov 2026): "the whole DOS version is kind of a mess". His examples were "Gal axy", "Wi ndows", "Pl ayers" (gaps after narrow
 letters) and smeared New Game buttons. Those are fixed (below). The job now is the method that put the Mac 3.0.1 and 4.0.5 screens
 on their captures' pixels, applied to DOS: every screen beside its capture until they match, or the difference is explained.

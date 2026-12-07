@@ -1,5 +1,7 @@
 # Brief: Windows 3.1, chunk 3 (Ships)
 
+> **Historical brief (7 Dec 2026 audit): done** (`docs/status-win31.md`). Any branch it names is merged into `main`, the live site; there is no staging branch now. What is left anywhere: `docs/STATUS.md`.
+
 For a fresh Claude. Branch `claude/kind-davinci-ziq9bk` (staging; only the main Claude moves `main`). Read first: `docs/win20-findings.md` (the progress line, "The chunk plan",
 the chunk 1 section: the main window, the frame unit, what chunk 1 learnt about lists, edits and owner-drawn cells), `js/skins/dos/win31/` (the renderer: `templates.js`,
 `dialog.js`, `dialogs.js`, `hook.js`, `frame.js`). Emulator: private repo `/home/user/nostalgia-ho-sources/emulators/dosbox-win31/` (`run.sh`, `w31.py`; README in `emulators/`).

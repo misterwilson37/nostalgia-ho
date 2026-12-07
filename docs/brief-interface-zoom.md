@@ -1,5 +1,7 @@
 # Brief: make "Interface size" a true zoom (iOS and Android skins)
 
+> **Historical brief (7 Dec 2026 audit): done** (`docs/interface-zoom/HANDOFF.md`). Any branch it names is merged into `main`, the live site; there is no staging branch now. What is left anywhere: `docs/STATUS.md`.
+
 For another Claude. Repo `misterwilson37/nostalgia-ho`, branch `claude/kind-davinci-ziq9bk` (live site: never break it).
 
 ## The problem

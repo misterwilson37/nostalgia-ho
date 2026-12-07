@@ -1,5 +1,7 @@
 # Brief: re-check the DOS 2.0 audit's overlay rows with the corrected decompile
 
+> **Historical brief (7 Dec 2026 audit): done** (`docs/dos20-findings.md`, "Re-check of the overlay rows"). Any branch it names is merged into `main`, the live site; there is no staging branch now. What is left anywhere: `docs/STATUS.md`.
+
 For a fresh Claude. Branch `claude/kind-davinci-ziq9bk` (staging). Another agent works on the DOS skin at the same time: **edit only `docs/display/dos20.json`,
 `docs/dos20-findings.md` and new files under `tools/`** (public) and your own paths in the private repo.
 

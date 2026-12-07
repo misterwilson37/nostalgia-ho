@@ -1,5 +1,7 @@
 # Brief: every version opens at its own zoom
 
+> **Historical brief (7 Dec 2026 audit): done** (`docs/status-mac405.md`, "Opening zoom"). Any branch it names is merged into `main`, the live site; there is no staging branch now. What is left anywhere: `docs/STATUS.md`.
+
 Jake, 20 Nov 2026: "If the original game started at a certain zoom, then the remake should start at the same zoom. The only time we
 zoom in more is if there's a bunch of dead space that could be filled with planets. It's the same way we made 1.2 and 2.1 work."
 

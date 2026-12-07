@@ -1,5 +1,7 @@
 # Brief: finish the real-play test and fix what it finds
 
+> **Historical brief (7 Dec 2026 audit).** Any branch it names is merged into `main`, the live site; there is no staging branch now. Whether every part of the job was finished was not re-checked in the audit. What is left anywhere: `docs/STATUS.md`.
+
 For another Claude. Repo `misterwilson37/nostalgia-ho`, branch `claude/kind-davinci-ziq9bk` (the live site,
 spacewardho.com: never break it). Push your fixes to that branch as you go, each one tested; or hand back a package
 (files plus HANDOFF.md) if Jake asks for one.

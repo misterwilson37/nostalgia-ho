@@ -1,5 +1,7 @@
 # Brief: DOS 2.0 round 2 (Jake's answers to the gaps report) and the 16/256-colour choice
 
+> **Historical brief (7 Dec 2026 audit).** Any branch it names is merged into `main`, the live site; there is no staging branch now. Whether every part of the job was finished was not re-checked in the audit. What is left anywhere: `docs/STATUS.md`.
+
 For a fresh Claude. Branch `claude/kind-davinci-ziq9bk` (staging; only the main Claude moves `main`). Background: `docs/dos20-findings.md` (the gaps round, at the top),
 `docs/win20-findings.md` (the Windows 3.1 foundation). Private repo: `/home/user/nostalgia-ho-sources` (captures `audit/dos-2.0.1/captures/`, emulators `emulators/`).
 Another agent re-checks `docs/display/dos20.json` rows at the same time: **do not edit that file or `docs/dos20-findings.md`**; put your notes in your HANDOFF.

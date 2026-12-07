@@ -1,4 +1,17 @@
-# DOS 2.0: the display audit (November 2026, begun)
+# DOS 2.0: the display audit (November 2026; finished 3 Dec)
+
+**What is left (inventory, 7 Dec 2026; checked against the code that day; keep it current, and `docs/STATUS.md`'s line with it).**
+The display audit is finished (`node tools/display-audit.js dos20`: 1,965 routines, 0 open, 0 gaps; the "430 open" and "none
+compared yet" below are the November starting point, kept as history), and Jake's whole DOS capture list is in hand
+(`docs/missing-screenshots.md`, "DOS 2.0"). Open:
+1. **The budget heading "0% Linear 100%"** (`h3.dosstrip`, js/skins/dos/style.css): the capture's words are a pixel narrower, its
+   ticks 2 rows at x0 + trunc(77k / 10) + 1, the line two rows lower (`docs/brief-dos-pixel-pass.md`, "Known differences"). Still
+   the even 7.7 spacing in the code on 7 Dec.
+2. **The dialogs' scale** (`--du`, js/skins/dos/ui.js) goes in quarter steps above 1, which blurs the bitmap faces; the Windows 3.1
+   look keeps half steps for that reason. Jake's call.
+3. **The report sounds** were never recorded from the running program (DOSBox-staging can: `emulators/ON-YOUR-MAC.md`).
+4. **End Turn in other languages:** done (`d5000-de/fr/tr/es`).
+Not shown by choice: Revert To Saved (the remake saves as it goes); several humans joining with passwords (the remake's hot seat).
 
 **Progress (November 2026):** the overlay rows are re-checked with the corrected far calls (486 rows: 213 stay internal as they were, 253 internal with a new reason, 21 became notShown (4 real differences) and FUN_b000_562b was corrected to a real difference, see "Re-check" at the end). 54 of the 58 gap rows closed (27 internal, 10 matched, 10 fixed, 7 kept); round 2 then built the Startup window (FUN_b000_4130, cb68ca6), the System Menu (FUN_b000_ea30, 3306b05) and "Closing Game..." (FUN_a000_a3e4, 801513c; was kept), and the Windows chunk 1 built Game Info, the cost line, Player Entry and New Player Registration in the Windows look; 2 gaps left (`display-audit.js dos20 --gaps`; Player Entry and New Player Registration built in the DOS look 23 Nov from new captures): the report bubble's step (FUN_b000_78d9), the report sounds by kind (FUN_b000_80e1). Next: those, then Review Battle's animation as the original runs it; the rest of the table's overlay rows need the check below ("The 58 gap rows").
 

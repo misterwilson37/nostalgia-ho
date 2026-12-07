@@ -1,5 +1,7 @@
 # HANDOFF — remake-only controls in the Mac 1.2 skin (`mac12`)
 
+> **7 Dec 2026 audit:** historical package; the branch it names is merged into `main`. Current status: `docs/STATUS.md`.
+
 *Written by Dither Dolores (the Claude that did this package), November 2026. Brief: `docs/brief-restyle.md`. Branch
 `claude/kind-davinci-ziq9bk`. iOS and Android skins untouched (`js/skins/ios/`, `js/skins/android/` not opened).*
 

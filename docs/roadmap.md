@@ -1,11 +1,13 @@
 # Roadmap
 
+**For what is done and what is left, read `docs/STATUS.md` first** (audited 7 Dec 2026). This file is Jake's queue and its history.
+
 Jake's order for the remake's own work (the originals' unbuilt windows are listed, for
 Delta Tao, in `docs/open-questions.md`, "Unfinished").
 
 ## The queue (kept complete; Jake's order, October 2026)
 
-**Display audit (November 2026; 1.2 done, iOS/Android begun: `docs/display/ios.json`, 466 of 5,044 rows open, see `docs/ios-findings.md` "Display audit"; the other versions next).** The rules of each version were read from its
+**Display audit (November 2026; finished for every version by 3 Dec: 0 open rows anywhere, 0 gaps but the Palm's 6, `node tools/display-audit.js <id> --gaps`).** The rules of each version were read from its
 decompile; its display side (every window, list, report, menu, label, picture and sound the program puts in front of the
 player) was only catalogued. The method, reusable for every version: decompile the whole program and save it (the private
 repo's `decompiled/<version>/`, with `tools/decompile/split-dump.py`); give EVERY routine one row in `docs/display/<version>.json`
@@ -48,9 +50,9 @@ and the translation notice (`docs/translations-notes/`) are not done.
    on Windows 95 and on Platinum (Location field, throbber, status bar), and Firefox, Edge and
    Safari as of 2026 (light and dark with the system). Offered by w95 (Netscape), mac4/mac4c
    (Netscape Mac), cozy and gemini (the three modern ones), and by every skin through the OS
-   look menu or `?os=`; no skin's default changed. Left for a Gemini design prompt: a colour
-   System 7.5 base for a truer Mac Navigator, Communicator 4, Safari 1.0 and Firefox 1.0 looks
-   (`docs/browser-looks/HANDOFF.md`, "Ideas for later"); the Firefox scroll-bar approximation,
+   look menu or `?os=`; no skin's default changed. ~~Left for a Gemini design prompt: a colour
+   System 7.5 base for a truer Mac Navigator, Communicator 4, Safari 1.0 and Firefox 1.0 looks~~
+   (done: `system75`, `netscapemac75`, `communicator`, `safari1`, `firefox1` in js/os/; 7 Dec audit); the Firefox scroll-bar approximation,
    and the Mac OS X, Android 4 and Fire OS fixes the package lists
    (`FOR-THE-MAIN-CLAUDLING.md`, "Found along the way") are small code jobs still open. The
    looks' few words ("Location:", "Document: Done") are CSS in English, as the browsers of the
@@ -90,7 +92,7 @@ and the translation notice (`docs/translations-notes/`) are not done.
       five reports; 5.0.5, the Palm, 3.0.1 and both 4.0.5s show iOS's French and Turkish lines in
       the fill order iOS released them with, the patch (`iosFillings`) filling them by meaning.
       **Not done:** End Turn pictures in French, Turkish and Spanish (and German, where the
-      original shows no German one) for the DOS, Mac 2.0.1 and 3.0.1 skins, whose buttons are
+      original shows no German one) for the ~~DOS~~ (done: `d5000-de/fr/tr/es`), Mac 2.0.1 and 3.0.1 skins, whose buttons are
       drawn in the Mac's and DOS's lettering the remake has no font for.
    b. **Done (October 2026).** **Links to the original PDFs** from each adapted manual's cover page: the 3.0.1 manual
       (3.0.1.pdf, 8 MB, never an HTML manual), the DOS 2.0 manual, and any other manual adapted

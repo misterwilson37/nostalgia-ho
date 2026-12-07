@@ -9,6 +9,8 @@ an Amiga skin from the 1994 German Amiga version of 2.0, a skin of the first Mac
 (1992, black and white), 2.0.1 (1992), 3.0.1 (1993) and 4.0.5 (1997), the last three both in
 black and white and in colour, and an iOS skin from the 2017 iPhone and iPad version (1.2.9).
 
+**What is done and what is left:** `docs/STATUS.md` (one page for every version; audited 7 Dec 2026).
+
 ## Playing / publishing
 
 The repository *is* the website: no build step. On GitHub, turn on
@@ -172,11 +174,12 @@ skin's own chrome) and draw everything in CSS and inline SVG.
 
 | Look | id | What it has | Default for |
 |---|---|---|---|
-| System 6 | `system6` | System 7's, with Chicago (bold) menus, titles and buttons and pop-ups with no arrow | mac2, mac2c |
-| System 7 | `system7` | black and white: 4.0's double-framed dialogs, round buttons with the default ring, Chicago menus, 50% grey scroll bars | mac12, mac3, mac3c, mac4, mac4c |
-| Mac OS 8 and 8.6 | `macos8` | Platinum: the classic skin's grey windows and ridged title bars, bevelled controls, pointed slider thumb | classic |
-| Mac OS 9 | `macos9` | Platinum with zoom and collapse boxes, a flatter menu bar, rounder buttons, lavender highlight | |
-| Mac OS X (Aqua) | `macosx` | 10.0 to 10.2: pinstripes, traffic lights, gel buttons (the default blue), blue gel controls | |
+| System 6 | `system6` | System 7's, with Chicago (bold) menus, titles and buttons and pop-ups with no arrow | mac10, mac12 |
+| System 7 | `system7` | black and white: 4.0's double-framed dialogs, round buttons with the default ring, Chicago menus, 50% grey scroll bars | mac2, mac2c, mac3, mac3c, mac4 |
+| System 7.5 | `system75` | the colour Mac of 1994-96, on System 7's look: grey 3-D surfaces, raised buttons, pinstriped title bars, grey-blue dithered scroll tracks, a purple-blue menu highlight | mac4c |
+| Mac OS 8 and 8.6 | `macos8` | Platinum: the classic skin's grey windows and ridged title bars, bevelled controls, pointed slider thumb | classic, cozy |
+| Mac OS 9 | `macos9` | Platinum with zoom and collapse boxes, a flatter menu bar, rounder buttons, lavender highlight | mac5 |
+| Mac OS X (Aqua) | `macosx` | 10.0 to 10.2: pinstripes, traffic lights, gel buttons (the default blue), blue gel controls | gemini |
 | DOS | `dos` | the DOS 2.0 game's own Windows 3.1 style windows | dos |
 | Windows 3.1 | `win31` | the DOS look with a sizing frame, control-menu box, minimize and maximize, bold System font | |
 | Windows 95 | `win95` | silver 3-D controls, gradient navy title bars, close box at the right | w95 |
@@ -188,12 +191,16 @@ skin's own chrome) and draw everything in CSS and inline SVG.
 | Fire OS 3 and 4 | `fireos` | the Android 4 look in Amazon's orange (#f90, #e47911), a best guess | android |
 | Netscape Navigator 3 (Windows) | `netscape` | the Windows 95 look with Navigator 3's parts: raised text-only toolbar buttons for the menus, a sunken "Location:" field (the game's title line), the throbber (the remake's own ringed planet and moon, turning while the title screen loads), a status bar with "Document: Done", Navigator's link colours | |
 | Netscape Navigator 3 (Mac) | `netscapemac` | the same Navigator parts on Platinum, the menus kept as Mac menu titles | |
+| Netscape Navigator 3 (System 7.5) | `netscapemac75` | the same Navigator parts on the colour System 7.5 look | |
+| Netscape Communicator 4 | `communicator` | Navigator 3's look with Communicator's flatter toolbar, its folding tab, the Location field's page icon and the component bar (the remake's own icons) | |
+| Safari 1.0 | `safari1` | Mac OS X 10.2-10.3's first Safari, light only: the Aqua look with a brushed-metal frame and toolbar, pill-shaped address and search fields | |
+| Firefox 1.0 | `firefox1` | 2004, on Windows XP's Luna over the Windows 95 look, light only: beige surfaces, blue rounded title bars, the address field with its green Go, one tab | |
 | Firefox | `firefox` | Firefox in 2026: toolbar, rounded menu panels, Acorn buttons and controls, dialogs with the X at the right; light or dark with the system | |
 | Edge | `edge` | Edge in 2026, Fluent 2: frosted toolbar and menus, 8 px dialogs with the 20 px title, fields with the blue focus edge; light or dark with the system | |
 | Safari | `safari` | Safari 26, Liquid Glass: glass toolbar and menus, 16 px windows with the three window buttons, capsule buttons and slider knob; light or dark with the system | |
 
 Each skin lists its own looks in `js/skins.js` (`SKINS`' `os`, the default first: mac2 System
-6 and 7, mac4 System 7 and Mac OS 8, dos DOS and Windows 3.1, classic Mac OS 8.6, 9 and X, ios iOS 10 and 6, android Fire OS and Android 4, w95 Windows 95 and Netscape (Windows), mac4 and mac4c also Netscape (Mac), cozy and gemini also Firefox, Safari and Edge);
+7 and 6, mac3 and mac3c System 7 and 7.5, mac4 System 7, 7.5 and Mac OS 8 (mac4c System 7.5 first), mac10 and mac12 System 6 and 7, dos DOS and Windows 3.1, classic Mac OS 8.6, 9, X and Safari 1.0, mac5 Mac OS 9, 8 and X, ios iOS 10 and 6, android Fire OS and Android 4, w95 Windows 95, Netscape (Windows) and Communicator, mac4 and mac4c also Netscape (Mac and System 7.5), cozy and gemini also Firefox, Safari and Edge and their 1.0s);
 the OS look menu offers those first, then a line, then every other look, so anything can be
 mixed. The list follows the skin, not the version. The look is chosen in New Game, on the
 title screen, and mid-game from the Ho menu's **Skin and OS look…**, where it changes at once

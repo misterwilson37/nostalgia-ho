@@ -1,4 +1,11 @@
-# Mac 2.0.1: the display audit (November 2026, begun)
+# Mac 2.0.1: the display audit (November 2026; finished 3 Dec)
+
+**What is left (inventory, 7 Dec 2026; checked against the code that day; keep it current, and `docs/STATUS.md`'s line with it).**
+The display audit is finished (`node tools/display-audit.js mac201`: 564 routines, 0 gaps; the "7 gaps" further down were closed
+since). Open: the End Turn button in French, German, Turkish and Spanish (the button is a picture in the Mac's lettering:
+`docs/briefs-for-other-claudes.md`, job 1; the DOS skin has its four, the Mac 2.0.1 skins none). Not shown by choice: Identify and
+Join (4000, 4010: a game file shared between machines), Revert To Saved (the remake saves as it goes). The progress line just below
+is from 16 Nov; read it as history.
 
 **Progress (comparison with Jake's two real games): 1 fleet arrows done; 2 battle animation done (colour); 3 menus and windows partly done (see below), 4 elimination checked in the code: the original too brings an out player back, nothing to fix. 5 (16 Nov, later) touch drag of a fleet fixed in the Mac skins (it only ran under the DOS frame); alerts and dialogs have the colour Mac's frame (K, L M D bevel, K), the default button's 3-pixel ring and the skin's Chicago 12; the status window (DLOG 7000) matches lost005; the planet's bolt hue is the star owner's weapons tech / 100 (DoBattleStage @d0004, psVar1[0x56] from player + 0x30), as guessed. Not built: the Identify and Join dialogs (Player Entry) and the personalise box (the remake takes names from the account).**
 

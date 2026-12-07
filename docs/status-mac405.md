@@ -235,7 +235,7 @@ labels from 12 on were a few places off (from thumbnails): corrected in the priv
 | Graph History | `GraphHistory` @102922, DLOG / DITL 6055 (6056 black and white) | close | `graph405`, beside shot 018: the legends in their colours (Income #996633, Metal #dd0000, Ship Money #330099, sampled), the grey plot in its black frame, the axis and years, a line a series; the ten icons (black behind the chosen), their names condensed, their colour lines; the first three chosen to start. Ship Power drawn from 21 Nov: the history now keeps it (engine recordHistory `hx.pw` with rs.shipPower; FUN_0041adc6: each type's attack times its count; digests unchanged). The other series' colours are the program's own table (own item 3, done 7 Dec); black and white built from the code, not captured. |
 | Statistics | `DoStatisticsDlg` @52080, DLOG / DITL 6160 (359 x 236) | close | `stats405`, beside shot 019 (Population Gained = the game's population, Ships Built 3 in both). The counters are new in the 4.0.5 rules (js/rules-405.js `p.st405`, where 4.0.5 adds to its +0x18d6..+0x18ea: CreatePlayer, ComputeIncomeAndPopulation, ColonizeStar, MakeResultMessages, ZeroFleetsAtStar, ResolveVictorFleetsAtStar, ReactToSupernova, the meteors, BuildAShip, BuildAFleet, ScrapCurrentFleet). A game begun before them: dimmed. Digests 405 d9ff9858e51b92af, mac405 9fc3fa9801f815ff (the counters' field only: the same games, end turn, battles, captures, winner). |
 
-| Preferences | DLOG / DITL 6150 (482 x 297) | close | `prefs405`, from the DITL alone (no capture): After Every Turn Update (Sort Planet List, Show Event Messages, Only The Most Important Ones, Review Event Battles, Hints), On The Star Map (Fleet Paths, Celsius), Your Password (dimmed), Battle Speed and Polling Time with their System 7.5 scroll bars, Fully Animated, Groups Shoot Together; wired as the Windows 4.0.5's dialog 350; "Remake options…" for the remake's own window. |
+| Preferences | DLOG / DITL 6150 (482 x 297) | close | `prefs405`, from the DITL (captured since: Jake's System 7 set, 21 Nov, "Checks" below): After Every Turn Update (Sort Planet List, Show Event Messages, Only The Most Important Ones, Review Event Battles, Hints), On The Star Map (Fleet Paths, Celsius), Your Password (dimmed), Battle Speed and Polling Time with their System 7.5 scroll bars, Fully Animated, Groups Shoot Together; wired as the Windows 4.0.5's dialog 350; "Remake options…" for the remake's own window. |
 
 All the windows from the menus, New Game and start-up, battles, won, armageddon and lost have been put beside the captures (20-21 Nov): the rows above.
 won (163-165), armageddon (167-187: the question and the map effects done 21 Nov), lost (247-251). The 3.0.1 skin's versions show meanwhile.
@@ -266,7 +266,7 @@ won (163-165), armageddon (167-187: the question and the map effects done 21 Nov
   oy -229.5 where about -331 is needed). Real-play's select-colony then fails at 4k now and then (mac3c and mac4c). Not fixed yet:
   `fitView` / `barMetrics` in js/skins/mac12/ui.js.
 
-## Checks (20 Nov, session branch `claude/eager-wozniak-kt2eix`, after main's 25 commits merged in: 925cc53)
+## Checks (20 Nov, on that day's work branch, after main's 25 commits merged in: 925cc53, a pre-squash commit)
 
 - Digests unchanged: 405 5781574657a4a191, mac405 a3844690ba4003fa, 301 4f210f392b431993, 12 358270fb4e476d44, original 46825bb0d0aaed7d.
 - human-play 301, 405, mac405, original ok. notes-check ok.

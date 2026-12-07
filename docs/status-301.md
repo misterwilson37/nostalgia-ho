@@ -118,7 +118,7 @@ icons are drawn, 7 Dec: shot 012's pixels in colour, the 1-bit icons in black an
 itself; File > Save keeps a copy to come back to, 7 Dec: `saveCopy`); the bubble's Review button is hidden (battles open from the Report
 Window).
 
-## Next (keep this list current)
+## Next (the log to 7 Dec; the current list is "What is left" above)
 
 0. ~~The display audit's 17 gaps~~ (done 2 Dec: the table, "Windows from the menus"; `node tools/display-audit.js mac301 --gaps`
    shows none). Jake's shots 197-209 (2 Dec) caught Preferences, the empty Halls, Graph History, Dip Into Savings and Surrender To;
@@ -145,8 +145,7 @@ Window).
    (`HOMAC_VERSION` '3.0.1'), which gives 3.0.1 only `window.HOMAC301` (the panel's arrangement, `panel301`; the Tech Spending
    window's words); then `js/skins/mac3/pictures.js` (the old `mac3/ui.js`). The arrangement's CSS is `js/skins/mac12/panel.css`.
    2.0.1's map keys (KeyTheHo, KeyPlanet, TabThroughFleets) and report click are off in 3.0.1: their routines differ.
-   The work is on branch `claude/sweet-gauss-eodehy` (from
-   `claude/pensive-hamilton-f2tm02`).
+   (The 16-17 Nov work branch for this is merged into `main`.)
 2. Each changed pane from 3.0.1's own routine, one commit each, this table updated in the same commit: ~~`DrawIncomeRect`~~ (done),
    ~~`DrawPlanetRect` + `DrawPieChart`~~, ~~`DoGratuitousGraphics`'s turning planet~~ (done; its second part, the map's twinkling
    stars, goes with the map), ~~`DrawFleetRect` + `DrawSelectedFleetInfo`~~ (done), ~~`DrawBudgetRect` + `DrawHBarControl`~~
@@ -209,9 +208,9 @@ Window).
         edition's. "Everyone" (the shared Hall) follows the same list: the cloud keeps a Hall per ruleset already. Not done: the skin on
         the shared Hall (it would need firestore.rules changed and deployed); the iOS skin's own Hall window has no Edition list.
    - Smaller leftovers in the done panes: ~~"Sort" above the budget bars~~ (done 7 Dec), ~~the drag bar's resizing~~ (done 7 Dec, item 14)
-     (`ClickInDragBar`), and a real System 7 scroll bar for the three lists.
-3. Until a pane is done, the skin must not show 2.0.1's version of it as if it were 3.0.1's: keep these on the session branch,
-   off staging and live, until the main screen is whole.
+     (`ClickInDragBar`), and ~~a real System 7 scroll bar for the three lists~~ (probably done:
+     (d) 13 found the panes' bars already matching shot 012, 7 Dec; nobody wrote this line off, so check it once).
+3. ~~Until a pane is done, keep the work off staging and live~~ (moot: the main screen is whole and on `main`, 17 Nov).
 
 ## The rule
 

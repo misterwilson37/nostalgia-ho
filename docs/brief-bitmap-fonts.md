@@ -1,5 +1,7 @@
 # Brief: no smoothed fonts in the old looks
 
+> **Historical brief (7 Dec 2026 audit).** Any branch it names is merged into `main`, the live site; there is no staging branch now. Whether every part of the job was finished was not re-checked in the audit. What is left anywhere: `docs/STATUS.md`.
+
 Jake, 19 Nov 2026: in the old looks every word on screen should be the era's own pixel font, as on the original machine
 (a System 6 Mac had too few pixels for anything else). The report cards (the bubble) are still in a smoothed font; so may
 be toasts, the title screen, the New Game window and other remake-own windows. Sweep each look and replace every smoothed

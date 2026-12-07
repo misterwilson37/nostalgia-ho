@@ -1,5 +1,7 @@
 # Brief: the originals' keyboard shortcuts in the browser (22 Nov 2026)
 
+> **Brief still open (7 Dec 2026 audit):** not started; waiting on Jake (`docs/shortcuts-plan.md`). Any branch it names is merged into `main`, the live site; work from `main`. What is left anywhere: `docs/STATUS.md`.
+
 Jake (21 Nov): "keyboard shortcuts — could we make all the old ones work by adding the shift key?" Not built yet: this is the list to
 build from. Two ways were offered: (a) ⌘⇧ + the original letter (Ctrl+Shift on Windows / Linux), (b) Shift + the letter alone.
 

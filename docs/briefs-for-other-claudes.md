@@ -1,5 +1,7 @@
 # Briefs for other Claudes (October 2026)
 
+> **7 Dec 2026 audit:** the branch named below is merged into `main`, the live site; work from `main`. Jobs 1 (Mac 2.0.1 and 3.0.1 still to do; DOS done) and 6 (Android 5-6 look) are open; 3, 5, 7, 9 are done; the rest were not re-checked. Current status: `docs/STATUS.md`.
+
 Self-contained jobs another Claude can take. Each comes back as a package (complete
 files plus a HANDOFF.md), like the translation chunks and the browser looks, so the
 main Claude can merge it. All of them work from the repo as Jake attaches it

@@ -13,6 +13,19 @@ its windows are plainly 1.2's ancestors (the same windoid title bars, the same 1
 own resources say "Spaceward Ho! 2.0 can't read files made with versions 1.0 – 1.1.2" (`docs/12-findings.md`), so 1.0 to 1.1.2 were
 a program of their own.
 
+## What is left (inventory, 7 Dec 2026; checked against the code that day; keep it current, and `docs/STATUS.md`'s line with it)
+
+The display audit is finished (`node tools/display-audit.js mac10`: 58 of the manual's statements, 0 gaps), and every window has been
+put beside its manual figure (25-26 Nov). No copy of 1.0 survives, so nothing can be checked against a capture. What is still open:
+
+1. **Not built** (section "Not built" below): the Fleet Window (the manual names it and shows nothing), 1.0's battle display and
+   start-up dialog (no figures), **Announce Events' dialogs**, and the windows' free placement.
+2. **Built once, then lost:** the 27 Nov session (branch `claude/eloquent-lamport-gnv32q`, commits b8932e44 and 4ee64574) built
+   Announce Events as 1.0-style alerts, battles as text in the Report Window, You Won / You Lost alerts, and **the 1.0 manual in the
+   Help menu** (`assets/manuals/1.0/`). Neither commit reached `main` before the 3 Dec history squash. Jake to decide: bring them
+   back from the branch, or leave them out (the manual is a bought copy).
+3. **Optional:** 1.0-style drawings of what later rulesets add (section "Still 1.2's or the remake's"): only if Jake wants them.
+
 ## How it is built
 
 `js/skins/mac10/ui.js` sets `window.HOMAC10` and loads `js/skins/mac10/ten.js`, then the Mac 1.2 skin (`js/skins/mac12/ui.js`), which

@@ -7,7 +7,17 @@ keeps the DOS skin's pictures and sounds (`js/skins/dos/ui.js`, here the Amiga's
 set) and the classic skin's logic (`js/skins/classic/ui.js`), and draws its own screen and
 windows on top.
 
-## Sources
+## What is left (inventory, 7 Dec 2026; checked against the code that day; keep it current, and `docs/STATUS.md`'s line with it)
+
+The display audit is finished (`node tools/display-audit.js amiga20`: 861 functions, 0 gaps), the English 2.1 is the skin's English
+(`docs/amiga-21.md`), and the skin was compared with Jake's Kickstart 2.04 captures (23 Nov: "Amiga finished"). Open:
+1. **Never captured** (`docs/missing-screenshots.md`): the Info menu's items, the sizing gadget and the pressed window gadgets, and
+   SpielInformation (Game Information, shown with the "i": `amiga-game-info`). The rest of "What is still guessed" below needs a
+   real Amiga or a Kickstart 2.04 emulator (`docs/roadmap.md`, "Waiting on others": optional).
+2. **The real-play tool** starts its fleet drag a few pixels off the fleet marker, so its send-fleet check fails; the game itself
+   works by hand. A tool fix, not a game fix.
+3. **Open question:** whether the October German 2.0 captures' 16-row title bar is 2.0's own layout (the skin shows 2.1's 15).
+
 
 The project's rule is that answers come from the version's own code, so the skin follows the
 Amiga program itself, the German release's disk 1 (`HO!1:ho!`, 114,760 bytes), and Jake's

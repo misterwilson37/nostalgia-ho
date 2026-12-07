@@ -491,9 +491,9 @@ calls (`GETDC`, `LOADSTRING` …); they are imports, not code of the program.
 | Routine @ address | Mac 2.0.1 | What it does | Status | Where / why |
 |---|---|---|---|---|
 | `FUN_1070_0000` @1070:0000 | — | string helper | NOT A RULE | interface |
-| `FUN_1070_0033` @1070:0033 | `InitStarsList` @120136 | Explored Planets list (sorted, with the star quality) | NOT A RULE | interface not done |
-| `LISTSTARSDLGPROC` @1070:05fa | `ListExploredStars` @120004 | LISTSTARSDLGPROC: Explored Planets window | NOT A RULE | interface not done |
-| `FUN_1070_071b †` @1070:071b | — | open Explored Planets | NOT A RULE | interface not done |
+| `FUN_1070_0033` @1070:0033 | `InitStarsList` @120136 | Explored Planets list (sorted, with the star quality) | NOT A RULE | interface done since (7 Dec audit: `rs.exploredList`, `starsDos`) |
+| `LISTSTARSDLGPROC` @1070:05fa | `ListExploredStars` @120004 | LISTSTARSDLGPROC: Explored Planets window | NOT A RULE | interface done since (7 Dec audit: `rs.exploredList`, `starsDos`) |
+| `FUN_1070_071b †` @1070:071b | — | open Explored Planets | NOT A RULE | interface done since (7 Dec audit: `rs.exploredList`, `starsDos`) |
 | `COMPAREPLAYERSDLGPROC` @1070:0745 | `ComparePlayers` @1208d4 | COMPAREPLAYERSDLGPROC: rankings from 2010 (income, metal, planets, ships, techs) | NOT A RULE | interface (the remake's own comparison) |
 | `FUN_1070_0e27 †` @1070:0e27 | — | open Compare Players | NOT A RULE | interface |
 | `FUN_1070_0e51 †` @1070:0e51 | — | Send Message: player list | NOT A RULE | interface |
@@ -502,7 +502,7 @@ calls (`GETDC`, `LOADSTRING` …); they are imports, not code of the program.
 | `FUN_1070_0fe1 †` @1070:0fe1 | — | Send Message: planets you know | NOT A RULE | interface |
 | `FUN_1070_113a †` @1070:113a | — | Send Message: planets sorted by distance | NOT A RULE | interface |
 | `FUN_1070_1370` @1070:1370 | — | Send Message helper | NOT A RULE | interface |
-| `SENDMESSAGEDLGPROC` @1070:1396 | `SendMessage` @120f42 | SENDMESSAGEDLGPROC: to whom, I like / I don't like / I own, a planet or a player; at most ten a turn; queued in the player's list (+0xe70) | RULE, not implemented | interface not done: the remake's messages are free text (see open questions) |
+| `SENDMESSAGEDLGPROC` @1070:1396 | `SendMessage` @120f42 | SENDMESSAGEDLGPROC: to whom, I like / I don't like / I own, a planet or a player; at most ten a turn; queued in the player's list (+0xe70) | RULE, implemented since | 7 Dec audit: js/rules-dos.js `canned20` (`rs.cannedChat`), `chatLimit: 10`; the window `chatDos` (js/skins/dos/ui.js) |
 | `FUN_1070_1b5b †` @1070:1b5b | — | open Send Message | NOT A RULE | interface |
 | `FUN_1070_1b85 †` @1070:1b85 | `ZoomIn` @121e1c | map zoom in | NOT A RULE | interface |
 | `FUN_1070_1be9 †` @1070:1be9 | `ZoomOut` @121e9c | map zoom out | NOT A RULE | interface |

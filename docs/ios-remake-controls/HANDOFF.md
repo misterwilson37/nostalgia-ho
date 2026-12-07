@@ -1,5 +1,7 @@
 # HANDOFF — remake-only controls in the iOS and Android skins
 
+> **7 Dec 2026 audit:** historical package; the branch it names is merged into `main`. Current status: `docs/STATUS.md`.
+
 *Brief: `docs/brief-restyle-ios.md`. Branch `claude/kind-davinci-ziq9bk`. Model: `docs/mac12-remake-controls/HANDOFF.md`. The table of every control: `docs/remake-controls.md`.*
 *Not touched: `js/skins/mac*`, `dos`, `win*`, `amiga`, `android/` (it loads the iOS skin), the engine (`js/engine.js`), the rulesets (`js/rules-*.js`).*
 
