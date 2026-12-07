@@ -200,7 +200,9 @@ function german(rs, own) {
     scrapWords: Object.assign({}, rs.scrapWords, { fleet: [S(360), S(361)], marked: 'Flotte zum Verschrotten.', type: ['Typ verschrotten', 'Typ verschrotten'] }),
 
     ...(rs.forceEndTurn ? { forceEndTurn: Object.assign({}, rs.forceEndTurn, { ask: S(3210) }) } : {}),
-    say: SAY_DE,
+    // (the fleets in the reports and rows: the German DOSHO.EXE's MakeFleetDescription, "Ein %0.15Fs (%d/%d) %0.15Fs", "%d %0.15Fs
+    // (%d/%d) %0.15Fs", the result cut at 40; "Ein" mid-sentence too, its only form: "Ihre Flotte von Ein Weasel (1/1) Späher")
+    say: Object.assign({}, SAY_DE, { fleet: fleetSay(BATTLE_DE, { name: 15, cls: 15, asIs: true }) }),
     // the battle window's two lines for a fleet seen to nothing (strings 74, 75).
     // The German table has them swapped (74 says "destroyed at once" where the
     // English says "You have no information."); the remake shows neither, and
@@ -1553,15 +1555,16 @@ function patchedWindows(T, rs, out, extra) {
 // (4.0.5's classes too, js/rules-405.js CLASS_NAMES: Dreadnought, Tanker, Biological and, in its owner's views, Decoy)
 const FLEET_EN = /^(one|\d+) (.*) \((-?\d+)\/(-?\d+)\) (Scout|Dreadnought|Fighter|Tanker|Colony Ship|Satellite|Biological|Decoy)s?$/;
 const FLEET_TYPE = { Scout: 'scout', Dreadnought: 'dread', Fighter: 'fighter', Tanker: 'tanker', 'Colony Ship': 'colony', Satellite: 'satellite', Biological: 'bio', Decoy: 'decoy' };
-function fleetSay(W) {
-  const describe = DOS.describe20({ words: W }, 40);
+function fleetSay(W, opt) {
+  const describe = DOS.describe20(Object.assign({ words: W }, opt), 40);
   // (inSentence: a report's blank. The German window's "Ein Columbus (1/1) Späher" opens with a capital, and so does a row; in a
-  // sentence the remake's German has always written "ein", as the German 2.0's reports do: W.one lower-cased there)
+  // sentence the remake's German for 3.0.1 writes "ein": W.one lower-cased there. The German 2.0's own reports keep "Ein", its
+  // only form (opt.asIs, below))
   return (label, inSentence) => {
     const m = FLEET_EN.exec(String(label));
     if (!m) return null;
     const n = m[1] === 'one' ? 1 : +m[1], t = describe({ type: FLEET_TYPE[m[5]], name: m[2], W: +m[3], S: +m[4] }, n, true);
-    return inSentence && n === 1 && !W.desc && W.one && W.one !== W.one.toLowerCase() && t.startsWith(W.one) ? W.one.toLowerCase() + t.slice(W.one.length) : t;
+    return inSentence && !(opt && opt.asIs) && n === 1 && !W.desc && W.one && W.one !== W.one.toLowerCase() && t.startsWith(W.one) ? W.one.toLowerCase() + t.slice(W.one.length) : t;
   };
 }
 function buildText(lang, rs, o) {

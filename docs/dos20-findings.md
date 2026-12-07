@@ -13,6 +13,9 @@ compared yet" below are the November starting point, kept as history), and Jake'
    steps too, so a dialog is never drawn at a different scale from the screen it belongs to.
 3. **The report sounds** were never recorded from the running program (DOSBox-staging can: `emulators/ON-YOUR-MAC.md`).
 4. **End Turn in other languages:** done (`d5000-de/fr/tr/es`).
+5. ~~**The two LIKELY guesses**~~ **Settled 7 Dec 2026** (`docs/dos-findings.md`): the You Won / You Lost boxes' OK button is in
+   their dialog templates, and a report names a fleet with MakeFleetDescription ("one Sparrow (1/1) Scout", German "Ein Spatz
+   (1/1) Späher"), now built (`rs.fleetDesc`, `rs.shipsDesc`).
 Not shown by choice: Revert To Saved (the remake saves as it goes); several humans joining with passwords (the remake's hot seat).
 
 **Progress (November 2026):** the overlay rows are re-checked with the corrected far calls (486 rows: 213 stay internal as they were, 253 internal with a new reason, 21 became notShown (4 real differences) and FUN_b000_562b was corrected to a real difference, see "Re-check" at the end). 54 of the 58 gap rows closed (27 internal, 10 matched, 10 fixed, 7 kept); round 2 then built the Startup window (FUN_b000_4130, cb68ca6), the System Menu (FUN_b000_ea30, 3306b05) and "Closing Game..." (FUN_a000_a3e4, 801513c; was kept), and the Windows chunk 1 built Game Info, the cost line, Player Entry and New Player Registration in the Windows look; 2 gaps left (`display-audit.js dos20 --gaps`; Player Entry and New Player Registration built in the DOS look 23 Nov from new captures): the report bubble's step (FUN_b000_78d9), the report sounds by kind (FUN_b000_80e1). Next: those, then Review Battle's animation as the original runs it; the rest of the table's overlay rows need the check below ("The 58 gap rows").

@@ -114,6 +114,10 @@ code on 7 Dec unless it says otherwise.
   - 2.0 (DOS, Windows 3.1, Mac 2.0.1) reports a scrapped ship type in its own words, "has been scrapped", not 5.0.5's
     "has been dismantled" (`scrapTypeReport` in rules-dos and rules-mac20); 3.0.1 and 4.0.x already wrote their own;
   - the Palm takes one person, as the original; the patch's new fix `palmHotSeat` lets up to 8 take turns (`maxHumans`).
+  A fourth, from a `fleetDesc` "gap" row, **fixed 7 Dec 2026**: 2.0 (DOS, Mac 2.0.1) names a fleet or ships built in a report as
+  its battle window does, "Built one Sparrow (1/1) Scout at Sooltar." (MakeFleetDescription; German "Ein Spatz (1/1) Späher",
+  "Ein" mid-sentence too), not "one Scout" (`docs/dos-findings.md`, "Languages"). The DOS You Won / You Lost boxes' OK button
+  is CONFIRMED from their dialog templates (it was LIKELY).
   Of the 143 rows first written, 66 were verified, 24 unused, 5 differed (above; rows since removed or corrected), 6 are Mac 1.0 taking 1.2's behaviour as a guess, and
   42 are "gap": not settled by anything read yet, each saying what is missing.
 - **The 5.0.5 manual's dead links behind the patch** (`?patch=1`) and **every version in every language**: Jake's decisions 2 and 3

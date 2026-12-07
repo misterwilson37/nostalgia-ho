@@ -587,8 +587,13 @@ All 300 names are distinct in German, and none is another entry's English name. 
 reports stay in English in the game (the rules read them: `log20`, the skins' pictures)
 and are put in German when shown (`HO.say`): `node tools/test.js dos --lang=de` plays
 what `node tools/test.js dos` does, with the German names. Numbers in a report are
-written "1.234". "one Scout" in a report is "ein Späher" (the battle window's "Ein"; how
-the German program wrote a one-ship fleet in a report wasn't read: LIKELY).
+written "1.234". A fleet or ships built in a report are named as the battle window names a
+group (CONFIRMED 7 Dec 2026: the German `DOSHO.EXE`'s `FUN_a000_dab3`, MakeFleetDescription,
+"Ein %0.15Fs (%d/%d) %0.15Fs", "%d %0.15Fs (%d/%d) %0.15Fs", the class from the singular or the
+plural table, cut at 40): "Ein Spatz (1/1) Späher auf Sooltar gebaut.", and "Ein" mid-sentence
+too, its only form ("Die Flotte von Ein Spatz (1/1) Späher erreicht Hamal."). The English:
+"Built one Sparrow (1/1) Scout at Sooltar." (`rs.fleetDesc`, `rs.shipsDesc`: rules-dos `FLEET20`;
+the German `say.fleet`, js/languages.js `german`).
 
 The exploring report (703) is the German program's: the gravity with a decimal comma,
 the temperature in **degrees Celsius**. The program's two temperature lines (`DOSHO.EXE`
@@ -867,7 +872,7 @@ a teal End Turn button, after the DOS game's `d5000` button picture.
   5040 (type 32513), "Congratulations!  You have conquered the galaxy!" and OK; in DOS the
   box "YouWonDlgBox" (strings next to "YouLostDlgBox" in the unpacked DOSHO.EXE),
   "Congratulations!" / "You have conquered" / "the galaxy!" on three lines with the won
-  picture `d5040` (the button, OK: LIKELY; see below); then Name a Star. German: "Glückwunsch! / Sie
+  picture `d5040` and an OK button (see You Lost, below); then Name a Star. German: "Glückwunsch! / Sie
   haben die / Galaxis erobert!". Mac 2.0.1, 3.0.1 and 1.2: ALRT/DITL 5040 "YOU WON!"
   (5041 on fewer than 16 colours), "Congratulations! You have conquered the galaxy!" over
   PICT 3030 (3530) and OK; 1.2F "Bravo, vous venez de conquérir la Galaxie!" (5041
@@ -881,13 +886,14 @@ a teal End Turn button, after the DOS game's `d5000` button picture.
   32513), "Unfortunately, you have been eliminated from the game..." and one button, "&Oh
   Well..."; the win's is 5040, then Name a Star. DOS (`FUN_b717_1743` in the unpacked
   DOSHO.EXE): box 5050, "YouLostDlgBox", "Unfortunately, / you have been / eliminated from
-  / the game..." on four lines, with the lost picture `d5050`; its button isn't among its
-  words (OK, LIKELY, as its other boxes). Read 7 Dec 2026 in the unpacked DOSHO.EXE: the news routine `b000:88b3` (which Ghidra
-  could not decompile; read in its disassembly) opens box 5040 on report 0x421 and box 5050 on 0x41f through the program's
-  common box routine (`1190:0115`, an overlay stub to `c180:d9f6`), and the boxes' own strings ("YouWonDlgBox", then their
-  three or four lines, at 5000:0FCA and 5000:1007) hold no button word, where the boxes around them do ("~Send"). So the
-  button, if any, is the common routine's. That routine's overlay lies past the end of the image `tools/decompile/dos-flat.py`
-  builds, so it is not read yet: the button stays LIKELY. The German DOS's box: "Leider wurden / Sie aus
+  / the game..." on four lines, with the lost picture `d5050`. **The button** (CONFIRMED 7 Dec 2026): the boxes' dialog
+  templates in the unpacked DOSHO.EXE (read with the private repo's `audit/dos-2.0.1/tools/tparse.py`) are, in cells,
+  YouWonDlgBox 21 x 20: the picture at (0,0) 19 x 11, the text at (1,11) 18 x 3, and a button "   ~OK   " (class 9, id 1)
+  at (5,15), 8 wide; YouLostDlgBox 21 x 21: the same, the text 18 x 4 and the button at (5,16). The dos skin's `youWonDos`
+  draws them so. (The news routine `b000:88b3` opens box 5040 on report 0x421 and 5050 on 0x41f. The far calls into the
+  overlays in `tools/decompile/dos-flat.py`'s image point at the wrong segments: it adds 0x1000 to an overlay's fixup words,
+  which are selectors into the segment table at linear 0x4d6d0; the private `audit/dos-2.0.1/tools/ovfix.py` writes the
+  image with them resolved.) The German DOS's box: "Leider wurden / Sie aus
   dem / Spiel eliminiert. / Schade...". Mac 2.0.1 (`DoMessageAction` @131538, @131648):
   `Alert(5050)` (5051 on fewer than 16 colours), "Unfortunately, you have been eliminated
   from the game…" over PICT 3040 and "Oh, well…". Built: `rs.youLost` (the dos skin's box;

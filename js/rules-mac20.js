@@ -90,7 +90,9 @@ const FIXES = D.fixes.filter(f => f.id !== 'orgFuelCount' && f.id !== 'attack16'
   : Object.assign({}, f, { text: 'A colony wiped out by a meteor shower was reported as “… destroyed your colony”, naming whoever a report ten messages earlier happened to leave behind, or reading a name out of whatever memory lay past the game’s own data. The patch reports “A meteor shower destroyed your colony at …”.' }));
 
 // Mac 2.0.1 plays 2.0's turn (js/rules-dos.js), with the differences above
+const FLEET201 = D.fleetDesc20At({}); // (MakeFleetDescription @110e28: the name and class whole, Pascal strings; the result cut at 40)
 E.registerRules('mac20', Object.assign({}, D, {
+  fleetDesc: FLEET201.fleetDesc, shipsDesc: FLEET201.shipsDesc,
   // Mac 2.0.1's own words for report 1017 (its STR# 1000.18, as 1.2's English, rules-12): curly quotes, not the DOS's `'
   scrapTypeReport: R12.scrapTypeReport,
   // CONFIRMED (ComparePlayers @1208d4 and its item proc @120b0a, DLOG/DITL 6050, DITL 6100, STR# 1008 and 1020): the Windows 2.0 code on the Mac. The

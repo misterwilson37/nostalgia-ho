@@ -338,8 +338,6 @@ missing, rather than claim it. Mac 1.0 (`10`) is 1.2's ruleset copied (js/rules-
 | palm | `shipPower` | no ship power figure | unused for Compare Players (none in this version, `compare` above); the Graph History's ship power line is drawn only with it. Gap: 5.0.5's own Graph History (`LGraphHistoryWindow`, coverage-505) not read for a power line |
 | ios | `shipPower` | no ship power figure | unused for Compare Players (none in this version, `compare` above); the Graph History's ship power line is drawn only with it. Gap: 5.0.5's own Graph History (`LGraphHistoryWindow`, coverage-505) not read for a power line |
 | android | `shipPower` | no ship power figure | unused for Compare Players (none in this version, `compare` above); the Graph History's ship power line is drawn only with it. Gap: 5.0.5's own Graph History (`LGraphHistoryWindow`, coverage-505) not read for a power line |
-| dos | `fleetDesc` | the remake's own "3 Scouts" / "one Scout" | gap: the remake's wording; how this version names a fleet in its reports not checked |
-| mac20 | `fleetDesc` | the remake's own "3 Scouts" / "one Scout" | gap: the remake's wording; how this version names a fleet in its reports not checked |
 | original | `fleetDesc` | the remake's own "3 Scouts" / "one Scout" | gap: the remake's wording; how this version names a fleet in its reports not checked |
 | palm | `fleetDesc` | the remake's own "3 Scouts" / "one Scout" | gap: the remake's wording; how this version names a fleet in its reports not checked |
 | ios | `fleetDesc` | the remake's own "3 Scouts" / "one Scout" | gap: the remake's wording; how this version names a fleet in its reports not checked |
@@ -473,7 +471,8 @@ are now the ruleset's own, from the code (`docs/original-findings.md`, section 1
 - **Found 7 Dec 2026, changed the same day:** 5.0.5, the Palm, iOS, Android and 3.0.1 tell the giver of a gift at the end
   of the turn (now their own `giftNewsAtEnd`); the Palm takes one human (now its own `maxHumans: 1`; the patch's
   `palmHotSeat` lifts it); 2.0 (DOS, Windows 3.1, Mac 2.0.1) said a ship type "has been scrapped" (now its own
-  `scrapTypeReport`; 3.0.1 and 4.0.x already wrote theirs).
+  `scrapTypeReport`; 3.0.1 and 4.0.x already wrote theirs). 2.0 (DOS, Mac 2.0.1) names a fleet in its reports as its
+  battle window does, "one Sparrow (1/1) Scout" (now its own `fleetDesc` and `shipsDesc`, rules-dos `FLEET20`).
 - **The other "gap" rows written 7 Dec 2026** (`fleetDesc`, `graphStanding`, `maxHumans`, `namesFile`, `reportHistory`,
   `scrapTypeOwnMetal`, `scrapTypeReport`, Mac 1.0's `organized`): each says what is unread.
 

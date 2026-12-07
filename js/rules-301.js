@@ -2115,6 +2115,7 @@ const STAR_NAMES = D.starNames.concat(['Hope']);
 E.registerRules('301', Object.assign({}, D, {
   label: 'Mac 3.0.1 (1993)',
   fleetDesc: fleetDesc301, otherFleetRow: otherFleetRow301,
+  shipsDesc: undefined, // (2.0's Built report words, rules-dos FLEET20: 3.0.1's BuildNewShips not read for them; the remake's "one Columbus")
   // CONFIRMED (ListExploredStars @140004, InitStarsList @140192, MakeOneListedStar @14073e; DITL/CNTL/MENU 6040): the stars whose
   // record has a date from 2000 on (explored or seen owned) and that have not gone nova, in the order of their names, then
   // swap-sorted by the Sort By menu (Metal, Quality, Gravity, Owner), Quality when the window opens; a row is five fields in

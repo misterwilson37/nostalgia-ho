@@ -2033,6 +2033,17 @@ function describe20(opt, cap) {
     return (n < 1 ? `${nm} ${ws} ${cls}` : n === 1 ? `${W.one}${nm} ${ws} ${cls}` : `${n} ${nm} ${ws} ${cls}`).slice(0, cap);
   };
 }
+// CONFIRMED (DOS FUN_a000_dab3; Mac 2.0.1 MakeFleetDescription @110e28): the reports of a fleet or of ships built (Built %s at %s,
+// a fleet arrived, stopped, waiting to refuel, lost in a wormhole, scrapped; BuildNewShips, MoveShips, CheckFleetDestination,
+// ScrapFleetsAndTypes) and the fleet rows name the ships as the battle window does: "one Weasel (1/1) Scout", "3 Weasel (1/1)
+// Scouts", cut at 40 characters. DOS cuts the name at 15 and the class at 11 ("%0.15Fs", "%0.11Fs"); the Mac's Pascal strings are
+// whole (js/rules-mac20.js). The rules write it in English; a language's say.fleet (js/languages.js) puts it in its own words.
+function fleetDesc20At(opt) {
+  const desc = describe20(opt, Infinity);
+  const shipsDesc = (G, d, n) => { const lang = G && G.opts && G.opts.lang, t = desc(d, n, true); return !lang || lang === 'en' ? t.slice(0, 40) : t; };
+  return { shipsDesc, fleetDesc: (G, f, d, n) => shipsDesc(G, d, n) };
+}
+const FLEET20 = fleetDesc20At({ name: 15, cls: 11 });
 function battlePanel20(opt) {
   const W = opt.words || WORDS20;
   const desc = describe20(opt, 39);
@@ -2248,7 +2259,9 @@ E.registerRules('dos', Object.assign({}, O, {
   // internals, for the Mac 1.2 ruleset built on this one (js/rules-12.js)
   shareOf, colonyMoney, shipyard, removeColony, isqrt, wpn, battleOnly: battle, base12, bars20, setBars20,
   // the battle window in another language (js/languages.js)
-  battlePanel20, describe20,
+  battlePanel20, describe20, fleetDesc20At,
+  // the fleets' words in the reports and rows (MakeFleetDescription, above)
+  fleetDesc: FLEET20.fleetDesc, shipsDesc: FLEET20.shipsDesc,
   // not in 2.0 (CONFIRMED: no text or code for them)
   difficulty: undefined, masterPoints: undefined,
   // the unofficial 2.0.1 patch (engine.js fixed; docs/fixes.md): each fix is
