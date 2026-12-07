@@ -438,6 +438,16 @@ function colOrder(G, p) {
 // a colony's two bars, Terraform (slot +2) and Mine (+4), per mille, -1 for done
 const bars = (s) => D.bars20(s);
 const setBars = (s, T, X) => D.setBars20(s, T, X, 0);
+// SortPlayerStars @171e7e: 3.0.1's (rules-301.js sortSlots301), slot for slot; called by OpenPlayer @e000c when the Preferences'
+// Automatically Sort Planet List is on ('Stup' +0x6e); CreatePlayer sets the same -100,000 and -50,000
+function sortSlots301(G, p) {
+  const L = slots(G, p).filter(k => typeof k !== 'number' || G.stars[k].owner === p.id);
+  const key = (k) => k === 'sav' ? -200000 : k === 'tech' ? -150000
+    : (G.stars[k].oInc || 0) - (bars(G.stars[k])[0] !== -1 || bars(G.stars[k])[1] !== -1 ? 100000 : 0);
+  for (let i = 0; i < L.length - 1; i++) for (let j = i + 1; j < L.length; j++) if (key(L[j]) < key(L[i])) { const t = L[i]; L[i] = L[j]; L[j] = t; }
+  p.slots301 = L;
+  return L;
+}
 
 // ---------- money ----------
 // CONFIRMED (FUN_00437592 @004376a3-004376f5, FUN_004691c4, FUN_00469757):
@@ -2742,7 +2752,7 @@ E.registerRules('405', Object.assign({}, D, {
     taken: 'Sorry, there’s already a star named “%s.”  Please pick another name.' },
   // fleets, routes and colonies
   fleetFor, shipsAdded, builtAt, yardRoom, route, path301: path405, path405, givePath, settle, colOrder, abandon, evacuate: evacuate405, dragShare, flagScrap, flagScrapDesign, newDesign, fleetList,
-  terraLeft: (G, p, s) => bars(s)[0] !== -1, bars, setBars, slots301: slots, colSlots, share20, keyPm, setKeyPm, giveBarPercent,
+  terraLeft: (G, p, s) => bars(s)[0] !== -1, bars, setBars, slots301: slots, sortSlots301, colSlots, share20, keyPm, setKeyPm, giveBarPercent,
   // diplomacy and the end of the game (engine hooks): surrenders before pass 1,
   // the rest in pass 2
   processSurrenders, processHandovers: () => {}, pactNews: () => {}, shareMaps: () => {}, checkElimination, checkEveryStep: true,

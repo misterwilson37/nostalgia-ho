@@ -307,6 +307,18 @@ function colOrder(G, p) {
 // with no Ship bar.
 const bars = (s) => D.bars20(s);
 const setBars = (s, T, X) => D.setBars20(s, T, X, 0);
+// SortPlayerStars @12e32 (the budget pane's Sort, DoHBarClick @d18a0; and OpenPlayer @1206be at each player's turn when the Preferences'
+// Automatically Sort Planet List is on, 'Stup' +0x5e): an exchange sort of the slots by the slot's income (+6) less 100,000 for a slot
+// with no star (+0x14 below 0: Ships and Tech, whose incomes CreatePlayer @f26a0 sets to -100,000 and -50,000, so they stay first) or a
+// colony still terraforming or mining (+2 or +4 not -1); the lowest first, a later slot swapped in only when lower.
+function sortSlots301(G, p) {
+  const L = slots301(G, p).filter(k => typeof k !== 'number' || G.stars[k].owner === p.id);
+  const key = (k) => k === 'sav' ? -200000 : k === 'tech' ? -150000
+    : (G.stars[k].oInc || 0) - (bars(G.stars[k])[0] !== -1 || bars(G.stars[k])[1] !== -1 ? 100000 : 0);
+  for (let i = 0; i < L.length - 1; i++) for (let j = i + 1; j < L.length; j++) if (key(L[j]) < key(L[i])) { const t = L[i]; L[i] = L[j]; L[j] = t; }
+  p.slots301 = L;
+  return L;
+}
 
 // ---------- money ----------
 // CONFIRMED (ComputeIncomeAndPopulation @a3bba, DipIntoSavings @f41cc,
@@ -2294,7 +2306,7 @@ E.registerRules('301', Object.assign({}, D, {
   autoPlayRange: { aggr: [0, 10], digRight: true, title: 'Configure Computer’s Auto Play Style:' },
   // fleets, routes and colonies
   fleetFor, route, path301, givePath, settle, colOrder, abandon, evacuate: evacuate301, dragShare, fixSpending: { lines: FIX_LINES301, next: fixSpending301 }, flagScrap, flagScrapDesign, newDesign, fleetList,
-  terraLeft: (G, p, s) => bars(s)[0] !== -1, bars, setBars, slots301, share20, keyPm, setKeyPm,
+  terraLeft: (G, p, s) => bars(s)[0] !== -1, bars, setBars, slots301, sortSlots301, share20, keyPm, setKeyPm,
   // diplomacy and the end of the game (engine hooks)
   processSurrenders, processHandovers: () => {}, pactNews, checkElimination, checkEveryStep: true,
   maleNames: MALE_NAMES, femaleNames: FEMALE_NAMES, femaleComputers: 0.5, shipNames: SHIP_NAMES, designName,

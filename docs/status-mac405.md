@@ -21,8 +21,9 @@ The display audit (`docs/display/mac405.json`, begun 30 Nov 2026, finished 2 Dec
 Every row below is done or close, and every window and alert 4.0.5 shows has been checked against a capture (Jake's System 7 set and
 Claude's Mac OS 9 ones in SheepShaver); docs/missing-screenshots.md lists none for 4.0.5. What is still open:
 
-**Shared with 3.0.1** (the skin draws them with the same code; docs/status-301.md, "What is left"): the Preferences' Show Fleets Paths,
-Automatically Sort Planet List and Groups Shoot Together change nothing; the panes' scroll bars drawn plainly; dragging the drag bar
+**Shared with 3.0.1** (the skin draws them with the same code; docs/status-301.md, "What is left"): the Preferences' Groups Shoot Together
+changes nothing (Show Fleets Paths and Automatically Sort Planet List done 7 Dec; 4.0.5's SortPlayerStars @171e7e is the same code,
+OpenPlayer @e000c reads +0x6e, DrawFleetPaths +0x6c; the 4.0.5 skin draws no Sort button, so only the End Turn sort applies there); the panes' scroll bars drawn plainly; dragging the drag bar
 to resize the panes. Each item there marked as 3.0.1's routine (the map at zoom 6, novas, the battle routines, the Report Window's
 scroll, the hot-seat branches) is to be read again in 4.0.5's code before it is called the same.
 

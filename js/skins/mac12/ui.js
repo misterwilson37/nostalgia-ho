@@ -2161,8 +2161,9 @@ function give301() {
 // 4.0.5's DLOG 6150 "Preferences" (482 x 297, DITL 6150, read from the resource fork; checked beside Jake's System 7 capture, docs/status-mac405.md). Wired to the remake's settings as
 // the Windows 4.0.5's dialog 350 (js/skins/w95/screen.js prefsDialog, the same program): Show Event Messages, But Only The Most Important
 // Ones, Review Event Battles, Give Helpful Game Play Hints, Battle Speed (its scroll bar, Fast to Slow), Fully Animated Battles, Polling
-// Time (and its seconds), Temp. in Celsius; kept as chosen with nothing to act on: Automatically Sort Planet List, Groups Shoot Together,
-// Show Fleets Paths; Your Password dimmed (the remake keeps none). The remake's own options: "Remake options…" (the classic window).
+// Time (and its seconds), Temp. in Celsius, Show Fleets Paths (`fleetPaths301`, DrawFleetPaths), Automatically Sort Planet List
+// (`rs.sortSlots301` at End Turn, as OpenPlayer); kept as chosen with nothing to act on: Groups Shoot Together (HaveGroupShoot, to
+// be read with the battle routines); Your Password dimmed (the remake keeps none). The remake's own options: "Remake options…" (the classic window).
 function prefs405() {
   const a = A(), el = a.el, P = a.Prefs, O = (a.verOpts && a.verOpts()) || {};
   const R = (t, l, b, r) => [t, l, b, r];
@@ -4329,7 +4330,10 @@ function lowBox301(B) {
   for (let k = 1; k <= 10; k++) { const tx = x0 + (log ? hPercBar(100 * k) : Math.trunc(77 * k / 10)); q.vline(tx, Y(179), Y(181)); }
   const ents = B.ents || [], brow = Math.trunc((FT - 1 - 167 - 15) / 14);
   // 3.0.1's slots: Ships first, then Tech, then the colonies
-  const slots = ents.filter(e => e.key === 'savings').concat(ents.filter(e => e.key === 'tech'), ents.filter(e => e.star != null));
+  // (the colonies in the slots' order, rs.slots301: the newest first, or as SortPlayerStars left them; HO.colonies is the stars' order)
+  const SO = rs.slots301 ? rs.slots301(g, p) : null, cols = ents.filter(e => e.star != null);
+  if (SO) cols.sort((e1, e2) => SO.indexOf(e1.star) - SO.indexOf(e2.star));
+  const slots = ents.filter(e => e.key === 'savings').concat(ents.filter(e => e.key === 'tech'), cols);
   LOW301.bTop = Math.max(0, Math.min(LOW301.bTop, slots.length - brow));
   const low = new Set((rs.underfunded ? rs.underfunded(g, p) : []).map(st => st.id));
   const lenOf = (pm) => pm < 1 ? 0 : log ? hPercBar(pm) : Math.trunc((pm * 77 + 999) / 1000);
@@ -4386,6 +4390,18 @@ function lowBox301(B) {
     if (pt.h >= PW && pt.h < PW + 12) { LOW301.pTop += v < (165 + FT) / 2 ? -1 : 1; a.renderPanel(); return; }
     if (pt.h >= 214 && (!V4 || v > 181 + 35)) { LOW301.bTop += v < (V4 ? (181 + 35 + FT) / 2 : (181 + FT) / 2) ? -1 : 1; a.renderPanel(); return; }
     if (pt.h < BL) return;
+    // (3.0.1's Sort: FollowRoundRectClick @d18e2 inverts the round rect while the pointer is in it; let go inside, SortPlayerStars, then the
+    // pane drawn again)
+    const sw = q.width('Sort'), inSort = (h, vv) => !V4 && h >= x0 - sw - 7 && h < x0 - 2 && vv >= 169 && vv < 179;
+    if (inSort(pt.h, v)) {
+      ev.preventDefault();
+      const inv = (on) => { x.save(); x.globalCompositeOperation = 'difference'; x.fillStyle = '#fff'; x.beginPath(); x.roundRect(x0 - sw - 6, Y(170), sw + 3, 8, 3); x.fill(); x.restore(); };
+      let shown = true; inv(true);
+      const mv = (e2) => { const p2 = q.at(e2), now = inSort(p2.h, p2.v + Y0); if (now !== shown) { shown = now; inv(now); } };
+      const up = (e2) => { window.removeEventListener('pointermove', mv); window.removeEventListener('pointerup', up);
+        const p2 = q.at(e2); if (inSort(p2.h, p2.v + Y0) && rs.sortSlots301) { rs.sortSlots301(g, p); a.save(); } a.renderPanel(); };
+      window.addEventListener('pointermove', mv); window.addEventListener('pointerup', up); return;
+    }
     if (v < 181) { if (pt.h >= x0 && a.flipBarScale) a.flipBarScale(); return; }
     const e = V4 ? (v < 181 + 28 ? slots[Math.floor((v - 181) / 14)] : v >= 181 + 35 ? slots[2 + LOW301.bTop + Math.floor((v - 181 - 35) / 14)] : null) : slots[LOW301.bTop + Math.floor((v - 181) / 14)]; if (!e) return;
     if (pt.h < x0 - 1) {
@@ -5272,12 +5288,12 @@ function drawStar301(cx, i) {
   }
   return 'all';
 }
-// DrawFleetPaths @15466e (when the Preferences' "Show Fleets Paths" is on, 'Stup' 1000 +0x5c, on by default; the remake has no 3.0.1 Preferences
-// window, so always): for each of your fleets with a destination (+0xe) not marked for scrapping, a line 2 x 2 in the 50% grey pattern from where it
+// DrawFleetPaths @15466e (when the Preferences' "Show Fleets Paths" is on, 'Stup' 1000 +0x5c, on by default; prefs301 / prefs405 keep it): for each of your fleets with a destination (+0xe) not marked for scrapping, a line 2 x 2 in the 50% grey pattern from where it
 // is (its star, or between the two stars by the turns left, +0x12, of the trip's turns, the distance (+0x10) over the speed rounded up) to the
 // destination star's middle: greenColor for colony ships, cyanColor for the others (0000 8000 11B0 and 0241 AB54 EAFF; black on a 1-bit screen,
 // where they don't show on the black map).
 function fleetPaths301(cx, i) {
+  if (A().Prefs && A().Prefs.fleetPaths === false) return; // (the Preferences' Show Fleets Paths: DrawGalaxyMap and DrawOneStar ask 'Stup' +0x5c, 4.0.5 +0x6c)
   const g = i.G, col = COL301(), u = i.view.s / 2;
   cx.save(); cx.lineWidth = 2; cx.lineCap = 'butt';
   for (const f of g.fleets) {
@@ -5435,7 +5451,9 @@ if (V3) {
     // +0x46, default 1). Jake, 18 Nov: "Year XXXX", then the battle as its card comes up. 1.2 and 2.0.1 keep afterTurn12.)
     // (Object.assign copies these onto the theme: functions, so they ask at the time)
     battleBeforeCard: () => own(),
-    afterTurn: (go) => go(),
+    // (OpenPlayer @1206be, 4.0.5 @e000c: with the Preferences' Automatically Sort Planet List on, the player's slots are sorted as the turn
+    // opens: SortPlayerStars)
+    afterTurn: (go) => { const g = G(), rs = g && H().rules(g); if (own() && rs && rs.sortSlots301 && A().Prefs.sortPlanets !== false) { rs.sortSlots301(g, A().me()); A().renderPanel(); } go(); },
     // the windows 3.0.1 draws with its own routines (docs/status-301.md, "Windows from the menus")
     window(name, ...x) {
       if (!G() || !own()) return false;
@@ -5482,6 +5500,9 @@ if (V3) {
     mapBg: '#000', bgStars: false, transitDots: false,
     routes: false, routesOver: true,
     fleetPaths: (cx, i) => { if (own()) fleetPaths301(cx, i); },
+    // (ClickInGalaxyMap @1501e0: in 2000 on a Spiral or Cluster map, before the map is laid out, a click on the map does nothing; PickStar
+    // only after it; your home drawn in the middle is not a button either)
+    mapClickOff: () => own() && !!G() && in2000(G()),
     afterMsg: (box, info) => { if (own()) afterMsg301(box, info); },
     dragRoute: (cx, d) => (own() ? dragLine301(cx, d) : false),
     mapUnder: (cx, i) => { if (own()) mapUnder301(cx, i); },

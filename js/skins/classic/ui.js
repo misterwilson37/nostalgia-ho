@@ -707,6 +707,7 @@ const sx = (x) => UI.view.ox + x * UI.view.s;
 const sy = (y) => UI.view.oy + y * UI.view.s;
 function planetPx() { return T.planetPx ? T.planetPx(UI.view.s) : Math.max(18, Math.min(52, UI.view.s * 0.9)); }
 function starAt(px, py) {
+  if (T.mapClickOff && T.mapClickOff()) return null; // (T.mapClickOff(): the map takes no clicks now; Mac 3.0.1's 2000 view)
   const r = planetPx() * 0.6;
   let best = null, bd = 1e9;
   for (const s of G.stars) { const d = Math.hypot(sx(s.x) - px, sy(s.y) - py); if (d < r && d < bd) { bd = d; best = s.id; } }
@@ -1127,7 +1128,7 @@ function arrowHead(x1, y1, x2, y2, color) {
 
 // ---------- pointer ----------
 function onDown(e, slop) {
-  if (!G) return;
+  if (!G || (T.mapClickOff && T.mapClickOff())) return;
   cv.setPointerCapture(e.pointerId);
   const px = ox(e), py = oy(e);
   const dot = dotAt(px, py, slop);
