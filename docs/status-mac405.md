@@ -19,7 +19,8 @@ The display audit (`docs/display/mac405.json`, begun 30 Nov 2026, finished 2 Dec
 ## What is left (inventory, 7 Dec 2026; each item checked against the code that day; keep it current)
 
 Every row below is done or close, and every window and alert 4.0.5 shows has been checked against a capture (Jake's System 7 set and
-Claude's Mac OS 9 ones in SheepShaver); docs/missing-screenshots.md lists none for 4.0.5. What is still open:
+Claude's Mac OS 9 ones in SheepShaver); docs/missing-screenshots.md lists no whole screen for 4.0.5, only two smaller parts never seen in a
+capture: the title bars and the pressed End Turn clock in black and white. What is still open:
 
 **Shared with 3.0.1** (the skin draws them with the same code; docs/status-301.md, "What is left"): the Preferences' choices all work
 (Show Fleets Paths and Automatically Sort Planet List 7 Dec; 4.0.5's SortPlayerStars @171e7e is the same code, OpenPlayer @e000c reads
