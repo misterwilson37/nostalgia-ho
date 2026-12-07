@@ -4654,6 +4654,10 @@ function battleWindow(b, k) {
   // (the pace: 2.0.1's 30 ticks a shot; 3.0.1's 'Stup' 1000 has long +0x50 = 10 ticks, which HaveGroupShoot adds to the deadline after each
   // drawn shot and again for each ship or planet destroyed)
   const VB = k.verBattle(), speed = Math.max(1, Math.round((V3 ? 10 : 30) * VB.f));
+  // (3.0.1 and 4.0.5's Preferences: Groups Shoot Together, Stup +0x4a / +0x5a, default on: off, every shot is drawn, each with its own sound;
+  // Fully Animated Battles, +0x48 / +0x58, is VB.full; the Battle Speed scroll bar, +0x50 / +0x60, the ticks a shot, is speed)
+  const TOG = !V3 || a.Prefs.groupsTogether !== false;
+  let planetSeen = false, DF = 0; // (3.0.1's DAT_00efdd24: the planet has been shot this battle; 4.0.5's DAT_00efd6e4: the Dreadnought's frame, 0-14)
   // the state as the shots go
   const alive = b.start.map(() => true), hurt = []; let seq = 0, pop = b.pop0;
   const st = () => ({ alive, hurt, pop, over: false, won: false });
@@ -4712,33 +4716,53 @@ function battleWindow(b, k) {
     text(p.name || '', colX[ci] + (V3 ? 67 : 35), 24);
   };
   const clamp = (v, lo, hi) => Math.max(lo, Math.min(hi, v));
-  const tile = (gr, gx, gy) => { // DrawShipPicture, small, black and white
+  const tile = (gr, gx, gy) => { // DrawShipPicture, small
     const parts = [];
     if (gr.planet) parts.push(null, 'p2757', null);
     else {
       const d = H().getDesign(g, gr.o, b.start[gr.units[0]].did) || { type: b.start[gr.units[0]].t, R: 1, V: 1, W: 1, S: 1 };
-      if (d.type === 'satellite') parts.push(null, 'p' + (2901 + clamp(d.W - 1, 0, 25)), null);
-      else if (d.type !== 'colony' && d.W === 12 && d.S === 12 && d.R >= 9 && d.R <= 11) parts.push('p2751', 'p2752', 'p2753');
-      else if (d.type !== 'colony' && d.W === 15 && d.S === 15 && d.R >= 12 && d.R <= 14) parts.push('p2754', 'p2755', 'p2756');
-      else parts.push('p' + (2600 + clamp(d.R + d.V - 8, 0, 23)), 'p' + (d.type === 'colony' ? 2750 : 2699 + clamp(d.S - 1, 0, 25)), 'p' + (2850 + clamp(d.W - 1, 0, 29)));
+      // (4.0.5's DrawShipPicture @f40b4: whole 120 x 40 pictures for the Dreadnought, 2263, in colour its frames 12263-12277 (DF), the
+      // Biological, 2261, the basic Scout (weapons and shields 1), 2260, and a Scout with weapons or shields over 7, 2262; the tanker's
+      // middle 2758; its hidden designs at weapons and shields 10 (range 10 up) and 13 (13 up))
+      if (V4 && d.type === 'dread') parts.push(['p' + (2263 + (COLOUR3 ? DF : 0))]);
+      else if (V4 && d.type === 'bio') parts.push(['p2261']);
+      else if (d.type === 'satellite') parts.push(null, 'p' + (2901 + clamp(d.W - 1, 0, 25)), null);
+      else if (V4 && d.type !== 'colony' && d.W === 10 && d.S === 10 && d.R >= 10) parts.push('p2751', 'p2752', 'p2753');
+      else if (V4 && d.type !== 'colony' && d.W === 13 && d.S === 13 && d.R >= 13) parts.push('p2754', 'p2755', 'p2756');
+      else if (V4 && d.type === 'scout' && d.W === 1 && d.S === 1) parts.push(['p2260']);
+      else if (V4 && d.type === 'scout' && (d.W > 7 || d.S > 7)) parts.push(['p2262']);
+      else if (!V4 && d.type !== 'colony' && d.W === 12 && d.S === 12 && d.R >= 9 && d.R <= 11) parts.push('p2751', 'p2752', 'p2753');
+      else if (!V4 && d.type !== 'colony' && d.W === 15 && d.S === 15 && d.R >= 12 && d.R <= 14) parts.push('p2754', 'p2755', 'p2756');
+      else parts.push('p' + (2600 + clamp(d.R + d.V - 8, 0, 23)), 'p' + (d.type === 'colony' ? 2750 : V4 && d.type === 'tanker' ? 2758 : 2699 + clamp(d.S - 1, 0, 25)), 'p' + (2850 + clamp(d.W - 1, 0, 29)));
     }
-    parts.forEach((n, i) => { const im = n && pic(n); if (im) x.drawImage(im, gx + 40 * i, gy, 40, 40); else { x.fillStyle = n ? '#fff' : '#000'; x.fillRect(gx + 40 * i, gy, 40, 40); } });
+    // (in colour the other side's ships face left: DrawShipPicture with its last flag 1, which DrawOneGroup passes for the right-hand column, copies
+    // the picture column by column mirrored; the planet's is not; in black and white never: 4.0.5's shot 116)
+    const flip = COLOUR3 && V3 && gr.ci === 1 && !gr.planet;
+    if (flip) { x.save(); x.translate(2 * gx + 120, 0); x.scale(-1, 1); }
+    if (Array.isArray(parts[0])) { const im = pic(parts[0][0]); if (im) x.drawImage(im, gx, gy, 120, 40); else { x.fillStyle = '#fff'; x.fillRect(gx, gy, 120, 40); } }
+    else parts.forEach((n, i) => { const im = n && pic(n); if (im) x.drawImage(im, gx + 40 * i, gy, 40, 40); else { x.fillStyle = n ? '#fff' : '#000'; x.fillRect(gx + 40 * i, gy, 40, 40); } });
+    if (flip) x.restore();
   };
   const groupWords = (gr) => {
-    if (gr.planet) return P0.planetWords(pop);
+    // (3.0.1's DrawOneGroup @e274e, 4.0.5's @6226c: the planet's people are written only when the planet is its side's one group, the viewer is
+    // the defender, or the planet has been shot in this battle (DAT_00efdd24); else nothing: 4.0.5's shot 116)
+    if (gr.planet) return !V3 || planetSeen || b.planetOwner === ME || cols[gr.ci].length === 1 ? P0.planetWords(pop) : '';
     const u = b.start[gr.units[0]], d = H().getDesign(g, u.o, u.did) || { type: u.t, name: '', W: 1, S: 1 };
     const n = gr.units.filter(i => alive[i]).length;
     return P0.shipWords(d, n, gr.units.length, u.o === ME);
   };
-  const drawGroup = (gr, keepPic) => { // DrawOneGroup @d214e (keepPic: 3.0.1's DrawOneGroup @e274e called with its picture flag 0, as
-    // HaveGroupShoot does after a hit: the words and the damage again, the picture and the bursts on it left as they are)
+  const drawGroup = (gr, keepPic, noWords) => { // DrawOneGroup @d214e (keepPic: 3.0.1's DrawOneGroup @e274e called with its picture flag 0, as
+    // HaveGroupShoot does after a hit: the words and the damage again, the picture and the bursts on it left as they are; noWords: 4.0.5's
+    // words flag 0, DrawDreadnoughtsIdle's: the picture, the damage and the stars)
     const gx = colX[gr.ci], gy = 53 * gr.row + 35;
     if (!keepPic) tile(gr, gx, gy);
+    if (!noWords) {
     x.fillStyle = '#000'; x.fillRect(gx - 20, gy + 40, 160, 13);
     const t = groupWords(gr);
     x.font = V4 ? GEN9 : V3 ? SYS3 : SYS; const cond = x.measureText(t).width > 120; // (4.0.5 measures in the face it draws with: shot 033's "3 Serpent (3/3) Fighters" is not condensed)
     x.font = V3 ? GEN93 : GEN9; x.letterSpacing = cond ? '-1px' : '0px';
     const w = x.measureText(t).width; text(t, gx + 60 - Math.trunc(w / 2), gy + 50, GEN9, cond);
+    }
     if (!gr.planet) { // the shading: the whole cell when gone, else the front ship's damage from the left (a satellite: a third, from 40)
       const n = gr.units.filter(i => alive[i]).length;
       let f = 0, q = -1; for (const i of gr.units) { const h = hurt[i]; if (h && h.n > q && alive[i]) { q = h.n; f = h.f; } }
@@ -4761,6 +4785,8 @@ function battleWindow(b, k) {
   });
   // a shot
   const wait = (until) => new Promise(res => { const f = () => (stop || skip || performance.now() >= until ? res() : setTimeout(f, Math.min(TICK, until - performance.now()))); f(); });
+  // (BattleWait @e4d52 / @64398: at most 30 ticks a call; in 4.0.5 the Dreadnoughts move while it waits)
+  const bwait = (until) => wait(Math.min(until, performance.now() + 30 * TICK));
   const cellOf = (ev, shooter) => shooter ? (ev.si >= 0 ? where.get(ev.si) : planetAt[ev.a]) : (ev.p ? planetAt[b.planetOwner] : where.get(ev.ti));
   // Colour (DAT_00efff1e >= 4: the colour skin, Mac 2.0.1's colour window): the bolt's centre line is HSV hue (weapons - 1) x 4000 mod $ffff, full
   // saturation and value; the pair beside it hue + 7500, value $afc8; the outer pair hue + 15000, value $61a8 (DrawLaserBlast @d3e20 through Pack12's
@@ -4781,6 +4807,21 @@ function battleWindow(b, k) {
     // (the lines are drawn at the pixel centres of the 2 x canvas, so a step's pixels are whole)
     const seg = (h0_, v0, h1, v1) => { x.lineWidth = 1; for (const [o, ci] of [[0, 0], [1, 1], [-1, 1], [2, 2], [-2, 2]]) { x.strokeStyle = cols3[ci]; x.beginPath(); x.moveTo(h0_ + 0.25, v0 + o + 0.25); x.lineTo(h1 + 0.25, v1 + o + 0.25); x.stroke(); } };
     let h = x1, v = y1;
+    if (V3) { // (3.0.1's DrawLaserBlast @e4730, 4.0.5's @63cd4: each step draws its five lines, then paints the step before it black, the stars and
+      // "Round" under it with it (DrawOneGroup's DrawBattleStars puts the stars back); a step waits Stup +0x54 / +0x64 = 1 tick; the last is painted black)
+      const line = (h0_, v0, h1, v1) => { const n = Math.max(Math.abs(h1 - h0_), Math.abs(v1 - v0), 1); for (let i = 0; i <= n; i++) x.fillRect(Math.round(h0_ + (h1 - h0_) * i / n), Math.round(v0 + (v1 - v0) * i / n), 1, 1); };
+      const five = (h0_, v0, h1, v1, black) => { for (const [o, ci] of [[0, 0], [1, 1], [-1, 1], [2, 2], [-2, 2]]) { x.fillStyle = black ? '#000' : cols3[ci]; line(h0_, v0 + o, h1, v1 + o); } };
+      let ph = null, pv = null;
+      for (let i = 0; i < 5 && !stop && !skip; i++) {
+        const t0 = performance.now();
+        five(h, v, h + dx, v + dy);
+        if (ph != null) five(ph, pv, h, v, true);
+        ph = h; pv = v; h += dx; v += dy;
+        await bwait(t0 + TICK);
+      }
+      if (ph != null) five(ph, pv, h, v, true);
+      return;
+    }
     for (let i = 0; i < 5 && !stop && !skip; i++) {
       const t0 = performance.now();
       back(); seg(h, v, h + dx, v + dy);
@@ -4791,6 +4832,7 @@ function battleWindow(b, k) {
   }
   async function explosion(t, ev, until) { // DrawExplosion @d40f8
     const l = colX[t.ci], tp = 53 * t.row + 35, dm = ev.dm | 0;
+    if (V3 && !VB.full) return; // (3.0.1's DrawExplosion @e4a3e, 4.0.5's @64008: nothing at all unless Fully Animated, Stup +0x48 / +0x58)
     if (ev.snd !== 3003) { const im = pic('s' + (12000 + (dm % 3))); if (im) x.drawImage(im, l + (dm % 103), tp + (dm % 23), 17, 17); return; }
     if (!VB.full) return; // (in colour each oval is HSV hue (59 - s) x 175, full saturation and value: red at the middle to yellow at the rim, as captured)
     const oval = (s, style, lw) => { const r = { l: l + s, r: l + 120 - s, t: tp + Math.trunc(40 * s / 120), b: tp + 40 - Math.trunc(40 * s / 120) }; if (r.r <= r.l || r.b <= r.t) return; x.strokeStyle = style; x.lineWidth = lw || 1; x.beginPath(); x.ellipse((r.l + r.r) / 2, (r.t + r.b) / 2, (r.r - r.l - 1) / 2, (r.b - r.t - 1) / 2, 0, 0, Math.PI * 2); x.stroke(); };
@@ -4818,6 +4860,58 @@ function battleWindow(b, k) {
     const im = pic(won ? 'p3500' : 'p3510'); if (im) x.drawImage(im, 180, 175, 74, 64);
     setBtn(fr ? 'Bien' : 'OK'); btn.classList.add('done');
   };
+  // 3.0.1's HaveGroupShoot @e1cc2 (4.0.5's @618fa the same): the deadline D is now + T (the battle speed) as a group starts to fire. For each shot:
+  // T more for a ship or the planet destroyed when Fully Animated and (shooting apart, or the volley's last shot); then, shooting apart, every shot
+  // is drawn (the bolt, the shot's own sound, the target's words and damage, DrawExplosion); together, only a shot that empties its target group
+  // (sound 3003, T more) and the volley's last (the sound by the volley's damage; T more for a kill); then BattleWait until D (at most 30 ticks);
+  // a kill when Fully Animated draws the group whole again; and D is now + T again after a drawn shot (apart: every shot)
+  async function volleys3() {
+    const T = speed * TICK;
+    let D = performance.now() + T, shooter = null;
+    for (let r = 0; r < b.rounds.length && !stop && !skip; r++) {
+      roundLabel(r + 1);
+      shooter = null;
+      const shots = []; for (const E of b.rounds[r]) { for (const p of E.pre || []) shots.push(Object.assign({ a: E.a, t: E.t, q: 1, pre: 1 }, p)); shots.push(E); }
+      for (const ev of shots) {
+        if (stop || skip) break;
+        const s = cellOf(ev, true), t = cellOf(ev, false);
+        if (!s || !t || hidden[t.ci] || hidden[s.ci]) { apply(ev); continue; }
+        if (s !== shooter) { shooter = s; D = performance.now() + T; }
+        if (V4) dreadIdle();
+        const kill = ev.p ? ev.snd === 3003 : !!ev.k, last = !!ev.l;
+        apply(ev);
+        if (ev.p) planetSeen = true;
+        const emptied = ev.p ? ev.php === 0 : !t.units.some(i => alive[i]);
+        if (kill && VB.full && (!TOG || last)) D += T;
+        const drawn = !TOG || !ev.q;
+        if (drawn) {
+          const snd = !TOG ? (kill ? 3003 : ev.s1 || ev.snd) : emptied ? 3003 : ev.snd;
+          if (TOG && emptied) D += T; else if (TOG && kill) D += T;
+          await laser(s, t);
+          if (stop || skip) break;
+          a.Sound.play(snd);
+          drawGroup(t, true);
+          await explosion(t, Object.assign({}, ev, { snd }), D);
+        }
+        await bwait(D);
+        if (VB.full && kill && !stop && !skip) drawGroup(t);
+        if (!TOG || emptied || last) D = performance.now() + T;
+      }
+      if (b.popR && b.popR[r] != null) pop = b.popR[r];
+    }
+    finish();
+  }
+  // (4.0.5's DrawDreadnoughtsIdle @62170: at most every 10 ticks, the Dreadnoughts' next frame (0-14) and each living group of them drawn again,
+  // its picture, damage and the stars, not its words; in black and white the same picture)
+  let dfAt = 0;
+  function dreadIdle() {
+    if (!V4 || stop || skip || done) return;
+    const now = performance.now(); if (now < dfAt + 10 * TICK) return;
+    dfAt = now; DF = (DF + 1) % 15;
+    cols.forEach((L, ci) => { if (!hidden[ci]) L.forEach(gr => { if (gr.planet || !gr.units.some(i => alive[i])) return; const u = b.start[gr.units[0]], d = H().getDesign(g, gr.o, u.did); if ((d ? d.type : u.t) === 'dread') drawGroup(gr, false, true); }); });
+  }
+  if (V4) { const iv = setInterval(() => { if (stop || skip || done) { clearInterval(iv); return; } dreadIdle(); }, TICK); }
+  if (V3) { volleys3(); return; }
   (async () => {
     let deadline = performance.now() + speed * TICK;
     for (let r = 0; r < b.rounds.length && !stop && !skip; r++) {

@@ -22,8 +22,7 @@ SheepShaver held two planets by 2200); Quick Help 3010 (no caller found in the c
 **(b) Small fixes, the original's code already read:**
 1. ~~The Preferences' choices that changed nothing~~ (done 7 Dec): Show Fleets Paths now hides the paths when off (`fleetPaths301`;
    DrawFleetPaths @15466e only when 'Stup' +0x5c is on); Automatically Sort Planet List sorts your colonies at End Turn
-   (`rs.sortSlots301`, as OpenPlayer @1206be when +0x5e is on). Groups Shoot Together (+0x4a, read in HaveGroupShoot @e1cc2: off, each
-   shot is drawn, sounded and waited for; on, the wait comes only at the group's last shot) goes with the battle routines, item 8.
+   (`rs.sortSlots301`, as OpenPlayer @1206be when +0x5e is on). Groups Shoot Together (+0x4a): done with the battle routines, item 8.
 2. ~~The budget pane's "Sort" button~~ (done 7 Dec): DoHBarClick @d18a0 tracks the round rect (inverted while pressed) and a release
    inside calls SortPlayerStars @12e32 (`sortSlots301`: an exchange sort, lowest first, by the colony's income less 100,000 while it is
    terraformed or mined; Savings and Tech stay first, CreatePlayer giving them -100,000 and -50,000). The pane draws the colonies in
@@ -37,8 +36,28 @@ SheepShaver held two planets by 2200); Quick Help 3010 (no caller found in the c
    draws them as before).
 6. EndTurnButtonShowing @151f36's hot-seat conditions (the current player, galaxy +3 and +6); the remake uses its own.
 7. The Report Window's first scroll position (3.0.1's ScrollReportToCurrentDate; the remake opens at the year's first report).
-8. Battles: DrawOneGroup, DrawAllGroups, DrawExplosion, DrawShipPicture line by line; the battle speed (`HaveGroupShoot`, `WaitTicks`,
-   'Stup' 1000's +0x4e / +0x52) before changing the 30 ticks the window uses.
+8. ~~Battles~~ (done 7 Dec; `battleWindow`'s `volleys3` in js/skins/mac12/ui.js). Read line by line: HaveGroupShoot @e1cc2, BattleWait
+   @e4d52, DrawLaserBlast @e4730, DrawExplosion @e4a3e, DrawOneGroup @e274e, DrawAllGroups @e267c, DrawShipPicture @1346ea. 'Stup' 1000:
+   +0x48 Fully Animated (1), +0x4a Groups Shoot Together (1), +0x50 the battle speed, a long (10: the Preferences' scroll bar writes it),
+   +0x54 a bolt's step (1 tick). What changed:
+   - **The timing** is HaveGroupShoot's deadline D: now + T (the battle speed) as a group starts to fire; each shot: T more for a kill
+     when Fully Animated and (shooting apart, or the volley's last shot); the drawing; BattleWait until D, at most 30 ticks a call (the
+     remake had no cap); a kill when Fully Animated draws the group whole again; D = now + T after a drawn shot. Together, only a shot that
+     empties its target (sound 3003, T more) and the volley's last (its sound by the volley's damage, T more for a kill) are drawn; the
+     first undrawn shot of a volley waits for D, so the pause comes before the volley's one bolt.
+   - **The Preferences' choices** now work in the window: Battle Speed (4-60 ticks), Fully Animated (off: DrawExplosion draws nothing, not
+     even the bursts; no T for kills, no redraw) and Groups Shoot Together (off: every shot drawn with its own sound, by its own damage).
+     3.0.1 replays a battle from its record with the Preferences of the moment (ReviewBattle @e2d36 calls DoOneBattle with 1), so the
+     record keeps every shot: rules-301's `shoot` puts the shots not drawn with the defaults on the next event as `pre` (with `s1`, a
+     drawn shot's own sound, and `l`, a volley's last shot). Display only: the digest without the shot lists is unchanged, patched and not;
+     with them 301 is now 992513c6bc9ac3fb.
+   - **The bolt** paints its last step black, as DrawLaserBlast does (the remake put back what was under it): a star or "Round" under
+     the path goes with it until DrawOneGroup draws the stars again.
+   - **The planet's people** are written only when the planet is its side's only group, the viewer is the defender, or the planet has
+     been shot this battle (DrawOneGroup's DAT_00efdd24; 4.0.5's shot 116 shows the blank).
+   - **In colour the right-hand side's ships face left** (DrawShipPicture's last flag 1 copies the picture mirrored, column by column; the
+     planet's is not; black and white never): 4.0.5's shot 116.
+   DrawAllGroups' "no information" case and the cross over a side's face were already as the code has them.
 9. The report bubble's hot-seat branch (icon 3110 with another player's text): not built.
 10. Send Message: Everyone's icon (the capture's grey ball; its ICN# not found).
 
@@ -122,7 +141,7 @@ Window).
         short of the planet in the cell's middle, as DrawLaserBlast @e4730 aims it; the remake already did the same: left as it is.
         The window under the Mac's scale is now the program's 445 pixels zoomed with the Mac (it was 890 zoomed again: taller than a
         laptop's page, its heading off the top). The game is the same (the digest without the shot lists is unchanged, patched and
-        not); the 3.0.1 digest with them is now 4f210f392b431993.
+        not); the 3.0.1 digest with them was 4f210f392b431993 (now 992513c6bc9ac3fb: item 8).
         Jake's look (18 Nov, Firefox): a battle with more than one group a side drew only the first row's picture (drawGroup's new
         picture flag was filled by forEach's index): fixed. The report card and End Turn showed Firefox's selection tint and a click
         on them could be lost to a drag: #mapwrap and #msg are now unselectable, and a picture's drag is cancelled there.
@@ -209,7 +228,7 @@ another version.
 
 | Screen | Captures | Resource / code | Against 2.0.1 | Remake |
 |---|---|---|---|---|
-| Battle window | 020-030, 043-064, 077-107, 110-148, 176-193 | DLOG 7010, 7011 | same | close: 2.0.1's `battleWindow` (the same DLOG; `HaveGroupShoot` the same code) with 3.0.1's `DoOneBattle` @e0aee differences: no title bar, Chicago and Geneva (the skins' bitmap faces), the name at the face + 67, each side's luck (ICN# 3141 + luck, 3140 bad, 3142 good, none for 0: rules-301 keeps it on the record as `lk`, display only, the digest unchanged), the Skip / OK button with OK's default ring. Left: `DrawOneGroup` and `DrawAllGroups` (DIFF) not compared line by line; the battle speed: an earlier agent's unfinished work (private repo `audit/mac-3.0.1/unfinished-agent-work-16nov.patch`, 16 Nov, otherwise superseded by this skin) says 3.0.1's default is 10 ticks with "Groups Shoot Together" adding the wait once a group's turn; 3.0.1's 'Stup' 1000 has +0x4e = 1 and +0x52 = 10 where 2.0.1's has 30 and 1, so the fields moved: read `HaveGroupShoot` / `WaitTicks` before changing the 30 the window uses now |
+| Battle window | 020-030, 043-064, 077-107, 110-148, 176-193 | DLOG 7010, 7011 | same | close: 2.0.1's `battleWindow` (the same DLOG; `HaveGroupShoot` the same code) with 3.0.1's `DoOneBattle` @e0aee differences: no title bar, Chicago and Geneva (the skins' bitmap faces), the name at the face + 67, each side's luck (ICN# 3141 + luck, 3140 bad, 3142 good, none for 0: rules-301 keeps it on the record as `lk`, display only, the digest unchanged), the Skip / OK button with OK's default ring. The battle routines read line by line (7 Dec, "What is left" item 8): HaveGroupShoot's timing, BattleWait's 30-tick cap, the Preferences' Battle Speed, Fully Animated and Groups Shoot Together, the bolt painted black, the planet's people hidden until it is shot, the right-hand ships mirrored in colour. |
 | Shots, explosions, ships lost | same | `DrawLaserBlast`, `DrawExplosion`, `DrawShipPicture` | differ | close: 2.0.1's drawing, the colour bolt and ovals in the colour skin too (`DrawLaserBlast` is 764 bytes in both; `DrawExplosion` 594 / 586, `DrawShipPicture` 1416 / 1424: not compared line by line) |
 | Won / lost / destroyed at once (the words under the picture) | 041, 063, 047, 107 | code | ? | close: STR# 1030's lines at (155, 135) and (155, 150), PICT 3000 / 3500 (won) and 3010 / 3510 (lost) at (180, 175), as `DoOneBattle` draws them; the no-information lines at (155, 85) and (155, 100) |
 

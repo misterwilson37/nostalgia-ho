@@ -21,11 +21,22 @@ The display audit (`docs/display/mac405.json`, begun 30 Nov 2026, finished 2 Dec
 Every row below is done or close, and every window and alert 4.0.5 shows has been checked against a capture (Jake's System 7 set and
 Claude's Mac OS 9 ones in SheepShaver); docs/missing-screenshots.md lists none for 4.0.5. What is still open:
 
-**Shared with 3.0.1** (the skin draws them with the same code; docs/status-301.md, "What is left"): the Preferences' Groups Shoot Together
-changes nothing (Show Fleets Paths and Automatically Sort Planet List done 7 Dec; 4.0.5's SortPlayerStars @171e7e is the same code,
-OpenPlayer @e000c reads +0x6e, DrawFleetPaths +0x6c; the 4.0.5 skin draws no Sort button, so only the End Turn sort applies there); the panes' scroll bars drawn plainly; dragging the drag bar
-to resize the panes. Each item there marked as 3.0.1's routine (the map at zoom 6, novas, the battle routines, the Report Window's
-scroll, the hot-seat branches) is to be read again in 4.0.5's code before it is called the same.
+**Shared with 3.0.1** (the skin draws them with the same code; docs/status-301.md, "What is left"): the Preferences' choices all work
+(Show Fleets Paths and Automatically Sort Planet List 7 Dec; 4.0.5's SortPlayerStars @171e7e is the same code, OpenPlayer @e000c reads
++0x6e, DrawFleetPaths +0x6c; the 4.0.5 skin draws no Sort button, so only the End Turn sort applies there; the battle's three, below);
+the panes' scroll bars drawn plainly; dragging the drag bar to resize the panes. Each item there marked as 3.0.1's routine (the map at
+zoom 6, novas, the Report Window's scroll, the hot-seat branches) is to be read again in 4.0.5's code before it is called the same.
+
+**The battle routines, read again in 4.0.5's code (7 Dec):** HaveGroupShoot @618fa (its decompile failed: read in the assembly) is
+3.0.1's but for a second loop (each ship's shots, as rules-405 has them) and its 'Stup' fields 0x10 later (+0x58 Fully Animated, +0x5a
+Groups Shoot Together, +0x60 the battle speed, +0x64 a bolt's step; 'Stup' 1000's defaults 1, 1, 10, 1, as 3.0.1's); BattleWait @64398
+has the same 30-tick cap. So the window's timing, Preferences, bolt, planet's people and mirroring are 3.0.1's (status-301 item 8).
+4.0.5's own, now drawn: **DrawShipPicture @f40b4**'s whole 120 x 40 pictures, the Dreadnought 2263, the Biological 2261, the basic Scout
+2260 and a Scout with weapons or shields over 7, 2262 (also added to the mac4 skin's `shipPic`, which lacked it), the tanker's middle
+2758, its hidden designs at 10/10 and 13/13 (the battle window had 3.0.1's pictures for all of them); and **DrawDreadnoughtsIdle @62170**:
+while the battle waits, at most every 10 ticks, the Dreadnoughts' next frame (12263-12277 in colour; 2263 again in black and white) and
+each living group of them drawn again, picture, damage and stars. rules-405's `shoot` keeps every shot as rules-301's does (the digest
+without the shot lists unchanged; with them 405 is now fcf9aeda1f703037, mac405 b9621f7c1d15f8e8).
 
 **4.0.5's own:**
 1. ~~The Help menu's icon~~ (done 7 Dec: "The screen's frame").

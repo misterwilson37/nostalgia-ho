@@ -144,8 +144,9 @@ window.HOMAC4 = {
   // 4.0.5 (2600 + range and speed, 2699 + shields or 2750 the colony pod
   // or 2758 the tanker's middle, 2850 + weapons); satellites 2901 +
   // weapons; whole 120x40 pictures for the dreadnought (2263, the first
-  // frame of its animation), the biological (2261) and the basic scout
-  // (2260); the two hidden designs 2751-2753 and 2754-2756.
+  // frame of its animation), the biological (2261), the basic scout
+  // (2260) and a scout with weapons or shields over 7 (2262); the two
+  // hidden designs 2751-2753 and 2754-2756.
   shipPic(d, IMG) {
     const im = (n) => IMG[PIC(n)];
     let parts;
@@ -155,6 +156,7 @@ window.HOMAC4 = {
     else if (d.type !== 'colony' && d.W === 10 && d.S === 10 && d.R >= 10) parts = [im(2751), im(2752), im(2753)];
     else if (d.type !== 'colony' && d.W === 13 && d.S === 13 && d.R >= 13) parts = [im(2754), im(2755), im(2756)];
     else if (d.type === 'scout' && d.W === 1 && d.S === 1) parts = [im(2260)];
+    else if (d.type === 'scout' && (d.W > 7 || d.S > 7)) parts = [im(2262)]; // (DrawShipPicture @f40b4: a Scout with weapons or shields over 7)
     else parts = [im(2600 + clamp(d.R + d.V - 8, 0, 23)), d.type === 'colony' ? im(2750) : d.type === 'tanker' ? im(2758) : im(2699 + clamp(d.S - 1, 0, 25)), im(2850 + clamp(d.W - 1, 0, 29))];
     if (parts.some(x => !x || !x.width)) return null;
     const w = parts.reduce((a, x) => a + x.width, 0), h = Math.max(...parts.map(x => x.height));

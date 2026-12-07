@@ -1269,8 +1269,12 @@ function shoot(G, g, T, k, tgt, ev, addDebris) {
   // ovals) and at the volley's last shot (3003 when that shot killed a ship or emptied the planet; 3002 at the planet; else by the
   // damage since the last drawn shot x 10 / hit points: under 2 3000, under 5 3001, else 3002), with dm (the group's damage so far:
   // the burst's place) and php (the planet's people); ships killed between drawn shots are events marked q, counted, not drawn.
-  // The game is the same: only these fields and the q events are new.)
-  let vol = 0;
+  // The game is the same: only these fields and the q events are new.  // Every other shot is kept too, for the Preferences' other choices (Groups Shoot Together off: every shot drawn, each with its own
+  // sound): the shots not drawn with the defaults ride on the next event as pre (si, ti or p, f, dm, php and snd: the shot's own sound,
+  // by its own damage), s1 is a drawn shot's own sound where it differs from snd, and l marks a volley's last shot (the window's timing).
+  // At most 100 shots in a pre and 80 events a round (the record's size).)
+  let vol = 0, pre = [];
+  const put = (e) => { if (ev.length < 80) { if (pre.length) e.pre = pre; ev.push(e); } pre = []; };
   for (let i = 0; i < g.n0; i++) for (let j = 0; j < g.shots; j++) {
     if (tgt[k] < 0) tgt[k] = pickTarget(G, T);
     if (tgt[k] < 0) continue;
@@ -1281,7 +1285,8 @@ function shoot(G, g, T, k, tgt, ev, addDebris) {
       const dmg = Math.min(t.hp, (RI(G, 0, 20) + g.W * 5 + 10) * h * 4);
       t.hp -= dmg; t.pdm = (t.pdm || 0) + dmg;
       if (t.hp === 0) t.n = 0;
-      if ((t.n === 0 || last) && ev.length < 80) ev.push({ a: g.o, si, p: 1, snd: t.n === 0 ? 3003 : 3002, dm: t.pdm, php: t.hp });
+      if (t.n === 0 || last) put(Object.assign({ a: g.o, si, p: 1, snd: t.n === 0 ? 3003 : 3002, dm: t.pdm, php: t.hp }, last ? { l: 1 } : null));
+      else if (pre.length < 100) pre.push({ si, p: 1, snd: 3002, dm: t.pdm, php: t.hp });
       if (t.n === 0) vol = 0;
     } else {
       const dmg = Math.max(1, trunc((RI(G, 0, 20) + g.W * 5 + 10) * h / 6));
@@ -1289,11 +1294,13 @@ function shoot(G, g, T, k, tgt, ev, addDebris) {
       let killed = 0;
       const ti = t.ids[Math.max(0, t.n - 1)];
       if (t.hp <= t.dmg) { t.dmg = 0; t.n--; addDebris(t.debris); killed = 1; }
+      const r1 = trunc(dmg * 10 / t.hp), own = killed ? 3003 : r1 > 4 ? 3002 : r1 < 2 ? 3000 : 3001; // (the shot's own sound, drawn alone)
       if (t.n === 0 || last) {
         const r = trunc(vol * 10 / t.hp), snd = killed ? 3003 : r > 4 ? 3002 : r < 2 ? 3000 : 3001;
-        if (ev.length < 80) ev.push({ a: g.o, si, t: t.o, k: killed, ti, f: killed ? 0 : t.dmg / t.hp, snd, dm: t.dmg });
+        put(Object.assign({ a: g.o, si, t: t.o, k: killed, ti, f: killed ? 0 : t.dmg / t.hp, snd, dm: t.dmg }, own !== snd ? { s1: own } : null, last ? { l: 1 } : null));
         vol = 0;
-      } else if (killed && ev.length < 80) ev.push({ a: g.o, si, t: t.o, k: 1, ti, f: 0, q: 1 });
+      } else if (killed) put({ a: g.o, si, t: t.o, k: 1, ti, f: 0, q: 1 });
+      else if (pre.length < 100) pre.push({ si, ti, f: t.dmg / t.hp, snd: own, dm: t.dmg });
     }
     if (t.n === 0) tgt[k] = -1;
   }
