@@ -2,7 +2,7 @@
 // error, the game's own "Something unexpected happened" window, and a window that will not close (Escape and its close box). It does not press
 // OK on anything, so no game is changed beyond what opening a window does.
 //   NODE_PATH=$(npm root -g) node tools/skin-menu-sweep.js [rulesets, comma-separated] [turns to play before each pass, e.g. 0,8] [skin]
-// Why: the 1.2 skin has its own panel and windows, and a later ruleset's rules can reach a routine only 1.2's family defines (docs/12-findings.md,
+// Why: the 1.2 skin has its own panel and windows, and a later ruleset's rules can reach a routine only 1.2's family defines (docs/mac12-remake-controls/FINDINGS.md,
 // "Remake-only controls": the Build window, the list of ships bought). Chromium: PLAYWRIGHT_BROWSERS_PATH as for the other tools.
 const { chromium } = require('playwright'); const { spawn } = require('child_process'); const sleep = ms => new Promise(r => setTimeout(r, ms));
 const RULES = (process.argv[2] || '12,dos,301,405,original,palm,claude,mac20,mac405,ios,gemini,android').split(',');

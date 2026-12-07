@@ -12,7 +12,7 @@
 // forcing it would bypass the engine's own rule, so it is not done here.
 // Checks (a problem is reported for): a page error; a window left open that will not close (OK, Escape, its close box); no end card where the game is over;
 // a game that is not over where the version ends it (4.0.5 after a loss plays on, as it did: the clock must still work); "New game" from the end card not
-// giving a fresh game (turn 0, panel drawn, menu bar). Found with it: the name-a-star window could not be closed without naming a star (docs/12-findings.md).
+// giving a fresh game (turn 0, panel drawn, menu bar). Found with it: the name-a-star window could not be closed without naming a star (docs/mac12-remake-controls/FINDINGS.md).
 const { chromium } = require('playwright'); const { spawn } = require('child_process');
 const sleep = ms => new Promise(r => setTimeout(r, ms));
 const RULES = (process.argv[2] || '12,dos,301,405,original,palm,claude,mac20,mac405,ios,gemini,android').split(','), MODES = (process.argv[3] || 'conquer,lose').split(','), SKIN = process.argv[4] || 'mac12';

@@ -372,7 +372,7 @@ function menuLayout12() {
 
 // ---------- the windows (in English as Mac 2.0.1 words them; in French the interface puts 1.2F's DITL words) ----------
 // the game's language: the one chosen at New Game, else the ruleset's own (1.2's is French, 5.0.5's English). Only a game with its language
-// unset in a later ruleset used to read French here (docs/12-findings.md, "Remake-only controls"); 1.2's own rules are as before.
+// unset in a later ruleset used to read French here (docs/mac12-remake-controls/FINDINGS.md, "Remake-only controls"); 1.2's own rules are as before.
 const lang = () => (G() && G().opts && G().opts.lang) || (G() && H().ownLanguage && H().ownRules ? H().ownLanguage(H().ownRules(G())) : null) || 'fr';
 const own = () => lang() === 'en' || lang() === 'fr';
 // 1.2F's four classes; the later ones are not in 1.2F or 3.0.1F, so iOS's French (docs/glossary-fr.md): Epouvante, Tanker, Biologique, Leurre
@@ -5057,7 +5057,7 @@ document.addEventListener('click', (ev) => {
   setTimeout(() => { li.classList.remove('inv12'); li.dataset.inv12 = 'go'; li.click(); delete li.dataset.inv12; }, 5000 / 60);
 }, true);
 // ======================================================================================================================================
-// REMAKE-ONLY CONTROLS (docs/12-findings.md, "Remake-only controls"; docs/archive/brief-restyle.md). 1.2 had none of these: they are the
+// REMAKE-ONLY CONTROLS (docs/mac12-remake-controls/FINDINGS.md, "Remake-only controls"; docs/archive/brief-restyle.md). 1.2 had none of these: they are the
 // REMAKE'S OWN, drawn in 1.2's look (black on white, Geneva, the System 6 window, 1.2's bars and halo) and marked so:
 //   remake12   every window or control of this section, however it is drawn
 //   native12   built here, in 1.2's own manner (a window's own code)

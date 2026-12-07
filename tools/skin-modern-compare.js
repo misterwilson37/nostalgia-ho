@@ -4,7 +4,7 @@
 // The galaxy is the same each time (the random sequence is fixed for the moment the game is made, so the seed is the same), the player passes every turn, and
 // after every turn the whole game is fingerprinted: for each player, alive, planets, savings, metal, ships, tech levels, and the battle and capture counts.
 // Runs: A (Modern on), B (Modern on again), C (Modern off). A = B proves the game repeats exactly, which is what makes A = C mean anything. The setting is a
-// look-and-feel option (docs/12-findings.md, "Modern conveniences"): the engine, the rulesets and the computer players never read it, and this checks it.
+// look-and-feel option (docs/mac12-remake-controls/FINDINGS.md, "Modern conveniences"): the engine, the rulesets and the computer players never read it, and this checks it.
 // The game is small and the computers strong, so a passive player is eliminated and the game ENDS (the lose window and the end card are reached by playing).
 // Not covered here: the automatic routes (a passive player gives no orders; see tools/skin-route-compare.js) and a game the player wins.
 // Exit 1 if A differs from B (not repeatable: the test means nothing) or A from C (the setting changes the game).

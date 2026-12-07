@@ -19,7 +19,7 @@ Verified by an automated battery on all 12 rulesets (section 3) and by looking a
 | `js/lang-remake.js` | 2 German **patch** lines (name-a-star rule and hint for DOS 2.0 / Mac 2.0.1) | +4 |
 | `tools/skin-rules-check.js` | the mac12 checks (native windows, fleet box, name-a-star) | modified |
 | `tools/*.js` | **15 new tools** (section 6) | new |
-| `docs/…` | this page, `RESTART.md`, `HANDOFF.md`, `12-findings.md` (the "Remake-only controls" section onward) | |
+| `docs/…` | this page, `RESTART.md`, `HANDOFF.md`, `FINDINGS.md` (moved from `12-findings.md` on 7 Dec 2026) | |
 
 **Not touched:** `js/engine.js`, every `rules-*.js`, `js/skins/ios/`, `js/skins/android/`. If you are rebuilding iOS or Android on `classic/ui.js`, the only things there that are mine are the lines in the table;
 search for `skinWindow('` and `T.confirm`. No other skin defines those hooks, so they do nothing for them.
@@ -55,7 +55,7 @@ Languages: English, French, German, Turkish and Spanish in every ruleset that of
 
 ## 5. Read, in this order
 1. **This page.**  2. `docs/mac12-remake-controls/RESTART.md` (how to work, the traps; 2 minutes).  3. `HANDOFF.md` (what each control is, the bugs found, the tests; look things up, don't read through).
-4. `docs/12-findings.md` from **"Remake-only controls (November 2026)"** to the end (the reasoning and the evidence, one section per topic; its sections before that are the pre-existing 1.2 documentation).
+4. `docs/mac12-remake-controls/FINDINGS.md` (until 7 Dec 2026 the end of `docs/12-findings.md`) (the reasoning and the evidence, one section per topic; its sections before that are the pre-existing 1.2 documentation).
 Section index: What falls back and where · What was built · Found on the way · Windows dressed, not rebuilt · A long 3.0.1 game · Playing to the end · Modern conveniences does not change the game ·
 Screens (an inventory) · Online play in the 1.2 skin · The full regression battery · The language rule.
 **The one idea that explains most of the bugs:** the skin's panel and windows were written for 1.2's rules, and a later ruleset reaches code that assumes them (a Build window that queued ships a later ruleset

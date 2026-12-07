@@ -37,7 +37,7 @@ ul.reports li.inv12 { filter: invert(1); background: #fff; }
 .exlist.exmac .exrow > span:first-child { flex-basis: 100px; }
 
 /* ====================================================================================================================
-   REMAKE-ONLY CONTROLS (docs/12-findings.md): the remake's own, in 1.2's look. .remake12 marks them all; .native12 is built in ui.js,
+   REMAKE-ONLY CONTROLS (docs/mac12-remake-controls/FINDINGS.md): the remake's own, in 1.2's look. .remake12 marks them all; .native12 is built in ui.js,
    .css12 is a later version's own window (the classic code's) dressed here. The window's frame, title bar and buttons come from the
    OS look (System 6 or 7), which the player chooses; this is the window's CONTENT: black on white, Geneva, no colour, no round corners.
    ==================================================================================================================== */

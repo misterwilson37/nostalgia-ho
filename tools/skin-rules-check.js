@@ -165,7 +165,7 @@ SKINS_CHECK.android = SKINS_CHECK.ios;
 // "Ho! 1.2" menu (js/skins/mac12/ui.js, menus()). This opens each of them and sees what it shows: a window of the skin's own
 // (class "mac12": 1.2's own; "remake12": the remake's own control in 1.2's look, built in ui.js (native12) or a later version's window
 // dressed by style.css (css12)) or the classic page's (none of those), which is a FALLBACK and fails the check.
-// --inventory prints every command with what it opened, for docs/12-findings.md ("Remake-only controls").
+// --inventory prints every command with what it opened, for docs/mac12-remake-controls/FINDINGS.md ("Remake-only controls").
 // Not game features: the remake's own infrastructure (New game, Quit, Import ...) is listed but not opened or failed.
 const INFRA = /^(new game|quit to title|import|export|account|about |patch notes|suggestion box|how to play|manual|spaceward ho|auto-play this turn)/i;
 SKINS_CHECK.mac12 = async function (page, ctx) {

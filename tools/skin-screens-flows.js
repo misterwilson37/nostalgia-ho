@@ -3,7 +3,7 @@
 // exported to and imported from (Export this game..., Import a game...: the loader the code calls "openGameText", also behind Account saves > Open), and the Hall of Fame's
 // Details (a game won, then the Hall, a row, Details).
 //   NODE_PATH=$(npm root -g) node tools/skin-screens-flows.js            (PNGs in the temp folder, or $OUT)
-// Exit 1 on a problem. The battle list is not here: it needs a battle the player is in (tools/skin-modern-win-compare.js reaches one; docs/12-findings.md, "Screens").
+// Exit 1 on a problem. The battle list is not here: it needs a battle the player is in (tools/skin-modern-win-compare.js reaches one; docs/mac12-remake-controls/FINDINGS.md, "Screens").
 const { chromium } = require('playwright'); const { spawn } = require('child_process'); const fs = require('fs'); const os = require('os'); const OUT = process.env.OUT || os.tmpdir(); const sleep = ms => new Promise(r => setTimeout(r, ms));
 (async () => {
   const srv = spawn('python3', ['-m', 'http.server', '8000'], { cwd: process.env.REPO || process.cwd(), stdio: 'ignore' }); await sleep(800);

@@ -46,7 +46,7 @@ showed is not in the repo, so this is not a copy of it.
 ### Left as they are
 New game, Quit, About, Account, Import, Export, Suggestion box, manuals (the remake's own; the New Game window is kept by the display audit).
 
-**Notes for later** (which windows were dressed not rebuilt, what a rebuild would carry and whether it pays): `docs/12-findings.md`,
+**Notes for later** (which windows were dressed not rebuilt, what a rebuild would carry and whether it pays): `FINDINGS.md`,
 "Windows dressed, not rebuilt". Looked at beside a native 1.2 dialog, only Rank history was visibly off; the rest are later versions' own
 windows that already read as System 6.
 
@@ -100,7 +100,7 @@ game does not repeat, the setting changes it, or the player does not win. `skin-
 
 **`tools/skin-modern-compare.js` and `tools/skin-route-compare.js` (new)**: do "Modern conveniences" change the game? The first plays the same fixed-seed game three times (on, on, off) with a passive player to its end and compares a
 per-turn fingerprint (exit 1 if the game does not repeat or the setting changes it); the second compares when a fleet arrives with one automatic-route order against hop-by-hop orders (Claude and Gemini, the only rulesets without
-their own routing). Results and the reasoning: `docs/12-findings.md`, "Modern conveniences does not change the game".
+their own routing). Results and the reasoning: `docs/mac12-remake-controls/FINDINGS.md`, "Modern conveniences does not change the game".
 
 **`tools/skin-endgame.js` (new)**: `NODE_PATH=$(npm root -g) node tools/skin-endgame.js [rulesets] [conquer,lose] [skin]`. Plays a game to its end through the real End Turn (the situation is set up in the game state;
 the header says how and why), drives every end-of-game window and card, then "New game". Fails on a page error, a window that cannot be closed, no end card, or a New game that is not fresh. Not an alliance win (the
@@ -124,7 +124,7 @@ command; or if 1.2's own explored-stars window is dressed as the remake's. `--in
 the remake's file handling; `HO_VERBOSE=1` prints a failure's whole Playwright log. **Each of those checks was mutation-tested** (the code broken in a copy of the
 repo; the harness failed with the expected message each time). Caution: it checks classes and menus, not looks; each window was also looked at (the screenshots).
 
-## Tests (on the final code; the whole battery was rerun after the last changes: see docs/12-findings.md, "The full regression battery")
+## Tests (on the final code; the whole battery was rerun after the last changes: see docs/mac12-remake-controls/FINDINGS.md, "The full regression battery")
 
 | Check | Result |
 |---|---|
@@ -147,7 +147,7 @@ repo; the harness failed with the expected message each time). Caution: it check
 | the new windows' strings (a script, not in the repo): each opened in English and four languages in five rulesets, strings identical to English listed | only cognates ("Metal:", "Start", "Points"), the 5.0.5 rank names (game data), the classic fleet-list window's words, and Claude, whose windows are all English (it is an English-only ruleset) |
 | `node tools/skin-holes.js mac12` | 0 classic pictures borrowed (5.0.5: 154 own; 1.2: 144) |
 | By hand-script, against engine state | Give (4.0.5, Mac 4.0.5, 5.0.5, Palm, Claude, Gemini: amounts, deductions, the Palm's steps), Send Message (2.0, Mac 2.0.1, 4.0.5, Mac 4.0.5, 5.0.5, Palm, Claude, Gemini), Dip, Surrender and Armageddon (4.0.5, 5.0.5, Palm; Surrender also Claude, Gemini), Radical (4.0.5, Mac 4.0.5, 5.0.5, Palm, iOS: keep, pick, the bitmask and the deck), Auto Play (1.2, 4.0.5, Mac 4.0.5, 5.0.5, Palm, iOS: turns played), the Options items (seven rulesets), Build buy mode, stance / arrive late / evacuate (earlier), the fleet box (4.0.5, Palm, Claude, 5.0.5), the mixed-fleet organizer (5.0.5), the skin's battle window (5.0.5, 4.0.5, modern off) |
-| 3.0.1, 40 turns (2000 to 2400) by `skin-playthrough`, then Give, Send Message, Players (Ally), Surrender (with the take-back), Dip, Armageddon, Compare, the Halls opened after the first turn lifts its first-year dimming | no problem; each does its job against the game's state (details in `docs/12-findings.md`, "A long 3.0.1 game") |
+| 3.0.1, 40 turns (2000 to 2400) by `skin-playthrough`, then Give, Send Message, Players (Ally), Surrender (with the take-back), Dip, Armageddon, Compare, the Halls opened after the first turn lifts its first-year dimming | no problem; each does its job against the game's state (details in `FINDINGS.md`, "A long 3.0.1 game") |
 | **Not run, or not reachable** | a battle in Claude or Gemini (could not make one happen: they use the classic written battle anyway); `tools/bundle.py`, `tools/doc-sprites.py` |
 
 Screenshots: `docs/mac12-remake-controls/screens/` (58; each new control, English; the Build window also in French and under iOS).
@@ -157,7 +157,7 @@ Screenshots: `docs/mac12-remake-controls/screens/` (58; each new control, Englis
 - **Sounds.** The brief asks for 1.2's sounds and beeps. The rebuilt windows play what the classic code played (ids 5000, 7001, 7002, 7003) through the skin's sound map and use 1.2's beep on a refused
   purchase; **not checked by ear** (Jake: "the sounds will be what they will be"). The Players window has no sounds.
 - **Real Firebase:** online play was tested against a fake (`tools/online-fake.js`); `tools/online-test.js` against the real emulators needs a machine that can download them (Jake: the main claudling will test it).
-- **Not rebuilt, and why:** see "Dressed" (they are 1.2's widgets already); `docs/12-findings.md` ("Windows dressed, not rebuilt") says what each carries if a rebuild is ever wanted.
+- **Not rebuilt, and why:** see "Dressed" (they are 1.2's widgets already); `docs/mac12-remake-controls/FINDINGS.md` ("Windows dressed, not rebuilt") says what each carries if a rebuild is ever wanted.
 - **Not looked at in other languages:** the Hall's detail window, Patch notes (plain text), the end of a game in the patched games other than DOS 2.0. The won-game comparison and the galaxy finder are written for 5.0.5's controls.
 - **Not looked at by hand:** `singleTypeFleets` (DOS 2.0's alone); waypoints (the map drag is this skin's route planning).
 - **Settled, no longer open:** mixed fleets (5.0.5's Group Fleets makes them, and checks `canMerge`; 1.2's Organize Ships lists only single-design fleets of the selected design, so it cannot mix them: tested with Biologicals,

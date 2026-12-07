@@ -4,7 +4,7 @@
 //   NODE_PATH=$(npm root -g) node tools/skin-screens.js [rulesets, all twelve] [skin, mac12]
 // It reports a page error or an opener that throws as a problem (exit 1). "(nothing opened)" is NOT a problem: several need a state this does not make (Patch notes
 // a patched game, the Halls an entry, Skills Compare Players after the first year, the battle list a battle); the first time round it was the inventory of screens
-// that had never been looked at in the 1.2 skin (docs/12-findings.md, "Screens").
+// that had never been looked at in the 1.2 skin (docs/mac12-remake-controls/FINDINGS.md, "Screens").
 const { chromium } = require('playwright'); const { spawn } = require('child_process'); const sleep = ms => new Promise(r => setTimeout(r, ms));
 const RULES = (process.argv[2] || '12,dos,301,405,original,palm,claude,mac20,mac405,ios,gemini,android').split(','), SKIN = process.argv[3] || 'mac12', OUT = process.env.OUT || require('os').tmpdir();
 (async () => {

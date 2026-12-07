@@ -3,7 +3,7 @@
 **`START-HERE.md` has the file manifest, the commands to verify, the rules and the reading order. This page is the how-to-work part and the traps.**
 
 Written at the end of a very long session by the Claude who did it (Dither Dolores), so a new Claude can start without the conversation.
-Read `HANDOFF.md` (what was built, tests, screenshots) and `docs/12-findings.md`, "Remake-only controls" (the findings and the reasoning). This note is
+Read `HANDOFF.md` (what was built, tests, screenshots) and `docs/mac12-remake-controls/FINDINGS.md`, "Remake-only controls" (the findings and the reasoning). This note is
 the *how to work* part.
 
 ## The standing rules (Jake's)

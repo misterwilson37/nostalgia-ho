@@ -3,7 +3,7 @@
 //   NODE_PATH=$(npm root -g) [PATCH=1] [LANGS=en,fr,de,tr,es] node tools/skin-lang-screens.js [rulesets, original]
 // Opens about 25 windows (About, Help, Reports, Split, Account, Hall, Compare, Players, Ranks, Give, Message, Dip, Surrender, Auto Play, Build, Preferences, Skin, Sounds,
 // Temperatures, Organize, Skills, Radical, Scrap types, the fleet and star lists) in the game's language and lists every text identical to English. It REPORTS, it does not fail: what is
-// left is judged by the rule (docs/12-findings.md, "The language rule"): a word is English only if it stayed English in the nearest published edition of that language (the French iOS for the 5.0.5 family,
+// left is judged by the rule (docs/mac12-remake-controls/FINDINGS.md, "The language rule"): a word is English only if it stayed English in the nearest published edition of that language (the French iOS for the 5.0.5 family,
 // then 3.0.1F, then 1.2F), and the patched game (PATCH=1) has the best translation regardless. Cognates ("Metal", "Start", "Name", "Mini"), names and dates are not gaps.
 // The Claude and Gemini rulesets offer English only, so the other languages are skipped for them.
 const { chromium } = require('playwright'); const { spawn } = require('child_process'); const sleep = ms => new Promise(r => setTimeout(r, ms));

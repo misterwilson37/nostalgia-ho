@@ -3,7 +3,7 @@
 //   NODE_PATH=$(npm root -g) node tools/skin-playthrough.js [rulesets, comma-separated] [turns, 20] [skin, mac12] [seed, 7]
 //   e.g.  node tools/skin-playthrough.js original,405 30 mac12 3
 // Why: tools/skin-menu-sweep.js opens every menu command but does not touch the panel, the map, the budget bars, the orders, the
-// designs or the end-of-turn questions, and the 1.2 skin's panel and windows were written for 1.2's rules (docs/12-findings.md,
+// designs or the end-of-turn questions, and the 1.2 skin's panel and windows were written for 1.2's rules (docs/mac12-remake-controls/FINDINGS.md,
 // "Remake-only controls": the Build window that queued ships a later ruleset never built, the fleet box that was blank in every ruleset
 // but 1.2's). Each turn it does a few of: buy or queue ships through the Build window; send a fleet (HO.orderMove); drag a budget bar
 // with the mouse; create a ship design through its window; open the Create/Build/Organize windows; toggle an Options item; then it ends
