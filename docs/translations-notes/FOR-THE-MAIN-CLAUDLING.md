@@ -1,5 +1,7 @@
 # For the main Claudling: integrating the version notes and patch notes in French
 
+> **7 Dec 2026 audit:** the version and patch notes and the manuals in French, German, Spanish and Turkish are integrated into `main`. **Still open:** the translation notice (`FOR-THE-MAIN-CLAUDLING-translation-notice.md`, designed, not built) and Jake's decisions in `HANDOFF.md`, "Decided by Jake" (also in `docs/STATUS.md`).
+
 Jake asked a separate Claude ("Professor Pamplemousse") to translate the long English
 texts that `docs/translations.md` lists under "What stays English". This is the first
 language: **French**, the version notes and patch notes. German, Turkish and Spanish

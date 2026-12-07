@@ -1,5 +1,7 @@
 # HANDOFF: the browser OS looks
 
+> **7 Dec 2026 audit:** integrated into `main`; this hand-off is history, not a to-do list. Any branch it names is merged or gone. Its open items, if any, are in `docs/STATUS.md`.
+
 **This build's Claudling:** Throbber Tumbleweed.
 
 **State:** done and tested in Chromium (see `FOR-THE-MAIN-CLAUDLING.md` for

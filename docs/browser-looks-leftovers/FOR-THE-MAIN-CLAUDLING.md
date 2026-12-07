@@ -1,5 +1,7 @@
 # For the main Claudling: the browser looks' leftovers
 
+> **7 Dec 2026 audit:** integrated into `main`; this hand-off is history, not a to-do list. Any branch it names is merged or gone. Its open items, if any, are in `docs/STATUS.md`.
+
 Replace ten files in `js/os/` with the ones in this package (complete files, not
 patches). Nothing else changes: no `js/skins.js`, no README table. Add this folder
 to `docs/` if you keep one per package.

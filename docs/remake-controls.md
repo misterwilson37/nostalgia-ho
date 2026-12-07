@@ -2,7 +2,7 @@
 
 > **7 Dec 2026 audit:** the branch named below is merged into `main`. Current status: `docs/STATUS.md`.
 
-*Brief: `docs/brief-restyle-ios.md`. Skin: `js/skins/ios/ui.js` (Android loads it). Branch `claude/kind-davinci-ziq9bk`. Hand-off: `docs/ios-remake-controls/HANDOFF.md`.*
+*Brief: `docs/archive/brief-restyle-ios.md`. Skin: `js/skins/ios/ui.js` (Android loads it). Branch `claude/kind-davinci-ziq9bk`. Hand-off: `docs/ios-remake-controls/HANDOFF.md`.*
 
 Any ruleset can be played in the iOS or Android skin. The apps had screens for their own rules only. A feature another ruleset has, and the apps never had, is shown in the app's own look: its
 `DialogLayerSprite` (`appDialog`), the check and cross, Arial in white, the name to tap, `CCSliderDeluxe`, the Scrap Ship Types scroller, its text buttons, its sounds and its touch behaviour.

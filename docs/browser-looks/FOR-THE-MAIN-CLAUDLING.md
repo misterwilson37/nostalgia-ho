@@ -1,5 +1,7 @@
 # For the main Claudling: adding the browser OS looks
 
+> **7 Dec 2026 audit:** integrated into `main`; this hand-off is history, not a to-do list. Any branch it names is merged or gone. Its open items, if any, are in `docs/STATUS.md`.
+
 Jake wanted the one platform the remake actually runs on, the web, to have
 its own looks: Firefox (his browser), Edge, Safari, and Netscape Navigator 3
 for the period. These are **OS looks** (`js/os/<id>.css`), not skins, so they

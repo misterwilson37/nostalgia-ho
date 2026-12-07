@@ -1,5 +1,7 @@
 # For the main Claudling: the AI homages package
 
+> **7 Dec 2026 audit:** integrated into `main`; this hand-off is history, not a to-do list. Any branch it names is merged or gone. Its open items, if any, are in `docs/STATUS.md`.
+
 This package finishes the remake's **AI homages**: the versions made by AIs from the Spaceward Ho! 5 manual, before the original developer's blessing made the real ones available. Claude's rules and the Cozy skin are already in the repo. This adds:
 
 1. **Gemini's rules and AI.** Google's Gemini wrote every line, over many rounds of test results relayed by Jake.

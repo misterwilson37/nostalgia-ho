@@ -1,0 +1,65 @@
+# For Claude: read this first
+
+A browser remake of Delta Tao's *Spaceward Ho!*, every known version from Mac 1.0 (1990) to iOS 1.2.9 (2017), each with
+its own rules (read from that version's decompiled code) and its own skin (its own pictures, sounds and windows). The
+owner is Jake. The repository is the website (GitHub Pages from `main`, no build step). The originals, captures and
+decompiles are in the private repo, `misterwilson37/nostalgia-ho-sources`.
+
+## Where to start
+
+1. **`docs/STATUS.md`**: what is done and what is left, for every version. It is the record. A session's hand-off, a
+   brief or a package README is not.
+2. **`docs/README.md`**: the map of every doc, sorted by kind (status, reference, history, briefs, packages).
+3. The version's own status or findings doc, which `STATUS.md` names in its table.
+4. `README.md` (the repo's root): how the remake is built (rulesets, skins, OS looks, languages, the patch, the tools).
+
+Don't trust a doc's "next" or "left" list that `STATUS.md` doesn't repeat: it may be out of date. Check it against the
+code before acting on it, and then fix whichever is wrong.
+
+## Jake's standing rules
+
+- **Never guess.** Decide from the originals' code, resources or captures. Code decides behaviour; the running original
+  decides looks. When nothing settles a question, say so and ask; don't fill the gap.
+- **Unpatched is the original**, bugs and all. The unofficial patch (`rs.fixes`) holds the fixes for obvious bugs and
+  nothing else.
+- Anything not in the original goes under the modern conveniences (`G.opts.modern`, `MODERN_TEXT` in
+  `js/skins/classic/ui.js`, in all five languages).
+- Interface text goes through `js/ui-text.js` (en, fr, de, tr, es). A version note or patch fix needs its rows
+  (`node tools/notes-check.js`).
+- A ruleset decides the rules, a skin only the look: any skin plays any ruleset.
+- The mouse works as touch does. The remake's windows match the game's scale.
+- Licence names: the signed-in account's display name (never the email), else the New Game name. Never a real person's
+  name or address; the names in Jake's captures are his inventions and don't go into the remake.
+- **Credit PC Games Vault** (pcgamesvault.com) wherever the manuals' figures or words are used. For the Mac 2.0.1 disks,
+  verbatim: "Provided by PC Games Vault (pcgamesvault.com) and digitized by Britt Dodd."
+- Never commit originals, captures or decompiled code to this (public) repo. Never quote 3.0.1F's PICT 4010.
+- Never rewrite pushed history. No pull requests unless asked. Stage only your own paths.
+- Stop servers by PID, never `pkill -f`. Untrusted archives go in their own directory; run Python on them with `-I`.
+- Commit trailers, exactly:
+  `Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>` and `Claude-Session: <the session URL>`.
+  No model names anywhere else (commits, docs, code).
+- **Look at your own screenshots.** Say exactly what was tested. When something failed or you weren't sure, say so.
+- Budget: Jake hits usage limits. Don't start subagents unless he asks; when he does, one at a time, short.
+
+## Before you commit
+
+- Changed `js/` or `index.html`: `node tools/stamp.js` (the pre-commit hook does it with
+  `git config core.hooksPath .githooks`). If only the stamp changed in `index.html`, revert it.
+- Changed a ruleset: `node tools/test.js <id>` (headless games), `node tools/fallbacks.js`, `node tools/notes-check.js`.
+- Changed a skin's windows: `node tools/display-audit.js <id> --gaps`.
+- Changed a manual: `python3 tools/manuals/build-manuals.py --check`, `node tools/manual-links.js`.
+
+## Keeping the docs true (this is why the docs got confusing; please follow it)
+
+- **Finish or open an item: change the version's own list and its line in `docs/STATUS.md` in the same commit.**
+- Date what you write ("7 Dec 2026"), and give commit ids, not branch names: branches are merged and deleted.
+- When something is done, strike it through or mark it done where it was listed; don't leave a second list that
+  disagrees.
+- History logs (`docs/research-log.md`, the private repo's `HANDOFF.md`) are history: add to them, don't use them as the
+  to-do list.
+- A brief (a job for another session) goes in `docs/briefs/` with a banner saying what is open; when the job is done,
+  move it to `docs/archive/` and fix the links. A hand-back package's open items go into `STATUS.md` when it is
+  integrated, and its hand-off files get the "history" banner.
+- A new doc gets a line in `docs/README.md`.
+- Verify a claim in the code before you write it into a doc. When a doc and the code disagree, the code is the truth
+  about the remake and the originals' code is the truth about the game; fix the doc (or the code) and say which.

@@ -9,7 +9,7 @@
   --hi: #000080;
   --ui: "MS Sans Serif", "Microsoft Sans Serif", Tahoma, Arial, sans-serif;
 }
-/* Windows 95's own MS Sans Serif 8 (11px; the bold as GDI drew it), from its setup disks (tools/extract/winfon.py, docs/brief-bitmap-fonts.md), answers to "MS Sans Serif"
+/* Windows 95's own MS Sans Serif 8 (11px; the bold as GDI drew it), from its setup disks (tools/extract/winfon.py, docs/archive/brief-bitmap-fonts.md), answers to "MS Sans Serif"
    wherever the skin uses it. (Windows 95 shipped no Tahoma.) */
 @font-face { font-family: "MS Sans Serif"; src: url("../../assets/skins/w95/fonts/mssansserif8.ttf") format("truetype"); font-weight: 400; font-display: block; }
 @font-face { font-family: "MS Sans Serif"; src: url("../../assets/skins/w95/fonts/mssansserif8-bold.ttf") format("truetype"); font-weight: 700; font-display: block; }

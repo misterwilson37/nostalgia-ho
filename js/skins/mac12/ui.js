@@ -1,8 +1,10 @@
 // Spaceward Ho! web remake — the Mac 1.2 skin (see js/skins.js)
 //
-// Spaceward Ho! 1.2 for the Macintosh (the French edition, 1992): the Mac
-// 3.0.1 skin (js/skins/mac3/ui.js) with 1.2's own black-and-white pictures
-// and sounds (tools/extract/mac12.py writes them to assets/skins/mac12).
+// Spaceward Ho! 1.2 for the Macintosh (the French edition, 1992), with 1.2's
+// own black-and-white pictures and sounds. This file is also the Mac skins' shared
+// code: mac10, mac2/mac2c, mac3/mac3c and mac4/mac4c load it with a flag set (below);
+// it then loads js/skins/mac3/pictures.js, which loads js/skins/dos/ui.js, which loads
+// js/skins/classic/ui.js. (1.2's pictures and sounds: tools/extract/mac12.py writes them to assets/skins/mac12.)
 // 1.2's colour pictures were in a separate file that we haven't got.
 //
 // In its own skin a version's windows are its own: their contents, words,
@@ -5055,7 +5057,7 @@ document.addEventListener('click', (ev) => {
   setTimeout(() => { li.classList.remove('inv12'); li.dataset.inv12 = 'go'; li.click(); delete li.dataset.inv12; }, 5000 / 60);
 }, true);
 // ======================================================================================================================================
-// REMAKE-ONLY CONTROLS (docs/12-findings.md, "Remake-only controls"; docs/brief-restyle.md). 1.2 had none of these: they are the
+// REMAKE-ONLY CONTROLS (docs/12-findings.md, "Remake-only controls"; docs/archive/brief-restyle.md). 1.2 had none of these: they are the
 // REMAKE'S OWN, drawn in 1.2's look (black on white, Geneva, the System 6 window, 1.2's bars and halo) and marked so:
 //   remake12   every window or control of this section, however it is drawn
 //   native12   built here, in 1.2's own manner (a window's own code)

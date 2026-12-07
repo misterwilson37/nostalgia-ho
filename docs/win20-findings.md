@@ -1,4 +1,4 @@
-# Windows 3.1 2.0: the display audit (November 2026)
+# Windows 3.1 2.0: the display audit (November 2026; finished: 750/750, 0 gaps on 7 Dec)
 
 > **Now (7 Dec 2026):** the audit is finished (750 routines, 0 gaps) and 24 of the 27 screens are done; what is left is in
 > `docs/status-win31.md`, "What is left". The progress line below is from the chunks' time; read it as history.

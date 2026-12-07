@@ -601,7 +601,7 @@ function fit() {
   if (!G || !mapW) return;
   const pad = 30;
   // (Jake, 20 Nov 2026: every version opens at its program's own zoom and zooms in only when that leaves dead space a galaxy could fill:
-  // for the 5.0.5 family that waits on 5.0.5's own opening zoom, docs/brief-opening-zoom.md; this is still the remake's whole-galaxy fit)
+  // for the 5.0.5 family that waits on 5.0.5's own opening zoom, docs/archive/brief-opening-zoom.md; this is still the remake's whole-galaxy fit)
   const s = Math.min((mapW - pad * 2) / G.W, (mapH - pad * 2 - 30) / G.H);
   UI.view = { s, ox: (mapW - G.W * s) / 2, oy: (mapH - 30 - G.H * s) / 2 + 4 };
   // T.fitView(view, ctx): a skin's own first view (the Amiga's zoom, on your home)
@@ -2981,7 +2981,7 @@ function confirmBox(text, yes, kind, labels) {
   const w = modal('Are you sure?', el('div', null, text.nodeType ? text : el('p', null, text), el('div', { class: 'btns right' }, no, ok)), { cls: 'small alert' });
   markYesNo(w, ok, no);
 }
-// ----- the keys of a Yes/No box (docs/brief-dos-round2.md, 1) -----
+// ----- the keys of a Yes/No box (docs/archive/brief-dos-round2.md, 1) -----
 // A box that asks a question is marked with markYesNo(box, yes button, no button[, letters]): the shared confirm box above, and each skin's own
 // (the DOS look's alert box, the iOS app's message box, Mac 1.2's, the Amiga's, Android's Exit box ...).
 // - letters (only a box that is the program's own Yes/No box: DOS 2.0's MsgBox, whose window procedures FUN_b000_36f9 and FUN_b000_3656 compare

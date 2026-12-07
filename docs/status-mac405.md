@@ -246,7 +246,7 @@ won (163-165), armageddon (167-187: the question and the map effects done 21 Nov
   button at the map's (3, 2)); the remake had none of it.
 - **Opening zoom (Jake, 20 Nov):** every version opens at its program's own zoom and zooms in only when that leaves dead space. The Mac
   skins do (17 pixels a cell, `fillZoom`; 4.0.5's planets in shot 008 are the remake's size at 17, by eye). The 5.0.5 family doesn't yet:
-  a try that fitted the stars was taken back (it didn't start from 5.0.5's own zoom): docs/brief-opening-zoom.md. human-play's copy of the
+  a try that fitted the stars was taken back (it didn't start from 5.0.5's own zoom): docs/archive/brief-opening-zoom.md. human-play's copy of the
   old fit formula (`mapPos`) now reads the skin's own view (HOVIEW).
 - **4.0.5 rules in French, Turkish, German and Spanish (20 Nov):** the fleet descriptions of the 19 Nov change ("one Intrépide (1/1) Scout")
   stayed English; they now go through the same translation as 3.0.1's (js/languages.js `fleetSay`, with 4.0.5's Dreadnought, Tanker,

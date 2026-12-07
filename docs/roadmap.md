@@ -52,9 +52,9 @@ and the translation notice (`docs/translations-notes/`) are not done.
    (Netscape Mac), cozy and gemini (the three modern ones), and by every skin through the OS
    look menu or `?os=`; no skin's default changed. ~~Left for a Gemini design prompt: a colour
    System 7.5 base for a truer Mac Navigator, Communicator 4, Safari 1.0 and Firefox 1.0 looks~~
-   (done: `system75`, `netscapemac75`, `communicator`, `safari1`, `firefox1` in js/os/; 7 Dec audit); the Firefox scroll-bar approximation,
-   and the Mac OS X, Android 4 and Fire OS fixes the package lists
-   (`FOR-THE-MAIN-CLAUDLING.md`, "Found along the way") are small code jobs still open. The
+   (done: `system75`, `netscapemac75`, `communicator`, `safari1`, `firefox1` in js/os/; 7 Dec audit). The
+   Firefox scroll-bar approximation and the Mac OS X, Android 4 and Fire OS fixes the package lists
+   (`FOR-THE-MAIN-CLAUDLING.md`, "Found along the way") are done too (checked in the code, 7 Dec 2026). The
    looks' few words ("Location:", "Document: Done") are CSS in English, as the browsers of the
    time showed them; the look names are proper names, like the other looks'.
 3. **Done** (October 2026): optional passwords on exported games, for the original play-by-file

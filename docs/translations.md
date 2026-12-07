@@ -576,11 +576,29 @@ Spanish in 1.2 and 2.0 (as the French).
 
 ## Turkish suffixes
 
-iOS's Turkish puts a fixed suffix straight after a name ("%sye", "%sde", "%syi",
-"%snin"), whatever the name's last vowel, so "Argotye", "Polluxyi"; the iOS patch's fix
-'trLostWord' keeps that. The remake's Turkish does the same, so its lines read like the
-official ones around them; a suffix that agreed with each name would need the name's
-vowels in every report, which no official line does.
+iOS's Turkish glues a fixed ending straight after a slot ("%sye", "%sya", "%s de", "%s 'i":
+141 of its 265 slot lines), whatever the name's last vowel, so "Argotye", "Polluxyi"; its
+fixed text also has typos ("btti", "coloni", "nufusu", "Uyarma", "Fuziyon"). The remake's
+own Turkish lines do the same, so they read like the official ones around them.
+
+**Jake's rule** (decided in Kaptan Kadayıf's session; `docs/translations-notes/HANDOFF.md`,
+"Decided by Jake", 1):
+
+- **Unpatched**, every Turkish version keeps the iOS attempt as it is, mistakes included;
+  the versions that never had an official Turkish (3.0.1, 4.0.5, 5.0.5, Palm) read like the
+  iOS translator's work too.
+- **Each Turkish version's patch** gets two language fixes, like `trLostWord` /
+  `trSpiesReport`: endings that agree with the filled name (vowel harmony, d/t, buffer y/n,
+  numbers as said aloud; a hand-checked table for the game's own name lists, the spelling
+  rule for typed names), and the typos corrected ("Fuziyon" → "Füzyon" among them).
+- The seven iOS lines the remake now corrects in every version (`js/lang-remake.js`,
+  `tr.over`) move behind the patch as well.
+
+**Not built yet** (December 2026): today the `tr.over` lines still apply unpatched, and no
+patch has the endings or typo fixes. A translation Claude writes the Turkish (corrected
+lines, endings table, spec); the shared code (`lang-remake.js`, the rules' `fixes`, the
+template filler) is the main Claude's. In prose (notes, manuals) the Turkish is already
+written correctly (3.0.1'in, Mac'te).
 
 ## The remake's interface (`js/ui-lang.js`, `js/ui-text.js`, `js/ui-text-help.js`)
 

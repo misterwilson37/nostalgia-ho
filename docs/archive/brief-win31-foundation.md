@@ -3,7 +3,7 @@
 > **Historical brief (7 Dec 2026 audit): done** (`docs/status-win31.md`). Any branch it names is merged into `main`, the live site; there is no staging branch now. What is left anywhere: `docs/STATUS.md`.
 
 For a fresh Claude. Branch `claude/kind-davinci-ziq9bk` (staging; `main` is the live site and only the main Claude moves it). Another agent is closing the DOS 2.0 audit's
-gaps at the same time (`docs/brief-dos-gaps.md`): it uses DOSBox on Xvfb `:77` and edits `js/skins/dos/` and `docs/dos20-findings.md`. **Use display `:78`, a server port
+gaps at the same time (`docs/archive/brief-dos-gaps.md`): it uses DOSBox on Xvfb `:77` and edits `js/skins/dos/` and `docs/dos20-findings.md`. **Use display `:78`, a server port
 from 8800 up, and do not edit its files beyond a one-line hook.** Before each push, `git pull --rebase origin claude/kind-davinci-ziq9bk` (your own unpushed commits only).
 
 ## Why

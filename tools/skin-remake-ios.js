@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// The iOS skin's remake-only controls (docs/brief-restyle-ios.md): a ruleset's own Give, Send Message, Surrender and Fix Spending in the app's dialog look.
+// The iOS skin's remake-only controls (docs/archive/brief-restyle-ios.md): a ruleset's own Give, Send Message, Surrender and Fix Spending in the app's dialog look.
 //   NODE_PATH=$(npm root -g) node tools/skin-remake-ios.js [rulesets, all but ios and android] [skin, ios] [shots dir, none]
 // For each ruleset, at a phone size (844 x 390, touch) and an iPad's (1024 x 768): opens each command through the page, checks that the window is the skin's own
 // (a `.ios-remake[data-remake]` dialog, or the classic window where the list says it stays), that nothing threw, and that it does its job against the game's state

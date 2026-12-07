@@ -1,5 +1,7 @@
 # Research log
 
+> **History log.** Read it for why something was decided; what is still open is in `docs/STATUS.md` and `docs/open-questions.md`, not here.
+
 The full research history: every question met while reading each version, how it was
 settled, and the remake's corrections. `docs/open-questions.md` has only what's left for
 Delta Tao. What follows is the former `docs/open-questions.md`, kept as it was.

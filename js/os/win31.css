@@ -6,7 +6,7 @@
    rounded black corners. The DOS skin's second look. */
 @import url("dos.css");
 :root { --ui: "MS Sans Serif", "Microsoft Sans Serif", Arial, sans-serif; }
-/* ---------- Windows 3.1's own bitmap fonts, from its setup disks (tools/extract/winfon.py; docs/brief-bitmap-fonts.md): MS Sans Serif 8 (11px, the bold as GDI
+/* ---------- Windows 3.1's own bitmap fonts, from its setup disks (tools/extract/winfon.py; docs/archive/brief-bitmap-fonts.md): MS Sans Serif 8 (11px, the bold as GDI
    drew it) answers to the name "MS Sans Serif" wherever the skin or its dialogs use it, the System font (13px, already bold: SYSTEM = VGASYS.FON) is the menus', titles'
    and buttons', Fixedsys (the lists') is "Win31 Fixedsys". ---------- */
 @font-face { font-family: "MS Sans Serif"; src: url("../../assets/skins/dos/fonts/win31-mssansserif8.ttf") format("truetype"); font-weight: 400; font-display: block; }

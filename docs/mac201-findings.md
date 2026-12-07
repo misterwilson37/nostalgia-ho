@@ -3,7 +3,7 @@
 **What is left (inventory, 7 Dec 2026; checked against the code that day; keep it current, and `docs/STATUS.md`'s line with it).**
 The display audit is finished (`node tools/display-audit.js mac201`: 564 routines, 0 gaps; the "7 gaps" further down were closed
 since). Open: the End Turn button in French, German, Turkish and Spanish (the button is a picture in the Mac's lettering:
-`docs/briefs-for-other-claudes.md`, job 1; the DOS skin has its four, the Mac 2.0.1 skins none). Not shown by choice: Identify and
+`docs/briefs/briefs-for-other-claudes.md`, job 1; the DOS skin has its four, the Mac 2.0.1 skins none). Not shown by choice: Identify and
 Join (4000, 4010: a game file shared between machines), Revert To Saved (the remake saves as it goes). The progress line just below
 is from 16 Nov; read it as history.
 

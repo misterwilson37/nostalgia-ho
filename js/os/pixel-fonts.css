@@ -1,5 +1,5 @@
 /* Spaceward Ho! — the pixel fonts of the old looks, declared once for every skin that runs under them
-   (docs/brief-bitmap-fonts.md). They are the Mac's Chicago 12 and Geneva 9 and the DOS program's own 8x14 face, as
+   (docs/archive/brief-bitmap-fonts.md). They are the Mac's Chicago 12 and Geneva 9 and the DOS program's own 8x14 face, as
    Spaceward Ho! 2.0 for DOS carries them (assets/skins/dos/fonts/). Imported by dos.css and system7.css (system6.css and
    system75.css build on that), so whichever skin is shown under such a look has the faces. No synthesised bold: the
    bitmaps carry their own weight. */

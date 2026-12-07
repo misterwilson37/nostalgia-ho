@@ -2052,7 +2052,7 @@ function openScrapIOS(own) { // (own: a ruleset other than the app's; see openSc
   return L;
 }
 // ---------------------------------------------------------------------------
-// REMAKE-ONLY CONTROLS (docs/brief-restyle-ios.md; docs/ios-findings.md, "Remake-only controls to restyle").
+// REMAKE-ONLY CONTROLS (docs/archive/brief-restyle-ios.md; docs/ios-findings.md, "Remake-only controls to restyle").
 // What a ruleset other than iOS and Android has and the iOS and Android apps never had, drawn as the app draws its dialogs: the DialogLayerSprite
 // (`appDialog`), the check and cross, Arial in white, the name to tap (a CCMenuItemToggle), CCSliderDeluxe sliders, the scrolling list of the Scrap
 // Ship Types screen. THEY ARE THE REMAKE'S OWN: the app has no original (the page marks each with `data-remake` and the class `ios-remake`).
@@ -3747,7 +3747,7 @@ window.HOTHEME = {
     if (!appRules && name === 'reports') return openReportsRemake();
     if (!appRules && name === 'forceend') return openForceEndRemake(x[0], x[1]);
     if (!appRules && name === 'temps' && A().G) return openTemperaturesRemake();
-    if (!appRules && name === 'give') return openGiveRemake(); // (the remake-only controls: a ruleset's own give, message, surrender and fix spending in the app's look; docs/brief-restyle-ios.md)
+    if (!appRules && name === 'give') return openGiveRemake(); // (the remake-only controls: a ruleset's own give, message, surrender and fix spending in the app's look; docs/archive/brief-restyle-ios.md)
     if (!appRules && name === 'chat') return openChatRemake();
     if (!appRules && name === 'surrender') return openSurrenderRemake();
     if (!appRules && name === 'fixspending') return openFixRemake();

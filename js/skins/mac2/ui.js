@@ -7,8 +7,8 @@
 // otherwise; the colour skin (js/skins/mac2c) is this one with that file's
 // pictures and the program's colour icons (assets/skins/mac2c, same names).
 //
-// It is the Mac 3.0.1 skin (js/skins/mac3/ui.js, itself the DOS skin on the
-// classic page) with these hooks in place of 3.0.1's (window.HOMAC2). 2.0.1
+// It runs the Mac skins' code (js/skins/mac12/ui.js, as 2.0.1 with window.HOMAC2;
+// 2.0.1 is 1.2's program with additions) with these hooks. 2.0.1
 // has 1.2's icons, which are the DOS 2.0's (the DOS game was made from this
 // one), so its planets and report pictures are the DOS skin's choices; its
 // ship pictures are 1.2's big 81x76 parts, drawn on a white battle screen.

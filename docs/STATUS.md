@@ -53,18 +53,20 @@ private repo, `originals/mac-2.0-manual/`) is now 2.0.1's Help the same way (7 D
 
 ## Across every version
 
-- **Keyboard shortcuts (Shift + the original's letter).** Not started. The key list is in `docs/brief-shortcuts.md` (22 Nov) and the
-  plan in `docs/shortcuts-plan.md` (26 Nov); waiting for Jake to approve the list.
+- **Keyboard shortcuts (Shift + the original's letter).** Not started. The key list is in `docs/briefs/brief-shortcuts.md` (22 Nov) and the
+  plan in `docs/briefs/shortcuts-plan.md` (26 Nov); waiting for Jake to approve the list.
 - **End Turn buttons in other languages:** done for DOS 2.0 (`d5000-de/fr/tr/es`); open for Mac 2.0.1 and 3.0.1
-  (`docs/briefs-for-other-claudes.md`, job 1).
-- **An Android 5-6 (Material) look:** not built (`docs/brief-android5-look.md`).
-- **The boss key (F10) in every skin, with Full Hoedown:** not built; only the DOS skin has its own (`docs/brief-boss-key.md`).
+  (`docs/briefs/briefs-for-other-claudes.md`, job 1).
+- **An Android 5-6 (Material) look:** not built (`docs/briefs/brief-android5-look.md`).
+- **The boss key (F10) in every skin, with Full Hoedown:** not built; only the DOS skin has its own (`docs/briefs/brief-boss-key.md`).
 - **Online:** publish the latest `firestore.rules` (Jake, in the Firebase console); hide each player's empire from the others' pages;
   notifications outside the tab (Cloud Functions); the skin on the shared Hall (needs `firestore.rules` changed); the iOS skin's Hall
   has no Edition list. Optional: sign-in from spacewardho.com. `docs/online.md`, `docs/roadmap.md` items 13-14.
 - **Testing in Firefox:** the fonts and the real-play drag checks have only been run in Chromium (`docs/fonts.md`, "Known issues";
   `docs/real-play.md`, last line). Also from `docs/fonts.md`: the Mac 4.0.5, Windows 95 and Palm panels keep off-native text sizes,
   and Mac OS 9's smooth Charcoal has no stand-in.
+- **The adapted translations not yet audited for the rule** (`docs/translations.md`, "Not audited for the rule yet";
+  `docs/briefs/briefs-for-other-claudes.md`, job 2). Optional: release months from old archives (job 4).
 - **Full Hoedown's play-changing ideas** (`docs/hoedown.md`, "Would change the play"): not built, for Jake to choose.
 - **Long term (Jake, 6 Dec):** the AI-made skins' note in every language; a capture of 5.0.5 on Mac OS X. `docs/roadmap.md`.
 - **Waiting on others:** Delta Tao's answers (`docs/open-questions.md` section 1); files not in hand (1.2F's colour pictures, the
@@ -81,6 +83,33 @@ private repo, `originals/mac-2.0-manual/`) is now 2.0.1's Help the same way (7 D
 | The AI homages | Claude rules + Cozy skin; Gemini rules + Gemini skin; Claude's Classic layout | `docs/ai-homages/`, `docs/claude-rules/`, `docs/cozy-skin/`, `docs/gemini-rules/` | Integrated and tested; "made by an AI" note shown | By choice of their authors: Gemini's endgames can stall in large galaxies (its own design, kept); Claude rules' optional step 4 (difficulty rating, master points) is Jake's call |
 | Translations | every skin | `docs/translations.md`, `docs/translations-notes/HANDOFF.md` | Notes and manuals in French, German, Spanish, Turkish, each Gemini-reviewed and wired into Help | The translation notice (designed, not built); a click-through of a Spanish and a Turkish game's Help; the interface strings (about 1,180 a language) never reviewed by Gemini; the Turkish suffix patches; the Full Hoedown list |
 
+
+## Small items found in the hand-back packages (7 Dec)
+
+These were written in a package's "Found, not changed" or "Open" list and never reached this page. Each was checked against the
+code on 7 Dec unless it says otherwise.
+
+- **Fixed 7 Dec:** the mac4 and w95 skins' report pictures matched "ally" inside other words ("drastic-ally"), so those reports
+  showed the alliance picture; they now match whole words, as the dos skin did (`docs/mac12-fill/HANDOFF.md`).
+- **Chat under 5.0.5's rules** shows 5.0.5's colour chat picture (`m9024`) in the dos, amiga, mac2 and mac2c skins
+  (`docs/mac12-fill/HANDOFF.md`). Not changed.
+- **The w95 skin's own Dreadnought** has a white strip down its right edge (`docs/forward-fill/HANDOFF.md`). Not rechecked.
+- **The `part3_*` satellite crops** start a pixel lower than the game's rectangles (`docs/sprite-names/HANDOFF.md`). Not rechecked.
+- **4.0.5's planet-window globes and landscapes** (w95 `b6100`-`b6130`, `b1300`-`b1305`; Mac `p6100`-`p6130`, `p6001`-`p6005`) are
+  used by no skin, not even 4.0.5's own; the piles, the slider and the ice-cap masks are. UI work, not started
+  (`docs/backward/README.md`, "Suggestions").
+- **The iOS patch's optional Escape fix** (`docs/ios-remake-controls/optional-fixes/3-escape-closes-build-dialog.patch`): Jake's call.
+- **Cozy under the Android 4 look:** its low-contrast elements were never looked at (`docs/cozy-skin/`).
+- **Browsers never compared with the real thing:** the Safari, Firefox, Netscape, System 7.5 and Windows XP looks were drawn from
+  references, not side by side with the real programs (`docs/browser-looks*/`).
+- **`tools/online-test.js`** has never been run against the real Firebase emulators (`docs/12-findings.md`, "Still not run").
+- **`node tools/fallbacks.js` fails with 143 problems:** rulesets leave hooks to the engine that `docs/fallbacks.md` has no row for
+  (most often `say`, `ownWindows`, `ownLanguage`, `ownFix`, `graphStanding`, `scrapTypeReport`, `giftNewsAtEnd`, `celsius`). Each row
+  needs the version's own behaviour checked in its code, so they were not written in bulk. The 12 rows naming hooks a ruleset now
+  has (the languages, Palm's `msgText`, 1.2's `hoedown`) were removed on 7 Dec.
+- **The 5.0.5 manual's dead links behind the patch** (`?patch=1`) and **every version in every language**: Jake's decisions 2 and 3
+  in `docs/translations-notes/HANDOFF.md`, not built. The Turkish suffix and typo patches (decision 1) are in
+  `docs/translations.md`, "Turkish suffixes".
 
 ## Old commit ids in the docs
 
@@ -101,6 +130,11 @@ old branches** until this is no longer useful; deleting them loses those commits
 
 ## Session handoffs and briefs
 
-The briefs (`docs/brief-*.md`, `docs/briefs-for-other-claudes.md`) and the package folders (`docs/*/HANDOFF.md`,
-`FOR-THE-MAIN-CLAUDLING.md`) are historical: each was a job for one session, and every branch they name is merged or abandoned
-(there is no `staging` branch now; `main` is the live site). The private repo's `HANDOFF.md` is a dated log, newest first.
+- **`docs/briefs/`**: jobs still open (the Android 5 look, the boss key, the keyboard shortcuts and their plan, the DOS pixel
+  pass's known differences, and `briefs-for-other-claudes.md`: jobs 1, 2, 4, 6 and 8 are open).
+- **`docs/archive/`**: briefs whose job is finished. History only: their branches are merged or abandoned (there is no `staging`
+  branch now; `main` is the live site), and what they built is described in the version docs.
+- **The package folders** (`docs/<name>/` with a `README.md`, `HANDOFF.md` or `FOR-THE-MAIN-CLAUDLING.md`) are each one session's
+  hand-back. Every one is integrated; their READMEs stay because several describe a feature (`claude-rules`, `gemini-rules`,
+  `cozy-skin`, `interface-zoom`...), and their open items are on this page (above). `docs/README.md` sorts them.
+- The private repo's `HANDOFF.md` is a dated log, newest first.

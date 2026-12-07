@@ -1,5 +1,7 @@
 # Translation proofread — October 2026
 
+> **History log** of the October 2026 proofread. Its rules still hold where `docs/translations.md` quotes them; what is still open is in `docs/STATUS.md`.
+
 Two rounds: a native-speaker-style proofread by Claude, then a second opinion from Gemini on all four languages, judged by Claude ("Gemini's second opinion", below). A native-speaker-style proofread of the remake's own French, German, Turkish and Spanish, asked for by another Claudling: `js/lang-remake.js` (the game's text) and `js/ui-text.js` (the interface), read against `docs/translations.md`. Official text in the versions that shipped it was not touched. Proofreader: Claude, working name **Marginalia**.
 
 **90 changes to the default text**: 45 in the game's text, 45 in the interface (corrections of *official* wording are not among them: they are in "The patch table"). The hover help has 25 more ("Hover help", below). Interface strings are shared by every version unless the "Shown in" column says otherwise; game lines are listed with every version whose language table uses them (worked out from the built rulesets, `HO.RULESETS[*].lang[code]`, not by hand).

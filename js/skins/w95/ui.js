@@ -124,7 +124,7 @@ window.HOTHEME = {
     if (/You won!/.test(t)) return R(own, 'wow');
     if (/has just won the game/.test(t)) return R(own, 'shucks');
     if (/destroyed your colony/.test(t)) return R(own, 'shucks');
-    if (/allies|ally|buddies|buddy/i.test(t)) return R('b3160', 'buddy');
+    if (/\b(allies|ally|buddies|buddy)\b/i.test(t)) return R('b3160', 'buddy');
     if (/money|metal/i.test(t) && /gave|given|offers/.test(t)) return R('b3110', 'hereyago');
     return R(own, 'click');
   },

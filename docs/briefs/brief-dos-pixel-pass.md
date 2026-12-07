@@ -25,7 +25,7 @@ on their captures' pixels, applied to DOS: every screen beside its capture until
    (a canvas squeezed by a border or `box-sizing: border-box` drops pixel rows or columns; that was the Mac panes' bug).
 
 ## Done on 20 Nov (session branch `claude/eager-wozniak-kt2eix`, going to main after the checks)
-- Font side-bearings in every generated pixel font (the gaps after i, l, 1): `tools/extract/fontlsb.py`, docs/brief-bitmap-fonts.md.
+- Font side-bearings in every generated pixel font (the gaps after i, l, 1): `tools/extract/fontlsb.py`, docs/archive/brief-bitmap-fonts.md.
 - New Game buttons: the program's plain Chicago 12 (`"DOS Chicago 12"`), not the BIOS face with a fake-bold shadow
   (v20dos-orig-newgame "Cancel", -skills "OK": pixel for pixel).
 - Centred canvas text on whole pixels (the planet's name was blurred).

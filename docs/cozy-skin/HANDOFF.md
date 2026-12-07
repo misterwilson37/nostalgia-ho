@@ -1,5 +1,7 @@
 # HANDOFF: the Cozy skin rebuild
 
+> **7 Dec 2026 audit:** integrated into `main`; this hand-off is history, not a to-do list. Any branch it names is merged or gone. Its open items, if any, are in `docs/STATUS.md`.
+
 **This build's Claudling:** Marshal Mesquite, the same one who rebuilt the Claude rules (`docs/claude-rules/`).
 
 **State:** done and tested. See `FOR-THE-MAIN-CLAUDLING.md` for the single `js/skins.js` line it needs and for what was tested.

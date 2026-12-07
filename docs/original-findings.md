@@ -1038,8 +1038,11 @@ pieces. Every ship faces right.
   - **Biologicals** are always a creature: a red squid (Weapons under 7), a
     cow-fish (Weapons 13–15) or a worm (otherwise).
   - A Scout with Weapons 1 is the "eye ship".
-  - A Dreadnought with Weapons over 30 gets a big magenta body.
-  - A Dreadnought with Weapons 8, Range 11–13 and Mini over 1 gets another.
+  - A Dreadnought with Weapons over 30 gets a long green-and-purple ship bristling with noses
+    (the sheet's 481, 165 to 691, 255).
+  - A Dreadnought with Weapons 8, Range 11–13 and Mini over 1 gets a magenta one (270, 165 to 480, 235).
+    (Checked 7 Dec 2026 in the decompile, the `SetRect` calls near line 136483 of `decompiled/mac-5.0.5/all.c`;
+    this list had the two the wrong way round.)
   - A Fighter with Weapons under 9 and Speed over 5 is a blue rocket.
   - A Fighter with Weapons 12 and Shields under 11 is a grey-green ship.
   - Four critter pictures replace certain satellites.

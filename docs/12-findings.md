@@ -747,7 +747,7 @@ its reason in its row: New Game asks for the file name in the remake's New Game 
 multi-player file's polling (`PollNextTurn`) is the remake's own hot seat.
 ## Remake-only controls (November 2026)
 
-*Brief: `docs/brief-restyle.md`. Step 1, the list. Nothing here is designed yet.* Played with a later ruleset's rules, the 1.2 skin
+*Brief: `docs/archive/brief-restyle.md`. Step 1, the list. Nothing here is designed yet.* Played with a later ruleset's rules, the 1.2 skin
 shows 1.2's own screens for everything 1.2 had (the display audit) and **falls back to the classic page's controls** for what a later
 version added. This is the list of those, from playing every ruleset in the skin.
 
@@ -856,8 +856,8 @@ there: it is how those two commands stay reachable.
   menu's items tag their windows when they open them); `tools/skin-rules-check.js --skin=mac12` fails a remake command whose window is not.
 - **The Players window offered Surrender where the ruleset has none:** iOS and Android have the `surrender` rule but `surrenderCommand: false`
   (no command, no menu item). Found by reading; the harness now checks the button against the command.
-- **The Tech box's second row of names is cut at the box's foot** with five bars too: the original probe showed it before any change. Not
-  touched.
+- ~~**The Tech box's second row of names is cut at the box's foot** with five bars too: the original probe showed it before any change. Not
+  touched.~~ Fixed in round 3 below: Tech Spending is 96 rows high (checked 7 Dec 2026).
 
 ### Update, round 3: most of those windows were then rebuilt (November 2026)
 

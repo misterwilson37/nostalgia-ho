@@ -10,7 +10,7 @@ All twelve units are done, the display audit is finished (`node tools/display-au
 26 Nov captures are built. Every "Needs a shared file" question below has been answered in the code (each marked there). Open:
 1. **The windows' place:** the original centres its windows on the screen above the taskbar, so they sit 12-16 pixels higher than
    the remake's (which centres on the whole page). Not fixed as of 7 Dec.
-2. **The Ctrl+ keys** are shown in the menus but do nothing: the Shift plan (`docs/shortcuts-plan.md`), waiting on Jake.
+2. **The Ctrl+ keys** are shown in the menus but do nothing: the Shift plan (`docs/briefs/shortcuts-plan.md`), waiting on Jake.
 3. **Jake's look** at `audit/win-4.0.5/remake-compare/` (private repo) and the preview.
 Not shown by choice: the Open Game file window, Chat and the take-over windows (network play only), "Save changes?" (the remake
 keeps the game as it goes).
@@ -286,4 +286,4 @@ Then the rest of the same set (40 more shots, missed at first):
 **Settled 3 Dec (display audit):** "Save changes?" (dialog 405, OK / Don't Save) does show: FUN_004804c8 asks "%s, do you want to save the changes
 you've made before closing the current game?" on New Game, Open Game or Exit (FUN_00480971) when a one-human game has changed since it was
 last saved. The remake keeps the game as it goes, so nothing is ever unsaved: not shown (docs/display/win405.json). The windows' 12-16 pixel placement difference (above). Keyboard shortcuts:
-`docs/shortcuts-plan.md`.
+`docs/briefs/shortcuts-plan.md`.

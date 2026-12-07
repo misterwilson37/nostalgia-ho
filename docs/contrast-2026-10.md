@@ -1,6 +1,8 @@
 # Contrast and Safari pass on the looks (October 2026)
 
-Job 3 of `docs/briefs-for-other-claudes.md`: every skin under every OS look, checked for WCAG AA contrast, in Chromium and in WebKit,
+> **History log** of the October 2026 pass (done). What is still open is in `docs/STATUS.md`.
+
+Job 3 of `docs/briefs/briefs-for-other-claudes.md`: every skin under every OS look, checked for WCAG AA contrast, in Chromium and in WebKit,
 and the looks fixed in `js/os/*.css`. By Claude (Sonnet), with Jake.
 
 ## Method

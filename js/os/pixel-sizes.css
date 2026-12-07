@@ -1,6 +1,6 @@
 /* Spaceward Ho! — sizes for the remake's own screens (title, New Game, About, Help, the lists) in the looks that use pixel fonts: a bitmap face is crisp only at its native size
    (Chicago and Geneva 12px, the DOS 8x14 14px, MS Sans Serif 11px, Palm OS 11px; see js/os/pixel-fonts.css) or a whole multiple of it, and the screens' own rules ask for 9 to 16 and
-   a 52px title. The game's own panels keep the sizes of their skins' own rules. The DOS program's own dialogs (.dd, .dosw, .dosx) and the Windows program's (.w31d) are excluded: they are built at the original's sizes. docs/brief-bitmap-fonts.md. Imported by dos.css (which System 6, 7, 7.5 and Windows 3.1 build on),
+   a 52px title. The game's own panels keep the sizes of their skins' own rules. The DOS program's own dialogs (.dd, .dosw, .dosx) and the Windows program's (.w31d) are excluded: they are built at the original's sizes. docs/archive/brief-bitmap-fonts.md. Imported by dos.css (which System 6, 7, 7.5 and Windows 3.1 build on),
    win95.css and palmos.css. */
 html.os-system6, html.os-system7, html.os-system75 { --pxt: 12px; --pxh: 36px; --pxb: 12px; --pxn: 24px; }
 html.os-dos { --pxt: 12px; --pxh: 36px; --pxb: 14px; --pxn: 24px; }

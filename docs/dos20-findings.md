@@ -5,7 +5,7 @@ The display audit is finished (`node tools/display-audit.js dos20`: 1,965 routin
 compared yet" below are the November starting point, kept as history), and Jake's whole DOS capture list is in hand
 (`docs/missing-screenshots.md`, "DOS 2.0"). Open:
 1. **The budget heading "0% Linear 100%"** (`h3.dosstrip`, js/skins/dos/style.css): the capture's words are a pixel narrower, its
-   ticks 2 rows at x0 + trunc(77k / 10) + 1, the line two rows lower (`docs/brief-dos-pixel-pass.md`, "Known differences"). Still
+   ticks 2 rows at x0 + trunc(77k / 10) + 1, the line two rows lower (`docs/briefs/brief-dos-pixel-pass.md`, "Known differences"). Still
    the even 7.7 spacing in the code on 7 Dec.
 2. ~~**The dialogs' scale**~~ **Done 7 Dec 2026.** In a game the dialogs were already drawn at the screen's own unit (`--du` is
    `--u`, setUnit's half steps), as the original draws them on the same 640 x 480 screen. Only the windows outside the frame used

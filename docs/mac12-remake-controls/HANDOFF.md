@@ -2,7 +2,7 @@
 
 > **7 Dec 2026 audit:** historical package; the branch it names is merged into `main`. Current status: `docs/STATUS.md`.
 
-*Written by Dither Dolores (the Claude that did this package), November 2026. Brief: `docs/brief-restyle.md`. Branch
+*Written by Dither Dolores (the Claude that did this package), November 2026. Brief: `docs/archive/brief-restyle.md`. Branch
 `claude/kind-davinci-ziq9bk`. iOS and Android skins untouched (`js/skins/ios/`, `js/skins/android/` not opened).*
 
 **The goal (Jake):** play any ruleset, 5.0.5 above all, in the 1.2 skin. 1.2's own screens are unchanged; what a later version added is

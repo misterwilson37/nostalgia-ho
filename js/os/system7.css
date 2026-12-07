@@ -4,7 +4,7 @@
    On the DOS look's form controls, redrawn in black and white. */
 @import url("dos.css");
 /* ---------- the Mac's pixel fonts: every "Chicago" and "Geneva" in the skins' rules is the Mac's own bitmap, not a smoothed system
-   font (docs/brief-bitmap-fonts.md). Chicago 12 is drawn at 15 CSS pixels a font pixel's worth, so a request for 12px is scaled by
+   font (docs/archive/brief-bitmap-fonts.md). Chicago 12 is drawn at 15 CSS pixels a font pixel's worth, so a request for 12px is scaled by
    size-adjust; the bitmaps carry their own bold. System 6, 7 and 7.5 all share them (what System 6 and 7 had to draw with). ---------- */
 @font-face { font-family: Chicago; src: url("../../assets/skins/dos/fonts/mac-chicago12.ttf") format("truetype"); font-weight: 400 700; size-adjust: 125%; font-display: block; }
 @font-face { font-family: Geneva; src: url("../../assets/skins/dos/fonts/mac-geneva9.ttf") format("truetype"); font-weight: 400; font-display: block; }

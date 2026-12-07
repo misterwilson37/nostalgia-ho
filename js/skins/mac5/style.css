@@ -4,7 +4,7 @@
    two pixels round the window; the window's dark edge, then its Platinum frame (5 wide at the sides and foot), the title bar
    22-42 with the close box at the left and the zoom and collapse boxes at the right, the content from (8, 43). */
 @import url("../classic/style.css");
-/* the pixel fonts (docs/brief-bitmap-fonts.md, js/os/pixel-fonts.css): the Mac's own Geneva 9 bitmap as mac5's "M5 Geneva 9", sized so a
+/* the pixel fonts (docs/archive/brief-bitmap-fonts.md, js/os/pixel-fonts.css): the Mac's own Geneva 9 bitmap as mac5's "M5 Geneva 9", sized so a
    request in Mac pixels (9) draws it one font pixel a pixel (the face is native at 12px CSS: size-adjust 4/3); used only where 5.0.5 asks
    for Geneva 9 (the column, the map's names, the lists' labels); and Charcoal's stand-in (js/os/macos8.css: Chicago 12, Apple's Charcoal
    not shipped) after Charcoal. A visitor's own Geneva / Charcoal are not used for these: the bitmap is the size the program drew. */

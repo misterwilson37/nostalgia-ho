@@ -103,7 +103,7 @@ const SKINS_CHECK = {
     return f;
   },
 };
-// The iOS and Android skins' INVENTORY (docs/brief-restyle-ios.md; docs/remake-controls.md): every command of the page's menus, which the gear's "More menus..." opens for a
+// The iOS and Android skins' INVENTORY (docs/archive/brief-restyle-ios.md; docs/remake-controls.md): every command of the page's menus, which the gear's "More menus..." opens for a
 // ruleset the app has no screens for, opened one by one. What it opens is told by its element: the app's own dialog (.ios-gdlg: kind 'app'), a remake-only control in the
 // app's look (.ios-remake[data-remake]: 'native', or a classic window the skin dresses, .win.ios-remake: 'dressed'), or the classic page's window (none of those: CLASSIC), which
 // is a FALLBACK and fails the check. With the iOS or Android rules there are no page menus, so nothing is inventoried (the app's own screens are the display audit's).
@@ -161,7 +161,7 @@ async function iosInventory(page, ctx) {
 SKINS_CHECK.ios.inventory = iosInventory;
 SKINS_CHECK.android = SKINS_CHECK.ios;
 
-// The Mac 1.2 skin (docs/brief-restyle.md). Its menus are 1.2's own; every command the remake has that 1.2 hadn't goes in the
+// The Mac 1.2 skin (docs/archive/brief-restyle.md). Its menus are 1.2's own; every command the remake has that 1.2 hadn't goes in the
 // "Ho! 1.2" menu (js/skins/mac12/ui.js, menus()). This opens each of them and sees what it shows: a window of the skin's own
 // (class "mac12": 1.2's own; "remake12": the remake's own control in 1.2's look, built in ui.js (native12) or a later version's window
 // dressed by style.css (css12)) or the classic page's (none of those), which is a FALLBACK and fails the check.

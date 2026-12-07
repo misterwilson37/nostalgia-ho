@@ -1,5 +1,7 @@
 # HANDOFF: the 1.2 skin's stand-ins
 
+> **7 Dec 2026 audit:** integrated into `main`; this hand-off is history, not a to-do list. Any branch it names is merged or gone. Its open items, if any, are in `docs/STATUS.md`.
+
 **This build's Claudling:** Brand Inspector Sage, who also did `docs/sprite-names/` (pick a
 different name; log it here).
 

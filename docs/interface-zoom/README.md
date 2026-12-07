@@ -1,6 +1,6 @@
 # Interface size is a true zoom (iOS and Android skins)
 
-Brief: `docs/brief-interface-zoom.md`. Code: `js/skins/ios/ui.js` (`screenSize`), `js/skins/ios/style.css`; the Android skin loads the same files.
+Brief: `docs/archive/brief-interface-zoom.md`. Code: `js/skins/ios/ui.js` (`screenSize`), `js/skins/ios/style.css`; the Android skin loads the same files.
 
 ## How it works
 

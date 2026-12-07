@@ -456,7 +456,7 @@ html.skin-ios .ios-sati { appearance: none; border: 0 !important; border-radius:
 html.skin-ios .ios-sati.red { color: #dd0806; }
 html.skin-ios .ios-sati.dn { transform: scale(1.1); background: rgba(255, 255, 255, .196) !important; }
 
-/* Remake-only controls (docs/brief-restyle-ios.md): a list to choose a line from in the app's dialog style. The app has no such list; it is the Scrap Ship Types list's scroller
+/* Remake-only controls (docs/archive/brief-restyle-ios.md): a list to choose a line from in the app's dialog style. The app has no such list; it is the Scrap Ship Types list's scroller
    (.ios-scl) with a row outlined in the app's blue (0x393cd6, the outline Organize Fleets draws round a column) while chosen. THE REMAKE'S OWN. */
 html.skin-ios .ios-rlist { align-items: stretch; }
 html.skin-ios .ios-ritem { appearance: none; flex: none; box-sizing: border-box; margin: 0; padding: calc(3 * var(--pt)) calc(8 * var(--pt)) !important; min-width: 0; min-height: 0; box-shadow: none !important; background: rgba(0, 0, 0, 0.15) !important; color: #fff !important; border: calc(1 * var(--pt)) solid transparent !important; border-radius: 0 !important; text-align: left; cursor: pointer; font-family: var(--appfont, Arial, Helvetica, sans-serif); font-weight: 400 !important; line-height: 1.15; }

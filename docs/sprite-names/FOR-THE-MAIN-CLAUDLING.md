@@ -1,5 +1,7 @@
 # For the main Claudling: fixing the classic sprite names
 
+> **7 Dec 2026 audit:** integrated into `main`; this hand-off is history, not a to-do list. Any branch it names is merged or gone. Its open items, if any, are in `docs/STATUS.md`.
+
 Brand Inspector Sage renamed nine misnamed classic pictures, added two, and fixed the
 docs that link to them. `README.md` here says why; `HANDOFF.md` says what was checked.
 

@@ -1,5 +1,7 @@
 # Handoff: browser looks, part 2 (five new OS looks)
 
+> **7 Dec 2026 audit:** integrated into `main`; this hand-off is history, not a to-do list. Any branch it names is merged or gone. Its open items, if any, are in `docs/STATUS.md`.
+
 Made by Claude (Sonnet) in place of the Gemini attempt (`browser-looks-2.zip`), whose five files were checked and found to change
 nothing: they styled `.window`, `.button`, `.toolbar`, `.address-bar`, `.tab-strip`, `--os-*` and so on, names that exist nowhere in the
 code, so each look rendered pixel-for-pixel as its parent (or as the bare base). **Do not use Gemini's files.**

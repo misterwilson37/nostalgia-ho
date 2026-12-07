@@ -1,5 +1,7 @@
 # For the main Claudling: the 1.2 skin's stand-ins
 
+> **7 Dec 2026 audit:** integrated into `main`; this hand-off is history, not a to-do list. Any branch it names is merged or gone. Its open items, if any, are in `docs/STATUS.md`.
+
 Brand Inspector Sage filled the pictures the Mac 1.2 skin lacks under later rules, with
 art from the nearest version that has each one. `README.md` here says how; `HANDOFF.md`
 what was checked and the judgement calls.

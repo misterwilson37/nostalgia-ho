@@ -1,5 +1,7 @@
 # For the main Claudling: integrating the Claude rules rebuild
 
+> **7 Dec 2026 audit:** integrated into `main`; this hand-off is history, not a to-do list. Any branch it names is merged or gone. Its open items, if any, are in `docs/STATUS.md`.
+
 Jake asked a separate Claude ("Marshal Mesquite") to rebuild the **Claude**
 ruleset from the 5.0.5 manual alone. It touched no shared files. This page
 lists everything that needs a shared-file edit, so you can do the GitHub work

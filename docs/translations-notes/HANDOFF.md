@@ -1,5 +1,7 @@
 # HANDOFF: translating the long English texts
 
+> **7 Dec 2026 audit:** the version and patch notes and the manuals in French, German, Spanish and Turkish are integrated into `main`. **Still open:** the translation notice (`FOR-THE-MAIN-CLAUDLING-translation-notice.md`, designed, not built) and Jake's decisions in `HANDOFF.md`, "Decided by Jake" (also in `docs/STATUS.md`).
+
 **Claudlings so far:** Professor Pamplemousse (French notes and manuals, German notes); Admiral Apfelstrudel (the German
 manuals: 5.0.5 table, reuse for the rest, helper fix); Capitán Churro (the Spanish notes and all four Spanish manuals);
 Kaptan Kadayıf (the Turkish notes, the Turkish 5.0.5 manual, the song rule); **Paşa Pişmaniye** (the Turkish 4.0.5, 3.0.1 and DOS 2.0

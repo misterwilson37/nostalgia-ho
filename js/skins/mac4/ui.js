@@ -136,7 +136,7 @@ window.HOMAC4 = {
     if (/You won!/.test(t)) return R(own, 7021);
     if (/has just won the game/.test(t)) return R(own, 2001);
     if (/destroyed your colony/.test(t)) return R(own, 2001);
-    if (/allies|ally|buddies|buddy/i.test(t)) return R('i3160', 7017); // "Best buddies, partner"
+    if (/\b(allies|ally|buddies|buddy)\b/i.test(t)) return R('i3160', 7017); // "Best buddies, partner"
     if (/money|metal/i.test(t) && /gave|given|offers/.test(t)) return R('i3110', 7015); // "Here ye go"
     return R(own, 7001);
   },

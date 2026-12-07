@@ -7,7 +7,7 @@
    skin's default look; the Mac 4.0.5 skins' second. */
 @import url("base.css");
 /* Charcoal, Platinum's system font, is Apple's (not shipped): where a visitor has none, the stand-in is the Mac's own Chicago 12 bitmap, which Charcoal replaced and resembles in weight (the pixel fonts of
-   js/os/pixel-fonts.css, docs/brief-bitmap-fonts.md; drawn at 15px for each 12px asked: size-adjust). A system Charcoal still wins. */
+   js/os/pixel-fonts.css, docs/archive/brief-bitmap-fonts.md; drawn at 15px for each 12px asked: size-adjust). A system Charcoal still wins. */
 @font-face { font-family: "Charcoal Stand-in"; src: url("../../assets/skins/dos/fonts/chicago12.ttf") format("truetype"); font-weight: 400 700; size-adjust: 125%; font-display: block; }
 @font-face { font-family: "Charcoal Stand-in"; src: url("../../assets/skins/dos/fonts/turkish-chicago12.ttf") format("truetype"); font-weight: 400 700; size-adjust: 125%; unicode-range: U+011E-011F, U+0130-0131, U+015E-015F; font-display: block; }
 @font-face { font-family: "Charcoal Stand-in"; src: url("../../assets/skins/dos/fonts/extras-chicago12.ttf") format("truetype"); font-weight: 400 700; size-adjust: 125%; unicode-range: U+2212, U+00BD, U+00D7, U+2715, U+25B2, U+25BC, U+25C0, U+25C2, U+25B6, U+25B8; font-display: block; }

@@ -1,4 +1,4 @@
-# Mac 3.0.1: the display audit (November 2026, begun)
+# Mac 3.0.1: the display audit (November 2026; finished: 648/648, 0 gaps on 7 Dec)
 
 **Progress (comparison with Jake's real games, 196 captures at 640 x 480, won / lost / armageddon): 1 the Organize Fleets bug fixed; 2 route lines, 3 battle, 4 menus and windows: see the sections below as they are added.**
 

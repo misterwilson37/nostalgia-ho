@@ -1,5 +1,7 @@
 # For the main Claudling: adding the Cozy skin
 
+> **7 Dec 2026 audit:** integrated into `main`; this hand-off is history, not a to-do list. Any branch it names is merged or gone. Its open items, if any, are in `docs/STATUS.md`.
+
 Jake had an older "Cozy" skin made by another Claude. It was a 1,400-line
 copy of an old classic skin and no longer works with the current game: it
 crashes at the first message (it reads `G.inbox`), assumes one player, reads

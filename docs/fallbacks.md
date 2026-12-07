@@ -96,7 +96,6 @@ business; the DOS 2.0 "Inherited rules audit" covers them for 2.0.
 | 405 | `msgText` | every message as the rules wrote it | verified: each ruleset writes its version's own wording (4.0.5's, rules-405); only the iOS game reworded the same texts (`rs.msgText`, iOS below) |
 | mac405 | `msgText` | every message as the rules wrote it | verified: each ruleset writes its version's own wording (4.0.5's, rules-405); only the iOS game reworded the same texts (`rs.msgText`, iOS below) |
 | original | `msgText` | every message as the rules wrote it | verified: each ruleset writes its version's own wording (STR# 6020 through `js/data.js`); only the iOS game reworded the same texts (`rs.msgText`, iOS below) |
-| palm | `msgText` | every message as the rules wrote it | verified: each ruleset writes its version's own wording (5.0.5's STR# 6020; the Palm's few rewordings are under "Unfinished" in docs/open-questions.md); only the iOS game reworded the same texts (`rs.msgText`, iOS below) |
 
 ### Mac 1.2 (`12`)
 
@@ -111,7 +110,6 @@ business; the DOS 2.0 "Inherited rules audit" covers them for 2.0.
 | 12 | `processHandovers` | the engine's surrender handover | unused: no surrender |
 | 12 | `shareMaps` | best buddies share maps | unused: no alliances |
 | 12 | `yardRoom` | no limit on ships built at a colony in a turn | unused: ships are queued (`buildQueue`); `buildShips` isn't called |
-| 12 | `hoedown` | Full Hoedown has no joke of its own to turn up (its list is empty); the box is there for "Every version's jokes" | verified: 1.2 has no Delta Tao joke to turn up (docs/hoedown.md, "1.2"; "Every version's jokes") |
 
 ### DOS 2.0 (`dos`)
 
@@ -139,8 +137,6 @@ business; the DOS 2.0 "Inherited rules audit" covers them for 2.0.
 | 301 | `queueMergeAny` | (ship queues) | unused: no ship queues (set `undefined` on purpose) |
 | 301 | `queueSlots` | (ship queues) | unused: no ship queues |
 | 301 | `yardRefund` | (ship queues) | unused: no ship queues |
-| 301 | `languages` | the version's own language only (no Language choice) | verified for now: English only in the remake; any official translation waits for docs/roadmap.md, item 3 |
-| 301 | `lang` | no other language's names or words | verified for now: English only in the remake; any official translation waits for docs/roadmap.md, item 3 |
 
 ### Windows 95 4.0.5 (`405`)
 
@@ -150,8 +146,6 @@ business; the DOS 2.0 "Inherited rules audit" covers them for 2.0.
 | 405 | `queueMergeAny` | (ship queues) | unused: no ship queues |
 | 405 | `queueSlots` | (ship queues) | unused: no ship queues |
 | 405 | `yardRefund` | (ship queues) | unused: no ship queues |
-| 405 | `languages` | the version's own language only (no Language choice) | verified for now: English only in the remake; any official translation waits for docs/roadmap.md, item 3 |
-| 405 | `lang` | no other language's names or words | verified for now: English only in the remake; any official translation waits for docs/roadmap.md, item 3 |
 
 ### Mac 5.0.5 (`original`)
 
@@ -172,8 +166,6 @@ business; the DOS 2.0 "Inherited rules audit" covers them for 2.0.
 | original | `queueMergeAny` | (ship queues) | unused: no ship queues |
 | original | `queueSlots` | (ship queues) | unused: no ship queues |
 | original | `yardRefund` | (ship queues) | unused: no ship queues |
-| original | `languages` | the version's own language only (no Language choice) | verified for now: English only in the remake; any official translation waits for docs/roadmap.md, item 3 |
-| original | `lang` | no other language's names or words | verified for now: English only in the remake; any official translation waits for docs/roadmap.md, item 3 |
 
 ### Palm OS 5 (`palm`)
 
@@ -195,8 +187,6 @@ the Palm program is checked on its own:
 | palm | `queueMergeAny` | (ship queues) | unused: no ship queues |
 | palm | `queueSlots` | (ship queues) | unused: no ship queues |
 | palm | `yardRefund` | (ship queues) | unused: no ship queues |
-| palm | `languages` | the version's own language only (no Language choice) | verified for now: English only in the remake; any official translation waits for docs/roadmap.md, item 3 |
-| palm | `lang` | no other language's names or words | verified for now: English only in the remake; any official translation waits for docs/roadmap.md, item 3 |
 
 ### iOS 1.2.9 (`ios`)
 
@@ -272,8 +262,6 @@ defaults are 4.0.5's, with the same status:
 | mac405 | `queueMergeAny` | (ship queues) | unused: no ship queues |
 | mac405 | `queueSlots` | (ship queues) | unused: no ship queues |
 | mac405 | `yardRefund` | (ship queues) | unused: no ship queues |
-| mac405 | `languages` | the version's own language only (no Language choice) | verified for now: English only in the remake; any official translation waits for docs/roadmap.md, item 3 |
-| mac405 | `lang` | no other language's names or words | verified for now: English only in the remake; any official translation waits for docs/roadmap.md, item 3 |
 
 ## Settled from the versions' code (October 2026)
 

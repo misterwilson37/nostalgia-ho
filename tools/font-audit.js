@@ -1,4 +1,4 @@
-// FONT AUDIT: which font file does every visible piece of text really render in? (docs/brief-bitmap-fonts.md)
+// FONT AUDIT: which font file does every visible piece of text really render in? (docs/archive/brief-bitmap-fonts.md)
 //   NODE_PATH=$(npm root -g) node tools/font-audit.js <skin> <ruleset> [os look]        e.g.  mac4 405   |   dos dos win31   |   w95 405 win95   |   palm palm
 // Serve the repo first (python3 -m http.server 8000; another address: URL=http://host:port). It plays through the title, New Game, the game screen, each menu, About, Help, Skills, Hall,
 // Reports, Account, Split and a toast, asks Chrome (CDP CSS.getPlatformFontsForNode) for the font behind each text and lists what came out in a SYSTEM font; "offenders: 0" is clean.

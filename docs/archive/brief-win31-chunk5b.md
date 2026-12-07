@@ -4,7 +4,7 @@
 
 For a fresh Claude, **on a tight token budget**: read only what each step needs, keep tool output short (`| tail`, `| head`), run one check at a time, never two
 long runs in parallel. Branch `claude/kind-davinci-ziq9bk` (staging; only the main Claude moves `main`). Read first: the progress line and the "Chunk 5a" section of
-`docs/win20-findings.md`, and `js/skins/dos/win31/` (the renderer: `templates.js`, `dialog.js`, `dialogs.js`, `hook.js`, `frame.js`); `docs/brief-win31-chunk5a.md`
+`docs/win20-findings.md`, and `js/skins/dos/win31/` (the renderer: `templates.js`, `dialog.js`, `dialogs.js`, `hook.js`, `frame.js`); `docs/archive/brief-win31-chunk5a.md`
 for how a dialog is built and checked. Emulator: private repo `/home/user/nostalgia-ho-sources/emulators/dosbox-win31/` (`run.sh`, `w31.py`; README in `emulators/`).
 Captures: `audit/win-2.0/captures/` (private). The container may be fresh: install DOSBox and Xvfb as the README says.
 

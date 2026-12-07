@@ -1,5 +1,7 @@
 # HANDOFF: the browser looks' leftovers
 
+> **7 Dec 2026 audit:** integrated into `main`; this hand-off is history, not a to-do list. Any branch it names is merged or gone. Its open items, if any, are in `docs/STATUS.md`.
+
 **This build's Claudling:** Gutterslinger Gus.
 
 **State:** done and tested (see `FOR-THE-MAIN-CLAUDLING.md`). Ten files in

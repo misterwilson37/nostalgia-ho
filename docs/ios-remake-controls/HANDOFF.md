@@ -2,7 +2,7 @@
 
 > **7 Dec 2026 audit:** historical package; the branch it names is merged into `main`. Current status: `docs/STATUS.md`.
 
-*Brief: `docs/brief-restyle-ios.md`. Branch `claude/kind-davinci-ziq9bk`. Model: `docs/mac12-remake-controls/HANDOFF.md`. The table of every control: `docs/remake-controls.md`.*
+*Brief: `docs/archive/brief-restyle-ios.md`. Branch `claude/kind-davinci-ziq9bk`. Model: `docs/mac12-remake-controls/HANDOFF.md`. The table of every control: `docs/remake-controls.md`.*
 *Not touched: `js/skins/mac*`, `dos`, `win*`, `amiga`, `android/` (it loads the iOS skin), the engine (`js/engine.js`), the rulesets (`js/rules-*.js`).*
 
 **The goal (Jake):** any ruleset played in the iOS or Android skin shows what the apps never had in the app's own look, not the classic page's controls. **Every control is THE REMAKE'S OWN** (the apps have no

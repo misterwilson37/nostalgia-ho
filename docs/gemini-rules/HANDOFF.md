@@ -1,5 +1,7 @@
 # HANDOFF: the Gemini rules
 
+> **7 Dec 2026 audit:** integrated into `main`; this hand-off is history, not a to-do list. Any branch it names is merged or gone. Its open items, if any, are in `docs/STATUS.md`.
+
 **Author:** Gemini, in every line of the game logic. **Tester and packager:** Claude (Marshal Mesquite).
 
 **State:** final, as chosen by Gemini, and passing every test (see `docs/ai-homages/FOR-THE-MAIN-CLAUDLING.md`).
