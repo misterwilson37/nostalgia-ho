@@ -867,7 +867,7 @@ a teal End Turn button, after the DOS game's `d5000` button picture.
   5040 (type 32513), "Congratulations!  You have conquered the galaxy!" and OK; in DOS the
   box "YouWonDlgBox" (strings next to "YouLostDlgBox" in the unpacked DOSHO.EXE),
   "Congratulations!" / "You have conquered" / "the galaxy!" on three lines with the won
-  picture `d5040` (the button, OK: LIKELY); then Name a Star. German: "Glückwunsch! / Sie
+  picture `d5040` (the button, OK: LIKELY; see below); then Name a Star. German: "Glückwunsch! / Sie
   haben die / Galaxis erobert!". Mac 2.0.1, 3.0.1 and 1.2: ALRT/DITL 5040 "YOU WON!"
   (5041 on fewer than 16 colours), "Congratulations! You have conquered the galaxy!" over
   PICT 3030 (3530) and OK; 1.2F "Bravo, vous venez de conquérir la Galaxie!" (5041
@@ -882,7 +882,12 @@ a teal End Turn button, after the DOS game's `d5000` button picture.
   Well..."; the win's is 5040, then Name a Star. DOS (`FUN_b717_1743` in the unpacked
   DOSHO.EXE): box 5050, "YouLostDlgBox", "Unfortunately, / you have been / eliminated from
   / the game..." on four lines, with the lost picture `d5050`; its button isn't among its
-  words (OK, LIKELY, as its other boxes). The German DOS's box: "Leider wurden / Sie aus
+  words (OK, LIKELY, as its other boxes). Read 7 Dec 2026 in the unpacked DOSHO.EXE: the news routine `b000:88b3` (which Ghidra
+  could not decompile; read in its disassembly) opens box 5040 on report 0x421 and box 5050 on 0x41f through the program's
+  common box routine (`1190:0115`, an overlay stub to `c180:d9f6`), and the boxes' own strings ("YouWonDlgBox", then their
+  three or four lines, at 5000:0FCA and 5000:1007) hold no button word, where the boxes around them do ("~Send"). So the
+  button, if any, is the common routine's. That routine's overlay lies past the end of the image `tools/decompile/dos-flat.py`
+  builds, so it is not read yet: the button stays LIKELY. The German DOS's box: "Leider wurden / Sie aus
   dem / Spiel eliminiert. / Schade...". Mac 2.0.1 (`DoMessageAction` @131538, @131648):
   `Alert(5050)` (5051 on fewer than 16 colours), "Unfortunately, you have been eliminated
   from the game…" over PICT 3040 and "Oh, well…". Built: `rs.youLost` (the dos skin's box;
