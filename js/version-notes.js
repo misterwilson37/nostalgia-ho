@@ -141,7 +141,6 @@ root.HOVERSIONS = {
       SPANISH(),
     ],
     missing: [
-      'The preferences for battle speed, showing messages and watching battles, and the Explored Planets window.',
     ],
     previous: null,
     changes: [],
@@ -179,7 +178,6 @@ root.HOVERSIONS = {
       SPANISH(),
     ],
     missing: [
-      'The Explored Planets list and the poll and battle speed settings.',
     ],
     deltaTao: DT_2,
     changes: [
@@ -297,7 +295,6 @@ root.HOVERSIONS = {
       SPANISH(),
     ],
     missing: [
-      'The turn time limit and network play.',
     ],
     deltaTao: DT_4,
     changes: [
@@ -401,7 +398,6 @@ root.HOVERSIONS = {
     ],
 
     missing: [
-      'The turn time limit, “Automatically end turn for unconnected players” and network play.',
     ],
     deltaTao: DT_4,
     changes: [
@@ -440,7 +436,7 @@ root.HOVERSIONS = {
     differs: [
       SHARED_MP,
       RANDOM,
-      HOTSEAT,
+      HOTSEAT + ' (5.0.5 could also play across a network.)',
       'The computers’ names come from the game’s 20 men’s and 22 women’s names; 5.0.5 also added the name of every player who had played on that Mac. Ship type names come from the game’s 15 a class.',
       'The computers all plan, and every fleet moves, for all players at once; 5.0.5 did both in each player’s own turn. It comes out the same but for rare cases.',
       'Dragging a budget bar works out the others once, from where the drag began; 5.0.5 did it at every step of the drag.',
@@ -452,9 +448,6 @@ root.HOVERSIONS = {
     ],
 
     missing: [
-      'The Group Fleets window: “Merge all fleets here” and splitting follow its rules (Biologicals keep to themselves; the fleet that takes ships keeps its orders and the lower fuel).',
-      'The turn time limit and network play.',
-      'The rank window’s own words for naming a star (the iOS version’s are shown).',
     ],
     deltaTao: DT_5,
     requirements: REQ_5,
@@ -556,8 +549,6 @@ root.HOVERSIONS = {
     ],
     missing: [
       'Game Center itself: the leaderboards and achievements are kept here, not shared.',
-      'Several saved games, sending a game by e-mail, and the help web page.',
-      'Organize Fleets’ way of moving ships between fleets.',
     ],
     deltaTao: DT_5, // the iOS game is a port of 5.0: Delta Tao's 4-to-5 list
     changes: [
@@ -593,7 +584,6 @@ root.HOVERSIONS = {
     ],
 
     missing: [
-      'Several saved games, sending a game by e-mail, and the help web page.',
     ],
     changes: [
       'No Game Center: no achievements, no leaderboards, no games-won count, and no buttons for them on the title.',

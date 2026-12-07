@@ -30,6 +30,9 @@ The rules are done (`coverage-505.md`), the display audit is finished (`node too
 4. **Jake's play-test issues** (`docs/issues-505-android.md`): M1, M3 and M5 settled or done; M2 answered by the code (Build
    opens on the design chosen last this game, else the newest: FUN_10099420, unit 7, as the remake does); M4 (the nameless design)
    not settled in the code, and the remake never makes one.
+5. **Points after an Auto Play win** (found 7 Dec 2026): the remake gives no master points when the computer played your
+   final turn, a guess (`js/skins/classic/ui.js` awardMasterPoints). 5.0.5's award (`FUN_100b24c0`) checks only
+   `FUN_100c1a80`, not yet read, and no direct call reaches it (`docs/original-findings.md`, section 13).
 
 ## Where it stood (26 Nov 2026; history: `mac5` has been built since, see the units)
 

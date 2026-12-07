@@ -552,10 +552,11 @@ CONFIRMED:
 - **The Valdez** (CONFIRMED, an Easter egg): a fleet you name "Valdez" has a 1
   in 250 chance each turn of springing a leak. You get a message and nothing
   else happens.
-- **Messages with no code behind them** (INFERRED): the program has messages
-  for a volcanic eruption, metal suddenly disappearing, a "nasty computer
-  bug", and "is cheating". No code that sends them was found, so they look
-  like leftovers. The web app leaves them out.
+- **Messages with no code behind them** (CONFIRMED, 7 Dec 2026): the volcanic eruption (STR# 6020 #18, code
+  0x3f9), the metal suddenly disappearing (#82, 0x439) and the "nasty computer bug" (#87, 0x43e) are never sent: their
+  codes appear only in the report formatter (`FUN_1009c240`) and the report picture (`FUN_1009d670`), in no
+  `FUN_10071180` / `FUN_10071100` call. Leftovers; the web app leaves them out. "%s is cheating" (#54, 0x41d) is sent:
+  End Turn (`FUN_10072a10`) puts it in the outbox when the player's flag +0x1110 is set (section 15).
 
 ## 11. Alliances, best buddies, gifts, messages and surrender
 
@@ -976,8 +977,9 @@ At the end of a game it is adjusted:
 - **A new name** (ui.js renamePlayer): Keep (the points go with it), Switch
   (each name keeps its own: "ho5.players") or Reset; New Game keeps them, the
   Palm's Creation asks (docs/status-palm.md).
-- INFERRED: in the web app, no points are given when the computer was playing
-  your final turn (Auto play). The original's rule for this wasn't found.
+- **Open (7 Dec 2026):** the web app gives no points when the computer played your final turn (Auto Play), a guess
+  (`js/skins/classic/ui.js` awardMasterPoints). The award (`FUN_100b24c0`) checks only `FUN_100c1a80`, not yet read,
+  and is reached by no direct call; `docs/STATUS.md` lists it.
 
 ## 14. What you see and hear
 
@@ -1308,41 +1310,39 @@ What they settle, with the code that opens each:
 
 ## 15. What can't be done in a browser, and what isn't done yet
 
-- **Network play** (hosting, joining, the lobby, the spacewardho.net server,
-  turn time limits, passwords, "Fair Start", "All Humans Are Best Buddies"):
-  NOT IMPLEMENTED. These need the original's server, which no longer runs, and
-  the web app has a single human player. "Network master points" go with them.
-- **Registration and the demo limits**: NOT IMPLEMENTED; there is nothing to
-  register.
-- **Locking options by rank**: NOT IMPLEMENTED on purpose (section 13).
-- **Hidden debug menu** (God View, "Computer Do Turn", the Computer Attrs and
-  Terraform test windows): NOT IMPLEMENTED. These are developer tools.
-- **Group Fleets…** (the original's window for rearranging ships between
-  fleets, `LOrganizeFleetsDialog`): NOT IMPLEMENTED as a window. The web app has
-  "Merge all fleets here" (the window's Group All) and fleet splitting, with its rules
-  (CONFIRMED, `FUN_100aa240`, `FUN_100aa730`, `FUN_100a8780`, `FUN_100a85b0`):
-  Satellites stay apart, a fleet of only Biologicals goes only with another; the fleet
-  that takes ships keeps its orders and gets the lower fuel, is "bought this turn"
-  only if both were, and a design new to it keeps its stance; Split gives the new fleet
-  the old one's fuel, mark and stances.
-- **Saving where you like**: the web app saves one game in the browser rather
-  than to a file.
-- **Exact replays**: the original's own list of 5,000 random numbers is not
-  copied (section 1).
-- **Computers knowing all stars**: an option in some versions; no such switch
-  was found in 5.0.5's New Game window, so it isn't offered.
-- **The auto play settings**: built, on 5.0.5's Auto Play window (section 14, "The
-  windows, from their layouts").
-- **The canned-message window** (`FUN_1005d940`): built (`js/rules-original.js`
-  canned505). Its menus offer only Thank You, Sorry and %$*^&%! (MENU 218, codes
-  0x417-0x419), to a player, Everyone, Allies or Best Buddies (MENU 201); "Look at %s",
-  "I own %s" and "I like planets ..." (which do something when pass 2b delivers them)
-  are the computers' only.
-- **The questions before buying more than 9 Scouts or Tankers** (`FUN_1005cf40`): done
-  (`rs.manyShips`: the Scout / Tanker count of 10 or more asks Alert 36 / 37, OK buys, any
-  other answer buys nothing; the remake's window buys one a click, so it asks at the click
-  that takes one design's ships bought in the window to 10, once). **The first
-  turn's budget kept for the next game**: NOT IMPLEMENTED.
+Checked against the code, 7 Dec 2026 (until then this section still listed Group Fleets, the turn time limit and the
+rank window's words as missing, and said the web app had one human player).
+
+- **Network play** (hosting, joining, the lobby, the spacewardho.net server, passwords, "Fair Start", "All Humans Are
+  Best Buddies"): NOT IMPLEMENTED; it needs the original's server, which no longer runs. "Network master points" go
+  with it. The remake has its own ways to play together instead: the hot seat (several people on one computer, up to
+  8) and its own online play (`docs/online.md`). The network game's **turn time limit** is built and offered for the
+  hot seat (`js/rules-original.js` `TIME_LIMIT_505`: `FUN_10054c60`, `FUN_10066260`, `FUN_10058360`).
+- **Registration and the demo limits**: NOT IMPLEMENTED; there is nothing to register, so the game is never the demo.
+- **Locking options by rank**: NOT IMPLEMENTED on purpose (section 13; the version note "Nothing is locked by rank").
+- **Hidden debug menu** (God View, "Computer Do Turn", the Computer Attrs and Terraform test windows): NOT
+  IMPLEMENTED. These are developer tools.
+- **The anti-cheat checksum** (`FUN_1007b410`, `docs/coverage-505.md`; End Turn `FUN_10072a10` sends "%s is
+  cheating", 0x41d, when the player's flag +0x1110 is set): NOT
+  IMPLEMENTED, so that message never comes (`docs/open-questions.md`).
+- **The first turn's budget kept for the next game**: NOT IMPLEMENTED; every game starts from the default shares (a
+  version note).
+- **Exact replays**: the original's own list of 5,000 random numbers is not copied (section 1; a version note).
+- **Computers knowing all stars**: an option in some versions; 5.0.5's New Game window has no such switch, so it isn't
+  offered.
+- **Saving**: the browser keeps the current game, and an account keeps every game (`docs/online.md`), in place of the
+  original's files.
+
+Built since the first reading (each from the code): **Group Fleets** (`LOrganizeFleetsDialog`, WIND 140:
+`rs.organizeFleets: '505'`; its rules `FUN_100aa240`, `FUN_100aa730`, `FUN_100a8780`, `FUN_100a85b0`: Satellites
+stay apart, a fleet of only Biologicals goes only with another; the fleet that takes ships keeps its orders and gets the
+lower fuel, is "bought this turn" only if both were, and a design new to it keeps its stance; Split gives the new fleet
+the old one's fuel, mark and stances); the **Auto Play settings** (section 14, "The windows, from their layouts");
+the **canned-message window** (`FUN_1005d940`, `js/rules-original.js` canned505: Thank You, Sorry and %$*^&%!, MENU
+218, codes 0x417-0x419, to a player, Everyone, Allies or Best Buddies, MENU 201; "Look at %s", "I own %s" and "I like
+planets ..." are the computers' only); the **questions before buying more than 9 Scouts or Tankers** (`FUN_1005cf40`,
+`rs.manyShips`: Alert 36 / 37 at the click that takes one design's ships bought in the window to 10, once); the **rank
+window's own words** (PPob 156, `FUN_1005e2b0`: `rs.nameAStar`).
 
 ## 16. Claude rules versus Original rules
 
