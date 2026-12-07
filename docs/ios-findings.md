@@ -840,6 +840,10 @@ the groups of players who aren't the viewer's allies aren't drawn at all.
 
 ## Still open
 
+Checked against the code on 7 Dec 2026: the display audit is finished (`node tools/display-audit.js ios`: 0 open, 0 gaps); the
+"not built" notes in the November passes below are history (the Build dialog, the graph and the message history are in
+`js/skins/ios/ui.js` now). What is left for the skin is `docs/status-ios.md`, "What is left"; the rules' open questions follow.
+
 - The battle routines' inner loops were compared by structure, constants and the hit
   table, not line by line.
 - Premultiplied alpha in the sheets: the PVR frames were taken as stored (straight
@@ -934,7 +938,7 @@ The report formatter (cases 0x409 and 0x40a of the message routine) calls `FUN_1
 the panel's own routine, for "Temp: %s"; the gravity is the message's r. The French report keeps its comma ("Gravité: 1,23G"), its
 temperature the panel's ("72.0ºF", a point). `docs/dos-findings.md`, "The reports' numbers".
 
-## Display audit (November 2026, begun; not finished)
+## Display audit (November 2026; finished by 7 Dec 2026)
 
 > **Now (7 Dec 2026):** finished: 5,044 of 5,044 routines, 0 gaps (`node tools/display-audit.js ios`). This section and the passes
 > after it are the work as it went; what is still open is in `docs/status-ios.md`, "What is left".
