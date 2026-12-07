@@ -24,8 +24,15 @@ Claude's Mac OS 9 ones in SheepShaver); docs/missing-screenshots.md lists none f
 **Shared with 3.0.1** (the skin draws them with the same code; docs/status-301.md, "What is left"): the Preferences' choices all work
 (Show Fleets Paths and Automatically Sort Planet List 7 Dec; 4.0.5's SortPlayerStars @171e7e is the same code, OpenPlayer @e000c reads
 +0x6e, DrawFleetPaths +0x6c; the 4.0.5 skin draws no Sort button, so only the End Turn sort applies there; the battle's three, below);
-the panes' scroll bars drawn plainly; dragging the drag bar to resize the panes. Each item there marked as 3.0.1's routine (the map at
-zoom 6, novas, the Report Window's scroll, the hot-seat branches) is to be read again in 4.0.5's code before it is called the same.
+the panes' scroll bars drawn plainly; dragging the drag bar to resize the panes. The items that were 3.0.1's routines were read again in
+4.0.5's code (7 Dec): the map at zoom 6 (DrawOneColorStarSubProc @112206: the same 50% white over the colour table, DAT_00efd912, whose
+index 5 is black where 3.0.1's is a near-black grey), novas (@112206 paints a black oval once the counter at star +0x72 is over 110; its
+exception, the counter above the year less the years a turn with the icon 1403, never holds after the update that sets it to the year
+less 10, so a star is gone from the turn after it blows, as in 3.0.1), the Report Window's scroll (ScrollReportToCurrentDate @1528ec,
+from OpenPlayer at every new turn: FindDateMessageNumber @152974 finds report 1012 "Year %d." of the year, or at year 2000 with the help
+messages on, the top), and the End Turn clock (EndTurnButtonShowing @111944: End Turn sets the player's year, DAT_00efd994, to the year
+plus 1, so the clock shows exactly while the turn is open; no hot-seat case, no wait for the reports, as the remake has it). 4.0.5's
+DrawAnnounceBubble @151f90 has only the reports' branch: no Fix Spending line in the bubble.
 
 **The battle routines, read again in 4.0.5's code (7 Dec):** HaveGroupShoot @618fa (its decompile failed: read in the assembly) is
 3.0.1's but for a second loop (each ship's shots, as rules-405 has them) and its 'Stup' fields 0x10 later (+0x58 Fully Animated, +0x5a

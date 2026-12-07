@@ -3479,7 +3479,7 @@ function reportsBox12() {
     list.append(li);
   });
   if (V3 && !document.documentElement.classList.contains('mac75')) { // (3.0.1's layout gives the list its own window: js/skins/mac12/panel.css #rep301; on the System 7.5 screen, html.mac75, its scroll bar and grow box too, below)
-    const box3 = el('section', { class: 'box rep12box' }, list), key3 = g.turn + ':' + ms.length;
+    const box3 = el('section', { class: 'box rep12box' }, list), key3 = a.ME + ':' + g.turn + ':' + ms.length;
     setTimeout(() => { if (REP12.key === key3 && REP12.top != null) list.scrollTop = REP12.top; else { const now = list.querySelector('li[data-now]'); if (now) list.scrollTop = now.offsetTop - list.offsetTop; } REP12.key = key3; }, 0);
     list.addEventListener('scroll', () => { REP12.top = list.scrollTop; });
     return box3;
@@ -3513,8 +3513,9 @@ function reportsBox12() {
   list.addEventListener('wheel', (e) => { const a2 = A(); if (a2 && a2.modern && !a2.modern()) e.preventDefault(); }, { passive: false }); // (the browser would scroll this list itself: not without the conveniences, as the program)
   const body = el('div', { class: 'rep12body' }, list, bar, grow.c);
   const box = V3 ? el('section', { class: 'box rep12box' }, body) : el('section', { class: 'box rep12box' }, titleBar12(226), body); // (3.0.1, 4.0.5: the windoid's title bar is frame75's)
-  // (kept where the player scrolled it while the reports are the same; a new turn opens it at the current year's first)
-  const key = g.turn + ':' + ms.length;
+  // (kept where the player scrolled it while the reports are the same; a new turn, or another player's (hot seat), opens it at the current year's first:
+  // OpenPlayer -> SetupPlayerWindows -> SetWindowLocations -> ScrollReportToCurrentDate @162274, FindDateMessageNumber's report 1011 of the year; 4.0.5's @1528ec, report 1012)
+  const key = a.ME + ':' + g.turn + ':' + ms.length;
   setTimeout(() => { if (REP12.key === key && REP12.top != null) list.scrollTop = REP12.top; else { const now = list.querySelector('li[data-now]'); if (now) list.scrollTop = now.offsetTop - list.offsetTop; } REP12.key = key; paint(); }, 0);
   list.addEventListener('scroll', () => { REP12.top = list.scrollTop; paint(); });
   return box;
@@ -5363,6 +5364,21 @@ function mapUnder301(cx, i) {
     if (n && !document.querySelector('.scrim')) A().draw();
   }, 1000 / 6);
 }
+// SetPlanetTypesForStar @a4fbc (4.0.5's the same) writes each star's colour index into the player's record (+10): 0 yours making money; 2 yours
+// losing it, its gravity at most 2.56 times your home's either way, else 4; 6 explored, nobody's; 7 another player's, or a battle seen there; 8
+// unexplored (a fleet of yours on its way too). SetupMiscStructures @180960 (4.0.5's @1a0cba) sets the table they index, 16-bit RGB; 4.0.5's 5 is
+// black where 3.0.1's is 0x500 grey (no star uses 5)
+const DOTRGB301 = [[0x1f21, 0xb793, 0x1431], [0xdd6b, 0x08c2, 0x06a2], [0x7ffe, 0, 0], [0x7fff, 0x8000, 0x7fff], [0, 0, 0xd400], [0x500, 0x500, 0x500], [0x46e3, 0, 0xa53e], [0xffff, 0xffff, 0xffff], [0, 0x64af, 0x11b0], [0, 0, 0]];
+function dotIdx301(g, ME, s) {
+  const p = g.players[ME], k = H().know(g, p, s.id);
+  if (s.owner === ME) {
+    if (H().planetIncome(g, p, s) >= 0) return 0;
+    const r = Math.max(s.g, p.homeG) / Math.max(0.01, Math.min(s.g, p.homeG));
+    return r <= 2.56 ? 2 : 4;
+  }
+  if (!k.explored) return k.battleOnly ? 7 : 8;
+  return k.owner >= 0 && k.owner !== ME ? 7 : 6;
+}
 function drawStar301(cx, i) {
   const a = A(), g = i.G, s = i.s, col = COL301(), ME = i.ME, IMG = i.IMG;
   if (in2000(g)) { if (s.owner !== ME || s.id !== g.players[ME].homeStar) return 'all'; i = Object.assign({}, i, { x: a.map().w / 2, y: a.map().h / 2 }); }
@@ -5371,6 +5387,10 @@ function drawStar301(cx, i) {
   let r; // the icon's square
   if (u >= 17) r = [h - 7 * z, v - 7 * z, h + 25 * z, v + 25 * z]; else if (u < 7) r = [h, v, h + u, v + u]; else r = [h - 1, v - 1, h + 15, v + 15];
   const big = u >= 17, small = u > 6 && u < 17;
+  // a star gone supernova (galaxy +0x5c, 4.0.5's +0x72: 10-110 while it turns red, then the year less 10 from the update after it blows) is not
+  // drawn once that is 111 or more: in colour a black oval on its square (DrawOneColorStarSubProc @1531a4, @112206), in black and white nothing
+  // (DrawOneBWStarSubProc @1539b0); no icon, no name. (rules-301/405 keep 110-200 while red, then the new year: gone from the turn after it blows)
+  if (s.nova >= 210 && s.nova < g.year) { if (col) { cx.fillStyle = '#000'; cx.beginPath(); cx.ellipse((r[0] + r[2]) / 2, (r[1] + r[3]) / 2, (r[2] - r[0]) / 2, (r[3] - r[1]) / 2, 0, 0, Math.PI * 2); cx.fill(); } return 'all'; }
   const ally = s.owner >= 0 && s.owner !== ME && H().isAllied(g, ME, s.owner) && H().know(g, g.players[ME], s.id).explored;
   // the halos
   if (big || small) {
@@ -5380,7 +5400,10 @@ function drawStar301(cx, i) {
     if (!col && ally) { cx.fillStyle = '#fff'; cx.beginPath(); const l = r[0] + 2, rr = r[2] - 2, t = r[1] - Math.trunc(u / 3), b = r[1] + Math.trunc(u / 6); cx.ellipse((l + rr) / 2, (t + b) / 2, (rr - l) / 2, (b - t) / 2, 0, 0, Math.PI * 2); cx.fill(); }
   }
   // the star
-  if (u < 7) { cx.fillStyle = '#fff'; cx.beginPath(); cx.ellipse((r[0] + r[2]) / 2, (r[1] + r[3]) / 2, u / 2, u / 2, 0, 0, Math.PI * 2); cx.fill(); }
+  // (at zoom 6 in colour the dot is PaintOval in qd.gray, white over the star's colour from the table above: DrawOneColorStarSubProc's RGBForeColor
+  // white, RGBBackColor DOTRGB301[+10]; the 8-bit screen's nearest colour, css8. In black and white, white)
+  if (u < 7 && col && u === 6) { const c8 = css8(DOTRGB301[dotIdx301(g, ME, s)]), p = document.createElement('canvas'); p.width = p.height = 2; const q = p.getContext('2d'); q.fillStyle = c8; q.fillRect(0, 0, 2, 2); q.fillStyle = '#fff'; q.fillRect(0, 0, 1, 1); q.fillRect(1, 1, 1, 1); cx.fillStyle = cx.createPattern(p, 'repeat'); cx.beginPath(); cx.ellipse((r[0] + r[2]) / 2, (r[1] + r[3]) / 2, u / 2, u / 2, 0, 0, Math.PI * 2); cx.fill(); }
+  else if (u < 7) { cx.fillStyle = '#fff'; cx.beginPath(); cx.ellipse((r[0] + r[2]) / 2, (r[1] + r[3]) / 2, u / 2, u / 2, 0, 0, Math.PI * 2); cx.fill(); }
   else { const base = i.look && i.look.base, im = base && (small ? IMG[base.replace(/:i(\d+)$/, ':s$1')] : IMG[base]); if (im && im.width) cx.drawImage(im, r[0], r[1], r[2] - r[0], r[3] - r[1]); }
   if (s.owner === ME && s.abandon301) { cx.fillStyle = orPat(cx, GRAY, '#000'); cx.fillRect(r[0] - u / 2, r[1] - u / 2, r[2] - r[0] + u, r[3] - r[1] + u); }
   if (u < 7 && i.sel) { cx.strokeStyle = '#fff'; cx.lineWidth = 1; cx.strokeRect(r[0] - 2 + 0.5, r[1] - 2 + 0.5, r[2] - r[0] + 3, r[3] - r[1] + 3); }
