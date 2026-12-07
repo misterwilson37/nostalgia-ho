@@ -114,7 +114,11 @@ html.mac301 .tcard .tskin:not([hidden]) { display: block; margin-top: 12px; }
 .cl20 .c20.off { opacity: .45; }
 .cl20 .n20 { font-size: 9px; letter-spacing: -.2px; }
 .cg20 .dl20 { margin: 0 auto; }
-.cg20more { margin-top: 8px; }
+/* Create New Galaxy alone (cgDress: File > New Game…): the window is the dialog box, as wide as DITL 6080 */
+.win.ngwin.cgsolo { width: max-content; max-width: none; }
+.win.ngwin.cgsolo form.newgame { display: block; margin: 0; padding: 0; gap: 0; }
+/* (its items a pixel further right than the other dialogs': shots 002 (4.0.5) and 006 (3.0.1) beside the remake, the frames exactly in place) */
+.win.ngwin.cgsolo .cg20 { position: relative; left: 1px; }
 .win.dl20w { max-width: none; width: max-content; }
 .win.dl20w .wbody { max-width: none; overflow: visible; }
 

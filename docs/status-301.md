@@ -49,8 +49,10 @@ SheepShaver held two planets by 2200); Quick Help 3010 (no caller found in the c
 14. Dragging the drag bar to resize the panes (`ClickInDragBar` @150de2): not built.
 
 **(e) Not built by choice** (no change unless Jake asks): the System 7 file boxes, Personalize, Please Identify Yourself and the new
-player box (the remake sets players at New Game), Balloon Help and the Application menu, printing, network and file alerts, the
-save question (the remake saves by itself); the bubble's Review button is hidden (battles open from the Report Window).
+player box (the remake sets players at New Game: the Ho! menu's "New game options…"), Balloon Help and the Application menu (their
+icons are drawn, 7 Dec, from shot 012; the menus don't open), printing, network and file alerts, the save question (the remake saves by
+itself; File > Save keeps a copy to come back to, 7 Dec: `saveCopy`); the bubble's Review button is hidden (battles open from the Report
+Window).
 
 ## Next (keep this list current)
 
@@ -166,7 +168,7 @@ another version.
 | Startup window, B&W and colour | 003, 009 | DLOG 1200, 1201 | same | close: PICT 1003 (colour 1002, the colour skin's p1003) over Open Game and New Game, framed as the 2.0.1 skins' (the same DLOG); the licensee's plate (PICT 4010, drawn by `GetLicensePict`) is not drawn |
 | Name the new galaxy (System 7's file box) | 004, 164 | system | n/a | **not built** (23 Nov): the remake names the galaxy in New Game and saves by itself; a System 7 Standard File box (the folder pop-up, the list, Eject, Desktop, New folder, the name field, Save) would go in every Mac 2.0.1-4.0.5 skin |
 | Open a game (System 7's file box) | 010 | system | n/a | **not built**: as above (Open lists the remake's saves in its own window) |
-| Create New Galaxy | 005, 006, 165 | DLOG 6080 | differs | **done** (`createGalaxy301`): DITL 6080's rectangles; the four lists with Cluster and Diabolical, the computers' number and slider, Years Per Turn… and its years, Alliances, Cancel, Create; the remake's own choices under "More…" |
+| Create New Galaxy | 005, 006, 165 | DLOG 6080 | differs | **done** (`createGalaxy301`): DITL 6080's rectangles; the four lists with Cluster and Diabolical, the computers' number and slider, Years Per Turn… and its years, Alliances, Cancel, Create. File > New… shows it alone (7 Dec, `cgDress`): the program's dialog frame, placed as shots 005, 006 and 165 show it (frame at (84, 56), `place405`'s rule: DLOG 6080 has no position word), frame and items on shot 006's pixels; the remake's own choices in the Ho! menu's "New game options…" |
 | Please Identify Yourself | 007, 011 | DLOG 4000 | same | not built, as in the 2.0.1 skins (a game file shared between machines; the remake's players are set at New Game) |
 | New player: name, skill, sex | 008 | DLOG 4010 | differs | not built (as 4000): the skill is New Game's, the sex the Preferences' |
 | Play alone or wait for more humans | 015, 166 | ALRT 3230 | same window, items differ | **done** (`playAlone301`): asked at the year-2000 End Turn with one human until Continue (`EndTurnMenuCall` @120da4, the header's +6 byte); Wait leaves the turn unended, as `CheckTurnDone` does. ALRT 3070 (two humans or more) is not shown: the hot seat hands over instead |

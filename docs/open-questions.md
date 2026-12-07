@@ -87,7 +87,7 @@ once queued here is built (the last piece, 4.0.5's Mac floating windows, in Octo
 
 - **The System 7 file boxes (Mac 2.0.1 to 4.0.5).** After New Game the programs ask "File name of new galaxy:" in the standard
   Save box, and Open uses the standard Open box (Jake's 3.0.1 shots 004, 010, 164). The remake names the galaxy in New Game and
-  saves by itself, in every Mac skin. Building them (the folder pop-up, the list, Eject, Desktop, New folder, the name, Save / Open)
+  saves by itself, in every Mac skin (File > Save keeps a copy that Open lists, 7 Dec: Jake, "why not allow people to save on the fly?"). Building them (the folder pop-up, the list, Eject, Desktop, New folder, the name, Save / Open)
   would add a step to starting a game, as the Amiga's file requester does: Jake's decision (asked 23 Nov 2026).
 
 (The remake's own work, such as the translations, is in `docs/roadmap.md`.)

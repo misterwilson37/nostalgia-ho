@@ -184,6 +184,8 @@ function menuLayout301() {
   const early = () => g().year <= 2000;
   const humans = () => g().players.filter(p => p.human).length;
   const gone = () => true;
+  // (Save: a copy of the game kept beside the saved games, which Open… lists: saveCopy; the game in play saves itself at every change)
+  const noSave = () => noGame() || !!(G() && G().online);
   const S = (i) => (STR301(1010)[i - 1] || '');
   const fleetHere = () => { const s = selStar(), f = selFleet(); return s && f && f.star === s.id ? f : null; };
   const abandonMarked = () => { const t = H().rules(g()).evacuateToggle, s = selStar(); return !!(s && (t ? t.marked(g(), s.id) : V3 && s.abandon301)); }; // (3.0.1: SetMenuItems @f47e0, STR# 1010.15 while the colony's +0xf is set; 4.0.5 the same: SheepShaver, 6 Dec, 405c-menu-dont)
@@ -192,7 +194,7 @@ function menuLayout301() {
     File: [
       it('New…', () => A().newGameDialog(), { key: 'N' }),
       it('Open…', () => A().openSavedGames(), { key: 'O' }),
-      it('Save', () => {}, { ghost: gone, key: 'S' }),
+      it('Save', () => A().saveCopy(), { ghost: noSave, key: 'S' }),
       it('Revert To Saved…', () => {}, { ghost: gone }),
       it('Close…', cmd(/^quit to title/i), { ghost: noGame, key: 'W' }),
       '-',
@@ -250,8 +252,8 @@ function menuLayout301() {
   return V4 ? menuLayout405(M, { pick: (L, name) => L.find(x => x !== '-' && x[0] === name), cmd, out, gone }) : M;
 }
 // Mac 4.0.5's menus (MENU 129-134 of its resource fork, HOLANG.mac405En.MENU; Jake's shots 011-013, 022-024, 166, 251): 3.0.1's commands
-// in 4.0.5's words and order. File: New Game, Open Game, Begin Game (network: dimmed), Close Game, Save Game (the remake saves by itself:
-// dimmed), End Turn, End Turn and Switch Players, Page Setup, Print, Quit. Options: Auto Play, Sound, Master Point List, Hall of Fame, Hall
+// in 4.0.5's words and order. File: New Game, Open Game, Begin Game (network: dimmed), Close Game, Save Game (a copy beside the saved
+// games, saveCopy: the game in play saves itself), End Turn, End Turn and Switch Players, Page Setup, Print, Quit. Options: Auto Play, Sound, Master Point List, Hall of Fame, Hall
 // of Shame, Preferences. Galaxy: Compare Players (Y), Graph History (H), Statistics, List All Explored Stars, Dip Into Savings, Abandon Planet, Alliances, Give Money/Metal, Surrender To, Send Message,
 // Armageddon (no Fix Spending); Statistics from the rules' counters (p.st405). Window: Tech Spending, Report, Chat (network: dimmed), Zoom In, Zoom Out, Hide Information, Clean Up Windows.
 function menuLayout405(M, o) {
@@ -260,7 +262,7 @@ function menuLayout405(M, o) {
   return {
     File: [
       named(p('File', 'New…'), 'New Game…'), named(p('File', 'Open…'), 'Open Game…'), it('Begin Game', () => {}, { ghost: o.gone, key: 'B' }), '-',
-      named(p('File', 'Close…'), 'Close Game'), it('Save Game', () => {}, { ghost: o.gone, key: 'S' }), '-',
+      named(p('File', 'Close…'), 'Close Game'), named(p('File', 'Save'), 'Save Game'), '-',
       p('File', 'End Turn'), named(p('File', 'End Turn & Switch Players'), 'End Turn and Switch Players'), '-',
       p('File', 'Page Setup…'), p('File', 'Print…'), '-', p('File', 'Quit')],
     Edit: M.Edit,
@@ -306,8 +308,8 @@ function menuLayout12() {
     File: [
       it('New…', () => A().newGameDialog(), { key: 'N' }),
       it('Open…', () => A().openSavedGames(), { key: 'O' }),
-      // (Save and Revert: dimmed unless the game has changed since it was saved; the remake saves every change at once)
-      it('Save…', () => {}, { ghost: () => true, key: 'S' }),
+      // (Save: a copy of the game beside the saved games, which Open… lists, saveCopy; Revert: dimmed, the game in play saves every change)
+      it('Save…', () => A().saveCopy(), { ghost: () => noGame() || !!(G() && G().online), key: 'S' }),
       it('Revert To Saved…', () => {}, { ghost: () => true }),
       it('Close…', run('Quit to title'), { ghost: noGame, key: 'W' }),
       '-',
@@ -1532,7 +1534,7 @@ const dlog20 = (w, h, ...items) => A().el('div', { class: 'dl20', style: `positi
 // Create New Galaxy, which sit over the remake's form). The dialog's margins (up to 7 on each side, panel.css) are counted in.
 const fit20 = (holder, box) => {
   const host = holder.parentElement; if (!host || typeof ResizeObserver === 'undefined') return;
-  const go = () => { const w = host.clientWidth, need = (parseFloat(box.style.width) || box.offsetWidth) + 14; holder.style.zoom = w && need > w ? String(Math.max(0.5, Math.floor(w / need * 1000) / 1000)) : ''; };
+  const go = () => { if (holder.closest('.cgsolo')) { holder.style.zoom = ''; return; } const w = host.clientWidth, need = (parseFloat(box.style.width) || box.offsetWidth) + 14; holder.style.zoom = w && need > w ? String(Math.max(0.5, Math.floor(w / need * 1000) / 1000)) : ''; };
   new ResizeObserver(go).observe(host); go();
 };
 const txt20 = (t, r) => raw('span', t, { class: 'dt20', style: at20(r) });
@@ -1643,10 +1645,27 @@ function chat20() {
   return true;
 }
 
+// File > New Game… shows Create New Galaxy alone, as the program's own dialog box (dl20w: no title bar, its version's frame), with nothing
+// round it (Jake, 7 Dec 2026: what is not the original's goes under modern conveniences). The remake's New Game window round it (its title
+// bar, the version / edition / language row, its own Create) and its choices (names, hat, players taking turns, skill, the patch, modern
+// conveniences, sounds) open from the Ho! menu's "New game options…", the remake's own (NG_FULL). on(): the form's ruleset is this dialog's.
+let NG_FULL = false;
+function cgDress(f, holder, box, on) {
+  const win = f.closest('.win'), full = NG_FULL; NG_FULL = false;
+  const rest = [...f.childNodes].filter(n => n !== holder);
+  const dress = () => { const mine = on(), solo = mine && !full; box.style.display = mine ? '' : 'none';
+    if (win) { win.classList.toggle('dl20w', solo); win.classList.toggle('cgsolo', solo); }
+    for (const n of rest) if (n.style) n.style.display = solo ? 'none' : '';
+    // (placed as System 7 puts 4.0.5's dialogs, place405: 3.0.1's DLOG 6080 has no position word, but its shots 005, 006 and 165 all show
+    // the box there, its frame at (84, 56))
+    if (solo && win && V3) requestAnimationFrame(() => place405(win)); };
+  const rs = f.querySelector('[name="rules"]'); if (rs) rs.addEventListener('change', dress); dress();
+}
+
 // DLOG 6080 "Create New Galaxy" (CreateGalaxyDlg @e03dc, InitCreateGalaxyLists @e06e8, DITL 6080, 460 x 273): four lists of one row of 45 x 45 picture cells (the ICN# 3020-3024 shapes, 3050-3051
 // densities, 3030-3032 computer intelligence, 3040-3044 sizes: each cell's name is its icon's resource name), the number of computers on a slider from 0 to 19 with its number at (234, 13),
 // Create (225, 351) and Cancel (225, 273). It sits over the New Game window's own fields, which it sets (the form stays the model; the version, language, skin, names and
-// skill, which the original asked in its Identify and Join dialogs, are under "More…": the remake's own).
+// skill, which the original asked in its Identify and Join dialogs, open from the Ho! menu's "New game options…": the remake's own, cgDress).
 function createGalaxy20(f, ctx) {
   const a = A(), el = a.el, win = f.closest('.win'); if (!win) return;
   const field = (n) => f.querySelector(`[name="${n}"]`), fire = (n) => n.dispatchEvent(new Event('change', { bubbles: true }));
@@ -1668,24 +1687,19 @@ function createGalaxy20(f, ctx) {
   const sl = el('input', { type: 'range', min: 0, max: 19, value: comp && /^\d+$/.test(comp.value) ? comp.value : 4, style: at20([234, 39, 250, 169]), 'aria-label': 'Number of Computer Players',
     oninput: (e) => { if (comp) { comp.value = e.target.value; fire(comp); } num.textContent = e.target.value; } });
   if (comp && !/^\d+$/.test(comp.value)) num.textContent = comp.value;
-  let opened = false;
-  const moreBtn = el('button', { type: 'button', class: 'ok20', style: 'position:absolute;left:13px;top:254px;min-width:0;padding:0 6px;height:20px', onclick: () => { opened = !opened; dress(); } }, raw('span', 'More… (the remake’s own)'));
   const box = dlog20(460, 273, txt20('Create New Galaxy', [0, 143, 19, 284]), ...parts, txt20('Number of Computer Players:', [208, 13, 228, 216]), num, sl,
     el('button', { type: 'button', class: 'ok20 def20', style: at20([225, 351, 245, 409]) + ';min-width:0;padding:0', onclick: () => f.requestSubmit() }, raw('span', 'Create')),
-    el('button', { type: 'button', class: 'ok20', style: at20([225, 273, 245, 331]) + ';min-width:0;padding:0', onclick: () => a.closeModal() }, raw('span', 'Cancel')), moreBtn);
+    el('button', { type: 'button', class: 'ok20', style: at20([225, 273, 245, 331]) + ';min-width:0;padding:0', onclick: () => a.closeModal() }, raw('span', 'Cancel')));
   const holder = el('div', { class: 'cg20' }, box);
-  const rest = [...f.childNodes]; f.prepend(holder); fit20(holder, box);
-  // (the version, language and skin choices stay where they are: they are the remake's own and the skin's rules checks use them)
-  const keep = (n) => n.classList && (n.classList.contains('picks') || n.classList.contains('langnote') || n.classList.contains('btns'));
-  const rs = field('rules'), dress = () => { const on = !rs || rs.value === 'mac20'; box.style.display = on ? '' : 'none'; moreBtn.style.display = on ? '' : 'none'; for (const n of rest) if (n.style && !keep(n)) n.style.display = on && !opened ? 'none' : ''; };
-  if (rs) rs.addEventListener('change', dress); dress();
+  f.prepend(holder); fit20(holder, box);
+  cgDress(f, holder, box, () => { const rs = field('rules'); return !rs || rs.value === 'mac20'; });
 }
 
 // 3.0.1's Create New Galaxy (doCreateGalaxyDlg @f0550; DLOG 6080, 456 x 263, DITL 6080 read in the private repo's resource fork): the
 // four lists at their user items (Style 3020-3025 with Cluster, Density 3050-3051, Intelligence 3030-3033 with Diabolical, Size 3040-3044;
 // LDEF 1001's 45 x 45 cells, as 2.0.1's), "Number of Computer Players:" with its number (200, 10) and slider (CNTL 6080 at 200, 36),
 // "Years Per Turn…" (188, 220) and the years (190, 348), "Alliances" (230, 10), Cancel (228, 301) and Create (228, 379), the default ring
-// (user item 3). Jake's captures 005, 006, 165. The remake's own choices (version, skin, language, the rest) under "More…", as 2.0.1's.
+// (user item 3). Jake's captures 005, 006, 165. The remake's own choices (version, skin, language, the rest) in the Ho! menu's "New game options…" (cgDress).
 function createGalaxy301(f) {
   const a = A(), el = a.el, win = f.closest('.win'); if (!win) return;
   const field = (n) => f.querySelector(`[name="${n}"]`), fire = (n) => n.dispatchEvent(new Event('change', { bubbles: true }));
@@ -1709,19 +1723,14 @@ function createGalaxy301(f) {
     oninput: (e) => { if (comp) { comp.value = e.target.value; fire(comp); } num.textContent = e.target.value; } });
   const yrs = raw('span', years ? years.value : '10', { class: 'dt20', style: at20([190, 348, 206, 380]) });
   const cb = el('input', { type: 'checkbox', checked: !all || all.checked ? 'checked' : false, onchange: (e) => { if (all) { all.checked = e.target.checked; fire(all); } } });
-  let opened = false;
-  const moreBtn = el('button', { type: 'button', class: 'ok20', style: 'position:absolute;left:10px;top:268px;min-width:0;padding:0 6px;height:20px', onclick: () => { opened = !opened; dress(); } }, raw('span', 'More… (the remake’s own)'));
   const box = dlog20(456, 263, txt20('Create New Galaxy', [0, 143, 19, 284]), ...parts, txt20('Number of Computer Players:', [180, 10, 198, 211]), num, sl,
     ok20('Years Per Turn…', [188, 220, 208, 343], () => yearsPerTurn301(years, (v) => { yrs.textContent = v; })), yrs,
     el('label', { style: at20([230, 10, 248, 116]) + ';display:flex;align-items:center;gap:4px' }, cb, raw('span', 'Alliances')),
     el('button', { type: 'button', class: 'ok20 def20', style: at20([228, 379, 248, 437]) + ';min-width:0;padding:0', onclick: () => f.requestSubmit() }, raw('span', 'Create')),
-    el('button', { type: 'button', class: 'ok20', style: at20([228, 301, 248, 359]) + ';min-width:0;padding:0', onclick: () => a.closeModal() }, raw('span', 'Cancel')), moreBtn);
-  box.style.marginBottom = '30px';
+    el('button', { type: 'button', class: 'ok20', style: at20([228, 301, 248, 359]) + ';min-width:0;padding:0', onclick: () => a.closeModal() }, raw('span', 'Cancel')));
   const holder = el('div', { class: 'cg20' }, box);
-  const rest = [...f.childNodes]; f.prepend(holder); fit20(holder, box);
-  const keep = (n) => n.classList && (n.classList.contains('picks') || n.classList.contains('langnote') || n.classList.contains('btns'));
-  const rs = field('rules'), dress = () => { const on = !rs || /^301/.test(rs.value); box.style.display = on ? '' : 'none'; moreBtn.style.display = on ? '' : 'none'; for (const n of rest) if (n.style && !keep(n)) n.style.display = on && !opened ? 'none' : ''; };
-  if (rs) rs.addEventListener('change', dress); dress();
+  f.prepend(holder); fit20(holder, box);
+  cgDress(f, holder, box, () => { const rs = field('rules'); return !rs || /^301/.test(rs.value); });
 }
 // 4.0.5's Create New Galaxy (doCreateGalaxyDlg @10f5e; DLOG / DITL 6080, 437 x 305, Jake's captures 002, 003, 188): the four lists at their
 // user items (Density 3050-3051 at (8, 40), Style 3020-3025 with Cluster at (160, 40), Intelligence 3030-3033 with Diabolical at (8, 116), Size
@@ -1731,7 +1740,7 @@ function createGalaxy301(f) {
 // No Time Limit / Fast (30/120) / Medium (60/180) / Slow (90/180), MENU 6060 10 / 20 / 30 / 50), "Base Difficulty Rating:" and its number
 // (AdjustDifficulty: the remake's 405 rating, which leaves the skill out: shot 002's Dumb, 3 computers, gives its 49), Cancel and Create.
 // Create goes on as the program does: Please Identify Yourself (4000), then the Join window (4010), and the game. The remake's own choices
-// (version, skin, language, the rest) under "More…", as 3.0.1's.
+// (version, skin, language, the rest) in the Ho! menu's "New game options…" (cgDress), as 3.0.1's.
 function createGalaxy405(f) {
   const a = A(), el = a.el, win = f.closest('.win'); if (!win) return;
   const field = (n) => f.querySelector(`[name="${n}"]`), fire = (n) => n.dispatchEvent(new Event('change', { bubbles: true }));
@@ -1761,8 +1770,6 @@ function createGalaxy405(f) {
     return [txt20(title, [r[0] + 1, r[1], r[2], r[1] + 106]), sel]; };
   const rating = f.querySelector('.rating b'), diff = raw('span', rating ? rating.textContent : '', { class: 'dt20', style: at20([276, 160, 292, 188]) });
   if (rating) new MutationObserver(() => { diff.textContent = rating.textContent; }).observe(rating, { childList: true, characterData: true, subtree: true });
-  let opened = false;
-  const moreBtn = el('button', { type: 'button', class: 'ok20', style: 'position:absolute;left:8px;top:312px;min-width:0;padding:0 6px;height:20px', onclick: () => { opened = !opened; dress(); } }, raw('span', 'More… (the remake’s own)'));
   const box = dlog20(437, 305, txt20('Create New Galaxy', [0, 160, 16, 300]), txt20('Galaxy Style:', [20, 160, 38, 252]), txt20('Galaxy Density:', [20, 8, 38, 117]),
     txt20('Computer Intelligence:', [96, 8, 114, 188]), txt20('Galaxy Size:', [96, 204, 113, 326]), ...parts,
     txt20('Number of Computer Players:', [172, 8, 188, 209]), num, sb.cv,
@@ -1771,13 +1778,10 @@ function createGalaxy405(f) {
     ...pop('w_years', [220, 172, 240, 328], 'Years Per Turn:', ['10', '20', '30', '50']),
     txt20('Base Difficulty Rating:', [276, 8, 292, 158]), diff,
     el('button', { type: 'button', class: 'ok20 def20', style: at20([272, 366, 292, 424]) + ';min-width:0;padding:0', onclick: () => identify405(f) }, raw('span', 'Create')),
-    ok20('Cancel', [272, 288, 292, 346], () => a.closeModal()), moreBtn);
-  box.style.marginBottom = '30px';
+    ok20('Cancel', [272, 288, 292, 346], () => a.closeModal()));
   const holder = el('div', { class: 'cg20' }, box);
-  const rest = [...f.childNodes]; f.prepend(holder); fit20(holder, box);
-  const keep = (n) => n.classList && (n.classList.contains('picks') || n.classList.contains('langnote') || n.classList.contains('btns'));
-  const rs = field('rules'), dress = () => { const on = !rs || rs.value === '405' || rs.value === 'mac405'; box.style.display = on ? '' : 'none'; moreBtn.style.display = on ? '' : 'none'; for (const n of rest) if (n.style && !keep(n)) n.style.display = on && !opened ? 'none' : ''; };
-  if (rs) rs.addEventListener('change', dress); dress();
+  f.prepend(holder); fit20(holder, box);
+  cgDress(f, holder, box, () => { const rs = field('rules'); return !rs || rs.value === '405' || rs.value === 'mac405'; });
   sb.draw();
 }
 // a 4.0.5 dialog over the New Game window (itself a modal): a layer of its own, placed as the program's (place405); close() takes it away
@@ -4529,7 +4533,7 @@ function frame75() {
   // isn't left under the windows there: real-play's 4k select-colony failures, 19-20 Nov)
   if (TB75.on !== on) { TB75.on = on; requestAnimationFrame(() => { const a = A(); if (a && a.G) { a.UI.fitted = false; a.resize(); a.renderPanel(); } }); }
   const main = document.getElementById('main'); let mw = document.getElementById('mapwin301');
-  if (!on) { if (mw) mw.remove(); for (const id of ['clock405', 'mbclock75', 'mbapp75']) { const e = document.getElementById(id); if (e) e.remove(); } return; }
+  if (!on) { if (mw) mw.remove(); for (const id of ['clock405', 'mbclock75', 'mbhelp75', 'mbapp75']) { const e = document.getElementById(id); if (e) e.remove(); } return; }
   if (!mw) { mw = A().el('div', { id: 'mapwin301', 'aria-hidden': 'true' }, A().el('canvas', { class: 'tb75' })); main.prepend(mw); }
   const t = document.getElementById('title');
   if (t && !TB75.obs) { TB75.obs = new MutationObserver(() => frame75()); TB75.obs.observe(t, { childList: true, characterData: true, subtree: true }); }
@@ -4556,17 +4560,26 @@ function watchInact75() {
   INACT75.obs = new MutationObserver(check); INACT75.obs.observe(document.body, { childList: true }); check();
 }
 // The menu bar's right end under System 7.5 (Jake's shots, 4.0.5's 008 and 3.0.1's 012): the Date & Time control panel's clock, the day and
-// the time to the second ("Sun 7:25:45 PM"), Chicago 12 in (102, 51, 204), ending at 569; then the Help menu's icon (Apple's, not drawn
-// here) and the application menu's icon at 611: the program's icl8 200 shrunk to 16 x 16 (assets/skins/mac4c/sprites/app16.png; colour
-// 4.0.5 only). The time is this computer's.
+// the time to the second ("Sun 7:25:45 PM"), Chicago 12 in (102, 51, 204), ending at 569; then the Help menu's icon (Apple's balloon, `mbhelp75`, colour only: no B&W capture)
+// and the application menu's icon, 16 x 16 at (608, 1) in 4.0.5 and (608, 2) in 3.0.1: the program's own (not the Color Picts file's) ics8
+// 200 in 3.0.1, icl8 200 made small by System 7.5's rule in 4.0.5 (tools/extract/shrink_icon.py; both the shots' pixels exactly; app16.png
+// in mac3c and mac4c). Colour only (no black-and-white capture). The time is this computer's.
 function menuClock75() {
   const mb = document.getElementById('menubar'); if (!mb) return;
   let ck = document.getElementById('mbclock75');
   if (!ck) {
     mb.style.position = 'relative';
-    ck = A().el('span', { id: 'mbclock75', 'aria-hidden': 'true', style: `position:absolute;right:70px;top:0;height:20px;line-height:20px;white-space:nowrap;pointer-events:none;color:${COLOUR3 ? '#6633cc' : '#000'};font:15px/20px 'Mac Chicago 12', Chicago, Charcoal, Geneva, sans-serif` });
+    ck = A().el('span', { id: 'mbclock75', 'aria-hidden': 'true', style: `position:absolute;right:70px;top:1px;height:20px;line-height:20px;white-space:nowrap;pointer-events:none;color:${COLOUR3 ? '#6633cc' : '#000'};font:15px/20px 'Mac Chicago 12', Chicago, Charcoal, Geneva, sans-serif` });
     mb.append(ck);
-    if (V4 && COLOUR3) mb.append(A().el('img', { id: 'mbapp75', src: 'assets/skins/mac4c/sprites/app16.png', alt: '', style: 'position:absolute;left:auto;right:17px;top:2px;width:16px;height:16px;image-rendering:pixelated;pointer-events:none' }));
+    if (COLOUR3) { // the Help menu's balloon, 15 x 15 at (579, 2) in 4.0.5's s7-67 and (580, 2) in 3.0.1's shot 012, the same pixels
+      const P = { '.': '#fff', 0: '#aaa', 1: '#bbb', 2: '#ccc', 3: '#eee', 4: '#555', 5: '#333', 6: '#000', 7: '#ff0', 8: '#ddd', 9: '#111', A: '#222', B: '#777', C: '#888', D: '#444' };
+      const R = ['..00000000000..', '.1231456541320.', '023160716661324', '08796A..9666784', '087B6C.75666784', '087.8..86661784', '0877..1C6A27784', '08377.C6B177384',
+        '008377CD1773814', '0018372C8738104', 'C00184D6D4810C4', 'CC0012838210CC4', 'CBCC04D6D40CCB4', '.BBCC0A6A0CCB4.', '..44444444444..'];
+      const cv = A().el('canvas', { id: 'mbhelp75', width: 15, height: 15, style: `position:absolute;left:auto;right:${V4 ? 46 : 45}px;top:2px;width:15px;height:15px;image-rendering:pixelated;pointer-events:none` });
+      const x = cv.getContext('2d'); R.forEach((r, y) => [...r].forEach((c, i) => { x.fillStyle = P[c]; x.fillRect(i, y, 1, 1); }));
+      mb.append(cv);
+    }
+    if (COLOUR3) mb.append(A().el('img', { id: 'mbapp75', src: `assets/skins/${V4 ? 'mac4c' : 'mac3c'}/sprites/app16.png`, alt: '', style: `position:absolute;left:auto;right:16px;top:${V4 ? 1 : 2}px;width:16px;height:16px;image-rendering:pixelated;pointer-events:none` }));
     const D = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
     const tick = () => { const c = document.getElementById('mbclock75'); if (!c) return; const d = new Date(), h = d.getHours() % 12 || 12;
       c.textContent = `${D[d.getDay()]} ${h}:${String(d.getMinutes()).padStart(2, '0')}:${String(d.getSeconds()).padStart(2, '0')} ${d.getHours() < 12 ? 'AM' : 'PM'}`; setTimeout(tick, 1000 - d.getMilliseconds()); };
@@ -5382,6 +5395,8 @@ function menus12(M, ho) {
   // (View's sound and music, Help's How to play and the manual stay reachable)
   // (3.0.1's About box: DLOG 1100 / 1101, PICT 1000 / 1001, which the skins have as p1001)
   ho.unshift([V4 ? 'About Spaceward Ho! 4.0…' : V3 ? 'About Spaceward Ho! 3.0…' : V2 ? 'About Spaceward Ho! 2.0…' : 'About Spaceward Ho! 1.2…', aboutBox], ['-']);
+  // (the remake's New Game window with all its choices: File's New Game… is the program's Create New Galaxy alone, cgDress)
+  if (V2 || V3) ho.splice(2, 0, ['New game options…', () => { NG_FULL = true; A().newGameDialog(); }], ['-']);
   // (each command is the remake's own: a window it opens is tagged at once, which is what keeps 1.2's own windows out of the remake's look;
   // the Ho! menu's own items too: Skin and OS look, Sounds, Language, Temperatures)
   const tagged = (x) => { const f = x[1], y = x.slice(); y[1] = (...a) => { const r = f(...a); tagRemakeWindows(); return r; }; return y; };

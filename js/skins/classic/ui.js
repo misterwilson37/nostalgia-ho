@@ -5887,6 +5887,15 @@ function saveSlot() {
   L.unshift({ id: G.gameId, galaxy: (G.opts && G.opts.galaxy) || 'Milky Way', player: p ? p.name : '', year: G.year, over: !!G.over, when: Date.now(), data: HO.save(G) });
   try { localStorage.setItem(gamesKey(G.rules), JSON.stringify(L)); } catch (e) { toast('There’s no room left in this browser for another saved game. Delete one in Saved Games.'); }
 }
+// a copy of the game as it stands, kept beside the saved games of its ruleset (Open… lists it; Download there makes a file of it): the Mac
+// versions' File > Save, which wrote a game file. The game in play still saves itself at every change; this is a copy to come back to.
+function saveCopy() {
+  if (!G || G.online) return;
+  const L = savedGames(G.rules), p = G.players[ME] || G.players[0], galaxy = (G.opts && G.opts.galaxy) || 'Milky Way';
+  L.unshift({ id: Date.now(), galaxy, player: p ? p.name : '', year: G.year, over: !!G.over, when: Date.now(), data: HO.save(G) });
+  try { localStorage.setItem(gamesKey(G.rules), JSON.stringify(L)); toast(`Saved a copy of the game in ${galaxy} (${G.year}).`); }
+  catch (e) { toast('There’s no room left in this browser for another saved game. Delete one in Saved Games.'); }
+}
 function screen(title, body, opts) {
   opts = opts || {};
   closeScreen();
@@ -7554,7 +7563,7 @@ window.addEventListener('DOMContentLoaded', () => {
     openBuild, openSplit, openOrganize, organizeStyle, openPlayers, openCompare, openSkills, openScrapTypes, openBattle, lastBattles, battleName, openReports, openAbout, openHelp,
     openRadicalHand, showRank, openWinWindows, openYouWon, openYouLost, // (the originals' own windows, for the tests)
     quitToTitle, evacuateClick, evacuateHere, evacuateLabel, evacuateShown, // (the iOS skin's evacuate button beside the selected colony's bar)
-    newGameDialog, titleScreen, hideTitle, continueChecked, importGame, exportGame, visibleTo, doEndTurn, flipBarScale, marksScrap, scrapWords, toggleScrapFleet,
+    newGameDialog, saveCopy, titleScreen, hideTitle, continueChecked, importGame, exportGame, visibleTo, doEndTurn, flipBarScale, marksScrap, scrapWords, toggleScrapFleet,
     verOpts, modern, wheelRows, wheelList, wheelBox, hotSeat, openGameText, Prefs, savePrefs, switchPlayers, forceEndTurn, openBattleList, openFixSpending, lastBattles, playOneTurn, showMessages,
     // (and the windows tools/ui-lang-audit.js opens in every skin and language)
     openPrefs, openAccount, openHall, hasHall, openMasterList, openRanks, openPoints, awardEditionPoints, recordHall, to405, to505, profile, rankOf, renamePlayer, renameChoice, leftoverGate, autoPlayOwn, openAutoPlayPicker, gameCenterRec, // (profile, rankOf: the rank window a skin draws itself)
