@@ -7,8 +7,10 @@ compared yet" below are the November starting point, kept as history), and Jake'
 1. **The budget heading "0% Linear 100%"** (`h3.dosstrip`, js/skins/dos/style.css): the capture's words are a pixel narrower, its
    ticks 2 rows at x0 + trunc(77k / 10) + 1, the line two rows lower (`docs/brief-dos-pixel-pass.md`, "Known differences"). Still
    the even 7.7 spacing in the code on 7 Dec.
-2. **The dialogs' scale** (`--du`, js/skins/dos/ui.js) goes in quarter steps above 1, which blurs the bitmap faces; the Windows 3.1
-   look keeps half steps for that reason. Jake's call.
+2. ~~**The dialogs' scale**~~ **Done 7 Dec 2026.** In a game the dialogs were already drawn at the screen's own unit (`--du` is
+   `--u`, setUnit's half steps), as the original draws them on the same 640 x 480 screen. Only the windows outside the frame used
+   quarter steps: the DOS and Windows 3.1 start screens and the DOS window the Mac 3.0.1 skins open. They now take the frame's half
+   steps too, so a dialog is never drawn at a different scale from the screen it belongs to.
 3. **The report sounds** were never recorded from the running program (DOSBox-staging can: `emulators/ON-YOUR-MAC.md`).
 4. **End Turn in other languages:** done (`d5000-de/fr/tr/es`).
 Not shown by choice: Revert To Saved (the remake saves as it goes); several humans joining with passwords (the remake's hot seat).

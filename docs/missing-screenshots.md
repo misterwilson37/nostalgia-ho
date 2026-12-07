@@ -32,7 +32,6 @@ the mark out, and move the row to its version's "captured" notes.
 | `palm-armageddon` | Palm OS 5 1.0.4 (palm) | Armageddon (tFRM 3300: the words, the picture 9401 / 9402, On / Off, and its two alerts) | Galaxy menu > Armageddon…, then On and OK | Jake |
 | `palm-about` | Palm OS 5 1.0.4 (palm) | The splash and About (tFRM 1100: Tbmp 1007, the version, the © lines, OK) | Start the program, or Game menu > About Spaceward Ho!… | Jake |
 | `palm-processing-turn` | Palm OS 5 1.0.4 (palm) | The turn's busy box (" Processing Turn…", and " Calculating Turn…" under Auto Play: its place, frame and colours) | Tap E (End Turn) and catch the screen in the 2 seconds it shows; or run Auto Play | Jake |
-| `win31-organize-5-piles` | Windows 3.1 2.0 (dos, Windows look) | Organize Ships with a pile past the first column (read in ORGFLEETSDLGPROC 3 Dec 2026: twelve places, 4 a column, 135 apart) | Ships > Organize Ships... with five or more fleets of one type at a star | Claude  **7 Dec 2026 (audit):** Jake's 28 Nov shots 14-28 (`win20-jake2-vga16-shot0014..0028`) show piles past the first column; compare beside shot 24, then remove this row and the i. |
 
 ## In the original, not built yet
 

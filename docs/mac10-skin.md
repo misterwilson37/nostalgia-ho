@@ -18,12 +18,13 @@ a program of their own.
 The display audit is finished (`node tools/display-audit.js mac10`: 58 of the manual's statements, 0 gaps), and every window has been
 put beside its manual figure (25-26 Nov). No copy of 1.0 survives, so nothing can be checked against a capture. What is still open:
 
-1. **Not built** (section "Not built" below): the Fleet Window (the manual names it and shows nothing), 1.0's battle display and
-   start-up dialog (no figures), **Announce Events' dialogs**, and the windows' free placement.
-2. **Built once, then lost:** the 27 Nov session (branch `claude/eloquent-lamport-gnv32q`, commits b8932e44 and 4ee64574) built
-   Announce Events as 1.0-style alerts, battles as text in the Report Window, You Won / You Lost alerts, and **the 1.0 manual in the
-   Help menu** (`assets/manuals/1.0/`). Neither commit reached `main` before the 3 Dec history squash. Jake to decide: bring them
-   back from the branch, or leave them out (the manual is a bought copy).
+1. **Not built** (section "Not built" below): the Fleet Window (the manual names it and shows nothing), 1.0's start-up dialog
+   (no figure), and the windows' free placement.
+2. ~~**Built once, then lost**~~ **Brought back 7 Dec 2026** (Jake: the manual is his own scan and belongs in 1.0's Help): the 27 Nov
+   session's Announce Events as 1.0-style alerts, You Won / You Lost alerts and the Interest line (b8932e44), and the 1.0 manual
+   as a web page in the Help menu, `assets/manuals/1.0/`, its cover linking the scanned PDF, `assets/manuals/1.0.pdf` (4ee64574).
+   Its battles as text were not taken: `main` had since built its own (the Display audit's row).
+   Small: the 1.0 menu's About item reads "About Spaceward Ho! 1.2…" (it comes from the 1.2 skin); the manual names no About box.
 3. **Optional:** 1.0-style drawings of what later rulesets add (section "Still 1.2's or the remake's"): only if Jake wants them.
 
 ## How it is built
@@ -146,7 +147,7 @@ for the Budget, Tech Spending and Planet Windows and for moving fleets; the rest
 ## Not built
 
 - **The Fleet Window** (named on p. 7, never shown).
-- **1.0's battle display**, alerts and the start-up dialog ("New Game" / resume, p. 6): no figures; they are 1.2's.
+- **The start-up dialog** ("New Game" / resume, p. 6): no figure; it is 1.2's. (Alerts: built from the manual's words, above.)
 - **A window's position**: 1.0's windows floated where the player put them; here they stand in a column beside the map, the Report
   Window under it.
 - **°F with the 1.2 rules**: they show °C (the French edition did); the 1.0 rules show °F.

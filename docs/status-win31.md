@@ -8,9 +8,8 @@ the capture beside it (a few pixels off is fine) and **Evidence** says where eve
 
 The display audit is finished (`node tools/display-audit.js win20`: 750 routines, 0 gaps). In the table below 24 of 27 screens are
 done; Help is a kept difference (WinHelp), copy protection is not built, and the alert without a picture is never called. Open:
-1. **Organize Ships past four piles** still shows the "i" (`win31-organize-5-piles`, js/skins/dos/win31/dialogs.js), but Jake's
-   28 Nov shots 14-28 (`win20-jake2-vga16-shot0014..0028`) show piles in the second column (shot 24: five). Compare the column step
-   (the code's 135, the 28 Nov note's 136) beside shot 24, then take the "i" and its `docs/missing-screenshots.md` row out.
+1. ~~**Organize Ships past four piles**~~ **Done 7 Dec 2026:** the column step is 136, not 135 (FUN_10e8_27b5: the count's text
+   extent, 16, plus 120; shot 24's second-column ships and black box sit exactly 136 to the right), and the "i" is out.
 2. **The Printing box** has never been captured (Print Map and Page Setup were, 28 Nov: "There is no printer available").
 3. **Jake's look at the preview** (Next, item 1).
 Decided (Jake, 3 Dec): after Close the remake goes to the Startup window, not the original's empty main window.
@@ -75,7 +74,7 @@ Everything they settle, each compared beside the remake:
   about 2 pixels between planet and name); dots only at 6.
 - **"Writing New Game File..."** caught in video0001 (Humongous, 19 computers, 60 frames a second): 18 frames, the bar from 41% to 79% of its 311 pixels; the
   remake's window now runs so. video0002 also has End Turn's "Pass 1 for Player n..." and "Writing Game File..." frames.
-- **Organize Ships with up to seven piles** (shots 14-28): four piles a column, 136 apart, column by column, as the remake had them; the counts are the System
+- **Organize Ships with up to seven piles** (shots 14-28): four piles a column, 136 apart, column by column (the remake had 135 until 7 Dec); the counts are the System
   font's bold digits (the remake had a thin scaled face), now on the capture's pixels.
 - **Print Map... and Page Setup...** (shots 9, 11): both "There is no printer available", the message for a Windows with no printer at all (the first game's
   "Unable to create printer device context" came from a printer that could not open). Built: the box centred and sized to the words, with the message box's own

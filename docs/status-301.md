@@ -208,8 +208,12 @@ Window).
         edition's. "Everyone" (the shared Hall) follows the same list: the cloud keeps a Hall per ruleset already. Not done: the skin on
         the shared Hall (it would need firestore.rules changed and deployed); the iOS skin's own Hall window has no Edition list.
    - Smaller leftovers in the done panes: ~~"Sort" above the budget bars~~ (done 7 Dec), ~~the drag bar's resizing~~ (done 7 Dec, item 14)
-     (`ClickInDragBar`), and ~~a real System 7 scroll bar for the three lists~~ (probably done:
-     (d) 13 found the panes' bars already matching shot 012, 7 Dec; nobody wrote this line off, so check it once).
+     (`ClickInDragBar`), and ~~a real System 7 scroll bar for the three lists~~ (**done 7 Dec**: the look matched shot 012 pixel
+     for pixel; the behaviour now follows the code, `track301`: ContentClick tracks the control (FindControl, TrackControl), an arrow
+     moves a line, the track above or below the thumb a page (the refCon, GrowMapWin: 3 lines in all three panes; 4.0.5's colonies
+     their rows less 3), held it repeats while the pointer stays in that part (CONTROLPROC: every 6 ticks, 4.0.5 every 3), and the
+     thumb drags as a grey XOR outline, the list moving when it is let go (ThumbMapWindow). Before, the players and budget bars
+     moved a line wherever they were clicked and the fleets bar's track and thumb did nothing).
 3. ~~Until a pane is done, keep the work off staging and live~~ (moot: the main screen is whole and on `main`, 17 Nov).
 
 ## The rule

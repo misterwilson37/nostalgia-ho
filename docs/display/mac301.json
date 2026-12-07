@@ -798,9 +798,13 @@
    "a": "114d8",
    "seg": "Main",
    "size": 92,
-   "status": "internal",
-   "shows": null,
-   "reason": "Reaches no Toolbox call that draws, writes text, opens or changes a window, dialog, alert, control, menu or list, plays a sound or sets the cursor, and builds no text, directly or through any routine it calls (the transitive call graph of the decompile: audit/mac-3.0.1/tools/disp301.py in the private repo). Its rules, if any, are the 3.0.1 rules' (docs/coverage-301.md)."
+   "status": "fixed",
+   "fix": "a9e3948e",
+   "shows": "The scroll bars' action procedure (its decompile failed; read in the assembly): while the pointer stays in the part it went down in, every 6 ticks, it calls the window's procedure with 0x11 (ScrollMapWindow: the value moved by InitDelta's delta, 1 for an arrow, the control's refCon for a page). It had been marked internal because its call goes through XWinProc's jump (jsr $852), which the call graph does not follow.",
+   "remake": [
+    "js/skins/mac12/ui.js:track301"
+   ],
+   "how": "docs/status-301.md, section (d), the System 7 scroll bars: the panes' bars page by 3 (GrowMapWin's SetCRefCon), repeat while held and drag the thumb as an outline; checked in the browser 7 Dec."
   },
   {
    "r": "DoDragWindow",

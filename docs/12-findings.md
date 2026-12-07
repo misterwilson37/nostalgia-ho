@@ -290,9 +290,11 @@ Four 1.2 rules were changed after comparing 1.2's code with 2.0's; each is 1.2's
 The rules are read and implemented (`docs/coverage-12.md`), the display audit is finished (`node tools/display-audit.js 12`: 548
 routines, 0 gaps), and the skin's screens were compared with Jake's captures (section "The skin against the captures", below). Open:
 
-1. **A losing colony's blinking name** (DrawHBarControl @c091e erases the name when its last argument is set): this file says not
-   built; the audit's DrawHBarControl row is `fixed` without mentioning it. Unsettled: the callers that toggle the argument were not
-   traced, and the remake doesn't blink.
+1. ~~**A losing colony's blinking name**~~ **Settled 7 Dec 2026: 1.2 does not blink it.** DrawHBarControl @c091e erases a losing
+   colony's name rectangle when its last argument is set and then always draws the name again (italic under ComputeMinPercent, bold
+   when selected). The argument comes through DrawBudgetRect @c53bc from fixed callers only: DoHBarClick 0, FixNextSpendingBar 0 then 1,
+   FollowStarNameClick 1 (`moveq #1` at c2624), UpdateMapWin 0, ScrollMapWindow, ThumbMapWindow and SelectNewStar 1. No timer calls
+   any of them, so the erase is a clean redraw, not a blink; the remake is right not to blink.
 2. **Not yet seen in a capture:** the budget bars with 11 or more colonies, the win screen, Build Ships' veil over the unbuilt part
    (its pen mode read from the code: GUESS).
 3. **Lost captures:** `audit/mac-1.2F/captures-system6-jake2/` (Jake's second System 6 set, cited below for List Ship Types,
@@ -1122,7 +1124,7 @@ routine and resources and checked pixel by pixel against `captures/` (640 x 480)
 - **Players and budget pane** (`lowBox12`): DrawIconRect, DrawBudgetRect and DrawHBarControl: the rects of GrowMapWin, icons
   drawn with black outside their mask (shot015), the heading and ticks, 14-pixel rows in the slot order (new colonies first,
   then Epargne, Tech, home: shot015), grey bars and the least-share tick for colonies losing money, italic and underlined names.
-  Not built: the blinking of a losing colony's name (DrawHBarControl's last argument).
+  (No blinking: DrawHBarControl's last argument only erases the name before it is drawn again; settled 7 Dec, "What is left" item 1.)
 - **The left column** (planet, fleets, totals, players and budget, Tech Spending): diffed row by row against shot010 and
   shot015 and now the same pixels, words apart (the comparisons ran in English): the Mac's bitmap Geneva 9, Geneva 9 Bold and
   Chicago 12 (the DOS program's, `assets/skins/dos/fonts/`) in place of the browser's Geneva/Verdana; the fleet pane two rows lower
