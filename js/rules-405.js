@@ -2632,7 +2632,7 @@ E.registerRules('405', Object.assign({}, D, {
   femaleComputers: 0.5,    // CONFIRMED (FUN_004768cc): each computer is a man or a woman at rand(0, 1)
   shipNames: SHIP_NAMES, designName, welcome: WELCOME,
   fleetDesc: fleetDescAt(0), fleetDescAt, // (Windows' whole; the Mac's cut: js/rules-mac405.js)
-  shipsDesc: undefined, // (2.0's Built report words, rules-dos FLEET20: not read for 4.0.5)
+  shipsDesc: undefined, // (not 2.0's, rules-dos FLEET20: 4.0.5 sends no "Built %s at %s." report; "Built" is only in its statistics, checked 7 Dec 2026)
   SKILLS, HIT, hit, SHAPES, SIZES, RANKS, CLASS, interestOn, techLevelCost, research, aiSpec, techMsg, radical, dealHand,
   setupPlayer, defaultDesigns, afterSetup, computerSetup, makeGalaxy, distance, galaxySizes: O.galaxySizes,
   designCost, designLimits, designMin, paysPrototype, shotsPerShip, planetShots, borrowLimit,
