@@ -506,7 +506,7 @@ D.renameType = function (d, back, under) {
 // the number right-aligned at 35 (the bold System font) and the small picture at 16, 1 in; Group All, Divide All, Cancel, OK. THE REMAKE'S (not captured): a
 // pile is moved by dragging or, for touch, a tap on a pile and a tap on another (or on the empty part of the frame for a new pile), one ship, the whole pile with
 // Shift; OK applies it as the DOS look's window. READ 3 Dec 2026 (ORGFLEETSDLGPROC: INITDIALOG 10e8:2a2c, WM_LBUTTONDOWN 2b87, WM_COMMAND 2d36):
-// twelve places for piles (a count each, 0x62ae), 4 a column, 45 apart, the columns 135 apart, a place being 4 x ((x - 1) / 135) + (y - 1) / 45 in the
+// twelve places for piles (a count each, 0x62ae), 4 a column, 45 apart, the columns 136 apart (FUN_10e8_27b5: the count's text extent, 16, plus 120; Jake's shot 24 shows the second column's ships and black box 136 to the right), a place being 4 x ((x - 1) / 136) + (y - 1) / 45 in the
 // frame; the star's fleets of the type fill places 0-10 in order and any more all go into place 11; a press on an empty place or outside them plays
 // the click, a drop on any place (an empty one too) moves one ship there or, with Shift, the pile, a drop outside them nothing; Group All puts all in
 // place 0, Divide All gives places 0-10 each max(1, total / 12) while ships are left and place 11 the rest.
@@ -521,17 +521,16 @@ D.group = function (sid) {
   const piles = Array.from({ length: 12 }, () => ({ f: null, n: 0 })); let sel = null, dlg = null;
   fleets.forEach((f, k) => { if (k < 11) piles[k] = { f, n: f.ships[did] }; else { if (!piles[11].f) piles[11].f = f; else piles.push({ f, n: 0 }); piles[11].n += f.ships[did]; } });
   const shown = () => piles.slice(0, 12).map((p, i) => i).filter(i => piles[i].n);
-  const at = (x, y) => { if (x < 1 || y < 1) return -1; const r = Math.floor((y - 1) / 45), c = Math.floor((x - 1) / 135), k = r + 4 * c; return r < 4 && k < 12 ? k : -1; };
+  const at = (x, y) => { if (x < 1 || y < 1) return -1; const r = Math.floor((y - 1) / 45), c = Math.floor((x - 1) / 136), k = r + 4 * c; return r < 4 && k < 12 ? k : -1; };
   const click = () => { if (a.Sound) a.Sound.play(1000); };
   const paint = () => { const c = dlg && dlg.get('100'); if (c && c.w31) c.w31.repaint(); };
   const draw = (x, w, h) => {
     x.fillStyle = '#fff'; x.fillRect(0, 0, w, h); x.strokeStyle = '#000'; x.lineWidth = 1; x.strokeRect(0.5, 0.5, w - 1, h - 1);
     const pic = W.shipPic(d, true);
-    if (dlg && dlg.el && shown().some(i => i > 3) && a.markInferred) a.markInferred(dlg.el, 'win31-organize-5-piles'); // (a pile past the first column: read in the code, never captured: the "i")
     shown().forEach((i) => {
-      const px = 1 + 135 * Math.floor(i / 4), py = 1 + 45 * (i % 4), p = piles[i];
+      const px = 1 + 136 * Math.floor(i / 4), py = 1 + 45 * (i % 4), p = piles[i];
       if (p.n) { x.drawImage(pic, px + 16, py); x.fillStyle = '#000'; x.font = "13px 'Win31 System', " + SANS; x.textAlign = 'right'; /* (the System font, bold already: Jake's win20-jake2-vga16-shot0016) */ x.textBaseline = 'alphabetic'; x.fillText(String(p.n), px + 16, py + 37); }
-      if (sel && sel.pile === i) { x.save(); x.setLineDash([1, 1]); x.strokeRect(px + 0.5, py + 0.5, 135, 43); x.restore(); }
+      if (sel && sel.pile === i) { x.save(); x.setLineDash([1, 1]); x.strokeRect(px + 0.5, py + 0.5, 136, 43); x.restore(); }
     });
   };
   const moveTo = (i) => { if (!sel) return; const from = piles[sel.pile], n = sel.all ? from.n : 1; if (i >= 0 && i !== sel.pile) { from.n -= n; piles[i].n += n; } sel = null; paint(); };

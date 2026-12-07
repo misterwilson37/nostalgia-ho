@@ -4145,14 +4145,15 @@ function fleetBox301() {
   q.c.addEventListener('click', (ev) => {
     const pt = q.at(ev), v = pt.v + Y0;
     if (v > P && v < P + 4) return; // (the drag bar: pointerdown, below)
-    if (pt.h >= 214) { if (v < 101) FLT301.top--; else if (v >= 119 + D) FLT301.top++; else return; a.renderPanel(); return; }
+    if (pt.h >= 214) return; // (the scroll bar: pointerdown, below)
     if (v <= 89 || v >= 131 + D) return;
     const r = rows[FLT301.top + Math.floor((v - 90) / 10)];
     if (r && !r.other && r.f.id !== a.UI.selFleet) { a.UI.selFleet = r.f.id; a.renderPanel(); a.draw(); }
   });
   wheel12(q.c, (n) => { FLT301.top += n; a.renderPanel(); }, () => total > NR);
   q.c.dataset.h = String(65 + D);
-  q.c.addEventListener('pointerdown', (ev) => { const v = q.at(ev).v + Y0; if (v > P && v < P + 4) { ev.preventDefault(); dragBar301(ev, q.c, P, Y0); } });
+  q.c.addEventListener('pointerdown', (ev) => { const v = q.at(ev).v + Y0; if (v > P && v < P + 4) { ev.preventDefault(); dragBar301(ev, q.c, P, Y0); return; }
+    track301(ev, q, { l: 214, t: Y(89), b: Y(131 + D), max: Math.max(0, total - NR), val: FLT301.top, page: 3, set: (n) => { FLT301.top = n; a.renderPanel(); } }); });
   return a.el('section', { class: 'box fleets12 fleets301' }, q.c);
 }
 // 3.0.1's colour table (XWinProc @180bae), all eighteen, as RGB 0..65535: the bars mix and shade them
@@ -4203,6 +4204,46 @@ function scrollBar301(q, x, l, t, b, max, val, oy) { // an OS scroll bar, drawn 
   q.rect(l, t, l + 12, b, '#fff'); x.strokeStyle = '#000'; x.lineWidth = 1; x.strokeRect(l + 0.5, t + 0.5, 11, b - t - 1);
   [[t, 1], [b - 12, -1]].forEach(([t0, d]) => { x.strokeRect(l + 0.5, t0 + 0.5, 11, 11); x.beginPath(); const cy = t0 + 6; x.moveTo(l + 3, cy + 2 * d); x.lineTo(l + 6, cy - 2 * d); x.lineTo(l + 9, cy + 2 * d); x.closePath(); x.stroke(); });
   if (max > 0) { const tr = b - t - 24; x.fillStyle = orPat(x, GRAY, '#000'); x.fillRect(l + 1, t + 12, 10, tr); const ty = t + 12 + Math.round((tr - 8) * val / max); q.rect(l + 1, ty, l + 11, ty + 8, '#fff'); x.strokeRect(l + 0.5, ty + 0.5, 11, 7); }
+}
+// The panes' scroll bars as the original tracks them (ContentClick: FindControl, then TrackControl). An arrow moves the list a line, the
+// grey track above or below the thumb a page, the page each control's refCon (GrowMapWin: 3 lines for the fleets and players panes; the
+// colonies pane 3 in 3.0.1, its rows less 3 in 4.0.5); held, CONTROLPROC repeats it while the pointer stays in the part it went down in,
+// every 6 ticks in 3.0.1 and 3 in 4.0.5 (ScrollMapWindow, InitDelta). The thumb is dragged as an outline and the list moves when it is let
+// go (TrackControl on inThumb, then ThumbMapWindow); the outline a grey frame drawn by XOR, as the Control Manager draws it. An inactive bar (nothing to scroll) does nothing.
+// bar: { l, t, b, max, val, page, set(v) }, its place in q's own pixels.
+function track301(ev, q, bar, beside) {
+  const { l, t, b, max } = bar; if (max <= 0) return true;
+  const B75 = BAR75(), TH = B75 ? 12 : 8, TR = b - t - 24 - TH;
+  const thumbAt = (val) => t + 12 + Math.round(TR * Math.max(0, Math.min(1, val / max)));
+  let val = bar.val;
+  const part = (v) => v < t + 12 ? -1 : v >= b - 12 ? 1 : v < thumbAt(val) ? -bar.page : v >= thumbAt(val) + TH ? bar.page : 0;
+  const pt0 = q.at(ev); if (pt0.h < l || pt0.h >= l + 12 || pt0.v < t || pt0.v >= b) return false;
+  ev.preventDefault();
+  const P0 = part(pt0.v);
+  if (P0 === 0) { // the thumb: an outline follows the pointer down the track, the list goes there when it is let go
+    const x = q.x, K = +q.c.dataset.k || 2, keep = x.getImageData(l * K, t * K, 12 * K, (b - t) * K), dy0 = pt0.v - thumbAt(val);
+    let to = val;
+    const move = (e) => {
+      const v = q.at(e).v, h = q.at(e).h, top = Math.max(t + 12, Math.min(t + 12 + TR, v - dy0));
+      x.putImageData(keep, l * K, t * K);
+      if (h < l - 30 || h > l + 42) { to = val; return; } // (dragged too far aside, the thumb goes back: the Control Manager's slop)
+      to = TR > 0 ? Math.round((top - t - 12) * max / TR) : val;
+      const im = x.getImageData(l * K, top * K, 12 * K, TH * K), d = im.data; // (the Control Manager's outline: a frame in the grey pattern, drawn by XOR)
+      for (let v = 0; v < TH; v++) for (let h = 0; h < 12; h++) { if ((v > 0 && v < TH - 1 && h > 0 && h < 11) || ((h + l + v + top) & 1)) continue; for (let j = 0; j < K; j++) for (let i = 0; i < K; i++) { const o = ((v * K + j) * 12 * K + h * K + i) * 4; d[o] = 255 - d[o]; d[o + 1] = 255 - d[o + 1]; d[o + 2] = 255 - d[o + 2]; } }
+      x.putImageData(im, l * K, top * K);
+    };
+    const up = () => { window.removeEventListener('pointermove', move); window.removeEventListener('pointerup', up); window.removeEventListener('pointercancel', up); x.putImageData(keep, l * K, t * K); if (to !== val) bar.set(to); };
+    window.addEventListener('pointermove', move); window.addEventListener('pointerup', up); window.addEventListener('pointercancel', up);
+    return true;
+  }
+  let last = ev;
+  const step = () => { if (part(q.at(last).v) !== P0 || q.at(last).h < l - 30 || q.at(last).h > l + 42) return; const nv = Math.max(0, Math.min(max, val + P0)); if (nv !== val) { val = nv; bar.set(val); } };
+  step();
+  const iv = setInterval(step, V4 ? 50 : 100);
+  const move = (e) => { last = e; };
+  const up = () => { clearInterval(iv); window.removeEventListener('pointermove', move); window.removeEventListener('pointerup', up); window.removeEventListener('pointercancel', up); };
+  window.addEventListener('pointermove', move); window.addEventListener('pointerup', up); window.addEventListener('pointercancel', up);
+  return true;
 }
 // 4.0.5's 12-pixel scroll bars (the panes': players, colonies, fleets), System 7.5's colour bar copied from Jake's shot 008: the frame black
 // both sides, an arrow box 10 rows (#dddddd, the arrow #9999cc edged #333366, a #777777 last row and column), black dividers, the track's
@@ -4447,8 +4488,11 @@ function lowBox301(B) {
   q.c.style.touchAction = 'none';
   q.c.addEventListener('pointerdown', (ev) => {
     const pt = q.at(ev), v = pt.v + Y0;
-    if (pt.h >= PW && pt.h < PW + 12) { LOW301.pTop += v < (165 + FT) / 2 ? -1 : 1; a.renderPanel(); return; }
-    if (pt.h >= 214 && (!V4 || v > 181 + 35)) { LOW301.bTop += v < (V4 ? (181 + 35 + FT) / 2 : (181 + FT) / 2) ? -1 : 1; a.renderPanel(); return; }
+    if (pt.h >= PW && pt.h < PW + 12) { track301(ev, q, { l: PW, t: Y(165), b: Y(FT), max: Math.max(0, nP - prow), val: LOW301.pTop, page: 3, set: (n) => { LOW301.pTop = n; a.renderPanel(); } }); return; }
+    if (pt.h >= 214 && (!V4 || v > 181 + 35)) { // (4.0.5's colonies page by their rows less 3, GrowMapWin @120306; 3.0.1's by 3)
+      const bt = V4 ? sepY : Y(181), bm = V4 ? Math.max(0, slots.length - 2 - (brow - 2)) : Math.max(0, slots.length - brow);
+      track301(ev, q, { l: 214, t: bt, b: Y(FT), max: bm, val: LOW301.bTop, page: V4 ? Math.max(0, brow - 2 - 3) : 3, set: (n) => { LOW301.bTop = n; a.renderPanel(); } }); return;
+    }
     if (pt.h < BL) return;
     // (3.0.1's Sort: FollowRoundRectClick @d18e2 inverts the round rect while the pointer is in it; let go inside, SortPlayerStars, then the
     // pane drawn again)
