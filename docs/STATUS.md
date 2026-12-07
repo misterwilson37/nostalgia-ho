@@ -103,10 +103,16 @@ code on 7 Dec unless it says otherwise.
 - **Browsers never compared with the real thing:** the Safari, Firefox, Netscape, System 7.5 and Windows XP looks were drawn from
   references, not side by side with the real programs (`docs/browser-looks*/`).
 - **`tools/online-test.js`** has never been run against the real Firebase emulators (`docs/12-findings.md`, "Still not run").
-- **`node tools/fallbacks.js` fails with 143 problems:** rulesets leave hooks to the engine that `docs/fallbacks.md` has no row for
-  (most often `say`, `ownWindows`, `ownLanguage`, `ownFix`, `graphStanding`, `scrapTypeReport`, `giftNewsAtEnd`, `celsius`). Each row
-  needs the version's own behaviour checked in its code, so they were not written in bulk. The 12 rows naming hooks a ruleset now
-  has (the languages, Palm's `msgText`, 1.2's `hoedown`) were removed on 7 Dec.
+- **`node tools/fallbacks.js` passes (7 Dec):** every engine default each ruleset relies on has its row in `docs/fallbacks.md`
+  ("Version flags and Mac 1.0, written 7 Dec 2026"); the pre-commit hook runs it when a ruleset or the engine changes.
+  Writing the rows found three differences from the originals, **not changed yet** (each changes play or a translated line):
+  - a gift's giver is told at once; 5.0.5 (decompile, End Turn) and 3.0.1 tell them at the end of the turn, and probably
+    the Palm, iOS and Android too (`giftNewsAtEnd`);
+  - 2.0, 3.0.1 and 4.0.x reported a scrapped ship type as "has been scrapped"; the remake gives them 5.0.5's "has been
+    dismantled" (`scrapTypeReport`; the English line is also the translations' key);
+  - the Palm took one human; the remake's hot seat lets 8 (`maxHumans`; iOS and Android are held to one). Jake's call.
+  Of the 143 new rows, 66 are verified, 24 unused, 5 differ (above), 6 are Mac 1.0 taking 1.2's behaviour as a guess, and
+  42 are "gap": not settled by anything read yet, each saying what is missing.
 - **The 5.0.5 manual's dead links behind the patch** (`?patch=1`) and **every version in every language**: Jake's decisions 2 and 3
   in `docs/translations-notes/HANDOFF.md`, not built. The Turkish suffix and typo patches (decision 1) are in
   `docs/translations.md`, "Turkish suffixes".

@@ -48,7 +48,7 @@ code before acting on it, and then fix whichever is wrong.
   from `docs/README.md` or a brief without its banner.
 - Changed `js/` or `index.html`: `node tools/stamp.js` (the hook does it). If only the stamp changed in `index.html`,
   revert it.
-- Changed a ruleset: `node tools/test.js <id>` (headless games), `node tools/fallbacks.js`, `node tools/notes-check.js`.
+- Changed a ruleset: `node tools/test.js <id>` (headless games), `node tools/notes-check.js`; `node tools/fallbacks.js` (the hook runs it).
 - Changed a skin's windows: `node tools/display-audit.js <id> --gaps`.
 - Changed a manual: `python3 tools/manuals/build-manuals.py --check`, `node tools/manual-links.js`.
 

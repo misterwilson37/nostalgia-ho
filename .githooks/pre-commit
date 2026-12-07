@@ -8,3 +8,7 @@ fi
 if git diff --cached --name-only | grep -q -E '(\.md$|^js/|^tools/|^docs/)'; then
   node tools/docs-check.js >/dev/null || { node tools/docs-check.js; echo 'pre-commit: fix the docs above (node tools/docs-check.js)'; exit 1; }
 fi
+# 3. every engine default a ruleset relies on is listed (tools/fallbacks.js), when a ruleset or the engine changes
+if git diff --cached --name-only | grep -q -E '^(js/rules-|js/engine\.js$|docs/fallbacks\.md$)'; then
+  node tools/fallbacks.js >/dev/null || { node tools/fallbacks.js | grep '  x'; echo 'pre-commit: add the rows to docs/fallbacks.md (node tools/fallbacks.js)'; exit 1; }
+fi

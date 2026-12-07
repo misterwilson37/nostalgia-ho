@@ -263,6 +263,159 @@ defaults are 4.0.5's, with the same status:
 | mac405 | `queueSlots` | (ship queues) | unused: no ship queues |
 | mac405 | `yardRefund` | (ship queues) | unused: no ship queues |
 
+### Version flags and Mac 1.0, written 7 Dec 2026
+
+These rows were missing (`node tools/fallbacks.js` failed with 143). Most hooks here are a flag for one version's own
+peculiarity (1.2F's French, 3.0.1's technology standing, 4.0.5's gift news), where the engine's default is "this version
+doesn't have it". Each was checked once across the versions; where nothing settled it the row says **gap** and what is
+missing, rather than claim it. Mac 1.0 (`10`) is 1.2's ruleset copied (js/rules-10.js); its rows say which are 1.2's.
+
+| Ruleset | Hook | Engine default | Status |
+|---|---|---|---|
+| 301 | `ownLanguage` | English is the version's own language | verified: released in English (`docs/translations.md`, the versions table's "Official" column); its other official languages play through `rs.lang` |
+| 405 | `ownLanguage` | English is the version's own language | verified: released in English (`docs/translations.md`, the versions table's "Official" column); its other official languages play through `rs.lang` |
+| android | `ownLanguage` | English is the version's own language | verified: released in English (`docs/translations.md`, the versions table's "Official" column); its other official languages play through `rs.lang` |
+| dos | `ownLanguage` | English is the version's own language | verified: released in English (`docs/translations.md`, the versions table's "Official" column); its other official languages play through `rs.lang` |
+| ios | `ownLanguage` | English is the version's own language | verified: released in English (`docs/translations.md`, the versions table's "Official" column); its other official languages play through `rs.lang` |
+| mac20 | `ownLanguage` | English is the version's own language | verified: released in English (`docs/translations.md`, the versions table's "Official" column); its other official languages play through `rs.lang` |
+| mac405 | `ownLanguage` | English is the version's own language | verified: released in English (`docs/translations.md`, the versions table's "Official" column); its other official languages play through `rs.lang` |
+| original | `ownLanguage` | English is the version's own language | verified: released in English (`docs/translations.md`, the versions table's "Official" column); its other official languages play through `rs.lang` |
+| palm | `ownLanguage` | English is the version's own language | verified: released in English (`docs/translations.md`, the versions table's "Official" column); its other official languages play through `rs.lang` |
+| 10 | `ownLanguage` | English is the version's own language | verified: the 1.0 manual is in English; rules-10 clears 1.2F's French (`ownLanguage: undefined`, js/rules-10.js) |
+| 301 | `say` | no own-language words: the rules' English, put in another language through `rs.lang` | verified: released in English (`docs/translations.md`, the versions table's "Official" column); its other official languages play through `rs.lang` |
+| 405 | `say` | no own-language words: the rules' English, put in another language through `rs.lang` | verified: released in English (`docs/translations.md`, the versions table's "Official" column); its other official languages play through `rs.lang` |
+| android | `say` | no own-language words: the rules' English, put in another language through `rs.lang` | verified: released in English (`docs/translations.md`, the versions table's "Official" column); its other official languages play through `rs.lang` |
+| dos | `say` | no own-language words: the rules' English, put in another language through `rs.lang` | verified: released in English (`docs/translations.md`, the versions table's "Official" column); its other official languages play through `rs.lang` |
+| ios | `say` | no own-language words: the rules' English, put in another language through `rs.lang` | verified: released in English (`docs/translations.md`, the versions table's "Official" column); its other official languages play through `rs.lang` |
+| mac20 | `say` | no own-language words: the rules' English, put in another language through `rs.lang` | verified: released in English (`docs/translations.md`, the versions table's "Official" column); its other official languages play through `rs.lang` |
+| mac405 | `say` | no own-language words: the rules' English, put in another language through `rs.lang` | verified: released in English (`docs/translations.md`, the versions table's "Official" column); its other official languages play through `rs.lang` |
+| original | `say` | no own-language words: the rules' English, put in another language through `rs.lang` | verified: released in English (`docs/translations.md`, the versions table's "Official" column); its other official languages play through `rs.lang` |
+| palm | `say` | no own-language words: the rules' English, put in another language through `rs.lang` | verified: released in English (`docs/translations.md`, the versions table's "Official" column); its other official languages play through `rs.lang` |
+| 10 | `say` | no own-language words: the rules' English, put in another language through `rs.lang` | verified: the 1.0 manual is in English; rules-10 clears 1.2F's French (`ownLanguage: undefined`, js/rules-10.js) |
+| 301 | `ownWindows` | no own-language window words (1.2F's French only) | verified: released in English (`docs/translations.md`, the versions table's "Official" column); its other official languages play through `rs.lang` |
+| 405 | `ownWindows` | no own-language window words (1.2F's French only) | verified: released in English (`docs/translations.md`, the versions table's "Official" column); its other official languages play through `rs.lang` |
+| android | `ownWindows` | no own-language window words (1.2F's French only) | verified: released in English (`docs/translations.md`, the versions table's "Official" column); its other official languages play through `rs.lang` |
+| dos | `ownWindows` | no own-language window words (1.2F's French only) | verified: released in English (`docs/translations.md`, the versions table's "Official" column); its other official languages play through `rs.lang` |
+| ios | `ownWindows` | no own-language window words (1.2F's French only) | verified: released in English (`docs/translations.md`, the versions table's "Official" column); its other official languages play through `rs.lang` |
+| mac20 | `ownWindows` | no own-language window words (1.2F's French only) | verified: released in English (`docs/translations.md`, the versions table's "Official" column); its other official languages play through `rs.lang` |
+| mac405 | `ownWindows` | no own-language window words (1.2F's French only) | verified: released in English (`docs/translations.md`, the versions table's "Official" column); its other official languages play through `rs.lang` |
+| original | `ownWindows` | no own-language window words (1.2F's French only) | verified: released in English (`docs/translations.md`, the versions table's "Official" column); its other official languages play through `rs.lang` |
+| palm | `ownWindows` | no own-language window words (1.2F's French only) | verified: released in English (`docs/translations.md`, the versions table's "Official" column); its other official languages play through `rs.lang` |
+| 10 | `ownWindows` | no own-language window words (1.2F's French only) | verified: the 1.0 manual is in English; rules-10 clears 1.2F's French (`ownLanguage: undefined`, js/rules-10.js) |
+| 301 | `ownFix` | no patch corrections of the version's own language (1.2F's French only) | verified: released in English (`docs/translations.md`, the versions table's "Official" column); its other official languages play through `rs.lang` |
+| 405 | `ownFix` | no patch corrections of the version's own language (1.2F's French only) | verified: released in English (`docs/translations.md`, the versions table's "Official" column); its other official languages play through `rs.lang` |
+| android | `ownFix` | no patch corrections of the version's own language (1.2F's French only) | verified: released in English (`docs/translations.md`, the versions table's "Official" column); its other official languages play through `rs.lang` |
+| dos | `ownFix` | no patch corrections of the version's own language (1.2F's French only) | verified: released in English (`docs/translations.md`, the versions table's "Official" column); its other official languages play through `rs.lang` |
+| ios | `ownFix` | no patch corrections of the version's own language (1.2F's French only) | verified: released in English (`docs/translations.md`, the versions table's "Official" column); its other official languages play through `rs.lang` |
+| mac20 | `ownFix` | no patch corrections of the version's own language (1.2F's French only) | verified: released in English (`docs/translations.md`, the versions table's "Official" column); its other official languages play through `rs.lang` |
+| mac405 | `ownFix` | no patch corrections of the version's own language (1.2F's French only) | verified: released in English (`docs/translations.md`, the versions table's "Official" column); its other official languages play through `rs.lang` |
+| original | `ownFix` | no patch corrections of the version's own language (1.2F's French only) | verified: released in English (`docs/translations.md`, the versions table's "Official" column); its other official languages play through `rs.lang` |
+| palm | `ownFix` | no patch corrections of the version's own language (1.2F's French only) | verified: released in English (`docs/translations.md`, the versions table's "Official" column); its other official languages play through `rs.lang` |
+| 10 | `ownFix` | no patch corrections of the version's own language (1.2F's French only) | verified: the 1.0 manual is in English; rules-10 clears 1.2F's French (`ownLanguage: undefined`, js/rules-10.js) |
+| 301 | `celsius` | °F as released (°C only in a language whose release had it) | verified: the engine's `panelFormat` notes cite each release's own °F format (2.0: WINHO.EXE and the Mac "%d.%1.1d°F"; 3.0.1 STR# 4000.2; 4.0.5 Win string 1333, Mac STR# 6170.3; 5.0.5 STR# 6003.2; the Palm tSTL 6003.1; iOS and Android "%d.%1.1dºF"). The Palm's and 5.0.5's Preferences "Temp in °C" box is a preference, not the default |
+| 405 | `celsius` | °F as released (°C only in a language whose release had it) | verified: the engine's `panelFormat` notes cite each release's own °F format (2.0: WINHO.EXE and the Mac "%d.%1.1d°F"; 3.0.1 STR# 4000.2; 4.0.5 Win string 1333, Mac STR# 6170.3; 5.0.5 STR# 6003.2; the Palm tSTL 6003.1; iOS and Android "%d.%1.1dºF"). The Palm's and 5.0.5's Preferences "Temp in °C" box is a preference, not the default |
+| android | `celsius` | °F as released (°C only in a language whose release had it) | verified: the engine's `panelFormat` notes cite each release's own °F format (2.0: WINHO.EXE and the Mac "%d.%1.1d°F"; 3.0.1 STR# 4000.2; 4.0.5 Win string 1333, Mac STR# 6170.3; 5.0.5 STR# 6003.2; the Palm tSTL 6003.1; iOS and Android "%d.%1.1dºF"). The Palm's and 5.0.5's Preferences "Temp in °C" box is a preference, not the default |
+| dos | `celsius` | °F as released (°C only in a language whose release had it) | verified: the engine's `panelFormat` notes cite each release's own °F format (2.0: WINHO.EXE and the Mac "%d.%1.1d°F"; 3.0.1 STR# 4000.2; 4.0.5 Win string 1333, Mac STR# 6170.3; 5.0.5 STR# 6003.2; the Palm tSTL 6003.1; iOS and Android "%d.%1.1dºF"). The Palm's and 5.0.5's Preferences "Temp in °C" box is a preference, not the default |
+| ios | `celsius` | °F as released (°C only in a language whose release had it) | verified: the engine's `panelFormat` notes cite each release's own °F format (2.0: WINHO.EXE and the Mac "%d.%1.1d°F"; 3.0.1 STR# 4000.2; 4.0.5 Win string 1333, Mac STR# 6170.3; 5.0.5 STR# 6003.2; the Palm tSTL 6003.1; iOS and Android "%d.%1.1dºF"). The Palm's and 5.0.5's Preferences "Temp in °C" box is a preference, not the default |
+| mac20 | `celsius` | °F as released (°C only in a language whose release had it) | verified: the engine's `panelFormat` notes cite each release's own °F format (2.0: WINHO.EXE and the Mac "%d.%1.1d°F"; 3.0.1 STR# 4000.2; 4.0.5 Win string 1333, Mac STR# 6170.3; 5.0.5 STR# 6003.2; the Palm tSTL 6003.1; iOS and Android "%d.%1.1dºF"). The Palm's and 5.0.5's Preferences "Temp in °C" box is a preference, not the default |
+| mac405 | `celsius` | °F as released (°C only in a language whose release had it) | verified: the engine's `panelFormat` notes cite each release's own °F format (2.0: WINHO.EXE and the Mac "%d.%1.1d°F"; 3.0.1 STR# 4000.2; 4.0.5 Win string 1333, Mac STR# 6170.3; 5.0.5 STR# 6003.2; the Palm tSTL 6003.1; iOS and Android "%d.%1.1dºF"). The Palm's and 5.0.5's Preferences "Temp in °C" box is a preference, not the default |
+| original | `celsius` | °F as released (°C only in a language whose release had it) | verified: the engine's `panelFormat` notes cite each release's own °F format (2.0: WINHO.EXE and the Mac "%d.%1.1d°F"; 3.0.1 STR# 4000.2; 4.0.5 Win string 1333, Mac STR# 6170.3; 5.0.5 STR# 6003.2; the Palm tSTL 6003.1; iOS and Android "%d.%1.1dºF"). The Palm's and 5.0.5's Preferences "Temp in °C" box is a preference, not the default |
+| palm | `celsius` | °F as released (°C only in a language whose release had it) | verified: the engine's `panelFormat` notes cite each release's own °F format (2.0: WINHO.EXE and the Mac "%d.%1.1d°F"; 3.0.1 STR# 4000.2; 4.0.5 Win string 1333, Mac STR# 6170.3; 5.0.5 STR# 6003.2; the Palm tSTL 6003.1; iOS and Android "%d.%1.1dºF"). The Palm's and 5.0.5's Preferences "Temp in °C" box is a preference, not the default |
+| 12 | `colorMonitorBW` | no colour-monitor joke | verified: only 3.0.1 and the Mac 4.0.5 send it (`docs/hoedown.md`, the colour-monitor row; 405-findings, `AddEasterEggs` @b000c, Mac only); the others only with "Every version's jokes" |
+| 405 | `colorMonitorBW` | no colour-monitor joke | verified: only 3.0.1 and the Mac 4.0.5 send it (`docs/hoedown.md`, the colour-monitor row; 405-findings, `AddEasterEggs` @b000c, Mac only); the others only with "Every version's jokes" |
+| android | `colorMonitorBW` | no colour-monitor joke | verified: only 3.0.1 and the Mac 4.0.5 send it (`docs/hoedown.md`, the colour-monitor row; 405-findings, `AddEasterEggs` @b000c, Mac only); the others only with "Every version's jokes" |
+| dos | `colorMonitorBW` | no colour-monitor joke | verified: only 3.0.1 and the Mac 4.0.5 send it (`docs/hoedown.md`, the colour-monitor row; 405-findings, `AddEasterEggs` @b000c, Mac only); the others only with "Every version's jokes" |
+| ios | `colorMonitorBW` | no colour-monitor joke | verified: only 3.0.1 and the Mac 4.0.5 send it (`docs/hoedown.md`, the colour-monitor row; 405-findings, `AddEasterEggs` @b000c, Mac only); the others only with "Every version's jokes" |
+| mac20 | `colorMonitorBW` | no colour-monitor joke | verified: only 3.0.1 and the Mac 4.0.5 send it (`docs/hoedown.md`, the colour-monitor row; 405-findings, `AddEasterEggs` @b000c, Mac only); the others only with "Every version's jokes" |
+| original | `colorMonitorBW` | no colour-monitor joke | verified: only 3.0.1 and the Mac 4.0.5 send it (`docs/hoedown.md`, the colour-monitor row; 405-findings, `AddEasterEggs` @b000c, Mac only); the others only with "Every version's jokes" |
+| palm | `colorMonitorBW` | no colour-monitor joke | verified: only 3.0.1 and the Mac 4.0.5 send it (`docs/hoedown.md`, the colour-monitor row; 405-findings, `AddEasterEggs` @b000c, Mac only); the others only with "Every version's jokes" |
+| 10 | `colorMonitorBW` | no colour-monitor joke | as 1.2 (no joke) (as 1.2: rules-10 is 1.2's rules but for what the manuals say; no 1.0 program survives, so this is rules-10's GUESS) |
+| original | `compare` | no Compare Players table | unused: 5.0.5 has no Compare Players (its menus, `docs/505-windows.md`, MENU 132-136) |
+| palm | `compare` | no Compare Players table | unused: no Compare Players among the Palm's forms (`docs/palm-windows.md`) |
+| ios | `compare` | no Compare Players table | unused: no Compare Players in the app (`docs/ios-findings.md`, the remake-only controls: "what the apps never had") |
+| android | `compare` | no Compare Players table | unused: as iOS (the same app) |
+| original | `shipPower` | no ship power figure | unused for Compare Players (none in this version, `compare` above); the Graph History's ship power line is drawn only with it. Gap: 5.0.5's own Graph History (`LGraphHistoryWindow`, coverage-505) not read for a power line |
+| palm | `shipPower` | no ship power figure | unused for Compare Players (none in this version, `compare` above); the Graph History's ship power line is drawn only with it. Gap: 5.0.5's own Graph History (`LGraphHistoryWindow`, coverage-505) not read for a power line |
+| ios | `shipPower` | no ship power figure | unused for Compare Players (none in this version, `compare` above); the Graph History's ship power line is drawn only with it. Gap: 5.0.5's own Graph History (`LGraphHistoryWindow`, coverage-505) not read for a power line |
+| android | `shipPower` | no ship power figure | unused for Compare Players (none in this version, `compare` above); the Graph History's ship power line is drawn only with it. Gap: 5.0.5's own Graph History (`LGraphHistoryWindow`, coverage-505) not read for a power line |
+| dos | `fleetDesc` | the remake's own "3 Scouts" / "one Scout" | gap: the remake's wording; how this version names a fleet in its reports not checked |
+| mac20 | `fleetDesc` | the remake's own "3 Scouts" / "one Scout" | gap: the remake's wording; how this version names a fleet in its reports not checked |
+| original | `fleetDesc` | the remake's own "3 Scouts" / "one Scout" | gap: the remake's wording; how this version names a fleet in its reports not checked |
+| palm | `fleetDesc` | the remake's own "3 Scouts" / "one Scout" | gap: the remake's wording; how this version names a fleet in its reports not checked |
+| ios | `fleetDesc` | the remake's own "3 Scouts" / "one Scout" | gap: the remake's wording; how this version names a fleet in its reports not checked |
+| android | `fleetDesc` | the remake's own "3 Scouts" / "one Scout" | gap: the remake's wording; how this version names a fleet in its reports not checked |
+| 10 | `giftEmpty` | a gift of nothing isn't one of the three | unused: no Give (`docs/original-findings.md`, Give: "1.2, 2.0 and the Amiga had none") (as 1.2: rules-10 is 1.2's rules but for what the manuals say; no 1.0 program survives, so this is rules-10's GUESS) |
+| 12 | `giftEmpty` | a gift of nothing isn't one of the three | unused: no Give (`docs/original-findings.md`, Give: "1.2, 2.0 and the Amiga had none") |
+| dos | `giftEmpty` | a gift of nothing isn't one of the three | unused: no Give (`docs/original-findings.md`, Give: "1.2, 2.0 and the Amiga had none") |
+| mac20 | `giftEmpty` | a gift of nothing isn't one of the three | unused: no Give (`docs/original-findings.md`, Give: "1.2, 2.0 and the Amiga had none") |
+| 301 | `giftEmpty` | a gift of nothing isn't one of the three | verified: `DoGiveThingsDlg` @1437e0, "Give with both 0 or nothing picked gives nothing" (301-findings, the Give window) |
+| 405 | `giftEmpty` | a gift of nothing isn't one of the three | verified: 405-findings, the Give window: "both 0 gives nothing" |
+| mac405 | `giftEmpty` | a gift of nothing isn't one of the three | verified: the Mac's `DoGiveThingsDlg` @103a70 is the same (405-findings, the Give window) |
+| 10 | `giftNewsAtEnd` | the giver is told at once (the remake's) | unused: no Give (`docs/original-findings.md`, Give: "1.2, 2.0 and the Amiga had none") (as 1.2: rules-10 is 1.2's rules but for what the manuals say; no 1.0 program survives, so this is rules-10's GUESS) |
+| 12 | `giftNewsAtEnd` | the giver is told at once (the remake's) | unused: no Give (`docs/original-findings.md`, Give: "1.2, 2.0 and the Amiga had none") |
+| dos | `giftNewsAtEnd` | the giver is told at once (the remake's) | unused: no Give (`docs/original-findings.md`, Give: "1.2, 2.0 and the Amiga had none") |
+| mac20 | `giftNewsAtEnd` | the giver is told at once (the remake's) | unused: no Give (`docs/original-findings.md`, Give: "1.2, 2.0 and the Amiga had none") |
+| 301 | `giftNewsAtEnd` | the giver is told at once (the remake's) | gap, a known difference: 3.0.1 tells the giver at the end of the turn (301-findings, the Gifts row: "comes at once in the remake, at the end of the turn in 3.0.1"). Not changed |
+| original | `giftNewsAtEnd` | the giver is told at once (the remake's) | gap, a difference found 7 Dec 2026: 5.0.5's Give (`FUN_1005dcb0`) only records the gift; End Turn (`FUN_10072a10`) tells the receiver (0x44c, 0x44d) and the giver (0x44e, 0x44f, reports 103-104) in the same loop (decompile, about line 95395). Not changed |
+| palm | `giftNewsAtEnd` | the giver is told at once (the remake's) | gap: probably as 5.0.5 (the same End Turn recompiled, palm-findings); not checked |
+| ios | `giftNewsAtEnd` | the giver is told at once (the remake's) | gap: probably as 5.0.5 (the same turn, ios-findings); not checked |
+| android | `giftNewsAtEnd` | the giver is told at once (the remake's) | gap: as iOS; not checked |
+| 12 | `graphStanding` | the Graph History keeps no technology standing | gap: the technology standing is 3.0.1's (`SaveGraphInfo` @a6732); whether this version's Graph History keeps one not checked |
+| 405 | `graphStanding` | the Graph History keeps no technology standing | gap: the technology standing is 3.0.1's (`SaveGraphInfo` @a6732); whether this version's Graph History keeps one not checked |
+| android | `graphStanding` | the Graph History keeps no technology standing | gap: the technology standing is 3.0.1's (`SaveGraphInfo` @a6732); whether this version's Graph History keeps one not checked |
+| dos | `graphStanding` | the Graph History keeps no technology standing | gap: the technology standing is 3.0.1's (`SaveGraphInfo` @a6732); whether this version's Graph History keeps one not checked |
+| ios | `graphStanding` | the Graph History keeps no technology standing | gap: the technology standing is 3.0.1's (`SaveGraphInfo` @a6732); whether this version's Graph History keeps one not checked |
+| mac20 | `graphStanding` | the Graph History keeps no technology standing | gap: the technology standing is 3.0.1's (`SaveGraphInfo` @a6732); whether this version's Graph History keeps one not checked |
+| mac405 | `graphStanding` | the Graph History keeps no technology standing | gap: the technology standing is 3.0.1's (`SaveGraphInfo` @a6732); whether this version's Graph History keeps one not checked |
+| original | `graphStanding` | the Graph History keeps no technology standing | gap: the technology standing is 3.0.1's (`SaveGraphInfo` @a6732); whether this version's Graph History keeps one not checked |
+| palm | `graphStanding` | the Graph History keeps no technology standing | gap: the technology standing is 3.0.1's (`SaveGraphInfo` @a6732); whether this version's Graph History keeps one not checked |
+| 10 | `graphStanding` | the Graph History keeps no technology standing | as 1.2 (as 1.2: rules-10 is 1.2's rules but for what the manuals say; no 1.0 program survives, so this is rules-10's GUESS) |
+| original | `maxHumans` | up to 8 people (the remake's hot seat) | verified: 5.0.5's Num Humans menu offers 1 to 8 (`docs/505-windows.md`, MENU 206) |
+| 301 | `maxHumans` | up to 8 people (the remake's hot seat) | gap: the English 3.0.1 lets 20 − computers join (301fr-findings, `CreateGalaxy` @f0004); the remake stops at 8 |
+| palm | `maxHumans` | up to 8 people (the remake's hot seat) | gap, a difference: the Palm takes one human (palm-findings, "Player slots"); the remake's hot seat lets 8 (iOS and Android set `maxHumans: 1`). Jake's call |
+| 12 | `maxHumans` | up to 8 people (the remake's hot seat) | gap: the remake lets up to 8 people take turns (its hot seat); this version's own limit not looked up |
+| 405 | `maxHumans` | up to 8 people (the remake's hot seat) | gap: the remake lets up to 8 people take turns (its hot seat); this version's own limit not looked up |
+| dos | `maxHumans` | up to 8 people (the remake's hot seat) | gap: the remake lets up to 8 people take turns (its hot seat); this version's own limit not looked up |
+| mac20 | `maxHumans` | up to 8 people (the remake's hot seat) | gap: the remake lets up to 8 people take turns (its hot seat); this version's own limit not looked up |
+| mac405 | `maxHumans` | up to 8 people (the remake's hot seat) | gap: the remake lets up to 8 people take turns (its hot seat); this version's own limit not looked up |
+| original | `namesFile` | the version's own name lists only | gap: the names file is 1.2's to 4.0.5's (evolution.md, "Names"); whether this version keeps names between games not checked |
+| palm | `namesFile` | the version's own name lists only | gap: the names file is 1.2's to 4.0.5's (evolution.md, "Names"); whether this version keeps names between games not checked |
+| ios | `namesFile` | the version's own name lists only | gap: the names file is 1.2's to 4.0.5's (evolution.md, "Names"); whether this version keeps names between games not checked |
+| android | `namesFile` | the version's own name lists only | gap: the names file is 1.2's to 4.0.5's (evolution.md, "Names"); whether this version keeps names between games not checked |
+| original | `reportHistory` | no past reports kept (the turn's only) | gap: 5.0.5 has a Message History window (MENU 136, ⌘1); how the remake keeps it against `rs.reportHistory` not checked |
+| palm | `reportHistory` | no past reports kept (the turn's only) | gap: the Palm has a Message History (palm-findings); not checked against `rs.reportHistory` |
+| dos | `reportHistory` | no past reports kept (the turn's only) | gap: 2.0's report window scrolls (evolution.md, the 2.0.1 changes); how far back not checked |
+| mac20 | `reportHistory` | no past reports kept (the turn's only) | gap: as dos |
+| 405 | `reportHistory` | no past reports kept (the turn's only) | gap: not checked |
+| mac405 | `reportHistory` | no past reports kept (the turn's only) | gap: not checked |
+| original | `scrapTypeOwnMetal` | the report counts all the metal that came back | gap: the report's figure in this version not checked (2.0 counts only its own stars') |
+| palm | `scrapTypeOwnMetal` | the report counts all the metal that came back | gap: the report's figure in this version not checked (2.0 counts only its own stars') |
+| ios | `scrapTypeOwnMetal` | the report counts all the metal that came back | gap: the report's figure in this version not checked (2.0 counts only its own stars') |
+| android | `scrapTypeOwnMetal` | the report counts all the metal that came back | gap: the report's figure in this version not checked (2.0 counts only its own stars') |
+| original | `scrapTypeReport` | 5.0.5's words (STR# 6020 #21) | verified: 5.0.5's own string |
+| palm | `scrapTypeReport` | 5.0.5's words (STR# 6020 #21) | verified: 5.0.5's STR# 6020, which the Palm keeps |
+| ios | `scrapTypeReport` | 5.0.5's words (STR# 6020 #21) | verified: 5.0.5's string, reworded by `rs.msgText` as the app does |
+| android | `scrapTypeReport` | 5.0.5's words (STR# 6020 #21) | verified: as iOS |
+| dos | `scrapTypeReport` | 5.0.5's words (STR# 6020 #21) | **differs**: 2.0 says "has been scrapped", the remake 5.0.5's "has been dismantled" (the originals' own strings, checked 7 Dec 2026: DOS 2.0 (`HO.PRS`) "Your `%Fs' ship type has been scrapped.", Mac 3.0.1 and 4.0.1 (their resource forks) "… ship type has been scrapped."; 5.0.5, the Palm and iOS "… has been dismantled."). Not changed: the English line is also the translations' key |
+| mac20 | `scrapTypeReport` | 5.0.5's words (STR# 6020 #21) | **differs**: as dos (Mac 2.0.1's own line is the one rules-12 uses for 1.2) |
+| 301 | `scrapTypeReport` | 5.0.5's words (STR# 6020 #21) | **differs**: 3.0.1 says "has been scrapped" (as dos) |
+| 405 | `scrapTypeReport` | 5.0.5's words (STR# 6020 #21) | **differs** (probably): the Mac 4.0.1 says "has been scrapped"; the Windows 4.0.5's string not read |
+| mac405 | `scrapTypeReport` | 5.0.5's words (STR# 6020 #21) | **differs**: the Mac 4.0.1 says "has been scrapped" (as dos); 4.0.5's own not read |
+| 10 | `battleText` | the engine's battle report wording | unused: as 1.2, its battles write their own reports |
+| 10 | `checkEveryStep` | the winner on the last step | unused: one step a turn (as 1.2) |
+| 10 | `computerIdentity` | the engine draws each computer's sex and name with the game's random numbers | as 1.2 (as 1.2: rules-10 is 1.2's rules but for what the manuals say; no 1.0 program survives, so this is rules-10's GUESS) |
+| 10 | `evacuate` | the engine's Evacuate | unused: no Evacuate command (as 1.2) |
+| 10 | `msgText` | every message as the rules wrote it | as 1.2: rules-10 writes 1.2's wording (as 1.2: rules-10 is 1.2's rules but for what the manuals say; no 1.0 program survives, so this is rules-10's GUESS) |
+| 10 | `organized` | the engine's merge and split | gap: rules-10 drops 1.2's rules for one-type fleets (1.0's fleets mix types, MANUAL p. 29); the engine's merge and split (the least fuel, colonists summed) are a GUESS |
+| 10 | `pactNews` | the engine's alliance news | unused: no alliances (as 1.2) |
+| 10 | `processHandovers` | the engine's surrender handover | unused: no surrender (as 1.2) |
+| 10 | `processSurrenders` | the engine's surrender | unused: no surrender (as 1.2) |
+| 10 | `scrapAt` | metal scrapped over someone else's star falls onto the planet | as 1.2 (as 1.2: rules-10 is 1.2's rules but for what the manuals say; no 1.0 program survives, so this is rules-10's GUESS) |
+| 10 | `shareMaps` | best buddies share maps | unused: no alliances (as 1.2) |
+| 10 | `shipsAdded` | ships joining a fleet change nothing more | as 1.2 (as 1.2: rules-10 is 1.2's rules but for what the manuals say; no 1.0 program survives, so this is rules-10's GUESS) |
+| 10 | `yardRoom` | no per-colony limit | unused: ships are queued (MANUAL p. 21) |
+| 10 | `hoedown` | no Full Hoedown items | verified: no 1.0 program survives, so it has no jokes of its own to turn up (`docs/hoedown.md` starts at 1.2) |
+
 ## Settled from the versions' code (October 2026)
 
 These hooks were engine defaults and are now each ruleset's own, from its version's code:
@@ -327,6 +480,12 @@ are now the ruleset's own, from the code (`docs/original-findings.md`, section 1
 - **`maxPlayers`** (Palm): 9 (`FUN_000232e6`'s masks; one human, `FUN_0003412a`).
 
 ## Gaps to check, by version
+
+- **Found 7 Dec 2026, not changed:** 5.0.5 (and probably the Palm, iOS and Android) and 3.0.1 tell the giver of a gift at
+  the end of the turn; the remake tells them at once (`giftNewsAtEnd` above). The Palm takes one human; the remake's hot
+  seat lets 8 (`maxHumans`). 2.0, 3.0.1 and 4.0.x said a ship type "has been scrapped"; the remake gives them 5.0.5's "has been dismantled" (only 1.2 has its own line; `scrapTypeReport`).
+- **The other "gap" rows written 7 Dec 2026** (`fleetDesc`, `graphStanding`, `maxHumans`, `namesFile`, `reportHistory`,
+  `scrapTypeOwnMetal`, `scrapTypeReport`, Mac 1.0's `organized`): each says what is unread.
 
 - **5.0.5**: none of the rules (Name a Star at a new rank is now its own, `FUN_1005e2b0`;
   only the rank window's words are borrowed from the iOS port, docs/open-questions.md).
