@@ -105,6 +105,10 @@ code on 7 Dec unless it says otherwise.
 - **Cozy under the Android 4 look:** its low-contrast elements were never looked at (`docs/cozy-skin/`).
 - **Browsers never compared with the real thing:** the Safari, Firefox, Netscape, System 7.5 and Windows XP looks were drawn from
   references, not side by side with the real programs (`docs/browser-looks*/`).
+- **`tools/real-play.js --skin=dos --rules=dos` fails (found 7 Dec 2026, not looked into):** "End Turn did nothing (turn stays 0)"
+  at desktop and phone-l sizes, and List All Fleets' selected row overflows ("one Hardy (2/2) Colony S", scrollWidth 1136 > 990).
+  Both were already there at 71514724, before that day's changes; whether End Turn is broken or the test misses the DOS button is
+  not known.
 - **`tools/online-test.js`** has never been run against the real Firebase emulators (`docs/mac12-remake-controls/FINDINGS.md`, "Still not run").
 - **`node tools/fallbacks.js` passes (7 Dec):** every engine default each ruleset relies on has its row in `docs/fallbacks.md`
   ("Version flags and Mac 1.0, written 7 Dec 2026"); the pre-commit hook runs it when a ruleset or the engine changes.
