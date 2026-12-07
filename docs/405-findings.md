@@ -498,7 +498,7 @@ Server window (network server).
   MaTh tables are this formula). The remake used the exact pi, which moves the stars at
   90°, 150°, 180°, 210°, 270° and 300° by up to a light-year in Circle, Ring, Spiral and
   Cluster galaxies. Fixed (`cos100`, `sin100` in `js/rules-405.js`; 3.0.1, which uses
-  this generator, keeps the exact pi: see below).
+  this generator, too since 7 Dec 2026: see below).
 - **The New Game window's Base Difficulty Rating** is the rating of a win
   (`FUN_0043c836` = `CalcGameRating`) for the window's settings, with 1 human of Normal
   skill, no allies and no Armageddons (`FUN_00447bdb`; Mac `AdjustDifficulty` @10c1e).
@@ -591,21 +591,25 @@ and the four winners' star names are drawn as the window opens (`rs.nameAStar.pi
   "The floating windows" above.
 - **Auto Play** (`doAutoPlayDialog`, DITL 4020): "Have computer play for me", "Just mark
   me done every turn", "I'll play my own turns", "Mark me done until something
-  interesting happens", with a Config window (Friendly, Aggressive, Dig In, No Defense).
+  interesting happens", with a Config window (Friendly, Aggressive, Dig In, No Defense). Built (`js/rules-mac405.js`
+  `autoPlaySettings`, checked 7 Dec 2026).
 - **The Hall of Fame, Hall of Shame and Master Point List** (`AddToHall` @104ade,
   `doHallOfFameDlg`, `doDetailsDlg`, `doMasterListDlg`): the Master Point List's picture
   is the computer-intelligence face for the points (icons 3030-3033: Dumb under 5,000,
   Average under 50,000, Smart under 500,000, else Diabolical), all four present; a
-  winner names a star (`NameAStar`, STR# 2000 in the Preferences, four used a galaxy).
+  winner names a star (`NameAStar`, STR# 2000 in the Preferences, four used a galaxy). Built (`js/rules-mac405.js`,
+  section 10, its own `RANKS`; checked 7 Dec 2026).
 - **Network play** through a "mailbox" game file on a shared volume, with semaphores and
   a server window (segments Network, ServerWinProc), Apple events, printing, the
   supernova and Armageddon graphics with gamma fades (`DoGratuitousGraphics`,
-  `DoFadeAndBack`), black-and-white and colour drawing throughout.
+  `DoFadeAndBack`), black-and-white and colour drawing throughout. The network game is NOT IMPLEMENTED (the remake's
+  hot seat and its own online play stand in, `docs/online.md`); its turn time limit and "Automatically end turn for
+  unconnected players" are built (`TIME_LIMIT_405`, `rs.autoEndBox`).
 
 ### 3.0.1
 
-Mac 3.0.1 reads the same MaTh tables, so its galaxy (`js/rules-301.js`, which uses this
-generator) has the same pi; it keeps the exact pi for now (its output is unchanged).
+Mac 3.0.1 reads the same MaTh tables (`SetupMiscStructures @180960`; every value checked against its resource fork), so its
+galaxy (`js/rules-301.js`, which uses this generator) has the same pi: `PI301`, since 7 Dec 2026 (it had kept the exact pi).
 
 ## Built later (October 2026)
 

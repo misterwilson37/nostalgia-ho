@@ -247,8 +247,8 @@ function distance(G, a, b) {
 // 100.0 at 0x57bfd0-0x57bfe0). Pi is 3.14159, not Math.PI: sin 90 and 270,
 // cos 180 come out 99 and -99, sin 150 50, sin 210 -49 and cos 300 49. The Mac
 // 4.0.5 reads the same values from its MaTh 1000 and 1001 tables (Sines,
-// Cosines), which are this formula. js/rules-301.js passes Math.PI (its galaxy
-// stays as it was).
+// Cosines), which are this formula. Mac 3.0.1 reads the same tables (js/rules-301.js PI301,
+// since 7 Dec 2026).
 const PI405 = 3.14159;
 let gPi = PI405;
 const cos100 = (a) => trunc(100 * Math.cos(a * gPi / 180));

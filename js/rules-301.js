@@ -189,8 +189,13 @@ function computerSetup(G, opts) {
 // CONFIRMED: the same generator as 4.0.5 (6 styles, 5 sizes, Dense/Sparse, whole
 // light-years, the same star counts and distance), except that the map is shifted
 // to start 2 ly from the left and 4 ly from the top (ConformCoordinates @f1fb6).
+// CONFIRMED (7 Dec 2026): the angles are 3.0.1's tables MaTh 1000 (sines) and 1001 (cosines), loaded by SetupMiscStructures
+// @180960 and read by GiveGalaxyCircleCoords, ...RingCoords, ...SpiralCoords, ...ClusterCoords and RotatePoint: 360 values each,
+// 100 x sin / cos of a whole degree truncated with pi = 3.14159 (every value checked against the resource fork; the exact pi
+// misses sin 90, 150, 210, 270 and cos 180, 300), as 4.0.5's. Until 7 Dec 2026 the remake used Math.PI here.
+const PI301 = 3.14159;
 function makeGalaxy(G, opts, nPlayers) {
-  const gal = W.SHAPES.includes(opts.shape) && opts.shape === 'circle' ? circleGalaxy(G, opts, nPlayers) : W.makeGalaxy(G, opts, nPlayers, Math.PI);
+  const gal = W.SHAPES.includes(opts.shape) && opts.shape === 'circle' ? circleGalaxy(G, opts, nPlayers) : W.makeGalaxy(G, opts, nPlayers, PI301);
   for (const q of gal.pts) { q.x -= 1; q.x10 -= 20; } // 4.0.5 leaves 4 ly; 2 ly = 1 map unit
   return gal;
 }
@@ -223,7 +228,7 @@ function circleGalaxy(G, opts, nPlayers) {
   let r = 0, c = 0;
   while (c < n) { c += trunc(r * 44 / cap) + 1; r += step; }
   const S = (trunc(((r + step) * 2 - 1) / 3) + 1) * 3;
-  const cos100 = (a) => trunc(100 * Math.cos(a * Math.PI / 180)), sin100 = (a) => trunc(100 * Math.sin(a * Math.PI / 180));
+  const cos100 = (a) => trunc(100 * Math.cos(a * PI301 / 180)), sin100 = (a) => trunc(100 * Math.sin(a * PI301 / 180));
   let idx = 0;
   for (r = 0; idx < n; r += step) {
     let as = trunc(360 / (trunc(r * 44 / cap) + 1));
