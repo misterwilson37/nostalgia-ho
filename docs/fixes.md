@@ -704,6 +704,11 @@ The Palm program's own version is 1.0.4, so its patch is 1.0.4.1 (`rs.patchVersi
   spill into the next player's. The remake can't play the overwrite and lets you send as
   many as you like (`rs.chatLimit` 0). *Fix:* three a turn, as 5.0.5
   (`js/rules-palm.js` `chatLimit`).
+- **`palmHotSeat`: one person a game** (a limit, lifted as a convenience at Jake's ask, 7 Dec 2026, as 3.0.1F's
+  `frTwoHumans`). The Players window's Add (`FUN_0003412a`) takes a human only while the game has no players, so a Palm
+  game has one person and up to 8 computers (`palm-findings.md`, "Player slots"). Unpatched the remake keeps it
+  (`maxHumans: 1`). *Fix:* up to 8 people take turns on one device, sharing the nine places with the computers
+  (`js/rules-palm.js` `palmHotSeat`).
 
 ### Quirk or design (left as released)
 

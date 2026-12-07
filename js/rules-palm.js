@@ -404,9 +404,10 @@ const rs = Object.assign(base, {
   // slots, one human (FUN_0003412a, the Players window's Add and the New Game
   // window's Create: only before the game exists, else 0x1390, and while there
   // are no players yet, else "too many", 0x13a2; 5.0.5's FUN_100b7f90 takes 8) and at most 8 computers (the 8 names
-  // drawn, FUN_000692c4; the rank's limit, FUN_00038e72). The remake's hot
-  // seat (its own) shares the 9.
-  maxPlayers: 9,
+  // drawn, FUN_000692c4; the rank's limit, FUN_00038e72). So one person plays, as on
+  // iOS; the patch's fix palmHotSeat lets the remake's hot seat seat up to 8 (Jake,
+  // 7 Dec 2026), sharing the 9 slots (HO.maxHumans).
+  maxPlayers: 9, maxHumans: 1,
   // CONFIRMED (RANK 1000: 25 records of 114 bytes, the name, then from +0x2a what the rank allows in the Creation form): +0x2a the
   // lowest home system you may start as (1 Outpost ... 7 Abundant; FUN_000392ee lists from it up to Abundant), +0x2b the most
   // computers (FUN_00038e72: 1 to it), +0x2c how many home systems the computers may be given, from Outpost up (FUN_00038f5e;
@@ -548,6 +549,8 @@ rs.patchVersion = '1.0.4.1'; // the Palm program's own version is 1.0.4
 rs.fixes = O.fixes.concat([
   { id: 'palmMessages', title: 'No more than three messages a turn',
     text: 'The game keeps room for three messages a turn, and the computers never send more, but nothing stopped you sending a fourth: it was written over your gifts for the turn and past the space the End Turn keeps for each player. The patch stops at three, as the Mac game did.' },
+  { id: 'palmHotSeat', title: 'Several people can play on one device', maxHumans: null,
+    text: 'The Palm game was for one person: its Players window adds a human only while the game has no players yet. The patch lets up to eight people take turns on one device, as the other versions do; they share the Palm\'s nine places with the computers.' },
   { id: 'palmPictures', title: 'The fastest engines and strongest noses are drawn',
     text: 'A ship is drawn from an engine, a hull and a nose, but the Palm game has no picture for the top engine (6205) or the top nose (6105), so those ships were drawn with a part missing. The patch draws the highest engine and nose there are.' },
 ]);

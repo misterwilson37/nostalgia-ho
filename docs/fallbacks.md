@@ -355,11 +355,6 @@ missing, rather than claim it. Mac 1.0 (`10`) is 1.2's ruleset copied (js/rules-
 | 12 | `giftNewsAtEnd` | the giver is told at once (the remake's) | unused: no Give (`docs/original-findings.md`, Give: "1.2, 2.0 and the Amiga had none") |
 | dos | `giftNewsAtEnd` | the giver is told at once (the remake's) | unused: no Give (`docs/original-findings.md`, Give: "1.2, 2.0 and the Amiga had none") |
 | mac20 | `giftNewsAtEnd` | the giver is told at once (the remake's) | unused: no Give (`docs/original-findings.md`, Give: "1.2, 2.0 and the Amiga had none") |
-| 301 | `giftNewsAtEnd` | the giver is told at once (the remake's) | gap, a known difference: 3.0.1 tells the giver at the end of the turn (301-findings, the Gifts row: "comes at once in the remake, at the end of the turn in 3.0.1"). Not changed |
-| original | `giftNewsAtEnd` | the giver is told at once (the remake's) | gap, a difference found 7 Dec 2026: 5.0.5's Give (`FUN_1005dcb0`) only records the gift; End Turn (`FUN_10072a10`) tells the receiver (0x44c, 0x44d) and the giver (0x44e, 0x44f, reports 103-104) in the same loop (decompile, about line 95395). Not changed |
-| palm | `giftNewsAtEnd` | the giver is told at once (the remake's) | gap: probably as 5.0.5 (the same End Turn recompiled, palm-findings); not checked |
-| ios | `giftNewsAtEnd` | the giver is told at once (the remake's) | gap: probably as 5.0.5 (the same turn, ios-findings); not checked |
-| android | `giftNewsAtEnd` | the giver is told at once (the remake's) | gap: as iOS; not checked |
 | 12 | `graphStanding` | the Graph History keeps no technology standing | gap: the technology standing is 3.0.1's (`SaveGraphInfo` @a6732); whether this version's Graph History keeps one not checked |
 | 405 | `graphStanding` | the Graph History keeps no technology standing | gap: the technology standing is 3.0.1's (`SaveGraphInfo` @a6732); whether this version's Graph History keeps one not checked |
 | android | `graphStanding` | the Graph History keeps no technology standing | gap: the technology standing is 3.0.1's (`SaveGraphInfo` @a6732); whether this version's Graph History keeps one not checked |
@@ -372,7 +367,6 @@ missing, rather than claim it. Mac 1.0 (`10`) is 1.2's ruleset copied (js/rules-
 | 10 | `graphStanding` | the Graph History keeps no technology standing | as 1.2 (as 1.2: rules-10 is 1.2's rules but for what the manuals say; no 1.0 program survives, so this is rules-10's GUESS) |
 | original | `maxHumans` | up to 8 people (the remake's hot seat) | verified: 5.0.5's Num Humans menu offers 1 to 8 (`docs/505-windows.md`, MENU 206) |
 | 301 | `maxHumans` | up to 8 people (the remake's hot seat) | gap: the English 3.0.1 lets 20 − computers join (301fr-findings, `CreateGalaxy` @f0004); the remake stops at 8 |
-| palm | `maxHumans` | up to 8 people (the remake's hot seat) | gap, a difference: the Palm takes one human (palm-findings, "Player slots"); the remake's hot seat lets 8 (iOS and Android set `maxHumans: 1`). Jake's call |
 | 12 | `maxHumans` | up to 8 people (the remake's hot seat) | gap: the remake lets up to 8 people take turns (its hot seat); this version's own limit not looked up |
 | 405 | `maxHumans` | up to 8 people (the remake's hot seat) | gap: the remake lets up to 8 people take turns (its hot seat); this version's own limit not looked up |
 | dos | `maxHumans` | up to 8 people (the remake's hot seat) | gap: the remake lets up to 8 people take turns (its hot seat); this version's own limit not looked up |
@@ -396,11 +390,6 @@ missing, rather than claim it. Mac 1.0 (`10`) is 1.2's ruleset copied (js/rules-
 | palm | `scrapTypeReport` | 5.0.5's words (STR# 6020 #21) | verified: 5.0.5's STR# 6020, which the Palm keeps |
 | ios | `scrapTypeReport` | 5.0.5's words (STR# 6020 #21) | verified: 5.0.5's string, reworded by `rs.msgText` as the app does |
 | android | `scrapTypeReport` | 5.0.5's words (STR# 6020 #21) | verified: as iOS |
-| dos | `scrapTypeReport` | 5.0.5's words (STR# 6020 #21) | **differs**: 2.0 says "has been scrapped", the remake 5.0.5's "has been dismantled" (the originals' own strings, checked 7 Dec 2026: DOS 2.0 (`HO.PRS`) "Your `%Fs' ship type has been scrapped.", Mac 3.0.1 and 4.0.1 (their resource forks) "… ship type has been scrapped."; 5.0.5, the Palm and iOS "… has been dismantled."). Not changed: the English line is also the translations' key |
-| mac20 | `scrapTypeReport` | 5.0.5's words (STR# 6020 #21) | **differs**: as dos (Mac 2.0.1's own line is the one rules-12 uses for 1.2) |
-| 301 | `scrapTypeReport` | 5.0.5's words (STR# 6020 #21) | **differs**: 3.0.1 says "has been scrapped" (as dos) |
-| 405 | `scrapTypeReport` | 5.0.5's words (STR# 6020 #21) | **differs** (probably): the Mac 4.0.1 says "has been scrapped"; the Windows 4.0.5's string not read |
-| mac405 | `scrapTypeReport` | 5.0.5's words (STR# 6020 #21) | **differs**: the Mac 4.0.1 says "has been scrapped" (as dos); 4.0.5's own not read |
 | 10 | `battleText` | the engine's battle report wording | unused: as 1.2, its battles write their own reports |
 | 10 | `checkEveryStep` | the winner on the last step | unused: one step a turn (as 1.2) |
 | 10 | `computerIdentity` | the engine draws each computer's sex and name with the game's random numbers | as 1.2 (as 1.2: rules-10 is 1.2's rules but for what the manuals say; no 1.0 program survives, so this is rules-10's GUESS) |
@@ -481,9 +470,10 @@ are now the ruleset's own, from the code (`docs/original-findings.md`, section 1
 
 ## Gaps to check, by version
 
-- **Found 7 Dec 2026, not changed:** 5.0.5 (and probably the Palm, iOS and Android) and 3.0.1 tell the giver of a gift at
-  the end of the turn; the remake tells them at once (`giftNewsAtEnd` above). The Palm takes one human; the remake's hot
-  seat lets 8 (`maxHumans`). 2.0, 3.0.1 and 4.0.x said a ship type "has been scrapped"; the remake gives them 5.0.5's "has been dismantled" (only 1.2 has its own line; `scrapTypeReport`).
+- **Found 7 Dec 2026, changed the same day:** 5.0.5, the Palm, iOS, Android and 3.0.1 tell the giver of a gift at the end
+  of the turn (now their own `giftNewsAtEnd`); the Palm takes one human (now its own `maxHumans: 1`; the patch's
+  `palmHotSeat` lifts it); 2.0 (DOS, Windows 3.1, Mac 2.0.1) said a ship type "has been scrapped" (now its own
+  `scrapTypeReport`; 3.0.1 and 4.0.x already wrote theirs).
 - **The other "gap" rows written 7 Dec 2026** (`fleetDesc`, `graphStanding`, `maxHumans`, `namesFile`, `reportHistory`,
   `scrapTypeOwnMetal`, `scrapTypeReport`, Mac 1.0's `organized`): each says what is unread.
 

@@ -854,7 +854,8 @@ These are what 5.0.5's code does and what the remake now does; they look like sl
 4. **A failed purchase** doesn't use up a building slot in the remake (item 6 above):
    the remake stops at the first ship it can't pay for.
 5. **Gifts**: the sender's "You just gave ..." comes at once; 5.0.5 sends it at the end
-   of the turn with the receiver's (pass 2b, 0x44e/0x44f).
+   of the turn with the receiver's (pass 2b, 0x44e/0x44f). *(Changed 7 Dec 2026: the remake now tells the
+   giver at the end of the turn too, `rs.giftNewsAtEnd`.)*
 6. **Master points**: the cap on what one win adds is worked out at the win from your
    points then; 5.0.5 notes it when you join the game (`FUN_10063a40`). With one human
    it is the same.
@@ -1032,13 +1033,15 @@ These are what the Palm code does and what the remake now does; they look like s
 3. **Dragging a budget bar** works it out once, from where the drag began
    (`FUN_00049496` does it at every pen move).
 4. **A failed purchase** doesn't use up a building place.
-5. **Gifts**: the sender hears at once (Palm: in pass 2b, 0x44e/0x44f).
+5. **Gifts**: the sender hears at once (Palm: in pass 2b, 0x44e/0x44f). *(Changed 7 Dec 2026: at the end
+   of the turn now, as the Palm.)*
 6. **Master points**: the cap is worked out at the win (Palm notes it at the new game,
    `FUN_000395a6`); the same with one human.
 7. **Several humans** play hot seat with the remake's own cover screen. The Palm game
    has room for one: its Players window (tFRM 1300, `FUN_00039c2c`) adds a person through
    `FUN_0003412a`, which refuses once the game exists (0x1390) or has a player (0x13a2),
-   and its End and Take buttons do nothing.
+   and its End and Take buttons do nothing. *(Changed 7 Dec 2026: one person unpatched, `maxHumans: 1`; the
+   patch's `palmHotSeat` gives the hot seat back.)*
 8. **Every game starts from the default shares**: the Palm game keeps your first turn's
    research and budget shares as the next game's (`FUN_0002d91c`).
 9. **Sounds**: the skin's own (Palm: a handful of system sounds, `FUN_0002c17e`).

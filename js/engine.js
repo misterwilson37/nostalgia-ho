@@ -773,6 +773,13 @@ function feature(G, name) { return !!(rules(G).features || {})[name]; }
 // fix. A saved game without G.opts.patch plays the version as released.
 // (A ruleset built with Object.assign over another must set its own fixes.)
 function fixes(rs) { return (rs && rs.fixes) || []; }
+// the most people a version lets play, with the patch on or off (rs.maxHumans; null or left out: the remake's hot seat, up to 8).
+// A patch fix may lift it (a fix's own maxHumans: the Palm's palmHotSeat); 3.0.1F's two-human limit and its fix are the French
+// release's own rules (rs.lang.fr.releaseRules, fix frTwoHumans), already laid over rs by inLanguage
+function maxHumans(rs, patch) {
+  const f = patch ? fixes(rs).find(x => x.maxHumans !== undefined) : null;
+  return f ? f.maxHumans : rs && rs.maxHumans;
+}
 // The patch's corrections of the French, German and Turkish translations (js/languages.js
 // builds them, rs.lang.fr.fix.translations; the interface's are js/ui-text.js, a
 // row's seventh element). Listed by every version that takes its French and
@@ -1225,8 +1232,9 @@ function setPact(G, pid, other, kind, on) {
 // up to three gifts a turn; they arrive at the end of the turn. rs.giftEmpty:
 // a gift of nothing is still one of the three (5.0.5, the Palm, iOS: their
 // Give records whatever the sliders say). The giver is told at once (the
-// remake's), each amount over 0, unless the ruleset tells at the end of the
-// turn itself (rs.giftNewsAtEnd: 4.0.5)
+// remake's), each amount over 0, unless the version told them at the end of
+// the turn (rs.giftNewsAtEnd: 3.0.1 and 5.0.5's family in deliverGifts; 4.0.5 in
+// its own pass 2)
 function give(G, from, to, money, metal) {
   const p = G.players[from], rs = rules(G);
   money = Math.max(0, Math.floor(money || 0)); metal = Math.max(0, Math.floor(metal || 0));
@@ -1389,13 +1397,26 @@ function processHandovers(G) {
   }
   G.handovers = [];
 }
+// The gifts arrive: the receiver is told. With rs.giftNewsAtEnd the giver is told here too, not at Give: 3.0.1's EndTurn
+// (@a0a94-a0b7e: for each giver in turn, each gift, the receiver's notes 1000.85-.86, then the giver's 1000.87-.88) and
+// 5.0.5's (FUN_10072a10: 0x44c-0x44d, then 0x44e-0x44f, in the same loop; the Palm's and iOS's turn is the same routine).
+// So the gifts go by giver, in the order each gave them (both programs keep a list per player).
 function deliverGifts(G) {
-  for (const g of G.gifts || []) {
-    const q = G.players[g.to]; if (!q.alive) continue;
-    q.savings += g.money; q.metal += g.metal;
-    if (g.money) msg(G, q.id, report(101, G.players[g.from].name, num(G, g.money)), { icon: 'm9048' });
-    if (g.metal) msg(G, q.id, report(102, G.players[g.from].name, num(G, g.metal)), { icon: 'm9046' });
-    (q.news = q.news || []).push({ type: 'gift', from: g.from, money: g.money, metal: g.metal });
+  const atEnd = !!rules(G).giftNewsAtEnd;
+  const list = (G.gifts || []).slice();
+  if (atEnd) list.sort((a, b) => a.from - b.from); // (stable: each giver's own order kept)
+  for (const g of list) {
+    const q = G.players[g.to];
+    if (q.alive) {
+      q.savings += g.money; q.metal += g.metal;
+      if (g.money) msg(G, q.id, report(101, G.players[g.from].name, num(G, g.money)), { icon: 'm9048' });
+      if (g.metal) msg(G, q.id, report(102, G.players[g.from].name, num(G, g.metal)), { icon: 'm9046' });
+      (q.news = q.news || []).push({ type: 'gift', from: g.from, money: g.money, metal: g.metal });
+    }
+    if (atEnd) {
+      if (g.money) msg(G, g.from, report(103, q.name, num(G, g.money)), { icon: 'm9048', quiet: true });
+      if (g.metal) msg(G, g.from, report(104, q.name, num(G, g.metal)), { icon: 'm9046', quiet: true });
+    }
   }
   G.gifts = [];
   for (const p of G.players) p.giftsThisTurn = 0;
@@ -1482,7 +1503,7 @@ function newGame(opts) {
   if (rs.fixOptions) rs.fixOptions(opts);
   // opts.humans: [{ name, female }] for a hot-seat game; else one human from opts.name / opts.female
   // (rs.maxHumans: the most people a version lets play, in this language: 3.0.1F's two)
-  const H = Array.isArray(opts.humans) && opts.humans.length ? opts.humans.slice(0, Math.min(8, rs.maxHumans || 8)) : [{ name: opts.name, female: opts.female }];
+  const H = Array.isArray(opts.humans) && opts.humans.length ? opts.humans.slice(0, Math.min(8, maxHumans(rs, !!opts.patch) || 8)) : [{ name: opts.name, female: opts.female }];
   const nHum = H.length;
   const nComp = clamp(opts.computers | 0, nHum > 1 ? 0 : 1, (rs.maxPlayers || 16) - nHum); // 4.0.5: up to 20 players
   const nPlayers = nComp + nHum;
@@ -2027,7 +2048,7 @@ function load(str) {
   // a release with a limit of its own refuses a saved game with more people than it allows, with its own box (3.0.1F's
   // ReadGalaxyInfo @12065a: ALRT 3370, "limitée à 2 Joueurs Humains"); the patch (fix frTwoHumans) lifts the limit
   const rsL = rules(G);
-  if (rsL.maxHumans && rsL.limitAlert && humans(G).length > rsL.maxHumans) { const e = new Error(rsL.limitAlert.join('\n')); e.hoSave = true; throw e; }
+  if (maxHumans(rsL, !!G.opts.patch) && rsL.limitAlert && humans(G).length > maxHumans(rsL, !!G.opts.patch)) { const e = new Error(rsL.limitAlert.join('\n')); e.hoSave = true; throw e; }
   return G;
 }
 
@@ -2174,7 +2195,7 @@ const API = {
   newGame, endTurn, buildShips, yardLeft, unbuildShip, designLimits, designMin, designCost, shipCostNow, canBuildType, findOrCreateDesign, getDesign,
   fleetCount, fleetDesigns, fleetSpeed, fleetMaxRange, fleetHas, fleetKind, fleetLabel, fleetText, orderMove, orderPath, cancelMove, canReach, canMerge, queueShips, unqueueShip,
   newFleet, addShipsToStar, mergeFleets, splitFleet, scrapFleet, evacuate, colonies, seenG, seenT, maxPop, planetClass, planetIncome,
-  scrapDesign, liveDesigns, isFriend, isAllied, isBuddy, hasColonyAt, designName, namesFile, namesFileAdd, report, setPact, give, surrender, sendChat, sendCanned, deliverCanned, clearCanned, cannedList, cannedSteps, setArmageddon, hostileAt, know, observe, msg, msgAll, humans, starDist, dist, projected, totalChange, compareTable, compareInfo, shipStrength, techSum, score, save, load, borrowLimit, fmt, num, niceNum, niceNumSp, num505, money505, niceShort, moneyNice, moneyNiceSp, changeNice, change505, moneyPalmFull, plainNum, arrivalYear, popNum, currency, euroAfter, sumText, prefs: PREFS,
+  scrapDesign, liveDesigns, maxHumans, isFriend, isAllied, isBuddy, hasColonyAt, designName, namesFile, namesFileAdd, report, setPact, give, surrender, sendChat, sendCanned, deliverCanned, clearCanned, cannedList, cannedSteps, setArmageddon, hostileAt, know, observe, msg, msgAll, humans, starDist, dist, projected, totalChange, compareTable, compareInfo, shipStrength, techSum, score, save, load, borrowLimit, fmt, num, niceNum, niceNumSp, num505, money505, niceShort, moneyNice, moneyNiceSp, changeNice, change505, moneyPalmFull, plainNum, arrivalYear, popNum, currency, euroAfter, sumText, prefs: PREFS,
 };
 if (typeof module !== 'undefined') {
   module.exports = API;

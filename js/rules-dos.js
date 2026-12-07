@@ -2121,6 +2121,9 @@ E.registerRules('dos', Object.assign({}, O, {
   limbo: limbo20,                         // report 1016's "star -1" for a fleet in hyperspace (above)
   limboMac: limboMac20,                   // the same read by Mac 2.0.1 and 1.2 (rules-mac20, rules-12: limbo)
   scrapTypeOwnMetal: true,                // report 1017 counts only the metal that came back to you
+  // CONFIRMED (HO.PRS, report 1017: "Your `%Fs' ship type has been scrapped. %d of this type scrapped for %Fs metal."): 2.0's
+  // own words, its quotes a backtick and an apostrophe; until 7 Dec 2026 the remake gave it 5.0.5's "dismantled" (report 21)
+  scrapTypeReport: (name, n, m) => `Your \`${name}' ship type has been scrapped. ${n} of this type scrapped for ${m} metal.`,
   scrapWords: { type: ['Scrap This Type', 'Scrap This Type'], typeCheck: true, fleet: ['Scrap Current Fleet', 'Don\'t Scrap Current Fleet'], marked: 'Fleet to be scrapped for metal.' }, // dialog 31 item 400, a check box; strings 0x168-0x169; the panel's line (string at 1a2c)
   hints: false, // this game had no between-turn tips (4.0.5 and 5.0.5 do)
   // CONFIRMED (FUN_1040_269d): a finished terraforming or mining part's share

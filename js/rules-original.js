@@ -3033,11 +3033,12 @@ Object.defineProperties(E.RULESETS.original, Object.fromEntries(Object.entries({
   // +0xa0, takes the money and metal at once, plays sound 5000 and redraws.
   // In pass 2b (FUN_10072a10) the receiver gets each amount over 0 with
   // "%s has just given you $%s." / "... %s metal." (0x44c, 0x44d) and the
-  // giver hears "You just gave %s $%s." / "... %s metal." (0x44e, 0x44f; the
-  // remake tells the giver at once, docs/open-questions.md). No other limit:
+  // giver hears "You just gave %s $%s." / "... %s metal." (0x44e, 0x44f) in the
+  // same loop (rs.giftNewsAtEnd: the engine's deliverGifts; until 7 Dec 2026 the
+  // remake told the giver at once). No other limit:
   // an ally or not, at war or not. (js/skins/classic/ui.js openGive)
   giveWindow: { style: '505', title: 'Give Money/Metal', recipient: 'Recipient:', money: 'Money:', metal: 'Metal:', cancel: 'Cancel', ok: 'Give', remember: 'chatTo', ticks: 11 },
-  giftEmpty: true,
+  giftEmpty: true, giftNewsAtEnd: true,
   // CONFIRMED (PPob 139 "Preferences", docs/505-windows.md; WIND 139, 429 x
   // 300, Cancel and OK): the check box group "Show Event Messages" over "But
   // Only The Most Important Ones" (greyed when the group is off), "Review

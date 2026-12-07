@@ -91,6 +91,8 @@ const FIXES = D.fixes.filter(f => f.id !== 'orgFuelCount' && f.id !== 'attack16'
 
 // Mac 2.0.1 plays 2.0's turn (js/rules-dos.js), with the differences above
 E.registerRules('mac20', Object.assign({}, D, {
+  // Mac 2.0.1's own words for report 1017 (its STR# 1000.18, as 1.2's English, rules-12): curly quotes, not the DOS's `'
+  scrapTypeReport: R12.scrapTypeReport,
   // CONFIRMED (ComparePlayers @1208d4 and its item proc @120b0a, DLOG/DITL 6050, DITL 6100, STR# 1008 and 1020): the Windows 2.0 code on the Mac. The
   // dialog is 486 x 296; the chart item (13, 26) 455 x 225 holds the axes 50 pixels in from its left and 14 from its bottom, with the labels inside; the
   // titles are STR# 1020.5, .18, .19, .20 (".20" is misspelt "elminated"); every row's icon is your own colony's, 1000 + the player's icon number.

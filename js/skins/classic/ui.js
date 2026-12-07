@@ -6507,10 +6507,10 @@ function hostOnline(options) {
     let r;
     try { r = options(); } catch (e) { showBug(e, 'Play online'); return; }
     const { d, o } = r, rs = HO.RULESETS[o.rules] ? HO.rulesIn(o.rules, o.lang || null, !!o.patch) : {};
-    if ((rs.maxHumans || 6) < 2) { toast(`${editionLabel(o.rules)} is for one player: online play needs a version several people can play.`); return; }
+    if ((HO.maxHumans(rs, !!o.patch) || 6) < 2) { toast(`${editionLabel(o.rules)} is for one player: online play needs a version several people can play.`); return; }
     // the page's own look stays its own; the seed is drawn when the game starts
     for (const k of ['sounds', 'os', 'humans']) delete o[k];
-    const seats = Math.min(Math.max(2, +d.humans || 2), Math.min(8, rs.maxHumans || 6));
+    const seats = Math.min(Math.max(2, +d.humans || 2), Math.min(8, HO.maxHumans(rs, !!o.patch) || 6));
     closeModal();
     const body = el('div', { class: 'lobby' }, el('p', { class: 'sub' }, 'Making the game…'));
     modal('Play online', body, { cls: 'small', sticky: true });
@@ -6531,7 +6531,7 @@ function openLobby(id) {
     ONL.card = c;
     if (c.status !== 'lobby') { closeModal(); openOnlineGame(id); return; }
     const host = c.host === uid, link = `${location.origin}${location.pathname}?join=${c.code}`;
-    const rs = HO.RULESETS[c.rules] ? HO.rulesIn(c.rules, (c.opts && c.opts.lang) || null, !!(c.opts && c.opts.patch)) : {}, maxSeats = Math.min(8, rs.maxHumans || 6);
+    const rs = HO.RULESETS[c.rules] ? HO.rulesIn(c.rules, (c.opts && c.opts.lang) || null, !!(c.opts && c.opts.patch)) : {}, maxSeats = Math.min(8, HO.maxHumans(rs, !!(c.opts && c.opts.patch)) || 6);
     const seatSel = el('select', { 'aria-label': 'Seats', disabled: host ? false : 'disabled', onchange: (e) => CLOUD.games.settle(id, { nSeats: +e.target.value }).catch(er => toast(CLOUD.errorText(er))) },
       ...[...Array(maxSeats - 1).keys()].map(i => i + 2).filter(n => n >= c.members.length).map(n => el('option', { value: String(n), selected: n === c.nSeats ? 'selected' : false }, String(n))));
     const names = c.members.map((u, i) => el('li', null, `${i + 1}. ${((c.names || {})[u] || {}).name || 'Player'}${u === c.host ? ' (host)' : ''}${u === uid ? ' (you)' : ''}`));
@@ -7152,7 +7152,7 @@ function newGameDialog() {
     const lang0 = HO.languages(ngr).length ? (langSel.dataset.rules === d.rules ? langSel.value : (titleLang() === 'en' || HO.languages(ngr).includes(titleLang()) ? titleLang() : 'en')) : null;
     // (a release with a limit of its own, 3.0.1F's two people, keeps the other choices: choosing one gets the program's box,
     // rs.limitAlert, ALRT 3370; the patch, fix frTwoHumans, lifts it)
-    const rsH = HO.rulesIn(d.rules, lang0, !!d.patch), hsel = f.querySelector('select[name=humans]'), maxH = rsH.maxHumans || 6;
+    const rsH = HO.rulesIn(d.rules, lang0, !!d.patch), hsel = f.querySelector('select[name=humans]'), maxH = HO.maxHumans(rsH, !!d.patch) || 6;
     humansLimit = rsH.limitAlert && maxH >= 2 ? { max: maxH, text: rsH.limitAlert } : null;
     for (const o of hsel.options) o.hidden = !humansLimit && +o.value > maxH;
     if (+hsel.value > maxH) hsel.value = String(maxH);
@@ -7228,7 +7228,7 @@ function newGameDialog() {
     renamePlayer(d.name, 'keep'); localStorage.setItem('ho5.name', d.name); localStorage.setItem('ho5.rules', d.rules); // (a new name keeps the points: the Palm's Creation asks first, crName)
     if (d.computers === 'any') d.computers = String(1 + Math.floor(Math.random() * 8));
     const ngr = HO.RULESETS[d.rules] || {};
-    const nh = Math.min(+d.humans || 1, HO.rulesIn(d.rules, !langRow.hidden && d.lang ? d.lang : null, !patchBox.hidden && !!d.patch).maxHumans || 6);
+    const nh = Math.min(+d.humans || 1, HO.maxHumans(HO.rulesIn(d.rules, !langRow.hidden && d.lang ? d.lang : null, !patchBox.hidden && !!d.patch), !patchBox.hidden && !!d.patch) || 6);
     if (ngr.optionBoxes === false) { d.alliances = d.luck = d.novas = 'on'; } // no boxes: all on
     const humans = nh > 1 ? [{ name: d.name || 'Player 1', female: d.female === '1' }] : null;
     for (let i = 2; i <= nh; i++) { humans.push({ name: d['h' + i] || 'Player ' + i, female: d['hf' + i] === '1' }); localStorage.setItem('ho5.name' + i, d['h' + i] || ''); }

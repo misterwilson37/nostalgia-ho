@@ -105,13 +105,13 @@ code on 7 Dec unless it says otherwise.
 - **`tools/online-test.js`** has never been run against the real Firebase emulators (`docs/12-findings.md`, "Still not run").
 - **`node tools/fallbacks.js` passes (7 Dec):** every engine default each ruleset relies on has its row in `docs/fallbacks.md`
   ("Version flags and Mac 1.0, written 7 Dec 2026"); the pre-commit hook runs it when a ruleset or the engine changes.
-  Writing the rows found three differences from the originals, **not changed yet** (each changes play or a translated line):
-  - a gift's giver is told at once; 5.0.5 (decompile, End Turn) and 3.0.1 tell them at the end of the turn, and probably
-    the Palm, iOS and Android too (`giftNewsAtEnd`);
-  - 2.0, 3.0.1 and 4.0.x reported a scrapped ship type as "has been scrapped"; the remake gives them 5.0.5's "has been
-    dismantled" (`scrapTypeReport`; the English line is also the translations' key);
-  - the Palm took one human; the remake's hot seat lets 8 (`maxHumans`; iOS and Android are held to one). Jake's call.
-  Of the 143 new rows, 66 are verified, 24 unused, 5 differ (above), 6 are Mac 1.0 taking 1.2's behaviour as a guess, and
+  Writing the rows found three differences from the originals, **all three fixed 7 Dec 2026** (at Jake's ask):
+  - a gift's giver is now told at the end of the turn, as 5.0.5 (End Turn, `FUN_10072a10`), the Palm, iOS and Android
+    (the gifts delivered in pass 2b, 0x44c-0x44f) and 3.0.1 (`EndTurn @a0a94-a0b7e`) did (`rs.giftNewsAtEnd`);
+  - 2.0 (DOS, Windows 3.1, Mac 2.0.1) reports a scrapped ship type in its own words, "has been scrapped", not 5.0.5's
+    "has been dismantled" (`scrapTypeReport` in rules-dos and rules-mac20); 3.0.1 and 4.0.x already wrote their own;
+  - the Palm takes one person, as the original; the patch's new fix `palmHotSeat` lets up to 8 take turns (`maxHumans`).
+  Of the 143 rows first written, 66 were verified, 24 unused, 5 differed (above; rows since removed or corrected), 6 are Mac 1.0 taking 1.2's behaviour as a guess, and
   42 are "gap": not settled by anything read yet, each saying what is missing.
 - **The 5.0.5 manual's dead links behind the patch** (`?patch=1`) and **every version in every language**: Jake's decisions 2 and 3
   in `docs/translations-notes/HANDOFF.md`, not built. The Turkish suffix and typo patches (decision 1) are in

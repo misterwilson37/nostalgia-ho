@@ -2272,8 +2272,9 @@ E.registerRules('301', Object.assign({}, D, {
   // back between 0 and the Ship Savings (the metal), 0 when below 0; Cancel
   // above Give (the default). Give with both 0, or with no cell picked,
   // gives nothing; else the gift (to the first picked cell's player) is
-  // recorded, taken at once, sound 5000. Delivered in pass 2 (the giver's
-  // note at once in the remake)
+  // recorded, taken at once, sound 5000. Delivered in pass 2, where the
+  // giver hears too (EndTurn @a0a94-a0b7e: rs.giftNewsAtEnd)
+  giftNewsAtEnd: true,
   giveWindow: { style: 'grid', to: 'Give Stuff To:', money: 'Give How Much Money?', metal: 'Give How Much Metal?', cancel: 'Cancel', ok: 'Give',
     remember: false, cols: 5, rows: 4, cell: 45, order: order301, limit: 'Sorry, you can only give three gifts per turn.' },
   SKILLS, HIT, hit, SHAPES: W.SHAPES, SIZES: W.SIZES, interestOn, techLevelCost, research, aiSpec,

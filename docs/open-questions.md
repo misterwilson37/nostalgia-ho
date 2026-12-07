@@ -180,7 +180,6 @@ Where a browser can't do what the original did, or the remake had to pick.
 - The turn time limit (a network game's setting in 5.0.5) is offered when several people
   take turns, with "None" as the remake's own first choice; its countdown is written on
   the End Turn button.
-- Gifts: the sender hears at once, not at the end of the turn.
 - The master points one win may add are worked out at the win (5.0.5: when you joined).
 - A purchase that fails for money still uses a building place in 5.0.5; the remake stops
   at the first ship it can't pay for.
