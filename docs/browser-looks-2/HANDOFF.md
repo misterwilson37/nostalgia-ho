@@ -38,7 +38,7 @@ logos or marks (no Netscape "N", Safari compass, Firefox fox, no maker's name in
   nearly all are the iPhone and Android skins' dark dialogs under any light look, which the bases share. In a look's own skins: system75 0, netscapemac75 0,
   safari1 2 and firefox1 4 (both Cozy's own "Ho!" logo and Metal row), communicator 8 (the w95 skin's teal title card; Netscape 3 has the same 8).
 - WebKit (WebKitGTK 2.52), skins classic, mac3c, mac4c, w95 x the five looks: 8, 8, 13, 8, 8 failing spans; own skins 0 except communicator's same 8.
-- Layout on the iPhone, Amiga and Palm skins (`review/other-skins.png`): nothing breaks; the Amiga skin draws its own windows, as with every look.
+- Layout on the iPhone, Amiga and Palm skins (`docs/browser-looks-2/other-skins.png`): nothing breaks; the Amiga skin draws its own windows, as with every look.
 - Hand-fixed on the way: a `font:` shorthand that reset `line-height` (pill text sat high), and Safari 1.0's toolbar words being overridden by the iPhone, Android and Cozy skins' own menu colours (a stronger selector, `html:root:root #menubar .mbtn`).
 
 ## Not verified

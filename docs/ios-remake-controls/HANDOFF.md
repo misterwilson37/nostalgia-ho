@@ -57,7 +57,7 @@ calls its recipient list `to`. 4. Compare Players' title was scrolled out of sig
 | `human-play.js`, `currency-check.js ios android`, `notes-check.js`, `ui-lang-audit.js ios` | all ok |
 | `skin-remake-ios-lang.js` (5.0.5, 4.0.5, DOS, Mac 2.0.1; fr de tr es) | only cognates (Metal, Tanker, Satellite, Armageddon, Temp, Points), the app's own French "Off" and "Auto Play", and the game's own rank names (City Slicker ...: data, English in the classic window too) |
 
-Screenshots: `docs/ios-remake-controls/screens/` (phone 844 x 390 and iPad 1024 x 768; 4.0.5, 5.0.5, DOS 2.0, 1.2, Mac 2.0.1).
+Screenshots: private repo, `audit/ios-remake-controls/screens/` (`SCREENS.md`) (phone 844 x 390 and iPad 1024 x 768; 4.0.5, 5.0.5, DOS 2.0, 1.2, Mac 2.0.1).
 
 ## Not done, or to decide
 - **Not exercised:** the Halls' online side (Everyone / Newest / Best: written, not clicked); Group Fleets' moves and Radical Research's cancel (the app's screens opened, not used); Auto Play's check (it starts a run);

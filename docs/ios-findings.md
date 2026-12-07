@@ -936,6 +936,9 @@ temperature the panel's ("72.0ºF", a point). `docs/dos-findings.md`, "The repor
 
 ## Display audit (November 2026, begun; not finished)
 
+> **Now (7 Dec 2026):** finished: 5,044 of 5,044 routines, 0 gaps (`node tools/display-audit.js ios`). This section and the passes
+> after it are the work as it went; what is still open is in `docs/status-ios.md`, "What is left".
+
 **State.** Every one of the 5,044 routines has a row in `docs/display/ios.json` (`node tools/display-audit.js ios`; the routine list is
 `docs/display/ios-routines.tsv`, from the private repo's `decompiled/ios-1.2.9/index.tsv`; the decompile and its method are in that repo's
 `HOW.md`). Settled: 4,502 `internal` (cocos2d, CocosDenshion, TouchJSON, FontLabel, Game Kit helpers and the finger-tip overlay by class; accessors,

@@ -1,5 +1,9 @@
 # Integrating the French, German and Spanish notes and manuals, and the DOS 2.0 / Mac 3.0.1 manuals
 
+> **Done, and since changed (7 Dec 2026):** this was integrated; the code below is the plan as handed over. Today `js/help.js` opens
+> Mac 2.0.1's own manual (`assets/manuals/2.0-mac/`, English only) instead of the DOS 2.0 manual, and Mac 1.0 has its own
+> (`assets/manuals/1.0/`); Mac 1.2F still opens the DOS 2.0 manual. The live table is `HOMANUALS` in `js/help.js`.
+
 For the main Claudling. Three pieces of side work, folded into one zip:
 
 - **Footnote Fizzbin's manuals:** the DOS 2.0 manual as web pages (from `dos-2.0.pdf`) and the printed **Mac 3.0

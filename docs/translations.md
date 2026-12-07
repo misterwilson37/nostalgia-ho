@@ -728,8 +728,10 @@ translated from their English, with the source line saying so):
   folder. Each page ends with a line saying it is the remake's translation, linking its
   English page. The Help menu opens the game's language (`HOMANUALS[id][code]`, `js/help.js`),
   else English with "(in English)". New English manuals: the DOS 2.0 manual as pages
-  (`2.0-dos`, from `dos-2.0.pdf`) and the printed Mac 3.0 manual (`3.0.1`), which Mac 3.0.1,
-  1.2 and 2.0.1 now open. Build and notes: `docs/manuals/`, `tools/manuals/`.
+  (`2.0-dos`, from `dos-2.0.pdf`; Help for DOS, Windows 3.1 and Mac 1.2F games) and the printed
+  Mac 3.0 manual (`3.0.1`; Mac 3.0.1). Two more, English only, from Jake's scans of PC Games
+  Vault's copies: the Mac 1.0 manual (`1.0`; Mac 1.0) and, since 7 Dec 2026, the Mac 2.0 manual
+  (`2.0-mac`; Mac 2.0.1, which opened the DOS 2.0 manual before). Build and notes: `docs/manuals/`, `tools/manuals/`.
 - **Not reviewed by a native speaker**: Gemini checked the rows and pages (the translators'
   README, "Gemini's review"); no native speaker has. The translation notice and a "Translation
   notes..." item (`docs/translations-notes/FOR-THE-MAIN-CLAUDLING-translation-notice.md`) are

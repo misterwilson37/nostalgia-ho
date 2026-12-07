@@ -4,6 +4,10 @@
 
 # HANDOFF: manuals for DOS 2.0 and Mac 3.0.1
 
+> **Done, and since changed (7 Dec 2026):** this was integrated; the code below is the plan as handed over. Today `js/help.js` opens
+> Mac 2.0.1's own manual (`assets/manuals/2.0-mac/`, English only) instead of the DOS 2.0 manual, and Mac 1.0 has its own
+> (`assets/manuals/1.0/`); Mac 1.2F still opens the DOS 2.0 manual. The live table is `HOMANUALS` in `js/help.js`.
+
 Session name: **Footnote Fizzbin** (log it with the other Claudlings'). Scripts are at 1.0.0.
 
 ## 1. What to do (the other Claudling's checklist)
