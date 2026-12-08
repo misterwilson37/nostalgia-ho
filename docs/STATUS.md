@@ -79,7 +79,7 @@ private repo, `originals/mac-2.0-manual/`) is now 2.0.1's Help the same way (7 D
   Still to read: DOS, Windows 2.0, the Amiga, the Palm, iOS and Android. An empty name plays as "Player", the remake's
   own ("Jake" was the default before, and is gone).
 - **Full Hoedown's play-changing ideas** (`docs/hoedown.md`, "Would change the play"): not built, for Jake to choose.
-- **Long term (Jake, 6 Dec):** the AI-made skins' note in every language; a capture of 5.0.5 on Mac OS X. `docs/roadmap.md`.
+- **Long term (Jake, 6 Dec):** the AI-made skins' note in every language; a capture of 5.0.5 on Mac OS X (8 Dec: Tiger would not boot in QEMU 11.1 on Jake's Mac, OpenBIOS read nothing on the disc; parked until a working Mac OS X PowerPC setup turns up). `docs/roadmap.md`.
 - **Waiting on others:** Delta Tao's answers (`docs/open-questions.md` section 1); files not in hand (1.2F's colour pictures, the
   German DOS 2.0's disk 2); a real Amiga (optional).
 - **Other versions** (5.0.5, the Palm, iOS / Android, the remake's own skins): see "Other versions" below.
