@@ -141,6 +141,9 @@ code on 7 Dec unless it says otherwise.
   once the account code has loaded; the test's Escape had closed Saved games and the offer counted as the same window, whose way out, "Not now",
   the test didn't know. Escape closes the offer. The Palm skin's 3.0.1 Build, failing there too, was fixed the
   same day (6a050e9: Allow Debt, as above). `amiga/ios` failed once and passed twice.
+  **The full desktop run, 8 Dec 2026** (one skin at a time, 18 skins x 13 rulesets, at 1956519 with today's later fixes; about 2 hours): 233
+  of 234 passed. The one failure, `amiga/ios` at plan-route, was the test: the fleet's star lay under the Amiga's Reports window, and a
+  person scrolls the map; the test now does (`clickStar`). The other sizes (phone-l, pad, 4k) have not had the full run.
 - **`tools/online-test.js`** has never been run against the real Firebase emulators (`docs/mac12-remake-controls/FINDINGS.md`, "Still not run").
 - **`node tools/fallbacks.js` passes (7 Dec):** every engine default each ruleset relies on has its row in `docs/fallbacks.md`
   ("Version flags and Mac 1.0, written 7 Dec 2026"); the pre-commit hook runs it when a ruleset or the engine changes.

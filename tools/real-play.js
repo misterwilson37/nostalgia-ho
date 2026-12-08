@@ -299,6 +299,8 @@ async function playRun(browser, job, outDir, idx) {
       if (m === 'off-screen') { await G((id) => { HOAPI.centerOn(id); HOAPI.draw(); }, id); await sleep(150); const q = await starPoint(id); p.x = q.x; p.y = q.y; m = await mapHit(p.x, p.y); } // (a person pans the map)
       // (the DOS skin's map is a window onto the galaxy, as the program's: a star in its top corner lies under the End Turn button; a person scrolls with the bars or zooms out with the key the Galaxy menu shows, "-")
       for (let k = 0; k < 2 && m && /^covered/.test(m) && await ev(() => !!document.querySelector('.dosbar')); k++) { await page.keyboard.press(ZOOM_OUT); await sleep(250); const q = await starPoint(id); p.x = q.x; p.y = q.y; m = await mapHit(p.x, p.y); }
+      // (any other window over the star, the Amiga's Reports over the map's corner: a person scrolls the map to bring the star out from under it)
+      if (m && /^covered/.test(m)) { await G((id) => { HOAPI.centerOn(id); HOAPI.draw(); }, id); await sleep(150); const q = await starPoint(id); p.x = q.x; p.y = q.y; m = await mapHit(p.x, p.y); }
       if (m) { (soft ? warn : fail)(`${what}: the star at ${Math.round(p.x)},${Math.round(p.y)} is ${m}${soft ? ' (a person picks another star)' : ''}`); return false; }
       await ptr.tap(p.x, p.y); await sleep(250); return true;
     };
