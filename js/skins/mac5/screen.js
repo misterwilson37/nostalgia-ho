@@ -53,10 +53,13 @@ new MutationObserver(() => {
 // Where a dialog opens: the WINDs say "alert position on the main screen" (0x300a; most of the others carry no position, and the program
 // places them the same way): centred across, a fifth of the space under the menu bar above it (shot 160: the OK / Cancel box's top at 133 of
 // 768, the Armageddon device's at 112 in shot 158). The window is placed again whenever its size changes (dressed after it opens).
+// Build Ships (WIND 137) and Group Fleets (WIND 140) say "centre on the main screen" instead (0x280a, read from the resource file 8 Dec 2026):
+// centred under the menu bar (shot 015: Build's window from 172 to 614, its middle at 393 of the 20-768 below the menu bar).
 function placeAlert(w) {
   if (w.dataset.m5pos) return; w.dataset.m5pos = '1';
   const go = () => { if (!w.isConnected || !de.classList.contains('m5win')) return; const mb = document.getElementById('menubar'), top = mb ? mb.getBoundingClientRect().bottom : 0;
-    const h = w.getBoundingClientRect().height, free = Math.max(0, window.innerHeight - top - h); w.style.marginTop = Math.round(top + free / 5) + 'px'; };
+    const centre = w.classList.contains('m5buildwin') || w.classList.contains('m5groupwin');
+    const h = w.getBoundingClientRect().height, free = Math.max(0, window.innerHeight - top - h); w.style.marginTop = Math.round(top + free / (centre ? 2 : 5)) + 'px'; };
   go(); if (window.ResizeObserver) new ResizeObserver(go).observe(w);
 }
 T.m5 = M5;
@@ -1292,6 +1295,7 @@ function listWindow(title, cols, rows, opt) {
   const draw = () => {
     head.innerHTML = ''; list.innerHTML = '';
     cols.forEach((c, i) => { const h = elx('button', 'm5lvc' + (i === sortBy ? ' on' : ''), TL(c.t)); h.type = 'button'; h.style.width = U(c.w); h.addEventListener('click', () => { if (sortBy === i) desc = !desc; else { sortBy = i; desc = !!cols[i].desc; } draw(); }); head.append(h); });
+    { const l = cols.slice(0, sortBy).reduce((n, c) => n + c.w, 0); list.style.setProperty('--lvon-l', U(l)); list.style.setProperty('--lvon-r', U(l + cols[sortBy].w)); } // (the sorted column's shade runs to the list's foot: shots 017, 022)
     const key = cols[sortBy].key || ((r) => r.cells[sortBy]);
     const rs = rows.slice().sort((x, y) => { const p = key(x), q = key(y); const v = typeof p === 'number' && typeof q === 'number' ? p - q : String(p).localeCompare(String(q)); return desc ? -v : v; });
     rs.forEach(r => {
@@ -1340,7 +1344,13 @@ function starsWindow() {
   const X = a.exploredData(), yrs = (g.opts && +g.opts.yearsPerTurn) || 10;
   const rows = X.seen.map(s => {
     const k = X.rec(s), c = X.climate(s), q = X.q(s);
-    const lk = a.starLook ? a.starLook(s.id) : null, im = elx('img', 'm5lvpic'); im.alt = ''; const src = lk && (lk.pic || (a.IMG[lk.base])); if (src && src.src) im.src = src.src; else if (src && src.toDataURL) im.src = src.toDataURL();
+    const lk = a.starLook ? a.starLook(s.id) : null, im = elx('img', 'm5lvpic'); im.alt = ''; const src = lk && (lk.pic || (a.IMG[lk.base]));
+    // the cell (FUN_100bc534, and its twin FUN_100bc5b4) draws the planet (FUN_10090170) and over it the owner's hat: another's (FUN_1008fbe0)
+    // or yours (FUN_1008fe00, once seen), in the planet's rect, as the map does (shot 022): the map's own layout, the planet 40 across
+    const hat = lk && lk.hat && a.IMG[lk.hat];
+    if (src && hat) { const cv = document.createElement('canvas'); cv.width = 48; cv.height = 50; const cx = cv.getContext('2d'), x = 24, y = 29, h = 40 * 1.18;
+      cx.drawImage(src, x - 20, y - 20, 40, 40); cx.drawImage(hat, x - h / 2, y - h * 0.62, h, h * hat.height / hat.width); im.src = cv.toDataURL(); im.classList.add('hat'); }
+    else if (src && src.src) im.src = src.src; else if (src && src.toDataURL) im.src = src.toDataURL();
     const date = k.seen === g.turn || s.owner === a.ME ? TL('Current') : String(g.year - (g.turn - k.seen) * yrs);
     // (Quality: the star's rating (FUN_100720d0) times a constant from the program's data, "%2.1f": shot 022's 10.0 for a home (rating 20)
     // and 9.0 for Kamino (18) make it a half)
@@ -1504,12 +1514,17 @@ function rankWindow() {
   body.append(at(elx('div', 'm5pic4900'), 418, 8, 85, 214), t(TL('Network Master Points:'), 8, 12, 172), t('0', 190, 12, 150), t(TL('Total Master Points:'), 8, 32, 171), t(H().niceNum(pr.points), 190, 32, 150),
     t(TL('MPs Needed to Advance:'), 8, 52, 171), t(H().niceNum(Math.max(0, next)), 190, 52, 150));
   const box = at(elx('div', 'm5lv'), 8, 80, 401, 260), head = elx('div', 'm5lvh'), list = elx('div', 'm5lvb');
-  [['Rank', 150], ['Achieved', 249]].forEach(([n, w], i) => { const h = elx('button', 'm5lvc' + (i === 1 ? ' on' : ''), TL(n)); h.type = 'button'; h.style.width = U(w); head.append(h); });
-  for (let i = cur; i >= 0; i--) { const r = elx('div', 'm5lvr'); const c1 = elx('div', 'm5lvd l', '◆ ' + TL(R[i][0])), c2 = elx('div', 'm5lvd on l', new Date(dates[i]).toLocaleDateString(lang, { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' })); c1.style.width = U(150); c2.style.width = U(249); r.append(c1, c2); list.append(r); }
+  // (no column shaded as sorted; the headings left, over the cells' words: "Rank" 27 in, "Achieved" 7; the diamond 14 in, the rank's name 26: shot 013)
+  [['Rank', 150, 27], ['Achieved', 249, 7]].forEach(([n, w, l]) => { const h = elx('button', 'm5lvc l', TL(n)); h.style.setProperty('--lvl', U(l));
+    h.type = 'button'; h.style.width = U(w); head.append(h); });
+  for (let i = cur; i >= 0; i--) { const r = elx('div', 'm5lvr'); const c1 = elx('div', 'm5lvd l m5rk'); c1.append(elx('i', 'm5dia', '◆'), document.createTextNode(TL(R[i][0]))); const c2 = elx('div', 'm5lvd l', new Date(dates[i]).toLocaleDateString(lang, { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' })); c1.style.width = U(150); c2.style.width = U(249); r.append(c1, c2); list.append(r); }
   box.append(head, list);
   const ok = at(elx('button', 'm5btn def', TL('OK')), 429, 316, 69, 20); ok.type = 'button'; ok.addEventListener('click', () => a.closeModal());
   body.append(box, ok);
-  a.modal(a.me ? TL('Rank History') : TL('Rank History'), body, { cls: 'm5dlg m5rankwin' });
+  // the title: STR# 6001 #19 "%s’s Rank History" filled with the preferences' name (prefs +0x1a0, the name New Game gives the player:
+  // FUN_100696c0, shot 013's "Peter’s Rank History"); here the licence name, as About's
+  const g = a.G, nm = (a.cloudUser && a.cloudUser() && a.cloudUser().displayName) || (g && a.me() && a.me().name) || (() => { try { return localStorage.getItem('ho5.name') || ''; } catch (e) { return ''; } })();
+  a.modal(nm ? TL('%s’s Rank History').replace('%s', nm) : TL('Rank History'), body, { cls: 'm5dlg m5rankwin' });
   return true;
 }
 // the page's own 5.0.5 windows, dressed as the program's (Dip 157, Surrender 147: PICT 4902 at its left, Send Message 160: "Send", Give 154)

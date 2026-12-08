@@ -447,6 +447,7 @@ root.HOUI.add([
 ['MPs Needed to Advance:', 'Points pour monter en grade :', 'Punkte bis zum Aufstieg:', 'Yükselmek İçin Gereken Puan:', 'Puntos para ascender:'],
 ['Achieved', 'Obtenu', 'Erreicht', 'Kazanıldı', 'Obtenido'],
 ['Rank History', 'Historique des grades', 'Ranggeschichte', 'Rütbe Geçmişi', 'Historial de rangos'],
+['%s’s Rank History', 'Historique des grades de %s', 'Ranggeschichte von %s', 'Rütbe Geçmişi: %s', 'Historial de rangos de %s'],
 ['Fleet Information', 'Informations sur la flotte', 'Flotteninformation', 'Filo Bilgisi', 'Información de la flota'],
 ['Ship Information', 'Informations sur les vaisseaux', 'Schiffsinformation', 'Gemi Bilgisi', 'Información de las naves'],
 ['Ship Type Information', 'Informations sur le type', 'Schiffstyp-Information', 'Gemi Tipi Bilgisi', 'Información del tipo'],
