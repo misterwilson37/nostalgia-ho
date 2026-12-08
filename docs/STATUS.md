@@ -117,10 +117,16 @@ code on 7 Dec unless it says otherwise.
   `--skin=mac5` and `--skin=ios` with `301`: Build offered nothing on the first turn. Both windows applied 5.0.5's Allow Debt to every
   ruleset, and a 3.0.1 game starts with no savings. Only the 5.0.5 family has the choice (`rs.turn505`, `rs.allowDebt`); the others always
   buy down to the borrowing limit (the engine's `buildShips`). Under those, mac5's box is now ticked and dimmed and iOS's row left out
-  (`buildWindow` in `js/skins/mac5/screen.js`; the Build dialog in `js/skins/ios/ui.js`). `--skin=ios` with `405` and `mac405`: the fleet
+  (`buildWindow` in `js/skins/mac5/screen.js`; the Build dialog in `js/skins/ios/ui.js`; the Palm skin's too, `js/skins/palm/screen.js`, 6a050e9). `--skin=ios` with `405` and `mac405`: the fleet
   list on the map jumped back to its top at every redraw, so a fleet below its foot couldn't be dragged (`fleetNode` measured the list at its
   full height and lost its scroll; the panel's rebuild did too). Both now keep the scroll. The test also now drags the fleet it checks, and
   scrolls that fleet's row into view (`tools/real-play.js`); ios/original's send, which failed once in four runs, passed after these changes; whether it had the same cause is not proven.
+- **Real-play failures found 8 Dec 2026 in the full desktop run, all also on 150bab3, not followed up** (the full run of every skin and
+  ruleset takes over 30 minutes; it was stopped at about 180 of its runs): `--skin=mac3`, `mac3c`, `mac4` and `mac4c` with `301` and
+  `mac405`: send-fleet finds no fleet dot on the map to drag (the fleet is listed and selected in the star box); `mac3` with `301` also:
+  clicking the colony selected no star. `--skin=w95 --rules=android`: the Saved games window (Ho! 4 menu) won't close by Escape and has
+  no button. The Palm skin's 3.0.1 Build, failing there too, was fixed the same day (6a050e9: Allow Debt, as below). `amiga/ios` failed
+  once and passed twice.
 - **`tools/online-test.js`** has never been run against the real Firebase emulators (`docs/mac12-remake-controls/FINDINGS.md`, "Still not run").
 - **`node tools/fallbacks.js` passes (7 Dec):** every engine default each ruleset relies on has its row in `docs/fallbacks.md`
   ("Version flags and Mac 1.0, written 7 Dec 2026"); the pre-commit hook runs it when a ruleset or the engine changes.
