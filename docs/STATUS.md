@@ -147,7 +147,10 @@ code on 7 Dec unless it says otherwise.
   (it now scrolls it in first; passed on a rerun). It also showed a real bug: the Mac 3 skin's money pane under Mac 4.0.5's rules read
   "(Int: undefined0)" (the pane didn't pass the currency sign to `rs.interestRow`; now "(Int: $0)", `js/skins/mac12/ui.js`).
   `android/mac20` (send-fleet; plan-route, the fleet's star under the fleet dialog) and `cozy/mac20` (plan-route: no stops added) passed
-  on a rerun: they depend on the random galaxy's layout, **not followed up**. The pad and 4k sizes have not had the full run.
+  on a rerun: they depend on the random galaxy's layout, **not followed up**. **The full pad run, the same day:** 230 of 234; all four were the test, where a star or the fleet's row lay off the screen or under
+  a window (`amiga/claude`, `amiga/android`, `palm/405`, `android/405`). The test now centres the map on the fleet's star when its row is
+  off-screen or no star in reach can be seen, and closes an Amiga window over a star by its close gadget (`data-rp-close`, as Mac 5's
+  floating windows). All four passed on a rerun. The 4k size has not had the full run.
 - **`tools/online-test.js`** has never been run against the real Firebase emulators (`docs/mac12-remake-controls/FINDINGS.md`, "Still not run").
 - **`node tools/fallbacks.js` passes (7 Dec):** every engine default each ruleset relies on has its row in `docs/fallbacks.md`
   ("Version flags and Mac 1.0, written 7 Dec 2026"); the pre-commit hook runs it when a ruleset or the engine changes.

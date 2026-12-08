@@ -347,6 +347,7 @@ function screenWin(id, title, gads, body) {
   if (gads.zoom) bar.append(gadget('zoom', 'Zoom', gads.zoom));
   if (gads.depth) bar.append(gadget('depth', 'Depth', gads.depth));
   const sec = el('section', { id, class: 'am-swin' + (id === activeWin ? ' am-active' : '') }, bar, el('div', { class: 'am-sbody' }, body));
+  if (gads.close) sec.dataset.rpClose = '.am-close'; // (tools/real-play.js: a window over a star the test must click is closed by its close gadget, as a person would)
   if (gads.size) sizer(sec, gads.size);
   if (gads.drag) dragWin(sec, bar, gads.drag);
   return sec;
