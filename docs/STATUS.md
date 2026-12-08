@@ -150,7 +150,9 @@ code on 7 Dec unless it says otherwise.
   on a rerun: they depend on the random galaxy's layout, **not followed up**. **The full pad run, the same day:** 230 of 234; all four were the test, where a star or the fleet's row lay off the screen or under
   a window (`amiga/claude`, `amiga/android`, `palm/405`, `android/405`). The test now centres the map on the fleet's star when its row is
   off-screen or no star in reach can be seen, and closes an Amiga window over a star by its close gadget (`data-rp-close`, as Mac 5's
-  floating windows). All four passed on a rerun. The 4k size has not had the full run.
+  floating windows). All four passed on a rerun. **The full 4k run, the same day:** 231 of 234; `mac5/10`, `mac5/ios` (the game did not start) and `mac10/10` (the page load timed out)
+  passed on reruns (`mac5/ios` four times, at this commit and at 150bab3): intermittent at 4k, not followed up. Every size has now had the
+  full run.
 - **`tools/online-test.js`** has never been run against the real Firebase emulators (`docs/mac12-remake-controls/FINDINGS.md`, "Still not run").
 - **`node tools/fallbacks.js` passes (7 Dec):** every engine default each ruleset relies on has its row in `docs/fallbacks.md`
   ("Version flags and Mac 1.0, written 7 Dec 2026"); the pre-commit hook runs it when a ruleset or the engine changes.
