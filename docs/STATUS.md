@@ -74,7 +74,9 @@ private repo, `originals/mac-2.0-manual/`) is now 2.0.1's Help the same way (7 D
   Pascal string, 0x1018c6 / 0x101bb6); **3.0.1** (@121cdc) and **4.0.5** (@143e62) start it with the name given last (prefs +0x7c /
   +0x98), else the Mac's owner name (`GetString(-16096)`, the Sharing Setup name), with no fixed name. The remake already does this:
   the name given last, else empty (a browser has no owner name). Every licence dialog (GetLicenseStrings) also takes the owner name.
-  Still to read: DOS, Windows 2.0 and 4.0.5, the Amiga, the Palm, iOS and Android. An empty name plays as "Player", the remake's
+  **Windows 4.0.5** (its InitInstance, all.c line 97372): the profile's "prefs" / "user", else the Windows logon name (`GetUserNameA`),
+  cut to 11 characters (prefs +0xe6); the remake has no logon name either.
+  Still to read: DOS, Windows 2.0, the Amiga, the Palm, iOS and Android. An empty name plays as "Player", the remake's
   own ("Jake" was the default before, and is gone).
 - **Full Hoedown's play-changing ideas** (`docs/hoedown.md`, "Would change the play"): not built, for Jake to choose.
 - **Long term (Jake, 6 Dec):** the AI-made skins' note in every language; a capture of 5.0.5 on Mac OS X. `docs/roadmap.md`.
