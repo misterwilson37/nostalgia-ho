@@ -129,8 +129,10 @@ code on 7 Dec unless it says otherwise.
   (`fingerDot` in `js/skins/classic/ui.js`). ~~`mac3` with `301`: clicking the colony selected no star~~ **the program's own behaviour:** on a
   Spiral or Cluster galaxy, laid out in 2010, 3.0.1's MapClick @150290 and KeyPlanet @1504a0 pick no star in 2000 (the skin's
   `T.mapClickOff`); the test now takes the colony as selected and ends turns until the map is made. Checked: mac3 and mac4 with 301 and
-  mac405 at desktop, phone-l and pad; seven other skins with 5.0.5's rules at phone-l. **Still open:** `--skin=w95 --rules=android`, the
-  Saved games window (Ho! 4 menu) won't close by Escape and has no button. The Palm skin's 3.0.1 Build, failing there too, was fixed the
+  mac405 at desktop, phone-l and pad; seven other skins with 5.0.5's rules at phone-l. ~~`--skin=w95 --rules=android`: the Saved games window
+  won't close~~ **the test, fixed the same day:** the account offer ("Keep your saved games in an account too?") opens a moment after Saved games,
+  once the account code has loaded; the test's Escape had closed Saved games and the offer counted as the same window, whose way out, "Not now",
+  the test didn't know. Escape closes the offer. The Palm skin's 3.0.1 Build, failing there too, was fixed the
   same day (6a050e9: Allow Debt, as above). `amiga/ios` failed once and passed twice.
 - **`tools/online-test.js`** has never been run against the real Firebase emulators (`docs/mac12-remake-controls/FINDINGS.md`, "Still not run").
 - **`node tools/fallbacks.js` passes (7 Dec):** every engine default each ruleset relies on has its row in `docs/fallbacks.md`
