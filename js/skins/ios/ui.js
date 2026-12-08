@@ -537,7 +537,7 @@ function fleetNode(x, y, target, unit) {
   fdEl.style.width = (Math.min(100 + 2 * gap, 120) * nz) + 'px'; fdEl.style.height = (Math.min(menuH + 2 * gap, 250) * nz) + 'px';
   { const a = A(), G = a && a.G; // the patch (rs.fixes 'fleetsBoxFits'; always with a ruleset that is not iOS's or Android's): the box is as tall as the whole list and the gaps over and under it (the map's box has no title strip: includeClose NO)
     if (G && (!/^(ios|android)$/.test(G.rules || '') || HO.fixed(G, 'fleetsBoxFits'))) {
-      const kept = fdList.style.bottom; fdList.style.bottom = 'auto'; const content = fdList.offsetHeight / nz; fdList.style.bottom = kept; // (the list let to take the height of its content, then put back)
+      const kept = fdList.style.bottom, st0 = fdList.scrollTop; fdList.style.bottom = 'auto'; const content = fdList.offsetHeight / nz; fdList.style.bottom = kept; fdList.scrollTop = st0; // (measured at its full height, the list loses its scroll: put back, or a list scrolled to a lower fleet jumped to the top at every redraw) // (the list let to take the height of its content, then put back)
       fdEl.style.height = (Math.min(gap + content + gap, 250) * nz) + 'px';
     } }
   return true;
@@ -1076,7 +1076,8 @@ function sidebar(box, parts) {
   // Another ruleset keeps its star box (with what it adds: inbound fleets, merging, plan route), and the app's fleet dialog is made as well from a copy of its list (the remake's own addition,
   // docs/remake-controls.md "Fleets dialog": the fleets are sent by dragging a row out of the dialog onto a star, which only the app's dialog does; the page's pointer handlers read the rows' data-fleet).
   const fl0 = parts.planet && parts.planet.querySelector('.fleets'), fl = appRules ? fl0 : fl0 && fl0.cloneNode(true);
-  if (fdList) { fdList.replaceChildren(); if (fl) { const h = fl.querySelector('h4'); if (h) h.remove(); fleetItems(fl); if (!appRules) for (const r of fl.querySelectorAll('.frow')) { r.setAttribute('data-fleetrow', 'remake'); r.addEventListener('click', () => { const x = A(); if (x && x.UI) { x.UI.selFleet = +r.dataset.fleet; x.renderPanel(); x.draw(); } }); } fdList.append(fl); } }
+  // (the list keeps where it was scrolled to: every panel refresh rebuilds it, and a person who had scrolled to a lower fleet was sent back to the top before the drag; real-play, 8 Dec 2026)
+  if (fdList) { const st0 = fdList.scrollTop; fdList.replaceChildren(); if (fl) { const h = fl.querySelector('h4'); if (h) h.remove(); fleetItems(fl); if (!appRules) for (const r of fl.querySelectorAll('.frow')) { r.setAttribute('data-fleetrow', 'remake'); r.addEventListener('click', () => { const x = A(); if (x && x.UI) { x.UI.selFleet = +r.dataset.fleet; x.renderPanel(); x.draw(); } }); } fdList.append(fl); } fdList.scrollTop = st0; }
   // CombinedInfoContainer 0x1000b0e44: the totals, the technology bars (TechLayer), the budget bars (PlayerPlanetsLayer), the players
   styleBars(parts.tech, 'tech', parts); styleBars(parts.budget, 'budget', parts);
   income.dataset.c = 'info'; parts.tech.dataset.c = 'info'; parts.budget.dataset.c = 'stars';
@@ -3068,6 +3069,10 @@ function openSingleShip(flow, cls, index) {
   const debtLab = bLabel(miscS(158), gd.f, 20, Y[4], 0, 0.5, '#fff'); dlg.append(debtLab);
   const debt = sliderArray({ width: 60, arrows: false, words: [miscS(159), miscS(160)], change: () => { updateDebt(); } }); debt.min = 0; debt.max = 1; debt.setValue(0);
   dlg.append(put(debt.el, W / 2 - 10, Y[4], 1, 0.5));
+  // Allow Debt is the 5.0.5 family's choice (rs.turn505, rs.allowDebt); every other ruleset buys down to the borrowing limit whatever the
+  // window (the engine's buildShips), so there the row is left out and the debt counted: a 3.0.1 game starts with no savings, and Build
+  // had offered nothing on its first turn (real-play, 8 Dec 2026)
+  if (!queueMode && !(HO.rules(G).turn505 || HO.rules(G).allowDebt)) { debt.setValue(1); debtLab.style.display = debt.el.style.display = 'none'; }
   if (queueMode) { debtLab.style.display = debt.el.style.display = 'none'; L.dlg.classList.add('ios-remake'); L.dlg.setAttribute('data-remake', 'queue'); } // (a queued ship is paid for over the turns: nothing to borrow now)
   const nl = bLabel(miscS(157), gd.f, 20, Y[5], 0, 0.5, '#fff'); dlg.append(nl);
   const bs = sliderArray({ width: (W - 40) / 2 * 0.5 * 1.25, change: () => updateCosts() });

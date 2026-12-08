@@ -1168,6 +1168,10 @@ function buildWindow(sid) {
   const nsl = at(elx('input', 'm5slid pt'), 94, 24 - 8, 85, 20); nsl.type = 'range'; nsl.min = 0; nsl.setAttribute('aria-label', TL('Number To Build:'));
   const zero = at(elx('span', 'm5t b', '0'), 79, 25 - 1, 10, 14), maxn = at(elx('span', 'm5t b', ''), 185, 25 - 1, 40, 14);
   const debtL = at(elx('label', 'm5chk'), 96, 51 - 1, 120, 16); const debt = elx('input'); debt.type = 'checkbox'; debtL.append(debt, elx('span', '', TL('Allow Debt')));
+  // Allow Debt is 5.0.5's choice (FUN_1009ab50; iOS and the Palm keep it: rs.allowDebt). Every other ruleset buys down to the borrowing
+  // limit whatever the window (the engine's buildShips; 3.0.1's BuildAShip), so under those the box stays ticked and dimmed: a 3.0.1
+  // game starts with no savings, and Build had offered nothing on its first turn (real-play, 8 Dec 2026)
+  { const R = H().rules(g); if (!(R.turn505 || R.allowDebt)) { st.debt = true; debt.checked = true; debt.disabled = true; debtL.classList.add('dim'); } else if (R.allowDebt && R.allowDebt.on) { st.debt = debt.checked = true; } }
   const mon = at(elx('span', 'm5t b', ''), 132, 78 - 1, 100, 14), met = at(elx('span', 'm5t b', ''), 132, 98 - 1, 100, 14);
   nb.append(n2, nsl, zero, maxn, debtL, at(elx('span', 'm5t r b', TL('Money:')), 86 - 44, 78 - 1, 82, 14), mon, at(elx('span', 'm5t b', TL('Cost:')), 20, 88 - 1, 38, 14), at(elx('span', 'm5t r b', TL('Metal:')), 86 - 44, 98 - 1, 82, 14), met);
   const bcapL = at(elx('span', 'm5t b', TL('Ship Build Capacity Left:')), 355, 335, 141, 15), bcap = at(elx('span', 'm5t b', ''), 500, 335, 92, 14);

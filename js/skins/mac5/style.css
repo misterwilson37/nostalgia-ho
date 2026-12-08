@@ -280,6 +280,7 @@ html.m5win .m5grp legend { position: absolute; left: calc(8 * var(--u)); top: ca
 html.m5win .m5pile { image-rendering: pixelated; }
 html.m5win .m5chk { display: flex; align-items: center; gap: calc(4 * var(--u)); font: bold calc(9 * var(--u)) / 1 "M5 Geneva 9", Geneva, "Lucida Grande", Verdana, sans-serif; }
 html.m5win .m5chk input { width: calc(12 * var(--u)); height: calc(12 * var(--u)); margin: 0; }
+html.m5win .m5chk.dim { color: #8c8c8c; }
 html.m5win .m5btn { padding: 0 !important; min-width: 0; border: var(--u) solid #333 !important; border-radius: calc(4 * var(--u)) !important; box-shadow: inset var(--u) var(--u) 0 #fff, inset calc(-1 * var(--u)) calc(-1 * var(--u)) 0 #999 !important;
   background: linear-gradient(#f8f8f8, #d4d4d4) !important; font: bold calc(12 * var(--u)) / 1 Charcoal, "Charcoal Stand-in", Chicago, "Lucida Grande", Geneva, sans-serif !important; color: #000; }
 html.m5win .m5btn.def { box-shadow: 0 0 0 calc(2 * var(--u)) #dddddd, 0 0 0 calc(3 * var(--u)) #333, inset var(--u) var(--u) 0 #fff, inset calc(-1 * var(--u)) calc(-1 * var(--u)) 0 #999 !important; }

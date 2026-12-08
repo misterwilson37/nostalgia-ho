@@ -474,7 +474,8 @@ async function playRun(browser, job, outDir, idx) {
       // open the fleet list the skin's way (iOS: the move button / Fleets dialog), where it has one
       if (job.touch) await press('.ios-pb-move', { soft: true, what: 'move button', wait: 300 });
       // where to pick the fleet up: iOS's dialog row, else the fleet's dot on the map
-      let src = null; const tryRow = async () => { const r = await G(() => { const r = document.querySelector('.ios-fdl .frow'); if (!r || !window.__rp.vis(r)) return null; const b = r.getBoundingClientRect(); return { x: b.x + b.width / 2, y: b.y + b.height / 2, id: +r.dataset.fleet }; }); return r; };
+      let src = null; // (the fleet's own row, scrolled into the list's view as a person would: 4.0.5 and 3.0.1 start with several fleets at home; the first row had been dragged while another fleet was checked, and a row below the list's foot had panned the map)
+      const tryRow = async () => { const r = await G((fid) => { const r = document.querySelector(`.ios-fdl .frow[data-fleet="${fid}"]`) || document.querySelector('.ios-fdl .frow'); if (r) r.scrollIntoView({ block: 'nearest' }); if (!r || !window.__rp.vis(r)) return null; const b = r.getBoundingClientRect(); return { x: b.x + b.width / 2, y: b.y + b.height / 2, id: +r.dataset.fleet }; }, f.id); return r; };
       src = await tryRow();
       const dotSrc = () => G((fid) => { document.getElementById('map').scrollIntoView({ block: 'center', inline: 'nearest' }); const UI = HOAPI.UI, c = document.getElementById('map').getBoundingClientRect(), v = HOVIEW(), kx = c.width / v.mapW, ky = c.height / v.mapH; const d = (UI.dots || []).find(d => d.f === fid); return d ? { x: c.left + (d.x + d.w / 2) * kx, y: c.top + (d.y + d.h / 2) * ky, id: fid, dot: true } : null; }, f.id);
       if (!src) { src = await dotSrc(); }
