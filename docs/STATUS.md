@@ -69,8 +69,13 @@ private repo, `originals/mac-2.0-manual/`) is now 2.0.1's Help the same way (7 D
   `docs/briefs/briefs-for-other-claudes.md`, job 2). Optional: release months from old archives (job 4).
 - **New Game's default name in each version** (Jake, 8 Dec 2026: the signed-in account's name, else the name the player gave last, else
   the version's own default). Settled for 5.0.5 only: Internet Config's real name, else "Peter" (`docs/status-505.md`, "The player's
-  name"); `VERSION_NAMES` and `startName` in `js/skins/classic/ui.js`. Every other version's default is still to be read in its code;
-  until then the field starts empty and an empty name plays as "Player" ("Jake" was the default before, and is gone).
+  name"); `VERSION_NAMES` and `startName` in `js/skins/classic/ui.js`. The Mac versions read 8 Dec 2026 (each
+  human's name is asked in DoPasswordDlg, DLOG 4000): **1.2F** (@101778) and **2.0.1** (@1019da) start the name empty (an empty
+  Pascal string, 0x1018c6 / 0x101bb6); **3.0.1** (@121cdc) and **4.0.5** (@143e62) start it with the name given last (prefs +0x7c /
+  +0x98), else the Mac's owner name (`GetString(-16096)`, the Sharing Setup name), with no fixed name. The remake already does this:
+  the name given last, else empty (a browser has no owner name). Every licence dialog (GetLicenseStrings) also takes the owner name.
+  Still to read: DOS, Windows 2.0 and 4.0.5, the Amiga, the Palm, iOS and Android. An empty name plays as "Player", the remake's
+  own ("Jake" was the default before, and is gone).
 - **Full Hoedown's play-changing ideas** (`docs/hoedown.md`, "Would change the play"): not built, for Jake to choose.
 - **Long term (Jake, 6 Dec):** the AI-made skins' note in every language; a capture of 5.0.5 on Mac OS X. `docs/roadmap.md`.
 - **Waiting on others:** Delta Tao's answers (`docs/open-questions.md` section 1); files not in hand (1.2F's colour pictures, the
