@@ -537,7 +537,8 @@ const SAY_TECH_SLOT = /Technology \(|technology just jumped/;
 function sayArgIn(L, C, a, X) {
   if (X && !X.word && !(X.tech && X.ix === 0)) { if (!X.N) X.N = sayNames(X.G); if (X.N.has(a)) return a; }
   // (a fleet's description, "3 Columbus (1/1) Scouts": the language's own order and class words, say.fleet)
-  if (L.fleet && X && !X.word) { const r = L.fleet(a, true); if (r != null) return r; }
+  // (X: the blank's place, X.ix, in the language's sentence, X.to: the patch's German puts a fleet after "von" in the dative)
+  if (L.fleet && X && !X.word) { const r = L.fleet(a, true, X); if (r != null) return r; }
   if (L.words && Object.prototype.hasOwnProperty.call(L.words, a)) return L.words[a];
   const hit = sayMatch(C.args, a);
   // (what an argument line like "one %s" holds is a word: a class)
@@ -746,7 +747,7 @@ function say0(G, text) {
   if (!L) return hoedownAll(G) && API.hoJokeSay ? API.hoJokeSay(G, t) : t;
   const C = sayOf(L), hit = sayMatch(C.reports, t);
   if (!hit) return hoedownAll(G) && API.hoJokeSay ? API.hoJokeSay(G, t) : t;
-  const X = { G, tech: SAY_TECH_SLOT.test(hit[0].from), ix: 0 };
+  const X = { G, tech: SAY_TECH_SLOT.test(hit[0].from), ix: 0, to: hit[0].to };
   const args = hit[1].map((a, i) => { X.ix = i; return sayArgIn(L, C, a, X); });
   let out = typeof hit[0].to === 'function' ? hit[0].to(args, G, hit[1]) : sayFill(hit[0].to, args);
   if (out.indexOf('{') >= 0) out = trSuffixes(out);

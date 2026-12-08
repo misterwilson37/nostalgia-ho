@@ -208,7 +208,10 @@ function german(rs, own) {
     // English says "You have no information."); the remake shows neither, and
     // keeps them as shipped; the patch (fix 'deBattleLines') puts them right
     battleLines: { noInfo: S(74), destroyed: S(75) },
-    fix: { deBattleLines: { battleLines: { noInfo: S(75), destroyed: S(74) } } },
+    fix: { deBattleLines: { battleLines: { noInfo: S(75), destroyed: S(74) } },
+      // (the patch: a one-ship fleet after "von" in the dative, "Die Flotte von einem Spatz (1/1) Späher"; the program's "Ein" kept
+      // where the sentence opens with it, "Ein Spatz (1/1) Späher auf Sooltar gebaut.")
+      deFleetCase: { say: { fleet: dativeAfterVon(fleetSay(BATTLE_DE, { name: 15, cls: 15, asIs: true })) } } },
   };
 }
 // The patch's German for the DOS 2.0's lines (fix 'translations'; chunk 6): each report by its
@@ -1555,6 +1558,18 @@ function patchedWindows(T, rs, out, extra) {
 // (4.0.5's classes too, js/rules-405.js CLASS_NAMES: Dreadnought, Tanker, Biological and, in its owner's views, Decoy)
 const FLEET_EN = /^(one|\d+) (.*) \((-?\d+)\/(-?\d+)\) (Scout|Dreadnought|Fighter|Tanker|Colony Ship|Satellite|Biological|Decoy)s?$/;
 const FLEET_TYPE = { Scout: 'scout', Dreadnought: 'dread', Fighter: 'fighter', Tanker: 'tanker', 'Colony Ship': 'colony', Satellite: 'satellite', Biological: 'bio', Decoy: 'decoy' };
+// the German patch's fleet in a report: after "von" (the blank's place in the sentence, X.to and X.ix from engine.js say0), the
+// program's "Ein" is "einem", the dative of every class (Späher, Kampfschiff, Kolonieschiff, Satellit: masculine or neuter)
+function dativeAfterVon(fleet) {
+  return (label, inSentence, X) => {
+    const t = fleet(label, inSentence);
+    if (t == null || !inSentence || !X || typeof X.to !== 'string' || !t.startsWith('Ein ')) return t;
+    // (the text before this blank: blanks are taken in order, or by number, "%2$s")
+    const re = /%(?:(\d+)\$)?(?:\.\*)?[-0-9.]*l?[sdu]/g; let m, i = 0, before = null;
+    while ((m = re.exec(X.to))) { const k = m[1] ? m[1] - 1 : i++; if (k === X.ix) { before = X.to.slice(0, m.index); break; } }
+    return before != null && /\bvon $/.test(before) ? 'einem ' + t.slice(4) : t;
+  };
+}
 function fleetSay(W, opt) {
   const describe = DOS.describe20(Object.assign({ words: W }, opt), 40);
   // (inSentence: a report's blank. The German window's "Ein Columbus (1/1) Späher" opens with a capital, and so does a row; in a

@@ -120,7 +120,7 @@ code on 7 Dec unless it says otherwise.
   - the Palm takes one person, as the original; the patch's new fix `palmHotSeat` lets up to 8 take turns (`maxHumans`).
   A fourth, from a `fleetDesc` "gap" row, **fixed 7 Dec 2026**: 2.0 (DOS, Mac 2.0.1) names a fleet or ships built in a report as
   its battle window does, "Built one Sparrow (1/1) Scout at Sooltar." (MakeFleetDescription; German "Ein Spatz (1/1) Späher",
-  "Ein" mid-sentence too), not "one Scout" (`docs/dos-findings.md`, "Languages"). 3.0.1 and 4.0.5 send no "Built" report at all
+  "Ein" mid-sentence too; the patch's new `deFleetCase`, 8 Dec, writes "von einem"), not "one Scout" (`docs/dos-findings.md`, "Languages"). 3.0.1 and 4.0.5 send no "Built" report at all
   (no such line in their resources; the remake sends none either). The DOS You Won / You Lost boxes' OK button
   is CONFIRMED from their dialog templates (it was LIKELY).
   Of the 143 rows first written, 66 were verified, 24 unused, 5 differed (above; rows since removed or corrected), 6 are Mac 1.0 taking 1.2's behaviour as a guess, and

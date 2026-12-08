@@ -591,7 +591,7 @@ written "1.234". A fleet or ships built in a report are named as the battle wind
 group (CONFIRMED 7 Dec 2026: the German `DOSHO.EXE`'s `FUN_a000_dab3`, MakeFleetDescription,
 "Ein %0.15Fs (%d/%d) %0.15Fs", "%d %0.15Fs (%d/%d) %0.15Fs", the class from the singular or the
 plural table, cut at 40): "Ein Spatz (1/1) Späher auf Sooltar gebaut.", and "Ein" mid-sentence
-too, its only form ("Die Flotte von Ein Spatz (1/1) Späher erreicht Hamal."). The English:
+too, its only form ("Die Flotte von Ein Spatz (1/1) Späher erreicht Hamal."; the patch's `deFleetCase` writes "von einem"). The English:
 "Built one Sparrow (1/1) Scout at Sooltar." (`rs.fleetDesc`, `rs.shipsDesc`: rules-dos `FLEET20`;
 the German `say.fleet`, js/languages.js `german`).
 
