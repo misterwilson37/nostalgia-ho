@@ -303,6 +303,9 @@ async function playRun(browser, job, outDir, idx) {
     };
     await step('select-colony', async () => {
       await G((id) => { HOAPI.UI.sel = null; HOAPI.renderPanel(); HOAPI.draw(); }, info.home); // (start unselected: so the click has to do it)
+      // (3.0.1 on a Spiral or Cluster galaxy, laid out in 2010: in 2000 a click on the map picks no star, MapClick @150290 and KeyPlanet @1504a0 check
+      // the year and galaxy +0x10; the skin says so with T.mapClickOff, and the colony is taken as the game starts with it selected)
+      if (await G(() => !!(window.HOTHEME && HOTHEME.mapClickOff && HOTHEME.mapClickOff()))) { note('no map until 2010 (3.0.1): a click on it picks nothing, as the program'); await G((id) => { HOAPI.UI.sel = id; HOAPI.renderPanel(); HOAPI.draw(); }, info.home); return; }
       if (!await clickStar(info.home, 'your colony')) return;
       const sel = await G(() => HOAPI.UI.sel); if (sel !== info.home) fail(`clicking your colony selected star ${sel}, not ${info.home}`);
       await shot('colony-selected'); await checkText('colony selected');
@@ -462,6 +465,7 @@ async function playRun(browser, job, outDir, idx) {
     await step('get-a-fleet', async () => { for (let i = 0; i < 3 && !(await myFleet()); i++) { if (i && !await endTurn('waiting for ships')) break; } if (!(await myFleet())) warn('no fleet of yours at home (nothing was built, or it is not here yet)'); });
     let sent = null;
     await step('send-fleet', async () => {
+      for (let i = 0; i < 12 && await G(() => !!(window.HOTHEME && HOTHEME.mapClickOff && HOTHEME.mapClickOff())); i++) if (!await endTurn('waiting for the map (3.0.1: 2010)')) break; // (no map yet: no drag either)
       const f = await myFleet(); if (!f) { warn('skipped: no fleet to send'); return; }
       await G((id) => { HOAPI.UI.sel = HOAPI.G.fleets.find(x => x.id === id).star; HOAPI.UI.selFleet = null; HOAPI.renderPanel(); HOAPI.draw(); }, f.id); await sleep(150);
       // (3.0.1 and 4.0.5 select the star's first fleet, RecalcFleetsAtNewStar; with more than one there, as a Novice start has, a person clicks the
@@ -479,6 +483,9 @@ async function playRun(browser, job, outDir, idx) {
       src = await tryRow();
       const dotSrc = () => G((fid) => { document.getElementById('map').scrollIntoView({ block: 'center', inline: 'nearest' }); const UI = HOAPI.UI, c = document.getElementById('map').getBoundingClientRect(), v = HOVIEW(), kx = c.width / v.mapW, ky = c.height / v.mapH; const d = (UI.dots || []).find(d => d.f === fid); return d ? { x: c.left + (d.x + d.w / 2) * kx, y: c.top + (d.y + d.h / 2) * ky, id: fid, dot: true } : null; }, f.id);
       if (!src) { src = await dotSrc(); }
+      // (no handle at all: 3.0.1's and 4.0.5's own way in the Mac skins under those rules, PickStar and FollowPathDrag: a press on the star itself drags its
+      // selected fleet; the skin's T.starDrag says whether a press there would, { fleet } or false)
+      if (!src && await G(([sid, fid]) => { const d = window.HOTHEME && HOTHEME.starDrag ? HOTHEME.starDrag(sid) : false; return !!(d && d.fleet === fid); }, [f.star, f.id])) { const p = await starPoint(f.star); src = { x: p.x, y: p.y, id: f.id, star: true }; }
       // (the DOS skin's map is a window onto the galaxy: a fleet's dot at the map's edge hangs outside it or under the menu bar; a person zooms out with the key the Galaxy menu shows, "-")
       const edge = () => ev(([x, y]) => { const c = document.getElementById('map').getBoundingClientRect(); return x > c.right - 22 || y > c.bottom - 22 || y < c.top + 8 || x < c.left + 8; }, [src.x, src.y]); // (a touch within a few pixels of the scroll bars goes to the bar, as a finger's would: a person brings the fleet in from the edge)
       for (let k = 0; k < 3 && src && src.dot && ((await mapHit(src.x, src.y)) || await edge()) && await ev(() => !!document.querySelector('.dosbar')); k++) { await page.keyboard.press(ZOOM_OUT); await sleep(250); src = await dotSrc(); }
@@ -500,7 +507,7 @@ async function playRun(browser, job, outDir, idx) {
       await sleep(350);
       const dest = await G((fid) => { const x = HOAPI.G.fleets.find(f => f.id === fid); return x ? (x.dest != null ? x.dest : x.to) : null; }, f.id);
       if (dest !== tgt.id) { const pe = await G(() => window.__pe).catch(() => null); const dbg = await G(([fid, tid]) => { window.__dbg = [window._dosTouch, window.HOSKINS && HOSKINS.current, document.documentElement.className]; const x = HOAPI.G.fleets.find(q => q.id === fid); return { dbg: window.__dbg, dots: (HOAPI.UI.dots || []).filter(d => d.f === fid), sel: HOAPI.UI.sel, drag: !!HOAPI.UI.drag, hover: HOAPI.UI.hover, dist: x && x.star != null ? HO.starDist(HOAPI.G, x.star, tid) : null, fuel: x && x.fuel, view: HOVIEW().view, mapW: HOVIEW().mapW, mapH: HOVIEW().mapH }; }, [f.id, tgt.id]).catch(() => null); fail(`dragging the fleet to star ${tgt.id} left its destination at ${dest} (events ${JSON.stringify(pe)}; from ${Math.round(src.x)},${Math.round(src.y)} to ${Math.round(tgt.x)},${Math.round(tgt.y)}; ${JSON.stringify(dbg)})`); await shot('fleet-not-sent'); return; }
-      sent = { id: f.id, to: tgt.id }; note(`fleet ${f.id} sent to star ${tgt.id}${src.dot ? ' (dot)' : ' (dialog)'}`); await shot('fleet-sent');
+      sent = { id: f.id, to: tgt.id }; note(`fleet ${f.id} sent to star ${tgt.id}${src.dot ? ' (dot)' : src.star ? ' (star)' : ' (dialog)'}`); await shot('fleet-sent');
     });
     // ============ 6. End Turn x N; the fleet moves and arrives ============
     const arrived = (fid, to) => G(([fid, to]) => { const f = HOAPI.G.fleets.find(x => x.id === fid); return f ? f.star === to : 'gone'; }, [fid, to]);

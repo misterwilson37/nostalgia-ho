@@ -498,7 +498,11 @@ function setupMap() {
   // the iOS skin, whose own move button and fleet dialog are the app's)
   const fingerFleet = new Set();
   const fingerDot = (e) => { if (!G || G.over || document.documentElement.classList.contains('skin-ios') || Touch.pts.size) return false; const px = ox(e), py = oy(e);
-    return (UI.dots || []).some(d => d.mine && !d.sat && !d.transit && px >= d.x - 8 && px <= d.x + d.w + 8 && py >= d.y - 8 && py <= d.y + d.h + 8); };
+    if ((UI.dots || []).some(d => d.mine && !d.sat && !d.transit && px >= d.x - 8 && px <= d.x + d.w + 8 && py >= d.y - 8 && py <= d.y + d.h + 8)) return true;
+    // (a skin that drags a fleet from its star, T.starDrag: the Mac skins under 3.0.1's and 4.0.5's own rules, which draw no dot; a finger there had only
+    // panned the map, so a phone could send no fleet: real-play, 8 Dec 2026. A star with none of your fleets to move still pans.)
+    const s0 = !G.over && T.starDrag && !(T.mapClickOff && T.mapClickOff()) ? starAt(px, py) : null, sd = s0 != null ? T.starDrag(s0) : false;
+    return !!(sd && sd.fleet != null); };
   cv.addEventListener('pointerdown', guard((e) => { endGlide(); if (T.mouseAsTouch && e.pointerType === 'mouse' && e.button !== 0) return; if (isTouch(e) && fingerDot(e)) { fingerFleet.add(e.pointerId); onDown(e, 8); return; } isTouch(e) ? Touch.mapDown(e) : onDown(e); })); // guard(): an exception shows the bug report window
   cv.addEventListener('pointermove', guard((e) => fingerFleet.has(e.pointerId) ? onMove(e) : isTouch(e) ? Touch.mapMove(e) : onMove(e)));
   cv.addEventListener('pointerup', guard((e) => { if (fingerFleet.delete(e.pointerId)) { onUp(e); return; } isTouch(e) ? Touch.mapUp(e) : onUp(e); }));

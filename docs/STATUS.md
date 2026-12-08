@@ -121,12 +121,17 @@ code on 7 Dec unless it says otherwise.
   list on the map jumped back to its top at every redraw, so a fleet below its foot couldn't be dragged (`fleetNode` measured the list at its
   full height and lost its scroll; the panel's rebuild did too). Both now keep the scroll. The test also now drags the fleet it checks, and
   scrolls that fleet's row into view (`tools/real-play.js`); ios/original's send, which failed once in four runs, passed after these changes; whether it had the same cause is not proven.
-- **Real-play failures found 8 Dec 2026 in the full desktop run, all also on 150bab3, not followed up** (the full run of every skin and
-  ruleset takes over 30 minutes; it was stopped at about 180 of its runs): `--skin=mac3`, `mac3c`, `mac4` and `mac4c` with `301` and
-  `mac405`: send-fleet finds no fleet dot on the map to drag (the fleet is listed and selected in the star box); `mac3` with `301` also:
-  clicking the colony selected no star. `--skin=w95 --rules=android`: the Saved games window (Ho! 4 menu) won't close by Escape and has
-  no button. The Palm skin's 3.0.1 Build, failing there too, was fixed the same day (6a050e9: Allow Debt, as above). `amiga/ios` failed
-  once and passed twice.
+- **Real-play failures found 8 Dec 2026 in the full desktop run** (all also on 150bab3; the full run of every skin and ruleset takes over 30
+  minutes and was stopped at about 180 of its runs). ~~`--skin=mac3`, `mac3c`, `mac4`, `mac4c` with `301` and `mac405`: send-fleet~~
+  **fixed the same day:** under those rules the Mac skins draw no fleet dot; a press on the star drags its selected fleet, as 3.0.1's
+  PickStar / FollowPathDrag (`T.starDrag`). The test now drags from the star there (`tools/real-play.js`). It also showed a real bug on
+  phones and tablets: a finger on that star only panned the map, so no fleet could be sent. A finger there now goes the mouse's way
+  (`fingerDot` in `js/skins/classic/ui.js`). ~~`mac3` with `301`: clicking the colony selected no star~~ **the program's own behaviour:** on a
+  Spiral or Cluster galaxy, laid out in 2010, 3.0.1's MapClick @150290 and KeyPlanet @1504a0 pick no star in 2000 (the skin's
+  `T.mapClickOff`); the test now takes the colony as selected and ends turns until the map is made. Checked: mac3 and mac4 with 301 and
+  mac405 at desktop, phone-l and pad; seven other skins with 5.0.5's rules at phone-l. **Still open:** `--skin=w95 --rules=android`, the
+  Saved games window (Ho! 4 menu) won't close by Escape and has no button. The Palm skin's 3.0.1 Build, failing there too, was fixed the
+  same day (6a050e9: Allow Debt, as above). `amiga/ios` failed once and passed twice.
 - **`tools/online-test.js`** has never been run against the real Firebase emulators (`docs/mac12-remake-controls/FINDINGS.md`, "Still not run").
 - **`node tools/fallbacks.js` passes (7 Dec):** every engine default each ruleset relies on has its row in `docs/fallbacks.md`
   ("Version flags and Mac 1.0, written 7 Dec 2026"); the pre-commit hook runs it when a ruleset or the engine changes.
