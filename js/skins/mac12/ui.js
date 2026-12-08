@@ -3793,7 +3793,7 @@ function incomeBox301() {
   const ch = (which) => { const c = (p.chg && p.chg[which]) || 0, up = c >= 0, n = Math.abs(Math.round(c));
     return which === 'metal' ? fmt(S[up ? 6 : 7] || (up ? '(up %s)' : '(down %s)'), H().niceNum(n)) : fmt(S[up ? 4 : 5] || (up ? '(up $%s)' : '(down $%s)'), H().niceShort(n)); };
   R(ch('metal'), 10);
-  R(rs.interestRow ? rs.interestRow(Math.round(p.oInterest || 0)) : '', 20);
+  R(rs.interestRow ? rs.interestRow(Math.round(p.oInterest || 0), H().currency(g)) : '', 20); // (the sign as the page passes it: 4.0.5's "(Int: $%s)" had read "(Int: undefined0)" here)
   R(ch('income'), 30);
   q.hline(0, 227, 32); q.vline(225, 0, 33);
   return a.el('section', { class: 'box info12 info301' }, q.c);

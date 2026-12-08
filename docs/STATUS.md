@@ -143,7 +143,11 @@ code on 7 Dec unless it says otherwise.
   same day (6a050e9: Allow Debt, as above). `amiga/ios` failed once and passed twice.
   **The full desktop run, 8 Dec 2026** (one skin at a time, 18 skins x 13 rulesets, at 1956519 with today's later fixes; about 2 hours): 233
   of 234 passed. The one failure, `amiga/ios` at plan-route, was the test: the fleet's star lay under the Amiga's Reports window, and a
-  person scrolls the map; the test now does (`clickStar`). The other sizes (phone-l, pad, 4k) have not had the full run.
+  person scrolls the map; the test now does (`clickStar`). **The full phone-l run, the same day:** 231 of 234. `mac3/mac405`: the test pressed the fleet's star while it was scrolled off the map
+  (it now scrolls it in first; passed on a rerun). It also showed a real bug: the Mac 3 skin's money pane under Mac 4.0.5's rules read
+  "(Int: undefined0)" (the pane didn't pass the currency sign to `rs.interestRow`; now "(Int: $0)", `js/skins/mac12/ui.js`).
+  `android/mac20` (send-fleet; plan-route, the fleet's star under the fleet dialog) and `cozy/mac20` (plan-route: no stops added) passed
+  on a rerun: they depend on the random galaxy's layout, **not followed up**. The pad and 4k sizes have not had the full run.
 - **`tools/online-test.js`** has never been run against the real Firebase emulators (`docs/mac12-remake-controls/FINDINGS.md`, "Still not run").
 - **`node tools/fallbacks.js` passes (7 Dec):** every engine default each ruleset relies on has its row in `docs/fallbacks.md`
   ("Version flags and Mac 1.0, written 7 Dec 2026"); the pre-commit hook runs it when a ruleset or the engine changes.
