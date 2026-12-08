@@ -954,7 +954,7 @@ function buildDown(x, y) {
       BS.open = [[134, yy, 24], vals.map(String), vals.indexOf(BS.spec[k]), (j) => { BS.spec[k] = vals[j]; const m = bsMatch(p); BS.sel = m ? D.indexOf(m) : -1; BS.name = m ? m.name : (BS.sel < 0 && BS.name && !D.some(d => d.name === BS.name) ? BS.name : bsNewName(G, p)); BS.n = 1; }]; paint(); return;
     }
   }
-  if (inR([1, 74 + Y, 74, 12])) { BS.debt = !BS.debt; paint(); return; }
+  if (inR([1, 74 + Y, 74, 12])) { if (!BS.debtFixed) BS.debt = !BS.debt; paint(); return; }
   if (inR([94, 90 + Y, 12, 12])) { BS.view = 'C'; paint(); return; }
   if (inR([106, 90 + Y, 12, 12])) { BS.view = 'S'; paint(); return; }
   if (bsCanMax(G, p) && inR([123, 101 + Y, 32, 12])) { bsMax(G, p); paint(); return; }
@@ -983,7 +983,7 @@ function buildDown(x, y) {
 }
 function openPalmBuild(sid) {
   const a = API(), G = a.G, p = G.players[a.ME], D = bsDesigns(G, p);
-  BS.sid = sid; BS.open = null; BS.scroll = 0; BS.view = 'C'; BS.n = 1; BS.debt = !!(window.HO.rules(G).allowDebt || {}).on;
+  BS.sid = sid; BS.open = null; BS.scroll = 0; BS.view = 'C'; BS.n = 1; { const R = window.HO.rules(G); BS.debtFixed = !(R.turn505 || R.allowDebt); BS.debt = BS.debtFixed || !!(R.allowDebt || {}).on; } // (Allow Debt is the 5.0.5 family's choice; every other ruleset buys down to the borrowing limit, so there the box stays ticked: a 3.0.1 game starts with no savings, and Build had offered nothing; real-play, 8 Dec 2026)
   if (D.length) { BS.sel = 0; bsLoad(D[0]); } else bsKind(G, p, 'fighter');
   BS.name = BS.name || '';
   de.classList.add('palmform', 'palmbuilding'); PS.prevForm = PS.form; PS.form = 'build'; formRole(TL('Build Ships')); layoutButtons(); paint();
