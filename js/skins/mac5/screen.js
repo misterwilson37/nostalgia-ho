@@ -1286,15 +1286,26 @@ function scrapWindow() {
 // %s", "Departing %s for %s", "On the way to %s", each also "... via %s"); "Double-click a fleet to select it in the map view." under it.
 // Explored Stars (LExplStarsDataBrowser): Star (its picture), Name, Quality ("%2.1f", sorted first), Temp, Gravity, Metal, Info Date
 // ("Current" while it is this turn's, else the year it was seen). The words are the program's own strings.
+// The list views' right edge (shots 013, 017, 022): the scroll bar, 15 wide with its line, under the heading row, grey and thumbless
+// while the rows fit, both arrows at the foot (Build's, listFrame); above it, in the heading row, the sort order's triangle (▲ rising,
+// ▼ falling: shot 022's Quality). The columns are the Data Browser's, the last one taking what the scroll bar leaves (FUN_100c65b0).
+function lvCorner(down) { const k = elx('i', 'm5lvk' + (down ? ' dn' : '')); k.setAttribute('aria-hidden', 'true'); return k; }
+function lvBar(list) {
+  const b = document.createElement('div'); b.className = 'm5sb v m5lsb m5lvsb off'; b.setAttribute('aria-hidden', 'true');
+  b.innerHTML = '<i class="tr"><i class="th"></i></i><i class="ar a0"></i><i class="ar a1"></i>';
+  return barFor(list, b);
+}
 function listWindow(title, cols, rows, opt) {
   const a = A(), W = opt.W || 640, H0 = 360;
   const body = elx('div', 'm5build m5list'); body.style.width = U(W); body.style.height = U(H0);
-  const box = at(elx('div', 'm5lv'), opt.x || 8, opt.y || 8, opt.w || 540, opt.h || 320);
+  const box = at(elx('div', 'm5lv'), (opt.x || 8) + 2, (opt.y || 8) + 2, (opt.w || 540) - 4, (opt.h || 320) - 4); // (the frame 2 inside the pane, its focus ring in between: shots 017, 022)
   let sortBy = opt.sort || 0, desc = !!opt.desc;
   const head = elx('div', 'm5lvh'), list = elx('div', 'm5lvb');
   const draw = () => {
     head.innerHTML = ''; list.innerHTML = '';
-    cols.forEach((c, i) => { const h = elx('button', 'm5lvc' + (i === sortBy ? ' on' : ''), TL(c.t)); h.type = 'button'; h.style.width = U(c.w); h.addEventListener('click', () => { if (sortBy === i) desc = !desc; else { sortBy = i; desc = !!cols[i].desc; } draw(); }); head.append(h); });
+    cols.forEach((c, i) => { const h = elx('button', 'm5lvc' + (i === sortBy ? ' on' : '') + (c.left ? ' l' : ''), TL(c.t)); if (c.left) h.style.setProperty('--lvl', U(7)); h.type = 'button'; // (a flush-left column's heading flush left too: shot 017's Orders)
+      h.style.width = U(c.w); h.addEventListener('click', () => { if (sortBy === i) desc = !desc; else { sortBy = i; desc = !!cols[i].desc; } draw(); }); head.append(h); });
+    head.append(lvCorner(desc));
     { const l = cols.slice(0, sortBy).reduce((n, c) => n + c.w, 0); list.style.setProperty('--lvon-l', U(l)); list.style.setProperty('--lvon-r', U(l + cols[sortBy].w)); } // (the sorted column's shade runs to the list's foot: shots 017, 022)
     const key = cols[sortBy].key || ((r) => r.cells[sortBy]);
     const rs = rows.slice().sort((x, y) => { const p = key(x), q = key(y); const v = typeof p === 'number' && typeof q === 'number' ? p - q : String(p).localeCompare(String(q)); return desc ? -v : v; });
@@ -1305,7 +1316,7 @@ function listWindow(title, cols, rows, opt) {
       list.append(row);
     });
   };
-  box.append(head, list); draw();
+  box.append(head, list, lvBar(list)); draw();
   const pic = at(elx('div', 'm5pic4900'), opt.px || 551, opt.py || 8, 85, 214);
   const ok = at(elx('button', 'm5btn def', TL('OK')), opt.okx || 562, 307, 69, 20); ok.type = 'button'; ok.addEventListener('click', () => a.closeModal());
   body.append(box, pic, ok);
@@ -1336,7 +1347,7 @@ function fleetsWindow() {
     else orders = T5('Stationed at %s', nm(f.star));
     return { cells: [desc505(g, f), fuel, people, where, orders], go: () => { a.UI.selFleet = f.id; a.UI.sel = f.star != null ? f.star : f.to; a.renderPanel(); a.draw(); } };
   });
-  return listWindow('List All Fleets', [{ t: 'Description', w: 175 }, { t: 'Fuel', w: 60 }, { t: 'People', w: 60 }, { t: 'Where', w: 85 }, { t: 'Orders', w: 145, left: true }], rows,
+  return listWindow('List All Fleets', [{ t: 'Description', w: 175 }, { t: 'Fuel', w: 60 }, { t: 'People', w: 60 }, { t: 'Where', w: 85 }, { t: 'Orders', w: 140, left: true }], rows,
     { note: 'Double-click a fleet to select it in the map view.' });
 }
 function starsWindow() {
@@ -1356,7 +1367,7 @@ function starsWindow() {
     // and 9.0 for Kamino (18) make it a half)
     return { tall: true, cells: [im, s.name, (q * 0.5).toFixed(1), c ? c.t : '', c ? c.g : '', c ? c.m : '', date], q, go: () => { a.UI.sel = s.id; a.renderPanel(); a.draw(); } };
   });
-  const cols = [{ t: 'Star', w: 62 }, { t: 'Name', w: 100 }, { t: 'Quality', w: 60, key: (r) => r.q, desc: true }, { t: 'Temp', w: 80 }, { t: 'Gravity', w: 65 }, { t: 'Metal', w: 65 }, { t: 'Info Date', w: 75 }];
+  const cols = [{ t: 'Star', w: 60 }, { t: 'Name', w: 100 }, { t: 'Quality', w: 60, key: (r) => r.q, desc: true }, { t: 'Temp', w: 80 }, { t: 'Gravity', w: 65 }, { t: 'Metal', w: 65 }, { t: 'Info Date', w: 74 }];
   return listWindow('Explored Stars', cols, rows, { x: 13, y: 12, w: 524, h: 334, px: 548, py: 13, okx: 557, sort: 2, desc: true });
 }
 // ---------- Group Fleets (PPob 140, LOrganizeFleetsDialog) ----------
@@ -1513,12 +1524,14 @@ function rankWindow() {
   const next = R[cur + 1] ? R[cur + 1][1] - pr.points : 0;
   body.append(at(elx('div', 'm5pic4900'), 418, 8, 85, 214), t(TL('Network Master Points:'), 8, 12, 172), t('0', 190, 12, 150), t(TL('Total Master Points:'), 8, 32, 171), t(H().niceNum(pr.points), 190, 32, 150),
     t(TL('MPs Needed to Advance:'), 8, 52, 171), t(H().niceNum(Math.max(0, next)), 190, 52, 150));
-  const box = at(elx('div', 'm5lv'), 8, 80, 401, 260), head = elx('div', 'm5lvh'), list = elx('div', 'm5lvb');
-  // (no column shaded as sorted; the headings left, over the cells' words: "Rank" 27 in, "Achieved" 7; the diamond 14 in, the rank's name 26: shot 013)
-  [['Rank', 150, 27], ['Achieved', 249, 7]].forEach(([n, w, l]) => { const h = elx('button', 'm5lvc l', TL(n)); h.style.setProperty('--lvl', U(l));
+  const box = at(elx('div', 'm5lv'), 10, 82, 397, 256), head = elx('div', 'm5lvh'), list = elx('div', 'm5lvb'); // (mpdB (8, 80, 401 x 260), the frame 2 inside)
+  // (no column shaded as sorted; the headings left, over the cells' words: "Rank" 29 in, "Achieved" 7; the rank's icon 8 in, its name 28: shot 013.
+  // The icon: suite 1001 + the rank (FUN_100c61f0 -> FUN_10053c80, GetIconSuite(row - 28999), rows 30000 + the rank), its 'ics8' with the
+  // 'ics#' mask: assets/skins/mac5/ranks.png, tools/extract/mac5_ranks.py; shot 013's brown diamond is City Slicker's, 1001)
+  [['Rank', 150, 29], ['Achieved', 231, 7]].forEach(([n, w, l]) => { const h = elx('button', 'm5lvc l', TL(n)); h.style.setProperty('--lvl', U(l));
     h.type = 'button'; h.style.width = U(w); head.append(h); });
-  for (let i = cur; i >= 0; i--) { const r = elx('div', 'm5lvr'); const c1 = elx('div', 'm5lvd l m5rk'); c1.append(elx('i', 'm5dia', '◆'), document.createTextNode(TL(R[i][0]))); const c2 = elx('div', 'm5lvd l', new Date(dates[i]).toLocaleDateString(lang, { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' })); c1.style.width = U(150); c2.style.width = U(249); r.append(c1, c2); list.append(r); }
-  box.append(head, list);
+  for (let i = cur; i >= 0; i--) { const r = elx('div', 'm5lvr'); const c1 = elx('div', 'm5lvd l m5rk'); const ic = elx('i', 'm5dia'); ic.style.backgroundPositionX = U(-16 * i); c1.append(ic, document.createTextNode(TL(R[i][0]))); const c2 = elx('div', 'm5lvd l', new Date(dates[i]).toLocaleDateString(lang, { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' })); c1.style.width = U(150); c2.style.width = U(231); r.append(c1, c2); list.append(r); }
+  head.append(lvCorner(false)); box.append(head, list, lvBar(list));
   const ok = at(elx('button', 'm5btn def', TL('OK')), 429, 316, 69, 20); ok.type = 'button'; ok.addEventListener('click', () => a.closeModal());
   body.append(box, ok);
   // the title: STR# 6001 #19 "%s’s Rank History" filled with the preferences' name (prefs +0x1a0, the name New Game gives the player:

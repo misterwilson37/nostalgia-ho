@@ -6918,6 +6918,16 @@ function titleScreen() {
   Sound.startTheme();
 }
 function hideTitle() { $('#titlescreen').hidden = true; clearInterval(UI.anim); Sound.stopTheme(); }
+// The name New Game offers: the signed-in account's, else the name this browser's player last gave, else the version's own default,
+// where its code has been read (VERSION_NAMES), else none. 5.0.5 (8 Dec 2026): its preferences take Internet Config's "RealName"
+// (the routine at 0x10095fb0: ICStart 'Ho5c', ICGetPref "RealName"), and "Peter" when that is empty (FUN_10072490, TOC -0x67c4):
+// Jake's captures say Peter because his Mac OS 9 had no name set. A browser has no such name, so the remake starts at "Peter".
+const VERSION_NAMES = { original: 'Peter' };
+function startName(rules) {
+  const u = typeof CLOUD !== 'undefined' && CLOUD && cloudUser(); if (u && u.name) return u.name;
+  let s = ''; try { s = localStorage.getItem('ho5.name') || ''; } catch (e) {}
+  return s || VERSION_NAMES[rules || 'original'] || '';
+}
 function newGameDialog() {
   const f = el('form', { class: 'newgame', onsubmit: (e) => { e.preventDefault(); start(); } });
   const sel = (name, label, opts, def) => el('label', null, el('span', null, label), el('select', { name }, ...opts.map(([v, t]) => el('option', { value: v, selected: v === def ? 'selected' : false }, t))));
@@ -7027,6 +7037,7 @@ function newGameDialog() {
   fetchSharedNames(edSel.value);
   famSel.addEventListener('change', () => { fillEditions(famSel.value, null); pick.forEdition(edSel.value); fetchSharedNames(edSel.value); });
   edSel.addEventListener('change', () => {
+    { const nf = f.querySelector('input[name=name]'); if (nf && (!nf.value.trim() || Object.values(VERSION_NAMES).includes(nf.value))) nf.value = startName(edSel.value); } // (a version's own default follows the version)
     const fm = edSel.selectedOptions[0] && edSel.selectedOptions[0].dataset.family;
     if (fm && fm !== famSel.value) { famSel.value = fm; fillEditions(fm, edSel.value); }
     pick.forEdition(edSel.value);
@@ -7054,7 +7065,7 @@ function newGameDialog() {
   if (!window.HOSKINS || !HOSKINS.osChoices) pick.osSel.closest('label').hidden = true;
   f.append(
     // above the line: the original game's own New Game window
-    el('label', null, el('span', null, 'Your name'), el('input', { name: 'name', value: localStorage.getItem('ho5.name') || 'Jake', maxlength: 20 })),
+    el('label', null, el('span', null, 'Your name'), el('input', { name: 'name', value: startName(localStorage.getItem('ho5.rules')), maxlength: 20 })),
     el('label', null, el('span', null, 'Galaxy name'), el('input', { name: 'galaxy', value: 'Milky Way', maxlength: 24 })),
     sel('female', 'Your hat', [['0', 'Cowboy'], ['1', 'Cowgirl']], '0'),
     sel('humans', 'People playing on this computer', [1, 2, 3, 4, 5, 6].map(n => [String(n), n === 1 ? 'Just me' : `${n} (take turns)`]), '1'),
@@ -7227,9 +7238,11 @@ function newGameDialog() {
   };
   // the window's settings as the options HO.newGame takes (and the form's
   // values, d): Create galaxy plays them here, Play online… takes them to the lobby
-  const options = () => {
+  const options = (keep = true) => {
     const d = Object.fromEntries(new FormData(f).entries());
-    renamePlayer(d.name, 'keep'); localStorage.setItem('ho5.name', d.name); localStorage.setItem('ho5.rules', d.rules); // (a new name keeps the points: the Palm's Creation asks first, crName)
+    d.name = String(d.name || '').trim() || 'Player'; // (the remake's own word where nothing was typed, as online play's)
+    // (a new name keeps the points: the Palm's Creation asks first, crName); a skin's preview, options(false), keeps nothing (8 Dec 2026)
+    if (keep) { renamePlayer(d.name, 'keep'); localStorage.setItem('ho5.name', d.name); localStorage.setItem('ho5.rules', d.rules); }
     if (d.computers === 'any') d.computers = String(1 + Math.floor(Math.random() * 8));
     const ngr = HO.RULESETS[d.rules] || {};
     const nh = Math.min(+d.humans || 1, HO.maxHumans(HO.rulesIn(d.rules, !langRow.hidden && d.lang ? d.lang : null, !patchBox.hidden && !!d.patch), !patchBox.hidden && !!d.patch) || 6);
@@ -7293,7 +7306,7 @@ function newGameDialog() {
   refresh();
   // T.newGame(form, ctx): a skin dresses the window its own way (the Amiga's
   // Neue Galaxis erstellen and Spieler Registration), the form staying the same
-  if (T.newGame) T.newGame(f, { refresh, options }); // (options(): the game's options as Create would make them; it throws for a form it can't read)
+  if (T.newGame) T.newGame(f, { refresh, options: () => options(false) }); // (options(): the game's options as Create would make them; it throws for a form it can't read)
 }
 // resumed: the game was just started (or saved) in another skin, so keep its messages
 function continueGame(resumed) {

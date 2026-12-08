@@ -67,6 +67,10 @@ private repo, `originals/mac-2.0-manual/`) is now 2.0.1's Help the same way (7 D
   and Mac OS 9's smooth Charcoal has no stand-in.
 - **The adapted translations not yet audited for the rule** (`docs/translations.md`, "Not audited for the rule yet";
   `docs/briefs/briefs-for-other-claudes.md`, job 2). Optional: release months from old archives (job 4).
+- **New Game's default name in each version** (Jake, 8 Dec 2026: the signed-in account's name, else the name the player gave last, else
+  the version's own default). Settled for 5.0.5 only: Internet Config's real name, else "Peter" (`docs/status-505.md`, "The player's
+  name"); `VERSION_NAMES` and `startName` in `js/skins/classic/ui.js`. Every other version's default is still to be read in its code;
+  until then the field starts empty and an empty name plays as "Player" ("Jake" was the default before, and is gone).
 - **Full Hoedown's play-changing ideas** (`docs/hoedown.md`, "Would change the play"): not built, for Jake to choose.
 - **Long term (Jake, 6 Dec):** the AI-made skins' note in every language; a capture of 5.0.5 on Mac OS X. `docs/roadmap.md`.
 - **Waiting on others:** Delta Tao's answers (`docs/open-questions.md` section 1); files not in hand (1.2F's colour pictures, the
@@ -77,7 +81,7 @@ private repo, `originals/mac-2.0-manual/`) is now 2.0.1's Help the same way (7 D
 
 | Version | Skins | Detail | Done | What is left |
 |---|---|---|---|---|
-| Mac 5.0.5 | mac5 (the default), Claude's Classic layout | `docs/status-505.md`, "What is left" | Rules 185/190 routines; audit 6476/6476, 0 gaps; units 0-13 done, each beside a capture; mac5 the default skin (6 Dec) | Small "Left:" lines in units 1-10 and 13 (unit 13, the wrap-up, done 8 Dec: every check passed, four fixes from the screens beside the captures); the Mac OS X look's "i" (needs a capture); M4 (Jake's nameless design) unsettled in the code; the points after an Auto Play win settled and given, as 5.0.5 (7 Dec) |
+| Mac 5.0.5 | mac5 (the default), Claude's Classic layout | `docs/status-505.md`, "What is left" | Rules 185/190 routines; audit 6476/6476, 0 gaps; units 0-13 done, each beside a capture; mac5 the default skin (6 Dec) | Small "Left:" lines in units 1-10 and 13 (unit 13, the wrap-up, done 8 Dec: every check passed, four fixes from the screens beside the captures; its three "Left" items, the Platinum frame, the rank icons and the list views' scroll bar, done the same day); the Mac OS X look's "i" (needs a capture); M4 (Jake's nameless design) unsettled in the code; the points after an Auto Play win settled and given, as 5.0.5 (7 Dec) |
 | Palm 5 1.0.4 | palm | `docs/status-palm.md`, "Next" | Every form done beside its capture (units 1-7f); audit 1041/1041, 0 open | The audit's 6 gaps are recorded differences: the Palm's two system sounds, the start-up busy box, and two readings that need a real device (the recentre when a form closes, the $ list's scroll when it opens) |
 | iOS 1.2.9 / Android 1.2.8 | ios, android | `docs/status-ios.md`, "What is left" (back 7 Dec) | Audit 5044/5044, 0 gaps; iOS screens done beside Jake's iPad captures | Android's windows not yet compared with the Fire shots; New Game's lower rows; Scrap's type order; the start star and opening income; Android issues A1, A2, A5 (`docs/issues-505-android.md`). No iPhone, Hall of Fame, Master Points or Help captures |
 | The AI homages | Claude rules + Cozy skin; Gemini rules + Gemini skin; Claude's Classic layout | `docs/ai-homages/`, `docs/claude-rules/`, `docs/cozy-skin/`, `docs/gemini-rules/` | Integrated and tested; "made by an AI" note shown | By choice of their authors: Gemini's endgames can stall in large galaxies (its own design, kept); Claude rules' optional step 4 (difficulty rating, master points) is Jake's call |
@@ -109,6 +113,10 @@ code on 7 Dec unless it says otherwise.
   program's "play alone, or wait" box, whose default button is Wait, and the test answered with the default; it now presses
   Continue, as in the Windows 3.1 look. List All Fleets' long rows ("… leaving Remulak for Antares to arrive in 2020.") are cut at
   the box: how the program shows them is not settled (`docs/missing-screenshots.md`, "DOS 2.0").
+- **Real-play failures found 8 Dec 2026, all also on 150bab3 (before that day's work), not followed up:** `--skin=mac5 --rules=301`
+  and `--skin=ios --rules=301`: Build changes nothing after choosing a ship and pressing OK (game or test not yet known; mac5 is the
+  default skin); `--skin=ios` with `405` and `mac405`: sending a fleet and planning a route fail; `--skin=ios --rules=original`'s
+  send-fleet failed once in four runs (flaky).
 - **`tools/online-test.js`** has never been run against the real Firebase emulators (`docs/mac12-remake-controls/FINDINGS.md`, "Still not run").
 - **`node tools/fallbacks.js` passes (7 Dec):** every engine default each ruleset relies on has its row in `docs/fallbacks.md`
   ("Version flags and Mac 1.0, written 7 Dec 2026"); the pre-commit hook runs it when a ruleset or the engine changes.
