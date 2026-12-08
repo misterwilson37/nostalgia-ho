@@ -125,7 +125,7 @@ code on 7 Dec unless it says otherwise.
   ruleset takes over 30 minutes; it was stopped at about 180 of its runs): `--skin=mac3`, `mac3c`, `mac4` and `mac4c` with `301` and
   `mac405`: send-fleet finds no fleet dot on the map to drag (the fleet is listed and selected in the star box); `mac3` with `301` also:
   clicking the colony selected no star. `--skin=w95 --rules=android`: the Saved games window (Ho! 4 menu) won't close by Escape and has
-  no button. The Palm skin's 3.0.1 Build, failing there too, was fixed the same day (6a050e9: Allow Debt, as below). `amiga/ios` failed
+  no button. The Palm skin's 3.0.1 Build, failing there too, was fixed the same day (6a050e9: Allow Debt, as above). `amiga/ios` failed
   once and passed twice.
 - **`tools/online-test.js`** has never been run against the real Firebase emulators (`docs/mac12-remake-controls/FINDINGS.md`, "Still not run").
 - **`node tools/fallbacks.js` passes (7 Dec):** every engine default each ruleset relies on has its row in `docs/fallbacks.md`
