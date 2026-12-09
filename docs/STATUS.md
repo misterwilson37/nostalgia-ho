@@ -18,6 +18,31 @@ abandoned), so don't write them into docs; give the commit instead.
 - **Nothing in 1 to 4 is "wrong"** in any screen table: every row is done, close (matches but for listed details), or not built by
   choice.
 
+## How each version's rules were read (inventory, 9 Dec 2026)
+
+Two different things have both been called an "audit". **The display audit** (`tools/display-audit.js`, the "Audit n/n" figures
+in the tables below) gives every routine of a program a row saying what it draws and whether the remake draws it. It is not
+a reading of the rules. **The rules** were read as below, in each coverage file's own words. "Done" for the rules means the
+first column; everything in the second is checked by its calls, random ranges, report codes and constants, which has found the
+differences so far but is not a line-by-line reading.
+
+| Version | Read in full, routine by routine | Compared by calls and constants only (not line by line) |
+|---|---|---|
+| Mac 1.0 | no program exists; its rules are 1.2's with the manual's differences (`docs/mac10-skin.md`) | |
+| Mac 1.2F | all 114 rule routines (`docs/coverage-12.md`) | |
+| DOS / Windows 2.0 | all 119 rule routines (`docs/coverage-20.md`) | |
+| Mac 2.0.1, Amiga | their differences from DOS 2.0 (`docs/dos-findings.md`, `docs/amiga-skin.md`); no routine-by-routine table of their own | not inventoried |
+| Mac 3.0.1 | all 154 rule routines (`docs/coverage-301.md`) | |
+| Windows 95 / Mac 4.0.5 | all 134 rule routines of the Windows program (`docs/coverage-405.md`) | |
+| Mac 5.0.5 | the rule core, 626 routines (`docs/coverage-505.md`) | |
+| Palm 1.0.4 | all 198 rule routines, each beside its 5.0.5 twin (`docs/coverage-palm.md`) | |
+| iOS 1.2.9 | the 20 battle routines, line by line against 5.0.5 (9 Dec); the 46 computer-player routines, routine by routine with every constant listed | the turn (section by section, matched by report codes and constants); set-up, ship costs, money, ranks, difficulty (tables and constants); the other paired routines (`docs/coverage-ios.md`) |
+| Android 1.2.8 | the 16 battle routines that decide a battle, line by line against iOS (9 Dec) | the other ~193 pairs (`docs/coverage-android.md`) |
+
+So the rules not yet read line by line are iOS's outside the battles and the computer players, and Android's outside the battles.
+Android is iOS recompiled (its symbols name iOS's routines; every pair's calls, random ranges and report codes agree), and the
+remake's iOS rules are 5.0.5's plus the differences found. About 15 single readings elsewhere are marked LIKELY in their docs.
+
 ## Lost in the 3 Dec history squash, and brought back (7 Dec)
 
 On 3 Dec `main`'s history was replaced by one commit (03b0b0ad); the private repo's likewise on 30 Nov (f52d8cd6). Every older session
