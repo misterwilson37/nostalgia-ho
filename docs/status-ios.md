@@ -118,9 +118,15 @@ over windows: the port's bug, kept as released 9 Dec, patch `windowsOnTop`), A2 
   $49,703 "(- $1,318)". The headless games' digests are unchanged (they start at Normal).
 - **real-play, iOS rules at phone-l:** one of 16 runs (29 Nov) failed send-fleet with the fleets dialog over the target star; the same case then passed
   6 of 6 runs, as `main` before these changes did. Intermittent, depending on the random galaxy.
-- **The star information over the sidebar (fixed 30 Nov):** it is the map's child and the map is under the containers (`MainGameScene init` adds the map
-  first), so it now goes under the sidebar. The planet buttons, the fleets box and the satellite menu are the map's too and still draw over it: they take
-  touches, so they wait for a check of how a touch by the sidebar's edge behaves in the app.
+- ~~**The star information over the sidebar (fixed 30 Nov):**~~ it is the map's child and the map is under the containers (`MainGameScene init` adds the map
+  first), so it was put under the sidebar. **9 Dec 2026:** that fix had no effect (the star information sat inside `.ios-ui`, whose own z 6 is over the
+  sidebar's 4). The map's children (the star information, the planet buttons, the satellite menu and an iPad's fleets node: `MapLayer init` adds
+  them all) are now in their own layer, `.ios-mapui` (z 3), under the sidebar; an iPhone's fleets dialog is the scene's at z 6
+  (`toggleFleetMovement`) and stays over it. The touches, read from the app (`docs/ios-findings.md`, "Thirteenth pass"): the bars box takes every
+  touch in its rectangle before any menu, so there a button under it is out of reach in the app as in the remake. **Left (a kept difference until
+  checked on a device):** where the sidebar has nothing that takes touches (the totals box, its empty background), the app passes a touch on to
+  what is under it (a planet button or satellite there, or the map); the remake's sidebar takes every touch in its box. Checked: the add button
+  dragged under the open sidebar draws under it, and a tap there reaches the bars box.
 - **Fixed 30 Nov:** `tools/skin-remake-ios.js` and `tools/skin-endgame.js` set the New Game through the page's hidden form, as real-play does, and the end test answers the app's dialogs; both pass with the iOS and Android skins.
 - ~~**(was) `tools/skin-remake-ios.js` is out of date:**~~ (fixed 30 Nov, the item above) it waits for the page's New Game form, which the iOS skin no longer shows (it fails the same way
   on `main` before these changes).

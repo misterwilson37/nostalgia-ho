@@ -406,7 +406,12 @@ function buildScreen(doc) {
   fdEl.append(fdx);
   const pan = doc.getElementById('panel'); if (pan) { const rc = () => requestAnimationFrame(() => { recolor(pan.querySelector('.ios-bars-tech')); recolor(pan.querySelector('.ios-bars-budget')); }); pan.addEventListener('pointermove', rc); pan.addEventListener('pointerup', rc); pan.addEventListener('keyup', rc); }
   amEl = UIEl('div', 'ios-am', { hidden: '', role: 'menu', 'aria-label': 'Menu' });
-  const ui = UIEl('div', 'ios-ui', null, hudEl, siEl, pbEl, fdEl, turnEl, amEl);
+  // The map's own children draw under the sidebar (MainGameScene init 0x10000c734 adds the map at z 0 first, toggleNodes: adds the containers at
+  // z 0 after it): the star information, the planet buttons, the satellite menu and an iPad's fleets node (MapLayer init 0x10000d50c adds them
+  // all). An iPhone's fleets dialog is the scene's own, at z 6 (toggleFleetMovement 0x10000d074), over the sidebar: it stays in .ios-ui.
+  const mapUi = UIEl('div', 'ios-mapui', null, siEl, pbEl);
+  app.append(mapUi); mapUi.id = 'ios-mapui';
+  const ui = UIEl('div', 'ios-ui', null, hudEl, fdEl, turnEl, amEl);
   app.append(ui); ui.id = 'ios-ui';
   // the page's own menus ("More menus…") open upward from a bar in the middle of a phone held sideways: a long one ran off the top of the window.
   // Each dropdown is kept inside the window (scrolling when it is taller than it) whenever it opens.
@@ -429,7 +434,7 @@ let pbShown = false;
 // (zoomed to 1.1, white at alpha 50 of 255 behind it: MenuLabelBackgroundColor draw 0x10009647c, set to 0x32ffffff by updateSelected) held for half a second turns it red with the Scrap Fleet sound (index 18; again: white); on release over it, when the touch lasted over half a second, the satellite's scrap mark flips for real (a short tap does nothing).
 let satEl = null, satKey = '';
 function satMenu(a, s, x, y, k, ku) { // (k: its size's planet scale, ku: the unit of the place it hangs at about the planet)
-  const ui = document.getElementById('ios-ui');
+  const ui = document.getElementById('ios-mapui'); // (the map's child: under the sidebar)
   const sats = s && a.G.players[a.ME] && a.G.players[a.ME].alive !== false ? a.G.fleets.filter(f => f.owner === a.ME && f.star === s.id && f.sat && HO.fleetCount(f) > 0) : [];
   if (!sats.length || !ui) { if (satEl) satEl.hidden = true; return; }
   if (!satEl) { satEl = UIEl('div', 'ios-sat', { role: 'menu', 'aria-label': 'Satellites' }); ui.append(satEl); }
@@ -527,6 +532,7 @@ function placeButtons() {
     pbEl.style.setProperty('--pdx', dx + 'px'); pbEl.style.setProperty('--pdy', dy + 'px');
   }
   pbEl.style.setProperty('--px', x + 'px'); pbEl.style.setProperty('--py', y + 'px'); pbEl.style.setProperty('--pk', (k * SCREEN.u) + 'px'); pbEl.style.setProperty('--pu', (v.unit || v.target || 1) + 'px'); // (--pk: the buttons' size; --pu: where they sit about the planet, the page's unit of it: HOVIEW().unit)
+  if (fdEl) { const host = document.getElementById(pad ? 'ios-mapui' : 'ios-ui'); if (host && fdEl.parentNode !== host) host.append(fdEl); } // (an iPad's node is the map's, an iPhone's dialog the scene's)
   if (fdEl) fdEl.hidden = pad ? !fleetNode(x, y, v.target || 1, v.unit || v.target || 1) : (!fleetsOpen || !pbShown);
 }
 // An iPad's fleets list is the map's own FleetMovementPlanetNode (showPlanetNode is the iPad flag: -[MapLayer init] 0x10000d50c adds it, an iPhone has the move button's dialog): a FleetMovementDialog anchored (0, 1) at the star's

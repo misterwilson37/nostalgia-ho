@@ -1331,3 +1331,24 @@ Behaviour: a tap loads the game (Delete mode: removes it with no question; the l
 - **Radical Research and the new-rank dialog (read, built).** `RadicalResearchLayer` / `RadicalResearchMenuItem` (`openRadicalIOS`) and `RankLevelDialogLayer` (`openRankIOS`, with the star-name field, 250 x 32 over a 254 x 34 border, and the rank's picture) are the app's own windows in these skins; the classic page gives a skin the windows (`T.window('radical')`, `T.window('rank', ...)`).
 - **The satellites' menu, the pulsing ring, the star names (read, built).** `SatelliteMenu` / `SatelliteMenuItem` (`satMenu`: your satellites at the selected star in a column at its upper left over a black quad; held half a second a name turns red with the scrap sound, released it flips the scrap mark). `MapLayer updateSelectedStar` pulses the selection ring (scale 0, then 1.0 in 0.4 s, a 0.2 s pause, 0.2 in 0.7 s, again), `StarNode` names are Arial 18 x 0.6 at (0, -28), white, green when selected (hidden on an iPad), and `displaySupernova` clears the selection. The pause after an explosion in the battle review (`FUN_10008e01c`: delay / 300 x 12 s) is in. Two calls the code makes only behind a read-only byte that is 0 (`AdditionalMenu` and `MapLayer onEnterTransitionDidFinish`) never run.
 - **Still open (4):** `HoBarLayer whichBarTouched:` and `BarMenuItem isTouched:begin:` (the bars' touch rectangles: 20 wider, taller while dragging) and `PlayerPlanetsLayer onEnter` / `selectAndScrollTo:` (the bar list scrolled so the selected colony's bar is centred, 0.33 s sine ease; only seen with more colonies than the list holds).
+
+### Thirteenth pass (9 Dec 2026): what is under the sidebar, and its touches
+
+- **Drawing.** `MainGameScene init` 0x10000c734 adds the map at z 0 first and the button column at z 5; `toggleNodes:` adds a container at z 0
+  (after the map, so over it); `toggleFleetMovement` 0x10000d074 adds an iPhone's fleets dialog at z 6, over the containers. `MapLayer init`
+  0x10000d50c adds the satellite menu, an iPad's `FleetMovementPlanetNode`, the `StarInfoLayer` and the `PlanetButtons`: all of them draw under
+  the sidebar. Built: `.ios-mapui` (js/skins/ios/ui.js `buildScreen`).
+- **Touch priorities** (cocos2d 1.x targeted delegates, lowest first; `+[CCMenu getGlobalMenuPriority]` reads a global that starts at −128,
+  read from the program's data at 0x100149110; `DialogLayerSprite init` lowers it by 3 while a dialog is open and `onExit` puts it back,
+  `AdditionalMenu makeVisible:` by 100): `HoBarLayer` (the bars box) at global − 1 = −129, and its `ccTouchBegan:` 0x10000a558 takes every touch
+  inside its whole rectangle while visible, on a bar or not; `OrganizerFleetFleetsContainer` −129; every `CCMenu` at the global, −128:
+  `PlanetButtons` and `SatelliteMenu` (both `CCMenu`; a touch only on an item, `itemForTouch:`), `CCMenuAdvanced` lists (`priority_` set from
+  the global at init; a touch inside their boundary), `FleetMovementMenu` (a `CCInertialMenu`); `FleetMovementDialog`, `DialogLayerSprite` at
+  −127 (the dialog's whole rectangle); `StarInfoLayer`, the selected `StarNode`, `GraphNode` at 0. The map (`CCLayerPanZoom
+  registerWithTouchDispatcher` 0x10009eaa0) registers at the global too, targeted or standard by its mode. `OpaqueLayer` is never made.
+- **Equal priorities.** `-[CCTouchDispatcher forceAddHandler:array:]` inserts a handler after those of lower priority only, so among equals
+  the one registered last is asked first.
+- So at the sidebar's edge: over the bars box, the box takes the touch; over a scrolling list, the list or a planet button there, whichever
+  registered last; over the totals box or the sidebar's empty background (no handler), whatever is under it. Not read: whether
+  `CCLayerPanZoom ccTouchBegan:` 0x10009fad4 bounds-checks a touch there (whether a drag on the sidebar's empty part pans the map).
+
