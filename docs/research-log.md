@@ -1217,3 +1217,7 @@ None of the rules.
   types come Satellite, Colony Ship, Tanker, Fighter, Scout (Jake's iOS shot 013). The remake sorted only at a turn's end; now at the
   set-up too (`afterSetup`). The same day: iOS and Android open Radical Research as report 0x466 comes up (`-[MessageNode
   doReportAction:game:]`), as `docs/status-ios.md` says.
+- **9 Dec 2026, the start star** (iOS, Android): a new or loaded game selects nothing (`-[SimpleServer reset]` 0x10008fd18 →
+  `resetPlayerStates`, the star 0xffff); `-[MapLayer onEnter]` only centres the map on the colony list's first star, the list the bars
+  show in its own order (the Abundant second colony above home). Shot 005's selected Petro was a tap. The iOS and Android skins now do
+  the same (`docs/status-ios.md`, "Open").

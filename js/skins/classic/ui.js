@@ -597,6 +597,8 @@ function resize() {
   else if (G && UI.fitMap && UI.view === UI.fitMap.view && UI.view.s === UI.fitMap.s && UI.view.ox === UI.fitMap.ox && UI.view.oy === UI.fitMap.oy && (Math.abs(mapW - UI.fitMap.w) > 1 || Math.abs(mapH - UI.fitMap.h) > 1)) fit();
   draw();
 }
+// the star selected as a game starts or is loaded: your home; T.openingSel: a skin's own (the iOS app's none)
+function openingSel() { return T.openingSel ? T.openingSel(G, ME) : G.players[ME].homeStar; }
 function fit() {
   if (!G || !mapW) return;
   const pad = 30;
@@ -1744,7 +1746,10 @@ function budgetEntries() {
     { key: 'tech', label: 'Tech', get: () => b.tech, set: (v) => b.tech = v },
     { key: 'savings', label: 'Savings', get: () => b.savings, set: (v) => b.savings = v },
   ];
-  for (const s of HO.colonies(G, ME)) list.push({ key: s.id, label: s.name, star: s.id, get: () => b.col[s.id] || 0, set: (v) => b.col[s.id] = v });
+  // T.colonyList: a skin that lists the colonies in the game's own colony list (the ruleset's colSlots), as the iOS app's bars do; else by star
+  const RSc = HO.rules(G), cl = T.colonyList && RSc.colSlots ? RSc.colSlots(G, p).filter(id => G.stars[id] && G.stars[id].owner === ME) : null;
+  const cols = cl ? cl.map(id => G.stars[id]).concat(HO.colonies(G, ME).filter(s => !cl.includes(s.id))) : HO.colonies(G, ME);
+  for (const s of cols) list.push({ key: s.id, label: s.name, star: s.id, get: () => b.col[s.id] || 0, set: (v) => b.col[s.id] = v });
   return list;
 }
 function renderPanel() {
@@ -2730,7 +2735,7 @@ function playAgain(o) {
   save();
   G = HO.newGame(Object.assign({ name: me().name, female: me().female, hints: !!Prefs.hints }, o));
   closeModal(); hideTitle(); ME = 0;
-  UI.sel = G.players[ME].homeStar; UI.selFleet = null; UI.fitted = false; fit();
+  UI.sel = openingSel(); UI.selFleet = null; UI.fitted = false; fit();
   save(); renderPanel(); draw();
   useSounds(soundsWanted(), () => { Sound.play(128); showMessages(); });
 }
@@ -7280,7 +7285,7 @@ function newGameDialog() {
     if (d.skin && window.HOSKINS && d.skin !== HOSKINS.current) { save(); HOSKINS.switchTo(d.skin, d.os); return; } // opens in the other skin
     useOS(d.os);
     closeModal(); hideTitle(); ME = 0;
-    UI.sel = G.players[ME].homeStar; UI.selFleet = null; UI.fitted = false; fit();
+    UI.sel = openingSel(); UI.selFleet = null; UI.fitted = false; fit();
     save(); if (!hotSeat()) renderPanel(); draw();
     // the game's sounds first, so its first message plays its own sound
     useSounds(soundsWanted(), () => {
@@ -7315,7 +7320,7 @@ function continueGame(resumed) {
   // the game's sounds first, so its first message plays its own sound
   useSounds(soundsWanted(), () => {
     if (hotSeat()) { hideTitle(); fit(); draw(); handOver(me()); return; }
-    hideTitle(); UI.sel = G.players[ME].homeStar; UI.fitted = false; fit(); renderPanel(); draw();
+    hideTitle(); UI.sel = openingSel(); UI.fitted = false; fit(); renderPanel(); draw();
     if (resumed !== true || !me().inbox.length) me().inbox = [{ text: `Welcome back. It’s the year ${G.year}.`, icon: 'm9024' }];
     showMessages();
     if (T.gameLoaded) T.gameLoaded(resumed === true); // (a skin's start-up over the loaded game: the Palm's splash)

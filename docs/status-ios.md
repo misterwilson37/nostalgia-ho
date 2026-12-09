@@ -65,7 +65,7 @@ screenshot beside the crop. Zoom on each part. `HOVIEW()` gives the map's number
 
 This file was written 29-30 Nov and lost in the 3 Dec history squash; it came back on 7 Dec (`docs/STATUS.md`). The display audit is
 finished (`node tools/display-audit.js ios`: 5,044 routines, 0 open, 0 gaps). 9 Dec 2026: Android's windows compared with the Fire shots and
-New Game's rows settled (both above), Scrap's order (below). Open: the items under "Open" below (the Fire's gear list and type among them). Not captured at all: any iPhone layout, the Hall of Fame, Master Points, Help. Jake's Android issues A1 (the panel drawn
+New Game's rows settled (both above), Scrap's order and the start star (below). Open: the items under "Open" below (the Fire's gear list and type among them). Not captured at all: any iPhone layout, the Hall of Fame, Master Points, Help. Jake's Android issues A1 (the panel drawn
 over windows: the port's bug, not copied), A2 (battle windows taller than the screen) and A5 are in `docs/issues-505-android.md`.
 
 ## Open (found, not changed)
@@ -97,8 +97,16 @@ over windows: the port's bug, not copied), A2 (battle windows taller than the sc
   Fighter, Scout, shot 013's order. The remake sorted only at the end of a turn; now at the set-up too (`afterSetup`, `js/rules-original.js`:
   5.0.5, Palm, iOS, Android). Nothing else moves a design: the list is only added to (Build, the free designs of Radical programs) and
   taken from (scrapping, the 17-type limit), so shot 234's order is that sort over the designs Jake had then.
-- **The star selected at the start.** `-[MainGameScene onEnter]` selects `myPlayerState`'s star (`selectPlanet:zoom:`); in shot 005 (Abundant)
-  that is the second colony (Petro), in the remake the home star. Where a new game fills the player state is not found yet.
+- ~~**The star selected at the start.**~~ Settled 9 Dec 2026: none. `createGame:withExtra:` and `loadGame:` call `-[SimpleServer reset]`
+  0x10008fd18, whose `resetPlayerStates` makes every player state anew with the star 0xffff (`FUN_10008f140`); `-[MainGameScene onEnter]` posts
+  that -1, and `-[MapLayer onEnter]` 0x10000ff44 then only moves the map (`zoomTo:` → `revealRect:duration:`, no selection) to the first star of
+  the colony list (player +0x1140: the list the bars show, Savings and Technology skipped), and only when it is outside the pan rectangle. A star
+  is selected only by a tap (a star, the map, a bar) or a report with a star (`doReportAction:`); a new game has no reports. So shot 005's
+  Petro, selected six seconds after Start, was Jake's tap. The same list orders the app's colony bars: shot 005 has Petro (the second colony)
+  above Cancer (home), the remake had them by star number. Now the iOS and Android skins list the colonies by the ruleset's colony list
+  (`T.colonyList`, the `colSlots` of `js/rules-original.js`), select nothing as a game starts or loads (`T.openingSel`) and open on that
+  list's first star (`fitView`, whose note had read the fallback as the first fleet's). Checked in the iOS skin, an Abundant game:
+  bars Savings, Tech, the second colony, home; nothing selected.
 - **The opening Income and interest.** The app's Income line is the last turn's figure: shot 006 (2010) has $49,526 "(- $1,494)", from shot
   005's $51,020; in 2000 it is what the set-up stored, before the second colony's cost, and the interest is $0. The remake's panel shows a forecast
   ($43,577, interest $5,000). The figure comes from the shared engine and panel (`js/rules-original.js`, `js/skins/classic`): a question for

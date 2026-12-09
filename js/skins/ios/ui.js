@@ -3896,13 +3896,20 @@ window.HOTHEME = {
   // the map is black: -[MapLayer init] 0x10000d50c and -[MainGameScene init] add no picture behind the stars (Jake's iOS and Android shots); the page's own star field is off
   bgStars: false,
   mapUnit: 80, pointPx: () => SCREEN.u0, minViewScale: (G, mapW, mapH) => panMinScale(G, mapW, mapH),
-  // -[MapLayer onEnter] 0x10000ff44: the layer's scale is set to 0.5 (0.7 on an iPad: 0x1000cef8c) and zoomTo: the player's star (myPlayerState's, else his first fleet's) follows, in 0.2 s (0x1000cef84), putting it in the middle
+  // -[MapLayer onEnter] 0x10000ff44: the layer's scale is set to 0.5 (0.7 on an iPad: 0x1000cef8c) and zoomTo: follows, in 0.2 s (0x1000cef84), putting the star in the middle: myPlayerState's star, or
+  // when none is selected (0xffff) the first entry of the player's colony list (player +0x1140, records of 0x1c at +0x1150, the star at +0x18) whose star is below 0xfffe (Savings and
+  // Technology are not), the list the bars show; an empty list: no zoom. (Corrected 9 Dec 2026: an earlier note read the fallback as the first fleet's star.)
+  // Nothing is selected as a game starts or loads: -[SimpleServer createGame:withExtra:] and loadGame: call reset 0x10008fd18, whose resetPlayerStates 0x10008fb84 makes each
+  // CPlayerState anew (FUN_10008f140: the star 0xffff); -[MainGameScene onEnter] posts selectPlanet:zoom: with that -1 and PlayerPlanetsLayer highlights no bar. Only a tap
+  // (StarNode handleSingleTap, the map's clickedAtPoint, a bar's pressed) or a report with a star (doReportAction) selects one. So an Abundant game opens on the second
+  // colony, the first in its list, unselected. (Jake's shot 005, six seconds after Start, has it selected: a tap; no code path selects it.)
+  openingSel: () => null, colonyList: true,
   // revealRect:duration: 0x1000a1a80 stops the layer's move action and runs a CCMoveTo of the given duration (0.2 s): the view slides from where it stands (the scale is set at once).
   // Settled (ninth pass). The layer's position when onEnter runs: -[MapLayer init] 0x10000d50c sets the anchor (0.5, 0.5) and the position winSize / 2, so the galaxy's middle is at the window's middle (the start here).
   // -[MapLayer zoomTo:withDuration:] 0x10000e0dc, read from the instructions (fcmp / fccmp chain 0x10000e29c-0x10000e2c0): X = (star.x - anchor.x x contentSize.w) x scale, Y likewise, the star's offset from the galaxy's middle in pixels; the move is SKIPPED when
   // pan.x - pos.x <= X <= pan.x + pan.w - pos.x and pan.y - pos.y <= Y <= pan.y + pan.h - pos.y (the star already shows in the pan rectangle), and revealRect (50 x 50 at the star) runs otherwise. An earlier note read this the other way round.
   fitView(v, { G, ME, mapW, mapH, sel, redraw }) {
-    const p = G.players[ME], fl = G.fleets.find(f => f.owner === ME && f.star != null), id = p && p.homeStar != null ? p.homeStar : fl ? fl.star : null, st = id != null ? G.stars[id] : null; // myPlayerState's star, else the first fleet's
+    const p = G.players[ME], R = HO.rules(G), L = p ? (R.colSlots ? R.colSlots(G, p) : []).concat(HO.colonies(G, ME).map(s => s.id)).filter(k => G.stars[k] && G.stars[k].owner === ME) : [], id = sel != null ? sel : L.length ? L[0] : null, st = id != null ? G.stars[id] : null; // myPlayerState's star, else the colony list's first
     v.s = 80 * SCREEN.u0 * (SCREEN.pad ? 0.7 : 0.5);
     const r = panRect(mapW, mapH), from = { s: v.s, ox: (mapW - G.W * v.s) / 2, oy: (mapH - G.H * v.s) / 2 }; HOTHEME.clampView(from, { G, mapW, mapH });
     const to = { s: from.s, ox: st ? (r.x0 + r.x1) / 2 - st.x * from.s : 0, oy: st ? (r.y0 + r.y1) / 2 - st.y * from.s : 0 };
