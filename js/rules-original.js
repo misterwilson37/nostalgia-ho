@@ -864,21 +864,40 @@ function afterSetup(G) {
 // FUN_10072490, prefs +0x1b4..+0x1ce): Range, Speed, Weapons, Shields and Mini
 // 180 (0xb4) each and Radical 100; Savings 650 (0x28a), Technology 250 (0xfa);
 // Abundant Savings 550 (0x226), Technology 200, the third slot (the second
-// colony, above) 150 (0x96) and the fourth (the home) 100. 5.0.5 keeps the
-// first turn's shares as the next game's (FUN_10064600); the remake starts
-// every game from the defaults. The other players keep 167 each and the
-// colony list as set up. (Palm FUN_000395a6, FUN_0002b274 the same.)
+// colony, above) 150 (0x96) and the fourth (the home) 100. The other players
+// keep 167 each and the colony list as set up. (Palm FUN_000395a6,
+// FUN_0002b274 the same.) The preferences are the first turn's shares of the
+// last game, where one was played (sharesToKeep505, below; the page keeps
+// them and passes them in G.opts.keptShares), else those defaults.
 const PREF_TECH505 = { range: 180, speed: 180, weapons: 180, shields: 180, mini: 180, radical: 100 };
 function creatorShares505(G) {
   const h = G.players.find(q => q.human);
   if (!h) return;
-  h.talloc = Object.assign({}, PREF_TECH505);
-  const cols = colSlots505(G, h);
+  const K = (G.opts && G.opts.keptShares) || {};
+  h.talloc = Object.assign({}, PREF_TECH505, K.tech || {});
+  const cols = colSlots505(G, h), ab = K.abundant || [550, 200, 150], nm = K.normal || [650, 250];
   if (h.startRank === 7 && cols.length >= 2) {
-    setKeyPm(h, 'sav', 550); setKeyPm(h, 'tech', 200); setKeyPm(h, cols[0], 150); setKeyPm(h, cols[1], 1000 - 550 - 200 - 150);
+    setKeyPm(h, 'sav', ab[0]); setKeyPm(h, 'tech', ab[1]); setKeyPm(h, cols[0], ab[2]); setKeyPm(h, cols[1], 1000 - ab[0] - ab[1] - ab[2]);
   } else if (cols.length) {
-    setKeyPm(h, 'sav', 650); setKeyPm(h, 'tech', 250); setKeyPm(h, cols[0], 1000 - 650 - 250);
+    setKeyPm(h, 'sav', nm[0]); setKeyPm(h, 'tech', nm[1]); setKeyPm(h, cols[0], 1000 - nm[0] - nm[1]);
   }
+}
+// CONFIRMED (5.0.5 FUN_10064600 at End Turn, command 0x138e, for the player whose turn it is; iOS -[SimpleServer endTurn] →
+// copyPrefsToPlayerRec 0x10009030c; the Palm's FUN_0002d286 → FUN_0002d91c): in the year 2000, when the colony list has more than two
+// slots and the third slot's share is not below 0, the six research shares (player +0x80..+0x8a) go to the preferences (+0x1b4..+0x1be),
+// and with them the list's first three shares (Savings, Technology, the home) when it has three slots and the start is not Abundant
+// (+0x1c2..+0x1c6), or its first four when it has four and the start is Abundant (+0x1c8..+0x1ce); New Game reads back all but the last
+// slot, which is 1,000 less the others. The page keeps what this returns (null: nothing) and merges it into what it kept before.
+function sharesToKeep505(G, p) {
+  if (!is505(G) || G.year !== 2000 || !p || !p.human) return null;
+  const L = slots505(G, p);
+  if (L.length <= 2 || keyPm(p, L[2]) < 0) return null;
+  const out = { tech: {} };
+  const TK = Object.keys(PREF_TECH505), tot = TK.reduce((t, k) => t + (p.talloc[k] || 0), 0) || 1; // (per mille of the total: the page keeps fractions of 1)
+  for (const k of TK) out.tech[k] = Math.round((p.talloc[k] || 0) * 1000 / tot);
+  if (L.length === 4 && p.startRank === 7) out.abundant = L.slice(0, 3).map(k => keyPm(p, k));
+  else if (L.length === 3 && p.startRank !== 7) out.normal = L.slice(0, 2).map(k => keyPm(p, k));
+  return out;
 }
 
 // ---------- economy ----------
@@ -2979,7 +2998,7 @@ E.registerRules('original', {
   // with the borrow box on; the computers' FUN_100852d0 the same; iOS FUN_1000375b0 and determineCapacity at +0x50 / +0x58): the 5.0.5
   // family's purchases stop at the stored limit, +0x50 (lim505: -5 x the gross income at each turn's end, above 0 when the gross is
   // negative). The remake had used -5 x max(income, 0), never above 0, until 9 Dec 2026 (the dip and the turn already used +0x50).
-  borrowLimit: (G, p) => is505(G) ? limit505(G, p) : borrowLimit(G, p), projected, economy, afterMovement, refuel, settle, canColonize, exploreQuality, starRating, battle: battle505,
+  borrowLimit: (G, p) => is505(G) ? limit505(G, p) : borrowLimit(G, p), projected, economy, sharesToKeep: sharesToKeep505, afterMovement, refuel, settle, canColonize, exploreQuality, starRating, battle: battle505,
   observe: observeHook, scrapReturn, scrapInSpace, randomEvents, fleetArrives,
 });
 // 5.0.5's own hooks. They are not enumerable, so the rulesets built on this

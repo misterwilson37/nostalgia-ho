@@ -40,6 +40,10 @@ The rules are done (`coverage-505.md`), the display audit is finished (`node too
    ordered, so a failed order still uses its places (`buildFailed505`; the Palm's and iOS's the same). And purchases stop at the stored
    limit, +0x50 (`lim505`), as 5.0.5's, the Palm's and iOS's purchases, windows and computers do; the remake had used a limit that could
    never go above 0. A purchase fails only with that limit above 0 (a negative gross income) and the borrow box off. Digests unchanged.
+8. ~~**The first turn's shares for the next game**~~ **Done 9 Dec 2026** (was a "Remake's choice"): at the year 2000's End Turn 5.0.5
+   (`FUN_10064600`), the Palm (`FUN_0002d91c`) and iOS (`copyPrefsToPlayerRec`) keep the research shares and the start's budget shares in
+   their preferences, and New Game gives them to the next game's creator. `sharesToKeep505` and `creatorShares505`
+   (`js/rules-original.js`); the page keeps them per ruleset (`ho5.keptShares.<rules>`). Checked in the iOS skin.
 
 ## Where it stood (26 Nov 2026; history: `mac5` has been built since, see the units)
 

@@ -172,8 +172,6 @@ Where a browser can't do what the original did, or the remake had to pick.
 
 ### 5.0.5 (and the Palm and iOS)
 
-- Every game starts from the default budget and research shares (the originals kept your
-  first turn's for the next game).
 - Options locked by rank: built as the originals (Dec 2026, Jake): 5.0.5 greys them with " (Need more MPs)", the Palm lists only what is allowed; iOS and Android lock nothing, as theirs.
 - A between-turn hint comes once per End Turn (5.0.5: one per 10-year step).
 - Past players' names aren't kept for later games' computers.

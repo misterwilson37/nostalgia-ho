@@ -203,6 +203,13 @@ HO.prefs.euro = Prefs.euroSign;
 // rs.prefsWindow.defaults), else off
 // (rs.options.reviewDefault: 1.2's 'Stup' 1000 +0x46, Voir batailles on)
 function prefReview() { const PW = G && HO.rules(G).prefsWindow, O = G && HO.rules(G).options; return Prefs.review != null ? !!Prefs.review : !!((PW && PW.defaults && PW.defaults.review) || (O && O.reviewDefault)); }
+// the first turn's shares a version keeps for the next game (rs.sharesToKeep: 5.0.5, the Palm, iOS and Android keep them in their
+// preferences at the year 2000's End Turn), one record per ruleset, merged as the programs write only some of the fields
+function keptShares(rules) { try { return JSON.parse(localStorage.getItem('ho5.keptShares.' + rules) || 'null') || undefined; } catch (e) { return undefined; } }
+function keepShares() {
+  const rs = G && HO.rules(G), k = rs && rs.sharesToKeep ? rs.sharesToKeep(G, me()) : null; if (!k) return;
+  try { localStorage.setItem('ho5.keptShares.' + G.rules, JSON.stringify(Object.assign({}, keptShares(G.rules) || {}, k))); } catch (e) {}
+}
 function savePrefs() { try { localStorage.setItem('ho5.prefs', JSON.stringify(Object.assign({ sound: Sound.on, music: Sound.music }, Prefs))); } catch (e) {} }
 // Temperatures. The player's choice (Prefs.temp: null "As the original", 'C' or 'F'; the Ho menu's
 // Temperatures…, and the Preferences windows) is HO.tempPref, which HO.say, the panels and the lists follow
@@ -2734,7 +2741,7 @@ function openHall(kind, at, everyone) {
 // its one human; the rest as a new game from the New Game window
 function playAgain(o) {
   save();
-  G = HO.newGame(Object.assign({ name: me().name, female: me().female, hints: !!Prefs.hints }, o));
+  G = HO.newGame(Object.assign({ name: me().name, female: me().female, hints: !!Prefs.hints, keptShares: keptShares(G.rules) }, o));
   closeModal(); hideTitle(); ME = 0;
   UI.sel = openingSel(); UI.selFleet = null; UI.fitted = false; fit();
   save(); renderPanel(); draw();
@@ -2797,6 +2804,7 @@ function doEndTurn(confirmed) {
     if (starved.length && rs.underfunded) { confirmBox(`${starved.map(s => s.name).join(', ')} ${starved.length === 1 ? 'isn’t' : 'aren’t'} getting enough money to cover ${starved.length === 1 ? 'its' : 'their'} losses. Ending the turn will cost colonists, and a colony left with none is abandoned. Go ahead?`, () => doEndTurn(true), 'underfunded'); return; }
     if (starved.length) { confirmBox(`You aren’t spending any money on ${starved.map(s => s.name).join(', ')}. Ending the turn will abandon ${starved.length === 1 ? 'it' : 'them'}. Go ahead?`, () => doEndTurn(true), 'underfunded'); return; }
   }
+  keepShares(); // (the first turn's shares, for the next game's New Game: rs.sharesToKeep)
   // the turn time limit: this turn's time banked or taken from the bank
   timeAtEnd(me());
   // online: the orders go; the turn is played when everyone's are in (online play, below)
@@ -7278,6 +7286,7 @@ function newGameDialog() {
   };
   const start = () => {
     const { d, o } = options();
+    if (o.keptShares === undefined) o.keptShares = keptShares(o.rules);
     G = HO.newGame(o);
     // the names file: in 2000, after the computers are named, the humans' names join it
     if (HO.rules(G).namesFile) for (const p of HO.humans(G)) keepName(p.female ? 'women' : 'men', p.name);

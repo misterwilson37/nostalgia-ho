@@ -1232,3 +1232,5 @@ None of the rules.
   counts in the colony's building places before the money is checked (`FUN_1007e4a0`, `FUN_1005cf40`; Palm `FUN_0004d9d6`, iOS
   `FUN_1000375b0`); purchases stop at the stored limit +0x50, which can be above 0. `buildFailed505` and the family's `borrowLimit`
   (`js/rules-original.js`), the engine's `rs.buildFailed` (`docs/fallbacks.md`); `docs/status-505.md` item 7.
+- **9 Dec 2026, the first turn's shares kept** (5.0.5, Palm, iOS, Android): `FUN_10064600`, `FUN_0002d91c` and `copyPrefsToPlayerRec` save
+  the year 2000's research and budget shares as the preferences New Game uses; the remake now does (`docs/status-505.md` item 8).
