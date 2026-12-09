@@ -63,32 +63,37 @@ from the Android 1.2.8 build instead (`docs/coverage-android.md`).
 "pair": read beside its 5.0.5 twin, no difference in play. "read": read on its own (no
 5.0.5 twin, or interface plumbing).
 
+**9 Dec 2026:** the battle rows' "What" now carries the routines' names from the Android build's symbols
+(`docs/coverage-android.md`); the descriptions here before were wrong for most of them (`0x1000227dc` was
+called "hit chance", `0x100023158` "feelings after a battle"). The "5.0.5 twin" column was not checked again.
+Android's battle routines were read line by line against these on 9 Dec (`docs/android-findings.md`).
+
 | Address | Size | What | 5.0.5 twin | Read |
 |---|---:|---|---|---|
 | `0x100020614` | 88 | Battle: battle review (replay) |  | read |
 | `0x10002066c` | 88 | Battle: battle replay helper |  | read |
 | `0x1000206c4` | 48 | Battle: battle record helper |  | read |
 | `0x100020704` | 48 | Battle: battle record helper |  | read |
-| `0x100020734` | 1244 | Battle: battles at every star, late arrivals, luck | `FUN_1007e870` | structure and constants |
-| `0x100020c10` | 208 | Battle: is there a battle here | `FUN_1007e780` | structure and constants |
-| `0x100020ce0` | 1064 | Battle: one battle | `FUN_1007eed0` | structure and constants |
-| `0x100021108` | 2792 | Battle: after a battle: reports, feelings, debris, records | `FUN_100803e0` | structure and constants |
-| `0x100021bf0` | 716 | Battle: rounds | `FUN_1007f7f0` | structure and constants |
-| `0x100021ebc` | 168 | Battle: group helper | `FUN_1007f430` | structure and constants |
-| `0x100021f64` | 1156 | Battle: shots | `FUN_1007f9f0` | structure and constants |
-| `0x1000223e8` | 324 | Battle: group order | `FUN_1007f560` | structure and constants |
-| `0x10002252c` | 220 | Battle: group drawing order (also the battle screen) |  | read |
-| `0x100022608` | 468 | Battle: targets | `FUN_1007fe30` | structure and constants |
-| `0x1000227dc` | 452 | Battle: hit chance (table 0x1000d0f04) | `FUN_1007fcb0` | structure and constants |
-| `0x1000229a0` | 76 | Battle: damage | `FUN_1007fc20` | structure and constants |
-| `0x1000229ec` | 284 | Battle: CBattleStage constructor |  | read |
-| `0x100022b08` | 436 | Battle: survivors to fleets | `FUN_10081810` | structure and constants |
-| `0x100022cbc` | 236 | Battle: star owner after a battle | `FUN_10081230` | structure and constants |
-| `0x100022da8` | 328 | Battle: defence share after an attack | `FUN_10081160` | structure and constants |
-| `0x100022ef0` | 396 | Battle: star records after a battle | `FUN_10081380` | structure and constants |
-| `0x10002307c` | 220 | Battle: debris | `FUN_10081440` | structure and constants |
-| `0x100023158` | 468 | Battle: feelings after a battle | `FUN_10081570` | structure and constants |
-| `0x10002332c` | 100 | Battle: losses | `FUN_100816e0` | structure and constants |
+| `0x100020734` | 1244 | Battle: `DoBattleStage` (every star, two passes, luck ±1) | `FUN_1007e870` | structure and constants |
+| `0x100020c10` | 208 | Battle: `EverybodyNotAllied` (is there a battle here) | `FUN_1007e780` | structure and constants |
+| `0x100020ce0` | 1064 | Battle: `DoOneBattle` | `FUN_1007eed0` | structure and constants |
+| `0x100021108` | 2792 | Battle: `MakeResultMessages` (reports after a battle) | `FUN_100803e0` | structure and constants |
+| `0x100021bf0` | 716 | Battle: `CalculateGroups` (the two sides) | `FUN_1007f7f0` | structure and constants |
+| `0x100021ebc` | 168 | Battle: `SomeoneStillShooting` | `FUN_1007f430` | structure and constants |
+| `0x100021f64` | 1156 | Battle: `HaveGroupShoot` (shots) | `FUN_1007f9f0` | structure and constants |
+| `0x1000223e8` | 324 | Battle: `FindBestTarget` | `FUN_1007f560` | structure and constants |
+| `0x10002252c` | 220 | Battle: `AreBattleAllies` |  | read |
+| `0x100022608` | 468 | Battle: `CreateGroupsForPlayer` | `FUN_1007fe30` | structure and constants |
+| `0x1000227dc` | 452 | Battle: `CreateOneGroup` | `FUN_1007fcb0` | structure and constants |
+| `0x1000229a0` | 76 | Battle: `GetNumDrawnShips` | `FUN_1007fc20` | structure and constants |
+| `0x1000229ec` | 284 | Battle: `CalcShipPileDimensions` |  | read |
+| `0x100022b08` | 436 | Battle: `CalcShipMsgInfo` | `FUN_10081810` | structure and constants |
+| `0x100022cbc` | 236 | Battle: `CalcRemainingEnemyPop` | `FUN_10081230` | structure and constants |
+| `0x100022da8` | 328 | Battle: `ZeroFleetsAtStar` | `FUN_10081160` | structure and constants |
+| `0x100022ef0` | 396 | Battle: `DetermineApparentOwner` | `FUN_10081380` | structure and constants |
+| `0x10002307c` | 220 | Battle: `TotalAllEnemiesShipPower` | `FUN_10081440` | structure and constants |
+| `0x100023158` | 468 | Battle: `ResolveVictorFleetsAtStar` | `FUN_10081570` | structure and constants |
+| `0x10002332c` | 100 | Battle: `TotalShipPower` | `FUN_100816e0` | structure and constants |
 | `0x100023470` | 84 | Battle: CBattleInfo constructor |  | read |
 | `0x1000234d4` | 48 | Battle: CBattleInfo virtual |  | read |
 | `0x100023504` | 68 | Battle: CBattleInfo virtual |  | read |

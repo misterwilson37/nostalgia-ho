@@ -1249,3 +1249,9 @@ None of the rules.
 - **9 Dec 2026, past players' names** (5.0.5): the adder is `FUN_10066000` (from `FUN_100659ec`, the year less game +0x62 = 2000),
   over every player, Munger's substring test against STR# 6280 / 6281; built (`docs/status-505.md` item 12). iOS's and Android's
   `doFirstTurnSolidifications`, called at the same point, are empty, so they keep none.
+- **9 Dec 2026, the sidebar's edge** (iOS, Android): the app's touch priorities (cocos2d's handlers, `HoBarLayer` at −129 claiming its
+  whole rect) put the sidebar over the map's own buttons; the remake's star information and planet buttons moved under it
+  (`docs/ios-findings.md`, "Thirteenth pass"; `docs/status-ios.md`).
+- **9 Dec 2026, Android's battles line by line** (Android, iOS): every routine that decides a battle's outcome read instruction by
+  instruction against iOS's, no difference in play (`docs/android-findings.md`, "Battles, line by line"). The iOS coverage table's
+  descriptions of the battle routines were wrong and now carry Android's names (`docs/coverage-ios.md`).

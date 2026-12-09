@@ -133,6 +133,26 @@ Checked and the same (CONFIRMED unless marked). The method is in
   `x < 10001` for `x <= 10000`, constants built with `orr`, magic-number division) and
   none to a rule. LIKELY for the inner loops, as for iOS (read for structure and
   constants, not line by line).
+- **Battles, line by line (CONFIRMED, 9 Dec 2026).** Android's machine code
+  (`llvm-objdump --mattr=+v6`, `decompiled/android-1.2.8/tools/dis.sh` in the private repo)
+  read beside iOS's decompiled C, instruction by instruction, for `DoBattleStage`
+  `0x226804`, `EverybodyNotAllied` `0x226f44` (and iOS's machine code, where the C lost
+  its return value), `DoOneBattle` `0x22702c`, `CalculateGroups` `0x228528`,
+  `SomeoneStillShooting` `0x2288c8`, `HaveGroupShoot` `0x228970`, `FindBestTarget`
+  `0x229050`, `AreBattleAllies` `0x2291ec`, `CreateGroupsForPlayer` `0x229300`,
+  `CreateOneGroup` `0x229544`, `ZeroFleetsAtStar` `0x229b58`, `DetermineApparentOwner`
+  `0x229ce8`, `TotalAllEnemiesShipPower` `0x229f1c`, `ResolveVictorFleetsAtStar` `0x229ffc`,
+  `CountNumShips` `0x22a254` (inlined on iOS) and `TotalShipPower` `0x22a29c`. **No
+  difference in play.** The same order of steps, branches, tests and stores; the
+  structure offsets are iOS's less the 64-bit pointers (battle record +0x16 for iOS's
+  +0x1a, player +0x1164 for +0x1180), the virtual slots half iOS's. The constants were
+  checked as values: the seed `% 5000` (`0xd1b71759`, shift 44), a ship type's +0xf4 `/ 5`
+  (`0x66666667`), the planet group's size `(+0xc + 199999) / 200000`, the attitudes ±9 with
+  −2/+1 and +1/−2, the apparent owner's weights 30000 and 10000, fleet
+  +0x70 cut by 10 a ship lost of type kind 4, and the spacing sums (+5, +72 + 20, + 32). The
+  differences are the compilers': Android's division has no zero check (`__aeabi_idiv`;
+  no divisor here can be 0), and a bit test by a player number of 32 or more gives 0 on
+  ARM and wraps on arm64 (never reached: a game has far fewer players).
 - **The tables**, byte for byte: the 5,000 random numbers (iOS `0x1000d0fbc`, Android
   `0x2d2b5c`), the hit table (`0x1000d0f04`, `0x2d2aa4`), the 25 ranks (`0x1000cf1f4`,
   `0x2d7c60`), the demo caps (`0x2d1e50`), the difficulty rating's 0.9, 0.95, 0.97 (in
@@ -217,8 +237,11 @@ system's Back/Home/Recents bar on devices without keys.
 - Whether e-mailing a saved game works under Apportable.
 - When the first Android release came out, and whether a Google Play build differed
   (this manifest still names Google as the target store).
-- As for iOS: the battle routines' inner loops were compared by structure and
-  constants, not line by line.
+- ~~As for iOS: the battle routines' inner loops were compared by structure and
+  constants, not line by line.~~ **Done 9 Dec 2026** for every battle routine that decides
+  a battle's outcome ("The same as iOS 1.2.9", "Battles, line by line"). Not read line by line:
+  `MakeResultMessages`, `CalcShipMsgInfo`, `CalcRemainingEnemyPop`, `GetNumDrawnShips`
+  and `CalcShipPileDimensions`, which write the reports and lay out the battle window.
 
 - **Many Scouts or Tankers**: the same as iOS (`updateCosts` `0x2b2bb8`, `showScoutWarning`
   `0x2b1328`, `showTankerWarning` `0x2b1390`; Alert Strings 36 and 37 shown in red at a

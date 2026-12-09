@@ -116,8 +116,12 @@ over windows: the port's bug, kept as released 9 Dec, patch `windowsOnTop`), A2 
   calls the fleet maker `FUN_1007bcb0`; the set-up `FUN_1006f640` sets +0x4c to 0 and calls `FUN_1007bcb0` alone), so a Thriving or Abundant
   start has no interest (it had $5,000 on Abundant). Checked in the iOS skin, Abundant: "Income: $51,095 (+ $0)", "(Int: $0)"; a turn later
   $49,703 "(- $1,318)". The headless games' digests are unchanged (they start at Normal).
-- **real-play, iOS rules at phone-l:** one of 16 runs (29 Nov) failed send-fleet with the fleets dialog over the target star; the same case then passed
+- ~~**real-play, iOS rules at phone-l:**~~ one of 16 runs (29 Nov) failed send-fleet with the fleets dialog over the target star; the same case then passed
   6 of 6 runs, as `main` before these changes did. Intermittent, depending on the random galaxy.
+  **9 Dec 2026:** 8 of 8 runs passed at 7aa4516 (`node tools/real-play.js --skin=ios --rules=ios --size=phone-l`, a new galaxy each run),
+  send-fleet in every one: the test has kept target stars clear of `.ios-fd` since d534f14 (6 Dec), after the 29 Nov failure. Every run, and
+  one run at 4c77b90 (before the sidebar change), gives the same three warnings, not looked into: Build's second "add" tap lands on
+  `.ios-gscrim`; the Radical Research card's tap lands on its "Don't Cancel Any Program" button; plan-route's row tap selects no fleet.
 - ~~**The star information over the sidebar (fixed 30 Nov):**~~ it is the map's child and the map is under the containers (`MainGameScene init` adds the map
   first), so it was put under the sidebar. **9 Dec 2026:** that fix had no effect (the star information sat inside `.ios-ui`, whose own z 6 is over the
   sidebar's 4). The map's children (the star information, the planet buttons, the satellite menu and an iPad's fleets node: `MapLayer init` adds
