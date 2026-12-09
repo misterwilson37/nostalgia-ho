@@ -2235,7 +2235,7 @@ function renderMsg0() {
   if (T.endTurnShown && !T.endTurnShown()) { maybeHallOffer(); return; }
   const endPic = (T.endTurnPics && window.HOUI && T.endTurnPics[HOUI.lang]) || T.endTurnPic; // (a picture in the game's language, where the original has one: T.endTurnPics)
   if (endPic && A.img[endPic]) { // the theme's own End Turn button picture
-    const btn = el('button', { class: 'clock pic', onclick: doEndTurn, 'aria-label': 'End turn', 'aria-keyshortcuts': 'T', 'data-help': 'endTurn', 'data-key': END_KEY() }, el('img', { src: A.img[endPic], alt: '' }));
+    const btn = el('button', { class: 'clock pic', onclick: doEndTurn, 'aria-label': 'End turn', 'aria-keyshortcuts': 'Shift+T', 'data-help': 'endTurn', 'data-key': END_KEY() }, el('img', { src: A.img[endPic], alt: '' }));
     // T.endTurnPicDown / T.endTurnPicsDown[lang]: the button's pressed face while the pointer holds it (DOS 2.0's d5001: FUN_2000_9b03 draws it on the press);
     // a language whose own up face has no pressed one keeps its up face
     const downPic = T.endTurnPics && window.HOUI && T.endTurnPics[HOUI.lang] ? (T.endTurnPicsDown || {})[HOUI.lang] : T.endTurnPicDown;
@@ -2258,7 +2258,7 @@ function renderMsg0() {
     box.append(btn); clockTime(); maybeHallOffer();
     return;
   }
-  const clock = el('button', { class: 'clock', onclick: doEndTurn, 'aria-label': 'End turn', 'aria-keyshortcuts': 'T', 'data-help': 'endTurn', 'data-key': END_KEY() },
+  const clock = el('button', { class: 'clock', onclick: doEndTurn, 'aria-label': 'End turn', 'aria-keyshortcuts': 'Shift+T', 'data-help': 'endTurn', 'data-key': END_KEY() },
     el('span', { class: 'face', html: '<svg viewBox="0 0 40 40" width="34" height="34" aria-hidden="true"><circle cx="20" cy="20" r="17" fill="#fffef6" stroke="#222" stroke-width="2.5"/><path d="M20 20V8M20 20l8 5" stroke="#222" stroke-width="3" stroke-linecap="round"/></svg>' }),
     el('span', null, 'End turn'));
   box.append(clock); clockTime(); maybeHallOffer();
@@ -7440,7 +7440,8 @@ function setupMenus(again) {
         // (role menuitem: every skin styles its menus' items by that role)
         // ghosted(): a skin's item that shows but can't be chosen now (the Amiga's dotted ones)
         const off = ghosted ? !!ghosted() : false;
-        dd.append(el('button', { role: 'menuitem', 'aria-label': checked ? `${text}: ${on ? 'on' : 'off'}` : null, class: checked ? 'check' + (on ? ' on' : '') : null, disabled: off ? 'disabled' : false,
+        const shiftTip = shiftKeyOf(key); // (the Shift key beside the original's, in a tooltip)
+        dd.append(el('button', { role: 'menuitem', title: shiftTip ? tl('In this page, Shift+%s does it too', shiftTip) : null, 'aria-label': checked ? `${text}: ${on ? 'on' : 'off'}` : null, class: checked ? 'check' + (on ? ' on' : '') : null, disabled: off ? 'disabled' : false,
           onclick: () => { dd.classList.remove('open'); btn.setAttribute('aria-expanded', 'false'); fn(); } }, text, key ? el('span', { class: 'mkey', 'aria-hidden': 'true', translate: 'no' }, T.keyName ? T.keyName(key) : '⌘' + key) : null));
       }
       // (a rule with nothing shown after it, before it or next to another goes: the commands a skin adds after a rule may all be hidden)
@@ -7466,6 +7467,7 @@ function setupMenus(again) {
   if (extra && extra.length) ho.push(['-'], ...extra);
   // (T.hoIntoLast(): the skin's look has no Ho! menu in its original: its items go to the end of the last menu, after a separator, and the Ho! button is hidden)
   if (T.menuLayout && T.hoIntoLast && T.hoIntoLast()) { const ks = Object.keys(laid), lm = laid[ks[ks.length - 1]]; lm.push(['-'], ...ho); }
+  SHIFT_MENUS = Object.keys(laid).filter(n => n !== 'Edit').flatMap(n => laid[n]).concat(ho); // (for the Shift keys below; Edit's are the text fields' own)
   // (T.menuName(name): a skin's own name for a menu, as text or a node: the Amiga's, in the language)
   // (again: the look changed, so the menus are laid out again in place, the Ho! menu kept: the remake's own commands go to the end of the last menu in either look)
   const old = again ? [...bar.querySelectorAll('.menu')].filter(m => m.querySelector('.mbtn:not(.logo)')) : [], ref = old.length ? old[old.length - 1].nextSibling : null;
@@ -7560,15 +7562,54 @@ function nextFleet() {
   const f = mine[(i + 1) % mine.length];
   UI.selFleet = f.id; UI.sel = f.star; renderPanel(); draw();
 }
-// End Turn from the keyboard: T. The originals used ⌘T (Mac), Ctrl+T (DOS,
-// Windows) or Amiga+Z; a browser keeps Ctrl+T and ⌘T for a new tab, so plain
-// T is the key here (Ctrl/⌘+T is tried too, where the browser lets it through).
-const END_KEY = () => T.lettersPickStars ? 'Keyboard: ⌘T or Ctrl+T, which a browser may keep for opening a new tab (here the letters pick a star, as in the original)' : `Keyboard: T${T.endTurnKey ? ` (in the original: ${T.endTurnKey}${/T$/.test(T.endTurnKey) ? ', which a browser keeps for opening a new tab' : ''})` : ''}`;
+// The originals' keyboard commands: Shift + the key (Jake, 9 Dec 2026: Shift in every version's skin; docs/archive/brief-shortcuts.md). The originals'
+// keys (Mac Cmd+T, Windows Ctrl+T / Ctrl+N / Ctrl+W, Cmd+Q) belong to the browser, which a page can't take back; Shift + a letter or a digit, no browser
+// or system takes. Every menu item that carries a key (its sixth member, which the menu draws at the right) is run by Shift + that key, read from what the
+// menu shows ("⌘T", "[Ctrl+T]", "Ctrl+M" in the Windows look), so the keys are the skin's own and no list is kept here. Not while the focus is in a
+// text box (there Shift+T is a capital T) or a window is open; a dimmed item or one the rules don't have does nothing; a key held down once.
+// Alt+ keys (Windows 95's Hide Information, Alt+I) give way to a Ctrl+ one on the same key (Zoom In, Ctrl+I).
+// Keys with no letter or digit (the Macs' ⌘† and ⌘?) are not wired. The skins whose letters pick a star by its name (the Mac 1.2F-2.0.1 and DOS /
+// Windows 3.1 skins) let Shift + a key that runs a command run it, T.shiftItem(e) asks (HOAPI.shiftItem).
+let SHIFT_MENUS = [];
+function shiftCode(shown) {
+  const t = String(shown).replace(/^\[|\]$/g, ''), k = t.replace(/^(⌘|Ctrl[+-]|Alt\+)/, '');
+  return { alt: /^Alt\+/.test(t), code: /^[A-Za-z]$/.test(k) ? 'Key' + k.toUpperCase() : /^[0-9]$/.test(k) ? 'Digit' + k : k === '=' || k === '+' ? 'Equal' : k === '-' ? 'Minus' : k === '/' ? 'Slash' : null };
+}
+// the key Shift is pressed with for an item's key, as it is written ("T"), or null: none for a key with no letter or digit, and none for an Alt+ key a Ctrl+ one takes
+function shiftKeyOf(key) {
+  if (!key) return null;
+  const s = shiftCode(T.keyName ? T.keyName(key) : '⌘' + key); if (!s.code) return null;
+  if (s.alt && SHIFT_MENUS.some(it => it[5] && !shiftCode(T.keyName ? T.keyName(it[5]) : '⌘' + it[5]).alt && shiftCode(T.keyName ? T.keyName(it[5]) : '⌘' + it[5]).code === s.code)) return null;
+  return s.code.replace(/^(Key|Digit)/, '').replace('Equal', '=').replace('Minus', '-');
+}
+function shiftItem(e) {
+  if (!G || !e.shiftKey || e.ctrlKey || e.metaKey || e.altKey || e.repeat) return null;
+  const t = e.target; if (t && (t.isContentEditable || /^(INPUT|SELECT|TEXTAREA)$/.test(t.tagName))) return null;
+  if (UI.modal || UI.screen || document.querySelector('.scrim, .ios-gscrim')) return null;
+  let alt = null;
+  for (const it of SHIFT_MENUS) {
+    const [label, fn, feat, , ghosted, key] = it;
+    if (!key || label === '-' || typeof fn !== 'function') continue;
+    const s = shiftCode(T.keyName ? T.keyName(key) : '⌘' + key); if (s.code !== e.code) continue;
+    if (feat && !(typeof feat === 'function' ? feat() : HO.feature(G, feat))) continue;
+    if (ghosted && ghosted()) continue;
+    if (s.alt) { alt = alt || fn; continue; }
+    return fn;
+  }
+  return alt;
+}
+window.addEventListener('keydown', guard((e) => { // (the window, in the bubbling phase: after the skins' own handlers, which may have taken the key)
+  if (e.defaultPrevented) return;
+  const fn = shiftItem(e); if (fn) { e.preventDefault(); fn(); }
+}));
+// End Turn from the keyboard: Shift+T in every skin (the original's key shown after it, and the menu items above run it); plain T too where the letters don't
+// pick a star (the skins with no menu key: Shift+T is this).
+const END_KEY = () => `Keyboard: Shift+T${T.endTurnKey ? ` (in the original: ${T.endTurnKey})` : ''}`;
 document.addEventListener('keydown', guard((e) => {
   if (UI.modal || !G) return;
   if (e.key === 'Tab' && e.target === document.body) { e.preventDefault(); nextFleet(); }
   const typing = /^(INPUT|SELECT|TEXTAREA)$/.test(e.target.tagName);
-  if ((e.key === 't' || e.key === 'T') && !typing && !e.altKey && !e.shiftKey) {
+  if ((e.key === 't' || e.key === 'T') && !typing && !e.altKey && !T.lettersPickStars) {
     const btn = document.querySelector('#msg .clock');
     if (btn) { e.preventDefault(); btn.click(); }
   }
@@ -7641,6 +7682,7 @@ window.addEventListener('DOMContentLoaded', () => {
     arrivesText, markedLine, hallTables, playAgain, openTemperature, compareWords, tl, CMP_EN, CMP_ICONS, openSkillsList: () => openSkills(), hasCloud: () => !!CLOUD, cloudHall: (kind, order) => CLOUD.hallTop(G.rules, kind, order), cloudError: (e) => CLOUD.errorText(e), cloudUser: () => cloudUser(), // (what the iOS skin's own fleet list, Hall and Master Point List need)
     openGameCenter, switchPlayers, openFleetList, openStarList, exploredText, exploredData, openGive, openChat, winWords, others, menuDim, chatLimitToast, openNameStar, findRoute, autoRoute, runAutoPlay, autoPlaySliders, autoPlayWhere, openAutoPlaySettings, // (what a skin's own Give, Message, Dip and Surrender windows need)
     toggleArmageddon, openSkin, openSounds, openLanguage, openAutoPlay, openDip, openSurrender, openSavedGames, closeScreen, openPatchNotes,
+    shiftItem,
     classic(name, fn, ...a) { skipSkinWin = name; try { return fn(...a); } finally { skipSkinWin = null; } },
   };
   window.HOAPI = T.api; // (the test tools: tools/ui-lang-audit.js)

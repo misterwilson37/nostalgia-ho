@@ -1,8 +1,6 @@
 # Keyboard shortcuts with Shift: the plan (Jake, 26 Nov 2026)
 
-> **Still open (9 Dec 2026):** not started. **Approved by Jake 9 Dec: Shift in every version's skin.** The key list is `docs/briefs/brief-shortcuts.md`.
-
-**Not started.** Agreed in outline with Jake; the next session lists the keys and brings the list back to him before building.
+> **Historical plan: built 9 Dec 2026** (Jake: "let's just make them all shift"). What was built, and where it differs from the steps below (step 3's "off while typing" and step 4's tooltip done; step 5's one-time note not built; step 6's star-picking clash settled), is in `docs/STATUS.md`, "Across every version". The key list is `docs/archive/brief-shortcuts.md`.
 
 The problem: the originals' keys (Mac Cmd+T, Windows Ctrl+T / Ctrl+N / Ctrl+W, Cmd+Q) belong to the browser, which a page can't
 reliably take back. The w95 skin shows its Ctrl+ keys in the menus, but they do nothing (they are labels only).

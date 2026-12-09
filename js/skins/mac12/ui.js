@@ -1483,7 +1483,7 @@ function organize(f0) {
 const typed = { s: '', t: 0 };
 document.addEventListener('keydown', (e) => {
   const a = A(), g = G();
-  if (V3 || !a || !g || !own() || a.UI.modal || document.querySelector('.scrim') || e.metaKey || e.ctrlKey || e.altKey || /^(INPUT|SELECT|TEXTAREA)$/.test(e.target.tagName)) return;
+  if (V3 || !a || !g || !own() || a.UI.modal || document.querySelector('.scrim') || e.metaKey || e.ctrlKey || e.altKey || /^(INPUT|SELECT|TEXTAREA)$/.test(e.target.tagName) || (e.shiftKey && a.shiftItem && a.shiftItem(e))) return; // (Shift + a command's key runs the command)
   if (e.key === 'Tab') {
     const s = selStar(); if (!s) return;
     e.preventDefault(); e.stopImmediatePropagation();

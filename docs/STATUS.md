@@ -74,12 +74,21 @@ private repo, `originals/mac-2.0-manual/`) is now 2.0.1's Help the same way (7 D
 | Amiga 2.0 / 2.1 (1994-95) | amiga | `docs/amiga-skin.md`, "What is left" | Audit 861/861, 0 gaps; "Amiga finished" 23 Nov | Uncaptured: the Info menu's items, the sizing gadget, pressed window gadgets, Game Information (the "i"); ~~real-play's fleet drag starts a few pixels off the marker~~ (passes, 10 of 10 runs, 9 Dec); Compare Players' rank labels 8 pixels too wide (real-play warning, 9 Dec) |
 | Mac 3.0.1 (1993) | mac3, mac3c | `docs/status-301.md`, "What is left" | Audit 648/648, 0 gaps; every window built; all checked against a capture but three; the panes' scroll bars track as the original's (7 Dec, 4.0.5's too); the galaxy's angles use 3.0.1's own tables, pi = 3.14159 (7 Dec; they had used the exact pi, `docs/301-findings.md`, Galaxy) | Captures: Hall Of Fame Details (needs a won game), Quick Help 3010, the Ship joke 3030. End Turn button in other languages. Not built by choice: section (e) |
 | Mac 4.0.5 (1997) | mac4, mac4c | `docs/status-mac405.md`, "What is left" | Audit 756/756, 0 gaps; every window checked against a capture | Two small parts never captured: the title bars and the pressed End Turn clock in black and white |
-| Windows 95 4.0.5 (1996) | w95 | `docs/status-w95.md`, "What is left" | Audit 8703/8703, 0 gaps; all twelve units done | ~~Windows sit 12-16 pixels lower than the original's~~ (the template dialogs centred above the taskbar, 9 Dec); Ctrl+ keys shown but not wired (the Shift plan); Jake's look at the comparison set |
+| Windows 95 4.0.5 (1996) | w95 | `docs/status-w95.md`, "What is left" | Audit 8703/8703, 0 gaps; all twelve units done | ~~Windows sit 12-16 pixels lower than the original's~~ (the template dialogs centred above the taskbar, 9 Dec); Ctrl+ keys shown, and Shift + each runs it (9 Dec); Jake's look at the comparison set |
 
 ## Across every version
 
-- **Keyboard shortcuts (Shift + the original's letter).** Not started. **Approved by Jake 9 Dec 2026: Shift in every version's skin.** The
-  key list is in `docs/briefs/brief-shortcuts.md` (22 Nov) and the plan in `docs/briefs/shortcuts-plan.md` (26 Nov).
+- **Keyboard shortcuts (Shift + the original's key): done 9 Dec 2026** (Jake: "let's just make them all shift"; the brief and plan are history,
+  `docs/archive/brief-shortcuts.md`, `docs/archive/shortcuts-plan.md`). Every menu item that shows a key (⌘T, `[Ctrl+T]`, Ctrl+M in the Windows
+  look, Alt+1) is run by Shift + that key, in every skin that has menus (`shiftItem` in `js/skins/classic/ui.js`: it reads the key from what the
+  menu shows, so there is no second list); End Turn is Shift+T in the skins with no menu keys too (Classic, Palm, iOS). Off while a text box has the focus or
+  a window is open; a dimmed item does nothing; a held key once. Where the letters pick a star by its name (Mac 1.2F-2.0.1, DOS, Windows 3.1) Shift +
+  a command's key runs the command and a Shifted letter that is no command still picks a star. The menu items' tooltips say "Shift+T does it too";
+  plain T still ends the turn where it did (not in the original; left as it was: Jake to say if it should go). Checked 9 Dec in a headless browser (`node tools/shift-keys.js`): End Turn and a zoom key in every skin,
+  Amiga included. **Left:** ⌘† (End Turn & Switch Players) and 5.0.5's ⌘? have no letter or digit: not wired; the originals' Ctrl / ⌘ keys
+  themselves are not wired (only the Mac 1.2F-2.0.1 and DOS skins already took them where a browser lets them through); the plan's one-time
+  "use Shift+D" note was not built (a browser takes Ctrl+R, Ctrl+L and the like before a page can note anything, and a note on Ctrl+C would be wrong);
+  the Edit menu's keys (Z X C V A) are not Shift keys (they belong to the text boxes).
 - **End Turn buttons in other languages:** done for DOS 2.0 (`d5000-de/fr/tr/es`); open for Mac 2.0.1 and 3.0.1
   (`docs/briefs/briefs-for-other-claudes.md`, job 1).
 - **An Android 5-6 (Material) look:** not built (`docs/briefs/brief-android5-look.md`).
@@ -175,7 +184,7 @@ old branches** until this is no longer useful; deleting them loses those commits
 
 ## Session handoffs and briefs
 
-- **`docs/briefs/`**: jobs still open (the Android 5 look, the boss key, the keyboard shortcuts and their plan, the DOS pixel
+- **`docs/briefs/`**: jobs still open (the Android 5 look, the boss key, the DOS pixel
   pass's known differences, and `briefs-for-other-claudes.md`: jobs 1, 2, 4, 6 and 8 are open).
 - **`docs/archive/`**: briefs whose job is finished. History only: their branches are merged or abandoned (there is no `staging`
   branch now; `main` is the live site), and what they built is described in the version docs.

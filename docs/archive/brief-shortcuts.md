@@ -1,6 +1,6 @@
 # Brief: the originals' keyboard shortcuts in the browser (22 Nov 2026)
 
-> **Brief still open (9 Dec 2026):** not started. **Jake approved (9 Dec): Shift + the original's letter, in every version's skin** (way (b) below; `docs/briefs/shortcuts-plan.md`, steps 2-6). Build it; bring back only the clashes step 6 can't settle. Any branch it names is merged into `main`, the live site; work from `main`. What is left anywhere: `docs/STATUS.md`.
+> **Historical brief: done 9 Dec 2026.** Jake approved Shift + the original's key in every version's skin (way (b) below) and it is built: what it does, and the little that is left, is in `docs/STATUS.md` ("Across every version", Keyboard shortcuts). The tables below are the list of the originals' keys and what ⌘⇧ / Ctrl+Shift would have run into; the code reads the keys from each skin's menus, not from this table. Any branch it names is merged into `main`, the live site.
 
 Jake (21 Nov): "keyboard shortcuts — could we make all the old ones work by adding the shift key?" Not built yet: this is the list to
 build from. Two ways were offered: (a) ⌘⇧ + the original letter (Ctrl+Shift on Windows / Linux), (b) Shift + the letter alone.

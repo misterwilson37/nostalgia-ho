@@ -15,7 +15,7 @@ All twelve units are done, the display audit is finished (`node tools/display-au
    2 extra rows are the frame's size, as before); 28 device pixels at double size. MFC's centring itself is in MFC40.DLL, not read; the
    capture agrees. Not moved: the remake's own merged New Game window and the w95msg boxes (Waiting For Other Players, the message
    boxes), which aren't SPACEHO.EXE dialogs.
-2. **The Ctrl+ keys** are shown in the menus but do nothing: the Shift plan (`docs/briefs/shortcuts-plan.md`), waiting on Jake.
+2. ~~**The Ctrl+ keys** are shown in the menus but do nothing~~: Shift + each key runs it (9 Dec 2026, `docs/STATUS.md`, "Across every version"; Ctrl + the key is still not wired; Alt+I, Hide Information, gives way to Ctrl+I, Zoom In, on Shift+I).
 3. **Jake's look** at `audit/win-4.0.5/remake-compare/` (private repo) and the preview.
 Not shown by choice: the Open Game file window, Chat and the take-over windows (network play only), "Save changes?" (the remake
 keeps the game as it goes).
@@ -290,5 +290,5 @@ Then the rest of the same set (40 more shots, missed at first):
 
 **Settled 3 Dec (display audit):** "Save changes?" (dialog 405, OK / Don't Save) does show: FUN_004804c8 asks "%s, do you want to save the changes
 you've made before closing the current game?" on New Game, Open Game or Exit (FUN_00480971) when a one-human game has changed since it was
-last saved. The remake keeps the game as it goes, so nothing is ever unsaved: not shown (docs/display/win405.json). The windows' 12-16 pixel placement difference (above; fixed 9 Dec 2026). Keyboard shortcuts:
-`docs/briefs/shortcuts-plan.md`.
+last saved. The remake keeps the game as it goes, so nothing is ever unsaved: not shown (docs/display/win405.json). The windows' 12-16 pixel placement difference (above; fixed 9 Dec 2026). Keyboard shortcuts: Shift + the key,
+9 Dec 2026 (`docs/STATUS.md`).

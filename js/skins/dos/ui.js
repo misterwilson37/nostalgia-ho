@@ -578,7 +578,7 @@ const typedW = { s: '', t: 0 };
 function winKeys() {
   document.addEventListener('keydown', (e) => {
     const a = window.HOAPI, g = a && a.G;
-    if (!frameOn() || !g || a.UI.modal || document.querySelector('.scrim') || e.metaKey || e.ctrlKey || e.altKey || /^(INPUT|SELECT|TEXTAREA)$/.test(e.target.tagName)) return;
+    if (!frameOn() || !g || a.UI.modal || document.querySelector('.scrim') || e.metaKey || e.ctrlKey || e.altKey || /^(INPUT|SELECT|TEXTAREA)$/.test(e.target.tagName) || (e.shiftKey && a.shiftItem && a.shiftItem(e))) return; // (Shift + a command's key runs the command)
     if (document.querySelector('#menubar .dropdown.open')) return;
     if (e.key === 'Tab') {
       const s = a.UI.sel != null && g.stars[a.UI.sel]; if (!s) return;

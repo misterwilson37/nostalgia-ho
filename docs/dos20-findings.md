@@ -121,6 +121,7 @@ the next of the star's fleets and comes round to the first. Ctrl+T ends the turn
 bubble, does nothing (an older note said it ended the turn: it does not). The DOS look now takes the letters and Tab as the Windows look did
 (`winKeys`, `lettersPickStars`), so plain T picks a star and Ctrl+T ends the turn. Not seen in DOS: the six-letter limit and its beep (no two stars of the
 test galaxy share six letters, and DOSBox's sound capture recorded nothing from this install, not even the turn's reports): kept from the Windows program.
+From 9 Dec 2026 Shift + a command's key (Shift+T End Turn, Shift+K, Shift+L ...) runs the command in the DOS and Windows looks too, before the letter picks a star (the originals took Shift+T as a T and picked a star: a departure, `docs/STATUS.md`, Keyboard shortcuts).
 Found on the way: in the DOS look Ctrl+T ended two turns (the menu's key and the classic skin's T both pressed End Turn); now once.
 
 **Play alone or wait, 6 Dec 2026.** The first End Turn of 2000 asks "…do you want to play alone, or wait for more humans to join? (Computer Opponents: n)"

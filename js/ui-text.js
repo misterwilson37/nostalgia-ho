@@ -327,9 +327,9 @@ root.HOUI.add([
 ['Radical projects…', 'Projets radicaux…', 'Radikale Projekte…', 'Köklü projeler…', 'Proyectos radicales…', null, { tr: 'Radikal projeler…' }],
 ['%s of %s · click to continue', '%s sur %s · cliquez pour continuer', '%s von %s · zum Weiterlesen klicken', '%s / %s · devam etmek için tıkla', '%s de %s · haz clic para continuar'],
 ['End turn', 'Fin Tour', 'Zug Ende', 'Sıran Bitti', 'Fin del turno', { fr: 'iOS', de: 'Amiga', tr: 'iOS' }, { tr: 'Sırayı Bitir' }],
-['Keyboard: T', 'Clavier : T', 'Tastatur: T', 'Klavye: T', 'Teclado: T'],
-['Keyboard: T (in the original: %s)', 'Clavier : T (dans l’original : %s)', 'Tastatur: T (im Original: %s)', 'Klavye: T (özgün oyunda: %s)', 'Teclado: T (en el original: %s)'],
-['Keyboard: T (in the original: %s, which a browser keeps for opening a new tab)', 'Clavier : T (dans l’original : %s, qu’un navigateur garde pour ouvrir un nouvel onglet)', 'Tastatur: T (im Original: %s, das ein Browser zum Öffnen eines neuen Tabs nutzt)', 'Klavye: T (özgün oyunda: %s; tarayıcı bunu yeni sekme açmak için kullanır)', 'Teclado: T (en el original: %s, que el navegador reserva para abrir una pestaña nueva)'],
+['Keyboard: Shift+T', 'Clavier : Shift+T', 'Tastatur: Shift+T', 'Klavye: Shift+T', 'Teclado: Shift+T'],
+['Keyboard: Shift+T (in the original: %s)', 'Clavier : Shift+T (dans l’original : %s)', 'Tastatur: Shift+T (im Original: %s)', 'Klavye: Shift+T (özgün oyunda: %s)', 'Teclado: Shift+T (en el original: %s)'],
+['In this page, Shift+%s does it too', 'Dans cette page, Maj+%s le fait aussi', 'Auf dieser Seite geht es auch mit Umschalt+%s', 'Bu sayfada Shift+%s de bunu yapar', 'En esta página, Mayús+%s también lo hace'],
 ['Year %s. Nothing much happened.', 'Année %s. Rien de bien important.', 'Jahr %s. Es ist nicht viel passiert.', 'Yıl %s. Pek bir şey olmadı.', 'Año %s. No ha pasado gran cosa.'],
 ['Welcome back. It’s the year %s.', 'Bon retour. Nous sommes en %s.', 'Willkommen zurück. Wir schreiben das Jahr %s.', 'Tekrar hoş geldin. Yıl %s.', 'Bienvenido de nuevo. Estamos en el año %s.'],
 // ---------- dialogs ----------
@@ -1388,7 +1388,6 @@ root.HOUI.add([
 ['Enable Auto-Zoom', 'Activer le zoom automatique', 'Autozoom einschalten', 'Otomatik yakınlaştırmayı aç', 'Activar el zoom automático'],
 ['Disable Auto-Off', 'Désactiver l’extinction automatique', 'Automatisches Ausschalten sperren', 'Otomatik kapanmayı devre dışı bırak', 'Desactivar el apagado automático'],
 ['Show Event Messages', 'Afficher les messages d’événements', 'Ereignismeldungen zeigen', 'Olay mesajlarını göster', 'Mostrar los mensajes de sucesos', { fr: 'iOS', tr: 'iOS' }],
-['Keyboard: ⌘T or Ctrl+T, which a browser may keep for opening a new tab (here the letters pick a star, as in the original)', 'Clavier : ⌘T ou Ctrl+T, que le navigateur peut garder pour ouvrir un nouvel onglet (ici les lettres choisissent une étoile, comme dans l’original)', 'Tastatur: ⌘T oder Strg+T, die der Browser für einen neuen Tab behalten kann (hier wählen die Buchstaben einen Stern, wie im Original)', 'Klavye: ⌘T veya Ctrl+T; tarayıcı bunu yeni sekme açmak için tutabilir (burada harfler, orijinaldeki gibi bir yıldız seçer)', 'Teclado: ⌘T o Ctrl+T, que el navegador puede reservar para abrir una pestaña nueva (aquí las letras eligen una estrella, como en el original)'],
 // the Mac 1.2 skin's own menus and windows (Mac 2.0.1's English; 1.2F's French, MENU 128-134 and its DITLs)
 ['Edit', 'Edition', 'Bearbeiten', 'Düzen', 'Edición', { fr: '1.2F' }],
 ['About Spaceward Ho! 1.2…', 'A propos de Spaceward Ho! 1.2…', 'Über Spaceward Ho! 1.2…', 'Spaceward Ho! 1.2 hakkında…', 'Acerca de Spaceward Ho! 1.2…', { fr: '1.2F' }],
