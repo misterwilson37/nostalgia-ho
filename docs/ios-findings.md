@@ -154,7 +154,8 @@ Nothing else that changes play was found. In particular these were checked and a
   option 4, the generals' flag dropping the −1, a seed of rand % 5000 per battle record,
   the hit table at `0x1000d0f04` (3 ... 50 ... 96, the same 41 numbers), the reports
   0x3f3, 0x40c-0x40e, 0x47f, 0x42f, 0x430. LIKELY for the inner loops (read for
-  structure and constants, not line by line).
+  structure and constants, not line by line). **9 Dec 2026:** several of the 5.0.5 twins these were
+  compared with were the wrong routines (`docs/coverage-ios.md`); open in `docs/status-ios.md`.
 - **Interest, mining, refunds, ship costs, buying** (`0x10003cb84`, `0x10003d4e8`,
   `0x10003d524`, `0x100037124`, `0x1000375b0`): 5.0.5's, including the purchase
   counting a ship against the colony before the money check and the interest worked out

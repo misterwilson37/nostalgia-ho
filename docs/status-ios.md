@@ -70,6 +70,10 @@ over windows: the port's bug, kept as released 9 Dec, patch `windowsOnTop`), A2 
 
 ## Open (found, not changed)
 
+- **iOS's battles against 5.0.5's real twins (found 9 Dec 2026).** `docs/coverage-ios.md`'s 5.0.5 twins for the battle routines were checked
+  by who calls whom: six were wrong (now corrected, marked "to compare again") and seven, the helpers of MakeResultMessages, are "twin unsure".
+  So `docs/ios-findings.md`'s "Battles" line (the same as 5.0.5, LIKELY) rests on comparisons partly made against the wrong routines. Left: pair
+  the seven helpers by reading them, then compare the thirteen with iOS's. (Android against iOS is done line by line: `docs/android-findings.md`.)
 - ~~**Phone or tablet layout on an Android tablet's browser.**~~ Done 9 Dec 2026 for the android skin: on a touch screen it takes the app's own test,
   `+[GraphicDefines setup]` 0x1c6bc8 (a tablet when the screen's diagonal is 5.9 inches or more), from the screen, not the window, and a point is
   one screen pixel (`HODEVICE`, `js/skins/android/ui.js`); a desktop window is unchanged. Note: by that test a large modern phone (6 inches and
