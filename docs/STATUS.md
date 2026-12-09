@@ -78,8 +78,8 @@ private repo, `originals/mac-2.0-manual/`) is now 2.0.1's Help the same way (7 D
 
 ## Across every version
 
-- **Keyboard shortcuts (Shift + the original's letter).** Not started. The key list is in `docs/briefs/brief-shortcuts.md` (22 Nov) and the
-  plan in `docs/briefs/shortcuts-plan.md` (26 Nov); waiting for Jake to approve the list.
+- **Keyboard shortcuts (Shift + the original's letter).** Not started. **Approved by Jake 9 Dec 2026: Shift in every version's skin.** The
+  key list is in `docs/briefs/brief-shortcuts.md` (22 Nov) and the plan in `docs/briefs/shortcuts-plan.md` (26 Nov).
 - **End Turn buttons in other languages:** done for DOS 2.0 (`d5000-de/fr/tr/es`); open for Mac 2.0.1 and 3.0.1
   (`docs/briefs/briefs-for-other-claudes.md`, job 1).
 - **An Android 5-6 (Material) look:** not built (`docs/briefs/brief-android5-look.md`).

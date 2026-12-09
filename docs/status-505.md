@@ -19,10 +19,17 @@ Sources:
 The rules are done (`coverage-505.md`), the display audit is finished (`node tools/display-audit.js mac505`: 6,476 routines, 0 open,
 0 gaps), and the `mac5` skin is built and the default (units 0-12 below, each beside its capture). What is still open:
 
-1. **Unit 13, the wrap-up**, never started: real-play at four sizes, digests, human-play, ui-lang-audit, notes-check, and the screens put
-   beside the captures for Jake.
+1. **Unit 13, the wrap-up**, started 9 Dec 2026. Run and passed: the digests (`node tools/test.js original --digest`, the same with
+   `--hoedown`), human-play (`node tools/human-play.js original`: 10 turns, shadow 10/10 the same), `node tools/ui-lang-audit.js mac5`
+   (en, fr, tr, de, es: all ok), notes-check. Left: real-play with the mac5 skin at four sizes, and the screens put beside the captures
+   for Jake.
 2. **The units' "Left:" lines** (all small): Charcoal stands in as Chicago 12 (unit 1; Apple's font is not shipped); the colonies'
-   colour mix sampled, not read from FUN_10089750, and PBAR's scroll bar drawn as Platinum's (2); a network game's turn time limit and
+   colour mix sampled, not read from FUN_10089750 (read 9 Dec 2026, not built yet: a colony's colour is the palette's green, +0x12 of
+   the table `_DAT_100ef770` points to (PEF data 0x23788): 0x1f21, 0xb793, 0x1431, times its Terraform share, plus the blue, +0x18:
+   0, 0, 0xd400, times its Mine share, over 1,000, through RGB2HSV; the light shade halves the saturation, the dark the value;
+   `FUN_1008aff4` paints the fill through HSV2RGB with OpColor 50000 and pen mode 0x20 (blend), the light lines above and the dark
+   below and at the right; the red at +0xc only when a temperature ratio passes 256, which looks unreachable; Savings and Tech have
+   their own cases, read but not checked against the remake), and PBAR's scroll bar drawn as Platinum's (2); a network game's turn time limit and
    the report pictures' white edges on the bubble (5); Connect To Server and Balloon Help dimmed (6, by choice); the name field's rules
    for an existing design and Arriving In from the engine's arrival (7); the dressed windows' last pixels (8); the pause between a
    battle's rounds, not found in the code (10).
