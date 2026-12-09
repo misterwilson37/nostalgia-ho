@@ -9,7 +9,7 @@ Every routine in the PowerPC program of Spaceward Ho! 5.0.5 for Mac OS 9 and X (
 | In the program | 5388 |
 | PowerPlant (Metrowerks' application framework, 0x10000000-0x100504ff) | 2471 |
 | The game's own code (0x10050500-0x100d2dff) | 2007 |
-| of which game rules | 190 (185 implemented, 5 not or in part: listed below) |
+| of which game rules | 190, all implemented (9 Dec 2026; the six rows once listed as not or in part were built since: below) |
 | of which interface, files, network, display, plumbing and templates | 1817 |
 | MSL (Metrowerks' C and C++ library, from 0x100d2e00) | 179 |
 | Imported system calls and their glue (named by the loader) | 731 |
@@ -41,7 +41,7 @@ Every routine in the PowerPC program of Spaceward Ho! 5.0.5 for Mac OS 9 and X (
 | `FUN_10057de0` | Number of players | Rule, implemented | engine |
 | `FUN_10057e50` | Count of winners (game +0x1bc) | Rule, implemented | js/rules-original.js checkElimination505 |
 | `FUN_10057f10` | Count of humans who didn't win | Rule, implemented | js/rules-original.js difficulty |
-| `FUN_10058360` | Time bank for the turn time limit | Interface, not done | no time limit |
+| `FUN_10058360` | Time bank for the turn time limit | Rule, implemented | js/rules-original.js TIME_LIMIT_505 (bankAtEnd) |
 | `FUN_100587a0` | AreAllies (game +0x1c0 masks, both ways) | Rule, implemented | engine isAllied |
 | `FUN_10058830` | AreBestBuddies (game +0x1e0 masks) | Rule, implemented | engine isBuddy |
 | `FUN_100588e0` | Distance lookup | Rule, implemented | js/rules-original.js distance |
@@ -51,7 +51,7 @@ Every routine in the PowerPC program of Spaceward Ho! 5.0.5 for Mac OS 9 and X (
 | `FUN_1005cf40` | Build ships window, Buy: at most 24 designs (alert 0x10); more than 9 Scouts or Tankers asks first (alerts 0x24, 0x25) | Rule, implemented (the questions: `rs.manyShips`) | engine buildShips; docs/open-questions.md |
 | `FUN_1005d380` | Dip Into Savings window: 0-100 %, the Savings bar gives its share away | Rule, implemented | js/rules-original.js dipSet505, ui.js openDip |
 | `FUN_1005d5a0` | Surrender window (player +0x8c; the player count is "no one") | Rule, implemented | engine surrender; js/rules-original.js surrender505 |
-| `FUN_1005d940` | Send Message window: the canned lines into the outbox (player +0x1058) | Interface, not done | the remake's messages are free text (docs/open-questions.md) |
+| `FUN_1005d940` | Send Message window: the canned lines into the outbox (player +0x1058) | Rule, implemented | js/rules-original.js canned505, chatLimit |
 | `FUN_1005dcb0` | Give window: three gifts a turn (alert 6), to a player still in (alert 7), money from Ship Savings and metal taken at once | Rule, implemented | engine give |
 | `FUN_1005e2b0` | Rank dialog ("NN.jpg") after a win that brings a new rank; its 'NAME' field: a star name of up to 11 letters, refused when a kept name (letter case aside) or found by Munger in STR# 6060 (alert 10), else added to the Preferences' list (+0x2e8, `FUN_1007b5f0`) for later galaxies | Rule, implemented | ui.js showRank (rs.nameAStar.inRank, js/rules-original.js); engine newGame |
 | `FUN_1005e8e0` | Armageddon window: turning it on asks (alert 4), off tells (alert 5); player +0x1110 | Rule, implemented | ui.js toggleArmageddon, engine setArmageddon |
@@ -62,10 +62,10 @@ Every routine in the PowerPC program of Spaceward Ho! 5.0.5 for Mac OS 9 and X (
 | `FUN_10060fac` | Evacuate Planet toggle (colony +0x13): Kansas and Hope jokes, the profitable-colony question, sounds 7002/4000, net +-income, share to 0 | Rule, implemented | js/rules-original.js evacuate505, evacuateToggle |
 | `FUN_10062c10` | Dismantle Current Fleet toggle (fleet +0x72), sound 7003; a fleet bought this turn is un-bought (price, prototype, metal, interest) | Rule, implemented | js/rules-original.js flagScrap |
 | `FUN_10063a40` | Joining a game: notes the master points still to be won | Rule, implemented | js/rules-original.js addMasterPoints505 |
-| `FUN_10064600` | First turn ended: the budget and research shares kept as next game's defaults (prefs +0x1b4..) | Interface, not done | docs/open-questions.md |
-| `FUN_1006579c` | New game (in 2000): the preferences' shares put in the creating player's research shares (+0x80..+0x8a) and colony list (Savings, Technology, then 1,000 less those; Abundant four slots); defaults from `FUN_10072490` (180 × 5, Radical 100; 650 / 250 / 100; Abundant 550 / 200 / 150 / 100) | Rule, implemented | js/rules-original.js creatorShares505 (the defaults; keeping a game's shares for the next is `FUN_10064600`, not done) |
-| `FUN_10066260` | End Turn for a client: the turn time limit (player +0x94, +0x98), auto play | Interface, not done | no time limit (docs/open-questions.md) |
-| `FUN_10066bb0` | Auto button: aggressiveness = prefs/10, colonies defended = prefs, then the computer's plan (FUN_10081cc0, auto) once a turn | Rule, implemented (preferences not) | js/ai-original.js aiTurn (auto) |
+| `FUN_10064600` | First turn ended: the budget and research shares kept as next game's defaults (prefs +0x1b4..) | Rule, implemented | js/rules-original.js (9 Dec 2026, docs/status-505.md item 8) |
+| `FUN_1006579c` | New game (in 2000): the preferences' shares put in the creating player's research shares (+0x80..+0x8a) and colony list (Savings, Technology, then 1,000 less those; Abundant four slots); defaults from `FUN_10072490` (180 × 5, Radical 100; 650 / 250 / 100; Abundant 550 / 200 / 150 / 100) | Rule, implemented | js/rules-original.js creatorShares505 (the defaults; the shares kept from the last game's first turn, `FUN_10064600`, since 9 Dec 2026) |
+| `FUN_10066260` | End Turn for a client: the turn time limit (player +0x94, +0x98), auto play | Rule, implemented | js/rules-original.js TIME_LIMIT_505 |
+| `FUN_10066bb0` | Auto button: aggressiveness = prefs/10, colonies defended = prefs, then the computer's plan (FUN_10081cc0, auto) once a turn | Rule, implemented | js/ai-original.js aiTurn (auto); the sliders rs.autoPlaySettings |
 | `FUN_1006c4d0` | Galaxy creation: options, star count, shape switch (jump table 0x10110ac8), random-number table | Rule, implemented | js/rules-original.js makeGalaxy |
 | `FUN_1006c8c0` | Players created; best-buddy computers' masks (+0x110c, +0x110e); then FUN_1006f640 | Rule, implemented | js/rules-original.js afterSetup |
 | `FUN_1006d0c0` | A computer whose name begins another player's, or is the start of it (`FUN_10055640` over the shorter length), renamed with the next of the designers' names for its sex (men 0x10110948 from Peter, player +0x28 = 1; women 0x10110a08 from Christie) | Rule, implemented | js/rules-original.js computerIdentity505 |
@@ -221,7 +221,7 @@ Every routine in the PowerPC program of Spaceward Ho! 5.0.5 for Mac OS 9 and X (
 | `FUN_10061af0` | Command status: Send Message (0x13ab) on only while the outbox (player +0x1058) holds fewer than 3, and the other commands' states | Rule, implemented | js/rules-original.js chatLimit |
 | `FUN_100aa240` | Group Fleets: Group All (0x387): every fleet at the star but all-Satellite ones into the selected or first, all-Biological ones among themselves; the larger fuel used, "bought this turn" (+0x74) only if both, a new design's stance, the colonists | Rule, implemented | js/rules-original.js canMerge505, organized505 |
 | `FUN_100aa730` | Group Fleets: Split (0x388): half a pile, or each design but the first, to a new fleet with the old one's fuel used, +0x74 and stances | Rule, implemented | engine splitFleet, js/rules-original.js organized505 |
-| `FUN_100a8780` | Group Fleets (LFleetsDataBrowser): a pile dropped on another fleet (all, a count asked, or one): the larger fuel used, +0x74 only if both, the colonists, the stance when the design is new to it (`FUN_100a9820` the same) | Rule, implemented in part | the remake's merge (organized505); no pile drag (docs/open-questions.md) |
+| `FUN_100a8780` | Group Fleets (LFleetsDataBrowser): a pile dropped on another fleet (all, a count asked, or one): the larger fuel used, +0x74 only if both, the colonists, the stance when the design is new to it (`FUN_100a9820` the same) | Rule, implemented | organized505 and engine mergeFleets; the pile drag and How Many? in the mac5 skin (screen.js, PPob 155) |
 | `FUN_100a85b0` | Group Fleets: a drop accepted unless onto the same fleet or an all-Satellite fleet, and all-Biological fleets only with each other (`FUN_100a8400`: a Satellite pile can't be dragged) | Rule, implemented | js/rules-original.js canMerge505 |
 | `FUN_100b8770` | The game header for the players: the humans' records, then up to 8 computers (fewer than 16 in all) with slot k's name and sex | Rule, implemented | js/rules-original.js computerIdentity505 |
 | `FUN_10090170` | Planet picture | Interface | ui.js |
@@ -235,10 +235,11 @@ Every routine in the PowerPC program of Spaceward Ho! 5.0.5 for Mac OS 9 and X (
 
 ### Rules not implemented
 
-- `FUN_1005ec40` / `FUN_10066bb0`: the auto play settings (the Auto Play window, PPob 159: Friendly-Aggressive and No Defense-Dig In sliders, 0-100; the Auto button sets aggressiveness to a tenth of the first and colonies defended to the second). Built: the 5.0.5 Auto Play window (`rs.autoPlayWindow` '505', `rs.autoPlaySettings`); until they are set, the preferences' defaults, 50 and 50 (`FUN_10072490`, `rs.autoPlayDefaults`).
-- `FUN_100a8780` / `FUN_100a9820`: dragging part of a pile from one fleet to another in the Group Fleets window (the remake merges whole fleets and splits; their rules are the same).
-
-The canned-message window (`FUN_1005d940`, with its effects in pass 2b: "Look at %s" explores a star for the receiver, "I own %s" marks it, "I like planets ..." gives your home), the turn time limit (`FUN_10058360`, `FUN_10066260`) and the first turn's budget kept for the next game (`FUN_10064600`; `FUN_1006579c` puts the preferences' shares in, and the remake does that with the defaults) are interface and are listed in docs/open-questions.md.
+None (9 Dec 2026). The six rows this section and its paragraph listed have all been built since: the Auto Play sliders
+(`FUN_1005ec40` / `FUN_10066bb0`: `rs.autoPlayWindow` '505', `rs.autoPlaySettings`, the defaults 50 and 50 `rs.autoPlayDefaults`);
+Group Fleets' pile drag and How Many? (`FUN_100a8780` / `FUN_100a9820`, the mac5 skin); the canned-message window (`FUN_1005d940`,
+`canned505`; the lines that act when they arrive are the computers' only, as in the program); the turn time limit (`FUN_10058360`,
+`FUN_10066260`, `TIME_LIMIT_505`); the first turn's shares kept for the next game (`FUN_10064600`, `docs/status-505.md` item 8).
 
 ## The rest of the rule core, by band
 
