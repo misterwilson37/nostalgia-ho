@@ -451,6 +451,10 @@ html.m5fam #titlescreen .tsplash.m5start .wbody canvas { position: absolute; lef
 html.m5fam #titlescreen .tbtns > #tcont { display: none !important; }
 /* New Single Player Game (PPob 233), while the edition is 5.0.5's */
 html.m5win .win.m5ngwin { width: calc(449 * var(--u) + 34 * var(--u)) !important; }
+/* (the original's panel, 449 wide, with the remake's own fields below it: taller than a short screen, 957 in 768 at 1024 x 768, so the window stops at the screen's height and its body scrolls; the other windows stay as they were) */
+html.m5win .win.m5dlg.m5ngwin { max-height: calc(100dvh - 24px); }
+html.m5win .win.m5tall > .wbody { overflow-y: auto; }
+html.m5win .win.m5dlg.m5ngwin > .wbody { overflow-y: auto; }
 html.m5win form.newgame .m5ngdeco, html.m5win form.newgame .m5ngcancel { display: none; }
 html.m5win form.newgame.m5ng { position: relative; padding-top: calc(406 * var(--u)) !important; }
 html.m5win form.newgame.m5ng .m5ngdeco { display: block; position: absolute; left: 0; top: 0; width: calc(449 * var(--u)); height: calc(406 * var(--u)); pointer-events: none; }

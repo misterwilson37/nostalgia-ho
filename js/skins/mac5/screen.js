@@ -56,7 +56,9 @@ new MutationObserver(() => {
 function placeAlert(w) {
   if (w.dataset.m5pos) return; w.dataset.m5pos = '1';
   const go = () => { if (!w.isConnected || !de.classList.contains('m5win')) return; const mb = document.getElementById('menubar'), top = mb ? mb.getBoundingClientRect().bottom : 0;
-    const h = w.getBoundingClientRect().height, free = Math.max(0, window.innerHeight - top - h); w.style.marginTop = Math.round(top + free / 5) + 'px'; };
+    const h = w.getBoundingClientRect().height, free = Math.max(0, window.innerHeight - top - h); w.style.marginTop = Math.round(top + free / 5) + 'px';
+    // (a window taller than the room under the menu bar, the remake's own text windows at 4k: it stops at the screen's bottom and its body scrolls)
+    if (w.classList.contains('m5tall') || h > window.innerHeight - top - 4) { w.classList.add('m5tall'); w.style.maxHeight = Math.max(100, window.innerHeight - top - 4) + 'px'; } };
   go(); if (window.ResizeObserver) new ResizeObserver(go).observe(w);
 }
 T.m5 = M5;
@@ -1484,7 +1486,7 @@ function aboutWindow() {
   const body = elx('div', 'm5build m5about'); body.style.width = U(461); body.style.height = U(264);
   const t = (txt, x, y, w) => at(elx('span', 'm5t m5sys', txt), x, y, w, 18);
   const sep = (y) => at(elx('i', 'm5sepl'), 146, y, 250, 3);
-  body.append(at(elx('div', 'm5p4902'), 11, 6, 64, 64), t('Spaceward Ho!', 87, 6, 101), t('5.0.5', 192, 6, 101), t('©1990-2002 Peter Commons and Delta Tao Software, Inc.', 87, 26, 360), sep(50),
+  body.append(at(elx('div', 'm5p4902'), 11, 6, 64, 64), t('Spaceward Ho!', 87, 6, 101), t('5.0.5', 192, 6, 101), t('©1990-2002 Peter Commons and Delta Tao Software, Inc.', 87, 26, 362), sep(50),
     t(TL('Written By Peter Commons'), 87, 58, 360), t(TL('Designed By Joe Williams and Peter Commons'), 87, 78, 360), t(TL('Artwork by Howard Vives and Bob van de Walle'), 87, 98, 360), t(TL('Sounds by Mark Madeley'), 87, 118, 360), sep(142),
     t(TL('Screen Name:'), 87, 150, 119), t(nm, 208, 150, 220), t(TL('Serial Number:'), 87, 170, 119), t('—', 208, 170, 220), t(TL('Name:'), 87, 190, 119), t(nm, 208, 190, 220));
   const der = at(elx('button', 'm5btn', TL('Deregister…')), 87, 224, 100, 20); der.disabled = true;

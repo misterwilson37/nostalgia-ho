@@ -27,10 +27,13 @@ The rules are done (`coverage-505.md`), the display audit is finished (`node too
    the same day: the player list's tick (`span.ck`) was wider than its cell (a box of the tick's own width and a negative margin now,
    the same place, checked beside a screenshot), and on the phones the fleet's row was "not selected" because `real-play` tapped a star that
    was already selected, which on a touch screen is the iOS original's "deselect after 0.5 s" (the test now starts unselected; on
-   desktop sizes the 5.0.5 skin hides the star panel and its fleet rows by design, `m5hidden`, so the test now notes that). Still
-   warned, not looked into: Build's "+" row not found at pad, desktop and 4k; "New Single Player Game" 957 high in 768 at pad and
-   "About this version" 2136 high in 2160 at 4k (extend beyond the screen); the About box's "©1990-2002 Peter Commons" 3 wider than
-   its box at 4k. Left: the screens put beside the captures for Jake.
+   desktop sizes the 5.0.5 skin hides the star panel and its fleet rows by design, `m5hidden`, so the test now notes that). The other four were looked into
+   and fixed too (9 Dec 2026, later): `real-play` did not know the 5.0.5 Build window (a list of designs, then a Build button), so it
+   warned; "New Single Player Game" (the original's 449-wide panel with the remake's own fields under it) was 957 high in a 768 screen,
+   with the bottom unreachable, so the window now stops at the screen's height and its body scrolls (`m5ngwin`); `placeAlert` does the same
+   for any window taller than the room under the menu bar (`m5tall`: "About this version" at 4k); and the About box's "©1990-2002" line
+   was 1.2 units wider than its 360-unit box in the stand-in font (box 362). `real-play` mac5 now ends with no warnings at all five sizes.
+   Left: the screens put beside the captures for Jake.
 2. **The units' "Left:" lines** (all small): Charcoal stands in as Chicago 12 (unit 1; Apple's font is not shipped); the colonies'
    colour mix sampled, not read from FUN_10089750 (read 9 Dec 2026, not built yet: a colony's colour is the palette's green, +0x12 of
    the table `_DAT_100ef770` points to (PEF data 0x23788): 0x1f21, 0xb793, 0x1431, times its Terraform share, plus the blue, +0x18:
