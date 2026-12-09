@@ -93,7 +93,12 @@ private repo, `originals/mac-2.0-manual/`) is now 2.0.1's Help the same way (7 D
 - **End Turn buttons in other languages:** done for DOS 2.0 (`d5000-de/fr/tr/es`); open for Mac 2.0.1 and 3.0.1
   (`docs/briefs/briefs-for-other-claudes.md`, job 1).
 - **An Android 5-6 (Material) look:** not built (`docs/briefs/brief-android5-look.md`).
-- **The boss key (F10) in every skin, with Full Hoedown:** not built; only the DOS skin has its own (`docs/briefs/brief-boss-key.md`).
+- **The boss key (F10) in every skin, with Full Hoedown: built 9 Dec 2026** (`js/bosskey.js`; the brief is history, `docs/archive/brief-boss-key.md`). With Hoedown on, F10, or
+  "Boss key" in the Ho! menu (for a phone), shows a plain desktop of the OS look in use with one dull spreadsheet ("Q3 budget", in the game's language), until a key, a
+  click or a tap: a Finder-style desktop (System 6, 7, 7.5, 8, 9), Aqua with a dock, Windows 95 with a taskbar, Windows 3.1's group window, Workbench, the Palm launcher, a
+  phone home screen (iOS 6 and 10, Android 4, Fire OS), a browser page (the nine browser looks), and the DOS prompt for the DOS look. The DOS skin keeps its own, always on.
+  Looked at in all 24 looks at 1280 x 800 and some at 844 x 390 (9 Dec); F10, any key and Escape checked. **Left:** it is built to the brief's table, not from captures of
+  anything (invented, no logos), so the looks are simple; Jake to look and say which to polish. `test.js --hoedown --digest` was not re-run (the screens change no play).
 - **Online:** publish the latest `firestore.rules` (Jake, in the Firebase console); hide each player's empire from the others' pages;
   notifications outside the tab (Cloud Functions); the skin on the shared Hall (needs `firestore.rules` changed); the iOS skin's Hall
   has no Edition list. Optional: sign-in from spacewardho.com. `docs/online.md`, `docs/roadmap.md` items 13-14.
@@ -185,7 +190,7 @@ old branches** until this is no longer useful; deleting them loses those commits
 
 ## Session handoffs and briefs
 
-- **`docs/briefs/`**: jobs still open (the Android 5 look, the boss key, the DOS pixel
+- **`docs/briefs/`**: jobs still open (the Android 5 look, the DOS pixel
   pass's known differences, and `briefs-for-other-claudes.md`: jobs 1, 2, 4, 6 and 8 are open).
 - **`docs/archive/`**: briefs whose job is finished. History only: their branches are merged or abandoned (there is no `staging`
   branch now; `main` is the live site), and what they built is described in the version docs.

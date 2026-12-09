@@ -1,6 +1,6 @@
 # Brief: the boss key (F10) in every skin, with Full Hoedown
 
-> **Brief still open (7 Dec 2026 audit):** only the DOS skin has a boss key (`bossKey` in js/skins/dos/ui.js); the every-skin version is not built (7 Dec 2026). Any branch it names is merged into `main`, the live site; work from `main`. What is left anywhere: `docs/STATUS.md`.
+> **Historical brief: built 9 Dec 2026** (`js/bosskey.js`, CSS at the end of `js/skins/classic/style.css`; what it does and what is left: `docs/STATUS.md`, "Across every version", and `docs/hoedown.md`, "The boss key"). Any branch it names is merged into `main`, the live site.
 
 For another Claude. Repo `misterwilson37/nostalgia-ho`, branch `claude/kind-davinci-ziq9bk` (staging; `main` is the live site and only the main Claude moves it).
 Needs nothing from the private repo. Hand back a package (complete files, a HANDOFF.md, screenshots you looked at) or commits on the branch.

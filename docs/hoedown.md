@@ -153,3 +153,10 @@ the box all the same, for this option (About this version says so).
   Hope and Ship jokes already come every time, and its own string list wasn't checked for
   the colour-monitor line.
 - 1.2 has none: no random joke, and nothing cut before it. (3.0.1 has none to turn up either; both get the colour-monitor and other versions' jokes with "Every version's jokes".)
+
+## The boss key
+
+DOS 2.0's F10 (the program's FUN_9000_7450: the screen goes to text mode and a "C:\>" until a key) is the DOS skin's own, always on. With Full Hoedown on, every other look
+has one too (`js/bosskey.js`): F10, or "Boss key" in the Ho! menu (a phone has no F10), shows a plain desktop of the OS look in use with one dull spreadsheet open. **These
+screens are the remake's own dress for DOS 2.0's joke, not any release's**; they are CSS and DOM, invented, with no logos. A key, a click, a tap or Escape brings the game back
+where it was. It changes nothing in the play.

@@ -7422,6 +7422,8 @@ function setupMenus(again) {
     // (not in an online game: the language and Hoedown are everyone's, chosen at New Game)
     ['Full Hoedown', () => setHoedown(!hoedownOn()), () => !!(G && !G.online && HO.ownRules(G).hoedown), () => hoedownOn()],
     // (only while Full Hoedown is on)
+    // (the boss key's screen for this look: F10 does it too; the DOS look has its own, always on: js/bosskey.js)
+    ['Boss key', () => window.HOBOSS && HOBOSS.show(), () => !!(G && HO.hoedown(G) && window.HOBOSS), null],
     ['Every version’s jokes', () => setHoedownAll(!hoedownAllOn()), () => !!(G && !G.online && HO.ownRules(G).hoedown && hoedownOn()), () => hoedownAllOn()],
     ['-'], ['Suggestion box…', () => openFeedback('idea')]];
   const bar = $('#menubar');

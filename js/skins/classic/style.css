@@ -540,3 +540,105 @@ html.fleetdrag #panel .planet > .btns, html.fleetdrag.fleetdrag-pad #panel .plan
 .shellnote .shellnote-ok { box-sizing: border-box; display: block; font: 600 15px system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; padding: 7px 22px; border-radius: 6px; background: #2a5bd7; color: #fff; cursor: pointer; float: right; }
 .shellnote .shellnote-ok:focus-visible { outline: 3px solid #9db6f5; outline-offset: 2px; }
 .shellnote-box::after { content: ""; display: block; clear: both; }
+
+/* The boss key's screens (js/bosskey.js; Full Hoedown, F10 or the Ho! menu): a plain desktop of each system with one dull spreadsheet open. The remake's own dress, in CSS only,
+   system font stacks, no logos. One look to a family; the OS look's id is on the box (.bk-os-<id>) for the small differences. */
+.bk-screen { position: fixed; inset: 0; z-index: 2147483600; overflow: hidden; background: #000; outline: none; cursor: default; }
+.bk-screen * { box-sizing: border-box; image-rendering: auto; }
+.bk { position: absolute; inset: 0; display: flex; flex-direction: column; font: 13px/1.3 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; color: #111; }
+.bk-dos { background: #000; color: #aaa; font: 16px/1 "Courier New", monospace; padding: 4px; display: block; }
+.bk-desk { position: relative; flex: 1; overflow: hidden; }
+.bk-win { position: absolute; left: 12%; top: 9%; width: min(560px, 78%); background: #fff; border: 1px solid #000; box-shadow: 2px 2px 0 rgba(0,0,0,.4); }
+.bk-title { display: flex; align-items: center; gap: 6px; padding: 3px 6px; background: #ddd; border-bottom: 1px solid #000; font-weight: 600; }
+.bk-title b { width: 11px; height: 11px; border: 1px solid #000; background: #fff; display: none; }
+.bk-title span { flex: 1; text-align: center; }
+.bk-body { padding: 8px; background: #fff; }
+.bk-sheet { border-collapse: collapse; width: 100%; font-variant-numeric: tabular-nums; color: #111; }
+.bk-sheet caption { text-align: left; font-weight: 700; padding: 0 0 6px; }
+.bk-sheet th, .bk-sheet td { border: 1px solid #888; padding: 3px 8px; text-align: left; }
+.bk-sheet th { background: #e4e4e4; }
+.bk-sheet .n { text-align: right; }
+.bk-sheet .tot td { font-weight: 700; background: #f0f0f0; }
+.bk-menu { display: flex; gap: 18px; padding: 3px 12px; background: #fff; border-bottom: 1px solid #000; font-weight: 600; }
+.bk-ic { display: inline-flex; flex-direction: column; align-items: center; gap: 4px; width: 78px; font-size: 12px; text-align: center; }
+.bk-ic i, .bk-disk i, .bk-trash i { display: block; width: 36px; height: 32px; background: #fff; border: 2px solid #000; border-radius: 4px; }
+.bk-disk, .bk-trash { position: absolute; right: 22px; top: 18px; display: flex; flex-direction: column; align-items: center; gap: 4px; width: 80px; font-size: 12px; }
+.bk-trash { top: auto; bottom: 22px; }
+.bk-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 18px 6px; padding: 18px 12px; justify-items: center; align-content: start; flex: 1; }
+/* the Mac family: System 6 (black and white), 7, 7.5, 8 and 9 (Platinum) */
+.bk-mac { background: #888; }
+.bk-mac .bk-desk { background: repeating-conic-gradient(#fff 0 25%, #000 0 50%) 0 0 / 2px 2px; }
+.bk-mac .bk-title { background: repeating-linear-gradient(#fff 0 1px, #000 1px 2px); }
+.bk-mac .bk-title span { background: #fff; padding: 0 8px; flex: 0 1 auto; margin: 0 auto; }
+.bk-mac .bk-title b.bk-g1 { display: block; }
+.bk-mac .bk-ic span, .bk-mac .bk-disk span, .bk-mac .bk-trash span { background: #fff; padding: 0 3px; }
+.bk-os-system7 .bk-desk, .bk-os-system75 .bk-desk { background: #5f7f9a; }
+.bk-os-system7 .bk-title, .bk-os-system75 .bk-title { background: repeating-linear-gradient(#fff 0 1px, #bbb 1px 2px); }
+.bk-os-macos8 .bk-desk, .bk-os-macos9 .bk-desk { background: #6b7aa8; }
+.bk-os-macos8 .bk-win, .bk-os-macos9 .bk-win { border-radius: 4px 4px 0 0; border-color: #555; box-shadow: 1px 1px 6px rgba(0,0,0,.5); }
+.bk-os-macos8 .bk-title, .bk-os-macos9 .bk-title { background: linear-gradient(#f4f4f4, #c8c8c8); border-bottom: 1px solid #777; }
+.bk-os-macos8 .bk-menu, .bk-os-macos9 .bk-menu { background: linear-gradient(#f8f8f8, #d4d4d4); }
+.bk-os-macos8 .bk-ic span, .bk-os-macos9 .bk-ic span, .bk-os-macos8 .bk-disk span, .bk-os-macos9 .bk-disk span, .bk-os-macos8 .bk-trash span, .bk-os-macos9 .bk-trash span { background: transparent; color: #fff; }
+/* Aqua */
+.bk-aqua { background: linear-gradient(160deg, #1f4e8c, #5a8fd0 60%, #8ab6e8); }
+.bk-aqua .bk-menu { background: rgba(240,240,240,.92); border: 0; }
+.bk-aqua .bk-win { border-radius: 8px; border: 1px solid #777; box-shadow: 0 10px 30px rgba(0,0,0,.45); overflow: hidden; }
+.bk-aqua .bk-title { background: linear-gradient(#ececec, #cfcfcf); border: 0; border-bottom: 1px solid #aaa; justify-content: flex-start; }
+.bk-aqua .bk-title b { display: block; width: 12px; height: 12px; border-radius: 50%; border: 0; }
+.bk-aqua .bk-g1 { background: #ec5f57; } .bk-aqua .bk-g2 { background: #f4bf4f; } .bk-aqua .bk-g3 { background: #61c554; }
+.bk-aqua .bk-title span { margin-right: 52px; }
+.bk-dock { align-self: center; display: flex; gap: 10px; padding: 8px 14px; margin-bottom: 8px; border-radius: 14px; background: rgba(255,255,255,.35); border: 1px solid rgba(255,255,255,.6); }
+.bk-dock i { width: 44px; height: 44px; border-radius: 10px; background: linear-gradient(#fafafa, #9fb4d4); border: 1px solid #5d6f8f; }
+/* Windows 95 and 3.1 */
+.bk-win95 .bk-desk { background: #008080; }
+.bk-win95 .bk-win { border: 2px outset #fff; background: #c0c0c0; box-shadow: 1px 1px 0 #000; padding: 2px; }
+.bk-win95 .bk-title { background: #000080; color: #fff; border: 0; }
+.bk-win95 .bk-title span { text-align: left; }
+.bk-win95 .bk-body { background: #fff; border: 2px inset #fff; }
+.bk-win95 .bk-ic { color: #fff; } .bk-win95 .bk-ic i { background: #c0c0c0; border-color: #fff; }
+.bk-left { position: absolute; left: 10px; } .bk-left:nth-of-type(2) { top: 10px; } .bk-left:nth-of-type(3) { top: 90px; }
+.bk-task { height: 32px; display: flex; align-items: center; gap: 6px; padding: 3px; background: #c0c0c0; border-top: 2px solid #fff; }
+.bk-start { all: unset; font-weight: 700; padding: 3px 14px; background: #c0c0c0; border: 2px outset #fff; color: #000; }
+.bk-tsk { padding: 3px 12px; border: 2px inset #fff; background: #d8d8d8; min-width: 140px; }
+.bk-clock { margin-left: auto; padding: 3px 10px; border: 1px inset #fff; }
+.bk-win31 { background: #c0c0c0; }
+.bk-win31 .bk-desk { background: #808080; }
+.bk-win31 .bk-win { border: 2px solid #000; left: 28%; top: 14%; box-shadow: none; }
+.bk-win31 .bk-grp { left: 3%; top: 4%; width: 300px; }
+.bk-win31 .bk-title { background: #000080; color: #fff; border-bottom: 2px solid #000; }
+.bk-win31 .bk-icons { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; background: #fff; }
+/* Workbench */
+.bk-wb { background: #05a; }
+.bk-wb .bk-menu { background: #fff; color: #05a; border-bottom: 2px solid #000; }
+.bk-wb .bk-desk { background: #05a; }
+.bk-wb .bk-win { border: 2px solid #fff; background: #fff; box-shadow: none; }
+.bk-wb .bk-title { background: #fff; border-bottom: 2px solid #05a; color: #05a; }
+.bk-wb .bk-body { background: #fff; }
+.bk-wb .bk-disk { color: #fff; } .bk-wb .bk-disk i { background: #f80; border-color: #fff; }
+/* Palm OS */
+.bk-palm { background: #223; align-items: center; justify-content: center; }
+.bk-lcd { width: min(320px, 96%); aspect-ratio: 1; background: #b5c4a0; border: 3px solid #333; color: #1c2410; display: flex; flex-direction: column; font-family: Verdana, Geneva, sans-serif; }
+.bk-lcd .bk-menu { background: #1c2410; color: #b5c4a0; border: 0; justify-content: space-between; }
+.bk-lcd .bk-grid { grid-template-columns: repeat(3, 1fr); }
+.bk-lcd .bk-ic i { background: #b5c4a0; border-color: #1c2410; }
+/* phones */
+.bk-phone { background: linear-gradient(#274a7c, #6d8fc1); color: #fff; }
+.bk-status { display: flex; justify-content: space-between; padding: 4px 12px; font-size: 12px; background: rgba(0,0,0,.25); }
+.bk-phone .bk-ic { color: #fff; width: 70px; } .bk-phone .bk-ic i { width: 46px; height: 46px; border-radius: 10px; background: linear-gradient(#fff, #b8c6dc); border: 0; }
+.bk-dockp { display: flex; justify-content: space-around; padding: 10px; background: rgba(255,255,255,.25); } .bk-dockp i { width: 46px; height: 46px; border-radius: 10px; background: #e8eef8; }
+.bk-os-android4 { background: #000; } .bk-os-android4 .bk-ic i { border-radius: 50%; background: #33b5e5; }
+.bk-os-fireos { background: #12222f; } .bk-os-fireos .bk-ic i { border-radius: 6px; background: #f90; }
+.bk-os-ios10 { background: linear-gradient(#4a3f8f, #c26aa0); }
+/* browsers */
+.bk-browser { background: #fff; }
+.bk-tabs { display: flex; padding: 6px 8px 0; background: #dcdcdc; }
+.bk-tab { padding: 6px 16px; background: #fff; border: 1px solid #aaa; border-bottom: 0; border-radius: 8px 8px 0 0; }
+.bk-tools { display: flex; gap: 10px; align-items: center; padding: 6px 10px; background: #f3f3f3; border-bottom: 1px solid #bbb; }
+.bk-tools b { font-size: 18px; color: #333; }
+.bk-url { flex: 1; padding: 4px 12px; background: #fff; border: 1px solid #aaa; border-radius: 14px; color: #333; }
+.bk-page { flex: 1; padding: 24px 6%; overflow: hidden; } .bk-page h1 { margin: 0 0 14px; font: 600 22px system-ui, sans-serif; color: #111; }
+.bk-os-netscape .bk-tabs, .bk-os-netscapemac .bk-tabs, .bk-os-netscapemac75 .bk-tabs, .bk-os-communicator .bk-tabs { display: none; }
+.bk-os-netscape .bk-tools, .bk-os-netscapemac .bk-tools, .bk-os-netscapemac75 .bk-tools, .bk-os-communicator .bk-tools { background: #c0c0c0; border-bottom: 2px solid #808080; }
+.bk-os-netscape .bk-url, .bk-os-netscapemac .bk-url, .bk-os-netscapemac75 .bk-url, .bk-os-communicator .bk-url, .bk-os-firefox1 .bk-url { border-radius: 0; border: 2px inset #fff; }
+.bk-os-safari1 .bk-tabs { display: none; } .bk-os-safari1 .bk-tools { background: linear-gradient(#e8e8e8, #b8b8b8); } .bk-os-safari1 .bk-url { border-radius: 10px; }
+.bk-browser .bk-sheet caption { display: none; }
