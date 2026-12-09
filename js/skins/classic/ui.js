@@ -193,7 +193,9 @@ const Prefs = { celsius: false, temp: null, important: false, review: null, hint
   // in euros, Jump To History, Auto-Zoom, Disable Auto-Off (kept, nothing yet
   // to act on)
   // (euroSign: null until the player chooses; HO.prefs.euro follows it, HO.currency)
-  euroSign: null, jumpHistory: true, autoZoom: false, autoOff: false };
+  euroSign: null, jumpHistory: true, autoZoom: false, autoOff: false,
+  // the note about the browser's own shortcuts (shellNote, below): off once the player ticks "Don't show this again"
+  shortcutNote: true };
 try { const s = JSON.parse(localStorage.getItem('ho5.prefs') || '{}'); if (s.sound === false) Sound.on = false; if (s.music) Sound.music = true; for (const k in Prefs) if (s[k] != null) Prefs[k] = s[k];
   // (before the three-way choice there was one box, "Temperatures in Celsius": a player who ticked it chose °C)
   if (s.temp === undefined && s.celsius) { Prefs.temp = 'C'; Prefs.celsius = false; } } catch (e) {}
@@ -7613,6 +7615,38 @@ document.addEventListener('keydown', guard((e) => {
   if (UI.modal || !G) return;
   if (e.key === 'Tab' && e.target === document.body) { e.preventDefault(); nextFleet(); }
 }));
+
+// The browser's own shortcuts. ⌘T, ⌘W, ⌘N, ⌘Q (Ctrl+T, Ctrl+W, Ctrl+N on a PC) never reach a page: the browser opens its tab or window and the game hears
+// nothing. What a page can see is that ⌘ or Ctrl went down alone, with no letter after it, and then the window lost the player's attention within a moment
+// (the tab hidden, the window blurred). So when they come back, once a session, a note: if that was a shortcut from the old game, Shift, Ctrl or ⌘ + the key do the
+// same in the game. It is a guess (Ctrl+Tab looks the same), hence "if". It belongs to the page that holds the game, not to any version: the same plain
+// window in every skin (class .shellnote, not .scrim / .win, which the skins dress), in every version, with the conveniences on or off (Jake, 9 Dec 2026).
+const SHELL = { mod: 0, solo: false, pending: false, shown: false };
+function shellNote() {
+  if (SHELL.shown || !Prefs.shortcutNote || !G || document.querySelector('.shellnote')) return;
+  SHELL.shown = true;
+  const back = el('div', { class: 'shellnote', role: 'dialog', 'aria-modal': 'true', 'aria-labelledby': 'shellnote-t' });
+  const close = () => { if (!back.isConnected) return; back.remove(); document.removeEventListener('keydown', key, true); };
+  const key = (e) => { if (e.key === 'Escape' || e.key === 'Enter') { e.preventDefault(); e.stopPropagation(); close(); } };
+  const off = el('input', { type: 'checkbox', onchange: (e) => { Prefs.shortcutNote = !e.target.checked; savePrefs(); } });
+  back.append(el('div', { class: 'shellnote-box' },
+    el('h2', { id: 'shellnote-t' }, tl('Did a keyboard shortcut take you away?')),
+    el('p', null, tl('If you pressed ⌘ or Ctrl with a key and your browser opened a tab or a window, or closed one, that was the browser’s own shortcut, not the game’s. A browser keeps a few of the old keys for itself, such as ⌘T and Ctrl+T.')),
+    el('p', null, tl('In the game, Shift + the key, Ctrl + the key or ⌘ + the key all do what the old shortcut did. Shift always works: Shift+T ends the turn.')),
+    el('label', { class: 'shellnote-chk' }, off, el('span', null, tl('Don’t show this again'))),
+    el('div', { class: 'shellnote-ok', role: 'button', tabindex: '0', onclick: close, onkeydown: (e) => { if (e.key === ' ') { e.preventDefault(); close(); } } }, tl('OK')))); // (not a <button>: the skins dress those)
+  document.body.append(back); document.addEventListener('keydown', key, true);
+  back.querySelector('.shellnote-ok').focus();
+}
+document.addEventListener('keydown', (e) => {
+  if (e.key === 'Control' || e.key === 'Meta') { if (!e.repeat) { SHELL.mod = Date.now(); SHELL.solo = true; } } else if (e.key !== 'Shift') SHELL.solo = false; // (a letter reached the page: the game has it)
+}, true);
+document.addEventListener('keyup', (e) => { if (e.key === 'Control' || e.key === 'Meta') SHELL.solo = false; }, true);
+const shellAway = () => { if (SHELL.solo && Date.now() - SHELL.mod < 1500 && G && Prefs.shortcutNote && !SHELL.shown) SHELL.pending = true; SHELL.solo = false; };
+const shellBack = () => { if (SHELL.pending && !document.hidden) { SHELL.pending = false; setTimeout(shellNote, 300); } };
+document.addEventListener('visibilitychange', () => { if (document.hidden) shellAway(); else shellBack(); });
+window.addEventListener('blur', shellAway);
+window.addEventListener('focus', shellBack);
 
 // ---------- hover help ----------
 // Anything with data-help="key" explains itself, in the words of the

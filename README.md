@@ -333,7 +333,7 @@ The optional ruleset flags the skins read (`rs.evacuateCommand`, `rs.barScale`, 
     manual alone by Claude and by Gemini (`docs/claude-rules/`, `docs/gemini-rules/`, `docs/ai-homages/`)
   - `docs/fallbacks.md`: what the engine decides where a ruleset leaves a hook out (`node tools/fallbacks.js`)
 - Keyboard: Shift + the key a menu item shows (⌘T, Ctrl+T, ...) runs it in every skin (`shiftItem` in `js/skins/classic/ui.js`, which reads the keys from the
-  menus; `node tools/shift-keys.js`; `docs/STATUS.md`, Keyboard shortcuts).
+  menus; `node tools/shift-keys.js`; `shellNote`, the note for a key the browser took; `docs/STATUS.md`, Keyboard shortcuts).
 - `js/languages.js`: the versions' official translations (DOS 2.0 and Mac 2.0.1 in German,
   iOS and Android in French and Turkish), matched entry for entry to each ruleset's names,
   words and reports; `js/lang-data.js` holds the text, written by

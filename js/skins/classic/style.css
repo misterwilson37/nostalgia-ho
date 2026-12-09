@@ -530,3 +530,13 @@ html.fleetdrag #panel .planet > .btns, html.fleetdrag.fleetdrag-pad #panel .plan
 .exmac .exrow.icon.noclimate { grid-template-columns: 20fr 100fr 150fr 35fr 40fr; }
 .exmac .exrow .exicon { width: 16px; height: 16px; image-rendering: pixelated; justify-self: start; }
 .origdlg .exsort { display: flex; align-items: center; gap: 6px; }
+
+/* The note about the browser's own shortcuts (shellNote in ui.js): the page that holds the game speaking, so one plain look in every skin */
+.shellnote { position: fixed; inset: 0; z-index: 2147483000; display: grid; place-items: center; padding: 12px; background: rgba(0,0,0,.45); font: 15px/1.45 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; color: #1b1b1f; }
+.shellnote-box { box-sizing: border-box; max-width: 440px; width: 100%; background: #fff; border-radius: 10px; padding: 20px 22px; box-shadow: 0 8px 40px rgba(0,0,0,.45); image-rendering: auto; }
+.shellnote-box h2 { margin: 0 0 10px; font: 600 17px/1.3 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; color: #1b1b1f; }
+.shellnote-box p { margin: 0 0 10px; font: inherit; color: #1b1b1f; }
+.shellnote-chk { display: flex; gap: 8px; align-items: center; margin: 14px 0; font: inherit; cursor: pointer; }
+.shellnote .shellnote-ok { box-sizing: border-box; display: block; font: 600 15px system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; padding: 7px 22px; border-radius: 6px; background: #2a5bd7; color: #fff; cursor: pointer; float: right; }
+.shellnote .shellnote-ok:focus-visible { outline: 3px solid #9db6f5; outline-offset: 2px; }
+.shellnote-box::after { content: ""; display: block; clear: both; }
