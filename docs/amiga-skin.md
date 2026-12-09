@@ -14,8 +14,10 @@ The display audit is finished (`node tools/display-audit.js amiga20`: 861 functi
 1. **Never captured** (`docs/missing-screenshots.md`): the Info menu's items, the sizing gadget and the pressed window gadgets, and
    SpielInformation (Game Information, shown with the "i": `amiga-game-info`). The rest of "What is still guessed" below needs a
    real Amiga or a Kickstart 2.04 emulator (`docs/roadmap.md`, "Waiting on others": optional).
-2. **The real-play tool** starts its fleet drag a few pixels off the fleet marker, so its send-fleet check fails; the game itself
-   works by hand. A tool fix, not a game fix.
+2. ~~**The real-play tool** starts its fleet drag a few pixels off the fleet marker, so its send-fleet check fails~~ **No longer
+   (found 9 Dec 2026):** `tools/real-play.js --skin=amiga --rules=dos,original` at all five sizes, 10 of 10 runs ok, each fleet
+   dragged from its dot and arriving 2 or 3 turns later. Left from that run: Compare Players' rank labels ("best", "average",
+   "worst") are 8 pixels wider than their cells (a warning).
 3. **Open question:** whether the October German 2.0 captures' 16-row title bar is 2.0's own layout (the skin shows 2.1's 15).
 
 
@@ -775,7 +777,7 @@ ones of the English program to be compared. Put side by side with the remake at 
 - **The real-play tool** now plays the Amiga as a person does: it points at the title bar for the menus, types a name in Enter
   game, drags only the bars of the window in front, and queues a ship with a click on its type and Ok, ok. Left: its fleet drag
   starts a few pixels off the Amiga's fleet marker (the game takes a drag from the marker; checked by hand), so send-fleet still
-  fails in the tool.
+  fails in the tool. (9 Dec 2026: it passes now, What is left item 2.)
 
 **The tool:** `tools/amiga-captures.js` starts an Amiga game at 1280 x 1024 (2 x 4 CSS pixels to the Amiga pixel), opens each window as a
 person does (its menu and item), and writes the remake's screen above the capture named for it (pair-<view>.png): main, the six menus,
