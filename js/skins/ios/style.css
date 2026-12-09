@@ -251,7 +251,8 @@ html.skin-ios .ios-gbar { position: absolute; left: 50%; bottom: calc(4 * var(--
 html.skin-ios.ios-pad .ios-gbar { gap: calc(5 * var(--pt)); }
 html.skin-ios .ios-gic { appearance: none; border: 0 !important; border-radius: 0 !important; background: none !important; padding: 0 !important; min-width: 0; min-height: 0; line-height: 0; cursor: pointer; width: calc(48 * .9 * var(--pt)); height: calc(48 * .9 * var(--pt)); }
 html.skin-ios .ios-gic img { width: 100%; height: 100%; display: block; }
-html.skin-ios .ios-gx { position: absolute; left: calc(12 * var(--pt)); top: calc(14 * var(--pt)); appearance: none; border: 0 !important; background: none !important; padding: 0 !important; width: calc(22 * var(--pt)); height: calc(22 * var(--pt)); cursor: pointer; line-height: 0; }
+/* (min-height, min-width 0: the Android 4 look gives every button 32 pixels at least, which stretched the 22 point cross) */
+html.skin-ios .ios-gx { min-height: 0; min-width: 0; position: absolute; left: calc(12 * var(--pt)); top: calc(14 * var(--pt)); appearance: none; border: 0 !important; background: none !important; padding: 0 !important; width: calc(22 * var(--pt)); height: calc(22 * var(--pt)); cursor: pointer; line-height: 0; }
 html.skin-ios .ios-gx img { width: 100%; height: 100%; }
 
 /* the report's own pictures (reportPicture): a planet is a 40 x 40 box top centred at (30, 0.75 x (height - a80)); a hat is 50 points wide and its middle is there, the halo 17 over it */
@@ -269,7 +270,7 @@ html.skin-ios .ios-bcol { position: absolute; bottom: 0; }
 html.skin-ios .ios-bcol.bord::before, html.skin-ios .ios-bcol.bord::after { content: ""; position: absolute; bottom: 0; width: 0; height: var(--bl, 0); border-left: calc(1 * var(--pt)) solid #393cd6; }
 html.skin-ios .ios-bcol.bord::before { left: 0; } html.skin-ios .ios-bcol.bord::after { right: 0; }
 html.skin-ios .ios-bline { display: none; }
-html.skin-ios .ios-bbtn { position: absolute; box-sizing: border-box; appearance: none; margin: 0; padding: 0 !important; color: #fff !important; background: none !important; border: calc(5 * var(--pt)) solid transparent !important; border-image: url("../../../assets/skins/ios/sprites/button-text.png") 10 fill / calc(5 * var(--pt)) stretch !important; border-radius: 0 !important; box-shadow: none !important; display: flex; align-items: center; justify-content: center; font-family: var(--appfont, Arial, Helvetica, sans-serif); line-height: 1; white-space: nowrap; cursor: pointer; min-height: 0; min-width: 0; }
+html.skin-ios .ios-bbtn { position: absolute; box-sizing: border-box; appearance: none; margin: 0; padding: 0 !important; color: #fff !important; background: none !important; border: calc(5 * var(--pt)) solid transparent !important; border-image: url("../../../assets/skins/ios/sprites/button-text.png") 10 fill / calc(5 * var(--pt)) stretch !important; border-radius: 0 !important; box-shadow: none !important; display: flex; align-items: center; justify-content: center; font-family: var(--appfont, Arial, Helvetica, sans-serif); font-weight: 400; line-height: 1; white-space: nowrap; cursor: pointer; min-height: 0; min-width: 0; } /* (Button buttonWithText: in Arial, not bold: ShipClassMenu createTitleButtonIfNeeded:, the Fire's 181556) */
 html.skin-ios .ios-bmenu { position: absolute; left: 0; bottom: 0; overflow-x: hidden; overflow-y: auto; display: flex; flex-direction: column-reverse; align-items: flex-start; scrollbar-width: none; overscroll-behavior: contain; touch-action: pan-y; }
 html.skin-ios .ios-bmenu::-webkit-scrollbar { display: none; }
 html.skin-ios .ios-bmin { display: flex; flex-direction: column-reverse; align-items: center; flex: none; margin-bottom: auto; } /* (at the top of the column, under its button: ShipClassMenu setContentSize: 0x1000b46f8 centres the menu, whose fixPosition holds a short list to its top; the Fire's shot 13. An auto margin, so a full column still scrolls) */
@@ -331,6 +332,10 @@ html.skin-ios .ios-oil { white-space: pre; }
 /* the app's dialogs: Dip Into Savings, Auto Play, Armageddon, Scrap Ship Types */
 html.skin-ios .ios-bwrap { white-space: normal; }
 html.skin-ios .ios-bmi, html.skin-ios .ios-scitem { font-weight: 400 !important; }
+/* the app's own buttons are cocos2d sprites and labels: none takes the OS look's generic button rule (iOS 6, iOS 10, Android 4, Fire OS: bold or 14-15 pixel type, 30-32 pixels
+   high at least), whose five :not()s outweigh the classes here (9 Dec 2026: it had made End Turn after a turn 14 pixels on one line, Build's classes bold and the cross 32 pixels high) */
+html.skin-ios button:is(.ios-gx, .ios-end, .ios-scitem, .ios-bbtn, .ios-gtoggle, .ios-bitem, .ios-ritem, .ios-pact, .ios-ami, .ios-sla-b, .ios-bcheck, .ios-bcancel, .ios-smi, .ios-sati, .ios-pmore, .ios-pbb, .ios-oad, .ios-gic, .ios-fdx, .ios-evac, .ios-cc, .ios-btn, .ios-shade) { min-height: 0 !important; min-width: 0 !important; font-weight: 400 !important; text-shadow: none !important; }
+html.skin-ios button.ios-end { font-size: calc(18 * var(--kb, 1) * var(--pt)) !important; }
 html.skin-ios .ios-bmi { appearance: none; border: 0 !important; border-radius: 0 !important; background: none !important; padding: 0 !important; margin: 0; min-width: 0; min-height: 0; box-shadow: none !important; color: #fff !important; cursor: pointer; font-family: var(--appfont, Arial, Helvetica, sans-serif); line-height: 1.15; white-space: nowrap; }
 html.skin-ios .ios-barm { display: flex; align-items: center; justify-content: center; }
 html.skin-ios .ios-barm img { display: block; }
@@ -394,7 +399,7 @@ html.skin-ios .ios-cc.dn img:first-child { filter: brightness(.49); }
 html.skin-ios .ios-cc.hl > img + img { position: absolute; inset: 0; display: none; }
 html.skin-ios .ios-cc.hl.dn > img + img { display: block; }
 html.skin-ios .ios-cc.hl.dn img:first-child { filter: none; }
-html.skin-ios .ios-gtoggle { appearance: none; border: 0 !important; background: none !important; padding: 0 !important; color: #fff !important; cursor: pointer; white-space: nowrap; font-family: var(--appfont, Arial, Helvetica, sans-serif); }
+html.skin-ios .ios-gtoggle { appearance: none; border: 0 !important; background: none !important; padding: 0 !important; color: #fff !important; cursor: pointer; white-space: nowrap; font-family: var(--appfont, Arial, Helvetica, sans-serif); font-weight: 400; } /* (a CCMenuItemFont in Arial, not bold: iOS shot 012, the Fire's 181435; the OS looks make buttons bold) */
 html.skin-ios #titlescreen.ios-wel[hidden] { display: none; }
 
 /* +[BaseHoScene fromScene:forward:] 0x100007180: the next scene slides in over the old one, 0.5 s, ease-out rate 2 */

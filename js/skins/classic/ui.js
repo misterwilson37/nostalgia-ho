@@ -1261,7 +1261,8 @@ const FUEL_ALERT = 'Sorry, but that fleet doesn’t have enough fuel to reach th
 // userInterfaceIdiom == pad); a browser can't ask, so a screen whose short
 // side is 600 points or more counts as a tablet (every iPad has 768 or more,
 // every iPhone 430 or less: the remake's choice of line between them)
-const isTablet = () => Math.min(window.innerWidth, window.innerHeight) >= 600;
+// (the Android skin on a touch screen asks the app's own question: js/skins/android/ui.js HODEVICE)
+const isTablet = () => { const d = window.HODEVICE ? window.HODEVICE() : null; return d ? d.pad : Math.min(window.innerWidth, window.innerHeight) >= 600; };
 // The planets' scale (-[MapLayer setScale:] 0x10000e590): zoomed in past 1.0 (iPhone) or
 // 1.7 (iPad), or 0.1 past the smallest scale if that is larger, a planet is
 // drawn 2.0 (iPhone) or 3.0 (iPad) times its map size whatever the zoom;

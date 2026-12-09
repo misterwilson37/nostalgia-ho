@@ -61,6 +61,11 @@ Object.assign(rs, {
   screens: Object.assign({}, I.screens, { gameCenterButtons: false }),
   // the program's own version is 1.2.8, so its patch is 1.2.8.1
   patchVersion: '1.2.8.1',
+  // the unofficial 1.2.8.1 patch: iOS's (docs/fixes.md, "iOS"), and Android's own (docs/fixes.md, "Android")
+  fixes: I.fixes.concat([
+    { id: 'battleScale', title: 'Battle windows fit the screen (Android look)',
+      text: 'In the Android version the battle window is drawn at the scale of the game’s other windows, half as big again on a large tablet, so with many groups of ships it grows taller than the screen: its title, its close button and its round line go off the screen and only Back closes it. iOS 1.2.9, built after it, draws the window at its own size; the patch does the same.' },
+  ]),
 });
 E.registerRules('android', rs);
 })(this);

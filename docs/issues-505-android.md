@@ -1,7 +1,7 @@
 # 5.0.5 and Android 1.2.8: Jake's play-test issues (catalogue, 20 Nov 2026)
 
 A place to collect what Jake found playing the Mac 5.0.5 original (the full "cracked" copy, SheepShaver, Mac OS
-9.0.4) and the Android 1.2.8 original (a Fire tablet), 19 Nov 2026, with what his captures show. **7 Dec 2026: M1 settled (27 Nov), M3 works in the remake (27 Nov), M5 done (1 Dec); M2 answered by the code (Build opens on the design chosen last, FUN_10099420: `docs/status-505.md` unit 7); M4 not settled; A1, A2 and A5 open (`docs/status-ios.md`). The "Next" at the foot is from 20 Nov.** Each item says whether it is a bug in the original (so a candidate for the
+9.0.4) and the Android 1.2.8 original (a Fire tablet), 19 Nov 2026, with what his captures show. **7 Dec 2026: M1 settled (27 Nov), M3 works in the remake (27 Nov), M5 done (1 Dec); M2 answered by the code (Build opens on the design chosen last, FUN_10099420: `docs/status-505.md` unit 7); M4 not settled; A1, A2 and A5 open (`docs/status-ios.md`). 9 Dec: A2 explained and reproduced, patch `battleScale`. The "Next" at the foot is from 20 Nov.** Each item says whether it is a bug in the original (so a candidate for the
 patch, `rs.fixes`) or something for the remake's own screens (modern conveniences), and what is still a guess.
 
 The rulesets: 5.0.5 is `original` (`js/rules-original.js`, skin `classic`); Android is `android`
@@ -205,6 +205,10 @@ off the top/bottom (182310 shows four dead groups stacked down the right, no X),
 
 - Patch: cap the window at the screen and shrink or scroll the groups (iOS's own layout first: check what the
   iPhone build does with as many groups).
+- **9 Dec 2026, from the code:** iOS 1.2.9's `-[BattleStageLayer setup:]` ends with `setScale: 1.0`; Android 1.2.8's (0x232630) has none, so
+  the window keeps the dialogs' scale (1.5 on the Fire: 181843's window is the dialogs' width x 1.2 x 1.5) and its height, capped at 0.9 of the
+  screen before the scale, goes past it. The remake does the same with the android rules and skin; the patch (`battleScale`, `docs/fixes.md`)
+  draws it at its own size, as iOS 1.2.9 does.
 
 ### A4. Battle animation (asked)
 

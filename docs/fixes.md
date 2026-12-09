@@ -54,6 +54,7 @@ their entries are below so the list is complete, but their rulesets list no fixe
 | Mac 4.0.5 | 7 fixed (+ 3 the remake already plays fixed, + 1 with nothing in the remake to fix) | 4 | 6 |
 | 5.0.5 | 7 | 7 | 6 |
 | Palm | 2 (+ 5.0.5's 2) | 5 (+ 5.0.5's) | 2 (+ 5.0.5's) |
+| Android 1.2.8 | 1 (+ iOS 1.2.9's) | iOS 1.2.9's | iOS 1.2.9's |
 
 Palm's code is 5.0.5's recompiled, with the same slips; its own entries are counted, and
 5.0.5's apply to it as well. The Mac 2.0.1 and Mac 4.0.5 are other editions of 2.0 and
@@ -792,4 +793,19 @@ apply to it, at the iOS addresses in `docs/coverage-ios.md`.
    and other numbers that size "12,345K". Settled (October 2026): 5.0.5's `FUN_10055050`
    does the same, so it is 5.0.5's design, played as such in both rulesets (`rs.fmtNum`,
    `rs.fmtMoney`); 1.2 to 4.0.5 write "12,345K" too, the Palm every number in full.
+
+## Android 1.2.8 (patch 1.2.8.1)
+
+Android 1.2.8 is the iOS program recompiled (Apportable), so iOS 1.2.9's entries above
+apply to it (`I.fixes`, `js/rules-android.js`), and its patch is 1.2.8.1. Its own:
+
+### Obvious bug (fixed in 1.2.8.1)
+
+- **`battleScale`: battle windows taller than the screen (Jake's A2, 9 Dec 2026).**
+  iOS 1.2.9's `-[BattleStageLayer setup:]` draws the battle window at scale 1;
+  Android 1.2.8's (0x232630) has no `setScale:`, so the window keeps the scale of the
+  game's other windows (1.5 on a Fire tablet) and, with many groups, grows past the
+  screen: its title, cross and round line go off it and only Back closes it
+  (`docs/issues-505-android.md` A2). *Fix:* iOS 1.2.9's own, scale 1. It is a look,
+  so it acts in the android skin (the remake's skins draw the window their own way).
 

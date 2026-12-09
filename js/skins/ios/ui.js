@@ -275,8 +275,10 @@ function screenSize() {
   const vw = Math.max(1, window.innerWidth), vh = Math.max(1, window.innerHeight);
   // +[GraphicDefines setup]: the idiom picks the iPad's numbers or the iPhone's; a window has no idiom, so a
   // window whose short side is 600 CSS pixels or more is the iPad (the Android skin's approximation too)
-  const pad = Math.min(vw, vh) >= 600, portrait = vh > vw * 1.1;
-  const u0 = pad ? Math.max(0.6, Math.min(vh / 768, vw / 800)) : portrait ? vw / 360 : Math.min(vh / 320, vw / 480);
+  // (the Android skin, on a touch screen, asks the app's own question instead: js/skins/android/ui.js HODEVICE)
+  const dev = window.HODEVICE ? window.HODEVICE() : null;
+  const pad = dev ? dev.pad : Math.min(vw, vh) >= 600, portrait = vh > vw * 1.1;
+  const u0 = dev && dev.pad ? dev.u0 : pad ? Math.max(0.6, Math.min(vh / 768, vw / 800)) : portrait ? vw / 360 : Math.min(vh / 320, vw / 480);
   // The interface size (modern conveniences, remake option): the app lays its windows out in proportion to the screen in points (the sidebar 0.3 of its width, a row 0.08 of that, a dialog 0.8), so a bigger
   // window only made the whole interface bigger. The size is a true zoom: the layout keeps the screen in points the window makes at 100% (winW, winH: so every point size, and the shares of the screen, are
   // what they are at 100%) and the point itself is F of its size (u = u0 x F, --pt), so everything drawn in points (the pictures, the borders, the buttons, the type, the dialogs) is F of what it was together; the map keeps the window.
@@ -289,6 +291,7 @@ function screenSize() {
   const W = Math.max(220, Math.ceil(Math.fround(winW * (pad ? 0.3 : 0.45)))), row = Math.ceil(Math.fround(W * 0.08));
   Object.assign(SCREEN, { pad, u, u0, winW, winH, W, row, font: Math.floor(Math.fround(row * 0.7)), labelW: Math.ceil(Math.fround(W * 0.45)), gap: pad ? 8 : 4 });
   const de = document.documentElement, st = de.style;
+  st.setProperty('--kb', String(dev && dev.pad ? dev.kb : 1)); // (the Android app's kButtonsScale: js/skins/android/ui.js)
   st.setProperty('--u', u + 'px'); st.setProperty('--zf', String(F)); /* (--zf: the Interface size in effect, for what CSS draws in pixels rather than points) */ st.setProperty('--ww', String(winW)); st.setProperty('--wh', String(winH)); st.setProperty('--W', W); st.setProperty('--row', row);
   st.setProperty('--fs', String(SCREEN.font)); st.setProperty('--more', pad ? '24' : '18'); st.setProperty('--mfs', String(Math.floor(Math.fround(row * 3 / 6)) - 1)); st.setProperty('--labw', String(SCREEN.labelW)); { const g = barGeom(); st.setProperty('--bo', String(g.barOffset)); st.setProperty('--bw', String(g.mw)); } st.setProperty('--gap', String(SCREEN.gap));
   de.classList.toggle('ios-pad', pad); de.classList.toggle('ios-phone', !pad);
@@ -1526,8 +1529,9 @@ function pushScrim(scrim) { document.getElementById('app').append(scrim); }
 let buildFlow = null;
 function closeBuildFlow() { if (buildFlow) { for (const s of buildFlow.scrims.slice().reverse()) s.remove(); buildFlow = null; } }
 
-// -[BuildShipsDialog initDialog] 0x1000b3b58: the layer takes the whole screen (an iPhone) or 0.8 of the width by the height the most ships of one class need
-// at 100 points each (within 0.5 and 0.8 of the screen's); the mini close button; the star's PlanetNode at (120, height - 25) and its name 24 further (4 + 20) at
+// -[BuildShipsDialog initDialog] 0x1000b3b58: the layer takes the whole screen (an iPhone) or 0.9 of the width by the height the most ships of one class need
+// at 100 points each (within 0.5 and 0.9 of the screen's: DAT_1000cef58 is 0.9, read in the binary 9 Dec 2026; it had been taken as 0.8. The Fire's shot 181556:
+// the box 1146 of 1280 pixels wide); the mini close button; the star's PlanetNode at (120, height - 25) and its name 24 further (4 + 20) at
 // 16 points; a ShipClassMenu column for each class (six, seven with a Biological), (width - 8 a80) / columns wide and height - 50 high, in a node at (4 a80, 0)
 function openBuildFlow(sid) {
   const a = A(), G = a.G, p = a.me(), s = G.stars[sid];
@@ -1539,8 +1543,8 @@ function openBuildFlow(sid) {
   if (!SCREEN.pad) { W = Math.trunc(dlgW() / k); H = Math.trunc(dlgH() / k); }
   else {
     const counts = {}; let most = 0; for (const d of designsOf(p)) { counts[d.type] = (counts[d.type] || 0) + 1; most = Math.max(most, counts[d.type]); } // maxCountSingleType 0x1000b4098
-    const hh = Math.min(Math.max(most * 100 * k, dlgH() * 0.5), dlgH() * 0.8);
-    W = Math.trunc(dlgW() * 0.8 / k); H = Math.trunc(hh / k);
+    const hh = most * 100 * k < dlgH() * 0.5 ? dlgH() * 0.5 : Math.min(most * 100 * k, dlgH() * 0.9);
+    W = Math.trunc(dlgW() * 0.9 / k); H = Math.trunc(hh / k);
   }
   const L = dialogLayer(W, H, K, 'Build ships', closeBuildFlow);
   const flow = buildFlow = { scrims: [L.scrim], sid, dlg: L.dlg, W, H, cols: {}, shown: 0, single: null };
@@ -1667,7 +1671,7 @@ function turnWatch() {
 // 0x1e1e1e layer; it replaces the remake's New Game window in this skin, and the window's form stays the model (the screen sets its fields and Start submits it), so a ruleset's other options stay in it, reached by the
 // button under the left column (the remake's own: the app has none of them, and it opens them in the app's dialog).
 // Sizes: elementHeight E = (int)((H - 80 a90 - 3 a) / 19), largeElementHeight 1.6 E, spacing E; labels Arial E (Bad Guys and Difficulty 1.6 E), white. Menu: Back (Misc 140) and Start (144, the default), StarMenuItems of
-// Arial 24 scaled to 1.5 x 1.6 E high, 3 a apart, anchored (1, 0) at (W - 3 a, a). Slider widths: 125 (200 on an iPad) for the computers, IQ and galaxy shape, 100 (180) the player's home system, 100 (200) the bad guys', 60 (100) years.
+// Arial 24 scaled to 1.5 x 1.6 E high, 3 a apart, anchored (1, 0) at (W - 3 a, 3 a). Android 1.2.8 (0x20e4bc): the font is E and the items are not scaled. Slider widths: 125 (200 on an iPad) for the computers, IQ and galaxy shape, 100 (180) the player's home system, 100 (200) the bad guys', 60 (100) years.
 // Left: the galaxy cards (GalaxyPanel.png, 454 x 374 points, one for each of the seven shapes, anchor (0.5, 0) at (random 0-49, random 0-(a - 1)), turned by random 0-4.9 degrees (minus for the even ones), scaled to H / 2.6 high; the
 // pile's box 1.2 times the first card, anchored (0, 1) at (W / 4 - a, H)): the shape's word (Arial 36) 36 under the card's top, and the galaxy (MiniGalaxy, a square of the rest of the card's height less a, in the card's middle) on the one
 // in front; the shape slider (arrows, no word) anchored (0.5, 1) at (W / 4 + 2 a, H - the pile's height - 2 a). Right, from the top, each row E + spacing under the last: Density (Misc 152) at x = a + W / 2 and its slider (density_slider_small, scale a90)
@@ -1831,9 +1835,10 @@ function newGameIOS(f) {
   y -= step; wide(their, W, y);
   { add(put(home.el, 3 * a, y, 0, 0.5)); home.labelAt(home.raC + ((W * 0.5 - home.raC - 3 * a) * 0.5)); }
   // ---- the menu ----
-  const fsz = 24, k = (LH * 1.5) / 80;
+  // (Android 1.2.8's newGameOptions, 0x20e4bc: the StarMenuItem font is the elementHeight, f2uiz(E), and the two items are not scaled; Fire shot 181006 agrees)
+  const andr = document.documentElement.classList.contains('skin-android'), fsz = andr ? trunc(E) : 24, k = andr ? 1 : (LH * 1.5) / 80;
   const back = starItem(mt(140), false, fsz, () => { const x = win.querySelector('.close'); if (x) x.click(); }, k), start = starItem(mt(144), true, fsz, () => { if (f.requestSubmit) f.requestSubmit(); else f.dispatchEvent(new Event('submit', { cancelable: true })); }, k);
-  const menu = UIEl('div', 'ios-ngmenu'); menu.style.cssText = `display:flex;gap:${bpt(3 * a)};align-items:flex-end`; menu.append(back, start); add(put(menu, W - 3 * a, a, 1, 0));
+  const menu = UIEl('div', 'ios-ngmenu'); menu.style.cssText = `display:flex;gap:${bpt(3 * a)};align-items:flex-end`; menu.append(back, start); add(put(menu, W - 3 * a, 3 * a, 1, 0)); // (y 3 a: the iOS assembly 0x10001414c-0x100014168 and Android's 0x20e808-0x20e85c; it was a, misread from the decompile, until 9 Dec 2026)
   // ---- the remake's own options (the app has none of them): the window's form in the app's dialog ----
   const body = win.querySelector('.wbody');
   const ownBtn = textButton(tr("The remake's own options"), Math.min(W / 3 - 4 * a, 24 * a), 4 * a, gd.a38, () => openOwn());
@@ -3481,11 +3486,15 @@ function openBattleIOS(b, k) {
   // scale 1: -[BattleStageLayer setup:] widens the layer, then setScale: 1.0 (0x3f800000), undoing the dialogs' 0.8 of the screen (Jake's iOS shots 016-318: the window 744 points
   // wide, Arial 16; it was drawn x1.28 at 1024 x 768); smaller only where a window is smaller than the app's screens (the remake's)
   kk = Math.min(1, dlgW() / cw, dlgH() / ch);
+  // Android 1.2.8's -[BattleStageLayer setup:] 0x232630 has no setScale: (iOS 1.2.9, built after it, added setScale: 1.0), so the window keeps the dialogs' scale, 1.5 on
+  // Jake's Fire (shot 181843: the window 1.2 x the Dip window's width), and its height, capped at 0.9 of the screen before that scale, can run off the screen (issue A2,
+  // docs/issues-505-android.md); the patch (rs.fixes 'battleScale') draws it at iOS 1.2.9's scale. Only the Android skin with the Android rules: elsewhere there is no Android original to match.
+  { const G = a.G; if (document.documentElement.classList.contains('skin-android') && G && G.rules === 'android' && !HO.fixed(G, 'battleScale')) kk = dg.k; }
   const finishNow = () => { if (S.done) closeBattleIOS(); else { S.skip = true; } };
   const L = dialogLayer(cw, ch, kk, 'Battle', finishNow);
   const S = battleWin = { scrim: L.scrim, closed: false, skip: false, done: false, timer: 0 };
   const dlg = L.dlg;
-  if (SCREEN.pad && a.markInferred) a.markInferred(dlg, 'ios-ipad-battle'); // (the iPad's branch of BattleStageLayer was read, never seen running: the "i")
+  if (SCREEN.pad && a.markInferred && !document.documentElement.classList.contains('skin-android')) a.markInferred(dlg, 'ios-ipad-battle'); // (the iPad's branch of BattleStageLayer was read, never seen running on iOS: the "i"; Android's tablet branch is seen in Jake's Fire shots 181843-184122)
   const x = UIEl('button', 'ios-gx', { type: 'button', 'aria-label': 'Close' }, pic('button-x'));
   x.addEventListener('click', (e) => { e.stopPropagation(); finishNow(); });
   dlg.append(x);
