@@ -1,6 +1,6 @@
 # Briefs for other Claudes (October 2026)
 
-> **7 Dec 2026 audit:** the branch named below is merged into `main`, the live site; work from `main`. **Open:** 1 (Mac 2.0.1 and 3.0.1; DOS done), 2 (`docs/translations.md`, "Not audited for the rule yet"), 4 (optional), 6 (Android 5-6 look), 8 (Firefox and the contact sheets: `docs/real-play.md`, last line). **Done:** 3, 5, 7, 9. Current status: `docs/STATUS.md`.
+> **7 Dec 2026 audit:** the branch named below is merged into `main`, the live site; work from `main`. **Open:** 2 (`docs/translations.md`, "Not audited for the rule yet"), 4 (optional), 6 (Android 5-6 look), 8 (Firefox and the contact sheets: `docs/real-play.md`, last line). **Done:** 1 (all three skins, seen 9 Dec 2026), 3, 5, 7, 9. Current status: `docs/STATUS.md`.
 
 Self-contained jobs another Claude can take. Each comes back as a package (complete
 files plus a HANDOFF.md), like the translation chunks and the browser looks, so the
@@ -18,7 +18,7 @@ The rules for every job (Jake's):
 
 ---
 
-## 1. End Turn buttons in other languages (DOS 2.0, Mac 2.0.1, Mac 3.0.1)
+## 1. End Turn buttons in other languages (DOS 2.0, Mac 2.0.1, Mac 3.0.1) — DONE (history)
 
 **What:** these three skins show their English End Turn button in every language,
 because the button is a picture with the words drawn in, in the original's pixel
