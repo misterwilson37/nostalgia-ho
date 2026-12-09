@@ -116,8 +116,10 @@ code on 7 Dec unless it says otherwise.
 
 - **Fixed 7 Dec:** the mac4 and w95 skins' report pictures matched "ally" inside other words ("drastic-ally"), so those reports
   showed the alliance picture; they now match whole words, as the dos skin did (`docs/mac12-fill/HANDOFF.md`).
-- **Chat under 5.0.5's rules** shows 5.0.5's colour chat picture (`m9024`) in the dos, amiga, mac2 and mac2c skins
-  (`docs/mac12-fill/HANDOFF.md`). Not changed.
+- ~~**Chat under 5.0.5's rules** shows 5.0.5's colour chat picture (`m9024`) in the dos, amiga, mac2 and mac2c skins
+  (`docs/mac12-fill/HANDOFF.md`).~~ **Already fixed (found 9 Dec 2026):** since d534f14 (6 Dec) the dos skin's `messageLook`, which
+  the amiga, mac2, mac2c and mac12 skins share, gives a chat with a 5.0.5 picture 3.0.1's scroll instead (`i3161`, the mac3 or mac3c
+  set); checked 9 Dec in each skin: the picture returned and loaded.
 - ~~**The w95 skin's own Dreadnought** has a white strip down its right edge~~ (`docs/forward-fill/HANDOFF.md`). **Fixed 7 Dec:**
   the Dreadnought (7260) and the eye ship (2762) are 128-pixel bitmaps with 8 white columns, which 4.0.5 never shows: it draws
   them into a 120-pixel rectangle and BitBlts the smaller width (`FUN_00419e79`, `FUN_0041a72c`); the skin now does the same.
