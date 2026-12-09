@@ -21,8 +21,12 @@ The rules are done (`coverage-505.md`), the display audit is finished (`node too
 
 1. **Unit 13, the wrap-up**, started 9 Dec 2026. Run and passed: the digests (`node tools/test.js original --digest`, the same with
    `--hoedown`), human-play (`node tools/human-play.js original`: 10 turns, shadow 10/10 the same), `node tools/ui-lang-audit.js mac5`
-   (en, fr, tr, de, es: all ok), notes-check. Left: real-play with the mac5 skin at four sizes, and the screens put beside the captures
-   for Jake.
+   (en, fr, tr, de, es: all ok), notes-check. Re-run 9 Dec 2026, later: the digests (same with `--hoedown`), human-play and the
+   whole `ui-lang-audit` (78 runs ok). Also run 9 Dec: `node tools/real-play.js --skin=mac5 --rules=original` at all five sizes
+   (phone-p, phone-l, pad, desktop, 4k): 5 of 5 ok, fleet sent and arrived, 35 menu commands, 26 windows. Its warnings, not looked into:
+   the menu's "√" (`span.ck`, 9 units wide in `style.css`) is wider than its cell at pad, desktop and 4k (11 > 8, 28 > 20), where
+   the stand-in font's check mark is wider than Charcoal's would be; and on the two phone sizes a tap on the fleet's row in Plan route selects
+   no fleet (the same message as iOS, `docs/status-ios.md`). Left: the screens put beside the captures for Jake.
 2. **The units' "Left:" lines** (all small): Charcoal stands in as Chicago 12 (unit 1; Apple's font is not shipped); the colonies'
    colour mix sampled, not read from FUN_10089750 (read 9 Dec 2026, not built yet: a colony's colour is the palette's green, +0x12 of
    the table `_DAT_100ef770` points to (PEF data 0x23788): 0x1f21, 0xb793, 0x1431, times its Terraform share, plus the blue, +0x18:
