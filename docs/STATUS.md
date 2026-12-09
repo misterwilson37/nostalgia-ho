@@ -98,7 +98,7 @@ private repo, `originals/mac-2.0-manual/`) is now 2.0.1's Help the same way (7 D
   click or a tap: a Finder-style desktop (System 6, 7, 7.5, 8, 9), Aqua with a dock, Windows 95 with a taskbar, Windows 3.1's group window, Workbench, the Palm launcher, a
   phone home screen (iOS 6 and 10, Android 4, Fire OS), a browser page (the nine browser looks), and the DOS prompt for the DOS look. The DOS skin keeps its own, always on.
   Looked at in all 24 looks at 1280 x 800 and some at 844 x 390 (9 Dec); F10, any key and Escape checked. **Left:** it is built to the brief's table, not from captures of
-  anything (invented, no logos), so the looks are simple; Jake to look and say which to polish. `test.js --hoedown --digest` was not re-run (the screens change no play).
+  anything (invented, no logos), so the looks are simple; the icons are line glyphs drawn in `GL` (envelope, clock, folder, camera ...: generic, no files). Jake to look and say which to polish. `test.js --hoedown --digest` was not re-run (the screens change no play).
 - **Online:** publish the latest `firestore.rules` (Jake, in the Firebase console); hide each player's empire from the others' pages;
   notifications outside the tab (Cloud Functions); the skin on the shared Hall (needs `firestore.rules` changed); the iOS skin's Hall
   has no Edition list. Optional: sign-in from spacewardho.com. `docs/online.md`, `docs/roadmap.md` items 13-14.

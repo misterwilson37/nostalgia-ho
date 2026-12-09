@@ -642,3 +642,16 @@ html.fleetdrag #panel .planet > .btns, html.fleetdrag.fleetdrag-pad #panel .plan
 .bk-os-netscape .bk-url, .bk-os-netscapemac .bk-url, .bk-os-netscapemac75 .bk-url, .bk-os-communicator .bk-url, .bk-os-firefox1 .bk-url { border-radius: 0; border: 2px inset #fff; }
 .bk-os-safari1 .bk-tabs { display: none; } .bk-os-safari1 .bk-tools { background: linear-gradient(#e8e8e8, #b8b8b8); } .bk-os-safari1 .bk-url { border-radius: 10px; }
 .bk-browser .bk-sheet caption { display: none; }
+
+/* the glyphs (js/bosskey.js, GL): a line drawing in each tile */
+.bk-ic i, .bk-disk i, .bk-trash i, .bk-dock i, .bk-dockp i { display: flex; align-items: center; justify-content: center; color: #111; }
+.bk-ic i svg, .bk-disk i svg, .bk-trash i svg, .bk-dock i svg, .bk-dockp i svg { width: 76%; height: 76%; }
+.bk-ic i, .bk-disk i, .bk-trash i { width: 40px; height: 36px; }
+.bk-ic svg, .bk-disk svg, .bk-trash svg { stroke-width: 1.7; }
+.bk-os-macos8 .bk-ic i, .bk-os-macos9 .bk-ic i, .bk-os-macos8 .bk-disk i, .bk-os-macos9 .bk-disk i, .bk-os-macos8 .bk-trash i, .bk-os-macos9 .bk-trash i { background: transparent; border-color: transparent; color: #fff; }
+.bk-wb .bk-disk i { color: #fff; background: #f80; }
+.bk-win95 .bk-ic i { color: #000; }
+.bk-phone .bk-ic i, .bk-dockp i { color: #254a7c; }
+.bk-os-android4 .bk-ic i { color: #fff; } .bk-os-fireos .bk-ic i { color: #fff; }
+.bk-dock i { color: #26406b; }
+.bk-win31 .bk-ic i { color: #000080; }
