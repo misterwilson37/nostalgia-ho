@@ -445,6 +445,9 @@ const rs = Object.assign(base, {
   // CONFIRMED (docs/ios-findings.md, "Locking settings by rank"): the app reads none of the rank records' unlock fields, so
   // nothing in its New Game screen is locked; 5.0.5's table (rankLimits) left out. Android, built on this, the same.
   rankLimits: undefined, rankGrey: undefined,
+  // CONFIRMED: -[SimpleServer endTurn] 0x10008ff3c calls -[SimpleServer doFirstTurnSolidifications] in 2000, and it is empty
+  // (0x1000902bc; Android's, 0x1e801c, one return too): no past players are kept, as 5.0.5's FUN_10066000 keeps them.
+  pastPlayers: undefined,
 });
 // CONFIRMED (Star Names, 257, read by 0x10008eab0 / 0x10008eae4; dealt by the
 // galaxy set-up 0x10002a38c @0x10002b9d8-0x10002bcac): 5.0.5's 255 with

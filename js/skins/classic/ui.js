@@ -5034,7 +5034,7 @@ function keepName(kind, name, type) {
   G.opts.namesKept = G.opts.namesKept || {};
   HO.namesFileAdd(rs, G.opts.namesKept, kind, name, type);
 }
-// The past players (rs.pastPlayers, the Palm's Preferences +0x2fc / +0x310): kept in this browser for the version ("ho5.past.<rules>")
+// The past players (rs.pastPlayers, the Preferences' +0x2fc / +0x310 of the Palm and 5.0.5): kept in this browser for the version ("ho5.past.<rules>")
 // at End Turn in 2000, passed to later games (opts.pastPlayers), where the computers draw from them first
 const pastKey = (id) => 'ho5.past.' + id;
 function pastPlayersOf(id) { try { const v = JSON.parse(localStorage.getItem(pastKey(id)) || '{}'); return v && typeof v === 'object' && !Array.isArray(v) ? v : {}; } catch (e) { return {}; } }
@@ -5045,7 +5045,9 @@ function keepPastPlayers() {
   for (const p of G.players) {
     if (!p || !p.name) continue;
     const kind = p.female ? 'women' : 'men', own = kind === 'women' ? HO.DATA.femaleNames : HO.DATA.maleNames, L = (k[kind] = k[kind] || []);
-    if (!L.concat(own).some(n => up(n) === up(p.name))) L.push(p.name);
+    // (rs.pastPlayers.listed(name, list): a version's own test for a name in its list of names (5.0.5's Munger); else the Palm's, the whole name, letter case aside)
+    const PP = HO.rules(G).pastPlayers, listed = PP && PP.listed ? PP.listed(p.name, own) : own.some(n => up(n) === up(p.name));
+    if (!listed && !L.some(n => up(n) === up(p.name))) L.push(p.name);
   }
   try { localStorage.setItem(pastKey(id), JSON.stringify(k)); } catch (e) {}
 }

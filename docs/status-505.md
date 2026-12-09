@@ -60,6 +60,12 @@ The rules are done (`coverage-505.md`), the display audit is finished (`node too
    The mac5 skin: the lines #bbffff (it had #9ef0f0 and #b0f2f8, sampled from the scaled shot 034), over the bars and under a locked
    bar's words (it had them under the bars), at `FUN_100896a0`'s pixels (its budget box had spaced them evenly). Checked against the OS 9
    run to the pixel (spacing and colour); the mac5 left column sits one pixel right of that run's (its bars start at 71, the run's at 70).
+12. ~~**Past players' names**~~ **Done 9 Dec 2026** (was a "Remake's choice"): as the turn after 2000's arrives, `FUN_10066000` adds every
+   player's name (humans' and computers') to the Preferences' past players of that sex (+0x2fc men, +0x310 women) unless it is there
+   already (letter case aside) or Munger finds it in STR# 6280 / 6281 (anywhere, letter case counting: "Dan" is in the list); New Game's
+   computers draw from them first. `rs.pastPlayers.listed` (`js/rules-original.js`), the page's `keepPastPlayers`. iOS and Android keep
+   none: their `-[SimpleServer doFirstTurnSolidifications]` is empty (`pastPlayers: undefined`, `js/rules-ios.js`). Checked: "Zorblax"
+   kept and passed to the next game; "Dan" not; an iOS game kept nothing.
 
 ## Where it stood (26 Nov 2026; history: `mac5` has been built since, see the units)
 

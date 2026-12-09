@@ -365,8 +365,8 @@ const designName505 = (G, p, type) => shipName505(G, p, type, false);
 // - 1) in the list for that sex (FUN_10095ea0, FUN_10095d50: the
 // Preferences' names of past players of that sex first, then STR# 6280 men /
 // 6281 women, js/data.js; the remake keeps past players for the Palm rules,
-// rs.pastPlayers, and not yet for 5.0.5, whose adding routine is not
-// traced); both are drawn again while an earlier slot of the same sex has the
+// rs.pastPlayers: the Palm's and 5.0.5's, FUN_10066000; iOS and Android
+// keep none); both are drawn again while an earlier slot of the same sex has the
 // same name (FUN_10055760). The record goes to the server (0x190 bytes, the
 // names at +0x48, the sexes at +0x148), which puts computer k's name and sex
 // in the player records after the humans' (FUN_100b8770 @100b8948-100b89ac;
@@ -380,7 +380,7 @@ const RENAME_MEN = ['Peter', 'Joe', 'Timmer', 'Howard', 'Bob', 'Ed', 'Mark', 'Gu
 const RENAME_WOMEN = ['Christie', 'Suzy', 'Ann', 'Julia', 'Nancy', 'Xena', 'Athena', 'Heather', 'Caryl', 'Jennifer', 'Sabrina', 'Kathy', 'Claire', 'Kate', 'Jane', 'Alexis'];
 function computerIdentity505(G, k, nComp, humans) {
   if (k === 0) {
-    // (rs.pastPlayers, the Palm's: the past players kept in this browser, opts.pastPlayers, before the lists)
+    // (rs.pastPlayers, 5.0.5's and the Palm's: the past players kept in this browser, opts.pastPlayers, before the lists)
     const past = (E.rules(G).pastPlayers && G.opts && G.opts.pastPlayers) || {};
     const men = (past.men || []).concat(DATA.maleNames), women = (past.women || []).concat(DATA.femaleNames), slots = [];
     for (let i = 0; i < Math.max(8, nComp); i++) {
@@ -3034,6 +3034,12 @@ Object.defineProperties(E.RULESETS.original, Object.fromEntries(Object.entries({
   // last step only); surrenders, pact news, best buddies' maps in the passes
   economyForAll: true, processSurrenders: () => {}, processHandovers: () => {}, pactNews: () => {}, shareMaps: () => {},
   checkElimination: checkElimination505, arrivalSays: () => false, departs: departs505,
+  // CONFIRMED (FUN_10066000, from FUN_100659ec as the turn after 2000's arrives: the year less the years a turn, game +0x62, is 2000):
+  // every player, human or computer, with a name, not yet among the past players of that sex (the Preferences' +0x2fc men, +0x310
+  // women; FUN_10055760, letter case aside) and not found in STR# 6280 / 6281 (Munger over the resource: the name's letters anywhere
+  // in it, letter case counting, so "Dan" is found in "Daniel") is added to them (FUN_1007b5f0); New Game's computers draw from them
+  // first (computerIdentity505). The Palm's own test: rules-palm. The page keeps them (js/skins/classic/ui.js keepPastPlayers).
+  pastPlayers: { listed: (name, list) => list.some(n => String(n).includes(name)) },
   // the commands and the budget bars
   evacuateCommand: true, evacuate: evacuate505, evacuateToggle, dragShare: dragShare505, dipSet: dipSet505, dipMax: 30,
   // the bar charts (LHoBarControl): the budget and technology bars on the

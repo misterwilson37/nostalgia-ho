@@ -1246,3 +1246,6 @@ None of the rules.
   note had it) in the palette's +0x7e, RGB (0xbb80, 0xffff, 0xffff), read from the unpacked PEF data; (187, 255, 255) in the OS 9 run,
   across the bars. The classic skin's 28 % black and the mac5 skin's sampled colours and stacking corrected; the mac5 budget box's
   ticks now at `FUN_100896a0`'s pixels (`docs/status-505.md` item 11).
+- **9 Dec 2026, past players' names** (5.0.5): the adder is `FUN_10066000` (from `FUN_100659ec`, the year less game +0x62 = 2000),
+  over every player, Munger's substring test against STR# 6280 / 6281; built (`docs/status-505.md` item 12). iOS's and Android's
+  `doFirstTurnSolidifications`, called at the same point, are empty, so they keep none.
