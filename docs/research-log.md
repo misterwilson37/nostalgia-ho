@@ -1255,3 +1255,6 @@ None of the rules.
 - **9 Dec 2026, Android's battles line by line** (Android, iOS): every routine that decides a battle's outcome read instruction by
   instruction against iOS's, no difference in play (`docs/android-findings.md`, "Battles, line by line"). The iOS coverage table's
   descriptions of the battle routines were wrong and now carry Android's names (`docs/coverage-ios.md`).
+- **9 Dec 2026, iOS's battles line by line against 5.0.5** (iOS, Android, 5.0.5): the 20 battle routines read beside 5.0.5's real twins
+  (14 of the twins the coverage listed were wrong, found by who calls whom): the same in play, except that 5.0.5 lets a fleet's colonists
+  go below 0 when its Colony Ships are lost and iOS stops at 0 (`docs/ios-findings.md`, "Battles"; `docs/status-505.md` item 13).

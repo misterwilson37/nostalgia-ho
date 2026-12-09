@@ -153,9 +153,16 @@ Nothing else that changes play was found. In particular these were checked and a
   two passes when ships arrive late (fleet +0x75, stance bit 1), luck rand(−1, 1) with
   option 4, the generals' flag dropping the −1, a seed of rand % 5000 per battle record,
   the hit table at `0x1000d0f04` (3 ... 50 ... 96, the same 41 numbers), the reports
-  0x3f3, 0x40c-0x40e, 0x47f, 0x42f, 0x430. LIKELY for the inner loops (read for
-  structure and constants, not line by line). **9 Dec 2026:** several of the 5.0.5 twins these were
-  compared with were the wrong routines (`docs/coverage-ios.md`); open in `docs/status-ios.md`.
+  0x3f3, 0x40c-0x40e, 0x47f, 0x42f, 0x430. **CONFIRMED line by line (9 Dec 2026)**: all 20 battle
+  routines read beside 5.0.5's real twins (`docs/coverage-ios.md`; 14 of the twins listed before were
+  the wrong routines). The same in play except one: **ResolveVictorFleetsAtStar** (`0x100023158`,
+  5.0.5 `FUN_10081810`) takes 10 colonists from fleet +0x70 for each Colony Ship lost; iOS stops at 0,
+  5.0.5 does not (the remake stops at 0 for both, `js/rules-original.js` line 2512; what 5.0.5 then does
+  with a count below 0 is open in `docs/status-505.md`). Not in play: 5.0.5 beeps when a replay finds no
+  player (DoOneBattle); the groups' spacing in the window differs (96 and 24 against 92 and 32), and iOS
+  stores the taller side's height (CalculateGroups); GetNumDrawnShips' exponent was not compared (display).
+  The ship type's fields: 5.0.5 +4/+6/+8 speed/weapons/shields (`docs/issues-505-android.md`), iOS
+  +6/+8/+0xa (its "(%d/%d)" text reads +8 and +0xa).
 - **Interest, mining, refunds, ship costs, buying** (`0x10003cb84`, `0x10003d4e8`,
   `0x10003d524`, `0x100037124`, `0x1000375b0`): 5.0.5's, including the purchase
   counting a ship against the colony before the money check and the interest worked out

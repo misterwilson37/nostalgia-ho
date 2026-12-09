@@ -66,6 +66,11 @@ The rules are done (`coverage-505.md`), the display audit is finished (`node too
    computers draw from them first. `rs.pastPlayers.listed` (`js/rules-original.js`), the page's `keepPastPlayers`. iOS and Android keep
    none: their `-[SimpleServer doFirstTurnSolidifications]` is empty (`pastPlayers: undefined`, `js/rules-ios.js`). Checked: "Zorblax"
    kept and passed to the next game; "Dan" not; an iOS game kept nothing.
+13. **Colonists below 0 after a battle (found 9 Dec 2026, open).** `FUN_10081810` (the winners' fleets kept) takes 10 from fleet +0x70
+   (the colonists) for each Colony Ship lost, with no floor; iOS and Android stop at 0. The remake stops at 0 for 5.0.5 too
+   (`js/rules-original.js` line 2512), which is iOS's behaviour, not 5.0.5's. It matters when a fleet carries fewer than 10 colonists a
+   ship and loses Colony Ships. Left: read what 5.0.5 does with a count below 0 (where +0x70 is read, signed or not), then build it
+   unpatched and put the floor in the patch if it is a bug.
 
 ## Where it stood (26 Nov 2026; history: `mac5` has been built since, see the units)
 

@@ -2499,6 +2499,8 @@ function battleAt505(G, sid, pass) {
   // the ships: a side's survivors of each design stay with its fleets in the
   // fleet list's order (FUN_10081810), a lost Colony Ship taking its 10
   // colonists; a beaten side's fleets there are emptied (FUN_100816e0)
+  // (9 Dec 2026: the floor at 0 below is iOS's, 0x100023158; 5.0.5's FUN_10081810 has none.
+  // Open: docs/status-505.md item 13)
   for (const x of sides) {
     const keep = Object.assign({}, x.surv);
     for (const f of here) {
