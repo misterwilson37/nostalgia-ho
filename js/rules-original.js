@@ -840,11 +840,14 @@ function afterSetup(G) {
       }
     }
     const byType = (t) => p.designs.find(d => d.type === t);
+    startShips505 = true; // (the set-up's ships leave the interest alone: shipsAdded505)
+    try {
     if (p.startRank > 5) { const d = byType('colony'); const f = addShipsToStar(G, p.id, (second || home).id, d, 1); d.built++; d.free = true; f.colonists = 10; }
     if (p.startRank > 4) {
       const d = byType('scout');
       addShipsToStar(G, p.id, home.id, d, 1); addShipsToStar(G, p.id, (second || home).id, d, 1); d.built += 2;
     }
+    } finally { startShips505 = false; }
     // CONFIRMED (FUN_1006f640's last call, after the starting ships, FUN_1007ba90; iOS FUN_10002a38c the same, FUN_100033e84): the
     // design list is sorted as each turn sorts it, so a new game's types come Satellite, Colony Ship, Tanker, Fighter, Scout (Jake's
     // iOS shot 013); the remake sorted them only at the end of the first turn until 9 Dec 2026
@@ -2821,8 +2824,13 @@ function fleetFor505(G, pid, sid, d) {
 // moving with it, so this turn's interest falls as you buy (the computers'
 // purchases, FUN_100852d0, leave the interest alone). A new Biological fleet
 // starts with no fuel.
+// Only a purchase: FUN_1007e4a0 works the interest out and then calls the fleet maker, FUN_1007bcb0, which leaves +0x40 and +0x4c alone;
+// the set-up (FUN_1006f640) calls FUN_1007bcb0 itself for the starting ships after setting +0x4c to 0, so a Thriving or Abundant start
+// keeps no interest and its net is the set-up's income (iOS shot 005: Abundant, "$51,020", "(Int: $0)"; the remake had $5,000 until 9 Dec 2026).
+let startShips505 = false; // (afterSetup's starting ships: FUN_1007bcb0 alone)
 function shipsAdded505(G, f, d, n) {
   if (d.type === 'bio' && fleetCount(f) === n) f.fuel = 0;
+  if (startShips505) return;
   const p = G.players[f.owner];
   p.net505 = (p.net505 || 0) - (p.oInterest || 0);
   p.oInterest = interestOn(p, p.savings);
@@ -2847,11 +2855,15 @@ function addMasterPoints505(total, pts) {
 }
 // the budget panel: this turn's money (player +0x38) with the interest and
 // the colonies' losses (but those being evacuated) as pass 1 will take them
+// (net: what the bars share). The Income line is the stored net, +0x40, not a forecast: FUN_10098650 draws +0x40 (and the interest +0x4c),
+// as the Palm's FUN_00047f54 and iOS -[IncomeLayer updateData] 0x100009200 (+0x48, +0x54 there) do. It is the last turn's figure, kept up to
+// date as you buy ships (the interest) and evacuate; at the start the set-up's income (iOS shot 005, Abundant: $51,020 though the second
+// colony loses $7,500; shot 006 has 2010's $49,526). Until 9 Dec 2026 the remake showed this turn's money less the losses ($43,5xx there).
 function projected505(G, p) {
   let support = 0;
   for (const sid of colSlots505(G, p)) { const s = G.stars[sid]; if ((s.oInc || 0) < 0 && !s.abandon301) support += -s.oInc; }
   const I = p.oInterest || 0, M = p.tm || 0;
-  return { gross: M, income: M - support, interest: I, net: Math.max(0, M + I - support), dip: (p.dip > 0 && p.savings > 0) ? trunc(p.savings * p.dip / 100) : 0 };
+  return { gross: M, income: p.net505 || 0, interest: I, net: Math.max(0, M + I - support), dip: (p.dip > 0 && p.savings > 0) ? trunc(p.savings * p.dip / 100) : 0 };
 }
 // the start (FUN_1006f640): the colony list Savings 650, Technology 250, home
 // 100 per mille (Abundant: the second colony third and the home fourth, 50

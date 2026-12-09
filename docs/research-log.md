@@ -1221,3 +1221,7 @@ None of the rules.
   `resetPlayerStates`, the star 0xffff); `-[MapLayer onEnter]` only centres the map on the colony list's first star, the list the bars
   show in its own order (the Abundant second colony above home). Shot 005's selected Petro was a tap. The iOS and Android skins now do
   the same (`docs/status-ios.md`, "Open").
+- **9 Dec 2026, the Income line and the opening interest** (5.0.5, Palm, iOS, Android): the income view draws the stored net (+0x40; 5.0.5
+  `FUN_10098650`, Palm `FUN_00047f54`, iOS `-[IncomeLayer updateData]`), which the remake now shows in place of a forecast; and the set-up's
+  starting ships no longer work out the interest (`FUN_1006f640` → `FUN_1007bcb0`; only a purchase, `FUN_1007e4a0`, does). iOS shot 005's
+  Abundant "(Int: $0)" and $51,020 now match in kind (`docs/status-ios.md`).

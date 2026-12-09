@@ -65,7 +65,7 @@ screenshot beside the crop. Zoom on each part. `HOVIEW()` gives the map's number
 
 This file was written 29-30 Nov and lost in the 3 Dec history squash; it came back on 7 Dec (`docs/STATUS.md`). The display audit is
 finished (`node tools/display-audit.js ios`: 5,044 routines, 0 open, 0 gaps). 9 Dec 2026: Android's windows compared with the Fire shots and
-New Game's rows settled (both above), Scrap's order and the start star (below). Open: the items under "Open" below (the Fire's gear list and type among them). Not captured at all: any iPhone layout, the Hall of Fame, Master Points, Help. Jake's Android issues A1 (the panel drawn
+New Game's rows settled (both above), Scrap's order, the start star and the opening income (below). Open: the items under "Open" below (the Fire's gear list and type among them). Not captured at all: any iPhone layout, the Hall of Fame, Master Points, Help. Jake's Android issues A1 (the panel drawn
 over windows: the port's bug, not copied), A2 (battle windows taller than the screen) and A5 are in `docs/issues-505-android.md`.
 
 ## Open (found, not changed)
@@ -107,10 +107,15 @@ over windows: the port's bug, not copied), A2 (battle windows taller than the sc
   (`T.colonyList`, the `colSlots` of `js/rules-original.js`), select nothing as a game starts or loads (`T.openingSel`) and open on that
   list's first star (`fitView`, whose note had read the fallback as the first fleet's). Checked in the iOS skin, an Abundant game:
   bars Savings, Tech, the second colony, home; nothing selected.
-- **The opening Income and interest.** The app's Income line is the last turn's figure: shot 006 (2010) has $49,526 "(- $1,494)", from shot
-  005's $51,020; in 2000 it is what the set-up stored, before the second colony's cost, and the interest is $0. The remake's panel shows a forecast
-  ($43,577, interest $5,000). The figure comes from the shared engine and panel (`js/rules-original.js`, `js/skins/classic`): a question for
-  the 5.0.5 session first (does 5.0.5's own panel show the stored figure at the start too?).
+- ~~**The opening Income and interest.**~~ Settled 9 Dec 2026, for 5.0.5, the Palm, iOS and Android alike. The app's Income line is the last turn's
+  figure: shot 006 (2010) has $49,526 "(- $1,494)", from shot 005's $51,020; in 2000 it is what the set-up stored, before the second colony's cost,
+  and the interest is $0. 5.0.5's own income view answers the question put here: `FUN_10098650` draws the stored net (+0x40) and interest (+0x4c),
+  as the Palm's `FUN_00047f54` and iOS `-[IncomeLayer updateData]` 0x100009200 (+0x48, +0x54) do, never a forecast. Two fixes in
+  `js/rules-original.js`: `projected505`'s `income` is now the stored net (`p.net505`, which the rules already kept as 5.0.5 keeps +0x40), not this
+  turn's money less the losses; and the starting ships no longer work the interest out (only a purchase does: `FUN_1007e4a0` does it and then
+  calls the fleet maker `FUN_1007bcb0`; the set-up `FUN_1006f640` sets +0x4c to 0 and calls `FUN_1007bcb0` alone), so a Thriving or Abundant
+  start has no interest (it had $5,000 on Abundant). Checked in the iOS skin, Abundant: "Income: $51,095 (+ $0)", "(Int: $0)"; a turn later
+  $49,703 "(- $1,318)". The headless games' digests are unchanged (they start at Normal).
 - **real-play, iOS rules at phone-l:** one of 16 runs (29 Nov) failed send-fleet with the fleets dialog over the target star; the same case then passed
   6 of 6 runs, as `main` before these changes did. Intermittent, depending on the random galaxy.
 - **The star information over the sidebar (fixed 30 Nov):** it is the map's child and the map is under the containers (`MainGameScene init` adds the map

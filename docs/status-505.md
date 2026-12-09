@@ -32,6 +32,9 @@ The rules are done (`coverage-505.md`), the display audit is finished (`node too
    not settled in the code, and the remake never makes one.
 5. ~~**Points after an Auto Play win**~~ **Settled 7 Dec 2026:** 5.0.5 gives them however the last turn was played (the win check
    `FUN_1007acf0` and the award `FUN_100b24c0` look only at the demo); the remake had given none, a guess, and now gives them.
+6. ~~**The Income line and the opening interest**~~ **Fixed 9 Dec 2026** (found from the iOS side, `docs/status-ios.md`): the income view
+   (`FUN_10098650`) draws the stored net, +0x40, and the remake had shown a forecast; and the starting ships had worked the interest out,
+   which only a purchase does (`FUN_1007e4a0`; the set-up calls `FUN_1007bcb0` alone after setting +0x4c to 0). Both in `js/rules-original.js`.
 
 ## Where it stood (26 Nov 2026; history: `mac5` has been built since, see the units)
 
