@@ -84,9 +84,10 @@ private repo, `originals/mac-2.0-manual/`) is now 2.0.1's Help the same way (7 D
   menu shows, so there is no second list); End Turn is Shift+T in the skins with no menu keys too (Classic, Palm, iOS). Off while a text box has the focus or
   a window is open; a dimmed item does nothing; a held key once. Where the letters pick a star by its name (Mac 1.2F-2.0.1, DOS, Windows 3.1) Shift +
   a command's key runs the command and a Shifted letter that is no command still picks a star. The menu items' tooltips say "Shift+T does it too";
-  plain T, which was the remake's own and not in the original, no longer ends the turn (Jake, 9 Dec). The originals' own ⌘ / Ctrl keys work only where a skin already took them (the Mac 1.0-4.0.5 and DOS / Windows 3.1 skins, and only if the browser lets the key through: it keeps ⌘T, ⌘W, ⌘N, ⌘Q); not in Windows 95, Mac 5.0.5 or Classic. Checked 9 Dec in a headless browser (`node tools/shift-keys.js`): End Turn and a zoom key in every skin,
-  Amiga included. **Left:** ⌘† (End Turn & Switch Players) and 5.0.5's ⌘? have no letter or digit: not wired; the originals' Ctrl / ⌘ keys
-  themselves are not wired (only the Mac 1.2F-2.0.1 and DOS skins already took them where a browser lets them through); the plan's one-time
+  plain T, which was the remake's own and not in the original, no longer ends the turn (Jake, 9 Dec). **Ctrl + the key or ⌘ + the key** (either) does it too
+  in every skin whose menus show a key, wherever the browser lets the page have it; it keeps ⌘T, ⌘W, ⌘N and ⌘Q, so Shift is the one that always works (Jake, 9 Dec:
+  consistent). Classic, Palm and iOS show no keys: Shift+T only. Checked 9 Dec in a headless browser (`node tools/shift-keys.js`: End Turn and a zoom key in every
+  skin, Amiga included; Ctrl+T and ⌘T by hand in six). **Left:** ⌘† (End Turn & Switch Players) and 5.0.5's ⌘? have no letter or digit: not wired; the plan's one-time
   "use Shift+D" note was not built (a browser takes Ctrl+R, Ctrl+L and the like before a page can note anything, and a note on Ctrl+C would be wrong);
   the Edit menu's keys (Z X C V A) are not Shift keys (they belong to the text boxes).
 - **End Turn buttons in other languages:** done for DOS 2.0 (`d5000-de/fr/tr/es`); open for Mac 2.0.1 and 3.0.1

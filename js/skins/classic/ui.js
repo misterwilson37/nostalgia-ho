@@ -7567,7 +7567,7 @@ function nextFleet() {
 // or system takes. Every menu item that carries a key (its sixth member, which the menu draws at the right) is run by Shift + that key, read from what the
 // menu shows ("⌘T", "[Ctrl+T]", "Ctrl+M" in the Windows look), so the keys are the skin's own and no list is kept here. Not while the focus is in a
 // text box (there Shift+T is a capital T) or a window is open; a dimmed item or one the rules don't have does nothing; a key held down once.
-// Alt+ keys (Windows 95's Hide Information, Alt+I) give way to a Ctrl+ one on the same key (Zoom In, Ctrl+I).
+// Ctrl or ⌘ + the key does it too (9 Dec 2026). Alt+ keys (Windows 95's Hide Information, Alt+I) give way to a Ctrl+ one on the same key (Zoom In, Ctrl+I).
 // Keys with no letter or digit (the Macs' ⌘† and ⌘?) are not wired. The skins whose letters pick a star by its name (the Mac 1.2F-2.0.1 and DOS /
 // Windows 3.1 skins) let Shift + a key that runs a command run it, T.shiftItem(e) asks (HOAPI.shiftItem).
 let SHIFT_MENUS = [];
@@ -7583,7 +7583,8 @@ function shiftKeyOf(key) {
   return s.code.replace(/^(Key|Digit)/, '').replace('Equal', '=').replace('Minus', '-');
 }
 function shiftItem(e) {
-  if (!G || !e.shiftKey || e.ctrlKey || e.metaKey || e.altKey || e.repeat) return null;
+  // Shift + the key, or Ctrl / ⌘ + the key (where the browser lets the page have it: not ⌘T, ⌘W, ⌘N, ⌘Q in most); Ctrl or ⌘, whichever the player's fingers know
+  if (!G || e.altKey || e.repeat || !(e.shiftKey ? !e.ctrlKey && !e.metaKey : e.ctrlKey !== e.metaKey)) return null;
   const t = e.target; if (t && (t.isContentEditable || /^(INPUT|SELECT|TEXTAREA)$/.test(t.tagName))) return null;
   if (UI.modal || UI.screen || document.querySelector('.scrim, .ios-gscrim')) return null;
   let alt = null;
@@ -7597,7 +7598,7 @@ function shiftItem(e) {
     return fn;
   }
   // (a skin with no key on any menu item, Classic, Palm and iOS: Shift+T presses End Turn)
-  if (!alt && e.code === 'KeyT' && !SHIFT_MENUS.some(it => it[5] && shiftCode(T.keyName ? T.keyName(it[5]) : '⌘' + it[5]).code === 'KeyT')) return () => { const b = document.querySelector('#msg .clock'); if (b) b.click(); };
+  if (!alt && e.shiftKey && e.code === 'KeyT' && !SHIFT_MENUS.some(it => it[5] && shiftCode(T.keyName ? T.keyName(it[5]) : '⌘' + it[5]).code === 'KeyT')) return () => { const b = document.querySelector('#msg .clock'); if (b) b.click(); };
   return alt;
 }
 window.addEventListener('keydown', guard((e) => { // (the window, in the bubbling phase: after the skins' own handlers, which may have taken the key)
