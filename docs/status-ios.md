@@ -66,7 +66,7 @@ screenshot beside the crop. Zoom on each part. `HOVIEW()` gives the map's number
 This file was written 29-30 Nov and lost in the 3 Dec history squash; it came back on 7 Dec (`docs/STATUS.md`). The display audit is
 finished (`node tools/display-audit.js ios`: 5,044 routines, 0 open, 0 gaps). 9 Dec 2026: Android's windows compared with the Fire shots and
 New Game's rows settled (both above), Scrap's order, the start star and the opening income (below). Open: the items under "Open" below (the Fire's gear list and type among them). Not captured at all: any iPhone layout, the Hall of Fame, Master Points, Help. Jake's Android issues A1 (the panel drawn
-over windows: the port's bug, not copied), A2 (battle windows taller than the screen) and A5 are in `docs/issues-505-android.md`.
+over windows: the port's bug, not copied), A2 (battle windows taller than the screen) and A5 (settled 9 Dec: the reports list and the battle planet's line are the game as made) are in `docs/issues-505-android.md`.
 
 ## Open (found, not changed)
 

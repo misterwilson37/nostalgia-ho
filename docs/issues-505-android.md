@@ -1,7 +1,7 @@
 # 5.0.5 and Android 1.2.8: Jake's play-test issues (catalogue, 20 Nov 2026)
 
 A place to collect what Jake found playing the Mac 5.0.5 original (the full "cracked" copy, SheepShaver, Mac OS
-9.0.4) and the Android 1.2.8 original (a Fire tablet), 19 Nov 2026, with what his captures show. **7 Dec 2026: M1 settled (27 Nov), M3 works in the remake (27 Nov), M5 done (1 Dec); M2 answered by the code (Build opens on the design chosen last, FUN_10099420: `docs/status-505.md` unit 7); M4 not settled; A1, A2 and A5 open (`docs/status-ios.md`). 9 Dec: A2 explained and reproduced, patch `battleScale`. The "Next" at the foot is from 20 Nov.** Each item says whether it is a bug in the original (so a candidate for the
+9.0.4) and the Android 1.2.8 original (a Fire tablet), 19 Nov 2026, with what his captures show. **7 Dec 2026: M1 settled (27 Nov), M3 works in the remake (27 Nov), M5 done (1 Dec); M2 answered by the code (Build opens on the design chosen last, FUN_10099420: `docs/status-505.md` unit 7); M4 not settled; A1, A2 and A5 open (`docs/status-ios.md`). 9 Dec: A2 explained and reproduced, patch `battleScale`; A5 settled (the game as made). The "Next" at the foot is from 20 Nov.** Each item says whether it is a bug in the original (so a candidate for the
 patch, `rs.fixes`) or something for the remake's own screens (modern conveniences), and what is still a guess.
 
 The rulesets: 5.0.5 is `original` (`js/rules-original.js`, skin `classic`); Android is `android`
@@ -223,6 +223,12 @@ group 183610). Android's timing and drawing are in the iOS decompile (`CBattleSt
 
 - 181523: the message history slid out over the panel.
 - 182211, 182244: the planet line is just "10" / "90" (the people left), not "x/y".
+- **Settled 9 Dec 2026: both are the game as made, not faults.** 181523 is the reports list, which the news button (lit in the shot,
+  beside the dollar) opens in the sidebar's place; the remake's was compared with the Fire shots the same day (`docs/status-ios.md`,
+  "Android's windows"). The planet's line: `-[BattleShipNode update:player:myPlayer:]` 0x10009c3f0 writes Templates 10 ("%s killed",
+  the people at the start) when no one is left, the number alone while it is unchanged, and Templates 16 ("%s/%s") only after it has
+  fallen; the battle in 182211 and 182244 had not touched the planet yet. The remake writes the same (`words505.planet`,
+  `js/rules-original.js`).
 
 ## iOS 1.2.9 (the iPad app on Jake's Mac): the control (20 Nov)
 
