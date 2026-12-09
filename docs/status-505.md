@@ -66,11 +66,28 @@ The rules are done (`coverage-505.md`), the display audit is finished (`node too
    computers draw from them first. `rs.pastPlayers.listed` (`js/rules-original.js`), the page's `keepPastPlayers`. iOS and Android keep
    none: their `-[SimpleServer doFirstTurnSolidifications]` is empty (`pastPlayers: undefined`, `js/rules-ios.js`). Checked: "Zorblax"
    kept and passed to the next game; "Dan" not; an iOS game kept nothing.
-13. **Colonists below 0 after a battle (found 9 Dec 2026, open).** `FUN_10081810` (the winners' fleets kept) takes 10 from fleet +0x70
-   (the colonists) for each Colony Ship lost, with no floor; iOS and Android stop at 0. The remake stops at 0 for 5.0.5 too
-   (`js/rules-original.js` line 2512), which is iOS's behaviour, not 5.0.5's. It matters when a fleet carries fewer than 10 colonists a
-   ship and loses Colony Ships. Left: read what 5.0.5 does with a count below 0 (where +0x70 is read, signed or not), then build it
-   unpatched and put the floor in the patch if it is a bug.
+13. ~~**Colonists below 0 after a battle (found 9 Dec 2026).**~~ **Done 9 Dec 2026, unpatched as 5.0.5 and fixed in the patch
+   (`colonistFloor`).** `FUN_10081810` (the winners' fleets kept) does `*(ushort *)(fleet + 0x70) = colonists + lost * -10` for each
+   Colony Ship design that lost ships, with no test and no floor, so a fleet with fewer than 10 a ship aboard (one that has just landed
+   its colonists has 0) goes below 0. Every reader of fleet +0x70 in 5.0.5 then takes the 16 bits unsigned or tests them for 0:
+   colonize (`FUN_10077aa0` `lhz` at 0x10077fbc, any count but 0; `FUN_10078e80` stores it as the colony's people, so 0 - 10 founds a
+   colony of 65,526 units, about 65 million people), giving up a colony (`FUN_10079190`), the meteor top-up (`FUN_10077200`), Organize
+   Fleets (`FUN_100a8780`, `FUN_100a9820`, `FUN_100aa240`, `FUN_100aa730`: min(the colonists, 10 x the Colony Ships moved), added in 16
+   bits), the displays (`FUN_100c6a30`, `FUN_100aab90`, `FUN_10061af0` `lhz` at 0x1006267c), the sort (`FUN_100c6da0`), the computers
+   (`FUN_10085070`, `FUN_10091640`, == 0) and the player-out test (`FUN_1007abb0`, != 0). The Palm is the same: `FUN_00022f0c`
+   `sub.w d0,$70(a2)` at 0x00023032 (1.0.4), colonize reading it zero-extended (`moveq #0,d0; move.w $70(a2),d0` at 0x00055e3e). iOS
+   and Android stop at 0 (0x100023158). Built: `rs.colonists16` (5.0.5, inherited by the Palm; `false` in `js/rules-ios.js`), the
+   battle's `colonistsLeft` in `js/rules-original.js` and `colonistsWrap` in `js/engine.js` (`mergeFleets`). A garbage count turned into
+   a 65-million colony is an obvious bug, so the patch stops it at 0, as iOS does (`docs/fixes.md`, "5.0.5", 8). Tested (headless,
+   `/tmp` scripts, not kept): 20 empty Colony Ships against one fighter at a computer's home, unpatched 5.0.5: 2 lost, the count 65,516,
+   then a colony of 65.516 million there; the Palm the same (5 lost, 65,486); patched, iOS and Android: 0 and no colony. Organize Fleets
+   unpatched: 10 + min(65,516, 20) = 30, 65,530 + 10 = 4. `node tools/test.js` original, palm, ios, android, each with and without
+   `--patch`: all played to the end.
+14. **Dismantling Colony Ships and the colonists aboard (found 9 Dec 2026, open for iOS only).** 5.0.5's dismantling (`FUN_10074580`)
+   and the Palm's (`FUN_00051dd0`) never touch fleet +0x70, so a fleet that loses its Colony Ships to dismantling keeps its colonists
+   (and may colonize with them, and keeps its player in the game). The remake capped them at 10 a Colony Ship, a line carried over from
+   the earlier versions; now only iOS and Android keep that cap (`dismantle505`, `js/rules-original.js`). Left: read iOS's dismantling
+   (inlined in the turn `0x10002dca8`, with `0x100035654`) for the colonists, and build what it does.
 
 ## Where it stood (26 Nov 2026; history: `mac5` has been built since, see the units)
 

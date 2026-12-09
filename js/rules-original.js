@@ -1154,6 +1154,10 @@ function refuel(G) {
 // docs/palm-findings.md) through the ruleset flag turn505 (not enumerable, so
 // the rulesets built on this one with Object.assign don't take it)
 const is505 = (G) => !!E.rules(G).turn505;
+// the colonists left aboard after a battle: 5.0.5 and the Palm keep them in 16
+// bits with no floor (colonists16; docs/status-505.md item 13), iOS and the
+// patch (colonistFloor) stop at 0
+const colonistsLeft = (G, had, lost) => E.colonistsWrap(G) ? (had - lost) & 0xffff : Math.max(0, had - lost);
 
 // ---------- dismantling by marks (5.0.5 only here) ----------
 // CONFIRMED (FUN_10062c10, the Ships menu's "Dismantle Fleet"): the command
@@ -1243,7 +1247,9 @@ function dismantle505(G, p) {
       delete f.ships[k];
     }
     if (!kept) { const i = G.fleets.indexOf(f); if (i >= 0) G.fleets.splice(i, 1); }
-    else if (f.colonists) { let c = 0; for (const d of fleetDesigns(G, f)) if (d.type === 'colony') c += f.ships[d.id]; f.colonists = Math.min(f.colonists, c * 10); }
+    // (9 Dec 2026: 5.0.5's FUN_10074580 and the Palm's FUN_00051dd0 never touch the colonists (+0x70), so they stay aboard;
+    // the cap at 10 a Colony Ship below is the earlier versions', kept for iOS, whose inlined dismantling isn't read: item 14)
+    else if (f.colonists && !E.rules(G).colonists16) { let c = 0; for (const d of fleetDesigns(G, f)) if (d.type === 'colony') c += f.ships[d.id]; f.colonists = Math.min(f.colonists, c * 10); }
   }
   for (const d of p.designs) {
     if (!d.scrap301 || d.scrapped) continue;
@@ -2499,8 +2505,11 @@ function battleAt505(G, sid, pass) {
   // the ships: a side's survivors of each design stay with its fleets in the
   // fleet list's order (FUN_10081810), a lost Colony Ship taking its 10
   // colonists; a beaten side's fleets there are emptied (FUN_100816e0)
-  // (9 Dec 2026: the floor at 0 below is iOS's, 0x100023158; 5.0.5's FUN_10081810 has none.
-  // Open: docs/status-505.md item 13)
+  // CONFIRMED (9 Dec 2026, docs/status-505.md item 13): 5.0.5's FUN_10081810 takes 10 a lost Colony
+  // Ship from the fleet's colonists (+0x70, 16 bits) with no test and no floor, so a fleet with
+  // fewer aboard wraps (0 - 10 = 65,526); the Palm's FUN_00022f0c the same (sub.w @00023032). Every
+  // later reader takes it unsigned (colonize lhz @10077fbc, Palm move.w @00055e40): colonists16.
+  // iOS stops at 0 (0x100023158), as the patch does (colonistFloor).
   for (const x of sides) {
     const keep = Object.assign({}, x.surv);
     for (const f of here) {
@@ -2511,7 +2520,7 @@ function battleAt505(G, sid, pass) {
         const kept = Math.min(keep[k] || 0, f.ships[k]);
         keep[k] = (keep[k] || 0) - kept;
         const d = getDesign(G, f.owner, +k);
-        if (d && d.type === 'colony' && f.colonists) f.colonists = Math.max(0, f.colonists - (f.ships[k] - kept) * 10);
+        if (d && d.type === 'colony' && f.ships[k] > kept) f.colonists = colonistsLeft(G, f.colonists || 0, (f.ships[k] - kept) * 10);
         f.ships[k] = kept;
       }
     }
@@ -2978,6 +2987,8 @@ E.registerRules('original', {
       text: 'In the iOS and Android look the Fleets box beside a star is sized from the height of its list, but the list’s pictures and names are taller than that, so the last fleet shown was cut off at the bottom (“1 Col (2/2)” and its Fuel line) and had to be scrolled to be read. The patch sizes the box to the whole list, up to the app’s largest size, and only then does it scroll.' },
     { id: 'planetUnits', title: 'Satellite rings, fleet dots and round buttons sit by the planet (iOS and Android look)',
       text: 'In the iOS and Android look the rings of the satellites, the dots of the fleets and the round buttons are laid out in the app’s units, which suit a planet drawn 40 points across at the planets’ scale (about 120 pixels), but this page draws the planet at most 52 pixels across, so the rings were three and a half times as wide as the planet and the dots and buttons floated a hand’s width away from it. The patch lays them out in the planet’s own size.' },
+    { id: 'colonistFloor', title: 'A Colony Ship lost in battle can’t leave fewer than no colonists',
+      text: 'After a battle the game took 10 colonists from a fleet for each Colony Ship it lost, without looking at how many were aboard. A fleet that had just landed its colonists, or had fewer than 10 a ship, was left with a count below 0, which the game reads as about 65,000, so at the next star it founded a colony of some 65 million people. The patch stops the count at 0, as the iPhone and iPad version does.' },
     { id: 'hudOverNames', title: 'The iOS and Android look’s panels hide the star names under them',
       text: 'In the iOS and Android look the star information, the graphs and the Fleets dialog are translucent, so the names of the stars under them showed through, large. The patch cuts the names where a panel is.' },
   ].concat(E.TRANSLATIONS_FIX, E.IOS_FILLINGS_FIX),
@@ -2985,6 +2996,8 @@ E.registerRules('original', {
   yearsPerTurn: 10,
   galaxySizes: SIZES,
   colonyShipUsedUp: false,
+  // the fleet's colonists are 16 bits, read unsigned (docs/status-505.md item 13; engine.js colonistsWrap)
+  colonists16: true,
   battleEverywhere: true,
   maxDesigns: 24,
   // arrivalNotices off: CONFIRMED (FUN_100782a0) only allies hear of arrivals, in pass 2b

@@ -157,8 +157,8 @@ Nothing else that changes play was found. In particular these were checked and a
   routines read beside 5.0.5's real twins (`docs/coverage-ios.md`; 14 of the twins listed before were
   the wrong routines). The same in play except one: **ResolveVictorFleetsAtStar** (`0x100023158`,
   5.0.5 `FUN_10081810`) takes 10 colonists from fleet +0x70 for each Colony Ship lost; iOS stops at 0,
-  5.0.5 does not (the remake stops at 0 for both, `js/rules-original.js` line 2512; what 5.0.5 then does
-  with a count below 0 is open in `docs/status-505.md`). Not in play: 5.0.5 beeps when a replay finds no
+  5.0.5 does not (9 Dec 2026: the remake now plays 5.0.5's 16-bit wrap, read unsigned, and iOS's floor;
+  the 5.0.5 patch's `colonistFloor` is iOS's floor; `docs/status-505.md` item 13). Not in play: 5.0.5 beeps when a replay finds no
   player (DoOneBattle); the groups' spacing in the window differs (96 and 24 against 92 and 32), and iOS
   stores the taller side's height (CalculateGroups); GetNumDrawnShips' exponent was not compared (display).
   The ship type's fields: 5.0.5 +4/+6/+8 speed/weapons/shields (`docs/issues-505-android.md`), iOS

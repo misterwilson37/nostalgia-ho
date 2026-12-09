@@ -289,6 +289,7 @@ const rs = Object.assign(base, {
   version: '1.2.9', platform: 'iPhone and iPad', year: 2017,
   ai: 'original',           // the computers: 5.0.5's (0x1000239e0 = FUN_10081cc0, every step paired)
   turn505: true,            // the 5.0.5 turn (0x10002dca8 = FUN_10072a10)
+  colonists16: false,       // a battle stops the colonists at 0 (0x100023158; docs/status-505.md item 13)
   fixOptions, evacuateToggle, msgText, autoPlaySettings, gameCenter,
   // CONFIRMED (-[IncomeLayer init] 0x100008e00 puts the Income label at y 4, Savings one line up and Metal two lines up, cocos2d's y running
   // upwards, so the box reads Metal, Savings, Income from the top, as the app's own help picture help_money.png shows ("Metal: 33,310",
@@ -470,7 +471,7 @@ rs.patchVersion = '1.2.9.1';
 // the unofficial 1.2.9.1 patch (docs/fixes.md, "iOS"): 5.0.5's fixes, where
 // the iOS code is the same (interest 0x10003cb84 keeps the sign slip; the
 // computers are 5.0.5's code), and its own
-rs.fixes = O.fixes.filter(f => f.id !== 'iosFillings').concat([
+rs.fixes = O.fixes.filter(f => f.id !== 'iosFillings' && f.id !== 'colonistFloor').concat([
   { id: 'iosCharacters', title: 'The trademark sign and the bullet are shown',
     text: 'The game’s texts came from the Mac, where “™” and “•” are other bytes than on the iPhone, so the tech names showed “PowerPCª” and “Speedy Gonzalezª” and the curse read “#!$@*$&@¥ª!”. The patch shows “™” and “•”.' },
   { id: 'iosFillings', title: 'Four French and Turkish reports put a word where a number goes',

@@ -52,7 +52,7 @@ their entries are below so the list is complete, but their rulesets list no fixe
 | Mac 3.0.1 | 6 | 6 | 3 |
 | 4.0.5 | 11 fixed (+ 3 the remake already plays fixed, + 3 with nothing in the remake to fix) | 4 | 6 |
 | Mac 4.0.5 | 7 fixed (+ 3 the remake already plays fixed, + 1 with nothing in the remake to fix) | 4 | 6 |
-| 5.0.5 | 7 | 7 | 6 |
+| 5.0.5 | 8 | 7 | 6 |
 | Palm | 2 (+ 5.0.5's 2) | 5 (+ 5.0.5's) | 2 (+ 5.0.5's) |
 | Android 1.2.8 | 1 (+ iOS 1.2.9's) | iOS 1.2.9's | iOS 1.2.9's |
 
@@ -634,6 +634,11 @@ running out). **Obvious, with nothing in the remake to fix**: the cheating mark
    `tools/skins/dot_shapes.py`; `drawDotsApp` in `js/skins/classic/ui.js`. What the shapes leave out is the pictures'
    dithering (the old set's speckle) and the Dreadnought's notched edge. With any ruleset other than iOS and Android
    it is always on. The "..." of more fleets is three squares, as its picture is, drawn crisp.
+8. **`colonistFloor`: a Colony Ship lost in battle takes 10 colonists from its fleet whatever is aboard (9 Dec 2026).**
+   `FUN_10081810` subtracts 10 for each Colony Ship lost from the fleet's colonists (+0x70, 16 bits) with no floor, and every
+   later reader takes the 16 bits unsigned, so a fleet that had just landed its colonists, or had fewer than 10 a ship, holds
+   about 65,000 and founds a colony of some 65 million people at its next star (`docs/status-505.md` item 13). *Fix:* the count
+   stops at 0, as iOS 1.2.9 does (0x100023158; `colonistsLeft` in `js/rules-original.js`, `colonistsWrap` in `js/engine.js`).
 
 ### Quirk or design (left as released)
 
@@ -697,7 +702,8 @@ The Palm program's own version is 1.0.4, so its patch is 1.0.4.1 (`rs.patchVersi
 
 - **5.0.5's two, where the Palm code is the same:** `globalWarming` (DeductInterest
   `FUN_00050ed4`, the same test) and `scrapRange` (the computers are 5.0.5's code,
-  `js/ai-original.js`).
+  `js/ai-original.js`). And (9 Dec 2026) `colonistFloor`: `FUN_00022f0c` takes the lost
+  Colony Ships' colonists with `sub.w` at 0x00023032, no floor, as 5.0.5.
 - **`palmPictures`: missing ship pictures.** A ship is drawn from an engine
   (6200 + (R + V − 8) ÷ 5, up to 5), a hull and a nose (6100 + (W − 1) ÷ 5, up to 5), but
   6205 and 6105 aren't in the program, so the fastest engines and strongest noses aren't
@@ -752,6 +758,8 @@ apply to it, at the iOS addresses in `docs/coverage-ios.md`.
 - **5.0.5's two, where the iOS code is the same:** `globalWarming` (the interest,
   `0x10003cb84`, inlined in the turn `0x10002dca8` with the same test) and `scrapRange`
   (the computers' step 7, `0x10002557c` = `FUN_100870a0`, paired with no difference).
+  Not 5.0.5's `colonistFloor`: iOS already stops the colonists at 0 after a battle
+  (0x100023158), so its rules have the floor unpatched.
 - **`iosCharacters`: the Mac's characters read as Latin-1.** The string lists were
   carried over from the Mac resources byte for byte and read on the iPhone as another
   encoding, so MacRoman "™" (0xAA) shows as "ª" and "•" (0xA5) as "¥": the Speed tech

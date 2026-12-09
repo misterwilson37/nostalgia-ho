@@ -1000,10 +1000,18 @@ function unqueueShip(G, pid, sid, i) {
   if (--s.queue[i].n <= 0) s.queue.splice(i, 1);
   if (i === 0) { if (rules(G).yardRefund) rules(G).yardRefund(G, G.players[pid], s); else s.yard = 0; }
 }
+// colonistsWrap(G): the ruleset keeps a fleet's colonists in 16 bits, read
+// unsigned (5.0.5 and the Palm, rs.colonists16), and the patch's
+// colonistFloor is off: then a battle can leave a count that wrapped below 0
+// (docs/status-505.md item 13)
+function colonistsWrap(G) { return !!rules(G).colonists16 && !fixed(G, 'colonistFloor'); }
+function colonyShips(G, x) { return fleetDesigns(G, x).filter(d => d.type === 'colony').reduce((n, d) => n + x.ships[d.id], 0); }
 function mergeFleets(G, a, b) { // b into a
   const orders = { a: { dest: a.dest, path: a.path, routeTo: a.routeTo }, b: { dest: b.dest, path: b.path, routeTo: b.routeTo }, fuel: { a: a.fuel, b: b.fuel } };
+  // 5.0.5's drop (FUN_100a8780 / FUN_100a9820) moves min(the colonists, 10 x the Colony Ships moved), added in 16 bits
+  const wrap = colonistsWrap(G), bCol = wrap && b.colonists ? Math.min(b.colonists, colonyShips(G, b) * 10) : b.colonists;
   for (const k in b.ships) a.ships[k] = (a.ships[k] || 0) + b.ships[k];
-  if (b.colonists) a.colonists = (a.colonists || 0) + b.colonists;
+  if (bCol) a.colonists = wrap ? ((a.colonists || 0) + bCol) & 0xffff : (a.colonists || 0) + bCol;
   a.fuel = Math.min(a.fuel, b.fuel);
   a.dest = null;
   G.fleets.splice(G.fleets.indexOf(b), 1);
@@ -1017,8 +1025,7 @@ function splitFleet(G, f, take) { // take: {did:count}
   }
   nf.fuel = f.fuel; nf.name = f.name;
   if (f.colonists) { // colonists go with the colony ships
-    const cs = (x) => fleetDesigns(G, x).filter(d => d.type === 'colony').reduce((a, d) => a + x.ships[d.id], 0);
-    const moved = Math.min(f.colonists, cs(nf) * 10); nf.colonists = moved; f.colonists -= moved;
+    const moved = Math.min(f.colonists, colonyShips(G, nf) * 10); nf.colonists = moved; f.colonists -= moved;
   }
   if (fleetCount(nf) === 0) { G.fleets.splice(G.fleets.indexOf(nf), 1); return null; }
   if (fleetCount(f) === 0) G.fleets.splice(G.fleets.indexOf(f), 1);
@@ -2180,7 +2187,7 @@ const API = {
   DATA, SHIP_TYPES, TYPES: SHIP_TYPES, TECHS,
   BAR_SCALES, barScale, battleGroups, makeBattlePanel,
   registerRules, registerAI, rules, rulesById, rulesIn, aiOf, LANGUAGES, languages, ownLanguage, languageName, languageChoices,
- ownRules, gameName, ownName, setLanguage, frPatchText, dePatchText, windowWords, say, saysIn, trSuffixes, feature, RULESETS, fixes, fixed, TRANSLATIONS_FIX, IOS_FILLINGS_FIX, hoedown, hoedownAll, setHoedown, setHoedownAll, say0, celsiusOf, panelFormat, panelTemp, panelTempT, panelC, gravText, gravRatio, gravToken, tempToken, tokenTenths, exploreNums, reportTemp, unitPref, c12Text, tempStatic, patchVersion,
+ ownRules, gameName, ownName, setLanguage, colonistsWrap, frPatchText, dePatchText, windowWords, say, saysIn, trSuffixes, feature, RULESETS, fixes, fixed, TRANSLATIONS_FIX, IOS_FILLINGS_FIX, hoedown, hoedownAll, setHoedown, setHoedownAll, say0, celsiusOf, panelFormat, panelTemp, panelTempT, panelC, gravText, gravRatio, gravToken, tempToken, tokenTenths, exploreNums, reportTemp, unitPref, c12Text, tempStatic, patchVersion,
   // [id, name] for the New Game window: the original games' rules by year of
   // release, then version ("2.0 (DOS and Windows 3.1, 1993)"); rulesets that
   // aren't an original game's (the remake's own) come last, by their label

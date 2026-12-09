@@ -1258,3 +1258,8 @@ None of the rules.
 - **9 Dec 2026, iOS's battles line by line against 5.0.5** (iOS, Android, 5.0.5): the 20 battle routines read beside 5.0.5's real twins
   (14 of the twins the coverage listed were wrong, found by who calls whom): the same in play, except that 5.0.5 lets a fleet's colonists
   go below 0 when its Colony Ships are lost and iOS stops at 0 (`docs/ios-findings.md`, "Battles"; `docs/status-505.md` item 13).
+- **9 Dec 2026, colonists below 0 after a battle** (5.0.5, Palm; iOS and Android unchanged): 5.0.5's `FUN_10081810` and the
+  Palm's `FUN_00022f0c` take 10 a lost Colony Ship from the fleet's 16-bit colonists with no floor, and every reader takes them
+  unsigned, so an empty colony fleet that loses ships founds a colony of about 65 million people. Built unpatched (`colonists16`),
+  fixed in the patch (`colonistFloor`, iOS's floor). Found on the way: 5.0.5's and the Palm's dismantling leave the colonists
+  aboard, which the remake now does for them; iOS's is unread (`docs/status-505.md` items 13 and 14).

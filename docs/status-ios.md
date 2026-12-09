@@ -70,8 +70,10 @@ over windows: the port's bug, kept as released 9 Dec, patch `windowsOnTop`), A2 
 
 ## Open (found, not changed)
 
+- **What iOS's dismantling does with the colonists aboard (found 9 Dec 2026, open).** 5.0.5 and the Palm leave them aboard when Colony
+  Ships are dismantled; the remake's iOS and Android rules still cap them at 10 a Colony Ship, unread (`docs/status-505.md` item 14).
 - ~~**iOS's battles against 5.0.5's real twins (found 9 Dec 2026).**~~ **Done 9 Dec 2026:** all 20 read line by line against the right
-  twins, the same in play but for the colonists below 0 (`docs/ios-findings.md`, "Battles"; now a 5.0.5 question, `docs/status-505.md` item 13). `docs/coverage-ios.md`'s 5.0.5 twins for the battle routines were checked
+  twins, the same in play but for the colonists below 0 (`docs/ios-findings.md`, "Battles"; settled for 5.0.5 9 Dec, `docs/status-505.md` item 13: iOS keeps its floor). `docs/coverage-ios.md`'s 5.0.5 twins for the battle routines were checked
   by who calls whom: six were wrong (now corrected, marked "to compare again") and seven, the helpers of MakeResultMessages, are "twin unsure".
   So `docs/ios-findings.md`'s "Battles" line (the same as 5.0.5, LIKELY) rests on comparisons partly made against the wrong routines. Left: pair
   the seven helpers by reading them, then compare the thirteen with iOS's. (Android against iOS is done line by line: `docs/android-findings.md`.)
