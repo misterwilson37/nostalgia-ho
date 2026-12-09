@@ -3041,7 +3041,7 @@ Object.defineProperties(E.RULESETS.original, Object.fromEntries(Object.entries({
   // a share's pixel; FUN_1008a7a0, the mouse's pixel through the table; the
   // grid at 100, 200 ... 1,000 per mille on it, FUN_1008aff0); the locked
   // bars (barLocked505) and the battle window's ship panel (battlePanel505)
-  barScale: { budget: 'log', tech: 'log' }, barGrid: { n: 10, tick: 3, line: true } /* FUN_1008aff0: ten lines through the bars, a black tick 3 pixels long at the top (the Palm's own: rules-palm) */, barLocked: barLocked505, battlePanel: battlePanel505, battlePanelIn: battlePanel505In, battlePanelWords: words505,
+  barScale: { budget: 'log', tech: 'log' }, barGrid: { n: 10, tick: 3, line: true, color: '#bbffff', tech: true } /* FUN_1008aff0: ten lines through both kinds of bar (budget and technology), a black tick 3 pixels long at the top, then the line in pen mode 0x24 (transparent: the fore colour, solid) in RGB (0xbb80, 0xffff, 0xffff), the palette's entry at +0x7e (PEF data 0x23788 + 0x7e); (187, 255, 255) on white, on the bars and on the technology box's blue in an OS 9 run (private audit/mac-5.0.5/claude-check/mac505-os9-03-main.png). The op colour (+0x1e) set with it doesn't count in that mode. (The Palm's own: rules-palm) */, barLocked: barLocked505, battlePanel: battlePanel505, battlePanelIn: battlePanel505In, battlePanelWords: words505,
   fleetFor: fleetFor505, shipsAdded: shipsAdded505, yardRoom: yardRoom505, buildFailed: buildFailed505, addMasterPoints: addMasterPoints505,
   bars: bars505, setBars: setBars505, slots301: slots505, colSlots: colSlots505, keyPm, setKeyPm, giveBarPercent: giveBar505, share505,
   terraLeft: (G, p, s) => bars505(s)[0] !== -1,

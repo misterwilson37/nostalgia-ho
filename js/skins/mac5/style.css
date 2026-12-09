@@ -89,11 +89,11 @@ html.m5win .m5budget .m5row.evac .fill { display: none; }
 html.m5win .m5budget .m5row.evac .track::after { content: attr(data-evac); position: absolute; left: calc(3 * var(--u)); top: calc(-2 * var(--u)); color: #999;
   font: calc(9 * var(--u)) / calc(11 * var(--u)) "M5 Geneva 9", Geneva, "Lucida Grande", Verdana, sans-serif; white-space: nowrap; }
 html.m5win .m5sep { position: absolute; left: calc(63 * var(--u)); width: calc(200 * var(--u)); height: var(--u); background: #000; }
-/* the ticks: a 3-pixel black mark at the top, then the light line down (pen mode addOver: the light cyan of shot 034) */
+/* the ticks: a 3-pixel black mark at the top, then the light line down (FUN_1008aff0: pen mode 0x24, transparent, so the fore colour solid: the palette's (0xbb80, 0xffff, 0xffff), #bbffff in an OS 9 run; shot 034's lighter blend is its scaling) */
 html.m5win .m5ticks { position: absolute; top: 0; pointer-events: none; border-left: var(--u) solid #000; margin-left: calc(-1 * var(--u)); }
-html.m5win .m5ticks i { position: absolute; top: 0; bottom: 0; width: var(--u); background: linear-gradient(#000 0 calc(3 * var(--u)), #9ef0f0 calc(3 * var(--u))); }
+html.m5win .m5ticks i { position: absolute; top: 0; bottom: 0; width: var(--u); background: linear-gradient(#000 0 calc(3 * var(--u)), #bbffff calc(3 * var(--u))); }
 html.m5win .m5tech .m5ticks { border-left-color: #000; }
-html.m5win .m5tech .m5ticks i { background: linear-gradient(#000 0 calc(3 * var(--u)), #b0f2f8 calc(3 * var(--u))); }
+html.m5win .m5tech .m5ticks i { background: linear-gradient(#000 0 calc(3 * var(--u)), #bbffff calc(3 * var(--u))); }
 html.m5win .m5resz { flex: none; height: calc(3 * var(--u)); background: #000; border-top: var(--u) solid #d8d8d8; cursor: ns-resize; }
 /* LHoPlayerListView */
 html.m5win .m5players { flex: none; height: calc(131 * var(--u)); overflow-y: auto; overflow-x: hidden; background: #fff; border-bottom: var(--u) solid #000; }
@@ -115,9 +115,11 @@ html.m5win .m5gbtns .m5bevel { min-width: 0 !important; margin: 0; }
 html.m5win .m5row .track .grid { display: none !important; }
 html.m5win #mapwrap { min-width: 0; overflow: hidden; }
 html.m5win .m5gbtns .m5bevel { padding: 0 !important; width: calc(18 * var(--u)) !important; }
-/* (the ticks under the bars: shot 034 shows the light lines on white and on the backdrop, never across a bar) */
-html.m5win .m5ticks { z-index: 0; }
+/* (the ticks over the bars and under a locked bar's words: FUN_1008aff0 paints the bars, then the grid, then the words; the lines cross
+   the bars in shot 034 and in the OS 9 run, 9 Dec 2026, which had been read as "never across a bar") */
+html.m5win .m5ticks { z-index: 2; }
 html.m5win .m5row { z-index: 1; }
+html.m5win .m5row.evac { z-index: 3; }
 /* the lists' scroll bars, always there (PBAR's 'Bscr', the players' scrolling view): Platinum's grey track */
 html.m5win .m5budget, html.m5win .m5players { overflow-y: scroll; scrollbar-color: #bcbcbc #eeeeee; }
 html.m5win .m5budget::-webkit-scrollbar, html.m5win .m5players::-webkit-scrollbar { width: calc(16 * var(--u)); background: #eee; border-left: var(--u) solid #000; }

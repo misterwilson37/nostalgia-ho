@@ -1242,3 +1242,7 @@ None of the rules.
   `-[EndGameLayer updateMasterPoints]`). The page notes your points when it starts a game (`G.joinPoints`) and `addMasterPoints505`
   caps from them (`mpCap505`). The join adds +0x2bc, points a network server's list gives your name (`FUN_10051180`); the remake has
   no such server. An online game, or one saved before today, still caps from the points at the win (`docs/status-505.md` item 10).
+- **9 Dec 2026, the bars' grid colour** (5.0.5): `FUN_1008aff0`'s line is pen mode 0x24 (transparent, not "addOver" as the mac5 skin's
+  note had it) in the palette's +0x7e, RGB (0xbb80, 0xffff, 0xffff), read from the unpacked PEF data; (187, 255, 255) in the OS 9 run,
+  across the bars. The classic skin's 28 % black and the mac5 skin's sampled colours and stacking corrected; the mac5 budget box's
+  ticks now at `FUN_100896a0`'s pixels (`docs/status-505.md` item 11).

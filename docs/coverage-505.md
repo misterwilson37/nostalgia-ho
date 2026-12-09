@@ -464,7 +464,7 @@ Read for Joe Williams' notes (the bars' scale, the locked bars, the ships in bat
 | `FUN_100896a0` | a share's pixel on the table | `BAR_SCALES.log.toX` |
 | `FUN_1008a7a0` | the click: the mouse's pixel through the table; a locked bar beeps, Savings while dipping opens Dip Into Savings | ui.js `bar`, `rs.barLocked` |
 | `FUN_1008a030`, `FUN_1008a120`, `FUN_1008a370`, `FUN_10089750` | which bars are locked, their words, their colours | `barLocked505` |
-| `FUN_1008aff0` | the drawing: the bars on the table, the grid at 100 ... 1,000, a locked bar flat with its words | ui.js `bar` (no grid) |
+| `FUN_1008aff0` | the drawing: the bars on the table, the grid at 100 ... 1,000, a locked bar flat with its words | ui.js `bar` (the grid: `rs.barGrid`, #bbffff; mac5's `ticks`) |
 | `FUN_1007f560`, `FUN_1007f7f0`, `FUN_1007f9f0` | the battle's groups: order, stance, column | engine `battleGroups`, `makeBattlePanel` |
 | `FUN_1007fc20` | a group's pile: trunc(0.5 + n^0.68), 1 to 30 | `battlePanel505` |
 | `FUN_100ac8c0`, `FUN_100aceb0`, `FUN_1007c250` | a group drawn: the pile, the face and name, the luck, the words | `battlePanel505`, ui.js `openBattlePanel` |

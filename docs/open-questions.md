@@ -177,7 +177,6 @@ Where a browser can't do what the original did, or the remake had to pick.
 - The turn time limit (a network game's setting in 5.0.5) is offered when several people
   take turns, with "None" as the remake's own first choice; its countdown is written on
   the End Turn button.
-- The bars' grid colour: a table we haven't read, so a 28 % black.
 - **French and Turkish (the remake's)**: iOS's official translations wherever the English
   is 5.0.5's (nearly everywhere); the remake's lines for what 5.0.5 says differently (the
   mouse's hints, the fuel alert) and for the lines iOS got wrong. **German (the

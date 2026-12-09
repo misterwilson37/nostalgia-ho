@@ -1508,8 +1508,12 @@ code does it. "Before" is the remake's earlier reading.
 After the bars (each painted in its HSV colour with 3D edges), 10 lines at 100, 200 ... 1,000
 per mille, each at the bar's left + `FUN_100896a0(value)` (the log table's pixel): a black
 (`ForeColor 0x21`) tick 3 pixels long at the top, then a line to the bottom of the bars in pen
-mode 0x24 (transparent) with a colour and blend weight from the program's data (not read).
-CONFIRMED for the geometry; the remake blends black at 28 % (LIKELY). Palm: `FUN_00048e7a`.
+mode 0x24 (transparent: the fore colour drawn solid; the op colour set with it, +0x1e, a 78 % grey, doesn't count in that
+mode) in RGB (0xbb80, 0xffff, 0xffff), the entry at +0x7e of the palette `_DAT_100ef770` points to (PEF data 0x23788; the data
+section loads at 0x100ee630). Both kinds of bar get them. CONFIRMED (9 Dec 2026): (187, 255, 255) on white, across the bars and on
+the technology box's blue, at exactly the pixels `FUN_100896a0` gives (budget 33, 52, 66 ... 115 from the bar's left; technology
+38, 61, 77 ... 133), in an OS 9 run (private `audit/mac-5.0.5/claude-check/mac505-os9-03-main.png`); Jake's shot 034 shows the same
+lines across the bars, lighter where it was scaled. (The remake had blended black at 28 %.) Palm: `FUN_00048e7a`.
 
 The income view's interest figure (`FUN_10098650`, player +0x4c through `FUN_100552e0`, which
 writes it as "$12K" / "$1.23M" style short numbers) sits in STR# 6003 item 8: "(Int: $%s)".

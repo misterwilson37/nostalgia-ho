@@ -54,6 +54,12 @@ The rules are done (`coverage-505.md`), the display audit is finished (`node too
    (`js/rules-original.js`), and iOS's and Android's Game Center record through `o.joined`. Online games (no one page starts them for
    you) and older saves still cap from the points at the win. Checked: 120 points at the join, a 1,000,000-point win at 5,000 points
    adds 55 (the cap from 120), against 10,000 from 5,000; `G.joinPoints` is in the saved game.
+11. ~~**The bars' grid colour**~~ **Done 9 Dec 2026** (was a "Remake's choice", a 28 % black): `FUN_1008aff0` draws the lines in
+   transparent mode (0x24) in the palette's RGB (0xbb80, 0xffff, 0xffff), solid, through both kinds of bar (`docs/original-findings.md`,
+   "The budget bars' grid"). `rs.barGrid` now has that colour and `tech: true` (the classic skin draws the technology bars' lines too).
+   The mac5 skin: the lines #bbffff (it had #9ef0f0 and #b0f2f8, sampled from the scaled shot 034), over the bars and under a locked
+   bar's words (it had them under the bars), at `FUN_100896a0`'s pixels (its budget box had spaced them evenly). Checked against the OS 9
+   run to the pixel (spacing and colour); the mac5 left column sits one pixel right of that run's (its bars start at 71, the run's at 70).
 
 ## Where it stood (26 Nov 2026; history: `mac5` has been built since, see the units)
 

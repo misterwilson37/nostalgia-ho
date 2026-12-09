@@ -270,15 +270,20 @@ function techBars(B) {
     const l = r.querySelector('.blabel'); if (l) { const n = TECH_NAMES[i] || l.textContent; l.textContent = TL(n); if (i < 5 && levels[i] != null) { const lv = document.createElement('span'); lv.setAttribute('translate', 'no'); lv.textContent = ' (' + Math.floor(levels[i]) + ')'; l.append(lv); } }
     box.append(r);
   });
-  box.append(ticks(133, 64, 5 + 14 * 6 - 7));
+  box.append(ticks(133, 64, 5 + 14 * 6 - 7, 'tech'));
   return box;
 }
-// the ten ticks: at the scale's tenths (FUN_100896a0 through the control's table at +0xf4: the page's own scale, rs.barScale)
-function ticks(width, left, bottom) {
+// the ten ticks: FUN_1008aff0 draws them at the bar's left + FUN_100896a0(100, 200 ... 1,000), the last pixel whose entry in the
+// control's table (+0xf4, built by FUN_100895a0: each pixel i of the bar's width w holds the scale's value at i / w, the last 1,000)
+// is not above the value. Matched to the pixel in the OS 9 run (private audit/mac-5.0.5/claude-check/mac505-os9-03-main.png, 9 Dec
+// 2026): budget 33, 52, 66 ... 115 from the left, technology 38, 61, 77 ... 133. (They had been read from the classic panel's grid,
+// which the budget box no longer found once its rows had moved, so its lines were evenly spaced.)
+function ticks(width, left, bottom, kind) {
   const tk = document.createElement('div'); tk.className = 'm5ticks'; tk.setAttribute('aria-hidden', 'true'); tk.style.left = U(left); tk.style.width = U(width); tk.style.height = U(bottom);
-  let fr = []; try { const g = document.querySelector('#panel .track .grid') ? [...document.querySelectorAll('#panel .barrow .track')][0] : null; if (g) fr = [...g.querySelectorAll('.grid')].map(i => parseFloat(i.style.left) / 100); } catch (e) {}
-  if (!fr.length) fr = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10].map(i => i / 10);
-  fr.forEach(x => { const t = document.createElement('i'); t.style.left = U(Math.round(x * width)); tk.append(t); });
+  const g = A().G, sc = H().barScale(g, kind), gr = H().rules(g).barGrid, n = (gr && gr.n) || 10;
+  const at = (i) => i >= width ? 1000 : sc.toValue(i / width);
+  const pixel = (v) => { let i = 1; for (; i <= width; i++) if (v < at(i)) return i - 1; return width; };
+  for (let k = 1; k <= n; k++) { const t = document.createElement('i'); t.style.left = U(pixel(Math.round(1000 * k / n))); tk.append(t); }
   return tk;
 }
 function budgetBars(B) {
@@ -315,7 +320,7 @@ function budgetBars(B) {
   cols.forEach((r, i) => { r.style.top = U(5 + 14 * 2 + 7 + 14 * i); inner.append(r); });
   const h = 5 + 14 * 2 + 7 + 14 * cols.length;
   inner.style.height = U(Math.max(85, h));
-  inner.append(ticks(115, 63, h - 7));
+  inner.append(ticks(115, 63, h - 7, 'budget'));
   box.append(inner);
   return box;
 }
