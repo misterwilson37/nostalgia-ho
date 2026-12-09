@@ -36,7 +36,7 @@ const submitForm = async (form) => { const b = form.locator('button[type=submit]
       { const sk = form.locator('select[name=skin]'); if (await sk.count()) await sk.selectOption(SKIN, { force: true }); }
       await form.locator('select[name=computers]').selectOption('2', { force: true }).catch(() => {});
       await (async (l) => { if (await l.locator('button[type=submit]:visible').count()) await l.locator('button[type=submit]:visible').first().click(); else await l.evaluate(f => f.requestSubmit()); })(form); await page.waitForFunction(() => window.HOAPI && HOAPI.G, null, { timeout: 15000 }); await sleep(600);
-      const drain = async () => { for (let n = 0; n < 40 && await page.locator('.card:not(.end):not(.waiting)').count(); n++) { if (await page.locator('.scrim').count()) { await page.keyboard.press('Escape'); await sleep(60); continue; } await page.locator('.card').first().click().catch(() => {}); await sleep(40); } };
+      const drain = async () => { for (let n = 0; n < 40 && await page.locator('.card:not(.end):not(.waiting)').count(); n++) { if (await page.locator('.scrim').count()) { await page.keyboard.press('Escape'); await sleep(60); continue; } if (await page.evaluate(() => { const g = [...document.querySelectorAll('.ios-gscrim .ios-gdlg')].pop(); const b = g && [...g.querySelectorAll('.ios-bcheck, .ios-gx')].find(x => x.offsetParent); if (b) b.click(); return !!b; })) { await sleep(150); continue; } /* (an app dialog of the iOS and Android skins, e.g. Radical Research as its report comes up: its check) */ await page.locator('.card').first().click().catch(() => {}); await sleep(40); } };
       const endTurn = async () => { await page.evaluate(() => { const c = document.querySelector('#msg .clock'); if (c) c.click(); }); await sleep(1500); };
       await drain(); await endTurn(); await drain(); await page.evaluate(() => document.querySelectorAll('.scrim').forEach(x => x.remove())); // one real turn: a first-year dimming is over
       await page.evaluate((mode) => {
@@ -76,7 +76,7 @@ const submitForm = async (form) => { const b = form.locator('button[type=submit]
         if (!ng) note('no "New game" on the end card');
         else if (!(await page.locator('form.newgame').count())) note('"New game" did not open the New Game window');
         else { await (async (l) => { if (await l.locator('button[type=submit]:visible').count()) await l.locator('button[type=submit]:visible').first().click(); else await l.evaluate(f => f.requestSubmit()); })(page.locator('form.newgame')); await sleep(1800); await drain();
-          const a2 = await page.evaluate(() => ({ turn: HOAPI.G.turn, over: !!HOAPI.G.over, canvases: document.querySelectorAll('#panel canvas').length, menubar: !!document.querySelector('#menubar') }));
+          const a2 = await page.evaluate(() => ({ turn: HOAPI.G.turn, over: !!HOAPI.G.over, canvases: document.querySelectorAll('#panel canvas').length + document.querySelectorAll('#panel .ios-bars-tech, #panel .ios-bars-budget').length /* (the iOS and Android skins draw the panel's bars without a canvas) */, menubar: !!document.querySelector('#menubar') }));
           if (a2.turn !== 0 || a2.over || a2.canvases < 1 || !a2.menubar) note('the new game after the end is not a fresh game: ' + JSON.stringify(a2)); }
       }
     } catch (e) { note('script stopped: ' + e.message.split('\n')[0].slice(0, 160)); }

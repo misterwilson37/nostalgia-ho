@@ -1212,3 +1212,8 @@ None of the rules.
 - **Options locked by rank**: none on iOS, so nothing to do.
 - Now done: **the Kansas and Hope words** in French and Turkish (`js/languages.js`: Alert Strings 37, Misc Strings 123).
 
+- **9 Dec 2026, the design list's order at the start** (5.0.5, Palm, iOS, Android): the player set-up's last call is the design sort
+  (5.0.5 `FUN_1006f640` → `FUN_10074cd0`, Palm `FUN_00026304` → `FUN_0005253a`, iOS `FUN_10002a38c` → `FUN_100033e84`), so a new game's
+  types come Satellite, Colony Ship, Tanker, Fighter, Scout (Jake's iOS shot 013). The remake sorted only at a turn's end; now at the
+  set-up too (`afterSetup`). The same day: iOS and Android open Radical Research as report 0x466 comes up (`-[MessageNode
+  doReportAction:game:]`), as `docs/status-ios.md` says.

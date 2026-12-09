@@ -1304,8 +1304,19 @@ function fitMsgText(p) {
   p.style.width = `calc(${Math.ceil(wid) + 1} * var(--pt))`; p.style.height = `calc(${lines.length * s0 * ARIAL_LINE} * var(--pt))`;
   p.style.fontSize = `calc(${s0 - 1} * var(--pt))`; p.style.lineHeight = `calc(${(s0 - 1) * ARIAL_LINE} * var(--pt))`;
 }
+// -[MessageNode doReportAction:game:] 0x1000137cc, report 0x466 ("Your Radical researchers are hard at work on another discovery!"): as the report comes up
+// (-[TurnMessageLayer updateMessageState]) and when it is picked in the reports list, it opens Radical Research (+[RadicalResearchLayer radicalResearch]) when
+// the hand holds four programs (isResearchAvailable 0x1000a337c), auto play is off (app state +8) and the player's turn is not ended (player +8: FUN_100039cc4
+// answers a second end of turn with 0x1394). The remake had no such opening, only its own "Radical projects…" button on the report (9 Dec 2026).
+function radicalAction(a, m, id, once) {
+  const G = a && a.G; if (!G || G.over || id !== 0x466 || !/^(ios|android)$/.test(G.rules || '')) return;
+  if (once) { if (m._radical) return; m._radical = true; }
+  const RH = HO.rules(G).radicalHand; if (!RH || RH.cards(G, a.me()).length < 4) return;
+  if (document.getElementById('autostop')) return; // (auto play running: the STOP button shows)
+  setTimeout(() => { if (!document.querySelector('.ios-gscrim')) openRadicalIOS(); }, 50);
+}
 function afterMsg(box, ctx) {
-  { const a = A(), m = ctx && ctx.inbox && ctx.inbox[ctx.idx]; if (m) novaRelease(a, m); } // (a report coming up: its action, as updateMessageState runs it)
+  { const a = A(), m = ctx && ctx.inbox && ctx.inbox[ctx.idx]; if (m) { novaRelease(a, m); radicalAction(a, m, a && a.msgReportNo ? a.msgReportNo(m) : null, true); } } // (a report coming up: its action, as updateMessageState runs it)
   sizeApply(); // (a game just started or loaded: its modern conveniences decide the interface size before anything is measured)
   const clock = box.querySelector('.clock'), card = box.querySelector('.card');
   box.classList.toggle('ios-clockbox', !!clock && !card);
@@ -3775,9 +3786,11 @@ window.HOTHEME = {
   // the report-tap sounds (-[MessageNode doReportAction:game:] 0x1000137cc calls FUN_100038438 with the report's number, its first short): the Sounds item (the app's list, "%@.wav") by report number;
   // reports 1036-1038 and 1151 (0x40c-0x40e, 0x47f) are silent; the explored reports (0x409, 0x40a) by the star's quality (0 bad, under 15 mediocre, else good); 0x432 (a player eliminated) by whether he
   // was your best buddy. A number the table doesn't name plays item 16 "Next Message"
+  radicalByReport(G) { return /^(ios|android)$/.test((G && G.rules) || ''); }, // (radicalAction: the report opens Radical Research itself)
   reportTap(m, id, ctx) {
     const a = A(); if (!a || !a.G || !/^(ios|android)$/.test(a.G.rules || '') || id == null) return;
     novaRelease(a, m); // (the reports list's tap runs the report's action too)
+    radicalAction(a, m, id, false);
     if (id === 0x46d) shakeMap(a); // -[MessageNode doReportAction:game:] 0x1000137cc: the Armageddon report runs -[MapLayer displayArmageddon]
     const item = tapItem(id, m, a);
     if (item != null) a.Sound.play(TAP_FILE[item]);

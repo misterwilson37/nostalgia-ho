@@ -845,6 +845,10 @@ function afterSetup(G) {
       const d = byType('scout');
       addShipsToStar(G, p.id, home.id, d, 1); addShipsToStar(G, p.id, (second || home).id, d, 1); d.built += 2;
     }
+    // CONFIRMED (FUN_1006f640's last call, after the starting ships, FUN_1007ba90; iOS FUN_10002a38c the same, FUN_100033e84): the
+    // design list is sorted as each turn sorts it, so a new game's types come Satellite, Colony Ship, Tanker, Fighter, Scout (Jake's
+    // iOS shot 013); the remake sorted them only at the end of the first turn until 9 Dec 2026
+    if (is505(G)) sortDesigns505(G, p);
   }
   if (is505(G)) creatorShares505(G);
 }

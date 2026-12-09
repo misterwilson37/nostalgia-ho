@@ -2192,7 +2192,8 @@ function renderMsg0() {
     const extra = el('div', { class: 'mbtns' });
     if (m.battle) extra.append(el('button', { class: 'quiet', onclick: (e) => { e.stopPropagation(); openBattle(m.battle); } }, 'Review battle'));
     // the radical hand opens from its report (rs.radicalHand)
-    if (radicalReport(m) && HO.rules(G).radicalHand && !G.over) extra.append(el('button', { class: 'quiet', onclick: (e) => { e.stopPropagation(); openRadicalHand(); } }, 'Radical projects…'));
+    // (T.radicalByReport: a skin whose report opens the window itself, as the iOS app's, js/skins/ios/ui.js radicalAction, has no button)
+    if (radicalReport(m) && HO.rules(G).radicalHand && !G.over && !(T.radicalByReport && T.radicalByReport(G))) extra.append(el('button', { class: 'quiet', onclick: (e) => { e.stopPropagation(); openRadicalHand(); } }, 'Radical projects…'));
     // rs.messageEvacuate (the Palm's Message History): a message about one of your colonies has an Evacuate button
     const ME2 = HO.rules(G).messageEvacuate;
     if (ME2 && m.star != null && !G.over && G.stars[m.star].owner === ME) extra.append(el('button', { class: 'quiet', style: 'float:right', onclick: (e) => { e.stopPropagation(); evacuateClick(m.star, ME2); renderMsg(); } }, ME2.words[ME2.marked(G, m.star) ? 1 : 0]));
