@@ -542,7 +542,8 @@ html.m5win .m5rank img { object-fit: fill; }
 html.m5win .m5prow .face.m5pic { display: inline-block; position: relative; flex: none; width: calc(20 * var(--u)); height: calc(20 * var(--u)); margin: 0 calc(2 * var(--u)) 0 0; align-self: flex-start; background: url("../../../assets/skins/mac5/players.png") 0 0 / calc(42 * var(--u)) calc(399 * var(--u)) no-repeat; image-rendering: pixelated; }
 html.m5win .m5prow .m5picx { position: absolute; inset: 0; background: url("../../../assets/skins/mac5/players.png") 0 calc(-357 * var(--u)) / calc(42 * var(--u)) calc(399 * var(--u)) no-repeat; image-rendering: pixelated; }
 /* (FUN_100a59f4: the tick at x 2 on the row's line 14, the icon at (8, 0), the name at 30 on line 14; rows 24 apart) */
-html.m5win .m5prow:has(.m5pic) .ck { width: calc(8 * var(--u)); padding-left: calc(2 * var(--u)); box-sizing: border-box; text-align: left; overflow: visible; }
+/* (the tick is wider than its 8 units: the box is the tick's 2 + 9 and a negative margin keeps the row's layout, so it no longer counts as overflow) */
+html.m5win .m5prow:has(.m5pic) .ck { width: calc(11 * var(--u)); margin-right: calc(-3 * var(--u)); padding-left: calc(2 * var(--u)); box-sizing: border-box; text-align: left; overflow: visible; flex: none; }
 /* How Many? (PPob 155): its title bar shown (proc 1 with a title, jake3 shot 012) */
 html.m5win .win.m5hmwin > .wtitle { display: flex !important; }
 html.m5win .m5hmnum { text-align: left; font-size: calc(12 * var(--u)); }

@@ -518,13 +518,18 @@ async function playRun(browser, job, outDir, idx) {
       const f = await G(() => { const a = HOAPI, G = a.G; const f = G.fleets.find(f => f.owner === a.ME && f.dest == null && f.to == null && !f.sat && Object.values(f.ships || {}).some(n => n > 0)); return f ? { id: f.id, star: f.star } : null; });
       if (!f) { note('no idle fleet to plan a route for'); return; }
       await closeAll('before plan route');
+      // (start unselected, as select-colony does: on a touch screen a tap on the star that is already selected is the iOS original's "deselect after 0.5 s" (TOUCH.HOLD), and the fleet's row would be gone)
+      await G(() => { HOAPI.UI.sel = null; HOAPI.UI.selFleet = null; HOAPI.renderPanel(); HOAPI.draw(); });
       if (!await clickStar(f.star, 'the fleet\'s star')) return;
       // pick the fleet: its row in the panel (or the app's dialog)
-      await press('#panel .frow, .ios-fdl .frow, .ios-fd .frow', { soft: true, what: 'fleet row', wait: 250 });
-      let sel = await G(() => HOAPI.UI.selFleet); if (sel !== f.id) { warn(`clicking the fleet's row selected fleet ${sel}, not ${f.id}`); await G((id) => { HOAPI.UI.selFleet = id; HOAPI.renderPanel(); HOAPI.draw(); }, f.id); }
+      // (Mac 5.0.5 hides the star panel with the fleet rows in it, as the program has none: its fleets are chosen on the map)
+      const rowShown = await ev(() => [...document.querySelectorAll('#panel .frow, .ios-fdl .frow, .ios-fd .frow')].some(r => r.getBoundingClientRect().width > 0));
+      if (rowShown) await press('#panel .frow, .ios-fdl .frow, .ios-fd .frow', { soft: true, what: 'fleet row', wait: 250 });
+      else note('this skin shows no fleet rows');
+      let sel = await G(() => HOAPI.UI.selFleet); if (sel !== f.id) { if (rowShown) warn(`clicking the fleet's row selected fleet ${sel}, not ${f.id}`); await G((id) => { HOAPI.UI.selFleet = id; HOAPI.renderPanel(); HOAPI.draw(); }, f.id); }
       if (!await press('#panel button, .ios-pb button, .ios-fd button, .ios-fdl button, .win button', { re: /plan route|route/i, soft: true, what: 'Plan route button', wait: 300 })) { note(info.waypoints ? 'this skin offers no Plan route button' : 'no Plan route in this ruleset'); return; }
       const cand = await G((fid) => { const G = HOAPI.G, f = G.fleets.find(x => x.id === fid); return G.stars.filter(s => s.id !== f.star && HO.starDist(G, f.star, s.id) <= Math.min(HO.fleetMaxRange(G, f), f.fuel != null && f.fuel > 0 ? f.fuel : Infinity)).sort((x, y) => HO.starDist(G, f.star, x.id) - HO.starDist(G, f.star, y.id)).slice(0, 10).map(s => s.id); }, f.id);
-      if (!cand.length) { note('no star within the idle fleet\'s fuel: nothing to plan a route to'); await closeAll('plan route'); return; }
+      if (!cand.length) { note('no star within the idle fleet\'s fuel: nothing to plan a route to'); await press('#routebar button', { re: /cancel/i, soft: true, what: 'Cancel route', wait: 250 }); await closeAll('plan route'); return; }
       let stops = 0; for (const id of cand) { if (stops >= 2) break; if (await clickStar(id, 'route stop', true)) stops++; }
       await shot('route-planned'); const r = await G(() => HOAPI.UI.route ? { n: HOAPI.UI.route.stops.length } : null);
       if (!r) { warn('Plan route did not start a route plan (no HOAPI.UI.route)'); return; }
