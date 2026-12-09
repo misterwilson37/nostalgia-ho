@@ -2332,6 +2332,15 @@ function renamePlayer(name, how) {
 // stored one and the player has points (as the Palm's Creation does, crName): Keep, Switch or Reset, then renamePlayer does it. ask(words,
 // labels, pick) draws the question in the skin's own look and calls pick(i) with the label chosen (0 Keep, 1 Switch, 2 Reset; Cancel, 3, and
 // Escape call nothing); go() carries on with the name. With no points, or the same name, it goes straight on.
+// the New Game window's name before one is typed (Jake's rule): the signed-in account's display name, else the one this browser kept
+// from it; never an e-mail address. None: empty, and the engine calls the player "You"
+function accountName() {
+  const ok = (n, u) => !!n && !/@/.test(n) && n !== 'Guest' && n !== 'Signed in' && (!u || n !== u.email);
+  const C = window.HOCLOUD, u = C && C.user;
+  if (u) return !u.anonymous && ok(u.name, u) ? u.name : '';
+  let kept = ''; try { kept = localStorage.getItem('ho5.cloud.name') || ''; } catch (e) {}
+  return !(C && C.known) && ok(kept) ? kept : '';
+}
 function renameChoice(name, ask, go) {
   let stored = ''; try { stored = localStorage.getItem('ho5.name') || ''; } catch (e) {}
   const pr = profile();
@@ -7073,7 +7082,7 @@ function newGameDialog() {
   if (!window.HOSKINS || !HOSKINS.osChoices) pick.osSel.closest('label').hidden = true;
   f.append(
     // above the line: the original game's own New Game window
-    el('label', null, el('span', null, 'Your name'), el('input', { name: 'name', value: localStorage.getItem('ho5.name') || '', maxlength: 20 })),
+    el('label', null, el('span', null, 'Your name'), el('input', { name: 'name', value: localStorage.getItem('ho5.name') || accountName(), maxlength: 20 })),
     el('label', null, el('span', null, 'Galaxy name'), el('input', { name: 'galaxy', value: 'Milky Way', maxlength: 24 })),
     sel('female', 'Your hat', [['0', 'Cowboy'], ['1', 'Cowgirl']], '0'),
     sel('humans', 'People playing on this computer', [1, 2, 3, 4, 5, 6].map(n => [String(n), n === 1 ? 'Just me' : `${n} (take turns)`]), '1'),
