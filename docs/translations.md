@@ -751,9 +751,8 @@ translated from their English, with the source line saying so):
   Vault's copies: the Mac 1.0 manual (`1.0`; Mac 1.0) and, since 7 Dec 2026, the Mac 2.0 manual
   (`2.0-mac`; Mac 2.0.1, which opened the DOS 2.0 manual before). Build and notes: `docs/manuals/`, `tools/manuals/`.
 - **Not reviewed by a native speaker**: Gemini checked the rows and pages (the translators'
-  README, "Gemini's review"); no native speaker has. The translation notice and a "Translation
-  notes..." item (`docs/translations-notes/FOR-THE-MAIN-CLAUDLING-translation-notice.md`) are
-  specified but not built.
+  README, "Gemini's review"); no native speaker has. The translation notice ("About the translations", shown once per language, and the Ho menu's "Translation
+  notes…" item; `js/ui-text-notice.js`, `docs/translations-notes/FOR-THE-MAIN-CLAUDLING-translation-notice.md`) was built 9 Dec 2026.
 
 ## What stays English, and why
 

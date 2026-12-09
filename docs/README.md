@@ -92,7 +92,7 @@ describes a feature is still the reference for it.
 | `browser-looks/`, `browser-looks-2/`, `browser-looks-leftovers/` | The browser OS looks (Netscape, Firefox, Edge, Safari...) | |
 | `ios-remake-controls/`, `mac12-remake-controls/` | The remake's own controls in the iOS and 1.2 skins; `mac12-remake-controls/FINDINGS.md` is the 1.2 skin's November log, moved out of `12-findings.md` | |
 | `manuals/` | The DOS 2.0 and Mac 3.0.1 manuals as web pages | |
-| `translations-notes/` | The translated notes and manuals; **still open**: the translation notice and Jake's decisions (see its banner) | yes |
+| `translations-notes/` | The translated notes and manuals; the translation notice is built (9 Dec 2026); **still open**: Jake's decisions (see its banner) | yes |
 
 ## The private repo (`nostalgia-ho-sources`)
 

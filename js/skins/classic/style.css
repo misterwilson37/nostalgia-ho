@@ -540,6 +540,9 @@ html.fleetdrag #panel .planet > .btns, html.fleetdrag.fleetdrag-pad #panel .plan
 .shellnote .shellnote-ok { box-sizing: border-box; display: block; font: 600 15px system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; padding: 7px 22px; border-radius: 6px; background: #2a5bd7; color: #fff; cursor: pointer; float: right; }
 .shellnote .shellnote-ok:focus-visible { outline: 3px solid #9db6f5; outline-offset: 2px; }
 .shellnote-box::after { content: ""; display: block; clear: both; }
+.shellnote-btns { display: flex; gap: 10px; justify-content: flex-end; flex-wrap: wrap; margin-top: 14px; }
+.shellnote .shellnote-btns .shellnote-ok { float: none; }
+.shellnote .shellnote-ok.quiet { background: #e6e6ee; color: #1b1b1f; }
 
 /* The boss key's screens (js/bosskey.js; Full Hoedown, F10 or the Ho! menu): a plain desktop of each system with one dull spreadsheet open. The remake's own dress, in CSS only,
    system font stacks, no logos. One look to a family; the OS look's id is on the box (.bk-os-<id>) for the small differences. */

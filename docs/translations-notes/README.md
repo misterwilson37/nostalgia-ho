@@ -2,7 +2,7 @@
 
 `docs/translations.md`, "What stays English", lists the long documents the remake
 leaves in English. This folder is the work of translating them, one language at a time,
-as drop-in files. **Done: French, German, Spanish and Turkish (notes and all four manuals each).** Next: the Turkish suffix patches (HANDOFF); a native
+as drop-in files. **Done: French, German, Spanish and Turkish (notes and all four manuals each).** The translation notice is built (9 Dec 2026). Next: the Turkish suffix patches (HANDOFF); a native
 reader for any language.
 
 ## What is translated

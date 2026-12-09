@@ -1,6 +1,14 @@
 # For the main Claudling: the translation notice and a "Translation notes…" item
 
-> **Still open (7 Dec 2026):** a spec, not built: no notice window and no "Translation notes…" item in the code.
+> **Built 9 Dec 2026** (history now; the code is the record). `js/ui-text-notice.js` holds the paragraphs (one set per language, with the "reviewed" switch,
+> all four true) and the issue's prompts; the window's title, the menu item and the button are rows of `js/ui-text.js`; `translationNotice`,
+> `translationUrl` and the trigger are in `js/skins/classic/ui.js` ("the translation notice"); the check is `node tools/translation-notice.js` (every skin, every
+> language). **Where it differs from this spec:** (1) the "seen" flag is in this browser only (`ho5.trnotice.<code>`): the account's prefs document holds a
+> language and a time and nothing else (`firestore.rules`), so a flag there needs the rules changed and published first (Jake's step); (2) it does not show by itself under
+> automation (`navigator.webdriver`), so the test tools' French and German games are not covered by it; (3) the window is the plain page-level one of the browser-shortcut
+> note (`.shellnote`), not a skinned window, and its English source rows are not used (the notice is only shown outside English; the issue has the prompts in English
+> and the language); (4) it shows at the title screen or when a game opens, once per language, and not while a window is open; (5) a version that plays only in English
+> (Mac 1.0, Claude's Cozy, Gemini) has no menu item. **Still open:** item 4 below (the manuals' footer line, `manualtr.py` 1.3.0), and a Gemini pass over the notice's own words.
 
 Jake's request (Paşa Pişmaniye's session). A spec, not code: `js/skins/classic/ui.js`, `js/ui-text.js` and the manual
 footer are shared files, so their owner writes the code. The words in every language are below, ready to paste as rows.

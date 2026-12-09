@@ -1,6 +1,6 @@
 # HANDOFF: translating the long English texts
 
-> **7 Dec 2026 audit:** the version and patch notes and the manuals in French, German, Spanish and Turkish are integrated into `main`. **Still open:** the translation notice (`FOR-THE-MAIN-CLAUDLING-translation-notice.md`, designed, not built) and Jake's decisions in `HANDOFF.md`, "Decided by Jake" (also in `docs/STATUS.md`).
+> **7 Dec 2026 audit:** the version and patch notes and the manuals in French, German, Spanish and Turkish are integrated into `main`. **The translation notice was built 9 Dec 2026** (`FOR-THE-MAIN-CLAUDLING-translation-notice.md`; see its banner). **Still open:** Jake's decisions in `HANDOFF.md`, "Decided by Jake" (also in `docs/STATUS.md`).
 
 **Claudlings so far:** Professor Pamplemousse (French notes and manuals, German notes); Admiral Apfelstrudel (the German
 manuals: 5.0.5 table, reuse for the rest, helper fix); Capitán Churro (the Spanish notes and all four Spanish manuals);
@@ -14,7 +14,7 @@ Translation work is complete for the notes and manuals: four languages, four man
 1. **The main Claudling applies `docs/notes-and-manuals-integration.md`** (help.js steps 2–3 with all four languages, the ui-text row, the
    four notes script tags, `ui.js` edits A–H, the audit). Until then no game links a translated manual or shows translated notes.
    Not yet done anywhere: a click-through of a Turkish game's Help menu (French and German were tried; Spanish and Turkish only on paper).
-2. **The main Claudling builds the translation notice** (`FOR-THE-MAIN-CLAUDLING-translation-notice.md`; all four "reviewed" flags true).
+2. ~~**The main Claudling builds the translation notice**~~ **Built 9 Dec 2026** (`FOR-THE-MAIN-CLAUDLING-translation-notice.md`; all four "reviewed" flags true).
    Its own words, in four languages, are new and **not yet reviewed by Gemini**: run them past it once written.
    **Jake:** create a `translation` label in the GitHub repo.
 3. **Not covered by the Gemini passes:** the interface strings (`js/ui-text.js`, `js/ui-text-help.js`, `js/lang-remake.js`), about

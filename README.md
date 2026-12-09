@@ -334,6 +334,8 @@ The optional ruleset flags the skins read (`rs.evacuateCommand`, `rs.barScale`, 
   - `docs/fallbacks.md`: what the engine decides where a ruleset leaves a hook out (`node tools/fallbacks.js`)
 - Keyboard: Shift + the key a menu item shows (⌘T, Ctrl+T, ...) runs it in every skin (`shiftItem` in `js/skins/classic/ui.js`, which reads the keys from the
   menus; `node tools/shift-keys.js`; `shellNote`, the note for a key the browser took; `docs/STATUS.md`, Keyboard shortcuts).
+- The translation notice ("About the translations": the remake's own translations were written by an AI and no native speaker has read them): `js/ui-text-notice.js` (the
+  words, one set per language), `translationNotice` in `js/skins/classic/ui.js`, the Ho menu's "Translation notes…"; `node tools/translation-notice.js`.
 - `js/languages.js`: the versions' official translations (DOS 2.0 and Mac 2.0.1 in German,
   iOS and Android in French and Turkish), matched entry for entry to each ruleset's names,
   words and reports; `js/lang-data.js` holds the text, written by

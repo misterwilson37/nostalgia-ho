@@ -31,7 +31,7 @@ windows (Tech Spending, Report, Chat; Window menu: Zoom, Hide Information, Clean
 Spaceward Ho! 2.1 for the Amiga studied: `docs/amiga-21.md`. Translating the English-only texts:
 the version notes, patch notes and all four manuals in French, German, Spanish and Turkish
 (`docs/translations.md`), plus the DOS 2.0 and Mac 3.0 manuals as web pages; the Full Hoedown list
-and the translation notice (`docs/translations-notes/`) are not done.
+are not done (the translation notice was built 9 Dec 2026).
 
 **Next, in Jake's order (October 2026):**
 1. Spaceward Ho! 2.1 for the Amiga: **studied** (October 2026), `docs/amiga-21.md`. The German

@@ -6928,6 +6928,7 @@ function titleScreen() {
   const t = $('#titlescreen');
   t.hidden = false;
   syncLang();
+  setTimeout(guard(translationNoticeMaybe), 1200); // (the translation notice, once per language: not in English)
   const has = !!localStorage.getItem('ho5.save');
   const frame = $('#tframe'), fx = frame.getContext('2d');
   // the splash sits in a window named for the release this skin is, and a
@@ -6949,7 +6950,7 @@ function titleScreen() {
   $('#tcont').hidden = !has;
   Sound.startTheme();
 }
-function hideTitle() { $('#titlescreen').hidden = true; clearInterval(UI.anim); Sound.stopTheme(); }
+function hideTitle() { $('#titlescreen').hidden = true; clearInterval(UI.anim); Sound.stopTheme(); setTimeout(guard(translationNoticeMaybe), 800); }
 function newGameDialog() {
   const f = el('form', { class: 'newgame', onsubmit: (e) => { e.preventDefault(); start(); } });
   const sel = (name, label, opts, def) => el('label', null, el('span', null, label), el('select', { name }, ...opts.map(([v, t]) => el('option', { value: v, selected: v === def ? 'selected' : false }, t))));
@@ -7425,7 +7426,9 @@ function setupMenus(again) {
     // (the boss key's screen for this look: F10 does it too; the DOS look has its own, always on: js/bosskey.js)
     ['Boss key', () => window.HOBOSS && HOBOSS.show(), () => !!(G && HO.hoedown(G) && window.HOBOSS), null],
     ['Every version’s jokes', () => setHoedownAll(!hoedownAllOn()), () => !!(G && !G.online && HO.ownRules(G).hoedown && hoedownOn()), () => hoedownAllOn()],
-    ['-'], ['Suggestion box…', () => openFeedback('idea')]];
+    ['-'], ['Suggestion box…', () => openFeedback('idea')],
+    // (not in English: the notice that the remake's own translations were written by an AI; the words: js/ui-text-notice.js)
+    ['Translation notes…', () => translationNotice(), () => !!trWords()]];
   const bar = $('#menubar');
   const menu = (btn, items) => {
     const dd = el('div', { class: 'dropdown', role: 'menu' });
@@ -7652,6 +7655,47 @@ document.addEventListener('visibilitychange', () => { if (document.hidden) shell
 window.addEventListener('blur', shellAway);
 window.addEventListener('focus', shellBack);
 
+// The translation notice (docs/translations-notes/FOR-THE-MAIN-CLAUDLING-translation-notice.md; the words: js/ui-text-notice.js). The remake's own translations were written by an
+// AI and no native speaker has read them: a plain window, the same in every skin (class .shellnote, like the note above: it belongs to the page, not to a version), says so once per
+// language, the first time the title screen or a game is shown in that language, and the Ho menu's "Translation notes…" opens it again. Its button opens a new GitHub issue with
+// the prompts in English and the player's language; nothing is sent from here. "Seen" is kept in this browser only (ho5.trnotice.<language>): the account's prefs document
+// holds a language and a time and nothing else (firestore.rules), so a second flag there would need the rules changed and published.
+const trSeen = (l) => { try { return !!localStorage.getItem('ho5.trnotice.' + l); } catch (e) { return false; } };
+const trMark = (l) => { try { localStorage.setItem('ho5.trnotice.' + l, '1'); } catch (e) {} };
+const trWords = () => { const l = UIL.lang; return l && l !== 'en' && window.HOTRN && HOTRN.text[l] ? { l, d: HOTRN.text[l] } : null; };
+function translationUrl() {
+  const w = trWords(), f = bugFacts();
+  const EN = ['Where is the text? (a window, a menu, a manual page, or the review page’s row ID)', 'The text as it is now', 'The text you suggest', 'Why'];
+  const body = [];
+  EN.forEach((q, i) => body.push(`**${q}**`, `*(${w.d.ask[i]})*`, '', ''));
+  body.push('**Game**', '', `- Interface language: ${w.l}`, `- Rules: ${f.ver} — ruleset \`${f.id}\``, `- Skin: ${f.skin} · OS look: ${f.os}`, `- Browser: ${navigator.userAgent}`);
+  return `${BUG_REPO}/issues/new?title=${encodeURIComponent(`[translation][${w.l}] `)}&labels=translation&body=${encodeURIComponent(body.join('\n').slice(0, 6000))}`;
+}
+function translationNotice() {
+  const w = trWords(); if (!w || document.querySelector('.shellnote')) return;
+  trMark(w.l);
+  const back = el('div', { class: 'shellnote', role: 'dialog', 'aria-modal': 'true', 'aria-labelledby': 'trnote-t' });
+  const close = () => { if (!back.isConnected) return; back.remove(); document.removeEventListener('keydown', key, true); };
+  const key = (e) => { if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); close(); } };
+  const btn = (text, cls, fn) => el('div', { class: 'shellnote-ok ' + cls, role: 'button', tabindex: '0', onclick: fn, onkeydown: (e) => { if (e.key === ' ' || e.key === 'Enter') { e.preventDefault(); fn(); } } }, text); // (not a <button>: the skins dress those)
+  const para = (t) => el('p', { translate: 'no' }, t); // (already in the language)
+  const reviewed = !!(HOTRN.reviewed && HOTRN.reviewed[w.l]);
+  back.append(el('div', { class: 'shellnote-box' },
+    el('h2', { id: 'trnote-t' }, tl('About the translations')),
+    para(w.d.first[reviewed ? 1 : 0]), ...(w.d.second ? [para(w.d.second)] : []), para(w.d.third),
+    el('div', { class: 'shellnote-btns' },
+      btn(tl('Not now'), 'quiet', close),
+      btn(tl('Send a translation note'), '', () => { window.open(translationUrl(), '_blank', 'noopener'); close(); }))));
+  document.body.append(back); document.addEventListener('keydown', key, true);
+  back.querySelector('.shellnote-ok:last-child').focus();
+}
+// (on its own, once per language: when a game opens or the title screen shows. Not while a window is open, and not under automation: the test tools open French and German games in a clean
+// browser each time and a notice over them would be in every screenshot; they call HOAPI.translationNotice to look at it)
+function translationNoticeMaybe() {
+  const w = trWords(); if (!w || trSeen(w.l) || UI.modal || navigator.webdriver) return;
+  translationNotice();
+}
+
 // ---------- hover help ----------
 // Anything with data-help="key" explains itself, in the words of the
 // original manual (js/help.js), when the pointer rests on it, when it gets
@@ -7719,7 +7763,7 @@ window.addEventListener('DOMContentLoaded', () => {
     arrivesText, markedLine, hallTables, playAgain, openTemperature, compareWords, tl, CMP_EN, CMP_ICONS, openSkillsList: () => openSkills(), hasCloud: () => !!CLOUD, cloudHall: (kind, order) => CLOUD.hallTop(G.rules, kind, order), cloudError: (e) => CLOUD.errorText(e), cloudUser: () => cloudUser(), // (what the iOS skin's own fleet list, Hall and Master Point List need)
     openGameCenter, switchPlayers, openFleetList, openStarList, exploredText, exploredData, openGive, openChat, winWords, others, menuDim, chatLimitToast, openNameStar, findRoute, autoRoute, runAutoPlay, autoPlaySliders, autoPlayWhere, openAutoPlaySettings, // (what a skin's own Give, Message, Dip and Surrender windows need)
     toggleArmageddon, openSkin, openSounds, openLanguage, openAutoPlay, openDip, openSurrender, openSavedGames, closeScreen, openPatchNotes,
-    shiftItem,
+    shiftItem, translationNotice, translationUrl,
     classic(name, fn, ...a) { skipSkinWin = name; try { return fn(...a); } finally { skipSkinWin = null; } },
   };
   window.HOAPI = T.api; // (the test tools: tools/ui-lang-audit.js)
