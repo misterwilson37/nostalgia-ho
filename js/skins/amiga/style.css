@@ -491,8 +491,8 @@ html.amiga .am-cframe { left: calc(16 * var(--u)); top: calc(8 * var(--v)); widt
 html.amiga .am-cplot { position: absolute; inset: 0; }
 html.amiga .am-cplot.am-c2000::before { content: none; } /* (nothing drawn in the frame before 2010: capture 073) */
 html.amiga .am-cplot::before { content: ''; position: absolute; left: calc(53 * var(--u)); top: calc(1 * var(--v)); width: calc(521 * var(--u)); height: calc(123 * var(--v)); border-left: calc(1 * var(--u)) solid #000; border-bottom: calc(1 * var(--v)) solid #000; }
-html.amiga .am-crank { position: absolute; right: calc(524 * var(--u)); white-space: nowrap; }
-html.amiga .am-crank::after { content: ''; position: absolute; right: calc(-4 * var(--u)); top: calc(4 * var(--v)); width: calc(3 * var(--u)); height: calc(1 * var(--v)); background: #000; }
+/* (the tick after each label is a background in 4 units of padding, so it lies inside the box: as a ::after outside it, it counted as overflow) */
+html.amiga .am-crank { position: absolute; right: calc(520 * var(--u)); padding-right: calc(4 * var(--u)); white-space: nowrap; background: linear-gradient(#000, #000) no-repeat right 0 top calc(4 * var(--v)) / calc(3 * var(--u)) calc(1 * var(--v)); }
 html.amiga .am-crank.r0 { top: calc(13 * var(--v)); } html.amiga .am-crank.r1 { top: calc(58 * var(--v)); } html.amiga .am-crank.r2 { top: calc(104 * var(--v)); }
 html.amiga .am-ccat { position: absolute; left: calc(82.5 * var(--u) + var(--i) * 57 * var(--u) - 28 * var(--u)); top: 0; width: calc(56 * var(--u)); height: 100%; }
 html.amiga .am-ccat::after { content: ''; position: absolute; left: calc(28 * var(--u)); top: calc(125 * var(--v)); width: calc(1 * var(--u)); height: calc(2 * var(--v)); background: #000; }

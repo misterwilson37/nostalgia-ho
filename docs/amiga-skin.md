@@ -17,7 +17,9 @@ The display audit is finished (`node tools/display-audit.js amiga20`: 861 functi
 2. ~~**The real-play tool** starts its fleet drag a few pixels off the fleet marker, so its send-fleet check fails~~ **No longer
    (found 9 Dec 2026):** `tools/real-play.js --skin=amiga --rules=dos,original` at all five sizes, 10 of 10 runs ok, each fleet
    dragged from its dot and arriving 2 or 3 turns later. Left from that run: Compare Players' rank labels ("best", "average",
-   "worst") are 8 pixels wider than their cells (a warning).
+   "worst") counted as wider than their cells (a warning). ~~Open~~ **Fixed 9 Dec 2026:** the warning was the tick after each label, drawn
+   as a `::after` outside the box; it is now a background in the label's padding, in the same place (before and after screenshots match),
+   and `real-play` no longer warns.
 3. **Open question:** whether the October German 2.0 captures' 16-row title bar is 2.0's own layout (the skin shows 2.1's 15).
 
 
