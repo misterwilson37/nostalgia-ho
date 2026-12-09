@@ -83,11 +83,16 @@ The rules are done (`coverage-505.md`), the display audit is finished (`node too
    then a colony of 65.516 million there; the Palm the same (5 lost, 65,486); patched, iOS and Android: 0 and no colony. Organize Fleets
    unpatched: 10 + min(65,516, 20) = 30, 65,530 + 10 = 4. `node tools/test.js` original, palm, ios, android, each with and without
    `--patch`: all played to the end.
-14. **Dismantling Colony Ships and the colonists aboard (found 9 Dec 2026, open for iOS only).** 5.0.5's dismantling (`FUN_10074580`)
-   and the Palm's (`FUN_00051dd0`) never touch fleet +0x70, so a fleet that loses its Colony Ships to dismantling keeps its colonists
-   (and may colonize with them, and keeps its player in the game). The remake capped them at 10 a Colony Ship, a line carried over from
-   the earlier versions; now only iOS and Android keep that cap (`dismantle505`, `js/rules-original.js`). Left: read iOS's dismantling
-   (inlined in the turn `0x10002dca8`, with `0x100035654`) for the colonists, and build what it does.
+14. ~~**Dismantling Colony Ships and the colonists aboard (found 9 Dec 2026).**~~ **Done 9 Dec 2026, for 5.0.5, the Palm, iOS and
+   Android.** None of them writes fleet +0x70 when ships are dismantled: 5.0.5's `FUN_10074580` and the Palm's `FUN_00051dd0` (no
+   access to it at all); iOS's, inlined in the turn `0x10002dca8` (the decompile's lines 360-520: a fleet with every design gone is
+   removed, `FUN_100035470`; otherwise only the ship counts at +0x28, the type's +0x22 and the tallies change, and a deleted type's
+   column is shifted out); Android's the same in `PerformEndTurn` 0x1bda00-0x1bdf38 (its 16-bit stores go to +0x28 + 2i for i below
+   the type count less 1, +0x22, +0x26 and the tally; the function's three stores to +0x70 are the meteor top-up 0x1c1a4c and the home
+   reset 0x1c2348, and 0x1c051c is a player array). So a fleet whose Colony Ships are dismantled keeps its colonists: it can still
+   colonize (any count but 0) and keeps its player in the game. The remake capped them at 10 a Colony Ship, a line carried over from the
+   earlier versions; the cap is gone from `dismantle505` (`js/rules-original.js`) for all four. Played as the original (no fix: it is
+   how the code is written, not a slip that the code shows was meant otherwise).
 
 ## Where it stood (26 Nov 2026; history: `mac5` has been built since, see the units)
 

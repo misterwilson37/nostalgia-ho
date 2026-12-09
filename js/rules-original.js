@@ -1247,9 +1247,9 @@ function dismantle505(G, p) {
       delete f.ships[k];
     }
     if (!kept) { const i = G.fleets.indexOf(f); if (i >= 0) G.fleets.splice(i, 1); }
-    // (9 Dec 2026: 5.0.5's FUN_10074580 and the Palm's FUN_00051dd0 never touch the colonists (+0x70), so they stay aboard;
-    // the cap at 10 a Colony Ship below is the earlier versions', kept for iOS, whose inlined dismantling isn't read: item 14)
-    else if (f.colonists && !E.rules(G).colonists16) { let c = 0; for (const d of fleetDesigns(G, f)) if (d.type === 'colony') c += f.ships[d.id]; f.colonists = Math.min(f.colonists, c * 10); }
+    // CONFIRMED (9 Dec 2026, docs/status-505.md item 14): the colonists (+0x70) stay aboard, however few Colony Ships are
+    // left: 5.0.5's FUN_10074580, the Palm's FUN_00051dd0, iOS's (inlined in 0x10002dca8) and Android's (PerformEndTurn
+    // 0x1bda00-0x1bdf38) never write them (the earlier versions' cap at 10 a Colony Ship is not theirs)
   }
   for (const d of p.designs) {
     if (!d.scrap301 || d.scrapped) continue;

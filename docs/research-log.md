@@ -1263,3 +1263,6 @@ None of the rules.
   unsigned, so an empty colony fleet that loses ships founds a colony of about 65 million people. Built unpatched (`colonists16`),
   fixed in the patch (`colonistFloor`, iOS's floor). Found on the way: 5.0.5's and the Palm's dismantling leave the colonists
   aboard, which the remake now does for them; iOS's is unread (`docs/status-505.md` items 13 and 14).
+- **9 Dec 2026, dismantling and the colonists aboard** (5.0.5, Palm, iOS, Android): none of the four writes fleet +0x70 when ships are
+  dismantled (iOS's inlined in `0x10002dca8`, Android's in `PerformEndTurn` read in the ARM code), so the colonists stay aboard; the
+  remake's cap at 10 a Colony Ship, carried over from the earlier versions, is gone (`docs/status-505.md` item 14).
