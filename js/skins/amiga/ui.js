@@ -2242,7 +2242,7 @@ function markKeys(root) {
 }
 const KEYCODES = { '+': ['Equal', 'NumpadAdd', 'BracketRight'], '-': ['Minus', 'NumpadSubtract', 'Slash'] };
 document.addEventListener('keydown', (e) => {
-  if (!document.documentElement.classList.contains('amiga') || !(e.altKey || e.metaKey) || e.ctrlKey) return;
+  if (!document.documentElement.classList.contains('amiga') || e.altKey || e.repeat || !(e.shiftKey ? !e.ctrlKey && !e.metaKey : e.ctrlKey !== e.metaKey)) return; // (Ctrl, ⌘ or Shift, as in every skin; Alt did it until 9 Dec 2026)
   const t = e.target; if (t && (t.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName))) return;
   const k = AKEYS.find(x => (KEYCODES[x.key] || ['Key' + x.key, 'Digit' + x.key]).includes(e.code));
   if (!k) return;
@@ -2336,7 +2336,7 @@ function menus(M, ho) {
     mInfo: [[() => w('aboutAm'), openAmigaAbout]],
   };
   const classicZoom = (d) => { const A2 = a(), v = A2.UI.view; if (!v) return; const cx = (A2.map().w) / 2, cy = (A2.map().h) / 2; A2.zoomAt(cx, cy, d > 0 ? 1.3 : 1 / 1.3); };
-  // the Amiga-keys: Intuition draws them, the remake answers them (Alt or the Command key for the right Amiga key)
+  // the Amiga-keys: Intuition draws them, the remake answers them (Ctrl, ⌘ or Shift + the letter for the right Amiga key; Alt until 9 Dec 2026, Jake: the same keys as every skin)
   AKEYS.length = 0;
   for (const k of Object.keys(ITEMS)) for (const it of ITEMS[k]) {
     const key = it[5]; if (!key) continue;

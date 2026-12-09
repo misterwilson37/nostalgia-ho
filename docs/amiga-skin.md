@@ -293,7 +293,7 @@ own pens:
   item is ghosted with the pattern 0x8888 / 0x2222 in BlockPen (AROS RenderDisabledPattern);
   the remake hides items rather than disabling them, so this is only in the CSS. The program
   has no separators; the remake's are drawn as a GadTools bar label (2 pixels of DetailPen,
-  AROS `gadtools/menus.c`). The Amiga-keys answer Alt or Command + the letter.
+  AROS `gadtools/menus.c`). The Amiga-keys answer Ctrl, Command or Shift + the letter (Alt did until 9 Dec 2026: the same keys as every skin, `docs/STATUS.md`, Keyboard shortcuts).
 - **Gadget states.** Buttons and toggles are BOOLGADGETs with Flags 0, that is GADGHCOMP
   (`FUN_001022ba`): while held, Intuition complements the select box, so a button turns dark
   red (15) with white text and its bevel turns round. A GADGDISABLED gadget (table flag

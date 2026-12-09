@@ -81,12 +81,12 @@ private repo, `originals/mac-2.0-manual/`) is now 2.0.1's Help the same way (7 D
 - **Keyboard shortcuts (Shift + the original's key): done 9 Dec 2026** (Jake: "let's just make them all shift"; the brief and plan are history,
   `docs/archive/brief-shortcuts.md`, `docs/archive/shortcuts-plan.md`). Every menu item that shows a key (⌘T, `[Ctrl+T]`, Ctrl+M in the Windows
   look, Alt+1) is run by Shift + that key, in every skin that has menus (`shiftItem` in `js/skins/classic/ui.js`: it reads the key from what the
-  menu shows, so there is no second list); End Turn is Shift+T in the skins with no menu keys too (Classic, Palm, iOS). Off while a text box has the focus or
+  menu shows, so there is no second list); End Turn is Shift+T in the skins with no menu keys too (Classic, iOS). Off while a text box has the focus or
   a window is open; a dimmed item does nothing; a held key once. Where the letters pick a star by its name (Mac 1.2F-2.0.1, DOS, Windows 3.1) Shift +
   a command's key runs the command and a Shifted letter that is no command still picks a star. The menu items' tooltips say "Shift+T does it too";
   plain T, which was the remake's own and not in the original, no longer ends the turn (Jake, 9 Dec). **Ctrl + the key or ⌘ + the key** (either) does it too
   in every skin whose menus show a key, wherever the browser lets the page have it; it keeps ⌘T, ⌘W, ⌘N and ⌘Q, so Shift is the one that always works (Jake, 9 Dec:
-  consistent). Classic, Palm and iOS show no keys: Shift+T only. Checked 9 Dec in a headless browser (`node tools/shift-keys.js`: End Turn and a zoom key in every
+  consistent). Classic and iOS show no keys: Shift+T only (the Palm has its own, /T and the rest, in its menus: Shift, Ctrl and ⌘ run them). The Amiga's keys, which were Alt + the letter, are Ctrl, ⌘ or Shift + the letter now (its End Turn is Z, as in the original, so Shift+T does nothing there). Checked 9 Dec in a headless browser (`node tools/shift-keys.js`: End Turn and a zoom key in every
   skin, Amiga included; Ctrl+T and ⌘T by hand in six). **Left:** ⌘† (End Turn & Switch Players) and 5.0.5's ⌘? have no letter or digit: not wired; the plan's one-time
   "use Shift+D" note was not built (a browser takes Ctrl+R, Ctrl+L and the like before a page can note anything, and a note on Ctrl+C would be wrong);
   the Edit menu's keys (Z X C V A) are not Shift keys (they belong to the text boxes).
