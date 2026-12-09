@@ -7073,7 +7073,7 @@ function newGameDialog() {
   if (!window.HOSKINS || !HOSKINS.osChoices) pick.osSel.closest('label').hidden = true;
   f.append(
     // above the line: the original game's own New Game window
-    el('label', null, el('span', null, 'Your name'), el('input', { name: 'name', value: localStorage.getItem('ho5.name') || 'Jake', maxlength: 20 })),
+    el('label', null, el('span', null, 'Your name'), el('input', { name: 'name', value: localStorage.getItem('ho5.name') || '', maxlength: 20 })),
     el('label', null, el('span', null, 'Galaxy name'), el('input', { name: 'galaxy', value: 'Milky Way', maxlength: 24 })),
     sel('female', 'Your hat', [['0', 'Cowboy'], ['1', 'Cowgirl']], '0'),
     sel('humans', 'People playing on this computer', [1, 2, 3, 4, 5, 6].map(n => [String(n), n === 1 ? 'Just me' : `${n} (take turns)`]), '1'),

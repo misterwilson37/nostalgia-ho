@@ -36,7 +36,8 @@ The rules are done (`coverage-505.md`), the display audit is finished (`node too
 3. **The Mac OS X (Aqua) look** carries the "i" (`mac505-aqua`) until Jake has a capture of 5.0.5 on Mac OS X (`docs/roadmap.md`).
 4. **Jake's play-test issues** (`docs/issues-505-android.md`): M1, M3 and M5 settled or done; M2 answered by the code (Build
    opens on the design chosen last this game, else the newest: FUN_10099420, unit 7, as the remake does); M4 (the nameless design)
-   not settled in the code, and the remake never makes one.
+   traced in the code 30 Nov (Build with no design selected, `FUN_1005cf40`, the window's unfilled record), waiting on Jake's
+   recipe on the Mac; the remake never makes one.
 5. ~~**Points after an Auto Play win**~~ **Settled 7 Dec 2026:** 5.0.5 gives them however the last turn was played (the win check
    `FUN_1007acf0` and the award `FUN_100b24c0` look only at the demo); the remake had given none, a guess, and now gives them.
 6. ~~**The Income line and the opening interest**~~ **Fixed 9 Dec 2026** (found from the iOS side, `docs/status-ios.md`): the income view
