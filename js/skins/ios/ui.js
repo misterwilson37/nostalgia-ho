@@ -3299,7 +3299,7 @@ function openSingleShip(flow, cls, index) {
       if (!HO.queueShips(G, a.ME, sid, d.id, n)) { appMessage(rtr(`${G.stars[sid].name}’s queue is full: it holds ${HO.rules(G).queueSlots} kinds of ship.`)); return; }
       a.Sound.play(7006); close(); a.save(); a.renderPanel(); a.draw(); updateShipTypes(flow); return;
     }
-    for (let i = 0; i < n; i++) if (!HO.buildShips(G, a.ME, sid, d.id, 1)) break;
+    HO.buildShips(G, a.ME, sid, d.id, n); // (the whole order at once: -[BuildSingleShipDialog buildShips] tries every ship, rules-original buildFailed505)
     close(); a.save(); a.renderPanel(); a.draw(); updateShipTypes(flow);
   }
   pushScrim(L.scrim);

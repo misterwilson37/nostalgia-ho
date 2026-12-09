@@ -35,6 +35,11 @@ The rules are done (`coverage-505.md`), the display audit is finished (`node too
 6. ~~**The Income line and the opening interest**~~ **Fixed 9 Dec 2026** (found from the iOS side, `docs/status-ios.md`): the income view
    (`FUN_10098650`) draws the stored net, +0x40, and the remake had shown a forecast; and the starting ships had worked the interest out,
    which only a purchase does (`FUN_1007e4a0`; the set-up calls `FUN_1007bcb0` alone after setting +0x4c to 0). Both in `js/rules-original.js`.
+7. ~~**A purchase that fails**~~ **Fixed 9 Dec 2026** (was a "Remake's choice" in `docs/open-questions.md`): `FUN_1007e4a0` counts the ship
+   in the colony's building places (+0x10) before it checks the metal and money, and the Build window (`FUN_1005cf40`) tries every ship
+   ordered, so a failed order still uses its places (`buildFailed505`; the Palm's and iOS's the same). And purchases stop at the stored
+   limit, +0x50 (`lim505`), as 5.0.5's, the Palm's and iOS's purchases, windows and computers do; the remake had used a limit that could
+   never go above 0. A purchase fails only with that limit above 0 (a negative gross income) and the borrow box off. Digests unchanged.
 
 ## Where it stood (26 Nov 2026; history: `mac5` has been built since, see the units)
 

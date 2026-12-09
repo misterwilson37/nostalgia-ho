@@ -884,8 +884,10 @@ function buildShips(G, pid, sid, did, n) {
   for (let i = 0; i < n; i++) {
     if (rules(G).yardRoom && !rules(G).yardRoom(G, p, star, d)) break; // a ruleset's limit on ships built at a colony in a turn (4.0.5: its people)
     const c = shipCostNow(G, p, d);
-    if (p.metal < c.metal) break;
-    if (p.savings - c.money < borrowLimit(G, p)) break;
+    if (p.metal < c.metal || p.savings - c.money < borrowLimit(G, p)) { // short of metal or money: the rest of the order fails the same way
+      if (rules(G).buildFailed) rules(G).buildFailed(G, p, star, d, n - i); // (a ruleset's own: 5.0.5's tries use up the colony's building places all the same)
+      break;
+    }
     p.savings -= c.money; p.metal -= c.metal;
     p.spentThisTurn.push({ did, sid, money: c.money, metal: c.metal });
     d.built++; built++;

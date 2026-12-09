@@ -181,8 +181,6 @@ Where a browser can't do what the original did, or the remake had to pick.
   take turns, with "None" as the remake's own first choice; its countdown is written on
   the End Turn button.
 - The master points one win may add are worked out at the win (5.0.5: when you joined).
-- A purchase that fails for money still uses a building place in 5.0.5; the remake stops
-  at the first ship it can't pay for.
 - The bars' grid colour: a table we haven't read, so a 28 % black.
 - **French and Turkish (the remake's)**: iOS's official translations wherever the English
   is 5.0.5's (nearly everywhere); the remake's lines for what 5.0.5 says differently (the

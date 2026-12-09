@@ -365,7 +365,9 @@ missing, rather than claim it. Mac 1.0 (`10`) is 1.2's ruleset copied (js/rules-
 | 10 | `graphStanding` | the Graph History keeps no technology standing | as 1.2 (as 1.2: rules-10 is 1.2's rules but for what the manuals say; no 1.0 program survives, so this is rules-10's GUESS) |
 | original | `maxHumans` | up to 8 people (the remake's hot seat) | verified: 5.0.5's Num Humans menu offers 1 to 8 (`docs/505-windows.md`, MENU 206) |
 | 301 | `maxHumans` | up to 8 people (the remake's hot seat) | gap: the English 3.0.1 lets 20 − computers join (301fr-findings, `CreateGalaxy` @f0004); the remake stops at 8 |
+| 301 | `buildFailed` | a purchase that fails for metal or money ends the order and leaves nothing behind | not read: whether this version's failed purchase uses anything up (5.0.5's, the Palm's and iOS's still take a building place: js/rules-original.js buildFailed505, 9 Dec 2026) |
 | 12 | `maxHumans` | up to 8 people (the remake's hot seat) | gap: the remake lets up to 8 people take turns (its hot seat); this version's own limit not looked up |
+| 12 | `buildFailed` | a purchase that fails for metal or money ends the order and leaves nothing behind | not read: whether this version's failed purchase uses anything up (5.0.5's, the Palm's and iOS's still take a building place: js/rules-original.js buildFailed505, 9 Dec 2026) |
 | 405 | `maxHumans` | up to 8 people (the remake's hot seat) | gap: the remake lets up to 8 people take turns (its hot seat); this version's own limit not looked up |
 | dos | `maxHumans` | up to 8 people (the remake's hot seat) | gap: the remake lets up to 8 people take turns (its hot seat); this version's own limit not looked up |
 | mac20 | `maxHumans` | up to 8 people (the remake's hot seat) | gap: the remake lets up to 8 people take turns (its hot seat); this version's own limit not looked up |
@@ -377,9 +379,13 @@ missing, rather than claim it. Mac 1.0 (`10`) is 1.2's ruleset copied (js/rules-
 | original | `reportHistory` | no past reports kept (the turn's only) | gap: 5.0.5 has a Message History window (MENU 136, ⌘1); how the remake keeps it against `rs.reportHistory` not checked |
 | palm | `reportHistory` | no past reports kept (the turn's only) | gap: the Palm has a Message History (palm-findings); not checked against `rs.reportHistory` |
 | dos | `reportHistory` | no past reports kept (the turn's only) | gap: 2.0's report window scrolls (evolution.md, the 2.0.1 changes); how far back not checked |
+| dos | `buildFailed` | a purchase that fails for metal or money ends the order and leaves nothing behind | not read: whether this version's failed purchase uses anything up (5.0.5's, the Palm's and iOS's still take a building place: js/rules-original.js buildFailed505, 9 Dec 2026) |
 | mac20 | `reportHistory` | no past reports kept (the turn's only) | gap: as dos |
+| mac20 | `buildFailed` | a purchase that fails for metal or money ends the order and leaves nothing behind | not read: whether this version's failed purchase uses anything up (5.0.5's, the Palm's and iOS's still take a building place: js/rules-original.js buildFailed505, 9 Dec 2026) |
 | 405 | `reportHistory` | no past reports kept (the turn's only) | gap: not checked |
+| 405 | `buildFailed` | a purchase that fails for metal or money ends the order and leaves nothing behind | not read: whether this version's failed purchase uses anything up (5.0.5's, the Palm's and iOS's still take a building place: js/rules-original.js buildFailed505, 9 Dec 2026) |
 | mac405 | `reportHistory` | no past reports kept (the turn's only) | gap: not checked |
+| mac405 | `buildFailed` | a purchase that fails for metal or money ends the order and leaves nothing behind | not read: whether this version's failed purchase uses anything up (5.0.5's, the Palm's and iOS's still take a building place: js/rules-original.js buildFailed505, 9 Dec 2026) |
 | original | `scrapTypeOwnMetal` | the report counts all the metal that came back | gap: the report's figure in this version not checked (2.0 counts only its own stars') |
 | palm | `scrapTypeOwnMetal` | the report counts all the metal that came back | gap: the report's figure in this version not checked (2.0 counts only its own stars') |
 | ios | `scrapTypeOwnMetal` | the report counts all the metal that came back | gap: the report's figure in this version not checked (2.0 counts only its own stars') |
@@ -402,6 +408,7 @@ missing, rather than claim it. Mac 1.0 (`10`) is 1.2's ruleset copied (js/rules-
 | 10 | `shipsAdded` | ships joining a fleet change nothing more | as 1.2 (as 1.2: rules-10 is 1.2's rules but for what the manuals say; no 1.0 program survives, so this is rules-10's GUESS) |
 | 10 | `yardRoom` | no per-colony limit | unused: ships are queued (MANUAL p. 21) |
 | 10 | `hoedown` | no Full Hoedown items | verified: no 1.0 program survives, so it has no jokes of its own to turn up (`docs/hoedown.md` starts at 1.2) |
+| 10 | `buildFailed` | a purchase that fails for metal or money ends the order and leaves nothing behind | not read: whether this version's failed purchase uses anything up (5.0.5's, the Palm's and iOS's still take a building place: js/rules-original.js buildFailed505, 9 Dec 2026) |
 
 ## Settled from the versions' code (October 2026)
 

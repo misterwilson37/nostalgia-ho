@@ -2809,6 +2809,17 @@ function fleetArrives505(G, f) {
 // turn's buying at the star (FUN_1007e4a0 counts a purchase that then fails
 // for want of money or metal too)
 const yardRoom505 = (G, p, s) => popU(s) > (p.spentThisTurn || []).filter(e => e.sid === s.id).length;
+// CONFIRMED (FUN_1007e4a0 adds one to the colony's ships built this turn, +0x10, before it checks the metal (+0x58) and the money
+// (+0x48 less the price under the limit +0x50); the Build window's FUN_1005cf40 calls it once for each ship
+// ordered and does not stop when one fails; the Palm's FUN_00043754 → FUN_0004d9d6 and iOS -[BuildSingleShipDialog buildShips]
+// → FUN_1000375b0 the same): every ship of an order that fails still takes a building place this turn. The windows offer only what the
+// money pays for (FUN_1009ab50, iOS determineCapacity), counted from the savings, or from the savings less the limit with the borrow box
+// on; so one fails only when the limit is above 0 (a negative income) and the box is off. Kept as entries of no cost (did -2) in this
+// turn's purchases, which yardRoom505 counts and an undo passes over. (The remake stopped at the first failure until 9 Dec 2026.)
+function buildFailed505(G, p, s, d, left) {
+  const st = p.spentThisTurn || (p.spentThisTurn = []);
+  for (let i = 0; i < left; i++) st.push({ did: -2, sid: s.id, money: 0, metal: 0, failed: true });
+}
 // CONFIRMED (FUN_1007e4a0, buying a ship): new ships of a design other than
 // Scouts and Colony Ships join a fleet at the colony that has ships of that
 // design, has no orders and was built this turn (+0x74); otherwise a new fleet
@@ -2964,7 +2975,11 @@ E.registerRules('original', {
   // record, or Current); a heading sorts by its column; there is no Go To Star, only OK. Which column it opens sorted by, and the
   // direction, is the Preferences' (+0x2c0, +0x2c4), whose first value was not found: Quality, best first (LIKELY).
   exploredList: { layout: '505', title: 'Explored Stars', go: '', noClimate: '', own: '', free: '', enemy: '', quality: (p, k) => starRating(p, k) },
-  borrowLimit, projected, economy, afterMovement, refuel, settle, canColonize, exploreQuality, starRating, battle: battle505,
+  // CONFIRMED (FUN_1007e4a0, buying a ship: +0x48 less the price under +0x50 fails; the Build window FUN_1009ab50: +0x48 less +0x50
+  // with the borrow box on; the computers' FUN_100852d0 the same; iOS FUN_1000375b0 and determineCapacity at +0x50 / +0x58): the 5.0.5
+  // family's purchases stop at the stored limit, +0x50 (lim505: -5 x the gross income at each turn's end, above 0 when the gross is
+  // negative). The remake had used -5 x max(income, 0), never above 0, until 9 Dec 2026 (the dip and the turn already used +0x50).
+  borrowLimit: (G, p) => is505(G) ? limit505(G, p) : borrowLimit(G, p), projected, economy, afterMovement, refuel, settle, canColonize, exploreQuality, starRating, battle: battle505,
   observe: observeHook, scrapReturn, scrapInSpace, randomEvents, fleetArrives,
 });
 // 5.0.5's own hooks. They are not enumerable, so the rulesets built on this
@@ -2998,7 +3013,7 @@ Object.defineProperties(E.RULESETS.original, Object.fromEntries(Object.entries({
   // grid at 100, 200 ... 1,000 per mille on it, FUN_1008aff0); the locked
   // bars (barLocked505) and the battle window's ship panel (battlePanel505)
   barScale: { budget: 'log', tech: 'log' }, barGrid: { n: 10, tick: 3, line: true } /* FUN_1008aff0: ten lines through the bars, a black tick 3 pixels long at the top (the Palm's own: rules-palm) */, barLocked: barLocked505, battlePanel: battlePanel505, battlePanelIn: battlePanel505In, battlePanelWords: words505,
-  fleetFor: fleetFor505, shipsAdded: shipsAdded505, yardRoom: yardRoom505, addMasterPoints: addMasterPoints505,
+  fleetFor: fleetFor505, shipsAdded: shipsAdded505, yardRoom: yardRoom505, buildFailed: buildFailed505, addMasterPoints: addMasterPoints505,
   bars: bars505, setBars: setBars505, slots301: slots505, colSlots: colSlots505, keyPm, setKeyPm, giveBarPercent: giveBar505, share505,
   terraLeft: (G, p, s) => bars505(s)[0] !== -1,
   // the windows (the skin builds them; docs/coverage-505.md)

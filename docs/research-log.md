@@ -1228,3 +1228,7 @@ None of the rules.
 - **9 Dec 2026, Android A1 kept as released** (Jake): unpatched, the android skin draws the program's lines (the sidebar's frames,
   the bars' grid, the graph's lines, the fleets' paths) over any open window, as the Fire does (shot 181405); the patch's
   `windowsOnTop` does not (`docs/fixes.md`, "Android").
+- **9 Dec 2026, failed purchases and the borrowing limit** (5.0.5, Palm, iOS, Android): every ship of an order is tried, and each one
+  counts in the colony's building places before the money is checked (`FUN_1007e4a0`, `FUN_1005cf40`; Palm `FUN_0004d9d6`, iOS
+  `FUN_1000375b0`); purchases stop at the stored limit +0x50, which can be above 0. `buildFailed505` and the family's `borrowLimit`
+  (`js/rules-original.js`), the engine's `rs.buildFailed` (`docs/fallbacks.md`); `docs/status-505.md` item 7.

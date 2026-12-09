@@ -973,7 +973,7 @@ function buildDown(x, y) {
     const k = bsCosts(a), n = Math.min(BS.n, k.max);
     const go = () => {
       if (n >= 1) { const d = H.findOrCreateDesign(G, p, spec); let built = 0;
-        for (let i = 0; i < n; i++) if (H.buildShips(G, a.ME, BS.sid, d.id, 1)) built++; else break;
+        built = H.buildShips(G, a.ME, BS.sid, d.id, n); // (the whole order: FUN_00043754 tries every ship, rules-original buildFailed505)
         if (built && a.Sound) a.Sound.play(7006); }
       closeBuild(); a.renderPanel(); a.draw(); a.save(); };
     const MS = H.rules(G).manyShips, ask = MS && n >= MS.at && (spec.type === 'scout' ? 35 : spec.type === 'tanker' ? 36 : 0);
