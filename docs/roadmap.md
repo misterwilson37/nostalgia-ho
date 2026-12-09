@@ -242,7 +242,7 @@ system (`rs.fixes` / the patch), never changes to the base text.
 
 **Online, outside the code:**
 12. Two-player online games work (Jake, October 2026).
-13. Make sure the latest `firestore.rules` is published (it gained users/{uid}/prefs).
+13. ~~Make sure the latest `firestore.rules` is published (it gained users/{uid}/prefs).~~ Done: checked 9 Dec 2026, the console's rules match the repo file.
 14. Optional: serve sign-in from spacewardho.com (Firebase Hosting) so Google's screen stops
     naming nostalgia-ho.firebaseapp.com; server-side turns (Cloud Functions, Blaze plan) would
     end peeking and cheating in online games.
