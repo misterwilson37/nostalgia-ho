@@ -7596,23 +7596,21 @@ function shiftItem(e) {
     if (s.alt) { alt = alt || fn; continue; }
     return fn;
   }
+  // (a skin with no key on any menu item, Classic, Palm and iOS: Shift+T presses End Turn)
+  if (!alt && e.code === 'KeyT' && !SHIFT_MENUS.some(it => it[5] && shiftCode(T.keyName ? T.keyName(it[5]) : '⌘' + it[5]).code === 'KeyT')) return () => { const b = document.querySelector('#msg .clock'); if (b) b.click(); };
   return alt;
 }
 window.addEventListener('keydown', guard((e) => { // (the window, in the bubbling phase: after the skins' own handlers, which may have taken the key)
   if (e.defaultPrevented) return;
   const fn = shiftItem(e); if (fn) { e.preventDefault(); fn(); }
 }));
-// End Turn from the keyboard: Shift+T in every skin (the original's key shown after it, and the menu items above run it); plain T too where the letters don't
-// pick a star (the skins with no menu key: Shift+T is this).
+// End Turn from the keyboard: Shift+T in every skin (the original's key shown after it); the menu items above run it where the skin has the key. Plain T is not
+// the original's, so it does nothing (removed 9 Dec 2026, Jake). Tab, the next fleet, is the remake's own.
+// (a skin with no menu key, Classic, Palm and iOS, has Shift+T as below)
 const END_KEY = () => `Keyboard: Shift+T${T.endTurnKey ? ` (in the original: ${T.endTurnKey})` : ''}`;
 document.addEventListener('keydown', guard((e) => {
   if (UI.modal || !G) return;
   if (e.key === 'Tab' && e.target === document.body) { e.preventDefault(); nextFleet(); }
-  const typing = /^(INPUT|SELECT|TEXTAREA)$/.test(e.target.tagName);
-  if ((e.key === 't' || e.key === 'T') && !typing && !e.altKey && !T.lettersPickStars) {
-    const btn = document.querySelector('#msg .clock');
-    if (btn) { e.preventDefault(); btn.click(); }
-  }
 }));
 
 // ---------- hover help ----------

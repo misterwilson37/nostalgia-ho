@@ -560,7 +560,6 @@ function dosKeys() {
     else if (e.altKey && !e.ctrlKey && /^[12]$/.test(e.key)) k = 'Alt+' + e.key;
     else if (!e.ctrlKey && !e.altKey && !e.metaKey && (e.key === '+' || e.key === '-' || e.key === '=')) k = e.key === '=' ? '+' : e.key;
     if (!k) return;
-    if (k === 'Ctrl+T' && document.querySelector('#msg .clock')) return; // (the classic skin's T key takes Ctrl+T too and presses End Turn: once, not twice, which ended two turns, 6 Dec 2026)
     if (winOn()) { if (WINKEY_DOS[k]) k = WINKEY_DOS[k]; else if (WINKEY[k]) return; } // (the Windows look takes the Windows program's keys, not the DOS ones)
     const M = menuLayoutDos();
     for (const m in M) for (const it of M[m]) if (it[5] === k) { if (typeof it[1] !== 'function' || (it[2] && !it[2]()) || (it[4] && it[4]())) return; e.preventDefault(); it[1](); return; }
