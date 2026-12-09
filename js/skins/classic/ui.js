@@ -195,7 +195,9 @@ const Prefs = { celsius: false, temp: null, important: false, review: null, hint
   // (euroSign: null until the player chooses; HO.prefs.euro follows it, HO.currency)
   euroSign: null, jumpHistory: true, autoZoom: false, autoOff: false,
   // the note about the browser's own shortcuts (shellNote, below): off once the player ticks "Don't show this again"
-  shortcutNote: true };
+  shortcutNote: true,
+  // Shift + a command's key runs the command (the Ho! menu's "Shift + key runs commands"); off, a Shifted letter only picks a star where letters do
+  shiftKeys: true };
 try { const s = JSON.parse(localStorage.getItem('ho5.prefs') || '{}'); if (s.sound === false) Sound.on = false; if (s.music) Sound.music = true; for (const k in Prefs) if (s[k] != null) Prefs[k] = s[k];
   // (before the three-way choice there was one box, "Temperatures in Celsius": a player who ticked it chose °C)
   if (s.temp === undefined && s.celsius) { Prefs.temp = 'C'; Prefs.celsius = false; } } catch (e) {}
@@ -7413,7 +7415,7 @@ function setupMenus(again) {
     // (the remake's own players window, in the Ho! menu in every look, modern conveniences or not: Jake, 6 Dec 2026; each version's own players and
     // compare windows stay in its look's menus)
     ['Players and history', () => G && openPlayers(), () => !!G], ['-'],
-    ['Skin and OS look…', openSkin], ['Sounds…', () => openSounds()], ['Language…', openLanguage, () => !!(G && !G.online && HO.languages(HO.ownRules(G)).length)], ['Temperatures…', openTemperature],
+    ['Skin and OS look…', openSkin], ['Shift + key runs commands', () => { Prefs.shiftKeys = !Prefs.shiftKeys; savePrefs(); }, () => !!G, () => Prefs.shiftKeys], ['Sounds…', () => openSounds()], ['Language…', openLanguage, () => !!(G && !G.online && HO.languages(HO.ownRules(G)).length)], ['Temperatures…', openTemperature],
     [MODERN_TEXT.replace(/:.*/, ''), () => { if (G) setModern(!modern()); else toast('Modern conveniences are chosen for each game: start or continue one first.'); }, null, () => modern()],
     // (any version's auto play for this game, the only one for a version that had none: modern conveniences; Jake, 5 Dec 2026)
     ['Auto play, any version…', () => openAutoPlayPicker(), () => !!(G && !G.over && modern())],
@@ -7586,7 +7588,7 @@ function shiftKeyOf(key) {
 }
 function shiftItem(e) {
   // Shift + the key, or Ctrl / ⌘ + the key (where the browser lets the page have it: not ⌘T, ⌘W, ⌘N, ⌘Q in most); Ctrl or ⌘, whichever the player's fingers know
-  if (!G || e.altKey || e.repeat || !(e.shiftKey ? !e.ctrlKey && !e.metaKey : e.ctrlKey !== e.metaKey)) return null;
+  if (!G || e.altKey || e.repeat || (e.shiftKey && !Prefs.shiftKeys) || !(e.shiftKey ? !e.ctrlKey && !e.metaKey : e.ctrlKey !== e.metaKey)) return null;
   const t = e.target; if (t && (t.isContentEditable || /^(INPUT|SELECT|TEXTAREA)$/.test(t.tagName))) return null;
   if (UI.modal || UI.screen || document.querySelector('.scrim, .ios-gscrim')) return null;
   let alt = null;

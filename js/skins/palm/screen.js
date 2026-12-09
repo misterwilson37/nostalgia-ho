@@ -2275,7 +2275,7 @@ function buildMenuParts() {
     if (PM.open && (e.key === 'ArrowRight' || e.key === 'ArrowLeft')) { PM.m = (PM.m + (e.key === 'ArrowRight' ? 1 : MENUS().length - 1)) % MENUS().length; PM.hi = -1; paint(); e.preventDefault(); return; }
     if (PM.open && (e.key === 'ArrowDown' || e.key === 'ArrowUp')) { const g = menuGeom()[PM.m], n = g.rows.length; let i = PM.hi; for (let k = 0; k < n; k++) { i = (i + (e.key === 'ArrowDown' ? 1 : n - 1) + n) % n; if (g.rows[i].it !== '-') break; } PM.hi = i; paint(); e.preventDefault(); return; }
     if (PM.open && e.key === 'Enter' && PM.hi >= 0) { runItem(menuGeom()[PM.m], PM.hi); e.preventDefault(); return; }
-    if (e.altKey || e.repeat || !(e.shiftKey ? !e.ctrlKey && !e.metaKey : e.ctrlKey !== e.metaKey) || /^(INPUT|SELECT|TEXTAREA)$/.test(e.target.tagName)) return; // (Shift too, as in every skin: 9 Dec 2026)
+    if (e.altKey || e.repeat || (e.shiftKey && API() && !API().Prefs.shiftKeys) || !(e.shiftKey ? !e.ctrlKey && !e.metaKey : e.ctrlKey !== e.metaKey) || /^(INPUT|SELECT|TEXTAREA)$/.test(e.target.tagName)) return; // (Shift too, as in every skin: 9 Dec 2026)
     const a = API(); if (!a || !a.G || a.UI.modal) return;
     const k = e.key.length === 1 ? e.key.toUpperCase() : null; if (!k) return;
     for (const g of menuGeom()) { const i = g.rows.findIndex(r => r.it !== '-' && r.it[5] === (k === '=' ? '+' : k)); if (i >= 0) { e.preventDefault(); runItem(g, i); return; } }

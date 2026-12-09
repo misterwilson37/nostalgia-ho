@@ -2242,7 +2242,7 @@ function markKeys(root) {
 }
 const KEYCODES = { '+': ['Equal', 'NumpadAdd', 'BracketRight'], '-': ['Minus', 'NumpadSubtract', 'Slash'] };
 document.addEventListener('keydown', (e) => {
-  if (!document.documentElement.classList.contains('amiga') || e.altKey || e.repeat || !(e.shiftKey ? !e.ctrlKey && !e.metaKey : e.ctrlKey !== e.metaKey)) return; // (Ctrl, ⌘ or Shift, as in every skin; Alt did it until 9 Dec 2026)
+  if (!document.documentElement.classList.contains('amiga') || e.altKey || e.repeat || (e.shiftKey && api() && !api().Prefs.shiftKeys) || !(e.shiftKey ? !e.ctrlKey && !e.metaKey : e.ctrlKey !== e.metaKey)) return; // (Ctrl, ⌘ or Shift, as in every skin; Alt did it until 9 Dec 2026)
   const t = e.target; if (t && (t.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName))) return;
   const k = AKEYS.find(x => (KEYCODES[x.key] || ['Key' + x.key, 'Digit' + x.key]).includes(e.code));
   if (!k) return;
