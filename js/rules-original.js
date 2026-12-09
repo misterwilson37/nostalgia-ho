@@ -2873,15 +2873,25 @@ function shipsAdded505(G, f, d, n) {
 // 0x100e3f10 + 0x20); 65,535 or more is no limit. A win adds the points
 // (FUN_10055f60: 3^((max(30, d) - 30) / 10), at most 10,000,000) up to that
 // limit, so one win raises you at most past your next rank; the report says
-// what was added.
-function addMasterPoints505(total, pts) {
+// what was added. The limit is the one noted at the join (FUN_10063a40 @
+// 10063b0c: FUN_10056000 of the preferences' points, +0x228, plus +0x2bc, the
+// points a network server's list gave your name (FUN_10051180), which the
+// remake has none of), not worked out again at the win (FUN_100b24c0 reads
+// +0x2a); iOS the same (-[EndGameLayer updateMasterPoints] 0x10009d2cc reads
+// player +0x2e). The page notes your points when it starts the game
+// (G.joinPoints, ui.js); a game without them (an online game, or one saved
+// before 9 Dec 2026) is capped from the points at the win, as the remake had.
+function mpCap505(total) {
   const R = (DATA.ranks || []).map(r => r[1]);
-  if (!R.length) return total + pts;
-  if (total >= 1e9) return total;
+  if (!R.length) return 0xffff;
+  if (total >= 1e9) return 0;
   let r = 0; while (r < 24 && !(total < R[r + 1])) r++;
   const nx = r + 1, next = nx < 24 ? R[nx] + trunc((R[nx + 1] - R[nx]) / 2) : nx === 24 ? R[24] + 1 : Infinity;
-  const cap = next - total;
-  return total + (cap >= 0x10000 ? pts : Math.min(pts, Math.max(0, cap)));
+  return Math.min(0xffff, Math.max(0, next - total));
+}
+function addMasterPoints505(total, pts, joined) {
+  const cap = mpCap505(typeof joined === 'number' ? joined : total);
+  return total + (cap === 0xffff ? pts : Math.min(pts, cap));
 }
 // the budget panel: this turn's money (player +0x38) with the interest and
 // the colonies' losses (but those being evacuated) as pass 1 will take them

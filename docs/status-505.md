@@ -48,6 +48,12 @@ The rules are done (`coverage-505.md`), the display audit is finished (`node too
    `FUN_10072a10` sends report 500 on every step of the turn, and the page has done so since d534f14 (6 Dec): `addTurnNotes`
    (`js/skins/classic/ui.js`) sends one of `rs.hintTexts` a step, so 20, 30 or 50 years a turn give 2, 3 or 5. Checked: a 5.0.5 game set
    to 20 years a turn got 2 hints at End Turn, 2000 to 2020.
+10. ~~**The master points cap from the join**~~ **Done 9 Dec 2026** (was a "Remake's choice"): 5.0.5 notes what one win may add when you
+   join (`FUN_10063a40`, player +0x2a), and the award (`FUN_100b24c0`) uses that, not your points at the win; iOS the same (+0x2e). The
+   page notes your points as it starts the game (`G.joinPoints`, kept in the save); `mpCap505` and `addMasterPoints505`
+   (`js/rules-original.js`), and iOS's and Android's Game Center record through `o.joined`. Online games (no one page starts them for
+   you) and older saves still cap from the points at the win. Checked: 120 points at the join, a 1,000,000-point win at 5,000 points
+   adds 55 (the cap from 120), against 10,000 from 5,000; `G.joinPoints` is in the saved game.
 
 ## Where it stood (26 Nov 2026; history: `mac5` has been built since, see the units)
 

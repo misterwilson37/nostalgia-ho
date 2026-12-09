@@ -858,7 +858,8 @@ These are what 5.0.5's code does and what the remake now does; they look like sl
    giver at the end of the turn too, `rs.giftNewsAtEnd`.)*
 6. **Master points**: the cap on what one win adds is worked out at the win from your
    points then; 5.0.5 notes it when you join the game (`FUN_10063a40`). With one human
-   it is the same.
+   it is the same. *(Changed 9 Dec 2026: noted when the game starts now, `G.joinPoints`; a win in another
+   saved game in between had made it differ.)*
 7. **Several humans** play hot seat (5.0.5 also by network and by game file).
 8. **The clock's random numbers** (`FUN_10054d40`: the computers' sexes and names, the
    design window's names) are a stream of the remake's own, apart from the game's
@@ -1036,7 +1037,7 @@ These are what the Palm code does and what the remake now does; they look like s
 5. **Gifts**: the sender hears at once (Palm: in pass 2b, 0x44e/0x44f). *(Changed 7 Dec 2026: at the end
    of the turn now, as the Palm.)*
 6. **Master points**: the cap is worked out at the win (Palm notes it at the new game,
-   `FUN_000395a6`); the same with one human.
+   `FUN_000395a6`); the same with one human. *(Changed 9 Dec 2026: noted at the new game now.)*
 7. **Several humans** play hot seat with the remake's own cover screen. The Palm game
    has room for one: its Players window (tFRM 1300, `FUN_00039c2c`) adds a person through
    `FUN_0003412a`, which refuses once the game exists (0x1390) or has a player (0x13a2),
@@ -1236,3 +1237,8 @@ None of the rules.
   the year 2000's research and budget shares as the preferences New Game uses; the remake now does (`docs/status-505.md` item 8).
 - **9 Dec 2026, a hint for every 10-year step** (5.0.5, Palm, iOS, Android): already built in d534f14; the open question was stale and is
   gone, and the `hintTexts` comment in `js/rules-original.js` now says a step, not a turn (`docs/status-505.md` item 9).
+- **9 Dec 2026, the master points cap from the join** (5.0.5, Palm, iOS, Android): 5.0.5 notes the cap in the player record when you join
+  (`FUN_10063a40` → `FUN_10056000`, +0x2a; the award `FUN_100b24c0` reads it, 0xffff no limit), iOS the same (player +0x2e, read by
+  `-[EndGameLayer updateMasterPoints]`). The page notes your points when it starts a game (`G.joinPoints`) and `addMasterPoints505`
+  caps from them (`mpCap505`). The join adds +0x2bc, points a network server's list gives your name (`FUN_10051180`); the remake has
+  no such server. An online game, or one saved before today, still caps from the points at the win (`docs/status-505.md` item 10).

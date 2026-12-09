@@ -2437,7 +2437,7 @@ function awardMasterPoints(byComputer) {
   const pr = profile(), before = rankOf(pr.points);
   // rs.addMasterPoints: a ruleset that caps what one win may add (5.0.5)
   const was = pr.points;
-  pr.points = RS.addMasterPoints ? RS.addMasterPoints(was, RS.masterPoints(d)) : was + RS.masterPoints(d);
+  pr.points = RS.addMasterPoints ? RS.addMasterPoints(was, RS.masterPoints(d), G.joinPoints) : was + RS.masterPoints(d);
   const pts = pr.points - was;
   pr.games.push({ date: new Date().toISOString().slice(0, 10), year: G.year, difficulty: d, points: pts, rules: G.rules });
   try { localStorage.setItem('ho5.profile', JSON.stringify(pr)); } catch (e) {}
@@ -2468,7 +2468,7 @@ function score505(g) {
   const d = O.difficulty(Object.assign({}, o, { iqNum: typeof o.iqNum === 'number' ? o.iqNum : IQN[String(o.iq).toLowerCase()] ?? 100, cstart: o.cstart || o.start || 'normal',
     size: typeof o.size === 'number' ? o.size : SZ[String(o.size).toLowerCase()] ?? 50, armageddons: g.armageddons || 0, won: true, year: g.year }));
   const pr = profile(), was = pr.points;
-  pr.points = O.addMasterPoints ? O.addMasterPoints(was, O.masterPoints(d)) : was + O.masterPoints(d);
+  pr.points = O.addMasterPoints ? O.addMasterPoints(was, O.masterPoints(d), g.joinPoints) : was + O.masterPoints(d);
   const pts = pr.points - was;
   pr.games.push({ date: new Date().toISOString().slice(0, 10), year: g.year, difficulty: d, points: pts, rules: g.rules, scored: 'original' });
   try { localStorage.setItem('ho5.profile', JSON.stringify(pr)); } catch (e) {}
@@ -2545,7 +2545,7 @@ function awardGameCenter() {
   G.gcDone = true;
   const won = !!G.over && (G.winners || [G.winner]).includes(ME);
   const d = won && rs.difficulty ? rs.difficulty(Object.assign({}, G.opts, { armageddons: G.armageddons || 0, won: true, year: G.year })) : 0;
-  const r = GC.gameOver(gameCenterRec(GC), { gameId: String(G.opts.seed), won, difficulty: d }, keptStars(G.rules).length);
+  const r = GC.gameOver(gameCenterRec(GC), { gameId: String(G.opts.seed), won, difficulty: d, joined: G.joinPoints }, keptStars(G.rules).length);
   try { localStorage.setItem(GC.key, JSON.stringify(r.rec)); } catch (e) {}
   if (r.points) { const pr = profile(); pr.points = r.rec.master_points; pr.games.push({ date: new Date().toISOString().slice(0, 10), year: G.year, difficulty: d, points: r.points, rules: G.rules }); try { localStorage.setItem('ho5.profile', JSON.stringify(pr)); } catch (e) {} } // (the shared total)
   // (the report is 0x436: in iOS its action is +[EndGameLayer youWon] 0x10009cd18, the You Won dialog, as it comes up (Jake's iOS shot 341: the dialog over
@@ -2742,6 +2742,7 @@ function openHall(kind, at, everyone) {
 function playAgain(o) {
   save();
   G = HO.newGame(Object.assign({ name: me().name, female: me().female, hints: !!Prefs.hints, keptShares: keptShares(G.rules) }, o));
+  G.joinPoints = profile().points; // (the master points one win may add are capped from these, as 5.0.5 notes them at the join: rs.addMasterPoints)
   closeModal(); hideTitle(); ME = 0;
   UI.sel = openingSel(); UI.selFleet = null; UI.fitted = false; fit();
   save(); renderPanel(); draw();
@@ -7288,6 +7289,7 @@ function newGameDialog() {
     const { d, o } = options();
     if (o.keptShares === undefined) o.keptShares = keptShares(o.rules);
     G = HO.newGame(o);
+    G.joinPoints = profile().points; // (the master points one win may add are capped from these, as 5.0.5 notes them at the join: rs.addMasterPoints)
     // the names file: in 2000, after the computers are named, the humans' names join it
     if (HO.rules(G).namesFile) for (const p of HO.humans(G)) keepName(p.female ? 'women' : 'men', p.name);
     // the OS look is kept with the game (G.opts.os) and for the next one

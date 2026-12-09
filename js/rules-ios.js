@@ -221,7 +221,7 @@ const gameCenter = {
   ],
   // an empty record
   blank: () => ({ master_points: 0, games_won: 0, achievements: {}, lastWon: [], ranks: {}, starsDeclined: false }),
-  // a game is over for the human: { gameId, won, difficulty } (difficulty: the
+  // a game is over for the human: { gameId, won, difficulty, joined } (difficulty: the
   // ruleset's rs.difficulty at the win). Returns { rec, points, rank, newRank,
   // askName } and changes nothing else; askName also needs the number of star
   // names kept (named).
@@ -237,7 +237,7 @@ const gameCenter = {
     rec.lastWon = rec.lastWon.concat([o.gameId]).slice(-10);
     rec.games_won++;
     const was = rec.master_points;
-    rec.master_points = O.addMasterPoints(was, O.masterPoints(o.difficulty));
+    rec.master_points = O.addMasterPoints(was, O.masterPoints(o.difficulty), o.joined); // (o.joined: your points when the game began)
     const rank = rankOf(rec.master_points), ranks = rec.ranks = Object.assign({}, rec.ranks);
     let newRank = false;
     if (!ranks[rank]) { newRank = true; for (let i = 0; i <= rank; i++) if (!ranks[i]) ranks[i] = new Date().toISOString().slice(0, 10); }
