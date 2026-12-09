@@ -39,17 +39,18 @@ const SKINS = {
     'It’s an homage, not one of the original programs’ looks, so enjoy it at your own risk. For 5.0.5 as it looked, choose “5.0.5 (Mac OS 9 and X, 2003)”.',
   ] },
 };
-const tr = (s) => (root.HOUI && root.HOUI.t ? root.HOUI.t(s) : s);
+// (every string goes through HOUI.t: the rows are in js/ui-text.js; the names, "by" and "what" fill the %s of a sentence, each in the language first)
+const tr = (s, ...a) => { let i = 0; return root.HOUI && root.HOUI.t ? root.HOUI.t(s, ...a) : s.replace(/%s/g, () => a[i++]); };
 function text(kind, e) {
   if (kind === 'rules') return [
-    COMMON,
-    `You’ve chosen ${e.name}, an AI remake by ${e.by}. It was written from the manual’s descriptions, with guesses for everything the manual doesn’t say: the numbers, the computer players, even the jokes.`,
-    'It’s an homage, not a replacement, so play it at your own risk: it has been tested to play through to the end, but how much fun it is hasn’t been fully judged. For the real thing, choose one of the original versions.',
+    tr(COMMON),
+    tr('You’ve chosen %s, an AI remake by %s. It was written from the manual’s descriptions, with guesses for everything the manual doesn’t say: the numbers, the computer players, even the jokes.', tr(e.name), tr(e.by)),
+    tr('It’s an homage, not a replacement, so play it at your own risk: it has been tested to play through to the end, but how much fun it is hasn’t been fully judged. For the real thing, choose one of the original versions.'),
   ];
-  if (e.lines) return e.lines.map(tr);
+  if (e.lines) return e.lines.map((l) => tr(l));
   return [
-    `You’ve chosen ${e.name}, an AI-made look by ${e.by}: ${e.what}.`,
-    'It’s an homage, not one of the original programs’ looks, so enjoy it at your own risk. For the originals, choose one of the other skins.',
+    tr('You’ve chosen %s, an AI-made look by %s: %s.', tr(e.name), tr(e.by), tr(e.what)),
+    tr('It’s an homage, not one of the original programs’ looks, so enjoy it at your own risk. For the originals, choose one of the other skins.'),
   ];
 }
 
@@ -64,17 +65,17 @@ function show(kind, id) {
   const back = mk('div', 'scrim homage');
   back.style.zIndex = '1000';
   const win = mk('div', 'win mid');
-  win.setAttribute('role', 'dialog'); win.setAttribute('aria-modal', 'true'); win.setAttribute('aria-label', 'About this version');
+  win.setAttribute('role', 'dialog'); win.setAttribute('aria-modal', 'true'); win.setAttribute('aria-label', tr('About this version'));
   const bar = mk('div', 'wtitle');
-  const x = mk('button', 'close'); x.setAttribute('aria-label', 'Close');
-  bar.append(x, mk('span', null, 'An AI homage, not the original'));
+  const x = mk('button', 'close'); x.setAttribute('aria-label', tr('Close'));
+  bar.append(x, mk('span', null, tr('An AI homage, not the original')));
   const body = mk('div', 'wbody');
   body.style.maxWidth = '34em';
   for (const t of text(kind, e)) body.append(mk('p', null, t));
   const lab = mk('label', 'chk');
   const box = mk('input'); box.type = 'checkbox';
-  lab.append(box, mk('span', null, ` Don’t show this again for ${e.name}`));
-  const ok = mk('button', null, 'Got it');
+  lab.append(box, mk('span', null, ' ' + tr('Don’t show this again for %s', tr(e.name))));
+  const ok = mk('button', null, tr('Got it'));
   const row = mk('div'); row.style.cssText = 'display:flex;gap:12px;align-items:center;justify-content:space-between;margin-top:10px;flex-wrap:wrap';
   row.append(lab, ok);
   body.append(row);

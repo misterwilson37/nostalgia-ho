@@ -339,9 +339,9 @@ https://www.deltatao.com/ho/ho4faq/.
 
 ## Long term (no rush; Jake, 6 Dec 2026)
 
-- **The AI-made skins' note in every language.** The homage note's title ("An AI homage, not the original"), its "Don't show this again
-  for …" box, "Got it", and the Cozy and Tactical console notes' sentences are English only (`js/homage.js`); only the Classic layout's
-  two sentences go through `js/ui-text.js`. Jake: zero rush, the AI skins were largely a thought experiment.
+- ~~**The AI-made skins' note in every language.**~~ **Done 9 Dec 2026:** the homage note (`js/homage.js`: its title, "Don't show this again for …", "Got it", the sentences
+  for the AI rulesets and skins, their names and makers) goes through `js/ui-text.js` in all five languages (the words are Claude's and not read by a native speaker or by Gemini
+  yet); `node tools/homage-lang.js` checks every note in every language.
 - **5.0.5 under Mac OS X.** 5.0.5 is a Carbon program (`Spaceward Ho!.app`; its ALRT 1002 asks for CarbonLib 1.4), so it ran on Mac OS
   8.6/9 with CarbonLib and on Mac OS X in Aqua. Every capture of it is from SheepShaver running Mac OS 9.0.4. **Since 6 Dec 2026 (Jake)** the
   mac5 skin offers the Mac OS X look too (OS 9 stays the default): only what the system draws is dressed in Aqua (menu bar and menus, title

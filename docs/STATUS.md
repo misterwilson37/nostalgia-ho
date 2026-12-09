@@ -110,7 +110,7 @@ private repo, `originals/mac-2.0-manual/`) is now 2.0.1's Help the same way (7 D
 - **The adapted translations not yet audited for the rule** (`docs/translations.md`, "Not audited for the rule yet";
   `docs/briefs/briefs-for-other-claudes.md`, job 2). Optional: release months from old archives (job 4).
 - **Full Hoedown's play-changing ideas** (`docs/hoedown.md`, "Would change the play"): not built, for Jake to choose.
-- **Long term (Jake, 6 Dec):** the AI-made skins' note in every language; a capture of 5.0.5 on Mac OS X. `docs/roadmap.md`.
+- **Long term (Jake, 6 Dec):** ~~the AI-made skins' note in every language~~ (done 9 Dec 2026, `node tools/homage-lang.js`; its wording not yet read by Gemini); a capture of 5.0.5 on Mac OS X. `docs/roadmap.md`.
 - **Waiting on others:** Delta Tao's answers (`docs/open-questions.md` section 1); files not in hand (1.2F's colour pictures, the
   German DOS 2.0's disk 2); a real Amiga (optional).
 - **Other versions** (5.0.5, the Palm, iOS / Android, the remake's own skins): see "Other versions" below.
