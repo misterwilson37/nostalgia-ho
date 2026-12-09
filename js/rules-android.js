@@ -65,6 +65,8 @@ Object.assign(rs, {
   fixes: I.fixes.concat([
     { id: 'battleScale', title: 'Battle windows fit the screen (Android look)',
       text: 'In the Android version the battle window is drawn at the scale of the game’s other windows, half as big again on a large tablet, so with many groups of ships it grows taller than the screen: its title, its close button and its round line go off the screen and only Back closes it. iOS 1.2.9, built after it, draws the window at its own size; the patch does the same.' },
+    { id: 'windowsOnTop', title: 'Windows hide the lines behind them (Android look)',
+      text: 'In the Android version the lines the game draws as lines, the side panel’s frames, the bars’ grid lines, the graph’s lines and your fleets’ paths, show through every window, over its words and pictures. iOS 1.2.9 draws its windows cleanly over them; the patch does the same.' },
   ]),
 });
 E.registerRules('android', rs);

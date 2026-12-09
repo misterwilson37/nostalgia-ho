@@ -376,6 +376,7 @@ function buildColumn(app) {
 // what each button of the column does here (the app's toggles, the remake's windows for the screens not yet rebuilt)
 function buildScreen(doc) {
   const app = doc.getElementById('app'); if (!app) return;
+  a1Watch(); // (the android skin's lines over windows, A1: idle unless that skin, its rules, unpatched, and a window open)
   const go = (fn) => () => { const a = A(); if (!a || !a.G) return; try { fn(a); } catch (e) { console.error(e); } };
   buildColumn(app);
   // -[PlanetInfoLayer init]: the HUD strip: HUD-left and HUD-right (CCSpriteScale9, caps 8 and 5), the labels between
@@ -1119,7 +1120,7 @@ function hatName(p) { const a = A(); return 'player_list_' + (a && p.id === a.ME
 // the legend's tint: -[HistoryGraphNode updateMiniIcons] 0x1000ac788 / createMiniIcon: 0x1000ab1b4: a series that shows (selected index 1) has setColor (199, 199, 199) (bytes +0xf of the table at 0x1001495f8), one that does not (index 0) (255, 255, 255): both items are the same picture 0990N
 function tinted(im, k) { const t = document.createElement('canvas'); t.width = im.width; t.height = im.height; const x = t.getContext('2d'); x.drawImage(im, 0, 0); x.globalCompositeOperation = 'multiply'; x.fillStyle = `rgb(${k},${k},${k})`; x.fillRect(0, 0, t.width, t.height); x.globalCompositeOperation = 'destination-in'; x.drawImage(im, 0, 0); return t; }
 function graphVals(h) { const x = h.hx || {}; return [h.inc, x.met, x.sav, h.ships, x.rk].concat(x.tr || [null, null, null, null, null]); }
-function paintGraph(cv, w, h, big, redraw) {
+function paintGraph(cv, w, h, big, redraw, linesOnly) { // (linesOnly: the lines alone, for the android skin's lines over windows, A1)
   const a = A(); if (!cv || !a || !a.G) return;
   const dpr = Math.max(1, Math.min(3, (window.devicePixelRatio || 1) * SCREEN.u)), c = cv.getContext('2d');
   cv.width = Math.round(w * dpr); cv.height = Math.round(h * dpr);
@@ -1127,13 +1128,13 @@ function paintGraph(cv, w, h, big, redraw) {
   const rec = (a.me().hist || []).filter(r => r), flags = graphFlags();
   const L = big ? 70 : 0, R = big ? 20 : 0, B = big ? 75 : 20, T = big ? 10 : 2, gW = w - R - L, gH = h - B - T, x0 = L, y0 = B;
   const fam = getComputedStyle(document.documentElement).getPropertyValue('--appfont') || 'Arial, Helvetica, sans-serif';
-  const text = (t, x, y, size, col, ax, ay) => { // (x, y in the node's y-up points; ax, ay the anchor)
+  const text = (t, x, y, size, col, ax, ay) => { if (linesOnly) return; // (x, y in the node's y-up points; ax, ay the anchor)
     c.save(); c.translate(x, y); c.scale(1, -1); c.font = `${size}px ${fam}`; c.fillStyle = col; c.textAlign = ax === 1 ? 'right' : ax === 0.5 ? 'center' : 'left'; c.textBaseline = ay === 0.5 ? 'middle' : 'alphabetic'; c.fillText(t, 0, ay === 0.5 ? 0 : 0); c.restore();
   };
   const line = (x1, y1, x2, y2) => { c.moveTo(x1, y1); c.lineTo(x2, y2); };
   c.clearRect(0, 0, w, h);
-  if (!big) { c.fillStyle = 'rgba(204,204,204,0.882)'; c.fillRect(0, 0, w, h); }
-  if (big && rec.length >= 2) { // the hats (under the axes and the lines)
+  if (!big && !linesOnly) { c.fillStyle = 'rgba(204,204,204,0.882)'; c.fillRect(0, 0, w, h); }
+  if (big && !linesOnly && rec.length >= 2) { // the hats (under the axes and the lines)
     const xMin = rec[0].y, xMax = rec[rec.length - 1].y + 10, sc = Math.trunc(gW * 100 / (xMax - xMin)), G = a.G, n = G.players.length;
     const out = []; // (player, year), the earliest first; a later one with the same year after
     for (const p of G.players) { if (p.alive) continue; const yr = p.outYear505 || p.outYear || 1; let i = 0; while (i < out.length && !(yr < out[i][1])) i++; out.splice(i, 0, [p, yr]); }
@@ -1174,7 +1175,7 @@ function paintGraph(cv, w, h, big, redraw) {
     }
     c.stroke();
   }
-  if (!big) { // the legend: the series' pictures (0990N, 32 x 14) scaled to (20 - 0.4) / 32, from (2, 2) edge to edge; the ones that show are tinted (199, 199, 199), the others are as drawn
+  if (!big && !linesOnly) { // the legend: the series' pictures (0990N, 32 x 14) scaled to (20 - 0.4) / 32, from (2, 2) edge to edge; the ones that show are tinted (199, 199, 199), the others are as drawn
     const k = (20 - 0.4) / 32;
     for (let s = 0; s < 10; s++) {
       const im = A().IMG && A().IMG[P + '0990' + s]; if (!im || !im.width) { if (redraw) setTimeout(redraw, 300); continue; }
@@ -1315,6 +1316,51 @@ function radicalAction(a, m, id, once) {
   if (document.getElementById('autostop')) return; // (auto play running: the STOP button shows)
   setTimeout(() => { if (!document.querySelector('.ios-gscrim')) openRadicalIOS(); }, 50);
 }
+// Android 1.2.8's lines over windows (Jake's A1; docs/issues-505-android.md): on the Fire every window is opaque, but the lines the program
+// draws as lines (not its pictures or words) come out on top of it: the sidebar's frames (BackgroundBorderNode), the bars' grid lines
+// (HoBarLayer draw, (0, 0, 170)), the graph's lines (GraphNode draw: its fill and legend stay under) and the fleets' paths on the map
+// (shots 181405, 181415, 181425, 182211 and every battle window). iOS 1.2.9 draws its windows cleanly above them (Jake's iOS shots), so this is the
+// port's, kept as released; the patch (windowsOnTop, js/rules-android.js) draws the windows cleanly. The remake draws those lines again on a
+// layer above the windows while one is open, with the android rules and skin.
+let a1Cv = null, a1Timer = 0;
+function a1Wanted() {
+  const a = A(), G = a && a.G;
+  return !!G && document.documentElement.classList.contains('skin-android') && G.rules === 'android' && !HO.fixed(G, 'windowsOnTop')
+    && !!document.querySelector('.ios-gscrim, #app .scrim, body > .scrim');
+}
+function a1Paint() {
+  const want = a1Wanted();
+  if (!want) { if (a1Cv) { a1Cv.remove(); a1Cv = null; } return; }
+  const dpr = window.devicePixelRatio || 1, W = window.innerWidth, H = window.innerHeight;
+  if (!a1Cv) { a1Cv = document.createElement('canvas'); a1Cv.className = 'and-a1'; a1Cv.setAttribute('aria-hidden', 'true'); a1Cv.style.cssText = 'position:fixed;left:0;top:0;width:100vw;height:100vh;z-index:95;pointer-events:none'; document.body.append(a1Cv); }
+  if (a1Cv.width !== Math.round(W * dpr) || a1Cv.height !== Math.round(H * dpr)) { a1Cv.width = Math.round(W * dpr); a1Cv.height = Math.round(H * dpr); }
+  const c = a1Cv.getContext('2d'); c.setTransform(dpr, 0, 0, dpr, 0, 0); c.clearRect(0, 0, W, H);
+  const pn = document.getElementById('panel');
+  if (pn && getComputedStyle(pn).visibility !== 'hidden') {
+    const pr = pn.getBoundingClientRect();
+    c.save(); c.beginPath(); c.rect(pr.left, pr.top, pr.width, pr.height); c.clip();
+    for (const b of pn.querySelectorAll('.box, .ios-income, .ios-pbox, .ios-hist')) { // the frames: the containers' rims (their first inset box-shadow, its colour and width)
+      const r = b.getBoundingClientRect(), m = /^(rgba?\([^)]*\)) 0px 0px 0px ([\d.]+)px inset/.exec(getComputedStyle(b).boxShadow || '');
+      if (!m || r.width < 2 || r.height < 2) continue;
+      const w = +m[2]; c.strokeStyle = m[1]; c.lineWidth = w; c.strokeRect(r.left + w / 2, r.top + w / 2, r.width - w, r.height - w);
+    }
+    c.fillStyle = '#0000aa';
+    for (const g of pn.querySelectorAll('.ios-gl')) { const r = g.getBoundingClientRect(); if (r.width > 0 && r.height > 0) c.fillRect(r.left, r.top, r.width, r.height); }
+    c.restore();
+  }
+  if (gnCv && gnEl && !gnEl.classList.contains('shut')) { // the graph's lines
+    const r = gnCv.getBoundingClientRect();
+    if (r.width > 1) { const t = document.createElement('canvas'); paintGraph(t, 200, 100, false, null, true); c.drawImage(t, r.left, r.top, r.width, r.height); }
+  }
+  const mp = document.getElementById('map'), a = A();
+  if (mp && a && a.appFleetPaths && mp.width) { // the paths, drawn as the map draws them
+    const t = document.createElement('canvas'); t.width = mp.width; t.height = mp.height;
+    const tc = t.getContext('2d'), mc = mp.getContext('2d'); tc.setTransform(mc.getTransform());
+    a.appFleetPaths(tc);
+    const r = mp.getBoundingClientRect(); c.drawImage(t, r.left, r.top, r.width, r.height);
+  }
+}
+function a1Watch() { if (!a1Timer) a1Timer = setInterval(() => { try { a1Paint(); } catch (e) { console.error(e); } }, 150); }
 function afterMsg(box, ctx) {
   { const a = A(), m = ctx && ctx.inbox && ctx.inbox[ctx.idx]; if (m) { novaRelease(a, m); radicalAction(a, m, a && a.msgReportNo ? a.msgReportNo(m) : null, true); } } // (a report coming up: its action, as updateMessageState runs it)
   sizeApply(); // (a game just started or loaded: its modern conveniences decide the interface size before anything is measured)

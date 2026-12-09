@@ -1225,3 +1225,6 @@ None of the rules.
   `FUN_10098650`, Palm `FUN_00047f54`, iOS `-[IncomeLayer updateData]`), which the remake now shows in place of a forecast; and the set-up's
   starting ships no longer work out the interest (`FUN_1006f640` → `FUN_1007bcb0`; only a purchase, `FUN_1007e4a0`, does). iOS shot 005's
   Abundant "(Int: $0)" and $51,020 now match in kind (`docs/status-ios.md`).
+- **9 Dec 2026, Android A1 kept as released** (Jake): unpatched, the android skin draws the program's lines (the sidebar's frames,
+  the bars' grid, the graph's lines, the fleets' paths) over any open window, as the Fire does (shot 181405); the patch's
+  `windowsOnTop` does not (`docs/fixes.md`, "Android").

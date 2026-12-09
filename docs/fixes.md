@@ -808,4 +808,11 @@ apply to it (`I.fixes`, `js/rules-android.js`), and its patch is 1.2.8.1. Its ow
   screen: its title, cross and round line go off it and only Back closes it
   (`docs/issues-505-android.md` A2). *Fix:* iOS 1.2.9's own, scale 1. It is a look,
   so it acts in the android skin (the remake's skins draw the window their own way).
+- **`windowsOnTop`: lines through every window (Jake's A1, 9 Dec 2026).**
+  On the Fire every window is opaque, but what the program draws as lines comes out on top of it: the
+  sidebar's frames, the bars' grid lines, the graph's lines (its fill and legend stay under) and the fleets'
+  paths (shots 181405, 181415, 181425, 182211 and every battle window; words and pictures stay hidden). iOS 1.2.9
+  draws its windows cleanly (Jake's iOS shots), so it is the port's. Jake, 9 Dec 2026: kept as released, the
+  patch fixes it. Unpatched, the android skin with the android rules draws those lines again on a layer above
+  any open window (`a1Paint`, `js/skins/ios/ui.js`); *fix:* no layer.
 

@@ -487,6 +487,7 @@ const ox = (e) => e.offsetX / mapPx()[0], oy = (e) => e.offsetY / mapPx()[1];
 // the map's type (T.mapFont(px): a skin's own font for its names and labels)
 const mapFont = (n, fam) => (T.mapFont && T.mapFont(n)) || `${n}px ${fam || 'Geneva, Verdana, sans-serif'}`;
 const noMousePan = () => !!(T.modernPan && T.modernPan() && !modern());
+const mapCx = () => cx;
 function setupMap() {
   cv = $('#map'); cx = cv.getContext('2d');
   for (let i = 0; i < 260; i++) bgStars.push({ x: Math.random(), y: Math.random(), b: Math.random() });
@@ -1080,8 +1081,8 @@ function dotStart(f, fi, a, k) {
   return [a[0] + (idx === 3 ? 30 : 35) * k, a[1] - (15 - 14 * idx) * k];
 }
 const PATH_GREEN = 'rgb(31,183,20)', PATH_CYAN = 'rgb(187,255,255)';
-function appFleetPaths() {
-  const k = mapK(), pt = (a) => [sx(a.x), sy(a.y)];
+function appFleetPaths(c) { // (c: another canvas's context with the map's transform; the android skin's lines over windows, A1)
+  const cx = c || mapCx(), k = mapK(), pt = (a) => [sx(a.x), sy(a.y)];
   const sel = UI.sel;
   cx.save(); cx.lineWidth = 2; cx.lineCap = 'butt';
   G.fleets.forEach((f, fi) => {
@@ -7609,6 +7610,7 @@ window.addEventListener('DOMContentLoaded', () => {
     fit() { UI.fitted = false; fit(); draw(); }, clampView,
     openBuild, openSplit, openOrganize, organizeStyle, openPlayers, openCompare, openSkills, openScrapTypes, openBattle, lastBattles, battleName, openReports, openAbout, openHelp,
     openRadicalHand, showRank, openWinWindows, openYouWon, openYouLost, // (the originals' own windows, for the tests)
+    appFleetPaths: (c) => { if (G && UI.view) appFleetPaths(c); },
     quitToTitle, evacuateClick, evacuateHere, evacuateLabel, evacuateShown, // (the iOS skin's evacuate button beside the selected colony's bar)
     newGameDialog, saveCopy, titleScreen, hideTitle, continueChecked, importGame, exportGame, visibleTo, doEndTurn, flipBarScale, marksScrap, scrapWords, toggleScrapFleet,
     verOpts, modern, wheelRows, wheelList, wheelBox, hotSeat, openGameText, Prefs, savePrefs, switchPlayers, forceEndTurn, openBattleList, openFixSpending, lastBattles, playOneTurn, showMessages,
