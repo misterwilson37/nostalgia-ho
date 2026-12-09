@@ -8,8 +8,13 @@ came from. Update the line in the same commit as the work, so the next session s
 
 All twelve units are done, the display audit is finished (`node tools/display-audit.js win405`: 8,703 routines, 0 gaps), and Jake's
 26 Nov captures are built. Every "Needs a shared file" question below has been answered in the code (each marked there). Open:
-1. **The windows' place:** the original centres its windows on the screen above the taskbar, so they sit 12-16 pixels higher than
-   the remake's (which centres on the whole page). Not fixed as of 7 Dec.
+1. ~~**The windows' place**~~ **Done 9 Dec 2026** for the dialogs drawn from SPACEHO.EXE's templates (`.w95dlgwin`): every template is a
+   popup at (0, 0) without DS_CENTER (RT_DIALOG styles read 9 Dec), so MFC centres it on its owner, the maximised main window, which
+   covers the screen above the 28-pixel taskbar; the remake now centres them 14 program pixels above the page's middle (`js/skins/w95/style.css`).
+   Checked against crop 004 (Please Identify Yourself): the original's frame rows 133-318, the remake's 132-320 at 640 x 480 (its
+   2 extra rows are the frame's size, as before); 28 device pixels at double size. MFC's centring itself is in MFC40.DLL, not read; the
+   capture agrees. Not moved: the remake's own merged New Game window and the w95msg boxes (Waiting For Other Players, the message
+   boxes), which aren't SPACEHO.EXE dialogs.
 2. **The Ctrl+ keys** are shown in the menus but do nothing: the Shift plan (`docs/briefs/shortcuts-plan.md`), waiting on Jake.
 3. **Jake's look** at `audit/win-4.0.5/remake-compare/` (private repo) and the preview.
 Not shown by choice: the Open Game file window, Chat and the take-over windows (network play only), "Save changes?" (the remake
@@ -266,8 +271,8 @@ Built or checked against `audit/win-4.0.5/captures/Screenshot 2026-11-26 at 9.39
 - **Abandon Planet** (dialog 360, `abandonAsk`): the mascot at left, the question, Cancel and OK: matches 9.43.40.
 - **Destroyed immediately** (9.43.31): the words, the loser's red cross, the luck pictures and "Done" already matched; "Round 1" is
   now drawn under the picture as in the capture.
-- Still different: the original centres its windows on the screen above the taskbar, so they sit 12-16 pixels higher than the
-  remake's (which centres on the whole page).
+- ~~Still different: the original centres its windows on the screen above the taskbar, so they sit 12-16 pixels higher than the
+  remake's (which centres on the whole page).~~ Fixed 9 Dec 2026 (What is left, item 1).
 
 Then the rest of the same set (40 more shots, missed at first):
 
@@ -285,5 +290,5 @@ Then the rest of the same set (40 more shots, missed at first):
 
 **Settled 3 Dec (display audit):** "Save changes?" (dialog 405, OK / Don't Save) does show: FUN_004804c8 asks "%s, do you want to save the changes
 you've made before closing the current game?" on New Game, Open Game or Exit (FUN_00480971) when a one-human game has changed since it was
-last saved. The remake keeps the game as it goes, so nothing is ever unsaved: not shown (docs/display/win405.json). The windows' 12-16 pixel placement difference (above). Keyboard shortcuts:
+last saved. The remake keeps the game as it goes, so nothing is ever unsaved: not shown (docs/display/win405.json). The windows' 12-16 pixel placement difference (above; fixed 9 Dec 2026). Keyboard shortcuts:
 `docs/briefs/shortcuts-plan.md`.

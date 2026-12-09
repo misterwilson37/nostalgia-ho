@@ -255,6 +255,10 @@ html.w95win .scrim > .win ul.reports, html.w95win .scrim > .win .lb, html.w95win
 /* the dialogs drawn from SPACEHO.EXE's templates (screen.js W95DLG) */
 html.w95win .scrim > .win.w95dlgwin { padding: 0; width: auto; max-width: none; max-height: none; overflow: visible; border: 1px solid #000; box-shadow: none; border-radius: 0; }
 html.w95win .scrim > .win.w95dlgwin > .wtitle { display: none; }
+/* (9 Dec 2026) placed as the program's dialogs are: every template is a popup at (0, 0) without DS_CENTER (SPACEHO.EXE's RT_DIALOG),
+   so MFC centres it on its owner, the maximised main window, which covers the screen above Windows 95's 28-pixel taskbar: 14 program
+   pixels above the screen's middle (the 12-16 measured in Jake's captures). The page is the screen; the bottom margin is the taskbar. */
+html.w95win .scrim > .win.w95dlgwin { margin-bottom: 28px; }
 /* the program's own frame (FUN_00411866, every dialog's paint): a 1-pixel black window edge, then five lines inside the client area, black,
    grey, white, grey, black (shots 038, 078: 0 0 130 255 130 0 from the outside); the controls keep their places from the client's corner */
 html.w95win .scrim > .win.w95dlgwin .wbody { padding: 0; overflow: visible; margin: 0; border: 0; box-shadow: inset 0 0 0 1px #000, inset 0 0 0 2px #828282, inset 0 0 0 3px #fff, inset 0 0 0 4px #828282, inset 0 0 0 5px #000; }
