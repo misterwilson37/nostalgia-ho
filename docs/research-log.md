@@ -1234,3 +1234,5 @@ None of the rules.
   (`js/rules-original.js`), the engine's `rs.buildFailed` (`docs/fallbacks.md`); `docs/status-505.md` item 7.
 - **9 Dec 2026, the first turn's shares kept** (5.0.5, Palm, iOS, Android): `FUN_10064600`, `FUN_0002d91c` and `copyPrefsToPlayerRec` save
   the year 2000's research and budget shares as the preferences New Game uses; the remake now does (`docs/status-505.md` item 8).
+- **9 Dec 2026, a hint for every 10-year step** (5.0.5, Palm, iOS, Android): already built in d534f14; the open question was stale and is
+  gone, and the `hintTexts` comment in `js/rules-original.js` now says a step, not a turn (`docs/status-505.md` item 9).

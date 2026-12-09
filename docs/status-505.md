@@ -44,6 +44,10 @@ The rules are done (`coverage-505.md`), the display audit is finished (`node too
    (`FUN_10064600`), the Palm (`FUN_0002d91c`) and iOS (`copyPrefsToPlayerRec`) keep the research shares and the start's budget shares in
    their preferences, and New Game gives them to the next game's creator. `sharesToKeep505` and `creatorShares505`
    (`js/rules-original.js`); the page keeps them per ruleset (`ho5.keptShares.<rules>`). Checked in the iOS skin.
+9. ~~**A hint for every 10-year step**~~ **Already done** (found 9 Dec 2026; it had stayed a "Remake's choice" in `docs/open-questions.md`):
+   `FUN_10072a10` sends report 500 on every step of the turn, and the page has done so since d534f14 (6 Dec): `addTurnNotes`
+   (`js/skins/classic/ui.js`) sends one of `rs.hintTexts` a step, so 20, 30 or 50 years a turn give 2, 3 or 5. Checked: a 5.0.5 game set
+   to 20 years a turn got 2 hints at End Turn, 2000 to 2020.
 
 ## Where it stood (26 Nov 2026; history: `mac5` has been built since, see the units)
 
