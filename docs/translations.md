@@ -790,11 +790,12 @@ remake's formatter's "%s" and shows as it always did). Where other versions carr
 lines (5.0.5, the Palm, 4.0.5), the remake still fills them by place: their English isn't
 iOS's word for word, and nothing was released in those versions to play as it was.
 
-**Not audited for the rule yet:** the German adaptations of the DOS 2.0's text
-(`de.adapted`), 1.2F's French adaptations, and the interface's other adapted rows
-(`~iOS`, `~1.2F`, `~DOS 2.0`, `~Amiga` sources; only the six above were checked): an
-adaptation may have quietly corrected an official slip. And 3.0.1F's window words that the
-French program left in English or translates two ways are left to the interface's own French.
+**Audited for the rule:** the iOS adaptations in October, and the rest in "The remaining audit (round four)"
+(`docs/proofread-2026-10.md`: the German from the DOS 2.0, 1.2F's French, and the interface's `~` rows). Checked again by
+script on 10 Dec 2026 ("Round five", same record): all 89 adapted game lines (French 21, German 28, Turkish 40) against their official
+lines, and every interface row with a `~` source whose English has an official line near it. Five lines were found to have
+quietly reworded or corrected an official one and went back to the official wording; four more are listed there for Jake's decision.
+3.0.1F's window words that the French program left in English or translates two ways are left to the interface's own French.
 
 - (Earlier policy, replaced above:) iOS's own slips were kept in iOS's languages (as
   released) but put right in the remake's: French 37; Turkish 11, 14, 35, 38, 62, 124, 156

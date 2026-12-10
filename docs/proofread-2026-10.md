@@ -339,6 +339,36 @@ The rest of the 164 are adaptations: shorter or different English ("Sorry, but" 
 
 **Checks:** `node tools/lang-test.js --seeds=2` (every language, every ruleset) passes; `node tools/ui-lang-audit.js` passes on classic, ios, mac12, mac2, mac4 and palm (28 runs), and again on classic, ios, mac4 and palm after the second pass (20 runs).
 
+## Round five: the adapted lines checked again by script (10 Dec 2026)
+
+A second, independent pass, since the docs still listed the audit as open. For every adapted game line (`node tools/lang-test.js --adapted`: French 21, German 28,
+Turkish 40) the official line it adapts was set beside the default and a word diff made; for the interface, every row with a `~` source (126 rows, 184 cells) was matched by
+its *English* to the nearest official line (`HO.langOfficial`) and diffed. 126 of the 184 cells have no official line near their English (under 0.6 likeness), so there
+is nothing to compare them with: they are the remake's own, with an official word in them. The rest:
+
+**Put back to the official wording** (the English is the official's, or the only difference is the English's):
+
+| Where | Language | English | Default before | Default now (official) |
+|---|---|---|---|---|
+| game lines for 3.0.1, 4.0.5 and Mac 4.0.5 (`lang-remake.js`, ship money) | Turkish | Uh-oh! Having to borrow more ship money to pay all your interest! | O, O! **Faizlerini** ödeyebilmek için gemi parasından… | O, O!  **Faizleini** ödeyebilmek için, gemi parasından… (iOS's typo and its comma kept; the patch already says "Eyvah! Bütün faizini…") |
+| `ui-text.js` | French | Scrap Current Fleet | Recycler **la** flotte actuelle | Recycler flotte actuelle (iOS) |
+| `ui-text.js` | French | Don’t Scrap Current Fleet (two rows) | Ne pas recycler **la** flotte actuelle | Ne pas recycler flotte actuelle (iOS) |
+| `ui-text.js` | French | Sorry, you can only give three gifts per turn. | Désolé, mais vous ne pouvez donner plus de trois cadeaux par tour. | Désolé, le maximum de dons est de trois par tour. (iOS) |
+
+**Checked and kept** (every edit is the English's): the German "Version 2.0.1" → "4.0.5" and the like, "verlassen" → "räumen" for 5.0.5's Evacuate (the
+documented choice), the dropped clauses, the allies filling; the French "Version 1.2" → "4.0.5", "(Int: €%s)" for iOS's, "Hi hi." kept; the Turkish slips kept in the
+adapted lines ("kaybolmasi", "Gezeğenlerinin", "kiş     ", "uydular" for planets, the "lost" left in English in 3.0.1's battle line).
+
+**For Jake: wording calls, not mistakes** (left as they are):
+
+1. **"Wow! You won! …" lines of 3.0.1 and 4.0.5** (French and Turkish, four lines): their English is not the official one ("Congratulations! You have conquered the galaxy!"),
+   and the translations share almost no words with the official line, so "adapted" is generous: they are the remake's own. French "Wow ! Vous avez gagné ! … Félicitations !"
+   puts a space before "!" where the official French of the same game does not ("Bravo!"). Turkish **"Vay anasını!"** for "Wow!" is rude in Turkish; a native speaker should say.
+2. **German "You told %s that you don't want %s."** is "…Sie wollen %s nicht." where the official line for "don't like" is "Sie hassen %s." (the English changed, so the German did).
+3. The German "%s’s fleet of %s" lines put the second filling in brackets ("Die Flotte von %s (%s) erreicht %s."): fine if the fillings are in that order; not checked in a running game.
+
+**Checks:** `node tools/lang-test.js` and `--adapted` pass; `node tools/test.js 301 --lang=tr` (with and without `--patch`) and `405 --lang=fr` run; `node tools/ui-lang-audit.js classic dos amiga` passes (15 runs; the full 78-run pass was not rerun after these edits).
+
 ## Merging into the repo
 
 This record's bundle was made against the repo as it was when the work began; by the time it came back, the repo had moved on (the main Claudling had folded in an earlier copy of this work, wired the patch tables, moved iOS's placeholder order to the patch and routed 3.0.1F). Concordance merged the two three ways (the bundle's base rebuilt from `translations.diff`):

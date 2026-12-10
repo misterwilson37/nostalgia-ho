@@ -1,6 +1,6 @@
 # Briefs for other Claudes (October 2026)
 
-> **7 Dec 2026 audit:** the branch named below is merged into `main`, the live site; work from `main`. **Open:** 2 (`docs/translations.md`, "Not audited for the rule yet"), 4 (optional), 6 (Android 5-6 look), 8 (Firefox and the contact sheets: `docs/real-play.md`, last line). **Done:** 1 (all three skins, seen 9 Dec 2026), 3, 5, 7, 9. Current status: `docs/STATUS.md`.
+> **7 Dec 2026 audit:** the branch named below is merged into `main`, the live site; work from `main`. **Open:** 4 (optional), 6 (Android 5-6 look), 8 (Firefox and the contact sheets: `docs/real-play.md`, last line). **Done:** 1 (all three skins, seen 9 Dec 2026), 2 (round four, and again 10 Dec 2026), 3, 5, 7, 9. Current status: `docs/STATUS.md`.
 
 Self-contained jobs another Claude can take. Each comes back as a package (complete
 files plus a HANDOFF.md), like the translation chunks and the browser looks, so the
@@ -47,7 +47,9 @@ screenshots.
 
 ---
 
-## 2. Audit the remaining adapted translations
+## 2. Audit the remaining adapted translations — DONE (history)
+
+> Done in `docs/proofread-2026-10.md`, "The remaining audit (round four)", and checked again by script on 10 Dec 2026 ("Round five").
 
 **What:** the default text sometimes uses an official line "adapted" (edited a little)
 for a slightly different English. Three groups haven't been checked against the

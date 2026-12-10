@@ -107,8 +107,8 @@ private repo, `originals/mac-2.0-manual/`) is now 2.0.1's Help the same way (7 D
 - **Testing in Firefox:** the fonts and the real-play drag checks have only been run in Chromium (`docs/fonts.md`, "Known issues";
   `docs/real-play.md`, last line). Also from `docs/fonts.md`: the Mac 4.0.5, Windows 95 and Palm panels keep off-native text sizes,
   and Mac OS 9's smooth Charcoal has no stand-in.
-- **The adapted translations not yet audited for the rule** (`docs/translations.md`, "Not audited for the rule yet";
-  `docs/briefs/briefs-for-other-claudes.md`, job 2). Optional: release months from old archives (job 4).
+- ~~**The adapted translations not yet audited for the rule**~~ **Done** (round four, October; checked again by script 10 Dec 2026, five lines put right, four wording
+  calls for Jake: `docs/proofread-2026-10.md`, "Round five"). Optional: release months from old archives (job 4).
 - **Full Hoedown's play-changing ideas** (`docs/hoedown.md`, "Would change the play"): not built, for Jake to choose.
 - **Long term (Jake, 6 Dec):** ~~the AI-made skins' note in every language~~ (done 9 Dec 2026, `node tools/homage-lang.js`; its wording not yet read by Gemini); a capture of 5.0.5 on Mac OS X. `docs/roadmap.md`.
 - **Waiting on others:** Delta Tao's answers (`docs/open-questions.md` section 1); files not in hand (1.2F's colour pictures, the

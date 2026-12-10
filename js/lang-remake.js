@@ -953,7 +953,7 @@ tr: {
     'Wow! You won! You have conquered the galaxy. Congratulations!': ['Vay anasını! Kazandın! Galaksiyi fethettin. Tebrikler!', 'Congratulations! You have conquered the galaxy!'],
     'Wow! You won! You and your allies have conquered the galaxy. Congratulations!': ['Vay anasını! Kazandın! Sen ve ortakların galaksiyi fethettiniz. Tebrikler!', 'Congratulations! You have conquered the galaxy!'],
     '%s have just won the game.': ['Şu anda %s oyunu kazandı.', '%s has just won the game.'],
-    'Uh-oh!  Having to borrow more ship money to pay all your interest!': ['O, O! Faizlerini ödeyebilmek için gemi parasından tekrar borç almak zorundasın.', 'Uh-oh! Having to borrow more to pay all your interest!'],
+    'Uh-oh!  Having to borrow more ship money to pay all your interest!': ['O, O!  Faizleini ödeyebilmek için, gemi parasından tekrar borç almak zorundasın.', 'Uh-oh! Having to borrow more to pay all your interest!'],
     'Warning!  Ship money is being used to support %s.': ['Dikkat! %syi desteklemek için gemi paran kullanılıyor.', 'Warning! Savings is being used to support %s.'],
     'You won a battle at %s. You lost %d of your ships. %s lost %d.': ['Sen %sde savaş kazandın. Sen gemilerinin %d tanesini kaybettin. %s %dyi kaybetti.', 'You %swon a battle at %s. You %slost %d of your ships. %s lost %d.'],
     'You lost a battle at %s. You lost %d of your ships. %s lost %d.': ['Sen %sde savaş kaybettin. Sen gemilerinin %d tanesini kaybettin. %s %dyi kaybetti.', 'You %slost a battle at %s. You %slost %d of your ships. %s lost %d.'],
