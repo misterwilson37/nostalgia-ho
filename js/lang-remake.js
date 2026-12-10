@@ -1093,6 +1093,8 @@ de: {
     'The meteor shower destroyed your colony at %s.': 'Der Meteoritenschauer zerstört Ihre Kolonie auf %s.',
     '%s destroyed your colony at %s. You %slost %d of your ships. %s lost %d. You lost %s people.': '%s zerstört Ihre Kolonie auf %s. Sie%s verlieren %d Schiffe. %s verliert %d. Sie verlieren %s Leute.',
     '%s destroyed your colony at %s.  You lost %s of your ships. %s lost %s.  You lost %s people.': '%s zerstört Ihre Kolonie auf %s. Sie verlieren %d Schiffe. %s verliert %d. Sie verlieren %s Leute.',
+    // DOS 5060: "um Sie zu erhalten" capitalises "Sie" where it means the colonies ("them"): "um sie zu erhalten"
+    'Warning! You are not spending enough money to support some of your colonies.  Do you really want to abandon them?': 'Achtung! Sie geben für einige Planeten nicht genug Geld aus, um sie zu erhalten. Wollen Sie sie wirklich verlassen?',
     // DOS 685: the apposition to the object takes its case ("einen Planeten, der")
     'Warning: you are terraforming %s, a planet that will never become profitable.': 'Achtung: Sie terraformen %s, einen Planeten, der niemals Profit abwerfen wird.',
     // DOS 702: "%Fss" adds an s to the name, which is wrong after s, ß, x, z ("Marss", "Alexs");

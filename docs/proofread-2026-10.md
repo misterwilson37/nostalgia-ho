@@ -389,6 +389,22 @@ missing cells, ellipsis and end punctuation, apostrophes, the form of address (F
 **Not done.** The rows were read by script and by eye for the checks above, not every cell word by word: nobody who speaks these languages has read them, and Jake doesn't. The
 Gemini pass over the interface rows is still the way to catch what this cannot (idiom, register, a word that is right but odd).
 
+## Round seven: Gemini's pass over the German interface (10 Dec 2026)
+
+Jake took `review-ui-de-german.html` to Gemini (about 70 points). Each was checked against the table, because Gemini's row numbers are often off by some rows (the text, not the ID, was matched).
+Jake's rule, restated while this was applied: the patch may fix a grammar slip in any official text (menus, alerts, help); the default keeps the official as shipped.
+
+**Accepted** (the remake's own cells only): the game's German word "Galaxis" for the remake's "Galaxie" (the official German says Galaxis; "Galaxie" is the French), "%s %" with the space, "Vollständig terraformt",
+"Offensiv / Defensiv / Aggressiv" (two stances had the same word), "Zwischenstopp(s)", "Umschalt+T", "Ersparnisse", "Rangverlauf", "jeden Zug" (a turn is a Zug, a Runde is a combat round), "Ihre Punkte" (two stray "Deine"),
+"ihrer eigenen Skala", "Remake", "Sternhaufen", "Chat", "Grafik", "Kampfgeschwindigkeit", "Im Einsatz", "Anz. zu bauen", and about twenty stiff phrasings reworded (the room, "Sie wurde von …", "kommt hier an", "den man aufdrehen könnte", and the like), the hover help's seven, and the notice's
+"hat die KI Claude verfasst", "Kurzinfos". A native speaker should still read them.
+
+**Declined, with the reason:** "Schilder", "Weite", "Siedler"/"Kolonisten" (the official DOS German's own words for the stat labels and the colonists: the remake follows them; "Reichweitentech" is the official tech name, "Weite" the official stat);
+"Met." and "Terra." (the labels of the planet panel's bars, which the message names); "Verteidigte Kolonien" (a bar with a percentage: how many colonies are defended); "Paßwort" and the ph-spellings in adapted lines (the Amiga's, official);
+Gemini's "Info-Ballons" worry (retro Mac words, left).
+
+**To the patch** (Jake: the patch can fix any official slip): the DOS 2.0's alert "…um **Sie** zu erhalten. Wollen Sie sie wirklich verlassen?" (Sie capitalised where it means the colonies) now reads "um **sie** zu erhalten" with the patch on (`de.patch`, and the row's patch element); the default keeps it.
+
 ## Merging into the repo
 
 This record's bundle was made against the repo as it was when the work began; by the time it came back, the repo had moved on (the main Claudling had folded in an earlier copy of this work, wired the patch tables, moved iOS's placeholder order to the patch and routed 3.0.1F). Concordance merged the two three ways (the bundle's base rebuilt from `translations.diff`):

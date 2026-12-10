@@ -20,8 +20,8 @@ root.HOTRN = {
       ask: ['Où se trouve le texte ? (une fenêtre, un menu, une page du manuel ou l’ID de ligne de la page de relecture)', 'Le texte actuel', 'Le texte que vous proposez', 'Pourquoi'],
     },
     de: {
-      first: ['Die eigenen Übersetzungen dieses Remakes (Menüs und Fenster, die Hilfe beim Darüberfahren, „Über diese Version“, die Hinweise zum Patch und die Handbücher) hat Claude geschrieben, eine KI. Der Entwickler spricht kein Deutsch, und noch kein Muttersprachler hat sie geprüft.',
-        'Die eigenen Übersetzungen dieses Remakes (Menüs und Fenster, die Hilfe beim Darüberfahren, „Über diese Version“, die Hinweise zum Patch und die Handbücher) hat Claude geschrieben, eine KI, und Gemini, eine andere KI, hat sie geprüft. Der Entwickler spricht kein Deutsch, und noch kein Muttersprachler hat sie gelesen.'],
+      first: ['Die eigenen Übersetzungen dieses Remakes (Menüs und Fenster, Kurzinfos beim Darüberfahren, „Über diese Version“, die Hinweise zum Patch und die Handbücher) hat die KI Claude verfasst. Der Entwickler spricht kein Deutsch, und noch kein Muttersprachler hat sie geprüft.',
+        'Die eigenen Übersetzungen dieses Remakes (Menüs und Fenster, Kurzinfos beim Darüberfahren, „Über diese Version“, die Hinweise zum Patch und die Handbücher) hat die KI Claude verfasst, und eine andere KI, Gemini, hat sie geprüft. Der Entwickler spricht kein Deutsch, und noch kein Muttersprachler hat sie gelesen.'],
       second: 'Texte aus einer offiziellen Übersetzung des Spiels bleiben genau so, wie sie erschienen sind, mit allen Fehlern.',
       third: 'Wenn Sie einen Fehler finden oder eine bessere Formulierung kennen, schreiben Sie uns über „Übersetzungshinweise…“ im Ho-Menü. Schreiben Sie wenn möglich auf Englisch, sonst auf Deutsch: Ihre Nachricht wird maschinell übersetzt, damit wir sie verstehen; kurze, einfache Sätze helfen also.',
       ask: ['Wo steht der Text? (ein Fenster, ein Menü, eine Handbuchseite oder die Zeilen-ID der Prüfseite)', 'Der Text, wie er jetzt ist', 'Der Text, den Sie vorschlagen', 'Warum'],
