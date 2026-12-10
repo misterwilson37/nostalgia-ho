@@ -33,7 +33,7 @@ The rules are done (`coverage-505.md`), the display audit is finished (`node too
    with the bottom unreachable, so the window now stops at the screen's height and its body scrolls (`m5ngwin`); `placeAlert` does the same
    for any window taller than the room under the menu bar (`m5tall`: "About this version" at 4k); and the About box's "©1990-2002" line
    was 1.2 units wider than its 360-unit box in the stand-in font (box 362). `real-play` mac5 now ends with no warnings at all five sizes.
-   Left: the screens put beside the captures for Jake.
+   ~~Left: the screens put beside the captures for Jake.~~ Done 10 Dec 2026: five screens (New Game, main screen with File menu, Preferences, Build Ships, Review Battle) put beside captures 003, 008, 012, 015, 039 and shown to Jake, who found them "ridiculously close". His notes were fixed in `efb8e96` (the title bars' shadow line, left-aligned menu shortcuts, side margins on the New Game fields); the selection ring was already drawn (it pulses, so a dim frame can look absent). Full `ui-lang-audit` 78 runs ok.
 2. **The units' "Left:" lines** (all small): Charcoal stands in as Chicago 12 (unit 1; Apple's font is not shipped); the colonies'
    colour mix sampled, not read from FUN_10089750 (read 9 Dec 2026, not built yet: a colony's colour is the palette's green, +0x12 of
    the table `_DAT_100ef770` points to (PEF data 0x23788): 0x1f21, 0xb793, 0x1431, times its Terraform share, plus the blue, +0x18:
