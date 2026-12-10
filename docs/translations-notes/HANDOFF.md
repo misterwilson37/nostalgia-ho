@@ -18,6 +18,7 @@ Translation work is complete for the notes and manuals: four languages, four man
    Its own words, in four languages, are new and **not yet reviewed by Gemini**: run them past it once written.
    **Jake:** create a `translation` label in the GitHub repo.
 3. **Not covered by the Gemini passes:** the interface strings (`js/ui-text.js`, `js/ui-text-help.js`, `js/lang-remake.js`), about
+   **Review pages for it** (10 Dec 2026): `python3 tools/manuals/translate/helper-reviewpage-ui.py <out-dir>` writes one page per language (the remake's own and adapted interface and hover-help rows beside their English, plus the notice's paragraphs; official lines left out), the same way `helper-reviewpage.py` does for the notes and manuals. Not run through Gemini yet.
    1,180 per language. A `helper-reviewpage.py` 1.1.0 could add them.
 4. **The Turkish suffix and typo patches** ("Decided by Jake", 1), now with "Fuziyon" → "Füzyon" on the typo list.
 5. **The 5.0.5 dead links behind the patch** ("Decided by Jake", 2) and **every version in every language** (3).
