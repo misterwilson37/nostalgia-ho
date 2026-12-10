@@ -432,6 +432,17 @@ two rows that had slipped into "siz" ("kopyanı kişiselleştir", "çift tıkla"
 "Yüzen Pencereler" (what Turkish interfaces call them), "kararlı", "Herhangi (1-8)" (a French speaker's "N’importe" has the same problem: "Rastgele" would change the meaning; left, a wording call for a native speaker), "sömürmek",
 "hiç bilgisayar oyuncusu" (a template fill that reads "%d … ve hiç bilgisayar oyuncusu var": not checked in a running game), "Keşif Gemileri" (not checked against the other rows), "Yeniden yapımın kendisi" (the table's context is unknown).
 
+## Round ten: Gemini's pass over the Spanish interface (10 Dec 2026)
+
+`review-ui-es-spanish.html`, about 45 points; the whole Spanish interface is the remake's own (no official Spanish exists), so nearly everything was open to change, and each point was still matched by text first.
+
+**Accepted:** the space before "%" ("el %s % de su metal", "al %s %"); « » in the Switch Players instructions and in the notice; "Mayús+T"; "Chat" for "Charla" (two rows); "desguazar" for the one "desechar"; "Amigos / ¡Amigo! / ¿Amigo?" for the Buddy rows
+(the rest of the game says "amigo"); "puntos maestros"; "cola" and "tipos de nave" in the full-queue line; "Dinero para naves"; "N.º a construir"; "En servicio"; "Jugar un turno por mí"; "Colonos" for the fleet column; "Volver al título", "Tipografía:", "del remake",
+"se conserva", "puedes verlo por…", "al soltar el botón", "mostrando", "conviene usar frases cortas" and a handful more reworded phrases.
+
+**Declined:** "lo lee … convertido" is right (it is the total, "el total", that 4.0.5 reads: masculine), not the edition; "Colonias defendidas" (a bar with a percentage); "Ganó / Perdió / Jugó" in the Hall's achievement lines (third person, because they describe a player in a list: context not checked);
+"ordenador" (Spain's word; Latin American players will notice it: a choice for Jake, left as it is). Gemini's "notice-second is None" was my review-page generator printing Spanish's missing second paragraph (`null`) as text, not a fault in the game (fixed in `helper-reviewpage-ui.py`).
+
 ## Merging into the repo
 
 This record's bundle was made against the repo as it was when the work began; by the time it came back, the repo had moved on (the main Claudling had folded in an earlier copy of this work, wired the patch tables, moved iOS's placeholder order to the patch and routed 3.0.1F). Concordance merged the two three ways (the bundle's base rebuilt from `translations.diff`):

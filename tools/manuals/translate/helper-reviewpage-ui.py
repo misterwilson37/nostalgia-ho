@@ -51,6 +51,7 @@ def page(code):
         out.append(f'<h2>The translation notice (what the player reads, in {name}: it says the translation was made by an AI and has not been read by a native speaker. “first-1” is the first paragraph while no second AI has checked the language, “first-2” once one has; the rest are its other paragraphs and the prompts of a feedback form)</h2><table><tr><th>ID</th><th>Text</th></tr>')
         for k, v in n.items():
             vs = v if isinstance(v, list) else [v]
+            if v is None: continue
             for x, s in enumerate(vs):
                 out.append(f'<tr><td class="id">notice-{k}{"-" + str(x + 1) if len(vs) > 1 else ""}</td><td lang="{code}">{E(str(s))}</td></tr>'); total += 1
         out.append('</table>')

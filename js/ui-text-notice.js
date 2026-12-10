@@ -34,10 +34,10 @@ root.HOTRN = {
       ask: ['Metin nerede? (bir pencere, bir menü, bir kılavuz sayfası ya da inceleme sayfasının satır kimliği)', 'Metnin şimdiki hâli', 'Önerdiğin metin', 'Neden'],
     },
     es: {
-      first: ['Las traducciones propias de este remake (sus menús y ventanas, la ayuda emergente, “Acerca de esta versión”, las notas del parche y los manuales) las escribió Claude, una IA. Su desarrollador no habla español y ningún hablante nativo las ha revisado todavía.',
-        'Las traducciones propias de este remake (sus menús y ventanas, la ayuda emergente, “Acerca de esta versión”, las notas del parche y los manuales) las escribió Claude, una IA, y las revisó Gemini, otra IA. Su desarrollador no habla español y ningún hablante nativo las ha leído todavía.'],
+      first: ['Las traducciones propias de este remake (sus menús y ventanas, la ayuda emergente, «Acerca de esta versión», las notas del parche y los manuales) las escribió Claude, una IA. Su desarrollador no habla español y ningún hablante nativo las ha revisado todavía.',
+        'Las traducciones propias de este remake (sus menús y ventanas, la ayuda emergente, «Acerca de esta versión», las notas del parche y los manuales) las escribió Claude, una IA, y las revisó Gemini, otra IA. Su desarrollador no habla español y ningún hablante nativo las ha leído todavía.'],
       second: null,
-      third: 'Si encuentras un error o una forma mejor de decirlo, cuéntanoslo con “Notas de traducción…” en el menú Ho. Escribe en inglés si puedes; si no, en español: tu mensaje se traducirá automáticamente para entenderlo, así que ayudan las frases cortas y sencillas.',
+      third: 'Si encuentras un error o una forma mejor de decirlo, cuéntanoslo con «Notas de traducción…» en el menú Ho. Escribe en inglés si puedes; si no, en español: tu mensaje se traducirá automáticamente para entenderlo, así que conviene usar frases cortas y sencillas.',
       ask: ['¿Dónde está el texto? (una ventana, un menú, una página del manual o el ID de fila de la página de revisión)', 'El texto tal como está ahora', 'El texto que propones', 'Por qué'],
     },
   },
