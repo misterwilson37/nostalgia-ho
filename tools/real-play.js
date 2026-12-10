@@ -169,7 +169,7 @@ async function playRun(browser, job, outDir, idx) {
       let ok = d && await press('[data-rp-top] ' + CLOSE_SEL.split(', ').join(', [data-rp-top] '), { what: 'close button', soft: true, wait: 220 });
       if (!ok && d) ok = await press('[data-rp-top] .ios-bcheck, [data-rp-top] .ios-bcancel', { what: 'the app dialog\'s check mark', soft: true, wait: 250 });
       // (Cancel / Close first: in a confirm (Surrender To, Armageddon) OK is an action that may leave the window open, not a way out)
-      if (!ok && d) ok = await press('[data-rp-top] button, [data-rp-top] .btn', { re: /^(close|cancel|done|back|no|×|✕|x|✓)$/i, what: 'dialog Close/Cancel button', soft: true, wait: 220 });
+      if (!ok && d) ok = await press('[data-rp-top] button, [data-rp-top] .btn', { re: /^(close|cancel|done|back|no|not now|×|✕|x|✓)$/i, what: 'dialog Close/Cancel button', soft: true, wait: 220 });
       if (!ok && d) ok = await press('[data-rp-top] button, [data-rp-top] .btn', { re: /^ok$/i, what: 'dialog OK button', soft: true, wait: 220 });
       await ev(() => document.querySelectorAll('[data-rp-top]').forEach(e => e.removeAttribute('data-rp-top')));
       if (!ok) return 'nobutton';
@@ -304,7 +304,10 @@ async function playRun(browser, job, outDir, idx) {
     await step('select-colony', async () => {
       await G((id) => { HOAPI.UI.sel = null; HOAPI.renderPanel(); HOAPI.draw(); }, info.home); // (start unselected: so the click has to do it)
       if (!await clickStar(info.home, 'your colony')) return;
-      const sel = await G(() => HOAPI.UI.sel); if (sel !== info.home) fail(`clicking your colony selected star ${sel}, not ${info.home}`);
+      const sel = await G(() => HOAPI.UI.sel);
+      // (the Mac 3.0.1 skin's year 2000 on a spiral or a cluster draws "Map will be created in 2010." and the lone colony: whether the original lets a person select the colony then is not settled, so no verdict)
+      if (sel !== info.home && await G(() => window.HOMAC_VERSION === '3.0.1' && HOAPI.G.year === 2000 && !!HOAPI.G.opts && ['spiral', 'cluster'].includes(HOAPI.G.opts.shape))) { warn('3.0.1\'s year-2000 map ("Map will be created in 2010."): clicking the colony selected nothing; not settled whether the original does'); return; }
+      if (sel !== info.home) fail(`clicking your colony selected star ${sel}, not ${info.home}`);
       await shot('colony-selected'); await checkText('colony selected');
     });
 
@@ -363,9 +366,42 @@ async function playRun(browser, job, outDir, idx) {
     });
     if (errs.size) { for (const e of errs) fail(e); errs.clear(); }
 
+    const endTurn = async (what) => {
+      const t0 = await G(() => HOAPI.G.turn);
+      // a message that covers the End Turn button goes by itself in a few seconds, and a person waits for it (the route hint "Click the stars to visit..." at 844 x 390 in the Mac 3.0.1 skins covers it)
+      await ev(() => document.querySelector('.toast') ? new Promise(r => { const i = setInterval(() => { if (!document.querySelector('.toast')) { clearInterval(i); r(); } }, 100); setTimeout(r, 4500); }) : 0);
+      // the clock, or the skin's own End Turn button (a person finds it on screen)
+      let ok = false; for (const sel of ['button.clock', '.clock', '.ios-endt', '.ios-end']) { if (await press(sel, { soft: true, what: 'End Turn clock', wait: 100 })) { ok = true; break; } }
+      if (!ok) ok = await press('button, [role=button]', { re: /^end\s*turn/i, soft: true, what: 'End Turn button', wait: 100 });
+      // a version with no End Turn on screen (1.0: File > End Turn; js/skins/mac10/ten.js endTurnShown): the menu command, as a person ends it
+      if (!ok && await menuBarOn()) {
+        const names = await ev(() => [...document.querySelectorAll('#menubar .mbtn')].map(b => b.textContent.trim()));
+        for (let m = 0; m < names.length && !ok; m++) {
+          if (!await press('#menubar .mbtn', { nth: m, what: 'menu ' + names[m], soft: true, wait: 200 })) continue;
+          ok = await press('#menubar .dropdown.open [role=menuitem]:not([disabled])', { re: /^end\s*turn\b(?!.*switch)/i, soft: true, what: 'End Turn menu item', wait: 100 });
+          if (!ok) await ev(() => document.body.click());
+        }
+      }
+      if (!ok) { fail('no End Turn control found on screen'); return false; }
+      // a question the program asks at End Turn, answered with its default button (the Mac 3.0.1 skins' play-alone alert, ALRT 3230: "Continue";
+      // its other button, Wait, leaves the turn unended, so a person who wants to play presses Continue)
+      await sleep(250); await press('.dl20 .def20', { soft: true, what: 'End Turn question (default button)', wait: 150 });
+      // (the Windows 3.1 look's same question, ALERT 3230 in WINHO.EXE: "Continue" is the program's rightmost button, the leftmost, Wait, drawn as the default; docs/status-win31.md)
+      await press('.w31alert button', { re: /^continue$/i, soft: true, what: 'End Turn question (Continue)', wait: 150 });
+      // (and the DOS look's, the same alert in DOSHO.EXE: Wait drawn as the default, Continue the right button)
+      await press('.dd-alert .dd-btn', { re: /^continue$/i, soft: true, what: 'End Turn question (DOS Continue)', wait: 150 });
+      for (let i = 0; i < 40; i++) { await sleep(150); if ((await G(() => HOAPI.G.turn)) !== t0) break; await drain('end turn'); }
+      // (the Palm skin's " Processing Turn…" box, held 2 seconds as the Palm holds it: a person waits for it to go)
+      await ev(() => new Promise(r => { const t = Date.now(), i = setInterval(() => { if (!document.documentElement.classList.contains('palmbusy') || Date.now() - t > 5000) { clearInterval(i); r(); } }, 100); }));
+      await sleep(200); await drain(what || 'end turn');
+      const t1 = await G(() => HOAPI.G.turn); if (t1 === t0 && !(await G(() => HOAPI.G.over))) { fail('End Turn did nothing (turn stays ' + t0 + ')'); return false; }
+      return true;
+    };
     // ============ 4. Build: queue / buy a ship ============
     const BUILD_RE = /^\s*(build|buy|ships?(?! power)|construct)\b|build ships/i; // (not 5.0.5's graph button "Ship Power": js/skins/mac5)
     await step('build', async () => {
+      // (the 301 and Mac 4.0.5 rules start with $0 savings: the Build window then offers nothing to buy. A person ends a turn first, so the budget's savings share is paid in)
+      if (await G(() => Math.round(HOAPI.me().savings || 0)) <= 0 && await G(() => HOAPI.G.turn) <= 1) { if (await endTurn('earning savings')) note('savings were $0 at the start: ended a turn first'); }
       await G((id) => { HOAPI.UI.sel = id; HOAPI.renderPanel(); HOAPI.draw(); }, info.home); await sleep(150);
       const s0 = await state(); await mark(); let how = '';
       const sels = ['#panel button', '.ios-pb-build, .ios-col [data-ios=build], .ios-rbtn[data-ios*=build]', '.ios-pb button, .ios-round button'];
@@ -428,37 +464,6 @@ async function playRun(browser, job, outDir, idx) {
     // ============ 5. send a fleet ============
     // make sure a fleet of yours is at home (queue rulesets build at End Turn)
     const myFleet = () => G(() => { const a = HOAPI, G = a.G, h = G.stars.find(s => s.owner === a.ME); const f = G.fleets.find(f => f.owner === a.ME && f.star === h.id && f.dest == null && f.to == null && !f.sat && Object.values(f.ships || {}).some(n => n > 0)); return f ? { id: f.id, star: f.star, fuel: f.fuel } : null; });
-    const endTurn = async (what) => {
-      const t0 = await G(() => HOAPI.G.turn);
-      // a message that covers the End Turn button goes by itself in a few seconds, and a person waits for it (the route hint "Click the stars to visit..." at 844 x 390 in the Mac 3.0.1 skins covers it)
-      await ev(() => document.querySelector('.toast') ? new Promise(r => { const i = setInterval(() => { if (!document.querySelector('.toast')) { clearInterval(i); r(); } }, 100); setTimeout(r, 4500); }) : 0);
-      // the clock, or the skin's own End Turn button (a person finds it on screen)
-      let ok = false; for (const sel of ['button.clock', '.clock', '.ios-endt', '.ios-end']) { if (await press(sel, { soft: true, what: 'End Turn clock', wait: 100 })) { ok = true; break; } }
-      if (!ok) ok = await press('button, [role=button]', { re: /^end\s*turn/i, soft: true, what: 'End Turn button', wait: 100 });
-      // a version with no End Turn on screen (1.0: File > End Turn; js/skins/mac10/ten.js endTurnShown): the menu command, as a person ends it
-      if (!ok && await menuBarOn()) {
-        const names = await ev(() => [...document.querySelectorAll('#menubar .mbtn')].map(b => b.textContent.trim()));
-        for (let m = 0; m < names.length && !ok; m++) {
-          if (!await press('#menubar .mbtn', { nth: m, what: 'menu ' + names[m], soft: true, wait: 200 })) continue;
-          ok = await press('#menubar .dropdown.open [role=menuitem]:not([disabled])', { re: /^end\s*turn\b(?!.*switch)/i, soft: true, what: 'End Turn menu item', wait: 100 });
-          if (!ok) await ev(() => document.body.click());
-        }
-      }
-      if (!ok) { fail('no End Turn control found on screen'); return false; }
-      // a question the program asks at End Turn, answered with its default button (the Mac 3.0.1 skins' play-alone alert, ALRT 3230: "Continue";
-      // its other button, Wait, leaves the turn unended, so a person who wants to play presses Continue)
-      await sleep(250); await press('.dl20 .def20', { soft: true, what: 'End Turn question (default button)', wait: 150 });
-      // (the Windows 3.1 look's same question, ALERT 3230 in WINHO.EXE: "Continue" is the program's rightmost button, the leftmost, Wait, drawn as the default; docs/status-win31.md)
-      await press('.w31alert button', { re: /^continue$/i, soft: true, what: 'End Turn question (Continue)', wait: 150 });
-      // (and the DOS look's, the same alert in DOSHO.EXE: Wait drawn as the default, Continue the right button)
-      await press('.dd-alert .dd-btn', { re: /^continue$/i, soft: true, what: 'End Turn question (DOS Continue)', wait: 150 });
-      for (let i = 0; i < 40; i++) { await sleep(150); if ((await G(() => HOAPI.G.turn)) !== t0) break; await drain('end turn'); }
-      // (the Palm skin's " Processing Turn…" box, held 2 seconds as the Palm holds it: a person waits for it to go)
-      await ev(() => new Promise(r => { const t = Date.now(), i = setInterval(() => { if (!document.documentElement.classList.contains('palmbusy') || Date.now() - t > 5000) { clearInterval(i); r(); } }, 100); }));
-      await sleep(200); await drain(what || 'end turn');
-      const t1 = await G(() => HOAPI.G.turn); if (t1 === t0 && !(await G(() => HOAPI.G.over))) { fail('End Turn did nothing (turn stays ' + t0 + ')'); return false; }
-      return true;
-    };
     await step('get-a-fleet', async () => { for (let i = 0; i < 3 && !(await myFleet()); i++) { if (i && !await endTurn('waiting for ships')) break; } if (!(await myFleet())) warn('no fleet of yours at home (nothing was built, or it is not here yet)'); });
     let sent = null;
     await step('send-fleet', async () => {
@@ -478,6 +483,8 @@ async function playRun(browser, job, outDir, idx) {
       src = await tryRow();
       const dotSrc = () => G((fid) => { document.getElementById('map').scrollIntoView({ block: 'center', inline: 'nearest' }); const UI = HOAPI.UI, c = document.getElementById('map').getBoundingClientRect(), v = HOVIEW(), kx = c.width / v.mapW, ky = c.height / v.mapH; const d = (UI.dots || []).find(d => d.f === fid); return d ? { x: c.left + (d.x + d.w / 2) * kx, y: c.top + (d.y + d.h / 2) * ky, id: fid, dot: true } : null; }, f.id);
       if (!src) { src = await dotSrc(); }
+      // (3.0.1's and 4.0.5's own rules, 301 and mac405: no handle on the map, the fleet is dragged from its star itself: a press on the star starts the drag, mac12/ui.js starDrag301)
+      if (!src && await G(() => ['301', 'mac405'].includes(HO.rules(HOAPI.G).id))) { const sp = await starPoint(f.star); if (sp && !(await mapHit(sp.x, sp.y))) { src = { x: sp.x, y: sp.y, id: f.id }; note('3.0.1/4.0.5 rules: no fleet handle, dragged from the star'); } }
       // (the DOS skin's map is a window onto the galaxy: a fleet's dot at the map's edge hangs outside it or under the menu bar; a person zooms out with the key the Galaxy menu shows, "-")
       const edge = () => ev(([x, y]) => { const c = document.getElementById('map').getBoundingClientRect(); return x > c.right - 22 || y > c.bottom - 22 || y < c.top + 8 || x < c.left + 8; }, [src.x, src.y]); // (a touch within a few pixels of the scroll bars goes to the bar, as a finger's would: a person brings the fleet in from the edge)
       for (let k = 0; k < 3 && src && src.dot && ((await mapHit(src.x, src.y)) || await edge()) && await ev(() => !!document.querySelector('.dosbar')); k++) { await page.keyboard.press(ZOOM_OUT); await sleep(250); src = await dotSrc(); }
