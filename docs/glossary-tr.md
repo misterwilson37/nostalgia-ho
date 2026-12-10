@@ -158,7 +158,7 @@ Leah, Noah, Rose, Luke, June). Every other name is read as spelled. **No general
 "e" or "h"**, on purpose: Turkish names say them aloud (Lale’ye, Nazife’den, Sabah’a) and a player's own
 Turkish name must keep its ending; so an English name outside the table that ends in a silent "e"
 ("Julie", "Wayne") still gets the spelling's ending. The table is Claude's call (the glossary's policy);
-extend `TR_READ` for a name that reads wrong. Only the patch's tokens reach it: the unpatched game keeps
+extend `TR_READ` for a name that reads wrong. A Roman numeral I to X ending a name is read as the number (`TR_ROMAN`: "Zoltar VII’ye", "Narenda III’e"). Only the patch's tokens reach it: the unpatched game keeps
 iOS's glued endings. `lang-test.js` (`trEndings`) checks 22 names.
 
 ## Where things stand

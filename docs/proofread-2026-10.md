@@ -369,6 +369,26 @@ adapted lines ("kaybolmasi", "Gezeğenlerinin", "kiş     ", "uydular" for plane
 
 **Checks:** `node tools/lang-test.js` and `--adapted` pass; `node tools/test.js 301 --lang=tr` (with and without `--patch`) and `405 --lang=fr` run; `node tools/ui-lang-audit.js classic dos amiga` passes (15 runs; the full 78-run pass was not rerun after these edits).
 
+## Round six: the interface strings, first pass (10 Dec 2026)
+
+Jake's rule, stated 10 Dec 2026: official translations stay verbatim, the patch fixes errors, unofficial translations match the game's tone (never rude). Two things I had
+flagged turned out to be the official's own voice ("Vay anasını!" is iOS's Turkish for "Wow!"; the official French also writes "Wow !" with a space), so they stay.
+
+By script over all 1,702 rows, looking only at the remake's own cells (no source, or a `~` adapted one; French 1,422, German 1,555, Turkish 1,498, Spanish 1,702): placeholders,
+missing cells, ellipsis and end punctuation, apostrophes, the form of address (French "vous", German "Sie", Turkish "sen", Spanish "tú"), and the words for the game's terms
+(fleet, star, planet, ship, colony, scrap). Most hits were the English being different (a label with no full stop) or official wording, and are right. Changed:
+
+- **Form of address.** Spanish was "usted" in seven rows ("¿Qué desea hacer?" → "¿Qué quieres hacer?", "Personaliza tu copia…", "¿Has enviado tu registro…?", "Tus reservas actuales:",
+  "Haz doble clic…", "Elige los tipos de nave que quieres desguazar."); Turkish was "siz" in nine ("Ne yapmak istersin?", "…istiyorsun?", "Garanti kaydını ve anketini gönderdin mi?", "Şu Anki Rezervlerin:",
+  "Hurdaya çıkarmak istediğin gemi tiplerini seç.", the Preferences paragraphs); German "deinen Rang" → "Ihren Rang" in two Master Points paragraphs.
+- **French.** "Mettre au rebut" → "Recycler" in the two scrap questions (the rest of the game says "recycler"); three apostrophes and an ungrammatical "se joue appareil à l'horizontale" →
+  "se joue avec l’appareil tenu à l’horizontale" (two rows); straight apostrophes in the remake's own French and Turkish made curly like the rest.
+- **Turkish suffix patch** (`trSuffixes`, `docs/glossary-tr.md`): run over every star name in `js/data.js` (255) with all six endings and read for vowel harmony and d/t: right, except Roman numerals
+  after a name ("Narenda III’ya"), now read as the number ("Narenda III’e", "Zoltar VII’ye"). `tools/lang-test.js` checks four more.
+
+**Not done.** The rows were read by script and by eye for the checks above, not every cell word by word: nobody who speaks these languages has read them, and Jake doesn't. The
+Gemini pass over the interface rows is still the way to catch what this cannot (idiom, register, a word that is right but odd).
+
 ## Merging into the repo
 
 This record's bundle was made against the repo as it was when the work began; by the time it came back, the repo had moved on (the main Claudling had folded in an earlier copy of this work, wired the patch tables, moved iOS's placeholder order to the patch and routed 3.0.1F). Concordance merged the two three ways (the bundle's base rebuilt from `translations.diff`):

@@ -179,7 +179,7 @@ function trEndings() {
   const want = { 'Joe’{den}': 'Joe’dan', 'Joe’{e}': 'Joe’ya', 'Joe’{i}': 'Joe’yu', 'Mike’{den}': 'Mike’tan', 'Mike’{i}': 'Mike’ı', 'Kate’{e}': 'Kate’e', 'Kate’{den}': 'Kate’ten',
     'Dave’{e}': 'Dave’e', 'Steve’{den}': 'Steve’den', 'Grace’{den}': 'Grace’ten', 'Jack’{e}': 'Jack’e', 'Ann’{den}': 'Ann’den', 'Guy’{i}': 'Guy’ı', 'Hope’{den}': 'Hope’tan',
     // spelled as read (unchanged): Turkish names keep their aloud final e/h, numbers are read
-    'Lale’{e}': 'Lale’ye', 'Nazife’{den}': 'Nazife’den', 'Sabah’{e}': 'Sabah’a', 'Argot’{e}': 'Argot’a', 'Nancy’{den}': 'Nancy’den', 'Sirius’{den}': 'Sirius’tan', '3’{i}': '3’ü', 'Peter’{e}': 'Peter’e' };
+    'Lale’{e}': 'Lale’ye', 'Nazife’{den}': 'Nazife’den', 'Sabah’{e}': 'Sabah’a', 'Argot’{e}': 'Argot’a', 'Nancy’{den}': 'Nancy’den', 'Sirius’{den}': 'Sirius’tan', '3’{i}': '3’ü', 'Narenda III’{e}': 'Narenda III’e', 'Zoltar VII’{e}': 'Zoltar VII’ye', 'Delios VII’{den}': 'Delios VII’den', 'Zoltar V’{i}': 'Zoltar V’i', 'Peter’{e}': 'Peter’e' };
   const bad = Object.keys(want).filter(k => HO.trSuffixes(k) !== want[k]).map(k => `${k} -> ${HO.trSuffixes(k)} (not ${want[k]})`);
   if (bad.length) { failed++; console.log(`FAIL Turkish endings: ${bad.join('; ')}`); }
   else console.log(`ok   Turkish endings: ${Object.keys(want).length} names`);

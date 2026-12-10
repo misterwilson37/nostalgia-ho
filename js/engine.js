@@ -560,7 +560,10 @@ function sayRules(G) {
 // as iOS shipped them, and have none of these. {^}: the letter after it in capitals.
 const TR_ONES = ['sıfır', 'bir', 'iki', 'üç', 'dört', 'beş', 'altı', 'yedi', 'sekiz', 'dokuz'];
 const TR_TENS = ['', 'on', 'yirmi', 'otuz', 'kırk', 'elli', 'altmış', 'yetmiş', 'seksen', 'doksan'];
+// (a Roman numeral after a name, "Narenda III", "Zoltar VII", is read as the number: "üç", "yedi")
+const TR_ROMAN = { I: 'bir', II: 'iki', III: 'üç', IV: 'dört', V: 'beş', VI: 'altı', VII: 'yedi', VIII: 'sekiz', IX: 'dokuz', X: 'on' };
 function trSpoken(w) {
+  if (Object.prototype.hasOwnProperty.call(TR_ROMAN, w)) return TR_ROMAN[w];
   const m = /(\d[\d,.]*)\D*$/.exec(w);
   if (!m || /[A-Za-zÇĞİÖŞÜçğıöşüâîû]\W*$/.test(w)) return w;
   const n = parseInt(m[1].replace(/[,.]/g, ''), 10);

@@ -594,10 +594,10 @@ own Turkish lines do the same, so they read like the official ones around them.
 - The seven iOS lines the remake now corrects in every version (`js/lang-remake.js`,
   `tr.over`) move behind the patch as well.
 
-**Not built yet** (December 2026): today the `tr.over` lines still apply unpatched, and no
-patch has the endings or typo fixes. A translation Claude writes the Turkish (corrected
-lines, endings table, spec); the shared code (`lang-remake.js`, the rules' `fixes`, the
-template filler) is the main Claude's. In prose (notes, manuals) the Turkish is already
+**Built** (chunk 3, October 2026: `js/lang-remake.js` `tr.patch`, `js/engine.js` `trSuffixes`; `tr.over` is empty, the seven lines moved
+behind the patch). The endings were checked again on 10 Dec 2026 against every star name in `js/data.js` (255 names, all six endings,
+read by eye for vowel harmony and d/t): one gap found and fixed, a Roman numeral after a name ("Narenda III", "Zoltar VII") is now read as
+the number ("üç", "yedi": "Narenda III’e", "Zoltar VII’ye"; it was read as letters: "III’ya"). In prose (notes, manuals) the Turkish is already
 written correctly (3.0.1'in, Mac'te).
 
 ## The remake's interface (`js/ui-lang.js`, `js/ui-text.js`, `js/ui-text-help.js`)
