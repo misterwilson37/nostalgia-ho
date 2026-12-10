@@ -405,6 +405,19 @@ Gemini's "Info-Ballons" worry (retro Mac words, left).
 
 **To the patch** (Jake: the patch can fix any official slip): the DOS 2.0's alert "…um **Sie** zu erhalten. Wollen Sie sie wirklich verlassen?" (Sie capitalised where it means the colonies) now reads "um **sie** zu erhalten" with the patch on (`de.patch`, and the row's patch element); the default keeps it.
 
+## Round eight: Gemini's pass over the French interface (10 Dec 2026)
+
+`review-ui-fr-french.html`, about 45 points, each matched by its text (the row numbers are again off in places) and checked against the table and Jake's rule (official stays as shipped; the patch fixes any official slip; the remake's own follows the game's tone).
+
+**Accepted** (the remake's own cells): "Distance" for Range everywhere (two rows said "Portée"; the official iOS French says Distance); "Master Points" and "rang" like the official French (the own rows said "points de maître", "grade");
+"(jeu automatique)" for the English "(auto play)" left in two lines; "Maj+T"; the capitals' accents (Épargne, Éliminé, À propos in the 2.0, 4.0 and untitled About rows); "Revenu :" and "rang de : %s"; "jeu automatique" in lower case;
+"types de vaisseaux"; "Annuler l’enregistrement…" for Deregister; "Arrivée dans :"; "Réinitialiser"; "Date en jeu :"; "options propres au remake"; "Total %@" and "QI %@" in the English order; the Switch Players instructions' quotes as « » with the menu's real name ("Finir le tour et changer de joueur");
+and a dozen stiff phrasings ("l’aide abondante", "Bon retour", "l’argent … les paie", "Revenir dessus ?", "Juste finir", "ne jouait pas", the notice's "alors … aident").
+
+**Declined, with the reason:** "Placements" (the official French's own name for Ship Savings, 1.2F's and iOS's lists: the hover help follows it); "Recherche Radicale" capitalised (iOS's name for it); "Laisser tomber" (the game's tone, not rude);
+"meilleur copain / meilleur ami" (the official iOS French uses both: "Meilleurs copains" for the label, "meilleur ami" in the battle messages); "Aléatoire" for "Any (1-8)" (that changes the meaning: left as "N’importe", a wording call for a French speaker);
+"liste" kept in "La liste de %s est pleine". The "Ne pas s’arrêter lorsque…" Gemini calls a reversal is iOS's own slip ("Do Turn Off…" was its English), already corrected in the patch (`fr` patch element of those rows), as are the official capitals without accents ("Epargne", "A propos de", "Eliminé": `frPatchText`).
+
 ## Merging into the repo
 
 This record's bundle was made against the repo as it was when the work began; by the time it came back, the repo had moved on (the main Claudling had folded in an earlier copy of this work, wired the patch tables, moved iOS's placeholder order to the patch and routed 3.0.1F). Concordance merged the two three ways (the bundle's base rebuilt from `translations.diff`):

@@ -16,7 +16,7 @@ root.HOTRN = {
       first: ['Les traductions propres à ce remake (ses menus et fenêtres, l’aide au survol, « À propos de cette version », les notes du correctif et les manuels) ont été écrites par Claude, une IA. Son développeur ne parle pas français, et aucun locuteur natif ne les a encore relues.',
         'Les traductions propres à ce remake (ses menus et fenêtres, l’aide au survol, « À propos de cette version », les notes du correctif et les manuels) ont été écrites par Claude, une IA, et vérifiées par Gemini, une autre IA. Son développeur ne parle pas français, et aucun locuteur natif ne les a encore relues.'],
       second: 'Les textes repris d’une traduction officielle du jeu sont conservés tels qu’ils ont été publiés, fautes comprises.',
-      third: 'Si vous trouvez une erreur ou connaissez une meilleure formulation, dites-le-nous avec « Notes de traduction… » dans le menu Ho. Écrivez en anglais si vous le pouvez ; sinon, écrivez en français : votre message sera traduit automatiquement pour être compris, alors des phrases courtes et simples aident.',
+      third: 'Si vous trouvez une erreur ou connaissez une meilleure formulation, dites-le-nous avec « Notes de traduction… » dans le menu Ho. Écrivez en anglais si vous le pouvez ; sinon, écrivez en français : votre message sera traduit automatiquement pour être compris ; privilégiez donc des phrases courtes et simples.',
       ask: ['Où se trouve le texte ? (une fenêtre, un menu, une page du manuel ou l’ID de ligne de la page de relecture)', 'Le texte actuel', 'Le texte que vous proposez', 'Pourquoi'],
     },
     de: {
