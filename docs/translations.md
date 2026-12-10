@@ -750,8 +750,9 @@ translated from their English, with the source line saying so):
   Mac 3.0 manual (`3.0.1`; Mac 3.0.1). Two more, English only, from Jake's scans of PC Games
   Vault's copies: the Mac 1.0 manual (`1.0`; Mac 1.0) and, since 7 Dec 2026, the Mac 2.0 manual
   (`2.0-mac`; Mac 2.0.1, which opened the DOS 2.0 manual before). Build and notes: `docs/manuals/`, `tools/manuals/`.
-- **Not reviewed by a native speaker**: Gemini checked the rows and pages (the translators'
-  README, "Gemini's review"); no native speaker has. The translation notice ("About the translations", shown once per language, and the Ho menu's "Translation
+- **Not reviewed by a native speaker**: Gemini checked the notes and manuals (the translators'
+  README, "Gemini's review") and, on 10 Dec 2026, the interface rows, the hover help and the notice's own words in all four languages (`docs/proofread-2026-10.md`, rounds seven to ten; the pages come from
+  `tools/manuals/translate/helper-reviewpage-ui.py`); no native speaker has. Every translated manual page's footer also points at the Ho menu's "Translation notes…" (`manualtr.py` 1.3.0). The translation notice ("About the translations", shown once per language, and the Ho menu's "Translation
   notes…" item; `js/ui-text-notice.js`, `docs/translations-notes/FOR-THE-MAIN-CLAUDLING-translation-notice.md`) was built 9 Dec 2026.
 
 ## What stays English, and why

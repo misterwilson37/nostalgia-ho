@@ -378,4 +378,4 @@ be started in them today); the entry is harmless and ready for Jake's "every ver
 
 **Kaptan Kadayıf's package also overwrote three delivered pages:** `assets/manuals/5.0.5-fr/installing.html`, `5.0.5-de/` and `5.0.5-es/`'s (Jake: the
 Clash lyric stays English in every language, Delta Tao's aside after it is translated). Their tables (`5.0.5/fr-3.tsv`, `de-3.tsv`,
-`es-6.tsv`) changed with them. `tools/manuals/translate/manualtr.py` is 1.2.0 (the Turkish footer).
+`es-6.tsv`) changed with them. `tools/manuals/translate/manualtr.py` is 1.2.0 (the Turkish footer); 1.3.0 (10 Dec 2026) adds the translation-notes sentence to every footer and leaves English-only pages out.

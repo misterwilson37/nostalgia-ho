@@ -443,6 +443,12 @@ two rows that had slipped into "siz" ("kopyanı kişiselleştir", "çift tıkla"
 **Declined:** "lo lee … convertido" is right (it is the total, "el total", that 4.0.5 reads: masculine), not the edition; "Colonias defendidas" (a bar with a percentage); "Ganó / Perdió / Jugó" in the Hall's achievement lines (third person, because they describe a player in a list: context not checked);
 "ordenador" (Spain's word; Latin American players will notice it: a choice for Jake, left as it is). Gemini's "notice-second is None" was my review-page generator printing Spanish's missing second paragraph (`null`) as text, not a fault in the game (fixed in `helper-reviewpage-ui.py`).
 
+## Round eleven: the manuals' footer, and three stale builds (10 Dec 2026)
+
+`manualtr.py` 1.3.0 adds a second sentence to every translated manual page's footer, pointing at the Ho menu's "Translation notes…" (French "Une erreur ou une meilleure formule ? Écrivez-nous avec « Notes de traduction… » dans le menu Ho du jeu.", and the like).
+Rebuilding the 16 translated folders showed the English manuals for 2.0-dos, 3.0.1 and 5.0.5 had changed since they were translated; the changes were translated or re-marked, the ids renumbered, and every folder rebuilt (`docs/translations-notes/HANDOFF.md`, "10 Dec 2026").
+These new lines (the PDF line, "Last Minute Notes (en anglais)", about eight in all) are Claude's and have not been through Gemini.
+
 ## Merging into the repo
 
 This record's bundle was made against the repo as it was when the work began; by the time it came back, the repo had moved on (the main Claudling had folded in an earlier copy of this work, wired the patch tables, moved iOS's placeholder order to the patch and routed 3.0.1F). Concordance merged the two three ways (the bundle's base rebuilt from `translations.diff`):

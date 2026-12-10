@@ -1,36 +1,36 @@
-195	Es probable que {i1}Spaceward Ho!{/i1} pase por alguna revisión en los próximos años, pero seguirá esforzándose por ser sencillo y divertido. Agradecemos las sugerencias: muchas cosas que sugirieron los primeros usuarios están ya en el juego. Las sugerencias que hacen las cosas más sencillas y divertidas son las que más probablemente se implementarán.
-197	Glosario
-198	Aliado
-199	Un alienígena con quien compartes privilegios de repostaje y un pacto de no agresión.
-200	Enemigo
-202	Gravedad
-204	Ingresos
-206	Logarítmica
-207	La escala logarítmica es una escala desigual que da más precisión en los números bajos que en los altos.
-208	Varada
-209	Lo que está una nave cuando no tiene combustible suficiente para salir del planeta en el que se encuentra.
-210	Metal
-213	Dinero
-215	Planeta
-217	Tecnología Radical
-220	Satélite
-221	Una nave que no puede moverse. Su Alcance es cero. Los Satélites son mucho más pequeños que otras naves.
-222	Escudo
-224	Ahorros de naves
-225	Dinero que has acumulado para construir naves. Recibes intereses por este dinero. Si has gastado más de lo que has ahorrado, {i1}pagas{/i1} intereses.
-226	Lo rápido que va una nave. Una nave de Velocidad 3 tardará 2 turnos en ir a una estrella que esté a 5 unidades.
-227	Estrella
-228	Lo mismo que un planeta.
-229	Temperatura
-231	Terraformación
-233	El Ho!
-235	Arma
-237	Manual de Spaceward Ho! 3.0.1 (Macintosh)
-238	{a1}Contenido{/a1}
-239	{b1}{i2}Spaceward Ho! 3.0{/i2}{/b1}
-240	de Peter Commons
-241	{i1}Arte de Howard Vives y Bob van de Walle{br2/}Sonidos de Mark Madeley{br3/}Diseñado por Joe Williams y Peter Commons{/i1}
-242	{i1}Manual y software © Copyright 1991-1993{br2/}de Delta Tao Software, Inc.{br3/}Todos los derechos reservados{/i1}
+194	Es probable que {i1}Spaceward Ho!{/i1} pase por alguna revisión en los próximos años, pero seguirá esforzándose por ser sencillo y divertido. Agradecemos las sugerencias: muchas cosas que sugirieron los primeros usuarios están ya en el juego. Las sugerencias que hacen las cosas más sencillas y divertidas son las que más probablemente se implementarán.
+196	Glosario
+197	Aliado
+198	Un alienígena con quien compartes privilegios de repostaje y un pacto de no agresión.
+199	Enemigo
+201	Gravedad
+203	Ingresos
+205	Logarítmica
+206	La escala logarítmica es una escala desigual que da más precisión en los números bajos que en los altos.
+207	Varada
+208	Lo que está una nave cuando no tiene combustible suficiente para salir del planeta en el que se encuentra.
+209	Metal
+212	Dinero
+214	Planeta
+216	Tecnología Radical
+219	Satélite
+220	Una nave que no puede moverse. Su Alcance es cero. Los Satélites son mucho más pequeños que otras naves.
+221	Escudo
+223	Ahorros de naves
+224	Dinero que has acumulado para construir naves. Recibes intereses por este dinero. Si has gastado más de lo que has ahorrado, {i1}pagas{/i1} intereses.
+225	Lo rápido que va una nave. Una nave de Velocidad 3 tardará 2 turnos en ir a una estrella que esté a 5 unidades.
+226	Estrella
+227	Lo mismo que un planeta.
+228	Temperatura
+230	Terraformación
+232	El Ho!
+234	Arma
+236	Manual de Spaceward Ho! 3.0.1 (Macintosh)
+237	{a1}Contenido{/a1}
+238	{b1}{i2}Spaceward Ho! 3.0{/i2}{/b1}
+239	de Peter Commons
+240	{i1}Arte de Howard Vives y Bob van de Walle{br2/}Sonidos de Mark Madeley{br3/}Diseñado por Joe Williams y Peter Commons{/i1}
+241	{i1}Manual y software © Copyright 1991-1993{br2/}de Delta Tao Software, Inc.{br3/}Todos los derechos reservados{/i1}
 243	{a1}Instrucciones ultrarrápidas del Ho!{/a1} {small2}(pág. 1){/small2}
 244	{a1}Glosario{/a1} {small2}(pág. 2){/small2}
 245	{a1}Un resumen rápido{/a1} {small2}(pág. 4){/small2}
@@ -66,5 +66,5 @@
 275	{b1}Encartes{/b1}
 276	{a1}Tarjeta de garantía y encuesta{/a1}
 277	{a1}Contraportada{/a1}
-278	Portada del manual de Spaceward Ho! 3.0: Conquista la galaxia en tu Macintosh
-279	Información más detallada
+279	Portada del manual de Spaceward Ho! 3.0: Conquista la galaxia en tu Macintosh
+280	Información más detallada

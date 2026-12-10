@@ -784,7 +784,7 @@
  },
  {
   "id": 111,
-  "en": "You'll notice as you play that the computer players learn a bit about how you play. They'll start naming their ships the same way you name yours, and they'll even start naming themselves after friends who've come over for a multi-player game. See{a1} {/a1}{a2}Preferences{/a2} for more information.",
+  "en": "You'll notice as you play that the computer players learn a bit about how you play. They'll start naming their ships the same way you name yours, and they'll even start naming themselves after friends who've come over for a multi-player game. See {a1}Preferences{/a1} for more information.",
   "pages": [
    "computer.html"
   ]

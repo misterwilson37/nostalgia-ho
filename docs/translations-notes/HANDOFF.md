@@ -15,11 +15,13 @@ Translation work is complete for the notes and manuals: four languages, four man
    four notes script tags, `ui.js` edits A–H, the audit). Until then no game links a translated manual or shows translated notes.
    Not yet done anywhere: a click-through of a Turkish game's Help menu (French and German were tried; Spanish and Turkish only on paper).
 2. ~~**The main Claudling builds the translation notice**~~ **Built 9 Dec 2026** (`FOR-THE-MAIN-CLAUDLING-translation-notice.md`; all four "reviewed" flags true).
-   Its own words, in four languages, are new and **not yet reviewed by Gemini**: run them past it once written.
+   Its own words were read by Gemini in all four languages (10 Dec 2026, with the interface rows: `docs/proofread-2026-10.md`, rounds seven to ten) and the fixes applied.
+   The manuals' footer line (`manualtr.py` 1.3.0) is built too (10 Dec 2026, below).
    **Jake:** create a `translation` label in the GitHub repo.
-3. **Not covered by the Gemini passes:** the interface strings (`js/ui-text.js`, `js/ui-text-help.js`, `js/lang-remake.js`), about
-   **Review pages for it** (10 Dec 2026): `python3 tools/manuals/translate/helper-reviewpage-ui.py <out-dir>` writes one page per language (the remake's own and adapted interface and hover-help rows beside their English, plus the notice's paragraphs; official lines left out), the same way `helper-reviewpage.py` does for the notes and manuals. Not run through Gemini yet.
-   1,180 per language. A `helper-reviewpage.py` 1.1.0 could add them.
+3. ~~**Not covered by the Gemini passes:** the interface strings (`js/ui-text.js`, `js/ui-text-help.js`, `js/lang-remake.js`), about
+   **Review pages for it** (10 Dec 2026): `python3 tools/manuals/translate/helper-reviewpage-ui.py <out-dir>` writes one page per language (the remake's own and adapted interface and hover-help rows beside their English, plus the notice's paragraphs; official lines left out), the same way `helper-reviewpage.py` does for the notes and manuals. Run through Gemini for all four languages on 10 Dec 2026 and the fixes applied (`docs/proofread-2026-10.md`, rounds seven to ten; a native speaker has still not read them).
+   1,180 per language. A `helper-reviewpage.py` 1.1.0 could add them.~~ **Done 10 Dec 2026** (all four languages; see rounds seven to ten).
+
 4. **The Turkish suffix and typo patches** ("Decided by Jake", 1), now with "Fuziyon" → "Füzyon" on the typo list.
 5. **The 5.0.5 dead links behind the patch** ("Decided by Jake", 2) and **every version in every language** (3).
 6. **Housekeeping:** `docs/translations.md` "What stays English" still lists the notes and manuals as English (the guide's Optional).
@@ -53,12 +55,22 @@ Translation work is complete for the notes and manuals: four languages, four man
 - **Wiring:** `docs/notes-and-manuals-integration.md` step 3 now has `tr:` in all nine `js/help.js` blocks and step 5 the Turkish script tag;
   applied to a copy of `js/help.js`, every Find matches once, `node --check` passes and every `tr` path exists. **Not applied to the repo**
   (help.js is the main Claudling's), **not tried in a running game.**
-- **Shared tools:** none changed (`manualtr.py` stays 1.2.0).
+- **Shared tools:** none changed then (`manualtr.py` was 1.2.0; 1.3.0 on 10 Dec 2026, below).
 - **Added at Jake's request:** `tools/manuals/translate/helper-reviewpage.py` 1.0.0 (one review page per language for a Gemini pass:
   every notes line and manual run beside its English, with row IDs that map back to the tables; regenerate, don't keep copies) and
   `FOR-THE-MAIN-CLAUDLING-translation-notice.md` (a spec, with the words in all five languages, for an "About the translations" notice
   and a Ho menu "Translation notes…" item opening a `[translation]` GitHub issue). Jake took the four review pages to Gemini; when its
   notes come back, the fixes go into the tables, then rebuild, and the notice's per-language "reviewed" flag flips.
+
+## 10 Dec 2026: the footer line, and the manuals' English had moved on
+
+- `tools/manuals/translate/manualtr.py` **1.3.0**: every translated page's footer has a second sentence pointing at the Ho menu's "Translation notes…" (fr, de, es, tr), and a page that says it is English only
+  (`ENGLISH_ONLY`: 3.0.1's `last-minute-notes.html`, Delta Tao's release-notes text file) is left out of the translated folders and linked to the English one.
+- Rebuilding found three of the four English manuals **changed since they were translated** (the translated folders were built from older English): 2.0-dos gained a "The original manual (PDF)" line;
+  3.0.1 gained that line and the Last Minute Notes page (a link text, a page, a line on the contents); 5.0.5's paragraph about computer players lost an empty link ("See Preferences"). The new runs are translated
+  (`<code>-9.tsv` in `docs/translations-notes/manuals/2.0-dos` and `3.0.1`: the PDF line, and "Last Minute Notes (en anglais / auf Englisch / en inglés / İngilizce)"; 5.0.5's four translations re-marked), the segments re-extracted
+  (the ids shifted in 2.0-dos and 3.0.1, so every `.tsv` there was renumbered by its English text), and all 16 folders rebuilt. **Not read by Gemini** (about eight short lines); the Last Minute Notes page itself stays English (it says so).
+- Checks: `build-manuals.py --check`, `node tools/manual-links.js` (925 pages, 0 broken), `docs-check`; not looked at in a browser.
 
 ## State: Turkish (Kaptan Kadayıf, on Opus)
 

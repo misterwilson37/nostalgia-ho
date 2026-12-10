@@ -4,7 +4,7 @@
 // they are here, one set per language, in that language. They are Claude's and no native speaker has read them, like everything they describe.
 //
 // reviewed: the one switch for the first paragraph's two versions ("written by Claude, an AI" or "... and checked by Gemini, another AI").
-// Flip a language's when Jake says its Gemini pass is done and its fixes are in. All four were done (docs/translations-notes/README.md).
+// Flip a language's when Jake says its Gemini pass is done and its fixes are in. All four were done (docs/translations-notes/README.md), the interface and the notice's own words too (docs/proofread-2026-10.md, 10 Dec 2026).
 // second: only for a language that has an official translation (French 1.2, iOS, Android; German 2.0; Turkish iOS, Android). Spanish has none.
 // ask: the prompts of the GitHub issue, in the language (the issue also has them in English: an issue Jake can't read the prompts of is no use to him).
 (function (root) {

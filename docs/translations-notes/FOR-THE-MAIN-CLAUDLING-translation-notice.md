@@ -8,7 +8,7 @@
 > automation (`navigator.webdriver`), so the test tools' French and German games are not covered by it; (3) the window is the plain page-level one of the browser-shortcut
 > note (`.shellnote`), not a skinned window, and its English source rows are not used (the notice is only shown outside English; the issue has the prompts in English
 > and the language); (4) it shows at the title screen or when a game opens, once per language, and not while a window is open; (5) a version that plays only in English
-> (Mac 1.0, Claude's Cozy, Gemini) has no menu item. **Still open:** item 4 below (the manuals' footer line, `manualtr.py` 1.3.0), and a Gemini pass over the notice's own words.
+> (Mac 1.0, Claude's Cozy, Gemini) has no menu item. **Nothing open here since 10 Dec 2026:** item 4 (the manuals' footer line, `manualtr.py` 1.3.0) is built, and Gemini read the notice's own words in all four languages (`docs/proofread-2026-10.md`, rounds seven to ten).
 
 Jake's request (Paşa Pişmaniye's session). A spec, not code: `js/skins/classic/ui.js`, `js/ui-text.js` and the manual
 footer are shared files, so their owner writes the code. The words in every language are below, ready to paste as rows.
@@ -35,9 +35,8 @@ speaker should be told so, plainly, and given one easy way to send a correction 
    - a body that asks for: where the text is (window, menu, manual page, or the review page's row ID), the text as it is now,
      the suggested text, and why; plus the usual facts (`bugFacts()`) and the interface language. The body's prompts are in
      **English and the player's language** (an issue Jake can't read the prompts of is no use to him either).
-4. **Optional, the translators' side (Paşa Pişmaniye's successors, not you):** `manualtr.py` 1.3.0 adds a second sentence to
-   every translated manual page's footer pointing at the Ho menu's "Translation notes…". Not done yet, because the footer's
-   words change once Gemini has checked a language (below), and rebuilding 16 folders twice is waste.
+4. ~~**Optional, the translators' side:** `manualtr.py` 1.3.0 adds a second sentence to every translated manual page's footer pointing at the Ho menu's "Translation notes…".~~
+   **Done 10 Dec 2026:** all 16 translated manual folders rebuilt with it (fr "Écrivez-nous avec « Notes de traduction… » dans le menu Ho du jeu", and the same in de, es, tr).
 
 ## Two states, one switch
 

@@ -1358,1518 +1358,1525 @@
  },
  {
   "id": 186,
-  "en": "{a1}The Fine Print{/a1} {small2}(p. 4){/small2}",
+  "en": "{a1}The original manual (PDF){/a1} – the original document, as published by Delta Tao.",
   "pages": [
    "index.html"
   ]
  },
  {
   "id": 187,
-  "en": "{a1}Ultra-Quick Ho! Instructions{/a1} {small2}(p. 4){/small2}",
+  "en": "{a1}The Fine Print{/a1} {small2}(p. 4){/small2}",
   "pages": [
    "index.html"
   ]
  },
  {
   "id": 188,
-  "en": "{a1}Installing the Game{/a1} {small2}(p. 5){/small2}",
+  "en": "{a1}Ultra-Quick Ho! Instructions{/a1} {small2}(p. 4){/small2}",
   "pages": [
    "index.html"
   ]
  },
  {
   "id": 189,
-  "en": "{a1}A Quick Overview{/a1} {small2}(p. 5){/small2}",
+  "en": "{a1}Installing the Game{/a1} {small2}(p. 5){/small2}",
   "pages": [
    "index.html"
   ]
  },
  {
   "id": 190,
-  "en": "{b1}Playing the game{/b1}",
+  "en": "{a1}A Quick Overview{/a1} {small2}(p. 5){/small2}",
   "pages": [
    "index.html"
   ]
  },
  {
   "id": 191,
-  "en": "{a1}Starting a New Game{/a1} {small2}(p. 7){/small2}",
+  "en": "{b1}Playing the game{/b1}",
   "pages": [
    "index.html"
   ]
  },
  {
   "id": 192,
-  "en": "{a1}Custom Galaxies{/a1} {small2}(p. 7){/small2}",
+  "en": "{a1}Starting a New Game{/a1} {small2}(p. 7){/small2}",
   "pages": [
    "index.html"
   ]
  },
  {
   "id": 193,
-  "en": "{a1}The Computer Players{/a1} {small2}(p. 9){/small2}",
+  "en": "{a1}Custom Galaxies{/a1} {small2}(p. 7){/small2}",
   "pages": [
    "index.html"
   ]
  },
  {
   "id": 194,
-  "en": "{a1}The Windows{/a1} {small2}(p. 9){/small2}",
+  "en": "{a1}The Computer Players{/a1} {small2}(p. 9){/small2}",
   "pages": [
    "index.html"
   ]
  },
  {
   "id": 195,
-  "en": "{a1}Budget Information{/a1} {small2}(p. 13){/small2}",
+  "en": "{a1}The Windows{/a1} {small2}(p. 9){/small2}",
   "pages": [
    "index.html"
   ]
  },
  {
   "id": 196,
-  "en": "{a1}The Tech Spending Window{/a1} {small2}(p. 17){/small2}",
+  "en": "{a1}Budget Information{/a1} {small2}(p. 13){/small2}",
   "pages": [
    "index.html"
   ]
  },
  {
   "id": 197,
-  "en": "{a1}The Economy{/a1} {small2}(p. 17){/small2}",
+  "en": "{a1}The Tech Spending Window{/a1} {small2}(p. 17){/small2}",
   "pages": [
    "index.html"
   ]
  },
  {
   "id": 198,
-  "en": "{a1}Ships{/a1} {small2}(p. 20){/small2}",
+  "en": "{a1}The Economy{/a1} {small2}(p. 17){/small2}",
   "pages": [
    "index.html"
   ]
  },
  {
   "id": 199,
-  "en": "{a1}Advancing Technology{/a1} {small2}(p. 26){/small2}",
+  "en": "{a1}Ships{/a1} {small2}(p. 20){/small2}",
   "pages": [
    "index.html"
   ]
  },
  {
   "id": 200,
-  "en": "{a1}Exploring Planets: Temperature & Gravity{/a1} {small2}(p. 29){/small2}",
+  "en": "{a1}Advancing Technology{/a1} {small2}(p. 26){/small2}",
   "pages": [
    "index.html"
   ]
  },
  {
   "id": 201,
-  "en": "{b1}Other stuff{/b1}",
+  "en": "{a1}Exploring Planets: Temperature & Gravity{/a1} {small2}(p. 29){/small2}",
   "pages": [
    "index.html"
   ]
  },
  {
   "id": 202,
-  "en": "{a1}Sending Messages{/a1} {small2}(p. 38){/small2}",
+  "en": "{b1}Other stuff{/b1}",
   "pages": [
    "index.html"
   ]
  },
  {
   "id": 203,
-  "en": "{a1}Reviewing Battles{/a1} {small2}(p. 39){/small2}",
+  "en": "{a1}Sending Messages{/a1} {small2}(p. 38){/small2}",
   "pages": [
    "index.html"
   ]
  },
  {
   "id": 204,
-  "en": "{a1}Comparing Players{/a1} {small2}(p. 40){/small2}",
+  "en": "{a1}Reviewing Battles{/a1} {small2}(p. 39){/small2}",
   "pages": [
    "index.html"
   ]
  },
  {
   "id": 205,
-  "en": "{a1}Multiple Players{/a1} {small2}(p. 40){/small2}",
+  "en": "{a1}Comparing Players{/a1} {small2}(p. 40){/small2}",
   "pages": [
    "index.html"
   ]
  },
  {
   "id": 206,
-  "en": "{a1}Fix Spending{/a1} {small2}(p. 42){/small2}",
+  "en": "{a1}Multiple Players{/a1} {small2}(p. 40){/small2}",
   "pages": [
    "index.html"
   ]
  },
  {
   "id": 207,
-  "en": "{a1}The Prefs File{/a1} {small2}(p. 43){/small2}",
+  "en": "{a1}Fix Spending{/a1} {small2}(p. 42){/small2}",
   "pages": [
    "index.html"
   ]
  },
  {
   "id": 208,
-  "en": "{a1}The Options Menu{/a1} {small2}(p. 44){/small2}",
+  "en": "{a1}The Prefs File{/a1} {small2}(p. 43){/small2}",
   "pages": [
    "index.html"
   ]
  },
  {
   "id": 209,
-  "en": "{a1}Shortcuts{/a1} {small2}(p. 48){/small2}",
+  "en": "{a1}The Options Menu{/a1} {small2}(p. 44){/small2}",
   "pages": [
    "index.html"
   ]
  },
  {
   "id": 210,
-  "en": "{b1}The rest{/b1}",
+  "en": "{a1}Shortcuts{/a1} {small2}(p. 48){/small2}",
   "pages": [
    "index.html"
   ]
  },
  {
   "id": 211,
-  "en": "{a1}About Spaceward Ho!{/a1} {small2}(p. 50){/small2}",
+  "en": "{b1}The rest{/b1}",
   "pages": [
    "index.html"
   ]
  },
  {
   "id": 212,
-  "en": "{a1}Common Problems{/a1} {small2}(p. 51){/small2}",
+  "en": "{a1}About Spaceward Ho!{/a1} {small2}(p. 50){/small2}",
   "pages": [
    "index.html"
   ]
  },
  {
   "id": 213,
-  "en": "{a1}Glossary{/a1} {small2}(p. 54){/small2}",
+  "en": "{a1}Common Problems{/a1} {small2}(p. 51){/small2}",
   "pages": [
    "index.html"
   ]
  },
  {
   "id": 214,
-  "en": "{a1}Technical Support{/a1} {small2}(p. 56){/small2}",
+  "en": "{a1}Glossary{/a1} {small2}(p. 54){/small2}",
   "pages": [
    "index.html"
   ]
  },
  {
   "id": 215,
-  "en": "{a1}Read Me: Updated Information{/a1}",
+  "en": "{a1}Technical Support{/a1} {small2}(p. 56){/small2}",
   "pages": [
    "index.html"
   ]
  },
  {
   "id": 216,
+  "en": "{a1}Read Me: Updated Information{/a1}",
+  "pages": [
+   "index.html"
+  ]
+ },
+ {
+  "id": 217,
   "en": "Installing the Game",
   "pages": [
    "installing-the-game.html"
   ]
  },
  {
-  "id": 217,
+  "id": 218,
   "en": "Dos Installation",
   "pages": [
    "installing-the-game.html"
   ]
  },
  {
-  "id": 218,
+  "id": 219,
   "en": "Windows Installation",
   "pages": [
    "installing-the-game.html"
   ]
  },
  {
-  "id": 219,
+  "id": 220,
   "en": "The PDF this page was made from lists these two headings and gives no text under either of them.",
   "pages": [
    "installing-the-game.html"
   ]
  },
  {
-  "id": 220,
+  "id": 221,
   "en": "Multiple Players",
   "pages": [
    "multiple-players.html"
   ]
  },
  {
-  "id": 221,
+  "id": 222,
   "en": "Spaceward Ho! is really designed to be played with lots of people. The unique \"log-in\" style of play lends itself to having the main game on a file server of some kind, with each player updating his turns on his own machine.",
   "pages": [
    "multiple-players.html"
   ]
  },
  {
-  "id": 222,
+  "id": 223,
   "en": "Here's how to do that if you have an AppleShare setup. Have someone create the Galaxy on a file server where everybody can get at it. (Remember that in System 7.0, anyone can be a file server.) Then have everyone open the game one at a time, since the file server can only accommodate one person at a time.",
   "pages": [
    "multiple-players.html"
   ]
  },
  {
-  "id": 223,
+  "id": 224,
   "en": "The first person to join the game becomes the \"Game Administrator.\" He is the only one with the ability to say when the first turn should be processed. When everyone who has joined the game has ended their first turn, an alert will appear in the game administrator's computer, telling him how many people have entered the game and asking whether he wants to proceed to the next turn. Once the game has progressed beyond the year 2000, no one else can join, so if the number of people registered is fewer than the administrator expects, he must click on the \"Wait\" button and find out who hasn't logged in. Once they have logged in and ended their turns, the alert will appear again, with a larger number of human players.",
   "pages": [
    "multiple-players.html"
   ]
  },
  {
-  "id": 224,
+  "id": 225,
   "en": "The multiplayer game will look remarkably like a one player game. The main difference, of course, is some of those aliens you bump into are played by humans, who can be substantially more devious and cunning than the computer players. The other difference is that you will have to wait for other humans to complete their turns before you go on to the next turn. And AppleTalk is quite a bit slower than your local hard disk, so updating turns takes longer.",
   "pages": [
    "multiple-players.html"
   ]
  },
  {
-  "id": 225,
+  "id": 226,
   "en": "When you're done with a turn, Spaceward Ho! will let you know by putting a check mark to the left of your icon and name in the lower left hand corner of the Main Window. You can see who else is done or not done by seeing whether they have a check mark by their name. Yelling at people to hurry up is a perfectly acceptable behavior in a multi-player game of Spaceward Ho!.",
   "pages": [
    "multiple-players.html"
   ]
  },
  {
-  "id": 226,
+  "id": 227,
   "en": "If you don't have AppleTalk or don't have more than one Mac, you can still play a multiplayer game—use one machine and take turns. Try using the \"End Turn and Switch Players...\" command in the File Menu. The key shortcut for it is command-option-T. (On the first turn, you may have to close the game, and then open it again, but type in the second player's name into the password dialog.)",
   "pages": [
    "multiple-players.html"
   ]
  },
  {
-  "id": 227,
+  "id": 228,
   "en": "Another thing you can do to play with many people is simply save the game file on a floppy disk. Then you can pass around the floppy, with everyone doing his turn when he has the floppy, then passing it to someone else. This is slow, but workable if you're not networked.",
   "pages": [
    "multiple-players.html"
   ]
  },
  {
-  "id": 228,
+  "id": 229,
   "en": "Read Me: Updated Information",
   "pages": [
    "read-me.html"
   ]
  },
  {
-  "id": 229,
+  "id": 230,
   "en": "{a1}Contents{/a1} {a2}← Previous{/a2}",
   "pages": [
    "read-me.html"
   ]
  },
  {
-  "id": 230,
+  "id": 231,
   "en": "The PDF puts this text file in front of a second copy of the manual. It is the Windows edition's READ.ME, \"VERSION 0.5\".",
   "pages": [
    "read-me.html"
   ]
  },
  {
-  "id": 231,
+  "id": 232,
   "en": "Special Note on Password Protection",
   "pages": [
    "read-me.html"
   ]
  },
  {
-  "id": 232,
+  "id": 233,
   "en": "Spaceward Ho! requires the user to enter a password at random intervals throughout the game. Passwords are provided on a separate insert for your convenience.",
   "pages": [
    "read-me.html"
   ]
  },
  {
-  "id": 233,
+  "id": 234,
   "en": "Spaceward Ho! Updated Information",
   "pages": [
    "read-me.html"
   ]
  },
  {
-  "id": 234,
+  "id": 235,
   "en": "Important information about Spaceward Ho! for Windows. This file contains information which may not be included in your manual. Please take a few moments to read this information. This text may be easier to read if you enlarge the Notepad window to its maximum size. To do this, click on the Maximize button in the upper right corner, or use the keystrokes ALT+SPACEBAR then X. For help on using Notepad, press F1.",
   "pages": [
    "read-me.html"
   ]
  },
  {
-  "id": 235,
+  "id": 236,
   "en": "256 Color vs. 16 vs. B&W",
   "pages": [
    "read-me.html"
   ]
  },
  {
-  "id": 236,
+  "id": 237,
   "en": "Spaceward Ho! supports Black and White (Monochrome), 16 color, and 256 Color modes. When Windows is installed, it normally installs a generic 16 color driver. Each video card manufacturer supplies a disk of drivers for Windows that will take advantage of your video cards capabilities.",
   "pages": [
    "read-me.html"
   ]
  },
  {
-  "id": 237,
+  "id": 238,
   "en": "To install a different driver or to switch resolutions, consult your Windows manual, and/or your video card manufacturer for details and specific information about your card.",
   "pages": [
    "read-me.html"
   ]
  },
  {
-  "id": 238,
+  "id": 239,
   "en": "We recommend using 640x480 in the 256 color mode, although higher resolutions will also produce impressive results.",
   "pages": [
    "read-me.html"
   ]
  },
  {
-  "id": 239,
+  "id": 240,
   "en": "Networked games",
   "pages": [
    "read-me.html"
   ]
  },
  {
-  "id": 240,
+  "id": 241,
   "en": "When running Spaceward Ho! on a network, make sure that you are running under SHARE. Consult your DOS manual or your network documentation for further details concerning file sharing on your system.",
   "pages": [
    "read-me.html"
   ]
  },
  {
-  "id": 241,
+  "id": 242,
   "en": "Before creating a game file, make sure that all the players have full read and write access to the directory on the server that you choose. Users without complete access will not be able to join the game.",
   "pages": [
    "read-me.html"
   ]
  },
  {
-  "id": 242,
+  "id": 243,
   "en": "Make sure that each network player is running his own local copy of Spaceward Ho!. If more than one network player is running from the same executable, game files may become garbled, or the program may fail.",
   "pages": [
    "read-me.html"
   ]
  },
  {
-  "id": 243,
+  "id": 244,
   "en": "Use of sound",
   "pages": [
    "read-me.html"
   ]
  },
  {
-  "id": 244,
+  "id": 245,
   "en": "{b1}USING MULTIMEDIA SOUND (Windows 3.1 and Windows 3.0 with MPC extensions){/b1}",
   "pages": [
    "read-me.html"
   ]
  },
  {
-  "id": 245,
+  "id": 246,
   "en": "The Windows MultiMedia system waveform sound is supported. Make sure your system is set up properly for your sound hardware. Consult your Windows documentation for details.",
   "pages": [
    "read-me.html"
   ]
  },
  {
-  "id": 246,
+  "id": 247,
   "en": "{b1}USING THE SOUNDBLASTER® CARD IN WINDOWS 3.0{/b1}",
   "pages": [
    "read-me.html"
   ]
  },
  {
-  "id": 247,
+  "id": 248,
   "en": "If you have a SoundBlaster® card installed in your system, and are operating under Windows 3.0, you may be able to use the SNDBLST.DLL provided by Creative Labs, Inc. The SNDBLST.DLL may have come packaged with your SoundBlaster® card, or you can contact Creative Labs directly to receive a copy. Once you have the DLL installed into your Windows directory, the following section should be added to your WIN.INI file:",
   "pages": [
    "read-me.html"
   ]
  },
  {
-  "id": 248,
+  "id": 249,
   "en": "[SoundBlaster] Port=220 Int=7 DMA=1",
   "pages": [
    "read-me.html"
   ]
  },
  {
-  "id": 249,
+  "id": 250,
   "en": "If your SoundBlaster® card is configured with settings different than those shown above (the default settings), edit the WIN.INI file and use the correct port and interrupt number for your installation of the SoundBlaster®. Consult your SoundBlaster® documentation for details. (SoundBlaster® is a registered trademark of Creative Labs, Inc.)",
   "pages": [
    "read-me.html"
   ]
  },
  {
-  "id": 250,
+  "id": 251,
   "en": "Reviewing Battles",
   "pages": [
    "reviewing-battles.html"
   ]
  },
  {
-  "id": 251,
+  "id": 252,
   "en": "Sometimes your ships bump into other players' ships. When this happens, they fight until one side is dead. Admittedly, this doesn't make for easy peaceful coexistence, but this is a war game. Anyway, when you have a fight, you'll want to know what the heck happened. There are a couple of ways to find out. First, if you have \"Always Review Battles\" checked in the \"Options\" menu, you'll get a summary of whatever battles just happened at the beginning of each turn along with your other messages.",
   "pages": [
    "reviewing-battles.html"
   ]
  },
  {
-  "id": 252,
+  "id": 253,
   "en": "You can also select any star and review the last battle at that star by selecting \"Review Battle at Proxima\" (or whatever) from the \"Galaxy\" menu. If there have been two or more battles at a star, you'll only be able to see the most recent one this way.",
   "pages": [
    "reviewing-battles.html"
   ]
  },
  {
-  "id": 253,
+  "id": 254,
   "en": "Double-clicking on any star where you've had a battle but which isn't your colony will also review the most recent battle. (Double-clicking on a colony will bring up the \"Build Ships\" dialog.)",
   "pages": [
    "reviewing-battles.html"
   ]
  },
  {
-  "id": 254,
+  "id": 255,
   "en": "Clicking on a battle summary message in the Report Window will review that battle for you. If there's been more than one battle at a star you can review an old battle this way.",
   "pages": [
    "reviewing-battles.html"
   ]
  },
  {
-  "id": 255,
+  "id": 256,
   "en": "You can set how fast Spaceward Ho! plays the battle with the \"Set Battle Speed...\" dialog in the \"Options\" menu. If you uncheck the \"Fully-Animated Battles\" option, each pile of ships will shoot simultaneously, and there will be no explosion graphics. This makes battles go a lot faster.",
   "pages": [
    "reviewing-battles.html"
   ]
  },
  {
-  "id": 256,
+  "id": 257,
   "en": "If you lose a battle in the very first round, your ship commanders will not have had enough time to send you any information about the battle before they were destroyed. Thus you'll have little idea how many enemy ships are there—just that there were enough to annihilate you.",
   "pages": [
    "reviewing-battles.html"
   ]
  },
  {
-  "id": 257,
+  "id": 258,
   "en": "Sending Messages",
   "pages": [
    "sending-messages.html"
   ]
  },
  {
-  "id": 258,
+  "id": 259,
   "en": "You can send messages to the other players in a game of Spaceward Ho! Since the computer players have to be able to understand the messages and send messages of their own, we've come up with a very simple language which is universal enough for you to communicate with everybody in the game.",
   "pages": [
    "sending-messages.html"
   ]
  },
  {
-  "id": 259,
+  "id": 260,
   "en": "To send a message, just choose \"Send Message\" from the \"Galaxy\" menu. A dialog will come up which will let you decide who to send to, what to say, and things like that. The best way to become familiar with all the messages is to just try them all.",
   "pages": [
    "sending-messages.html"
   ]
  },
  {
-  "id": 260,
+  "id": 261,
   "en": "The only message that has any real effect in the game is claiming a planet. When you do this, all other players will know you have a colony there. The way they respond to this knowledge will vary—some will know to leave you alone, while others will know where to strike.",
   "pages": [
    "sending-messages.html"
   ]
  },
  {
-  "id": 261,
+  "id": 262,
   "en": "The other messages, of course, will have varying effect on the person receiving them. If you tell a player you hate him, he will tend to like you less than he did before. If you say you like him, he may or may not like you, too.",
   "pages": [
    "sending-messages.html"
   ]
  },
  {
-  "id": 262,
+  "id": 263,
   "en": "The computer players will lie with their messages occasionally, some more than others. (You can't lie about claiming a planet, though.)",
   "pages": [
    "sending-messages.html"
   ]
  },
  {
-  "id": 263,
+  "id": 264,
   "en": "Ships",
   "pages": [
    "ships.html"
   ]
  },
  {
-  "id": 264,
+  "id": 265,
   "en": "Ships are what you use to explore new stars, defend your colonies, and colonize new planets. There are several different kinds of ships, and you can create your own.",
   "pages": [
    "ships.html"
   ]
  },
  {
-  "id": 265,
+  "id": 266,
   "en": "Spaceward Ho! ships are incredibly huge and expensive. As an example, your first Colony Ship will take almost a third of your planet's total resources, plus the entire industrial output of the planet for thirty years. It's a big boat.",
   "pages": [
    "ships.html"
   ]
  },
  {
-  "id": 266,
+  "id": 267,
   "en": "Building Ships",
   "pages": [
    "ships.html"
   ]
  },
  {
-  "id": 267,
+  "id": 268,
   "en": "You can build ships at any of your colonies. To do this, click on the planet where you want to build ships and select \"Build Ships\" from the \"Ships\" menu or just double-click on the planet. A big dialog will pop up. On the right will be a list of all the available ship types. On the left will be the list of queued ships. When you click on the type of ship you want to build, it'll pop onto the list on the left. To remove a ship from the queue, just click on it and it'll disappear.",
   "pages": [
    "ships.html"
   ]
  },
  {
-  "id": 268,
+  "id": 269,
   "en": "Once you've queued ships at a planet, don't forget to spend money on the planet and to spend some of the planet's money on shipbuilding. If you don't, no ships will be built. If after three turns a ship is only 5% done, you probably want to spend more money on it or it will be obsolete before it gets finished.",
   "pages": [
    "ships.html"
   ]
  },
  {
-  "id": 269,
+  "id": 270,
   "en": "Moving Ships",
   "pages": [
    "ships.html"
   ]
  },
  {
-  "id": 270,
+  "id": 271,
   "en": "To move a fleet, just click and drag from the planet where it is to where you want it to go. If you can reach, you'll see an arrow pointing along the route your fleet will take. When you let up the mouse, you'll hear a \"Hyahh!\" sound, letting you know that the course is set. When you end the turn, the ship will go along its way.",
   "pages": [
    "ships.html"
   ]
  },
  {
-  "id": 271,
+  "id": 272,
   "en": "If the fleet can't reach the star you've dragged to, the path will be shown by a dotted gray line. If the fleet has enough fuel to go to the star you've selected and come back, the path will be a double-pointed arrow.",
   "pages": [
    "ships.html"
   ]
  },
  {
-  "id": 272,
+  "id": 273,
   "en": "To make a fleet hold still, or cancel its move, click on the planet where the fleet is located and hold it for a second. When you've done it right, you'll hear a \"Whoa!\" sound when you let up the mouse.",
   "pages": [
    "ships.html"
   ]
  },
  {
-  "id": 273,
+  "id": 274,
   "en": "If you have more than one fleet at a planet, you can choose which fleet to move by clicking on the fleet's name in the Planet Window. When a fleet has a destination, and is planning to move when you end the turn, the fleet name will appear in bold to let you know. Hitting the TAB key will automatically select the next fleet in the list of fleets at that planet.",
   "pages": [
    "ships.html"
   ]
  },
  {
-  "id": 274,
+  "id": 275,
   "en": "A fleet will automatically refuel any time it goes to a planet you own. If your ships get marooned, and don't have enough fuel to leave, you can send a Colony Ship to that planet, colonize it for a turn, and then have everybody leave.",
   "pages": [
    "ships.html"
   ]
  },
  {
-  "id": 275,
+  "id": 276,
   "en": "A fleet's course can't be changed while it's between planets—in hyperspace there's no turning back.",
   "pages": [
    "ships.html"
   ]
  },
  {
-  "id": 276,
+  "id": 277,
   "en": "Organizing Fleets",
   "pages": [
    "ships.html"
   ]
  },
  {
-  "id": 277,
+  "id": 278,
   "en": "Sometimes you may want to divide a fleet into pieces or put several fleets together. To do this, select \"Organize Fleets\" from the \"Ships\" menu. Then click and drag the ships around until they're distributed the way you want them. Sorry, a fleet can only contain ships of the same type (to reduce file size). If you decide to organize fleets at a star where more than one type of ship is stationed, make sure you select the fleet of the type you want to organize first.",
   "pages": [
    "ships.html"
   ]
  },
  {
-  "id": 278,
+  "id": 279,
   "en": "Scrapping Fleets And Ships",
   "pages": [
    "ships.html"
   ]
  },
  {
-  "id": 279,
+  "id": 280,
   "en": "As the game progresses, you'll find that metal is scarce and that your obsolete ships are next to useless. You may want to get rid of some of your older vessels. You can regain 75% of the metal from ships located at one of your colonies by either scrapping fleets (select \"Scrap Current Fleet\" from the \"Ships\" menu) or by scrapping an entire ship type (click on \"Scrap Ship Type\" for a specific type in the \"List Ship Types\" Dialog).",
   "pages": [
    "ships.html"
   ]
  },
  {
-  "id": 280,
+  "id": 281,
   "en": "When you mark a ship type or fleet for scrapping, it doesn't actually do the scrapping until you end the turn. If you get cold feet before then, you can just go and uncheck the \"Scrap Ship Type\" box, or select \"Don't Scrap Fleet\" from the \"Ships\" menu.",
   "pages": [
    "ships.html"
   ]
  },
  {
-  "id": 281,
+  "id": 282,
   "en": "If you only want to scrap part of a fleet, use the \"Organize Fleets\" dialog to divide the fleet into those you want to keep and those you want to scrap.",
   "pages": [
    "ships.html"
   ]
  },
  {
-  "id": 282,
+  "id": 283,
   "en": "When you scrap ships, if they're over a colony, the metal will just instantly go into your global supply, and you can use it immediately. If you don't own the planet the ships are over, the metal will fall down onto the planet. The next person to colonize it can then mine the metal from your scrapped ships.",
   "pages": [
    "ships.html"
   ]
  },
  {
-  "id": 283,
+  "id": 284,
   "en": "Designing your own Ships",
   "pages": [
    "ships.html"
   ]
  },
  {
-  "id": 284,
+  "id": 285,
   "en": "This is quite possibly the coolest part of the game. As your technology increases, you'll want to start building more and more advanced ships using these new technologies. It's easy. Just choose \"Create New Ship Type\" from the \"Ships\" menu. It'll bring up the \"Ship Design\" dialog. You just move the scroll bars around to set the qualities of the new ship. The rightmost side of the scroll bar is always whatever your current Tech level is.",
   "pages": [
    "ships.html"
   ]
  },
  {
-  "id": 285,
+  "id": 286,
   "en": "Development Cost",
   "pages": [
    "ships.html"
   ]
  },
  {
-  "id": 286,
+  "id": 287,
   "en": "It costs more to build the first one of a new ship type than each of the ones that come after—it takes effort to work the kinks out and do testing. This is especially true of ships with high miniaturization. Just keep in mind that the development cost is a one time thing associated with every new ship type.",
   "pages": [
    "ships.html"
   ]
  },
  {
-  "id": 287,
+  "id": 288,
   "en": "Ship Types",
   "pages": [
    "ships.html"
   ]
  },
  {
-  "id": 288,
+  "id": 289,
   "en": "There are four major classes of ships: Colony Ships, Satellites, Scouts, and Fighters.",
   "pages": [
    "ships.html"
   ]
  },
  {
-  "id": 289,
+  "id": 290,
   "en": "Colony Ships",
   "pages": [
    "ships.html"
   ]
  },
  {
-  "id": 290,
+  "id": 291,
   "en": "Colony ships carry people and colonize new stars for you. Colony Ships are incredibly expensive both in Money and Metal. Colony Ships cost so much that you'll want to build only a few of them. That, and the fact that miniaturization doesn't do them much good, will mean that you probably won't want to use any Mini at all on your Colony Ships. Colony Ships are also the first thing the enemy will shoot at in a battle, so you'll want to be careful with them, too.",
   "pages": [
    "ships.html"
   ]
  },
  {
-  "id": 291,
+  "id": 292,
   "en": "Satellites",
   "pages": [
    "ships.html"
   ]
  },
  {
-  "id": 292,
+  "id": 293,
   "en": "Satellites are ships that don't have engines. That means that their Range is zero. Satellites are a cheap, effective means of defending your planets against enemy attack. Unfortunately, they can't move; they can only defend the planet where they were built.",
   "pages": [
    "ships.html"
   ]
  },
  {
-  "id": 293,
+  "id": 294,
   "en": "When a planet has Satellites, it'll have a ring around it in the Star Map.",
   "pages": [
    "ships.html"
   ]
  },
  {
-  "id": 294,
+  "id": 295,
   "en": "Scouts and Fighters",
   "pages": [
    "ships.html"
   ]
  },
  {
-  "id": 295,
+  "id": 296,
   "en": "Scouts and Fighters are your basic ships. The distinction between scouts and fighters is a trade-off between Range and Weaponry. Scouts can have a Range two units higher than your Range Tech. Unfortunately, their maximum Weapon and Shield Tech is one lower than your current levels. This makes Scouts ideal for exploration, but not too good at combat.",
   "pages": [
    "ships.html"
   ]
  },
  {
-  "id": 296,
+  "id": 297,
   "en": "Spaceward Ho! will automatically put each scout that is built into its very own fleet, so it can independently go flying off to explore. Fighters automatically join the fleets of the same ship type at the stars where they're built.",
   "pages": [
    "ships.html"
   ]
  },
  {
-  "id": 297,
+  "id": 298,
   "en": "@alt:The Ship Design dialog",
   "pages": [
    "ships.html"
   ]
  },
  {
-  "id": 298,
+  "id": 299,
   "en": "Shortcuts",
   "pages": [
    "shortcuts.html"
   ]
  },
  {
-  "id": 299,
+  "id": 300,
   "en": "We've provided a couple of shortcuts for various things in Spaceward Ho! This section will let you know about them, and give examples for some.",
   "pages": [
    "shortcuts.html"
   ]
  },
  {
-  "id": 300,
+  "id": 301,
   "en": "If you click on any event in the Report Window, your map will automatically scroll to where the event took place.",
   "pages": [
    "shortcuts.html"
   ]
  },
  {
-  "id": 301,
+  "id": 302,
   "en": "You can change the scale of the Star Map to give yourself a better view of the whole galaxy, or to look closely at some specific section of it. To do this, just choose \"Zoom in\" or \"Zoom out\" from the \"Galaxy\" menu. Their command keys are Command-minus and Command-plus, respectively. A lot of detail is lost when you zoom out all the way.",
   "pages": [
    "shortcuts.html"
   ]
  },
  {
-  "id": 302,
+  "id": 303,
   "en": "Generally, you'll want to zoom out to get an idea of where you live, and then zoom in so you can tell what's going on. As the game progresses, you'll probably find that your neighborhood doesn't fit in your Star Map any more, so you'll want to use the middle magnifications.",
   "pages": [
    "shortcuts.html"
   ]
  },
  {
-  "id": 303,
+  "id": 304,
   "en": "You can click on the name of a star in the Budget Window to scroll the Star Map to that star and select it. When you select a star in the Star Map, the Star list will scroll to the current star and select it there.",
   "pages": [
    "shortcuts.html"
   ]
  },
  {
-  "id": 304,
+  "id": 305,
   "en": "If you save a lot of money, you might find it hard to spend just a little bit of money on one star. To get more precision on the low end of the budget spending bars, click on the word \"Linear\" at the top of the budget bar chart. It will be converted to a \"Log\" scale. The Tech Spending bars are always in a log scale.",
   "pages": [
    "shortcuts.html"
   ]
  },
  {
-  "id": 305,
+  "id": 306,
   "en": "When you colonize lots of stars, you'll notice that the number of planets in your budget bars gets too big too fit on the screen. You'll end up having to scroll around to see all your planets. Rather than do this, you can actually move the planets you care about to the same place in the list. Click on a planet's name in the budget list and drag it around to where you want it to be. It's a good idea to drag your Savings and Tech bars to near the top of the list so you can always see them.",
   "pages": [
    "shortcuts.html"
   ]
  },
  {
-  "id": 306,
+  "id": 307,
   "en": "You can rapidly select and scroll to a lost fleet by selecting the fleet in the \"List All Fleets\" dialog and choosing \"Go to Fleet.\"",
   "pages": [
    "shortcuts.html"
   ]
  },
  {
-  "id": 307,
+  "id": 308,
   "en": "To find a star of interest, you can \"List All Explored Stars\" and hit the \"Go to Star\" button (if it's an explored star). Or just start typing the star's name on the keyboard.",
   "pages": [
    "shortcuts.html"
   ]
  },
  {
-  "id": 308,
+  "id": 309,
   "en": "When you're moving ships, you can choose the next ship in the planet's list by hitting the Tab key.",
   "pages": [
    "shortcuts.html"
   ]
  },
  {
-  "id": 309,
+  "id": 310,
   "en": "You can go to the next event message by hitting the return key.",
   "pages": [
    "shortcuts.html"
   ]
  },
  {
-  "id": 310,
+  "id": 311,
   "en": "Starting a New Game",
   "pages": [
    "starting-a-new-game.html"
   ]
  },
  {
-  "id": 311,
+  "id": 312,
   "en": "When Spaceward Ho! starts, it'll put up a dialog which lets you start a new game or resume a saved one. Select \"New Game.\" You'll then have to name your galaxy. Next, a big scary \"Create Galaxy\" dialog will come up. Just hit \"Create.\" Spaceward Ho! will then ask for your name. Once you enter it, you're ready to play.",
   "pages": [
    "starting-a-new-game.html"
   ]
  },
  {
-  "id": 312,
+  "id": 313,
   "en": "The best way to learn Spaceward Ho! is to play the game your first time while reading the manual. We've tried to organize this book so that your questions are answered as they come up. We're not going to give you a bunch of \"read the whole manual thoroughly before beginning to play\" garbage. Sit down and take a pop at the game. Just remember you'll have questions, and this manual answers them.",
   "pages": [
    "starting-a-new-game.html"
   ]
  },
  {
-  "id": 313,
+  "id": 314,
   "en": "You can also turn on \"Auto Play\" in the \"Options\" menu and see how the computer would play. You'll get an idea of how things go, and you can turn off auto play at any time and take over yourself.",
   "pages": [
    "starting-a-new-game.html"
   ]
  },
  {
-  "id": 314,
+  "id": 315,
   "en": "Technical Support",
   "pages": [
    "technical-support.html"
   ]
  },
  {
-  "id": 315,
+  "id": 316,
   "en": "We think the single most important thing a software company provides (other than software) is Technical Support. We pride ourselves on being able to solve virtually any problem one might have with Spaceward Ho!, and lots of other problems as well. If you call us directly at (408) 730-9336 at reasonable California business hours and ask for tech support, we'll be happy to help you with anything we can. It's also possible that you can get us at unreasonable hours, since we work hard and late, but we can't guarantee it. We are one of few companies in the world that provides free technical support for games.",
   "pages": [
    "technical-support.html"
   ]
  },
  {
-  "id": 316,
+  "id": 317,
   "en": "Keep in mind that we're understaffed, overworked, and appreciate brevity. If you can answer questions like \"What version of Windows and DOS are you running?\" without checking, we'll be ecstatic. If you call with questions like \"What's DOS?\" we'll be peeved. Okay?",
   "pages": [
    "technical-support.html"
   ]
  },
  {
-  "id": 317,
+  "id": 318,
   "en": "If you ever have an urge to contact us in writing, our address is:",
   "pages": [
    "technical-support.html"
   ]
  },
  {
-  "id": 318,
+  "id": 319,
   "en": "Delta Tao Software, Inc. 760 Harvard Ave. Sunnyvale, CA 94087",
   "pages": [
    "technical-support.html"
   ]
  },
  {
-  "id": 319,
+  "id": 320,
   "en": "The Computer Players",
   "pages": [
    "the-computer-players.html"
   ]
  },
  {
-  "id": 320,
+  "id": 321,
   "en": "When you play Spaceward Ho! you can play against lots of people, lots of computers, or some mixture thereof. We recommend putting a couple of computer players in each game just to keep everyone guessing. It's intentionally difficult to tell exactly who is a computer and who is a human.",
   "pages": [
    "the-computer-players.html"
   ]
  },
  {
-  "id": 321,
+  "id": 322,
   "en": "The computer players will each adopt a unique strategy, just as each person will. Some will be happy to sit on their home planets, building satellites and researching new technologies. Some will be aggressive, trying to expand rapidly. Some will go for a high weapon and shield technology, and then come out after the rest of the Galaxy. All will do their best to avoid being conquered.",
   "pages": [
    "the-computer-players.html"
   ]
  },
  {
-  "id": 322,
+  "id": 323,
   "en": "The more intelligent computer players will adapt to your actions during a game, and will adapt their strategy to current situations. They tend to think on a more long-term scale than the less intelligent computer players, and will generally explore the galaxy faster and more efficiently (if that is their strategy). They will tend to accumulate larger fleets, and will be more difficult to defeat in a major battle. They will increase their Tech spending if they feel they are falling behind in the arms race.",
   "pages": [
    "the-computer-players.html"
   ]
  },
  {
-  "id": 323,
+  "id": 324,
   "en": "When you first sign on, you'll be able to tell Spaceward Ho! how good to make the computer players. Expert computer players are likely to use a better strategy and be much more dangerous than dumb computer players.",
   "pages": [
    "the-computer-players.html"
   ]
  },
  {
-  "id": 324,
+  "id": 325,
   "en": "You'll notice as you play that the computer players learn a bit about how you play. They'll start naming their ships the same way you name yours, and they'll even start naming themselves after friends who've come over for a multi-player game. See the section on the prefs file for more information.",
   "pages": [
    "the-computer-players.html"
   ]
  },
  {
-  "id": 325,
+  "id": 326,
   "en": "The Economy",
   "pages": [
    "the-economy.html"
   ]
  },
  {
-  "id": 326,
+  "id": 327,
   "en": "The entire budget of the galaxy is represented by only two numbers: Money and Metal.",
   "pages": [
    "the-economy.html"
   ]
  },
  {
-  "id": 327,
+  "id": 328,
   "en": "Money represents energy, food, manufactured items, educated people—anything that can be replenished every year. If you can't run out of it, it counts as Money.",
   "pages": [
    "the-economy.html"
   ]
  },
  {
-  "id": 328,
+  "id": 329,
   "en": "Metal represents things you find—metals, oil, uranium, that sort of thing. Anything you can run out of is Metal. There is a limited amount of Metal in the Galaxy. Controlling the Metal can be very important late in the game.",
   "pages": [
    "the-economy.html"
   ]
  },
  {
-  "id": 329,
+  "id": 330,
   "en": "You can spend money on lots of things: research, terraforming, mining, building ships, and so on. The only thing you use metal for is building ships. The more advanced ships take more money and metal to build.",
   "pages": [
    "the-economy.html"
   ]
  },
  {
-  "id": 330,
+  "id": 331,
   "en": "That's it for the economy. Most of your decisions will involve how you spend your money. If you ever spend more money than you need for something, the extra will be conveniently saved and can be used on the next turn. For example, if you spend $10,000 on a ship that only costs $3,000, you'll have an extra $7,000 the next turn. Plus some interest.",
   "pages": [
    "the-economy.html"
   ]
  },
  {
-  "id": 331,
+  "id": 332,
   "en": "You never have to worry about moving Metal or Money. It will automatically just show up wherever you need it. You can mine it on the far right side of a huge galaxy and use it the very same turn on the far left side. This means you can build ships wherever you need them. Money behaves the same way—you never have to move it to where you'll spend it. Forcing you to maintain supply lines would be more realistic, but it wouldn't be much fun.",
   "pages": [
    "the-economy.html"
   ]
  },
  {
-  "id": 332,
+  "id": 333,
   "en": "You can choose different ways to spend your money depending on your particular philosophy and goals. The more money you spend on Tech research, the less you'll have left to develop planets. The more money you spend terraforming planets, the less you'll have for research, at least in the short term. Having more profitable planets gives you more money in the long run. Of course, it also means more places to defend.",
   "pages": [
    "the-economy.html"
   ]
  },
  {
-  "id": 333,
+  "id": 334,
   "en": "Remember that every time a starship is destroyed, most of the Metal used to build it is gone forever. This means that as more and more ships are built (and destroyed), the material you build them out of disappears. Permanently. Towards the end of game, Metal can get awfully scarce, and therefore extremely valuable.",
   "pages": [
    "the-economy.html"
   ]
  },
  {
-  "id": 334,
+  "id": 335,
   "en": "Diminishing Returns",
   "pages": [
    "the-economy.html"
   ]
  },
  {
-  "id": 335,
+  "id": 336,
   "en": "When you spend money on most things in Spaceward Ho!, the more money you spend, the less value you get for your dollar. This means that it's better to spend $10 for two days than $20 for one day, unless you're in a hurry.",
   "pages": [
    "the-economy.html"
   ]
  },
  {
-  "id": 336,
+  "id": 337,
   "en": "This makes it a good idea to keep your Tech spending steady, for example. If you spend only on Weapon Tech, then only on Shield Tech, then Range, and so on, your overall Tech levels will go up significantly slower than someone who spends a little bit on all of them at once.",
   "pages": [
    "the-economy.html"
   ]
  },
  {
-  "id": 337,
+  "id": 338,
   "en": "This also applies to mining and terraforming. It's less efficient to try to do these things all at once than to do them gradually over a period of many years.",
   "pages": [
    "the-economy.html"
   ]
  },
  {
-  "id": 338,
+  "id": 339,
   "en": "Diminishing returns does not apply to shipbuilding. Each ship costs the same whether ten of them are built in one turn or only one is built.",
   "pages": [
    "the-economy.html"
   ]
  },
  {
-  "id": 339,
+  "id": 340,
   "en": "The Fine Print",
   "pages": [
    "the-fine-print.html"
   ]
  },
  {
-  "id": 340,
+  "id": 341,
   "en": "{a1}Contents{/a1} {a2}Next →{/a2}",
   "pages": [
    "the-fine-print.html"
   ]
  },
  {
-  "id": 341,
+  "id": 342,
   "en": "This software is provided to you under a license, and is not a sale.",
   "pages": [
    "the-fine-print.html"
   ]
  },
  {
-  "id": 342,
+  "id": 343,
   "en": "You may put this software on your hard disk. You may make as many backup copies as you wish. You may duplicate the game so that friends may join in a network game with you, so long as you ensure that they do not run any game without you in it.",
   "pages": [
    "the-fine-print.html"
   ]
  },
  {
-  "id": 343,
+  "id": 344,
   "en": "Basically, we subscribe to the \"Monopoly Theory\" of multi-player games. When you purchase a board game, only one copy is necessary for as many people to play in a game together as the game supports. On the other hand, duplicating the game so they can each take it home is illegal. Get it? We work the same way.",
   "pages": [
    "the-fine-print.html"
   ]
  },
  {
-  "id": 344,
+  "id": 345,
   "en": "If for any reason you feel the performance of this software is unsatisfactory within the first 30 days after purchase, you may return it to the place you purchased it for a full refund. This software has been tested under a variety of conditions, and we believe it performs satisfactorily and safely. However, no guarantee can be made that it will function on your machine. Under no conditions will Delta Tao be responsible for damage to your computer system and/or person (including eyesight damage from playing Spaceward Ho! all hours of the day), other than refunding the purchase price of the software, even if we've been advised of the possibility of such damage.",
   "pages": [
    "the-fine-print.html"
   ]
  },
  {
-  "id": 345,
+  "id": 346,
   "en": "Don't sue us for any reason, or we'll stop writing cool games and will blame it all on you.",
   "pages": [
    "the-fine-print.html"
   ]
  },
  {
-  "id": 346,
+  "id": 347,
   "en": "The Options Menu",
   "pages": [
    "the-options-menu.html"
   ]
  },
  {
-  "id": 347,
+  "id": 348,
   "en": "Below is a summary of all the options available in the \"Options\" menu.",
   "pages": [
    "the-options-menu.html"
   ]
  },
  {
-  "id": 348,
+  "id": 349,
   "en": "Force Turn Update",
   "pages": [
    "the-options-menu.html"
   ]
  },
  {
-  "id": 349,
+  "id": 350,
   "en": "This menu item is only enabled for the \"Game Administrator\" in a multi-player game. It permits that person to force everyone's turn done, even if they haven't actually ended their turn. If someone with an unknown password leaves and fails to put their player on auto play, the game can continue by having the administrator force the turn end. You can also use it to force timed turns or to annoy your friends (the latter not being recommended). The game administrator is the first person to log onto a game.",
   "pages": [
    "the-options-menu.html"
   ]
  },
  {
-  "id": 350,
+  "id": 351,
   "en": "Auto Play",
   "pages": [
    "the-options-menu.html"
   ]
  },
  {
-  "id": 351,
+  "id": 352,
   "en": "Auto Play permits you to have the computer mark your turn done automatically.",
   "pages": [
    "the-options-menu.html"
   ]
  },
  {
-  "id": 352,
+  "id": 353,
   "en": "If you have the computer play for you, the computer will actually develop its own strategy, just like regular computer opponents. This is a good way for novices to learn a bit of strategy. It's also very convenient when you're either about to win (or lose) but don't want to finish the game yourself. Select this option, too, when you have to leave a multi-player game early but don't want your territory to go to pot.",
   "pages": [
    "the-options-menu.html"
   ]
  },
  {
-  "id": 353,
+  "id": 354,
   "en": "Having the computer play for you still leaves you some control. The computer will never change your tech spending bars. If you queue ships somewhere, the computer will allocate money to build them. And if you send ships somewhere, the computer won't redirect them until they reach their destination. The computer will generally try to keep the colonies you have, unless it believes it's spread too thin.",
   "pages": [
    "the-options-menu.html"
   ]
  },
  {
-  "id": 354,
+  "id": 355,
   "en": "If you select \"just mark my turn done,\" that's all that will happen. Ships already queued up will continue to be built, but will never be sent anywhere. And none of your budget bars will ever change. This is a convenient option when you have a number of turns in a row where nothing interesting is happening, like when you're waiting for a colony to become profitable.",
   "pages": [
    "the-options-menu.html"
   ]
  },
  {
-  "id": 355,
+  "id": 356,
   "en": "Selecting \"I'll play my own turns\" will turn off auto play.",
   "pages": [
    "the-options-menu.html"
   ]
  },
  {
-  "id": 356,
+  "id": 357,
   "en": "The scroll bar at the bottom of the Auto Play dialog determines how many seconds each message is displayed at the bottom of the map at the beginning of each turn. Normally, you have to click each message to make it go away. Under auto play, you can still click, but if the time runs out, it will go away automatically. This is only important when you're watching the computer on auto play.",
   "pages": [
    "the-options-menu.html"
   ]
  },
  {
-  "id": 357,
+  "id": 358,
   "en": "I'll Update Turns",
   "pages": [
    "the-options-menu.html"
   ]
  },
  {
-  "id": 358,
+  "id": 359,
   "en": "In a multiplayer game, if some Macs are faster than others, you probably want the fast Macs to do the turn updates. Have the Macs that don't want to update the turn deselect this option.",
   "pages": [
    "the-options-menu.html"
   ]
  },
  {
-  "id": 359,
+  "id": 360,
   "en": "If you're running with FileShare, or something similar, you'll want to set it up so that the person who has the game file on his own machine does the turn updating. So have everyone else deselect this option.",
   "pages": [
    "the-options-menu.html"
   ]
  },
  {
-  "id": 360,
+  "id": 361,
   "en": "If no one has this option selected, the turn will never be updated. This is bad.",
   "pages": [
    "the-options-menu.html"
   ]
  },
  {
-  "id": 361,
+  "id": 362,
   "en": "Set Polling Time",
   "pages": [
    "the-options-menu.html"
   ]
  },
  {
-  "id": 362,
+  "id": 363,
   "en": "The polling time determines how often the computer checks the game file to see who has finished their turn and who hasn't. The faster the polling time, the sooner the computer will know when everyone's done. Alas, if you're playing with a lot of people (especially more than 10) on a slow network (e.g. AppleTalk rather than EtherTalk), keep the polling time pretty long to avoid excessive network traffic.",
   "pages": [
    "the-options-menu.html"
   ]
  },
  {
-  "id": 363,
+  "id": 364,
   "en": "Set Battle Speed",
   "pages": [
    "the-options-menu.html"
   ]
  },
  {
-  "id": 364,
+  "id": 365,
   "en": "You can control the speed of shots and explosions in the battle reviews by setting the battle speed here. If you get bored watching battles, speed them up. Deselecting \"Fully Animated Battles\" will have each pile of ships shoot as a group, and it skips the explosion graphics, too.",
   "pages": [
    "the-options-menu.html"
   ]
  },
  {
-  "id": 365,
+  "id": 366,
   "en": "Show Event Messages",
   "pages": [
    "the-options-menu.html"
   ]
  },
  {
-  "id": 366,
+  "id": 367,
   "en": "If this item is selected, all event messages will be displayed in the lower left hand corner of the map at the beginning of each turn. Click on the message or press return to go to the next one. All messages appear in the Report Window whether or not this item is checked.",
   "pages": [
    "the-options-menu.html"
   ]
  },
  {
-  "id": 367,
+  "id": 368,
   "en": "Review Announced Battles",
   "pages": [
    "the-options-menu.html"
   ]
  },
  {
-  "id": 368,
+  "id": 369,
   "en": "This item only matters if the one above it, \"Show Event Messages,\" is also checked. If both of them are, then every time a battle event message is about to be displayed, the battle will automatically be reviewed. If it is not checked, only the summary message will be shown.",
   "pages": [
    "the-options-menu.html"
   ]
  },
  {
-  "id": 369,
+  "id": 370,
   "en": "Give Overspending Warnings",
   "pages": [
    "the-options-menu.html"
   ]
  },
  {
-  "id": 370,
+  "id": 371,
   "en": "Disabling this item will cause Spaceward Ho! to never display the message, \"You are spending money on shipbuilding at Zosma but have no ships queued.\" This message can become irritating to veteran players when they have not-yet-profitable planets that have been completely terraformed and mined. In this case, they have to spend up to the black bar, or the planet will lose population. Any overspending will go into shipbuilding because it can't go anywhere else. Since it's difficult to peg the spending bar exactly to this line and overspending is much better than underspending, getting the warning message is common and can become aggravating. See \"Fix Spending\" for another solution to this problem.",
   "pages": [
    "the-options-menu.html"
   ]
  },
  {
-  "id": 371,
+  "id": 372,
   "en": "The Prefs File",
   "pages": [
    "the-prefs-file.html"
   ]
  },
  {
-  "id": 372,
+  "id": 373,
   "en": "The first time you run Spaceward Ho!, a preferences file called \"Spaceward Ho! Prefs\" will be created. If you have System 7.0, it will be created in the Preferences folder in the System Folder of your startup disk. If not, it will be created in the same directory as the Spaceward Ho! application.",
   "pages": [
    "the-prefs-file.html"
   ]
  },
  {
-  "id": 373,
+  "id": 374,
   "en": "We store everything in the prefs file: where you like the windows placed, whether you want sound on or off, your preferred battle speed, and so on.",
   "pages": [
    "the-prefs-file.html"
   ]
  },
  {
-  "id": 374,
+  "id": 375,
   "en": "In addition, the preferences file stores the names of all the people you've ever played the game with, all the names of the ships you've ever designed, and all the stars you've ever named for winning the game.",
   "pages": [
    "the-prefs-file.html"
   ]
  },
  {
-  "id": 375,
+  "id": 376,
   "en": "To start afresh (like if you once named a ship after your new ex-girlfriend, and the sight of her name brings painful memories), just throw away the preferences file. All this information will be erased.",
   "pages": [
    "the-prefs-file.html"
   ]
  },
  {
-  "id": 376,
+  "id": 377,
   "en": "The Tech Spending Window",
   "pages": [
    "the-tech-spending-window.html"
   ]
  },
  {
-  "id": 377,
+  "id": 378,
   "en": "The Tech Spending Window is what you use to show which technologies you want to develop the most. You may choose to research different technologies, depending on your strategy, philosophy, and the current game situation. For the most part, you don't need to fool with this window much. Once you decide how you want to spend your research money, you can let it just divide up the money in the same ratios for the rest of the game. Or you can change it.",
   "pages": [
    "the-tech-spending-window.html"
   ]
  },
  {
-  "id": 378,
+  "id": 379,
   "en": "Remember that the Tech Spending Window just divides up the Tech money, and doesn't decide how much Tech money there is—that's decided in the Budget Window.",
   "pages": [
    "the-tech-spending-window.html"
   ]
  },
  {
-  "id": 379,
+  "id": 380,
   "en": "Notice that the hash marks on the left of the Tech Spending bar chart are not evenly spaced. Each hash mark denotes 10%, but they are displayed logarithmically to allow you to get more precision when dividing up your tech spending.",
   "pages": [
    "the-tech-spending-window.html"
   ]
  },
  {
-  "id": 380,
+  "id": 381,
   "en": "@alt:The Tech Spending window: current levels and a bar chart of Range, Speed, Weapons, Shields, Mini and Radical",
   "pages": [
    "the-tech-spending-window.html"
   ]
  },
  {
-  "id": 381,
+  "id": 382,
   "en": "The Windows",
   "pages": [
    "the-windows.html"
   ]
  },
  {
-  "id": 382,
+  "id": 383,
   "en": "Spaceward Ho! has three windows. You can drag the windows around and resize them how you like, so you can configure the game for your monitors and style of play. Spaceward Ho! automatically saves your window configuration when you quit and restores it the next time you play, so you don't have to keep fooling with it.",
   "pages": [
    "the-windows.html"
   ]
  },
  {
-  "id": 383,
+  "id": 384,
   "en": "The Main Window",
   "pages": [
    "the-windows.html"
   ]
  },
  {
-  "id": 384,
+  "id": 385,
   "en": "The Main Window is the only really important window in Spaceward Ho!. It contains the Star Map, along with all the budget, planet, and fleet information. The window's title bar will say something like, \"Peter in Milky Way in 2000,\" which means you're currently registered as Peter in the game \"Milky Way\" in the year 2000.",
   "pages": [
    "the-windows.html"
   ]
  },
  {
-  "id": 385,
+  "id": 386,
   "en": "The Star Map",
   "pages": [
    "the-windows.html"
   ]
  },
  {
-  "id": 386,
+  "id": 387,
   "en": "The right part of the main window of Spaceward Ho! is the Star Map. It lets you see where you are, where you've been, where you can go. You use the Star Map to move ships (by clicking and dragging from one star to another) and to choose which planet to look at and deal with.",
   "pages": [
    "the-windows.html"
   ]
  },
  {
-  "id": 387,
+  "id": 388,
   "en": "There are several types of stars you'll see in the Star Map. For now, we'll just explain the kinds you can see at the very beginning of a game.",
   "pages": [
    "the-windows.html"
   ]
  },
  {
-  "id": 388,
+  "id": 389,
   "en": "Your Home Planet",
   "pages": [
    "the-windows.html"
   ]
  },
  {
-  "id": 389,
+  "id": 390,
   "en": "This is where you live. It's a heavily populated, highly profitable, technologically advanced planet ready to go out and explore the universe. You'll build your first ships here.",
   "pages": [
    "the-windows.html"
   ]
  },
  {
-  "id": 390,
+  "id": 391,
   "en": "At the start of the game, everything but your home planet is unexplored. Once you go to a planet, you'll find out more about it, and its picture will change to reflect your new discoveries. The rest of the types of planets will be covered later, in the \"Planets\" chapter.",
   "pages": [
    "the-windows.html"
   ]
  },
  {
-  "id": 391,
+  "id": 392,
   "en": "A Selected Planet",
   "pages": [
    "the-windows.html"
   ]
  },
  {
-  "id": 392,
+  "id": 393,
   "en": "When you select a planet, it highlights by getting a corona around it. All the information to the left of the star map will now refer to that planet—its temperature, gravity, income, and so on.",
   "pages": [
    "the-windows.html"
   ]
  },
  {
-  "id": 393,
+  "id": 394,
   "en": "Messages & The Report Window",
   "pages": [
    "the-windows.html"
   ]
  },
  {
-  "id": 394,
+  "id": 395,
   "en": "The Report Window is a scrolling history of all the important things that have happened in the game over the last several turns. Each message will appear in the lower left hand corner of the Star Map at the beginning of each turn. When you click on the message, it will go on to the next one. When you've read all the messages, an \"End Turn\" button will appear in the top left corner of the map.",
   "pages": [
    "the-windows.html"
   ]
  },
  {
-  "id": 395,
+  "id": 396,
   "en": "There are many different kinds of messages. When you explore a star, you'll get a message about the star's temperature and gravity. When you colonize a planet, you'll get a friendly notice. When you're in a battle, you'll get a message summarizing the result.",
   "pages": [
    "the-windows.html"
   ]
  },
  {
-  "id": 396,
+  "id": 397,
   "en": "You can click on an old message in the Report Window to get further information. For example, when you click on a battle summary, Spaceward Ho! will replay the battle. When you click on a message mentioning a planet, you'll scroll the map to that planet and select it.",
   "pages": [
    "the-windows.html"
   ]
  },
  {
-  "id": 397,
+  "id": 398,
   "en": "@alt:A star map with the home planet at the centre",
   "pages": [
    "the-windows.html"
   ]
  },
  {
-  "id": 398,
+  "id": 399,
   "en": "@alt:An unexplored planet: a dark disc with a question mark",
   "pages": [
    "the-windows.html"
   ]
  },
  {
-  "id": 399,
+  "id": 400,
   "en": "@alt:The Reports window: a scrolling list of messages",
   "pages": [
    "the-windows.html"
   ]
  },
  {
-  "id": 400,
+  "id": 401,
   "en": "Ultra-Quick Ho! Instructions",
   "pages": [
    "ultra-quick-ho-instructions.html"
   ]
  },
  {
-  "id": 401,
+  "id": 402,
   "en": "Here's the one paragraph summary of what you need to know.",
   "pages": [
    "ultra-quick-ho-instructions.html"
   ]
  },
  {
-  "id": 402,
+  "id": 403,
   "en": "Play with the bar charts to adjust spending. Click on the messages in the map to make them go away. Drag from one star to another to move ships. Experiment. Conquer the galaxy.",
   "pages": [
    "ultra-quick-ho-instructions.html"

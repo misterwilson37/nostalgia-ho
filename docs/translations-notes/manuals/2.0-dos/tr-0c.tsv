@@ -30,38 +30,38 @@
 178	Bir yıldız sisteminde değiştirilebilen her şey. İdeal sıcaklık 72°’dir. Her oyuncunun 72°’nin ne olduğuna dair farklı bir fikri vardır.
 180	Bir yıldız sisteminin sıcaklığını iyileştirmek. Bir gezegen tamamen terraform edildiğinde sıcaklığı 72°’dir.
 182	Bir geminin ateş ettiği şey. Silâh Teknolojisi 8 olan bir gemi, Kalkan Teknolojisi 4 olan gemileri paramparça eder.
-264	Gemiler yeni yıldızları keşfetmek, kolonilerini savunmak ve yeni gezegenleri kolonileştirmek için kullandığın şeylerdir. Birkaç farklı türde gemi vardır ve kendi gemilerini de yaratabilirsin.
-265	Spaceward Ho! gemileri inanılmaz derecede büyük ve pahalıdır. Örneğin ilk Koloni Gemin, gezegeninin toplam kaynaklarının neredeyse üçte birini, artı gezegenin otuz yıllık bütün sanayi üretimini alır. Koca bir tekne.
-270	Bir filoyu hareket ettirmek için bulunduğu gezegenden gitmesini istediğin yere tıklayıp sürüklemen yeter. Ulaşabiliyorsan, filonun izleyeceği rota boyunca uzanan bir ok görürsün. Fareyi bıraktığında rotanın belirlendiğini bildiren bir “Hyahh!” sesi duyarsın. Sırayı bitirdiğinde gemi yoluna koyulur.
-271	Filo sürüklediğin yıldıza ulaşamıyorsa yol kesik kesik gri bir çizgiyle gösterilir. Filonun seçtiğin yıldıza gidip geri dönecek kadar yakıtı varsa yol çift uçlu bir ok olur.
-275	Bir filonun rotası gezegenlerin arasındayken değiştirilemez: hiperuzayda geri dönüş yoktur.
-278	Filoları ve Gemileri Hurdaya Çıkarmak
-282	Gemileri hurdaya çıkardığında, bir koloninin üstündelerse metâl anında genel stokuna geçer ve onu hemen kullanabilirsin. Gemilerin üstünde bulunduğu gezegen senin değilse, metâl gezegenin üstüne düşer. Orayı kolonileştiren bir sonraki kişi, hurdaya çıkardığın gemilerin metâlini oradan çıkarabilir.
-288	Dört ana gemi sınıfı vardır: Koloni Gemileri, Uydular, İzciler ve Savaşcılar.
-293	Bir gezegende Uydular varsa, Yıldız Haritası’nda çevresinde bir halka olur.
-300	Rapor Penceresi’ndeki herhangi bir olaya tıklarsan haritan kendiliğinden olayın gerçekleştiği yere kayar.
-302	Genellikle nerede yaşadığını anlamak için uzaklaşmak, sonra ne olup bittiğini görebilmek için yakınlaşmak isteyeceksin. Oyun ilerledikçe mahallenin artık Yıldız Haritası’na sığmadığını göreceksin, bu yüzden ortadaki büyütme seviyelerini kullanmak isteyeceksin.
-303	Yıldız Haritası’nı bir yıldıza kaydırıp onu seçmek için Bütçe Penceresi’nde o yıldızın adına tıklayabilirsin. Yıldız Haritası’nda bir yıldız seçtiğinde Yıldız listesi o yıldıza kayar ve onu orada da seçer.
-305	Çok sayıda yıldızı kolonileştirdiğinde, bütçe çubuklarındaki gezegen sayısının ekrana sığmayacak kadar arttığını fark edeceksin. Sonunda bütün gezegenlerini görmek için kaydırmak zorunda kalırsın. Bunu yapmak yerine, önem verdiğin gezegenleri listede aynı yere taşıyabilirsin. Bütçe listesinde bir gezegenin adına tıkla ve onu olmasını istediğin yere sürükle. Birikim ve Teknoloji çubuklarını, onları hep görebilmek için listenin en üstüne yakın bir yere sürüklemek iyi bir fikirdir.
-308	Gemileri hareket ettirirken Tab tuşuna basarak gezegenin listesindeki bir sonraki gemiyi seçebilirsin.
-309	Return tuşuna basarak bir sonraki olay mesajına geçebilirsin.
-317	Bize yazılı olarak ulaşmak istersen adresimiz şu:
-327	Para enerjiyi, yiyeceği, üretilmiş malları, eğitimli insanları, yani her yıl yenilenebilen her şeyi temsil eder. Tükenmesi mümkün değilse Para sayılır.
-329	Parayı pek çok şeye harcayabilirsin: araştırma, terraform, madencilik, gemi yapımı vb. Metâli kullandığın tek şey gemi yapımıdır. Daha gelişmiş gemilerin yapımı daha çok para ve metâl ister.
-335	Spaceward Ho!’da çoğu şeye para harcadığında, ne kadar çok harcarsan dolar başına o kadar az değer alırsın. Bu, acelen yoksa bir günde 20 dolar harcamaktansa iki gün 10’ar dolar harcamanın daha iyi olduğu anlamına gelir.
-337	Bu madencilik ve terraform için de geçerlidir. Bunları birden yapmaya çalışmak, uzun yıllara yayarak yavaş yavaş yapmaktan daha az verimlidir.
-341	Bu yazılım sana bir lisansla sağlanır; bu bir satış değildir.
-343	Kısacası çok oyunculu oyunlarda “Monopoly Kuramı”nı benimsiyoruz. Bir kutu oyunu satın aldığında, oyunun izin verdiği sayıda insanın birlikte oynaması için tek bir kopya yeterlidir. Öte yandan oyunu herkes evine götürebilsin diye çoğaltmak yasa dışıdır. Anladın mı? Biz de aynı şekilde çalışıyoruz.
-345	Hiçbir nedenle bize dava açma, yoksa havalı oyunlar yazmayı bırakır ve bütün suçu sana atarız.
-358	Çok oyunculu bir oyunda bazı Mac’ler ötekilerden hızlıysa, sıra güncellemelerini büyük olasılıkla hızlı Mac’lerin yapmasını istersin. Sırayı güncellemek istemeyen Mac’ler bu seçeneğin işaretini kaldırsın.
-360	Bu seçenek kimsede seçili değilse sıra hiç güncellenmez. Bu kötüdür.
-368	Bu öğe ancak üstündeki “Olay mesajlarını göster” de işaretliyse önemlidir. İkisi de işaretliyse bir savaş olay mesajı gösterilmek üzereyken savaş her seferinde kendiliğinden gözden geçirilir. İşaretli değilse yalnızca özet mesajı gösterilir.
-373	Her şeyi tercihler dosyasında saklıyoruz: pencerelerin nereye konmasını sevdiğin, sesin açık mı kapalı mı olmasını istediğin, tercih ettiğin savaş hızı vb.
-387	Yıldız Haritası’nda göreceğin birkaç türde yıldız vardır. Şimdilik yalnızca bir oyunun en başında görebileceğin türleri açıklayacağız.
-389	Burası yaşadığın yer. Yoğun nüfuslu, çok kârlı, teknolojik olarak gelişmiş, evreni keşfe çıkmaya hazır bir gezegen. İlk gemilerini burada yapacaksın.
-390	Oyunun başında ana gezegenin dışındaki her şey keşfedilmemiştir. Bir gezegene gittiğinde onun hakkında daha çok şey öğrenirsin ve resmi yeni keşiflerini gösterecek biçimde değişir. Öteki gezegen türleri daha sonra, “Gezegenler” bölümünde ele alınacak.
-392	Bir gezegeni seçtiğinde, çevresinde bir taç belirir ve böylece vurgulanır. Yıldız haritasının solundaki bütün bilgiler artık o gezegenle ilgilidir: sıcaklığı, yerçekimi, geliri ve benzerleri.
-395	Pek çok farklı türde mesaj vardır. Bir yıldızı keşfettiğinde yıldızın sıcaklığı ve yerçekimi hakkında bir mesaj alırsın. Bir gezegeni kolonileştirdiğinde dostça bir bildirim alırsın. Bir savaşa girdiğinde sonucu özetleyen bir mesaj alırsın.
-396	Daha fazla bilgi almak için Rapor Penceresi’ndeki eski bir mesaja tıklayabilirsin. Örneğin bir savaş özetine tıkladığında Spaceward Ho! savaşı yeniden oynatır. Bir gezegenden söz eden bir mesaja tıkladığında harita o gezegene kayar ve onu seçer.
-400	Ho! İçin Süper Hızlı Talimatlar
-401	Bilmen gerekenlerin tek paragraflık özeti.
+265	Gemiler yeni yıldızları keşfetmek, kolonilerini savunmak ve yeni gezegenleri kolonileştirmek için kullandığın şeylerdir. Birkaç farklı türde gemi vardır ve kendi gemilerini de yaratabilirsin.
+266	Spaceward Ho! gemileri inanılmaz derecede büyük ve pahalıdır. Örneğin ilk Koloni Gemin, gezegeninin toplam kaynaklarının neredeyse üçte birini, artı gezegenin otuz yıllık bütün sanayi üretimini alır. Koca bir tekne.
+271	Bir filoyu hareket ettirmek için bulunduğu gezegenden gitmesini istediğin yere tıklayıp sürüklemen yeter. Ulaşabiliyorsan, filonun izleyeceği rota boyunca uzanan bir ok görürsün. Fareyi bıraktığında rotanın belirlendiğini bildiren bir “Hyahh!” sesi duyarsın. Sırayı bitirdiğinde gemi yoluna koyulur.
+272	Filo sürüklediğin yıldıza ulaşamıyorsa yol kesik kesik gri bir çizgiyle gösterilir. Filonun seçtiğin yıldıza gidip geri dönecek kadar yakıtı varsa yol çift uçlu bir ok olur.
+276	Bir filonun rotası gezegenlerin arasındayken değiştirilemez: hiperuzayda geri dönüş yoktur.
+279	Filoları ve Gemileri Hurdaya Çıkarmak
+283	Gemileri hurdaya çıkardığında, bir koloninin üstündelerse metâl anında genel stokuna geçer ve onu hemen kullanabilirsin. Gemilerin üstünde bulunduğu gezegen senin değilse, metâl gezegenin üstüne düşer. Orayı kolonileştiren bir sonraki kişi, hurdaya çıkardığın gemilerin metâlini oradan çıkarabilir.
+289	Dört ana gemi sınıfı vardır: Koloni Gemileri, Uydular, İzciler ve Savaşcılar.
+294	Bir gezegende Uydular varsa, Yıldız Haritası’nda çevresinde bir halka olur.
+301	Rapor Penceresi’ndeki herhangi bir olaya tıklarsan haritan kendiliğinden olayın gerçekleştiği yere kayar.
+303	Genellikle nerede yaşadığını anlamak için uzaklaşmak, sonra ne olup bittiğini görebilmek için yakınlaşmak isteyeceksin. Oyun ilerledikçe mahallenin artık Yıldız Haritası’na sığmadığını göreceksin, bu yüzden ortadaki büyütme seviyelerini kullanmak isteyeceksin.
+304	Yıldız Haritası’nı bir yıldıza kaydırıp onu seçmek için Bütçe Penceresi’nde o yıldızın adına tıklayabilirsin. Yıldız Haritası’nda bir yıldız seçtiğinde Yıldız listesi o yıldıza kayar ve onu orada da seçer.
+306	Çok sayıda yıldızı kolonileştirdiğinde, bütçe çubuklarındaki gezegen sayısının ekrana sığmayacak kadar arttığını fark edeceksin. Sonunda bütün gezegenlerini görmek için kaydırmak zorunda kalırsın. Bunu yapmak yerine, önem verdiğin gezegenleri listede aynı yere taşıyabilirsin. Bütçe listesinde bir gezegenin adına tıkla ve onu olmasını istediğin yere sürükle. Birikim ve Teknoloji çubuklarını, onları hep görebilmek için listenin en üstüne yakın bir yere sürüklemek iyi bir fikirdir.
+309	Gemileri hareket ettirirken Tab tuşuna basarak gezegenin listesindeki bir sonraki gemiyi seçebilirsin.
+310	Return tuşuna basarak bir sonraki olay mesajına geçebilirsin.
+318	Bize yazılı olarak ulaşmak istersen adresimiz şu:
+328	Para enerjiyi, yiyeceği, üretilmiş malları, eğitimli insanları, yani her yıl yenilenebilen her şeyi temsil eder. Tükenmesi mümkün değilse Para sayılır.
+330	Parayı pek çok şeye harcayabilirsin: araştırma, terraform, madencilik, gemi yapımı vb. Metâli kullandığın tek şey gemi yapımıdır. Daha gelişmiş gemilerin yapımı daha çok para ve metâl ister.
+336	Spaceward Ho!’da çoğu şeye para harcadığında, ne kadar çok harcarsan dolar başına o kadar az değer alırsın. Bu, acelen yoksa bir günde 20 dolar harcamaktansa iki gün 10’ar dolar harcamanın daha iyi olduğu anlamına gelir.
+338	Bu madencilik ve terraform için de geçerlidir. Bunları birden yapmaya çalışmak, uzun yıllara yayarak yavaş yavaş yapmaktan daha az verimlidir.
+342	Bu yazılım sana bir lisansla sağlanır; bu bir satış değildir.
+344	Kısacası çok oyunculu oyunlarda “Monopoly Kuramı”nı benimsiyoruz. Bir kutu oyunu satın aldığında, oyunun izin verdiği sayıda insanın birlikte oynaması için tek bir kopya yeterlidir. Öte yandan oyunu herkes evine götürebilsin diye çoğaltmak yasa dışıdır. Anladın mı? Biz de aynı şekilde çalışıyoruz.
+346	Hiçbir nedenle bize dava açma, yoksa havalı oyunlar yazmayı bırakır ve bütün suçu sana atarız.
+359	Çok oyunculu bir oyunda bazı Mac’ler ötekilerden hızlıysa, sıra güncellemelerini büyük olasılıkla hızlı Mac’lerin yapmasını istersin. Sırayı güncellemek istemeyen Mac’ler bu seçeneğin işaretini kaldırsın.
+361	Bu seçenek kimsede seçili değilse sıra hiç güncellenmez. Bu kötüdür.
+369	Bu öğe ancak üstündeki “Olay mesajlarını göster” de işaretliyse önemlidir. İkisi de işaretliyse bir savaş olay mesajı gösterilmek üzereyken savaş her seferinde kendiliğinden gözden geçirilir. İşaretli değilse yalnızca özet mesajı gösterilir.
+374	Her şeyi tercihler dosyasında saklıyoruz: pencerelerin nereye konmasını sevdiğin, sesin açık mı kapalı mı olmasını istediğin, tercih ettiğin savaş hızı vb.
+388	Yıldız Haritası’nda göreceğin birkaç türde yıldız vardır. Şimdilik yalnızca bir oyunun en başında görebileceğin türleri açıklayacağız.
+390	Burası yaşadığın yer. Yoğun nüfuslu, çok kârlı, teknolojik olarak gelişmiş, evreni keşfe çıkmaya hazır bir gezegen. İlk gemilerini burada yapacaksın.
+391	Oyunun başında ana gezegenin dışındaki her şey keşfedilmemiştir. Bir gezegene gittiğinde onun hakkında daha çok şey öğrenirsin ve resmi yeni keşiflerini gösterecek biçimde değişir. Öteki gezegen türleri daha sonra, “Gezegenler” bölümünde ele alınacak.
+393	Bir gezegeni seçtiğinde, çevresinde bir taç belirir ve böylece vurgulanır. Yıldız haritasının solundaki bütün bilgiler artık o gezegenle ilgilidir: sıcaklığı, yerçekimi, geliri ve benzerleri.
+396	Pek çok farklı türde mesaj vardır. Bir yıldızı keşfettiğinde yıldızın sıcaklığı ve yerçekimi hakkında bir mesaj alırsın. Bir gezegeni kolonileştirdiğinde dostça bir bildirim alırsın. Bir savaşa girdiğinde sonucu özetleyen bir mesaj alırsın.
+397	Daha fazla bilgi almak için Rapor Penceresi’ndeki eski bir mesaja tıklayabilirsin. Örneğin bir savaş özetine tıkladığında Spaceward Ho! savaşı yeniden oynatır. Bir gezegenden söz eden bir mesaja tıkladığında harita o gezegene kayar ve onu seçer.
+401	Ho! İçin Süper Hızlı Talimatlar
+402	Bilmen gerekenlerin tek paragraflık özeti.

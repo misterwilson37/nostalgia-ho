@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Translate a manual's pages without touching its markup.   Version 1.2.0 (1.1.0: Spanish footer; 1.2.0: Turkish footer)
+"""Translate a manual's pages without touching its markup.   Version 1.3.0 (1.1.0: Spanish footer; 1.2.0: Turkish footer; 1.3.0: a second sentence in every footer, pointing at the Ho menu's "Translation notes…"; pages that stay English (ENGLISH_ONLY: 3.0.1's Last Minute Notes) are left out and linked to the English one)
 
   python3 tools/manuals/translate/manualtr.py extract <folder> [--root .]
   python3 tools/manuals/translate/manualtr.py build   <folder> <code> [--root .] [--check]
@@ -25,11 +25,11 @@ BLOCKS = {'p','h1','h2','h3','h4','h5','h6','li','ul','ol','dl','dt','dd','table
 VOID = {'br','img','hr','wbr'}
 SKIP = {'script','style','meta','link','xml'}
 LETTER = re.compile(r'[A-Za-z]')
-FOOT = {'fr': ('Traduction française du remake, non officielle, du manuel de Delta Tao. ', 'La page en anglais', ' (en anglais).'),
-        'de': ('Deutsche Übersetzung des Remakes, keine offizielle, des Handbuchs von Delta Tao. ', 'Die Seite auf Englisch', ' (auf Englisch).'),
-        'es': ('Traducción al español del remake, no oficial, del manual de Delta Tao. ', 'La página en inglés', ' (en inglés).'),
-        'tr': ('Delta Tao kılavuzunun yeniden yapım tarafından yapılmış, resmî olmayan Türkçe çevirisi. ', 'İngilizce sayfa', '.'),
-        'xx': ('Test. ', 'English page', ' (English).')}
+FOOT = {'fr': ('Traduction française du remake, non officielle, du manuel de Delta Tao. ', 'La page en anglais', ' (en anglais).', ' Une erreur ou une meilleure formule ? Écrivez-nous avec « Notes de traduction… » dans le menu Ho du jeu.'),
+        'de': ('Deutsche Übersetzung des Remakes, keine offizielle, des Handbuchs von Delta Tao. ', 'Die Seite auf Englisch', ' (auf Englisch).', ' Ein Fehler oder eine bessere Formulierung? Schreiben Sie uns über „Übersetzungshinweise…“ im Ho-Menü des Spiels.'),
+        'es': ('Traducción al español del remake, no oficial, del manual de Delta Tao. ', 'La página en inglés', ' (en inglés).', ' ¿Un error o una forma mejor de decirlo? Cuéntanoslo con «Notas de traducción…» en el menú Ho del juego.'),
+        'tr': ('Delta Tao kılavuzunun yeniden yapım tarafından yapılmış, resmî olmayan Türkçe çevirisi. ', 'İngilizce sayfa', '.', ' Bir hata ya da daha iyi bir ifade mi gördün? Oyunun Ho menüsündeki “Çeviri notları…” ile bize yaz.'),
+        'xx': ('Test. ', 'English page', ' (English).', ' Translation notes.')}
 
 def has_block(el):
     return any(isinstance(d, Tag) and d.name in BLOCKS for d in el.descendants)
@@ -84,8 +84,10 @@ def markers(s): return sorted(re.findall(r'\{/?[a-z:_-]+\d+/?\}', s))
 def load(path):
     return BeautifulSoup(open(path, encoding='utf-8', errors='replace').read(), 'html.parser')
 
+# pages that stay English (the page says so itself): not extracted, not rebuilt; the translated pages link to the English one
+ENGLISH_ONLY = {'last-minute-notes.html'}
 def pages(root, folder):
-    return sorted(glob.glob(os.path.join(root, 'assets/manuals', folder, '*.html')))
+    return sorted(p for p in glob.glob(os.path.join(root, 'assets/manuals', folder, '*.html')) if os.path.basename(p) not in ENGLISH_ONLY)
 
 def alts(soup):
     return [(i, i['alt']) for i in soup.find_all('img') if i.get('alt') and LETTER.search(i['alt'])]
@@ -176,7 +178,11 @@ def cmd_build(folder, code, root, check=False):
         if h is not None: h['lang'] = code; h.attrs.pop('xml:lang', None)
         b = s.find('body')
         if b is not None and b.get('lang'): b['lang'] = code
-        # pictures, stylesheet: from the English folder; page links stay
+        # pictures, stylesheet: from the English folder; page links stay (but a page that stays English is the English one)
+        for e in s.find_all('a'):
+            u = e.get('href')
+            if u and asset_ok(u) and os.path.basename(u.split('#')[0].split('?')[0]) in ENGLISH_ONLY:
+                e['href'] = f'../{folder}/' + u
         for tag, attr in (('img', 'src'), ('link', 'href'), ('script', 'src'), ('a', 'href'), ('td', 'background'), ('body', 'background')):
             for e in s.find_all(tag):
                 u = e.get(attr)
@@ -184,7 +190,7 @@ def cmd_build(folder, code, root, check=False):
                     e[attr] = f'../{folder}/' + u
         # the line at the foot
         note = s.new_tag('p'); note['class'] = 'trnote'; note['style'] = 'font-size:85%;color:#666;margin-top:2em'
-        note.append(FOOT[code][0]); a = s.new_tag('a', href=f'../{folder}/{base}'); a.string = FOOT[code][1]; note.append(a); note.append(FOOT[code][2] if len(FOOT[code]) > 2 else '')
+        note.append(FOOT[code][0]); a = s.new_tag('a', href=f'../{folder}/{base}'); a.string = FOOT[code][1]; note.append(a); note.append(FOOT[code][2] if len(FOOT[code]) > 2 else ''); note.append(FOOT[code][3] if len(FOOT[code]) > 3 else '')
         if b is not None:
             (b.find('main') or b).append(note)
         open(os.path.join(out, base), 'w', encoding='utf-8').write(str(s))
