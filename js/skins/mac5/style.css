@@ -34,7 +34,7 @@ html.m5win #menubar .dropdown button[role=menuitem]:hover:not(:disabled), html.m
 html.m5win #menubar .dropdown button[role=menuitem]:disabled, html.m5win .m5ctx button[role=menuitem]:disabled { color: #8c8c8c; }
 html.m5win #menubar .dropdown button.check::before, html.m5win .m5ctx button.check::before { content: '✓'; position: absolute; width: auto; margin-left: calc(-14 * var(--u)); }
 html.m5win #menubar .dropdown hr, html.m5win .m5ctx hr { margin: calc(3 * var(--u)) 0; border: 0; border-top: var(--u) solid #999; box-shadow: 0 var(--u) 0 #fff; }
-html.m5win #menubar .mkey { font: inherit; }
+html.m5win #menubar .mkey { font: inherit; display: inline-block; width: calc(30 * var(--u)); text-align: left; }
 /* the window's title, moved out of the menu bar into the title bar */
 html.m5win #menubar #title { display: none; }
 #m5cap { display: none; }
@@ -231,7 +231,7 @@ html.m5win #m5hist:not([hidden]) { right: calc(23 * var(--u)); bottom: calc(23 *
 /* Build Ships (PPob 137): 622 x 417, its panes where the PPob puts them */
 html.m5win .win.m5dlg { border: var(--u) solid #000; border-radius: 0; box-shadow: calc(2 * var(--u)) calc(2 * var(--u)) calc(6 * var(--u)) rgba(0,0,0,.5); background: #dddddd; padding: 0; max-width: none; max-height: none; }
 html.m5win .win.m5dlg > .wtitle { height: calc(20 * var(--u)); padding: 0; justify-content: center; font: bold calc(12 * var(--u)) / calc(20 * var(--u)) Charcoal, "Charcoal Stand-in", Chicago, "Lucida Grande", Geneva, sans-serif;
-  background: repeating-linear-gradient(#f0f0f0 0 var(--u), #a8a8a8 var(--u) calc(2 * var(--u))) center / 100% calc(12 * var(--u)) no-repeat, #d8d8d8; border-bottom: var(--u) solid #777; }
+  background: repeating-linear-gradient(#f0f0f0 0 var(--u), #a8a8a8 var(--u) calc(2 * var(--u))) center / 100% calc(12 * var(--u)) no-repeat, #d8d8d8; border-bottom: var(--u) solid #000; box-shadow: 0 var(--u) 0 #8c8c8c; }
 html.m5win .win.m5dlg > .wtitle span { background: #d8d8d8; padding: 0 calc(6 * var(--u)); }
 html.m5win .win.m5dlg > .wtitle .close { display: none; }
 html.m5win .win.m5dlg > .wbody { padding: 0; margin: 0; overflow: visible; }
@@ -456,7 +456,7 @@ html.m5win .win.m5dlg.m5ngwin { max-height: calc(100dvh - 24px); }
 html.m5win .win.m5tall > .wbody { overflow-y: auto; }
 html.m5win .win.m5dlg.m5ngwin > .wbody { overflow-y: auto; }
 html.m5win form.newgame .m5ngdeco, html.m5win form.newgame .m5ngcancel { display: none; }
-html.m5win form.newgame.m5ng { position: relative; padding-top: calc(406 * var(--u)) !important; }
+html.m5win form.newgame.m5ng { position: relative; padding: calc(406 * var(--u)) calc(14 * var(--u)) 0 calc(14 * var(--u)) !important; }
 html.m5win form.newgame.m5ng .m5ngdeco { display: block; position: absolute; left: 0; top: 0; width: calc(449 * var(--u)); height: calc(406 * var(--u)); pointer-events: none; }
 html.m5win form.newgame.m5ng .m5ngdeco > * { position: absolute; }
 html.m5win form.newgame.m5ng .m5ngmap { background: #000; border: var(--u) solid #444; box-sizing: border-box; }
