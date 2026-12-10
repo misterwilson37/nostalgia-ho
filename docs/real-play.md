@@ -1,6 +1,6 @@
 # Real play (`tools/real-play.js`)
 
-DRAFT after round 1; finish after the full matrix and a Firefox run (see `HANDOFF.md` of the package).
+DRAFT after round 1; the full matrix and a first Firefox run are done (10 Dec 2026, below); the sizes other than desktop in Firefox and a systematic look at the contact sheets are not.
 
 ## What it covers
 
@@ -53,4 +53,23 @@ six runs at once): every bar a person can reach drags and follows the finger. Th
 held** and warns when it is not where the finger is ("its fill showed 2%: another bar's value?"); run on the code before 28 Nov's fix it reports
 the Savings/Tech bug. iOS and Android at phone-p show their "turn the phone" notice (by design, no bars).
 
-Not yet done: Firefox, a systematic look at the contact sheets.
+Not yet done: a systematic look at the contact sheets; Firefox at phone-p, phone-l, pad and 4k.
+
+## Firefox (10 Dec 2026, commits `7f34fa0`, `bdbd2f8`)
+
+`--browser=firefox` runs Playwright's Firefox (version 1543, installed beside Chromium in `/opt/pw-browsers`; the cloud environment's setup script
+installs it, and it needs `cdn.playwright.dev` and `playwright.download.prss.microsoft.com` on the network allow-list).
+
+- **One Firefox per parallel job.** Two pages in one Firefox disturb each other (focus and pointer events), so parallel runs failed on drags and
+  clicks while single runs passed. With `--jobs` above 1 the tool now starts a separate Firefox for every worker. Do not put two jobs on one Firefox.
+- **`window.print` is answered by the tool** (all browsers, popups too). The Amiga skin's Print menu item calls it, and headless Firefox then blocks
+  the whole page for good; Chromium ignores the call.
+- **A hung run is a FAIL.** A run that has not ended within its time limit plus two minutes is reported as "hung" and the batch goes on
+  (before, one hang held up the whole batch for over an hour).
+
+Result at desktop size, every skin with every ruleset (234 runs, two at a time): **214 ok, 20 failed.** The skins dos, amiga, mac10, mac12, mac2, mac2c, cozy,
+gemini and classic passed all 13. The 20 failures were run again in Chromium: **17 fail there too** (so they are not Firefox's:
+the rulesets 301, 405 and mac405 in the skins mac3, mac3c, mac4, mac4c, ios, android, palm and mac5, and w95 with android; the failing steps are
+send-fleet, select-colony, build and plan-route), and **3 passed in Chromium and then also in Firefox on a rerun** (android/android,
+android/gemini, mac3/gemini: a star covered by an image, a drag that missed; random-map luck, not a Firefox fault). The 17 are not explained yet:
+open, and now in `STATUS.md`.
