@@ -418,6 +418,20 @@ and a dozen stiff phrasings ("l’aide abondante", "Bon retour", "l’argent …
 "meilleur copain / meilleur ami" (the official iOS French uses both: "Meilleurs copains" for the label, "meilleur ami" in the battle messages); "Aléatoire" for "Any (1-8)" (that changes the meaning: left as "N’importe", a wording call for a French speaker);
 "liste" kept in "La liste de %s est pleine". The "Ne pas s’arrêter lorsque…" Gemini calls a reversal is iOS's own slip ("Do Turn Off…" was its English), already corrected in the patch (`fr` patch element of those rows), as are the official capitals without accents ("Epargne", "A propos de", "Eliminé": `frPatchText`).
 
+## Round nine: Gemini's pass over the Turkish interface (10 Dec 2026)
+
+`review-ui-tr-turkish.html`, about 90 points, matched by text and checked against the rule. Most of the "inconsistencies" Gemini found are the default Turkish keeping iOS's words (Muhabere, Dizi, Mahşer aleti, Asıl sistem,
+"gözden geçir" for Review, Köklü/Radikal, Ekran Adı): the remake's own default lines echo the official ones, and **the patch already corrects them** (`tr` patch elements: Savaş, Menzil, Ana sistem, and so on), so those stay.
+
+**Accepted** (the remake's own cells, no official line behind them): the game's own words made one: "müttefik / ittifak" for ally (some rows said "ortak"), "en iyi arkadaş" (some said "oyun arkadaşı", "Can Dostu"), "kalkan" for shield (the help said "zırh"),
+"sıra" for a game turn ("tur" stays for a combat round), "metâl" and "silâh" with the circumflex everywhere, "Kolonici", "sürüm" for edition (three rows said "baskı"), "işletim sistemi stili", "Kötü Adamlar", "Animasyonlu", "Parçala" for Dismantle;
+two rows that had slipped into "siz" ("kopyanı kişiselleştir", "çift tıkla"); a missing "-ı" ("Bilgisayar Oyuncuları"); "Teslimiyeti geri al", "Vazgeçilsin mi?", "Başlık ekranına dön", "Sıcaklık", "yoğunluğu" (the own cell said "öz ağırlığı"), "Bekleniyor",
+"Varışa Kalan", "bakmak yok!", "yola çıkıyor", "yeniden kuruldu", "Minyatürleştirme", and about twenty stiff phrasings; the fixed "’i" ending after a percentage in "ilkinin %%s’i" became "… %%s kadarı".
+
+**Declined:** the "%%s" Gemini calls broken is the literal percent sign Turkish writes before the number ("%50"), and the filler (`fill`, `js/ui-lang.js`) replaces only the "%s" after it, so the row reads "…metâlinin %50 karşılığında…": it works. "Savunulan koloniler" (a bar with a percentage), "Koru" (Keep),
+"Yüzen Pencereler" (what Turkish interfaces call them), "kararlı", "Herhangi (1-8)" (a French speaker's "N’importe" has the same problem: "Rastgele" would change the meaning; left, a wording call for a native speaker), "sömürmek",
+"hiç bilgisayar oyuncusu" (a template fill that reads "%d … ve hiç bilgisayar oyuncusu var": not checked in a running game), "Keşif Gemileri" (not checked against the other rows), "Yeniden yapımın kendisi" (the table's context is unknown).
+
 ## Merging into the repo
 
 This record's bundle was made against the repo as it was when the work began; by the time it came back, the repo had moved on (the main Claudling had folded in an earlier copy of this work, wired the patch tables, moved iOS's placeholder order to the patch and routed 3.0.1F). Concordance merged the two three ways (the bundle's base rebuilt from `translations.diff`):
