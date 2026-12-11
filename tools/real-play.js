@@ -479,7 +479,7 @@ async function playRun(browser, job, outDir, idx) {
       // open the fleet list the skin's way (iOS: the move button / Fleets dialog), where it has one
       if (job.touch) await press('.ios-pb-move', { soft: true, what: 'move button', wait: 300 });
       // where to pick the fleet up: iOS's dialog row, else the fleet's dot on the map
-      let src = null; const tryRow = async () => { const r = await G(() => { const r = document.querySelector('.ios-fdl .frow'); if (!r || !window.__rp.vis(r)) return null; const b = r.getBoundingClientRect(); return { x: b.x + b.width / 2, y: b.y + b.height / 2, id: +r.dataset.fleet }; }); return r; };
+      let src = null; const tryRow = async () => { const r = await G((fid) => { /* (the row of the fleet under test: 405 and mac405 start with three fleets at home, and the first row is not always this one) */ const r = [...document.querySelectorAll('.ios-fdl .frow')].find(x => +x.dataset.fleet === fid); if (!r || !window.__rp.vis(r)) return null; const b = r.getBoundingClientRect(); return { x: b.x + b.width / 2, y: b.y + b.height / 2, id: +r.dataset.fleet }; }, f.id); return r; };
       src = await tryRow();
       const dotSrc = () => G((fid) => { document.getElementById('map').scrollIntoView({ block: 'center', inline: 'nearest' }); const UI = HOAPI.UI, c = document.getElementById('map').getBoundingClientRect(), v = HOVIEW(), kx = c.width / v.mapW, ky = c.height / v.mapH; const d = (UI.dots || []).find(d => d.f === fid); return d ? { x: c.left + (d.x + d.w / 2) * kx, y: c.top + (d.y + d.h / 2) * ky, id: fid, dot: true } : null; }, f.id);
       if (!src) { src = await dotSrc(); }
@@ -506,7 +506,7 @@ async function playRun(browser, job, outDir, idx) {
       await sleep(350);
       const dest = await G((fid) => { const x = HOAPI.G.fleets.find(f => f.id === fid); return x ? (x.dest != null ? x.dest : x.to) : null; }, f.id);
       if (dest !== tgt.id) { const pe = await G(() => window.__pe).catch(() => null); const dbg = await G(([fid, tid]) => { window.__dbg = [window._dosTouch, window.HOSKINS && HOSKINS.current, document.documentElement.className]; const x = HOAPI.G.fleets.find(q => q.id === fid); return { dbg: window.__dbg, dots: (HOAPI.UI.dots || []).filter(d => d.f === fid), sel: HOAPI.UI.sel, drag: !!HOAPI.UI.drag, hover: HOAPI.UI.hover, dist: x && x.star != null ? HO.starDist(HOAPI.G, x.star, tid) : null, fuel: x && x.fuel, view: HOVIEW().view, mapW: HOVIEW().mapW, mapH: HOVIEW().mapH }; }, [f.id, tgt.id]).catch(() => null); fail(`dragging the fleet to star ${tgt.id} left its destination at ${dest} (events ${JSON.stringify(pe)}; from ${Math.round(src.x)},${Math.round(src.y)} to ${Math.round(tgt.x)},${Math.round(tgt.y)}; ${JSON.stringify(dbg)})`); await shot('fleet-not-sent'); return; }
-      sent = { id: f.id, to: tgt.id }; note(`fleet ${f.id} sent to star ${tgt.id}${src.dot ? ' (dot)' : ' (dialog)'}`); await shot('fleet-sent');
+      sent = { id: f.id, to: tgt.id }; note(`fleet ${f.id} sent to star ${tgt.id}${src.dot ? ' (dot)' : src.id === f.id && src.x === undefined ? '' : ' (dialog or star)'}`); await shot('fleet-sent');
     });
     // ============ 6. End Turn x N; the fleet moves and arrives ============
     const arrived = (fid, to) => G(([fid, to]) => { const f = HOAPI.G.fleets.find(x => x.id === fid); return f ? f.star === to : 'gone'; }, [fid, to]);

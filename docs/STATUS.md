@@ -106,8 +106,8 @@ private repo, `originals/mac-2.0-manual/`) is now 2.0.1's Help the same way (7 D
   has no Edition list. Optional: sign-in from spacewardho.com. `docs/online.md`, `docs/roadmap.md` items 13-14.
 - **Testing in Firefox:** ~~the real-play drag checks have only been run in Chromium~~ done at desktop size 10 Dec 2026 (`docs/real-play.md`,
   "Firefox"): the failures it found were the tool's (13 fixed, commit `8ed31cc`); Chromium's full desktop matrix is 229 of 234 ok, and the 14
-  configurations that had failed pass in Firefox. Left: **ios and android with the 405 and mac405 rulesets** (a mouse drag from the colony opens the
-  iOS fleet menu instead of sending the fleet; not settled against the iOS app), a full Firefox matrix after the fixes, Firefox at the other sizes,
+  configurations that had failed pass in Firefox. Left: **ios and android with the 405 and mac405 rulesets** (three fleets at home: the drag from the Fleets list
+  does not pick the ship up; tool half fixed 11 Dec, the rest not understood; `docs/real-play.md`), a full Firefox matrix after the fixes, Firefox at the other sizes,
   and the fonts check in Firefox (`docs/fonts.md`, "Known issues"). Also from `docs/fonts.md`: the Mac 4.0.5, Windows 95 and Palm panels keep off-native text sizes,
   and Mac OS 9's smooth Charcoal has no stand-in.
 - ~~**The adapted translations not yet audited for the rule**~~ **Done** (round four, October; checked again by script 10 Dec 2026, five lines put right, four wording

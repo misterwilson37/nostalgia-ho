@@ -81,8 +81,13 @@ The 17 were looked into the same day (10 Dec 2026, commit `8ed31cc`); 13 were th
   verdict: whether the original lets a person select it then is not settled.
 
 After the fixes: Chromium, full desktop matrix: **229 of 234 ok**; Firefox, the 14 configurations that failed or were fixed: all ok. Left:
-- **`ios` and `android` with 405 and mac405** (4 runs, both browsers): a mouse drag from the colony opens the iOS fleet menu ("Stay here",
-  "Plan route…", "Scrap Current Fleet", two fleets listed) instead of sending the fleet. Probably how the iOS skin treats several fleets at one
-  star; not settled against the iOS app, so not changed.
+- **`ios` and `android` with 405 and mac405** (4 runs, both browsers), looked at again 11 Dec 2026. These rulesets start with **three fleets** at
+  home (the others none), so the iOS and Android Fleets list has three rows and runs off the bottom of the screen. Found and fixed in the tool: it
+  dragged the list's *first* row whichever fleet it was checking (the check then read another fleet's destination). Still failing after that: the
+  drag from the right row does not pick the ship up (the screenshot mid-drag shows the list's text selected and no ship following the pointer). Not
+  yet understood: is it the list being partly off-screen, a vertical drag sliding the list instead of carrying the ship, or a fault in the
+  remake's pick-up (`js/skins/classic/ui.js`, the `List` code: the ship is picked up when the pointer leaves the list's box; the app's
+  `FleetMovementMenu ccTouchMoved:`)? The engine is fine (`HO.orderMove` sends the fleet under both rulesets). The iOS notes (`docs/ios-findings.md`,
+  "the dots at a star", "Fleets rows") don't say what a drag from a row of a list longer than the screen should do.
 - `amiga`/ios: once, the fleet's star lay under the message pane's "Year 2040:" line (random map); passed in Firefox. Not reproduced.
 - Firefox at the other sizes and a full Firefox matrix after the fixes (the first run above, before them).
