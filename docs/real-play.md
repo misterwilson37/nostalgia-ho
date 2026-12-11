@@ -1,6 +1,6 @@
 # Real play (`tools/real-play.js`)
 
-DRAFT after round 1; the full matrix and a first Firefox run are done (10 Dec 2026, below); the sizes other than desktop in Firefox and a systematic look at the contact sheets are not.
+DRAFT after round 1; the full desktop matrix and a first Firefox run are done (10 Dec 2026, below); the other sizes in Firefox and a systematic look at the contact sheets are not.
 
 ## What it covers
 
@@ -27,7 +27,7 @@ Each skin's own way of doing things is known to the tool: iOS/Android pick a fle
 | iOS/Android Organize fleets | instruction label lay over the close X | real | fixed (`js/skins/ios/style.css`) |
 | classic family, touch | "dragging the fleet left its destination at null": the tool dragged from the map dot, but touch uses the panel's fleet row | tool | fixed |
 | any | button "covered" by a toast | tool | fixed |
-| 301-style Build dialogs | "nothing changed" with $0 savings | tool | now a warning |
+| 301-style Build dialogs | "nothing changed": the rules start with $0 savings | tool | fixed 10 Dec (ends a turn first) |
 | ios/dos/pad | planned route lost at End Turn | open, reproduced once | not triaged |
 | ios/claude/phone-l | End Turn did nothing | open | not triaged |
 | ios/12/phone-l | fleet's star covered by the HUD's Organize button | open (HUD strip?) | not triaged |
@@ -67,9 +67,22 @@ installs it, and it needs `cdn.playwright.dev` and `playwright.download.prss.mic
 - **A hung run is a FAIL.** A run that has not ended within its time limit plus two minutes is reported as "hung" and the batch goes on
   (before, one hang held up the whole batch for over an hour).
 
-Result at desktop size, every skin with every ruleset (234 runs, two at a time): **214 ok, 20 failed.** The skins dos, amiga, mac10, mac12, mac2, mac2c, cozy,
-gemini and classic passed all 13. The 20 failures were run again in Chromium: **17 fail there too** (so they are not Firefox's:
-the rulesets 301, 405 and mac405 in the skins mac3, mac3c, mac4, mac4c, ios, android, palm and mac5, and w95 with android; the failing steps are
-send-fleet, select-colony, build and plan-route), and **3 passed in Chromium and then also in Firefox on a rerun** (android/android,
-android/gemini, mac3/gemini: a star covered by an image, a drag that missed; random-map luck, not a Firefox fault). The 17 are not explained yet:
-open, and now in `STATUS.md`.
+First result at desktop size, every skin with every ruleset (234 runs, two at a time): 214 ok, 20 failed. Run again in Chromium, **17 of the 20
+failed there too** (so not Firefox's), and 3 passed on a rerun in Firefox (random-map luck: a star covered by an image, a drag that missed).
+
+The 17 were looked into the same day (10 Dec 2026, commit `8ed31cc`); 13 were the tool's, now fixed:
+- **Build with $0 savings** (`ios`, `android`, `mac5`, `palm` with 301): the 301 and Mac 4.0.5 rules start with $0 savings, the Build window offers
+  nothing to buy and no fleet follows. The tool ends one turn first, as a person would.
+- **"No way to pick up the fleet"** (`mac3`, `mac3c`, `mac4`, `mac4c` with 301 and mac405, their own rules): under those rules the fleet has no handle
+  on the map; it is dragged from its star (`js/skins/mac12/ui.js`, `starDrag301`). The tool knew only the handle. Fleets were sent and arrived.
+- **`w95`/android "a window will not close"**: the remake's "Keep your saved games in an account too…" prompt, whose way out is "Not now"; the
+  tool did not know the name. (Escape does not close that prompt; whether that is meant is not settled.)
+- **select-colony on Mac 3.0.1's year-2000 screen** ("Map will be created in 2010."): clicking the lone colony selects nothing. Now a warning, no
+  verdict: whether the original lets a person select it then is not settled.
+
+After the fixes: Chromium, full desktop matrix: **229 of 234 ok**; Firefox, the 14 configurations that failed or were fixed: all ok. Left:
+- **`ios` and `android` with 405 and mac405** (4 runs, both browsers): a mouse drag from the colony opens the iOS fleet menu ("Stay here",
+  "Plan route…", "Scrap Current Fleet", two fleets listed) instead of sending the fleet. Probably how the iOS skin treats several fleets at one
+  star; not settled against the iOS app, so not changed.
+- `amiga`/ios: once, the fleet's star lay under the message pane's "Year 2040:" line (random map); passed in Firefox. Not reproduced.
+- Firefox at the other sizes and a full Firefox matrix after the fixes (the first run above, before them).

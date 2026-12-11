@@ -104,10 +104,11 @@ private repo, `originals/mac-2.0-manual/`) is now 2.0.1's Help the same way (7 D
 - **Online:** ~~publish the latest `firestore.rules`~~ done: the rules Jake pasted from the console on 9 Dec 2026 match the repo's file (last changed `6c72e42`) line for line; hide each player's empire from the others' pages;
   notifications outside the tab (Cloud Functions); the skin on the shared Hall (needs `firestore.rules` changed); the iOS skin's Hall
   has no Edition list. Optional: sign-in from spacewardho.com. `docs/online.md`, `docs/roadmap.md` items 13-14.
-- **Testing in Firefox:** ~~the real-play drag checks have only been run in Chromium~~ done at desktop size 10 Dec 2026 (214 of 234 runs ok; the 20
-  failures: 17 fail in Chromium too, 3 passed on a rerun; `docs/real-play.md`, "Firefox"). Left: **the 17 real-play failures in both browsers**
-  (the rulesets 301, 405 and mac405 in the skins mac3, mac3c, mac4, mac4c, ios, android, palm and mac5, and w95 with android: fleet pick-up, colony click,
-  build, plan-route; not yet looked into), Firefox at the other sizes, and the fonts check in Firefox (`docs/fonts.md`, "Known issues"). Also from `docs/fonts.md`: the Mac 4.0.5, Windows 95 and Palm panels keep off-native text sizes,
+- **Testing in Firefox:** ~~the real-play drag checks have only been run in Chromium~~ done at desktop size 10 Dec 2026 (`docs/real-play.md`,
+  "Firefox"): the failures it found were the tool's (13 fixed, commit `8ed31cc`); Chromium's full desktop matrix is 229 of 234 ok, and the 14
+  configurations that had failed pass in Firefox. Left: **ios and android with the 405 and mac405 rulesets** (a mouse drag from the colony opens the
+  iOS fleet menu instead of sending the fleet; not settled against the iOS app), a full Firefox matrix after the fixes, Firefox at the other sizes,
+  and the fonts check in Firefox (`docs/fonts.md`, "Known issues"). Also from `docs/fonts.md`: the Mac 4.0.5, Windows 95 and Palm panels keep off-native text sizes,
   and Mac OS 9's smooth Charcoal has no stand-in.
 - ~~**The adapted translations not yet audited for the rule**~~ **Done** (round four, October; checked again by script 10 Dec 2026, five lines put right, four wording
   calls for Jake: `docs/proofread-2026-10.md`, "Round five"). Optional: release months from old archives (job 4).
