@@ -2035,7 +2035,11 @@ function colonizeExplore505(G, p) {
     const ds = fleetDesigns(G, f), bio = ds.length > 0 && ds.every(d => d.type === 'bio');
     if (!bio) {
       if (owner >= 0 && isAllied(G, p.id, owner)) { f.fuel = max; if (owner === p.id) f.colonists = count(f, 'colony') * 10; }
-      if ((RI(G, 1, 250) === 1 || E.hoedown(G)) && f.name === 'Valdez') rep(G, p, 0x47e, [s.name], { icon: 'm9038', star: s.id });
+      // (the leak, 0x47e: the 1-in-250 draw is made, then the fleet's own name (+0) is compared with "Valdez", FUN_10055760; nothing in 5.0.5,
+      // the Palm or iOS ever names a fleet (FUN_1007bcb0 clears it, no window sets it), so it never comes. Full Hoedown, the remake's, leaks
+      // a fleet the remake calls Valdez, after a tanker design so named, STR# 6013.13)
+      RI(G, 1, 250);
+      if (E.hoedown(G) && f.name === 'Valdez') rep(G, p, 0x47e, [s.name], { icon: 'm9038', star: s.id });
       if (!f.sat && f.fuel < max) {
         const cost = count(f) + 24 * count(f, 'dread'), had = pool[f.star] || 0;
         while (f.fuel < max && cost <= (pool[f.star] || 0)) { f.fuel = Math.min(max, f.fuel + 1); pool[f.star] -= cost; }
