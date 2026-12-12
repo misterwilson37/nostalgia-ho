@@ -643,4 +643,7 @@ async function onlinePlay(browser) {
   // 3 players, 5.0.5: one sits a turn out (End turn for…), one resigns
   await onlineGame(browser, { label: '3 players (5.0.5)', seats: 3, version: '5', rules: 'original', turns: 12, skipAt: 4, resignAt: 8,
     setup: async (pg) => { await pg.selectOption('.ngwin select[name=computers]', '2'); await pg.$eval('.ngwin input[name=o_size]', (e) => { e.value = '0'; e.dispatchEvent(new Event('input', { bubbles: true })); }); } });
+  // 10 players, 2.0: more than the 8 seats online play had before 12 Dec 2026 (2.0, 3.0.1 and 4.0.5 take 20)
+  await onlineGame(browser, { label: '10 players (2.0)', seats: 10, version: '2.0', rules: 'dos', turns: 3,
+    setup: async (pg) => { await pg.selectOption('.ngwin select[name=d_size]', 'small'); await pg.selectOption('.ngwin select[name=computers]', '1'); } });
 }

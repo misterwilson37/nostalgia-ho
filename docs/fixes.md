@@ -375,7 +375,7 @@ Organize Fleets takes the least fuel used, `OrganizeFleets` @1137e6) and `attack
    galaxy file with more. The English program has the same box and never shows it. By default a
    French game keeps the limit and its box. *Fix:* a French game takes as many people as the English
    3.0.1 does (20 minus the computers; 12 Dec 2026: the New Game window and saved games now take the
-   20, the online lobby up to its 8 seats), `rs.lang.fr.fix.frTwoHumans`.
+   20, and the online lobby too), `rs.lang.fr.fix.frTwoHumans`.
 
 ### Quirk or design (left as released)
 

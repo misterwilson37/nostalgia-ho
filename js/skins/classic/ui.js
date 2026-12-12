@@ -6546,7 +6546,7 @@ function hostOnline(options) {
     if ((HO.maxHumans(rs, !!o.patch) || 8) < 2) { toast(`${editionLabel(o.rules)} is for one player: online play needs a version several people can play.`); return; }
     // the page's own look stays its own; the seed is drawn when the game starts
     for (const k of ['sounds', 'os', 'humans']) delete o[k];
-    const seats = Math.min(Math.max(2, +d.humans || 2), Math.min(8, HO.maxHumans(rs, !!o.patch) || 8));
+    const seats = Math.min(Math.max(2, +d.humans || 2), Math.min(20, HO.maxHumans(rs, !!o.patch) || 8));
     closeModal();
     const body = el('div', { class: 'lobby' }, el('p', { class: 'sub' }, 'Making the game…'));
     modal('Play online', body, { cls: 'small', sticky: true });
@@ -6567,7 +6567,7 @@ function openLobby(id) {
     ONL.card = c;
     if (c.status !== 'lobby') { closeModal(); openOnlineGame(id); return; }
     const host = c.host === uid, link = `${location.origin}${location.pathname}?join=${c.code}`;
-    const rs = HO.RULESETS[c.rules] ? HO.rulesIn(c.rules, (c.opts && c.opts.lang) || null, !!(c.opts && c.opts.patch)) : {}, maxSeats = Math.min(8, HO.maxHumans(rs, !!(c.opts && c.opts.patch)) || 8);
+    const rs = HO.RULESETS[c.rules] ? HO.rulesIn(c.rules, (c.opts && c.opts.lang) || null, !!(c.opts && c.opts.patch)) : {}, maxSeats = Math.min(20, HO.maxHumans(rs, !!(c.opts && c.opts.patch)) || 8);
     const seatSel = el('select', { 'aria-label': 'Seats', disabled: host ? false : 'disabled', onchange: (e) => CLOUD.games.settle(id, { nSeats: +e.target.value }).catch(er => toast(CLOUD.errorText(er))) },
       ...[...Array(maxSeats - 1).keys()].map(i => i + 2).filter(n => n >= c.members.length).map(n => el('option', { value: String(n), selected: n === c.nSeats ? 'selected' : false }, String(n))));
     const names = c.members.map((u, i) => el('li', null, `${i + 1}. ${((c.names || {})[u] || {}).name || 'Player'}${u === c.host ? ' (host)' : ''}${u === uid ? ' (you)' : ''}`));

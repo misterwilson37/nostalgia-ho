@@ -175,7 +175,7 @@ service cloud.firestore {
         let d = now();
         return cardKeys(d) && d.keys().hasAll(['code', 'host', 'members', 'names', 'nSeats', 'status', 'rules', 'opts', 'turn', 'seats', 'resigned', 'skip', 'createdAt', 'updated'])
           && d.code is string && d.code.matches('[A-Z0-9]{6}') && d.host == me() && d.members == [me()]
-          && d.names.keys().hasOnly([me()]) && who(d.names[me()]) && whole(d.nSeats, 2, 8) && d.status == 'lobby'
+          && d.names.keys().hasOnly([me()]) && who(d.names[me()]) && whole(d.nSeats, 2, 20) && d.status == 'lobby'
           && settings(d) && d.turn == 0 && d.seats == [] && d.resigned == [] && d.skip == []
           && d.createdAt == request.time && d.updated == request.time && (!('client' in d) || str(d.client, 0, 40));
       }
@@ -198,7 +198,7 @@ service cloud.firestore {
       function hostLobby() {
         return member() && me() == was().host && was().status == 'lobby' && now().status == 'lobby'
           && changed().hasOnly(['opts', 'nSeats', 'rules', 'edition', 'galaxy', 'updated'])
-          && settings(now()) && whole(now().nSeats, 2, 8) && now().nSeats >= was().members.size();
+          && settings(now()) && whole(now().nSeats, 2, 20) && now().nSeats >= was().members.size();
       }
       // the host starts it: the seats are the members, the first state written with it
       function start() {
@@ -218,7 +218,7 @@ service cloud.firestore {
       // the host ends the turn for players who haven't sent theirs
       function skip() {
         return member() && me() == was().host && was().status == 'playing'
-          && changed().hasOnly(['skip', 'updated']) && now().skip.hasOnly(was().seats) && now().skip.size() <= 8;
+          && changed().hasOnly(['skip', 'updated']) && now().skip.hasOnly(was().seats) && now().skip.size() <= 20;
       }
       // a player hands their empire to the computer
       function resign() {
@@ -261,7 +261,7 @@ service cloud.firestore {
           return d.keys().hasOnly(['turn', 'year', 'hash', 'by', 'resigned', 'createdAt', 'client', 'data', 'enc', 'size', 'raw'])
             && d.keys().hasAll(['turn', 'year', 'hash', 'by', 'resigned', 'createdAt', 'data', 'enc', 'size'])
             && d.turn == int(t) && whole(d.year, -100000, 1000000) && str(d.hash, 1, 40) && d.by == request.auth.uid
-            && d.resigned is list && d.resigned.size() <= 8 && d.createdAt == request.time
+            && d.resigned is list && d.resigned.size() <= 20 && d.createdAt == request.time
             && d.data is bytes && d.data.size() <= 1000000 && d.size == d.data.size()
             && (!('raw' in d) || whole(d.raw, 0, 100000000)) && d.enc in ['gzip', 'json']
             && (!('client' in d) || str(d.client, 0, 40));

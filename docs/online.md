@@ -179,7 +179,7 @@ players' pages do all the work and `firestore.rules` keeps each to their part.
 
 - **New Game → Play online…** takes the window's settings (version, edition, galaxy,
   computers, options) to a **lobby**: its six-letter code, a link (`?join=CODE`) with Copy
-  link, **Seats (people)** (2 to 8, as many as the version allows; "People playing on this
+  link, **Seats (people)** (2 to 20, as many as the version allows: 1.2 19; 2.0, 3.0.1 and 4.0.5 20; the others 8; "People playing on this
   computer" gives the first number), and who has joined. Players must be signed in (a
   guest account will do; the window asks). Seats nobody takes are played by computers,
   added to the computers chosen. The host starts the game when at least two are in
@@ -345,7 +345,7 @@ it says so on every page; Leave takes it off the list.
   read permission.
 - Everything else is denied.
 
-`tools/firebase/rules-test.mjs` runs 141 cases against the emulators (one player can't
+`tools/firebase/rules-test.mjs` runs 144 cases against the emulators (one player can't
 read, list, write or delete another's saves or preferences; a language outside the list,
 a client's time or an extra field is refused; every malformed entry or name is refused; a
 name is there once in any letter case; an admin deletes and nobody else; nobody reads the

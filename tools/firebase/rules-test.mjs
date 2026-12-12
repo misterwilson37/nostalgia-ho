@@ -186,6 +186,9 @@ await deny('a player not in it reads the game', getDoc(gref(C)));
 await deny('a member who isn’t the host changes the settings', updateDoc(gref(B), { opts: '{"x":1}', updated: serverTimestamp() }));
 await allow('the host changes the settings', updateDoc(gref(A), { opts: '{"seed":5}', updated: serverTimestamp() }));
 await deny('the host makes fewer seats than players', updateDoc(gref(A), { nSeats: 1, updated: serverTimestamp() }));
+await allow('the host makes 20 seats (2.0, 3.0.1 and 4.0.5 take 20 people)', updateDoc(gref(A), { nSeats: 20, updated: serverTimestamp() }));
+await deny('the host makes 21 seats', updateDoc(gref(A), { nSeats: 21, updated: serverTimestamp() }));
+await allow('the host goes back to 2 seats', updateDoc(gref(A), { nSeats: 2, updated: serverTimestamp() }));
 await deny('a member adds someone else', updateDoc(gref(B), { members: arrayUnion(c.uid), updated: serverTimestamp() }));
 { const bt = writeBatch(B.db); bt.update(gref(B), { members: arrayRemove(b.uid), ['names.' + b.uid]: deleteField(), updated: serverTimestamp() }); bt.delete(doc(B.db, 'games', 'g1', 'joins', b.uid));
   await allow('a player leaves the lobby', bt.commit()); }

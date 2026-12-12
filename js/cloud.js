@@ -541,7 +541,7 @@ const G0 = {
     const ref = F.doc(F.collection(S.db, 'games'));
     const tryCode = (n) => {
       const code = newCode(), b = F.writeBatch(S.db);
-      b.set(ref, { code, host: u.uid, members: [u.uid], names: { [u.uid]: who(o) }, nSeats: Math.max(2, Math.min(8, o.nSeats | 0)), status: 'lobby',
+      b.set(ref, { code, host: u.uid, members: [u.uid], names: { [u.uid]: who(o) }, nSeats: Math.max(2, Math.min(20, o.nSeats | 0)), status: 'lobby',
         rules: String(o.rules).slice(0, 16), edition: String(o.edition || '').slice(0, 100), galaxy: String(o.galaxy || '').slice(0, 60), opts: JSON.stringify(o.opts || {}),
         turn: 0, year: 0, hash: '', seats: [], resigned: [], skip: [], createdAt: F.serverTimestamp(), updated: F.serverTimestamp(), client: CLIENT });
       b.set(F.doc(S.db, 'codes', code), { game: ref.id, host: u.uid, createdAt: F.serverTimestamp() });

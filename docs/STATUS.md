@@ -194,8 +194,9 @@ code on 7 Dec unless it says otherwise.
   Settling them found that 1.2 (19 people), 2.0 (20), Mac 4.0.5 (20) and 3.0.1 (20 less the computers) all let more people play than the
   remake's hot seat (8). **Raised 12 Dec 2026, at Jake's ask:** each of those versions' hot seat now takes its own count (Windows 95 4.0.5 and
   Mac 2.0.1 read for it: 20 each), the New Game window offers up to 20 seats and no more computers than the slots leave, and the French
-  3.0.1's patch fix lifts its two to 20 (`docs/fallbacks.md`, "Gaps to check"; **14 gaps left**). Online play stays at 8 seats: `firestore.rules`
-  allows 8, and the published rules are Jake's to change.
+  3.0.1's patch fix lifts its two to 20 (`docs/fallbacks.md`, "Gaps to check"; **14 gaps left**). Online play takes the same counts, up to 20 seats
+  (`firestore.rules`, `js/cloud.js`, the lobby; a 20-player state gzipped stays under 200 KB after 150 turns, the rules allowing 1 MB):
+  **the site's Firestore rules must be published again** (`docs/online.md`, "Setting it up") before a lobby of more than 8 can be made.
 - **The 5.0.5 manual's dead links behind the patch** (`?patch=1`) and **every version in every language**: Jake's decisions 2 and 3
   in `docs/translations-notes/HANDOFF.md`, not built. The Turkish suffix and typo patches (decision 1) are in
   `docs/translations.md`, "Turkish suffixes".
