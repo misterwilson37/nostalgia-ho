@@ -606,6 +606,12 @@ const CELSIUS = {
     50: (fr) => (a, G) => fr.replace('%s', a[0]).replace('%d.%2.2dG', a[1] + '.' + a[2] + 'G').replace('%d.%1.1d°C', E.reportTemp(G, a[3], 'C', false) ?? toC(a[3]) + '°C'),
   },
 };
+// the reports' fleet words of 5.0.5 and its family (js/rules-original.js fleetWords505: "3 Columbus (1/1) Scouts +2"), in the
+// language's order and class words, as the other editions' fleets; the " +2", the rest of the fleet, as it is. A line the 39-character
+// cut broke stays English
+function sayFleet505(lang) {
+  return (patched) => { const f = fleetSay(words20(lang, patched)); return (label, inSentence) => { const m = /^(.*?)( \+\d+)?$/.exec(String(label)), r = f(m[1], inSentence); return r == null ? null : r + (m[2] || ''); }; };
+}
 function iosLang(lang, rs) {
   const en = (k) => L('en', k), tr = (k) => L(lang, k);
   const reports = [], fixReports = [], fixSpies = [], fixPlaces = [];
@@ -688,7 +694,7 @@ function iosLang(lang, rs) {
     // the hints: Help Messages 4-42 (rules-ios HINTS)
     hintTexts,
     battlePanel: rs.battlePanelIn ? rs.battlePanelIn({ head: (star, year) => SPT[12].replace('%s', star).replace('%d', year).trim(), text: panelText }) : undefined,
-    say: { reports, args, words },
+    say: { reports, args, words, fleet: sayFleet505(lang)(false) },
     // the patch's: the fillings by place, the corrected wording (read when the
     // patch is on: the remake's translations are loaded after this)
     get fix() {
@@ -1188,7 +1194,7 @@ function build505(lang, rs, o) {
 }
 if (O505) {
   O505.languages = ['en', 'fr', 'tr', 'de', 'es'];
-  O505.lang = Object.assign({}, O505.lang, { fr: remake505('fr', O505), tr: remake505('tr', O505), de: remake505('de', O505), es: remake505('es', O505) });
+  O505.lang = Object.assign({}, O505.lang, Object.fromEntries(['fr', 'tr', 'de', 'es'].map(l => [l, remake505(l, O505, { sayFleet: sayFleet505(l) })])));
 }
 
 // ---------- the Palm (5.0's code): French and Turkish from iOS ----------
@@ -1244,9 +1250,7 @@ if (PALM) {
     // tFRM 2900's title and buttons: iOS's "Congratulations!" (Misc Strings 73), the remake's buttons
     nameAStar: (l) => (l === 'es' ? Object.assign({}, ES.win.nameAStarPalm) : l === 'de' ? { title: 'Glückwunsch!', ok: 'Cool!', cancel: 'Lieber nicht' } : { title: L(l, 'Misc Strings')[73], ok: { fr: 'Cool !', tr: 'Süper!' }[l], cancel: { fr: 'Laisse tomber', tr: 'Boşver' }[l] }),
     battlePanel: (pt, patched) => PALM.battlePanelIn(palmPanelText(lang, patched)),
-    // (the arrival reports' fleet words, js/rules-palm.js fleetWordsPalm: "3 Columbus (1/1) Scouts +2", in the language's order and
-    // class words as the other editions' fleets; the " +2", the rest of the fleet, as it is. A line the 39-character cut broke stays English)
-    sayFleet: (patched) => { const f = fleetSay(words20(lang, patched)); return (label, inSentence) => { const m = /^(.*?)( \+\d+)?$/.exec(String(label)), r = f(m[1], inSentence); return r == null ? null : r + (m[2] || ''); }; },
+    sayFleet: sayFleet505(lang), // (the reports' fleet words, as 5.0.5's)
   }), LANG_KEYS);
   PALM.languages = ['en', 'fr', 'tr', 'de', 'es'];
   PALM.lang = Object.assign({}, PALM.lang, { fr: palm('fr'), tr: palm('tr'), de: palm('de'), es: palm('es') });
@@ -1808,8 +1812,8 @@ function linesIOS(rs) {
 }
 for (const rs of [E.RULESETS.ios, E.RULESETS.android]) {
   if (!rs) continue;
-  const de = lazyLang(() => build505('de', rs, { lines: linesIOS(rs), hints: () => rs.hintTexts, battlePanel: (pt) => rs.battlePanelIn(pt) }), LANG_KEYS);
-  const es = lazyLang(() => build505('es', rs, { lines: linesIOS(rs), hints: () => rs.hintTexts, battlePanel: (pt) => rs.battlePanelIn(pt) }), LANG_KEYS);
+  const de = lazyLang(() => build505('de', rs, { lines: linesIOS(rs), hints: () => rs.hintTexts, battlePanel: (pt) => rs.battlePanelIn(pt), sayFleet: sayFleet505('de') }), LANG_KEYS);
+  const es = lazyLang(() => build505('es', rs, { lines: linesIOS(rs), hints: () => rs.hintTexts, battlePanel: (pt) => rs.battlePanelIn(pt), sayFleet: sayFleet505('es') }), LANG_KEYS);
   rs.languages = rs.languages.concat(['de', 'es']);
   rs.lang = Object.assign({}, rs.lang, { de, es });
 }

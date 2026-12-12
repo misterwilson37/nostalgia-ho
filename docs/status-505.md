@@ -112,6 +112,13 @@ The rules are done (`coverage-505.md`), the display audit is finished (`node too
    colonize (any count but 0) and keeps its player in the game. The remake capped them at 10 a Colony Ship, a line carried over from the
    earlier versions; the cap is gone from `dismantle505` (`js/rules-original.js`) for all four. Played as the original (no fix: it is
    how the code is written, not a slip that the code shows was meant otherwise).
+15. **The Valdez leak and the fleet's own name (found 12 Dec 2026, open).** 5.0.5's refuelling (`FUN_10077aa0`) springs the leak
+   (0x47e) when a 1-in-250 draw comes up and the fleet's own name (fleet +0) is "Valdez" (`FUN_10055760`, any letter case). A new fleet
+   has no name (`FUN_1007bcb0` clears it); only the player can give one. The remake names every new fleet after its first design
+   (`js/engine.js` `buildShips`, `f.name = d.name`), so a fleet built of a tanker design named Valdez (STR# 6013.13) leaks where
+   5.0.5's wouldn't. Left: read whether 5.0.5's windows let the player name a fleet (and which routine writes +0), then make the
+   leak test the player's name only. The reports' fleet words already leave the remake's name out (`fleetWords505`). The Palm and
+   iOS have the same test (to check with it).
 
 ## Where it stood (26 Nov 2026; history: `mac5` has been built since, see the units)
 

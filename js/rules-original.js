@@ -1218,6 +1218,30 @@ function flagScrapDesign(G, p, d, how) {
 // type is deleted, with "Your "%s" ship type has been dismantled. %d of this
 // type scrapped for %s metal." (0x3fc) when it brought in metal (counted only
 // at your own colonies, from fleets not themselves marked).
+// CONFIRMED (12 Dec 2026; FUN_1007c250, FUN_1007c080): how 5.0.5 writes ships and fleets in its reports. A pile (FUN_1007c250):
+// "%d %s (%d/%d) %ss" (the count, the design's name, its Weapons and Shields, the class: STR# 6002 in the singular, an "s" put
+// after), "%s %s (%d/%d) %s" with "one" (STR# 6001.1) for one ship, "%s (%d/%d) %s" for none; with the reports' flag a decoy's class
+// is "Decoy" (6001.2); cut to 39. A fleet (FUN_1007c080): its own name if the player gave it one (a new fleet has none, FUN_1007bcb0);
+// else the pile with the greatest count x attack (design +0x1c, CalcShipCosts' attack; the first on a tie), " +%d" for the rest of
+// its ships, cut to 39; no piles, "Empty Fleet" (6001.36). The arrivals (0x3fd, 0x3ff, the allies' 0x401), refuelling and
+// colonizing (0x3fe, 0x400, 0x402, 0x480, 0x481, 0x484) write the fleet; the dismantling (0x3fa, 0x3fb) each pile. iOS's and Android's
+// are the same (FUN_100035654, FUN_1000358c8), the Palm's too (FUN_0004b30c, FUN_0004b70c). The remake's fleets carry the first
+// design's name as their own (js/engine.js), which no 5.0.5 fleet does, so it isn't used here.
+function pileWords505(G, d, n, report) {
+  const cls = d.type === 'decoy' ? (report ? 'Decoy' : 'Fighter') : (E.TYPES[d.type] || E.TYPES.fighter).name, ws = `(${d.W}/${d.S})`;
+  return (n < 1 ? `${d.name} ${ws} ${cls}` : n === 1 ? `one ${d.name} ${ws} ${cls}` : `${n} ${d.name} ${ws} ${cls}s`).slice(0, 39);
+}
+function fleetWords505(G, f, report) {
+  const ds = [];
+  for (const k in f.ships) { const n = f.ships[k]; if (!n) continue; const d = getDesign(G, f.owner, +k); if (d) ds.push([d, n]); }
+  if (!ds.length) return 'Empty Fleet';
+  const att = (d) => { try { return E.designCost(G, d).att || 0; } catch (e) { return 0; } };
+  let best = ds[0]; for (const e of ds) if (e[1] * att(e[0]) > best[1] * att(best[0])) best = e;
+  const [d, n] = best, total = ds.reduce((a, e) => a + e[1], 0);
+  let s = pileWords505(G, d, n, report);
+  if (ds.length > 1) { const tail = ` +${total - n}`; s = s.slice(0, 39 - tail.length) + tail; }
+  return s;
+}
 function dismantle505(G, p) {
   retireTypes(G, p);
   const out = !p.alive && !p.surrendered;
@@ -1239,7 +1263,7 @@ function dismantle505(G, p) {
         if (s.owner === p.id) { p.metal += m; own = true; }
         else { s.metal += m; const so = G.scrapOver505 || (G.scrapOver505 = {}); so[s.id] = (so[s.id] || 0) + m; }
       }
-      const label = fleetLabel(G, { owner: p.id, ships: { [k]: n } });
+      const label = pileWords505(G, d, n, true);
       if (f.scrap301) {
         if (f.star == null || f.to != null) msg(G, p.id, `Your fleet of ${label} was dismantled while in hyperspace.`, { icon: 'm9014', quiet: true });
         else msg(G, p.id, `Your fleet of ${label} at ${G.stars[f.star].name} has been dismantled for ${num(G, own ? m : 0)} metal.`, { icon: 'm9014', star: f.star, quiet: true });
@@ -2022,7 +2046,7 @@ function colonizeExplore505(G, p) {
       let eaten = 0;
       while (f.fuel < max && popU(s) >= n * 200 + 100) { f.fuel++; setPopU(s, popU(s) - n * 200); eaten += n * 200; }
       if (eaten) {
-        rep(G, p, 0x402, [fleetLabel(G, f), num(G, eaten * 1000), s.name], { icon: 'm9026', sound: 7013, star: s.id });
+        rep(G, p, 0x402, [fleetWords505(G, f, true), num(G, eaten * 1000), s.name], { icon: 'm9026', sound: 7013, star: s.id });
         if (owner !== p.id) rep(G, G.players[owner], 0x403, [p.name, num(G, eaten * 1000), s.name], { icon: 'm9026', sound: 7013, star: s.id });
       }
     }
@@ -2039,7 +2063,7 @@ function colonizeExplore505(G, p) {
     }
     const stops = (f.dest != null ? [f.dest] : []).concat(f.path || []);
     if (!stops.length) continue;
-    const label = fleetLabel(G, f), next = G.stars[stops[0]], fin = G.stars[stops[stops.length - 1]];
+    const label = fleetWords505(G, f, true), next = G.stars[stops[0]], fin = G.stars[stops[stops.length - 1]];
     if (!departs505(G, f)) {
       if (short[sid]) rep(G, p, 0x480, [label, s.name], { icon: 'm9038', star: sid, quiet: true });
       else if (f.fuel >= fleetMaxRange(G, f) && fleetMaxRange(G, f) < distance(G, s, next)) rep(G, p, 0x484, [label, next.name], { icon: 'm9038', star: sid });
@@ -2821,8 +2845,7 @@ function dipSet505(G, p, pct) {
 // an owner, or none and the fleet isn't all Colony Ships; at a star that isn't
 // its owner's the arrival is listed for the allies (FUN_100782a0).
 function fleetArrives505(G, f) {
-  // (rs.fleetWords: the Palm's words for the fleet in these reports, js/rules-palm.js fleetWordsPalm)
-  const s = G.stars[f.star], p = G.players[f.owner], label = E.rules(G).fleetWords ? E.rules(G).fleetWords(G, f, true) : fleetLabel(G, f);
+  const s = G.stars[f.star], p = G.players[f.owner], label = fleetWords505(G, f, true);
   if (s.nova >= 210) { rep(G, p, 0x3fd, [label], { icon: 'm9036', star: s.id }); return false; }
   const k = know(G, p, s.id);
   f.arrived505 = true; f.new505 = !k.explored;
@@ -3002,6 +3025,7 @@ E.registerRules('original', {
   colonists16: true,
   battleEverywhere: true,
   maxDesigns: 24,
+  fleetWords: fleetWords505, pileWords: pileWords505, // (the reports' fleet and pile words, above dismantle505)
   // arrivalNotices off: CONFIRMED (FUN_100782a0) only allies hear of arrivals, in pass 2b
   features: { arrivalNotices: false, alliances: true, gifts: true, surrender: true, stances: true, lateArrival: true, waypoints: true, luck: true, supernova: true, armageddon: true, dip: true, chat: true, yearsPerTurn: true },
   HIT, hit, hab, popU, setPopU, maxPopU, incomeU, interestOn, mineMoney, mineMetal, terraCost, terraStep, aiSpec,

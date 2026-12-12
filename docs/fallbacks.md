@@ -341,10 +341,10 @@ missing, rather than claim it. Mac 1.0 (`10`) is 1.2's ruleset copied (js/rules-
 | palm | `shipPower` | no ship power figure | unused for Compare Players (none in this version, `compare` above); the Graph History's ship power line is drawn only with it. Gap: 5.0.5's own Graph History (`LGraphHistoryWindow`, coverage-505) not read for a power line |
 | ios | `shipPower` | no ship power figure | unused for Compare Players (none in this version, `compare` above); the Graph History's ship power line is drawn only with it. Gap: 5.0.5's own Graph History (`LGraphHistoryWindow`, coverage-505) not read for a power line |
 | android | `shipPower` | no ship power figure | unused for Compare Players (none in this version, `compare` above); the Graph History's ship power line is drawn only with it. Gap: 5.0.5's own Graph History (`LGraphHistoryWindow`, coverage-505) not read for a power line |
-| original | `fleetDesc` | the remake's own "3 Scouts" / "one Scout" | gap: the remake's wording; how this version names a fleet in its reports not checked |
-| palm | `fleetDesc` | the remake's own "3 Scouts" / "one Scout" | gap: the remake's wording; how this version names a fleet in its reports not checked |
-| ios | `fleetDesc` | the remake's own "3 Scouts" / "one Scout" | gap: the remake's wording; how this version names a fleet in its reports not checked |
-| android | `fleetDesc` | the remake's own "3 Scouts" / "one Scout" | gap: the remake's wording; how this version names a fleet in its reports not checked |
+| original | `fleetDesc` | the remake's own "3 Scouts" / "one Scout" (its windows' rows) | verified (12 Dec 2026): 5.0.5's reports name a fleet with `FUN_1007c080` (its strongest pile, "3 Sparrow (1/1) Scouts" by `FUN_1007c250`, " +N" for the rest, 39 characters; "Empty Fleet"), the remake's `rs.fleetWords` (`fleetWords505`), in every report that has a fleet (0x3fa-0x402, 0x480-0x484). `fleetDesc` stays unset: the remake's "3 Scouts" is only in the remake's own rows |
+| palm | `fleetDesc` | the remake's own "3 Scouts" / "one Scout" (its windows' rows) | verified: as 5.0.5 (`FUN_0004b30c`, `FUN_0004b70c`; `rs.fleetWords` is 5.0.5's, 12 Dec 2026) |
+| ios | `fleetDesc` | the remake's own "3 Scouts" / "one Scout" (its windows' rows) | verified: as 5.0.5 (`FUN_100035654`, `FUN_1000358c8`; `rs.fleetWords` from 5.0.5's list) |
+| android | `fleetDesc` | the remake's own "3 Scouts" / "one Scout" (its windows' rows) | verified: as iOS (the same code) |
 | 10 | `giftEmpty` | a gift of nothing isn't one of the three | unused: no Give (`docs/original-findings.md`, Give: "1.2, 2.0 and the Amiga had none") (as 1.2: rules-10 is 1.2's rules but for what the manuals say; no 1.0 program survives, so this is rules-10's GUESS) |
 | 12 | `giftEmpty` | a gift of nothing isn't one of the three | unused: no Give (`docs/original-findings.md`, Give: "1.2, 2.0 and the Amiga had none") |
 | dos | `giftEmpty` | a gift of nothing isn't one of the three | unused: no Give (`docs/original-findings.md`, Give: "1.2, 2.0 and the Amiga had none") |
@@ -491,6 +491,17 @@ are now the ruleset's own, from the code (`docs/original-findings.md`, section 1
   French release's 2, which its patch fix `frTwoHumans` now lifts to 20); 4.0.5 20 (Mac `AddPlayer` @144162; Windows 95 read
   since: `FUN_00475d42` refuses a newcomer when the players, `DAT_005b338a`, or the people, `DAT_005b338c`, are past 19, strings
   0x1e and 0x1f). **14 left.**
+- **`fleetDesc`, the 5.0.5 family's four, settled 12 Dec 2026:** 5.0.5 names a fleet in its reports with `FUN_1007c080` (the
+  strongest pile by count x attack, written by `FUN_1007c250` as "3 Sparrow (1/1) Scouts" / "one Sparrow (1/1) Scout", " +N" for the
+  rest of the ships, 39 characters, "Empty Fleet" for none; the program's own format strings and STR# 6001 / 6002), in all eight of
+  its fleet reports, and each pile alone in the dismantling reports (0x3fa, 0x3fb). iOS's `FUN_100035654` and the Palm's
+  `FUN_0004b30c` are the same routine, Android iOS's. The remake had it only for the Palm's arrivals; now 5.0.5's
+  `fleetWords505` serves all four, in every one of those reports, and in the four languages (`sayFleet505`, js/languages.js).
+  The Palm's had cut the " +N" off a long line; its program cuts the words first and keeps it (@4b4a8), as 5.0.5 and iOS do.
+  **Found reading it:** a new 5.0.5 fleet has no name of its own (`FUN_1007bcb0`), but the remake names each new fleet after its
+  first design (js/engine.js `buildShips`), so its 5.0.5 Valdez leak (0x47e, which compares the fleet's own name with "Valdez",
+  `FUN_10055760`) fires for a fleet built of a tanker design named Valdez, where 5.0.5's needs a fleet the player named so.
+  Open (`docs/STATUS.md`). **10 left.**
 
 - **5.0.5**: none of the rules (Name a Star at a new rank is now its own, `FUN_1005e2b0`;
   only the rank window's words are borrowed from the iOS port, docs/open-questions.md).

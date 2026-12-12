@@ -292,18 +292,7 @@ function barLockedPalm(G, p, slot) {
 // (FUN_00053702: 1021 lost through a wormhole, 1023 arrived, and the allies' 1025) pass the flag that makes a decoy design (+0x24 = 1)
 // tSTL 6001 item 2, "Decoy"; the strip doesn't, so there a decoy is its class, a Fighter. A fleet's own name (+0) is set only by the
 // player, which the remake's Palm has no way to do. (report: the reports' flag)
-function fleetWordsPalm(G, f, report) {
-  const ds = [];
-  for (const k in f.ships) { const n = f.ships[k]; if (!n) continue; const d = E.getDesign(G, f.owner, +k); if (d) ds.push([d, n]); }
-  if (!ds.length) return 'Empty Fleet';
-  const att = (d) => { try { return E.designCost(G, d).att || 0; } catch (e) { return 0; } };
-  let best = ds[0]; for (const e of ds) if (e[1] * att(e[0]) > best[1] * att(best[0])) best = e;
-  const [d, n] = best, total = ds.reduce((a, e) => a + e[1], 0);
-  const cls = d.type === 'decoy' ? (report ? 'Decoy' : 'Fighter') : (E.TYPES[d.type] || E.TYPES.fighter).name, ws = `(${d.W}/${d.S})`;
-  let s = n < 1 ? `${d.name} ${ws} ${cls}` : n === 1 ? `one ${d.name} ${ws} ${cls}` : `${n} ${d.name} ${ws} ${cls}s`;
-  if (ds.length > 1) s += ` +${total - n}`;
-  return s.slice(0, 39);
-}
+const fleetWordsPalm = O.fleetWords; // (the same as 5.0.5's: js/rules-original.js fleetWords505)
 function shipDescPalm(d, n, mine) {
   const cls = d.type === 'decoy' && !mine ? 'Fighter' : (E.TYPES[d.type] || { name: '' }).name, ws = `(${d.W}/${d.S})`;
   return n < 1 ? `${cls} ${ws}` : n === 1 ? `1 ${cls} ${ws}` : `${n} ${cls} ${ws}`;
