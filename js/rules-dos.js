@@ -2150,6 +2150,9 @@ E.registerRules('dos', Object.assign({}, O, {
   maxDesigns: 20,                         // CONFIRMED (10e8:1538, box3280; the computers too, FUN_1020_4019)
   maxPlayers: 20,                         // CONFIRMED: 20 player slots (FUN_1030_0c97, FUN_1040_4028)
   maxHumans: 20, outfits: 20, // (outfits: i2000-i2019, a woman's i2500-i2519; Mac 2.0.1 the same)
+  // CONFIRMED (AddNewMessage: DOS @140356 of the decompile, Windows FUN_10c0_0e20, Mac 2.0.1 @130fba: the player's +0x4d2 count; at 50
+  // the oldest 10 go, never emptied between turns; Mac 2.0.1's UpdateReportWin draws from the scroll bar's value, as 1.2's): 1.2's 50
+  reportHistory: 50,
                          // CONFIRMED (FUN_9000_d820 sets the game file's most people to 20, FUN_a000_b744 joins below it; Mac 2.0.1: CreateGalaxy @e00ce, CreateNewPlayer @101d10)
   queueSlots: QUEUE_SLOTS,                // CONFIRMED (FUN_1040_1479): three (design, count) slots per colony
   queueMergeAny: true,                    // CONFIRMED (FUN_10e8_16e4): a design already queued gets the new ships

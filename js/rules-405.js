@@ -2593,6 +2593,9 @@ E.registerRules('405', Object.assign({}, D, {
   hintTexts: HINTS405,
   maxPlayers: 20,          // CONFIRMED (FUN_00448856): 0-19 computers, 20 players
   maxHumans: 20, outfits: 20, // (outfits: icons 2000-2019, 2500-2519 a woman)
+  // CONFIRMED (AddNewMessage FUN_004702e1, Mac 4.0.5 @151e56: the player's +0x7cc count, 0x30-byte reports; at 80 the oldest 10 go, never
+  // emptied between turns; the window FUN_004713a9 scrolls over them all, 32 pixels a row, to the current year's "Year %d." (FUN_004714c7))
+  reportHistory: 80,
           // CONFIRMED (FUN_00475d42, the join: refused when the players or the people are past 19; the Mac's AddPlayer @144162 the same)
   maxDesigns: MAX_DESIGNS,
   chatLimit: 10,           // CONFIRMED (string 755): ten messages a turn

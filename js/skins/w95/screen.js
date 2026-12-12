@@ -492,16 +492,19 @@ function techWindow(B) {
   if (tb) tb.remove();
 }
 
-// Report Messages (dialog 351, drawn by the program; shots 008, 087, 090): this turn's reports, 32 pixels a row, the picture then the words,
-// on white with the list's scroll bar; a click on a row acts on its report (the remake's reportAction: a battle's replay, a star shown).
+// Report Messages (dialog 351, drawn by the program; shots 008, 087, 090): the kept reports (rs.reportHistory, 80: the past years' then
+// this turn's), 32 pixels a row, the picture then the words, on white with the list's scroll bar, scrolled to this year's "Year %d."
+// (FUN_004713a9, FUN_004714c7); a click on a row acts on its report (the remake's reportAction: a battle's replay, a star shown).
 function reportWindow() {
   const a = A(), w = toolWin('report', TL('Report Messages')), body = w.querySelector('.tbody'), list = document.createElement('ul');
   list.className = 'rl'; list.setAttribute('role', 'list');
-  (a.me().inbox || []).forEach((m) => {
+  const old = (H().rules(a.G).reportHistory && a.me().reportLog) || [];
+  old.concat(a.me().inbox || []).forEach((m) => {
     const li = document.createElement('li'); li.append(a.msgIconEl(m), span('rt', H().say ? H().say(a.G, m.text) : m.text));
     li.addEventListener('click', () => a.reportAction(m)); list.append(li);
   });
   body.innerHTML = ''; body.append(list);
+  const now = list.children[old.length]; if (old.length && now) list.scrollTop = now.offsetTop - list.offsetTop;
 }
 T.panel = (panel, B) => {
   if (!W95ON()) return;

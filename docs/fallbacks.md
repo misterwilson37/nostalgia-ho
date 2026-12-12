@@ -373,15 +373,9 @@ missing, rather than claim it. Mac 1.0 (`10`) is 1.2's ruleset copied (js/rules-
 | palm | `namesFile` | the version's own name lists only | verified (12 Dec 2026): no names file. The preferences ('PaHo'; `FUN_00016d3e`, `FUN_000170bc`) keep resources 1 and 2 (settings), 4 (the Name a Star names, 12 bytes each), 5 and 6 (past players, men and women, 16 bytes each; `rs.pastPlayers`); no design names: a design is named from the tSTL lists alone (`FUN_0004cd18`) |
 | ios | `namesFile` | the version's own name lists only | verified (12 Dec 2026): no names file. `ho.prefs` (`FUN_10008f698`) keeps a 0x300-byte settings block, the Name a Star names and the "has cancelled" flag; no past players (`-[SimpleServer doFirstTurnSolidifications]` is empty) and no design names: a design is named from the lists alone (0x100036fa8, 5.0.5's `FUN_1007dcf0`) |
 | android | `namesFile` | the version's own name lists only | verified (12 Dec 2026): no names file (Android is iOS's code recompiled). `ho.prefs` (`FUN_10008f698`) keeps a 0x300-byte settings block, the Name a Star names and the "has cancelled" flag; no past players (`-[SimpleServer doFirstTurnSolidifications]` is empty) and no design names: a design is named from the lists alone (0x100036fa8, 5.0.5's `FUN_1007dcf0`) |
-| original | `reportHistory` | no past reports kept (the turn's only) | gap: 5.0.5 has a Message History window (MENU 136, ⌘1); the mac5 skin shows the turn's reports in it (`js/skins/mac5/screen.js`, from PPob 143), but whether 5.0.5 keeps older ones is in `LHoReportView` (0x100b91a0-0x100b9b10, 9 routines), not read (12 Dec 2026) |
-| palm | `reportHistory` | no past reports kept (the turn's only) | unused (12 Dec 2026): the Palm's Message History (tFRM 2200, `FUN_0004070c` and the rest) shows every message of the game, which the palm skin keeps itself (`G.palmHist`, `js/skins/palm/screen.js`), not through this flag |
-| dos | `reportHistory` | no past reports kept (the turn's only) | gap: 2.0's report window scrolls (evolution.md, the 2.0.1 changes); how far back not checked |
 | dos | `buildFailed` | a purchase that fails for metal or money ends the order and leaves nothing behind | not read: whether this version's failed purchase uses anything up (5.0.5's, the Palm's and iOS's still take a building place: js/rules-original.js buildFailed505, 9 Dec 2026) |
-| mac20 | `reportHistory` | no past reports kept (the turn's only) | gap: as dos |
 | mac20 | `buildFailed` | a purchase that fails for metal or money ends the order and leaves nothing behind | not read: whether this version's failed purchase uses anything up (5.0.5's, the Palm's and iOS's still take a building place: js/rules-original.js buildFailed505, 9 Dec 2026) |
-| 405 | `reportHistory` | no past reports kept (the turn's only) | gap: not checked |
 | 405 | `buildFailed` | a purchase that fails for metal or money ends the order and leaves nothing behind | not read: whether this version's failed purchase uses anything up (5.0.5's, the Palm's and iOS's still take a building place: js/rules-original.js buildFailed505, 9 Dec 2026) |
-| mac405 | `reportHistory` | no past reports kept (the turn's only) | gap: not checked |
 | mac405 | `buildFailed` | a purchase that fails for metal or money ends the order and leaves nothing behind | not read: whether this version's failed purchase uses anything up (5.0.5's, the Palm's and iOS's still take a building place: js/rules-original.js buildFailed505, 9 Dec 2026) |
 | original | `scrapTypeOwnMetal` | the report counts all the metal that came back | unused (12 Dec 2026): with `rs.flagScrapDesign` every window only marks the type, and `dismantle505` scraps it at the end of the turn, never the engine's `scrapDesign`, which reads this flag; its report 0x3fc counts only the metal that came back at your own colonies (CONFIRMED, `FUN_10074580`) |
 | palm | `scrapTypeOwnMetal` | the report counts all the metal that came back | unused (12 Dec 2026), as original: `dismantle505`, read beside the Palm's `FUN_00051dd0` (`docs/coverage-palm.md`): only your own colonies' metal |
@@ -506,6 +500,15 @@ are now the ruleset's own, from the code (`docs/original-findings.md`, section 1
   from what each writes between games: 5.0.5's preferences (`FUN_100975e0`), the Palm's (`FUN_00016d3e`), iOS's `ho.prefs`
   (`FUN_10008f698`). They keep star names (Name a Star) and, 5.0.5 and the Palm only, past players (`rs.pastPlayers`, built);
   none keeps design names. Nothing in the remake changes. **6 left:** `reportHistory` (5), Mac 1.0's `organized`.
+- **12 Dec 2026, `reportHistory` (6 rows, the Palm's "unused" with them):** every one keeps the past years' reports. AddNewMessage
+  holds 50 in 2.0 (DOS @140356 of its decompile, Windows `FUN_10c0_0e20`, Mac 2.0.1 @130fba) and 80 in 4.0.5 (Windows `FUN_004702e1`,
+  Mac @151e56) and 5.0.5 (`FUN_10071180`; the Palm's `FUN_000479e8` the same), dropping the oldest 10 when full, and none empties
+  the list between turns. The windows list them all: Mac 2.0.1's UpdateReportWin from its scroll bar, as 1.2's; Windows 4.0.5's
+  `FUN_004713a9`, scrolled to the year's "Year %d." (`FUN_004714c7`); 5.0.5's LHoReportView, 0x2e a row. So the rulesets now set
+  it (`original` 80, which the Palm takes; `dos` 50, which `mac20` takes; `405` 80, which `mac405` takes), and the rows are gone.
+  The mac5 skin's Message History and the w95 skin's Report Messages now list the kept reports too. Not read: where 5.0.5 scrolls
+  its list (the mac5 skin leaves it where it was), and whether the Amiga keeps any (the amiga skin lists the turn's only).
+  **1 left:** Mac 1.0's `organized`.
 
 - **5.0.5**: none of the rules (Name a Star at a new rank is now its own, `FUN_1005e2b0`;
   only the rank window's words are borrowed from the iOS port, docs/open-questions.md).

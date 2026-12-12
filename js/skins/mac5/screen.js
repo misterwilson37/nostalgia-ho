@@ -1059,7 +1059,8 @@ T.m5history = (on) => { HIST.shown = on == null ? !HIST.shown : !!on; const w = 
 const prevAfterMsg = T.afterMsg;
 T.afterMsg = (box, info) => {
   if (prevAfterMsg) prevAfterMsg(box, info);
-  history(info.inbox || []);
+  // (rs.reportHistory: 5.0.5 keeps the past years' reports in it too, AddNewMessage FUN_10071180; where it scrolls the list isn't read)
+  { const a = A(), me = a && a.me && a.me(); history(((a && a.G && H().rules(a.G).reportHistory && me && me.reportLog) || []).concat(info.inbox || [])); }
   if (!mapOn()) return;
   // the bubble: the current report in 5.0.5's drawing, over the page's card (which keeps its click: the next report)
   const card = box.querySelector('.card'); if (!card) return;

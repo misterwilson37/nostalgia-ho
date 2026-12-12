@@ -3025,6 +3025,10 @@ E.registerRules('original', {
   colonists16: true,
   battleEverywhere: true,
   maxDesigns: 24,
+  // CONFIRMED (FUN_10071180, AddNewMessage: the player's +0x156 count, 0x30-byte reports from +0x158; at 80 the oldest 10 go, and
+  // nothing empties it between turns; the Message History, LHoReportView 0x100b91a0-, lists them all, 0x2e a row): the reports of
+  // past years stay in the Message History (engine.js p.reportLog; the Palm, which takes these rules, keeps the same 80, FUN_000479e8)
+  reportHistory: 80,
   fleetWords: fleetWords505, pileWords: pileWords505, // (the reports' fleet and pile words, above dismantle505)
   // arrivalNotices off: CONFIRMED (FUN_100782a0) only allies hear of arrivals, in pass 2b
   features: { arrivalNotices: false, alliances: true, gifts: true, surrender: true, stances: true, lateArrival: true, waypoints: true, luck: true, supernova: true, armageddon: true, dip: true, chat: true, yearsPerTurn: true },
