@@ -196,7 +196,7 @@ code on 7 Dec unless it says otherwise.
   Mac 2.0.1 read for it: 20 each), the New Game window offers up to 20 seats and no more computers than the slots leave, and the French
   3.0.1's patch fix lifts its two to 20 (`docs/fallbacks.md`, "Gaps to check"; **14 gaps left**). Online play takes the same counts, up to 20 seats
   (`firestore.rules`, `js/cloud.js`, the lobby; a 20-player state gzipped stays under 200 KB after 150 turns, the rules allowing 1 MB):
-  **the site's Firestore rules must be published again** (`docs/online.md`, "Setting it up") before a lobby of more than 8 can be made.
+  ~~the site's Firestore rules must be published again~~ done: Jake published them (as of `89823dc`) on 12 Dec 2026.
   **And the patch (12 Dec 2026, at Jake's ask):** 5.0.5, iOS and Android (`twentyPlayers`) and the Palm (`palmHotSeat`) take up to
   20 people and 20 players; past the version's own outfits (16; the Palm 9) players wear new colours of them, made by
   `tools/extract/outfits.py` for every skin with fewer than 20 (`docs/fixes.md`, 5.0.5 item 9). Unpatched, each keeps its own counts.
