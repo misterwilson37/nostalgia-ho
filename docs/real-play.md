@@ -88,10 +88,11 @@ After the fixes: Chromium, full desktop matrix: **229 of 234 ok**; Firefox, the 
   middle) and tests that fleet. Drag from the first two rows always worked, in the remake and, in Jake's screen recordings of the original on a Mac
   (12 Dec 2026: three fleets at a star, "Fleets" list on the right, pull a row out to a planet), in the app. Ios and android with 405 and mac405 pass at desktop,
   pad and phone-l in Chromium, at desktop in Firefox.
-  **Not settled, for Jake or the decompile:** the recordings show a list with a fourth row cut off, and Jake says the original **does not scroll
-  it** ("click and drag; scrolling would be a modern convenience or a patch"); `docs/ios-findings.md` reads the fleets list as a `CCInertialMenu` that
-  slides once the finger has moved 30 points, and the remake's mouse slides it (`T.mouseAsTouch`, `List` in `js/skins/classic/ui.js`). Which is
-  right is open; nothing was changed. Also: at 1920 x 1080 the remake's left "Ships here" list loses its third row behind the bottom strip (the
-  remake's own desktop layout, not the app's).
+  **Settled by Jake, 12 Dec 2026** (from his recordings of the original on a Mac): the Fleets list slides on a **click and drag** (as
+  `docs/ios-findings.md` reads it: a `CCInertialMenu`, a slide after 30 points), and does **not** scroll with the mouse wheel or a touchpad; those
+  would be a modern convenience. The remake's list is `html.skin-ios .ios-fdl { overflow-y: auto }` (`js/skins/ios/style.css`, read, not run), so the
+  wheel scrolls it all the time. **Open:** put the wheel and touchpad scrolling of the iOS and Android fleets list under the modern conveniences
+  (`G.opts.modern`, `MODERN_TEXT` in all five languages); the drag slide stays as it is. Also: at 1920 x 1080 the remake's left "Ships here" list loses
+  its third row behind the bottom strip (the remake's own desktop layout, not the app's).
 - `amiga`/ios: once, the fleet's star lay under the message pane's "Year 2040:" line (random map); passed in Firefox. Not reproduced.
 - Firefox at the other sizes and a full Firefox matrix after the fixes (the first run above, before them).
