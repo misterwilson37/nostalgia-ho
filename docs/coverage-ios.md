@@ -51,8 +51,17 @@ from the Android 1.2.8 build instead (`docs/coverage-android.md`).
   type record's dismantle flag at +0xe (5.0.5 +0xc), and iOS guards two divisions 5.0.5
   doesn't (a gravity of 0 in the 0x3f7 / 0x404 tests, a research cost of 0), which no game
   reaches. Three remake errors shared by 5.0.5 and iOS turned up in the Radical discoveries
-  and were fixed (`docs/status-505.md` item 16). Left: lines 1300 to the end (moves, the
-  battles call, Armageddon, the novas, pass 2a and 2b, the winner).
+  and were fixed (`docs/status-505.md` item 16). Then (lines 1300-2130, same day) moves
+  (`FUN_10075b80`: 0x3ff, the battle list, 0x3fd), the colony bars (`0x100034c70` =
+  `FUN_10076070`; the table below had `FUN_10074cd0`), the end of pass 1 (0x41d), the battles
+  call, Armageddon (`FUN_10076680`), the novas (`FUN_100769b0`), the players' shuffled order,
+  and pass 2a (`FUN_10076d20` nova damage, `FUN_10077110`, `FUN_10077200` income and growth,
+  `FUN_10077aa0` refuelling, the Valdez, colonizing, the fleet reports). The same in play. Two
+  pairs of draws come in the other order (iOS draws the nova's rand(1, 11) before rand(1, 9),
+  and growth's rand(0, max/100) before rand(0, 5)): the same odds and outcomes, and the remake
+  has its own random numbers, so nothing to build. iOS colonizes with 1 or more colonists
+  (signed) where 5.0.5 tests "not 0" (unsigned); iOS never has fewer than 0 (its floor,
+  item 13), so that never differs. Left: lines 2130 to the end (pass 2b and the winner).
 - **The computer player** (`0x1000239e0` and the 45 routines from `0x100023944` to
   `0x10002a250`) was read routine by routine beside 5.0.5's 45 (`FUN_10081af0` ...
   `FUN_10088fd0`), in the same order. A script (`consts.py` in the work notes) listed
@@ -171,7 +180,7 @@ were the wrong routines and two were missing; all are corrected here.
 | `0x1000346bc` | 940 | explore | `FUN_10078c80` | pair |
 | `0x100034a68` | 320 | game difficulty | `FUN_1007b2c0` | pair |
 | `0x100034ba8` | 200 | player checksum | `FUN_1007b410` | pair |
-| `0x100034c70` | 296 | colony bars checked (both done) | `FUN_10074cd0` | pair |
+| `0x100034c70` | 296 | colony bars brought to 1000 (both done) | `FUN_10076070` (corrected 12 Dec 2026 from `FUN_10074cd0`) | pair |
 | `0x100034d98` | 660 | Radical hand refill (weights 7,5,7,4 ...) | `FUN_1007a180` | pair |
 | `0x10003502c` | 88 | terraforming sqrt | FUN_10073d70 part | pair |
 | `0x100035084` | 296 | fleet departs or waits (fuel, colonists) | `FUN_10075f10` | pair |

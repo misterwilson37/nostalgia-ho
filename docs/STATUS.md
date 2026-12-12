@@ -36,7 +36,7 @@ differences so far but is not a line-by-line reading.
 | Windows 95 / Mac 4.0.5 | all 134 rule routines of the Windows program (`docs/coverage-405.md`) | |
 | Mac 5.0.5 | the rule core, 626 routines (`docs/coverage-505.md`) | |
 | Palm 1.0.4 | all 198 rule routines, each beside its 5.0.5 twin (`docs/coverage-palm.md`) | |
-| iOS 1.2.9 | the 20 battle routines, line by line against 5.0.5 (9 Dec); the 46 computer-player routines, routine by routine with every constant listed; the turn's lines 1-1300, line by line (12 Dec 2026: to the Radical discoveries; three remake errors found there and fixed, `docs/status-505.md` item 16) | the rest of the turn (section by section, matched by report codes and constants); set-up, ship costs, money, ranks, difficulty (tables and constants); the other paired routines (`docs/coverage-ios.md`) |
+| iOS 1.2.9 | the 20 battle routines, line by line against 5.0.5 (9 Dec); the 46 computer-player routines, routine by routine with every constant listed; the turn's lines 1-2130, line by line (12 Dec 2026: pass 1, Armageddon, the novas, pass 2a; three remake errors found in the Radical discoveries and fixed, `docs/status-505.md` item 16) | the rest of the turn (section by section, matched by report codes and constants); set-up, ship costs, money, ranks, difficulty (tables and constants); the other paired routines (`docs/coverage-ios.md`) |
 | Android 1.2.8 | the 16 battle routines that decide a battle, line by line against iOS (9 Dec) | the other ~193 pairs (`docs/coverage-android.md`) |
 
 So the rules not yet read line by line are iOS's outside the battles and the computer players, and Android's outside the battles.
