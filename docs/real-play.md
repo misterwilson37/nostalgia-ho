@@ -81,13 +81,17 @@ The 17 were looked into the same day (10 Dec 2026, commit `8ed31cc`); 13 were th
   verdict: whether the original lets a person select it then is not settled.
 
 After the fixes: Chromium, full desktop matrix: **229 of 234 ok**; Firefox, the 14 configurations that failed or were fixed: all ok. Left:
-- **`ios` and `android` with 405 and mac405** (4 runs, both browsers), looked at again 11 Dec 2026. These rulesets start with **three fleets** at
-  home (the others none), so the iOS and Android Fleets list has three rows and runs off the bottom of the screen. Found and fixed in the tool: it
-  dragged the list's *first* row whichever fleet it was checking (the check then read another fleet's destination). Still failing after that: the
-  drag from the right row does not pick the ship up (the screenshot mid-drag shows the list's text selected and no ship following the pointer). Not
-  yet understood: is it the list being partly off-screen, a vertical drag sliding the list instead of carrying the ship, or a fault in the
-  remake's pick-up (`js/skins/classic/ui.js`, the `List` code: the ship is picked up when the pointer leaves the list's box; the app's
-  `FleetMovementMenu ccTouchMoved:`)? The engine is fine (`HO.orderMove` sends the fleet under both rulesets). The iOS notes (`docs/ios-findings.md`,
-  "the dots at a star", "Fleets rows") don't say what a drag from a row of a list longer than the screen should do.
+- ~~**`ios` and `android` with 405 and mac405**~~ **Done 12 Dec 2026** (commit named in `STATUS.md`): the tool's, not the game's. These rulesets start with
+  **three fleets** at home (the others none). The tool always dragged one fleet's row (the first fleet found, here the colony ship), and at the
+  desktop window size that fleet's row was out of reach: the left "Ships here" list is cut off above the bottom strip, and the report message card
+  can lie over the right-hand list; a press there never reached the row. Now the tool takes a row a person can press (on screen, nothing over its
+  middle) and tests that fleet. Drag from the first two rows always worked, in the remake and, in Jake's screen recordings of the original on a Mac
+  (12 Dec 2026: three fleets at a star, "Fleets" list on the right, pull a row out to a planet), in the app. Ios and android with 405 and mac405 pass at desktop,
+  pad and phone-l in Chromium, at desktop in Firefox.
+  **Not settled, for Jake or the decompile:** the recordings show a list with a fourth row cut off, and Jake says the original **does not scroll
+  it** ("click and drag; scrolling would be a modern convenience or a patch"); `docs/ios-findings.md` reads the fleets list as a `CCInertialMenu` that
+  slides once the finger has moved 30 points, and the remake's mouse slides it (`T.mouseAsTouch`, `List` in `js/skins/classic/ui.js`). Which is
+  right is open; nothing was changed. Also: at 1920 x 1080 the remake's left "Ships here" list loses its third row behind the bottom strip (the
+  remake's own desktop layout, not the app's).
 - `amiga`/ios: once, the fleet's star lay under the message pane's "Year 2040:" line (random map); passed in Firefox. Not reproduced.
 - Firefox at the other sizes and a full Firefox matrix after the fixes (the first run above, before them).

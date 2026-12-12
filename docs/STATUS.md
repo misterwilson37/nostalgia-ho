@@ -105,10 +105,10 @@ private repo, `originals/mac-2.0-manual/`) is now 2.0.1's Help the same way (7 D
   notifications outside the tab (Cloud Functions); the skin on the shared Hall (needs `firestore.rules` changed); the iOS skin's Hall
   has no Edition list. Optional: sign-in from spacewardho.com. `docs/online.md`, `docs/roadmap.md` items 13-14.
 - **Testing in Firefox:** ~~the real-play drag checks have only been run in Chromium~~ done at desktop size 10 Dec 2026 (`docs/real-play.md`,
-  "Firefox"): the failures it found were the tool's (13 fixed, commit `8ed31cc`); Chromium's full desktop matrix is 229 of 234 ok, and the 14
-  configurations that had failed pass in Firefox. Left: **ios and android with the 405 and mac405 rulesets** (three fleets at home: the drag from the Fleets list
-  does not pick the ship up; tool half fixed 11 Dec, the rest not understood; `docs/real-play.md`), a full Firefox matrix after the fixes, Firefox at the other sizes,
-  and the fonts check in Firefox (`docs/fonts.md`, "Known issues"). Also from `docs/fonts.md`: the Mac 4.0.5, Windows 95 and Palm panels keep off-native text sizes,
+  "Firefox"): everything it found was the tool's, now fixed (the 17 shared failures, the last four ios/android ones 12 Dec 2026). Chromium's full
+  desktop matrix was 229 of 234 ok before those four, Firefox passes every configuration that had failed. Left: a full Firefox matrix after the
+  fixes, Firefox at the other sizes, and the fonts check in Firefox (`docs/fonts.md`, "Known issues"). **Open question for Jake or the decompile:** does the
+  iOS fleets list scroll (the findings say it slides, his recordings of the original show a cut-off row and he says it does not scroll)? Also from `docs/fonts.md`: the Mac 4.0.5, Windows 95 and Palm panels keep off-native text sizes,
   and Mac OS 9's smooth Charcoal has no stand-in.
 - ~~**The adapted translations not yet audited for the rule**~~ **Done** (round four, October; checked again by script 10 Dec 2026, five lines put right, four wording
   calls for Jake: `docs/proofread-2026-10.md`, "Round five"). Optional: release months from old archives (job 4).
