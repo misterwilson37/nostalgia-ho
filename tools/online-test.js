@@ -59,6 +59,8 @@ async function fresh(browser, o) {
   const page = await ctx.newPage();
   page.on('pageerror', (e) => fails.push(`page error${o.name ? ' (' + o.name + ')' : ''}: ${e.message}`));
   page.on('dialog', d => d.dismiss());
+  // the page's own word when a turn's orders don't give its game (js/skins/classic/ui.js onlineEndTurn)
+  page.on('console', (m) => { if (/\[HO online\]/.test(m.text())) console.log(`     ${o.name || 'page'}: ${m.text()}`); });
   const fb = [];
   page.on('request', (r) => { const u = r.url(); if (/vendor\/firebase\.js|googleapis|firebaseapp|:881[01]\//.test(u)) fb.push(u); });
   if (o.offline) await ctx.route(/vendor\/firebase\.js|googleapis\.com|firebaseapp\.com|127\.0\.0\.1:881[01]/, r => r.abort());
