@@ -390,7 +390,7 @@ missing, rather than claim it. Mac 1.0 (`10`) is 1.2's ruleset copied (js/rules-
 | 10 | `computerIdentity` | the engine draws each computer's sex and name with the game's random numbers | as 1.2 (as 1.2: rules-10 is 1.2's rules but for what the manuals say; no 1.0 program survives, so this is rules-10's GUESS) |
 | 10 | `evacuate` | the engine's Evacuate | unused: no Evacuate command (as 1.2) |
 | 10 | `msgText` | every message as the rules wrote it | as 1.2: rules-10 writes 1.2's wording (as 1.2: rules-10 is 1.2's rules but for what the manuals say; no 1.0 program survives, so this is rules-10's GUESS) |
-| 10 | `organized` | the engine's merge and split | gap: rules-10 drops 1.2's rules for one-type fleets (1.0's fleets mix types, MANUAL p. 29); the engine's merge and split (the least fuel, colonists summed) are a GUESS |
+| 10 | `organized` | the engine's merge and split | gap: rules-10 drops 1.2's rules for one-type fleets (1.0's fleets mix types, MANUAL p. 29); the engine's merge and split (the least fuel, colonists summed) are a GUESS. The manual's "Organizing Fleets" (p. 29) and its fuel lines ("refuel any time it goes to a planet that you have owned for at least one turn") say nothing of fuel, colonists or orders in a merge or split (read 12 Dec 2026); only 1.0's program would settle it, and there is none |
 | 10 | `pactNews` | the engine's alliance news | unused: no alliances (as 1.2) |
 | 10 | `processHandovers` | the engine's surrender handover | unused: no surrender (as 1.2) |
 | 10 | `processSurrenders` | the engine's surrender | unused: no surrender (as 1.2) |
@@ -508,7 +508,7 @@ are now the ruleset's own, from the code (`docs/original-findings.md`, section 1
   it (`original` 80, which the Palm takes; `dos` 50, which `mac20` takes; `405` 80, which `mac405` takes), and the rows are gone.
   The mac5 skin's Message History and the w95 skin's Report Messages now list the kept reports too. Not read: where 5.0.5 scrolls
   its list (the mac5 skin leaves it where it was), and whether the Amiga keeps any (the amiga skin lists the turn's only).
-  **1 left:** Mac 1.0's `organized`.
+  **1 left:** Mac 1.0's `organized`, which the manual doesn't settle (its row) and which waits for a copy of the 1.0 program.
 
 - **5.0.5**: none of the rules (Name a Star at a new rank is now its own, `FUN_1005e2b0`;
   only the rank window's words are borrowed from the iOS port, docs/open-questions.md).
