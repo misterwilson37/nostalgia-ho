@@ -369,10 +369,10 @@ missing, rather than claim it. Mac 1.0 (`10`) is 1.2's ruleset copied (js/rules-
 | original | `maxHumans` | up to 8 people (the remake's hot seat) | verified: 5.0.5's Num Humans menu offers 1 to 8 (`docs/505-windows.md`, MENU 206) |
 | 301 | `buildFailed` | a purchase that fails for metal or money ends the order and leaves nothing behind | not read: whether this version's failed purchase uses anything up (5.0.5's, the Palm's and iOS's still take a building place: js/rules-original.js buildFailed505, 9 Dec 2026) |
 | 12 | `buildFailed` | a purchase that fails for metal or money ends the order and leaves nothing behind | not read: whether this version's failed purchase uses anything up (5.0.5's, the Palm's and iOS's still take a building place: js/rules-original.js buildFailed505, 9 Dec 2026) |
-| original | `namesFile` | the version's own name lists only | gap: the names file is 1.2's to 4.0.5's (evolution.md, "Names"); whether this version keeps names between games not checked |
-| palm | `namesFile` | the version's own name lists only | gap: the names file is 1.2's to 4.0.5's (evolution.md, "Names"); whether this version keeps names between games not checked |
-| ios | `namesFile` | the version's own name lists only | gap: the names file is 1.2's to 4.0.5's (evolution.md, "Names"); whether this version keeps names between games not checked |
-| android | `namesFile` | the version's own name lists only | gap: the names file is 1.2's to 4.0.5's (evolution.md, "Names"); whether this version keeps names between games not checked |
+| original | `namesFile` | the version's own name lists only | verified (12 Dec 2026): no names file. The preferences (`FUN_100975e0`) keep a 0x2e0 settings block, the Name a Star names (+0x2e8) and the past players, men +0x2fc and women +0x310 (`FUN_10066000`, `rs.pastPlayers`); no design names: a design is named from STR# lists alone (`FUN_1007dcf0`), and 5.0.5 writes no resources |
+| palm | `namesFile` | the version's own name lists only | verified (12 Dec 2026): no names file. The preferences ('PaHo'; `FUN_00016d3e`, `FUN_000170bc`) keep resources 1 and 2 (settings), 4 (the Name a Star names, 12 bytes each), 5 and 6 (past players, men and women, 16 bytes each; `rs.pastPlayers`); no design names: a design is named from the tSTL lists alone (`FUN_0004cd18`) |
+| ios | `namesFile` | the version's own name lists only | verified (12 Dec 2026): no names file. `ho.prefs` (`FUN_10008f698`) keeps a 0x300-byte settings block, the Name a Star names and the "has cancelled" flag; no past players (`-[SimpleServer doFirstTurnSolidifications]` is empty) and no design names: a design is named from the lists alone (0x100036fa8, 5.0.5's `FUN_1007dcf0`) |
+| android | `namesFile` | the version's own name lists only | verified (12 Dec 2026): no names file (Android is iOS's code recompiled). `ho.prefs` (`FUN_10008f698`) keeps a 0x300-byte settings block, the Name a Star names and the "has cancelled" flag; no past players (`-[SimpleServer doFirstTurnSolidifications]` is empty) and no design names: a design is named from the lists alone (0x100036fa8, 5.0.5's `FUN_1007dcf0`) |
 | original | `reportHistory` | no past reports kept (the turn's only) | gap: 5.0.5 has a Message History window (MENU 136, ⌘1); the mac5 skin shows the turn's reports in it (`js/skins/mac5/screen.js`, from PPob 143), but whether 5.0.5 keeps older ones is in `LHoReportView` (0x100b91a0-0x100b9b10, 9 routines), not read (12 Dec 2026) |
 | palm | `reportHistory` | no past reports kept (the turn's only) | unused (12 Dec 2026): the Palm's Message History (tFRM 2200, `FUN_0004070c` and the rest) shows every message of the game, which the palm skin keeps itself (`G.palmHist`, `js/skins/palm/screen.js`), not through this flag |
 | dos | `reportHistory` | no past reports kept (the turn's only) | gap: 2.0's report window scrolls (evolution.md, the 2.0.1 changes); how far back not checked |
@@ -502,6 +502,10 @@ are now the ruleset's own, from the code (`docs/original-findings.md`, section 1
   first design (js/engine.js `buildShips`), so its 5.0.5 Valdez leak (0x47e, which compares the fleet's own name with "Valdez",
   `FUN_10055760`) fires for a fleet built of a tanker design named Valdez, where 5.0.5's needs a fleet the player named so.
   Open (`docs/STATUS.md`). **10 left.**
+- **12 Dec 2026, `namesFile` (4 rows):** none of the 5.0.5 family keeps a names file of 1.2's to 4.0.5's kind. Read
+  from what each writes between games: 5.0.5's preferences (`FUN_100975e0`), the Palm's (`FUN_00016d3e`), iOS's `ho.prefs`
+  (`FUN_10008f698`). They keep star names (Name a Star) and, 5.0.5 and the Palm only, past players (`rs.pastPlayers`, built);
+  none keeps design names. Nothing in the remake changes. **6 left:** `reportHistory` (5), Mac 1.0's `organized`.
 
 - **5.0.5**: none of the rules (Name a Star at a new rank is now its own, `FUN_1005e2b0`;
   only the rank window's words are borrowed from the iOS port, docs/open-questions.md).

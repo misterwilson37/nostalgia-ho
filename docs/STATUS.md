@@ -190,7 +190,7 @@ code on 7 Dec unless it says otherwise.
   (no such line in their resources; the remake sends none either). The DOS You Won / You Lost boxes' OK button
   is CONFIRMED from their dialog templates (it was LIKELY).
   Of the 143 rows first written, 66 were verified, 24 unused, 5 differed (above; rows since removed or corrected), 6 are Mac 1.0 taking 1.2's behaviour as a guess, and
-  42 are "gap": not settled by anything read yet, each saying what is missing. **12 Dec 2026:** 19 more settled from the code, then Windows 95 4.0.5's limit: **14 left**; then the 5.0.5 family's fleet words (`fleetDesc`, 4 rows; their reports now name fleets as the programs do): **10 left** (`docs/fallbacks.md`, end).
+  42 are "gap": not settled by anything read yet, each saying what is missing. **12 Dec 2026:** 19 more settled from the code, then Windows 95 4.0.5's limit: **14 left**; then the 5.0.5 family's fleet words (`fleetDesc`, 4 rows; their reports now name fleets as the programs do): **10 left**; then `namesFile` (4 rows: no names file in the 5.0.5 family, only star names and past players, already built): **6 left** (`docs/fallbacks.md`, end).
   Settling them found that 1.2 (19 people), 2.0 (20), Mac 4.0.5 (20) and 3.0.1 (20 less the computers) all let more people play than the
   remake's hot seat (8). **Raised 12 Dec 2026, at Jake's ask:** each of those versions' hot seat now takes its own count (Windows 95 4.0.5 and
   Mac 2.0.1 read for it: 20 each), the New Game window offers up to 20 seats and no more computers than the slots leave, and the French
