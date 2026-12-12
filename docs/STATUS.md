@@ -153,6 +153,10 @@ code on 7 Dec unless it says otherwise.
   (`docs/backward/README.md`, "Suggestions").
 - **The iOS patch's optional Escape fix** (`docs/ios-remake-controls/optional-fixes/3-escape-closes-build-dialog.patch`): Jake's call.
 - ~~**Cozy under the Android 4 look:** its low-contrast elements were never looked at (`docs/cozy-skin/`).~~ **Checked 9 Dec 2026:** Cozy doesn't offer Android 4 (`js/skins.js`), but `?skin=cozy&os=android4` keeps it through a game; the screenshot (1280 x 800, the first turn) reads well, Cozy's own panels over the look's; a scan of every text on a solid background found none below WCAG AA (4.5), so the leftovers package's seven no longer show. Text over pictures (the map's names) was looked at, not measured.
+- **Fixed 12 Dec 2026, the iOS and Android skins with another version's rules:** the Fleets dialog is a copy of the star box's fleet list, and its
+  copied controls (Plan route…, Split…, Stay here, Scrap, the stance menu, late arrival) did nothing; each now works its original (`wireCopy` in
+  `js/skins/ios/ui.js`; commit `14a73d4`; `docs/real-play.md`, "Bugs found"). real-play now fails, not warns, when Plan route starts nothing.
+  Its three untriaged findings (route lost at End Turn, End Turn doing nothing, a star under the Organize button) were not reproduced in 3 runs each.
 - **Browsers never compared with the real thing:** the Safari, Firefox, Netscape, System 7.5 and Windows XP looks were drawn from
   references, not side by side with the real programs (`docs/browser-looks*/`).
 - ~~**`tools/real-play.js --skin=dos --rules=dos` fails**~~ **Fixed 7 Dec 2026** (the test, not the game): End Turn opens the DOS
