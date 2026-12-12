@@ -184,7 +184,9 @@ code on 7 Dec unless it says otherwise.
   (no such line in their resources; the remake sends none either). The DOS You Won / You Lost boxes' OK button
   is CONFIRMED from their dialog templates (it was LIKELY).
   Of the 143 rows first written, 66 were verified, 24 unused, 5 differed (above; rows since removed or corrected), 6 are Mac 1.0 taking 1.2's behaviour as a guess, and
-  42 are "gap": not settled by anything read yet, each saying what is missing.
+  42 are "gap": not settled by anything read yet, each saying what is missing. **12 Dec 2026:** 19 more settled from the code, **15 left** (`docs/fallbacks.md`, end).
+  Settling them found that 1.2 (19 people), 2.0 (20), Mac 4.0.5 (20) and 3.0.1 (20 less the computers) all let more people play than the
+  remake's hot seat (8): whether to raise it is **Jake's call**.
 - **The 5.0.5 manual's dead links behind the patch** (`?patch=1`) and **every version in every language**: Jake's decisions 2 and 3
   in `docs/translations-notes/HANDOFF.md`, not built. The Turkish suffix and typo patches (decision 1) are in
   `docs/translations.md`, "Turkish suffixes".
