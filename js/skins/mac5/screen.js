@@ -1653,6 +1653,9 @@ function arcSeg(x, sh, k, C) {
   x.restore();
 }
 let FLY = false;
+// (the pauses: 5.0.5 has none between rounds, FUN_100ae9c0 only writes "Round %d", nor between shots: FUN_1007fe30's waits are WAIT(5),
+// an absolute tick long past, and after a death the battle's deadline plus the replay speed, which the burst's own 11 frames have passed)
+T.battleGaps = () => (M5ON() ? { round: 0, shot: 0 } : null);
 T.battleFlight = (x, shots, draw, then, VB) => {
   if (!M5ON() || !shots.length) return false;
   const tick = 1000 / 60 * 2 * ((VB && VB.f) || 1);

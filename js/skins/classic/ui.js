@@ -3747,6 +3747,8 @@ function openBattle(bid, live) { // (live: announced in the turn's reports, not 
 // (T.battleBg: its own background, black words; T.battleFont). The modern
 // conveniences' written account is kept.
 function openBattlePanel(b, live) {
+  // (T.battleGaps(): a skin's own pauses, ms, between rounds and between shots; the remake's 160 and 110 less 2 a shot, at least 18, else)
+  const GAPS = T.battleGaps ? T.battleGaps() : null;
   // a skin's own battle window, drawn as its version draws it (T.battleWindow: the Mac 1.2 skin's, DoOneBattle @d07d0)
   // (T.battleWindowAlways: a skin whose program's own window stays with modern conveniences on: the Mac 1.2, 2.0.1 and 3.0.1 skins)
   if (T.battleWindow && (!modern() || T.battleWindowAlways)) { T.battleWindow(b, { verBattle, shotSnd, tl, live: !!live }); return; }
@@ -3872,7 +3874,7 @@ function openBattlePanel(b, live) {
       return;
     }
     const ev = b.rounds[r][e];
-    if (!ev) { r++; e = 0; if (b.popR) pop = b.popR[r - 1]; status.textContent = tl('Round %s', r + 1); setTimeout(step, 160 * VB.f); return; }
+    if (!ev) { r++; e = 0; if (b.popR) pop = b.popR[r - 1]; status.textContent = tl('Round %s', r + 1); setTimeout(step, (GAPS ? GAPS.round : 160) * VB.f); return; }
     const evs = pileShots(b.rounds[r], e, VB);
     let t;
     const shots = evs.map((ev, j) => {
@@ -3887,7 +3889,7 @@ function openBattlePanel(b, live) {
     const rest = () => {
       if (b._stop || (b._gen || 0) !== gen0) return; // (skipped while a skin's flight was on its way)
       drawAll(shots);
-      const next = () => { if (b._stop || (b._gen || 0) !== gen0) return; e += evs.length; setTimeout(step, Math.max(18, 110 - b.rounds[r].length * 2) * VB.f); };
+      const next = () => { if (b._stop || (b._gen || 0) !== gen0) return; e += evs.length; setTimeout(step, (GAPS ? GAPS.shot : Math.max(18, 110 - b.rounds[r].length * 2)) * VB.f); };
       // (T.battleKill(ctx, target, { IMG, b, then, VB, alive }): 'wait' when the skin animates the death itself and calls then)
       if (T.battleKill && ev.k && !ev.p) { if (T.battleKill(x, t, { IMG, b, then: next, VB, live: () => !b._stop && (b._gen || 0) === gen0 }) === 'wait') return; }
       else if (VB.full && ev.k && !ev.p) x.drawImage(IMG.debris, 0, 0, 288, 138, t.x - 30, t.y - 18, 60, 36);
