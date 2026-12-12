@@ -2037,9 +2037,9 @@ function colonizeExplore505(G, p) {
       if (owner >= 0 && isAllied(G, p.id, owner)) { f.fuel = max; if (owner === p.id) f.colonists = count(f, 'colony') * 10; }
       // (the leak, 0x47e: the 1-in-250 draw is made, then the fleet's own name (+0) is compared with "Valdez", FUN_10055760; nothing in 5.0.5,
       // the Palm or iOS ever names a fleet (FUN_1007bcb0 clears it, no window sets it), so it never comes. Full Hoedown, the remake's, leaks
-      // a fleet the remake calls Valdez, after a tanker design so named, STR# 6013.13)
-      RI(G, 1, 250);
-      if (E.hoedown(G) && f.name === 'Valdez') rep(G, p, 0x47e, [s.name], { icon: 'm9038', star: s.id });
+      // a fleet with a Tanker type named Valdez, STR# 6013.13; the patch, 'valdez', tests that too, as 4.0.5 did, FUN_00437ddd, at 5.0.5's odds)
+      const leak = RI(G, 1, 250) === 1, valdez = ds.some(d => d.type === 'tanker' && String(d.name).toLowerCase() === 'valdez');
+      if (valdez && (E.hoedown(G) || (leak && E.fixed(G, 'valdez')))) rep(G, p, 0x47e, [s.name], { icon: 'm9038', star: s.id });
       if (!f.sat && f.fuel < max) {
         const cost = count(f) + 24 * count(f, 'dread'), had = pool[f.star] || 0;
         while (f.fuel < max && cost <= (pool[f.star] || 0)) { f.fuel = Math.min(max, f.fuel + 1); pool[f.star] -= cost; }
@@ -3016,6 +3016,8 @@ E.registerRules('original', {
       text: 'In the iOS and Android look the Fleets box beside a star is sized from the height of its list, but the list’s pictures and names are taller than that, so the last fleet shown was cut off at the bottom (“1 Col (2/2)” and its Fuel line) and had to be scrolled to be read. The patch sizes the box to the whole list, up to the app’s largest size, and only then does it scroll.' },
     { id: 'planetUnits', title: 'Satellite rings, fleet dots and round buttons sit by the planet (iOS and Android look)',
       text: 'In the iOS and Android look the rings of the satellites, the dots of the fleets and the round buttons are laid out in the app’s units, which suit a planet drawn 40 points across at the planets’ scale (about 120 pixels), but this page draws the planet at most 52 pixels across, so the rings were three and a half times as wide as the planet and the dots and buttons floated a hand’s width away from it. The patch lays them out in the planet’s own size.' },
+    { id: 'valdez', title: 'The Valdez can spring a leak again',
+      text: 'One time in 250, a fleet that refuels at a star was meant to spring a leak if it was the Valdez, but the game looked at the fleet’s own name, and nothing in the game ever names a fleet, so the joke never came. The patch looks at its ships instead, as 4.0.5 did: a fleet with a Tanker type named Valdez (one of the game’s own Tanker names) can spring the leak. It costs nothing.' },
     { id: 'colonistFloor', title: 'A Colony Ship lost in battle can’t leave fewer than no colonists',
       text: 'After a battle the game took 10 colonists from a fleet for each Colony Ship it lost, without looking at how many were aboard. A fleet that had just landed its colonists, or had fewer than 10 a ship, was left with a count below 0, which the game reads as about 65,000, so at the next star it founded a colony of some 65 million people. The patch stops the count at 0, as the iPhone and iPad version does.' },
     { id: 'hudOverNames', title: 'The iOS and Android look’s panels hide the star names under them',

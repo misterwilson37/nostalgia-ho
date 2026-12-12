@@ -52,7 +52,7 @@ their entries are below so the list is complete, but their rulesets list no fixe
 | Mac 3.0.1 | 6 | 6 | 3 |
 | 4.0.5 | 11 fixed (+ 3 the remake already plays fixed, + 3 with nothing in the remake to fix) | 4 | 6 |
 | Mac 4.0.5 | 7 fixed (+ 3 the remake already plays fixed, + 1 with nothing in the remake to fix) | 4 | 6 |
-| 5.0.5 | 9 | 7 | 6 |
+| 5.0.5 | 10 | 7 | 6 |
 | Palm | 2 (+ 5.0.5's 2) | 5 (+ 5.0.5's) | 2 (+ 5.0.5's) |
 | Android 1.2.8 | 1 (+ iOS 1.2.9's) | iOS 1.2.9's | iOS 1.2.9's |
 
@@ -647,6 +647,13 @@ running out). **Obvious, with nothing in the remake to fix**: the cheating mark
    `tools/extract/outfits.py` from the red, the orange-with-bandana, the moustached green and the pigtailed olive outfits, the
    rest of each picture untouched; in every skin with 16 outfits: the classic and Cozy sets, 5.0.5's strip, iOS's pictures).
    The 1990s skins have twenty of their own. In `js/rules-original.js`; iOS and Android take it with 5.0.5's list.
+10. **`valdez`: the Valdez never leaks (12 Dec 2026, at Jake's ask).** The refuelling (`FUN_10077aa0`) draws 1 in 250 and
+   then compares the fleet's own name (+0) with "Valdez" (`FUN_10055760`), but nothing in 5.0.5 names a fleet (`FUN_1007bcb0`
+   clears it; no window sets it), so the joke never comes (`docs/status-505.md` item 15); 4.0.5 tested a Tanker design named
+   Valdez (`FUN_00437ddd`), and "Valdez" is one of 5.0.5's own Tanker names (STR# 6013.13). *Fix:* a fleet with a Tanker type
+   named Valdez (any letter case) leaks at 5.0.5's odds; it costs nothing (`colonizeExplore505` in `js/rules-original.js`).
+   iOS (`FUN_10002dca8`, the same test), Android and the Palm take it with 5.0.5's list. Checked over 40 games a version:
+   7 leaks (5.0.5) and 14 (iOS) in about 2,350 refuels, none unpatched.
 
 ### Quirk or design (left as released)
 
@@ -711,7 +718,8 @@ The Palm program's own version is 1.0.4, so its patch is 1.0.4.1 (`rs.patchVersi
 - **5.0.5's two, where the Palm code is the same:** `globalWarming` (DeductInterest
   `FUN_00050ed4`, the same test) and `scrapRange` (the computers are 5.0.5's code,
   `js/ai-original.js`). And (9 Dec 2026) `colonistFloor`: `FUN_00022f0c` takes the lost
-  Colony Ships' colonists with `sub.w` at 0x00023032, no floor, as 5.0.5.
+  Colony Ships' colonists with `sub.w` at 0x00023032, no floor, as 5.0.5. And (12 Dec 2026) `valdez`: `FUN_00055844`
+  draws 1 in 250 and compares the fleet's record with the name (`FUN_0002a4b4`), as 5.0.5.
 - **`palmPictures`: missing ship pictures.** A ship is drawn from an engine
   (6200 + (R + V − 8) ÷ 5, up to 5), a hull and a nose (6100 + (W − 1) ÷ 5, up to 5), but
   6205 and 6105 aren't in the program, so the fastest engines and strongest noses aren't
@@ -768,6 +776,7 @@ apply to it, at the iOS addresses in `docs/coverage-ios.md`.
 - **5.0.5's two, where the iOS code is the same:** `globalWarming` (the interest,
   `0x10003cb84`, inlined in the turn `0x10002dca8` with the same test) and `scrapRange`
   (the computers' step 7, `0x10002557c` = `FUN_100870a0`, paired with no difference).
+  And `valdez` (the same test of the fleet's own name, `0x10002dca8`).
   Not 5.0.5's `colonistFloor`: iOS already stops the colonists at 0 after a battle
   (0x100023158), so its rules have the floor unpatched.
 - **`iosCharacters`: the Mac's characters read as Latin-1.** The string lists were

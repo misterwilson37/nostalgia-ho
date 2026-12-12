@@ -115,8 +115,8 @@ The rules are done (`coverage-505.md`), the display audit is finished (`node too
 15. ~~**The Valdez leak and the fleet's own name (found 12 Dec 2026, open).**~~ **Done 12 Dec 2026:** nothing in 5.0.5 writes a fleet's name
    (no window names a fleet; the only writes to +0 are FUN_1007bcb0's clearing and whole-record copies), and iOS tests the same field
    (`FUN_10002dca8`), so the leak never comes: the remake makes the draw and no leak (`colonizeExplore505`), but Full Hoedown, the
-   remake's, still leaks a fleet named after a Valdez tanker design. Whether the patch should bring the joke back as 4.0.5 has it (a
-   tanker design named Valdez) is Jake's call. What was found: 5.0.5's refuelling (`FUN_10077aa0`) springs the leak
+   remake's, still leaks a fleet named after a Valdez tanker design. At Jake's ask the patch brings the joke back as 4.0.5 has it (a
+   Tanker type named Valdez; `valdez`, `docs/fixes.md` 5.0.5 item 10). What was found: 5.0.5's refuelling (`FUN_10077aa0`) springs the leak
    (0x47e) when a 1-in-250 draw comes up and the fleet's own name (fleet +0) is "Valdez" (`FUN_10055760`, any letter case). A new fleet
    has no name (`FUN_1007bcb0` clears it); only the player can give one. The remake names every new fleet after its first design
    (`js/engine.js` `buildShips`, `f.name = d.name`), so a fleet built of a tanker design named Valdez (STR# 6013.13) leaks where
