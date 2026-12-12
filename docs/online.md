@@ -455,6 +455,8 @@ node tools/online-sim.js                       # "online sim ok" (no emulators n
 node tools/decency-test.js                     # "decency ok"
 ```
 
+Last run 12 Dec 2026: "online ok: 133 checks" (Google sign-in skipped in the cloud sandbox), "rules ok: 141 cases", "online sim ok: 3488 checks"; one intermittent 4.0.5 failure is open (`docs/STATUS.md`). In a cloud session start the emulators and the server in the same background job as the test: a background job is stopped after its time limit, and the test then fails partway.
+
 The emulators' ports are in `firebase.json` (Auth 8811, Firestore 8810). The page uses
 the emulators when served from localhost with `?emulator=1` (their usual ports, 9099 and
 8080) or `?emulator=<auth port>,<firestore port>`, e.g.

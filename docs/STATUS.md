@@ -106,8 +106,12 @@ private repo, `originals/mac-2.0-manual/`) is now 2.0.1's Help the same way (7 D
   has no Edition list. Optional: sign-in from spacewardho.com. `docs/online.md`, `docs/roadmap.md` items 13-14.
 - **Testing in Firefox:** ~~the real-play drag checks have only been run in Chromium~~ done at desktop size 10 Dec 2026 (`docs/real-play.md`,
   "Firefox"): everything it found was the tool's, now fixed (the 17 shared failures, the last four ios/android ones 12 Dec 2026). Chromium's full
-  desktop matrix was 229 of 234 ok before those four, Firefox passes every configuration that had failed. Left: a full Firefox matrix after the
-  fixes, Firefox at the other sizes, and the fonts check in Firefox (`docs/fonts.md`, "Known issues"). **Open:** the iOS and Android fleets list scrolls with the wheel and a touchpad all the time (`.ios-fdl { overflow-y: auto }`); Jake
+  desktop matrix was 229 of 234 ok before those four, Firefox passes every configuration that had failed. ~~Left: a full Firefox matrix after the
+  fixes, Firefox at the other sizes, and the fonts check in Firefox~~ **all done 12 Dec 2026** (`docs/real-play.md`, "Firefox"; commit `a9185fd`): desktop, every
+  skin with every ruleset, 234 of 234 ok; phone-p, phone-l, pad and 4k (`--quick`) 181 of 208 ok, and every failure was the emulation's or the random map's, none
+  the game's in Firefox (24 pages wider than an upright phone, which Playwright's Firefox can't zoom out as a phone does: now a warning there; the Android skin
+  taking the tablet layout because Firefox reports the desktop monitor as the screen; two stars under a fixed box, one of them failing in Chromium too).
+  Fonts: `tools/font-firefox.js`, every one of the 47 faces loads in Firefox and measures as in Chromium (`docs/fonts.md`). **Open:** the iOS and Android fleets list scrolls with the wheel and a touchpad all the time (`.ios-fdl { overflow-y: auto }`); Jake
   (12 Dec 2026): the original only slides it by click and drag, so wheel and touchpad scrolling belong under the modern conveniences (`docs/real-play.md`, "Firefox"). Also from `docs/fonts.md`: the Mac 4.0.5, Windows 95 and Palm panels keep off-native text sizes,
   and Mac OS 9's smooth Charcoal has no stand-in.
 - ~~**The adapted translations not yet audited for the rule**~~ **Done** (round four, October; checked again by script 10 Dec 2026, five lines put right, four wording
@@ -156,7 +160,17 @@ code on 7 Dec unless it says otherwise.
   program's "play alone, or wait" box, whose default button is Wait, and the test answered with the default; it now presses
   Continue, as in the Windows 3.1 look. List All Fleets' long rows ("… leaving Remulak for Antares to arrive in 2020.") are cut at
   the box: how the program shows them is not settled (`docs/missing-screenshots.md`, "DOS 2.0").
-- **`tools/online-test.js`**: first run against the Firebase emulators, 9 Dec 2026. `tools/firebase/rules-test.mjs`: "rules ok: 141 cases". online-test: 23 checks pass (sections 1–6: no Firebase fetched while offline, offline play, guest sign-in, upload, upgrade, a second browser, Continue, Delete). Section 7 (line 242: `continueGame`, `endTurn`, `settle`) stalls: `settle` only clicks `#msg` cards, and a game window covers them, first the "You can cancel one research program" choice (a 4.0.5 player has just been eliminated). Teaching `settle` to press that window's OK got past it, but another covering window then stalled it; that change was not kept. Left: make `settle` answer every game window, then run section 7 onward. Not a game bug as far as seen.
+- **`tools/online-test.js`**: first run against the Firebase emulators, 9 Dec 2026 (it stalled at section 7). **Runs through, 12 Dec 2026** (commits `cf01bc2`, `9f895ba`):
+  **"online ok: 133 checks"**, every section, with Google sign-in skipped (apis.google.com is not reachable from the cloud sandbox; the window's words for that are checked);
+  `rules-test.mjs` "rules ok: 141 cases", `online-sim.js` "online sim ok: 3488 checks". The test's fixes: `settle` answers any game window over the reports (You lost,
+  4.0.5's Radical Research); the title's words as the interface now has them ("Nouveau Jeu", iOS's "Yeni Oyn"); where the Game menu has no "Auto-play this turn"
+  (4.0.5: `rs.autoPlayOwn`, Jake 5 Dec) the same command through `HOAPI.playOneTurn`. **A fix to the game** (found by the 5.0.5 online game's self check):
+  a battle window's marks on its battle (`b._stop`, `b._gen`) went into the shared online state, so a page that had watched a battle differed from one that
+  hadn't; `shared()` in `js/online.js` now leaves them out. **Open:** online play failed once in six runs (one full run; the five others, two full and three
+  of section 14 alone, passed): in the 4.0.5 game, turns 1 and 3 replayed by the host gave a different digest from the one stored, and Player 2's orders at
+  turn 4 didn't give their own page's savings. All three were turns the computer played for Player 2 (`HOAPI.playOneTurn`), a path no 4.0.5 page reaches in play
+  (no Auto-play this turn; a resigned player is played inside the turn). Not reproduced since; the test now prints the page's own "[HO online]" warning, which
+  names the first difference, for next time.
 - **`node tools/fallbacks.js` passes (7 Dec):** every engine default each ruleset relies on has its row in `docs/fallbacks.md`
   ("Version flags and Mac 1.0, written 7 Dec 2026"); the pre-commit hook runs it when a ruleset or the engine changes.
   Writing the rows found three differences from the originals, **all three fixed 7 Dec 2026** (at Jake's ask):

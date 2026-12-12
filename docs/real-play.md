@@ -1,6 +1,6 @@
 # Real play (`tools/real-play.js`)
 
-DRAFT after round 1; the full desktop matrix and a first Firefox run are done (10 Dec 2026, below); the other sizes in Firefox and a systematic look at the contact sheets are not.
+DRAFT after round 1; the full desktop matrix in Chromium and in Firefox and the other sizes in Firefox are done (10 and 12 Dec 2026, below); a systematic look at the contact sheets is not.
 
 ## What it covers
 
@@ -53,7 +53,7 @@ six runs at once): every bar a person can reach drags and follows the finger. Th
 held** and warns when it is not where the finger is ("its fill showed 2%: another bar's value?"); run on the code before 28 Nov's fix it reports
 the Savings/Tech bug. iOS and Android at phone-p show their "turn the phone" notice (by design, no bars).
 
-Not yet done: a systematic look at the contact sheets; Firefox at phone-p, phone-l, pad and 4k.
+Not yet done: a systematic look at the contact sheets. (Firefox at phone-p, phone-l, pad and 4k: done 12 Dec 2026, "Firefox" below.)
 
 ## Firefox (10 Dec 2026, commits `7f34fa0`, `bdbd2f8`)
 
@@ -95,4 +95,21 @@ After the fixes: Chromium, full desktop matrix: **229 of 234 ok**; Firefox, the 
   (`G.opts.modern`, `MODERN_TEXT` in all five languages); the drag slide stays as it is. Also: at 1920 x 1080 the remake's left "Ships here" list loses
   its third row behind the bottom strip (the remake's own desktop layout, not the app's).
 - `amiga`/ios: once, the fleet's star lay under the message pane's "Year 2040:" line (random map); passed in Firefox. Not reproduced.
-- Firefox at the other sizes and a full Firefox matrix after the fixes (the first run above, before them).
+- ~~Firefox at the other sizes and a full Firefox matrix after the fixes~~ **done 12 Dec 2026** (commit `a9185fd`):
+  - **Desktop, every skin with every ruleset: 234 of 234 ok** in Firefox.
+  - **The other sizes**, `--quick` (every skin with its own ruleset, 'original' and one other; 52 runs a size, classic and mac5 having 'original' as their own): phone-p and phone-l
+    79 of 104 ok, pad and 4k 102 of 104 ok, none hung. Every failure was looked at; none is the game's in Firefox:
+    - **24 at phone-p** (mac10, mac2, mac2c, mac3, mac3c, mac4, mac4c, w95, each with three rulesets) failed only on "page scrolls horizontally". These
+      skins' pages are wider than an upright phone (measured at 390 x 844: mac10 396, mac4 401, w95 405, the same in both browsers); a phone's browser,
+      and Chromium emulating one (`isMobile`), zooms such a page out to fit, but Playwright's Firefox has no phone viewport. In Firefox at a touch size
+      the tool now warns instead of failing, saying why; in Chromium it still fails. mac4/405/phone-p rerun: ok, with the warning.
+    - **android/android/phone-l**: a colony bar covered by the players list. Firefox gives the page a touch pointer but reports the desktop monitor as
+      `window.screen`, and the Android skin, asking the app's own question (`HODEVICE` in `js/skins/android/ui.js`: a touch screen 5.9 inches across or
+      more is a tablet), takes the tablet layout in a window 390 high; Chromium's emulation reports the phone's screen and gets the phone layout (rerun:
+      fails in Firefox, ok in Chromium). A real phone reports its own screen. **Edge case, not changed:** a touchscreen laptop with a window that short
+      would get the same squeezed tablet layout.
+    - **mac3c/claude/4k, android/claude/4k**: the player's star under an image or canvas (random map). Rerun: mac3c ok in both browsers; android ok in
+      Firefox and failed in Chromium (its star under the iPad layout's top-right graphs box), so not Firefox's. A person would scroll the map; the tool
+      doesn't.
+  - Fonts in Firefox: `tools/font-firefox.js`, `docs/fonts.md`.
+- Open (tool): the star under a fixed box (the graphs box, a picture) at large sizes; the tool could pan the map as a person would.
