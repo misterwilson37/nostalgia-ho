@@ -401,6 +401,10 @@ function buildScreen(doc) {
     pbEl.append(b);
   }
   fdEl = UIEl('div', 'ios-fd', { hidden: '', role: 'dialog', 'aria-label': 'Fleets' }, UIEl('div', 'ios-fdbg'), UIEl('div', 'ios-fdt', null, 'Fleets'), fdList = UIEl('div', 'ios-fdl'));
+  // The app's Fleets list (FleetMovementMenu, a CCInertialMenu) slides only by a finger, or the mouse taken as one, after 30 points (the page's List); the
+  // app had no wheel. Jake, 12 Dec 2026, from his recordings of the original on a Mac: a click and drag slides it, the wheel and a touchpad don't. So the
+  // wheel (a touchpad's two-finger scroll is the wheel too) scrolls it only with the modern conveniences (MODERN_TEXT)
+  fdList.addEventListener('wheel', (e) => { const a = A(); if (!(a && a.modern && a.modern())) e.preventDefault(); }, { passive: false });
   const fdx = UIEl('button', 'ios-fdx', { type: 'button', 'aria-label': 'Close' }, pic('button-x'));
   fdx.addEventListener('click', (e) => { e.stopPropagation(); setFleets(false); });
   fdEl.append(fdx);
