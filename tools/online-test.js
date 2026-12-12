@@ -113,10 +113,30 @@ async function endTurn(page) {
   await page.click('#msg .clock');
   await sleep(500);
 }
+// click through the reports to the end of the turn, answering every game
+// window that comes up on the way (a choice such as 4.0.5's "You can cancel
+// one research program", a battle, You Lost) with its default button, else
+// its last one, as a person wanting to get on would; the cloud offers
+// (.offer) are left for the checks to answer
 async function settle(page) {
-  for (let i = 0; i < 60; i++) {
+  for (let i = 0; i < 120; i++) {
+    if (await page.$('.offer')) return;
+    const top = await page.evaluate(() => {
+      const s = [...document.querySelectorAll('.scrim')].pop(); if (!s) return null;
+      const w = s.querySelector('.win') || s, bs = [...w.querySelectorAll('button')].filter(b => !b.disabled && b.offsetParent);
+      const b = bs.find(b => b.classList.contains('default') || b.autofocus) || bs.find(b => /^(OK|Continue|Done|Close)$/i.test(b.textContent.trim())) || bs.pop();
+      if (b) b.setAttribute('data-settle', '1');
+      return { label: w.getAttribute('aria-label') || '', button: b ? b.textContent.trim() : null };
+    });
+    if (top) {
+      if (process.env.OT_DEBUG) console.log('  settle: window', JSON.stringify(top));
+      // (a window can still be sliding in, or be drawn again: a short try, then look again)
+      if (top.button !== null) { await page.click('[data-settle="1"]', { timeout: 2000 }).catch(() => null); await page.evaluate(() => { const b = document.querySelector('[data-settle]'); if (b) b.removeAttribute('data-settle'); }); }
+      else await page.keyboard.press('Escape');
+      await sleep(150); continue;
+    }
     if (await page.$('#msg .clock') || await page.$('#msg .card.end')) return;
-    const c = await page.$('#msg .card:not(.end)'); if (c) await c.click(); else await sleep(100);
+    const c = await page.$('#msg .card:not(.end)'); if (c) await c.click({ timeout: 2000 }).catch(() => null); else await sleep(100);
   }
 }
 const uidOf = (page) => page.evaluate(() => HOCLOUD.user && HOCLOUD.user.uid);
@@ -400,7 +420,8 @@ async function signInEmail(page, email, pw, create) {
   // (users/{uid}/prefs/main), brought to another browser at sign-in, the most
   // recent choice winning, and taken away by Delete my account and data
   if (!only || only === 'prefs') {
-    const NEW = { en: 'New game', fr: 'Nouvelle partie', de: 'Neues Spiel', tr: 'Yeni oyun' };
+    // the title's New game in the originals' own words (js/ui-text.js; "Yeni Oyn" is iOS's own typo, the patch's "Yeni oyun" is not on here)
+    const NEW = { en: 'New game', fr: 'Nouveau Jeu', de: 'Neues Spiel', tr: 'Yeni Oyn' };
     const shows = (x, l) => waitFor(() => x.page.evaluate((t) => document.querySelector('#tnew').textContent === t && HOUI.lang === document.querySelector('#tlang').value, NEW[l]), 15000);
     const prefDoc = (uid) => fsGet(`users/${uid}/prefs/main`).then(d => (d.fields ? d.fields : null));
     const P = await fresh(browser, { name: 'P' });
@@ -491,6 +512,14 @@ async function buildOne(page) {
   await page.keyboard.press('Escape'); await sleep(60);
   return ok;
 }
+// whether a menu shows an item (the menu opened and closed again)
+async function hasItem(page, top, item) {
+  await page.click(`#menubar .mbtn:text-is("${top}")`);
+  const it = await page.$(`.dropdown.open [role=menuitem]:text-is("${item}")`);
+  await page.keyboard.press('Escape'); await sleep(60);
+  if (await page.$('.dropdown.open')) await page.click(`#menubar .mbtn:text-is("${top}")`);
+  return !!it;
+}
 async function gameMenu(page, item) {
   await page.click('#menubar .mbtn:text-is("Game")'); await page.click(`.dropdown.open [role=menuitem]:text-is("${item}")`);
 }
@@ -506,7 +535,11 @@ async function playTurnIn(page, t, byHand) {
     await buildOne(page);
   }
   if (byHand && t % 2) await page.click('#msg .clock', { timeout: 10000 }).catch(async (e) => { if (SHOTS) await page.screenshot({ path: SHOTS + '/clock-' + t + '.png' }); throw e; });
-  else await gameMenu(page, 'Auto-play this turn');
+  else if (await hasItem(page, 'Game', 'Auto-play this turn')) await gameMenu(page, 'Auto-play this turn');
+  // (only the versions whose original had it show Auto-play this turn: rs.autoPlayOwn, Jake 5 Dec 2026. 4.0.5 had none, so the same
+  // command is called through the page's API: the computers' code moves this player's fleets as recorded orders and ends the turn, so the
+  // game has battles for the check, as it did before the item was hidden)
+  else await page.evaluate(() => HOAPI.playOneTurn());
   await waitFor(() => page.$('#msg .card.waiting, #msg .card.end'), 10000);
   return 'sent';
 }
