@@ -207,6 +207,11 @@ function colOrder(G, p) {
 // caller passes 7 as the 9th argument), shorter than 3 times the straight
 // line; the shortest wins, then the one with fewer stops. Legs are measured
 // in a byte matrix. Returns the stops, or null.
+// CONFIRMED (iOS 0x100036674 @0x1000368c4 and @0x100036a90; Android
+// DeterminePath 0x203c10 @0x203eec and @0x204164): iOS and Android also take
+// a star within the fuel left of the start, wherever it lies
+// (d(from) <= fuel, or the test above); 5.0.5 has only the test above
+// (FUN_1007d260 @1007d630, @1007d798). rs.routeNearStart (js/rules-ios.js).
 function determinePath(C, from, to, fuel, R, tanker) {
   const { G, p } = C;
   if (from == null || to == null || from < 0 || to < 0) return null;
@@ -217,8 +222,9 @@ function determinePath(C, from, to, fuel, R, tanker) {
   if (direct <= fuel) return [to];
   const hops = Math.min(7, R === 0 ? 1 : Math.min(7, trunc(clamp(R * 7, 42, 120) / R)));
   const nodes = [from], last = [0];
+  const nearStart = !!E.rules(G).routeNearStart;
   const add = (v) => {
-    if (v === from || v === to || !(d(v, from) + d(v, to) < direct + 6)) return;
+    if (v === from || v === to || !((nearStart && d(v, from) <= fuel) || d(v, from) + d(v, to) < direct + 6)) return;
     const l = d(v, to);
     nodes.push(v); last.push(R < l ? 0 : l);
   };

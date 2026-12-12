@@ -6,7 +6,8 @@
 // rule core is Delta Tao's 5.0 source built for arm64: the same classes, the
 // same routines in the same order as 5.0.5's PowerPC build, and the computer
 // players' 21 steps and their helpers with no difference in any formula,
-// constant or random range (docs/ios-findings.md pairs them; docs/coverage-ios.md
+// constant or random range but one in the route finder (routeNearStart,
+// below) (docs/ios-findings.md pairs them; docs/coverage-ios.md
 // accounts for the program). Unlike the Palm port it keeps 5.0.5's 220 stars and
 // 16 player slots. So this ruleset is js/rules-original.js, the 5.0.5 rules,
 // with all of their 5.0.5 hooks (as js/rules-palm.js takes them), and its
@@ -290,6 +291,7 @@ const rs = Object.assign(base, {
   version: '1.2.9', platform: 'iPhone and iPad', year: 2017,
   ai: 'original',           // the computers: 5.0.5's (0x1000239e0 = FUN_10081cc0, every step paired)
   turn505: true,            // the 5.0.5 turn (0x10002dca8 = FUN_10072a10)
+  routeNearStart: true,     // DeterminePath (0x100036674) also takes a star within the fuel left of the start (js/ai-original.js determinePath)
   colonists16: false,       // a battle stops the colonists at 0 (0x100023158; docs/status-505.md item 13)
   fixOptions, evacuateToggle, msgText, autoPlaySettings, gameCenter,
   // CONFIRMED (-[IncomeLayer init] 0x100008e00 puts the Income label at y 4, Savings one line up and Metal two lines up, cocos2d's y running

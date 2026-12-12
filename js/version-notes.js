@@ -557,6 +557,7 @@ root.HOVERSIONS = {
       'No Alliances or Luck in Battles check boxes: both are always on, and so are novas.',
       'From 1 to 8 computers, with no “Any (1-8)”, and the IQ in steps of 10.',
       'Nothing is locked by rank.',
+      'The routes the game plans for fleets (the computers’, and yours when you drag a fleet) may also stop at a star within the fleet’s fuel of where it starts, even far from the straight line, so it finds some routes 5.0.5 doesn’t.',
       'One person a game, and no Surrender or Send Message commands (the computers still send theirs).',
       'Evacuate asks for every colony (“Do you really want to evacuate …?”); Kansas and Hope stay one time in three, the whole name in any case.',
       'Build Ships has an Allow Debt switch: off, you can’t buy past your Ship Savings.',

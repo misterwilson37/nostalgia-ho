@@ -254,7 +254,7 @@ Read line by line against iOS on 9 Dec 2026, no difference in play: every routin
 | `0x203a50` | 72 | `GetNumShipClassesInFleet()` | — (not on iOS: inlined or dead-stripped) |  |
 | `0x203a98` | 80 | `GetFleetPrimaryShipType()` | `0x100036628` | 76 |
 | `0x203ae8` | 296 | `JoinFleets()` | — (not on iOS: inlined or dead-stripped) |  |
-| `0x203c10` | 3124 | `DeterminePath()` | `0x100036674` | 2356 |
+| `0x203c10` | 3124 | `DeterminePath()` (12 Dec 2026: takes a star within the fuel left of the start, as iOS, @0x203eec, @0x204164; not 5.0.5) | `0x100036674` | 2356 |
 | `0x204844` | 484 | `GiveTypeCoolName()` | `0x100036fa8` | 380 |
 | `0x204a28` | 1980 | `CalcShipCosts()` | `0x100037124` | 904 |
 | `0x2051e4` | 416 | `CalcShipPower()` | `0x1000374ac` | 260 |

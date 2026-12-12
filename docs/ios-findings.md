@@ -51,7 +51,15 @@ interface around it. Read beside its 5.0.5 twins:
   battles, Armageddon, novas, pass 2a in a random order of players, pass 2b, the winner;
 - **the computer players** are 5.0.5's: `0x1000239e0` calls the same 21 steps in the
   same order as `FUN_10081cc0`, and all 21 and their helpers were read beside their
-  twins with no difference in any formula, constant or random range;
+  twins with no difference in any formula, constant or random range, but one in the
+  route finder they share with the map (12 Dec 2026, below);
+- **routes** (DeterminePath, `0x100036674`, 5.0.5 `FUN_1007d260`; CONFIRMED line by line,
+  12 Dec 2026): iOS also takes as a stop any star within the fuel left of the start
+  (@0x1000368c4 for a fleet with a Tanker, @0x100036a90 otherwise), where 5.0.5 takes only
+  stars with d(start) + d(end) < the straight line + 6. So iOS finds routes 5.0.5 doesn't,
+  for the computers and for a fleet dragged on the map. Android the same (`DeterminePath`
+  0x203c10 @0x203eec, @0x204164). The remake: `rs.routeNearStart` (js/rules-ios.js), read
+  by js/ai-original.js `determinePath`;
 - **the set-up** (galaxy shapes and star count 19-220, starting table, technology,
   shares, the Abundant start, the creator's preference shares and their defaults),
   ship costs, buying, the battle table, interest, mining, the difficulty rating,
