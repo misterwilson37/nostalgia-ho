@@ -1211,7 +1211,6 @@ function buildWindow(sid) {
     // the picture and the name
     shipView.innerHTML = ''; if (a.shipImgEl) { const im = a.shipImgEl(sp, 48); im.classList.add('m5ship'); shipView.append(im); }
     if (document.activeElement !== name) name.value = d ? d.name : st.name || '';
-    name.disabled = !!d;
     typeSel.value = sp.type;
     sliders.forEach(({ k, l, mn, mx: mxl, r }) => {
       const L = H().designLimits(g, p, sp.type), lo = H().designMin(g, k, sp.type), hi = Math.max(lo, L[k] || lo);
@@ -1231,7 +1230,15 @@ function buildWindow(sid) {
   };
   sliders.forEach(({ k, r }) => r.addEventListener('input', () => { st.spec = Object.assign({}, st.spec, { [k]: +r.value }); figures(); }));
   typeSel.addEventListener('change', () => { st.spec = maxSpec(typeSel.value); st.name = ''; figures(); });
-  name.addEventListener('input', () => { st.name = name.value.trim(); });
+  // (the name typed, FUN_100997e0, message 6009 of 'NAME': cut to 15; with its control characters dropped and the spaces and tabs at its
+  // ends trimmed (FUN_10055870, FUN_100559b0, FUN_10055ac0) it must not be empty and must differ from the name it would replace; then the
+  // field's own words become the name of the chosen ship type, an existing one too (renamed at once), or of the new one)
+  name.addEventListener('input', () => {
+    const raw = name.value.slice(0, 15), clean = raw.replace(/[\x00-\x1f]/g, '').replace(/^[ \t]+|[ \t]+$/g, '');
+    const d = live().find(x => same(x, st.spec));
+    if (!clean || clean === (d ? d.name : st.name)) return;
+    if (d) { d.name = raw; st.name = raw; a.save(); figures(); } else st.name = raw;
+  });
   n2.addEventListener('input', () => { st.n = Math.max(0, Math.min(maxNow, parseInt(n2.value, 10) || 0)); figures(); });
   nsl.addEventListener('input', () => { st.n = +nsl.value; figures(); });
   debt.addEventListener('change', () => { st.debt = debt.checked; figures(); });
@@ -1377,7 +1384,8 @@ function groupWindow(sid) {
   const W = { order: here().map(f => 'f' + f.id).concat(['e0']), sel: null, ne: 1 };
   const fleetOf = (key) => key && key[0] === 'f' ? g.fleets.find(f => f.id === +key.slice(1) && H().fleetCount(f) > 0) : null;
   const piles = (f) => Object.keys(f.ships || {}).filter(k => f.ships[k] > 0).map(Number);
-  const line = (f) => { const ds = piles(f); if (!ds.length) return TL('Empty Fleet'); const d0 = H().getDesign(g, f.owner, ds[0]), n0 = f.ships[ds[0]], T0 = H().TYPES[d0.type];
+  // (a fleet's row: its words as FUN_100a8170 writes them, FUN_1007c080 with the report flag, rs.fleetWords; a ruleset without them, the remake's)
+  const line = (f) => { const fw = H().fleetWordsText(g, f); if (fw != null) return fw === 'Empty Fleet' ? TL(fw) : fw; const ds = piles(f); if (!ds.length) return TL('Empty Fleet'); const d0 = H().getDesign(g, f.owner, ds[0]), n0 = f.ships[ds[0]], T0 = H().TYPES[d0.type];
     const rest = H().fleetCount(f) - n0; return `${n0} ${d0.name} (${d0.W}/${d0.S}) ${TL(n0 === 1 ? T0.name : T0.plural)}` + (rest ? ' +' + rest : ''); };
   const stance = (f, did) => (f.dstance && f.dstance[did] != null ? f.dstance[did] : (f.delayed ? 1 : 0) | (f.stance === 'defensive' ? 2 : f.stance === 'offensive' ? 4 : 0));
   const body = elx('div', 'm5build m5group'); body.style.width = U(587); body.style.height = U(399);
@@ -1398,12 +1406,17 @@ function groupWindow(sid) {
   const split = btn('Split', 239, 80), group = btn('Group All', 332, 80), done = btn('Done', 498, 69, true);
   body.prepend(list); listFrame(list, 8, 8, 210, 383);
   const nm = (id) => (id != null && g.stars[id] ? g.stars[id].name : '');
-  const turnsTo = (f, to) => { const d = H().starDist(g, f.star, to), v = Math.max(1, H().fleetSpeed(g, f)); return Math.ceil(d / v); };
+  // (Arriving In: the year plus 10 a turn, the turns FUN_1007c3a0 stores with the order: +0x92 ceil(the first leg / the speed), +0x94 the
+  // sum of each leg's ceil(leg / speed) to the final destination; FUN_100aab90 fills 'Fatm' and 'Ffsa' from them)
+  const turnsTo = (f, to) => { const v = Math.max(1, H().fleetSpeed(g, f)), legs = [f.dest].concat(f.path || []); let at = f.star, n = 0;
+    for (const s of legs) { n += Math.ceil(H().starDist(g, at, s) / v); at = s; if (s === to) break; } return n; };
   const show = () => {
     const sf = W.sel && fleetOf(W.sel.key), did = W.sel && W.sel.did;
-    Object.values(F).forEach(v => { v.textContent = ''; }); Object.values(T).forEach(v => { v.textContent = ''; });
+    // ("n/a", STR# 6001.38, FUN_100aab90: every field with no fleet chosen; Range to Colonists and Scrap Value for an empty fleet; the four
+    // destination fields for a fleet without orders; as jake3 shot 015 shows)
+    Object.values(F).forEach(v => { v.textContent = TL('n/a'); }); Object.values(T).forEach(v => { v.textContent = ''; });
     finf.classList.toggle('dim', !sf); shin.classList.toggle('dim', !(sf && did != null)); shty.classList.toggle('dim', !(sf && did != null));
-    if (sf) {
+    if (sf && H().fleetCount(sf) > 0) {
       F.rng.textContent = String(H().fleetMaxRange(g, sf)); F.fue.textContent = String(Math.floor(sf.fuel)); F.spd.textContent = String(H().fleetSpeed(g, sf)); F.col.textContent = String(sf.colonists || 0);
       const fin = sf.path && sf.path.length ? sf.path[sf.path.length - 1] : sf.dest;
       if (sf.dest != null) { F.dst.textContent = nm(sf.dest); F.atm.textContent = String(H().arrivalYear(g, turnsTo(sf, sf.dest))); }

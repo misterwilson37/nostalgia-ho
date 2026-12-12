@@ -1065,6 +1065,13 @@ function fleetText(G, f) {
   const L = rules(G).fleetDesc ? sayRules(G) : null;
   return L && L.fleet ? (L.fleet(t) ?? t) : t;
 }
+// A version's own words for a fleet (rs.fleetWords, with the report flag: 5.0.5's FUN_1007c080 as its windows write it), in the game's
+// language (say.fleet); null where the version has none. "Empty Fleet" stays English, for the skin to translate.
+function fleetWordsText(G, f) {
+  const FW = rules(G).fleetWords; if (!FW) return null;
+  const t = FW(G, f, true), L = sayRules(G);
+  return t !== 'Empty Fleet' && L && L.fleet ? (L.fleet(t) ?? t) : t;
+}
 
 // ---------- knowledge ----------
 function know(G, p, sid) {
@@ -2217,7 +2224,7 @@ const API = {
   // randomness and helpers for rulesets and AIs
   R, RI, pick, shuffle, gauss, clamp,
   newGame, endTurn, buildShips, yardLeft, unbuildShip, designLimits, designMin, designCost, shipCostNow, canBuildType, findOrCreateDesign, getDesign,
-  fleetCount, fleetDesigns, fleetSpeed, fleetMaxRange, fleetHas, fleetKind, fleetLabel, fleetText, orderMove, orderPath, cancelMove, canReach, canMerge, queueShips, unqueueShip,
+  fleetCount, fleetDesigns, fleetSpeed, fleetMaxRange, fleetHas, fleetKind, fleetLabel, fleetText, fleetWordsText, orderMove, orderPath, cancelMove, canReach, canMerge, queueShips, unqueueShip,
   newFleet, addShipsToStar, mergeFleets, splitFleet, scrapFleet, evacuate, colonies, seenG, seenT, maxPop, planetClass, planetIncome,
   scrapDesign, liveDesigns, maxHumans, maxPlayers, outfits, isFriend, isAllied, isBuddy, hasColonyAt, designName, namesFile, namesFileAdd, report, setPact, give, surrender, sendChat, sendCanned, deliverCanned, clearCanned, cannedList, cannedSteps, setArmageddon, hostileAt, know, observe, msg, msgAll, humans, starDist, dist, projected, totalChange, compareTable, compareInfo, shipStrength, techSum, score, save, load, borrowLimit, fmt, num, niceNum, niceNumSp, num505, money505, niceShort, moneyNice, moneyNiceSp, changeNice, change505, moneyPalmFull, plainNum, arrivalYear, popNum, currency, euroAfter, sumText, prefs: PREFS,
 };
