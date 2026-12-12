@@ -123,6 +123,10 @@ async function playRun(browser, job, outDir, idx) {
   const tp = async (pts) => { const v = await page.evaluate(() => { const q = window.visualViewport; return q ? [q.scale, q.offsetLeft, q.offsetTop] : [1, 0, 0]; }); return pts.map(p => p && [(p[0] - v[1]) * v[0], (p[1] - v[2]) * v[0]]); };
   let stepName = 'boot';
   const fail = (m) => { R.fails.push(`[${stepName}] ${m}`); }, warn = (m) => { R.warns.push(`[${stepName}] ${m}`); }, note = (m) => R.notes.push(m);
+  // a page wider than a phone: a phone's browser, and Chromium emulating one (isMobile), zooms it out to fit; Playwright's Firefox has no phone
+  // viewport (no isMobile), so there it scrolls instead. The same page measures the same in both (12 Dec 2026: mac4 401, w95 405, mac10 396 at
+  // 390 x 844), so in Firefox at a touch size the scroll is a warning, not a failure (docs/real-play.md, "Firefox")
+  const hfail = (m) => (job.touch && BROWSER === 'firefox' ? warn(m + ' (Firefox has no phone viewport to zoom it out)') : fail(m));
   let nshot = 0;
   const shot = async (name, always) => { if (nshot > 40 && !always) return; try { const f = `${fname}-${String(++nshot).padStart(2, '0')}-${name.replace(/[^\w-]+/g, '_')}.jpg`; await page.screenshot({ path: path.join(outDir, f), type: 'jpeg', quality: 60 }); R.shots.push({ f, name }); } catch (e) {} };
   const ev = (fn, a) => page.evaluate(fn, a);
@@ -157,7 +161,7 @@ async function playRun(browser, job, outDir, idx) {
     const [x, y, w, h] = r.rect; if (x < -2 || y < -2 || x + w > r.vw + 2 || y + h > r.vh + 2) warn(`${what}: window ${r.desc} extends beyond the screen (${x},${y} ${w}x${h} in ${r.vw}x${r.vh})`);
     return r;
   };
-  const checkText = async (what, sel) => { const o = await ev((s) => window.__rp.overflow(s), sel || '.win, .ios-gdlg, .ios-remake, #panel, .card, .hoscreen'); for (const m of o.slice(0, 3)) warn(`text overflow (${what}): ${m}`); const h = await ev(() => window.__rp.hscroll()); if (h) fail(`${what}: ${h}`);
+  const checkText = async (what, sel) => { const o = await ev((s) => window.__rp.overflow(s), sel || '.win, .ios-gdlg, .ios-remake, #panel, .card, .hoscreen'); for (const m of o.slice(0, 3)) warn(`text overflow (${what}): ${m}`); const h = await ev(() => window.__rp.hscroll()); if (h) hfail(`${what}: ${h}`);
     const bo = await ev(() => window.__rp.bounds('.win, .ios-gdlg, .ios-fd, .ios-fdl, .card, #msg, .toast, #panel > *, .ios-turn, .ios-col, .ios-btn, #routebar')); for (const m of bo.slice(0, 2)) warn(`runs off the screen (${what}): ${m}`); };
   // close the topmost dialog with its own button; returns how it closed
   const CLOSE_SEL = '.close, .ios-gx, .am-close, [aria-label*=lose i], button.x, .wclose, .dd [data-esc-close]'; // (the DOS skin's windows have no close box, as the program's: their Cancel closes)
@@ -641,7 +645,7 @@ async function playRun(browser, job, outDir, idx) {
       }
       if (!got) note('no window with a confirm found to test (no saves to delete, no Scrap)');
     });
-    await step('final', async () => { await closeAll('end'); await ev(() => { try { if (document.querySelector('.hoscreen')) HOAPI.closeScreen(); } catch (e) {} }); await shot('final'); const h = await ev(() => window.__rp.hscroll()); if (h) fail(h); });
+    await step('final', async () => { await closeAll('end'); await ev(() => { try { if (document.querySelector('.hoscreen')) HOAPI.closeScreen(); } catch (e) {} }); await shot('final'); const h = await ev(() => window.__rp.hscroll()); if (h) hfail(h); });
   } catch (e) { if (e.message !== '__done') { fail('run aborted: ' + String(e.message).split('\n')[0]); } }
   for (const e of errs) { stepName = 'errors'; fail(e); }
   if (R.fails.length) R.status = 'FAIL'; else if (STRICT && R.warns.length) R.status = 'FAIL'; else if (R.status === 'ok' && R.warns.length) R.status = 'ok(warn)';
