@@ -28,9 +28,10 @@ Each skin's own way of doing things is known to the tool: iOS/Android pick a fle
 | classic family, touch | "dragging the fleet left its destination at null": the tool dragged from the map dot, but touch uses the panel's fleet row | tool | fixed |
 | any | button "covered" by a toast | tool | fixed |
 | 301-style Build dialogs | "nothing changed": the rules start with $0 savings | tool | fixed 10 Dec (ends a turn first) |
-| ios/dos/pad | planned route lost at End Turn | open, reproduced once | not triaged |
-| ios/claude/phone-l | End Turn did nothing | open | not triaged |
-| ios/12/phone-l | fleet's star covered by the HUD's Organize button | open (HUD strip?) | not triaged |
+| ios/dos/pad | planned route lost at End Turn | open, reproduced once | not reproduced 12 Dec 2026 (3 runs: kept, or no star in reach); what those runs did find is the row below |
+| ios/claude/phone-l | End Turn did nothing | open | not reproduced 12 Dec 2026 (3 runs, each ended its turns and kept its route) |
+| ios/12/phone-l | fleet's star covered by the HUD's Organize button | open (HUD strip?) | not reproduced 12 Dec 2026 (3 runs) |
+| iOS/Android skins with another version's rules (the remake's Fleets dialog, a copy of the star box's list) | the copied controls did nothing: Plan route…, Split…, Stay here, Scrap, the stance menu, late arrival (a copy keeps no handlers). Seen on a pad, where the tool pressed the dialog's Plan route…; the tool only warned, so it passed | real | fixed 12 Dec 2026 (`js/skins/ios/ui.js` `wireCopy`: each copy works its original). Checked: Plan route… starts a route with dos, claude and 12; Split… opens its window, Scrap marks the fleet, the stance changes; without the fix the tool now fails ios/dos/pad and ios/claude/pad ("started no route plan"), with it 8 of 8 ios and android pad runs pass |
 
 | DOS skin (both looks), touch | dragging the empty Savings bar did nothing: the browser's touch targeting gave a finger near its left end to the scale strip above it (a tap could flip the scale) | real | fixed 29 Nov (`js/skins/dos/ui.js`) |
 | DOS skin (both looks) | dragging Savings drew the Tech bar moving until let go (Jake, 28 Nov) | real | fixed 28 Nov; the held check below catches it |

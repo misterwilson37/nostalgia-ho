@@ -305,6 +305,18 @@ const UIEl = (tag, cls, attrs, ...kids) => {
   return e;
 };
 const A = () => window.HOAPI;
+// The Fleets dialog of a ruleset that is not the app's is a copy of the star box's list (cloneNode), and a copy keeps none of its controls' handlers: the
+// selected fleet's Stay here, Split…, Plan route…, stance, late arrival and Scrap did nothing there (found 12 Dec 2026 by tools/real-play.js on a pad: Plan
+// route… started no route). Each copied control works its original, in the same place in the star box: a button presses it, a menu or a tick sets it
+function wireCopy(src, copy) {
+  const S = [...src.querySelectorAll('button, select, input')], C = [...copy.querySelectorAll('button, select, input')];
+  C.forEach((c, i) => {
+    const o = S[i]; if (!o || o.tagName !== c.tagName) return;
+    if (c.tagName === 'BUTTON') { c.addEventListener('click', (e) => { e.stopPropagation(); o.click(); }); return; }
+    c.addEventListener('click', (e) => e.stopPropagation());
+    c.addEventListener('change', () => { if (c.type === 'checkbox') o.checked = c.checked; else o.value = c.value; o.dispatchEvent(new Event('change', { bubbles: true })); });
+  });
+}
 let siEl, siTmEl, gnEl, gnCv, pbEl, fdEl, fdList, fleetsOpen = false, hudEl, hudRow, hudL, hudR, colEl, turnEl, gearBtn, tmEl, tmFill, tmThumb, sideBtn, gearOpen = false;
 function sideOpen() { return document.documentElement.classList.contains('ios-side'); }
 // -[MainGameScene toggleNodes:] 0x10000bf5c: one container at a time. An iPad has the one (CombinedInfoContainer: totals, technology, budget bars and players);
@@ -1090,7 +1102,7 @@ function sidebar(box, parts) {
   // Another ruleset keeps its star box (with what it adds: inbound fleets, merging, plan route), and the app's fleet dialog is made as well from a copy of its list (the remake's own addition,
   // docs/remake-controls.md "Fleets dialog": the fleets are sent by dragging a row out of the dialog onto a star, which only the app's dialog does; the page's pointer handlers read the rows' data-fleet).
   const fl0 = parts.planet && parts.planet.querySelector('.fleets'), fl = appRules ? fl0 : fl0 && fl0.cloneNode(true);
-  if (fdList) { fdList.replaceChildren(); if (fl) { const h = fl.querySelector('h4'); if (h) h.remove(); fleetItems(fl); if (!appRules) for (const r of fl.querySelectorAll('.frow')) { r.setAttribute('data-fleetrow', 'remake'); r.addEventListener('click', () => { const x = A(); if (x && x.UI) { x.UI.selFleet = +r.dataset.fleet; x.renderPanel(); x.draw(); } }); } fdList.append(fl); } }
+  if (fdList) { fdList.replaceChildren(); if (fl) { const h = fl.querySelector('h4'); if (h) h.remove(); fleetItems(fl); if (!appRules) for (const r of fl.querySelectorAll('.frow')) { r.setAttribute('data-fleetrow', 'remake'); r.addEventListener('click', () => { const x = A(); if (x && x.UI) { x.UI.selFleet = +r.dataset.fleet; x.renderPanel(); x.draw(); } }); } if (!appRules) wireCopy(fl0, fl); fdList.append(fl); } }
   // CombinedInfoContainer 0x1000b0e44: the totals, the technology bars (TechLayer), the budget bars (PlayerPlanetsLayer), the players
   styleBars(parts.tech, 'tech', parts); styleBars(parts.budget, 'budget', parts);
   income.dataset.c = 'info'; parts.tech.dataset.c = 'info'; parts.budget.dataset.c = 'stars';

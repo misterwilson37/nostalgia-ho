@@ -541,10 +541,10 @@ async function playRun(browser, job, outDir, idx) {
       let sel = await G(() => HOAPI.UI.selFleet); if (sel !== f.id) { if (rowShown) warn(`clicking the fleet's row selected fleet ${sel}, not ${f.id}`); await G((id) => { HOAPI.UI.selFleet = id; HOAPI.renderPanel(); HOAPI.draw(); }, f.id); }
       if (!await press('#panel button, .ios-pb button, .ios-fd button, .ios-fdl button, .win button', { re: /plan route|route/i, soft: true, what: 'Plan route button', wait: 300 })) { note(info.waypoints ? 'this skin offers no Plan route button' : 'no Plan route in this ruleset'); return; }
       const cand = await G((fid) => { const G = HOAPI.G, f = G.fleets.find(x => x.id === fid); return G.stars.filter(s => s.id !== f.star && HO.starDist(G, f.star, s.id) <= Math.min(HO.fleetMaxRange(G, f), f.fuel != null && f.fuel > 0 ? f.fuel : Infinity)).sort((x, y) => HO.starDist(G, f.star, x.id) - HO.starDist(G, f.star, y.id)).slice(0, 10).map(s => s.id); }, f.id);
-      if (!cand.length) { note('no star within the idle fleet\'s fuel: nothing to plan a route to'); await press('#routebar button', { re: /cancel/i, soft: true, what: 'Cancel route', wait: 250 }); await closeAll('plan route'); return; }
+      if (!cand.length) { if (!await G(() => !!HOAPI.UI.route)) fail('Plan route… was pressed and started no route plan (no HOAPI.UI.route)'); note('no star within the idle fleet\'s fuel: nothing to plan a route to'); await press('#routebar button', { re: /cancel/i, soft: true, what: 'Cancel route', wait: 250 }); await closeAll('plan route'); return; }
       let stops = 0; for (const id of cand) { if (stops >= 2) break; if (await clickStar(id, 'route stop', true)) stops++; }
       await shot('route-planned'); const r = await G(() => HOAPI.UI.route ? { n: HOAPI.UI.route.stops.length } : null);
-      if (!r) { warn('Plan route did not start a route plan (no HOAPI.UI.route)'); return; }
+      if (!r) { fail('Plan route… was pressed and started no route plan (no HOAPI.UI.route)'); return; } // (a warning until 12 Dec 2026, which hid the iOS skin's dead copied buttons: js/skins/ios/ui.js wireCopy)
       if (!r.n) { fail('clicking stars while planning a route added no stops'); return; }
       // End Turn, not Done
       if (!await endTurn('route turn')) return;
