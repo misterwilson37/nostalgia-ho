@@ -239,13 +239,18 @@ function radical(G, p) {
       const n = colonies(G, p.id).length;
       say(`Your mining consortium has just been able to extract an additional ${num(G, is505(G) ? (n < 3 ? m : trunc(m / (n - 2))) : n < 3 ? m : m / Math.max(1, n))} metal from every planet you have.`, 'm9046'); // 5.0.5 (case 0 @100795f4) and iOS (0x10002dca8): with 3 or more colonies, the metal / (colonies - 2), else all of it
     } else if (k === 'explore') {
+      // CONFIRMED (5.0.5 FUN_10079690; iOS 0x10002dca8 case 1): rand(6, 9) stars, the report first (0x455), then from a
+      // random star, stepping rand(1, 3) round the list, once round at most: a star with no nova whose record is more
+      // than 100 years old (never seen counts) is looked at (FUN_10078c80). The remake's own rules: stars never explored.
+      const old505 = is505(G);
+      if (old505) say('Weird weather patterns have allowed astronomers to explore certain far away stars.', 'm9018');
       let n = RI(G, 6, 9), i2 = RI(G, 0, G.stars.length - 1);
       for (let c = 0; n > 0 && c < G.stars.length; c++) {
         const s = G.stars[i2];
-        if (!s.nova && !know(G, p, s.id).explored) { observe(G, p, s.id); n--; }
+        if (!s.nova && (old505 ? recYear505(know(G, p, s.id)) < G.year + 10 - 100 : !know(G, p, s.id).explored)) { observe(G, p, s.id); n--; }
         i2 = (i2 + RI(G, 1, 3)) % G.stars.length;
       }
-      say('Weird weather patterns have allowed astronomers to explore certain far away stars.', 'm9018');
+      if (!old505) say('Weird weather patterns have allowed astronomers to explore certain far away stars.', 'm9018');
     } else if (k === 'money') {
       const m = trunc((p.oInc || 0) * RI(G, 20, 120) / 10); p.savings += m;
       say(`You have found a wealth of precious metals and have increased your savings by $${num(G, m)}`, 'm9048');

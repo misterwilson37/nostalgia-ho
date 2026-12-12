@@ -61,7 +61,19 @@ from the Android 1.2.8 build instead (`docs/coverage-android.md`).
   and growth's rand(0, max/100) before rand(0, 5)): the same odds and outcomes, and the remake
   has its own random numbers, so nothing to build. iOS colonizes with 1 or more colonists
   (signed) where 5.0.5 tests "not 0" (unsigned); iOS never has fewer than 0 (its floor,
-  item 13), so that never differs. Left: lines 2130 to the end (pass 2b and the winner).
+  item 13), so that never differs. Then (lines 2130-3217, same day) pass 2b: ally arrivals
+  (`FUN_100782a0`), best buddies' maps (`FUN_10078390`), the nova dust and old records
+  (`FUN_10078840`), surrenders (`FUN_10078560`), messages and gifts, the money clamps, the
+  year-2010 deal, the population milestones (`FUN_1007a3f0`), the death check
+  (`FUN_1007abb0`), the alliance reports and Armageddon votes (`FUN_100761c0`), the bars
+  (`FUN_10076070`, `FUN_10078990`), the map records (`FUN_10078bd0` / `FUN_1007ba90`), old
+  types (`FUN_10074c10`), the type order (`FUN_10074cd0`), the colony order (`FUN_1007a5e0`),
+  the history record (`FUN_1007a7a0`), the checksum, and the winner (`FUN_1007acf0`); and the
+  Radical cases inlined at the end (steal, explore). All the same as 5.0.5 in play; one more
+  remake error shared by both, in the Radical "explore" case, fixed (`docs/status-505.md`
+  item 16 (d)). **The whole turn is now read line by line.** Four rows of the table below
+  named the wrong 5.0.5 twin and were corrected from their calls and bodies (`0x100033e84`,
+  `0x10003405c`, `0x1000346bc`, `0x100038934`).
 - **The computer player** (`0x1000239e0` and the 45 routines from `0x100023944` to
   `0x10002a250`) was read routine by routine beside 5.0.5's 45 (`FUN_10081af0` ...
   `FUN_10088fd0`), in the same order. A script (`consts.py` in the work notes) listed
@@ -173,11 +185,11 @@ were the wrong routines and two were missing; all are corrected here.
 | `0x10002db10` | 168 | Galaxy: star spacing (4 ly) | `FUN_1006efb0` | pair (constants and structure) |
 | `0x10002dbb8` | 240 | End Turn: one call per 10 years, flags cleared | `FUN_100728d0` | pair |
 | `0x10002dca8` | 25052 | One 10-year step, with inlined: surrender, interest, dismantling and the 17-type limit, colony support, terraforming and mining, research, Radical discoveries, moves; the battles call; Armageddon; novas; pass 2a; pass 2b; winner | FUN_10072a10 (+100742b0, 100737b0, 10074580, 10073a80, 10073d70, 10074f90, 10079360, 10075b80, 10076070, 10076680, 100769b0, 10076d20, 10077110, 10077200, 10077aa0, 100782a0, 10078390, 10078840, 10078560, 1007a180, 1007a3f0, 1007abb0, 100761c0, 10078990, 10078bd0, 10074c10, 10074cd0, 1007a5e0, 1007acf0) | pair |
-| `0x100033e84` | 472 | design list order | `FUN_1007a7a0` | pair |
-| `0x10003405c` | 476 | share a star record (best buddies, surrender) | `FUN_10078390` | pair |
+| `0x100033e84` | 472 | design list order (by class) | `FUN_10074cd0` (corrected 12 Dec 2026 from `FUN_1007a7a0`) | pair |
+| `0x10003405c` | 476 | look at a star (explore; best buddies, surrender, Radical explore) | `FUN_10078c80` (corrected 12 Dec 2026 from `FUN_10078390`, which the turn inlines) | pair |
 | `0x100034238` | 696 | colonize | `FUN_10078e80` | pair |
 | `0x1000344f0` | 460 | give up a colony | `FUN_10079190` | pair |
-| `0x1000346bc` | 940 | explore | `FUN_10078c80` | pair |
+| `0x1000346bc` | 940 | the player's history record (the graphs) | `FUN_1007a7a0` (corrected 12 Dec 2026 from `FUN_10078c80`) | pair |
 | `0x100034a68` | 320 | game difficulty | `FUN_1007b2c0` | pair |
 | `0x100034ba8` | 200 | player checksum | `FUN_1007b410` | pair |
 | `0x100034c70` | 296 | colony bars brought to 1000 (both done) | `FUN_10076070` (corrected 12 Dec 2026 from `FUN_10074cd0`) | pair |
@@ -213,7 +225,7 @@ were the wrong routines and two were missing; all are corrected here.
 | `0x100037888` | 84 | first report of a year | `FUN_1009c1f0` | pair |
 | `0x1000378dc` | 2612 | a report's text |  | read |
 | `0x100038438` | 748 | a report's action (zoom, review) |  | read |
-| `0x100038934` | 380 | add a colony to the list | FUN_10078e80 part | pair |
+| `0x100038934` | 380 | a star record's map state (+0x28) | `FUN_1007ba90` (corrected 12 Dec 2026 from "FUN_10078e80 part") | pair |
 | `0x100038ac0` | 640 | bar amounts |  | read |
 | `0x100038d40` | 1980 | pow (libm) |  | read |
 | `0x1000394fc` | 20 | sqrt |  | read |

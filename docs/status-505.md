@@ -124,12 +124,13 @@ The rules are done (`coverage-505.md`), the display audit is finished (`node too
    leak test the player's name only. The reports' fleet words already leave the remake's name out (`fleetWords505`). The Palm and
    iOS have the same test (to check with it).
 16. ~~**Radical discoveries (found 12 Dec 2026, reading iOS's turn line by line).**~~ **Done 12 Dec 2026**, for 5.0.5, the Palm, iOS
-   and Android (the shared 5.0.5 turn, `js/rules-original.js` `radical`). Three things the remake had wrong, read in 5.0.5 and iOS
+   and Android (the shared 5.0.5 turn, `js/rules-original.js` `radical`). Four things the remake had wrong, read in 5.0.5 and iOS
    alike: (a) the extra metal's report divides by the colonies less two, once there are three or more (else the whole amount), not by the
    colonies (5.0.5 case 0, `FUN_100795f4`; iOS `0x10002dca8` case 0); (b) the decoy, the space monster and the six prototypes are always
    new types at the end of the list, even beside a type with the same numbers (`FUN_10079860`, `FUN_1007997c`, `FUN_10079c18`; iOS cases
    0xb, 0xc, 0xe; the remake reused such a type); (c) the prototype Colony Ship keeps the full Mini (the computers' Colony Ship takes a
-   third). The max(1)s the remake keeps on the prototypes' and monster's numbers are not in the code, but the starting techs (R6, V2,
+   third); (d) "Explore distant stars" looks at stars whose record is more than 100 years old (never seen counts), not only stars
+   never explored, and says so before it looks (`FUN_10079690`; iOS case 1). The max(1)s the remake keeps on the prototypes' and monster's numbers are not in the code, but the starting techs (R6, V2,
    W2, S2) mean they can never apply. (The Valdez commit, `fb3353d`, names the leak's routine as `FUN_100751d0`; it is `FUN_10077aa0`.)
 
 ## Where it stood (26 Nov 2026; history: `mac5` has been built since, see the units)
