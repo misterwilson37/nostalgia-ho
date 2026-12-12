@@ -40,6 +40,19 @@ from the Android 1.2.8 build instead (`docs/coverage-android.md`).
   inlined) was read section by section beside `FUN_10072a10` and the 5.0.5 routines it
   calls, matching each section by its report codes (the codes passed to AddMessage,
   `0x10003b028` / `0x10003af9c`, listed for the whole routine) and its constants.
+  **Line by line (begun 12 Dec 2026):** lines 1-1300 read line by line beside `FUN_10072a10`
+  and its routines: the year and the arrays, each player's start (checksum, 0x3f4, the hint),
+  surrender (`FUN_100742b0`), interest and global warming (`FUN_100737b0`, its sign slip
+  too), dismantling and the 17-type limit (`FUN_10074580`), colony support (`FUN_10073a80`),
+  terraforming and mining (`FUN_10073d70`, with `0x10003502c` = the terraform step,
+  `0x10003d4e8` / `0x10003d524` = 5.0.5's `FUN_10055d90` / `FUN_10055e30`), research and the
+  demo's caps (`FUN_10074f90`), the Radical discoveries (`FUN_10079360` and its cases
+  `FUN_100795f4`-`FUN_1007a0a8`). The same as 5.0.5 in play: player fields 8 bytes on, the
+  type record's dismantle flag at +0xe (5.0.5 +0xc), and iOS guards two divisions 5.0.5
+  doesn't (a gravity of 0 in the 0x3f7 / 0x404 tests, a research cost of 0), which no game
+  reaches. Three remake errors shared by 5.0.5 and iOS turned up in the Radical discoveries
+  and were fixed (`docs/status-505.md` item 16). Left: lines 1300 to the end (moves, the
+  battles call, Armageddon, the novas, pass 2a and 2b, the winner).
 - **The computer player** (`0x1000239e0` and the 45 routines from `0x100023944` to
   `0x10002a250`) was read routine by routine beside 5.0.5's 45 (`FUN_10081af0` ...
   `FUN_10088fd0`), in the same order. A script (`consts.py` in the work notes) listed

@@ -237,7 +237,7 @@ function radical(G, p) {
     if (k === 'metal') {
       const m = RI(G, 9000, 11000); p.metal += m;
       const n = colonies(G, p.id).length;
-      say(`Your mining consortium has just been able to extract an additional ${num(G, is505(G) ? trunc(m / Math.max(1, n)) : n < 3 ? m : m / Math.max(1, n))} metal from every planet you have.`, 'm9046'); // 5.0.5 (case 0 @100795f4): metal / colonies
+      say(`Your mining consortium has just been able to extract an additional ${num(G, is505(G) ? (n < 3 ? m : trunc(m / (n - 2))) : n < 3 ? m : m / Math.max(1, n))} metal from every planet you have.`, 'm9046'); // 5.0.5 (case 0 @100795f4) and iOS (0x10002dca8): with 3 or more colonies, the metal / (colonies - 2), else all of it
     } else if (k === 'explore') {
       let n = RI(G, 6, 9), i2 = RI(G, 0, G.stars.length - 1);
       for (let c = 0; n > 0 && c < G.stars.length; c++) {
@@ -267,11 +267,11 @@ function radical(G, p) {
       const t = p.tech;
       if (k === 'decoy') { // a fake Fighter that shows off better numbers than you have
         p.hasDecoy = true;
-        (is505(G) ? newDesign505 : findOrCreateDesign)(G, p, { type: 'decoy', R: t.range + 1, V: Math.max(2, trunc(t.speed / 3)), W: t.weapons + 2, S: t.shields + 2, M: -1 });
+        (is505(G) ? radicalDesign505 : findOrCreateDesign)(G, p, { type: 'decoy', R: t.range + 1, V: Math.max(2, trunc(t.speed / 3)), W: t.weapons + 2, S: t.shields + 2, M: -1 });
         say('Your scientists have invented a decoy ship. It can\'t fight, but it\'s cheap. Amaze your friends and confuse your enemies.', 'm9049');
       } else {
         p.hasBio = true;
-        (is505(G) ? newDesign505 : findOrCreateDesign)(G, p, { type: 'bio', R: Math.max(1, t.range - 2), V: Math.max(1, t.speed - 1), W: Math.max(1, t.weapons - 1), S: Math.max(1, t.shields - 1), M: 0 });
+        (is505(G) ? radicalDesign505 : findOrCreateDesign)(G, p, { type: 'bio', R: Math.max(1, t.range - 2), V: Math.max(1, t.speed - 1), W: Math.max(1, t.weapons - 1), S: Math.max(1, t.shields - 1), M: 0 });
         say('Your mad scientists have created a space monster ship! It\'s not too powerful, but it doesn\'t cost any metal!', 'm9026');
       }
     } else if (k === 'steal') {
@@ -286,7 +286,9 @@ function radical(G, p) {
     } else if (k === 'protos') {
       if (live + 6 > 24) continue;
       for (const type of ['scout', 'fighter', 'satellite', 'colony', 'tanker', 'dread']) {
-        const d = (is505(G) ? newDesign505 : findOrCreateDesign)(G, p, aiSpec(p, type)); if (d.built === 0) d.free = true;
+        // (5.0.5 FUN_10079c18, iOS 0x10002dca8 case 0xe: the Colony Ship keeps the full Mini, unlike a computer's, aiSpec)
+        const spec = is505(G) && type === 'colony' ? Object.assign(aiSpec(p, type), { M: p.tech.mini }) : aiSpec(p, type);
+        const d = (is505(G) ? radicalDesign505 : findOrCreateDesign)(G, p, spec); if (d.built === 0) d.free = true;
       }
       say('Your ship technicians have designed a set of new ships with no development cost.', 'm9047');
     } else { // a tech jumps two levels (research has to catch up before it rises again)
@@ -356,6 +358,15 @@ function newDesign505(G, p, spec) {
   return findOrCreateDesign(G, p, Object.assign({}, spec, { name: shipName505(G, p, spec.type, true) }));
 }
 const designName505 = (G, p, type) => shipName505(G, p, type, false);
+// CONFIRMED (5.0.5 FUN_10079860 decoy, FUN_1007997c bio, FUN_10079c18 the
+// prototypes; iOS 0x10002dca8 cases 0xb, 0xc, 0xe): a Radical discovery always
+// adds a new type at the end of the list and names it (the flag set), even
+// when the player has one with the same numbers.
+function radicalDesign505(G, p, spec) {
+  const nd = { id: G.nextId++, type: spec.type, R: spec.R, V: spec.V, W: spec.W, S: spec.S, M: spec.M, built: 0, name: shipName505(G, p, spec.type, true), free: false };
+  p.designs.push(nd);
+  return nd;
+}
 
 // ---------- the computers' sexes and names (FUN_10059570, FUN_1006d0c0) ----------
 // CONFIRMED (the New Game window's OK, FUN_10059570 @1005a2a4-1005a404, and
