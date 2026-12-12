@@ -787,8 +787,8 @@ apply to it, at the iOS addresses in `docs/coverage-ios.md`.
   (`tryEvacuatePlanet:` 0x1000941e0): a new design.
 - The straight quotes and apostrophes of the reports, and report 135's "." for "…":
   the port's own wording.
-- The Allow Debt switch starts at "No" each time Build Ships opens (LIKELY: nothing sets
-  it).
+- The Allow Debt switch starts at "No" each time Build Ships opens (settled 12 Dec 2026:
+  each opening makes a new dialog (+[DialogLayerSprite dialog] 0x1000bc964: alloc, init, initDialog), whose slider is new (SliderArray's init ends with setValue: 0), and only initDialog, layout and determineCapacity touch debtSlider, the last reading it).
 - "Hope" and "SparksMcGee" among the star names; a saved game's "Sparks McGee" is
   renamed on loading (`0x10003c2c8`): the name was once too long for a star's 11
   letters.

@@ -329,7 +329,9 @@ The remake's interface (windows, buttons) stays English, as it is for every vers
   byte) is 1 or more, `supernovaed` and the dust at min(255, trunc(255 × dust / 20)),
   and at 0 neither (an empty place; the name stays hidden, `starWentSupernova:`). The
   nova sets the dust to 20 (0x100030c30) and the turn takes 1 off each star's
-  (0x1000323c0, later in the same routine, so 19 the nova's turn, LIKELY), and a battle
+  (0x1000323c0, later in the same routine, so 19 the nova's turn: settled 12 Dec 2026. `0x10002dca8`
+  has one `ret`, at 0x100033e60, and no branch from past 0x1000323c0 goes back before 0x100030c30; the dust loop runs once a
+  turn, in the pass of the player loop with w26 = 0 (`tst w26` at 0x100032388 skips it for the others)), and a battle
   flagged at the star (`sub_100021108`, 0x1000211f4) puts it back up to 20. Built in the
   iOS skin (`novaLook`; the dust drawn under the special, their order not read); the
   battles' dust is built too (below).

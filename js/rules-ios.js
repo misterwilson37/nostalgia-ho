@@ -322,7 +322,7 @@ const rs = Object.assign(base, {
   // ships you may order is worked out from Ship Savings (player +0x50) with
   // the switch off, or from Ship Savings less the borrowing limit (+0x58) with
   // it on, then the metal and the colony's building places. The switch is made
-  // at "No" each time the window opens (LIKELY: nothing sets its value). The
+  // at "No" each time the window opens (CONFIRMED: each opening makes a new dialog (+[DialogLayerSprite dialog] 0x1000bc964: alloc, init, initDialog), whose slider is new (SliderArray's init ends with setValue: 0), and only initDialog, layout and determineCapacity touch debtSlider). The
   // purchase itself is 5.0.5's (0x1000375b0 = FUN_1007e4a0).
   allowDebt: { label: 'Allow Debt', words: ['No', 'Yes'], on: false },
   // CONFIRMED (-[BuildSingleShipDialog updateCosts] 0x1000b2bb8 / Android 0x2b2bb8): with 10 or more

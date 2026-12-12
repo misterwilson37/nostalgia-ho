@@ -41,7 +41,9 @@ differences so far but is not a line-by-line reading.
 
 So the rules not yet read line by line are iOS's outside the battles and the computer players, and Android's outside the battles.
 Android is iOS recompiled (its symbols name iOS's routines; every pair's calls, random ranges and report codes agree), and the
-remake's iOS rules are 5.0.5's plus the differences found. About 15 single readings elsewhere are marked LIKELY in their docs.
+remake's iOS rules are 5.0.5's plus the differences found. About 15 single readings elsewhere were marked LIKELY in their docs; three that touch play were settled 12 Dec 2026 from the code
+(iOS: the nova's dust is 19 its own turn, `docs/ios-findings.md`; Allow Debt starts at "No", `docs/fixes.md`; Palm: the battle window's class
+name is the singular, `docs/palm-findings.md`), all three as the remake already had them. About 12 are left, most of them looks.
 
 ## Lost in the 3 Dec history squash, and brought back (7 Dec)
 
@@ -169,8 +171,8 @@ code on 7 Dec unless it says otherwise.
   4.0.5's Radical Research); the title's words as the interface now has them ("Nouveau Jeu", iOS's "Yeni Oyn"); where the Game menu has no "Auto-play this turn"
   (4.0.5: `rs.autoPlayOwn`, Jake 5 Dec) the same command through `HOAPI.playOneTurn`. **A fix to the game** (found by the 5.0.5 online game's self check):
   a battle window's marks on its battle (`b._stop`, `b._gen`) went into the shared online state, so a page that had watched a battle differed from one that
-  hadn't; `shared()` in `js/online.js` now leaves them out. **Open:** online play failed once in six runs (one full run; the five others, two full and three
-  of section 14 alone, passed): in the 4.0.5 game, turns 1 and 3 replayed by the host gave a different digest from the one stored, and Player 2's orders at
+  hadn't; `shared()` in `js/online.js` now leaves them out. **Open:** online play failed once in eight runs (one full run; the seven others, four full and three
+  of section 14 alone, passed; the last two full runs 12 Dec 2026): in the 4.0.5 game, turns 1 and 3 replayed by the host gave a different digest from the one stored, and Player 2's orders at
   turn 4 didn't give their own page's savings. All three were turns the computer played for Player 2 (`HOAPI.playOneTurn`), a path no 4.0.5 page reaches in play
   (no Auto-play this turn; a resigned player is played inside the turn). Not reproduced since; the test now prints the page's own "[HO online]" warning, which
   names the first difference, for next time.

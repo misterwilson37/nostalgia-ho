@@ -111,7 +111,7 @@ function novaRelease(a, m) {
 function novaLook(G, p, s, k, IMG, redraw) {
   const n = ((s.owner === p.id ? s : k) || {}).nova || 0;
   if (n < 210) return null;
-  // (age in turns: the dust loses 1 a turn, 0x1000323c0; until 29 Nov 2026 it was counted in years, so with 10 years a turn the rings were gone after two turns. Jake's shots 378-379)
+  // (age in turns: the nova sets 20 (0x100030c30) and the same call, later, takes 1 off (0x1000323c0), so 19 the nova's turn; the dust loses 1 a turn; until 29 Nov 2026 it was counted in years, so with 10 years a turn the rings were gone after two turns. Jake's shots 378-379)
   const age = Math.max(0, Math.round((G.year - n) / Math.max(1, (G.opts && G.opts.yearsPerTurn) || 10))), dust = 19 - age;
   const im = (x) => IMG[P + x], ok = (x) => x && x.complete !== false && x.width;
   if (age === 0 && !novaReleased(G, s, n)) return { base: P + 'supernova_going3' }; // (waiting for its report)

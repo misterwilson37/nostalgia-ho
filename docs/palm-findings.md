@@ -413,7 +413,9 @@ battles), read in the Palm code:
   clipped to the damage), its owner's hat, over it the owner's name, "+name" when the
   side's luck is good and "-name" when bad ("+%s", "-%s" @0x30a78), and under it the
   words: "%ld %s (%ld/%ld)", "1 %s (%ld/%ld)", "%s (%ld/%ld)" (@0x4b920) with the class's
-  name (the list read with 0, the singular, LIKELY: "3 Fighter (5/4)") and the design's
+  name (the singular: "3 Fighter (5/4)"; settled 12 Dec 2026: the call is the -$286a(a5) object's vtable +0x50, `FUN_0002bf1c`
+  (vtable at A4-$1876, entry A5-$a98, jump table to 0x2bf1c), which reads tSTL 6002 at the class plus 7 when its flag is set; every caller
+  clears the flag, and 6002 holds the 7 singulars, "Scout" to "Biological", then the 7 plurals) and the design's
   own Weapons and Shields, no design name; "%ld/%ld %ss" (6003.14) with losses; "one
   dead %s" / "%ld dead %s" (6003.10-11): an all-dead group is always "%ld dead %s" with
   the group's first count, even for one ("1 dead Fighter (5/4)"; read from the disassembly of
