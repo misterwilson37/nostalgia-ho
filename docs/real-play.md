@@ -112,4 +112,8 @@ After the fixes: Chromium, full desktop matrix: **229 of 234 ok**; Firefox, the 
       Firefox and failed in Chromium (its star under the iPad layout's top-right graphs box), so not Firefox's. A person would scroll the map; the tool
       doesn't.
   - Fonts in Firefox: `tools/font-firefox.js`, `docs/fonts.md`.
-- Open (tool): the star under a fixed box (the graphs box, a picture) at large sizes; the tool could pan the map as a person would.
+- ~~Open (tool): the star under a fixed box (the graphs box, a picture) at large sizes; the tool could pan the map as a person would.~~ **Done 12 Dec 2026:** a star
+  covered by something that isn't the map is brought to the middle (`HOAPI.centerOn`, as for a star off the screen; the DOS map keeps its zoom-out), and the iPad's
+  Fleets box run off the screen beside a star at the map's edge (seen in android/claude/pad) is reached the same way (forced in a browser: the row at 956,701
+  unreachable, at 727,374 reachable after). Since: ios, android and mac3c with claude at pad and 4k, 11 of 12 ok (the twelfth the Fleets box case, then fixed);
+  ios and android with claude, dos and their own rules at pad, 12 of 12 ok.
