@@ -103,7 +103,7 @@ private repo, `originals/mac-2.0-manual/`) is now 2.0.1's Help the same way (7 D
   phone home screen (iOS 6 and 10, Android 4, Fire OS), a browser page (the nine browser looks), and the DOS prompt for the DOS look. The DOS skin keeps its own, always on.
   Looked at in all 24 looks at 1280 x 800 and some at 844 x 390 (9 Dec); F10, any key and Escape checked. **Left:** it is built to the brief's table, not from captures of
   anything (invented, no logos), so the looks are simple; the icons are line glyphs drawn in `GL` (envelope, clock, folder, camera ...: generic, no files). Jake to look and say which to polish. `test.js <ruleset> --hoedown --digest` re-run 9 Dec 2026 in all 13 rulesets: each digest is the same with Hoedown on or off.
-- **Online:** ~~publish the latest `firestore.rules`~~ done: the rules Jake pasted from the console on 9 Dec 2026 match the repo's file (last changed `6c72e42`) line for line; hide each player's empire from the others' pages;
+- **Online:** ~~publish the latest `firestore.rules`~~ done: the rules Jake pasted from the console on 9 Dec 2026 match the repo's file (last changed `6c72e42`) line for line; ~~hide each player's empire from the others' pages~~ dropped 12 Dec 2026 (Jake: not needed; each page shows only its own player's view, the whole game is in every page's state);
   notifications outside the tab (Cloud Functions); the skin on the shared Hall (needs `firestore.rules` changed); the iOS skin's Hall
   has no Edition list. Optional: sign-in from spacewardho.com. `docs/online.md`, `docs/roadmap.md` items 13-14.
 - **Testing in Firefox:** ~~the real-play drag checks have only been run in Chromium~~ done at desktop size 10 Dec 2026 (`docs/real-play.md`,
@@ -183,7 +183,7 @@ code on 7 Dec unless it says otherwise.
     (the gifts delivered in pass 2b, 0x44c-0x44f) and 3.0.1 (`EndTurn @a0a94-a0b7e`) did (`rs.giftNewsAtEnd`);
   - 2.0 (DOS, Windows 3.1, Mac 2.0.1) reports a scrapped ship type in its own words, "has been scrapped", not 5.0.5's
     "has been dismantled" (`scrapTypeReport` in rules-dos and rules-mac20); 3.0.1 and 4.0.x already wrote their own;
-  - the Palm takes one person, as the original; the patch's new fix `palmHotSeat` lets up to 8 take turns (`maxHumans`).
+  - the Palm takes one person, as the original; the patch's new fix `palmHotSeat` lets up to 8 take turns (`maxHumans`; 20 since 12 Dec 2026, below).
   A fourth, from a `fleetDesc` "gap" row, **fixed 7 Dec 2026**: 2.0 (DOS, Mac 2.0.1) names a fleet or ships built in a report as
   its battle window does, "Built one Sparrow (1/1) Scout at Sooltar." (MakeFleetDescription; German "Ein Spatz (1/1) Späher",
   "Ein" mid-sentence too; the patch's new `deFleetCase`, 8 Dec, writes "von einem"), not "one Scout" (`docs/dos-findings.md`, "Languages"). 3.0.1 and 4.0.5 send no "Built" report at all
@@ -197,6 +197,12 @@ code on 7 Dec unless it says otherwise.
   3.0.1's patch fix lifts its two to 20 (`docs/fallbacks.md`, "Gaps to check"; **14 gaps left**). Online play takes the same counts, up to 20 seats
   (`firestore.rules`, `js/cloud.js`, the lobby; a 20-player state gzipped stays under 200 KB after 150 turns, the rules allowing 1 MB):
   **the site's Firestore rules must be published again** (`docs/online.md`, "Setting it up") before a lobby of more than 8 can be made.
+  **And the patch (12 Dec 2026, at Jake's ask):** 5.0.5, iOS and Android (`twentyPlayers`) and the Palm (`palmHotSeat`) take up to
+  20 people and 20 players; past the version's own outfits (16; the Palm 9) players wear new colours of them, made by
+  `tools/extract/outfits.py` for every skin with fewer than 20 (`docs/fixes.md`, 5.0.5 item 9). Unpatched, each keeps its own counts.
+  Checked 12 Dec 2026: headless games of 20 in 5.0.5, iOS, Android and the Palm; every skin loads outfits 17-20 (both sexes); the
+  players lists of the classic, Cozy, 5.0.5, iOS and Palm skins scroll to all 20 (looked at). Online, players of one game may use
+  different skins (the ruleset is shared, the look is each page's): `tools/online-test.js` plays a game with one page in the iOS skin.
 - **The 5.0.5 manual's dead links behind the patch** (`?patch=1`) and **every version in every language**: Jake's decisions 2 and 3
   in `docs/translations-notes/HANDOFF.md`, not built. The Turkish suffix and typo patches (decision 1) are in
   `docs/translations.md`, "Turkish suffixes".

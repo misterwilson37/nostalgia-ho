@@ -204,7 +204,7 @@ window.HOTHEME = {
 // computer players' faces: the classic skin's 16 hats become 4.0.5's planet faces
 function faces() {
   const o = {};
-  for (let n = 0; n < 16; n++) { o['bad' + n + '_0'] = 'b' + (2000 + n); o['bad' + n + '_1'] = 'b' + (2500 + n); }
+  for (let n = 0; n < 20; n++) { o['bad' + n + '_0'] = 'b' + (2000 + n); o['bad' + n + '_1'] = 'b' + (2500 + n); }
   return o;
 }
 if (!window.HOSKINS_INLINE) document.write('<script src="js/skins/w95/lang.js' + (window.HO_BUILD || '') + '"><\/script>');

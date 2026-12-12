@@ -2975,6 +2975,8 @@ E.registerRules('original', {
   version: '5.0.5', platform: 'Mac OS 9 and X', year: 2003,
   // the unofficial 5.0.5.1 patch (engine.js fixed; docs/fixes.md, "5.0.5")
   fixes: [
+    { id: 'twentyPlayers', title: 'Up to twenty players', maxHumans: 20, maxPlayers: 20, outfits: 20,
+      text: 'Spaceward Ho! 5 let at most eight people play (the iPhone, iPad and Android games one) and sixteen players in all, with sixteen outfits for them; 1.2 to 4.0.5 took twenty. The patch lets up to twenty people take turns, and twenty players in all: the seventeenth to the twentieth wear new colours of the game’s own outfits.' },
     { id: 'globalWarming', title: 'Interest you can’t pay brings global warming',
       text: 'When your interest was more than this turn’s money and all you could still borrow, a test written the wrong way round (a sign slip) put it all on Ship Savings, however deep in debt, so the global warming the game has a message for never happened. The patch compares it the right way round, as 4.0.5 did: then your planets warm or cool away from your temperature and one of your fleets is scrapped for lack of funds.' },
     { id: 'scrapRange', title: 'Ships sent home to be scrapped are routed with their own Range',

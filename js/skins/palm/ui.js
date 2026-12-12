@@ -27,9 +27,13 @@ for (let n = 9000; n <= 9052; n++) images['m' + n] = 'b' + n;
 // hats (FUN_000145ac, FUN_00014670): your colonies 2801-2804 by how good
 // the planet is (+4 for a woman); other players 2818 + their hat (+9 a woman)
 for (let row = 0; row < 4; row++) for (const f of [0, 1]) images['white' + row + '_' + f] = 'b' + (2801 + row + 4 * f);
-for (let n = 0; n < 16; n++) for (const f of [0, 1]) images['bad' + n + '_' + f] = 'b' + (2818 + (n % 9) + 9 * f);
+// the Palm drew nine outfits (2818-2826, 2827-2835 a woman's; the lists' 2918-2935); the patch's tenth to twentieth are new colours
+// of them (tools/extract/outfits.py): 2840 + n - 9 (2860 a woman's), the lists' 2940 (2960)
+const palmBad = (face, female, list) => { const n = Math.max(0, face | 0) % 20; return (list ? 2918 : 2818) + (n < 9 ? n + (female ? 9 : 0) : 22 + n - 9 + (female ? 20 : 0)); };
+for (let n = 0; n < 20; n++) for (const f of [0, 1]) images['bad' + n + '_' + f] = 'b' + palmBad(n, f, false);
 
 window.HOTHEME = {
+  palmBad,
   dir: 'assets/skins/palm/',
   prefix: P,
   // no sounds at all (SOUNDS.palm in js/skins.js)

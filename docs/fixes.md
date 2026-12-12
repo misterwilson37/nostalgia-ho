@@ -52,7 +52,7 @@ their entries are below so the list is complete, but their rulesets list no fixe
 | Mac 3.0.1 | 6 | 6 | 3 |
 | 4.0.5 | 11 fixed (+ 3 the remake already plays fixed, + 3 with nothing in the remake to fix) | 4 | 6 |
 | Mac 4.0.5 | 7 fixed (+ 3 the remake already plays fixed, + 1 with nothing in the remake to fix) | 4 | 6 |
-| 5.0.5 | 8 | 7 | 6 |
+| 5.0.5 | 9 | 7 | 6 |
 | Palm | 2 (+ 5.0.5's 2) | 5 (+ 5.0.5's) | 2 (+ 5.0.5's) |
 | Android 1.2.8 | 1 (+ iOS 1.2.9's) | iOS 1.2.9's | iOS 1.2.9's |
 
@@ -639,6 +639,14 @@ running out). **Obvious, with nothing in the remake to fix**: the cheating mark
    later reader takes the 16 bits unsigned, so a fleet that had just landed its colonists, or had fewer than 10 a ship, holds
    about 65,000 and founds a colony of some 65 million people at its next star (`docs/status-505.md` item 13). *Fix:* the count
    stops at 0, as iOS 1.2.9 does (0x100023158; `colonistsLeft` in `js/rules-original.js`, `colonistsWrap` in `js/engine.js`).
+9. **`twentyPlayers`: at most 8 people and 16 players** (a limit, lifted as a convenience at Jake's ask, 12 Dec 2026, as
+   `frTwoHumans` and the Palm's `palmHotSeat`). 5.0.5's Num Humans menu offers 1 to 8 (MENU 206) and its game has 16 player slots
+   (`FUN_1006c4d0`'s masks) and 16 outfits (PICT 10000's player strip); iOS and Android take one person (`rs.maxHumans`), and
+   1.2 to 4.0.5 took 20 players. *Fix:* up to 20 people take turns, and 20 players in all (`maxHumans`, `maxPlayers`); the 17th
+   to 20th wear new colours of the game's own outfits (`outfits: 20`; pink, charcoal, cream and sky blue, made by
+   `tools/extract/outfits.py` from the red, the orange-with-bandana, the moustached green and the pigtailed olive outfits, the
+   rest of each picture untouched; in every skin with 16 outfits: the classic and Cozy sets, 5.0.5's strip, iOS's pictures).
+   The 1990s skins have twenty of their own. In `js/rules-original.js`; iOS and Android take it with 5.0.5's list.
 
 ### Quirk or design (left as released)
 
@@ -723,7 +731,9 @@ The Palm program's own version is 1.0.4, so its patch is 1.0.4.1 (`rs.patchVersi
   `frTwoHumans`). The Players window's Add (`FUN_0003412a`) takes a human only while the game has no players, so a Palm
   game has one person and up to 8 computers (`palm-findings.md`, "Player slots"). Unpatched the remake keeps it
   (`maxHumans: 1`). *Fix:* up to 8 people take turns on one device, sharing the nine places with the computers
-  (`js/rules-palm.js` `palmHotSeat`).
+  (`js/rules-palm.js` `palmHotSeat`). **12 Dec 2026, at Jake's ask:** up to 20 people and 20 players, as 5.0.5's
+  `twentyPlayers` (which the Palm's list takes the place of); the 10th to the 20th wear new colours of the Palm's nine outfits
+  (`tools/extract/outfits.py`: the 10th to 16th the colours of the 16-outfit sets' own, the 17th to 20th the same four new ones).
 
 ### Quirk or design (left as released)
 

@@ -70,7 +70,7 @@ window.HOMAC10_BUILD = (K) => {
     // the smallest zoom: a dot ("A lot of detail is lost when you zoom out all the way", p. 37), as 1.2's
     if (zi === 0) { cx.fillStyle = '#fff'; cx.beginPath(); cx.arc(i.x, i.y, 2.5, 0, Math.PI * 2); cx.fill(); return 'all'; }
     let k = kind(look || {});
-    // (the rival as this player knows the star's owner: the engine deals sixteen faces, so in a twenty-player game two rivals can share one)
+    // (the rival as this player knows the star's owner)
     // a later ruleset's nova (1.0 had none: tools/skins/mac10_icons.py): turning red (10-209), going nova this turn, the wreck after
     { const kn = H().know(g, a.me(), s.id), nv = (s.owner === ME() ? s : kn || {}).nova || 0;
       if (nv >= 10 && nv < 210) k = 'red'; else if (nv >= 210) k = nv >= g.year ? 'nova' : 'wreck'; }

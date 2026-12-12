@@ -48,9 +48,10 @@ for (let i = 0; i < 3; i++) { images['satOval' + i] = 'fleet_sat_oval_' + i; ima
 for (let n = 0; n <= 50; n++) images['m' + (9000 + n)] = 'report_icon-' + n;
 // hats: your colonies by how they pay (the classic skin's rows: paying, then
 // losing money on a good, a semi-habitable and a hostile planet) are
-// player_<row>_<m|f>; another player's, enemy_<hat>_<m|f> (16 hats)
+// player_<row>_<m|f>; another player's, enemy_<hat>_<m|f> (16 hats; the patch's 17th to 20th
+// are new colours of them, tools/extract/outfits.py)
 for (let row = 0; row < 4; row++) for (const f of [0, 1]) images['white' + row + '_' + f] = `player_${row}_${f ? 'f' : 'm'}`;
-for (let n = 0; n < 16; n++) for (const f of [0, 1]) images['bad' + n + '_' + f] = `enemy_${n}_${f ? 'f' : 'm'}`;
+for (let n = 0; n < 20; n++) for (const f of [0, 1]) images['bad' + n + '_' + f] = `enemy_${n}_${f ? 'f' : 'm'}`;
 for (let n = -1; n <= 8; n++) images['spgood' + n] = 'special_good_' + n; // the holiday hats (HatNode specialGoodStar)
 // fleet markers: fleet_dots_<self|self_unfueld|self_old|others>_<class>_<count>,
 // the classic skin's four sets of your own (plain, not fully fuelled, old,
@@ -1138,7 +1139,7 @@ function setGraphFlags(f) { try { localStorage.setItem('ho.ios.graphs', JSON.str
 // k (graph height / (players - 1)) for the k-th, or half the height for a one-player game; a hat is 20 points (40 pixels at 2 x); it hangs under the lines and the axes (added first, same z))
 const hatImgs = {};
 function hatImg(name, redraw) { let im = hatImgs[name]; if (!im) { im = hatImgs[name] = new Image(); im.onload = () => { if (redraw) redraw(); }; im.src = HOTHEME.dir + 'sprites/' + name + '.png'; } return im.complete && im.naturalWidth ? im : null; }
-function hatName(p) { const a = A(); return 'player_list_' + (a && p.id === a.ME ? 16 : p.face) + '_' + (p.female ? 'f' : 'm'); } // (+[GraphicsHoMap smallPlayerHat:] 0x100008734: the current player's is hat 16, another's his hat byte +0x95; "f" when his +0x2c is 0)
+function hatName(p) { const a = A(); return 'player_list_' + (a && p.id === a.ME ? 16 : p.face >= 16 ? p.face + 1 : p.face) + '_' + (p.female ? 'f' : 'm'); } // (+[GraphicsHoMap smallPlayerHat:] 0x100008734: the current player's is hat 16, another's his hat byte +0x95; "f" when his +0x2c is 0; the patch's 17th to 20th outfits, past 16 = yours, are player_list_17-20)
 // the legend's tint: -[HistoryGraphNode updateMiniIcons] 0x1000ac788 / createMiniIcon: 0x1000ab1b4: a series that shows (selected index 1) has setColor (199, 199, 199) (bytes +0xf of the table at 0x1001495f8), one that does not (index 0) (255, 255, 255): both items are the same picture 0990N
 function tinted(im, k) { const t = document.createElement('canvas'); t.width = im.width; t.height = im.height; const x = t.getContext('2d'); x.drawImage(im, 0, 0); x.globalCompositeOperation = 'multiply'; x.fillStyle = `rgb(${k},${k},${k})`; x.fillRect(0, 0, t.width, t.height); x.globalCompositeOperation = 'destination-in'; x.drawImage(im, 0, 0); return t; }
 function graphVals(h) { const x = h.hx || {}; return [h.inc, x.met, x.sav, h.ships, x.rk].concat(x.tr || [null, null, null, null, null]); }

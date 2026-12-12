@@ -7199,7 +7199,7 @@ function newGameDialog() {
     f.querySelector('select[name=computers] option[value="0"]').disabled = nh < 2;
     if (nh < 2 && d.computers === '0') f.querySelector('select[name=computers]').value = '1';
     // and no more computers than the players' slots leave (rs.maxPlayers: 2.0, 3.0.1 and 4.0.5 20 in all; the engine makes no more)
-    { const room = (ngr.maxPlayers || 16) - nh;
+    { const room = HO.maxPlayers(rsH, !!d.patch) - nh;
       for (const o of csel.options) if (/^\d+$/.test(o.value) && +o.value > Math.max(0, room)) o.hidden = true;
       if (/^\d+$/.test(csel.value) && +csel.value > Math.max(0, room)) csel.value = String(Math.max(0, room)); }
     const claudeR = k === 'claude';

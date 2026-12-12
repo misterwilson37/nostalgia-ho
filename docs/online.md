@@ -345,7 +345,7 @@ it says so on every page; Leave takes it off the list.
   read permission.
 - Everything else is denied.
 
-`tools/firebase/rules-test.mjs` runs 144 cases against the emulators (one player can't
+`tools/firebase/rules-test.mjs` runs 145 cases against the emulators (one player can't
 read, list, write or delete another's saves or preferences; a language outside the list,
 a client's time or an extra field is refused; every malformed entry or name is refused; a
 name is there once in any letter case; an admin deletes and nobody else; nobody reads the
@@ -353,6 +353,13 @@ admin list; online play: nobody outside a game reads or changes it, a join needs
 and a free seat, only the host starts it, the turn goes up by exactly one and only with
 its state, a turn can't be written twice, each player writes only their own orders, once,
 for the turn the game is on).
+
+**Each page keeps its own skin (12 Dec 2026, Jake's question).** The game's settings carry the rules and
+the patch but no skin, OS look, sounds or hot-seat list (they are taken out when the game is made), so
+players of one game may each play in any skin: the ruleset is the same for everyone, the look is each
+page's own. `tools/online-test.js` plays "2 players, two skins (5.0.5)": the host in the classic skin,
+the other in the iOS skin (its turns through Auto-play this turn), 12 turns, the same game in both
+browsers after every turn (33 checks with the rules test, 12 Dec 2026).
 
 ## Setting it up in the Firebase console
 

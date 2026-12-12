@@ -358,7 +358,8 @@ pictures (the cowboy on his planet, the angel: the Game Over form, `FUN_00071e06
 ## Second pass (October 2026): 5.0.5's last engine defaults, checked in the Palm code
 
 - **Player slots**: 9, one human and up to 8 computers (above); `maxPlayers: 9`, `maxHumans: 1` (7 Dec 2026; until then the
-  remake's hot seat let 8 people play). The patch's `palmHotSeat` lets up to 8 take turns, sharing the nine places.
+  remake's hot seat let 8 people play). The patch's `palmHotSeat` lets up to 8 take turns, sharing the nine places
+  (12 Dec 2026: up to 20 people and 20 players, the 10th to the 20th in new colours of the nine outfits, `docs/fixes.md`).
 - **The computers' names and sexes**: 5.0.5's routine (`FUN_000692c4` beside
   `FUN_10059570`; the rename `FUN_00023cda` beside `FUN_1006d0c0`, which this file
   listed before as the star names). The draws are SysRandom's, as 5.0.5's are the

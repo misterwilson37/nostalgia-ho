@@ -26,7 +26,7 @@ const names = [];
 const range = (n) => Array.from({ length: n }, (_, i) => i);
 for (const i of range(7)) names.push('planet' + i, 'mined' + i);
 for (const i of range(5)) names.push('metal' + i);
-for (const i of range(16)) names.push('bad' + i + '_0', 'bad' + i + '_1');
+for (const i of range(20)) names.push('bad' + i + '_0', 'bad' + i + '_1');
 for (const i of range(4)) names.push('white' + i + '_0', 'white' + i + '_1');
 for (const i of range(20)) names.push('nova' + i);
 for (const i of range(52)) names.push('m' + (9000 + i));

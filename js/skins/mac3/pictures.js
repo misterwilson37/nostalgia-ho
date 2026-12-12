@@ -35,7 +35,7 @@ const images = {
   p3030: 'p3530', p3040: 'p3540', // won, eliminated
   white0_0: 'i1000', white0_1: 'i1500', // you, in the Players window
 };
-for (let n = 0; n < 16; n++) { images['bad' + n + '_0'] = 'i' + (2000 + n); images['bad' + n + '_1'] = 'i' + (2500 + n); }
+for (let n = 0; n < 20; n++) { images['bad' + n + '_0'] = 'i' + (2000 + n); images['bad' + n + '_1'] = 'i' + (2500 + n); }
 window.HOTHEME_OVER = {
   dir: v12 ? 'assets/skins/mac12/' : colour ? 'assets/skins/mac3c/' : 'assets/skins/mac3/',
   // its sounds: SOUNDS.mac3 (SOUNDS.mac12, mac3c) in js/skins.js

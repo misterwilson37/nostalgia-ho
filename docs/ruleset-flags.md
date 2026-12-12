@@ -155,7 +155,9 @@ hooks, where a ruleset can replace a step of the turn, are in `docs/fallbacks.md
   `false` (no Alliances, Luck or Novas boxes; the rules turn all three on),
   `rs.anyComputers` `false` (no "Any (1-8)"; also the Palm OS), `rs.iqStep` (the IQ
   slider's step: 10), `rs.maxHumans` (how many people may play: 1; the ruleset's
-  `fixOptions` keeps to it; a patch fix with its own `maxHumans`, the Palm's `palmHotSeat`, lifts it: `HO.maxHumans(rs, patch)`). (`js/skins/classic/ui.js`, `newGameDialog`)
+  `fixOptions` keeps to it; a patch fix with its own `maxHumans`, the Palm's `palmHotSeat` or 5.0.5's `twentyPlayers`, lifts it: `HO.maxHumans(rs, patch)`;
+  likewise `rs.maxPlayers` (16) and `rs.outfits`, the number of outfits the version drew (16; 1.2 to 4.0.5 20, the Palm 9), through
+  `HO.maxPlayers` and `HO.outfits`: past a version's own outfits, players wear the patch's new colours, `tools/extract/outfits.py`). (`js/skins/classic/ui.js`, `newGameDialog`)
 - `rs.surrenderCommand` and `rs.chatCommand` `false`: the version had the rule but no
   command for the player (iOS: no Surrender, no Send Message; the computers still
   surrender and send messages). Left out: the command shows with its feature.

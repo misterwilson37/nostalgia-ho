@@ -780,9 +780,14 @@ function fixes(rs) { return (rs && rs.fixes) || []; }
 // the most people a version lets play, with the patch on or off (rs.maxHumans; null or left out: the remake's hot seat, up to 8; 1.2 19, 2.0, 3.0.1 and 4.0.5 20).
 // A patch fix may lift it (a fix's own maxHumans: the Palm's palmHotSeat); 3.0.1F's two-human limit and its fix are the French
 // release's own rules (rs.lang.fr.releaseRules, fix frTwoHumans), already laid over rs by inLanguage
-function maxHumans(rs, patch) {
-  const f = patch ? fixes(rs).find(x => x.maxHumans !== undefined) : null;
-  return f ? f.maxHumans : rs && rs.maxHumans;
+function maxHumans(rs, patch) { return patchedNum(rs, patch, 'maxHumans'); }
+// the most players in all (rs.maxPlayers, else 16) and the outfits a version has for them (rs.outfits, else 16: 1.2, 2.0,
+// 3.0.1 and 4.0.5 20, the Palm 9), with the patch on or off: the 5.0.5 family's patch fix twentyPlayers makes both 20
+function maxPlayers(rs, patch) { return patchedNum(rs, patch, 'maxPlayers') || 16; }
+function outfits(rs, patch) { return patchedNum(rs, patch, 'outfits') || 16; }
+function patchedNum(rs, patch, k) {
+  const f = patch ? fixes(rs).find(x => x[k] !== undefined) : null;
+  return f ? f[k] : rs && rs[k];
 }
 // The patch's corrections of the French, German and Turkish translations (js/languages.js
 // builds them, rs.lang.fr.fix.translations; the interface's are js/ui-text.js, a
@@ -1518,7 +1523,7 @@ function newGame(opts) {
   // (rs.maxHumans: the most people a version lets play, in this language: 3.0.1F's two)
   const H = Array.isArray(opts.humans) && opts.humans.length ? opts.humans.slice(0, maxHumans(rs, !!opts.patch) || 8) : [{ name: opts.name, female: opts.female }];
   const nHum = H.length;
-  const nComp = clamp(opts.computers | 0, nHum > 1 ? 0 : 1, (rs.maxPlayers || 16) - nHum); // 4.0.5: up to 20 players
+  const nComp = clamp(opts.computers | 0, nHum > 1 ? 0 : 1, maxPlayers(rs, !!opts.patch) - nHum); // 4.0.5: up to 20 players
   const nPlayers = nComp + nHum;
   // a ruleset may lay out the galaxy itself (and pick the home stars)
   const gal = rs.makeGalaxy ? rs.makeGalaxy(G, opts, nPlayers) : null;
@@ -1563,7 +1568,13 @@ function newGame(opts) {
   // players
   const homes = gal && gal.homes ? gal.homes : chooseHomes(G, nPlayers);
   const usedNames = new Set();
-  const faces = shuffle(G, [...Array(16).keys()]);
+  // the outfits (p.face): every player has one, people too (1.2 and 2.0: the slot number, shuffled once in 2000, docs/12-findings.md;
+  // other people's planets show it, 2000 + face). The first 16 are dealt as before; a version with more (rs.outfits: 20) gives its
+  // 17th to 20th to the 17th to 20th players, and the Palm's 9 are dealt from the same draw.
+  // (Until 12 Dec 2026 people had -1, no outfit, and every version only 16: hot-seat people showed no hat to each other.)
+  // (the patch's new outfits, past the version's own, come after them in order: the Palm's 10th to 20th, 5.0.5's 17th to 20th)
+  const own = Math.min(16, outfits(rs, false)), nOut = Math.max(own, outfits(rs, !!opts.patch)), faces0 = shuffle(G, [...Array(16).keys()]);
+  const faces = faces0.filter(f => f < own).concat(Array.from({ length: nOut - own }, (_, k) => own + k));
   const AI = aiOf(G);
   for (let i = 0; i < nPlayers; i++) {
     const human = i < nHum;
@@ -1594,7 +1605,7 @@ function newGame(opts) {
     const cs = !human && rs.computerSetup ? rs.computerSetup(G, opts, i - nHum, nComp) : null;
     const start = human ? (opts.start || 'normal') : cs ? cs.start : (opts.cstart || 'normal');
     const p = {
-      id: i, name, human, female, face: human ? -1 : faces[i % 16], alive: true, surrendered: false,
+      id: i, name, human, female, face: faces[i % faces.length], alive: true, surrendered: false,
       homeG: home.g, homeT: home.t, homeStar: home.id, start, // (start: the start level, as the Palm's player +0x27 shown by Enemies and Allies)
       savings: 0, metal: 0, lastGross: 0, lastIncome: 0, lastNet: 0,
       designs: [], know: {}, spentThisTurn: [],
@@ -2208,7 +2219,7 @@ const API = {
   newGame, endTurn, buildShips, yardLeft, unbuildShip, designLimits, designMin, designCost, shipCostNow, canBuildType, findOrCreateDesign, getDesign,
   fleetCount, fleetDesigns, fleetSpeed, fleetMaxRange, fleetHas, fleetKind, fleetLabel, fleetText, orderMove, orderPath, cancelMove, canReach, canMerge, queueShips, unqueueShip,
   newFleet, addShipsToStar, mergeFleets, splitFleet, scrapFleet, evacuate, colonies, seenG, seenT, maxPop, planetClass, planetIncome,
-  scrapDesign, liveDesigns, maxHumans, isFriend, isAllied, isBuddy, hasColonyAt, designName, namesFile, namesFileAdd, report, setPact, give, surrender, sendChat, sendCanned, deliverCanned, clearCanned, cannedList, cannedSteps, setArmageddon, hostileAt, know, observe, msg, msgAll, humans, starDist, dist, projected, totalChange, compareTable, compareInfo, shipStrength, techSum, score, save, load, borrowLimit, fmt, num, niceNum, niceNumSp, num505, money505, niceShort, moneyNice, moneyNiceSp, changeNice, change505, moneyPalmFull, plainNum, arrivalYear, popNum, currency, euroAfter, sumText, prefs: PREFS,
+  scrapDesign, liveDesigns, maxHumans, maxPlayers, outfits, isFriend, isAllied, isBuddy, hasColonyAt, designName, namesFile, namesFileAdd, report, setPact, give, surrender, sendChat, sendCanned, deliverCanned, clearCanned, cannedList, cannedSteps, setArmageddon, hostileAt, know, observe, msg, msgAll, humans, starDist, dist, projected, totalChange, compareTable, compareInfo, shipStrength, techSum, score, save, load, borrowLimit, fmt, num, niceNum, niceNumSp, num505, money505, niceShort, moneyNice, moneyNiceSp, changeNice, change505, moneyPalmFull, plainNum, arrivalYear, popNum, currency, euroAfter, sumText, prefs: PREFS,
 };
 if (typeof module !== 'undefined') {
   module.exports = API;

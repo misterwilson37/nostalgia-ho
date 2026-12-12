@@ -535,7 +535,7 @@ function histPic(a, G, m) {
   const v = n in HPIC ? HPIC[n] : 0x21, args = reportArgs(n, m.text) || [];
   if (n === 1037) { // ("...%s lost %d.": the other side, by name)
     const who = args[args.length - 2], o = G.players.findIndex(q => q && q.name === who);
-    return o >= 0 ? { n: 2818 + ((G.players[o].face || 0) % 9) + (G.players[o].female ? 9 : 0), x: 4, y: 14 } : { n: 9000 + 0x19, x: 6, y: 16 };
+    return o >= 0 ? { n: T.palmBad(G.players[o].face, G.players[o].female, false), x: 4, y: 14 } : { n: 9000 + 0x19, x: 6, y: 16 };
   }
   if (n === 1085) { const i = ['range', 'speed', 'weapons', 'shield', 'miniaturization'].findIndex(w => String(args[0] || '').toLowerCase().startsWith(w)); return { n: 9000 + 0x27 + Math.max(0, i), x: 6, y: 16 }; }
   if (v < 0) return null;
@@ -1369,7 +1369,7 @@ function paintBattle() {
       const tt = cut(nm, 65); text(tt, x + Math.max(0, Math.floor((65 - width(tt)) / 2)), y + 25, WHITE, false, 160, true); }
     blit(btPic(g, ci), x, y, clip);
     if (BT.boom && BT.boom.at && BT.boom.at.ci === ci && BT.boom.at.y === 35 * k) blit(BT.boom.n, x, y, clip);
-    if (BT.mode === 0 && g.o != null) { const pl = G.players[g.o] || {}; blit(g.o === a.ME ? 2901 : 2918 + ((pl.face || 0) % 9) + (pl.female ? 9 : 0), x + 20, y + 1, clip); }
+    if (BT.mode === 0 && g.o != null) { const pl = G.players[g.o] || {}; blit(g.o === a.ME ? 2901 : T.palmBad(pl.face, pl.female, true), x + 20, y + 1, clip); }
   }));
   if (BT.shot) for (const [x1, y1, x2, y2] of BT.shot) btLine(x1 + OX, y1 + OY, x2 + OX, y2 + OY, RED);
   if (BT.box) btBox(BT.box);
@@ -1657,7 +1657,7 @@ function eaPaint() {
   INFO_ICON.forEach((row, j) => { for (let i = 0; i < 12; i++) if (row[i] === '1') px(145 + i, 2 + j, WHITE); }); // (a modal form's: 1 left of Organize's, 087)
   R.slice(top, top + 3).forEach((p, k) => {
     const y = 27 + 37 * k, mine = p.id === a.ME, dead = !(p.alive && !p.surrendered), st = eaState(a, p), wA = (x, q) => (x.allies || []).includes(q.id), wB = (x, q) => (x.buddies || []).includes(q.id);
-    blit(mine ? (p.female ? 2905 : 2901) : 2918 + ((p.face || 0) % 9) + (p.female ? 9 : 0), 10, y);
+    blit(mine ? (p.female ? 2905 : 2901) : T.palmBad(p.face, p.female, true), 10, y);
     if (dead) blit(3300, mine ? 10 : 13, mine ? y - 3 : y);
     const smile = !mine && ((wA(p, me) && !wA(me, p)) || (wB(p, me) && !wB(me, p))), frown = !mine && !smile && ((wA(me, p) && !wA(p, me)) || (wB(me, p) && !wB(p, me)));
     if (smile || frown) blit(smile ? 3301 : 3302, 72, (mine && dead ? y - 5 : y - 2));
@@ -1726,7 +1726,7 @@ function laPaint() {
     const y = 24 + 40 * i, k = LA.starKey, wide = k === 3 || k === 5, rx = wide ? 91 : 80, gr = Math.round(r.k.g * 100 / p.homeG);
     const pic = gr > 250 ? 2201 : gr > 200 ? 2202 : gr > 125 ? 2203 : gr > 75 ? 2204 : gr > 50 ? 2205 : gr >= 40 ? 2206 : 2207;
     blit(pic, 4, y + 10);
-    const o = r.k.owner; if (o === a.ME) blit(palmHat(G, p, r.s), 4, y + 8); else if (o >= 0 && G.players[o]) blit(2918 + ((G.players[o].face || 0) % 9) + (G.players[o].female ? 9 : 0), 3, y + 8); // (FUN_0001360c: yours through FUN_00013580, another's at the box's (x - 1, y - 2))
+    const o = r.k.owner; if (o === a.ME) blit(palmHat(G, p, r.s), 4, y + 8); else if (o >= 0 && G.players[o]) blit(T.palmBad(G.players[o].face, G.players[o].female, true), 3, y + 8); // (FUN_0001360c: yours through FUN_00013580, another's at the box's (x - 1, y - 2))
     cell(r.s.name, 30, y + 2, 50, k === 0); cell(`${TL('Qual:')} ${String(Math.floor(r.q / 2)).padStart(2, ' ')}.${(r.q % 2) * 5}`, rx, y + 2, 68, k === 1);
     cell(`${TL('Grv:')} ${H.gravText(G, r.k.g, p.homeG)}`, 30, y + 13, wide ? 72 : 61, k === 3); cell(`${TL('Tmp:')} ${a.degF(72 + (r.k.t - p.homeT))}`, rx, y + 13, 68, k === 2);
     cell(`${TL('Met:')} ${a.fmt(Math.max(0, r.k.metal || 0))}`, 30, y + 24, wide ? 72 : 61, k === 5); cell(`${TL('Yr:')} ${r.yr >= G.year ? TL('Current') : r.yr}`, rx, y + 24, 68, k === 4);
@@ -2004,7 +2004,7 @@ function drawStarPalm(cx, o) {
   else if (m) cxImg(cx, IMG, +m[1], bx, by);
   const hm = /(white|bad)(\d+)_(\d)/.exec(look.hat || '');
   if (hm && hm[1] === 'bad') {
-    cxImg(cx, IMG, 2918 + (+hm[2] % 9) + 9 * +hm[3], bx - 2, by - 4);
+    cxImg(cx, IMG, T.palmBad(+hm[2], +hm[3], true), bx - 2, by - 4);
     if (H.feature(G, 'alliances') && H.isAllied(G, ME, s.owner)) cxImg(cx, IMG, H.isBuddy(G, ME, s.owner) ? 3401 : 3400, bx, by - 4);
   } else if (hm) cxImg(cx, IMG, palmHat(G, G.players[s.owner], s), bx, by - 2);
   if (z > 8) {

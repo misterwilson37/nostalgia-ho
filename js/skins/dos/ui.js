@@ -2230,7 +2230,7 @@ function chatDos() {
 // enemy faces: the Mac skin's 16 hats become the DOS game's planet faces
 function faces() {
   const o = {};
-  for (let n = 0; n < 16; n++) { o['bad' + n + '_0'] = 'i' + (2000 + n); o['bad' + n + '_1'] = 'i' + (2500 + n); }
+  for (let n = 0; n < 20; n++) { o['bad' + n + '_0'] = 'i' + (2000 + n); o['bad' + n + '_1'] = 'i' + (2500 + n); }
   return o;
 }
 // a skin built on this one (js/skins/amiga, mac3) changes what it needs; its

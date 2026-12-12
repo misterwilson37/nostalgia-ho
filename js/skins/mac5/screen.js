@@ -20,6 +20,9 @@ const TL = (s) => { const a = window.HOAPI; try { return a && a.tl ? a.tl(s) : s
 const A = () => window.HOAPI, H = () => window.HO;
 // a length in Mac pixels (the stylesheet's --u: --m5 CSS pixels each)
 const U = (n) => `calc(${n} * var(--u))`;
+// a player's row in PICT 10000's strip (players.png): his outfit's (0-15); the patch's 17th to 20th, new colours of them, rows 19-22
+// (tools/extract/outfits.py), below the white hat (16), the X (17) and the faces (18)
+const outRow = (f) => f < 16 ? f : 19 + (f - 16) % 4;
 // ---------- the screen made big ----------
 const M5 = { s: 1 };
 function m5Scale() {
@@ -345,7 +348,7 @@ function playersList() {
     // as CopyBits' transparent mode over the list's white): column 0 a man, 1 a woman (+0x28); the row the player's hat (+0x8d), the
     // white hat (row 16) for yourself; an eliminated player's X (422, 371) over it
     const im = document.createElement('span'); im.className = 'face m5pic'; im.setAttribute('aria-hidden', 'true');
-    const prow = p.id === a.ME || p.face == null ? 16 : p.face % 16, pcol = p.female ? 1 : 0;
+    const prow = p.id === a.ME || p.face == null ? 16 : outRow(p.face), pcol = p.female ? 1 : 0;
     im.style.backgroundPosition = `${U(-21 * pcol)} ${U(-21 * prow)}`;
     if (out) { const x = document.createElement('span'); x.className = 'm5picx'; im.append(x); }
     // a human who has ended his turn: his icon under a grey veil (the game's mask +0x204, the remake's turnDone)
@@ -443,7 +446,7 @@ function drawGraph(cv, W, H, big) {
   if (big && PLAYERS_IMG.complete && PLAYERS_IMG.width) {
     const outs = g.players.filter(q => q.outYear505).sort((p1, p2) => p1.outYear505 - p2.outYear505), n = g.players.length;
     outs.forEach((q, j) => { const cx = X(q.outYear505), cy = n === 1 ? B - Math.trunc(hh / 2) : B - hh + j * Math.trunc(hh / Math.max(1, n - 1)) + 7;
-      const row = q.id === a.ME || q.face == null ? 16 : q.face % 16, col = q.female ? 1 : 0;
+      const row = q.id === a.ME || q.face == null ? 16 : outRow(q.face), col = q.female ? 1 : 0;
       x.drawImage(PLAYERS_IMG, col * 21, row * 21, 20, 20, cx - 10, cy - 10, 20, 20); x.drawImage(PLAYERS_IMG, 0, 357, 20, 20, cx - 10, cy - 10, 20, 20); });
   }
 }

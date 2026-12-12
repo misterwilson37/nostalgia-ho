@@ -54,8 +54,9 @@ for (const k of Object.getOwnPropertyNames(O)) if (k !== 'id') base[k] = O[k];
 // in, rs.nameAStar.put).
 function fixOptions(opts) {
   opts.alliances = true; opts.novas = true; opts.luck = true;
-  // one human: a hot-seat list is cut to its first player
-  if (Array.isArray(opts.humans) && opts.humans.length > 1) opts.humans = opts.humans.slice(0, 1);
+  // one human: a hot-seat list is cut to its first player (the patch's fix twentyPlayers, 5.0.5's list, takes 20: HO.maxHumans)
+  const most = opts.patch ? 20 : 1;
+  if (Array.isArray(opts.humans) && opts.humans.length > most) opts.humans = opts.humans.slice(0, most);
   opts.computers = clamp(opts.computers | 0, 1, 8);
   if (typeof opts.iqNum === 'number') opts.iqNum = clamp(Math.round(opts.iqNum / 10) * 10, 50, 200);
   const kept = Array.isArray(opts.starNamesKept) ? opts.starNamesKept.filter(n => typeof n === 'string' && n) : [];

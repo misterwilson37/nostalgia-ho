@@ -34,7 +34,7 @@ const images = {
   p3030: 'p3530', p3040: 'p3540', // game won, lost
   white0_0: 'i1405', white0_1: 'i1905', // you, in the Players window
 };
-for (let n = 0; n < 16; n++) { images['bad' + n + '_0'] = 'i' + (2000 + n); images['bad' + n + '_1'] = 'i' + (2500 + n); }
+for (let n = 0; n < 20; n++) { images['bad' + n + '_0'] = 'i' + (2000 + n); images['bad' + n + '_1'] = 'i' + (2500 + n); }
 
 window.HOMAC4 = {
   dir: colour ? 'assets/skins/mac4c/' : 'assets/skins/mac4/',

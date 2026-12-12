@@ -545,11 +545,20 @@ async function playTurnIn(page, t, byHand) {
   await waitFor(() => page.$('#msg .card.waiting, #msg .card.end'), 10000);
   return 'sent';
 }
+// a turn in a page of another skin: its windows closed, then the computers' code plays it and ends it (HOAPI.playOneTurn)
+async function skinTurn(page, t) {
+  await waitFor(() => view(page).then(v => v && v.turn === t && v.status === 'playing'), 20000);
+  await page.evaluate(() => { try { HOAPI.closeModal(); } catch (e) {} document.querySelectorAll('.scrim').forEach(x => x.remove()); HOAPI.playOneTurn(); });
+  await waitFor(() => view(page).then(v => v && (v.turn > t || v.sent)), 20000);
+}
 async function onlineGame(browser, o) {
   // --game=<words>: only the online games whose label has them ("--game=10 players")
   if (opt('game', null) && !o.label.includes(opt('game', null))) return;
   const P = [];
-  for (let i = 0; i < o.seats; i++) { P.push(await fresh(browser, { name: 'P' + (i + 1) })); await guest(P[i].page); }
+  // o.skins: a skin for each seat after the host's (the host plays in the classic skin, which this test drives; another skin's page
+  // plays its turns through the page's API, Auto-play this turn, and keeps its own look: the game's settings carry no skin)
+  const skinOf = (i) => (i > 0 && o.skins && o.skins[i - 1]) || 'classic', urlOf = (i) => PAGE.replace('skin=classic', 'skin=' + skinOf(i));
+  for (let i = 0; i < o.seats; i++) { P.push(await fresh(browser, { name: 'P' + (i + 1), url: urlOf(i) })); await guest(P[i].page); }
   const host = P[0].page;
   // New Game, then Play online…: the window's settings, the seats
   await host.click('#tnew'); await host.waitForSelector('.ngwin form.newgame');
@@ -564,10 +573,11 @@ async function onlineGame(browser, o) {
   // the others join by the link
   for (let i = 1; i < o.seats; i++) {
     const pg = P[i].page;
-    await pg.goto(PAGE + '&join=' + code);
-    await pg.waitForSelector('form.newgame input[name=code]', { timeout: 20000 });
-    await pg.fill('form.newgame input[name=name]', 'Player' + (i + 1));
-    await pg.click('form.newgame button:text-is("Join")');
+    await pg.goto(urlOf(i) + '&join=' + code);
+    await pg.waitForSelector('form.newgame input[name=code]', { state: 'attached', timeout: 20000 });
+    await pg.fill('form.newgame input[name=name]', 'Player' + (i + 1), { force: true });
+    if (skinOf(i) === 'classic') await pg.click('form.newgame button:text-is("Join")');
+    else await pg.evaluate(() => [...document.querySelectorAll('form.newgame button')].find(b => b.textContent.trim() === 'Join').click());
     await pg.waitForSelector('.lobby .lobbylist', { timeout: 15000 });
   }
   await waitFor(async () => (await host.$$('.lobby .lobbylist li:not(.sub)')).length === o.seats, 15000);
@@ -605,7 +615,8 @@ async function onlineGame(browser, o) {
         check(!!back, `${o.label}: a page reloaded in the middle of a turn opens the game again (Continue)`);
         check(back && back.self.length === 0 && await P[i].page.evaluate((id) => { const k = JSON.parse(localStorage.getItem('ho5.online.' + id) || 'null'); return !!(k && k.log && k.log.length); }, back.id), `${o.label}: and goes on from the turn’s orders so far`);
       }
-      await playTurnIn(P[i].page, t, i === 0 || t % 3 === 0);
+      if (skinOf(i) === 'classic') await playTurnIn(P[i].page, t, i === 0 || t % 3 === 0);
+      else await skinTurn(P[i].page, t);
     }
     if (sitOut >= 0) {
       const w = await waitFor(() => view(host).then(v => v.waiting.length === 1 ? v : null), 10000);
@@ -629,6 +640,7 @@ async function onlineGame(browser, o) {
     check(checks.every(c => c.ok && (c.mine || c.replayed)), `${o.label}: turn ${t}: each browser played the orders itself and got the same game (${checks.map(c => (c.mine ? 'played' : c.replayed ? 'replayed' : '-') + (c.ok ? '' : ' MISMATCH')).join(', ')})`);
     if (o.resignAt === t) check(!ok[0].waiting.includes('Player' + o.seats), `${o.label}: a resigned player isn’t waited for`);
   }
+  if (o.after) await o.after(P);
   const vs = await Promise.all(P.map(x => view(x.page)));
   const self = vs.flatMap(v => v.self);
   check(self.length && self.every(s => s.ok || s.news), `${o.label}: every turn’s orders give the page’s own game (${self.filter(s => !s.ok).map(s => s.turn + ':' + s.at).join(' ')})`);
@@ -650,6 +662,11 @@ async function onlinePlay(browser) {
   // 3 players, 5.0.5: one sits a turn out (End turn for…), one resigns
   await onlineGame(browser, { label: '3 players (5.0.5)', seats: 3, version: '5', rules: 'original', turns: 12, skipAt: 4, resignAt: 8,
     setup: async (pg) => { await pg.selectOption('.ngwin select[name=computers]', '2'); await pg.$eval('.ngwin input[name=o_size]', (e) => { e.value = '0'; e.dispatchEvent(new Event('input', { bubbles: true })); }); } });
+  // 2 players, 5.0.5, each in a skin of their own (Jake, 12 Dec 2026: one ruleset, any skins): the host in the classic skin, the
+  // other in the iOS skin, whose page shows the game in its own look
+  await onlineGame(browser, { label: '2 players, two skins (5.0.5)', seats: 2, version: '5', rules: 'original', turns: 12, skins: ['ios'],
+    setup: async (pg) => { await pg.selectOption('.ngwin select[name=computers]', '2'); await pg.$eval('.ngwin input[name=o_size]', (e) => { e.value = '0'; e.dispatchEvent(new Event('input', { bubbles: true })); }); },
+    after: async (P) => { check(await P[1].page.evaluate(() => document.documentElement.className.includes('ios') || !!document.querySelector('[class*=ios-]')), '2 players, two skins (5.0.5): the second page plays in the iOS skin'); } });
   // 10 players, 2.0: more than the 8 seats online play had before 12 Dec 2026 (2.0, 3.0.1 and 4.0.5 take 20)
   await onlineGame(browser, { label: '10 players (2.0)', seats: 10, version: '2.0', rules: 'dos', turns: 3,
     setup: async (pg) => { await pg.selectOption('.ngwin select[name=d_size]', 'small'); await pg.selectOption('.ngwin select[name=computers]', '1'); } });

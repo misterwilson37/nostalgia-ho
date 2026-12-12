@@ -153,6 +153,7 @@ business; the DOS 2.0 "Inherited rules audit" covers them for 2.0.
 |---|---|---|---|
 | original | `checkEveryStep` | the winner is checked on an End Turn's last step only | verified: rules-original `checkElimination505`, CONFIRMED (`FUN_1007acf0`, "on the last step of an End Turn"); the engine's own note cites `FUN_100728d0` |
 | original | `maxPlayers` | 16 players | verified: 16 player slots (the masks for 16 in `FUN_1006c4d0`): up to 8 humans (`FUN_100b7f90`: a human joins while fewer than 8 are in) and 8 computers (`FUN_100b8770` @100b89a0: the computers' records after the humans', fewer than 16 in all and at most 8; 8 names are drawn, `FUN_10059570`) |
+| original | `outfits` | 16 outfits | verified: PICT 10000's player strip (`assets/skins/mac5/players.png`) has 16 outfits a sex (rows 0-15; then your white hat, the X and the pact faces), and a player's hat byte (+0x8d) picks the row. The patch's `twentyPlayers` makes it 20 (new colours, `tools/extract/outfits.py`) |
 | original | `maleNames` | the computers' names from `js/data.js` | unused: `rs.computerIdentity` (`computerIdentity505`) names the computers itself, from the same lists (STR# 6280, `FUN_10095d50`) |
 | original | `femaleNames` | as `maleNames` | unused: as `maleNames` (STR# 6281) |
 | original | `starNames` | `js/data.js`'s 255 star names (5.0.5's) | verified: palm-findings, "Star names: 5.0.5's" 255 (tSTL 6060 against 5.0.5) |
@@ -199,6 +200,7 @@ iOS program:
 | ios | `battleText` | the engine's battle report wording | unused: 5.0.5's `battle505` (the iOS battles `0x100020734` = `FUN_1007e870`) |
 | ios | `checkEveryStep` | the winner on the last step only | verified: the iOS turn `0x10002dca8` = `FUN_10072a10`, the winner on the last step (ios-findings, "The turn") |
 | ios | `maxPlayers` | 16 players | verified: 16 slots kept (ios-findings: "keeps 5.0.5's 220-star cap, its 16 player slots"); one of them human (`rs.maxHumans`, `fixOptions`) |
+| ios | `outfits` | 16 outfits | verified: the app's `enemy_0`-`enemy_15` and `player_list_0`-`15` (16 = yours), a man's and a woman's |
 | ios | `maleNames` | the engine's names | unused: 5.0.5's `computerIdentity505`; iOS draws the same way (`-[NewGameScene SetupExtraGameInfo:]` 0x1000162d8: 8 slots, the interface's rand(1, 2) == 1 a man, a name of that sex drawn again while an earlier slot has it), from the same 20 and 22 names ("Male / Female Computer Names") |
 | ios | `femaleNames` | the engine's names | unused: as `maleNames` |
 | ios | `femaleComputers` | 45 % | unused: as `maleNames` (a woman one time in two) |
@@ -220,6 +222,7 @@ same source (android-findings, "The same as iOS 1.2.9"), so each default is iOS'
 | android | `battleText` | the engine's battle report wording | same as iOS (the rule core is the same source) |
 | android | `checkEveryStep` | the winner on the last step only | same as iOS (the rule core is the same source) |
 | android | `maxPlayers` | 16 players | same as iOS (the rule core is the same source) |
+| android | `outfits` | 16 outfits | same as iOS (the same pictures) |
 | android | `maleNames` | the engine's names | same as iOS (the rule core is the same source) |
 | android | `femaleNames` | the engine's names | same as iOS (the rule core is the same source) |
 | android | `femaleComputers` | 45 % | same as iOS (the rule core is the same source) |
