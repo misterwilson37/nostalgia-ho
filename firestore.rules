@@ -281,7 +281,7 @@ service cloud.firestore {
           let d = request.resource.data;
           return d.keys().hasOnly(['uid', 'seat', 'turn', 'createdAt', 'data', 'enc', 'size', 'raw'])
             && d.keys().hasAll(['uid', 'seat', 'turn', 'createdAt', 'data', 'enc', 'size'])
-            && d.uid == uid && whole(d.seat, 0, 7) && d.turn == int(t) && d.createdAt == request.time
+            && d.uid == uid && whole(d.seat, 0, 19) && d.turn == int(t) && d.createdAt == request.time
             && d.data is bytes && d.data.size() <= 1000000 && d.size == d.data.size()
             && (!('raw' in d) || whole(d.raw, 0, 100000000)) && d.enc in ['gzip', 'json'];
         }

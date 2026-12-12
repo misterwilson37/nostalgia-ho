@@ -546,6 +546,8 @@ async function playTurnIn(page, t, byHand) {
   return 'sent';
 }
 async function onlineGame(browser, o) {
+  // --game=<words>: only the online games whose label has them ("--game=10 players")
+  if (opt('game', null) && !o.label.includes(opt('game', null))) return;
   const P = [];
   for (let i = 0; i < o.seats; i++) { P.push(await fresh(browser, { name: 'P' + (i + 1) })); await guest(P[i].page); }
   const host = P[0].page;
@@ -613,7 +615,12 @@ async function onlineGame(browser, o) {
       await host.click('.scrim button:text-is("End their turn")');
     }
     const ok = await waitFor(async () => { const vs = await Promise.all(P.map(x => view(x.page))); return vs.every(v => v.turn === t + 1 && v.checks.some(c => c.turn === t + 1)) ? vs : null; }, 60000);
-    if (!ok) { check(false, `${o.label}: turn ${t} wasn’t played in every browser`); bad++; break; }
+    if (!ok) {
+      check(false, `${o.label}: turn ${t} wasn’t played in every browser`); bad++;
+      // (what each page had: its turn, who it waits for, its checks)
+      for (const [i, x] of P.entries()) { const v = await view(x.page).catch(() => null); console.log(`     P${i + 1}: ${v ? JSON.stringify({ turn: v.turn, status: v.status, waiting: v.waiting, sent: v.sent, checks: (v.checks || []).length }) : '(no view)'}`); if (SHOTS && v && !v.sent) await x.page.screenshot({ path: `${SHOTS}/unsent-P${i + 1}-${t}.png` }); }
+      break;
+    }
     const same = ok.every(v => v.digest === ok[0].digest);
     const checks = ok.map(v => v.checks.find(c => c.turn === t + 1));
     if (!same || !checks.every(c => c.ok)) bad++;

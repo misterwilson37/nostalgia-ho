@@ -208,6 +208,7 @@ await allow('a player sends their orders', setDoc(oref(B, 0, b), ord(b, 0)));
 await deny('a player sends them again', setDoc(oref(B, 0, b), ord(b, 0)));
 await deny('a player sends another’s orders', setDoc(oref(B, 0, a), ord(a, 0)));
 await deny('orders for a turn the game isn’t on', setDoc(oref(A, 1, a), ord(a, 1)));
+await deny('orders from a seat past the 20th', setDoc(oref(A, 0, a), ord(a, 0, { seat: 20 })));
 await deny('a player not in the game reads the orders', getDocs(collection(C.db, 'games', 'g1', 'turns', '0', 'orders')));
 await allow('a member reads the orders', getDocs(collection(A.db, 'games', 'g1', 'turns', '0', 'orders')));
 await allow('a member reads the state', getDoc(doc(A.db, 'games', 'g1', 'states', '0')));

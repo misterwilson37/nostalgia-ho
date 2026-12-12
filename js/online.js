@@ -51,7 +51,7 @@
 const HO = typeof module !== 'undefined' ? require('./engine.js') : root.HO;
 // ids a seat may make in a turn (a seat's block); far more than a turn ever
 // makes (a fleet or design each), and 8 seats a turn for 2,600 turns stay
-// under 2^31
+// under 2^31 (20 seats: 1,070 turns, 10,700 years at 10 a turn)
 const BLOCK = 100000;
 // the engine's commands that change the game (engine.js API): recorded when
 // the page calls them on the online game, played again by name
