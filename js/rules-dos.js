@@ -2149,6 +2149,7 @@ E.registerRules('dos', Object.assign({}, O, {
   ai: 'dos',
   maxDesigns: 20,                         // CONFIRMED (10e8:1538, box3280; the computers too, FUN_1020_4019)
   maxPlayers: 20,                         // CONFIRMED: 20 player slots (FUN_1030_0c97, FUN_1040_4028)
+  maxHumans: 20,                          // CONFIRMED (FUN_9000_d820 sets the game file's most people to 20, FUN_a000_b744 joins below it; Mac 2.0.1: CreateGalaxy @e00ce, CreateNewPlayer @101d10)
   queueSlots: QUEUE_SLOTS,                // CONFIRMED (FUN_1040_1479): three (design, count) slots per colony
   queueMergeAny: true,                    // CONFIRMED (FUN_10e8_16e4): a design already queued gets the new ships
   // CONFIRMED: "Sorry, you can only send ten messages per turn." (string 160); each

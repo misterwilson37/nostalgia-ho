@@ -2207,6 +2207,7 @@ E.registerRules('301', Object.assign({}, D, {
   barGrid: { n: 10, tick: 2, line: false, above: true },
   barLocked: barLocked301, battlePanel: D.battlePanelMac,
   maxPlayers: 20,          // CONFIRMED (doCreateGalaxyDlg @f0550): 0-19 computers
+  maxHumans: 20,           // CONFIRMED (CreateGalaxy @f0004, docs/301fr-findings.md): 20 less the computers may join (the French release: 2, js/languages.js)
   maxDesigns: MAX_DESIGNS,
   chatLimit: 10,           // CONFIRMED (SendAMessage @95f14, STR# 1020.17): ten messages a turn
   // the Send Message window (SendMessage @140fa2), below

@@ -777,7 +777,7 @@ function feature(G, name) { return !!(rules(G).features || {})[name]; }
 // fix. A saved game without G.opts.patch plays the version as released.
 // (A ruleset built with Object.assign over another must set its own fixes.)
 function fixes(rs) { return (rs && rs.fixes) || []; }
-// the most people a version lets play, with the patch on or off (rs.maxHumans; null or left out: the remake's hot seat, up to 8).
+// the most people a version lets play, with the patch on or off (rs.maxHumans; null or left out: the remake's hot seat, up to 8; 1.2 19, 2.0, 3.0.1 and 4.0.5 20).
 // A patch fix may lift it (a fix's own maxHumans: the Palm's palmHotSeat); 3.0.1F's two-human limit and its fix are the French
 // release's own rules (rs.lang.fr.releaseRules, fix frTwoHumans), already laid over rs by inLanguage
 function maxHumans(rs, patch) {
@@ -1516,7 +1516,7 @@ function newGame(opts) {
   if (rs.fixOptions) rs.fixOptions(opts);
   // opts.humans: [{ name, female }] for a hot-seat game; else one human from opts.name / opts.female
   // (rs.maxHumans: the most people a version lets play, in this language: 3.0.1F's two)
-  const H = Array.isArray(opts.humans) && opts.humans.length ? opts.humans.slice(0, Math.min(8, maxHumans(rs, !!opts.patch) || 8)) : [{ name: opts.name, female: opts.female }];
+  const H = Array.isArray(opts.humans) && opts.humans.length ? opts.humans.slice(0, maxHumans(rs, !!opts.patch) || 8) : [{ name: opts.name, female: opts.female }];
   const nHum = H.length;
   const nComp = clamp(opts.computers | 0, nHum > 1 ? 0 : 1, (rs.maxPlayers || 16) - nHum); // 4.0.5: up to 20 players
   const nPlayers = nComp + nHum;

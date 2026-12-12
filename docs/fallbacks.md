@@ -364,14 +364,8 @@ missing, rather than claim it. Mac 1.0 (`10`) is 1.2's ruleset copied (js/rules-
 | palm | `graphStanding` | the Graph History keeps no technology standing | unused (12 Dec 2026): the Palm has no Graph History (its forms: Galaxy, $, Message History, Build, Organize and the menus' windows, all in `docs/status-palm.md`; none is a graph) |
 | 10 | `graphStanding` | the Graph History keeps no technology standing | as 1.2 (as 1.2: rules-10 is 1.2's rules but for what the manuals say; no 1.0 program survives, so this is rules-10's GUESS) |
 | original | `maxHumans` | up to 8 people (the remake's hot seat) | verified: 5.0.5's Num Humans menu offers 1 to 8 (`docs/505-windows.md`, MENU 206) |
-| 301 | `maxHumans` | up to 8 people (the remake's hot seat) | settled, **differs** (wording 12 Dec 2026; it was written as a gap though the limit was known): the English 3.0.1 lets 20 − computers join (301fr-findings, `CreateGalaxy` @f0004); the remake stops at 8. Raising it is Jake's call |
 | 301 | `buildFailed` | a purchase that fails for metal or money ends the order and leaves nothing behind | not read: whether this version's failed purchase uses anything up (5.0.5's, the Palm's and iOS's still take a building place: js/rules-original.js buildFailed505, 9 Dec 2026) |
-| 12 | `maxHumans` | up to 8 people (the remake's hot seat) | settled 12 Dec 2026, **differs**: 1.2 lets up to 19 people join (20 slots less the computer, only in 2000: `docs/12-findings.md`, Joining, CONFIRMED `CreateNewPlayer`); the remake stops at 8. Raising the hot seat's limit is Jake's call |
 | 12 | `buildFailed` | a purchase that fails for metal or money ends the order and leaves nothing behind | not read: whether this version's failed purchase uses anything up (5.0.5's, the Palm's and iOS's still take a building place: js/rules-original.js buildFailed505, 9 Dec 2026) |
-| 405 | `maxHumans` | up to 8 people (the remake's hot seat) | gap, narrowed 12 Dec 2026: the Mac 4.0.5's limit is 20 people (row mac405); the Windows 95 program's join check not found yet (it is the same game, but not read) |
-| dos | `maxHumans` | up to 8 people (the remake's hot seat) | settled 12 Dec 2026, **differs**: 2.0 lets up to 20 people join: the game file's header holds the count of people (+4) and its most (+2), set to 20 for a new game (`FUN_9000_d820`: `[1] = 0x14`, the year 2000); `FUN_a000_b744` joins one while the count is below the most and the year is 2000 (else string 3060, too late), and at the most says string 3020, "this galaxy is already full"; a computer joins through it too without counting (its `param_3`). How the computers then fit the 20 slots was not read. The remake stops at 8; raising it is Jake's call |
-| mac20 | `maxHumans` | up to 8 people (the remake's hot seat) | settled 12 Dec 2026 by its strings only, **differs**: 2.0.1 has 2.0's join alerts ("this galaxy is already full", "too late to join"); its code not read. The remake stops at 8 |
-| mac405 | `maxHumans` | up to 8 people (the remake's hot seat) | settled 12 Dec 2026, **differs**: up to 20 people, and 20 players in all: `AddPlayer` (Mac 68k @144162) refuses a newcomer when the players (-$2fd8(a5)) are 20, STR# 6180.30 "the maximum number of players", or the people (-$2fd6(a5)) are 20, 6180.31 "the maximum number of humans", then counts it in both. The remake stops at 8; raising it is Jake's call |
 | original | `namesFile` | the version's own name lists only | gap: the names file is 1.2's to 4.0.5's (evolution.md, "Names"); whether this version keeps names between games not checked |
 | palm | `namesFile` | the version's own name lists only | gap: the names file is 1.2's to 4.0.5's (evolution.md, "Names"); whether this version keeps names between games not checked |
 | ios | `namesFile` | the version's own name lists only | gap: the names file is 1.2's to 4.0.5's (evolution.md, "Names"); whether this version keeps names between games not checked |
@@ -487,6 +481,13 @@ are now the ruleset's own, from the code (`docs/original-findings.md`, section 1
   `hx.tr`), `maxHumans` (5 rows, now saying each version's own limit: 1.2 19 people, 2.0 20, Mac 4.0.5 20, 3.0.1 20 less the
   computers, all above the remake's 8, which is Jake's call; Windows 95 4.0.5 still open), `reportHistory` (the Palm: unused).
   **15 left:** `fleetDesc` (4), `namesFile` (4), `reportHistory` (5), Windows 95 4.0.5's `maxHumans`, Mac 1.0's `organized`.
+  **12 Dec 2026, later, at Jake's ask: the limits built.** 1.2, 2.0 (DOS, Windows 3.1, Mac 2.0.1), 3.0.1 and 4.0.5 (Windows 95 and Mac)
+  now have their own `maxHumans`, so their six rows are gone from the tables: 1.2 19 (`CreateNewPlayer`); 2.0 20 (DOS
+  `FUN_9000_d820` / `FUN_a000_b744`; Mac 2.0.1 read since: `CreateGalaxy` @e00ce sets the most people to 20, `CreateNewPlayer`
+  @101d10 refuses at it with ALRT 3020 and after 2000 with ALRT 3060); 3.0.1 20 less the computers (`CreateGalaxy` @f0004; the
+  French release's 2, which its patch fix `frTwoHumans` now lifts to 20); 4.0.5 20 (Mac `AddPlayer` @144162; Windows 95 read
+  since: `FUN_00475d42` refuses a newcomer when the players, `DAT_005b338a`, or the people, `DAT_005b338c`, are past 19, strings
+  0x1e and 0x1f). **14 left.**
 
 - **5.0.5**: none of the rules (Name a Star at a new rank is now its own, `FUN_1005e2b0`;
   only the rank window's words are borrowed from the iOS port, docs/open-questions.md).

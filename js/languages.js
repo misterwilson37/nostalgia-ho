@@ -1769,7 +1769,7 @@ if (R301) {
       out.say = Object.assign({}, out.say, { fleet: fleetSay(BATTLE_301F) });
       // the patch's fixes of 3.0.1F's own rules, added to rs.lang.fr.releaseRules when the patch is on (engine.js inLanguage)
       out.fix = Object.assign({}, out.fix, {
-        frTwoHumans: { releaseRules: { maxHumans: null } },
+        frTwoHumans: { releaseRules: { maxHumans: 20 } },
         frFleetRows: { releaseRules: { otherFleetRow: otherFleetRow301F } },
       });
     }

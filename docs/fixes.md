@@ -374,8 +374,8 @@ Organize Fleets takes the least fuel used, `OrganizeFleets` @1137e6) and `attack
    the 20-player extension to be bought from the publisher) and `ReadGalaxyInfo @12065a` refuses a
    galaxy file with more. The English program has the same box and never shows it. By default a
    French game keeps the limit and its box. *Fix:* a French game takes as many people as the English
-   3.0.1 does (20 minus the computers in the program; the remake's New Game, online lobby and saved
-   games take up to the New Game window's count), `rs.lang.fr.fix.frTwoHumans`.
+   3.0.1 does (20 minus the computers; 12 Dec 2026: the New Game window and saved games now take the
+   20, the online lobby up to its 8 seats), `rs.lang.fr.fix.frTwoHumans`.
 
 ### Quirk or design (left as released)
 

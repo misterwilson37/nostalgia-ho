@@ -6543,10 +6543,10 @@ function hostOnline(options) {
     let r;
     try { r = options(); } catch (e) { showBug(e, 'Play online'); return; }
     const { d, o } = r, rs = HO.RULESETS[o.rules] ? HO.rulesIn(o.rules, o.lang || null, !!o.patch) : {};
-    if ((HO.maxHumans(rs, !!o.patch) || 6) < 2) { toast(`${editionLabel(o.rules)} is for one player: online play needs a version several people can play.`); return; }
+    if ((HO.maxHumans(rs, !!o.patch) || 8) < 2) { toast(`${editionLabel(o.rules)} is for one player: online play needs a version several people can play.`); return; }
     // the page's own look stays its own; the seed is drawn when the game starts
     for (const k of ['sounds', 'os', 'humans']) delete o[k];
-    const seats = Math.min(Math.max(2, +d.humans || 2), Math.min(8, HO.maxHumans(rs, !!o.patch) || 6));
+    const seats = Math.min(Math.max(2, +d.humans || 2), Math.min(8, HO.maxHumans(rs, !!o.patch) || 8));
     closeModal();
     const body = el('div', { class: 'lobby' }, el('p', { class: 'sub' }, 'Making the game…'));
     modal('Play online', body, { cls: 'small', sticky: true });
@@ -6567,7 +6567,7 @@ function openLobby(id) {
     ONL.card = c;
     if (c.status !== 'lobby') { closeModal(); openOnlineGame(id); return; }
     const host = c.host === uid, link = `${location.origin}${location.pathname}?join=${c.code}`;
-    const rs = HO.RULESETS[c.rules] ? HO.rulesIn(c.rules, (c.opts && c.opts.lang) || null, !!(c.opts && c.opts.patch)) : {}, maxSeats = Math.min(8, HO.maxHumans(rs, !!(c.opts && c.opts.patch)) || 6);
+    const rs = HO.RULESETS[c.rules] ? HO.rulesIn(c.rules, (c.opts && c.opts.lang) || null, !!(c.opts && c.opts.patch)) : {}, maxSeats = Math.min(8, HO.maxHumans(rs, !!(c.opts && c.opts.patch)) || 8);
     const seatSel = el('select', { 'aria-label': 'Seats', disabled: host ? false : 'disabled', onchange: (e) => CLOUD.games.settle(id, { nSeats: +e.target.value }).catch(er => toast(CLOUD.errorText(er))) },
       ...[...Array(maxSeats - 1).keys()].map(i => i + 2).filter(n => n >= c.members.length).map(n => el('option', { value: String(n), selected: n === c.nSeats ? 'selected' : false }, String(n))));
     const names = c.members.map((u, i) => el('li', null, `${i + 1}. ${((c.names || {})[u] || {}).name || 'Player'}${u === c.host ? ' (host)' : ''}${u === uid ? ' (you)' : ''}`));
@@ -7034,9 +7034,9 @@ function newGameDialog() {
   // and, only while Full Hoedown is checked, every release's jokes in this game
   const hoAllBox = el('label', { class: 'chk modern hoedown hoedown-all' }, el('input', { type: 'checkbox', name: 'hoedownAll', checked: localStorage.getItem('ho5.hoedownAll') === '1' ? 'checked' : false }),
     el('span', null, HOEDOWN_ALL_TEXT));
-  // hot seat: names and hats for players 2..6
+  // hot seat: names and hats for players 2..20 (rs.maxHumans: 1.2 19, 2.0, 3.0.1 and 4.0.5 20; the others the remake's 8)
   const seats = el('div', { class: 'group seats' });
-  for (let i = 2; i <= 6; i++) seats.append(el('label', { 'data-seat': i }, el('span', null, `Player ${i}`),
+  for (let i = 2; i <= 20; i++) seats.append(el('label', { 'data-seat': i }, el('span', null, `Player ${i}`),
     el('span', { class: 'seat' }, el('input', { name: 'h' + i, value: localStorage.getItem('ho5.name' + i) || 'Player ' + i, maxlength: 20, 'aria-label': `Player ${i} name` }),
       el('select', { name: 'hf' + i, 'aria-label': `Player ${i} hat` }, el('option', { value: '0' }, 'Cowboy'), el('option', { value: '1' }, 'Cowgirl')))));
   // Version and Edition pick the rules; Skin and OS look how they show
@@ -7090,7 +7090,7 @@ function newGameDialog() {
     el('label', null, el('span', null, 'Your name'), el('input', { name: 'name', value: localStorage.getItem('ho5.name') || accountName(), maxlength: 20 })),
     el('label', null, el('span', null, 'Galaxy name'), el('input', { name: 'galaxy', value: 'Milky Way', maxlength: 24 })),
     sel('female', 'Your hat', [['0', 'Cowboy'], ['1', 'Cowgirl']], '0'),
-    sel('humans', 'People playing on this computer', [1, 2, 3, 4, 5, 6].map(n => [String(n), n === 1 ? 'Just me' : `${n} (take turns)`]), '1'),
+    sel('humans', 'People playing on this computer', Array.from({ length: 20 }, (_, i) => i + 1).map(n => [String(n), n === 1 ? 'Just me' : `${n} (take turns)`]), '1'),
     sel('computers', 'Computer players', [...[...Array(20).keys()].map(n => [String(n), String(n)]), ['any', 'Any (1-8)']], '4'),
     seats,
     startSel,
@@ -7189,7 +7189,7 @@ function newGameDialog() {
     const lang0 = HO.languages(ngr).length ? (langSel.dataset.rules === d.rules ? langSel.value : (titleLang() === 'en' || HO.languages(ngr).includes(titleLang()) ? titleLang() : 'en')) : null;
     // (a release with a limit of its own, 3.0.1F's two people, keeps the other choices: choosing one gets the program's box,
     // rs.limitAlert, ALRT 3370; the patch, fix frTwoHumans, lifts it)
-    const rsH = HO.rulesIn(d.rules, lang0, !!d.patch), hsel = f.querySelector('select[name=humans]'), maxH = HO.maxHumans(rsH, !!d.patch) || 6;
+    const rsH = HO.rulesIn(d.rules, lang0, !!d.patch), hsel = f.querySelector('select[name=humans]'), maxH = HO.maxHumans(rsH, !!d.patch) || 8;
     humansLimit = rsH.limitAlert && maxH >= 2 ? { max: maxH, text: rsH.limitAlert } : null;
     for (const o of hsel.options) o.hidden = !humansLimit && +o.value > maxH;
     if (+hsel.value > maxH) hsel.value = String(maxH);
@@ -7198,6 +7198,10 @@ function newGameDialog() {
     for (const l of seats.querySelectorAll('[data-seat]')) l.hidden = +l.dataset.seat > nh;
     f.querySelector('select[name=computers] option[value="0"]').disabled = nh < 2;
     if (nh < 2 && d.computers === '0') f.querySelector('select[name=computers]').value = '1';
+    // and no more computers than the players' slots leave (rs.maxPlayers: 2.0, 3.0.1 and 4.0.5 20 in all; the engine makes no more)
+    { const room = (ngr.maxPlayers || 16) - nh;
+      for (const o of csel.options) if (/^\d+$/.test(o.value) && +o.value > Math.max(0, room)) o.hidden = true;
+      if (/^\d+$/.test(csel.value) && +csel.value > Math.max(0, room)) csel.value = String(Math.max(0, room)); }
     const claudeR = k === 'claude';
     // the version's time limit menu (its own choices, kept while it stays the same)
     const TLr = ngr.timeLimit && ngr.timeLimit.ids.includes(d.rules) && (!ngr.timeLimit.hotSeat || nh > 1) ? ngr.timeLimit : null;
@@ -7247,7 +7251,7 @@ function newGameDialog() {
   f.addEventListener('input', refresh); f.addEventListener('change', refresh);
   // a default name (the galaxy's, the players') follows the window's language
   // until the player types another
-  const defNames = [[f.querySelector('input[name=galaxy]'), 'Milky Way'], ...[2, 3, 4, 5, 6].map(i => [f.querySelector(`input[name=h${i}]`), `Player ${i}`])];
+  const defNames = [[f.querySelector('input[name=galaxy]'), 'Milky Way'], ...Array.from({ length: 19 }, (_, i) => i + 2).map(i => [f.querySelector(`input[name=h${i}]`), `Player ${i}`])];
   const ngLang = (l) => {
     const was = UIL.lang;
     if (!UIL.set(l)) return;
@@ -7265,7 +7269,7 @@ function newGameDialog() {
     renamePlayer(d.name, 'keep'); localStorage.setItem('ho5.name', d.name); localStorage.setItem('ho5.rules', d.rules); // (a new name keeps the points: the Palm's Creation asks first, crName)
     if (d.computers === 'any') d.computers = String(1 + Math.floor(Math.random() * 8));
     const ngr = HO.RULESETS[d.rules] || {};
-    const nh = Math.min(+d.humans || 1, HO.maxHumans(HO.rulesIn(d.rules, !langRow.hidden && d.lang ? d.lang : null, !patchBox.hidden && !!d.patch), !patchBox.hidden && !!d.patch) || 6);
+    const nh = Math.min(+d.humans || 1, HO.maxHumans(HO.rulesIn(d.rules, !langRow.hidden && d.lang ? d.lang : null, !patchBox.hidden && !!d.patch), !patchBox.hidden && !!d.patch) || 8);
     if (ngr.optionBoxes === false) { d.alliances = d.luck = d.novas = 'on'; } // no boxes: all on
     const humans = nh > 1 ? [{ name: d.name || 'Player 1', female: d.female === '1' }] : null;
     for (let i = 2; i <= nh; i++) { humans.push({ name: d['h' + i] || 'Player ' + i, female: d['hf' + i] === '1' }); localStorage.setItem('ho5.name' + i, d['h' + i] || ''); }

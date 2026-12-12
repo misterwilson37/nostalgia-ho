@@ -101,7 +101,8 @@ Where a browser can't do what the original did, or the remake had to pick.
 ### Every version
 
 - **One game per browser**, saved automatically after every move; no game files.
-- **Hot seat instead of network play**: up to six people take turns on one computer, with
+- **Hot seat instead of network play**: as many people as the version let join (1.2: 19; 2.0, 3.0.1 and 4.0.5: 20; the
+  others 8; 12 Dec 2026) take turns on one computer, with
   a cover screen between turns and no passwords.
 - **Its own random numbers**, so a game can't be replayed move for move against an original.
 - **Browser storage** for the Halls of Fame, master points, ranks, Game Center records

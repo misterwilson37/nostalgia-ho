@@ -455,6 +455,7 @@ E.registerRules('12', Object.assign({}, D, {
   // the New Game window lists rulesets by year, then version (engine.js ruleOptions)
   version: '1.2', platform: 'Mac, French', year: 1992,
   maxPlayers: 20,          // CONFIRMED (CreateGalaxy): 20 player slots, one of them the computer
+  maxHumans: 19,           // CONFIRMED (CreateNewPlayer, docs/12-findings.md "Joining"): up to 19 people, the 20 slots less the computer
   // CONFIRMED: no notice when another player's fleet arrives at your colony
   // (MoveShips @a20ee only tells the fleet's owner; STR# 1000 has no such text)
   // CONFIRMED: no messages between players. Nothing writes the outgoing list

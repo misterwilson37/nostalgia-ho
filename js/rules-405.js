@@ -2592,6 +2592,7 @@ E.registerRules('405', Object.assign({}, D, {
   hints: true,             // CONFIRMED (FUN_004320f8): a hint every step (above)
   hintTexts: HINTS405,
   maxPlayers: 20,          // CONFIRMED (FUN_00448856): 0-19 computers, 20 players
+  maxHumans: 20,           // CONFIRMED (FUN_00475d42, the join: refused when the players or the people are past 19; the Mac's AddPlayer @144162 the same)
   maxDesigns: MAX_DESIGNS,
   chatLimit: 10,           // CONFIRMED (string 755): ten messages a turn
   // the Send Message window (FUN_0049a8e1, FUN_0049b2d0), below

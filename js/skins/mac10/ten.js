@@ -536,7 +536,7 @@ window.HOMAC10_BUILD = (K) => {
       return sl;
     };
     const hum = field('humans'), comp = field('computers'), stars = field('t_stars');
-    bar('Max # of Human Players:', 33, 'humans', 1, 10, () => (hum ? hum.value : 1), (x) => { if (hum) { hum.value = String(Math.min(x, Math.max(...[...hum.options].map(o => +o.value || 0)))); fire(hum); } });
+    bar('Max # of Human Players:', 33, 'humans', 1, 10, () => (hum ? hum.value : 1), (x) => { if (hum) { hum.value = String(Math.min(x, Math.max(...[...hum.options].filter(o => !o.hidden).map(o => +o.value || 0)))); fire(hum); } });
     bar('# of Computer Players:', 65, 'computers', 0, 10, () => (comp && /^\d+$/.test(comp.value) ? comp.value : 4), (x) => { if (comp) { comp.value = String(x); fire(comp); } });
     bar('Number of Stars:', 95, 't_stars', 32, 109, () => (stars ? stars.value : 60), (x) => { if (stars) { stars.value = String(x); fire(stars); } });
     const radios = (title, top, name, opts) => {
