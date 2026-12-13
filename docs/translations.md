@@ -740,7 +740,7 @@ translated from their English, with the source line saying so):
   editing the notes. English stays the source: the rows are keyed by it. A document shows in
   the language only when every line of it has a row (`inLang` in `js/skins/classic/ui.js`);
   otherwise it is English with the line that says so.
-- **The four manuals** (5.0.5, 4.0.5, 3.0.1, 2.0-dos; and, since 13 Dec 2026, `2.0-dos-printed`, the printed MS-DOS manual, which now serves DOS 2.0 Help (1.2F Help opens the Mac 2.0 manual) and replaces `2.0-dos` there; its footer names New World Computing, `manualtr.py` 1.4.0; Turkish, Spanish and German reviewed by Gemini and corrected on 13 Dec 2026, French unreviewed), in `assets/manuals/<version>-<code>/`,
+- **The four manuals** (5.0.5, 4.0.5, 3.0.1, 2.0-dos; and, since 13 Dec 2026, `2.0-dos-printed`, the printed MS-DOS manual, which now serves DOS 2.0 Help (1.2F Help opens the Mac 2.0 manual) and replaces `2.0-dos` there; its footer names New World Computing, `manualtr.py` 1.4.0; all four reviewed by Gemini and corrected on 13 Dec 2026, no native speaker), in `assets/manuals/<version>-<code>/`,
   built from the translators' tables (`docs/translations-notes/manuals/`) by
   `tools/manuals/translate/manualtr.py`; pictures and style are linked from the English
   folder. Each page ends with a line saying it is the remake's translation, linking its
