@@ -172,6 +172,21 @@ Checked and the same (CONFIRMED unless marked). The method is in
   `SpendPercentOnTech`, `SpendAmountOnShips`) are what iOS inlined. The only differences are the
   compilers': a division by zero is 0 on arm64 and goes to `__aeabi_idiv0` on Android (never reached:
   each divisor is a fleet's speed, a design's power or a nonzero total).
+- **The set-up, line by line (CONFIRMED, 13 Dec 2026).** `CreateGalaxy` (`0x2aac58`, iOS
+  `0x10002a38c`) and its four helpers read beside iOS's. **No difference in play.** The seed (÷5000)
+  and the star count (layouts 5 and 7 and the rest, 19..220); the six layouts (spiral, clusters, circle,
+  grid, scatter, hex: the ring and angle steps, the 20 and 50 tries, 70 and 63); the name shuffle;
+  every star record (temperature, gravity, metal, the 25·2^e and 1..5 draws); the computers' levels and
+  ranks from IQ; the money and metal by level (8000/200000, 20000/350000, 30000/500000, 41000/625000,
+  51000/750000); the starting techs, home star and Abundant star; every personality, including the
+  human's and the buy defaults (60, 120, 60, 120, 120, 100, 30, 60; iOS's packed copies at
+  `0x1000cf1a0`/`0x1000cf1b0` read from the binary and the same); the five starting designs and
+  fleets; the three report entries (−100000, −50000, −7500); the allied humans and allied computers
+  (+1000 regard); the start-order shuffle. The ring layout (`sub_2af018` / `0x10002d5b4`, ÷34, ÷3, the
+  360/remaining step, whose divisor was read from the machine code at `0x2af208`), the home stars
+  (`sub_2af3cc` / `0x10002d85c`: 20 tries, a minimum distance from 20 down to 0 by 4, 25 tries each)
+  and the two 4-ly checks (`sub_2af6f8` / `0x10002da74`, `sub_2af76c` / `0x10002db10`) are the same.
+  Offsets are iOS's less 0x10 (less 0x20 for the later pointers) in the game, less 4 in the player.
 - **The tables**, byte for byte: the 5,000 random numbers (iOS `0x1000d0fbc`, Android
   `0x2d2b5c`), the hit table (`0x1000d0f04`, `0x2d2aa4`), the 25 ranks (`0x1000cf1f4`,
   `0x2d7c60`), the demo caps (`0x2d1e50`), the difficulty rating's 0.9, 0.95, 0.97 (in
@@ -262,7 +277,8 @@ system's Back/Home/Recents bar on devices without keys.
   `MakeResultMessages`, `CalcShipMsgInfo`, `CalcRemainingEnemyPop`, `GetNumDrawnShips`
   and `CalcShipPileDimensions`, which write the reports and lay out the battle window.
   **Done 13 Dec 2026** also for the computer players, all 51 routines ("Computer players, line by line").
-  Not yet read line by line: the set-up, the turn, the fleet routines, CGame, the reports, CPlayer,
+  **Done 13 Dec 2026** also for the set-up (`CreateGalaxy` and its helpers, "The set-up, line by line").
+  Not yet read line by line: the turn, the fleet routines, CGame, the reports, CPlayer,
   CServerGame, CMiscUtils and CPrefs (`docs/coverage-android.md`).
 
 - **Many Scouts or Tankers**: the same as iOS (`updateCosts` `0x2b2bb8`, `showScoutWarning`

@@ -198,13 +198,19 @@ constructor's iOS twin is `0x100023894` (re-paired 13 Dec, see the battle record
 
 **Set-up (CreateGalaxy)**
 
+Read line by line on 13 Dec 2026, every routine in this table, from Ghidra's C beside iOS's, with the constants and the
+divisors Ghidra dropped read from the machine code: the same in every test, formula, constant and random range
+(`docs/android-findings.md`, "The set-up, line by line"). Re-paired the same day: the forward 4-ly check `sub_2af6f8` is
+iOS's `0x10002da74` (both are called from the ring layout, `sub_2af018` / `0x10002d5b4`, at the same place);
+`CalcStarRectCenter` (a drawing helper: a `Rect` and a `Point`) is Android only.
+
 | Android | Size | Name | iOS 1.2.9 | Size |
 |---|---:|---|---|---:|
 | `0x2aac58` | 17344 | `CreateGalaxy()` | `0x10002a38c` | 12840 |
 | `0x2af018` | 948 | `(static) sub_2af018` | `0x10002d5b4` | 680 |
 | `0x2af3cc` | 668 | `(static) sub_2af3cc` | `0x10002d85c` | 536 |
-| `0x2af668` | 144 | `CalcStarRectCenter()` | `0x10002da74` | 156 |
-| `0x2af6f8` | 116 | `(static) sub_2af6f8` | — (not on iOS: inlined or dead-stripped) |  |
+| `0x2af668` | 144 | `CalcStarRectCenter()` | — (not on iOS: inlined or dead-stripped) |  |
+| `0x2af6f8` | 116 | `(static) sub_2af6f8` | `0x10002da74` | 156 |
 | `0x2af76c` | 148 | `(static) sub_2af76c` | `0x10002db10` | 168 |
 
 **The turn and its helpers**
