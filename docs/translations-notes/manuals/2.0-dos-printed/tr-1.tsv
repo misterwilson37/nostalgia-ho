@@ -1,14 +1,14 @@
-3	Ana gezegenine en azından biraz benzeyen bir gezegen bulur bulmaz bir Koloni Gemisi inşa et ve gezegeni kolonileştir. Orada terraform ile sıcaklığını iyileştir, tüm madenini çıkar, sonra keşfe ve kolonileştirmeye devam etmek için üs olarak kullan. Birkaç yıl içinde yeni gezegenin nüfusu, ana gezegenin gibi hatırı sayılır bir kâr getirecek kadar büyür.
+3	Ana gezegenine en azından biraz benzeyen bir gezegen bulur bulmaz bir Koloni Gemisi inşa et ve gezegeni kolonileştir. Orada terraform ile sıcaklığını iyileştir, tüm madenini çıkar, sonra keşfe ve kolonileştirmeye devam etmek için üs olarak kullan. Yıllar içinde yeni gezegenin nüfusu, ana gezegenin gibi hatırı sayılır bir kâr getirecek kadar büyür.
 7	Spaceward Ho! kılavuzu (MS-DOS / Windows, New World Computing, 1992), PC Games Vault (pcgamesvault.com) tarafından sağlandı ve Jake Wilson tarafından 300 dpi ile tarandı. Metin taramalardan makineyle aktarıldı ve taramalarla yalnızca kısmen karşılaştırıldı; çizimler taramalardan kesilmiştir.
-13	Aslında Spaceward Ho!'nun dost gezegenlerle düşman gezegenleri ayırt etmenin bir yoluna ihtiyacı vardı. Her oyuncuya ayrı bir renk verseydik renkler çabucak tükenirdi, siyah beyaz oynayanlar da hiçbir şey ayırt edemezdi. Üstelik kendi gezegenlerinizi diğerlerinin arasında, yaşanamaz olanları da iyilerin arasında bulmak zor olurdu. Birinin aklına gezegenleri birbirinden ayırmak için onlara şapka giydirmek geldi ve sınır teması böyle doğdu. Oyunun işleyişi elbette saf “galaktik fetih stratejisi”dir, “uzayda kovboylar ve kızılderililer” değil.
-15	Yeni teknolojileri araştırmak kolaydır. Oyuncular penceresinde teknolojiye para harcarsın, gerisi kendiliğinden gelir. “Pencereler” menüsünden açılan Teknoloji Harcamaları Penceresinde teknoloji bütçeni ayarlayarak araştırmanı belirli alanlara yöneltebilirsin. Spaceward Ho!'da beş farklı teknoloji vardır: Menzil, Hız, Silahlar, Kalkanlar ve Mini.
+13	Aslında Spaceward Ho!'nun dost gezegenlerle düşman gezegenleri ayırt etmenin bir yoluna ihtiyacı vardı. Her oyuncuya ayrı bir renk verseydik renkler çabucak tükenirdi, siyah beyaz oynayanlar da hiçbir şey ayırt edemezdi. Üstelik kendi gezegenlerini diğerlerinin arasında, yaşanamaz olanları da iyilerin arasında bulmak zor olurdu. Birinin aklına gezegenleri birbirinden ayırmak için onlara şapka giydirmek gibi parlak bir fikir geldi ve sınır teması böyle doğdu. Oyunun işleyişi elbette saf “galaktik fetih stratejisi”dir, “uzayda kovboylar ve Kızılderililer” değil.
+15	Yeni teknolojileri araştırmak kolaydır. Oyuncu Penceresi’nde teknolojiye para harcarsın, gerisi kendiliğinden gelir. “Pencereler” menüsünden açılan Teknoloji Harcamaları Penceresi’nde teknoloji bütçeni ayarlayarak araştırmanı belirli alanlara yöneltebilirsin. Spaceward Ho!'da beş farklı teknoloji vardır: Menzil, Hız, Silahlar, Kalkanlar ve Mini.
 17	Menzil basittir: bir filonun yakıt ikmali gerekmeden ne kadar uzağa gidebileceğini belirtir. Menzili 6 olan bir gemi 3 kare uzağa gidip ikmal için dönebilir ya da 6 kare uzağa gidip orada mahsur kalabilir (gittiği yıldız senin değilse). Menzil 10 ise gemi 5 kare uzağa gidip sağ salim dönebilir ya da en fazla 10 karelik tek yönlü bir yolculuk yapabilir. Bu çok uzaktır ve düşman topraklarına derin akınlar yapmana ya da galaksinin kenarındaki gezegenleri keşfetmene izin verir.
-34	Seçili filo hakkında bilgi. (Bir filoyu listedeki adına tıklayarak seçin.)
-35	Tüm gezegenlerin hakkında genel bilgi. Tüm paran ve madenin bu rakamlardan gelir ve bunlara geri döner. Sağda son turdan beri değişim görünür.
-40	Örneğin bütçe çubuk grafiğiyle paranı kolonilerin arasında paylaştırırsın. Bir kısmını teknoloji araştırmasına ayırabilir, bir kısmını da ileriye saklayabilirsin. Bir gezegen adının sağındaki çubuğu ne kadar uzun yaparsan toplam bütçenin o kadar büyük payı o gezegene gider. Çubuk grafiğinde tıklayıp sürüklersen çubuk tıkladığın yere kadar uzar ya da kısalır, diğer çubuklara da orantılı olarak eklenir veya onlardan alınır.
-42	Bütçe çubukları daha küçük çubuk grafiklere ayrılabilir. Örneğin bütçe penceresinde “Teknoloji” sözcüğüne tıklayın. Teknoloji penceresi görünür. Bu, teknoloji harcamalarınızın ayrıntılı ve kesin bir görünümüdür.
-43	Yani bütçe penceresinde teknolojiye harcadığın parayı paylaştırır. Teknoloji penceresi hakkında daha fazlasını sonra öğrenirsin.
-45	Bir gezegen yalnızca hayatta kalmak için paraya ihtiyaç duyuyorsa çubukta, örnekteki Doobie'ninki gibi siyah bir çizgi görürsün. Bu çizgi gezegenin ihtiyaç duyduğu asgariyi gösterir. Gezegenin gelişimine yalnızca çizginin üstündeki miktar gerçekten gider; bu yüzden asgarinin epey üzerinde harcamak iyi olur.
+34	Seçili filo hakkında bilgi. (Bir filoyu listedeki adına tıklayarak seç.)
+35	Tüm gezegenlerin hakkında genel bilgi. Tüm paran ve madenin bu rakamlardan gelir ve bunlara geri döner. Sağda ise geçen turdan bu yana olan değişim gösterilir.
+40	Örneğin bütçe çubuk grafiğiyle paranı kolonilerin arasında paylaştırırsın. Bir kısmını teknoloji araştırmasına ayırabilir, bir kısmını da ileride kullanmak üzere saklayabilirsin. Bir gezegen adının sağındaki çubuğu ne kadar uzun yaparsan toplam bütçenin o kadar büyük payı o gezegene gider. Çubuk grafiğinde tıklayıp sürüklersen çubuk tıkladığın yere kadar uzar ya da kısalır, fark diğer çubuklara da orantılı olarak eklenir ya da onlardan düşülür.
+42	Bütçe çubukları daha küçük çubuk grafiklere ayrılabilir. Örneğin Bütçe Penceresi’nde “Teknoloji” sözcüğüne tıkla. Teknoloji Penceresi görünür. Bu, teknoloji harcamalarının ayrıntılı ve kesin bir görünümüdür.
+43	Yani Bütçe Penceresi’nde teknolojiye harcadığın parayı paylaştırır. Teknoloji Penceresi hakkında daha fazlasını sonra öğrenirsin.
+45	Bir gezegen yalnızca hayatta kalmak için paraya ihtiyaç duyuyorsa çubukta, örnekteki Doobie'ninki gibi siyah bir çizgi görürsün. Bu çizgi gezegenin ihtiyaç duyduğu en az tutarı gösterir. Gezegenin gelişimine yalnızca çizginin üstündeki miktar gerçekten gider; bu yüzden bu tutarın epey üzerinde harcamak iyi olur.
 46	@alt:Seçili gezegenin paneli, Doobie
 47	@alt:Seçili filonun bilgi paneli
 48	@alt:Maden stoku, toplam para ve toplam gelir paneli
@@ -19,15 +19,15 @@
 55	{i1}“Gemileri nasıl hareket ettiririm?”{/i1}
 56	Gemilerin bulunduğu yıldıza tıkla ve gitmelerini istediğin yıldıza sürükle. İki gezegen arasında bir çizgi görünür. Çizginin ucunda ok varsa fareyi bırak; “Hyahh!” sesini duyarsın. Gemiler yola çıktı. Yaklaşık iki turda hedef gezegene varmaları gerekir. Çizginin ucunda ok yoksa gemilerin gitmesini istediğin gezegen, seçili gemiler için çok uzaktadır.
 57	{i1}“Uzaylılar durmadan ana gezegenime saldırıyor ve tüm halkımı öldürüyor.”{/i1}
-59	{i1}“Nerede inşa ettiğimi unutuyorum.”{/i1}
+59	{i1}“Her şeyi nerede inşa ettiğimi takip edemiyorum.”{/i1}
 61	{i1}“Para israf etmeyecek şekilde harcamalarımı ayarlamakta zorlanıyorum.”{/i1}
 63	{i1}“Oyunun sırları nelerdir?”{/i1}
 65	{i1}“Oyun çok yavaş.”{/i1}
 67	{i1}“Patronum beni sürekli oyun oynarken yakalıyor. Hem oynayıp hem işimi nasıl koruyabilirim?”{/i1}
-68	Patronuna oyunların stres seviyeni düşük tutmak ve seni rahat bırakmaları için gerekli olduğunu açıkla, yoksa 1-800-WORKERS COMP'uararsın. Ciddi olarak: programı patronundan saklamak için DOS sürümünde F10'a, Windows'ta ALT-TAB'a basabilirsin. Daha da iyisi, patronuna bir kopya al ve seninle oynamasını sağla.
+68	Patronuna oyunların stres düzeyini düşük tutmak için gerekli olduğunu ve seni rahat bırakması gerektiğini açıkla, yoksa 1-800-WORKERS COMP'u arayacaksın. Şaka bir yana, programı patronundan saklamak için DOS sürümünde F10'a, Windows'ta ALT-TAB'a basabilirsin. Daha da iyisi, patronuna bir kopya al ve seninle oynamasını sağla.
 70	{i1}“Oyun sürekli çöküyor.”{/i1}
-71	Bize öyle bakma; yazılımımız asla çökmez. Başkasının suçu olmalı. Ciddi olarak: DOS'ta tüm bellekte kalıcı programları, Windows'ta tüm arka plan uygulamalarını kapatırsan Ho!'nun kurşun geçirmez olduğunu görmen muhtemeldir. Tekrarlanabilir bir çökme bulursan bizi arayıp anlat, sonraki sürümlerde düzeltelim.
-73	Diğer oyunculara göre nasıl durduğunu merak ediyorsan “Galaksi” menüsünden “Oyuncuları Karşılaştır…” seç. Bazı değerlerinin (silah teknolojisi veya gelir gibi) diğerlerininkilerle nasıl kıyaslandığını görürsün.
+71	Bize öyle bakma; yazılımımız asla çökmez. Başkasının suçu olmalı. Şaka bir yana, DOS'ta bellekte kalıcı tüm programları, Windows'ta tüm arka plan uygulamalarını kapatırsan Ho!'nun kurşun geçirmez olduğunu büyük olasılıkla göreceksin. Tekrarlanabilir bir çökme bulursan bizi arayıp anlat, sonraki sürümlerde düzeltelim.
+73	Diğer oyunculara göre nasıl durduğunu merak ediyorsan “Galaksi” menüsünden “Oyuncuları Karşılaştır…” komutunu seç. Bazı değerlerinin (silah teknolojisi veya gelir gibi) diğerlerininkilerle nasıl kıyaslandığını görürsün.
 77	Emeği Geçenler ve Garanti
 78	{b1}©1992 New World Computing, Inc.{br2/}Birinci Baskı{/b1}
 79	Ekteki yazılım programı ve bu kitap telif hakkıyla korunmaktadır. Tüm hakları saklıdır. Bu kitap, New World Computing, Inc.'in önceden yazılı izni olmadan tamamen veya kısmen kopyalanamaz, fotoğraflanamaz, çoğaltılamaz, çevrilemez ya da herhangi bir elektronik ortama veya makine tarafından okunabilir biçime indirgenemez. Bu kitapla birlikte gelen programın bölümleri, yalnızca satın alındığı bilgisayarda kullanım için gerekli olduğu ölçüde ve yalnızca ilk alıcı tarafından kopyalanabilir.
@@ -36,15 +36,15 @@
 83	SINIRLI 90 GÜNLÜK GARANTİ
 84	New World Computing, Inc., bu programın kaydedildiği orijinal diskin, normal kullanım ve bakım koşullarında satın alma tarihinden itibaren doksan (90) gün boyunca malzeme ve işçilik kusurlarından muaf olacağını garanti eder. Bu 90 gün içinde böyle bir kusur ortaya çıkarsa diski New World Computing, Inc.'e geri gönderebilir ve ücretsiz bir yedek disk alabilirsin. 90 günden sonra lütfen ortam ve kargo maliyetini karşılamak için 10,00 $ ekle.
 85	Bu garanti yalnızca bu program için ürün kayıt kartını daha önce geri gönderdiysen veya programın satın alma belgesinin bir kopyasını eklersen geçerlidir.
-86	NEW WORLD COMPUTING, INC., BU KILAVUZ VEYA KILAVUZDA TANIMLANAN YAZILIM, KALİTESİ, PERFORMANSI, TİCARİ ELVERİŞLİLİĞİ VEYA BELİRLİ BİR AMACA UYGUNLUĞU KONUSUNDA AÇIK YA DA ZIMNİ HİÇBİR GARANTİ VERMEZ. NEW WORLD COMPUTING, INC., BU ÜRÜNÜN KULLANIMINDAN VEYA İŞLEYİŞİNDEN KAYNAKLANAN DOĞRUDAN YA DA DOLAYLI HİÇBİR KAYIP VEYA ZARARDAN (HİZMET KESİNTİLERİ, İŞ KAYBI, KÂR KAYBI VEYA SONUÇ OLARAK DOĞAN ZARARLAR DAHİL, BUNLARLA SINIRLI OLMAMAK ÜZERE) SORUMLU DEĞİLDİR. (BAZI EYALETLER BU İSTİSNALARA İZİN VERMEZ, BU DURUMDA SENİ KAPSAMAYABİLİR.)
+86	NEW WORLD COMPUTING, INC., BU KILAVUZ VEYA KILAVUZDA TANIMLANAN YAZILIM, KALİTESİ, PERFORMANSI, TİCARİ ELVERİŞLİLİĞİ VEYA BELİRLİ BİR AMACA UYGUNLUĞU KONUSUNDA AÇIK YA DA ZIMNİ HİÇBİR GARANTİ VERMEZ. NEW WORLD COMPUTING, INC., BU ÜRÜNÜN KULLANIMINDAN VEYA İŞLEYİŞİNDEN KAYNAKLANAN DOĞRUDAN YA DA DOLAYLI HİÇBİR KAYIP VEYA ZARARDAN (HİZMET KESİNTİLERİ, İŞ KAYBI, KÂR KAYBI VEYA SONUÇ OLARAK DOĞAN ZARARLAR DAHİL, BUNLARLA SINIRLI OLMAMAK ÜZERE) SORUMLU DEĞİLDİR. (BAZI EYALETLER BU İSTİSNALARA İZİN VERMEZ, BU DURUMDA BU İSTİSNALAR SENİN İÇİN GEÇERLİ OLMAYABİLİR.)
 87	New World Computing, Inc., P.O. Box 4302, Hollywood, CA 90078
-94	Başlangıçta “Dumb” düzeyindeki bilgisayar oyuncuları bile zorlu rakipler olur; ama geliştikçe seni zorlamaz hâle gelirler. Zamanla, sen “Expert” oynarken bile “Smart” oyuncuları düzenli olarak yenebilirsin.
+94	Başlangıçta “Aptal” düzeyindeki bilgisayar oyuncuları bile zorlu rakipler olur; ama geliştikçe seni zorlamaz hâle gelirler. Zamanla, sen “Uzman” düzeyinde oynarken bile “Akıllı” oyuncuları düzenli olarak yenebilirsin.
 95	Gezegenleri Keşfetmek
 96	Sıcaklık ve Yerçekimi
-99	Yerçekimi, bir yıldız sisteminde değiştiremeyeceğin her şeyi temsil eder: güneşin gücünden uyduların gelgit kuvvetlerine kadar. Bazı yerler diğerlerinden daha az yaşanabilirdir. Ana gezegeninde 1,00 G vardır ve bir gezegen buna ne kadar yakınsa nüfusu o kadar iyi gider. 2,5 G'nin çok üzerindeki ya da 0,4 G'nin altındaki gezegenler asla kâr etmez ve uzun vadede kolonileştirmeye değmez. Ama madenin kıt bir kaynak olduğunu unutma; yaşanmaz bir gezegeni tüm madeni çıkarılana kadar kolonileştirmekten çekinme.
+99	Yerçekimi, bir yıldız sisteminde değiştiremeyeceğin her şeyi temsil eder: güneşin gücünden uyduların gelgit kuvvetlerine kadar. Bazı yerler diğerlerinden daha az yaşanabilirdir. Ana gezegeninde 1,00 G vardır ve bir gezegen buna ne kadar yakınsa nüfusu o kadar iyi durumda olur. 2,5 G'nin çok üzerindeki ya da 0,4 G'nin altındaki gezegenler asla kâr etmez ve uzun vadede kolonileştirmeye değmez. Ama madenin kıt bir kaynak olduğunu unutma; yaşanmaz bir gezegeni tüm madeni çıkarılana kadar kolonileştirmekten çekinme.
 104	Bir gezegenin kâr etmesi zaman alır, harika bir gezegenin bile. On yıllar boyunca para yatırır, terraform yapar ve nüfusun başlangıçtaki küçük topluluktan Galaktik İmparatorluğuna katkıda bulunan gelişen, kârlı bir koloniye dönüşmesini izlersin. Bir gezegen başlangıçta ne kadar kötüyse kâr etmesi o kadar uzun sürer.
-106	Bir gezegeni ayakta tutmak temelde 7.500 dolara mal olur. Ana gezegenin turda yalnızca yaklaşık 30.000 dolar kazandığından paran aynı anda ancak dört gezegene yeter. En fazla. Muhtemelen başlangıçta yalnızca bir tanesini, en azından başa baş noktasını geçene kadar kolonileştirmek isteyeceksin. Aksi hâlde tüm paranı yalnızca halkını hayatta tutmaya harcar, gezegenleri geliştirmeye, gemi yapmaya ve yeni teknolojiler araştırmaya az para ya da hiç para kalmaz.
-117	Bu, üzerinde koloni kurduğun ve nüfusunun kendini idare edecek kadar büyümesi için yeterince uzun süre elde tuttuğun bir gezegendir. Yıldızlararası işletmene para bile katabilir. Ana gezegenin bu türdendir.
+106	Bir gezegeni ayakta tutmak temelde 7.500 dolara mal olur. Ana gezegenin turda yalnızca yaklaşık 30.000 dolar kazandığından paran aynı anda ancak dört gezegene yeter. En fazla. Muhtemelen başlangıçta yalnızca bir tanesini, en azından başa baş noktasını geçene kadar kolonileştirmek isteyeceksin. Aksi hâlde tüm paranı yalnızca halkını hayatta tutmaya harcarsın; gezegenleri geliştirmeye, gemi yapmaya ve yeni teknolojiler araştırmaya ya çok az paran kalır ya da hiç kalmaz.
+117	Bu, üzerinde koloni kurduğun ve nüfusunun kendini idare edecek kadar büyümesi için yeterince uzun süre elde tuttuğun bir gezegendir. Yıldızlararası çabana para bile katabilir. Ana gezegenin bu türdendir.
 118	{b1}Kolonileştirilmiş, potansiyel olarak kârlı bir gezegen{/b1}
 120	{b1}Kolonileştirilmiş, yaşanmaz bir gezegen{/b1}
 128	{b1}Keşfedilmiş, yaşanabilir bir gezegen{/b1}
@@ -78,85 +78,85 @@
 206	{a1}Mesajlar ve Rapor Penceresi{/a1} {small2}(s. 12){/small2}
 208	{a1}Gezegen Bilgileri{/a1} {small2}(s. 15){/small2}
 213	{a1}Gezegenleri Keşfetmek{/a1} {small2}(s. 29){/small2}
-230	Windows'u her zamanki gibi başlatın.
-231	Spaceward Ho! 1 numaralı diskini A sürücüsüne takın.
-232	Program Yöneticisi'nin Dosya menüsünden Çalıştır'ı seçin.
-233	Komut Satırı kutusuna {b1}A:SETUP{/b1} yazın.
-234	Enter'a basın.
-235	Ekrandaki yönergeleri izleyin.
-236	Setup, Spaceward Ho!'yu sabit diskinize kurar, sonra Program Yöneticisi'nde bir Spaceward Ho! grubu oluşturur.
+230	Windows'u her zamanki gibi başlat.
+231	Spaceward Ho! 1 numaralı diskini A sürücüsüne tak.
+232	Program Yöneticisi'nin Dosya menüsünden Çalıştır'ı seç.
+233	Komut Satırı kutusuna {b1}A:SETUP{/b1} yaz.
+234	Enter'a bas.
+235	Ekrandaki yönergeleri izle.
+236	Setup, Spaceward Ho!'yu sabit diskine kurar, sonra Program Yöneticisi'nde bir Spaceward Ho! grubu oluşturur.
 237	{b1}Oyuna başlamak için:{/b1}
-238	Program Yöneticisi'nde Spaceward Ho! grubunu açın.
-239	Oynamak için Spaceward Ho! simgesine çift tıklayın.
+238	Program Yöneticisi'nde Spaceward Ho! grubunu aç.
+239	Oynamak için Spaceward Ho! simgesine çift tıkla.
 240	{b1}Windows'ta ses desteği:{/b1}
 241	Spaceward Ho!, Windows 3.1 multimedya uzantılarını ve uyumlu ses kartlarını destekler. Windows 3.1'i ses için ayarlamayı öğrenmek için Windows kılavuzuna bak. Ses kartın ya da Windows 3.1'in yoksa Spaceward Ho! ses için otomatik olarak PC hoparlörünü kullanır.
 243	{i1}Yeniden yapımın notu: gevşek {a2}Oyunu kurmadan önce READ ME{/a2} kâğıdı bu bölümün yerini alır (256 renk için 384 KB yerine 530 KB bellek ve VESA sürücüsünün kurulumunu belirtir).{/i1}
-244	Sabit diskinizde 3.500.000 bayt boş yer gerekir. Siyah beyaz veya 16 renk 640 KB RAM gerektirir. 256 renk için 384 KB'a kadar genişletilmiş veya genişleme belleği gerekir.
-245	Spaceward Ho! 1 numaralı diskini bilgisayarınızın disket sürücüsüne takın.
-246	Sürücü harfini ve iki nokta üst üste işaretini yazın (örneğin A: veya B:), sonra {b1}Enter{/b1}'a basın.
-247	{b1}INSTALL{/b1} yazın, sonra {b2}Enter{/b2}'a basın.
+244	Sabit diskinde 3.500.000 bayt boş yer gerekir. Siyah beyaz veya 16 renk 640 KB RAM gerektirir. 256 renk için 384 KB'a kadar genişletilmiş veya genişleme belleği gerekir.
+245	Spaceward Ho! 1 numaralı diskini bilgisayarının disket sürücüsüne tak.
+246	Sürücü harfini ve iki nokta üst üste işaretini yaz (örneğin A: veya B:), sonra {b1}Enter{/b1}'a bas.
+247	{b1}INSTALL{/b1} yaz, sonra {b2}Enter{/b2}'a bas.
 248	Kurulum programı bir yapılandırma seçer ve geçerli seçimi kullanmak isteyip istemediğini sorar. Seçim bilgisayar sistemine uyuyorsa {b1}Y{/b1}'ye bas. Seçimi değiştirmek istersen {b2}N{/b2}'ye bas.
 249	{b1}N{/b1}'ye bastıysan Müzik ve Efekt Seç penceresi görünür. Bilgisayarının ses kartına karşılık gelen numarayı yaz (ses kartı yoksa PC Hoparlörü veya Yok'u seç).
 250	Kurulum programı bir sürücü ve yol adı ister. Varsayılan yolu (C:\Ho!) {b1}Enter{/b1} ile kabul edebilir ya da kendi yolunu yazabilirsin.
 251	Kurulum programı geçerli yapılandırmayı kullanmak isteyip istemediğini bir kez daha sorar. Geçerli ayarlar istediğin yapılandırmaysa {b1}Y{/b1} yaz.
-252	Kurulum programı Spaceward Ho!'yu sabit diskinize kurmaya başlar. Zamanı geldiğinde sizden sonraki diski ister.
-253	Kurulum bittiğinde program, Spaceward Ho!'nun kurulduğu alt dizine çıkar. Oynamak için {b1}HO!{/b1} yazın.
+252	Kurulum programı Spaceward Ho!'yu sabit diskine kurmaya başlar. Zamanı geldiğinde senden sonraki diski ister.
+253	Kurulum bittiğinde program, Spaceward Ho!'nun kurulduğu alt dizine çıkar. Oynamak için {b1}HO!{/b1} yaz.
 254	Herhangi bir nedenle ayarları değiştirmek istersen sabit diskindeki Spaceward Ho! dizininde {b1}INSTALL{/b1} yaz. Bu, müzik ve ses yapılandırmanı değiştirmene izin verir.
 255	Çok Oyunculu Kurulum
-256	Lantastic, Workgroups için Windows ve diğer eşler arası ağlar için kurulum
+256	Lantastic, Windows for Workgroups ve diğer eşler arası ağlarda kurulum
 257	Bir bilgisayarı oyun dosyasının bekçisi olarak seç. Genellikle bu, oynayacağın en hızlı makinedir.
 258	Tüm oyuncuların erişebildiği bir dizin oluştur (örneğin F:\HODOWN). Bunu senin için ağ yöneticinin yapması gerekebilir. Dizinin {b1}Read, Write, Create, Erase, Modify{/b1} ve {b2}File Scan{/b2} öznitelikleri olmalıdır.
-259	Bu dizinin ağınızdaki tüm oyuncularla paylaşıldığından emin olun.
+259	Bu dizinin ağındaki tüm oyuncularla paylaşıldığından emin ol.
 260	Spaceward Ho!'yu başlat ve az önce oluşturduğun dizinde yeni bir oyun başlat.
-261	Tüm kullanıcıların bu dizine girmesini ve yeni oluşturulan oyunu açmasını sağlayın.
+261	Tüm kullanıcıların bu dizine girmesini ve yeni oluşturulan oyunu açmasını sağla.
 262	Erişim izinlerinde sorun yaşarsan oyunu başlatmadan önce DOS komut isteminde {b1}SHARE{/b1} yaz.
 263	Netware, Banyan Vines ve diğer istemci-sunucu ağları için kurulum
 264	Tüm oyuncuların erişebildiği bir dizin oluştur (örneğin F:\HODOWN). Bunu senin için ağ yöneticinin yapması gerekebilir. Dizinin {b1}Read, Write, Create, Erase, Modify{/b1} ve {b2}File Scan{/b2} öznitelikleri olmalıdır.
 265	{i1}Kurulumda veya uyumlulukta sorun yaşarsan Pasifik Standart Saati ile 9:00–12:00 ve 14:00–17:00 arasında New World müşteri hizmetlerini (818) 999-0607'den ara.{/i1}
 270	@alt:Rapor penceresinin ekran görüntüsü
 274	Çok oyunculu bir oyun, tek oyunculu bir oyuna çok benzer. Elbette asıl fark, karşılaştığın uzaylıların bir kısmının insanlar tarafından yönetilmesidir; bunlar bilgisayar oyunculardan çok daha sinsi ve kurnaz olabilir. Diğer fark, bir sonraki tura geçmeden önce diğer insanların turlarını bitirmesini beklemen gerektiğidir.
-276	Ağın yoksa ya da tek bir bilgisayarın varsa yine de çok oyunculu oynayabilirsin: bir makine kullan ve sırayla oynayın. Dosya menüsündeki “Turu Bitir ve Oyuncu Değiştir…” komutunu dene. Klavye kısayolu Ctrl-/ tuşlarıdır. (İlk turda oyunu kapatıp yeniden açman gerekebilir, ama sonra parola kutusuna ikinci oyuncunun adını yaz.) {i1}Ayrıca “Bir bilgisayarda çok oyunculu oyun başlatmak” ek kartına bak.{/i1}
+276	Ağın yoksa ya da tek bir bilgisayarın varsa yine de çok oyunculu oynayabilirsin: bir makineyi sırayla kullanarak oynayabilirsin. Dosya menüsündeki “Sırayı Bitir ve Oyuncu Değiştir…” komutunu dene. Klavye kısayolu Ctrl-/ tuşlarıdır. (İlk turda oyunu kapatıp yeniden açman gerekebilir, ama sonra parola kutusuna ikinci oyuncunun adını yaz.) {i1}Ayrıca “Bir bilgisayarda çok oyunculu oyun başlatmak” ek kartına bak.{/i1}
 282	Gemi yapmak istiyorsan bir gezegende gemi yapımına para harcamak yetmez. Spaceward Ho!'ya ne tür gemiler yapmak istediğini de söylemen gerekir. Gemi yapımı hakkında daha fazlası sonra.
 283	Bir gezegenin “geliri”, o gezegenin toplam bütçene kattığı ek paradır. Yeni kolonileştirilmiş bir gezegende gelir negatiftir, yani gezegeni sırf hayatta tutmak için para yatırman gerekir. Bir gezegen ana gezegenine (72° ve 1,00 G) ne kadar benzerse kâr potansiyeli o kadar büyüktür. Ama potansiyeli olan bir gezegen bile büyük bir nüfusa ulaşana kadar kâr etmez. Ana gezegenine çok az benzeyen gezegenler asla kâr etmez.
 285	Oyunu kurmadan önce READ ME (gevşek kâğıt)
 287	Oyunu kurmadan önce READ ME
 288	{b1}Bu, Spaceward Ho! kılavuzunun 2. sayfasındaki DOS kurulumunun yerini alır{/b1}
-289	Sabit diskinizde 3.500.000 bayt boş yer gerekir. Siyah beyaz veya 16 renk 640 KB RAM gerektirir. 256 renk için 530 KB'a kadar genişletilmiş veya genişleme belleği gerekebilir.
-290	Spaceward Ho! diskini bilgisayarınızın disket sürücüsüne takın.
+289	Sabit diskinde 3.500.000 bayt boş yer gerekir. Siyah beyaz veya 16 renk 640 KB RAM gerektirir. 256 renk için 530 KB'a kadar genişletilmiş veya genişleme belleği gerekebilir.
+290	Spaceward Ho! diskini bilgisayarının disket sürücüsüne tak.
 291	Kurulum programı bir VESA BIOS'unun veya VESA sürücüsünün kurulu olup olmadığını denetler. Spaceward Ho! normal video kipleri için buna ihtiyaç duymaz, ama SVGA kipleri gerektirir. VESA algılanmazsa senin için bir VESA sürücüsü kurmamızı isteyip istemediğini soran bir pencere görünür. Doğru sürücünün kurulabilmesi için ekran kartının üreticisini bilmelisin. VESA sürücülerimiz çalışmazsa ekran kartının üreticisiyle bağlantı kurman gerekir. Bir VESA sürücüsünü kurduktan ya da VESA penceresini atladıktan sonra kullanılabilir ekran kiplerinin bir listesi görünür (kullanılabilir kipler yıldız (*) ile işaretlidir). Kartının desteklediği bir çözünürlük seç.
-292	Ses Seç penceresi görünür. Bilgisayarınızdaki ses kartına karşılık gelen harfi yazın (ses kartı yoksa PC Hoparlörü'nü seçin).
+292	Ses Seç penceresi görünür. Bilgisayarındaki ses kartına karşılık gelen harfi yaz (ses kartı yoksa PC Hoparlörü'nü seç).
 293	Kurulum programı bir sürücü ve yol adı ister. Varsayılan yolu (C:\HO) {b1}Enter{/b1} ile kabul edebilir ya da kendi yolunu yazabilirsin.
 294	Sonra kurulum programı geçerli yapılandırmayı kullanmak isteyip istemediğini sorar. Geçerli ayarlar istediğin yapılandırmaysa {b1}Y{/b1} yaz.
-295	Ardından kurulum programı Spaceward Ho!'yu sabit diskinize kurar.
-296	Kurulum bittiğinde program, Spaceward Ho!'nun kurulduğu alt dizine çıkar. Oynamak için {b1}HO{/b1} yazın.
+295	Ardından kurulum programı Spaceward Ho!'yu sabit diskine kurar.
+296	Kurulum bittiğinde program, Spaceward Ho!'nun kurulduğu alt dizine çıkar. Oynamak için {b1}HO{/b1} yaz.
 297	Herhangi bir nedenle ayarları değiştirmek istersen Spaceward Ho! dizininde {b1}INSTALL{/b1} yaz. Bu, video ve ses yapılandırmanı değiştirmene izin verir.
 298	Bir Bilgisayarda Çok Oyunculu Oyun Başlatmak
-299	{b1}Yeni bir oyun başlatın ve bir oyuncunun turunu oynayın.{/b1}
-300	{b1}{i2}Spaceward Ho!{/i2} sorduğunda{/b1} “Tek başına mı oynamak istersin, yoksa daha fazla oyuncuyu mu beklersin?” {b3}BEKLE düğmesine tıkla.{/b3}
-301	{b1}DOSYA/AÇ'ı seçin ve süren oyunu yeniden açın.{/b1}
-302	{b1}Oyuna girecek diğer oyuncunun adını yazın.{/b1}
-303	{b1}Ⓑ'ye dönün ve tüm kullanıcılar oyuna girene kadar tekrarlayın.{/b1}
-304	{b1}Tüm oyuncular turlarını bitirdiğinde oyunu ilk oyuncuyla yeniden açın ve Devam'ı seçin.{/b1}
+299	{b1}Yeni bir oyun başlat ve bir oyuncunun turunu oyna.{/b1}
+300	{b1}{i2}Spaceward Ho!{/i2} şunu sorduğunda:{/b1} “Tek başına mı oynamak istersin, yoksa daha fazla oyuncuyu mu beklersin?” {b3}BEKLE düğmesine tıkla.{/b3}
+301	{b1}DOSYA/AÇ'ı seç ve süren oyunu yeniden aç.{/b1}
+302	{b1}Oyuna girecek diğer oyuncunun adını yaz.{/b1}
+303	{b1}Ⓑ'ye dön ve tüm kullanıcılar oyuna girene kadar tekrarla.{/b1}
+304	{b1}Tüm oyuncular turlarını bitirdiğinde oyunu ilk oyuncuyla yeniden aç ve Devam'ı seç.{/b1}
 311	İlk turda bir savaşı kaybedersen komutanlarının yok edilmeden önce sana savaş hakkında bilgi göndermeye vakti olmamıştır. Yani kaç düşman gemisi olduğunu bilmezsin, yalnızca seni yok edecek kadar çok olduklarını bilirsin.
-314	Mesaj göndermek için “Galaksi” menüsünden “Mesaj Gönder…” seç. Kime göndereceğini, ne söylemek istediğini vb. seçtiğin bir iletişim kutusu görünür. Tüm mesajlara alışmanın en iyi yolu hepsini denemektir.
+314	Mesaj göndermek için “Galaksi” menüsünden “Mesaj Gönder…” komutunu seç. Kime göndereceğini, ne söylemek istediğini vb. seçtiğin bir iletişim kutusu görünür. Tüm mesajlara alışmanın en iyi yolu hepsini denemektir.
 315	Oyunu gerçekten etkileyen tek mesaj bir gezegen üzerinde hak iddia etmektir. Bu durumda mesajı gönderdiğin tüm diğer oyuncular orada bir kolonin olduğunu bilir. Tepkileri değişir: kimi seni rahat bırakır, kimi nereye vuracağını öğrenmiş olur.
-322	Kolonilerinin herhangi birinde gemi inşa edebilirsin. İnşa etmek istediğin gezegene tıklayıp “Gemiler” menüsünden “Gemi İnşa Et…” seç ya da gezegene çift tıkla. Büyük bir iletişim kutusu görünür. Sağda tüm kullanılabilir gemi türlerinin listesi, solda sıradaki gemilerin listesi bulunur. İstediğin gemi türüne tıkla, soldaki listeye atlar. Bir gemiyi sıradan çıkarmak için üzerine tıkla, kaybolur.
-328	Bir gezegende birden fazla filon varsa hareket ettirmek istediğini gezegen penceresinde adına tıklayarak seç. TAB tuşu, o gezegendeki filo listesinde bir sonraki filoyu otomatik olarak seçer. Bir filonun hedefi varsa ve tur sonunda yola çıkacaksa adı kalın görünür.
-332	Bazen bir filoyu bölmek ya da birkaç filoyu birleştirmek isteyeceksin. Bunun için “Gemiler” menüsünden “Filoları Düzenle…” seç. Sonra gemileri istediğin gibi dağılana kadar sürükle. Ne yazık ki bir filo yalnızca aynı türden gemiler içerebilir (dosya boyutunu küçültmek için). Birden fazla gemi türünün bulunduğu bir yıldızda filoları düzenliyorsan önce düzenlemek istediğin türün filosunu seç.
-334	Oyun ilerledikçe madenin kıt olduğunu ve eskimiş gemilerinin neredeyse işe yaramaz olduğunu göreceksin. Eski gemilerinden bazılarından kurtulmak isteyebilirsin. Kolonilerinden birinde bulunan gemilerin madeninin %75'ini geri alırsın; bunu ya filoları hurdaya çıkararak (“Gemiler” menüsünden “Geçerli Filoyu Hurdaya Çıkar”ı seç) ya da bir gemi türünün tamamını hurdaya çıkararak (“Gemi Türlerini Listele…” kutusunda belirli bir tür için “Gemi Türünü Hurdaya Çıkar”a tıkla) yaparsın.
+322	Kolonilerinin herhangi birinde gemi inşa edebilirsin. İnşa etmek istediğin gezegene tıklayıp “Gemiler” menüsünden “Gemi Yap…” komutunu seç ya da gezegene çift tıkla. Büyük bir iletişim kutusu görünür. Sağda tüm kullanılabilir gemi tiplerinin listesi, solda sıradaki gemilerin listesi bulunur. İstediğin gemi tipine tıkla, soldaki listeye atlar. Bir gemiyi sıradan çıkarmak için üzerine tıkla, kaybolur.
+328	Bir gezegende birden fazla filon varsa hareket ettirmek istediğini Gezegen Penceresi’nde adına tıklayarak seç. TAB tuşu, o gezegendeki filo listesinde bir sonraki filoyu otomatik olarak seçer. Bir filonun hedefi varsa ve tur sonunda yola çıkacaksa adı kalın görünür.
+332	Bazen bir filoyu bölmek ya da birkaç filoyu birleştirmek isteyeceksin. Bunun için “Gemiler” menüsünden “Filoları Düzenle…” komutunu seç. Sonra gemileri istediğin gibi dağılana kadar sürükle. Ne yazık ki bir filo yalnızca aynı türden gemiler içerebilir (dosya boyutunu küçültmek için). Birden fazla gemi tipinin bulunduğu bir yıldızda filoları düzenliyorsan önce düzenlemek istediğin türün filosunu seç.
+334	Oyun ilerledikçe madenin kıt olduğunu ve eskimiş gemilerinin neredeyse işe yaramaz olduğunu göreceksin. Eski gemilerinden bazılarından kurtulmak isteyebilirsin. Kolonilerinden birinde bulunan gemilerin madeninin %75'ini geri alırsın; bunu ya filoları hurdaya çıkararak (“Gemiler” menüsünden “Filoyu Parçala” komutunu seç) ya da bir gemi tipinin tamamını hurdaya çıkararak (“Gemi Tiplerini Listele…” kutusunda belirli bir tür için “Bu tipi hurdaya çıkar”a tıkla) yaparsın.
 336	Bir filonun yalnızca bir kısmını hurdaya çıkarmak istiyorsan filoyu “Filoları Düzenle…” kutusuyla tutmak istediğin gemilere ve hurdaya çıkarmak istediğin gemilere böl.
-339	Bu, büyük olasılıkla oyunun en havalı kısmıdır. Teknolojin ilerledikçe bu yeni teknolojilerle gitgide daha gelişmiş gemiler yapmak isteyeceksin. Bu kolaydır. “Gemiler” menüsünden “Yeni Gemi Türü Oluştur…” seç. “Gemi Tasarımı” kutusu görünür. Yeni geminin özelliklerini belirlemek için kaydırıcıları oynatman yeterlidir. Kaydırıcının sağ ucu her zaman geçerli teknoloji düzeyine karşılık gelir.
+339	Bu, büyük olasılıkla oyunun en havalı kısmıdır. Teknolojin ilerledikçe bu yeni teknolojilerle gitgide daha gelişmiş gemiler yapmak isteyeceksin. Bu kolaydır. “Gemiler” menüsünden “Yeni Gemi Tipi Oluştur…” komutunu seç. “Gemi Tasarımı” kutusu görünür. Yeni geminin özelliklerini belirlemek için kaydırıcıları oynatman yeterlidir. Kaydırıcının sağ ucu her zaman geçerli teknoloji düzeyine karşılık gelir.
 344	{b1}Koloni Gemileri{/b1}{br2/} Koloni Gemileri insanları taşır ve senin için yeni yıldızları kolonileştirir. Koloni Gemileri hem para hem maden olarak inanılmaz pahalıdır. O kadar pahalıdır ki az sayıda yaparsın. Bu ve küçültmenin onlara pek yaramaması, Koloni Gemilerinde muhtemelen hiç Mini kullanmak istemeyeceğin anlamına gelir. Ayrıca savaşta düşmanın ilk ateş ettiği şey Koloni Gemileridir; bu yüzden onlara karşı bu açıdan da dikkatli ol.
-345	{b1}Uydular{/b1}{br2/} Uydular motorsuz gemilerdir. Yani menzilleri sıfırdır. Uydular, gezegenlerinizi düşman saldırılarına karşı savunmanın ucuz ve etkili bir yoludur. Ne yazık ki hareket edemezler; yalnızca yapıldıkları gezegeni savunurlar.
+345	{b1}Uydular{/b1}{br2/} Uydular motorsuz gemilerdir. Yani menzilleri sıfırdır. Uydular, gezegenlerini düşman saldırılarına karşı savunmanın ucuz ve etkili bir yoludur. Ne yazık ki hareket edemezler; yalnızca yapıldıkları gezegeni savunurlar.
 346	Bir gezegende uydu varsa yıldız haritasında etrafında bir halka görünür.
 347	{b1}İzciler{/b1}{br2/} İzciler ve Savaşçılar temel gemilerindir. İzcilerle Savaşçılar arasındaki fark, menzil ile silahlanma arasındaki bir takastır. İzcilerin menzili, menzil teknolojinin iki birim üzerinde olabilir. Karşılığında en yüksek silah ve kalkan teknolojileri geçerli düzeyinin bir kademe altındadır. Bu onları keşif için ideal kılar, ama savaşta pek iyi değildir. Spaceward Ho!, yaptığın her İzciyi kendi başına keşfe çıkabilsin diye otomatik olarak kendi filosuna koyar.
-348	{b1}Savaşçılar{/b1}{br2/} Savaşçılar, Spaceward Ho!'daki savaşın “kanı ve demiri”dir. Tek sınırları geçerli teknoloji düzeyinizdir. Bir Koloni Gemisine bir Savaşçı filosunun eşlik etmesi her zaman iyi bir fikirdir… ne olur ne olmaz. Savaşçılar, yapıldıkları yıldızlarda aynı gemi türündeki filolara otomatik olarak katılır. Ve en önemlisi: Savaşçılar en havalı grafiklere sahip olabilir.
+348	{b1}Savaşçılar{/b1}{br2/} Savaşçılar, Spaceward Ho!'daki savaşın “bel kemiği”dir. Tek sınırları geçerli teknoloji düzeyindir. Bir Koloni Gemisine bir Savaşçı filosunun eşlik etmesi her zaman iyi bir fikirdir… ne olur ne olmaz. Savaşçılar, yapıldıkları yıldızlarda aynı gemi tipindeki filolara otomatik olarak katılır. Ve en önemlisi: Savaşçılar en havalı grafiklere sahip olabilir.
 349	@alt:Savaşçı Ipecac'ın göründüğü “Gemi Tasarımı” kutusu
-353	Tüm galaksiyi daha iyi görmek ya da belirli bir bölgeyi daha ayrıntılı incelemek için yıldız haritasının ölçeğini değiştirebilirsin. Bunun için “Galaksi” menüsünden “Yakınlaştır” veya “Uzaklaştır” seç. Klavye kısayolları Ctrl-eksi ve Ctrl-artıdır. Tamamen uzaklaştırırsan çok ayrıntı kaybolur.
-358	Kaybolmuş bir filoyu hızla bulup göstermek için “Tüm Filoları Listele…” kutusunda filoyu seçin ve “Filoya Git”i seçin.
+353	Tüm galaksiyi daha iyi görmek ya da belirli bir bölgeyi daha ayrıntılı incelemek için yıldız haritasının ölçeğini değiştirebilirsin. Bunun için “Galaksi” menüsünden “Yakınlaştır” veya “Uzaklaştır” komutunu seç. Klavye kısayolları Ctrl-eksi ve Ctrl-artıdır. Tamamen uzaklaştırırsan çok ayrıntı kaybolur.
+358	Kaybolmuş bir filoyu hızla bulup göstermek için “Tüm Filoları Listele…” kutusunda filoyu seç ve “Filoya Git”i seç.
 359	İlginç bir yıldız bulmak için “Keşfedilmiş Tüm Yıldızları Listele…” seçip “Yıldıza Git”e tıklayabilirsin (keşfedilmiş bir yıldız için). Ya da yıldızın adını klavyeden yaz.
 363	Başladığında Spaceward Ho! yeni bir oyun başlatabileceğin ya da kayıtlı bir oyuna devam edebileceğin bir kutu gösterir. “Yeni Oyun”u seç. Sonra galaksine bir ad vermen gerekir. Ardından bir “Galaksi Yarat” kutusu görünür. “Yarat”a tıklaman yeterlidir. Spaceward Ho! sonra adını sorar. Onu yazar yazmaz oynamaya hazırsın.
-368	Teknik desteğin, bir yazılım şirketinin (yazılımın dışında) sunduğu en önemli şey olduğuna inanıyoruz. Spaceward Ho! ile yaşanabilecek hemen her sorunu, hatta daha birçok sorunu çözebildiğimizle gurur duyuyoruz. Bizi doğrudan (818) 999-0607'den PST ile 9:00–12:00 ve 14:00–17:00 arasında arayıp teknik destek istersen elimizden geldiğince yardımcı olmaktan memnuniyet duyarız. Çok ve uzun çalıştığımız için bize imkânsız saatlerde de ulaşabilirsin, ama garanti edemeyiz. Oyunlar için ücretsiz teknik destek sunan dünyadaki birkaç şirketten biriyiz.
+368	Teknik desteğin, bir yazılım şirketinin (yazılımın dışında) sunduğu en önemli şey olduğuna inanıyoruz. Spaceward Ho! ile yaşanabilecek hemen her sorunu, hatta daha birçok sorunu çözebildiğimizle gurur duyuyoruz. Bizi doğrudan (818) 999-0607'den PST ile 9:00–12:00 ve 14:00–17:00 arasında arayıp teknik destek istersen elimizden geldiğince yardımcı olmaktan memnuniyet duyarız. Çok ve uzun çalıştığımız için bize olmadık saatlerde de ulaşabilirsin, ama garanti edemeyiz. Oyunlar için ücretsiz teknik destek sunan dünyadaki birkaç şirketten biriyiz.
 371	New World Computing{br1/} P.O. 4302{br2/} Hollywood, CA 90078
 373	Spaceward Ho!'da çok sayıda insana, çok sayıda bilgisayara ya da ikisinin karışımına karşı oynayabilirsin. Herkes tahmin etmeye devam etsin diye her oyuna birkaç bilgisayar oyuncu koymanı öneririz. Kimin bilgisayar, kimin insan olduğunu tam olarak anlamak bilerek zor tutulmuştur. Her bilgisayar oyuncu, tıpkı her insan gibi kendi stratejisini izler. Kimi ana gezegeninde oturup uydu yapmayı ve yeni teknolojiler araştırmayı sever. Kimi saldırgandır ve hızla genişlemeye çalışır. Kimi yüksek silah ve kalkan teknolojisine yatırım yapıp sonra galaksinin geri kalanına saldırır. Hepsi fethedilmemek için ellerinden geleni yapar.
 375	Oyun ilerledikçe bilgisayar oyuncuların oynayışın hakkında bir şeyler öğrendiğini fark edeceksin. Gemilerine senin kendi gemilerine verdiğin gibi adlar vermeye başlarlar, hatta çok oyunculu bir oyun için uğrayan arkadaşlarının adlarını bile alırlar. Bunun hakkında daha fazlası tercihler dosyası bölümünde.
@@ -172,6 +172,6 @@
 428	Spaceward Ho!'nun üç penceresi vardır. Oyunu monitörlerine ve oyun tarzına uydurmak için pencereleri istediğin gibi taşıyabilir ve yeniden boyutlandırabilirsin.
 429	Spaceward Ho!, çıkarken pencere yapılandırmanı otomatik olarak kaydeder ve bir sonraki oynayışında geri yükler; böylece sürekli onunla uğraşman gerekmez.
 441	@alt:Zaniah gezegeninin bilgileri, bütçe çubukları ve yıldız haritasıyla Spaceward Ho! ana penceresi
-442	@alt:Yıldız haritasında ana gezegeninizin simgesi
+442	@alt:Yıldız haritasında ana gezegeninin simgesi
 443	@alt:Yıldız haritasında keşfedilmemiş bir gezegenin simgesi
 445	İşte oynamak için bilmen gerekenlerin tek paragraflık özeti.
