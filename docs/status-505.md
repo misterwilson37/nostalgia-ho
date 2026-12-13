@@ -35,12 +35,12 @@ The rules are done (`coverage-505.md`), the display audit is finished (`node too
    was 1.2 units wider than its 360-unit box in the stand-in font (box 362). `real-play` mac5 now ends with no warnings at all five sizes.
    ~~Left: the screens put beside the captures for Jake.~~ Done 10 Dec 2026: five screens (New Game, main screen with File menu, Preferences, Build Ships, Review Battle) put beside captures 003, 008, 012, 015, 039 and shown to Jake, who found them "ridiculously close". His notes were fixed in `efb8e96` (the title bars' shadow line, left-aligned menu shortcuts, side margins on the New Game fields); the selection ring was already drawn (it pulses, so a dim frame can look absent). Full `ui-lang-audit` 78 runs ok.
 2. **The units' "Left:" lines** (all small): Charcoal stands in as Chicago 12 (unit 1; Apple's font is not shipped); the colonies'
-   colour mix sampled, not read from FUN_10089750 (read 9 Dec 2026, not built yet: a colony's colour is the palette's green, +0x12 of
-   the table `_DAT_100ef770` points to (PEF data 0x23788): 0x1f21, 0xb793, 0x1431, times its Terraform share, plus the blue, +0x18:
-   0, 0, 0xd400, times its Mine share, over 1,000, through RGB2HSV; the light shade halves the saturation, the dark the value;
-   `FUN_1008aff4` paints the fill through HSV2RGB with OpColor 50000 and pen mode 0x20 (blend), the light lines above and the dark
-   below and at the right; the red at +0xc only when a temperature ratio passes 256, which looks unreachable; Savings and Tech have
-   their own cases, read but not checked against the remake), and PBAR's scroll bar drawn as Platinum's (2); a network game's turn time limit and
+   ~~colour mix sampled, not read from FUN_10089750~~ (**built 13 Dec 2026**, `budgetBars` in `js/skins/mac5/screen.js`: a colony is
+   blue once terraformed, green once mined out, or red when its gravity ratio passes 256, else blue x Mine + green (or red) x Terraform
+   over 1,000; Savings mixes its two oranges by its share; the shades and the blend as `FUN_1008aff4`. My 9 Dec note called the ratio a
+   temperature's and the red unreachable: it is the gravity ratio, and shot 143 shows red bars. Checked against shots 034 and 143 to
+   1 level once their display profile is taken off, item 18; Tech's hue is not readable from the decompile, so its colours are the
+   shot's, out of P3), and PBAR's scroll bar drawn as Platinum's (2); a network game's turn time limit and
    the report pictures' white edges on the bubble (5); Connect To Server and Balloon Help dimmed (6, by choice); ~~the name field's rules
    for an existing design and Arriving In from the engine's arrival (7)~~ (done 12 Dec 2026); the dressed windows' last pixels (8); ~~the pause between a
    battle's rounds, not found in the code (10)~~ (none: settled 12 Dec 2026).
@@ -147,6 +147,15 @@ The rules are done (`coverage-505.md`), the display audit is finished (`node too
    Buddies (option 0x20). The order of a Random galaxy's two draws differs (5.0.5 the b range first, iOS and Android the a range), and
    the stars' picture draw (+0x11) is not made; neither changes anything, as the remake draws from its own random numbers.
    "All Humans Are Best Buddies" (option 0x10, the same in iOS) is network play, which the remake leaves out (`original-findings.md`).
+18. **The captures' display profile (found 13 Dec 2026, open).** Jake's macOS screenshots of the emulators carry Apple's built-in
+   display profile (the PNGs' ICC "Display", Display P3's primaries), and the crops in the private repo's `audit/*/crops/` kept the
+   numbers but dropped the profile. So a colour sampled from a crop is the original's converted to P3, not what the program drew: 5.0.5's
+   green text (colour table +0x48, `0x0ccc, 0xb85f, 0x170a`, #0db817) reads #54b53a in shot 008, and the budget bars' fills differ the
+   same way; converting the code's colours from sRGB to Display P3 gives the shots' numbers to 1 level (Kamino, Rho, Proxima, the green
+   text). Profiles found: "Display" in the mac-5.0.5, ios-1.2.9, win-4.0.5 and some dos-2.0.1 captures; "LG HDR 4K" (another monitor)
+   in palm-5's; sRGB in mac-1.2F's; none in the rest. Done: the 5.0.5 budget and technology bars (above, item 2). **Left:** the other
+   colours the skins sampled from profiled shots (mac5's `#54b53a` and its kin, the iOS, w95 and Palm skins), each to take back out of
+   its shot's profile, or better from the program's own colour where the code has one.
 
 ## Where it stood (26 Nov 2026; history: `mac5` has been built since, see the units)
 

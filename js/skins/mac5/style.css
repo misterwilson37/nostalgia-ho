@@ -79,9 +79,9 @@ html.m5win .m5budget .m5row .track { left: calc(63 * var(--u)); width: calc(115 
 html.m5win .m5row .track .grid { display: none; }
 html.m5win .m5row .fill { position: absolute; left: 0; top: 0; height: 100%; border-radius: 0; background: var(--bf, #bc2a46); box-sizing: content-box;
   box-shadow: 0 calc(-2 * var(--u)) 0 var(--bl, #d86a80), calc(2 * var(--u)) calc(2 * var(--u)) 0 var(--bd, #7a1828); }
-html.m5win .m5tech .m5row { --bf: #bc2a46; --bl: #c9506a; --bd: #6e1a30; }
-html.m5win .m5budget .m5row.sav { --bf: #f19f58; --bl: #f6c79c; --bd: #a1734a; }
-html.m5win .m5budget .m5row.tech { --bf: #cf4af7; --bl: #e4a0fa; --bd: #8d42a3; }
+html.m5win .m5tech .m5row { --bf: #cd0a43; --bl: #d94569; --bd: #780e2f; } /* shot 034, taken out of the shot's P3 (13 Dec 2026) */
+html.m5win .m5budget .m5row.sav { --bf: #ff9a47; --bl: #ffc595; --bd: #a97142; } /* screen.js sets the code's own */
+html.m5win .m5budget .m5row.tech { --bf: #e03cff; --bl: #f09cff; --bd: #983ca8; } /* shot 034, out of P3 */
 html.m5win .m5budget .m5row.losing .blabel { color: #dd0806; text-decoration: underline; }
 html.m5win .m5budget .m5row:not(.sav):not(.tech):not(.losing) .blabel { color: #0000d4; }
 html.m5win .m5budget .m5row.evac .blabel { color: #999; text-decoration: underline; }

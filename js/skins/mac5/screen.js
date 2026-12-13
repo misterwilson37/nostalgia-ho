@@ -262,8 +262,29 @@ function incomeView(B) {
 // tenth of the scale a 3-pixel black tick at the top and a light line (pen mode addOver) down to the last row. A bar is painted in
 // its colour blended (OpColor 50000) with what is under it, two lines of its light shade above it, two of its dark below and at its
 // right. In 'PBAR' a black line separates Savings and Tech from the colonies, and a colony being evacuated shows "Evacuating" in
-// place of its bar (the text at left + 3). The colours: sampled from shot 034 (the HSV the code builds are blended by the emulator's
-// screen; to read again from FUN_10089750 for the colonies' exact mix).
+// place of its bar (the text at left + 3).
+// The colours (FUN_10089750, CONFIRMED 13 Dec 2026): the table _DAT_100ef770 points to (PEF data 0x23788) holds, 6 bytes an entry,
+// red +0xc (0xdd6b, 0x08c2, 0x06a2), green +0x12 (0x1f21, 0xb793, 0x1431), blue +0x18 (0, 0, 0xd400), and Savings' two oranges
+// +0x66 (0xffff, 0x85a6, 0x12ca) and +0x6c (0xffff, 0x557a, 0x0001). A colony's kind (its record's +0x15, set each turn by
+// FUN_10077200): blue when its terraforming is done (+2 is -1); else, when its mining is done (+4 is -1), green, or red when its
+// gravity ratio (the remake's hab gR, star +0xe against home +0x66) passes 256; else a mix, (blue x Mine + (green, or red past 256)
+// x Terraform) / 1,000, the two shares per mille. Savings: (+0x6c x its share + +0x66 x (1,000 - share)) / 1,000. RGB2HSV gives the
+// fill; the light shade halves its saturation, the dark its value; FUN_1008aff4 paints each through HSV2RGB in pen mode blend with
+// OpColor 50000, so over the white (65535 - 50000) / 65535 of white shows through. Checked against shot 034 and 143 (Kamino green,
+// Rho blue, Proxima red, Savings at a share of 219): the same to 1 level once the screenshots' display profile is taken off (Jake's
+// shots carry Apple's display profile, P3; their crops kept its numbers: docs/status-505.md, item 18). Tech's hue comes from a value
+// the decompile garbles, so its three are the shot's, taken back out of P3.
+const BAR_RGB = { red: [0xdd6b, 0x08c2, 0x06a2], green: [0x1f21, 0xb793, 0x1431], blue: [0, 0, 0xd400], sav0: [0xffff, 0x85a6, 0x12ca], sav1: [0xffff, 0x557a, 0x0001] };
+function barShades(c16) {
+  const [r, g, b] = c16.map(x => x / 65535), mx = Math.max(r, g, b), mn = Math.min(r, g, b), v = mx, s0 = mx ? (mx - mn) / mx : 0;
+  let h = 0;
+  if (mx > mn) { const d = mx - mn; h = mx === r ? (g - b) / d : mx === g ? 2 + (b - r) / d : 4 + (r - g) / d; h = ((h / 6) % 1 + 1) % 1; }
+  const rgb = (hh, ss, vv) => { const i = Math.floor(hh * 6), f = hh * 6 - i, p = vv * (1 - ss), q = vv * (1 - ss * f), t = vv * (1 - ss * (1 - f));
+    return [[vv, t, p], [q, vv, p], [p, vv, t], [p, q, vv], [t, p, vv], [vv, p, q]][i % 6]; };
+  const w = 50000 / 65535, css = (c) => `rgb(${c.map(x => Math.round((x * 65535 * w + 65535 * (1 - w)) / 257)).join(',')})`;
+  return { bf: css(rgb(h, s0, v)), bl: css(rgb(h, s0 / 2, v)), bd: css(rgb(h, s0, v / 2)) };
+}
+const setShades = (r, c16) => { const x = barShades(c16); r.style.setProperty('--bf', x.bf); r.style.setProperty('--bl', x.bl); r.style.setProperty('--bd', x.bd); };
 const TECH_NAMES = ['Range', 'Speed', 'Weapons', 'Shields', 'Mini', 'Radical'];
 function techBars(B) {
   const box = document.createElement('section'); box.className = 'm5tech m5bars';
@@ -300,19 +321,27 @@ function budgetBars(B) {
   rows.forEach((r, i) => {
     const e = ents[i]; if (!e) return;
     r.classList.add('m5row');
-    if (e.key === 'savings') { r.classList.add('sav'); top.unshift(r); return; }
+    if (e.key === 'savings') {
+      r.classList.add('sav'); top.unshift(r);
+      const sh = Math.max(0, Math.min(1000, Math.round(((p.budget && p.budget.savings) || 0) * 1000)));
+      setShades(r, BAR_RGB.sav1.map((v, k) => Math.trunc((v * sh + BAR_RGB.sav0[k] * (1000 - sh)) / 1000)));
+      return;
+    }
     if (e.key === 'tech') { r.classList.add('tech'); top.push(r); return; }
     const st = g.stars[e.star]; if (!st) return;
     const inc = Math.round(H().planetIncome(g, p, st));
     if (inc < 0) r.classList.add('losing');
     const tf = Math.abs(H().seenT(p, st) - 72) <= 0.5, mf = !(st.metal > 0);
-    const t = tf ? 0 : mf ? 1 : (st.terra == null ? 0.5 : st.terra);
-    // green (Kamino, terraforming, shot 034) to blue (Rho, all mining, shot 034)
-    const mix = (c1, c2) => c1.map((v, k) => Math.round(v * t + c2[k] * (1 - t)));
-    const css = (c) => `rgb(${c.join(',')})`;
-    r.style.setProperty('--bf', css(mix([116, 197, 93], [60, 60, 214])));
-    r.style.setProperty('--bl', css(mix([179, 239, 212], [131, 131, 215])));
-    r.style.setProperty('--bd', css(mix([70, 130, 55], [30, 30, 140])));
+    // the colony's Terraform and Mine shares (per mille, -1 done): the ruleset's record, or for a version without one (1.2, 2.0, the
+    // remake's own) done from the planet as seen, the split from its terraform share
+    const rs = H().rules(g);
+    let T, M;
+    if (rs.bars) [T, M] = rs.bars(st);
+    else { const t = st.terra == null ? 0.5 : st.terra; T = tf ? -1 : Math.round(1000 * t); M = mf ? -1 : 1000 - (T < 0 ? 0 : T); }
+    const gR = rs.hab ? rs.hab(p, st).gR : (() => { const a = Math.max(1, Math.round(p.homeG * 100)), b = Math.max(1, Math.round(st.g * 100)); return Math.trunc(Math.max(a, b) * 100 / Math.min(a, b)); })();
+    const base = gR < 257 ? BAR_RGB.green : BAR_RGB.red;
+    setShades(r, T === -1 ? BAR_RGB.blue : M === -1 ? base
+      : BAR_RGB.blue.map((v, k) => Math.trunc((v * Math.max(0, M) + base[k] * Math.max(0, T)) / 1000)));
     if (st.abandon301 || st.abandon) { r.classList.add('evac'); const tr = r.querySelector('.track'); if (tr) tr.dataset.evac = TL('Evacuating'); }
     // a colony with nothing left to terraform or mine: its income in place of the bar, at left + 3, blue, or red while it loses money
     // (FUN_1008aff4's second pass: the row's text in the row's colour; shot 090: "Kamino $27,414", "Alhafera ($5,697)")
