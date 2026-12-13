@@ -84,7 +84,13 @@ from the Android 1.2.8 build instead (`docs/coverage-android.md`).
   start, wherever it lies; 5.0.5 takes only stars with d(start) + d(end) < straight line + 6.
   The remake now does (`rs.routeNearStart`, js/ai-original.js `determinePath`). Android's
   symbols name the iOS routines (`docs/coverage-android.md`): three rows below had the wrong
-  name or twin and were corrected (`0x10003b960`, `0x10003bd48`, `0x10003a1d4`).
+  name or twin and were corrected (`0x10003b960`, `0x10003bd48`, `0x10003a1d4`, and
+  `0x100035654`, `GetFleetName` = `FUN_1007c080`). Then the fleet routines (fuel used, class,
+  counts, strengths, main design, give a path, split, the type name), the game's distances
+  and alliances, the star ratings, the reports list (80, dropping the oldest 10), interest,
+  mining, refunds, the ranks and master points, the difficulty rating and the CPrefs
+  defaults, the random numbers and the End Turn's steps: the same as 5.0.5 in play. Left:
+  the new galaxy (`0x10002a38c` and its layouts) and the server's new game (`0x100039a28`).
 - **The computer player** (`0x1000239e0` and the 45 routines from `0x100023944` to
   `0x10002a250`) was read routine by routine beside 5.0.5's 45 (`FUN_10081af0` ...
   `FUN_10088fd0`), in the same order. A script (`consts.py` in the work notes) listed
@@ -194,49 +200,49 @@ were the wrong routines and two were missing; all are corrected here.
 | `0x10002d85c` | 536 | Galaxy: map shift | `FUN_1006edc0` | pair (constants and structure) |
 | `0x10002da74` | 156 | Galaxy: home spacing | `FUN_1006f050` | pair (constants and structure) |
 | `0x10002db10` | 168 | Galaxy: star spacing (4 ly) | `FUN_1006efb0` | pair (constants and structure) |
-| `0x10002dbb8` | 240 | End Turn: one call per 10 years, flags cleared | `FUN_100728d0` | pair |
+| `0x10002dbb8` | 240 | End Turn: one call per 10 years, flags cleared | `FUN_100728d0` | line by line (12 Dec); 5.0.5 stops the steps when one returns non-zero, iOS doesn't, but `FUN_10072a10` always returns 0 (its one exit, @10073788) |
 | `0x10002dca8` | 25052 | One 10-year step, with inlined: surrender, interest, dismantling and the 17-type limit, colony support, terraforming and mining, research, Radical discoveries, moves; the battles call; Armageddon; novas; pass 2a; pass 2b; winner | FUN_10072a10 (+100742b0, 100737b0, 10074580, 10073a80, 10073d70, 10074f90, 10079360, 10075b80, 10076070, 10076680, 100769b0, 10076d20, 10077110, 10077200, 10077aa0, 100782a0, 10078390, 10078840, 10078560, 1007a180, 1007a3f0, 1007abb0, 100761c0, 10078990, 10078bd0, 10074c10, 10074cd0, 1007a5e0, 1007acf0) | pair |
-| `0x100033e84` | 472 | design list order (by class) | `FUN_10074cd0` (corrected 12 Dec 2026 from `FUN_1007a7a0`) | pair |
+| `0x100033e84` | 472 | design list order (by class) | `FUN_10074cd0` (corrected 12 Dec 2026 from `FUN_1007a7a0`) | line by line (12 Dec) |
 | `0x10003405c` | 476 | look at a star (explore; best buddies, surrender, Radical explore) | `FUN_10078c80` (corrected 12 Dec 2026 from `FUN_10078390`, which the turn inlines) | line by line (12 Dec) |
 | `0x100034238` | 696 | colonize | `FUN_10078e80` | line by line (12 Dec) |
 | `0x1000344f0` | 460 | give up a colony | `FUN_10079190` | line by line (12 Dec) |
-| `0x1000346bc` | 940 | the player's history record (the graphs) | `FUN_1007a7a0` (corrected 12 Dec 2026 from `FUN_10078c80`) | pair |
-| `0x100034a68` | 320 | game difficulty | `FUN_1007b2c0` | pair |
-| `0x100034ba8` | 200 | player checksum | `FUN_1007b410` | pair |
-| `0x100034c70` | 296 | colony bars brought to 1000 (both done) | `FUN_10076070` (corrected 12 Dec 2026 from `FUN_10074cd0`) | pair |
+| `0x1000346bc` | 940 | the player's history record (the graphs) | `FUN_1007a7a0` (corrected 12 Dec 2026 from `FUN_10078c80`) | line by line (12 Dec) |
+| `0x100034a68` | 320 | game difficulty | `FUN_1007b2c0` | line by line (12 Dec) |
+| `0x100034ba8` | 200 | player checksum | `FUN_1007b410` | line by line (12 Dec) (with the turn) |
+| `0x100034c70` | 296 | colony bars brought to 1000 (both done) | `FUN_10076070` (corrected 12 Dec 2026 from `FUN_10074cd0`) | line by line (12 Dec) (with the turn) |
 | `0x100034d98` | 660 | Radical hand refill (weights 7,5,7,4 ...) | `FUN_1007a180` | line by line (12 Dec) |
-| `0x10003502c` | 88 | terraforming sqrt | FUN_10073d70 part | pair |
+| `0x10003502c` | 88 | terraforming sqrt | FUN_10073d70 part | line by line (12 Dec) (with the turn) |
 | `0x100035084` | 296 | fleet departs or waits (fuel, colonists) | `FUN_10075f10` | line by line (12 Dec) |
-| `0x1000351ac` | 296 | new fleet | `FUN_1007bcb0` | pair |
-| `0x1000352d4` | 136 | split a design off | `FUN_1007bdc0` | pair |
-| `0x10003535c` | 188 | ships of a class in a fleet | `FUN_1007ced0` | pair |
-| `0x100035418` | 88 | designs in a fleet | `FUN_1007d090` | pair |
+| `0x1000351ac` | 296 | new fleet | `FUN_1007bcb0` | line by line (12 Dec) |
+| `0x1000352d4` | 136 | split a design off | `FUN_1007bdc0` | line by line (12 Dec) |
+| `0x10003535c` | 188 | ships of a class in a fleet | `FUN_1007ced0` | line by line (12 Dec) |
+| `0x100035418` | 88 | designs in a fleet | `FUN_1007d090` | line by line (12 Dec) |
 | `0x100035470` | 92 | remove a fleet |  | read |
 | `0x1000354cc` | 180 | fleet speed | `FUN_1007bef0` | line by line (12 Dec) |
 | `0x100035580` | 180 | fleet range | `FUN_1007bfb0` | line by line (12 Dec) |
-| `0x100035634` | 32 | fuel used | `FUN_1007c060` | pair |
-| `0x100035654` | 628 | a fleet's dismantling text and metal | FUN_10074580 part | pair |
+| `0x100035634` | 32 | fuel used | `FUN_1007c060` | line by line (12 Dec) |
+| `0x100035654` | 628 | `GetFleetName` (the fleet's name, else its strongest pile's label and " +n" for the other ships; corrected 12 Dec 2026 from "a fleet's dismantling text and metal") | `FUN_1007c080` (was "FUN_10074580 part") | line by line (12 Dec) |
 | `0x1000358c8` | 360 | ship pile label |  | read |
 | `0x100035a30` | 436 | fleet label |  | read |
 | `0x100035be4` | 208 | ship type label |  | read |
-| `0x100035cb4` | 268 | give a path | `FUN_1007c3a0` | pair |
+| `0x100035cb4` | 268 | give a path | `FUN_1007c3a0` | line by line (12 Dec) |
 | `0x100035dd4` | 400 | count fleets at a star (map) |  | read |
-| `0x100035f78` | 28 | fleet busy | `FUN_1007cdc0` | pair |
+| `0x100035f78` | 28 | fleet busy | `FUN_1007cdc0` | line by line (12 Dec) |
 | `0x100035fa8` | 640 | find a fleet of a star (map) |  | read |
-| `0x1000362fc` | 356 | fleet class | `FUN_1007cc70` | pair |
-| `0x1000364c8` | 32 | has a tanker | `FUN_1007ce90` | pair |
-| `0x1000364e8` | 160 | fleet strength | `FUN_1007cf70` | pair |
-| `0x100036588` | 160 | attack strength | `FUN_1007d000` | pair |
-| `0x100036628` | 76 | main design | `FUN_1007d160` | pair |
+| `0x1000362fc` | 356 | fleet class | `FUN_1007cc70` | line by line (12 Dec) |
+| `0x1000364c8` | 32 | has a tanker | `FUN_1007ce90` | line by line (12 Dec) |
+| `0x1000364e8` | 160 | fleet strength | `FUN_1007cf70` | line by line (12 Dec) |
+| `0x100036588` | 160 | attack strength | `FUN_1007d000` | line by line (12 Dec) |
+| `0x100036628` | 76 | main design | `FUN_1007d160` | line by line (12 Dec) |
 | `0x100036674` | 2356 | DeterminePath | `FUN_1007d260` | line by line (12 Dec); **differs**: iOS also takes a star within the fuel left of the start (@0x1000368c4, @0x100036a90) |
-| `0x100036fa8` | 380 | ship type name | `FUN_1007dcf0` | pair |
+| `0x100036fa8` | 380 | ship type name | `FUN_1007dcf0` | line by line (12 Dec) |
 | `0x100037124` | 904 | ship costs | `FUN_1007de60` | line by line (12 Dec) |
-| `0x1000374ac` | 260 | satellites at a star | `FUN_1007e380` | pair |
+| `0x1000374ac` | 260 | satellites at a star | `FUN_1007e380` | line by line (12 Dec) |
 | `0x1000375b0` | 520 | buy a ship | `FUN_1007e4a0` | line by line (12 Dec) |
-| `0x100037888` | 84 | first report of a year | `FUN_1009c1f0` | pair |
+| `0x100037888` | 84 | first report of a year | `FUN_1009c1f0` | line by line (12 Dec) |
 | `0x1000378dc` | 2612 | a report's text |  | read |
 | `0x100038438` | 748 | a report's action (zoom, review) |  | read |
-| `0x100038934` | 380 | a star record's map state (+0x28) | `FUN_1007ba90` (corrected 12 Dec 2026 from "FUN_10078e80 part") | pair |
+| `0x100038934` | 380 | a star record's map state (+0x28) | `FUN_1007ba90` (corrected 12 Dec 2026 from "FUN_10078e80 part") | line by line (12 Dec) (with the turn) |
 | `0x100038ac0` | 640 | bar amounts |  | read |
 | `0x100038d40` | 1980 | pow (libm) |  | read |
 | `0x1000394fc` | 20 | sqrt |  | read |
@@ -247,22 +253,22 @@ were the wrong routines and two were missing; all are corrected here.
 | `0x100039dd8` | 132 | CGame virtual: player record from bytes |  | read |
 | `0x100039e5c` | 152 | CGame virtual: galaxy from bytes |  | read |
 | `0x100039fc8` | 292 | game record to bytes |  | read |
-| `0x10003a0ec` | 92 | allied? | `FUN_100587a0` | pair |
-| `0x10003a148` | 108 | best buddies? | `FUN_10058830` | pair |
-| `0x10003a1b4` | 32 | distance | `FUN_100588e0` | pair |
-| `0x10003a1d4` | 228 | `CGame::SlowCalcDistance` (Android's name; was "record a star" until 12 Dec 2026) | FUN_100589f0 area | pair |
+| `0x10003a0ec` | 92 | allied? | `FUN_100587a0` | line by line (12 Dec) |
+| `0x10003a148` | 108 | best buddies? | `FUN_10058830` | line by line (12 Dec) |
+| `0x10003a1b4` | 32 | distance | `FUN_100588e0` | line by line (12 Dec) |
+| `0x10003a1d4` | 228 | `CGame::SlowCalcDistance` (Android's name; was "record a star" until 12 Dec 2026) | `FUN_100589f0` | line by line (12 Dec) |
 | `0x10003a85c` | 456 | save the game (CGameArchive) |  | read |
 | `0x10003aa24` | 460 | load the game |  | read |
 | `0x10003ac28` | 336 | CPlayer constructor |  | read |
-| `0x10003af08` | 148 | colony list index of a star | `FUN_10071060` | pair |
-| `0x10003af9c` | 140 | AddMessage with text | `FUN_10071100` | pair |
-| `0x10003b028` | 256 | AddMessage | `FUN_10071180` | pair |
+| `0x10003af08` | 148 | colony list index of a star | `FUN_10071060` | line by line (12 Dec) |
+| `0x10003af9c` | 140 | AddMessage with text | `FUN_10071100` | line by line (12 Dec) |
+| `0x10003b028` | 256 | AddMessage | `FUN_10071180` | line by line (12 Dec) |
 | `0x10003b128` | 392 | GiveBarPercent | `FUN_100712b0` | line by line (12 Dec) |
 | `0x10003b2b0` | 1712 | DetermineNewLevels | `FUN_10071430` | line by line (12 Dec) |
 | `0x10003b960` | 1000 | `CPlayer::GetPlayerBlock` (a player's record to bytes, for saving; corrected 12 Dec 2026 from "most/least bar", `FUN_10071a50`, which iOS inlines in `0x10003b128`) |  | read |
 | `0x10003bd48` | 436 | `CPlayer::SetPlayerBlock` (a player's record from bytes; corrected 12 Dec 2026 from "bar helper", `FUN_10071ab0`, which iOS inlines in `0x10003b128`) |  | read |
-| `0x10003befc` | 28 | star rating | `FUN_100720d0` | pair |
-| `0x10003bf18` | 292 | rating for a preference | `FUN_10072100` | pair |
+| `0x10003befc` | 28 | star rating | `FUN_100720d0` | line by line (12 Dec) |
+| `0x10003bf18` | 292 | rating for a preference | `FUN_10072100` | line by line (12 Dec) |
 | `0x10003c154` | 48 | CServerGame constructor |  | read |
 | `0x10003c1cc` | 252 | load a game |  | read |
 | `0x10003c2c8` | 744 | load a game (players) |  | read |
@@ -270,24 +276,24 @@ were the wrong routines and two were missing; all are corrected here.
 | `0x10003c654` | 76 | start the game |  | read |
 | `0x10003c7b4` | 220 | game summary |  | read |
 | `0x10003c890` | 264 | player summary |  | read |
-| `0x10003ca74` | 56 | next of the 5,000 random numbers | `FUN_10054ce0` | pair |
+| `0x10003ca74` | 56 | next of the 5,000 random numbers | `FUN_10054b30` (corrected 12 Dec 2026 from `FUN_10054ce0`) | line by line (12 Dec) |
 | `0x10003caac` | 24 | random position |  | read |
-| `0x10003cac4` | 68 | Random(lo, hi) | `FUN_10054ce0` | pair |
-| `0x10003cb08` | 68 | clock random (rand() >> 4) | `FUN_10054d40` | pair |
-| `0x10003cb84` | 172 | interest | `FUN_10054de0` | pair |
-| `0x10003cca8` | 40 | integer power | `FUN_10054f40` | pair |
+| `0x10003cac4` | 68 | Random(lo, hi) | `FUN_10054ce0` | line by line (12 Dec) |
+| `0x10003cb08` | 68 | clock random (rand() >> 4) | `FUN_10054d40` | line by line (12 Dec) |
+| `0x10003cb84` | 172 | interest | `FUN_10054de0` | line by line (12 Dec) |
+| `0x10003cca8` | 40 | integer power | `FUN_10054f40` | line by line (12 Dec) |
 | `0x10003d338` | 112 | compare ignoring case |  | read |
 | `0x10003d3a8` | 100 | names equal ignoring case |  | read |
-| `0x10003d4e8` | 60 | mining | `FUN_10055d90` | pair |
-| `0x10003d524` | 96 | metal refund | `FUN_10055e30` | pair |
-| `0x10003d584` | 60 | rank from points | `FUN_10055ed0` | pair |
+| `0x10003d4e8` | 60 | mining | `FUN_10055d90` | line by line (12 Dec) |
+| `0x10003d524` | 96 | metal refund | `FUN_10055e30` | line by line (12 Dec) |
+| `0x10003d584` | 60 | rank from points | `FUN_10055ed0` | line by line (12 Dec) |
 | `0x10003d5c0` | 36 | rank points |  | read |
-| `0x10003d5e4` | 76 | halfway past a rank | `FUN_10055f20` | pair |
-| `0x10003d630` | 88 | master points | `FUN_10055f60` | pair |
-| `0x10003d688` | 108 | master-point cap | `FUN_10056000` | pair |
-| `0x10003d6f4` | 812 | difficulty rating | `FUN_100560a0` | pair |
+| `0x10003d5e4` | 76 | halfway past a rank | `FUN_10055f20` | line by line (12 Dec) |
+| `0x10003d630` | 88 | master points | `FUN_10055f60` | line by line (12 Dec) |
+| `0x10003d688` | 108 | master-point cap | `FUN_10056000` | line by line (12 Dec) |
+| `0x10003d6f4` | 812 | difficulty rating | `FUN_100560a0` | line by line (12 Dec); Ghidra drops iOS's cap at 140 (`fmin` @0x10003d9e0), the machine code has it |
 | `0x10003da20` | 228 | CPrefs constructor |  | read |
-| `0x10003dbd8` | 616 | CPrefs defaults | `FUN_10072490` | pair |
+| `0x10003dbd8` | 616 | CPrefs defaults | `FUN_10072490` | line by line (12 Dec): the same at +8, but 5.0.5's last five fields (+0x2c0-+0x2d4: 10002, 2, 10001, 1, 10001, 1) iOS leaves at 0; what reads them not followed |
 | `0x10003e4a4` | 112 | assertion |  | read |
 
 ## The rest of the rule core, by band
