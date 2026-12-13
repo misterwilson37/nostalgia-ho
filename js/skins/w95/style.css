@@ -166,8 +166,10 @@ html.w95win #panel .w95bar .track .fill { position: absolute; left: 0; top: 2px;
 html.w95win #panel .w95bar .bval { display: none; }
 html.w95win #panel .w95bar.note .track { display: none; }
 html.w95win #panel .w95bar.note .bval { display: block; position: static; margin-left: 2px; font: 11px/14px "MS Sans Serif", "Microsoft Sans Serif", Arial, sans-serif; color: #000; }
-html.w95win #panel .w95bar.sav { --bf: #ed6f2d; --be: #ea3323; --bl: #f19f9d; --bd: #5e330e; }
-html.w95win #panel .w95bar.tech { --bf: #ea33c9; --be: #ea33f7; --bl: #ed6fcb; --bd: #5c0e61; }
+/* (sampled from Jake's shots, which carry the Display P3 profile; taken back out of it, 13 Dec 2026, they fall on the game's 6-step
+   palette, 00 30 65 9a cf ff: docs/status-505.md, item 18) */
+html.w95win #panel .w95bar.sav { --bf: #ff6500; --be: #ff0000; --bl: #ff9a9a; --bd: #653000; }
+html.w95win #panel .w95bar.tech { --bf: #ff00cf; --be: #ff00ff; --bl: #ff65cf; --bd: #650065; }
 html.w95win #panel .w95bar .fill { --bf: inherit; }
 /* unit 4: the map's scroll bars (screen.js scrollBar), the corner between them, and End Turn's clock at the map's top left (17, 15) */
 html.w95win .w95sb { position: absolute; z-index: 6; display: flex; background: #c0c0c0; }

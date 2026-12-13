@@ -147,7 +147,7 @@ The rules are done (`coverage-505.md`), the display audit is finished (`node too
    Buddies (option 0x20). The order of a Random galaxy's two draws differs (5.0.5 the b range first, iOS and Android the a range), and
    the stars' picture draw (+0x11) is not made; neither changes anything, as the remake draws from its own random numbers.
    "All Humans Are Best Buddies" (option 0x10, the same in iOS) is network play, which the remake leaves out (`original-findings.md`).
-18. **The captures' display profile (found 13 Dec 2026, open).** Jake's macOS screenshots of the emulators carry Apple's built-in
+18. **The captures' display profile (found 13 Dec 2026; done 13 Dec 2026).** Jake's macOS screenshots of the emulators carry Apple's built-in
    display profile (the PNGs' ICC "Display", Display P3's primaries), and the crops in the private repo's `audit/*/crops/` kept the
    numbers but dropped the profile. So a colour sampled from a crop is the original's converted to P3, not what the program drew: 5.0.5's
    green text (colour table +0x48, `0x0ccc, 0xb85f, 0x170a`, #0db817) reads #54b53a in shot 008, and the budget bars' fills differ the
@@ -158,8 +158,11 @@ The rules are done (`coverage-505.md`), the display audit is finished (`node too
    focus ring #acacdf, #9999ff, #6060b9, #5959b2, #a6a6e5, #7575ce, the dark frames), the info text from the code (#0db817). The
    claude-check runs of OS 9 (no profile) show #9999ff as drawn, which checks the conversion. Not settled: which colour-table entry
    the clock's time is (shot 034's #54c83c is #00cb08 out of P3, no entry of the PEF's data). The Palm skin needs nothing (its colours
-   are the Palm OS palette's). **Left:** the iOS, w95, dos, amiga and mac12 (4.0.5 System 7 shots) skins, checked against their
-   profiled captures.
+   are the Palm OS palette's). The other skins, checked 13 Dec 2026 by matching every chromatic colour in their CSS and JS
+   against the pixels of their profiled captures, as drawn and as converted to P3: the w95 skin's Savings and Tech bars (`style.css`,
+   eight colours) were sampled, and taken out of P3 they fall on the Windows game's 6-step palette (00 30 65 9a cf ff), so they are
+   now that; the iOS skin's come from the app's code and sprites, and the dos, amiga and mac12 skins' from the programs' palettes and
+   code (each found in the profiled shots only as its P3 conversion, and as drawn in the unprofiled ones). Nothing left.
 
 ## Where it stood (26 Nov 2026; history: `mac5` has been built since, see the units)
 

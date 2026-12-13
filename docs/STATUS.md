@@ -96,10 +96,10 @@ private repo, `originals/mac-2.0-manual/`) is now 2.0.1's Help the same way (7 D
   `tools/skins/endturn_langs.py`; the French 3.0.1's own black-and-white button is a copy, its colour one is English by default and the patch draws it, `endTurnFr`). Looked at on 9 Dec
   2026: all five languages in `mac2`, `mac2c`, `mac3`, `mac3c` and `dos`, each button is the language's own. The docs had said "open" since 6 Dec (the pictures came in that day's
   commit `6c72e42`).
-- **Colours sampled from Jake's screenshots (found 13 Dec 2026, open):** his macOS shots carry the display's colour profile (Display P3; an LG
+- **Colours sampled from Jake's screenshots (found and done 13 Dec 2026):** his macOS shots carry the display's colour profile (Display P3; an LG
   monitor's for the Palm), which the private repo's crops dropped while keeping its numbers, so a colour sampled from a crop is shifted from
-  what the program drew (5.0.5's green text #0db817 reads #54b53a). Fixed so far: 5.0.5's budget and technology bars, and the rest of the mac5
-  skin (13 Dec 2026); the Palm skin needs nothing. Left: the iOS, w95, dos, amiga and mac12 skins (`docs/status-505.md`, item 18).
+  what the program drew (5.0.5's green text #0db817 reads #54b53a). Fixed: 5.0.5's budget and technology bars, the rest of the mac5 skin and
+  the w95 skin's Savings and Tech bars; the iOS, Palm, dos, amiga and mac12 skins had none (`docs/status-505.md`, item 18).
 - **An Android 5-6 (Material) look:** not built (`docs/briefs/brief-android5-look.md`).
 - **The boss key (F10) in every skin, with Full Hoedown: built 9 Dec 2026** (`js/bosskey.js`; the brief is history, `docs/archive/brief-boss-key.md`). With Hoedown on, F10, or
   "Boss key" in the Ho! menu (for a phone), shows a plain desktop of the OS look in use with one dull spreadsheet ("Q3 budget", in the game's language), until a key, a
