@@ -96,13 +96,6 @@ business; the DOS 2.0 "Inherited rules audit" covers them for 2.0.
 | 405 | `msgText` | every message as the rules wrote it | verified: each ruleset writes its version's own wording (4.0.5's, rules-405); only the iOS game reworded the same texts (`rs.msgText`, iOS below) |
 | mac405 | `msgText` | every message as the rules wrote it | verified: each ruleset writes its version's own wording (4.0.5's, rules-405); only the iOS game reworded the same texts (`rs.msgText`, iOS below) |
 | original | `msgText` | every message as the rules wrote it | verified: each ruleset writes its version's own wording (STR# 6020 through `js/data.js`); only the iOS game reworded the same texts (`rs.msgText`, iOS below) |
-| 10 | `outfitsOfSlots` | the outfits shuffled, any n of the 16 dealt to n players | gap (13 Dec 2026): the 5 family's own deal (n players wear the first n outfits, `js/engine.js` newGame) was read in 5.0.5, iOS and the Palm; this version's deal not yet read |
-| 12 | `outfitsOfSlots` | the outfits shuffled, any n of the 16 dealt to n players | gap (13 Dec 2026): the 5 family's own deal (n players wear the first n outfits, `js/engine.js` newGame) was read in 5.0.5, iOS and the Palm; this version's deal not yet read |
-| dos | `outfitsOfSlots` | the outfits shuffled, any n of the 16 dealt to n players | gap (13 Dec 2026): the 5 family's own deal (n players wear the first n outfits, `js/engine.js` newGame) was read in 5.0.5, iOS and the Palm; this version's deal not yet read |
-| mac20 | `outfitsOfSlots` | the outfits shuffled, any n of the 16 dealt to n players | gap (13 Dec 2026): the 5 family's own deal (n players wear the first n outfits, `js/engine.js` newGame) was read in 5.0.5, iOS and the Palm; this version's deal not yet read |
-| 301 | `outfitsOfSlots` | the outfits shuffled, any n of the 16 dealt to n players | gap (13 Dec 2026): the 5 family's own deal (n players wear the first n outfits, `js/engine.js` newGame) was read in 5.0.5, iOS and the Palm; this version's deal not yet read |
-| 405 | `outfitsOfSlots` | the outfits shuffled, any n of the 16 dealt to n players | gap (13 Dec 2026): the 5 family's own deal (n players wear the first n outfits, `js/engine.js` newGame) was read in 5.0.5, iOS and the Palm; this version's deal not yet read |
-| mac405 | `outfitsOfSlots` | the outfits shuffled, any n of the 16 dealt to n players | gap (13 Dec 2026): the 5 family's own deal (n players wear the first n outfits, `js/engine.js` newGame) was read in 5.0.5, iOS and the Palm; this version's deal not yet read |
 
 ### Mac 1.2 (`12`)
 
@@ -516,6 +509,14 @@ are now the ruleset's own, from the code (`docs/original-findings.md`, section 1
   The mac5 skin's Message History and the w95 skin's Report Messages now list the kept reports too. Not read: where 5.0.5 scrolls
   its list (the mac5 skin leaves it where it was), and whether the Amiga keeps any (the amiga skin lists the turn's only).
   **1 left:** Mac 1.0's `organized`, which the manual doesn't settle (its row) and which waits for a copy of the 1.0 program.
+- **13 Dec 2026, `outfitsOfSlots` (7 rows, opened earlier the same day when the 5 family's deal was read):** every version from
+  1.2 to 4.0.5 deals the outfits as 5.0.5 does. It lists them in order (0 to 19: 1.2 and Mac 2.0.1 `CreateGalaxy` @e0004, word
+  0x169; Windows 2.0 `FUN_1030_0000`; 3.0.1 `CreateGalaxy` @f0004, byte +0x2f4; 4.0.5 0 to n - 1 in the deal itself, byte +0x318)
+  and, for each of the n players, swaps the place with place `RND(0, n - 1)` (1.2 `DoGameSolidificationStuff` @a4dd4, its machine
+  code pushing n - 1 and then 0; Mac 2.0.1 @a40d8; Windows 2.0 `FUN_1040_4028` @1040:4802, `RND`'s low bound 0 set in DX:AX;
+  3.0.1 @a78c0; Windows 4.0.5 `FUN_0043c9ea`; Mac 4.0.5 @d2432). So n players wear the first n outfits, mixed. `dos` now sets
+  `outfitsOfSlots` and 1.2, 2.0, 3.0.1 and 4.0.5 take it; Mac 1.0 takes 1.2's, as its other rules (no program). The engine's deal
+  now mixes all n of a 20-outfit version (it had mixed the first 16 and given 16 to 19 in order). The rows are gone. **1 left.**
 
 - **5.0.5**: none of the rules (Name a Star at a new rank is now its own, `FUN_1005e2b0`;
   only the rank window's words are borrowed from the iOS port, docs/open-questions.md).

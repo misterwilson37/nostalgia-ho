@@ -140,7 +140,7 @@ The rules are done (`coverage-505.md`), the display audit is finished (`node too
    g x pct / 100 in hundredths cut toward zero, not rounded (`FUN_1006f640`; iOS the same; the Palm `FUN_00026304`, `LDIV`), up to
    0.01 G apart; (c) the outfits: the program lists outfits 0 to 15 and, for each of the first n places (n the players), swaps it with
    place rand(0, n - 1), so n players always wear the first n outfits (`FUN_1006c4d0`'s end; iOS's end; the Palm `FUN_000232e6`'s end,
-   of 9); the remake dealt any n of the 16 (`rs.outfitsOfSlots`; the older versions' deal is a gap in `docs/fallbacks.md`). Read and
+   of 9); the remake dealt any n of the 16 (`rs.outfitsOfSlots`; 13 Dec 2026: 1.2 to 4.0.5 deal theirs, 0 to 19, the same way, now built too, `js/rules-dos.js`). Read and
    the same in the remake: the star counts, the circle, spiral, ring, grid and hex layouts, the homes and the map shift, the stars'
    draws, the names, the computers' skill from IQ, the start table, money, tech, home world (and Outpost's), the colony list, the
    Abundant colony, the starting ships, the personalities (`FUN_100704d0`), the clashing computer names (`FUN_1006d0c0`) and Best

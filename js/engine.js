@@ -1583,10 +1583,12 @@ function newGame(opts) {
   // rs.outfitsOfSlots (CONFIRMED, 13 Dec 2026: 5.0.5 FUN_1006c4d0's end, iOS 0x10002a38c's end, the Palm FUN_000232e6's end): the
   // version's outfits 0, 1, 2 ... in a list, and for each of the first n places (n the players) a swap with place rand(0, n - 1), so
   // n players always wear the first n outfits, mixed (player +0x8d; iOS +0x95). (Past the version's own, the patch's, as below.)
-  const own = Math.min(16, outfits(rs, false)), nOut = Math.max(own, outfits(rs, !!opts.patch));
+  // (1.2 to 4.0.5 have 20 of their own and deal them all the same way, so all n players are mixed: 13 Dec 2026, rules-dos.js.)
+  const ownAll = outfits(rs, false);
+  const own = rs.outfitsOfSlots ? ownAll : Math.min(16, ownAll), nOut = Math.max(own, outfits(rs, !!opts.patch));
   let faces0;
   if (rs.outfitsOfSlots) {
-    faces0 = [...Array(16).keys()];
+    faces0 = [...Array(Math.max(16, own)).keys()];
     const m = Math.min(nPlayers, own);
     for (let i = 0; i < m; i++) { const j = RI(G, 0, m - 1); [faces0[i], faces0[j]] = [faces0[j], faces0[i]]; }
   } else faces0 = shuffle(G, [...Array(16).keys()]);

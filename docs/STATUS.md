@@ -194,7 +194,7 @@ code on 7 Dec unless it says otherwise.
   Settling them found that 1.2 (19 people), 2.0 (20), Mac 4.0.5 (20) and 3.0.1 (20 less the computers) all let more people play than the
   remake's hot seat (8). **Raised 12 Dec 2026, at Jake's ask:** each of those versions' hot seat now takes its own count (Windows 95 4.0.5 and
   Mac 2.0.1 read for it: 20 each), the New Game window offers up to 20 seats and no more computers than the slots leave, and the French
-  3.0.1's patch fix lifts its two to 20 (`docs/fallbacks.md`, "Gaps to check"; **1 gap left** since 12 Dec). Online play takes the same counts, up to 20 seats
+  3.0.1's patch fix lifts its two to 20 (`docs/fallbacks.md`, "Gaps to check"; **1 gap left** since 12 Dec; the older versions' outfit deal, opened 13 Dec 2026, settled the same day: 1.2 to 4.0.5 deal as 5.0.5, now built, `docs/fallbacks.md`). Online play takes the same counts, up to 20 seats
   (`firestore.rules`, `js/cloud.js`, the lobby; a 20-player state gzipped stays under 200 KB after 150 turns, the rules allowing 1 MB):
   ~~the site's Firestore rules must be published again~~ done: Jake published them (as of `89823dc`) on 12 Dec 2026.
   **And the patch (12 Dec 2026, at Jake's ask):** 5.0.5, iOS and Android (`twentyPlayers`) and the Palm (`palmHotSeat`) take up to
