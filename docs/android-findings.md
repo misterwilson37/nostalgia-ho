@@ -159,10 +159,20 @@ Checked and the same (CONFIRMED unless marked). The method is in
   `0x229888` and `CalcRemainingEnemyPop` `0x229a78`. **No difference in play.**
   `MakeResultMessages` is more than reports: it also sets the star's crowded count `RND(10,20)`,
   the known-star records, the relations after a battle (`RND(-30,-10)`, `RND(-100,-50)`,
-  `RND(-200,-100)` or the value remembered), a computer player's +0xb2/+0xb6 (+10, held to 60..99,
-  after losing more than 20 when not flagged; then, below 70, +5 with a floor of 30), the tallies
-  +0x112c/+0x1138/+0x1128, the payout ×5/4 with player +0x92 bit 4, and the enemy estimate
-  +0x18 = power + ((b+2)²(c+2)·⌈pop/2500⌉)/570 + 1; all the same, with the same report codes
+  `RND(-200,-100)` or the value remembered), a computer player's share of metal for defence, player
+  +0xb2 (the remake's `metalDef`; 5.0.5's +0xae): when its colony was attacked and the player isn't the
+  turtle (style, +0xc6, 2), +10 held to 60..99 if it lost the star (not in the battle's `mVictors`,
+  +0x18) with more than 20 people there, then +5 held to 30..99 while under 70; the payout ×5/4 with
+  the recycling discovery (player +0x92 bit 0x10, 5.0.5's +0x8e); and the enemy estimate +0x18 =
+  power + ((W+2)²(S+2)·⌈pop/2500⌉)/570 + 1, with the enemy colony's Weapons and Shields from the battle
+  record's +0x14 and +0x16 (the remake's `aftermath505`, the same). It also adds to three of the six
+  tallies at player +0x1124-0x113b (iOS +0x1128-0x113f, a block of six ints in the binary's `CPlayer`
+  type encoding): +0x1128 gets the record's +0xc less its +0x10 (and is changed by the turn too),
+  +0x112c and +0x1138 the record's +8 and +6; +0x1130 is added to by `BuildAShip` and `BuildAFleet`,
+  +0x1134 by `ZeroFleetsAtStar` and `ResolveVictorFleetsAtStar`. Nothing uses them: on iOS every
+  access in the whole binary to the six (+0x1128-0x113f) is the set-up's store or a change in place,
+  never a read for anything else; only the save copies them and the debug `dump` (never called)
+  prints them. All the same, with the same report codes
   (0x40d, 0x3f3, 0x47f, 0x40c, 0x40e, 0x430, 0x42f) and the same `RND(1,2)`, `RND(1,3)`, `RND(1,5)`
   branches. The divisions were checked as values: ÷2500 (`0x68db8bad`, shift 42), ÷570
   (`0xe5f36cb1`, add, shift 9), ÷10 (`0x66666667`, shift 2). `GetNumDrawnShips`' exponent is
@@ -320,7 +330,21 @@ Checked and the same (CONFIRMED unless marked). The method is in
   galaxy-size and time-limit sliders, trimming and number reading) are never called. One edge is
   open: `RND` with a top one below its bottom divides by 0; iOS's ARM64 division then gives 0 (the
   raw random number plus the bottom), Android calls the device's `__umodsi3`, whose answer isn't in
-  this library. Whether any call can pass such a range was not checked. `CCompress::Compress` and
+  this library. **Settled 13 Dec 2026: no call can pass such a range**, so the edge never arises in
+  play. `RND` (`0x224958`) has 148 calls, all in the rule core (`CreateGalaxy` 79, `PerformEndTurn` 32,
+  the computer players 24, the battles 11, the discovery deal 1, `GiveTypeCoolName` 1); `AsyncRND` has
+  no call. Every one was
+  read: most take two constants; the others are a count less 1 inside a test that the count is above
+  0 (players, stars, a fleet list); the game's stars, held to 19..220 when the galaxy is made, or the
+  257 names in "Star Names" (`objectdictionary.plist`, the same in en, fr and tr on both builds); a
+  top of 10 times a number, which can't be -1; `(-n, n)` or `(-(n/2), n/2)`, which can't be lo = hi + 1;
+  `(k, 2k)` with k at least 1; a supernova's `(max(100, 10000/d - 1000), 10000/d)` with d from 1 to
+  10; the population growth's `(0, cap/k)` with the cap held at 10 or more; and the turn's pick of a
+  discovery, `RND(0, n - 1)` over the bits 0-19 of player +0x111c, called only when the mask isn't 0.
+  That mask's bits are set only by the discovery deal (`0x1c66f8`), from `RND(0, 99)` over a table of
+  20 weights that sum to 100 (`0x2d1e28`: 7, 5, 7, 4 nine times, 8, 6, 6, 5 five times), so only bits
+  0-19; they are cleared only by the turn and by the Radical Research window (iOS `0x1000a3ac8`), each
+  removing a bit that is set. `CCompress::Compress` and
   `Expand` are a plain copy on both: neither build compresses its saved games.
 - **CPrefs, line by line (CONFIRMED, 13 Dec 2026).** Every CPrefs routine beside iOS's. **No
   difference in play.** `ResetPrefs` sets the same defaults field for field (the name "Peter" when
@@ -425,7 +449,8 @@ system's Back/Home/Recents bar on devices without keys.
   **Done 13 Dec 2026** also for the reports ("The reports, line by line"), CPlayer ("CPlayer,
   line by line"), CServerGame, CMiscUtils and CPrefs ("CServerGame, line by line", "CMiscUtils,
   line by line", "CPrefs, line by line"). So every band of Android's rule core has been read line
-  by line against iOS (`docs/coverage-android.md`). Open from it: `RND` with an empty range ("CMiscUtils, line by line").
+  by line against iOS (`docs/coverage-android.md`). `RND` with an empty range, the one edge it left,
+  can't happen: no call passes one (settled 13 Dec 2026, "CMiscUtils, line by line").
 
 - **Many Scouts or Tankers**: the same as iOS (`updateCosts` `0x2b2bb8`, `showScoutWarning`
   `0x2b1328`, `showTankerWarning` `0x2b1390`; Alert Strings 36 and 37 shown in red at a

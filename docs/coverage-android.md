@@ -464,8 +464,8 @@ and 5 entries), `CalcInterest`, `AddAngles`, `intPower`, `ClearMemoryBlock`, `Ge
 `CaseInsensEqualString`, `CaseInsensCompareString`, `MoneyToMetal`, `MetalToMoney`, the five master-point routines and
 `CalcGameRating` (from Android's machine code where its decompile drops a conditional move, and iOS's where it drops the
 140 cap); `LongToNiceString` and `LongToNiceShortString` run in the emulator on both (16,384 numbers and flags, the
-same strings). One edge is not settled: `RND` with a top one below its bottom divides by 0, which on iOS gives the raw
-random number plus the bottom and on Android is the device's C library's `__umodsi3` (`docs/android-findings.md`,
+same strings). `RND` with a top one below its bottom divides by 0 (on iOS the raw random number plus the bottom, on Android the device's
+C library's `__umodsi3`), but none of its 148 calls can pass such a range (13 Dec 2026, `docs/android-findings.md`,
 "CMiscUtils, line by line"). The 18 marked "never called" have no call and no pointer anywhere in the library.
 Between iOS's `0x10003c998` (CServerGame's `SetMyPlayerNumber`, above) and `TruncCopyCStrToCStr` lie
 `CCompress::Compress` and `Expand` (`0x10003c9ac`, `0x10003c9e8`), a plain copy on both builds (Android's, `0x264364`
