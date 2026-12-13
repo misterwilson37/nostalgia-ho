@@ -24,9 +24,9 @@ in the session's scratchpad, as for iOS.
 | 4,005 | exported symbols, 718 of them code |
 | 8,513 | Objective-C methods (from `__objc_classlist` and `__objc_catlist`, relocations applied); of these, the game's classes and the cocos2d, CocosDenshion, FontLabel, TouchJSON and SORelativeDateTransformer they share with iOS; the rest are Apportable's Foundation/UIKit/CoreAnimation and Mixpanel |
 | 272 | routines in the rule core's bands (below) |
-| 209 | paired one to one with an iOS 1.2.9 routine |
-| 63 | Android only: accessors, template destructors and small helpers the iOS build inlined or dead-stripped (its linker drops unreferenced code; the Android library exports everything) |
-| 47 | iOS only, in the same bands: accessors and copies the Android compiler placed elsewhere or inlined; none is a rule routine |
+| 210 | paired one to one with an iOS 1.2.9 routine |
+| 62 | Android only: accessors, template destructors and small helpers the iOS build inlined or dead-stripped (its linker drops unreferenced code; the Android library exports everything) |
+| 46 | iOS only, in the same bands: accessors and copies the Android compiler placed elsewhere or inlined; none is a rule routine |
 
 ## How each routine was read
 
@@ -215,6 +215,12 @@ iOS's `0x10002da74` (both are called from the ring layout, `sub_2af018` / `0x100
 
 **The turn and its helpers**
 
+Read line by line on 13 Dec 2026, every routine in this table, from Ghidra's C beside iOS's, with the divisors, the
+arguments and the tables Ghidra dropped read from the machine code: the same in every test, formula, constant, random
+range and message (`docs/android-findings.md`, "The turn, line by line"). Re-paired the same day: `MoneyToTemp` is iOS's
+`0x10003502c` (the same: two-thirds of the money, or seven-eighths with the flag, then the square root), placed after
+`sub_1c6a10` on Android and before it on iOS.
+
 | Android | Size | Name | iOS 1.2.9 | Size |
 |---|---:|---|---|---:|
 | `0x1bc7f4` | 272 | `PerformEndTurn()` | `0x10002dbb8` | 240 |
@@ -228,9 +234,8 @@ iOS's `0x10002da74` (both are called from the ring layout, `sub_2af018` / `0x100
 | `0x1c6460` | 292 | `CalcCheatCheckSum()` | `0x100034ba8` | 200 |
 | `0x1c6584` | 372 | `(static) sub_1c6584` | `0x100034c70` | 296 |
 | `0x1c66f8` | 792 | `(static) sub_1c66f8` | `0x100034d98` | 660 |
-| — |  | (iOS only: no twin by order and size) | `0x10003502c` | 88 |
 | `0x1c6a10` | 368 | `(static) sub_1c6a10` | `0x100035084` | 296 |
-| `0x1c6b80` | 72 | `CMiscUtils::MoneyToTemp()` | — (not on iOS: inlined or dead-stripped) |  |
+| `0x1c6b80` | 72 | `CMiscUtils::MoneyToTemp()` | `0x10003502c` | 88 |
 
 **Fleets, routes, ship costs, buying**
 

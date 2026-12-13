@@ -187,6 +187,26 @@ Checked and the same (CONFIRMED unless marked). The method is in
   (`sub_2af3cc` / `0x10002d85c`: 20 tries, a minimum distance from 20 down to 0 by 4, 25 tries each)
   and the two 4-ly checks (`sub_2af6f8` / `0x10002da74`, `sub_2af76c` / `0x10002db10`) are the same.
   Offsets are iOS's less 0x10 (less 0x20 for the later pointers) in the game, less 4 in the player.
+- **The turn, line by line (CONFIRMED, 13 Dec 2026).** `PerformEndTurn` (`0x1bc7f4`, iOS `0x10002dbb8`),
+  the turn itself (`sub_1bc904`, iOS `0x10002dca8`, read end to end) and its eleven helpers read beside
+  iOS's, with the divisors, call arguments and tables Ghidra dropped read from the machine code. **No
+  difference in play.** The turn's start (the random offset, +10 years, the cheat checksum, the computers'
+  turn, debt and its starvation formula); scrapping refunds (3/4, 7/8); upkeep; terraforming and mining
+  (`MoneyToTemp`, the 8x²/7 and 3x²/2 refunds); research (√(spend/150)·8/10, ÷200 for the last two techs,
+  the pow(l/100, 2.5)/3 and (l/100+6)² costs, RND(0,40) and RND(0,80), the 6000 cap, level 50, the demo
+  caps); the twenty Radical discoveries and their odds table (7, 5, 7, 4, 4, ... on both, read from both
+  binaries); battles; galaxy growth; supernovas (7% duds, the radiation RND(40,60), the spawn test after
+  2749); savings interest; tankers (×50, the Valdez leak, 1 in 250); colony growth and profit (the ideal,
+  500000−12x, ×11/10, ÷10000, the √ and log terms, −7500); colonizing and exploring (including the
+  "computers know all" quirk before 2100 exploring only the first n stars, as on iOS); allies' reports,
+  star sharing, the supernova warning; eliminations, the diplomacy relay, gifts; the ±1e9 clamps; the
+  2010 discovery; the population milestones; alliance messages; the colony sort; `SaveGraphInfo`
+  (÷10, ÷50, 5009/3009/2009); `CalcCurGameRating` (the same fifteen arguments in the same order, game
+  offsets −0x10); `CalcCheatCheckSum` (the same ten fields); the share normalising to 1000
+  (`sub_1c6584`); the trip length, ⌈distance/speed⌉ (`sub_1c6a10`); and the report codes throughout.
+  One compiler difference, not a rule: Android divides through `__aeabi_idiv` without iOS's guards
+  against zero (where iOS gives 0, Android would stop with a division by zero; whether any of these
+  divisors can be 0 in play was not checked).
 - **The tables**, byte for byte: the 5,000 random numbers (iOS `0x1000d0fbc`, Android
   `0x2d2b5c`), the hit table (`0x1000d0f04`, `0x2d2aa4`), the 25 ranks (`0x1000cf1f4`,
   `0x2d7c60`), the demo caps (`0x2d1e50`), the difficulty rating's 0.9, 0.95, 0.97 (in
@@ -277,8 +297,9 @@ system's Back/Home/Recents bar on devices without keys.
   `MakeResultMessages`, `CalcShipMsgInfo`, `CalcRemainingEnemyPop`, `GetNumDrawnShips`
   and `CalcShipPileDimensions`, which write the reports and lay out the battle window.
   **Done 13 Dec 2026** also for the computer players, all 51 routines ("Computer players, line by line").
-  **Done 13 Dec 2026** also for the set-up (`CreateGalaxy` and its helpers, "The set-up, line by line").
-  Not yet read line by line: the turn, the fleet routines, CGame, the reports, CPlayer,
+  **Done 13 Dec 2026** also for the set-up (`CreateGalaxy` and its helpers, "The set-up, line by line")
+  and the turn (`PerformEndTurn`, the turn and its helpers, "The turn, line by line").
+  Not yet read line by line: the fleet routines, CGame, the reports, CPlayer,
   CServerGame, CMiscUtils and CPrefs (`docs/coverage-android.md`).
 
 - **Many Scouts or Tankers**: the same as iOS (`updateCosts` `0x2b2bb8`, `showScoutWarning`
