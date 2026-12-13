@@ -100,7 +100,11 @@ from the Android 1.2.8 build instead (`docs/coverage-android.md`).
   `FUN_10088fd0`), in the same order. A script (`consts.py` in the work notes) listed
   the constants each pair has and the other hasn't; every difference it found was the
   compiler's (magic-number division, `x < 151` for `x <= 150`, 64-bit packed stores)
-  and was checked by hand.
+  and was checked by hand. 13 Dec 2026: all 42 with a twin (the turn, its 40 steps and helpers, the constructor
+  body `0x100023894`) then read line by line beside them (the PPC
+  machine code where Ghidra dropped an argument or a shift, and 5.0.5's step-17 jump
+  table read from the data section): the same in every test, formula, constant and
+  random range. Every call to DeterminePath passes 7 as its new leg cap (the 5.0.5 cap).
 - **Set-up, ship costs, money arithmetic, ranks, the difficulty** were read beside their
   twins for their tables and constants (the starting table, the rank table at
   0x1000cf1f4, the hit table at 0x1000d0f04, the random table at 0x1000d0fbc, the CPrefs
@@ -155,50 +159,50 @@ were the wrong routines and two were missing; all are corrected here.
 | `0x100023724` | 12 | Battle: archive helper |  | read |
 | `0x100023730` | 300 | Battle: load a battle record |  | read |
 | `0x10002385c` | 56 | Battle: CBattleInfo virtual |  | read |
-| `0x100023894` | 176 | Battle: CBattleInfo virtual |  | read |
-| `0x100023944` | 16 | Computer: CComputerIntelligence constructor | `FUN_10081af0` | pair |
+| `0x100023894` | 176 | Computer: CComputerIntelligence constructor body (called by `0x100023944`; was listed here as a CBattleInfo virtual) | `FUN_10081af0` | line by line (13 Dec) |
+| `0x100023944` | 16 | Computer: CComputerIntelligence constructor | `FUN_10081af0` | line by line (13 Dec) |
 | `0x1000239bc` | 16 | Computer: destructor |  | read |
 | `0x1000239cc` | 20 | Computer: destructor |  | read |
-| `0x1000239e0` | 564 | Computer: Computer turn: money, reserve, 21 steps | `FUN_10081cc0` | pair |
-| `0x100023c14` | 312 | Computer: 1 split mixed fleets | `FUN_10088eb0` | pair |
-| `0x100023d4c` | 1376 | Computer: 2 ship types: retire, design | `FUN_10086830` | pair |
-| `0x1000242ac` | 2072 | Computer: 3 assessment, surrender, requests | `FUN_10085f60` | pair |
-| `0x100024ac4` | 2068 | Computer: 4 star classes, threats, Diabolical look | `FUN_10088460` | pair |
-| `0x1000252d8` | 264 | Computer: 5 fleets with tankers | `FUN_10088fd0` | pair |
-| `0x1000253e0` | 412 | Computer: 6 obsolete fleets home | `FUN_10086f20` | pair |
-| `0x10002557c` | 516 | Computer: 7 tankers and obsolete ships scrapped | `FUN_100870a0` | pair |
-| `0x100025780` | 648 | Computer: 8 warships out | `FUN_100872a0` | pair |
-| `0x100025a08` | 2228 | Computer: 9 news and diplomacy | `FUN_10087530` | pair |
-| `0x1000262bc` | 1180 | Computer: 11 colony support, abandoning, mining wishes | `FUN_10081fe0` | pair |
-| `0x100026758` | 372 | Computer: 12 exploring wishes | `FUN_10082820` | pair |
-| `0x1000268cc` | 364 | Computer: 13 attack wishes | `FUN_10082bb0` | pair |
-| `0x100026a38` | 1768 | Computer: 14 colonizing wishes | `FUN_10083110` | pair |
-| `0x100027120` | 368 | Computer: 15 terraforming wishes | `FUN_10082690` | pair |
-| `0x100027290` | 1072 | Computer: 16 satellite wishes | `FUN_100839a0` | pair |
-| `0x1000276c0` | 404 | Computer: 17 the wish list carried out | FUN_10083e30 (jump table) | pair |
-| `0x100027854` | 640 | Computer: 18 chained stops | `FUN_100843b0` | pair |
-| `0x100027ad4` | 656 | Computer: 19 second stop (Diabolical) | `FUN_100845f0` | pair |
-| `0x100027d64` | 692 | Computer: 20 idle fleets home, colony ships reload | `FUN_10085900` | pair |
-| `0x100028018` | 656 | Computer: 21 ResolveSpending, research shares | `FUN_10085bd0` | pair |
-| `0x1000282a8` | 252 | Computer: add a wish (10 is research, inlined from FUN_10081fa0) | `FUN_10088240` | pair |
-| `0x1000283a4` | 172 | Computer: colony to keep? | `FUN_10082520` | pair |
-| `0x100028450` | 188 | Computer: colony to give an ally? | `FUN_100825d0` | pair |
-| `0x10002850c` | 96 | Computer: outbox of three messages | `FUN_100880f0` | pair |
-| `0x10002856c` | 480 | Computer: nearest colony in reach | `FUN_100829e0` | pair |
-| `0x10002874c` | 372 | Computer: next target | `FUN_10082d40` | pair |
-| `0x1000288c0` | 488 | Computer: target score | `FUN_10082ea0` | pair |
-| `0x100028aa8` | 384 | Computer: colony rating | `FUN_10083810` | pair |
-| `0x100028c28` | 284 | Computer: wishes of a kind | `FUN_10088330` | pair |
-| `0x100028d44` | 896 | Computer: explore | `FUN_10083fe0` | pair |
-| `0x1000290c4` | 1656 | Computer: attack | `FUN_10084860` | pair |
-| `0x10002973c` | 568 | Computer: colonize | `FUN_10085070` | pair |
-| `0x100029974` | 884 | Computer: buy ships | `FUN_100852d0` | pair |
-| `0x100029ce8` | 180 | Computer: scrap satellites | `FUN_10085eb0` | pair |
-| `0x100029d9c` | 396 | Computer: obsolescence score | `FUN_10086d90` | pair |
-| `0x100029f28` | 212 | Computer: biological route check | `FUN_10084f90` | pair |
-| `0x100029ffc` | 400 | Computer: scrap idle ships for metal | `FUN_10085700` | pair |
-| `0x10002a18c` | 196 | Computer: whom to surrender to | `FUN_10088160` | pair |
-| `0x10002a250` | 316 | Computer: change feelings | `FUN_10087f80` | pair |
+| `0x1000239e0` | 564 | Computer: Computer turn: money, reserve, 21 steps | `FUN_10081cc0` | line by line (13 Dec) |
+| `0x100023c14` | 312 | Computer: 1 split mixed fleets | `FUN_10088eb0` | line by line (13 Dec) |
+| `0x100023d4c` | 1376 | Computer: 2 ship types: retire, design | `FUN_10086830` | line by line (13 Dec) |
+| `0x1000242ac` | 2072 | Computer: 3 assessment, surrender, requests | `FUN_10085f60` | line by line (13 Dec) |
+| `0x100024ac4` | 2068 | Computer: 4 star classes, threats, Diabolical look | `FUN_10088460` | line by line (13 Dec) |
+| `0x1000252d8` | 264 | Computer: 5 fleets with tankers | `FUN_10088fd0` | line by line (13 Dec) |
+| `0x1000253e0` | 412 | Computer: 6 obsolete fleets home | `FUN_10086f20` | line by line (13 Dec) |
+| `0x10002557c` | 516 | Computer: 7 tankers and obsolete ships scrapped | `FUN_100870a0` | line by line (13 Dec) |
+| `0x100025780` | 648 | Computer: 8 warships out | `FUN_100872a0` | line by line (13 Dec) |
+| `0x100025a08` | 2228 | Computer: 9 news and diplomacy | `FUN_10087530` | line by line (13 Dec) |
+| `0x1000262bc` | 1180 | Computer: 11 colony support, abandoning, mining wishes | `FUN_10081fe0` | line by line (13 Dec) |
+| `0x100026758` | 372 | Computer: 12 exploring wishes | `FUN_10082820` | line by line (13 Dec) |
+| `0x1000268cc` | 364 | Computer: 13 attack wishes | `FUN_10082bb0` | line by line (13 Dec) |
+| `0x100026a38` | 1768 | Computer: 14 colonizing wishes | `FUN_10083110` | line by line (13 Dec) |
+| `0x100027120` | 368 | Computer: 15 terraforming wishes | `FUN_10082690` | line by line (13 Dec) |
+| `0x100027290` | 1072 | Computer: 16 satellite wishes | `FUN_100839a0` | line by line (13 Dec) |
+| `0x1000276c0` | 404 | Computer: 17 the wish list carried out | FUN_10083e30 (jump table at data +0x229bc: 1 explore, 2 attack, 3 research, 4 colonize, 5 and 6 money to +0x294 / +0x290, 7 buy, 8 scrap satellites, 9 save) | line by line (13 Dec) |
+| `0x100027854` | 640 | Computer: 18 chained stops | `FUN_100843b0` | line by line (13 Dec) |
+| `0x100027ad4` | 656 | Computer: 19 second stop (Diabolical) | `FUN_100845f0` | line by line (13 Dec) |
+| `0x100027d64` | 692 | Computer: 20 idle fleets home, colony ships reload | `FUN_10085900` | line by line (13 Dec) |
+| `0x100028018` | 656 | Computer: 21 ResolveSpending, research shares | `FUN_10085bd0` | line by line (13 Dec) |
+| `0x1000282a8` | 252 | Computer: add a wish (10 is research, inlined from FUN_10081fa0) | `FUN_10088240` | line by line (13 Dec) |
+| `0x1000283a4` | 172 | Computer: colony to keep? | `FUN_10082520` | line by line (13 Dec) |
+| `0x100028450` | 188 | Computer: colony to give an ally? | `FUN_100825d0` | line by line (13 Dec) |
+| `0x10002850c` | 96 | Computer: outbox of three messages | `FUN_100880f0` | line by line (13 Dec) |
+| `0x10002856c` | 480 | Computer: nearest colony in reach | `FUN_100829e0` | line by line (13 Dec) |
+| `0x10002874c` | 372 | Computer: next target | `FUN_10082d40` | line by line (13 Dec) |
+| `0x1000288c0` | 488 | Computer: target score | `FUN_10082ea0` | line by line (13 Dec) |
+| `0x100028aa8` | 384 | Computer: colony rating | `FUN_10083810` | line by line (13 Dec) |
+| `0x100028c28` | 284 | Computer: wishes of a kind | `FUN_10088330` | line by line (13 Dec) |
+| `0x100028d44` | 896 | Computer: explore | `FUN_10083fe0` | line by line (13 Dec) |
+| `0x1000290c4` | 1656 | Computer: attack | `FUN_10084860` | line by line (13 Dec) |
+| `0x10002973c` | 568 | Computer: colonize | `FUN_10085070` | line by line (13 Dec) |
+| `0x100029974` | 884 | Computer: buy ships | `FUN_100852d0` | line by line (13 Dec) |
+| `0x100029ce8` | 180 | Computer: scrap satellites | `FUN_10085eb0` | line by line (13 Dec) |
+| `0x100029d9c` | 396 | Computer: obsolescence score | `FUN_10086d90` | line by line (13 Dec) |
+| `0x100029f28` | 212 | Computer: biological route check | `FUN_10084f90` | line by line (13 Dec) |
+| `0x100029ffc` | 400 | Computer: scrap idle ships for metal | `FUN_10085700` | line by line (13 Dec) |
+| `0x10002a18c` | 196 | Computer: whom to surrender to | `FUN_10088160` | line by line (13 Dec) |
+| `0x10002a250` | 316 | Computer: change feelings | `FUN_10087f80` | line by line (13 Dec) |
 | `0x10002a38c` | 12840 | New galaxy: star count, layouts, stars, homes, players (start table, tech, shares, colony list, Abundant, ships), options 0x10 / 0x20, hats; also the New Game window's preview | FUN_1006c4d0, 1006f280, 1006eb40, 1006f640, 1006d0c0, 100704d0 | line by line (12-13 Dec): the same as 5.0.5 in play but the Random galaxy's draw order (the a range first; no effect, the remake's own random numbers). Three remake errors found and fixed for the whole family: the Cluster half-width, the Abundant colony's gravity, the outfits (`docs/status-505.md` item 17) |
 | `0x10002d5b4` | 680 | Galaxy: the Circle layout (the other layouts are inlined in `0x10002a38c`) | FUN_1006d460 | line by line (12 Dec) |
 | `0x10002d85c` | 536 | Galaxy: the homes (FUN_1006ebf0 and FUN_1006ed30 inlined; the map shift, FUN_1006edc0, is inlined in `0x10002a38c`) | `FUN_1006eb40` | line by line (12 Dec) |

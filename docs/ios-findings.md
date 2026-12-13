@@ -145,8 +145,10 @@ Nothing else that changes play was found. In particular these were checked and a
   flag (game +0x70) is always 0 (`-[NewGameScene startGame:]` 0x100016524).
 - **Computer players** (`0x1000239e0` = `FUN_10081cc0`; steps `0x100023c14` ...
   `0x100028018` = `FUN_10088eb0` ... `FUN_10085bd0`; helpers `0x1000282a8` ...
-  `0x10002a250` = `FUN_10088240` ... `FUN_10087f80`): every one read beside its twin
-  (`docs/coverage-ios.md`).
+  `0x10002a250` = `FUN_10088240` ... `FUN_10087f80`): every one read beside its twin,
+  line by line on 13 Dec 2026, with no difference; every DeterminePath call passes the
+  leg cap 7, and 5.0.5's step-17 jump table (data +0x229bc) sends the wish kinds to
+  the same handlers as iOS's switch (`docs/coverage-ios.md`).
 - **Set-up** (`0x10002a38c`, `0x10002d5b4`, `0x10002d85c`, `0x10002da74`,
   `0x10002db10`): star count (grid (min(size/10, 9)+5)², hex 3(k+2)(k+3)+1, others
   2·size + 19 ± (size/10 + 6), kept in 19-220), the seven layouts, the 20-ly home
