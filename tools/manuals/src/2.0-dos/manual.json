@@ -1,9 +1,9 @@
 {
- "title": "Spaceward Ho! 2.0 Manual (DOS)",
- "footer": "Spaceward Ho! 2.0 Manual (DOS) &mdash; converted from the PDF (assets/manuals/dos-2.0.pdf).",
+ "title": "Spaceward Ho! 2.0 text (the Mac manual's words, with the Windows READ.ME)",
+ "footer": "Spaceward Ho! 2.0 text file &mdash; converted from the PDF (assets/manuals/dos-2.0.pdf).",
  "smart": false,
  "imgscale": 1,
- "front": "!raw <p class=\"note\">This is the manual that came with the DOS/Windows edition of Spaceward Ho! 2.0 (Delta Tao Software). It is a text-only dump of the Mac manual's words, so it still talks about Macs, System 7 and AppleTalk. Page numbers in brackets are the original manual's.</p>",
+ "front": "!raw <p class=\"note\">This is <b>not</b> the book that came with the DOS/Windows edition of Spaceward Ho! 2.0; that is the <a href=\"../2.0-dos-printed/index.html\">printed manual</a> (New World Computing, 1992). This is a text-only dump, from a source nobody has recorded, of the words of the Mac 2.0 manual, so it still talks about Macs, System 7 and AppleTalk. Page numbers in brackets are the Mac manual's. What it has that the printed book does not is the Windows edition's <a href=\"read-me.html\">READ.ME</a> (video modes, networks, sound), and some answers worded differently, such as the one for the boss in <a href=\"common-problems.html\">Common Problems</a>.</p>\n\n!raw <p class=\"note\"><a href=\"../dos-2.0.pdf\" target=\"_blank\" rel=\"noopener\">The PDF this text was converted from</a> (65 pages, a plain text dump; where it came from is not recorded).</p>",
  "contents": [
   {"items": ["the-fine-print","ultra-quick-ho-instructions","installing-the-game","a-quick-overview"],
    "pages": {"the-fine-print":"p. 4","ultra-quick-ho-instructions":"p. 4","installing-the-game":"p. 5","a-quick-overview":"p. 5"}},

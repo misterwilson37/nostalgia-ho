@@ -31,3 +31,7 @@ the other pages, and the planet name "Doobie" on p. 13 (the old text file says "
 
 - Every tip in `HOHELP_RULES.dos` (`js/help.js`) was compared sentence by sentence with `tools/manuals/src/2.0-dos-printed/content.txt`; 11 differed (metal, budget, tech, colonyBar, range, weapons, population, planetIncome, terraMine, evacuate, build) and were replaced by the book's sentences; `planet` was added. Citations are "Chapter, p. N" (N = the chapter's first page; the sections' own pages are not in the transcription).
 - The cover page links the older text-file version both as web pages (`../2.0-dos/`) and as its PDF (`../dos-2.0.pdf`).
+
+## 13 Dec 2026: the older text file, relabelled
+
+`assets/manuals/2.0-dos/` (from `dos-2.0.pdf`) is not the DOS book: 92% of its six-word runs are in the Mac 2.0 scan (`assets/manuals/2.0-mac/`), 85% in the printed DOS book. What it has that no other manual here has is the Windows edition's READ.ME (its `read-me.html` chapter). Its cover now says so (title, front note, footer; four translations in `docs/translations-notes/manuals/2.0-dos/*-9.tsv`), and the printed book's cover page links it as web pages, as a PDF and its READ.ME. `convert.py` also adds a "See also" footnote under the boss answer in Common Problems. A source for `dos-2.0.pdf` is still not recorded.

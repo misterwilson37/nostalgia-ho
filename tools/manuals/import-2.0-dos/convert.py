@@ -144,6 +144,12 @@ for c in chapters:
 txt = '#! Made by tools/manuals/import-2.0-dos/convert.py from Gemini\'s transcription of Jake\'s scans of the printed manual; read its README.\n\n'
 for c in chapters:
     txt += '=== %s | %s\n\n%s\n\n' % (c['slug'], c['title'], '\n\n'.join(c['blocks']))
+BOSS = '''
+
+!raw <p class="note"><small>See also: the older text file words this answer differently, in its <a href="../2.0-dos/common-problems.html">Common Problems</a>.</small></p>'''
+_m = re.search(r'(?m)^Explain to your boss that[^\n]*$', txt)
+assert _m, 'the boss answer is not in the text'
+txt = txt[:_m.end()] + BOSS + txt[_m.end():]
 open(os.path.join(OUT, 'content.txt'), 'w', encoding='utf-8').write(txt)
 order = []
 for g in ['Front matter', None, 'Playing the game', 'Other stuff', 'The rest']:
@@ -156,7 +162,7 @@ meta = {'title': 'Spaceward Ho! Manual (MS-DOS / Windows, 1992)',
  'front': ('!raw <p class="note">This is the printed manual that came with the MS-DOS and Windows editions of Spaceward Ho! 2.0 (New World Computing, 1992). '
            + CREDIT + ' The loose &ldquo;READ ME&rdquo; insert that came inside it is first below. Page numbers are the printed ones.</p>\n\n'
            '!raw <p class="note"><a href="../2.0-dos-printed.pdf" target="_blank" rel="noopener">The manual as the scanned pages (PDF)</a>. '
-           'The older text-file version, which is the Mac manual&rsquo;s words with DOS and Windows installation pages, is still here, <a href="../2.0-dos/index.html">as web pages</a> and <a href="../dos-2.0.pdf" target="_blank" rel="noopener">as a PDF</a>.</p>'),
+           'There is also an older text file, which is not this book: it is the words of the Mac 2.0 manual with some DOS and Windows notes, from a source nobody has recorded. It is still here, <a href="../2.0-dos/index.html">as web pages</a> and <a href="../dos-2.0.pdf" target="_blank" rel="noopener">as a PDF</a>. The one part of it that is not in this book is the Windows edition&rsquo;s <a href="../2.0-dos/read-me.html">READ.ME</a> (video modes, networks, sound).</p>'),
  'contents': order}
 json.dump(meta, open(os.path.join(OUT, 'manual.json'), 'w'), indent=1)
 print(len(chapters), 'chapters,', len(set(figs_used)), 'figures')

@@ -74,7 +74,7 @@
  },
  {
   "id": 7,
-  "en": "Spaceward Ho! 2.0 Manual (DOS) — converted from the PDF (assets/manuals/dos-2.0.pdf).",
+  "en": "Spaceward Ho! 2.0 text file — converted from the PDF (assets/manuals/dos-2.0.pdf).",
   "pages": [
    "a-quick-overview.html",
    "about-spaceward-ho.html",
@@ -1337,7 +1337,7 @@
  },
  {
   "id": 183,
-  "en": "Spaceward Ho! 2.0 Manual (DOS)",
+  "en": "Spaceward Ho! 2.0 text (the Mac manual's words, with the Windows READ.ME)",
   "pages": [
    "index.html"
   ]
@@ -1351,14 +1351,14 @@
  },
  {
   "id": 185,
-  "en": "This is the manual that came with the DOS/Windows edition of Spaceward Ho! 2.0 (Delta Tao Software). It is a text-only dump of the Mac manual's words, so it still talks about Macs, System 7 and AppleTalk. Page numbers in brackets are the original manual's.",
+  "en": "This is {b1}not{/b1} the book that came with the DOS/Windows edition of Spaceward Ho! 2.0; that is the {a2}printed manual{/a2} (New World Computing, 1992). This is a text-only dump, from a source nobody has recorded, of the words of the Mac 2.0 manual, so it still talks about Macs, System 7 and AppleTalk. Page numbers in brackets are the Mac manual's. What it has that the printed book does not is the Windows edition's {a3}READ.ME{/a3} (video modes, networks, sound), and some answers worded differently, such as the one for the boss in {a4}Common Problems{/a4}.",
   "pages": [
    "index.html"
   ]
  },
  {
   "id": 186,
-  "en": "{a1}The original manual (PDF){/a1} – the original document, as published by Delta Tao.",
+  "en": "{a1}The PDF this text was converted from{/a1} (65 pages, a plain text dump; where it came from is not recorded).",
   "pages": [
    "index.html"
   ]

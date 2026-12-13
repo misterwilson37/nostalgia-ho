@@ -10,86 +10,86 @@
 32	Budgetinformationen
 38	Die Balkendiagramme
 50	Häufige Probleme
-71	Spieler vergleichen
-79	Mitwirkende
-87	Eigene Galaxien
-99	So kolonisieren Sie Planeten
-111	So töten Sie feindliche Planeten
-113	Verschiedene Planetenbilder
-123	{b1}Ein unerforschter Planet{/b1}
-131	{b1}Ein feindlicher Planet{/b1}
-153	Ausgaben anpassen
-158	Glossar
-159	Feind
-160	Jeder außer Ihnen.
-161	Schwerkraft
-163	Einkommen
-165	Logarithmisch
-167	Gestrandet
-169	Metall
-172	Geld
-174	Planet
-175	Dasselbe wie ein Stern.
-177	Satellit
-179	Schild
-182	Stern
-184	Temperatur
-186	Terraformen
-188	Waffe
-191	{a1}Inhalt{/a1}
-199	{a1}Ein kurzer Überblick{/a1} {small2}(S. 5){/small2}
-200	{b1}Das Spiel spielen{/b1}
-202	{a1}Eigene Galaxien{/a1} {small2}(S. 7){/small2}
-209	{a1}Die Wirtschaft{/a1} {small2}(S. 17){/small2}
-210	{a1}Schiffe{/a1} {small2}(S. 20){/small2}
-213	{b1}Weiteres{/b1}
-214	{a1}Funksprüche senden{/a1} {small2}(S. 38){/small2}
-215	{a1}Kämpfe ansehen{/a1} {small2}(S. 39){/small2}
-216	{a1}Spieler vergleichen{/a1} {small2}(S. 40){/small2}
-217	{a1}Mehrere Spieler{/a1} {small2}(S. 40){/small2}
-218	{a1}Ausgaben anpassen{/a1} {small2}(S. 42){/small2}
-219	{b1}Der Rest{/b1}
-220	{a1}Die Prefs-Datei{/a1} {small2}(S. 43){/small2}
-221	{a1}Das Menü „Optionen“{/a1} {small2}(S. 44){/small2}
-222	{a1}Tastenkürzel{/a1} {small2}(S. 48){/small2}
-224	{a1}Häufige Probleme{/a1} {small2}(S. 51){/small2}
-225	{a1}Glossar{/a1} {small2}(S. 54){/small2}
-226	{a1}Technischer Support{/a1} {small2}(S. 56){/small2}
-227	Das Spiel installieren
-228	Windows-Installation
-241	DOS-Installation
-270	Mehrere Spieler
-277	Planeteninformationen
-285	{a1}Inhalt{/a1} {a2}Weiter →{/a2}
-304	Kämpfe ansehen
-311	Funksprüche senden
-317	Schiffe
-320	Schiffe bauen
-323	Schiffe bewegen
-330	Flotten ordnen
-337	Eigene Schiffe entwerfen
-339	Entwicklungskosten
-341	Schiffstypen
-349	Tastenkürzel
-361	Ein neues Spiel beginnen
-365	Technischer Support
-366	{a1}Inhalt{/a1} {a2}← Zurück{/a2}
-371	Die Computerspieler
-375	Die Wirtschaft
-384	Abnehmender Ertrag
-389	Das Menü „Optionen“
-391	Zugaktualisierung erzwingen
-393	Automatisch spielen
-400	Ich aktualisiere die Züge
-404	Abfragezeit einstellen
-406	Kampfgeschwindigkeit einstellen
-408	Ereignismeldungen anzeigen
-411	Angekündigte Kämpfe ansehen
-417	Die Prefs-Datei
-421	Das Fenster für die Technikausgaben
-426	Die Fenster
-429	Das Hauptfenster
-431	Die Sternkarte
-434	Ihr Heimatplanet
-436	Ein unerforschter Planet
-438	Ein ausgewählter Planet
+72	Spieler vergleichen
+80	Mitwirkende
+88	Eigene Galaxien
+100	So kolonisieren Sie Planeten
+112	So töten Sie feindliche Planeten
+114	Verschiedene Planetenbilder
+124	{b1}Ein unerforschter Planet{/b1}
+132	{b1}Ein feindlicher Planet{/b1}
+154	Ausgaben anpassen
+159	Glossar
+160	Feind
+161	Jeder außer Ihnen.
+162	Schwerkraft
+164	Einkommen
+166	Logarithmisch
+168	Gestrandet
+170	Metall
+173	Geld
+175	Planet
+176	Dasselbe wie ein Stern.
+178	Satellit
+180	Schild
+183	Stern
+185	Temperatur
+187	Terraformen
+189	Waffe
+192	{a1}Inhalt{/a1}
+200	{a1}Ein kurzer Überblick{/a1} {small2}(S. 5){/small2}
+201	{b1}Das Spiel spielen{/b1}
+203	{a1}Eigene Galaxien{/a1} {small2}(S. 7){/small2}
+210	{a1}Die Wirtschaft{/a1} {small2}(S. 17){/small2}
+211	{a1}Schiffe{/a1} {small2}(S. 20){/small2}
+214	{b1}Weiteres{/b1}
+215	{a1}Funksprüche senden{/a1} {small2}(S. 38){/small2}
+216	{a1}Kämpfe ansehen{/a1} {small2}(S. 39){/small2}
+217	{a1}Spieler vergleichen{/a1} {small2}(S. 40){/small2}
+218	{a1}Mehrere Spieler{/a1} {small2}(S. 40){/small2}
+219	{a1}Ausgaben anpassen{/a1} {small2}(S. 42){/small2}
+220	{b1}Der Rest{/b1}
+221	{a1}Die Prefs-Datei{/a1} {small2}(S. 43){/small2}
+222	{a1}Das Menü „Optionen“{/a1} {small2}(S. 44){/small2}
+223	{a1}Tastenkürzel{/a1} {small2}(S. 48){/small2}
+225	{a1}Häufige Probleme{/a1} {small2}(S. 51){/small2}
+226	{a1}Glossar{/a1} {small2}(S. 54){/small2}
+227	{a1}Technischer Support{/a1} {small2}(S. 56){/small2}
+228	Das Spiel installieren
+229	Windows-Installation
+242	DOS-Installation
+271	Mehrere Spieler
+278	Planeteninformationen
+286	{a1}Inhalt{/a1} {a2}Weiter →{/a2}
+305	Kämpfe ansehen
+312	Funksprüche senden
+318	Schiffe
+321	Schiffe bauen
+324	Schiffe bewegen
+331	Flotten ordnen
+338	Eigene Schiffe entwerfen
+340	Entwicklungskosten
+342	Schiffstypen
+350	Tastenkürzel
+362	Ein neues Spiel beginnen
+366	Technischer Support
+367	{a1}Inhalt{/a1} {a2}← Zurück{/a2}
+372	Die Computerspieler
+376	Die Wirtschaft
+385	Abnehmender Ertrag
+390	Das Menü „Optionen“
+392	Zugaktualisierung erzwingen
+394	Automatisch spielen
+401	Ich aktualisiere die Züge
+405	Abfragezeit einstellen
+407	Kampfgeschwindigkeit einstellen
+409	Ereignismeldungen anzeigen
+412	Angekündigte Kämpfe ansehen
+418	Die Prefs-Datei
+422	Das Fenster für die Technikausgaben
+427	Die Fenster
+430	Das Hauptfenster
+432	Die Sternkarte
+435	Ihr Heimatplanet
+437	Ein unerforschter Planet
+439	Ein ausgewählter Planet

@@ -25,154 +25,153 @@
 65	{i1}«El juego es demasiado lento.»{/i1}
 67	{i1}«Mi jefe me pilla jugando todo el tiempo. ¿Cómo puedo jugar y conservar mi trabajo?»{/i1}
 68	Explícale a tu jefe que los juegos son necesarios para mantener bajo tu nivel de estrés y para que te deje en paz, o llamarás al 1-800-WORKERS COMP. En serio: puedes esconder el programa de tu jefe pulsando F10 en la versión de DOS o ALT-TAB en Windows. O, mejor aún, cómprale un ejemplar a tu jefe y haz que juegue contigo.
-69	{i1}«El juego se cuelga todo el tiempo.»{/i1}
-70	No nos mires así: nuestro software nunca se cuelga. Tiene que ser culpa de otro. En serio: si en DOS desactivas todos los programas residentes en memoria, o en Windows todas las aplicaciones en segundo plano, probablemente descubrirás que Ho! es a prueba de balas. Si en cambio encuentras un fallo reproducible, llámanos y cuéntanoslo para que podamos corregirlo en versiones futuras.
-72	Si quieres saber cómo vas en comparación con los demás jugadores, elige «Comparar jugadores…» en el menú «Galaxia». Verás cómo se comparan algunas de tus cifras (como la tecnología de armas o los ingresos) con las de los demás.
-76	Créditos y garantía
-77	{b1}©1992 New World Computing, Inc.{br2/}Primera edición{/b1}
-78	El programa de software adjunto y este libro tienen derechos de autor. Todos los derechos reservados. Este libro no puede copiarse, fotografiarse, reproducirse, traducirse ni reducirse a ningún medio electrónico o formato legible por máquina, total o parcialmente, sin el consentimiento previo por escrito de New World Computing, Inc. Solo el comprador original puede copiar partes del programa que acompaña a este libro, en la medida necesaria para usarlo en el ordenador para el que se compró.
-80	{b1}Spaceward Ho!{/b1}{br2/} Diseñado y creado por: Joe Williams y Peter Commons{br3/} Programación: Peter Commons{br4/} Versión para Windows y DOS: Presage Software Development{br5/} Gráficos de ordenador: Howard Vives{br6/} Manual: Richard Espy{br7/} Editor: New World Computing
-81	«Spaceward Ho!», copyright original de 1992 de Delta Tao Software, Inc., se usa con permiso. Todas las demás marcas pertenecen a sus respectivos propietarios.
-82	GARANTÍA LIMITADA DE 90 DÍAS
-83	New World Computing, Inc. garantiza que el disco original en el que se grabó este programa estará libre de defectos de material y fabricación, con un uso y un mantenimiento normales, durante un periodo de noventa (90) días desde la fecha de compra. Si aparece un defecto de este tipo durante esos 90 días, puede devolver el disco a New World Computing, Inc. y recibirá uno de recambio sin coste alguno. Pasados los 90 días, incluya 10,00 $ para cubrir el coste del soporte y el envío.
-84	Esta garantía solo es válida si usted ha devuelto antes la tarjeta de registro del producto de este programa o incluye una copia del comprobante de compra del programa.
-85	NEW WORLD COMPUTING, INC. NO OFRECE NINGUNA GARANTÍA, EXPRESA NI IMPLÍCITA, RESPECTO A ESTE MANUAL O AL SOFTWARE DESCRITO EN ÉL, SU CALIDAD, RENDIMIENTO, COMERCIABILIDAD O IDONEIDAD PARA UN FIN DETERMINADO. NEW WORLD COMPUTING, INC. NO SERÁ RESPONSABLE DE NINGUNA PÉRDIDA O DAÑO, DIRECTO O INDIRECTO (INCLUIDAS, ENTRE OTRAS, LAS INTERRUPCIONES DEL SERVICIO, LA PÉRDIDA DE NEGOCIO Y EL LUCRO CESANTE O LOS DAÑOS CONSECUENTES) DERIVADOS DEL USO O FUNCIONAMIENTO DE ESTE PRODUCTO. (ALGUNOS ESTADOS NO PERMITEN ESTAS EXCLUSIONES, POR LO QUE PUEDEN NO APLICARSE A USTED.)
-86	New World Computing, Inc., P.O. Box 4302, Hollywood, CA 90078
-93	Al principio, hasta los jugadores del ordenador de nivel «Dumb» serán rivales difíciles, pero a medida que mejores dejarán de ser un reto. Con el tiempo quizá puedas derrotar con regularidad a los jugadores «Smart», incluso jugando tú en «Expert».
-94	Explorar planetas
-95	Temperatura y gravedad
-98	La gravedad representa todo lo que no puedes cambiar de un sistema estelar, desde la potencia del sol hasta las fuerzas de marea de las lunas. Algunos lugares son simplemente menos habitables que otros. Tu planeta natal tiene 1,00 G, y cuanto más se acerque un planeta a ese valor, mejor le irá a la población. Los planetas con mucho más de 2,5 G o menos de 0,4 G nunca darán beneficio y a la larga no compensa colonizarlos. Pero como el metal es un recurso escaso, no dudes en colonizar un planeta inhóspito solo el tiempo necesario para extraer todo su metal.
-103	Un planeta tarda en dar beneficio, incluso uno estupendo. Durante décadas inviertes dinero, terraformas y ves cómo la población pasa del pequeño puñado con el que empiezas a una colonia próspera y rentable que contribuye a tu Imperio Galáctico. Cuanto peor es un planeta al principio, más tarda en dar beneficio.
-105	Mantener un planeta cuesta básicamente 7.500 dólares. Como tu planeta natal produce solo unos 30.000 dólares por turno, tu dinero apenas da para cuatro planetas a la vez. Como máximo. Probablemente al principio querrás colonizar solo uno, al menos hasta que pase del punto de equilibrio. Si no, gastarás todo tu dinero solo en mantener viva a tu gente y te quedará poco o nada para mejorar los planetas, construir naves e investigar nuevas tecnologías.
-116	Es un planeta en el que has fundado una colonia y la has mantenido el tiempo suficiente para que la población crezca lo bastante como para sostenerse sola. Incluso puede aportar dinero a tu empresa interestelar. Tu planeta natal es de este tipo.
-117	{b1}Un planeta colonizado, potencialmente rentable{/b1}
-119	{b1}Un planeta colonizado, inhóspito{/b1}
-127	{b1}Un planeta explorado, habitable{/b1}
-128	Es un planeta que has explorado hace poco pero aún no has colonizado. Todo planeta con un punto al lado tiene al menos una flota. No es mala idea dejar flotas en planetas explorados, solo para vigilarlos.
-129	{b1}Un planeta explorado, inhóspito{/b1}
-130	Es un planeta que has explorado, pero cuya gravedad nunca será lo bastante buena para dar beneficio. No compensa terraformar estos planetas. Solo sirven para extraer metal.
-135	{b1}Un planeta casi explorado{/b1}
-137	{b1}Satélites en un planeta{/b1}
-139	{b1}Flotas en un planeta{/b1}
-141	@alt:Icono de un planeta colonizado y rentable
-142	@alt:Icono de un planeta colonizado, potencialmente rentable
-143	@alt:Icono de un planeta colonizado, inhóspito
-144	@alt:Icono de un planeta inhóspito ya agotado
-145	@alt:Icono de un planeta sin explorar
-146	@alt:Icono de un planeta a punto de explorarse
-147	@alt:Icono de un planeta explorado, habitable
-148	@alt:Icono de un planeta explorado, inhóspito
-149	@alt:Tres iconos de planetas enemigos
-150	@alt:Icono de un planeta casi explorado
-151	@alt:Icono de satélites en un planeta
-152	@alt:Icono de flotas en un planeta
-155	Si gastas demasiado poco en un planeta (sin llegar a la línea negra), se añade justo el dinero necesario para alcanzar la línea negra. Ese dinero se resta de tus ahorros; si no tienes ahorros, no ocurre nada. Si gastas cero por ciento en un planeta, el juego supone que quieres abandonarlo y no corrige esas barras de gasto.
-183	Igual que un planeta.
-190	Manual de Spaceward Ho! (MS-DOS / Windows, 1992)
-192	Este es el manual impreso que venía con las ediciones para MS-DOS y Windows de Spaceward Ho! 2.0 (New World Computing, 1992). Proporcionado por PC Games Vault (pcgamesvault.com) y escaneado a 300 ppp por Jake Wilson. La hoja suelta «READ ME» que venía dentro aparece primero, abajo. Los números de página son los del manual impreso.
-193	{a1}El manual como páginas escaneadas (PDF){/a1}. La versión anterior en archivo de texto, que reúne las palabras del manual de Mac con páginas de instalación para DOS y Windows, sigue disponible {a2}como páginas web{/a2} y {a3}como PDF{/a3} (en inglés).
-194	{b1}Preliminares{/b1}
-195	{a1}READ ME antes de instalar el juego (hoja suelta){/a1}
-196	{a1}Créditos y garantía{/a1}
-197	{a1}Instalar el juego{/a1} {small2}(pág. 1){/small2}
-204	{a1}Las ventanas{/a1} {small2}(pág. 10){/small2}
-205	{a1}Mensajes y la ventana de informes{/a1} {small2}(pág. 12){/small2}
-207	{a1}Información de los planetas{/a1} {small2}(pág. 15){/small2}
-212	{a1}Explorar planetas{/a1} {small2}(pág. 29){/small2}
-229	Inicia Windows como de costumbre.
-230	Inserta el disco n.º 1 de Spaceward Ho! en la unidad A.
-231	En el menú Archivo del Administrador de programas, elige Ejecutar.
-232	En el cuadro Línea de comandos, escribe {b1}A:SETUP{/b1}.
-233	Pulsa Intro.
-234	Sigue las instrucciones de la pantalla.
-235	Setup instala Spaceward Ho! en tu disco duro y luego crea un grupo Spaceward Ho! en el Administrador de programas.
-236	{b1}Para empezar una partida:{/b1}
-237	En el Administrador de programas, abre el grupo Spaceward Ho!.
-238	Haz doble clic en el icono Spaceward Ho! para jugar.
-239	{b1}Compatibilidad de sonido en Windows:{/b1}
-240	Spaceward Ho! admite las extensiones multimedia de Windows 3.1 y las tarjetas de sonido compatibles. Para configurar Windows 3.1 para el sonido, consulta tu manual de Windows. Si no tienes tarjeta de sonido ni Windows 3.1, Spaceward Ho! usa automáticamente el altavoz del PC para el sonido.
-242	{i1}Nota del remake: la hoja suelta {a2}READ ME antes de instalar el juego{/a2} sustituye a esta sección (indica 530 KB en lugar de 384 KB de memoria para 256 colores y cómo configurar el controlador VESA).{/i1}
-243	Necesitas 3.500.000 bytes de espacio libre en el disco duro. Blanco y negro o 16 colores requieren 640 KB de RAM. 256 colores requieren hasta 384 KB de memoria extendida o expandida.
-244	Inserta el disco n.º 1 de Spaceward Ho! en la unidad de disquete de tu ordenador.
-245	Escribe la letra de la unidad y dos puntos (por ejemplo, A: o B:) y luego pulsa {b1}Intro{/b1}.
-246	Escribe {b1}INSTALL{/b1} y luego pulsa {b2}Intro{/b2}.
-247	El programa de instalación elige una configuración y te pregunta si quieres usar la selección actual. Si la selección corresponde a tu sistema, pulsa {b1}Y{/b1}. Si quieres cambiarla, pulsa {b2}N{/b2}.
-248	Si pulsaste {b1}N{/b1}, aparece la ventana Elegir música y efectos. Escribe el número que corresponde a la tarjeta de sonido de tu ordenador (elige Altavoz del PC o Ninguna si no tienes tarjeta de sonido).
-249	El programa de instalación te pide una unidad y una ruta. Puedes aceptar la ruta predeterminada (C:\Ho!) con {b1}Intro{/b1} o escribir la tuya.
-250	El programa de instalación vuelve a preguntar si quieres usar la configuración actual. Escribe {b1}Y{/b1} si los ajustes actuales son la configuración que quieres.
-251	El programa de instalación empieza a instalar Spaceward Ho! en tu disco duro. Cuando llegue el momento, te pedirá el siguiente disco.
-252	Cuando termina la instalación, el programa sale al subdirectorio donde se instaló Spaceward Ho!. Escribe {b1}HO!{/b1} para jugar.
-253	Si por algún motivo quieres cambiar los ajustes, escribe {b1}INSTALL{/b1} en el directorio de Spaceward Ho! de tu disco duro. Así puedes cambiar la configuración de música y voz.
-254	Configuración multijugador
-255	Configuración para Lantastic, Windows para Trabajo en Grupo y otras redes de igual a igual
-256	Elige un ordenador como guardián del archivo de la partida. Normalmente es la máquina más rápida en la que vais a jugar.
-257	Crea un directorio al que tengan acceso todos los jugadores (por ejemplo, F:\HODOWN). Puede que tu administrador de red tenga que hacerlo por ti. El directorio necesita los atributos {b1}Read, Write, Create, Erase, Modify{/b1} y {b2}File Scan{/b2}.
-258	Asegúrate de que este directorio esté compartido con todos los jugadores de tu red.
-259	Inicia Spaceward Ho! y empieza una partida nueva en el directorio que acabas de crear.
-260	Haz que todos los usuarios accedan a ese directorio y abran la partida recién creada.
-261	Si tienes problemas con los permisos de acceso, escribe {b1}SHARE{/b1} en el indicador de DOS antes de iniciar el juego.
-262	Configuración para Netware, Banyan Vines y otras redes cliente-servidor
-263	Crea un directorio al que tengan acceso todos los jugadores (por ejemplo, F:\HODOWN). Puede que tu administrador de red tenga que hacerlo por ti. El directorio necesita los atributos {b1}Reed, Write, Create, Erase, Modify{/b1} y {b2}File Scan{/b2}.
-264	{i1}Si tienes problemas con la instalación o la compatibilidad, llama al servicio de atención al cliente de New World al (818) 999-0607, de 9:00 a 12:00 y de 14:00 a 17:00, hora estándar del Pacífico.{/i1}
-269	@alt:Captura de pantalla de la ventana de informes
-273	Una partida multijugador se parece mucho a una de un jugador. La diferencia principal es, claro, que algunos de los alienígenas con los que te cruzas los controlan personas, que pueden ser mucho más taimadas y sofisticadas que los jugadores del ordenador. La otra diferencia es que tienes que esperar a que los demás terminen su turno antes de pasar al siguiente.
-275	Si no tienes red o solo un ordenador, aun así puedes jugar una partida multijugador: usad una sola máquina y turnaos. Prueba el comando «Terminar turno y cambiar de jugador…» del menú Archivo. Su atajo de teclado es Ctrl-/. (En el primer turno quizá tengas que cerrar la partida y volver a abrirla, pero luego escribe el nombre del segundo jugador en el cuadro de contraseña.) {i1}Consulta también la tarjeta adicional «Iniciar una partida multijugador en un ordenador».{/i1}
-281	Si quieres construir naves, no basta con gastar dinero en construcción en un planeta. También tienes que decirle a Spaceward Ho! qué tipo de naves quieres construir. Más sobre la construcción de naves más adelante.
-282	Los «ingresos» de un planeta son el dinero extra que aporta a tu presupuesto total. En un planeta recién colonizado son negativos, es decir, tienes que invertir dinero solo para mantenerlo vivo. Cuanto más se parezca un planeta a tu planeta natal (72° y 1,00 G), mayor será su potencial de beneficio. Pero un planeta con potencial no da beneficio hasta que tiene una población grande. Los planetas demasiado distintos de tu planeta natal nunca darán beneficio.
-284	READ ME antes de instalar el juego (hoja suelta)
-286	READ ME antes de instalar el juego
-287	{b1}Esto sustituye a la instalación para DOS de la página 2 del manual de Spaceward Ho!{/b1}
-288	Necesitas 3.500.000 bytes de espacio libre en el disco duro. Blanco y negro o 16 colores requieren 640 KB de RAM. 256 colores pueden requerir hasta 530 KB de memoria extendida o expandida.
-289	Inserta el disco de Spaceward Ho! en la unidad de disquete de tu ordenador.
-290	El programa de instalación comprueba si hay un BIOS VESA o un controlador VESA instalado. Spaceward Ho! no lo necesita para los modos de vídeo normales, pero los modos SVGA lo exigen. Si no se detecta VESA, aparece una ventana que pregunta si queremos instalarte un controlador VESA. Debes conocer el fabricante de tu tarjeta gráfica para instalar el controlador correcto. Si nuestros controladores VESA no funcionan, tendrás que ponerte en contacto con el fabricante de tu tarjeta gráfica. Tras instalar un controlador VESA u omitir la ventana de VESA, aparece una lista de los modos de pantalla disponibles (los modos disponibles se marcan con un asterisco (*)). Elige una resolución que admita tu tarjeta.
-291	Aparece la ventana Elegir sonido. Escribe la letra que corresponde a la tarjeta de sonido de tu ordenador (elige Altavoz del PC si no tienes tarjeta de sonido).
-292	El programa de instalación te pide una unidad y una ruta. Puedes aceptar la ruta predeterminada (C:\HO) con {b1}Intro{/b1} o escribir la tuya.
-293	Luego el programa de instalación pregunta si quieres usar la configuración actual. Escribe {b1}Y{/b1} si los ajustes actuales son la configuración que quieres.
-294	Entonces el programa de instalación instala Spaceward Ho! en tu disco duro.
-295	Cuando termina la instalación, el programa sale al subdirectorio donde se instaló Spaceward Ho!. Escribe {b1}HO{/b1} para jugar.
-296	Si por algún motivo quieres cambiar los ajustes, escribe {b1}INSTALL{/b1} en el directorio de Spaceward Ho!. Así puedes cambiar la configuración de vídeo y sonido.
-297	Iniciar una partida multijugador en un ordenador
-298	{b1}Empieza una partida nueva y juega el turno de un jugador.{/b1}
-299	{b1}Cuando {i2}Spaceward Ho!{/i2} pregunte{/b1} «¿Quieres jugar solo o esperar a más jugadores?» {b3}Haz clic en el botón ESPERAR.{/b3}
-300	{b1}Elige ARCHIVO/ABRIR y vuelve a abrir la partida en curso.{/b1}
-301	{b1}Escribe el nombre del otro jugador que se va a conectar.{/b1}
-302	{b1}Vuelve a Ⓑ y repite hasta que todos los usuarios estén en la partida.{/b1}
-303	{b1}Cuando todos los jugadores hayan terminado su turno, vuelve a abrir la partida con el primer jugador y elige Continuar.{/b1}
-310	Si pierdes un combate en la primera ronda, es que tus comandantes no tuvieron tiempo de enviarte información sobre el combate antes de ser destruidos. Así que no tienes ni idea de cuántas naves enemigas había, solo de que eran suficientes para aniquilarte.
-313	Para enviar un mensaje, elige «Enviar mensaje…» en el menú «Galaxia». Aparece un cuadro de diálogo donde eliges a quién lo envías, qué quieres decir, etc. La mejor forma de familiarizarte con todos los mensajes es probarlos todos.
-314	El único mensaje que realmente afecta al juego es reclamar un planeta. Entonces todos los demás jugadores a los que envíes el mensaje saben que tienes allí una colonia. Cómo reaccionan varía: algunos te dejarán en paz y otros sabrán dónde atacar.
-321	Puedes construir naves en cualquiera de tus colonias. Haz clic en el planeta donde quieres construir y elige «Construir naves…» en el menú «Naves», o haz doble clic en el planeta. Aparece un cuadro de diálogo grande. A la derecha hay una lista de todos los tipos de nave disponibles y a la izquierda la lista de naves en cola. Haz clic en el tipo de nave que quieras y saltará a la lista de la izquierda. Para quitar una nave de la cola, haz clic en ella y desaparece.
-327	Si tienes más de una flota en un planeta, elige la que quieres mover haciendo clic en su nombre en la ventana del planeta. Con la tecla TAB se elige automáticamente la siguiente flota de la lista de flotas de ese planeta. Si una flota tiene destino y va a salir al final del turno, su nombre aparece en negrita.
-331	A veces querrás dividir una flota o unir varias. Para ello, elige «Organizar flotas…» en el menú «Naves». Luego arrastra las naves hasta que queden repartidas como quieras. Por desgracia, una flota solo puede contener naves del mismo tipo (para reducir el tamaño del archivo). Si organizas flotas en una estrella donde hay más de un tipo de nave, elige primero la flota del tipo que quieres organizar.
-333	A medida que avance la partida, verás que el metal escasea y que tus naves obsoletas son casi inútiles. Quizá quieras deshacerte de algunas de tus naves más viejas. Recuperas el 75 % del metal de las naves que estén en cualquiera de tus colonias, ya sea desguazando flotas (elige «Desguazar flota actual» en el menú «Naves») o desguazando un tipo entero de nave (haz clic en «Desguazar tipo de nave» para un tipo concreto en el cuadro «Listar tipos de nave…»).
-335	Si solo quieres desguazar parte de una flota, divide la flota con el cuadro «Organizar flotas…» en las naves que quieres conservar y las que quieres desguazar.
-338	Probablemente esta sea la parte más genial del juego. A medida que avance tu tecnología, querrás construir naves cada vez más avanzadas con las nuevas tecnologías. Es fácil. Elige «Crear nuevo tipo de nave…» en el menú «Naves». Aparece el cuadro «Diseño de nave». Solo tienes que mover los deslizadores para fijar las características de la nueva nave. El extremo derecho del deslizador siempre corresponde a tu nivel tecnológico actual.
-343	{b1}Naves colonia{/b1}{br2/} Las Naves colonia transportan gente y colonizan estrellas nuevas por ti. Las Naves colonia son increíblemente caras, tanto en dinero como en metal. Cuestan tanto que construirás pocas. Eso, y que la miniaturización les sirve de poco, significa que probablemente no querrás usar Mini en tus Naves colonia. Además, las Naves colonia son lo primero a lo que dispara el enemigo en combate, así que ten cuidado con ellas también por eso.
-344	{b1}Satélites{/b1}{br2/} Los satélites son naves sin motores. Es decir, su alcance es cero. Los satélites son una forma barata y eficaz de defender tus planetas de los ataques enemigos. Por desgracia, no pueden moverse; solo defienden el planeta donde se construyeron.
-345	Si un planeta tiene satélites, aparece con un anillo alrededor en el mapa estelar.
-346	{b1}Exploradores{/b1}{br2/} Los Exploradores y los Cazas son tus naves básicas. La diferencia entre ambos es un equilibrio entre alcance y armamento. Los Exploradores pueden tener un alcance dos unidades superior a tu tecnología de alcance. A cambio, su tecnología máxima de armas y escudos queda un nivel por debajo de tu nivel actual. Eso los hace ideales para explorar, pero no demasiado buenos en combate. Spaceward Ho! pone automáticamente cada Explorador que construyes en su propia flota, para que pueda salir a explorar por su cuenta.
-347	{b1}Cazas{/b1}{br2/} Los Cazas son la «sangre y el hierro» del combate en Spaceward Ho!. Su único límite es tu nivel tecnológico actual. Siempre es buena idea que una flota de Cazas acompañe a una Nave colonia… por si acaso. Los Cazas se unen automáticamente a las flotas del mismo tipo de nave en las estrellas donde se construyen. Y lo mejor: los Cazas pueden tener los gráficos más geniales.
-348	@alt:Cuadro «Diseño de nave» con el Caza Ipecac
-352	Puedes cambiar la escala del mapa estelar para ver mejor toda la galaxia o para examinar con más detalle una zona concreta. Para ello, elige «Acercar» o «Alejar» en el menú «Galaxia». Los atajos de teclado son Ctrl-menos y Ctrl-más. Si alejas del todo, se pierde mucho detalle.
-357	Para encontrar y mostrar rápidamente una flota perdida, elígela en el cuadro «Listar todas las flotas…» y elige «Ir a la flota».
-358	Para encontrar una estrella interesante, puedes elegir «Listar todas las estrellas exploradas…» y hacer clic en «Ir a la estrella» (con una estrella explorada). O simplemente escribe el nombre de la estrella con el teclado.
-362	Al iniciarse, Spaceward Ho! muestra un cuadro donde puedes empezar una partida nueva o continuar una guardada. Elige «Partida nueva». Después tendrás que dar nombre a tu galaxia. A continuación aparece un cuadro «Crear galaxia». Solo tienes que hacer clic en «Crear». Spaceward Ho! te pedirá entonces tu nombre. En cuanto lo escribas, estarás listo para jugar.
-367	Creemos que el soporte técnico es lo más importante que ofrece una empresa de software (aparte del software). Nos enorgullece poder resolver prácticamente cualquier problema que se pueda tener con Spaceward Ho!, y muchos otros además. Si nos llamas directamente al (818) 999-0607 entre las 9:00 y las 12:00 y entre las 14:00 y las 17:00 PST y pides el soporte técnico, estaremos encantados de ayudarte lo mejor que podamos. Puede que también nos encuentres a horas imposibles, porque trabajamos mucho y hasta tarde, pero no podemos garantizarlo. Somos una de las pocas empresas del mundo que ofrece soporte técnico gratuito para juegos.
-370	New World Computing{br1/} P.O. 4302{br2/} Hollywood, CA 90078
-372	En Spaceward Ho! puedes jugar contra muchas personas, muchos ordenadores o una mezcla de ambos. Te recomendamos poner unos cuantos jugadores del ordenador en cada partida para que todos sigan adivinando. Es difícil a propósito saber con exactitud quién es un ordenador y quién una persona. Cada jugador del ordenador sigue su propia estrategia, igual que cada persona. A algunos les gusta quedarse en sus planetas natales, construir satélites e investigar nuevas tecnologías. Otros son agresivos e intentan expandirse deprisa. Otros apuestan por una alta tecnología de armas y escudos y luego atacan al resto de la galaxia. Todos hacen lo posible por no ser conquistados.
-374	A medida que avance la partida, notarás que los jugadores del ordenador aprenden algo de tu forma de jugar. Empiezan a poner a sus naves nombres como los que tú pones a las tuyas, e incluso se llaman como amigos que vinieron a jugar una partida multijugador. Más sobre esto en la sección del archivo de preferencias.
-376	Toda la economía de la galaxia se representa con solo dos cifras: dinero y metal.
-401	Si en una partida multijugador algunos ordenadores son más rápidos que otros, probablemente querrás que el más rápido se encargue de actualizar los turnos. Los ordenadores que no deban hacerlo desmarcan esta opción.
-402	Si trabajas con Lantastic o algo parecido, configúralo para que quien tenga el archivo de la partida en su propia máquina se encargue de actualizar los turnos. Todos los demás desmarcan, pues, esta opción.
-405	El tiempo de sondeo determina cada cuánto comprueba el ordenador el archivo de la partida para ver quién ha terminado su turno y quién no. Cuanto más rápido sea el sondeo, antes sabrá el ordenador cuándo han terminado todos. Por desgracia, conviene mantener el tiempo de sondeo bastante largo si juegas con mucha gente (sobre todo más de 10) en una red lenta (por ejemplo, AppleTalk en vez de Ethernet), para evitar un tráfico de red excesivo.
-415	Sonido
-416	Si desactivas esta opción, todos los efectos de sonido del juego se silencian.
-418	La primera vez que inicias Spaceward Ho!, se crea un archivo de preferencias llamado {b1}THE_Ho!.PRF{/b1}. En él guardamos de todo: dónde te gusta colocar las ventanas, si el sonido debe estar activado o no, tu velocidad de combate preferida, etc.
-420	Para empezar de nuevo (por ejemplo, si una vez pusiste a una nave el nombre de tu nueva exnovia y ver su nombre te trae recuerdos dolorosos), simplemente borra el archivo de preferencias. Toda esa información se borra.
-425	@alt:Captura de pantalla de la ventana de gasto en tecnología
-427	Spaceward Ho! tiene tres ventanas. Puedes mover y cambiar el tamaño de las ventanas como quieras para adaptar el juego a tus monitores y a tu estilo de juego.
-428	Spaceward Ho! guarda automáticamente la configuración de tus ventanas al salir y la restaura la próxima vez que juegues, así que no tienes que estar ajustándola todo el rato.
-440	@alt:Ventana principal de Spaceward Ho! con la información del planeta Zaniah, las barras del presupuesto y el mapa estelar
-441	@alt:Icono de tu planeta natal en el mapa estelar
-442	@alt:Icono de un planeta sin explorar en el mapa estelar
-444	Este es el resumen de lo que necesitas saber para jugar, en un párrafo.
+70	{i1}«El juego se cuelga todo el tiempo.»{/i1}
+71	No nos mires así: nuestro software nunca se cuelga. Tiene que ser culpa de otro. En serio: si en DOS desactivas todos los programas residentes en memoria, o en Windows todas las aplicaciones en segundo plano, probablemente descubrirás que Ho! es a prueba de balas. Si en cambio encuentras un fallo reproducible, llámanos y cuéntanoslo para que podamos corregirlo en versiones futuras.
+73	Si quieres saber cómo vas en comparación con los demás jugadores, elige «Comparar jugadores…» en el menú «Galaxia». Verás cómo se comparan algunas de tus cifras (como la tecnología de armas o los ingresos) con las de los demás.
+77	Créditos y garantía
+78	{b1}©1992 New World Computing, Inc.{br2/}Primera edición{/b1}
+79	El programa de software adjunto y este libro tienen derechos de autor. Todos los derechos reservados. Este libro no puede copiarse, fotografiarse, reproducirse, traducirse ni reducirse a ningún medio electrónico o formato legible por máquina, total o parcialmente, sin el consentimiento previo por escrito de New World Computing, Inc. Solo el comprador original puede copiar partes del programa que acompaña a este libro, en la medida necesaria para usarlo en el ordenador para el que se compró.
+81	{b1}Spaceward Ho!{/b1}{br2/} Diseñado y creado por: Joe Williams y Peter Commons{br3/} Programación: Peter Commons{br4/} Versión para Windows y DOS: Presage Software Development{br5/} Gráficos de ordenador: Howard Vives{br6/} Manual: Richard Espy{br7/} Editor: New World Computing
+82	«Spaceward Ho!», copyright original de 1992 de Delta Tao Software, Inc., se usa con permiso. Todas las demás marcas pertenecen a sus respectivos propietarios.
+83	GARANTÍA LIMITADA DE 90 DÍAS
+84	New World Computing, Inc. garantiza que el disco original en el que se grabó este programa estará libre de defectos de material y fabricación, con un uso y un mantenimiento normales, durante un periodo de noventa (90) días desde la fecha de compra. Si aparece un defecto de este tipo durante esos 90 días, puede devolver el disco a New World Computing, Inc. y recibirá uno de recambio sin coste alguno. Pasados los 90 días, incluya 10,00 $ para cubrir el coste del soporte y el envío.
+85	Esta garantía solo es válida si usted ha devuelto antes la tarjeta de registro del producto de este programa o incluye una copia del comprobante de compra del programa.
+86	NEW WORLD COMPUTING, INC. NO OFRECE NINGUNA GARANTÍA, EXPRESA NI IMPLÍCITA, RESPECTO A ESTE MANUAL O AL SOFTWARE DESCRITO EN ÉL, SU CALIDAD, RENDIMIENTO, COMERCIABILIDAD O IDONEIDAD PARA UN FIN DETERMINADO. NEW WORLD COMPUTING, INC. NO SERÁ RESPONSABLE DE NINGUNA PÉRDIDA O DAÑO, DIRECTO O INDIRECTO (INCLUIDAS, ENTRE OTRAS, LAS INTERRUPCIONES DEL SERVICIO, LA PÉRDIDA DE NEGOCIO Y EL LUCRO CESANTE O LOS DAÑOS CONSECUENTES) DERIVADOS DEL USO O FUNCIONAMIENTO DE ESTE PRODUCTO. (ALGUNOS ESTADOS NO PERMITEN ESTAS EXCLUSIONES, POR LO QUE PUEDEN NO APLICARSE A USTED.)
+87	New World Computing, Inc., P.O. Box 4302, Hollywood, CA 90078
+94	Al principio, hasta los jugadores del ordenador de nivel «Dumb» serán rivales difíciles, pero a medida que mejores dejarán de ser un reto. Con el tiempo quizá puedas derrotar con regularidad a los jugadores «Smart», incluso jugando tú en «Expert».
+95	Explorar planetas
+96	Temperatura y gravedad
+99	La gravedad representa todo lo que no puedes cambiar de un sistema estelar, desde la potencia del sol hasta las fuerzas de marea de las lunas. Algunos lugares son simplemente menos habitables que otros. Tu planeta natal tiene 1,00 G, y cuanto más se acerque un planeta a ese valor, mejor le irá a la población. Los planetas con mucho más de 2,5 G o menos de 0,4 G nunca darán beneficio y a la larga no compensa colonizarlos. Pero como el metal es un recurso escaso, no dudes en colonizar un planeta inhóspito solo el tiempo necesario para extraer todo su metal.
+104	Un planeta tarda en dar beneficio, incluso uno estupendo. Durante décadas inviertes dinero, terraformas y ves cómo la población pasa del pequeño puñado con el que empiezas a una colonia próspera y rentable que contribuye a tu Imperio Galáctico. Cuanto peor es un planeta al principio, más tarda en dar beneficio.
+106	Mantener un planeta cuesta básicamente 7.500 dólares. Como tu planeta natal produce solo unos 30.000 dólares por turno, tu dinero apenas da para cuatro planetas a la vez. Como máximo. Probablemente al principio querrás colonizar solo uno, al menos hasta que pase del punto de equilibrio. Si no, gastarás todo tu dinero solo en mantener viva a tu gente y te quedará poco o nada para mejorar los planetas, construir naves e investigar nuevas tecnologías.
+117	Es un planeta en el que has fundado una colonia y la has mantenido el tiempo suficiente para que la población crezca lo bastante como para sostenerse sola. Incluso puede aportar dinero a tu empresa interestelar. Tu planeta natal es de este tipo.
+118	{b1}Un planeta colonizado, potencialmente rentable{/b1}
+120	{b1}Un planeta colonizado, inhóspito{/b1}
+128	{b1}Un planeta explorado, habitable{/b1}
+129	Es un planeta que has explorado hace poco pero aún no has colonizado. Todo planeta con un punto al lado tiene al menos una flota. No es mala idea dejar flotas en planetas explorados, solo para vigilarlos.
+130	{b1}Un planeta explorado, inhóspito{/b1}
+131	Es un planeta que has explorado, pero cuya gravedad nunca será lo bastante buena para dar beneficio. No compensa terraformar estos planetas. Solo sirven para extraer metal.
+136	{b1}Un planeta casi explorado{/b1}
+138	{b1}Satélites en un planeta{/b1}
+140	{b1}Flotas en un planeta{/b1}
+142	@alt:Icono de un planeta colonizado y rentable
+143	@alt:Icono de un planeta colonizado, potencialmente rentable
+144	@alt:Icono de un planeta colonizado, inhóspito
+145	@alt:Icono de un planeta inhóspito ya agotado
+146	@alt:Icono de un planeta sin explorar
+147	@alt:Icono de un planeta a punto de explorarse
+148	@alt:Icono de un planeta explorado, habitable
+149	@alt:Icono de un planeta explorado, inhóspito
+150	@alt:Tres iconos de planetas enemigos
+151	@alt:Icono de un planeta casi explorado
+152	@alt:Icono de satélites en un planeta
+153	@alt:Icono de flotas en un planeta
+156	Si gastas demasiado poco en un planeta (sin llegar a la línea negra), se añade justo el dinero necesario para alcanzar la línea negra. Ese dinero se resta de tus ahorros; si no tienes ahorros, no ocurre nada. Si gastas cero por ciento en un planeta, el juego supone que quieres abandonarlo y no corrige esas barras de gasto.
+184	Igual que un planeta.
+191	Manual de Spaceward Ho! (MS-DOS / Windows, 1992)
+193	Este es el manual impreso que venía con las ediciones para MS-DOS y Windows de Spaceward Ho! 2.0 (New World Computing, 1992). Proporcionado por PC Games Vault (pcgamesvault.com) y escaneado a 300 ppp por Jake Wilson. La hoja suelta «READ ME» que venía dentro aparece primero, abajo. Los números de página son los del manual impreso.
+195	{b1}Preliminares{/b1}
+196	{a1}READ ME antes de instalar el juego (hoja suelta){/a1}
+197	{a1}Créditos y garantía{/a1}
+198	{a1}Instalar el juego{/a1} {small2}(pág. 1){/small2}
+205	{a1}Las ventanas{/a1} {small2}(pág. 10){/small2}
+206	{a1}Mensajes y la ventana de informes{/a1} {small2}(pág. 12){/small2}
+208	{a1}Información de los planetas{/a1} {small2}(pág. 15){/small2}
+213	{a1}Explorar planetas{/a1} {small2}(pág. 29){/small2}
+230	Inicia Windows como de costumbre.
+231	Inserta el disco n.º 1 de Spaceward Ho! en la unidad A.
+232	En el menú Archivo del Administrador de programas, elige Ejecutar.
+233	En el cuadro Línea de comandos, escribe {b1}A:SETUP{/b1}.
+234	Pulsa Intro.
+235	Sigue las instrucciones de la pantalla.
+236	Setup instala Spaceward Ho! en tu disco duro y luego crea un grupo Spaceward Ho! en el Administrador de programas.
+237	{b1}Para empezar una partida:{/b1}
+238	En el Administrador de programas, abre el grupo Spaceward Ho!.
+239	Haz doble clic en el icono Spaceward Ho! para jugar.
+240	{b1}Compatibilidad de sonido en Windows:{/b1}
+241	Spaceward Ho! admite las extensiones multimedia de Windows 3.1 y las tarjetas de sonido compatibles. Para configurar Windows 3.1 para el sonido, consulta tu manual de Windows. Si no tienes tarjeta de sonido ni Windows 3.1, Spaceward Ho! usa automáticamente el altavoz del PC para el sonido.
+243	{i1}Nota del remake: la hoja suelta {a2}READ ME antes de instalar el juego{/a2} sustituye a esta sección (indica 530 KB en lugar de 384 KB de memoria para 256 colores y cómo configurar el controlador VESA).{/i1}
+244	Necesitas 3.500.000 bytes de espacio libre en el disco duro. Blanco y negro o 16 colores requieren 640 KB de RAM. 256 colores requieren hasta 384 KB de memoria extendida o expandida.
+245	Inserta el disco n.º 1 de Spaceward Ho! en la unidad de disquete de tu ordenador.
+246	Escribe la letra de la unidad y dos puntos (por ejemplo, A: o B:) y luego pulsa {b1}Intro{/b1}.
+247	Escribe {b1}INSTALL{/b1} y luego pulsa {b2}Intro{/b2}.
+248	El programa de instalación elige una configuración y te pregunta si quieres usar la selección actual. Si la selección corresponde a tu sistema, pulsa {b1}Y{/b1}. Si quieres cambiarla, pulsa {b2}N{/b2}.
+249	Si pulsaste {b1}N{/b1}, aparece la ventana Elegir música y efectos. Escribe el número que corresponde a la tarjeta de sonido de tu ordenador (elige Altavoz del PC o Ninguna si no tienes tarjeta de sonido).
+250	El programa de instalación te pide una unidad y una ruta. Puedes aceptar la ruta predeterminada (C:\Ho!) con {b1}Intro{/b1} o escribir la tuya.
+251	El programa de instalación vuelve a preguntar si quieres usar la configuración actual. Escribe {b1}Y{/b1} si los ajustes actuales son la configuración que quieres.
+252	El programa de instalación empieza a instalar Spaceward Ho! en tu disco duro. Cuando llegue el momento, te pedirá el siguiente disco.
+253	Cuando termina la instalación, el programa sale al subdirectorio donde se instaló Spaceward Ho!. Escribe {b1}HO!{/b1} para jugar.
+254	Si por algún motivo quieres cambiar los ajustes, escribe {b1}INSTALL{/b1} en el directorio de Spaceward Ho! de tu disco duro. Así puedes cambiar la configuración de música y voz.
+255	Configuración multijugador
+256	Configuración para Lantastic, Windows para Trabajo en Grupo y otras redes de igual a igual
+257	Elige un ordenador como guardián del archivo de la partida. Normalmente es la máquina más rápida en la que vais a jugar.
+258	Crea un directorio al que tengan acceso todos los jugadores (por ejemplo, F:\HODOWN). Puede que tu administrador de red tenga que hacerlo por ti. El directorio necesita los atributos {b1}Read, Write, Create, Erase, Modify{/b1} y {b2}File Scan{/b2}.
+259	Asegúrate de que este directorio esté compartido con todos los jugadores de tu red.
+260	Inicia Spaceward Ho! y empieza una partida nueva en el directorio que acabas de crear.
+261	Haz que todos los usuarios accedan a ese directorio y abran la partida recién creada.
+262	Si tienes problemas con los permisos de acceso, escribe {b1}SHARE{/b1} en el indicador de DOS antes de iniciar el juego.
+263	Configuración para Netware, Banyan Vines y otras redes cliente-servidor
+264	Crea un directorio al que tengan acceso todos los jugadores (por ejemplo, F:\HODOWN). Puede que tu administrador de red tenga que hacerlo por ti. El directorio necesita los atributos {b1}Reed, Write, Create, Erase, Modify{/b1} y {b2}File Scan{/b2}.
+265	{i1}Si tienes problemas con la instalación o la compatibilidad, llama al servicio de atención al cliente de New World al (818) 999-0607, de 9:00 a 12:00 y de 14:00 a 17:00, hora estándar del Pacífico.{/i1}
+270	@alt:Captura de pantalla de la ventana de informes
+274	Una partida multijugador se parece mucho a una de un jugador. La diferencia principal es, claro, que algunos de los alienígenas con los que te cruzas los controlan personas, que pueden ser mucho más taimadas y sofisticadas que los jugadores del ordenador. La otra diferencia es que tienes que esperar a que los demás terminen su turno antes de pasar al siguiente.
+276	Si no tienes red o solo un ordenador, aun así puedes jugar una partida multijugador: usad una sola máquina y turnaos. Prueba el comando «Terminar turno y cambiar de jugador…» del menú Archivo. Su atajo de teclado es Ctrl-/. (En el primer turno quizá tengas que cerrar la partida y volver a abrirla, pero luego escribe el nombre del segundo jugador en el cuadro de contraseña.) {i1}Consulta también la tarjeta adicional «Iniciar una partida multijugador en un ordenador».{/i1}
+282	Si quieres construir naves, no basta con gastar dinero en construcción en un planeta. También tienes que decirle a Spaceward Ho! qué tipo de naves quieres construir. Más sobre la construcción de naves más adelante.
+283	Los «ingresos» de un planeta son el dinero extra que aporta a tu presupuesto total. En un planeta recién colonizado son negativos, es decir, tienes que invertir dinero solo para mantenerlo vivo. Cuanto más se parezca un planeta a tu planeta natal (72° y 1,00 G), mayor será su potencial de beneficio. Pero un planeta con potencial no da beneficio hasta que tiene una población grande. Los planetas demasiado distintos de tu planeta natal nunca darán beneficio.
+285	READ ME antes de instalar el juego (hoja suelta)
+287	READ ME antes de instalar el juego
+288	{b1}Esto sustituye a la instalación para DOS de la página 2 del manual de Spaceward Ho!{/b1}
+289	Necesitas 3.500.000 bytes de espacio libre en el disco duro. Blanco y negro o 16 colores requieren 640 KB de RAM. 256 colores pueden requerir hasta 530 KB de memoria extendida o expandida.
+290	Inserta el disco de Spaceward Ho! en la unidad de disquete de tu ordenador.
+291	El programa de instalación comprueba si hay un BIOS VESA o un controlador VESA instalado. Spaceward Ho! no lo necesita para los modos de vídeo normales, pero los modos SVGA lo exigen. Si no se detecta VESA, aparece una ventana que pregunta si queremos instalarte un controlador VESA. Debes conocer el fabricante de tu tarjeta gráfica para instalar el controlador correcto. Si nuestros controladores VESA no funcionan, tendrás que ponerte en contacto con el fabricante de tu tarjeta gráfica. Tras instalar un controlador VESA u omitir la ventana de VESA, aparece una lista de los modos de pantalla disponibles (los modos disponibles se marcan con un asterisco (*)). Elige una resolución que admita tu tarjeta.
+292	Aparece la ventana Elegir sonido. Escribe la letra que corresponde a la tarjeta de sonido de tu ordenador (elige Altavoz del PC si no tienes tarjeta de sonido).
+293	El programa de instalación te pide una unidad y una ruta. Puedes aceptar la ruta predeterminada (C:\HO) con {b1}Intro{/b1} o escribir la tuya.
+294	Luego el programa de instalación pregunta si quieres usar la configuración actual. Escribe {b1}Y{/b1} si los ajustes actuales son la configuración que quieres.
+295	Entonces el programa de instalación instala Spaceward Ho! en tu disco duro.
+296	Cuando termina la instalación, el programa sale al subdirectorio donde se instaló Spaceward Ho!. Escribe {b1}HO{/b1} para jugar.
+297	Si por algún motivo quieres cambiar los ajustes, escribe {b1}INSTALL{/b1} en el directorio de Spaceward Ho!. Así puedes cambiar la configuración de vídeo y sonido.
+298	Iniciar una partida multijugador en un ordenador
+299	{b1}Empieza una partida nueva y juega el turno de un jugador.{/b1}
+300	{b1}Cuando {i2}Spaceward Ho!{/i2} pregunte{/b1} «¿Quieres jugar solo o esperar a más jugadores?» {b3}Haz clic en el botón ESPERAR.{/b3}
+301	{b1}Elige ARCHIVO/ABRIR y vuelve a abrir la partida en curso.{/b1}
+302	{b1}Escribe el nombre del otro jugador que se va a conectar.{/b1}
+303	{b1}Vuelve a Ⓑ y repite hasta que todos los usuarios estén en la partida.{/b1}
+304	{b1}Cuando todos los jugadores hayan terminado su turno, vuelve a abrir la partida con el primer jugador y elige Continuar.{/b1}
+311	Si pierdes un combate en la primera ronda, es que tus comandantes no tuvieron tiempo de enviarte información sobre el combate antes de ser destruidos. Así que no tienes ni idea de cuántas naves enemigas había, solo de que eran suficientes para aniquilarte.
+314	Para enviar un mensaje, elige «Enviar mensaje…» en el menú «Galaxia». Aparece un cuadro de diálogo donde eliges a quién lo envías, qué quieres decir, etc. La mejor forma de familiarizarte con todos los mensajes es probarlos todos.
+315	El único mensaje que realmente afecta al juego es reclamar un planeta. Entonces todos los demás jugadores a los que envíes el mensaje saben que tienes allí una colonia. Cómo reaccionan varía: algunos te dejarán en paz y otros sabrán dónde atacar.
+322	Puedes construir naves en cualquiera de tus colonias. Haz clic en el planeta donde quieres construir y elige «Construir naves…» en el menú «Naves», o haz doble clic en el planeta. Aparece un cuadro de diálogo grande. A la derecha hay una lista de todos los tipos de nave disponibles y a la izquierda la lista de naves en cola. Haz clic en el tipo de nave que quieras y saltará a la lista de la izquierda. Para quitar una nave de la cola, haz clic en ella y desaparece.
+328	Si tienes más de una flota en un planeta, elige la que quieres mover haciendo clic en su nombre en la ventana del planeta. Con la tecla TAB se elige automáticamente la siguiente flota de la lista de flotas de ese planeta. Si una flota tiene destino y va a salir al final del turno, su nombre aparece en negrita.
+332	A veces querrás dividir una flota o unir varias. Para ello, elige «Organizar flotas…» en el menú «Naves». Luego arrastra las naves hasta que queden repartidas como quieras. Por desgracia, una flota solo puede contener naves del mismo tipo (para reducir el tamaño del archivo). Si organizas flotas en una estrella donde hay más de un tipo de nave, elige primero la flota del tipo que quieres organizar.
+334	A medida que avance la partida, verás que el metal escasea y que tus naves obsoletas son casi inútiles. Quizá quieras deshacerte de algunas de tus naves más viejas. Recuperas el 75 % del metal de las naves que estén en cualquiera de tus colonias, ya sea desguazando flotas (elige «Desguazar flota actual» en el menú «Naves») o desguazando un tipo entero de nave (haz clic en «Desguazar tipo de nave» para un tipo concreto en el cuadro «Listar tipos de nave…»).
+336	Si solo quieres desguazar parte de una flota, divide la flota con el cuadro «Organizar flotas…» en las naves que quieres conservar y las que quieres desguazar.
+339	Probablemente esta sea la parte más genial del juego. A medida que avance tu tecnología, querrás construir naves cada vez más avanzadas con las nuevas tecnologías. Es fácil. Elige «Crear nuevo tipo de nave…» en el menú «Naves». Aparece el cuadro «Diseño de nave». Solo tienes que mover los deslizadores para fijar las características de la nueva nave. El extremo derecho del deslizador siempre corresponde a tu nivel tecnológico actual.
+344	{b1}Naves colonia{/b1}{br2/} Las Naves colonia transportan gente y colonizan estrellas nuevas por ti. Las Naves colonia son increíblemente caras, tanto en dinero como en metal. Cuestan tanto que construirás pocas. Eso, y que la miniaturización les sirve de poco, significa que probablemente no querrás usar Mini en tus Naves colonia. Además, las Naves colonia son lo primero a lo que dispara el enemigo en combate, así que ten cuidado con ellas también por eso.
+345	{b1}Satélites{/b1}{br2/} Los satélites son naves sin motores. Es decir, su alcance es cero. Los satélites son una forma barata y eficaz de defender tus planetas de los ataques enemigos. Por desgracia, no pueden moverse; solo defienden el planeta donde se construyeron.
+346	Si un planeta tiene satélites, aparece con un anillo alrededor en el mapa estelar.
+347	{b1}Exploradores{/b1}{br2/} Los Exploradores y los Cazas son tus naves básicas. La diferencia entre ambos es un equilibrio entre alcance y armamento. Los Exploradores pueden tener un alcance dos unidades superior a tu tecnología de alcance. A cambio, su tecnología máxima de armas y escudos queda un nivel por debajo de tu nivel actual. Eso los hace ideales para explorar, pero no demasiado buenos en combate. Spaceward Ho! pone automáticamente cada Explorador que construyes en su propia flota, para que pueda salir a explorar por su cuenta.
+348	{b1}Cazas{/b1}{br2/} Los Cazas son la «sangre y el hierro» del combate en Spaceward Ho!. Su único límite es tu nivel tecnológico actual. Siempre es buena idea que una flota de Cazas acompañe a una Nave colonia… por si acaso. Los Cazas se unen automáticamente a las flotas del mismo tipo de nave en las estrellas donde se construyen. Y lo mejor: los Cazas pueden tener los gráficos más geniales.
+349	@alt:Cuadro «Diseño de nave» con el Caza Ipecac
+353	Puedes cambiar la escala del mapa estelar para ver mejor toda la galaxia o para examinar con más detalle una zona concreta. Para ello, elige «Acercar» o «Alejar» en el menú «Galaxia». Los atajos de teclado son Ctrl-menos y Ctrl-más. Si alejas del todo, se pierde mucho detalle.
+358	Para encontrar y mostrar rápidamente una flota perdida, elígela en el cuadro «Listar todas las flotas…» y elige «Ir a la flota».
+359	Para encontrar una estrella interesante, puedes elegir «Listar todas las estrellas exploradas…» y hacer clic en «Ir a la estrella» (con una estrella explorada). O simplemente escribe el nombre de la estrella con el teclado.
+363	Al iniciarse, Spaceward Ho! muestra un cuadro donde puedes empezar una partida nueva o continuar una guardada. Elige «Partida nueva». Después tendrás que dar nombre a tu galaxia. A continuación aparece un cuadro «Crear galaxia». Solo tienes que hacer clic en «Crear». Spaceward Ho! te pedirá entonces tu nombre. En cuanto lo escribas, estarás listo para jugar.
+368	Creemos que el soporte técnico es lo más importante que ofrece una empresa de software (aparte del software). Nos enorgullece poder resolver prácticamente cualquier problema que se pueda tener con Spaceward Ho!, y muchos otros además. Si nos llamas directamente al (818) 999-0607 entre las 9:00 y las 12:00 y entre las 14:00 y las 17:00 PST y pides el soporte técnico, estaremos encantados de ayudarte lo mejor que podamos. Puede que también nos encuentres a horas imposibles, porque trabajamos mucho y hasta tarde, pero no podemos garantizarlo. Somos una de las pocas empresas del mundo que ofrece soporte técnico gratuito para juegos.
+371	New World Computing{br1/} P.O. 4302{br2/} Hollywood, CA 90078
+373	En Spaceward Ho! puedes jugar contra muchas personas, muchos ordenadores o una mezcla de ambos. Te recomendamos poner unos cuantos jugadores del ordenador en cada partida para que todos sigan adivinando. Es difícil a propósito saber con exactitud quién es un ordenador y quién una persona. Cada jugador del ordenador sigue su propia estrategia, igual que cada persona. A algunos les gusta quedarse en sus planetas natales, construir satélites e investigar nuevas tecnologías. Otros son agresivos e intentan expandirse deprisa. Otros apuestan por una alta tecnología de armas y escudos y luego atacan al resto de la galaxia. Todos hacen lo posible por no ser conquistados.
+375	A medida que avance la partida, notarás que los jugadores del ordenador aprenden algo de tu forma de jugar. Empiezan a poner a sus naves nombres como los que tú pones a las tuyas, e incluso se llaman como amigos que vinieron a jugar una partida multijugador. Más sobre esto en la sección del archivo de preferencias.
+377	Toda la economía de la galaxia se representa con solo dos cifras: dinero y metal.
+402	Si en una partida multijugador algunos ordenadores son más rápidos que otros, probablemente querrás que el más rápido se encargue de actualizar los turnos. Los ordenadores que no deban hacerlo desmarcan esta opción.
+403	Si trabajas con Lantastic o algo parecido, configúralo para que quien tenga el archivo de la partida en su propia máquina se encargue de actualizar los turnos. Todos los demás desmarcan, pues, esta opción.
+406	El tiempo de sondeo determina cada cuánto comprueba el ordenador el archivo de la partida para ver quién ha terminado su turno y quién no. Cuanto más rápido sea el sondeo, antes sabrá el ordenador cuándo han terminado todos. Por desgracia, conviene mantener el tiempo de sondeo bastante largo si juegas con mucha gente (sobre todo más de 10) en una red lenta (por ejemplo, AppleTalk en vez de Ethernet), para evitar un tráfico de red excesivo.
+416	Sonido
+417	Si desactivas esta opción, todos los efectos de sonido del juego se silencian.
+419	La primera vez que inicias Spaceward Ho!, se crea un archivo de preferencias llamado {b1}THE_Ho!.PRF{/b1}. En él guardamos de todo: dónde te gusta colocar las ventanas, si el sonido debe estar activado o no, tu velocidad de combate preferida, etc.
+421	Para empezar de nuevo (por ejemplo, si una vez pusiste a una nave el nombre de tu nueva exnovia y ver su nombre te trae recuerdos dolorosos), simplemente borra el archivo de preferencias. Toda esa información se borra.
+426	@alt:Captura de pantalla de la ventana de gasto en tecnología
+428	Spaceward Ho! tiene tres ventanas. Puedes mover y cambiar el tamaño de las ventanas como quieras para adaptar el juego a tus monitores y a tu estilo de juego.
+429	Spaceward Ho! guarda automáticamente la configuración de tus ventanas al salir y la restaura la próxima vez que juegues, así que no tienes que estar ajustándola todo el rato.
+441	@alt:Ventana principal de Spaceward Ho! con la información del planeta Zaniah, las barras del presupuesto y el mapa estelar
+442	@alt:Icono de tu planeta natal en el mapa estelar
+443	@alt:Icono de un planeta sin explorar en el mapa estelar
+445	Este es el resumen de lo que necesitas saber para jugar, en un párrafo.

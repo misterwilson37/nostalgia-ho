@@ -677,6 +677,8 @@ Make the galaxy smaller. In general, the smaller the galaxy, the harder a time t
 
 Explain to your boss that games are necessary to keep your stress level down and to leave you alone or you’ll call 1-800-WORKERS COMP. Seriously, you can hide the program from your boss by pressing F10 in the DOS version, or ALT-TAB in Windows. Or, even better, buy your boss a copy, and get him to play with you.
 
+!raw <p class="note"><small>See also: the older text file words this answer differently, in its <a href="../2.0-dos/common-problems.html">Common Problems</a>.</small></p>
+
 *“I crash all the time.”*
 
 Don’t look at us—our software never crashes. It must be somebody else’s fault. Seriously, if you turn off all your TSRs in DOS, or your background applications in Windows, you’ll probably find that the Ho! is bullet-proof. On the other hand, if you do find a reproducible crash, call and tell us about it so we can fix it in later versions.
