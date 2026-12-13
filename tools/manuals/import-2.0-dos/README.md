@@ -17,3 +17,12 @@ with the old text file wherever the two differ, and with the scans for: the inse
 word matched, including the book's own misprint ("Reed, Write, Create" for the NetWare directory, p. 3). Not looked at on the scans:
 the other pages, and the planet name "Doobie" on p. 13 (the old text file says "Okda"). Gemini's version also adds its own notes
 ("Archival Placement Note", "Errata Notice", page tags): none of that is in the book, so leave it out.
+
+## 13 Dec 2026: the web version and its translations
+
+- `figs.py` re-cuts Gemini's 25 figures from the 300 dpi scans (template matching; all matched, scores 0.70–0.97).
+- `convert.py` turns Gemini's HTML into `tools/manuals/src/2.0-dos-printed/` (content, manifest, 22 pictures); Gemini's banners, page tags and
+  "archival notes" are dropped. Built with `python3 tools/manuals/build-manuals.py 2.0-dos-printed`.
+- Translations (fr, de, es, tr): `docs/translations-notes/manuals/2.0-dos-printed/` (`*-0c`/`-0d`: exact reuse from the earlier manuals; `*-1`: written fresh).
+  Built with `manualtr.py build 2.0-dos-printed <code>`. Not yet reviewed by Gemini or a native speaker.
+- Checked against the scans: 11 of 63 pages (front insert, pp. 1, 2, 3, 14, 43, 44, 51, 52). Every word matched, including the book's own "Reed" misprint (p. 3).

@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Translate a manual's pages without touching its markup.   Version 1.3.0 (1.1.0: Spanish footer; 1.2.0: Turkish footer; 1.3.0: a second sentence in every footer, pointing at the Ho menu's "Translation notes…"; pages that stay English (ENGLISH_ONLY: 3.0.1's Last Minute Notes) are left out and linked to the English one)
+"""Translate a manual's pages without touching its markup.   Version 1.4.0 (1.4.0: the footer names New World Computing for the printed MS-DOS manual; 1.1.0: Spanish footer; 1.2.0: Turkish footer; 1.3.0: a second sentence in every footer, pointing at the Ho menu's "Translation notes…"; pages that stay English (ENGLISH_ONLY: 3.0.1's Last Minute Notes) are left out and linked to the English one)
 
   python3 tools/manuals/translate/manualtr.py extract <folder> [--root .]
   python3 tools/manuals/translate/manualtr.py build   <folder> <code> [--root .] [--check]
@@ -190,7 +190,7 @@ def cmd_build(folder, code, root, check=False):
                     e[attr] = f'../{folder}/' + u
         # the line at the foot
         note = s.new_tag('p'); note['class'] = 'trnote'; note['style'] = 'font-size:85%;color:#666;margin-top:2em'
-        note.append(FOOT[code][0]); a = s.new_tag('a', href=f'../{folder}/{base}'); a.string = FOOT[code][1]; note.append(a); note.append(FOOT[code][2] if len(FOOT[code]) > 2 else ''); note.append(FOOT[code][3] if len(FOOT[code]) > 3 else '')
+        note.append(FOOT[code][0].replace('Delta Tao', 'New World Computing') if folder.startswith('2.0-dos-printed') else FOOT[code][0]); a = s.new_tag('a', href=f'../{folder}/{base}'); a.string = FOOT[code][1]; note.append(a); note.append(FOOT[code][2] if len(FOOT[code]) > 2 else ''); note.append(FOOT[code][3] if len(FOOT[code]) > 3 else '')
         if b is not None:
             (b.find('main') or b).append(note)
         open(os.path.join(out, base), 'w', encoding='utf-8').write(str(s))

@@ -44,7 +44,7 @@ root.HOHELP = {
 root.HOHELP_RULES = root.HOHELP_RULES || { dos: {}, 405: {}, 301: {}, 12: {} };
 root.HOHELP_RULES['301'] = root.HOHELP_RULES['301'] || {};
 root.HOHELP_RULES['12'] = root.HOHELP_RULES['12'] || {};
-// DOS 2.0 manual (the tips below are from the older text-file version, assets/manuals/2.0-dos/, from assets/manuals/dos-2.0.pdf; the Help menu now opens the printed one): no debt, no Radical tech,
+// DOS 2.0 manual (the printed one, assets/manuals/2.0-dos-printed/; planet and route are from it word for word; savings, income and interest are in both it and the older text file): no debt, no Radical tech,
 // ships are queued and paid for out of each planet's shipbuilding money.
 Object.assign(root.HOHELP_RULES.dos, {
   savings: ['Savings is money that will be saved until next turn. Money will be saved automatically if you don’t spend it, too. You get interest on your savings, just like at your local bank.', 'The Bar Charts'],
@@ -117,8 +117,8 @@ Object.assign(root.HOHELP_RULES['12'], {
 root.HOHELP_RULES['10'] = Object.assign({}, root.HOHELP_RULES['12'], {
   budget: ['This is the window you use to set how much money each planet gets. Clicking the mouse in the area designated for the bar will lengthen/shorten the bar to where you clicked, adding or subtracting from other bars proportionally.', 'The Budget Window, pp. 13-14'],
   tech: ['The Tech Spending Window is what you use to divide up the money allocated to Tech in the Budget Window. Remember that it just divides up the Tech money, and doesn’t decide how much Tech money there is.', 'The Tech Spending Window, p. 18'],
-  planet: ['The Planet Window has a bar chart that shows how money you spend on a planet is subdivided between mining, terraforming, and shipbuilding. Don’t get too concerned about exactly what percent you’re spending on what item; just try to get the generalities right.', 'The Planet Window, p. 16'],
-  route: ['To move a fleet, first select the planet where the fleet is located. Then select the fleet you want to move in the Planet Window. Now click on the star where the fleet is located on the Star Map and drag to where you want the fleet to go.', 'Moving Ships, p. 20'],
+  planet: ['If the currently selected planet is one you have colonized, you will probably see a bar chart that shows how money you spend on that planet is to be split up between mining, terraforming, and shipbuilding. Again, don’t get too concerned about exactly what percent you’re spending on each item; just try to get the proportions right.', 'Planet Information, p. 15'],
+  route: ['To move a fleet, just click and drag from the planet where it is to where you want it to go. If you can reach, you’ll see an arrow pointing along the route your fleet will take. When you let up the mouse, you’ll hear a “Hyahh!” sound, letting you know that the course is set. When you end the turn, the ship will go along its way.', 'Moving Ships, pp. 20–21'],
 });
 // each ruleset's own manual, opened from the Help menu
 root.HOMANUALS = {
@@ -136,7 +136,7 @@ root.HOMANUALS = {
     tr: ['assets/skins/ios/help-tr/help_index.html', 'Spaceward Ho! yardım (iPhone ve iPad)'] },
   // the printed MS-DOS / Windows manual (New World Computing, 1992), scanned by Jake from a copy PC Games Vault provided (tools/manuals/import-2.0-dos); English only.
   // The older text-file version (assets/manuals/2.0-dos/ and its four translations: the Mac manual's words with DOS/Windows install pages) is linked from its cover page.
-  dos: { en: ['assets/manuals/2.0-dos-printed/index.html', 'Spaceward Ho! 2.0 manual (DOS)'] },
+  dos: { en: ['assets/manuals/2.0-dos-printed/index.html', 'Spaceward Ho! 2.0 manual (DOS)'], fr: ['assets/manuals/2.0-dos-printed-fr/index.html', 'Spaceward Ho! 2.0 manual (DOS)'], de: ['assets/manuals/2.0-dos-printed-de/index.html', 'Spaceward Ho! 2.0 manual (DOS)'], es: ['assets/manuals/2.0-dos-printed-es/index.html', 'Spaceward Ho! 2.0 manual (DOS)'], tr: ['assets/manuals/2.0-dos-printed-tr/index.html', 'Spaceward Ho! 2.0 manual (DOS)'] },
   405: { en: ['assets/manuals/4.0.5/index.html', 'Spaceward Ho! 4.0.5 help'], fr: ['assets/manuals/4.0.5-fr/index.html', 'Spaceward Ho! 4.0.5 help'], de: ['assets/manuals/4.0.5-de/index.html', 'Spaceward Ho! 4.0.5 help'], es: ['assets/manuals/4.0.5-es/index.html', 'Spaceward Ho! 4.0.5 help'], tr: ['assets/manuals/4.0.5-tr/index.html', 'Spaceward Ho! 4.0.5 help'] },
   // the printed Mac manual for 3.0 (the scan is titled 3.0.1); it has the
   // chapter on what changed from 2.0 to 3.0
@@ -145,7 +145,7 @@ root.HOMANUALS = {
   10: { en: ['assets/manuals/1.0/index.html', 'Spaceward Ho! 1.0 manual (Mac)'] },
   // no 1.2F manual is in the archive; its rules are DOS 2.0's, so the DOS
   // 2.0 manual is the closest
-  12: { en: ['assets/manuals/2.0-dos-printed/index.html', 'Spaceward Ho! 2.0 manual (DOS; closest to Mac 1.2)'] },
+  12: { en: ['assets/manuals/2.0-dos-printed/index.html', 'Spaceward Ho! 2.0 manual (DOS; closest to Mac 1.2)'], fr: ['assets/manuals/2.0-dos-printed-fr/index.html', 'Spaceward Ho! 2.0 manual (DOS; closest to Mac 1.2)'], de: ['assets/manuals/2.0-dos-printed-de/index.html', 'Spaceward Ho! 2.0 manual (DOS; closest to Mac 1.2)'], es: ['assets/manuals/2.0-dos-printed-es/index.html', 'Spaceward Ho! 2.0 manual (DOS; closest to Mac 1.2)'], tr: ['assets/manuals/2.0-dos-printed-tr/index.html', 'Spaceward Ho! 2.0 manual (DOS; closest to Mac 1.2)'] },
   // the Mac 2.0 manual (Delta Tao, 1991-1992), from PC Games Vault, scanned by Jake (tools/manuals/src/2.0-mac); English only
   mac20: { en: ['assets/manuals/2.0-mac/index.html', 'Spaceward Ho! 2.0 manual (Mac)'] },
   // Mac 4.0.5 (js/rules-mac405.js): its manual isn't in the archive; the same version's Windows help is the closest
