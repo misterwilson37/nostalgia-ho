@@ -48,7 +48,7 @@ their entries are below so the list is complete, but their rulesets list no fixe
 |---|---|---|---|
 | Mac 1.2 | 4 | 8 | 2 |
 | 2.0 | 12 (7 + the Amiga skin's three + the DOS skin's Yes/No keys + the German "von einem") | 5 | 3 |
-| Mac 2.0.1 | 6 | 5 | 2 |
+| Mac 2.0.1 | 7 | 5 | 2 |
 | Mac 3.0.1 | 6 | 6 | 3 |
 | 4.0.5 | 11 fixed (+ 3 the remake already plays fixed, + 3 with nothing in the remake to fix) | 4 | 6 |
 | Mac 4.0.5 | 7 fixed (+ 3 the remake already plays fixed, + 1 with nothing in the remake to fix) | 4 | 6 |
@@ -308,6 +308,16 @@ with its own names. Its list is 2.0's without the Windows build's own slips.
    shows the Mac Roman letter, a box for a code below 32); the metal is shown when the
    8th slot's home star's number (+0x1c) is the player's. *Fix:* as 2.0.
 6. **`deFleetCase`**: as 2.0's 12, in a German game (the same German words).
+7. **`goToFleet`** (`ListAllFleets` @1121b4, found 13 Dec 2026): List All Fleets' Go To Fleet
+   takes the chosen row's number *r* as a fleet's place in your whole fleet list: the hyperspace
+   alert (ALRT 3290) tests fleet *r*, satellites included; the star is the *r*-th fleet's that is
+   not a satellite, in record order (the list puts stuck fleets last); fleet *r* is made that
+   star's fleet (+0x30), which `RecalcFleetsAtNewStar` @c6534 keeps only when the star changes
+   and fleet *r* is there, and which stays, wherever fleet *r* is, when the star doesn't change
+   (`SelectNewStar` @c64b0 returns). 1.2F goes to the row's fleet. *Fix:* go to the row's fleet,
+   as 1.2 does (the dialog still closes before the alert, as 2.0.1's does). Not reproduced: when
+   the *r*-th fleet is in hyperspace, the program writes *r* two bytes before the star table;
+   what that hits is not known, so the remake only re-centres on the star already chosen.
 
 **Not in its list** (Windows slips; the Mac code is right): `orgFuelCount` (the Mac's
 Organize Fleets takes the least fuel used, `OrganizeFleets` @1137e6) and `attack16`

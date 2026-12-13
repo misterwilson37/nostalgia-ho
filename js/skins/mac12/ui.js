@@ -525,8 +525,33 @@ function fleetsStatus() {
   let cur = order[0] || null;
   function go() {
     if (!cur) return;
+    if (V2 && !H().fixed(g, 'goToFleet')) return go201();
+    if (V2) a.closeModal(); // (2.0.1 disposes the dialog before the alert, patched or not)
     if (cur.to != null) { alertBox([W.hyper]); return; }
     a.UI.selFleet = cur.id; a.UI.sel = cur.star; a.closeModal(); a.centerOn(cur.star); a.renderPanel(); a.draw();
+  }
+  // Mac 2.0.1's Go To Fleet (ListAllFleets @1121b4, 13 Dec 2026; docs/coverage-mac201.md): the dialog is disposed first, then the chosen row's
+  // number r is used three ways, none of them the row's fleet: the hyperspace alert (ALRT 3290) tests fleet r of all your fleets, satellites
+  // included; the star is that of the r-th fleet that is not a satellite, in the fleet records' order (the list's stuck-last order ignored); and
+  // fleet r is made that star's fleet (+0x30). SelectNewStar @c64b0 does nothing when the star is the one already chosen (so the info box,
+  // DrawSelectedFleetInfo, shows fleet r wherever it is); else RecalcFleetsAtNewStar @c6534 keeps fleet r if it is at the star, or takes the
+  // first of yours there. Then CenterOnStar on the chosen star. When the r-th fleet is itself in hyperspace, its star is -1: SelectNewStar
+  // returns, and the program's write of r lands two bytes before the star table (not reproduced: what it hits is not known); the map is
+  // re-centred on the star already chosen. The patch ('goToFleet') goes to the row's fleet, as 1.2 does.
+  function go201() {
+    const r = order.indexOf(cur), all = g.fleets.filter(f => f.owner === a.ME), away = (f) => f.to != null || f.star == null;
+    a.closeModal();
+    const fr = all[r], t = fs[r];
+    if (!fr || away(fr)) { alertBox([W.hyper]); return; }
+    if (t && !away(t)) {
+      if (t.star !== a.UI.sel) {
+        a.UI.sel = t.star;
+        const first = fr.star === t.star ? fr : all.find(f => f.star === t.star && f.to == null);
+        a.UI.selFleet = first ? first.id : null; a.UI.away201 = null;
+      } else { a.UI.selFleet = fr.id; a.UI.away201 = { star: t.star, fleet: fr.id }; }
+    }
+    if (a.UI.sel != null) a.centerOn(a.UI.sel);
+    a.renderPanel(); a.draw();
   }
   const fr = lang() === 'fr';
   return list6030(fr ? 'Statut des flottes:' : 'List of All Fleets:', order.map(f => ({ id: f, cells: [[0, line(f)]] })), fr ? 'Rejoindre flotte' : 'Go To Fleet',
@@ -3416,7 +3441,12 @@ function fleetBox12() {
   const a = A(), g = G(), rs = H().rules(g), s = a.UI.sel != null ? g.stars[a.UI.sel] : null, W = planetWords(g), r12 = RS12();
   const q = qdCanvas(226, 64, 'Fleets'); // (the window's 68 to 132: the fleet rect starts two rows under the planet's, Jake's shot015)
   const here = s ? a.fleetOrder(g.fleets.filter(f => f.star === s.id && f.to == null && f.owner === a.ME)) : [];
-  const sel = here.find(f => f.id === a.UI.selFleet);
+  let sel = here.find(f => f.id === a.UI.selFleet);
+  // (Mac 2.0.1's Go To Fleet, go201 in fleetsStatus: the star's fleet set to one that is elsewhere; DrawSelectedFleetInfo shows it all the same,
+  // and the strip highlights none. Only while that star and that fleet stay chosen.)
+  const aw = a.UI.away201;
+  if (aw && !sel && aw.star === a.UI.sel && aw.fleet === a.UI.selFleet) sel = g.fleets.find(f => f.id === aw.fleet && f.owner === a.ME) || null;
+  else if (aw) a.UI.away201 = null;
   FLEET_TOP = Math.max(0, Math.min(FLEET_TOP, here.length - 4));
   if (sel) {
     const L = rs.fleetInfo ? rs.fleetInfo(g, sel) : r12 ? r12.fleetInfo(langView(g), sel) : [];

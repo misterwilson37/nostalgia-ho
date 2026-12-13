@@ -323,6 +323,7 @@ root.HOVERSIONS = {
       { text: 'A colony wiped out by a meteor shower is reported as “… destroyed your colony”, naming whoever a report ten messages earlier happened to leave behind: often you or another player. Where that report left something other than a player’s number, the Mac printed whatever bytes lay past the game’s own data; the remake names no one.', fix: 'meteorReport' },
       { text: 'A fleet marked for scrapping while in hyperspace is reported at a stray character, read from before the start of the star list (the letter of an unused home slot’s star number), with its metal shown as 0 unless that slot’s numbers happen to match yours.', fix: 'scrapLimbo' },
       { text: 'The computers’ colony bars go wrong when one gives a colony more than $2,147,483 for one part (the sum overflows).', fix: 'colonyBars32' },
+      { text: 'List All Fleets’ Go To Fleet goes to the chosen fleet only when no satellite comes before it among your fleets and no stuck fleet before it in the list; otherwise it goes to another fleet’s star, and can show a fleet that isn’t there.', fix: 'goToFleet' },
       'There is no command to give up a colony, so there is no Evacuate button: a colony goes only when it is left unfunded until its people are gone (the “Let ’em die” warning).',
     ],
     differs: [

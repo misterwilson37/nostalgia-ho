@@ -87,7 +87,11 @@ function staleName(G, w) {
 // program's Yes/No box keys ('yesNoKeys').
 const SCRAP_LIMBO_MAC = 'A fleet marked for scrapping while it was in hyperspace was reported “at” the star before the first one, which is part of the galaxy’s header: one stray character (the letter of the 18th home slot’s star number, or none), and no metal unless the 8th home slot’s star number happened to be yours. The patch reports it “at hyperspace” with no metal, as 3.0.1 does.';
 const FIXES = D.fixes.filter(f => f.id !== 'orgFuelCount' && f.id !== 'attack16' && f.id !== 'yesNoKeys').map(f => f.id === 'scrapLimbo' ? Object.assign({}, f, { text: SCRAP_LIMBO_MAC }) : f.id !== 'meteorReport' ? f
-  : Object.assign({}, f, { text: 'A colony wiped out by a meteor shower was reported as “… destroyed your colony”, naming whoever a report ten messages earlier happened to leave behind, or reading a name out of whatever memory lay past the game’s own data. The patch reports “A meteor shower destroyed your colony at …”.' }));
+  : Object.assign({}, f, { text: 'A colony wiped out by a meteor shower was reported as “… destroyed your colony”, naming whoever a report ten messages earlier happened to leave behind, or reading a name out of whatever memory lay past the game’s own data. The patch reports “A meteor shower destroyed your colony at …”.' })).concat([
+  // ListAllFleets @1121b4 (13 Dec 2026): the Mac's own slip, the interface's (js/skins/mac12/ui.js, fleetsStatus)
+  { id: 'goToFleet', title: 'Go To Fleet goes to the chosen fleet',
+    text: 'List All Fleets’ Go To Fleet took the chosen row’s number as the fleet’s place among all your fleets, so a satellite before the fleet, or a stuck fleet (listed last), sent it to another fleet’s star, and it could show a fleet from somewhere else. The patch goes to the chosen fleet, as 1.2 does.' },
+]);
 
 // Mac 2.0.1 plays 2.0's turn (js/rules-dos.js), with the differences above
 const FLEET201 = D.fleetDesc20At({}); // (MakeFleetDescription @110e28: the name and class whole, Pascal strings; the result cut at 40)

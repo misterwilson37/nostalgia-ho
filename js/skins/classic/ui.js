@@ -1940,7 +1940,9 @@ function planetBox(sid) {
   const own12 = !!(PI && T.ownPanel);
   const here = G.fleets.filter(f => f.star === sid && f.to == null && (f.owner === ME || (!own12 && visibleTo(sid))));
   const inbound = own12 ? [] : G.fleets.filter(f => f.owner === ME && f.to === sid);
-  if (own12 && here.length && !here.some(f => f.id === UI.selFleet)) UI.selFleet = fleetOrder(here)[0].id;
+  // (not after Mac 2.0.1's Go To Fleet has made a fleet from elsewhere the star's: UI.away201, js/skins/mac12/ui.js fleetsStatus)
+  const away201 = UI.away201 && UI.away201.star === sid && UI.away201.fleet === UI.selFleet;
+  if (own12 && here.length && !here.some(f => f.id === UI.selFleet) && !away201) UI.selFleet = fleetOrder(here)[0].id;
   if (here.length || inbound.length) {
     const fl = el('div', { class: 'fleets' }, el('h4', null, 'Ships here'));
     for (const f of fleetOrder(here)) fl.append(fleetRow(f));

@@ -6,10 +6,11 @@ since). The End Turn button in French, German, Turkish and Spanish is done (the 
 Join (4000, 4010: a game file shared between machines), Revert To Saved (the remake saves as it goes). The progress line just below
 is from 16 Nov; read it as history.
 
-**Open (13 Dec 2026): List All Fleets' Go To Fleet.** The original goes to the row's position among your fleets, not to the fleet in
+**Done (13 Dec 2026): List All Fleets' Go To Fleet.** The original goes to the row's position among your fleets, not to the fleet in
 that row, so it misses when a satellite or a stuck fleet comes before it (`docs/coverage-mac201.md`, "One interface slip found"). The
-remake goes to the right fleet, as 1.2F does. To build: the original's behaviour, with the fix in the patch. The rules: all compared
-line by line, none differs beyond `js/rules-mac20.js` (same doc, 13 Dec 2026).
+remake now does as the original (`go201` in `js/skins/mac12/ui.js`), and the patch's `goToFleet` goes to the chosen fleet, as 1.2F
+does (`docs/fixes.md`, Mac 2.0.1's 7). The rules: all compared line by line, none differs beyond `js/rules-mac20.js` (same doc,
+13 Dec 2026).
 
 **The manual (7 Dec 2026).** Help opens 2.0's own Mac manual: Jake's 300 dpi scan of the copy PC Games Vault provided (private repo,
 `originals/mac-2.0-manual/`), as web pages (`assets/manuals/2.0-mac/`, source `tools/manuals/src/2.0-mac/`: the text read from the

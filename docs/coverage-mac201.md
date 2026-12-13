@@ -74,14 +74,14 @@ Every one of the 118 rule routines (the namesakes of the Windows program's 119) 
 
 **Result: no rule of Mac 2.0.1 differs from the DOS 2.0 ruleset beyond the ones already in `js/rules-mac20.js`.**
 
-**One interface slip found (open, 13 Dec 2026):** List All Fleets' Go To Fleet (`ListAllFleets` @1121b4-1122d0). The list shows
+**One interface slip found (found and built 13 Dec 2026):** List All Fleets' Go To Fleet (`ListAllFleets` @1121b4-1122d0). The list shows
 your fleets but satellites, the movable ones first and the stuck ones last (`InitFleetsList`). For the chosen row *r*, the program:
 tests the hyperspace alert (ALRT 3290) on fleet number *r* of your whole fleet list, satellites included; goes to the star of the
 *r*-th fleet that is not a satellite, in list order (the stuck-last order ignored); and makes fleet number *r* that star's chosen fleet
 (+0x30). `SelectNewStar` re-picks the star's fleet (the first one there) only when the star changes, so when it doesn't, the
 info box shows fleet *r* wherever it is. 1.2F maps the row back to its fleet. So Go To Fleet goes where it should only when no
-satellite comes before the fleet and no stuck fleet before it in the list. The remake's mac2 and mac2c skins go to the chosen fleet
-(`fleetsStatus` in `js/skins/mac12/ui.js`), as 1.2F does: not yet the original's behaviour (the patch would fix it).
+satellite comes before the fleet and no stuck fleet before it in the list. The remake's mac2 and mac2c skins now do as the original
+(`go201` in `fleetsStatus`, `js/skins/mac12/ui.js`); the patch's `goToFleet` goes to the chosen fleet, as 1.2F does (`docs/fixes.md`).
 
 ## The routines
 
