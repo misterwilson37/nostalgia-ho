@@ -144,9 +144,9 @@ root.HOMANUALS = {
   301: { en: ['assets/manuals/3.0.1/index.html', 'Spaceward Ho! 3.0 manual (Mac 3.0.1)'], fr: ['assets/manuals/3.0.1-fr/index.html', 'Spaceward Ho! 3.0 manual (Mac 3.0.1)'], de: ['assets/manuals/3.0.1-de/index.html', 'Spaceward Ho! 3.0 manual (Mac 3.0.1)'], es: ['assets/manuals/3.0.1-es/index.html', 'Spaceward Ho! 3.0 manual (Mac 3.0.1)'], tr: ['assets/manuals/3.0.1-tr/index.html', 'Spaceward Ho! 3.0 manual (Mac 3.0.1)'] },
   // the 1.0 manual (Delta Tao, 1990): Jake's own copy, bought from PC Games Vault and scanned by him (tools/manuals/import-1.0.py); English only
   10: { en: ['assets/manuals/1.0/index.html', 'Spaceward Ho! 1.0 manual (Mac)'] },
-  // no 1.2F manual is in the archive; its rules are DOS 2.0's, so the DOS
-  // 2.0 manual is the closest
-  12: { en: ['assets/manuals/2.0-dos-printed/index.html', 'Spaceward Ho! 2.0 manual (DOS; closest to Mac 1.2)'], fr: ['assets/manuals/2.0-dos-printed-fr/index.html', 'Spaceward Ho! 2.0 manual (DOS; closest to Mac 1.2)'], de: ['assets/manuals/2.0-dos-printed-de/index.html', 'Spaceward Ho! 2.0 manual (DOS; closest to Mac 1.2)'], es: ['assets/manuals/2.0-dos-printed-es/index.html', 'Spaceward Ho! 2.0 manual (DOS; closest to Mac 1.2)'], tr: ['assets/manuals/2.0-dos-printed-tr/index.html', 'Spaceward Ho! 2.0 manual (DOS; closest to Mac 1.2)'] },
+  // no 1.2F manual is in the archive; the Mac 2.0 manual (below, Jake's scan) is the nearest Mac one (Jake's call, 13 Dec 2026; it opened the
+  // printed DOS manual before). English only
+  12: { en: ['assets/manuals/2.0-mac/index.html', 'Spaceward Ho! 2.0 manual (Mac; closest to Mac 1.2)'] },
   // the Mac 2.0 manual (Delta Tao, 1991-1992), from PC Games Vault, scanned by Jake (tools/manuals/src/2.0-mac); English only
   mac20: { en: ['assets/manuals/2.0-mac/index.html', 'Spaceward Ho! 2.0 manual (Mac)'] },
   // Mac 4.0.5 (js/rules-mac405.js): its manual isn't in the archive; the same version's Windows help is the closest

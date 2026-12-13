@@ -263,7 +263,7 @@ The program's own credits read "Version 2.0.1" (string 672), so its patch is 2.0
    (the NetWare directory's attributes) and "too fit on the screen" on p. 48. *Fix:* in a game with the patch on, the Help menu
    opens the manual with `?patch=1` (`manualFor` in `js/skins/classic/ui.js`), and the pages' `typos.js` puts "Read" and "to fit"
    in their place, each dotted with the printed word as its title; the links keep the choice. The scanned PDF and a game without
-   the patch show the book as printed. Only DOS 2.0 (not Mac 1.2F, which opens the same manual, nor Mac 2.0.1). Other typos may remain:
+   the patch show the book as printed. Only DOS 2.0 (the edition "DOS and Windows 3.1", its Windows look too); Mac 1.2F's Help opens the Mac 2.0 manual, Mac 2.0.1's the same. The translated pages never had the typos (they read "Read"), so only the English page changes. Other typos may remain:
    the list is what a word-by-word search of the transcription found (no unknown word but "Reed"; no doubled word), not a proof-read.
 
 ### Quirk or design (left as released)

@@ -47,4 +47,9 @@ Not checked: punctuation and typography, bold, italics, bullets and headings; th
 
 ## 13 Dec 2026: the patch corrects the book's typos in Help
 
-`typos.js` (here in `src/2.0-dos-printed/`, copied into each built folder; `"script"` in `manual.json`) runs only when a page is opened with `?patch=1`, which `manualFor` in `js/skins/classic/ui.js` does in a DOS 2.0 game with the patch on (rs.fixes `manualTypos`, `docs/fixes.md` "2.0" no. 13). It corrects "Reed" (p. 3) and "too fit" (p. 48), dotting each, and keeps `?patch=1` on the links. Add a typo to its `FIXES` list (and to the fix's text in `js/rules-dos.js` and the four `js/ui-text-notes-*.js`) if the book has more.
+`typos.js` (here in `src/2.0-dos-printed/`, copied into each built folder; `"script"` in `manual.json`) runs only when a page is opened with `?patch=1`, which `manualFor` in `js/skins/classic/ui.js` does in a DOS 2.0 game with the patch on (rs.fixes `manualTypos`, `docs/fixes.md` "2.0" no. 13). It corrects "Reed" (p. 3) and "too fit" (p. 48), dotting each (the four translations carry "Read" already, so only the English pages change), and keeps `?patch=1` on the links. Add a typo to its `FIXES` list (and to the fix's text in `js/rules-dos.js` and the four `js/ui-text-notes-*.js`) if the book has more.
+
+
+## Review packages for Gemini (13 Dec 2026)
+
+`python3 tools/manuals/translate/helper-reviewpage-dos-printed.py <out-dir> [fr de es tr]` writes one HTML page per language (brief, patch note, new hover tips, the whole printed manual with "new"/"reused" marks, the older text's relabelled cover). Pages are regenerated, not kept. No native speaker or Gemini review of these four translations has happened yet. The Turkish rows were put into "sen" and the Spanish warranty rows into "tú" on 13 Dec 2026 to match the brief.

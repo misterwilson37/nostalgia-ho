@@ -111,7 +111,7 @@
 261	Faites entrer tous les utilisateurs dans ce répertoire et ouvrir la partie qui vient d’être créée.
 262	Si vous avez un problème de droits, tapez {b1}SHARE{/b1} à l’invite DOS avant de lancer le jeu.
 263	Configuration pour Netware, Banyan Vines et autres réseaux client-serveur
-264	Créez un répertoire auquel tous ceux qui veulent jouer ont accès (par ex. F:\HODOWN). Il se peut que votre administrateur réseau doive le faire pour vous. Le répertoire doit avoir les attributs {b1}Reed, Write, Create, Erase, Modify{/b1} et {b2}File Scan{/b2}.
+264	Créez un répertoire auquel tous ceux qui veulent jouer ont accès (par ex. F:\HODOWN). Il se peut que votre administrateur réseau doive le faire pour vous. Le répertoire doit avoir les attributs {b1}Read, Write, Create, Erase, Modify{/b1} et {b2}File Scan{/b2}.
 265	{i1}Si vous avez des problèmes d’installation ou de compatibilité, appelez l’assistance clientèle de New World au (818) 999-0607, de 9 h à 12 h et de 14 h à 17 h, heure normale du Pacifique.{/i1}
 270	@alt:Capture de la fenêtre des rapports
 274	Une partie multijoueur ressemble beaucoup à une partie à un joueur. La principale différence, bien sûr, est que certains des extraterrestres que vous croisez sont joués par des humains, qui peuvent être nettement plus retors et rusés que les joueurs ordinateur. L’autre différence est que vous devrez attendre que les autres humains aient terminé leur tour avant de passer au tour suivant.

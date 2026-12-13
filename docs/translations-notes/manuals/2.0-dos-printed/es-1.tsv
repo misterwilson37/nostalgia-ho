@@ -35,8 +35,8 @@
 82	«Spaceward Ho!», copyright original de 1992 de Delta Tao Software, Inc., se usa con permiso. Todas las demás marcas pertenecen a sus respectivos propietarios.
 83	GARANTÍA LIMITADA DE 90 DÍAS
 84	New World Computing, Inc. garantiza que el disco original en el que se grabó este programa estará libre de defectos de material y fabricación, con un uso y un mantenimiento normales, durante un periodo de noventa (90) días desde la fecha de compra. Si aparece un defecto de este tipo durante esos 90 días, puede devolver el disco a New World Computing, Inc. y recibirá uno de recambio sin coste alguno. Pasados los 90 días, incluya 10,00 $ para cubrir el coste del soporte y el envío.
-85	Esta garantía solo es válida si usted ha devuelto antes la tarjeta de registro del producto de este programa o incluye una copia del comprobante de compra del programa.
-86	NEW WORLD COMPUTING, INC. NO OFRECE NINGUNA GARANTÍA, EXPRESA NI IMPLÍCITA, RESPECTO A ESTE MANUAL O AL SOFTWARE DESCRITO EN ÉL, SU CALIDAD, RENDIMIENTO, COMERCIABILIDAD O IDONEIDAD PARA UN FIN DETERMINADO. NEW WORLD COMPUTING, INC. NO SERÁ RESPONSABLE DE NINGUNA PÉRDIDA O DAÑO, DIRECTO O INDIRECTO (INCLUIDAS, ENTRE OTRAS, LAS INTERRUPCIONES DEL SERVICIO, LA PÉRDIDA DE NEGOCIO Y EL LUCRO CESANTE O LOS DAÑOS CONSECUENTES) DERIVADOS DEL USO O FUNCIONAMIENTO DE ESTE PRODUCTO. (ALGUNOS ESTADOS NO PERMITEN ESTAS EXCLUSIONES, POR LO QUE PUEDEN NO APLICARSE A USTED.)
+85	Esta garantía solo es válida si has devuelto antes la tarjeta de registro del producto de este programa o incluyes una copia del comprobante de compra del programa.
+86	NEW WORLD COMPUTING, INC. NO OFRECE NINGUNA GARANTÍA, EXPRESA NI IMPLÍCITA, RESPECTO A ESTE MANUAL O AL SOFTWARE DESCRITO EN ÉL, SU CALIDAD, RENDIMIENTO, COMERCIABILIDAD O IDONEIDAD PARA UN FIN DETERMINADO. NEW WORLD COMPUTING, INC. NO SERÁ RESPONSABLE DE NINGUNA PÉRDIDA O DAÑO, DIRECTO O INDIRECTO (INCLUIDAS, ENTRE OTRAS, LAS INTERRUPCIONES DEL SERVICIO, LA PÉRDIDA DE NEGOCIO Y EL LUCRO CESANTE O LOS DAÑOS CONSECUENTES) DERIVADOS DEL USO O FUNCIONAMIENTO DE ESTE PRODUCTO. (ALGUNOS ESTADOS NO PERMITEN ESTAS EXCLUSIONES, POR LO QUE PUEDEN NO APLICARSE A TI.)
 87	New World Computing, Inc., P.O. Box 4302, Hollywood, CA 90078
 94	Al principio, hasta los jugadores del ordenador de nivel «Dumb» serán rivales difíciles, pero a medida que mejores dejarán de ser un reto. Con el tiempo quizá puedas derrotar con regularidad a los jugadores «Smart», incluso jugando tú en «Expert».
 95	Explorar planetas
@@ -111,7 +111,7 @@
 261	Haz que todos los usuarios accedan a ese directorio y abran la partida recién creada.
 262	Si tienes problemas con los permisos de acceso, escribe {b1}SHARE{/b1} en el indicador de DOS antes de iniciar el juego.
 263	Configuración para Netware, Banyan Vines y otras redes cliente-servidor
-264	Crea un directorio al que tengan acceso todos los jugadores (por ejemplo, F:\HODOWN). Puede que tu administrador de red tenga que hacerlo por ti. El directorio necesita los atributos {b1}Reed, Write, Create, Erase, Modify{/b1} y {b2}File Scan{/b2}.
+264	Crea un directorio al que tengan acceso todos los jugadores (por ejemplo, F:\HODOWN). Puede que tu administrador de red tenga que hacerlo por ti. El directorio necesita los atributos {b1}Read, Write, Create, Erase, Modify{/b1} y {b2}File Scan{/b2}.
 265	{i1}Si tienes problemas con la instalación o la compatibilidad, llama al servicio de atención al cliente de New World al (818) 999-0607, de 9:00 a 12:00 y de 14:00 a 17:00, hora estándar del Pacífico.{/i1}
 270	@alt:Captura de pantalla de la ventana de informes
 274	Una partida multijugador se parece mucho a una de un jugador. La diferencia principal es, claro, que algunos de los alienígenas con los que te cruzas los controlan personas, que pueden ser mucho más taimadas y sofisticadas que los jugadores del ordenador. La otra diferencia es que tienes que esperar a que los demás terminen su turno antes de pasar al siguiente.

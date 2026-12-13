@@ -111,7 +111,7 @@
 261	Lassen Sie alle Benutzer dieses Verzeichnis aufrufen und das neu angelegte Spiel öffnen.
 262	Haben Sie ein Problem mit den Zugriffsrechten, geben Sie vor dem Spielstart an der DOS-Eingabeaufforderung {b1}SHARE{/b1} ein.
 263	Einrichtung für Netware, Banyan Vines und andere Client-Server-Netzwerke
-264	Legen Sie ein Verzeichnis an, auf das alle Mitspieler Zugriff haben (z. B. F:\HODOWN). Möglicherweise muss Ihr Netzwerkadministrator das für Sie erledigen. Das Verzeichnis braucht die Attribute {b1}Reed, Write, Create, Erase, Modify{/b1} und {b2}File Scan{/b2}.
+264	Legen Sie ein Verzeichnis an, auf das alle Mitspieler Zugriff haben (z. B. F:\HODOWN). Möglicherweise muss Ihr Netzwerkadministrator das für Sie erledigen. Das Verzeichnis braucht die Attribute {b1}Read, Write, Create, Erase, Modify{/b1} und {b2}File Scan{/b2}.
 265	{i1}Haben Sie Probleme bei der Installation oder mit der Kompatibilität, rufen Sie den Kundendienst von New World unter (818) 999-0607 an, von 9 bis 12 Uhr und von 14 bis 17 Uhr pazifischer Normalzeit.{/i1}
 270	@alt:Bildschirmfoto des Berichtsfensters
 274	Ein Mehrspielerspiel sieht einem Einzelspielerspiel zum Verwechseln ähnlich. Der Hauptunterschied ist natürlich, dass einige der Außerirdischen, auf die Sie treffen, von Menschen gespielt werden, die wesentlich hinterhältiger und raffinierter sein können als die Computerspieler. Der andere Unterschied: Sie müssen warten, bis die anderen Menschen ihren Zug beendet haben, bevor es mit dem nächsten Zug weitergeht.
