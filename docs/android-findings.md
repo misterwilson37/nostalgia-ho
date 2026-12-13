@@ -153,6 +153,20 @@ Checked and the same (CONFIRMED unless marked). The method is in
   differences are the compilers': Android's division has no zero check (`__aeabi_idiv`;
   no divisor here can be 0), and a bit test by a player number of 32 or more gives 0 on
   ARM and wraps on arm64 (never reached: a game has far fewer players).
+  **13 Dec 2026, the five battle-window routines**, from the Ghidra decompile beside iOS's C and,
+  for the constants, the machine code: `MakeResultMessages` `0x227540` (iOS `0x100021108`),
+  `GetNumDrawnShips` `0x229718`, `CalcShipPileDimensions` `0x229774`, `CalcShipMsgInfo`
+  `0x229888` and `CalcRemainingEnemyPop` `0x229a78`. **No difference in play.**
+  `MakeResultMessages` is more than reports: it also sets the star's crowded count `RND(10,20)`,
+  the known-star records, the relations after a battle (`RND(-30,-10)`, `RND(-100,-50)`,
+  `RND(-200,-100)` or the value remembered), a computer player's +0xb2/+0xb6 (+10, held to 60..99,
+  after losing more than 20 when not flagged; then, below 70, +5 with a floor of 30), the tallies
+  +0x112c/+0x1138/+0x1128, the payout ×5/4 with player +0x92 bit 4, and the enemy estimate
+  +0x18 = power + ((b+2)²(c+2)·⌈pop/2500⌉)/570 + 1; all the same, with the same report codes
+  (0x40d, 0x3f3, 0x47f, 0x40c, 0x40e, 0x430, 0x42f) and the same `RND(1,2)`, `RND(1,3)`, `RND(1,5)`
+  branches. The divisions were checked as values: ÷2500 (`0x68db8bad`, shift 42), ÷570
+  (`0xe5f36cb1`, add, shift 9), ÷10 (`0x66666667`, shift 2). `GetNumDrawnShips`' exponent is
+  0.6800000071525574 on both, capped at 30.
 - **Computer players, line by line (CONFIRMED, 13 Dec 2026).** Ghidra 11.4.2's C of all 51
   `CComputerIntelligence` routines (`0x1c83e0`-`0x1d09e8`; image base 0x10000, decompile in the
   private repo's `decompiled/android-1.2.8/`) read beside iOS's and, for the 21 steps of the turn, 5.0.5's.
@@ -402,9 +416,8 @@ system's Back/Home/Recents bar on devices without keys.
   (this manifest still names Google as the target store).
 - ~~As for iOS: the battle routines' inner loops were compared by structure and
   constants, not line by line.~~ **Done 9 Dec 2026** for every battle routine that decides
-  a battle's outcome ("The same as iOS 1.2.9", "Battles, line by line"). Not read line by line:
-  `MakeResultMessages`, `CalcShipMsgInfo`, `CalcRemainingEnemyPop`, `GetNumDrawnShips`
-  and `CalcShipPileDimensions`, which write the reports and lay out the battle window.
+  a battle's outcome ("The same as iOS 1.2.9", "Battles, line by line"), and **13 Dec 2026** for
+  the five that write the reports and lay out the battle window (`MakeResultMessages` and four more).
   **Done 13 Dec 2026** also for the computer players, all 51 routines ("Computer players, line by line").
   **Done 13 Dec 2026** also for the set-up (`CreateGalaxy` and its helpers, "The set-up, line by line")
   and the turn (`PerformEndTurn`, the turn and its helpers, "The turn, line by line"), and the
@@ -412,8 +425,7 @@ system's Back/Home/Recents bar on devices without keys.
   **Done 13 Dec 2026** also for the reports ("The reports, line by line"), CPlayer ("CPlayer,
   line by line"), CServerGame, CMiscUtils and CPrefs ("CServerGame, line by line", "CMiscUtils,
   line by line", "CPrefs, line by line"). So every band of Android's rule core has been read line
-  by line against iOS, but for the five battle-window routines named above
-  (`docs/coverage-android.md`). Open from it: `RND` with an empty range ("CMiscUtils, line by line").
+  by line against iOS (`docs/coverage-android.md`). Open from it: `RND` with an empty range ("CMiscUtils, line by line").
 
 - **Many Scouts or Tankers**: the same as iOS (`updateCosts` `0x2b2bb8`, `showScoutWarning`
   `0x2b1328`, `showTankerWarning` `0x2b1390`; Alert Strings 36 and 37 shown in red at a

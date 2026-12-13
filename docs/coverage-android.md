@@ -73,9 +73,10 @@ above; the remaining rows are the unpaired accessors.
 
 **Battles (CBattleStage)**
 
-Read line by line against iOS on 9 Dec 2026, no difference in play: every routine here from `DoBattleStage` to
-`TotalShipPower` except `MakeResultMessages`, `CalcShipMsgInfo`, `CalcRemainingEnemyPop`, `GetNumDrawnShips` and
-`CalcShipPileDimensions` (`docs/android-findings.md`, "Battles, line by line").
+Read line by line against iOS, no difference in play: every routine here from `DoBattleStage` to `TotalShipPower`
+on 9 Dec 2026, and the five that write the reports and lay out the battle window (`MakeResultMessages`,
+`CalcShipMsgInfo`, `CalcRemainingEnemyPop`, `GetNumDrawnShips`, `CalcShipPileDimensions`) on 13 Dec 2026
+(`docs/android-findings.md`, "Battles, line by line").
 
 | Android | Size | Name | iOS 1.2.9 | Size |
 |---|---:|---|---|---:|
