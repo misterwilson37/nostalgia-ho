@@ -21,6 +21,10 @@ The display audit is finished (`node tools/display-audit.js amiga20`: 861 functi
    as a `::after` outside the box; it is now a background in the label's padding, in the same place (before and after screenshots match),
    and `real-play` no longer warns.
 3. **Open question:** whether the October German 2.0 captures' 16-row title bar is 2.0's own layout (the skin shows 2.1's 15).
+4. **The rules (13 Dec 2026, `docs/coverage-amiga20.md`):** every routine inventoried; five differences from the DOS 2.0 ruleset
+   the skin plays (the budget bars trade with Technology alone, growth's third case, the computers' attack rating in 32 bits,
+   Organize Ships counts at most 7 fleets, the star names), none built. Open: Jake's decision on an Amiga ruleset; 73 rule routines
+   compared but not read line by line.
 
 
 The project's rule is that answers come from the version's own code, so the skin follows the
@@ -410,8 +414,9 @@ marked fleet gets report 1016 (string 585, "Ihre Flotte von %s auf %s wurde für
 verschrottet."), its metal shown only when the fleet was at your own star (`seq` of the
 star's owner @11ab5a-11ab6e, as DOS @1040:117b-119b). The same rules as the ruleset's.
 
-Nothing else read here (the bars, scrap value, queue clicks, organizing ships, the comparison's
-figures) differs from DOS 2.0; the turn's own rules were not compared routine by routine.
+The scrap value, queue clicks and the comparison's figures read here are DOS 2.0's. ~~The bars and organizing ships the same~~
+**Corrected 13 Dec 2026:** the bars trade with Technology alone and Organize Ships counts at most 7 fleets; these and the turn's
+rules, routine by routine, are in `docs/coverage-amiga20.md`.
 
 ## Text
 

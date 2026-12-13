@@ -29,7 +29,7 @@ add its line here (`node tools/docs-check.js` fails until you do).
 | Palm OS 1.0.4 | `palm-findings.md` | `coverage-palm.md` | `palm-windows.md` |
 | iOS 1.2.9 | `ios-findings.md` | `coverage-ios.md` | (in `ios-findings.md`) |
 | Android 1.2.8 | `android-findings.md` | `coverage-android.md` | |
-| Amiga 2.1 | `amiga-21.md` | | |
+| Amiga 2.0 / 2.1 | `amiga-21.md`; the differences in `coverage-amiga20.md` | `coverage-amiga20.md` | (in `amiga-skin.md`) |
 
 `display/*.json` are the display-audit tables (`node tools/display-audit.js <id> [--gaps]`); `display/*-routines.tsv`
 their routine lists.
