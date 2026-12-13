@@ -226,12 +226,28 @@ Checked and the same (CONFIRMED unless marked). The method is in
   iOS's (re-paired from both vtables; `docs/coverage-android.md`). **No difference in play.** The
   constructor and destructors; the human counts at the end (the alive mask at +0x1bc, iOS +0x1cc); 
   `StartGame` (2000 for a 1999 start, the players appended, the game made); `BeginBuildingMode`;
-  `EndMyTurn` (0x1394 when already ended; the time bank: the limit less the time used, at most half
-  the limit, added and capped at twice the limit); the player, galaxy and game blocks (0x13a0 for a
+  `EndMyTurn` (0x1394 when the player's flag at +4 is set; otherwise, when the game's short at +0x64 is
+  not 0, the player's +0x98 gains that value less the player's +0x9c, if positive and at most half the
+  value, and is capped at twice it); the player, galaxy and game blocks (0x13a0 for a
   wrong game id); `CreateDistArray`; `AreAllies` and `AreBestBuddies` (both masks, either side, below 16
   players); `SlowCalcDistance` ((short/3 + long + 9)/10 from the ÷3 and ÷10 read in the machine code,
   then max(3, (3d+3)/4) once for each galaxy-growth step). `GetGameBlock`, `UpdateConnectionStates`
   and `rdanewGame` are never called on Android.
+- **The reports, line by line (CONFIRMED, 13 Dec 2026).** The report routines beside iOS's. **No
+  difference.** `GetDateMessageNumber` (report 1012 of a year); `CreateTempString` (from both machine
+  codes: x = t + 720 − home, shown as x/10 and the tenths of |x|, or with the player's flag as
+  (5x − 1800)/90 and the tenths of |(5x − 1800)/9|); `PlayReportSound` (the sound of all 82 codes and
+  the default, by script); `DetermineFocusStar` and `GetReportIconIndex` (every case, by script; iOS's
+  were paired with the wrong routines until this reading). `GetReportString`: both decompiles drop the
+  arguments of its `sprintf`, so both builds were run in an emulator (unicorn, the private repo's
+  `research/android-reports/`), each with the same game, players, stars and message, for report codes
+  500 and 999-1157, three sets of field values and both settings of the player's flag, with stubs for
+  the string and number formatters and the iOS templates (`objectdictionary.plist`, "Report Window
+  Templates" and "sprintf Templates"): the same strings, formatter calls and arguments, as many as each
+  template reads, in all 960 runs. `SetPlanetTypesForStar` (Android `0x24d938`, iOS `0x100038934`,
+  read from Android's machine code) is the same too, including the unsigned comparison that gives the
+  two lightest gravity bands (below 60 % of the home gravity) the same type, 2, as the heaviest (175 %
+  and over), where the bands between get 3.
 - **The tables**, byte for byte: the 5,000 random numbers (iOS `0x1000d0fbc`, Android
   `0x2d2b5c`), the hit table (`0x1000d0f04`, `0x2d2aa4`), the 25 ranks (`0x1000cf1f4`,
   `0x2d7c60`), the demo caps (`0x2d1e50`), the difficulty rating's 0.9, 0.95, 0.97 (in
@@ -325,7 +341,8 @@ system's Back/Home/Recents bar on devices without keys.
   **Done 13 Dec 2026** also for the set-up (`CreateGalaxy` and its helpers, "The set-up, line by line")
   and the turn (`PerformEndTurn`, the turn and its helpers, "The turn, line by line"), and the
   fleet routines ("Fleets, routes, costs and buying, line by line"), and CGame ("CGame, line by line").
-  Not yet read line by line: the reports, CPlayer,
+  **Done 13 Dec 2026** also for the reports ("The reports, line by line").
+  Not yet read line by line: CPlayer,
   CServerGame, CMiscUtils and CPrefs (`docs/coverage-android.md`).
 
 - **Many Scouts or Tankers**: the same as iOS (`updateCosts` `0x2b2bb8`, `showScoutWarning`

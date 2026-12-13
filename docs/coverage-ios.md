@@ -249,16 +249,16 @@ were the wrong routines and two were missing; all are corrected here.
 | `0x1000375b0` | 520 | buy a ship | `FUN_1007e4a0` | line by line (12 Dec) |
 | `0x100037888` | 84 | first report of a year | `FUN_1009c1f0` | line by line (12 Dec) |
 | `0x1000378dc` | 2612 | a report's text |  | read |
-| `0x100038438` | 748 | a report's action (zoom, review) |  | read |
+| `0x100038438` | 748 | a report's sound (`PlayReportSound` by Android's symbols; corrected 13 Dec 2026 from "a report's action (zoom, review)": it only plays a sound, chosen by the report code) |  | read |
 | `0x100038934` | 380 | a star record's map state (+0x28) | `FUN_1007ba90` (corrected 12 Dec 2026 from "FUN_10078e80 part") | line by line (12 Dec) (with the turn) |
-| `0x100038ac0` | 640 | bar amounts |  | read |
+| `0x100038ac0` | 640 | a maths-library routine (a double in, a double out, no game data; corrected 13 Dec 2026 from "bar amounts") |  | read |
 | `0x100038d40` | 1980 | pow (libm) |  | read |
 | `0x1000394fc` | 20 | sqrt |  | read |
 | `0x100039658` | 316 | CGame constructor |  | read |
 | `0x100039a28` | 548 | new game on the server: the game record from the server's header (settings, a record a player, yours found by name), the year 1999 made 2000, then the galaxy (`0x10002a38c`); a later year, `0x100039c4c` after it | FUN_1006c4d0 caller | line by line (13 Dec): no rule of its own |
 | `0x100039cc4` | 144 | End a player's turn (server): the dip / pending year check | server | read |
-| `0x100039d54` | 132 | CGame virtual: player record to bytes |  | read |
-| `0x100039dd8` | 132 | CGame virtual: player record from bytes |  | read |
+| `0x100039d54` | 132 | CGame virtual: a player record from bytes (`SetPlayerBlock` by Android's symbols; corrected 13 Dec 2026, the labels of this row and the next were swapped) |  | read |
+| `0x100039dd8` | 132 | CGame virtual: a player record to bytes (`GetPlayerBlock`) |  | read |
 | `0x100039e5c` | 152 | CGame virtual: galaxy from bytes |  | read |
 | `0x100039fc8` | 292 | game record to bytes |  | read |
 | `0x10003a0ec` | 92 | allied? | `FUN_100587a0` | line by line (12 Dec) |

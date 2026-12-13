@@ -359,15 +359,25 @@ on Android (no `bl`, no pointer, and their names only in the symbol table).
 
 **Reports**
 
+Read on 13 Dec 2026, every pair, beside iOS: `GetDateMessageNumber`, `CreateTempString` (from both machine codes),
+`PlayReportSound` (all 82 codes and the default, by script), `DetermineFocusStar` and `GetReportIconIndex` (every case,
+by script) the same; `GetReportString` the same for report codes 500 and 999-1157, run in an emulator on both builds (both
+decompiles drop its `sprintf` arguments; `docs/android-findings.md`, "The reports, line by line"). Re-paired the same
+day: `DetermineFocusStar` is iOS's `0x100038724` and `GetReportIconIndex` its `0x100038788`; iOS's `0x100038934` is
+`SetPlanetTypesForStar`, which on Android lies outside these bands (`0x24d938`; read from its machine code: the same,
+including the unsigned comparison that puts the two lightest gravity bands with the heaviest). After it, up to
+CGame's constructor, iOS has seven maths-library routines (`0x100038ab0`-`0x100039544`: a call to `exp`, `sqrt`,
+copysign, fabs and three longer floating-point routines) that Android takes from its C library; they are not counted.
+
 | Android | Size | Name | iOS 1.2.9 | Size |
 |---|---:|---|---|---:|
 | `0x280790` | 92 | `GetDateMessageNumber()` | `0x100037888` | 84 |
 | `0x2807ec` | 3740 | `GetReportString()` | `0x1000378dc` | 2612 |
 | `0x281688` | 336 | `CreateTempString()` | `0x100038310` | 296 |
 | `0x2817d8` | 1644 | `PlayReportSound()` | `0x100038438` | 748 |
-| — |  | (iOS only: no twin by order and size) | `0x100038724` | 100 |
-| `0x281e44` | 708 | `DetermineFocusStar()` | `0x100038788` | 428 |
-| `0x282108` | 1044 | `GetReportIconIndex()` | `0x100038934` | 380 |
+| `0x281e44` | 708 | `DetermineFocusStar()` | `0x100038724` | 100 |
+| `0x282108` | 1044 | `GetReportIconIndex()` | `0x100038788` | 428 |
+| — |  | (iOS only here: `SetPlanetTypesForStar`; Android's is `0x24d938`, outside these bands) | `0x100038934` | 380 |
 
 **CPlayer**
 
