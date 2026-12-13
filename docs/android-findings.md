@@ -61,7 +61,7 @@ signature says nothing about Ariton.
 
 **Android 1.2.8 plays exactly like iOS 1.2.9.** The C++ rule core is the same source:
 the same routines in the same order, every one of iOS's rule routines found again here
-by name, order and size (209 pairs; the rest are accessors and copies that one compiler
+by name, order and size (209 pairs at first, 221 once re-paired from the decompiles on 13 Dec 2026; the rest are accessors and copies that one compiler
 inlined or dropped), with the same data tables byte for byte, the same report codes and
 the same random ranges. The Objective-C interface is the same classes and methods, with
 the same strings, selectors and constants, apart from the platform's own parts. The
@@ -122,7 +122,7 @@ Checked and the same (CONFIRMED unless marked). The method is in
 - **The rule core.** Every routine of iOS's rule core was paired with its Android twin
   by name, order and size, band by band (battles, battle records, computer players,
   set-up, the turn, fleets and routes, ship costs and buying, CPlayer, reports, money
-  and ranks, CPrefs): 209 pairs, the sizes in the ratio a 32-bit ARM build gives
+  and ranks, CPrefs): 209 pairs (221 after the re-pairing of 13 Dec 2026, `docs/coverage-android.md`), the sizes in the ratio a 32-bit ARM build gives
   (0.6-0.9 of Android's). For every pair the calls to `CMiscUtils::RND`/`AsyncRND` and
   `CPlayer::AddNewMessage` were listed with their constant arguments: **the same random
   ranges and the same report codes on both sides** (the turn `PerformEndTurn` `0x1bc7f4`
@@ -222,6 +222,16 @@ Checked and the same (CONFIRMED unless marked). The method is in
   1,000,000 cap, read from both binaries), `CalcShipPower` and `BuildAShip` (both bump the star's build
   counter even when the ship can't be paid for). Nine Android-only routines here are never called on
   Android; three pairs were re-matched (`docs/coverage-android.md`).
+- **CGame, line by line (CONFIRMED, 13 Dec 2026).** Every CGame routine with an iOS twin read beside
+  iOS's (re-paired from both vtables; `docs/coverage-android.md`). **No difference in play.** The
+  constructor and destructors; the human counts at the end (the alive mask at +0x1bc, iOS +0x1cc); 
+  `StartGame` (2000 for a 1999 start, the players appended, the game made); `BeginBuildingMode`;
+  `EndMyTurn` (0x1394 when already ended; the time bank: the limit less the time used, at most half
+  the limit, added and capped at twice the limit); the player, galaxy and game blocks (0x13a0 for a
+  wrong game id); `CreateDistArray`; `AreAllies` and `AreBestBuddies` (both masks, either side, below 16
+  players); `SlowCalcDistance` ((short/3 + long + 9)/10 from the ÷3 and ÷10 read in the machine code,
+  then max(3, (3d+3)/4) once for each galaxy-growth step). `GetGameBlock`, `UpdateConnectionStates`
+  and `rdanewGame` are never called on Android.
 - **The tables**, byte for byte: the 5,000 random numbers (iOS `0x1000d0fbc`, Android
   `0x2d2b5c`), the hit table (`0x1000d0f04`, `0x2d2aa4`), the 25 ranks (`0x1000cf1f4`,
   `0x2d7c60`), the demo caps (`0x2d1e50`), the difficulty rating's 0.9, 0.95, 0.97 (in
@@ -314,8 +324,8 @@ system's Back/Home/Recents bar on devices without keys.
   **Done 13 Dec 2026** also for the computer players, all 51 routines ("Computer players, line by line").
   **Done 13 Dec 2026** also for the set-up (`CreateGalaxy` and its helpers, "The set-up, line by line")
   and the turn (`PerformEndTurn`, the turn and its helpers, "The turn, line by line"), and the
-  fleet routines ("Fleets, routes, costs and buying, line by line").
-  Not yet read line by line: CGame, the reports, CPlayer,
+  fleet routines ("Fleets, routes, costs and buying, line by line"), and CGame ("CGame, line by line").
+  Not yet read line by line: the reports, CPlayer,
   CServerGame, CMiscUtils and CPrefs (`docs/coverage-android.md`).
 
 - **Many Scouts or Tankers**: the same as iOS (`updateCosts` `0x2b2bb8`, `showScoutWarning`

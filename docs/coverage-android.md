@@ -24,9 +24,9 @@ in the session's scratchpad, as for iOS.
 | 4,005 | exported symbols, 718 of them code |
 | 8,513 | Objective-C methods (from `__objc_classlist` and `__objc_catlist`, relocations applied); of these, the game's classes and the cocos2d, CocosDenshion, FontLabel, TouchJSON and SORelativeDateTransformer they share with iOS; the rest are Apportable's Foundation/UIKit/CoreAnimation and Mixpanel |
 | 272 | routines in the rule core's bands (below) |
-| 210 | paired one to one with an iOS 1.2.9 routine |
-| 62 | Android only: accessors, template destructors and small helpers the iOS build inlined or dead-stripped (its linker drops unreferenced code; the Android library exports everything) |
-| 46 | iOS only, in the same bands: accessors and copies the Android compiler placed elsewhere or inlined; none is a rule routine |
+| 221 | paired one to one with an iOS 1.2.9 routine (13 Dec 2026, after the CGame band was re-paired; 210 before) |
+| 51 | Android only: accessors, template destructors and small helpers the iOS build inlined or dead-stripped (its linker drops unreferenced code; the Android library exports everything) |
+| 55 | iOS only, in the same bands: accessors and copies the Android compiler placed elsewhere or inlined, and CGameArchive's methods (which on Android lie outside these bands); none is a rule routine |
 
 ## How each routine was read
 
@@ -298,46 +298,64 @@ string is not in the iOS binary), `GetMySatFleetDisplayIndex` and `GetMyFleetDis
 
 **CGame**
 
+Read line by line on 13 Dec 2026, every pair in this table, from Ghidra's C beside iOS's: the same in every test and
+constant (`docs/android-findings.md`, "CGame, line by line"). Re-paired the same day from both decompiles and both
+CGame vtables (Android's at `0x3dd500`, iOS's at `0x1000fd410`): the alignment by order and size had started this band
+at the wrong iOS routine, so the constructor, the destructors, the alive and dead counts, `StartGame`, the turn's end
+and the block routines all had iOS twins at `0x100039658`-`0x100039fc8` that no row listed. On iOS, CGameArchive's
+methods follow CGame's; Android's are at `0x1a6a78`-`0x1a7044`, outside these bands (they store and stream the saved
+game; the iOS rows below say which is which). `GetGameBlock`, `UpdateConnectionStates` and `rdanewGame` are never called
+on Android (no `bl`, no pointer, and their names only in the symbol table).
+
 | Android | Size | Name | iOS 1.2.9 | Size |
 |---|---:|---|---|---:|
-| `0x1d3af0` | 368 | `CGame::CGame()` | `0x100039fc8` | 292 |
-| `0x1d3c60` | 228 | `CGame::~CGame()` | — (not on iOS: inlined or dead-stripped) |  |
-| `0x1d3d44` | 20 | `CGame::~CGame()` | — (not on iOS: inlined or dead-stripped) |  |
-| `0x1d3d58` | 48 | `CGame::GetNumHumanPlayers()` | — (not on iOS: inlined or dead-stripped) |  |
-| `0x1d3d88` | 152 | `CGame::GetNumHumansAliveAtEnd()` | — (not on iOS: inlined or dead-stripped) |  |
-| `0x1d3e20` | 84 | `CGame::GetNumHumansDeadAtEnd()` | — (not on iOS: inlined or dead-stripped) |  |
-| `0x1d3e74` | 588 | `CGame::StartGame()` | — (not on iOS: inlined or dead-stripped) |  |
-| `0x1d40c0` | 108 | `CGame::BeginBuildingMode()` | — (not on iOS: inlined or dead-stripped) |  |
-| `0x1d412c` | 124 | `CGame::EndMyTurn()` | — (not on iOS: inlined or dead-stripped) |  |
-| `0x1d41a8` | 116 | `CGame::SetPlayerBlock()` | — (not on iOS: inlined or dead-stripped) |  |
-| `0x1d421c` | 132 | `CGame::GetPlayerBlock()` | — (not on iOS: inlined or dead-stripped) |  |
-| `0x1d42a0` | 152 | `CGame::SetGalaxyBlock()` | — (not on iOS: inlined or dead-stripped) |  |
-| `0x1d4338` | 308 | `CGame::CreateDistArray()` | — (not on iOS: inlined or dead-stripped) |  |
-| `0x1d446c` | 288 | `CGame::GetGalaxyBlock()` | — (not on iOS: inlined or dead-stripped) |  |
-| `0x1d458c` | 592 | `CGame::GetGameBlock()` | — (not on iOS: inlined or dead-stripped) |  |
+| `0x1d3af0` | 368 | `CGame::CGame()` | `0x100039658` | 316 |
+| — |  | (iOS only: a THoArray's destructor) | `0x100039794` | 16 |
+| — |  | (iOS only: a THoArray's destructor) | `0x1000397a4` | 16 |
+| — |  | (iOS only: the constructor's alias, calls `0x100039658`) | `0x1000397b4` | 16 |
+| `0x1d3c60` | 228 | `CGame::~CGame()` | `0x1000397c4` | 228 |
+| — |  | (iOS only: the destructor's alias, calls `0x1000397c4`) | `0x1000398a8` | 16 |
+| `0x1d3d44` | 20 | `CGame::~CGame()` (deleting) | `0x1000398b8` | 56 |
+| `0x1d3d58` | 48 | `CGame::GetNumHumanPlayers()` | `0x1000398f0` | 56 |
+| `0x1d3d88` | 152 | `CGame::GetNumHumansAliveAtEnd()` | `0x100039928` | 160 |
+| `0x1d3e20` | 84 | `CGame::GetNumHumansDeadAtEnd()` | `0x1000399c8` | 96 |
+| `0x1d3e74` | 588 | `CGame::StartGame()` | `0x100039a28` | 548 |
+| `0x1d40c0` | 108 | `CGame::BeginBuildingMode()` | `0x100039c4c` | 120 |
+| `0x1d412c` | 124 | `CGame::EndMyTurn()` | `0x100039cc4` | 144 |
+| `0x1d41a8` | 116 | `CGame::SetPlayerBlock()` | `0x100039d54` | 132 |
+| `0x1d421c` | 132 | `CGame::GetPlayerBlock()` | `0x100039dd8` | 132 |
+| `0x1d42a0` | 152 | `CGame::SetGalaxyBlock()` | `0x100039e5c` | 152 |
+| `0x1d4338` | 308 | `CGame::CreateDistArray()` | `0x100039ef4` | 212 |
+| `0x1d446c` | 288 | `CGame::GetGalaxyBlock()` | `0x100039fc8` | 292 |
+| `0x1d458c` | 592 | `CGame::GetGameBlock()` | — (not on iOS: never called on Android either) |  |
 | `0x1d47dc` | 104 | `CGame::AreAllies()` | `0x10003a0ec` | 92 |
 | `0x1d4844` | 120 | `CGame::AreBestBuddies()` | `0x10003a148` | 108 |
 | `0x1d48bc` | 28 | `CGame::CalcArrayDist()` | `0x10003a1b4` | 32 |
 | `0x1d48d8` | 216 | `CGame::SlowCalcDistance()` | `0x10003a1d4` | 228 |
-| — |  | (iOS only: no twin by order and size) | `0x10003a2b8` | 32 |
-| — |  | (iOS only: no twin by order and size) | `0x10003a2d8` | 20 |
-| `0x1d49b0` | 12 | `CGame::UpdateConnectionStates()` | `0x10003a2ec` | 16 |
-| — |  | (iOS only: no twin by order and size) | `0x10003a2fc` | 56 |
-| `0x1d49bc` | 72 | `rdanewGame()` | `0x10003a334` | 56 |
-| — |  | (iOS only: no twin by order and size) | `0x10003a36c` | 68 |
-| — |  | (iOS only: no twin by order and size) | `0x10003a3b0` | 168 |
-| `0x1d4a04` | 4 | `CGame::SetMyPlayerNumber()` | `0x10003a458` | 16 |
-| `0x1d4a08` | 20 | `THoArray<CPlayer*>::~THoArray()` | `0x10003a468` | 16 |
-| — |  | (iOS only: no twin by order and size) | `0x10003a478` | 56 |
-| `0x1d4a1c` | 20 | `THoArray<GalaxyStarRec>::~THoArray()` | `0x10003a4b0` | 20 |
-| — |  | (iOS only: no twin by order and size) | `0x10003a4c4` | 224 |
-| — |  | (iOS only: no twin by order and size) | `0x10003a5a4` | 36 |
-| — |  | (iOS only: no twin by order and size) | `0x10003a5c8` | 156 |
-| — |  | (iOS only: no twin by order and size) | `0x10003a664` | 140 |
-| — |  | (iOS only: no twin by order and size) | `0x10003a6f0` | 32 |
-| — |  | (iOS only: no twin by order and size) | `0x10003a710` | 140 |
-| — |  | (iOS only: no twin by order and size) | `0x10003a79c` | 84 |
-| — |  | (iOS only: no twin by order and size) | `0x10003a7f0` | 108 |
+| — |  | (iOS only: `CGame::GetNumPlayers`, vtable slot 2; Android's is `0x1a95ec`, outside these bands) | `0x10003a2b8` | 32 |
+| — |  | (iOS only: `CGame::GetMyPlayerNumber`, slot 14; Android's is `0x1a95f8`, outside these bands) | `0x10003a2d8` | 20 |
+| `0x1d49b0` | 12 | `CGame::UpdateConnectionStates()` | — (not on iOS: never called on Android either) |  |
+| `0x1d49bc` | 72 | `rdanewGame()` | — (not on iOS: never called on Android either) |  |
+| `0x1d4a04` | 4 | `CGame::SetMyPlayerNumber()` (slot 15, does nothing) | `0x10003a2ec` | 16 |
+| `0x1d4a08` | 20 | `THoArray<CPlayer*>::~THoArray()` (deleting) | `0x10003a2fc` | 56 |
+| `0x1d4a1c` | 20 | `THoArray<GalaxyStarRec>::~THoArray()` (deleting) | `0x10003a334` | 56 |
+| — |  | (iOS only: CGameArchive's constructor) | `0x10003a36c` | 68 |
+| — |  | (iOS only: CGameArchive's destructor) | `0x10003a3b0` | 168 |
+| — |  | (iOS only: CGameArchive's a THoArray's destructor) | `0x10003a458` | 16 |
+| — |  | (iOS only: CGameArchive's the destructor's alias) | `0x10003a468` | 16 |
+| — |  | (iOS only: CGameArchive's deleting destructor) | `0x10003a478` | 56 |
+| — |  | (iOS only: CGameArchive's `StorePlayerBlock`, slot 8) | `0x10003a4b0` | 20 |
+| — |  | (iOS only: CGameArchive's `StoreBlock`) | `0x10003a4c4` | 224 |
+| — |  | (iOS only: CGameArchive's `StoreGalaxyBlock`, slot 9) | `0x10003a5a4` | 36 |
+| — |  | (iOS only: CGameArchive's `StoreGameBlock`, slot 7) | `0x10003a5c8` | 156 |
+| — |  | (iOS only: CGameArchive's `StoreBattleRecord`, slot 11) | `0x10003a664` | 140 |
+| — |  | (iOS only: CGameArchive's `HasBattleRecord`, slot 10) | `0x10003a6f0` | 32 |
+| — |  | (iOS only: CGameArchive's `GetIndexForKey`) | `0x10003a710` | 140 |
+| — |  | (iOS only: CGameArchive's `GetBattleRecord`, slot 12) | `0x10003a79c` | 84 |
+| — |  | (iOS only: CGameArchive's `DeleteBlock` (frees a block, removes its entry; Android's `0x1a6fe4`)) | `0x10003a7f0` | 108 |
+| — |  | (iOS only: CGameArchive's `StreamToFile`, slot 13) | `0x10003a85c` | 456 |
+| — |  | (iOS only: CGameArchive's reading the archive from a stream) | `0x10003aa24` | 460 |
+| — |  | (iOS only: CGameArchive's a THoArray's deleting destructor) | `0x10003abf0` | 56 |
 
 **Reports**
 
