@@ -26,3 +26,8 @@ the other pages, and the planet name "Doobie" on p. 13 (the old text file says "
 - Translations (fr, de, es, tr): `docs/translations-notes/manuals/2.0-dos-printed/` (`*-0c`/`-0d`: exact reuse from the earlier manuals; `*-1`: written fresh).
   Built with `manualtr.py build 2.0-dos-printed <code>`. Not yet reviewed by Gemini or a native speaker.
 - Checked against the scans: 11 of 63 pages (front insert, pp. 1, 2, 3, 14, 43, 44, 51, 52). Every word matched, including the book's own "Reed" misprint (p. 3).
+
+## 13 Dec 2026: the tips, and the link to the older version
+
+- Every tip in `HOHELP_RULES.dos` (`js/help.js`) was compared sentence by sentence with `tools/manuals/src/2.0-dos-printed/content.txt`; 11 differed (metal, budget, tech, colonyBar, range, weapons, population, planetIncome, terraMine, evacuate, build) and were replaced by the book's sentences; `planet` was added. Citations are "Chapter, p. N" (N = the chapter's first page; the sections' own pages are not in the transcription).
+- The cover page links the older text-file version both as web pages (`../2.0-dos/`) and as its PDF (`../dos-2.0.pdf`).

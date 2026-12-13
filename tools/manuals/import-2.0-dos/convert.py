@@ -156,7 +156,7 @@ meta = {'title': 'Spaceward Ho! Manual (MS-DOS / Windows, 1992)',
  'front': ('!raw <p class="note">This is the printed manual that came with the MS-DOS and Windows editions of Spaceward Ho! 2.0 (New World Computing, 1992). '
            + CREDIT + ' The loose &ldquo;READ ME&rdquo; insert that came inside it is first below. Page numbers are the printed ones.</p>\n\n'
            '!raw <p class="note"><a href="../2.0-dos-printed.pdf" target="_blank" rel="noopener">The manual as the scanned pages (PDF)</a>. '
-           'The older text-file version, which is the Mac manual&rsquo;s words with DOS and Windows installation pages, is still <a href="../2.0-dos/index.html">here</a>.</p>'),
+           'The older text-file version, which is the Mac manual&rsquo;s words with DOS and Windows installation pages, is still here, <a href="../2.0-dos/index.html">as web pages</a> and <a href="../dos-2.0.pdf" target="_blank" rel="noopener">as a PDF</a>.</p>'),
  'contents': order}
 json.dump(meta, open(os.path.join(OUT, 'manual.json'), 'w'), indent=1)
 print(len(chapters), 'chapters,', len(set(figs_used)), 'figures')

@@ -1410,7 +1410,7 @@
  },
  {
   "id": 193,
-  "en": "{a1}The manual as the scanned pages (PDF){/a1}. The older text-file version, which is the Mac manual’s words with DOS and Windows installation pages, is still {a2}here{/a2}.",
+  "en": "{a1}The manual as the scanned pages (PDF){/a1}. The older text-file version, which is the Mac manual’s words with DOS and Windows installation pages, is still here, {a2}as web pages{/a2} and {a3}as a PDF{/a3}.",
   "pages": [
    "index.html"
   ]
