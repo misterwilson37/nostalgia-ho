@@ -239,6 +239,17 @@ range and message (`docs/android-findings.md`, "The turn, line by line"). Re-pai
 
 **Fleets, routes, ship costs, buying**
 
+Read line by line on 13 Dec 2026, every routine in this table, from Ghidra's C beside iOS's, with the constants and
+divisors Ghidra dropped read from both binaries: the same in every test, formula, constant and string
+(`docs/android-findings.md`, "Fleets, routes, costs and buying, line by line"). Re-paired the same day (the alignment by
+order and size had slipped in three places): iOS `0x1000354cc` is `GetFleetSpeed` (field +6; the turn divides by it),
+`0x100035580` is `GetFleetRange` (+4), `0x100035a30` is `GetCompactFleetName` and `0x100036238` is
+`GetMyNonSatFleetDisplayIndex`. The Android-only routines here are never called on Android (no `bl` to them and no
+pointer to them in the library, whose code is all ARM), so iOS's linker dropped them: `TransferShips`,
+`GetFleetAverageWeapons`, `GetFleetShortName` and the `MakeShortShipTypeDescription` it alone calls (its "1 (%d/%d)"
+string is not in the iOS binary), `GetMySatFleetDisplayIndex` and `GetMyFleetDisplayIndex`, `GetNextFleetAtStar`,
+`GetNumShipClassesInFleet`, `JoinFleets`.
+
 | Android | Size | Name | iOS 1.2.9 | Size |
 |---|---:|---|---|---:|
 | `0x201b48` | 352 | `NewFleet()` | `0x1000351ac` | 296 |
@@ -247,15 +258,15 @@ range and message (`docs/android-findings.md`, "The turn, line by line"). Re-pai
 | `0x201e04` | 444 | `TransferShips()` | — (not on iOS: inlined or dead-stripped) |  |
 | `0x201fc0` | 52 | `GetNumShipTypesInFleet()` | `0x100035418` | 88 |
 | `0x201ff4` | 84 | `RemoveFleet()` | `0x100035470` | 92 |
-| `0x202048` | 184 | `GetFleetSpeed()` | — (not on iOS: inlined or dead-stripped) |  |
-| `0x202100` | 184 | `GetFleetRange()` | `0x1000354cc` | 180 |
-| `0x2021b8` | 220 | `GetFleetAverageWeapons()` | `0x100035580` | 180 |
+| `0x202048` | 184 | `GetFleetSpeed()` | `0x1000354cc` | 180 |
+| `0x202100` | 184 | `GetFleetRange()` | `0x100035580` | 180 |
+| `0x2021b8` | 220 | `GetFleetAverageWeapons()` | — (not on iOS: never called on Android either) |  |
 | `0x202294` | 28 | `GetFleetDistTraveled()` | `0x100035634` | 32 |
 | `0x2022b0` | 784 | `GetFleetName()` | `0x100035654` | 628 |
 | `0x2025c0` | 460 | `MakeShipTypeDescription()` | `0x1000358c8` | 360 |
-| `0x20278c` | 492 | `GetFleetShortName()` | `0x100035a30` | 436 |
+| `0x20278c` | 492 | `GetFleetShortName()` | — (not on iOS: never called on Android either) |  |
 | `0x202978` | 128 | `MakeShortShipTypeDescription()` | — (not on iOS: inlined or dead-stripped) |  |
-| `0x2029f8` | 564 | `GetCompactFleetName()` | — (not on iOS: inlined or dead-stripped) |  |
+| `0x2029f8` | 564 | `GetCompactFleetName()` | `0x100035a30` | 436 |
 | `0x202c2c` | 264 | `MakeCompactShipTypeDescription()` | `0x100035be4` | 208 |
 | `0x202d34` | 388 | `GiveFleetPath()` | `0x100035cb4` | 268 |
 | `0x202eb8` | 8 | `GetNumSatFleetsAtStar()` | `0x100035dc0` | 20 |
@@ -265,8 +276,8 @@ range and message (`docs/android-findings.md`, "The turn, line by line"). Re-pai
 | `0x2030e0` | 8 | `GetSatFleetAtDisplayIndex()` | `0x100035f94` | 20 |
 | `0x2030e8` | 792 | `GetFleetAtDisplayIndex()` | `0x100035fa8` | 640 |
 | `0x203400` | 4 | `GetNonSatFleetAtDisplayIndex()` | `0x100036228` | 16 |
-| `0x203404` | 188 | `GetMyNonSatFleetDisplayIndex()` | — (not on iOS: inlined or dead-stripped) |  |
-| `0x2034c0` | 200 | `GetMySatFleetDisplayIndex()` | `0x100036238` | 196 |
+| `0x203404` | 188 | `GetMyNonSatFleetDisplayIndex()` | `0x100036238` | 196 |
+| `0x2034c0` | 200 | `GetMySatFleetDisplayIndex()` | — (not on iOS: reached only through `GetMyFleetDisplayIndex`, never called) |  |
 | `0x203588` | 96 | `GetMyFleetDisplayIndex()` | — (not on iOS: inlined or dead-stripped) |  |
 | `0x2035e8` | 348 | `GetNextFleetAtStar()` | — (not on iOS: inlined or dead-stripped) |  |
 | `0x203744` | 344 | `GetFleetType()` | `0x1000362fc` | 356 |

@@ -207,6 +207,21 @@ Checked and the same (CONFIRMED unless marked). The method is in
   One compiler difference, not a rule: Android divides through `__aeabi_idiv` without iOS's guards
   against zero (where iOS gives 0, Android would stop with a division by zero; whether any of these
   divisors can be 0 in play was not checked).
+- **Fleets, routes, costs and buying, line by line (CONFIRMED, 13 Dec 2026).** The 43 routines from
+  `NewFleet` (`0x201b48`) to `GetFleetPowerfulShipType` (`0x205644`) read beside iOS's. **No difference
+  in play.** New fleets (Tankers start with 10 fuel a ship), splitting, the ship counts by class, a
+  fleet's speed and range (the slowest and shortest of its types), its name (the type with the largest
+  count × field +0x1c, first wins a tie; " +%d" for the rest, and "%s (%d/%d) %s", "%s %s (%d/%d) %s",
+  "%d %s (%d/%d) %ss", "1 %s (%d/%d)", "%d %s (%d/%d)s" read from both binaries), the path given to a
+  fleet (each leg ⌈distance/speed⌉), the fleets at a star and their display order, the fleet type
+  (11 when empty; 9, 7, 8, 10 for the mixes), metal and power totals, `DeterminePath` (the hop cap
+  7·range within 42..120, ÷range, at most 7; the direct jump and its refuel flag; the candidate stars,
+  the 6-ly detour, the depth-first search with its "+2" pruning and tie rule; the straight route when
+  nothing beats three times the distance), `GiveTypeCoolName`, `CalcShipCosts` (every branch, and the
+  constants 2.381, 0.36, 1500, 500, 22500, 3000, 1000, 45000, ÷20, ÷40, ÷50, ÷300, ÷250 and the
+  1,000,000 cap, read from both binaries), `CalcShipPower` and `BuildAShip` (both bump the star's build
+  counter even when the ship can't be paid for). Nine Android-only routines here are never called on
+  Android; three pairs were re-matched (`docs/coverage-android.md`).
 - **The tables**, byte for byte: the 5,000 random numbers (iOS `0x1000d0fbc`, Android
   `0x2d2b5c`), the hit table (`0x1000d0f04`, `0x2d2aa4`), the 25 ranks (`0x1000cf1f4`,
   `0x2d7c60`), the demo caps (`0x2d1e50`), the difficulty rating's 0.9, 0.95, 0.97 (in
@@ -298,8 +313,9 @@ system's Back/Home/Recents bar on devices without keys.
   and `CalcShipPileDimensions`, which write the reports and lay out the battle window.
   **Done 13 Dec 2026** also for the computer players, all 51 routines ("Computer players, line by line").
   **Done 13 Dec 2026** also for the set-up (`CreateGalaxy` and its helpers, "The set-up, line by line")
-  and the turn (`PerformEndTurn`, the turn and its helpers, "The turn, line by line").
-  Not yet read line by line: the fleet routines, CGame, the reports, CPlayer,
+  and the turn (`PerformEndTurn`, the turn and its helpers, "The turn, line by line"), and the
+  fleet routines ("Fleets, routes, costs and buying, line by line").
+  Not yet read line by line: CGame, the reports, CPlayer,
   CServerGame, CMiscUtils and CPrefs (`docs/coverage-android.md`).
 
 - **Many Scouts or Tankers**: the same as iOS (`updateCosts` `0x2b2bb8`, `showScoutWarning`
