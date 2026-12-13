@@ -150,8 +150,10 @@ root.HOMANUALS = {
   mac405: { en: ['assets/manuals/4.0.5/index.html', 'Spaceward Ho! 4.0.5 help (Windows; the same version as Mac 4.0.5)'], fr: ['assets/manuals/4.0.5-fr/index.html', 'Spaceward Ho! 4.0.5 help (Windows; the same version as Mac 4.0.5)'], de: ['assets/manuals/4.0.5-de/index.html', 'Spaceward Ho! 4.0.5 help (Windows; the same version as Mac 4.0.5)'], es: ['assets/manuals/4.0.5-es/index.html', 'Spaceward Ho! 4.0.5 help (Windows; the same version as Mac 4.0.5)'], tr: ['assets/manuals/4.0.5-tr/index.html', 'Spaceward Ho! 4.0.5 help (Windows; the same version as Mac 4.0.5)'] },
 };
 root.HOMANUALS.android = root.HOMANUALS.ios;
+root.HOMANUALS.amiga = root.HOMANUALS.dos; // (no Amiga manual in the archive: the DOS 2.0 one, the same version)
 // the Mac editions' hover help: the same version's other edition's texts. Mac 2.0.1's are the DOS 2.0
 // manual's (its tips were written from that one), so its tips name that manual (manual: the HOMANUALS id)
 root.HOHELP_RULES.mac20 = root.HOHELP_RULES.mac20 || Object.defineProperty(Object.assign({}, root.HOHELP_RULES.dos), 'manual', { value: 'dos' });
+root.HOHELP_RULES.amiga = root.HOHELP_RULES.amiga || Object.defineProperty(Object.assign({}, root.HOHELP_RULES.dos), 'manual', { value: 'dos' });
 root.HOHELP_RULES.mac405 = root.HOHELP_RULES.mac405 || root.HOHELP_RULES['405'];
 })(this);

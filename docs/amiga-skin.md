@@ -22,9 +22,10 @@ The display audit is finished (`node tools/display-audit.js amiga20`: 861 functi
    and `real-play` no longer warns.
 3. **Open question:** whether the October German 2.0 captures' 16-row title bar is 2.0's own layout (the skin shows 2.1's 15).
 4. **The rules (13 Dec 2026, `docs/coverage-amiga20.md`):** every routine inventoried; five differences from the DOS 2.0 ruleset
-   the skin plays (the budget bars trade with Technology alone, growth's third case, the computers' attack rating in 32 bits,
-   Organize Ships counts at most 7 fleets, the star names), none built. Open: Jake's decision on an Amiga ruleset; 73 rule routines
-   compared but not read line by line.
+   (the budget bars trade with Savings alone, growth's third case, the computers' attack rating in 32 bits, Organize Ships counts
+   at most 7 fleets, the star names). **Built 13 Dec 2026** at Jake's ask: the `amiga` ruleset (`js/rules-amiga.js`), which
+   the skin now plays by default, with its patch 2.0.1 (`docs/fixes.md`, "Amiga 2.0"); it also plays the Amiga's hyperspace
+   scrap report. Open: 73 rule routines compared but not read line by line; the meteor report; who writes the names file.
 
 
 The project's rule is that answers come from the version's own code, so the skin follows the
@@ -380,8 +381,9 @@ Rules stay with the ruleset; these are what the Amiga's code does differently fr
   the name is empty there too (the high byte of slot 17's home star, +0x30). But the Amiga
   reads the header big-endian, so the owner it tests (+0x1c) is slot 7's home star itself:
   the metal is shown when that number is the scrapping player's (a Random galaxy: player 7),
-  where DOS shows it only for player 0 when slot 8's home is star 0. The ruleset keeps
-  DOS's (`js/rules-dos.js` `limbo20`).
+  where DOS shows it only for player 0 when slot 8's home is star 0. The `amiga` ruleset
+  (13 Dec 2026) plays the Amiga's (`js/rules-dos.js` `limboAmiga20`); the patch's `scrapLimbo`
+  reports it "at hyperspace" with no metal.
 
 **Settled: "Typ verschrotten".** It marks the type for the end of the turn and can be taken
 back before then (`FUN_00122412`: the toggle gadget's state into design +0x26), and the
@@ -415,7 +417,8 @@ verschrottet."), its metal shown only when the fleet was at your own star (`seq`
 star's owner @11ab5a-11ab6e, as DOS @1040:117b-119b). The same rules as the ruleset's.
 
 The scrap value, queue clicks and the comparison's figures read here are DOS 2.0's. ~~The bars and organizing ships the same~~
-**Corrected 13 Dec 2026:** the bars trade with Technology alone and Organize Ships counts at most 7 fleets; these and the turn's
+**Corrected 13 Dec 2026:** the bars trade with Savings alone (Savings' own with Technology; first written
+"Technology" that day, wrongly: star −2, the slot `FUN_00112488` keeps for the trade, is Savings) and Organize Ships counts at most 7 fleets; these and the turn's
 rules, routine by routine, are in `docs/coverage-amiga20.md`.
 
 ## Text

@@ -634,7 +634,7 @@ function say(G, text) { return sumText(G, tempText(G, text, reportTemps(G, say0(
 // - every other version rounds (iOS's French, the remake's).
 const c12Tenths = (f) => Math.trunc((Math.round(f * 10) - 324) * 5 / 9);
 const c12Text = (f, comma) => { const t = c12Tenths(f); return Math.trunc(t / 10) + (comma ? ',' : '.') + Math.abs(t % 10); };
-const isTwo = (rs) => !!rs && (rs.id === 'dos' || rs.id === 'mac20');
+const isTwo = (rs) => !!rs && (rs.id === 'dos' || rs.id === 'mac20' || rs.id === 'amiga');
 const isThree = (rs) => !!rs && (rs.id === '301' || rs.id === '405' || rs.id === 'mac405');
 // which of those formulas the version and language of G use
 function cFormula(G) {
@@ -1549,7 +1549,9 @@ function newGame(opts) {
   // ('put'); none kept, the list is the version's own as before
   const NS = rs.nameAStar, kept = NS && Array.isArray(opts.starNamesKept) ? opts.starNamesKept.filter(n => typeof n === 'string' && n) : [];
   const base = ownRules(G).starNames || DATA.starNames; // the version's own list (in the game's language below)
-  let names = shuffle(G, base.slice().concat(NS && NS.use === 'pool' ? kept.filter(n => !base.includes(n)) : []));
+  const pool = NS && NS.use === 'pool' ? kept.filter(n => !base.includes(n)) : [];
+  // rs.pickStarNames(G, base, pool, n): a version that draws its names its own way gives the n stars' names itself (the Amiga's)
+  let names = rs.pickStarNames ? rs.pickStarNames(G, base, pool, pts.length) : shuffle(G, base.slice().concat(pool));
   // 'put' as the versions' own galaxy set-ups do (4.0.5 FUN_00442374 and Mac
   // GiveStarsValues @81a0a, Palm FUN_00025f4a, 5.0.5 FUN_1006f280, iOS
   // 0x10002a38c): the names put in take the first places of the list, the
@@ -2252,7 +2254,7 @@ if (typeof module !== 'undefined') {
   require('./rules-palm.js'); require('./ai-palm.js');
   require('./rules-ios.js');
   require('./rules-android.js');
-  require('./rules-mac20.js'); require('./rules-mac405.js');
+  require('./rules-mac20.js'); require('./rules-mac405.js'); require('./rules-amiga.js');
   require('./rules-gemini.js'); require('./ai-gemini.js');
   require('./languages.js'); // the versions' other languages (rs.languages)
   require('./hoedown.js'); // Full Hoedown (rs.hoedown)

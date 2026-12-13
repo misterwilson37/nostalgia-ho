@@ -254,7 +254,7 @@ function designCost(G, d) {
     money = trunc(mm * B); protoTotal = trunc(2 * mm * mm * B);
     metal = trunc(B / (3 * mm)); hp = trunc(B / 3);
   }
-  return { money, metal, proto: Math.max(0, protoTotal - money), protoTotal, hp: Math.max(1, hp), att: attack(hp, W, E.fixed(G, 'attack16')) };
+  return { money, metal, proto: Math.max(0, protoTotal - money), protoTotal, hp: Math.max(1, hp), att: attack(hp, W, E.fixed(G, 'attack16') || !!E.rules(G).attack32) };
 }
 // CONFIRMED (FUN_10f0_05e9 @10f0:079d-0851): the attack rating the computer
 // players use (design field +0x18) is the larger of (hp / 50) x W^2 and
@@ -1318,7 +1318,7 @@ function battle20(G, sid) {
 // into the rest of the header, or past its end, where 2.0 itself would stop
 // with a General Protection Fault; the remake then prints no name.
 // (Mac 2.0.1, js/rules-mac20.js, keeps the same list: AddNewMessage @130fba)
-const log20On = (G) => E.rules(G).id === 'dos' || E.rules(G).id === 'mac20'; // 1.2 prints a blank report instead (rules-12.js)
+const log20On = (G) => E.rules(G).id === 'dos' || E.rules(G).id === 'mac20' || E.rules(G).id === 'amiga'; // 1.2 prints a blank report instead (rules-12.js)
 function log20(p) { return p.log20 || (p.log20 = { n: 0, w: [0, 0, 0, 0, 0, 0, 0, 0, 0, 0], t: null, i: 0, defer: [], pend: [] }); }
 // a report goes into the list; spare: its first spare word, or null for none.
 // Returns the word the record held before (what a report with none shows).
@@ -1478,6 +1478,13 @@ const macChar = (c) => c === 0 ? '' : c < 32 || c === 127 ? '□' : c < 127 ? St
 function limboMac20(G, p) {
   return { name: macChar(homeSlot20(G, 17) & 0xff), own: homeSlot20(G, 7) === p.id };
 }
+// The Amiga (js/rules-amiga.js; FUN_0011aa10 @11ab40-11ab82, report case
+// 0x10 in FUN_0010dc66: star x 0x22 + galaxy + 0x52, a C string): the Mac's
+// big-endian header, but the name read from +0x30, the high byte of slot 17's
+// home star, so always empty; the owner slot 7's home star (+0x1c)
+function limboAmiga20(G, p) {
+  return { name: '', own: homeSlot20(G, 7) === p.id };
+}
 function flushScraps20(G, p) {
   if (!p.human || !log20On(G)) return;
   const L = log20(p), fs = L.pend.filter(x => x.f != null).sort((a, b) => b.f - a.f), ds = L.pend.filter(x => x.d != null).sort((a, b) => a.d - b.d);
@@ -1580,7 +1587,13 @@ function income20(G, p) {
     let u = popU(s), add;
     if (u >= mx) add = trunc(mx / 1000) + RI(G, 0, trunc(mx / 10000));
     else if (before <= -7500) add = Math.min(trunc(mx / 1000), 2 * u) + RI(G, 0, 5);
-    else {
+    else if (E.rules(G).growthOnce) {
+      // rs.growthOnce (the Amiga, ComputeIncomeAndPopulation @11bef0-11bf2e): RND(0, max / 100), then RND(0, 5), and the
+      // smaller sum, without drawing again (js/rules-amiga.js)
+      const r2 = RI(G, 0, trunc(mx / 100)), r1 = RI(G, 0, 5);
+      add = Math.min(trunc(mx / 20) + r2, 2 * u + r1);
+      if (u + add >= mx) msg(G, p.id, `${s.name}’s population growth rate has slowed.`, { icon: 'm9030', star: s.id, quiet: true });
+    } else {
       const r1 = RI(G, 0, 5), r2 = RI(G, 0, trunc(mx / 100)), base = trunc(mx / 20);
       add = base + r2 < 2 * u + r1 ? base + RI(G, 0, trunc(mx / 100)) : 2 * u + RI(G, 0, 5);
       if (u + add >= mx) msg(G, p.id, `${s.name}’s population growth rate has slowed.`, { icon: 'm9030', star: s.id, quiet: true });
@@ -1650,7 +1663,7 @@ function settle20(G, p, s, f) {
   (p.colOrder || (p.colOrder = [])).unshift(s.id);
   p.budget.col[s.id] = 0;
   if (hab(p, s).gR > 256) { s.cls20 = 2; setBars20(s, 0, 1000, 0); } else { s.cls20 = 1; setBars20(s, 900, 100, 0); }
-  if (p.savings > 20000) giveShare20(G, p, s.id, trunc(15000000 / p.savings));
+  if (p.savings > 20000) (E.rules(G).giveShare || giveShare20)(G, p, s.id, trunc(15000000 / p.savings));
   if (own) msg(G, p.id, own(G, p, f, s), { icon: 'm9031', sound: 7018, star: s.id });
 }
 // CONFIRMED (FUN_1010_218e @1010:218e-2264): the least share a losing
@@ -1754,6 +1767,35 @@ function dragShare20(G, p, key, pm) {
   const d = pm - keyPm(p, k);
   if (d !== 0) redistribute20(G, p, k, d, () => 0, () => 1000);
 }
+// The Amiga's bars (js/rules-amiga.js; CONFIRMED, 13 Dec 2026, in the
+// German Amiga 2.0: FUN_001124d2, which GiveBarPercent @112412 and the drag
+// FUN_0011233a call; FUN_00112488 finds the slots whose star is -2, Savings,
+// and -1, Technology, as CreatePlayer @110780 sets them up): a bar's share
+// moves by delta per mille and Savings alone makes up the difference. More
+// for a bar: as much as Savings has, at most, comes out of Savings; less:
+// Savings gets it back. Savings' own bar trades with Technology the same way.
+// No least or most share is looked at (GiveBarPercent works out the losing
+// colonies' least shares, @112448-11246e, and FUN_001124d2 never reads them).
+function tradeAmiga(p, k, delta) {
+  const other = k === 'sav' ? 'tech' : 'sav';
+  if (delta > 0) delta = Math.min(delta, keyPm(p, other));
+  setKeyPm(p, k, keyPm(p, k) + delta);
+  setKeyPm(p, other, keyPm(p, other) - delta);
+}
+// GiveBarPercent @112412: outside 0..1,000 the share asked for is 0 (as Windows')
+function giveShareAmiga(G, p, sid, pm) {
+  if (pm < 0 || pm > 1000) pm = 0;
+  const d = pm - keyPm(p, sid);
+  if (d !== 0) tradeAmiga(p, sid, d);
+}
+// the drag FUN_0011233a: the share under the pointer (0 to 1,000, the linear or
+// log scale), less the bar's, at each step; with one bar making up the
+// difference, where the drag ends decides it, as rs.dragShare is called
+function dragShareAmiga(G, p, key, pm) {
+  const k = key === 'savings' ? 'sav' : key === 'tech' ? 'tech' : +key;
+  const d = clamp(pm, 0, 1000) - keyPm(p, k);
+  if (d !== 0) tradeAmiga(p, k, d);
+}
 // CONFIRMED (FUN_1040_38c0 @1040:38c0-3a2a; 1.2's DecolonizeStar @a3fd4):
 // a colony given up: the player's fleets of Colony Ships at the star are
 // loaded with colonists, the colony's share goes to the Savings slot, the
@@ -1815,7 +1857,7 @@ function organized20(G, f, merged, nf, orders) {
   }
   if (merged && !(orders && orders.fuel)) before.push(usedOf(merged.fuel));
   // the patch (fix 'orgFuelCount'): the average over every fleet, not at most 11
-  const avg = before.length ? trunc(before.reduce((a, x) => a + x, 0) / (E.fixed(G, 'orgFuelCount') ? before.length : Math.min(before.length, 11))) : 0;
+  const avg = before.length ? trunc(before.reduce((a, x) => a + x, 0) / (E.fixed(G, 'orgFuelCount') ? before.length : Math.min(before.length, (E.rules(G).orgPiles || 12) - 1))) : 0;
   for (const x of same) { x.fuel = R - avg; x.dest = null; x.path = null; x.routeTo = null; }
   const d = getDesign(G, f.owner, +did);
   if (d && d.type === 'colony') {
@@ -2115,7 +2157,7 @@ E.registerRules('dos', Object.assign({}, O, {
   // the New Game window's Version and Edition menus (engine.js editions):
   // the Windows 3.1 program, WINHO.EXE, is a 2.0.1 build (its credits,
   // string 672), and the DOS game a port of it
-  family: '2.0', edition: { version: '2.0.1', name: 'DOS and Windows 3.1', platform: 'DOS and Windows 3.1', year: 1993 }, skins: ['dos', 'amiga'],
+  family: '2.0', edition: { version: '2.0.1', name: 'DOS and Windows 3.1', platform: 'DOS and Windows 3.1', year: 1993 }, skins: ['dos'],
   // CONFIRMED: 2.0 has no command to give up a colony. FUN_1040_38c0, which
   // gives one up, is called only by the turn: a colony its share can't keep
   // (FUN_1040_0925 @1040:0ab5) and one lost or emptied (FUN_1040_27ee
@@ -2123,6 +2165,7 @@ E.registerRules('dos', Object.assign({}, O, {
   // So there is no Evacuate button, even with modern conveniences on (a rule).
   evacuateCommand: false,
   dragShare: dragShare20,                 // the budget window's drag (FUN_1010_1303, 155c, 179a)
+  amigaBars: { give: giveShareAmiga, drag: dragShareAmiga }, // the Amiga's (js/rules-amiga.js)
   // the Galaxy menu's Fix Spending (above): its lines, and whether the need is rounded to single precision (the Mac's SANE)
   fixSpending: { lines: FIX_LINES20, single: false, next: fixSpending20 },
   scrapped: scrapped20,                   // the report list (log20): 2.0 reports scrapping next turn
@@ -2132,6 +2175,7 @@ E.registerRules('dos', Object.assign({}, O, {
   scrapSound: false,                      // no sound when marking
   queueMarked: true,                      // a marked type can still be queued (it leaves the queue with the type)
   limbo: limbo20,                         // report 1016's "star -1" for a fleet in hyperspace (above)
+  limboAmiga: limboAmiga20,               // the Amiga's read (rules-amiga: limbo)
   limboMac: limboMac20,                   // the same read by Mac 2.0.1 and 1.2 (rules-mac20, rules-12: limbo)
   scrapTypeOwnMetal: true,                // report 1017 counts only the metal that came back to you
   // CONFIRMED (HO.PRS, report 1017: "Your `%Fs' ship type has been scrapped. %d of this type scrapped for %Fs metal."): 2.0's

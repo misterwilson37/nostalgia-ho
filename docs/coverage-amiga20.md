@@ -48,16 +48,18 @@ about the rules.
 
 ## What the Amiga does differently (13 Dec 2026)
 
-The Amiga plays the DOS 2.0 ruleset in the remake. These are where its code differs from Windows 2.0's, and so from that
-ruleset. None is built yet.
+These are where its code differs from Windows 2.0's, and so from the DOS 2.0 ruleset. **All five are built (13 Dec 2026)** in the
+`amiga` ruleset (`js/rules-amiga.js`), which the Amiga skin plays, with its patch 2.0.1 (`docs/fixes.md`, "Amiga 2.0").
 
 1. **The budget bars.** Dragging a bar (`FUN_0011233a`) or setting it (`GiveBarPercent` `112412`) goes through `FUN_001124d2`,
    which finds the Savings and Technology slots (`FUN_00112488`: slot star −2 is Savings, −1 Technology, as Windows'
-   `CreatePlayer` makes them) and trades the change with Technology alone, clamped to Technology's share; dragging Technology
-   trades with Savings. Windows (`DetermineNewLevels`, which the remake plays) spreads the change over every other bar in
+   `CreatePlayer` makes them) and trades the change with Savings alone, a rise clamped to Savings' share; dragging Savings
+   trades with Technology. (First written "Technology alone" on 13 Dec 2026, wrongly; `FUN_00112488` keeps star −2's slot,
+   Savings, for the trade.) Built as `js/rules-dos.js` `tradeAmiga`; the losing colonies' least shares that `FUN_001124d2`
+   clears are never read. Windows (`DetermineNewLevels`, which the remake plays) spreads the change over every other bar in
    proportion.
 2. **Population growth, the third case** (`ComputeIncomeAndPopulation` @11bef0-11bf2e). The Amiga adds
-   min(max/20 + RND(0, max/100), 2 × people + RND(0, 5)) from the same two draws. Windows' min macro draws the chosen side again,
+   min(max/20 + RND(0, max/100), 2 × people + RND(0, 5)) from the same two draws, RND(0, max/100) first (`rs.growthOnce`). Windows' min macro draws the chosen side again,
    so it takes three draws and adds the third (`js/rules-dos.js`, the growth, after `CONFIRMED (1040:2ad0-2f96)`). The other cases are the same: the
    largest population max(10, 500,000 − 12 × ((12,000 × (ratio − 100) + Δt²) / 100)), the income at or below −7,500, people at
    or above the largest.
@@ -70,16 +72,21 @@ ruleset. None is built yet.
    pile goes; each extra pile is a new fleet), but the average counts up to piles − 1 fleets: 7, where Windows' twelve piles give
    11 (the remake's `organized20`, fix `orgFuelCount`).
 5. **Star names.** `GiveStarsValues` names stars from the Amiga's own list (strings from 119, then the names file) with one draw
-   and then the next unused name; Windows draws again until it finds an unused one. The stars' figures are Windows'. The remake's
-   Amiga games use the DOS names.
+   and then the next unused name; Windows draws again until it finds an unused one. The stars' figures are Windows'. Built with
+   the Amiga's names, in the game's language (the English 2.1's in English, the German 2.0's in German; 8 differ), each cut to
+   seven letters as the program cuts them. One slip found while building it: a draw of 215 is read as string 334 ("Create new
+   galaxy", cut to "Create "), and the names file's first name is never drawn; the patch's `starNameFile` (`docs/fixes.md`).
+   Not found: what writes the names file (`SNM`); the remake fills it from the kept star names, as the DOS ruleset does.
+6. **A fleet scrapped in hyperspace** (the report's name and metal, read big-endian: `docs/amiga-skin.md`, "Rules differences
+   found"). Built as `js/rules-dos.js` `limboAmiga20`.
 
 The same as Windows, bugs included: the computers' colony bars overflow past $2,147,483 a part (`ResolveSpending` @115c22-115cf4,
 the patch's `colonyBars32`); a fleet scrapped in hyperspace (`ScrapFleetsAndTypes`, the same record layout, its report text the
 Amiga's own: `docs/amiga-skin.md`, "Rules differences found"); `DoGameEndStuff` (dying becomes `year − 10`). Not checked: whether the
 Amiga's meteor report keeps a stale name as Windows' does (the patch's `meteorReport`).
 
-Open: the 73 rule routines compared but not read line by line; the five where `GetPlayerStarNum` is inlined; the meteor report;
-the 154 other routines. Whether the five differences above become an Amiga ruleset is Jake's call (`docs/STATUS.md`).
+Open: the 73 rule routines compared but not read line by line; the five where `GetPlayerStarNum` is inlined; the meteor report
+(the ruleset keeps Windows' stale name); the 154 other routines.
 
 ## The routines
 

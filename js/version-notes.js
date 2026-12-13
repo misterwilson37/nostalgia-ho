@@ -353,6 +353,46 @@ root.HOVERSIONS = {
       'The turn itself is 1.2’s, routine by routine.',
     ],
   },
+  amiga: {
+    intro: 'The Amiga edition of 2.0 (New World Computing and SOFTGOLD; German, built in June 1994; the English 2.1 of 1995 has the same engine): the DOS and Windows 3.1 edition’s rules, routine for routine, with a few differences in its code. Its rule routines have been compared with the Windows program’s.',
+    released: [
+      'Sure: the Amiga’s 2.0 was built on 7 June 1994 and exists in German only (the date is in the program’s version string).',
+      'Sure: the Amiga’s 2.1 came later; its English edition is the author’s own build 2.1ge1.05 of 6 June 1995.',
+    ],
+    previous: '1.2',
+    quirks: [
+      { text: 'Organize Ships gives every fleet of the design at the star the average fuel used, but counts at most 7 fleets (the window has eight piles), so with 8 or more fleets the average comes out too high.', fix: 'orgFuelCount' },
+      'Organize Ships clears the orders of every fleet of that design at the star, even one you left alone.',
+      'A new fleet made in Organize Ships is loaded with colonists, so splitting an empty colony fleet away from your colonies refills part of it.',
+      'Moving a budget bar takes the difference from Savings alone, or, for the Savings bar, from Technology; a losing colony’s least share is not kept.',
+      'Players who are out still play their turn: their money still earns interest and their research goes on.',
+      { text: 'A slip in how the computers scrap old fighters has no effect on play.', fix: 'scrapRange' },
+      { text: 'A colony wiped out by a meteor shower is reported as “… destroyed your colony”, naming whoever a report ten messages earlier happened to leave behind. (The remake plays this as the DOS and Windows 3.1 edition does: the Amiga’s own report code has not been read.)', fix: 'meteorReport' },
+      { text: 'A fleet marked for scrapping while in hyperspace is reported “at” an empty name, read from before the start of the star list, with its metal shown as 0 unless the 8th home slot’s star number happens to be yours.', fix: 'scrapLimbo' },
+      { text: 'The computers’ colony bars go wrong when one gives a colony more than $2,147,483 for one part (the sum overflows).', fix: 'colonyBars32' },
+      { text: 'When names kept from earlier games join the star names, one draw gives a star the first seven letters of the program’s next text, “Create ” (“Neue Ga” in German), and the first kept name is never drawn.', fix: 'starNameFile' },
+      'There is no command to give up a colony, so there is no Evacuate button: a colony goes only when it is left unfunded until its people are gone (the “Let ’em die” warning).',
+    ],
+    differs: [
+      POINTS_ALL,
+      RANDOM,
+      'When every human is out, the game ends (with no winner if nobody is left). 2.0 went on as long as the computers played.',
+      HOTSEAT + ' (2.0 could also play across machines.)',
+      REMAKE_LANG('French (“traduction du remake”), the French Mac 1.2’s own text, whose reports are 2.0’s line for line, with the remake’s words for the few lines 1.2 hasn’t got'),
+      SPANISH(),
+    ],
+    missing: [
+    ],
+    deltaTao: DT_2,
+    changes: [
+      'The same game as the DOS and Windows 3.1 edition, except: a budget bar trades with Savings alone, growth draws once, the computers’ attack rating is worked out in 32 bits, Organize Ships has eight piles, and the star names are the Amiga’s own 215, seven letters at most.',
+      'A Create Galaxy window: five sizes, five shapes, Dense or Sparse, 0 to 19 computers and their IQ (Dumb, Average or Smart). Each human picks a skill, Novice to Expert. (1.2 made every galaxy a small dense circle with one average computer.)',
+      'Women: women’s faces and names, and each computer is a woman half the time.',
+      'The Send Message window: ten messages a turn.',
+      'Organize Fleets gives the fleets the average fuel used instead of the least, and clears their orders.',
+      'The turn itself is 1.2’s, routine by routine.',
+    ],
+  },
   mac405: {
     intro: 'The Mac edition of 4.0.5, a fat application for 68k and PowerPC Macs, which plays across platforms with the Windows 95 edition: the same program compiled for the Mac, routine for routine, with a few differences in its code. Every rule routine has been read with its own names.',
     released: [

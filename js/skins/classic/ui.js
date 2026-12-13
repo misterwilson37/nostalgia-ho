@@ -369,7 +369,7 @@ function shipPic(d, owner) {
   // 3.0.1 on dropped: with those rules, a later skin shows the originals
   // (tools/skins/fill_art.py SPECIALS: the skin's own stand-in, else this
   // skin's, 120x40). The 1.2 and 2.0 skins draw their own (their shipPic).
-  const sp = ['12', 'dos', 'mac20'].includes(G && G.rules) && d.type !== 'colony' &&
+  const sp = ['12', 'dos', 'mac20', 'amiga'].includes(G && G.rules) && d.type !== 'colony' &&
     (d.W === 12 && d.S === 12 && d.R > 8 && d.R < 12 ? 'special20a' : d.W === 15 && d.S === 15 && d.R > 11 && d.R < 15 ? 'special20b' : null);
   const spPic = (pre) => { const k = ['mac2', 'mac2c'].map(v => pre + 'fill/' + v + '-' + sp).find(n => IMG[n] && IMG[n].width); return k && IMG[k]; };
   const spIm = sp && spPic(T.prefix || '');
@@ -4806,7 +4806,7 @@ const AP_STYLES = [
   { id: 'remake', name: 'The remake’s own', modes: [['computer', 'Have the computer play for me'], ['end', 'Just end my turns']], stop: 'three', turns: true, config: true, oneTurn: true },
 ];
 // the style a game's ruleset had (its own version's), else the remake's
-const AP_OF = { original: '505', palm: '505', ios: 'ios', android: 'ios', '405': '405', mac405: '405', '301': '301', dos: '20', mac20: '20' };
+const AP_OF = { original: '505', palm: '505', ios: 'ios', android: 'ios', '405': '405', mac405: '405', '301': '301', dos: '20', mac20: '20', amiga: '20' };
 function openAutoPlayPicker(styleId) {
   if (!G || G.over) return;
   const own = AP_OF[G.rules] || 'remake';
@@ -5695,7 +5695,8 @@ function openAbout() {
 const ED_FALLBACK = {
   '12': { family: '1.2', name: 'Mac (French)', skins: ['mac12'] },
   mac20: { family: '2.0', name: 'Mac', skins: ['mac2c', 'mac2'] },
-  dos: { family: '2.0', name: 'DOS and Windows 3.1', skins: ['dos', 'amiga'] },
+  dos: { family: '2.0', name: 'DOS and Windows 3.1', skins: ['dos'] },
+  amiga: { family: '2.0', name: 'Amiga', skins: ['amiga'] },
   '301': { family: '3.0', name: 'Mac', skins: ['mac3c', 'mac3'] },
   mac405: { family: '4.0', name: 'Mac', skins: ['mac4c', 'mac4'] },
   '405': { family: '4.0', name: 'Windows 95', skins: ['w95'] },
@@ -6249,7 +6250,7 @@ function withUnlocked(t, next) {
 // what the version's own manual says about passwords (the first version whose
 // manual says anything; 4.0.5's and 5.0.5's say nothing): { quote, manual, chapter }
 function pwManual() {
-  const two = ['dos', '12', 'mac20'].includes(rulesId());
+  const two = ['dos', '12', 'mac20', 'amiga'].includes(rulesId());
   return two ? { manual: 'Spaceward Ho! 2.0 manual (DOS)', quote: '(On the first turn, you may have to close the game, and then open it again, but type in the second player\'s name into the password dialog.)' }
     : { manual: 'Spaceward Ho! 3.0 manual (Mac 3.0.1)', quote: 'Log on, do your turn, and instead of ending the turn normally, choose “End Turn and Switch Players” from the “File” menu. This will close your game, reopen it for the other player, and let him enter his name and password.' };
 }

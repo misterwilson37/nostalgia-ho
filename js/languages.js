@@ -236,12 +236,14 @@ function withDeFix(out, rs) {
   Object.defineProperty(out, 'fix', { enumerable: true, configurable: true, get: () => fx || (fx = Object.assign({}, base, deFix20(out, rs))) });
   return out;
 }
-const DOS = E.RULESETS.dos, MAC20 = E.RULESETS.mac20;
-for (const rs of [DOS, MAC20]) {
+const DOS = E.RULESETS.dos, MAC20 = E.RULESETS.mac20, AMIGA = E.RULESETS.amiga;
+for (const rs of [DOS, MAC20, AMIGA]) {
   if (!rs) continue;
   rs.languages = ['en', 'de'];
   rs.lang = Object.assign({}, rs.lang, { de: withDeFix(german(rs, DOS), rs) });
 }
+// the Amiga's star names: its own English (2.1) and German (2.0) lists, the same places (js/rules-amiga.js)
+if (AMIGA && AMIGA.starNamesDe) AMIGA.lang.de.starNames = AMIGA.starNamesDe;
 
 // =====================================================================
 // French: Mac 1.2F's own, and the remake's for DOS 2.0 and Mac 2.0.1
@@ -496,7 +498,7 @@ function french20Own(rs, own) {
     youLost: !R12 ? rs.youLost : rs === DOS ? Object.assign({}, R12.youLost, R12.youLost.bw, { bw: null }) : R12.youLost,
   };
 }
-for (const rs of [DOS, MAC20]) {
+for (const rs of [DOS, MAC20, AMIGA]) {
   if (!rs || !R12) continue;
   rs.languages = rs.languages.concat(['fr']);
   rs.lang = Object.assign({}, rs.lang, { fr: french20(rs, DOS) });

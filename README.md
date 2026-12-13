@@ -124,7 +124,8 @@ what differs (the Mac 2.0.1 on the DOS and Windows 2.0, the Mac 4.0.5 on the Win
 | 1.0 | Mac (reconstructed from its manuals) | 1.0 | 1990 | `10` | mac10 |
 | 1.2 | Mac (French) | 1.2 | 1992 | `12` | mac12 |
 | 2.0 | Mac | 2.0.1 | 1992 | `mac20` | mac2c, mac2 |
-| 2.0 | DOS and Windows 3.1 | 2.0.1 | 1993 | `dos` | dos, amiga |
+| 2.0 | DOS and Windows 3.1 | 2.0.1 | 1993 | `dos` | dos |
+| 2.0 | Amiga | 2.0 | 1994 | `amiga` | amiga |
 | 3.0 | Mac | 3.0.1 | 1993 | `301` | mac3c, mac3 |
 | 4.0 | Mac | 4.0.5 | 1997 | `mac405` | mac4c, mac4 |
 | 4.0 | Windows 95 | 4.0.5 | 1996 | `405` | w95 |
@@ -321,7 +322,8 @@ The optional ruleset flags the skins read (`rs.evacuateCommand`, `rs.barScale`, 
     4.0.5 (1997), the Windows rules with what the Mac program does differently (`docs/405-findings.md`, "Mac 4.0.5 differs")
   - `rules-301.js`, `ai-301.js`: Mac 3.0.1 (1993): 2.0's turn and arithmetic (`docs/301-findings.md`)
   - `rules-dos.js`: DOS and Windows 3.1 2.0 (1993) (`docs/dos-findings.md`); `rules-mac20.js`: Mac 2.0.1 (1992), the DOS
-    rules with what the Mac program does differently (`docs/dos-findings.md`, "Mac 2.0.1 differs")
+    rules with what the Mac program does differently (`docs/dos-findings.md`, "Mac 2.0.1 differs"); `rules-amiga.js`: Amiga 2.0
+    (1994), the DOS rules with what the Amiga program does differently (`docs/coverage-amiga20.md`, "What the Amiga does differently")
   - `rules-12.js`, `ai-12.js`: Mac 1.2F (1992), the DOS 2.0 engine routine by routine (`docs/12-findings.md`); `ai-12.js` is
     also DOS 2.0's and Mac 2.0.1's computer players
   - `rules-10.js`: Mac 1.0 (1990), a reconstruction from the 1.0 and 2.0 manuals (no copy of the program is known), every

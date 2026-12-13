@@ -96,6 +96,17 @@ business; the DOS 2.0 "Inherited rules audit" covers them for 2.0.
 | 405 | `msgText` | every message as the rules wrote it | verified: each ruleset writes its version's own wording (4.0.5's, rules-405); only the iOS game reworded the same texts (`rs.msgText`, iOS below) |
 | mac405 | `msgText` | every message as the rules wrote it | verified: each ruleset writes its version's own wording (4.0.5's, rules-405); only the iOS game reworded the same texts (`rs.msgText`, iOS below) |
 | original | `msgText` | every message as the rules wrote it | verified: each ruleset writes its version's own wording (STR# 6020 through `js/data.js`); only the iOS game reworded the same texts (`rs.msgText`, iOS below) |
+| 10 | `pickStarNames` | the star names (the version's list and the kept names) shuffled, each star taking the next | gap: as 1.2 (no 1.0 program survives) |
+| 12 | `pickStarNames` | the star names (the version's list and the kept names) shuffled, each star taking the next | gap: 1.2's `GiveStarsValues` not read for how it draws (12-findings, "Star names") |
+| dos | `pickStarNames` | the star names (the version's list and the kept names) shuffled, each star taking the next | gap: Windows' `GiveStarsValues` draws RND(0, 190 + kept) again until unused, with the Amiga's one-place slip (found 13 Dec 2026 while building `amiga`); not modelled |
+| mac20 | `pickStarNames` | the star names (the version's list and the kept names) shuffled, each star taking the next | gap: as dos (Mac 2.0.1's `GiveStarsValues` not read for this) |
+| 301 | `pickStarNames` | the star names (the version's list and the kept names) shuffled, each star taking the next | verified in kind: "each star drawing an unused one of them all" (301-findings, "Star names"), which a shuffle deals alike, though not draw for draw |
+| 405 | `pickStarNames` | the star names (the version's list and the kept names) shuffled, each star taking the next | verified in kind: "the list then shuffled" (405-findings, "Star names"; the kept names' slip is the ruleset's `nameAStar`) |
+| mac405 | `pickStarNames` | the star names (the version's list and the kept names) shuffled, each star taking the next | verified in kind: as 405 |
+| original | `pickStarNames` | the star names (the version's list and the kept names) shuffled, each star taking the next | gap: 5.0.5's draw not read for this |
+| palm | `pickStarNames` | the star names (the version's list and the kept names) shuffled, each star taking the next | gap: as original |
+| ios | `pickStarNames` | the star names (the version's list and the kept names) shuffled, each star taking the next | gap: the name shuffle (android-findings) not compared with the engine's |
+| android | `pickStarNames` | the star names (the version's list and the kept names) shuffled, each star taking the next | gap: as ios |
 
 ### Mac 1.2 (`12`)
 
@@ -265,6 +276,37 @@ defaults are 4.0.5's, with the same status:
 | mac405 | `queueMergeAny` | (ship queues) | unused: no ship queues |
 | mac405 | `queueSlots` | (ship queues) | unused: no ship queues |
 | mac405 | `yardRefund` | (ship queues) | unused: no ship queues |
+
+### Amiga 2.0 (`amiga`)
+
+The DOS 2.0 ruleset with the Amiga's differences (`js/rules-amiga.js`, 13 Dec 2026): the Amiga's engine follows the
+Windows program's routine for routine (`docs/coverage-amiga20.md`), so its defaults are 2.0's, but for its languages:
+
+| Ruleset | Hook | Engine default | Status |
+|---|---|---|---|
+| amiga | `battleText` | the engine's battle report wording | as dos (the Amiga routine is Windows' namesake, compared: `docs/coverage-amiga20.md`): unused: `battle20` writes 2.0's reports (`reported: true`) |
+| amiga | `buildFailed` | a purchase that fails for metal or money ends the order and leaves nothing behind | as dos (the Amiga routine is Windows' namesake, compared: `docs/coverage-amiga20.md`): not read: whether this version's failed purchase uses anything up (5.0.5's, the Palm's and iOS's still take a building place: js/rules-original.js buildFailed505, 9 Dec 2026) |
+| amiga | `celsius` | °F as released (°C only in a language whose release had it) | gap: the Amiga program shows °C (2.0's patch fix `amigaTenths`); the Amiga skin draws its own °C (`js/skins/amiga/ui.js` `amigaC`), and in another skin the ruleset shows 2.0's °F |
+| amiga | `checkEveryStep` | the winner on the last step | as dos (the Amiga routine is Windows' namesake, compared: `docs/coverage-amiga20.md`): unused: one step a turn |
+| amiga | `colorMonitorBW` | no colour-monitor joke | as dos (the Amiga routine is Windows' namesake, compared: `docs/coverage-amiga20.md`): verified: only 3.0.1 and the Mac 4.0.5 send it (`docs/hoedown.md`, the colour-monitor row; 405-findings, `AddEasterEggs` @b000c, Mac only); the others only with "Every version's jokes" |
+| amiga | `computerIdentity` | as above | as dos (the Amiga routine is Windows' namesake, compared: `docs/coverage-amiga20.md`): verified: the names (`FUN_1040_4028`) and the sexes (`FUN_1050_1ec9` @1050:1fd5) are drawn with `FUN_1100_0000`, the game's `RND` (its error text "RND low > high") |
+| amiga | `evacuate` | the engine's Evacuate | as dos (the Amiga routine is Windows' namesake, compared: `docs/coverage-amiga20.md`): unused: no Evacuate (`evacuateCommand: false`, CONFIRMED in rules-dos) |
+| amiga | `fixOptions` | no New Game choice is fixed | as dos (the Amiga routine is Windows' namesake, compared: `docs/coverage-amiga20.md`): unused in effect: 2.0 has its own Create Galaxy window (coverage-20, `CREATEGALAXYDLGPROC`) |
+| amiga | `giftEmpty` | a gift of nothing isn't one of the three | as dos (the Amiga routine is Windows' namesake, compared: `docs/coverage-amiga20.md`): unused: no Give (`docs/original-findings.md`, Give: "1.2, 2.0 and the Amiga had none") |
+| amiga | `giftNewsAtEnd` | the giver is told at once (the remake's) | as dos (the Amiga routine is Windows' namesake, compared: `docs/coverage-amiga20.md`): unused: no Give (`docs/original-findings.md`, Give: "1.2, 2.0 and the Amiga had none") |
+| amiga | `graphStanding` | the Graph History keeps no technology standing | as dos (the Amiga routine is Windows' namesake, compared: `docs/coverage-amiga20.md`): unused (12 Dec 2026): 2.0 has no Graph History (`docs/evolution.md`: "2.0 has no such window") |
+| amiga | `msgText` | every message as the rules wrote it | verified: the ruleset writes 2.0's wording (rules-dos); the Amiga's own report texts differ in a few words (`docs/amiga-skin.md`, "Text"), which the skin's German does not use for reports |
+| amiga | `ownFix` | no patch corrections of the version's own language (1.2F's French only) | gap: the Amiga 2.0 was released in German only (SOFTGOLD, 1994), the English 2.1 later from its author (`docs/amiga-21.md`); the ruleset speaks DOS 2.0's English and German (`js/languages.js`), and the Amiga skin uses the Amiga's own words for what it draws (`docs/amiga-skin.md`, "Text") |
+| amiga | `ownLanguage` | English is the version's own language | gap: the Amiga 2.0 was released in German only (SOFTGOLD, 1994), the English 2.1 later from its author (`docs/amiga-21.md`); the ruleset speaks DOS 2.0's English and German (`js/languages.js`), and the Amiga skin uses the Amiga's own words for what it draws (`docs/amiga-skin.md`, "Text") |
+| amiga | `ownWindows` | no own-language window words (1.2F's French only) | gap: the Amiga 2.0 was released in German only (SOFTGOLD, 1994), the English 2.1 later from its author (`docs/amiga-21.md`); the ruleset speaks DOS 2.0's English and German (`js/languages.js`), and the Amiga skin uses the Amiga's own words for what it draws (`docs/amiga-skin.md`, "Text") |
+| amiga | `pactNews` | the engine's alliance news | as dos (the Amiga routine is Windows' namesake, compared: `docs/coverage-amiga20.md`): unused: no alliances |
+| amiga | `processHandovers` | the engine's handover | as dos (the Amiga routine is Windows' namesake, compared: `docs/coverage-amiga20.md`): unused: no surrender |
+| amiga | `processSurrenders` | the engine's surrender | as dos (the Amiga routine is Windows' namesake, compared: `docs/coverage-amiga20.md`): unused: no surrender |
+| amiga | `say` | no own-language words: the rules' English, put in another language through `rs.lang` | gap: the Amiga 2.0 was released in German only (SOFTGOLD, 1994), the English 2.1 later from its author (`docs/amiga-21.md`); the ruleset speaks DOS 2.0's English and German (`js/languages.js`), and the Amiga skin uses the Amiga's own words for what it draws (`docs/amiga-skin.md`, "Text") |
+| amiga | `scrapAt` | the metal falls onto the planet | as dos (the Amiga routine is Windows' namesake, compared: `docs/coverage-amiga20.md`): verified: dos-findings' audit, "Scrapping over someone else's star (engine) … matches (`FUN_1040_0fca` @1040:1134–1145)" |
+| amiga | `shareMaps` | best buddies share maps | as dos (the Amiga routine is Windows' namesake, compared: `docs/coverage-amiga20.md`): unused: no alliances |
+| amiga | `shipsAdded` | nothing more (a full tank) | as dos (the Amiga routine is Windows' namesake, compared: `docs/coverage-amiga20.md`): verified: a new ship joins a fleet of its design at the star with no orders by adding one to its count, fuel untouched, else gets a new fleet (`FUN_1040_1a2f`), whose fuel used (+4) is 0 (`FUN_1068_0000`) |
+| amiga | `yardRoom` | no per-colony limit | as dos (the Amiga routine is Windows' namesake, compared: `docs/coverage-amiga20.md`): unused: ships are queued |
 
 ### Version flags and Mac 1.0, written 7 Dec 2026
 

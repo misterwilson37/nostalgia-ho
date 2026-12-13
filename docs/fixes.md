@@ -49,6 +49,7 @@ their entries are below so the list is complete, but their rulesets list no fixe
 | Mac 1.2 | 4 | 8 | 2 |
 | 2.0 | 12 (7 + the Amiga skin's three + the DOS skin's Yes/No keys + the German "von einem") | 5 | 3 |
 | Mac 2.0.1 | 7 | 5 | 2 |
+| Amiga 2.0 | 11 (2.0's without `attack16` and `yesNoKeys`, + `starNameFile`) | 4 | 2 |
 | Mac 3.0.1 | 6 | 6 | 3 |
 | 4.0.5 | 11 fixed (+ 3 the remake already plays fixed, + 3 with nothing in the remake to fix) | 4 | 6 |
 | Mac 4.0.5 | 7 fixed (+ 3 the remake already plays fixed, + 1 with nothing in the remake to fix) | 4 | 6 |
@@ -333,6 +334,68 @@ Organize Fleets takes the least fuel used, `OrganizeFleets` @1137e6) and `attack
 
 1. Organize Ships reloads colony ships (`NewFleet` @110004), as 2.0's 2.
 2. Underfunded colonies still grow (`KillUnsupportedStars` @a0954), as 2.0's 3.
+
+---
+
+## Amiga 2.0 (patch 2.0.1)
+
+The Amiga edition of 2.0 (`amiga`, `js/rules-amiga.js`, built 13 Dec 2026): the Windows program's
+engine, routine for routine, with the five differences in `docs/coverage-amiga20.md`. The program
+calls itself 2.0, so its patch is 2.0.1 (the engine's own naming; `rs.patchVersion` is not set).
+Its list is 2.0's without `attack16` (the Amiga works the rating out in 32 bits) and `yesNoKeys`
+(a DOS skin fix), with the Amiga's own counts and one slip of its own.
+
+### Obvious bug (fixed in 2.0.1)
+
+1. **`meteorReport`**: kept from 2.0's 1, *not read in the Amiga*: the Amiga's own report code
+   for a meteor shower has not been read, so the ruleset keeps the Windows behaviour (the stale
+   name) unpatched. *Fix:* as 2.0.
+2. **`orgFuelCount`**: the Aufteilen der Schiffe window (`FUN_001229ea`) has 2 × 4 piles and
+   divides the fuel used by the fleets counted up to piles − 1 = 7, so with 8 fleets the
+   average comes out too high (Windows: 11 of 12). *Fix:* divide by the real number
+   (`organized20`, `rs.orgPiles`).
+3. **`colonyBars32`**: `ResolveSpending` @115c22-115cf4, as 2.0's 4. *Fix:* as 2.0.
+4. **`scrapRange`**: as 2.0's 5 (the same call in the same routine). *Fix:* as 2.0 (no effect on
+   play).
+5. **`scrapLimbo`** (`ScrapFleetsAndTypes`): as 2.0's 7, but read big-endian, as the Mac does:
+   the name is empty and the metal is shown only when the 8th home slot's star number is yours
+   (`js/rules-dos.js` `limboAmiga20`; `docs/amiga-skin.md`, "Rules differences found").
+   *Fix:* "at hyperspace", no metal, as 2.0.
+6. **`deBattleLines`** and 7. **`deFleetCase`**: the remake's German game texts are DOS 2.0's
+   (`js/languages.js`); the Amiga's own German strings have neither slip (its battle lines are
+   the skin's, from `texte.pff`, and it has no "Ein %s" fleet), so in the Amiga skin only the
+   reports' "von Ein" shows, from the borrowed text. *Fix:* as 2.0.
+8. **`amigaTenths`**, 9. **`amigaChatNames`**, 10. **`amigaEndTurnEn`**: 2.0's 8, 9 and 10, the
+   Amiga skin's own.
+11. **`starNameFile`** (`GiveStarsValues` @1105d0, found 13 Dec 2026): the names are numbered
+    0 to 214 for strings 119-333 and from 215 for the names file, but a draw is read as a
+    string while it is below 216: 215 gives string 334 ("Create new galaxy", "Neue Galaxis
+    erstellen"), cut to seven letters as every name is ("Create ", "Neue Ga"), and the file's
+    first name is never drawn. Only with a names file (kept star names, the remake's
+    `nameAStar` pool). *Fix:* each number names its own entry.
+
+**Not in its list:** `attack16` (`CalcShipCosts` @1183b0-118438 is 32 bits) and `yesNoKeys`
+(the DOS skin).
+
+### Quirk or design (left as released)
+
+- The budget bars (`FUN_001124d2`, `GiveBarPercent` @112412, the drag `FUN_0011233a`): a bar's
+  change is made up by Savings alone, up to Savings' share, and Savings' own bar trades with
+  Technology; Windows spreads the change over every other bar. It works as written, so it is
+  the Amiga's rule, not a slip.
+- Population growth's third case takes the smaller of the two sums from the same two draws
+  (`ComputeIncomeAndPopulation` @11bef0-11bf2e); Windows draws the chosen side again.
+- The star names: one draw, then the next unused name (Windows draws again), each cut to seven
+  letters ("Gantenb", "Lost Ho").
+- Organize Ships averages the fuel and clears the orders; players who are out still play; no
+  command to give up a colony: as 2.0.
+
+### Unclear (left; for the developers)
+
+1. Organize Ships reloads colony ships, and underfunded colonies still grow: as 2.0's 2 and 3
+   (the same routines; compared, not read line by line).
+2. What writes the Amiga's names file (`SNM`): `GiveStarsValues` reads it, and nothing found
+   in the program writes it.
 
 ---
 
