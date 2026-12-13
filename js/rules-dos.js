@@ -1858,6 +1858,8 @@ const FIXES20 = [
     text: 'In the Amiga’s battle window, Skip Battle is only heard between one shot’s animation and the next: a click while the laser or an explosion is drawn is lost, so skipping to the end takes clicking again and again until one lands in a gap (Jake, 22 Nov 2026). The patch takes the click whenever it comes. It matters only in the Amiga look.' },
   { id: 'yesNoKeys', title: 'The Yes and No boxes take the language’s own letters',
     text: 'The DOS program answers a Yes/No box with the keys Y and N in every language, the German too, whose buttons say Ja and Nein. The patch also takes the first letters of Yes and No in the language you play in: O and N in French, J and N in German, E and H in Turkish, S and N in Spanish. It matters only in the DOS skin.' },
+  { id: 'manualTypos', title: 'The printed manual that Help opens has its two typos corrected',
+    text: 'The printed manual that Help opens has two typos: “Reed, Write, Create, Erase, Modify” on page 3 (the attributes of the shared directory on a NetWare network; it means “Read”) and “too fit on the screen” on page 48. In a game with the patch on, Help shows them corrected, each with a dotted underline that holds the printed word; the scanned PDF is the book as printed. It matters only for Help.' },
 ].concat(E.TRANSLATIONS_FIX); // (the Turkish 2.0's and Mac 2.0.1's corrections: js/languages.js turkish20)
 
 // ---------- set-up (FUN_1030_1299 @1030:19ae-1b32) ----------

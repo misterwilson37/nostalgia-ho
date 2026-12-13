@@ -44,3 +44,7 @@ Result: **no wrong, missing or added word in the body text.** What did not match
 (not transcribed, only described), the glossary's terms (the OCR reads them as a separate column) and noise at the foot of pages 2, 12, 22 and the insert's back. The book's order was also checked (every distinctive four-word run
 of pages 1 to 56 falls in the transcription in page order), and the contents page's numbers were read by eye against the web index. Before this, 11 pages had been read by eye (the insert's front, pp. 1, 2, 3, 14, 43, 44, 51, 52).
 Not checked: punctuation and typography, bold, italics, bullets and headings; the text inside the screenshots; whether each figure is cut and placed right (pp. 13 and 23 were seen). The OCR can miss an error where it makes the same mistake as the transcription, but the two were made independently.
+
+## 13 Dec 2026: the patch corrects the book's typos in Help
+
+`typos.js` (here in `src/2.0-dos-printed/`, copied into each built folder; `"script"` in `manual.json`) runs only when a page is opened with `?patch=1`, which `manualFor` in `js/skins/classic/ui.js` does in a DOS 2.0 game with the patch on (rs.fixes `manualTypos`, `docs/fixes.md` "2.0" no. 13). It corrects "Reed" (p. 3) and "too fit" (p. 48), dotting each, and keeps `?patch=1` on the links. Add a typo to its `FIXES` list (and to the fix's text in `js/rules-dos.js` and the four `js/ui-text-notes-*.js`) if the book has more.

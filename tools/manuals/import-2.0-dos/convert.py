@@ -158,7 +158,7 @@ for g in ['Front matter', None, 'Playing the game', 'Other stuff', 'The rest']:
 CREDIT = 'Provided by PC Games Vault (pcgamesvault.com) and scanned at 300 dpi by Jake Wilson.'
 meta = {'title': 'Spaceward Ho! Manual (MS-DOS / Windows, 1992)',
  'footer': 'Spaceward Ho! Manual (MS-DOS / Windows, New World Computing, 1992) &mdash; ' + CREDIT.replace('Provided', 'provided') + ' The text was transcribed from the scans by a machine and checked against them only in part; the figures are cut from the scans.',
- 'smart': False, 'imgscale': 2.5,
+ 'smart': False, 'script': 'typos.js', 'imgscale': 2.5,
  'front': ('!raw <p class="note">This is the printed manual that came with the MS-DOS and Windows editions of Spaceward Ho! 2.0 (New World Computing, 1992). '
            + CREDIT + ' The loose &ldquo;READ ME&rdquo; insert that came inside it is first below. Page numbers are the printed ones.</p>\n\n'
            '!raw <p class="note"><a href="../2.0-dos-printed.pdf" target="_blank" rel="noopener">The manual as the scanned pages (PDF)</a>. '
