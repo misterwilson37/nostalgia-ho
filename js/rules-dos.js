@@ -171,10 +171,18 @@ function makeGalaxy(G, opts, nPlayers) {
     S = isqrt(25 * n);
     if (sparse) S = trunc(S * 5 / 4);
     S = up3(S);
-    const h = trunc(S / 2), a = h - 2, b = S % 2 === 1 ? h - 2 : h - 3;
+    const h = trunc(S / 2), b = S % 2 === 1 ? h - 2 : h - 3;
+    let a = h - 2;
+    // rs.randomWiden (the Amiga, CONFIRMED GiveGalaxyRandomCoords @10fa0a-10fa1e):
+    // after more than 2 x n tries in a row fail for one star, the first range
+    // (x's and y's) grows by 1, for the stars after it too. Windows and the
+    // Mac try forever; the remake gives up after 20,000 tries.
+    const widen = !!E.rules(G).randomWiden;
     for (let i = 0, guard = 0; i < n;) {
       P[i].x = RI(G, 0, a) + RI(G, 0, b) + 2; P[i].y = RI(G, 0, a) + RI(G, 0, b) + 2;
-      if (ok(i) || ++guard > 20000) { i++; guard = 0; } // 2.0 has no give-up guard
+      if (ok(i)) { i++; guard = 0; }
+      else if (widen) { if (++guard > 2 * n) { a++; guard = 0; } }
+      else if (++guard > 20000) { i++; guard = 0; } // 2.0 has no give-up guard
     }
     homes = [...Array(nPlayers).keys()]; // the first stars are the homes
   } else if (shape === 'grid') { // CONFIRMED (FUN_1030_0bd0)
@@ -193,11 +201,15 @@ function makeGalaxy(G, opts, nPlayers) {
     S = up3((rr + 2 * step) * 2);
     let idx = 0, r = 0;
     for (; idx < n && r < core; r += step) for (let a = 0; a < 360 && idx < n; a += ringSteps(r)) if (put(idx, r, a)) idx++;
+    // CONFIRMED (FUN_1030_086f; 1.2's GiveGalaxySpiralCoords
+    // @e0a90, the Amiga's @10fe86, the same): each turn of the arms steps
+    // 360 / arms degrees while the angle is under 360, so 7 arms (step 51)
+    // place 8 stars a turn, the 8th at 357 degrees
     const as = trunc(360 / arms);
     let twist = 0;
     while (idx < n) { // stars fill forward; no wider search for the arm tips
       twist = (twist + 6) % 360;
-      for (let j = 0; j < arms && idx < n; j++) if (put(idx, r, (j * as + twist) % 360)) idx++;
+      for (let a = 0; a < 360 && idx < n; a += as) if (put(idx, r, (a + twist) % 360)) idx++;
       r += step - 1;
     }
   }
@@ -603,35 +615,48 @@ function battle(G, sid, hooks) {
     if (!e) { const c = designCost(G, d); e = { d, c, n: 0, n0: 0, alive: [], members: [] }; army[f.owner].push(e); }
     e.members.push({ f, k, n }); e.n += n;
   }
+  // CONFIRMED (Amiga DoBattleStage, its CreateBattle part @11e2xx; 1.2's and
+  // Windows' the same): a side's designs are listed in its design-slot order
+  for (const o of ownerIds) { const L = G.players[o].designs; army[o].sort((x, y) => L.indexOf(x.d) - L.indexOf(y.d)); }
   for (const o of ownerIds) for (const e of army[o]) { e.n0 = e.n; for (let i = 0; i < e.n; i++) { e.alive.push(rec.start.length); rec.start.push({ o, t: e.d.type, did: e.d.id }); } }
   const planet = planetOwner >= 0 ? { planet: true, o: planetOwner, hp: popU(s), W: G.players[planetOwner].tech.weapons } : null;
   const speedless = !!E.rules(G).speedlessBattles; // (rs.speedlessBattles: the Mac 1.0 reconstruction, where Speed doesn't decide who fires first)
   let debris = 0, lastRounds = 0;
   const hasShips = (o) => army[o].some(e => e.n > 0);
   const standing = (o) => hasShips(o) || (planet && o === planetOwner && planet.hp > 0);
-  // units (FUN_1018_1340 / 14f7): each design is cut into groups so a side
-  // has at most 5 (unless it has 5 or more designs); both sides use the larger group size
-  const groupSize = (o) => {
-    const es = army[o].filter(e => e.n > 0);
-    if (es.length >= 5) return 0;
-    const ships = es.reduce((a, e) => a + e.n, 0);
-    let g = Math.max(1, trunc((ships + 4) / 5));
-    while (es.reduce((a, e) => a + Math.ceil(e.n / g), 0) > 5) g++;
+  // units (FUN_1018_1340 / 14f7; 1.2's CalculateGroups @d1194 and
+  // CalcOneGroup @d1324, the Amiga's @11e5e2 and @11e776): each design, in
+  // list order, is cut into groups of at most N ships, at most 20 groups, the
+  // defender's planet first (speed 0). With fewer designs than the limit
+  // (5; rs.battleGroups) N starts at the side's ships / the limit, rounded up,
+  // and grows while the side has more groups than the limit (the planet
+  // counts) and more than its designs (the defender: plus one); with as many
+  // designs as the limit, N is the side's ships. Both sides use the larger N,
+  // so a side with many designs makes the other's groups as big as its fleet.
+  const LIM = E.rules(G).battleGroups ? E.rules(G).battleGroups(G) : 5;
+  const hasPlanet = (o, defending) => !!(defending && planet && o === planetOwner && planet.hp > 0);
+  const groupSize = (o, defending) => {
+    const es = army[o].filter(e => e.n > 0), ships = es.reduce((a, e) => a + e.n, 0);
+    if (!(es.length < LIM)) return ships;
+    const pl = hasPlanet(o, defending) ? 1 : 0;
+    const count = (g) => { const c = es.reduce((a, e) => a + Math.ceil(e.n / g), 0) + pl; return c > 20 ? -1 : c; };
+    let g = trunc((ships + LIM - 1) / LIM); if (g < 2) g = 1;
+    for (let c = count(g); (c < 1 || c > LIM) && es.length + (defending ? 1 : 0) < c; c = count(g)) g++;
     return g;
   };
   const units = (o, g, defending) => {
     const U = [];
+    if (hasPlanet(o, defending)) U.push({ o, planet: true, init: 0, W: planet.W, S: planet.W, hp: planet.hp, n: 1, idx: [] });
     for (const e of army[o]) {
       if (e.n <= 0) continue;
-      const ids = e.alive.slice(0, e.n), size = g > 0 && army[o].filter(x => x.n > 0).length < 5 ? g : e.n;
+      const ids = e.alive.slice(0, e.n), size = Math.max(1, g);
       for (let i = 0; i < ids.length && U.length < 20; i += size)
         U.push({ o, e, type: e.d.type, init: speedless ? 1 : e.d.V, W: e.d.W, S: e.d.S, hp: e.c.hp, debris: trunc(e.c.metal / 5), dmg: 0, idx: ids.slice(i, i + size), n: Math.min(size, ids.length - i) });
     }
-    if (defending && planet && o === planetOwner && planet.hp > 0) U.push({ o, planet: true, init: 0, W: planet.W, S: planet.W, hp: planet.hp, n: 1, idx: [] });
     return U;
   };
   const fight = (A, D) => {
-    const g = Math.max(groupSize(A), groupSize(D));
+    const g = Math.max(groupSize(A, false), groupSize(D, true));
     const side = [units(A, g, false), units(D, g, true)];
     // the duel's own replay: its ships numbered afresh (map: star-wide number -> the duel's)
     let R = rec, map = null;
@@ -649,17 +674,19 @@ function battle(G, sid, hooks) {
     const tgt = [null, null];
     const up = (U) => U.some(u => u.n > 0);
     const maxInit = Math.max(0, ...side[0].concat(side[1]).map(u => u.init));
-    // FUN_1018_1e98: one target per side: a colony ship, else a satellite,
-    // else a ship from a random start, else the planet
+    // CONFIRMED (FUN_1018_1e98; 1.2's PickTarget @d1f0e, the Amiga's
+    // @11ee5e): one target per side: a group of colony ships, else of
+    // satellites, else from a random start among all the side's groups (the
+    // planet's too, and drawn even when only the planet is left) the first
+    // group of ships, else the planet
     const pickTarget = (U) => {
-      const ships = U.filter(u => !u.planet && u.n > 0);
-      if (ships.length) {
-        const c = ships.find(u => u.type === 'colony') || ships.find(u => u.type === 'satellite');
-        if (c) return c;
-        const all = U.filter(u => !u.planet), i0 = RI(G, 0, all.length - 1);
-        for (let j = 0; j < all.length; j++) { const u = all[(i0 + j) % all.length]; if (u.n > 0) return u; }
-      }
-      return U.find(u => u.planet && u.n > 0) || null;
+      const c = U.find(u => !u.planet && u.type === 'colony' && u.n > 0) || U.find(u => !u.planet && u.type === 'satellite' && u.n > 0);
+      if (c) return c;
+      if (!U.length) return null;
+      const i0 = RI(G, 0, U.length - 1);
+      let pl = null;
+      for (let j = 0; j < U.length; j++) { const u = U[(i0 + j) % U.length]; if (u.planet && u.n > 0) pl = u; if (!u.planet && u.n > 0) return u; }
+      return pl;
     };
     let rounds = 0;
     lastRounds = 0;
@@ -670,7 +697,10 @@ function battle(G, sid, hooks) {
         for (const U of side) for (const u of U) u.n0 = u.n; // ships hit this level still fire
         for (let k = 0; k < 2; k++) for (const u of side[k]) {
           if (u.init !== lvl || u.n0 <= 0) continue;
-          if (u.planet && side[k].some(x => !x.planet && x.n > 0)) continue; // the planet fires last
+          // the planet fires only when it is its side's one group left, as
+          // counted when the speed began (CONFIRMED: 1.2's DoOneBattle, the
+          // Amiga's @11dc84: the count is updated after each speed)
+          if (u.planet && side[k].some(x => !x.planet && x.n0 > 0)) continue;
           for (let i = 0; i < u.n0; i++) { // one shot per ship (satellites too)
             if (!tgt[k] || tgt[k].n <= 0) tgt[k] = pickTarget(side[1 - k]);
             const t = tgt[k]; if (!t) break;

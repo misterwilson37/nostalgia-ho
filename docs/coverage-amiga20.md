@@ -1,7 +1,7 @@
 # Spaceward Ho! 2.0 for the Amiga: coverage of the program
 
 Every routine in the German Amiga 2.0 program (`HO!1:ho!`, SOFTGOLD, 1994), one row each, and its rule routines compared
-with the Windows 2.0 program's. Written 13 Dec 2026. The decompile is the private repo's `decompiled/amiga-2.0-de/` (861
+with the Windows 2.0 program's. Written 13 Dec 2026; every rule routine read line by line by the end of that day. The decompile is the private repo's `decompiled/amiga-2.0-de/` (861
 routines; code at 0x100000, SAS/C with A4 = 0x200000; `HOW.md` there). The English 2.1 is the same engine (`docs/amiga-21.md`).
 What each routine draws is the display audit's (`docs/display/amiga20.json`, `node tools/display-audit.js amiga20`); this file is
 about the rules.
@@ -12,8 +12,7 @@ about the rules.
 |---|---:|
 | In the program | 861 |
 | Rule routines, each the namesake of a Windows 2.0 rule routine or a piece of one (Windows read in `docs/coverage-20.md`) | 96 |
-| … read against Windows line by line, or in every formula, constant and random range (13 Dec 2026) | 23 |
-| … compared by their calls in order, their constants and their random ranges, not line by line | 73 |
+| … read against Windows line by line, or in every formula, constant and random range (13 Dec 2026: 23 first, the other 73 later the same day) | 96 |
 | Interface: draws, or is something the remake does not show (files, printing, play by mail, quitting, copy protection) | 225 |
 | Other routines outside the engine that reach no display call; none draws a random number or is an engine routine's namesake | 154 |
 | Jumps (each segment ends in a table of two-byte jumps to other segments' routines) | 257 |
@@ -25,9 +24,9 @@ about the rules.
   `11302c`–`11706a` one for one; the turn (1040) is `119f18`–`11d4ba`, the battles (1018) `11d678`–`11ff86`, the galaxy (1030)
   `10f5fc`–`110d2a`, the fleets (1068) `1170e4`–`117ac4`. Each was paired by its place, then checked by its calls, which were
   matched to Mac 2.0.1's named routines (the Mac keeps its MacsBug names and has the same engine, `docs/coverage-mac201.md`).
-- **Calls in order.** Every engine routine calls the same named routines in the same order as its Mac 2.0.1 namesake, except
-  where one program inlines `GetPlayerStarNum` and the other calls it (`BuildAFleet`, `FillInStarStatus`,
-  `SetPlanetTypesForStar`, `MakeResultMessages`, `DoOneBattle`): not checked further.
+- **Calls in order.** Every engine routine calls the same named routines in the same order as its Mac 2.0.1 namesake.
+  (Written at first: five routines inline `GetPlayerStarNum`. Wrong: the table had taken `FUN_0010ea04`, a clock, for it;
+  `GetPlayerStarNum` is `FUN_0010ec92`, Windows' `FUN_1100_0372` without its debugging check, and they call it.)
 - **Random ranges.** Every call of `RND` (`1259c0`, reached through `11d5ec` and `110f30`) in every routine, its two bounds, against
   the Mac's and, where they differ, against Windows'. All are Windows'. Where the Mac differs (`GiveTypeCoolName`'s and
   `DoGameSolidificationStuff`'s picks from RND(1, n), the battle order's RND(0, 255)), the Amiga has Windows' RND(0, n − 1).
@@ -40,7 +39,12 @@ about the rules.
   random ranges are `js/ai-12.js` `makeAI`'s), `KillUnsupportedStars`, `AnyUnfueledShips`, `AnyStationedShips`,
   `GiveTypeCoolName`, `ResolveSpending`, `SpendTechMoney`, `ComputeIncomeAndPopulation`, `ScrapFleetsAndTypes`,
   `DoGameEndStuff`, `DoGameSolidificationStuff`'s and `DoBattleStage`'s draws, `CalcShipCosts`, `HaveGroupShoot`, and the
-  Aufteilen der Schiffe window's OK (`FUN_001229ea`).
+  Aufteilen der Schiffe window's OK (`FUN_001229ea`). **Then the other 73** (13 Dec 2026), each line by line against
+  Windows' and, where it helped, 1.2's asm: the computer players (all 36), the turn's routines, the battle (`DoOneBattle`,
+  the groups, the targets, the shots, the results), the galaxy shapes and the fleets. Where Ghidra's first pass lost the
+  register arguments of the library's `RND`, `LDIVS` and `LMUL`, a second pass typed them (`tools/decompile/AmigaRegs.java`;
+  its output is the private repo's `decompiled/amiga-2.0-de/regs.c`); where SAS/C's `cmpi.w` skip made a min or max that
+  Ghidra marks "overlaps instruction", the asm was read.
 - **The other routines.** The display audit already says of each what it draws. Of those that draw nothing, every one that draws
   a random number was read: besides the engine, only `FUN_00120568` (the battle window's 35 background stars, as Mac 2.0.1's
   `CalcBattleStars`), `FUN_00109d00` and `FUN_0010a524` (waits before trying a busy game file again) and `FUN_001250b4`,
@@ -48,7 +52,7 @@ about the rules.
 
 ## What the Amiga does differently (13 Dec 2026)
 
-These are where its code differs from Windows 2.0's, and so from the DOS 2.0 ruleset. **All five are built (13 Dec 2026)** in the
+These are where its code differs from Windows 2.0's, and so from the DOS 2.0 ruleset. **All are built (13 Dec 2026)** in the
 `amiga` ruleset (`js/rules-amiga.js`), which the Amiga skin plays, with its patch 2.0.1 (`docs/fixes.md`, "Amiga 2.0").
 
 1. **The budget bars.** Dragging a bar (`FUN_0011233a`) or setting it (`GiveBarPercent` `112412`) goes through `FUN_001124d2`,
@@ -74,19 +78,53 @@ These are where its code differs from Windows 2.0's, and so from the DOS 2.0 rul
 5. **Star names.** `GiveStarsValues` names stars from the Amiga's own list (strings from 119, then the names file) with one draw
    and then the next unused name; Windows draws again until it finds an unused one. The stars' figures are Windows'. Built with
    the Amiga's names, in the game's language (the English 2.1's in English, the German 2.0's in German; 8 differ), each cut to
-   seven letters as the program cuts them. One slip found while building it: a draw of 215 is read as string 334 ("Create new
-   galaxy", cut to "Create "), and the names file's first name is never drawn; the patch's `starNameFile` (`docs/fixes.md`).
-   Not found: what writes the names file (`SNM`); the remake fills it from the kept star names, as the DOS ruleset does.
+   seven letters as the program cuts them. The names file (`SNM`) is never written (13 Dec 2026): `FUN_001261d0` loads it from
+   the preferences file (`THE_HO!.PRF`, string 61) and `FUN_00126308` saves it back as it was; nothing else but
+   `GiveStarsValues` touches it, and the shipped `THE_HO!.PRF` has none. Name a Star ("Sterntaufe", `FUN_00124c84`, opened by
+   the won report, type 0x39) takes the name, and at 4 letters or more upper-cases it and compares it with the 215, and keeps
+   it nowhere. So the list is always the 215, and the slip in `GiveStarsValues` (a draw of 215 read as string 334, "Create
+   new galaxy", cut to "Create "; the file's first name never drawn) can't happen. Built: the remake's Name a Star window
+   keeps nothing in the Amiga ruleset (`nameAStar.discard`) and no kept names join its list. (The patch's `starNameFile`,
+   added for the slip in the morning, was dropped: nothing reaches it.) `FUN_00126308` also saves `FNM` only when `SNM` is
+   there (it tests the wrong handle), which doesn't touch play.
 6. **A fleet scrapped in hyperspace** (the report's name and metal, read big-endian: `docs/amiga-skin.md`, "Rules differences
    found"). Built as `js/rules-dos.js` `limboAmiga20`.
+7. **The Random galaxy widens when it can't place a star** (`GiveGalaxyRandomCoords` @10fa0a-10fa1e): after more than 2n
+   failed tries in a row (n, the stars), the range x and y are drawn from grows by 1, and stays grown for the later stars.
+   Windows (1030:03ba) and the Mac try again forever. Built as `rs.randomWiden` (`js/rules-dos.js` `makeGalaxy`).
+8. **A battle's groups** (`DoOneBattle` @11dc84-11dd10 and @11f446): the most groups a side is split into is the screen's
+   rows (4 on a 256-line screen), but the program sets it only when it shows a battle, and it starts at 0, so until a battle
+   has been reviewed every design fights as one group. A reviewed battle is fought again with the limit it then has, so it
+   can come out differently from the real one. Built as `rs.battleGroups` and `rs.battleShown` (the Amiga skin's battle
+   window, `openBattle`, sets it, not saved with the game); the patch's `battleGroups` uses 4 from the start. Not built: the
+   review fought again (the remake shows the battle as it was fought).
+9. **The meteor report** (`ComputeIncomeAndPopulation` @11bd96-11bda8, report 9; `FUN_0010dc66` case 9): Windows' stale
+   name, read as the Mac reads it: the record's first spare word, signed, ×16 into the names, with no 64K wrap; 0 to 19
+   names that player, anything else bytes past the names (`js/rules-amiga.js` `staleName`). The patch's `meteorReport` as 2.0.
+
+### The remake's own mistakes the reading found (fixed 13 Dec 2026, in every 2.0, 1.2 and 1.0 ruleset)
+
+Each was checked in Windows 2.0 and in 1.2's asm as well as the Amiga, which agree:
+
+- **GoAttack's build** (`js/ai-12.js`): the remake built need/attack + 1 fighters and paid for need/attack; the programs build
+  and pay for (need + 1)/attack + 1 (1.2 @926dc-92748, Windows `FUN_1020_25e7`).
+- **The battle's groups** (`js/rules-dos.js` `battle`; Windows `FUN_1018_1340`, `14f7`, `1e98`; 1.2's `CalculateGroups`
+  @d1194, `CalcOneGroup` @d1324, `PickTarget` @d1f0e): each side's designs in design-slot order; the planet's group first;
+  the planet counted in the defender's limit; a side with as many designs as the limit fights each design whole; a target is
+  drawn over every group, the planet's included, and the first group with ships from there is taken; the planet fires
+  only when no ship group had ships at the start.
+- **The spiral's arms** (`makeGalaxy`; Windows `FUN_1030_086f`, 1.2 @e0a90, the Amiga @10fe86): an arm's stars are placed
+  every 360/arms degrees while the angle is below 360, so 7 arms place 8 stars a turn.
 
 The same as Windows, bugs included: the computers' colony bars overflow past $2,147,483 a part (`ResolveSpending` @115c22-115cf4,
 the patch's `colonyBars32`); a fleet scrapped in hyperspace (`ScrapFleetsAndTypes`, the same record layout, its report text the
-Amiga's own: `docs/amiga-skin.md`, "Rules differences found"); `DoGameEndStuff` (dying becomes `year − 10`). Not checked: whether the
-Amiga's meteor report keeps a stale name as Windows' does (the patch's `meteorReport`).
+Amiga's own: `docs/amiga-skin.md`, "Rules differences found"); `DoGameEndStuff` (dying becomes `year − 10`); the meteor report's stale name (above).
 
-Open: the 73 rule routines compared but not read line by line; the five where `GetPlayerStarNum` is inlined; the meteor report
-(the ruleset keeps Windows' stale name); the 154 other routines.
+Open (13 Dec 2026): more than 20 groups in a battle makes the programs' count −1, so no battle is fought (the remake stops at
+20; not built); `ColonizeAndExplore` colonizes when the star's owner isn't you, in Windows too, where the remake tests for no
+owner (a question for every 2.0 ruleset, not changed); `MaintainShipTypes`: neither program keeps the weapons and shields at
+1 or more, which the remake does (not changed: not yet shown to matter); the report's fleet text (`FUN_00117ac4`, "Ein %s
+(%d/%d) %s") is cut at 40 letters, where DOS cuts the name and the class at 15 each (not built); the 154 other routines.
 
 ## The routines
 
@@ -392,7 +430,7 @@ Open: the 73 rule routines compared but not read line by line; the five where `G
 | `FUN_0010dba8` | 190 |  | draws (display audit: drawn by the skin) | Interface |
 | `FUN_0010dc66` | 1116 |  | reaches a display call only through the allocator or a library loop | Not read line by line: no random number, no engine namesake |
 | `FUN_0010e0c2` | 534 |  | reaches a display call only through the allocator or a library loop | Not read line by line: no random number, no engine namesake |
-| `AddNewMessage` @10e2d8 | 138 | `FUN_10c0_0e20` | reaches a display call only through the allocator or a library loop | Rule: compared by calls, constants and random ranges |
+| `AddNewMessage` @10e2d8 | 138 | `FUN_10c0_0e20` | reaches a display call only through the allocator or a library loop | Rule: read against Windows (13 Dec 2026) |
 | `FUN_0010e362` | 98 |  | reaches no display call | Not read line by line: no random number, no engine namesake |
 | `FUN_0010e3c4` | 664 |  | draws (display audit: drawn by the skin) | Interface |
 | `FUN_0010e65c` | 654 |  | draws (display audit: drawn by the skin) | Interface |
@@ -406,12 +444,12 @@ Open: the 73 rule routines compared but not read line by line; the five where `G
 | `FUN_0010e9e4` | 2 |  | a jump to `FUN_001209c2` | Not a rule |
 | `FUN_0010e9ea` | 8 |  | a jump to `FUN_00120826` | Not a rule |
 | `FUN_0010e9fc` | 2 |  | a jump to `FUN_001039d0` | Not a rule |
-| `GetPlayerStarNum` @10ea04 | 102 | `FUN_1100_0372` | reaches no display call | Rule: compared by calls, constants and random ranges |
-| `Distance` @10ea6a | 144 | `FUN_1100_006c` | reaches no display call | Rule: compared by calls, constants and random ranges |
+| `FUN_0010ea04` | 102 |  | the clock: dos.library `DateStamp` as ticks (first taken for `GetPlayerStarNum`) | Not read line by line: no random number, no engine namesake |
+| `Distance` @10ea6a | 144 | `FUN_1100_006c` | reaches no display call | Rule: read against Windows (13 Dec 2026) |
 | `FUN_0010eafa` | 42 |  | reaches no display call | Not read line by line: no random number, no engine namesake |
 | `FUN_0010eb24` | 224 |  | reaches no display call | Not read line by line: no random number, no engine namesake |
 | `FUN_0010ec04` | 142 |  | reaches no display call | Not read line by line: no random number, no engine namesake |
-| `FUN_0010ec92` | 68 |  | reaches no display call | Not read line by line: no random number, no engine namesake |
+| `GetPlayerStarNum` @10ec92 | 68 | `FUN_1100_0372` | reaches no display call | Rule: read against Windows (13 Dec 2026) |
 | `FUN_0010ecd6` | 154 |  | reaches a display call only through the allocator or a library loop | Not read line by line: no random number, no engine namesake |
 | `FUN_0010ed70` | 40 |  | reaches no display call | Not read line by line: no random number, no engine namesake |
 | `FUN_0010ed98` | 32 |  | reaches no display call | Not read line by line: no random number, no engine namesake |
@@ -436,16 +474,16 @@ Open: the 73 rule routines compared but not read line by line; the five where `G
 | Routine @ address | Bytes | Windows 2.0 | What it is | Status |
 |---|---:|---|---|---|
 | `CreateGalaxy` @10f5fc | 772 | `FUN_1030_0000` | draws (display audit: drawn by the skin) | Rule: read against Windows (13 Dec 2026) |
-| `GiveGalaxyRandomCoords` @10f900 | 336 | `FUN_1030_03ba` | reaches no display call | Rule: compared by calls, constants and random ranges |
-| `GiveGalaxyCircleCoords` @10fa50 | 516 | `FUN_1030_04dc` | reaches no display call | Rule: compared by calls, constants and random ranges |
-| `GiveGalaxyRingCoords` @10fc54 | 562 | `FUN_1030_0690` | reaches no display call | Rule: compared by calls, constants and random ranges |
-| `GiveGalaxySpiralCoords` @10fe86 | 968 | `FUN_1030_086f` | reaches no display call | Rule: compared by calls, constants and random ranges |
-| `GiveGalaxyGridCoords` @11024e | 176 | `FUN_1030_0bd0` | reaches no display call | Rule: compared by calls, constants and random ranges |
-| `AllocateHomeStars` @1102fe | 128 | `FUN_1030_0c97` | reaches no display call | Rule: compared by calls, constants and random ranges |
-| `PickUniqueHomePlanet` @11037e | 156 | `FUN_1030_0d36` | reaches no display call | Rule: compared by calls, constants and random ranges |
-| `HomePlanetSafe` @11041a | 106 | `FUN_1030_0dd5` | reaches no display call | Rule: compared by calls, constants and random ranges |
-| `ConformCoordinates` @110484 | 250 | `FUN_1030_0e47` | reaches no display call | Rule: compared by calls, constants and random ranges |
-| `StarSafe` @11057e | 82 | `FUN_1030_0f33` | reaches no display call | Rule: compared by calls, constants and random ranges |
+| `GiveGalaxyRandomCoords` @10f900 | 336 | `FUN_1030_03ba` | reaches no display call | Rule: read against Windows (13 Dec 2026) |
+| `GiveGalaxyCircleCoords` @10fa50 | 516 | `FUN_1030_04dc` | reaches no display call | Rule: read against Windows (13 Dec 2026) |
+| `GiveGalaxyRingCoords` @10fc54 | 562 | `FUN_1030_0690` | reaches no display call | Rule: read against Windows (13 Dec 2026) |
+| `GiveGalaxySpiralCoords` @10fe86 | 968 | `FUN_1030_086f` | reaches no display call | Rule: read against Windows (13 Dec 2026) |
+| `GiveGalaxyGridCoords` @11024e | 176 | `FUN_1030_0bd0` | reaches no display call | Rule: read against Windows (13 Dec 2026) |
+| `AllocateHomeStars` @1102fe | 128 | `FUN_1030_0c97` | reaches no display call | Rule: read against Windows (13 Dec 2026) |
+| `PickUniqueHomePlanet` @11037e | 156 | `FUN_1030_0d36` | reaches no display call | Rule: read against Windows (13 Dec 2026) |
+| `HomePlanetSafe` @11041a | 106 | `FUN_1030_0dd5` | reaches no display call | Rule: read against Windows (13 Dec 2026) |
+| `ConformCoordinates` @110484 | 250 | `FUN_1030_0e47` | reaches no display call | Rule: read against Windows (13 Dec 2026) |
+| `StarSafe` @11057e | 82 | `FUN_1030_0f33` | reaches no display call | Rule: read against Windows (13 Dec 2026) |
 | `GiveStarsValues` @1105d0 | 432 | `FUN_1030_1049` | draws (display audit: drawn by the skin) | Rule: read against Windows (13 Dec 2026) |
 | `CreatePlayer` @110780 | 1450 | `FUN_1030_1299` | not shown: The game engine's (the DOS 2 | Rule: read against Windows (13 Dec 2026) |
 | `SetCompAttrs` @110d2a | 494 | `FUN_1030_1b51` | reaches no display call | Rule: read against Windows (13 Dec 2026) |
@@ -504,42 +542,42 @@ Open: the 73 rule routines compared but not read line by line; the five where `G
 
 | Routine @ address | Bytes | Windows 2.0 | What it is | Status |
 |---|---:|---|---|---|
-| `DoComputerTurn` @11302c | 708 | `FUN_1020_0000` | not shown: The game engine's (the DOS 2 | Rule: compared by calls, constants and random ranges |
-| `AddColonySupportActions` @1132f0 | 998 | `FUN_1020_03e7` | reaches a display call only through the allocator or a library loop | Rule: compared by calls, constants and random ranges |
+| `DoComputerTurn` @11302c | 708 | `FUN_1020_0000` | not shown: The game engine's (the DOS 2 | Rule: read against Windows (13 Dec 2026) |
+| `AddColonySupportActions` @1132f0 | 998 | `FUN_1020_03e7` | reaches a display call only through the allocator or a library loop | Rule: read against Windows (13 Dec 2026) |
 | `AnyUnfueledShips` @1136d6 | 72 | `FUN_1020_0926` | reaches no display call | Rule: read against Windows (13 Dec 2026) |
 | `AnyStationedShips` @11371e | 98 | `FUN_1020_0974` | reaches no display call | Rule: read against Windows (13 Dec 2026) |
-| `AddShipFinishingActions` @113780 | 220 | `FUN_1020_09de` | reaches a display call only through the allocator or a library loop | Rule: compared by calls, constants and random ranges |
-| `AddTerraformingActions` @11385c | 380 | `FUN_1020_0b51` | reaches a display call only through the allocator or a library loop | Rule: compared by calls, constants and random ranges |
-| `AddExploreActions` @1139d8 | 258 | `FUN_1020_0ceb` | reaches a display call only through the allocator or a library loop | Rule: compared by calls, constants and random ranges |
-| `FindCloseEnoughColony` @113ada | 350 | `FUN_1020_0de5` | reaches no display call | Rule: compared by calls, constants and random ranges |
-| `AddAttackActions` @113c38 | 336 | `FUN_1020_0f82` | not shown: The game engine's (the DOS 2 | Rule: compared by calls, constants and random ranges |
-| `PickAttackLoc` @113d88 | 460 | `FUN_1020_10b5` | reaches a display call only through the allocator or a library loop | Rule: compared by calls, constants and random ranges |
-| `AddColonizeAction` @113f54 | 1578 | `FUN_1020_12d1` | reaches a display call only through the allocator or a library loop | Rule: compared by calls, constants and random ranges |
-| `DetermineColQuality` @11457e | 270 | `FUN_1020_1893` | reaches a display call only through the allocator or a library loop | Rule: compared by calls, constants and random ranges |
-| `DetermineStarQuality` @11468c | 296 | `FUN_1020_1a2d` | reaches a display call only through the allocator or a library loop | Rule: compared by calls, constants and random ranges |
-| `AddSatelliteActions` @1147b4 | 866 | `FUN_1020_1c73` | reaches a display call only through the allocator or a library loop | Rule: compared by calls, constants and random ranges |
-| `PerformActions` @114b16 | 716 | `FUN_1020_20ff` | not shown: The game engine's (the DOS 2 | Rule: compared by calls, constants and random ranges |
-| `SupportColony` @114de2 | 40 | `FUN_1020_2387` | reaches no display call | Rule: compared by calls, constants and random ranges |
-| `FinishShips` @114e0a | 40 | `FUN_1020_23e6` | reaches no display call | Rule: compared by calls, constants and random ranges |
-| `GoExplore` @114e32 | 418 | `FUN_1020_2445` | not shown: The game engine's (the DOS 2 | Rule: compared by calls, constants and random ranges |
-| `GoAttack` @114fd4 | 478 | `FUN_1020_25e7` | not shown: The game engine's (the DOS 2 | Rule: compared by calls, constants and random ranges |
-| `GoColonize` @1151b2 | 538 | `FUN_1020_283d` | not shown: The game engine's (the DOS 2 | Rule: compared by calls, constants and random ranges |
-| `BuildAFleet` @1153cc | 552 | `FUN_1020_2a80` | reaches a display call only through the allocator or a library loop | Rule: compared by calls, constants and random ranges |
-| `AddShipToQueue` @1155f4 | 122 | `FUN_1020_2ec3` | reaches no display call | Rule: compared by calls, constants and random ranges |
-| `MineMetal` @11566e | 476 | `FUN_1020_2f9d` | reaches a display call only through the allocator or a library loop | Rule: compared by calls, constants and random ranges |
-| `SpendPercentOnTech` @11584a | 104 | `FUN_1020_3322` | reaches no display call | Rule: compared by calls, constants and random ranges |
-| `SaveFleets` @1158b2 | 488 | `FUN_1020_33f0` | not shown: The game engine's (the DOS 2 | Rule: compared by calls, constants and random ranges |
+| `AddShipFinishingActions` @113780 | 220 | `FUN_1020_09de` | reaches a display call only through the allocator or a library loop | Rule: read against Windows (13 Dec 2026) |
+| `AddTerraformingActions` @11385c | 380 | `FUN_1020_0b51` | reaches a display call only through the allocator or a library loop | Rule: read against Windows (13 Dec 2026) |
+| `AddExploreActions` @1139d8 | 258 | `FUN_1020_0ceb` | reaches a display call only through the allocator or a library loop | Rule: read against Windows (13 Dec 2026) |
+| `FindCloseEnoughColony` @113ada | 350 | `FUN_1020_0de5` | reaches no display call | Rule: read against Windows (13 Dec 2026) |
+| `AddAttackActions` @113c38 | 336 | `FUN_1020_0f82` | not shown: The game engine's (the DOS 2 | Rule: read against Windows (13 Dec 2026) |
+| `PickAttackLoc` @113d88 | 460 | `FUN_1020_10b5` | reaches a display call only through the allocator or a library loop | Rule: read against Windows (13 Dec 2026) |
+| `AddColonizeAction` @113f54 | 1578 | `FUN_1020_12d1` | reaches a display call only through the allocator or a library loop | Rule: read against Windows (13 Dec 2026) |
+| `DetermineColQuality` @11457e | 270 | `FUN_1020_1893` | reaches a display call only through the allocator or a library loop | Rule: read against Windows (13 Dec 2026) |
+| `DetermineStarQuality` @11468c | 296 | `FUN_1020_1a2d` | reaches a display call only through the allocator or a library loop | Rule: read against Windows (13 Dec 2026) |
+| `AddSatelliteActions` @1147b4 | 866 | `FUN_1020_1c73` | reaches a display call only through the allocator or a library loop | Rule: read against Windows (13 Dec 2026) |
+| `PerformActions` @114b16 | 716 | `FUN_1020_20ff` | not shown: The game engine's (the DOS 2 | Rule: read against Windows (13 Dec 2026) |
+| `SupportColony` @114de2 | 40 | `FUN_1020_2387` | reaches no display call | Rule: read against Windows (13 Dec 2026) |
+| `FinishShips` @114e0a | 40 | `FUN_1020_23e6` | reaches no display call | Rule: read against Windows (13 Dec 2026) |
+| `GoExplore` @114e32 | 418 | `FUN_1020_2445` | not shown: The game engine's (the DOS 2 | Rule: read against Windows (13 Dec 2026) |
+| `GoAttack` @114fd4 | 478 | `FUN_1020_25e7` | not shown: The game engine's (the DOS 2 | Rule: read against Windows (13 Dec 2026) |
+| `GoColonize` @1151b2 | 538 | `FUN_1020_283d` | not shown: The game engine's (the DOS 2 | Rule: read against Windows (13 Dec 2026) |
+| `BuildAFleet` @1153cc | 552 | `FUN_1020_2a80` | reaches a display call only through the allocator or a library loop | Rule: read against Windows (13 Dec 2026) |
+| `AddShipToQueue` @1155f4 | 122 | `FUN_1020_2ec3` | reaches no display call | Rule: read against Windows (13 Dec 2026) |
+| `MineMetal` @11566e | 476 | `FUN_1020_2f9d` | reaches a display call only through the allocator or a library loop | Rule: read against Windows (13 Dec 2026) |
+| `SpendPercentOnTech` @11584a | 104 | `FUN_1020_3322` | reaches no display call | Rule: read against Windows (13 Dec 2026) |
+| `SaveFleets` @1158b2 | 488 | `FUN_1020_33f0` | not shown: The game engine's (the DOS 2 | Rule: read against Windows (13 Dec 2026) |
 | `ResolveSpending` @115a9a | 812 | `FUN_1020_35f9` | reaches a display call only through the allocator or a library loop | Rule: read against Windows (13 Dec 2026) |
-| `ScrapShips` @115dc6 | 106 | `FUN_1020_3ac6` | reaches no display call | Rule: compared by calls, constants and random ranges |
-| `ComputeStatus` @115e30 | 880 | `FUN_1020_3b45` | reaches a display call only through the allocator or a library loop | Rule: compared by calls, constants and random ranges |
-| `MaintainShipTypes` @1161a0 | 954 | `FUN_1020_4019` | reaches a display call only through the allocator or a library loop | Rule: compared by calls, constants and random ranges |
-| `ScrapOldSats` @11655a | 126 | `FUN_1020_44d5` | reaches no display call | Rule: compared by calls, constants and random ranges |
-| `ScrapOldFighters` @1165d8 | 332 | `FUN_1020_4582` | not shown: The game engine's (the DOS 2 | Rule: compared by calls, constants and random ranges |
+| `ScrapShips` @115dc6 | 106 | `FUN_1020_3ac6` | reaches no display call | Rule: read against Windows (13 Dec 2026) |
+| `ComputeStatus` @115e30 | 880 | `FUN_1020_3b45` | reaches a display call only through the allocator or a library loop | Rule: read against Windows (13 Dec 2026) |
+| `MaintainShipTypes` @1161a0 | 954 | `FUN_1020_4019` | reaches a display call only through the allocator or a library loop | Rule: read against Windows (13 Dec 2026) |
+| `ScrapOldSats` @11655a | 126 | `FUN_1020_44d5` | reaches no display call | Rule: read against Windows (13 Dec 2026) |
+| `ScrapOldFighters` @1165d8 | 332 | `FUN_1020_4582` | not shown: The game engine's (the DOS 2 | Rule: read against Windows (13 Dec 2026) |
 | `GiveTypeCoolName` @116724 | 276 | `FUN_1020_4711` | reaches a display call only through the allocator or a library loop | Rule: read against Windows (13 Dec 2026) |
-| `AddActionToList` @116838 | 172 | `FUN_1020_48aa` | reaches a display call only through the allocator or a library loop | Rule: compared by calls, constants and random ranges |
-| `CountActions` @1168e4 | 192 | `FUN_1020_4967` | reaches no display call | Rule: compared by calls, constants and random ranges |
-| `FillInStarStatus` @1169a4 | 1734 | `FUN_1020_4a3d` | reaches a display call only through the allocator or a library loop | Rule: compared by calls, constants and random ranges |
-| `MarkUsedFleets` @11706a | 88 | `FUN_1020_54df` | reaches no display call | Rule: compared by calls, constants and random ranges |
+| `AddActionToList` @116838 | 172 | `FUN_1020_48aa` | reaches a display call only through the allocator or a library loop | Rule: read against Windows (13 Dec 2026) |
+| `CountActions` @1168e4 | 192 | `FUN_1020_4967` | reaches no display call | Rule: read against Windows (13 Dec 2026) |
+| `FillInStarStatus` @1169a4 | 1734 | `FUN_1020_4a3d` | reaches a display call only through the allocator or a library loop | Rule: read against Windows (13 Dec 2026) |
+| `MarkUsedFleets` @11706a | 88 | `FUN_1020_54df` | reaches no display call | Rule: read against Windows (13 Dec 2026) |
 | `FUN_001170c4` | 2 |  | a jump to `FUN_0012750c` | Not a rule |
 | `FUN_001170ca` | 2 |  | a jump to `FUN_00127e42` | Not a rule |
 | `FUN_001170d0` | 2 |  | a jump to `FUN_0010ea6a` | Not a rule |
@@ -549,11 +587,11 @@ Open: the 73 rule routines compared but not read line by line; the five where `G
 
 | Routine @ address | Bytes | Windows 2.0 | What it is | Status |
 |---|---:|---|---|---|
-| `NewFleet` @1170e4 | 396 | `FUN_1068_0000` | not shown: The game engine's (the DOS 2 | Rule: compared by calls, constants and random ranges |
-| `RemoveFleet` @117270 | 126 | `FUN_1068_01f7` | reaches a display call only through the allocator or a library loop | Rule: compared by calls, constants and random ranges |
+| `NewFleet` @1170e4 | 396 | `FUN_1068_0000` | not shown: The game engine's (the DOS 2 | Rule: read against Windows (13 Dec 2026) |
+| `RemoveFleet` @117270 | 126 | `FUN_1068_01f7` | reaches a display call only through the allocator or a library loop | Rule: read against Windows (13 Dec 2026) |
 | `CalcFleetsAtAllStars` @1172ee | 296 | `FUN_1068_0288` | reaches no display call | Not read line by line: no random number, no engine namesake |
-| `DeterminePath` @117416 | 1514 | `FUN_1068_03a9` | not shown: The game engine's (the DOS 2 | Rule: compared by calls, constants and random ranges |
-| `GiveFleetPath` @117a00 | 196 | `FUN_1068_0a94` | reaches no display call | Rule: compared by calls, constants and random ranges |
+| `DeterminePath` @117416 | 1514 | `FUN_1068_03a9` | not shown: The game engine's (the DOS 2 | Rule: read against Windows (13 Dec 2026) |
+| `GiveFleetPath` @117a00 | 196 | `FUN_1068_0a94` | reaches no display call | Rule: read against Windows (13 Dec 2026) |
 | `FUN_00117ac4` | 208 | `FUN_1068_0b69` | reaches no display call | Not read line by line: no random number, no engine namesake |
 | `FUN_00117b94` | 2 |  | a jump to `FUN_001009e2` | Not a rule |
 | `FUN_00117b9a` | 2 |  | a jump to `FUN_001028d8` | Not a rule |
@@ -576,7 +614,7 @@ Open: the 73 rule routines compared but not read line by line; the five where `G
 | `FUN_00117cfe` | 992 |  | draws (display audit: drawn by the skin) | Interface |
 | `FUN_001180de` | 82 |  | draws (display audit: drawn by the skin) | Interface |
 | `CalcShipCosts` @118130 | 790 | `FUN_10f0_05e9` | reaches no display call | Rule: read against Windows (13 Dec 2026) |
-| `CalcShipPower` @118446 | 142 | `CalcShipPower (10f0)` | reaches no display call | Rule: compared by calls, constants and random ranges |
+| `CalcShipPower` @118446 | 142 | `CalcShipPower (10f0)` | reaches no display call | Rule: read against Windows (13 Dec 2026) |
 | `FUN_001184d4` | 70 |  | draws (display audit: drawn by the skin) | Interface |
 | `FUN_0011851a` | 502 |  | draws (display audit: drawn by the skin) | Interface |
 | `FUN_00118710` | 2 |  | a jump to `FUN_00129b3a` | Not a rule |
@@ -625,23 +663,23 @@ Open: the 73 rule routines compared but not read line by line; the five where `G
 
 | Routine @ address | Bytes | Windows 2.0 | What it is | Status |
 |---|---:|---|---|---|
-| `EndTurn` @119f18 | 1814 | `FUN_1040_0038` | draws (display audit: drawn by the skin) | Rule: compared by calls, constants and random ranges |
+| `EndTurn` @119f18 | 1814 | `FUN_1040_0038` | draws (display audit: drawn by the skin) | Rule: read against Windows (13 Dec 2026) |
 | `KillUnsupportedStars` @11a62e | 268 | `FUN_1040_0925` | reaches a display call only through the allocator or a library loop | Rule: read against Windows (13 Dec 2026) |
-| `TerraformMineStars` @11a73a | 726 | `FUN_1040_0aea` | reaches a display call only through the allocator or a library loop | Rule: compared by calls, constants and random ranges |
+| `TerraformMineStars` @11a73a | 726 | `FUN_1040_0aea` | reaches a display call only through the allocator or a library loop | Rule: read against Windows (13 Dec 2026) |
 | `ScrapFleetsAndTypes` @11aa10 | 980 | `FUN_1040_0fca` | reaches a display call only through the allocator or a library loop | Rule: read against Windows (13 Dec 2026) |
-| `BuildNewShips` @11ade4 | 920 | `FUN_1040_1479` | not shown: The game engine's (the DOS 2 | Rule: compared by calls, constants and random ranges |
-| `PutNewShipAtStar` @11b17c | 232 | `FUN_1040_1a2f` | not shown: The game engine's (the DOS 2 | Rule: compared by calls, constants and random ranges |
+| `BuildNewShips` @11ade4 | 920 | `FUN_1040_1479` | not shown: The game engine's (the DOS 2 | Rule: read against Windows (13 Dec 2026) |
+| `PutNewShipAtStar` @11b17c | 232 | `FUN_1040_1a2f` | not shown: The game engine's (the DOS 2 | Rule: read against Windows (13 Dec 2026) |
 | `SpendTechMoney` @11b264 | 1476 | `FUN_1040_1b11` | reaches a display call only through the allocator or a library loop | Rule: read against Windows (13 Dec 2026) |
-| `MoveShips` @11b828 | 426 | `FUN_1040_23ed` | not shown: The game engine's (the DOS 2 | Rule: compared by calls, constants and random ranges |
-| `CheckFleetDestination` @11b9d2 | 228 | `FUN_1040_25ce` | not shown: The game engine's (the DOS 2 | Rule: compared by calls, constants and random ranges |
-| `RestoreStarsBars` @11bab6 | 272 | `FUN_1040_269d` | reaches no display call | Rule: compared by calls, constants and random ranges |
+| `MoveShips` @11b828 | 426 | `FUN_1040_23ed` | not shown: The game engine's (the DOS 2 | Rule: read against Windows (13 Dec 2026) |
+| `CheckFleetDestination` @11b9d2 | 228 | `FUN_1040_25ce` | not shown: The game engine's (the DOS 2 | Rule: read against Windows (13 Dec 2026) |
+| `RestoreStarsBars` @11bab6 | 272 | `FUN_1040_269d` | reaches no display call | Rule: read against Windows (13 Dec 2026) |
 | `ComputeIncomeAndPopulation` @11bbc6 | 1228 | `FUN_1040_27ee` | reaches a display call only through the allocator or a library loop | Rule: read against Windows (13 Dec 2026) |
-| `ColonizeAndExplore` @11c092 | 378 | `FUN_1040_2fa8` | not shown: The game engine's (the DOS 2 | Rule: compared by calls, constants and random ranges |
+| `ColonizeAndExplore` @11c092 | 378 | `FUN_1040_2fa8` | not shown: The game engine's (the DOS 2 | Rule: read against Windows (13 Dec 2026) |
 | `SetPlanetTypesForMap` @11c20c | 82 | `FUN_1040_3153` | reaches no display call | Not read line by line: no random number, no engine namesake |
-| `SetPlanetTypesForStar` @11c25e | 676 | `FUN_1040_31c3` | reaches no display call | Rule: compared by calls, constants and random ranges |
-| `ExploreStar` @11c502 | 250 | `FUN_1040_34e9` | reaches a display call only through the allocator or a library loop | Rule: compared by calls, constants and random ranges |
-| `ColonizeStar` @11c5fc | 468 | `FUN_1040_3645` | not shown: The game engine's (the DOS 2 | Rule: compared by calls, constants and random ranges |
-| `DecolonizeStar` @11c7d0 | 344 | `FUN_1040_38c0` | reaches a display call only through the allocator or a library loop | Rule: compared by calls, constants and random ranges |
+| `SetPlanetTypesForStar` @11c25e | 676 | `FUN_1040_31c3` | reaches no display call | Rule: read against Windows (13 Dec 2026) |
+| `ExploreStar` @11c502 | 250 | `FUN_1040_34e9` | reaches a display call only through the allocator or a library loop | Rule: read against Windows (13 Dec 2026) |
+| `ColonizeStar` @11c5fc | 468 | `FUN_1040_3645` | not shown: The game engine's (the DOS 2 | Rule: read against Windows (13 Dec 2026) |
+| `DecolonizeStar` @11c7d0 | 344 | `FUN_1040_38c0` | reaches a display call only through the allocator or a library loop | Rule: read against Windows (13 Dec 2026) |
 | `NoteShipPowers` @11c928 | 270 | `FUN_1040_3a2b` | reaches no display call | Not read line by line: no random number, no engine namesake |
 | `DoGameEndStuff` @11ca36 | 126 | `FUN_1040_3bd4` | reaches no display call | Rule: read against Windows (13 Dec 2026) |
 | `FUN_0011cab4` | 180 |  | not shown: The program's files and the shared game file | Interface |
@@ -650,7 +688,7 @@ Open: the 73 rule routines compared but not read line by line; the five where `G
 | `FUN_0011cc04` | 90 |  | not shown: The program's files and the shared game file | Interface |
 | `FUN_0011cc5e` | 182 |  | not shown: The game engine's (the DOS 2 | Interface |
 | `FUN_0011cd14` | 102 |  | reaches a display call only through the allocator or a library loop | Not read line by line: no random number, no engine namesake |
-| `CheckForWinner` @11cd7a | 100 | `FUN_1040_3fa6` | reaches no display call | Rule: compared by calls, constants and random ranges |
+| `CheckForWinner` @11cd7a | 100 | `FUN_1040_3fa6` | reaches no display call | Rule: read against Windows (13 Dec 2026) |
 | `DoGameSolidificationStuff` @11cdde | 1756 | `FUN_1040_4028` | reaches a display call only through the allocator or a library loop | Rule: read against Windows (13 Dec 2026) |
 | `FUN_0011d4ba` | 162 |  | reaches a display call only through the allocator or a library loop | Not read line by line: no random number, no engine namesake |
 | `FUN_0011d55c` | 2 |  | a jump to `FUN_0010a13e` | Not a rule |
@@ -697,21 +735,21 @@ Open: the 73 rule routines compared but not read line by line; the five where `G
 |---|---:|---|---|---|
 | `DoBattleStage` @11d678 | 1458 | `FUN_1018_0032` | draws (display audit: drawn by the skin) | Rule: read against Windows (13 Dec 2026) |
 | `FUN_0011dc2a` | 90 |  | reaches no display call | Not read line by line: no random number, no engine namesake |
-| `DoOneBattle` @11dc84 | 2398 | `FUN_1018_0976` | draws (display audit: drawn by the skin) | Rule: compared by calls, constants and random ranges |
-| `CalculateGroups` @11e5e2 | 404 | `FUN_1018_1340` | reaches no display call | Rule: compared by calls, constants and random ranges |
-| `CalcOneGroup` @11e776 | 234 | `FUN_1018_14f7` | reaches no display call | Rule: compared by calls, constants and random ranges |
+| `DoOneBattle` @11dc84 | 2398 | `FUN_1018_0976` | draws (display audit: drawn by the skin) | Rule: read against Windows (13 Dec 2026) |
+| `CalculateGroups` @11e5e2 | 404 | `FUN_1018_1340` | reaches no display call | Rule: read against Windows (13 Dec 2026) |
+| `CalcOneGroup` @11e776 | 234 | `FUN_1018_14f7` | reaches no display call | Rule: read against Windows (13 Dec 2026) |
 | `HaveGroupShoot` @11e860 | 1534 | `FUN_1018_172a` | draws (display audit: drawn by the skin) | Rule: read against Windows (13 Dec 2026) |
-| `PickTarget` @11ee5e | 182 | `FUN_1018_1e98` | reaches no display call | Rule: compared by calls, constants and random ranges |
+| `PickTarget` @11ee5e | 182 | `FUN_1018_1e98` | reaches no display call | Rule: read against Windows (13 Dec 2026) |
 | `FUN_0011ef14` | 320 |  | draws (display audit: drawn by the skin) | Interface |
 | `FUN_0011f054` | 916 |  | draws (display audit: drawn by the skin) | Interface |
 | `FUN_0011f3e8` | 176 |  | draws (display audit: drawn by the skin) | Interface |
 | `FUN_0011f498` | 166 |  | draws (display audit: drawn by the skin) | Interface |
-| `MakeResultMessages` @11f53e | 2254 | `FUN_1018_260b` | not shown: The game engine's (the DOS 2 | Rule: compared by calls, constants and random ranges |
-| `TotalShipPower` @11fe0c | 102 | `FUN_1018_33a6` | reaches no display call | Rule: compared by calls, constants and random ranges |
-| `CountNumShips` @11fe72 | 34 | `FUN_1018_345a` | reaches no display call | Rule: compared by calls, constants and random ranges |
-| `CalcBiggestAndNumTypes` @11fe94 | 160 | `FUN_1018_347d` | reaches no display call | Rule: compared by calls, constants and random ranges |
-| `ZeroFleetsAtStar` @11ff34 | 82 | `FUN_1018_351d` | reaches no display call | Rule: compared by calls, constants and random ranges |
-| `ResolveVictorFleetsAtStar` @11ff86 | 254 | `FUN_1018_356f` | reaches no display call | Rule: compared by calls, constants and random ranges |
+| `MakeResultMessages` @11f53e | 2254 | `FUN_1018_260b` | not shown: The game engine's (the DOS 2 | Rule: read against Windows (13 Dec 2026) |
+| `TotalShipPower` @11fe0c | 102 | `FUN_1018_33a6` | reaches no display call | Rule: read against Windows (13 Dec 2026) |
+| `CountNumShips` @11fe72 | 34 | `FUN_1018_345a` | reaches no display call | Rule: read against Windows (13 Dec 2026) |
+| `CalcBiggestAndNumTypes` @11fe94 | 160 | `FUN_1018_347d` | reaches no display call | Rule: read against Windows (13 Dec 2026) |
+| `ZeroFleetsAtStar` @11ff34 | 82 | `FUN_1018_351d` | reaches no display call | Rule: read against Windows (13 Dec 2026) |
+| `ResolveVictorFleetsAtStar` @11ff86 | 254 | `FUN_1018_356f` | reaches no display call | Rule: read against Windows (13 Dec 2026) |
 
 ### Windows: Schiffsbau, Typen Manager, Konstruktion, Liste der Flotten, Aufteilen, Nachricht senden, Autospiel, printing, play by mail
 

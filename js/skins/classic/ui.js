@@ -3641,6 +3641,7 @@ function shotSnd(ev, dflt) { return HO.rules(G).battleSounds && ev.snd ? ev.snd 
 function openBattle(bid, live) { // (live: announced in the turn's reports, not reviewed from a menu; a skin's own window may draw the two apart)
   const b = G.battles.find(x => x.id === bid);
   if (!b) { const aw = alertWords('battleGone'); if (aw) alertOver(aw, (G.opts && G.opts.lang) || HO.ownLanguage(HO.ownRules(G))); else toast('The record of that battle is no longer available.'); return; }
+  if (HO.rules(G).battleShown) HO.rules(G).battleShown(G); // (the Amiga: a shown battle sets its group limit, rules-amiga battleGroups)
   if (HO.rules(G).battlePanel) { openBattlePanel(b, live); return; }
   const c = el('canvas', { class: 'bcv', width: 760, height: 380 });
   const status = el('p', { class: 'sub' }, '');
@@ -5204,6 +5205,8 @@ function openNameStar(done, cancelled) {
     if (!n) { inp.focus(); return; }
     // NS.min: a shorter name names no star (the Mac versions)
     if (NS.min && n.length < NS.min) { finish(); return; }
+    // NS.discard: the window takes the name and keeps it nowhere (the Amiga's)
+    if (NS.discard) { finish(); return; }
     if (starTaken(NS, id, n)) { err.textContent = NS.taken.replace('%s', n); Sound.play(4000); inp.select(); return; }
     keepStar(NS, id, n);
     toast(NS.use ? `“${n}” will be among the stars of your next galaxies.` : `“${n}” has been kept.`);

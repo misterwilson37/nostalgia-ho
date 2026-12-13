@@ -251,10 +251,10 @@ calls (`GETDC`, `LOADSTRING` …); they are imports, not code of the program.
 | `BATTLEDLGPROC` @1018:0773 | — | BATTLEDLGPROC: the battle replay window | NOT A RULE | interface |
 | `FUN_1018_08cc` @1018:08cc | — | replay message pump | NOT A RULE | drawing |
 | `FUN_1018_0976` @1018:0976 | `DoOneBattle` @d07d0 | one duel: rounds by speed level, both sides' groups shoot, the planet last; the winner | RULE, implemented | js/rules-dos.js battle (fight) |
-| `FUN_1018_1340` @1018:1340 | `CalculateGroups` @d1194 | cut each side into groups (at most 5 unless 5 or more designs) | RULE, implemented | js/rules-dos.js battle (groupSize) |
+| `FUN_1018_1340` @1018:1340 | `CalculateGroups` @d1194 | cut each side into groups (at most 5 unless 5 or more designs) | RULE, implemented (corrected 13 Dec 2026: designs in slot order, the planet's group first and counted in the defender's limit, 5 or more designs fight whole) | js/rules-dos.js battle (groupSize) |
 | `FUN_1018_14f7` @1018:14f7 | `CalcOneGroup` @d1324 | build one side's groups, the planet as the defender's last unit | RULE, implemented | js/rules-dos.js battle (units) |
 | `FUN_1018_172a` @1018:172a | `HaveGroupShoot` @d1746 | a group's shots: (0-20 + 5W + 10) x WPNRAT, /6 against ships, x4 against the planet; debris | RULE, implemented | js/rules-dos.js battle |
-| `FUN_1018_1e98` @1018:1e98 | `PickTarget` @d1f0e | pick a target: colony ship, satellite, a ship from a random start, the planet | RULE, implemented | js/rules-dos.js battle (pickTarget) |
+| `FUN_1018_1e98` @1018:1e98 | `PickTarget` @d1f0e | pick a target: colony ship, satellite, a ship from a random start, the planet | RULE, implemented (corrected 13 Dec 2026: the start is drawn over every group, the planet's included; the planet fires only when no ship group had ships at the start) | js/rules-dos.js battle (pickTarget) |
 | `FUN_1018_1f67` @1018:1f67 | — | replay caption | NOT A RULE | drawing |
 | `FUN_1018_205f` @1018:205f | — | replay: draw the two sides | NOT A RULE | drawing |
 | `FUN_1018_2499 †` @1018:2499 | `ReviewBattle` @d271c | Review Battle: replay a stored duel (box 3310 after 500 years) | NOT A RULE | interface (the remake keeps one replay per star) |
@@ -295,7 +295,7 @@ calls (`GETDC`, `LOADSTRING` …); they are imports, not code of the program.
 | `FUN_1020_2387` @1020:2387 | `SupportColony` @922fc | computer player: 1.2's SupportColony @922fc | RULE, implemented | js/ai-12.js |
 | `FUN_1020_23e6` @1020:23e6 | `FinishShips` @92346 | computer player: 1.2's FinishShips @92346 | RULE, implemented | js/ai-12.js |
 | `FUN_1020_2445` @1020:2445 | `GoExplore` @9238e | computer player: 1.2's GoExplore @9238e | RULE, implemented | js/ai-12.js |
-| `FUN_1020_25e7` @1020:25e7 | `GoAttack` @9252c | computer player: 1.2's GoAttack @9252c | RULE, implemented | js/ai-12.js |
+| `FUN_1020_25e7` @1020:25e7 | `GoAttack` @9252c | computer player: 1.2's GoAttack @9252c | RULE, implemented (corrected 13 Dec 2026: builds and pays for (need + 1)/attack + 1 fighters) | js/ai-12.js |
 | `FUN_1020_283d` @1020:283d | `GoColonize` @92766 | computer player: 1.2's GoColonize @92766 | RULE, implemented | js/ai-12.js |
 | `FUN_1020_2a80` @1020:2a80 | `BuildAFleet` @9297e | computer player: 1.2's BuildAFleet @9297e | RULE, implemented | js/ai-12.js |
 | `FUN_1020_2ec3` @1020:2ec3 | `AddShipToQueue` @92c66 | computer player: 1.2's AddShipToQueue @92c66 | RULE, implemented | js/ai-12.js |
@@ -334,7 +334,7 @@ calls (`GETDC`, `LOADSTRING` …); they are imports, not code of the program.
 | `FUN_1030_03ba` @1030:03ba | `GiveGalaxyRandomCoords` @e0932 | Random style | RULE, implemented | js/rules-dos.js makeGalaxy |
 | `FUN_1030_04dc` @1030:04dc | `GiveGalaxyCircleCoords` @e0abc | Circle style | RULE, implemented | js/rules-dos.js makeGalaxy |
 | `FUN_1030_0690` @1030:0690 | `GiveGalaxyRingCoords` @e0d12 | Ring style | RULE, implemented | js/rules-dos.js makeGalaxy |
-| `FUN_1030_086f` @1030:086f | `GiveGalaxySpiralCoords` @e0fa6 | Spiral style | RULE, implemented | js/rules-dos.js makeGalaxy |
+| `FUN_1030_086f` @1030:086f | `GiveGalaxySpiralCoords` @e0fa6 | Spiral style | RULE, implemented (corrected 13 Dec 2026: a turn places a star every 360/arms degrees while below 360, so 7 arms place 8) | js/rules-dos.js makeGalaxy |
 | `FUN_1030_0bd0` @1030:0bd0 | `GiveGalaxyGridCoords` @e141e | Grid style | RULE, implemented | js/rules-dos.js makeGalaxy |
 | `FUN_1030_0c97` @1030:0c97 | `AllocateHomeStars` @e153a | home stars for the 20 slots, 20 ly apart, relaxing by 4 | RULE, implemented | js/rules-dos.js makeGalaxy |
 | `FUN_1030_0d36` @1030:0d36 | `PickUniqueHomePlanet` @e1624 | pick a home star | RULE, implemented | js/rules-dos.js makeGalaxy |

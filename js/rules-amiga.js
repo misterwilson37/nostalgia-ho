@@ -20,9 +20,15 @@
 //   - a fleet scrapped in hyperspace: the report's name and metal read from
 //     the galaxy header big-endian, as the Mac does, from one byte earlier
 //     (rules-dos limboAmiga20; docs/amiga-skin.md, "Rules differences found").
+//   - the meteor report's stale name read as the Mac reads it (signed, no
+//     wrap: staleName, below);
+//   - a Random galaxy's range widens after 2n failed tries for a star
+//     (rs.randomWiden, GiveGalaxyRandomCoords @10fa0a);
+//   - a battle's group limit: 0 (a group a design) until a battle is shown,
+//     then the screen's 4 (rs.battleGroups, DoOneBattle @11dcea).
 // Everything else, the bugs included, is the Windows program's: the colony
-// bars' overflow, the stale meteor name (not read in the Amiga: the DOS
-// ruleset's is kept).
+// bars' overflow, the stale meteor name itself. (Read line by line against
+// Windows, 13 Dec 2026: docs/coverage-amiga20.md.)
 //
 // Labels: CONFIRMED (address) = read in the German Amiga 2.0's decompile (the
 // private repo's decompiled/amiga-2.0-de, code at 0x100000).
@@ -43,8 +49,16 @@ const D = E.RULESETS.dos;
 // its own 190 and draws again while a name is taken.) The own list here is
 // the English 2.1's (assets/skins/amiga/strings-en.json), the German 2.0's in
 // lang.de (js/languages.js), the same places: 8 of the 215 differ.
-// Not traced: what writes the names file. The remake's kept names (Name a
-// Star, rs.nameAStar.use 'pool', as the DOS ruleset) stand for it.
+// CONFIRMED (13 Dec 2026): nothing writes the names file. It is read from
+// the preferences file (THE_HO!.PRF, string 61: FUN_001261d0 loads 'SNM' id
+// 0 into the handle at data+0x51c2, its count = size / 15) and written back
+// as it was (FUN_00126308); nothing else touches the handle but
+// GiveStarsValues. The shipped THE_HO!.PRF holds no SNM. Name a Star
+// ("Sterntaufe", window 203892; FUN_00124c84, opened by the won report,
+// FUN_0010e7f6 type 0x39) takes the name and, at 4 letters or more, upper-cases
+// it and compares it with the 215 (strings 119-333), and keeps it nowhere. So
+// the list is always the 215, and "Create " is never drawn: the remake's
+// window does the same (nameAStar.discard), and no kept names join the list.
 const STARS_EN = [
   'Urmel', 'Eimer', 'Mitropa', 'Trüffel', 'Fussel', 'Bebbo V', 'Gantenb', 'Suff', 'Bier', 'Wams', 'Tunix', 'Lost Ho', 'Dope',
   'Hasch', 'Rat', 'Wanne', 'Obstler', 'Bebbo I', 'Tassa', 'Wassa', 'Massa', 'Terra', 'Mars', 'Fanta', 'Koala', 'Sol', 'Sirius',
@@ -85,43 +99,77 @@ const STARS_DE = [
 ];
 const NO_NAME = { en: 'Create ', de: 'Neue Ga' }; // string 334, cut to 7
 function pickStarNames(G, base, pool, n) {
-  const N = base.length + pool.length, used = new Array(N).fill(false), out = [], fixed = E.fixed(G, 'starNameFile');
+  const N = base.length + pool.length, used = new Array(N).fill(false), out = [];
   for (let i = 0; i < Math.min(n, N); i++) {
     let r = E.RI(G, 0, N - 1);
     while (used[r]) if (++r >= N) r = 0;
     used[r] = true;
-    // the patch (fix 'starNameFile'): the names file's names as they are, the first one too
-    if (fixed) out.push(r < base.length ? base[r] : pool[r - base.length]);
-    else if (r < base.length) out.push(base[r]);
+    // (with a names file, which nothing writes: string 334, and the file's names one place off)
+    if (r < base.length) out.push(base[r]);
     else if (r === base.length) out.push(NO_NAME[G.opts && G.opts.lang === 'de' ? 'de' : 'en']);
     else out.push(pool[r - base.length]);
   }
   return out.map(x => x.slice(0, 7));
 }
 
+// ---------- the meteor report's stale name (FUN_0010dc66 case 9) ----------
+// CONFIRMED (13 Dec 2026): the meteor report (ComputeIncomeAndPopulation
+// @11bd96-11bda8: report 9, no player, no spare bytes) is "%s destroyed your colony
+// at %s." with the name at the game header + 0x16 + 16 x the record's first
+// spare word (+8), read signed (FUN_0010dc66 case 9). The report list is
+// Windows' and the Mac's (FUN_0010e2d8: 50 records drop to 40, spare bytes
+// copied only when given; a new player's list holds the two credits in
+// cleared memory, count 2), so the word is a stale one (rules-dos addLog20).
+// The Amiga reads it as the Mac does (js/rules-mac20.js staleName): signed,
+// big-endian, no 64K wrap; for 0..19 that player's name, else bytes outside
+// the names that can't be known, and the remake names no one.
+function staleName(G, w) {
+  const s = ((w & 0xffff) ^ 0x8000) - 0x8000;
+  if (s >= 0 && s < 20) { const q = G.players[s]; return q ? q.name : ''; }
+  return '';
+}
+
 // ---------- the unofficial patch (docs/fixes.md, "Amiga 2.0") ----------
 // 2.0's list (rules-dos) without 'attack16' (the Amiga's rating is worked
 // out in 32 bits) and the DOS program's Yes/No keys ('yesNoKeys'), with
-// Organize Ships' 7, the Amiga's hyperspace report and the names file's slip
+// Organize Ships' 7, the Amiga's hyperspace report and the battle groups' limit
 const FIX_TEXT = {
+  meteorReport: 'A colony wiped out by a meteor shower was reported as “… destroyed your colony”, naming whoever a report ten messages earlier happened to leave behind, or reading a name out of whatever memory lay past the game’s own data. The patch reports “A meteor shower destroyed your colony at …”.',
   orgFuelCount: 'Organize Ships gives every fleet of the design the average fuel used, but counted at most 7 fleets (the window’s eight piles less one), so with 8 or more the average came out too high. The patch divides by the real number of fleets.',
   scrapLimbo: 'A fleet marked for scrapping while it was in hyperspace was reported “at” the star before the first one, which is part of the galaxy’s header: an empty name, and no metal unless the 8th home slot’s star number happened to be yours. The patch reports it “at hyperspace” with no metal, as 3.0.1 does.',
 };
 const FIXES = D.fixes.filter(f => f.id !== 'attack16' && f.id !== 'yesNoKeys').map(f => FIX_TEXT[f.id] ? Object.assign({}, f, { text: FIX_TEXT[f.id] }) : f)
-  .concat([{ id: 'starNameFile', title: 'Star names from earlier games are drawn as they are',
-    text: 'When names kept from earlier games joined the star names, the program counted them one place off: one number gave a star the first seven letters of the next text in its list, “Create ” (in German “Neue Ga”), and the first kept name was never drawn. The patch draws every kept name and no stray text.' }]);
+  .concat([{ id: 'battleGroups', title: 'Battles are fought in groups from the first one',
+    text: 'The program limited a battle’s groups by the screen’s height (4 on a 256-line screen), but set that limit only when a battle was shown, so until a battle was reviewed every design fought as one group, and a reviewed battle could be fought differently from the real one. The patch uses the screen’s 4 from the start.' }]);
 
 E.registerRules('amiga', Object.assign({}, D, {
   label: 'Amiga 2.0 (1994)',
   family: '2.0', edition: { version: '2.0', name: 'Amiga', platform: 'Amiga', year: 1994 }, skins: ['amiga'],
   version: '2.0', platform: 'Amiga', year: 1994,
   starNames: STARS_EN, pickStarNames, starNamesDe: STARS_DE,
+  // Name a Star keeps nothing (FUN_00124c84, above): the window, no names file
+  nameAStar: Object.assign({}, D.nameAStar, { use: null, discard: true }),
   // the bars (rules-dos tradeAmiga: FUN_001124d2, GiveBarPercent @112412, the drag FUN_0011233a)
   dragShare: D.amigaBars.drag, giveShare: D.amigaBars.give,
   growthOnce: true,                       // ComputeIncomeAndPopulation @11bef0-11bf2e
   attack32: true,                         // CalcShipCosts @1183b0-118438 (the same WPNRAT, data+0xc7c)
   orgPiles: 8,                            // FUN_001229ea: 2 x 4 piles (data+0x75e6, 0x75e8)
+  staleName,                              // FUN_0010dc66 case 9 (above)
+  randomWiden: true,                      // GiveGalaxyRandomCoords @10fa0a-10fa1e (rules-dos makeGalaxy)
   limbo: D.limboAmiga,                    // FUN_0011aa10, report FUN_0010dc66
+  // CONFIRMED (DoOneBattle @11dc84-11dd10, CalculateGroups @11e5e2): a
+  // battle's group limit (data+0x6de4) is 0 when the program starts and is
+  // set only when a battle is shown: 3 under 256 lines, 4 to 399, 5 from 400
+  // (the skin's 640 x 256 screen: 4). The turn's battles are never shown
+  // (DoBattleStage calls DoOneBattle with 0, @11f446); reviewing one
+  // (FUN_0011f3e8) fights it again, shown. So until a battle is reviewed in a
+  // session every design is one group (rules-dos battle: N = the side's
+  // ships), then 4 at most; with the patch 4 from the start. (Windows and the
+  // Mac: 5.) The review fights again with the limit then in force, so it can
+  // differ from the turn's battle; the remake's review shows the battle as
+  // it was fought.
+  battleGroups: (G) => (E.fixed(G, 'battleGroups') || G._amigaShown ? 4 : 0),
+  battleShown: (G) => { if (!G._amigaShown) Object.defineProperty(G, '_amigaShown', { value: true, enumerable: false, writable: true, configurable: true }); },
   fixes: FIXES,
   patchVersion: null,                     // 2.0.1, as engine.js names a version's patch
 }));

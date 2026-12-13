@@ -309,7 +309,7 @@ routines, so "Not a rule" here is no longer "unread" there.
 | `SupportColony` @922fc | computer player step, ported | RULE, implemented | js/ai-12.js |
 | `FinishShips` @92346 | computer player step, ported | RULE, implemented | js/ai-12.js |
 | `GoExplore` @9238e | computer player step, ported | RULE, implemented | js/ai-12.js |
-| `GoAttack` @9252c | computer player step, ported | RULE, implemented | js/ai-12.js |
+| `GoAttack` @9252c | computer player step, ported | RULE, implemented (corrected 13 Dec 2026: (need + 1)/attack + 1 fighters, @926dc-92748) | js/ai-12.js |
 | `GoColonize` @92766 | computer player step, ported | RULE, implemented | js/ai-12.js |
 | `BuildAFleet` @9297e | computer player step, ported | RULE, implemented | js/ai-12.js |
 | `AddShipToQueue` @92c66 | computer player step, ported | RULE, implemented | js/ai-12.js |
@@ -449,10 +449,10 @@ routines, so "Not a rule" here is no longer "unread" there.
 |---|---|---|---|
 | `DoBattleStage` @d0004 | who fights where: holder against each other player in turn, one duel each | RULE, implemented | js/rules-dos.js battle20 |
 | `DoOneBattle` @d07d0 | one duel: rounds by speed, groups shoot, winner | RULE, implemented | js/rules-dos.js battle fight() |
-| `CalculateGroups` @d1194 | cut each side into at most 5 groups | RULE, implemented | js/rules-dos.js battle groupSize |
+| `CalculateGroups` @d1194 | cut each side into at most 5 groups | RULE, implemented (corrected 13 Dec 2026: slot order, the planet first and counted, 5 or more designs whole) | js/rules-dos.js battle groupSize |
 | `CalcOneGroup` @d1324 | build one group | RULE, implemented | js/rules-dos.js battle units |
 | `HaveGroupShoot` @d1746 | a group's shots, damage, debris | RULE, implemented | js/rules-dos.js battle fight() |
-| `PickTarget` @d1f0e | colony ship, satellite, random ship, planet | RULE, implemented | js/rules-dos.js battle pickTarget |
+| `PickTarget` @d1f0e | colony ship, satellite, random ship, planet | RULE, implemented (corrected 13 Dec 2026: the random start over every group, the planet's included) | js/rules-dos.js battle pickTarget |
 | `DrawAllGroups` @d207c | battle display: both sides' groups, or "no information" (October 2026) | NOT A RULE | drawing (`rs.battlePanel`) |
 | `DrawOneGroup` @d214e | battle display: a group's picture, damage bar and words (October 2026) | NOT A RULE | drawing (`rs.battlePanel`) |
 | `ReviewBattle` @d26e6 | replay a stored battle | NOT A RULE | interface |
@@ -480,7 +480,7 @@ routines, so "Not a rule" here is no longer "unread" there.
 | `GiveGalaxyRandomCoords` @e041c | Random style (unreachable in 1.2) | RULE, implemented | js/rules-dos.js makeGalaxy |
 | `GiveGalaxyCircleCoords` @e05a6 | Circle style | RULE, implemented | js/rules-dos.js makeGalaxy |
 | `GiveGalaxyRingCoords` @e07fc | Ring style (unreachable in 1.2) | RULE, implemented | js/rules-dos.js makeGalaxy |
-| `GiveGalaxySpiralCoords` @e0a90 | Spiral style (unreachable in 1.2) | RULE, implemented | js/rules-dos.js makeGalaxy |
+| `GiveGalaxySpiralCoords` @e0a90 | Spiral style (unreachable in 1.2) | RULE, implemented (corrected 13 Dec 2026: 7 arms place 8 stars a turn, as the code steps) | js/rules-dos.js makeGalaxy |
 | `GiveGalaxyGridCoords` @e0f08 | Grid style (unreachable in 1.2) | RULE, implemented | js/rules-dos.js makeGalaxy |
 | `AllocateHomeStars` @e1024 | home stars 20 ly apart, relaxing by 4 | RULE, implemented | js/rules-dos.js makeGalaxy |
 | `PickUniqueHomePlanet` @e110e | pick a home star | RULE, implemented | js/rules-dos.js makeGalaxy |

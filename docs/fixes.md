@@ -49,7 +49,7 @@ their entries are below so the list is complete, but their rulesets list no fixe
 | Mac 1.2 | 4 | 8 | 2 |
 | 2.0 | 12 (7 + the Amiga skin's three + the DOS skin's Yes/No keys + the German "von einem") | 5 | 3 |
 | Mac 2.0.1 | 7 | 5 | 2 |
-| Amiga 2.0 | 11 (2.0's without `attack16` and `yesNoKeys`, + `starNameFile`) | 4 | 2 |
+| Amiga 2.0 | 11 (2.0's without `attack16` and `yesNoKeys`, + `battleGroups`) | 6 | 1 |
 | Mac 3.0.1 | 6 | 6 | 3 |
 | 4.0.5 | 11 fixed (+ 3 the remake already plays fixed, + 3 with nothing in the remake to fix) | 4 | 6 |
 | Mac 4.0.5 | 7 fixed (+ 3 the remake already plays fixed, + 1 with nothing in the remake to fix) | 4 | 6 |
@@ -347,9 +347,10 @@ Its list is 2.0's without `attack16` (the Amiga works the rating out in 32 bits)
 
 ### Obvious bug (fixed in 2.0.1)
 
-1. **`meteorReport`**: kept from 2.0's 1, *not read in the Amiga*: the Amiga's own report code
-   for a meteor shower has not been read, so the ruleset keeps the Windows behaviour (the stale
-   name) unpatched. *Fix:* as 2.0.
+1. **`meteorReport`**: as 2.0's 1, read in the Amiga 13 Dec 2026 (`ComputeIncomeAndPopulation`
+   @11bd96-11bda8, report 9; `FUN_0010dc66` case 9): the same stale word, read as the Mac reads it
+   (signed, no 64K wrap; 0 to 19 a player's name, else bytes past the names, where the remake
+   names no one; `js/rules-amiga.js` `staleName`). *Fix:* as 2.0.
 2. **`orgFuelCount`**: the Aufteilen der Schiffe window (`FUN_001229ea`) has 2 × 4 piles and
    divides the fuel used by the fleets counted up to piles − 1 = 7, so with 8 fleets the
    average comes out too high (Windows: 11 of 12). *Fix:* divide by the real number
@@ -362,17 +363,19 @@ Its list is 2.0's without `attack16` (the Amiga works the rating out in 32 bits)
    (`js/rules-dos.js` `limboAmiga20`; `docs/amiga-skin.md`, "Rules differences found").
    *Fix:* "at hyperspace", no metal, as 2.0.
 6. **`deBattleLines`** and 7. **`deFleetCase`**: the remake's German game texts are DOS 2.0's
-   (`js/languages.js`); the Amiga's own German strings have neither slip (its battle lines are
-   the skin's, from `texte.pff`, and it has no "Ein %s" fleet), so in the Amiga skin only the
-   reports' "von Ein" shows, from the borrowed text. *Fix:* as 2.0.
+   (`js/languages.js`). The Amiga's battle lines are the skin's, from `texte.pff`, without the
+   slip; its reports' fleet is its own "Ein %s (%d/%d) %s" (`FUN_00117ac4`, data 0x202740; first
+   written here, wrongly, that it has none), so "Die Flotte von Ein …" is the Amiga's own slip
+   too. *Fix:* as 2.0.
 8. **`amigaTenths`**, 9. **`amigaChatNames`**, 10. **`amigaEndTurnEn`**: 2.0's 8, 9 and 10, the
    Amiga skin's own.
-11. **`starNameFile`** (`GiveStarsValues` @1105d0, found 13 Dec 2026): the names are numbered
-    0 to 214 for strings 119-333 and from 215 for the names file, but a draw is read as a
-    string while it is below 216: 215 gives string 334 ("Create new galaxy", "Neue Galaxis
-    erstellen"), cut to seven letters as every name is ("Create ", "Neue Ga"), and the file's
-    first name is never drawn. Only with a names file (kept star names, the remake's
-    `nameAStar` pool). *Fix:* each number names its own entry.
+11. **`battleGroups`** (`DoOneBattle` @11dc84-11dd10 and @11f446, found 13 Dec 2026): a side
+    is split into at most as many groups as the screen has rows (4 on a 256-line screen), but
+    the program sets that limit only when it shows a battle, and it starts at 0: until a battle
+    has been reviewed, every design fights as one group, and a reviewed battle is fought again
+    with the limit it then has. *Fix:* 4 from the start (`rs.battleGroups`). (A fix
+    `starNameFile`, for a names-file slip in `GiveStarsValues`, was added and dropped the same
+    day: nothing writes the names file, so the slip can't happen.)
 
 **Not in its list:** `attack16` (`CalcShipCosts` @1183b0-118438 is 32 bits) and `yesNoKeys`
 (the DOS skin).
@@ -389,13 +392,17 @@ Its list is 2.0's without `attack16` (the Amiga works the rating out in 32 bits)
   letters ("Gantenb", "Lost Ho").
 - Organize Ships averages the fuel and clears the orders; players who are out still play; no
   command to give up a colony: as 2.0.
+- Name a Star ("Sterntaufe", `FUN_00124c84`) takes the winner's name and keeps it nowhere
+  (it only compares it with the 215 names); nothing writes the names file (`SNM`), so every
+  galaxy's names are the 215 (`nameAStar.discard`).
+- The Random galaxy widens its range by 1 after more than 2n failed tries in a row
+  (`GiveGalaxyRandomCoords` @10fa0a-10fa1e; `rs.randomWiden`); Windows tries forever.
 
 ### Unclear (left; for the developers)
 
 1. Organize Ships reloads colony ships, and underfunded colonies still grow: as 2.0's 2 and 3
-   (the same routines; compared, not read line by line).
-2. What writes the Amiga's names file (`SNM`): `GiveStarsValues` reads it, and nothing found
-   in the program writes it.
+   (the same routines, read line by line 13 Dec 2026). (A second item, what writes the names
+   file, was settled the same day: nothing does; see the quirks.)
 
 ---
 

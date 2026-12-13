@@ -25,7 +25,12 @@ The display audit is finished (`node tools/display-audit.js amiga20`: 861 functi
    (the budget bars trade with Savings alone, growth's third case, the computers' attack rating in 32 bits, Organize Ships counts
    at most 7 fleets, the star names). **Built 13 Dec 2026** at Jake's ask: the `amiga` ruleset (`js/rules-amiga.js`), which
    the skin now plays by default, with its patch 2.0.1 (`docs/fixes.md`, "Amiga 2.0"); it also plays the Amiga's hyperspace
-   scrap report. Open: 73 rule routines compared but not read line by line; the meteor report; who writes the names file.
+   scrap report. **All 96 rule routines read line by line by the end of 13 Dec 2026**, which settled the meteor report (the
+   stale name, read as the Mac reads it) and the names file (nothing writes it; Name a Star keeps nothing), and found two more
+   differences, built the same day: the Random galaxy widens when it can't place a star, and a battle's groups are limited
+   (to 4) only once a battle has been shown (the patch's `battleGroups`). The Name a Star window's German words are now the
+   Amiga's, "Taufen Sie einen Stern:" (string 830). Open: `docs/coverage-amiga20.md`, the end of "What the Amiga does
+   differently".
 
 
 The project's rule is that answers come from the version's own code, so the skin follows the

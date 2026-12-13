@@ -651,8 +651,9 @@ function goAttack(C, src, target) {
     if (pathOK(G, p, src, target, maxR(G, f) - used(G, f), maxR(G, f))) { C.used.add(f); cls[target] = 5; orderMove(G, f, target); return; }
     if (used(G, f) !== 0 && cls[f.star] > 7) { C.used.add(f); return; }
   }
-  const n = trunc(need / Math.max(1, C.att(T.fighter))), cost = n * E.designCost(G, T.fighter).metal;
-  if (cost <= C.offB && cost <= C.totalMetal) { C.offB -= cost; buildAFleet(C, T.fighter, src, n + 1); }
+  // (need + 1) / attack + 1 fighters, and their metal (asm @926dc; 2.0 the same)
+  const n = trunc((need + 1) / Math.max(1, C.att(T.fighter))) + 1, cost = n * E.designCost(G, T.fighter).metal;
+  if (cost <= C.offB && cost <= C.totalMetal) { C.offB -= cost; buildAFleet(C, T.fighter, src, n); }
 }
 // GoColonize @92766: the first idle colony ship goes, if it can; else one is built
 function goColonize(C, src, target) {

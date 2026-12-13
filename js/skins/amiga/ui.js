@@ -151,7 +151,7 @@ const WORDS = {
   lostGame: ['Sie wurden aus dem Spiel gelöscht.', 'You have just been eliminated from the game.', 'Vous venez d’être éliminé de la partie.', 'Oyundan elendin.', 'Acabas de ser eliminado de la partida.'],
   diedN: ['%1 Tote', '%1 died', '%1 morts', '%1 öldü', '%1 muertos'],
   quoVadis: ['Hoppla? Wo geht es hin??', 'Hm? Quo vadis?', 'Hm ? Quo vadis ?', 'Hm? Quo vadis?', '¿Eh? ¿Quo vadis?'],
-  nameStarTitle: ['Sterntaufe', 'Name a Star', 'Baptiser une étoile', 'Bir yıldıza ad ver', 'Bautiza una estrella'], nameStarAsk: ['Geben Sie einem neuen Stern einen Namen:', 'Please name a new star:', 'Nommez une nouvelle étoile :', 'Yeni bir yıldıza ad ver:', 'Pon nombre a una estrella nueva:'],
+  nameStarTitle: ['Sterntaufe', 'Name a Star', 'Baptiser une étoile', 'Bir yıldıza ad ver', 'Bautiza una estrella'], nameStarAsk: ['Taufen Sie einen Stern:', 'Please name a new star:', 'Nommez une nouvelle étoile :', 'Yeni bir yıldıza ad ver:', 'Pon nombre a una estrella nueva:'],
   // (strings 682-694 and 757-765: the Options windows and Send Message, English and German)
   fast: ['Schnell', 'Fast', 'Rapide', 'Hızlı', 'Rápido'], slow: ['Langsam', 'Slow', 'Lent', 'Yavaş', 'Lento'], animBattle: ['Animierte Kämpfe', 'Animated Battle', 'Combats animés', 'Canlandırılmış savaş', 'Combate animado'],
   ctl1: ['Eine kürzere Kontrollzeit führt zu', 'A shorter control time causes', 'Un temps de contrôle plus court', 'Daha kısa bir kontrol süresi', 'Un tiempo de control más corto'],
