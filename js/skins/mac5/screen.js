@@ -877,7 +877,7 @@ T.mapUnder = (cx, i) => {
 };
 // The Planet Info Box (FUN_10092300; Window > Hide Planet Info Box, ⌘I): with a cell over 8, under the selected star's picture, 101 x 75
 // (120 x 75 for a colony of yours with its terraform / mine gauge), its backdrop PICT 10000 (109, 246)-(210, 321) or (473, 163)-(593, 238)
-// blended through a round rect (12); Geneva 9 in green (the colour table's +0x48: #54b53a sampled from shot 008): the name bold, centred,
+// blended through a round rect (12); Geneva 9 in green (the colour table's +0x48: 0x0ccc, 0xb85f, 0x170a, #0db817; shot 008's #54b53a is that in P3): the name bold, centred,
 // at 12; then the rows at 25, 35, 45, 55, 65, the labels at 39 left of the centre and the figures at the centre + 1 (STR# 6001):
 // a colony of yours "Income:" and "Pop:"; a star known to be someone's "Owner:" and "Pop:"; another explored star "Info:" (the year it
 // was seen) and "Owner:" (or "No One"); then "Temp:", "Grav:" (%d.%02dG of your home's) and "Metal:". A star never explored: "No
@@ -968,7 +968,7 @@ T.afterDraw = () => {
 // ---------- End Turn (unit 5) ----------
 // LHoEndTurnView (FUN_100a6f64; PPob 136 'Hend', 83 x 83): the glass globe, PICT 10000 (0, 423)-(83, 506), or (85, 423)-(168, 506) while
 // pressed, in transparent mode; on it the clock's window, PICT 10000 (158, 147)-(196, 167) at (22, 50), and in it the time the turn has
-// taken, minutes:seconds, Geneva 9, right-aligned at 55 on the baseline 63, in the colour table's +0x12 (green, sampled from shot 034).
+// taken, minutes:seconds, Geneva 9, right-aligned at 55 on the baseline 63, in green (shot 034's #54c83c, taken out of its P3: #00cb08; that is not the table's +0x12, #1fb714, so which entry is not settled).
 // A click inside the oval ends the turn (FUN_100a6dd4: PtInRgn on the oval). It stands at the map's foot left (shots 008, 034: 7 in
 // from the map's edge, 4 above the scroll bar). (The timed turn's clock and arc: below.)
 const CLK = { last: null, timer: null };
@@ -1110,7 +1110,7 @@ T.afterMsg = (box, info) => {
 // first) and what the metal allows, then no more than the colony's capacity left; the cost of n is Dev + (n - 1) Pro (or n Pro), n Metal.
 // The window opens on the design chosen last in this game, else the newest (FUN_10099420); with none, on a Scout at the best tech.
 // A Platinum list (the Build Ships, Scrap Ship Types and Group Fleets lists: shots 015, 019, 090, jake3 004): the PPob rect holds a 2-pixel
-// focus ring (#7575c8 outside, #5959ac in), then the list's dark frame, #eeeeee inside, and at its right a scroll bar 15 wide (a black line,
+// focus ring (#7575ce outside, #5959b2 in), then the list's dark frame, #eeeeee inside, and at its right a scroll bar 15 wide (a black line,
 // then a 14-pixel track) with both arrows together at the foot, 15 each. While the list fits there is no thumb and the arrows are grey on the
 // flat track (the shots); while it does not, the thumb and arrows are the map's bars' (shot 008).
 function listFrame(list, x, y, w, h) {

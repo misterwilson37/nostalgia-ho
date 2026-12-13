@@ -153,9 +153,13 @@ The rules are done (`coverage-505.md`), the display audit is finished (`node too
    green text (colour table +0x48, `0x0ccc, 0xb85f, 0x170a`, #0db817) reads #54b53a in shot 008, and the budget bars' fills differ the
    same way; converting the code's colours from sRGB to Display P3 gives the shots' numbers to 1 level (Kamino, Rho, Proxima, the green
    text). Profiles found: "Display" in the mac-5.0.5, ios-1.2.9, win-4.0.5 and some dos-2.0.1 captures; "LG HDR 4K" (another monitor)
-   in palm-5's; sRGB in mac-1.2F's; none in the rest. Done: the 5.0.5 budget and technology bars (above, item 2). **Left:** the other
-   colours the skins sampled from profiled shots (mac5's `#54b53a` and its kin, the iOS, w95 and Palm skins), each to take back out of
-   its shot's profile, or better from the program's own colour where the code has one.
+   in palm-5's; sRGB in mac-1.2F's; none in the rest. Done: the 5.0.5 budget and technology bars (above, item 2); and (13 Dec 2026) every other colour
+   the mac5 skin sampled from a profiled shot, taken back out of P3 (the desktop #565689, menu highlight #3d3dd0, scroll bars and
+   focus ring #acacdf, #9999ff, #6060b9, #5959b2, #a6a6e5, #7575ce, the dark frames), the info text from the code (#0db817). The
+   claude-check runs of OS 9 (no profile) show #9999ff as drawn, which checks the conversion. Not settled: which colour-table entry
+   the clock's time is (shot 034's #54c83c is #00cb08 out of P3, no entry of the PEF's data). The Palm skin needs nothing (its colours
+   are the Palm OS palette's). **Left:** the iOS, w95, dos, amiga and mac12 (4.0.5 System 7 shots) skins, checked against their
+   profiled captures.
 
 ## Where it stood (26 Nov 2026; history: `mac5` has been built since, see the units)
 
