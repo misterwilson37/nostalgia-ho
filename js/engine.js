@@ -1580,7 +1580,16 @@ function newGame(opts) {
   // 17th to 20th to the 17th to 20th players, and the Palm's 9 are dealt from the same draw.
   // (Until 12 Dec 2026 people had -1, no outfit, and every version only 16: hot-seat people showed no hat to each other.)
   // (the patch's new outfits, past the version's own, come after them in order: the Palm's 10th to 20th, 5.0.5's 17th to 20th)
-  const own = Math.min(16, outfits(rs, false)), nOut = Math.max(own, outfits(rs, !!opts.patch)), faces0 = shuffle(G, [...Array(16).keys()]);
+  // rs.outfitsOfSlots (CONFIRMED, 13 Dec 2026: 5.0.5 FUN_1006c4d0's end, iOS 0x10002a38c's end, the Palm FUN_000232e6's end): the
+  // version's outfits 0, 1, 2 ... in a list, and for each of the first n places (n the players) a swap with place rand(0, n - 1), so
+  // n players always wear the first n outfits, mixed (player +0x8d; iOS +0x95). (Past the version's own, the patch's, as below.)
+  const own = Math.min(16, outfits(rs, false)), nOut = Math.max(own, outfits(rs, !!opts.patch));
+  let faces0;
+  if (rs.outfitsOfSlots) {
+    faces0 = [...Array(16).keys()];
+    const m = Math.min(nPlayers, own);
+    for (let i = 0; i < m; i++) { const j = RI(G, 0, m - 1); [faces0[i], faces0[j]] = [faces0[j], faces0[i]]; }
+  } else faces0 = shuffle(G, [...Array(16).keys()]);
   const faces = faces0.filter(f => f < own).concat(Array.from({ length: nOut - own }, (_, k) => own + k));
   const AI = aiOf(G);
   for (let i = 0; i < nPlayers; i++) {

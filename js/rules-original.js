@@ -611,6 +611,9 @@ function makeGalaxy(G, opts, nPlayers, maxStars) {
   } else if (shape === 'random') { // FUN_1006d280
     S = up3(trunc(Math.sqrt(25 * n) * (70 + dens) / 63));
     const h = trunc(S / 2), a = h - 2, b = S % 2 === 1 ? h - 2 : h - 3;
+    // (5.0.5 draws the b range first, FUN_1006d280 @1006d3a8; iOS and Android
+    // the a range first, 0x10002a38c @0x10002ad84, CreateGalaxy @0x2ab804: the
+    // same in play, as the remake draws from its own random numbers)
     for (let i = 0, guard = 0; i < n;) {
       P[i].x10 = RI(G, 0, b * 10) + RI(G, 0, a * 10) + 20;
       P[i].y10 = RI(G, 0, b * 10) + RI(G, 0, a * 10) + 20;
@@ -683,13 +686,16 @@ function makeGalaxy(G, opts, nPlayers, maxStars) {
     const h = trunc(s / 2), Rr = Math.max(h + 3, trunc((s + 6) * nPlayers / 6));
     S = Rr + h + 3;
     const as = trunc((trunc(nPlayers / 2) + 360) / nPlayers);
-    let w = h * 10;
+    // CONFIRMED (FUN_1006dff0's lVar15; iOS 0x10002a38c case 3, uVar43, 12 Dec 2026):
+    // each widening after 50 tries adds 2 to the half-width hw for good, so
+    // every later star's cluster centre is worked out with the wider hw
+    let w = h * 10, hw = h;
     for (let i = 0; i < n; i++) {
       const ang = as * order[i % nPlayers];
-      let cx = (trunc(Rr * COS[ang] / 100) - h) * 10, cy = (trunc(Rr * SIN[ang] / 100) - h) * 10;
+      let cx = (trunc(Rr * COS[ang] / 100) - hw) * 10, cy = (trunc(Rr * SIN[ang] / 100) - hw) * 10;
       for (let t = 0; ; ) {
         P[i].x10 = cx + RI(G, 0, w) + RI(G, 0, w); P[i].y10 = cy + RI(G, 0, w) + RI(G, 0, w);
-        if (++t > 50) { t = 0; w += 20; cx -= 20; cy -= 20; }
+        if (++t > 50) { t = 0; w += 20; hw += 2; cx -= 20; cy -= 20; }
         if (okFwd(i)) break;
       }
     }
@@ -836,7 +842,12 @@ function afterSetup(G) {
         second = near;
         near.owner = p.id; setPopU(near, 5000); near.metal = 2500;
         near.t = p.homeT + RI(G, 500, 1000) / 10 * (RI(G, 1, 2) === 1 ? 1 : -1);
-        near.g = p.homeG * (1 + RI(G, 20, 50) / 100 * (RI(G, 1, 2) === 1 ? 1 : -1));
+        if (is505(G)) {
+          // CONFIRMED (FUN_1006f640 @ the second colony; iOS 0x10002a38c the same, 13 Dec 2026):
+          // the change is g x pct / 100 in hundredths, cut toward zero, not rounded
+          const g = g100(p.homeG), pct = RI(G, 20, 50) * (RI(G, 1, 2) === 1 ? 1 : -1);
+          near.g = (g + trunc(g * pct / 100)) / 100;
+        } else near.g = p.homeG * (1 + RI(G, 20, 50) / 100 * (RI(G, 1, 2) === 1 ? 1 : -1));
         near.oInc = -7500; near.oSink = 5000; near.terra = 0.5;
         p.budget.col[near.id] = 0.05;
         // CONFIRMED (FUN_1006f640, the colony list at player
@@ -3085,6 +3096,7 @@ E.registerRules('original', {
 Object.defineProperties(E.RULESETS.original, Object.fromEntries(Object.entries({
   // the 5.0.5 turn (is505 above); js/rules-palm.js sets it too
   turn505: true,
+  outfitsOfSlots: true, // n players wear the first n outfits, mixed (FUN_1006c4d0's end; js/engine.js newGame)
   // CONFIRMED (FUN_10059570, the New Game window; its table, 25 records of 0x74 bytes, the rank's name first, at 0xeaa50 of the
   // program's PEF, the rank by the preferences' master points): from +0x2c, the lowest home system you may start as (HumS: the
   // items below it greyed, 1 Outpost ... 7 Abundant), the most computers (NumC), how many home systems the computers may be given

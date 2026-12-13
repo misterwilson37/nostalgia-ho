@@ -132,6 +132,21 @@ The rules are done (`coverage-505.md`), the display audit is finished (`node too
    third); (d) "Explore distant stars" looks at stars whose record is more than 100 years old (never seen counts), not only stars
    never explored, and says so before it looks (`FUN_10079690`; iOS case 1). The max(1)s the remake keeps on the prototypes' and monster's numbers are not in the code, but the starting techs (R6, V2,
    W2, S2) mean they can never apply. (The Valdez commit, `fb3353d`, names the leak's routine as `FUN_100751d0`; it is `FUN_10077aa0`.)
+17. ~~**The new galaxy (found 12-13 Dec 2026, reading iOS's new galaxy line by line).**~~ **Done 13 Dec 2026**, for 5.0.5, the Palm, iOS
+   and Android (the shared code, `js/rules-original.js` `makeGalaxy` and `afterSetup`, `js/engine.js` `newGame`). Three things the
+   remake had wrong, read in 5.0.5 and iOS alike: (a) a Cluster galaxy: each widening after 50 tries adds 2 to the half-width for good,
+   so every later star's cluster centre is worked out with the wider half-width (`FUN_1006dff0`, its `lVar15`; iOS `0x10002a38c` case 3);
+   the remake kept the first half-width (122 of 600 test galaxies change); (b) the Abundant start's second colony: its gravity changes by
+   g x pct / 100 in hundredths cut toward zero, not rounded (`FUN_1006f640`; iOS the same; the Palm `FUN_00026304`, `LDIV`), up to
+   0.01 G apart; (c) the outfits: the program lists outfits 0 to 15 and, for each of the first n places (n the players), swaps it with
+   place rand(0, n - 1), so n players always wear the first n outfits (`FUN_1006c4d0`'s end; iOS's end; the Palm `FUN_000232e6`'s end,
+   of 9); the remake dealt any n of the 16 (`rs.outfitsOfSlots`; the older versions' deal is a gap in `docs/fallbacks.md`). Read and
+   the same in the remake: the star counts, the circle, spiral, ring, grid and hex layouts, the homes and the map shift, the stars'
+   draws, the names, the computers' skill from IQ, the start table, money, tech, home world (and Outpost's), the colony list, the
+   Abundant colony, the starting ships, the personalities (`FUN_100704d0`), the clashing computer names (`FUN_1006d0c0`) and Best
+   Buddies (option 0x20). The order of a Random galaxy's two draws differs (5.0.5 the b range first, iOS and Android the a range), and
+   the stars' picture draw (+0x11) is not made; neither changes anything, as the remake draws from its own random numbers.
+   "All Humans Are Best Buddies" (option 0x10, the same in iOS) is network play, which the remake leaves out (`original-findings.md`).
 
 ## Where it stood (26 Nov 2026; history: `mac5` has been built since, see the units)
 

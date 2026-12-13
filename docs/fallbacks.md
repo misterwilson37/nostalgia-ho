@@ -96,6 +96,13 @@ business; the DOS 2.0 "Inherited rules audit" covers them for 2.0.
 | 405 | `msgText` | every message as the rules wrote it | verified: each ruleset writes its version's own wording (4.0.5's, rules-405); only the iOS game reworded the same texts (`rs.msgText`, iOS below) |
 | mac405 | `msgText` | every message as the rules wrote it | verified: each ruleset writes its version's own wording (4.0.5's, rules-405); only the iOS game reworded the same texts (`rs.msgText`, iOS below) |
 | original | `msgText` | every message as the rules wrote it | verified: each ruleset writes its version's own wording (STR# 6020 through `js/data.js`); only the iOS game reworded the same texts (`rs.msgText`, iOS below) |
+| 10 | `outfitsOfSlots` | the outfits shuffled, any n of the 16 dealt to n players | gap (13 Dec 2026): the 5 family's own deal (n players wear the first n outfits, `js/engine.js` newGame) was read in 5.0.5, iOS and the Palm; this version's deal not yet read |
+| 12 | `outfitsOfSlots` | the outfits shuffled, any n of the 16 dealt to n players | gap (13 Dec 2026): the 5 family's own deal (n players wear the first n outfits, `js/engine.js` newGame) was read in 5.0.5, iOS and the Palm; this version's deal not yet read |
+| dos | `outfitsOfSlots` | the outfits shuffled, any n of the 16 dealt to n players | gap (13 Dec 2026): the 5 family's own deal (n players wear the first n outfits, `js/engine.js` newGame) was read in 5.0.5, iOS and the Palm; this version's deal not yet read |
+| mac20 | `outfitsOfSlots` | the outfits shuffled, any n of the 16 dealt to n players | gap (13 Dec 2026): the 5 family's own deal (n players wear the first n outfits, `js/engine.js` newGame) was read in 5.0.5, iOS and the Palm; this version's deal not yet read |
+| 301 | `outfitsOfSlots` | the outfits shuffled, any n of the 16 dealt to n players | gap (13 Dec 2026): the 5 family's own deal (n players wear the first n outfits, `js/engine.js` newGame) was read in 5.0.5, iOS and the Palm; this version's deal not yet read |
+| 405 | `outfitsOfSlots` | the outfits shuffled, any n of the 16 dealt to n players | gap (13 Dec 2026): the 5 family's own deal (n players wear the first n outfits, `js/engine.js` newGame) was read in 5.0.5, iOS and the Palm; this version's deal not yet read |
+| mac405 | `outfitsOfSlots` | the outfits shuffled, any n of the 16 dealt to n players | gap (13 Dec 2026): the 5 family's own deal (n players wear the first n outfits, `js/engine.js` newGame) was read in 5.0.5, iOS and the Palm; this version's deal not yet read |
 
 ### Mac 1.2 (`12`)
 

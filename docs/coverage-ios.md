@@ -89,8 +89,12 @@ from the Android 1.2.8 build instead (`docs/coverage-android.md`).
   counts, strengths, main design, give a path, split, the type name), the game's distances
   and alliances, the star ratings, the reports list (80, dropping the oldest 10), interest,
   mining, refunds, the ranks and master points, the difficulty rating and the CPrefs
-  defaults, the random numbers and the End Turn's steps: the same as 5.0.5 in play. Left:
-  the new galaxy (`0x10002a38c` and its layouts) and the server's new game (`0x100039a28`).
+  defaults, the random numbers and the End Turn's steps: the same as 5.0.5 in play. Then
+  (12-13 Dec) the new galaxy (`0x10002a38c` and its layouts, beside `FUN_1006c4d0` and its
+  helpers): the same as 5.0.5 in play, and three errors the remake had made in the shared code
+  found and fixed (`docs/status-505.md` item 17); and the server's new game (`0x100039a28`):
+  the game record from the server's header, then the galaxy, with no rule of its own. iOS's
+  rules are now all read line by line.
 - **The computer player** (`0x1000239e0` and the 45 routines from `0x100023944` to
   `0x10002a250`) was read routine by routine beside 5.0.5's 45 (`FUN_10081af0` ...
   `FUN_10088fd0`), in the same order. A script (`consts.py` in the work notes) listed
@@ -195,11 +199,11 @@ were the wrong routines and two were missing; all are corrected here.
 | `0x100029ffc` | 400 | Computer: scrap idle ships for metal | `FUN_10085700` | pair |
 | `0x10002a18c` | 196 | Computer: whom to surrender to | `FUN_10088160` | pair |
 | `0x10002a250` | 316 | Computer: change feelings | `FUN_10087f80` | pair |
-| `0x10002a38c` | 12840 | New galaxy: star count, layouts, stars, homes, players (start table, tech, shares, colony list, Abundant, ships), options 0x10 / 0x20, hats; also the New Game window's preview | FUN_1006c4d0, 1006f280, 1006eb40, 1006f640, 1006d0c0, 100704d0 | pair (constants and structure) |
-| `0x10002d5b4` | 680 | Galaxy: layouts (Circle, Ring, Random ...) | FUN_1006d460 / 1006d700 / 1006d280 | pair (constants and structure) |
-| `0x10002d85c` | 536 | Galaxy: map shift | `FUN_1006edc0` | pair (constants and structure) |
-| `0x10002da74` | 156 | Galaxy: home spacing | `FUN_1006f050` | pair (constants and structure) |
-| `0x10002db10` | 168 | Galaxy: star spacing (4 ly) | `FUN_1006efb0` | pair (constants and structure) |
+| `0x10002a38c` | 12840 | New galaxy: star count, layouts, stars, homes, players (start table, tech, shares, colony list, Abundant, ships), options 0x10 / 0x20, hats; also the New Game window's preview | FUN_1006c4d0, 1006f280, 1006eb40, 1006f640, 1006d0c0, 100704d0 | line by line (12-13 Dec): the same as 5.0.5 in play but the Random galaxy's draw order (the a range first; no effect, the remake's own random numbers). Three remake errors found and fixed for the whole family: the Cluster half-width, the Abundant colony's gravity, the outfits (`docs/status-505.md` item 17) |
+| `0x10002d5b4` | 680 | Galaxy: the Circle layout (the other layouts are inlined in `0x10002a38c`) | FUN_1006d460 | line by line (12 Dec) |
+| `0x10002d85c` | 536 | Galaxy: the homes (FUN_1006ebf0 and FUN_1006ed30 inlined; the map shift, FUN_1006edc0, is inlined in `0x10002a38c`) | `FUN_1006eb40` | line by line (12 Dec) |
+| `0x10002da74` | 156 | Galaxy: star spacing, the stars before it (under 4 ly fails) | `FUN_1006efb0` | line by line (13 Dec) |
+| `0x10002db10` | 168 | Galaxy: star spacing, the stars after it (under 4 ly fails) | `FUN_1006f050` | line by line (13 Dec) |
 | `0x10002dbb8` | 240 | End Turn: one call per 10 years, flags cleared | `FUN_100728d0` | line by line (12 Dec); 5.0.5 stops the steps when one returns non-zero, iOS doesn't, but `FUN_10072a10` always returns 0 (its one exit, @10073788) |
 | `0x10002dca8` | 25052 | One 10-year step, with inlined: surrender, interest, dismantling and the 17-type limit, colony support, terraforming and mining, research, Radical discoveries, moves; the battles call; Armageddon; novas; pass 2a; pass 2b; winner | FUN_10072a10 (+100742b0, 100737b0, 10074580, 10073a80, 10073d70, 10074f90, 10079360, 10075b80, 10076070, 10076680, 100769b0, 10076d20, 10077110, 10077200, 10077aa0, 100782a0, 10078390, 10078840, 10078560, 1007a180, 1007a3f0, 1007abb0, 100761c0, 10078990, 10078bd0, 10074c10, 10074cd0, 1007a5e0, 1007acf0) | pair |
 | `0x100033e84` | 472 | design list order (by class) | `FUN_10074cd0` (corrected 12 Dec 2026 from `FUN_1007a7a0`) | line by line (12 Dec) |
@@ -247,7 +251,7 @@ were the wrong routines and two were missing; all are corrected here.
 | `0x100038d40` | 1980 | pow (libm) |  | read |
 | `0x1000394fc` | 20 | sqrt |  | read |
 | `0x100039658` | 316 | CGame constructor |  | read |
-| `0x100039a28` | 548 | new game on the server | FUN_1006c4d0 caller | pair |
+| `0x100039a28` | 548 | new game on the server: the game record from the server's header (settings, a record a player, yours found by name), the year 1999 made 2000, then the galaxy (`0x10002a38c`); a later year, `0x100039c4c` after it | FUN_1006c4d0 caller | line by line (13 Dec): no rule of its own |
 | `0x100039cc4` | 144 | End a player's turn (server): the dip / pending year check | server | read |
 | `0x100039d54` | 132 | CGame virtual: player record to bytes |  | read |
 | `0x100039dd8` | 132 | CGame virtual: player record from bytes |  | read |

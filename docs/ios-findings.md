@@ -63,7 +63,12 @@ interface around it. Read beside its 5.0.5 twins:
 - **the set-up** (galaxy shapes and star count 19-220, starting table, technology,
   shares, the Abundant start, the creator's preference shares and their defaults),
   ship costs, buying, the battle table, interest, mining, the difficulty rating,
-  master points, the cap and the 25 ranks are 5.0.5's, constant for constant;
+  master points, the cap and the 25 ranks are 5.0.5's, constant for constant; the new
+  galaxy (`0x10002a38c`) read line by line 12-13 Dec 2026 beside `FUN_1006c4d0` and its
+  helpers is 5.0.5's in play: a Random galaxy draws its two ranges the other way round (the
+  a range first, @0x10002ad84; 5.0.5 the b range first), which changes nothing in the remake
+  (its own random numbers). Three errors the remake had made in the shared code were found
+  this way and fixed for every 5 version (`docs/status-505.md` item 17);
 - **random numbers** come from the same table of 5,000 numbers (`0x1000d0fbc`; identical
   to the Palm's `RAND 1000`), the interface's from the C library's `rand()`.
 
