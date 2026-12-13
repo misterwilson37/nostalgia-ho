@@ -35,3 +35,12 @@ the other pages, and the planet name "Doobie" on p. 13 (the old text file says "
 ## 13 Dec 2026: the older text file, relabelled
 
 `assets/manuals/2.0-dos/` (from `dos-2.0.pdf`) is not the DOS book: 92% of its six-word runs are in the Mac 2.0 scan (`assets/manuals/2.0-mac/`), 85% in the printed DOS book. What it has that no other manual here has is the Windows edition's READ.ME (its `read-me.html` chapter). Its cover now says so (title, front note, footer; four translations in `docs/translations-notes/manuals/2.0-dos/*-9.tsv`), and the printed book's cover page links it as web pages, as a PDF and its READ.ME. `convert.py` also adds a "See also" footnote under the boss answer in Common Problems. A source for `dos-2.0.pdf` is still not recorded.
+
+## 13 Dec 2026: the whole transcription checked against the scans
+
+Method: `ocr.py` (tesseract 5.3 at 300 dpi, the 56 pages, the credits and contents page and the insert's two sides) and `ocr-compare.py`:
+every three-word run of the OCR was looked up in `content.txt`, and every run of `content.txt` in the OCR (`ocr-compare-reverse.py`), and the order with `ocr-order.py`.
+Result: **no wrong, missing or added word in the body text.** What did not match was only the running footers ("Page N Spaceward Ho!"), the text inside the screenshots
+(not transcribed, only described), the glossary's terms (the OCR reads them as a separate column) and noise at the foot of pages 2, 12, 22 and the insert's back. The book's order was also checked (every distinctive four-word run
+of pages 1 to 56 falls in the transcription in page order), and the contents page's numbers were read by eye against the web index. Before this, 11 pages had been read by eye (the insert's front, pp. 1, 2, 3, 14, 43, 44, 51, 52).
+Not checked: punctuation and typography, bold, italics, bullets and headings; the text inside the screenshots; whether each figure is cut and placed right (pp. 13 and 23 were seen). The OCR can miss an error where it makes the same mistake as the transcription, but the two were made independently.
