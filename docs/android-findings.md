@@ -248,6 +248,24 @@ Checked and the same (CONFIRMED unless marked). The method is in
   read from Android's machine code) is the same too, including the unsigned comparison that gives the
   two lightest gravity bands (below 60 % of the home gravity) the same type, 2, as the heaviest (175 %
   and over), where the bands between get 3.
+- **CPlayer, line by line (CONFIRMED, 13 Dec 2026).** Every CPlayer routine beside iOS's. **No
+  difference in play.** The same: the constructor (five arrays of 0x1c, 0x2c, 0x96, 0x3c and 0x2c
+  bytes, the 0x30-byte player info at +8, iOS +0xc) and destructors; `EndTurn` (+0x9c added to +0xa0
+  and cleared, the flag at +4, iOS +8, set); `GetPlayerStarNum`; both `AddNewMessage` (at 80 messages the oldest
+  10 go, 0xd20 bytes moved, and +0x158, iOS +0x15c, drops by 10, not below 0; a text is cut at 0x27,
+  39, characters); `GiveBarPercent` (a new level over 1,000 counts as 0; the most a bar can take is 1,000,
+  but 0 for a row whose +0x13 or +0x14 is set and whose +0x18 is under 0xfffe: Android's
+  `ComputeMaxPercent`, which iOS inlines); `DetermineNewLevels` (the same share-out, rounding up, in both directions, then the same two
+  passes of single steps when the total is outside 990-1010; Android's constant is -990);
+  `GetPlayerBlock` and `SetPlayerBlock` (the same record: the info, 0x1104 bytes of body, then the
+  five arrays, compressed; on a failed expand both return 1 without freeing the buffer); and
+  `DetermineStarQuality`, the star rating (÷10, ÷330, ÷527 and the same limits 256, 200, 500, 23,
+  40, +1 for more than 10,000 metal, at most 20). One test differs, and it never fires: Android
+  returns 0 at once when the star's gravity is 0 (`0x27f8d0`, from its machine code), where iOS
+  divides by the smaller gravity (an ARM64 division by 0 gives 0) and 5.0.5 by the star's. A
+  star's gravity is set only by `CreateGalaxy`, at 25 or more (home 50-200, its neighbours home
+  ±20-50 %), and copied into the player's record when explored, so no star has gravity 0.
+  `ComputeMinPercent` (it returns 0) and `dump` are in the symbol table only, never called.
 - **The tables**, byte for byte: the 5,000 random numbers (iOS `0x1000d0fbc`, Android
   `0x2d2b5c`), the hit table (`0x1000d0f04`, `0x2d2aa4`), the 25 ranks (`0x1000cf1f4`,
   `0x2d7c60`), the demo caps (`0x2d1e50`), the difficulty rating's 0.9, 0.95, 0.97 (in
@@ -341,9 +359,9 @@ system's Back/Home/Recents bar on devices without keys.
   **Done 13 Dec 2026** also for the set-up (`CreateGalaxy` and its helpers, "The set-up, line by line")
   and the turn (`PerformEndTurn`, the turn and its helpers, "The turn, line by line"), and the
   fleet routines ("Fleets, routes, costs and buying, line by line"), and CGame ("CGame, line by line").
-  **Done 13 Dec 2026** also for the reports ("The reports, line by line").
-  Not yet read line by line: CPlayer,
-  CServerGame, CMiscUtils and CPrefs (`docs/coverage-android.md`).
+  **Done 13 Dec 2026** also for the reports ("The reports, line by line") and CPlayer ("CPlayer,
+  line by line"). Not yet read line by line: CServerGame, CMiscUtils and CPrefs
+  (`docs/coverage-android.md`).
 
 - **Many Scouts or Tankers**: the same as iOS (`updateCosts` `0x2b2bb8`, `showScoutWarning`
   `0x2b1328`, `showTankerWarning` `0x2b1390`; Alert Strings 36 and 37 shown in red at a

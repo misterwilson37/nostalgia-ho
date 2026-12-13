@@ -381,31 +381,41 @@ copysign, fabs and three longer floating-point routines) that Android takes from
 
 **CPlayer**
 
+Read on 13 Dec 2026, every pair, beside iOS: the constructor and destructors (the same five arrays, of 0x1c, 0x2c, 0x96,
+0x3c and 0x2c bytes), `EndTurn`, `GetPlayerStarNum`, both `AddNewMessage` (at 80 messages both drop the oldest 10),
+`GiveBarPercent` (with `ComputeMaxPercent`, which iOS inlines), `DetermineNewLevels` (the same passes; a total from 990
+to 1010 is left alone), `GetPlayerBlock` and `SetPlayerBlock` (the same record) and both `DetermineStarQuality` the
+same, but for one test that never fires in play: Android's rating returns 0 at once for a star of gravity 0, where iOS
+divides by it (`docs/android-findings.md`, "CPlayer, line by line"). `ComputeMinPercent` (it returns 0) and `dump` are
+never called. Re-paired the same day: iOS's constructor is `0x10003ac28`, `~CPlayer` `0x10003adc8` and the deleting
+destructor `0x10003aea8`; the iOS-only rows between are a call to the constructor or to `~CPlayer` under their second
+name (`0x10003adb8`, `0x10003ae98`) and five that only pass to the arrays' destructor (`0x10003df24`).
+
 | Android | Size | Name | iOS 1.2.9 | Size |
 |---|---:|---|---|---:|
-| — |  | (iOS only: no twin by order and size) | `0x10003ac28` | 336 |
-| — |  | (iOS only: no twin by order and size) | `0x10003ad78` | 16 |
-| — |  | (iOS only: no twin by order and size) | `0x10003ad88` | 16 |
-| — |  | (iOS only: no twin by order and size) | `0x10003ad98` | 16 |
-| — |  | (iOS only: no twin by order and size) | `0x10003ada8` | 16 |
-| — |  | (iOS only: no twin by order and size) | `0x10003adb8` | 16 |
-| `0x27e1cc` | 436 | `CPlayer::CPlayer()` | `0x10003adc8` | 192 |
-| `0x27e380` | 120 | `CPlayer::~CPlayer()` | `0x10003ae88` | 16 |
-| `0x27e3f8` | 20 | `CPlayer::~CPlayer()` | `0x10003ae98` | 16 |
-| — |  | (iOS only: no twin by order and size) | `0x10003aea8` | 56 |
+| `0x27e1cc` | 436 | `CPlayer::CPlayer()` | `0x10003ac28` | 336 |
+| — |  | (iOS only: passes to the arrays' destructor) | `0x10003ad78` | 16 |
+| — |  | (iOS only: passes to the arrays' destructor) | `0x10003ad88` | 16 |
+| — |  | (iOS only: passes to the arrays' destructor) | `0x10003ad98` | 16 |
+| — |  | (iOS only: passes to the arrays' destructor) | `0x10003ada8` | 16 |
+| — |  | (iOS only: the constructor's second name) | `0x10003adb8` | 16 |
+| `0x27e380` | 120 | `CPlayer::~CPlayer()` | `0x10003adc8` | 192 |
+| — |  | (iOS only: passes to the arrays' destructor) | `0x10003ae88` | 16 |
+| — |  | (iOS only: `~CPlayer`'s second name) | `0x10003ae98` | 16 |
+| `0x27e3f8` | 20 | `CPlayer::~CPlayer()` (deleting) | `0x10003aea8` | 56 |
 | `0x27e40c` | 40 | `CPlayer::EndTurn()` | `0x10003aee0` | 40 |
 | `0x27e434` | 160 | `CPlayer::GetPlayerStarNum()` | `0x10003af08` | 148 |
 | `0x27e4d4` | 144 | `CPlayer::AddNewMessage()` | `0x10003af9c` | 140 |
 | `0x27e564` | 288 | `CPlayer::AddNewMessage()` | `0x10003b028` | 256 |
 | `0x27e684` | 328 | `CPlayer::GiveBarPercent()` | `0x10003b128` | 392 |
-| `0x27e7cc` | 8 | `CPlayer::ComputeMinPercent()` | — (not on iOS: inlined or dead-stripped) |  |
-| `0x27e7d4` | 88 | `CPlayer::ComputeMaxPercent()` | — (not on iOS: inlined or dead-stripped) |  |
+| `0x27e7cc` | 8 | `CPlayer::ComputeMinPercent()` (never called) | — (not on iOS: inlined or dead-stripped) |  |
+| `0x27e7d4` | 88 | `CPlayer::ComputeMaxPercent()` | — (not on iOS: inlined in `0x10003b128`) |  |
 | `0x27e82c` | 2524 | `CPlayer::DetermineNewLevels()` | `0x10003b2b0` | 1712 |
 | `0x27f208` | 1180 | `CPlayer::GetPlayerBlock()` | `0x10003b960` | 1000 |
 | `0x27f6a4` | 460 | `CPlayer::SetPlayerBlock()` | `0x10003bd48` | 436 |
 | `0x27f870` | 16 | `CPlayer::DetermineStarQuality()` | `0x10003befc` | 28 |
 | `0x27f880` | 324 | `CPlayer::DetermineStarQuality()` | `0x10003bf18` | 292 |
-| `0x27f9c4` | 288 | `CPlayer::dump()` | — (not on iOS: inlined or dead-stripped) |  |
+| `0x27f9c4` | 288 | `CPlayer::dump()` (never called) | — (not on iOS: inlined or dead-stripped) |  |
 | `0x27fae4` | 20 | `THoArray<HistoryRec>::~THoArray()` | — (not on iOS: inlined or dead-stripped) |  |
 | `0x27faf8` | 20 | `THoArray<ShipTypeRec>::~THoArray()` | — (not on iOS: inlined or dead-stripped) |  |
 
