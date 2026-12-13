@@ -1250,14 +1250,20 @@ function chainFarther(C) {
   const k = trunc(ypt / 10);
   for (const f of myFleets(G, p)) {
     if (fleetClass(G, f) !== 7 || !atStar(f) || !(f.dest != null && !(f.path && f.path.length))) continue;
-    const v = speedOf(G, f), turns = Math.ceil(E.starDist(G, f.star, f.dest) / Math.max(1, v)); // +0x92
+    const v = speedOf(G, f), leg1 = E.starDist(G, f.star, f.dest), turns = Math.ceil(leg1 / Math.max(1, v)); // +0x92
     if (!(k - turns > 0)) continue;
-    const reach = Math.min(v * (k - turns), maxR(G, f) - usedFuel(G, f));
+    // the original measures the second stop from the fleet's own star (+0x76)
+    // with the fuel it had before the first leg (+0x7a), as step 18 does for
+    // the first (FUN_100845f0; iOS 0x100027ad4; Palm FUN_00062f2c); the patch
+    // (fix 'secondStop') measures it from the first stop, with the fuel the
+    // first leg leaves
+    const fix = E.fixed(G, 'secondStop'), from = fix ? f.dest : f.star;
+    const reach = Math.min(v * (k - turns), maxR(G, f) - usedFuel(G, f) - (fix ? leg1 : 0));
     if (!(reach > 3)) continue;
     const str = fleetAtt(G, f);
     let best = -1, bv = 0;
     for (const s of G.stars) {
-      const d = E.starDist(G, f.star, s.id), t = tthreat[s.id];
+      const d = E.starDist(G, from, s.id), t = tthreat[s.id];
       if (cls[s.id] < 5 && t > 0 && t < str && !s.nova && d <= reach && (best === -1 || bv < t)) { bv = t; best = s.id; }
     }
     if (best !== -1) { cls[best] = 5; addStop(f, best); }

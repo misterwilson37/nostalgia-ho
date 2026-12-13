@@ -52,7 +52,7 @@ their entries are below so the list is complete, but their rulesets list no fixe
 | Mac 3.0.1 | 6 | 6 | 3 |
 | 4.0.5 | 11 fixed (+ 3 the remake already plays fixed, + 3 with nothing in the remake to fix) | 4 | 6 |
 | Mac 4.0.5 | 7 fixed (+ 3 the remake already plays fixed, + 1 with nothing in the remake to fix) | 4 | 6 |
-| 5.0.5 | 10 | 7 | 6 |
+| 5.0.5 | 11 | 7 | 7 |
 | Palm | 2 (+ 5.0.5's 2) | 5 (+ 5.0.5's) | 2 (+ 5.0.5's) |
 | Android 1.2.8 | 1 (+ iOS 1.2.9's) | iOS 1.2.9's | iOS 1.2.9's |
 
@@ -654,6 +654,15 @@ running out). **Obvious, with nothing in the remake to fix**: the cheating mark
    named Valdez (any letter case) leaks at 5.0.5's odds; it costs nothing (`colonizeExplore505` in `js/rules-original.js`).
    iOS (`FUN_10002dca8`, the same test), Android and the Palm take it with 5.0.5's list. Checked over 40 games a version:
    7 leaks (5.0.5) and 14 (iOS) in about 2,350 refuels, none unpatched.
+11. **`secondStop`: a Diabolical computer's second stop measured from the wrong star (13 Dec 2026, at Jake's ask).**
+   Step 19 of the computers' turn (`FUN_100845f0`), with more than 10 years a turn, gives a warship fleet with one stop
+   (step 18's) a second it can reach in the same turn: the reach is min(speed x the turns left after the first leg, the
+   Range less the fuel used, +0x7a). But it measures the candidates from the fleet's own star (+0x76), not from the first
+   stop, and the fuel term leaves out what the first leg burns, as if the first leg were not flown: step 18's code
+   copied over. So a fleet can be sent on a second leg it has neither the fuel nor the time for. *Fix:* the second stop
+   is measured from the first stop, with the fuel the first leg leaves (Range − fuel used − the first leg's length)
+   (`chainFarther` in `js/ai-original.js`). iOS (`0x100027ad4`, read line by line 13 Dec 2026), Android and the Palm
+   (1.0.4 `FUN_00062f2c`, the same +0x76) take it with 5.0.5's list.
 
 ### Quirk or design (left as released)
 
@@ -705,6 +714,12 @@ running out). **Obvious, with nothing in the remake to fix**: the cheating mark
      the computers on the map where homes are farthest apart (arm tips), not as an
      accident. That it leaves out Cluster, which has the same home numbering, is the one
      sign of a slip, and it points the other way (to adding Cluster, not removing it).
+7. **`FindCloseEnoughColony` mode 4 answers the last colony in the budget list when only a Colony Ship already out
+   could get there** (`FUN_100829e0`; iOS `0x10002856c` and the Palm the same; 4.0.5's item 2 above, which answered the
+   oldest). Read 13 Dec 2026: when no colony is within reach of the target but a Colony Ship fleet is, the routine
+   returns the star of the last slot its first loop read (r29), not -1. That still names one of your colonies, a place a
+   Colony Ship can be bought, and the colonize order first sends a Colony Ship already out (`FUN_10085070`), so what
+   the answer was meant to be is not clear; left as released (`findClose` in `js/ai-original.js`).
 
 ---
 
@@ -719,7 +734,7 @@ The Palm program's own version is 1.0.4, so its patch is 1.0.4.1 (`rs.patchVersi
   `FUN_00050ed4`, the same test) and `scrapRange` (the computers are 5.0.5's code,
   `js/ai-original.js`). And (9 Dec 2026) `colonistFloor`: `FUN_00022f0c` takes the lost
   Colony Ships' colonists with `sub.w` at 0x00023032, no floor, as 5.0.5. And (12 Dec 2026) `valdez`: `FUN_00055844`
-  draws 1 in 250 and compares the fleet's record with the name (`FUN_0002a4b4`), as 5.0.5.
+  draws 1 in 250 and compares the fleet's record with the name (`FUN_0002a4b4`), as 5.0.5. And (13 Dec 2026) `secondStop`: `FUN_00062f2c` measures the second stop from +0x76, as 5.0.5.
 - **`palmPictures`: missing ship pictures.** A ship is drawn from an engine
   (6200 + (R + V − 8) ÷ 5, up to 5), a hull and a nose (6100 + (W − 1) ÷ 5, up to 5), but
   6205 and 6105 aren't in the program, so the fastest engines and strongest noses aren't
@@ -776,7 +791,8 @@ apply to it, at the iOS addresses in `docs/coverage-ios.md`.
 - **5.0.5's two, where the iOS code is the same:** `globalWarming` (the interest,
   `0x10003cb84`, inlined in the turn `0x10002dca8` with the same test) and `scrapRange`
   (the computers' step 7, `0x10002557c` = `FUN_100870a0`, paired with no difference).
-  And `valdez` (the same test of the fleet's own name, `0x10002dca8`).
+  And `valdez` (the same test of the fleet's own name, `0x10002dca8`), and (13 Dec 2026)
+  `secondStop` (step 19, `0x100027ad4`, the same measure from the fleet's own star).
   Not 5.0.5's `colonistFloor`: iOS already stops the colonists at 0 after a battle
   (0x100023158), so its rules have the floor unpatched.
 - **`iosCharacters`: the Mac's characters read as Latin-1.** The string lists were
