@@ -24,9 +24,9 @@ in the session's scratchpad, as for iOS.
 | 4,005 | exported symbols, 718 of them code |
 | 8,513 | Objective-C methods (from `__objc_classlist` and `__objc_catlist`, relocations applied); of these, the game's classes and the cocos2d, CocosDenshion, FontLabel, TouchJSON and SORelativeDateTransformer they share with iOS; the rest are Apportable's Foundation/UIKit/CoreAnimation and Mixpanel |
 | 272 | routines in the rule core's bands (below) |
-| 221 | paired one to one with an iOS 1.2.9 routine (13 Dec 2026, after the CGame band was re-paired; 210 before) |
-| 51 | Android only: accessors, template destructors and small helpers the iOS build inlined or dead-stripped (its linker drops unreferenced code; the Android library exports everything) |
-| 55 | iOS only, in the same bands: accessors and copies the Android compiler placed elsewhere or inlined, and CGameArchive's methods (which on Android lie outside these bands); none is a rule routine |
+| 216 | paired one to one with an iOS 1.2.9 routine (13 Dec 2026, after the CGame, CPlayer, CServerGame, CMiscUtils and CPrefs bands were re-paired by content and vtables; 210 before the first of them, 221 before the last two) |
+| 56 | Android only: accessors, template destructors and small helpers the iOS build inlined or dead-stripped (its linker drops unreferenced code; the Android library exports everything) |
+| 62 | iOS only, in the same bands: accessors and copies the Android compiler placed elsewhere or inlined, and CGameArchive's, CCompress's and the array class's methods (which on Android lie outside these bands); none is a rule routine |
 
 ## How each routine was read
 
@@ -427,13 +427,15 @@ Read on 13 Dec 2026, every pair, beside iOS: `SaveToFile`, `CreateFromFile` (the
 `FillInfoJoinedRecPlayerInfo` (up to 8 open places, as many as fit under 16, each "CantDo\r\nIt") the same
 (`docs/android-findings.md`, "CServerGame, line by line"). The constructor, which iOS inlines, sets what iOS's copy in
 `CreateFromFile` sets. `RemovePlayer`, `ChangeGamePreStart`, `ChangeGCRPreStart` and `FillInConnectionInfo` are never
-called, and `GetPlayerIndexForClientRef` only from `ChangeGamePreStart`.
+called, and `GetPlayerIndexForClientRef` only from `ChangeGamePreStart`. Paired from the vtables the same day (iOS's
+CServerGame vtable `0x1000fd9a0`): the destructors, iOS's `0x10003c184` and `0x10003c194` (both pass to `~CGame`), and
+`SetMyPlayerNumber`, iOS's `0x10003c998` (slot 15; it was paired with `TruncCopyPStrToCStr` until then).
 
 | Android | Size | Name | iOS 1.2.9 | Size |
 |---|---:|---|---|---:|
 | `0x1a8ab4` | 72 | `CServerGame::CServerGame()` | — (not on iOS: inlined or dead-stripped) |  |
-| `0x1a8afc` | 4 | `CServerGame::~CServerGame()` | — (not on iOS: inlined or dead-stripped) |  |
-| `0x1a8b00` | 20 | `CServerGame::~CServerGame()` | — (not on iOS: inlined or dead-stripped) |  |
+| `0x1a8afc` | 4 | `CServerGame::~CServerGame()` | `0x10003c184` | 16 |
+| `0x1a8b00` | 20 | `CServerGame::~CServerGame()` (deleting) | `0x10003c194` | 56 |
 | `0x1a8b14` | 244 | `CServerGame::SaveToFile()` | `0x10003c1cc` | 252 |
 | `0x1a8c08` | 864 | `CServerGame::CreateFromFile()` | `0x10003c2c8` | 744 |
 | `0x1a8f68` | 156 | `CServerGame::AddNewPlayer()` | `0x10003c5b0` | 164 |
@@ -448,20 +450,38 @@ called, and `GetPlayerIndexForClientRef` only from `ChangeGamePreStart`.
 | `0x1a9490` | 348 | `CServerGame::FillInfoJoinedRecPlayerInfo()` | `0x10003c890` | 264 |
 | `0x1a95ec` | 12 | `CGame::GetNumPlayers()` | — (not on iOS: inlined or dead-stripped) |  |
 | `0x1a95f8` | 8 | `CGame::GetMyPlayerNumber()` | — (not on iOS: inlined or dead-stripped) |  |
-| `0x1a9600` | 8 | `CServerGame::SetMyPlayerNumber()` | — (not on iOS: inlined or dead-stripped) |  |
+| `0x1a9600` | 8 | `CServerGame::SetMyPlayerNumber()` | `0x10003c998` | 20 |
 
 **CMiscUtils (money, random numbers, ranks, rating)**
 
+Read on 13 Dec 2026, every pair, beside iOS, and re-paired: the virtual ones from the two vtables (Android's
+CMiscUtilsPhone `0x3dd970`, iOS's `0x1000fddb0`, slot for slot), the rest by what they do; until then every pair
+from `TruncCopyPStrToCStr` to `ReadSInt32FromString` was one or two places off. The same: `TruncCopyCStrToCStr`,
+`GetRandomNumber` (the 5,000-number table, then back to the first), `SetRandOffset`, `RND`, `AsyncRND` (`lrand48`
+against iOS's `rand`, the interface's numbers), `Cosine`, `Sine` and `WpnRatios` (their tables byte for byte: 360, 360
+and 5 entries), `CalcInterest`, `AddAngles`, `intPower`, `ClearMemoryBlock`, `GetPStringByID`, both
+`CaseInsensEqualString`, `CaseInsensCompareString`, `MoneyToMetal`, `MetalToMoney`, the five master-point routines and
+`CalcGameRating` (from Android's machine code where its decompile drops a conditional move, and iOS's where it drops the
+140 cap); `LongToNiceString` and `LongToNiceShortString` run in the emulator on both (16,384 numbers and flags, the
+same strings). One edge is not settled: `RND` with a top one below its bottom divides by 0, which on iOS gives the raw
+random number plus the bottom and on Android is the device's C library's `__umodsi3` (`docs/android-findings.md`,
+"CMiscUtils, line by line"). The 18 marked "never called" have no call and no pointer anywhere in the library.
+Between iOS's `0x10003c998` (CServerGame's `SetMyPlayerNumber`, above) and `TruncCopyCStrToCStr` lie
+`CCompress::Compress` and `Expand` (`0x10003c9ac`, `0x10003c9e8`), a plain copy on both builds (Android's, `0x264364`
+and `0x2643e4`, lie outside these bands): neither build compresses its saved games.
+
 | Android | Size | Name | iOS 1.2.9 | Size |
 |---|---:|---|---|---:|
-| `0x224740` | 48 | `CMiscUtils::TruncCopyPStrToCStr()` | `0x10003c998` | 20 |
-| `0x224770` | 56 | `CMiscUtils::TruncCopyPtrLenToCStr()` | — (not on iOS: inlined or dead-stripped) |  |
-| `0x2247a8` | 72 | `CMiscUtils::TruncCopyCStrToCStr()` | `0x10003c9ac` | 60 |
-| `0x2247f0` | 72 | `CMiscUtils::GetRandomNumber()` | `0x10003c9e8` | 60 |
-| `0x224838` | 40 | `CMiscUtils::GalaxySizeToSlider()` | — (not on iOS: inlined or dead-stripped) |  |
-| `0x224860` | 40 | `CMiscUtils::SliderToGalaxySize()` | — (not on iOS: inlined or dead-stripped) |  |
-| `0x224888` | 128 | `CMiscUtils::TimeLimitToMenuItem()` | `0x10003ca24` | 80 |
-| `0x224908` | 48 | `CMiscUtils::MenuItemToTimeLimit()` | `0x10003ca74` | 56 |
+| — |  | (iOS only here: `CCompress::Compress`, a copy; Android's is `0x264364`) | `0x10003c9ac` | 60 |
+| — |  | (iOS only here: `CCompress::Expand`, a copy; Android's is `0x2643e4`) | `0x10003c9e8` | 60 |
+| `0x224740` | 48 | `CMiscUtils::TruncCopyPStrToCStr()` (never called) | — (not on iOS: inlined or dead-stripped) |  |
+| `0x224770` | 56 | `CMiscUtils::TruncCopyPtrLenToCStr()` (never called) | — (not on iOS: inlined or dead-stripped) |  |
+| `0x2247a8` | 72 | `CMiscUtils::TruncCopyCStrToCStr()` | `0x10003ca24` | 80 |
+| `0x2247f0` | 72 | `CMiscUtils::GetRandomNumber()` | `0x10003ca74` | 56 |
+| `0x224838` | 40 | `CMiscUtils::GalaxySizeToSlider()` (never called) | — (not on iOS: inlined or dead-stripped) |  |
+| `0x224860` | 40 | `CMiscUtils::SliderToGalaxySize()` (never called) | — (not on iOS: inlined or dead-stripped) |  |
+| `0x224888` | 128 | `CMiscUtils::TimeLimitToMenuItem()` (never called) | — (not on iOS: inlined or dead-stripped) |  |
+| `0x224908` | 48 | `CMiscUtils::MenuItemToTimeLimit()` (never called) | — (not on iOS: inlined or dead-stripped) |  |
 | `0x224938` | 32 | `CMiscUtils::SetRandOffset()` | `0x10003caac` | 24 |
 | `0x224958` | 60 | `CMiscUtils::RND()` | `0x10003cac4` | 68 |
 | `0x224994` | 44 | `CMiscUtils::AsyncRND()` | `0x10003cb08` | 68 |
@@ -473,19 +493,19 @@ called, and `GetPlayerIndexForClientRef` only from `ChangeGamePreStart`.
 | `0x224b30` | 36 | `CMiscUtils::intPower()` | `0x10003cca8` | 40 |
 | `0x224b54` | 28 | `CMiscUtils::ClearMemoryBlock()` | `0x10003ccd0` | 28 |
 | `0x224b70` | 80 | `CMiscUtils::GetPStringByID()` | `0x10003ccec` | 96 |
-| `0x224bc0` | 68 | `CMiscUtils::CToPStr()` | — (not on iOS: inlined or dead-stripped) |  |
+| `0x224bc0` | 68 | `CMiscUtils::CToPStr()` (never called) | — (not on iOS: inlined or dead-stripped) |  |
 | `0x224c04` | 884 | `CMiscUtils::LongToNiceString()` | `0x10003cd4c` | 672 |
 | `0x224f78` | 1144 | `CMiscUtils::LongToNiceShortString()` | `0x10003cfec` | 844 |
-| `0x2253f0` | 88 | `CMiscUtils::StringContains()` | `0x10003d338` | 112 |
-| `0x225448` | 116 | `CMiscUtils::CaseInsensEqualString()` | `0x10003d3a8` | 100 |
-| `0x2254bc` | 120 | `CMiscUtils::StringContainsAndReplace()` | — (not on iOS: inlined or dead-stripped) |  |
-| `0x225534` | 72 | `CMiscUtils::CaseInsensEqualString()` | — (not on iOS: inlined or dead-stripped) |  |
-| `0x22557c` | 244 | `CMiscUtils::CaseInsensCompareString()` | — (not on iOS: inlined or dead-stripped) |  |
-| `0x225670` | 148 | `CMiscUtils::StripLowASCII()` | — (not on iOS: inlined or dead-stripped) |  |
-| `0x225704` | 124 | `CMiscUtils::TrimLeft()` | — (not on iOS: inlined or dead-stripped) |  |
-| `0x225780` | 76 | `CMiscUtils::TrimRight()` | — (not on iOS: inlined or dead-stripped) |  |
-| `0x2257cc` | 264 | `CMiscUtils::ReadSInt32FromString()` | `0x10003d40c` | 220 |
-| `0x2258d4` | 220 | `CMiscUtils::ReadUInt32FromString()` | — (not on iOS: inlined or dead-stripped) |  |
+| `0x2253f0` | 88 | `CMiscUtils::StringContains()` (never called) | — (not on iOS: inlined or dead-stripped) |  |
+| `0x225448` | 116 | `CMiscUtils::CaseInsensEqualString()` (the string, the string, the length) | `0x10003d338` | 112 |
+| `0x2254bc` | 120 | `CMiscUtils::StringContainsAndReplace()` (never called) | — (not on iOS: inlined or dead-stripped) |  |
+| `0x225534` | 72 | `CMiscUtils::CaseInsensEqualString()` (two strings) | `0x10003d3a8` | 100 |
+| `0x22557c` | 244 | `CMiscUtils::CaseInsensCompareString()` | `0x10003d40c` | 220 |
+| `0x225670` | 148 | `CMiscUtils::StripLowASCII()` (never called) | — (not on iOS: inlined or dead-stripped) |  |
+| `0x225704` | 124 | `CMiscUtils::TrimLeft()` (never called) | — (not on iOS: inlined or dead-stripped) |  |
+| `0x225780` | 76 | `CMiscUtils::TrimRight()` (never called) | — (not on iOS: inlined or dead-stripped) |  |
+| `0x2257cc` | 264 | `CMiscUtils::ReadSInt32FromString()` (never called) | — (not on iOS: inlined or dead-stripped) |  |
+| `0x2258d4` | 220 | `CMiscUtils::ReadUInt32FromString()` (never called) | — (not on iOS: inlined or dead-stripped) |  |
 | `0x2259b0` | 56 | `CMiscUtils::MoneyToMetal()` | `0x10003d4e8` | 60 |
 | `0x2259e8` | 132 | `CMiscUtils::MetalToMoney()` | `0x10003d524` | 96 |
 | `0x225a6c` | 60 | `CMiscUtils::GetRankForMasterPoints()` | `0x10003d584` | 60 |
@@ -494,43 +514,61 @@ called, and `GetPlayerIndexForClientRef` only from `ChangeGamePreStart`.
 | `0x225b2c` | 128 | `CMiscUtils::CalcMasterPointsForRating()` | `0x10003d630` | 88 |
 | `0x225bac` | 108 | `CMiscUtils::CalcMaxMPsICanEarn()` | `0x10003d688` | 108 |
 | `0x225c18` | 1648 | `CMiscUtils::CalcGameRating()` | `0x10003d6f4` | 812 |
-| — |  | (iOS only: no twin by order and size) | `0x10003da20` | 228 |
-| `0x226288` | 28 | `CMiscUtils::CalcSNChecksum()` | `0x10003db04` | 16 |
-| `0x2262a4` | 76 | `CMiscUtils::CalcValueForChar()` | `0x10003db14` | 16 |
-| `0x2262f0` | 876 | `CMiscUtils::SNStringToSerialNumber()` | — (not on iOS: inlined or dead-stripped) |  |
-| `0x22665c` | 240 | `CMiscUtils::SerialNumberToSNString()` | `0x10003db24` | 108 |
-| `0x22674c` | 4 | `CMiscUtils::~CMiscUtils()` | `0x10003db90` | 16 |
-| — |  | (iOS only: no twin by order and size) | `0x10003dba0` | 56 |
-| `0x226750` | 4 | `CMiscUtils::~CMiscUtils()` | — (not on iOS: inlined or dead-stripped) |  |
+| `0x226288` | 28 | `CMiscUtils::CalcSNChecksum()` (never called) | — (not on iOS: inlined or dead-stripped) |  |
+| `0x2262a4` | 76 | `CMiscUtils::CalcValueForChar()` (never called) | — (not on iOS: inlined or dead-stripped) |  |
+| `0x2262f0` | 876 | `CMiscUtils::SNStringToSerialNumber()` (never called) | — (not on iOS: inlined or dead-stripped) |  |
+| `0x22665c` | 240 | `CMiscUtils::SerialNumberToSNString()` (never called) | — (not on iOS: inlined or dead-stripped) |  |
+| `0x22674c` | 4 | `CMiscUtils::~CMiscUtils()` | — (not on iOS: its vtable holds CMiscUtilsPhone's, `0x10008e230`) |  |
+| `0x226750` | 4 | `CMiscUtils::~CMiscUtils()` (deleting) | — (not on iOS: its vtable holds CMiscUtilsPhone's, `0x10008e230`) |  |
 
 **CPrefs**
 
+Read on 13 Dec 2026, every pair, beside iOS, and re-paired by what each does (until then the band was shifted by
+CPrefs's constructor, which was taken for CMiscUtils): the constructor (iOS clears the record and calls `ResetPrefs`;
+Android copies cleared copies in, and calls it), `ResetPrefs` (every default the same, field for field: "Peter" when
+the system gives no name, the shares, the sliders, the two sets of game settings), `GetDialogTimeoutSeconds` (600, or
+the set value, 0 read as 1), the destructors and the two arrays' deleting destructors (told apart by iOS's vtables
+`0x1000fdaa8` and `0x1000fdb28`). Two differences, neither in play: the record's size word, 0x2e4 on Android and 0x300
+on iOS (the size of each build's record); and Android's constructor leaves three bytes of a new record (+0x2e9-0x2eb,
+between the last field and the arrays) as whatever was on the stack, where iOS's are 0 (`docs/android-findings.md`,
+"CPrefs, line by line"). `CPrefsNoSave` is never built (the game's preferences are a `CPrefsPhone`). From iOS's
+`0x10003dedc` on, the band is the array class's own methods, Android's `LHoArray` (`0x1ef7c4` on, outside these bands):
+the constructor, destructors, `GetNumItems`, `AppendItem`, `RawSetObjectData` and the rest, in the same order and of
+nearly the same sizes; not read line by line.
+
 | Android | Size | Name | iOS 1.2.9 | Size |
 |---|---:|---|---|---:|
-| `0x1b4ac4` | 776 | `CPrefs::CPrefs()` | `0x10003dbd8` | 616 |
-| — |  | (iOS only: no twin by order and size) | `0x10003de40` | 44 |
-| `0x1b4dcc` | 84 | `CPrefs::~CPrefs()` | `0x10003de6c` | 56 |
-| `0x1b4e20` | 888 | `CPrefs::ResetPrefs()` | — (not on iOS: inlined or dead-stripped) |  |
-| `0x1b5198` | 48 | `CPrefsNoSave::CPrefsNoSave()` | `0x10003dea4` | 56 |
-| — |  | (iOS only: no twin by order and size) | `0x10003dedc` | 72 |
-| `0x1b51c8` | 48 | `CPrefs::GetDialogTimeoutSeconds()` | `0x10003df24` | 52 |
-| `0x1b51f8` | 80 | `CPrefs::~CPrefs()` | `0x10003df58` | 52 |
-| `0x1b5248` | 84 | `CPrefsNoSave::~CPrefsNoSave()` | `0x10003df8c` | 52 |
-| `0x1b529c` | 4 | `CPrefsNoSave::SavePrefsToDisk()` | — (not on iOS: inlined or dead-stripped) |  |
-| `0x1b52a0` | 20 | `THoArray<char [16]>::~THoArray()` | `0x10003dfc0` | 20 |
-| — |  | (iOS only: no twin by order and size) | `0x10003dfd4` | 104 |
-| — |  | (iOS only: no twin by order and size) | `0x10003e03c` | 104 |
-| — |  | (iOS only: no twin by order and size) | `0x10003e0a4` | 152 |
-| — |  | (iOS only: no twin by order and size) | `0x10003e13c` | 64 |
-| — |  | (iOS only: no twin by order and size) | `0x10003e17c` | 60 |
-| — |  | (iOS only: no twin by order and size) | `0x10003e1b8` | 108 |
-| — |  | (iOS only: no twin by order and size) | `0x10003e224` | 116 |
-| `0x1b52b4` | 20 | `THoArray<char [12]>::~THoArray()` | `0x10003e298` | 40 |
-| — |  | (iOS only: no twin by order and size) | `0x10003e2c0` | 132 |
-| — |  | (iOS only: no twin by order and size) | `0x10003e344` | 352 |
-| — |  | (iOS only: no twin by order and size) | `0x10003e4a4` | 112 |
-| — |  | (iOS only: no twin by order and size) | `0x10003e514` | 360 |
-| — |  | (iOS only: no twin by order and size) | `0x10003e67c` | 312 |
+| `0x1b4ac4` | 776 | `CPrefs::CPrefs()` | `0x10003da20` | 228 |
+| — |  | (iOS only: passes to the arrays' destructor; `THoArray<char[16]>`'s first destructor) | `0x10003db04` | 16 |
+| — |  | (iOS only: passes to the arrays' destructor; `THoArray<char[12]>`'s first destructor) | `0x10003db14` | 16 |
+| `0x1b51f8` | 80 | `CPrefs::~CPrefs()` | `0x10003db24` | 108 |
+| — |  | (iOS only: `~CPrefs`'s second name) | `0x10003db90` | 16 |
+| `0x1b4dcc` | 84 | `CPrefs::~CPrefs()` (deleting) | `0x10003dba0` | 56 |
+| `0x1b4e20` | 888 | `CPrefs::ResetPrefs()` | `0x10003dbd8` | 616 |
+| `0x1b51c8` | 48 | `CPrefs::GetDialogTimeoutSeconds()` | `0x10003de40` | 44 |
+| `0x1b52b4` | 20 | `THoArray<char [12]>::~THoArray()` (deleting) | `0x10003de6c` | 56 |
+| `0x1b52a0` | 20 | `THoArray<char [16]>::~THoArray()` (deleting) | `0x10003dea4` | 56 |
+| `0x1b5198` | 48 | `CPrefsNoSave::CPrefsNoSave()` (never called) | — (not on iOS: inlined or dead-stripped) |  |
+| `0x1b5248` | 84 | `CPrefsNoSave::~CPrefsNoSave()` (never called) | — (not on iOS: inlined or dead-stripped) |  |
+| `0x1b529c` | 4 | `CPrefsNoSave::SavePrefsToDisk()` (never called) | — (not on iOS: inlined or dead-stripped) |  |
+| — |  | (iOS only here: the array class, constructor) | `0x10003dedc` | 72 |
+| — |  | (iOS only here: the array class, destructor) | `0x10003df24` | 52 |
+| — |  | (iOS only here: the array class, destructor, second copy) | `0x10003df58` | 52 |
+| — |  | (iOS only here: the array class, deleting destructor) | `0x10003df8c` | 52 |
+| — |  | (iOS only here: the array class, GetNumItems) | `0x10003dfc0` | 20 |
+| — |  | (iOS only here: the array class, AppendItem) | `0x10003dfd4` | 104 |
+| — |  | (iOS only here: the array class, RawSetObjectData) | `0x10003e03c` | 104 |
+| — |  | (iOS only here: the array class, InsertBlankItem, by order and size) | `0x10003e0a4` | 152 |
+| — |  | (iOS only here: the array class, AppendBlankItems, by order and size) | `0x10003e13c` | 64 |
+| — |  | (iOS only here: the array class, RemoveAllItems, by order and size) | `0x10003e17c` | 60 |
+| — |  | (iOS only here: the array class, RemoveItemAtIndex, by order and size) | `0x10003e1b8` | 108 |
+| — |  | (iOS only here: the array class, GetIndexOfItem, by order and size) | `0x10003e224` | 116 |
+| — |  | (iOS only here: the array class, IsIndexValid, by order and size) | `0x10003e298` | 40 |
+| — |  | (iOS only here: the array class, AllocateAtLeast, by order and size) | `0x10003e2c0` | 132 |
+| — |  | (iOS only here: the array class, not identified) | `0x10003e344` | 352 |
+| — |  | (iOS only here: the array class, not identified) | `0x10003e4a4` | 112 |
+| — |  | (iOS only here: the array class, not identified) | `0x10003e514` | 360 |
+| — |  | (iOS only here: the array class, not identified) | `0x10003e67c` | 312 |
 
 ## Interface routines that change the game
 

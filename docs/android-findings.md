@@ -282,6 +282,40 @@ Checked and the same (CONFIRMED unless marked). The method is in
   four fields to 0. `RemovePlayer`, `ChangeGamePreStart`, `ChangeGCRPreStart` and
   `FillInConnectionInfo` are in the symbol table only, never called, and
   `GetPlayerIndexForClientRef` is called only from `ChangeGamePreStart`.
+- **CMiscUtils, line by line (CONFIRMED, 13 Dec 2026).** Its 26 routines with an iOS twin, beside it,
+  re-paired from the two vtables (Android's CMiscUtilsPhone `0x3dd970`, iOS's `0x1000fddb0`, slot for
+  slot) and by what each does. **No difference in play found.** The same: `GetRandomNumber` (the next
+  of the 5,000 numbers, back to the first after the last), `SetRandOffset`, `RND` (the number modulo
+  top − bottom + 1, plus the bottom; the bottom when they are equal), `AsyncRND` (the same arithmetic
+  on `lrand48()` >> 4, iOS `rand()` >> 4: the interface's numbers, as recorded above), `Cosine`,
+  `Sine` and `WpnRatios` (their tables byte for byte), `CalcInterest` (debts: 15 %, 10 % with the
+  borrowing bonus, divided first below −10,000,000; savings: 10 √s, at most half, +50 % with the
+  saving bonus), `AddAngles`, `intPower`, `MoneyToMetal` (20 √m, 25 with the mining bonus),
+  `MetalToMoney` (m²/400 or /625, (m/400)·m above 25,000), the master points (the rank table, the
+  points for a rank and a rank and a half, the most a game can earn, and pow(3, (rating − 30)/10)
+  from a rating of 10, 0 below, at most 10,000,000), `CalcGameRating` (the same six terms, the
+  same 0.9, 0.95 and 0.97, the same time-limit steps, between 30 and 140; Android's decompile
+  drops a conditional move and iOS's the 140 cap, so both were read in machine code there), the
+  string routines (`TruncCopyCStrToCStr`, `GetPStringByID`, both `CaseInsensEqualString`,
+  `CaseInsensCompareString`: each C library's case table, the same for ASCII; bytes above 127
+  were not compared) and `ClearMemoryBlock`. `LongToNiceString` and `LongToNiceShortString`,
+  whose `sprintf` arguments both decompiles drop, were run in the emulator on both builds
+  (the private repo's `research/android-reports/nice.py`): 4,096 numbers, each with the flag
+  0 and 1, the same strings ("-1,234,567", "($1,234,567)", "12,345K", "$12.345M", "-1.23M"…, with
+  "$" standing in for string 27). Android's 18 other CMiscUtils routines (the serial numbers, the
+  galaxy-size and time-limit sliders, trimming and number reading) are never called. One edge is
+  open: `RND` with a top one below its bottom divides by 0; iOS's ARM64 division then gives 0 (the
+  raw random number plus the bottom), Android calls the device's `__umodsi3`, whose answer isn't in
+  this library. Whether any call can pass such a range was not checked. `CCompress::Compress` and
+  `Expand` are a plain copy on both: neither build compresses its saved games.
+- **CPrefs, line by line (CONFIRMED, 13 Dec 2026).** Every CPrefs routine beside iOS's. **No
+  difference in play.** `ResetPrefs` sets the same defaults field for field (the name "Peter" when
+  the system gives none, 180 for each share, the two sets of game settings, the sliders), and
+  `GetDialogTimeoutSeconds` is the same (600 unless set; a set 0 counts as 1). Two differences
+  outside play: the record's size word (+10, iOS +0x12) is 0x2e4 on Android and 0x300 on iOS, each
+  build's record size; and Android's constructor copies three bytes it never set (from the stack,
+  `sp+0x11`-`0x13`, into +0x2e9-0x2eb, between the last field and the arrays), where iOS clears the
+  whole record first; `ResetPrefs` doesn't touch them on either. `CPrefsNoSave` is never built.
 - **The tables**, byte for byte: the 5,000 random numbers (iOS `0x1000d0fbc`, Android
   `0x2d2b5c`), the hit table (`0x1000d0f04`, `0x2d2aa4`), the 25 ranks (`0x1000cf1f4`,
   `0x2d7c60`), the demo caps (`0x2d1e50`), the difficulty rating's 0.9, 0.95, 0.97 (in
@@ -375,10 +409,11 @@ system's Back/Home/Recents bar on devices without keys.
   **Done 13 Dec 2026** also for the set-up (`CreateGalaxy` and its helpers, "The set-up, line by line")
   and the turn (`PerformEndTurn`, the turn and its helpers, "The turn, line by line"), and the
   fleet routines ("Fleets, routes, costs and buying, line by line"), and CGame ("CGame, line by line").
-  **Done 13 Dec 2026** also for the reports ("The reports, line by line") CPlayer ("CPlayer,
-  line by line") and CServerGame ("CServerGame, line by line"). Not yet read line by line:
-  CMiscUtils and CPrefs
-  (`docs/coverage-android.md`).
+  **Done 13 Dec 2026** also for the reports ("The reports, line by line"), CPlayer ("CPlayer,
+  line by line"), CServerGame, CMiscUtils and CPrefs ("CServerGame, line by line", "CMiscUtils,
+  line by line", "CPrefs, line by line"). So every band of Android's rule core has been read line
+  by line against iOS, but for the five battle-window routines named above
+  (`docs/coverage-android.md`). Open from it: `RND` with an empty range ("CMiscUtils, line by line").
 
 - **Many Scouts or Tankers**: the same as iOS (`updateCosts` `0x2b2bb8`, `showScoutWarning`
   `0x2b1328`, `showTankerWarning` `0x2b1390`; Alert Strings 36 and 37 shown in red at a

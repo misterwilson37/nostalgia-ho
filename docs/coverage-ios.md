@@ -290,7 +290,7 @@ were the wrong routines and two were missing; all are corrected here.
 | `0x10003cb08` | 68 | clock random (rand() >> 4) | `FUN_10054d40` | line by line (12 Dec) |
 | `0x10003cb84` | 172 | interest | `FUN_10054de0` | line by line (12 Dec) |
 | `0x10003cca8` | 40 | integer power | `FUN_10054f40` | line by line (12 Dec) |
-| `0x10003d338` | 112 | compare ignoring case |  | read |
+| `0x10003d338` | 112 | equal ignoring case, for a given length (`CMiscUtils::CaseInsensEqualString`; was "compare ignoring case" until 13 Dec 2026: the comparison is `0x10003d40c`) |  | read |
 | `0x10003d3a8` | 100 | names equal ignoring case |  | read |
 | `0x10003d4e8` | 60 | mining | `FUN_10055d90` | line by line (12 Dec) |
 | `0x10003d524` | 96 | metal refund | `FUN_10055e30` | line by line (12 Dec) |
