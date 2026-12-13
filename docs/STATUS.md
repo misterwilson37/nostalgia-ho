@@ -31,7 +31,8 @@ differences so far but is not a line-by-line reading.
 | Mac 1.0 | no program exists; its rules are 1.2's with the manual's differences (`docs/mac10-skin.md`) | |
 | Mac 1.2F | all 114 rule routines (`docs/coverage-12.md`) | |
 | DOS / Windows 2.0 | all 119 rule routines (`docs/coverage-20.md`) | |
-| Mac 2.0.1, Amiga | their differences from DOS 2.0 (`docs/dos-findings.md`, `docs/amiga-skin.md`); no routine-by-routine table of their own | not inventoried |
+| Mac 2.0.1 | every routine inventoried (13 Dec 2026, `docs/coverage-mac201.md`): the 256 of its own read, none a rule | its 118 rule routines, matched to the Windows program's and their differences read (`docs/dos-findings.md`, "Mac 2.0.1 differs"); not compared line by line |
+| Amiga | its differences from DOS 2.0 (`docs/amiga-skin.md`); no routine-by-routine table of its own | not inventoried |
 | Mac 3.0.1 | all 154 rule routines (`docs/coverage-301.md`) | |
 | Windows 95 / Mac 4.0.5 | all 134 rule routines of the Windows program (`docs/coverage-405.md`) | |
 | Mac 5.0.5 | the rule core, 626 routines (`docs/coverage-505.md`) | |
