@@ -44,7 +44,7 @@ root.HOHELP = {
 root.HOHELP_RULES = root.HOHELP_RULES || { dos: {}, 405: {}, 301: {}, 12: {} };
 root.HOHELP_RULES['301'] = root.HOHELP_RULES['301'] || {};
 root.HOHELP_RULES['12'] = root.HOHELP_RULES['12'] || {};
-// DOS 2.0 manual (assets/manuals/2.0-dos/, from assets/manuals/dos-2.0.pdf): no debt, no Radical tech,
+// DOS 2.0 manual (the tips below are from the older text-file version, assets/manuals/2.0-dos/, from assets/manuals/dos-2.0.pdf; the Help menu now opens the printed one): no debt, no Radical tech,
 // ships are queued and paid for out of each planet's shipbuilding money.
 Object.assign(root.HOHELP_RULES.dos, {
   savings: ['Savings is money that will be saved until next turn. Money will be saved automatically if you don’t spend it, too. You get interest on your savings, just like at your local bank.', 'The Bar Charts'],
@@ -134,7 +134,9 @@ root.HOMANUALS = {
   ios: { en: ['assets/skins/ios/help/help_index.html', 'Spaceward Ho! for iPhone and iPad help'],
     fr: ['assets/skins/ios/help-fr/help_index.html', 'Aide de Spaceward Ho! (iPhone et iPad)'],
     tr: ['assets/skins/ios/help-tr/help_index.html', 'Spaceward Ho! yardım (iPhone ve iPad)'] },
-  dos: { en: ['assets/manuals/2.0-dos/index.html', 'Spaceward Ho! 2.0 manual (DOS)'], fr: ['assets/manuals/2.0-dos-fr/index.html', 'Spaceward Ho! 2.0 manual (DOS)'], de: ['assets/manuals/2.0-dos-de/index.html', 'Spaceward Ho! 2.0 manual (DOS)'], es: ['assets/manuals/2.0-dos-es/index.html', 'Spaceward Ho! 2.0 manual (DOS)'], tr: ['assets/manuals/2.0-dos-tr/index.html', 'Spaceward Ho! 2.0 manual (DOS)'] },
+  // the printed MS-DOS / Windows manual (New World Computing, 1992), scanned by Jake from a copy PC Games Vault provided (tools/manuals/import-2.0-dos); English only.
+  // The older text-file version (assets/manuals/2.0-dos/ and its four translations: the Mac manual's words with DOS/Windows install pages) is linked from its cover page.
+  dos: { en: ['assets/manuals/2.0-dos-printed/index.html', 'Spaceward Ho! 2.0 manual (DOS)'] },
   405: { en: ['assets/manuals/4.0.5/index.html', 'Spaceward Ho! 4.0.5 help'], fr: ['assets/manuals/4.0.5-fr/index.html', 'Spaceward Ho! 4.0.5 help'], de: ['assets/manuals/4.0.5-de/index.html', 'Spaceward Ho! 4.0.5 help'], es: ['assets/manuals/4.0.5-es/index.html', 'Spaceward Ho! 4.0.5 help'], tr: ['assets/manuals/4.0.5-tr/index.html', 'Spaceward Ho! 4.0.5 help'] },
   // the printed Mac manual for 3.0 (the scan is titled 3.0.1); it has the
   // chapter on what changed from 2.0 to 3.0
@@ -143,7 +145,7 @@ root.HOMANUALS = {
   10: { en: ['assets/manuals/1.0/index.html', 'Spaceward Ho! 1.0 manual (Mac)'] },
   // no 1.2F manual is in the archive; its rules are DOS 2.0's, so the DOS
   // 2.0 manual is the closest
-  12: { en: ['assets/manuals/2.0-dos/index.html', 'Spaceward Ho! 2.0 manual (DOS; closest to Mac 1.2)'], fr: ['assets/manuals/2.0-dos-fr/index.html', 'Spaceward Ho! 2.0 manual (DOS; closest to Mac 1.2)'], de: ['assets/manuals/2.0-dos-de/index.html', 'Spaceward Ho! 2.0 manual (DOS; closest to Mac 1.2)'], es: ['assets/manuals/2.0-dos-es/index.html', 'Spaceward Ho! 2.0 manual (DOS; closest to Mac 1.2)'], tr: ['assets/manuals/2.0-dos-tr/index.html', 'Spaceward Ho! 2.0 manual (DOS; closest to Mac 1.2)'] },
+  12: { en: ['assets/manuals/2.0-dos-printed/index.html', 'Spaceward Ho! 2.0 manual (DOS; closest to Mac 1.2)'] },
   // the Mac 2.0 manual (Delta Tao, 1991-1992), from PC Games Vault, scanned by Jake (tools/manuals/src/2.0-mac); English only
   mac20: { en: ['assets/manuals/2.0-mac/index.html', 'Spaceward Ho! 2.0 manual (Mac)'] },
   // Mac 4.0.5 (js/rules-mac405.js): its manual isn't in the archive; the same version's Windows help is the closest
