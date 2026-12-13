@@ -421,6 +421,14 @@ name (`0x10003adb8`, `0x10003ae98`) and five that only pass to the arrays' destr
 
 **CServerGame**
 
+Read on 13 Dec 2026, every pair, beside iOS: `SaveToFile`, `CreateFromFile` (the same record; a loaded game's star named
+"Sparks McGee" becomes "SparksMcGee"; 0x139e when it fails), `AddNewPlayer` (up to 8 players; 0x1390, 0x13a2),
+`StartGame` ("*SERVER*"; 0x1390, 0x1391), `ReadyForTurnUpdate`, `FillInfoGameQueryRec` and
+`FillInfoJoinedRecPlayerInfo` (up to 8 open places, as many as fit under 16, each "CantDo\r\nIt") the same
+(`docs/android-findings.md`, "CServerGame, line by line"). The constructor, which iOS inlines, sets what iOS's copy in
+`CreateFromFile` sets. `RemovePlayer`, `ChangeGamePreStart`, `ChangeGCRPreStart` and `FillInConnectionInfo` are never
+called, and `GetPlayerIndexForClientRef` only from `ChangeGamePreStart`.
+
 | Android | Size | Name | iOS 1.2.9 | Size |
 |---|---:|---|---|---:|
 | `0x1a8ab4` | 72 | `CServerGame::CServerGame()` | — (not on iOS: inlined or dead-stripped) |  |
@@ -430,12 +438,12 @@ name (`0x10003adb8`, `0x10003ae98`) and five that only pass to the arrays' destr
 | `0x1a8c08` | 864 | `CServerGame::CreateFromFile()` | `0x10003c2c8` | 744 |
 | `0x1a8f68` | 156 | `CServerGame::AddNewPlayer()` | `0x10003c5b0` | 164 |
 | `0x1a9004` | 92 | `CServerGame::StartGame()` | `0x10003c654` | 76 |
-| `0x1a9060` | 192 | `CServerGame::RemovePlayer()` | — (not on iOS: inlined or dead-stripped) |  |
-| `0x1a9120` | 108 | `CServerGame::ChangeGamePreStart()` | — (not on iOS: inlined or dead-stripped) |  |
+| `0x1a9060` | 192 | `CServerGame::RemovePlayer()` (never called) | — (not on iOS: inlined or dead-stripped) |  |
+| `0x1a9120` | 108 | `CServerGame::ChangeGamePreStart()` (never called) | — (not on iOS: inlined or dead-stripped) |  |
 | `0x1a918c` | 124 | `CServerGame::GetPlayerIndexForClientRef()` | — (not on iOS: inlined or dead-stripped) |  |
-| `0x1a9208` | 76 | `CServerGame::ChangeGCRPreStart()` | — (not on iOS: inlined or dead-stripped) |  |
+| `0x1a9208` | 76 | `CServerGame::ChangeGCRPreStart()` (never called) | — (not on iOS: inlined or dead-stripped) |  |
 | `0x1a9254` | 288 | `CServerGame::ReadyForTurnUpdate()` | `0x10003c6a0` | 276 |
-| `0x1a9374` | 104 | `CServerGame::FillInConnectionInfo()` | — (not on iOS: inlined or dead-stripped) |  |
+| `0x1a9374` | 104 | `CServerGame::FillInConnectionInfo()` (never called) | — (not on iOS: inlined or dead-stripped) |  |
 | `0x1a93dc` | 180 | `CServerGame::FillInfoGameQueryRec()` | `0x10003c7b4` | 220 |
 | `0x1a9490` | 348 | `CServerGame::FillInfoJoinedRecPlayerInfo()` | `0x10003c890` | 264 |
 | `0x1a95ec` | 12 | `CGame::GetNumPlayers()` | — (not on iOS: inlined or dead-stripped) |  |

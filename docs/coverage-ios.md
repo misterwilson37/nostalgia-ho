@@ -278,8 +278,8 @@ were the wrong routines and two were missing; all are corrected here.
 | `0x10003befc` | 28 | star rating | `FUN_100720d0` | line by line (12 Dec) |
 | `0x10003bf18` | 292 | rating for a preference | `FUN_10072100` | line by line (12 Dec) |
 | `0x10003c154` | 48 | CServerGame constructor |  | read |
-| `0x10003c1cc` | 252 | load a game |  | read |
-| `0x10003c2c8` | 744 | load a game (players) |  | read |
+| `0x10003c1cc` | 252 | `CServerGame::SaveToFile` (Android's name; was "load a game" until 13 Dec 2026: it writes) |  | read |
+| `0x10003c2c8` | 744 | load a game (`CServerGame::CreateFromFile`) |  | read |
 | `0x10003c5b0` | 164 | add a human (at most 8) |  | read |
 | `0x10003c654` | 76 | start the game |  | read |
 | `0x10003c7b4` | 220 | game summary |  | read |

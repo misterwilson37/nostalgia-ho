@@ -266,6 +266,22 @@ Checked and the same (CONFIRMED unless marked). The method is in
   star's gravity is set only by `CreateGalaxy`, at 25 or more (home 50-200, its neighbours home
   ±20-50 %), and copied into the player's record when explored, so no star has gravity 0.
   `ComputeMinPercent` (it returns 0) and `dump` are in the symbol table only, never called.
+- **CServerGame, line by line (CONFIRMED, 13 Dec 2026).** The seven routines with an iOS twin, beside
+  it: **the same.** `SaveToFile` and `CreateFromFile` write and read the same record (format 1, the
+  players' 0x30-byte info, 0x48 and 0x148 bytes of game set-up, then the archive); a loaded game's
+  star named "Sparks McGee" is renamed "SparksMcGee" on both; a failed load gives 0x139e.
+  `AddNewPlayer` (refused with 0x1390 once the game has begun and 0x13a2 at 8 players; the game's
+  byte at +0x5b, iOS +0x6b, is copied into the player's info at +0x21 unless it is 9), `StartGame` (0x1390, 0x1391, else `CGame::StartGame` with
+  "*SERVER*"), `ReadyForTurnUpdate` (true when CMiscUtils' slot 0x88, iOS 0x110, returns more than the game's
+  +0x270, iOS +0x29c, the game has begun, and of the first (players − the game's byte +0x54, iOS
+  +0x64) players, at least one has +0x30 set, iOS +0x34, and every one that has it has its flag
+  at +4, iOS +8, set),
+  `FillInfoGameQueryRec` and `FillInfoJoinedRecPlayerInfo` (each player's info, then up to 8 open
+  places, as many as fit under 16, named from the game's +0x68, iOS +0x78, marked "CantDo\r\nIt", their last byte the value
+  passed or 4 when it is 9; the same 11 bytes on both). Android's constructor, which iOS inlines, sets the same
+  four fields to 0. `RemovePlayer`, `ChangeGamePreStart`, `ChangeGCRPreStart` and
+  `FillInConnectionInfo` are in the symbol table only, never called, and
+  `GetPlayerIndexForClientRef` is called only from `ChangeGamePreStart`.
 - **The tables**, byte for byte: the 5,000 random numbers (iOS `0x1000d0fbc`, Android
   `0x2d2b5c`), the hit table (`0x1000d0f04`, `0x2d2aa4`), the 25 ranks (`0x1000cf1f4`,
   `0x2d7c60`), the demo caps (`0x2d1e50`), the difficulty rating's 0.9, 0.95, 0.97 (in
@@ -359,8 +375,9 @@ system's Back/Home/Recents bar on devices without keys.
   **Done 13 Dec 2026** also for the set-up (`CreateGalaxy` and its helpers, "The set-up, line by line")
   and the turn (`PerformEndTurn`, the turn and its helpers, "The turn, line by line"), and the
   fleet routines ("Fleets, routes, costs and buying, line by line"), and CGame ("CGame, line by line").
-  **Done 13 Dec 2026** also for the reports ("The reports, line by line") and CPlayer ("CPlayer,
-  line by line"). Not yet read line by line: CServerGame, CMiscUtils and CPrefs
+  **Done 13 Dec 2026** also for the reports ("The reports, line by line") CPlayer ("CPlayer,
+  line by line") and CServerGame ("CServerGame, line by line"). Not yet read line by line:
+  CMiscUtils and CPrefs
   (`docs/coverage-android.md`).
 
 - **Many Scouts or Tankers**: the same as iOS (`updateCosts` `0x2b2bb8`, `showScoutWarning`
