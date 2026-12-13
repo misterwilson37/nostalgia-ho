@@ -661,7 +661,7 @@ running out). **Obvious, with nothing in the remake to fix**: the cheating mark
    stop, and the fuel term leaves out what the first leg burns, as if the first leg were not flown: step 18's code
    copied over. So a fleet can be sent on a second leg it has neither the fuel nor the time for. *Fix:* the second stop
    is measured from the first stop, with the fuel the first leg leaves (Range − fuel used − the first leg's length)
-   (`chainFarther` in `js/ai-original.js`). iOS (`0x100027ad4`, read line by line 13 Dec 2026), Android and the Palm
+   (`chainFarther` in `js/ai-original.js`). iOS (`0x100027ad4`, read line by line 13 Dec 2026), Android (`DoubleUpAttackCheck` `0x1cd944`, the same +0x76, read 13 Dec) and the Palm
    (1.0.4 `FUN_00062f2c`, the same +0x76) take it with 5.0.5's list.
 
 ### Quirk or design (left as released)

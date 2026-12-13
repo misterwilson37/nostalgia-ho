@@ -9,7 +9,10 @@ against iOS's methods of the same name, and the platform's parts by band.
 
 The APK came through a third-party extractor and was treated as untrusted data: read
 with `python3 -I` (zipfile), llvm-objdump, nm, strings and readelf, never run.
-Ghidra was not used. The work scripts (an ELF/relocation reader, an Objective-C
+Ghidra was not used until 13 Dec 2026, when Ghidra 11.4.2 decompiled the 272 rule-core routines to C (ARM v8
+little-endian, image base 0x10000, so Ghidra's addresses are this doc's plus 0x10000; the decompile and how it was made
+are in the private repo, `decompiled/android-1.2.8/`); a divisor the C dropped in an `__aeabi_idiv` call was read from
+the machine code. The work scripts (an ELF/relocation reader, an Objective-C
 metadata reader, an annotating disassembler, the pairing and comparison scripts) stay
 in the session's scratchpad, as for iOS.
 
@@ -116,26 +119,36 @@ Read line by line against iOS on 9 Dec 2026, no difference in play: every routin
 
 **Battle records (CBattleInfo)**
 
+Re-paired 13 Dec 2026 from both decompiles (the order-and-size alignment had slipped by one here; the counts above
+are unchanged): iOS `0x100023548` writes the record (Serialize), `0x100023730` reads it (Reconstitute), and `0x100023894`
+is the computer player's constructor (below).
+
 | Android | Size | Name | iOS 1.2.9 | Size |
 |---|---:|---|---|---:|
-| — |  | (iOS only: no twin by order and size) | `0x100023438` | 56 |
+| — |  | (iOS only: a THoArray's deleting destructor) | `0x100023438` | 56 |
 | `0x254698` | 132 | `CBattleInfo::CBattleInfo()` | `0x100023470` | 84 |
-| `0x25471c` | 60 | `CBattleInfo::~CBattleInfo()` | `0x1000234c4` | 16 |
-| `0x254758` | 64 | `CBattleInfo::~CBattleInfo()` | `0x1000234d4` | 48 |
-| `0x254798` | 40 | `CBattleInfo::GetSize()` | `0x100023504` | 68 |
-| — |  | (iOS only: no twin by order and size) | `0x100023548` | 476 |
-| `0x2547c0` | 28 | `CBattleInfo::PlayerWon()` | `0x100023724` | 12 |
-| `0x2547dc` | 472 | `CBattleInfo::Serialize()` | `0x100023730` | 300 |
-| — |  | (iOS only: no twin by order and size) | `0x10002385c` | 56 |
-| `0x2549b4` | 284 | `CBattleInfo::Reconstitute()` | `0x100023894` | 176 |
-| `0x254ad0` | 20 | `THoArray<PlayerBattleInfoRec>::~THoArray()` | — (not on iOS: inlined or dead-stripped) |  |
+| — |  | (iOS only: a THoArray's destructor) | `0x1000234c4` | 16 |
+| `0x25471c` | 60 | `CBattleInfo::~CBattleInfo()` | `0x1000234d4` | 48 |
+| `0x254758` | 64 | `CBattleInfo::~CBattleInfo()` | `0x100023504` | 68 |
+| `0x254798` | 40 | `CBattleInfo::GetSize()` | — (not on iOS: inlined or dead-stripped) |  |
+| `0x2547c0` | 28 | `CBattleInfo::PlayerWon()` | — (not on iOS: inlined or dead-stripped) |  |
+| `0x2547dc` | 472 | `CBattleInfo::Serialize()` | `0x100023548` | 476 |
+| — |  | (iOS only: an exception landing pad) | `0x100023724` | 12 |
+| `0x2549b4` | 284 | `CBattleInfo::Reconstitute()` | `0x100023730` | 300 |
+| `0x254ad0` | 20 | `THoArray<PlayerBattleInfoRec>::~THoArray()` | `0x10002385c` | 56 |
 
 **Computer players (CComputerIntelligence)**
 
+Read line by line on 13 Dec 2026, every routine in this table, from Ghidra's C beside iOS's (and 5.0.5's, for the steps
+of the turn): the same in every test, formula, constant and random range, no difference in play
+(`docs/android-findings.md`, "Computer players, line by line"). The three Android-only routines (`AddSavingsTechActions`,
+`SpendPercentOnTech`, `SpendAmountOnShips`) are what iOS inlined into `DoComputerTurn` and `PerformActions`. The
+constructor's iOS twin is `0x100023894` (re-paired 13 Dec, see the battle records above), reached through `0x100023944`.
+
 | Android | Size | Name | iOS 1.2.9 | Size |
 |---|---:|---|---|---:|
-| — |  | (iOS only: no twin by order and size) | `0x100023944` | 16 |
-| `0x1c83e0` | 184 | `CComputerIntelligence::CComputerIntelligence()` | — (not on iOS: inlined or dead-stripped) |  |
+| — |  | (iOS only: the constructor's entry, calls `0x100023894`) | `0x100023944` | 16 |
+| `0x1c83e0` | 184 | `CComputerIntelligence::CComputerIntelligence()` | `0x100023894` | 176 |
 | `0x1c8498` | 116 | `CComputerIntelligence::~CComputerIntelligence()` | `0x100023954` | 104 |
 | `0x1c850c` | 20 | `CComputerIntelligence::~CComputerIntelligence()` | `0x1000239bc` | 16 |
 | — |  | (iOS only: no twin by order and size) | `0x1000239cc` | 20 |

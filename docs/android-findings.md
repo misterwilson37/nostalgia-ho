@@ -153,6 +153,25 @@ Checked and the same (CONFIRMED unless marked). The method is in
   differences are the compilers': Android's division has no zero check (`__aeabi_idiv`;
   no divisor here can be 0), and a bit test by a player number of 32 or more gives 0 on
   ARM and wraps on arm64 (never reached: a game has far fewer players).
+- **Computer players, line by line (CONFIRMED, 13 Dec 2026).** Ghidra 11.4.2's C of all 51
+  `CComputerIntelligence` routines (`0x1c83e0`-`0x1d09e8`; image base 0x10000, decompile in the
+  private repo's `decompiled/android-1.2.8/`) read beside iOS's and, for the 21 steps of the turn, 5.0.5's.
+  **No difference in play.** The same steps in the same order; every test, formula, priority,
+  cap and random range; the 50-wish list and its carrying out (`PerformActions` is 5.0.5's step-17
+  jump table); every route the computer plans passes 7 as its new leg cap, as on iOS and 5.0.5;
+  ScrapOldShips' range slip and the Diabolical second stop measured from the fleet's own star
+  (`docs/fixes.md`, `scrapRange` and `secondStop`) are there too, and FindCloseEnoughColony's mode 4
+  answers the last colony slot, as released. Offsets are 5.0.5's in the computer's own record and
+  5.0.5's + 4 in the player's (iOS's less 4); the step-4 distance table (game +0x260) is
+  `CGame::CalcArrayDist` itself. Each magic-number division was turned back into its divisor from
+  the literal in the file (÷3, ÷6, ÷7, ÷10, ÷30, ÷100, ÷570, ÷1000, ÷1250, ÷2500), and every
+  divisor Ghidra dropped from an `__aeabi_idiv` call was read from the machine code (MsgReactDetermineAllies'
+  gift by player +0x40, or 250; the chained stops' arrival turns by the fleet's speed; the research
+  shares by the colony's total). The thresholds match iOS's: 400001, −999, 700001, −10001 / 689998,
+  −50001 / 649998, 2000001, −30000. Android's three extra routines (`AddSavingsTechActions`,
+  `SpendPercentOnTech`, `SpendAmountOnShips`) are what iOS inlined. The only differences are the
+  compilers': a division by zero is 0 on arm64 and goes to `__aeabi_idiv0` on Android (never reached:
+  each divisor is a fleet's speed, a design's power or a nonzero total).
 - **The tables**, byte for byte: the 5,000 random numbers (iOS `0x1000d0fbc`, Android
   `0x2d2b5c`), the hit table (`0x1000d0f04`, `0x2d2aa4`), the 25 ranks (`0x1000cf1f4`,
   `0x2d7c60`), the demo caps (`0x2d1e50`), the difficulty rating's 0.9, 0.95, 0.97 (in
@@ -242,6 +261,9 @@ system's Back/Home/Recents bar on devices without keys.
   a battle's outcome ("The same as iOS 1.2.9", "Battles, line by line"). Not read line by line:
   `MakeResultMessages`, `CalcShipMsgInfo`, `CalcRemainingEnemyPop`, `GetNumDrawnShips`
   and `CalcShipPileDimensions`, which write the reports and lay out the battle window.
+  **Done 13 Dec 2026** also for the computer players, all 51 routines ("Computer players, line by line").
+  Not yet read line by line: the set-up, the turn, the fleet routines, CGame, the reports, CPlayer,
+  CServerGame, CMiscUtils and CPrefs (`docs/coverage-android.md`).
 
 - **Many Scouts or Tankers**: the same as iOS (`updateCosts` `0x2b2bb8`, `showScoutWarning`
   `0x2b1328`, `showTankerWarning` `0x2b1390`; Alert Strings 36 and 37 shown in red at a
