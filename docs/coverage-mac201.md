@@ -1,7 +1,7 @@
 # Spaceward Ho! 2.0.1 for the Macintosh: coverage of the program
 
-Every routine in the Mac 2.0.1 program (68k, 1992; the one program for black-and-white and colour Macs), one row each. Written
-13 Dec 2026. The decompile is the private repo's `decompiled/mac-2.0.1/` (22 CODE segments, 564 routines: 498 named by the
+Every routine in the Mac 2.0.1 program (68k, 1992; the one program for black-and-white and colour Macs), one row each, and its rule
+routines compared line by line. Written 13 Dec 2026. The decompile is the private repo's `decompiled/mac-2.0.1/` (22 CODE segments, 564 routines: 498 named by the
 MacsBug symbols MPW left, 66 unnamed glue; addresses are segment × 0x10000 + offset, as there).
 
 ## Counts
@@ -33,6 +33,55 @@ the fleets that can move, then the stuck ones, "marooned").
 - Two of the Mac's own draw on the game's RND, neither in a rule: `CalcBattleStars` (the battle window's 35 background stars, as in
   1.2 and 3.0.1, `docs/coverage-12.md` and `docs/coverage-301.md`) and `MyBusyHOpen` (in network play, a wait of RND(0, 45) + 45
   ticks before trying a busy game file again).
+
+## The rule routines compared line by line (13 Dec 2026)
+
+Every one of the 118 rule routines (the namesakes of the Windows program's 119) was compared, in three ways:
+
+- **With Mac 1.2F, instruction by instruction** (the private repo's `decompiled/mac-1.2F` and `mac-2.0.1` disassemblies, with
+  addresses, A5 offsets, jump-table slots and branch targets set aside). 89 are the same instructions as 1.2F's, and 1.2F's were
+  read line by line (`docs/coverage-12.md`, `docs/12-findings.md`), where every difference from 2.0 is listed; none of them is in
+  these 89 (the computers' colony bars, the one that might have been, are the same in 2.0: `setColonyBars20` in
+  `js/rules-dos.js` and `setColonyBars12`). So these 89 play as the DOS 2.0 ruleset does.
+- **The 22 that differ from 1.2F**, each difference read:
+
+| Routine | How 2.0.1 differs from 1.2F | Against Windows 2.0 |
+|---|---|---|
+| `MarkUsedFleets`, `CalcShipPower` | only the segment's trailer | same |
+| `BuildNewShips`, `DoOneBattle`, `HaveGroupShoot`, `EndTurn`, `GiveSpendingWarning` | the game header's fields 2 bytes lower (+0x4c to +0x4a and so on), the same fields; a dialog's resource ID | same |
+| `MoveShips` | 1.2F's wormhole is gone (a star whose +0x40 is −100 or −1,000 sent the fleet on, report 1020) | same: Windows has no wormhole either (report 1020 is unreached, `docs/coverage-20.md`) |
+| `ComputeIncomeAndPopulation` | a colony wiped out by meteors is reported as 1009, not 1059 | same (1009, the stale name: "Mac 2.0.1 differs" in `docs/dos-findings.md`) |
+| `ExploreStar` | no °C conversion (1.2F is the French build) and no report 1060 (a star whose +0x40 is −200) | same |
+| `CreateNewPlayer` | a human's skill and gender from the New Player dialog (`DoNewPlayerDlg`), not fixed at 2; a computer's gender RND(0, 1) × 500 | same (`FUN_1050_1ec9`) |
+| `CreateGalaxy` | the Create Galaxy dialog (`CreateGalaxyDlg`) in place of 1.2F's fixed options; the star counts RND(1, 12) + 20, RND(1, 16) + 32, RND(1, 20) + 48, RND(1, 32) + 68, RND(101, 190), Grid 25 to 169; Random places its home stars itself (no `AllocateHomeStars`) | same (`FUN_1030_0000`; `COUNT` in `js/rules-dos.js`) |
+| `PlayAnnounceSound` | the switch's table moved | the same cases; the default sound is the system beep (known) |
+| `NewGame`, `SetupMiscStructures`, `FixNextSpendingBar`, `NameAStar`, `ListShipTypes`, `CreateShipType`, `BuildShips`, `OrganizeFleets` | interface only: English literals for 1.2F's French STR# lines, dialog IDs, a colour call | (Organize Fleets' rule is 1.2's: known) |
+| `ListAllFleets` | Go To Fleet no longer maps the chosen row back to its fleet: see below | the Windows dialog procedure is not in the saved decompile |
+
+- **With Windows 2.0, side by side in the C**, for the routines read directly as a check (`Distance`, `StarSafe`, `HomePlanetSafe`,
+  `PickUniqueHomePlanet`, `AllocateHomeStars`, `GiveGalaxyGridCoords`, `AddActionToList`, `CountActions`, `AddExploreActions`,
+  `AddTerraformingActions`, `AddAttackActions`, `SpendPercentOnTech`, `FinishShips`, `SupportColony`, `ScrapShips`, `ScrapOldSats`,
+  `MarkUsedFleets`, `AnyUnfueledShips`, `AnyStationedShips`, `CountNumShips`, `TotalShipPower`, `CalcShipPower`,
+  `CalcBiggestAndNumTypes`, `ZeroFleetsAtStar`, `PickTarget`, `GiveBarPercent`, `RestoreStarsBars`, `KillUnsupportedStars`,
+  `CheckFleetDestination`, `GiveFleetPath`, `RemoveFleet`, `DoGameEndStuff`, `CheckForWinner`, `CheckEndGame`, `GiveTypeCoolName`,
+  `CreateGalaxy`, `CreateNewPlayer`): the same. The records have the same layouts (a fleet 0x1a bytes, a design 0x38, a colony 0x30;
+  a star 0x22 on the Mac, 0x21 in Windows). `GiveTypeCoolName` keeps one list per design type in the preferences (STR# 2001 + type:
+  the built-in names, then the human's, which `AddNewTypeNameToPrefs` appends), where Windows has the string table and a file of the
+  human's names; both draw one RND over the same list in the same order.
+- The dialogs 1.2F doesn't have were read against their Windows rows: `CreateGalaxyDlg` (style, density, size, intelligence, and 0
+  to 19 computers, kept in the preferences), `DoNewPlayerDlg` (skill 0-4, gender 0 or 500), `doAutoPlayDialog` (modes 1-3),
+  `SendMessage` (ten a turn, codes 0x40c-0x410): all as the remake has them.
+
+**Result: no rule of Mac 2.0.1 differs from the DOS 2.0 ruleset beyond the ones already in `js/rules-mac20.js`.**
+
+**One interface slip found (open, 13 Dec 2026):** List All Fleets' Go To Fleet (`ListAllFleets` @1121b4-1122d0). The list shows
+your fleets but satellites, the movable ones first and the stuck ones last (`InitFleetsList`). For the chosen row *r*, the program:
+tests the hyperspace alert (ALRT 3290) on fleet number *r* of your whole fleet list, satellites included; goes to the star of the
+*r*-th fleet that is not a satellite, in list order (the stuck-last order ignored); and makes fleet number *r* that star's chosen fleet
+(+0x30). `SelectNewStar` re-picks the star's fleet (the first one there) only when the star changes, so when it doesn't, the
+info box shows fleet *r* wherever it is. 1.2F maps the row back to its fleet. So Go To Fleet goes where it should only when no
+satellite comes before the fleet and no stuck fleet before it in the list. The remake's mac2 and mac2c skins go to the chosen fleet
+(`fleetsStatus` in `js/skins/mac12/ui.js`), as 1.2F does: not yet the original's behaviour (the patch would fix it).
 
 ## The routines
 
