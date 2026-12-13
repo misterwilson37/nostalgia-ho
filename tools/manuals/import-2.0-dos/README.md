@@ -1,0 +1,19 @@
+# The printed MS-DOS / Windows 2.0 manual as a PDF: how `assets/manuals/2.0-dos-printed.pdf` was made (13 Dec 2026)
+
+From Jake's 300 dpi scans of the printed 1992 New World Computing manual, which came from the same source as the 1.0 and Mac 2.0
+manuals: **PC Games Vault (pcgamesvault.com)**. Private repo: `originals/dos-2.0-manual/scans-300dpi/` (its README has the
+scan-to-page map). Set `HO_SOURCES` to that repo's checkout. Needs Pillow.
+
+`mkpdf.py OUT.pdf`: turns every scan a quarter, cuts scans 05 to 33 down the middle (two pages each), and writes 63 pages: front
+cover, the loose "READ ME" insert (both sides), title page, credits, contents, pages 1 to 56, back cover. Body pages are grey at
+150 dpi (levelled to drop the show-through), the covers colour at 120 dpi; about 6.7 MB. The credit is in the PDF's metadata.
+
+This PDF is **not** `assets/manuals/dos-2.0.pdf`, which stays: that one is a different text (it still says AppleTalk and "Command"
+where the printed book says "a network" and "Control"), and `assets/manuals/2.0-dos/` and its four translations are built from it.
+It is not yet linked from Help.
+
+**Checked 13 Dec 2026 (the text, for a later web version).** Gemini's transcription (in the private repo's `.zip`) was compared
+with the old text file wherever the two differ, and with the scans for: the insert's front, pages 1, 2, 3, 14, 43, 44, 51, 52. Every
+word matched, including the book's own misprint ("Reed, Write, Create" for the NetWare directory, p. 3). Not looked at on the scans:
+the other pages, and the planet name "Doobie" on p. 13 (the old text file says "Okda"). Gemini's version also adds its own notes
+("Archival Placement Note", "Errata Notice", page tags): none of that is in the book, so leave it out.
