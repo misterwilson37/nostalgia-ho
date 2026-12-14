@@ -127,6 +127,7 @@ root.HOVERSIONS = {
       'Players who are out still play their turn: their money still earns interest and their research goes on.',
       { text: 'The computer’s colony bars go wrong when it gives a colony more than $2,147,483 for one part (the sum overflows). It takes a very rich computer to see it.', fix: 'colonyBars32' },
       { text: 'The End Turn button is a picture in a colour format that a Mac Plus or SE can’t draw: on those Macs (the System 6 look here) it is invisible, though a click where it should be still ends the turn.', fix: 'endTurnSeen' },
+      'A battle holds at most 20 groups of ships, the colony counting as one: a colony defended by ships of all 20 of its owner’s designs makes 21, and the defender then loses its ships and the colony without a shot being fired.',
     ],
     differs: [
       POINTS_ALL,
@@ -164,6 +165,7 @@ root.HOVERSIONS = {
       { text: 'A fleet marked for scrapping while in hyperspace is reported “at” an empty name, read from before the start of the star list, with its metal shown as 0.', fix: 'scrapLimbo' },
       { text: 'The computers work out their designs’ attack rating in 16 bits, so from about Weapons 4 it wraps round and they misjudge their warships.', fix: 'attack16' },
       { text: 'The computers’ colony bars go wrong when one gives a colony more than $2,147,483 for one part (the sum overflows).', fix: 'colonyBars32' },
+      'A battle holds at most 20 groups of ships, the colony counting as one: a colony defended by ships of all 20 of its owner’s designs makes 21, and the defender then loses its ships and the colony without a shot being fired.',
       'There is no command to give up a colony, so there is no Evacuate button: a colony goes only when it is left unfunded until its people are gone (the “Let ’em die” warning).',
     ],
     differs: [
@@ -324,6 +326,7 @@ root.HOVERSIONS = {
       { text: 'A fleet marked for scrapping while in hyperspace is reported at a stray character, read from before the start of the star list (the letter of an unused home slot’s star number), with its metal shown as 0 unless that slot’s numbers happen to match yours.', fix: 'scrapLimbo' },
       { text: 'The computers’ colony bars go wrong when one gives a colony more than $2,147,483 for one part (the sum overflows).', fix: 'colonyBars32' },
       { text: 'List All Fleets’ Go To Fleet goes to the chosen fleet only when no satellite comes before it among your fleets and no stuck fleet before it in the list; otherwise it goes to another fleet’s star, and can show a fleet that isn’t there.', fix: 'goToFleet' },
+      'A battle holds at most 20 groups of ships, the colony counting as one: a colony defended by ships of all 20 of its owner’s designs makes 21, and the defender then loses its ships and the colony without a shot being fired.',
       'There is no command to give up a colony, so there is no Evacuate button: a colony goes only when it is left unfunded until its people are gone (the “Let ’em die” warning).',
     ],
     differs: [
@@ -373,6 +376,7 @@ root.HOVERSIONS = {
       { text: 'The computers’ colony bars go wrong when one gives a colony more than $2,147,483 for one part (the sum overflows).', fix: 'colonyBars32' },
       'A star can be called “Create ” (“Neue Ga” in German), the first seven letters of the program’s next text, “Create new galaxy”: a slip in counting the names file draws it in place of the file’s first name. The remake starts every names file with “Create ”, so the slip shows as it did and no name you keep is lost.',
       { text: 'Until a battle has been reviewed, each design fights a battle as one group; once one has been shown, a side is split into groups as on the PC but at most 4 (the screen’s height), and a reviewed battle is fought again with that limit, so it can come out differently from the real one.', fix: 'battleGroups' },
+      'A battle holds at most 20 groups of ships, the colony counting as one: a colony defended by ships of all 20 of its owner’s designs makes 21, and the defender then loses its ships and the colony without a shot being fired.',
       'There is no command to give up a colony, so there is no Evacuate button: a colony goes only when it is left unfunded until its people are gone (the “Let ’em die” warning).',
     ],
     differs: [
@@ -382,13 +386,14 @@ root.HOVERSIONS = {
       HOTSEAT + ' (2.0 could also play across machines.)',
       REMAKE_LANG('French (“traduction du remake”), the French Mac 1.2’s own text, whose reports are 2.0’s line for line, with the remake’s words for the few lines 1.2 hasn’t got'),
       SPANISH(),
+      'Battle replays are kept for the last 60 battles; the Amiga kept them for 500 years.',
       'Name a Star names a star: the Amiga game kept none of the names it was given, so its galaxies only ever had its own 215. The remake keeps them, as the DOS edition does, and says so when you name one.',
     ],
     missing: [
     ],
     deltaTao: DT_2,
     changes: [
-      'The same game as the DOS and Windows 3.1 edition, except: a budget bar trades with Savings alone, growth draws once, the computers’ attack rating is worked out in 32 bits, Organize Ships has eight piles, and the star names are the Amiga’s own 215, seven letters at most.',
+      'The same game as the DOS and Windows 3.1 edition, except: a budget bar trades with Savings alone, growth draws once, the computers’ attack rating is worked out in 32 bits, Organize Ships has eight piles, Fix Spending puts every colony right at once and says each change in turn, and the names are the Amiga’s own: its 215 stars (seven letters at most), its computers’ and its ships’, with each name a player or design is given added to its names file.',
       'A Create Galaxy window: five sizes, five shapes, Dense or Sparse, 0 to 19 computers and their IQ (Dumb, Average or Smart). Each human picks a skill, Novice to Expert. (1.2 made every galaxy a small dense circle with one average computer.)',
       'Women: women’s faces and names, and each computer is a woman half the time.',
       'The Send Message window: ten messages a turn.',

@@ -1625,7 +1625,26 @@ function skinWindow(name, ...args) {
   if (name === 'split') return openSplitter(args[0]);
   if (name === 'fleets') return openFleetListAm();
   if (name === 'stars') return openStarListAm();
+  if (name === 'fixspending') return fixSpendingAm();
   return false;
+}
+// "Ausgaben anpassen" (rs.fixSpending.all, js/rules-amiga.js: FixNextSpendingBar FUN_00112656): the command fixes every
+// slot at once, each line in a requester with one button (FUN_001080ca kind 2: the cowboy, picture 238, and string 2,
+// "Ok" / "Ok, ok"), shown one after another; the routine goes on to the next problem as each is closed, so the bars are
+// all moved by the time the first is read. "\\" in the Amiga's lines is a new line.
+function fixSpendingAm() {
+  const a = api(), G = a.G, FS = HO.rules(G).fixSpending;
+  if (!FS || !FS.all) return false;
+  const lines = [];
+  for (let cur = -1, i = 0; i < 1000; i++) { const r = FS.next(G, a.me(), cur); cur = r.cur; if (r.text == null) break; lines.push(r.text); }
+  a.renderPanel(); a.save();
+  const show = (i) => {
+    if (i >= lines.length) return;
+    const t = lines[i].indexOf('{') >= 0 ? HO.trSuffixes(lines[i]) : lines[i];
+    alertWindow(t, [[w('ok'), () => { a.closeModal(); show(i + 1); }, true]], { cls: 'am-wfix' });
+  };
+  show(0);
+  return true;
 }
 
 // ---------- Neue Galaxis erstellen and Spieler Registration (9.png, 11.png) ----------

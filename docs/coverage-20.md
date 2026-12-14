@@ -252,7 +252,7 @@ calls (`GETDC`, `LOADSTRING` …); they are imports, not code of the program.
 | `FUN_1018_08cc` @1018:08cc | — | replay message pump | NOT A RULE | drawing |
 | `FUN_1018_0976` @1018:0976 | `DoOneBattle` @d07d0 | one duel: rounds by speed level, both sides' groups shoot, the planet last; the winner | RULE, implemented | js/rules-dos.js battle (fight) |
 | `FUN_1018_1340` @1018:1340 | `CalculateGroups` @d1194 | cut each side into groups (at most 5 unless 5 or more designs) | RULE, implemented (corrected 13 Dec 2026: designs in slot order, the planet's group first and counted in the defender's limit, 5 or more designs fight whole) | js/rules-dos.js battle (groupSize) |
-| `FUN_1018_14f7` @1018:14f7 | `CalcOneGroup` @d1324 | build one side's groups, the planet as the defender's last unit | RULE, implemented | js/rules-dos.js battle (units) |
+| `FUN_1018_14f7` @1018:14f7 | `CalcOneGroup` @d1324 | build one side's groups, the planet as the defender's last unit; a 21st group sets the side's count to −1, so no round is fought and that side loses all (built 14 Dec 2026) | RULE, implemented | js/rules-dos.js battle (units, tooMany) |
 | `FUN_1018_172a` @1018:172a | `HaveGroupShoot` @d1746 | a group's shots: (0-20 + 5W + 10) x WPNRAT, /6 against ships, x4 against the planet; debris | RULE, implemented | js/rules-dos.js battle |
 | `FUN_1018_1e98` @1018:1e98 | `PickTarget` @d1f0e | pick a target: colony ship, satellite, a ship from a random start, the planet | RULE, implemented (corrected 13 Dec 2026: the start is drawn over every group, the planet's included; the planet fires only when no ship group had ships at the start) | js/rules-dos.js battle (pickTarget) |
 | `FUN_1018_1f67` @1018:1f67 | — | replay caption | NOT A RULE | drawing |

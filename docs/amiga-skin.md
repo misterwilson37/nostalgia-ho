@@ -426,6 +426,12 @@ The scrap value, queue clicks and the comparison's figures read here are DOS 2.0
 "Technology" that day, wrongly: star −2, the slot `FUN_00112488` keeps for the trade, is Savings) and Organize Ships counts at most 7 fleets; these and the turn's
 rules, routine by routine, are in `docs/coverage-amiga20.md`.
 
+**Ausgaben anpassen (Fix Spending), 14 Dec 2026:** one command puts every colony right at once (`FixNextSpendingBar`
+`FUN_00112656`), and each line (strings 341-344) comes in a requester with the cowboy (image 238) and one button (string 2:
+"Ok, ok", German "Ok"), one after another. The skin's `fixSpendingAm` (`js/skins/amiga/ui.js`) shows them so, with the alert
+window's look (`alertWindow`, class `am-wfix`); `docs/coverage-amiga20.md`, difference 12. Checked 14 Dec 2026 in a headless
+browser, English and German (one and two lines in turn, the bars put right, no page errors).
+
 ## Text
 
 The Amiga's German is SOFTGOLD's own translation, in `texte.pff`, not the German DOS 2.0's

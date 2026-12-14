@@ -13,8 +13,9 @@ about the rules.
 | In the program | 861 |
 | Rule routines, each the namesake of a Windows 2.0 rule routine or a piece of one (Windows read in `docs/coverage-20.md`) | 96 |
 | … read against Windows line by line, or in every formula, constant and random range (13 Dec 2026: 23 first, the other 73 later the same day) | 96 |
+| … of the 154 other routines, each read (14 Dec 2026), what it is in its row; five hold rules (`CheckEndGame`, `ComputeMaxPercent`, `ExpungeOldBattles`, the names file's `FUN_00121e2e`, the fleet's words `FUN_00117ac4`) | 154 |
 | Interface: draws, or is something the remake does not show (files, printing, play by mail, quitting, copy protection) | 225 |
-| Other routines outside the engine that reach no display call; none draws a random number or is an engine routine's namesake | 154 |
+| Other routines outside the engine that reach no display call (memory, files, sound, the random numbers, helpers; three engine namesakes that hold no rule) | 154 |
 | Jumps (each segment ends in a table of two-byte jumps to other segments' routines) | 257 |
 | SAS/C library and runtime (from 0x126ab8: long multiply and divide, software doubles, strings, memory, I/O) | 129 |
 
@@ -48,7 +49,15 @@ about the rules.
 - **The other routines.** The display audit already says of each what it draws. Of those that draw nothing, every one that draws
   a random number was read: besides the engine, only `FUN_00120568` (the battle window's 35 background stars, as Mac 2.0.1's
   `CalcBattleStars`), `FUN_00109d00` and `FUN_0010a524` (waits before trying a busy game file again) and `FUN_001250b4`,
-  `FUN_001251b8` (copy protection). The 154 others outside the engine were not read line by line.
+  `FUN_001251b8` (copy protection). **The 154 others** were read on 14 Dec 2026, each in its row below. Most are the program's
+  machinery: memory, the resource cache, Huffman decoding, the game file's record database (the player records scrambled with
+  a key), dos.library calls, sound, number formatting, the windows' scroll bars and hit-tests, the SAS/C start-up, the copy
+  protection's CRC-16. Five hold rules: `CheckEndGame` (`FUN_00108c98`, Windows `FUN_1050_09e3`: the same),
+  `ComputeMaxPercent` (`FUN_00112974`: Windows', the need rounded to single precision, as built), `ExpungeOldBattles`
+  (`FUN_0011d4ba`: 500 years, a difference the remake already lists), the names file (`FUN_00121e2e`, 11 below) and the
+  fleet's words (`FUN_00117ac4`, 10 below). `CalcFleetsAtAllStars`, `NoteShipPowers` and `SetPlanetTypesForMap` are
+  Windows' namesakes but fill fields of the star record that no rule reads. `RND` (`1259c0`) is the generator
+  x · 0x41c64e6d + 0x3039 returning x + (x >> 15), seeded by `001259ba`; the remake's random numbers are its own.
 
 ## What the Amiga does differently (13 Dec 2026)
 
@@ -115,6 +124,19 @@ These are where its code differs from Windows 2.0's, and so from the DOS 2.0 rul
 9. **The meteor report** (`ComputeIncomeAndPopulation` @11bd96-11bda8, report 9; `FUN_0010dc66` case 9): Windows' stale
    name, read as the Mac reads it: the record's first spare word, signed, ×16 into the names, with no 64K wrap; 0 to 19
    names that player, anything else bytes past the names (`js/rules-amiga.js` `staleName`). The patch's `meteorReport` as 2.0.
+11. **Names: the computers', the ships' and the names file** (`DoGameSolidificationStuff` @11cdde, `GiveTypeCoolName`
+   @116724, `FUN_00121e2e`; 14 Dec 2026). The men's and women's names are the Amiga's own (strings 382 and 412, 20 each, the
+   same in English and German), the ship names its own lists (strings 441, 461, 490, 511: 20, 29, 21 and 23 names, the
+   English 2.1's in English, the German 2.0's in German). A human's name is added to the men's or women's file, and a new
+   design's name to its class's file, when it isn't in the class's own list or the file already, letter case aside, with no
+   cap (Windows: 255, a name inside another counting). The computers draw RND(0, 20 + file − 1). Built (`js/rules-amiga.js`
+   `MEN_A`, `WOMEN_A`, `SHIPS_ALL_EN`/`_DE`, `NAMES_FILE_A`; engine `namesFileAdd` takes the version's `own` and `listed`).
+   French plays 1.2F's lists, as for DOS and Mac 2.0.1.
+12. **Fix Spending** (`FixNextSpendingBar` `FUN_00112656`, started by `FUN_00112960`; 14 Dec 2026): one command goes
+   through every slot at once; each line (strings 341-344, "You have no spending problems!" …) is shown in a requester with
+   the cowboy (image 238) and one button (string 2, "Ok, ok"; German "Ok"), one after another. Windows takes one step a
+   click, in the message bubble. `ComputeMaxPercent` rounds the need to single precision. Built (`rs.fixSpending` `all` and
+   `single`, the Amiga skin's `fixSpendingAm`).
 
 ### The remake's own mistakes the reading found (fixed 13 Dec 2026, in every 2.0, 1.2 and 1.0 ruleset)
 
@@ -132,10 +154,13 @@ Each was checked in Windows 2.0 and in 1.2's asm as well as the Amiga, which agr
 
 The same as Windows, bugs included: the computers' colony bars overflow past $2,147,483 a part (`ResolveSpending` @115c22-115cf4,
 the patch's `colonyBars32`); a fleet scrapped in hyperspace (`ScrapFleetsAndTypes`, the same record layout, its report text the
-Amiga's own: `docs/amiga-skin.md`, "Rules differences found"); `DoGameEndStuff` (dying becomes `year − 10`); the meteor report's stale name (above).
+Amiga's own: `docs/amiga-skin.md`, "Rules differences found"); `DoGameEndStuff` (dying becomes `year − 10`); the meteor report's stale name (above); and more than 20 groups in a battle
+(`CalcOneGroup` @11e776, as Windows `FUN_1018_14f7` and Mac 1.2 and 2.0.1 @d1324): cutting a 21st group sets the side's count
+to −1, so `DoOneBattle`'s rounds never start and that side loses every ship (the defender its colony too); in practice a colony
+defended by ships of all 20 designs. Built 14 Dec 2026 in `js/rules-dos.js` `battle` (`tooMany`), for DOS, Mac 2.0.1, 1.2 and
+the Amiga; it was stopping at 20.
 
-Open (14 Dec 2026): more than 20 groups in a battle makes the programs' count −1, so no battle is fought (the remake stops at
-20; not built); the 154 other routines.
+Open (14 Dec 2026): nothing. (Closed the same day: the 21 groups, built; the 154 other routines, read.)
 
 Looked at and closed (14 Dec 2026): `ColonizeAndExplore` founds a colony where the star isn't yours, the remake where it is
 nobody's; in 2.0 (no alliances, battles fought to the end first) a colony ship is never at another player's colony, so the
@@ -148,19 +173,19 @@ don't, but a scout's are the tech less one, and the tech starts at 2 and never f
 
 | Routine @ address | Bytes | Windows 2.0 | What it is | Status |
 |---|---:|---|---|---|
-| `FUN_00100000` | 450 |  | reaches no display call | Not read line by line: no random number, no engine namesake |
-| `FUN_001001c2` | 146 |  | reaches no display call | Not read line by line: no random number, no engine namesake |
+| `FUN_00100000` | 450 |  | SAS/C start-up: opens the libraries, the program's globals | Read (14 Dec 2026): not a rule |
+| `FUN_001001c2` | 146 |  | SAS/C start-up and exit (an empty stub among them) | Read (14 Dec 2026): not a rule |
 | `FUN_00100260` | 14 |  | a jump to `FUN_00126c5a` | Not a rule |
-| `FUN_00100274` | 2 |  | reaches no display call | Not read line by line: no random number, no engine namesake |
-| `FUN_00100278` | 1006 |  | reaches a display call only through the allocator or a library loop | Not read line by line: no random number, no engine namesake |
+| `FUN_00100274` | 2 |  | SAS/C start-up and exit (an empty stub among them) | Read (14 Dec 2026): not a rule |
+| `FUN_00100278` | 1006 |  | SAS/C start-up and exit (an empty stub among them) | Read (14 Dec 2026): not a rule |
 | `FUN_00100666` | 790 |  | draws (display audit: drawn by the skin) | Interface |
 | `FUN_0010097c` | 102 |  | not shown: The program quitting | Interface |
 | `FUN_001009e2` | 208 |  | not shown: The program quitting, after a failure the remake has no counterpart … | Interface |
-| `FUN_00100ab4` | 32 |  | reaches a display call only through the allocator or a library loop | Not read line by line: no random number, no engine namesake |
-| `FUN_00100ad4` | 396 |  | reaches a display call only through the allocator or a library loop | Not read line by line: no random number, no engine namesake |
+| `FUN_00100ab4` | 32 |  | the resource cache: fetch (with a fallback text or picture) and release a resource | Read (14 Dec 2026): not a rule |
+| `FUN_00100ad4` | 396 |  | the resource cache: fetch (with a fallback text or picture) and release a resource | Read (14 Dec 2026): not a rule |
 | `FUN_00100c60` | 306 |  | not shown: The program's files | Interface |
 | `FUN_00100d92` | 1584 |  | draws (display audit: drawn by the skin) | Interface |
-| `FUN_001013c2` | 60 |  | reaches no display call | Not read line by line: no random number, no engine namesake |
+| `FUN_001013c2` | 60 |  | sound: plays a sampled sound through the audio device, stops it and frees it | Read (14 Dec 2026): not a rule |
 | `FUN_00101402` | 8 |  | a jump to `FUN_0012682a` | Not a rule |
 | `FUN_0010140e` | 2 |  | a jump to `FUN_0010ed70` | Not a rule |
 | `FUN_00101414` | 8 |  | a jump to `FUN_00126464` | Not a rule |
@@ -170,30 +195,30 @@ don't, but a scout's are the tech less one, and the tech starts at 2 and never f
 | `FUN_00101438` | 14 |  | a jump to `FUN_0010aa0a` | Not a rule |
 | `FUN_0010144a` | 2 |  | a jump to `FUN_00126b44` | Not a rule |
 | `FUN_00101450` | 8 |  | a jump to `FUN_0010afd8` | Not a rule |
-| `FUN_0010145c` | 20 |  | reaches a display call only through the allocator or a library loop | Not read line by line: no random number, no engine namesake |
+| `FUN_0010145c` | 20 |  | SAS/C library: closing a file | Read (14 Dec 2026): not a rule |
 | `FUN_00101474` | 8 |  | a jump to `FUN_00127d3c` | Not a rule |
-| `FUN_00101480` | 20 |  | reaches a display call only through the allocator or a library loop | Not read line by line: no random number, no engine namesake |
+| `FUN_00101480` | 20 |  | the game file: its database of records (find, read, write, delete, the free list), the player records scrambled with a key (0x29bd5e3a less 0x3d2 a player) | Read (14 Dec 2026): not a rule |
 | `FUN_00101498` | 14 |  | a jump to `FUN_0010a9ea` | Not a rule |
 | `FUN_001014ac` | 132 |  | draws (display audit: drawn by the skin) | Interface |
-| `FUN_00101530` | 38 |  | reaches no display call | Not read line by line: no random number, no engine namesake |
+| `FUN_00101530` | 38 |  | the window gadgets: find a gadget by number, copy its text, mark it (interface helpers) | Read (14 Dec 2026): not a rule |
 | `FUN_00101556` | 218 |  | draws (display audit: drawn by the skin) | Interface |
 | `FUN_00101630` | 512 |  | draws (display audit: drawn by the skin) | Interface |
 | `FUN_00101830` | 230 |  | draws (display audit: drawn by the skin) | Interface |
 | `FUN_00101916` | 1804 |  | draws (display audit: drawn by the skin) | Interface |
-| `FUN_00102022` | 228 |  | reaches no display call | Not read line by line: no random number, no engine namesake |
-| `FUN_00102106` | 130 |  | reaches no display call | Not read line by line: no random number, no engine namesake |
+| `FUN_00102022` | 228 |  | memory: allocate, free, and the program's lists of blocks | Read (14 Dec 2026): not a rule |
+| `FUN_00102106` | 130 |  | memory: allocate, free, and the program's lists of blocks | Read (14 Dec 2026): not a rule |
 | `FUN_00102188` | 306 |  | draws (display audit: drawn by the skin) | Interface |
 | `FUN_001022ba` | 1052 |  | draws (display audit: drawn by the skin) | Interface |
 | `FUN_001026d6` | 330 |  | draws (display audit: drawn by the skin) | Interface |
-| `FUN_00102820` | 28 |  | reaches no display call | Not read line by line: no random number, no engine namesake |
-| `FUN_0010283c` | 156 |  | reaches a display call only through the allocator or a library loop | Not read line by line: no random number, no engine namesake |
-| `FUN_001028d8` | 78 |  | reaches a display call only through the allocator or a library loop | Not read line by line: no random number, no engine namesake |
-| `FUN_00102926` | 12 |  | reaches no display call | Not read line by line: no random number, no engine namesake |
+| `FUN_00102820` | 28 |  | memory: allocate, free, and the program's lists of blocks | Read (14 Dec 2026): not a rule |
+| `FUN_0010283c` | 156 |  | memory: allocate, free, and the program's lists of blocks | Read (14 Dec 2026): not a rule |
+| `FUN_001028d8` | 78 |  | memory: allocate, free, and the program's lists of blocks | Read (14 Dec 2026): not a rule |
+| `FUN_00102926` | 12 |  | memory: allocate, free, and the program's lists of blocks | Read (14 Dec 2026): not a rule |
 | `FUN_00102932` | 142 |  | draws (display audit: drawn by the skin) | Interface |
 | `FUN_001029c0` | 164 |  | draws (display audit: drawn by the skin) | Interface |
 | `FUN_00102a64` | 46 |  | draws (display audit: drawn by the skin) | Interface |
-| `FUN_00102a92` | 58 |  | reaches no display call | Not read line by line: no random number, no engine namesake |
-| `FUN_00102ace` | 56 |  | reaches no display call | Not read line by line: no random number, no engine namesake |
+| `FUN_00102a92` | 58 |  | memory: allocate, free, and the program's lists of blocks | Read (14 Dec 2026): not a rule |
+| `FUN_00102ace` | 56 |  | memory: allocate, free, and the program's lists of blocks | Read (14 Dec 2026): not a rule |
 | `FUN_00102b06` | 116 |  | draws (display audit: drawn by the skin) | Interface |
 | `FUN_00102b7c` | 94 |  | draws (display audit: drawn by the skin) | Interface |
 | `FUN_00102c1a` | 98 |  | draws (display audit: drawn by the skin) | Interface |
@@ -202,17 +227,17 @@ don't, but a scout's are the tech less one, and the tech starts at 2 and never f
 | `FUN_00102cfc` | 34 |  | draws (display audit: drawn by the skin) | Interface |
 | `FUN_00102d1e` | 34 |  | draws (display audit: drawn by the skin) | Interface |
 | `FUN_00102d40` | 970 |  | draws (display audit: drawn by the skin) | Interface |
-| `FUN_0010310a` | 56 |  | reaches no display call | Not read line by line: no random number, no engine namesake |
-| `FUN_00103142` | 60 |  | reaches a display call only through the allocator or a library loop | Not read line by line: no random number, no engine namesake |
-| `FUN_0010317e` | 478 |  | reaches a display call only through the allocator or a library loop | Not read line by line: no random number, no engine namesake |
-| `FUN_0010335c` | 48 |  | reaches no display call | Not read line by line: no random number, no engine namesake |
-| `FUN_0010338c` | 84 |  | reaches no display call | Not read line by line: no random number, no engine namesake |
+| `FUN_0010310a` | 56 |  | the resource cache: fetch (with a fallback text or picture) and release a resource | Read (14 Dec 2026): not a rule |
+| `FUN_00103142` | 60 |  | memory: allocate, free, and the program's lists of blocks | Read (14 Dec 2026): not a rule |
+| `FUN_0010317e` | 478 |  | the resource cache: fetch (with a fallback text or picture) and release a resource | Read (14 Dec 2026): not a rule |
+| `FUN_0010335c` | 48 |  | memory: allocate, free, and the program's lists of blocks | Read (14 Dec 2026): not a rule |
+| `FUN_0010338c` | 84 |  | memory: allocate, free, and the program's lists of blocks | Read (14 Dec 2026): not a rule |
 | `FUN_001033e2` | 10 |  | a jump to `FUN_001033ec` | Not a rule |
-| `FUN_001033ec` | 942 |  | reaches a display call only through the allocator or a library loop | Not read line by line: no random number, no engine namesake |
+| `FUN_001033ec` | 942 |  | memory: allocate, free, and the program's lists of blocks | Read (14 Dec 2026): not a rule |
 | `FUN_0010379a` | 36 |  | draws (display audit: drawn by the skin) | Interface |
-| `FUN_001037be` | 54 |  | reaches no display call | Not read line by line: no random number, no engine namesake |
+| `FUN_001037be` | 54 |  | strings: upper-case (the character table), trim trailing spaces | Read (14 Dec 2026): not a rule |
 | `FUN_001037f4` | 134 |  | draws (display audit: drawn by the skin) | Interface |
-| `FUN_0010387e` | 26 |  | reaches no display call | Not read line by line: no random number, no engine namesake |
+| `FUN_0010387e` | 26 |  | Huffman decoding of the packed texts and pictures (a tree read bit by bit) | Read (14 Dec 2026): not a rule |
 | `FUN_0010389c` | 2 |  | a jump to `FUN_00102820` | Not a rule |
 | `FUN_001038a2` | 8 |  | a jump to `FUN_001275d0` | Not a rule |
 | `FUN_001038ae` | 2 |  | a jump to `FUN_001278ec` | Not a rule |
@@ -268,9 +293,9 @@ don't, but a scout's are the tech less one, and the tech starts at 2 and never f
 | `FUN_00106fb6` | 92 |  | draws (display audit: drawn by the skin) | Interface |
 | `FUN_00107012` | 122 |  | draws (display audit: drawn by the skin) | Interface |
 | `FUN_0010708c` | 1978 |  | draws (display audit: fixed) | Interface |
-| `FUN_00107846` | 134 |  | reaches no display call | Not read line by line: no random number, no engine namesake |
+| `FUN_00107846` | 134 |  | the map and list windows: the view's place, scroll bars, the hit-test of a click, the message list's scrolling (interface) | Read (14 Dec 2026): not a rule |
 | `FUN_001078cc` | 82 |  | draws (display audit: drawn by the skin) | Interface |
-| `FUN_0010791e` | 90 |  | reaches no display call | Not read line by line: no random number, no engine namesake |
+| `FUN_0010791e` | 90 |  | the map and list windows: the view's place, scroll bars, the hit-test of a click, the message list's scrolling (interface) | Read (14 Dec 2026): not a rule |
 | `FUN_0010797e` | 2 |  | a jump to `FUN_00111988` | Not a rule |
 | `FUN_00107984` | 2 |  | a jump to `FUN_00124aa0` | Not a rule |
 | `FUN_0010798a` | 2 |  | a jump to `FUN_0012255c` | Not a rule |
@@ -296,15 +321,15 @@ don't, but a scout's are the tech less one, and the tech starts at 2 and never f
 | `FUN_00108188` | 52 |  | draws (display audit: drawn by the skin) | Interface |
 | `FUN_001081bc` | 32 |  | draws (display audit: drawn by the skin) | Interface |
 | `FUN_001081dc` | 22 |  | draws (display audit: drawn by the skin) | Interface |
-| `FUN_001081f4` | 98 |  | reaches a display call only through the allocator or a library loop | Not read line by line: no random number, no engine namesake |
-| `FUN_00108256` | 134 |  | reaches a display call only through the allocator or a library loop | Not read line by line: no random number, no engine namesake |
+| `FUN_001081f4` | 98 |  | the resource cache: fetch (with a fallback text or picture) and release a resource | Read (14 Dec 2026): not a rule |
+| `FUN_00108256` | 134 |  | strings: upper-case (the character table), trim trailing spaces | Read (14 Dec 2026): not a rule |
 | `FUN_001082dc` | 306 |  | not shown: The program's files and the shared game file | Interface |
 | `FUN_0010840e` | 228 |  | draws (display audit: drawn by the skin) | Interface |
 | `FUN_001084f2` | 1042 |  | draws (display audit: drawn by the skin) | Interface |
 | `FUN_00108904` | 330 |  | draws (display audit: drawn by the skin) | Interface |
 | `FUN_00108a4e` | 336 |  | not shown: The program's files and the shared game file | Interface |
 | `FUN_00108b9e` | 250 |  | not shown: The program's files and the shared game file | Interface |
-| `FUN_00108c98` | 198 |  | reaches a display call only through the allocator or a library loop | Not read line by line: no random number, no engine namesake |
+| `CheckEndGame` @108c98 | 198 | `FUN_1050_09e3` | CheckEndGame: whether every human is out; the same as Windows | Rule: read against Windows (14 Dec 2026) |
 | `FUN_00108d5e` | 522 |  | draws (display audit: drawn by the skin) | Interface |
 | `FUN_00108f68` | 128 |  | draws (display audit: drawn by the skin) | Interface |
 | `FUN_00108fe8` | 262 |  | draws (display audit: drawn by the skin) | Interface |
@@ -320,17 +345,17 @@ don't, but a scout's are the tech less one, and the tech starts at 2 and never f
 | `FUN_00109a6e` | 232 |  | not shown: The game file's save question | Interface |
 | `FUN_00109b56` | 164 |  | draws (display audit: drawn by the skin) | Interface |
 | `FUN_00109bfa` | 26 |  | draws (display audit: drawn by the skin) | Interface |
-| `FUN_00109c14` | 236 |  | reaches no display call | Not read line by line: no random number, no engine namesake |
+| `FUN_00109c14` | 236 |  | strings: compare two names, letter case aside | Read (14 Dec 2026): not a rule |
 | `FUN_00109d00` | 708 |  | not shown: The program's files and the shared game file | Interface |
 | `FUN_00109fc4` | 30 |  | draws (display audit: drawn by the skin) | Interface |
 | `FUN_00109fe2` | 348 |  | draws (display audit: drawn by the skin) | Interface |
-| `FUN_0010a13e` | 266 |  | reaches a display call only through the allocator or a library loop | Not read line by line: no random number, no engine namesake |
+| `FUN_0010a13e` | 266 |  | the game file: its database of records (find, read, write, delete, the free list), the player records scrambled with a key (0x29bd5e3a less 0x3d2 a player) | Read (14 Dec 2026): not a rule |
 | `FUN_0010a248` | 310 |  | not shown: The program's files and the shared game file | Interface |
-| `FUN_0010a37e` | 422 |  | reaches a display call only through the allocator or a library loop | Not read line by line: no random number, no engine namesake |
+| `FUN_0010a37e` | 422 |  | the game file: its database of records (find, read, write, delete, the free list), the player records scrambled with a key (0x29bd5e3a less 0x3d2 a player) | Read (14 Dec 2026): not a rule |
 | `FUN_0010a524` | 224 |  | not shown: The program's files and the shared game file | Interface |
 | `FUN_0010a604` | 178 |  | not shown: The program's files and the shared game file | Interface |
 | `FUN_0010a6b6` | 136 |  | draws (display audit: drawn by the skin) | Interface |
-| `FUN_0010a73e` | 18 |  | reaches no display call | Not read line by line: no random number, no engine namesake |
+| `FUN_0010a73e` | 18 |  | the game file: its database of records (find, read, write, delete, the free list), the player records scrambled with a key (0x29bd5e3a less 0x3d2 a player) | Read (14 Dec 2026): not a rule |
 | `FUN_0010a750` | 66 |  | not shown: The program's files and the shared game file | Interface |
 | `FUN_0010a796` | 2 |  | a jump to `FUN_001009e2` | Not a rule |
 | `FUN_0010a79c` | 2 |  | a jump to `FUN_0012528e` | Not a rule |
@@ -347,68 +372,68 @@ don't, but a scout's are the tech less one, and the tech starts at 2 and never f
 | `FUN_0010a80e` | 2 |  | a jump to `FUN_00119eb4` | Not a rule |
 | `FUN_0010a814` | 2 |  | a jump to `FUN_00126cbc` | Not a rule |
 | `FUN_0010a820` | 2 |  | a jump to `FUN_00102926` | Not a rule |
-| `FUN_0010a828` | 450 |  | reaches a display call only through the allocator or a library loop | Not read line by line: no random number, no engine namesake |
-| `FUN_0010a9ea` | 32 |  | reaches no display call | Not read line by line: no random number, no engine namesake |
-| `FUN_0010aa0a` | 38 |  | reaches no display call | Not read line by line: no random number, no engine namesake |
-| `FUN_0010aa30` | 28 |  | reaches no display call | Not read line by line: no random number, no engine namesake |
-| `FUN_0010aa4c` | 24 |  | reaches no display call | Not read line by line: no random number, no engine namesake |
-| `FUN_0010aa64` | 122 |  | reaches no display call | Not read line by line: no random number, no engine namesake |
-| `FUN_0010aade` | 60 |  | reaches no display call | Not read line by line: no random number, no engine namesake |
-| `FUN_0010ab1a` | 250 |  | reaches a display call only through the allocator or a library loop | Not read line by line: no random number, no engine namesake |
-| `FUN_0010ac14` | 28 |  | reaches no display call | Not read line by line: no random number, no engine namesake |
-| `FUN_0010ac30` | 42 |  | reaches no display call | Not read line by line: no random number, no engine namesake |
-| `FUN_0010ac5a` | 18 |  | reaches a display call only through the allocator or a library loop | Not read line by line: no random number, no engine namesake |
-| `FUN_0010ac6c` | 16 |  | reaches no display call | Not read line by line: no random number, no engine namesake |
-| `FUN_0010ac7c` | 106 |  | reaches a display call only through the allocator or a library loop | Not read line by line: no random number, no engine namesake |
-| `FUN_0010ace6` | 202 |  | reaches a display call only through the allocator or a library loop | Not read line by line: no random number, no engine namesake |
-| `FUN_0010adb0` | 108 |  | reaches no display call | Not read line by line: no random number, no engine namesake |
-| `FUN_0010ae1c` | 122 |  | reaches no display call | Not read line by line: no random number, no engine namesake |
-| `FUN_0010ae96` | 90 |  | reaches no display call | Not read line by line: no random number, no engine namesake |
-| `FUN_0010aef0` | 2 |  | reaches no display call | Not read line by line: no random number, no engine namesake |
-| `FUN_0010aef4` | 142 |  | reaches no display call | Not read line by line: no random number, no engine namesake |
-| `FUN_0010af82` | 86 |  | reaches no display call | Not read line by line: no random number, no engine namesake |
-| `FUN_0010afd8` | 124 |  | reaches no display call | Not read line by line: no random number, no engine namesake |
-| `FUN_0010b054` | 44 |  | reaches no display call | Not read line by line: no random number, no engine namesake |
-| `FUN_0010b080` | 54 |  | reaches no display call | Not read line by line: no random number, no engine namesake |
-| `FUN_0010b0b6` | 60 |  | reaches no display call | Not read line by line: no random number, no engine namesake |
-| `FUN_0010b0f2` | 418 |  | reaches a display call only through the allocator or a library loop | Not read line by line: no random number, no engine namesake |
-| `FUN_0010b294` | 572 |  | reaches a display call only through the allocator or a library loop | Not read line by line: no random number, no engine namesake |
-| `FUN_0010b4d0` | 270 |  | reaches no display call | Not read line by line: no random number, no engine namesake |
-| `FUN_0010b5de` | 100 |  | reaches no display call | Not read line by line: no random number, no engine namesake |
-| `FUN_0010b642` | 164 |  | reaches no display call | Not read line by line: no random number, no engine namesake |
-| `FUN_0010b6e6` | 22 |  | reaches no display call | Not read line by line: no random number, no engine namesake |
-| `FUN_0010b75e` | 470 |  | reaches a display call only through the allocator or a library loop | Not read line by line: no random number, no engine namesake |
-| `FUN_0010b934` | 16 |  | reaches no display call | Not read line by line: no random number, no engine namesake |
-| `FUN_0010b944` | 504 |  | reaches a display call only through the allocator or a library loop | Not read line by line: no random number, no engine namesake |
-| `FUN_0010bb3c` | 220 |  | reaches no display call | Not read line by line: no random number, no engine namesake |
-| `FUN_0010bc18` | 22 |  | reaches no display call | Not read line by line: no random number, no engine namesake |
-| `FUN_0010bc2e` | 258 |  | reaches no display call | Not read line by line: no random number, no engine namesake |
-| `FUN_0010bd30` | 80 |  | reaches no display call | Not read line by line: no random number, no engine namesake |
-| `FUN_0010bd80` | 34 |  | reaches no display call | Not read line by line: no random number, no engine namesake |
-| `FUN_0010bda2` | 44 |  | reaches no display call | Not read line by line: no random number, no engine namesake |
-| `FUN_0010bdce` | 132 |  | reaches no display call | Not read line by line: no random number, no engine namesake |
-| `FUN_0010be52` | 54 |  | reaches no display call | Not read line by line: no random number, no engine namesake |
-| `FUN_0010be88` | 54 |  | reaches no display call | Not read line by line: no random number, no engine namesake |
-| `FUN_0010bebe` | 62 |  | reaches no display call | Not read line by line: no random number, no engine namesake |
-| `FUN_0010befc` | 78 |  | reaches no display call | Not read line by line: no random number, no engine namesake |
-| `FUN_0010bf4a` | 34 |  | reaches no display call | Not read line by line: no random number, no engine namesake |
-| `FUN_0010bf6c` | 176 |  | reaches a display call only through the allocator or a library loop | Not read line by line: no random number, no engine namesake |
-| `FUN_0010c088` | 168 |  | reaches a display call only through the allocator or a library loop | Not read line by line: no random number, no engine namesake |
+| `FUN_0010a828` | 450 |  | the game file: its database of records (find, read, write, delete, the free list), the player records scrambled with a key (0x29bd5e3a less 0x3d2 a player) | Read (14 Dec 2026): not a rule |
+| `FUN_0010a9ea` | 32 |  | the game file: its database of records (find, read, write, delete, the free list), the player records scrambled with a key (0x29bd5e3a less 0x3d2 a player) | Read (14 Dec 2026): not a rule |
+| `FUN_0010aa0a` | 38 |  | the game file: its database of records (find, read, write, delete, the free list), the player records scrambled with a key (0x29bd5e3a less 0x3d2 a player) | Read (14 Dec 2026): not a rule |
+| `FUN_0010aa30` | 28 |  | the game file: its database of records (find, read, write, delete, the free list), the player records scrambled with a key (0x29bd5e3a less 0x3d2 a player) | Read (14 Dec 2026): not a rule |
+| `FUN_0010aa4c` | 24 |  | the game file: its database of records (find, read, write, delete, the free list), the player records scrambled with a key (0x29bd5e3a less 0x3d2 a player) | Read (14 Dec 2026): not a rule |
+| `FUN_0010aa64` | 122 |  | the game file: its database of records (find, read, write, delete, the free list), the player records scrambled with a key (0x29bd5e3a less 0x3d2 a player) | Read (14 Dec 2026): not a rule |
+| `FUN_0010aade` | 60 |  | the game file: its database of records (find, read, write, delete, the free list), the player records scrambled with a key (0x29bd5e3a less 0x3d2 a player) | Read (14 Dec 2026): not a rule |
+| `FUN_0010ab1a` | 250 |  | the game file: its database of records (find, read, write, delete, the free list), the player records scrambled with a key (0x29bd5e3a less 0x3d2 a player) | Read (14 Dec 2026): not a rule |
+| `FUN_0010ac14` | 28 |  | the game file: its database of records (find, read, write, delete, the free list), the player records scrambled with a key (0x29bd5e3a less 0x3d2 a player) | Read (14 Dec 2026): not a rule |
+| `FUN_0010ac30` | 42 |  | the game file: its database of records (find, read, write, delete, the free list), the player records scrambled with a key (0x29bd5e3a less 0x3d2 a player) | Read (14 Dec 2026): not a rule |
+| `FUN_0010ac5a` | 18 |  | the game file: its database of records (find, read, write, delete, the free list), the player records scrambled with a key (0x29bd5e3a less 0x3d2 a player) | Read (14 Dec 2026): not a rule |
+| `FUN_0010ac6c` | 16 |  | the game file: its database of records (find, read, write, delete, the free list), the player records scrambled with a key (0x29bd5e3a less 0x3d2 a player) | Read (14 Dec 2026): not a rule |
+| `FUN_0010ac7c` | 106 |  | the game file: its database of records (find, read, write, delete, the free list), the player records scrambled with a key (0x29bd5e3a less 0x3d2 a player) | Read (14 Dec 2026): not a rule |
+| `FUN_0010ace6` | 202 |  | the game file: its database of records (find, read, write, delete, the free list), the player records scrambled with a key (0x29bd5e3a less 0x3d2 a player) | Read (14 Dec 2026): not a rule |
+| `FUN_0010adb0` | 108 |  | the game file: its database of records (find, read, write, delete, the free list), the player records scrambled with a key (0x29bd5e3a less 0x3d2 a player) | Read (14 Dec 2026): not a rule |
+| `FUN_0010ae1c` | 122 |  | the game file: its database of records (find, read, write, delete, the free list), the player records scrambled with a key (0x29bd5e3a less 0x3d2 a player) | Read (14 Dec 2026): not a rule |
+| `FUN_0010ae96` | 90 |  | the game file: its database of records (find, read, write, delete, the free list), the player records scrambled with a key (0x29bd5e3a less 0x3d2 a player) | Read (14 Dec 2026): not a rule |
+| `FUN_0010aef0` | 2 |  | the game file: its database of records (find, read, write, delete, the free list), the player records scrambled with a key (0x29bd5e3a less 0x3d2 a player) | Read (14 Dec 2026): not a rule |
+| `FUN_0010aef4` | 142 |  | the game file: its database of records (find, read, write, delete, the free list), the player records scrambled with a key (0x29bd5e3a less 0x3d2 a player) | Read (14 Dec 2026): not a rule |
+| `FUN_0010af82` | 86 |  | the game file: its database of records (find, read, write, delete, the free list), the player records scrambled with a key (0x29bd5e3a less 0x3d2 a player) | Read (14 Dec 2026): not a rule |
+| `FUN_0010afd8` | 124 |  | the game file: its database of records (find, read, write, delete, the free list), the player records scrambled with a key (0x29bd5e3a less 0x3d2 a player) | Read (14 Dec 2026): not a rule |
+| `FUN_0010b054` | 44 |  | the game file: its database of records (find, read, write, delete, the free list), the player records scrambled with a key (0x29bd5e3a less 0x3d2 a player) | Read (14 Dec 2026): not a rule |
+| `FUN_0010b080` | 54 |  | the game file: its database of records (find, read, write, delete, the free list), the player records scrambled with a key (0x29bd5e3a less 0x3d2 a player) | Read (14 Dec 2026): not a rule |
+| `FUN_0010b0b6` | 60 |  | the game file: its database of records (find, read, write, delete, the free list), the player records scrambled with a key (0x29bd5e3a less 0x3d2 a player) | Read (14 Dec 2026): not a rule |
+| `FUN_0010b0f2` | 418 |  | the game file: its database of records (find, read, write, delete, the free list), the player records scrambled with a key (0x29bd5e3a less 0x3d2 a player) | Read (14 Dec 2026): not a rule |
+| `FUN_0010b294` | 572 |  | the game file: its database of records (find, read, write, delete, the free list), the player records scrambled with a key (0x29bd5e3a less 0x3d2 a player) | Read (14 Dec 2026): not a rule |
+| `FUN_0010b4d0` | 270 |  | the game file: its database of records (find, read, write, delete, the free list), the player records scrambled with a key (0x29bd5e3a less 0x3d2 a player) | Read (14 Dec 2026): not a rule |
+| `FUN_0010b5de` | 100 |  | the game file: its database of records (find, read, write, delete, the free list), the player records scrambled with a key (0x29bd5e3a less 0x3d2 a player) | Read (14 Dec 2026): not a rule |
+| `FUN_0010b642` | 164 |  | the game file: its database of records (find, read, write, delete, the free list), the player records scrambled with a key (0x29bd5e3a less 0x3d2 a player) | Read (14 Dec 2026): not a rule |
+| `FUN_0010b6e6` | 22 |  | the game file: its database of records (find, read, write, delete, the free list), the player records scrambled with a key (0x29bd5e3a less 0x3d2 a player) | Read (14 Dec 2026): not a rule |
+| `FUN_0010b75e` | 470 |  | the game file: its database of records (find, read, write, delete, the free list), the player records scrambled with a key (0x29bd5e3a less 0x3d2 a player) | Read (14 Dec 2026): not a rule |
+| `FUN_0010b934` | 16 |  | the game file: its database of records (find, read, write, delete, the free list), the player records scrambled with a key (0x29bd5e3a less 0x3d2 a player) | Read (14 Dec 2026): not a rule |
+| `FUN_0010b944` | 504 |  | the game file: its database of records (find, read, write, delete, the free list), the player records scrambled with a key (0x29bd5e3a less 0x3d2 a player) | Read (14 Dec 2026): not a rule |
+| `FUN_0010bb3c` | 220 |  | the game file: its database of records (find, read, write, delete, the free list), the player records scrambled with a key (0x29bd5e3a less 0x3d2 a player) | Read (14 Dec 2026): not a rule |
+| `FUN_0010bc18` | 22 |  | the game file: its database of records (find, read, write, delete, the free list), the player records scrambled with a key (0x29bd5e3a less 0x3d2 a player) | Read (14 Dec 2026): not a rule |
+| `FUN_0010bc2e` | 258 |  | the game file: its database of records (find, read, write, delete, the free list), the player records scrambled with a key (0x29bd5e3a less 0x3d2 a player) | Read (14 Dec 2026): not a rule |
+| `FUN_0010bd30` | 80 |  | the game file: its database of records (find, read, write, delete, the free list), the player records scrambled with a key (0x29bd5e3a less 0x3d2 a player) | Read (14 Dec 2026): not a rule |
+| `FUN_0010bd80` | 34 |  | the game file: its database of records (find, read, write, delete, the free list), the player records scrambled with a key (0x29bd5e3a less 0x3d2 a player) | Read (14 Dec 2026): not a rule |
+| `FUN_0010bda2` | 44 |  | the game file: its database of records (find, read, write, delete, the free list), the player records scrambled with a key (0x29bd5e3a less 0x3d2 a player) | Read (14 Dec 2026): not a rule |
+| `FUN_0010bdce` | 132 |  | the game file: its database of records (find, read, write, delete, the free list), the player records scrambled with a key (0x29bd5e3a less 0x3d2 a player) | Read (14 Dec 2026): not a rule |
+| `FUN_0010be52` | 54 |  | the game file: its database of records (find, read, write, delete, the free list), the player records scrambled with a key (0x29bd5e3a less 0x3d2 a player) | Read (14 Dec 2026): not a rule |
+| `FUN_0010be88` | 54 |  | the game file: its database of records (find, read, write, delete, the free list), the player records scrambled with a key (0x29bd5e3a less 0x3d2 a player) | Read (14 Dec 2026): not a rule |
+| `FUN_0010bebe` | 62 |  | the game file: its database of records (find, read, write, delete, the free list), the player records scrambled with a key (0x29bd5e3a less 0x3d2 a player) | Read (14 Dec 2026): not a rule |
+| `FUN_0010befc` | 78 |  | the game file: its database of records (find, read, write, delete, the free list), the player records scrambled with a key (0x29bd5e3a less 0x3d2 a player) | Read (14 Dec 2026): not a rule |
+| `FUN_0010bf4a` | 34 |  | the game file: its database of records (find, read, write, delete, the free list), the player records scrambled with a key (0x29bd5e3a less 0x3d2 a player) | Read (14 Dec 2026): not a rule |
+| `FUN_0010bf6c` | 176 |  | the game file: its database of records (find, read, write, delete, the free list), the player records scrambled with a key (0x29bd5e3a less 0x3d2 a player) | Read (14 Dec 2026): not a rule |
+| `FUN_0010c088` | 168 |  | the system: dos.library file calls (retrying a busy file, error 0xca), messages from the window, the timer | Read (14 Dec 2026): not a rule |
 | `FUN_0010c13c` | 2 |  | a jump to `FUN_001275d0` | Not a rule |
-| `FUN_0010c144` | 20 |  | reaches no display call | Not read line by line: no random number, no engine namesake |
-| `FUN_0010c158` | 78 |  | reaches no display call | Not read line by line: no random number, no engine namesake |
+| `FUN_0010c144` | 20 |  | keeps four values for the requester (interface) | Read (14 Dec 2026): not a rule |
+| `FUN_0010c158` | 78 |  | strings: upper-case (the character table), trim trailing spaces | Read (14 Dec 2026): not a rule |
 | `FUN_0010c1a6` | 58 |  | draws (display audit: drawn by the skin) | Interface |
 | `FUN_0010c1e0` | 1686 |  | draws (display audit: drawn by the skin) | Interface |
 | `FUN_0010c876` | 94 |  | draws (display audit: drawn by the skin) | Interface |
-| `FUN_0010c8d4` | 28 |  | reaches no display call | Not read line by line: no random number, no engine namesake |
+| `FUN_0010c8d4` | 28 |  | the window gadgets: find a gadget by number, copy its text, mark it (interface helpers) | Read (14 Dec 2026): not a rule |
 | `FUN_0010c8f0` | 44 |  | draws (display audit: drawn by the skin) | Interface |
 | `FUN_0010c91c` | 194 |  | draws (display audit: drawn by the skin) | Interface |
 | `FUN_0010c9f6` | 38 |  | draws (display audit: drawn by the skin) | Interface |
-| `FUN_0010ca1c` | 58 |  | reaches no display call | Not read line by line: no random number, no engine namesake |
+| `FUN_0010ca1c` | 58 |  | the window gadgets: find a gadget by number, copy its text, mark it (interface helpers) | Read (14 Dec 2026): not a rule |
 | `FUN_0010ca56` | 40 |  | draws (display audit: drawn by the skin) | Interface |
 | `FUN_0010ca80` | 26 |  | draws (display audit: drawn by the skin) | Interface |
 | `FUN_0010ca9c` | 326 |  | draws (display audit: drawn by the skin) | Interface |
-| `FUN_0010cbe2` | 134 |  | reaches no display call | Not read line by line: no random number, no engine namesake |
+| `FUN_0010cbe2` | 134 |  | the window gadgets: find a gadget by number, copy its text, mark it (interface helpers) | Read (14 Dec 2026): not a rule |
 | `FUN_0010cc68` | 288 |  | draws (display audit: drawn by the skin) | Interface |
 | `FUN_0010cd88` | 152 |  | draws (display audit: drawn by the skin) | Interface |
 | `FUN_0010ce20` | 170 |  | draws (display audit: drawn by the skin) | Interface |
@@ -420,7 +445,7 @@ don't, but a scout's are the tech less one, and the tech starts at 2 and never f
 | `FUN_0010d20e` | 2 |  | a jump to `FUN_00120c68` | Not a rule |
 | `FUN_0010d214` | 2 |  | a jump to `FUN_001037f4` | Not a rule |
 | `FUN_0010d21a` | 2 |  | a jump to `FUN_00101556` | Not a rule |
-| `FUN_0010d220` | 2 |  | reaches no display call | Not read line by line: no random number, no engine namesake |
+| `FUN_0010d220` | 2 |  | SAS/C library: long divide (unsigned) | Read (14 Dec 2026): not a rule |
 | `FUN_0010d226` | 2 |  | a jump to `FUN_001022ba` | Not a rule |
 | `FUN_0010d22c` | 2 |  | a jump to `FUN_001275f0` | Not a rule |
 | `FUN_0010d232` | 2 |  | a jump to `FUN_00101630` | Not a rule |
@@ -444,14 +469,14 @@ don't, but a scout's are the tech less one, and the tech starts at 2 and never f
 | `FUN_0010d9c6` | 14 |  | draws (display audit: drawn by the skin) | Interface |
 | `FUN_0010d9d6` | 466 |  | draws (display audit: drawn by the skin) | Interface |
 | `FUN_0010dba8` | 190 |  | draws (display audit: drawn by the skin) | Interface |
-| `FUN_0010dc66` | 1116 |  | reaches a display call only through the allocator or a library loop | Not read line by line: no random number, no engine namesake |
-| `FUN_0010e0c2` | 534 |  | reaches a display call only through the allocator or a library loop | Not read line by line: no random number, no engine namesake |
+| `FUN_0010dc66` | 1116 |  | a report's text: fills in its names and numbers (the meteor report read here: "What the Amiga does differently", 9) | Read (14 Dec 2026): not a rule |
+| `FUN_0010e0c2` | 534 |  | a report's picture by its type (a table of 59; interface) | Read (14 Dec 2026): not a rule |
 | `AddNewMessage` @10e2d8 | 138 | `FUN_10c0_0e20` | reaches a display call only through the allocator or a library loop | Rule: read against Windows (13 Dec 2026) |
-| `FUN_0010e362` | 98 |  | reaches no display call | Not read line by line: no random number, no engine namesake |
+| `FUN_0010e362` | 98 |  | the map and list windows: the view's place, scroll bars, the hit-test of a click, the message list's scrolling (interface) | Read (14 Dec 2026): not a rule |
 | `FUN_0010e3c4` | 664 |  | draws (display audit: drawn by the skin) | Interface |
 | `FUN_0010e65c` | 654 |  | draws (display audit: drawn by the skin) | Interface |
-| `FUN_0010e8ea` | 112 |  | reaches no display call | Not read line by line: no random number, no engine namesake |
-| `FUN_0010e95a` | 90 |  | reaches no display call | Not read line by line: no random number, no engine namesake |
+| `FUN_0010e8ea` | 112 |  | the map and list windows: the view's place, scroll bars, the hit-test of a click, the message list's scrolling (interface) | Read (14 Dec 2026): not a rule |
+| `FUN_0010e95a` | 90 |  | the map and list windows: the view's place, scroll bars, the hit-test of a click, the message list's scrolling (interface) | Read (14 Dec 2026): not a rule |
 | `FUN_0010e9ba` | 2 |  | a jump to `FUN_001209d4` | Not a rule |
 | `FUN_0010e9c0` | 2 |  | a jump to `FUN_0012092e` | Not a rule |
 | `FUN_0010e9c6` | 2 |  | a jump to `FUN_0012750c` | Not a rule |
@@ -460,22 +485,22 @@ don't, but a scout's are the tech less one, and the tech starts at 2 and never f
 | `FUN_0010e9e4` | 2 |  | a jump to `FUN_001209c2` | Not a rule |
 | `FUN_0010e9ea` | 8 |  | a jump to `FUN_00120826` | Not a rule |
 | `FUN_0010e9fc` | 2 |  | a jump to `FUN_001039d0` | Not a rule |
-| `FUN_0010ea04` | 102 |  | the clock: dos.library `DateStamp` as ticks (first taken for `GetPlayerStarNum`) | Not read line by line: no random number, no engine namesake |
+| `FUN_0010ea04` | 102 |  | the clock: the time in ticks | Read (14 Dec 2026): not a rule |
 | `Distance` @10ea6a | 144 | `FUN_1100_006c` | reaches no display call | Rule: read against Windows (13 Dec 2026) |
-| `FUN_0010eafa` | 42 |  | reaches no display call | Not read line by line: no random number, no engine namesake |
-| `FUN_0010eb24` | 224 |  | reaches no display call | Not read line by line: no random number, no engine namesake |
-| `FUN_0010ec04` | 142 |  | reaches no display call | Not read line by line: no random number, no engine namesake |
+| `FUN_0010eafa` | 42 |  | numbers: a power, and money in thousands and millions for the panels | Read (14 Dec 2026): not a rule |
+| `FUN_0010eb24` | 224 |  | numbers: a power, and money in thousands and millions for the panels | Read (14 Dec 2026): not a rule |
+| `FUN_0010ec04` | 142 |  | numbers: a power, and money in thousands and millions for the panels | Read (14 Dec 2026): not a rule |
 | `GetPlayerStarNum` @10ec92 | 68 | `FUN_1100_0372` | reaches no display call | Rule: read against Windows (13 Dec 2026) |
-| `FUN_0010ecd6` | 154 |  | reaches a display call only through the allocator or a library loop | Not read line by line: no random number, no engine namesake |
-| `FUN_0010ed70` | 40 |  | reaches no display call | Not read line by line: no random number, no engine namesake |
-| `FUN_0010ed98` | 32 |  | reaches no display call | Not read line by line: no random number, no engine namesake |
+| `FUN_0010ecd6` | 154 |  | sound: plays a sampled sound through the audio device, stops it and frees it | Read (14 Dec 2026): not a rule |
+| `FUN_0010ed70` | 40 |  | sound: plays a sampled sound through the audio device, stops it and frees it | Read (14 Dec 2026): not a rule |
+| `FUN_0010ed98` | 32 |  | the angle and rotate helpers for the pictures (a 360-entry sine table), a rectangle's middle | Read (14 Dec 2026): not a rule |
 | `FUN_0010edb8` | 266 |  | draws (display audit: drawn by the skin) | Interface |
 | `FUN_0010eec2` | 50 |  | draws (display audit: drawn by the skin) | Interface |
 | `FUN_0010eef4` | 268 |  | draws (display audit: drawn by the skin) | Interface |
 | `FUN_0010f000` | 156 |  | draws (display audit: drawn by the skin) | Interface |
-| `FUN_0010f09c` | 118 |  | reaches no display call | Not read line by line: no random number, no engine namesake |
+| `FUN_0010f09c` | 118 |  | the angle and rotate helpers for the pictures (a 360-entry sine table), a rectangle's middle | Read (14 Dec 2026): not a rule |
 | `FUN_0010f112` | 616 |  | draws (display audit: drawn by the skin) | Interface |
-| `FUN_0010f37a` | 292 |  | reaches no display call | Not read line by line: no random number, no engine namesake |
+| `FUN_0010f37a` | 292 |  | the angle and rotate helpers for the pictures (a 360-entry sine table), a rectangle's middle | Read (14 Dec 2026): not a rule |
 | `FUN_0010f49e` | 304 |  | draws (display audit: drawn by the skin) | Interface |
 | `FUN_0010f5d0` | 2 |  | a jump to `FUN_0010317e` | Not a rule |
 | `FUN_0010f5d6` | 2 |  | a jump to `FUN_00129c34` | Not a rule |
@@ -515,7 +540,7 @@ don't, but a scout's are the tech less one, and the tech starts at 2 and never f
 | Routine @ address | Bytes | Windows 2.0 | What it is | Status |
 |---|---:|---|---|---|
 | `FUN_00110f50` | 378 |  | draws (display audit: drawn by the skin) | Interface |
-| `FUN_001110ca` | 50 |  | reaches no display call | Not read line by line: no random number, no engine namesake |
+| `FUN_001110ca` | 50 |  | the budget bars' scale: a share to the bar's place (51 and 78 steps, interface) | Read (14 Dec 2026): not a rule |
 
 ### Tech Spending: the budget bars (Windows segment 1010)
 
@@ -524,7 +549,7 @@ don't, but a scout's are the tech less one, and the tech starts at 2 and never f
 | `FUN_001110fc` | 882 |  | draws (display audit: drawn by the skin) | Interface |
 | `FUN_0011146e` | 258 |  | draws (display audit: drawn by the skin) | Interface |
 | `FUN_00111570` | 742 |  | draws (display audit: drawn by the skin) | Interface |
-| `FUN_00111856` | 50 |  | reaches no display call | Not read line by line: no random number, no engine namesake |
+| `FUN_00111856` | 50 |  | the budget bars' scale: a share to the bar's place (51 and 78 steps, interface) | Read (14 Dec 2026): not a rule |
 | `FUN_00111888` | 256 |  | draws (display audit: drawn by the skin) | Interface |
 | `FUN_00111988` | 660 |  | draws (display audit: drawn by the skin) | Interface |
 | `FUN_00111c1c` | 1208 |  | draws (display audit: drawn by the skin) | Interface |
@@ -533,15 +558,15 @@ don't, but a scout's are the tech less one, and the tech starts at 2 and never f
 | `GiveBarPercent` @112412 | 118 | `DetermineNewLevels (1010)` | reaches no display call | Rule: read against Windows (13 Dec 2026) |
 | `FUN_00112488` (budget: find a slot) | 74 |  | reaches no display call | Rule: read against Windows (13 Dec 2026) |
 | `FUN_001124d2` (budget: trade with Technology) | 388 |  | reaches no display call | Rule: read against Windows (13 Dec 2026) |
-| `FUN_00112656` | 778 |  | draws (display audit: drawn by the skin) | Interface |
+| `FixNextSpendingBar` @112656 | 778 |  | draws (display audit: drawn by the skin); every slot at once, each line in a requester (12 above) | Rule: read (14 Dec 2026); built |
 | `FUN_00112960` | 18 |  | draws (display audit: drawn by the skin) | Interface |
-| `FUN_00112974` | 392 |  | reaches no display call | Not read line by line: no random number, no engine namesake |
+| `ComputeMaxPercent` @112974 | 392 |  | ComputeMaxPercent: the largest share Fix Spending leaves a colony; Windows', with the need rounded to single precision | Rule: read against Windows (14 Dec 2026); built |
 | `ComputeMinPercent` @112afc | 160 | `ComputeMinPercent (1010)` | reaches no display call | Rule: read against Windows (13 Dec 2026) |
 | `FUN_00112b9c` | 138 |  | draws (display audit: drawn by the skin) | Interface |
 | `FUN_00112c26` | 72 |  | draws (display audit: drawn by the skin) | Interface |
 | `FUN_00112c6e` | 252 |  | draws (display audit: drawn by the skin) | Interface |
 | `FUN_00112d6a` | 426 |  | draws (display audit: drawn by the skin) | Interface |
-| `FUN_00112f14` | 58 |  | reaches a display call only through the allocator or a library loop | Not read line by line: no random number, no engine namesake |
+| `FUN_00112f14` | 58 |  | memory: allocate, free, and the program's lists of blocks | Read (14 Dec 2026): not a rule |
 | `FUN_00112f50` | 118 |  | draws (display audit: drawn by the skin) | Interface |
 | `FUN_00112fc8` | 2 |  | a jump to `FUN_00129c7c` | Not a rule |
 | `FUN_00112fce` | 2 |  | a jump to `FUN_0010395e` | Not a rule |
@@ -551,7 +576,7 @@ don't, but a scout's are the tech less one, and the tech starts at 2 and never f
 | `FUN_00112fec` | 2 |  | a jump to `FUN_00129bc0` | Not a rule |
 | `FUN_00112ff2` | 2 |  | a jump to `FUN_0012a422` | Not a rule |
 | `FUN_00112ff8` | 8 |  | a jump to `FUN_001080ca` | Not a rule |
-| `FUN_00113004` | 30 |  | reaches no display call | Not read line by line: no random number, no engine namesake |
+| `FUN_00113004` | 30 |  | the square root (the library's `sqrt` in doubles); the same as the remake's integer root for these sizes | Read (14 Dec 2026): not a rule |
 | `FUN_00113024` | 2 |  | a jump to `FUN_00128f7c` | Not a rule |
 
 ### The computer players (Windows segment 1020)
@@ -605,10 +630,10 @@ don't, but a scout's are the tech less one, and the tech starts at 2 and never f
 |---|---:|---|---|---|
 | `NewFleet` @1170e4 | 396 | `FUN_1068_0000` | not shown: The game engine's (the DOS 2 | Rule: read against Windows (13 Dec 2026) |
 | `RemoveFleet` @117270 | 126 | `FUN_1068_01f7` | reaches a display call only through the allocator or a library loop | Rule: read against Windows (13 Dec 2026) |
-| `CalcFleetsAtAllStars` @1172ee | 296 | `FUN_1068_0288` | reaches no display call | Not read line by line: no random number, no engine namesake |
+| `CalcFleetsAtAllStars` @1172ee | 296 | `FUN_1068_0288` | counts each player's fleets at each star into the star record; nothing reads them | Read (14 Dec 2026): no rule uses it |
 | `DeterminePath` @117416 | 1514 | `FUN_1068_03a9` | not shown: The game engine's (the DOS 2 | Rule: read against Windows (13 Dec 2026) |
 | `GiveFleetPath` @117a00 | 196 | `FUN_1068_0a94` | reaches no display call | Rule: read against Windows (13 Dec 2026) |
-| `FUN_00117ac4` | 208 | `FUN_1068_0b69` | reaches no display call | Not read line by line: no random number, no engine namesake |
+| `FUN_00117ac4` | 208 | `FUN_1068_0b69` | a fleet's words in a report ("Ein %s (%d/%d) %s"): "What the Amiga does differently", 10 | Rule: read against Windows (14 Dec 2026); built |
 | `FUN_00117b94` | 2 |  | a jump to `FUN_001009e2` | Not a rule |
 | `FUN_00117b9a` | 2 |  | a jump to `FUN_001028d8` | Not a rule |
 | `FUN_00117ba0` | 2 |  | a jump to `FUN_0010283c` | Not a rule |
@@ -622,10 +647,10 @@ don't, but a scout's are the tech less one, and the tech starts at 2 and never f
 
 | Routine @ address | Bytes | Windows 2.0 | What it is | Status |
 |---|---:|---|---|---|
-| `FUN_00117bc4` | 54 |  | reaches no display call | Not read line by line: no random number, no engine namesake |
-| `FUN_00117bfa` | 76 |  | reaches no display call | Not read line by line: no random number, no engine namesake |
-| `FUN_00117c46` | 50 |  | reaches a display call only through the allocator or a library loop | Not read line by line: no random number, no engine namesake |
-| `FUN_00117c78` | 50 |  | reaches no display call | Not read line by line: no random number, no engine namesake |
+| `FUN_00117bc4` | 54 |  | Huffman decoding of the packed texts and pictures (a tree read bit by bit) | Read (14 Dec 2026): not a rule |
+| `FUN_00117bfa` | 76 |  | Huffman decoding of the packed texts and pictures (a tree read bit by bit) | Read (14 Dec 2026): not a rule |
+| `FUN_00117c46` | 50 |  | memory: allocate, free, and the program's lists of blocks | Read (14 Dec 2026): not a rule |
+| `FUN_00117c78` | 50 |  | Huffman decoding of the packed texts and pictures (a tree read bit by bit) | Read (14 Dec 2026): not a rule |
 | `FUN_00117cac` | 82 |  | draws (display audit: drawn by the skin) | Interface |
 | `FUN_00117cfe` | 992 |  | draws (display audit: drawn by the skin) | Interface |
 | `FUN_001180de` | 82 |  | draws (display audit: drawn by the skin) | Interface |
@@ -644,7 +669,7 @@ don't, but a scout's are the tech less one, and the tech starts at 2 and never f
 | `FUN_00118740` | 2 |  | a jump to `FUN_00100ad4` | Not a rule |
 | `FUN_00118746` | 474 |  | draws (display audit: drawn by the skin) | Interface |
 | `FUN_00118920` | 198 |  | draws (display audit: drawn by the skin) | Interface |
-| `FUN_001189e6` | 228 |  | reaches no display call | Not read line by line: no random number, no engine namesake |
+| `FUN_001189e6` | 228 |  | the map and list windows: the view's place, scroll bars, the hit-test of a click, the message list's scrolling (interface) | Read (14 Dec 2026): not a rule |
 | `FUN_00118aca` | 482 |  | draws (display audit: drawn by the skin) | Interface |
 | `FUN_00118cac` | 114 |  | draws (display audit: drawn by the skin) | Interface |
 | `FUN_00118d1e` | 282 |  | draws (display audit: drawn by the skin) | Interface |
@@ -673,7 +698,7 @@ don't, but a scout's are the tech less one, and the tech starts at 2 and never f
 | `FUN_00119a38` | 2 |  | a jump to `FUN_0010f112` | Not a rule |
 | `FUN_00119a3e` | 2 |  | a jump to `FUN_00120e12` | Not a rule |
 | `FUN_00119a44` | 1134 |  | draws (display audit: drawn by the skin) | Interface |
-| `FUN_00119eb4` | 96 |  | reaches no display call | Not read line by line: no random number, no engine namesake |
+| `FUN_00119eb4` | 96 |  | the system: dos.library file calls (retrying a busy file, error 0xca), messages from the window, the timer | Read (14 Dec 2026): not a rule |
 
 ### The turn (Windows segment 1040)
 
@@ -691,22 +716,22 @@ don't, but a scout's are the tech less one, and the tech starts at 2 and never f
 | `RestoreStarsBars` @11bab6 | 272 | `FUN_1040_269d` | reaches no display call | Rule: read against Windows (13 Dec 2026) |
 | `ComputeIncomeAndPopulation` @11bbc6 | 1228 | `FUN_1040_27ee` | reaches a display call only through the allocator or a library loop | Rule: read against Windows (13 Dec 2026) |
 | `ColonizeAndExplore` @11c092 | 378 | `FUN_1040_2fa8` | not shown: The game engine's (the DOS 2 | Rule: read against Windows (13 Dec 2026) |
-| `SetPlanetTypesForMap` @11c20c | 82 | `FUN_1040_3153` | reaches no display call | Not read line by line: no random number, no engine namesake |
+| `SetPlanetTypesForMap` @11c20c | 82 | `FUN_1040_3153` | the map's planet pictures by climate (interface) | Read (14 Dec 2026): not a rule |
 | `SetPlanetTypesForStar` @11c25e | 676 | `FUN_1040_31c3` | reaches no display call | Rule: read against Windows (13 Dec 2026) |
 | `ExploreStar` @11c502 | 250 | `FUN_1040_34e9` | reaches a display call only through the allocator or a library loop | Rule: read against Windows (13 Dec 2026) |
 | `ColonizeStar` @11c5fc | 468 | `FUN_1040_3645` | not shown: The game engine's (the DOS 2 | Rule: read against Windows (13 Dec 2026) |
 | `DecolonizeStar` @11c7d0 | 344 | `FUN_1040_38c0` | reaches a display call only through the allocator or a library loop | Rule: read against Windows (13 Dec 2026) |
-| `NoteShipPowers` @11c928 | 270 | `FUN_1040_3a2b` | reaches no display call | Not read line by line: no random number, no engine namesake |
+| `NoteShipPowers` @11c928 | 270 | `FUN_1040_3a2b` | works out the ships' and planet's power at every star into the star record (+0x48 to +0x4e); nothing reads it | Read (14 Dec 2026): no rule uses it |
 | `DoGameEndStuff` @11ca36 | 126 | `FUN_1040_3bd4` | reaches no display call | Rule: read against Windows (13 Dec 2026) |
 | `FUN_0011cab4` | 180 |  | not shown: The program's files and the shared game file | Interface |
-| `FUN_0011cb68` | 116 |  | reaches a display call only through the allocator or a library loop | Not read line by line: no random number, no engine namesake |
-| `FUN_0011cbdc` | 40 |  | reaches no display call | Not read line by line: no random number, no engine namesake |
+| `FUN_0011cb68` | 116 |  | the game file: reading and writing the turn's records, the next free record number | Read (14 Dec 2026): not a rule |
+| `FUN_0011cbdc` | 40 |  | the game file: reading and writing the turn's records, the next free record number | Read (14 Dec 2026): not a rule |
 | `FUN_0011cc04` | 90 |  | not shown: The program's files and the shared game file | Interface |
 | `FUN_0011cc5e` | 182 |  | not shown: The game engine's (the DOS 2 | Interface |
-| `FUN_0011cd14` | 102 |  | reaches a display call only through the allocator or a library loop | Not read line by line: no random number, no engine namesake |
+| `FUN_0011cd14` | 102 |  | the game file: reading and writing the turn's records, the next free record number | Read (14 Dec 2026): not a rule |
 | `CheckForWinner` @11cd7a | 100 | `FUN_1040_3fa6` | reaches no display call | Rule: read against Windows (13 Dec 2026) |
 | `DoGameSolidificationStuff` @11cdde | 1756 | `FUN_1040_4028` | reaches a display call only through the allocator or a library loop | Rule: read against Windows (13 Dec 2026) |
-| `FUN_0011d4ba` | 162 |  | reaches a display call only through the allocator or a library loop | Not read line by line: no random number, no engine namesake |
+| `ExpungeOldBattles` @11d4ba | 162 |  | ExpungeOldBattles: deletes battle records older than 500 years (the remake keeps the last 60: the differs list) | Read (14 Dec 2026) |
 | `FUN_0011d55c` | 2 |  | a jump to `FUN_0010a13e` | Not a rule |
 | `FUN_0011d562` | 2 |  | a jump to `FUN_0010be52` | Not a rule |
 | `FUN_0011d568` | 2 |  | a jump to `FUN_0010aade` | Not a rule |
@@ -743,14 +768,14 @@ don't, but a scout's are the tech less one, and the tech starts at 2 and never f
 | `FUN_0011d634` | 2 |  | a jump to `FUN_0010eafa` | Not a rule |
 | `FUN_0011d63a` | 2 |  | a jump to `FUN_0010bf6c` | Not a rule |
 | `FUN_0011d640` | 2 |  | a jump to `FUN_0010edb8` | Not a rule |
-| `FUN_0011d648` | 48 |  | reaches no display call | Not read line by line: no random number, no engine namesake |
+| `FUN_0011d648` | 48 |  | the game file: reading and writing the turn's records, the next free record number | Read (14 Dec 2026): not a rule |
 
 ### Battles (Windows segment 1018)
 
 | Routine @ address | Bytes | Windows 2.0 | What it is | Status |
 |---|---:|---|---|---|
 | `DoBattleStage` @11d678 | 1458 | `FUN_1018_0032` | draws (display audit: drawn by the skin) | Rule: read against Windows (13 Dec 2026) |
-| `FUN_0011dc2a` | 90 |  | reaches no display call | Not read line by line: no random number, no engine namesake |
+| `FUN_0011dc2a` | 90 |  | the system: dos.library file calls (retrying a busy file, error 0xca), messages from the window, the timer | Read (14 Dec 2026): not a rule |
 | `DoOneBattle` @11dc84 | 2398 | `FUN_1018_0976` | draws (display audit: drawn by the skin) | Rule: read against Windows (13 Dec 2026) |
 | `CalculateGroups` @11e5e2 | 404 | `FUN_1018_1340` | reaches no display call | Rule: read against Windows (13 Dec 2026) |
 | `CalcOneGroup` @11e776 | 234 | `FUN_1018_14f7` | reaches no display call | Rule: read against Windows (13 Dec 2026) |
@@ -773,13 +798,13 @@ don't, but a scout's are the tech less one, and the tech starts at 2 and never f
 |---|---:|---|---|---|
 | `FUN_00120084` | 842 |  | draws (display audit: drawn by the skin) | Interface |
 | `FUN_001203ce` | 410 |  | draws (display audit: drawn by the skin) | Interface |
-| `FUN_00120568` (battle window: 35 background stars) | 64 |  | reaches no display call | Not read line by line: no random number, no engine namesake |
+| `FUN_00120568` (battle window: 35 background stars) | 64 |  | the battle window's 35 background stars, as Mac 2.0.1's `CalcBattleStars` | Read (14 Dec 2026): not a rule |
 | `FUN_001205a8` | 88 |  | draws (display audit: drawn by the skin) | Interface |
 | `FUN_0012060c` | 2 |  | a jump to `FUN_001184d4` | Not a rule |
 | `FUN_00120618` | 2 |  | a jump to `FUN_0010310a` | Not a rule |
 | `FUN_0012061e` | 2 |  | a jump to `FUN_00117ac4` | Not a rule |
 | `FUN_00120624` | 2 |  | a jump to `FUN_0010283c` | Not a rule |
-| `FUN_0012062a` | 2 |  | reaches no display call | Not read line by line: no random number, no engine namesake |
+| `FUN_0012062a` | 2 |  | SAS/C library: long divide (unsigned) | Read (14 Dec 2026): not a rule |
 | `FUN_00120630` | 2 |  | a jump to `FUN_00103b50` | Not a rule |
 | `FUN_00120636` | 2 |  | a jump to `FUN_0010eb24` | Not a rule |
 | `FUN_0012063c` | 2 |  | a jump to `FUN_001275f0` | Not a rule |
@@ -788,19 +813,19 @@ don't, but a scout's are the tech less one, and the tech starts at 2 and never f
 | `FUN_0012065a` | 2 |  | a jump to `FUN_00108096` | Not a rule |
 | `FUN_00120660` | 2 |  | a jump to `FUN_00102820` | Not a rule |
 | `FUN_0012066c` | 442 |  | draws (display audit: drawn by the skin) | Interface |
-| `FUN_00120826` | 126 |  | reaches no display call | Not read line by line: no random number, no engine namesake |
-| `FUN_001208a4` | 136 |  | reaches no display call | Not read line by line: no random number, no engine namesake |
-| `FUN_0012092e` | 90 |  | reaches no display call | Not read line by line: no random number, no engine namesake |
-| `FUN_00120988` | 58 |  | reaches no display call | Not read line by line: no random number, no engine namesake |
-| `FUN_001209c2` | 18 |  | reaches no display call | Not read line by line: no random number, no engine namesake |
-| `FUN_001209d4` | 216 |  | reaches no display call | Not read line by line: no random number, no engine namesake |
-| `FUN_00120aac` | 40 |  | reaches no display call | Not read line by line: no random number, no engine namesake |
+| `FUN_00120826` | 126 |  | the map and list windows: the view's place, scroll bars, the hit-test of a click, the message list's scrolling (interface) | Read (14 Dec 2026): not a rule |
+| `FUN_001208a4` | 136 |  | the map and list windows: the view's place, scroll bars, the hit-test of a click, the message list's scrolling (interface) | Read (14 Dec 2026): not a rule |
+| `FUN_0012092e` | 90 |  | the map and list windows: the view's place, scroll bars, the hit-test of a click, the message list's scrolling (interface) | Read (14 Dec 2026): not a rule |
+| `FUN_00120988` | 58 |  | the map and list windows: the view's place, scroll bars, the hit-test of a click, the message list's scrolling (interface) | Read (14 Dec 2026): not a rule |
+| `FUN_001209c2` | 18 |  | the map and list windows: the view's place, scroll bars, the hit-test of a click, the message list's scrolling (interface) | Read (14 Dec 2026): not a rule |
+| `FUN_001209d4` | 216 |  | the map and list windows: the view's place, scroll bars, the hit-test of a click, the message list's scrolling (interface) | Read (14 Dec 2026): not a rule |
+| `FUN_00120aac` | 40 |  | the map and list windows: the view's place, scroll bars, the hit-test of a click, the message list's scrolling (interface) | Read (14 Dec 2026): not a rule |
 | `FUN_00120ad4` | 404 |  | draws (display audit: drawn by the skin) | Interface |
 | `FUN_00120c68` | 188 |  | draws (display audit: drawn by the skin) | Interface |
 | `FUN_00120d28` | 2 |  | a jump to `FUN_0010ca56` | Not a rule |
 | `FUN_00120d2e` | 2 |  | a jump to `FUN_0010ca80` | Not a rule |
 | `FUN_00120d34` | 2 |  | a jump to `FUN_0010cbe2` | Not a rule |
-| `FUN_00120d3a` | 2 |  | reaches no display call | Not read line by line: no random number, no engine namesake |
+| `FUN_00120d3a` | 2 |  | the map and list windows: the view's place, scroll bars, the hit-test of a click, the message list's scrolling (interface) | Read (14 Dec 2026): not a rule |
 | `FUN_00120d40` | 92 |  | draws (display audit: drawn by the skin) | Interface |
 | `FUN_00120df0` | 34 |  | draws (display audit: drawn by the skin) | Interface |
 | `FUN_00120e12` | 692 |  | draws (display audit: drawn by the skin) | Interface |
@@ -810,13 +835,13 @@ don't, but a scout's are the tech less one, and the tech starts at 2 and never f
 | `FUN_001214e2` | 304 |  | draws (display audit: drawn by the skin) | Interface |
 | `FUN_001216f4` | 266 |  | draws (display audit: drawn by the skin) | Interface |
 | `FUN_001217fe` | 394 |  | draws (display audit: drawn by the skin) | Interface |
-| `FUN_00121a6c` | 416 |  | reaches no display call | Not read line by line: no random number, no engine namesake |
+| `FUN_00121a6c` | 416 |  | the map and list windows: the view's place, scroll bars, the hit-test of a click, the message list's scrolling (interface) | Read (14 Dec 2026): not a rule |
 | `FUN_00121c0c` | 150 |  | draws (display audit: drawn by the skin) | Interface |
-| `FUN_00121cda` | 340 |  | draws (display audit: drawn by the skin) | Interface |
-| `FUN_00121e2e` | 450 |  | reaches a display call only through the allocator or a library loop | Not read line by line: no random number, no engine namesake |
+| `FUN_00121cda` | 340 |  | draws (display audit: drawn by the skin): the new design window, which refuses a 21st design (string 0x295) | Interface (read 14 Dec 2026) |
+| `FUN_00121e2e` | 450 |  | adds a new design's name to its class's names file, unless it is in the class's own list or the file already (letter case aside); no cap | Rule: read (14 Dec 2026); built |
 | `FUN_00121ff0` | 948 |  | draws (display audit: drawn by the skin) | Interface |
 | `FUN_001223a4` | 110 |  | draws (display audit: drawn by the skin) | Interface |
-| `FUN_00122412` | 36 |  | reaches no display call | Not read line by line: no random number, no engine namesake |
+| `FUN_00122412` | 36 |  | the map and list windows: the view's place, scroll bars, the hit-test of a click, the message list's scrolling (interface) | Read (14 Dec 2026): not a rule |
 | `FUN_0012255c` | 226 |  | draws (display audit: drawn by the skin) | Interface |
 | `FUN_0012263e` (Aufteilen: draw) | 266 |  | draws (display audit: drawn by the skin) | Interface |
 | `FUN_00122748` | 182 |  | draws (display audit: drawn by the skin) | Interface |
@@ -824,8 +849,8 @@ don't, but a scout's are the tech less one, and the tech starts at 2 and never f
 | `FUN_0012291e` | 50 |  | draws (display audit: drawn by the skin) | Interface |
 | `FUN_00122950` | 58 |  | draws (display audit: drawn by the skin) | Interface |
 | `FUN_001229ea` (Aufteilen der Schiffe: OrganizeFleets) | 742 | `ORGFLEETSDLGPROC (10e8)` | draws (display audit: drawn by the skin) | Rule: read against Windows (13 Dec 2026) |
-| `FUN_00122cd0` | 148 |  | reaches no display call | Not read line by line: no random number, no engine namesake |
-| `FUN_00122d64` | 532 |  | reaches a display call only through the allocator or a library loop | Not read line by line: no random number, no engine namesake |
+| `FUN_00122cd0` | 148 |  | List All Fleets: a fleet's line (its ships' words and where it is); the skin builds the same lines | Read (14 Dec 2026): not a rule |
+| `FUN_00122d64` | 532 |  | List All Fleets: a fleet's line (its ships' words and where it is); the skin builds the same lines | Read (14 Dec 2026): not a rule |
 | `FUN_00122f78` | 302 |  | draws (display audit: drawn by the skin) | Interface |
 | `FUN_001230a8` | 2 |  | a jump to `FUN_001170e4` | Not a rule |
 | `FUN_001230ae` | 2 |  | a jump to `FUN_00101916` | Not a rule |
@@ -843,7 +868,7 @@ don't, but a scout's are the tech less one, and the tech starts at 2 and never f
 | `FUN_001230f6` | 2 |  | a jump to `FUN_00112f14` | Not a rule |
 | `FUN_001230fc` | 2 |  | a jump to `FUN_0010ec92` | Not a rule |
 | `FUN_00123102` | 2 |  | a jump to `FUN_001029c0` | Not a rule |
-| `FUN_00123108` | 2 |  | reaches no display call | Not read line by line: no random number, no engine namesake |
+| `FUN_00123108` | 2 |  | the map and list windows: the view's place, scroll bars, the hit-test of a click, the message list's scrolling (interface) | Read (14 Dec 2026): not a rule |
 | `FUN_0012310e` | 2 |  | a jump to `FUN_00100ab4` | Not a rule |
 | `FUN_00123114` | 2 |  | a jump to `FUN_00118d1e` | Not a rule |
 | `FUN_0012311a` | 2 |  | a jump to `FUN_00118cac` | Not a rule |
@@ -860,10 +885,10 @@ don't, but a scout's are the tech less one, and the tech starts at 2 and never f
 | `FUN_00124634` | 212 |  | draws (display audit: drawn by the skin) | Interface |
 | `FUN_00124708` | 378 |  | draws (display audit: drawn by the skin) | Interface |
 | `FUN_00124882` | 130 |  | draws (display audit: drawn by the skin) | Interface |
-| `FUN_00124904` | 118 |  | reaches a display call only through the allocator or a library loop | Not read line by line: no random number, no engine namesake |
+| `FUN_00124904` | 118 |  | the window gadgets: find a gadget by number, copy its text, mark it (interface helpers) | Read (14 Dec 2026): not a rule |
 | `FUN_0012497a` | 158 |  | draws (display audit: drawn by the skin) | Interface |
-| `FUN_00124a18` | 72 |  | reaches no display call | Not read line by line: no random number, no engine namesake |
-| `FUN_00124a60` | 64 |  | reaches no display call | Not read line by line: no random number, no engine namesake |
+| `FUN_00124a18` | 72 |  | sorts the players by name for the players' list (interface) | Read (14 Dec 2026): not a rule |
+| `FUN_00124a60` | 64 |  | sorts the players by name for the players' list (interface) | Read (14 Dec 2026): not a rule |
 | `FUN_00124aa0` | 674 |  | draws (display audit: drawn by the skin) | Interface |
 | `FUN_00124d44` | 8 |  | a jump to `FUN_0011468c` | Not a rule |
 | `FUN_00124d50` | 2 |  | a jump to `FUN_00104744` | Not a rule |
@@ -876,8 +901,8 @@ don't, but a scout's are the tech less one, and the tech starts at 2 and never f
 | `FUN_00125040` | 2 |  | a jump to `FUN_00109a12` | Not a rule |
 | `FUN_0012504c` | 2 |  | a jump to `FUN_0010b0f2` | Not a rule |
 | `FUN_00125052` | 2 |  | a jump to `FUN_0010a604` | Not a rule |
-| `FUN_00125058` | 92 |  | reaches no display call | Not read line by line: no random number, no engine namesake |
-| `FUN_001250b4` | 260 |  | reaches a display call only through the allocator or a library loop | Not read line by line: no random number, no engine namesake |
+| `FUN_00125058` | 92 |  | a CRC-16 (0x1021), for the copy protection | Read (14 Dec 2026): not a rule |
+| `FUN_001250b4` | 260 |  | the copy protection's question (a random code word) | Read (14 Dec 2026): not a rule |
 | `FUN_001251b8` | 214 |  | not shown: Copy protection | Interface |
 | `FUN_0012528e` | 196 |  | not shown: The program's files | Interface |
 | `FUN_00125354` | 2 |  | a jump to `FUN_00108fe8` | Not a rule |
@@ -888,25 +913,25 @@ don't, but a scout's are the tech less one, and the tech starts at 2 and never f
 | `FUN_00125372` | 2 |  | a jump to `FUN_0010a9ea` | Not a rule |
 | `FUN_00125378` | 2 |  | a jump to `FUN_0010c088` | Not a rule |
 | `FUN_00125380` | 1322 |  | not shown: Printing | Interface |
-| `FUN_001258aa` | 58 |  | reaches no display call | Not read line by line: no random number, no engine namesake |
-| `FUN_001258e4` | 26 |  | reaches no display call | Not read line by line: no random number, no engine namesake |
-| `FUN_00125900` | 30 |  | reaches no display call | Not read line by line: no random number, no engine namesake |
-| `FUN_0012591e` | 64 |  | reaches no display call | Not read line by line: no random number, no engine namesake |
+| `FUN_001258aa` | 58 |  | the system: dos.library file calls (retrying a busy file, error 0xca), messages from the window, the timer | Read (14 Dec 2026): not a rule |
+| `FUN_001258e4` | 26 |  | the system: dos.library file calls (retrying a busy file, error 0xca), messages from the window, the timer | Read (14 Dec 2026): not a rule |
+| `FUN_00125900` | 30 |  | the system: dos.library file calls (retrying a busy file, error 0xca), messages from the window, the timer | Read (14 Dec 2026): not a rule |
+| `FUN_0012591e` | 64 |  | the system: dos.library file calls (retrying a busy file, error 0xca), messages from the window, the timer | Read (14 Dec 2026): not a rule |
 | `FUN_00125960` | 2 |  | a jump to `FUN_0010c1e0` | Not a rule |
 | `FUN_00125966` | 2 |  | a jump to `FUN_0010c876` | Not a rule |
 | `FUN_0012596c` | 2 |  | a jump to `FUN_00108096` | Not a rule |
 | `FUN_00125972` | 2 |  | a jump to `FUN_0010692a` | Not a rule |
-| `FUN_00125978` | 66 |  | reaches no display call | Not read line by line: no random number, no engine namesake |
-| `FUN_001259ba` | 6 |  | reaches no display call | Not read line by line: no random number, no engine namesake |
-| `RND` @1259c0 | 30 | `FUN_1100_0000` | reaches no display call | Not read line by line: no random number, no engine namesake |
+| `FUN_00125978` | 66 |  | the random numbers: the generator (x · 0x41c64e6d + 0x3039, returning x + (x >> 15)) and its seed | Read (14 Dec 2026): not a rule |
+| `FUN_001259ba` | 6 |  | the random numbers: the generator (x · 0x41c64e6d + 0x3039, returning x + (x >> 15)) and its seed | Read (14 Dec 2026): not a rule |
+| `RND` @1259c0 | 30 | `FUN_1100_0000` | RND(lo, hi) from the generator; the remake has its own (the differs list: "The random numbers are the remake's own") | Read (14 Dec 2026): not a rule (the random numbers) |
 | `FUN_001259e0` | 110 |  | not shown: Printing | Interface |
-| `FUN_00125de6` | 50 |  | reaches no display call | Not read line by line: no random number, no engine namesake |
-| `FUN_0012602a` | 44 |  | reaches no display call | Not read line by line: no random number, no engine namesake |
+| `FUN_00125de6` | 50 |  | memory: allocate, free, and the program's lists of blocks | Read (14 Dec 2026): not a rule |
+| `FUN_0012602a` | 44 |  | memory: allocate, free, and the program's lists of blocks | Read (14 Dec 2026): not a rule |
 | `FUN_001261b0` | 2 |  | a jump to `FUN_00102188` | Not a rule |
 | `FUN_001261b6` | 2 |  | a jump to `FUN_0010310a` | Not a rule |
 | `FUN_001261bc` | 2 |  | a jump to `FUN_0010283c` | Not a rule |
 | `FUN_001261c2` | 2 |  | a jump to `FUN_00102820` | Not a rule |
-| `FUN_001261c8` | 320 |  | reaches a display call only through the allocator or a library loop | Not read line by line: no random number, no engine namesake |
+| `FUN_001261c8` | 320 |  | the window gadgets: find a gadget by number, copy its text, mark it (interface helpers) | Read (14 Dec 2026): not a rule |
 | `FUN_00126308` | 326 |  | not shown: The program's files | Interface |
 | `FUN_00126450` | 2 |  | a jump to `FUN_0010a750` | Not a rule |
 | `FUN_00126456` | 2 |  | a jump to `FUN_0010b75e` | Not a rule |

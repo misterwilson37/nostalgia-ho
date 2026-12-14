@@ -250,8 +250,11 @@ for (const rs of [DOS, MAC20, AMIGA]) {
   }
   rs.lang = Object.assign({}, rs.lang, { de: withDeFix(de, rs) });
 }
-// the Amiga's star names: its own English (2.1) and German (2.0) lists, the same places (js/rules-amiga.js)
+// the Amiga's star names: its own English (2.1) and German (2.0) lists, the same places (js/rules-amiga.js); its computers'
+// names (the same in both), its ship names and its Fix Spending lines (strings 341-344), the German 2.0's
 if (AMIGA && AMIGA.starNamesDe) AMIGA.lang.de.starNames = AMIGA.starNamesDe;
+if (AMIGA && AMIGA.shipNamesDe) Object.assign(AMIGA.lang.de, { maleNames: AMIGA.maleNames, femaleNames: AMIGA.femaleNames, shipNames: AMIGA.shipNamesDe,
+  fixSpending: Object.assign({}, AMIGA.fixSpending, { lines: AMIGA.fixLinesDe }) });
 
 // =====================================================================
 // French: Mac 1.2F's own, and the remake's for DOS 2.0 and Mac 2.0.1

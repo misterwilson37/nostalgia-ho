@@ -1506,10 +1506,12 @@ function namesFile(G, list, kind, type) {
 function namesFileAdd(rs, kept, kind, name, type) {
   const NF = rs.namesFile; name = String(name || '').trim();
   if (!NF || !name) return false;
-  const own = kind === 'ships' ? ((rs.shipNames || DATA.shipNames)[type] || []) : kind === 'women' ? (rs.femaleNames || DATA.femaleNames) : (rs.maleNames || DATA.maleNames);
+  // (NF.own(kind, type): the version's lists a name is checked against, when not the ones it draws from; NF.listed(name, list):
+  // its own test, when not Munger's; the Amiga's, js/rules-amiga.js)
+  const own = NF.own ? NF.own(kind, type) || [] : kind === 'ships' ? ((rs.shipNames || DATA.shipNames)[type] || []) : kind === 'women' ? (rs.femaleNames || DATA.femaleNames) : (rs.maleNames || DATA.maleNames);
   if (kind === 'ships') { kept.ships = kept.ships || {}; kept.ships[type] = kept.ships[type] || []; } else kept[kind] = kept[kind] || [];
   const add = kind === 'ships' ? kept.ships[type] : kept[kind], all = own.concat(add);
-  if (all.length >= NF.max || all.some(n => String(n).includes(name))) return false;
+  if (all.length >= NF.max || (NF.listed ? NF.listed(name, all) : all.some(n => String(n).includes(name)))) return false;
   add.push(name);
   return true;
 }

@@ -154,6 +154,57 @@ const shipsDescA = (G, d, n) => {
 // 2.0's list (rules-dos) without 'attack16' (the Amiga's rating is worked
 // out in 32 bits) and the DOS program's Yes/No keys ('yesNoKeys'), with
 // Organize Ships' 7, the Amiga's hyperspace report and the battle groups' limit
+// ---------- the Amiga's own names (13-14 Dec 2026, read in the 154) ----------
+// CONFIRMED (DoGameSolidificationStuff @11cdde: RND(0, 20 + the names file's count - 1), strings 382 + n or 412 + n under 20):
+// the computers' names are the Amiga's own, the same 20 men and 20 women in the German 2.0 and the English 2.1 (texte.pff)
+const MEN_A = ['Anton', 'Bebbo', 'Caesar', 'Dieter', 'Edgar', 'Fritz', 'Georg', 'Heinrich', 'Ingmar', 'Jupp', 'Alex', 'Rüdiger', 'Thorsten', 'Thorben', 'Thomas', 'Frank', 'Jörg', 'Guido', 'André', 'Chris'];
+const WOMEN_A = ['Anne', 'Britta', 'Caroline', 'Dörte', 'Erika', 'Francesca', 'Grid', 'Hedda', 'Inge', 'Josefine', 'Andrea', 'Daniela', 'Lydia', 'Annette', 'Susanne', 'Laura', 'Natalie', 'Petra', 'Kristin', 'Jennifer'];
+// CONFIRMED (GiveTypeCoolName @116724, its tables DAT_002026b4 = strings 441, 461, 490, 511 and DAT_002026bc = 14, 23, 15,
+// 18): a new design is named from its class's group, the first 14, 23, 15 or 18 names, then the names file (FUN_00121e2e);
+// each group is longer (20, 29, 21, 23: DAT_00202fcc), and the whole group is what a name added to the file is checked
+// against. The English (2.1) and the German (2.0) groups, place for place; the English colony group has "Kon Tiki" and
+// "Minnow" twice, as the program has. (In a German game the remake names a design from the English list and puts it in
+// German place for place, by the first match, so the second "Kon Tiki" shows as the first's German, "Degenerat".)
+const SHIPS_ALL_EN = {
+  scout: ['Scanner', 'Scout', 'Snoop', 'Voyager', 'Pioneer', 'Viking', 'Nadel', 'Explorer', 'Seer', 'Columbus', 'Magellan', 'Intrepid', 'Wanderer', 'Greyhound', 'Eagle', 'Sparrow', 'Trapper', 'Harbinger', 'Weasel', 'Enterprise'],
+  fighter: ['Attacker', 'Flash', 'Crash', 'Wolfen', 'Egalizer', 'Booster', 'Killer', 'Destroyer', 'Demon', 'Hurrican', 'Typhoon', 'Fire', 'Stingray', 'Sting', 'Hell', 'Conan', 'Snake', 'Dragon', 'Tornado', 'Bebbo-Ex', 'Storm', 'Crescendo', 'Sword', 'Lance', 'Ripper', 'Drone', 'Reliant', 'Panther', 'Nightmare'],
+  colony: ['Seed of Evil', 'Mothers Finest', 'Freedom', 'Kon Tiki', 'Egg', 'Peaceful', 'Hardy', 'Minnow', 'Big Mama', 'Nina', 'Pinta', 'Santa Maria', 'Stork', 'Root', 'Kon Tiki', 'Minnow', 'Taurus', 'Minerva', 'Mayflower', 'Black Breath', 'Fertilizer'],
+  satellite: ['Defender', 'Sentinel', 'Stopper', 'Protector', 'Eye', 'Beholder', 'Shield', 'Peach', 'Armor', 'Tank', 'Washington', 'Tron', 'Caltrop', 'Mercy', 'Gabriel', 'Apple', 'Stone', 'Vision', 'Pebble', 'Berry', 'Rock', 'Sun Dog', 'Ankh'],
+};
+const SHIPS_ALL_DE = {
+  scout: ['Ausguck', 'Betrachter', 'Contempi', 'Direktor', 'Erforscher', 'Finder', 'Nadel', 'Forscher', 'Seher', 'Kolumbus', 'Magellan', 'Intrepid', 'Wanderer', 'Windhund', 'Adler', 'Spatz', 'Trapper', 'Tip', 'Wiesel', 'Enterprise'],
+  fighter: ['Attacker', 'Blitz', 'Crash', 'Drücker', 'Egalizer', 'Fön', 'Killer', 'Zerstörer', 'Dämon', 'Hurrikan', 'Typhoon', 'Feuer', 'Patton', 'Sting', 'Hölle', 'Conan', 'Schlange', 'Drache', 'Tornado', 'Mörder', 'Sturm', 'Dolch', 'Schwert', 'Lanze', 'Stecher', 'Drohne', 'Reliant', 'Panther', 'Alptraum'],
+  colony: ['Aussaat', 'Befruchter', 'Caritas', 'Degenerat', 'Eisprung', 'Freiheit', 'Brut', 'Mutter', 'Siedler', 'Nina', 'Pinta', 'Santa Maria', 'Storch', 'Wurzel', 'Kon Tiki', 'Minna', 'Taurus', 'Minerva', 'Ei', 'Frieden', 'Arche'],
+  satellite: ['Abwehr', 'Beistand', 'Chrom', 'Defender', 'Eckstein', 'Frank&Frei', 'Stopper', 'Beschützer', 'Auge', 'Panzer', 'Schild', 'Tron', 'Kaltro', 'Washington', 'Gabriel', 'Schutz', 'Gnade', 'Vision', 'Apfel', 'Kiesel', 'Felsen', 'Stein', 'Beere'],
+};
+const DRAWN = { scout: 14, fighter: 23, colony: 15, satellite: 18 };
+const drawn = (all) => Object.fromEntries(Object.keys(DRAWN).map(k => [k, all[k].slice(0, DRAWN[k])]));
+const SHIPS_EN = drawn(SHIPS_ALL_EN), SHIPS_DE = drawn(SHIPS_ALL_DE);
+// CONFIRMED (DoGameSolidificationStuff @11cdde, the human players' names; FUN_00121e2e, a new design's name, from the New
+// Design window FUN_00121cda): a name joins the names file unless it is, letter case aside (FUN_001037be: a-z only), the
+// same as one of the program's names (the 20 men or women, the class's whole group) or one already in the file; the file
+// has no limit (each add reallocates it). Windows (Munger: a name inside another counts) stops at 255. (The remake's file
+// is the version's, shared by its English and German games, so both groups count.)
+const upA = (s) => String(s).replace(/[a-z]/g, (c) => c.toUpperCase());
+const NAMES_FILE_A = {
+  max: Infinity,
+  listed: (name, list) => list.some(n => upA(n) === upA(name)),
+  own: (kind, type) => (kind === 'ships' ? SHIPS_ALL_EN[type].concat(SHIPS_ALL_DE[type]) : kind === 'women' ? WOMEN_A : MEN_A),
+};
+
+// CONFIRMED (FixNextSpendingBar FUN_00112656, started by FUN_00112960; ComputeMaxPercent FUN_00112974; read 14 Dec 2026
+// against Windows' FUN_1010_1ce7, FUN_1010_1f6b and Mac 2.0.1's): Fix Spending as 2.0's (rules-dos fixSpending20), but
+// - the need is rounded to single precision before it is turned into a share (@112abc-112aec: the long to a float, the
+//   float to a double, x 1000, + the pool, - 1, / the pool, truncated), as the Mac does and Windows doesn't;
+// - each line is a requester with one button (FUN_001080ca kind 2: FUN_00107f28 with picture 238, the cowboy, and string 2,
+//   "Ok, ok" / "Ok"), and the routine goes on to the next problem when it is closed: one command fixes every slot, where
+//   Windows takes one step a click on the message bubble (rs.fixSpending.all; the skin's alert, js/skins/amiga/ui.js);
+// - its own lines, strings 341-344 (the English 2.1's; the German 2.0's in js/languages.js), "\\" a new line.
+const FIX_LINES_A = ['You have no spending problems!', 'You have had spending problems with %s \nThis problem has been fixed',
+  'You spend to little on  %s \nThis problem has been fixed', 'Leaving %s.'];
+const FIX_LINES_A_DE = ['Ihre Ausgaben sind in Ordnung!', 'Sie gaben auf %s zu viel aus.\nDieses Problem ist nun behoben!',
+  'Sie gaben auf %s zu wenig aus.\nDieses Problem ist nun behoben!', 'Sie verlassen %s.'];
+
 const FIX_TEXT = {
   meteorReport: 'A colony wiped out by a meteor shower was reported as “… destroyed your colony”, naming whoever a report ten messages earlier happened to leave behind, or reading a name out of whatever memory lay past the game’s own data. The patch reports “A meteor shower destroyed your colony at …”.',
   orgFuelCount: 'Organize Ships gives every fleet of the design the average fuel used, but counted at most 7 fleets (the window’s eight piles less one), so with 8 or more the average came out too high. The patch divides by the real number of fleets.',
@@ -170,6 +221,8 @@ E.registerRules('amiga', Object.assign({}, D, {
   family: '2.0', edition: { version: '2.0', name: 'Amiga', platform: 'Amiga', year: 1994 }, skins: ['amiga'],
   version: '2.0', platform: 'Amiga', year: 1994,
   starNames: STARS_EN, pickStarNames, starNamesDe: STARS_DE,
+  maleNames: MEN_A, femaleNames: WOMEN_A, shipNames: SHIPS_EN, shipNamesDe: SHIPS_DE, namesFile: NAMES_FILE_A,
+  fixSpending: Object.assign({}, D.fixSpending, { lines: FIX_LINES_A, single: true, all: true }), fixLinesDe: FIX_LINES_A_DE,
   shipsDesc: shipsDescA, fleetDesc: (G, f, d, n) => shipsDescA(G, d, n),
   // Name a Star (FUN_00124c84, above): the program kept nothing; the remake
   // keeps the name, as the DOS ruleset does, and says why (fixedNote)

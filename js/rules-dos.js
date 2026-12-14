@@ -658,8 +658,13 @@ function battle(G, sid, hooks) {
     }
     return U;
   };
+  // CONFIRMED (CalcOneGroup: Windows FUN_1018_14f7, 1.2 and Mac 2.0.1 @d1324, the Amiga @11e776): a side whose 21st group
+  // is cut gets a count of -1, so DoOneBattle's rounds (while both counts are above 0) never start: that side loses all
+  // its ships (and the defender its colony) without a shot, and its groups aren't drawn; both such sides: no winner
+  const tooMany = (o, g, defending) => army[o].reduce((a, e) => a + (e.n > 0 ? Math.ceil(e.n / Math.max(1, g)) : 0), 0) + (hasPlanet(o, defending) ? 1 : 0) > 20;
   const fight = (A, D) => {
     const g = Math.max(groupSize(A, false), groupSize(D, true));
+    const bad = [tooMany(A, g, false), tooMany(D, g, true)];
     const side = [units(A, g, false), units(D, g, true)];
     // the duel's own replay: its ships numbered afresh (map: star-wide number -> the duel's)
     let R = rec, map = null;
@@ -675,7 +680,11 @@ function battle(G, sid, hooks) {
     const id = (i) => map && i >= 0 ? map.get(i) : i;
     // (grp, display only: each side's groups as the fight cut them, a group's ship numbers or -1 for the colony; the Mac 1.2 skin's
     // battle window draws them as DoOneBattle @d07d0 does, one row a group)
-    if (!R.grp) R.grp = side.map(U => U.map(u => (u.planet ? -1 : u.idx.map(id))));
+    if (!R.grp) R.grp = side.map((U, k) => (bad[k] ? [] : U.map(u => (u.planet ? -1 : u.idx.map(id)))));
+    for (const k of [0, 1]) if (bad[k]) {
+      for (const u of side[k]) { u.n = 0; if (u.planet) u.hp = 0; }
+      for (const e of army[[A, D][k]]) { e.n = 0; e.alive = []; }
+    }
     const tgt = [null, null];
     const up = (U) => U.some(u => u.n > 0);
     const maxInit = Math.max(0, ...side[0].concat(side[1]).map(u => u.init));
