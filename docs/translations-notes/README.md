@@ -438,3 +438,5 @@ Rebuilt: French `1.0`, `2.0-dos`, `2.0-dos-printed`, `2.0-mac`, `2.0-windows`, `
 The Claude and Gemini rulesets now speak French, German, Spanish and Turkish: their own sentences, chat replies and battle lines are in `js/lang-ai.js`
 (English, fr, de, es, tr per row); names stay as they are. House style as elsewhere (fr vous, de Sie, es tú, tr sen). Checked by `node tools/lang-test.js claude gemini`
 (0 untranslated in all four languages). Written by Claude; not yet read by Gemini or a native speaker. See `HANDOFF.md`.
+
+Later the same day: Mac 1.0 got the four languages (the 2.0 translation of the same English), the computer players of the Claude version understand typed French, German, Spanish and Turkish, and `tools/manuals/translate/helper-reviewpage-ai.js` makes the Markdown review pages for Gemini.

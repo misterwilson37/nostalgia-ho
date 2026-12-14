@@ -4,6 +4,12 @@
 
 **Claudlings so far:** Professor Pamplemousse (French notes and manuals, German notes); Admiral Apfelstrudel (the German
 
+## 14 Dec 2026 (later): Mac 1.0 in fr/de/es/tr, Gemini review packages, three bugs
+
+- **Mac 1.0** (`js/languages.js`, "Mac 1.0 (reconstructed)"): its English is 2.0's, so it takes the 2.0 builders (`german`, `french20`, `turkish20`, `spanish20`; the last two now skip Name a Star and Fix Spending when a version has none). Its one new line, "Spaceward Ho! Version 1.0 by Peter Commons.", is added per language. `lang-test` clean; the Mac 1.0 look's menus follow the language. Spanish shows °C as 2.0's Spanish does.
+- **Review packages for Gemini:** `node tools/manuals/translate/helper-reviewpage-ai.js <out-dir>` writes `review-ai-<code>-<language>.md` (all the AI homages' lines, 200 rows each, plus Mac 1.0's title); the files kept in the private repo's `wip/review-ai/`. Regenerate after any fix.
+- **Bugs fixed:** `js/rules-gemini.js` printed the whole `techNames` list in "Your … technology has reached level N" (now the tech's own word, translated); `js/ai-claude.js` answered only English chat (now also fr/de/es/tr keywords, and Turkish İ is folded).
+
 ## 14 Dec 2026: the AI homages' game text in fr, de, es, tr
 
 Jake: "May as well translate the AI ones." `js/lang-ai.js` (new; loaded by `index.html` after `lang-remake.js`) holds the Claude and Gemini rulesets'
@@ -135,7 +141,7 @@ Translation work is complete for the notes and manuals: four languages, four man
    notes entry says so. Not a second copy of the pages (Rule 9). The 31 Word-export `<link>` tags (`*_files/filelist.xml`,
    `editdata.mso`) are invisible and stay. The remake's English copy is otherwise faithful: 12 pages differ from the originals only by an
    added `<meta charset="utf-8">`, visible text identical in all.
-3. **Not every version has every language** (DOS and Mac 2.0 had no official Turkish, so they carry the remake's; since 14 Dec 2026 only Mac 1.0 is English only; the AI homages got fr/de/es/tr the same day). Jake wants to tackle that next, once the
+3. **Not every version has every language** (DOS and Mac 2.0 had no official Turkish, so they carry the remake's; since 14 Dec 2026 every version has fr/de/es/tr: Mac 1.0 and the AI homages got them the same day). Jake wants to tackle that next, once the
    translations are done: a job for another Claudling, to be planned with him then.
 
 

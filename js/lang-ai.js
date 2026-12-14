@@ -1014,6 +1014,7 @@ const HOLANG_AI = {
   gemini: build(GEMINI.concat(BATTLE), []),
   words: Object.fromEntries(Object.keys(COLS).map(c => [c, Object.fromEntries(TECHWORDS.map(r => [r[0], r[COLS[c]]]))])),
   and: Object.fromEntries(Object.keys(COLS).map(c => [c, AND[COLS[c] - 1]])),
+  tables: { CLAUDE, GEMINI, CHAT, ARGS, BATTLE, TECHWORDS },
 };
 if (typeof module !== 'undefined') module.exports = HOLANG_AI; else root.HOLANG_AI = HOLANG_AI;
 })(this);

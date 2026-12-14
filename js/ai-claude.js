@@ -696,27 +696,27 @@ function chat(G, p, ai, ctx) {
   const news = p.news || []; p.news = [];
   for (const n of news) {
     if (n.type !== 'chat' || !G.players[n.from] || !G.players[n.from].human) continue;
-    const q = G.players[n.from], t = String(n.text || '').toLowerCase();
+    const q = G.players[n.from], t = String(n.text || '').toLowerCase().replace(/\u0307/g, ''); // (Turkish İ lower-cases to i + a dot)
     const v = opinion(G, p, ai, ctx, q), allied = isAllied(G, p.id, q.id);
     ai.said[q.id] = null; // a question deserves an answer
     let reply;
     if (/#|@|\$|\*|•|™/.test(t) && /!/.test(t)) reply = pick(G, ['Language! There are children in this galaxy.', 'Same to you, partner.', 'We’ll pretend we didn’t hear that.']);
-    else if (/all(y|ies)|friend|truce|peace/.test(t)) {
+    else if (/all(y|ies)|friend|truce|peace|alli[ée]|alliance|(^|\W)amie?s?(\W|$)|tr[êe]ve|(^|\W)paix|verb[üu]nd|b[üu]ndnis|freund|waffenstillstand|frieden|alia(do|nza)|amig[oa]|tregua|(^|\W)paz(\W|$)|ittifak|m[üu]ttefik|dostum|arkada[sş]|bar[ıi][sş]|ate[sş]kes/.test(t)) {
       if (v > -0.5 && !(p.grudges || {})[q.id]) { setPact(G, p.id, q.id, 'ally', true); ai.allySince[q.id] = G.turn; reply = 'Deal. Tick the box and we’re allies.'; }
       else reply = (p.grudges || {})[q.id] ? 'Fool us once.' : 'Not a chance, stranger.';
-    } else if (/hate/.test(t)) { ai.mood[q.id] = (ai.mood[q.id] || 0) - 0.5; reply = 'The feeling is mutual.'; }
-    else if (/like you|love/.test(t)) { ai.mood[q.id] = (ai.mood[q.id] || 0) + 0.3; reply = pick(G, ['Aw, shucks.', 'We like you too. For now.']); }
-    else if (/thank/.test(t)) reply = 'Don’t mention it.';
-    else if (/sorry/.test(t)) { ai.mood[q.id] = (ai.mood[q.id] || 0) + 0.2; reply = 'Apology accepted. Mostly.'; }
-    else if (/need money|money/.test(t)) {
+    } else if (/hate|d[ée]teste|(^|\W)hais|haine|hasse|(^|\W)hass|(^|\W)odio|detesto|nefret/.test(t)) { ai.mood[q.id] = (ai.mood[q.id] || 0) - 0.5; reply = 'The feeling is mutual.'; }
+    else if (/like you|love|je t.aime|aime bien|mag dich|liebe dich|me gustas|te quiero|te amo|seni (seviyorum|severim)|ho[sş]lan/.test(t)) { ai.mood[q.id] = (ai.mood[q.id] || 0) + 0.3; reply = pick(G, ['Aw, shucks.', 'We like you too. For now.']); }
+    else if (/thank|merci|danke|gracias|te[sş]ekk[üu]r|sa[ğg] ?ol/.test(t)) reply = 'Don’t mention it.';
+    else if (/sorry|d[ée]sol[ée]|pardon|tut mir leid|entschuldig|verzeih|lo siento|perd[óo]n|disculp|[öo]z[üu]r/.test(t)) { ai.mood[q.id] = (ai.mood[q.id] || 0) + 0.2; reply = 'Apology accepted. Mostly.'; }
+    else if (/need money|money|argent|(^|\W)fric(\W|$)|(^|\W)geld|dinero|paraya|paran|paras[ıi]|para (laz[ıi]m|ver|g[öo]nder)/.test(t)) {
       const amt = allied && p.savings > ctx.reserve * 2 ? Math.floor(Math.min(p.savings - ctx.reserve * 2, (p.lastGross || 0) * 0.5) / 1000) * 1000 : 0;
       if (amt > 0 && give(G, p.id, q.id, amt, 0) === 'ok') reply = 'Here’s a little something. Don’t spend it all on Radical.';
       else reply = allied ? 'We’re a little short ourselves.' : 'Ask your friends.';
-    } else if (/need metal|metal/.test(t)) {
+    } else if (/need metal|metal|m[ée]tal|metall/.test(t)) {
       const amt = allied && p.metal > 6000 ? Math.floor(Math.min(p.metal * 0.2, 5000) / 100) * 100 : 0;
       if (amt > 0 && give(G, p.id, q.id, 0, amt) === 'ok') reply = 'Some metal’s on its way. Your wise assistants will put it where you need it.';
       else reply = allied ? 'Metal’s scarce. You know that.' : 'Mine your own.';
-    } else if (/lol|hehe|haha/.test(t)) reply = 'Heh.';
+    } else if (/lol|hehe|haha|mdr|hihi|jaja|ptdr/.test(t)) reply = 'Heh.';
     else if (/\bho\b/.test(t)) reply = 'Ho!';
     else reply = pick(G, ['Interesting. We’ll think about it.', 'Uh huh.', 'Is that so.', 'We’ll have our people call your people.']);
     say(G, p, ai, q.id, reply);

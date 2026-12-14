@@ -155,7 +155,7 @@
                         p.techProg[k] -= cost;
                         p.tech[k]++;
                         if (p.human) {
-                            E.msg(G, p.id, `Your ${E.DATA.techNames[k] || k} technology has reached level ${p.tech[k]}!`, { icon: 'm9010', quiet: false });
+                            E.msg(G, p.id, `Your ${k} technology has reached level ${p.tech[k]}!`, { icon: 'm9010', quiet: false });
                         }
                     }
                 }

@@ -1846,8 +1846,9 @@ function spanish20(rs, en, panel) {
   const out = {
     remake: true,
     say: { reports, args, words, num, cap: true },
-    nameAStar: Object.assign({}, rs.nameAStar, { text: T.text(NS.text), rule: T.text(NS.rule), label: T.text(NS.label), hint: T.text(NS.hint), taken: T.text(NS.taken) }),
-    fixSpending: Object.assign({}, rs.fixSpending, { lines: en.fixSpending.lines.map(t => T.text(t)) }),
+    // (Mac 1.0 has no Name a Star and no Fix Spending)
+    nameAStar: NS ? Object.assign({}, rs.nameAStar, { text: T.text(NS.text), rule: T.text(NS.rule), label: T.text(NS.label), hint: T.text(NS.hint), taken: T.text(NS.taken) }) : rs.nameAStar,
+    fixSpending: en.fixSpending ? Object.assign({}, rs.fixSpending, { lines: en.fixSpending.lines.map(t => T.text(t)) }) : rs.fixSpending,
     options: Object.assign({}, rs.options, {
       battleSpeed: Object.assign({}, rs.options.battleSpeed, W.options.battleSpeed),
       showMessages: W.options.showMessages, reviewBattles: W.options.reviewBattles, reports: W.options.reports },
@@ -1900,12 +1901,12 @@ function turkish20(rs, en, panel) {
   Object.assign(words, TR20.words);
   const text = (t) => (T.line(t) ? T.text(t) : (T.missing.includes(t) ? t : (T.missing.push(t), t)));
   const NS = en.nameAStar;
-  const fixLines = en.fixSpending.lines;
+  const fixLines = en.fixSpending ? en.fixSpending.lines : null;
   const out = Object.assign(namesFor('tr', rs), {
     remake: true,
     say: { reports, args, words },
-    nameAStar: Object.assign({}, rs.nameAStar, { text: text(NS.text), rule: text(NS.rule), label: text(NS.label), hint: text(NS.hint), taken: text(NS.taken) }),
-    fixSpending: Object.assign({}, rs.fixSpending, { lines: fixLines.map(text) }),
+    nameAStar: NS ? Object.assign({}, rs.nameAStar, { text: text(NS.text), rule: text(NS.rule), label: text(NS.label), hint: text(NS.hint), taken: text(NS.taken) }) : rs.nameAStar,
+    fixSpending: fixLines ? Object.assign({}, rs.fixSpending, { lines: fixLines.map(text) }) : rs.fixSpending,
     options: Object.assign({}, rs.options, en.options),
     exploredList: Object.assign({}, rs.exploredList, en.exploredList),
     scrapWords: en.scrapWords || rs.scrapWords,
@@ -1918,7 +1919,7 @@ function turkish20(rs, en, panel) {
   const P = iosWords('tr', [], true);
   Object.assign(P.words, TR20.words);
   const extra = { say: { args: P.args, words: P.words }, battlePanel: DOS.battlePanel20(Object.assign({ cols: 'mac', shade: true, words: words20('tr', true) }, panel)),
-    fixSpending: Object.assign({}, out.fixSpending, { lines: fixLines.map((t, i) => T.fix(t) ?? out.fixSpending.lines[i]) }) };
+    fixSpending: fixLines ? Object.assign({}, out.fixSpending, { lines: fixLines.map((t, i) => T.fix(t) ?? out.fixSpending.lines[i]) }) : out.fixSpending };
   out.fix = patchFix('tr', T, reports, [], words, [], extra);
   out.missing = T.missing.slice();
   return out;
@@ -1935,6 +1936,30 @@ for (const [rs, panel] of [[DOS, { name: 15, cls: 15, dots: '...' }], [MAC20, { 
 if (R12) {
   R12.languages = withTr(R12.languages);
   R12.lang = Object.assign({}, R12.lang, { tr: lazyTr20(R12, R12.lang.en, { dots: '…' }) });
+}
+// ---------- Mac 1.0 (reconstructed): the remake's French, German, Spanish and Turkish ----------
+// Its reports, windows and battle lines are 2.0's English (js/rules-10.js says which are the manual's), so it takes
+// the remake's translation of that English, built as for Mac 2.0.1 (the same builders: german, french20, spanish20, turkish20).
+const R10 = E.RULESETS['10'];
+if (R10 && R12) {
+  const P10 = { dots: '…' };
+  // the title line of 1.0's first message: the 1.2 line's translation with its number put right
+  const L10 = { de: 'Spaceward Ho! Version 1.0 von Peter Commons.', fr: null, tr: 'Spaceward Ho! Sürüm 1.0, yazan: Peter Commons.', es: null };
+  const v10 = (code, built) => {
+    const o = typeof built === 'function' ? built() : built;
+    const r = o.say.reports.find(x => /^Spaceward Ho! Version 1\.2 by Peter Commons\.$/.test(x[0]));
+    const tx = r ? String(r[1]).replace('1.2', '1.0') : L10[code];
+    if (tx) o.say.reports = o.say.reports.concat([['Spaceward Ho! Version 1.0 by Peter Commons.', tx]]);
+    return o;
+  };
+  const KEYS = TR20_KEYS;
+  R10.languages = ['en', 'de', 'fr', 'tr', 'es'];
+  R10.lang = Object.assign({}, R10.lang, {
+    de: withDeFix(v10('de', german(R10, DOS)), R10),
+    fr: v10('fr', french20(R10, DOS)),
+    tr: lazyLang(() => v10('tr', turkish20(R10, R10, P10)), KEYS),
+    es: v10('es', spanish20(R10, R10, P10)),
+  });
 }
 // ---------- the AI versions: Claude's and Gemini's rules, in French, German, Spanish and Turkish ----------
 // Their reports, tips, jokes and chat are their own English (js/lang-ai.js has them in the four languages). Everything
