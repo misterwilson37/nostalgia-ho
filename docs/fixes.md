@@ -129,6 +129,13 @@ language update in the patch, never the default. So the patch carries them, in t
    no metal; the English one shows it only when the 8th slot's home star's number is the
    player's, @a0f9e.) *Fix:* "at hyperspace", no metal, as 3.0.1 (`js/rules-dos.js`
    `scrapMarked20`, `limboMac20`).
+5. **`womenComputers`: the women's names are never used.** 1.2F carries STR# 2000, twenty women's names for
+   the computers, and `DoGameSolidificationStuff @a49d6` names a computer from it when the player's gender is a
+   woman's, but `CreateNewPlayer` (@101aee) gives every player gender 0 and nothing else writes the field, so the
+   list is never used (`docs/12-findings.md`, "Gender"). *Fix* (Jake, 14 Dec 2026: "Women ain't no joke!"; it had
+   been a Full Hoedown idea): each computer is a woman half the time by 2.0's rule (`FUN_1050_1ec9`,
+   random(0, 1); `js/rules-dos.js` `FEMALE_COMPUTERS`), one draw of the game's numbers a computer, at the same
+   place as 2.0's (`engine.js` `newGame`; `js/rules-12.js` `femaleComputers`). The humans stay men.
 
 ### Quirk or design (left as released)
 

@@ -2169,6 +2169,15 @@ function renderMsg() {
   renderMsg0();
   if (T.afterMsg) T.afterMsg($('#msg'), { inbox: UI.inbox, idx: UI.msgIdx, G });
 }
+// Full Hoedown's colour-monitor joke (engine.js endTurn, colorJoke): when its card comes up on a black-and-white skin that has a colour
+// one of the same version, the skin's own question box offers to turn the colour on there and then (Jake, 14 Dec 2026). The game is
+// saved and goes on in the colour skin, in the same OS look. Without Full Hoedown the joke is only the report, as the Macs sent it.
+const COLOR_SKIN = { mac2: 'mac2c', mac3: 'mac3c', mac4: 'mac4c' };
+function colorOffer(m) {
+  const to = window.HOSKINS && COLOR_SKIN[HOSKINS.current];
+  if (!to || !HO.hoedown(G)) return;
+  setTimeout(() => { if (G) confirmBox(m.text, () => { G.opts.os = HOSKINS.os; save(); HOSKINS.switchTo(to, HOSKINS.os); }, null, ['Color', 'Not now']); }, 0);
+}
 function renderMsg0() {
   const box = $('#msg');
   // T.battleBeforeCard (Mac 3.0.1: GoToNextAnnouncement @161bc8 calls DoMessageAction(report, 0) before it selects the star and draws
@@ -2181,6 +2190,7 @@ function renderMsg0() {
   }
   // T.beforeCard(m, again): a skin's own action for a report before its card is drawn (Mac 4.0.5's DoMessageAction: the armageddon shake,
   // the supernova graphic); true when it has taken the turn, and it calls again() when it is done
+  if (m0 && m0.colorJoke && !m0._offered) { m0._offered = true; colorOffer(m0); }
   if (m0 && T.beforeCard && !m0._acted) { m0._acted = true; if (T.beforeCard(m0, () => { if (G && UI.inbox[UI.msgIdx] === m0) renderMsg(); })) return; }
   box.innerHTML = '';
   if (G.over && UI.msgIdx >= UI.inbox.length) {
@@ -5670,7 +5680,7 @@ function openAbout() {
     N.credit ? el('p', { class: 'sub credit-src' }, N.credit) : null, // (where this version's originals came from, Jake's credit)
     part('When it came out', N.released, 'released'),
     rs.hoedown ? el('section', { class: 'vnotes' }, el('h4', null, 'Full Hoedown'),
-      // (3.0.1 and 1.2 have no joke of their own to turn up: their box is for "Every version's jokes")
+      // (1.2 has no joke of its own to turn up: its box is for "Every version's jokes")
       el('p', { class: 'sub' }, (rs.hoedown.items || []).length
         ? `${G && HO.hoedown(G) ? 'On in this game' : 'Off in this game'} (New Game and the Ho menu turn it on and off): ${rs.version || rs.id}’s own jokes at their most, and only Delta Tao’s. The game plays the same.`
         : `${G && HO.hoedown(G) ? 'On in this game' : 'Off in this game'} (New Game and the Ho menu turn it on and off). ${rs.version || rs.id} has no random joke of its own to turn up.`),

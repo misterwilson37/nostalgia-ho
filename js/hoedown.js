@@ -102,11 +102,13 @@ const PICTURES_ITEM = 'In the Mac 4.0.5 skins, a rich colony (making $30,000 or 
 // (E.hoedownEvacuate, js/skins/classic/ui.js evacuateClick).
 const KANSAS = 'Dorothy, I guess that means we’re not in Kansas anymore';
 const KANSAS_ALL = 'Evacuating a star named Kansas asks “Dorothy, I guess that means we’re not in Kansas anymore” (5.0.5’s, the Palm version’s and iOS’s joke, which this version never had; there is a Cancel, as on iOS).';
-// The colour-monitor joke (3.0.1 and Mac 4.0.5), in the versions that never sent it, on a
-// black-and-white skin only (the joke makes no sense on a colour screen), once, in a year
-// from 2000 to 5000 drawn from the seed.
+// The colour-monitor joke (3.0.1 and Mac 4.0.5), on a black-and-white skin only (the joke makes
+// no sense on a colour screen), once. With Full Hoedown it comes at the first End Turn, its year
+// ignored (COLOR_ITEM, in the versions that send it); with "Every version's jokes", in the others
+// too (COLOR_ALL). Where the skin has a colour one, a question offers it (ui.js colorOffer).
 const COLOR = 'Your scientists have discovered how to turn your monitor from black and white to color!';
-const COLOR_ALL = 'On a black-and-white skin, once, in a year from 2000 to 5000: “Your scientists have discovered how to turn your monitor from black and white to color!” (3.0.1’s and the Mac 4.0.5’s joke, which this version never sent).';
+const COLOR_ALL = 'On a black-and-white skin, at the first End Turn: “Your scientists have discovered how to turn your monitor from black and white to color!” (3.0.1’s and the Mac 4.0.5’s joke, which this version never sent). In the Mac 2.0.1, 3.0.1 and 4.0.5 black-and-white skins, a question then offers to turn the colour on.';
+const COLOR_ITEM = 'On a black-and-white skin, “Your scientists have discovered how to turn your monitor from black and white to color!” comes at the first End Turn, not in its year (from 2000 to 5000; the draw is still made). In the Mac 2.0.1, 3.0.1 and 4.0.5 black-and-white skins, a question then offers to turn the colour on.';
 const PICTURES_ALL = 'In the Mac 4.0.5 skins, a rich colony (making $30,000 or more) of a player named Peter or Howard shows Peter’s or Howard’s picture (the Mac 4.0.5’s and Windows 4.0.5’s joke; the picture is the skin’s own).';
 const NAMES_ALL = 'In German, the Amiga 2.0’s own names join the lists, as they do in DOS 2.0 and Mac 2.0.1: 25 stars (Homo, Eimer, Mitropa, Urmel, Bebbo V …), 12 men and 9 women for the computers and 23 ship names. The number of stars and where they are never change.';
 // A joke's English text as the game sends it, and the versions whose tables say it in each
@@ -161,7 +163,7 @@ set('405', {
 });
 set('mac405', {
   items: [VALDEZ_ITEM(100, '4.0.5'),
-    PICTURES_ITEM],
+    PICTURES_ITEM, COLOR_ITEM],
   pictures: true,
   all: { items: [KANSAS_ALL, NAMES_ALL] },
 });
@@ -170,10 +172,10 @@ for (const id of ['dos', 'mac20']) set(id, {
   extraNames: { de: AMIGA_DE },
   all: { items: [COLOR_ALL, PICTURES_ALL], colorMonitor: colorAll },
 });
-// 3.0.1 and 1.2 have no joke of their own to turn up (docs/hoedown.md), so Full Hoedown does nothing
-// by itself there; their box is for "Every version's jokes"
+// 3.0.1's one joke of its own to turn up is the colour-monitor joke; 1.2 has none (docs/hoedown.md), so
+// Full Hoedown does nothing by itself there; its box is for "Every version's jokes"
 set('301', {
-  items: [],
+  items: [COLOR_ITEM],
   all: { items: [KANSAS_ALL, PICTURES_ALL, NAMES_ALL] },
 });
 set('12', {

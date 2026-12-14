@@ -1575,7 +1575,8 @@ function newGame(opts) {
     // computer's number from 0), for one that draws them with other random
     // numbers than the game's (Mac 4.0.5)
     const own = !human && rs.computerIdentity ? rs.computerIdentity(G, i - nHum, nComp, H) : null;
-    const female = own ? !!own.female : human ? !!H[i].female : rs.femaleComputers === false ? false : R(G) < (typeof rs.femaleComputers === 'number' ? rs.femaleComputers : 0.45);
+    const fc = typeof rs.femaleComputers === 'function' ? rs.femaleComputers(G) : rs.femaleComputers; // (a function of the game: 1.2's patch)
+    const female = own ? !!own.female : human ? !!H[i].female : fc === false ? false : R(G) < (typeof fc === 'number' ? fc : 0.45);
     let name;
     if (human) name = H[i].name || (nHum > 1 ? 'Player ' + (i + 1) : 'You');
     else if (own) name = gameName(G, own.name, female ? 'women' : 'men'); // (rs.languages: the game's language)
@@ -1696,10 +1697,13 @@ function endTurn(G) {
   // (hoRand), so the game's numbers are untouched.
   // (Not Full Hoedown's: the joke only makes sense on a black-and-white screen.)
   // With "Every version's jokes" it comes in every version (rs.hoedown.all.colorMonitor).
+  // With Full Hoedown its year is ignored (the draw is still made): it comes at the first End Turn, still only on a
+  // black-and-white skin (Jake, 14 Dec 2026: "only ... in BW skins, but ... every time in those skins"). colorJoke marks
+  // it for the page, which then offers to turn the colour on (ui.js colorOffer).
   const jokeText = ownRules(G).colorMonitorBW || (hoedownAll(G) && ownRules(G).hoedown.all && ownRules(G).hoedown.all.colorMonitor), bw = jokeText && API.screenBW && API.screenBW();
   if (bw && !G.over) for (const p of G.players) {
     const y = p.colorJoke || (20 + Math.floor(hoRand(G, 'colorJoke' + p.id) * 31)) * 100;
-    if (p.human && !p.hoColor && y > yearBefore && y <= G.year) { p.hoColor = true; msg(G, p.id, jokeText.text, { icon: jokeText.icon || 'm9039' }); }
+    if (p.human && !p.hoColor && (hoedown(G) || (y > yearBefore && y <= G.year))) { p.hoColor = true; msg(G, p.id, jokeText.text, { icon: jokeText.icon || 'm9039', colorJoke: true }); }
   }
   // keep battle records bounded
   if (G.battles.length > 60) G.battles.splice(0, G.battles.length - 60);

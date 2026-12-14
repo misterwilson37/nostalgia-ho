@@ -381,6 +381,7 @@ root.HOUI.add([
 ['Send', 'Envoyer', 'Senden', 'Gönder', 'Enviar'],
 ['Wait', 'Attendre', 'Warten', 'Bekle', 'Esperar'],
 ['Not now', 'Pas maintenant', 'Nicht jetzt', 'Şimdi değil', 'Ahora no'],
+['Color', 'Couleur', 'Farbe', 'Renkli', 'Color'],
 ['Working…', 'En cours…', 'Bitte warten…', 'Çalışıyor…', 'Trabajando…'],
 ['Connecting…', 'Connexion…', 'Verbinden…', 'Bağlanıyor…', 'Conectando…'],
 // ---------- the ship classes (the iOS game's Ship Class Names; 1.2F's STR# 1006; the DOS 2.0's and the Amiga's German) ----------

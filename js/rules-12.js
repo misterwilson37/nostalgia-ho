@@ -109,6 +109,10 @@ const STAR_NAMES = D.starNames.concat(['Tiber']);
 // CONFIRMED (DoGameSolidificationStuff @a49d6): computers are named from
 // STR# 1999 (men) or STR# 2000 (women) by gender; every player's gender is 0,
 // so only the men's list is ever used. Names, kept as they are.
+// The patch (womenComputers; Jake, 14 Dec 2026: "Women ain't no joke!") makes
+// each computer a woman half the time, by 2.0's rule (rules-dos.js
+// FEMALE_COMPUTERS: FUN_1050_1ec9, random(0, 1)), one draw of the game's
+// numbers a computer, so the women's list is used.
 const MALE_NAMES = ['François', 'Valery', 'Jacques', 'Georges', 'Bernard', 'Laurent', 'Michel', 'Adolf', 'Edouard', 'Joe',
   'Mikhaïl', 'Boris', 'Lui', 'Dupont', 'Muhamar', 'Saddam', 'Claude', 'Sam', 'Arès', 'Averell'];
 const FEMALE_NAMES = ['Agathe', 'Aglaé', 'Ginette', '3615', 'Flore', 'Laura', 'Salômé', 'Thècle', 'Imelda', 'Claude',
@@ -470,7 +474,7 @@ E.registerRules('12', Object.assign({}, D, {
   // CONFIRMED (ExploreStar @a3b4c): 1.2F shows temperatures in °C, to a tenth
   // (the skin's Celsius preference does this)
   celsius: true,
-  starNames: STAR_NAMES, maleNames: MALE_NAMES, femaleNames: FEMALE_NAMES, femaleComputers: false, shipNames: SHIP_NAMES,
+  starNames: STAR_NAMES, maleNames: MALE_NAMES, femaleNames: FEMALE_NAMES, femaleComputers: (G) => (E.fixed(G, 'womenComputers') ? 0.5 : false), shipNames: SHIP_NAMES,
   // CONFIRMED (NameAStar @120a04, GiveStarsValues): the winner names a star,
   // kept in the program's STR# 2005 "More Star Names" (it ships with
   // "Tiber"), which every later galaxy draws from with STR# 1003. The
@@ -576,6 +580,8 @@ E.registerRules('12', Object.assign({}, D, {
       text: 'A fleet marked for scrapping while it was in hyperspace was reported “at” the star before the first one, which is part of the galaxy’s header: one stray character (the letter of the 18th home slot’s star number, or none) and, in the English report, no metal unless the 8th home slot’s star number happened to be yours. The patch reports it “at hyperspace” with no metal, as 3.0.1 does.' },
     { id: 'colonyBars32', title: 'The computer’s colony bars no longer overflow',
       text: 'When the computer gave a colony more than $2,147,483 for one part, the sum overflowed and the colony’s bars came out wrong. The patch works them out without overflowing.' },
+    { id: 'womenComputers', title: 'The computers can be women',
+      text: '1.2 has a list of twenty women’s names for the computers (Agathe, Aglaé, Ginette, “3615”, Sue LN …), but it makes every player a man, so the list is never used. The patch makes each computer a woman half the time, as 2.0 does, and names her from that list.' },
     { id: 'endTurnSeen', title: 'The End Turn button shows on a black and white Mac',
       text: '1.2’s End Turn button is a picture in a colour format that a Mac Plus or SE cannot draw, so on those Macs (the System 6 look here) the button was invisible, though a click where it should be still ended the turn. The patch shows it.' },
   ].concat(E.TRANSLATIONS_FIX), // (the Turkish 1.2's corrections: js/languages.js turkish20)
