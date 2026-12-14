@@ -601,7 +601,7 @@ async function onlineGame(browser, o) {
     if (!same || !checks.every(c => c.ok)) bad++;
     check(same, `${o.label}: after turn ${t}, every browser has the same state (${ok.map(v => v.digest.slice(0, 8)).join(' ')})`);
     // (a page that played the turn, or more than one when they ended theirs at once: each made the same game itself)
-    check(checks.every(c => c.ok && (c.mine || c.replayed)), `${o.label}: turn ${t}: each browser played the orders itself and got the same game (${checks.map(c => (c.mine ? 'played' : c.replayed ? 'replayed' : '-') + (c.ok ? '' : ' MISMATCH')).join(', ')})`);
+    check(checks.every(c => c.ok && (c.mine || c.replayed)), `${o.label}: turn ${t}: each browser played the orders itself and got the same game (${checks.map(c => (c.mine ? 'played' : c.replayed ? 'replayed' : '-') + (c.ok ? '' : ' MISMATCH' + (c.at ? ' at ' + c.at : ''))).join(', ')})`);
     if (o.resignAt === t) check(!ok[0].waiting.includes('Player' + o.seats), `${o.label}: a resigned player isn’t waited for`);
   }
   const vs = await Promise.all(P.map(x => view(x.page)));

@@ -6805,6 +6805,8 @@ function newTurnArrived(c, prevTurn) {
       CLOUD.games.orders(id, prevTurn).then((orders) => {
         const r = OL().play(prevStart, onlineInputs(c, orders, (st.resigned || []).map(pid => (c.seats || [])[pid])));
         check.ok = check.ok && r.digest === st.hash; check.replayed = true;
+        // (where the two games part, for the console and tools/online-test.js: the shared parts, messages left out, then the messages)
+        if (r.digest !== st.hash) { try { const a = OL().canon(r.G), b = OL().canon(HO.load(st.json)); check.at = OL().firstDiff(a, b) || 'messages'; } catch (e) { check.at = String(e && e.message); } }
       }).catch(() => { check.replayed = false; }).then(go);
     } else go();
   }).catch((e) => { ONL.arriving = -1; toast(CLOUD.errorText(e)); });
