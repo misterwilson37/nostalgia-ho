@@ -450,7 +450,7 @@ routines, so "Not a rule" here is no longer "unread" there.
 | `DoBattleStage` @d0004 | who fights where: holder against each other player in turn, one duel each | RULE, implemented | js/rules-dos.js battle20 |
 | `DoOneBattle` @d07d0 | one duel: rounds by speed, groups shoot, winner | RULE, implemented | js/rules-dos.js battle fight() |
 | `CalculateGroups` @d1194 | cut each side into at most 5 groups | RULE, implemented (corrected 13 Dec 2026: slot order, the planet first and counted, 5 or more designs whole) | js/rules-dos.js battle groupSize |
-| `CalcOneGroup` @d1324 | build one group; a 21st sets the count to −1, the side losing all without a shot (built 14 Dec 2026) | RULE, implemented | js/rules-dos.js battle units, tooMany |
+| `CalcOneGroup` @d1324 | build one group; a 21st sets the count to −1, the side losing all without a shot (built 14 Dec 2026; the patch's `groups21` fights it) | RULE, implemented | js/rules-dos.js battle units, tooMany |
 | `HaveGroupShoot` @d1746 | a group's shots, damage, debris | RULE, implemented | js/rules-dos.js battle fight() |
 | `PickTarget` @d1f0e | colony ship, satellite, random ship, planet | RULE, implemented (corrected 13 Dec 2026: the random start over every group, the planet's included) | js/rules-dos.js battle pickTarget |
 | `DrawAllGroups` @d207c | battle display: both sides' groups, or "no information" (October 2026) | NOT A RULE | drawing (`rs.battlePanel`) |

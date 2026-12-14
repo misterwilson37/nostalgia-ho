@@ -158,7 +158,7 @@ Amiga's own: `docs/amiga-skin.md`, "Rules differences found"); `DoGameEndStuff` 
 (`CalcOneGroup` @11e776, as Windows `FUN_1018_14f7` and Mac 1.2 and 2.0.1 @d1324): cutting a 21st group sets the side's count
 to −1, so `DoOneBattle`'s rounds never start and that side loses every ship (the defender its colony too); in practice a colony
 defended by ships of all 20 designs. Built 14 Dec 2026 in `js/rules-dos.js` `battle` (`tooMany`), for DOS, Mac 2.0.1, 1.2 and
-the Amiga; it was stopping at 20.
+the Amiga; it was stopping at 20. The patch's `groups21` (Jake, 14 Dec 2026) gives the colony a place of its own, so the battle is fought.
 
 Open (14 Dec 2026): nothing. (Closed the same day: the 21 groups, built; the 154 other routines, read.)
 

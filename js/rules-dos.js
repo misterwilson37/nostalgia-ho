@@ -637,6 +637,7 @@ function battle(G, sid, hooks) {
   const LIM = RF ? RF.lim : E.rules(G).battleGroups ? E.rules(G).battleGroups(G) : 5;
   // (rs.battleRefight, the Amiga unpatched: each duel keeps what it started from, so its review can be fought again)
   const keepStart = perDuel && !RF && !!E.rules(G).battleRefight && !E.fixed(G, 'battleGroups');
+  const G21 = E.fixed(G, 'groups21');
   const hasPlanet = (o, defending) => !!(defending && planet && o === planetOwner && planet.hp > 0);
   const groupSize = (o, defending) => {
     const es = army[o].filter(e => e.n > 0), ships = es.reduce((a, e) => a + e.n, 0);
@@ -653,7 +654,7 @@ function battle(G, sid, hooks) {
     for (const e of army[o]) {
       if (e.n <= 0) continue;
       const ids = e.alive.slice(0, e.n), size = Math.max(1, g);
-      for (let i = 0; i < ids.length && U.length < 20; i += size)
+      for (let i = 0; i < ids.length && U.length < 20 + (G21 && U.length && U[0].planet ? 1 : 0); i += size)
         U.push({ o, e, type: e.d.type, init: speedless ? 1 : e.d.V, W: e.d.W, S: e.d.S, hp: e.c.hp, debris: trunc(e.c.metal / 5), dmg: 0, idx: ids.slice(i, i + size), n: Math.min(size, ids.length - i) });
     }
     return U;
@@ -661,7 +662,8 @@ function battle(G, sid, hooks) {
   // CONFIRMED (CalcOneGroup: Windows FUN_1018_14f7, 1.2 and Mac 2.0.1 @d1324, the Amiga @11e776): a side whose 21st group
   // is cut gets a count of -1, so DoOneBattle's rounds (while both counts are above 0) never start: that side loses all
   // its ships (and the defender its colony) without a shot, and its groups aren't drawn; both such sides: no winner
-  const tooMany = (o, g, defending) => army[o].reduce((a, e) => a + (e.n > 0 ? Math.ceil(e.n / Math.max(1, g)) : 0), 0) + (hasPlanet(o, defending) ? 1 : 0) > 20;
+  // (the patch's 'groups21': the colony has a place of its own, so a colony and 20 designs' groups all fight)
+  const tooMany = (o, g, defending) => army[o].reduce((a, e) => a + (e.n > 0 ? Math.ceil(e.n / Math.max(1, g)) : 0), 0) + (hasPlanet(o, defending) ? 1 : 0) > 20 + (G21 && hasPlanet(o, defending) ? 1 : 0);
   const fight = (A, D) => {
     const g = Math.max(groupSize(A, false), groupSize(D, true));
     const bad = [tooMany(A, g, false), tooMany(D, g, true)];
@@ -1936,6 +1938,9 @@ function organized20(G, f, merged, nf, orders) {
 // 2.0's obvious bugs, fixed only when the player turns the patch on at New
 // Game (G.opts.patch; engine.js fixed). Each is the smallest change that does
 // what the code evidently meant. The rules ask E.fixed(G, id) where they are.
+// CalcOneGroup's 21st group (battle, tooMany above): 1.2, Mac 2.0.1 and the Amiga take this too (rules-12, rules-mac20, rules-amiga)
+const GROUPS21 = { id: 'groups21', title: 'A colony defended by all 20 designs is fought for',
+  text: 'A battle held 20 groups of ships, and the colony counted as one, so a colony defended by ships of all 20 of its owner’s designs made 21: the program then gave that side up, and it lost its ships and the colony without a shot being fired. The patch gives the colony a place of its own, so the battle is fought.' };
 const FIXES20 = [
   { id: 'meteorReport', title: 'The meteor report names the meteor shower',
     text: 'A colony wiped out by a meteor shower was reported as “… destroyed your colony”, naming whoever a report ten messages earlier happened to leave behind (where 2.0 itself could crash). The patch reports “A meteor shower destroyed your colony at …”.' },
@@ -1945,6 +1950,7 @@ const FIXES20 = [
     text: 'The computers worked out a design’s strength in 16 bits, so from about Weapons 4 the sum wrapped round and they misjudged their own warships. The patch works it out in 32 bits, as 1.2 and 3.0.1 do.' },
   { id: 'colonyBars32', title: 'The computers’ colony bars no longer overflow',
     text: 'When a computer gave a colony more than $2,147,483 for one part, the sum overflowed and the colony’s bars came out wrong. The patch works them out without overflowing.' },
+  GROUPS21,
   { id: 'scrapRange', title: 'Old fighters sent home are routed with their own Range',
     text: 'When the computers sent old fighters home, the program passed the fleet’s place in a list where the route finder wants its Range. It made no difference to play (the colony is always within reach), and the remake already routes these fleets by their own Range; it is listed so the patch covers every slip found.' },
   { id: 'scrapLimbo', title: 'A fleet scrapped in hyperspace is reported in hyperspace',

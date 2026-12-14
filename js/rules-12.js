@@ -577,6 +577,8 @@ E.registerRules('12', Object.assign({}, D, {
       text: 'When the computer gave a colony more than $2,147,483 for one part, the sum overflowed and the colony’s bars came out wrong. The patch works them out without overflowing.' },
     { id: 'endTurnSeen', title: 'The End Turn button shows on a black and white Mac',
       text: '1.2’s End Turn button is a picture in a colour format that a Mac Plus or SE cannot draw, so on those Macs (the System 6 look here) the button was invisible, though a click where it should be still ended the turn. The patch shows it.' },
+    // (2.0's, the same CalcOneGroup @d1324: js/rules-dos.js battle)
+    D.fixes.find(f => f.id === 'groups21'),
   ].concat(E.TRANSLATIONS_FIX), // (the Turkish 1.2's corrections: js/languages.js turkish20)
 }));
 })(this);

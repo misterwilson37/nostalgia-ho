@@ -46,10 +46,10 @@ their entries are below so the list is complete, but their rulesets list no fixe
 
 | Version | Obvious bug | Quirk or design | Unclear |
 |---|---|---|---|
-| Mac 1.2 | 4 | 8 | 2 |
-| 2.0 | 13 (7 + the Amiga skin's three + the DOS skin's Yes/No keys + the German "von einem" + the printed manual's two typos in Help) | 5 | 3 |
-| Mac 2.0.1 | 7 | 5 | 2 |
-| Amiga 2.0 | 14 (2.0's without `attack16` and `yesNoKeys`, + `battleGroups`, `fleetText40`; with `amigaSkipBattle`, below 10; `manualTypos` too, its Help being the DOS manual) | 5 | 1 |
+| Mac 1.2 | 5 | 8 | 2 |
+| 2.0 | 14 (8 + the Amiga skin's three + the DOS skin's Yes/No keys + the German "von einem" + the printed manual's two typos in Help) | 5 | 3 |
+| Mac 2.0.1 | 8 | 5 | 2 |
+| Amiga 2.0 | 15 (2.0's without `attack16` and `yesNoKeys`, + `battleGroups`, `fleetText40`; with `amigaSkipBattle`, below 10; `manualTypos` too, its Help being the DOS manual) | 5 | 1 |
 | Mac 3.0.1 | 6 | 6 | 3 |
 | 4.0.5 | 11 fixed (+ 3 the remake already plays fixed, + 3 with nothing in the remake to fix) | 4 | 6 |
 | Mac 4.0.5 | 7 fixed (+ 3 the remake already plays fixed, + 1 with nothing in the remake to fix) | 4 | 6 |
@@ -130,6 +130,11 @@ language update in the patch, never the default. So the patch carries them, in t
    no metal; the English one shows it only when the 8th slot's home star's number is the
    player's, @a0f9e.) *Fix:* "at hyperspace", no metal, as 3.0.1 (`js/rules-dos.js`
    `scrapMarked20`, `limboMac20`).
+5. **`groups21`: a colony defended by all 20 designs loses without a shot.** `CalcOneGroup` @d1324 cuts a
+   side's groups at 20, the colony counting as one; a 21st sets the side's count to −1, so `DoOneBattle`'s rounds
+   never start and that side loses every ship, the defender its colony too (with at most 20 designs, only a colony
+   defended by ships of all 20 makes 21). *Fix (added 14 Dec 2026, Jake: "an edge case that would break the game"):*
+   the colony has a place of its own, so the battle is fought (`js/rules-dos.js` `battle`, `tooMany`, `GROUPS21`).
 
 ### Quirk or design (left as released)
 
@@ -266,6 +271,11 @@ The program's own credits read "Version 2.0.1" (string 672), so its patch is 2.0
    in their place, each dotted with the printed word as its title; the links keep the choice. The scanned PDF and a game without
    the patch show the book as printed. Only DOS 2.0 (the edition "DOS and Windows 3.1", its Windows look too); Mac 1.2F's Help opens the Mac 2.0 manual, Mac 2.0.1's the same. The translated pages never had the typos (they read "Read"), so only the English page changes. Other typos may remain:
    the list is what a word-by-word search of the transcription found (no unknown word but "Reed"; no doubled word), not a proof-read.
+14. **`groups21`: a colony defended by all 20 designs loses without a shot.** `FUN_1018_14f7` cuts a
+   side's groups at 20, the colony counting as one; a 21st sets the side's count to −1, so `DoOneBattle`'s rounds
+   never start and that side loses every ship, the defender its colony too (with at most 20 designs, only a colony
+   defended by ships of all 20 makes 21). *Fix (added 14 Dec 2026, Jake: "an edge case that would break the game"):*
+   the colony has a place of its own, so the battle is fought (`js/rules-dos.js` `battle`, `tooMany`, `GROUPS21`).
 
 ### Quirk or design (left as released)
 
@@ -332,6 +342,11 @@ with its own names. Its list is 2.0's without the Windows build's own slips.
 **Not in its list** (Windows slips; the Mac code is right): `orgFuelCount` (the Mac's
 Organize Fleets takes the least fuel used, `OrganizeFleets` @1137e6) and `attack16`
 (`CalcShipCosts` @114c9a-114d1a, 32 bits).
+8. **`groups21`: a colony defended by all 20 designs loses without a shot.** `CalcOneGroup` @d1324 cuts a
+   side's groups at 20, the colony counting as one; a 21st sets the side's count to −1, so `DoOneBattle`'s rounds
+   never start and that side loses every ship, the defender its colony too (with at most 20 designs, only a colony
+   defended by ships of all 20 makes 21). *Fix (added 14 Dec 2026, Jake: "an edge case that would break the game"):*
+   the colony has a place of its own, so the battle is fought (`js/rules-dos.js` `battle`, `tooMany`, `GROUPS21`).
 
 ### Quirk or design (left as released)
 
@@ -402,6 +417,11 @@ that first entry it changes nothing.)
 
 **Not in its list:** `attack16` (`CalcShipCosts` @1183b0-118438 is 32 bits) and `yesNoKeys`
 (the DOS skin).
+13. **`groups21`: a colony defended by all 20 designs loses without a shot.** `CalcOneGroup` @11e776 cuts a
+   side's groups at 20, the colony counting as one; a 21st sets the side's count to −1, so `DoOneBattle`'s rounds
+   never start and that side loses every ship, the defender its colony too (with at most 20 designs, only a colony
+   defended by ships of all 20 makes 21). *Fix (added 14 Dec 2026, Jake: "an edge case that would break the game"):*
+   the colony has a place of its own, so the battle is fought (`js/rules-dos.js` `battle`, `tooMany`, `GROUPS21`).
 
 ### Quirk or design (left as released)
 
