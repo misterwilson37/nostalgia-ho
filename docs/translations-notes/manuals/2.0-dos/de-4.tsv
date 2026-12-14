@@ -5,11 +5,11 @@
 373	Wenn Sie Spaceward Ho! zum ersten Mal starten, wird eine Einstellungsdatei namens „Spaceward Ho! Prefs“ angelegt. Haben Sie System 7.0, wird sie im Ordner „Preferences“ im Systemordner Ihres Startvolumes angelegt. Andernfalls wird sie im selben Verzeichnis wie das Programm Spaceward Ho! angelegt.
 375	Außerdem speichert die Einstellungsdatei die Namen aller Leute, mit denen Sie je gespielt haben, alle Namen der Schiffe, die Sie je entworfen haben, und alle Sterne, die Sie je nach einem gewonnenen Spiel benannt haben.
 376	Um ganz neu anzufangen (etwa wenn Sie einmal ein Schiff nach Ihrer neuen Exfreundin benannt haben und der Anblick ihres Namens schmerzliche Erinnerungen weckt), werfen Sie einfach die Einstellungsdatei weg. Alle diese Informationen werden gelöscht.
-377	Das Fenster für die Technikausgaben
-378	Mit dem Fenster für die Technikausgaben legen Sie fest, welche Technologien Sie am stärksten entwickeln wollen. Je nach Strategie, Philosophie und aktueller Spielsituation erforschen Sie vielleicht unterschiedliche Technologien. Meistens müssen Sie an diesem Fenster nicht viel herumspielen. Haben Sie einmal entschieden, wie Sie Ihr Forschungsgeld ausgeben wollen, können Sie das Geld für den Rest des Spiels einfach im selben Verhältnis aufteilen lassen. Oder Sie ändern es.
-379	Denken Sie daran, dass das Fenster für die Technikausgaben nur das Technikgeld aufteilt und nicht entscheidet, wie viel Technikgeld es gibt – das wird im Budgetfenster entschieden.
+377	Das Technik-Ausgaben-Fenster
+378	Mit dem Technik-Ausgaben-Fenster legen Sie fest, welche Technologien Sie am stärksten entwickeln wollen. Je nach Strategie, Philosophie und aktueller Spielsituation erforschen Sie vielleicht unterschiedliche Technologien. Meistens müssen Sie an diesem Fenster nicht viel herumspielen. Haben Sie einmal entschieden, wie Sie Ihr Forschungsgeld ausgeben wollen, können Sie das Geld für den Rest des Spiels einfach im selben Verhältnis aufteilen lassen. Oder Sie ändern es.
+379	Denken Sie daran, dass das Technik-Ausgaben-Fenster nur das Technikgeld aufteilt und nicht entscheidet, wie viel Technikgeld es gibt – das wird im Budgetfenster entschieden.
 380	Beachten Sie, dass die Teilstriche links am Balkendiagramm der Technikausgaben nicht gleichmäßig verteilt sind. Jeder Teilstrich steht für 10 %, aber sie werden logarithmisch dargestellt, damit Sie die Technikausgaben genauer aufteilen können.
-381	Das Fenster für die Technikausgaben: aktuelle Stufen und ein Balkendiagramm für Reichweite, Tempo, Waffen, Schilde, Miniaturisierung und Radikal
+381	Das Technik-Ausgaben-Fenster: aktuelle Stufen und ein Balkendiagramm für Reichweite, Tempo, Waffen, Schilde, Miniaturisierung und Radikal
 382	Die Fenster
 383	Spaceward Ho! hat drei Fenster. Sie können die Fenster verschieben und in der Größe ändern, wie Sie wollen, sodass Sie das Spiel für Ihre Monitore und Ihren Spielstil einrichten können. Spaceward Ho! sichert Ihre Fensterkonfiguration beim Beenden automatisch und stellt sie beim nächsten Spiel wieder her, sodass Sie nicht ständig daran herumfummeln müssen.
 384	Das Hauptfenster

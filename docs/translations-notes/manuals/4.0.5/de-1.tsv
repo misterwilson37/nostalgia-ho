@@ -17,7 +17,7 @@
 24	Technischer Fortschritt
 25	{b1}Technik{/b1}
 26	{b1}Technischer Fortschritt{/b1}
-27	Neue Technologien zu erforschen ist leicht. Sie geben einfach im Spielerfenster Geld für Technik aus, und schon geht es los. Sie können Ihre Forschung auf bestimmte Bereiche lenken, indem Sie Ihr Technikbudget im Fenster für die Technikausgaben ausbalancieren, das Sie im Menü „Fenster“ finden.
+27	Neue Technologien zu erforschen ist leicht. Sie geben einfach im Spielerfenster Geld für Technik aus, und schon geht es los. Sie können Ihre Forschung auf bestimmte Bereiche lenken, indem Sie Ihr Technikbudget im Technik-Ausgaben-Fenster ausbalancieren, das Sie im Menü „Fenster“ finden.
 28	{a1}Reichweite {/a1}
 29	{a1}Tempo {/a1}
 30	{a1}Waffen und Schilde {/a1}
@@ -26,9 +26,9 @@
 33	Bündnisse
 34	{b1}Andere Spieler{/b1}
 35	{b1}Bündnisse{/b1}
-36	Sie können Ho! als Fremdenfeind spielen und jeden töten, den Sie sehen. Oder, wenn Sie sich freundlich fühlen, können Sie anderen Spielern gegenüber neutral sein (sodass Sie sie nicht ohne Grund angreifen) oder sogar ein enges Bündnis eingehen, in dem Sie Informationen mit Ihren Freunden teilen. Um ein Bündnis zu schließen, müssen natürlich beide Spieler es wollen. Ihre Meinung über die anderen Spieler zeigen Sie im Dialog {b1}Bündnisse{/b1} im Menü „Galaxie“. Dort sehen Sie auch, was sie von Ihnen halten.
+36	Sie können Ho! als Fremdenfeind spielen und jeden töten, den Sie sehen. Oder, wenn Sie sich freundlich fühlen, können Sie anderen Spielern gegenüber neutral sein (sodass Sie sie nicht ohne Grund angreifen) oder sogar ein enges Bündnis eingehen, in dem Sie Informationen mit Ihren Freunden teilen. Um ein Bündnis zu schließen, müssen natürlich beide Spieler es wollen. Ihre Meinung über die anderen Spieler zeigen Sie im Dialog {b1}Bündnisse{/b1} im Menü „Galaxis“. Dort sehen Sie auch, was sie von Ihnen halten.
 37	Es gibt jetzt zwei Stufen von Bündnissen. Wählen beide Spieler gegenseitig „Beste Freunde“, teilen sie automatisch Informationen über alle ihre Planeten und ihre Erkundungen. Computerspieler wählen nie „Beste Freunde“, das gibt es also nur im Netzwerkspiel.
-38	Neutrale Verbündete töten einander einfach nicht. Freundliche Verbündete erhalten von ihren Freunden automatisch Informationen über die Galaxie. Sie können ihnen auch Geld und Metall geben, wenn sie es am dringendsten brauchen. Das geht mit {b1}Geld/Metall geben{/b1} im Menü „Galaxie“.
+38	Neutrale Verbündete töten einander einfach nicht. Freundliche Verbündete erhalten von ihren Freunden automatisch Informationen über die Galaxie. Sie können ihnen auch Geld und Metall geben, wenn sie es am dringendsten brauchen. Das geht mit {b1}Geld/Metall geben{/b1} im Menü „Galaxis“.
 39	Ein Bündnis lösen Sie, indem Sie den betreffenden Außerirdischen im Dialog {b1}Bündnisse{/b1} aus der Spalte „Mag ich“ in die Spalte „Mag ich nicht“ verschieben. Sie kämpfen dann überall auf Leben und Tod, wo Sie bisher nebeneinander bestanden haben. Nebenbei erwerben Sie damit auch seinen dauerhaften Hass und sein Misstrauen.
 40	Ein unerforschter Planet
 41	{b1}Ein unerforschter Planet{/b1}
@@ -63,7 +63,7 @@
 75	Miniaturisierung wird im Lauf des Spiels wichtiger. Zu Spielbeginn gibt es reichlich Metall in der Galaxie, und es ist leicht zu bekommen. Spät im Spiel kann es die Größe Ihrer Flotte begrenzen, und eine hohe Miniaturisierung leistet Ihnen gute Dienste.
 78	Spieler vergleichen
 79	{b1}Spieler vergleichen{/b1}
-80	Wenn Sie je Lust bekommen, zu sehen, wie Sie im Vergleich zu den anderen Spielern im Spiel abschneiden, wählen Sie im Menü „Galaxie“ den Eintrag {b1}Spielervergleich{/b1}. Dort sehen Sie, wie einige Ihrer Werte (etwa Waffentechnik oder Einkommen) im Vergleich zu denen der anderen aussehen.
+80	Wenn Sie je Lust bekommen, zu sehen, wie Sie im Vergleich zu den anderen Spielern im Spiel abschneiden, wählen Sie im Menü „Galaxis“ den Eintrag {b1}Spielervergleich{/b1}. Dort sehen Sie, wie einige Ihrer Werte (etwa Waffentechnik oder Einkommen) im Vergleich zu denen der anderen aussehen.
 81	„Schiffsstärke“ besagt, wie groß und zäh Ihre Flotten sind. Es ist die Summe aller Technikstufen aller Ihrer Schiffe. Sie gibt einen Hinweis darauf, wie mächtig Ihre Flotten sind.
 82	Die Zahl der Spieler im Spiel enthält keine ausgeschiedenen Spieler.
 83	Klicken Sie auf die Taste {b1}Fertigkeiten anzeigen…{/b1}, um zu sehen, welche Spielstärke jeder Spieler hat: Neuling, Anfänger, Normal, Experte oder Fortgeschritten. Bei Computerspielern steht eine unter den Fertigkeiten der verschiedenen Spieler zufällig gewählte, damit sich schwerer erkennen lässt, wer ein Computerspieler ist. Die tatsächliche Computerintelligenz steht unten in diesem Fenster.

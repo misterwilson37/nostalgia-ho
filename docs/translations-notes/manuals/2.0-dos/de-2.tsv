@@ -15,7 +15,7 @@
 106	Schicken Sie eine Flotte zu einem Planeten, den ein Feind kolonisiert hat, und zerstört Ihre Flotte die feindlichen Schiffe und Satelliten, nimmt sie sich den Planeten selbst vor und tötet die Bevölkerung in Scharen. Der Planet leistet vielleicht heftigen Widerstand, aber der reicht wahrscheinlich nur gegen Erkundungstruppen. Gegen eine Invasionsflotte stehen die Chancen gut, dass die Bevölkerung des Planeten völlig ausgelöscht wird. Der Feind besitzt den Planeten dann nicht mehr. Sie können ihn kolonisieren oder sonst damit tun, was Sie wollen. Natürlich ist der Feind womöglich verärgert und versucht, ihn zurückzuerobern, also ist Vorsicht ratsam.
 107	Verschiedene Planetenbilder
 108	Verschiedene Arten von Planeten sehen jeweils anders aus. Dieser Abschnitt ist so etwas wie ein Glossar der Planetenbilder.
-110	Dies ist ein Planet, auf dem Sie eine Kolonie gegründet und lange genug gehalten haben, damit die Bevölkerung so weit wächst, dass sie sich selbst tragen kann. Er kann sogar Geld für Ihre interstellaren Unternehmungen liefern. In Farbe ist er dick, grün und blau. Ihr Heimatplanet ist so einer.
+110	Dies ist ein Planet, auf dem Sie eine Kolonie gegründet und lange genug gehalten haben, damit die Bevölkerung so weit wächst, dass sie sich selbst tragen kann. Er kann sogar Geld für Ihre interstellaren Unternehmungen liefern. In Farbe ist er üppig, grün und blau. Ihr Heimatplanet ist so einer.
 111	Das Quell-PDF enthält unter dieser Überschrift kein Bild.
 112	Ein kolonisierter, potenziell rentabler Planet
 113	Ein Planet dieser Kategorie macht im Moment Verlust (das heißt, Sie müssen Geld hineinstecken, um ihn am Leben zu erhalten), kann mit genug Zeit und Mühe aber eines Tages rentabel werden. In Farbe ist er leuchtend blau. Damit er rentabel wird, müssen Sie ihn terraformen, bis er nahe an 72° liegt, und der Bevölkerung Zeit zum Wachsen geben.
@@ -27,7 +27,7 @@
 122	Ein erforschter, bewohnbarer Planet
 123	Dies ist ein Planet, den Sie kürzlich erforscht haben, auf dem Sie aber keine Kolonie gegründet haben. Jeder Planet mit einem Punkt daneben hat mindestens eine Flotte dort. Es ist keine schlechte Idee, an erforschten Planeten Flotten zu lassen, nur um sie im Auge zu behalten.
 124	Eine Raubbau-Kolonie
-125	Dies ist ein Planet, den Sie kolonisiert haben, der aber keine gute genug Schwerkraft hat, um je rentabel zu werden. Diese Kolonien müssen Sie nicht terraformen.
+125	Dies ist ein Planet, den Sie kolonisiert haben, der aber keine ausreichend gute Schwerkraft hat, um je rentabel zu werden. Diese Kolonien müssen Sie nicht terraformen.
 126	Ein feindlicher Planet
 127	Jeder Planet, an dem Sie einen Kampf verlieren, wird zum feindlichen Planeten. Manchmal sind dort weder feindliche Schiffe noch Menschen, etwa wenn ein Feind hereinfliegt, Sie tötet und wieder abzieht. Manchmal ist dort eine gewaltige Armada.
 128	Beachten Sie, dass ein Planet so lange als „feindlich“ angezeigt wird, bis Sie eine weitere Flotte dorthin schicken und einen Kampf gewinnen; es kann sogar sein, dass Sie eine Flotte zu einem feindlichen Planeten schicken und dort niemanden antreffen. Alle Informationen über Planeten beruhen darauf, wann Sie zuletzt dort waren. Ist es lange her, dass Sie an einem bestimmten Planeten waren, kann die Information über ihn ungenau sein.
@@ -49,7 +49,7 @@
 144	Ein Planet, mit einem roten X durchgestrichen
 145	Ein Planet mit einem Ring um sich
 146	Ausgaben anpassen
-147	Den Befehl „Ausgaben anpassen“ finden Sie im Menü „Galaxie“. Er macht ein paar Dinge.
+147	Den Befehl „Ausgaben anpassen“ finden Sie im Menü „Galaxis“. Er macht ein paar Dinge.
 148	Geben Sie für einen Planeten zu wenig aus (nicht bis zur schwarzen Linie), wird gerade so viel Geld hinzugefügt, dass die schwarze Linie erreicht wird. Das Geld wird von Ihren Ersparnissen abgezogen; haben Sie keine Ersparnisse, geschieht nichts. Geben Sie für einen Planeten null Prozent aus, nimmt das Spiel an, dass Sie ihn aufgeben wollen, und passt die Ausgabenbalken nicht an.
 149	Geben Sie für einen Planeten zu viel aus (mehr Geld, als für Terraformen, Abbau und den Bau der gerade eingereihten Schiffe nötig ist), wird der Balken des Planeten gerade so weit gesenkt, dass er bezahlt, was getan werden muss. Überschüssiges Geld geht in die Ersparnisse.
 150	Für jeden angepassten Balken erscheint unten links in der Sternkarte eine Meldung. Werden dort noch normale Zugmeldungen angezeigt, ist die Option „Ausgaben anpassen“ grau, bis Sie alle durchgeklickt haben.
@@ -87,7 +87,7 @@
 194	{a1}Die Computerspieler{/a1} {small2}(S. 9){/small2}
 195	{a1}Die Fenster{/a1} {small2}(S. 9){/small2}
 196	{a1}Budgetinformationen{/a1} {small2}(S. 13){/small2}
-197	{a1}Das Fenster für die Technikausgaben{/a1} {small2}(S. 17){/small2}
+197	{a1}Das Technik-Ausgaben-Fenster{/a1} {small2}(S. 17){/small2}
 198	{a1}Die Wirtschaft{/a1} {small2}(S. 17){/small2}
 199	{a1}Schiffe{/a1} {small2}(S. 20){/small2}
 200	{a1}Technischer Fortschritt{/a1} {small2}(S. 26){/small2}

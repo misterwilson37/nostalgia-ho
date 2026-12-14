@@ -412,3 +412,14 @@ and in the new manuals alone (`capado`, `crudo`, `oscuro`, `vehículo` and the l
 which was wrong: the brief now says `Caza`, and the four 1.0 rows that had `naves de combate` (4, 72, 73, 74) were changed to `cazas`; (2) `casillas` (the printed DOS manual's word) stays over `espacios`; (3) `En la vida real` (`2.0-mac #24`, in seven manuals): kept, the English
 is the same idiom; (4) `Explotar planetas a cielo abierto` became `Explotar planetas hasta agotar su metal` rather than `Exprimir planetas`, to match the 2.0 manual's `agotado por la minería`; (5) `(pág. 26)` was changed to `(p. 26)` in the 1.0 table only (the printed DOS manual's own table uses `pág.` throughout);
 (6) `2.0-mac #197` (Range 6) was already fixed from the Turkish review. Rebuilt: Spanish `1.0`, `2.0-dos`, `2.0-dos-printed`, `2.0-mac`, `2.0-windows`, `3.0.1`, `4.0.5`, `5.0.5`; link checks clean.
+
+### Gemini's review of the German, 14 Dec 2026 (Mac 1.0, Mac 2.0, Windows 2.0)
+
+About 30 rows flagged; each claim checked against the tables and `js/ui-text.js`. **28 accepted, 1 declined, 1 changed.** The two it found that mattered most were in *earlier* manuals too, and are fixed in all eight German manuals:
+**`„Galaxie“` as a menu name** (29 places: the game's German menu is `Galaxis`, `js/ui-text.js`; the thing itself stays `Galaxie`) and **`Fenster für die Technikausgaben`** (29 places) → the game's `Technik-Ausgaben-Fenster`.
+Also in every manual with the sentence: `die Außerirdischen mit einem Gegenschlag zuvorkommen` → `den Außerirdischen mit einem Präventivschlag zuvorkommen` (the dative; 5 manuals), `unter den guten bequem zu erkennen` → `von den guten zu unterscheiden` (4),
+`die Zahl der Planeten … zu groß wird` → `die Liste … zu lang wird` (4), `dick, grün und blau` → `üppig` (2), `keine gute genug Schwerkraft` → `keine ausreichend gute Schwerkraft` (2).
+In the new manuals alone: Speed is `Tempo`, the game's German word (my 1.0 rows had `Geschwindigkeit`; `Spielgeschwindigkeit` and the speed of a computer stay), `Jeder außer Ihnen`, `72° sind`, `Mac Classics`, `Zug immer fertig`, `Planeten ohne Budget` (for "unbudgeted"),
+`auszugeben`, `Ho!-Down`, `spartanisch geraten` (underdone), `Das nehmen wir ihnen nicht ab`, `pleitegehen` ("lose our booties"), and four Windows-help sentences (`sich anmelden`, `Ich mag …`, the event-message line, `in Gruppen auf`).
+`2.0-mac #197` (Range 6) was already fixed from the Turkish review. **Declined:** `2.0-mac #316` (the Feynman title with "auf Deutsch:"): it names the official German title and is the same in `3.0.1` and `5.0.5`.
+Rebuilt: German `1.0`, `2.0-dos`, `2.0-dos-printed`, `2.0-mac`, `2.0-windows`, `3.0.1`, `4.0.5`, `5.0.5`; link checks clean.

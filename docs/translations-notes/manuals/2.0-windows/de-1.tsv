@@ -33,7 +33,7 @@
 33	{i1}Schließen…{span2} {/span2}{span3} {/span3}{/i1}Schließt das laufende Spiel.
 34	{i1}Zug Ende{/i1}{span2} {/span2}{span3} {/span3}Beendet den Zug und speichert den aktuellen Spieler auf der Platte.
 35	{i1}Zug Ende & Spielerwechsel… {/i1}
-36	{span1} {/span1}Beendet den Zug und lässt einen anderen Spieler im selben Spiel anmelden.
+36	{span1} {/span1}Beendet den Zug und ermöglicht es einem anderen Spieler, sich im selben Spiel anzumelden.
 37	{i1}Seite einrichten…{span2} {/span2}{/i1}Öffnet den Dialog zur Druckereinrichtung.
 38	{i1}Karte drucken…{span2} {/span2}{/i1}Druckt die aktuelle Galaxiekarte auf Ihrem Standarddrucker.
 39	{i1}Beenden{span2} {/span2}{/i1}Beendet {i3}Spaceward Ho!{/i3}
@@ -46,7 +46,7 @@
 46	{b1}Befehle im Menü „Galaxis“{/b1}
 47	{i1}Spielervergleich…{span2} {/span2}{/i1}Zeigt Ihre Bewertungen in verschiedenen Bereichen im Vergleich zu allen übrigen Spielern im Spiel.
 48	{i1}Erforschte Sterne auflisten… {/i1}Zeigt eine Liste aller Sterne, die Sie besucht haben, mit einer Zusammenfassung der Daten zu jedem Stern.
-49	{i1}Nachricht senden…{span2} {/span2}{/i1}Damit können Sie einem anderen Spieler eine Nachricht senden. Die Nachrichten haben die Form „Ich mag“ oder „Ich mag nicht“ einen anderen Spieler oder einen Planeten. Oder Sie senden die Nachricht „Ich besitze…“ und nennen einen der Planeten, die Sie gerade kolonisiert haben. So erfährt ein anderer Spieler, wo Sie sich aufhalten.
+49	{i1}Nachricht senden…{span2} {/span2}{/i1}Damit können Sie einem anderen Spieler eine Nachricht senden. Die Nachrichten haben die Form „Ich mag …“ oder „Ich mag … nicht“ in Bezug auf einen anderen Spieler oder einen Planeten. Oder Sie senden die Nachricht „Ich besitze…“ und nennen einen der Planeten, die Sie gerade kolonisiert haben. So erfährt ein anderer Spieler, wo Sie sich aufhalten.
 50	{i1}Vergrößern{span2} {/span2}{/i1}Zoomt heran, damit Sie die Sternkarte näher betrachten können.
 51	{i1}Verkleinern{span2} {/span2}{/i1}Zoomt heraus, damit Sie mehr von der Karte auf einmal sehen. Wenn Sie ganz herausgezoomt haben, erscheinen die Sterne als einfache Scheiben ohne Namen.
 52	{i1}Ausgaben anpassen{span2} {/span2}{/i1}Wenn Sie Probleme mit den Ausgaben haben, etwa weil Sie zu wenig oder zu viel Geld zugeteilt haben, bringt diese Option die Dinge für den aktuellen Zug wieder in Ordnung.
@@ -82,7 +82,7 @@
 82	{i1}Abfragezeit…{/i1}{span2} {/span2}Längere Abfragezeiten melden Zugaktualisierungen seltener, geben dem Computer aber unter Umständen mehr Zeit für anderes.
 83	{i1}Kampfgeschwindigkeit…{span2} {/span2}{/i1}Damit legen Sie die Geschwindigkeit der Animation in angesehenen Kämpfen fest. Ist „{i3}Kämpfe vollständig animiert{/i3}“ nicht angekreuzt, sind die Kämpfe weniger animiert (keine Explosionen; der ganze Stapel schießt auf einmal).
 84	{i1}Ereignismeldungen zeigen{/i1}
-85	{span1} {/span1}Ist diese Option ausgeschaltet, erhalten Sie keine Meldungen über Ereignisse in jedem Zug.
+85	{span1} {/span1}Ist diese Option ausgeschaltet, erhalten Sie in den einzelnen Zügen keine Ereignismeldungen.
 86	{i1}Gemeldete Kämpfe zeigen{/i1}
 87	{span1} {/span1}Ist diese Option ausgeschaltet, erhalten Sie keine automatische Kampfansicht der Kämpfe, an denen Sie im Zug beteiligt waren.
 89	{span1} {/span1}Ist diese Option ausgeschaltet, erhalten Sie keine Mitteilung über zu hohe Ausgaben in irgendeinem Bereich.
@@ -131,9 +131,9 @@
 132	{b1}Befehle im Menü „Schiffe“ {/b1}
 133	{i1}Schiffstypen…{span2} {/span2}{/i1}Zeigt eine Liste der derzeit verfügbaren Schiffstypen. Mit dem Schieberegler blättern Sie durch die Liste. Ein Schiff wählen Sie, indem Sie auf sein Bild klicken. Die Informationen zum ausgewählten Schiff mit seinen Kosten und Fähigkeiten stehen unter dem größeren Bild des Schiffs. Wenn Sie alle Schiffe eines bestimmten Typs verschrotten und diesen Typ für künftige Züge einstellen möchten, kreuzen Sie das Kästchen „Diesen Typ verschrotten“ an. Dieser Schiffstyp wird dann verschrottet, wenn Sie Ihren Zug beenden.
 134	{i1}Neuen Schiffstyp erstellen…{span2} {/span2}{/i1}
-135	{span1} {/span1}Damit entwerfen Sie neue Schiffe, die Ihrem neuen Technikstand entsprechen. Der Dialog „Neuen Schiffstyp erstellen“ enthält Schieberegler, mit denen Sie Reichweite, Geschwindigkeit, Waffen, Schilde und Miniaturisierung bis zu Ihrem aktuellen Technikstand einstellen. Mit dem Aufklappmenü unter dem Schiffsbild wählen Sie den Schiffstyp, den Sie entwerfen möchten. Die Kosten für den Bau dieses Schiffs – Entwicklung und Produktion – stehen unter dem Bild. Sie können einen Namen für Ihren neuen Schiffstyp eintippen oder den Computer einen passenden Namen wählen lassen.
+135	{span1} {/span1}Damit entwerfen Sie neue Schiffe, die Ihrem neuen Technikstand entsprechen. Der Dialog „Neuen Schiffstyp erstellen“ enthält Schieberegler, mit denen Sie Reichweite, Tempo, Waffen, Schilde und Miniaturisierung bis zu Ihrem aktuellen Technikstand einstellen. Mit dem Aufklappmenü unter dem Schiffsbild wählen Sie den Schiffstyp, den Sie entwerfen möchten. Die Kosten für den Bau dieses Schiffs – Entwicklung und Produktion – stehen unter dem Bild. Sie können einen Namen für Ihren neuen Schiffstyp eintippen oder den Computer einen passenden Namen wählen lassen.
 136	{i1}Alle Flotten auflisten…{span2} {/span2}{/i1}Zeigt eine Liste aller Flotten, die Sie gerade befehligen, und sagt Ihnen, wo sie sind oder wohin sie fliegen.
-137	{i1}Schiffe organisieren…{span2} {/span2}{/i1}Damit teilen Sie bestehende Flotten des gewählten Typs in kleinere Gruppen oder fassen bestehende Flotten des gewählten Typs zu größeren Gruppen zusammen.
+137	{i1}Schiffe organisieren…{span2} {/span2}{/i1}Damit teilen Sie bestehende Flotten des gewählten Typs in kleinere Gruppen auf oder fassen bestehende Flotten des gewählten Typs zu größeren Gruppen zusammen.
 138	{i1}Schiffsbau auf Stern… {/i1}Wählen Sie dies, um Schiffe am ausgewählten Stern zu bauen. Wählen Sie den zu bauenden Schiffstyp aus der Liste rechts. Jeder Klick auf das Schiffsbild in der Liste fügt der Zahl in der Warteschlange ein weiteres Schiff hinzu. Ein Klick auf das Schiffsbild im Warteschlangenbereich entfernt ein Schiff aus der Warteschlange. Bis zu drei Schiffstypen können gleichzeitig in der Warteschlange stehen.
 139	{i1}Aktuelle Flotte verschrotten… {/i1}Damit wird die ausgewählte Flotte am Ende Ihres Zuges verschrottet, und ein Teil ihres Metalls fließt in Ihre Ressourcen zurück.
 140	{i1}Kampf am Stern ansehen… {/i1}Spielt den letzten Kampf ab, der an diesem Stern stattgefunden hat. Liegt der letzte Kampf dort mehr als 500 Jahre zurück, sind die Kampfinformationen nicht mehr verfügbar.
