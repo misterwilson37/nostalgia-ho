@@ -400,3 +400,15 @@ the sentence is in four manuals); (3) the `madenin` of the older DOS and 4.0.5 m
 **A bug of mine it led to:** `2.0-mac #197` (the Range 6 glossary line) was copied from the DOS manual's table, whose English says "go out 5"; the Mac 2.0 English says "go out 6". Near-identical reuse had let one digit through in all four languages;
 fixed in all four (`-0f` tables). A script then compared the digits of every English run with its translation in all three manuals and four languages: no other mismatch. Rebuilt: `1.0`, `2.0-dos`, `2.0-dos-printed`, `2.0-mac`, `2.0-windows`, `3.0.1`, `4.0.5`, `5.0.5` in Turkish and `2.0-mac` in French, German and Spanish.
 The older Turkish tables still have straight apostrophes in 15 rows that `helper-checkpart.py` flags (`2.0-dos-printed`, `2.0-dos`); not touched.
+
+### Gemini's review of the Spanish, 14 Dec 2026 (Mac 1.0, Mac 2.0, Windows 2.0)
+
+About 40 rows flagged; each claim checked against the tables. **34 accepted, 6 declined or changed.** Fixes made in every manual carrying the same sentence
+(`doble la esquina de la rentabilidad` → `empiece a ser rentable`, 6 manuals; `los días de lluvia` → `las vacas flacas`; `matado` → `acabado con` (colonies); `mejor resolución` → `mayor precisión`; `convertirá a` → `en`;
+`túrnense` / `pueden pasarse` (a shift from tú to ustedes) → `juega por turnos con los demás` / `el disquete puede ir pasando de mano en mano`; `el fútbol de verdad` → `el fútbol americano de verdad`; the `Jugar la partida` heading → `Cómo jugar`, 4 manuals),
+and in the new manuals alone (`capado`, `crudo`, `oscuro`, `vehículo` and the like). `«»` in the three new manuals' tables became `“”` (the house style; **the printed DOS manual's Spanish still has `«»`**, 14 Dec, not touched).
+`1.0 #312` had the two zoom shortcuts the wrong way round (the English says "Command-minus and Command-plus, respectively"): fixed (the French, German and Turkish were right).
+**Declined or changed:** (1) `Cazas` stays the Spanish term for Fighters, in every earlier manual; Gemini asked for `naves de combate` because *the review brief* (`TERMS` in `helper-reviewpage-mac-win.py` 1.1.0) said so,
+which was wrong: the brief now says `Caza`, and the four 1.0 rows that had `naves de combate` (4, 72, 73, 74) were changed to `cazas`; (2) `casillas` (the printed DOS manual's word) stays over `espacios`; (3) `En la vida real` (`2.0-mac #24`, in seven manuals): kept, the English
+is the same idiom; (4) `Explotar planetas a cielo abierto` became `Explotar planetas hasta agotar su metal` rather than `Exprimir planetas`, to match the 2.0 manual's `agotado por la minería`; (5) `(pág. 26)` was changed to `(p. 26)` in the 1.0 table only (the printed DOS manual's own table uses `pág.` throughout);
+(6) `2.0-mac #197` (Range 6) was already fixed from the Turkish review. Rebuilt: Spanish `1.0`, `2.0-dos`, `2.0-dos-printed`, `2.0-mac`, `2.0-windows`, `3.0.1`, `4.0.5`, `5.0.5`; link checks clean.

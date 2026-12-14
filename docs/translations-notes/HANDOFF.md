@@ -12,7 +12,7 @@ Windows 2.0 help (166) in French, German, Spanish and Turkish: `docs/translation
 the earlier manuals' lines (`-0c/-0d/-0e/-0f` tables; `-1` is the hand-written one). Wired into `js/help.js` (`10`, `12`, `mac20`). **Not read by anyone
 but Claude.** For Gemini: `python3 tools/manuals/translate/helper-reviewpage-mac-win.py <out-dir>` (one Markdown file per language, 1.1.0; rows marked new / reused). Then fix
 in the tables, rebuild with `manualtr.py build`, re-run `build-manuals.py --check` and `manual-links.js`. The Mac 2.0 English is machine-read (OCR)
-text from Jake's scan (private repo `originals/mac-2.0-manual/`), so oddities in it are in all four translations. **Turkish: Gemini-reviewed and fixed the same day** (README, "Gemini's review of the Turkish, 14 Dec"). Decision 3 below is half done: the manuals are; the games'
+text from Jake's scan (private repo `originals/mac-2.0-manual/`), so oddities in it are in all four translations. **Turkish and Spanish: Gemini-reviewed and fixed the same day** (README, "Gemini's review of the Turkish" and "... of the Spanish, 14 Dec"). Decision 3 below is half done: the manuals are; the games'
 languages (2.0 has no Turkish, the AI homages) are not.
 manuals: 5.0.5 table, reuse for the rest, helper fix); Capitán Churro (the Spanish notes and all four Spanish manuals);
 Kaptan Kadayıf (the Turkish notes, the Turkish 5.0.5 manual, the song rule); **Paşa Pişmaniye** (the Turkish 4.0.5, 3.0.1 and DOS 2.0

@@ -8,7 +8,7 @@ W = 'docs/translations-notes/manuals/'
 LANG = {'fr': ('French', 'français', 'vous'), 'de': ('German', 'Deutsch', 'Sie'), 'es': ('Spanish', 'español', 'tú'), 'tr': ('Turkish', 'Türkçe', 'sen')}
 TERMS = {'fr': 'Transport (Colony Ship), Éclaireur (Scout), Croiseur (Fighter), fenêtre du budget / des rapports / des dépenses de technologie, carte des étoiles, menus « Vaisseaux », « Galaxie », « Options », « Fenêtres »',
          'de': 'Kolonieschiff, Späher, Kampfschiff (Fighter), Budgetfenster, Berichtsfenster, Technik-Ausgaben-Fenster, Sternkarte, Menüs „Schiffe“, „Galaxis“, „Optionen“, „Fenster“',
-         'es': 'Nave colonia, Explorador (Scout), nave de combate (Fighter), ventana del presupuesto / de informes / de gasto en tecnología, mapa estelar, menús “Naves”, “Galaxia”, “Opciones”, “Ventana”',
+         'es': 'Nave colonia, Explorador (Scout), Caza (Fighter), ventana del presupuesto / de informes / de gasto en tecnología, mapa estelar, menús “Naves”, “Galaxia”, “Opciones”, “Ventana”',
          'tr': 'Koloni Gemisi, İzci, Savaşcı (Fighter), Bütçe / Rapor / Teknoloji Harcamaları Penceresi, Yıldız Haritası, menüler “Gemiler”, “Galaksi”, “Seçenekler”, “Pencere”'}
 MAN = [('1.0', 'Spaceward Ho! 1.0 manual (Mac, 1990)'), ('2.0-mac', 'Spaceward Ho! 2.0 manual (Mac, 1991–92)'), ('2.0-windows', 'Spaceward Ho! 2.0 help (Windows 3.1, 1993)')]
 MK = re.compile(r'\{/?[a-z:_-]+\d+/?\}')
