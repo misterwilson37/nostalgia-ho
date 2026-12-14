@@ -4,6 +4,16 @@
 
 **Claudlings so far:** Professor Pamplemousse (French notes and manuals, German notes); Admiral Apfelstrudel (the German
 
+## 14 Dec 2026: the AI homages' game text in fr, de, es, tr
+
+Jake: "May as well translate the AI ones." `js/lang-ai.js` (new; loaded by `index.html` after `lang-remake.js`) holds the Claude and Gemini rulesets'
+own sentences (rows `[English, fr, de, es, tr]`, `⟨a|b⟩` choices, `%s`/`%d` fills), their chat replies, and the engine's battle lines; `js/languages.js`
+("the AI versions") layers them over 5.0.5's tables. `rs.languages` for `claude` and `gemini` is now en, fr, tr, de, es. The iOS-derived battle and
+tech-level rows 5.0.5 would have lent are dropped (`AI_DROP`) because they read garbled. `node tools/lang-test.js` is clean for both in all four.
+**Written by Claude, read by no one** (Gemini review is the next step). Known: the AI's chat replies match English words, so a typed
+French/German/Spanish/Turkish message gets the generic reply; `js/rules-gemini.js` ~158 prints the whole `techNames[k]` array in "Your … technology has
+reached level N" (in English too); 5.0.5's inherited quirks ("flotte de un Eclaireur") show in these games too.
+
 ## 14 Dec 2026: the last three manuals, in all four languages (Pâtisserie Pamplemousse)
 
 Jake: "not every manual is in every language... do the first pass and package it for Gemini." **Done**: Mac 1.0 (313 runs), Mac 2.0 (465) and the
@@ -125,7 +135,7 @@ Translation work is complete for the notes and manuals: four languages, four man
    notes entry says so. Not a second copy of the pages (Rule 9). The 31 Word-export `<link>` tags (`*_files/filelist.xml`,
    `editdata.mso`) are invisible and stay. The remake's English copy is otherwise faithful: 12 pages differ from the originals only by an
    added `<meta charset="utf-8">`, visible text identical in all.
-3. **Not every version has every language** (DOS and Mac 2.0 had no official Turkish, so they carry the remake's; since 14 Dec 2026 only Mac 1.0 and the AI homages are English only). Jake wants to tackle that next, once the
+3. **Not every version has every language** (DOS and Mac 2.0 had no official Turkish, so they carry the remake's; since 14 Dec 2026 only Mac 1.0 is English only; the AI homages got fr/de/es/tr the same day). Jake wants to tackle that next, once the
    translations are done: a job for another Claudling, to be planned with him then.
 
 

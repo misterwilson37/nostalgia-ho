@@ -1936,4 +1936,29 @@ if (R12) {
   R12.languages = withTr(R12.languages);
   R12.lang = Object.assign({}, R12.lang, { tr: lazyTr20(R12, R12.lang.en, { dots: '…' }) });
 }
+// ---------- the AI versions: Claude's and Gemini's rules, in French, German, Spanish and Turkish ----------
+// Their reports, tips, jokes and chat are their own English (js/lang-ai.js has them in the four languages). Everything
+// else is 5.0.5's translation, which they are built on the manual of: its words (classes, techs), its reports for the
+// engine's ordinary messages (a fleet has arrived, a colony was founded, a battle was won), its fleet wording and its
+// numbers. Names (stars, players, ships) are never translated; the names lists stay the version's own.
+const AI_TXT = typeof module !== 'undefined' ? require('./lang-ai.js') : root.HOLANG_AI;
+// The engine's own battle reports and the techs' level-up lines of 5.0.5's list are iOS's, whose blanks do not fit what these
+// rules write ("they" taken for a name, "Your Shield Technology" for Claude's "Shields"): js/lang-ai.js has its own, and the
+// inherited lines of those kinds are left out so that one game reads one way.
+const AI_DROP = /^You %s(won|lost) a battle at|survived an attack from|destroyed your colony at|^Your \w+ Technology has reached level %d\.$/;
+function aiLang(code, id) {
+  const base = O505.lang[code], bs = base.say, mine = AI_TXT[id][code];
+  const reports = mine.reports.concat(bs.reports.filter(r => !AI_DROP.test(r[0])));
+  const and = AI_TXT.and[code];
+  // (a list of names, "Ann and Peter", reads with the language's own "and"; only a short list of plain names)
+  const andArg = ['%s and %s', (m) => { const s = m[0] + ' and ' + m[1]; return s.length <= 60 && !/[,(]/.test(s) ? s.split(' and ').join(' ' + and + ' ') : s; }];
+  const args = mine.args.concat(bs.args || [], [andArg]);
+  return { remake: true, say: Object.assign({}, bs, { reports, args, words: Object.assign({}, bs.words, AI_TXT.words[code]) }) };
+}
+if (O505 && AI_TXT) for (const id of ['claude', 'gemini']) {
+  const rs = E.RULESETS[id];
+  if (!rs) continue;
+  rs.languages = ['en', 'fr', 'tr', 'de', 'es'];
+  rs.lang = Object.assign({}, rs.lang, Object.fromEntries(['fr', 'tr', 'de', 'es'].map(l => [l, lazyLang(() => aiLang(l, id), ['remake', 'say'])])));
+}
 })(this);

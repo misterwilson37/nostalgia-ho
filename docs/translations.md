@@ -631,7 +631,7 @@ Center), and the hover help (`js/help.js`, the manuals' words trimmed for a tool
   read: a game's language isn't a choice of the interface's;
 - **on the title screen**, the player's choice, else English;
 - **in New Game**, the Language menu starts from the player's choice; a version that
-  hasn't got it (Mac 1.0 and the AI homages are English only) starts in English
+  hasn't got it (Mac 1.0 is English only) starts in English
   and says so under the menu in the player's language ("Türkçe bu sürümün dilleri
   arasında yok: oyun İngilizce olacak."). The window shows the language its menu has
   chosen;

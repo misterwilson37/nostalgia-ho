@@ -432,3 +432,9 @@ Also in the older manuals: `fanatique des plantes` → `végétarien fanatique` 
 In the new manuals alone: the thin-manual sentence (2.0-mac #28), `Aussi bridé`, `Si nous buvons le bouillon` ("lose our marbles"), and Windows-help #49, #52, #130, #138, #160.
 **Declined:** `cases` → `unités` (`cases` is the term in every manual and the games), and `Dans la vraie vie` → `En réalité` (same idiom as the English; kept, as in the Spanish). Range 6 (`2.0-mac #197`) was already fixed from the Turkish review.
 Rebuilt: French `1.0`, `2.0-dos`, `2.0-dos-printed`, `2.0-mac`, `2.0-windows`, `3.0.1`, `4.0.5`, `5.0.5`; link checks clean.
+
+## The AI homages (14 Dec 2026)
+
+The Claude and Gemini rulesets now speak French, German, Spanish and Turkish: their own sentences, chat replies and battle lines are in `js/lang-ai.js`
+(English, fr, de, es, tr per row); names stay as they are. House style as elsewhere (fr vous, de Sie, es tú, tr sen). Checked by `node tools/lang-test.js claude gemini`
+(0 untranslated in all four languages). Written by Claude; not yet read by Gemini or a native speaker. See `HANDOFF.md`.
