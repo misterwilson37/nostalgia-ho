@@ -14,7 +14,10 @@ function anchorsOf(f) {
     while ((m = re.exec(s))) set.add(m[1] ?? m[2] ?? m[3]); anchors[f] = set; }
   return anchors[f];
 }
-const per = {}, bad = [];
+// links broken in the original as shipped, kept so (unpatched is the original): 5.0.5's help book points three "See Preferences"
+// links at ho5docs.html, never in the book; its links.js repairs them only behind the patch (docs/fixes.md, 5.0.5 'manualLinks')
+const SHIPPED = (dir, u) => /^5\.0\.5(-[a-z]{2})?$/.test(dir) && /^ho5docs\.html#16799$/.test(u);
+const per = {}, bad = []; let shipped = 0;
 for (const f of files) {
   const dir = path.relative(root, path.dirname(f)).split(path.sep)[0] || '.';
   per[dir] = per[dir] || 0;
@@ -28,10 +31,11 @@ for (const f of files) {
     let why = null;
     if (!fs.existsSync(target) || fs.statSync(target).isDirectory()) why = 'missing file';
     else if (frag && /\.html$/.test(target) && !anchorsOf(target).has(decodeURIComponent(frag))) why = 'missing anchor';
+    if (why && SHIPPED(dir, u)) { shipped++; continue; }
     if (why) { per[dir]++; bad.push(`${path.relative(root, f)}: ${m[1]}="${u}" (${why})`); }
   }
 }
 for (const d of Object.keys(per).sort()) if (list || per[d]) console.log(`${d}: ${per[d]} broken`);
 if (list || bad.length) bad.forEach(b => console.log('  ' + b));
-console.log(`${files.length} pages checked, ${bad.length} broken`);
+console.log(`${files.length} pages checked, ${bad.length} broken` + (shipped ? ` (and ${shipped} broken as shipped, kept: 5.0.5's ho5docs.html links)` : ''));
 process.exit(bad.length ? 1 : 0);

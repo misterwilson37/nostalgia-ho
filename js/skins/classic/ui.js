@@ -6051,7 +6051,9 @@ function manualFor(id) {
   const e = manualEntry(id), lang = UIL.lang || 'en';
   const m = e && !Array.isArray(e) ? (e[lang] || e.en) : (e || ['assets/manuals/5.0.5/index.html', 'Spaceward Ho! 5 manual']);
   // the patch's correction of the printed DOS manual's typos (rs.fixes 'manualTypos'; the pages read ?patch=1, assets/manuals/2.0-dos-printed/typos.js)
-  return !id && G && HO.fixed(G, 'manualTypos') && /2\.0-dos-printed/.test(m[0]) ? [m[0] + '?patch=1', m[1]] : m;
+  // and its repair of 5.0.5's help book's dead links (rs.fixes 'manualLinks'; assets/manuals/5.0.5/links.js)
+  const patched = G && ((HO.fixed(G, 'manualTypos') && /2\.0-dos-printed/.test(m[0])) || (HO.fixed(G, 'manualLinks') && /\/5\.0\.5(-[a-z]{2})?\//.test(m[0])));
+  return !id && patched ? [m[0] + '?patch=1', m[1]] : m;
 }
 // the manual (or help page) is English while the interface isn't
 const manualEnglish = () => { const e = manualEntry(), own = e && !Array.isArray(e) ? e : null; return UIL.lang !== 'en' && !(own && own[UIL.lang]); };

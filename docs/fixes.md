@@ -52,7 +52,7 @@ their entries are below so the list is complete, but their rulesets list no fixe
 | Mac 3.0.1 | 6 | 6 | 3 |
 | 4.0.5 | 11 fixed (+ 3 the remake already plays fixed, + 3 with nothing in the remake to fix) | 4 | 6 |
 | Mac 4.0.5 | 7 fixed (+ 3 the remake already plays fixed, + 1 with nothing in the remake to fix) | 4 | 6 |
-| 5.0.5 | 8 | 7 | 6 |
+| 5.0.5 | 9 (8 + the help book's dead links in Help) | 7 | 6 |
 | Palm | 2 (+ 5.0.5's 2) | 5 (+ 5.0.5's) | 2 (+ 5.0.5's) |
 | Android 1.2.8 | 1 (+ iOS 1.2.9's) | iOS 1.2.9's | iOS 1.2.9's |
 
@@ -657,6 +657,19 @@ running out). **Obvious, with nothing in the remake to fix**: the cheating mark
    later reader takes the 16 bits unsigned, so a fleet that had just landed its colonists, or had fewer than 10 a ship, holds
    about 65,000 and founds a colony of some 65 million people at its next star (`docs/status-505.md` item 13). *Fix:* the count
    stops at 0, as iOS 1.2.9 does (0x100023158; `colonistsLeft` in `js/rules-original.js`, `colonistsWrap` in `js/engine.js`).
+9. **`manualLinks`: the help book's dead links in Help** (added 14 Dec 2026, Jake's decision 2 in
+   `docs/translations-notes/HANDOFF.md`; a fix to Help, not to the rules). The help book in the 5.0.5 application
+   (`Spaceward Ho!.app/Contents/Resources/Spaceward Ho Help Book/`, February 2003) points two "See Preferences" links in
+   `problems.html` and an invisible one in `computer.html` (beside its working "Preferences" link) at `ho5docs.html#16799`, and
+   `index.html`'s stylesheet at `file:///Zippy/Source/TheHo/Spaceward%20Ho%20Help%20Book/ho5docs.css`, a Delta Tao machine's disk.
+   `ho5docs.html` was never in the book (its `CVS/Entries` lists all 60 files Delta Tao kept), so all were broken as shipped. The
+   remake's pages had repaired the three links outright until 14 Dec 2026; they are the book as shipped again, in all five
+   languages. *Fix:* in a game with the patch on, the Help menu opens the book with `?patch=1` (`manualFor` in
+   `js/skins/classic/ui.js`), and every page's `links.js` (`assets/manuals/5.0.5/links.js`, shared by the translations) points
+   the dead links at `preferences.html` (each keeps its old target as its title), the stylesheet at the book's own
+   `ho5docs.css` (which changes nothing to be seen on that page: the sheet's only rules for it are the links' colours, the
+   browser's own), and keeps `?patch=1` on the book's links. Not the Palm's or iOS's patch (they do not open this book as their
+   own); the Claude and Gemini rules open it but have no patch.
 
 ### Quirk or design (left as released)
 

@@ -215,8 +215,16 @@ code on 7 Dec unless it says otherwise.
   is CONFIRMED from their dialog templates (it was LIKELY).
   Of the 143 rows first written, 66 were verified, 24 unused, 5 differed (above; rows since removed or corrected), 6 are Mac 1.0 taking 1.2's behaviour as a guess, and
   42 are "gap": not settled by anything read yet, each saying what is missing.
-- **The 5.0.5 manual's dead links behind the patch** (`?patch=1`) and **every version in every language**: Jake's decisions 2 and 3
-  in `docs/translations-notes/HANDOFF.md`, not built. The Turkish suffix and typo patches (decision 1) are in
+- ~~**The 5.0.5 manual's dead links behind the patch** (`?patch=1`)~~ **done 14 Dec 2026** (Jake's decision 2 in
+  `docs/translations-notes/HANDOFF.md`): the pages are the book as shipped again (the remake had repaired the three links outright),
+  and the 5.0.5 patch's `manualLinks` repairs them and the stylesheet in Help (`assets/manuals/5.0.5/links.js`, `docs/fixes.md`).
+  `node tools/manual-links.js` counts those three links a language as broken as shipped. **Every version in every language**
+  (Jake's decision 3) is open, for another session (Jake, 14 Dec 2026; the HANDOFF's own examples too, 2.0 with no Turkish and the AI rules English only): the 1.0 manual and the Mac 2.0 manual (Mac 2.0.1 and 1.2F's
+  Help) are English only, and the iOS and Android help has no German or Spanish (the app never had them, so a translation would be a
+  modern convenience). For the Mac 2.0 manual, the older DOS text manual's four translations (`assets/manuals/2.0-dos-<code>/`) are
+  most of the work already: that text is the Mac 2.0 manual's words (92% of its six-word runs are in Jake's scan). The Windows 2.0
+  edition's own help file (HOHELP.HLP, as pages in `assets/manuals/2.0-windows/`, English only) is linked from the printed DOS
+  manual's cover since 14 Dec 2026 (it was in the repo with nothing linking it). The Turkish suffix and typo patches (decision 1) are in
   `docs/translations.md`, "Turkish suffixes".
 
 ## Old commit ids in the docs

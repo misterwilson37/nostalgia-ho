@@ -58,7 +58,7 @@ Sources (private repo `nostalgia-ho-sources`):
 | Name a Star | shot 38 | done (chunk 5c) | Compared in chunk 5c with shot 38 (docs/win20-findings.md): frame at 32, 73 (the placement rule above gives the same), the picture on black, the words wrapped as captured. Not re-run this session: reaching it needs a won game. |
 | You have been eliminated | shots 50-52 | done 27 Nov | Beside shot 50 at 168, 93: words, picture (HOCOLOR 5050 = the DOS skin's d5050, 0 pixels differ), Oh Well... with its underlined O. Shots 51-53: the same box, then the report. |
 | About Spaceward Ho! | shots 57, 58 | done 27 Nov | Beside shot 57: frame 120, 56 to 513, 396 as captured, the picture, the licence lines (Jake's organisation line blank). Its system menu (shot 58): below. |
-| Help window (WinHelp) | shots 55, 56 | kept difference | The remake's How to play is its own window. |
+| Help window (WinHelp) | shots 55, 56 | kept difference | The remake's How to play is its own window. The help file itself (HOHELP.HLP) is web pages, `assets/manuals/2.0-windows/`, linked from the printed DOS manual's cover (14 Dec 2026). |
 | List of All Explored Stars | shot 61 | done 27 Nov | Beside shot 61: frame 24, 40 to 599, 408 as captured, the fixed-pitch rows, Go To Star dimmed, OK. |
 | Send Message | shots 62-65 | done 27 Nov | Beside shots 62-65 and win20-orig-vga16-sendmsg: the client is 319 high (it was built 323), and the frames 4 and the words 3 pixels higher than first written (the first measurement took the client's top 4 too high); now the lists' frames, cells and buttons on the capture's rows; frame at 32, 69 as captured. |
 | List of All Fleets | shot 66 | done 27 Nov | Beside shot 66: frame 24, 40 to 599, 408 as captured. |

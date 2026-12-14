@@ -3015,6 +3015,8 @@ E.registerRules('original', {
       text: 'After a battle the game took 10 colonists from a fleet for each Colony Ship it lost, without looking at how many were aboard. A fleet that had just landed its colonists, or had fewer than 10 a ship, was left with a count below 0, which the game reads as about 65,000, so at the next star it founded a colony of some 65 million people. The patch stops the count at 0, as the iPhone and iPad version does.' },
     { id: 'hudOverNames', title: 'The iOS and Android look’s panels hide the star names under them',
       text: 'In the iOS and Android look the star information, the graphs and the Fleets dialog are translucent, so the names of the stars under them showed through, large. The patch cuts the names where a panel is.' },
+    { id: 'manualLinks', title: 'The help book’s dead links are repaired',
+      text: 'The help book that came with 5.0.5 points three of its links to Preferences (two in Common Problems, and an invisible one in The Computer Players, beside the link that works) at a page that was never in the book, and its contents page’s stylesheet at a file on a Delta Tao machine’s own disk: both were broken as shipped. In a game with the patch on, Help opens the book with those links leading to Preferences and the contents page using the book’s own stylesheet. It matters only for Help.' },
   ].concat(E.TRANSLATIONS_FIX, E.IOS_FILLINGS_FIX),
   ai: 'original',
   yearsPerTurn: 10,
