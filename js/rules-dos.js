@@ -1746,8 +1746,8 @@ function giveShare20(G, p, sid, pm) {
 // bar moves the others in proportion, with no floor but 0. 1.2 is the same
 // (DoHBarClick @c1002: floors 0 and ceilings 1,000 at @c1212-c121a, then
 // DetermineNewLevels @c1470 at each step, @c1324). 2.0 and 1.2 do it at every
-// step of the drag, from where the last step left the shares; the remake's
-// bars give where the drag ends, from the shares as it began (rs.dragShare).
+// step of the drag, from where the last step left the shares, and so do the
+// remake's bars (rs.dragShare, since 14 Dec 2026).
 function dragShare20(G, p, key, pm) {
   const k = key === 'savings' ? 'sav' : key === 'tech' ? 'tech' : +key;
   pm = clamp(pm, 0, 1000);

@@ -2723,7 +2723,7 @@ const evacuateToggle = {
 // or, dragged to 0, the first bar of the list (the second when it is the first)
 // takes what is left. Bars that can't move keep their shares, so the total
 // can then be over 1,000. (4.0.5 used DetermineNewLevels here.) The remake
-// works it out once, from where the drag began.
+// does the same at every move, from where the last move left the shares.
 function dragShare505(G, p, key, pm) {
   const L = slots505(G, p), k = key === 'savings' ? 'sav' : typeof key === 'number' || /^\d+$/.test(key) ? +key : key;
   const idx = L.indexOf(k); if (idx < 0) return;

@@ -104,6 +104,16 @@ private repo, `originals/mac-2.0-manual/`) is now 2.0.1's Help the same way (7 D
 - **Online:** ~~publish the latest `firestore.rules`~~ done: the rules Jake pasted from the console on 9 Dec 2026 match the repo's file (last changed `6c72e42`) line for line; hide each player's empire from the others' pages;
   notifications outside the tab (Cloud Functions); the skin on the shared Hall (needs `firestore.rules` changed); the iOS skin's Hall
   has no Edition list. Optional: sign-in from spacewardho.com. `docs/online.md`, `docs/roadmap.md` items 13-14.
+- **Dragging the bars (Jake's recording, 13 Dec 2026).** Done 14 Dec 2026: (1) while a bar was dragged the other bars did not move in the skins
+  that lay the rows out themselves (Mac 5.0.5, Windows 95, DOS, the Palm, Mac 1.2, Amiga, iOS), then jumped or stayed high when let go: the
+  redraw looked for the rows where the skin had moved them from; (2) every original shares the budget out again at each move of the mouse, from
+  where the last move left the shares (1.2 `DoHBarClick`, 2.0 `FUN_1010_155c`, 3.0.1 `DoHBarClick`, 4.0.5 `FUN_0045c6dc`, 5.0.5 `FUN_1008a7a0`,
+  the Palm `FUN_00049496`, iOS `-[HoBarLayer handleTouch]`), and the remake now does too (it replayed each move from the shares as the drag
+  began), in the panel bars and the Mac 1.0 to 4.0.5 canvas bars, the Palm's research bars too; (3) the hover help no longer comes up on a click
+  (it did at once, on the focus), while a button is held, over what was just pressed, or on a touch drag (`docs/real-play.md`, "Bar drags,
+  14 Dec 2026"). `tools/bar-drag.js` now checks every bar against the shares while held and after. **Open:** the technology bars (all but the
+  Palm's) and the planet bars (terraform, mine and ships) still use the remake's own sharing, not each version's (1.2 `DoVBarClick @c0446`,
+  5.0.5 `FUN_1008a7a0`, and the rest): to be read version by version and checked like the budget bars.
 - **Testing in Firefox:** ~~the real-play drag checks have only been run in Chromium~~ done at desktop size 10 Dec 2026 (`docs/real-play.md`,
   "Firefox"): everything it found was the tool's, now fixed (the 17 shared failures, the last four ios/android ones 12 Dec 2026). Chromium's full
   desktop matrix was 229 of 234 ok before those four, Firefox passes every configuration that had failed. Left: a full Firefox matrix after the

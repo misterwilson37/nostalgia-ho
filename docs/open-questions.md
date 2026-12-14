@@ -125,8 +125,8 @@ Where a browser can't do what the original did, or the remake had to pick.
   dragging fleets out of the list.
 - **Phone or tablet**: a screen whose short side is 600 points or more counts as a tablet
   (iOS asked the device; a browser can't).
-- **Dragging a budget bar** shares out once, from where the drag began; the originals did
-  it at every step, so a long drag can end slightly differently.
+- ~~**Dragging a budget bar** shares out once, from where the drag began~~ (14 Dec 2026: it
+  now shares out at every move of the mouse, as every original does).
 - **When every human is out**, the game ends (with no winner if nobody is left); 1.2 to
   3.0.1 played on with only computers.
 - **The computers plan before anyone's money is spent**, and fleets move after; 3.0.1 on

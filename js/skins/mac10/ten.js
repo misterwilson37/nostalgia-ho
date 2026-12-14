@@ -169,10 +169,10 @@ window.HOMAC10_BUILD = (K) => {
       if (pt.h < x0) { if (e.key === 'tech') { closed.delete('tech'); hideAll = false; saveClosed(); a.renderPanel(); } else if (e.star != null) { a.UI.sel = e.star; if (a.centerOn) a.centerOn(e.star); redraw(); } return; }
       ev.preventDefault();
       const lk = rs.barLocked ? rs.barLocked(g, p, e.key) : null; if (lk) { a.beep(); return; }
-      const start = JSON.stringify(p.budget);
+      // (each move from the shares as the last move left them, as 1.2's DoHBarClick does)
       const set = (e2) => {
         const f = Math.max(0, Math.min(1, (q.at(e2).h - x0) / L)), pm = Math.round(f * 1000);
-        if (rs.dragShare) { const b = p.budget, o = JSON.parse(start); b.tech = o.tech; b.savings = o.savings; b.col = o.col; const r = rs.dragShare(g, p, e.key, pm); if (r) { if (r.tech != null) b.tech = r.tech / 1000; if (r.savings != null) b.savings = r.savings / 1000; for (const k in r.col || {}) b.col[k] = r.col[k] / 1000; } }
+        if (rs.dragShare) { const b = p.budget; const r = rs.dragShare(g, p, e.key, pm); if (r) { if (r.tech != null) b.tech = r.tech / 1000; if (r.savings != null) b.savings = r.savings / 1000; for (const k in r.col || {}) b.col[k] = r.col[k] / 1000; } }
         else e.set(pm / 1000);
         const c = budgetBox(); box.replaceWith(c); box = c;
       };

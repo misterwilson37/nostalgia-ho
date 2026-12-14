@@ -102,8 +102,8 @@ const evacuateToggle = {
 // proportion to their shares (each loses trunc(change x its share / their total)), all to 0
 // under a rise bigger than they hold, the fall split between them when they are all 0, and the
 // dragged bar 1,000 less the others (dragged to 0, the first bar takes what is left). No
-// research bar is locked (only below 0, which doesn't happen). The skin gives it the shares
-// as they were when the drag began (rs.dragTech, like rs.dragShare).
+// research bar is locked (only below 0, which doesn't happen). Each move of the pen starts from
+// the shares the last move left (rs.dragTech, like rs.dragShare).
 function dragTechPalm(G, p, key, pm) {
   const L = E.TECHS.filter(k => !(k === 'radical' && E.feature(G, 'noRadical')));
   const idx = L.indexOf(key); if (idx < 0) return;

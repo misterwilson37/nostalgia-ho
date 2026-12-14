@@ -1556,8 +1556,8 @@ function giveBarPercent(G, p, sid, pm, drag) {
 // both bars done; so Savings, Technology and a colony at star 0 can always be
 // dragged (the test reads the star number, not the slot kind). The drag sets
 // every slot's bounds to 0..1,000 and moves the shares at every step of the
-// drag from where the last step left them (FUN_0045c6dc); the remake's bars
-// give only where the drag ends, from the shares as the drag began.
+// drag from where the last step left them (FUN_0045c6dc), and so do the
+// remake's bars (since 14 Dec 2026).
 function dragShare(G, p, key, pm) {
   const k = key === 'savings' ? 'sav' : key;
   if (typeof k === 'number' || /^\d+$/.test(k)) {

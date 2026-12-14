@@ -1646,7 +1646,7 @@ function scrollerOf(n) {
 function bar(label, val, max, onSet, opts) {
   opts = opts || {};
   const sc = opts.scale || HO.BAR_SCALES.linear, lk = opts.locked || null, refuse = !!lk && !lk.free;
-  const track = el('div', { class: 'track' + (lk ? ' locked' : '') + (opts.vertical ? ' vert' : ''), 'aria-orientation': opts.vertical ? 'vertical' : null, role: 'slider', tabindex: 0, 'aria-label': label, 'aria-valuenow': Math.round(val / max * 100), 'aria-disabled': refuse ? 'true' : null, title: lk && lk.text ? lk.text : null });
+  const track = el('div', { class: 'track' + (lk ? ' locked' : '') + (opts.vertical ? ' vert' : ''), 'aria-orientation': opts.vertical ? 'vertical' : null, role: 'slider', tabindex: 0, 'data-key': opts.key != null ? String(opts.key) : null, 'aria-label': label, 'aria-valuenow': Math.round(val / max * 100), 'aria-disabled': refuse ? 'true' : null, title: lk && lk.text ? lk.text : null });
   const fill = el('div', { class: 'fill' + (opts.cls ? ' ' + opts.cls : '') });
   fill._vert = !!opts.vertical;
   track._v = max > 0 ? Math.min(1, val / max) : 0;
@@ -1734,8 +1734,11 @@ function setShare(entries, idx, f) {
 // A ruleset may drag the budget bars its own way: rs.dragShare(G, player,
 // slot, newPerMille), where slot is 'tech', 'savings' or a colony's star id
 // and newPerMille the dragged bar's new share (0-1000, whole). It is called
-// with the shares as they were when the drag began (so the result depends
-// only on where the bar is), and either returns the new shares in per mille,
+// at every move of the drag with the shares as the last move left them, as
+// every original's drag loop does (1.2 DoHBarClick @c1002, 2.0 FUN_1010_155c,
+// 3.0.1 DoHBarClick @d18a0, 4.0.5 FUN_0045c6dc, 5.0.5 FUN_1008a7a0, the Palm
+// FUN_00049496, iOS -[HoBarLayer handleTouch]; until 14 Dec 2026 the remake
+// replayed every move from the shares as the drag began), and either returns the new shares in per mille,
 // { tech, savings, col: { [starId]: pm } } (any left out stay as they are),
 // or sets player.budget itself (shares as fractions of 1) and returns
 // nothing. With it, the bars are not scaled to add up to exactly 1 (the
@@ -1744,9 +1747,8 @@ function setShare(entries, idx, f) {
 // slot's least share to 0 for the drag; FUN_1010_179a); 1.2: the same
 // (DoHBarClick @c1002). Only a new colony's first share uses the least-share
 // floor, and not in a drag. Without it, the others are scaled in proportion.
-function dragBudget(p, key, f, start) {
-  const b = p.budget, o = JSON.parse(start);
-  b.tech = o.tech; b.savings = o.savings; b.col = o.col;
+function dragBudget(p, key, f) {
+  const b = p.budget;
   const r = HO.rules(G).dragShare(G, p, key, Math.max(0, Math.min(1000, Math.round(f * 1000))));
   if (!r) return;
   if (r.tech != null) b.tech = r.tech / 1000;
@@ -1807,17 +1809,18 @@ function renderPanel() {
   const bb = el('section', { class: 'box' }, el('h3', flip ? { 'data-help': 'budget', class: 'scaleflip', role: 'button', tabindex: 0, title: bsc.id === 'log' ? 'Click to show the bars on a linear scale' : 'Click to show the bars on a logarithmic scale',
     onclick: flipBarScale, onkeydown: (ev) => { if (ev.key === 'Enter' || ev.key === ' ') { ev.preventDefault(); flipBarScale(); } } } : { 'data-help': 'budget' }, 'Budget'));
   const own = HO.rules(G).dragShare;
-  let start = null; // the shares when the drag began (own drag rule)
   // a colony losing money has the row class "loss" (2.0.1 drew its bar 50% grey: js/skins/mac2)
+  // (each row kept as made: a skin moves the rows out of this box into its own layout, so they are found here, not in bb)
+  const brows = [];
   ents.forEach((e, i) => {
     const s = e.star != null ? G.stars[e.star] : null;
     const amt = e.get() * spendable;
-    bb.append(bar(e.label, e.get(), 1, (f, end) => {
-      if (f != null && own) { if (!start) start = JSON.stringify(p.budget); dragBudget(p, e.key, f, start); }
+    bb.append(brows[i] = bar(e.label, e.get(), 1, (f, end) => {
+      if (f != null && own) dragBudget(p, e.key, f);
       else if (f != null) setShare(ents, i, f);
-      if (f != null) { ents.forEach((x, j) => { const r = bb.querySelectorAll('.barrow')[j]; if (r) { r.querySelector('.track')._v = x.get(); setFill(r.querySelector('.fill'), x.get(), bsc); const v = r.querySelector('.bval'); if (v) v.textContent = money(x.get() * spendable); } }); } // (a skin's own bar rows may have no .bval: the iOS skin's)
-      if (end) { start = null; renderPanel(); save(); }
-    }, { scale: bsc, grid: rsB.barGrid && T.barGrid !== false && (!rsB.barGrid.above || i === 0) ? rsB.barGrid : null, locked: rsB.barLocked ? rsB.barLocked(G, p, e.key) : null, right: money(amt), cls: e.key === 'tech' ? 'tech' : e.key === 'savings' ? 'sav' : 'col', rowCls: (s && UI.sel === s.id ? 'hl' : '') + (s && HO.planetIncome(G, p, s) < 0 ? ' loss' : ''), help: e.key === 'tech' ? 'tech' : e.key === 'savings' ? 'savingsBar' : 'colonyBar' }));
+      if (f != null) { ents.forEach((x, j) => { const r = brows[j]; if (r) { r.querySelector('.track')._v = x.get(); setFill(r.querySelector('.fill'), x.get(), bsc); const v = r.querySelector('.bval'); if (v) v.textContent = money(x.get() * spendable); } }); } // (a skin's own bar rows may have no .bval: the iOS skin's)
+      if (end) { renderPanel(); save(); }
+    }, { key: 'b:' + e.key, scale: bsc, grid: rsB.barGrid && T.barGrid !== false && (!rsB.barGrid.above || i === 0) ? rsB.barGrid : null, locked: rsB.barLocked ? rsB.barLocked(G, p, e.key) : null, right: money(amt), cls: e.key === 'tech' ? 'tech' : e.key === 'savings' ? 'sav' : 'col', rowCls: (s && UI.sel === s.id ? 'hl' : '') + (s && HO.planetIncome(G, p, s) < 0 ? ' loss' : ''), help: e.key === 'tech' ? 'tech' : e.key === 'savings' ? 'savingsBar' : 'colonyBar' }));
   });
   if (net <= 0) bb.append(el('p', { class: 'warn' }, 'After supporting your colonies and paying interest, there is nothing left to spend.'));
   panel.append(bb);
@@ -1827,19 +1830,20 @@ function renderPanel() {
   const tents = HO.TECHS.filter(k => !(k === 'radical' && HO.feature(G, 'noRadical'))).map(k => ({ key: k, get: () => p.talloc[k], set: (v) => p.talloc[k] = v }));
   // rs.dragTech (the Palm: per mille like the budget bars): the shares are kept as they stand
   // (a total of 1,000 per mille is 1), not scaled to add up to 1 whatever happens
-  const tdrag = HO.rules(G).dragTech; let tstart = null;
+  const tdrag = HO.rules(G).dragTech;
   let tt = tents.reduce((a, e) => a + e.get(), 0) || 1; if (tdrag) tt = tt > 2 ? 1000 : 1; tents.forEach(e => e.set(e.get() / tt));
   const tnames = { range: 'Range', speed: 'Speed', weapons: 'Weapons', shields: 'Shields', mini: 'Mini', radical: 'Radical' };
+  const trows = [];
   tents.forEach((e, i) => {
     const lvl = e.key === 'radical' ? '' : p.tech[e.key];
     // the level's name in the version's own characters (rs.msgText: iOS shows "ª" for "™", patch-aware)
     const nm0 = e.key !== 'radical' ? (HO.DATA.techNames[e.key] || [])[p.tech[e.key] - 1] : null, nm = nm0 && HO.rules(G).msgText ? HO.rules(G).msgText(G, nm0) : nm0;
-    tb.append(bar(`${tnames[e.key]}${lvl !== '' ? ' ' + lvl : ''}`, e.get(), 1, (f, end) => {
-      if (f != null && tdrag) { if (!tstart) tstart = JSON.stringify(p.talloc); Object.assign(p.talloc, JSON.parse(tstart)); tdrag(G, p, e.key, Math.max(0, Math.min(1000, Math.round(f * 1000)))); }
+    tb.append(trows[i] = bar(`${tnames[e.key]}${lvl !== '' ? ' ' + lvl : ''}`, e.get(), 1, (f, end) => {
+      if (f != null && tdrag) tdrag(G, p, e.key, Math.max(0, Math.min(1000, Math.round(f * 1000)))); // each move from where the last left them (FUN_00049496)
       else if (f != null) setShare(tents, i, f);
-      if (f != null) { tents.forEach((x, j) => { const r = tb.querySelectorAll('.barrow')[j]; if (r) { r.querySelector('.track')._v = x.get(); setFill(r.querySelector('.fill'), x.get(), tsc); } }); }
-      if (end) { tstart = null; renderPanel(); save(); }
-    }, { vertical: T.techBars === 'vertical', scale: tsc, grid: rsB.barGrid && rsB.barGrid.tech && T.barGrid !== false ? rsB.barGrid : null, right: money(e.get() * techSpend), cls: 'tbar', title: nm && !/^\d+$/.test(nm) ? nm : tnames[e.key], help: e.key }));
+      if (f != null) { tents.forEach((x, j) => { const r = trows[j]; if (r) { r.querySelector('.track')._v = x.get(); setFill(r.querySelector('.fill'), x.get(), tsc); } }); }
+      if (end) { renderPanel(); save(); }
+    }, { key: 't:' + e.key, vertical: T.techBars === 'vertical', scale: tsc, grid: rsB.barGrid && rsB.barGrid.tech && T.barGrid !== false ? rsB.barGrid : null, right: money(e.get() * techSpend), cls: 'tbar', title: nm && !/^\d+$/.test(nm) ? nm : tnames[e.key], help: e.key }));
   });
   panel.append(tb);
   // planet
@@ -7705,7 +7709,7 @@ function translationNoticeMaybe() {
 // Anything with data-help="key" explains itself, in the words of the
 // original manual (js/help.js), when the pointer rests on it, when it gets
 // keyboard focus, or on a long press on a touch screen.
-const Tip = { el: null, timer: 0, at: null };
+const Tip = { el: null, timer: 0, at: null, used: null, down: null };
 function tipShow(target) {
   const k = target.dataset.help, R = (window.HOHELP_RULES || {})[rulesId()] || {}, own = target.dataset.tiptext; // (own: a remake note, in the words it was made in)
   const h = own ? [own, null] : R[k] || (window.HOHELP || {})[k];
@@ -7730,21 +7734,34 @@ function tipHide() {
   if (Tip.at) Tip.at.removeAttribute('aria-describedby');
   if (Tip.el) Tip.el.hidden = true; Tip.at = null;
 }
+// Not while a button is held (a bar being dragged, 14 Dec 2026: the tip came up over the bars below it), and
+// not again over the thing just pressed until the pointer has left where it was (Tip.used: a drag's end
+// draws the panel afresh, a new element under the pointer): a click or a drag means
+// the player is using it, not asking what it is. Focus shows the tip only when it came from the keyboard
+// (:focus-visible): a click focuses a bar too, and showed its tip at once.
+const inUsed = (e) => { const r = Tip.used; return e.clientX >= r.left && e.clientX <= r.right && e.clientY >= r.top && e.clientY <= r.bottom; };
 document.addEventListener('pointerover', (e) => {
   if (e.pointerType === 'touch') return;
   const t = e.target.closest && e.target.closest('[data-help], [data-tiptext]');
+  if (Tip.used && !inUsed(e)) Tip.used = null;
   if (!t) { if (Tip.at) tipHide(); return; }
   if (t === Tip.at) return;
-  tipHide(); Tip.timer = setTimeout(() => tipShow(t), 450);
+  tipHide();
+  if (e.buttons || Tip.used) return;
+  Tip.timer = setTimeout(() => tipShow(t), 450);
 });
 document.addEventListener('pointerdown', (e) => {
   tipHide();
-  if (e.pointerType !== 'touch') return;
   const t = e.target.closest && e.target.closest('[data-help], [data-tiptext]');
+  Tip.used = t ? t.getBoundingClientRect() : null;
+  if (e.pointerType !== 'touch') return;
+  Tip.down = [e.clientX, e.clientY];
   if (t) Tip.timer = setTimeout(() => tipShow(t), 550); // long press
 });
-document.addEventListener('pointerup', (e) => { if (e.pointerType === 'touch' && !Tip.at) clearTimeout(Tip.timer); });
-document.addEventListener('focusin', (e) => { const t = e.target.closest && e.target.closest('[data-help], [data-tiptext]'); if (t) tipShow(t); });
+// (a finger that moves is dragging, not pressing long)
+document.addEventListener('pointermove', (e) => { if (e.pointerType === 'touch' && Tip.down && !Tip.at && Math.hypot(e.clientX - Tip.down[0], e.clientY - Tip.down[1]) > 8) { clearTimeout(Tip.timer); Tip.down = null; } });
+document.addEventListener('pointerup', (e) => { Tip.down = null; if (e.pointerType === 'touch' && !Tip.at) clearTimeout(Tip.timer); });
+document.addEventListener('focusin', (e) => { const t = e.target.closest && e.target.closest('[data-help], [data-tiptext]'); if (t && e.target.matches(':focus-visible')) tipShow(t); });
 document.addEventListener('focusout', tipHide);
 document.addEventListener('keydown', (e) => { if (e.key === 'Escape') tipHide(); });
 

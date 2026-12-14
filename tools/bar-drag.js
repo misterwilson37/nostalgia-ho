@@ -23,7 +23,7 @@ const sleep = (ms) => new Promise(r => setTimeout(r, ms));
   await p.addInitScript(() => { try { localStorage.clear(); } catch (e) {} });
   // the New Game window from the skin's own title screen (a ?rules= link can carry another skin's choice), the ruleset and look picked in it
   await p.goto(`${URL0}index.html?skin=${SKIN}`); await sleep(800);
-  await p.click('#tnew').catch(() => {}); await p.waitForSelector('form.newgame', { timeout: 15000 });
+  await p.click('#tnew').catch(() => {}); await p.waitForSelector('form.newgame', { state: 'attached', timeout: 15000 }); // (the iOS and Android skins keep the form hidden behind their own screens)
   const picked = await p.evaluate(([r, os, skin]) => {
     const f = document.querySelector('form.newgame'), ed = f.querySelector('select[name=rules]');
     if (r && ed) { const o = ed.querySelector(`option[value="${r}"]`), fs = f.querySelector('select[name=version]'); if (fs && o && o.dataset.family) { fs.value = o.dataset.family; fs.dispatchEvent(new Event('change')); } ed.value = r; ed.dispatchEvent(new Event('change')); }
@@ -41,6 +41,8 @@ const sleep = (ms) => new Promise(r => setTimeout(r, ms));
   }
   if (!await up()) { await p.screenshot({ path: 'bar-drag-nostart.png' }).catch(() => {}); console.error('the game did not start (bar-drag-nostart.png: the screen)'); await b.close(); process.exit(2); }
   await sleep(800);
+  // (a window the game opens as it starts, such as the AI homages' note: closed with Escape)
+  for (let k = 0; k < 4 && await p.evaluate(() => !!document.querySelector('.scrim')); k++) { await p.keyboard.press('Escape'); await sleep(250); }
   await p.evaluate(() => { document.querySelectorAll('#msg .card').forEach(c => c.click()); const a = HOAPI, s = a.G.stars.find(s => s.owner === a.ME); if (s) a.UI.sel = s.id; a.renderPanel(); a.draw(); });
   await sleep(300);
   console.log(`${SKIN} / rules ${picked[0]} / look ${picked[2] || '-'} at ${W}x${H}${TOUCH ? ' touch' : ''}`);
@@ -52,6 +54,21 @@ const sleep = (ms) => new Promise(r => setTimeout(r, ms));
     await sleep(200);
   };
   const state = () => p.evaluate(() => { const a = HOAPI, me = a.me(); return JSON.stringify({ b: me.budget, t: me.talloc, c: a.G.stars.filter(s => s.owner === a.ME).map(s => [s.ship, s.terra]) }); });
+  // every bar on screen against the game's shares (a .track's data-key: 'b:' a budget slot, 't:' a technology): the length drawn should be the
+  // share on the bar's own scale. Run while the button is held and after it is let go; gives the bars that differ by more than 3% of their length
+  // (a track's border makes up to about 2.5%: the cozy skin's; the 14 Dec 2026 bug was 20 to 50%).
+  const agree = () => p.evaluate(() => {
+    const a = HOAPI, me = a.me(), bsc = a.budgetScale(), tsc = HO.barScale(a.G, 'tech'), bad = [];
+    for (const tr of document.querySelectorAll('#panel .track[data-key]')) {
+      if (!tr.getClientRects().length) continue;
+      const key = tr.dataset.key, k = key.slice(2), f = tr.querySelector('.fill'); if (!f) continue;
+      const v = key[0] === 'b' ? (k === 'tech' ? me.budget.tech : k === 'savings' ? me.budget.savings : me.budget.col[k]) : me.talloc[k];
+      const sc = key[0] === 'b' ? bsc : tsc, want = sc.toX(Math.max(0, Math.min(1000, (v || 0) * 1000)));
+      const r = tr.getBoundingClientRect(), q = f.getBoundingClientRect(), vert = r.height > r.width * 1.5, got = vert ? q.height / r.height : q.width / r.width;
+      if (Math.abs(got - want) > 0.03) bad.push(`${key} drawn ${Math.round(got * 100)}% share ${Math.round(want * 100)}%`);
+    }
+    return bad;
+  });
   const pct = (x) => (x == null ? '  -' : String(Math.round(x * 100)).padStart(3) + '%');
   const rows = [];
   // DOM bars: each found afresh, scrolled into view; a bar behind another window is skipped
@@ -68,10 +85,10 @@ const sleep = (ms) => new Promise(r => setTimeout(r, ms));
     const from = Math.max(0.05, Math.min(0.95, t.frac)), to = t.frac < 0.5 ? 0.85 : 0.15, pts = [along(from)];
     for (let k = 1; k <= 5; k++) pts.push(along(from + (to - from) * k / 5));
     pts.push(t.vert ? [c[0], c[1] - half - 40] : [c[0] + half + 40, c[1]], t.vert ? [c[0], c[1] + half + 40] : [c[0] - half - 40, c[1]], along(to));
-    const s0 = await state(); let held = null;
-    await drag(pts, async () => { for (let k = 0; k < 6; k++) { held = await p.evaluate(() => { const tr = document.querySelector('[data-bd]'), f = tr && tr.querySelector('.fill'); if (!f) return null; const r = tr.getBoundingClientRect(), q = f.getBoundingClientRect(); return r.height > r.width * 1.5 ? q.height / r.height : q.width / r.width; }); if (held == null || Math.abs(held - to) <= 0.15) break; await sleep(100); } });
-    const s1 = await state();
-    rows.push([t.label, pct(t.frac), pct(to), pct(held), s1 === s0 ? 'UNCHANGED' : held != null && Math.abs(held - to) > 0.15 ? 'WRONG WHILE HELD' : 'ok']);
+    const s0 = await state(); let held = null, heldBad = [];
+    await drag(pts, async () => { for (let k = 0; k < 6; k++) { held = await p.evaluate(() => { const tr = document.querySelector('[data-bd]'), f = tr && tr.querySelector('.fill'); if (!f) return null; const r = tr.getBoundingClientRect(), q = f.getBoundingClientRect(); return r.height > r.width * 1.5 ? q.height / r.height : q.width / r.width; }); if (held == null || Math.abs(held - to) <= 0.15) break; await sleep(100); } heldBad = await agree(); });
+    const s1 = await state(), afterBad = await agree();
+    rows.push([t.label, pct(t.frac), pct(to), pct(held), s1 === s0 ? 'UNCHANGED' : held != null && Math.abs(held - to) > 0.15 ? 'WRONG WHILE HELD' : heldBad.length ? 'OTHERS WRONG WHILE HELD: ' + heldBad.join('; ') : afterBad.length ? 'WRONG AFTER: ' + afterBad.join('; ') : 'ok']);
   }
   // canvas bars (data-bars, in the canvas's own pixels, data-w x data-h)
   if (!rows.length) for (let k = 0; ; k++) {

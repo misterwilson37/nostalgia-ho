@@ -55,6 +55,21 @@ the Savings/Tech bug. iOS and Android at phone-p show their "turn the phone" not
 
 Not yet done: a systematic look at the contact sheets; Firefox at phone-p, phone-l, pad and 4k.
 
+## Bar drags, 14 Dec 2026
+
+From Jake's screen recording (13 Dec): dragging a budget bar in the Mac 5.0.5 skin left the other bars where they were until the button came up,
+when they jumped, or stayed drawn high. The panel's redraw looked for the rows in the Budget box, and the skins that lay the rows out themselves
+(mac5, w95, dos, palm, mac12, amiga, ios) had moved them out of it; it now keeps each row as made. The drag also now shares out at every move, as
+every original does (STATUS, "Dragging the bars"), and the hover help stays away from bars being used.
+
+`tools/bar-drag.js` now reads every bar with a `data-key` (the panel's budget `b:` and technology `t:` bars) while the button is held and after,
+and reports any whose length is more than 3% from its share on its scale ("OTHERS WRONG WHILE HELD", "WRONG AFTER"). Run on the code before the
+fix it reports mac5's bars 20 to 50% out; after it, every skin with its own ruleset passes at desktop size (amiga/dos, android, classic/claude,
+classic/palm, classic/12, cozy/original, dos, gemini, ios, mac10/10, mac12/12, mac2 and mac2c/mac20, mac3 and mac3c/301, mac4/405, mac4c/mac405,
+mac5/original, mac5/301, palm, w95/405). Not checked by it: the canvas skins' bars beyond "the share changed" (they draw every bar afresh from the
+shares at each move), and the planet bars. The Amiga's budget bars lie behind its Technology window and are skipped. iOS at phone-l showed no bars
+to the tool (the budget is on its own screen there).
+
 ## Firefox (10 Dec 2026, commits `7f34fa0`, `bdbd2f8`)
 
 `--browser=firefox` runs Playwright's Firefox (version 1543, installed beside Chromium in `/opt/pw-browsers`; the cloud environment's setup script
