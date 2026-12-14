@@ -2298,8 +2298,21 @@ function renderMsg0() {
 // (difficulty - 30) / 10), and enough points raise your rank. The 25 rank
 // pictures are assets/explore/01.jpg to 25.jpg.
 function profile() {
-  joinHallPoints(); points505(); rescale405();
+  joinHallPoints(); points505(); rescale405(); aiPointsOut();
   try { return Object.assign({ points: 0, games: [] }, JSON.parse(localStorage.getItem('ho5.profile') || '{}')); } catch (e) { return { points: 0, games: [] }; }
+}
+// Once (Jake, 14 Dec 2026): the points the AI rules' wins had added to the shared total (awardEditionPoints scored them as 5.0.5
+// would until then) are taken back out; those games are in the AI rules' own Hall now (aiHallRecord)
+function aiPointsOut() {
+  try {
+    if (localStorage.getItem('ho5.aiPointsOut')) return;
+    localStorage.setItem('ho5.aiPointsOut', '1');
+    const pr = JSON.parse(localStorage.getItem('ho5.profile') || 'null'); if (!pr || !Array.isArray(pr.games)) return;
+    const out = pr.games.filter(g => g && g.rules && HO.RULESETS[g.rules] && isAIRules(g.rules)); if (!out.length) return;
+    pr.points = Math.max(0, (pr.points | 0) - out.reduce((a, g) => a + (g.points | 0), 0));
+    pr.games = pr.games.filter(g => !out.includes(g));
+    localStorage.setItem('ho5.profile', JSON.stringify(pr));
+  } catch (e) {}
 }
 // One points total for every ranked edition (Jake, 3 Dec 2026): 4.0.5's Master Point List (Windows 95 and Mac, rs.hall.master)
 // keeps a row for each name; the player's own row (the name in 'ho5.name') is the shared total, "ho5.profile", and each edition
@@ -2497,14 +2510,20 @@ const ownScoring = (rs) => !!(rs && ((rs.masterPoints && rs.difficulty && !rs.RA
 // a win scored as 5.0.5 would (the settings as 5.0.5 reads them: an IQ named as the older editions name it, the middle of 5.0.5's
 // band for it (FUN_1006f640: skill from (IQ - 50) x 2/3, under 25 Dumb, 50 Average, 75 Smart); computers that start as you do where
 // the edition has no choice for theirs; a size by name on 5.0.5's slider), added to the total. Returns [difficulty, points].
+// a game's difficulty as 5.0.5 would rate it (rs.difficulty of js/rules-original.js, on the game's options mapped onto 5.0.5's)
+function diff505(g, o) {
+  const O = HO.RULESETS.original, IQN = { dumb: 69, average: 106, smart: 144, diabolical: 181 }, SZ = { tiny: 10, small: 25, medium: 50, large: 75, xl: 88, 'x-large': 88, xlarge: 88, huge: 100, humongous: 100 };
+  o = o || g.opts || {};
+  return O.difficulty(Object.assign({}, o, { iqNum: typeof o.iqNum === 'number' ? o.iqNum : IQN[String(o.iq).toLowerCase()] ?? 100, cstart: o.cstart || o.start || 'normal',
+    size: typeof o.size === 'number' ? o.size : SZ[String(o.size).toLowerCase()] ?? 50, armageddons: g.armageddons || 0, won: true, year: g.year }));
+}
 function score505(g) {
-  const O = HO.RULESETS.original, o0 = g.opts || {}, IQN = { dumb: 69, average: 106, smart: 144, diabolical: 181 }, SZ = { tiny: 10, small: 25, medium: 50, large: 75, xl: 88, 'x-large': 88, xlarge: 88, huge: 100, humongous: 100 };
+  const O = HO.RULESETS.original, o0 = g.opts || {};
   // (a 4.0.5 game: its skill as the 5.0.5 home system with the same money, income, metal and people (rules-405.js SKILLS against
   // rules-original.js's), the computers' start from their intelligence as 4.0.5 sets it (FUN_004768cc))
   const HOME = { novice: 'thriving', beginner: 'advanced', normal: 'normal', advanced: 'backward', expert: 'barren' }, C405 = { dumb: 'expert', average: 'advanced', smart: 'normal', diabolical: 'novice' };
   const o = sharesHallPoints(HO.rules(g)) ? Object.assign({}, o0, { start: HOME[o0.start] || 'normal', cstart: HOME[C405[String(o0.iq).toLowerCase()]] || 'normal' }) : o0;
-  const d = O.difficulty(Object.assign({}, o, { iqNum: typeof o.iqNum === 'number' ? o.iqNum : IQN[String(o.iq).toLowerCase()] ?? 100, cstart: o.cstart || o.start || 'normal',
-    size: typeof o.size === 'number' ? o.size : SZ[String(o.size).toLowerCase()] ?? 50, armageddons: g.armageddons || 0, won: true, year: g.year }));
+  const d = diff505(g, o);
   const pr = profile(), was = pr.points;
   pr.points = O.addMasterPoints ? O.addMasterPoints(was, O.masterPoints(d), g.joinPoints) : was + O.masterPoints(d);
   const pts = pr.points - was;
@@ -2514,7 +2533,7 @@ function score505(g) {
 }
 function awardEditionPoints(byComputer) {
   if (!G || !G.over || G.epDone || hotSeat()) return;
-  const RS = HO.rules(G), O = HO.RULESETS.original; if (ownScoring(RS) || sharesHallPoints(RS) || !O || !O.difficulty || !O.masterPoints) return;
+  const RS = HO.rules(G), O = HO.RULESETS.original; if (isAIRules(G.rules) || ownScoring(RS) || sharesHallPoints(RS) || !O || !O.difficulty || !O.masterPoints) return; // (the AI rules: their own Hall, aiHallRecord, no points)
   G.epDone = true;
   const won = G.winner === ME || (G.winners || []).includes(ME);
   if (!won) return; // (as 5.0.5's: the points however the last turn was played, awardMasterPoints)
@@ -2531,7 +2550,7 @@ function openPoints() {
     if ((rs.masterPoints && rs.difficulty) || rs.gameCenter) return (HO.DATA.ranks[rankOf(tot)] || [])[0] || '—';
     return '—'; };
   const yr = (k) => { const rs = HO.RULESETS[k], e = rs.edition || {}; return famKey(familyOf(k)) === 'remake' ? 9999 : +(e.year || rs.year) || 9000; };
-  const ids = Object.keys(HO.RULESETS).filter(k => !HO.RULESETS[k].hidden).sort((a, b) => yr(a) - yr(b)); // (by year: the remake's own rules last)
+  const ids = Object.keys(HO.RULESETS).filter(k => !HO.RULESETS[k].hidden && !isAIRules(k)).sort((a, b) => yr(a) - yr(b)); // (by year: the remake's own rules last)
   const row = (name, b, rank, note) => el('tr', null, el('td', null, name, note ? el('small', null, ' ' + note) : null), el('td', null, String(b ? b.wins : 0)), el('td', null, fmt(b ? b.points : 0)), el('td', null, b && b.top ? String(b.top) : '—'), el('td', { style: 'white-space: nowrap' }, rank));
   const body = el('div', { class: 'rank points' },
     el('h3', null, tl('Total points: %s', fmt(tot))),
@@ -2698,7 +2717,7 @@ function recordHall() {
     if (!won && !H.out(G, p)) continue;
     const e = H.entry(G, p, won);
     e.time = Math.floor(Date.now() / 1000);
-    e.rules = G.rules; e.skin = (window.HOSKINS && HOSKINS.current) || null; // (the edition and skin it was played in; this computer's Hall only: js/cloud.js keeps its own fields)
+    e.rules = G.rules; e.skin = (window.HOSKINS && HOSKINS.current) || null; // (the edition and skin it was played in; the shared Hall keeps the skin too, js/cloud.js postHall)
     // (a copy: hall.record keeps the entry it is given)
     const shared = Object.assign({}, e);
     let T = null;
@@ -2738,7 +2757,63 @@ const hallHeads = (names, cols) => el('div', { class: 'lbhead', style: `--cols: 
 // FUN_0049883d): "Hall of Fame" or "Hall of Shame"; Name, When, Difficulty
 // on the list's tab stops (92, 209); the first row selected; Details (dimmed
 // with no entries) opens the Summary of the selected game.
+// ---------- the AI rules' own Hall (Jake, 14 Dec 2026) ----------
+// The rules the AIs rebuilt from the manual (the "AI homages" family: Claude's, Gemini's) keep a Hall of their own. Their games never
+// go into the versions' Halls or the shared points total ("Your points…"); they are a curiosity beside the originals, not one of them.
+// A human who wins goes into its Hall of Fame, one who loses or is out into its Hall of Shame, once a game, with the year it ended. Not
+// rated: New Game says these rules have no rating, so the entry's difficulty is 0 (the shared Hall wants one) and it lists the newest. This computer keeps "ho5.hall.ai" (every AI ruleset's, each entry with its rules and skin); Everyone is the cloud's Hall
+// of each AI ruleset (js/cloud.js keeps a Hall per ruleset), never mixed with the versions'. The window is the remake's own.
+const isAIRules = (r) => famKey(familyOf(r)) === 'remake';
+const aiHallRulesets = () => Object.keys(HO.RULESETS).filter(r => isAIRules(r) && !HO.RULESETS[r].hidden);
+const aiGame = () => !!(G && isAIRules(G.rules));
+function aiHallTables() {
+  let T = {}; try { T = JSON.parse(localStorage.getItem('ho5.hall.ai') || '{}') || {}; } catch (e) { T = {}; }
+  return { fame: T.fame || [], shame: T.shame || [] };
+}
+function aiHallRecord() {
+  if (!aiGame()) return;
+  const done = G.aiHallDone = G.aiHallDone || {};
+  for (const p of G.online ? [me()] : HO.humans(G)) {
+    if (done[p.id]) continue;
+    const won = !!G.over && (G.winners || [G.winner]).includes(p.id);
+    if (!won && !G.over && p.alive !== false) continue;
+    done[p.id] = 1;
+    const kind = won ? 'fame' : 'shame', humans = HO.humans(G).length;
+    const e = { name: p.name, time: Math.floor(Date.now() / 1000), difficulty: 0, year: G.year, humans, computers: G.players.length - humans,
+      armageddons: G.armageddons || 0, rules: G.rules, skin: (window.HOSKINS && HOSKINS.current) || null };
+    const T = aiHallTables(); T[kind].unshift(e); T[kind] = T[kind].slice(0, 100);
+    try { localStorage.setItem('ho5.hall.ai', JSON.stringify(T)); } catch (err) {}
+    cloudHall({ rules: G.rules, edition: editionLabel(G.rules), kind, entry: Object.assign({}, e), name: p.name });
+  }
+}
+function openAIHall(kind, everyone) {
+  const which = kind === 'shame' ? 'shame' : 'fame', eds = aiHallRulesets();
+  const ed = UI.aiHallRules === '*' || eds.includes(UI.aiHallRules) ? UI.aiHallRules : (aiGame() ? G.rules : '*'), all = ed === '*';
+  everyone = !!(everyone && CLOUD);
+  const title = which === 'shame' ? 'Hall of Shame' : 'Hall of Fame', cols = '92fr 100fr 60fr 110fr 80fr';
+  const cells = (e) => [e.name + (e.mine ? ' (you)' : ''), new Date((e.time || 0) * 1000).toLocaleDateString(UIL.lang || 'en'), String(e.difficulty), e.rules && HO.RULESETS[e.rules] ? editionLabel(e.rules) : '', e.skin ? skinName(e.skin) : ''].map((c, i) => (i === 2 ? (e.year ? String(e.year) : '') : c));
+  const box = el('div', { class: 'hbox' });
+  const edSel = el('label', { class: 'hed' }, el('span', null, 'Edition'), ' ', el('select', { 'aria-label': 'Edition', onchange: (e) => { UI.aiHallRules = e.target.value; openAIHall(kind, everyone); } },
+    el('option', { value: '*', selected: all ? 'selected' : false }, 'All AI rules'),
+    ...eds.map(r => el('option', { value: r, selected: ed === r ? 'selected' : false }, editionLabel(r)))));
+  const radio = (label, on, go) => el('label', { class: 'chk' }, el('input', { type: 'radio', name: 'hallwhere', checked: on ? 'checked' : false, onchange: go }), el('span', null, label));
+  const where = CLOUD ? el('div', { class: 'hwhere', role: 'radiogroup', 'aria-label': 'Whose games' },
+    radio('This computer', !everyone, () => openAIHall(kind, false)), radio('Everyone', everyone, () => openAIHall(kind, true))) : null;
+  if (everyone) hallEveryone(kind, ed, cells, cols, box, 'new', () => {}, aiHallRulesets);
+  else {
+    const L = aiHallTables()[which].filter(e => all || e.rules === ed);
+    box.append(hallListBox(L.map(cells), cols, 0, null, null));
+    if (!L.length) box.append(el('p', { class: 'sub' }, 'Nobody is in it yet.'));
+  }
+  const body = el('div', { class: 'hall hall-list' },
+    el('div', { class: 'htitle' }, title),
+    el('p', { class: 'sub' }, 'The AI-made rules keep their own Hall: their games are kept apart from the original versions’.'),
+    edSel, where, hallHeads(['Name', 'When', 'Game Date', 'Edition', 'Skin'], cols), box,
+    el('div', { class: 'btns' }, el('button', { onclick: closeModal }, 'OK')));
+  modal(title, body, { cls: 'mid hallwin' });
+}
 function openHall(kind, at, everyone) {
+  if (aiGame()) { openAIHall(kind, everyone); return; } // (the AI rules' own Hall)
   if (!hasHall(G)) return;
   if (skinWindow('hall', kind, at, everyone)) return;
   const H = HO.rules(G).hall, W = H.words || {}, which = kind === 'shame' ? 'shame' : 'fame';
@@ -2867,7 +2942,7 @@ function doEndTurn(confirmed) {
   }
   if (!playTurn('End Turn', before)) return;
   awardMasterPoints(); awardEditionPoints(); awardGameCenter();
-  recordHall();
+  recordHall(); aiHallRecord();
   Sound.play(11111);
   for (const p of HO.humans(G)) addTurnNotes(p);
   if (hotSeat()) { const first = seatOrder()[0] || me(); G.cur = first.id; save(true); handOver(first); return; }
@@ -4944,7 +5019,7 @@ function runAutoPlay(o) {
     const before = HO.save(G);
     me().auto = o.computer;
     if (!playTurn('Auto play', before)) { finish(); return; }
-    me().auto = false; awardMasterPoints(o.computer); awardEditionPoints(o.computer); awardGameCenter(); recordHall(); save();
+    me().auto = false; awardMasterPoints(o.computer); awardEditionPoints(o.computer); awardGameCenter(); recordHall(); aiHallRecord(); save();
     renderPanel(); draw();
     const stop = me().inbox.some(m => (o.won && isBattleNews(m) && wonBattle(m)) || (o.lost && isBattleNews(m) && !wonBattle(m)) || (o.news && !m.quiet && !isBattleNews(m) && !m.chat));
     $('#title').textContent = `${me().name} in ${G.opts.galaxy || 'Milky Way'} in ${G.year}${titleTag()} (auto play)`;
@@ -6528,11 +6603,11 @@ if (CLOUD) CLOUD.onChange((u) => { if (u) cloudPrefsSync(); });
 
 // The Hall window's Everyone list: the 25 newest or best entries of this
 // ruleset's shared Hall, in the version's own columns
-function hallEveryone(kind, ed, cells, cols, box, order, onRows) {
+function hallEveryone(kind, ed, cells, cols, box, order, onRows, list) {
   box.innerHTML = '';
   box.append(el('p', { class: 'sub' }, 'Loading the Hall everyone shares…'));
   // (every edition's: each edition's 25, newest or best of them all first; js/cloud.js keeps a Hall per ruleset)
-  const eds = ed === '*' ? hallRulesets() : [ed];
+  const eds = ed === '*' ? (list || hallRulesets)() : [ed];
   Promise.all(eds.map(r => CLOUD.hallTop(r, kind, order).then(L => L.map(e => Object.assign({ rules: r }, e))))).then((Ls) => {
     const key = (e) => order === 'top' ? (e.difficulty || 0) : (e.time || 0);
     const L = Ls.flat().sort((a, b) => key(b) - key(a)).slice(0, 25);
@@ -6755,7 +6830,7 @@ function enterTurn(json, turn, prev, opening) {
     UI.sel = G.stars[p.homeStar].owner === ME ? p.homeStar : ((HO.colonies(G, ME)[0] || G.stars[p.homeStar]).id);
     if (opening) { UI.selFleet = null; UI.fitted = false; fit(); }
     if (UI.selFleet != null && !G.fleets.some(f => f.id === UI.selFleet)) UI.selFleet = null;
-    if (!opening) { awardMasterPoints(); awardEditionPoints(); awardGameCenter(); recordHall(); }
+    if (!opening) { awardMasterPoints(); awardEditionPoints(); awardGameCenter(); recordHall(); aiHallRecord(); }
     addTurnNotes(p);
     save(); renderPanel(); draw(); showMessages();
   });
@@ -7448,7 +7523,7 @@ function quitToTitleNow() {
 function setupMenus(again) {
   const menus = {
     Game: [['New game…', newGameDialog], [() => (G && HO.rules(G).switchPlayers) || 'End turn and switch players', () => switchPlayers(), () => !!(G && HO.rules(G).switchPlayers && hotSeat())], ['Auto-play this turn', () => playOneTurn(), () => autoPlayOwn('turn')], ['Auto play…', () => G && !G.over && (hotSeat() || G.online ? toast('Auto play is for one-player games.') : openAutoPlay()), () => autoPlayOwn('auto')], ['Online game…', () => openOnlineInfo(), () => !!(G && G.online)], ['Preferences…', openPrefs], ['Saved games…', () => openSavedGames(), () => !!(screensOf(rulesId()) || {}).savedGames], ['Account saves…', () => openAccountSaves(), () => !!CLOUD], ['Export this game…', () => exportGame(), () => !!G], ['Import a game…', () => importGame()], ['Rank history…', openRanks, () => !G || hasRanks(G)], [() => ((HO.RULESETS[rulesId()] || {}).gameCenter || {}).menu || 'Rank and Game Center…', openGameCenter, () => !!(HO.RULESETS[rulesId()] || {}).gameCenter],
-      ['Master Point List…', () => openMasterList(), () => hasHall(G) && HO.rules(G).hall.master !== false], ['Hall of Fame…', () => openHall('fame'), () => hasHall(G)], ['Hall of Shame…', () => openHall('shame'), () => hasHall(G)], ['-'], ['Quit to title', quitToTitle]],
+      ['Master Point List…', () => openMasterList(), () => hasHall(G) && HO.rules(G).hall.master !== false], ['Hall of Fame…', () => openHall('fame'), () => hasHall(G) || aiGame()], ['Hall of Shame…', () => openHall('shame'), () => hasHall(G) || aiGame()], ['-'], ['Quit to title', quitToTitle]],
     Ships: [['Build ships at selected colony…', () => { if (G && UI.sel != null && G.stars[UI.sel].owner === ME) openBuild(UI.sel); else toast('Select one of your colonies first.'); }], ['Review battle…', () => G && openBattleList()], ['List all fleets…', () => G && openFleetList()],
       [() => scrapWords('fleet')[G && curFleet() && curFleet().scrap301 ? 1 : 0], () => { if (!G || G.over) return; const f = curFleet(); if (f) toggleScrapFleet(f); else toast('Select one of your fleets first.'); }, () => marksScrap()],
       [() => (G && !T.ownOrganize && organizeName()), () => { if (G && UI.sel != null) openOrganize(UI.sel); }, () => !!organizeStyle() && !T.ownOrganize], // (T.ownOrganize: a skin whose menus carry the program's own Organize; then the page's item is not shown at all: its words were empty, a blank row)
@@ -7835,8 +7910,8 @@ window.addEventListener('DOMContentLoaded', () => {
     newGameDialog, saveCopy, titleScreen, hideTitle, continueChecked, importGame, exportGame, visibleTo, doEndTurn, flipBarScale, marksScrap, scrapWords, toggleScrapFleet,
     verOpts, modern, wheelRows, wheelList, wheelBox, hotSeat, openGameText, Prefs, savePrefs, switchPlayers, forceEndTurn, openBattleList, openFixSpending, lastBattles, playOneTurn, showMessages,
     // (and the windows tools/ui-lang-audit.js opens in every skin and language)
-    openPrefs, openAccount, openHall, hasHall, openMasterList, openRanks, openPoints, awardEditionPoints, recordHall, to405, to505, profile, rankOf, renamePlayer, renameChoice, leftoverGate, autoPlayOwn, openAutoPlayPicker, gameCenterRec, // (profile, rankOf: the rank window a skin draws itself)
-    arrivesText, markedLine, hallTables, playAgain, openTemperature, compareWords, tl, CMP_EN, CMP_ICONS, openSkillsList: () => openSkills(), hasCloud: () => !!CLOUD, cloudHall: (kind, order) => CLOUD.hallTop(G.rules, kind, order), cloudError: (e) => CLOUD.errorText(e), cloudUser: () => cloudUser(), // (what the iOS skin's own fleet list, Hall and Master Point List need)
+    openPrefs, openAccount, openHall, hasHall, openMasterList, openRanks, openPoints, awardEditionPoints, recordHall, aiHallRecord, openAIHall, to405, to505, profile, rankOf, renamePlayer, renameChoice, leftoverGate, autoPlayOwn, openAutoPlayPicker, gameCenterRec, // (profile, rankOf: the rank window a skin draws itself)
+    arrivesText, markedLine, hallTables, playAgain, openTemperature, compareWords, tl, CMP_EN, CMP_ICONS, openSkillsList: () => openSkills(), hasCloud: () => !!CLOUD, cloudHall: (kind, order, rules) => CLOUD.hallTop(rules || G.rules, kind, order), hallRulesets, hallLocal, hallDate, hallOf, hallEdition, cloudError: (e) => CLOUD.errorText(e), cloudUser: () => cloudUser(), // (what the iOS skin's own fleet list, Hall and Master Point List need)
     openGameCenter, switchPlayers, openFleetList, openStarList, exploredText, exploredData, openGive, openChat, winWords, others, menuDim, chatLimitToast, openNameStar, findRoute, autoRoute, runAutoPlay, autoPlaySliders, autoPlayWhere, openAutoPlaySettings, // (what a skin's own Give, Message, Dip and Surrender windows need)
     toggleArmageddon, openSkin, openSounds, openLanguage, openAutoPlay, openDip, openSurrender, openSavedGames, closeScreen, openPatchNotes,
     shiftItem, translationNotice, translationUrl,

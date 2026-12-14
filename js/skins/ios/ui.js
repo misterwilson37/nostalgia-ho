@@ -2458,9 +2458,9 @@ function listDialog(o) {
   const ctl = { rows: [], btn: {} };
   const L = appDialog({ message: o.title, label: o.title, cross: !!o.cross, ok: o.ok || null,
     build(dlg, cw, ch, gd, L0) {
-      const side = gd.a88 * 3, noteH = o.note ? gd.a88 * 4.5 : 0, top = gd.a88 * 6.5 + noteH, headH = o.heads ? gd.a88 * 4 : 0, bottom = 44 + gd.a80 * 3, fs = gd.a58 * (o.heads && o.heads.length > 4 ? 0.72 : 1), widths = o.widths || (o.heads || []).map(() => 1);
+      const side = gd.a88 * 3, noteH = o.note ? gd.a88 * 6 : 0, top = gd.a88 * 6.5 + noteH, headH = o.heads ? gd.a88 * 4 : 0, bottom = 44 + gd.a80 * 3, fs = gd.a58 * (o.heads && o.heads.length > 4 ? 0.72 : 1), widths = o.widths || (o.heads || []).map(() => 1);
       const cell = (c, i, cls) => { const s = UIEl('span', 'ios-rcell ' + (cls || ''), { style: `flex:${widths[i] || 1}`, translate: o.data && o.data.includes(i) ? 'no' : null }); if (c && c.nodeType) s.append(c); else s.textContent = c == null ? '' : String(c); return s; };
-      if (o.note) { const n = UIEl('div', 'ios-bt ios-bwrap ios-rnote', { style: `width:${bpt(cw - 2 * side)};font-size:${bpt(gd.a58 * 0.8)}` }); n.textContent = o.note; dlg.append(put(n, cw / 2, ch - gd.a88 * 6, 0.5, 1)); }
+      if (o.note) { const n = UIEl('div', 'ios-bt ios-bwrap ios-rnote', { style: `width:${bpt(cw - 2 * side)};font-size:${bpt(gd.a58 * 0.8)}` }); n.textContent = o.note; dlg.append(put(n, cw / 2, ch - gd.a88 * 7.5, 0.5, 1)); } // (under the title, which is a80 x 4 from the top in its own size)
       if (o.heads) {
         const hr = UIEl('div', 'ios-rtab ios-rhead', { style: `top:${bpt(top)};left:${bpt(side + 2)};right:${bpt(side + 2)};font-size:${bpt(fs * 0.8)}` });
         o.heads.forEach((h, i) => { const s = cell(h, i, 'ios-rh' + (o.sortCol === i ? ' on' : '')); if (o.sort) { s.setAttribute('role', 'columnheader'); s.addEventListener('click', (e) => { e.stopPropagation(); o.sort(i); }); } hr.append(s); });
@@ -2571,35 +2571,46 @@ function openRanksRemake() {
 }
 // The Hall of Fame and the Hall of Shame of the versions that keep one (rs.hall: 3.0.1, 4.0.5), this computer's: Details opens the Summary, Play Again (3.0.1) starts the same galaxy. With online play
 // ("Everyone", js/cloud.js) the classic window stays, dressed.
+// The Edition button (14 Dec 2026, the classic window's Edition list): this game's edition (the version's own Hall), All editions (with an
+// Edition column), or another edition with a Hall; each entry drawn by its own edition's Hall (its date, Details, Play Again).
 function openHallRemake(kind, at, everyone0) {
-  const a = A(), G = a.G, H = HO.rules(G).hall, shame = kind === 'shame', W = H.words || {}, cloud = a.hasCloud();
+  const a = A(), G = a.G, H = HO.rules(G).hall, shame = kind === 'shame', W = H.words || {}, cloud = a.hasCloud(), which = shame ? 'shame' : 'fame';
+  const eds = a.hallRulesets(), ed = a.UI.hallRules === '*' || eds.includes(a.UI.hallRules) ? a.UI.hallRules : G.rules, all = ed === '*';
+  const local = () => (ed === G.rules ? a.hallTables(G)[which] : a.hallLocal(ed, which));
   const title = (shame ? W.shame : W.fame) || (shame ? 'Hall of Shame' : 'Hall of Fame');
-  let everyone = !!(everyone0 && cloud), list = everyone ? [] : a.hallTables(G)[shame ? 'shame' : 'fame'], sel = Math.min(at | 0, Math.max(0, list.length - 1)), ctl;
-  const cells = (e) => [e.name + (e.mine ? ' (' + rtr('you') + ')' : ''), H.date(e.time, G), String(e.difficulty)];
+  let everyone = !!(everyone0 && cloud), list = everyone ? [] : local(), sel = Math.min(at | 0, Math.max(0, list.length - 1)), ctl;
+  const cells = (e) => [e.name + (e.mine ? ' (' + rtr('you') + ')' : ''), a.hallDate(e), String(e.difficulty)].concat(all ? [e.rules ? a.hallEdition(e.rules) : ''] : []);
+  const blank = all ? ['', '', ''] : ['', ''];
   const reopen = () => openHallRemake(kind, everyone ? 0 : sel, everyone);
   const fill = () => { // (this computer's: at once; everyone's: from the shared Hall, as the classic window loads it)
     ctl.btn.details.disabled = ctl.btn.again ? (ctl.btn.again.disabled = true) : true;
-    if (!everyone) { list = a.hallTables(G)[shame ? 'shame' : 'fame']; ctl.setRows(list.map(e => ({ cells: cells(e) }))); ctl.btn.details.disabled = !list.length; if (ctl.btn.again) ctl.btn.again.disabled = !list.length; return; }
-    ctl.setRows([{ cells: [rtr('Loading the Hall everyone shares…'), '', ''], cls: 'noclimate' }]);
-    a.cloudHall(kind, a.UI.hallOrder === 'top' ? 'top' : 'new').then((rows) => { list = rows; ctl.setRows(rows.length ? rows.map(e => ({ cells: cells(e) })) : [{ cells: [rtr('Nobody is in it yet.'), '', ''], cls: 'noclimate' }]); ctl.btn.details.disabled = !rows.length; },
-      (e) => { list = []; ctl.setRows([{ cells: [a.cloudError(e), '', ''], cls: 'noclimate' }]); });
+    if (!everyone) { list = local(); ctl.setRows(list.map(e => ({ cells: cells(e) }))); ctl.btn.details.disabled = !list.length; if (ctl.btn.again) ctl.btn.again.disabled = !list.length; return; }
+    ctl.setRows([{ cells: [rtr('Loading the Hall everyone shares…')].concat(blank), cls: 'noclimate' }]);
+    const order = a.UI.hallOrder === 'top' ? 'top' : 'new', key = (e) => order === 'top' ? (e.difficulty || 0) : (e.time || 0);
+    Promise.all((all ? eds : [ed]).map(r => a.cloudHall(kind, order, r).then(L => L.map(e => Object.assign({ rules: r }, e))))).then(Ls => Ls.flat().sort((x, y) => key(y) - key(x)).slice(0, 25)).then((rows) => { list = rows; ctl.setRows(rows.length ? rows.map(e => ({ cells: cells(e) })) : [{ cells: [rtr('Nobody is in it yet.')].concat(blank), cls: 'noclimate' }]); ctl.btn.details.disabled = !rows.length; },
+      (e) => { list = []; ctl.setRows([{ cells: [a.cloudError(e)].concat(blank), cls: 'noclimate' }]); });
   };
   const btns = [{ key: 'details', label: rtr('Details'), disabled: true, fn: (cc) => { if (!list[sel]) return; cc.close(); openHallSummaryRemake(list[sel], kind, reopen); } }];
-  if (H.again) btns.push({ key: 'again', label: rtr(W.playAgain || 'Play Again'), disabled: true, fn: (cc) => { const o = !everyone && list[sel] && H.again(list[sel]); if (o) { cc.close(); a.playAgain(o); } } });
+  if (H.again) btns.push({ key: 'again', label: rtr(W.playAgain || 'Play Again'), disabled: true, fn: (cc) => { const e = !everyone && list[sel], A0 = e && a.hallOf(e), o = e && A0.again && A0.again(e); if (o) { cc.close(); a.playAgain(o); } } });
+  if (eds.length > 1) { // (the next edition in the classic list's order: this game's, All editions, the others)
+    const order = [G.rules, '*'].concat(eds.filter(r => r !== G.rules));
+    btns.push({ key: 'edition', label: rtr('Edition'), fn: (cc) => { a.UI.hallRules = order[(order.indexOf(ed) + 1) % order.length]; cc.close(); openHallRemake(kind, 0, everyone); } });
+  }
   if (cloud) { // (online: this computer's Hall, as the version kept it, or the one everyone shares, newest or best)
     btns.push({ key: 'where', label: rtr(everyone ? 'This computer' : 'Everyone'), fn: (cc) => { everyone = !everyone; sel = 0; cc.btn.where.textContent = rtr(everyone ? 'This computer' : 'Everyone'); if (cc.btn.order) cc.btn.order.style.display = everyone ? '' : 'none'; fill(); } });
     btns.push({ key: 'order', label: rtr(a.UI.hallOrder === 'top' ? 'Best' : 'Newest'), fn: (cc) => { a.UI.hallOrder = a.UI.hallOrder === 'top' ? 'new' : 'top'; cc.btn.order.textContent = rtr(a.UI.hallOrder === 'top' ? 'Best' : 'Newest'); fill(); } });
   }
-  ctl = listDialog({ key: 'hall', title: rtr((shame ? W.shameTitle : W.fameTitle) || title), heads: (W.heads || ['Name', 'When', 'Difficulty']).map(rtr), widths: [2.4, 2.4, 1.4], data: [0], select: (i) => { sel = i; }, buttons: btns, rows: [] });
+  ctl = listDialog({ key: 'hall', title: rtr((shame ? W.shameTitle : W.fameTitle) || title), note: eds.length > 1 ? rtr('Edition') + ': ' + (all ? rtr('All editions') : a.hallEdition(ed)) : null,
+    heads: (W.heads || ['Name', 'When', 'Difficulty']).concat(all ? ['Edition'] : []).map(rtr), widths: all ? [2.2, 1.8, 1.2, 2.4] : [2.4, 2.4, 1.4], data: [0], select: (i) => { sel = i; }, buttons: btns, rows: [] });
   if (ctl.btn.order) ctl.btn.order.style.display = everyone ? '' : 'none';
   fill(); if (!everyone && list.length) { ctl.btn.details.disabled = false; }
   return true;
 }
 // The Summary of Game Victory / Defeat (the classic window's rows, or the version's own: hall.summary); the check goes back to the Hall
 function openHallSummaryRemake(e, kind, back) {
-  const a = A(), G = a.G, H = HO.rules(G).hall, N = H.names, shame = kind === 'shame', W = H.words || {};
+  const a = A(), G = a.G, H = a.hallOf ? a.hallOf(e) : HO.rules(G).hall, N = H.names, shame = kind === 'shame', W = H.words || {};
   const heading = (shame ? W.loss : W.win) || (shame ? 'Summary of Game Defeat' : 'Summary of Game Victory');
-  const rows = H.summary ? H.summary(G, e, shame) : [[shame ? (H.loser ? H.loser(G) : 'Loser') : 'Winner:', e.name], ['Date:', H.date(e.time, G)], ['Difficulty:', String(e.difficulty)], ['# Humans:', String(e.humans)], ['# of Computers:', String(e.computers)], ['# Allies:', String(e.allies)],
+  const rows = H.summary ? H.summary(G, e, shame) : [[shame ? (H.loser ? H.loser(G) : 'Loser') : 'Winner:', e.name], ['Date:', a.hallDate(e)], ['Difficulty:', String(e.difficulty)], ['# Humans:', String(e.humans)], ['# of Computers:', String(e.computers)], ['# Allies:', String(e.allies)],
     ['Computer Intelligence:', N.iq[e.iq] || ''], ['Game Date:', String(e.year)], ['Galaxy Size:', [N.size[e.size], N.density[e.density], N.shape[e.shape]].filter(Boolean).join(', ')], ['Player Skill:', N.skill[e.skill] || ''], ['Armageddons:', String(e.armageddons)]];
   listDialog({ key: 'hallsummary', title: rtr(heading), widths: [3, 4], data: [1], ok: back, rows: rows.map(r => ({ cells: [rtr(r[0]), r.slice(1).join(' ')] })) });
   return true;

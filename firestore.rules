@@ -96,13 +96,14 @@ service cloud.firestore {
         return d.keys().hasOnly(['uid', 'name', 'kind', 'rules', 'edition', 'client', 'createdAt',
             'fameAt', 'fameDifficulty', 'shameAt', 'shameDifficulty',
             'humans', 'computers', 'shape', 'density', 'size', 'iq', 'year', 'allies', 'difficulty',
-            'yearsPerTurn', 'skill', 'armageddons', 'replays', 'time'])
+            'yearsPerTurn', 'skill', 'armageddons', 'replays', 'time', 'skin'])
           && d.keys().hasAll(['uid', 'name', 'kind', 'rules', 'createdAt', 'difficulty', 'time'])
           && d.uid == request.auth.uid
           && str(d.name, 1, 40)
           && d.rules == rules && str(rules, 1, 16)
           && (!('edition' in d) || str(d.edition, 0, 100))
           && (!('client' in d) || str(d.client, 0, 40))
+          && (!('skin' in d) || str(d.skin, 1, 16))
           && d.createdAt == request.time
           // the list it is in: fameAt / fameDifficulty or shameAt / shameDifficulty, not both
           && ((kind == 'fame' && d.fameAt == request.time && d.fameDifficulty == d.difficulty && !('shameAt' in d) && !('shameDifficulty' in d))

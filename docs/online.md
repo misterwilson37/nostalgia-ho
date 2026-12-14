@@ -30,6 +30,10 @@ Firebase project `nostalgia-ho` (Authentication and Firestore). No Analytics.
   (highest difficulty), of that ruleset's shared Hall, in the version's own columns;
   Details opens the version's Summary window. Not signed in, the list ends with one
   quiet line: "Sign in, or play as a guest, to add your games here."
+- **The AI rules' own Hall** (Claude's and Gemini's, 14 Dec 2026, Jake: their games stay apart):
+  the Game menu's Hall of Fame and Hall of Shame open it in an AI-rules game: this computer's
+  ("ho5.hall.ai") or Everyone's (each AI ruleset's shared Hall), an Edition list of the AI rules
+  only, the game's year (they are not rated) and the skin. Their wins add no points.
 - **Use names other players have added** (Account…): on by default once signed in. What
   the originals carried from game to game in their preferences or names file is pooled
   for everyone playing the same version (below, "Shared names"): the stars winners name
@@ -86,7 +90,8 @@ Firebase keeps its own sign-in in the browser's IndexedDB.
   `time`), and `uid`, `name` (the player's name in the game, through the decency filter:
   one it refuses goes up as "Anonymous Cowboy", and the player is told once), `kind`
   (`fame` or `shame`), `rules`, `edition`, `client`, `createdAt` (server time), and
-  `fameAt` + `fameDifficulty` or `shameAt` + `shameDifficulty` (so each list is one query
+  `skin` (the skin it was played in, from 14 Dec 2026; refused by the rules from before, so `postHall`
+  sends the entry again without it), `fameAt` + `fameDifficulty` or `shameAt` + `shameDifficulty` (so each list is one query
   on one field, with no composite index to make). 3.0.1's Play Again options stay on
   the computer.
 - `names/{pool}/{kind}/{name in lower case}`: one document per shared name: `name` (as
@@ -313,7 +318,7 @@ it says so on every page; Leave takes it off the list.
   `request.time`).
 - `halls/{rules}/entries/{id}`: anyone may read (signed in or not). Create only when
   signed in (a guest too), as yourself (`uid == request.auth.uid`), with the fields above
-  only: the name 1 to 40 characters, `rules` the path's, `createdAt` and `fameAt` /
+  only (`skin` a word of 1 to 16 characters): the name 1 to 40 characters, `rules` the path's, `createdAt` and `fameAt` /
   `shameAt` the server's time, the difficulty within ±10,000, the game's `time` within a
   day of the server's, whole numbers in range, short words at most 16 characters. No
   update by anyone; delete only by an admin.

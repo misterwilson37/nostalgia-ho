@@ -380,7 +380,12 @@ API.postHall = (o) => withSdk(F => decency().then((D) => {
   // (no composite index to make): fameAt / fameDifficulty, shameAt / shameDifficulty
   data[kind + 'At'] = F.serverTimestamp();
   data[kind + 'Difficulty'] = data.difficulty;
-  return F.addDoc(F.collection(S.db, 'halls', data.rules, 'entries'), data).then(d => ({ id: d.id, name, renamed: name !== raw.trim() }));
+  // the skin it was played in (14 Dec 2026; firestore.rules allows it from then): while the console still has the rules from before,
+  // the entry is refused with it, so it goes again without it
+  if (typeof e.skin === 'string' && e.skin.length >= 1 && e.skin.length <= 16) data.skin = e.skin;
+  const add = (x) => F.addDoc(F.collection(S.db, 'halls', x.rules, 'entries'), x);
+  return add(data).catch((err) => { if (!data.skin || !/permission/i.test(String(err && (err.code || err.message)))) throw err; const x = Object.assign({}, data); delete x.skin; return add(x); })
+    .then(d => ({ id: d.id, name, renamed: name !== raw.trim() }));
 }));
 // the 25 best (order 'top': highest difficulty) or newest entries of a
 // ruleset's Hall of Fame or Shame, each name passed through the filter
