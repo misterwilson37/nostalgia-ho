@@ -146,8 +146,9 @@ private repo, `originals/mac-2.0-manual/`) is now 2.0.1's Help the same way (7 D
   calls for Jake: `docs/proofread-2026-10.md`, "Round five"; settled by his rule of 10 Dec 2026, round six: official wording verbatim, the remake's own in the game's tone). Optional: release months from old archives (job 4).
 - ~~**Full Hoedown's play-changing ideas**~~ **Closed 14 Dec 2026** (`docs/hoedown.md`): 3.0.1's and 5.0.5's reports with no sender marked never built (Jake); 1.2's women computers moved to the patch (`womenComputers`); the untraced items closed; the colour-monitor joke every time on black-and-white skins with Full Hoedown, with a switch to the colour skin; Kansas, Hope and Ship on 1.2's and 2.0's "Let 'em Die" question with "Every version's jokes".
 - **Long term (Jake, 6 Dec):** ~~the AI-made skins' note in every language~~ (done 9 Dec 2026, `node tools/homage-lang.js`; its wording read by Gemini 10 Dec 2026, by no native speaker); a capture of 5.0.5 on Mac OS X. `docs/roadmap.md`.
-- **Waiting on others:** Delta Tao's answers (`docs/open-questions.md` section 1); files not in hand (1.2F's colour pictures, the
-  German DOS 2.0's disk 2); a real Amiga (optional).
+- **Waiting on others:** ~~Delta Tao's answers~~ (closed 14 Dec 2026, Jake: we won't get them; `docs/open-questions.md` kept as the
+  record); files not in hand: 1.2F's colour pictures and any copy of 1.0, wanted if they turn up (~~the German DOS 2.0's disk 2~~,
+  dropped 14 Dec 2026: not worth getting); a real Amiga (optional).
 - **Other versions** (5.0.5, the Palm, iOS / Android, the remake's own skins): see "Other versions" below.
 
 ## Other versions (audited 7 Dec)

@@ -1,5 +1,8 @@
 # Questions for Delta Tao
 
+> **Closed, 14 Dec 2026 (Jake): no answers are expected from Delta Tao.** Kept as the record of what the code could not
+> settle and what the remake chose; each entry's "For now" is what the remake does. Not a to-do list.
+
 Jake's web remake of Spaceward Ho! plays each release of the game by its own rules, read
 from the original programs, so almost every question has been answered by the code
 itself. This page is what's left: a few things the code can't tell us, the parts not

@@ -96,8 +96,13 @@ function fleetInfo12(G, f) {
 // is 4 - 2 x (skill - 1), so Normal too.
 const FIXED = { shape: 'circle', size: 'small', density: 'dense', iq: 'average', computers: 1, start: 'normal',
   female: false, novas: false, alliances: false, luck: false, yearsPerTurn: 10 };
+// The patch (womenComputers, below) keeps the humans' own choice, New Game's Cowboy or Cowgirl hat
+// (Jake, 14 Dec 2026): 1.2 never asks (its only window is the name and password, DoPasswordDlg), so
+// the hat is the remake's question, and a woman's icons are 2.0's (+500), as for the computers.
 function fixOptions(opts) {
+  const keep = !!opts.patch, female = opts.female;
   Object.assign(opts, FIXED);
+  if (keep) { opts.female = female; return; }
   if (Array.isArray(opts.humans)) opts.humans = opts.humans.map(h => Object.assign({}, h, { female: false }));
 }
 
@@ -581,7 +586,7 @@ E.registerRules('12', Object.assign({}, D, {
     { id: 'colonyBars32', title: 'The computer’s colony bars no longer overflow',
       text: 'When the computer gave a colony more than $2,147,483 for one part, the sum overflowed and the colony’s bars came out wrong. The patch works them out without overflowing.' },
     { id: 'womenComputers', title: 'The computers can be women',
-      text: '1.2 has a list of twenty women’s names for the computers (Agathe, Aglaé, Ginette, “3615”, Sue LN …), but it makes every player a man, so the list is never used. The patch makes each computer a woman half the time, as 2.0 does, and names her from that list.' },
+      text: '1.2 has a list of twenty women’s names for the computers (Agathe, Aglaé, Ginette, “3615”, Sue LN …), but it makes every player a man, so the list is never used. The patch makes each computer a woman half the time, as 2.0 does, and names her from that list. Your own Cowgirl hat counts too.' },
     { id: 'endTurnSeen', title: 'The End Turn button shows on a black and white Mac',
       text: '1.2’s End Turn button is a picture in a colour format that a Mac Plus or SE cannot draw, so on those Macs (the System 6 look here) the button was invisible, though a click where it should be still ended the turn. The patch shows it.' },
   ].concat(E.TRANSLATIONS_FIX), // (the Turkish 1.2's corrections: js/languages.js turkish20)

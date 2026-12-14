@@ -135,7 +135,9 @@ language update in the patch, never the default. So the patch carries them, in t
    list is never used (`docs/12-findings.md`, "Gender"). *Fix* (Jake, 14 Dec 2026: "Women ain't no joke!"; it had
    been a Full Hoedown idea): each computer is a woman half the time by 2.0's rule (`FUN_1050_1ec9`,
    random(0, 1); `js/rules-dos.js` `FEMALE_COMPUTERS`), one draw of the game's numbers a computer, at the same
-   place as 2.0's (`engine.js` `newGame`; `js/rules-12.js` `femaleComputers`). The humans stay men.
+   place as 2.0's (`engine.js` `newGame`; `js/rules-12.js` `femaleComputers`). The humans keep New Game's Cowboy
+   or Cowgirl hat (Jake, 14 Dec 2026; `fixOptions`): 1.2 never asks, its only window being the name and password
+   (`DoPasswordDlg`), so the hat is the remake's question.
 
 ### Quirk or design (left as released)
 
