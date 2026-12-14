@@ -100,7 +100,7 @@ private repo, `originals/mac-2.0-manual/`) is now 2.0.1's Help the same way (7 D
   click or a tap: a Finder-style desktop (System 6, 7, 7.5, 8, 9), Aqua with a dock, Windows 95 with a taskbar, Windows 3.1's group window, Workbench, the Palm launcher, a
   phone home screen (iOS 6 and 10, Android 4, Fire OS), a browser page (the nine browser looks), and the DOS prompt for the DOS look. The DOS skin keeps its own, always on.
   Looked at in all 24 looks at 1280 x 800 and some at 844 x 390 (9 Dec); F10, any key and Escape checked. **Left:** it is built to the brief's table, not from captures of
-  anything (invented, no logos), so the looks are simple; the icons are line glyphs drawn in `GL` (envelope, clock, folder, camera ...: generic, no files). Jake to look and say which to polish. `test.js <ruleset> --hoedown --digest` re-run 9 Dec 2026 in all 13 rulesets: each digest is the same with Hoedown on or off.
+  anything (invented, no logos), so the looks are simple; the icons are line glyphs drawn in `GL` (envelope, clock, folder, camera ...: generic, no files). ~~Jake to look and say which to polish.~~ Jake looked at all 24 (14 Dec 2026): "Boss keys are fine." `test.js <ruleset> --hoedown --digest` re-run 9 Dec 2026 in all 13 rulesets: each digest is the same with Hoedown on or off.
 - **Online:** ~~publish the latest `firestore.rules`~~ done: the rules Jake pasted from the console on 9 Dec 2026 match the repo's file (last changed `6c72e42`) line for line; hide each player's empire from the others' pages;
   notifications outside the tab (Cloud Functions); the skin on the shared Hall (needs `firestore.rules` changed); the iOS skin's Hall
   has no Edition list. Optional: sign-in from spacewardho.com. `docs/online.md`, `docs/roadmap.md` items 13-14.
@@ -143,7 +143,7 @@ private repo, `originals/mac-2.0-manual/`) is now 2.0.1's Help the same way (7 D
   (12 Dec 2026): the original only slides it by click and drag, so the wheel and a touchpad now scroll it only with the modern conveniences on (`docs/real-play.md`, "Firefox"). Also from `docs/fonts.md`: the Mac 4.0.5, Windows 95 and Palm panels keep off-native text sizes,
   and Mac OS 9's smooth Charcoal has no stand-in.
 - ~~**The adapted translations not yet audited for the rule**~~ **Done** (round four, October; checked again by script 10 Dec 2026, five lines put right, four wording
-  calls for Jake: `docs/proofread-2026-10.md`, "Round five"). Optional: release months from old archives (job 4).
+  calls for Jake: `docs/proofread-2026-10.md`, "Round five"; settled by his rule of 10 Dec 2026, round six: official wording verbatim, the remake's own in the game's tone). Optional: release months from old archives (job 4).
 - ~~**Full Hoedown's play-changing ideas**~~ **Closed 14 Dec 2026** (`docs/hoedown.md`): 3.0.1's and 5.0.5's reports with no sender marked never built (Jake); 1.2's women computers moved to the patch (`womenComputers`); the untraced items closed; the colour-monitor joke every time on black-and-white skins with Full Hoedown, with a switch to the colour skin; Kansas, Hope and Ship on 1.2's and 2.0's "Let 'em Die" question with "Every version's jokes".
 - **Long term (Jake, 6 Dec):** ~~the AI-made skins' note in every language~~ (done 9 Dec 2026, `node tools/homage-lang.js`; its wording read by Gemini 10 Dec 2026, by no native speaker); a capture of 5.0.5 on Mac OS X. `docs/roadmap.md`.
 - **Waiting on others:** Delta Tao's answers (`docs/open-questions.md` section 1); files not in hand (1.2F's colour pictures, the
