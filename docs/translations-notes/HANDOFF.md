@@ -12,8 +12,8 @@ Windows 2.0 help (166) in French, German, Spanish and Turkish: `docs/translation
 the earlier manuals' lines (`-0c/-0d/-0e/-0f` tables; `-1` is the hand-written one). Wired into `js/help.js` (`10`, `12`, `mac20`). **Not read by anyone
 but Claude.** For Gemini: `python3 tools/manuals/translate/helper-reviewpage-mac-win.py <out-dir>` (one Markdown file per language, 1.1.0; rows marked new / reused). Then fix
 in the tables, rebuild with `manualtr.py build`, re-run `build-manuals.py --check` and `manual-links.js`. The Mac 2.0 English is machine-read (OCR)
-text from Jake's scan (private repo `originals/mac-2.0-manual/`), so oddities in it are in all four translations. **All four languages Gemini-reviewed and fixed the same day** (README, "Gemini's review of the Turkish", "... of the Spanish", "... of the German" and "... of the French, 14 Dec"; no native speaker has read them). Decision 3 below is half done: the manuals are; the games'
-languages (2.0 has no Turkish, the AI homages) are not.
+text from Jake's scan (private repo `originals/mac-2.0-manual/`), so oddities in it are in all four translations. **All four languages Gemini-reviewed and fixed the same day** (README, "Gemini's review of the Turkish", "... of the Spanish", "... of the German" and "... of the French, 14 Dec"; no native speaker has read them). Decision 3 below is mostly done: the manuals are, and every version with a 2.0-family or later game has Turkish (the "2.0 has no Turkish" note was stale: DOS 2.0, Mac 2.0.1 and 1.2 had the remake's Turkish already; the Amiga got Turkish and Spanish 14 Dec 2026). Left English-only: Mac 1.0 (reconstructed) and the AI homages (Claude, Gemini).
+The Windows 2.0 help is wired (Help on Ho! and F1 in the Windows look: `HOMANUALS.win20`, `openWinHelp`).
 manuals: 5.0.5 table, reuse for the rest, helper fix); Capitán Churro (the Spanish notes and all four Spanish manuals);
 Kaptan Kadayıf (the Turkish notes, the Turkish 5.0.5 manual, the song rule); **Paşa Pişmaniye** (the Turkish 4.0.5, 3.0.1 and DOS 2.0
 manuals); **Pâtisserie Pamplemousse** (14 Dec 2026: the Mac 1.0, Mac 2.0 and Windows 2.0 manuals, all four languages). Pick a different name next time; log it here.
@@ -125,7 +125,7 @@ Translation work is complete for the notes and manuals: four languages, four man
    notes entry says so. Not a second copy of the pages (Rule 9). The 31 Word-export `<link>` tags (`*_files/filelist.xml`,
    `editdata.mso`) are invisible and stay. The remake's English copy is otherwise faithful: 12 pages differ from the originals only by an
    added `<meta charset="utf-8">`, visible text identical in all.
-3. **Not every version has every language** (2.0 has no Turkish; the AI homages are English only). Jake wants to tackle that next, once the
+3. **Not every version has every language** (DOS and Mac 2.0 had no official Turkish, so they carry the remake's; since 14 Dec 2026 only Mac 1.0 and the AI homages are English only). Jake wants to tackle that next, once the
    translations are done: a job for another Claudling, to be planned with him then.
 
 

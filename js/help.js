@@ -152,6 +152,8 @@ root.HOMANUALS = {
   // Mac 4.0.5 (js/rules-mac405.js): its manual isn't in the archive; the same version's Windows help is the closest
   mac405: { en: ['assets/manuals/4.0.5/index.html', 'Spaceward Ho! 4.0.5 help (Windows; the same version as Mac 4.0.5)'], fr: ['assets/manuals/4.0.5-fr/index.html', 'Spaceward Ho! 4.0.5 help (Windows; the same version as Mac 4.0.5)'], de: ['assets/manuals/4.0.5-de/index.html', 'Spaceward Ho! 4.0.5 help (Windows; the same version as Mac 4.0.5)'], es: ['assets/manuals/4.0.5-es/index.html', 'Spaceward Ho! 4.0.5 help (Windows; the same version as Mac 4.0.5)'], tr: ['assets/manuals/4.0.5-tr/index.html', 'Spaceward Ho! 4.0.5 help (Windows; the same version as Mac 4.0.5)'] },
 };
+// the Windows 2.0 program's own help (HOHELP.HLP, converted from HOHELP.HLP, docs/manuals/README.md; in all five languages, 14 Dec 2026): what Help on Ho! and F1 open in the Windows look (js/skins/dos/ui.js)
+root.HOMANUALS.win20 = { en: ['assets/manuals/2.0-windows/index.html', 'Spaceward Ho! 2.0 help (Windows)'], fr: ['assets/manuals/2.0-windows-fr/index.html', 'Spaceward Ho! 2.0 help (Windows)'], de: ['assets/manuals/2.0-windows-de/index.html', 'Spaceward Ho! 2.0 help (Windows)'], es: ['assets/manuals/2.0-windows-es/index.html', 'Spaceward Ho! 2.0 help (Windows)'], tr: ['assets/manuals/2.0-windows-tr/index.html', 'Spaceward Ho! 2.0 help (Windows)'] };
 root.HOMANUALS.android = root.HOMANUALS.ios;
 root.HOMANUALS.amiga = root.HOMANUALS.dos; // (no Amiga manual in the archive: the DOS 2.0 one, the same version)
 // the Mac editions' hover help: the same version's other edition's texts. Mac 2.0.1's are the DOS 2.0

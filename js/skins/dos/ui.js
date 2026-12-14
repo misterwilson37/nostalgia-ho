@@ -471,7 +471,7 @@ function menuLayoutDos() {
     const iu = M.Options.findIndex(i => i[0] === 'I’ll Update Turns');
     if (iu >= 0) M.Options[iu] = it('I’ll Update Turns', () => {}, { ghost: noGame, checked: () => !noGame() });
     M.Window = [it('Tech Spending Window', () => {}, { key: 'Alt+1' }), ['Report Window', 'Galaxy/Report window…'], '-', it('Clean Up Windows', () => {}, { ghost: off }), M.Window[2]];
-    M.Help = [it('Help on Ho!', () => A().openHelp(), { key: 'F1' })]; // (F1 shown and taken, as captured: shot 54; dosKeys)
+    M.Help = [it('Help on Ho!', () => A().openWinHelp(), { key: 'F1' })]; // (F1 shown and taken, as captured: shot 54; dosKeys)
   } else if (win === 'win31') M.Help = [['How to play', 'Help/How to play']];
   return M;
 }
@@ -538,7 +538,7 @@ function dosKeys() {
   // F1: Help on Ho! (the Windows program's Help menu, shot 54), the remake's How to play; not while a window of the remake's is open
   document.addEventListener('keydown', (e) => {
     if (e.key !== 'F1' || !frameOn() || !winOn() || e.ctrlKey || e.metaKey || e.altKey || document.querySelector('.scrim')) return;
-    e.preventDefault(); window.HOAPI.openHelp();
+    e.preventDefault(); window.HOAPI.openWinHelp();
   });
   document.addEventListener('keydown', (e) => {
     if (!frameOn() || !winOn() || e.ctrlKey || e.metaKey || e.shiftKey || e.key.length !== 1 || !/[a-z]/i.test(e.key)) return;

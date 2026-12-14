@@ -118,6 +118,10 @@ source lines; "the remake's" are the lines marked `'remake'` (`js/lang-remake.js
 | Mac 2.0.1 | French (the remake's) | 56 | 3 | 1 | – |
 | Mac 2.0.1 | Turkish (the remake's) | 31 | 12 | 17 | – |
 | Mac 2.0.1 | Spanish (the remake's) | 0 | 0 | 60 | – |
+| Amiga 2.0 | German (official) | 55 | 2 | 3 | – |
+| Amiga 2.0 | French (the remake's) | 57 | 3 | 1 | – |
+| Amiga 2.0 | Turkish (the remake's; since 14 Dec 2026) | 32 | 12 | 17 | – |
+| Amiga 2.0 | Spanish (the remake's; since 14 Dec 2026) | 0 | 0 | 61 | – |
 | Mac 3.0.1 | French (official, 3.0.1F) | 127 | 4 | 1 | – |
 | Mac 3.0.1 | Turkish (the remake's) | 116 | 12 | 4 | – |
 | Mac 3.0.1 | German (the remake's) | 30 | 13 | 89 | – |
@@ -627,7 +631,7 @@ Center), and the hover help (`js/help.js`, the manuals' words trimmed for a tool
   read: a game's language isn't a choice of the interface's;
 - **on the title screen**, the player's choice, else English;
 - **in New Game**, the Language menu starts from the player's choice; a version that
-  hasn't got it (2.0 has no Turkish; the AI homages are English only) starts in English
+  hasn't got it (Mac 1.0 and the AI homages are English only) starts in English
   and says so under the menu in the player's language ("Türkçe bu sürümün dilleri
   arasında yok: oyun İngilizce olacak."). The window shows the language its menu has
   chosen;

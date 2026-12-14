@@ -5940,6 +5940,11 @@ function manualFor(id) {
 const manualEnglish = () => { const e = manualEntry(), own = e && !Array.isArray(e) ? e : null; return UIL.lang !== 'en' && !(own && own[UIL.lang]); };
 // a 5.0.5 hint in the interface's language (5.0.5's say has its hints)
 const tipSay = (t) => { if (UIL.lang === 'en') return t.trim(); const g = { rules: 'original', opts: { lang: UIL.lang } }, a = HO.say(g, t); return a !== t ? a : HO.say(g, t.trim()); };
+// the Windows 2.0 program's Help on Ho! (and F1): its own help file, converted (HOMANUALS.win20), in the game's language; a new tab, as the Help menu's manual is
+function openWinHelp() {
+  const e = (window.HOMANUALS || {}).win20; if (!e) return openHelp();
+  window.open((e[UIL.lang] || e.en)[0], '_blank', 'noopener');
+}
 function openHelp() {
   if ((screensOf(rulesId()) || {}).help) return openHelpScreen();
   const tips = HO.DATA.tips || [];
@@ -7766,7 +7771,7 @@ window.addEventListener('DOMContentLoaded', () => {
     toast, modal, closeModal, confirmBox, markYesNo, alertOver, renderPanel, prefReview, budgetScale: () => HO.barScale(G, 'budget', barPick()), flipBarScale, renderMsg, draw, save, Sound, beep, guard,
     shipPic, shipImgEl, starLook, fleetOrder, reportAction, msgIconEl, msgReportNo: (m) => { const l = originalLook(m); return l ? l.id : null; }, curFleet, centerOn, zoomAt, markInferred, resize, map: () => ({ w: mapW, h: mapH, ready: !!cv }),
     fit() { UI.fitted = false; fit(); draw(); }, clampView,
-    openBuild, openSplit, openOrganize, organizeStyle, openPlayers, openCompare, openSkills, openScrapTypes, openBattle, lastBattles, battleName, openReports, openAbout, openHelp,
+    openBuild, openSplit, openOrganize, organizeStyle, openPlayers, openCompare, openSkills, openScrapTypes, openBattle, lastBattles, battleName, openReports, openAbout, openHelp, openWinHelp,
     openRadicalHand, showRank, openWinWindows, openYouWon, openYouLost, // (the originals' own windows, for the tests)
     appFleetPaths: (c) => { if (G && UI.view) appFleetPaths(c); },
     quitToTitle, evacuateClick, evacuateHere, evacuateLabel, evacuateShown, // (the iOS skin's evacuate button beside the selected colony's bar)

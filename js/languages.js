@@ -1863,7 +1863,7 @@ function spanish20(rs, en, panel) {
   out.missing = T.missing.slice();
   return out;
 }
-for (const [rs, panel] of [[DOS, { name: 15, cls: 15, dots: '...' }], [MAC20, { dots: '…' }]]) {
+for (const [rs, panel] of [[DOS, { name: 15, cls: 15, dots: '...' }], [MAC20, { dots: '…' }], [AMIGA, { name: 15, cls: 15, dots: '...' }]]) {
   if (!rs) continue;
   rs.languages = rs.languages.concat(['es']);
   rs.lang = Object.assign({}, rs.lang, { es: spanish20(rs, rs, panel) });
@@ -1927,7 +1927,7 @@ function turkish20(rs, en, panel) {
 const lazyTr20 = (rs, en, panel) => lazyLang(() => turkish20(rs, en, panel), TR20_KEYS.concat(rs.forceEndTurn ? ['forceEndTurn'] : []));
 // Turkish after French, before Spanish, as the later versions list them
 const withTr = (list) => { const i = list.indexOf('es'); return i < 0 ? list.concat(['tr']) : list.slice(0, i).concat(['tr'], list.slice(i)); };
-for (const [rs, panel] of [[DOS, { name: 15, cls: 15, dots: '...' }], [MAC20, { dots: '…' }]]) {
+for (const [rs, panel] of [[DOS, { name: 15, cls: 15, dots: '...' }], [MAC20, { dots: '…' }], [AMIGA, { name: 15, cls: 15, dots: '...' }]]) {
   if (!rs) continue;
   rs.languages = withTr(rs.languages);
   rs.lang = Object.assign({}, rs.lang, { tr: lazyTr20(rs, rs, panel) });
