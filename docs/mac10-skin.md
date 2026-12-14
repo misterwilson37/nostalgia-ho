@@ -118,6 +118,10 @@ number worked out from a 1.0 figure and checked against something else), **GUESS
 Not in the rules: Turn Length's clock, joining a game until two turns have passed (the remake's people all start together), Spend On New
 Stars as a choice (1.2's automatic share is always on). (Graphic Battles is the skin's: below.)
 
+**The 1.0.1 patch's battle fix** (14 Dec 2026, Jake): its battles are 1.2's, so a colony defended by ships of all 20 designs makes a
+21st group and loses its ships and itself without a shot (`CalcOneGroup`, `docs/fixes.md`, Mac 1.2's `groups21`); the patch takes 1.2's
+fix, and the patch line in New Game says so.
+
 **The End Turn button** is the 1.0.1 patch's (fix `endTurnButton`, `js/rules-10.js`; Jake, 3 December 2026): the 1.0 manual names no
 way to end a turn, and its Star Map figure (p. 9) has a star where 1.2's button sits, so unpatched 1.0 has none and File > End Turn ends
 the turn. Patched, 1.2's picture at 1.2's place (the map's top left, 3 and 2 pixels in) with 1.2's click. 1.2's is invisible in the System

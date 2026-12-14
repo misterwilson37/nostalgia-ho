@@ -129,11 +129,13 @@ E.registerRules('10', Object.assign({}, R12, {
   ai: '12', // GUESS: 1.2's computer players (2.0 "rewrote" 1.0's: p. 69), playing at 1.0's rates (rs.grLimit)
   // (1.0.1: no copy of 1.0 survives, so there is nothing of its own to fix; the patch gives it 1.2's End Turn button, which the manual's
   // Star Map figure, p. 9, doesn't have, and which the Mac 1.0 skin shows in every look: Jake, 3 Dec 2026)
+  // and 1.2's 'groups21' (its battle is 1.2's: a colony defended by all 20 designs makes a 21st group; Jake, 14 Dec 2026)
   patchVersion: null,
-  patchLine: 'Apply the %s patch: an End Turn button on the map (the manual shows none, but every later version has one)',
+  patchLine: 'Apply the %s patch: an End Turn button on the map (the manual shows none, but every later version has one); a colony defended by all 20 designs no longer loses without a shot',
   fixes: [
     { id: 'endTurnButton', title: 'An End Turn button on the map',
       text: 'The 1.0 manual’s picture of the Star Map shows no End Turn button, so the game rebuilt from it has none: the File menu ends the turn. But every later version has a button, and it certainly helps. The patch puts 1.2’s at the map’s top left, where 1.2 has it; a click on it ends the turn. Unlike 1.2’s, it shows on a black and white Mac too.' },
+    R12.fixes.find(f => f.id === 'groups21'),
   ],
 }));
 })(this);

@@ -28,7 +28,7 @@ differences so far but is not a line-by-line reading.
 
 | Version | Read in full, routine by routine | Compared by calls and constants only (not line by line) |
 |---|---|---|
-| Mac 1.0 | no program exists; its rules are 1.2's with the manual's differences (`docs/mac10-skin.md`) | |
+| Mac 1.0 | no program exists; its rules are 1.2's with the manual's differences (`docs/mac10-skin.md`); its patch takes 1.2's `groups21` (14 Dec 2026) | |
 | Mac 1.2F | all 114 rule routines (`docs/coverage-12.md`) | |
 | DOS / Windows 2.0 | all 119 rule routines (`docs/coverage-20.md`) | |
 | Mac 2.0.1 | every routine inventoried and its 118 rule routines compared line by line (13 Dec 2026, `docs/coverage-mac201.md`): 89 are 1.2F's instructions, the other 22 and the dialogs read against Windows 2.0; no rule differs beyond `js/rules-mac20.js` | |
