@@ -86,8 +86,11 @@ These are where its code differs from Windows 2.0's, and so from the DOS 2.0 rul
    new galaxy", cut to "Create "; the file's first name never drawn) can't happen in the original. **The remake fixes
    that for good (Jake, 14 Dec 2026), not as a patch fix:** Name a Star names a star in the Amiga ruleset as in DOS 2.0
    (the kept names join the list as the names file would), and says so when you name one (`nameAStar.fixedNote`, "The
-   Amiga game forgot every name it was given; the remake keeps them") and in About this version. With kept names, the
-   `GiveStarsValues` slip shows, and the patch's `starNameFile` puts it right. `FUN_00126308` also saves `FNM` only when
+   Amiga game forgot every name it was given; the remake keeps them") and in About this version. And at Jake's suggestion
+   the slip is honoured rather than patched: every galaxy's names file starts with an entry of its own, "Create " ("Neue
+   Ga"), so a draw of 215 shows "Create " as the original would, the file's first entry is that one, and every kept name is
+   drawn. Patched and unpatched galaxies are then the same, so the patch fix `starNameFile` (13-14 Dec) was dropped.
+   `FUN_00126308` also saves `FNM` only when
    `SNM` is there (it tests the wrong handle), which doesn't touch play.
 6. **A fleet scrapped in hyperspace** (the report's name and metal, read big-endian: `docs/amiga-skin.md`, "Rules differences
    found"). Built as `js/rules-dos.js` `limboAmiga20`.
@@ -100,8 +103,11 @@ These are where its code differs from Windows 2.0's, and so from the DOS 2.0 rul
    can come out differently from the real one. Built as `rs.battleGroups` and `rs.battleShown` (the Amiga skin's battle
    window, `openBattle`, sets it, not saved with the game); the patch's `battleGroups` uses 4 from the start, so a review,
    fought again from the record's own seed (+0xae, set @11dca6) with the same limit, comes out as the real battle did. (The
-   limit is 3 below 256 screen lines, 4 to 399, 5 from 400: `DAT_00206de4` @11dcd4-11dd04.) Not built unpatched: the
-   review fought again (the remake shows the battle as it was fought).
+   limit is 3 below 256 screen lines, 4 to 399, 5 from 400: `DAT_00206de4` @11dcd4-11dd04.) **Built unpatched too (14 Dec
+   2026, at Jake's ask):** each duel keeps its start (`R.re`: the random state, the ships by design, the planet and its
+   weapons, the limit), and a review fights it again with 4 on a copy of the game (`js/rules-dos.js` `refightDuel`,
+   `js/rules-amiga.js` `reviewBattle`); the game keeps the real result. Checked: fought again with its own limit, each of
+   360 duels in 6 games came out exactly as the real one; with 4, 82 of them differently.
 10. **A fleet's words in a report** (`FUN_00117ac4`; 14 Dec 2026): "Ein %s (%d/%d) %s" and its two other forms with the
    design's name and the class whole, the result cut at 40 (DOS cuts the name at 15 and the class at 11, then at 40). With
    the remake's 15-letter design names only German reaches 40 ("… Kolonieschiff"). Built (`js/rules-amiga.js` `shipsDescA`,
@@ -129,7 +135,7 @@ the patch's `colonyBars32`); a fleet scrapped in hyperspace (`ScrapFleetsAndType
 Amiga's own: `docs/amiga-skin.md`, "Rules differences found"); `DoGameEndStuff` (dying becomes `year − 10`); the meteor report's stale name (above).
 
 Open (14 Dec 2026): more than 20 groups in a battle makes the programs' count −1, so no battle is fought (the remake stops at
-20; not built); an unpatched review fought again (above, 8; not built); the 154 other routines.
+20; not built); the 154 other routines.
 
 Looked at and closed (14 Dec 2026): `ColonizeAndExplore` founds a colony where the star isn't yours, the remake where it is
 nobody's; in 2.0 (no alliances, battles fought to the end first) a colony ship is never at another player's colony, so the

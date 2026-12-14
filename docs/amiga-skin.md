@@ -28,7 +28,7 @@ The display audit is finished (`node tools/display-audit.js amiga20`: 861 functi
    scrap report. **All 96 rule routines read line by line by the end of 13 Dec 2026**, which settled the meteor report (the
    stale name, read as the Mac reads it) and the names file (nothing writes it; Name a Star kept nothing, which the remake fixes outside the patch since 14 Dec 2026), and found two more
    differences, built the same day: the Random galaxy widens when it can't place a star, and a battle's groups are limited
-   (to 4) only once a battle has been shown (the patch's `battleGroups`). The Name a Star window's German words are now the
+   (to 4) only once a battle has been shown (the patch's `battleGroups`); unpatched, a reviewed battle is fought again with 4, as on the Amiga (14 Dec 2026). The Name a Star window's German words are now the
    Amiga's, "Taufen Sie einen Stern:" (string 830). Open: `docs/coverage-amiga20.md`, the end of "What the Amiga does
    differently".
 

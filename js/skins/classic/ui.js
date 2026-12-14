@@ -3639,9 +3639,10 @@ function pileShots(round, e, VB) {
 // plays that; the others keep the remake's own scheme
 function shotSnd(ev, dflt) { return HO.rules(G).battleSounds && ev.snd ? ev.snd : dflt; }
 function openBattle(bid, live) { // (live: announced in the turn's reports, not reviewed from a menu; a skin's own window may draw the two apart)
-  const b = G.battles.find(x => x.id === bid);
+  let b = G.battles.find(x => x.id === bid);
   if (!b) { const aw = alertWords('battleGone'); if (aw) alertOver(aw, (G.opts && G.opts.lang) || HO.ownLanguage(HO.ownRules(G))); else toast('The record of that battle is no longer available.'); return; }
   if (HO.rules(G).battleShown) HO.rules(G).battleShown(G); // (the Amiga: a shown battle sets its group limit, rules-amiga battleGroups)
+  if (HO.rules(G).reviewBattle) b = HO.rules(G).reviewBattle(G, b); // (the Amiga: the review fights the duel again, rules-amiga)
   if (HO.rules(G).battlePanel) { openBattlePanel(b, live); return; }
   const c = el('canvas', { class: 'bcv', width: 760, height: 380 });
   const status = el('p', { class: 'sub' }, '');

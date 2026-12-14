@@ -60,8 +60,11 @@ const D = E.RULESETS.dos;
 // the list is always the 215, and "Create " is never drawn. The remake's
 // Name a Star names a star all the same (Jake, 14 Dec 2026: a bug fixed for
 // the rest of the game, not a patch fix; the window says so, nameAStar.
-// fixedNote): the kept names join the list as the names file would, and the
-// slip above shows (the patch's 'starNameFile').
+// fixedNote): the kept names join the list as the names file would. And so
+// that the slip above is honoured and loses no one's name (Jake, 14 Dec
+// 2026), every galaxy's names file starts with an entry of its own, "Create "
+// ("Neue Ga"): the slip shows it in its place and every kept name after it
+// is drawn, so there is nothing left for a patch to fix.
 const STARS_EN = [
   'Urmel', 'Eimer', 'Mitropa', 'Trüffel', 'Fussel', 'Bebbo V', 'Gantenb', 'Suff', 'Bier', 'Wams', 'Tunix', 'Lost Ho', 'Dope',
   'Hasch', 'Rat', 'Wanne', 'Obstler', 'Bebbo I', 'Tassa', 'Wassa', 'Massa', 'Terra', 'Mars', 'Fanta', 'Koala', 'Sol', 'Sirius',
@@ -102,15 +105,15 @@ const STARS_DE = [
 ];
 const NO_NAME = { en: 'Create ', de: 'Neue Ga' }; // string 334, cut to 7
 function pickStarNames(G, base, pool, n) {
-  const N = base.length + pool.length, used = new Array(N).fill(false), out = [], fixed = E.fixed(G, 'starNameFile');
+  const NN = NO_NAME[G.opts && G.opts.lang === 'de' ? 'de' : 'en'];
+  pool = [NN].concat(pool); // (the names file's own first entry: see above)
+  const N = base.length + pool.length, used = new Array(N).fill(false), out = [];
   for (let i = 0; i < Math.min(n, N); i++) {
     let r = E.RI(G, 0, N - 1);
     while (used[r]) if (++r >= N) r = 0;
     used[r] = true;
-    // the patch (fix 'starNameFile'): the names file's names as they are, the first one too
-    if (fixed) out.push(r < base.length ? base[r] : pool[r - base.length]);
-    else if (r < base.length) out.push(base[r]);
-    else if (r === base.length) out.push(NO_NAME[G.opts && G.opts.lang === 'de' ? 'de' : 'en']);
+    if (r < base.length) out.push(base[r]);
+    else if (r === base.length) out.push(NN); // (string 334, the slip: the file's first entry, which is "Create " too)
     else out.push(pool[r - base.length]);
   }
   return out.map(x => x.slice(0, 7));
@@ -160,9 +163,7 @@ const FIXES = D.fixes.filter(f => f.id !== 'attack16' && f.id !== 'yesNoKeys').m
   .concat([{ id: 'battleGroups', title: 'Battles are fought in groups from the first one',
     text: 'The program limited a battle’s groups by the screen’s height (4 on a 256-line screen), but set that limit only when a battle was shown, so until a battle was reviewed every design fought as one group, and a reviewed battle could be fought differently from the real one. The patch uses the screen’s 4 from the start.' },
     { id: 'fleetText40', title: 'Fleets in the reports are named in full',
-    text: 'The program cut the words for a fleet in a report at 40 letters, so a fleet of a design with a long name lost the end of its class, or more. The patch writes them whole.' },
-    { id: 'starNameFile', title: 'Star names from earlier games are drawn as they are',
-    text: 'When names kept from earlier games joined the star names, the program counted them one place off: one number gave a star the first seven letters of the next text in its list, “Create ” (in German “Neue Ga”), and the first kept name was never drawn. The patch draws every kept name and no stray text.' }]);
+    text: 'The program cut the words for a fleet in a report at 40 letters, so a fleet of a design with a long name lost the end of its class, or more. The patch writes them whole.' }]);
 
 E.registerRules('amiga', Object.assign({}, D, {
   label: 'Amiga 2.0 (1994)',
@@ -185,15 +186,24 @@ E.registerRules('amiga', Object.assign({}, D, {
   // battle's group limit (data+0x6de4) is 0 when the program starts and is
   // set only when a battle is shown: 3 under 256 lines, 4 to 399, 5 from 400
   // (the skin's 640 x 256 screen: 4). The turn's battles are never shown
-  // (DoBattleStage calls DoOneBattle with 0, @11f446); reviewing one
-  // (FUN_0011f3e8) fights it again, shown. So until a battle is reviewed in a
-  // session every design is one group (rules-dos battle: N = the side's
-  // ships), then 4 at most; with the patch 4 from the start. (Windows and the
-  // Mac: 5.) The review fights again with the limit then in force, so it can
-  // differ from the turn's battle; the remake's review shows the battle as
-  // it was fought.
+  // (DoBattleStage calls DoOneBattle with 0, @11db76); reviewing one
+  // (FUN_0011f3e8, its call @11f446) fights it again, shown, from the
+  // record: RND seeded from the record's +0xae (@11dca6) and the ships it
+  // started with. So until a battle is reviewed in a session every design is
+  // one group (rules-dos battle: N = the side's ships), then 4 at most; with
+  // the patch 4 from the start. (Windows and the Mac: 5.) The review is
+  // fought with 4, so where the turn's duel had 0 it can come out otherwise
+  // (14 Dec 2026, at Jake's ask: built, rules-dos refightDuel; the review
+  // shows the duel fought again, the game keeps the real one). With the patch
+  // the two are the same.
   battleGroups: (G) => (E.fixed(G, 'battleGroups') || G._amigaShown ? 4 : 0),
   battleShown: (G) => { if (!G._amigaShown) Object.defineProperty(G, '_amigaShown', { value: true, enumerable: false, writable: true, configurable: true }); },
+  battleRefight: true,
+  reviewBattle: (G, b) => {
+    if (!b || !b.re || E.fixed(G, 'battleGroups') || b.re.lim === 4) return b; // (fought with 4: the review is the same duel)
+    if (!b._re) Object.defineProperty(b, '_re', { value: D.refightDuel(G, b, 4) || b, enumerable: false, configurable: true });
+    return b._re;
+  },
   fixes: FIXES,
   patchVersion: null,                     // 2.0.1, as engine.js names a version's patch
 }));

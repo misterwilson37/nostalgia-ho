@@ -633,7 +633,10 @@ function battle(G, sid, hooks) {
   // counts) and more than its designs (the defender: plus one); with as many
   // designs as the limit, N is the side's ships. Both sides use the larger N,
   // so a side with many designs makes the other's groups as big as its fleet.
-  const LIM = E.rules(G).battleGroups ? E.rules(G).battleGroups(G) : 5;
+  const RF = hooks && hooks.refight; // (a duel fought again for its review: refightDuel, below)
+  const LIM = RF ? RF.lim : E.rules(G).battleGroups ? E.rules(G).battleGroups(G) : 5;
+  // (rs.battleRefight, the Amiga unpatched: each duel keeps what it started from, so its review can be fought again)
+  const keepStart = perDuel && !RF && !!E.rules(G).battleRefight && !E.fixed(G, 'battleGroups');
   const hasPlanet = (o, defending) => !!(defending && planet && o === planetOwner && planet.hp > 0);
   const groupSize = (o, defending) => {
     const es = army[o].filter(e => e.n > 0), ships = es.reduce((a, e) => a + e.n, 0);
@@ -666,6 +669,8 @@ function battle(G, sid, hooks) {
       map = new Map();
       for (const o of [A, D]) for (const e of army[o]) for (const i of e.alive.slice(0, e.n)) { map.set(i, R.start.length); R.start.push(rec.start[i]); }
       R.n0 = { [A]: R.start.filter(u => u.o === A).length, [D]: R.start.filter(u => u.o === D).length };
+      // the random state the duel starts from (the Amiga's record seed, +0xae), its ships by design, the planet and its weapons, the limit
+      if (keepStart) R.re = { rs: G.rs, A, D, lim: LIM, ships: [A, D].map(o => army[o].filter(e => e.n > 0).map(e => [e.d.id, e.n])), php: po >= 0 ? planet.hp : 0, pW: po >= 0 ? planet.W : 0 };
     }
     const id = (i) => map && i >= 0 ? map.get(i) : i;
     // (grp, display only: each side's groups as the fight cut them, a group's ship numbers or -1 for the colony; the Mac 1.2 skin's
@@ -742,6 +747,7 @@ function battle(G, sid, hooks) {
     }
     return up(side[1]) ? D : up(side[0]) ? A : -1;
   };
+  if (RF) { G.rs = RF.rs; fight(RF.A, RF.D); return lastRec; }
   const order = ownerIds.filter(o => o !== planetOwner);
   for (let i = 0; i < order.length; i++) { const j = RI(G, 0, order.length - 1); [order[i], order[j]] = [order[j], order[i]]; }
   let holder = planetOwner >= 0 ? planetOwner : order.pop();
@@ -784,6 +790,24 @@ function battle(G, sid, hooks) {
   G.stat.battles++; if (planetDied) G.stat.captures++;
   // the engine's record of the battle: the one replay, or (one a duel) the last duel's
   return { ownerIds, survivors, lost, planetOwner, planetDied, startPop, rec: perDuel ? lastRec : rec };
+}
+
+// A duel fought again from where it started (R.re, kept by battle for rs.battleRefight), with the group limit lim, on a copy:
+// the game is not touched. The Amiga's review does this (DoOneBattle @11dc84 with its record: RND seeded from the record's
+// +0xae, @11dca6, the limit the screen's), so a review can differ from the real duel (js/rules-amiga.js reviewBattle).
+function refightDuel(G, R, lim) {
+  const X = R.re, sid = R.star, s0 = G.stars[sid];
+  const g = Object.create(G);
+  const s = Object.assign({}, s0, { owner: X.php > 0 ? X.D : -1 });
+  setPopU(s, X.php > 0 ? X.php : 0);
+  g.stars = G.stars.slice(); g.stars[sid] = s;
+  g.players = G.players.map(p => Object.assign({}, p, { tech: Object.assign({}, p.tech) }));
+  if (X.php > 0) g.players[X.D].tech.weapons = X.pW;
+  g.fleets = [0, 1].map(k => ({ id: -1 - k, owner: k ? X.D : X.A, star: sid, to: null, fuel: 0, ships: Object.fromEntries(X.ships[k].map(([d, n]) => [d, n])) }));
+  g.battles = []; g.stat = { battles: 0, captures: 0 }; g.nextId = G.nextId; g.rs = X.rs;
+  const r = battle(g, sid, { duel: () => {}, lose: () => {}, refight: { rs: X.rs, A: X.A, D: X.D, lim } });
+  if (r) { r.id = R.id; r.duel = R.duel; r.year = R.year; r.refought = true; }
+  return r;
 }
 
 // ---------- what a player learns from a battle (FUN_1018_260b) ----------
@@ -2346,7 +2370,7 @@ E.registerRules('dos', Object.assign({}, O, {
   // internals, for the Mac 1.2 ruleset built on this one (js/rules-12.js)
   shareOf, colonyMoney, shipyard, removeColony, isqrt, wpn, battleOnly: battle, base12, bars20, setBars20,
   // the battle window in another language (js/languages.js)
-  battlePanel20, describe20, fleetDesc20At,
+  battlePanel20, describe20, fleetDesc20At, refightDuel,
   // the fleets' words in the reports and rows (MakeFleetDescription, above)
   fleetDesc: FLEET20.fleetDesc, shipsDesc: FLEET20.shipsDesc,
   // not in 2.0 (CONFIRMED: no text or code for them)

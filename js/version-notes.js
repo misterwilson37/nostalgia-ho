@@ -371,8 +371,8 @@ root.HOVERSIONS = {
       { text: 'A fleet marked for scrapping while in hyperspace is reported “at” an empty name, read from before the start of the star list, with its metal shown as 0 unless the 8th home slot’s star number happens to be yours.', fix: 'scrapLimbo' },
       { text: 'A fleet’s words in a report are cut at 40 letters, so in German a fleet of colony ships with a long design name loses the end of its class (“… Kolonieschiff”).', fix: 'fleetText40' },
       { text: 'The computers’ colony bars go wrong when one gives a colony more than $2,147,483 for one part (the sum overflows).', fix: 'colonyBars32' },
-      { text: 'When names kept from earlier games join the star names, one draw gives a star the first seven letters of the program’s next text, “Create ” (“Neue Ga” in German), and the first kept name is never drawn.', fix: 'starNameFile' },
-      { text: 'Until a battle has been reviewed, each design fights a battle as one group; once one has been shown, a side is split into groups as on the PC but at most 4 (the screen’s height), and a reviewed battle is fought again with that limit, so it can come out differently from the real one. (The remake shows a battle as it was fought.)', fix: 'battleGroups' },
+      'A star can be called “Create ” (“Neue Ga” in German), the first seven letters of the program’s next text, “Create new galaxy”: a slip in counting the names file draws it in place of the file’s first name. The remake starts every names file with “Create ”, so the slip shows as it did and no name you keep is lost.',
+      { text: 'Until a battle has been reviewed, each design fights a battle as one group; once one has been shown, a side is split into groups as on the PC but at most 4 (the screen’s height), and a reviewed battle is fought again with that limit, so it can come out differently from the real one.', fix: 'battleGroups' },
       'There is no command to give up a colony, so there is no Evacuate button: a colony goes only when it is left unfunded until its people are gone (the “Let ’em die” warning).',
     ],
     differs: [
