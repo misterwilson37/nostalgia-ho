@@ -599,6 +599,11 @@ async function onlineGame(browser, o) {
     const same = ok.every(v => v.digest === ok[0].digest);
     const checks = ok.map(v => v.checks.find(c => c.turn === t + 1));
     if (!same || !checks.every(c => c.ok)) bad++;
+    // --dump=DIR: what each page played and replayed, for a turn whose replay didn't match (to play again in Node)
+    if (!checks.every(c => c.ok) && opt('dump', null)) {
+      const d = await Promise.all(P.map(x => x.page.evaluate(() => window.HOONLINE_DEBUG && window.HOONLINE_DEBUG())));
+      require('fs').writeFileSync(require('path').join(opt('dump'), `mismatch-${o.rules}-${t}.json`), JSON.stringify(d));
+    }
     check(same, `${o.label}: after turn ${t}, every browser has the same state (${ok.map(v => v.digest.slice(0, 8)).join(' ')})`);
     // (a page that played the turn, or more than one when they ended theirs at once: each made the same game itself)
     check(checks.every(c => c.ok && (c.mine || c.replayed)), `${o.label}: turn ${t}: each browser played the orders itself and got the same game (${checks.map(c => (c.mine ? 'played' : c.replayed ? 'replayed' : '-') + (c.ok ? '' : ' MISMATCH' + (c.at ? ' at ' + c.at : ''))).join(', ')})`);

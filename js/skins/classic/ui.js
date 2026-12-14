@@ -6535,6 +6535,8 @@ const onlineNames = () => (ONL.card ? (ONL.card.seats || []).map(u => ((ONL.card
 // the test tools read where the page is (read only)
 window.HOONLINE_VIEW = () => ({ id: ONL.id, turn: ONL.turn, seat: ONL.seat, status: ONL.card && ONL.card.status, sent: ONL.sent, digest: ONL.start && OL() ? OL().digest(ONL.start) : null,
   year: G && G.online ? G.year : null, battles: G && G.online ? G.stat.battles : 0, waiting: onlineWaiting().map(pid => onlineNames()[pid]), checks: ONL.checks.slice(), self: ONL.self.slice(), over: !!(G && G.over) });
+// and, for a replay that didn't match, what it was played from (the turn this page played last, and the one it replayed)
+window.HOONLINE_DEBUG = () => ({ played: ONL.lastPlayed || null, mismatch: ONL.lastMismatch || null });
 // sign in first (the Account window), then fn(user)
 function withAccount(fn) {
   if (!CLOUD) return;
@@ -6762,6 +6764,7 @@ function playOnlineTurn() {
     const inputs = onlineInputs(c, orders);
     const r = OL().play(ONL.start, inputs);
     if (r.notes.length) console.warn('[HO online]', r.notes.join('; '));
+    ONL.lastPlayed = { turn, start: ONL.start, inputs, digest: r.digest }; // (for HOONLINE_DEBUG)
     ONL.processed[id + ':' + turn] = r.digest;
     return CLOUD.games.advance(id, turn, r.json, r.digest, r.G.year, r.G.over, inputs.resigned);
   }).then((res) => { if (res === 'late') ONL.processed[id + ':' + turn] = null; }, (e) => { ONL.processed[id + ':' + turn] = null; toast(CLOUD.errorText(e)); })
@@ -6803,10 +6806,11 @@ function newTurnArrived(c, prevTurn) {
     // else the same orders played here, from the state this page had (when it still has it)
     if (prevStart && c.turn === prevTurn + 1) {
       CLOUD.games.orders(id, prevTurn).then((orders) => {
-        const r = OL().play(prevStart, onlineInputs(c, orders, (st.resigned || []).map(pid => (c.seats || [])[pid])));
+        const inputs = onlineInputs(c, orders, (st.resigned || []).map(pid => (c.seats || [])[pid])), r = OL().play(prevStart, inputs);
         check.ok = check.ok && r.digest === st.hash; check.replayed = true;
         // (where the two games part, for the console and tools/online-test.js: the shared parts, messages left out, then the messages)
-        if (r.digest !== st.hash) { try { const a = OL().canon(r.G), b = OL().canon(HO.load(st.json)); check.at = OL().firstDiff(a, b) || 'messages'; } catch (e) { check.at = String(e && e.message); } }
+        if (r.digest !== st.hash) { try { const a = OL().canon(r.G), b = OL().canon(HO.load(st.json)); check.at = OL().firstDiff(a, b) || 'messages'; } catch (e) { check.at = String(e && e.message); }
+          ONL.lastMismatch = { turn: c.turn, start: prevStart, inputs, digest: r.digest, state: st.json, hash: st.hash }; }
       }).catch(() => { check.replayed = false; }).then(go);
     } else go();
   }).catch((e) => { ONL.arriving = -1; toast(CLOUD.errorText(e)); });
