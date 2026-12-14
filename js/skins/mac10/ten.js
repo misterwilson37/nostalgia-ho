@@ -214,7 +214,7 @@ window.HOMAC10_BUILD = (K) => {
       draw();
       q.c.dataset.bars = JSON.stringify(K.colonyBars(s, p).map((v, i) => ({ x: 40 + 27 * i, y: 29, w: 18, h: 50, vert: true, frac: Math.max(0, v) / 1000, label: names[i] })).filter((b, i) => K.colonyBars(s, p)[i] >= 0));
       q.c.dataset.w = String(Wd); q.c.dataset.h = String(HT);
-      K.dragBars(q, 31, 29, () => K.colonyBars(s, p), 2, (v, end) => { if (v) { K.setColonyBars(s, v); draw(); } if (end) { a.save(); a.renderPanel(); } }, (px) => px * 20);
+      const rsC = H().rules(g); K.dragBars(q, 31, 29, () => K.colonyBars(s, p), 2, (v, end) => { if (v) { if (!rsC.dragColonyBar) K.setColonyBars(s, v); draw(); } if (end) { a.save(); a.renderPanel(); } }, (px) => px * 20, null, rsC.dragColonyBar ? (i, v) => rsC.dragColonyBar(g, p, s, i, v) : null);
       q.c.addEventListener('dblclick', () => a.openBuild(s.id));
     }
     // the fleets here: a list box, a row of 12 a fleet, the selected one inverted, each "Fleet 1", "Fleet 2" as the Organize Fleets dialog

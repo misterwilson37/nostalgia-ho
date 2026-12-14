@@ -1125,13 +1125,16 @@ function dragBars(q, x0, y0, getVals, kind, set, fromPix, geo, o) {
     if (!geo && (pt.h < x0 || pt.v < y0)) { if (o && o.outsideClick) { ev.preventDefault(); click(); } return; }
     const i = geo ? vbarHit(x0, y0, n, pt, geo) : Math.max(0, Math.min(n - 1, Math.floor((pt.h - x0 - 4) / 27))); if (i < 0) return;
     ev.preventDefault(); if (getVals()[i] < 0) { click(); return; }
-    const start = getVals();
-    const move = (e) => { const pt = q.at(e), px = Math.max(0, Math.min(50, y0 + 50 - pt.v)); set(spread(start, i, kind === 2 ? fromPix(px) : px * 1000 / 50), false); };
+    // (each move from the bars as the last left them, as FUN_1010_060a does: o.step, the ruleset's own sharing (rs.dragColonyBar), else spread;
+    // until 14 Dec 2026 every move started again from the bars as the drag began)
+    const move = (e) => { const pt = q.at(e), dv = y0 + 50 - Math.floor(pt.v), v = kind === 2 ? fromPix(Math.max(0, Math.min(50, dv))) : Math.max(0, Math.min(1000, Math.trunc(dv * 1000 / 50)));
+      set(o && o.step ? o.step(i, v) : spread(getVals(), i, v), false); };
     const up = (e) => { window.removeEventListener('pointermove', move); window.removeEventListener('pointerup', up); move(e); set(null, true); };
     window.addEventListener('pointermove', move); window.addEventListener('pointerup', up); move(ev);
   });
 }
 function colonyBars(s, p) {
+  const rs0 = window.HO.rules(window.HOAPI.G); if (rs0.colonyBars3) return rs0.colonyBars3(window.HOAPI.G, p, s); // (the ruleset's own bars, -1 finished: 1.0 to 2.0)
   const H = window.HO, tf = Math.abs(H.seenT(p, s) - 72) <= 0.5, mf = !(s.metal > 0), ship = s.ship || 0, rest = 1 - ship, t = s.terra || 0;
   return [tf ? -1 : Math.round(1000 * rest * (mf ? 1 : t)), mf ? -1 : Math.round(1000 * rest * (tf ? 1 : 1 - t)), Math.round(1000 * ship)];
 }
@@ -1164,7 +1167,7 @@ function planetBoxDos(old) {
         const vals = colonyBars(s, p), names = [W.terra || 'Terra', W.mine || 'Mine', W.prod || 'Ship'];
         if (vals[0] >= 0 || vals[1] >= 0) {
           const draw = () => { q.rect(90, 0, 238, G.rule[0] - 1, '#fff'); vbars(q, 100, 2, colonyBars(s, p), 1, names, null, barc()); };
-          draw(); dragBars(q, 100, 2, () => colonyBars(s, p), 1, (v, end) => { if (v) { setColonyBars(s, v); draw(); } if (end) { a.save(); a.renderPanel(); } });
+          const rsC = H.rules(g); draw(); dragBars(q, 100, 2, () => colonyBars(s, p), 1, (v, end) => { if (v) { if (!rsC.dragColonyBar) setColonyBars(s, v); draw(); } if (end) { a.save(); a.renderPanel(); } }, null, null, { step: rsC.dragColonyBar ? (i, v) => rsC.dragColonyBar(g, p, s, i, v) : null });
         } else {
           q.text(W.queued || 'Ships Queued:', 100, G.q[0]);
           const rs = H.rules(g), lines = (s.queue || []).map(it => { const d = H.getDesign(g, a.ME, it.did); return d && rs.shipsText ? rs.shipsText(g, d, it.n) : (d ? it.n + ' ' + d.name : null); }).filter(Boolean).slice(0, 3);

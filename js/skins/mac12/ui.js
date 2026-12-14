@@ -3335,20 +3335,25 @@ function spread(vals, i, nv) {
   if (!others.length) out[i] = 1000;
   return out;
 }
-function dragBars(q, x0, y0, getVals, kind, set, fromPix, geo) {
+// step(i, v): the ruleset's drag (rs.dragColonyBar: DoVBarClick's own sharing, js/rules-dos.js vbarDrag), returning the bars as they now are;
+// else spread. Either way each move starts from the bars as the last one left them, as DoVBarClick's loop does (until 14 Dec 2026 every move
+// started again from the bars as the drag began). The value: kind 2 the log table at the pixel (0-50 up from the foot), kind 1
+// (foot - v) x 1000 / 50 in whole numbers, held to 0-1000.
+function dragBars(q, x0, y0, getVals, kind, set, fromPix, geo, step) {
   q.c.style.touchAction = 'none';
   q.c.addEventListener('pointerdown', (ev) => {
     const i = vbarHit(x0, y0, getVals().length, q.at(ev), geo); if (i < 0) return;
     ev.preventDefault();
     if (getVals()[i] < 0) { A().beep(); return; } // (a finished part: PlaySound(-1))
-    const start = getVals();
-    const move = (e) => { const pt = q.at(e), px = Math.max(0, Math.min(50, y0 + 50 - pt.v)); set(spread(start, i, kind === 2 ? fromPix(px) : px * 1000 / 50), false); };
+    const move = (e) => { const pt = q.at(e), dv = y0 + 50 - Math.floor(pt.v), v = kind === 2 ? fromPix(Math.max(0, Math.min(50, dv))) : Math.max(0, Math.min(1000, Math.trunc(dv * 1000 / 50)));
+      set(step ? step(i, v) : spread(getVals(), i, v), false); };
     const up = (e) => { window.removeEventListener('pointermove', move); window.removeEventListener('pointerup', up); move(e); set(null, true); };
     window.addEventListener('pointermove', move); window.addEventListener('pointerup', up); move(ev);
   });
 }
 // a colony's three bars per mille from the remake's shares (the production share; terraforming's part of the rest), -1 when finished
 function colonyBars(s, p) {
+  const rs = H().rules(G()); if (rs.colonyBars3) return rs.colonyBars3(G(), p, s); // (the ruleset's own bars, -1 finished: 1.0 to 2.0)
   const tf = Math.abs(H().seenT(p, s) - 72) <= 0.5, mf = !(s.metal > 0), ship = s.ship || 0, rest = 1 - ship, t = s.terra || 0;
   return [tf ? -1 : Math.round(1000 * rest * (mf ? 1 : t)), mf ? -1 : Math.round(1000 * rest * (tf ? 1 : 1 - t)), Math.round(1000 * ship)];
 }
@@ -3383,7 +3388,7 @@ function planetBox12(old) {
         if (vals[0] >= 0 || vals[1] >= 0) {
           const draw = () => { q.rect(90, 0, 225, 66, '#fff'); vbars(q, 100, 2, colonyBars(s, p), 1, [W.terra || 'Terra', W.mine || 'Mine', W.prod || 'Prod']); };
           draw();
-          dragBars(q, 100, 2, () => colonyBars(s, p), 1, (v, end) => { if (v) { setColonyBars(s, v); draw(); } if (end) { a.save(); a.renderPanel(); } });
+          dragBars(q, 100, 2, () => colonyBars(s, p), 1, (v, end) => { if (v) { if (!rs.dragColonyBar) setColonyBars(s, v); draw(); } if (end) { a.save(); a.renderPanel(); } }, null, null, rs.dragColonyBar ? (i, v) => rs.dragColonyBar(g, p, s, i, v) : null);
         } else { // (both parts finished: the queue in place of the bars, "En cours:" and up to three MakeFleetDescription lines, or "Néant.")
           q.text(W.queued || 'En cours:', 100, 10);
           const lines = (s.queue || []).map(it => { const d = H().getDesign(g, a.ME, it.did); return d && rs.shipsText ? rs.shipsText(g, d, it.n) : null; }).filter(Boolean).slice(0, 3);
@@ -4003,7 +4008,7 @@ function planetBox301() {
     q.c.addEventListener('pointerdown', (ev) => {
       ev.preventDefault();
       if (done) { a.beep(); return; }
-      let last = Math.trunc(360 * B[0] / 1000) + 1, moved = false;
+      let last = Math.trunc(358 * B[0] / 1000) + 1, moved = false; // (DoPieClick: Terraform x 0x166 / 1,000 + 1; 360 until 14 Dec 2026)
       const move = (e) => {
         const pt = q.at(e); let ang = Math.round(Math.atan2(pt.h - 152, -(pt.v - 34)) * 180 / Math.PI); if (ang < 0) ang += 360;
         if (last < 20 && ang > 338 && moved) ang = 1; if (last > 339 && ang < 20 && moved) ang = 359;

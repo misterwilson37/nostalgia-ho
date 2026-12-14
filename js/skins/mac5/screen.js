@@ -885,7 +885,9 @@ T.afterDraw = () => {
   if (!drag) { DRAG505.fleet = null; DRAG505.d = null; }
   if (!mapOn() || boxOff() || sid == null || !g || cellOf(a.UI.view.s) < 9 || (drag && drag.moved && DRAG505.fleet === drag.fleet && DRAG505.d)) { b.hidden = true; return; }
   const st = g.stars[sid], p = a.me(), k = H().know(g, p, sid), mine = st.owner === a.ME && st.pop > 0;
-  const gauge = mine && !(Math.abs(H().seenT(p, st) - 72) <= 0.5) && st.metal > 0;
+  // (FUN_100931e0: the gauge only where neither bar is -1, read from the ruleset's bars where it keeps them)
+  const rsG = H().rules(g), bG = mine && rsG.bars ? rsG.bars(st) : null;
+  const gauge = mine && (bG ? bG[0] >= 0 && bG[1] >= 0 : !(Math.abs(H().seenT(p, st) - 72) <= 0.5) && st.metal > 0);
   const v = a.UI.view, z = M5.s || 1, x = v.ox + st.x * v.s, y = v.oy + st.y * v.s;
   const w = gauge ? 120 : 101, left = Math.round(x - (gauge ? 60 : 50)), top = Math.round(y + 20 + 1);
   b.hidden = false; b.className = gauge ? 'wide' : '';
@@ -1919,10 +1921,35 @@ const span2 = (cls, text) => { const e = document.createElement('span'); e.class
 // the terraform / mine gauge (FUN_100933f0, its rect FUN_100932e0): PICT 10000 (101, 16)-(111, 77) copied as is (assets/skins/mac5/gauge.png:
 // the tree above, the pick below) at the star's centre - 51 across and the picture's foot + 8 down (the box's (9, 7)), and the 10 x 4 marker
 // (101, 78) (gaugemark.png) at 10 + 37 x the colony's share (per mille, its record's +4) / 1000 down (shot 008: Kamino's half way)
+// FUN_100933f0 draws the marker from the record's +4, the Mining share: at the top (the tree) a colony only terraforms (until 14 Dec 2026 the
+// remake drew it from the Terraforming share, the gauge upside down).
+// The drag (FUN_1008c5f4): a press in the gauge's rect (FUN_100932e0: 10 x 37, its top 10 below the picture's) grown 6 each way and its foot
+// 10 lower takes the gauge; while the button is down Mining (+4) is trunc((v - the rect's top) x 1,000 / 47), held to 0-1,000, Terraforming
+// (+2) 1,000 less that, and the gauge and the budget are drawn again. Not built: the beep instead when a flag of the game's (FUN_100de420()
+// + 4) is set, which has not been read.
+const gaugeMine = (st) => { const rs = H().rules(A().G); if (rs.bars) { const bb = rs.bars(st); return bb[1] < 0 ? 0 : bb[0] < 0 ? 1000 : bb[1]; } return 1000 - Math.round(1000 * (st.terra == null ? 0.5 : st.terra)); };
 function gaugeOf(st) {
   const g = document.createElement('div'); g.className = 'gauge';
-  const rs = H().rules(A().G); let t = st.terra == null ? 0.5 : st.terra; if (rs.bars) { const bb = rs.bars(st); t = bb[0] < 0 ? 0 : bb[1] < 0 ? 1 : bb[0] / 1000; }
-  const m = document.createElement('i'); m.className = 'gmark'; m.style.top = U(10 + Math.trunc(Math.round(t * 1000) * 37 / 1000)); g.append(m);
+  const m = document.createElement('i'); m.className = 'gmark'; g.append(m);
+  const place = () => { m.style.top = U(10 + Math.trunc(gaugeMine(st) * 37 / 1000)); };
+  place();
+  const hit = document.createElement('b'); hit.className = 'ghit'; hit.setAttribute('role', 'slider'); hit.setAttribute('aria-label', TL('Terraform') + ' / ' + TL('Mine')); g.append(hit);
+  // (the window follows the pointer: drawing the budget again draws the star box afresh, this gauge with it; the gauge's place as pressed)
+  hit.addEventListener('pointerdown', (e) => {
+    const a = A(); if (!a || st.owner !== a.ME) return;
+    e.preventDefault(); e.stopPropagation();
+    const r = g.getBoundingClientRect(), k = r.height / 61;
+    const set = (ev) => {
+      const rs = H().rules(a.G), y = Math.floor((ev.clientY - r.top) / k), v = Math.max(0, Math.min(1000, Math.trunc((y - 10) * 1000 / 47)));
+      if (rs.setBars) rs.setBars(st, 1000 - v, v); else st.terra = (1000 - v) / 1000;
+      a.renderPanel(); const mk = document.querySelector('#m5info .gmark'); if (mk) mk.style.top = U(10 + Math.trunc(gaugeMine(st) * 37 / 1000));
+    };
+    // (the drag's own loop takes the button's release, TrackMouseLocation: the click that follows is not the map's)
+    const eat = (ev) => { ev.stopPropagation(); ev.preventDefault(); };
+    const up = (ev) => { window.removeEventListener('pointermove', set); window.removeEventListener('pointerup', up, true); window.removeEventListener('pointercancel', up, true); ev.stopPropagation(); a.save();
+      window.addEventListener('click', eat, { capture: true, once: true }); setTimeout(() => window.removeEventListener('click', eat, true), 0); };
+    window.addEventListener('pointermove', set); window.addEventListener('pointerup', up, true); window.addEventListener('pointercancel', up, true); set(e);
+  });
   return g;
 }
 })();

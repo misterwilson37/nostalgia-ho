@@ -999,6 +999,55 @@ function bars20(s) {
   else { T = Math.round(rest * tf); X = rest - T; }
   return setBars20(s, T, X, S);
 }
+// CONFIRMED (Mac 1.2F and 2.0.1 DoVBarClick @c0446, 3.0.1 @d0582, 4.0.5 @5060c;
+// WINHO.EXE FUN_1010_060a): dragging one of a row of bars per mille (a colony's
+// Terraform, Mine and Ships; the research bars), one step: the bar goes to v
+// (0-1,000), d = v - its share, and the others that are not finished (-1) make
+// up the change out of unlocktot = 1,000 - its share (not their own total):
+// when unlocktot is 0 and d < 0 each gets max(1, trunc(-d / n)) (it reads 1
+// below 2); when d > unlocktot each above 0 goes to 0; else each loses
+// trunc(d x its share / unlocktot). The dragged bar is then 1,000 less the
+// others above 0 (not below 0). n should be the number of others not finished,
+// but the code never sets its count back to 0: on the Mac 1.2F, 2.0.1 and
+// 3.0.1 it starts from whatever the stack held, in 4.0.5 from 0 at the click,
+// in WINHO.EXE from 0 when the program starts, and it grows by n at every step.
+// It is read only in the first branch, whose bars are all equal (each gets the
+// same), and the next step shares them in proportion: they stay equal and the
+// dragged bar goes where the pointer is, whatever the count was. The remake
+// takes n (the one step it changes is gone at the next). Returns whether a
+// share changed.
+function vbarStep(b, i, v) {
+  const was = b.join(), d = v - b[i];
+  let U = 1000 - b[i]; if (U < 0) U = 0; // ("unlocktot < 0!", VDebugStr)
+  const others = b.map((x, k) => k !== i && x >= 0 ? k : -1).filter(k => k >= 0), n = others.length;
+  if (U === 0 && d < 0) others.forEach(k => { const q = trunc(-d / n); b[k] = q < 2 ? 1 : q; });
+  else if (U < d && d > 0) others.forEach(k => { if (b[k] > 0) b[k] = 0; });
+  else if (U !== 0) others.forEach(k => { b[k] -= trunc(d * b[k] / U); });
+  let T = 0; b.forEach((x, k) => { if (k !== i && x > 0) T += x; });
+  b[i] = 1000 - T > 0 ? 1000 - T : 0;
+  return b.join() !== was;
+}
+// a drag on bar i of a row (a share per mille, -1 finished, which beeps and
+// is left alone) to v: one step (WINHO.EXE, a step at each mouse move), or with
+// poll (the Mac's loop, which goes round while the button is down whether the
+// mouse moves or not) steps until nothing changes
+function vbarDrag(b, i, v, poll) {
+  if (b[i] < 0) return b;
+  v = clamp(Math.trunc(v), 0, 1000);
+  if (!poll) { if (v !== b[i]) vbarStep(b, i, v); return b; } // (nothing when the bar is already there: FUN_1010_060a @071b, the Amiga's FUN_001126a0)
+  for (let k = 0; k < 100 && vbarStep(b, i, v); k++);
+  return b;
+}
+// a colony's bar dragged (the planet window: bar 0 Terraform, 1 Mine, 2 Ships):
+// returns the three as they now are. WINHO.EXE (FUN_1010_060a) and the Amiga
+// (2.1, FUN_001126a0: the same sharing, its count never set back either) take
+// one step at each mouse move; rs.vbarPoll (the Mac rulesets) as many as its
+// loop does.
+function dragColonyBar20(G, p, s, i, v) {
+  const b = bars20(s).slice();
+  vbarDrag(b, i, v, !!E.rules(G).vbarPoll);
+  return setBars20(s, b[0], b[1], b[2]).slice();
+}
 // the colony's class (slot +0x12): 0 paying, 1 losing, 2 losing with a
 // gravity ratio over 2.56 (FUN_1040_27ee @1040:2f55-2f96, FUN_1040_3645)
 const cls20 = (p, s) => s.cls20 != null ? s.cls20 : (s.oInc || 0) >= 0 ? 0 : hab(p, s).gR > 256 ? 2 : 1;
@@ -2253,6 +2302,8 @@ E.registerRules('dos', Object.assign({}, O, {
   outComputersPlay: true,                 // CONFIRMED (FUN_1040_0038 @1040:02bb): out computers still play
   designName, colOrder: colOrder20, shipPower, planetPower, x12, popU,
   terraLeft: terraLeft20, setColonyBars: setColonyBars20,
+  // a colony's three bars per mille (-1 finished) and a drag on one (the planet window's DoVBarClick, above)
+  colonyBars3: (G, p, s) => bars20(s).slice(), dragColonyBar: dragColonyBar20, vbarStep, vbarDrag,
   // CONFIRMED (FUN_1020_35f9 @1020:3709-3774, the compare at 1020:3721-372c):
   // a slot given more than $2,000,000 gets ceil(money / trunc(total / 1000))
   // per mille (two signed long divides, FUN_1000_11ac), the others

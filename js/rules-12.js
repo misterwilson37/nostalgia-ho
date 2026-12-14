@@ -391,6 +391,9 @@ function organized12(G, f, merged, nf, orders) {
 
 // 1.2 plays 2.0's turn (js/rules-dos.js), with the differences above
 E.registerRules('12', Object.assign({}, D, {
+  // CONFIRMED (DoVBarClick @c0446): a drag on a colony's or a research bar goes round while the button is down, moved or not
+  // (WaitMouseUp), each time a step from where the last left the bars (rs.dragColonyBar, js/rules-dos.js vbarDrag)
+  vbarPoll: true,
   // 1.2's menus (MENU 128-134) have no Auto Play, nor 1.0's (its manual); the resource fork's "Auto Play Change Failed" and "Set
   // Computer/Auto-Play Attributes:" sit among the network administrator's strings, not reached from a menu
   autoPlayOwn: { auto: false, turn: false },

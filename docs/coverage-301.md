@@ -428,7 +428,7 @@ dragging a fleet): the remake has its own windows for them, and the rule behind 
 | `ComputeMinPercent` @d2a94 | the least a slot may have (0 in 3.0.1's use) | RULE, implemented | js/rules-301.js giveBarPercent |
 | `FollowStarNameClick` @d2ab2 | click a star's name in the Budget window | NOT A RULE | interface |
 | `DrawPieChart` @d2da8 | drawing | NOT A RULE | display |
-| `DoPieClick` @d3028 | the colony's Terraform / Mine split | RULE, implemented | the planet window's split slider (interface) |
+| `DoPieClick` @d3028 | the colony's Terraform / Mine split: the angle round the pie, 1-359, Terraform (angle - 1) x 1,000 / 358 (its start from Terraform x 358 / 1,000 + 1: 360 in the remake until 14 Dec 2026) | RULE, implemented | js/skins/mac12/ui.js planetBox301 |
 
 ### Segment Battles: battles and the battle replay (27 routines)
 

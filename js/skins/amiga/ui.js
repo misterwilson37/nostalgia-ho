@@ -523,9 +523,10 @@ function starChart(G, p, s) {
   let cur = null;
   const set = (e, col) => {
     const i = +col.dataset.i, r = area.getBoundingClientRect();
-    const v = Math.max(0, Math.min(1000, Math.round((r.bottom - e.clientY) / r.height * 1000)));
-    const now = cur || bars;
-    cur = dragColonyBar(G, s, now, i, v);
+    const v = Math.max(0, Math.min(1000, Math.trunc((r.bottom - e.clientY) / r.height * 1000)));
+    // (the ruleset's own sharing where it has one, 2.0's: rs.dragColonyBar, FUN_001126a0; each move from the bars as the last left them)
+    const rs = HO.rules(G);
+    cur = rs.dragColonyBar ? rs.dragColonyBar(G, p, s, i, v) : dragColonyBar(G, s, cur || bars, i, v);
     cols.forEach((c, j) => { c.firstChild.style.height = Math.max(0, cur[j]) / 10 + '%'; c.firstChild.style.background = barPen(Math.floor(Math.max(0, cur[j]) * 50 / 1000)); });
   };
   cols.forEach((col, i) => {
@@ -540,7 +541,7 @@ function starChart(G, p, s) {
       const d = e.key === 'ArrowUp' || e.key === 'ArrowRight' ? 50 : e.key === 'ArrowDown' || e.key === 'ArrowLeft' ? -50 : 0;
       if (!d) return; e.preventDefault();
       if (G.over || bars[i] < 0) { api().beep(); return; }
-      dragColonyBar(G, s, bars, i, Math.max(0, Math.min(1000, bars[i] + d))); api().save(); api().renderPanel();
+      const rs = HO.rules(G), v = Math.max(0, Math.min(1000, bars[i] + d)); if (rs.dragColonyBar) rs.dragColonyBar(G, p, s, i, v); else dragColonyBar(G, s, bars, i, v); api().save(); api().renderPanel();
     });
   });
   return el('div', { class: 'am-chart', 'data-help': 'terraMine' }, area, labs);

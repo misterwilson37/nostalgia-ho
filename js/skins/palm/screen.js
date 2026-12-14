@@ -255,13 +255,16 @@ function fleetWords(G, f) {
 // the population then at x 14 (FUN_0003b4e0). A pen in (2, 134, 11, 26) drags it (FUN_0003ab0a): the mining share clamp(y - 136, 0,
 // 20) x 1000 / 20, terraforming the rest; the page's own split (star.terra).
 function prodBar(G, p, s) {
-  if (s.owner !== API().ME || s.t === p.homeT || !(s.metal > 0)) return null;
-  return { m: 1000 - pm(s.terra || 0), sid: s.id };
+  if (s.owner !== API().ME) return null;
+  // (both bars not -1, FUN_0003ab0a's and FUN_0003b3ae's test, read from the ruleset's bars where it keeps them)
+  const rs = window.HO.rules(G), b = rs.bars ? rs.bars(s) : null;
+  if (b ? b[0] < 0 || b[1] < 0 : s.t === p.homeT || !(s.metal > 0)) return null;
+  return { m: b ? b[1] : 1000 - pm(s.terra || 0), sid: s.id };
 }
 function barDrag(y) {
   const a = API(), b = PS.bar; if (!a || !b) return;
   const m = Math.trunc(Math.max(0, Math.min(20, y - 136)) * 1000 / 20);
-  a.G.stars[b.sid].terra = (1000 - m) / 1000; a.save && a.save(); a.renderPanel(); paint();
+  const s = a.G.stars[b.sid], rs = window.HO.rules(a.G); if (rs.setBars) rs.setBars(s, 1000 - m, m); else s.terra = (1000 - m) / 1000; a.save && a.save(); a.renderPanel(); paint();
 }
 function stripPlanet(G, ME, sid) {
   const a = API(), H = window.HO; PS.bar = null;

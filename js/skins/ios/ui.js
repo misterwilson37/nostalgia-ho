@@ -615,14 +615,21 @@ function setGear(o) {
 }
 // The terraform / mine slider (CCSliderDeluxe "tmb1": slider-tmb1-left and -right, the thumb; the delegate -[PlanetInfoLayer
 // valueChanged:tag:] 0x1000b38d0 sets the colony's share)
+// valueChanged:tag: sets the colony's Mine (+4) to trunc(the value x 1,000) and Terraform (+2) to 1,000 less that, and updateData sets the
+// slider to Mine / 1,000: the value is the mining share, the blue left part (slider-tmb1-left) mining and the green right terraforming,
+// as 5.0.5's colours have them. (Until 14 Dec 2026 the remake set the terraforming share from the left, the slider the wrong way round.)
 let tmStar = null;
+const tmMine = (s) => { const rs = HO.rules(A().G); if (rs.bars) { const b = rs.bars(s); return b[1] < 0 ? 0 : b[0] < 0 ? 1000 : b[1]; } return 1000 - Math.round(1000 * (s.terra == null ? 0.5 : s.terra)); };
+// shouldDrawTMBar:player: the slider is there when neither bar is -1 (finished), read from the ruleset's bars where it keeps them
+const tmBoth = (s, p) => { const rs = HO.rules(A().G); if (rs.bars) { const b = rs.bars(s); return b[0] >= 0 && b[1] >= 0; } return Math.abs(HO.seenT(p, s) - 72) > 0.5 && s.metal > 0; };
+const tmSet = (s, m) => { const rs = HO.rules(A().G); if (rs.setBars) rs.setBars(s, 1000 - m, m); else s.terra = (1000 - m) / 1000; };
 function tmDrag(el, vertical) {
   const set = (e) => {
     const a = A(); if (!a || !a.G || tmStar == null) return;
     // (the iPad's StarInfoLayer slider is turned 90 degrees, its left end at the top)
     const r = el.getBoundingClientRect(), v = clamp(vertical ? (e.clientY - r.top) / Math.max(1, r.height) : (e.clientX - r.left) / Math.max(1, r.width), 0, 1);
     const s = a.G.stars[tmStar]; if (!s || s.owner !== a.ME) return;
-    s.terra = Math.round(v * 100) / 100; hud(); starInfo();
+    tmSet(s, Math.trunc(v * 1000)); hud(); starInfo();
   };
   el.addEventListener('pointerdown', (e) => { e.stopPropagation(); el.setPointerCapture(e.pointerId); el._drag = true; set(e); });
   el.addEventListener('pointermove', (e) => { if (el._drag) set(e); });
@@ -630,8 +637,8 @@ function tmDrag(el, vertical) {
   el.addEventListener('pointerup', end); el.addEventListener('pointercancel', end);
   el.addEventListener('keydown', (e) => {
     const a = A(); if (!a || !a.G || tmStar == null) return; const s = a.G.stars[tmStar]; if (!s || s.owner !== a.ME) return;
-    const d = e.key === 'ArrowLeft' ? -0.05 : e.key === 'ArrowRight' ? 0.05 : 0; if (!d) return;
-    e.preventDefault(); s.terra = clamp(Math.round((s.terra + d) * 100) / 100, 0, 1); hud(); starInfo(); a.save();
+    const d = e.key === 'ArrowLeft' ? -50 : e.key === 'ArrowRight' ? 50 : 0; if (!d) return;
+    e.preventDefault(); tmSet(s, clamp(tmMine(s) + d, 0, 1000)); hud(); starInfo(); a.save();
   });
   el.tabIndex = 0;
 }
@@ -669,7 +676,7 @@ function starInfoData(a) {
   const s = G.stars[sel], k = HO.know(G, p, sel);
   const sh = HO.rules(G).interestShort, big = (n, dollar) => n < 100000 ? (dollar ? a.money(n) : a.fmt(n)) : (dollar ? '$' : '') + (sh ? sh(n) : a.fmt(n));
   if (s.owner === a.ME) {
-    const gs = 72 + (s.t - p.homeT), both = Math.abs(HO.seenT(p, s) - 72) > 0.5 && s.metal > 0;
+    const gs = 72 + (s.t - p.homeT), both = tmBoth(s, p);
     return { name: s.name, tm: both ? sel : null, v: { income: big(HO.planetIncome(G, p, s), true), pop: big(HO.popNum(G, s.pop)), temp: a.degF(gs), grav: a.gravF(s.g, p.homeG), metal: a.fmt(s.metal) } };
   }
   if (!k.explored) return { name: s.name, none: true, v: {} };
@@ -689,7 +696,7 @@ function starInfo() {
   const u = Math.min(vw.target || 1, 2 * SCREEN.u0) * (SCREEN.u / SCREEN.u0); // (the planets' scale, at most 2 of the unzoomed point, then the Interface size)
   const seen = a.G.fleets.some(f => f.star === sel && f.to == null && !f.sat && (f.owner === a.ME || st.owner === a.ME || a.G.fleets.some(g => g.owner === a.ME && g.star === sel && g.to == null)));
   const W = d.tm != null ? SI.tm[0] : SI.plain[0], H = SI.tm[1], ax = seen ? 0.8 : 0.5;
-  const key = JSON.stringify([d, st.terra, a.G.over]);
+  const key = JSON.stringify([d, tmMine(st), a.G.over]);
   if (key !== siKey || siEl.hidden) {
     siKey = key; siEl.replaceChildren();
     const put = (node, x0, y0, w, h, cls) => { node.className = [node.className, cls, 'ios-sic'].filter(Boolean).join(' '); /* (adds to the label's own classes: replacing them, as until 29 Nov 2026, lost ios-sil / ios-sicap / ios-sival, so the captions were left-aligned and the type too big) */ node.style.cssText += `;left:calc(${x0} * var(--sk));bottom:calc(${y0} * var(--sk));width:calc(${w} * var(--sk));height:calc(${h} * var(--sk))`; siEl.append(node); return node; };
@@ -709,7 +716,7 @@ function starInfo() {
     }
     siEl.dataset.tm = d.tm != null ? '1' : '';
   }
-  if (d.tm != null) { const v = clamp(st.terra, 0, 1); siTmEl.style.setProperty('--v', v); siTmEl.setAttribute('aria-valuenow', String(Math.round(v * 100))); tmStar = d.tm; } else if (SCREEN.pad) tmStar = null;
+  if (d.tm != null) { const v = tmMine(st) / 1000; siTmEl.style.setProperty('--v', v); siTmEl.setAttribute('aria-valuenow', String(Math.round(v * 100))); tmStar = d.tm; } else if (SCREEN.pad) tmStar = null;
   siEl.hidden = false;
   siEl.style.setProperty('--sk', u + 'px'); siEl.style.setProperty('--sa', SCREEN.pad ? '8' : '4');
   siEl.style.width = (W * u) + 'px'; siEl.style.height = (H * u) + 'px';
@@ -721,7 +728,7 @@ function hud() {
   if (SCREEN.pad) { hudEl.hidden = true; hudKey = ''; return; } // (-[MainGameScene init]: the HUD strip, PlanetInfoLayer, is an iPhone's; an iPad has StarInfoLayer, starInfo below)
   const r = hudLabels(a);
   if (!r) { hudEl.hidden = true; hudKey = ''; return; }
-  const key = JSON.stringify([r, r.tm != null && a.G.stars[r.tm].terra]);
+  const key = JSON.stringify([r, r.tm != null && tmMine(a.G.stars[r.tm])]);
   if (key === hudKey && !hudEl.hidden) return;
   hudKey = key;
   hudRow.replaceChildren();
@@ -730,8 +737,8 @@ function hud() {
   if (r.tm != null) {
     const s = a.G.stars[r.tm], p = a.me();
     // the bar is drawn only where the colony has both terraforming and mining to do (StarInfoLayer shouldDrawTMBar:player:)
-    if (Math.abs(HO.seenT(p, s) - 72) > 0.5 && s.metal > 0) {
-      tmStar = r.tm; const v = clamp(s.terra, 0, 1);
+    if (tmBoth(s, p)) {
+      tmStar = r.tm; const v = tmMine(s) / 1000;
       tmEl.style.setProperty('--v', v); tmEl.setAttribute('aria-valuenow', String(Math.round(v * 100)));
       hudRow.append(tmEl);
     }
