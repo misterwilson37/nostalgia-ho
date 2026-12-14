@@ -124,8 +124,10 @@ private repo, `originals/mac-2.0-manual/`) is now 2.0.1's Help the same way (7 D
   could not be dragged at all, and its marker was drawn from Terraforming, upside down), the Palm's production bar (`FUN_0003ab0a`) and the
   iOS / Android slider (`valueChanged:tag:`: the value is the Mine share; the remake had it the wrong way round). Where a version shows the
   control only while neither bar is finished, the skins now read the bars (they had guessed from the temperature and the metal). Tested
-  headless 14 Dec 2026: the drags in mac12/12, mac10/10, dos/dos (the bars as worked out by hand from the code), mac5, w95, ios; not
-  tested: the Amiga, the Palm and Mac 2.0.1 (the same code as mac12). ~~Open: 5.0.5's beep when a flag of the game's is set; 4.0.5's "turn ended" warning (online)~~
+  headless 14 Dec 2026: the drags in mac12/12, mac10/10, dos/dos (the bars as worked out by hand from the code), mac5, w95, ios; ~~not
+  tested: the Amiga, the Palm and Mac 2.0.1~~ tested 14 Dec 2026 in the browser: amiga/dos (each move one step, the bars as
+  `dragColonyBar20` gives them in Node for the values the drag passed), palm/palm (the mining share at 0, 500, 800 and 1,000 as
+  `FUN_0003ab0a`'s formula gives them) and mac2/mac20 (as the Node rule). ~~Open: 5.0.5's beep when a flag of the game's is set; 4.0.5's "turn ended" warning (online)~~
   done 14 Dec 2026: the flag is the player's "turn ended" byte (+4, set by the server's End Turn `FUN_10058360`), and both are
   `rs.turnEnded` (docs/online.md, "After End Turn"), tested online against the fake server in the classic skin (405, mac405, 5.0.5). **The technology bars, done 14 Dec 2026**
   (they had shared out the remake's own way, from the bars as the drag began, in every version but the Palm): `rs.dragTech` in every ruleset.
@@ -136,7 +138,8 @@ private repo, `originals/mac-2.0-manual/`) is now 2.0.1's Help the same way (7 D
   versions leave the bar at 1 (the truncation), 5.0.5 at 0 (the rest to the first bar). Tested 14 Dec 2026: the five Mac and DOS research
   windows (mac12/12, mac2c/mac20, dos/dos, mac3c/301, mac4c/mac405) and mac10/10 dragged in the browser, the shares as the code gives them;
   `tools/bar-drag.js` over 21 skin x ruleset pairs (the panel's research bars in classic and the Amiga); every ruleset's `dragTech` on the
-  same moves in Node. Not tested by hand: the Windows 95 and Palm research windows (the panel's bars, the same code).
+  same moves in Node. ~~Not tested by hand: the Windows 95 and Palm research windows~~ tested 14 Dec 2026: w95/405 and palm/palm, Range dragged
+  in the browser, the shares as `dragTech` gives them in Node for the values the drag passed.
 - **Testing in Firefox:** ~~the real-play drag checks have only been run in Chromium~~ done at desktop size 10 Dec 2026 (`docs/real-play.md`,
   "Firefox"): everything it found was the tool's, now fixed (the 17 shared failures, the last four ios/android ones 12 Dec 2026). Chromium's full
   desktop matrix was 229 of 234 ok before those four, Firefox passes every configuration that had failed. Left: a full Firefox matrix after the
