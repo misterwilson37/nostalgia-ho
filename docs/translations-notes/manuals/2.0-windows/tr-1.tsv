@@ -1,0 +1,162 @@
+0	Windows için Spaceward Ho! Hakkında
+1	{a1}İçindekiler{/a1} {a2}← Önceki{/a2}
+2	{b1}{i2}Windows için Spaceward Ho! {/i2}Hakkında{/b1}{img3/}{b4}{/b4}
+3	{b1}Programın Özgün Tasarımı ve Geliştirilmesi{/b1}
+4	Joe Williams ve Peter Commons
+5	Delta Tao Software, Inc., Sunnyvale, Kaliforniya.
+6	{b1}Özgün programlama:{/b1}
+7	Peter Commons
+8	{b1}Çizimler:{/b1}
+9	Howard Vives
+10	{b1}Windows programlaması:{/b1}
+11	Steven Ohmert, Presage Software Development, Inc.
+12	{b1}Kılavuz:{/b1}
+13	Richard Espy
+14	{b1}Yapımcı / proje yöneticisi:{/b1}
+15	Mark Caldwell, New World Computing, Inc.
+16	Windows için Spaceward Ho! 2.0 Yardımı, WinHelp dosyasından dönüştürüldü.
+17	Bütçe Çubuğunu Ayarlama
+19	{b1}Çubuk Grafikleri Ayarlama{/b1}
+20	{i1}Spaceward Ho!{/i1}’daki en önemli denetimlerin çubuk grafiklerindir. Harcamanı paylaştırmak ve stratejini uygulamak için onları kullanırsın.
+21	Bu çubuk grafikleri, üzerlerine tıklayıp istediğin konuma sürükleyerek ayarlayabilirsin.
+22	Bütçe Bilgisi çubuk grafiği, paranı kolonilerin arasında paylaştırmak için kullandığın şeydir. Bir kısmını teknoloji araştırmasına ayırabilir ya da bir tasarruf hesabına (faizli!) koyabilirsin.
+23	Teknoloji Penceresi’ndeki çubuk grafikler o pencerede görünür ve teknoloji araştırmasının çeşitli alanlarına verilen önemi paylaştırmak için kullanılır.
+24	Bütçe Bilgisi
+25	{b1}Bütçe Bilgisi{/b1}
+26	Bütçe bilgisi, galaktik fetihlerin sırasında ne kadar metal ve para biriktirdiğini, bu değerlerin son sırandan beri ne kadar değiştiğini gösterir. Gemi yapmak, gezegenleri kazmak ve terraform etmek için kullanacağın kaynaklar bunlardır. Harcamalarını çubuk grafik denetimleriyle yönetirsin.
+27	Dosya Menüsü Komutları
+28	{b1}Dosya Menüsü Komutları{/b1}
+29	{i1} Yeni… {span2} {/span2}{/i1}Yeni bir galaksi oluşturur. Önce galaksinin adı sorulur (bu bir dosya adıdır). Sonra galaksinin boyutunu, biçimini ve yoğunluğunu, ayrıca karşı oynayacağın bilgisayar rakiplerin zekâsını seçersin. Bu seçenekleri simgelere tıklayarak seçersin. Bir oyundaki bilgisayar rakiplerin sayısını seçmek için kaydırma çubuğunu kullan. Başka insan oyuncular da olacaksa, galaksin oluşturulduktan sonra katılırlar (ancak toplam oyuncu sayısı, insan ve bilgisayar birlikte, yirmiyi geçemez).
+30	{i1}Aç… {span2} {/span2}{/i1}Var olan bir galaksiyi sürdürmek ya da ona katılmak için açar. Adını ve, istersen, bir parola girmen gerekir.
+31	{i1}Kaydet…{span2} {/span2}{span3} {/span3}{/i1}Geçerli oyunu kaydeder.
+32	{i1}Kaydedilene dön…{span2} {/span2}{/i1}Oyunu en son kaydedilen sıraya geri döndürür.
+33	{i1}Kapat…{span2} {/span2}{span3} {/span3}{/i1}Geçerli oyunu kapatır.
+34	{i1}Sırayı Bitir{/i1}{span2} {/span2}{span3} {/span3}Sırayı bitirir ve geçerli oyuncuyu diske kaydeder.
+35	{i1}Sırayı Bitir ve Oyuncu Değiştir… {/i1}
+36	{span1} {/span1}Sırayı bitirir ve başka bir oyuncunun aynı oyuna giriş yapmasına izin verir.
+37	{i1}Sayfa Yapısı…{span2} {/span2}{/i1}Yazıcı ayarı iletişim kutusunu açar.
+38	{i1}Haritayı Yazdır…{span2} {/span2}{/i1}Geçerli galaksi haritasını varsayılan yazıcında yazdırır.
+39	{i1}Çık{span2} {/span2}{/i1}{i3}Spaceward Ho!{/i3}’dan çıkar
+40	Galaksi Haritası
+41	{b1}Galaksi Haritası{/b1}
+42	{i1}Spaceward Ho!{/i1}’nun ana penceresinin sağ bölümü Yıldız Haritası’dır. Nerede olduğunu, nerelerde bulunduğunu ve nereye gidebileceğini görmeni sağlar.
+43	Yıldızın türü ya da kime ait olduğu, haritada nasıl göründüğüyle belirtilir. Oyuna başladığında, kovboy şapkalı bir gezegen olarak gösterilen ana gezegenin dışında bütün yıldızlar keşfedilmemiştir. Başka gezegenleri kolonileştirdikçe onlar da şapkalarla gösterilir. Düşmanlarla karşılaştığında, onlara ait yıldızlar düşmanın simgesiyle belirtilir. Keşfedilmiş ama kolonileştirilmemiş gezegenler ya kolonileştirmeye büyük olasılıkla uygun olan güzel, mavi yerler ya da büyük olasılıkla uygun olmayan (ama maden çıkarmaya uygun olabilen) kahverengi, kirli küreler olarak görünür.
+44	Seçili yıldız yeşil bir koronayla vurgulanır. Yıldız haritasının solundaki bütün gezegen bilgileri artık o gezegeni gösterir.
+45	Galaksi Menüsü Komutları
+46	{b1}Galaksi Menüsü Komutları{/b1}
+47	{i1}Oyuncuları Karşılaştır…{span2} {/span2}{/i1}Oyunda kalan bütün öteki oyuncularla karşılaştırıldığında çeşitli alanlardaki derecelerini gösterir.
+48	{i1}Keşfedilen Yıldızları Listele… {/i1}Ziyaret ettiğin bütün yıldızların listesini ve her yıldızla ilgili verilerin özetini sunar.
+49	{i1}Mesaj Gönder…{span2} {/span2}{/i1}Başka bir oyuncuya mesaj göndermeni sağlar. Mesajlar, başka bir oyuncuyu ya da bir gezegeni “Beğeniyorum” ya da “Beğenmiyorum” biçimindedir. Ya da “Sahibi benim…” mesajını gönderip şu anda kolonileştirdiğin gezegenlerden birinin adını verebilirsin. Bu, başka bir oyuncuya nerede olduğunu bildirir.
+50	{i1}Yakınlaştır{span2} {/span2}{/i1}Yıldız haritasına daha yakından bakmak için yakınlaştırır.
+51	{i1}Uzaklaştır{span2} {/span2}{/i1}Haritanın daha büyük bir bölümünü aynı anda görebilmen için uzaklaştırır. Tamamen uzaklaştığında yıldızlar basit diskler olarak görünür ve ad yoktur.
+52	{i1}Harcamaları Düzelt{span2} {/span2}{/i1}Yeterli para ayırmamak ya da çok fazla ayırmak gibi herhangi bir harcama sorunun varsa, bu seçenek geçerli sıra için işleri düzeltir.
+53	Windows için Spaceward Ho! 2.0 Yardımı
+54	{a1}İçindekiler{/a1}
+55	{a1}Genel Bakış{/a1}
+56	{a1}Ho! Nedir{/a1}
+57	{a1}Galaksi Haritası{/a1}
+58	{a1}Gezegen Bilgisi{/a1}
+59	{a1}Bütçe Bilgisi{/a1}
+60	{a1}Oyuncu Simgeleri{/a1}
+61	{a1}Gemileri Hareket Ettirme{/a1}
+62	{a1}Bütçe Çubuğunu Ayarlama{/a1}
+63	{a1}Teknoloji Harcaması Penceresini Kullanma{/a1}
+64	{a1}Rapor Penceresini Kullanma{/a1}
+65	{a1}Dosya Menüsü Komutları{/a1}
+66	{a1}Seçenekler Menüsü Komutları{/a1}
+67	{a1}Gemiler Menüsü Komutları{/a1}
+68	{a1}Galaksi Menüsü Komutları{/a1}
+69	{a1}Pencere Menüsü Komutları{/a1}
+70	{a1}Ağda oynama{/a1}
+71	{a1}Ses, ses kartları ve dahili hoparlör{/a1}
+72	{a1}Windows için Spaceward Ho! Hakkında{/a1}
+73	Gemileri Hareket Ettirme
+74	{b1}Gemiler Nasıl Hareket Ettirilir:{/b1}
+75	{i1}Spaceward Ho!{/i1}’da bir filoyu hareket ettirmek için önce Filo Listesi’nden hareket ettirmek istediğin filoyu seç. Sonra seçili yıldıza tıkla ve çizgiyi istediğin hedefe sürükle. Filo hedefe gidip dönebilirse çizgi iki ucunda uç bulunan bir ok olarak görünür. Filo yolculuğu yalnızca tek yönlü yapabilirse ok yalnızca sonunda tek uçla görünür. Filo seçilen hedefe hiç ulaşamıyorsa çizgi, ok ucu olmayan gri bir çizgi olarak görünür. Yıldızlar arasındaki uzaklık (ışık yılı olarak) çizginin yanında bir sayı olarak görünür. Filoya emirlerini vermek için düğmeyi bırak. Rotanın belirlendiğini bildiren bir “Hyaah!” sesi duyarsın (Ses seçeneği açıksa). Yola çıkarılmış bir filo Filo Listesi’nde kalın harflerle de görünür.
+76	Bir filoyu durdurmak ya da hareketini iptal etmek için filonun bulunduğu gezegene tıkla ve bir saniye basılı tut. Doğru yaptıysan fareyi bıraktığında bir “Whoa!” sesi duyarsın (Ses seçeneği açıksa) ve filo artık Filo Listesi’nde kalın harflerle görünmez.
+77	Seçenekler Menüsü Komutları
+78	{b1}Seçenekler Menüsü Komutları{/b1}
+79	{i1}Sıra Güncellemesini Zorla {span2} {/span2}{/i1}Öteki oyuncuların hepsi sıralarını henüz bitirmemiş olsa bile sırayı bitirmeye zorlar.
+80	{i1}Otomatik Oyna…{/i1}{span2} {/span2}Bilgisayarın senin yerine oynamasına ya da her sıranın sonunda seni yalnızca bitirmiş olarak işaretlemesine izin verir.
+81	{i1}Sıraları Ben Güncellerim{/i1}{span2} {/span2}Çok oyunculu bir oyunda yavaş bilgisayarlar, sıra güncellemelerini daha hızlı makinenin yapması için bu anahtarı kapatabilir (oyundaki en az bir makinede bu seçenek {i3}mutlaka{/i3} açık olmalıdır).
+82	{i1}Yoklama Süresi…{/i1}{span2} {/span2}Yoklama süresi uzadıkça sıra güncellemeleri daha seyrek bildirilir, ama bilgisayara daha çok boş zaman kalabilir.
+83	{i1}Savaş Hızı…{span2} {/span2}{/i1}Gözden geçirilen savaşlardaki canlandırmanın hızını denetler. “{i3}Tam Canlandırılmış Savaşlar{/i3}” işaretli değilse savaşlar daha az canlandırılır (patlama yok; bütün yığın aynı anda ateş eder).
+84	{i1}Olay Mesajlarını Göster{/i1}
+85	{span1} {/span1}Bu seçenek kapalıysa her sıra olay mesajı almazsın.
+86	{i1}Bildirilen Savaşları Gözden Geçir{/i1}
+87	{span1} {/span1}Bu seçenek kapalıysa sıra boyunca girdiğin savaşların otomatik gözden geçirmesini görmezsin.
+89	{span1} {/span1}Bu seçenek kapalıysa hiçbir alanda fazla harcama yaptığına dair uyarı almazsın.
+90	{i1}Ses{span2} {/span2}{/i1}Bu seçenek oyun sesini açar ya da kapatır.
+91	Genel Bakış
+92	{a1}İçindekiler{/a1} {a2}Sonraki →{/a2}
+93	{b1}sunar{/b1}
+94	{img1/}Spaceward Ho!{i2} Windows için{img3/}{/i2}
+95	(Windows Yardımı’nın nasıl kullanılacağı hakkında daha fazla bilgi için F1’e bas)
+96	{b1}Genel Bakış:{/b1}
+97	{a1}{i2}Ho! {/i2}da neyin nesi?{/a1}
+98	{b1}Ekranda neler var:{/b1}
+99	{a1}Galaksi Haritası{/a1}
+100	{a1}Gezegen Bilgisi{/a1}
+101	{a1}Bütçe Bilgisi{/a1}
+102	{b1}Nasıl yapılır:{/b1}
+103	{a1}Gemileri hareket ettirme{/a1}
+104	{a1}Bütçe çubuk grafiklerini ayarlama{/a1}
+105	{a1}Teknoloji Harcaması Penceresini kullanma{/a1}
+106	{a1}Rapor Mesajları Penceresini kullanma{/a1}
+107	{b1}Menü komutları:{/b1}
+108	{a1}Dosya Menüsü{/a1}
+109	{a1}Seçenekler Menüsü{/a1}
+110	{a1}Gemiler Menüsü{/a1}
+111	{a1}Galaksi Menüsü{/a1}
+112	{a1}Pencere Menüsü{/a1}
+113	{b1}Öteki konular:{/b1}
+114	{a1}{i2}Ho!{/i2}’yu ağda oynama{/a1}
+115	{a1}{i2}Ho!{/i2}’nun sesi, ses kartları ve dahili hoparlör{/a1}
+116	{a1}{b2}Windows için {i3}Spaceward Ho!{/i3} Hakkında{/b2}{/a1}
+117	Gezegen Bilgisi
+118	{b1}Gezegen Bilgisi{/b1}
+119	Seçili yıldızla ilgili bilgi, oradaki geçerli geliri, nüfusu, sıcaklığı, yerçekimini ve bulunabilecek metal kaynaklarını içerir. Bu gezegen henüz tümüyle terraform edilip kazılmamışsa bu bilginin sağında bir çubuk grafik görürsün. Bu çubuk grafik, bu gezegene harcanan paranın ne kadarının Terraform, Madencilik ve Gemi Yapımı alanlarında kullanılacağını gösterir. Her kategoriye harcanan tutarları, istediğin çubuğa tıklayıp onu istediğin yere getirerek değiştirebilirsin.
+120	Gezegen bilgisinin altında orada konuşlanmış filoların ve durumlarının listesi bulunur.
+121	Oyuncu Simgeleri
+122	{b1}Oyuncu Simgeleri{/b1}
+123	Oyuna şu anda kayıtlı olan her oyuncu, ana pencerenin sol altındaki kutuda, adı ve kendisiyle ilişkilendirilen simgeyle (simgenin {i1}senin {/i1}haritanda göründüğü biçimiyle) gösterilir.
+124	Ağda oynama
+125	{b1}{i2}Spaceward Ho! {/i2}Ağda Oynama{/b1}
+126	{i1}Ho!{/i1}’nun en üstün deneyimi, bir ağda başka insanlara karşı oynamaktır. Aynı oyunda bilgisayar ve insan rakiplerin her türlü birleşimiyle oynayabilirsin (toplam 20 oyuncuya kadar).
+127	{i1}Spaceward Ho! {/i1}ağ desteği paylaşılan dosyalara dayanır. Oyuna katılacak her oyuncu, oyun dosyasının saklandığı diske kendi bilgisayarından erişebilmelidir.
+128	Galaksiyi, herkesin erişebildiği bir dosya sunucusunda birinin oluşturmasını sağla. Sonra herkes oyunu açsın, birer birer, çünkü dosya sunucusu aynı anda yalnızca bir kullanıcıyı kaldırabilir.
+129	(Not: Sunucu olarak kullanılan bilgisayarda SHARE’in çalıştığından emin ol.)
+130	Katılan ilk kişi “Sistem Yöneticisi” olur. İlk sıranın ne zaman işleneceğini söyleyebilen tek kişi odur. Oyuna katılan herkes ilk sırasını bitirdiğinde oyun yöneticisinin bilgisayarında bir uyarı çıkar; kaç kişinin oyuna girdiğini söyler ve sonraki sıraya geçmek isteyip istemediğini sorar. Oyun 2000 yılını geçtikten sonra kimse katılamaz; bu yüzden kayıtlı kişi sayısı yöneticinin beklediğinden azsa “Bekle” düğmesine tıklayıp kimin giriş yapmadığını öğrenmesi gerekir. Onlar giriş yapıp sıralarını bitirdikten sonra uyarı, daha yüksek bir insan oyuncu sayısıyla yeniden çıkar.
+131	Gemiler Menüsü Komutları
+132	{b1}Gemiler Menüsü Komutları {/b1}
+133	{i1}Gemi Tiplerini Listele…{span2} {/span2}{/i1}Şu anda kullanılabilen gemi tiplerinin listesini gösterir. Gemi tipleri listesinde gezinmek için kaydırma çubuğunu kullan. Bir gemiyi, resmine tıklayarak seçebilirsin. Seçili gemiyle ilgili bilgi, maliyetlerini ve yeteneklerini anlatan biçimde, geminin büyük resminin altında gösterilir. Belirli bir tipteki bütün gemileri parçalamak ve o tipi sonraki sıralar için bırakmak istiyorsan “Bu tipi parçala” onay kutusuna tıkla. Sırayı bitirdiğinde bu gemi tipi parçalanır.
+134	{i1}Yeni gemi tipi oluştur…{span2} {/span2}{/i1}
+135	{span1} {/span1}Yeni teknoloji düzeylerini yansıtan yeni gemiler tasarlamanı sağlar. Yeni Gemi Tipi Oluştur iletişim kutusunda Menzil, Hız, Silahlar, Kalkanlar ve Minyatürleştirme değerlerini mevcut teknoloji düzeylerine kadar ayarlayan kaydırma denetimleri bulunur. Geminin resminin altındaki açılır kutu, tasarlamak istediğin gemi tipini seçmek için kullanılır. Bu gemiyi yapmanın maliyeti (geliştirme ve üretim) resmin altında gösterilir. Yeni gemi tipin için bir ad yazabilir ya da bilgisayarın senin için uygun bir ad seçmesine izin verebilirsin.
+136	{i1}Tüm Filoları Listele…{span2} {/span2}{/i1}Şu anda denetlediğin bütün filoların listesini getirir ve nerede olduklarını ya da nereye gittiklerini söyler.
+137	{i1}Gemileri düzenle…{span2} {/span2}{/i1}Seçili tipteki var olan filoları daha küçük gruplara bölmeni ya da seçili tipteki var olan filoları daha büyük gruplar halinde birleştirmeni sağlar.
+138	{i1}Yıldızda Gemi Yap… {/i1}Seçili yıldızda gemi yapmak için bunu seç. Yapmak istediğin gemi tipini sağdaki listeden seç. Listedeki gemi resmine her tıklayışın kuyruktaki sayıya bir gemi daha ekler. Kuyruk alanındaki gemi resmine tıklamak kuyruktan bir gemi çıkarır. Aynı anda en çok üç gemi tipi kuyruğa alınabilir.
+139	{i1}Geçerli Filoyu Parçala… {/i1}Seçili filonun sıran bittiğinde parçalanmasını sağlar; metallerinin bir kısmı kaynaklarına döner.
+140	{i1}Yıldızdaki Savaşı Gözden Geçir… {/i1}O yıldızda gerçekleşen son savaşı yeniden oynatır. Orada gerçekleşen son savaş 500 yıldan daha eskiyse savaş bilgisi artık kullanılamaz.
+141	Ses, ses kartları ve dahili hoparlör
+142	{b1}{i2}Ho!{/i2}’nun sesi, ses kartları ve dahili hoparlör{/b1}
+143	{i1}Spaceward Ho! {/i1}oyun sırasında birkaç ses efekti kullanır. Sesi, Seçenekler menüsündeki Ses seçeneğiyle açıp kapatabilirsin.
+144	Desteklenen ses donanımı, Windows 3.1 altındaki (ya da Multimedya uzantılı Windows 3.0 altındaki) bütün Multimedya uyumlu dalga biçimi ses aygıtlarını içerir. Windows 3.0 için SoundBlasterTM kartı da desteklenir.
+145	Uyumlu bir ses kartın yoksa ses dahili hoparlörden çıkar. Ses kalitesi sisteminin hızına ve dahili hoparlörünün tasarımına göre değişir. Dahili hoparlörden çıkan ses, çalma sırasındaki fare ya da klavye etkinliğinden de etkilenir.
+146	Rapor Penceresini Kullanma
+147	{b1}Rapor Penceresini Kullanma{/b1}
+148	Rapor Penceresi, Pencere menüsünden seçilerek görünür hâle getirilebilir ve aynı yolla gizlenebilir. (Bunu yapmak için Alt-2’yi de kullanabilirsin.) Rapor Penceresi geçmiş mesajların kaydını içerir. Bir mesajı yeniden gözden geçirmek istersen Rapor Penceresi’ndeki listeyi kaydırarak bulabilirsin. Rapor Penceresi’ni ekranda istediğin yere taşıyabilir ve boyutunu istediğin gibi değiştirebilirsin (yalnızca dikey olarak). Rapor penceresindeki mesajlara tıklamak, mesaja göre bir etki yaratabilir; örneğin seçili yıldızı mesajda adı geçen yıldız yapabilir ya da önceki bir savaşı yeniden oynatabilir.
+149	Teknoloji Harcaması Penceresini Kullanma
+150	{b1}Teknoloji Harcaması Penceresini Kullanma{/b1}
+151	Teknoloji Harcaması Penceresi, Pencere menüsünden seçilerek görünür hâle getirilebilir ve aynı yolla gizlenebilir. (Bunu yapmak için Alt-1’i de kullanabilirsin.) Teknoloji Harcaması Penceresi’ni ekranda istediğin yere taşıyabilirsin.
+152	Çubuk denetimleri, teknoloji araştırmasının beş farklı alanının
+153	her birine harcanan paranın göreli miktarını gösterir. Bu göreli miktarları, etkilemek istediğin çubuğa tıklayıp yeni konumuna sürükleyerek ayarlayabilirsin.
+154	Ho! Nedir
+155	{b1}{i2}Ho!{/i2} da neyin nesi?{/b1}
+156	{i1}Spaceward Ho!{/i1}’nun ({i2}Ho!{/i2} diye sevgiyle anılır) amacı galaksiyi fethetmektir. Tek, harika, yoğun nüfuslu bir gezegende başlarsın. İlk yıldızlararası uzay gemilerini yapabilecek duruma az önce geldin. Bu yüzden birkaç keşif gemisi yapıp yakındaki yıldızlara gönderirsin. Bu yıldızlardaki gezegenlerin bazıları ötekilerden daha yaşanabilir olacaktır.
+158	Gezegenden gezegene atlayarak galaktik imparatorluğunu genişletirsin. Bir yerde muhalefetle karşılaşırsın: galaksiyi fethetmek isteyen kötüler. Keşfetmeye ve kolonileştirmeye ek olarak, bu yabancı ırkların daha saldırganlarına karşı kendini savunman gerekir. Bunu kolonilerine savunma uyduları yaparak sağlayabilirsin. Savaş gemisi filoları yapıp uzaylılara önleyici karşı saldırıda bulunarak da kendini savunabilirsin; yani eski “en iyi savunma iyi bir saldırıdır” stratejisiyle.
+160	Bütün düşman kolonilerini öldürdüğünde kazanırsın. İstersen oynamayı sürdürebilirsin ama yalnızca sembolik bir direniş olur.
+161	Pencere Menüsü Komutları
+162	{b1}Pencere Menüsü Komutları{/b1}
+163	{i1}Teknoloji Harcaması Penceresi {/i1}Teknoloji Harcaması Penceresi’ni gösterir ya da gizler.
+164	{i1}Rapor Penceresi{span2} {/span2}{/i1}Rapor Penceresi’ni gösterir ya da gizler.
+165	{i1}Pencereleri Topla{span2} {/span2}{/i1}Ekranındaki pencereleri, üç {i3}Ho!{/i3} penceresi de görünecek biçimde düzenler.

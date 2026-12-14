@@ -1,0 +1,115 @@
+2	{i1}Spaceward Ho!{/i1}’nun amacı galaksiyi fethetmektir. Tek, harika, yoğun nüfuslu bir gezegende başlarsın. İlk yıldızlararası uzay gemilerini yapabilecek duruma az önce geldin. Bu yüzden birkaç keşif gemisi yapıp yakındaki yıldızlara gönderirsin. Bu yıldızlardaki gezegenlerin bazıları ötekilerden daha yaşanabilir olacaktır. Ana gezegenine en azından görece benzeyen bir gezegen bulduğunda bir Koloni Gemisi yapıp gidip onu kolonileştirirsin. Oraya varınca terraform ederek sıcaklığını iyileştirir, bütün metâlini çıkarır, sonra da onu daha ileri keşif ve kolonileştirme için bir üs olarak kullanırsın. Birkaç yıl sonra yeni gezegenin nüfusu o kadar büyür ki, tıpkı ana gezegenin gibi hatırı sayılır bir kâr getirmeye başlar.
+6	Spaceward Ho! 2.0 Kılavuzu (Macintosh, 1991–1992), PC Games Vault (pcgamesvault.com) tarafından sağlandı ve Jake Wilson tarafından 300 dpi ile tarandı; metin taramalardan okundu ve taramalarla karşılaştırıldı, çizimler taramalardan kesilmiştir.
+8	Pek çok kişi bize neden “Delta Tao” adını seçtiğimizi soruyor. (Aslında seçtiğimiz hemen her ad için aklımızdan şüphe edildi.) Şimdi kayıtları düzeltelim. “Delta”, dünyanın her yerindeki mühendislerin değişimi göstermek için kullandığı simgedir. “Hızdaki değişim” demek isteyen “Delta V” der. Bunun mühendis jargonu olduğunu kabul ediyoruz ama bir dakikalığına bizi bağışla. Biz çoğunlukla mühendisiz, dolayısıyla bu bir anlam taşıyor, en azından bize. “Tao” (İngilizce DOW diye okunur) “Yol” anlamına gelen bir Çince sözcüktür. Taoculuğun arkasındaki büyük kavramdır. Burada çoğunlukla Taocu sempatizanlarıyız, bu da bir anlam taşıyordu.
+12	Evlerimiz için Mac alanlarımız, başka şeylerin yanı sıra onlarla oyun oynamak istedik. Ne yazık ki baştan beri nitelikli Macintosh oyunlarının gerçek bir kıtlığı var. Bunun pek çok iyi nedeni var ama asıl neden şu: Mac oyunu yazmak az para için çok iş demek.
+13	Kötü bir PC oyununun iyi bir Mac oyunundan daha çok para kazanması üzücü. Bir tür kısır döngü bu: Mac için pek iyi oyun yoktu, bu yüzden kimse oyun oynamak için Mac almadı. Kimse Mac oyunu almıyor, bu yüzden kimse onları yazmıyor.
+14	Mac oyunlarıyla ilgili öteki büyük şikâyetimiz (az sayıda olmalarının yanı sıra) var olan birkaç oyunun çoğunlukla IBM PC’den kötü aktarmalar gibi görünmesi. Yetişkinler için tasarlanan oyunların, kullanıcı arayüzü tasarımı kavramından yoksun, aşağı bir makine için değil Macintosh için tasarlanması gerektiğini düşünüyoruz. Nedense oyun şirketleri hepimizin sekiz yaşında bir çocuğun zihniyetine sahip olduğunu sanıyor.
+18	{i1}Spaceward Ho!{/i1} Hakkında
+26	{i1}Spaceward Ho!{/i1} süslü strafor dolgulu ya da karanlıkta parlayan çıkartmalı bir kutuyla gelmez. Kılavuz ince, kısa ve öze yöneliktir. Bunu bilerek yaptık. Çevre nedenleriyle gereksiz karton ve strafordan nefret ediyoruz. Pakete yalnızca çöpe atacağın hiçbir şeyi koymamak için elimizden geleni yaptık. Ağaçları seviyoruz. Paketimiz tam gereken boyuttadır ve kutuyu dolu göstermek için patlamış mısır dolgusuna ya da kabarık karton dolguya ihtiyaç duymaz.
+28	Kılavuzumuzun ince olmasının gerçek nedeni, kalınından daha iyi olması. Nedense yazılım şirketleri insanların yazılım hakkında bilmek isteyecekleri her şeyi anlattığı için kalın, hacimli bir kılavuzu tercih edeceğini düşünüyor. Ne yazık ki Williams’ın Kılavuz Okuma Kuralı “Kılavuz ne kadar kalınsa insanlar onu o kadar az okur” der. Bu bizim için, ince bir kılavuzun uygulamanın öğrenilmesine aslında kalın olandan daha çok katkıda bulunması demek.
+31	Uzay keşfi pahalıdır. Ne var ki teknoloji araştırması her zaman, hiç beklemediğin biçimlerde karşılığını verir. Uzay keşfi tehlikelidir. Roketler yarı denetimli koşullarda patlayan dev bombalardan ibarettir. Ne var ki fırsatları olsa uzayda hayatlarını riske atmaya gayet istekli, yetenekli insan sürüleri var (Delta Tao’nun çoğu da bunların arasında).
+36	Bu kılavuzu Peter Commons ve Joe Williams, Frame Technologies’in FrameMaker 3.0 yazılımıyla yazdı. Yazı tipleri Cooper (bölüm başlıkları için), Reporter (alt başlıklar için), Garamond (gövde metni için) ve TrueType Chicago (menü öğeleri için). Kapağın grafikleri Color MacCheese ve Zeus ile oluşturuldu. Ekran görüntüleri Flash-It ile alındı ve Color MacCheese ile rötuşlandı. Her şey, LaserWriter IINT’mizden beş kat hızlı olan bir Personal LaserWriter SC’den çıktı alındı.
+39	Peter, 23 yaşında, Stanford’da lisansüstü öğrenimini bitirmek üzere olan (Yaşasın!), boş zamanlarında savunmasız tüylü hayvanların haklarını savunan biri. Oyun yazmayı mı yoksa profesyonel grafik uygulamalarını mı daha çok sevdiğine karar veremeyen, oldukça bölünmüş bir ruh. Büyük bir sinema filminin müziklerini yazma isteğini saymıyoruz bile. Köpeği Delbert’in kaybının yasını hâlâ tutan Peter, Enid ve Ignacio’yu mutlu etmek için geçenlerde yeni bir yavru köpek aldı. Ona Delia, Denise ya da Darlene adını vermeyi düşündükten sonra sonunda Fritz’de karar kıldı; bunun, yolda bir keresinde geçip gittiği eski bir arkadaşını hatırlattığını söyledi.
+58	@alt:Menzil
+59	@alt:Hız
+60	@alt:Silahlar
+61	@alt:Kalkanlar
+62	@alt:Mini
+63	Sürüm 1’den Bu Yana Değişiklikler
+70	Artık Yıldız Haritası’nı {b1}Dosya{/b1} menüsünden yazdırabilirsin.
+76	Öyle olmaları gerekiyor. İstemiyorsan “{i1}Spaceward Ho!{/i1} Prefs” dosyanı çöpe at. {a2}Prefs Dosyası{/a2} bölümüne bak.
+155	@alt:Kolonileştirilmiş, kârlı bir gezegen
+156	@alt:Kolonileştirilmiş, kâr getirmesi olası bir gezegen
+157	@alt:Kolonileştirilmiş, yaşanmaz bir gezegen
+158	@alt:Kolonileştirilmiş, metâli tükenmiş, yaşanmaz bir gezegen
+159	@alt:Keşfedilmemiş bir gezegen
+160	@alt:Yakında keşfedilecek bir gezegen
+161	@alt:Keşfedilmiş, yaşanabilir bir gezegen
+162	@alt:Bir maden kolonisi
+163	@alt:Düşman bir gezegen
+164	@alt:Başka bir düşman gezegen
+165	@alt:Üçüncü bir düşman gezegen
+166	@alt:Neredeyse keşfedilmiş bir gezegen
+167	@alt:Bir gezegendeki uydular
+168	@alt:Bir gezegendeki filolar
+175	{i1}Spaceward Ho!{/i1} önümüzdeki birkaç yıl içinde büyük olasılıkla çok sayıda gözden geçirmeden geçecek ama basit ve eğlenceli kalmaya çalışacak. Önerilere açığız: ilk kullanıcıların önerdiği pek çok şey son sürümlerde uygulandı. İşleri daha basit ve daha eğlenceli kılan öneriler uygulanmaya en yatkın olanlardır.
+176	Ho! için bize öneri vermenin en iyi yolu yazılı olarak bildirmektir. Bizimle telefonda konuştuğunda, öneri programcıya ulaşmadan önce o kadar çok kez aktarılır ki öneriyi yapanın aklından ne geçtiğini gerçekten anlayamayız. Şuraya yaz:
+177	Ho! Suggestions{br1/}Delta Tao Software{br2/}760 Harvard Ave.{br3/}Sunnyvale, CA 94087
+178	{i1}Spaceward Ho!{/i1} 3.0’ın 1992 Noeli’ne doğru çıkmasını bekle. Ama o zamana kadar nasıl olacağını bize sorma. Onu yazmakla meşgulüz. Zaten pek bilmiyoruz da.
+211	Spaceward Ho! 2.0 Kılavuzu (Macintosh)
+213	{b1}{i2}Spaceward Ho!{/i2} 2.0{/b1}
+214	Macintosh için Galaktik Strateji Oyunu
+215	{i1}Peter Commons’ın eseri{br2/}Çizimler: Howard Vives{br3/}Tasarım: Joe Williams ve Peter Commons{br4/}Kılavuz ve yazılım © Telif hakkı 1991–1992{br5/}Delta Tao Software, Inc.{/i1}
+216	Bu kopya: PC Games Vault (pcgamesvault.com) tarafından sağlandı ve Jake Wilson tarafından tarandı.
+217	{a1}Özgün kılavuz (PDF){/a1}: Jake Wilson’ın 300 dpi taraması; her sayfa basıldığı gibi, garanti kartı ve arka kapakla birlikte. Web sayfaları kapağı, başlık sayfasını, içindekileri, garanti kartını ve sayfa başlıklarını dışarıda bırakır.
+220	{a1}Kısa Bir Özet{/a1} {small2}(s. 2){/small2}
+221	{a1}Daha Ayrıntılı Bilgiler{/a1} {small2}(s. 4){/small2}
+223	{a1}Gemiler{/a1} {small2}(s. 15){/small2}
+224	{a1}Gezegenleri Keşfetmek: Sıcaklık ve Yerçekimi{/a1} {small2}(s. 20){/small2}
+225	{a1}Teknolojiyi Geliştirmek{/a1} {small2}(s. 30){/small2}
+226	{a1}Mesaj Göndermek{/a1} {small2}(s. 35){/small2}
+227	{a1}Savaşları Gözden Geçirmek{/a1} {small2}(s. 36){/small2}
+228	{a1}Oyuncuları Karşılaştırmak{/a1} {small2}(s. 38){/small2}
+229	{a1}Birden Çok Oyuncu{/a1} {small2}(s. 39){/small2}
+230	{a1}Özel Galaksiler{/a1} {small2}(s. 41){/small2}
+231	{a1}Bilgisayar Oyuncuları{/a1} {small2}(s. 43){/small2}
+232	{a1}Harcamaları Düzelt{/a1} {small2}(s. 44){/small2}
+233	{a1}Prefs Dosyası{/a1} {small2}(s. 45){/small2}
+234	{a1}Seçenekler Menüsü{/a1} {small2}(s. 46){/small2}
+235	{a1}Kısayollar{/a1} {small2}(s. 50){/small2}
+236	{a1}System 7.0{/a1} {small2}(s. 52){/small2}
+237	{b1}Delta Tao ve Ho! Hakkında{/b1}
+238	{a1}Delta Tao’nun Öyküsü{/a1} {small2}(s. 53){/small2}
+239	{a1}Delta Tao Hakkında{/a1} {small2}(s. 57){/small2}
+240	{a1}Ambalaj Hakkında{/a1} {small2}(s. 59){/small2}
+241	{a1}Bu Kılavuz Hakkında{/a1} {small2}(s. 60){/small2}
+242	{a1}{i2}Spaceward Ho!{/i2} Hakkında{/a1} {small3}(s. 61){/small3}
+243	{a1}Bir Ho! Down Düzenle{/a1} {small2}(s. 63){/small2}
+244	{a1}Gelecekteki Yönelimler{/a1} {small2}(s. 64){/small2}
+245	{a1}Uzay Programı Hakkında{/a1} {small2}(s. 65){/small2}
+246	{b1}Yardım ve Başvuru{/b1}
+247	{a1}Sık Karşılaşılan Sorunlar{/a1} {small2}(s. 66){/small2}
+248	{a1}Sürüm 1’den Bu Yana Değişiklikler{/a1} {small2}(s. 69){/small2}
+249	{a1}Önerilen Kitaplar{/a1} {small2}(s. 71){/small2}
+250	{a1}Delta Tao’nun Sevdiği Oyunlar{/a1} {small2}(s. 72){/small2}
+251	{a1}Sözlük{/a1} {small2}(s. 73){/small2}
+252	{a1}İnce Yazılar{/a1} {small2}(s. 75){/small2}
+253	{a1}Teknik Destek{/a1} {small2}(s. 76){/small2}
+254	@alt:Spaceward Ho! 2.0 kılavuzunun kapağı: bir köpekbalığına binmiş kovboy gezegen
+257	{i1}Spaceward Ho!{/i1}’yu öğrenmenin en iyi yolu, ilk seferinde kılavuzu okurken oyunu oynamaktır. Bu kitabı, sorularının ortaya çıktıkça yanıtlanacağı biçimde düzenlemeye çalıştık. Sana “oynamaya başlamadan önce bütün kılavuzu dikkatle oku” türünden saçmalıklar vermeyeceğiz. Otur ve oyuna bir dal. Yalnızca soruların olacağını ve bu kılavuzun onları yanıtladığını unutma.
+295	@alt:Ana gezegenin: kovboy gezegen
+296	@alt:Ana pencerenin bütçe bilgisi, notlarla: şu anda seçili gezegenle ilgili bilgi; seçili filoyla ilgili bilgi (bir filoyu, aşağıdaki listede ona tıklayarak seç); bütün gezegenlerin için genel bilgi (bütün paran ve metâlin bu sayılardan gelir ve bunlara gider); oyundaki oyuncuların listesi (işaretler sıralarını bitirip bitirmediklerini gösterir); geçerli gezegen için harcamayı paylaştırmaya yarayan çubuk grafikler; geçerli gezegendeki filoların listesi; son sıradan beri değişim; harcamanı gezegenler arasında paylaştırmaya yarayan çubuk grafik
+297	@alt:Teknoloji Harcaması Penceresi
+328	Öteki mesajlar elbette alan kişi üzerinde değişik etkiler yaratır. Bir oyuncuya ondan nefret ettiğini söylersen seni eskisinden daha az sevmeye eğilim gösterir. Onu sevdiğini söylersen o da seni sevebilir ya da sevmeyebilir. Bilgisayar oyuncuları mesajlarında ara sıra yalan söyler, kimi daha çok. (Bir gezegene sahip çıkma konusunda yalan söyleyemezsin ama.)
+362	@alt:Gemiler menüsü
+375	System 7.0
+378	Bu, oynayanların makineleri farklı hızlardaysa, henüz System 7.0’ın olmasa bile işe yarayabilir. Quadra’daki kişi sıraları güncelleyebilir; Mac Classic’i olanlar ise onun yapmasına izin verir.
+384	Delta Tao Software, Inc.{br1/}760 Harvard Ave.{br2/}Sunnyvale, CA 94087
+388	İlk kez giriş yaptığında {i1}Spaceward Ho!{/i1}’ya bilgisayar oyuncularını ne kadar iyi yapacağını söyleyebilirsin. Uzman bilgisayar oyuncuları büyük olasılıkla daha iyi bir strateji kullanır ve aptal bilgisayar oyuncularından çok daha tehlikeli olur. Oynadıkça bilgisayar oyuncularının senin nasıl oynadığın hakkında biraz bir şeyler öğrendiğini fark edeceksin. Gemilerini senin adlandırdığın gibi adlandırmaya başlarlar, hatta çok oyunculu bir oyun için gelen arkadaşlarının adlarını kendilerine vermeye bile başlarlar. Daha çok bilgi için Prefs dosyası bölümüne bak.
+392	Metâl, bulduğun şeyleri, yani madenleri, petrolü, uranyumu, bu türden şeyleri temsil eder. Tükenebilecek her şey Metâl’dir. Galaksideki Metâl miktarı sınırlıdır. Metâli denetlemek oyunun geç evrelerinde çok önemli olabilir. Parayı pek çok şeye harcayabilirsin: araştırma, terraform, madencilik, gemi yapımı ve benzerleri. Metâli yalnızca gemi yapmak için kullanırsın. Daha gelişmiş gemiler yapmak için daha çok para ve metâl gerekir.
+417	“Sıralarımı kendim oynayacağım”ı seçmek otomatik oyunu kapatır. Otomatik Oyna iletişim kutusunun altındaki kaydırma çubuğu, her mesajın her sıranın başında haritanın altında kaç saniye gösterileceğini belirler. Normalde her mesajı yok etmek için ona tıklaman gerekir. Otomatik oyunda yine tıklayabilirsin ama süre dolarsa mesaj kendiliğinden kaybolur. Bu yalnızca bilgisayarı otomatik oyunda izlerken önemlidir.
+419	Çok oyunculu bir oyunda bazı Mac’ler ötekilerden hızlıysa muhtemelen sıra güncellemelerini hızlı Mac’lerin yapmasını istersin. Sırayı güncellemek istemeyen Mac’lerde bu seçeneğin işaretini kaldır. FileShare ya da benzeri bir şey kullanıyorsan oyun dosyasını kendi makinesinde tutan kişinin sıraları güncellemesini sağlayacak biçimde kurmak isteyeceksin. Bu yüzden öteki herkesin bu seçeneğin işaretini kaldırmasını sağla.
+437	Delta Tao’nun Öyküsü
+438	İlk yazılımımız, 1990’ın başlarında Color MacCheese’ti. Zihniyetimizi biraz göstermek için özgün Color MacCheese kılavuzumuzun girişini buraya olduğu gibi yeniden basacağız.
+439	Color MacCheese, Macintosh için vazgeçilmez renkli resim uygulamasıdır. Biz Delta Tao’dakiler (“delta DOW” diye okunur) herkes için güçlü, uygun fiyatlı ve eğlenceli araçlara duyulan artan gereksinimi karşılıyoruz.
+440	En başından beri Mac’i sevdik. Bugünün makineleriyle kıyaslandığında iğdiş edilmiş de olsa 128K’lık Mac harikaydı. MacWrite ve MacPaint gördüğümüz en şaşırtıcı programlardı. Göze batan sorunlarına rağmen IBM PC’deki her şeyin yıllarca ilerisindelerdi.
+441	Mac sahibi olan bizler, mavi kanlı arkadaşlarımıza oyuncaklarımızın ne kadar daha iyi olduğuyla övünmekle kalmayıp ne kadar uygun maliyetli olduklarını da vurgulayabilirdik. IBM’deki kelime işlemciler yüzlerce dolardı. MacWrite bedavaydı. IBM’de grafik neredeyse yoktu. MacPaint bedavaydı. Mac için iyi ticari uygulamalar bile nadiren elli dolardan fazlaya mal olurken, IBM’in kalitesiz programları yüzlerce dolardı.
+442	O günden bu yana Macintosh, “geri kalanımız için” zarif bir oyuncaktan her biçim ve boyuttaki işletmeler için tam teşekküllü bir çözüme dönüştü. Bu, artık geniş ve güçlü bir uygulama ve donatı yelpazesi bulunduğu anlamına geliyor. Bu iyi. Ne yazık ki bu yeni, güçlü programların çoğu büyük yazılım bütçeleri olan şirketlere yönelik ve “geri kalanımızın” alamayacağı fiyatlarda.
+443	Bunun en çok göze çarptığı yerlerden biri renkli resim alanı. Mac II serisi, şaşırtıcı renkli grafikler üretebilen harika makinelerle dolu. Birine sahip olanlarımız, var olan en güçlü grafik bilgisayarlarından birine sahip olmaktan gurur duyuyor. Arkadaşlarımıza bilgisayarımızın ne kadar harika olduğunu göstermeyi seviyoruz. Görkemli, kolay renkli resimler, gerçek dostlar karşısında her zaman etkileyici bir güç gösterisidir.
+444	Ne yazık ki kaliteli bir resim uygulaması için yüzlerce dolar ödemeyi haklı çıkarmak zor. Hay aksi, bulabildiğimiz en ucuz renkli resim uygulaması 395 dolar gibi bir şeydi. O kadar ödemeyi haklı çıkaramazdık. Öte yandan renkli bilgisayarımızı bütün gücüyle sergileyememeye de dayanamazdık. İmdada Color MacCheese yetişti.
+445	Dedik ki: “Vay canına, insanların harika renkli resimler çizmesine yetecek bütün işlevselliğe sahip bir şey yapabiliriz. Üstelik çalışırsak çok makul bir fiyata satabiliriz.” Biz de yaptık.
+446	Bu, PixelPaint Professional’ın fahiş fiyatlı olduğu anlamına mı geliyor? Mutlaka değil. Büyük, karmaşık, inanılmaz güçlü bir program. Sanırım profesyonel grafik sanatçılarına işlerini çok kolaylaştıran harika araçlar veriyor. (Emin olarak söyleyemem; özelliklerin çoğunun gerçekte ne olduğunu hiç çözemedim.) Üstelik MacPaint kullanabilen hemen herkesin kafa yorarak güzel bir renkli resme ulaşmasını sağlayan bir kullanıcı arayüzü var. Asıl sorunu, güzel bir resmi çabucak çizmek için ihtiyacımız olandan çok daha fazla özelliği bulunması. Ve tabii ki fiyatı.
+447	Color MacCheese, {i1}PixelPaint{/i1}’ten daha mı iyi? Muhtemelen. Elbette bunu söylemek {i2}zorundayız{/i2}. Yine de onlardan çok daha ucuza satmak için birkaç yerde kısıntıya gitmemiz gerekti. Doğru yerlerde kısıntı yapmak için elimizden gelenin en iyisini yaptık ve bence çok iyi bir iş çıkardık.
+448	İnsan arayüzünde hiçbir kısıntıya gitmeyi reddettik. Kötü planlanmış kullanıcı arayüzleri bizi gerçekten rahatsız ediyor. Color MacCheese’i biz de kullanıyoruz, bu yüzden onu doğru yaptık. Her şey sezgiseldir, öyle ki karmaşık işler bile basit hâle gelir.
+449	Tam işlevsellik veriyoruz. Siyah beyaz resim uygulamalarında yapabildiğin her şeyi Color MacCheese ile renkli yapabilirsin. Aslında Color MacCheese oldukça iyi bir siyah beyaz uygulamadır. Color QuickDraw kullandığımız için Mac LC, SE/030, Mac IIfx ve gelecekteki makineler dâhil Color QuickDraw’lı hemen her şeyle uyumluyuz.
+450	Kısıntıya gittiğimiz yerlerden biri büyük, gösterişli kılavuzdu. Bütün resim programlarının karmaşık ve anlaşılmaz özelliklerini özenle açıklayan kocaman kılavuzları var. Bizim karmaşık ve anlaşılmaz özelliğimiz yok, bu yüzden açıklaması kolay. Hiç kılavuza gerek kalmaması için elimizden geleni yaptık. Şansla Color MacCheese ile oynayarak bütün özellikleri kendi başına keşfedebilmen gerekir. Bir kılavuz eğlenceli ve çabuk olmalı, külfetli bir başvuru kitabı değil.
+451	Ambalajımız biraz eksik kalmış olabilir. Bir yazılım için iyi, tam renkli bir kutunun ne kadara mal olduğunu biliyor musun? Onu kısıntıya gittiğimiz yerlerden biri yapmaya yetecek kadar. Zaten herkesin o kısmı çöpe attığını düşünüyoruz.
+452	Menülerimize bak. Pek zor değil, Apple menüsü sayılmazsa yalnızca beş tane var. Hepsi de kısa. Ve basit. Bir resmi bir koninin çevresine sarmak gibi anlaşılmaz bir özel efekt arıyorsan şansın yok. Bunu yapmak için güçlü bir istek duyuyorsan Electronic Arts’ın Studio 8’ini, 32 bit renkle çalışıyorsan Adobe Photoshop’u almanı öneririz. Bizim için orası kısıntı yeriydi.
+453	Color MacCheese’i almakta haklı olduğundan seni emin kılan büyük, gösterişli reklam kampanyaları görmek mi istiyorsun? Zor. Bu en büyük kısıntımız. Herkesin ısrarlı önerisine karşın reklamdan elimizden geldiğince kaçınacağız. Neden? Reklamlar çok paraya mal olur. Bu büyük harcamalar demek, çok geçmeden bu harcamaları kullanıcılarımıza yansıtmak zorunda kalırdık. Bu bütün felsefemize aykırı. Gerçekten harika ürünleri (Color MacCheese gibi) elimizden geldiğince düşük fiyata sunmak istiyoruz.
+454	Doğal olarak sektör üzerinde de etkimiz olsun istiyoruz. Küçük, verimli, ucuz uygulamalara doğru bir eğilim başlatmak istiyoruz. Bunun için fikri çok sayıda insana ulaştırmamız gerekecek. Bunun için Color MacCheese’in çok kopyasını satmamız gerekecek. Pazarlamacılar bunun imkânsız olduğunu söylüyor. “Büyük satmak için büyük reklam yapmalısın.” Biz buna inanmıyoruz.
+455	Elbette onları haksız çıkarmak için tanıtıma ihtiyacımız olacak. Para ödemeyecek kadar, haklı olarak, cimri olduğumuz için bedava tanıtıma ihtiyacımız var. Bu da ağızdan ağıza demek. Kullanıcı gruplarında öneriler. Harika incelemeler. Hepsini elde etmeyi umuyoruz, çünkü uzun zamandır gördüğümüz en makul fiyatla harika bir ürünümüz var.
+456	Color MacCheese bir hit olursa aynı felsefeyle Edit MacCheap ve Answer MacSheen gibi ucuz ürünlerden oluşan bir seri; Polly MacBeep gibi eğlenceli ve yararlı yardımcı programlar; ve belki Network MacTag ile Poker MacDitch gibi birkaç oyun çıkarmayı planlıyoruz. Pabucumuz dama atılırsa bize mahvolacağımızı söyleyen herkesten sessizce özür dileyip sürünerek uzaklaşacak ve gerçek işlerimize döneceğiz. Alçakgönüllülükle.
+457	Bunu yapmasak daha iyi. Sesi otoriteyle yankılanan, yazılım sektöründe bir etki olmayı tercih ederiz. Microsoft’u ve IBM’i tek başımıza iflas ettirmeyi tercih ederiz. Savaşın ve kıtlığın olmadığı, uzay programının ihtiyaç duyduğu kadar büyük bir bütçesi olan bir dünyada yaşamayı tercih ederiz.
+458	Bu çok fazla gibi görünebilir ama bir yerden başlamak gerek. Biz Color MacCheese’le başlayacağız.
+459	Color MacCheese gerçekten çok iyi sattı (ilk haftasında 800 kopya) ve o günden beri, büyüyen, sadık bir müşteri kitlesiyle sessiz ama istikrarlı iş yapıyoruz. Kurucular Joe Williams ve Tim Cotter’a, aralarında Peter Commons’ın da bulunduğu beş altı gönüldaş katıldı. Neredeyse gerçek bir şirkete dönüşmeye başladı. Yine de reklama, büyük kutulara ve fahiş fiyatlara karşı budala, ideal duygulu tiksintimizi koruyoruz.
+460	Kuramsal ürünlerimizin çoğu çizim masasından pek öteye geçmedi (Polly MacBeep çok havalı olsa da) ama {i1}Spaceward Ho!{/i1}, Strategic Conquest 3.0, Zeus, Monet ve WonderPrint gibi başka birkaç ürün yaptık. Daha fazlası da yolda. Ve bu ürünlerin her biri harika.

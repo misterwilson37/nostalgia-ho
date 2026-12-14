@@ -1,0 +1,162 @@
+0	Acerca de Spaceward Ho! para Windows
+1	{a1}Contenido{/a1} {a2}← Anterior{/a2}
+2	{b1}Acerca de {i2}Spaceward Ho! para Windows {/i2}{/b1}{img3/}{b4}{/b4}
+3	{b1}Diseño y desarrollo originales del programa{/b1}
+4	Joe Williams y Peter Commons
+5	Delta Tao Software, Inc., Sunnyvale, California.
+6	{b1}Programación original:{/b1}
+7	Peter Commons
+8	{b1}Ilustraciones:{/b1}
+9	Howard Vives
+10	{b1}Programación para Windows:{/b1}
+11	Steven Ohmert, Presage Software Development, Inc.
+12	{b1}Manual:{/b1}
+13	Richard Espy
+14	{b1}Productor / director del proyecto:{/b1}
+15	Mark Caldwell, New World Computing, Inc.
+16	Ayuda de Spaceward Ho! 2.0 para Windows, convertida desde el archivo WinHelp.
+17	Ajustar las barras del presupuesto
+19	{b1}Ajustar los gráficos de barras{/b1}
+20	Los controles más importantes que tienes en {i1}Spaceward Ho!{/i1} son tus gráficos de barras. Con ellos repartes tu gasto y pones en práctica tu estrategia.
+21	Puedes ajustar estos gráficos de barras haciendo clic en ellos y arrastrándolos hasta la posición que quieras.
+22	El gráfico de barras de la información del presupuesto sirve para repartir tu dinero entre tus colonias. También puedes dedicar una parte a la investigación tecnológica o meter otra en una cuenta de ahorros (¡con intereses!).
+23	Los gráficos de barras de la ventana de tecnología aparecen en esa ventana y sirven para repartir el énfasis entre las distintas áreas de la investigación tecnológica.
+24	Información del presupuesto
+25	{b1}Información del presupuesto{/b1}
+26	La información del presupuesto te muestra cuánto metal y cuánto dinero has acumulado en tus conquistas galácticas y cuánto han cambiado esos valores desde tu último turno. Son los recursos que usarás para construir naves y para explotar y terraformar planetas. Controlas tus gastos con los gráficos de barras.
+27	Comandos del menú Archivo
+28	{b1}Comandos del menú Archivo{/b1}
+29	{i1} Nuevo… {span2} {/span2}{/i1}Crea una galaxia nueva. Primero se te pide el nombre de la galaxia (es un nombre de archivo). Después eliges el tamaño, la forma y la densidad de la galaxia y la inteligencia de los oponentes del ordenador contra los que juegas. Elige estas opciones haciendo clic en los iconos. Usa el deslizador para elegir el número de oponentes del ordenador de una partida. Si va a haber otros jugadores humanos, se unirán cuando tu galaxia esté creada (aunque el total de jugadores, humanos y ordenadores, no puede pasar de veinte).
+30	{i1}Abrir… {span2} {/span2}{/i1}Abre una galaxia existente para continuarla o unirte a ella. Debes introducir tu nombre y, si quieres, una contraseña.
+31	{i1}Guardar…{span2} {/span2}{span3} {/span3}{/i1}Guarda la partida actual.
+32	{i1}Volver a lo guardado…{span2} {/span2}{/i1}Devuelve la partida al último turno guardado.
+33	{i1}Cerrar…{span2} {/span2}{span3} {/span3}{/i1}Cierra la partida actual.
+34	{i1}Fin del turno{/i1}{span2} {/span2}{span3} {/span3}Termina el turno y guarda en el disco al jugador actual.
+35	{i1}Terminar el turno y cambiar de jugador… {/i1}
+36	{span1} {/span1}Termina el turno y permite que otro jugador entre en la misma partida.
+37	{i1}Configurar página…{span2} {/span2}{/i1}Abre el cuadro de diálogo de configuración de la impresora.
+38	{i1}Imprimir el mapa…{span2} {/span2}{/i1}Imprime el mapa de la galaxia actual en tu impresora predeterminada.
+39	{i1}Salir{span2} {/span2}{/i1}Cierra {i3}Spaceward Ho!{/i3}
+40	Mapa de la galaxia
+41	{b1}El mapa de la galaxia{/b1}
+42	La parte derecha de la ventana principal de {i1}Spaceward Ho!{/i1} es el Mapa estelar. Te deja ver dónde estás, dónde has estado y adónde puedes ir.
+43	El tipo de estrella, o quién la posee, se representa por el aspecto de la estrella en el mapa. Cuando empiezas la partida, todas las estrellas están sin explorar salvo tu planeta de origen, que se muestra como un planeta con un sombrero de vaquero. A medida que colonizas otros planetas, también ellos aparecen con sombrero. Cuando te encuentras con enemigos, las estrellas que les pertenecen se identifican con el icono del enemigo. Los planetas que se han explorado pero no colonizado aparecen como lugares bonitos y azules que probablemente son buenos para colonizar, o como orbes marrones y sucios que probablemente no lo son (pero que pueden servir para la minería).
+44	La estrella seleccionada se resalta con una corona verde. Toda la información de planeta que hay a la izquierda del mapa estelar se refiere ahora a ese planeta.
+45	Comandos del menú Galaxia
+46	{b1}Comandos del menú Galaxia{/b1}
+47	{i1}Comparar jugadores…{span2} {/span2}{/i1}Muestra tus puntuaciones en distintas áreas frente a las de todos los demás jugadores que siguen en la partida.
+48	{i1}Lista de estrellas exploradas… {/i1}Presenta una lista de todas las estrellas que has visitado, con un resumen de los datos de cada una.
+49	{i1}Enviar mensaje…{span2} {/span2}{/i1}Te permite enviar un mensaje a otro jugador. Los mensajes tienen la forma “Me gusta” o “No me gusta” otro jugador o un planeta. O puedes enviar el mensaje “Poseo…” y nombrar uno de los planetas que colonizas en ese momento. Así informas a otro jugador de dónde te encuentras.
+50	{i1}Acercar{span2} {/span2}{/i1}Acerca la vista para mirar el mapa estelar más de cerca.
+51	{i1}Alejar{span2} {/span2}{/i1}Aleja la vista para ver más mapa a la vez. Cuando te has alejado del todo, las estrellas aparecen como simples discos y no hay nombres.
+52	{i1}Corregir los gastos{span2} {/span2}{/i1}Si tienes algún problema de gasto, como no haber asignado fondos suficientes o haber asignado demasiados, esta opción lo arregla para el turno actual.
+53	Ayuda de Spaceward Ho! 2.0 para Windows
+54	{a1}Contenido{/a1}
+55	{a1}Resumen{/a1}
+56	{a1}¿Qué es el Ho!?{/a1}
+57	{a1}Mapa de la galaxia{/a1}
+58	{a1}Información del planeta{/a1}
+59	{a1}Información del presupuesto{/a1}
+60	{a1}Iconos de los jugadores{/a1}
+61	{a1}Mover naves{/a1}
+62	{a1}Ajustar las barras del presupuesto{/a1}
+63	{a1}Usar la ventana de gasto en tecnología{/a1}
+64	{a1}Usar la ventana de informes{/a1}
+65	{a1}Comandos del menú Archivo{/a1}
+66	{a1}Comandos del menú Opciones{/a1}
+67	{a1}Comandos del menú Naves{/a1}
+68	{a1}Comandos del menú Galaxia{/a1}
+69	{a1}Comandos del menú Ventana{/a1}
+70	{a1}Jugar en red{/a1}
+71	{a1}El sonido, las tarjetas de sonido y el altavoz interno{/a1}
+72	{a1}Acerca de Spaceward Ho! para Windows{/a1}
+73	Mover naves
+74	{b1}Cómo mover naves:{/b1}
+75	Para mover una flota en {i1}Spaceward Ho!{/i1}, primero seleccionas en la lista de flotas la flota que quieres mover. Después haces clic en la estrella seleccionada y arrastras la línea hasta el destino que quieras. Si la flota puede llegar al destino y volver, la línea aparece como una flecha con punta en cada extremo. Si la flota solo puede hacer el viaje de ida, la flecha tiene una sola punta, al final. Si la flota no puede llegar de ningún modo al destino elegido, la línea aparece gris y sin puntas de flecha. La distancia (en años luz) entre las estrellas aparece como un número junto a la línea. Suelta el botón para dar sus órdenes a la flota. Oirás un «¡Hyaah!» que te indica que el rumbo está fijado (si la opción Sonido está activada). Una flota que ha sido enviada aparece además en negrita en la lista de flotas.
+76	Para que una flota se quede quieta, o para cancelar su movimiento, haz clic en el planeta donde está la flota y mantén pulsado el botón durante un segundo. Si lo has hecho bien, oirás un «¡Whoa!» cuando sueltes el ratón (si la opción Sonido está activada) y la flota dejará de aparecer en negrita en la lista de flotas.
+77	Comandos del menú Opciones
+78	{b1}Comandos del menú Opciones{/b1}
+79	{i1}Forzar la actualización del turno {span2} {/span2}{/i1}Obliga a que termine el turno aunque los demás jugadores no hayan terminado aún el suyo.
+80	{i1}Juego automático…{/i1}{span2} {/span2}Permite que el ordenador juegue por ti, o que simplemente te marque como terminado al final de cada turno.
+81	{i1}Yo actualizo los turnos{/i1}{span2} {/span2}En una partida de varios jugadores, los ordenadores más lentos pueden desactivar este interruptor para que la actualización de los turnos la haga el equipo más rápido (al menos un equipo de la partida {i3}debe{/i3} tener esta opción activada).
+82	{i1}Frecuencia de consulta…{/i1}{span2} {/span2}Cuanto más espaciada sea la consulta, menos a menudo se avisa de las actualizaciones de turno, pero el ordenador puede quedar más libre.
+83	{i1}Velocidad de las batallas…{span2} {/span2}{/i1}Controla la velocidad de la animación en las batallas que se revisan. Si “{i3}Batallas con animación completa{/i3}” está desmarcado, las batallas tienen menos animación (sin explosiones; toda la pila dispara a la vez).
+84	{i1}Mostrar los mensajes de sucesos{/i1}
+85	{span1} {/span1}Si esta opción está desactivada, no recibirás mensajes de sucesos en cada turno.
+86	{i1}Revisar las batallas anunciadas{/i1}
+87	{span1} {/span1}Si esta opción está desactivada, no obtendrás una revisión automática de las batallas en las que participaste durante el turno.
+89	{span1} {/span1}Si esta opción está desactivada, no recibirás aviso de gasto excesivo en ninguna área.
+90	{i1}Sonido{span2} {/span2}{/i1}Esta opción activa o desactiva el sonido del juego.
+91	Resumen
+92	{a1}Contenido{/a1} {a2}Siguiente →{/a2}
+93	{b1}presenta{/b1}
+94	{img1/}Spaceward Ho!{i2} para Windows{img3/}{/i2}
+95	(para más información sobre cómo usar la Ayuda de Windows, pulsa F1)
+96	{b1}Resumen:{/b1}
+97	{a1}Pero, en realidad, ¿qué es {i2}el Ho!{/i2}?{/a1}
+98	{b1}Lo que hay en la pantalla:{/b1}
+99	{a1}El mapa de la galaxia{/a1}
+100	{a1}Información del planeta{/a1}
+101	{a1}Información del presupuesto{/a1}
+102	{b1}Cómo se hace:{/b1}
+103	{a1}Mover naves{/a1}
+104	{a1}Ajustar las barras del presupuesto{/a1}
+105	{a1}Usar la ventana de gasto en tecnología{/a1}
+106	{a1}Usar la ventana de mensajes de informe{/a1}
+107	{b1}Los comandos de menú:{/b1}
+108	{a1}Menú Archivo{/a1}
+109	{a1}Menú Opciones{/a1}
+110	{a1}Menú Naves{/a1}
+111	{a1}Menú Galaxia{/a1}
+112	{a1}Menú Ventana{/a1}
+113	{b1}Otros temas:{/b1}
+114	{a1}Jugar al {i2}Ho!{/i2} en red{/a1}
+115	{a1}El sonido del {i2}Ho!{/i2}, las tarjetas de sonido y el altavoz interno{/a1}
+116	{a1}{b2}Acerca de {i3}Spaceward Ho! para Windows{/i3}{/b2}{/a1}
+117	Información del planeta
+118	{b1}Información del planeta{/b1}
+119	La información sobre la estrella seleccionada incluye el ingreso actual, la población, la temperatura, la gravedad y los recursos de metal que se pueden encontrar allí. Si este planeta aún no está totalmente terraformado y explotado, verás un gráfico de barras a la derecha de esta información. Ese gráfico muestra qué parte del dinero que gastas en este planeta se destina a terraformación, minería y construcción de naves. Puedes cambiar las cantidades gastadas en cada categoría haciendo clic en la barra que quieras y colocándola donde prefieras.
+120	Debajo de la información del planeta hay una lista de las flotas estacionadas allí y su estado.
+121	Iconos de los jugadores
+122	{b1}Iconos de los jugadores{/b1}
+123	Cada jugador que está registrado en ese momento en la partida aparece en el recuadro de la parte inferior izquierda de la ventana principal, con su nombre y el icono que se le asocia (tal como aparece en {i1}tu {/i1}mapa).
+124	Jugar en red
+125	{b1}Jugar a {i2}Spaceward Ho! {/i2}en red{/b1}
+126	La experiencia {i1}Ho!{/i1} definitiva es jugar en red contra otros humanos. Puedes jugar cualquier combinación de oponentes del ordenador y humanos en la misma partida (hasta un total de 20 jugadores).
+127	El soporte de red de {i1}Spaceward Ho! {/i1}se basa en archivos compartidos. Cada jugador que vaya a unirse a la partida debe poder acceder desde su ordenador al disco donde está guardado el archivo de la partida.
+128	Pide a alguien que cree la galaxia en un servidor de archivos al que todos tengan acceso. Después, que cada uno abra la partida, de uno en uno, porque el servidor de archivos solo puede atender a un usuario a la vez.
+129	(Nota: asegúrate de que el ordenador que hace de servidor tiene SHARE en ejecución.)
+130	La primera persona que se une se convierte en el «administrador del sistema». Es la única que puede decir cuándo debe procesarse el primer turno. Cuando todos los que se han unido a la partida han terminado su primer turno, aparece una alerta en el ordenador del administrador de la partida que le dice cuántas personas han entrado en ella y le pregunta si quiere pasar al turno siguiente. Cuando la partida ha pasado del año 2000, ya no puede unirse nadie más, así que, si el número de personas registradas es menor del que el administrador espera, debe hacer clic en el botón «Esperar» y averiguar quién no ha entrado. En cuanto hayan entrado y terminado sus turnos, la alerta reaparecerá con un número mayor de jugadores humanos.
+131	Comandos del menú Naves
+132	{b1}Comandos del menú Naves {/b1}
+133	{i1}Lista de tipos de nave…{span2} {/span2}{/i1}Muestra una lista de los tipos de nave disponibles en ese momento. Usa el deslizador para desplazarte por la lista. Puedes seleccionar una nave haciendo clic en su imagen. La información sobre la nave seleccionada, con sus costes y sus capacidades, se muestra debajo de la imagen grande del vehículo. Si quieres desguazar todas las naves de un tipo dado y dejar de fabricar ese tipo en los turnos siguientes, marca la casilla “Desguazar este tipo”. Ese tipo de nave se desguazará cuando termines tu turno.
+134	{i1}Crear un nuevo tipo de nave…{span2} {/span2}{/i1}
+135	{span1} {/span1}Te permite diseñar naves nuevas que reflejen tus nuevos niveles de tecnología. El cuadro de diálogo Crear un nuevo tipo de nave tiene deslizadores para ajustar el alcance, la velocidad, las armas, los escudos y la miniaturización hasta tus niveles de tecnología actuales. La lista desplegable que hay debajo de la imagen de la nave sirve para elegir el tipo de nave que quieres diseñar. La información sobre el coste de construir esta nave (desarrollo y producción) se muestra debajo de la imagen. Puedes escribir un nombre para tu nuevo tipo de nave o dejar que el ordenador elija uno adecuado por ti.
+136	{i1}Lista de todas las flotas…{span2} {/span2}{/i1}Abre una lista de todas las flotas que controlas en ese momento y te dice dónde están o adónde van.
+137	{i1}Organizar naves…{span2} {/span2}{/i1}Te permite dividir las flotas existentes del tipo seleccionado en grupos más pequeños, o combinarlas en grupos más grandes.
+138	{i1}Construir naves en la estrella… {/i1}Elige esta opción para construir naves en la estrella seleccionada. Elige en la lista de la derecha el tipo de nave que quieres construir. Cada clic en la imagen de una nave de la lista añade una nave más al número que hay en la cola. Un clic en la imagen de una nave en el área de la cola quita una nave de la cola. Puede haber en cola hasta tres tipos de nave a la vez.
+139	{i1}Desguazar la flota actual… {/i1}Hace que la flota seleccionada se desguace al final de tu turno y devuelva parte de su metal a tus recursos.
+140	{i1}Revisar la batalla de la estrella… {/i1}Repite la última batalla que tuvo lugar en esa estrella. Si la última batalla que se produjo allí ocurrió hace más de 500 años, la información de la batalla ya no está disponible.
+141	El sonido, las tarjetas de sonido y el altavoz interno
+142	{b1}El sonido del {i2}Ho!{/i2}, las tarjetas de sonido y el altavoz interno{/b1}
+143	{i1}Spaceward Ho! {/i1}utiliza varios efectos de sonido durante la partida. Puedes activar o desactivar el sonido con la opción Sonido del menú Opciones.
+144	El hardware de sonido compatible incluye todos los dispositivos de sonido de forma de onda compatibles con Multimedia en Windows 3.1 (o en Windows 3.0 con las extensiones Multimedia). También se admite la tarjeta SoundBlasterTM en Windows 3.0.
+145	Si no tienes una tarjeta de sonido compatible, el sonido sale por el altavoz interno. La calidad del sonido varía según la velocidad de tu sistema y el diseño de tu altavoz interno. El sonido del altavoz interno también se ve afectado por la actividad del ratón o del teclado durante la reproducción.
+146	Usar la ventana de informes
+147	{b1}Usar la ventana de informes{/b1}
+148	La ventana de informes se puede hacer visible eligiéndola en el menú Ventana, y se oculta del mismo modo. (También puedes usar Alt-2 para hacerlo.) La ventana de informes contiene un registro de los mensajes pasados. Si quieres revisar un mensaje, puedes encontrarlo desplazándote por la lista de la ventana de informes. Puedes mover la ventana de informes a cualquier lugar de la pantalla y cambiar su tamaño como quieras (solo en vertical). Hacer clic en los mensajes de la ventana de informes puede producir algún efecto, según el mensaje; por ejemplo, puede cambiar la estrella seleccionada por la que menciona el mensaje, o puede repetir una batalla anterior.
+149	Usar la ventana de gasto en tecnología
+150	{b1}Usar la ventana de gasto en tecnología{/b1}
+151	La ventana de gasto en tecnología se puede hacer visible eligiéndola en el menú Ventana, y se oculta del mismo modo. (También puedes usar Alt-1 para hacerlo.) Puedes mover la ventana de gasto en tecnología a cualquier lugar de la pantalla que quieras.
+152	Los controles de barra muestran la cantidad relativa de dinero que se gasta en cada una de
+153	las cinco áreas distintas de la investigación tecnológica. Puedes ajustar estas cantidades relativas haciendo clic en la barra que quieras modificar y arrastrándola a su nueva posición.
+154	¿Qué es el Ho!?
+155	{b1}Pero, en realidad, ¿qué es {i2}el Ho!{/i2}?{/b1}
+156	El objetivo de {i1}Spaceward Ho!{/i1} (al que cariñosamente se llama {i2}el Ho!{/i2}) es conquistar la galaxia. Empiezas en un único planeta maravilloso y muy poblado. Acabas de adquirir la capacidad de construir tus primeras naves espaciales interestelares. Así que construyes un par de naves de exploración y las envías a estrellas cercanas. Algunos de los planetas de esas estrellas serán más habitables que otros.
+158	Irás saltando de planeta en planeta ampliando tu imperio galáctico. En algún momento te encontrarás con oposición: malvados que también quieren conquistar la galaxia. Además de explorar y colonizar, tendrás que defenderte de las razas alienígenas más agresivas. Puedes hacerlo construyendo satélites defensivos en tus colonias. También puedes defenderte construyendo flotas de cazas y contraatacando de forma preventiva a los alienígenas: la vieja estrategia de que «la mejor defensa es un buen ataque».
+160	Cuando has matado todas las colonias enemigas, ganas. Eres libre de seguir jugando, pero solo habrá una resistencia simbólica.
+161	Comandos del menú Ventana
+162	{b1}Comandos del menú Ventana{/b1}
+163	{i1}Ventana de gasto en tecnología {/i1}Muestra u oculta la ventana de gasto en tecnología.
+164	{i1}Ventana de informes{span2} {/span2}{/i1}Muestra u oculta la ventana de informes.
+165	{i1}Ordenar las ventanas{span2} {/span2}{/i1}Ordena las ventanas de tu pantalla para que las tres ventanas del {i3}Ho!{/i3} sean visibles.

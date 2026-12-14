@@ -3,9 +3,20 @@
 > **7 Dec 2026 audit:** the version and patch notes and the manuals in French, German, Spanish and Turkish are integrated into `main`. **The translation notice was built 9 Dec 2026** (`FOR-THE-MAIN-CLAUDLING-translation-notice.md`; see its banner). **Still open:** Jake's decisions in `HANDOFF.md`, "Decided by Jake" (also in `docs/STATUS.md`).
 
 **Claudlings so far:** Professor Pamplemousse (French notes and manuals, German notes); Admiral Apfelstrudel (the German
+
+## 14 Dec 2026: the last three manuals, in all four languages (Pâtisserie Pamplemousse)
+
+Jake: "not every manual is in every language... do the first pass and package it for Gemini." **Done**: Mac 1.0 (313 runs), Mac 2.0 (465) and the
+Windows 2.0 help (166) in French, German, Spanish and Turkish: `docs/translations-notes/manuals/<folder>/`, built into `assets/manuals/<folder>-<code>/`
+(all link checks clean). About 160 + 115 + 222 runs per language were hand-translated; the rest are exact or near-identical reuse of
+the earlier manuals' lines (`-0c/-0d/-0e/-0f` tables; `-1` is the hand-written one). Wired into `js/help.js` (`10`, `12`, `mac20`). **Not read by anyone
+but Claude.** For Gemini: `python3 tools/manuals/translate/helper-reviewpage-mac-win.py <out-dir>` (one page per language, rows marked new / reused). Then fix
+in the tables, rebuild with `manualtr.py build`, re-run `build-manuals.py --check` and `manual-links.js`. The Mac 2.0 English is machine-read (OCR)
+text from Jake's scan (private repo `originals/mac-2.0-manual/`), so oddities in it are in all four translations. Decision 3 below is half done: the manuals are; the games'
+languages (2.0 has no Turkish, the AI homages) are not.
 manuals: 5.0.5 table, reuse for the rest, helper fix); Capitán Churro (the Spanish notes and all four Spanish manuals);
 Kaptan Kadayıf (the Turkish notes, the Turkish 5.0.5 manual, the song rule); **Paşa Pişmaniye** (the Turkish 4.0.5, 3.0.1 and DOS 2.0
-manuals). Pick a different name next time; log it here.
+manuals); **Pâtisserie Pamplemousse** (14 Dec 2026: the Mac 1.0, Mac 2.0 and Windows 2.0 manuals, all four languages). Pick a different name next time; log it here.
 
 ## What's left after this package (Paşa Pişmaniye's list, for Jake)
 

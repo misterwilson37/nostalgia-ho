@@ -1,0 +1,1198 @@
+[
+ {
+  "id": 0,
+  "en": "About Spaceward Ho! for Windows",
+  "pages": [
+   "about-spaceward-ho-for-windows.html"
+  ]
+ },
+ {
+  "id": 1,
+  "en": "{a1}Contents{/a1} {a2}← Previous{/a2}",
+  "pages": [
+   "about-spaceward-ho-for-windows.html"
+  ]
+ },
+ {
+  "id": 2,
+  "en": "{b1}About {i2}Spaceward Ho! for Windows {/i2}{/b1}{img3/}{b4}{/b4}",
+  "pages": [
+   "about-spaceward-ho-for-windows.html"
+  ]
+ },
+ {
+  "id": 3,
+  "en": "{b1}Original Program Design and Development{/b1}",
+  "pages": [
+   "about-spaceward-ho-for-windows.html"
+  ]
+ },
+ {
+  "id": 4,
+  "en": "Joe Williams and Peter Commons",
+  "pages": [
+   "about-spaceward-ho-for-windows.html"
+  ]
+ },
+ {
+  "id": 5,
+  "en": "Delta Tao Software, Inc., Sunnyvale, CA.",
+  "pages": [
+   "about-spaceward-ho-for-windows.html"
+  ]
+ },
+ {
+  "id": 6,
+  "en": "{b1}Original Programming:{/b1}",
+  "pages": [
+   "about-spaceward-ho-for-windows.html"
+  ]
+ },
+ {
+  "id": 7,
+  "en": "Peter Commons",
+  "pages": [
+   "about-spaceward-ho-for-windows.html"
+  ]
+ },
+ {
+  "id": 8,
+  "en": "{b1}Artwork:{/b1}",
+  "pages": [
+   "about-spaceward-ho-for-windows.html"
+  ]
+ },
+ {
+  "id": 9,
+  "en": "Howard Vives",
+  "pages": [
+   "about-spaceward-ho-for-windows.html"
+  ]
+ },
+ {
+  "id": 10,
+  "en": "{b1}Windows Programming:{/b1}",
+  "pages": [
+   "about-spaceward-ho-for-windows.html"
+  ]
+ },
+ {
+  "id": 11,
+  "en": "Steven Ohmert, Presage Software Development, Inc.",
+  "pages": [
+   "about-spaceward-ho-for-windows.html"
+  ]
+ },
+ {
+  "id": 12,
+  "en": "{b1}Manual:{/b1}",
+  "pages": [
+   "about-spaceward-ho-for-windows.html"
+  ]
+ },
+ {
+  "id": 13,
+  "en": "Richard Espy",
+  "pages": [
+   "about-spaceward-ho-for-windows.html"
+  ]
+ },
+ {
+  "id": 14,
+  "en": "{b1}Producer/Project Manager:{/b1}",
+  "pages": [
+   "about-spaceward-ho-for-windows.html"
+  ]
+ },
+ {
+  "id": 15,
+  "en": "Mark Caldwell, New World Computing, Inc.",
+  "pages": [
+   "about-spaceward-ho-for-windows.html"
+  ]
+ },
+ {
+  "id": 16,
+  "en": "Spaceward Ho! 2.0 for Windows Help — converted from the WinHelp file.",
+  "pages": [
+   "about-spaceward-ho-for-windows.html",
+   "adjust-budget-bar.html",
+   "budget-info.html",
+   "file-menu-commands.html",
+   "galaxy-map.html",
+   "galaxy-menu-commands.html",
+   "index.html",
+   "move-ships.html",
+   "options-menu-commands.html",
+   "overview.html",
+   "planet-info.html",
+   "player-icons.html",
+   "playing-on-a-network.html",
+   "ships-menu-commands.html",
+   "sound-sound-cards-and-the-internal-speaker.html",
+   "using-report-window.html",
+   "using-tech-spending-window.html",
+   "what-is-the-ho.html",
+   "window-menu-commands.html"
+  ]
+ },
+ {
+  "id": 17,
+  "en": "Adjust Budget Bar",
+  "pages": [
+   "adjust-budget-bar.html"
+  ]
+ },
+ {
+  "id": 18,
+  "en": "{a1}Contents{/a1} {a2}← Previous{/a2} {a3}Next →{/a3}",
+  "pages": [
+   "adjust-budget-bar.html",
+   "budget-info.html",
+   "file-menu-commands.html",
+   "galaxy-map.html",
+   "galaxy-menu-commands.html",
+   "move-ships.html",
+   "options-menu-commands.html",
+   "planet-info.html",
+   "player-icons.html",
+   "playing-on-a-network.html",
+   "ships-menu-commands.html",
+   "sound-sound-cards-and-the-internal-speaker.html",
+   "using-report-window.html",
+   "using-tech-spending-window.html",
+   "what-is-the-ho.html",
+   "window-menu-commands.html"
+  ]
+ },
+ {
+  "id": 19,
+  "en": "{b1}Adjusting the Budget Bar Charts{/b1}",
+  "pages": [
+   "adjust-budget-bar.html"
+  ]
+ },
+ {
+  "id": 20,
+  "en": "The most important controls you have in {i1}Spaceward Ho!{/i1} are your bar charts. They are what you use to divide up your spending and implement your strategy.",
+  "pages": [
+   "adjust-budget-bar.html"
+  ]
+ },
+ {
+  "id": 21,
+  "en": "You can adjust these bar charts by clicking on them and dragging them to the desired position.",
+  "pages": [
+   "adjust-budget-bar.html"
+  ]
+ },
+ {
+  "id": 22,
+  "en": "The Budget Information bar chart is what you use to divvy up your money between each of your colonies. You can also use some of it for technology research, or put some into a savings account (with interest!).",
+  "pages": [
+   "adjust-budget-bar.html"
+  ]
+ },
+ {
+  "id": 23,
+  "en": "The Tech Window bar charts appear in the Tech Window and are used to divide up the emphasis given to various areas of technology research.",
+  "pages": [
+   "adjust-budget-bar.html"
+  ]
+ },
+ {
+  "id": 24,
+  "en": "Budget Info",
+  "pages": [
+   "budget-info.html"
+  ]
+ },
+ {
+  "id": 25,
+  "en": "{b1}Budget Information{/b1}",
+  "pages": [
+   "budget-info.html"
+  ]
+ },
+ {
+  "id": 26,
+  "en": "The budget information shows you how much metal and money you have amassed during your galactic conquests and the amount of change in these values since your last turn. These are the resources you will use to build ships, and mine and terraform planets. You can control your spending by using the Bar Chart controls.",
+  "pages": [
+   "budget-info.html"
+  ]
+ },
+ {
+  "id": 27,
+  "en": "File Menu Commands",
+  "pages": [
+   "file-menu-commands.html"
+  ]
+ },
+ {
+  "id": 28,
+  "en": "{b1}File Menu Commands{/b1}",
+  "pages": [
+   "file-menu-commands.html"
+  ]
+ },
+ {
+  "id": 29,
+  "en": "{i1} New... {span2} {/span2}{/i1}Creates a New Galaxy. You are first asked for the name of the galaxy (this is a file name). You then choose the size, shape, and density of the galaxy and the intelligence of the computer opponents you play against. Select these options by clicking on the icons. Use the slider bar to choose the number of computer opponents in a game. If you will have other human players, they will join after your galaxy has been created (although the total number of players - human and computer - must be no more than twenty).",
+  "pages": [
+   "file-menu-commands.html"
+  ]
+ },
+ {
+  "id": 30,
+  "en": "{i1}Open... {span2} {/span2}{/i1}Opens an existing galaxy to continue or Join. You must enter your name and -- if you choose -- a password.",
+  "pages": [
+   "file-menu-commands.html"
+  ]
+ },
+ {
+  "id": 31,
+  "en": "{i1}Save...{span2} {/span2}{span3} {/span3}{/i1}Saves the current game.",
+  "pages": [
+   "file-menu-commands.html"
+  ]
+ },
+ {
+  "id": 32,
+  "en": "{i1}Revert to saved...{span2} {/span2}{/i1}Reverts the game to the previously saved turn.",
+  "pages": [
+   "file-menu-commands.html"
+  ]
+ },
+ {
+  "id": 33,
+  "en": "{i1}Close...{span2} {/span2}{span3} {/span3}{/i1}Closes the current game.",
+  "pages": [
+   "file-menu-commands.html"
+  ]
+ },
+ {
+  "id": 34,
+  "en": "{i1}End Turn{/i1}{span2} {/span2}{span3} {/span3}Ends the turn and saves the current player to disk.",
+  "pages": [
+   "file-menu-commands.html"
+  ]
+ },
+ {
+  "id": 35,
+  "en": "{i1}End Turn & Switch Players... {/i1}",
+  "pages": [
+   "file-menu-commands.html"
+  ]
+ },
+ {
+  "id": 36,
+  "en": "{span1} {/span1}Ends the turn and allows another player to log into the same game.",
+  "pages": [
+   "file-menu-commands.html"
+  ]
+ },
+ {
+  "id": 37,
+  "en": "{i1}Page Setup...{span2} {/span2}{/i1}Brings up the printer setup dialog.",
+  "pages": [
+   "file-menu-commands.html"
+  ]
+ },
+ {
+  "id": 38,
+  "en": "{i1}Print Map...{span2} {/span2}{/i1}Prints the current galaxy map on your default printer.",
+  "pages": [
+   "file-menu-commands.html"
+  ]
+ },
+ {
+  "id": 39,
+  "en": "{i1}Exit{span2} {/span2}{/i1}Quits {i3}Spaceward Ho!{/i3}",
+  "pages": [
+   "file-menu-commands.html"
+  ]
+ },
+ {
+  "id": 40,
+  "en": "Galaxy Map",
+  "pages": [
+   "galaxy-map.html"
+  ]
+ },
+ {
+  "id": 41,
+  "en": "{b1}The Galaxy Map{/b1}",
+  "pages": [
+   "galaxy-map.html"
+  ]
+ },
+ {
+  "id": 42,
+  "en": "The right part of the main window of {i1}Spaceward Ho!{/i1} is the Star Map. It lets you see where you are, where you've been, and where you can go.",
+  "pages": [
+   "galaxy-map.html"
+  ]
+ },
+ {
+  "id": 43,
+  "en": "The type of star, or who owns it, is depicted in the way the star appears on the map. When you start the game, all the stars are unexplored except for your home planet, which is shown as a planet with a cowboy hat. As you colonize other planets, they too are shown with hats. When you encounter enemies, the stars that are owned by them will be identified by the icon of the enemy. Planets which have been explored, but not colonized, appear as either nice, blue places that are probably good for colonization, or brown, dirty orbs that are probably not (but may be good for strip mining).",
+  "pages": [
+   "galaxy-map.html"
+  ]
+ },
+ {
+  "id": 44,
+  "en": "The currently selected star is highlighted by a green corona. All the planet information to the left of the star map will now refer to that planet.",
+  "pages": [
+   "galaxy-map.html"
+  ]
+ },
+ {
+  "id": 45,
+  "en": "Galaxy Menu Commands",
+  "pages": [
+   "galaxy-menu-commands.html"
+  ]
+ },
+ {
+  "id": 46,
+  "en": "{b1}Galaxy Menu Commands{/b1}",
+  "pages": [
+   "galaxy-menu-commands.html"
+  ]
+ },
+ {
+  "id": 47,
+  "en": "{i1}Compare Players...{span2} {/span2}{/i1}This will show your ratings in various areas against all of the remaining players in the game.",
+  "pages": [
+   "galaxy-menu-commands.html"
+  ]
+ },
+ {
+  "id": 48,
+  "en": "{i1}List Explored Stars... {/i1}Presents a list of all the stars you have visited, and gives a summary of the data relating to each star.",
+  "pages": [
+   "galaxy-menu-commands.html"
+  ]
+ },
+ {
+  "id": 49,
+  "en": "{i1}Send Message...{span2} {/span2}{/i1}Allows you to send a message to another player. The messages take the form of \"I like\" or \"I don't like\" another player or a planet. Or, you can send the message \"I own...\" and name one of the planets that you currently colonize. This will inform another player of your whereabouts.",
+  "pages": [
+   "galaxy-menu-commands.html"
+  ]
+ },
+ {
+  "id": 50,
+  "en": "{i1}Zoom In{span2} {/span2}{/i1}Zooms in for a closer look at the star map.",
+  "pages": [
+   "galaxy-menu-commands.html"
+  ]
+ },
+ {
+  "id": 51,
+  "en": "{i1}Zoom Out{span2} {/span2}{/i1}Zooms out so you can see more of the map at one time. When you've backed off completely, the stars appear as simple disks and there are no names.",
+  "pages": [
+   "galaxy-menu-commands.html"
+  ]
+ },
+ {
+  "id": 52,
+  "en": "{i1}Fix Spending{span2} {/span2}{/i1}If you have any spending problems, such as not allocating enough funds or allocating too many, this option will fix things up for the current turn.",
+  "pages": [
+   "galaxy-menu-commands.html"
+  ]
+ },
+ {
+  "id": 53,
+  "en": "Spaceward Ho! 2.0 for Windows Help",
+  "pages": [
+   "index.html"
+  ]
+ },
+ {
+  "id": 54,
+  "en": "{a1}Contents{/a1}",
+  "pages": [
+   "index.html"
+  ]
+ },
+ {
+  "id": 55,
+  "en": "{a1}Overview{/a1}",
+  "pages": [
+   "index.html"
+  ]
+ },
+ {
+  "id": 56,
+  "en": "{a1}What is The Ho!{/a1}",
+  "pages": [
+   "index.html"
+  ]
+ },
+ {
+  "id": 57,
+  "en": "{a1}Galaxy Map{/a1}",
+  "pages": [
+   "index.html"
+  ]
+ },
+ {
+  "id": 58,
+  "en": "{a1}Planet Info{/a1}",
+  "pages": [
+   "index.html"
+  ]
+ },
+ {
+  "id": 59,
+  "en": "{a1}Budget Info{/a1}",
+  "pages": [
+   "index.html"
+  ]
+ },
+ {
+  "id": 60,
+  "en": "{a1}Player Icons{/a1}",
+  "pages": [
+   "index.html",
+   "overview.html"
+  ]
+ },
+ {
+  "id": 61,
+  "en": "{a1}Move Ships{/a1}",
+  "pages": [
+   "index.html"
+  ]
+ },
+ {
+  "id": 62,
+  "en": "{a1}Adjust Budget Bar{/a1}",
+  "pages": [
+   "index.html"
+  ]
+ },
+ {
+  "id": 63,
+  "en": "{a1}Using Tech Spending Window{/a1}",
+  "pages": [
+   "index.html"
+  ]
+ },
+ {
+  "id": 64,
+  "en": "{a1}Using Report Window{/a1}",
+  "pages": [
+   "index.html"
+  ]
+ },
+ {
+  "id": 65,
+  "en": "{a1}File Menu Commands{/a1}",
+  "pages": [
+   "index.html"
+  ]
+ },
+ {
+  "id": 66,
+  "en": "{a1}Options Menu Commands{/a1}",
+  "pages": [
+   "index.html"
+  ]
+ },
+ {
+  "id": 67,
+  "en": "{a1}Ships Menu Commands{/a1}",
+  "pages": [
+   "index.html"
+  ]
+ },
+ {
+  "id": 68,
+  "en": "{a1}Galaxy Menu Commands{/a1}",
+  "pages": [
+   "index.html"
+  ]
+ },
+ {
+  "id": 69,
+  "en": "{a1}Window Menu Commands{/a1}",
+  "pages": [
+   "index.html"
+  ]
+ },
+ {
+  "id": 70,
+  "en": "{a1}Playing on a network{/a1}",
+  "pages": [
+   "index.html"
+  ]
+ },
+ {
+  "id": 71,
+  "en": "{a1}Sound, sound cards, and the internal speaker{/a1}",
+  "pages": [
+   "index.html"
+  ]
+ },
+ {
+  "id": 72,
+  "en": "{a1}About Spaceward Ho! for Windows{/a1}",
+  "pages": [
+   "index.html"
+  ]
+ },
+ {
+  "id": 73,
+  "en": "Move Ships",
+  "pages": [
+   "move-ships.html"
+  ]
+ },
+ {
+  "id": 74,
+  "en": "{b1}How to Move Ships:{/b1}",
+  "pages": [
+   "move-ships.html"
+  ]
+ },
+ {
+  "id": 75,
+  "en": "You move a fleet in {i1}Spaceward Ho!{/i1} by first selecting the fleet in the Fleet List that you wish to move. Then, click on the selected star and drag the line to the desired destination. If the fleet can reach the destination and return, the line appears as an arrow with points at each end. If the fleet can only make the journey one-way, the arrow appears with a single point at the end. If the fleet cannot reach the chosen destination at all, the line appears as a grey line with no arrow tips. The distance (in light years) between the stars appears as a number alongside the line. Release the button to give the fleet its orders. You will hear a \"Hyaah!\" sound letting you know the course is set (assuming that the Sound Option is on). A fleet which has been dispatched will also appear in bold print in the Fleet List.",
+  "pages": [
+   "move-ships.html"
+  ]
+ },
+ {
+  "id": 76,
+  "en": "To make a fleet hold still, or cancel its move, click on the planet where the fleet is located and hold it for a second. When you've done it right, you'll hear a \"Whoa!\" sound when you let up the mouse (if the Sound Option is on), and the fleet will no longer be in bold print in the Fleet List.",
+  "pages": [
+   "move-ships.html"
+  ]
+ },
+ {
+  "id": 77,
+  "en": "Options Menu Commands",
+  "pages": [
+   "options-menu-commands.html"
+  ]
+ },
+ {
+  "id": 78,
+  "en": "{b1}Options Menu Commands{/b1}",
+  "pages": [
+   "options-menu-commands.html"
+  ]
+ },
+ {
+  "id": 79,
+  "en": "{i1}Force Turn Update {span2} {/span2}{/i1}Forces the turn to end even if all the other players have not yet ended their turn.",
+  "pages": [
+   "options-menu-commands.html"
+  ]
+ },
+ {
+  "id": 80,
+  "en": "{i1}Auto Play...{/i1}{span2} {/span2}Allows the computer to play for you, or to just mark you done at the end of each turn.",
+  "pages": [
+   "options-menu-commands.html"
+  ]
+ },
+ {
+  "id": 81,
+  "en": "{i1}I'll Update Turns{/i1}{span2} {/span2}In a multi-player game, slower computers may want to turn this switch off to allow turn updates to be handled by the faster machine (at least one machine in the game {i3}must{/i3} have this option set).",
+  "pages": [
+   "options-menu-commands.html"
+  ]
+ },
+ {
+  "id": 82,
+  "en": "{i1}Set Polling Time...{/i1}{span2} {/span2}Longer polling times report turn updates less often, but may free up time for the computer.",
+  "pages": [
+   "options-menu-commands.html"
+  ]
+ },
+ {
+  "id": 83,
+  "en": "{i1}Set Battle Speed...{span2} {/span2}{/i1}This controls the speed of the animation in reviewed battles. If \"{i3}Fully Animated Battles{/i3}\" is unchecked, the battles are less animated (no explosions; entire stack shoots at once).",
+  "pages": [
+   "options-menu-commands.html"
+  ]
+ },
+ {
+  "id": 84,
+  "en": "{i1}Show Event Messages{/i1}",
+  "pages": [
+   "options-menu-commands.html"
+  ]
+ },
+ {
+  "id": 85,
+  "en": "{span1} {/span1}If this option is off, you will not receive messages of events each turn.",
+  "pages": [
+   "options-menu-commands.html"
+  ]
+ },
+ {
+  "id": 86,
+  "en": "{i1}Review Announced Battles{/i1}",
+  "pages": [
+   "options-menu-commands.html"
+  ]
+ },
+ {
+  "id": 87,
+  "en": "{span1} {/span1}If this option is off, you will not get an automatic battle review of the battles you were engaged in during the turn.",
+  "pages": [
+   "options-menu-commands.html"
+  ]
+ },
+ {
+  "id": 88,
+  "en": "{i1}Give Overspending Warnings{/i1}",
+  "pages": [
+   "options-menu-commands.html"
+  ]
+ },
+ {
+  "id": 89,
+  "en": "{span1} {/span1}If this option is off, you will not receive notice of overspending in any area.",
+  "pages": [
+   "options-menu-commands.html"
+  ]
+ },
+ {
+  "id": 90,
+  "en": "{i1}Sound{span2} {/span2}{/i1}This option toggles the game sound on or off.",
+  "pages": [
+   "options-menu-commands.html"
+  ]
+ },
+ {
+  "id": 91,
+  "en": "Overview",
+  "pages": [
+   "overview.html"
+  ]
+ },
+ {
+  "id": 92,
+  "en": "{a1}Contents{/a1} {a2}Next →{/a2}",
+  "pages": [
+   "overview.html"
+  ]
+ },
+ {
+  "id": 93,
+  "en": "{b1}Presents{/b1}",
+  "pages": [
+   "overview.html"
+  ]
+ },
+ {
+  "id": 94,
+  "en": "{img1/}Spaceward Ho!{i2} for Windows{img3/}{/i2}",
+  "pages": [
+   "overview.html"
+  ]
+ },
+ {
+  "id": 95,
+  "en": "(for more information on how to use Windows Help, press F1)",
+  "pages": [
+   "overview.html"
+  ]
+ },
+ {
+  "id": 96,
+  "en": "{b1}Overview:{/b1}",
+  "pages": [
+   "overview.html"
+  ]
+ },
+ {
+  "id": 97,
+  "en": "{a1}Just what is {i2}The Ho! {/i2}anyway?{/a1}",
+  "pages": [
+   "overview.html"
+  ]
+ },
+ {
+  "id": 98,
+  "en": "{b1}What's on the screen:{/b1}",
+  "pages": [
+   "overview.html"
+  ]
+ },
+ {
+  "id": 99,
+  "en": "{a1}The Galaxy Map{/a1}",
+  "pages": [
+   "overview.html"
+  ]
+ },
+ {
+  "id": 100,
+  "en": "{a1}Planet Information{/a1}",
+  "pages": [
+   "overview.html"
+  ]
+ },
+ {
+  "id": 101,
+  "en": "{a1}Budget Information{/a1}",
+  "pages": [
+   "overview.html"
+  ]
+ },
+ {
+  "id": 102,
+  "en": "{b1}How to:{/b1}",
+  "pages": [
+   "overview.html"
+  ]
+ },
+ {
+  "id": 103,
+  "en": "{a1}Move ships{/a1}",
+  "pages": [
+   "overview.html"
+  ]
+ },
+ {
+  "id": 104,
+  "en": "{a1}Adjust the Budget Bar Charts{/a1}",
+  "pages": [
+   "overview.html"
+  ]
+ },
+ {
+  "id": 105,
+  "en": "{a1}Use the Tech Spending Window{/a1}",
+  "pages": [
+   "overview.html"
+  ]
+ },
+ {
+  "id": 106,
+  "en": "{a1}Use the Report Messages Window{/a1}",
+  "pages": [
+   "overview.html"
+  ]
+ },
+ {
+  "id": 107,
+  "en": "{b1}The Menu Commands:{/b1}",
+  "pages": [
+   "overview.html"
+  ]
+ },
+ {
+  "id": 108,
+  "en": "{a1}File Menu{/a1}",
+  "pages": [
+   "overview.html"
+  ]
+ },
+ {
+  "id": 109,
+  "en": "{a1}Options Menu{/a1}",
+  "pages": [
+   "overview.html"
+  ]
+ },
+ {
+  "id": 110,
+  "en": "{a1}Ships Menu{/a1}",
+  "pages": [
+   "overview.html"
+  ]
+ },
+ {
+  "id": 111,
+  "en": "{a1}Galaxy Menu{/a1}",
+  "pages": [
+   "overview.html"
+  ]
+ },
+ {
+  "id": 112,
+  "en": "{a1}Window Menu{/a1}",
+  "pages": [
+   "overview.html"
+  ]
+ },
+ {
+  "id": 113,
+  "en": "{b1}Other topics:{/b1}",
+  "pages": [
+   "overview.html"
+  ]
+ },
+ {
+  "id": 114,
+  "en": "{a1}Playing {i2}The Ho!{/i2} on a network{/a1}",
+  "pages": [
+   "overview.html"
+  ]
+ },
+ {
+  "id": 115,
+  "en": "{a1}{i2}The Ho! {/i2}sound, sound cards, and the internal speaker{/a1}",
+  "pages": [
+   "overview.html"
+  ]
+ },
+ {
+  "id": 116,
+  "en": "{a1}{b2}About {i3}Spaceward Ho! for Windows{/i3}{/b2}{/a1}",
+  "pages": [
+   "overview.html"
+  ]
+ },
+ {
+  "id": 117,
+  "en": "Planet Info",
+  "pages": [
+   "planet-info.html"
+  ]
+ },
+ {
+  "id": 118,
+  "en": "{b1}Planet Information{/b1}",
+  "pages": [
+   "planet-info.html"
+  ]
+ },
+ {
+  "id": 119,
+  "en": "The information about the currently selected star includes the current income, population, temperature, gravity and metal resources to be found there. If this planet is not yet fully terraformed and mined, you will see a bar chart to the right of this information. This bar chart shows how much of the money spent on this planet is to be used in the areas of Terraforming, Mining, and Shipbuilding. You can change the amounts spent in each category by clicking on the desired bar and setting it where you like.",
+  "pages": [
+   "planet-info.html"
+  ]
+ },
+ {
+  "id": 120,
+  "en": "Below the planet information is a list of the fleets that are stationed there, and their status.",
+  "pages": [
+   "planet-info.html"
+  ]
+ },
+ {
+  "id": 121,
+  "en": "Player Icons",
+  "pages": [
+   "player-icons.html"
+  ]
+ },
+ {
+  "id": 122,
+  "en": "{b1}Player Icons{/b1}",
+  "pages": [
+   "player-icons.html"
+  ]
+ },
+ {
+  "id": 123,
+  "en": "Each player that is currently registered in the game is shown in the box in the lower left of the main window, with the name and the icon associated with that player (as they appear on {i1}your {/i1}map).",
+  "pages": [
+   "player-icons.html"
+  ]
+ },
+ {
+  "id": 124,
+  "en": "Playing on a network",
+  "pages": [
+   "playing-on-a-network.html"
+  ]
+ },
+ {
+  "id": 125,
+  "en": "{b1}Playing {i2}Spaceward Ho! {/i2}on a network{/b1}",
+  "pages": [
+   "playing-on-a-network.html"
+  ]
+ },
+ {
+  "id": 126,
+  "en": "The ultimate {i1}Ho!{/i1} experience is to play against other humans on a network. You can play any combination of computer and human opponents in the same game (up to a total of 20 players).",
+  "pages": [
+   "playing-on-a-network.html"
+  ]
+ },
+ {
+  "id": 127,
+  "en": "The network support for {i1}Spaceward Ho! {/i1}relies on shared files. Each player who will join the game must be able to access the disk where the game file is stored from his computer.",
+  "pages": [
+   "playing-on-a-network.html"
+  ]
+ },
+ {
+  "id": 128,
+  "en": "Have someone create the Galaxy on a file server where everybody can get at it. Then have everyone open the game -- one at a time, since the file server can only accommodate one user at a time.",
+  "pages": [
+   "playing-on-a-network.html"
+  ]
+ },
+ {
+  "id": 129,
+  "en": "(Note: Make sure the computer being used as the server is running SHARE)",
+  "pages": [
+   "playing-on-a-network.html"
+  ]
+ },
+ {
+  "id": 130,
+  "en": "The first person to join becomes the \"System Administrator.\" His is the only one with the ability to say when the first turn should be processed. When everyone who had joined the game has ended their first turn, an alert will appear on the game administrator's computer, telling him how many people have entered the game and asking him whether he wants to proceed to the next turn. Once the game has progressed beyond the year 2000, no one else can join, so if the number of people registered is fewer than the administrator expects, he must click on the \"Wait\" button and find out who hasn't logged in. Once they have logged in and ended their turns, the alert will reappear showing a greater number of human players.",
+  "pages": [
+   "playing-on-a-network.html"
+  ]
+ },
+ {
+  "id": 131,
+  "en": "Ships Menu Commands",
+  "pages": [
+   "ships-menu-commands.html"
+  ]
+ },
+ {
+  "id": 132,
+  "en": "{b1}Ships Menu Commands {/b1}",
+  "pages": [
+   "ships-menu-commands.html"
+  ]
+ },
+ {
+  "id": 133,
+  "en": "{i1}List Ship Types...{span2} {/span2}{/i1}Displays a list of the currently available ship types. Use the slider bar to scroll through the list of ship types. You can select a ship by clicking on its picture. Information about the selected ship is displayed beneath the larger picture of the vessel describing its costs and its capabilities. If you wish to scrap all the ships of a given type, and discontinue that type for future turns, click on the check box named \"Scrap this type\". This ship type will then be scrapped when you end your turn.",
+  "pages": [
+   "ships-menu-commands.html"
+  ]
+ },
+ {
+  "id": 134,
+  "en": "{i1}Create New Ship Type...{span2} {/span2}{/i1}",
+  "pages": [
+   "ships-menu-commands.html"
+  ]
+ },
+ {
+  "id": 135,
+  "en": "{span1} {/span1}This allows you to design new ships to reflect your new technology levels. The Create New Ship dialog contains slider controls for adjusting the Range, Speed, Weapons, Shields, and Miniaturization up to your current technology levels. The drop-down combo box beneath the ship picture is used to select the type of ship you wish to design. Information about the cost of building this ship -- development and production -- is shown below the picture. You can type in a name for your new ship type, or let the computer choose an appropriate name for you.",
+  "pages": [
+   "ships-menu-commands.html"
+  ]
+ },
+ {
+  "id": 136,
+  "en": "{i1}List All Fleets...{span2} {/span2}{/i1}This will bring up a list of all the fleets you currently control, and tell you where they are or where they're going.",
+  "pages": [
+   "ships-menu-commands.html"
+  ]
+ },
+ {
+  "id": 137,
+  "en": "{i1}Organize ships...{span2} {/span2}{/i1}This allows you to divide existing fleets of the selected type into smaller groups, or to combine existing fleets of the selected type into larger groups.",
+  "pages": [
+   "ships-menu-commands.html"
+  ]
+ },
+ {
+  "id": 138,
+  "en": "{i1}Build Ships at Star... {/i1}Select this to build ships at the selected star. Choose the ship type you wish to build from the list to the right. Each click on the ship picture in the list will add one more ship to the number in the queue. Clicking on the ship picture in the queue area will remove one ship from the queue. Up to three ship types can be queued at one time.",
+  "pages": [
+   "ships-menu-commands.html"
+  ]
+ },
+ {
+  "id": 139,
+  "en": "{i1}Scrap Current Fleet... {/i1}This will cause the selected fleet to be scrapped at the end of your turn, returning some of the metal from them into your resources.",
+  "pages": [
+   "ships-menu-commands.html"
+  ]
+ },
+ {
+  "id": 140,
+  "en": "{i1}Review Battle at Star... {/i1}This will replay the last battle that occurred at that star. If the last battle to take place there occurred more than 500 years ago, then the battle information will no longer be available.",
+  "pages": [
+   "ships-menu-commands.html"
+  ]
+ },
+ {
+  "id": 141,
+  "en": "Sound, sound cards, and the internal speaker",
+  "pages": [
+   "sound-sound-cards-and-the-internal-speaker.html"
+  ]
+ },
+ {
+  "id": 142,
+  "en": "{b1}{i2}The Ho! {/i2}sound, sound cards, and the internal speaker{/b1}",
+  "pages": [
+   "sound-sound-cards-and-the-internal-speaker.html"
+  ]
+ },
+ {
+  "id": 143,
+  "en": "{i1}Spaceward Ho! {/i1}utilizes several sound effects during game play. You can turn the sound on or off by using the Sound option under the Options menu.",
+  "pages": [
+   "sound-sound-cards-and-the-internal-speaker.html"
+  ]
+ },
+ {
+  "id": 144,
+  "en": "Sound hardware supported includes all Multimedia compatible waveform sound devices under Windows 3.1 (or Windows 3.0 with Multimedia extensions). Support for the SoundBlasterTM card is also provided for Windows 3.0.",
+  "pages": [
+   "sound-sound-cards-and-the-internal-speaker.html"
+  ]
+ },
+ {
+  "id": 145,
+  "en": "If you do not have a compatible sound card, sound is output through the internal speaker. Sound quality will vary, depending upon the speed of your system and the design of your internal speaker. Sound from the internal speaker is also affected by mouse or keyboard activity during playback.",
+  "pages": [
+   "sound-sound-cards-and-the-internal-speaker.html"
+  ]
+ },
+ {
+  "id": 146,
+  "en": "Using Report Window",
+  "pages": [
+   "using-report-window.html"
+  ]
+ },
+ {
+  "id": 147,
+  "en": "{b1}Using the Report Window{/b1}",
+  "pages": [
+   "using-report-window.html"
+  ]
+ },
+ {
+  "id": 148,
+  "en": "The Report Window can be made visible by selecting it from the Window menu. It can be hidden in the same way. (You can also use Alt-2 to do this). The Report Window contains a record of past messages. If you wish to review a message, you may find it by scrolling through the list in the Report Window. You can move the Report Window anywhere on the screen, and can change its size as you like (vertically only) . Clicking on the messages in the report window may produce some effect, depending upon the message -- for example, it may change the selected star to the star mentioned in the message, or it may replay a previous battle.",
+  "pages": [
+   "using-report-window.html"
+  ]
+ },
+ {
+  "id": 149,
+  "en": "Using Tech Spending Window",
+  "pages": [
+   "using-tech-spending-window.html"
+  ]
+ },
+ {
+  "id": 150,
+  "en": "{b1}Using the Tech Spending Window{/b1}",
+  "pages": [
+   "using-tech-spending-window.html"
+  ]
+ },
+ {
+  "id": 151,
+  "en": "The Tech Spending Window can be made visible by selecting it from the Window menu. It can be hidden in the same way. (You can also use Alt-1 to do this). You can move the Tech Spending Window anywhere on the screen you like.",
+  "pages": [
+   "using-tech-spending-window.html"
+  ]
+ },
+ {
+  "id": 152,
+  "en": "The bar controls depict the relative amount of money that is being spent in each of",
+  "pages": [
+   "using-tech-spending-window.html"
+  ]
+ },
+ {
+  "id": 153,
+  "en": "five different areas of technology research. You can adjust these relative amounts by clicking on the bar you wish to affect and dragging it to its new position.",
+  "pages": [
+   "using-tech-spending-window.html"
+  ]
+ },
+ {
+  "id": 154,
+  "en": "What is The Ho!",
+  "pages": [
+   "what-is-the-ho.html"
+  ]
+ },
+ {
+  "id": 155,
+  "en": "{b1}Just what is {i2}The Ho!{/i2} anyway?{/b1}",
+  "pages": [
+   "what-is-the-ho.html"
+  ]
+ },
+ {
+  "id": 156,
+  "en": "The goal of {i1}Spaceward Ho!{/i1} (affectionately referred to as {i2}The Ho!{/i2}) is to conquer the galaxy. You start out on a single, wonderful, heavily populated planet. You have just become capable of building your first interstellar space ships. So, you build a couple of exploratory ships and send them to nearby stars. Some of the planets at these stars will be more habitable than others.",
+  "pages": [
+   "what-is-the-ho.html"
+  ]
+ },
+ {
+  "id": 157,
+  "en": "Once you find a planet that is at least relatively like your home planet, you build a Colony Ship and go colonize it. Once there, you make its temperature better by terraforming it, mine all the metal from it, and then use it as a base for further exploration and colonization. After a number of years the new planet's population will grow so large that it will start making a significant profit, just like your home planet.",
+  "pages": [
+   "what-is-the-ho.html"
+  ]
+ },
+ {
+  "id": 158,
+  "en": "You'll hop from planet to planet expanding your galactic empire. Somewhere along the line, you will run into opposition -- bad guys who are out to conquer the galaxy too. In addition to exploring and colonizing, you'll need to defend yourself against the more aggressive of these alien races. You can do this by building defensive satellites at your colonies. You can also defend yourself by building fleets of fighters and preemptively counterattacking the aliens -- the old \"best defense is a good offense\" strategy.",
+  "pages": [
+   "what-is-the-ho.html"
+  ]
+ },
+ {
+  "id": 159,
+  "en": "In addition to building ships and terraforming and mining planets, you will spend money on technology research. The first ships you build are capable of traveling to other stars, but they can't go far, they're slow, they can't attack or defend themselves well, and they require a lot of metal to build. When you spend money on research, your ship technology levels will improve. To no one's surprise, better ships will destroy obsolete ones in battle.",
+  "pages": [
+   "what-is-the-ho.html"
+  ]
+ },
+ {
+  "id": 160,
+  "en": "When you have killed all enemy colonies, you win. You're free to keep playing, but there will be only token resistance.",
+  "pages": [
+   "what-is-the-ho.html"
+  ]
+ },
+ {
+  "id": 161,
+  "en": "Window Menu Commands",
+  "pages": [
+   "window-menu-commands.html"
+  ]
+ },
+ {
+  "id": 162,
+  "en": "{b1}Window Menu Commands{/b1}",
+  "pages": [
+   "window-menu-commands.html"
+  ]
+ },
+ {
+  "id": 163,
+  "en": "{i1}Tech Spending Window {/i1}This will display or hide the Tech Spending Window.",
+  "pages": [
+   "window-menu-commands.html"
+  ]
+ },
+ {
+  "id": 164,
+  "en": "{i1}Report Window{span2} {/span2}{/i1}This will display or hide the Report Window.",
+  "pages": [
+   "window-menu-commands.html"
+  ]
+ },
+ {
+  "id": 165,
+  "en": "{i1}Clean Up Windows{span2} {/span2}{/i1}This arranges the windows on your screen so that all three of the {i3}Ho!{/i3} windows are visible.",
+  "pages": [
+   "window-menu-commands.html"
+  ]
+ }
+]

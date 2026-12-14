@@ -747,9 +747,10 @@ translated from their English, with the source line saying so):
   English page. The Help menu opens the game's language (`HOMANUALS[id][code]`, `js/help.js`),
   else English with "(in English)". New English manuals: the DOS 2.0 manual as pages
   (`2.0-dos`, from `dos-2.0.pdf`; Help for DOS, Windows 3.1 and Mac 1.2F games) and the printed
-  Mac 3.0 manual (`3.0.1`; Mac 3.0.1). Two more, English only, from Jake's scans of PC Games
+  Mac 3.0 manual (`3.0.1`; Mac 3.0.1). Two more, from Jake's scans of PC Games
   Vault's copies: the Mac 1.0 manual (`1.0`; Mac 1.0) and, since 7 Dec 2026, the Mac 2.0 manual
-  (`2.0-mac`; Mac 2.0.1, which opened the DOS 2.0 manual before). Build and notes: `docs/manuals/`, `tools/manuals/`.
+  (`2.0-mac`; Mac 2.0.1, which opened the DOS 2.0 manual before). Both were English only until 14 Dec 2026, when they and the Windows 2.0
+  help (`2.0-windows`) were translated into French, German, Spanish and Turkish (`docs/translations-notes/README.md`, "Mac 1.0, Mac 2.0 and Windows 2.0"): so every manual is in all five languages. Build and notes: `docs/manuals/`, `tools/manuals/`.
 - **Not reviewed by a native speaker**: Gemini checked the notes and manuals (the translators'
   README, "Gemini's review") and, on 10 Dec 2026, the interface rows, the hover help and the notice's own words in all four languages (`docs/proofread-2026-10.md`, rounds seven to ten; the pages come from
   `tools/manuals/translate/helper-reviewpage-ui.py`); no native speaker has. Every translated manual page's footer also points at the Ho menu's "Translation notes…" (`manualtr.py` 1.3.0). The translation notice ("About the translations", shown once per language, and the Ho menu's "Translation

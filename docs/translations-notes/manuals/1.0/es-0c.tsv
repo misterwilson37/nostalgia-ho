@@ -1,0 +1,31 @@
+1	{a1}Contenido{/a1} {a2}← Anterior{/a2} {a3}Siguiente →{/a3}
+24	Aquí tienes un experimento. Compra 10 productos para Macintosh. Cuenta cuántos tienen mucho relleno para que la caja parezca más grande. Fíjate en lo mucho más pequeña que podría ser la caja si el objetivo no fuera simplemente tener una caja más grande. Llama a esas empresas y diles que hagan sus cajas más pequeñas y que dejen de envolverlas en plástico retráctil. A ver qué dicen.
+29	Investigar tecnologías nuevas es fácil. Solo tienes que gastar dinero en Tecnología en la Ventana de jugadores, y listo. Puedes dar más peso a tu investigación en ciertas áreas equilibrando tu presupuesto de Tecnología en la Ventana de gasto en tecnología, que está en el menú “{b1}Ventana{/b1}”.
+37	Por ejemplo, supongamos que tu nave tiene tecnología de Armas 5. Si atacas a alguien que tiene tecnología de Escudos 1, sus escudos serán básicamente ineficaces contra tus armas y lo diezmarás. Si el defensor tiene tecnología de Escudos 5, dañarás su nave algo, pero su escudo bloqueará el resto. Si tiene tecnología de Escudos 8, tu ataque quedará bloqueado casi al 100% y se reirá de tu ataque ridículo.
+48	En algún momento u otro encontrarás un planeta bonito y jugoso que querrás quedarte. Será algo así como 1,46 G y 198°. Tendrá 9.487 de Metal, y simplemente no podrás resistirte.
+51	En este punto notarás que en tu Ventana de presupuesto se ha creado una nueva casilla con el nombre de la nueva estrella. También notarás una línea negra en esa ventana. Representa la cantidad mínima de dinero que tendrás que gastar en el nuevo planeta para mantenerlo vivo.
+56	Si quieres saber cómo vas en comparación con los demás jugadores, elige «Comparar jugadores…» en el menú «Galaxia». Verás cómo se comparan algunas de tus cifras (como la tecnología de armas o los ingresos) con las de los demás.
+60	Los juegos favoritos de Delta Tao
+62	{i1}Dark Castle{/i1} y {i2}Beyond Dark Castle{/i2}: Juegos totalmente impecables. Acción ingeniosa, animación fantástica, efectos de sonido maravillosos. Desafiantes y graciosos. Los juegos de Mac más profesionales que hemos visto.
+63	{i1}PlayMaker Football{/i1}: Nos da rabia incluir este, porque está protegido contra copia. Qué sinvergüenzas. Por desgracia para los aspirantes a entrenador de fútbol americano empedernidos como nosotros, no hay ningún otro juego que simule el fútbol de verdad ni la mitad de bien.
+80	Explorar planetas: temperatura y gravedad
+81	En algún momento querrás salir de tu planeta de origen y dedicar algún esfuerzo a explorar las estrellas cercanas en busca de otros planetas habitables. Cada planeta tiene dos características importantes: Temperatura y Gravedad.
+86	Cuando salió el Mac por primera vez, iba a ser un electrodoméstico. Era pequeño, así que podía aparcarse con discreción en una cocina, como una tostadora. Apple imaginaba un Macintosh en cada hogar. Por desgracia, no pudo ser. Todavía.
+100	La suma de todos los recursos no renovables.
+101	La cantidad de reducción de tamaño de una nave. Las naves de Mini alta usan menos Metal, pero cuestan más Dinero.
+103	La suma de todos los recursos renovables. Recibes dinero cada turno de los planetas rentables.
+106	Hasta dónde puede llegar una nave sin repostar. Una nave de Alcance 6 puede ir 3 y volver 3, o puede ir 5 y quedarse tirada.
+111	Lo rápido que va una nave. Una nave de Velocidad 3 tardará 2 turnos en ir a una estrella que esté a 5 unidades.
+144	{a1}Avanzar en tecnología{/a1} {small2}(pág. 26){/small2}
+170	{i1}Spaceward Ho!{/i1} está pensado de verdad para jugarse con mucha gente. El peculiar estilo de juego de “inicio de sesión” se presta a tener la partida principal en algún tipo de servidor de archivos, con cada jugador actualizando sus turnos en su propia máquina.
+179	Estos son un par de libros que no tienen nada que ver con el software para Macintosh, pero que nos gusta leer una y otra vez. Además, creemos que dicen algo sobre la filosofía de Delta Tao.
+181	{i1}Calvin and Hobbes{/i1} (Calvin y Hobbes), de Bill Watterson, Andrews and McMeel, Kansas City, 1987.
+182	{i1}The Macintosh Way{/i1} (El camino Macintosh), de Guy Kawasaki, Scott, Foresman and Company, Glenview, Illinois, 1989.
+192	El Número de jugadores del ordenador es bastante evidente: es el número de enemigos que ocuparán la galaxia contigo. Cuantos más haya, más resistencia encontrarás.
+204	Cuando hayas sacado del planeta todo el metal que quieras, deja de gastar dinero en él. Los Satélites que hayas construido allí se quedarán, pero tus colonos serán evacuados.
+205	A veces puede que quieras explotar a fondo un planeta solo para que un enemigo no se lleve su metal.
+208	Ten en cuenta que somos pocos, estamos sobrecargados de trabajo y agradecemos la brevedad. Si puedes responder sin comprobar preguntas como “¿Qué versión del Sistema y del Finder estás usando?”, estaremos eufóricos. Si llamas con preguntas como “¿Qué es el Finder?”, nos molestaremos. ¿De acuerdo?
+209	Si alguna vez te entran ganas de ponerte en contacto con nosotros por escrito, nuestra dirección es:
+210	Delta Tao Software, Inc. 760 Harvard Ave. Sunnyvale, CA 94087
+213	Los jugadores del ordenador más inteligentes se adaptarán a tus acciones durante la partida y adaptarán su estrategia a la situación del momento. Suelen pensar a más largo plazo que los menos inteligentes y, en general, explorarán la galaxia más rápido y con más eficacia (si esa es su estrategia). Tenderán a acumular flotas más grandes y serán más difíciles de derrotar en una gran batalla. Aumentarán su gasto en Tecnología si sienten que se están quedando atrás en la carrera armamentística.
+268	Ten en cuenta que un planeta se mostrará como “enemigo” hasta que envíes otra flota allí y ganes una batalla; de hecho, puede que envíes una flota a un planeta enemigo y no encuentres a nadie. Toda la información que tienes sobre los planetas se basa en la última vez que estuviste allí. Si hace mucho que estuviste en un planeta, la información sobre él puede ser inexacta.

@@ -376,3 +376,13 @@ all it needs; no copies of repo files are kept in this folder (two copies of a f
 ## Not done yet
 
 The Turkish suffix and typo patches (HANDOFF, “Decided by Jake”); the Full Hoedown items; a native reader for any language.
+
+## Mac 1.0, Mac 2.0 and Windows 2.0 (14 Dec 2026)
+
+The three manuals that had no translation: `manuals/1.0/`, `manuals/2.0-mac/`, `manuals/2.0-windows/` (`segments.json`, then per language `<code>-0c/0d/0e/0f.tsv`
+reused word for word or nearly so from earlier manuals, and `<code>-1.tsv` written by hand), built to `assets/manuals/<folder>-<code>/`. House style as above
+(vous / Sie / tú / sen, curly quotes, books keep their English title with a translation in brackets, menu names from `js/ui-text.js`). The Mac 1.0 menus are
+Ships, Galaxy, Options, Windows (fr Vaisseaux, Galaxie, Options, Fenêtres; de Schiffe, Galaxis, Optionen, Fenster; es Naves, Galaxia, Opciones, Ventana;
+tr Gemiler, Galaksi, Seçenekler, Pencere); the option names that 1.0 alone has (Always Review Battles, Graphic Battles, Scouts in New Fleets, Spend on New Stars,
+Announce Events, Turn Always Done, Spending Warnings, Show Report Window) are the translator's own wording. **No native speaker and no Gemini pass yet**:
+`helper-reviewpage-mac-win.py` makes the review pages (see the HANDOFF entry of this date). The Mac 2.0 English is OCR of Jake's scan.
