@@ -49,7 +49,7 @@ their entries are below so the list is complete, but their rulesets list no fixe
 | Mac 1.2 | 4 | 8 | 2 |
 | 2.0 | 12 (7 + the Amiga skin's three + the DOS skin's Yes/No keys + the German "von einem") | 5 | 3 |
 | Mac 2.0.1 | 7 | 5 | 2 |
-| Amiga 2.0 | 11 (2.0's without `attack16` and `yesNoKeys`, + `battleGroups`) | 6 | 1 |
+| Amiga 2.0 | 14 (2.0's without `attack16` and `yesNoKeys`, + `battleGroups`, `starNameFile`, `fleetText40`; with `amigaSkipBattle`, below 10) | 5 | 1 |
 | Mac 3.0.1 | 6 | 6 | 3 |
 | 4.0.5 | 11 fixed (+ 3 the remake already plays fixed, + 3 with nothing in the remake to fix) | 4 | 6 |
 | Mac 4.0.5 | 7 fixed (+ 3 the remake already plays fixed, + 1 with nothing in the remake to fix) | 4 | 6 |
@@ -368,14 +368,29 @@ Its list is 2.0's without `attack16` (the Amiga works the rating out in 32 bits)
    written here, wrongly, that it has none), so "Die Flotte von Ein …" is the Amiga's own slip
    too. *Fix:* as 2.0.
 8. **`amigaTenths`**, 9. **`amigaChatNames`**, 10. **`amigaEndTurnEn`**: 2.0's 8, 9 and 10, the
-   Amiga skin's own.
+   Amiga skin's own; and **`amigaSkipBattle`**, the skin's Skip Battle taking the click while a
+   shot is drawn (`js/rules-dos.js`, `docs/amiga-skin.md`; in the code's list, first written here
+   14 Dec 2026).
 11. **`battleGroups`** (`DoOneBattle` @11dc84-11dd10 and @11f446, found 13 Dec 2026): a side
     is split into at most as many groups as the screen has rows (4 on a 256-line screen), but
     the program sets that limit only when it shows a battle, and it starts at 0: until a battle
     has been reviewed, every design fights as one group, and a reviewed battle is fought again
-    with the limit it then has. *Fix:* 4 from the start (`rs.battleGroups`). (A fix
-    `starNameFile`, for a names-file slip in `GiveStarsValues`, was added and dropped the same
-    day: nothing writes the names file, so the slip can't happen.)
+    with the limit it then has, so it can come out differently from the real one. *Fix:* 4
+    from the start (`rs.battleGroups`), so the review matches the battle.
+12. **`starNameFile`** (`GiveStarsValues` @1105d0, found 13 Dec 2026): the names are numbered
+    0 to 214 for strings 119-333 and from 215 for the names file, but a draw is read as a
+    string while it is below 216: 215 gives string 334 ("Create new galaxy", "Neue Galaxis
+    erstellen"), cut to seven letters as every name is ("Create ", "Neue Ga"), and the file's
+    first name is never drawn. The original never wrote the names file, so it never showed;
+    the remake's Name a Star does keep names (a fix outside the patch, 14 Dec 2026, below), so
+    it shows unpatched. *Fix:* each number names its own entry. (Dropped on 13 Dec and put
+    back on 14 Dec.)
+13. **`fleetText40`** (`FUN_00117ac4`, 14 Dec 2026): a fleet's words in a report are cut at 40
+    letters (German: "… Kolonieschiff"). *Fix:* whole.
+
+**Fixed outside the patch** (Jake, 14 Dec 2026): Name a Star ("Sterntaufe", `FUN_00124c84`)
+took the winner's name and kept it nowhere. The remake keeps it, as DOS 2.0 does, and says so
+when a star is named and in About this version.
 
 **Not in its list:** `attack16` (`CalcShipCosts` @1183b0-118438 is 32 bits) and `yesNoKeys`
 (the DOS skin).
@@ -392,9 +407,6 @@ Its list is 2.0's without `attack16` (the Amiga works the rating out in 32 bits)
   letters ("Gantenb", "Lost Ho").
 - Organize Ships averages the fuel and clears the orders; players who are out still play; no
   command to give up a colony: as 2.0.
-- Name a Star ("Sterntaufe", `FUN_00124c84`) takes the winner's name and keeps it nowhere
-  (it only compares it with the 215 names); nothing writes the names file (`SNM`), so every
-  galaxy's names are the 215 (`nameAStar.discard`).
 - The Random galaxy widens its range by 1 after more than 2n failed tries in a row
   (`GiveGalaxyRandomCoords` @10fa0a-10fa1e; `rs.randomWiden`); Windows tries forever.
 
@@ -402,7 +414,7 @@ Its list is 2.0's without `attack16` (the Amiga works the rating out in 32 bits)
 
 1. Organize Ships reloads colony ships, and underfunded colonies still grow: as 2.0's 2 and 3
    (the same routines, read line by line 13 Dec 2026). (A second item, what writes the names
-   file, was settled the same day: nothing does; see the quirks.)
+   file, was settled the same day: nothing does; see "Fixed outside the patch".)
 
 ---
 

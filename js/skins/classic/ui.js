@@ -2597,7 +2597,7 @@ function showRank(i, then) {
   // NS.title, the ability or NS.allEarned, NS.cancel and NS.ok
   const NS = G && HO.rules(G).nameAStar, inRank = NS && NS.when === 'rank' && NS.inRank;
   // (a skin's own rank window, with the star field in it: T.window('rank', rank, then, helpers))
-  if (NS && skinWindow('rank', i, then, { NS, jpg: A.jpg[i], taken: (n) => starTaken(NS, G.rules, n), keep: (n) => { keepStar(NS, G.rules, n); toast(`“${n}” will be among the stars of your next galaxies.`); } })) return;
+  if (NS && skinWindow('rank', i, then, { NS, jpg: A.jpg[i], taken: (n) => starTaken(NS, G.rules, n), keep: (n) => { keepStar(NS, G.rules, n); toast(UIL.t('“%s” will be among the stars of your next galaxies.', n)); } })) return;
   const body = el('div', { class: 'rank' },
     el('img', { src: A.jpg[i], alt: '' }),
     el('p', null, 'Congratulations! You have achieved the rank of:'), el('h3', null, R[0]));
@@ -2609,7 +2609,7 @@ function showRank(i, then) {
     const ok = () => {
       const n = inp.value.trim().slice(0, NS.max || 11);
       if (n && starTaken(NS, G.rules, n)) { err.textContent = NS.taken.replace('%s', n); Sound.play(4000); inp.select(); return; }
-      if (n) { keepStar(NS, G.rules, n); toast(`“${n}” will be among the stars of your next galaxies.`); }
+      if (n) { keepStar(NS, G.rules, n); toast(UIL.t('“%s” will be among the stars of your next galaxies.', n)); }
       closeModal(); if (then) then();
     };
     body.append(el('form', { class: 'newgame namestar', onsubmit: (e) => { e.preventDefault(); ok(); } }, el('p', null, NS.text), el('label', null, el('span', null, 'Star name'), inp), err, ability,
@@ -5205,11 +5205,11 @@ function openNameStar(done, cancelled) {
     if (!n) { inp.focus(); return; }
     // NS.min: a shorter name names no star (the Mac versions)
     if (NS.min && n.length < NS.min) { finish(); return; }
-    // NS.discard: the window takes the name and keeps it nowhere (the Amiga's)
-    if (NS.discard) { finish(); return; }
     if (starTaken(NS, id, n)) { err.textContent = NS.taken.replace('%s', n); Sound.play(4000); inp.select(); return; }
     keepStar(NS, id, n);
-    toast(NS.use ? `“${n}” will be among the stars of your next galaxies.` : `“${n}” has been kept.`);
+    // (NS.fixedNote: the version kept no names, and the remake says it does: the Amiga's)
+    // (UIL.t fills the template in the language: a string that opens with “%s” can't be taken apart afterwards)
+    toast(UIL.t(NS.fixedNote || (NS.use ? '“%s” will be among the stars of your next galaxies.' : '“%s” has been kept.'), n));
     finish();
   } }, el('p', null, NS.text), NS.rule ? el('p', null, NS.rule) : null, el('label', null, el('span', null, NS.label || 'Star name'), inp), NS.hint ? el('p', { class: 'note' }, NS.hint) : null, err,
     el('div', { class: 'btns right' }, el('button', { type: 'button', class: 'quiet', onclick: () => { if (cancelled) cancelled(); finish(); } }, NS.cancel || 'Cancel'), el('button', { type: 'submit' }, NS.ok || 'OK')));

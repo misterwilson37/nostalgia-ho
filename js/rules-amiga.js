@@ -57,8 +57,11 @@ const D = E.RULESETS.dos;
 // ("Sterntaufe", window 203892; FUN_00124c84, opened by the won report,
 // FUN_0010e7f6 type 0x39) takes the name and, at 4 letters or more, upper-cases
 // it and compares it with the 215 (strings 119-333), and keeps it nowhere. So
-// the list is always the 215, and "Create " is never drawn: the remake's
-// window does the same (nameAStar.discard), and no kept names join the list.
+// the list is always the 215, and "Create " is never drawn. The remake's
+// Name a Star names a star all the same (Jake, 14 Dec 2026: a bug fixed for
+// the rest of the game, not a patch fix; the window says so, nameAStar.
+// fixedNote): the kept names join the list as the names file would, and the
+// slip above shows (the patch's 'starNameFile').
 const STARS_EN = [
   'Urmel', 'Eimer', 'Mitropa', 'Trüffel', 'Fussel', 'Bebbo V', 'Gantenb', 'Suff', 'Bier', 'Wams', 'Tunix', 'Lost Ho', 'Dope',
   'Hasch', 'Rat', 'Wanne', 'Obstler', 'Bebbo I', 'Tassa', 'Wassa', 'Massa', 'Terra', 'Mars', 'Fanta', 'Koala', 'Sol', 'Sirius',
@@ -99,13 +102,14 @@ const STARS_DE = [
 ];
 const NO_NAME = { en: 'Create ', de: 'Neue Ga' }; // string 334, cut to 7
 function pickStarNames(G, base, pool, n) {
-  const N = base.length + pool.length, used = new Array(N).fill(false), out = [];
+  const N = base.length + pool.length, used = new Array(N).fill(false), out = [], fixed = E.fixed(G, 'starNameFile');
   for (let i = 0; i < Math.min(n, N); i++) {
     let r = E.RI(G, 0, N - 1);
     while (used[r]) if (++r >= N) r = 0;
     used[r] = true;
-    // (with a names file, which nothing writes: string 334, and the file's names one place off)
-    if (r < base.length) out.push(base[r]);
+    // the patch (fix 'starNameFile'): the names file's names as they are, the first one too
+    if (fixed) out.push(r < base.length ? base[r] : pool[r - base.length]);
+    else if (r < base.length) out.push(base[r]);
     else if (r === base.length) out.push(NO_NAME[G.opts && G.opts.lang === 'de' ? 'de' : 'en']);
     else out.push(pool[r - base.length]);
   }
@@ -129,6 +133,20 @@ function staleName(G, w) {
   return '';
 }
 
+// ---------- a fleet in the reports (FUN_00117ac4) ----------
+// CONFIRMED (14 Dec 2026): "%s (%d/%d) %s", "Ein %s (%d/%d) %s", "%d %s (%d/%d)
+// %s" (data 0x202732-0x202752: the design's name and the class whole, the
+// class from 15-byte slots), and the result cut at 40 (@117b2c: byte 40 set to
+// 0). DOS cuts the name at 15 and the class at 11 as well (rules-dos FLEET20).
+// The rules write it in English (cut here in an English game); a German game's
+// say.fleet (js/languages.js) cuts its own words. The patch (fix 'fleetText40')
+// writes it whole.
+const DESC_A = D.describe20({}, Infinity);
+const shipsDescA = (G, d, n) => {
+  const lang = G && G.opts && G.opts.lang, t = DESC_A(d, n, true);
+  return (!lang || lang === 'en') && !E.fixed(G, 'fleetText40') ? t.slice(0, 40) : t;
+};
+
 // ---------- the unofficial patch (docs/fixes.md, "Amiga 2.0") ----------
 // 2.0's list (rules-dos) without 'attack16' (the Amiga's rating is worked
 // out in 32 bits) and the DOS program's Yes/No keys ('yesNoKeys'), with
@@ -140,15 +158,21 @@ const FIX_TEXT = {
 };
 const FIXES = D.fixes.filter(f => f.id !== 'attack16' && f.id !== 'yesNoKeys').map(f => FIX_TEXT[f.id] ? Object.assign({}, f, { text: FIX_TEXT[f.id] }) : f)
   .concat([{ id: 'battleGroups', title: 'Battles are fought in groups from the first one',
-    text: 'The program limited a battle’s groups by the screen’s height (4 on a 256-line screen), but set that limit only when a battle was shown, so until a battle was reviewed every design fought as one group, and a reviewed battle could be fought differently from the real one. The patch uses the screen’s 4 from the start.' }]);
+    text: 'The program limited a battle’s groups by the screen’s height (4 on a 256-line screen), but set that limit only when a battle was shown, so until a battle was reviewed every design fought as one group, and a reviewed battle could be fought differently from the real one. The patch uses the screen’s 4 from the start.' },
+    { id: 'fleetText40', title: 'Fleets in the reports are named in full',
+    text: 'The program cut the words for a fleet in a report at 40 letters, so a fleet of a design with a long name lost the end of its class, or more. The patch writes them whole.' },
+    { id: 'starNameFile', title: 'Star names from earlier games are drawn as they are',
+    text: 'When names kept from earlier games joined the star names, the program counted them one place off: one number gave a star the first seven letters of the next text in its list, “Create ” (in German “Neue Ga”), and the first kept name was never drawn. The patch draws every kept name and no stray text.' }]);
 
 E.registerRules('amiga', Object.assign({}, D, {
   label: 'Amiga 2.0 (1994)',
   family: '2.0', edition: { version: '2.0', name: 'Amiga', platform: 'Amiga', year: 1994 }, skins: ['amiga'],
   version: '2.0', platform: 'Amiga', year: 1994,
   starNames: STARS_EN, pickStarNames, starNamesDe: STARS_DE,
-  // Name a Star keeps nothing (FUN_00124c84, above): the window, no names file
-  nameAStar: Object.assign({}, D.nameAStar, { use: null, discard: true }),
+  shipsDesc: shipsDescA, fleetDesc: (G, f, d, n) => shipsDescA(G, d, n),
+  // Name a Star (FUN_00124c84, above): the program kept nothing; the remake
+  // keeps the name, as the DOS ruleset does, and says why (fixedNote)
+  nameAStar: Object.assign({}, D.nameAStar, { fixedNote: '“%s” will be among the stars of your next galaxies. (The Amiga game forgot every name it was given; the remake keeps them.)' }),
   // the bars (rules-dos tradeAmiga: FUN_001124d2, GiveBarPercent @112412, the drag FUN_0011233a)
   dragShare: D.amigaBars.drag, giveShare: D.amigaBars.give,
   growthOnce: true,                       // ComputeIncomeAndPopulation @11bef0-11bf2e

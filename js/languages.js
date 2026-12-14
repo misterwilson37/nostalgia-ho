@@ -240,7 +240,15 @@ const DOS = E.RULESETS.dos, MAC20 = E.RULESETS.mac20, AMIGA = E.RULESETS.amiga;
 for (const rs of [DOS, MAC20, AMIGA]) {
   if (!rs) continue;
   rs.languages = ['en', 'de'];
-  rs.lang = Object.assign({}, rs.lang, { de: withDeFix(german(rs, DOS), rs) });
+  const de = german(rs, DOS);
+  // the Amiga's fleet (js/rules-amiga.js FUN_00117ac4): the name and class whole, the result cut at 40; the patch (all its fixes
+  // at once: 'fleetText40' and 'deFleetCase') whole, with "von einem"
+  if (rs === AMIGA) {
+    de.say = Object.assign({}, de.say, { fleet: fleetSay(BATTLE_DE, { asIs: true }) });
+    const whole = { say: { fleet: dativeAfterVon(fleetSay(BATTLE_DE, { asIs: true, cap: Infinity })) } };
+    de.fix = Object.assign({}, de.fix, { deFleetCase: whole, fleetText40: whole });
+  }
+  rs.lang = Object.assign({}, rs.lang, { de: withDeFix(de, rs) });
 }
 // the Amiga's star names: its own English (2.1) and German (2.0) lists, the same places (js/rules-amiga.js)
 if (AMIGA && AMIGA.starNamesDe) AMIGA.lang.de.starNames = AMIGA.starNamesDe;
@@ -1577,7 +1585,7 @@ function dativeAfterVon(fleet) {
   };
 }
 function fleetSay(W, opt) {
-  const describe = DOS.describe20(Object.assign({ words: W }, opt), 40);
+  const describe = DOS.describe20(Object.assign({ words: W }, opt), opt && opt.cap != null ? opt.cap : 40);
   // (inSentence: a report's blank. The German window's "Ein Columbus (1/1) Späher" opens with a capital, and so does a row; in a
   // sentence the remake's German for 3.0.1 writes "ein": W.one lower-cased there. The German 2.0's own reports keep "Ein", its
   // only form (opt.asIs, below))

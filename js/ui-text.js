@@ -772,6 +772,7 @@ root.HOUI.add([
 ['You won', 'Vous avez gagné', 'Sie haben gewonnen', 'Kazandın', 'Has ganado', { de: '~DOS 2.0' }],
 ['Star name', 'Nom de l’étoile', 'Name des Sterns', 'Yıldız adı', 'Nombre de la estrella'],
 ['“%s” will be among the stars of your next galaxies.', '« %s » sera parmi les étoiles de vos prochaines galaxies.', '„%s“ wird unter den Sternen Ihrer nächsten Galaxien sein.', '“%s” sonraki galaksilerinin yıldızları arasında olacak.', '«%s» estará entre las estrellas de tus próximas galaxias.'],
+['“%s” will be among the stars of your next galaxies. (The Amiga game forgot every name it was given; the remake keeps them.)', '« %s » sera parmi les étoiles de vos prochaines galaxies. (Le jeu Amiga oubliait tous les noms qu’on lui donnait ; le remake les garde.)', '„%s“ wird unter den Sternen Ihrer nächsten Galaxien sein. (Das Amiga-Spiel vergaß jeden Namen, den man ihm gab; das Remake behält sie.)', '“%s” sonraki galaksilerinin yıldızları arasında olacak. (Amiga oyunu kendisine verilen her adı unuturdu; remake onları saklar.)', '«%s» estará entre las estrellas de tus próximas galaxias. (El juego de Amiga olvidaba todos los nombres que se le daban; el remake los guarda.)'],
 ['“%s” has been kept.', '« %s » a été gardé.', '„%s“ wurde behalten.', '“%s” saklandı.', '«%s» se ha guardado.'],
 ['Name a Star', 'Nommer une étoile', 'Einen Stern benennen', 'Bir Yıldıza Ad Ver', 'Dar nombre a una estrella'],
 ['Force End Turn', 'Forcer la fin du tour', 'Zugende erzwingen', 'Sırayı Zorla Bitir', 'Forzar el fin del turno', { de: 'Amiga' }],

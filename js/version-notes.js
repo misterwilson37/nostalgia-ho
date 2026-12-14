@@ -369,8 +369,9 @@ root.HOVERSIONS = {
       { text: 'A slip in how the computers scrap old fighters has no effect on play.', fix: 'scrapRange' },
       { text: 'A colony wiped out by a meteor shower is reported as “… destroyed your colony”, naming whoever a report ten messages earlier happened to leave behind: often you or another player. Where that report left something other than a player’s number, the Amiga printed whatever bytes lay past the game’s own data; the remake names no one.', fix: 'meteorReport' },
       { text: 'A fleet marked for scrapping while in hyperspace is reported “at” an empty name, read from before the start of the star list, with its metal shown as 0 unless the 8th home slot’s star number happens to be yours.', fix: 'scrapLimbo' },
+      { text: 'A fleet’s words in a report are cut at 40 letters, so in German a fleet of colony ships with a long design name loses the end of its class (“… Kolonieschiff”).', fix: 'fleetText40' },
       { text: 'The computers’ colony bars go wrong when one gives a colony more than $2,147,483 for one part (the sum overflows).', fix: 'colonyBars32' },
-      'Name a Star asks the winner for a star’s name and keeps it nowhere: every galaxy draws its star names from the program’s own 215.',
+      { text: 'When names kept from earlier games join the star names, one draw gives a star the first seven letters of the program’s next text, “Create ” (“Neue Ga” in German), and the first kept name is never drawn.', fix: 'starNameFile' },
       { text: 'Until a battle has been reviewed, each design fights a battle as one group; once one has been shown, a side is split into groups as on the PC but at most 4 (the screen’s height), and a reviewed battle is fought again with that limit, so it can come out differently from the real one. (The remake shows a battle as it was fought.)', fix: 'battleGroups' },
       'There is no command to give up a colony, so there is no Evacuate button: a colony goes only when it is left unfunded until its people are gone (the “Let ’em die” warning).',
     ],
@@ -381,6 +382,7 @@ root.HOVERSIONS = {
       HOTSEAT + ' (2.0 could also play across machines.)',
       REMAKE_LANG('French (“traduction du remake”), the French Mac 1.2’s own text, whose reports are 2.0’s line for line, with the remake’s words for the few lines 1.2 hasn’t got'),
       SPANISH(),
+      'Name a Star names a star: the Amiga game kept none of the names it was given, so its galaxies only ever had its own 215. The remake keeps them, as the DOS edition does, and says so when you name one.',
     ],
     missing: [
     ],

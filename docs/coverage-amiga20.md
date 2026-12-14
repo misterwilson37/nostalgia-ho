@@ -83,10 +83,12 @@ These are where its code differs from Windows 2.0's, and so from the DOS 2.0 rul
    `GiveStarsValues` touches it, and the shipped `THE_HO!.PRF` has none. Name a Star ("Sterntaufe", `FUN_00124c84`, opened by
    the won report, type 0x39) takes the name, and at 4 letters or more upper-cases it and compares it with the 215, and keeps
    it nowhere. So the list is always the 215, and the slip in `GiveStarsValues` (a draw of 215 read as string 334, "Create
-   new galaxy", cut to "Create "; the file's first name never drawn) can't happen. Built: the remake's Name a Star window
-   keeps nothing in the Amiga ruleset (`nameAStar.discard`) and no kept names join its list. (The patch's `starNameFile`,
-   added for the slip in the morning, was dropped: nothing reaches it.) `FUN_00126308` also saves `FNM` only when `SNM` is
-   there (it tests the wrong handle), which doesn't touch play.
+   new galaxy", cut to "Create "; the file's first name never drawn) can't happen in the original. **The remake fixes
+   that for good (Jake, 14 Dec 2026), not as a patch fix:** Name a Star names a star in the Amiga ruleset as in DOS 2.0
+   (the kept names join the list as the names file would), and says so when you name one (`nameAStar.fixedNote`, "The
+   Amiga game forgot every name it was given; the remake keeps them") and in About this version. With kept names, the
+   `GiveStarsValues` slip shows, and the patch's `starNameFile` puts it right. `FUN_00126308` also saves `FNM` only when
+   `SNM` is there (it tests the wrong handle), which doesn't touch play.
 6. **A fleet scrapped in hyperspace** (the report's name and metal, read big-endian: `docs/amiga-skin.md`, "Rules differences
    found"). Built as `js/rules-dos.js` `limboAmiga20`.
 7. **The Random galaxy widens when it can't place a star** (`GiveGalaxyRandomCoords` @10fa0a-10fa1e): after more than 2n
@@ -96,8 +98,14 @@ These are where its code differs from Windows 2.0's, and so from the DOS 2.0 rul
    rows (4 on a 256-line screen), but the program sets it only when it shows a battle, and it starts at 0, so until a battle
    has been reviewed every design fights as one group. A reviewed battle is fought again with the limit it then has, so it
    can come out differently from the real one. Built as `rs.battleGroups` and `rs.battleShown` (the Amiga skin's battle
-   window, `openBattle`, sets it, not saved with the game); the patch's `battleGroups` uses 4 from the start. Not built: the
+   window, `openBattle`, sets it, not saved with the game); the patch's `battleGroups` uses 4 from the start, so a review,
+   fought again from the record's own seed (+0xae, set @11dca6) with the same limit, comes out as the real battle did. (The
+   limit is 3 below 256 screen lines, 4 to 399, 5 from 400: `DAT_00206de4` @11dcd4-11dd04.) Not built unpatched: the
    review fought again (the remake shows the battle as it was fought).
+10. **A fleet's words in a report** (`FUN_00117ac4`; 14 Dec 2026): "Ein %s (%d/%d) %s" and its two other forms with the
+   design's name and the class whole, the result cut at 40 (DOS cuts the name at 15 and the class at 11, then at 40). With
+   the remake's 15-letter design names only German reaches 40 ("… Kolonieschiff"). Built (`js/rules-amiga.js` `shipsDescA`,
+   `js/languages.js`); the patch's `fleetText40` writes it whole.
 9. **The meteor report** (`ComputeIncomeAndPopulation` @11bd96-11bda8, report 9; `FUN_0010dc66` case 9): Windows' stale
    name, read as the Mac reads it: the record's first spare word, signed, ×16 into the names, with no 64K wrap; 0 to 19
    names that player, anything else bytes past the names (`js/rules-amiga.js` `staleName`). The patch's `meteorReport` as 2.0.
@@ -120,11 +128,13 @@ The same as Windows, bugs included: the computers' colony bars overflow past $2,
 the patch's `colonyBars32`); a fleet scrapped in hyperspace (`ScrapFleetsAndTypes`, the same record layout, its report text the
 Amiga's own: `docs/amiga-skin.md`, "Rules differences found"); `DoGameEndStuff` (dying becomes `year − 10`); the meteor report's stale name (above).
 
-Open (13 Dec 2026): more than 20 groups in a battle makes the programs' count −1, so no battle is fought (the remake stops at
-20; not built); `ColonizeAndExplore` colonizes when the star's owner isn't you, in Windows too, where the remake tests for no
-owner (a question for every 2.0 ruleset, not changed); `MaintainShipTypes`: neither program keeps the weapons and shields at
-1 or more, which the remake does (not changed: not yet shown to matter); the report's fleet text (`FUN_00117ac4`, "Ein %s
-(%d/%d) %s") is cut at 40 letters, where DOS cuts the name and the class at 15 each (not built); the 154 other routines.
+Open (14 Dec 2026): more than 20 groups in a battle makes the programs' count −1, so no battle is fought (the remake stops at
+20; not built); an unpatched review fought again (above, 8; not built); the 154 other routines.
+
+Looked at and closed (14 Dec 2026): `ColonizeAndExplore` founds a colony where the star isn't yours, the remake where it is
+nobody's; in 2.0 (no alliances, battles fought to the end first) a colony ship is never at another player's colony, so the
+two are the same. `MaintainShipTypes`: the remake keeps a new design's weapons and shields at 1 or more and the programs
+don't, but a scout's are the tech less one, and the tech starts at 2 and never falls, so it never matters.
 
 ## The routines
 
