@@ -259,8 +259,9 @@ function incomeView(B) {
 // tenth of the scale a 3-pixel black tick at the top and a light line (pen mode addOver) down to the last row. A bar is painted in
 // its colour blended (OpColor 50000) with what is under it, two lines of its light shade above it, two of its dark below and at its
 // right. In 'PBAR' a black line separates Savings and Tech from the colonies, and a colony being evacuated shows "Evacuating" in
-// place of its bar (the text at left + 3). The colours: sampled from shot 034 (the HSV the code builds are blended by the emulator's
-// screen; to read again from FUN_10089750 for the colonies' exact mix).
+// place of its bar (the text at left + 3). The colonies' colours: FUN_10089750's, built (colonyShades, 14 Dec 2026); the tech, Savings
+// and Tech colours are still sampled from shot 034 (a SheepShaver window, whose colours are shifted a little: Rho's blue is 214 there, 222 in the
+// OS 9 run).
 const TECH_NAMES = ['Range', 'Speed', 'Weapons', 'Shields', 'Mini', 'Radical'];
 function techBars(B) {
   const box = document.createElement('section'); box.className = 'm5tech m5bars';
@@ -288,6 +289,23 @@ function ticks(width, left, bottom, kind) {
   for (let k = 1; k <= n; k++) { const t = document.createElement('i'); t.style.left = U(pixel(Math.round(1000 * k / n))); tk.append(t); }
   return tk;
 }
+// A colony's three shades (FUN_10089750, read 9 and 14 Dec 2026): the colour table _DAT_100ef770 points to (PEF data 0x23788) gives
+// green at +0x12 (0x1f21, 0xb793, 0x1431) and blue at +0x18 (0, 0, 0xd400); the colony's colour is (blue x mine + green x terraform) / 1,000
+// in each channel, through RGB2HSV; the light shade halves the saturation, the dark the value. FUN_1008aff4 paints all three through
+// HSV2RGB in blend mode (PenMode 0x20, OpColor 50000) on PBAR's white. Matched to the pixel at the blue end in the OS 9 run (private
+// audit/mac-5.0.5/claude-check/mac505-os9-03-main.png, Cassidy: 60,60,222; 141,141,222; 60,60,141). (The red at +0xc, which takes the
+// green's place when a temperature ratio passes 256, is not built: it looks unreachable, docs/status-505.md.)
+function colonyShades(tp, mp) {
+  const G = [0x1f21, 0xb793, 0x1431], Bl = [0, 0, 0xd400];
+  const rgb = G.map((g, k) => Math.trunc((Bl[k] * mp + g * tp) / 1000) / 65535);
+  const mx = Math.max(...rgb), mn = Math.min(...rgb), v = mx, s = mx ? (mx - mn) / mx : 0;
+  let h = 0;
+  if (mx !== mn) { const [r, g, b] = rgb, d = mx - mn; h = mx === r ? (g - b) / d : mx === g ? 2 + (b - r) / d : 4 + (r - g) / d; h = ((h / 6) % 1 + 1) % 1; }
+  const hsv2rgb = (h, s, v) => { const i = Math.floor(h * 6), f = h * 6 - i, p = v * (1 - s), q = v * (1 - s * f), u = v * (1 - s * (1 - f));
+    return [[v, u, p], [q, v, p], [p, v, u], [p, q, v], [u, p, v], [v, p, q]][i % 6]; };
+  const w = 50000 / 65535, blend = (c) => c.map(x => Math.round(255 * (x * w + (1 - w))));
+  return [blend(hsv2rgb(h, s, v)), blend(hsv2rgb(h, s / 2, v)), blend(hsv2rgb(h, s, v / 2))];
+}
 function budgetBars(B) {
   const a = A(), g = a.G, p = a.me();
   const box = document.createElement('section'); box.className = 'm5budget m5bars';
@@ -303,13 +321,14 @@ function budgetBars(B) {
     const inc = Math.round(H().planetIncome(g, p, st));
     if (inc < 0) r.classList.add('losing');
     const tf = Math.abs(H().seenT(p, st) - 72) <= 0.5, mf = !(st.metal > 0);
-    const t = tf ? 0 : mf ? 1 : (st.terra == null ? 0.5 : st.terra);
-    // green (Kamino, terraforming, shot 034) to blue (Rho, all mining, shot 034)
-    const mix = (c1, c2) => c1.map((v, k) => Math.round(v * t + c2[k] * (1 - t)));
-    const css = (c) => `rgb(${c.join(',')})`;
-    r.style.setProperty('--bf', css(mix([116, 197, 93], [60, 60, 214])));
-    r.style.setProperty('--bl', css(mix([179, 239, 212], [131, 131, 215])));
-    r.style.setProperty('--bd', css(mix([70, 130, 55], [30, 30, 140])));
+    // the terraform and mine shares per mille, as the bar's entry holds them (+2, +4): a share that doesn't apply is -1, read as 0
+    // (fully terraformed: terraform -1, mine 1000; no metal: mine -1, terraform 1000); else each is ceil(its spending x 1000 / the colony's)
+    const t = st.terra == null ? 0.5 : st.terra;
+    const [tp, mp] = tf ? [0, 1000] : mf ? [1000, 0] : [Math.ceil(t * 1000 - 1e-9), Math.ceil((1 - t) * 1000 - 1e-9)];
+    const [bf, bl, bd] = colonyShades(tp, mp), css = (c) => `rgb(${c.join(',')})`;
+    r.style.setProperty('--bf', css(bf));
+    r.style.setProperty('--bl', css(bl));
+    r.style.setProperty('--bd', css(bd));
     if (st.abandon301 || st.abandon) { r.classList.add('evac'); const tr = r.querySelector('.track'); if (tr) tr.dataset.evac = TL('Evacuating'); }
     // a colony with nothing left to terraform or mine: its income in place of the bar, at left + 3, blue, or red while it loses money
     // (FUN_1008aff4's second pass: the row's text in the row's colour; shot 090: "Kamino $27,414", "Alhafera ($5,697)")
