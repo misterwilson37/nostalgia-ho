@@ -16,8 +16,6 @@
 100	So kolonisieren Sie Planeten
 112	So vernichten Sie feindliche Planeten
 114	Verschiedene Planetenbilder
-124	{b1}Ein unerforschter Planet{/b1}
-132	{b1}Ein feindlicher Planet{/b1}
 154	Ausgaben anpassen
 159	Glossar
 160	Feind
@@ -70,26 +68,26 @@
 338	Eigene Schiffe entwerfen
 340	Entwicklungskosten
 342	Schiffstypen
-350	Tastenkürzel
-362	Ein neues Spiel beginnen
-366	Technischer Support
-367	{a1}Inhalt{/a1} {a2}← Zurück{/a2}
-372	Die Computerspieler
-376	Die Wirtschaft
-385	Abnehmender Ertrag
-390	Das Menü „Optionen“
-392	Zugaktualisierung erzwingen
-394	Automatisch spielen
-401	Ich aktualisiere die Züge
-405	Abfragezeit einstellen
-407	Kampfgeschwindigkeit einstellen
-409	Ereignismeldungen anzeigen
-412	Angekündigte Kämpfe ansehen
-418	Die Prefs-Datei
-422	Das Fenster für die Technikausgaben
-427	Die Fenster
-430	Das Hauptfenster
-432	Die Sternkarte
-435	Ihr Heimatplanet
-437	Ein unerforschter Planet
-439	Ein ausgewählter Planet
+354	Tastenkürzel
+366	Ein neues Spiel beginnen
+370	Technischer Support
+371	{a1}Inhalt{/a1} {a2}← Zurück{/a2}
+376	Die Computerspieler
+380	Die Wirtschaft
+389	Abnehmender Ertrag
+394	Das Menü „Optionen“
+396	Zugaktualisierung erzwingen
+398	Automatisch spielen
+405	Ich aktualisiere die Züge
+409	Abfragezeit einstellen
+411	Kampfgeschwindigkeit einstellen
+413	Ereignismeldungen anzeigen
+416	Angekündigte Kämpfe ansehen
+422	Die Prefs-Datei
+426	Das Fenster für die Technikausgaben
+431	Die Fenster
+434	Das Hauptfenster
+436	Die Sternkarte
+439	Ihr Heimatplanet
+124	Ein unerforschter Planet
+442	Ein ausgewählter Planet

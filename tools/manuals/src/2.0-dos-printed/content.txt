@@ -315,15 +315,23 @@ It costs more to build the first one of a new ship type than each of the ones th
 
 There are four major classes of ships: Colony Ships, Satellites, Scouts, and Fighters.
 
-!raw <p><b>Colony Ships</b><br> Colony ships carry people and colonize new stars for you. Colony Ships are incredibly expensive both in Money and Metal. Colony Ships cost so much that you’ll want to build only a few of them. That, and the fact that miniaturization doesn’t do them much good, will mean that you probably won’t want to use any Mini at all on your Colony Ships. Colony Ships are also the first thing the enemy will shoot at in a battle, so you’ll want to be careful with them, too.</p>
+### Colony Ships
 
-!raw <p><b>Satellites</b><br> Satellites are ships that don’t have engines. That means that their Range is zero. Satellites are a cheap, effective means of defending your planets against enemy attack. Unfortunately, they can’t move; they can only defend the planet where they were built.</p>
+Colony ships carry people and colonize new stars for you. Colony Ships are incredibly expensive both in Money and Metal. Colony Ships cost so much that you’ll want to build only a few of them. That, and the fact that miniaturization doesn’t do them much good, will mean that you probably won’t want to use any Mini at all on your Colony Ships. Colony Ships are also the first thing the enemy will shoot at in a battle, so you’ll want to be careful with them, too.
+
+### Satellites
+
+Satellites are ships that don’t have engines. That means that their Range is zero. Satellites are a cheap, effective means of defending your planets against enemy attack. Unfortunately, they can’t move; they can only defend the planet where they were built.
 
 When a planet has Satellites, it will have a ring around it in the Star Map.
 
-!raw <p><b>Scouts</b><br> Scouts and Fighters are your basic ships. The distinction between scouts and fighters is a trade-off between Range and Weaponry. Scouts can have a Range two units higher than your Range Tech. Unfortunately, their maximum Weapon and Shield Tech is one lower than your current levels. This makes Scouts ideal for exploration, but not too good in combat. Spaceward Ho! will automatically put each scout that is built into its very own fleet, so it can independently go flying off to explore.</p>
+### Scouts
 
-!raw <p><b>Fighters</b><br> Fighters are the “blood and guts” of combat in Spaceward Ho! The only limits on Fighters are your current Tech rating. It is always a good idea to have a fleet of Fighters accompany a Colony ship... just in case. Fighters automatically join the fleets of the same ship type at the stars where they’re built. And most importantly, Fighters can get the coolest graphics.</p>
+Scouts and Fighters are your basic ships. The distinction between scouts and fighters is a trade-off between Range and Weaponry. Scouts can have a Range two units higher than your Range Tech. Unfortunately, their maximum Weapon and Shield Tech is one lower than your current levels. This makes Scouts ideal for exploration, but not too good in combat. Spaceward Ho! will automatically put each scout that is built into its very own fleet, so it can independently go flying off to explore.
+
+### Fighters
+
+Fighters are the “blood and guts” of combat in Spaceward Ho! The only limits on Fighters are your current Tech rating. It is always a good idea to have a fleet of Fighters accompany a Colony ship... just in case. Fighters automatically join the fleets of the same ship type at the stars where they’re built. And most importantly, Fighters can get the coolest graphics.
 
 === advancing-technology | Advancing Technology
 
@@ -403,55 +411,55 @@ If you send a fleet to a planet an enemy has colonized, and your fleet destroys 
 
 Different kinds of planets will each have a unique look. This section is just kind of a glossary of planet pictures.
 
-**A Colonized, Profitable Planet**
+### A Colonized, Profitable Planet
 
 !fig planet-colonized-profitable.png | A Colonized, Profitable Planet icon | center
 
 This is a planet where you have established a colony and held it long enough for the population to grow to the point where it can support itself. It can even supply money for your interstellar effort. Your home planet will be like this.
 
-**A Colonized, Potentially Profitable Planet**
+### A Colonized, Potentially Profitable Planet
 
 !fig planet-colonized-potentially-profitable.png | A Colonized, Potentially Profitable Planet icon | center
 
 A planet in this category is taking a loss at the moment (meaning you have to put money into it to keep it alive), but given enough time and effort, it could be profitable someday. In color, it will be bright blue. To make it profitable, you’ll have to terraform it until it’s close to 72° and give the population time to grow.
 
-**A Colonized, Inhospitable Planet**
+### A Colonized, Inhospitable Planet
 
 !fig planet-colonized-inhospitable.png | A Colonized, Inhospitable Planet icon | center
 
 A Planet with gravity greater than 2.5 G or less than 0.4 G will be virtually impossible to make profitable, no matter how much you terraform it or how long you wait. However, on rare occasions it can be a good idea to keep such a planet around for strategic reasons. The rest of the time, just mine all the Metal from it and abandon it—don’t bother to terraform it. What we do is take all the metal off, then build one satellite to keep an eye on the planet, then abandon the colony (by spending no money on it).
 
-**A Strip-Mined, Inhospitable Planet**
+### A Strip-Mined, Inhospitable Planet
 
 !fig planet-strip-mined-inhospitable.png | A Strip-Mined, Inhospitable Planet icon | center
 
 This kind of planet not only won’t ever turn a profit, it doesn’t even have any metal you can mine. Yuck! Unless it has some strategic importance or you’re afraid there’s an enemy base there, just leave this junk alone.
 
-**An Unexplored Planet**
+### An Unexplored Planet
 
 !fig planet-unexplored.png | An Unexplored Planet icon | center
 
 This is a planet that you’ve never been to.
 
-**A Soon-to-be-explored Planet**
+### A Soon-to-be-explored Planet
 
 !fig planet-soon-to-be-explored.png | A Soon-to-be-explored Planet icon | center
 
 If you send a fleet to an unexplored planet, the question mark will turn into an exclamation point, letting you know that you’ll know more soon. This makes it convenient to explore bunches of planets in one turn, since it’s easy to see which ones you’re sending ships to.
 
-**An Explored, Habitable Planet**
+### An Explored, Habitable Planet
 
 !fig planet-explored-habitable.png | An Explored, Habitable Planet icon | center
 
 This is a planet that you’ve explored recently, but have not colonized yet. Any planet with a dot next to it has at least one fleet there. It’s not a bad idea to leave fleets at planets you’ve explored just to keep an eye on them.
 
-**An Explored, Inhospitable Planet**
+### An Explored, Inhospitable Planet
 
 !fig planet-explored-inhospitable.png | An Explored, Inhospitable Planet icon | center
 
 This is a planet that you’ve explored, but which doesn’t have a good enough gravity to ever become profitable. You shouldn’t bother to terraform these planets. The only thing they are good for is mining.
 
-**An Enemy Planet**
+### An Enemy Planet
 
 !fig planet-enemy-triptych.png | Three Enemy Planet icons | center
 
@@ -461,19 +469,19 @@ Note that a planet will be displayed as an “enemy” until you send another fl
 
 Enemy planets look like a wide variety of bad guys. Each enemy player will have his own look, so you can tell who you’re fighting where.
 
-**An Almost-Explored Planet**
+### An Almost-Explored Planet
 
 !fig planet-almost-explored.png | An Almost-Explored Planet icon | center
 
 Occasionally, you’ll send a fleet to a star you’ve never been to and find an enemy fleet similar in strength to your own. If that battle actually ends up in a draw, you’ll get this funky icon reminding you that you haven’t explored the planet yet, but that you know bad guys are near.
 
-**Satellites At a Planet**
+### Satellites At a Planet
 
 !fig planet-satellites.png | Satellites At a Planet icon | center
 
 If you put satellites up at any planet, that planet will have a circle around it in the star map to let you know it’s defended.
 
-**Fleets At a Planet**
+### Fleets At a Planet
 
 !fig planet-fleets.png | Fleets At a Planet icon | center
 
@@ -525,7 +533,7 @@ The multiplayer game will look remarkably like a one player game. The main diffe
 
 When you’re done with a turn, Spaceward Ho! will let you know by putting a check mark to the left of your icon and name in the lower left hand corner of the Main Window. You can see who else is done or not done by seeing whether they have a check mark by their name. Yelling at people to hurry up is a perfectly acceptable behavior in a multi-player game of Spaceward Ho!.
 
-If you don’t have a network or don’t have more than one computer, you can still play a multiplayer game—use one machine and take turns. Try using the “End Turn and Switch Players...” command in the File Menu. The key shortcut for it is Control-/. (On the first turn, you may have to close the game, and then open it again, but type in the second player’s name into the password dialog.) *See also the supplemental card Starting a Multi-Player Game on One Machine.*
+If you don’t have a network or don’t have more than one computer, you can still play a multiplayer game—use one machine and take turns. Try using the “End Turn and Switch Players...” command in the File Menu. The key shortcut for it is Control-/. (On the first turn, you may have to close the game, and then open it again, but type in the second player’s name into the password dialog.) *Note from the remake: the loose insert has a card on this, <<read-me-insert|Starting a Multi-Player Game on One Machine>>.*
 
 Another thing you can do to play with many people is simply save the game file on a floppy disk. Then you can pass around the floppy, with everyone doing his turn when he has the floppy, then passing it to someone else. This is slow, but workable if you’re not networked.
 
@@ -711,5 +719,5 @@ Keep in mind that we’re understaffed, overworked, and appreciate brevity. If y
 
 If you ever have an urge to contact us in writing, our address is:
 
-!raw <p>New World Computing<br> P.O. 4302<br> Hollywood, CA 90078</p>
+!raw <p><b>New World Computing<br> P.O. 4302<br> Hollywood, CA 90078</b></p>
 

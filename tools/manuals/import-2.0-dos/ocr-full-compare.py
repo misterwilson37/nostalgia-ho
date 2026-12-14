@@ -216,7 +216,8 @@ def main():
             if inweb and hh < 1.1 * body: print('  %s: a heading on the web, not larger on the scan: "%s" (h %.0f vs body %.0f)' % (pg, txt[:70], hh, body))
     # ---- 4. pictures: neighbours
     print('\n==== pictures (scan neighbours from the figure boxes; web neighbours from the page)')
-    mt = json.load(open('/tmp/claude-0/s/689162925061/scratchpad/figs300/matches.json')) if os.path.exists('/tmp/claude-0/s/689162925061/scratchpad/figs300/matches.json') else {}
+    fm = os.environ.get('FIGS_MATCHES', '')  # optional: matches.json of the figure boxes (from the figure cutting)
+    mt = json.load(open(fm)) if fm and os.path.exists(fm) else {}
     return Wt, O, pairs, pages, mt
 
 if __name__ == '__main__':

@@ -16,8 +16,6 @@
 100	Gezegenler Nasıl Kolonileştirilir
 112	Düşman Gezegenler Nasıl Yok Edilir
 114	Farklı Gezegen Resimleri
-124	{b1}Keşfedilmemiş Bir Gezegen{/b1}
-132	{b1}Bir Düşman Gezegeni{/b1}
 154	Harcamaları Düzelt
 159	Sözlük
 160	Düşman
@@ -70,26 +68,26 @@
 338	Kendi Gemilerini Tasarlamak
 340	Geliştirme Maliyeti
 342	Gemi Tipleri
-350	Kısayollar
-362	Yeni Bir Oyuna Başlamak
-366	Teknik Destek
-367	{a1}İçindekiler{/a1} {a2}← Önceki{/a2}
-372	Bilgisayar Oyuncuları
-376	Ekonomi
-385	Azalan Getiri
-390	Seçenekler Menüsü
-392	Sıra Güncellemesini Zorla
-394	Otomatik Oyna
-401	Sıraları Ben Güncellerim
-405	Yoklama Süresini Ayarla
-407	Savaş Hızını Ayarla
-409	Olay mesajlarını göster
-412	Bildirilen savaşları gözden geçir
-418	Prefs Dosyası
-422	Teknoloji Harcamaları Penceresi
-427	Pencereler
-430	Ana Pencere
-432	Yıldız Haritası
-435	Ana Gezegenin
-437	Keşfedilmemiş Bir Gezegen
-439	Seçili Bir Gezegen
+354	Kısayollar
+366	Yeni Bir Oyuna Başlamak
+370	Teknik Destek
+371	{a1}İçindekiler{/a1} {a2}← Önceki{/a2}
+376	Bilgisayar Oyuncuları
+380	Ekonomi
+389	Azalan Getiri
+394	Seçenekler Menüsü
+396	Sıra Güncellemesini Zorla
+398	Otomatik Oyna
+405	Sıraları Ben Güncellerim
+409	Yoklama Süresini Ayarla
+411	Savaş Hızını Ayarla
+413	Olay mesajlarını göster
+416	Bildirilen savaşları gözden geçir
+422	Prefs Dosyası
+426	Teknoloji Harcamaları Penceresi
+431	Pencereler
+434	Ana Pencere
+436	Yıldız Haritası
+439	Ana Gezegenin
+124	Keşfedilmemiş Bir Gezegen
+442	Seçili Bir Gezegen

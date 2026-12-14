@@ -16,8 +16,6 @@
 100	Cómo colonizar planetas
 112	Cómo matar planetas enemigos
 114	Distintas imágenes de planetas
-124	{b1}Un planeta sin explorar{/b1}
-132	{b1}Un planeta enemigo{/b1}
 154	Corregir los gastos
 159	Glosario
 160	Enemigo
@@ -70,26 +68,26 @@
 338	Diseñar tus propias naves
 340	Coste de desarrollo
 342	Tipos de nave
-350	Atajos
-362	Empezar una partida nueva
-366	Asistencia técnica
-367	{a1}Contenido{/a1} {a2}← Anterior{/a2}
-372	Los jugadores del ordenador
-376	La economía
-385	Rendimientos decrecientes
-390	El menú Opciones
-392	Forzar la actualización del turno
-394	Juego automático
-401	Yo actualizo los turnos
-405	Frecuencia de consulta
-407	Ajustar la velocidad de las batallas
-409	Mostrar los mensajes de sucesos
-412	Revisar las batallas anunciadas
-418	El archivo de preferencias
-422	La Ventana de gasto en tecnología
-427	Las ventanas
-430	La Ventana principal
-432	El Mapa estelar
-435	Tu planeta de origen
-437	Un planeta sin explorar
-439	Un planeta seleccionado
+354	Atajos
+366	Empezar una partida nueva
+370	Asistencia técnica
+371	{a1}Contenido{/a1} {a2}← Anterior{/a2}
+376	Los jugadores del ordenador
+380	La economía
+389	Rendimientos decrecientes
+394	El menú Opciones
+396	Forzar la actualización del turno
+398	Juego automático
+405	Yo actualizo los turnos
+409	Frecuencia de consulta
+411	Ajustar la velocidad de las batallas
+413	Mostrar los mensajes de sucesos
+416	Revisar las batallas anunciadas
+422	El archivo de preferencias
+426	La Ventana de gasto en tecnología
+431	Las ventanas
+434	La Ventana principal
+436	El Mapa estelar
+439	Tu planeta de origen
+124	Un planeta sin explorar
+442	Un planeta seleccionado

@@ -16,8 +16,6 @@
 100	Coloniser des planètes
 112	Détruire les planètes ennemies
 114	Les différentes images de planètes
-124	{b1}Une planète inexplorée{/b1}
-132	{b1}Une planète ennemie{/b1}
 154	Corriger les dépenses
 159	Glossaire
 160	Ennemi
@@ -70,26 +68,26 @@
 338	Concevoir vos propres vaisseaux
 340	Coût de développement
 342	Types de vaisseaux
-350	Raccourcis
-362	Commencer une nouvelle partie
-366	Assistance technique
-367	{a1}Sommaire{/a1} {a2}← Précédent{/a2}
-372	Les joueurs ordinateur
-376	L’économie
-385	Les rendements décroissants
-390	Le menu Options
-392	Forcer la mise à jour du tour
-394	Auto Play
-401	Je mets à jour les tours
-405	Régler la fréquence de consultation
-407	Régler la vitesse des batailles
-409	Afficher les messages d’événements
-412	Revoir les batailles annoncées
-418	Le fichier de préférences
-422	La fenêtre des dépenses en technologie
-427	Les fenêtres
-430	La fenêtre principale
-432	La carte des étoiles
-435	Votre planète d’origine
-437	Une planète inexplorée
-439	Une planète sélectionnée
+354	Raccourcis
+366	Commencer une nouvelle partie
+370	Assistance technique
+371	{a1}Sommaire{/a1} {a2}← Précédent{/a2}
+376	Les joueurs ordinateur
+380	L’économie
+389	Les rendements décroissants
+394	Le menu Options
+396	Forcer la mise à jour du tour
+398	Auto Play
+405	Je mets à jour les tours
+409	Régler la fréquence de consultation
+411	Régler la vitesse des batailles
+413	Afficher les messages d’événements
+416	Revoir les batailles annoncées
+422	Le fichier de préférences
+426	La fenêtre des dépenses en technologie
+431	Les fenêtres
+434	La fenêtre principale
+436	La carte des étoiles
+439	Votre planète d’origine
+124	Une planète inexplorée
+442	Une planète sélectionnée

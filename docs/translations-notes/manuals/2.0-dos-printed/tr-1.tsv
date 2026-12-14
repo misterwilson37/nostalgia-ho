@@ -45,15 +45,8 @@
 104	Bir gezegenin kâr etmesi zaman alır, harika bir gezegenin bile. On yıllar boyunca para yatırır, terraform yapar ve nüfusun başlangıçtaki küçük topluluktan Galaktik İmparatorluğuna katkıda bulunan gelişen, kârlı bir koloniye dönüşmesini izlersin. Bir gezegen başlangıçta ne kadar kötüyse kâr etmesi o kadar uzun sürer.
 106	Bir gezegeni ayakta tutmak temelde 7.500 dolara mal olur. Ana gezegenin turda yalnızca yaklaşık 30.000 dolar kazandığından paran aynı anda ancak dört gezegene yeter. En fazla. Muhtemelen başlangıçta yalnızca bir tanesini, en azından başa baş noktasını geçene kadar kolonileştirmek isteyeceksin. Aksi hâlde tüm paranı yalnızca halkını hayatta tutmaya harcarsın; gezegenleri geliştirmeye, gemi yapmaya ve yeni teknolojiler araştırmaya ya çok az paran kalır ya da hiç kalmaz.
 117	Bu, üzerinde koloni kurduğun ve nüfusunun kendini idare edecek kadar büyümesi için yeterince uzun süre elde tuttuğun bir gezegendir. Yıldızlararası çabana para bile katabilir. Ana gezegenin bu türdendir.
-118	{b1}Kolonileştirilmiş, potansiyel olarak kârlı bir gezegen{/b1}
-120	{b1}Kolonileştirilmiş, yaşanmaz bir gezegen{/b1}
-128	{b1}Keşfedilmiş, yaşanabilir bir gezegen{/b1}
 129	Bu, yakın zamanda keşfettiğin ama henüz kolonileştirmediğin bir gezegendir. Yanında nokta olan her gezegende en az bir filo vardır. Keşfedilmiş gezegenlerde, sırf göz kulak olmak için filolar bırakmak fena bir fikir değildir.
-130	{b1}Keşfedilmiş, yaşanmaz bir gezegen{/b1}
 131	Bu, keşfettiğin ama yerçekimi hiçbir zaman kâr edecek kadar iyi olmayacak bir gezegendir. Bu gezegenleri terraform etmeye değmez. Yalnızca maden çıkarmaya yararlar.
-136	{b1}Neredeyse keşfedilmiş bir gezegen{/b1}
-138	{b1}Bir gezegendeki uydular{/b1}
-140	{b1}Bir gezegendeki filolar{/b1}
 142	@alt:Kolonileştirilmiş, kârlı bir gezegenin simgesi
 143	@alt:Kolonileştirilmiş, potansiyel olarak kârlı bir gezegenin simgesi
 144	@alt:Kolonileştirilmiş, yaşanmaz bir gezegenin simgesi
@@ -115,7 +108,7 @@
 265	{i1}Kurulumda veya uyumlulukta sorun yaşarsan Pasifik Standart Saati ile 9:00–12:00 ve 14:00–17:00 arasında New World müşteri hizmetlerini (818) 999-0607'den ara.{/i1}
 270	@alt:Rapor penceresinin ekran görüntüsü
 274	Çok oyunculu bir oyun, tek oyunculu bir oyuna çok benzer. Elbette asıl fark, karşılaştığın uzaylıların bir kısmının insanlar tarafından yönetilmesidir; bunlar bilgisayar oyunculardan çok daha sinsi ve kurnaz olabilir. Diğer fark, bir sonraki tura geçmeden önce diğer insanların turlarını bitirmesini beklemen gerektiğidir.
-276	Ağın yoksa ya da tek bir bilgisayarın varsa yine de çok oyunculu oynayabilirsin: bir makineyi sırayla kullanarak oynayabilirsin. Dosya menüsündeki “Sırayı Bitir ve Oyuncu Değiştir…” komutunu dene. Klavye kısayolu Ctrl-/ tuşlarıdır. (İlk turda oyunu kapatıp yeniden açman gerekebilir, ama sonra parola kutusuna ikinci oyuncunun adını yaz.) {i1}Ayrıca “Bir bilgisayarda çok oyunculu oyun başlatmak” ek kartına bak.{/i1}
+276	Ağın yoksa ya da tek bir bilgisayarın varsa yine de çok oyunculu oynayabilirsin: bir makineyi sırayla kullanarak oynayabilirsin. Dosya menüsündeki “Sırayı Bitir ve Oyuncu Değiştir…” komutunu dene. Klavye kısayolu Ctrl-/ tuşlarıdır. (İlk turda oyunu kapatıp yeniden açman gerekebilir, ama sonra parola kutusuna ikinci oyuncunun adını yaz.) {i1}Yeniden yapımın notu: gevşek kâğıtta bu konuda bir kart var, {a2}Bir bilgisayarda çok oyunculu oyun başlatmak{/a2}.{/i1}
 282	Gemi yapmak istiyorsan bir gezegende gemi yapımına para harcamak yetmez. Spaceward Ho!'ya ne tür gemiler yapmak istediğini de söylemen gerekir. Gemi yapımı hakkında daha fazlası sonra.
 283	Bir gezegenin “geliri”, o gezegenin toplam bütçene kattığı ek paradır. Yeni kolonileştirilmiş bir gezegende gelir negatiftir, yani gezegeni sırf hayatta tutmak için para yatırman gerekir. Bir gezegen ana gezegenine (72° ve 1,00 G) ne kadar benzerse kâr potansiyeli o kadar büyüktür. Ama potansiyeli olan bir gezegen bile büyük bir nüfusa ulaşana kadar kâr etmez. Ana gezegenine çok az benzeyen gezegenler asla kâr etmez.
 285	Oyunu kurmadan önce READ ME (gevşek kâğıt)
@@ -146,32 +139,27 @@
 334	Oyun ilerledikçe madenin kıt olduğunu ve eskimiş gemilerinin neredeyse işe yaramaz olduğunu göreceksin. Eski gemilerinden bazılarından kurtulmak isteyebilirsin. Kolonilerinden birinde bulunan gemilerin madeninin %75'ini geri alırsın; bunu ya filoları hurdaya çıkararak (“Gemiler” menüsünden “Filoyu Parçala” komutunu seç) ya da bir gemi tipinin tamamını hurdaya çıkararak (“Gemi Tiplerini Listele…” kutusunda belirli bir tür için “Bu tipi hurdaya çıkar”a tıkla) yaparsın.
 336	Bir filonun yalnızca bir kısmını hurdaya çıkarmak istiyorsan filoyu “Filoları Düzenle…” kutusuyla tutmak istediğin gemilere ve hurdaya çıkarmak istediğin gemilere böl.
 339	Bu, büyük olasılıkla oyunun en havalı kısmıdır. Teknolojin ilerledikçe bu yeni teknolojilerle gitgide daha gelişmiş gemiler yapmak isteyeceksin. Bu kolaydır. “Gemiler” menüsünden “Yeni Gemi Tipi Oluştur…” komutunu seç. “Gemi Tasarımı” kutusu görünür. Yeni geminin özelliklerini belirlemek için kaydırıcıları oynatman yeterlidir. Kaydırıcının sağ ucu her zaman geçerli teknoloji düzeyine karşılık gelir.
-344	{b1}Koloni Gemileri{/b1}{br2/} Koloni Gemileri insanları taşır ve senin için yeni yıldızları kolonileştirir. Koloni Gemileri hem para hem maden olarak inanılmaz pahalıdır. O kadar pahalıdır ki az sayıda yaparsın. Bu ve küçültmenin onlara pek yaramaması, Koloni Gemilerinde muhtemelen hiç Mini kullanmak istemeyeceğin anlamına gelir. Ayrıca savaşta düşmanın ilk ateş ettiği şey Koloni Gemileridir; bu yüzden onlara karşı bu açıdan da dikkatli ol.
-345	{b1}Uydular{/b1}{br2/} Uydular motorsuz gemilerdir. Yani menzilleri sıfırdır. Uydular, gezegenlerini düşman saldırılarına karşı savunmanın ucuz ve etkili bir yoludur. Ne yazık ki hareket edemezler; yalnızca yapıldıkları gezegeni savunurlar.
-346	Bir gezegende uydu varsa yıldız haritasında etrafında bir halka görünür.
-347	{b1}İzciler{/b1}{br2/} İzciler ve Savaşçılar temel gemilerindir. İzcilerle Savaşçılar arasındaki fark, menzil ile silahlanma arasındaki bir takastır. İzcilerin menzili, menzil teknolojinin iki birim üzerinde olabilir. Karşılığında en yüksek silah ve kalkan teknolojileri geçerli düzeyinin bir kademe altındadır. Bu onları keşif için ideal kılar, ama savaşta pek iyi değildir. Spaceward Ho!, yaptığın her İzciyi kendi başına keşfe çıkabilsin diye otomatik olarak kendi filosuna koyar.
-348	{b1}Savaşçılar{/b1}{br2/} Savaşçılar, Spaceward Ho!'daki savaşın “bel kemiği”dir. Tek sınırları geçerli teknoloji düzeyindir. Bir Koloni Gemisine bir Savaşçı filosunun eşlik etmesi her zaman iyi bir fikirdir… ne olur ne olmaz. Savaşçılar, yapıldıkları yıldızlarda aynı gemi tipindeki filolara otomatik olarak katılır. Ve en önemlisi: Savaşçılar en havalı grafiklere sahip olabilir.
-349	@alt:Savaşçı Ipecac'ın göründüğü “Gemi Tasarımı” kutusu
-353	Tüm galaksiyi daha iyi görmek ya da belirli bir bölgeyi daha ayrıntılı incelemek için yıldız haritasının ölçeğini değiştirebilirsin. Bunun için “Galaksi” menüsünden “Yakınlaştır” veya “Uzaklaştır” komutunu seç. Klavye kısayolları Ctrl-eksi ve Ctrl-artıdır. Tamamen uzaklaştırırsan çok ayrıntı kaybolur.
-358	Kaybolmuş bir filoyu hızla bulup göstermek için “Tüm Filoları Listele…” kutusunda filoyu seç ve “Filoya Git”i seç.
-359	İlginç bir yıldız bulmak için “Keşfedilmiş Tüm Yıldızları Listele…” seçip “Yıldıza Git”e tıklayabilirsin (keşfedilmiş bir yıldız için). Ya da yıldızın adını klavyeden yaz.
-363	Başladığında Spaceward Ho! yeni bir oyun başlatabileceğin ya da kayıtlı bir oyuna devam edebileceğin bir kutu gösterir. “Yeni Oyun”u seç. Sonra galaksine bir ad vermen gerekir. Ardından bir “Galaksi Yarat” kutusu görünür. “Yarat”a tıklaman yeterlidir. Spaceward Ho! sonra adını sorar. Onu yazar yazmaz oynamaya hazırsın.
-368	Teknik desteğin, bir yazılım şirketinin (yazılımın dışında) sunduğu en önemli şey olduğuna inanıyoruz. Spaceward Ho! ile yaşanabilecek hemen her sorunu, hatta daha birçok sorunu çözebildiğimizle gurur duyuyoruz. Bizi doğrudan (818) 999-0607'den PST ile 9:00–12:00 ve 14:00–17:00 arasında arayıp teknik destek istersen elimizden geldiğince yardımcı olmaktan memnuniyet duyarız. Çok ve uzun çalıştığımız için bize olmadık saatlerde de ulaşabilirsin, ama garanti edemeyiz. Oyunlar için ücretsiz teknik destek sunan dünyadaki birkaç şirketten biriyiz.
-371	New World Computing{br1/} P.O. 4302{br2/} Hollywood, CA 90078
-373	Spaceward Ho!'da çok sayıda insana, çok sayıda bilgisayara ya da ikisinin karışımına karşı oynayabilirsin. Herkes tahmin etmeye devam etsin diye her oyuna birkaç bilgisayar oyuncu koymanı öneririz. Kimin bilgisayar, kimin insan olduğunu tam olarak anlamak bilerek zor tutulmuştur. Her bilgisayar oyuncu, tıpkı her insan gibi kendi stratejisini izler. Kimi ana gezegeninde oturup uydu yapmayı ve yeni teknolojiler araştırmayı sever. Kimi saldırgandır ve hızla genişlemeye çalışır. Kimi yüksek silah ve kalkan teknolojisine yatırım yapıp sonra galaksinin geri kalanına saldırır. Hepsi fethedilmemek için ellerinden geleni yapar.
-375	Oyun ilerledikçe bilgisayar oyuncuların oynayışın hakkında bir şeyler öğrendiğini fark edeceksin. Gemilerine senin kendi gemilerine verdiğin gibi adlar vermeye başlarlar, hatta çok oyunculu bir oyun için uğrayan arkadaşlarının adlarını bile alırlar. Bunun hakkında daha fazlası tercihler dosyası bölümünde.
-377	Galaksinin tüm ekonomisi yalnızca iki sayıyla temsil edilir: para ve maden.
-402	Çok oyunculu bir oyunda bazı bilgisayarlar diğerlerinden hızlıysa muhtemelen en hızlısının tur güncellemesini yapmasını istersin. Bunu yapmaması gereken bilgisayarlar bu seçeneğin işaretini kaldırır.
-403	Lantastic veya benzeri bir şeyle çalışıyorsan oyun dosyası kendi makinesinde olan kişinin tur güncellemesini yapacağı şekilde ayarla. Yani diğer herkes bu seçeneğin işaretini kaldırır.
-406	Yoklama süresi, bilgisayarın turunu kimin bitirdiğini ve kimin bitirmediğini görmek için oyun dosyasını ne sıklıkla denetleyeceğini belirler. Yoklama ne kadar hızlıysa bilgisayar herkesin ne zaman bitirdiğini o kadar çabuk anlar. Ne yazık ki yavaş bir ağda (örneğin Ethernet yerine AppleTalk) çok kişiyle (özellikle 10'dan fazla) oynuyorsan aşırı ağ trafiğini önlemek için yoklama süresini oldukça uzun tutmalısın.
-416	Ses
-417	Bu seçeneği kapatırsan oyun boyunca tüm ses efektleri kapanır.
-419	Spaceward Ho!'yu ilk başlattığında {b1}THE_Ho!.PRF{/b1} adlı bir tercihler dosyası oluşturulur. İçinde her şeyi saklarız: pencereleri nereye koymayı sevdiğin, sesin açık mı kapalı mı olması gerektiği, tercih ettiğin savaş hızı ve benzerleri.
-421	Baştan başlamak için (örneğin bir keresinde bir gemiye yeni eski sevgilinin adını verdiysen ve o adı görmek acı anıları canlandırıyorsa) tercihler dosyasını silmen yeterlidir. Tüm bu bilgiler silinir.
-426	@alt:Teknoloji Harcamaları Penceresinin ekran görüntüsü
-428	Spaceward Ho!'nun üç penceresi vardır. Oyunu monitörlerine ve oyun tarzına uydurmak için pencereleri istediğin gibi taşıyabilir ve yeniden boyutlandırabilirsin.
-429	Spaceward Ho!, çıkarken pencere yapılandırmanı otomatik olarak kaydeder ve bir sonraki oynayışında geri yükler; böylece sürekli onunla uğraşman gerekmez.
-441	@alt:Zaniah gezegeninin bilgileri, bütçe çubukları ve yıldız haritasıyla Spaceward Ho! ana penceresi
-442	@alt:Yıldız haritasında ana gezegeninin simgesi
-443	@alt:Yıldız haritasında keşfedilmemiş bir gezegenin simgesi
-445	İşte oynamak için bilmen gerekenlerin tek paragraflık özeti.
+348	Bir gezegende uydu varsa yıldız haritasında etrafında bir halka görünür.
+353	@alt:Savaşçı Ipecac'ın göründüğü “Gemi Tasarımı” kutusu
+357	Tüm galaksiyi daha iyi görmek ya da belirli bir bölgeyi daha ayrıntılı incelemek için yıldız haritasının ölçeğini değiştirebilirsin. Bunun için “Galaksi” menüsünden “Yakınlaştır” veya “Uzaklaştır” komutunu seç. Klavye kısayolları Ctrl-eksi ve Ctrl-artıdır. Tamamen uzaklaştırırsan çok ayrıntı kaybolur.
+362	Kaybolmuş bir filoyu hızla bulup göstermek için “Tüm Filoları Listele…” kutusunda filoyu seç ve “Filoya Git”i seç.
+363	İlginç bir yıldız bulmak için “Keşfedilmiş Tüm Yıldızları Listele…” seçip “Yıldıza Git”e tıklayabilirsin (keşfedilmiş bir yıldız için). Ya da yıldızın adını klavyeden yaz.
+367	Başladığında Spaceward Ho! yeni bir oyun başlatabileceğin ya da kayıtlı bir oyuna devam edebileceğin bir kutu gösterir. “Yeni Oyun”u seç. Sonra galaksine bir ad vermen gerekir. Ardından bir “Galaksi Yarat” kutusu görünür. “Yarat”a tıklaman yeterlidir. Spaceward Ho! sonra adını sorar. Onu yazar yazmaz oynamaya hazırsın.
+372	Teknik desteğin, bir yazılım şirketinin (yazılımın dışında) sunduğu en önemli şey olduğuna inanıyoruz. Spaceward Ho! ile yaşanabilecek hemen her sorunu, hatta daha birçok sorunu çözebildiğimizle gurur duyuyoruz. Bizi doğrudan (818) 999-0607'den PST ile 9:00–12:00 ve 14:00–17:00 arasında arayıp teknik destek istersen elimizden geldiğince yardımcı olmaktan memnuniyet duyarız. Çok ve uzun çalıştığımız için bize olmadık saatlerde de ulaşabilirsin, ama garanti edemeyiz. Oyunlar için ücretsiz teknik destek sunan dünyadaki birkaç şirketten biriyiz.
+377	Spaceward Ho!'da çok sayıda insana, çok sayıda bilgisayara ya da ikisinin karışımına karşı oynayabilirsin. Herkes tahmin etmeye devam etsin diye her oyuna birkaç bilgisayar oyuncu koymanı öneririz. Kimin bilgisayar, kimin insan olduğunu tam olarak anlamak bilerek zor tutulmuştur. Her bilgisayar oyuncu, tıpkı her insan gibi kendi stratejisini izler. Kimi ana gezegeninde oturup uydu yapmayı ve yeni teknolojiler araştırmayı sever. Kimi saldırgandır ve hızla genişlemeye çalışır. Kimi yüksek silah ve kalkan teknolojisine yatırım yapıp sonra galaksinin geri kalanına saldırır. Hepsi fethedilmemek için ellerinden geleni yapar.
+379	Oyun ilerledikçe bilgisayar oyuncuların oynayışın hakkında bir şeyler öğrendiğini fark edeceksin. Gemilerine senin kendi gemilerine verdiğin gibi adlar vermeye başlarlar, hatta çok oyunculu bir oyun için uğrayan arkadaşlarının adlarını bile alırlar. Bunun hakkında daha fazlası tercihler dosyası bölümünde.
+381	Galaksinin tüm ekonomisi yalnızca iki sayıyla temsil edilir: para ve maden.
+406	Çok oyunculu bir oyunda bazı bilgisayarlar diğerlerinden hızlıysa muhtemelen en hızlısının tur güncellemesini yapmasını istersin. Bunu yapmaması gereken bilgisayarlar bu seçeneğin işaretini kaldırır.
+407	Lantastic veya benzeri bir şeyle çalışıyorsan oyun dosyası kendi makinesinde olan kişinin tur güncellemesini yapacağı şekilde ayarla. Yani diğer herkes bu seçeneğin işaretini kaldırır.
+410	Yoklama süresi, bilgisayarın turunu kimin bitirdiğini ve kimin bitirmediğini görmek için oyun dosyasını ne sıklıkla denetleyeceğini belirler. Yoklama ne kadar hızlıysa bilgisayar herkesin ne zaman bitirdiğini o kadar çabuk anlar. Ne yazık ki yavaş bir ağda (örneğin Ethernet yerine AppleTalk) çok kişiyle (özellikle 10'dan fazla) oynuyorsan aşırı ağ trafiğini önlemek için yoklama süresini oldukça uzun tutmalısın.
+420	Ses
+421	Bu seçeneği kapatırsan oyun boyunca tüm ses efektleri kapanır.
+423	Spaceward Ho!'yu ilk başlattığında {b1}THE_Ho!.PRF{/b1} adlı bir tercihler dosyası oluşturulur. İçinde her şeyi saklarız: pencereleri nereye koymayı sevdiğin, sesin açık mı kapalı mı olması gerektiği, tercih ettiğin savaş hızı ve benzerleri.
+425	Baştan başlamak için (örneğin bir keresinde bir gemiye yeni eski sevgilinin adını verdiysen ve o adı görmek acı anıları canlandırıyorsa) tercihler dosyasını silmen yeterlidir. Tüm bu bilgiler silinir.
+430	@alt:Teknoloji Harcamaları Penceresinin ekran görüntüsü
+432	Spaceward Ho!'nun üç penceresi vardır. Oyunu monitörlerine ve oyun tarzına uydurmak için pencereleri istediğin gibi taşıyabilir ve yeniden boyutlandırabilirsin.
+433	Spaceward Ho!, çıkarken pencere yapılandırmanı otomatik olarak kaydeder ve bir sonraki oynayışında geri yükler; böylece sürekli onunla uğraşman gerekmez.
+444	@alt:Zaniah gezegeninin bilgileri, bütçe çubukları ve yıldız haritasıyla Spaceward Ho! ana penceresi
+445	@alt:Yıldız haritasında ana gezegeninin simgesi
+446	@alt:Yıldız haritasında keşfedilmemiş bir gezegenin simgesi
+448	İşte oynamak için bilmen gerekenlerin tek paragraflık özeti.
