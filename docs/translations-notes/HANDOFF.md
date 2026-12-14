@@ -10,7 +10,7 @@ Jake: "not every manual is in every language... do the first pass and package it
 Windows 2.0 help (166) in French, German, Spanish and Turkish: `docs/translations-notes/manuals/<folder>/`, built into `assets/manuals/<folder>-<code>/`
 (all link checks clean). About 160 + 115 + 222 runs per language were hand-translated; the rest are exact or near-identical reuse of
 the earlier manuals' lines (`-0c/-0d/-0e/-0f` tables; `-1` is the hand-written one). Wired into `js/help.js` (`10`, `12`, `mac20`). **Not read by anyone
-but Claude.** For Gemini: `python3 tools/manuals/translate/helper-reviewpage-mac-win.py <out-dir>` (one page per language, rows marked new / reused). Then fix
+but Claude.** For Gemini: `python3 tools/manuals/translate/helper-reviewpage-mac-win.py <out-dir>` (one Markdown file per language, 1.1.0; rows marked new / reused). Then fix
 in the tables, rebuild with `manualtr.py build`, re-run `build-manuals.py --check` and `manual-links.js`. The Mac 2.0 English is machine-read (OCR)
 text from Jake's scan (private repo `originals/mac-2.0-manual/`), so oddities in it are in all four translations. Decision 3 below is half done: the manuals are; the games'
 languages (2.0 has no Turkish, the AI homages) are not.

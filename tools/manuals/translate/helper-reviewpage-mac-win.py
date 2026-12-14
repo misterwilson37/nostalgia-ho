@@ -1,4 +1,4 @@
-# Version 1.0.0. Run from the repo root: python3 tools/manuals/translate/helper-reviewpage-mac-win.py <out-dir> [codes...]
+# Version 1.1.0 (1.1.0: also writes a plain Markdown file per language, review-mac-win-<code>-<language>.md, lighter for an AI reader than the HTML). Run from the repo root: python3 tools/manuals/translate/helper-reviewpage-mac-win.py <out-dir> [codes...]
 # Writes review-mac-win-<code>-<language>.html: the translations written on 14 Dec 2026 for the three manuals that had none
 # (the Mac 1.0 manual, the Mac 2.0 manual, the Windows 2.0 help), each line beside its English, for a second reader (Gemini or a
 # native speaker). Rows copied word for word from an earlier, already-reviewed manual (tables -0c/-0d/-0e/-0f) are marked "reused";
@@ -46,6 +46,26 @@ def page(code, OUT):
             out.append(f'<tr><td class="id">{E(rid)}</td><td class="en">{E(en)}</td><td lang="{code}">{E(t)}</td><td class="id">{st}</td></tr>'); total[st == 'new'] += 1
         out.append('</table>')
     out.append('</body></html>')
+    md = [f'# Review request: the {name} ({native}) translation of three Spaceward Ho! manuals', '']
+    b = re.search(r'<div class="box">(.*?)</div>', out[0], re.S).group(1)
+    for para in re.findall(r'<p>(.*?)</p>', b, re.S):
+        md += [re.sub(r'<b>(.*?)</b>', r'**\1**', re.sub(r'<i>(.*?)</i>', r'*\1*', html.unescape(para))), '']
+    md += ['Each row below is: `ID` | English | ' + name + ' | status. Answer by row ID.', '']
+    for m, title in MAN:
+        md += [f'## {title}', '', f'| ID | English | {name} | Status |', '|---|---|---|---|']
+        segs = json.load(open(W + m + '/segments.json', encoding='utf8')); tr = {}; src = {}
+        for f in sorted(glob.glob(W + m + f'/{code}-*.tsv')):
+            n = os.path.basename(f)[len(code) + 1:-4]
+            for l in open(f, encoding='utf8'):
+                if l.strip(): i, t = l.rstrip('\n').split('\t', 1); tr[int(i)] = t; src[int(i)] = n
+        for x in segs:
+            en = x['en']; pic = en.startswith('@alt:'); en = en[5:] if pic else en
+            ce, ct = clean(en), clean(tr[x['id']])
+            if not re.search(r'[A-Za-zÀ-ÿ]', ce): continue
+            q = lambda t: t.replace('|', '\\|')
+            md.append(f'| {m} #{x["id"]}{" (picture)" if pic else ""} | {q(ce)} | {q(ct)} | {"new" if src[x["id"]] == "1" else "reused"} |')
+        md.append('')
+    open(f'{OUT}/review-mac-win-{code}-{name.lower()}.md', 'w', encoding='utf8').write('\n'.join(md))
     p = f'{OUT}/review-mac-win-{code}-{name.lower()}.html'
     open(p, 'w', encoding='utf8').write('\n'.join(out)); print(p, total[1], 'new +', total[0], 'reused rows')
 OUT = sys.argv[1]; os.makedirs(OUT, exist_ok=True)
