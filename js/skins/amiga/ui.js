@@ -1971,14 +1971,13 @@ function spieleintrag(done, name0) {
 // The alert (Jake's captures 27 and 45: Intuition's AutoRequest-style window on the screen): the title bar
 // "Spaceward Ho!" with the depth gadget, the dithered frame, the standing cowboy (picture d3520) on white,
 // the text on a grey panel, and the buttons at the bottom; the default one has the dark-red dotted frame.
-function amigaAlert(kind, text, yes) {
+function amigaAlert(kind, text, yes, own) {
   if (kind !== 'underfunded' || !game()) return false;
   const a = api();
   // Optionen > Warnungen ausgeben, off: the program doesn't warn, the turn just goes on
   if (!warningsOn()) { yes(); return true; }
-  const win = alertWindow(w('colonyWarn'), [[w('ok'), () => { a.closeModal(); yes(); }], [w('cancel'), () => a.closeModal(), true]]);
+  const win = alertWindow(own ? String(text) : w('colonyWarn'), [[w('ok'), () => { a.closeModal(); yes(); }], [w('cancel'), () => a.closeModal(), true]]);
   const bs = win.querySelectorAll('.am-abtn2 button'); a.markYesNo(win, bs[0], bs[1]); // (the typed yes or no of modern conveniences: js/skins/classic/ui.js markYesNo)
-  void text;
   return true;
 }
 function alertWindow(text, buttons, o) {

@@ -2832,6 +2832,9 @@ function doEndTurn(confirmed) {
     const rs = HO.rules(G), starved = rs.underfunded ? rs.underfunded(G, me()) : HO.colonies(G, ME).filter(s => s.id !== me().homeStar && !(me().budget.col[s.id] > 0));
     // 1.2's ALRT 5060 (GiveSpendingWarning @102498): one question for all of them, its own words and buttons
     const aw = starved.length ? alertWords('spend') : null;
+    // (with Full Hoedown's "Every version's jokes": a colony named Kansas, Hope or Ship asks its joke instead, with the same buttons: HO.hoedownLetEmDie)
+    const lj = starved.length ? HO.hoedownLetEmDie(G, starved) : null;
+    if (lj) { confirmBox(HO.say(G, lj), () => doEndTurn(true), 'underfunded', aw ? [aw[1], aw[2]] : null, true); return; }
     if (aw) { confirmBox(aw[0], () => doEndTurn(true), 'underfunded', [aw[1], aw[2]]); return; }
     if (starved.length && rs.underfunded) { confirmBox(`${starved.map(s => s.name).join(', ')} ${starved.length === 1 ? 'isn’t' : 'aren’t'} getting enough money to cover ${starved.length === 1 ? 'its' : 'their'} losses. Ending the turn will cost colonists, and a colony left with none is abandoned. Go ahead?`, () => doEndTurn(true), 'underfunded'); return; }
     if (starved.length) { confirmBox(`You aren’t spending any money on ${starved.map(s => s.name).join(', ')}. Ending the turn will abandon ${starved.length === 1 ? 'it' : 'them'}. Go ahead?`, () => doEndTurn(true), 'underfunded'); return; }
@@ -3025,9 +3028,10 @@ function alertWords(key) {
   const A = G && HO.rules(G).alertWords, w = A && A[key];
   return w ? w[(G.opts && G.opts.lang) || HO.ownLanguage(HO.ownRules(G))] || null : null;
 }
-function confirmBox(text, yes, kind, labels) {
-  // a skin's own alert for a kind of question ('underfunded': the colonies left short at End Turn): T.alert(kind, text, yes)
-  if (kind && T.alert && T.alert(kind, text, yes)) return;
+function confirmBox(text, yes, kind, labels, own) {
+  // a skin's own alert for a kind of question ('underfunded': the colonies left short at End Turn): T.alert(kind, text, yes, own)
+  // (own: the text is the question's own words this time, not the remake's stand-in for the program's: Full Hoedown's Let 'em Die jokes)
+  if (kind && T.alert && T.alert(kind, text, yes, own)) return;
   if (!kind && T.confirm && T.confirm(text, yes, labels)) return; // (a skin's own question box for the plain "Are you sure?")
   const no = el('button', { class: 'quiet', onclick: closeModal }, labels ? labels[1] : 'Cancel'), ok = el('button', { onclick: () => { closeModal(); yes(); } }, labels ? labels[0] : 'OK');
   const w = modal('Are you sure?', el('div', null, text.nodeType ? text : el('p', null, text), el('div', { class: 'btns right' }, no, ok)), { cls: 'small alert' });

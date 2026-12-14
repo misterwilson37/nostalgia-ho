@@ -336,13 +336,14 @@ window.HOTHEME = {
     // (DOS: a question puts Cancel first and the action after it, as in its captured questions (revert, abandon); its Yes/No box keeps Yes, No)
     return !!alertDos([typeof text === 'string' ? text : (text.textContent || '')], yn || winOn() ? [go, no] : [no, go], { yesNo: yn });
   },
-  alert(kind, text, yes) {
+  alert(kind, text, yes, own) {
     if (!frameOn()) return false;
+    const W5060 = own ? [String(text)] : [tx('Warning! You are not spending enough money to support some of your colonies.  Do you really want to abandon them?')]; // (own: Full Hoedown's Let 'em Die joke in its place)
     // (End Turn with colonies left short: the program's box 5060, its words and its buttons Cancel and Let 'em Die, captured (Jake's image0056, 0087; DOSBox 6 Dec 2026,
     // v20dos-orig-alert-abandon.png: the D underlined, the label "Let 'em ~Die" in the program; the English only, as no other build's label is known)
-    if (kind === 'underfunded' && !winOn()) return !!alertDos([tx('Warning! You are not spending enough money to support some of your colonies.  Do you really want to abandon them?')], [{ label: tx('Cancel') }, { label: tx('Let ’em Die'), hot: tx('Let ’em Die') === 'Let ’em Die' ? 8 : -1, fn: yes }]);
+    if (kind === 'underfunded' && !winOn()) return !!alertDos(W5060, [{ label: tx('Cancel') }, { label: tx('Let ’em Die'), hot: tx('Let ’em Die') === 'Let ’em Die' ? 8 : -1, fn: yes }]);
     // (the Windows program's the same box, its words and Cancel, Let 'em Die with a straight quote: Jake's win20-jake-vga16-shot0025.png, 0029)
-    if (kind === 'underfunded') return !!alertDos([tx('Warning! You are not spending enough money to support some of your colonies.  Do you really want to abandon them?')], [{ label: tx('Cancel') }, { label: tx('Let ’em Die').replace(/’/g, "'"), def: true, fn: yes }]);
+    if (kind === 'underfunded') return !!alertDos(W5060, [{ label: tx('Cancel') }, { label: tx('Let ’em Die').replace(/’/g, "'"), def: true, fn: yes }]);
     return !!alertDos([typeof text === 'string' ? text : (text.textContent || '')], winOn() ? [{ label: 'OK', def: true, fn: yes }, { label: 'Cancel' }] : [{ label: 'Cancel' }, { label: 'OK', fn: yes }]); // (DOS: Cancel first, as in its captured questions)
   },
   plainAlert(text) { return frameOn() && !winOn() ? !!alertDos([text], [{ label: 'OK', def: true }], { plain: true }) : false; }, // (the box without the mascot: MsgBox)

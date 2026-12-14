@@ -101,6 +101,15 @@ const PICTURES_ITEM = 'In the Mac 4.0.5 skins, a rich colony (making $30,000 or 
 // own question): 5.0.5's joke (alert 0x26), the Palm's and iOS's too, with Cancel as on iOS
 // (E.hoedownEvacuate, js/skins/classic/ui.js evacuateClick).
 const KANSAS = 'Dorothy, I guess that means we’re not in Kansas anymore';
+// 1.2 and 2.0 have no Evacuate command: a colony is given up by leaving it unfunded, and End Turn
+// asks first ("Let 'em Die" or Cancel: 1.2's ALRT 5060, GiveSpendingWarning @102498; 2.0's box
+// 5060). With "Every version's jokes", when one of the colonies it asks about is named Kansas, Hope
+// or Ship, that question asks the joke instead, with its own buttons (Jake, 14 Dec 2026; E.hoedownLetEmDie,
+// js/skins/classic/ui.js doEndTurn). The names are compared as each joke's version does: Kansas
+// letter case aside (5.0.5), Hope and Ship exactly (3.0.1, 4.0.5).
+const HOPE = 'Dost thou truly wish to abandon Hope? All is not yet lost!';
+const SHIP = 'Abandon Ship? Abandon Ship! All hands abandon ship! Women and children first!';
+const LETEMDIE_ALL = 'Leaving a colony named Kansas, Hope or Ship unfunded makes End Turn ask its Evacuate joke (“Dorothy, I guess that means we’re not in Kansas anymore”, “Dost thou truly wish to abandon Hope? …”, “Abandon Ship? …”) in place of its usual question, with the same buttons: 3.0.1’s, 4.0.5’s and 5.0.5’s jokes, in a version that gives a colony up by leaving it unfunded.';
 const KANSAS_ALL = 'Evacuating a star named Kansas asks “Dorothy, I guess that means we’re not in Kansas anymore” (5.0.5’s, the Palm version’s and iOS’s joke, which this version never had; there is a Cancel, as on iOS).';
 // The colour-monitor joke (3.0.1 and Mac 4.0.5), on a black-and-white skin only (the joke makes
 // no sense on a colour screen), once. With Full Hoedown it comes at the first End Turn, its year
@@ -117,6 +126,8 @@ const NAMES_ALL = 'In German, the Amiga 2.0’s own names join the lists, as the
 const JOKES = new Map([
   [KANSAS, [['original', KANSAS], ['ios', 'Dorothy, I guess that means we\'re not in Kansas anymore!!']]],
   [COLOR, [['301', COLOR], ['mac405', COLOR]]],
+  [HOPE, [['301', HOPE], ['405', HOPE]]],
+  [SHIP, [['301', SHIP], ['405', SHIP]]],
 ]);
 E.hoJokeSay = function (G, t) {
   const donors = JOKES.get(t);
@@ -129,6 +140,18 @@ E.hoJokeSay = function (G, t) {
     if (out !== text) return out;
   }
   return t;
+};
+// End Turn's question about the colonies left unfunded, in a version with no Evacuate (1.2, 2.0), when
+// one of them has a joke from another version: the joke's text (said by E.say), or null
+E.hoedownLetEmDie = function (G, stars) {
+  if (!E.hoedownAll(G) || E.ownRules(G).evacuateCommand !== false) return null;
+  for (const s of stars) {
+    const nm = String(E.ownName(G, s.name, 'stars'));
+    if (nm.toLowerCase() === 'kansas') return KANSAS;
+    if (nm === 'Hope') return HOPE;
+    if (nm === 'Ship') return SHIP;
+  }
+  return null;
 };
 // the Evacuate question of a version whose Evacuate is the remake's own (no toggle), for a
 // star with a joke from another version: the text (said by E.say), or null
@@ -170,7 +193,7 @@ set('mac405', {
 for (const id of ['dos', 'mac20']) set(id, {
   items: [AMIGA_ITEM],
   extraNames: { de: AMIGA_DE },
-  all: { items: [COLOR_ALL, PICTURES_ALL], colorMonitor: colorAll },
+  all: { items: [LETEMDIE_ALL, COLOR_ALL, PICTURES_ALL], colorMonitor: colorAll },
 });
 // 3.0.1's one joke of its own to turn up is the colour-monitor joke; 1.2 has none (docs/hoedown.md), so
 // Full Hoedown does nothing by itself there; its box is for "Every version's jokes"
@@ -180,6 +203,6 @@ set('301', {
 });
 set('12', {
   items: [],
-  all: { items: [COLOR_ALL, PICTURES_ALL, NAMES_ALL], colorMonitor: colorAll },
+  all: { items: [LETEMDIE_ALL, COLOR_ALL, PICTURES_ALL, NAMES_ALL], colorMonitor: colorAll },
 });
 })(this);

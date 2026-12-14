@@ -107,11 +107,13 @@ this option (About this version says so). In 3.0.1 it brings the colour-monitor 
 **Left out, because they cannot come without changing the play or the version** (the audit, October
 2026):
 
-- Kansas, Hope and Ship on **Evacuate in 1.2, DOS 2.0 and Mac 2.0.1**: those versions have no Evacuate
-  command (`rs.evacuateCommand` false), and adding one is a rule, not a joke.
-  **Open, 14 Dec 2026:** Jake: 1.2 and 2.0 do evacuate, by leaving a colony unfunded; End Turn then asks
-  "Let 'em Die" or Cancel (1.2's ALRT 5060, `GiveSpendingWarning` @102498; 2.0's box 5060). Asked how the jokes should
-  come there.
+- ~~Kansas, Hope and Ship on **Evacuate in 1.2, DOS 2.0 and Mac 2.0.1**: those versions have no Evacuate
+  command (`rs.evacuateCommand` false), and adding one is a rule, not a joke.~~ **Built 14 Dec 2026** (Jake: 1.2 and
+  2.0 do evacuate, by leaving a colony unfunded). End Turn then asks "Let 'em Die" or Cancel (1.2's ALRT 5060,
+  `GiveSpendingWarning` @102498; 2.0's box 5060); with "Every version's jokes", when a colony it asks about is named
+  Kansas (letter case aside), Hope or Ship, it asks that joke instead, with the same buttons (`HO.hoedownLetEmDie`,
+  ui.js `doEndTurn`; the DOS, Windows 3.1 and Amiga boxes take the joke's words through `T.alert`'s `own`). Tested
+  14 Dec 2026 in the Mac 1.2, DOS, Amiga and Mac 2.0.1 skins.
 - The **Valdez leak** in 3.0.1, 2.0 and 1.2: they have no tankers (a design or fleet named Valdez is
   an oil tanker's joke, `docs/301-findings.md`: "No ... tankers"), so there is no fleet to leak, and
   the leak is tied to the refuelling code of the versions that have tankers. Where a version already
@@ -125,7 +127,8 @@ this option (About this version says so). In 3.0.1 it brings the colour-monitor 
 
 ## Looked at and left out
 
-**Would change the play** (not built; for Jake):
+**Would change the play** (not built). **Done, 14 Dec 2026** (Jake: "Mark them done as never finished/never built. If
+they weren't anywhere in the original, there's no where to bring them back."):
 
 - 3.0.1's reports with no sender: volcanoes, revolts, metal disappearing and "Eeek! A
   nasty computer bug has broken into your game and started wreaking havoc!" (STR#
