@@ -7,7 +7,7 @@
 60	« Comment déplacer des vaisseaux ? »
 61	Cliquez sur l’étoile où se trouvent les vaisseaux et faites glisser jusqu’à l’étoile où vous voulez les envoyer. Une ligne apparaît entre les deux planètes. S’il y a une flèche au bout de la ligne, relâchez simplement la souris et vous entendrez un « Hyaa ! ». Les vaisseaux sont en route. En deux ou trois tours, ils devraient arriver à la planète de destination. S’il n’y a pas de flèche au bout de la ligne, la planète où vous voulez envoyer les vaisseaux est trop loin pour que vous l’atteigniez avec les vaisseaux sélectionnés.
 62	« Des extraterrestres n’arrêtent pas d’attaquer ma planète d’origine et de tuer tous mes gens. »
-63	Construisez des satellites de défense et gardez-les à jour sur le plan technologique partout où les méchants risquent de vous écraser. Et ne commencez pas avec une petite galaxie remplie d’adversaires.
+63	Construisez des satellites de défense et maintenez-les à niveau sur le plan technologique partout où les méchants risquent de vous écraser. Et ne commencez pas avec une petite galaxie remplie d’adversaires.
 68	« Quels sont les secrets du jeu ? »
 69	Si nous vous les disions, ce ne seraient plus des secrets, n’est-ce pas ? Alors ne nous le demandez pas. Découvrez-les vous-même, si vous y tenez.
 71	Rendez la galaxie plus petite. En général, plus la galaxie est petite, plus les ordinateurs vous donnent de fil à retordre. Ne mettez pas automatiquement la taille de la galaxie sur « Gigantesque ». Vous pouvez aussi jouer contre moins de joueurs ordinateur. Plus de joueurs, ce n’est pas vraiment plus difficile, c’est simplement plus encombré.
@@ -17,7 +17,7 @@
 117	Ce genre de planète ne sera jamais rentable, et elle n’a même plus de métal à extraire. Beurk ! À moins qu’elle ait une importance stratégique ou que vous craigniez qu’une base ennemie s’y trouve, laissez ce tas de ferraille tranquille.
 119	C’est une planète où vous n’êtes jamais allé.
 120	Une planète bientôt explorée
-135	Si vous avez une flotte à une planète, une petite image de flotte apparaît dans le coin supérieur droit de la planète pour vous le signaler. Nous savons que cela ressemble à une lune, mais ne vous laissez pas tromper.
+135	Si vous avez une flotte sur une planète, une petite image de flotte apparaît dans le coin supérieur droit de la planète pour vous le signaler. Nous savons que cela ressemble à une lune, mais ne vous laissez pas tromper.
 155	Tout ce qui ne peut pas être changé dans un système stellaire. Toute planète entre 0,4 G et 2,5 G peut être rendue rentable, s’il y a assez de monde dessus et si elle est entièrement terraformée. Une planète idéale est à 1,0 G. Chaque joueur a sa propre idée de ce que représente 1,0 G.
 157	L’argent que vous avez touché au dernier tour.
 159	L’échelle logarithmique est une échelle inégale qui donne plus de précision aux petits nombres qu’aux grands.
@@ -42,7 +42,7 @@
 301	Si vous cliquez sur n’importe quel événement dans la fenêtre des rapports, votre carte défile automatiquement jusqu’à l’endroit où l’événement s’est produit.
 303	En général, vous voudrez dézoomer pour avoir une idée de l’endroit où vous vivez, puis zoomer pour voir ce qui se passe. À mesure que la partie avance, vous constaterez probablement que votre voisinage ne tient plus dans la carte des étoiles, et vous utiliserez donc les grossissements intermédiaires.
 304	Vous pouvez cliquer sur le nom d’une étoile dans la fenêtre du budget pour faire défiler la carte des étoiles jusqu’à cette étoile et la sélectionner. Quand vous sélectionnez une étoile dans la carte, la liste des étoiles défile jusqu’à l’étoile courante et la sélectionne.
-306	Quand vous colonisez beaucoup d’étoiles, vous remarquerez que le nombre de planètes dans vos barres de budget devient trop grand pour tenir à l’écran. Vous finirez par devoir faire défiler pour voir toutes vos planètes. Plutôt que de faire cela, vous pouvez en fait déplacer les planètes qui vous intéressent au même endroit de la liste. Cliquez sur le nom d’une planète dans la liste du budget et faites-la glisser à l’endroit où vous voulez qu’elle soit. C’est une bonne idée de faire glisser vos barres d’Épargne et de Technologie vers le haut de la liste, pour toujours les avoir sous les yeux.
+306	Quand vous colonisez beaucoup d’étoiles, vous remarquerez que la liste des planètes dans vos barres de budget devient trop longue pour tenir à l’écran. Vous finirez par devoir faire défiler pour voir toutes vos planètes. Plutôt que de faire cela, vous pouvez en fait déplacer les planètes qui vous intéressent au même endroit de la liste. Cliquez sur le nom d’une planète dans la liste du budget et faites-la glisser à l’endroit où vous voulez qu’elle soit. C’est une bonne idée de faire glisser vos barres d’Épargne et de Technologie vers le haut de la liste, pour toujours les avoir sous les yeux.
 309	Quand vous déplacez des vaisseaux, vous pouvez choisir le vaisseau suivant dans la liste de la planète en appuyant sur la touche Tab.
 310	Vous pouvez passer au message d’événement suivant en appuyant sur la touche Retour.
 318	Si jamais vous avez envie de nous contacter par écrit, notre adresse est :

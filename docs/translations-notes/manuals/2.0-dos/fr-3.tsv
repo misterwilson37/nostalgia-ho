@@ -4,7 +4,7 @@
 118	Une planète inexplorée
 121	Si vous envoyez une flotte vers une planète inexplorée, le point d’interrogation se change en point d’exclamation, pour vous faire savoir que vous en saurez bientôt plus. C’est pratique pour explorer plusieurs planètes en un seul tour, puisqu’on voit facilement celles vers lesquelles on envoie des vaisseaux.
 122	Une planète explorée et habitable
-123	C’est une planète que vous avez explorée récemment, mais où vous n’avez pas établi de colonie. Toute planète accompagnée d’un point a au moins une flotte. Ce n’est pas une mauvaise idée de laisser des flottes aux planètes que vous avez explorées, juste pour les surveiller.
+123	C’est une planète que vous avez explorée récemment, mais où vous n’avez pas établi de colonie. Toute planète accompagnée d’un point abrite au moins une flotte. Ce n’est pas une mauvaise idée de laisser des flottes aux planètes que vous avez explorées, juste pour les surveiller.
 124	Une colonie d’extraction
 125	C’est une planète que vous avez colonisée, mais dont la gravité n’est pas assez bonne pour qu’elle devienne jamais rentable. Ne vous donnez pas la peine de terraformer ces colonies.
 126	Une planète ennemie
@@ -13,9 +13,9 @@
 129	Les planètes ennemies ont l’air de méchants très variés. Chaque joueur ennemi a son propre aspect, ce qui vous permet de savoir qui vous combattez et où.
 130	Une planète presque explorée
 131	De temps en temps, vous enverrez une flotte vers une étoile où vous n’êtes jamais allé et vous y trouverez une flotte ennemie de force comparable à la vôtre. Si cette bataille se solde réellement par un match nul, vous obtiendrez cette drôle d’icône, qui vous rappelle que vous n’avez pas encore exploré la planète, mais que vous savez que des méchants rôdent.
-132	Des satellites à une planète
+132	Des satellites sur une planète
 133	Si vous mettez des satellites en orbite autour d’une planète, un cercle entourera cette planète sur la carte des étoiles pour vous indiquer qu’elle est défendue.
-134	Des flottes à une planète
+134	Des flottes sur une planète
 136	Une planète bleu vif coiffée d’un chapeau
 137	Une planète rouge couverte de cratères
 138	Une planète inexplorée
@@ -62,7 +62,7 @@
 194	{a1}Les joueurs ordinateur{/a1} {small2}(p. 9){/small2}
 195	{a1}Les fenêtres{/a1} {small2}(p. 9){/small2}
 196	{a1}Informations sur le budget{/a1} {small2}(p. 13){/small2}
-197	{a1}La fenêtre des dépenses en technologie{/a1} {small2}(p. 17){/small2}
+197	{a1}La fenêtre des dépenses de technologie{/a1} {small2}(p. 17){/small2}
 198	{a1}L’économie{/a1} {small2}(p. 17){/small2}
 199	{a1}Les vaisseaux{/a1} {small2}(p. 20){/small2}
 200	{a1}Le progrès technologique{/a1} {small2}(p. 26){/small2}

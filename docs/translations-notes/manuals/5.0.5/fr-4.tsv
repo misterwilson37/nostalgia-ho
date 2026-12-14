@@ -21,7 +21,7 @@
 343	La première fois que vous lancez Spaceward Ho!, un fichier de préférences nommé « Spaceward Ho! 5.0 Prefs » est créé dans le dossier Préférences du Dossier Système de votre disque de démarrage.
 344	Nous y rangeons tout : l’endroit où vous aimez placer les fenêtres, si vous voulez le son ou pas, votre vitesse de bataille préférée, et ainsi de suite.
 345	En outre, le fichier de préférences contient les noms des gens avec qui vous avez joué, les noms des vaisseaux que vous concevez et les étoiles que vous nommez pour avoir gagné la partie.
-346	Pour repartir de zéro (par exemple si vous avez un jour donné à un vaisseau le nom de votre ex-petite amie toute neuve et que la vue de ce nom réveille de douloureux souvenirs), jetez simplement le fichier de préférences. Toutes ces informations (y compris vos master points hors réseau !) seront effacées.
+346	Pour repartir de zéro (par exemple si vous avez un jour donné à un vaisseau le nom de votre toute récente ex-petite amie et que la vue de ce nom réveille de douloureux souvenirs), jetez simplement le fichier de préférences. Toutes ces informations (y compris vos master points hors réseau !) seront effacées.
 347	La plupart des préférences se règlent avec “{em1}Préférences…{/em1} ”.
 348	Afficher les messages d’événements
 349	Si cet élément est coché, les messages d’événements s’affichent dans le coin inférieur gauche de la carte au début de chaque tour. Cliquez sur le message ou appuyez sur Retour pour passer au suivant. Tous les messages apparaissent dans la fenêtre des rapports, que cet élément soit coché ou non.
@@ -44,7 +44,7 @@
 366	{a1}{/a1}Cliquez sur l’étoile où se trouvent les vaisseaux et faites glisser jusqu’à l’étoile où vous voulez les envoyer. Une ligne apparaît entre les deux planètes. S’il y a une flèche au bout de la ligne, relâchez simplement la souris et vous entendrez un « Hyaa ! ». Les vaisseaux sont en route. En deux ou trois tours, ils devraient arriver à la planète de destination. S’il n’y a pas de flèche au bout de la ligne, la planète où vous voulez envoyer les vaisseaux est trop loin pour que vous l’atteigniez avec les vaisseaux sélectionnés.
 367	Vous pouvez choisir à la main l’itinéraire d’un vaisseau en maintenant la touche option enfoncée pendant que vous cliquez sur un trajet étape par étape.
 368	{a1}{/a1}« Des extraterrestres n’arrêtent pas d’attaquer ma planète d’origine et de tuer tous mes gens. »
-369	{a1}{/a1}Construisez des satellites de défense et gardez-les à jour sur le plan technologique partout où les méchants risquent de vous écraser. Et ne commencez pas avec une petite galaxie remplie d’adversaires.
+369	{a1}{/a1}Construisez des satellites de défense et maintenez-les à niveau sur le plan technologique partout où les méchants risquent de vous écraser. Et ne commencez pas avec une petite galaxie remplie d’adversaires.
 370	{a1}{/a1}« Quels sont les secrets du jeu ? »
 371	{a1}{/a1}Si nous vous les disions, ce ne seraient plus des secrets, n’est-ce pas ? Alors ne nous le demandez pas. Découvrez-les vous-même, si vous y tenez.
 372	{a1}{/a1}« Le jeu est trop lent. »

@@ -19,10 +19,10 @@
 538	{a1}Une planète inexplorée{/a1}{b2} {/b2}
 539	{a1}Une planète sélectionnée. {/a1}
 540	{a1}Voir les différentes images de planètes. {/a1}
-541	La fenêtre des dépenses en technologie
-542	{b1}La fenêtre des dépenses en technologie{/b1}
-543	Utilisez la fenêtre des dépenses en technologie pour montrer les technologies que vous voulez développer en priorité. Vous pouvez choisir de rechercher des technologies différentes selon votre stratégie, votre philosophie et la situation de la partie. La plupart du temps, vous n’avez pas besoin de trop vous occuper de cette fenêtre.
-544	N’oubliez pas que la fenêtre des dépenses en technologie ne fait que répartir l’argent de la technologie, et ne décide pas de son montant : celui-ci se règle avec les barres de la fenêtre du budget.
+541	La fenêtre des dépenses de technologie
+542	{b1}La fenêtre des dépenses de technologie{/b1}
+543	Utilisez la fenêtre des dépenses de technologie pour montrer les technologies que vous voulez développer en priorité. Vous pouvez choisir de rechercher des technologies différentes selon votre stratégie, votre philosophie et la situation de la partie. La plupart du temps, vous n’avez pas besoin de trop vous occuper de cette fenêtre.
+544	N’oubliez pas que la fenêtre des dépenses de technologie ne fait que répartir l’argent de la technologie, et ne décide pas de son montant : celui-ci se règle avec les barres de la fenêtre du budget.
 545	Les fenêtres
 546	{b1}Les fenêtres{/b1}
 547	{b1}Spaceward Ho!{/b1} a trois fenêtres. Vous pouvez les déplacer et les redimensionner comme vous voulez, afin de configurer le jeu pour votre écran et votre style de jeu. {b2}Spaceward Ho!{/b2} enregistre automatiquement la disposition de vos fenêtres quand vous quittez et la rétablit la prochaine fois que vous jouez, de sorte que vous n’avez pas à la retoucher sans cesse.
@@ -39,7 +39,7 @@
 558	{b1}Pourquoi un thème de cow-boys ?{/b1}
 559	Depuis la création de {b1}Spaceward Ho!{/b1}, on nous a posé beaucoup de questions sur le choix d’un thème western pour un jeu d’exploration spatiale. Apparemment, ces gens n’ont pas assez regardé Star Trek pour savoir que l’espace est « la dernière frontière ».
 560	Il y a beaucoup à dire en faveur d’un thème de frontière : votre race a une destinée manifeste, celle de contrôler la galaxie. Vous transformerez peu à peu des avant-postes stériles en économies florissantes. Vous vous livrerez à des escarmouches aux frontières et à des conflits territoriaux, comme dans le Far West.
-561	Dans la vraie vie, il fallait un moyen de distinguer les planètes amies des planètes hostiles. Si une couleur différente avait été donnée à chaque joueur, on aurait manqué de couleurs en un rien de temps, et les possesseurs de machines en noir et blanc auraient été déroutés. En plus, il aurait été difficile de repérer facilement vos propres planètes parmi toutes les autres, ou les planètes inexploitables parmi les bonnes. Quelqu’un a eu la brillante idée de mettre simplement des chapeaux sur les planètes pour les distinguer, et c’est ce qui a mené au thème de la frontière. Bien sûr, la mécanique du jeu est de la pure « conquête stratégique galactique », pas « les cow-boys et les Indiens dans l’espace ».
+561	Dans la vraie vie, il fallait un moyen de distinguer les planètes amies des planètes hostiles. Si une couleur différente avait été donnée à chaque joueur, on aurait manqué de couleurs en un rien de temps, et les possesseurs de machines en noir et blanc auraient été déroutés. En plus, il aurait été difficile de repérer facilement vos propres planètes parmi toutes les autres, ou de distinguer les planètes inexploitables des bonnes. Quelqu’un a eu la brillante idée de mettre simplement des chapeaux sur les planètes pour les distinguer, et c’est ce qui a mené au thème de la frontière. Bien sûr, la mécanique du jeu est de la pure « conquête stratégique galactique », pas « les cow-boys et les Indiens dans l’espace ».
 562	Votre planète d’origine
 563	{b1}Votre planète d’origine{/b1}
 564	C’est là que vous vivez. C’est une planète très peuplée, très rentable et technologiquement avancée, prête à partir explorer l’univers. C’est ici que vous construirez vos premiers vaisseaux.

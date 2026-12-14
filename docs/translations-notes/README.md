@@ -423,3 +423,12 @@ In the new manuals alone: Speed is `Tempo`, the game's German word (my 1.0 rows 
 `auszugeben`, `Ho!-Down`, `spartanisch geraten` (underdone), `Das nehmen wir ihnen nicht ab`, `pleitegehen` ("lose our booties"), and four Windows-help sentences (`sich anmelden`, `Ich mag …`, the event-message line, `in Gruppen auf`).
 `2.0-mac #197` (Range 6) was already fixed from the Turkish review. **Declined:** `2.0-mac #316` (the Feynman title with "auf Deutsch:"): it names the official German title and is the same in `3.0.1` and `5.0.5`.
 Rebuilt: German `1.0`, `2.0-dos`, `2.0-dos-printed`, `2.0-mac`, `2.0-windows`, `3.0.1`, `4.0.5`, `5.0.5`; link checks clean.
+
+### Gemini's review of the French, 14 Dec 2026 (Mac 1.0, Mac 2.0, Windows 2.0)
+
+About 35 rows flagged; each claim checked against the tables and `js/ui-text.js`. Most accepted; two declined. Fixed in every manual carrying the same sentence:
+**`fenêtre des dépenses en technologie`** → `fenêtre des dépenses de technologie` (31 places, the game's own term in `js/ui-text.js`; "barres de dépenses en technologie" left), and the menu name `Fenêtre` → `Fenêtres` (the game's menu is plural; 9 places, now in « »).
+Also in the older manuals: `fanatique des plantes` → `végétarien fanatique` (1.0), `Exploiter des planètes à fond` (2), `en masse`, `Tour toujours terminé`, `satellites défensifs sur vos colonies` (6), `distinguer les planètes inexploitables des bonnes` (5; this one had the meaning wrong), `meilleure précision` (3), `maintenez-les à niveau` (5), `devienne rentable` (5), `luxuriante` (2), `la liste des planètes … trop longue` (4), `toute récente ex-petite amie` (4), `abrite au moins une flotte` (3), and `à une planète` → `sur une planète` (19).
+In the new manuals alone: the thin-manual sentence (2.0-mac #28), `Aussi bridé`, `Si nous buvons le bouillon` ("lose our marbles"), and Windows-help #49, #52, #130, #138, #160.
+**Declined:** `cases` → `unités` (`cases` is the term in every manual and the games), and `Dans la vraie vie` → `En réalité` (same idiom as the English; kept, as in the Spanish). Range 6 (`2.0-mac #197`) was already fixed from the Turkish review.
+Rebuilt: French `1.0`, `2.0-dos`, `2.0-dos-printed`, `2.0-mac`, `2.0-windows`, `3.0.1`, `4.0.5`, `5.0.5`; link checks clean.
