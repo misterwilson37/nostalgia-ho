@@ -1444,7 +1444,7 @@ function openPalmBattle(b) {
   const a = API(); BT.b = b; BT.gen++; BT.mode = 0; BT.over = false; BT.skip = false; BT.scroll = 0; BT.box = null; BT.shot = null; BT.boom = null; BT.result = null;
   BT.alive = b.start.map(() => true); BT.hurt = []; BT.seq = 0; BT.pop = b.pop0;
   // the page's own window, unseen: the turn's reports wait for it to close
-  BT.root = a.el('div', null); a.modal(`${a.G.stars[b.star].name} ${TL('in')} ${b.year}`, BT.root, { label: 'Summary of battle', onClose: () => { b._stop = true; if (PS.form === 'battle') closeBattle(true); } });
+  BT.root = a.el('div', null); a.modal(`${a.G.stars[b.star].name} ${TL('in')} ${b.year}`, BT.root, { label: 'Summary of battle', onClose: () => { if (a.bview) a.bview(b).stop = true; if (PS.form === 'battle') closeBattle(true); } });
   de.classList.add('palmform'); PS.prevForm = PS.form; PS.form = 'battle'; formRole(TL('Battle')); layoutButtons(); paint();
   btRound(0);
   return true;

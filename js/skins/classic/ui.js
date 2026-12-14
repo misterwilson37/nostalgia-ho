@@ -266,6 +266,10 @@ let G = null;            // game
 // "Modern conveniences" (a New Game option, also in Preferences): helpers the
 // original games didn't have. Off, the game plays as the originals did.
 const modern = () => !!(G && G.opts && G.opts.modern);
+// a battle window's own state (its animation stopped, and which run of it is current): the page's, kept off the game's battle record so it is
+// never saved with the game nor in an online game's shared state (it had been b._stop and b._gen on the record: 14 Dec 2026)
+const BVIEW = new WeakMap();
+const bview = (b) => { let v = BVIEW.get(b); if (!v) BVIEW.set(b, v = { stop: false, gen: 0 }); return v; };
 // Evacuate (give up a colony) is a rule: rs.evacuateCommand says whether the
 // version had the command. true or left out: the planet panel's Evacuate
 // button and the map menu's "Evacuate planet…" show; false (1.2 and 2.0 had
@@ -3648,8 +3652,8 @@ function openBattle(bid, live) { // (live: announced in the turn's reports, not 
   if (modern()) {
     body.append(battleReport(b));
   }
-  b._stop = false;
-  modal(`Battle at ${G.stars[b.star].name}, ${b.year}` + (b.duel != null ? `, duel ${b.duel + 1}` : ''), body, { cls: 'wide', onClose: () => { b._stop = true; } });
+  bview(b).stop = false;
+  modal(`Battle at ${G.stars[b.star].name}, ${b.year}` + (b.duel != null ? `, duel ${b.duel + 1}` : ''), body, { cls: 'wide', onClose: () => { bview(b).stop = true; } });
   const x = c.getContext('2d');
   // layout: sides spread horizontally
   const sides = b.sides;
@@ -3706,7 +3710,7 @@ function openBattle(bid, live) { // (live: announced in the turn's reports, not 
   const center = (i) => i < 0 ? { x: pl.x, y: pl.y } : { x: pos[i].x + pos[i].w / 2, y: pos[i].y + pos[i].h / 2 };
   let r = 0, e = 0;
   const step = () => {
-    if (b._stop) return;
+    if (bview(b).stop) return;
     if (r >= b.rounds.length) {
       drawAll();
       const mine = (b.survivors[0] || 0);
@@ -3778,8 +3782,8 @@ function openBattlePanel(b, live) {
   }
   // (rs.battleFaces, 1.2's DLOG 7010: no title, one button, "Skip", which ends the shooting, and closes the window once it is over)
   if (rs.battleFaces && !modern()) body.append(el('div', { class: 'btns right' }, el('button', { onclick: () => { if (over) closeModal(); else finish(); } }, 'Skip')));
-  b._stop = false;
-  modal(rs.battleFaces ? '' : `Battle at ${G.stars[b.star].name}, ${b.year}` + (b.duel != null ? `, duel ${b.duel + 1}` : ''), body, { cls: 'wide', label: 'Summary of battle', onClose: () => { b._stop = true; } });
+  bview(b).stop = false;
+  modal(rs.battleFaces ? '' : `Battle at ${G.stars[b.star].name}, ${b.year}` + (b.duel != null ? `, duel ${b.duel + 1}` : ''), body, { cls: 'wide', label: 'Summary of battle', onClose: () => { bview(b).stop = true; } });
   const x = c.getContext('2d');
   const font = T.battleFont || 'Geneva, Verdana, sans-serif', ink = dark ? '#000' : '#e8e8f0', sub = dark ? '#000' : '#b9bdd6';
   // each group's cell; each ship's place is its group's
@@ -3865,7 +3869,7 @@ function openBattlePanel(b, live) {
   const center = (i) => i < 0 ? (planetAt || { x: W / 2, y: H / 2 }) : (where.get(i) || { x: W / 2, y: H / 2 });
   let r = 0, e = 0;
   const step = () => {
-    if (b._stop) return;
+    if (bview(b).stop) return;
     if (r >= b.rounds.length) {
       over = true; drawAll();
       status.textContent = rs.battleFaces ? '' : battleOver(b, b.sides);
@@ -3883,13 +3887,13 @@ function openBattlePanel(b, live) {
       const edge = (c) => (c && c.hw != null ? c.x + (c.col ? -c.hw : c.hw) : c.x);
       return { x1: edge(a), y1: a.y, x2: edge(t), y2: t.y, a: ev.a, snd: ev.snd, q, si: ev.si };
     });
-    const gen0 = b._gen || 0;
+    const gen0 = bview(b).gen;
     const rest = () => {
-      if (b._stop || (b._gen || 0) !== gen0) return; // (skipped while a skin's flight was on its way)
+      if (bview(b).stop || bview(b).gen !== gen0) return; // (skipped while a skin's flight was on its way)
       drawAll(shots);
-      const next = () => { if (b._stop || (b._gen || 0) !== gen0) return; e += evs.length; setTimeout(step, Math.max(18, 110 - b.rounds[r].length * 2) * VB.f); };
+      const next = () => { if (bview(b).stop || bview(b).gen !== gen0) return; e += evs.length; setTimeout(step, Math.max(18, 110 - b.rounds[r].length * 2) * VB.f); };
       // (T.battleKill(ctx, target, { IMG, b, then, VB, alive }): 'wait' when the skin animates the death itself and calls then)
-      if (T.battleKill && ev.k && !ev.p) { if (T.battleKill(x, t, { IMG, b, then: next, VB, live: () => !b._stop && (b._gen || 0) === gen0 }) === 'wait') return; }
+      if (T.battleKill && ev.k && !ev.p) { if (T.battleKill(x, t, { IMG, b, then: next, VB, live: () => !bview(b).stop && bview(b).gen === gen0 }) === 'wait') return; }
       else if (VB.full && ev.k && !ev.p) x.drawImage(IMG.debris, 0, 0, 288, 138, t.x - 30, t.y - 18, 60, 36);
       next();
     };
@@ -3898,7 +3902,7 @@ function openBattlePanel(b, live) {
     rest();
   };
   const finish = () => {
-    b._gen = (b._gen || 0) + 1;
+    bview(b).gen++;
     for (; r < b.rounds.length; r++, e = 0) {
       for (; e < b.rounds[r].length; e++) { const ev = b.rounds[r][e]; if (ev.f != null && !ev.p) hurt[ev.ti] = { n: ++seq, f: ev.f }; if (ev.k && !ev.p) alive[ev.ti] = false; }
       if (b.popR) pop = b.popR[r];
@@ -7753,7 +7757,7 @@ window.addEventListener('DOMContentLoaded', () => {
     toast, modal, closeModal, confirmBox, markYesNo, alertOver, renderPanel, prefReview, budgetScale: () => HO.barScale(G, 'budget', barPick()), flipBarScale, renderMsg, draw, save, Sound, beep, guard,
     shipPic, shipImgEl, starLook, fleetOrder, reportAction, msgIconEl, msgReportNo: (m) => { const l = originalLook(m); return l ? l.id : null; }, curFleet, centerOn, zoomAt, markInferred, resize, map: () => ({ w: mapW, h: mapH, ready: !!cv }),
     fit() { UI.fitted = false; fit(); draw(); }, clampView,
-    openBuild, openSplit, openOrganize, organizeStyle, openPlayers, openCompare, openSkills, openScrapTypes, openBattle, lastBattles, battleName, openReports, openAbout, openHelp,
+    openBuild, openSplit, openOrganize, organizeStyle, openPlayers, openCompare, openSkills, openScrapTypes, openBattle, bview, lastBattles, battleName, openReports, openAbout, openHelp,
     openRadicalHand, showRank, openWinWindows, openYouWon, openYouLost, // (the originals' own windows, for the tests)
     appFleetPaths: (c) => { if (G && UI.view) appFleetPaths(c); },
     quitToTitle, evacuateClick, evacuateHere, evacuateLabel, evacuateShown, // (the iOS skin's evacuate button beside the selected colony's bar)

@@ -113,8 +113,22 @@ async function endTurn(page) {
   await page.click('#msg .clock');
   await sleep(500);
 }
+// click through the reports, answering the game's own windows on the way (an
+// elimination's "You can cancel one research program", the Hall's...): each by
+// its default button, else Enter, else Escape. The sign-in offer is left open
+// (sections 8 and 9 answer it). Each window answered is logged.
 async function settle(page) {
-  for (let i = 0; i < 60; i++) {
+  for (let i = 0; i < 120; i++) {
+    if (await page.$('.scrim .offer')) return;
+    if (await page.$('.scrim')) {
+      const title = await page.evaluate(() => { const w = document.querySelector('.scrim .win'); return w ? (w.querySelector('.title, h2, .tbar') || w).textContent.trim().slice(0, 60) : '(no window)'; });
+      const d = await page.$('.scrim button.default:visible');
+      if (d) await d.click(); else await page.keyboard.press('Enter');
+      await sleep(200);
+      if (await page.$('.scrim') && await page.evaluate((t) => { const w = document.querySelector('.scrim .win'); return !!w && (w.querySelector('.title, h2, .tbar') || w).textContent.trim().slice(0, 60) === t; }, title)) { await page.keyboard.press('Escape'); await sleep(200); }
+      console.log(`  (settle answered: ${title.replace(/\s+/g, ' ')})`);
+      continue;
+    }
     if (await page.$('#msg .clock') || await page.$('#msg .card.end')) return;
     const c = await page.$('#msg .card:not(.end)'); if (c) await c.click(); else await sleep(100);
   }
@@ -400,7 +414,7 @@ async function signInEmail(page, email, pw, create) {
   // (users/{uid}/prefs/main), brought to another browser at sign-in, the most
   // recent choice winning, and taken away by Delete my account and data
   if (!only || only === 'prefs') {
-    const NEW = { en: 'New game', fr: 'Nouvelle partie', de: 'Neues Spiel', tr: 'Yeni oyun' };
+    const NEW = { en: 'New game', fr: 'Nouveau Jeu', de: 'Neues Spiel', tr: 'Yeni Oyn' }; // (the title's words: the iOS game's own French and Turkish, js/ui-text.js; the patch's corrections are for a game)
     const shows = (x, l) => waitFor(() => x.page.evaluate((t) => document.querySelector('#tnew').textContent === t && HOUI.lang === document.querySelector('#tlang').value, NEW[l]), 15000);
     const prefDoc = (uid) => fsGet(`users/${uid}/prefs/main`).then(d => (d.fields ? d.fields : null));
     const P = await fresh(browser, { name: 'P' });
@@ -492,11 +506,13 @@ async function buildOne(page) {
   return ok;
 }
 async function gameMenu(page, item) {
-  await page.click('#menubar .mbtn:text-is("Game")'); await page.click(`.dropdown.open [role=menuitem]:text-is("${item}")`);
+  try { await page.click('#menubar .mbtn:text-is("Game")', { timeout: 10000 }); await page.click(`.dropdown.open [role=menuitem]:text-is("${item}")`, { timeout: 10000 }); }
+  catch (e) { if (SHOTS) await page.screenshot({ path: SHOTS + '/menu-' + item.replace(/\W+/g, '-') + '.png' }); throw e; }
 }
 // one player's turn: the reports read, some moves by hand (the bars, a ship
 // built), then the computers' code plays the rest of it (Auto-play this
-// turn, which ends the turn) or the clock ends it
+// turn, which ends the turn; HOAPI.playOneTurn where the version has no such
+// menu item) or the clock ends it
 async function playTurnIn(page, t, byHand) {
   await readReports(page);
   if (await page.$('#msg .card.waiting') || await page.$('#msg .card.end')) return 'waiting';
@@ -506,7 +522,8 @@ async function playTurnIn(page, t, byHand) {
     await buildOne(page);
   }
   if (byHand && t % 2) await page.click('#msg .clock', { timeout: 10000 }).catch(async (e) => { if (SHOTS) await page.screenshot({ path: SHOTS + '/clock-' + t + '.png' }); throw e; });
-  else await gameMenu(page, 'Auto-play this turn');
+  else if (await page.evaluate(() => HOAPI.autoPlayOwn('turn'))) await gameMenu(page, 'Auto-play this turn');
+  else await page.evaluate(() => HOAPI.playOneTurn()); // (a version whose original had no "Auto-play this turn", 4.0.5 among them, has no menu item since 5 Dec 2026: the same command, from the page)
   await waitFor(() => page.$('#msg .card.waiting, #msg .card.end'), 10000);
   return 'sent';
 }
