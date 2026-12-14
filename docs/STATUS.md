@@ -103,8 +103,8 @@ private repo, `originals/mac-2.0-manual/`) is now 2.0.1's Help the same way (7 D
   anything (invented, no logos), so the looks are simple; the icons are line glyphs drawn in `GL` (envelope, clock, folder, camera ...: generic, no files). ~~Jake to look and say which to polish.~~ Jake looked at all 24 (14 Dec 2026): "Boss keys are fine." `test.js <ruleset> --hoedown --digest` re-run 9 Dec 2026 in all 13 rulesets: each digest is the same with Hoedown on or off.
 - **Online:** ~~publish the latest `firestore.rules`~~ done: the rules Jake pasted from the console on 9 Dec 2026 match the repo's file (last changed `6c72e42`) line for line; hide each player's empire from the others' pages;
   notifications outside the tab (Cloud Functions); ~~the skin on the shared Hall~~ done 14 Dec 2026 (each entry carries `skin`;
-  **Jake: publish `firestore.rules` in the console**, until then entries go up without it, `postHall`'s fallback, checked against the
-  emulators with the old rules and the new); ~~the iOS skin's Hall has no Edition list~~ done 14 Dec 2026 (an Edition button, as the
+  Jake published the new `firestore.rules` on 14 Dec 2026; with the old rules an entry goes up without it, `postHall`'s fallback, checked
+  against the emulators with the old rules and the new); ~~the iOS skin's Hall has no Edition list~~ done 14 Dec 2026 (an Edition button, as the
   classic list). **The AI rules' own Hall (Jake, 14 Dec 2026):** Claude's and Gemini's games no longer count in the shared points (they
   had been scored as 5.0.5 would; the points they had added are taken back out once, `aiPointsOut`) and keep a Hall of their own
   (`openAIHall`: this computer's "ho5.hall.ai" and Everyone's per ruleset, not rated, the game's year and skin shown). Optional:
