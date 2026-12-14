@@ -1,0 +1,20 @@
+116	Une planète colonisée et rentable
+118	Une planète colonisée, potentiellement rentable
+120	Une planète colonisée, inhospitalière
+122	Une planète inhospitalière épuisée
+126	Une planète bientôt explorée
+128	Une planète explorée, habitable
+130	Une planète explorée, inhospitalière
+132	Une planète ennemie
+136	Une planète presque explorée
+138	Des satellites autour d’une planète
+140	Des flottes sur une planète
+344	Transports
+345	Les Transports emmènent des colons et colonisent de nouvelles étoiles pour vous. Ils sont incroyablement chers, en argent comme en métal. Ils coûtent si cher que vous n’en construirez que quelques-uns. Cela, et le fait que la miniaturisation ne leur est guère utile, signifie que vous ne voudrez probablement pas du tout de Miniaturisation sur vos Transports. Les Transports sont aussi la première cible de l’ennemi dans une bataille : soyez donc prudent avec eux.
+346	Satellites
+347	Les Satellites sont des vaisseaux sans moteurs. Leur Distance est donc nulle. Ce sont un moyen peu coûteux et efficace de défendre vos planètes contre une attaque ennemie. Malheureusement, ils ne peuvent pas bouger ; ils ne défendent que la planète où ils ont été construits.
+349	Éclaireurs
+350	Les Éclaireurs et les Croiseurs sont vos vaisseaux de base. La différence entre éclaireurs et croiseurs est un compromis entre Distance et armement. Les Éclaireurs peuvent avoir une Distance supérieure de deux unités à votre technologie de Distance. En contrepartie, leurs technologies d’Armes et de Boucliers maximales sont inférieures d’un niveau à vos niveaux actuels. Les Éclaireurs sont donc idéaux pour l’exploration, mais pas très bons au combat. Spaceward Ho! place automatiquement chaque éclaireur construit dans sa propre flotte, pour qu’il puisse partir explorer seul.
+351	Croiseurs
+352	Les Croiseurs sont le « fer de lance » du combat dans Spaceward Ho! Leur seule limite est votre niveau de technologie actuel. C’est toujours une bonne idée de faire accompagner un Transport d’une flotte de Croiseurs… au cas où. Les Croiseurs rejoignent automatiquement les flottes du même type de vaisseau aux étoiles où ils sont construits. Et surtout, les Croiseurs peuvent avoir les plus beaux graphismes.
+375	{b1}New World Computing{br2/} P.O. 4302{br3/} Hollywood, CA 90078{/b1}

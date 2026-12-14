@@ -47,9 +47,9 @@ their entries are below so the list is complete, but their rulesets list no fixe
 | Version | Obvious bug | Quirk or design | Unclear |
 |---|---|---|---|
 | Mac 1.2 | 4 | 8 | 2 |
-| 2.0 | 12 (7 + the Amiga skin's three + the DOS skin's Yes/No keys + the German "von einem") | 5 | 3 |
+| 2.0 | 13 (7 + the Amiga skin's three + the DOS skin's Yes/No keys + the German "von einem" + the printed manual's two typos in Help) | 5 | 3 |
 | Mac 2.0.1 | 7 | 5 | 2 |
-| Amiga 2.0 | 13 (2.0's without `attack16` and `yesNoKeys`, + `battleGroups`, `fleetText40`; with `amigaSkipBattle`, below 10) | 5 | 1 |
+| Amiga 2.0 | 14 (2.0's without `attack16` and `yesNoKeys`, + `battleGroups`, `fleetText40`; with `amigaSkipBattle`, below 10; `manualTypos` too, its Help being the DOS manual) | 5 | 1 |
 | Mac 3.0.1 | 6 | 6 | 3 |
 | 4.0.5 | 11 fixed (+ 3 the remake already plays fixed, + 3 with nothing in the remake to fix) | 4 | 6 |
 | Mac 4.0.5 | 7 fixed (+ 3 the remake already plays fixed, + 1 with nothing in the remake to fix) | 4 | 6 |
@@ -257,6 +257,15 @@ The program's own credits read "Version 2.0.1" (string 672), so its patch is 2.0
    dative of every class: Späher, Kampfschiff, Kolonieschiff, Satellit); a report that opens with the
    fleet ("Ein Spatz (1/1) Späher auf Sooltar gebaut.") keeps "Ein". Only in a German game
    (`js/languages.js` `dativeAfterVon`; the blank's place in the sentence from `engine.js` `say0`).
+
+13. **`manualTypos`: the printed manual's two typos in Help** (added 13 Dec 2026, at Jake's ask; a fix to Help's text, not to the rules).
+   The printed MS-DOS manual that DOS 2.0's Help opens (`assets/manuals/2.0-dos-printed/`) has two typos, found by checking
+   every word against Jake's scans (`tools/manuals/import-2.0-dos/README.md`): "Reed, Write, Create, Erase, Modify" on p. 3
+   (the NetWare directory's attributes) and "too fit on the screen" on p. 48. *Fix:* in a game with the patch on, the Help menu
+   opens the manual with `?patch=1` (`manualFor` in `js/skins/classic/ui.js`), and the pages' `typos.js` puts "Read" and "to fit"
+   in their place, each dotted with the printed word as its title; the links keep the choice. The scanned PDF and a game without
+   the patch show the book as printed. Only DOS 2.0 (the edition "DOS and Windows 3.1", its Windows look too); Mac 1.2F's Help opens the Mac 2.0 manual, Mac 2.0.1's the same. The translated pages never had the typos (they read "Read"), so only the English page changes. Other typos may remain:
+   the list is what a word-by-word search of the transcription found (no unknown word but "Reed"; no doubled word), not a proof-read.
 
 ### Quirk or design (left as released)
 

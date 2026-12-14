@@ -144,8 +144,9 @@ class Manual:
         return ('<!doctype html>\n<html lang="en">\n<head>\n<meta charset="utf-8">\n'
                 '<meta name="viewport" content="width=device-width, initial-scale=1">\n'
                 '<title>%s</title>\n<link rel="stylesheet" href="style.css">\n</head>\n<body>\n<main>\n'
-                '<nav class="top">%s</nav>\n<h1>%s</h1>\n%s\n<footer>%s</footer>\n</main>\n</body>\n</html>\n'
-                % (re.sub(r'<[^>]+>', '', self.inline(title)), ' '.join(nav), self.inline(title), body, self.inline(footer) if footer else self.meta['footer']))
+                '<nav class="top">%s</nav>\n<h1>%s</h1>\n%s\n<footer>%s</footer>\n</main>\n%s</body>\n</html>\n'
+                % (re.sub(r'<[^>]+>', '', self.inline(title)), ' '.join(nav), self.inline(title), body, self.inline(footer) if footer else self.meta['footer'],
+                   ('<script src="%s" defer></script>\n' % self.meta['script']) if self.meta.get('script') else ''))
 
     def build(self, outdir):
         os.makedirs(outdir, exist_ok=True)
@@ -180,6 +181,7 @@ class Manual:
             open(os.path.join(outdir, name + '.html'), 'w', encoding='utf-8', newline='\n').write(h)
         # css + images
         shutil.copyfile(os.path.join(self.dir, 'style.css'), os.path.join(outdir, 'style.css'))
+        if self.meta.get('script'): shutil.copyfile(os.path.join(self.dir, self.meta['script']), os.path.join(outdir, self.meta['script']))
         for src, dst in self.images.items():
             shutil.copyfile(os.path.join(self.dir, 'img', src), os.path.join(outdir, dst))
         return pages
