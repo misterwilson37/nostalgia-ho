@@ -1048,6 +1048,19 @@ function dragColonyBar20(G, p, s, i, v) {
   vbarDrag(b, i, v, !!E.rules(G).vbarPoll);
   return setBars20(s, b[0], b[1], b[2]).slice();
 }
+// a research bar dragged (the Technology window: DoVBarClick kind 2, the same
+// sharing as a colony's bars, above; Windows 4.0.5's FUN_0045a5d6 too, which
+// goes round while the button is down as the Mac's does): the shares per
+// mille as they stand (the panel keeps them as fractions of 1: x 1,000), a
+// step or, with rs.vbarPoll, as many as the loop takes; kept as fractions
+function dragTechV(G, p, key, pm) {
+  const L = E.TECHS.filter(k => !(k === 'radical' && E.feature(G, 'noRadical')));
+  const i = L.indexOf(key); if (i < 0) return;
+  const tot = L.reduce((a, k) => a + (p.talloc[k] || 0), 0), sc = tot > 2 ? 1 : 1000;
+  const b = L.map(k => Math.round((p.talloc[k] || 0) * sc));
+  vbarDrag(b, i, pm, !!E.rules(G).vbarPoll);
+  L.forEach((k, j) => { p.talloc[k] = b[j] / 1000; });
+}
 // the colony's class (slot +0x12): 0 paying, 1 losing, 2 losing with a
 // gravity ratio over 2.56 (FUN_1040_27ee @1040:2f55-2f96, FUN_1040_3645)
 const cls20 = (p, s) => s.cls20 != null ? s.cls20 : (s.oInc || 0) >= 0 ? 0 : hab(p, s).gR > 256 ? 2 : 1;
@@ -2304,6 +2317,8 @@ E.registerRules('dos', Object.assign({}, O, {
   terraLeft: terraLeft20, setColonyBars: setColonyBars20,
   // a colony's three bars per mille (-1 finished) and a drag on one (the planet window's DoVBarClick, above)
   colonyBars3: (G, p, s) => bars20(s).slice(), dragColonyBar: dragColonyBar20, vbarStep, vbarDrag,
+  // a research bar dragged (DoVBarClick kind 2)
+  dragTech: dragTechV,
   // CONFIRMED (FUN_1020_35f9 @1020:3709-3774, the compare at 1020:3721-372c):
   // a slot given more than $2,000,000 gets ceil(money / trunc(total / 1000))
   // per mille (two signed long divides, FUN_1000_11ac), the others

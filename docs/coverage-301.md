@@ -415,7 +415,7 @@ dragging a fleet): the remake has its own windows for them, and the rule behind 
 | `InitVLogBarAmts` @d0004 | colony bar scale | NOT A RULE | interface |
 | `GetVPercBarAmt` @d0118 | colony bar | NOT A RULE | interface |
 | `DrawVBarControl` @d0164 | colony bar | NOT A RULE | display |
-| `DoVBarClick` @d0582 | drag a research bar or a colony bar | RULE, implemented | the Technology and planet windows (interface) |
+| `DoVBarClick` @d0582 | drag a research bar (kind 2: while the button is down, a step from where the last left the bars, as 1.2's; 14 Dec 2026) or a colony bar | RULE, implemented | js/rules-dos.js dragTech (dragTechV, rs.vbarPoll); the planet window's pie is `DoPieClick` |
 | `InitHLogBarAmts` @d091c | budget bar scale | NOT A RULE | interface |
 | `GetHPercBarAmt` @d0a30 | budget bar | NOT A RULE | interface |
 | `DrawHBarControl` @d0a7c | budget bar | NOT A RULE | display |

@@ -457,7 +457,7 @@ gift's giver told at the end of the turn (`giftNewsAtEnd`). What is left for the
   dialog's byte +0x1aa (0 when the form opens) and `FUN_0004435a` limits the count by Ship Savings with
   it off and by Ship Savings less the borrowing limit with it on. A plain check box in the window.
 - **Research bars** (done, `rs.dragTech`): `FUN_00049496` drags them with the budget bars' code, per mille
-  (`dragTechPalm`).
+  (`rs.dragTech`, js/rules-original.js `dragTech505` since 14 Dec 2026: 5.0.5's `FUN_1008a7a0` is the same code).
 - **Tap on the Savings bar while dipping** opens Dip Into Savings: already done (`barLockedPalm`, `dip`).
 - **Message History's Evacuate** (done, `rs.messageEvacuate`): `FUN_00040232`'s button, on a message about
   your own colony; 5.0.5's one-in-three jokes; an evacuating colony is let off without a question.

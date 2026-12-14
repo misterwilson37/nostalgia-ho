@@ -1828,8 +1828,8 @@ function renderPanel() {
   const tb = el('section', { class: 'box' }, el('h3', { 'data-help': 'tech' }, 'Technology'));
   const techSpend = spendable * p.budget.tech;
   const tents = HO.TECHS.filter(k => !(k === 'radical' && HO.feature(G, 'noRadical'))).map(k => ({ key: k, get: () => p.talloc[k], set: (v) => p.talloc[k] = v }));
-  // rs.dragTech (the Palm: per mille like the budget bars): the shares are kept as they stand
-  // (a total of 1,000 per mille is 1), not scaled to add up to 1 whatever happens
+  // rs.dragTech (every version: DoVBarClick kind 2, FUN_0045a5d6, FUN_1010_060a, FUN_1008a7a0): the shares are kept
+  // as they stand (a total of 1,000 per mille is 1), not scaled to add up to 1 whatever happens
   const tdrag = HO.rules(G).dragTech;
   let tt = tents.reduce((a, e) => a + e.get(), 0) || 1; if (tdrag) tt = tt > 2 ? 1000 : 1; tents.forEach(e => e.set(e.get() / tt));
   const tnames = { range: 'Range', speed: 'Speed', weapons: 'Weapons', shields: 'Shields', mini: 'Mini', radical: 'Radical' };

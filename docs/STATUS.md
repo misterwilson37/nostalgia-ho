@@ -122,8 +122,16 @@ private repo, `originals/mac-2.0-manual/`) is now 2.0.1's Help the same way (7 D
   control only while neither bar is finished, the skins now read the bars (they had guessed from the temperature and the metal). Tested
   headless 14 Dec 2026: the drags in mac12/12, mac10/10, dos/dos (the bars as worked out by hand from the code), mac5, w95, ios; not
   tested: the Amiga, the Palm and Mac 2.0.1 (the same code as mac12). Open: 5.0.5's beep when a flag of the game's is set (`FUN_100de420()
-  + 4`, not read); 4.0.5's "turn ended" warning (online). **Open:** the technology bars (all but the Palm's) still use the remake's own
-  sharing, not each version's (1.2 `DoVBarClick @c0446` kind 2, 5.0.5 `FUN_1008a7a0`, and the rest): next.
+  + 4`, not read); 4.0.5's "turn ended" warning (online). **The technology bars, done 14 Dec 2026**
+  (they had shared out the remake's own way, from the bars as the drag began, in every version but the Palm): `rs.dragTech` in every ruleset.
+  1.0 to 4.0.5 share as the planet bars do (`DoVBarClick` kind 2: Mac 1.2F and 2.0.1 @c0446, 3.0.1 @d0582, 4.0.5 @5060c, and Windows 4.0.5's
+  `FUN_0045a5d6`, all going round while the button is down; WINHO.EXE's `FUN_1010_060a` and the Amiga's `FUN_001126a0`, a step a move:
+  js/rules-dos.js `dragTechV`, `rs.vbarPoll` in 1.0, 1.2, 2.0.1 Mac, 3.0.1 and both 4.0.5s); 5.0.5, iOS and Android as the Palm did
+  (`FUN_1008a7a0`, which is the Palm's `FUN_00049496` line for line: js/rules-original.js `dragTech505`). Dragged to the bottom, the older
+  versions leave the bar at 1 (the truncation), 5.0.5 at 0 (the rest to the first bar). Tested 14 Dec 2026: the five Mac and DOS research
+  windows (mac12/12, mac2c/mac20, dos/dos, mac3c/301, mac4c/mac405) and mac10/10 dragged in the browser, the shares as the code gives them;
+  `tools/bar-drag.js` over 21 skin x ruleset pairs (the panel's research bars in classic and the Amiga); every ruleset's `dragTech` on the
+  same moves in Node. Not tested by hand: the Windows 95 and Palm research windows (the panel's bars, the same code).
 - **Testing in Firefox:** ~~the real-play drag checks have only been run in Chromium~~ done at desktop size 10 Dec 2026 (`docs/real-play.md`,
   "Firefox"): everything it found was the tool's, now fixed (the 17 shared failures, the last four ios/android ones 12 Dec 2026). Chromium's full
   desktop matrix was 229 of 234 ok before those four, Firefox passes every configuration that had failed. Left: a full Firefox matrix after the

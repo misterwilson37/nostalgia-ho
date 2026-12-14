@@ -2113,6 +2113,8 @@ const hall301 = {
 const STAR_NAMES = D.starNames.concat(['Hope']);
 
 E.registerRules('301', Object.assign({}, D, {
+  // CONFIRMED (DoVBarClick @d0582): a drag on a research bar goes round while the button is down, moved or not (rs.dragTech, js/rules-dos.js)
+  vbarPoll: true,
   label: 'Mac 3.0.1 (1993)',
   fleetDesc: fleetDesc301, otherFleetRow: otherFleetRow301,
   shipsDesc: undefined, // (not 2.0's, rules-dos FLEET20: 3.0.1 sends no "Built %s at %s." report, its STR# lists have no such line, checked 7 Dec 2026)

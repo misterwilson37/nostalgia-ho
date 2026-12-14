@@ -2724,6 +2724,30 @@ const evacuateToggle = {
 // takes what is left. Bars that can't move keep their shares, so the total
 // can then be over 1,000. (4.0.5 used DetermineNewLevels here.) The remake
 // does the same at every move, from where the last move left the shares.
+// CONFIRMED (FUN_1008a7a0, the bar control of the budget (kind 2) and the research window (any
+// other kind; bar 5, Radical, opens its window from its name); the Palm's FUN_00049496 line for
+// line, the iOS HoBarLayer's handleTouch): a
+// research bar is dragged like a budget bar, per mille as the shares stand, the others in
+// proportion to their shares (each loses trunc(change x its share / their total)), all to 0
+// under a rise bigger than they hold, the fall split between them when they are all 0, and the
+// dragged bar 1,000 less the others (dragged to 0, the first bar takes what is left). No
+// research bar is locked (only below 0, which doesn't happen). Each move of the pen starts from
+// the shares the last move left (rs.dragTech, like rs.dragShare).
+function dragTech505(G, p, key, pm) {
+  const L = E.TECHS.filter(k => !(k === 'radical' && E.feature(G, 'noRadical')));
+  const idx = L.indexOf(key); if (idx < 0) return;
+  const v = L.map(k => Math.round((p.talloc[k] || 0) * 1000)), to = Math.max(0, Math.min(1000, pm)), delta = to - v[idx];
+  if (!delta) return;
+  const n = L.length - 1;
+  let sum = 0; v.forEach((x, i) => { if (i !== idx) sum += x; });
+  if (sum === 0 && delta < 0) { const q = trunc(-delta / Math.max(1, n)); v.forEach((x, i) => { if (i !== idx) v[i] = q < 2 ? 1 : q; }); }
+  else if (sum < delta && delta > 0) v.forEach((x, i) => { if (i !== idx) v[i] = 0; });
+  else if (sum !== 0) v.forEach((x, i) => { if (i !== idx) v[i] = x - trunc(delta * x / sum); });
+  let T = 0; v.forEach((x, i) => { if (i !== idx) T += x; });
+  if (to === 0) { v[idx] = 0; if (1000 - T > 0) { const j = idx === 0 ? 1 : 0; v[j] += 1000 - T; } }
+  else v[idx] = Math.max(0, 1000 - T);
+  L.forEach((k, i) => { p.talloc[k] = v[i] / 1000; });
+}
 function dragShare505(G, p, key, pm) {
   const L = slots505(G, p), k = key === 'savings' ? 'sav' : typeof key === 'number' || /^\d+$/.test(key) ? +key : key;
   const idx = L.indexOf(k); if (idx < 0) return;
@@ -3064,6 +3088,7 @@ Object.defineProperties(E.RULESETS.original, Object.fromEntries(Object.entries({
   // bars (barLocked505) and the battle window's ship panel (battlePanel505)
   barScale: { budget: 'log', tech: 'log' }, barGrid: { n: 10, tick: 3, line: true, color: '#bbffff', tech: true } /* FUN_1008aff0: ten lines through both kinds of bar (budget and technology), a black tick 3 pixels long at the top, then the line in pen mode 0x24 (transparent: the fore colour, solid) in RGB (0xbb80, 0xffff, 0xffff), the palette's entry at +0x7e (PEF data 0x23788 + 0x7e); (187, 255, 255) on white, on the bars and on the technology box's blue in an OS 9 run (private audit/mac-5.0.5/claude-check/mac505-os9-03-main.png). The op colour (+0x1e) set with it doesn't count in that mode. (The Palm's own: rules-palm) */, barLocked: barLocked505, battlePanel: battlePanel505, battlePanelIn: battlePanel505In, battlePanelWords: words505,
   fleetFor: fleetFor505, shipsAdded: shipsAdded505, yardRoom: yardRoom505, buildFailed: buildFailed505, addMasterPoints: addMasterPoints505,
+  dragTech: dragTech505,
   bars: bars505, setBars: setBars505, slots301: slots505, colSlots: colSlots505, keyPm, setKeyPm, giveBarPercent: giveBar505, share505,
   terraLeft: (G, p, s) => bars505(s)[0] !== -1,
   // the windows (the skin builds them; docs/coverage-505.md)

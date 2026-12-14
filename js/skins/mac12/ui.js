@@ -3490,7 +3490,7 @@ function techBox12() {
     vbars(q, x0, 15, vals(), 2, names, toPix, geo);
   };
   draw();
-  dragBars(q, x0, 15, vals, 2, (v, end) => { if (v) { keys.forEach((k, i) => { p.talloc[k] = v[i] / 1000; }); draw(); } if (end) { a.save(); a.renderPanel(); } }, fromPix, geo);
+  dragBars(q, x0, 15, vals, 2, (v, end) => { if (v) draw(); if (end) { a.save(); a.renderPanel(); } }, fromPix, geo, (i, v) => { H().rules(g).dragTech(g, p, keys[i], v); return vals(); }); // (DoVBarClick kind 2: rs.dragTech)
   if (rad) q.c.classList.add('remake12');
   return a.el('section', { class: 'box tech12', 'aria-label': W.head }, titleBar12(bw), q.c);
 }
@@ -3720,8 +3720,9 @@ function techBox301() {
     const pt = q.at(ev), i = Math.floor((pt.h - 87) / 22), off = (pt.h - 87) - 22 * i;
     if (i < 0 || i >= keys.length || off < 0 || off >= 15 || pt.v < 13 || pt.v > 74) return; // (to just above the names: a finger on a short bar lands under its base line)
     ev.preventDefault();
-    const start = vals(), sc = H().barScale(G(), 'tech');
-    const move = (e) => { const px = Math.max(0, Math.min(50, 66 - q.at(e).v)); const nv = spread(start, i, sc.toValue(px / 50)); keys.forEach((k, j) => { p.talloc[k] = nv[j] / 1000; }); draw(); };
+    const sc = H().barScale(G(), 'tech');
+    // (DoVBarClick kind 2 @d0582, 4.0.5's @5060c: each step from the shares as they stand, rs.dragTech)
+    const move = (e) => { const px = Math.max(0, Math.min(50, 66 - q.at(e).v)); H().rules(G()).dragTech(G(), p, keys[i], Math.trunc(sc.toValue(px / 50))); draw(); };
     const up = (e) => { window.removeEventListener('pointermove', move); window.removeEventListener('pointerup', up); move(e); a.save(); a.renderPanel(); };
     window.addEventListener('pointermove', move); window.addEventListener('pointerup', up); move(ev);
   });

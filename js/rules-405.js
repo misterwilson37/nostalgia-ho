@@ -2501,6 +2501,8 @@ const TIME_LIMIT_405 = {
   },
 };
 E.registerRules('405', Object.assign({}, D, {
+  // CONFIRMED (FUN_0045a5d6; the Mac's DoVBarClick @5060c): a drag on a research bar goes round while the button is down, moved or not (rs.dragTech, js/rules-dos.js)
+  vbarPoll: true,
   // CONFIRMED (the profile's fallbacks at FUN_0047d8e8's callers: reviewBattles 1; shot 040 has Review ticked): Review Announced
   // Battles starts on, so a battle opens as its report is announced (it had started off, DOS 2.0's). Jake, 18 Nov.
   // CONFIRMED (Windows FUN_00410d1c and the profile's fallbacks, shipShootDelay 10, pollTicks 60; Mac doPreferencesDialog @1045fe: SetCtlMin 4,

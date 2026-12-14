@@ -436,7 +436,7 @@ Mac 4.0.5") lists what the names corrected and where the Mac differs.
 
 Read for Joe Williams' notes (`docs/405-findings.md`, "Bars and battles"). Windows:
 `FUN_0045aa60` and `FUN_00459ba0` (the log tables), `FUN_0045c02c` (the budget drag, read
-before for the lock), `FUN_0045a5d6` (the research drag), `FUN_0045aae1` (the drawing),
+before for the lock), `FUN_0045a5d6` (the research drag: going round while the button is down, as the Mac's `DoVBarClick` @5060c does, js/rules-dos.js `dragTech`, 14 Dec 2026), `FUN_0045aae1` (the drawing),
 `FUN_0047d8e8` / `FUN_0047d859` with "useLogScale" (the setting), the battle strings
 1081-1091. Mac: `InitHLogBarAmts` @50924, `GetHPercBarAmt` @50a40, `DrawHBarControl`
 @50a80, `DoHBarClick` @514e2, `InitVLogBarAmts` @5000c, `DoVBarClick` @5060c,

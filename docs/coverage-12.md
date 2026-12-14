@@ -393,7 +393,7 @@ routines, so "Not a rule" here is no longer "unread" there.
 | `InitVLogBarAmts` @c0004 | colony bar scale | NOT A RULE | interface |
 | `GetVPercBarAmt` @c0118 | colony bar | NOT A RULE | interface |
 | `DrawVBarControl` @c0164 | colony bar | NOT A RULE | drawing |
-| `DoVBarClick` @c0446 | drag a colony bar (terraform/mine/ships); a bar below 0 (finished) can't be dragged; while the button is down, a step from where the last left the bars, moved or not (14 Dec 2026) | RULE, implemented | js/rules-dos.js vbarStep, dragColonyBar with rs.vbarPoll |
+| `DoVBarClick` @c0446 | drag a colony bar (terraform/mine/ships, kind 1) or a research bar (kind 2); a bar below 0 (finished) can't be dragged; while the button is down, a step from where the last left the bars, moved or not (14 Dec 2026) | RULE, implemented | js/rules-dos.js vbarStep, dragColonyBar, dragTech (dragTechV) with rs.vbarPoll |
 | `InitHLogBarAmts` @c07be | budget bar scale: the log table, used while the setup's +0x2a is set (0 by default; a click above the bars flips it, `DoHBarClick`) (October 2026) | NOT A RULE | interface (`rs.barScale`) |
 | `GetHPercBarAmt` @c08d2 | budget bar: a share's pixel on the log table (October 2026) | NOT A RULE | interface (engine `BAR_SCALES.log`) |
 | `DrawHBarControl` @c091e | budget bar | NOT A RULE | drawing |

@@ -262,7 +262,7 @@ window.HOMAC10_BUILD = (K) => {
     draw();
     q.c.dataset.bars = JSON.stringify(vals().map((v, i) => ({ x: bx + step * i, y: 7, w: bw, h: 50, vert: true, frac: toPix(v) / 50, label: names[i] })));
     q.c.dataset.w = String(Wd); q.c.dataset.h = String(HT);
-    K.dragBars(q, 96, 7, vals, 2, (v, end) => { if (v) { keys.forEach((k, i) => { p.talloc[k] = v[i] / 1000; }); draw(); } if (end) { a.save(); a.renderPanel(); } }, fromPix, geo);
+    K.dragBars(q, 96, 7, vals, 2, (v, end) => { if (v) draw(); if (end) { a.save(); a.renderPanel(); } }, fromPix, geo, (i, v) => { H().rules(g).dragTech(g, p, keys[i], v); return vals(); }); // (DoVBarClick kind 2: rs.dragTech)
     return q.c;
   }
 

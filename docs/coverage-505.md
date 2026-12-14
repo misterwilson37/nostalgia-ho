@@ -216,7 +216,7 @@ Every routine in the PowerPC program of Spaceward Ho! 5.0.5 for Mac OS 9 and X (
 | `FUN_10088eb0` | Split fleets | Rule, implemented | js/ai-original.js splitFleets |
 | `FUN_10088fd0` | Busy fleets | Rule, implemented | js/ai-original.js markUsedFleets |
 | `FUN_1008a030` | Bars that can't be dragged (evacuating, finished, Savings while dipping) | Rule, implemented | js/rules-original.js dragShare505 |
-| `FUN_1008a7a0` | Dragging a budget bar | Rule, implemented | js/rules-original.js dragShare505 |
+| `FUN_1008a7a0` | Dragging a budget bar or a research bar | Rule, implemented | js/rules-original.js dragShare505, dragTech505 (rs.dragTech, 14 Dec 2026) |
 | `FUN_1008c5f4` | A press on the map's star box gauge (`FUN_100932e0`'s rect grown 6 each way, its foot 10 lower; shown by `FUN_100931e0` when neither bar is -1): while the button is down Mining (+4) trunc((v - the rect's top) x 1,000 / 47), Terraforming the rest; `FUN_100933f0` draws the marker from Mining. A flag of the game's (`FUN_100de420()` + 4) beeps instead: not read, not built (14 Dec 2026) | Rule, implemented | js/skins/mac5/screen.js gaugeOf |
 | `FUN_1008c5f0` | Map clicks and fleet dragging: a dragged fleet gets DeterminePath's route (`FUN_1008d140` @1008ce2c; command-drag @1008cdac; option-click stops by hand, `FUN_1008d680`); no route, no orders (alert 6004.30 once) | Rule, implemented | ui.js map; engine orderMove; js/rules-original.js route, js/ai-original.js mapRoute |
 | `FUN_10061af0` | Command status: Send Message (0x13ab) on only while the outbox (player +0x1058) holds fewer than 3, and the other commands' states | Rule, implemented | js/rules-original.js chatLimit |
