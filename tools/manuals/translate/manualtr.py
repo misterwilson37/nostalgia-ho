@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Translate a manual's pages without touching its markup.   Version 1.4.0 (1.4.0: the footer names New World Computing for the printed MS-DOS manual; 1.1.0: Spanish footer; 1.2.0: Turkish footer; 1.3.0: a second sentence in every footer, pointing at the Ho menu's "Translation notes…"; pages that stay English (ENGLISH_ONLY: 3.0.1's Last Minute Notes) are left out and linked to the English one)
+"""Translate a manual's pages without touching its markup.   Version 1.5.0 (1.5.0: a link to another manual's page goes to that manual's translation into the same language when one exists, so the printed MS-DOS manual's cover note and footnote reach the translated older text; 1.4.0: the footer names New World Computing for the printed MS-DOS manual; 1.1.0: Spanish footer; 1.2.0: Turkish footer; 1.3.0: a second sentence in every footer, pointing at the Ho menu's "Translation notes…"; pages that stay English (ENGLISH_ONLY: 3.0.1's Last Minute Notes) are left out and linked to the English one)
 
   python3 tools/manuals/translate/manualtr.py extract <folder> [--root .]
   python3 tools/manuals/translate/manualtr.py build   <folder> <code> [--root .] [--check]
@@ -183,6 +183,10 @@ def cmd_build(folder, code, root, check=False):
             u = e.get('href')
             if u and asset_ok(u) and os.path.basename(u.split('#')[0].split('?')[0]) in ENGLISH_ONLY:
                 e['href'] = f'../{folder}/' + u
+        for e in s.find_all('a'):
+            m = re.match(r'^\.\./([^/]+)/([^/?#]+\.html?)((?:[#?].*)?)$', e.get('href') or '')
+            if m and m.group(1) != folder and not m.group(1).endswith('-' + code) and os.path.exists(os.path.join(root, 'assets/manuals', f'{m.group(1)}-{code}', m.group(2))):
+                e['href'] = f'../{m.group(1)}-{code}/{m.group(2)}{m.group(3)}'
         for tag, attr in (('img', 'src'), ('link', 'href'), ('script', 'src'), ('a', 'href'), ('td', 'background'), ('body', 'background')):
             for e in s.find_all(tag):
                 u = e.get(attr)
