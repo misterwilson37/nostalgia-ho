@@ -215,6 +215,9 @@ fr: {
     'You said "!$@*$&@!" to %s.': ['Je crois bien que vous avez dit “!$@*$&@!” à %s...', 'You said “#!$@*$&@•™!” to %s.'],
   },
   own: {
+    // the 'turn ended' alert of online play (Windows 4.0.5 string 525, its typo and double space; Mac 4.0.5 STR# 6180 #25)
+    'Sorry, but you have already ended you turn.  Although you can look at information, no changes can be made until next turn.': 'Désolé, mais vous avez déjà terminé votre tour. Vous pouvez consulter les informations, mais aucun changement n\u2019est possible avant le prochain tour.',
+    'Sorry, but you have already ended your turn. Although you can look at information, no changes can be made until next turn.': 'Désolé, mais vous avez déjà terminé votre tour. Vous pouvez consulter les informations, mais aucun changement n\u2019est possible avant le prochain tour.',
     // ---- 5.0.5 (and the Palm): its own lines that iOS rewrote or left out ----
     // the first messages (hints 1-3, the mouse's words where iOS has the finger's)
     // the hints iOS dropped or rewrote for touch
@@ -972,6 +975,9 @@ tr: {
     'You sent a message to %s saying you own %s.': ['Sen %sye mesaj gönderip dedin ki,  %s senin malındır.', 'You told %s that you own %s.'],
   },
   own: {
+    // the 'turn ended' alert of online play (Windows 4.0.5 string 525, its typo and double space; Mac 4.0.5 STR# 6180 #25)
+    'Sorry, but you have already ended you turn.  Although you can look at information, no changes can be made until next turn.': 'Üzgünüm, ama sıranı zaten bitirdin. Bilgilere bakabilirsin, ama bir sonraki tura kadar hiçbir değişiklik yapılamaz.',
+    'Sorry, but you have already ended your turn. Although you can look at information, no changes can be made until next turn.': 'Üzgünüm, ama sıranı zaten bitirdin. Bilgilere bakabilirsin, ama bir sonraki tura kadar hiçbir değişiklik yapılamaz.',
     // ---- 5.0.5 (and the Palm) ----
     'Click and hold for a second to cancel a fleet\'s movement.': 'Filonun hareketini iptal etmek için ona tıkla ve bir saniye basılı tut.',
     'There\'s a contextual menu in the map window for convenience.': 'Kolaylık olsun diye harita penceresinde bir bağlam menüsü var.',
@@ -1136,6 +1142,9 @@ de: {
     'Your message to %s: %s': ['Sie senden einen Funkspruch an %s: %s', 'You sent a message to %s saying you like %s.'],
   },
   own: {
+    // the 'turn ended' alert of online play (Windows 4.0.5 string 525, its typo and double space; Mac 4.0.5 STR# 6180 #25)
+    'Sorry, but you have already ended you turn.  Although you can look at information, no changes can be made until next turn.': 'Tut mir leid, aber Sie haben Ihren Zug bereits beendet. Sie können sich Informationen ansehen, aber bis zum nächsten Zug sind keine Änderungen möglich.',
+    'Sorry, but you have already ended your turn. Although you can look at information, no changes can be made until next turn.': 'Tut mir leid, aber Sie haben Ihren Zug bereits beendet. Sie können sich Informationen ansehen, aber bis zum nächsten Zug sind keine Änderungen möglich.',
     // ---- 5.0.5's reports (Report Window Templates; the Palm's and iOS's too) ----
     'Designed by Joe Williams.': 'Spieldesign von Joe Williams.',
     'Spaceward Ho! by Peter Commons. Designed by Joe Williams.': 'Spaceward Ho! von Peter Commons. Spieldesign von Joe Williams.',
@@ -1488,6 +1497,9 @@ de: {
 // =====================================================================
 es: {
   own: {
+    // the 'turn ended' alert of online play (Windows 4.0.5 string 525, its typo and double space; Mac 4.0.5 STR# 6180 #25)
+    'Sorry, but you have already ended you turn.  Although you can look at information, no changes can be made until next turn.': 'Lo siento, pero ya has terminado tu turno. Puedes consultar la información, pero no se pueden hacer cambios hasta el próximo turno.',
+    'Sorry, but you have already ended your turn. Although you can look at information, no changes can be made until next turn.': 'Lo siento, pero ya has terminado tu turno. Puedes consultar la información, pero no se pueden hacer cambios hasta el próximo turno.',
     // ---- 2.0's reports (and 1.2's, the same line for line) ----
     'Spaceward Ho! Version 1.2 by Peter Commons.': 'Spaceward Ho! Versión 1.2, de Peter Commons.',
     'Spaceward Ho! Version 2.0.1 by Peter Commons.': 'Spaceward Ho! Versión 2.0.1, de Peter Commons.',

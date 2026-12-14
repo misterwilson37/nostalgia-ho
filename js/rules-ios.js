@@ -280,6 +280,7 @@ const battlePanelIn = (tr) => E.makeBattlePanel({
 });
 const battlePanelIOS = battlePanelIn(null);
 const rs = Object.assign(base, {
+  turnEnded: null, // (no network game: 5.0.5's ended-turn check, rules-original.js turnEnded, isn't theirs)
   exploredList: null, // (iOS had no list of explored stars: the page's own, js/skins/classic/ui.js openStarList)
   label: 'iOS 1.2.9 (2017)',
   barLocked: barLockedIOS, battlePanel: battlePanelIOS, battlePanelIn,

@@ -64,6 +64,7 @@ Every routine in SPACEHO.EXE, the Windows 95 program of Spaceward Ho! 4.0.5 (Del
 | `FUN_0042b278` @42b278 | `OrganizeFleets` @f3804 | OrganizeFleets: as 3.0.1 | Rule, implemented | js/rules-301.js organized301 (shared) |
 | `FUN_0042e480` @42e480 | `Distance` @171164 | Distance trunc((10 max + 3 min + 9) / 10) | Rule, implemented | js/rules-405.js distance |
 | `FUN_0042e806` @42e806 | `GetPlayerStarNum` @1714e2 | Slot of a star in the player's list | Rule, implemented | js/rules-405.js slots |
+| `FUN_0042f455` @42f455 | `GiveTurnEndedWarning` @171f80 | An order after the network turn is ended: Windows counts the tries and shows string 525 at the third, no beep; the Mac beeps the first two and shows STR# 6180 #25 at the third (callers in docs/online.md, "After End Turn") | Rule, implemented | js/rules-405.js, js/rules-mac405.js turnEnded (14 Dec 2026) |
 | `FUN_0042f4b3` @42f4b3 | `CreateDistArray` @17217a | Distance table built once | Rule, implemented | js/rules-405.js distance |
 | `FUN_0042f60c` @42f60c | `MetalToMoney` @17261a | MetalToMoney ceil(m^2/400) (625 with the bonus) | Rule, implemented | js/rules-405.js mineMoney |
 | `FUN_00431bf0` @431bf0 | `PerformEndTurn` @c000c | End Turn driver: one FUN_004320f8 call per 10-year step | Rule, implemented | engine endTurn (yearsPerTurn) |

@@ -386,6 +386,7 @@ function playersList() {
       if (!pacts || over()) pop.disabled = true;
       pop.addEventListener('change', () => {
         const v = pop.value;
+        if (a.turnLock && a.turnLock('alliances')) { pop.value = H().isBuddy && H().isBuddy(g, a.ME, p.id) ? 'buddy' : (me.allies || []).includes(p.id) ? 'ally' : 'enemy'; return; } // (FUN_100a5530: a beep, player byte +4 set)
         try {
           H().setPact(g, a.ME, p.id, 'ally', v === 'ally' || v === 'buddy');
           H().setPact(g, a.ME, p.id, 'buddy', v === 'buddy');
@@ -1963,6 +1964,7 @@ function gaugeOf(st) {
   hit.addEventListener('pointerdown', (e) => {
     const a = A(); if (!a || st.owner !== a.ME) return;
     e.preventDefault(); e.stopPropagation();
+    if (a.turnLock && a.turnLock('gauge')) return; // (FUN_1008c5f4 @1008c614: a beep once the turn is ended)
     const r = g.getBoundingClientRect(), k = r.height / 61;
     const set = (ev) => {
       const rs = H().rules(a.G), y = Math.floor((ev.clientY - r.top) / k), v = Math.max(0, Math.min(1000, Math.trunc((y - 10) * 1000 / 47)));

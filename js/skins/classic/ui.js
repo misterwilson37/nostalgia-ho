@@ -282,6 +282,7 @@ const evacuateShown = () => HO.rules(G).evacuateCommand !== false;
 // notice: true } (said, then done). Sounds 7002 on, 4000 off. Without it, the
 // remake's own confirmation and an immediate HO.evacuate.
 function evacuateClick(sid, tog) {
+  if (turnLock('evacuate')) return;
   const t = tog || HO.rules(G).evacuateToggle, s = G.stars[sid];
   // 3.0.1's and 4.0.5's "Hope" and "Ship" jokes (rs.evacuateJoke) in place of the remake's question
   // (and with Full Hoedown's "Every version's jokes", the Kansas joke the other versions have: HO.hoedownEvacuate)
@@ -1216,6 +1217,7 @@ function onUp(e) {
   }
   if (scrapBlocks(f) && tgt != null && tgt !== f.star) { toast(scrapWords('heap')); HO.cancelMove(G, f); Sound.play(4000); } // (FollowPathDrag @1516d8-151702: the alert, no path, sound 4000)
   else if (tgt == null || tgt === f.star) { if (f.dest != null) { HO.cancelMove(G, f); Sound.play(4000); } }
+  else if (turnLock('route')) { draw(); renderPanel(); return; }
   else if (HO.orderMove(G, f, tgt)) {
     Sound.play(4001);
     // (1.2's FollowPathDrag @c69d6: an empty colony ship sent away from your colony to a star not yours: ALRT 3300)
@@ -1607,6 +1609,7 @@ Object.assign(List, {
     if (f && tgt != null) {
       if (scrapBlocks(f) && tgt !== f.star) { toast(scrapWords('heap')); HO.cancelMove(G, f); Sound.play(4000); }
       else if (tgt === f.star) { if (f.dest != null) { HO.cancelMove(G, f); Sound.play(4000); } }
+      else if (turnLock('route')) {}
       else if (HO.orderMove(G, f, tgt)) Sound.play(4001);
       else if (autoRoute(f, tgt)) Sound.play(4001);
       else { Sound.play(7016); fuelAlert(); }
@@ -1670,6 +1673,7 @@ function bar(label, val, max, onSet, opts) {
   // and 4.0.5 PlaySound / MessageBeep), or Dip Into Savings, or nothing
   const refused = () => { if (lk.dip) openDip(); else if (!lk.silent) beep(); };
   track.addEventListener('pointerdown', guard((ev) => {
+    if (opts.act && turnLock(opts.act)) return; // (online, after End Turn: rs.turnEnded)
     if (refuse) { refused(); return; }
     track.setPointerCapture(ev.pointerId); set(ev); track._drag = true;
   }));
@@ -1684,6 +1688,7 @@ function bar(label, val, max, onSet, opts) {
     const up = ev.key === 'ArrowRight' || ev.key === 'ArrowUp';
     if (!up && ev.key !== 'ArrowLeft' && ev.key !== 'ArrowDown') return;
     ev.preventDefault();
+    if (opts.act && turnLock(opts.act)) return;
     if (refuse) { refused(); return; }
     // a step of 5% of the bar's length, on its own scale
     const x = Math.max(0, Math.min(1, sc.toX((track._v || 0) * 1000) + (up ? 0.05 : -0.05)));
@@ -1820,7 +1825,7 @@ function renderPanel() {
       else if (f != null) setShare(ents, i, f);
       if (f != null) { ents.forEach((x, j) => { const r = brows[j]; if (r) { r.querySelector('.track')._v = x.get(); setFill(r.querySelector('.fill'), x.get(), bsc); const v = r.querySelector('.bval'); if (v) v.textContent = money(x.get() * spendable); } }); } // (a skin's own bar rows may have no .bval: the iOS skin's)
       if (end) { renderPanel(); save(); }
-    }, { key: 'b:' + e.key, scale: bsc, grid: rsB.barGrid && T.barGrid !== false && (!rsB.barGrid.above || i === 0) ? rsB.barGrid : null, locked: rsB.barLocked ? rsB.barLocked(G, p, e.key) : null, right: money(amt), cls: e.key === 'tech' ? 'tech' : e.key === 'savings' ? 'sav' : 'col', rowCls: (s && UI.sel === s.id ? 'hl' : '') + (s && HO.planetIncome(G, p, s) < 0 ? ' loss' : ''), help: e.key === 'tech' ? 'tech' : e.key === 'savings' ? 'savingsBar' : 'colonyBar' }));
+    }, { key: 'b:' + e.key, act: 'budget', scale: bsc, grid: rsB.barGrid && T.barGrid !== false && (!rsB.barGrid.above || i === 0) ? rsB.barGrid : null, locked: rsB.barLocked ? rsB.barLocked(G, p, e.key) : null, right: money(amt), cls: e.key === 'tech' ? 'tech' : e.key === 'savings' ? 'sav' : 'col', rowCls: (s && UI.sel === s.id ? 'hl' : '') + (s && HO.planetIncome(G, p, s) < 0 ? ' loss' : ''), help: e.key === 'tech' ? 'tech' : e.key === 'savings' ? 'savingsBar' : 'colonyBar' }));
   });
   if (net <= 0) bb.append(el('p', { class: 'warn' }, 'After supporting your colonies and paying interest, there is nothing left to spend.'));
   panel.append(bb);
@@ -1843,7 +1848,7 @@ function renderPanel() {
       else if (f != null) setShare(tents, i, f);
       if (f != null) { tents.forEach((x, j) => { const r = trows[j]; if (r) { r.querySelector('.track')._v = x.get(); setFill(r.querySelector('.fill'), x.get(), tsc); } }); }
       if (end) { renderPanel(); save(); }
-    }, { key: 't:' + e.key, vertical: T.techBars === 'vertical', scale: tsc, grid: rsB.barGrid && rsB.barGrid.tech && T.barGrid !== false ? rsB.barGrid : null, right: money(e.get() * techSpend), cls: 'tbar', title: nm && !/^\d+$/.test(nm) ? nm : tnames[e.key], help: e.key }));
+    }, { key: 't:' + e.key, act: 'tech', vertical: T.techBars === 'vertical', scale: tsc, grid: rsB.barGrid && rsB.barGrid.tech && T.barGrid !== false ? rsB.barGrid : null, right: money(e.get() * techSpend), cls: 'tbar', title: nm && !/^\d+$/.test(nm) ? nm : tnames[e.key], help: e.key }));
   });
   panel.append(tb);
   // planet
@@ -1918,7 +1923,7 @@ function planetBox(sid) {
         const pct = () => Math.round(s.terra * 100);
         const lt = el('span', { class: 'tmv' }), rt = el('span', { class: 'tmv' });
         const inp = el('input', { type: 'range', min: 0, max: 100, value: pct(), 'aria-label': 'Split between terraforming and mining',
-          oninput: (ev) => { s.terra = ev.target.value / 100; show(); }, onchange: save });
+          oninput: (ev) => { if (turnLock('gauge')) { ev.target.value = pct(); return; } s.terra = ev.target.value / 100; show(); }, onchange: save });
         const waste = el('p', { class: 'note' });
         const show = () => {
           inp.style.setProperty('--split', pct() + '%'); lt.textContent = pct() + '%'; rt.textContent = (100 - pct()) + '%'; inp.setAttribute('aria-valuetext', `${pct()}% terraforming, ${100 - pct()}% mining`);
@@ -2002,6 +2007,7 @@ const scrapBlocks = (f) => !!(f && f.scrap301 && marksScrap() && !HO.rules(G).sc
 // (rs.scrapSound false: 2.0 marks in silence, FUN_10f0_0000, Mac ScrapCurrentFleet)
 function scrapFleetNow(f) { confirmBox(`Scrap this fleet for ${Math.round(HO.TYPES ? 75 : 75)}% of its metal?`, () => { const m = HO.scrapFleet(G, f); Sound.play(7003); toast(`Scrapped for ${fmt(m)} metal.`); UI.selFleet = null; renderPanel(); draw(); save(); }); }
 function toggleScrapFleet(f) {
+  if (turnLock('scrap')) return;
   if (!marksScrap()) return scrapFleetNow(f); // (a ruleset that scraps at once, Gemini's: a skin's own Scrap Current Fleet command calls this too)
   const was = !!f.scrap301;
   HO.rules(G).flagScrap(G, f, 'command');
@@ -2095,7 +2101,8 @@ function startRoute(f) {
 function finishRoute() {
   if (!UI.route) return;
   const f = G.fleets.find(x => x.id === UI.route.fleet);
-  if (f && UI.route.stops.length && HO.orderPath(G, f, UI.route.stops)) Sound.play(4001); else if (UI.route.stops.length) toast('The first stop is out of range.');
+  if (f && UI.route.stops.length && turnLock('route')) {}
+  else if (f && UI.route.stops.length && HO.orderPath(G, f, UI.route.stops)) Sound.play(4001); else if (UI.route.stops.length) toast('The first stop is out of range.');
   UI.route = null; renderRouteBar(); renderPanel(); draw(); save();
 }
 function renderRouteBar() {
@@ -2827,6 +2834,7 @@ function openMasterList() {
 }
 function doEndTurn(confirmed) {
   if (!G || G.over) return;
+  if (turnLock('endTurn')) return; // (Windows 4.0.5's End Turn again: FUN_0046e5f5)
   if (UI.route) finishRoute();
   if (confirmed !== true && confirmed !== 'progress' && HO.feature(G, 'buildQueue') && G.opts.underfundWarnings !== false) { // (off: the Mac 1.0 skin's Spending Warnings, its manual p. 38)
     const rs = HO.rules(G), starved = rs.underfunded ? rs.underfunded(G, me()) : HO.colonies(G, ME).filter(s => s.id !== me().homeStar && !(me().budget.col[s.id] > 0));
@@ -3073,6 +3081,21 @@ window.addEventListener('keydown', (e) => {
 }, true);
 // an alert of the program's own over what is open (the New Game window stays), in the language it is written in (lang: a French
 // edition's box is French whatever the page's language): its paragraphs and an OK
+// an online order after End Turn (rs.turnEnded): the page has sent its orders
+// and waits. Windows 4.0.5 (FUN_0042f455) counts the tries and shows string 525
+// at the third; Mac 4.0.5 (GiveTurnEndedWarning) beeps the first two and shows
+// STR# 6180 #25 at the third; 5.0.5 only beeps (SysBeep, player byte +4 set).
+// act names the order; true means refused.
+const TL = { n: 0 };
+function turnLock(act) {
+  if (!G || !G.online || !ONL.sent || G.over) return false;
+  const t = HO.rules(G).turnEnded;
+  if (!t || !t.acts.includes(act)) return false;
+  if (t.how === 'beep') { beep(); return true; }
+  TL.n++;
+  if (TL.n > 2) { TL.n = 0; alertOver([HO.say(G, t.text)]); } else if (t.how === 'beep2') beep();
+  return true;
+}
 function alertOver(paras, lang) {
   if (T.alertBox) { const b = T.alertBox(paras, lang); if (b) return b; } // (a skin may draw an alert of its program at the program's rectangles: the Mac 2.0.1 skins)
   const done = () => { back.remove(); };
@@ -3444,6 +3467,7 @@ function organizeStyle() { return !!G && !G.over && HO.rules(G).organizeFleets; 
 const organizeName = () => (G && HO.rules(G).organizeWord) || (organizeStyle() === 'ios' || organizeStyle() === 'palm' ? 'Organize fleets…' : 'Group fleets…'); // (rs.organizeWord: the version's own name, 4.0.5's "Organize Ships…")
 const pileStance = (f, did) => f.dstance && f.dstance[did] != null ? f.dstance[did] : (f.delayed ? 1 : 0) | (f.stance === 'defensive' ? 2 : f.stance === 'offensive' ? 4 : 0);
 function openOrganize(sid) {
+  if (turnLock('organize')) return;
   const style = organizeStyle();
   if (!style || sid == null) return;
   if (style === 'ios' && skinWindow('organize', sid)) return;
@@ -4035,7 +4059,7 @@ function openPlayers() {
     }
     // (3.0.1's first year: the Alliances command is dimmed, so the pact boxes stay as they are; Compare Players is this window without them)
     const chk = (kind, on) => el('input', { type: 'checkbox', checked: on ? 'checked' : false, disabled: menuDim('alliances') ? 'disabled' : false, 'aria-label': (kind === 'ally' ? 'Ally with ' : 'Best buddies with ') + p.name,
-      onchange: (e) => { HO.setPact(G, ME, p.id, kind, e.target.checked); save(); closeModal(); openPlayers(); } });
+      onchange: (e) => { if (turnLock('alliances')) { e.target.checked = !e.target.checked; return; } HO.setPact(G, ME, p.id, kind, e.target.checked); save(); closeModal(); openPlayers(); } });
     tb.append(el('tr', { class: p.alive ? '' : 'dead' }, el('td', null, el('img', { src: A.img[face], alt: '', class: 'face' })), el('td', null, p.human ? p.name + ' (you)' : p.name), el('td', null, String(seen)), el('td', null, status),
       pacts ? el('td', null, p.id === ME || !p.alive ? '' : chk('ally', (mine.allies || []).includes(p.id))) : null,
       buddies ? el('td', null, p.id === ME || !p.alive ? '' : chk('buddy', (mine.buddies || []).includes(p.id))) : null));
@@ -4186,6 +4210,7 @@ function giveSlider(max, label, onval, o) {
   return s;
 }
 function openGive() {
+  if (turnLock('give')) return;
   if (menuDim('give')) return;
   if (skinWindow('give')) return; // (a skin's own: the 1.2 skin's, which also does the gift limit and the nobody-to-give-to cases)
   const W = G && HO.rules(G).giveWindow;
@@ -4384,6 +4409,7 @@ function openCanned(C) {
   modal(C.title, f, { cls: 'mid' });
 }
 function openChat() {
+  if (turnLock('message')) return;
   if (menuDim('chat')) return;
   if (skinWindow('chat')) return;
   if (HO.rules(G).cannedChat) { openCanned(HO.rules(G).cannedChat); return; }
@@ -4428,6 +4454,7 @@ function openFixSpending() {
 // the version's own words for a window (rs.windowWords, 5.0.5: its PPobs)
 const winWords = (k) => (G && (HO.rules(G).windowWords || {})[k]) || null;
 function openDip() {
+  if (turnLock('dip')) return;
   if (skinWindow('dip')) return;
   const p = me();
   // 5.0.5's Dip Into Savings (PPob 157): the question, a slider standing up,
@@ -4453,6 +4480,7 @@ function openDip() {
   modal('Dip into savings', f, { cls: 'small' });
 }
 function openSurrender() {
+  if (turnLock('surrender')) return;
   if (menuDim('surrender')) return;
   if (skinWindow('surrender')) return;
   const p = me();
@@ -4490,6 +4518,7 @@ function openSurrender() {
   modal('Surrender', f, { cls: 'mid' });
 }
 function toggleArmageddon() {
+  if (turnLock('armageddon')) return;
   if (skinWindow('armageddon')) return;
   const p = me();
   if (p.armageddon) { HO.setArmageddon(G, ME, false); toast(HO.say(G, HO.DATA.alerts[4] || 'Whew!')); save(); return; }
@@ -7796,7 +7825,7 @@ window.addEventListener('DOMContentLoaded', () => {
   // what a skin's hooks may use (the Amiga skin builds windows of its own with these)
   T.api = {
     get G() { return G; }, get ME() { return ME; }, UI, IMG, A, el, $, me, money, fmt, degF, gravF, toC, degText, panelFig,
-    toast, modal, closeModal, confirmBox, markYesNo, alertOver, renderPanel, prefReview, budgetScale: () => HO.barScale(G, 'budget', barPick()), flipBarScale, renderMsg, draw, save, Sound, beep, guard,
+    toast, modal, closeModal, confirmBox, markYesNo, alertOver, turnLock, renderPanel, prefReview, budgetScale: () => HO.barScale(G, 'budget', barPick()), flipBarScale, renderMsg, draw, save, Sound, beep, guard,
     shipPic, shipImgEl, starLook, fleetOrder, reportAction, msgIconEl, msgReportNo: (m) => { const l = originalLook(m); return l ? l.id : null; }, curFleet, centerOn, zoomAt, markInferred, resize, map: () => ({ w: mapW, h: mapH, ready: !!cv }),
     fit() { UI.fitted = false; fit(); draw(); }, clampView,
     openBuild, openSplit, openOrganize, organizeStyle, openPlayers, openCompare, openSkills, openScrapTypes, openBattle, bview, lastBattles, battleName, openReports, openAbout, openHelp,

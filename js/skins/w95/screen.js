@@ -221,7 +221,7 @@ function gaugeOf(s, p) {
     const yOf = (e) => { const r = g.getBoundingClientRect(); return Math.trunc((e.clientY - r.top) / (r.height / 85)); };
     const set = (e) => { const v = Math.trunc(Math.max(0, Math.min(58, yOf(e))) * 1000 / 58);
       if (rs.setBars) rs.setBars(s, v, 1000 - v); else s.terra = v / 1000; put(); };
-    g.addEventListener('pointerdown', (e) => { if (yOf(e) > 58) { planetInfoDialog(s.id); return; } e.preventDefault(); set(e); const mv = (ev) => set(ev), up = () => { window.removeEventListener('pointermove', mv); window.removeEventListener('pointerup', up); A().save(); A().renderPanel(); }; window.addEventListener('pointermove', mv); window.addEventListener('pointerup', up); });
+    g.addEventListener('pointerdown', (e) => { if (yOf(e) > 58) { planetInfoDialog(s.id); return; } e.preventDefault(); if (A().turnLock && A().turnLock('gauge')) return; set(e); const mv = (ev) => set(ev), up = () => { window.removeEventListener('pointermove', mv); window.removeEventListener('pointerup', up); A().save(); A().renderPanel(); }; window.addEventListener('pointermove', mv); window.addEventListener('pointerup', up); });
   }
   return g;
 }
@@ -836,6 +836,7 @@ function surrenderDialog() {
 function allianceDialog() {
   const a = A(), g = a.G, me = a.me();
   if (a.menuDim && a.menuDim('alliances')) return;
+  if (a.turnLock && a.turnLock('alliances')) return; // (FUN_00469da7's turn-ended warning)
   const dl = W95DLG(361); if (!dl) return;
   const L = [dl.by[1141], dl.by[1142], dl.by[1143]];
   const want = {};

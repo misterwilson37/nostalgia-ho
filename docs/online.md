@@ -198,6 +198,16 @@ players' pages do all the work and `firestore.rules` keeps each to their part.
   plays your empire from the next turn; you can still watch) and **Leave…** (resign, and
   the game leaves your list). The host also has **End turn for…** (here and on the
   waiting card): the chosen players sit the year out, as when a turn's time runs out.
+- **After End Turn** (14 Dec 2026, `rs.turnEnded`, js/skins/classic/ui.js `turnLock`): the
+  versions that refuse an order once the turn is ended refuse it as they did. Windows 4.0.5
+  (`FUN_0042f455`): nothing the first two tries, its string 525 at the third ("…ended you
+  turn.", the typo is the game's); the budget bars, the gauge, Organize, Scrap, Dip, Abandon,
+  Alliances, Give, Surrender, Send Message, Armageddon and End Turn again (not research, not
+  a fleet's path). Mac 4.0.5 (`GiveTurnEndedWarning` @171f80): a beep the first two, STR#
+  6180 #25 at the third; the same list less End Turn, plus research and a fleet's path.
+  5.0.5 (player byte +4): a beep, for the map's gauge, a fleet's path and the Players
+  window's Ally / Best Buddy only; everything else is let through, as there. The other versions
+  (Mac 2.0.1's AppleTalk game included) have not been read for this: nothing is refused.
   The turn time limit (4.0.5, 5.0.5: New Game) works as on one computer, each player's
   own page ending their turn when their time is up.
 - **My online games…** (New Game, and the Account window): the account's games, newest

@@ -327,6 +327,7 @@ function pileMove(G, f, did, to, count) {
   return to;
 }
 const rs = Object.assign(base, {
+  turnEnded: null, // (no network game: 5.0.5's ended-turn check, rules-original.js turnEnded, isn't theirs)
   exploredList: null, // (the Palm's list is List All's stars mode, tFRM 3600, which the Palm skin draws (js/skins/palm/screen.js); other skins: the page's own, openStarList)
   label: 'Palm OS 5 (2003)',
   // the bar charts: 5.0.5's log scale (FUN_00049e32 builds the table with

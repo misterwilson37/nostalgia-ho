@@ -2590,6 +2590,15 @@ E.registerRules('405', Object.assign({}, D, {
   barScale: { budget: 'log', tech: 'log' },
   // Windows FUN_0045aae1 (Mac DrawHBarControl @50a80): ten ticks 2 pixels high on the heading strip's rule, nothing through the bars
   barGrid: { n: 10, tick: 2, line: false, above: true },
+  // CONFIRMED (FUN_0042f455, its 16 callers): in a network game, once the player has ended the turn (the galaxy's turn,
+  // DAT_0059d280 + 4, below the turn the player has ended, DAT_005b20b8[player]) these are refused, and every third refusal shows
+  // string 525 (FUN_0042f48f(0x19): 500 + 25), the count starting again: the budget bars (FUN_0045c02c), the planet's gauge
+  // (FUN_0048b044), Organize Fleets (FUN_0046959d -> FUN_0042b278), Scrap (FUN_00469698 -> FUN_00419a52), Dip Into Savings
+  // (FUN_00469757), Abandon Planet (FUN_00469b1d), Alliances (FUN_00469da7), Give (FUN_00469df0), Surrender (FUN_00469e39), Send
+  // Message (FUN_00469e82, dialog 365), Armageddon (FUN_0040bff1) and End Turn again (FUN_0046e5f5). The research drag
+  // (FUN_0045a5d6) and a fleet's path are not checked. The remake's ended turn: an online game's orders sent (ui.js turnLock).
+  turnEnded: { how: 'alert3', text: 'Sorry, but you have already ended you turn.  Although you can look at information, no changes can be made until next turn.',
+    acts: ['budget', 'gauge', 'organize', 'scrap', 'dip', 'evacuate', 'alliances', 'give', 'surrender', 'message', 'armageddon', 'endTurn'] },
   barLocked: barLocked405, battlePanel: D.battlePanelWin,
   hints: true,             // CONFIRMED (FUN_004320f8): a hint every step (above)
   hintTexts: HINTS405,

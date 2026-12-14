@@ -125,8 +125,9 @@ private repo, `originals/mac-2.0-manual/`) is now 2.0.1's Help the same way (7 D
   iOS / Android slider (`valueChanged:tag:`: the value is the Mine share; the remake had it the wrong way round). Where a version shows the
   control only while neither bar is finished, the skins now read the bars (they had guessed from the temperature and the metal). Tested
   headless 14 Dec 2026: the drags in mac12/12, mac10/10, dos/dos (the bars as worked out by hand from the code), mac5, w95, ios; not
-  tested: the Amiga, the Palm and Mac 2.0.1 (the same code as mac12). Open: 5.0.5's beep when a flag of the game's is set (`FUN_100de420()
-  + 4`, not read); 4.0.5's "turn ended" warning (online). **The technology bars, done 14 Dec 2026**
+  tested: the Amiga, the Palm and Mac 2.0.1 (the same code as mac12). ~~Open: 5.0.5's beep when a flag of the game's is set; 4.0.5's "turn ended" warning (online)~~
+  done 14 Dec 2026: the flag is the player's "turn ended" byte (+4, set by the server's End Turn `FUN_10058360`), and both are
+  `rs.turnEnded` (docs/online.md, "After End Turn"), tested online against the fake server in the classic skin (405, mac405, 5.0.5). **The technology bars, done 14 Dec 2026**
   (they had shared out the remake's own way, from the bars as the drag began, in every version but the Palm): `rs.dragTech` in every ruleset.
   1.0 to 4.0.5 share as the planet bars do (`DoVBarClick` kind 2: Mac 1.2F and 2.0.1 @c0446, 3.0.1 @d0582, 4.0.5 @5060c, and Windows 4.0.5's
   `FUN_0045a5d6`, all going round while the button is down; WINHO.EXE's `FUN_1010_060a` and the Amiga's `FUN_001126a0`, a step a move:

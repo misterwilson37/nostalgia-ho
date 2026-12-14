@@ -3080,6 +3080,12 @@ Object.defineProperties(E.RULESETS.original, Object.fromEntries(Object.entries({
   // first (computerIdentity505). The Palm's own test: rules-palm. The page keeps them (js/skins/classic/ui.js keepPastPlayers).
   pastPlayers: { listed: (name, list) => list.some(n => String(n).includes(name)) },
   // the commands and the budget bars
+  // CONFIRMED (read 14 Dec 2026 in the code itself, capstone: the player's byte +4, set by the server's End Turn FUN_10058360 ->
+  // FUN_10071030, which answers 0x1394, STR# 6500.12 "you already ended your turn", when it is already set; the panes reach the
+  // player through their virtual method at 0x20c, whose +0x1144 is the colony table): once the turn is ended the map's gauge
+  // (FUN_1008c5f4 @1008c614), a fleet's path on the map (@1008ce80, @1008cf7c, before GiveFleetPath) and the Players window's
+  // alliance and best-buddy clicks (FUN_100a5530) only beep (SysBeep, 0x100da6d8). Nothing else checks it
+  turnEnded: { how: 'beep', acts: ['gauge', 'route', 'alliances'] },
   evacuateCommand: true, evacuate: evacuate505, evacuateToggle, dragShare: dragShare505, dipSet: dipSet505, dipMax: 30,
   // the bar charts (LHoBarControl): the budget and technology bars on the
   // log scale, for drawing and dragging (FUN_100895a0, the table; FUN_100896a0,

@@ -204,6 +204,13 @@ const FIXES = W.fixes.filter(f => MAC_SLIPS.includes(f.id)).concat([
 
 // Mac 4.0.5 plays 4.0.5's game (js/rules-405.js), with the differences above
 E.registerRules('mac405', Object.assign({}, W, {
+  // CONFIRMED (GiveTurnEndedWarning @171f80 and its callers): the Mac beeps at the first two refusals and shows STR# 6180.25 at
+  // the third (StandardAlert), the count starting again; it checks the budget bars (DoHBarClick @514e2), the research window
+  // (ClickInTechWin @18025a), the planet's gauge (ClickVSliderControl @110180), a fleet's path (FollowPathDrag @110dca), Organize
+  // Fleets and Scrap (DoShipsMenu @83802, items 4 and 5), and Dip Into Savings, Abandon Planet, Alliances, Give, Surrender, Send
+  // Message and Armageddon (DoGalaxyMenu @838c0, items 6, 7, 9-12, 14); not End Turn
+  turnEnded: { how: 'beep2', text: 'Sorry, but you have already ended your turn. Although you can look at information, no changes can be made until next turn.',
+    acts: ['budget', 'tech', 'gauge', 'route', 'organize', 'scrap', 'dip', 'evacuate', 'alliances', 'give', 'surrender', 'message', 'armageddon'] },
   // CONFIRMED (MakeFleetDescription @f0c26: the description cut at 39 characters, @f0d50); another player's fleet at a star
   // (RecalcFleetsAtNewStar @110644): "%.*s’s %.*s" (STR# 6170.36), the owner's name and the description as the others see it (the
   // decoy a Fighter: MakeFleetDescription's flag 0), in a 64-byte Pascal slot (63 characters at most)
