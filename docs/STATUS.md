@@ -111,7 +111,11 @@ private repo, `originals/mac-2.0-manual/`) is now 2.0.1's Help the same way (7 D
   the Palm `FUN_00049496`, iOS `-[HoBarLayer handleTouch]`), and the remake now does too (it replayed each move from the shares as the drag
   began), in the panel bars and the Mac 1.0 to 4.0.5 canvas bars, the Palm's research bars too; (3) the hover help no longer comes up on a click
   (it did at once, on the focus), while a button is held, over what was just pressed, or on a touch drag (`docs/real-play.md`, "Bar drags,
-  14 Dec 2026"). `tools/bar-drag.js` now checks every bar against the shares while held and after. **The planet bars, done 14 Dec 2026**,
+  14 Dec 2026"). `tools/bar-drag.js` now checks every bar against the shares while held and after. **The hover help, 14 Dec 2026** (Jake: still
+  in the way): it was the remake's own, on in every game. 5.0.5's only tags are its ten graph buttons' words (`FUN_100bfd40` and the rest:
+  half a second after the pointer comes on, at once within 2 seconds of the last, kept while it stays, Mac OS X only), now drawn so in the
+  5.0.5 skin's Aqua look, patched or not (they had been the browser's own `title`). The manual's help is now a modern convenience, ticked in
+  the Ho menu (Help tips), shown when the mouse has rested half a second and gone when it moves (Jake's choice). Tested headless: both. **The planet bars, done 14 Dec 2026**,
   each version's read: 1.0 to 2.0's three bars (Terraform, Mine, Ships) share out as `DoVBarClick` (Mac 1.2F and 2.0.1, which goes round
   while the button is down), `FUN_1010_060a` (WINHO.EXE, a step a mouse move) and the Amiga's `FUN_001126a0` do, on the ruleset's own bars
   (`rs.dragColonyBar`, js/rules-dos.js `vbarStep`; the skins had shared out the remake's own way from the bars as the drag began); 3.0.1's pie

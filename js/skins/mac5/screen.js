@@ -466,9 +466,34 @@ function drawGraph(cv, W, H, big) {
       x.drawImage(PLAYERS_IMG, col * 21, row * 21, 20, 20, cx - 10, cy - 10, 20, 20); x.drawImage(PLAYERS_IMG, 0, 357, 20, 20, cx - 10, cy - 10, 20, 20); });
   }
 }
+// Help Tags (read 14 Dec 2026): PPob 136 and 138 give each graph button a help-tag attachment ('hatt', made by FUN_100bfc70) with its
+// words, the buttons' only ones; nothing else in 5.0.5 has a tag. The mouse tracker (FUN_100bfa00 / FUN_100bfab4, at each event) sends
+// the pane under the mouse 0x3b6 when it comes in, 0x3b7 while it stays (moving or not) and 0x3b8 when it goes (FUN_100bfce0):
+// coming in, the tag is due 30 ticks (half a second) on, or at once within 120 ticks (2 seconds) of leaving any tagged pane
+// (FUN_100bfd40); staying, it shows once it is due (FUN_100bfe00); going, it goes and the 2 seconds start (FUN_100bfda0, FUN_100bff80).
+// Shown only on Mac OS X (Gestalt 'sysv' above 0xfff, FUN_100bfe60: HMDisplayTag, a Carbon Help Tag): here, the Aqua look. The tag
+// sits outside the button's top, aligned with its left (tagSide 1, kHMOutsideTopScriptAligned). Its dress (a pale yellow box, Lucida
+// Grande) is Mac OS X's as no capture shows it: inferred, like the rest of the Aqua look. A click is left to the tag as the program's
+// code leaves it (Mac OS X's own Help Manager may close it on a click; not known).
+const TAG = { el: null, at: null, timer: 0, recent: 0 };
+function tagHide() { clearTimeout(TAG.timer); if (TAG.el) TAG.el.hidden = true; TAG.at = null; }
+function tagShow(b, text) {
+  if (!b.isConnected) return;
+  if (!TAG.el) { TAG.el = document.createElement('div'); TAG.el.className = 'm5tag'; TAG.el.setAttribute('role', 'tooltip'); document.body.append(TAG.el); }
+  TAG.el.textContent = text; TAG.el.hidden = false; TAG.at = b;
+  const r = b.getBoundingClientRect(), h = TAG.el.getBoundingClientRect().height;
+  TAG.el.style.left = Math.max(0, r.left) + 'px'; TAG.el.style.top = Math.max(0, r.top - h - 2) + 'px';
+}
+function helpTag(b, text) {
+  b.addEventListener('pointerenter', (e) => {
+    if (e.pointerType === 'touch' || !de.classList.contains('os-macosx')) return;
+    clearTimeout(TAG.timer); TAG.timer = setTimeout(() => tagShow(b, text), Date.now() < TAG.recent ? 0 : 500);
+  });
+  b.addEventListener('pointerleave', () => { tagHide(); TAG.recent = Date.now() + 2000; });
+}
 function graphButtons(big, onPick) {
   const bar = document.createElement('div'); bar.className = big ? 'm5gbtnsbig' : 'm5gbtns'; const set = big ? 'win' : 'col';
-  GRAPH_HINTS.forEach((h, i) => { const b = document.createElement('button'); b.type = 'button'; b.className = 'm5bevel' + (GRAPH.on[set].includes(i) ? ' on' : ''); b.title = TL(big && i === 0 ? 'Money' : big && i === 2 ? 'Ship Money' : h); b.setAttribute('aria-label', b.title); b.setAttribute('aria-pressed', String(GRAPH.on[set].includes(i)));
+  GRAPH_HINTS.forEach((h, i) => { const b = document.createElement('button'); b.type = 'button'; b.className = 'm5bevel' + (GRAPH.on[set].includes(i) ? ' on' : ''); const words = TL(big && i === 0 ? 'Money' : big && i === 2 ? 'Ship Money' : h); b.setAttribute('aria-label', words); helpTag(b, words); b.setAttribute('aria-pressed', String(GRAPH.on[set].includes(i)));
     const im = document.createElement('img'); im.alt = ''; b.append(im);
     // (the column's small buttons: PICT 9900-9909, not the window's 9000-9009. 9900-9908 are 32 x 14 slices of one strip, each masked to its
     // 14 x 14 icon 6 from the left (opcode 0x9b's region; assets/skins/mac5/g99xx.png, the region applied); the button centres the 32 pixels

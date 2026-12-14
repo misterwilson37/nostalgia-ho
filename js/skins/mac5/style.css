@@ -687,3 +687,9 @@ html.m5win.os-macosx .m5slid::-moz-range-thumb { width: calc(15 * var(--u)); hei
   background: radial-gradient(circle at 50% 30%, rgba(255, 255, 255, .9) 0 calc(2 * var(--u)), transparent calc(4 * var(--u))), radial-gradient(circle at 50% 75%, #b8e1ff, #6db1f3 40%, #3a82dc 75%); }
 html.m5win.os-macosx .m5slid.pt::-moz-range-thumb { clip-path: polygon(0 0, 100% 0, 100% 62%, 50% 100%, 0 62%); height: calc(17 * var(--u)); border-radius: calc(3 * var(--u)); }
 html.m5win.os-macosx .m5btn:active:not(:disabled), html.m5win.os-macosx .win.m5dlg .btns button:active { background: linear-gradient(#b3b3b3, #d6d6d6 50%, #c2c2c2 52%, #dadada) !important; }
+
+/* the graph buttons' Help Tags (screen.js helpTag; Mac OS X only, the Aqua look): Mac OS X's pale yellow tag, inferred */
+.m5tag { position: fixed; z-index: 10000; pointer-events: none; background: #ffffc7; color: #000; border: 1px solid #a8a8a8;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, .3); font: calc(11 * var(--u, 1px)) "Lucida Grande", "Lucida Sans Unicode", Helvetica, Arial, sans-serif;
+  padding: calc(1 * var(--u, 1px)) calc(4 * var(--u, 1px)); white-space: nowrap; }
+.m5tag[hidden] { display: none; }

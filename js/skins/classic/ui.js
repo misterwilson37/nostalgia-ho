@@ -5294,7 +5294,7 @@ function openPrefs() {
       el('span', null, 'Modern conveniences in this game (automatic routes, the map follows the news and written reports)')) : null,
     sizeChoice(), // (Interface size: the iOS and Android skins, with modern conveniences on; this window had left it out)
     lookOptions('prefs'), // (a skin's look options: the DOS skin's Windows 3.1 colours)
-    box('tips', 'Explain things when the pointer rests on them (text from the original manual)'),
+    box('tips', 'Help tips, with modern conveniences: the manual’s help when the pointer rests on something'),
     autoPlayWhere() === 'prefs' ? prefsAutoPlay() : null), { cls: 'small' });
 }
 // 5.0.5's Preferences window (PPob 139, rs.prefsWindow) in its own words, with
@@ -5328,7 +5328,7 @@ function prefs505(W) {
     el('label', { class: 'chk' }, el('input', { type: 'checkbox', checked: modern() ? 'checked' : false, onchange: (e) => setModern(e.target.checked) }), el('span', null, 'Modern conveniences in this game (automatic routes, the map follows the news and written reports)')),
     sizeChoice(), // (Interface size: the iOS and Android skins, with modern conveniences on)
     lookOptions('prefs'),
-    el('label', { class: 'chk' }, el('input', { type: 'checkbox', checked: Prefs.tips ? 'checked' : false, onchange: (e) => { Prefs.tips = e.target.checked; savePrefs(); } }), el('span', null, 'Explain things when the pointer rests on them (text from the original manual)')),
+    el('label', { class: 'chk' }, el('input', { type: 'checkbox', checked: Prefs.tips ? 'checked' : false, onchange: (e) => { Prefs.tips = e.target.checked; savePrefs(); } }), el('span', null, 'Help tips, with modern conveniences: the manual’s help when the pointer rests on something')),
     tempChoice(),
     autoPlayWhere() === 'prefs' ? prefsAutoPlay() : null];
   modal(W.title, el('div', { class: 'prefs' },
@@ -5374,7 +5374,7 @@ function remakeOptions(sound) {
     chk(modern(), (e) => setModern(e.target.checked), 'Modern conveniences in this game (automatic routes, the map follows the news and written reports)'),
     sizeChoice(),
     lookOptions('prefs'),
-    chk(Prefs.tips, (e) => { Prefs.tips = e.target.checked; savePrefs(); }, 'Explain things when the pointer rests on them (text from the original manual)'),
+    chk(Prefs.tips, (e) => { Prefs.tips = e.target.checked; savePrefs(); }, 'Help tips, with modern conveniences: the manual’s help when the pointer rests on something'),
     tempChoice(),
     autoPlayWhere() === 'prefs' ? prefsAutoPlay() : null)];
 }
@@ -5531,7 +5531,7 @@ const menuDim = (k) => { const D = G && HO.rules(G).menuDimmed; return !!(D && G
 // ----- the Ho menu: this version, skin, sounds, modern conveniences -----
 // Each version plays as it was released; the conveniences a player may add
 // are choices here, and can be changed in the middle of a game.
-const MODERN_TEXT = 'Modern conveniences: automatic routes, fleet route lines kept on the map after you let go, the map follows the news, written battle reports, Game Info in the DOS and Windows 3.1 Window menu, answering a question by typing yes or no, in the iOS and Android games the wheel or a touchpad scrolling the Fleets list, smooth zoom (the map glides between its zoom steps, and a trackpad or a pinch zooms freely), and in the games with map scroll bars dragging the map with the mouse and the wheel zoom (not in the original games)';
+const MODERN_TEXT = 'Modern conveniences: automatic routes, fleet route lines kept on the map after you let go, the map follows the news, written battle reports, Game Info in the DOS and Windows 3.1 Window menu, answering a question by typing yes or no, in the iOS and Android games the wheel or a touchpad scrolling the Fleets list, smooth zoom (the map glides between its zoom steps, and a trackpad or a pinch zooms freely), the manual’s help when the pointer rests on something (the Ho menu’s Help tips turns it off), and in the games with map scroll bars dragging the map with the mouse and the wheel zoom (not in the original games)';
 function setModern(on) { if (!G) return; G.opts.modern = !!on; save(); renderPanel(); draw(); }
 // Full Hoedown (G.opts.hoedown, js/hoedown.js): Delta Tao's own jokes at
 // their most, never the play; chosen at New Game ("ho5.hoedown") and in the
@@ -7435,6 +7435,8 @@ function setupMenus(again) {
     [MODERN_TEXT.replace(/:.*/, ''), () => { if (G) setModern(!modern()); else toast('Modern conveniences are chosen for each game: start or continue one first.'); }, null, () => modern()],
     // (any version's auto play for this game, the only one for a version that had none: modern conveniences; Jake, 5 Dec 2026)
     ['Auto play, any version…', () => openAutoPlayPicker(), () => !!(G && !G.over && modern())],
+    // (the manual's help when the pointer rests: a modern convenience, ticked unless turned off here; Jake, 14 Dec 2026)
+    ['Help tips', () => { Prefs.tips = !Prefs.tips; savePrefs(); tipHide(); }, () => !!(G && modern()), () => Prefs.tips],
     // (not in an online game: the language and Hoedown are everyone's, chosen at New Game)
     ['Full Hoedown', () => setHoedown(!hoedownOn()), () => !!(G && !G.online && HO.ownRules(G).hoedown), () => hoedownOn()],
     // (only while Full Hoedown is on)
@@ -7719,7 +7721,7 @@ const Tip = { el: null, timer: 0, at: null, used: null, down: null };
 function tipShow(target) {
   const k = target.dataset.help, R = (window.HOHELP_RULES || {})[rulesId()] || {}, own = target.dataset.tiptext; // (own: a remake note, in the words it was made in)
   const h = own ? [own, null] : R[k] || (window.HOHELP || {})[k];
-  if (!h || !Prefs.tips) return;
+  if (!h || !tipsOn()) return;
   if (!Tip.el) { Tip.el = el('div', { class: 'tip', role: 'tooltip', id: 'hotip' }); document.body.append(Tip.el); }
   Tip.el.innerHTML = '';
   put(Tip.el, el('p', null, h[0]), el('small', null, own ? tl('A note from the remake') : `Adapted from the ${R[k] ? manualFor(R.manual)[1] : 'Spaceward Ho! 5 manual'}: ${h[1]}`), !own && UIL && UIL.lang !== 'en' && UIL.tr(h[0]) === h[0] ? inEnglish('This help is in English.') : null);
@@ -7740,29 +7742,32 @@ function tipHide() {
   if (Tip.at) Tip.at.removeAttribute('aria-describedby');
   if (Tip.el) Tip.el.hidden = true; Tip.at = null;
 }
-// Not while a button is held (a bar being dragged, 14 Dec 2026: the tip came up over the bars below it), and
-// not again over the thing just pressed until the pointer has left where it was (Tip.used: a drag's end
-// draws the panel afresh, a new element under the pointer): a click or a drag means
-// the player is using it, not asking what it is. Focus shows the tip only when it came from the keyboard
-// (:focus-visible): a click focuses a bar too, and showed its tip at once.
+// The manual's help over the panel's things is the remake's own: no version had it (5.0.5's only tags are its graph buttons' few words,
+// js/skins/mac5/screen.js helpTag). A modern convenience (Jake, 14 Dec 2026), on unless the Ho menu's Help tips is unticked. It comes
+// when the mouse has rested half a second (5.0.5's own tags' wait, 30 ticks) on something it explains, and goes as soon as the mouse
+// moves (Jake's choice, so a tip never stays over what is being reached for); not while a button is held (a bar being dragged), and not
+// again over the thing just pressed until the pointer has left where it was (Tip.used: a drag's end draws the panel afresh, a new element
+// under the pointer): a click or a drag means the player is using it, not asking what it is. Focus shows the tip only when it came from
+// the keyboard (:focus-visible): a click focuses a bar too, and showed its tip at once. (Until 14 Dec 2026 they were on in every game,
+// 450 ms after the pointer came onto a thing, and stayed while it was there.)
+const tipsOn = () => modern() && Prefs.tips;
 const inUsed = (e) => { const r = Tip.used; return e.clientX >= r.left && e.clientX <= r.right && e.clientY >= r.top && e.clientY <= r.bottom; };
-document.addEventListener('pointerover', (e) => {
+document.addEventListener('pointermove', (e) => {
   if (e.pointerType === 'touch') return;
-  const t = e.target.closest && e.target.closest('[data-help], [data-tiptext]');
-  if (Tip.used && !inUsed(e)) Tip.used = null;
-  if (!t) { if (Tip.at) tipHide(); return; }
-  if (t === Tip.at) return;
   tipHide();
-  if (e.buttons || Tip.used) return;
-  Tip.timer = setTimeout(() => tipShow(t), 450);
+  if (Tip.used && !inUsed(e)) Tip.used = null;
+  if (e.buttons || Tip.used || !tipsOn()) return;
+  const t = e.target.closest && e.target.closest('[data-help], [data-tiptext]');
+  if (t) Tip.timer = setTimeout(() => { if (t.isConnected) tipShow(t); }, 500);
 });
+document.addEventListener('pointerout', (e) => { if (e.pointerType !== 'touch' && !e.relatedTarget) tipHide(); }); // (out of the window)
 document.addEventListener('pointerdown', (e) => {
   tipHide();
   const t = e.target.closest && e.target.closest('[data-help], [data-tiptext]');
   Tip.used = t ? t.getBoundingClientRect() : null;
   if (e.pointerType !== 'touch') return;
   Tip.down = [e.clientX, e.clientY];
-  if (t) Tip.timer = setTimeout(() => tipShow(t), 550); // long press
+  if (t) Tip.timer = setTimeout(() => tipShow(t), 500); // long press (the same half second)
 });
 // (a finger that moves is dragging, not pressing long)
 document.addEventListener('pointermove', (e) => { if (e.pointerType === 'touch' && Tip.down && !Tip.at && Math.hypot(e.clientX - Tip.down[0], e.clientY - Tip.down[1]) > 8) { clearTimeout(Tip.timer); Tip.down = null; } });
