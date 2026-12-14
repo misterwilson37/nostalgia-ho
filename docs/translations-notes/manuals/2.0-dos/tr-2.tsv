@@ -7,7 +7,7 @@
 103	Gezegenden istediğin kadar metâl aldığında ona para harcamayı bırakman yeter. Orada yaptığın Uydular kalır, ama kolonicilerin tahliye edilir.
 104	Bazen bir gezegeni, sırf bir düşman metâlini almasın diye talan etmek isteyebilirsin.
 105	Düşman Gezegenler Nasıl Yok Edilir
-106	Bir düşmanın kolonileştirdiği bir gezegene filo gönderirsen ve filon düşman gemilerini ve uydularını yok ederse, gezegenin kendisini dövmeye geçer ve halkını sürüler hâlinde öldürür. Gezegen çetin bir direniş gösterebilir, ama bu büyük olasılıkla ancak keşif kuvvetlerine karşı koymaya yeter. Bir istila filosuna karşı gezegenin nüfusunun tamamen yok edilmesi kuvvetle olasıdır. Düşman artık gezegene sahip olmaz. Onu kolonileştirmekte ya da başka ne istersen yapmakta özgürsün. Elbette düşman kızıp gezegeni geri almaya çalışabilir, bu yüzden dikkatli olmak iyi bir fikirdir.
+106	Bir düşmanın kolonileştirdiği bir gezegene filo gönderirsen ve filon düşman gemilerini ve uydularını yok ederse, gezegenin kendisini dövmeye geçer ve halkını kitleler hâlinde öldürür. Gezegen çetin bir direniş gösterebilir, ama bu büyük olasılıkla ancak keşif kuvvetlerine karşı koymaya yeter. Bir istila filosuna karşı gezegenin nüfusunun tamamen yok edilmesi kuvvetle olasıdır. Düşman artık gezegene sahip olmaz. Onu kolonileştirmekte ya da başka ne istersen yapmakta özgürsün. Elbette düşman kızıp gezegeni geri almaya çalışabilir, bu yüzden dikkatli olmak iyi bir fikirdir.
 107	Farklı Gezegen Resimleri
 108	Farklı türden gezegenlerin her birinin kendine özgü bir görünüşü vardır. Bu bölüm bir tür gezegen resimleri sözlüğüdür.
 110	Bu, bir koloni kurduğun ve nüfusun kendini geçindirebilecek noktaya kadar büyümesine yetecek kadar uzun süre elinde tuttuğun bir gezegendir. Yıldızlar arası çabana para bile sağlayabilir. Renkli ekranda iri, yeşil ve mavi görünür. Ana gezegenin böyledir.
@@ -15,14 +15,14 @@
 112	Kolonileştirilmiş, Kâr Etme Olasılığı Olan Bir Gezegen
 113	Bu kategorideki bir gezegen şu anda zarar ediyordur (yani onu hayatta tutmak için ona para koyman gerekir), ama yeterince zaman ve emek verilirse bir gün kârlı olabilir. Renkli ekranda parlak mavi görünür. Onu kârlı yapmak için sıcaklığı 72° dolayına gelene kadar terraform etmen ve nüfusa büyümesi için zaman tanıman gerekir.
 114	Kolonileştirilmiş, Yaşanmaz Bir Gezegen
-115	Yerçekimi 2,5 G’den büyük ya da 0,4 G’den küçük bir gezegeni, ne kadar terraform edersen et ya da ne kadar beklersen bekle, kârlı yapmak neredeyse imkânsızdır. Yine de seyrek olarak böyle bir gezegeni stratejik nedenlerle elde tutmak iyi bir fikir olabilir. Geri kalan zamanlarda bütün Metâlini çıkar ve onu terk et; terraform etmekle uğraşma. Biz bütün metâli alıyor, sonra gezegene göz kulak olsun diye bir uydu yapıyor, sonra da koloniyi (ona hiç para harcamayarak) terk ediyoruz.
+115	Yerçekimi 2,5 G’den büyük ya da 0,4 G’den küçük bir gezegeni, ne kadar terraform edersen et ya da ne kadar beklersen bekle, kârlı yapmak neredeyse imkânsızdır. Yine de seyrek olarak böyle bir gezegeni stratejik nedenlerle elde tutmak iyi bir fikir olabilir. Diğer durumlarda bütün Metâlini çıkar ve onu terk et; terraform etmekle uğraşma. Biz bütün metâli alıyor, sonra gezegene göz kulak olsun diye bir uydu yapıyor, sonra da koloniyi (ona hiç para harcamayarak) terk ediyoruz.
 116	Kolonileştirilmiş, Talan Edilmiş, Yaşanmaz Bir Gezegen
 118	Keşfedilmemiş Bir Gezegen
 121	Keşfedilmemiş bir gezegene filo gönderirsen soru işareti ünleme dönüşür ve yakında daha çok şey öğreneceğini sana bildirir. Hangilerine gemi gönderdiğini görmek kolay olduğu için bu, bir sırada bir sürü gezegeni keşfetmeyi kolaylaştırır.
 122	Keşfedilmiş, Yaşanabilir Bir Gezegen
 123	Bu, yakın zamanda keşfettiğin ama koloni kurmadığın bir gezegendir. Yanında nokta olan her gezegende en az bir filo vardır. Keşfettiğin gezegenlere, onlara göz kulak olsun diye filo bırakmak kötü bir fikir değildir.
 124	Bir Talan Kolonisi
-125	Bu, kolonileştirdiğin ama kâr getirmeye yetecek kadar iyi bir yerçekimi hiçbir zaman olmayacak bir gezegendir. Bu kolonileri terraform etmekle uğraşmamalısın.
+125	Bu, kolonileştirdiğin ama kâr getirmeye yetecek kadar uygun bir yerçekimine hiçbir zaman sahip olmayacak bir gezegendir. Bu kolonileri terraform etmekle uğraşmamalısın.
 126	Bir Düşman Gezegeni
 127	Savaş kaybettiğin her gezegen bir düşman gezegeni olur. Bazen orada hiç düşman gemisi ya da insanı olmaz; örneğin bir düşman gelip seni öldürüp gittiğinde. Bazen de orada koca bir donanma olur.
 128	Bir gezegenin, oraya başka bir filo gönderip savaş kazanana kadar “düşman” olarak gösterileceğini unutma; hatta bir düşman gezegenine filo gönderip orada kimseyi bulamayabilirsin. Gezegenler hakkında sahip olduğun bütün bilgiler, oraya son gittiğin zamana dayanır. Belirli bir gezegene gitmeyeli uzun zaman olduysa, o gezegen hakkındaki bilgiler yanlış olabilir.
@@ -68,11 +68,11 @@
 179	Terraform
 181	Silâh
 184	{a1}İçindekiler{/a1}
-187	{a1}İnce Yazılar{/a1} {small2}(s. 4){/small2}
+187	{a1}Küçük Yazılar{/a1} {small2}(s. 4){/small2}
 188	{a1}Ho! İçin Süper Hızlı Talimatlar{/a1} {small2}(s. 4){/small2}
 189	{a1}Oyunu Kurmak{/a1} {small2}(s. 5){/small2}
 190	{a1}Kısa Bir Genel Bakış{/a1} {small2}(s. 5){/small2}
-191	{b1}Oyunu oynamak{/b1}
+191	{b1}Oyunu Oynamak{/b1}
 192	{a1}Yeni Bir Oyuna Başlamak{/a1} {small2}(s. 7){/small2}
 193	{a1}Özel Galaksiler{/a1} {small2}(s. 7){/small2}
 194	{a1}Bilgisayar Oyuncuları{/a1} {small2}(s. 9){/small2}

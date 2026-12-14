@@ -41,7 +41,7 @@
 321	Spaceward Ho! oynarken birçok insana, birçok bilgisayara ya da ikisinin bir karışımına karşı oynayabilirsin. Herkesi tahmin yürütmeye zorlamak için her oyuna birkaç bilgisayar oyuncusu koymanı öneriyoruz. Kimin bilgisayar, kimin insan olduğunu tam olarak anlamak bilerek zorlaştırılmıştır.
 322	Tıpkı her insan gibi, bilgisayar oyuncularının her biri de kendine özgü bir strateji benimser. Bazıları ana gezegenlerinde oturup uydu yapmaktan ve yeni teknolojiler araştırmaktan memnun olur. Bazıları saldırgan olur ve hızla yayılmaya çalışır. Bazıları yüksek silâh ve kalkan teknolojisine yönelir, sonra galaksinin geri kalanının peşine düşer. Hepsi de fethedilmemek için ellerinden geleni yapar.
 323	Daha zeki bilgisayar oyuncuları bir oyun sırasında senin hamlelerine uyum sağlar ve stratejilerini o anki duruma göre ayarlar. Daha az zeki bilgisayar oyuncularından daha uzun vadeli düşünmeye yatkındırlar ve galaksiyi genellikle daha hızlı ve daha verimli keşfederler (stratejileri buysa). Daha büyük filolar toplamaya yatkındırlar ve büyük bir savaşta onları yenmek daha zordur. Silâhlanma yarışında geri kaldıklarını hissederlerse Teknoloji harcamalarını artırırlar.
-324	İlk oturum açtığında, bilgisayar oyuncularının ne kadar iyi olacağını Spaceward Ho!’ya söyleyebilirsin. Uzman bilgisayar oyuncularının daha iyi bir strateji kullanması ve aptal bilgisayar oyuncularından çok daha tehlikeli olması olasıdır.
+324	İlk oturum açtığında, bilgisayar oyuncularının ne kadar iyi olacağını Spaceward Ho!’ya söyleyebilirsin. Uzman bilgisayar oyuncuları büyük olasılıkla daha iyi bir strateji kullanır ve aptal bilgisayar oyuncularından çok daha tehlikeli olur.
 325	Oynadıkça bilgisayar oyuncularının senin nasıl oynadığını biraz öğrendiğini fark edeceksin. Gemilerine senin gemilerine verdiğin gibi adlar vermeye başlarlar, hatta çok oyunculu bir oyun için gelmiş arkadaşlarının adlarını kendilerine bile koymaya başlarlar. Daha fazla bilgi için Prefs dosyası bölümüne bak.
 326	Ekonomi
 327	Galaksinin bütün bütçesi yalnızca iki sayıyla gösterilir: Para ve Metâl.
@@ -53,7 +53,7 @@
 335	Azalan Getiri
 337	Bu yüzden örneğin Teknoloji harcamanı dengeli tutmak iyi bir fikirdir. Önce yalnızca Silâh Teknolojisine, sonra yalnızca Kalkan Teknolojisine, sonra Menzil’e harcar ve böyle sürdürürsen, genel Teknoloji düzeylerin hepsine aynı anda biraz biraz harcayan birininkinden çok daha yavaş yükselir.
 339	Azalan getiri gemi yapımı için geçerli değildir. Bir sırada on tane de yapılsa yalnızca bir tane de yapılsa her gemi aynı fiyattır.
-340	İnce Yazılar
+340	Küçük Yazılar
 341	{a1}İçindekiler{/a1} {a2}Sonraki →{/a2}
 343	Bu yazılımı sabit diskine koyabilirsin. İstediğin kadar yedek kopya alabilirsin. Arkadaşların seninle bir ağ oyununa katılabilsin diye oyunu çoğaltabilirsin; yeter ki sen içinde olmadan hiçbir oyunu çalıştırmadıklarından emin ol.
 345	Satın aldıktan sonraki ilk 30 gün içinde herhangi bir nedenle bu yazılımın başarımını yetersiz bulursan, parasının tamamını geri almak için onu satın aldığın yere iade edebilirsin. Bu yazılım çeşitli koşullar altında denendi ve tatmin edici ve güvenli biçimde çalıştığına inanıyoruz. Yine de senin makinende çalışacağı garanti edilemez. Delta Tao, hiçbir koşulda bilgisayar sistemine ve/veya kişine gelecek zarardan sorumlu tutulamaz (günün her saati Spaceward Ho! oynamaktan gözlerine gelecek zarar dahil); yazılımın satın alma bedelini geri ödemek dışında, böyle bir zarar olasılığı bize bildirilmiş olsa bile.
@@ -93,7 +93,7 @@
 384	Ana Pencere
 385	Ana Pencere, Spaceward Ho!’daki gerçekten önemli tek penceredir. Yıldız Haritası’nı ve bütün bütçe, gezegen ve filo bilgilerini içerir. Pencerenin başlık çubuğunda “Peter, Samanyolu, 2000” gibi bir şey yazar; bu da şu anda “Samanyolu” oyununda 2000 yılında Peter olarak kayıtlı olduğun anlamına gelir.
 386	Yıldız Haritası
-387	Spaceward Ho!’nun ana penceresinin sağ kısmı Yıldız Haritası’dır. Nerede olduğunu, nerelerde bulunduğunu, nereye gidebileceğini görmeni sağlar. Yıldız Haritası’nı gemileri hareket ettirmek (bir yıldızdan ötekine tıklayıp sürükleyerek) ve hangi gezegene bakıp uğraşacağını seçmek için kullanırsın.
+387	Spaceward Ho!’nun ana penceresinin sağ kısmı Yıldız Haritası’dır. Nerede olduğunu, nerelerde bulunduğunu, nereye gidebileceğini görmeni sağlar. Yıldız Haritası’nı gemileri hareket ettirmek (bir yıldızdan ötekine tıklayıp sürükleyerek) ve hangi gezegene bakıp hangisiyle ilgileneceğini seçmek için kullanırsın.
 389	Ana Gezegenin
 392	Seçili Bir Gezegen
 395	Rapor Penceresi, son birkaç sırada oyunda olan bütün önemli şeylerin kaydırılabilen bir geçmişidir. Her mesaj, her sıranın başında Yıldız Haritası’nın sol alt köşesinde görünür. Mesaja tıkladığında bir sonrakine geçer. Bütün mesajları okuduğunda haritanın sol üst köşesinde bir “Sıran Bitti” düğmesi belirir.

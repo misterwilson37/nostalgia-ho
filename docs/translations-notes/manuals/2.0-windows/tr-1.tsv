@@ -124,7 +124,7 @@
 125	{b1}{i2}Spaceward Ho! {/i2}Ağda Oynama{/b1}
 126	{i1}Ho!{/i1}’nun en üstün deneyimi, bir ağda başka insanlara karşı oynamaktır. Aynı oyunda bilgisayar ve insan rakiplerin her türlü birleşimiyle oynayabilirsin (toplam 20 oyuncuya kadar).
 127	{i1}Spaceward Ho! {/i1}ağ desteği paylaşılan dosyalara dayanır. Oyuna katılacak her oyuncu, oyun dosyasının saklandığı diske kendi bilgisayarından erişebilmelidir.
-128	Galaksiyi, herkesin erişebildiği bir dosya sunucusunda birinin oluşturmasını sağla. Sonra herkes oyunu açsın, birer birer, çünkü dosya sunucusu aynı anda yalnızca bir kullanıcıyı kaldırabilir.
+128	Galaksiyi, herkesin erişebildiği bir dosya sunucusunda birinin oluşturmasını sağla. Sonra herkes oyunu açsın, birer birer, çünkü dosya sunucusu aynı anda yalnızca bir kullanıcıya hizmet verebilir.
 129	(Not: Sunucu olarak kullanılan bilgisayarda SHARE’in çalıştığından emin ol.)
 130	Katılan ilk kişi “Sistem Yöneticisi” olur. İlk sıranın ne zaman işleneceğini söyleyebilen tek kişi odur. Oyuna katılan herkes ilk sırasını bitirdiğinde oyun yöneticisinin bilgisayarında bir uyarı çıkar; kaç kişinin oyuna girdiğini söyler ve sonraki sıraya geçmek isteyip istemediğini sorar. Oyun 2000 yılını geçtikten sonra kimse katılamaz; bu yüzden kayıtlı kişi sayısı yöneticinin beklediğinden azsa “Bekle” düğmesine tıklayıp kimin giriş yapmadığını öğrenmesi gerekir. Onlar giriş yapıp sıralarını bitirdikten sonra uyarı, daha yüksek bir insan oyuncu sayısıyla yeniden çıkar.
 131	Gemiler Menüsü Komutları
@@ -132,7 +132,7 @@
 133	{i1}Gemi Tiplerini Listele…{span2} {/span2}{/i1}Şu anda kullanılabilen gemi tiplerinin listesini gösterir. Gemi tipleri listesinde gezinmek için kaydırma çubuğunu kullan. Bir gemiyi, resmine tıklayarak seçebilirsin. Seçili gemiyle ilgili bilgi, maliyetlerini ve yeteneklerini anlatan biçimde, geminin büyük resminin altında gösterilir. Belirli bir tipteki bütün gemileri parçalamak ve o tipi sonraki sıralar için bırakmak istiyorsan “Bu tipi parçala” onay kutusuna tıkla. Sırayı bitirdiğinde bu gemi tipi parçalanır.
 134	{i1}Yeni gemi tipi oluştur…{span2} {/span2}{/i1}
 135	{span1} {/span1}Yeni teknoloji düzeylerini yansıtan yeni gemiler tasarlamanı sağlar. Yeni Gemi Tipi Oluştur iletişim kutusunda Menzil, Hız, Silahlar, Kalkanlar ve Minyatürleştirme değerlerini mevcut teknoloji düzeylerine kadar ayarlayan kaydırma denetimleri bulunur. Geminin resminin altındaki açılır kutu, tasarlamak istediğin gemi tipini seçmek için kullanılır. Bu gemiyi yapmanın maliyeti (geliştirme ve üretim) resmin altında gösterilir. Yeni gemi tipin için bir ad yazabilir ya da bilgisayarın senin için uygun bir ad seçmesine izin verebilirsin.
-136	{i1}Tüm Filoları Listele…{span2} {/span2}{/i1}Şu anda denetlediğin bütün filoların listesini getirir ve nerede olduklarını ya da nereye gittiklerini söyler.
+136	{i1}Tüm Filoları Listele…{span2} {/span2}{/i1}Şu anda yönettiğin bütün filoların listesini getirir ve nerede olduklarını ya da nereye gittiklerini söyler.
 137	{i1}Gemileri düzenle…{span2} {/span2}{/i1}Seçili tipteki var olan filoları daha küçük gruplara bölmeni ya da seçili tipteki var olan filoları daha büyük gruplar halinde birleştirmeni sağlar.
 138	{i1}Yıldızda Gemi Yap… {/i1}Seçili yıldızda gemi yapmak için bunu seç. Yapmak istediğin gemi tipini sağdaki listeden seç. Listedeki gemi resmine her tıklayışın kuyruktaki sayıya bir gemi daha ekler. Kuyruk alanındaki gemi resmine tıklamak kuyruktan bir gemi çıkarır. Aynı anda en çok üç gemi tipi kuyruğa alınabilir.
 139	{i1}Geçerli Filoyu Parçala… {/i1}Seçili filonun sıran bittiğinde parçalanmasını sağlar; metallerinin bir kısmı kaynaklarına döner.
@@ -140,7 +140,7 @@
 141	Ses, ses kartları ve dahili hoparlör
 142	{b1}{i2}Ho!{/i2}’nun sesi, ses kartları ve dahili hoparlör{/b1}
 143	{i1}Spaceward Ho! {/i1}oyun sırasında birkaç ses efekti kullanır. Sesi, Seçenekler menüsündeki Ses seçeneğiyle açıp kapatabilirsin.
-144	Desteklenen ses donanımı, Windows 3.1 altındaki (ya da Multimedya uzantılı Windows 3.0 altındaki) bütün Multimedya uyumlu dalga biçimi ses aygıtlarını içerir. Windows 3.0 için SoundBlasterTM kartı da desteklenir.
+144	Desteklenen ses donanımı, Windows 3.1 altındaki (ya da Multimedya uzantılı Windows 3.0 altındaki) bütün Multimedya uyumlu dalga biçimli ses aygıtlarını içerir. Windows 3.0 için SoundBlasterTM kartı da desteklenir.
 145	Uyumlu bir ses kartın yoksa ses dahili hoparlörden çıkar. Ses kalitesi sisteminin hızına ve dahili hoparlörünün tasarımına göre değişir. Dahili hoparlörden çıkan ses, çalma sırasındaki fare ya da klavye etkinliğinden de etkilenir.
 146	Rapor Penceresini Kullanma
 147	{b1}Rapor Penceresini Kullanma{/b1}
@@ -153,7 +153,7 @@
 154	Ho! Nedir
 155	{b1}{i2}Ho!{/i2} da neyin nesi?{/b1}
 156	{i1}Spaceward Ho!{/i1}’nun ({i2}Ho!{/i2} diye sevgiyle anılır) amacı galaksiyi fethetmektir. Tek, harika, yoğun nüfuslu bir gezegende başlarsın. İlk yıldızlararası uzay gemilerini yapabilecek duruma az önce geldin. Bu yüzden birkaç keşif gemisi yapıp yakındaki yıldızlara gönderirsin. Bu yıldızlardaki gezegenlerin bazıları ötekilerden daha yaşanabilir olacaktır.
-158	Gezegenden gezegene atlayarak galaktik imparatorluğunu genişletirsin. Bir yerde muhalefetle karşılaşırsın: galaksiyi fethetmek isteyen kötüler. Keşfetmeye ve kolonileştirmeye ek olarak, bu yabancı ırkların daha saldırganlarına karşı kendini savunman gerekir. Bunu kolonilerine savunma uyduları yaparak sağlayabilirsin. Savaş gemisi filoları yapıp uzaylılara önleyici karşı saldırıda bulunarak da kendini savunabilirsin; yani eski “en iyi savunma iyi bir saldırıdır” stratejisiyle.
+158	Gezegenden gezegene atlayarak galaktik imparatorluğunu genişletirsin. Bir noktada rakiplerle karşılaşırsın: galaksiyi fethetmek isteyen kötüler. Keşfetmeye ve kolonileştirmeye ek olarak, bu yabancı ırkların daha saldırganlarına karşı kendini savunman gerekir. Bunu kolonilerine savunma uyduları yaparak sağlayabilirsin. Savaşcı filoları yapıp uzaylılara önleyici karşı saldırıda bulunarak da kendini savunabilirsin; yani eski “en iyi savunma iyi bir saldırıdır” stratejisiyle.
 160	Bütün düşman kolonilerini öldürdüğünde kazanırsın. İstersen oynamayı sürdürebilirsin ama yalnızca sembolik bir direniş olur.
 161	Pencere Menüsü Komutları
 162	{b1}Pencere Menüsü Komutları{/b1}

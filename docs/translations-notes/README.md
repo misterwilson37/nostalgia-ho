@@ -386,3 +386,17 @@ Ships, Galaxy, Options, Windows (fr Vaisseaux, Galaxie, Options, Fenêtres; de S
 tr Gemiler, Galaksi, Seçenekler, Pencere); the option names that 1.0 alone has (Always Review Battles, Graphic Battles, Scouts in New Fleets, Spend on New Stars,
 Announce Events, Turn Always Done, Spending Warnings, Show Report Window) are the translator's own wording. **No native speaker and no Gemini pass yet**:
 `helper-reviewpage-mac-win.py` makes the review pages (see the HANDOFF entry of this date). The Mac 2.0 English is OCR of Jake's scan.
+
+### Gemini's review of the Turkish, 14 Dec 2026 (Mac 1.0, Mac 2.0, Windows 2.0)
+
+Gemini read the whole 940-row file in one go (its findings run to the last row of each manual) and flagged about 45 rows. Each claim was checked against the tables;
+**44 accepted, 4 declined.** Fixes are made in every manual that carried the same sentence (the earlier Turkish manuals too, so the same English still reads the same):
+`muhalefet` → `rakipler` ("opposition"); `kayıtları düzeltmek` → `işin aslını anlatmak` ("set the record straight"); mining is `madencilik` (1.0 had `işletme`), strip mining
+`Talan Etmek` (as 2.0 has it); `leziz` → `cazip`; `azılı` → `iflâh olmaz` (die-hard football coaches); `sürüler hâlinde` → `kitleler hâlinde` (7 manuals); `İnce Yazılar` → `Küçük Yazılar`
+(the fine print); `Geri kalan zamanlarda` → `Diğer durumlarda`; `tek en önemli` → `en önemli tek`; `daha iyi bir çözünürlük` → `daha yüksek duyarlılık`; `usta oyuncu` → `ana oyuncu`; `bu kafayla` → `bu ruh hâliyle`;
+`hangi gezegene bakıp uğraşacağını` → `... hangisiyle ilgileneceğini`; plus the one-off wording and suffix slips (1.0 `straforden`, `kolonisi`, `herife`, `yoksun olacak`, `görüntülenmesini zorlar`, and the rest).
+`Oyunu oynamak` headings are now Title Case. **Declined:** (1) Gemini's suggestion to write `metal` for `metâl` (every earlier manual and the interface use `metâl`); (2) `1.0 #24` ("ne kadar küçük olabileceğine bak": its fix changes the meaning;
+the sentence is in four manuals); (3) the `madenin` of the older DOS and 4.0.5 manuals (only `2.0-mac #345`, which is new, was changed to `metâl`); (4) `2.0-mac #158` and `#162` were taken, but only to match the headings.
+**A bug of mine it led to:** `2.0-mac #197` (the Range 6 glossary line) was copied from the DOS manual's table, whose English says "go out 5"; the Mac 2.0 English says "go out 6". Near-identical reuse had let one digit through in all four languages;
+fixed in all four (`-0f` tables). A script then compared the digits of every English run with its translation in all three manuals and four languages: no other mismatch. Rebuilt: `1.0`, `2.0-dos`, `2.0-dos-printed`, `2.0-mac`, `2.0-windows`, `3.0.1`, `4.0.5`, `5.0.5` in Turkish and `2.0-mac` in French, German and Spanish.
+The older Turkish tables still have straight apostrophes in 15 rows that `helper-checkpart.py` flags (`2.0-dos-printed`, `2.0-dos`); not touched.
