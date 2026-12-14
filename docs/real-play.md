@@ -90,9 +90,10 @@ After the fixes: Chromium, full desktop matrix: **229 of 234 ok**; Firefox, the 
   pad and phone-l in Chromium, at desktop in Firefox.
   **Settled by Jake, 12 Dec 2026** (from his recordings of the original on a Mac): the Fleets list slides on a **click and drag** (as
   `docs/ios-findings.md` reads it: a `CCInertialMenu`, a slide after 30 points), and does **not** scroll with the mouse wheel or a touchpad; those
-  would be a modern convenience. The remake's list is `html.skin-ios .ios-fdl { overflow-y: auto }` (`js/skins/ios/style.css`, read, not run), so the
-  wheel scrolls it all the time. **Open:** put the wheel and touchpad scrolling of the iOS and Android fleets list under the modern conveniences
-  (`G.opts.modern`, `MODERN_TEXT` in all five languages); the drag slide stays as it is. Also: at 1920 x 1080 the remake's left "Ships here" list loses
+  would be a modern convenience. The remake's list was `html.skin-ios .ios-fdl { overflow-y: auto }` (`js/skins/ios/style.css`, read, not run), so the
+  wheel scrolled it all the time. ~~**Open:** put the wheel and touchpad scrolling of the iOS and Android fleets list under the modern conveniences~~
+  **Done 14 Dec 2026:** with modern conveniences off the wheel and a touchpad no longer move it (a `wheel` listener on the list, `js/skins/ios/ui.js`); with them on they do, and
+  `MODERN_TEXT` says so in all five languages. The drag slide is as it was. Checked headless in ios and android, conveniences off and on (scrollTop 0 and 300 after a 300-pixel wheel). Also: at 1920 x 1080 the remake's left "Ships here" list loses
   its third row behind the bottom strip (the remake's own desktop layout, not the app's).
 - `amiga`/ios: once, the fleet's star lay under the message pane's "Year 2040:" line (random map); passed in Firefox. Not reproduced.
 - Firefox at the other sizes and a full Firefox matrix after the fixes (the first run above, before them).

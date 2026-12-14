@@ -404,6 +404,9 @@ function buildScreen(doc) {
   const fdx = UIEl('button', 'ios-fdx', { type: 'button', 'aria-label': 'Close' }, pic('button-x'));
   fdx.addEventListener('click', (e) => { e.stopPropagation(); setFleets(false); });
   fdEl.append(fdx);
+  // The app's Fleets list (a CCInertialMenu) slides only on a drag (List in js/skins/classic/ui.js); the wheel and a touchpad
+  // never move it (Jake's recordings of the original, 12 Dec 2026). Scrolling it by them is a modern convenience.
+  fdList.addEventListener('wheel', (e) => { const a = A(); if (!(a && a.modern && a.modern())) e.preventDefault(); }, { passive: false });
   const pan = doc.getElementById('panel'); if (pan) { const rc = () => requestAnimationFrame(() => { recolor(pan.querySelector('.ios-bars-tech')); recolor(pan.querySelector('.ios-bars-budget')); }); pan.addEventListener('pointermove', rc); pan.addEventListener('pointerup', rc); pan.addEventListener('keyup', rc); }
   amEl = UIEl('div', 'ios-am', { hidden: '', role: 'menu', 'aria-label': 'Menu' });
   // The map's own children draw under the sidebar (MainGameScene init 0x10000c734 adds the map at z 0 first, toggleNodes: adds the containers at
