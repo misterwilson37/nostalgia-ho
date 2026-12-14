@@ -180,7 +180,7 @@ code on 7 Dec unless it says otherwise.
 - **4.0.5's planet-window globes and landscapes** (w95 `b6100`-`b6130`, `b1300`-`b1305`; Mac `p6100`-`p6130`, `p6001`-`p6005`) are
   used by no skin, not even 4.0.5's own; the piles, the slider and the ice-cap masks are. UI work, not started
   (`docs/backward/README.md`, "Suggestions").
-- **The iOS patch's optional Escape fix** (`docs/ios-remake-controls/optional-fixes/3-escape-closes-build-dialog.patch`): Jake's call.
+- ~~**The iOS patch's optional Escape fix** (`docs/ios-remake-controls/optional-fixes/3-escape-closes-build-dialog.patch`): Jake's call.~~ **Done 14 Dec 2026:** Jake: Escape in the iOS and Android skins is the app's tap outside its window, always on (`js/skins/ios/ui.js`; `optional-fixes/README.md`).
 - ~~**Cozy under the Android 4 look:** its low-contrast elements were never looked at (`docs/cozy-skin/`).~~ **Checked 9 Dec 2026:** Cozy doesn't offer Android 4 (`js/skins.js`), but `?skin=cozy&os=android4` keeps it through a game; the screenshot (1280 x 800, the first turn) reads well, Cozy's own panels over the look's; a scan of every text on a solid background found none below WCAG AA (4.5), so the leftovers package's seven no longer show. Text over pictures (the map's names) was looked at, not measured.
 - **Browsers never compared with the real thing:** the Safari, Firefox, Netscape, System 7.5 and Windows XP looks were drawn from
   references, not side by side with the real programs (`docs/browser-looks*/`).

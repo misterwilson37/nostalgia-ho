@@ -1231,7 +1231,7 @@ function openGraphs() {
   gdEl.addEventListener('click', (e) => e.stopPropagation());
   document.getElementById('app').append(gdEl);
   paint(); setTimeout(paint, 300);
-  document.addEventListener('keydown', function esc(e) { if (e.key === 'Escape' && gdEl) closeGraphs(); if (!gdEl) document.removeEventListener('keydown', esc); });
+  document.addEventListener('keydown', function esc(e) { if (e.key === 'Escape' && gdEl) { closeGraphs(); e.preventDefault(); } if (!gdEl) document.removeEventListener('keydown', esc); });
 }
 // The report's picture by its number (-[MessageNode update:] 0x100013064, FUN_100038788: the table from report number to picture is the page's own 5.0.5 table but for two: 1033 and 1034 ("You have explored ..." and
 // "... has explored ...") are drawn as a PlanetNode, a 40 x 40 box with the planet (planet_N scaled 1/3 over its temperature and metal: -[PlanetNode update:temp:metal:] 0x100090e58, the page's planetPic) from the star's figures
@@ -1519,6 +1519,20 @@ function dialogLayer(cw, ch, k, label, onCancel) {
   scrim.addEventListener('click', (e) => e.stopPropagation());
   return { scrim, dlg };
 }
+// Escape on a keyboard: a tap outside the top app dialog, whatever that does there (DialogLayerSprite ccTouchBegan / ccTouchEnded 0x1000bce5c,
+// 0x1000bcf0c: a touch that begins and ends outside closes it, doClose: YES, as its cross; where nothing outside closes it, nothing). The app had no
+// keyboard and was left by tapping away; Escape is a keyboard's way of doing the same (Jake, 14 Dec 2026: "not a convenience, just a function of
+// having a keyboard"), so it is always on, not a modern convenience. Until then the Build screens ignored Escape unless modern conveniences were on
+// (js/skins/classic/ui.js ESC_CLOSE). A dialog that takes Escape itself (appDialog, the help) has stopped it before this; Android's Back (js/skins/
+// android/ui.js) and the classic skin's modern Escape act first, on the document, and mark it done; this listens last, on the window.
+window.addEventListener('keydown', (e) => {
+  if (e.key !== 'Escape' || e.defaultPrevented) return;
+  const top = [...document.querySelectorAll('.scrim, .ios-gscrim')].pop();
+  if (!top || !top.classList.contains('ios-gscrim')) return;
+  e.preventDefault();
+  const o = { bubbles: true, cancelable: true, pointerId: 1, isPrimary: true, pointerType: 'mouse' };
+  top.dispatchEvent(new PointerEvent('pointerdown', o)); top.dispatchEvent(new PointerEvent('pointerup', o));
+});
 function bLabel(text, size, x, y, ax, ay, color) {
   const e = UIEl('span', 'ios-bt'); e.textContent = text; e.style.fontSize = bpt(size); if (color) e.style.color = color;
   return put(e, x, y, ax, ay);
