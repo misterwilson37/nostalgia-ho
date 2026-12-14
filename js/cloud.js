@@ -561,8 +561,12 @@ const G0 = {
   }),
   // the card, live: fn(card) on every change (null: gone or out of reach); gives the unsubscribe
   watch: (id, fn, onErr) => { const F = root.HOFB; if (!F || !S.db) return () => {}; return F.onSnapshot(gameRef(id), d => fn(d.exists() ? card(d) : null), e => (onErr ? onErr(e) : fn(null))); },
-  // a turn's orders as they come in: fn({ uid: true }) (the uids that have sent theirs)
-  watchOrders: (id, turn, fn) => { const F = root.HOFB; if (!F || !S.db) return () => {}; return F.onSnapshot(F.collection(S.db, 'games', id, 'turns', String(turn), 'orders'), q => fn(Object.fromEntries(q.docs.map(d => [d.id, true]))), () => {}); },
+  // a turn's orders as they come in: fn({ uid: true }) (the uids that have sent theirs). Only orders the server has: Firestore
+  // shows a page its own write at once, before the server has it, and a page that took that for "every order is in" played the
+  // turn then; its new state could reach the server before its orders did, and a page that replayed the turn quickly found them
+  // missing (the intermittent "replayed MISMATCH", found 14 Dec 2026 with tools/online-test.js --dump). The page's own orders count
+  // once submit resolves (the server has them), in js/skins/classic/ui.js onlineEndTurn.
+  watchOrders: (id, turn, fn) => { const F = root.HOFB; if (!F || !S.db) return () => {}; return F.onSnapshot(F.collection(S.db, 'games', id, 'turns', String(turn), 'orders'), q => fn(Object.fromEntries(q.docs.filter(d => !(d.metadata && d.metadata.hasPendingWrites)).map(d => [d.id, true]))), () => {}); },
   get: (id) => withSdk(F => F.getDoc(gameRef(id)).then(d => (d.exists() ? card(d) : null))),
   // the host changes the lobby's settings (o: { opts, nSeats, rules, edition, galaxy })
   settle: (id, o) => withSdk(F => F.updateDoc(gameRef(id), Object.assign({}, o.opts ? { opts: JSON.stringify(o.opts) } : {}, o.nSeats ? { nSeats: o.nSeats | 0 } : {},
