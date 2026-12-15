@@ -335,13 +335,14 @@ function fleetPanes() {
 // ---------- the panes (unit 3: the money pane, the players, the budget bars) ----------
 // FUN_0042e6fc: a figure rounded to millions ("%dM") from 500,000, else to thousands ("%dK") from 500, else whole
 const kfmt = (v) => { const a = Math.abs(v), sg = v < 0 ? -1 : 1, M = Math.trunc((a + 500000) / 1000000), K = Math.trunc((a + 500) / 1000); return M ? (sg * M) + 'M' : K ? (sg * K) + 'K' : String(Math.round(v)); };
-// The money pane (FUN_00489ebe), 249 x 44 at (5, 224), in the semibold font: "Metal:", "Savings:", "Net Income:" (703, 701, 702) right-aligned
+// The money pane (FUN_00489ebe), 249 x 44 at (5, 224), in MS Sans Serif 8 bold (shot 010, 15 Dec 2026: the bitmap's bold, rows 13 apart from
+// 2 below the pane's top; it had been a 12-pixel semibold, off the font's size, and the pane 3 pixels high): "Metal:", "Savings:", "Net Income:" (703, 701, 702) right-aligned
 // at 87 on rows one line apart, the figures from 90 (savings in red below zero), and right-aligned at the pane's right "(up %s)" / "(down %s)"
 // (706, 707: the metal's change), "(Int: %s)" (the interest, rounded), "(up $%s)" / "(down $%s)" (704, 705: the income's change, rounded).
 function moneyPane() {
   const a = A(), g = a.G, p = a.me(), pr = H().projected(g, p), ch = p.chg || {};
   const box = document.createElement('section'); box.className = 'w95pane w95money';
-  const row = (i, label, value, right, red) => { box.append(span('lb', label, `top:${13 * i}px`)); const v = span('vl', value, `top:${13 * i}px`); if (red) v.style.color = '#f00'; box.append(v); box.append(span('rt', right, `top:${13 * i}px`)); };
+  const row = (i, label, value, right, red) => { box.append(span('lb', label, `top:${13 * i + 1}px`)); const v = span('vl', value, `top:${13 * i + 1}px`); if (red) v.style.color = '#f00'; box.append(v); box.append(span('rt', right, `top:${13 * i + 1}px`)); };
   const cm = Math.round(ch.metal || 0), ci = Math.round(ch.income || 0);
   row(0, TL('Metal:'), H().niceNum(Math.round(p.metal)), cm < 0 ? `(down ${H().niceNum(-cm)})` : `(up ${H().niceNum(cm)})`);
   row(1, TL('Savings:'), '$' + H().niceNum(Math.round(p.savings)), `(Int: ${kfmt(Math.round(pr.interest || 0))})`, p.savings < 0);

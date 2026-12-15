@@ -128,16 +128,16 @@ html.w95win #panel .w95star .gauge canvas { display: block; width: 10px; height:
 html.w95win #panel .w95star .gauge canvas.gth { position: absolute; left: 1px; width: 8px; height: 6px; }
 /* the rules between the panes (the captures: grey at 128, black at 129-130; 154 black; 221 grey, 222-223 black) */
 html.w95win #panel .w95star { border-bottom: 1px solid #c0c0c0; box-shadow: 0 1px 0 #c0c0c0; }
-html.w95win #panel .w95fhead { height: 23px; border-top: 2px solid #000; margin-top: 1px; }
+html.w95win #panel .w95fhead { height: 25px; /* 23 under its 2-pixel line, and the list 67 (shot 010, 15 Dec 2026) */ border-top: 2px solid #000; margin-top: 1px; }
 html.w95win #panel .w95fhead > span { line-height: 10px; }
-html.w95win #panel .w95flist { height: 66px; border-top: 1px solid #000; background: #fff; overflow-y: scroll; display: flex; flex-direction: column; }
+html.w95win #panel .w95flist { height: 67px; border-top: 1px solid #000; background: #fff; overflow-y: scroll; display: flex; flex-direction: column; }
 html.w95win #panel .w95flist .row { position: static; display: block; flex: none; height: 13px; padding-left: 4px; cursor: default; }
 html.w95win #panel .w95flist .row.sel { background: #000; color: #fff; }
 html.w95win #panel .w95flist .row.new { font-style: italic; }
 html.w95win #panel .w95flist .row.go { font-weight: bold; }
 html.w95win #panel .w95flist::-webkit-scrollbar-button:single-button { width: 16px; height: 16px; }
 /* unit 3: the money pane (FUN_00489ebe), the players and the budget (FUN_0045aae1) */
-html.w95win #panel .w95money { height: 44px; border-top: 2px solid #000; margin-top: 1px; font: 600 12px/13px "MS Sans Serif", "Microsoft Sans Serif", Arial, sans-serif; }
+html.w95win #panel .w95money { height: 46px; border-top: 2px solid #000; margin-top: 1px; font: bold 11px/13px "MS Sans Serif", "Microsoft Sans Serif", Arial, sans-serif; }
 html.w95win #panel .w95money .lb { right: calc(249px - 85px); text-align: right; top: 1px; }
 html.w95win #panel .w95money .vl { left: 90px; }
 html.w95win #panel .w95money .rt { right: 3px; text-align: right; }
