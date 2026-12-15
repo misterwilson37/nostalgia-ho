@@ -94,7 +94,7 @@ window.HOTHEME_OVER = {
   endTurnPics: v12 ? { fr: P + 'p5500', de: P + 'endturn-de', tr: P + 'endturn-tr', es: P + 'endturn-es' } : {
     de: P + 'p5500-de', tr: P + 'p5500-tr', es: P + 'p5500-es',
     get fr() {
-      if (!colour) return P + 'p5500-fr'; // the French 3.0.1's own, with the striped key line (a clean drawn one, p5500-fr-clean, was tried 15 Dec 2026 and put back: it is the program's own picture)
+      if (!colour) return P + 'p5500-fr-clean'; // drawn without the striped key line (Jake's call, 15 Dec 2026; it looked odd beside the English); the French 3.0.1's own, striped, is p5500-fr
       const a = window.HOTHEME && window.HOTHEME.api;
       return window.HO.fixed(a && a.G, 'endTurnFr') ? P + 'p5500-fr-patch' : undefined;
     },

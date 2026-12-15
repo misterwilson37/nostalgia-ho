@@ -20,7 +20,7 @@ ROWS = [
  ('Mac 1.2 and the 1.0.1 patch (new)', 'mac12', {'en': ('endturn-en', 'drawn'), 'de': ('endturn-de', 'drawn'), 'fr': ('p5500', 'original'), 'tr': ('endturn-tr', 'drawn'), 'es': ('endturn-es', 'drawn')}),
  ('Mac 2.0.1, black and white',) + mac('mac2', fr=('p5500-fr', 'drawn')),
  ('Mac 2.0.1, colour',) + mac('mac2c', fr=('p5500-fr', 'drawn')),
- ('Mac 3.0.1, black and white',) + mac('mac3'),
+ ('Mac 3.0.1, black and white',) + mac('mac3', fr=('p5500-fr-clean', 'drawn')),
  ('Mac 3.0.1, colour (French: the patch)',) + mac('mac3c', fr=('p5500-fr-patch', 'drawn')),
 ]
 def main():

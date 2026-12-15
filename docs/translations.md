@@ -704,8 +704,8 @@ player's choice (the title screen's Language, or New Game's for 2.0). The End Tu
 (the German one is the game's, the English, French, Turkish and Spanish are drawn into it) and in
 Mac 1.2's (its own French one in French; German, Turkish and Spanish since 15 Dec 2026: the Mac 3.0.1 drawings, the same picture, copied as `mac12/sprites/endturn-<l>`; the Mac 1.0.1 patch's button is the same), and in the DOS 2.0, Mac 2.0.1 and Mac 3.0.1 skins (black and
 white and colour). **The French Mac 3.0.1's own** (`docs/301fr-findings.md`, "The End Turn button"): the
-black-and-white skin's French button is the program's own PICT 5500, "Fin Tour" (1.2F's picture,
-`mac3/sprites/p5500-fr`, `tools/extract/mac3_fr.py`), not drawn; its colour file has the English button
+black-and-white skin's French button is a drawn, unlined "Fin Tour" (`mac3/sprites/p5500-fr-clean`; Jake's call, 15 Dec 2026: the
+program's own PICT 5500, 1.2F's picture with the striped key line, `mac3/sprites/p5500-fr`, `tools/extract/mac3_fr.py`, is kept in the repo but looked odd beside the unlined English); its colour file has the English button
 untranslated, so the colour skin's French shows "End Turn" by default, and the patch (fix `endTurnFr`,
 `docs/fixes.md`) the drawn "Fin Tour" (`mac3c/sprites/p5500-fr-patch`). The rest: the German DOS 2.0's own button ("Zug Ende / Strg+T", `d5000-de`, from its HOCOLOR.PRS,
 `tools/extract/dos_de_buttons.py`) in the DOS skin's German; every other language's, and the German in the Mac

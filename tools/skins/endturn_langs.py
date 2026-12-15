@@ -237,7 +237,11 @@ def main():
             if skin == 'dos' and lang == 'de':
                 im = load(os.path.join(d, 'sprites', name + '.png'))  # the original's, not drawn
             elif skin == 'mac3' and lang == 'fr':
-                im = load(os.path.join(d, 'sprites', name + '.png'))  # the French 3.0.1's own (tools/extract/mac3_fr.py)
+                # the French 3.0.1's own picture (p5500-fr, tools/extract/mac3_fr.py) has the striped key line; Jake's call
+                # (15 Dec 2026) is to show an unlined drawn one in 3.0.1 (p5500-fr-clean), the original kept in the repo
+                im = end_turn(base, font, lang, ink)
+                name += '-clean'
+                im.save(os.path.join(d, 'sprites', name + '.png'), optimize=True)
             else:
                 im = end_turn(base, font, lang, ink)
                 if skin == 'mac3c' and lang == 'fr':  # shown by the patch only: the French colour file's End Turn is the English one
