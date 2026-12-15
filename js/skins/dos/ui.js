@@ -1442,7 +1442,7 @@ function dSlider(l, t, w, h, min, max, val, onChange, label) {
   box.append(lb, th, rb); dAt(box, l, t, w, h);
   let v = val;
   const run = w - 1 - 2 * 8 - 7; // (the thumb's travel: inside the black at the left, between the two 8-wide arrow boxes, less its own 7: v20dos-orig-autoplay.png)
-  const place = () => { box.setAttribute('aria-valuenow', v); th.style.left = du(8 + Math.round((v - min) / (max - min) * run)); };
+  const place = () => { box.setAttribute('aria-valuenow', v); th.style.left = du(8 + (max > min ? Math.round((v - min) / (max - min) * run) : 0)); }; // (a slider whose least and most are one shows its thumb at the left: v20dos-orig-newtype.png's Weapons, Shields and Mini)
   const set = (nv) => { v = Math.max(min, Math.min(max, Math.round(nv))); place(); onChange(v); };
   const frac = (ev) => { const r = box.getBoundingClientRect(), x = (ev.clientX - r.left) / r.width * w; return (x - 1 - 8 - 3) / run; };
   box.addEventListener('pointerdown', (ev) => {
@@ -1759,26 +1759,26 @@ function newTypeDos() {
   const draw = () => {
     dyn.splice(0).forEach(n => n.remove()); const L = limits(), add = (e) => { dyn.push(e); dlg.append(e); return e; };
     const spec = { type: st.type, R: st.type === 'satellite' ? 0 : st.R, V: st.V, W: st.W, S: st.S, M: st.M };
-    add(dAt(shipPicEl(spec, 66), 252, 15));
+    add(dAt(shipPicEl(spec, 76), 248, 14));
     KEYS.forEach((k, i) => {
-      const min = H.designMin(g, k, st.type), max = Math.max(min, L[k] || min), y = 98 + 28 * i; if (k === 'R' && st.type === 'satellite') return;
+      const min = H.designMin(g, k, st.type), max = Math.max(min, L[k] || min), y = 99 + 28 * i; if (k === 'R' && st.type === 'satellite') return;
       add(dText(tx(LAB[i].slice(0, -1)) + ':', 16, y)); add(dText(`${st[k]} / ${max}`, 88, y));
-      add(dSlider(137, y, 103, 13, min, max, st[k], (n) => { st[k] = n; draw(); }, LAB[i].slice(0, -1)));
+      add(dSlider(136, y - 1, 104, 14, min, max, st[k], (n) => { st[k] = n; draw(); }, LAB[i].slice(0, -1)));
     });
     const c = H.designCost(g, spec);
-    add(dText(tx('Dev. Cost:'), 272, 181)); add(dText('$' + nf(c.protoTotal != null ? c.protoTotal : c.money + (c.proto || 0)), 375, 181)); add(dText(tx('Prod. Cost:'), 272, 195)); add(dText('$' + nf(c.money), 375, 195)); add(dText(tx('Metal Cost:'), 272, 209)); add(dText(nf(c.metal), 382, 209));
+    add(dText(tx('Dev. Cost:'), 272, 183)); add(dText('$' + nf(c.protoTotal != null ? c.protoTotal : c.money + (c.proto || 0)), 376, 183)); add(dText(tx('Prod. Cost:'), 272, 197)); add(dText('$' + nf(c.money), 376, 197)); add(dText(tx('Metal Cost:'), 272, 211)); add(dText(nf(c.metal), 384, 211));
     ok.disabled = !st.name.trim(); ok.classList.toggle('off', ok.disabled);
   };
-  const cls = dAt(a.el('div', { class: 'dd-list', role: 'listbox', 'aria-label': 'Class' }), 355, 105, 105, 70); cls.style.padding = du(0);
-  const paintCls = () => { cls.textContent = ''; types.slice(0, 4).forEach((t, i) => { const r = a.el('div', { class: 'dd-row' + (st.type === t ? ' sel' : ''), role: 'option', onclick: () => { st.type = t; paintCls(); draw(); } }, H.TYPES[t].name); r.style.padding = '0 ' + du(5); cls.append(r); }); };
+  const cls = dAt(a.el('div', { class: 'dd-list dd-cls', role: 'listbox', 'aria-label': 'Class' }), 355, 105, 106, 71);
+  const paintCls = () => { cls.textContent = ''; types.slice(0, 4).forEach((t, i) => { const r = a.el('div', { class: 'dd-row' + (st.type === t ? ' sel' : ''), role: 'option', onclick: () => { st.type = t; paintCls(); draw(); } }, a.el('span', { style: 'position: relative; top: ' + du(1) }, H.TYPES[t].name)); cls.append(r); }); };
   nameF = dField(16, 56, 160, 14, '', 15, (v) => { st.name = v; ok.disabled = !v.trim(); ok.classList.toggle('off', ok.disabled); }, 'Name of Ship Type');
-  ok = dButton('OK', 392, 238, 71, 27, () => {
+  ok = tplButton('OK', 48, 16, 8, () => {
     const lim = rs.maxDesigns, spec = { type: st.type, R: st.type === 'satellite' ? 0 : st.R, V: st.V, W: st.W, S: st.S, M: st.M, name: st.name.trim() };
     if (lim && H.liveDesigns(p) >= lim) { a.alertOver([H.say(g, H.DATA.alerts[15] || 'Your assembly lines are full.')], 'en'); return; }
     H.findOrCreateDesign(g, p, spec); a.save(); a.closeModal(); a.renderPanel();
   }, { hot: 0 });
-  dlg = dDialog(512, 280, null, [dText(tx('Name of Ship Type:'), 16, 41, { hot: 13 }), nameF, dText(tx('Class:'), 296, 112, { hot: 1 }), cls,
-    dButton('Name It For Me', 64, 238, 136, 27, () => { st.name = H.designName(g, p, st.type); nameF.value = st.name; ok.disabled = false; ok.classList.remove('off'); }, { hot: 0 }), dButton('Cancel', 272, 238, 71, 27, () => a.closeModal(), { hot: 0 }), ok], 'Create New Ship Type');
+  dlg = dDialog(512, 280, null, [dText(tx('Name of Ship Type:'), 16, 43, { hot: 13 }), nameF, dText(tx('Class:'), 296, 113, { hot: 1 }), cls,
+    tplButton('Name It For Me', 7, 16, 16, () => { st.name = H.designName(g, p, st.type); nameF.value = st.name; ok.disabled = false; ok.classList.remove('off'); }, { hot: 0 }), tplButton('Cancel', 33, 16, 8, () => a.closeModal(), { hot: 0 }), ok], 'Create New Ship Type');
   paintCls(); draw(); return true;
 }
 // A double click counted by the window itself, for lists that redraw on the first click: the second click lands on a new row, and Firefox and

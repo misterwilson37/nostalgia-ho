@@ -372,3 +372,7 @@ html.dosframe:not(.os-win31) #panel .dosbudget h3.dosstrip::after { left: 0; rig
 html.dosframe:not(.os-win31) #panel .dosbudget .barrow { grid-template-columns: calc(58 * var(--du)) calc(77 * var(--du)); column-gap: 0; align-items: start; }
 html.dosframe:not(.os-win31) #panel .dosbudget .blabel { padding-right: calc(1 * var(--du)); margin-top: calc(3 * var(--du)); }
 html.dosframe:not(.os-win31) #panel .dosbudget .track { margin: calc(5 * var(--du)) 0 0 calc(1 * var(--du)); }
+/* NewShipBox's Class list (cls 3, item 400 at cell 43, 6, 14 x 6 cells): drawn as the menus are, a black frame 3 in from the item's left and right, 7 down
+   from its top and 6 up from its foot, the sides 2 wide and the top and foot 1; the rows 14 high from the item's top + 14, the bar 3 inside the frame and the words
+   at its left (v20dos-orig-newtype.png, 15 Dec 2026) */
+.dd-list.dd-cls { border-width: calc(1 * var(--du)) calc(2 * var(--du)); box-shadow: none; padding: calc(6 * var(--du)) calc(3 * var(--du)) 0; overflow: hidden; }

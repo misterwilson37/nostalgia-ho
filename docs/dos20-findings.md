@@ -100,6 +100,12 @@ compared yet" below are the November starting point, kept as history), and Jake'
      **Open:** the program greys Send Message... in a game with one human (the capture) where the remake leaves it on, and
      enables Force Turn Update, I'll Update Turns (ticked) and Set Polling Time... where the remake greys them; neither the
      DOS program's rule for these has been read.
+   - **Create New Ship Type** (`v20dos-orig-newtype.png`; NewShipBox, 64 x 20 cells): every word a pixel lower than it was (at its cell + 1),
+     the costs at cells 46 and 47; the big picture (76 high, as Ship Types') at item 200's corner (248, 14); the sliders at their
+     items (136, 104 x 14), and one whose least and most are equal shows its thumb at the left (it had sat on the left arrow); the
+     Class list (cls 3) drawn as a menu is, its black frame 3 in, 7 down and 6 up inside the item (sides 2, top and foot 1), its
+     rows from the item's top + 14 with the bar 3 inside the frame and the words at the bar's left; the buttons at their cells.
+     51 pixels differ: the pointer, and 5 in "Name It For Me" ("It" and the hot line's start; not found).
    - **Left:** the remaining dialogs. Whether the screen should
      scale in whole steps is Jake's choice (at an 800 x 600 window the frame's unit is 0.9875, so every bitmap face is resampled).
 Not shown by choice: Revert To Saved (the remake saves as it goes); several humans joining with passwords (the remake's hot seat).
