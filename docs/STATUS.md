@@ -210,7 +210,7 @@ code on 7 Dec unless it says otherwise.
   different skins (the ruleset is shared, the look is each page's): `tools/online-test.js` plays a game with one page in the iOS skin.
 - **The 5.0.5 manual's dead links behind the patch** (`?patch=1`) and **every version in every language**: Jake's decisions 2 and 3
   in `docs/translations-notes/HANDOFF.md`, not built. (Every *manual* is now in all four languages, 14 Dec 2026, Gemini-reviewed;
-  what decision 3 still leaves is the *games*: Mac 1.0 too (14 Dec 2026, the remake's 2.0 translation of the same English); the Amiga got Turkish and Spanish, and the Claude and Gemini rulesets French, German, Spanish and Turkish, 14 Dec 2026 — all written by Claude, read by no one yet.) The Turkish suffix and typo patches (decision 1) are in
+  what decision 3 still leaves is the *games*: Mac 1.0 too (14 Dec 2026, the remake's 2.0 translation of the same English); the Amiga got Turkish and Spanish, and the Claude and Gemini rulesets French, German, Spanish and Turkish, 14 Dec 2026; the iOS and Android help in German and Spanish, 15 Dec 2026 — all written by Claude, read by no one yet.) The Turkish suffix and typo patches (decision 1) are in
   `docs/translations.md`, "Turkish suffixes".
 
 ## Old commit ids in the docs

@@ -486,8 +486,9 @@ stars by name from the German DOS 2.0's list; a computer or ship list only where
 2.0's list (3.0.1's Scouts, Colony Ships and Satellites, 4.0.5's Colony Ships and
 Satellites); 5.0.5's computers and ships stay English. iOS and Android get the same German
 for their own English (iOS's lists), with the remake's lines for their touch hints and
-alerts; their help page is English, with a line in German that says so (`js/help.js` has
-French and Turkish only).
+alerts; their help page is Ariton's own in French and Turkish, and Claude's German and Spanish
+since 15 Dec 2026 (`assets/skins/ios/help-de/`, `help-es/`, made by `python3 tools/ios-help-lang.py` from the English
+pages: pictures shared with `help/`; unread by Gemini or a native speaker).
 
 
 ## Spanish glossary
@@ -762,9 +763,9 @@ translated from their English, with the source line saying so):
 
 ## What stays English, and why
 
-- **The iOS and Android help pages** are their own in French and Turkish, and English with the
-  line in German and Spanish. A paragraph added to `js/help.js` without a row shows in English
-  with the line, until it has one. A line added to `js/version-notes.js` or to a ruleset's
+- **The iOS and Android help pages** are in all four languages (French and Turkish Ariton's own, German and
+  Spanish written 15 Dec 2026). A paragraph added to `js/help.js` without a row shows in English
+  until it has one. A line added to `js/version-notes.js` or to a ruleset's
   `fixes` without a row fails `node tools/notes-check.js`.
 - **The bug report and feedback issues** opened on GitHub: their body (the facts and the
   questions) is written for the remake's maintainers; the window that opens them is

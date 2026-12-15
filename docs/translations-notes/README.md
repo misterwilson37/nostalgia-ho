@@ -459,3 +459,7 @@ Accepted 16 of its 17: "Probieren Sie es aus" (CL2); "Lust auf tiefe Vorstöße?
 
 Accepted all 8 items (CL3: "Qui veut tenter des raids en profondeur ?", "unités", "Yee-haw !", "Le métal dure plus longtemps"; CL45 "financées"; CL46 "ne suffit pas à couvrir … et …"; CL53 "Yee-haw !"; CL105 "dix fois plus"; CH34 "On ne nous la fait pas deux fois."). All four languages of the AI homages are now Gemini-read once; none by a native speaker.
 
+## The iOS and Android help in German and Spanish (15 Dec 2026)
+
+`tools/ios-help-lang.py` writes `assets/skins/ios/help-de/` and `help-es/` from Ariton's English pages (21 paragraphs, Claude's translation; Sie / tú; terms from the iOS interface rows; pictures shared with `help/`); wired in `js/help.js` (`HOMANUALS.ios`, which Android shares). Not yet read by Gemini or a native speaker. Still English only, by choice or by cost: the End Turn picture of the Windows, Mac 4.0.5, 5.0.5, Palm, iOS and Android skins; the body of the bug-report and feedback GitHub issues; 5.0.5's German network alerts (never shown); 5.0.5's computer and ship name lists.
+

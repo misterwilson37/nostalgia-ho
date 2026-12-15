@@ -134,7 +134,9 @@ root.HOMANUALS = {
   // (rs.languages; tools/extract/ios.py, tools/extract/languages.py)
   ios: { en: ['assets/skins/ios/help/help_index.html', 'Spaceward Ho! for iPhone and iPad help'],
     fr: ['assets/skins/ios/help-fr/help_index.html', 'Aide de Spaceward Ho! (iPhone et iPad)'],
-    tr: ['assets/skins/ios/help-tr/help_index.html', 'Spaceward Ho! yardım (iPhone ve iPad)'] },
+    tr: ['assets/skins/ios/help-tr/help_index.html', 'Spaceward Ho! yardım (iPhone ve iPad)'],
+    de: ['assets/skins/ios/help-de/help_index.html', 'Spaceward Ho! Hilfe (iPhone und iPad)'],
+    es: ['assets/skins/ios/help-es/help_index.html', 'Ayuda de Spaceward Ho! (iPhone y iPad)'] },
   // the printed MS-DOS / Windows manual (New World Computing, 1992), scanned by Jake from a copy PC Games Vault provided (tools/manuals/import-2.0-dos); English only.
   // The older text-file version (assets/manuals/2.0-dos/ and its four translations: the Mac manual's words with DOS/Windows install pages) is linked from its cover page.
   dos: { en: ['assets/manuals/2.0-dos-printed/index.html', 'Spaceward Ho! 2.0 manual (DOS)'], fr: ['assets/manuals/2.0-dos-printed-fr/index.html', 'Spaceward Ho! 2.0 manual (DOS)'], de: ['assets/manuals/2.0-dos-printed-de/index.html', 'Spaceward Ho! 2.0 manual (DOS)'], es: ['assets/manuals/2.0-dos-printed-es/index.html', 'Spaceward Ho! 2.0 manual (DOS)'], tr: ['assets/manuals/2.0-dos-printed-tr/index.html', 'Spaceward Ho! 2.0 manual (DOS)'] },
