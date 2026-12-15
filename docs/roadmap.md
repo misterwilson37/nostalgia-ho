@@ -311,8 +311,8 @@ system (`rs.fixes` / the patch), never changes to the base text.
    as an alpha:** online play, turn by turn, each player on their own computer, with no
    server (Play online…, My online games; `docs/online.md`, "Online play"). Left for it:
    ~~hiding each player's empire from the others' pages~~ (dropped 12 Dec 2026, Jake: not
-   needed; every member can read the whole state), and notifications outside the tab (they need Cloud Functions, not on
-   the free tier).
+   needed; every member can read the whole state), and ~~notifications outside the tab~~ (they need Cloud Functions, not on
+   the free tier; closed 15 Dec 2026, Jake: not worth paying for).
 
 Sources: the German DOS 2.0 (first disk: `DOSHO.EXE` and `HO.PRS` with its German text; the colour
 pictures and sounds are on a later disk not yet in hand); the Spaceward Ho! 4 FAQ,
