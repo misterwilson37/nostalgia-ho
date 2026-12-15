@@ -1713,7 +1713,7 @@ function renameDos(d, under, done) {
   const f = dField(24, 84, 208, 14, '', 15, (x) => { v = x; okOn(); }, 'New Ship Name');
   const words = dText(tx('Type your new ship name or click on “Name It” for a suggestion:').replace(/[“”]/g, '"'), 24, 29, { w: 208 });
   words.style.height = du(42); words.style.whiteSpace = 'normal'; words.style.overflow = 'visible';
-  box.append(words, f, tplButton('Name It', 1, 7, 9, () => { v = window.HO.designName(a.G, a.me(), d.type); f.value = v; okOn(); f.focus(); }, { hot: 0 }), tplButton('Cancel', 12, 7, 8, close, { hot: 0 }), ok);
+  box.append(words, f, tplButton(tx('Name It'), 1, 7, 9, () => { v = window.HO.designName(a.G, a.me(), d.type); f.value = v; okOn(); f.focus(); }, { hot: 0 }), tplButton(tx('Cancel'), 12, 7, 8, close, { hot: 0 }), ok);
   okOn(); under.append(box); f.focus();
   box.addEventListener('keydown', (e) => { if (e.key === 'Escape') { e.stopPropagation(); e.preventDefault(); close(); } else if (e.key === 'Enter' && !ok.disabled) { e.stopPropagation(); e.preventDefault(); ok.click(); } }, true);
 }
@@ -1961,6 +1961,41 @@ function licensee() {
   if (u) { if (!u.anonymous && own(u.name, u)) name = u.name; } else if (!(C && C.known) && own(ls('ho5.cloud.name'))) name = ls('ho5.cloud.name');
   return { name: name || ls('ho5.name'), org: ls('ho5.w31.org') };
 }
+// The licence window: LicenseeBox (53 x 16 cells, 424 x 224; read in DOSHO.EXE's templates 15 Dec 2026), title "Spaceward Ho! License" (v20dos-orig-license.png,
+// at the program's start, before Startup): "Please Personalize Your Copy of Spaceward Ho! 2.0" at cell 1, 1; "N~ame:" and its field (100) at cells 1, 3 and 14, 3 (30
+// cells); "~Organization:" and its field (101) at 1, 5 and 14, 5; "Have you sent in your / Warranty Registration/Survey?" at 1, 8 in 29 cells; ~Yes, ~No, No, but I
+// ~will (200-202, radio buttons) at 32, 8-10; Cancel and OK at 11, 12 and 32, 12, OK unpressable while the name is empty (captured: empty name, No, OK dimmed). When it
+// opens and what it keeps are the Windows program's (LICENSEEDLGPROC, read there: js/skins/dos/win31/dialogs.js W.licenceFirst): no licensee kept, or the warranty
+// answer kept is No; the DOS program has the same strings and keeps the same THE_HO!.PRF, but its own routine has not been read. THE REMAKE'S, as the Windows look:
+// OK keeps the name as the name last typed ("ho5.name"), the organisation and the answer in this browser only, then Startup; Cancel leaves the title page as Startup's.
+function licenceFirstDos(next, cancel) {
+  const a = window.HOAPI, ls = (k) => { try { return localStorage.getItem(k); } catch (e) { return null; } }, put = (k, v) => { try { localStorage.setItem(k, v); } catch (e) {} };
+  const L = licensee(), kept = ls('ho5.w31.warranty');
+  if (L.name && kept !== '1') return false;
+  let ans = !L.name ? 1 : kept != null && /^[012]$/.test(kept) ? +kept : 0, name = L.name, org = L.org;
+  const ok = tplButton('OK', 32, 12, 8, () => {
+    const n = name.trim(); if (!n) return;
+    const go = () => { put('ho5.name', n); put('ho5.w31.org', org.trim()); put('ho5.w31.warranty', String(ans)); a.closeModal(); if (next) next(); };
+    if (a.renameChoice) a.renameChoice(n, (words, labels, pick) => alertDos([words], labels.slice(0, 3).map((l, i) => ({ label: l, def: i === 0, fn: () => pick(i) }))), go); else go();
+  }, { hot: 0 });
+  const okOn = () => { const on = !!name.trim(); ok.disabled = !on; ok.classList.toggle('off', !on); };
+  const nf = dField(120, 56, 240, 14, name, 80, (v) => { name = v; okOn(); }, tx('Name:')), of = dField(120, 84, 240, 14, org, 80, (v) => { org = v; }, tx('Organization:'));
+  const words = ['Yes', 'No', 'No, but I will'], hots = [0, 0, 10], rows = [];
+  const draw = () => rows.forEach((r, i) => { const w = tx(words[i]), h = i === 2 && w !== words[2] ? -1 : hots[i]; r.textContent = ''; r.append(mode(i));
+    if (h >= 0) r.append(w.slice(0, h), a.el('span', { class: 'hot' }, w[h]), w.slice(h + 1)); else r.append(w); r.setAttribute('aria-checked', String(ans === i)); });
+  const mode = (i) => (ans === i ? '(\u2022) ' : '( ) ');
+  words.forEach((w, i) => { const r = dText('', 264, 127 + 14 * i); r.setAttribute('role', 'radio'); r.tabIndex = 0; r.style.cursor = 'pointer';
+    r.addEventListener('click', () => { ans = i; draw(); }); r.addEventListener('keydown', (e) => { if (e.key === ' ' || e.key === 'Enter') { e.preventDefault(); ans = i; draw(); } }); rows.push(r); });
+  draw();
+  const q = dText(tx('Have you sent in your Warranty Registration/Survey?'), 16, 127, { w: 232 }); q.style.height = du(28); q.style.whiteSpace = 'normal'; q.style.overflow = 'visible';
+  const nameW = tx('Name:'), hn = nameW === 'Name:' ? 1 : 0;
+  const d = dDialog(424, 224, tx('Spaceward Ho! License'), [dText(tx('Please Personalize Your Copy of Spaceward Ho! 2.0:').replace(/\s*:\s*$/, ''), 16, 29),
+    dText(nameW, 16, 57, { hot: hn }), nf, dText(tx('Organization:'), 16, 85, { hot: 0 }), of, q, ...rows,
+    tplButton(tx('Cancel'), 11, 12, 8, () => { a.closeModal(); if (cancel) cancel(); }, { hot: 0 }), ok], 'Spaceward Ho! License');
+  okOn(); nf.focus(); nf.select();
+  d.addEventListener('keydown', (e) => { if (e.key === 'Enter' && !ok.disabled && !e.target.closest('[role=radio]')) { e.preventDefault(); ok.click(); } });
+  return true;
+}
 // The Startup window: StartupDlgBox (40 x 29 cells, 320 x 406, title "Spaceward Ho! Startup"), made by FUN_b000_4130 when the program starts (captured,
 // v20dos-orig-startup.png, measured): item 999, the picture 1002 (304 x 200), painted by the window procedure; "Licensed to:" at
 // cell 0, 15 (the picture is painted from 8, 19, on black, and shows below the title bar from row 29: its rows 10 to 199, measured by the "2.0"); item 100 at cell 13, 15, three lines (the licensee's name, the organisation, "Spaceward Ho! Version 2.0"); "(C) 1993 New World Computing, Inc." at
@@ -1996,6 +2031,8 @@ function startupDos() {
     fr._fit = fit;
     return;
   }
+  // (the program's licence window first, when no licensee is kept or the warranty answer was No: licenceFirstDos above; Startup after its OK, the title page after its Cancel)
+  if (!startupDos.lic && licenceFirstDos(() => { startupDos.lic = true; startupDos(); }, () => {})) return;
   const de = !!(window.HOUI && window.HOUI.lang === 'de'), W = de ? { title: 'Spaceward Ho!', lic: 'Lizenz:', at: 8, open: 'Spiel öffnen', neu: 'Neues Spiel', cancel: 'Abbruch' }
     : { title: tx('Spaceward Ho! Startup'), lic: tx('Licensed to:'), at: 13, open: tx('Open Game'), neu: tx('New Game'), cancel: tx('Cancel') };
   const d = a.el('div', { class: 'dd dd-startup', role: 'dialog', 'aria-label': W.title });

@@ -82,7 +82,14 @@ compared yet" below are the November starting point, kept as history), and Jake'
      same), the words in 26 cells, Name It, Cancel and OK at their cells. Every DOS field now has the program's block cursor, one
      character cell (8 x 14) in (101, 48, 48) after the last letter (the Rename and Player Entry captures), and its letters from
      the field's left edge (they were a pixel in). 8 pixels differ.
-   - **Left:** the menus, the licence window, and the remaining dialogs. Whether the screen should
+   - **The licence window** (`v20dos-orig-license.png`; LicenseeBox, 53 x 16 cells, 424 x 224, "Spaceward Ho! License"): the DOS
+     look had none (only the Windows look showed the program's). Now built from the template, before Startup on the title page:
+     the words, Name and Organization with their fields (80 letters), the warranty question in 29 cells, Yes / No / No, but I will,
+     Cancel, and OK unpressable while the name is empty; only the pointer differs from the capture. When it opens (no licensee
+     kept, or the warranty answer No) and what OK keeps are the Windows program's, read in its LICENSEEDLGPROC
+     (`js/skins/dos/win31/dialogs.js`); the DOS program has the same strings and the same THE_HO!.PRF, but its own routine has
+     not been read.
+   - **Left:** the menus, and the remaining dialogs. Whether the screen should
      scale in whole steps is Jake's choice (at an 800 x 600 window the frame's unit is 0.9875, so every bitmap face is resampled).
 Not shown by choice: Revert To Saved (the remake saves as it goes); several humans joining with passwords (the remake's hot seat).
 
