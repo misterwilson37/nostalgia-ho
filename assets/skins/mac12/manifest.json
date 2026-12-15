@@ -1,6 +1,9 @@
 {
  "sprites": [
   "endturn",
+  "endturn-de",
+  "endturn-es",
+  "endturn-tr",
   "fill/classic-debris",
   "fill/classic-m9000",
   "fill/classic-m9001",

@@ -702,7 +702,7 @@ Amiga's wherever it has the word (its menus, the classic page's commands in its 
 English, never German. The skin starts in English, like every other; German is the
 player's choice (the title screen's Language, or New Game's for 2.0). The End Turn picture is in the game's language in the Amiga skin
 (the German one is the game's, the English, French, Turkish and Spanish are drawn into it) and in
-Mac 1.2's (its own French one in French), and in the DOS 2.0, Mac 2.0.1 and Mac 3.0.1 skins (black and
+Mac 1.2's (its own French one in French; German, Turkish and Spanish since 15 Dec 2026: the Mac 3.0.1 drawings, the same picture, copied as `mac12/sprites/endturn-<l>`; the Mac 1.0.1 patch's button is the same), and in the DOS 2.0, Mac 2.0.1 and Mac 3.0.1 skins (black and
 white and colour). **The French Mac 3.0.1's own** (`docs/301fr-findings.md`, "The End Turn button"): the
 black-and-white skin's French button is the program's own PICT 5500, "Fin Tour" (1.2F's picture,
 `mac3/sprites/p5500-fr`, `tools/extract/mac3_fr.py`), not drawn; its colour file has the English button
@@ -713,8 +713,8 @@ skins, drawn into the skin's English one in its own lettering (`tools/skins/endt
 copied from the originals' pictures where they have them, S, B, a, t, l and the Turkish dotless i drawn to match;
 French "Fin Tour" as 1.2F's (Mac 2.0.1, DOS 2.0 and the Mac 3.0.1 colour patch), German "Zug Ende", Turkish "Sıran Bitti", Spanish "Fin del turno", the remake's
 table's). Spanish is set on two lines and loses its key line (the words don't fit one); the other
-languages keep the skin's key line ("Ctrl+T", "⌘T"). The other skins' buttons (Windows, Mac 4.0.5, 5.0.5, the Palm, iOS, Android,
-1.2's other languages) have the originals' English only, shown in every language.
+languages keep the skin's key line ("Ctrl+T", "⌘T"). The other skins have no word to translate (checked 15 Dec 2026): the Windows 4.0.5, Mac 4.0.5 and 5.0.5 End Turn buttons are a clock face with a window for the year, the
+Palm's is a menu item and iOS's and Android's a text button, which the interface rows put in the language.
 
 **Checks:** `node tools/ui-lang-audit.js` opens every skin in every language its
 versions offer (the title screen, New Game, a game's main screen, each menu, Build

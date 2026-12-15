@@ -251,6 +251,15 @@ def main():
         json.dump(m, open(mp, 'w'), indent=1, ensure_ascii=False)
         sheet.append(row)
         print(skin, 'wrote', ', '.join(names))
+    # Mac 1.2 and the Mac 1.0 look's patched button (15 Dec 2026): 1.2's English End Turn is the same picture as 3.0.1's, so the three
+    # new languages' drawings are copied as mac12's endturn-<l> (the manifest's order is left as it is)
+    import shutil
+    mp = os.path.join(SK, 'mac12', 'manifest.json'); m12 = json.load(open(mp))
+    for lang in ('de', 'es', 'tr'):
+        shutil.copyfile(os.path.join(SK, 'mac3', 'sprites', 'p5500-' + lang + '.png'), os.path.join(SK, 'mac12', 'sprites', 'endturn-' + lang + '.png'))
+        if 'endturn-' + lang not in m12['sprites']:
+            m12['sprites'].insert(m12['sprites'].index('endturn') + 1, 'endturn-' + lang)
+    json.dump(m12, open(mp, 'w'), indent=1, ensure_ascii=False)
     if '--sheet' in sys.argv:
         out = sys.argv[sys.argv.index('--sheet') + 1]
         S, pad_, lab = 5, 10, 14

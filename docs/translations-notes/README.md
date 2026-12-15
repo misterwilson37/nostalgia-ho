@@ -461,5 +461,8 @@ Accepted all 8 items (CL3: "Qui veut tenter des raids en profondeur ?", "unités
 
 ## The iOS and Android help in German and Spanish (15 Dec 2026)
 
-`tools/ios-help-lang.py` writes `assets/skins/ios/help-de/` and `help-es/` from Ariton's English pages (21 paragraphs, Claude's translation; Sie / tú; terms from the iOS interface rows; pictures shared with `help/`); wired in `js/help.js` (`HOMANUALS.ios`, which Android shares). Not yet read by Gemini or a native speaker. Still English only, by choice or by cost: the End Turn picture of the Windows, Mac 4.0.5, 5.0.5, Palm, iOS and Android skins; the body of the bug-report and feedback GitHub issues; 5.0.5's German network alerts (never shown); 5.0.5's computer and ship name lists.
+`tools/ios-help-lang.py` writes `assets/skins/ios/help-de/` and `help-es/` from Ariton's English pages (21 paragraphs, Claude's translation; Sie / tú; terms from the iOS interface rows; pictures shared with `help/`); wired in `js/help.js` (`HOMANUALS.ios`, which Android shares). Not yet read by Gemini or a native speaker. Still English only, by choice or by cost: the body of the bug-report and feedback GitHub issues; 5.0.5's German network alerts (never shown); 5.0.5's computer and ship name lists.
 
+## The End Turn buttons (15 Dec 2026)
+
+The earlier note that the Windows, Mac 4.0.5, Mac 5.0.5, Palm, iOS and Android skins had an English-only End Turn picture was wrong: they have no words in it (a clock face with a year window; a menu item; a text button). The one real gap was Mac 1.2's (and so the Mac 1.0.1 patch's) picture in German, Turkish and Spanish: filled with the Mac 3.0.1 drawings (`tools/skins/endturn_langs.py` copies them). `python3 -I tools/skins/endturn_sheet.py <out.png>` draws every End Turn picture with words, English beside the four languages, for a second reader. Known: the Turkish "Sıran Bitti" fills the button to its left edge in every skin.

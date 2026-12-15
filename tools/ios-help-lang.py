@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-# Version 1.0.0 (15 Dec 2026). Run from the repo root: python3 tools/ios-help-lang.py
+# Version 1.1.0 (15 Dec 2026: --review). Run from the repo root: python3 tools/ios-help-lang.py   (or: python3 tools/ios-help-lang.py --review <out-dir> for the Gemini review pages)
 # Writes assets/skins/ios/help-de/ and help-es/: the iOS and Android help pages (assets/skins/ios/help/, Ariton's English) with each paragraph
 # in German or Spanish, written by Claude on 15 Dec 2026 (not read by anyone else yet). The pictures are the English pages' (../help/*.png: the
 # German and Spanish interface is the remake's own, which the screenshots show in English). French and Turkish keep their official pages
@@ -90,5 +90,21 @@ def build(code):
         s = s.replace('<head>', '<head>\n  <meta http-equiv="content-type" content="text/html; charset=utf-8" />', 1) if 'charset' not in s else s
         s = re.sub(r'src="(help_[^"]+\.png)"', r'src="../help/\1"', s)
         open(os.path.join(out, f), 'w', encoding='utf8').write(s)
-for c in LANG: build(c)
-print('ok')
+def review(outdir):
+    # Markdown review pages for a second reader (Gemini or a native speaker): review-ios-help-<code>-<language>.md
+    N = {'de': ('German', 'Deutsch', 'Sie', 'Späher', 'Kolonieschiff', 'Kampfschiff', 'Ersparnisse', 'Start', 'Zug Ende', 'Verlauf'),
+         'es': ('Spanish', 'español', 'tú', 'Explorador', 'Nave colonia', 'Caza', 'Ahorros', 'Empezar', 'Fin del turno', 'Historial')}
+    for code, (name, native, voice, sc, cs, ft, sv, b1, b2, b3) in N.items():
+        i = LANG[code][0]
+        L = ['# Review request: the %s (%s) translation of the Spaceward Ho! iPhone and iPad help' % (name, native), '',
+             '**What this is.** Nostalgia Ho! is a fan-made, developer-approved web remake of the 1990s strategy game *Spaceward Ho!* (Delta Tao Software). Its iPhone/iPad help page (written by Ariton, English) was translated into %s by Claude (an AI made by Anthropic) on 15 Dec 2026. Nobody who speaks %s has checked it. You are asked to be that check.' % (name, name), '',
+             '**Please look for:** mistranslations; grammar, spelling or agreement errors; stiff or unnatural phrasing; inconsistent terms; and jokes or idioms that no longer land, with a better %s rendering. The page is friendly and a little cheeky, addressed to a new player on a touch screen (tap, double-tap, drag).' % name, '',
+             '**Already decided, please don’t flag:** the address form is “%s”. Game words follow the game’s own %s interface: Scout = %s, Colony Ship = %s, Fighter = %s, Savings = %s; button and tab names (“%s”, “%s”, “%s”) as the game shows them. Units (72F, 1.00G) are the game’s. **[a]…[/a]** marks the link to Ariton’s website.' % (voice, name, sc, cs, ft, sv, b1, b2, b3), '',
+             '**How to answer.** In English, one item per problem: the row ID, the current text (or the part at fault), your suggested text and a short reason. End with an overall judgement of the quality. If a row is fine, say nothing about it.', '',
+             '| ID | English | %s |' % name, '|---|---|---|']
+        for n, (en, tr) in enumerate(T.items(), 1): L.append('| H%d | %s | %s |' % (n, en.replace('|', '¦'), tr[i].replace('|', '¦')))
+        open(os.path.join(outdir, 'review-ios-help-%s-%s.md' % (code, name.lower())), 'w', encoding='utf8').write('\n'.join(L) + '\n')
+if len(sys.argv) > 2 and sys.argv[1] == '--review': review(sys.argv[2])
+else:
+    for c in LANG: build(c)
+    print('ok')
