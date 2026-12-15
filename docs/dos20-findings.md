@@ -111,6 +111,14 @@ compared yet" below are the November starting point, kept as history), and Jake'
      (cls 21) 48 x 56 from cells 9, 2 and 18, 2 with the corner pixels cut, the face 7, 6 in and the name 44 down, centred on a
      whole pixel (centring on a half pixel had greyed it), Cancel and Send at their cells. 748 pixels differ: the face (the
      capture's game had another player) and the pointer.
+   - **Create New Galaxy, Player Entry, New Player Registration** (`v20dos-orig-n2.png`, `-playerentry.png`, `-playerentry-name.png`,
+     `-registration.png`; CreateGalaxyBox, PlayerEntryBox, NewPlayerBox): the title bars 19 rows and the line, the words centred on
+     whole pixels (they were 16); Create New Galaxy a pixel higher (at 48, 98 on the screen: the template's place), its group frames
+     (cls 8) 2 wide at the sides, Galaxy Style and Galaxy Size from x 227 (they were a pixel right), Smart's cell at 144, the
+     group titles a pixel lower, Number of Computer Players' frame 218 x 29 and its slider 176 x 14, the number a pixel lower, the
+     cells' names on whole pixels, Cancel and Create at their cells; Player Entry's OK plain (it had the default's double edge,
+     which the program draws on neither capture), and its typed letters from the field's left edge and a pixel lower (the New Game
+     form's input padding had put them 4 in). Left: the pointer (Create New Galaxy, Registration) and 13 pixels in Player Entry.
    - **Left:** the remaining dialogs. Whether the screen should
      scale in whole steps is Jake's choice (at an 800 x 600 window the frame's unit is 0.9875, so every bitmap face is resampled).
 Not shown by choice: Revert To Saved (the remake saves as it goes); several humans joining with passwords (the remake's hot seat).

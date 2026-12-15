@@ -1590,16 +1590,16 @@ function createGalaxyDos(f) {
   const field = (n) => f.querySelector(`[name="${n}"]`), fire = (n) => n.dispatchEvent(new Event('change', { bubbles: true }));
   const LISTS = [
     { sel: 'd_density', box: [19, 35, 122, 71], label: 'Galaxy Density', xs: [24, 80], y: 42, icons: [3050, 3051], names: ['Dense', 'Sparse'] },
-    { sel: 'd_shape', box: [228, 35, 289, 71], label: 'Galaxy Style', xs: [232, 288, 344, 400, 456], y: 42, icons: [3020, 3021, 3022, 3023, 3024], names: ['Circle', 'Random', 'Ring', 'Spiral', 'Grid'] },
-    { sel: 'd_iq', box: [19, 133, 186, 71], label: 'Computer Intelligence', xs: [24, 80, 143], y: 140, icons: [3030, 3031, 3032], names: ['Dumb', 'Average', 'Smart'] },
-    { sel: 'd_size', box: [228, 133, 289, 71], label: 'Galaxy Size', xs: [232, 288, 344, 400, 456], y: 140, icons: [3040, 3041, 3042, 3043, 3044], names: ['Small', 'Medium', 'Large', 'Extra Large', 'Humongous'] }];
+    { sel: 'd_shape', box: [227, 35, 290, 71], label: 'Galaxy Style', xs: [232, 288, 344, 400, 456], y: 42, icons: [3020, 3021, 3022, 3023, 3024], names: ['Circle', 'Random', 'Ring', 'Spiral', 'Grid'] },
+    { sel: 'd_iq', box: [19, 133, 186, 71], label: 'Computer Intelligence', xs: [24, 80, 144], y: 140, icons: [3030, 3031, 3032], names: ['Dumb', 'Average', 'Smart'] },
+    { sel: 'd_size', box: [227, 133, 290, 71], label: 'Galaxy Size', xs: [232, 288, 344, 400, 456], y: 140, icons: [3040, 3041, 3042, 3043, 3044], names: ['Small', 'Medium', 'Large', 'Extra Large', 'Humongous'] }];
   const kids = [], rest = [...f.childNodes];
   LISTS.forEach((L) => {
     const sel = field(L.sel); if (!sel) return;
     const dflt = { d_density: ['dense', 'dense'], d_shape: ['ring', 'random'], d_iq: ['average', 'dumb'], d_size: ['medium', 'small'] }[L.sel]; // (the form's untouched choice becomes the program's own: Dense, Random, Dumb, Small)
     if (dflt && sel.value === dflt[0] && [...sel.options].some(o => o.value === dflt[1])) sel.value = dflt[1];
     const vals = [...sel.options].map(o => o.value), frame = dAt(el('div', { class: 'dd-gbox' }), L.box[0], L.box[1], L.box[2], L.box[3]);
-    kids.push(frame, dAt(el('span', { class: 'dd-gtitle', translate: 'no' }, tx(L.label)), L.box[0] + 5, L.box[1] - 7, null, 14));
+    kids.push(frame, dAt(el('span', { class: 'dd-gtitle', translate: 'no' }, tx(L.label)), L.box[0] + 5, L.box[1] - 6, null, 14));
     const cells = L.icons.map((n, i) => {
       const im = a.IMG['dos:i' + n], c = dAt(el('div', { class: 'dd-cell', role: 'option', tabindex: 0 }), L.xs[i], L.y, 56, 56);
       if (im) c.append(dAt(el('img', { src: im.src, alt: '', style: 'image-rendering:pixelated' }), 12, 7, 32, 32));
@@ -1615,22 +1615,25 @@ function createGalaxyDos(f) {
   const gal = field('galaxy'); if (gal && gal.value === 'Milky Way') gal.value = 'MilkyWay'; // (the program's default galaxy file is MilkyWay.Ho!, its window title "<player> in MilkyWay in 2000")
   const comp = field('computers');
   if (comp && comp.value === '4') comp.value = '1'; // (the program opens with one computer player)
-  const num = dText(comp ? comp.value : '', 24, 238);
-  kids.push(dAt(el('div', { class: 'dd-gbox' }), 19, 230, 200, 30), dAt(el('span', { class: 'dd-gtitle', translate: 'no' }, tx('Number of Computer Players')), 24, 223, null, 14), num,
-    dSlider(48, 238, 176, 13, 0, 19, comp && /^\d+$/.test(comp.value) ? +comp.value : 4, (n) => { if (comp) { comp.value = String(n); fire(comp); } num.textContent = String(n); }, 'Number of Computer Players'),
-    dButton('Cancel', 272, 224, 71, 26, () => a.closeModal(), { hot: 0 }), dButton('Create', 401, 225, 70, 26, () => playerEntryDos(), { hot: 1, def: true }));
+  const num = dText(comp ? comp.value : '', 24, 239);
+  kids.push(dAt(el('div', { class: 'dd-gbox' }), 19, 231, 218, 29), dAt(el('span', { class: 'dd-gtitle', translate: 'no' }, tx('Number of Computer Players')), 24, 225, null, 14), num,
+    dSlider(48, 238, 176, 14, 0, 19, comp && /^\d+$/.test(comp.value) ? +comp.value : 4, (n) => { if (comp) { comp.value = String(n); fire(comp); } num.textContent = String(n); }, 'Number of Computer Players'),
+    tplButton('Cancel', 33, 15, 8, () => a.closeModal(), { hot: 0 }), tplButton('Create', 49, 15, 8, () => playerEntryDos(), { hot: 1, def: true })); // (CreateGalaxyBox's items, read in DOSHO.EXE's templates 15 Dec 2026)
+  // (each name centred on a whole pixel in its 56-pixel cell: text-align centre put an odd leftover on a half pixel, v20dos-orig-n2.png)
+  requestAnimationFrame(() => kids.forEach(k => { const c = k.querySelector && k.querySelector('.dd-cn'); if (!c || !c.isConnected) return; const q = c.getBoundingClientRect().width / 56, r = document.createRange(); r.selectNodeContents(c); const tw = r.getBoundingClientRect().width / (q || 1); if (!(tw > 0) || tw > 56) return; c.style.textAlign = 'left'; c.style.paddingLeft = du(Math.floor((56 - tw) / 2)); }));
   let opened = false;
   // (the remake's own choices, version, edition, language, skin, look: behind a link under the program's screen, not on its window)
   const more = el('button', { type: 'button', class: 'dd-more', onclick: () => { opened = !opened; dress(); } }, tx('Remake options…'));
   const box = el('div', { class: 'dd', role: 'group', 'aria-label': 'Create New Galaxy' }); box.style.width = du(536); box.style.height = du(280);
-  box.append(dAt(el('div', { class: 'dd-title', translate: 'no' }, tx('Create New Galaxy')), 5, 5, 526, 17), ...kids);
+  box.append(dAt(el('div', { class: 'dd-title', translate: 'no' }, tx('Create New Galaxy')), 5, 5, 526, 20), ...kids); // (19 grey rows and the line, as About's: v20dos-orig-n2.png)
+  requestAnimationFrame(() => centreTitle(box.querySelector('.dd-title'), 536));
   // the program's screen behind it (v20dos-orig-n2.png, measured: the 640 x 476 screen, its teal title bar and grey menu bar, the left column
   // white, the map black with its scroll bars; the window at (48, 99) on it): nothing in the panes yet, as before a game exists
   const stage = el('div', { class: 'dd-stage', 'aria-hidden': 'false' });
   const bar = (cls, l, t, w, h, txt) => { const e = dAt(el('div', { class: cls, 'aria-hidden': 'true' }), l, t, w, h); if (txt) e.append(txt); return e; };
   const menus = el('span', null); ['File', 'Options', 'Ships', 'Galaxy', 'Window'].forEach((m) => { const w = tx(m); menus.append(el('b', null, w.charAt(0)), w.slice(1), '  '); });
   stage.append(bar('dd-st-title', 0, 0, 640, 15, tx('Spaceward Ho!')), bar('dd-st-menu', 0, 15, 640, 13, menus), bar('dd-st-left', 0, 28, 240, 448), bar('dd-st-map', 240, 28, 400, 448),
-    bar('dd-st-vbar', 624, 28, 16, 432), bar('dd-st-hbar', 240, 460, 400, 16), dAt(box, 48, 99, 536, 280));
+    bar('dd-st-vbar', 624, 28, 16, 432), bar('dd-st-hbar', 240, 460, 400, 16), dAt(box, 48, 98, 536, 280));
   const holder = el('div', { class: 'cg-dos' }, stage, el('div', { class: 'dd-morerow' }, more)); f.prepend(holder);
   const keep = (n) => n.classList && opened && (n.classList.contains('picks') || n.classList.contains('langnote') || n.classList.contains('btns'));
   const rs = field('rules'), dress = () => { const on = !rs || rs.value === 'dos'; stage.style.display = on && opened ? 'none' : ''; more.textContent = opened ? tx('Back to Create New Galaxy') : tx('Remake options…'); more.parentNode.style.position = opened ? 'static' : ''; more.style.fontSize = opened ? '13px' : ''; box.style.display = on ? '' : 'none'; win.classList.toggle('dosw', on && !opened); for (const n of rest) if (n.style && !keep(n)) n.style.display = on && !opened ? 'none' : ''; };
@@ -1644,14 +1647,14 @@ function createGalaxyDos(f) {
   // a row lower than dText's other windows put them (measured: every line 1 pixel high at 28 / 56 / 70 ...).
   const swap = (w, h, l, t, title, kids, label) => {
     const nb = el('div', { class: 'dd', role: 'group', 'aria-label': label }); nb.style.width = du(w); nb.style.height = du(h);
-    nb.append(dAt(el('div', { class: 'dd-title', translate: 'no' }, title), 5, 5, w - 10, 17), ...kids);
+    nb.append(dAt(el('div', { class: 'dd-title', translate: 'no' }, title), 5, 5, w - 10, 20), ...kids); requestAnimationFrame(() => centreTitle(nb.querySelector('.dd-title'), w));
     const cur = stage.querySelector(':scope > .dd'); if (cur) cur.replaceWith(dAt(nb, l, t, w, h)); else stage.append(dAt(nb, l, t, w, h)); return nb;
   };
   // a new name for a player with points: Keep / Switch / Reset in the program's alert (js/skins/classic/ui.js renameChoice; Windows look: its alert's three buttons, Escape cancels)
   const askNewName = (nm, go) => a.renameChoice ? a.renameChoice(nm, (words, labels, pick) => alertDos([words], (winOn() ? labels.slice(0, 3) : labels).map((l, i) => ({ label: l, fn: i < 3 ? () => pick(i) : undefined })), {}), go) : go();
   function playerEntryDos() {
     const nm = field('name'); let name = '', pw = '';
-    const ok = dButton('OK', 112, 140, 72, 28, () => { if (name.trim()) askNewName(name.trim(), () => registrationDos(name.trim(), pw)); }, { hot: 0, def: true }), info = dButton('Info...', 200, 140, 72, 28, () => {}, { hot: 0 });
+    const ok = dButton('OK', 112, 140, 72, 28, () => { if (name.trim()) askNewName(name.trim(), () => registrationDos(name.trim(), pw)); }, { hot: 0 }) /* (plain, as the program's: no default edge, v20dos-orig-playerentry and -playerentry-name) */, info = dButton('Info...', 200, 140, 72, 28, () => {}, { hot: 0 });
     ok.disabled = true; info.disabled = true;
     const nf = dField(40, 70, 216, 14, '', 31, (v) => { name = v; ok.disabled = !v.trim(); }, 'Player Name'), pf = dField(40, 112, 216, 14, '', 31, (v) => { pw = v; }, 'Player Password');
     [nf, pf].forEach(i => i.addEventListener('keydown', (e) => { if (e.key === 'Enter') { e.preventDefault(); e.stopPropagation(); if (!ok.disabled) ok.click(); } }));

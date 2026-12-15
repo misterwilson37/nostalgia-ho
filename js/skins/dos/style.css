@@ -162,7 +162,7 @@ html.dosframe.os-win31 .scrim > .win.notitle:not(.dosw):not(.dosx):not(.w31dlg) 
 .win.dosx .btns button { white-space: nowrap; text-shadow: none; letter-spacing: 0; }
 .dd-btn { white-space: nowrap; }
 
-.dd-gbox { border: calc(1 * var(--du)) solid #000; box-sizing: border-box; }
+.dd-gbox { border: solid #000; border-width: calc(1 * var(--du)) calc(2 * var(--du)); box-sizing: border-box; } /* (sides 2 wide, top and foot 1, as every cls 8 frame: v20dos-orig-n2.png) */
 .dd-gtitle { background: #fff; white-space: pre; line-height: calc(14 * var(--du)); padding: 0; }
 .dd-cell { cursor: pointer; }
 .dd-cell.sel { background: #008a00; }
@@ -377,3 +377,4 @@ html.dosframe:not(.os-win31) #panel .dosbudget .track { margin: calc(5 * var(--d
    at its left (v20dos-orig-newtype.png, 15 Dec 2026) */
 .dd-list.dd-cls { border-width: calc(1 * var(--du)) calc(2 * var(--du)); box-shadow: none; padding: calc(6 * var(--du)) calc(3 * var(--du)) 0; overflow: hidden; }
 .dd-cell2.has { clip-path: polygon(calc(1 * var(--du)) 0, calc(100% - 1 * var(--du)) 0, 100% calc(1 * var(--du)), 100% calc(100% - 1 * var(--du)), calc(100% - 1 * var(--du)) 100%, calc(1 * var(--du)) 100%, 0 calc(100% - 1 * var(--du)), 0 calc(1 * var(--du))); } /* (Send Message's cells: their corner pixels cut, v20dos-orig-sendmsg.png) */
+.dd .dd-field { padding: calc(2 * var(--du)) 0 0 !important; } /* (the New Game form's own input padding had put Player Entry's letters 4 pixels in: v20dos-orig-playerentry-name.png) */
