@@ -1560,9 +1560,19 @@ function fleetsDos() {
   dDialog(544, 322, null, [dText(tx('List of All Fleets:'), 16, 26), box, dButton('Go To Fleet', 112, 280, 111, 27, go, { hot: 0 }), dButton('OK', 328, 280, 72, 27, () => a.closeModal(), { hot: 0 })], 'List of All Fleets');
   return true;
 }
-function starsDos() { // the classic window, set as the program's (its list is already the program's fixed-pitch text, columns from the ruleset)
-  setTimeout(() => { const w = document.querySelector('.scrim .win'); if (w && w.querySelector('.exlist')) { w.classList.add('dosx'); const r = w.querySelector('.exrow'); if (r) r.click(); } }, 0); // (the first row is picked on opening, as the program shows it)
-  return false;
+// Galaxy, List All Explored Stars: ListStarsBox (66 x 23 cells, 528 x 322; read in DOSHO.EXE's templates 15 Dec 2026): "~List of All Explored Stars:" at cell 2, 0,
+// the list (item 100) at cell 1, 2, 62 x 16 cells, " ~Go To Star " (101) at cell 14, 19 and OK at 41, 19; the rows the ruleset's fixed-pitch lines (exploredText, its DOS
+// columns), the first picked on opening (v20dos-orig-stars.png). Until 15 Dec 2026 this was the classic window restyled (another place, another face, no hot letters).
+function starsDos() {
+  const a = window.HOAPI, H = window.HO, g = a.G, L = H.rules(g).exploredList;
+  if (!L || L.layout !== 'text' || !L.cols || !a.exploredText) return false;
+  const rows = a.exploredText(L.cols.dos); let cur = rows[0] || null;
+  const box = dListBox(493, 213, 18, 47); box.setAttribute('translate', 'no'); box.style.paddingLeft = du(4); box.style.paddingRight = du(5); // (the bar one white pixel in from the inner line on the left, two on the right, its words a pixel under the bar's top + 1: v20dos-orig-stars.png)
+  const go = () => { if (!cur) return; a.closeModal(); a.UI.sel = cur.id; a.centerOn(cur.id); a.renderPanel(); a.draw(); };
+  const show = () => { box.textContent = ''; rows.forEach(r => { const e = a.el('div', { class: 'dd-row' + (r === cur ? ' sel' : ''), role: 'option', 'aria-selected': String(r === cur), onclick: dblc(r, () => { cur = r; show(); }, go) }, a.el('span', { style: `position: relative; top: ${du(1)}` }, r.line)); box.append(e); }); };
+  show();
+  dDialog(528, 322, null, [dText(tx('List of All Explored Stars:'), 24, 15, { hot: 0 }), box, tplButton(tx('Go To Star'), 14, 19, 12, go, { hot: 0 }), tplButton('OK', 41, 19, 8, () => a.closeModal(), { hot: 0 })], 'List of All Explored Stars');
+  return true;
 }
 
 // New Game, the program's Create New Galaxy window (536 x 280; the remake's own choices stay in the form behind "More…")

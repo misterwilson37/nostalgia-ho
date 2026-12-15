@@ -47,7 +47,12 @@ compared yet" below are the November starting point, kept as history), and Jake'
      item 700's corner (232, 28); the list in one black line with the scroll bar on its right edge, its four 128 x 56 cells from
      y 28, each with the small parts' picture (12600 on, 120 x 40) at the cell's left and its caption centred on a whole pixel.
      All of it now matches the capture except the ship names (random) and "OK".
-   - **Left:** the menus, Build, Compare, Stars, Rename, the licence window, and the remaining dialogs. Whether the screen should
+   - **List of All Explored Stars** (`v20dos-orig-stars.png`; ListStarsBox, 66 x 23 cells): was the classic window restyled
+     (another size and place, no hot letters); now the template's own window, 528 x 322: the title at cell 2, 0 with its red L,
+     the list's double line from (18, 47), 493 x 213, its bar a white pixel in from the inner line on the left and two on the
+     right, the words a pixel under the bar's top + 1, Go To Star (104 x 28) and OK at cells 14, 19 and 41, 19. All of it now
+     matches the capture except the star's name (random) and "OK".
+   - **Left:** the menus, Build, Compare, Rename, the licence window, and the remaining dialogs. Whether the screen should
      scale in whole steps is Jake's choice (at an 800 x 600 window the frame's unit is 0.9875, so every bitmap face is resampled).
 Not shown by choice: Revert To Saved (the remake saves as it goes); several humans joining with passwords (the remake's hot seat).
 
