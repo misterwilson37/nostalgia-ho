@@ -3032,6 +3032,12 @@ function openHelpIOS(url) {
   fr.addEventListener('load', () => {
     let d; try { d = fr.contentDocument; } catch (e) { return; }
     if (!d) return;
+    // the German help with the unofficial patch on: the patch's German over its text too (HO.dePatchText: Schilder -> Schilde,
+    // Weite -> Reichweite, as on the screen; 15 Dec 2026), so the help matches the patched game
+    if (/\/help-de\//.test(url) && window.HOUI && HOUI.patch && window.HO && HO.dePatchText) {
+      const w = d.createTreeWalker(d.body, NodeFilter.SHOW_TEXT);
+      for (let n = w.nextNode(); n; n = w.nextNode()) n.nodeValue = HO.dePatchText(n.nodeValue);
+    }
     d.addEventListener('click', (e) => {
       const an = e.target.closest && e.target.closest('a[href]'); if (!an) return;
       const href = an.getAttribute('href');
