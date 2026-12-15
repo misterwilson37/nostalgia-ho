@@ -428,7 +428,7 @@ function menuLayoutDos() {
       it('Revert To Saved', () => {}, { ghost: off }),
       it('Close', () => A().quitToTitle(), { ghost: noGame, key: 'Ctrl+W' }), '-',
       it('End Turn', () => { const b = document.querySelector('#msg .clock'); if (b) b.click(); else if (G()) A().doEndTurn(); }, { ghost: noGame, key: 'Ctrl+T' }),
-      ['End Turn & Switch Players', 'Game/#1'], '-',
+      it('End Turn & Switch Players', () => A().switchPlayers(), { ghost: () => noGame() || !rs().switchPlayers || !A().hotSeat(), key: '\\' }), '-', // (always listed, dimmed out of a hot-seat game, "[\\]": v20dos-orig-menu-f.png)
       it('Exit', () => A().quitToTitle())],
     Options: [
       it('Force Turn Update', () => A().forceEndTurn(), { ghost: () => noGame() || !rs().forceEndTurn || !A().hotSeat() }),
@@ -455,7 +455,7 @@ function menuLayoutDos() {
       it('Compare Players…', () => A().openCompare(), { shown: () => !!G() && !!rs().compare, key: 'Ctrl+Y' }), ['List All Explored Stars…', 'Galaxy/List explored stars…'], ['Send Message…', 'Galaxy/Send a message…'], '-',
       it('Zoom In', () => { const m = A().map(); A().zoomAt(m.w / 2, m.h / 2, 1.3); }, { ghost: () => noGame() || atZoomD(dzs().length - 1), key: '+' }), it('Zoom Out', () => { const m = A().map(); A().zoomAt(m.w / 2, m.h / 2, 1 / 1.3); }, { ghost: () => noGame() || atZoomD(0), key: '-' }), '-',
       it('Fix Spending', () => A().openFixSpending(), { shown: () => !!G() && !!rs().fixSpending, ghost: noGame, key: 'Ctrl+F' })],
-    Window: [it('Tech Spending', () => {}, { checked: () => true, key: 'Alt+1' }), ['Reports', 'Galaxy/Report window…'],
+    Window: [it('Tech Spending', () => {}, { checked: () => true, key: 'Alt+1' }), ['Reports…', 'Galaxy/Report window…'], // ("Reports...": v20dos-orig-menu-w.png)
       it('Game Info…', () => ((winOn() && window.HOWIN31 && window.HOWIN31.show('gameInfo')) || gameInfoDos()), { ghost: noGame, shown: () => !!G() && !!G().opts.modern })] // (a modern convenience: not in either program's Window menu; the remake's own place for the Player Entry window's Info..., gameInfo) // (the program's Window menu: Tech Spending, checked while its window shows; the remake's panel always shows it)
   };
   if (win === 'win31' && frameOn()) {
@@ -483,7 +483,7 @@ function menuLayoutDos() {
 const MENU_HOT = { 'About Ho!…': 0, 'New Game…': 0, 'Open Game…': 0, 'Close': 0, 'End Turn': 0, 'Exit': 1,
   'Force Turn Update': 0, 'Auto Play…': 0, 'I’ll Update Turns': 0, 'Set Polling Time…': 4, 'Set Battle Speed…': 4, 'Show Event Messages': 5, 'Review Announced Battles': 0, 'Give Overspending Warnings': 0, 'Sound': 0,
   'List Ship Types…': 0, 'Create New Ship Type…': 7, 'List All Fleets…': 9, 'Organize Ships…': 0, 'Scrap Current Fleet': 0,
-  'Compare Players…': 0, 'List All Explored Stars…': 0, 'Send Message…': 5, 'Zoom In': 5, 'Zoom Out': 5, 'Fix Spending': 0, 'Reports': 0, 'Tech Spending': 0 };
+  'Compare Players…': 0, 'List All Explored Stars…': 0, 'Send Message…': 5, 'Zoom In': 5, 'Zoom Out': 5, 'Fix Spending': 0, 'Reports…': 0, 'Tech Spending': 0 };
 // The Windows program's (MENU 1, the private repo's extracted/win-2.0/resources/menus.txt): its hot letters underlined, where they differ from the DOS program's
 // (the Ships menu's List Ship Types, Organize, Build Ships at, Scrap Current Fleet and No Battles here carry no underline in the running program, captured
 // win20-orig-vga16-shipsmenu.png: it sets them from its strings, 354-361, which have no "&"; menus.txt's "&L", "&O", "&B", "&S", "He&re" never show)
@@ -506,7 +506,8 @@ function printMapAlert() { if (!(window.HOWIN31 && window.HOWIN31.printAlert && 
 function hotMenus() {
   // (the Windows program's items end in three full stops, "Save...": menus.txt and every captured menu, win20-jake-vga16-shot0007-0011; MS Sans Serif and the
   // System font have no "…", which they drew as a block)
-  const dots = (b) => { if (!winOn()) return; const w = document.createTreeWalker(b, NodeFilter.SHOW_TEXT); for (let n; (n = w.nextNode());) if (n.nodeValue.includes('…')) n.nodeValue = n.nodeValue.replace(/…/g, '...'); };
+  const dots = (b) => { if (!winOn() && !frameOn()) return; // (both programs write three dots: the DOS menus too, v20dos-orig-menu-f.png)
+  const w = document.createTreeWalker(b, NodeFilter.SHOW_TEXT); for (let n; (n = w.nextNode());) if (n.nodeValue.includes('…')) n.nodeValue = n.nodeValue.replace(/…/g, '...'); };
   // (each Windows menu's key column and width as captured, from the words' left edge and between the borders: File, shot 7; Options 8; Ships 9; Galaxy 10;
   // Window 11; Help 54. Windows' own rule did not come out of these five: the column is 9 past the widest words in File and Ships, but not in Galaxy or
   // Window. A longer star name in "Build Ships at" widens the column, as Windows would.)

@@ -89,7 +89,18 @@ compared yet" below are the November starting point, kept as history), and Jake'
      kept, or the warranty answer No) and what OK keeps are the Windows program's, read in its LICENSEEDLGPROC
      (`js/skins/dos/win31/dialogs.js`); the DOS program has the same strings and the same THE_HO!.PRF, but its own routine has
      not been read.
-   - **Left:** the menus, and the remaining dialogs. Whether the screen should
+   - **The menu bar and menus** (`v20dos-orig-menu-f/o/s/g/w.png`, measured 15 Dec 2026): the teal bar 14 rows (was 15), the
+     menu row 14 from y 14, its highlight just the word (was the word and 8 each side, from y 15); each menu a grey box under its
+     word's highlight, no shadow, with a black frame 3 in (sides 2 wide, top 7 down, foot 6 up), rows 14 high from 14 below the
+     box's top, the green bar 3 inside the frame, the words 8 into it, the keys a left-aligned column 8 past the widest words,
+     separators a 1-pixel line 7 below a row and 6 above the next, the check diamond in the 8 before the words, greyed words in
+     85, 85, 85, "..." for "…", "Reports...", and End Turn & Switch Players [\] always listed (dimmed out of a hot-seat game).
+     File and Galaxy now match their captures to the pixel in frame and rows, Ships too (its width follows the star's name).
+     Kept: the remake's own Window items; "Review Announced Battles" unticked by default (the capture's game had it on).
+     **Open:** the program greys Send Message... in a game with one human (the capture) where the remake leaves it on, and
+     enables Force Turn Update, I'll Update Turns (ticked) and Set Polling Time... where the remake greys them; neither the
+     DOS program's rule for these has been read.
+   - **Left:** the remaining dialogs. Whether the screen should
      scale in whole steps is Jake's choice (at an 800 x 600 window the frame's unit is 0.9875, so every bitmap face is resampled).
 Not shown by choice: Revert To Saved (the remake saves as it goes); several humans joining with passwords (the remake's hot seat).
 

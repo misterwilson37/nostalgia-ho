@@ -41,12 +41,21 @@ html.os-dos #menubar { background: #aaa; border-bottom: 0; }
 html.os-dos #menubar .mbtn, html.os-dos .dropdown button { font: 14px/14px "DOS Bios", monospace; color: #000; border-radius: 0; font-synthesis: none; -webkit-font-smoothing: none; }
 html.os-dos #menubar .menu > .mbtn::first-letter { color: #aa0000; }
 html.os-dos #menubar .mbtn:hover, html.os-dos #menubar .mbtn:focus-visible, html.os-dos .dropdown button:hover:not(:disabled), html.os-dos .dropdown button:focus-visible { background: #00aa00; color: #000; }
-html.os-dos .dropdown { background: #aaa; border: 2px solid #000; box-shadow: none; padding: 2px 0; }
-html.os-dos .dropdown button { padding: 1px 8px 1px 18px; }
-html.os-dos .dropdown button:disabled { color: #666; }
-html.os-dos .dropdown button.check.on::before { content: "\2666"; position: absolute; margin-left: -14px; }
-html.os-dos .dropdown hr { border: 0; border-top: 1px solid #000; margin: 3px 0; }
-html.os-dos .dropdown .mkey { margin-left: 16px; }
+/* (the program's menu, measured on v20dos-orig-menu-f.png and its four neighbours, 15 Dec 2026: a grey box under its title's highlight, no shadow; in it a black
+   frame 3 in at the sides (2 wide) and 7 down from the top (1 high), 6 up from the foot; the rows 14 high, the first 14 below the box's top, the highlight bar
+   3 inside the frame's sides, the words 8 into it; a separator a 1-pixel line across the frame, 7 below a row and 6 above the next) */
+html.os-dos .dropdown { background: #aaa; border: 0; box-shadow: none; padding: 14px 8px; }
+html.os-dos .dropdown::before { content: ''; position: absolute; left: 3px; right: 3px; top: 7px; bottom: 6px; border: solid #000; border-width: 1px 2px; pointer-events: none; }
+html.os-dos .dropdown button { padding: 0 8px; height: 14px; line-height: 14px; }
+html.os-dos .dropdown button:disabled, html.os-dos .dropdown button:disabled * { color: #555 !important; } /* (dark grey, 85, 85, 85: v20dos-orig-menu-f.png) */
+html.os-dos .dropdown button.check { position: relative; }
+html.os-dos .dropdown button.check::before { content: none; }
+html.os-dos .dropdown button.check.on::before { content: "\2666"; position: absolute; left: 0; top: inherit; margin: 0; } /* (the diamond in the 8 before the words, the row's own left margin: v20dos-orig-menu-o.png, -w) */
+html.os-dos .dropdown hr { border: 0; border-top: 1px solid #000; margin: 7px -5px 6px; }
+html.os-dos .dropdown.open { display: grid; grid-template-columns: auto auto; width: max-content; min-width: 0; } /* (the keys a column of their own, left-aligned past the widest words: "[\\]" under "[Ctrl+T]", v20dos-orig-menu-f.png) */
+html.os-dos .dropdown.open > button { display: grid; grid-column: 1 / -1; grid-template-columns: subgrid; white-space: nowrap; align-items: center; text-align: left; }
+html.os-dos .dropdown.open > hr { grid-column: 1 / -1; }
+html.os-dos .dropdown .mkey { margin-left: 8px; float: none; } /* (8 past the widest words: v20dos-orig-menu-f.png) */
 
 /* ---- the original's screen: a 640 x 476 frame in the unit --u (js/skins/dos/ui.js, "The original's screen") ---- */
 @font-face { font-family: "DOS Geneva 9"; src: url("../../../assets/skins/dos/fonts/geneva9.ttf") format("truetype"); font-display: block; }
@@ -65,6 +74,13 @@ html.dosframe #menubar > .menu:first-child { position: absolute; right: 0; top: 
 html.dosframe #menubar .mbtn { font-size: calc(14 * var(--du)); line-height: calc(13 * var(--du)); height: calc(13 * var(--du)); padding: 0 calc(8 * var(--du)); }
 html.dosframe .dropdown { position: absolute; top: calc(13 * var(--du)); }
 html.dosframe .dropdown button { font-size: calc(14 * var(--du)); line-height: calc(14 * var(--du)); }
+/* (the DOS look's own menu bar and menus, measured on v20dos-orig-menu-f.png and turn1.png, 15 Dec 2026; the Windows look keeps the rules above) */
+html.dosframe.os-dos #menubar #title { position: absolute; left: 0; top: 0; width: 100%; height: calc(14 * var(--du)); margin: 0; background: #009a9a; color: #000; text-align: center; font: calc(14 * var(--du))/calc(15 * var(--du)) "DOS Bios", monospace; overflow: hidden; padding-top: calc(1 * var(--du)); box-sizing: border-box; } /* (the teal bar 14 rows, its words' ink 2-12: v20dos-orig-menu-f.png, turn1) */
+html.dosframe.os-dos #menubar { padding-top: calc(14 * var(--du)); padding-left: calc(16 * var(--du)); white-space: nowrap; line-height: calc(14 * var(--du)); }
+html.dosframe.os-dos #menubar > .menu:first-child { position: absolute; right: 0; top: calc(14 * var(--du)); }
+html.dosframe.os-dos #menubar .mbtn { font-size: calc(14 * var(--du)); line-height: calc(14 * var(--du)); height: calc(14 * var(--du)); padding: calc(1 * var(--du)) 0 0; margin: 0 calc(8 * var(--du)); overflow: visible; } /* (the row 14 high from 14, the highlight just the word, the words 16 apart: v20dos-orig-menu-f.png) */
+html.dosframe.os-dos .dropdown { position: absolute; top: calc(14 * var(--du)); left: calc(8 * var(--du)); } /* (the box from the menu bar's foot, under the word's highlight) */
+html.dosframe.os-dos .dropdown button { font-size: calc(14 * var(--du)); line-height: calc(14 * var(--du)); height: calc(14 * var(--du)); padding-top: calc(1 * var(--du)); box-sizing: content-box; height: calc(13 * var(--du)); line-height: calc(14 * var(--du)); overflow: visible; } /* (the words' ink 2-10 in the row: v20dos-orig-menu-f.png) */
 html.dosframe #main { position: absolute; display: block; left: 0; top: calc(28 * var(--du)); width: 100%; height: calc(448 * var(--du)); }
 html.dosframe #panel { position: absolute; left: 0; top: 0; width: calc(240 * var(--du)); height: 100%; padding: 0; background: #fff; border: 0; overflow: hidden; color: #000; }
 html.dosframe #panel canvas.dq { display: block; image-rendering: pixelated; }
