@@ -66,7 +66,17 @@ compared yet" below are the November starting point, kept as history), and Jake'
      labels sit a pixel further left, floor((button − label) / 2): why, the captures don't say and its drawing code has not been
      read, so the remake gives those three their measured place. List of All Fleets' buttons to their template (112 x 28 and
      72 x 28 at cells 13, 19 and 40, 19; they were 111 x 27 and 72 x 27).
-   - **Left:** the menus, Build, Rename, the licence window, and the remaining dialogs. Whether the screen should
+   - **Build** (`v20dos-orig-build.png`; BuildShipsBox, 62 x 24 cells): the two headings and "In The Queue:" a pixel lower (at
+     their cells, 48, 155 for the last); the top box 248 x 84; the queue's three cells 120 x 56 from y 154 in one black line each
+     (154-209, 210-265, 266-321; they had a 2-pixel top and the last overlapped); the types' list in one black line, 311-440 by
+     42-266, its cells 120 wide with the program's small picture (the parts, 120 x 40, as Ship Types) at the cell's left and the
+     first over the frame's top line, the caption centred on a whole pixel; Cancel and OK 72 x 28 at cells 37, 20 and 47, 20. Now
+     only the ship and star names (random), the pointer and Cancel's focus ring differ (the ring is the remake's keyboard focus,
+     drawn only when the window opens without the mouse, as in the test).
+     **Open:** where the program starts squeezing a caption. Build squeezes "Freedom (2/2) Colony Ship" (about 109 pixels) in its
+     120-pixel cell, Ship Types leaves it whole in its 128; the remake squeezes only what overflows the cell, so it leaves Build's
+     whole. The limit lies somewhere between, and FUN_b000_0a05, which formats the caption, decompiles to bad instruction data.
+   - **Left:** the menus, Rename, the licence window, and the remaining dialogs. Whether the screen should
      scale in whole steps is Jake's choice (at an 800 x 600 window the frame's unit is 0.9875, so every bitmap face is resampled).
 Not shown by choice: Revert To Saved (the remake saves as it goes); several humans joining with passwords (the remake's hot seat).
 

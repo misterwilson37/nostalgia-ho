@@ -1768,6 +1768,9 @@ let DBLC = null;
 function dblc(key, one, two) {
   return () => { const t = Date.now(), hit = !!DBLC && DBLC.k === key && t - DBLC.t < 500; DBLC = hit ? null : { k: key, t }; if (hit) two(); else one(); };
 }
+// BuildShipsBox (62 x 24 cells, 496 x 336; read in DOSHO.EXE's templates): the measures below from v20dos-orig-build.png (15 Dec 2026): the words a pixel lower
+// than their cells, the top box 248 x 84, the queue's cells 120 x 56 from y 154 in one black line each, the types' list in one black line (311-440 by 42-266, its
+// scroll bar the right side), Cancel and OK at cells 37, 20 and 47, 20
 function buildDos(sid) {
   const a = window.HOAPI, H = window.HO, g = a.G, p = a.me(), s = g.stars[sid], rs = H.rules(g);
   if (!H.feature(g, 'buildQueue') || s.owner !== a.ME) return false;
@@ -1775,8 +1778,8 @@ function buildDos(sid) {
   let q = (s.queue || []).map(x => ({ did: x.did, n: x.n })), sel = 0;
   const types = ['scout', 'fighter', 'colony', 'satellite', 'tanker', 'dread', 'bio', 'decoy'].filter(t => H.canBuildType(g, p, t));
   const designs = () => p.designs.filter(d => !d.scrapped && types.includes(d.type)).reverse();
-  const top = dAt(a.el('div', { class: 'dd-gbox dd-qtop' }), 48, 42, 248, 83), cells = [0, 1, 2].map(i => { const c = dAt(a.el('div', { class: 'dd-qcell', role: 'option', tabindex: 0 }), 152, [154, 210, 265][i], 120, i === 2 ? 56 : 56); return c; });
-  const lst = dAt(a.el('div', { class: 'dd-list dd-types', role: 'listbox', 'aria-label': 'Available Types' }), 311, 42, 130, 224);
+  const top = dAt(a.el('div', { class: 'dd-gbox dd-qtop' }), 48, 42, 248, 84), cells = [0, 1, 2].map(i => { const c = dAt(a.el('div', { class: 'dd-qcell', role: 'option', tabindex: 0 }), 152, 154 + 56 * i, 120, 56); return c; });
+  const lst = dAt(a.el('div', { class: 'dd-list dd-types', role: 'listbox', 'aria-label': 'Available Types' }), 311, 42, 130, 225);
   const dsg = (id) => p.designs.find(d => d.id === id);
   const add = (d) => { const e = q.find(x => x.did === d.id); if (e) e.n++; else if (q.length < slots) q.push({ did: d.id, n: 1 }); else { a.toast(`${s.name}’s queue is full: it holds ${slots} kinds of ship.`); return; } draw(); };
   const draw = () => {
@@ -1789,7 +1792,10 @@ function buildDos(sid) {
     if (d) { const pr = rs.yardProgress ? rs.yardProgress(g, p, s) : null, c = H.shipCostNow(g, p, d);
       top.append(dAt(shipPicEl(d, 40), 8, 8), dAt(a.el('span', { class: 'dd-t', translate: 'no' }, '$' + nf(c.money) + (d.built === 0 && !d.free ? ' (D)' : ' (P)')), 140, 14, 100, 14), dAt(a.el('span', { class: 'dd-t', translate: 'no' }, (sel === 0 && pr ? pr.pct : 0) + '% Done'), 140, 34, 100, 14), dAt(a.el('span', { class: 'cap', translate: 'no' }, caption(d)), 8, 56, 232, 14)); }
   };
-  const fill = () => { lst.textContent = ''; designs().forEach(d => { const it = a.el('div', { class: 'dd-type', role: 'option', tabindex: 0, 'aria-label': caption(d), onclick: () => add(d), onkeydown: (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); add(d); } } }, shipPicEl(d, 40), a.el('span', { class: 'cap', translate: 'no' }, caption(d))); lst.append(it); }); };
+  const fill = () => { lst.textContent = ''; designs().forEach(d => { const it = a.el('div', { class: 'dd-type', role: 'option', tabindex: 0, 'aria-label': caption(d), onclick: () => add(d), onkeydown: (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); add(d); } } }, smallPic(d), a.el('span', { class: 'cap', translate: 'no' }, caption(d)));
+    it.style.width = du(120); it.style.paddingTop = '0'; if (!lst.firstChild) it.style.marginTop = du(-1); it.firstChild.style.margin = '0'; it.lastChild.style.marginTop = du(1); lst.append(it); });
+    // (the types' cells 210-213, 120 x 56: the program's small picture at the cell's left, the caption centred on a whole pixel, as Ship Types' list: v20dos-orig-build.png)
+    requestAnimationFrame(() => lst.querySelectorAll('.dd-type .cap').forEach(c => { c.style.textAlign = 'left'; const k = c.getBoundingClientRect().width / 120, r = document.createRange(); r.selectNodeContents(c); const tw = r.getBoundingClientRect().width / (k || 1); c.style.paddingLeft = du(Math.max(0, Math.floor((120 - tw) / 2))); })); };
   cells.forEach((c, i) => { c.addEventListener('click', dblc('q' + i, () => { if (q[i]) { sel = i; draw(); } }, () => { if (q[i] && --q[i].n <= 0) q.splice(i, 1); draw(); }));
     c.addEventListener('keydown', (e) => { if (q[i] && (e.key === 'Delete' || e.key === 'Backspace')) { e.preventDefault(); if (--q[i].n <= 0) q.splice(i, 1); draw(); } }); });
   const commit = () => { const cur = () => (s.queue || []).slice();
@@ -1797,9 +1803,9 @@ function buildDos(sid) {
     for (let i = cur().length - 1; i >= 0; i--) { const w = q.find(x => x.did === cur()[i].did); let have = cur()[i].n, want = w ? w.n : 0; while (have-- > want) H.unqueueShip(g, a.ME, sid, i); }
     for (const w of q) { const have = ((s.queue || []).find(x => x.did === w.did) || { n: 0 }).n; if (w.n > have) H.queueShips(g, a.ME, sid, w.did, w.n - have); }
     a.save(); a.renderPanel(); a.draw(); };
-  const dlg = dDialog(496, 336, null, [dText('Shipbuilding queue at ' + s.name, 16, 14), top, dText(tx('In The Queue:'), 49, 154, { hot: 7 }), ...cells, dText(tx('Available Types'), 312, 28), lst,
-    dButton('Cancel', 305, 295, 70, 26, () => a.closeModal(), { hot: 0 }), dButton('OK', 385, 295, 70, 26, () => { commit(); a.closeModal(); }, { hot: 0 })], 'Shipbuilding queue');
-  dlg.append(vScroll(lst, 432, 42, 224)); fill(); draw(); return true;
+  const dlg = dDialog(496, 336, null, [dText('Shipbuilding queue at ' + s.name, 16, 15), top, dText(tx('In The Queue:'), 48, 155, { hot: 7 }), ...cells, dText(tx('Available Types'), 312, 29), lst,
+    tplButton('Cancel', 37, 20, 8, () => a.closeModal(), { hot: 0 }), tplButton('OK', 47, 20, 8, () => { commit(); a.closeModal(); }, { hot: 0 })], 'Shipbuilding queue');
+  dlg.append(vScroll(lst, 432, 42, 225)); fill(); draw(); return true;
 }
 
 // Galaxy, Compare Players: 536 x 308. Before 2010 it is the sentence, a dimmed Show Skills and OK; the chart of later years is the classic window (kept difference)

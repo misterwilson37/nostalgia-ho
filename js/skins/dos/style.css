@@ -179,9 +179,9 @@ html.dosframe #panel .dosbudget h3.dosstrip::after { content: ""; position: abso
 .dd-type img { display: block; margin: 0 auto; height: calc(40 * var(--du)); width: auto; image-rendering: pixelated; }
 .dd-type .cap, .dd-qcell .cap, .dd-qtop .cap { display: block; font: calc(12 * var(--du))/calc(14 * var(--du)) "DOS Geneva 9", sans-serif; white-space: nowrap; overflow: hidden; }
 .dd-type.sel { background: #000; color: #fff; }
-.dd-types { padding: 0; }
+.dd-types { padding: 0 calc(8 * var(--du)) 0 0; border: calc(1 * var(--du)) solid #000 !important; box-shadow: none !important; } /* (one black line, the cells 120 wide inside it, the scroll bar over the last 8: v20dos-orig-build.png) */
 .dd-qtop { background: #fff; }
-.dd-qcell { background: #fff; border: calc(1 * var(--du)) solid #000; box-sizing: border-box; border-top-width: calc(2 * var(--du)); cursor: pointer; }
+.dd-qcell { background: #fff; border: calc(1 * var(--du)) solid #000; box-sizing: border-box; cursor: pointer; } /* (one line each, the next cell's top under the last's foot: 154-209, 210-265, 266-321, v20dos-orig-build.png) */
 .dd-qcell.sel { background: #000; color: #fff; }
 .dd-qcell.sel .cap { color: #fff; }
 
