@@ -1433,12 +1433,13 @@ function dSlider(l, t, w, h, min, max, val, onChange, label) {
   const lb = a.el('span', { class: 'arr l' }), rb = a.el('span', { class: 'arr r' }), th = a.el('span', { class: 'thumb' });
   box.append(lb, th, rb); dAt(box, l, t, w, h);
   let v = val;
-  const place = () => { box.setAttribute('aria-valuenow', v); const run = w - 2 * 16 - 8; th.style.left = du(16 + Math.round((v - min) / (max - min) * run)); };
+  const run = w - 1 - 2 * 8 - 7; // (the thumb's travel: inside the black at the left, between the two 8-wide arrow boxes, less its own 7: v20dos-orig-autoplay.png)
+  const place = () => { box.setAttribute('aria-valuenow', v); th.style.left = du(8 + Math.round((v - min) / (max - min) * run)); };
   const set = (nv) => { v = Math.max(min, Math.min(max, Math.round(nv))); place(); onChange(v); };
-  const frac = (ev) => { const r = box.getBoundingClientRect(), x = (ev.clientX - r.left) / r.width * w; return (x - 16 - 4) / (w - 2 * 16 - 8); };
+  const frac = (ev) => { const r = box.getBoundingClientRect(), x = (ev.clientX - r.left) / r.width * w; return (x - 1 - 8 - 3) / run; };
   box.addEventListener('pointerdown', (ev) => {
     ev.preventDefault(); const x = (ev.clientX - box.getBoundingClientRect().left) / box.getBoundingClientRect().width * w;
-    if (x < 16) { set(v - 1); return; } if (x > w - 16) { set(v + 1); return; }
+    if (x < 9) { set(v - 1); return; } if (x >= w - 8) { set(v + 1); return; }
     box.setPointerCapture(ev.pointerId); const mv = (e) => set(min + Math.max(0, Math.min(1, frac(e))) * (max - min)); mv(ev);
     const up = () => { box.removeEventListener('pointermove', mv); box.removeEventListener('pointerup', up); }; box.addEventListener('pointermove', mv); box.addEventListener('pointerup', up);
   });
@@ -1448,7 +1449,7 @@ function dSlider(l, t, w, h, min, max, val, onChange, label) {
 function dDialog(w, h, title, kids, label) {
   const a = window.HOAPI, d = a.el('div', { class: 'dd', role: 'dialog', 'aria-label': label || title || '' });
   d.style.width = du(w); d.style.height = du(h);
-  if (title) d.append(dAt(a.el('div', { class: 'dd-title', translate: 'no' }, title), 5, 5, w - 10, 17));
+  if (title) d.append(dAt(a.el('div', { class: 'dd-title', translate: 'no' }, title), 5, 5, w - 10, 20)); // (19 grey rows and a black line under them: v20dos-orig-about.png; the teal Reports bar sets its own)
   kids.forEach(k => k && d.append(k));
   const bs = [...d.querySelectorAll('.dd-btn')], cb = bs.find(b => /^cancel$/i.test(b.textContent.trim())); if (cb && !d.querySelector('[data-esc-close]')) cb.setAttribute('data-esc-close', '1'); // (a window of the program closes by its Cancel)
   const win = a.modal('', d, { cls: 'dosw', label: label || title || 'Spaceward Ho!' });
@@ -1459,7 +1460,17 @@ function dDialog(w, h, title, kids, label) {
     const k = Math.max(0.5, Math.min(2, (window.innerWidth - 16) / w, (window.innerHeight - 16) / h)); win.style.setProperty('--du', (k >= 1 ? Math.floor(k * 2) / 2 : k) + 'px'); // (half steps, as the frame's own unit, setUnit: the bitmap faces stay sharp)
   }
   placeDos(win, w, h);
+  if (title) centreTitle(d.querySelector('.dd-title:not(.teal)'), w);
   return d;
+}
+// The title's words on whole pixels, where the program puts them (a page's centring put "About Spaceward Ho!" half a pixel off and smeared the bitmap face):
+// measured on both captured title bars, the ink's left edge is floor((w - 10 - ink) / 2) + 1 from the bar's (About: 128 of 382, ink 128 wide; Startup:
+// 86 of 310, ink 139); the face's advance runs one pixel past the last letter's ink
+function centreTitle(tt, w) {
+  if (!tt || !tt.isConnected) return;
+  const sp = window.HOAPI.el('span', {}, tt.textContent); tt.textContent = ''; tt.append(sp);
+  const k = tt.getBoundingClientRect().width / (w - 10), tw = k > 0 ? Math.round(sp.getBoundingClientRect().width / k) : 0;
+  if (tw > 0) { tt.style.textAlign = 'left'; tt.style.paddingLeft = du(Math.floor((w - 10 - (tw - 1)) / 2) + 1); }
 }
 // Where the program puts a window (its templates say x, y = -1: centred): on its 80 x 34-cell screen in whole cells, 8 * floor((80 - columns) / 2) from the left and
 // 14 * floor((34 - rows) / 2) from the top (measured on every captured window: Ship Types, 62 x 25 cells, at 72, 56; Battle Speed, 35 x 13, at 176, 140; Auto Play,
@@ -1486,24 +1497,27 @@ function battleSpeedDos() {
 // Options, Auto Play: 376 x 266
 function autoPlayDos() {
   const a = window.HOAPI, P = a.Prefs; let secs = P.autoSecs != null ? P.autoSecs : 2, mode = 2;
-  const words = ['Have computer play for me.', 'Just mark me done every turn.', 'I’ll play my own turns, thank you.'], hots = [0, 0, 0], tops = [70, 84, 98], rows = [];
-  const draw = () => rows.forEach((r, i) => { r.textContent = ''; const t = (mode === i ? '(•) ' : '( ) ') + tx(words[i]); r.append(t.slice(0, 4), a.el('span', { class: 'hot' }, t[4]), t.slice(5)); r.setAttribute('aria-checked', String(mode === i)); });
-  words.forEach((w, i) => { const r = dText('', 32, tops[i], i === 0 ? { color: '#6a6aff' } : null); r.setAttribute('role', 'radio'); r.tabIndex = 0; r.style.cursor = 'pointer'; r.addEventListener('click', () => { mode = i; draw(); }); r.addEventListener('keydown', (e) => { if (e.key === ' ' || e.key === 'Enter') { e.preventDefault(); mode = i; draw(); } }); rows.push(r); });
+  const words = ['Have computer play for me.', 'Just mark me done every turn.', 'I’ll play my own turns, thank you.'], hots = [0, 0, 0], tops = [71, 85, 99], rows = []; // (every line a pixel below its cell, as the templates' words: v20dos-orig-autoplay.png)
+  // (the program's ASCII apostrophe in "I'll": the DOS face has no ’, and a stand-in glyph's width put the rest of the line off the pixel grid)
+  const draw = () => rows.forEach((r, i) => { r.textContent = ''; const t = (mode === i ? '(•) ' : '( ) ') + tx(words[i]).replace(/’/g, "'"); r.append(t.slice(0, 4), a.el('span', { class: 'hot' }, t[4]), t.slice(5)); r.setAttribute('aria-checked', String(mode === i)); });
+  words.forEach((w, i) => { const r = dText('', 32, tops[i], i === 0 ? { color: '#6565ff' } : null); r.setAttribute('role', 'radio'); r.tabIndex = 0; r.style.cursor = 'pointer'; r.addEventListener('click', () => { mode = i; draw(); }); r.addEventListener('keydown', (e) => { if (e.key === ' ' || e.key === 'Enter') { e.preventDefault(); mode = i; draw(); } }); rows.push(r); });
   draw();
-  const num = dText(String(secs), 32, 168);
-  dDialog(376, 266, null, [dText(tx('Auto Play:'), 24, 42), ...rows, dText(tx('Under auto play, event messages'), 32, 126), dText(tx('should disappear after:'), 32, 140), num, dText(tx('Seconds'), 64, 168),
+  const num = dText(String(secs), 32, 169);
+  dDialog(376, 266, null, [dText(tx('Auto Play:'), 24, 43), ...rows, dText(tx('Under auto play, event messages'), 32, 127), dText(tx('should disappear after:'), 32, 141), num, dText(tx('Seconds'), 64, 169),
     dSlider(128, 168, 144, 14, 0, 15, secs, (n) => { secs = n; num.textContent = String(n); }, 'Seconds'),
-    dButton('OK', 248, 210, 71, 27, () => { P.autoSecs = secs; a.savePrefs(); a.closeModal(); if (mode < 2) a.runAutoPlay({ turns: Infinity, computer: mode === 0, won: false, lost: false, news: false, every: secs }); }, { hot: 0, def: true })], 'Auto Play');
+    dButton('OK', 248, 210, 72, 28, () => { P.autoSecs = secs; a.savePrefs(); a.closeModal(); if (mode < 2) a.runAutoPlay({ turns: Infinity, computer: mode === 0, won: false, lost: false, news: false, every: secs }); }, { hot: 0 })], 'Auto Play'); // (OK drawn with the plain one-pixel edge, not the default's two: v20dos-orig-autoplay.png)
   return true;
 }
 // File, About Ho!: 392 x 364: a title bar, the credits picture, the licence lines, OK
 function aboutDos() {
   const a = window.HOAPI, IMG = a.IMG, top = IMG['dos:d998'], bot = IMG['dos:d999'];
-  const c = a.el('canvas', { class: 'dd-pic', width: 383, height: 236, role: 'img', 'aria-label': 'Spaceward Ho! 2.0: credits' });
-  const x = c.getContext('2d'); x.fillStyle = '#000'; x.fillRect(0, 0, 383, 113); x.fillStyle = '#fff'; x.fillRect(0, 113, 383, 123); if (top) x.drawImage(top, 0, 0); if (bot) x.drawImage(bot, 0, 113);
-  dAt(c, 4, 28, 383, 236);
+  // (as captured, v20dos-orig-about.png: the pictures from 8, 28 and 8, 139 in the window, clipped to its white inside, 376 x 235 from 8, 29: their first row and the
+  // last columns hidden, 3 white pixels between them and the frame on each side)
+  const c = a.el('canvas', { class: 'dd-pic', width: 376, height: 235, role: 'img', 'aria-label': 'Spaceward Ho! 2.0: credits' });
+  const x = c.getContext('2d'); x.fillStyle = '#000'; x.fillRect(0, 0, 376, 111); x.fillStyle = '#fff'; x.fillRect(0, 111, 376, 124); if (top) x.drawImage(top, 0, -1); if (bot) x.drawImage(bot, 0, 111);
+  dAt(c, 8, 29, 376, 235);
   const L = licensee();
-  dDialog(392, 364, 'About Spaceward Ho!', [c, dText('Licensed to:', 8, 266), dText(L.name, 112, 266), dText(L.org, 112, 280), dText('Spaceward Ho! Version 2.0', 112, 294), dButton('OK', 152, 322, 71, 28, () => a.closeModal(), { hot: 0, def: true })], 'About Spaceward Ho!');
+  dDialog(392, 364, 'About Spaceward Ho!', [c, dText('Licensed to:', 8, 267), dText(L.name, 112, 267), dText(L.org, 112, 281), dText('Spaceward Ho! Version 2.0', 112, 295), dButton('OK', 152, 322, 72, 28, () => a.closeModal(), { hot: 0, def: true })], 'About Spaceward Ho!');
   return true;
 }
 
@@ -1934,21 +1948,22 @@ function startupDos() {
     : { title: tx('Spaceward Ho! Startup'), lic: tx('Licensed to:'), at: 13, open: tx('Open Game'), neu: tx('New Game'), cancel: tx('Cancel') };
   const d = a.el('div', { class: 'dd dd-startup', role: 'dialog', 'aria-label': W.title });
   d.style.width = du(320); d.style.height = du(406);
-  d.append(dAt(a.el('div', { class: 'dd-title', translate: 'no' }, W.title), 5, 5, 310, 17));
-  const pic = (name, l, t, label, top, bg) => { const im = a.IMG[P + name]; if (!im || !im.width) return null; const c = a.el('canvas', { class: 'dd-pic', role: label ? 'img' : null, 'aria-label': label || null, 'aria-hidden': label ? null : 'true' }); const y0 = top || 0; c.width = im.width; c.height = im.height - y0; const x = c.getContext('2d'); if (bg) { x.fillStyle = bg; x.fillRect(0, 0, c.width, c.height); } x.drawImage(im, 0, -y0); return dAt(c, l, t, c.width, c.height); };
+  d.append(dAt(a.el('div', { class: 'dd-title', translate: 'no' }, W.title), 5, 5, 310, 20)); // (19 grey rows and the line: v20dos-orig-startup.png)
+  const pic = (name, l, t, label, top, bg, rows) => { const im = a.IMG[P + name]; if (!im || !im.width) return null; const c = a.el('canvas', { class: 'dd-pic', role: label ? 'img' : null, 'aria-label': label || null, 'aria-hidden': label ? null : 'true' }); const y0 = top || 0; c.width = im.width; c.height = rows || im.height - y0; const x = c.getContext('2d'); if (bg) { x.fillStyle = bg; x.fillRect(0, 0, c.width, c.height); } x.drawImage(im, 0, -y0); return dAt(c, l, t, c.width, c.height); };
   const L = licensee();
   const [lx, ly] = cell(W.at, 15);
   // (a word wider than its place, in program pixels, is drawn narrower: measured once laid out, again when the window is fitted)
   const narrow = [], fitB = (e, px) => { const sp = e.matches('.dd-btn') ? e.querySelector('span') : e; narrow.push([sp, px]); return e; };
-  const doNarrow = () => { const k = d.getBoundingClientRect().width / 320; if (!k) return; for (const [sp, px] of narrow) { sp.style.display = 'inline-block'; sp.style.transform = ''; sp.style.transformOrigin = sp.parentNode.matches('.dd-btn') ? '50% 50%' : '0 50%'; sp.style.margin = ''; const w = sp.getBoundingClientRect().width; if (w > px * k) { sp.style.transform = `scaleX(${(px * k / w).toFixed(3)})`; if (sp.parentNode.matches('.dd-btn')) sp.style.margin = `0 ${(-(w - px * k) / 2).toFixed(2)}px`; } } };
+  const doNarrow = () => { const k = d.getBoundingClientRect().width / 320; if (!k) return; const tb = d.querySelector('.dd-title'); if (tb && !tb.firstElementChild) centreTitle(tb, 320); for (const [sp, px] of narrow) { sp.style.display = 'inline-block'; sp.style.transform = ''; sp.style.transformOrigin = sp.parentNode.matches('.dd-btn') ? '50% 50%' : '0 50%'; sp.style.margin = ''; const w = sp.getBoundingClientRect().width; if (w > px * k) { sp.style.transform = `scaleX(${(px * k / w).toFixed(3)})`; if (sp.parentNode.matches('.dd-btn')) sp.style.margin = `0 ${(-(w - px * k) / 2).toFixed(2)}px`; } } };
   const close = () => { fr.remove(); ts.classList.remove('dd-wel', 'dd-wide'); };
   const lic = tplText([W.lic], 0, 15)[0]; fitB(lic, 8 * W.at - 4);
-  [pic('d1002', 8, 29, 'Spaceward Ho! 2.0', 10, '#000'), lic, dText(L.name, lx, ly, { w: 304 - lx + 8 }), dText(L.org, lx, ly + 14, { w: 304 - lx + 8 }), dText(tx('Spaceward Ho! Version 2.0'), lx, ly + 28),
+  [pic('d1002', 8, 29, 'Spaceward Ho! 2.0', 10, '#000'), lic, dText(L.name, lx, ly + 1, { w: 304 - lx + 8 }), dText(L.org, lx, ly + 15, { w: 304 - lx + 8 }), dText(tx('Spaceward Ho! Version 2.0'), lx, ly + 29), // (item 100's lines a pixel below the label's: captured, the name's ink level with "Licensed to:", the version's 28 below)
     ...tplText(['(C) 1993 New World Computing, Inc.'], 2, 19),
     fitB(tplButton(W.open, 2, 21, 11, () => a.openSavedGames(), { hot: 0, def: true }), 8 * 11 - 8),
     fitB(tplButton(W.neu, 15, 21, 10, () => { const b = document.getElementById('tnew'); if (b) b.click(); }, { hot: 0 }), 8 * 10 - 8),
     fitB(tplButton(W.cancel, 27, 21, 8, close, { hot: 0 }), 8 * 8 - 8),
-    pic('d9999', 8 + (304 - 268) / 2, 350 + Math.round((42 - 48) / 2), 'New World Computing, Inc.')].forEach(e => e && d.append(e));
+    // (the logo in picture 1002's colours, the screen's one palette, and cut at the foot of item 500's cells, row 392, its last three rows: as captured, tools/extract/dos.py d9999-1002)
+    pic(a.IMG[P + 'd9999-1002'] ? 'd9999-1002' : 'd9999', 8 + (304 - 268) / 2, 350 + Math.round((42 - 48) / 2), 'New World Computing, Inc.', 0, null, 45)].forEach(e => e && d.append(e));
   // (the window's own keys while it has the keyboard: Return the default button, the red letters their buttons, Escape its Cancel)
   d.addEventListener('keydown', (e) => {
     if (e.ctrlKey || e.altKey || e.metaKey) return;

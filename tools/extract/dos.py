@@ -67,6 +67,17 @@ def edges_clear(im, tol=14):
     return im
 
 
+# The VGA DAC holds 6 bits a channel: the program loads each BMP's palette into it as byte >> 2, so the screen shows
+# (v >> 2) expanded back to 8 bits. As DOSBox draws it (and every v20dos-orig capture shows: only the 16 values 0, 16, 32,
+# 48, 69 ... 255 occur), x6 << 2 | x6 >> 4: the Mac-style 51, 102, 153, 204 become 48, 101, 154, 207 (15 Dec 2026).
+VGA = [((v >> 2) << 2) | ((v >> 2) >> 4) for v in range(256)]
+
+
+def vga(im):
+    r, g, b, a = im.split()
+    return Image.merge('RGBA', (r.point(VGA), g.point(VGA), b.point(VGA), a))
+
+
 def main(src):
     mono = {(t, rid): data for t, rid, _, data in parse(os.path.join(src, 'HO.PRS'))}
     color = parse(os.path.join(src, 'HOCOLOR.PRS'))
@@ -86,8 +97,19 @@ def main(src):
         else:
             im = edges_clear(im)
             key = 'd' + str(rid)
+        im = vga(im)
         im.save(os.path.join(OUT, 'sprites', key + '.png'), optimize=True)
         sprites.append(key)
+    # The Startup window shows the New World Computing logo (DIB 9999, drawn in greys) while picture 1002 holds the screen's one VGA palette, so the
+    # program shows the logo's colour numbers in 1002's colours (teal, green, pink ...: v20dos-orig-startup.png, 4522 of the logo's 4761 drawn pixels
+    # the same, the rest in its last rows, which the window cuts at the foot of the logo's item). Kept as d9999-1002 beside the greys (15 Dec 2026).
+    dib = {rid: data for t, rid, _, data in color if t == 'DIB'}
+    if 9999 in dib and 1002 in dib:
+        logo, pic = Image.open(io.BytesIO(dib[9999])), Image.open(io.BytesIO(dib[1002]))
+        if logo.mode == 'P' and pic.mode == 'P':
+            logo = logo.copy(); logo.putpalette(pic.getpalette())
+            vga(edges_clear(logo.convert('RGBA'))).save(os.path.join(OUT, 'sprites', 'd9999-1002.png'), optimize=True)
+            sprites.append('d9999-1002')
     sounds = []
     for (t, rid), data in mono.items():
         if t != 'SND':

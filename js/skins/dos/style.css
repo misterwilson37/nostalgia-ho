@@ -97,18 +97,20 @@ html.dosframe #msg .clock.pic { padding: 0; }
 .dd-t { white-space: pre; line-height: calc(14 * var(--du)); }
 .dd .hot { color: #aa0000; }
 .dd .hotu { text-decoration: underline; text-decoration-thickness: var(--du); text-underline-offset: calc(2 * var(--du)); } /* (two rows under the letter: the About window's OK and the play-alone question's Wait and Continue, captured; the browser's own place was a row higher) */
-.dd-title { background: #aaa; text-align: center; line-height: calc(17 * var(--du)); border-bottom: calc(1 * var(--du)) solid #000; }
+.dd-title { background: #aaa; text-align: center; line-height: calc(19 * var(--du)); border-bottom: calc(1 * var(--du)) solid #000; }
 .dd-pic { image-rendering: pixelated; }
 .dd-btn { background: #aaa; color: #000; border: calc(1 * var(--du)) solid #000; border-radius: 0; box-shadow: inset calc(1 * var(--du)) calc(1 * var(--du)) 0 #fff, inset calc(-2 * var(--du)) calc(-2 * var(--du)) 0 #555; font: inherit; font-weight: normal; padding: 0; min-width: 0; text-shadow: none; }
 .dd-btn:active { box-shadow: inset calc(1 * var(--du)) calc(1 * var(--du)) 0 #555; }
 .dd-btn.def { outline: calc(2 * var(--du)) solid #000; outline-offset: calc(-1 * var(--du)); }
-.dd-slider { background: #aaa; border: calc(1 * var(--du)) solid #000; box-sizing: border-box; cursor: pointer; }
-.dd-slider .arr { position: absolute; top: 0; bottom: 0; width: calc(15 * var(--du)); background: #aaa; box-shadow: inset calc(-1 * var(--du)) calc(-1 * var(--du)) 0 #555, inset calc(1 * var(--du)) calc(1 * var(--du)) 0 #fff; }
+.dd-slider { background: #aaa; border: 0 solid #000; border-width: calc(1 * var(--du)) 0 0 calc(1 * var(--du)); box-sizing: border-box; cursor: pointer; box-shadow: inset 0 calc(-1 * var(--du)) 0 #000; }
+/* (15 Dec 2026, pixel for pixel with v20dos-orig-autoplay.png: black above and at the left only, a black line under the track; the arrow boxes 8 wide and the
+   thumb 7, each white at the top and left and #555 at the bottom and right, the #555 over the white at their corners; the arrows 4 x 8, stepped) */
+.dd-slider .arr, .dd-slider .thumb { position: absolute; top: 0; bottom: 0; width: calc(8 * var(--du)); background: #aaa; box-shadow: inset calc(-1 * var(--du)) calc(-1 * var(--du)) 0 #555, inset calc(1 * var(--du)) calc(1 * var(--du)) 0 #fff; }
+.dd-slider .thumb { width: calc(7 * var(--du)); }
 .dd-slider .arr.l { left: 0; } .dd-slider .arr.r { right: 0; }
-.dd-slider .arr::after { content: ""; position: absolute; top: calc(3 * var(--du)); border: calc(4 * var(--du)) solid transparent; }
-.dd-slider .arr.l::after { left: calc(2 * var(--du)); border-right-color: #000; border-left-width: 0; }
-.dd-slider .arr.r::after { right: calc(2 * var(--du)); border-left-color: #000; border-right-width: 0; }
-.dd-slider .thumb { position: absolute; top: 0; bottom: 0; width: calc(8 * var(--du)); background: #aaa; box-shadow: inset calc(1 * var(--du)) calc(1 * var(--du)) 0 #fff, inset calc(-1 * var(--du)) calc(-1 * var(--du)) 0 #555; }
+.dd-slider .arr::after { content: ""; position: absolute; top: calc(2 * var(--du)); width: calc(4 * var(--du)); height: calc(8 * var(--du)); background: #000; }
+.dd-slider .arr.l::after { left: calc(1 * var(--du)); clip-path: polygon(calc(3 * var(--du)) 0, 100% 0, 100% 100%, calc(3 * var(--du)) 100%, calc(3 * var(--du)) calc(7 * var(--du)), calc(2 * var(--du)) calc(7 * var(--du)), calc(2 * var(--du)) calc(6 * var(--du)), calc(1 * var(--du)) calc(6 * var(--du)), calc(1 * var(--du)) calc(5 * var(--du)), 0 calc(5 * var(--du)), 0 calc(3 * var(--du)), calc(1 * var(--du)) calc(3 * var(--du)), calc(1 * var(--du)) calc(2 * var(--du)), calc(2 * var(--du)) calc(2 * var(--du)), calc(2 * var(--du)) calc(1 * var(--du)), calc(3 * var(--du)) calc(1 * var(--du))); }
+.dd-slider .arr.r::after { left: calc(3 * var(--du)); clip-path: polygon(0 0, calc(1 * var(--du)) 0, calc(1 * var(--du)) calc(1 * var(--du)), calc(2 * var(--du)) calc(1 * var(--du)), calc(2 * var(--du)) calc(2 * var(--du)), calc(3 * var(--du)) calc(2 * var(--du)), calc(3 * var(--du)) calc(3 * var(--du)), 100% calc(3 * var(--du)), 100% calc(5 * var(--du)), calc(3 * var(--du)) calc(5 * var(--du)), calc(3 * var(--du)) calc(6 * var(--du)), calc(2 * var(--du)) calc(6 * var(--du)), calc(2 * var(--du)) calc(7 * var(--du)), calc(1 * var(--du)) calc(7 * var(--du)), calc(1 * var(--du)) 100%, 0 100%); }
 .dd-slider:focus-visible, .dd-t:focus-visible { outline: 1px dotted #000; }
 .scrim:has(.win.dosw) { background: transparent; }
 /* One scale for every window (Jake, November 2026: "Our windows should match the scale of the game"): the remake's own windows, the ones neither program had
@@ -325,8 +327,11 @@ html.dosframe.dosgrow #main { height: calc((var(--dh) - 28) * var(--du)); }
 /* The program's button, as every captured window draws it (Player Entry, the alerts: Jake's image0056, 0084, 0159; v20dos-orig-playerentry): a black edge with
    its four corner pixels cut, two white lines inside at the top and left, the grey face, two of #8a8a8a at the bottom and right; the default button's edge
    two pixels (the first of a question's buttons). */
-.dd .dd-btn { border: calc(1 * var(--du)) solid #000 !important; box-shadow: inset calc(2 * var(--du)) calc(2 * var(--du)) 0 #fff, inset calc(-2 * var(--du)) calc(-2 * var(--du)) 0 #8a8a8a !important;
-  clip-path: polygon(calc(1 * var(--du)) 0, calc(100% - 1 * var(--du)) 0, 100% calc(1 * var(--du)), 100% calc(100% - 1 * var(--du)), calc(100% - 1 * var(--du)) 100%, calc(1 * var(--du)) 100%, 0 calc(100% - 1 * var(--du)), 0 calc(1 * var(--du))); }
+/* (15 Dec 2026, from v20dos-orig-about's and -autoplay's OK: the two edges meet on a mitre, the grey over the white at the top-right and bottom-left
+   corners, pixel by pixel; and the corner cut is a whole pixel: the diagonal clip shaded it half) */
+.dd .dd-btn { border: calc(1 * var(--du)) solid #000 !important;
+  box-shadow: inset calc(-1 * var(--du)) calc(-1 * var(--du)) 0 #8a8a8a, inset calc(1 * var(--du)) calc(1 * var(--du)) 0 #fff, inset calc(-2 * var(--du)) calc(-2 * var(--du)) 0 #8a8a8a, inset calc(2 * var(--du)) calc(2 * var(--du)) 0 #fff !important;
+  clip-path: polygon(var(--du) 0, calc(100% - var(--du)) 0, calc(100% - var(--du)) var(--du), 100% var(--du), 100% calc(100% - var(--du)), calc(100% - var(--du)) calc(100% - var(--du)), calc(100% - var(--du)) 100%, var(--du) 100%, var(--du) calc(100% - var(--du)), 0 calc(100% - var(--du)), 0 var(--du), var(--du) var(--du)); }
 .dd .dd-btn.def { border-width: calc(2 * var(--du)) !important; }
 .dd .dd-btn:active { box-shadow: inset calc(2 * var(--du)) calc(2 * var(--du)) 0 #8a8a8a !important; }
 /* (the program draws no focus mark on an alert's buttons: Jake's captures) */

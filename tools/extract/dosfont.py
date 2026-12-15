@@ -34,6 +34,7 @@ for c in range(256):
     if 32 <= c < 127: cmap[c] = names[c]
     elif c >= 128: cmap[ord(bytes([c]).decode('cp437'))] = names[c]  # the VGA ROM font is code page 437 (the German build's ä ö ü ß come from it)
 cmap[0x2666] = names[4]  # the check diamond of the menus (character 4 of the screen font)
+cmap[0x2022] = names[7]  # the radio buttons' dot, "(•)" (character 7, code page 437's bullet: Auto Play, v20dos-orig-autoplay.png; 15 Dec 2026)
 fb.setupCharacterMap(cmap)
 fb.setupGlyf(glyphs); fb.setupHorizontalMetrics(metrics)
 fb.setupHorizontalHeader(ascent=1100, descent=-300)

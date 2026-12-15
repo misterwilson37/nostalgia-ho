@@ -19,6 +19,28 @@ compared yet" below are the November starting point, kept as history), and Jake'
 5. ~~**The two LIKELY guesses**~~ **Settled 7 Dec 2026** (`docs/dos-findings.md`): the You Won / You Lost boxes' OK button is in
    their dialog templates, and a report names a fleet with MakeFleetDescription ("one Sparrow (1/1) Scout", German "Ein Spatz
    (1/1) Späher"), now built (`rs.fleetDesc`, `rs.shipsDesc`).
+6. **The pixel pass** (`docs/briefs/brief-dos-pixel-pass.md`), screen by screen against the captures, begun 15 Dec 2026:
+   - **The colours of every picture.** The VGA DAC keeps 6 bits a channel, so the program shows a BMP colour v as (v >> 2) widened
+     back (every capture has only the 16 values 0, 16, 32, 48, 69, 85, 101, 117, 138, 154, 170, 186, 207, 223, 239, 255): the
+     sprites were the BMPs' own 51, 102, 153, 204 ... `tools/extract/dos.py` now converts them (`vga()`), and the 403 sprites that
+     changed were converted in place. The Startup window's picture 1002 now matches its capture to the pixel.
+   - **About** (`v20dos-orig-about.png`): the title bar is 19 grey rows and its line (it was 16), the words centred on whole pixels
+     where the program puts them (`centreTitle`); the two pictures at 8, 28 and 8, 139, clipped to 376 x 235 from 8, 29; the licence
+     lines a pixel lower; OK 72 x 28. Only the licence name and organisation differ (Jake's typed "jake" / "acme"; the remake
+     shows the New Game name only when one was typed) and the capture's mouse pointer.
+   - **The buttons** (About's and Auto Play's OK): the white and the grey edges are 2 pixels each and meet on a mitre, the black
+     edge's corner pixels cut whole (the diagonal clip had shaded them half). The "OK" label's ink is still 1 pixel left of the
+     original's (its underline is right): the Chicago face's side-bearing, not settled.
+   - **Startup** (`v20dos-orig-startup.png`): the title bar 19 rows too, the words centred as About's; item 100's lines a pixel
+     lower; the New World Computing logo in picture 1002's colours (the screen's one palette: `d9999-1002`, made by the extractor)
+     and cut at the foot of its item. Pictures, logo and words now match the capture; the licence name as About's.
+   - **Auto Play** (`v20dos-orig-autoplay.png`): every line a pixel lower (as the templates' words); OK plain, not the default's
+     double edge; the blue of its first choice the VGA's (101, 101, 255); the scroll bar rebuilt as captured (black only at the top
+     and left and under the track, 8-wide arrow boxes, a 7-wide thumb, stepped arrows); "I'll" with the program's ASCII apostrophe
+     and the radio dot from the face's own character 7 (`tools/extract/dosfont.py` maps U+2022 to it): both had been drawn by a
+     fallback font whose widths put the rest of the line off the pixel grid. 112 pixels differ: the mouse pointer and "OK".
+   - **Left:** the menus, Build, Compare, Ship Types, Stars, the licence window, and the remaining dialogs. Whether the screen should
+     scale in whole steps is Jake's choice (at an 800 x 600 window the frame's unit is 0.9875, so every bitmap face is resampled).
 Not shown by choice: Revert To Saved (the remake saves as it goes); several humans joining with passwords (the remake's hot seat).
 
 **Progress (November 2026):** the overlay rows are re-checked with the corrected far calls (486 rows: 213 stay internal as they were, 253 internal with a new reason, 21 became notShown (4 real differences) and FUN_b000_562b was corrected to a real difference, see "Re-check" at the end). 54 of the 58 gap rows closed (27 internal, 10 matched, 10 fixed, 7 kept); round 2 then built the Startup window (FUN_b000_4130, cb68ca6), the System Menu (FUN_b000_ea30, 3306b05) and "Closing Game..." (FUN_a000_a3e4, 801513c; was kept), and the Windows chunk 1 built Game Info, the cost line, Player Entry and New Player Registration in the Windows look; 2 gaps left (`display-audit.js dos20 --gaps`; Player Entry and New Player Registration built in the DOS look 23 Nov from new captures): the report bubble's step (FUN_b000_78d9), the report sounds by kind (FUN_b000_80e1). Next: those, then Review Battle's animation as the original runs it; the rest of the table's overlay rows need the check below ("The 58 gap rows").
