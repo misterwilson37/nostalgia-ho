@@ -16,7 +16,7 @@ high, the small letters 5.
 - French, Turkish, Spanish: there was never an Amiga release in those languages; the
   buttons are the remake's own, two lines of words, the skin's own (js/skins/amiga/ui.js
   WORDS.endTurn: Fin Tour, from the French Mac 1.2's button, Sıran Bitti, iOS's Turkish,
-  Fin del turno, the remake's Spanish), set on two lines as the German one is; a button
+  Fin del turno, the remake's Spanish), set on two lines as the German one is (French, whose "Fin Tour" is 39 columns, on one line over the Amiga+Z line like "Do Turn"; Sıran Bitti is 52 and Fin del turno 62, past the 41 there are); a button
   that says more than two lines' width of letters breaks "Fin del turno" as "Fin del / turno".
 
     python3 -I tools/skins/amiga_endturn.py            (from the repository root)
@@ -51,7 +51,7 @@ GLYPHS = {
 JOINED = 'ndu'  # these end in a serif that touches the next letter
 LINES = {
     'en': ('Do Turn', None),  # (None: the German button's own second line, Amiga+Z, stays)
-    'fr': ('Fin', 'Tour'),
+    'fr': ('Fin Tour', None),  # one line, so the German button's own Amiga+Z line stays (39 columns of the 41)
     'tr': ('Sıran', 'Bitti'),
     'es': ('Fin del', 'turno'),
 }
