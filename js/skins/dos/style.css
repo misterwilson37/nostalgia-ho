@@ -262,7 +262,7 @@ html.dosframe .dosroster .rdone { margin-left: 0; padding: 0; position: absolute
 /* Show Skills: the second window over the chart; the player's name and the skill in a second column (measured: 160 apart) */
 .dd-over { z-index: 5; }
 .dd-skill { display: flex; padding-left: calc(1 * var(--du)); } .dd-skill .n { width: calc(159 * var(--du)); } .dd-skill .k { flex: 1; }
-.dd-list .dd-skill { margin: 0 0 0 calc(1 * var(--du)); } .dd-list .dd-skill > span { position: relative; top: calc(1 * var(--du)); } /* (the bar 128-513 in the list's 122-518, the words a pixel under the bar's top + 1: v20dos-orig-skills-dumb.png) */
+.dd-list .dd-skill { margin: 0 calc(2 * var(--du)) 0 calc(1 * var(--du)); } .dd-list .dd-skill > span { position: relative; top: calc(1 * var(--du)); } /* (the bar 128-513 in the list's 122-518, the words a pixel under the bar's top + 1: v20dos-orig-skills-dumb.png) */
 
 /* the program's alert box over the frame (the scrim carries no dimming; the box sits 7 pixels above the middle) */
 .dd-alertscrim { background: transparent; display: flex; align-items: center; justify-content: center; }

@@ -119,7 +119,13 @@ compared yet" below are the November starting point, kept as history), and Jake'
      cells' names on whole pixels, Cancel and Create at their cells; Player Entry's OK plain (it had the default's double edge,
      which the program draws on neither capture), and its typed letters from the field's left edge and a pixel lower (the New Game
      form's input padding had put them 4 in). Left: the pointer (Create New Galaxy, Registration) and 13 pixels in Player Entry.
-   - **Left:** the remaining dialogs. Whether the screen should
+   - **Show Skills** (`v20dos-orig-skills.png`, `-skills-dumb.png`) re-measured: the bar ended 2 pixels into the white inside the
+     list's frame; now 2 short of it, as captured. Only the names and the pointer differ.
+   - **A long caption in Ship Types** (`v20dos-orig-longname.png`, "wagon train 123 (6/6) Fighter"): the remake draws it to the
+     pixel as the program does (tested with the same name: only "(2/2)" for "(6/6)" differs), whole, about 109 pixels in the
+     128-pixel cell. So the program leaves 109 pixels whole in 128 and squeezes about 109 in Build's 120; its rule is still unread.
+   - **Left (15 Dec 2026):** the battle summary (`v20dos-orig-battle-summary.png`: needs a battle set up as in the capture; not
+     compared). New Game's file window, Open Game and the hot seat's passwords are kept differences (above). Whether the screen should
      scale in whole steps is Jake's choice (at an 800 x 600 window the frame's unit is 0.9875, so every bitmap face is resampled).
 Not shown by choice: Revert To Saved (the remake saves as it goes); several humans joining with passwords (the remake's hot seat).
 
