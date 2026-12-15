@@ -1809,18 +1809,18 @@ function compareDos() {
   const title = info.kind === 'none' ? a.tl(C.texts.none) : info.kind === 'won' ? a.tl(C.texts.won, info.year) : info.kind === 'out' ? a.tl(C.texts.out, info.year) : a.tl(C.texts.ranks, info.n, info.year);
   const kids = [dText(title, 24, 15)]; // (CompPlayersBox, 67 x 22 cells: the words at cell 2, 0, a pixel lower as every template's; Show Skills at 14, 18, 13 wide, OK at 42, 18: v20dos-orig-compare.png)
   if (info.kind === 'ranks') {
-    // the chart of Compare Players (536 x 308; measured: the axes at x 80 and y 238, Best 16 under the top (42), Worst 16 above the axis, nine columns 43.2 apart)
+    // the chart of Compare Players (536 x 308; measured: the axes at x 80 and y 238, Best 16 under the top (42), Worst 16 above the axis, nine columns 43 apart, each word ceil(width / 2) left of its tick: v20dos-orig-compare2.png, 15 Dec 2026)
     const cv = a.el('canvas', { class: 'dd-pic', 'aria-label': title, role: 'img' }); const dpr = window.devicePixelRatio || 1;
     cv.width = Math.round(536 * U * dpr); cv.height = Math.round(308 * U * dpr); dAt(cv, 0, 0, 536, 308); cv.style.pointerEvents = 'none';
     const x = cv.getContext('2d'); x.setTransform(U * dpr, 0, 0, U * dpr, 0, 0); x.imageSmoothingEnabled = false; x.strokeStyle = x.fillStyle = '#000'; x.font = "12px 'DOS Geneva 9'"; x.lineWidth = 1;
     const words = a.compareWords && a.compareWords(), word = (i) => (words ? words[i] : a.tl(a.CMP_EN[i]));
-    const x0 = 80, top = 42, y0 = 238, right = 512, n = info.n, unit = n >= 2 ? Math.trunc((y0 - top - 32) / (n - 1)) : Math.trunc((y0 - top) / 2) - 16, step = (right - x0) / 10;
-    const ln = (p1, q1, p2, q2) => { x.beginPath(); x.moveTo(p1 + .5, q1 + .5); x.lineTo(p2 + .5, q2 + .5); x.stroke(); };
+    const x0 = 80, top = 42, y0 = 238, right = 512, n = info.n, unit = n >= 2 ? Math.trunc((y0 - top - 32) / (n - 1)) : Math.trunc((y0 - top) / 2) - 16, step = 43; // (the ticks at 123 + 43 k, k 0-8, and the icons 16 left of them: v20dos-orig-compare2.png, measured 15 Dec 2026; was (right - x0) / 10, 43.2)
+    const ln = (p1, q1, p2, q2) => x.fillRect(Math.min(p1, p2), Math.min(q1, q2), Math.abs(p2 - p1) + 1, Math.abs(q2 - q1) + 1); // (whole pixels, filled: a stroked tick came out grey off the unit scale)
     ln(x0, top, x0, y0); ln(x0, y0, right, y0);
-    const side = (y, t) => { ln(x0 - 1, y, x0 + 1, y); x.textAlign = 'right'; x.fillText(t, x0 - 6, y + 4); };
+    const side = (y, t) => { ln(x0 - 1, y, x0 + 1, y); x.textAlign = 'right'; x.fillText(t, x0 - 3, y + 4); /* (the words' ink ends 5 left of the axis: v20dos-orig-compare2.png) */ };
     side(top + 16, word(9)); side(Math.trunc((top + y0) / 2), word(10)); side(y0 - 16, word(11));
-    x.textAlign = 'center';
-    for (let k = 1; k < 10; k++) { const xx = Math.round(x0 + step * k); ln(xx, y0 - 1, xx, y0 + 1); x.fillText(word(k - 1), xx, y0 + 12); }
+    x.textAlign = 'left';
+    for (let k = 1; k < 10; k++) { const xx = Math.round(x0 + step * k); ln(xx, y0 - 1, xx, y0 + 1); x.fillText(word(k - 1), xx - Math.ceil(x.measureText(word(k - 1)).width / 2), y0 + 12); }
     const im = a.IMG['white0_' + (me.female ? 1 : 0)] || a.IMG['dos:i' + (me.female ? 1500 : 1000)];
     for (let k = 0; k < 9; k++) { const ix = Math.round(x0 + step * (k + 1)) - 16, iy = top + Math.trunc(unit * info.scores[k] / 10); if (im && im.width) x.drawImage(im, ix, iy, 32, 32); }
     kids.push(cv);

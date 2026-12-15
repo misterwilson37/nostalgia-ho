@@ -56,6 +56,10 @@ compared yet" below are the November starting point, kept as history), and Jake'
      lower; Show Skills (112 x 28) and OK at cells 14, 18 and 42, 18 (they were 111 x 27 and 70 x 27, a pixel off). A button that
      can't be pressed is drawn as any other, black words and hot line included, then every other pixel inside its bevel turned
      white (a checkerboard whose white starts at the face's top-left; the remake had greyed it). Only the pointer now differs.
+     The chart (`v20dos-orig-compare2.png`, 2010, two players; compared with the capture's rankings put in by hand): the nine
+     columns 43 apart (ticks at 123 + 43 k; they were 43.2), the ticks black (stroked at the screen's half steps they had come out
+     grey), Best, Average and Worst 2 pixels nearer the axis, and each word under a tick ceil(width / 2) left of it (four had been
+     a pixel off). Only the pointer now differs.
    - **Button labels, every window:** the program puts a label floor((button − label) / 2) + 1 in from the button's edge
      (Compare, Stars, Fleets, About, Auto Play, Battle Speed, Ship Types: every label measured now matches); the remake had
      rounded the half up, a pixel left wherever the difference is even (the About "OK" noted above). The Startup window's three
