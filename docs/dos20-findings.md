@@ -39,7 +39,15 @@ compared yet" below are the November starting point, kept as history), and Jake'
      and left and under the track, 8-wide arrow boxes, a 7-wide thumb, stepped arrows); "I'll" with the program's ASCII apostrophe
      and the radio dot from the face's own character 7 (`tools/extract/dosfont.py` maps U+2022 to it): both had been drawn by a
      fallback font whose widths put the rest of the line off the pixel grid. 112 pixels differ: the mouse pointer and "OK".
-   - **Left:** the menus, Build, Compare, Ship Types, Stars, the licence window, and the remaining dialogs. Whether the screen should
+   - **Ship Types** (`v20dos-orig-shiptypes.png`; ShipTypesBox read in DOSHO.EXE's templates with the private repo's
+     `audit/dos-2.0.1/tools/tparse.py`): the Ships menu had lost List Ship Types… (it borrowed the classic Scrap ship types…,
+     shown since 12 Dec 2026, 918985f3, only where the rules have that window; now its own item). Every word a pixel lower, as the
+     templates' words; the levels' numbers in their own items at cells 37 and 55 (x 304 and 448: Range, Speed, Shields and Mini were
+     at 288 and 440); "[ ]  Scrap This Type" (the check box's words begin with a space); Rename and OK 72 x 28; the big picture at
+     item 700's corner (232, 28); the list in one black line with the scroll bar on its right edge, its four 128 x 56 cells from
+     y 28, each with the small parts' picture (12600 on, 120 x 40) at the cell's left and its caption centred on a whole pixel.
+     All of it now matches the capture except the ship names (random) and "OK".
+   - **Left:** the menus, Build, Compare, Stars, Rename, the licence window, and the remaining dialogs. Whether the screen should
      scale in whole steps is Jake's choice (at an 800 x 600 window the frame's unit is 0.9875, so every bitmap face is resampled).
 Not shown by choice: Revert To Saved (the remake saves as it goes); several humans joining with passwords (the remake's hot seat).
 

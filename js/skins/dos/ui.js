@@ -441,7 +441,8 @@ function menuLayoutDos() {
       it('Give Overspending Warnings', () => { const g = G(); g.opts.overspendWarnings = g.opts.overspendWarnings === false; A().save(); }, { ghost: noGame, checked: () => !!G() && G().opts.overspendWarnings !== false }),
       it('Sound', () => { A().Sound.on = !A().Sound.on; A().savePrefs(); }, { checked: () => A().Sound.on })],
     Ships: [
-      ['List Ship Types…', 'Ships/Scrap ship types…'],
+      // (its own item: it borrowed the classic Scrap ship types…, which is shown since 12 Dec 2026 (918985f3) only where the rules have that window, and so had gone)
+      it('List Ship Types…', () => A().openScrapTypes(), { ghost: noGame }),
       it('Create New Ship Type…', () => (frameOn() ? newTypeDos() : A().openBuild(star().id)), { ghost: () => noGame() || (!frameOn() && !mine()), key: 'Ctrl+K' }), '-',
       ['List All Fleets…', 'Ships/List all fleets…'], // (its key [Ctrl+L] is put on the classic item in T.menus)
       // (the line changes with the selection, FUN_b000_2998: "~Organize Ships..." (358), dimmed "No ships to organize..." (359) when there is nothing to organize)
@@ -1669,6 +1670,11 @@ function dField(l, t, w, h, val, max, onInput, label) {
 const className = (d) => (wl() === 'de' ? DE_CLASS[d.type] : window.HO.TYPES[d.type].name) || d.type;
 const caption = (d) => `${d.name} (${d.W}/${d.S}) ${className(d)}`;
 const nf = (n) => (window.HO.rules(window.HOAPI.G).fmtNum || window.HO.niceNum)(Math.round(n));
+// The small ship picture of the program's lists (the parts 12600 on, 40 x 40 each, 120 x 40: FUN_10f0_0066's small cells, js/skins/dos/win31/dialogs.js shipPic), at its own size
+function smallPic(d) {
+  const W = window.HOWIN31, c = W && W.shipPic ? W.shipPic(d, true) : null; if (!c) return shipPicEl(d, 40);
+  c.setAttribute('aria-hidden', 'true'); c.style.cssText = `display: block; margin: 0 auto; width: ${du(120)}; height: ${du(40)}; image-rendering: pixelated;`; return c;
+}
 function shipPicEl(d, h) { const e = window.HOAPI.shipImgEl(d, h); e.style.width = 'auto'; e.style.imageRendering = 'pixelated'; return e; }
 function renameDos(d, back) {
   const a = window.HOAPI; let v = d.name;
@@ -1681,25 +1687,31 @@ function shipTypesDos(selId) {
   const a = window.HOAPI, H = window.HO, g = a.G, p = a.me(), rs = H.rules(g);
   const ds = p.designs.filter(d => !d.scrapped).reverse(); if (!ds.length) return false;
   let cur = ds.find(d => d.id === selId) || ds[0];
-  const box = dListBox(138, 224, 15, 28), kids = [dText(tx('Ship Types:'), 24, 14), box], pane = [];
+  const box = dListBox(138, 225, 15, 28), kids = [dText(tx('Ship Types:'), 24, 15), box], pane = [];
+  box.style.borderWidth = du(1); box.style.boxShadow = 'none'; // (one black line round the four rows and the scroll bar, which shares its right edge: v20dos-orig-shiptypes.png)
   const shipCount = (did) => g.fleets.filter(f => f.owner === a.ME).reduce((n, f) => n + (f.ships[did] || 0), 0);
   const draw = () => {
     box.textContent = ''; box.style.padding = '0';
-    ds.forEach(d => { const it = a.el('div', { class: 'dd-type' + (d === cur ? ' sel' : ''), role: 'option', 'aria-selected': String(d === cur), onclick: () => { cur = d; draw(); } }, shipPicEl(d, 40), a.el('span', { class: 'cap', translate: 'no' }, caption(d))); box.append(it); });
+    // (the four cells 610-613 are 128 x 56 from cell 1, 1, the first over the frame's top line; the picture at the cell's left edge, the caption centred in the cell)
+    ds.forEach((d, i) => { const it = a.el('div', { class: 'dd-type' + (d === cur ? ' sel' : ''), role: 'option', 'aria-selected': String(d === cur), onclick: () => { cur = d; draw(); } }, smallPic(d), a.el('span', { class: 'cap', translate: 'no' }, caption(d)));
+      it.style.width = du(128); it.style.paddingTop = '0'; if (!i) it.style.marginTop = du(-1); it.firstChild.style.margin = '0'; it.lastChild.style.marginTop = du(1); box.append(it); });
+    requestAnimationFrame(() => box.querySelectorAll('.dd-type .cap').forEach(c => { c.style.textAlign = 'left'; const k = c.getBoundingClientRect().width / 128, r = document.createRange(); r.selectNodeContents(c); const tw = r.getBoundingClientRect().width / (k || 1); c.style.paddingLeft = du(Math.max(0, Math.floor((128 - tw) / 2))); }));
     pane.splice(0).forEach(n => n.remove());
     const c = H.designCost(g, cur), T = (t, l, y, w) => { const e = dText(String(t), l, y, w ? { w } : undefined); pane.push(e); dlg.append(e); return e; };
-    const pic = shipPicEl(cur, 76); dAt(pic, 235, 33); pane.push(pic); dlg.append(pic);
-    T(tx('Name:'), 232, 112); T(cur.name, 376, 112, 93); T(tx('Class:'), 232, 126); T(className(cur), 376, 126, 93);
-    T(tx('Development Cost:'), 232, 140); T('$' + nf(c.protoTotal != null ? c.protoTotal : c.money + (c.proto || 0)), 376, 140); T(tx('Production Cost:'), 232, 154); T('$' + nf(c.money), 376, 154); T(tx('Metal Cost:'), 232, 168); T(nf(c.metal), 376, 168);
-    T(tx('Range') + ':', 232, 196); T(String(cur.R), 288, 196); T(tx('Speed') + ':', 232, 210); T(String(cur.V), 288, 210); T(tx('Weapons') + ':', 232, 224); T(String(cur.W), 304, 224); T(tx('Shields') + ':', 376, 196); T(String(cur.S), 440, 196); T(tx('Mini') + ':', 376, 210); T(String(cur.M), 440, 210);
-    T('# Built:', 24, 265); T(nf(cur.built || 0), 120, 265); T('# Existing:', 24, 279); T(nf(shipCount(cur.id)), 120, 279);
-    const on = !!cur.scrap301, ck = dText((on ? '[x] ' : '[ ] ') + 'Scrap This Type', 24, 308, { hot: 4 }); ck.style.cursor = 'pointer'; ck.setAttribute('role', 'checkbox'); ck.setAttribute('aria-checked', String(on)); ck.tabIndex = 0;
-    ck.textContent = ''; ck.append((on ? '[x] ' : '[ ] ') + 'S'.slice(0, 0), a.el('span', { class: 'hot' }, 'S'), 'crap This Type');
+    const pic = shipPicEl(cur, 76); dAt(pic, 232, 28); pane.push(pic); dlg.append(pic); // (at item 700's corner, cell 28, 1: v20dos-orig-shiptypes.png)
+    // (ShipTypesBox, read in DOSHO.EXE's templates 15 Dec 2026: every word at its cell's 8 + 8x, 15 + 14y, as the templates' words are drawn (v20dos-orig-shiptypes.png);
+    // the levels' numbers in their own 3-cell items at cells 37 and 55, the counts at 14, "Scrap This Type" a check box whose words begin with a space)
+    T(tx('Name:'), 232, 113); T(cur.name, 376, 113, 93); T(tx('Class:'), 232, 127); T(className(cur), 376, 127, 93);
+    T(tx('Development Cost:'), 232, 141); T('$' + nf(c.protoTotal != null ? c.protoTotal : c.money + (c.proto || 0)), 376, 141); T(tx('Production Cost:'), 232, 155); T('$' + nf(c.money), 376, 155); T(tx('Metal Cost:'), 232, 169); T(nf(c.metal), 376, 169);
+    T(tx('Range') + ':', 232, 197); T(String(cur.R), 304, 197); T(tx('Speed') + ':', 232, 211); T(String(cur.V), 304, 211); T(tx('Weapons') + ':', 232, 225); T(String(cur.W), 304, 225); T(tx('Shields') + ':', 376, 197); T(String(cur.S), 448, 197); T(tx('Mini') + ':', 376, 211); T(String(cur.M), 448, 211);
+    T('# Built:', 24, 267); T(nf(cur.built || 0), 120, 267); T('# Existing:', 24, 281); T(nf(shipCount(cur.id)), 120, 281);
+    const on = !!cur.scrap301, ck = dText((on ? '[x]  ' : '[ ]  ') + 'Scrap This Type', 24, 309, { hot: 5 }); ck.style.cursor = 'pointer'; ck.setAttribute('role', 'checkbox'); ck.setAttribute('aria-checked', String(on)); ck.tabIndex = 0;
+    ck.textContent = ''; ck.append(on ? '[x]  ' : '[ ]  ', a.el('span', { class: 'hot' }, 'S'), 'crap This Type');
     const flip = () => { if (rs.flagScrapDesign) { rs.flagScrapDesign(g, p, cur, 'command'); a.save(); draw(); } else { const n = shipCount(cur.id); a.confirmBox(`Scrap this ship type and all ${n} existing ship${n === 1 ? '' : 's'} of it?`, () => { H.scrapDesign(g, a.ME, cur.id); a.closeModal(); a.renderPanel(); a.draw(); }); } };
     ck.addEventListener('click', flip); ck.addEventListener('keydown', (e) => { if (e.key === ' ' || e.key === 'Enter') { e.preventDefault(); flip(); } }); pane.push(ck); dlg.append(ck);
   };
-  kids.push(dButton('Rename', 264, 280, 72, 27, () => { a.closeModal(); renameDos(cur, () => { a.closeModal(); shipTypesDos(cur.id); }); }, { hot: 0 }), dButton('OK', 368, 280, 72, 27, () => a.closeModal(), { hot: 0 }));
-  const dlg = dDialog(496, 350, null, kids, 'List Ship Types'); box.parentNode === dlg && dlg.append(vScroll(box, 143, 28, 224));
+  kids.push(dButton('Rename', 264, 280, 72, 28, () => { a.closeModal(); renameDos(cur, () => { a.closeModal(); shipTypesDos(cur.id); }); }, { hot: 0 }), dButton('OK', 368, 280, 72, 28, () => a.closeModal(), { hot: 0 }));
+  const dlg = dDialog(496, 350, null, kids, 'List Ship Types'); box.parentNode === dlg && dlg.append(vScroll(box, 144, 28, 225));
   draw(); return true;
 }
 function newTypeDos() {
