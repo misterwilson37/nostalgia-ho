@@ -232,7 +232,11 @@ html.dosframe .dosroster .rdone { margin-left: 0; padding: 0; position: absolute
 .dd .dd-btn { background: #aaa !important; border: calc(1 * var(--du)) solid #000 !important; border-radius: 0 !important; box-shadow: inset calc(1 * var(--du)) calc(1 * var(--du)) 0 #fff, inset calc(-2 * var(--du)) calc(-2 * var(--du)) 0 #555 !important; font-weight: normal !important; color: #000 !important; text-shadow: none !important; } /* (no fake bold: the buttons are the program's plain Chicago 12, below; v20dos-orig-newgame's "Cancel" pixel for pixel) */
 .dd .dd-btn:active { box-shadow: inset calc(1 * var(--du)) calc(1 * var(--du)) 0 #555 !important; }
 .dd .dd-btn.def { border-width: calc(2 * var(--du)) !important; }
-.dd .dd-btn.off, .dd .dd-btn:disabled { color: #777 !important; text-shadow: calc(1 * var(--du)) calc(1 * var(--du)) 0 #fff !important; }
+.dd .dd-btn.off, .dd .dd-btn:disabled { color: #000 !important; text-shadow: none !important; opacity: 1 !important; }
+/* (a button that can't be pressed: drawn as any other, its words and hot letter's line black, then every other pixel inside the bevel turned white,
+   a checkerboard whose white starts at the face's top-left corner: Show Skills before 2010, v20dos-orig-compare.png, 15 Dec 2026) */
+.dd .dd-btn.off::after, .dd .dd-btn:disabled::after { content: ''; position: absolute; left: calc(2 * var(--du)); top: calc(2 * var(--du)); right: calc(2 * var(--du)); bottom: calc(2 * var(--du)); /* (3 in from the outside: the border is 1) */
+  background: repeating-conic-gradient(transparent 0 25%, #fff 0 50%) 0 0 / calc(2 * var(--du)) calc(2 * var(--du)); pointer-events: none; }
 /* (the program draws its dialogs' titles and buttons in Chicago 12, proportional, and only the text inside them in the 8x14: checked against audit/dos-2.0.1 captures v20dos-orig-n2, -startup, 20 Nov 2026) */
 .dd .dd-btn { font: calc(15 * var(--du))/calc(14 * var(--du)) "DOS Chicago 12", sans-serif !important; font-synthesis: none; -webkit-font-smoothing: none; }
 .dd-title:not(.teal) { font-family: "DOS Chicago 12", sans-serif; font-size: calc(15 * var(--du)); font-synthesis: none; }

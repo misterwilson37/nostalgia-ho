@@ -29,8 +29,8 @@ compared yet" below are the November starting point, kept as history), and Jake'
      lines a pixel lower; OK 72 x 28. Only the licence name and organisation differ (Jake's typed "jake" / "acme"; the remake
      shows the New Game name only when one was typed) and the capture's mouse pointer.
    - **The buttons** (About's and Auto Play's OK): the white and the grey edges are 2 pixels each and meet on a mitre, the black
-     edge's corner pixels cut whole (the diagonal clip had shaded them half). The "OK" label's ink is still 1 pixel left of the
-     original's (its underline is right): the Chicago face's side-bearing, not settled.
+     edge's corner pixels cut whole (the diagonal clip had shaded them half). The "OK" label's ink was 1 pixel left of the
+     original's: settled 15 Dec 2026, the centring rule (below, "Button labels").
    - **Startup** (`v20dos-orig-startup.png`): the title bar 19 rows too, the words centred as About's; item 100's lines a pixel
      lower; the New World Computing logo in picture 1002's colours (the screen's one palette: `d9999-1002`, made by the extractor)
      and cut at the foot of its item. Pictures, logo and words now match the capture; the licence name as About's.
@@ -52,7 +52,17 @@ compared yet" below are the November starting point, kept as history), and Jake'
      the list's double line from (18, 47), 493 x 213, its bar a white pixel in from the inner line on the left and two on the
      right, the words a pixel under the bar's top + 1, Go To Star (104 x 28) and OK at cells 14, 19 and 41, 19. All of it now
      matches the capture except the star's name (random) and "OK".
-   - **Left:** the menus, Build, Compare, Rename, the licence window, and the remaining dialogs. Whether the screen should
+   - **Compare Players** (`v20dos-orig-compare.png`, before 2010; CompPlayersBox, 67 x 22 cells): the words at cell 2, 0, a pixel
+     lower; Show Skills (112 x 28) and OK at cells 14, 18 and 42, 18 (they were 111 x 27 and 70 x 27, a pixel off). A button that
+     can't be pressed is drawn as any other, black words and hot line included, then every other pixel inside its bevel turned
+     white (a checkerboard whose white starts at the face's top-left; the remake had greyed it). Only the pointer now differs.
+   - **Button labels, every window:** the program puts a label floor((button − label) / 2) + 1 in from the button's edge
+     (Compare, Stars, Fleets, About, Auto Play, Battle Speed, Ship Types: every label measured now matches); the remake had
+     rounded the half up, a pixel left wherever the difference is even (the About "OK" noted above). The Startup window's three
+     labels sit a pixel further left, floor((button − label) / 2): why, the captures don't say and its drawing code has not been
+     read, so the remake gives those three their measured place. List of All Fleets' buttons to their template (112 x 28 and
+     72 x 28 at cells 13, 19 and 40, 19; they were 111 x 27 and 72 x 27).
+   - **Left:** the menus, Build, Rename, the licence window, and the remaining dialogs. Whether the screen should
      scale in whole steps is Jake's choice (at an 800 x 600 window the frame's unit is 0.9875, so every bitmap face is resampled).
 Not shown by choice: Revert To Saved (the remake saves as it goes); several humans joining with passwords (the remake's hot seat).
 

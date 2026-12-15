@@ -1424,8 +1424,14 @@ function dButton(txt, l, t, w, h, fn, o) {
   const hot = o && o.hot != null ? o.hot : -1, sp = a.el('span', { translate: 'no' });
   if (hot >= 0) { sp.append(txt.slice(0, hot), a.el('span', { class: 'hotu' }, txt[hot]), txt.slice(hot + 1)); } else sp.textContent = txt;
   b.append(sp);
-  // (a label centred on a half pixel blurred the bitmap face: put it on the next whole pixel, where the program's centring lands, e.g. "Cancel" 19 in from a 78-wide button's edge)
-  requestAnimationFrame(() => { if (!b.isConnected) return; const x = sp.getBoundingClientRect().left, d = Math.ceil(x - 0.01) - x; if (d > 0.01) { sp.style.position = 'relative'; sp.style.left = d + 'px'; } });
+  // (the program puts the label floor((button - label) / 2) + 1 in from the button's edge, on a whole pixel: "Go To Star" 20 in from 104 (65 wide), "Show Skills" 20 in
+  // from 112 (74), "Go To Fleet" and every "OK" 29 in from 72 (16): v20dos-orig-compare.png, -stars, -fleets, -about, -autoplay, -battlespeed, -shiptypes, measured
+  // 15 Dec 2026; until then the half was rounded up, a pixel left of the program's wherever the two widths' difference is even. The Startup window's three are a pixel
+  // further left, floor((button - label) / 2) (o.lead 0: "Open Game" 15 in from 96 (66), "New Game" 12 from 88 (63), v20dos-orig-startup.png); why they differ
+  // the captures don't say, and the code that draws them has not been read)
+  requestAnimationFrame(() => { if (!b.isConnected) return; const r = b.getBoundingClientRect(), s = sp.getBoundingClientRect(), u = r.width / w; if (!(u > 0)) return;
+    const n = Math.round((r.width - s.width) / u), x = Math.round(r.left + (Math.floor(n / 2) + (o && o.lead != null ? o.lead : 1)) * u), d = x - (s.left - (parseFloat(sp.style.left) || 0));
+    sp.style.position = 'relative'; sp.style.left = d + 'px'; });
   return dAt(b, l, t, w, h);
 }
 // a scroll-bar slider (the control the program calls a scroll bar: an arrow at each end, a small thumb): min..max, value; the arrows step by one, a click on the track by a tenth
@@ -1557,7 +1563,7 @@ function fleetsDos() {
     a.UI.selFleet = cur.id; a.UI.sel = cur.star; a.closeModal(); a.centerOn(cur.star); a.renderPanel(); a.draw();
   }
   show();
-  dDialog(544, 322, null, [dText(tx('List of All Fleets:'), 16, 26), box, dButton('Go To Fleet', 112, 280, 111, 27, go, { hot: 0 }), dButton('OK', 328, 280, 72, 27, () => a.closeModal(), { hot: 0 })], 'List of All Fleets');
+  dDialog(544, 322, null, [dText(tx('List of All Fleets:'), 16, 26), box, tplButton('Go To Fleet', 13, 19, 13, go, { hot: 0 }), tplButton('OK', 40, 19, 8, () => a.closeModal(), { hot: 0 })], 'List of All Fleets');
   return true;
 }
 // Galaxy, List All Explored Stars: ListStarsBox (66 x 23 cells, 528 x 322; read in DOSHO.EXE's templates 15 Dec 2026): "~List of All Explored Stars:" at cell 2, 0,
@@ -1801,7 +1807,7 @@ function compareDos() {
   const a = window.HOAPI, H = window.HO, g = a.G, C = H.rules(g).compare; if (!C) return false;
   const info = H.compareInfo(g, a.ME), me = a.me();
   const title = info.kind === 'none' ? a.tl(C.texts.none) : info.kind === 'won' ? a.tl(C.texts.won, info.year) : info.kind === 'out' ? a.tl(C.texts.out, info.year) : a.tl(C.texts.ranks, info.n, info.year);
-  const kids = [dText(title, 23, 14)];
+  const kids = [dText(title, 24, 15)]; // (CompPlayersBox, 67 x 22 cells: the words at cell 2, 0, a pixel lower as every template's; Show Skills at 14, 18, 13 wide, OK at 42, 18: v20dos-orig-compare.png)
   if (info.kind === 'ranks') {
     // the chart of Compare Players (536 x 308; measured: the axes at x 80 and y 238, Best 16 under the top (42), Worst 16 above the axis, nine columns 43.2 apart)
     const cv = a.el('canvas', { class: 'dd-pic', 'aria-label': title, role: 'img' }); const dpr = window.devicePixelRatio || 1;
@@ -1819,8 +1825,8 @@ function compareDos() {
     for (let k = 0; k < 9; k++) { const ix = Math.round(x0 + step * (k + 1)) - 16, iy = top + Math.trunc(unit * info.scores[k] / 10); if (im && im.width) x.drawImage(im, ix, iy, 32, 32); }
     kids.push(cv);
   }
-  const sk = dButton('Show Skills', 120, 267, 111, 27, () => skillsDos(dlg), { hot: 0, def: info.kind === 'ranks' });
-  kids.push(sk, dButton('OK', 345, 267, 70, 27, () => a.closeModal(), { hot: 0, def: info.kind !== 'ranks' }));
+  const sk = tplButton(tx('Show Skills'), 14, 18, 13, () => skillsDos(dlg), { hot: 0, def: info.kind === 'ranks' });
+  kids.push(sk, tplButton('OK', 42, 18, 8, () => a.closeModal(), { hot: 0, def: info.kind !== 'ranks' }));
   const dlg = dDialog(536, 308, null, kids, 'Compare Players');
   if (info.kind === 'none') { sk.disabled = true; sk.classList.add('off'); }
   return true;
@@ -1981,9 +1987,9 @@ function startupDos() {
   const lic = tplText([W.lic], 0, 15)[0]; fitB(lic, 8 * W.at - 4);
   [pic('d1002', 8, 29, 'Spaceward Ho! 2.0', 10, '#000'), lic, dText(L.name, lx, ly + 1, { w: 304 - lx + 8 }), dText(L.org, lx, ly + 15, { w: 304 - lx + 8 }), dText(tx('Spaceward Ho! Version 2.0'), lx, ly + 29), // (item 100's lines a pixel below the label's: captured, the name's ink level with "Licensed to:", the version's 28 below)
     ...tplText(['(C) 1993 New World Computing, Inc.'], 2, 19),
-    fitB(tplButton(W.open, 2, 21, 11, () => a.openSavedGames(), { hot: 0, def: true }), 8 * 11 - 8),
-    fitB(tplButton(W.neu, 15, 21, 10, () => { const b = document.getElementById('tnew'); if (b) b.click(); }, { hot: 0 }), 8 * 10 - 8),
-    fitB(tplButton(W.cancel, 27, 21, 8, close, { hot: 0 }), 8 * 8 - 8),
+    fitB(tplButton(W.open, 2, 21, 11, () => a.openSavedGames(), { hot: 0, def: true, lead: 0 }), 8 * 11 - 8),
+    fitB(tplButton(W.neu, 15, 21, 10, () => { const b = document.getElementById('tnew'); if (b) b.click(); }, { hot: 0, lead: 0 }), 8 * 10 - 8),
+    fitB(tplButton(W.cancel, 27, 21, 8, close, { hot: 0, lead: 0 }), 8 * 8 - 8),
     // (the logo in picture 1002's colours, the screen's one palette, and cut at the foot of item 500's cells, row 392, its last three rows: as captured, tools/extract/dos.py d9999-1002)
     pic(a.IMG[P + 'd9999-1002'] ? 'd9999-1002' : 'd9999', 8 + (304 - 268) / 2, 350 + Math.round((42 - 48) / 2), 'New World Computing, Inc.', 0, null, 45)].forEach(e => e && d.append(e));
   // (the window's own keys while it has the keyboard: Return the default button, the red letters their buttons, Escape its Cancel)
