@@ -255,21 +255,23 @@ def main():
     # program's picture) has the striped key line behind the command-T that Mac 3.0.1's English button has not. So the row follows 1.2F's:
     # German and Turkish are drawn into 1.2F's own French picture (its words cleared, the key line and frame as they are), one line of words
     # over the striped key line; Spanish is two lines of words with no key line (its words don't fit one line) and is Mac 3.0.1's drawing.
-    # The row's English is Mac 3.0.1's button (1.2 had no English). The manifest's order is left as it is.
+    # The English too (Jake: 3.0 and 1.2 are different games, and the design we can see is 1.2F's, so 1.2's English follows it; the lined
+    # picture is endturn-en, and Mac 3.0.1's English, endturn, is no longer used by 1.2). The manifest's order is left as it is.
     import shutil
     mp = os.path.join(SK, 'mac12', 'manifest.json'); m12 = json.load(open(mp))
     fr12 = load(os.path.join(SK, 'mac12', 'sprites', 'p5500.png'))
-    for lang in ('de', 'tr'):
+    W12 = dict(WORDS, en=('End Turn', None))
+    for lang in ('en', 'de', 'tr'):
         im = fr12.copy(); px = im.load()
         for y in range(5, 15):
             for x in range(5, 47):
                 px[x, y] = (255, 255, 255, 255)
-        cols = columns(font, WORDS[lang][0])
+        cols = columns(font, W12[lang][0])
         assert len(cols) <= 42, (lang, len(cols))
         draw(im, cols, 5, 46, 6, (0, 0, 0, 255))
         im.save(os.path.join(SK, 'mac12', 'sprites', 'endturn-' + lang + '.png'), optimize=True)
     shutil.copyfile(os.path.join(SK, 'mac3', 'sprites', 'p5500-es.png'), os.path.join(SK, 'mac12', 'sprites', 'endturn-es.png'))
-    for lang in ('de', 'es', 'tr'):
+    for lang in ('en', 'de', 'es', 'tr'):
         if 'endturn-' + lang not in m12['sprites']:
             m12['sprites'].insert(m12['sprites'].index('endturn') + 1, 'endturn-' + lang)
     json.dump(m12, open(mp, 'w'), indent=1, ensure_ascii=False)

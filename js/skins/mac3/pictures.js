@@ -81,7 +81,7 @@ window.HOTHEME_OVER = {
   // skins (1.2, 2.0.1) take later versions' for reports they never had
   cascadeReports: v12 || v2,
   // "End Turn ⌘T"; 1.2's own says "Fin Tour" (p5500), which a French game shows; the English one (endturn, 3.0.1's) any other language
-  endTurnPic: P + (v12 ? 'endturn' : 'p5500'),
+  endTurnPic: P + (v12 ? 'endturn-en' : 'p5500'), // (1.2: 1.2F's lined button with the English words, drawn: tools/skins/endturn_langs.py)
   // 1.2F's End Turn button (PICT 5500, 5501) is a direct-colour picture (DirectBitsRect) that only 32-bit QuickDraw draws: on a
   // Mac Plus it is invisible, and a click on its place still ends the turn (DrawGalaxyMap @c31d6, ClickInGalaxyMap @c5f5e; Jake's
   // System 6 game, docs/12-findings.md). In the System 6 look the remake does the same; the patch (fix endTurnSeen) shows it.
@@ -94,7 +94,7 @@ window.HOTHEME_OVER = {
   endTurnPics: v12 ? { fr: P + 'p5500', de: P + 'endturn-de', tr: P + 'endturn-tr', es: P + 'endturn-es' } : {
     de: P + 'p5500-de', tr: P + 'p5500-tr', es: P + 'p5500-es',
     get fr() {
-      if (!colour) return P + 'p5500-fr-clean'; // (15 Dec 2026, Jake: the program's own "Fin Tour", p5500-fr, has a striped key line the other languages' buttons haven't; this is the drawn one, as Mac 2.0.1's)
+      if (!colour) return P + 'p5500-fr'; // the French 3.0.1's own, with the striped key line (a clean drawn one, p5500-fr-clean, was tried 15 Dec 2026 and put back: it is the program's own picture)
       const a = window.HOTHEME && window.HOTHEME.api;
       return window.HO.fixed(a && a.G, 'endTurnFr') ? P + 'p5500-fr-patch' : undefined;
     },

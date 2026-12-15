@@ -17,10 +17,10 @@ def mac(d, f='p5500', fr=('p5500-fr', 'original')):
 ROWS = [
  ('DOS 2.0 (and the Windows look)', 'dos', {'en': ('d5000', 'original'), 'de': ('d5000-de', 'original'), 'fr': ('d5000-fr', 'drawn'), 'tr': ('d5000-tr', 'drawn'), 'es': ('d5000-es', 'drawn')}),
  ('Amiga 2.0 / 2.1', 'amiga', {'en': ('endturn', 'original'), 'de': ('d5000', 'original'), 'fr': ('endturn-fr', 'drawn'), 'tr': ('endturn-tr', 'drawn'), 'es': ('endturn-es', 'drawn')}),
- ('Mac 1.2 and the 1.0.1 patch (new)', 'mac12', {'en': ('endturn', 'original'), 'de': ('endturn-de', 'drawn'), 'fr': ('p5500', 'original'), 'tr': ('endturn-tr', 'drawn'), 'es': ('endturn-es', 'drawn')}),
+ ('Mac 1.2 and the 1.0.1 patch (new)', 'mac12', {'en': ('endturn-en', 'drawn'), 'de': ('endturn-de', 'drawn'), 'fr': ('p5500', 'original'), 'tr': ('endturn-tr', 'drawn'), 'es': ('endturn-es', 'drawn')}),
  ('Mac 2.0.1, black and white',) + mac('mac2', fr=('p5500-fr', 'drawn')),
  ('Mac 2.0.1, colour',) + mac('mac2c', fr=('p5500-fr', 'drawn')),
- ('Mac 3.0.1, black and white',) + mac('mac3', fr=('p5500-fr-clean', 'drawn')),
+ ('Mac 3.0.1, black and white',) + mac('mac3'),
  ('Mac 3.0.1, colour (French: the patch)',) + mac('mac3c', fr=('p5500-fr-patch', 'drawn')),
 ]
 def main():
