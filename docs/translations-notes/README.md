@@ -455,3 +455,7 @@ Accepted 10 of its 11: "Yee-haw!" kept English (CL3, CL53); "espacios" for "casi
 Accepted 16 of its 17: "Probieren Sie es aus" (CL2); "Lust auf tiefe Vorstöße?", "Einheiten", "Yee-haw" kept English (CL3, CL53); "wieder bewilligt" (CL26); "rentable Kolonie" (CL44); "für Ihre Kolonien bleibt kein Geld mehr übrig" (CL45); "reicht nicht … zusammen" (CL46); "unter den Sternen" (CL64); "ist … ausgeschieden" (CL69, a real grammar slip); "sich rot zu verfärben" (CL82); "im Jahr %d" (CL86); "die zehnfache Menge" (CL105); "Glauben Sie, Sie haben Glück?" (CH13); "Mäßigen Sie Ihren Ton!" (CH30); "Uns legt man nur einmal rein" (CH34). CL43 became "geben Sie der Sache Zeit" (its "ihr" did point at the national debt).
 **Declined:** GE12 `aufgeben` → `räumen`. The English asks "abandon this rock", so "aufgeben" is the faithful word; `räumen` stays the command's name (Evacuate) in CL40 and CL104. Say so if you want it changed to match.
 
+## Gemini's review of the French AI-homage text (15 Dec 2026)
+
+Accepted all 8 items (CL3: "Qui veut tenter des raids en profondeur ?", "unités", "Yee-haw !", "Le métal dure plus longtemps"; CL45 "financées"; CL46 "ne suffit pas à couvrir … et …"; CL53 "Yee-haw !"; CL105 "dix fois plus"; CH34 "On ne nous la fait pas deux fois."). All four languages of the AI homages are now Gemini-read once; none by a native speaker.
+
