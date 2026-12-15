@@ -122,7 +122,7 @@ base, light and dark where the browser had them.
 
 The Android skin's build is from 2015, but its looks are 2012's (Android 4) and Fire OS.
 Add Material as an option; the default stays Android 4, because the app's own dialogs
-stayed Holo. The full brief is `docs/briefs/brief-android5-look.md`.
+stayed Holo. The full brief is `docs/archive/brief-android5-look.md`. **Done 15 Dec 2026** (`js/os/android5.css`).
 
 ## 7. The iOS/Android skin's remake-only controls
 

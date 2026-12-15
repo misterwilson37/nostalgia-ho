@@ -6,7 +6,7 @@
 (function (root) {
 'use strict';
 const FAM = { system6: 'mac', system7: 'mac', system75: 'mac', macos8: 'mac', macos9: 'mac', macosx: 'aqua', win95: 'win95', win31: 'win31', workbench: 'wb', palmos: 'palm',
-  ios6: 'phone', ios10: 'phone', android4: 'phone', fireos: 'phone', dos: 'dos' };
+  ios6: 'phone', ios10: 'phone', android4: 'phone', fireos: 'phone', android5: 'phone', dos: 'dos' };
 const famOf = (os) => FAM[os] || 'browser';
 const tl = (s) => (root.HOAPI && root.HOAPI.tl ? root.HOAPI.tl(s) : s);
 const h = (tag, cls, text, kids) => { const e = root.document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; for (const k of kids || []) if (k) e.append(k); return e; };

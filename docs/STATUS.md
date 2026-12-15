@@ -101,7 +101,7 @@ private repo, `originals/mac-2.0-manual/`) is now 2.0.1's Help the same way (7 D
   monitor's for the Palm), which the private repo's crops dropped while keeping its numbers, so a colour sampled from a crop is shifted from
   what the program drew (5.0.5's green text #0db817 reads #54b53a). Fixed: 5.0.5's budget and technology bars, the rest of the mac5 skin and
   the w95 skin's Savings and Tech bars; the iOS, Palm, dos, amiga and mac12 skins had none (`docs/status-505.md`, item 18).
-- **An Android 5-6 (Material) look:** not built (`docs/briefs/brief-android5-look.md`).
+- ~~**An Android 5-6 (Material) look**~~ **Done 15 Dec 2026:** `js/os/android5.css`, an option for the Android skin (Android 4 stays the default); the brief is in `docs/archive/brief-android5-look.md`.
 - **The boss key (F10) in every skin, with Full Hoedown: built 9 Dec 2026** (`js/bosskey.js`; the brief is history, `docs/archive/brief-boss-key.md`). With Hoedown on, F10, or
   "Boss key" in the Ho! menu (for a phone), shows a plain desktop of the OS look in use with one dull spreadsheet ("Q3 budget", in the game's language), until a key, a
   click or a tap: a Finder-style desktop (System 6, 7, 7.5, 8, 9), Aqua with a dock, Windows 95 with a taskbar, Windows 3.1's group window, Workbench, the Palm launcher, a

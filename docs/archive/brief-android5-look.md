@@ -1,6 +1,6 @@
 # Brief: an Android 5–6 (Material) look for the Android skin
 
-> **Brief still open (7 Dec 2026 audit):** not built: no Material look in js/os/ on 7 Dec 2026. Any branch it names is merged into `main`, the live site; work from `main`. What is left anywhere: `docs/STATUS.md`.
+> **Done (15 Dec 2026):** built as `js/os/android5.css` and wired into `js/skins.js` (third in the Android skin's list) and `js/bosskey.js`. Checked: the contrast scan (`tools/contrast-scan.js`) passes on the Android skin's title and on the classic skin's eight states under this look; screenshots at 844 x 390 looked at. History, not a to-do list.
 
 For another Claude (or Gemini). Work from the repo `misterwilson37/nostalgia-ho`, branch
 `claude/kind-davinci-ziq9bk` (the live site, spacewardho.com). Hand back a package like

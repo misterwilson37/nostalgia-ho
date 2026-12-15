@@ -141,6 +141,7 @@ const OSES = [
   { id: 'ios6', name: 'iOS 6', year: 2012 },
   { id: 'android4', name: 'Android 4 (Holo dark)', year: 2012 },
   { id: 'fireos', name: 'Fire OS 3 and 4 (Amazon)', year: 2013 },
+  { id: 'android5', name: 'Android 5–6 (Material)', year: 2014 },
   { id: 'ios10', name: 'iOS 10', year: 2017 },
   { id: 'netscape', name: 'Netscape Navigator 3 (Windows)', year: 1996 },
   { id: 'system75', name: 'System 7.5', year: 1994 },
@@ -176,7 +177,7 @@ const SKINS = [
   { id: 'palm', version: '5', platform: 'Palm OS, version 1.0.4', year: 2003, os: ['palmos'], icon: 'palm' },
   // 1.2.9 was built with the iOS 10.3 SDK (2017); iOS 6 is the 2012 launch's system
   { id: 'ios', version: '1.2.9', platform: 'iPhone and iPad', year: 2017, os: ['ios10', 'ios6'], icon: 'ios' },
-  { id: 'android', version: '1.2.8', platform: 'Android', year: 2015, os: ['fireos', 'android4'], icon: 'android' },
+  { id: 'android', version: '1.2.8', platform: 'Android', year: 2015, os: ['fireos', 'android4', 'android5'], icon: 'android' },
   { id: 'cozy', version: 'Cozy western', platform: 'by Claude', year: 2026, homage: true, os: ['macos8', 'macos9', 'macosx', 'firefox', 'safari', 'edge', 'safari1', 'firefox1'] },
   { id: 'gemini', version: 'Tactical console', platform: 'by Gemini', year: 2026, homage: true, os: ['macosx', 'macos9', 'win95', 'macos8', 'system7', 'win31', 'firefox', 'safari', 'edge', 'safari1', 'firefox1'] },
   // 5.0.5 as its own window draws it (js/skins/mac5, docs/status-505.md; Jake, 27 Nov 2026: the classic page's layout is not 5.0.5's)

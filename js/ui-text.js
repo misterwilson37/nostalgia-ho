@@ -1012,6 +1012,7 @@ root.HOUI.add([
 ['Mac OS 8 and 8.6 (Platinum)', 'Mac OS 8 et 8.6 (Platinum)', 'Mac OS 8 und 8.6 (Platinum)', 'Mac OS 8 ve 8.6 (Platinum)', 'Mac OS 8 y 8.6 (Platinum)'],
 ['Android 4 (Holo dark)', 'Android 4 (Holo sombre)', 'Android 4 (Holo dunkel)', 'Android 4 (Holo koyu)', 'Android 4 (Holo oscuro)'],
 ['Fire OS 3 and 4 (Amazon)', 'Fire OS 3 et 4 (Amazon)', 'Fire OS 3 und 4 (Amazon)', 'Fire OS 3 ve 4 (Amazon)', 'Fire OS 3 y 4 (Amazon)'],
+['Android 5–6 (Material)', 'Android 5–6 (Material)', 'Android 5–6 (Material)', 'Android 5–6 (Material)', 'Android 5–6 (Material)'],
 ['Mac OS X (Aqua)', 'Mac OS X (Aqua)', 'Mac OS X (Aqua)', 'Mac OS X (Aqua)', 'Mac OS X (Aqua)'],
 // the sound sets (js/skins.js SOUNDS)
 ['5.0.5 (Mac OS 9 and X, 2003)', '5.0.5 (Mac OS 9 et X, 2003)', '5.0.5 (Mac OS 9 und X, 2003)', '5.0.5 (Mac OS 9 ve X, 2003)', '5.0.5 (Mac OS 9 y X, 2003)'],

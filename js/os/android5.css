@@ -1,0 +1,163 @@
+/* Spaceward Ho! — OS look "Android 5–6 (Material)", 1.0.0 (15 Dec 2026).
+   The system a phone most likely ran when the 1.2.8 Android build came out (2015):
+   Android 5 (Lollipop, 2014) and 6 (Marshmallow, 2015), whose look is Material.
+   An OPTION: the Android skin's default stays Android 4 (js/os/android4.css). The
+   app targets Android 4.2 with Theme.Holo.Transparent.NoActionBar.Fullscreen, and a
+   Holo-themed app kept drawing Holo dialogs on Android 5 and 6, so this is what
+   the system around the game looked like then (the settings, the other apps),
+   not the game's own dialogs. BEST GUESS, like android4.css: no screenshot of the
+   game on an Android 5 or 6 phone was available.
+   Material as Theme.Material.Light drew it with no colours of its own: the light
+   surfaces (grey 50 and white cards with 2 dp corners and a soft shadow), Roboto,
+   the title in Roboto Medium 20, flat uppercase text buttons along the bottom right,
+   the switch (a round thumb on a thin track, no ON / OFF), the check box and radio
+   button that fill with the accent, the thin slider with a round thumb, text fields
+   underlined in a hairline that thickens in the accent on focus. The accent is the
+   platform's default, deep teal 500 (#009688), on --tint, for the controls; the
+   words drawn in the accent use teal 700 (#00796b), because #009688 on white is
+   3.7:1 and words need 4.5:1. All in CSS. */
+@import url("base.css");
+@import url("roboto.css");
+:root {
+  --plat: #fafafa; --plat2: #fff; --edge: #e0e0e0; --ink: #212121; --sub: #6e6e6e; --hi: #00796b;
+  --ui: Roboto, "Droid Sans", "Helvetica Neue", Arial, sans-serif;
+  --tint: #009688; --tint2: #00796b; --tint-text: #00796b; --tint-dim: rgba(0,150,136,.16); --btn: transparent; --btn-hi: rgba(0,0,0,.08); --hair: #e0e0e0; --on: #fff;
+  --shadow2: 0 1px 3px rgba(0,0,0,.2), 0 1px 1px rgba(0,0,0,.14);
+  --shadow8: 0 5px 5px -3px rgba(0,0,0,.2), 0 8px 10px 1px rgba(0,0,0,.14), 0 3px 14px 2px rgba(0,0,0,.12);
+  --shadow24: 0 11px 15px -7px rgba(0,0,0,.2), 0 24px 38px 3px rgba(0,0,0,.14), 0 9px 46px 8px rgba(0,0,0,.12);
+  color-scheme: light;
+}
+body { font-size: 13px; background: var(--plat); color: var(--ink); -webkit-font-smoothing: antialiased; }
+/* the bar at the top: the light app bar (primary grey 100) lifted by its shadow */
+#menubar { background: #f5f5f5; border-bottom: 0; height: 40px; padding: 0 8px; box-shadow: 0 2px 4px rgba(0,0,0,.24); }
+#menubar .logo { font: 500 18px var(--ui); color: var(--ink); }
+#menubar .logo:hover, #menubar .logo:focus-visible { color: var(--tint-text); background: none; }
+.mbtn { font: 500 14px var(--ui); color: var(--ink); border-radius: 2px; padding: 8px 10px; }
+.mbtn:hover, .mbtn:focus-visible, .mbtn[aria-expanded=true] { background: rgba(0,0,0,.08); color: var(--ink); }
+#title { color: var(--ink); font: 500 14px var(--ui); }
+/* the menus: a white pop-up (elevation 8), 48 dp rows, no dividers between items */
+.dropdown { top: 40px; min-width: 200px; background: #fff; border: 0; border-radius: 2px; padding: 8px 0; overflow: hidden; box-shadow: var(--shadow8); }
+.dropdown button { font: 16px var(--ui); color: var(--ink); text-align: left; padding: 0 16px; min-height: 48px; border: 0; border-radius: 0; background: none; }
+.dropdown button:hover, .dropdown button:focus-visible { background: rgba(0,0,0,.08); color: var(--ink); }
+.dropdown button:disabled { color: rgba(0,0,0,.38); }
+.dropdown hr { border: 0; height: 1px; margin: 8px 0; background: var(--hair); }
+.dropdown button.check::before { color: var(--tint-text); }
+.starmenu .mhead { font: 500 14px var(--ui); color: var(--sub); padding: 12px 16px 8px; border-bottom: 0; margin: 0; }
+/* the panel and its boxes: white cards on grey 50 */
+#panel { background: var(--plat); border-right: 1px solid var(--hair); }
+.box, .designer { background: #fff; border: 0; border-radius: 2px; box-shadow: var(--shadow2); }
+/* windows: a dialog (elevation 24), the title in Roboto Medium 20, no rule under it */
+.win { background: #fff; color: var(--ink); border: 0; border-radius: 2px; box-shadow: var(--shadow24); overflow: hidden; }
+.wtitle { height: 56px; padding: 0 12px 0 24px; background: none; border: 0; }
+.wtitle span { background: none; font: 500 20px var(--ui); color: var(--ink); }
+.close { width: 32px; height: 32px; border: 0; border-radius: 50%; padding: 0; flex: none; background: transparent url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='32' height='32'><path d='M11 11l10 10M21 11L11 21' stroke='%23757575' stroke-width='2' fill='none'/></svg>") center no-repeat; }
+.close:hover, .close:focus-visible { background-color: rgba(0,0,0,.08); }
+.wbody { padding: 4px 24px 16px; color: var(--ink); }
+.win .sub, .win .note, .newgame label span { color: var(--sub); }
+.ptable td { border-bottom-color: var(--hair); }
+/* alerts (AlertDialog): the title, the message in grey, the buttons flat and uppercase at the lower right */
+.win.alert { width: 280px; max-width: calc(100vw - 48px); }
+.win.alert .wtitle { height: auto; min-height: 24px; padding: 24px 24px 0; }
+.win.alert .wtitle span { white-space: normal; }
+.win.alert.notitle .wtitle { min-height: 0; padding: 0; height: 0; } /* (an alert with no title: the message 24 dp from the top) */
+.win.alert.notitle .wbody { padding-top: 24px; }
+.win.alert .wbody > p:first-child { margin-top: 0; }
+.win.alert .close { display: none; }
+.win.alert .wbody { padding: 20px 24px 0; font: 16px/1.5 var(--ui); color: var(--sub); }
+.win.alert .btns { margin: 24px 0 0; padding: 8px 8px 8px 24px; gap: 8px; flex-wrap: wrap; justify-content: flex-end; border-top: 0; }
+html .win.alert .btns > button { flex: none; min-width: 64px; min-height: 36px !important; margin: 0; border: 0 !important; border-radius: 2px !important;
+  background: none !important; box-shadow: none !important; color: var(--tint-text) !important; font: 500 14px var(--ui) !important; text-transform: uppercase; letter-spacing: .5px; padding: 0 8px !important; }
+html .win.alert .btns > button:hover { background: rgba(0,0,0,.08) !important; }
+html .win.alert .btns > button:focus-visible { background: rgba(0,0,0,.12) !important; outline: 0; } /* (keyboard focus: Material's grey wash, not a ring) */
+html .win.alert .btns > button:active { background: rgba(0,150,136,.2) !important; }
+/* buttons: the flat text button in the accent; pressed, a grey wash. Uppercase only along a window's own button row (.btns): the
+   game's own buttons (the title's New Game, the skin's picture buttons) keep their words as the skin wrote them */
+button:not(.mbtn):not(.close):not(.tbtn):not(.clock):not([role=menuitem]) {
+  background: var(--btn); color: var(--tint-text); border: 0; border-radius: 2px; padding: 0 8px; font: 500 14px var(--ui); box-shadow: none; min-height: 36px; min-width: 64px;
+}
+html .win .btns > button { text-transform: uppercase; letter-spacing: .5px; }
+/* a button that is not .quiet (the base marks it with a dark edge): Material's raised button, Theme.Material.Light's plain Button,
+   grey 300 (#d6d7d7) with a 2 dp shadow and dark words; the quiet ones stay flat in the accent */
+button:not(.mbtn):not(.close):not(.tbtn):not(.clock):not([role=menuitem]):not(.quiet) { border: 0; border-radius: 2px; font-weight: 500; background: #d6d7d7; color: var(--ink); box-shadow: 0 1px 3px rgba(0,0,0,.24), 0 1px 1px rgba(0,0,0,.14); }
+button:not(.mbtn):not(.close):not(.tbtn):not(.clock):not([role=menuitem]):not(.quiet):hover { background: #c8c9c9; }
+button:not(.mbtn):not(.close):not(.tbtn):not(.clock):not([role=menuitem]):not(.quiet):active { background: #babbbb; box-shadow: 0 4px 8px rgba(0,0,0,.24); }
+button:not(.mbtn):not(.close):not(.tbtn):not(.clock):not([role=menuitem]):hover { background: var(--btn-hi); }
+button:not(.mbtn):not(.close):not(.tbtn):not(.clock):not([role=menuitem]):active { background: rgba(0,0,0,.16); }
+button:disabled { opacity: 1; color: rgba(0,0,0,.38) !important; }
+button:focus-visible { outline: 2px solid var(--tint); outline-offset: 1px; }
+/* tabs: the words in grey, the chosen one in the accent over a 2 dp accent bar */
+.tbtn { background: transparent; color: var(--sub); border: 0; border-bottom: 2px solid transparent; border-radius: 0; font: 500 14px var(--ui); text-transform: uppercase; padding: 6px 12px; }
+.tbtn.on { color: var(--tint-text); border-bottom-color: var(--tint); }
+/* the budget bars' troughs */
+.track { height: 10px; background: #eee; border: 0; border-radius: 0; overflow: hidden; }
+/* text fields: a hairline under the words, 2 dp and the accent on focus */
+html input[type=text], html input[type=number], html input:not([type]) {
+  font: 16px var(--ui); color: var(--ink); padding: 6px 0 5px; border: 0; border-bottom: 1px solid rgba(0,0,0,.42); border-radius: 0; background: transparent; box-shadow: none;
+}
+html input[type=text]:focus, html input:not([type]):focus, html input[type=number]:focus { outline: 0; padding-bottom: 4px; border-bottom: 2px solid var(--tint); background: transparent; box-shadow: none; }
+html input[type=number] { -moz-appearance: textfield; appearance: textfield; }
+html input[type=number]::-webkit-inner-spin-button, html input[type=number]::-webkit-outer-spin-button { -webkit-appearance: none; margin: 0; }
+html input::placeholder { color: rgba(0,0,0,.38); }
+/* a choice (Spinner): the value, its small triangle at the right, the hairline under it */
+html select, html .newgame select {
+  -webkit-appearance: none; appearance: none; font: 16px var(--ui); color: var(--ink); cursor: pointer; padding: 6px 24px 5px 0; min-height: 36px;
+  border: 0; border-bottom: 1px solid rgba(0,0,0,.42); border-radius: 0; box-shadow: none; background-color: transparent;
+  background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='10' height='5'><path d='M0 0h10L5 5z' fill='%23757575'/></svg>");
+  background-repeat: no-repeat; background-position: right 6px center;
+}
+html .tskin select { color: var(--ink); } /* (the title's pickers) */
+html select option { background: #fff; color: var(--ink); }
+/* the switch: a 34 x 14 track, a 20 dp round thumb with its shadow; on, both in the accent */
+html input[type=checkbox].switch, html .switchrow input[type=checkbox] {
+  -webkit-appearance: none; appearance: none; width: 40px; height: 24px; margin: 0 8px 0 0; padding: 0; flex: none; vertical-align: middle; cursor: pointer;
+  border: 0; border-radius: 0; background: none; position: relative;
+}
+html input[type=checkbox].switch::before, html .switchrow input[type=checkbox]::before { content: ""; position: absolute; left: 3px; top: 5px; width: 34px; height: 14px; border-radius: 7px; background: rgba(0,0,0,.38); }
+html input[type=checkbox].switch::after, html .switchrow input[type=checkbox]::after { content: ""; position: absolute; left: 0; top: 2px; width: 20px; height: 20px; border-radius: 50%; background: #f1f1f1; box-shadow: 0 1px 3px rgba(0,0,0,.4); transition: left .15s; }
+html input[type=checkbox].switch:checked::before, html .switchrow input[type=checkbox]:checked::before { background: rgba(0,150,136,.5); }
+html input[type=checkbox].switch:checked::after, html .switchrow input[type=checkbox]:checked::after { left: 20px; background: var(--tint); }
+/* the check box: an 18 dp square with a 2 dp grey edge; ticked, filled with the accent and a white tick */
+html input[type=checkbox]:not(.switch):not(.switchrow input) {
+  -webkit-appearance: none; appearance: none; width: 18px; height: 18px; margin: 3px 9px 3px 3px; padding: 0; flex: none; vertical-align: middle; cursor: pointer;
+  border: 2px solid rgba(0,0,0,.54); border-radius: 2px; background: transparent;
+}
+html input[type=checkbox]:not(.switch):not(.switchrow input):checked { border-color: var(--tint); background: var(--tint) url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='14' height='14'><path d='M2 7.5l3 3L12 3.5' fill='none' stroke='%23fff' stroke-width='2'/></svg>") center no-repeat; }
+/* the radio button: a 20 dp ring; chosen, the ring and a 10 dp dot in the accent */
+html input[type=radio] {
+  -webkit-appearance: none; appearance: none; width: 20px; height: 20px; margin: 2px 8px 2px 2px; padding: 0; flex: none; vertical-align: middle; cursor: pointer;
+  border: 2px solid rgba(0,0,0,.54); border-radius: 50%; background: transparent;
+}
+html input[type=radio]:checked { border-color: var(--tint); background: radial-gradient(circle, var(--tint) 0 4.5px, transparent 5px); }
+html input[type=checkbox]:disabled, html input[type=radio]:disabled, html input[type=range]:disabled, html select:disabled { opacity: .38; cursor: default; }
+html input[type=checkbox]:focus-visible, html input[type=radio]:focus-visible, html select:focus-visible, html input[type=range]:focus-visible { outline: 2px solid var(--tint); outline-offset: 2px; }
+/* the slider (SeekBar): a 2 dp grey track, a round accent thumb */
+html input[type=range], html .newgame .slider input[type=range] {
+  -webkit-appearance: none; appearance: none; height: 2px; margin: 14px 0; padding: 0; min-width: 0; cursor: pointer; border: 0; border-radius: 0; background: rgba(0,0,0,.26);
+}
+html input[type=range]::-webkit-slider-thumb, html .tm input[type=range]::-webkit-slider-thumb {
+  -webkit-appearance: none; width: 14px; height: 14px; border-radius: 50%; cursor: pointer; border: 0; background: var(--tint); box-shadow: none;
+}
+html input[type=range]:active::-webkit-slider-thumb { box-shadow: 0 0 0 8px rgba(0,150,136,.2); }
+html input[type=range]::-moz-range-thumb, html .tm input[type=range]::-moz-range-thumb { width: 14px; height: 14px; border-radius: 50%; border: 0; background: var(--tint); box-shadow: none; }
+html input[type=range]::-moz-range-track { background: transparent; }
+/* terraform / mine and shipbuilding: the track in two colours (Material light green 600 and amber 700) */
+html .tm input[type=range] { height: 2px; border-radius: 0; border: 0; background: linear-gradient(90deg, #7cb342 0 var(--split, 50%), #ffa000 var(--split, 50%) 100%); box-shadow: none; }
+html .yard .tm input[type=range] { background: linear-gradient(90deg, var(--tint) 0 var(--split, 0%), rgba(0,0,0,.26) var(--split, 0%) 100%); }
+.tm .tml { color: #558b2f; } .tm .tmr { color: #b26a00; }
+.newgame .opts { border: 0; border-radius: 2px; background: #fff; box-shadow: var(--shadow2); }
+/* scroll bars: the thin grey overlay bar */
+::-webkit-scrollbar { width: 4px; height: 4px; }
+::-webkit-scrollbar-track { background: transparent; }
+::-webkit-scrollbar-thumb { background: rgba(0,0,0,.3); border-radius: 0; }
+::-webkit-scrollbar-corner { background: transparent; }
+::-webkit-scrollbar-button { display: none; }
+/* Firefox ignores ::-webkit-scrollbar: the nearest it can draw, the colours only. Chromium
+   drops the bars above if it sees scrollbar-color at all, so only Firefox is let in. */
+@supports (-moz-appearance: none) { html, html * { scrollbar-width: thin; scrollbar-color: rgba(0,0,0,.3) transparent; } }
+/* links and the Help window follow the look's light surfaces */
+html a:link, html a:visited { color: var(--hi); }
+html .help { background: #fff; color: var(--ink); }
+html .help .sub { color: var(--sub); }
+/* the skin's own dark title card: its words and links in the dark theme's accent (Theme.Material's teal 200, #80cbc4), which reads on
+   near-black where teal 700 does not (the contrast scan: 3.9:1 and less) */
+html .tcard button:not(.ios-btn):not(.ios-cc), html .tcard a:link, html .tcard a:visited { color: #80cbc4 !important; }

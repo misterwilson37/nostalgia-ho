@@ -1,7 +1,7 @@
 /* Spaceward Ho! — Android 1.2.8 skin: the iOS skin's pictures and layout (the app
    is the iOS game recompiled), in Android's system font. The system's pieces
    (dialogs, buttons, switches, the menus) are the OS look's: js/os/android4.css
-   (Holo dark, the default) or js/os/fireos.css. */
+   (Holo dark, the default), js/os/fireos.css or js/os/android5.css (Material). */
 @import url("../ios/style.css");
 @import url("../../os/roboto.css");
 /* Android has no Arial, which the game asks for: Apportable drew the system
