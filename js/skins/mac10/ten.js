@@ -169,10 +169,10 @@ window.HOMAC10_BUILD = (K) => {
       if (pt.h < x0) { if (e.key === 'tech') { closed.delete('tech'); hideAll = false; saveClosed(); a.renderPanel(); } else if (e.star != null) { a.UI.sel = e.star; if (a.centerOn) a.centerOn(e.star); redraw(); } return; }
       ev.preventDefault();
       const lk = rs.barLocked ? rs.barLocked(g, p, e.key) : null; if (lk) { a.beep(); return; }
-      const start = JSON.stringify(p.budget);
+      // (each move from the shares as the last move left them, as 1.2's DoHBarClick does)
       const set = (e2) => {
         const f = Math.max(0, Math.min(1, (q.at(e2).h - x0) / L)), pm = Math.round(f * 1000);
-        if (rs.dragShare) { const b = p.budget, o = JSON.parse(start); b.tech = o.tech; b.savings = o.savings; b.col = o.col; const r = rs.dragShare(g, p, e.key, pm); if (r) { if (r.tech != null) b.tech = r.tech / 1000; if (r.savings != null) b.savings = r.savings / 1000; for (const k in r.col || {}) b.col[k] = r.col[k] / 1000; } }
+        if (rs.dragShare) { const b = p.budget; const r = rs.dragShare(g, p, e.key, pm); if (r) { if (r.tech != null) b.tech = r.tech / 1000; if (r.savings != null) b.savings = r.savings / 1000; for (const k in r.col || {}) b.col[k] = r.col[k] / 1000; } }
         else e.set(pm / 1000);
         const c = budgetBox(); box.replaceWith(c); box = c;
       };
@@ -214,7 +214,7 @@ window.HOMAC10_BUILD = (K) => {
       draw();
       q.c.dataset.bars = JSON.stringify(K.colonyBars(s, p).map((v, i) => ({ x: 40 + 27 * i, y: 29, w: 18, h: 50, vert: true, frac: Math.max(0, v) / 1000, label: names[i] })).filter((b, i) => K.colonyBars(s, p)[i] >= 0));
       q.c.dataset.w = String(Wd); q.c.dataset.h = String(HT);
-      K.dragBars(q, 31, 29, () => K.colonyBars(s, p), 2, (v, end) => { if (v) { K.setColonyBars(s, v); draw(); } if (end) { a.save(); a.renderPanel(); } }, (px) => px * 20);
+      const rsC = H().rules(g); K.dragBars(q, 31, 29, () => K.colonyBars(s, p), 2, (v, end) => { if (v) { if (!rsC.dragColonyBar) K.setColonyBars(s, v); draw(); } if (end) { a.save(); a.renderPanel(); } }, (px) => px * 20, null, rsC.dragColonyBar ? (i, v) => rsC.dragColonyBar(g, p, s, i, v) : null);
       q.c.addEventListener('dblclick', () => a.openBuild(s.id));
     }
     // the fleets here: a list box, a row of 12 a fleet, the selected one inverted, each "Fleet 1", "Fleet 2" as the Organize Fleets dialog
@@ -262,7 +262,7 @@ window.HOMAC10_BUILD = (K) => {
     draw();
     q.c.dataset.bars = JSON.stringify(vals().map((v, i) => ({ x: bx + step * i, y: 7, w: bw, h: 50, vert: true, frac: toPix(v) / 50, label: names[i] })));
     q.c.dataset.w = String(Wd); q.c.dataset.h = String(HT);
-    K.dragBars(q, 96, 7, vals, 2, (v, end) => { if (v) { keys.forEach((k, i) => { p.talloc[k] = v[i] / 1000; }); draw(); } if (end) { a.save(); a.renderPanel(); } }, fromPix, geo);
+    K.dragBars(q, 96, 7, vals, 2, (v, end) => { if (v) draw(); if (end) { a.save(); a.renderPanel(); } }, fromPix, geo, (i, v) => { H().rules(g).dragTech(g, p, keys[i], v); return vals(); }); // (DoVBarClick kind 2: rs.dragTech)
     return q.c;
   }
 

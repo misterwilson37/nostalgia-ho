@@ -399,6 +399,7 @@ function playersList() {
       if (!pacts || over()) pop.disabled = true;
       pop.addEventListener('change', () => {
         const v = pop.value;
+        if (a.turnLock && a.turnLock('alliances')) { pop.value = H().isBuddy && H().isBuddy(g, a.ME, p.id) ? 'buddy' : (me.allies || []).includes(p.id) ? 'ally' : 'enemy'; return; } // (FUN_100a5530: a beep, player byte +4 set)
         try {
           H().setPact(g, a.ME, p.id, 'ally', v === 'ally' || v === 'buddy');
           H().setPact(g, a.ME, p.id, 'buddy', v === 'buddy');
@@ -479,9 +480,34 @@ function drawGraph(cv, W, H, big) {
       x.drawImage(PLAYERS_IMG, col * 21, row * 21, 20, 20, cx - 10, cy - 10, 20, 20); x.drawImage(PLAYERS_IMG, 0, 357, 20, 20, cx - 10, cy - 10, 20, 20); });
   }
 }
+// Help Tags (read 14 Dec 2026): PPob 136 and 138 give each graph button a help-tag attachment ('hatt', made by FUN_100bfc70) with its
+// words, the buttons' only ones; nothing else in 5.0.5 has a tag. The mouse tracker (FUN_100bfa00 / FUN_100bfab4, at each event) sends
+// the pane under the mouse 0x3b6 when it comes in, 0x3b7 while it stays (moving or not) and 0x3b8 when it goes (FUN_100bfce0):
+// coming in, the tag is due 30 ticks (half a second) on, or at once within 120 ticks (2 seconds) of leaving any tagged pane
+// (FUN_100bfd40); staying, it shows once it is due (FUN_100bfe00); going, it goes and the 2 seconds start (FUN_100bfda0, FUN_100bff80).
+// Shown only on Mac OS X (Gestalt 'sysv' above 0xfff, FUN_100bfe60: HMDisplayTag, a Carbon Help Tag): here, the Aqua look. The tag
+// sits outside the button's top, aligned with its left (tagSide 1, kHMOutsideTopScriptAligned). Its dress (a pale yellow box, Lucida
+// Grande) is Mac OS X's as no capture shows it: inferred, like the rest of the Aqua look. A click is left to the tag as the program's
+// code leaves it (Mac OS X's own Help Manager may close it on a click; not known).
+const TAG = { el: null, at: null, timer: 0, recent: 0 };
+function tagHide() { clearTimeout(TAG.timer); if (TAG.el) TAG.el.hidden = true; TAG.at = null; }
+function tagShow(b, text) {
+  if (!b.isConnected) return;
+  if (!TAG.el) { TAG.el = document.createElement('div'); TAG.el.className = 'm5tag'; TAG.el.setAttribute('role', 'tooltip'); document.body.append(TAG.el); }
+  TAG.el.textContent = text; TAG.el.hidden = false; TAG.at = b;
+  const r = b.getBoundingClientRect(), h = TAG.el.getBoundingClientRect().height;
+  TAG.el.style.left = Math.max(0, r.left) + 'px'; TAG.el.style.top = Math.max(0, r.top - h - 2) + 'px';
+}
+function helpTag(b, text) {
+  b.addEventListener('pointerenter', (e) => {
+    if (e.pointerType === 'touch' || !de.classList.contains('os-macosx')) return;
+    clearTimeout(TAG.timer); TAG.timer = setTimeout(() => tagShow(b, text), Date.now() < TAG.recent ? 0 : 500);
+  });
+  b.addEventListener('pointerleave', () => { tagHide(); TAG.recent = Date.now() + 2000; });
+}
 function graphButtons(big, onPick) {
   const bar = document.createElement('div'); bar.className = big ? 'm5gbtnsbig' : 'm5gbtns'; const set = big ? 'win' : 'col';
-  GRAPH_HINTS.forEach((h, i) => { const b = document.createElement('button'); b.type = 'button'; b.className = 'm5bevel' + (GRAPH.on[set].includes(i) ? ' on' : ''); b.title = TL(big && i === 0 ? 'Money' : big && i === 2 ? 'Ship Money' : h); b.setAttribute('aria-label', b.title); b.setAttribute('aria-pressed', String(GRAPH.on[set].includes(i)));
+  GRAPH_HINTS.forEach((h, i) => { const b = document.createElement('button'); b.type = 'button'; b.className = 'm5bevel' + (GRAPH.on[set].includes(i) ? ' on' : ''); const words = TL(big && i === 0 ? 'Money' : big && i === 2 ? 'Ship Money' : h); b.setAttribute('aria-label', words); helpTag(b, words); b.setAttribute('aria-pressed', String(GRAPH.on[set].includes(i)));
     const im = document.createElement('img'); im.alt = ''; b.append(im);
     // (the column's small buttons: PICT 9900-9909, not the window's 9000-9009. 9900-9908 are 32 x 14 slices of one strip, each masked to its
     // 14 x 14 icon 6 from the left (opcode 0x9b's region; assets/skins/mac5/g99xx.png, the region applied); the button centres the 32 pixels
@@ -898,7 +924,9 @@ T.afterDraw = () => {
   if (!drag) { DRAG505.fleet = null; DRAG505.d = null; }
   if (!mapOn() || boxOff() || sid == null || !g || cellOf(a.UI.view.s) < 9 || (drag && drag.moved && DRAG505.fleet === drag.fleet && DRAG505.d)) { b.hidden = true; return; }
   const st = g.stars[sid], p = a.me(), k = H().know(g, p, sid), mine = st.owner === a.ME && st.pop > 0;
-  const gauge = mine && !(Math.abs(H().seenT(p, st) - 72) <= 0.5) && st.metal > 0;
+  // (FUN_100931e0: the gauge only where neither bar is -1, read from the ruleset's bars where it keeps them)
+  const rsG = H().rules(g), bG = mine && rsG.bars ? rsG.bars(st) : null;
+  const gauge = mine && (bG ? bG[0] >= 0 && bG[1] >= 0 : !(Math.abs(H().seenT(p, st) - 72) <= 0.5) && st.metal > 0);
   const v = a.UI.view, z = M5.s || 1, x = v.ox + st.x * v.s, y = v.oy + st.y * v.s;
   const w = gauge ? 120 : 101, left = Math.round(x - (gauge ? 60 : 50)), top = Math.round(y + 20 + 1);
   b.hidden = false; b.className = gauge ? 'wide' : '';
@@ -1949,10 +1977,36 @@ const span2 = (cls, text) => { const e = document.createElement('span'); e.class
 // the terraform / mine gauge (FUN_100933f0, its rect FUN_100932e0): PICT 10000 (101, 16)-(111, 77) copied as is (assets/skins/mac5/gauge.png:
 // the tree above, the pick below) at the star's centre - 51 across and the picture's foot + 8 down (the box's (9, 7)), and the 10 x 4 marker
 // (101, 78) (gaugemark.png) at 10 + 37 x the colony's share (per mille, its record's +4) / 1000 down (shot 008: Kamino's half way)
+// FUN_100933f0 draws the marker from the record's +4, the Mining share: at the top (the tree) a colony only terraforms (until 14 Dec 2026 the
+// remake drew it from the Terraforming share, the gauge upside down).
+// The drag (FUN_1008c5f4): a press in the gauge's rect (FUN_100932e0: 10 x 37, its top 10 below the picture's) grown 6 each way and its foot
+// 10 lower takes the gauge; while the button is down Mining (+4) is trunc((v - the rect's top) x 1,000 / 47), held to 0-1,000, Terraforming
+// (+2) 1,000 less that, and the gauge and the budget are drawn again. Not built: the beep instead when a flag of the game's (FUN_100de420()
+// + 4) is set, which has not been read.
+const gaugeMine = (st) => { const rs = H().rules(A().G); if (rs.bars) { const bb = rs.bars(st); return bb[1] < 0 ? 0 : bb[0] < 0 ? 1000 : bb[1]; } return 1000 - Math.round(1000 * (st.terra == null ? 0.5 : st.terra)); };
 function gaugeOf(st) {
   const g = document.createElement('div'); g.className = 'gauge';
-  const rs = H().rules(A().G); let t = st.terra == null ? 0.5 : st.terra; if (rs.bars) { const bb = rs.bars(st); t = bb[0] < 0 ? 0 : bb[1] < 0 ? 1 : bb[0] / 1000; }
-  const m = document.createElement('i'); m.className = 'gmark'; m.style.top = U(10 + Math.trunc(Math.round(t * 1000) * 37 / 1000)); g.append(m);
+  const m = document.createElement('i'); m.className = 'gmark'; g.append(m);
+  const place = () => { m.style.top = U(10 + Math.trunc(gaugeMine(st) * 37 / 1000)); };
+  place();
+  const hit = document.createElement('b'); hit.className = 'ghit'; hit.setAttribute('role', 'slider'); hit.setAttribute('aria-label', TL('Terraform') + ' / ' + TL('Mine')); g.append(hit);
+  // (the window follows the pointer: drawing the budget again draws the star box afresh, this gauge with it; the gauge's place as pressed)
+  hit.addEventListener('pointerdown', (e) => {
+    const a = A(); if (!a || st.owner !== a.ME) return;
+    e.preventDefault(); e.stopPropagation();
+    if (a.turnLock && a.turnLock('gauge')) return; // (FUN_1008c5f4 @1008c614: a beep once the turn is ended)
+    const r = g.getBoundingClientRect(), k = r.height / 61;
+    const set = (ev) => {
+      const rs = H().rules(a.G), y = Math.floor((ev.clientY - r.top) / k), v = Math.max(0, Math.min(1000, Math.trunc((y - 10) * 1000 / 47)));
+      if (rs.setBars) rs.setBars(st, 1000 - v, v); else st.terra = (1000 - v) / 1000;
+      a.renderPanel(); const mk = document.querySelector('#m5info .gmark'); if (mk) mk.style.top = U(10 + Math.trunc(gaugeMine(st) * 37 / 1000));
+    };
+    // (the drag's own loop takes the button's release, TrackMouseLocation: the click that follows is not the map's)
+    const eat = (ev) => { ev.stopPropagation(); ev.preventDefault(); };
+    const up = (ev) => { window.removeEventListener('pointermove', set); window.removeEventListener('pointerup', up, true); window.removeEventListener('pointercancel', up, true); ev.stopPropagation(); a.save();
+      window.addEventListener('click', eat, { capture: true, once: true }); setTimeout(() => window.removeEventListener('click', eat, true), 0); };
+    window.addEventListener('pointermove', set); window.addEventListener('pointerup', up, true); window.addEventListener('pointercancel', up, true); set(e);
+  });
   return g;
 }
 })();

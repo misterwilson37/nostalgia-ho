@@ -523,9 +523,10 @@ function starChart(G, p, s) {
   let cur = null;
   const set = (e, col) => {
     const i = +col.dataset.i, r = area.getBoundingClientRect();
-    const v = Math.max(0, Math.min(1000, Math.round((r.bottom - e.clientY) / r.height * 1000)));
-    const now = cur || bars;
-    cur = dragColonyBar(G, s, now, i, v);
+    const v = Math.max(0, Math.min(1000, Math.trunc((r.bottom - e.clientY) / r.height * 1000)));
+    // (the ruleset's own sharing where it has one, 2.0's: rs.dragColonyBar, FUN_001126a0; each move from the bars as the last left them)
+    const rs = HO.rules(G);
+    cur = rs.dragColonyBar ? rs.dragColonyBar(G, p, s, i, v) : dragColonyBar(G, s, cur || bars, i, v);
     cols.forEach((c, j) => { c.firstChild.style.height = Math.max(0, cur[j]) / 10 + '%'; c.firstChild.style.background = barPen(Math.floor(Math.max(0, cur[j]) * 50 / 1000)); });
   };
   cols.forEach((col, i) => {
@@ -540,7 +541,7 @@ function starChart(G, p, s) {
       const d = e.key === 'ArrowUp' || e.key === 'ArrowRight' ? 50 : e.key === 'ArrowDown' || e.key === 'ArrowLeft' ? -50 : 0;
       if (!d) return; e.preventDefault();
       if (G.over || bars[i] < 0) { api().beep(); return; }
-      dragColonyBar(G, s, bars, i, Math.max(0, Math.min(1000, bars[i] + d))); api().save(); api().renderPanel();
+      const rs = HO.rules(G), v = Math.max(0, Math.min(1000, bars[i] + d)); if (rs.dragColonyBar) rs.dragColonyBar(G, p, s, i, v); else dragColonyBar(G, s, bars, i, v); api().save(); api().renderPanel();
     });
   });
   return el('div', { class: 'am-chart', 'data-help': 'terraMine' }, area, labs);
@@ -1989,14 +1990,13 @@ function spieleintrag(done, name0) {
 // The alert (Jake's captures 27 and 45: Intuition's AutoRequest-style window on the screen): the title bar
 // "Spaceward Ho!" with the depth gadget, the dithered frame, the standing cowboy (picture d3520) on white,
 // the text on a grey panel, and the buttons at the bottom; the default one has the dark-red dotted frame.
-function amigaAlert(kind, text, yes) {
+function amigaAlert(kind, text, yes, own) {
   if (kind !== 'underfunded' || !game()) return false;
   const a = api();
   // Optionen > Warnungen ausgeben, off: the program doesn't warn, the turn just goes on
   if (!warningsOn()) { yes(); return true; }
-  const win = alertWindow(w('colonyWarn'), [[w('ok'), () => { a.closeModal(); yes(); }], [w('cancel'), () => a.closeModal(), true]]);
+  const win = alertWindow(own ? String(text) : w('colonyWarn'), [[w('ok'), () => { a.closeModal(); yes(); }], [w('cancel'), () => a.closeModal(), true]]);
   const bs = win.querySelectorAll('.am-abtn2 button'); a.markYesNo(win, bs[0], bs[1]); // (the typed yes or no of modern conveniences: js/skins/classic/ui.js markYesNo)
-  void text;
   return true;
 }
 function alertWindow(text, buttons, o) {

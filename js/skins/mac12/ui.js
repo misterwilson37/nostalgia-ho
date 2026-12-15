@@ -2873,6 +2873,7 @@ function graph405() {
 // best buddy, 4020 an ally, 4019 neither. A click moves a player one column (not liked -> liked -> really liked -> not liked); on
 // yourself, a beep. OK keeps it (your allies and best buddies), Cancel (272, 332) leaves it. Only with alliances on and you in the game.
 function alliances405() {
+  if ((A().turnLock && A().turnLock('alliances'))) return;
   const a = A(), el = a.el, g = G(), ME = a.ME, me = a.me();
   if (!me.alive || me.surrendered || !(g.opts && g.opts.alliances)) { if (a.beep) a.beep(); return true; }
   const order = (H().rules(g).giveWindow && H().rules(g).giveWindow.order) ? H().rules(g).giveWindow.order(g) : g.players;
@@ -2909,6 +2910,7 @@ function alliances405() {
 // each in the list of whether you like them and whether they like you. A click on another player moves them across (your like of them
 // turned over); on yourself, a beep. OK keeps it (the player's +0x1960 mask: the remake's allies), Cancel (261, 289) leaves it.
 function alliances301() {
+  if ((A().turnLock && A().turnLock('alliances'))) return;
   const a = A(), el = a.el, g = G(), ME = a.ME, me = a.me();
   const order = (H().rules(g).giveWindow && H().rules(g).giveWindow.order) ? H().rules(g).giveWindow.order(g) : g.players;
   const ps = order.filter(q => q.alive && !q.surrendered);
@@ -3033,6 +3035,7 @@ const alertById301 = (id) => alert301(id);
 // off asks nothing. (A new colony starts at -$7,501, so it goes without a question: SheepShaver, 6 Dec, 301c-alert3410 and 3420.) Mac 4.0.5's
 // DoGalaxyMenu case 7 is the same (the flag at +0x18ff and the income at +0x18f4 of a 24-byte entry), and its Hope joke was seen on a star of that name (405c-hope).
 function abandon301(sid) {
+  if ((A().turnLock && A().turnLock('evacuate'))) return;
   const a = A(), g = G(), s = g.stars[sid];
   const go = () => { H().evacuate(g, a.ME, sid); if (a.Sound) a.Sound.play(7002); a.renderPanel(); a.draw(); a.save(); };
   if (s.abandon301) return go();
@@ -3360,20 +3363,26 @@ function spread(vals, i, nv) {
   if (!others.length) out[i] = 1000;
   return out;
 }
-function dragBars(q, x0, y0, getVals, kind, set, fromPix, geo) {
+// step(i, v): the ruleset's drag (rs.dragColonyBar: DoVBarClick's own sharing, js/rules-dos.js vbarDrag), returning the bars as they now are;
+// else spread. Either way each move starts from the bars as the last one left them, as DoVBarClick's loop does (until 14 Dec 2026 every move
+// started again from the bars as the drag began). The value: kind 2 the log table at the pixel (0-50 up from the foot), kind 1
+// (foot - v) x 1000 / 50 in whole numbers, held to 0-1000.
+function dragBars(q, x0, y0, getVals, kind, set, fromPix, geo, step) {
   q.c.style.touchAction = 'none';
   q.c.addEventListener('pointerdown', (ev) => {
     const i = vbarHit(x0, y0, getVals().length, q.at(ev), geo); if (i < 0) return;
     ev.preventDefault();
     if (getVals()[i] < 0) { A().beep(); return; } // (a finished part: PlaySound(-1))
-    const start = getVals();
-    const move = (e) => { const pt = q.at(e), px = Math.max(0, Math.min(50, y0 + 50 - pt.v)); set(spread(start, i, kind === 2 ? fromPix(px) : px * 1000 / 50), false); };
+    if (A().turnLock && A().turnLock(kind === 2 ? 'tech' : 'gauge')) return; // (online, after End Turn: rs.turnEnded)
+    const move = (e) => { const pt = q.at(e), dv = y0 + 50 - Math.floor(pt.v), v = kind === 2 ? fromPix(Math.max(0, Math.min(50, dv))) : Math.max(0, Math.min(1000, Math.trunc(dv * 1000 / 50)));
+      set(step ? step(i, v) : spread(getVals(), i, v), false); };
     const up = (e) => { window.removeEventListener('pointermove', move); window.removeEventListener('pointerup', up); move(e); set(null, true); };
     window.addEventListener('pointermove', move); window.addEventListener('pointerup', up); move(ev);
   });
 }
 // a colony's three bars per mille from the remake's shares (the production share; terraforming's part of the rest), -1 when finished
 function colonyBars(s, p) {
+  const rs = H().rules(G()); if (rs.colonyBars3) return rs.colonyBars3(G(), p, s); // (the ruleset's own bars, -1 finished: 1.0 to 2.0)
   const tf = Math.abs(H().seenT(p, s) - 72) <= 0.5, mf = !(s.metal > 0), ship = s.ship || 0, rest = 1 - ship, t = s.terra || 0;
   return [tf ? -1 : Math.round(1000 * rest * (mf ? 1 : t)), mf ? -1 : Math.round(1000 * rest * (tf ? 1 : 1 - t)), Math.round(1000 * ship)];
 }
@@ -3408,7 +3417,7 @@ function planetBox12(old) {
         if (vals[0] >= 0 || vals[1] >= 0) {
           const draw = () => { q.rect(90, 0, 225, 66, '#fff'); vbars(q, 100, 2, colonyBars(s, p), 1, [W.terra || 'Terra', W.mine || 'Mine', W.prod || 'Prod']); };
           draw();
-          dragBars(q, 100, 2, () => colonyBars(s, p), 1, (v, end) => { if (v) { setColonyBars(s, v); draw(); } if (end) { a.save(); a.renderPanel(); } });
+          dragBars(q, 100, 2, () => colonyBars(s, p), 1, (v, end) => { if (v) { if (!rs.dragColonyBar) setColonyBars(s, v); draw(); } if (end) { a.save(); a.renderPanel(); } }, null, null, rs.dragColonyBar ? (i, v) => rs.dragColonyBar(g, p, s, i, v) : null);
         } else { // (both parts finished: the queue in place of the bars, "En cours:" and up to three MakeFleetDescription lines, or "Néant.")
           q.text(W.queued || 'En cours:', 100, 10);
           const lines = (s.queue || []).map(it => { const d = H().getDesign(g, a.ME, it.did); return d && rs.shipsText ? rs.shipsText(g, d, it.n) : null; }).filter(Boolean).slice(0, 3);
@@ -3515,7 +3524,7 @@ function techBox12() {
     vbars(q, x0, 15, vals(), 2, names, toPix, geo);
   };
   draw();
-  dragBars(q, x0, 15, vals, 2, (v, end) => { if (v) { keys.forEach((k, i) => { p.talloc[k] = v[i] / 1000; }); draw(); } if (end) { a.save(); a.renderPanel(); } }, fromPix, geo);
+  dragBars(q, x0, 15, vals, 2, (v, end) => { if (v) draw(); if (end) { a.save(); a.renderPanel(); } }, fromPix, geo, (i, v) => { H().rules(g).dragTech(g, p, keys[i], v); return vals(); }); // (DoVBarClick kind 2: rs.dragTech)
   if (rad) q.c.classList.add('remake12');
   return a.el('section', { class: 'box tech12', 'aria-label': W.head }, titleBar12(bw), q.c);
 }
@@ -3663,10 +3672,11 @@ function lowBox12(B) {
     const e = slots[LOW12.bTop + Math.floor((v - 16) / 14)]; if (!e) return;
     if (pt.h < 123) { if (e.star != null) { a.UI.sel = e.star; if (a.centerOn) a.centerOn(e.star); a.renderPanel(); a.draw(); } return; }
     ev.preventDefault();
+    if ((A().turnLock && A().turnLock('budget'))) return; // (online, after End Turn: rs.turnEnded, DoHBarClick's GiveTurnEndedWarning)
     const lk = rs.barLocked ? rs.barLocked(g, p, e.key) : null; if (lk) { a.beep(); return; }
-    const start = JSON.stringify(p.budget);
+    // (each move from the shares as the last move left them, as every original's drag loop does: DoHBarClick, FUN_1008a7a0, docs/fallbacks.md)
     const set = (e2) => { const h = q.at(e2).h, f = Math.max(0, Math.min(1, (h - x0) / 77)), pm = log ? sc.toValue(f) : Math.round(f * 1000);
-      if (rs.dragShare) { const b = p.budget, o = JSON.parse(start); b.tech = o.tech; b.savings = o.savings; b.col = o.col; const r = rs.dragShare(g, p, e.key, Math.max(0, Math.min(1000, Math.round(pm)))); if (r) { if (r.tech != null) b.tech = r.tech / 1000; if (r.savings != null) b.savings = r.savings / 1000; for (const k in r.col || {}) b.col[k] = r.col[k] / 1000; } }
+      if (rs.dragShare) { const b = p.budget; const r = rs.dragShare(g, p, e.key, Math.max(0, Math.min(1000, Math.round(pm)))); if (r) { if (r.tech != null) b.tech = r.tech / 1000; if (r.savings != null) b.savings = r.savings / 1000; for (const k in r.col || {}) b.col[k] = r.col[k] / 1000; } }
       else e.set(pm / 1000);
       const c = lowBox12(B); box.replaceWith(c); box = c; };
     let pend = null, raf = 0;
@@ -3745,8 +3755,10 @@ function techBox301() {
     const pt = q.at(ev), i = Math.floor((pt.h - 87) / 22), off = (pt.h - 87) - 22 * i;
     if (i < 0 || i >= keys.length || off < 0 || off >= 15 || pt.v < 13 || pt.v > 74) return; // (to just above the names: a finger on a short bar lands under its base line)
     ev.preventDefault();
-    const start = vals(), sc = H().barScale(G(), 'tech');
-    const move = (e) => { const px = Math.max(0, Math.min(50, 66 - q.at(e).v)); const nv = spread(start, i, sc.toValue(px / 50)); keys.forEach((k, j) => { p.talloc[k] = nv[j] / 1000; }); draw(); };
+    if ((A().turnLock && A().turnLock('tech'))) return; // (ClickInTechWin's GiveTurnEndedWarning)
+    const sc = H().barScale(G(), 'tech');
+    // (DoVBarClick kind 2 @d0582, 4.0.5's @5060c: each step from the shares as they stand, rs.dragTech)
+    const move = (e) => { const px = Math.max(0, Math.min(50, 66 - q.at(e).v)); H().rules(G()).dragTech(G(), p, keys[i], Math.trunc(sc.toValue(px / 50))); draw(); };
     const up = (e) => { window.removeEventListener('pointermove', move); window.removeEventListener('pointerup', up); move(e); a.save(); a.renderPanel(); };
     window.addEventListener('pointermove', move); window.addEventListener('pointerup', up); move(ev);
   });
@@ -3983,6 +3995,7 @@ function planetBox405() {
         q.c.addEventListener('pointerdown', (ev) => {
           const pt0 = q.at(ev); if (pt0.h < 98 || pt0.h >= 108) return;
           ev.preventDefault();
+          if ((A().turnLock && A().turnLock('gauge'))) return; // (ClickVSliderControl's GiveTurnEndedWarning)
           const move = (e) => { const v = q.at(e).v, t = Math.trunc(Math.max(0, Math.min(62, Math.trunc(v) - 2)) * 1000 / 62); if (t !== bars301(s)[0]) { setBars301(s, t, 1000 - t); const c = planetBox405(); box.replaceWith(c); } };
           const up = (e) => { window.removeEventListener('pointermove', move); window.removeEventListener('pointerup', up); move(e); a.save(); a.renderPanel(); };
           window.addEventListener('pointermove', move); window.addEventListener('pointerup', up); move(ev);
@@ -4033,7 +4046,8 @@ function planetBox301() {
     q.c.addEventListener('pointerdown', (ev) => {
       ev.preventDefault();
       if (done) { a.beep(); return; }
-      let last = Math.trunc(360 * B[0] / 1000) + 1, moved = false;
+      if ((A().turnLock && A().turnLock('gauge'))) return;
+      let last = Math.trunc(358 * B[0] / 1000) + 1, moved = false; // (DoPieClick: Terraform x 0x166 / 1,000 + 1; 360 until 14 Dec 2026)
       const move = (e) => {
         const pt = q.at(e); let ang = Math.round(Math.atan2(pt.h - 152, -(pt.v - 34)) * 180 / Math.PI); if (ang < 0) ang += 360;
         if (last < 20 && ang > 338 && moved) ang = 1; if (last > 339 && ang < 20 && moved) ang = 359;
@@ -4546,10 +4560,11 @@ function lowBox301(B) {
       if (V4) LOW301.dbl = { star: e.star, t: ev.timeStamp };
       if (e.star != null) { a.UI.sel = e.star; if (a.centerOn) a.centerOn(e.star); a.renderPanel(); a.draw(); } return; }
     ev.preventDefault();
+    if ((A().turnLock && A().turnLock('budget'))) return; // (online, after End Turn: rs.turnEnded, DoHBarClick's GiveTurnEndedWarning)
     const lk = rs.barLocked ? rs.barLocked(g, p, e.key) : null; if (lk) { a.beep(); return; }
-    const start = JSON.stringify(p.budget);
+    // (each move from the shares as the last move left them, as every original's drag loop does: DoHBarClick, FUN_1008a7a0, docs/fallbacks.md)
     const set = (e2) => { const h = q.at(e2).h, f = Math.max(0, Math.min(1, (h - x0) / 77)), pm = log ? sc.toValue(f) : Math.round(f * 1000);
-      if (rs.dragShare) { const b = p.budget, o = JSON.parse(start); b.tech = o.tech; b.savings = o.savings; b.col = o.col; const r = rs.dragShare(g, p, e.key, Math.max(0, Math.min(1000, Math.round(pm)))); if (r) { if (r.tech != null) b.tech = r.tech / 1000; if (r.savings != null) b.savings = r.savings / 1000; for (const k in r.col || {}) b.col[k] = r.col[k] / 1000; } }
+      if (rs.dragShare) { const b = p.budget; const r = rs.dragShare(g, p, e.key, Math.max(0, Math.min(1000, Math.round(pm)))); if (r) { if (r.tech != null) b.tech = r.tech / 1000; if (r.savings != null) b.savings = r.savings / 1000; for (const k in r.col || {}) b.col[k] = r.col[k] / 1000; } }
       else e.set(pm / 1000);
       const c = lowBox301(B); box.replaceWith(c); };
     // (a move redraws the whole pane: at most once a frame, the last position, so a drag keeps up with the pointer, Jake's report, Firefox, 18 Nov)
@@ -5170,7 +5185,7 @@ function playersWindow() {
       else if (we) status = 'You offered to ally';
     }
     const chk = (kind, on) => el('input', { type: 'checkbox', checked: on ? 'checked' : false, disabled: dim() ? 'disabled' : false, 'aria-label': (kind === 'ally' ? 'Ally with ' : 'Best buddies with ') + p.name,
-      onchange: (e) => { H().setPact(g, ME, p.id, kind, e.target.checked); a.save(); a.renderPanel(); playersWindow(); } });
+      onchange: (e) => { if ((A().turnLock && A().turnLock('alliances'))) { e.target.checked = !e.target.checked; return; } H().setPact(g, ME, p.id, kind, e.target.checked); a.save(); a.renderPanel(); playersWindow(); } });
     const can = p.id !== ME && p.alive;
     list.append(cols(im ? el('img', { src: im.src, alt: '', width: 16, height: 16 }) : el('span'), raw('span', p.human ? p.name + ' (you)' : p.name, { class: 'pname' }), el('span', null, String(seen)), el('span', null, status),
       pacts ? el('span', null, can ? chk('ally', (me.allies || []).includes(p.id)) : '') : null, buddies ? el('span', null, can ? chk('buddy', (me.buddies || []).includes(p.id)) : '') : null));
@@ -5606,6 +5621,8 @@ function dragOn301() { if (!EDGE301 && DRAG301()) EDGE301 = setInterval(edge301,
 function drop301(f, tgt, o) {
   const a = A(), g = G(), RS = H().rules(g), ME = a.ME;
   if (tgt == null) return true;
+  if (tgt === f.star && o.ms < 16000 / 60 && !o.cmd) return true;
+  if (a.turnLock && a.turnLock('route')) return true; // (FollowPathDrag's GiveTurnEndedWarning)
   if (tgt === f.star) { if (o.ms < 16000 / 60 && !o.cmd) return true; H().cancelMove(g, f); a.Sound.play(4000); return true; }
   const way = H().canReach(g, f, tgt) ? [tgt] : RS.route ? RS.route(g, Object.assign({}, f), tgt) : null;
   if (!way || !way.length) { if (!FUEL301 && !f.sat) { FUEL301 = true; alert301(3330); } return true; }

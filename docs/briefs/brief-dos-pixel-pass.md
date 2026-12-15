@@ -1,6 +1,6 @@
 # Brief: the DOS 2.0 skin, screen by screen against the captures
 
-> **Brief still partly open (7 Dec 2026):** of its "Known differences, not yet fixed", the budget heading is done (7 Dec 2026; `docs/dos20-findings.md`, "What is left", item 1); the half-step scale and the rest of the screens are open. Any branch it names is merged into `main`, the live site; work from `main`. What is left anywhere: `docs/STATUS.md`.
+> **Brief still partly open (checked 14 Dec 2026):** of its "Known differences, not yet fixed", the budget heading is done (7 Dec 2026; `docs/dos20-findings.md`, "What is left", item 1), and the dialogs now take the screen's own half steps (7 Dec 2026, item 2). Open: whether the screen itself should scale in whole steps (the half steps blur bitmap faces; not decided), and the screens with no recorded side-by-side: the menus, Build, Compare, Ship Types, Stars, About and the title. Since this brief was written, Reports, Organize Ships, the alerts, Show Skills, the Startup window and the licence window were compared with their captures (`docs/dos20-findings.md`). Any branch it names is merged into `main`, the live site; work from `main`. What is left anywhere: `docs/STATUS.md`.
 
 Jake (20 Nov 2026): "the whole DOS version is kind of a mess". His examples were "Gal axy", "Wi ndows", "Pl ayers" (gaps after narrow
 letters) and smeared New Game buttons. Those are fixed (below). The job now is the method that put the Mac 3.0.1 and 4.0.5 screens
@@ -38,7 +38,7 @@ on their captures' pixels, applied to DOS: every screen beside its capture until
   pixel differs from `v20dos-orig-g3` (`docs/dos20-findings.md`, "What is left", item 1).
 - **The DOS dialogs scale by a non-integer `--du`** (1.5 at a 1000 px window; since 7 Dec 2026 the dialogs take the screen's own half steps, `docs/dos20-findings.md`, "What is left", item 2, so the screen and its dialogs are equally sharp, but the half steps remain), which blurs every bitmap face in them. Look at how
   `--du` is chosen; whole multiples (or 1 when it doesn't fit) keep the pixels crisp.
-- **The rest of the screens** have not been compared at all: menus (`-menu-*`), Build (`-build`), fleets, compare, organize,
+- **The rest of the screens** had not been compared when this was written (since then, see the banner): menus (`-menu-*`), Build (`-build`), fleets, compare, organize,
   shiptypes, stars, reports, battle summary, alerts, about, title, startup.
 
 ## Checks before pushing

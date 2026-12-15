@@ -203,8 +203,10 @@ function starPane() {
 // your colony's terraform / mine gauge (FUN_0048f855): bitmap 1410's left 10 x 67 at (118, 0), the grey below it, and the 8 x 6 thumb at
 // 1 + 58 x the terraforming share (of 1000). Shown while terraforming or mining is unfinished; drag it to set the share.
 function gaugeOf(s, p) {
-  const tf = Math.abs(H().seenT(p, s) - 72) <= 0.5, mf = !(s.metal > 0); if (tf || mf) return null; // (shown only while there is a split to make: shot 010's new home, only mining left, has none)
-  const rs = H().rules(A().G);
+  // (shown only while there is a split to make: shot 010's new home, only mining left, has none. Finished is a bar at -1 where the ruleset keeps
+  // the bars (FUN_0048b262 reads +0x18f0 and +0x18f2), else the remake's own test)
+  const rs = H().rules(A().G), b0 = rs.bars ? rs.bars(s) : null;
+  const tf = b0 ? b0[0] < 0 : Math.abs(H().seenT(p, s) - 72) <= 0.5, mf = b0 ? b0[1] < 0 : !(s.metal > 0); if (tf || mf) return null;
   const share = () => { if (rs.bars) { const b = rs.bars(s); return b[0] < 0 ? 0 : b[1] < 0 ? 1000 : b[0]; } return tf ? 0 : mf ? 1000 : Math.round(1000 * (s.terra == null ? 0.5 : s.terra)); };
   const g = document.createElement('div'); g.className = 'gauge'; g.setAttribute('role', 'slider'); g.setAttribute('aria-label', 'Terraform / mine'); g.tabIndex = 0;
   const im = A().IMG['w95:b1410']; if (im) { const c = document.createElement('canvas'); c.width = 10; c.height = 67; c.getContext('2d').drawImage(im, 6, 0, 10, 67, 0, 0, 10, 67); g.append(c); } // (picture 1410 from its column 6: FUN_0048ada8)
@@ -214,9 +216,12 @@ function gaugeOf(s, p) {
   const put = () => { const v = share(); th.style.top = (1 + Math.trunc(v * 58 / 1000)) + 'px'; g.setAttribute('aria-valuenow', String(v)); };
   put();
   if (!tf && !mf) {
-    const set = (e) => { const r = g.getBoundingClientRect(), z = r.height / 85; const v = Math.max(0, Math.min(1000, Math.round(((e.clientY - r.top) / z - 4) * 1000 / 58)));
+    // FUN_0048b044, while the button is down: terraforming trunc(clamp(y - the gauge's top, 0, 58) x 1000 / 58), mining the rest (until 14 Dec
+    // 2026 the remake took 4 off y and rounded). A press below the gauge's 58 rows opens Planet Info, as one elsewhere on the pane (FUN_0048b262).
+    const yOf = (e) => { const r = g.getBoundingClientRect(); return Math.trunc((e.clientY - r.top) / (r.height / 85)); };
+    const set = (e) => { const v = Math.trunc(Math.max(0, Math.min(58, yOf(e))) * 1000 / 58);
       if (rs.setBars) rs.setBars(s, v, 1000 - v); else s.terra = v / 1000; put(); };
-    g.addEventListener('pointerdown', (e) => { e.preventDefault(); set(e); const mv = (ev) => set(ev), up = () => { window.removeEventListener('pointermove', mv); window.removeEventListener('pointerup', up); A().save(); A().renderPanel(); }; window.addEventListener('pointermove', mv); window.addEventListener('pointerup', up); });
+    g.addEventListener('pointerdown', (e) => { if (yOf(e) > 58) { planetInfoDialog(s.id); return; } e.preventDefault(); if (A().turnLock && A().turnLock('gauge')) return; set(e); const mv = (ev) => set(ev), up = () => { window.removeEventListener('pointermove', mv); window.removeEventListener('pointerup', up); A().save(); A().renderPanel(); }; window.addEventListener('pointermove', mv); window.addEventListener('pointerup', up); });
   }
   return g;
 }
@@ -834,6 +839,7 @@ function surrenderDialog() {
 function allianceDialog() {
   const a = A(), g = a.G, me = a.me();
   if (a.menuDim && a.menuDim('alliances')) return;
+  if (a.turnLock && a.turnLock('alliances')) return; // (FUN_00469da7's turn-ended warning)
   const dl = W95DLG(361); if (!dl) return;
   const L = [dl.by[1141], dl.by[1142], dl.by[1143]];
   const want = {};

@@ -50,7 +50,7 @@ Translation work is complete for the notes and manuals: four languages, four man
    1,180 per language. A `helper-reviewpage.py` 1.1.0 could add them.~~ **Done 10 Dec 2026** (all four languages; see rounds seven to ten).
 
 4. **The Turkish suffix and typo patches** ("Decided by Jake", 1), now with "Fuziyon" → "Füzyon" on the typo list.
-5. **The 5.0.5 dead links behind the patch** ("Decided by Jake", 2) and **every version in every language** (3).
+5. ~~**The 5.0.5 dead links behind the patch** ("Decided by Jake", 2)~~ done 14 Dec 2026 (`docs/fixes.md`, 5.0.5 `manualLinks`); **every version in every language** (3) is open (`docs/STATUS.md`).
 6. **Housekeeping:** `docs/translations.md` "What stays English" still lists the notes and manuals as English (the guide's Optional).
 7. A native reader, any language, whenever one turns up (the Translation notes item is how they'd reach Jake).
 
@@ -130,7 +130,7 @@ Translation work is complete for the notes and manuals: four languages, four man
    behind the patch as well. A translation Claudling writes the Turkish (the corrected lines, the endings table, a spec); the shared code
    (`lang-remake.js`, the rules' `fixes`, the template filler) is the main Claudling's. `docs/translations.md`, “Turkish suffixes”, must be
    rewritten to say this. In prose (notes, manuals) Turkish is written correctly already (apostrophe and agreeing suffix: 3.0.1’in, Mac’te).
-2. **The 5.0.5 manual's dead links go in the 5.0.5 patch, not a straight fix.** Checked against the original app Jake supplied
+2. **Done 14 Dec 2026** (`docs/fixes.md`, 5.0.5 `manualLinks`; the script is `assets/manuals/5.0.5/links.js`, put in the English pages and carried into the translations by `manualtr.py`). **The 5.0.5 manual's dead links go in the 5.0.5 patch, not a straight fix.** Checked against the original app Jake supplied
    (`5_0_5_for_Mac_OS_9___X.sit`, opened with `unar`; `Spaceward Ho!.app/Contents/Resources/Spaceward Ho Help Book/`, February 2003):
    its `CVS/Entries` lists all 60 files Delta Tao kept for the help book, and `ho5docs.html` (the target of the two visible “See
    Preferences” links in `problems.html` and the invisible one in `computer.html`) was never among them; `index.html`'s stylesheet is

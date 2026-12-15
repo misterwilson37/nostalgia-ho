@@ -415,7 +415,7 @@ dragging a fleet): the remake has its own windows for them, and the rule behind 
 | `InitVLogBarAmts` @d0004 | colony bar scale | NOT A RULE | interface |
 | `GetVPercBarAmt` @d0118 | colony bar | NOT A RULE | interface |
 | `DrawVBarControl` @d0164 | colony bar | NOT A RULE | display |
-| `DoVBarClick` @d0582 | drag a research bar or a colony bar | RULE, implemented | the Technology and planet windows (interface) |
+| `DoVBarClick` @d0582 | drag a research bar (kind 2: while the button is down, a step from where the last left the bars, as 1.2's; 14 Dec 2026) or a colony bar | RULE, implemented | js/rules-dos.js dragTech (dragTechV, rs.vbarPoll); the planet window's pie is `DoPieClick` |
 | `InitHLogBarAmts` @d091c | budget bar scale | NOT A RULE | interface |
 | `GetHPercBarAmt` @d0a30 | budget bar | NOT A RULE | interface |
 | `DrawHBarControl` @d0a7c | budget bar | NOT A RULE | display |
@@ -428,7 +428,7 @@ dragging a fleet): the remake has its own windows for them, and the rule behind 
 | `ComputeMinPercent` @d2a94 | the least a slot may have (0 in 3.0.1's use) | RULE, implemented | js/rules-301.js giveBarPercent |
 | `FollowStarNameClick` @d2ab2 | click a star's name in the Budget window | NOT A RULE | interface |
 | `DrawPieChart` @d2da8 | drawing | NOT A RULE | display |
-| `DoPieClick` @d3028 | the colony's Terraform / Mine split | RULE, implemented | the planet window's split slider (interface) |
+| `DoPieClick` @d3028 | the colony's Terraform / Mine split: the angle round the pie, 1-359, Terraform (angle - 1) x 1,000 / 358 (its start from Terraform x 358 / 1,000 + 1: 360 in the remake until 14 Dec 2026) | RULE, implemented | js/skins/mac12/ui.js planetBox301 |
 
 ### Segment Battles: battles and the battle replay (27 routines)
 

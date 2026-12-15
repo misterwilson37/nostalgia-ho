@@ -523,11 +523,13 @@ async function hasItem(page, top, item) {
   return !!it;
 }
 async function gameMenu(page, item) {
-  await page.click('#menubar .mbtn:text-is("Game")'); await page.click(`.dropdown.open [role=menuitem]:text-is("${item}")`);
+  try { await page.click('#menubar .mbtn:text-is("Game")', { timeout: 10000 }); await page.click(`.dropdown.open [role=menuitem]:text-is("${item}")`, { timeout: 10000 }); }
+  catch (e) { if (SHOTS) await page.screenshot({ path: SHOTS + '/menu-' + item.replace(/\W+/g, '-') + '.png' }); throw e; }
 }
 // one player's turn: the reports read, some moves by hand (the bars, a ship
 // built), then the computers' code plays the rest of it (Auto-play this
-// turn, which ends the turn) or the clock ends it
+// turn, which ends the turn; HOAPI.playOneTurn where the version has no such
+// menu item) or the clock ends it
 async function playTurnIn(page, t, byHand) {
   await readReports(page);
   if (await page.$('#msg .card.waiting') || await page.$('#msg .card.end')) return 'waiting';
@@ -635,9 +637,14 @@ async function onlineGame(browser, o) {
     const same = ok.every(v => v.digest === ok[0].digest);
     const checks = ok.map(v => v.checks.find(c => c.turn === t + 1));
     if (!same || !checks.every(c => c.ok)) bad++;
+    // --dump=DIR: what each page played and replayed, for a turn whose replay didn't match (to play again in Node)
+    if (!checks.every(c => c.ok) && opt('dump', null)) {
+      const d = await Promise.all(P.map(x => x.page.evaluate(() => window.HOONLINE_DEBUG && window.HOONLINE_DEBUG())));
+      require('fs').writeFileSync(require('path').join(opt('dump'), `mismatch-${o.rules}-${t}.json`), JSON.stringify(d));
+    }
     check(same, `${o.label}: after turn ${t}, every browser has the same state (${ok.map(v => v.digest.slice(0, 8)).join(' ')})`);
     // (a page that played the turn, or more than one when they ended theirs at once: each made the same game itself)
-    check(checks.every(c => c.ok && (c.mine || c.replayed)), `${o.label}: turn ${t}: each browser played the orders itself and got the same game (${checks.map(c => (c.mine ? 'played' : c.replayed ? 'replayed' : '-') + (c.ok ? '' : ' MISMATCH')).join(', ')})`);
+    check(checks.every(c => c.ok && (c.mine || c.replayed)), `${o.label}: turn ${t}: each browser played the orders itself and got the same game (${checks.map(c => (c.mine ? 'played' : c.replayed ? 'replayed' : '-') + (c.ok ? '' : ' MISMATCH' + (c.at ? ' at ' + c.at : ''))).join(', ')})`);
     if (o.resignAt === t) check(!ok[0].waiting.includes('Player' + o.seats), `${o.label}: a resigned player isn’t waited for`);
   }
   if (o.after) await o.after(P);

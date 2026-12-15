@@ -96,6 +96,9 @@ const FIXES = D.fixes.filter(f => f.id !== 'orgFuelCount' && f.id !== 'attack16'
 // Mac 2.0.1 plays 2.0's turn (js/rules-dos.js), with the differences above
 const FLEET201 = D.fleetDesc20At({}); // (MakeFleetDescription @110e28: the name and class whole, Pascal strings; the result cut at 40)
 E.registerRules('mac20', Object.assign({}, D, {
+  // CONFIRMED (DoVBarClick @c0446): a drag on a colony's or a research bar goes round while the button is down, moved or not
+  // (WaitMouseUp), each time a step from where the last left the bars (rs.dragColonyBar, js/rules-dos.js vbarDrag)
+  vbarPoll: true,
   fleetDesc: FLEET201.fleetDesc, shipsDesc: FLEET201.shipsDesc,
   // Mac 2.0.1's own words for report 1017 (its STR# 1000.18, as 1.2's English, rules-12): curly quotes, not the DOS's `'
   scrapTypeReport: R12.scrapTypeReport,

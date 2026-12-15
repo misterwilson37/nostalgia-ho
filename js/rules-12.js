@@ -96,8 +96,13 @@ function fleetInfo12(G, f) {
 // is 4 - 2 x (skill - 1), so Normal too.
 const FIXED = { shape: 'circle', size: 'small', density: 'dense', iq: 'average', computers: 1, start: 'normal',
   female: false, novas: false, alliances: false, luck: false, yearsPerTurn: 10 };
+// The patch (womenComputers, below) keeps the humans' own choice, New Game's Cowboy or Cowgirl hat
+// (Jake, 14 Dec 2026): 1.2 never asks (its only window is the name and password, DoPasswordDlg), so
+// the hat is the remake's question, and a woman's icons are 2.0's (+500), as for the computers.
 function fixOptions(opts) {
+  const keep = !!opts.patch, female = opts.female;
   Object.assign(opts, FIXED);
+  if (keep) { opts.female = female; return; }
   if (Array.isArray(opts.humans)) opts.humans = opts.humans.map(h => Object.assign({}, h, { female: false }));
 }
 
@@ -109,6 +114,10 @@ const STAR_NAMES = D.starNames.concat(['Tiber']);
 // CONFIRMED (DoGameSolidificationStuff @a49d6): computers are named from
 // STR# 1999 (men) or STR# 2000 (women) by gender; every player's gender is 0,
 // so only the men's list is ever used. Names, kept as they are.
+// The patch (womenComputers; Jake, 14 Dec 2026: "Women ain't no joke!") makes
+// each computer a woman half the time, by 2.0's rule (rules-dos.js
+// FEMALE_COMPUTERS: FUN_1050_1ec9, random(0, 1)), one draw of the game's
+// numbers a computer, so the women's list is used.
 const MALE_NAMES = ['François', 'Valery', 'Jacques', 'Georges', 'Bernard', 'Laurent', 'Michel', 'Adolf', 'Edouard', 'Joe',
   'Mikhaïl', 'Boris', 'Lui', 'Dupont', 'Muhamar', 'Saddam', 'Claude', 'Sam', 'Arès', 'Averell'];
 const FEMALE_NAMES = ['Agathe', 'Aglaé', 'Ginette', '3615', 'Flore', 'Laura', 'Salômé', 'Thècle', 'Imelda', 'Claude',
@@ -391,6 +400,9 @@ function organized12(G, f, merged, nf, orders) {
 
 // 1.2 plays 2.0's turn (js/rules-dos.js), with the differences above
 E.registerRules('12', Object.assign({}, D, {
+  // CONFIRMED (DoVBarClick @c0446): a drag on a colony's or a research bar goes round while the button is down, moved or not
+  // (WaitMouseUp), each time a step from where the last left the bars (rs.dragColonyBar, js/rules-dos.js vbarDrag)
+  vbarPoll: true,
   // 1.2's menus (MENU 128-134) have no Auto Play, nor 1.0's (its manual); the resource fork's "Auto Play Change Failed" and "Set
   // Computer/Auto-Play Attributes:" sit among the network administrator's strings, not reached from a menu
   autoPlayOwn: { auto: false, turn: false },
@@ -469,7 +481,7 @@ E.registerRules('12', Object.assign({}, D, {
   // CONFIRMED (ExploreStar @a3b4c): 1.2F shows temperatures in °C, to a tenth
   // (the skin's Celsius preference does this)
   celsius: true,
-  starNames: STAR_NAMES, maleNames: MALE_NAMES, femaleNames: FEMALE_NAMES, femaleComputers: false, shipNames: SHIP_NAMES,
+  starNames: STAR_NAMES, maleNames: MALE_NAMES, femaleNames: FEMALE_NAMES, femaleComputers: (G) => (E.fixed(G, 'womenComputers') ? 0.5 : false), shipNames: SHIP_NAMES,
   // CONFIRMED (NameAStar @120a04, GiveStarsValues): the winner names a star,
   // kept in the program's STR# 2005 "More Star Names" (it ships with
   // "Tiber"), which every later galaxy draws from with STR# 1003. The
@@ -575,6 +587,8 @@ E.registerRules('12', Object.assign({}, D, {
       text: 'A fleet marked for scrapping while it was in hyperspace was reported “at” the star before the first one, which is part of the galaxy’s header: one stray character (the letter of the 18th home slot’s star number, or none) and, in the English report, no metal unless the 8th home slot’s star number happened to be yours. The patch reports it “at hyperspace” with no metal, as 3.0.1 does.' },
     { id: 'colonyBars32', title: 'The computer’s colony bars no longer overflow',
       text: 'When the computer gave a colony more than $2,147,483 for one part, the sum overflowed and the colony’s bars came out wrong. The patch works them out without overflowing.' },
+    { id: 'womenComputers', title: 'The computers can be women',
+      text: '1.2 has a list of twenty women’s names for the computers (Agathe, Aglaé, Ginette, “3615”, Sue LN …), but it makes every player a man, so the list is never used. The patch makes each computer a woman half the time, as 2.0 does, and names her from that list. Your own Cowgirl hat counts too.' },
     { id: 'endTurnSeen', title: 'The End Turn button shows on a black and white Mac',
       text: '1.2’s End Turn button is a picture in a colour format that a Mac Plus or SE cannot draw, so on those Macs (the System 6 look here) the button was invisible, though a click where it should be still ended the turn. The patch shows it.' },
     // (2.0's, the same CalcOneGroup @d1324: js/rules-dos.js battle)

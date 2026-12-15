@@ -563,6 +563,7 @@ html.m5win .m5field::selection, html.m5win input::selection { background: #ccccf
 /* the gauge as the program copies it (FUN_100933f0): its picture and its marker, no border */
 html.m5win #m5info .gauge { left: calc(9 * var(--u)) !important; top: calc(7 * var(--u)) !important; width: calc(10 * var(--u)) !important; height: calc(61 * var(--u)) !important; border: 0 !important; background: url("../../../assets/skins/mac5/gauge.png") 0 0 / 100% 100% !important; image-rendering: pixelated; }
 html.m5win #m5info .gauge::before, html.m5win #m5info .gauge::after { content: none !important; display: none !important; }
+html.m5win #m5info .gauge .ghit { position: absolute; left: calc(-6 * var(--u)); top: calc(4 * var(--u)); width: calc(22 * var(--u)); height: calc(59 * var(--u)); pointer-events: auto; touch-action: none; cursor: ns-resize; }
 html.m5win #m5info .gauge .gmark { position: absolute; left: 0; width: calc(10 * var(--u)); height: calc(4 * var(--u)); background: url("../../../assets/skins/mac5/gaugemark.png") 0 0 / 100% 100%; image-rendering: pixelated; }
 /* the pact faces (the players strip's last row: the smile at (0, 378), the frown at (21, 378)) at the row's x 66 (the list's right - 114), and
    the grey veil over a finished human's icon (QuickDraw's gray pattern in white over it) */
@@ -687,3 +688,9 @@ html.m5win.os-macosx .m5slid::-moz-range-thumb { width: calc(15 * var(--u)); hei
   background: radial-gradient(circle at 50% 30%, rgba(255, 255, 255, .9) 0 calc(2 * var(--u)), transparent calc(4 * var(--u))), radial-gradient(circle at 50% 75%, #b8e1ff, #6db1f3 40%, #3a82dc 75%); }
 html.m5win.os-macosx .m5slid.pt::-moz-range-thumb { clip-path: polygon(0 0, 100% 0, 100% 62%, 50% 100%, 0 62%); height: calc(17 * var(--u)); border-radius: calc(3 * var(--u)); }
 html.m5win.os-macosx .m5btn:active:not(:disabled), html.m5win.os-macosx .win.m5dlg .btns button:active { background: linear-gradient(#b3b3b3, #d6d6d6 50%, #c2c2c2 52%, #dadada) !important; }
+
+/* the graph buttons' Help Tags (screen.js helpTag; Mac OS X only, the Aqua look): Mac OS X's pale yellow tag, inferred */
+.m5tag { position: fixed; z-index: 10000; pointer-events: none; background: #ffffc7; color: #000; border: 1px solid #a8a8a8;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, .3); font: calc(11 * var(--u, 1px)) "Lucida Grande", "Lucida Sans Unicode", Helvetica, Arial, sans-serif;
+  padding: calc(1 * var(--u, 1px)) calc(4 * var(--u, 1px)); white-space: nowrap; }
+.m5tag[hidden] { display: none; }

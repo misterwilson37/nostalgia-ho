@@ -1418,7 +1418,7 @@
  },
  {
   "id": 194,
-  "en": "{a1}The manual as the scanned pages (PDF){/a1}. There is also an older text file, which is not this book: it is the words of the Mac 2.0 manual with some DOS and Windows notes, from a source nobody has recorded. It is still here, {a2}as web pages{/a2} and {a3}as a PDF{/a3}. The one part of it that is not in this book is the Windows edition’s {a4}READ.ME{/a4} (video modes, networks, sound).",
+  "en": "{a1}The manual as the scanned pages (PDF){/a1}. There is also an older text file, which is not this book: it is the words of the Mac 2.0 manual with some DOS and Windows notes, from a source nobody has recorded. It is still here, {a2}as web pages{/a2} and {a3}as a PDF{/a3}. The one part of it that is not in this book is the Windows edition’s {a4}READ.ME{/a4} (video modes, networks, sound). The Windows edition also came with its own help file, HOHELP.HLP, the one its Help menu opened; it is here {a5}as web pages{/a5}.",
   "pages": [
    "index.html"
   ]

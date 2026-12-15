@@ -266,6 +266,10 @@ let G = null;            // game
 // "Modern conveniences" (a New Game option, also in Preferences): helpers the
 // original games didn't have. Off, the game plays as the originals did.
 const modern = () => !!(G && G.opts && G.opts.modern);
+// a battle window's own state (its animation stopped, and which run of it is current): the page's, kept off the game's battle record so it is
+// never saved with the game nor in an online game's shared state (it had been b._stop and b._gen on the record: 14 Dec 2026)
+const BVIEW = new WeakMap();
+const bview = (b) => { let v = BVIEW.get(b); if (!v) BVIEW.set(b, v = { stop: false, gen: 0 }); return v; };
 // Evacuate (give up a colony) is a rule: rs.evacuateCommand says whether the
 // version had the command. true or left out: the planet panel's Evacuate
 // button and the map menu's "Evacuate planet…" show; false (1.2 and 2.0 had
@@ -278,6 +282,7 @@ const evacuateShown = () => HO.rules(G).evacuateCommand !== false;
 // notice: true } (said, then done). Sounds 7002 on, 4000 off. Without it, the
 // remake's own confirmation and an immediate HO.evacuate.
 function evacuateClick(sid, tog) {
+  if (turnLock('evacuate')) return;
   const t = tog || HO.rules(G).evacuateToggle, s = G.stars[sid];
   // 3.0.1's and 4.0.5's "Hope" and "Ship" jokes (rs.evacuateJoke) in place of the remake's question
   // (and with Full Hoedown's "Every version's jokes", the Kansas joke the other versions have: HO.hoedownEvacuate)
@@ -1212,6 +1217,7 @@ function onUp(e) {
   }
   if (scrapBlocks(f) && tgt != null && tgt !== f.star) { toast(scrapWords('heap')); HO.cancelMove(G, f); Sound.play(4000); } // (FollowPathDrag @1516d8-151702: the alert, no path, sound 4000)
   else if (tgt == null || tgt === f.star) { if (f.dest != null) { HO.cancelMove(G, f); Sound.play(4000); } }
+  else if (turnLock('route')) { draw(); renderPanel(); return; }
   else if (HO.orderMove(G, f, tgt)) {
     Sound.play(4001);
     // (1.2's FollowPathDrag @c69d6: an empty colony ship sent away from your colony to a star not yours: ALRT 3300)
@@ -1603,6 +1609,7 @@ Object.assign(List, {
     if (f && tgt != null) {
       if (scrapBlocks(f) && tgt !== f.star) { toast(scrapWords('heap')); HO.cancelMove(G, f); Sound.play(4000); }
       else if (tgt === f.star) { if (f.dest != null) { HO.cancelMove(G, f); Sound.play(4000); } }
+      else if (turnLock('route')) {}
       else if (HO.orderMove(G, f, tgt)) Sound.play(4001);
       else if (autoRoute(f, tgt)) Sound.play(4001);
       else { Sound.play(7016); fuelAlert(); }
@@ -1642,7 +1649,7 @@ function scrollerOf(n) {
 function bar(label, val, max, onSet, opts) {
   opts = opts || {};
   const sc = opts.scale || HO.BAR_SCALES.linear, lk = opts.locked || null, refuse = !!lk && !lk.free;
-  const track = el('div', { class: 'track' + (lk ? ' locked' : '') + (opts.vertical ? ' vert' : ''), 'aria-orientation': opts.vertical ? 'vertical' : null, role: 'slider', tabindex: 0, 'aria-label': label, 'aria-valuenow': Math.round(val / max * 100), 'aria-disabled': refuse ? 'true' : null, title: lk && lk.text ? lk.text : null });
+  const track = el('div', { class: 'track' + (lk ? ' locked' : '') + (opts.vertical ? ' vert' : ''), 'aria-orientation': opts.vertical ? 'vertical' : null, role: 'slider', tabindex: 0, 'data-key': opts.key != null ? String(opts.key) : null, 'aria-label': label, 'aria-valuenow': Math.round(val / max * 100), 'aria-disabled': refuse ? 'true' : null, title: lk && lk.text ? lk.text : null });
   const fill = el('div', { class: 'fill' + (opts.cls ? ' ' + opts.cls : '') });
   fill._vert = !!opts.vertical;
   track._v = max > 0 ? Math.min(1, val / max) : 0;
@@ -1666,6 +1673,7 @@ function bar(label, val, max, onSet, opts) {
   // and 4.0.5 PlaySound / MessageBeep), or Dip Into Savings, or nothing
   const refused = () => { if (lk.dip) openDip(); else if (!lk.silent) beep(); };
   track.addEventListener('pointerdown', guard((ev) => {
+    if (opts.act && turnLock(opts.act)) return; // (online, after End Turn: rs.turnEnded)
     if (refuse) { refused(); return; }
     track.setPointerCapture(ev.pointerId); set(ev); track._drag = true;
   }));
@@ -1680,6 +1688,7 @@ function bar(label, val, max, onSet, opts) {
     const up = ev.key === 'ArrowRight' || ev.key === 'ArrowUp';
     if (!up && ev.key !== 'ArrowLeft' && ev.key !== 'ArrowDown') return;
     ev.preventDefault();
+    if (opts.act && turnLock(opts.act)) return;
     if (refuse) { refused(); return; }
     // a step of 5% of the bar's length, on its own scale
     const x = Math.max(0, Math.min(1, sc.toX((track._v || 0) * 1000) + (up ? 0.05 : -0.05)));
@@ -1730,8 +1739,11 @@ function setShare(entries, idx, f) {
 // A ruleset may drag the budget bars its own way: rs.dragShare(G, player,
 // slot, newPerMille), where slot is 'tech', 'savings' or a colony's star id
 // and newPerMille the dragged bar's new share (0-1000, whole). It is called
-// with the shares as they were when the drag began (so the result depends
-// only on where the bar is), and either returns the new shares in per mille,
+// at every move of the drag with the shares as the last move left them, as
+// every original's drag loop does (1.2 DoHBarClick @c1002, 2.0 FUN_1010_155c,
+// 3.0.1 DoHBarClick @d18a0, 4.0.5 FUN_0045c6dc, 5.0.5 FUN_1008a7a0, the Palm
+// FUN_00049496, iOS -[HoBarLayer handleTouch]; until 14 Dec 2026 the remake
+// replayed every move from the shares as the drag began), and either returns the new shares in per mille,
 // { tech, savings, col: { [starId]: pm } } (any left out stay as they are),
 // or sets player.budget itself (shares as fractions of 1) and returns
 // nothing. With it, the bars are not scaled to add up to exactly 1 (the
@@ -1740,9 +1752,8 @@ function setShare(entries, idx, f) {
 // slot's least share to 0 for the drag; FUN_1010_179a); 1.2: the same
 // (DoHBarClick @c1002). Only a new colony's first share uses the least-share
 // floor, and not in a drag. Without it, the others are scaled in proportion.
-function dragBudget(p, key, f, start) {
-  const b = p.budget, o = JSON.parse(start);
-  b.tech = o.tech; b.savings = o.savings; b.col = o.col;
+function dragBudget(p, key, f) {
+  const b = p.budget;
   const r = HO.rules(G).dragShare(G, p, key, Math.max(0, Math.min(1000, Math.round(f * 1000))));
   if (!r) return;
   if (r.tech != null) b.tech = r.tech / 1000;
@@ -1803,17 +1814,18 @@ function renderPanel() {
   const bb = el('section', { class: 'box' }, el('h3', flip ? { 'data-help': 'budget', class: 'scaleflip', role: 'button', tabindex: 0, title: bsc.id === 'log' ? 'Click to show the bars on a linear scale' : 'Click to show the bars on a logarithmic scale',
     onclick: flipBarScale, onkeydown: (ev) => { if (ev.key === 'Enter' || ev.key === ' ') { ev.preventDefault(); flipBarScale(); } } } : { 'data-help': 'budget' }, 'Budget'));
   const own = HO.rules(G).dragShare;
-  let start = null; // the shares when the drag began (own drag rule)
   // a colony losing money has the row class "loss" (2.0.1 drew its bar 50% grey: js/skins/mac2)
+  // (each row kept as made: a skin moves the rows out of this box into its own layout, so they are found here, not in bb)
+  const brows = [];
   ents.forEach((e, i) => {
     const s = e.star != null ? G.stars[e.star] : null;
     const amt = e.get() * spendable;
-    bb.append(bar(e.label, e.get(), 1, (f, end) => {
-      if (f != null && own) { if (!start) start = JSON.stringify(p.budget); dragBudget(p, e.key, f, start); }
+    bb.append(brows[i] = bar(e.label, e.get(), 1, (f, end) => {
+      if (f != null && own) dragBudget(p, e.key, f);
       else if (f != null) setShare(ents, i, f);
-      if (f != null) { ents.forEach((x, j) => { const r = bb.querySelectorAll('.barrow')[j]; if (r) { r.querySelector('.track')._v = x.get(); setFill(r.querySelector('.fill'), x.get(), bsc); const v = r.querySelector('.bval'); if (v) v.textContent = money(x.get() * spendable); } }); } // (a skin's own bar rows may have no .bval: the iOS skin's)
-      if (end) { start = null; renderPanel(); save(); }
-    }, { scale: bsc, grid: rsB.barGrid && T.barGrid !== false && (!rsB.barGrid.above || i === 0) ? rsB.barGrid : null, locked: rsB.barLocked ? rsB.barLocked(G, p, e.key) : null, right: money(amt), cls: e.key === 'tech' ? 'tech' : e.key === 'savings' ? 'sav' : 'col', rowCls: (s && UI.sel === s.id ? 'hl' : '') + (s && HO.planetIncome(G, p, s) < 0 ? ' loss' : ''), help: e.key === 'tech' ? 'tech' : e.key === 'savings' ? 'savingsBar' : 'colonyBar' }));
+      if (f != null) { ents.forEach((x, j) => { const r = brows[j]; if (r) { r.querySelector('.track')._v = x.get(); setFill(r.querySelector('.fill'), x.get(), bsc); const v = r.querySelector('.bval'); if (v) v.textContent = money(x.get() * spendable); } }); } // (a skin's own bar rows may have no .bval: the iOS skin's)
+      if (end) { renderPanel(); save(); }
+    }, { key: 'b:' + e.key, act: 'budget', scale: bsc, grid: rsB.barGrid && T.barGrid !== false && (!rsB.barGrid.above || i === 0) ? rsB.barGrid : null, locked: rsB.barLocked ? rsB.barLocked(G, p, e.key) : null, right: money(amt), cls: e.key === 'tech' ? 'tech' : e.key === 'savings' ? 'sav' : 'col', rowCls: (s && UI.sel === s.id ? 'hl' : '') + (s && HO.planetIncome(G, p, s) < 0 ? ' loss' : ''), help: e.key === 'tech' ? 'tech' : e.key === 'savings' ? 'savingsBar' : 'colonyBar' }));
   });
   if (net <= 0) bb.append(el('p', { class: 'warn' }, 'After supporting your colonies and paying interest, there is nothing left to spend.'));
   panel.append(bb);
@@ -1821,21 +1833,22 @@ function renderPanel() {
   const tb = el('section', { class: 'box' }, el('h3', { 'data-help': 'tech' }, 'Technology'));
   const techSpend = spendable * p.budget.tech;
   const tents = HO.TECHS.filter(k => !(k === 'radical' && HO.feature(G, 'noRadical'))).map(k => ({ key: k, get: () => p.talloc[k], set: (v) => p.talloc[k] = v }));
-  // rs.dragTech (the Palm: per mille like the budget bars): the shares are kept as they stand
-  // (a total of 1,000 per mille is 1), not scaled to add up to 1 whatever happens
-  const tdrag = HO.rules(G).dragTech; let tstart = null;
+  // rs.dragTech (every version: DoVBarClick kind 2, FUN_0045a5d6, FUN_1010_060a, FUN_1008a7a0): the shares are kept
+  // as they stand (a total of 1,000 per mille is 1), not scaled to add up to 1 whatever happens
+  const tdrag = HO.rules(G).dragTech;
   let tt = tents.reduce((a, e) => a + e.get(), 0) || 1; if (tdrag) tt = tt > 2 ? 1000 : 1; tents.forEach(e => e.set(e.get() / tt));
   const tnames = { range: 'Range', speed: 'Speed', weapons: 'Weapons', shields: 'Shields', mini: 'Mini', radical: 'Radical' };
+  const trows = [];
   tents.forEach((e, i) => {
     const lvl = e.key === 'radical' ? '' : p.tech[e.key];
     // the level's name in the version's own characters (rs.msgText: iOS shows "ª" for "™", patch-aware)
     const nm0 = e.key !== 'radical' ? (HO.DATA.techNames[e.key] || [])[p.tech[e.key] - 1] : null, nm = nm0 && HO.rules(G).msgText ? HO.rules(G).msgText(G, nm0) : nm0;
-    tb.append(bar(`${tnames[e.key]}${lvl !== '' ? ' ' + lvl : ''}`, e.get(), 1, (f, end) => {
-      if (f != null && tdrag) { if (!tstart) tstart = JSON.stringify(p.talloc); Object.assign(p.talloc, JSON.parse(tstart)); tdrag(G, p, e.key, Math.max(0, Math.min(1000, Math.round(f * 1000)))); }
+    tb.append(trows[i] = bar(`${tnames[e.key]}${lvl !== '' ? ' ' + lvl : ''}`, e.get(), 1, (f, end) => {
+      if (f != null && tdrag) tdrag(G, p, e.key, Math.max(0, Math.min(1000, Math.round(f * 1000)))); // each move from where the last left them (FUN_00049496)
       else if (f != null) setShare(tents, i, f);
-      if (f != null) { tents.forEach((x, j) => { const r = tb.querySelectorAll('.barrow')[j]; if (r) { r.querySelector('.track')._v = x.get(); setFill(r.querySelector('.fill'), x.get(), tsc); } }); }
-      if (end) { tstart = null; renderPanel(); save(); }
-    }, { vertical: T.techBars === 'vertical', scale: tsc, grid: rsB.barGrid && rsB.barGrid.tech && T.barGrid !== false ? rsB.barGrid : null, right: money(e.get() * techSpend), cls: 'tbar', title: nm && !/^\d+$/.test(nm) ? nm : tnames[e.key], help: e.key }));
+      if (f != null) { tents.forEach((x, j) => { const r = trows[j]; if (r) { r.querySelector('.track')._v = x.get(); setFill(r.querySelector('.fill'), x.get(), tsc); } }); }
+      if (end) { renderPanel(); save(); }
+    }, { key: 't:' + e.key, act: 'tech', vertical: T.techBars === 'vertical', scale: tsc, grid: rsB.barGrid && rsB.barGrid.tech && T.barGrid !== false ? rsB.barGrid : null, right: money(e.get() * techSpend), cls: 'tbar', title: nm && !/^\d+$/.test(nm) ? nm : tnames[e.key], help: e.key }));
   });
   panel.append(tb);
   // planet
@@ -1910,7 +1923,7 @@ function planetBox(sid) {
         const pct = () => Math.round(s.terra * 100);
         const lt = el('span', { class: 'tmv' }), rt = el('span', { class: 'tmv' });
         const inp = el('input', { type: 'range', min: 0, max: 100, value: pct(), 'aria-label': 'Split between terraforming and mining',
-          oninput: (ev) => { s.terra = ev.target.value / 100; show(); }, onchange: save });
+          oninput: (ev) => { if (turnLock('gauge')) { ev.target.value = pct(); return; } s.terra = ev.target.value / 100; show(); }, onchange: save });
         const waste = el('p', { class: 'note' });
         const show = () => {
           inp.style.setProperty('--split', pct() + '%'); lt.textContent = pct() + '%'; rt.textContent = (100 - pct()) + '%'; inp.setAttribute('aria-valuetext', `${pct()}% terraforming, ${100 - pct()}% mining`);
@@ -1996,6 +2009,7 @@ const scrapBlocks = (f) => !!(f && f.scrap301 && marksScrap() && !HO.rules(G).sc
 // (rs.scrapSound false: 2.0 marks in silence, FUN_10f0_0000, Mac ScrapCurrentFleet)
 function scrapFleetNow(f) { confirmBox(`Scrap this fleet for ${Math.round(HO.TYPES ? 75 : 75)}% of its metal?`, () => { const m = HO.scrapFleet(G, f); Sound.play(7003); toast(`Scrapped for ${fmt(m)} metal.`); UI.selFleet = null; renderPanel(); draw(); save(); }); }
 function toggleScrapFleet(f) {
+  if (turnLock('scrap')) return;
   if (!marksScrap()) return scrapFleetNow(f); // (a ruleset that scraps at once, Gemini's: a skin's own Scrap Current Fleet command calls this too)
   const was = !!f.scrap301;
   HO.rules(G).flagScrap(G, f, 'command');
@@ -2089,7 +2103,8 @@ function startRoute(f) {
 function finishRoute() {
   if (!UI.route) return;
   const f = G.fleets.find(x => x.id === UI.route.fleet);
-  if (f && UI.route.stops.length && HO.orderPath(G, f, UI.route.stops)) Sound.play(4001); else if (UI.route.stops.length) toast('The first stop is out of range.');
+  if (f && UI.route.stops.length && turnLock('route')) {}
+  else if (f && UI.route.stops.length && HO.orderPath(G, f, UI.route.stops)) Sound.play(4001); else if (UI.route.stops.length) toast('The first stop is out of range.');
   UI.route = null; renderRouteBar(); renderPanel(); draw(); save();
 }
 function renderRouteBar() {
@@ -2163,6 +2178,15 @@ function renderMsg() {
   renderMsg0();
   if (T.afterMsg) T.afterMsg($('#msg'), { inbox: UI.inbox, idx: UI.msgIdx, G });
 }
+// Full Hoedown's colour-monitor joke (engine.js endTurn, colorJoke): when its card comes up on a black-and-white skin that has a colour
+// one of the same version, the skin's own question box offers to turn the colour on there and then (Jake, 14 Dec 2026). The game is
+// saved and goes on in the colour skin, in the same OS look. Without Full Hoedown the joke is only the report, as the Macs sent it.
+const COLOR_SKIN = { mac2: 'mac2c', mac3: 'mac3c', mac4: 'mac4c' };
+function colorOffer(m) {
+  const to = window.HOSKINS && COLOR_SKIN[HOSKINS.current];
+  if (!to || !HO.hoedown(G)) return;
+  setTimeout(() => { if (G) confirmBox(m.text, () => { G.opts.os = HOSKINS.os; save(); HOSKINS.switchTo(to, HOSKINS.os); }, null, ['Color', 'Not now']); }, 0);
+}
 function renderMsg0() {
   const box = $('#msg');
   // T.battleBeforeCard (Mac 3.0.1: GoToNextAnnouncement @161bc8 calls DoMessageAction(report, 0) before it selects the star and draws
@@ -2175,6 +2199,7 @@ function renderMsg0() {
   }
   // T.beforeCard(m, again): a skin's own action for a report before its card is drawn (Mac 4.0.5's DoMessageAction: the armageddon shake,
   // the supernova graphic); true when it has taken the turn, and it calls again() when it is done
+  if (m0 && m0.colorJoke && !m0._offered) { m0._offered = true; colorOffer(m0); }
   if (m0 && T.beforeCard && !m0._acted) { m0._acted = true; if (T.beforeCard(m0, () => { if (G && UI.inbox[UI.msgIdx] === m0) renderMsg(); })) return; }
   box.innerHTML = '';
   if (G.over && UI.msgIdx >= UI.inbox.length) {
@@ -2275,8 +2300,21 @@ function renderMsg0() {
 // (difficulty - 30) / 10), and enough points raise your rank. The 25 rank
 // pictures are assets/explore/01.jpg to 25.jpg.
 function profile() {
-  joinHallPoints(); points505(); rescale405();
+  joinHallPoints(); points505(); rescale405(); aiPointsOut();
   try { return Object.assign({ points: 0, games: [] }, JSON.parse(localStorage.getItem('ho5.profile') || '{}')); } catch (e) { return { points: 0, games: [] }; }
+}
+// Once (Jake, 14 Dec 2026): the points the AI rules' wins had added to the shared total (awardEditionPoints scored them as 5.0.5
+// would until then) are taken back out; those games are in the AI rules' own Hall now (aiHallRecord)
+function aiPointsOut() {
+  try {
+    if (localStorage.getItem('ho5.aiPointsOut')) return;
+    localStorage.setItem('ho5.aiPointsOut', '1');
+    const pr = JSON.parse(localStorage.getItem('ho5.profile') || 'null'); if (!pr || !Array.isArray(pr.games)) return;
+    const out = pr.games.filter(g => g && g.rules && HO.RULESETS[g.rules] && isAIRules(g.rules)); if (!out.length) return;
+    pr.points = Math.max(0, (pr.points | 0) - out.reduce((a, g) => a + (g.points | 0), 0));
+    pr.games = pr.games.filter(g => !out.includes(g));
+    localStorage.setItem('ho5.profile', JSON.stringify(pr));
+  } catch (e) {}
 }
 // One points total for every ranked edition (Jake, 3 Dec 2026): 4.0.5's Master Point List (Windows 95 and Mac, rs.hall.master)
 // keeps a row for each name; the player's own row (the name in 'ho5.name') is the shared total, "ho5.profile", and each edition
@@ -2474,14 +2512,20 @@ const ownScoring = (rs) => !!(rs && ((rs.masterPoints && rs.difficulty && !rs.RA
 // a win scored as 5.0.5 would (the settings as 5.0.5 reads them: an IQ named as the older editions name it, the middle of 5.0.5's
 // band for it (FUN_1006f640: skill from (IQ - 50) x 2/3, under 25 Dumb, 50 Average, 75 Smart); computers that start as you do where
 // the edition has no choice for theirs; a size by name on 5.0.5's slider), added to the total. Returns [difficulty, points].
+// a game's difficulty as 5.0.5 would rate it (rs.difficulty of js/rules-original.js, on the game's options mapped onto 5.0.5's)
+function diff505(g, o) {
+  const O = HO.RULESETS.original, IQN = { dumb: 69, average: 106, smart: 144, diabolical: 181 }, SZ = { tiny: 10, small: 25, medium: 50, large: 75, xl: 88, 'x-large': 88, xlarge: 88, huge: 100, humongous: 100 };
+  o = o || g.opts || {};
+  return O.difficulty(Object.assign({}, o, { iqNum: typeof o.iqNum === 'number' ? o.iqNum : IQN[String(o.iq).toLowerCase()] ?? 100, cstart: o.cstart || o.start || 'normal',
+    size: typeof o.size === 'number' ? o.size : SZ[String(o.size).toLowerCase()] ?? 50, armageddons: g.armageddons || 0, won: true, year: g.year }));
+}
 function score505(g) {
-  const O = HO.RULESETS.original, o0 = g.opts || {}, IQN = { dumb: 69, average: 106, smart: 144, diabolical: 181 }, SZ = { tiny: 10, small: 25, medium: 50, large: 75, xl: 88, 'x-large': 88, xlarge: 88, huge: 100, humongous: 100 };
+  const O = HO.RULESETS.original, o0 = g.opts || {};
   // (a 4.0.5 game: its skill as the 5.0.5 home system with the same money, income, metal and people (rules-405.js SKILLS against
   // rules-original.js's), the computers' start from their intelligence as 4.0.5 sets it (FUN_004768cc))
   const HOME = { novice: 'thriving', beginner: 'advanced', normal: 'normal', advanced: 'backward', expert: 'barren' }, C405 = { dumb: 'expert', average: 'advanced', smart: 'normal', diabolical: 'novice' };
   const o = sharesHallPoints(HO.rules(g)) ? Object.assign({}, o0, { start: HOME[o0.start] || 'normal', cstart: HOME[C405[String(o0.iq).toLowerCase()]] || 'normal' }) : o0;
-  const d = O.difficulty(Object.assign({}, o, { iqNum: typeof o.iqNum === 'number' ? o.iqNum : IQN[String(o.iq).toLowerCase()] ?? 100, cstart: o.cstart || o.start || 'normal',
-    size: typeof o.size === 'number' ? o.size : SZ[String(o.size).toLowerCase()] ?? 50, armageddons: g.armageddons || 0, won: true, year: g.year }));
+  const d = diff505(g, o);
   const pr = profile(), was = pr.points;
   pr.points = O.addMasterPoints ? O.addMasterPoints(was, O.masterPoints(d), g.joinPoints) : was + O.masterPoints(d);
   const pts = pr.points - was;
@@ -2491,7 +2535,7 @@ function score505(g) {
 }
 function awardEditionPoints(byComputer) {
   if (!G || !G.over || G.epDone || hotSeat()) return;
-  const RS = HO.rules(G), O = HO.RULESETS.original; if (ownScoring(RS) || sharesHallPoints(RS) || !O || !O.difficulty || !O.masterPoints) return;
+  const RS = HO.rules(G), O = HO.RULESETS.original; if (isAIRules(G.rules) || ownScoring(RS) || sharesHallPoints(RS) || !O || !O.difficulty || !O.masterPoints) return; // (the AI rules: their own Hall, aiHallRecord, no points)
   G.epDone = true;
   const won = G.winner === ME || (G.winners || []).includes(ME);
   if (!won) return; // (as 5.0.5's: the points however the last turn was played, awardMasterPoints)
@@ -2508,7 +2552,7 @@ function openPoints() {
     if ((rs.masterPoints && rs.difficulty) || rs.gameCenter) return (HO.DATA.ranks[rankOf(tot)] || [])[0] || '—';
     return '—'; };
   const yr = (k) => { const rs = HO.RULESETS[k], e = rs.edition || {}; return famKey(familyOf(k)) === 'remake' ? 9999 : +(e.year || rs.year) || 9000; };
-  const ids = Object.keys(HO.RULESETS).filter(k => !HO.RULESETS[k].hidden).sort((a, b) => yr(a) - yr(b)); // (by year: the remake's own rules last)
+  const ids = Object.keys(HO.RULESETS).filter(k => !HO.RULESETS[k].hidden && !isAIRules(k)).sort((a, b) => yr(a) - yr(b)); // (by year: the remake's own rules last)
   const row = (name, b, rank, note) => el('tr', null, el('td', null, name, note ? el('small', null, ' ' + note) : null), el('td', null, String(b ? b.wins : 0)), el('td', null, fmt(b ? b.points : 0)), el('td', null, b && b.top ? String(b.top) : '—'), el('td', { style: 'white-space: nowrap' }, rank));
   const body = el('div', { class: 'rank points' },
     el('h3', null, tl('Total points: %s', fmt(tot))),
@@ -2675,7 +2719,7 @@ function recordHall() {
     if (!won && !H.out(G, p)) continue;
     const e = H.entry(G, p, won);
     e.time = Math.floor(Date.now() / 1000);
-    e.rules = G.rules; e.skin = (window.HOSKINS && HOSKINS.current) || null; // (the edition and skin it was played in; this computer's Hall only: js/cloud.js keeps its own fields)
+    e.rules = G.rules; e.skin = (window.HOSKINS && HOSKINS.current) || null; // (the edition and skin it was played in; the shared Hall keeps the skin too, js/cloud.js postHall)
     // (a copy: hall.record keeps the entry it is given)
     const shared = Object.assign({}, e);
     let T = null;
@@ -2715,7 +2759,63 @@ const hallHeads = (names, cols) => el('div', { class: 'lbhead', style: `--cols: 
 // FUN_0049883d): "Hall of Fame" or "Hall of Shame"; Name, When, Difficulty
 // on the list's tab stops (92, 209); the first row selected; Details (dimmed
 // with no entries) opens the Summary of the selected game.
+// ---------- the AI rules' own Hall (Jake, 14 Dec 2026) ----------
+// The rules the AIs rebuilt from the manual (the "AI homages" family: Claude's, Gemini's) keep a Hall of their own. Their games never
+// go into the versions' Halls or the shared points total ("Your points…"); they are a curiosity beside the originals, not one of them.
+// A human who wins goes into its Hall of Fame, one who loses or is out into its Hall of Shame, once a game, with the year it ended. Not
+// rated: New Game says these rules have no rating, so the entry's difficulty is 0 (the shared Hall wants one) and it lists the newest. This computer keeps "ho5.hall.ai" (every AI ruleset's, each entry with its rules and skin); Everyone is the cloud's Hall
+// of each AI ruleset (js/cloud.js keeps a Hall per ruleset), never mixed with the versions'. The window is the remake's own.
+const isAIRules = (r) => famKey(familyOf(r)) === 'remake';
+const aiHallRulesets = () => Object.keys(HO.RULESETS).filter(r => isAIRules(r) && !HO.RULESETS[r].hidden);
+const aiGame = () => !!(G && isAIRules(G.rules));
+function aiHallTables() {
+  let T = {}; try { T = JSON.parse(localStorage.getItem('ho5.hall.ai') || '{}') || {}; } catch (e) { T = {}; }
+  return { fame: T.fame || [], shame: T.shame || [] };
+}
+function aiHallRecord() {
+  if (!aiGame()) return;
+  const done = G.aiHallDone = G.aiHallDone || {};
+  for (const p of G.online ? [me()] : HO.humans(G)) {
+    if (done[p.id]) continue;
+    const won = !!G.over && (G.winners || [G.winner]).includes(p.id);
+    if (!won && !G.over && p.alive !== false) continue;
+    done[p.id] = 1;
+    const kind = won ? 'fame' : 'shame', humans = HO.humans(G).length;
+    const e = { name: p.name, time: Math.floor(Date.now() / 1000), difficulty: 0, year: G.year, humans, computers: G.players.length - humans,
+      armageddons: G.armageddons || 0, rules: G.rules, skin: (window.HOSKINS && HOSKINS.current) || null };
+    const T = aiHallTables(); T[kind].unshift(e); T[kind] = T[kind].slice(0, 100);
+    try { localStorage.setItem('ho5.hall.ai', JSON.stringify(T)); } catch (err) {}
+    cloudHall({ rules: G.rules, edition: editionLabel(G.rules), kind, entry: Object.assign({}, e), name: p.name });
+  }
+}
+function openAIHall(kind, everyone) {
+  const which = kind === 'shame' ? 'shame' : 'fame', eds = aiHallRulesets();
+  const ed = UI.aiHallRules === '*' || eds.includes(UI.aiHallRules) ? UI.aiHallRules : (aiGame() ? G.rules : '*'), all = ed === '*';
+  everyone = !!(everyone && CLOUD);
+  const title = which === 'shame' ? 'Hall of Shame' : 'Hall of Fame', cols = '92fr 100fr 60fr 110fr 80fr';
+  const cells = (e) => [e.name + (e.mine ? ' (you)' : ''), new Date((e.time || 0) * 1000).toLocaleDateString(UIL.lang || 'en'), String(e.difficulty), e.rules && HO.RULESETS[e.rules] ? editionLabel(e.rules) : '', e.skin ? skinName(e.skin) : ''].map((c, i) => (i === 2 ? (e.year ? String(e.year) : '') : c));
+  const box = el('div', { class: 'hbox' });
+  const edSel = el('label', { class: 'hed' }, el('span', null, 'Edition'), ' ', el('select', { 'aria-label': 'Edition', onchange: (e) => { UI.aiHallRules = e.target.value; openAIHall(kind, everyone); } },
+    el('option', { value: '*', selected: all ? 'selected' : false }, 'All AI rules'),
+    ...eds.map(r => el('option', { value: r, selected: ed === r ? 'selected' : false }, editionLabel(r)))));
+  const radio = (label, on, go) => el('label', { class: 'chk' }, el('input', { type: 'radio', name: 'hallwhere', checked: on ? 'checked' : false, onchange: go }), el('span', null, label));
+  const where = CLOUD ? el('div', { class: 'hwhere', role: 'radiogroup', 'aria-label': 'Whose games' },
+    radio('This computer', !everyone, () => openAIHall(kind, false)), radio('Everyone', everyone, () => openAIHall(kind, true))) : null;
+  if (everyone) hallEveryone(kind, ed, cells, cols, box, 'new', () => {}, aiHallRulesets);
+  else {
+    const L = aiHallTables()[which].filter(e => all || e.rules === ed);
+    box.append(hallListBox(L.map(cells), cols, 0, null, null));
+    if (!L.length) box.append(el('p', { class: 'sub' }, 'Nobody is in it yet.'));
+  }
+  const body = el('div', { class: 'hall hall-list' },
+    el('div', { class: 'htitle' }, title),
+    el('p', { class: 'sub' }, 'The AI-made rules keep their own Hall: their games are kept apart from the original versions’.'),
+    edSel, where, hallHeads(['Name', 'When', 'Game Date', 'Edition', 'Skin'], cols), box,
+    el('div', { class: 'btns' }, el('button', { onclick: closeModal }, 'OK')));
+  modal(title, body, { cls: 'mid hallwin' });
+}
 function openHall(kind, at, everyone) {
+  if (aiGame()) { openAIHall(kind, everyone); return; } // (the AI rules' own Hall)
   if (!hasHall(G)) return;
   if (skinWindow('hall', kind, at, everyone)) return;
   const H = HO.rules(G).hall, W = H.words || {}, which = kind === 'shame' ? 'shame' : 'fame';
@@ -2811,11 +2911,15 @@ function openMasterList() {
 }
 function doEndTurn(confirmed) {
   if (!G || G.over) return;
+  if (turnLock('endTurn')) return; // (Windows 4.0.5's End Turn again: FUN_0046e5f5)
   if (UI.route) finishRoute();
   if (confirmed !== true && confirmed !== 'progress' && HO.feature(G, 'buildQueue') && G.opts.underfundWarnings !== false) { // (off: the Mac 1.0 skin's Spending Warnings, its manual p. 38)
     const rs = HO.rules(G), starved = rs.underfunded ? rs.underfunded(G, me()) : HO.colonies(G, ME).filter(s => s.id !== me().homeStar && !(me().budget.col[s.id] > 0));
     // 1.2's ALRT 5060 (GiveSpendingWarning @102498): one question for all of them, its own words and buttons
     const aw = starved.length ? alertWords('spend') : null;
+    // (with Full Hoedown's "Every version's jokes": a colony named Kansas, Hope or Ship asks its joke instead, with the same buttons: HO.hoedownLetEmDie)
+    const lj = starved.length ? HO.hoedownLetEmDie(G, starved) : null;
+    if (lj) { confirmBox(HO.say(G, lj), () => doEndTurn(true), 'underfunded', aw ? [aw[1], aw[2]] : null, true); return; }
     if (aw) { confirmBox(aw[0], () => doEndTurn(true), 'underfunded', [aw[1], aw[2]]); return; }
     if (starved.length && rs.underfunded) { confirmBox(`${starved.map(s => s.name).join(', ')} ${starved.length === 1 ? 'isn’t' : 'aren’t'} getting enough money to cover ${starved.length === 1 ? 'its' : 'their'} losses. Ending the turn will cost colonists, and a colony left with none is abandoned. Go ahead?`, () => doEndTurn(true), 'underfunded'); return; }
     if (starved.length) { confirmBox(`You aren’t spending any money on ${starved.map(s => s.name).join(', ')}. Ending the turn will abandon ${starved.length === 1 ? 'it' : 'them'}. Go ahead?`, () => doEndTurn(true), 'underfunded'); return; }
@@ -2840,7 +2944,7 @@ function doEndTurn(confirmed) {
   }
   if (!playTurn('End Turn', before)) return;
   awardMasterPoints(); awardEditionPoints(); awardGameCenter();
-  recordHall();
+  recordHall(); aiHallRecord();
   Sound.play(11111);
   for (const p of HO.humans(G)) addTurnNotes(p);
   if (hotSeat()) { const first = seatOrder()[0] || me(); G.cur = first.id; save(true); handOver(first); return; }
@@ -3009,9 +3113,10 @@ function alertWords(key) {
   const A = G && HO.rules(G).alertWords, w = A && A[key];
   return w ? w[(G.opts && G.opts.lang) || HO.ownLanguage(HO.ownRules(G))] || null : null;
 }
-function confirmBox(text, yes, kind, labels) {
-  // a skin's own alert for a kind of question ('underfunded': the colonies left short at End Turn): T.alert(kind, text, yes)
-  if (kind && T.alert && T.alert(kind, text, yes)) return;
+function confirmBox(text, yes, kind, labels, own) {
+  // a skin's own alert for a kind of question ('underfunded': the colonies left short at End Turn): T.alert(kind, text, yes, own)
+  // (own: the text is the question's own words this time, not the remake's stand-in for the program's: Full Hoedown's Let 'em Die jokes)
+  if (kind && T.alert && T.alert(kind, text, yes, own)) return;
   if (!kind && T.confirm && T.confirm(text, yes, labels)) return; // (a skin's own question box for the plain "Are you sure?")
   const no = el('button', { class: 'quiet', onclick: closeModal }, labels ? labels[1] : 'Cancel'), ok = el('button', { onclick: () => { closeModal(); yes(); } }, labels ? labels[0] : 'OK');
   const w = modal('Are you sure?', el('div', null, text.nodeType ? text : el('p', null, text), el('div', { class: 'btns right' }, no, ok)), { cls: 'small alert' });
@@ -3053,6 +3158,21 @@ window.addEventListener('keydown', (e) => {
 }, true);
 // an alert of the program's own over what is open (the New Game window stays), in the language it is written in (lang: a French
 // edition's box is French whatever the page's language): its paragraphs and an OK
+// an online order after End Turn (rs.turnEnded): the page has sent its orders
+// and waits. Windows 4.0.5 (FUN_0042f455) counts the tries and shows string 525
+// at the third; Mac 4.0.5 (GiveTurnEndedWarning) beeps the first two and shows
+// STR# 6180 #25 at the third; 5.0.5 only beeps (SysBeep, player byte +4 set).
+// act names the order; true means refused.
+const TL = { n: 0 };
+function turnLock(act) {
+  if (!G || !G.online || !ONL.sent || G.over) return false;
+  const t = HO.rules(G).turnEnded;
+  if (!t || !t.acts.includes(act)) return false;
+  if (t.how === 'beep') { beep(); return true; }
+  TL.n++;
+  if (TL.n > 2) { TL.n = 0; alertOver([HO.say(G, t.text)]); } else if (t.how === 'beep2') beep();
+  return true;
+}
 function alertOver(paras, lang) {
   if (T.alertBox) { const b = T.alertBox(paras, lang); if (b) return b; } // (a skin may draw an alert of its program at the program's rectangles: the Mac 2.0.1 skins)
   const done = () => { back.remove(); };
@@ -3424,6 +3544,7 @@ function organizeStyle() { return !!G && !G.over && HO.rules(G).organizeFleets; 
 const organizeName = () => (G && HO.rules(G).organizeWord) || (organizeStyle() === 'ios' || organizeStyle() === 'palm' ? 'Organize fleets…' : 'Group fleets…'); // (rs.organizeWord: the version's own name, 4.0.5's "Organize Ships…")
 const pileStance = (f, did) => f.dstance && f.dstance[did] != null ? f.dstance[did] : (f.delayed ? 1 : 0) | (f.stance === 'defensive' ? 2 : f.stance === 'offensive' ? 4 : 0);
 function openOrganize(sid) {
+  if (turnLock('organize')) return;
   const style = organizeStyle();
   if (!style || sid == null) return;
   if (style === 'ios' && skinWindow('organize', sid)) return;
@@ -3652,8 +3773,8 @@ function openBattle(bid, live) { // (live: announced in the turn's reports, not 
   if (modern()) {
     body.append(battleReport(b));
   }
-  b._stop = false;
-  modal(`Battle at ${G.stars[b.star].name}, ${b.year}` + (b.duel != null ? `, duel ${b.duel + 1}` : ''), body, { cls: 'wide', onClose: () => { b._stop = true; } });
+  bview(b).stop = false;
+  modal(`Battle at ${G.stars[b.star].name}, ${b.year}` + (b.duel != null ? `, duel ${b.duel + 1}` : ''), body, { cls: 'wide', onClose: () => { bview(b).stop = true; } });
   const x = c.getContext('2d');
   // layout: sides spread horizontally
   const sides = b.sides;
@@ -3710,7 +3831,7 @@ function openBattle(bid, live) { // (live: announced in the turn's reports, not 
   const center = (i) => i < 0 ? { x: pl.x, y: pl.y } : { x: pos[i].x + pos[i].w / 2, y: pos[i].y + pos[i].h / 2 };
   let r = 0, e = 0;
   const step = () => {
-    if (b._stop) return;
+    if (bview(b).stop) return;
     if (r >= b.rounds.length) {
       drawAll();
       const mine = (b.survivors[0] || 0);
@@ -3784,8 +3905,8 @@ function openBattlePanel(b, live) {
   }
   // (rs.battleFaces, 1.2's DLOG 7010: no title, one button, "Skip", which ends the shooting, and closes the window once it is over)
   if (rs.battleFaces && !modern()) body.append(el('div', { class: 'btns right' }, el('button', { onclick: () => { if (over) closeModal(); else finish(); } }, 'Skip')));
-  b._stop = false;
-  modal(rs.battleFaces ? '' : `Battle at ${G.stars[b.star].name}, ${b.year}` + (b.duel != null ? `, duel ${b.duel + 1}` : ''), body, { cls: 'wide', label: 'Summary of battle', onClose: () => { b._stop = true; } });
+  bview(b).stop = false;
+  modal(rs.battleFaces ? '' : `Battle at ${G.stars[b.star].name}, ${b.year}` + (b.duel != null ? `, duel ${b.duel + 1}` : ''), body, { cls: 'wide', label: 'Summary of battle', onClose: () => { bview(b).stop = true; } });
   const x = c.getContext('2d');
   const font = T.battleFont || 'Geneva, Verdana, sans-serif', ink = dark ? '#000' : '#e8e8f0', sub = dark ? '#000' : '#b9bdd6';
   // each group's cell; each ship's place is its group's
@@ -3871,7 +3992,7 @@ function openBattlePanel(b, live) {
   const center = (i) => i < 0 ? (planetAt || { x: W / 2, y: H / 2 }) : (where.get(i) || { x: W / 2, y: H / 2 });
   let r = 0, e = 0;
   const step = () => {
-    if (b._stop) return;
+    if (bview(b).stop) return;
     if (r >= b.rounds.length) {
       over = true; drawAll();
       status.textContent = rs.battleFaces ? '' : battleOver(b, b.sides);
@@ -3889,13 +4010,13 @@ function openBattlePanel(b, live) {
       const edge = (c) => (c && c.hw != null ? c.x + (c.col ? -c.hw : c.hw) : c.x);
       return { x1: edge(a), y1: a.y, x2: edge(t), y2: t.y, a: ev.a, snd: ev.snd, q, si: ev.si };
     });
-    const gen0 = b._gen || 0;
+    const gen0 = bview(b).gen;
     const rest = () => {
-      if (b._stop || (b._gen || 0) !== gen0) return; // (skipped while a skin's flight was on its way)
+      if (bview(b).stop || bview(b).gen !== gen0) return; // (skipped while a skin's flight was on its way)
       drawAll(shots);
-      const next = () => { if (b._stop || (b._gen || 0) !== gen0) return; e += evs.length; setTimeout(step, (GAPS ? GAPS.shot : Math.max(18, 110 - b.rounds[r].length * 2)) * VB.f); };
+      const next = () => { if (bview(b).stop || bview(b).gen !== gen0) return; e += evs.length; setTimeout(step, (GAPS ? GAPS.shot : Math.max(18, 110 - b.rounds[r].length * 2)) * VB.f); };
       // (T.battleKill(ctx, target, { IMG, b, then, VB, alive }): 'wait' when the skin animates the death itself and calls then)
-      if (T.battleKill && ev.k && !ev.p) { if (T.battleKill(x, t, { IMG, b, then: next, VB, live: () => !b._stop && (b._gen || 0) === gen0 }) === 'wait') return; }
+      if (T.battleKill && ev.k && !ev.p) { if (T.battleKill(x, t, { IMG, b, then: next, VB, live: () => !bview(b).stop && bview(b).gen === gen0 }) === 'wait') return; }
       else if (VB.full && ev.k && !ev.p) x.drawImage(IMG.debris, 0, 0, 288, 138, t.x - 30, t.y - 18, 60, 36);
       next();
     };
@@ -3904,7 +4025,7 @@ function openBattlePanel(b, live) {
     rest();
   };
   const finish = () => {
-    b._gen = (b._gen || 0) + 1;
+    bview(b).gen++;
     for (; r < b.rounds.length; r++, e = 0) {
       for (; e < b.rounds[r].length; e++) { const ev = b.rounds[r][e]; if (ev.f != null && !ev.p) hurt[ev.ti] = { n: ++seq, f: ev.f }; if (ev.k && !ev.p) alive[ev.ti] = false; }
       if (b.popR) pop = b.popR[r];
@@ -4019,7 +4140,7 @@ function openPlayers() {
     }
     // (3.0.1's first year: the Alliances command is dimmed, so the pact boxes stay as they are; Compare Players is this window without them)
     const chk = (kind, on) => el('input', { type: 'checkbox', checked: on ? 'checked' : false, disabled: menuDim('alliances') ? 'disabled' : false, 'aria-label': (kind === 'ally' ? 'Ally with ' : 'Best buddies with ') + p.name,
-      onchange: (e) => { HO.setPact(G, ME, p.id, kind, e.target.checked); save(); closeModal(); openPlayers(); } });
+      onchange: (e) => { if (turnLock('alliances')) { e.target.checked = !e.target.checked; return; } HO.setPact(G, ME, p.id, kind, e.target.checked); save(); closeModal(); openPlayers(); } });
     tb.append(el('tr', { class: p.alive ? '' : 'dead' }, el('td', null, el('img', { src: A.img[face], alt: '', class: 'face' })), el('td', null, p.human ? p.name + ' (you)' : p.name), el('td', null, String(seen)), el('td', null, status),
       pacts ? el('td', null, p.id === ME || !p.alive ? '' : chk('ally', (mine.allies || []).includes(p.id))) : null,
       buddies ? el('td', null, p.id === ME || !p.alive ? '' : chk('buddy', (mine.buddies || []).includes(p.id))) : null));
@@ -4170,6 +4291,7 @@ function giveSlider(max, label, onval, o) {
   return s;
 }
 function openGive() {
+  if (turnLock('give')) return;
   if (menuDim('give')) return;
   if (skinWindow('give')) return; // (a skin's own: the 1.2 skin's, which also does the gift limit and the nobody-to-give-to cases)
   const W = G && HO.rules(G).giveWindow;
@@ -4368,6 +4490,7 @@ function openCanned(C) {
   modal(C.title, f, { cls: 'mid' });
 }
 function openChat() {
+  if (turnLock('message')) return;
   if (menuDim('chat')) return;
   if (skinWindow('chat')) return;
   if (HO.rules(G).cannedChat) { openCanned(HO.rules(G).cannedChat); return; }
@@ -4412,6 +4535,7 @@ function openFixSpending() {
 // the version's own words for a window (rs.windowWords, 5.0.5: its PPobs)
 const winWords = (k) => (G && (HO.rules(G).windowWords || {})[k]) || null;
 function openDip() {
+  if (turnLock('dip')) return;
   if (skinWindow('dip')) return;
   const p = me();
   // 5.0.5's Dip Into Savings (PPob 157): the question, a slider standing up,
@@ -4437,6 +4561,7 @@ function openDip() {
   modal('Dip into savings', f, { cls: 'small' });
 }
 function openSurrender() {
+  if (turnLock('surrender')) return;
   if (menuDim('surrender')) return;
   if (skinWindow('surrender')) return;
   const p = me();
@@ -4474,6 +4599,7 @@ function openSurrender() {
   modal('Surrender', f, { cls: 'mid' });
 }
 function toggleArmageddon() {
+  if (turnLock('armageddon')) return;
   if (skinWindow('armageddon')) return;
   const p = me();
   if (p.armageddon) { HO.setArmageddon(G, ME, false); toast(HO.say(G, HO.DATA.alerts[4] || 'Whew!')); save(); return; }
@@ -4899,7 +5025,7 @@ function runAutoPlay(o) {
     const before = HO.save(G);
     me().auto = o.computer;
     if (!playTurn('Auto play', before)) { finish(); return; }
-    me().auto = false; awardMasterPoints(o.computer); awardEditionPoints(o.computer); awardGameCenter(); recordHall(); save();
+    me().auto = false; awardMasterPoints(o.computer); awardEditionPoints(o.computer); awardGameCenter(); recordHall(); aiHallRecord(); save();
     renderPanel(); draw();
     const stop = me().inbox.some(m => (o.won && isBattleNews(m) && wonBattle(m)) || (o.lost && isBattleNews(m) && !wonBattle(m)) || (o.news && !m.quiet && !isBattleNews(m) && !m.chat));
     $('#title').textContent = `${me().name} in ${G.opts.galaxy || 'Milky Way'} in ${G.year}${titleTag()} (auto play)`;
@@ -5294,7 +5420,7 @@ function openPrefs() {
       el('span', null, 'Modern conveniences in this game (automatic routes, the map follows the news and written reports)')) : null,
     sizeChoice(), // (Interface size: the iOS and Android skins, with modern conveniences on; this window had left it out)
     lookOptions('prefs'), // (a skin's look options: the DOS skin's Windows 3.1 colours)
-    box('tips', 'Explain things when the pointer rests on them (text from the original manual)'),
+    box('tips', 'Help tips, with modern conveniences: the manual’s help when the pointer rests on something'),
     autoPlayWhere() === 'prefs' ? prefsAutoPlay() : null), { cls: 'small' });
 }
 // 5.0.5's Preferences window (PPob 139, rs.prefsWindow) in its own words, with
@@ -5328,7 +5454,7 @@ function prefs505(W) {
     el('label', { class: 'chk' }, el('input', { type: 'checkbox', checked: modern() ? 'checked' : false, onchange: (e) => setModern(e.target.checked) }), el('span', null, 'Modern conveniences in this game (automatic routes, the map follows the news and written reports)')),
     sizeChoice(), // (Interface size: the iOS and Android skins, with modern conveniences on)
     lookOptions('prefs'),
-    el('label', { class: 'chk' }, el('input', { type: 'checkbox', checked: Prefs.tips ? 'checked' : false, onchange: (e) => { Prefs.tips = e.target.checked; savePrefs(); } }), el('span', null, 'Explain things when the pointer rests on them (text from the original manual)')),
+    el('label', { class: 'chk' }, el('input', { type: 'checkbox', checked: Prefs.tips ? 'checked' : false, onchange: (e) => { Prefs.tips = e.target.checked; savePrefs(); } }), el('span', null, 'Help tips, with modern conveniences: the manual’s help when the pointer rests on something')),
     tempChoice(),
     autoPlayWhere() === 'prefs' ? prefsAutoPlay() : null];
   modal(W.title, el('div', { class: 'prefs' },
@@ -5374,7 +5500,7 @@ function remakeOptions(sound) {
     chk(modern(), (e) => setModern(e.target.checked), 'Modern conveniences in this game (automatic routes, the map follows the news and written reports)'),
     sizeChoice(),
     lookOptions('prefs'),
-    chk(Prefs.tips, (e) => { Prefs.tips = e.target.checked; savePrefs(); }, 'Explain things when the pointer rests on them (text from the original manual)'),
+    chk(Prefs.tips, (e) => { Prefs.tips = e.target.checked; savePrefs(); }, 'Help tips, with modern conveniences: the manual’s help when the pointer rests on something'),
     tempChoice(),
     autoPlayWhere() === 'prefs' ? prefsAutoPlay() : null)];
 }
@@ -5670,7 +5796,7 @@ function openAbout() {
     N.credit ? el('p', { class: 'sub credit-src' }, N.credit) : null, // (where this version's originals came from, Jake's credit)
     part('When it came out', N.released, 'released'),
     rs.hoedown ? el('section', { class: 'vnotes' }, el('h4', null, 'Full Hoedown'),
-      // (3.0.1 and 1.2 have no joke of their own to turn up: their box is for "Every version's jokes")
+      // (1.2 has no joke of its own to turn up: its box is for "Every version's jokes")
       el('p', { class: 'sub' }, (rs.hoedown.items || []).length
         ? `${G && HO.hoedown(G) ? 'On in this game' : 'Off in this game'} (New Game and the Ho menu turn it on and off): ${rs.version || rs.id}’s own jokes at their most, and only Delta Tao’s. The game plays the same.`
         : `${G && HO.hoedown(G) ? 'On in this game' : 'Off in this game'} (New Game and the Ho menu turn it on and off). ${rs.version || rs.id} has no random joke of its own to turn up.`),
@@ -5934,7 +6060,9 @@ function manualFor(id) {
   const e = manualEntry(id), lang = UIL.lang || 'en';
   const m = e && !Array.isArray(e) ? (e[lang] || e.en) : (e || ['assets/manuals/5.0.5/index.html', 'Spaceward Ho! 5 manual']);
   // the patch's correction of the printed DOS manual's typos (rs.fixes 'manualTypos'; the pages read ?patch=1, assets/manuals/2.0-dos-printed/typos.js)
-  return !id && G && HO.fixed(G, 'manualTypos') && /2\.0-dos-printed/.test(m[0]) ? [m[0] + '?patch=1', m[1]] : m;
+  // and its repair of 5.0.5's help book's dead links (rs.fixes 'manualLinks'; assets/manuals/5.0.5/links.js)
+  const patched = G && ((HO.fixed(G, 'manualTypos') && /2\.0-dos-printed/.test(m[0])) || (HO.fixed(G, 'manualLinks') && /\/5\.0\.5(-[a-z]{2})?\//.test(m[0])));
+  return !id && patched ? [m[0] + '?patch=1', m[1]] : m;
 }
 // the manual (or help page) is English while the interface isn't
 const manualEnglish = () => { const e = manualEntry(), own = e && !Array.isArray(e) ? e : null; return UIL.lang !== 'en' && !(own && own[UIL.lang]); };
@@ -6491,11 +6619,11 @@ if (CLOUD) CLOUD.onChange((u) => { if (u) cloudPrefsSync(); });
 
 // The Hall window's Everyone list: the 25 newest or best entries of this
 // ruleset's shared Hall, in the version's own columns
-function hallEveryone(kind, ed, cells, cols, box, order, onRows) {
+function hallEveryone(kind, ed, cells, cols, box, order, onRows, list) {
   box.innerHTML = '';
   box.append(el('p', { class: 'sub' }, 'Loading the Hall everyone shares…'));
   // (every edition's: each edition's 25, newest or best of them all first; js/cloud.js keeps a Hall per ruleset)
-  const eds = ed === '*' ? hallRulesets() : [ed];
+  const eds = ed === '*' ? (list || hallRulesets)() : [ed];
   Promise.all(eds.map(r => CLOUD.hallTop(r, kind, order).then(L => L.map(e => Object.assign({ rules: r }, e))))).then((Ls) => {
     const key = (e) => order === 'top' ? (e.difficulty || 0) : (e.time || 0);
     const L = Ls.flat().sort((a, b) => key(b) - key(a)).slice(0, 25);
@@ -6541,6 +6669,8 @@ const onlineNames = () => (ONL.card ? (ONL.card.seats || []).map(u => ((ONL.card
 // the test tools read where the page is (read only)
 window.HOONLINE_VIEW = () => ({ id: ONL.id, turn: ONL.turn, seat: ONL.seat, status: ONL.card && ONL.card.status, sent: ONL.sent, digest: ONL.start && OL() ? OL().digest(ONL.start) : null,
   year: G && G.online ? G.year : null, battles: G && G.online ? G.stat.battles : 0, waiting: onlineWaiting().map(pid => onlineNames()[pid]), checks: ONL.checks.slice(), self: ONL.self.slice(), over: !!(G && G.over) });
+// and, for a replay that didn't match, what it was played from (the turn this page played last, and the one it replayed)
+window.HOONLINE_DEBUG = () => ({ played: ONL.lastPlayed || null, mismatch: ONL.lastMismatch || null });
 // sign in first (the Account window), then fn(user)
 function withAccount(fn) {
   if (!CLOUD) return;
@@ -6716,7 +6846,7 @@ function enterTurn(json, turn, prev, opening) {
     UI.sel = G.stars[p.homeStar].owner === ME ? p.homeStar : ((HO.colonies(G, ME)[0] || G.stars[p.homeStar]).id);
     if (opening) { UI.selFleet = null; UI.fitted = false; fit(); }
     if (UI.selFleet != null && !G.fleets.some(f => f.id === UI.selFleet)) UI.selFleet = null;
-    if (!opening) { awardMasterPoints(); awardEditionPoints(); awardGameCenter(); recordHall(); }
+    if (!opening) { awardMasterPoints(); awardEditionPoints(); awardGameCenter(); recordHall(); aiHallRecord(); }
     addTurnNotes(p);
     save(); renderPanel(); draw(); showMessages();
   });
@@ -6768,6 +6898,7 @@ function playOnlineTurn() {
     const inputs = onlineInputs(c, orders);
     const r = OL().play(ONL.start, inputs);
     if (r.notes.length) console.warn('[HO online]', r.notes.join('; '));
+    ONL.lastPlayed = { turn, start: ONL.start, inputs, digest: r.digest }; // (for HOONLINE_DEBUG)
     ONL.processed[id + ':' + turn] = r.digest;
     return CLOUD.games.advance(id, turn, r.json, r.digest, r.G.year, r.G.over, inputs.resigned);
   }).then((res) => { if (res === 'late') ONL.processed[id + ':' + turn] = null; }, (e) => { ONL.processed[id + ':' + turn] = null; toast(CLOUD.errorText(e)); })
@@ -6809,8 +6940,11 @@ function newTurnArrived(c, prevTurn) {
     // else the same orders played here, from the state this page had (when it still has it)
     if (prevStart && c.turn === prevTurn + 1) {
       CLOUD.games.orders(id, prevTurn).then((orders) => {
-        const r = OL().play(prevStart, onlineInputs(c, orders, (st.resigned || []).map(pid => (c.seats || [])[pid])));
+        const inputs = onlineInputs(c, orders, (st.resigned || []).map(pid => (c.seats || [])[pid])), r = OL().play(prevStart, inputs);
         check.ok = check.ok && r.digest === st.hash; check.replayed = true;
+        // (where the two games part, for the console and tools/online-test.js: the shared parts, messages left out, then the messages)
+        if (r.digest !== st.hash) { try { const a = OL().canon(r.G), b = OL().canon(HO.load(st.json)); check.at = OL().firstDiff(a, b) || 'messages'; } catch (e) { check.at = String(e && e.message); }
+          ONL.lastMismatch = { turn: c.turn, start: prevStart, inputs, digest: r.digest, state: st.json, hash: st.hash }; }
       }).catch(() => { check.replayed = false; }).then(go);
     } else go();
   }).catch((e) => { ONL.arriving = -1; toast(CLOUD.errorText(e)); });
@@ -7409,7 +7543,7 @@ function quitToTitleNow() {
 function setupMenus(again) {
   const menus = {
     Game: [['New game…', newGameDialog], [() => (G && HO.rules(G).switchPlayers) || 'End turn and switch players', () => switchPlayers(), () => !!(G && HO.rules(G).switchPlayers && hotSeat())], ['Auto-play this turn', () => playOneTurn(), () => autoPlayOwn('turn')], ['Auto play…', () => G && !G.over && (hotSeat() || G.online ? toast('Auto play is for one-player games.') : openAutoPlay()), () => autoPlayOwn('auto')], ['Online game…', () => openOnlineInfo(), () => !!(G && G.online)], ['Preferences…', openPrefs], ['Saved games…', () => openSavedGames(), () => !!(screensOf(rulesId()) || {}).savedGames], ['Account saves…', () => openAccountSaves(), () => !!CLOUD], ['Export this game…', () => exportGame(), () => !!G], ['Import a game…', () => importGame()], ['Rank history…', openRanks, () => !G || hasRanks(G)], [() => ((HO.RULESETS[rulesId()] || {}).gameCenter || {}).menu || 'Rank and Game Center…', openGameCenter, () => !!(HO.RULESETS[rulesId()] || {}).gameCenter],
-      ['Master Point List…', () => openMasterList(), () => hasHall(G) && HO.rules(G).hall.master !== false], ['Hall of Fame…', () => openHall('fame'), () => hasHall(G)], ['Hall of Shame…', () => openHall('shame'), () => hasHall(G)], ['-'], ['Quit to title', quitToTitle]],
+      ['Master Point List…', () => openMasterList(), () => hasHall(G) && HO.rules(G).hall.master !== false], ['Hall of Fame…', () => openHall('fame'), () => hasHall(G) || aiGame()], ['Hall of Shame…', () => openHall('shame'), () => hasHall(G) || aiGame()], ['-'], ['Quit to title', quitToTitle]],
     Ships: [['Build ships at selected colony…', () => { if (G && UI.sel != null && G.stars[UI.sel].owner === ME) openBuild(UI.sel); else toast('Select one of your colonies first.'); }], ['Review battle…', () => G && openBattleList()], ['List all fleets…', () => G && openFleetList()],
       [() => scrapWords('fleet')[G && curFleet() && curFleet().scrap301 ? 1 : 0], () => { if (!G || G.over) return; const f = curFleet(); if (f) toggleScrapFleet(f); else toast('Select one of your fleets first.'); }, () => marksScrap()],
       [() => (G && !T.ownOrganize && organizeName()), () => { if (G && UI.sel != null) openOrganize(UI.sel); }, () => !!organizeStyle() && !T.ownOrganize], // (T.ownOrganize: a skin whose menus carry the program's own Organize; then the page's item is not shown at all: its words were empty, a blank row)
@@ -7439,6 +7573,8 @@ function setupMenus(again) {
     [MODERN_TEXT.replace(/:.*/, ''), () => { if (G) setModern(!modern()); else toast('Modern conveniences are chosen for each game: start or continue one first.'); }, null, () => modern()],
     // (any version's auto play for this game, the only one for a version that had none: modern conveniences; Jake, 5 Dec 2026)
     ['Auto play, any version…', () => openAutoPlayPicker(), () => !!(G && !G.over && modern())],
+    // (the manual's help when the pointer rests: a modern convenience, ticked unless turned off here; Jake, 14 Dec 2026)
+    ['Help tips', () => { Prefs.tips = !Prefs.tips; savePrefs(); tipHide(); }, () => !!(G && modern()), () => Prefs.tips],
     // (not in an online game: the language and Hoedown are everyone's, chosen at New Game)
     ['Full Hoedown', () => setHoedown(!hoedownOn()), () => !!(G && !G.online && HO.ownRules(G).hoedown), () => hoedownOn()],
     // (only while Full Hoedown is on)
@@ -7719,11 +7855,11 @@ function translationNoticeMaybe() {
 // Anything with data-help="key" explains itself, in the words of the
 // original manual (js/help.js), when the pointer rests on it, when it gets
 // keyboard focus, or on a long press on a touch screen.
-const Tip = { el: null, timer: 0, at: null };
+const Tip = { el: null, timer: 0, at: null, used: null, down: null };
 function tipShow(target) {
   const k = target.dataset.help, R = (window.HOHELP_RULES || {})[rulesId()] || {}, own = target.dataset.tiptext; // (own: a remake note, in the words it was made in)
   const h = own ? [own, null] : R[k] || (window.HOHELP || {})[k];
-  if (!h || !Prefs.tips) return;
+  if (!h || !tipsOn()) return;
   if (!Tip.el) { Tip.el = el('div', { class: 'tip', role: 'tooltip', id: 'hotip' }); document.body.append(Tip.el); }
   Tip.el.innerHTML = '';
   put(Tip.el, el('p', null, h[0]), el('small', null, own ? tl('A note from the remake') : `Adapted from the ${R[k] ? manualFor(R.manual)[1] : 'Spaceward Ho! 5 manual'}: ${h[1]}`), !own && UIL && UIL.lang !== 'en' && UIL.tr(h[0]) === h[0] ? inEnglish('This help is in English.') : null);
@@ -7744,21 +7880,37 @@ function tipHide() {
   if (Tip.at) Tip.at.removeAttribute('aria-describedby');
   if (Tip.el) Tip.el.hidden = true; Tip.at = null;
 }
-document.addEventListener('pointerover', (e) => {
+// The manual's help over the panel's things is the remake's own: no version had it (5.0.5's only tags are its graph buttons' few words,
+// js/skins/mac5/screen.js helpTag). A modern convenience (Jake, 14 Dec 2026), on unless the Ho menu's Help tips is unticked. It comes
+// when the mouse has rested half a second (5.0.5's own tags' wait, 30 ticks) on something it explains, and goes as soon as the mouse
+// moves (Jake's choice, so a tip never stays over what is being reached for); not while a button is held (a bar being dragged), and not
+// again over the thing just pressed until the pointer has left where it was (Tip.used: a drag's end draws the panel afresh, a new element
+// under the pointer): a click or a drag means the player is using it, not asking what it is. Focus shows the tip only when it came from
+// the keyboard (:focus-visible): a click focuses a bar too, and showed its tip at once. (Until 14 Dec 2026 they were on in every game,
+// 450 ms after the pointer came onto a thing, and stayed while it was there.)
+const tipsOn = () => modern() && Prefs.tips;
+const inUsed = (e) => { const r = Tip.used; return e.clientX >= r.left && e.clientX <= r.right && e.clientY >= r.top && e.clientY <= r.bottom; };
+document.addEventListener('pointermove', (e) => {
   if (e.pointerType === 'touch') return;
+  tipHide();
+  if (Tip.used && !inUsed(e)) Tip.used = null;
+  if (e.buttons || Tip.used || !tipsOn()) return;
   const t = e.target.closest && e.target.closest('[data-help], [data-tiptext]');
-  if (!t) { if (Tip.at) tipHide(); return; }
-  if (t === Tip.at) return;
-  tipHide(); Tip.timer = setTimeout(() => tipShow(t), 450);
+  if (t) Tip.timer = setTimeout(() => { if (t.isConnected) tipShow(t); }, 500);
 });
+document.addEventListener('pointerout', (e) => { if (e.pointerType !== 'touch' && !e.relatedTarget) tipHide(); }); // (out of the window)
 document.addEventListener('pointerdown', (e) => {
   tipHide();
-  if (e.pointerType !== 'touch') return;
   const t = e.target.closest && e.target.closest('[data-help], [data-tiptext]');
-  if (t) Tip.timer = setTimeout(() => tipShow(t), 550); // long press
+  Tip.used = t ? t.getBoundingClientRect() : null;
+  if (e.pointerType !== 'touch') return;
+  Tip.down = [e.clientX, e.clientY];
+  if (t) Tip.timer = setTimeout(() => tipShow(t), 500); // long press (the same half second)
 });
-document.addEventListener('pointerup', (e) => { if (e.pointerType === 'touch' && !Tip.at) clearTimeout(Tip.timer); });
-document.addEventListener('focusin', (e) => { const t = e.target.closest && e.target.closest('[data-help], [data-tiptext]'); if (t) tipShow(t); });
+// (a finger that moves is dragging, not pressing long)
+document.addEventListener('pointermove', (e) => { if (e.pointerType === 'touch' && Tip.down && !Tip.at && Math.hypot(e.clientX - Tip.down[0], e.clientY - Tip.down[1]) > 8) { clearTimeout(Tip.timer); Tip.down = null; } });
+document.addEventListener('pointerup', (e) => { Tip.down = null; if (e.pointerType === 'touch' && !Tip.at) clearTimeout(Tip.timer); });
+document.addEventListener('focusin', (e) => { const t = e.target.closest && e.target.closest('[data-help], [data-tiptext]'); if (t && e.target.matches(':focus-visible')) tipShow(t); });
 document.addEventListener('focusout', tipHide);
 document.addEventListener('keydown', (e) => { if (e.key === 'Escape') tipHide(); });
 
@@ -7768,18 +7920,18 @@ window.addEventListener('DOMContentLoaded', () => {
   // what a skin's hooks may use (the Amiga skin builds windows of its own with these)
   T.api = {
     get G() { return G; }, get ME() { return ME; }, UI, IMG, A, el, $, me, money, fmt, degF, gravF, toC, degText, panelFig,
-    toast, modal, closeModal, confirmBox, markYesNo, alertOver, renderPanel, prefReview, budgetScale: () => HO.barScale(G, 'budget', barPick()), flipBarScale, renderMsg, draw, save, Sound, beep, guard,
+    toast, modal, closeModal, confirmBox, markYesNo, alertOver, turnLock, renderPanel, prefReview, budgetScale: () => HO.barScale(G, 'budget', barPick()), flipBarScale, renderMsg, draw, save, Sound, beep, guard,
     shipPic, shipImgEl, starLook, fleetOrder, reportAction, msgIconEl, msgReportNo: (m) => { const l = originalLook(m); return l ? l.id : null; }, curFleet, centerOn, zoomAt, markInferred, resize, map: () => ({ w: mapW, h: mapH, ready: !!cv }),
     fit() { UI.fitted = false; fit(); draw(); }, clampView,
-    openBuild, openSplit, openOrganize, organizeStyle, openPlayers, openCompare, openSkills, openScrapTypes, openBattle, lastBattles, battleName, openReports, openAbout, openHelp, openWinHelp,
+    openBuild, openSplit, openOrganize, organizeStyle, openPlayers, openCompare, openSkills, openScrapTypes, openBattle, bview, lastBattles, battleName, openReports, openAbout, openHelp, openWinHelp,
     openRadicalHand, showRank, openWinWindows, openYouWon, openYouLost, // (the originals' own windows, for the tests)
     appFleetPaths: (c) => { if (G && UI.view) appFleetPaths(c); },
     quitToTitle, evacuateClick, evacuateHere, evacuateLabel, evacuateShown, // (the iOS skin's evacuate button beside the selected colony's bar)
     newGameDialog, saveCopy, titleScreen, hideTitle, continueChecked, importGame, exportGame, visibleTo, doEndTurn, flipBarScale, marksScrap, scrapWords, toggleScrapFleet,
     verOpts, modern, wheelRows, wheelList, wheelBox, hotSeat, openGameText, Prefs, savePrefs, switchPlayers, forceEndTurn, openBattleList, openFixSpending, lastBattles, playOneTurn, showMessages,
     // (and the windows tools/ui-lang-audit.js opens in every skin and language)
-    openPrefs, openAccount, openHall, hasHall, openMasterList, openRanks, openPoints, awardEditionPoints, recordHall, to405, to505, profile, rankOf, renamePlayer, renameChoice, leftoverGate, autoPlayOwn, openAutoPlayPicker, gameCenterRec, // (profile, rankOf: the rank window a skin draws itself)
-    arrivesText, markedLine, hallTables, playAgain, openTemperature, compareWords, tl, CMP_EN, CMP_ICONS, openSkillsList: () => openSkills(), hasCloud: () => !!CLOUD, cloudHall: (kind, order) => CLOUD.hallTop(G.rules, kind, order), cloudError: (e) => CLOUD.errorText(e), cloudUser: () => cloudUser(), // (what the iOS skin's own fleet list, Hall and Master Point List need)
+    openPrefs, openAccount, openHall, hasHall, openMasterList, openRanks, openPoints, awardEditionPoints, recordHall, aiHallRecord, openAIHall, to405, to505, profile, rankOf, renamePlayer, renameChoice, leftoverGate, autoPlayOwn, openAutoPlayPicker, gameCenterRec, // (profile, rankOf: the rank window a skin draws itself)
+    arrivesText, markedLine, hallTables, playAgain, openTemperature, compareWords, tl, CMP_EN, CMP_ICONS, openSkillsList: () => openSkills(), hasCloud: () => !!CLOUD, cloudHall: (kind, order, rules) => CLOUD.hallTop(rules || G.rules, kind, order), hallRulesets, hallLocal, hallDate, hallOf, hallEdition, cloudError: (e) => CLOUD.errorText(e), cloudUser: () => cloudUser(), // (what the iOS skin's own fleet list, Hall and Master Point List need)
     openGameCenter, switchPlayers, openFleetList, openStarList, exploredText, exploredData, openGive, openChat, winWords, others, menuDim, chatLimitToast, openNameStar, findRoute, autoRoute, runAutoPlay, autoPlaySliders, autoPlayWhere, openAutoPlaySettings, // (what a skin's own Give, Message, Dip and Surrender windows need)
     toggleArmageddon, openSkin, openSounds, openLanguage, openAutoPlay, openDip, openSurrender, openSavedGames, closeScreen, openPatchNotes,
     shiftItem, translationNotice, translationUrl,

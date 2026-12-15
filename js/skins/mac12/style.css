@@ -102,7 +102,7 @@ ul.reports li.inv12 { filter: invert(1); background: #fff; }
 /* the transient messages a later ruleset's controls give ("Your radical researchers have no projects yet."): not the classic page's dark
    pill but System 6's box, white with a black border and a hard shadow (the remake's own: 1.2 told these by a dialog or its message strip) */
 .toast { background: #fff; color: #000; border: 1px solid #000; border-radius: 0; box-shadow: 2px 2px 0 #000; padding: 5px 12px; font: 12px Geneva, Verdana, sans-serif; }
-/* the hover tip ("Explain things when the pointer rests on them", the remake's own): black on white, a hard shadow, no colour */
+/* the hover tip (Help tips, the remake's own: a modern convenience): black on white, a hard shadow, no colour */
 .tip { background: #fff; color: #000; border: 1px solid #000; border-radius: 0; box-shadow: 2px 2px 0 #000; font-family: Geneva, Verdana, sans-serif; }
 
 /* The full-screen pages (Saved Games, 1.2's own Open…; the iOS and Android rulesets' Saved games…) in System 6's manner, the remake's own: a

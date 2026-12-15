@@ -96,29 +96,7 @@ const evacuateToggle = {
   },
 };
 
-// CONFIRMED (FUN_00049496, the pen on a bar of the Spending Levels form, the same code for the
-// budget bars (kind 2) and the research bars (kind 1): FUN_1008a7a0's drag, line for line): a
-// research bar is dragged like a budget bar, per mille as the shares stand, the others in
-// proportion to their shares (each loses trunc(change x its share / their total)), all to 0
-// under a rise bigger than they hold, the fall split between them when they are all 0, and the
-// dragged bar 1,000 less the others (dragged to 0, the first bar takes what is left). No
-// research bar is locked (only below 0, which doesn't happen). The skin gives it the shares
-// as they were when the drag began (rs.dragTech, like rs.dragShare).
-function dragTechPalm(G, p, key, pm) {
-  const L = E.TECHS.filter(k => !(k === 'radical' && E.feature(G, 'noRadical')));
-  const idx = L.indexOf(key); if (idx < 0) return;
-  const v = L.map(k => Math.round((p.talloc[k] || 0) * 1000)), to = Math.max(0, Math.min(1000, pm)), delta = to - v[idx];
-  if (!delta) return;
-  const n = L.length - 1;
-  let sum = 0; v.forEach((x, i) => { if (i !== idx) sum += x; });
-  if (sum === 0 && delta < 0) { const q = trunc(-delta / Math.max(1, n)); v.forEach((x, i) => { if (i !== idx) v[i] = q < 2 ? 1 : q; }); }
-  else if (sum < delta && delta > 0) v.forEach((x, i) => { if (i !== idx) v[i] = 0; });
-  else if (sum !== 0) v.forEach((x, i) => { if (i !== idx) v[i] = x - trunc(delta * x / sum); });
-  let T = 0; v.forEach((x, i) => { if (i !== idx) T += x; });
-  if (to === 0) { v[idx] = 0; if (1000 - T > 0) { const j = idx === 0 ? 1 : 0; v[j] += 1000 - T; } }
-  else v[idx] = Math.max(0, 1000 - T);
-  L.forEach((k, i) => { p.talloc[k] = v[i] / 1000; });
-}
+// (the research bars' drag, FUN_00049496, is 5.0.5's FUN_1008a7a0 line for line: rs.dragTech, js/rules-original.js dragTech505)
 
 // CONFIRMED (the report strings tSTL 6020 against 5.0.5's STR# 6020, compared one by one; the
 // curly quotes of 5.0.5 are the Palm's own 0x92 / 0x93 / 0x94, which the string dump drops): where
@@ -338,6 +316,7 @@ function pileMove(G, f, did, to, count) {
   return to;
 }
 const rs = Object.assign(base, {
+  turnEnded: null, // (no network game: 5.0.5's ended-turn check, rules-original.js turnEnded, isn't theirs)
   exploredList: null, // (the Palm's list is List All's stars mode, tFRM 3600, which the Palm skin draws (js/skins/palm/screen.js); other skins: the page's own, openStarList)
   label: 'Palm OS 5 (2003)',
   // the bar charts: 5.0.5's log scale (FUN_00049e32 builds the table with
@@ -506,7 +485,7 @@ const rs = Object.assign(base, {
   pileMove,
   // 5.0.5's one-time fuel alert is a mouse drag's (FUN_1008c5f0); the Palm's stylus drag wasn't traced
   fuelAlert: null, interestShort: null, // 5.0.5's income view (the Palm's wasn't traced)
-  dragTech: dragTechPalm, msgText: msgTextPalm, messageEvacuate,
+  dragTech: O.dragTech, msgText: msgTextPalm, messageEvacuate,
   // CONFIRMED (FUN_0004435a, the Build Ships form's capacity; FUN_0004248a, the check box 0x709 sets
   // the dialog's byte +0x1aa, left 0 when the form opens): "Allow Debt" off, the most you can order is
   // worked out from Ship Savings (+0x4a); on, from Ship Savings less the borrowing limit (+0x52); then
@@ -536,7 +515,7 @@ rs.patchVersion = '1.0.4.1'; // the Palm program's own version is 1.0.4
 // the unofficial 1.0.4.1 patch (docs/fixes.md, "Palm"): 5.0.5's fixes where the
 // Palm code is the same (interest FUN_00050ed4; the computers are 5.0.5's), and
 // its own: the missing ship pictures (the Palm skin draws them)
-rs.fixes = O.fixes.filter(f => f.id !== 'twentyPlayers').concat([ // (the Palm's own palmHotSeat lifts its limits)
+rs.fixes = O.fixes.filter(f => f.id !== 'twentyPlayers' && f.id !== 'manualLinks').concat([ // (the Palm's own palmHotSeat lifts its limits; manualLinks: 5.0.5's help book, not the Palm's)
   { id: 'palmMessages', title: 'No more than three messages a turn',
     text: 'The game keeps room for three messages a turn, and the computers never send more, but nothing stopped you sending a fourth: it was written over your gifts for the turn and past the space the End Turn keeps for each player. The patch stops at three, as the Mac game did.' },
   { id: 'palmHotSeat', title: 'Several people can play on one device', maxHumans: 20, maxPlayers: 20, outfits: 20,

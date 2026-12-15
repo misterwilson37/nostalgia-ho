@@ -362,6 +362,7 @@ them holds a game rule, they only call the routines above.
 | StarNode | `selectedStar:num:` 0x10001ae04, `handleSingleTap` 0x10001bc28, `ccTouchBegan:` 0x10001bc8c, `ccTouchMoved:` 0x10001bcec, `ccTouchEnded:` 0x10001be60 |
 | FleetMovementMenu | `updateFleetPath:` 0x1000c90d0, `touchedPlanet:` 0x1000c9430, `moveFleet` 0x1000c94cc, `ourTouch:` 0x1000c978c, `ccTouchBegan:` 0x1000c9808, `ccTouchMoved:` 0x1000c995c, `ccTouchEnded:` 0x1000c9a44 |
 | StarInfoLayer, PlanetButtons | `fleetDragging:` 0x10001a000, 0x1000c3e10; `valueChanged:tag:` 0x100019308 (and PlanetInfoLayer 0x1000b38d0) |
+| The terraform / mine slider | `-[PlanetInfoLayer valueChanged:tag:]` 0x1000b38d0: Mine (+4) trunc(the value x 1,000), Terraform (+2) the rest; `updateData` 0x1000b2df4 sets the slider to Mine / 1,000; `+[StarInfoLayer shouldDrawTMBar:player:]` shows it when neither bar is -1. The value is the mining share, the blue part (the remake had it the wrong way round until 14 Dec 2026) |
 | CCMenuAdvanced, CCInertialMenu | `initWithItems:vaList:` 0x10001e684, `isTouchForMe:` 0x10001f5bc, `ccTouchBegan:` 0x10001f61c, `ccTouchEnded:` 0x10001f72c, `ccTouchMoved:` 0x10001f7cc; 0x1000aa180, 0x1000aa1ec, 0x1000aa254; the auto-play menus 0x1000aa33c, 0x1000aa38c |
 | CCScrollLayer | `init...` 0x100007fd4, `moveTick:` 0x100008250, touches 0x1000083b4, 0x1000083d8, 0x1000084f8 |
 | HoBarLayer | `whichBarTouched:bar:` 0x10000a33c, `ccTouchBegan:` 0x10000a558, `ccTouchMoved:` 0x10000a6d8, `handleTouch` 0x10000a734, `initHLogBarAmts` 0x10000ad78, `getHPercBarAmt:` 0x10000aeb8 |

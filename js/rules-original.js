@@ -2778,7 +2778,31 @@ const evacuateToggle = {
 // or, dragged to 0, the first bar of the list (the second when it is the first)
 // takes what is left. Bars that can't move keep their shares, so the total
 // can then be over 1,000. (4.0.5 used DetermineNewLevels here.) The remake
-// works it out once, from where the drag began.
+// does the same at every move, from where the last move left the shares.
+// CONFIRMED (FUN_1008a7a0, the bar control of the budget (kind 2) and the research window (any
+// other kind; bar 5, Radical, opens its window from its name); the Palm's FUN_00049496 line for
+// line, the iOS HoBarLayer's handleTouch): a
+// research bar is dragged like a budget bar, per mille as the shares stand, the others in
+// proportion to their shares (each loses trunc(change x its share / their total)), all to 0
+// under a rise bigger than they hold, the fall split between them when they are all 0, and the
+// dragged bar 1,000 less the others (dragged to 0, the first bar takes what is left). No
+// research bar is locked (only below 0, which doesn't happen). Each move of the pen starts from
+// the shares the last move left (rs.dragTech, like rs.dragShare).
+function dragTech505(G, p, key, pm) {
+  const L = E.TECHS.filter(k => !(k === 'radical' && E.feature(G, 'noRadical')));
+  const idx = L.indexOf(key); if (idx < 0) return;
+  const v = L.map(k => Math.round((p.talloc[k] || 0) * 1000)), to = Math.max(0, Math.min(1000, pm)), delta = to - v[idx];
+  if (!delta) return;
+  const n = L.length - 1;
+  let sum = 0; v.forEach((x, i) => { if (i !== idx) sum += x; });
+  if (sum === 0 && delta < 0) { const q = trunc(-delta / Math.max(1, n)); v.forEach((x, i) => { if (i !== idx) v[i] = q < 2 ? 1 : q; }); }
+  else if (sum < delta && delta > 0) v.forEach((x, i) => { if (i !== idx) v[i] = 0; });
+  else if (sum !== 0) v.forEach((x, i) => { if (i !== idx) v[i] = x - trunc(delta * x / sum); });
+  let T = 0; v.forEach((x, i) => { if (i !== idx) T += x; });
+  if (to === 0) { v[idx] = 0; if (1000 - T > 0) { const j = idx === 0 ? 1 : 0; v[j] += 1000 - T; } }
+  else v[idx] = Math.max(0, 1000 - T);
+  L.forEach((k, i) => { p.talloc[k] = v[i] / 1000; });
+}
 function dragShare505(G, p, key, pm) {
   const L = slots505(G, p), k = key === 'savings' ? 'sav' : typeof key === 'number' || /^\d+$/.test(key) ? +key : key;
   const idx = L.indexOf(k); if (idx < 0) return;
@@ -3051,6 +3075,8 @@ E.registerRules('original', {
       text: 'After a battle the game took 10 colonists from a fleet for each Colony Ship it lost, without looking at how many were aboard. A fleet that had just landed its colonists, or had fewer than 10 a ship, was left with a count below 0, which the game reads as about 65,000, so at the next star it founded a colony of some 65 million people. The patch stops the count at 0, as the iPhone and iPad version does.' },
     { id: 'hudOverNames', title: 'The iOS and Android look’s panels hide the star names under them',
       text: 'In the iOS and Android look the star information, the graphs and the Fleets dialog are translucent, so the names of the stars under them showed through, large. The patch cuts the names where a panel is.' },
+    { id: 'manualLinks', title: 'The help book’s dead links are repaired',
+      text: 'The help book that came with 5.0.5 points three of its links to Preferences (two in Common Problems, and an invisible one in The Computer Players, beside the link that works) at a page that was never in the book, and its contents page’s stylesheet at a file on a Delta Tao machine’s own disk: both were broken as shipped. In a game with the patch on, Help opens the book with those links leading to Preferences and the contents page using the book’s own stylesheet. It matters only for Help.' },
   ].concat(E.TRANSLATIONS_FIX, E.IOS_FILLINGS_FIX),
   ai: 'original',
   yearsPerTurn: 10,
@@ -3122,6 +3148,12 @@ Object.defineProperties(E.RULESETS.original, Object.fromEntries(Object.entries({
   // first (computerIdentity505). The Palm's own test: rules-palm. The page keeps them (js/skins/classic/ui.js keepPastPlayers).
   pastPlayers: { listed: (name, list) => list.some(n => String(n).includes(name)) },
   // the commands and the budget bars
+  // CONFIRMED (read 14 Dec 2026 in the code itself, capstone: the player's byte +4, set by the server's End Turn FUN_10058360 ->
+  // FUN_10071030, which answers 0x1394, STR# 6500.12 "you already ended your turn", when it is already set; the panes reach the
+  // player through their virtual method at 0x20c, whose +0x1144 is the colony table): once the turn is ended the map's gauge
+  // (FUN_1008c5f4 @1008c614), a fleet's path on the map (@1008ce80, @1008cf7c, before GiveFleetPath) and the Players window's
+  // alliance and best-buddy clicks (FUN_100a5530) only beep (SysBeep, 0x100da6d8). Nothing else checks it
+  turnEnded: { how: 'beep', acts: ['gauge', 'route', 'alliances'] },
   evacuateCommand: true, evacuate: evacuate505, evacuateToggle, dragShare: dragShare505, dipSet: dipSet505, dipMax: 30,
   // the bar charts (LHoBarControl): the budget and technology bars on the
   // log scale, for drawing and dragging (FUN_100895a0, the table; FUN_100896a0,
@@ -3130,6 +3162,7 @@ Object.defineProperties(E.RULESETS.original, Object.fromEntries(Object.entries({
   // bars (barLocked505) and the battle window's ship panel (battlePanel505)
   barScale: { budget: 'log', tech: 'log' }, barGrid: { n: 10, tick: 3, line: true, color: '#bbffff', tech: true } /* FUN_1008aff0: ten lines through both kinds of bar (budget and technology), a black tick 3 pixels long at the top, then the line in pen mode 0x24 (transparent: the fore colour, solid) in RGB (0xbb80, 0xffff, 0xffff), the palette's entry at +0x7e (PEF data 0x23788 + 0x7e); (187, 255, 255) on white, on the bars and on the technology box's blue in an OS 9 run (private audit/mac-5.0.5/claude-check/mac505-os9-03-main.png). The op colour (+0x1e) set with it doesn't count in that mode. (The Palm's own: rules-palm) */, barLocked: barLocked505, battlePanel: battlePanel505, battlePanelIn: battlePanel505In, battlePanelWords: words505,
   fleetFor: fleetFor505, shipsAdded: shipsAdded505, yardRoom: yardRoom505, buildFailed: buildFailed505, addMasterPoints: addMasterPoints505,
+  dragTech: dragTech505,
   bars: bars505, setBars: setBars505, slots301: slots505, colSlots: colSlots505, keyPm, setKeyPm, giveBarPercent: giveBar505, share505,
   terraLeft: (G, p, s) => bars505(s)[0] !== -1,
   // the windows (the skin builds them; docs/coverage-505.md)

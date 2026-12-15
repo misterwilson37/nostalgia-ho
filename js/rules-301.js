@@ -1688,8 +1688,8 @@ function fixSpending301(G, p, cur) {
 // CONFIRMED (DoHBarClick @d18a0): dragging a budget bar sets its share and
 // calls DetermineNewLevels with every other slot between 0 and 1,000 (not
 // ComputeMaxPercent's most). 3.0.1 does this at every step of the drag, from
-// where the last step left the shares; the remake's bars give only where the
-// drag ends (from the shares as the drag began). The drag is refused (a beep,
+// where the last step left the shares, and so do the remake's bars (since 14
+// Dec 2026; before, they replayed each move from the shares as the drag began). The drag is refused (a beep,
 // PlaySound(-1)) for a colony being abandoned (slot +7) and for a slot whose
 // star number is 1 or more with both its bars done (+2, +4 at -1): the test
 // reads the star number, so a finished colony at star 0 can still be dragged,
@@ -2113,6 +2113,8 @@ const hall301 = {
 const STAR_NAMES = D.starNames.concat(['Hope']);
 
 E.registerRules('301', Object.assign({}, D, {
+  // CONFIRMED (DoVBarClick @d0582): a drag on a research bar goes round while the button is down, moved or not (rs.dragTech, js/rules-dos.js)
+  vbarPoll: true,
   label: 'Mac 3.0.1 (1993)',
   fleetDesc: fleetDesc301, otherFleetRow: otherFleetRow301,
   shipsDesc: undefined, // (not 2.0's, rules-dos FLEET20: 3.0.1 sends no "Built %s at %s." report, its STR# lists have no such line, checked 7 Dec 2026)

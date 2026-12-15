@@ -620,7 +620,7 @@ async function playRun(browser, job, outDir, idx) {
       await ev(() => document.querySelectorAll('[data-rp-modern]').forEach(e => e.removeAttribute('data-rp-modern')));
       const txt = await ev(() => { const l = window.__rp.dialogs(), d = l[l.length - 1]; return d.textContent + ' ' + [...d.querySelectorAll('[aria-label]')].map(e => e.getAttribute('aria-label')).join(' '); });
       await shot('prefs-modern-on');
-      const want = [[/Modern conveniences/i, 'Modern conveniences'], [/Explain things when the pointer rests/i, 'Explain things when the pointer rests']];
+      const want = [[/Modern conveniences/i, 'Modern conveniences'], [/Help tips, with modern conveniences/i, 'Help tips, with modern conveniences']];
       if (/^(ios|android)$/.test(job.skin) && await G(() => !!(HOAPI.G.opts && HOAPI.G.opts.modern))) want.push([/Interface size/i, 'Interface size']);
       for (const [re, n] of want) if (!re.test(txt)) fail(`Preferences (modern on) lacks the remake option "${n}"`);
       await checkTop('Preferences'); await closeAll('prefs');

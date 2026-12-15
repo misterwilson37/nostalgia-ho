@@ -46,14 +46,14 @@ their entries are below so the list is complete, but their rulesets list no fixe
 
 | Version | Obvious bug | Quirk or design | Unclear |
 |---|---|---|---|
-| Mac 1.2 | 5 | 8 | 2 |
+| Mac 1.2 | 6 | 8 | 2 |
 | 2.0 | 14 (8 + the Amiga skin's three + the DOS skin's Yes/No keys + the German "von einem" + the printed manual's two typos in Help) | 5 | 3 |
 | Mac 2.0.1 | 8 | 5 | 2 |
 | Amiga 2.0 | 15 (2.0's without `attack16` and `yesNoKeys`, + `battleGroups`, `fleetText40`; with `amigaSkipBattle`, below 10; `manualTypos` too, its Help being the DOS manual) | 5 | 1 |
 | Mac 3.0.1 | 6 | 6 | 3 |
 | 4.0.5 | 11 fixed (+ 3 the remake already plays fixed, + 3 with nothing in the remake to fix) | 4 | 6 |
 | Mac 4.0.5 | 7 fixed (+ 3 the remake already plays fixed, + 1 with nothing in the remake to fix) | 4 | 6 |
-| 5.0.5 | 11 | 7 | 7 |
+| 5.0.5 | 12 (11 + the help book's dead links in Help) | 7 | 7 |
 | Palm | 2 (+ 5.0.5's 2) | 5 (+ 5.0.5's) | 2 (+ 5.0.5's) |
 | Android 1.2.8 | 1 (+ iOS 1.2.9's) | iOS 1.2.9's | iOS 1.2.9's |
 
@@ -135,6 +135,15 @@ language update in the patch, never the default. So the patch carries them, in t
    never start and that side loses every ship, the defender its colony too (with at most 20 designs, only a colony
    defended by ships of all 20 makes 21). *Fix (added 14 Dec 2026, Jake: "an edge case that would break the game"):*
    the colony has a place of its own, so the battle is fought (`js/rules-dos.js` `battle`, `tooMany`, `GROUPS21`).
+6. **`womenComputers`: the women's names are never used.** 1.2F carries STR# 2000, twenty women's names for
+   the computers, and `DoGameSolidificationStuff @a49d6` names a computer from it when the player's gender is a
+   woman's, but `CreateNewPlayer` (@101aee) gives every player gender 0 and nothing else writes the field, so the
+   list is never used (`docs/12-findings.md`, "Gender"). *Fix* (Jake, 14 Dec 2026: "Women ain't no joke!"; it had
+   been a Full Hoedown idea): each computer is a woman half the time by 2.0's rule (`FUN_1050_1ec9`,
+   random(0, 1); `js/rules-dos.js` `FEMALE_COMPUTERS`), one draw of the game's numbers a computer, at the same
+   place as 2.0's (`engine.js` `newGame`; `js/rules-12.js` `femaleComputers`). The humans keep New Game's Cowboy
+   or Cowgirl hat (Jake, 14 Dec 2026; `fixOptions`): 1.2 never asks, its only window being the name and password
+   (`DoPasswordDlg`), so the hat is the remake's question.
 
 ### Quirk or design (left as released)
 
@@ -783,6 +792,19 @@ running out). **Obvious, with nothing in the remake to fix**: the cheating mark
    is measured from the first stop, with the fuel the first leg leaves (Range − fuel used − the first leg's length)
    (`chainFarther` in `js/ai-original.js`). iOS (`0x100027ad4`, read line by line 13 Dec 2026), Android (`DoubleUpAttackCheck` `0x1cd944`, the same +0x76, read 13 Dec) and the Palm
    (1.0.4 `FUN_00062f2c`, the same +0x76) take it with 5.0.5's list.
+12. **`manualLinks`: the help book's dead links in Help** (added 14 Dec 2026, Jake's decision 2 in
+   `docs/translations-notes/HANDOFF.md`; a fix to Help, not to the rules). The help book in the 5.0.5 application
+   (`Spaceward Ho!.app/Contents/Resources/Spaceward Ho Help Book/`, February 2003) points two "See Preferences" links in
+   `problems.html` and an invisible one in `computer.html` (beside its working "Preferences" link) at `ho5docs.html#16799`, and
+   `index.html`'s stylesheet at `file:///Zippy/Source/TheHo/Spaceward%20Ho%20Help%20Book/ho5docs.css`, a Delta Tao machine's disk.
+   `ho5docs.html` was never in the book (its `CVS/Entries` lists all 60 files Delta Tao kept), so all were broken as shipped. The
+   remake's pages had repaired the three links outright until 14 Dec 2026; they are the book as shipped again, in all five
+   languages. *Fix:* in a game with the patch on, the Help menu opens the book with `?patch=1` (`manualFor` in
+   `js/skins/classic/ui.js`), and every page's `links.js` (`assets/manuals/5.0.5/links.js`, shared by the translations) points
+   the dead links at `preferences.html` (each keeps its old target as its title), the stylesheet at the book's own
+   `ho5docs.css` (which changes nothing to be seen on that page: the sheet's only rules for it are the links' colours, the
+   browser's own), and keeps `?patch=1` on the book's links. Not the Palm's or iOS's patch (they do not open this book as their
+   own); the Claude and Gemini rules open it but have no patch.
 
 ### Quirk or design (left as released)
 

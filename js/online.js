@@ -87,8 +87,9 @@ function shared(G) {
   const o = Object.assign({}, G);
   for (const k of LOCAL) delete o[k];
   if (o.opts) { o.opts = Object.assign({}, o.opts); for (const k of LOCAL_OPTS) delete o.opts[k]; }
-  // a battle window's own marks on its battle (b._stop, b._gen: the skins' ui.js) are the page's, not the game's: a page that showed the
-  // battle would otherwise differ from one that didn't (found 12 Dec 2026 by tools/online-test.js's self check)
+  // a battle window's own marks on its battle are the page's, not the game's: a page that showed the battle would otherwise differ from
+  // one that didn't (found 12 Dec 2026 by tools/online-test.js's self check). Since 14 Dec 2026 the skins keep them off the record
+  // (bview in js/skins/classic/ui.js); this still drops any "_" key an older save carries
   if (Array.isArray(o.battles)) o.battles = o.battles.map(b => (b && typeof b === 'object' && Object.keys(b).some(k => k[0] === '_') ? Object.fromEntries(Object.entries(b).filter(([k]) => k[0] !== '_')) : b));
   return HO.save(o);
 }

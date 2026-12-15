@@ -30,6 +30,10 @@ Firebase project `nostalgia-ho` (Authentication and Firestore). No Analytics.
   (highest difficulty), of that ruleset's shared Hall, in the version's own columns;
   Details opens the version's Summary window. Not signed in, the list ends with one
   quiet line: "Sign in, or play as a guest, to add your games here."
+- **The AI rules' own Hall** (Claude's and Gemini's, 14 Dec 2026, Jake: their games stay apart):
+  the Game menu's Hall of Fame and Hall of Shame open it in an AI-rules game: this computer's
+  ("ho5.hall.ai") or Everyone's (each AI ruleset's shared Hall), an Edition list of the AI rules
+  only, the game's year (they are not rated) and the skin. Their wins add no points.
 - **Use names other players have added** (Account…): on by default once signed in. What
   the originals carried from game to game in their preferences or names file is pooled
   for everyone playing the same version (below, "Shared names"): the stars winners name
@@ -86,7 +90,8 @@ Firebase keeps its own sign-in in the browser's IndexedDB.
   `time`), and `uid`, `name` (the player's name in the game, through the decency filter:
   one it refuses goes up as "Anonymous Cowboy", and the player is told once), `kind`
   (`fame` or `shame`), `rules`, `edition`, `client`, `createdAt` (server time), and
-  `fameAt` + `fameDifficulty` or `shameAt` + `shameDifficulty` (so each list is one query
+  `skin` (the skin it was played in, from 14 Dec 2026; refused by the rules from before, so `postHall`
+  sends the entry again without it), `fameAt` + `fameDifficulty` or `shameAt` + `shameDifficulty` (so each list is one query
   on one field, with no composite index to make). 3.0.1's Play Again options stay on
   the computer.
 - `names/{pool}/{kind}/{name in lower case}`: one document per shared name: `name` (as
@@ -198,6 +203,16 @@ players' pages do all the work and `firestore.rules` keeps each to their part.
   plays your empire from the next turn; you can still watch) and **Leave…** (resign, and
   the game leaves your list). The host also has **End turn for…** (here and on the
   waiting card): the chosen players sit the year out, as when a turn's time runs out.
+- **After End Turn** (14 Dec 2026, `rs.turnEnded`, js/skins/classic/ui.js `turnLock`): the
+  versions that refuse an order once the turn is ended refuse it as they did. Windows 4.0.5
+  (`FUN_0042f455`): nothing the first two tries, its string 525 at the third ("…ended you
+  turn.", the typo is the game's); the budget bars, the gauge, Organize, Scrap, Dip, Abandon,
+  Alliances, Give, Surrender, Send Message, Armageddon and End Turn again (not research, not
+  a fleet's path). Mac 4.0.5 (`GiveTurnEndedWarning` @171f80): a beep the first two, STR#
+  6180 #25 at the third; the same list less End Turn, plus research and a fleet's path.
+  5.0.5 (player byte +4): a beep, for the map's gauge, a fleet's path and the Players
+  window's Ally / Best Buddy only; everything else is let through, as there. The other versions
+  (Mac 2.0.1's AppleTalk game included) have not been read for this: nothing is refused.
   The turn time limit (4.0.5, 5.0.5: New Game) works as on one computer, each player's
   own page ending their turn when their time is up.
 - **My online games…** (New Game, and the Account window): the account's games, newest
@@ -303,7 +318,7 @@ it says so on every page; Leave takes it off the list.
   `request.time`).
 - `halls/{rules}/entries/{id}`: anyone may read (signed in or not). Create only when
   signed in (a guest too), as yourself (`uid == request.auth.uid`), with the fields above
-  only: the name 1 to 40 characters, `rules` the path's, `createdAt` and `fameAt` /
+  only (`skin` a word of 1 to 16 characters): the name 1 to 40 characters, `rules` the path's, `createdAt` and `fameAt` /
   `shameAt` the server's time, the difficulty within ±10,000, the game's `time` within a
   day of the server's, whole numbers in range, short words at most 16 characters. No
   update by anyone; delete only by an admin.

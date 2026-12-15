@@ -629,14 +629,21 @@ function setGear(o) {
 }
 // The terraform / mine slider (CCSliderDeluxe "tmb1": slider-tmb1-left and -right, the thumb; the delegate -[PlanetInfoLayer
 // valueChanged:tag:] 0x1000b38d0 sets the colony's share)
+// valueChanged:tag: sets the colony's Mine (+4) to trunc(the value x 1,000) and Terraform (+2) to 1,000 less that, and updateData sets the
+// slider to Mine / 1,000: the value is the mining share, the blue left part (slider-tmb1-left) mining and the green right terraforming,
+// as 5.0.5's colours have them. (Until 14 Dec 2026 the remake set the terraforming share from the left, the slider the wrong way round.)
 let tmStar = null;
+const tmMine = (s) => { const rs = HO.rules(A().G); if (rs.bars) { const b = rs.bars(s); return b[1] < 0 ? 0 : b[0] < 0 ? 1000 : b[1]; } return 1000 - Math.round(1000 * (s.terra == null ? 0.5 : s.terra)); };
+// shouldDrawTMBar:player: the slider is there when neither bar is -1 (finished), read from the ruleset's bars where it keeps them
+const tmBoth = (s, p) => { const rs = HO.rules(A().G); if (rs.bars) { const b = rs.bars(s); return b[0] >= 0 && b[1] >= 0; } return Math.abs(HO.seenT(p, s) - 72) > 0.5 && s.metal > 0; };
+const tmSet = (s, m) => { const rs = HO.rules(A().G); if (rs.setBars) rs.setBars(s, 1000 - m, m); else s.terra = (1000 - m) / 1000; };
 function tmDrag(el, vertical) {
   const set = (e) => {
     const a = A(); if (!a || !a.G || tmStar == null) return;
     // (the iPad's StarInfoLayer slider is turned 90 degrees, its left end at the top)
     const r = el.getBoundingClientRect(), v = clamp(vertical ? (e.clientY - r.top) / Math.max(1, r.height) : (e.clientX - r.left) / Math.max(1, r.width), 0, 1);
     const s = a.G.stars[tmStar]; if (!s || s.owner !== a.ME) return;
-    s.terra = Math.round(v * 100) / 100; hud(); starInfo();
+    tmSet(s, Math.trunc(v * 1000)); hud(); starInfo();
   };
   el.addEventListener('pointerdown', (e) => { e.stopPropagation(); el.setPointerCapture(e.pointerId); el._drag = true; set(e); });
   el.addEventListener('pointermove', (e) => { if (el._drag) set(e); });
@@ -644,8 +651,8 @@ function tmDrag(el, vertical) {
   el.addEventListener('pointerup', end); el.addEventListener('pointercancel', end);
   el.addEventListener('keydown', (e) => {
     const a = A(); if (!a || !a.G || tmStar == null) return; const s = a.G.stars[tmStar]; if (!s || s.owner !== a.ME) return;
-    const d = e.key === 'ArrowLeft' ? -0.05 : e.key === 'ArrowRight' ? 0.05 : 0; if (!d) return;
-    e.preventDefault(); s.terra = clamp(Math.round((s.terra + d) * 100) / 100, 0, 1); hud(); starInfo(); a.save();
+    const d = e.key === 'ArrowLeft' ? -50 : e.key === 'ArrowRight' ? 50 : 0; if (!d) return;
+    e.preventDefault(); tmSet(s, clamp(tmMine(s) + d, 0, 1000)); hud(); starInfo(); a.save();
   });
   el.tabIndex = 0;
 }
@@ -683,7 +690,7 @@ function starInfoData(a) {
   const s = G.stars[sel], k = HO.know(G, p, sel);
   const sh = HO.rules(G).interestShort, big = (n, dollar) => n < 100000 ? (dollar ? a.money(n) : a.fmt(n)) : (dollar ? '$' : '') + (sh ? sh(n) : a.fmt(n));
   if (s.owner === a.ME) {
-    const gs = 72 + (s.t - p.homeT), both = Math.abs(HO.seenT(p, s) - 72) > 0.5 && s.metal > 0;
+    const gs = 72 + (s.t - p.homeT), both = tmBoth(s, p);
     return { name: s.name, tm: both ? sel : null, v: { income: big(HO.planetIncome(G, p, s), true), pop: big(HO.popNum(G, s.pop)), temp: a.degF(gs), grav: a.gravF(s.g, p.homeG), metal: a.fmt(s.metal) } };
   }
   if (!k.explored) return { name: s.name, none: true, v: {} };
@@ -703,7 +710,7 @@ function starInfo() {
   const u = Math.min(vw.target || 1, 2 * SCREEN.u0) * (SCREEN.u / SCREEN.u0); // (the planets' scale, at most 2 of the unzoomed point, then the Interface size)
   const seen = a.G.fleets.some(f => f.star === sel && f.to == null && !f.sat && (f.owner === a.ME || st.owner === a.ME || a.G.fleets.some(g => g.owner === a.ME && g.star === sel && g.to == null)));
   const W = d.tm != null ? SI.tm[0] : SI.plain[0], H = SI.tm[1], ax = seen ? 0.8 : 0.5;
-  const key = JSON.stringify([d, st.terra, a.G.over]);
+  const key = JSON.stringify([d, tmMine(st), a.G.over]);
   if (key !== siKey || siEl.hidden) {
     siKey = key; siEl.replaceChildren();
     const put = (node, x0, y0, w, h, cls) => { node.className = [node.className, cls, 'ios-sic'].filter(Boolean).join(' '); /* (adds to the label's own classes: replacing them, as until 29 Nov 2026, lost ios-sil / ios-sicap / ios-sival, so the captions were left-aligned and the type too big) */ node.style.cssText += `;left:calc(${x0} * var(--sk));bottom:calc(${y0} * var(--sk));width:calc(${w} * var(--sk));height:calc(${h} * var(--sk))`; siEl.append(node); return node; };
@@ -723,7 +730,7 @@ function starInfo() {
     }
     siEl.dataset.tm = d.tm != null ? '1' : '';
   }
-  if (d.tm != null) { const v = clamp(st.terra, 0, 1); siTmEl.style.setProperty('--v', v); siTmEl.setAttribute('aria-valuenow', String(Math.round(v * 100))); tmStar = d.tm; } else if (SCREEN.pad) tmStar = null;
+  if (d.tm != null) { const v = tmMine(st) / 1000; siTmEl.style.setProperty('--v', v); siTmEl.setAttribute('aria-valuenow', String(Math.round(v * 100))); tmStar = d.tm; } else if (SCREEN.pad) tmStar = null;
   siEl.hidden = false;
   siEl.style.setProperty('--sk', u + 'px'); siEl.style.setProperty('--sa', SCREEN.pad ? '8' : '4');
   siEl.style.width = (W * u) + 'px'; siEl.style.height = (H * u) + 'px';
@@ -735,7 +742,7 @@ function hud() {
   if (SCREEN.pad) { hudEl.hidden = true; hudKey = ''; return; } // (-[MainGameScene init]: the HUD strip, PlanetInfoLayer, is an iPhone's; an iPad has StarInfoLayer, starInfo below)
   const r = hudLabels(a);
   if (!r) { hudEl.hidden = true; hudKey = ''; return; }
-  const key = JSON.stringify([r, r.tm != null && a.G.stars[r.tm].terra]);
+  const key = JSON.stringify([r, r.tm != null && tmMine(a.G.stars[r.tm])]);
   if (key === hudKey && !hudEl.hidden) return;
   hudKey = key;
   hudRow.replaceChildren();
@@ -744,8 +751,8 @@ function hud() {
   if (r.tm != null) {
     const s = a.G.stars[r.tm], p = a.me();
     // the bar is drawn only where the colony has both terraforming and mining to do (StarInfoLayer shouldDrawTMBar:player:)
-    if (Math.abs(HO.seenT(p, s) - 72) > 0.5 && s.metal > 0) {
-      tmStar = r.tm; const v = clamp(s.terra, 0, 1);
+    if (tmBoth(s, p)) {
+      tmStar = r.tm; const v = tmMine(s) / 1000;
       tmEl.style.setProperty('--v', v); tmEl.setAttribute('aria-valuenow', String(Math.round(v * 100)));
       hudRow.append(tmEl);
     }
@@ -1238,7 +1245,7 @@ function openGraphs() {
   gdEl.addEventListener('click', (e) => e.stopPropagation());
   document.getElementById('app').append(gdEl);
   paint(); setTimeout(paint, 300);
-  document.addEventListener('keydown', function esc(e) { if (e.key === 'Escape' && gdEl) closeGraphs(); if (!gdEl) document.removeEventListener('keydown', esc); });
+  document.addEventListener('keydown', function esc(e) { if (e.key === 'Escape' && gdEl) { closeGraphs(); e.preventDefault(); } if (!gdEl) document.removeEventListener('keydown', esc); });
 }
 // The report's picture by its number (-[MessageNode update:] 0x100013064, FUN_100038788: the table from report number to picture is the page's own 5.0.5 table but for two: 1033 and 1034 ("You have explored ..." and
 // "... has explored ...") are drawn as a PlanetNode, a 40 x 40 box with the planet (planet_N scaled 1/3 over its temperature and metal: -[PlanetNode update:temp:metal:] 0x100090e58, the page's planetPic) from the star's figures
@@ -1526,6 +1533,20 @@ function dialogLayer(cw, ch, k, label, onCancel) {
   scrim.addEventListener('click', (e) => e.stopPropagation());
   return { scrim, dlg };
 }
+// Escape on a keyboard: a tap outside the top app dialog, whatever that does there (DialogLayerSprite ccTouchBegan / ccTouchEnded 0x1000bce5c,
+// 0x1000bcf0c: a touch that begins and ends outside closes it, doClose: YES, as its cross; where nothing outside closes it, nothing). The app had no
+// keyboard and was left by tapping away; Escape is a keyboard's way of doing the same (Jake, 14 Dec 2026: "not a convenience, just a function of
+// having a keyboard"), so it is always on, not a modern convenience. Until then the Build screens ignored Escape unless modern conveniences were on
+// (js/skins/classic/ui.js ESC_CLOSE). A dialog that takes Escape itself (appDialog, the help) has stopped it before this; Android's Back (js/skins/
+// android/ui.js) and the classic skin's modern Escape act first, on the document, and mark it done; this listens last, on the window.
+window.addEventListener('keydown', (e) => {
+  if (e.key !== 'Escape' || e.defaultPrevented) return;
+  const top = [...document.querySelectorAll('.scrim, .ios-gscrim')].pop();
+  if (!top || !top.classList.contains('ios-gscrim')) return;
+  e.preventDefault();
+  const o = { bubbles: true, cancelable: true, pointerId: 1, isPrimary: true, pointerType: 'mouse' };
+  top.dispatchEvent(new PointerEvent('pointerdown', o)); top.dispatchEvent(new PointerEvent('pointerup', o));
+});
 function bLabel(text, size, x, y, ax, ay, color) {
   const e = UIEl('span', 'ios-bt'); e.textContent = text; e.style.fontSize = bpt(size); if (color) e.style.color = color;
   return put(e, x, y, ax, ay);
@@ -2451,9 +2472,9 @@ function listDialog(o) {
   const ctl = { rows: [], btn: {} };
   const L = appDialog({ message: o.title, label: o.title, cross: !!o.cross, ok: o.ok || null,
     build(dlg, cw, ch, gd, L0) {
-      const side = gd.a88 * 3, noteH = o.note ? gd.a88 * 4.5 : 0, top = gd.a88 * 6.5 + noteH, headH = o.heads ? gd.a88 * 4 : 0, bottom = 44 + gd.a80 * 3, fs = gd.a58 * (o.heads && o.heads.length > 4 ? 0.72 : 1), widths = o.widths || (o.heads || []).map(() => 1);
+      const side = gd.a88 * 3, noteH = o.note ? gd.a88 * 6 : 0, top = gd.a88 * 6.5 + noteH, headH = o.heads ? gd.a88 * 4 : 0, bottom = 44 + gd.a80 * 3, fs = gd.a58 * (o.heads && o.heads.length > 4 ? 0.72 : 1), widths = o.widths || (o.heads || []).map(() => 1);
       const cell = (c, i, cls) => { const s = UIEl('span', 'ios-rcell ' + (cls || ''), { style: `flex:${widths[i] || 1}`, translate: o.data && o.data.includes(i) ? 'no' : null }); if (c && c.nodeType) s.append(c); else s.textContent = c == null ? '' : String(c); return s; };
-      if (o.note) { const n = UIEl('div', 'ios-bt ios-bwrap ios-rnote', { style: `width:${bpt(cw - 2 * side)};font-size:${bpt(gd.a58 * 0.8)}` }); n.textContent = o.note; dlg.append(put(n, cw / 2, ch - gd.a88 * 6, 0.5, 1)); }
+      if (o.note) { const n = UIEl('div', 'ios-bt ios-bwrap ios-rnote', { style: `width:${bpt(cw - 2 * side)};font-size:${bpt(gd.a58 * 0.8)}` }); n.textContent = o.note; dlg.append(put(n, cw / 2, ch - gd.a88 * 7.5, 0.5, 1)); } // (under the title, which is a80 x 4 from the top in its own size)
       if (o.heads) {
         const hr = UIEl('div', 'ios-rtab ios-rhead', { style: `top:${bpt(top)};left:${bpt(side + 2)};right:${bpt(side + 2)};font-size:${bpt(fs * 0.8)}` });
         o.heads.forEach((h, i) => { const s = cell(h, i, 'ios-rh' + (o.sortCol === i ? ' on' : '')); if (o.sort) { s.setAttribute('role', 'columnheader'); s.addEventListener('click', (e) => { e.stopPropagation(); o.sort(i); }); } hr.append(s); });
@@ -2564,35 +2585,46 @@ function openRanksRemake() {
 }
 // The Hall of Fame and the Hall of Shame of the versions that keep one (rs.hall: 3.0.1, 4.0.5), this computer's: Details opens the Summary, Play Again (3.0.1) starts the same galaxy. With online play
 // ("Everyone", js/cloud.js) the classic window stays, dressed.
+// The Edition button (14 Dec 2026, the classic window's Edition list): this game's edition (the version's own Hall), All editions (with an
+// Edition column), or another edition with a Hall; each entry drawn by its own edition's Hall (its date, Details, Play Again).
 function openHallRemake(kind, at, everyone0) {
-  const a = A(), G = a.G, H = HO.rules(G).hall, shame = kind === 'shame', W = H.words || {}, cloud = a.hasCloud();
+  const a = A(), G = a.G, H = HO.rules(G).hall, shame = kind === 'shame', W = H.words || {}, cloud = a.hasCloud(), which = shame ? 'shame' : 'fame';
+  const eds = a.hallRulesets(), ed = a.UI.hallRules === '*' || eds.includes(a.UI.hallRules) ? a.UI.hallRules : G.rules, all = ed === '*';
+  const local = () => (ed === G.rules ? a.hallTables(G)[which] : a.hallLocal(ed, which));
   const title = (shame ? W.shame : W.fame) || (shame ? 'Hall of Shame' : 'Hall of Fame');
-  let everyone = !!(everyone0 && cloud), list = everyone ? [] : a.hallTables(G)[shame ? 'shame' : 'fame'], sel = Math.min(at | 0, Math.max(0, list.length - 1)), ctl;
-  const cells = (e) => [e.name + (e.mine ? ' (' + rtr('you') + ')' : ''), H.date(e.time, G), String(e.difficulty)];
+  let everyone = !!(everyone0 && cloud), list = everyone ? [] : local(), sel = Math.min(at | 0, Math.max(0, list.length - 1)), ctl;
+  const cells = (e) => [e.name + (e.mine ? ' (' + rtr('you') + ')' : ''), a.hallDate(e), String(e.difficulty)].concat(all ? [e.rules ? a.hallEdition(e.rules) : ''] : []);
+  const blank = all ? ['', '', ''] : ['', ''];
   const reopen = () => openHallRemake(kind, everyone ? 0 : sel, everyone);
   const fill = () => { // (this computer's: at once; everyone's: from the shared Hall, as the classic window loads it)
     ctl.btn.details.disabled = ctl.btn.again ? (ctl.btn.again.disabled = true) : true;
-    if (!everyone) { list = a.hallTables(G)[shame ? 'shame' : 'fame']; ctl.setRows(list.map(e => ({ cells: cells(e) }))); ctl.btn.details.disabled = !list.length; if (ctl.btn.again) ctl.btn.again.disabled = !list.length; return; }
-    ctl.setRows([{ cells: [rtr('Loading the Hall everyone shares…'), '', ''], cls: 'noclimate' }]);
-    a.cloudHall(kind, a.UI.hallOrder === 'top' ? 'top' : 'new').then((rows) => { list = rows; ctl.setRows(rows.length ? rows.map(e => ({ cells: cells(e) })) : [{ cells: [rtr('Nobody is in it yet.'), '', ''], cls: 'noclimate' }]); ctl.btn.details.disabled = !rows.length; },
-      (e) => { list = []; ctl.setRows([{ cells: [a.cloudError(e), '', ''], cls: 'noclimate' }]); });
+    if (!everyone) { list = local(); ctl.setRows(list.map(e => ({ cells: cells(e) }))); ctl.btn.details.disabled = !list.length; if (ctl.btn.again) ctl.btn.again.disabled = !list.length; return; }
+    ctl.setRows([{ cells: [rtr('Loading the Hall everyone shares…')].concat(blank), cls: 'noclimate' }]);
+    const order = a.UI.hallOrder === 'top' ? 'top' : 'new', key = (e) => order === 'top' ? (e.difficulty || 0) : (e.time || 0);
+    Promise.all((all ? eds : [ed]).map(r => a.cloudHall(kind, order, r).then(L => L.map(e => Object.assign({ rules: r }, e))))).then(Ls => Ls.flat().sort((x, y) => key(y) - key(x)).slice(0, 25)).then((rows) => { list = rows; ctl.setRows(rows.length ? rows.map(e => ({ cells: cells(e) })) : [{ cells: [rtr('Nobody is in it yet.')].concat(blank), cls: 'noclimate' }]); ctl.btn.details.disabled = !rows.length; },
+      (e) => { list = []; ctl.setRows([{ cells: [a.cloudError(e)].concat(blank), cls: 'noclimate' }]); });
   };
   const btns = [{ key: 'details', label: rtr('Details'), disabled: true, fn: (cc) => { if (!list[sel]) return; cc.close(); openHallSummaryRemake(list[sel], kind, reopen); } }];
-  if (H.again) btns.push({ key: 'again', label: rtr(W.playAgain || 'Play Again'), disabled: true, fn: (cc) => { const o = !everyone && list[sel] && H.again(list[sel]); if (o) { cc.close(); a.playAgain(o); } } });
+  if (H.again) btns.push({ key: 'again', label: rtr(W.playAgain || 'Play Again'), disabled: true, fn: (cc) => { const e = !everyone && list[sel], A0 = e && a.hallOf(e), o = e && A0.again && A0.again(e); if (o) { cc.close(); a.playAgain(o); } } });
+  if (eds.length > 1) { // (the next edition in the classic list's order: this game's, All editions, the others)
+    const order = [G.rules, '*'].concat(eds.filter(r => r !== G.rules));
+    btns.push({ key: 'edition', label: rtr('Edition'), fn: (cc) => { a.UI.hallRules = order[(order.indexOf(ed) + 1) % order.length]; cc.close(); openHallRemake(kind, 0, everyone); } });
+  }
   if (cloud) { // (online: this computer's Hall, as the version kept it, or the one everyone shares, newest or best)
     btns.push({ key: 'where', label: rtr(everyone ? 'This computer' : 'Everyone'), fn: (cc) => { everyone = !everyone; sel = 0; cc.btn.where.textContent = rtr(everyone ? 'This computer' : 'Everyone'); if (cc.btn.order) cc.btn.order.style.display = everyone ? '' : 'none'; fill(); } });
     btns.push({ key: 'order', label: rtr(a.UI.hallOrder === 'top' ? 'Best' : 'Newest'), fn: (cc) => { a.UI.hallOrder = a.UI.hallOrder === 'top' ? 'new' : 'top'; cc.btn.order.textContent = rtr(a.UI.hallOrder === 'top' ? 'Best' : 'Newest'); fill(); } });
   }
-  ctl = listDialog({ key: 'hall', title: rtr((shame ? W.shameTitle : W.fameTitle) || title), heads: (W.heads || ['Name', 'When', 'Difficulty']).map(rtr), widths: [2.4, 2.4, 1.4], data: [0], select: (i) => { sel = i; }, buttons: btns, rows: [] });
+  ctl = listDialog({ key: 'hall', title: rtr((shame ? W.shameTitle : W.fameTitle) || title), note: eds.length > 1 ? rtr('Edition') + ': ' + (all ? rtr('All editions') : a.hallEdition(ed)) : null,
+    heads: (W.heads || ['Name', 'When', 'Difficulty']).concat(all ? ['Edition'] : []).map(rtr), widths: all ? [2.2, 1.8, 1.2, 2.4] : [2.4, 2.4, 1.4], data: [0], select: (i) => { sel = i; }, buttons: btns, rows: [] });
   if (ctl.btn.order) ctl.btn.order.style.display = everyone ? '' : 'none';
   fill(); if (!everyone && list.length) { ctl.btn.details.disabled = false; }
   return true;
 }
 // The Summary of Game Victory / Defeat (the classic window's rows, or the version's own: hall.summary); the check goes back to the Hall
 function openHallSummaryRemake(e, kind, back) {
-  const a = A(), G = a.G, H = HO.rules(G).hall, N = H.names, shame = kind === 'shame', W = H.words || {};
+  const a = A(), G = a.G, H = a.hallOf ? a.hallOf(e) : HO.rules(G).hall, N = H.names, shame = kind === 'shame', W = H.words || {};
   const heading = (shame ? W.loss : W.win) || (shame ? 'Summary of Game Defeat' : 'Summary of Game Victory');
-  const rows = H.summary ? H.summary(G, e, shame) : [[shame ? (H.loser ? H.loser(G) : 'Loser') : 'Winner:', e.name], ['Date:', H.date(e.time, G)], ['Difficulty:', String(e.difficulty)], ['# Humans:', String(e.humans)], ['# of Computers:', String(e.computers)], ['# Allies:', String(e.allies)],
+  const rows = H.summary ? H.summary(G, e, shame) : [[shame ? (H.loser ? H.loser(G) : 'Loser') : 'Winner:', e.name], ['Date:', a.hallDate(e)], ['Difficulty:', String(e.difficulty)], ['# Humans:', String(e.humans)], ['# of Computers:', String(e.computers)], ['# Allies:', String(e.allies)],
     ['Computer Intelligence:', N.iq[e.iq] || ''], ['Game Date:', String(e.year)], ['Galaxy Size:', [N.size[e.size], N.density[e.density], N.shape[e.shape]].filter(Boolean).join(', ')], ['Player Skill:', N.skill[e.skill] || ''], ['Armageddons:', String(e.armageddons)]];
   listDialog({ key: 'hallsummary', title: rtr(heading), widths: [3, 4], data: [1], ok: back, rows: rows.map(r => ({ cells: [rtr(r[0]), r.slice(1).join(' ')] })) });
   return true;

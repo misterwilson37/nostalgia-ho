@@ -4,7 +4,7 @@ One change is left optional. It is not needed for the remake-only controls and i
 
 ## `3-escape-closes-build-dialog.patch` (js/skins/ios/ui.js, 6 lines)
 
-**Decided (Jake, November 2026): a modern convenience, in every skin.** Not applied as this patch. Instead `js/skins/classic/ui.js` has one shared Escape handler: with modern conveniences on, Escape closes the top window of any skin through its own close or Cancel button. With them off, the app's Build screens ignore Escape as before.
+~~**Decided (Jake, November 2026): a modern convenience, in every skin.** Not applied as this patch. Instead `js/skins/classic/ui.js` has one shared Escape handler: with modern conveniences on, Escape closes the top window of any skin through its own close or Cancel button. With them off, the app's Build screens ignore Escape as before.~~ **Decided again (Jake, 14 Dec 2026): not a convenience in the iOS and Android skins.** The app's windows close on a tap outside them (DialogLayerSprite: a touch that begins and ends outside calls `doClose: YES`), and Escape is a keyboard's way of doing that: "It doesn't even count as a convenience - just a function of having a keyboard." Not applied as this patch either: `js/skins/ios/ui.js` now has a window `keydown` listener that, on Escape, gives the top app window the same outside tap, modern conveniences on or off (so Build and the Build-a-ship screen over it close, one at a time; a window that nothing outside closes stays). The shared modern handler still covers the other skins.
 
 
 **What:** the app's Build screens (the ship classes, and the Build-a-ship screen over them) do not react to Escape. `Escape` closes every other dialog in the skin, and the Android skin maps its Back key to it, so on a

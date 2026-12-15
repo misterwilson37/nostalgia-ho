@@ -248,10 +248,11 @@ system (`rs.fixes` / the patch), never changes to the base text.
     end peeking and cheating in online games.
 
 **Waiting on others:**
-15. Delta Tao (Joe): the questions in `docs/open-questions.md` section 1.
+15. ~~Delta Tao (Joe): the questions in `docs/open-questions.md` section 1.~~ Closed 14 Dec 2026 (Jake: we won't get them).
 16. Settled: Geneva 9 drew its missing-character box for code 17 (System 7.0.1's Geneva).
-17. Files not in hand: 1.2F's colour pictures file; the German DOS 2.0's disk 2 (optional:
-    its pictures and sounds are very likely the English DOS ones).
+17. Files not in hand: 1.2F's colour pictures file ("TheHo F CPicts") and any copy of 1.0 at all (Jake, 14 Dec 2026:
+    wanted, if they turn up). ~~The German DOS 2.0's disk 2~~ dropped 14 Dec 2026 (Jake: not worth getting; its
+    pictures and sounds are very likely the English DOS ones).
 18. A real Amiga, optional: the sizing gadget held, a battle.
 
 1. **English 1.2.** Done (October 2026): New Game's Language, and the Ho menu's;
