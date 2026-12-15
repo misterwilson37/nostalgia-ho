@@ -1464,6 +1464,7 @@ root.HOUI.add([
 // the Mac 1.2 skin's own menus and windows (Mac 2.0.1's English; 1.2F's French, MENU 128-134 and its DITLs)
 ['Edit', 'Edition', 'Bearbeiten', 'Düzen', 'Edición', { fr: '1.2F' }],
 ['About Spaceward Ho! 1.2…', 'A propos de Spaceward Ho! 1.2…', 'Über Spaceward Ho! 1.2…', 'Spaceward Ho! 1.2 hakkında…', 'Acerca de Spaceward Ho! 1.2…', { fr: '1.2F' }],
+['About Spaceward Ho! 1.0…', 'À propos de Spaceward Ho! 1.0…', 'Über Spaceward Ho! 1.0…', 'Spaceward Ho! 1.0 hakkında…', 'Acerca de Spaceward Ho! 1.0…'],
 ['About Spaceward Ho! 2.0…', 'À propos de Spaceward Ho! 2.0…', 'Über Spaceward Ho! 2.0…', 'Spaceward Ho! 2.0 hakkında…', 'Acerca de Spaceward Ho! 2.0…'],
 // the Windows 2.0's About box (its Help menu's item and the window's title, the licence line; js/skins/dos/win31/dialogs.js)
 ['About Spaceward Ho!', 'À propos de Spaceward Ho!', 'Über Spaceward Ho!', 'Spaceward Ho! hakkında', 'Acerca de Spaceward Ho!'],
