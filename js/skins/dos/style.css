@@ -172,8 +172,10 @@ html.dosframe #panel .dosbudget .grid { display: none; }
 html.dosframe #panel .dosbudget h3.dosstrip { position: relative; border-bottom: calc(1 * var(--du)) solid #000; }
 html.dosframe #panel .dosbudget h3.dosstrip::after { content: ""; position: absolute; left: 0; bottom: calc(-1 * var(--du)); width: 100%; height: calc(4 * var(--du)); background: repeating-linear-gradient(to right, #000 0, #000 calc(1 * var(--du)), transparent calc(1 * var(--du)), transparent calc(7.7 * var(--du))); }
 
-.dd-field { box-sizing: border-box; background: #aaa; border: 0; border-radius: 0; box-shadow: none; padding: 0 calc(1 * var(--du)); font: inherit; color: #000; outline: 0; caret-color: #a00000; }
-.dd-field:focus, .win.dosw input.dd-field { background: #aaa; border: 0; border-radius: 0; box-shadow: none; }
+.dd-field { box-sizing: border-box; background: #aaa; border: 0; border-radius: 0; box-shadow: none; padding: 0; font: inherit; color: #000; outline: 0; caret-color: #a00000; } /* (the letters from the field's left edge: v20dos-orig-playerentry-name.png) */
+.dd-field.dd-caret { caret-color: transparent; background-repeat: no-repeat; background-size: calc(8 * var(--du)) 100%; }
+.dd-field.dd-caret:focus { background-image: linear-gradient(#653030, #653030); } /* (the program's block cursor: blockCaret in ui.js) */
+.dd-field:focus, .win.dosw input.dd-field { background-color: #aaa; border: 0; border-radius: 0; box-shadow: none; }
 .dd-btn.off, .dd-btn:disabled { color: #777; text-shadow: calc(1 * var(--du)) calc(1 * var(--du)) 0 #fff; }
 .dd-type { display: block; height: calc(56 * var(--du)); text-align: center; cursor: pointer; padding-top: calc(2 * var(--du)); box-sizing: border-box; }
 .dd-type img { display: block; margin: 0 auto; height: calc(40 * var(--du)); width: auto; image-rendering: pixelated; }

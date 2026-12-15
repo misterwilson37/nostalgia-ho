@@ -1681,7 +1681,14 @@ function createGalaxyDos(f) {
 // ---- Ships: List Ship Types (496 x 350), Create New Ship Type (512 x 280), Build Ships / the shipbuilding queue (496 x 336) ----
 function dField(l, t, w, h, val, max, onInput, label) {
   const a = window.HOAPI, i = a.el('input', { type: 'text', class: 'dd-field', maxlength: max, value: val || '', 'aria-label': label || '', spellcheck: 'false', autocomplete: 'off' });
-  i.addEventListener('input', () => onInput(i.value)); return dAt(i, l, t, w, h);
+  i.addEventListener('input', () => onInput(i.value)); blockCaret(i); return dAt(i, l, t, w, h);
+}
+// The program's cursor in a field: a block one character cell wide (8 x 14) in (101, 48, 48), on the cell after the last letter typed, while the field has the
+// focus (v20dos-orig-rename.png, empty: at the field's left edge; v20dos-orig-playerentry-name.png: after "Jake"); drawn as the field's background, the browser's
+// thin caret hidden
+function blockCaret(i) {
+  const put = () => { const k = i.selectionStart == null ? i.value.length : i.selectionStart; i.style.backgroundPosition = `calc(${8 * k} * var(--du) - ${i.scrollLeft}px) 0`; };
+  i.classList.add('dd-caret'); ['input', 'keyup', 'keydown', 'click', 'select', 'focus', 'scroll'].forEach(ev => i.addEventListener(ev, () => requestAnimationFrame(put))); put();
 }
 const className = (d) => (wl() === 'de' ? DE_CLASS[d.type] : window.HO.TYPES[d.type].name) || d.type;
 const caption = (d) => `${d.name} (${d.W}/${d.S}) ${className(d)}`;
@@ -1692,12 +1699,23 @@ function smallPic(d) {
   c.setAttribute('aria-hidden', 'true'); c.style.cssText = `display: block; margin: 0 auto; width: ${du(120)}; height: ${du(40)}; image-rendering: pixelated;`; return c;
 }
 function shipPicEl(d, h) { const e = window.HOAPI.shipImgEl(d, h); e.style.width = 'auto'; e.style.imageRendering = 'pixelated'; return e; }
-function renameDos(d, back) {
-  const a = window.HOAPI; let v = d.name;
-  const f = dField(24, 52, 200, 14, v, 15, (x) => { v = x; }, 'New Ship Name');
-  dDialog(320, 150, null, [dText(tx('Type your new ship name or click on “Name It” for a suggestion:'), 16, 12, { w: 290 }), f,
-    dButton('Name It', 16, 100, 90, 27, () => { v = window.HO.designName(a.G, a.me(), d.type); f.value = v; }, { hot: 0 }), dButton('Cancel', 118, 100, 90, 27, back, { hot: 0 }),
-    dButton('OK', 220, 100, 80, 27, () => { const n = v.trim(); if (n) { d.name = n.slice(0, 15); a.save(); a.renderPanel(); } back(); }, { hot: 0 })], 'Rename');
+// Rename (Ship Types' Rename): NameTypeBox (34 x 11 cells, 272 x 154; read in DOSHO.EXE's templates 15 Dec 2026) over List Ship Types, which stays under it
+// (v20dos-orig-rename.png: the window at 112, 98 in Ship Types'): the words at cell 2, 1 in 26 cells, the field (100) at cell 2, 5, 26 cells, empty, at most 15
+// letters; Name It (101), Cancel and OK at cells 1, 7, 12, 7 and 22, 7; OK can't be pressed while the field is empty (the capture; the Windows program's
+// RENAMETYPEDLGPROC does the same, js/skins/dos/win31/dialogs.js). Until 15 Dec 2026 a window of its own, 320 x 150, that closed Ship Types and opened on the old name.
+function renameDos(d, under, done) {
+  const a = window.HOAPI; let v = '';
+  const box = a.el('div', { class: 'dd dd-over', role: 'dialog', 'aria-modal': 'true', 'aria-label': 'Rename' });
+  box.style.width = du(272); box.style.height = du(154); dAt(box, 112, 98);
+  const close = () => { box.remove(); const r = under.querySelector('.dd-btn'); if (r) r.focus(); };
+  const ok = tplButton('OK', 22, 7, 8, () => { const n = v.trim(); if (!n) return; d.name = n.slice(0, 15); a.save(); a.renderPanel(); close(); done(); }, { hot: 0 });
+  const okOn = () => { const on = !!v.trim(); ok.disabled = !on; ok.classList.toggle('off', !on); };
+  const f = dField(24, 84, 208, 14, '', 15, (x) => { v = x; okOn(); }, 'New Ship Name');
+  const words = dText(tx('Type your new ship name or click on “Name It” for a suggestion:').replace(/[“”]/g, '"'), 24, 29, { w: 208 });
+  words.style.height = du(42); words.style.whiteSpace = 'normal'; words.style.overflow = 'visible';
+  box.append(words, f, tplButton('Name It', 1, 7, 9, () => { v = window.HO.designName(a.G, a.me(), d.type); f.value = v; okOn(); f.focus(); }, { hot: 0 }), tplButton('Cancel', 12, 7, 8, close, { hot: 0 }), ok);
+  okOn(); under.append(box); f.focus();
+  box.addEventListener('keydown', (e) => { if (e.key === 'Escape') { e.stopPropagation(); e.preventDefault(); close(); } else if (e.key === 'Enter' && !ok.disabled) { e.stopPropagation(); e.preventDefault(); ok.click(); } }, true);
 }
 function shipTypesDos(selId) {
   const a = window.HOAPI, H = window.HO, g = a.G, p = a.me(), rs = H.rules(g);
@@ -1726,7 +1744,7 @@ function shipTypesDos(selId) {
     const flip = () => { if (rs.flagScrapDesign) { rs.flagScrapDesign(g, p, cur, 'command'); a.save(); draw(); } else { const n = shipCount(cur.id); a.confirmBox(`Scrap this ship type and all ${n} existing ship${n === 1 ? '' : 's'} of it?`, () => { H.scrapDesign(g, a.ME, cur.id); a.closeModal(); a.renderPanel(); a.draw(); }); } };
     ck.addEventListener('click', flip); ck.addEventListener('keydown', (e) => { if (e.key === ' ' || e.key === 'Enter') { e.preventDefault(); flip(); } }); pane.push(ck); dlg.append(ck);
   };
-  kids.push(dButton('Rename', 264, 280, 72, 28, () => { a.closeModal(); renameDos(cur, () => { a.closeModal(); shipTypesDos(cur.id); }); }, { hot: 0 }), dButton('OK', 368, 280, 72, 28, () => a.closeModal(), { hot: 0 }));
+  kids.push(dButton('Rename', 264, 280, 72, 28, () => renameDos(cur, dlg, draw), { hot: 0 }), dButton('OK', 368, 280, 72, 28, () => a.closeModal(), { hot: 0 }));
   const dlg = dDialog(496, 350, null, kids, 'List Ship Types'); box.parentNode === dlg && dlg.append(vScroll(box, 144, 28, 225));
   draw(); return true;
 }
@@ -2029,7 +2047,7 @@ function nameStarDos(f, o) {
   // (the words fill the item's 45 columns; the template breaks the hint after "click", as a 40-column wrap does)
   const lines = [...wrap(NS.text, 45), '', ...(NS.rule ? [...wrap(NS.rule, 45), ''] : []), ...(NS.hint ? wrap(NS.hint, 40) : [])];
   f.innerHTML = ''; f.className = 'dd'; f.style.width = du(392); f.style.height = du(224);
-  o.inp.className = 'dd-field'; o.inp.setAttribute('spellcheck', 'false'); const [fl, ft] = cell(27, 9); dAt(o.inp, fl, ft, 64, 14);
+  o.inp.className = 'dd-field'; blockCaret(o.inp); o.inp.setAttribute('spellcheck', 'false'); const [fl, ft] = cell(27, 9); dAt(o.inp, fl, ft, 64, 14);
   o.err.style.display = 'none';
   const ok = tplButton(NS.ok || 'OK', 25, 11, 8, null, { hot: 0, def: true }); ok.type = 'submit';
   [...tplText(lines, 1, 1), tplPic('d3500', 1, 8, 10, 5), ...tplText([NS.label || 'New Star Name:'], 12, 9), o.inp, o.err, ok].forEach(k => k && f.append(k));

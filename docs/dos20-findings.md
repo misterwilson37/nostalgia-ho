@@ -76,7 +76,13 @@ compared yet" below are the November starting point, kept as history), and Jake'
      **Open:** where the program starts squeezing a caption. Build squeezes "Freedom (2/2) Colony Ship" (about 109 pixels) in its
      120-pixel cell, Ship Types leaves it whole in its 128; the remake squeezes only what overflows the cell, so it leaves Build's
      whole. The limit lies somewhere between, and FUN_b000_0a05, which formats the caption, decompiles to bad instruction data.
-   - **Left:** the menus, Rename, the licence window, and the remaining dialogs. Whether the screen should
+   - **Rename** (`v20dos-orig-rename.png`; NameTypeBox, 34 x 11 cells, 272 x 154): was a window of its own (320 x 150) that closed
+     Ship Types and opened on the old name; now the template's window over Ship Types (at 112, 98 in it, as captured), the field
+     empty (at most 15 letters) and OK unpressable while it is empty (the capture; the Windows program's RENAMETYPEDLGPROC the
+     same), the words in 26 cells, Name It, Cancel and OK at their cells. Every DOS field now has the program's block cursor, one
+     character cell (8 x 14) in (101, 48, 48) after the last letter (the Rename and Player Entry captures), and its letters from
+     the field's left edge (they were a pixel in). 8 pixels differ.
+   - **Left:** the menus, the licence window, and the remaining dialogs. Whether the screen should
      scale in whole steps is Jake's choice (at an 800 x 600 window the frame's unit is 0.9875, so every bitmap face is resampled).
 Not shown by choice: Revert To Saved (the remake saves as it goes); several humans joining with passwords (the remake's hot seat).
 
