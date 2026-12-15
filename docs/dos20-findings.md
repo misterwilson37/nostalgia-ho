@@ -106,6 +106,11 @@ compared yet" below are the November starting point, kept as history), and Jake'
      Class list (cls 3) drawn as a menu is, its black frame 3 in, 7 down and 6 up inside the item (sides 2, top and foot 1), its
      rows from the item's top + 14 with the bar 3 inside the frame and the words at the bar's left; the buttons at their cells.
      51 pixels differ: the pointer, and 5 in "Name It For Me" ("It" and the hot line's start; not found).
+   - **Send Message** (`v20dos-orig-sendmsg.png`; SendMsgBox, 52 x 24 cells): was 417 x 337 (a pixel off the template's place); now
+     416 x 336, the words at their cells + 1, the two lists (cls 8) framed as the Class list (3 in, 7 down, 6 up), their cells
+     (cls 21) 48 x 56 from cells 9, 2 and 18, 2 with the corner pixels cut, the face 7, 6 in and the name 44 down, centred on a
+     whole pixel (centring on a half pixel had greyed it), Cancel and Send at their cells. 748 pixels differ: the face (the
+     capture's game had another player) and the pointer.
    - **Left:** the remaining dialogs. Whether the screen should
      scale in whole steps is Jake's choice (at an 800 x 600 window the frame's unit is 0.9875, so every bitmap face is resampled).
 Not shown by choice: Revert To Saved (the remake saves as it goes); several humans joining with passwords (the remake's hot seat).

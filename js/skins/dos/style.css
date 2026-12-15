@@ -376,3 +376,4 @@ html.dosframe:not(.os-win31) #panel .dosbudget .track { margin: calc(5 * var(--d
    from its top and 6 up from its foot, the sides 2 wide and the top and foot 1; the rows 14 high from the item's top + 14, the bar 3 inside the frame and the words
    at its left (v20dos-orig-newtype.png, 15 Dec 2026) */
 .dd-list.dd-cls { border-width: calc(1 * var(--du)) calc(2 * var(--du)); box-shadow: none; padding: calc(6 * var(--du)) calc(3 * var(--du)) 0; overflow: hidden; }
+.dd-cell2.has { clip-path: polygon(calc(1 * var(--du)) 0, calc(100% - 1 * var(--du)) 0, 100% calc(1 * var(--du)), 100% calc(100% - 1 * var(--du)), calc(100% - 1 * var(--du)) 100%, calc(1 * var(--du)) 100%, 0 calc(100% - 1 * var(--du)), 0 calc(1 * var(--du))); } /* (Send Message's cells: their corner pixels cut, v20dos-orig-sendmsg.png) */

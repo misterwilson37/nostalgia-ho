@@ -2287,13 +2287,18 @@ function organizeDos(sid) {
 }
 
 // Galaxy, Send Message: 417 x 337 (the program's four-step window: who, saying what, about what, which one; the left list holds what is chosen, the right the choices)
-function dCells(l, t, w, h, cols, cw, chh) {
-  const a = window.HOAPI, box = a.el('div', { class: 'dd-list dd-cells', role: 'listbox' }); box.style.padding = '0'; dAt(box, l, t, w, h);
+// SendMsgBox (52 x 24 cells, 416 x 336; read in DOSHO.EXE's templates 15 Dec 2026): the two lists (cls 8, items at cells 8, 1 and 17, 1, 8 and 32 cells by 18)
+// framed as the menus and the Class list are (a black line 3 in, 7 down and 6 up inside the item, its sides 2 wide), their cells (cls 21) 6 x 4 cells each from
+// cell 9, 2 and 18, 2, 48 x 56, in a black line with its corner pixels cut (v20dos-orig-sendmsg.png)
+function dCells(l, t, w, h, cols) {
+  const a = window.HOAPI, box = a.el('div', { class: 'dd-list dd-cls dd-cells', role: 'listbox' }); box.style.padding = '0'; dAt(box, l + 3, t + 7, w - 6, h - 13);
   return { el: box, set(cells) {
     box.textContent = '';
-    cells.forEach((c, i) => { const d = dAt(a.el('div', { class: 'dd-cell2' + (c.icon ? ' has' : '') + (c.off ? ' off' : ''), role: 'option', tabindex: c.off ? -1 : 0 }), (i % cols) * cw + 2, Math.floor(i / cols) * chh + 3, cw - 2, chh - 3);
-      const im = c.icon && a.IMG[c.icon]; if (im) d.append(dAt(a.el('img', { src: im.src, alt: '' }), (cw - 2 - 32) / 2, 4, 32, 32));
-      d.append(dAt(a.el('span', { class: 'cap', translate: 'no' }, c.name || ''), 0, c.icon ? 36 : 38, cw - 2, c.icon ? 22 : 14)); if (c.pick) { d.addEventListener('click', c.pick); d.addEventListener('keydown', (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); c.pick(); } }); } box.append(d); });
+    cells.forEach((c, i) => { const d = dAt(a.el('div', { class: 'dd-cell2' + (c.icon ? ' has' : '') + (c.off ? ' off' : ''), role: 'option', tabindex: c.off ? -1 : 0 }), 3 + (i % cols) * 48, 6 + Math.floor(i / cols) * 56, 48, 56);
+      const im = c.icon && a.IMG[c.icon]; if (im) d.append(dAt(a.el('img', { src: im.src, alt: '' }), 7, 6, 32, 32));
+      d.append(dAt(a.el('span', { class: 'cap', translate: 'no' }, c.name || ''), 0, c.icon ? 44 : 40, 46, c.icon ? 12 : 14)); if (c.pick) { d.addEventListener('click', c.pick); d.addEventListener('keydown', (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); c.pick(); } }); } box.append(d); });
+    // (each name centred on a whole pixel, as Build's captions: text-align centre put an odd leftover on a half pixel and greyed the face)
+    requestAnimationFrame(() => box.querySelectorAll('.cap').forEach(c => { const k = c.getBoundingClientRect().width / 46, r = document.createRange(); r.selectNodeContents(c); const tw = r.getBoundingClientRect().width / (k || 1); if (!(tw > 0) || tw > 46) return; c.style.textAlign = 'left'; c.style.paddingLeft = du(Math.floor((46 - tw) / 2)); }));
   } };
 }
 function chatDos() {
@@ -2304,9 +2309,9 @@ function chatDos() {
   const hat = (q) => 'dos:i' + (q.id === ME ? (q.female ? 1500 : 1000) : (q.female ? 2500 : 2000) + ((q.face || 0) % 20));
   const pl = (id) => g.players[+id];
   let step = 0; const ch = [null, null, null, null];
-  const prompt = dText(tx(PR[0]), 151, 14);
-  const left = dCells(75, 35, 58, 238, 1, 58, 59), right = dCells(148, 35, 248, 238, 5, 50, 59);
-  const send = dButton('Send', 288, 294, 71, 27, () => {
+  const prompt = dText(tx(PR[0]), 152, 15);
+  const left = dCells(72, 28, 64, 252, 1), right = dCells(144, 28, 256, 252, 5);
+  const send = tplButton('Send', 35, 20, 8, () => {
     const r = H.sendCanned(g, ME, C.make(g, ME, isNaN(+ch[0].id) ? ch[0].id : +ch[0].id, ch[1].i, [ch[2].i, isNaN(+ch[3].id) ? ch[3].id : +ch[3].id]));
     if (r === 'limit') { a.chatLimitToast(); return; } if (r !== 'ok') return; a.Sound.play(5000); a.closeModal(); a.save();
   }, { hot: 0 });
@@ -2333,7 +2338,7 @@ function chatDos() {
     right.set(step > 3 ? [] : choices().map(c => Object.assign(c, { pick: c.off ? null : () => { ch[step] = { id: c.id, i: c.i, name: c.name, icon: c.icon, kind: c.kind }; step = ch[1] && ch[1].i === 2 && step === 1 ? 2 : step + 1; refresh(); } })));
     send.disabled = !(step > 3); send.classList.toggle('off', send.disabled);
   };
-  dDialog(417, 337, null, [dText(tx('Send Message:'), 7, 14), prompt, dText(tx('To:'), 49, 41), dText(tx('Content:'), 7, 97), left.el, right.el, dButton('Cancel', 184, 294, 71, 27, () => a.closeModal(), { hot: 0 }), send], 'Send Message');
+  dDialog(416, 336, null, [dText(tx('Send Message:'), 8, 15), prompt, dText(tx('To:'), 48, 43), dText(tx('Content:'), 8, 99), left.el, right.el, tplButton('Cancel', 22, 20, 8, () => a.closeModal(), { hot: 0 }), send], 'Send Message');
   refresh(); return true;
 }
 // enemy faces: the Mac skin's 16 hats become the DOS game's planet faces
