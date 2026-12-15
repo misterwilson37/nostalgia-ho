@@ -450,3 +450,8 @@ Changed but not as it asked: CL39 ("terraform ediyorsun") stays in the game's ow
 
 Accepted 10 of its 11: "Yee-haw!" kept English (CL3, CL53); "espacios" for "casillas"; "¿Alguien se apunta a incursiones en profundidad?"; "ha superado el bache" (CL44); "sin fondos" (CL45); "naves cisterna", "vacías" (CL48); "bolita de poliestireno" (CL49); "haz que llegue más tarde" (CL54, CL102); "Ya nos engañaste una vez" (CH34). CL28 became "para repuestos", not its "para aprovechar las piezas". GE8's punctuation was right in one respect (the old row opened with ¡ and closed on the sum): it now reads "…galáctico. ¡+%d $!", which keeps the English's exclamation on the sum rather than dropping it as it suggested.
 
+## Gemini's review of the German AI-homage text (15 Dec 2026)
+
+Accepted 16 of its 17: "Probieren Sie es aus" (CL2); "Lust auf tiefe Vorstöße?", "Einheiten", "Yee-haw" kept English (CL3, CL53); "wieder bewilligt" (CL26); "rentable Kolonie" (CL44); "für Ihre Kolonien bleibt kein Geld mehr übrig" (CL45); "reicht nicht … zusammen" (CL46); "unter den Sternen" (CL64); "ist … ausgeschieden" (CL69, a real grammar slip); "sich rot zu verfärben" (CL82); "im Jahr %d" (CL86); "die zehnfache Menge" (CL105); "Glauben Sie, Sie haben Glück?" (CH13); "Mäßigen Sie Ihren Ton!" (CH30); "Uns legt man nur einmal rein" (CH34). CL43 became "geben Sie der Sache Zeit" (its "ihr" did point at the national debt).
+**Declined:** GE12 `aufgeben` → `räumen`. The English asks "abandon this rock", so "aufgeben" is the faithful word; `räumen` stays the command's name (Evacuate) in CL40 and CL104. Say so if you want it changed to match.
+
