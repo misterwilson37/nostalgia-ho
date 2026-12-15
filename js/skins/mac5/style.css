@@ -69,7 +69,7 @@ html.m5win .m5bars { position: relative; flex: none; }
 html.m5win .m5tech { height: calc(87 * var(--u)); background: url("../../../assets/skins/mac5/techbg.png") 0 0 / 100% 100%; image-rendering: pixelated; }
 html.m5win .m5budget { height: calc(85 * var(--u)); flex: 1 1 auto; min-height: calc(85 * var(--u)); overflow-y: auto; overflow-x: hidden; background: #fff; }
 html.m5win .m5binner { position: relative; }
-html.m5win .m5row { position: absolute; left: 0; width: 100%; height: calc(7 * var(--u)); display: block; }
+html.m5win .m5row { position: absolute; left: 0; width: 100%; height: calc(7 * var(--u)); display: block; margin: 0; }
 html.m5win .m5row .blabel { position: absolute; right: calc((197 - 62) * var(--u)); top: calc(-2 * var(--u)); width: auto; max-width: none; color: #000;
   font: calc(9 * var(--u)) / calc(11 * var(--u)) "M5 Geneva 9", Geneva, "Lucida Grande", Verdana, sans-serif; white-space: nowrap; overflow: visible; text-align: right; }
 html.m5win .m5tech .m5row .blabel { color: #7e7e84; right: calc((197 - 62) * var(--u)); }
@@ -80,12 +80,15 @@ html.m5win .m5budget .m5row .track { left: calc(63 * var(--u)); width: calc(115 
 html.m5win .m5row .track .grid { display: none; }
 html.m5win .m5row .fill { position: absolute; left: 0; top: 0; height: 100%; border-radius: 0; background: var(--bf, #cd0a43); box-sizing: content-box;
   box-shadow: 0 calc(-2 * var(--u)) 0 var(--bl, #d94569), calc(2 * var(--u)) calc(2 * var(--u)) 0 var(--bd, #780e2f); }
-html.m5win .m5tech .m5row { --bf: #cd0a43; --bl: #d94569; --bd: #780e2f; } /* shot 034, taken out of the shot's P3 (13 Dec 2026) */
+html.m5win .m5tech .m5row .fill { opacity: 0.763; } /* OpColor 50000 / 65535 over TBAR's blue; screen.js sets each row's hue from its share (15 Dec 2026) */
 html.m5win .m5budget .m5row.sav { --bf: #ff9a47; --bl: #ffc595; --bd: #a97142; } /* screen.js sets the code's own */
-html.m5win .m5budget .m5row.tech { --bf: #e03cff; --bl: #f09cff; --bd: #983ca8; } /* shot 034, out of P3 */
-html.m5win .m5budget .m5row.losing .blabel { color: #dd0806; text-decoration: underline; }
+html.m5win .m5budget .m5row.tech { --bf: #e03cff; --bl: #f09cff; --bd: #983ca8; } /* screen.js sets the code's own, from Tech's share */
+html.m5win .m5budget .m5row.losing .blabel { color: #dd0806; }
 html.m5win .m5budget .m5row:not(.sav):not(.tech):not(.losing) .blabel { color: #0000d4; }
-html.m5win .m5budget .m5row.evac .blabel { color: #999; text-decoration: underline; }
+html.m5win .m5budget .m5row.evac .blabel { color: #999; }
+/* the face (FUN_10089f90, vtable +0x224, read 15 Dec 2026): underlined only for the colony whose star is the one selected (+0x18 against the map's
+   +0x1e0); every other row plain, a losing colony too (shots 034 and 143) */
+html.m5win .m5budget .m5row.hl .blabel { text-decoration: underline; }
 html.m5win .m5budget .m5row.evac .fill { display: none; }
 html.m5win .m5budget .m5row.evac .track::after { content: attr(data-evac); position: absolute; left: calc(3 * var(--u)); top: calc(-2 * var(--u)); color: #999;
   font: calc(9 * var(--u)) / calc(11 * var(--u)) "M5 Geneva 9", Geneva, "Lucida Grande", Verdana, sans-serif; white-space: nowrap; }

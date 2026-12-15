@@ -272,8 +272,13 @@ function incomeView(B) {
 // fill; the light shade halves its saturation, the dark its value; FUN_1008aff4 paints each through HSV2RGB in pen mode blend with
 // OpColor 50000, so over the white (65535 - 50000) / 65535 of white shows through. Checked against shot 034 and 143 (Kamino green,
 // Rho blue, Proxima red, Savings at a share of 219): the same to 1 level once the screenshots' display profile is taken off (Jake's
-// shots carry Apple's display profile, P3; their crops kept its numbers: docs/status-505.md, item 18). Tech's hue comes from a value
-// the decompile garbles, so its three are the shot's, taken back out of P3.
+// shots carry Apple's display profile, P3; their crops kept its numbers: docs/status-505.md, item 18). Tech's colours (read 15 Dec 2026
+// from the machine code, 0x10089778-0x100897b0 and the -1 case): no table entry, an HSV of its own, saturation and value 65535, the hue
+// 65535 - 15 x the row's share in 'TBAR' (+0xe4 = 1: each technology's per mille of the research budget) and 65535 - 20 x the share
+// in 'PBAR' (the Tech row, per mille of the budget); the share is the control's own (vtable +0x22c, the decompile's garbled
+// FUN_100de420(param_1, param_2)). So they redden as the share falls. Checked in the OS 9 run (claude-check/mac505-os9-03-main.png):
+// its Tech row is hue 60507, a share of 251, and Savings' orange a share of 659 (with Cassidy's 90, the 1,000); its technology rows,
+// over TBAR's blue, a share near 167 (a sixth), Radical's less. Shot 034's magenta Tech is a share near 550.
 const BAR_RGB = { red: [0xdd6b, 0x08c2, 0x06a2], green: [0x1f21, 0xb793, 0x1431], blue: [0, 0, 0xd400], sav0: [0xffff, 0x85a6, 0x12ca], sav1: [0xffff, 0x557a, 0x0001] };
 function barShades(c16) {
   const [r, g, b] = c16.map(x => x / 65535), mx = Math.max(r, g, b), mn = Math.min(r, g, b), v = mx, s0 = mx ? (mx - mn) / mx : 0;
@@ -285,14 +290,26 @@ function barShades(c16) {
   return { bf: css(rgb(h, s0, v)), bl: css(rgb(h, s0 / 2, v)), bd: css(rgb(h, s0, v / 2)) };
 }
 const setShades = (r, c16) => { const x = barShades(c16); r.style.setProperty('--bf', x.bf); r.style.setProperty('--bl', x.bl); r.style.setProperty('--bd', x.bd); };
+// a hue (0-65535, the Mac's SmallFract) at full saturation and value, as 16-bit RGB
+const hueRGB = (h16) => { const h = h16 / 65536, i = Math.floor(h * 6), f = h * 6 - i;
+  return [[1, f, 0], [1 - f, 1, 0], [0, 1, f], [0, 1 - f, 1], [f, 0, 1], [1, 0, 1 - f]][i % 6].map(x => Math.round(x * 65535)); };
+const per1000 = (x) => Math.max(0, Math.min(1000, Math.round((x || 0) * 1000)));
+// 'TBAR' is drawn on PICT 10000's blue, so there the blend (OpColor 50000) is the fill's opacity over what is under it (style.css): the
+// shades are set unblended. A hue's light shade halves its saturation, its dark halves its value, as barShades.
+function setShadesOver(r, h16) {
+  const c = hueRGB(h16).map(v => v / 65535), css = (x) => `rgb(${x.map(y => Math.round(y * 255)).join(',')})`;
+  r.style.setProperty('--bf', css(c)); r.style.setProperty('--bl', css(c.map(y => 1 - (1 - y) / 2))); r.style.setProperty('--bd', css(c.map(y => y / 2)));
+}
 const TECH_NAMES = ['Range', 'Speed', 'Weapons', 'Shields', 'Mini', 'Radical'];
 function techBars(B) {
   const box = document.createElement('section'); box.className = 'm5tech m5bars';
   const tb = B && B.tech; if (!tb) return box;
   const p = A().me(), lv = p.tech || {};
-  const levels = [lv.range, lv.speed, lv.weapons, lv.shields, lv.mini];
+  const levels = [lv.range, lv.speed, lv.weapons, lv.shields, lv.mini], ta = p.talloc || {}, tents = (B && B.tents) || [];
   [...tb.querySelectorAll('.barrow')].forEach((r, i) => {
     r.classList.add('m5row'); r.style.top = U(5 + 14 * i);
+    const k = tents[i] ? tents[i].key : HO.TECHS[i];
+    setShadesOver(r, 65535 - 15 * per1000(ta[k]));
     const l = r.querySelector('.blabel'); if (l) { const n = TECH_NAMES[i] || l.textContent; l.textContent = TL(n); if (i < 5 && levels[i] != null) { const lv = document.createElement('span'); lv.setAttribute('translate', 'no'); lv.textContent = ' (' + Math.floor(levels[i]) + ')'; l.append(lv); } }
     box.append(r);
   });
@@ -327,7 +344,7 @@ function budgetBars(B) {
       setShades(r, BAR_RGB.sav1.map((v, k) => Math.trunc((v * sh + BAR_RGB.sav0[k] * (1000 - sh)) / 1000)));
       return;
     }
-    if (e.key === 'tech') { r.classList.add('tech'); top.push(r); return; }
+    if (e.key === 'tech') { r.classList.add('tech'); top.push(r); setShades(r, hueRGB(65535 - 20 * per1000(p.budget && p.budget.tech))); return; }
     const st = g.stars[e.star]; if (!st) return;
     const inc = Math.round(H().planetIncome(g, p, st));
     if (inc < 0) r.classList.add('losing');

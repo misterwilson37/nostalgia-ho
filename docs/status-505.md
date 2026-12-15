@@ -39,8 +39,15 @@ The rules are done (`coverage-505.md`), the display audit is finished (`node too
    blue once terraformed, green once mined out, or red when its gravity ratio passes 256, else blue x Mine + green (or red) x Terraform
    over 1,000; Savings mixes its two oranges by its share; the shades and the blend as `FUN_1008aff4`. My 9 Dec note called the ratio a
    temperature's and the red unreachable: it is the gravity ratio, and shot 143 shows red bars. Checked against shots 034 and 143 to
-   1 level once their display profile is taken off, item 18; Tech's hue is not readable from the decompile, so its colours are the
-   shot's, out of P3. **Seen 14 Dec 2026, open** (beside the OS 9 run, before the P3 correction was merged in): the remake's Tech is magenta where the run's is pink, 255,60,150, as the code's mix by a share (entry +0, table +0x66 and +0x6c) would make it vary; the tech bars' red differs in tone; and the tech rows sit about 3 pixels lower than the run's), and PBAR's scroll bar drawn as Platinum's (2); a network game's turn time limit and
+   1 level once their display profile is taken off, item 18; ~~Tech's hue is not readable from the decompile, so its colours are the shot's, out of P3~~ **read 15 Dec 2026 from the machine
+   code** (the decompile garbles a virtual call, vtable +0x22c): Tech has no table entry but an HSV of its own, saturation and value
+   65535, hue 65535 - 20 x its share per mille in PBAR, and in TBAR each technology 65535 - 15 x its share of the research budget, so
+   they redden as the share falls (`hueRGB`, `setShadesOver` in `js/skins/mac5/screen.js`; TBAR's blend over its blue is the fill's
+   opacity). The OS 9 run's Tech (255, 60, 150) is a share of 251, its technology rows a sixth each; the remake now draws the same to
+   1 level. ~~The tech rows sit about 3 pixels lower than the run's~~: every bar row did, in both boxes (the classic panel's 3-pixel
+   `margin-top` on `.barrow`), fixed 15 Dec 2026 and checked against the run row by row. Seen then and settled the same day: the run underlines
+   its colony's name (Cassidy) because it is the selected star; the face (`FUN_10089f90`, vtable +0x224, found through the PEF's
+   vtable) underlines only that row. The remake had underlined a losing colony instead, which shots 034 and 143 show plain red: fixed), and PBAR's scroll bar drawn as Platinum's (2); a network game's turn time limit and
    the report pictures' white edges on the bubble (5); Connect To Server and Balloon Help dimmed (6, by choice); ~~the name field's rules
    for an existing design and Arriving In from the engine's arrival (7)~~ (done 12 Dec 2026); the dressed windows' last pixels (8); ~~the pause between a
    battle's rounds, not found in the code (10)~~ (none: settled 12 Dec 2026).
