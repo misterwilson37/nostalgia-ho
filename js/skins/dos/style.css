@@ -47,7 +47,7 @@ html.os-dos #menubar .mbtn:hover, html.os-dos #menubar .mbtn:focus-visible, html
 html.os-dos .dropdown { background: #aaa; border: 0; box-shadow: none; padding: 14px 8px; }
 html.os-dos .dropdown::before { content: ''; position: absolute; left: 3px; right: 3px; top: 7px; bottom: 6px; border: solid #000; border-width: 1px 2px; pointer-events: none; }
 html.os-dos .dropdown button { padding: 0 8px; height: 14px; line-height: 14px; }
-html.os-dos .dropdown button:disabled, html.os-dos .dropdown button:disabled * { color: #555 !important; } /* (dark grey, 85, 85, 85: v20dos-orig-menu-f.png) */
+html.os-dos .dropdown button:disabled, html.os-dos .dropdown button:disabled * { color: #555 !important; opacity: 1; } /* (dark grey, 85, 85, 85: v20dos-orig-menu-f.png) */
 html.os-dos .dropdown button.check { position: relative; }
 html.os-dos .dropdown button.check::before { content: none; }
 html.os-dos .dropdown button.check.on::before { content: "\2666"; position: absolute; left: 0; top: inherit; margin: 0; } /* (the diamond in the 8 before the words, the row's own left margin: v20dos-orig-menu-o.png, -w) */
