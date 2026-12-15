@@ -440,3 +440,8 @@ The Claude and Gemini rulesets now speak French, German, Spanish and Turkish: th
 (0 untranslated in all four languages). Written by Claude; not yet read by Gemini or a native speaker. See `HANDOFF.md`.
 
 Later the same day: Mac 1.0 got the four languages (the 2.0 translation of the same English), the computer players of the Claude version understand typed French, German, Spanish and Turkish, and `tools/manuals/translate/helper-reviewpage-ai.js` makes the Markdown review pages for Gemini.
+
+## Gemini's review of the Turkish AI-homage text (15 Dec 2026)
+
+Accepted about 27 of its ~28 items: `tıkla` takes the dative ("bir mesaja", "mesajlara": CL1, CL114, GE1); the `siz` slips ("vermeyin", "geminiz") put into `sen`; the typo "Subaylarının"; "büyütece"; `Silâh` (TW3); "73. dereceyi"; "gezegene yerleşme"; "On katını getir"; "Yee-haw!" kept English (CL3, CL53); "Bizi bir kez kandırdın"; the `%1$s %3$s %2$s` order in CL35; and a number of idiom fixes (CL3, CL4, CL5, CL21, CL32, CL43, CL45, CL46, CL49, CL55, CL90, CL93, CH30).
+Changed but not as it asked: CL39 ("terraform ediyorsun") stays in the game's own term, "yaşanabilir hâle getiriyorsun", as in every other Turkish line (the old "dönüştürüyorsun" was the slip); CL3's "Metâl … uzağa gider" became "daha çok idare eder", not "bereketi artar"; CL27 keeps the ordinal ("73. dereceyi": it is the 73rd degree); CL53's dummy choice moved to follow the ships, which changes nothing in play (the groups were already in order). `lang-test` clean.
