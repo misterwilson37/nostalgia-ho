@@ -251,12 +251,25 @@ def main():
         json.dump(m, open(mp, 'w'), indent=1, ensure_ascii=False)
         sheet.append(row)
         print(skin, 'wrote', ', '.join(names))
-    # Mac 1.2 and the Mac 1.0 look's patched button (15 Dec 2026): 1.2's English End Turn is the same picture as 3.0.1's, so the three
-    # new languages' drawings are copied as mac12's endturn-<l> (the manifest's order is left as it is)
+    # Mac 1.2 and the Mac 1.0 look's patched button (15 Dec 2026, Jake): 1.2 shipped only in French, and its own "Fin Tour" (p5500, the
+    # program's picture) has the striped key line behind the command-T that Mac 3.0.1's English button has not. So the row follows 1.2F's:
+    # German and Turkish are drawn into 1.2F's own French picture (its words cleared, the key line and frame as they are), one line of words
+    # over the striped key line; Spanish is two lines of words with no key line (its words don't fit one line) and is Mac 3.0.1's drawing.
+    # The row's English is Mac 3.0.1's button (1.2 had no English). The manifest's order is left as it is.
     import shutil
     mp = os.path.join(SK, 'mac12', 'manifest.json'); m12 = json.load(open(mp))
+    fr12 = load(os.path.join(SK, 'mac12', 'sprites', 'p5500.png'))
+    for lang in ('de', 'tr'):
+        im = fr12.copy(); px = im.load()
+        for y in range(5, 15):
+            for x in range(5, 47):
+                px[x, y] = (255, 255, 255, 255)
+        cols = columns(font, WORDS[lang][0])
+        assert len(cols) <= 42, (lang, len(cols))
+        draw(im, cols, 5, 46, 6, (0, 0, 0, 255))
+        im.save(os.path.join(SK, 'mac12', 'sprites', 'endturn-' + lang + '.png'), optimize=True)
+    shutil.copyfile(os.path.join(SK, 'mac3', 'sprites', 'p5500-es.png'), os.path.join(SK, 'mac12', 'sprites', 'endturn-es.png'))
     for lang in ('de', 'es', 'tr'):
-        shutil.copyfile(os.path.join(SK, 'mac3', 'sprites', 'p5500-' + lang + '.png'), os.path.join(SK, 'mac12', 'sprites', 'endturn-' + lang + '.png'))
         if 'endturn-' + lang not in m12['sprites']:
             m12['sprites'].insert(m12['sprites'].index('endturn') + 1, 'endturn-' + lang)
     json.dump(m12, open(mp, 'w'), indent=1, ensure_ascii=False)

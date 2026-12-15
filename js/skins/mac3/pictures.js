@@ -91,7 +91,7 @@ window.HOTHEME_OVER = {
   // the colour skin shows "End Turn" in French and the patch (fix endTurnFr) a "Fin Tour" drawn in its lettering (p5500-fr-patch).
   // German, Turkish and Spanish never had a 3.0.1: drawn in its lettering (tools/skins/endturn_langs.py)
   // (1.2 and the Mac 1.0 look's patched button, 15 Dec 2026: the same picture as 3.0.1's English, so the same three drawings, copied as endturn-<l>)
-  endTurnPics: v12 ? { fr: P + 'endturn-fr', de: P + 'endturn-de', tr: P + 'endturn-tr', es: P + 'endturn-es' } : {
+  endTurnPics: v12 ? { fr: P + 'p5500', de: P + 'endturn-de', tr: P + 'endturn-tr', es: P + 'endturn-es' } : {
     de: P + 'p5500-de', tr: P + 'p5500-tr', es: P + 'p5500-es',
     get fr() {
       if (!colour) return P + 'p5500-fr-clean'; // (15 Dec 2026, Jake: the program's own "Fin Tour", p5500-fr, has a striped key line the other languages' buttons haven't; this is the drawn one, as Mac 2.0.1's)
