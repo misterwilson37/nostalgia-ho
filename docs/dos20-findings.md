@@ -151,7 +151,7 @@ compared yet" below are the November starting point, kept as history), and Jake'
      `js/skins/dos/ui.js` scales in steps of one screen pixel, 1 / devicePixelRatio (whole steps on an ordinary screen, halves on
      a Retina one, 0.8 on a 1.25 laptop), so every pixel of the original is a whole number of the screen's; a window up to 5%
      short of a step takes it (the centred frame losing at most 2.5% at each edge). Tested at 640 x 476, 1000 x 750 and 1400 x 1000
-     at densities 1 and 2, 1280 x 800 at 1.25 and 390 x 844 at 3: each a whole number of device pixels to the original's pixel. A
+     at densities 1 and 2, 1280 x 800 at 1.25 and 390 x 844 at 3: each a whole number of device pixels to the original's pixel. **Phones fill the screen instead (16 Dec 2026, Jake, after seeing both at 390 x 844: "Blurred is okay. You can allow it for phones."):** a touch screen whose short side is under 600 points takes whatever scale fits, 0.61 upright and 0.82 sideways on a 390 x 844 phone, the pictures a little soft (`PHONE` in `js/skins/dos/ui.js`); an iPad (1024 x 768) keeps the sharp half steps (1.5), a desktop the whole ones. Found the same day, at a third: the menu bar's own text size wasn't scaled, so below a scale of about 1 its line pushed the menus down (8 of the program's pixels at a third); fixed in b7ceccc6. A
      phone of density 3 gets one device pixel each, a third: the frame 213 points wide on a 390-point screen.
 Not shown by choice: Revert To Saved (the remake saves as it goes); several humans joining with passwords (the remake's hot seat).
 

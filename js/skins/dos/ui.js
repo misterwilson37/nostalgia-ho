@@ -1030,7 +1030,10 @@ const frameOn = () => document.documentElement.classList.contains('os-dos') || w
 // (the frame's scale in the steps that keep the bitmap faces sharp, Jake 16 Dec 2026: every pixel of the original a whole number of the screen's own
 // pixels, so the steps are 1 / devicePixelRatio: whole steps on an ordinary screen, halves on a Retina one, thirds on a phone of density 3. A window
 // up to 5% short of a step takes it, the centred frame losing at most 2.5% at each edge; at least one screen pixel to the original's)
-const duStep = (k) => { const d = window.devicePixelRatio || 1; return Math.max(1, Math.floor(k * d / 0.95 + 1e-9)) / d; };
+// On a phone (a touch screen whose short side is under 600 points), the frame fills the screen instead, at whatever scale fits, its pictures a
+// little soft (Jake 16 Dec 2026, having seen both at 390 x 844: "Blurred is okay. You can allow it for phones."); a sharp third there was 213 points wide
+const PHONE = () => !!(window.matchMedia && matchMedia('(pointer: coarse)').matches) && Math.min(screen.width, screen.height) < 600;
+const duStep = (k) => { if (PHONE()) return k; const d = window.devicePixelRatio || 1; return Math.max(1, Math.floor(k * d / 0.95 + 1e-9)) / d; };
 function setUnit() {
   const de = document.documentElement, u0 = Math.min(window.innerWidth / 640, window.innerHeight / (winOn() ? 480 : 476));
   U = duStep(u0);
