@@ -137,8 +137,16 @@ compared yet" below are the November starting point, kept as history), and Jake'
      pixel as the program does (tested with the same name: only "(2/2)" for "(6/6)" differs), squeezed to 109 pixels in the
      128-pixel cell (138 plain). ~~"whole"~~ (corrected 16 Dec 2026: it is squeezed; the rule, squeeze what overflows the cell, is in
      the Build item above).
-   - **Left (15 Dec 2026):** the battle summary (`v20dos-orig-battle-summary.png`: needs a battle set up as in the capture; not
-     compared). New Game's file window, Open Game and the hot seat's passwords are kept differences (above). ~~Whether the screen should
+   - ~~**Left (15 Dec 2026):** the battle summary~~ **Done 16 Dec 2026** (`v20dos-orig-battle-summary.png`, against a battle set up
+     as in the capture: a 3/3 scout against a 1/1 one, two rounds, won). The title, the faces, the names and the winner's picture
+     already matched. Changed: (1) a group's caption is squeezed a pixel between letters when it is wider than 120 in Chicago 12, the
+     program's test (FUN_9000_4f72: under 0x79 picks the plain face; Mac 2.0.1's DrawOneGroup measures the same way), so "one
+     Weasel (3/3) Scout" is 84 wide, not 106; every caption in the DOSBox captures is its plain width less one a letter; (2) the
+     result lines centred on 224, not 217.5 (the capture's 396 of the screen); (3) the button 56 x 28 with the default's two-pixel
+     frame, its bevel 52 x 24 at the capture's place, the frame's four cut corners white on the black window, and its label put in
+     again when Skip becomes OK (it had kept Skip's place, off centre and blurred): the OK's ink is the capture's, 389-403.
+     Not compared: the ship pictures (the test's designs are not the capture's).
+   - New Game's file window, Open Game and the hot seat's passwords are kept differences (above). ~~Whether the screen should
      scale in whole steps is Jake's choice~~ **Done 16 Dec 2026**, and the same day redone (Jake: "at whatever steps keep them sharp"): `duStep` in
      `js/skins/dos/ui.js` scales in steps of one screen pixel, 1 / devicePixelRatio (whole steps on an ordinary screen, halves on
      a Retina one, 0.8 on a 1.25 laptop), so every pixel of the original is a whole number of the screen's; a window up to 5%

@@ -740,7 +740,10 @@ function battleDos(b, k) {
   c.width = Math.round(W * S1 * dpr * 1); c.height = Math.round(Hh * S1 * dpr);
   if (!win) dAt(c, 5, 5, W, Hh);
   const x = c.getContext('2d'); x.setTransform(S1 * dpr, 0, 0, S1 * dpr, 0, win ? -9 * S1 * dpr : 0); x.imageSmoothingEnabled = false; x.textBaseline = 'alphabetic'; // (the Windows window's contents sit 9 higher: measured against the capture)
-  if (!win) { btn = dButton('Skip', 202, 310, 52, 24, onBtn, { hot: -1 }); d = dDialog(456, 364, null, [c, btn], 'Summary of battle'); d.classList.add('dd-black'); } // (placed as every window, by placeDos: 88 from the screen's left, 4 left of its middle)
+  // (the button 56 x 28 with the default's two-pixel black frame, which the black window hides: the capture's grey bevel is 52 x 24 at 370, 466 of the screen, the
+  // window at 170, 157, and the frame's four corner pixels, which every button of the program leaves out, show white there; measured 16 Dec 2026,
+  // v20dos-orig-battle-summary.png; it was a pixel smaller all round)
+  if (!win) { btn = dButton('Skip', 200, 308, 56, 28, onBtn, { hot: -1, def: true }); d = dDialog(456, 364, null, [c, btn], 'Summary of battle'); d.classList.add('dd-black'); } // (placed as every window, by placeDos: 88 from the screen's left, 4 left of its middle)
   const prevClose = () => { stop = true; };
   const mo = new MutationObserver(() => { if (!d.isConnected) { stop = true; mo.disconnect(); } }); mo.observe(document.body, { childList: true });
   const pat = (col) => { const p = document.createElement('canvas'); p.width = p.height = 2; const q = p.getContext('2d'); q.fillStyle = col; q.fillRect(0, 0, 1, 1); q.fillRect(1, 1, 1, 1); return x.createPattern(p, 'repeat'); };
@@ -749,7 +752,7 @@ function battleDos(b, k) {
     x.font = win ? (bold ? "13px 'Win31 System', 'MS Sans Serif', 'Microsoft Sans Serif', Arial, sans-serif" : F9) : bold ? C12 : F9; /* (the Windows look's group words too in the small pixel face: Jake's Windows battles, audit/win-2.0/captures/image0030-0060) */ x.fillStyle = '#fff'; x.textAlign = center ? 'center' : 'left'; x.fillText(t, h, v); }; // (the title, the names, the result and "Round n" in Chicago 12, the groups' words in Geneva 9: Jake's battle captures, image0033-0174)
   let seed = (b.id | 0) * 7919 + 13; const rnd = (lo, hi) => { seed = (seed * 16807) % 2147483647; return lo + (seed % (hi - lo + 1)); };
   const stars = Array.from({ length: 35 }, () => [rnd(5, 440), rnd(5, 348)]);
-  const drawStars = () => { x.fillStyle = '#fff'; for (const [h, v] of stars) x.fillRect(h, v, 1, 1); };
+  const drawStars = () => { x.fillStyle = '#fff'; for (const [h, v] of stars) x.fillRect(h, v, 1, 1); if (!win) for (const [h, v] of [[195, 303], [250, 303], [195, 330], [250, 330]]) x.fillRect(h, v, 1, 1); }; // (and the white behind the button's cut corners, above)
   const face = (o, ci) => {
     const p = g.players[o]; if (!p) return;
     const id = o === ME ? (p.female ? 1500 : 1000) : (p.female ? 2500 : 2000) + ((p.face || 0) % 20), im = pic('i' + id);
@@ -774,7 +777,12 @@ function battleDos(b, k) {
       let l = sx0, r = sx0 + w; if (n > 0) r = Math.min(sx0 + w, sx0 + Math.trunc(w * Math.max(0, Math.min(1, f))));
       if (r > l) { x.fillStyle = grayPat; if (one) x.fillRect(l, oneAt(gr)[1], r - l, 40); else x.fillRect(l, gy, r - l, 35); }
     }
-    text(groupWords(gr), CAPC[gr.ci], gy + 47, false, true); drawStars();
+    // (FUN_9000_4f72, as the Mac's DrawOneGroup: the words measured before Geneva 9 is set, so in the window's Chicago 12, and over 120 drawn in
+    // the condensed face (font 15 for 6, FUN_3000_ad40): a pixel less a letter. Every caption of Jake's seven DOSBox battles is so, to the pixel:
+    // "one Weasel (3/3) Scout" 106 plain, 84 drawn; read and measured 16 Dec 2026)
+    const words = groupWords(gr);
+    if (!win) { x.font = C12; x.letterSpacing = x.measureText(words).width > 120 ? '-1px' : '0px'; }
+    text(words, CAPC[gr.ci], gy + 47, false, true); if (!win) x.letterSpacing = '0px'; drawStars();
   };
   const paintHead = () => { x.fillStyle = '#000'; x.fillRect(0, 0, W, Hh); drawStars(); text(P0.head[0], win ? 219 : 220, 34, true, true); text(P0.head[1], win ? 219 : 220, 50, true, true); [0, 1].forEach(ci => { if (owners[ci] != null) face(owners[ci], ci); }); };
   const roundLabel = (n) => { x.fillStyle = '#000'; x.fillRect(190, 263, 80, 21); text(tx('Round %d').replace('%d', n), 198, win ? 280 : 277, true); }; // (DOS: 3 higher, image0033)
@@ -828,9 +836,11 @@ function battleDos(b, k) {
     [0, 1].forEach(ci => { const o = owners[ci]; if (o == null) return; const left = b.start.some((u, i) => alive[i] && u.o === o) || (b.planetOwner === o && pop > 0.0005);
       if (!left) { const [h, v] = FACE[ci]; if (winOn()) crossW(x, h - 1, v - 1); else { x.strokeStyle = '#8a0000'; x.lineWidth = 2; x.beginPath(); x.moveTo(h + 1, v + 1); x.lineTo(h + 33, v + 32); x.moveTo(h + 1, v + 32); x.lineTo(h + 33, v + 1); x.stroke(); } } });
     const P = rs.battlePanel(g, b, { alive, hurt, pop, over: true, won }, ME);
-    (P.end || []).forEach((t, i) => text(t, 217.5, i ? 172 : 156, true, true));
+    // (centred at 224: Jake's won and lost captures put both lines' middles at 396 of the 800-pixel screen, the window's left at 170, 6.5 right of the
+    // title's; measured 16 Dec 2026, it was 217.5)
+    (P.end || []).forEach((t, i) => text(t, win ? 217.5 : 224, i ? 172 : 156, true, true));
     const im = pic(won ? 'd3500' : 'd3510'); if (im) x.drawImage(im, 183, 184, 74, 74);
-    btn.querySelector('span').textContent = 'OK';
+    btn.relabel('OK');
   };
   (async () => {
     let deadline = performance.now() + speed * TICK;
@@ -1437,9 +1447,11 @@ function dButton(txt, l, t, w, h, fn, o) {
   // 15 Dec 2026; until then the half was rounded up, a pixel left of the program's wherever the two widths' difference is even. The Startup window's three are a pixel
   // further left, floor((button - label) / 2) (o.lead 0: "Open Game" 15 in from 96 (66), "New Game" 12 from 88 (63), v20dos-orig-startup.png); why they differ
   // the captures don't say, and the code that draws them has not been read)
-  requestAnimationFrame(() => { if (!b.isConnected) return; const r = b.getBoundingClientRect(), s = sp.getBoundingClientRect(), u = r.width / w; if (!(u > 0)) return;
+  const place = () => { if (!b.isConnected) return; const r = b.getBoundingClientRect(), s = sp.getBoundingClientRect(), u = r.width / w; if (!(u > 0)) return;
     const n = Math.round((r.width - s.width) / u), x = Math.round(r.left + (Math.floor(n / 2) + (o && o.lead != null ? o.lead : 1)) * u), d = x - (s.left - (parseFloat(sp.style.left) || 0));
-    sp.style.position = 'relative'; sp.style.left = d + 'px'; });
+    sp.style.position = 'relative'; sp.style.left = d + 'px'; };
+  b.relabel = (t) => { sp.textContent = t; place(); }; // (a label that changes, the battle's Skip to OK, is put in again by the same rule)
+  requestAnimationFrame(place);
   return dAt(b, l, t, w, h);
 }
 // a scroll-bar slider (the control the program calls a scroll bar: an arrow at each end, a small thumb): min..max, value; the arrows step by one, a click on the track by a tenth
