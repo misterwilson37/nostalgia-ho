@@ -161,7 +161,7 @@ fields above yet is placed by its `rs.version` (and a small table in `ui.js`).
 ## Fonts
 
 Every font is hosted in `assets/fonts/` (woff2, SIL Open Font License; see `assets/fonts/README.txt` and the
-`OFL-*.txt` files): Rye (classic), Bitter (cozy), Roboto (the android skin and its looks). The page loads nothing
+`OFL-*.txt` files): Rye (classic), Bitter (cozy), Roboto (the android skin and its looks). Charcoal's stand-in in the Platinum looks is **RetroBoot System** from [ClassicMac](https://github.com/amcchord/ClassicMac) (Austin McChord and the ClassicMac and RetroBoot contributors, MIT), a recreation of Charcoal 12 measured from Mac OS 9's own drawing. The page loads nothing
 from Google Fonts or any other third party for them; `tools/bundle.py` embeds them as data: URIs.
 
 ## OS looks

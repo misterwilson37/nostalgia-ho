@@ -25,6 +25,13 @@ Topaz.woff2, TopazTall.woff2   the Amiga skin's file requester's font: Topaz (Ki
                        assets/skins/amiga/fonts/Topaz_a1200_v1.0.raw (the Multi Platform Amiga Fonts pack by dMG / TrueSchool, GPL with the font exception; "Topaz is (c) AmigaInc"):
                        see assets/skins/amiga/fonts/README.txt.
 
+In assets/fonts/classicmac/ (16 Dec 2026):
+RetroBoot-System.ttf   "RetroBoot System", from ClassicMac by Austin McChord and the ClassicMac and RetroBoot contributors,
+                       https://github.com/amcchord/ClassicMac (desktop/ui/RetroBoot-System.ttf at commit 53166edb), MIT License
+                       (LICENSE-fonts.txt beside it). A bitmap recreation of Charcoal 12 measured from unsmoothed Mac OS 9.2.1
+                       QuickDraw output; no Apple font program in it. Copied unchanged. The Platinum looks' stand-in for Charcoal
+                       (js/os/macos8.css). Found for us by Gemini, at Jake's word.
+
 Free fallbacks for system fonts the Platinum, Aqua and Workbench looks name (js/os/open-fonts.css; listed after the system names, so a system font that is there wins), left exactly as released:
 luxisr.ttf, luxisb.ttf             Luxi Sans, (c) 2001 Bigelow & Holmes Inc., instruction code (c) URW++ GmbH: a stand-in for Lucida Grande. LICENSE-Luxi.txt: may not be modified (so not subset or converted).
 Vera.ttf, Vera-Bold.ttf            Bitstream Vera Sans, (c) 2003 Bitstream, Inc.: a stand-in for Verdana. LICENSE-Bitstream-Vera.txt.

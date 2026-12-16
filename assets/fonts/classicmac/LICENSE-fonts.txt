@@ -1,0 +1,43 @@
+RetroBoot bitmap fonts
+
+  RetroBoot System 12  (src/rb-system-12.glyphs  -> RetroBoot-System-12.bdf)
+  RetroBoot Regular 12 (src/rb-regular-12.glyphs -> RetroBoot-Regular-12.bdf)
+  RetroBoot Small 10   (src/rb-small-10.glyphs   -> RetroBoot-Small-10.bdf)
+
+Provenance: the original fonts were pixel art drawn for RetroBoot in
+October 2026. An earlier System 12 ASCII revision used the M5Tab-Macintosh
+Charcoal12 recreation (bcfa1649bcbd5a6c433ad4d09b93b543ae768275).
+
+In November 2026 ClassicMac measured the 224 Mac Roman characters and their
+advances independently from unsmoothed QuickDraw DrawChar/CharWidth output
+in Mac OS 9.2.1: Charcoal 12, Geneva 12 and Geneva 9, respectively. Small 10
+retains its existing UI role name but contains the native Geneva 9 bitmap.
+Non-Mac-Roman fallback glyphs retain the original RetroBoot artwork.
+The reference utility, bitmap measurement tool, source-frame hashes and
+independent test atlases are documented in platinum/reference/README.md
+and Fixtures/Platinum/native-fonts.json. No original Apple font program was
+extracted or included. BDF files are the editable bitmap recreations;
+rebuild embedded TrueType with build_platinum_swift.py.
+
+Copyright (c) 2026 RetroBoot contributors
+Copyright (c) 2026 ClassicMac contributors
+
+MIT License
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in
+all copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.

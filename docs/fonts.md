@@ -11,7 +11,7 @@
 | Windows 95 | real MS Sans Serif 8 (`assets/skins/w95/fonts/`), bold generated as GDI drew it | `js/os/win95.css` |
 | Palm OS | Palm's standard and bold 11 px (Damien Guard's FontStructions, CC BY-SA) | `js/os/palmos.css`, `assets/skins/palm/fonts/` |
 | Amiga | HoFont / real Topaz (GPL-FE) | `js/skins/amiga/`, `assets/fonts/Topaz*.woff2` |
-| Mac OS 8 (Platinum) | Charcoal if installed, else the Chicago 12 bitmap | `js/os/macos8.css` |
+| Mac OS 8 (Platinum) | Charcoal if installed, else ClassicMac's RetroBoot System, a Charcoal 12 recreation (MIT, `assets/fonts/classicmac/`, since 16 Dec 2026; the Chicago 12 bitmap before, kept for the Turkish letters it lacks) | `js/os/macos8.css` |
 | Mac OS 9, Aqua, Workbench | system names first (Charcoal, Lucida Grande, Geneva, Verdana), then free look-alikes: Luxi Sans, Liberation Sans, Bitstream Vera Sans | `js/os/open-fonts.css`, `assets/fonts/` |
 
 Not pixel: iOS, Android, the 2026 browsers, the homage skins. Apple's and Microsoft's outline fonts are **not shipped**.
