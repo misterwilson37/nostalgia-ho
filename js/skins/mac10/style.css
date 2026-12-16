@@ -59,3 +59,14 @@ html.mac10lay .win.dl20w .dl20 { margin: 5px; }
 html.mac10lay .scrim:has(.win.dl20w) { background: none !important; backdrop-filter: none !important; }
 /* a report being passed by on its way to the Report Window (or to an alert): the message area hidden, and no clicks */
 html.mac10lay #msg.m10wait { visibility: hidden; pointer-events: none; }
+
+/* the start-up dialog (the remake's guess, after 2.0's start-up window: js/skins/mac10/ten.js, page): the cover in the dialog frame, no title,
+   the buttons inside it, New Game the default */
+.tsplash.start10 { box-shadow: 2px 2px 0 #000; border: 1px solid #000; display: flex; width: max-content; margin: 0 auto 14px; background: #fff; }
+.tsplash.start10 .wtitle { display: none; }
+.tsplash.start10 .wbody { padding: 16px 16px 12px; gap: 12px; background: #fff; }
+.tsplash.start10 #tframe { background: #fff; }
+.tsplash.start10 .tbtns { margin: 0; gap: 26px; }
+.tsplash.start10 .tbtns button { font: 12px Chicago, Charcoal, Geneva, var(--ui) !important; padding: 2px 10px !important; min-width: 75px; }
+.tsplash.start10 .tbtns #tnew { outline: 3px solid #000; outline-offset: 1px; }
+.tsplash.start10 .tbtns #tnew, .tsplash.start10 .tbtns #tcont { border: 1px solid #000 !important; border-radius: 10px !important; } /* (the Mac's round-cornered button, as the others: the remake's own square one otherwise) */

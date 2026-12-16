@@ -18,8 +18,9 @@ a program of their own.
 The display audit is finished (`node tools/display-audit.js mac10`: 58 of the manual's statements, 0 gaps), and every window has been
 put beside its manual figure (25-26 Nov). No copy of 1.0 survives, so nothing can be checked against a capture. What is still open:
 
-1. **Not built** (section "Not built" below): the Fleet Window (the manual names it and shows nothing), 1.0's start-up dialog
-   (no figure), ~~and the windows' free placement~~ (built 16 Dec 2026: below).
+1. ~~**Not built**: the Fleet Window, 1.0's start-up dialog~~ **Built 16 Dec 2026 as the remake's guesses** (Jake: "All of Mac 1.0 is a
+   guess - no disk exists. You are welcome to guess on those, too"; section "Not built" below says what each rests on), ~~and the windows'
+   free placement~~ (built 16 Dec 2026: below).
 2. ~~**Built once, then lost**~~ **Brought back 7 Dec 2026** (Jake: the manual is his own scan and belongs in 1.0's Help): the 27 Nov
    session's Announce Events as 1.0-style alerts, You Won / You Lost alerts and the Interest line (b8932e44), and the 1.0 manual
    as a web page in the Help menu, `assets/manuals/1.0/`, its cover linking the scanned PDF, `assets/manuals/1.0.pdf` (4ee64574).
@@ -75,7 +76,7 @@ prints, so a pixel or two either way is within what they can tell.
 | Tech Spending Window | p. 18, figure 245 x 93 | 1.2's window with 1.0's words ("Defense" where 1.2 says Shields) and places: the axis at 96, "100" and "0" beside it, no ticks |
 | Report Window | p. 12, figure 352 x 117 | text only, no pictures (1.2's has them); each turn's reports between "Report for new turn starting in 2020." and "End of report for 2020."; a click on a report goes to what it is about (p. 12: "select the name of a planet or fleet"); "Show Report Window" reopens it each turn |
 | Help Window | p. 7, figure 174 x 67 | its first words as the figure has them; then the hover help of whatever the pointer is over (the remake's `HOHELP`), and for a star on the map the manual's own sentence for its kind; while it is open the remake's tooltip stays hidden |
-| Windows menu | p. 7 | Budget, Planet, Fleet, Tech Spending, Report and Help Window, each ticked while open; Hide Floating Windows ⌘W. Fleet Window is dimmed: the manual names it and shows nothing of it |
+| Windows menu | p. 7 | Budget, Planet, Fleet, Tech Spending, Report and Help Window, each ticked while open; Hide Floating Windows ⌘W. ~~Fleet Window is dimmed: the manual names it and shows nothing of it~~ (16 Dec 2026: it opens the remake's guess at it, "Not built" below) |
 | Options menu | p. 38 | as the figure: Turn Always Done and I'll Update Turns dimmed (network play; the latter ticked); Show Report Window, Spending Warnings, Always Review Battles, Announce Events work; Scouts in New Fleets works with the 1.0 rules (dimmed with others); Graphic Battles switches between the battle window and the text alone (pp. 31, 40); Spend On New Stars works with the 1.0 rules; Sound |
 | Ships, Galaxy menus | pp. 20-30, 36-37 | the commands the manual names: Build Ships…, Organize Fleets…, Create New Ship Type, List Ship Types…, Scrap Current Fleet; Review Battle at this Star, Compare Players…, Zoom In, Zoom Out. Their order isn't shown anywhere |
 | Ship Building Queue | p. 21, figure 465 x 305 | "Ship Building Queue For <star>", Loop Queue (with the 1.0 rules: a ship built goes back on the queue's end; dimmed with the others), Type / Cost / % Done with a row a ship, "$2746(P)" or "$95053(D)" for the first of a type never built (p. 30, "Development Cost"), "0%" on the first; Avail. Types, the first chosen when it opens (a guess: the figure shows one chosen, and Add live); Delete (dimmed until a ship in the queue is chosen, as in the figure), Add, Done, Cancel; Done and Cancel are the dialog's first items, as a Mac dialog's are. The ruleset's queue holds (1.2's has three slots: a fourth type beeps) |
@@ -154,8 +155,19 @@ for the Budget, Tech Spending and Planet Windows and for moving fleets; the rest
 
 ## Not built
 
-- **The Fleet Window** (named on p. 7, never shown).
-- **The start-up dialog** ("New Game" / resume, p. 6): no figure; it is 1.2's. (Alerts: built from the manual's words, above.)
+- ~~**The Fleet Window** (named on p. 7, never shown)~~ **Built 16 Dec 2026, a guess** (`fleet10` in `js/skins/mac10/ten.js`). What it rests
+  on: 2.0's manual, "Changes From Version 1": "We incorporated the planet, budget, and fleet windows into the map window and moved them to
+  the left", so its successor is 1.2's and 2.0's fleet pane; and 1.0's Planet Window already lists the fleets at a star by name (p. 17). So
+  it shows the fleet selected there: "Fleet 1" (the Planet Window's name for it), 1.2's lines for it (DrawSelectedFleetInfo: "Stationed
+  at:" or the trip, "Fuel: %d/%d", "Speed: %d", "Scrap: %s" or Full / Empty), and a list box of its ships, a row of 12 a design in 1.2's
+  words ("2 Scout 9 (1/1) Scouts"), with a scroll bar. 247 wide, under the Planet Window, open at first; the Windows menu's Fleet Window
+  opens and closes it, and it moves and stays put as the others do. Not done: the Report Window's "select ... fleet and open the ...
+  fleet window" (p. 12), as the reports carry no fleet.
+- ~~**The start-up dialog**~~ **Built 16 Dec 2026, a guess** (`page` in `js/skins/mac10/ten.js`, `.start10` in `js/skins/mac10/style.css`).
+  The manual says only "When Spaceward Ho! starts, you'll be given a dialog which lets you start a new game or resume a saved one. Select
+  'New Game.'" (p. 6). Built after 2.0's start-up window (DLOG 1201, `js/skins/mac2/ui.js`): the manual's cover in the dialog frame, no
+  title, the buttons inside it: "Open Game" (2.0's word; 1.0's for resuming isn't known) when there is a game to open, "New Game" (the
+  manual's) the default, then the remake's own. (Alerts: built from the manual's words, above.)
 - ~~**A window's position**~~ **Built 16 Dec 2026**: 1.0's windows floated where the player put them. They still open in a column
   beside the map, the Report Window under it, but each moves by its title bar and is kept where it was put (for the signed-in
   account, else this browser): `winDrag` in `js/skins/classic/ui.js`, called by `windoid` in `js/skins/mac10/ten.js`.
@@ -195,7 +207,6 @@ Any ruleset can be played in this skin. What 1.0 never had, it draws as follows.
   Play, Preferences, the Halls of Fame and Shame, Master Points, ranks (1.2 skin's own windows, or the remake's dressed in 1.2's look);
 - Name a Star (1.2's window; 1.0 had no winner);
 - Armageddon's shake and the supernova flash (3.0.1, 4.0.5: only their own skins draw them);
-- the Fleet Window (named on p. 7, never shown);
 - the remake's own screens (the hot-seat cover, online play, the title's account).
 
 ## Languages

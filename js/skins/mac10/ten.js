@@ -239,6 +239,38 @@ window.HOMAC10_BUILD = (K) => {
     return q.c;
   }
 
+  // The Fleet Window (p. 7 names it; no figure shows it, and no copy of 1.0 survives: the remake's own guess, Jake 16 Dec 2026, "All of Mac 1.0
+  // is a guess ... You are welcome to guess on those, too"). What it held: 2.0's manual, "Changes From Version 1", says "We incorporated the
+  // planet, budget, and fleet windows into the map window and moved them to the left", so its successor is 1.2's and 2.0's fleet pane; and the
+  // Planet Window already lists the fleets here by name (p. 17), so this window shows the one selected there: its name, then 1.2's lines for it
+  // (DrawSelectedFleetInfo: where it is or where it goes, "Fuel: %d/%d", "Speed: %d", "Scrap: %s" or "Full" / "Empty"), and a list box of its
+  // ships, a row of 12 a design as in the Planet Window, with 1.2's words for them. 247 wide, as the Planet Window it sits under.
+  let SHTOP = 0;
+  function fleet10() {
+    const a = A(), g = G(), Wd = 247, HT = 96, q = K.qdCanvas(Wd, HT, 'Fleet Window');
+    q.c.dataset.help = 'fleets';
+    const f = K.selFleet(), r12 = (H().RULESETS || {})['12'];
+    if (!f || !r12) return q.c;
+    const view = Object.assign(Object.create(g), { opts: Object.assign({}, g.opts, { lang: 'en' }) });
+    const here = f.star != null && f.to == null && a.fleetOrder ? a.fleetOrder(g.fleets.filter(x => x.star === f.star && x.to == null && x.owner === ME())) : [];
+    const i = here.indexOf(f);
+    q.text(i >= 0 ? `Fleet ${i + 1}` : (f.name || 'Fleet'), 3, 12);
+    const L = r12.fleetInfo(view, f), m = /^(.*?:) (.*)$/.exec(L[0] || '');
+    if (m && !/ via /.test(L[0])) { q.text(m[1], 3, 24); q.text(m[2], 70, 24); } else q.text(L[0] || '', 3, 24);
+    if (L[1]) q.text(L[1], 3, 35); if (L[2]) q.text(L[2], 70, 35); if (L[3]) q.text(L[3], 125, 35);
+    const ships = Object.keys(f.ships).filter(k => f.ships[k] > 0).map(k => [H().getDesign(g, f.owner, +k), f.ships[k]]).filter(x => x[0]);
+    const rows = 4;
+    SHTOP = Math.max(0, Math.min(SHTOP, ships.length - rows));
+    q.x.strokeStyle = '#000'; q.x.lineWidth = 1; q.x.strokeRect(3.5, 39.5, 239, 54);
+    ships.slice(SHTOP, SHTOP + rows).forEach(([d, n], j) => {
+      const top = 41 + 12 * j; q.x.save(); q.x.beginPath(); q.x.rect(4, top, 222, 12); q.x.clip(); q.text(r12.shipsText(view, d, n), 6, top + 10); q.x.restore();
+    });
+    K.drawBar(q.x, 226, 39, true, 55, 16, { on: true, value: SHTOP, max: Math.max(0, ships.length - rows) });
+    q.c.addEventListener('click', (ev) => { const pt = q.at(ev); if (pt.h >= 226 && pt.v >= 39) { SHTOP += pt.v < 66 ? -1 : 1; a.renderPanel(); } });
+    K.wheel12(q.c, (n) => { SHTOP += n; a.renderPanel(); }, () => ships.length > rows);
+    return q.c;
+  }
+
   // The Tech Spending Window (p. 18; the figure is 245 x 93): "Tech Spending", "100" beside the axis; "Current Levels:" and the five
   // levels (Range, Speed, Weapons, Defense, Mini: 1.0 says Defense where 1.2 says Shields) a row of 10 from 35; the bars from the axis at 96,
   // their foot at 57, "0" beside it, the names under them, every other one a row lower.
@@ -354,7 +386,7 @@ window.HOMAC10_BUILD = (K) => {
     PB = B;
     de.classList.add('mac10lay'); de.classList.toggle('mac10help', shown('help'));
     panel.innerHTML = '';
-    panel.append(windoid('budget', 283, budget10(), 'Budget Window'), windoid('planet', 247, planet10(), 'Planet Window'), windoid('tech', 245, tech10(), 'Tech Spending Window'), windoid('help', 174, help10(), 'Help Window'));
+    panel.append(windoid('budget', 283, budget10(), 'Budget Window'), windoid('planet', 247, planet10(), 'Planet Window'), windoid('fleet', 247, fleet10(), 'Fleet Window'), windoid('tech', 245, tech10(), 'Tech Spending Window'), windoid('help', 174, help10(), 'Help Window'));
     let low = document.getElementById('low10');
     if (!low) { low = el('div', { id: 'low10' }); const m = document.getElementById('main'); if (m) m.append(low); }
     low.innerHTML = '';
@@ -727,7 +759,7 @@ window.HOMAC10_BUILD = (K) => {
     delete M.Window; // (1.0 calls it Windows, and it comes before Ships: p. 7, "Windows  Ships  Galaxy  Op...")
     M.Windows = [
       W('Budget Window', 'budget'), W('Planet Window', 'planet'),
-      it('Fleet Window', () => {}, { ghost: () => true }),
+      W('Fleet Window', 'fleet'),
       W('Tech Spending Window', 'tech'), W('Report Window', 'report'), W('Help Window', 'help'),
       '-',
       it('Hide Floating Windows', () => { hideAll = !hideAll; A().renderPanel(); }, { ghost: noGame, key: 'W' }),
@@ -804,6 +836,18 @@ window.HOMAC10_BUILD = (K) => {
       // (Jake, 26 Nov 2026: the manual came from PC Games Vault, as the Mac 2.0.1 disks did; credited wherever its figures or words are used)
       if (c && !doc.querySelector('#titlescreen .credit-src')) { const t = doc.createElement('p'); t.className = 'credit credit-src'; t.textContent = SOURCE; c.after(t); }
       const l = doc.querySelector('#menubar .logo'); if (l) l.textContent = 'Ho! 1.0';
+      // The start-up dialog: "When Spaceward Ho! starts, you'll be given a dialog which lets you start a new game or resume a saved one.
+      // Select 'New Game.'" (p. 6). No figure shows it and no copy of 1.0 survives, so the rest is the remake's guess (Jake 16 Dec 2026: "All
+      // of Mac 1.0 is a guess ... You are welcome to guess on those, too"), after 2.0's start-up window (DLOG 1201: the splash in the dialog
+      // frame, its buttons under it, js/skins/mac2/ui.js): the manual's cover there, and its two buttons, "New Game" (the manual's word) and
+      // "Open Game" (2.0's; 1.0's word for resuming isn't known), inside the frame with the remake's own beside them
+      const sp = doc.querySelector('#titlescreen .tsplash'), b = doc.querySelector('#titlescreen .tbtns'), w = sp && sp.querySelector('.wbody');
+      if (sp) sp.classList.add('start10');
+      const n = doc.querySelector('#tnew'), o = doc.querySelector('#tcont');
+      if (n) n.textContent = 'New Game';
+      if (o && n) { o.textContent = 'Open Game'; n.before(o); }
+      const im = doc.querySelector('#timport'); if (im) im.textContent = 'Import a Game…';
+      if (b && w) w.append(b);
     },
     // a new game in this skin: English, 1.0's only language, unless the player picks another
     newGame(f) { if (f) setTimeout(() => createGalaxy10(f), 0); const s = f && f.querySelector('select[name=lang]'); if (s && !s.dataset.m10 && [...s.options].some(o => o.value === 'en')) { s.value = 'en'; s.dataset.m10 = '1'; s.dispatchEvent(new Event('change', { bubbles: true })); } },
