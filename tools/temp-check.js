@@ -197,7 +197,7 @@ function lists(skin, rules, lang, L) {
     for (const r of L.rows) { if (r.kids.length !== 5 || !TEMPLIKE.test(r.kids[1]) || !GRAVLIKE.test(r.kids[2])) fail(`${tag}: the Amiga's row is not name, temperature, gravity, metal, status: ${JSON.stringify(r.kids)}`); else climate++; }
   } else if (L.layout === 'mac') {
     for (const r of L.rows) {
-      if (r.kids.length !== 5) { fail(`${tag}: a row has ${r.kids.length} fields: ${JSON.stringify(r.kids)}`); continue; }
+      if (r.kids.length !== (L.status === false ? 4 : 5)) { fail(`${tag}: a row has ${r.kids.length} fields: ${JSON.stringify(r.kids)}`); continue; }
       if (TEMPLIKE.test(r.kids[1])) { climate++; if (!GRAVLIKE.test(r.kids[2])) fail(`${tag}: the gravity is not its own field: ${JSON.stringify(r.kids)}`); }
       else if (r.kids[2] !== '' || r.kids[3] !== '') fail(`${tag}: a star with no climate has more than the one field: ${JSON.stringify(r.kids)}`);
     }
@@ -275,8 +275,8 @@ async function page() {
         A.openStarList();
         const L = HO.rules(G).exploredList;
         const text = (r) => r.textContent.replace(/\u00a0/g, ' ');
-        return { layout: L ? L.layout || 'mac' : 'generic', cols: L && L.cols || null, sortBy: !!(L && L.sortBy), skin: window.HOSKINS ? HOSKINS.current : '',
-          rows: [...document.querySelectorAll('.exrow:not(.exhead), .am-lrw, .ptable tr')].map(r => ({ kids: [...r.children].map(text), text: text(r) })),
+        return { layout: L ? L.layout || 'mac' : 'generic', status: L ? L.status : undefined, cols: L && L.cols || null, sortBy: !!(L && L.sortBy), skin: window.HOSKINS ? HOSKINS.current : '',
+          rows: [...document.querySelectorAll('.exrow:not(.exhead), .am-lrw, .ptable tr')].map(r => ({ kids: [...r.children].filter(c => !c.classList.contains('exicon')).map(text), text: text(r) })), // (3.0.1's and 4.0.5's first field, the star's icon, is not text)
           heads: [...document.querySelectorAll('.exhead .exh, .ptable th')].map(text), sort: !!document.querySelector('.exsort select') };
       }));
       await pg.evaluate(() => HOAPI.closeModal());

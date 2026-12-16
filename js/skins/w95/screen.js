@@ -761,7 +761,12 @@ function statsDialog() {
 // Sort By (its DLGINIT: Metal, Quality, Gravity, Owner; Quality at first, the choice kept), the original's swap sort as FUN_004540a8 and the
 // classic page's openExploredList: metal and quality down, gravity and owner up, the unexplored last. A row 20 high: the star's small
 // picture (its map picture + 7000), the name at 21, the temperature at 121, the gravity at 196, the metal at 271; the selected row black.
-const EXS = { mode: 1 };
+// A star seen owned but never explored: string 750 "No Climate Info." in the temperature's place (FUN_0045470f's record, drawn by the
+// list box's owner draw FUN_004054be: each text field TextOut at the widths so far, left-aligned, read 16 Dec 2026). Sort By is the
+// preferences' +0xc2, kept between sessions (FUN_00405814) and set back to Quality by a new game (rs.exploredList.sortReset): the same
+// saved choice as the classic page's ('ho5.exploredSort').
+const EXS = { get mode() { try { const v = JSON.parse(localStorage.getItem('ho5.exploredSort')); return v == null || v > 3 ? 1 : v; } catch (e) { return 1; } },
+  set mode(v) { try { localStorage.setItem('ho5.exploredSort', JSON.stringify(v)); } catch (e) { /* not kept */ } } };
 function starsDialog() {
   const a = A(), g = a.G, p = a.me(), L = H().rules(g).exploredList || {}, dl = W95DLG(356); if (!dl) return false;
   const lb = dl.by[1131], cb = dl.by[1132];
@@ -786,7 +791,7 @@ function starsDialog() {
       const ic = document.createElement('i'); ic.className = 'xi'; if (im && im.src) ic.style.backgroundImage = `url("${im.src}")`; r.append(ic);
       r.append(span('xn', st.name));
       if (ex(st)) { const k = rec(st), t10 = Math.round(10 * (72 + (k.t - p.homeT))), gr = Math.trunc(100 * k.g / Math.max(0.01, p.homeG));
-        r.append(span('xt', cfmt('%d.%1.1d°F', Math.trunc(t10 / 10), Math.abs(t10 % 10))), span('xg', cfmt('%d.%2.2dG', Math.trunc(gr / 100), gr % 100)), span('xm', H().niceNum(Math.max(0, Math.round(k.metal || 0))))); }
+        r.append(span('xt', cfmt('%d.%1.1d°F', Math.trunc(t10 / 10), Math.abs(t10 % 10))), span('xg', cfmt('%d.%2.2dG', Math.trunc(gr / 100), gr % 100)), span('xm', H().niceNum(Math.max(0, Math.round(k.metal || 0))))); } else r.append(span('xt', TL(L.noClimate || 'No Climate Info.')));
       r.addEventListener('click', () => { sel = st.id; fill(); }); r.addEventListener('dblclick', () => go(st.id));
       lb.append(r);
     });

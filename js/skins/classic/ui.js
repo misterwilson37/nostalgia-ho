@@ -4792,6 +4792,7 @@ function exploredText(cols) {
 }
 function openExploredList() {
   const { L, p, rec, seen, ownerOf, q, swapSort, byName, plain, climate, status } = exploredData();
+  exploredSort = keptSort('ho5.exploredSort', exploredSort); // (the choice as saved: a skin's own window (w95 starsDialog) keeps it there too)
   let mode = L.sortKeep && exploredSort != null && L.sortBy && exploredSort < L.sortBy.length ? exploredSort : L.sortDefault; // (3.0.1 sets Quality at each opening; 4.0.5 keeps the choice)
   const order = () => {
     if (!L.sortBy) return plain();
