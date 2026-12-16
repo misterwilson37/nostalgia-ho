@@ -151,7 +151,7 @@ menu bar below 2x; the remake's other commands are in the Ho! menu.
   rows 2 on the colonies) selects the colony and goes to the Galaxy form centred on it (zoom 12 with Auto-Zoom); Savings below 0 in
   entry 4 (#FF0000, 0x48198); the colony byte +0x13 (set by `FUN_00054d94` and at founding): 16 the blend, 4 #0000FF when
   terraforming is done (your home), 2 #FF0000 with no metal and gravity over 2.56 times off, 3 #00FF00 with no metal otherwise: what
-  `moneyRows`' blend gives. (In Tech, row 5 with a full hand opens the radical projects: LIKELY, not done.)
+  `moneyRows`' blend gives. ~~(In Tech, row 5 with a full hand opens the radical projects: LIKELY, not done.)~~ (traced in FUN_00049496 and built: the Radical row with all four programs held opens Radical Research, `js/skins/palm/screen.js` `radFull`; this line had not been updated, 16 Dec 2026.)
 
 ### 4. The Message History
 

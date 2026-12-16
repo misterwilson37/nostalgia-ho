@@ -44,7 +44,7 @@ So Android's rule core has now all been read line by line against iOS, as iOS's 
 Android is iOS recompiled (its symbols name iOS's routines; every pair's calls, random ranges and report codes agree), and the
 remake's iOS rules are 5.0.5's plus the differences found. About 15 single readings elsewhere were marked LIKELY in their docs; three that touch play were settled 12 Dec 2026 from the code
 (iOS: the nova's dust is 19 its own turn, `docs/ios-findings.md`; Allow Debt starts at "No", `docs/fixes.md`; Palm: the battle window's class
-name is the singular, `docs/palm-findings.md`), all three as the remake already had them. **16 Dec 2026:** the sort 4.0.5's and 5.0.5's Explored Stars open with, Quality in all three programs (Mac 4.0.5's `'Stup'` 1000, Windows' new-game set-up, 5.0.5's preference defaults), and each keeps the choice in its preferences, which the remake now does too (`docs/dos-findings.md`). About 11 are left, most of them looks.
+name is the singular, `docs/palm-findings.md`), all three as the remake already had them. **16 Dec 2026:** the sort 4.0.5's and 5.0.5's Explored Stars open with, Quality in all three programs (Mac 4.0.5's `'Stup'` 1000, Windows' new-game set-up, 5.0.5's preference defaults), and each keeps the choice in its preferences, which the remake now does too (`docs/dos-findings.md`); and the Palm's Radical row, found traced and built already (`docs/status-palm.md`, its line had not been updated). About 10 are left, all of them looks (the Palm's zoom frames, drag lines and Graffiti mark, iOS's star-box slider and battle pauses, the Windows 4.0.5 row's alignment and the like).
 
 ## Lost in the 3 Dec history squash, and brought back (7 Dec)
 
