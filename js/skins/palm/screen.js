@@ -2378,13 +2378,16 @@ function routeLabel(cx, l) {
   cxText(cx, l.d, tx, ty, WHITE, true);
 }
 // The route while a fleet is dragged (FUN_0003cffa, from FUN_00034d08): each leg of the planned path a 1-pixel line star to star, in
-// entry 5 (white) or, when the path's +0x3a is 0, entry 4 (red: LIKELY the out-of-reach case), each leg's distance labelled as the
-// orders' are (FUN_0003cad2). With no star under the pen, a line to the pen (LIKELY). The ends' clamps inside the map are not drawn
-// (the canvas's own edge clips).
+// entry 5 (white) or, when the path's +0x3a is 0, entry 4 (red), each leg's distance labelled as the orders' are (FUN_0003cad2). +0x3a
+// is the route finder's (FUN_0004c22c, read 16 Dec 2026): 0 in the record it builds, 1 when the stars are nearer than 3, the hop is in
+// range or a route through stars was found; else the direct leg with 0: the out-of-reach case. With no star under the pen, or the pen
+// back on the fleet's star, the drag loop (FUN_00034d08's, 0x3478c on) redraws the map and clears both path records: no line at all.
+// The ends' clamps inside the map are not drawn (the canvas's own edge clips).
 const prevDragRoute = T.dragRoute;
 T.dragRoute = (cx, d) => {
   if (!ON()) return prevDragRoute ? prevDragRoute(cx, d) : false;
-  const col = d.ok || !d.star ? entry(5) : entry(4);
+  if (!d.star) return true;
+  const col = d.ok ? entry(5) : entry(4);
   const pts = d.legs && d.legs.length > 1 ? d.legs : [{ x: d.x1, y: d.y1 }, { x: d.x2, y: d.y2, dist: d.dist }];
   for (let i = 1; i < pts.length; i++) palmLine(cx, pts[i - 1].x, pts[i - 1].y, pts[i].x, pts[i].y, col);
   if (d.star) for (let i = 1; i < pts.length; i++) if (pts[i].dist != null) routeLabel(cx, { d: String(pts[i].dist), mx: Math.trunc((pts[i - 1].x + pts[i].x) / 2), my: Math.trunc((pts[i - 1].y + pts[i].y) / 2), dx: pts[i].x - pts[i - 1].x, dy: pts[i].y - pts[i - 1].y });
