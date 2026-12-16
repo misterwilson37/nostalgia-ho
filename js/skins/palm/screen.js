@@ -1290,11 +1290,12 @@ function sprite(n) {
   const s = { w: im.width, h: im.height, d: x.getImageData(0, 0, im.width, im.height).data }; SPR.set(n, s); return s;
 }
 // Your colony's hat (FUN_000145ac from FUN_00013580): 2901, + 4 a woman (player +0x26 clear), + a step by the star's rating (FUN_00033ece /
-// FUN_00033f00, the page's starRating, 0-20): above 15 none, 6-15 one, 2-5 two, 0-1 three, two when the colony's +6 (+0x200 table) is
-// above 0 (LIKELY its income)
+// FUN_00033f00, the page's starRating, 0-20): above 15 none, 6-15 one, 2-5 two, 0-1 three, two when the colony's +6 (the player's +0x20c
+// table, 0x18 a colony) is above 0. +6 is the colony's income as the turn's end left it (FUN_00054d94: what it earns less its upkeep,
+// added to the player's totals; read 16 Dec 2026), the engine's s.oInc (-7501 for a colony not yet through a turn)
 function palmHat(G, p, s) {
   const H = window.HO, R = H.rules(G), r = R.starRating ? R.starRating(p, s) : 0;
-  const k = r > 15 ? 0 : r > 5 ? 1 : r > 1 ? 2 : H.planetIncome(G, p, s) > 0 ? 2 : 3;
+  const k = r > 15 ? 0 : r > 5 ? 1 : r > 1 ? 2 : (s.oInc != null ? s.oInc : H.planetIncome(G, p, s)) > 0 ? 2 : 3;
   return 2901 + k + (p.female ? 4 : 0);
 }
 function blit(n, x0, y0, clip) {

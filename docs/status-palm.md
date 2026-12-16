@@ -479,8 +479,9 @@ it found and what was built:
   over with 4 rows or more, in views 0 and 1 (their pressed looks 1170 / 1172 are not drawn: a tap scrolls at once); PageUp / PageDown
   scroll a row in any view (0x3db30, FUN_0003057a).
 - **Your colony's hat** (FUN_000145ac from FUN_00013580, on the map and in List All): 2901, + 4 a woman, + a step by the star's rating
-  (FUN_00033f00, the page's starRating, 0-20): above 15 none, 6-15 one, 2-5 two, 0-1 three, or two when the colony's +6 (+0x200 table;
-  LIKELY its income) is above 0. List All draws another player's hat at its box's (x - 1, y - 2), (3, y + 8) (FUN_0001360c); capture 098
+  (FUN_00033f00, the page's starRating, 0-20): above 15 none, 6-15 one, 2-5 two, 0-1 three, or two when the colony's +6 (the +0x20c table) is above 0:
+  its income as the last turn's end left it (FUN_00054d94: what it earns less its upkeep, added to the player's totals; CONFIRMED
+  16 Dec 2026, and the remake now reads that stored figure, s.oInc, not today's). List All draws another player's hat at its box's (x - 1, y - 2), (3, y + 8) (FUN_0001360c); capture 098
   shows only your own.
 - **The fleet's words in reports** 1021, 1023 and 1025's allies' list (FUN_00053702): the strip's (FUN_0004b30c, FUN_0004b70c:
   "%s (%ld/%ld) %s", "%s %s (%ld/%ld) %s", "%ld %s (%ld/%ld) %ss", " +%ld" for the rest, cut to 39), with the reports' flag: a decoy
