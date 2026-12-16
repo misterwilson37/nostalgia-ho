@@ -3093,6 +3093,51 @@ function markInferred(win, id) {
   if (T.inferredLook) T.inferredLook(m);
   host.append(m); return m;
 }
+// ----- a window moved by its title bar, where the original's could be (Jake, 16 Dec 2026) -----
+// The Mac's own windows: the program's code drags any window with a title bar (1.2's HandleMouseDown, inDrag: DoDragWindow; 2.0.1, 3.0.1 and
+// 4.0.5 the same; 5.0.5's floating windows and its movable-modal dialogs, WIND proc 5), never its DLOG boxes, which are procs 1, 2 and 3 in
+// every version, with no title bar. winDrag(window, bar, key): a press on the bar that moves more than 3 pixels moves the window (a press
+// that doesn't is still a click: the close box); the window then stands on its own, position: fixed (out of the panel that would cut it),
+// above the map and below the menus and dialogs. Its place is kept by key, for the signed-in account, else this browser
+// (localStorage "ho5.winpos.<uid or local>.<key>": [left, top] in screen pixels), and given again whenever the skin draws the window anew.
+// The bar is kept on the screen, below the menu bar, as the Mac's DragWindow kept it on the desktop.
+const winPosKey = (key) => 'ho5.winpos.' + ((cloudUser() && cloudUser().uid) || 'local') + '.' + key;
+function winPlace(w, xy) {
+  const bar = w._wdBar || w, mb = $('#menubar'), top0 = mb && mb.offsetParent !== null ? mb.getBoundingClientRect().bottom : 0;
+  if (getComputedStyle(w).position === 'static') w.style.width = getComputedStyle(w).width; // (out of the panel's column: as wide as it was in it)
+  Object.assign(w.style, { position: 'fixed', right: 'auto', bottom: 'auto', margin: '0', zIndex: '15', left: '0px', top: '0px' });
+  const r0 = w.getBoundingClientRect(); w.style.left = '100px'; w.style.top = '100px';
+  const r1 = w.getBoundingClientRect(), kx = (r1.left - r0.left) / 100 || 1, ky = (r1.top - r0.top) / 100 || 1; // (the window's zoom: left and top are in its own pixels)
+  const b = bar.getBoundingClientRect(), bw = b.width, bh = b.height, bx = b.left - r1.left, by = b.top - r1.top;
+  const x = Math.max(-bx - bw + 40, Math.min(innerWidth - bx - 40, xy[0])), y = Math.max(top0 - by, Math.min(innerHeight - by - Math.max(bh, 8), xy[1]));
+  w.style.left = (r0.left * -1 + x) / kx + 'px'; w.style.top = (r0.top * -1 + y) / ky + 'px';
+  return [x, y];
+}
+function winDrag(w, bar, key) {
+  if (!w || !bar || bar._wdOn) return w; // (a window whose bar is drawn anew, 4.0.5's windoids, binds the new one)
+  bar._wdOn = true; w._wdBar = bar; bar.style.touchAction = 'none';
+  const saved = !w._wdKept && key && keptSort(winPosKey(key), null); w._wdKept = true;
+  const put = () => { if (!w.isConnected) return; if (!w.hidden) { winPlace(w, saved); return; } // (a window drawn hidden takes its place when it's first shown)
+    const o = new MutationObserver(() => { if (!w.hidden) { o.disconnect(); requestAnimationFrame(() => winPlace(w, saved)); } }); o.observe(w, { attributes: true, attributeFilter: ['hidden'] }); };
+  if (saved) requestAnimationFrame(put);
+  bar.addEventListener('pointerdown', (e) => {
+    if (e.button || e.target.closest('.close, .m5close, button, input')) return;
+    const r = w.getBoundingClientRect(), x0 = e.clientX, y0 = e.clientY; let moved = false, at = null;
+    const mv = (ev) => {
+      if (!moved && Math.hypot(ev.clientX - x0, ev.clientY - y0) <= 3) return;
+      moved = true; at = winPlace(w, [r.left + ev.clientX - x0, r.top + ev.clientY - y0]);
+    };
+    const up = () => {
+      removeEventListener('pointermove', mv); removeEventListener('pointerup', up); removeEventListener('pointercancel', up);
+      if (!moved) return;
+      const eat = (ev) => { ev.stopPropagation(); ev.preventDefault(); }; // (the move isn't a click on the bar: the click that follows this pointerup, if one does, is eaten)
+      addEventListener('click', eat, true); setTimeout(() => removeEventListener('click', eat, true), 0);
+      if (key && at) keepSort(winPosKey(key), at.map(Math.round));
+    };
+    addEventListener('pointermove', mv); addEventListener('pointerup', up); addEventListener('pointercancel', up);
+  });
+  return w;
+}
 function closeModal() { if (UI.modal) { UI.modal.remove(); UI.modal = null; const c = UI.onClose; UI.onClose = null; if (c) c(); } }
 document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && UI.modal) closeModal(); });
 // Modern conveniences (Jake, November 2026): Escape closes any window, in every skin. A skin's own window that ignores
@@ -7930,7 +7975,7 @@ window.addEventListener('DOMContentLoaded', () => {
   // what a skin's hooks may use (the Amiga skin builds windows of its own with these)
   T.api = {
     get G() { return G; }, get ME() { return ME; }, UI, IMG, A, el, $, me, money, fmt, degF, gravF, toC, degText, panelFig,
-    toast, modal, closeModal, confirmBox, markYesNo, alertOver, turnLock, renderPanel, prefReview, budgetScale: () => HO.barScale(G, 'budget', barPick()), flipBarScale, renderMsg, draw, save, Sound, beep, guard,
+    toast, modal, closeModal, winDrag, confirmBox, markYesNo, alertOver, turnLock, renderPanel, prefReview, budgetScale: () => HO.barScale(G, 'budget', barPick()), flipBarScale, renderMsg, draw, save, Sound, beep, guard,
     shipPic, shipImgEl, starLook, fleetOrder, reportAction, msgIconEl, msgReportNo: (m) => { const l = originalLook(m); return l ? l.id : null; }, curFleet, centerOn, zoomAt, markInferred, resize, map: () => ({ w: mapW, h: mapH, ready: !!cv }),
     fit() { UI.fitted = false; fit(); draw(); }, clampView,
     openBuild, openSplit, openOrganize, organizeStyle, openPlayers, openCompare, openSkills, openScrapTypes, openBattle, bview, lastBattles, battleName, openReports, openAbout, openHelp, openWinHelp,

@@ -52,13 +52,17 @@ new MutationObserver(() => {
   // 179 wide, PICT 3030 / 3040 at (38, 73), OK at (138, 242)
   if (w && M5ON() && !w.classList.contains('m5end') && w.querySelector('.wbody > .conquered')) w.classList.add('m5dlg', 'm5end');
   if (de.classList.contains('m5win')) document.querySelectorAll('.scrim > .win').forEach(placeAlert);
+  // (a dialog with a title bar moves by it: every titled WIND of 5.0.5's is a movable kind, proc 5 (movable modal), 0, 4 or 8, the floating
+  // windows' 1987 and 1991; the untitled ones, proc 1, don't. Kept where it was put, a dialog's own place: classic ui.js winDrag)
+  if (de.classList.contains('m5win') && A() && A().winDrag) document.querySelectorAll('.scrim > .win:not(.notitle)').forEach((w) => { const b = w.querySelector(':scope > .wtitle'); if (!b) return;
+    const c = [...w.classList].find(x => /^m5(\w+win|w-\w+|battle|end)$/.test(x)), k = (c && c !== 'm5listwin' ? c : (c || 'dialog') + '.' + (w.getAttribute('aria-label') || '')); A().winDrag(w, b, 'mac5.0.5.' + k); }); // (the list windows, Fleets and Explored Stars, each its own)
 }).observe(document.body, { childList: true });
 // Where a dialog opens: the WINDs say "alert position on the main screen" (0x300a; most of the others carry no position, and the program
 // places them the same way): centred across, a fifth of the space under the menu bar above it (shot 160: the OK / Cancel box's top at 133 of
 // 768, the Armageddon device's at 112 in shot 158). The window is placed again whenever its size changes (dressed after it opens).
 function placeAlert(w) {
   if (w.dataset.m5pos) return; w.dataset.m5pos = '1';
-  const go = () => { if (!w.isConnected || !de.classList.contains('m5win')) return; const mb = document.getElementById('menubar'), top = mb ? mb.getBoundingClientRect().bottom : 0;
+  const go = () => { if (!w.isConnected || !de.classList.contains('m5win') || w.style.position === 'fixed') return; // (not once it has been moved) const mb = document.getElementById('menubar'), top = mb ? mb.getBoundingClientRect().bottom : 0;
     const h = w.getBoundingClientRect().height, free = Math.max(0, window.innerHeight - top - h); w.style.marginTop = Math.round(top + free / 5) + 'px';
     // (a window taller than the room under the menu bar, the remake's own text windows at 4k: it stops at the screen's bottom and its body scrolls)
     if (w.classList.contains('m5tall') || h > window.innerHeight - top - 4) { w.classList.add('m5tall'); w.style.maxHeight = Math.max(100, window.innerHeight - top - 4) + 'px'; } };
@@ -564,7 +568,7 @@ function graphWindow() {
     const cv = document.createElement('canvas'); cv.className = 'm5gcvbig';
     w.redraw = () => { drawGraph(cv, 600, 320, true); toggles(w, 'win'); };
     w.append(bar, cv, graphButtons(true, () => { w.redraw(); }));
-    wrap.append(w); dragBy(bar, w);
+    wrap.append(w); if (A().winDrag) A().winDrag(w, bar, 'mac5.0.5.graph'); else dragBy(bar, w);
   }
   w.hidden = false; w.redraw();
   // (first opened centred on the screen below the menu bar, as shot 032 shows; where it is dragged it stays)
@@ -1112,7 +1116,7 @@ function history(inbox) {
     body.append(list, sb); const grow = document.createElement('i'); grow.className = 'm5grow'; grow.setAttribute('aria-hidden', 'true');
     w.append(bar, body, grow); document.getElementById('main').append(w);
     barFor(list, sb); growBy(grow, w);
-    dragBy(bar, w);
+    if (A().winDrag) A().winDrag(w, bar, 'mac5.0.5.history'); else dragBy(bar, w);
   }
   const list = w.querySelector('.m5hlist'); list.innerHTML = '';
   // (a report clicked, FUN_100b9254: inverted while the button is down, then its action: its battle, its star, the big battle's sentence ...)
@@ -1126,8 +1130,8 @@ const HIST = { shown: true };
 function growBy(box, w) {
   box.addEventListener('pointerdown', (e) => {
     e.preventDefault(); e.stopPropagation();
-    const r = w.getBoundingClientRect(), p = w.offsetParent.getBoundingClientRect(), z = M5.s || 1, x0 = e.clientX, y0 = e.clientY;
-    w.style.right = 'auto'; w.style.bottom = 'auto'; w.style.left = (r.left - p.left) + 'px'; w.style.top = (r.top - p.top) + 'px'; w.style.maxHeight = 'none';
+    const r = w.getBoundingClientRect(), p = w.offsetParent ? w.offsetParent.getBoundingClientRect() : { left: 0, top: 0 }, z = M5.s || 1, x0 = e.clientX, y0 = e.clientY; // (no offsetParent: moved, position: fixed)
+    if (getComputedStyle(w).position !== 'fixed') { w.style.right = 'auto'; w.style.bottom = 'auto'; w.style.left = (r.left - p.left) + 'px'; w.style.top = (r.top - p.top) + 'px'; } w.style.maxHeight = 'none';
     const mv = (ev) => { w.style.width = Math.max(230 * z, r.width + ev.clientX - x0) + 'px'; w.style.height = Math.max(123 * z, r.height + ev.clientY - y0) + 'px'; };
     const up = () => { window.removeEventListener('pointermove', mv); window.removeEventListener('pointerup', up); };
     window.addEventListener('pointermove', mv); window.addEventListener('pointerup', up);

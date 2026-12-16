@@ -110,6 +110,7 @@ window.HOMAC10_BUILD = (K) => {
     tb.addEventListener('click', (e) => { const r = tb.getBoundingClientRect(), x = (e.clientX - r.left) * w / r.width; if (x >= 5 && x <= 16) { closed.add(key); saveClosed(); redraw(); } });
     const box = a.el('section', { class: 'box win10 w10-' + key, style: `width:${w}px`, 'aria-label': label }, tb, body);
     box.hidden = !shown(key);
+    if (a.winDrag) a.winDrag(box, tb, 'mac1.0.' + key); // (1.0's windows floated where the player put them, docs/mac10-skin.md: moved by the title bar and kept there; classic ui.js winDrag)
     return box;
   }
 

@@ -23,6 +23,7 @@ window.HOMAC_VERSION = window.HOMAC4V ? '4.0.5' : window.HOMAC3 ? '3.0.1' : wind
 const V2 = window.HOMAC_VERSION === '2.0.1';
 const V4 = window.HOMAC_VERSION === '4.0.5';
 const V3 = window.HOMAC_VERSION === '3.0.1' || V4; // (3.0.1's path: 4.0.5 takes it too, with V4 where it differs)
+const WINKEY12 = 'mac' + (window.HOMAC_VERSION || '1.2') + '.'; // (the windows' kept places, a version's own: classic ui.js winDrag)
 const COLOUR3 = !!(window.HOMAC3_COLOUR || window.HOMAC4_COLOUR); // (a colour 3.0.1 or 4.0.5)
 const A = () => window.HOAPI;
 // ---------- the Mac's screen, made as big as the window allows (Jake, 17 November 2026: "scale the whole Mac", every Mac skin) ----------
@@ -3526,7 +3527,9 @@ function techBox12() {
   draw();
   dragBars(q, x0, 15, vals, 2, (v, end) => { if (v) draw(); if (end) { a.save(); a.renderPanel(); } }, fromPix, geo, (i, v) => { H().rules(g).dragTech(g, p, keys[i], v); return vals(); }); // (DoVBarClick kind 2: rs.dragTech)
   if (rad) q.c.classList.add('remake12');
-  return a.el('section', { class: 'box tech12', 'aria-label': W.head }, titleBar12(bw), q.c);
+  const tb = titleBar12(bw), box = a.el('section', { class: 'box tech12', 'aria-label': W.head }, tb, q.c);
+  if (a.winDrag) a.winDrag(box, tb, WINKEY12 + 'tech'); // (a windoid: its title bar moves it, HandleMouseDown's inDrag; classic ui.js winDrag)
+  return box;
 }
 // the Report Window (CreateReportWin @1300b8: 250 x 96 under the map window, Stup +0x12, beside the Tech Spending window;
 // UpdateReportWin @130370, DrawMessage @130652): the last 50 reports, 32 a row, each its icon (GetIconID) at the row's left and its
@@ -3576,7 +3579,8 @@ function reportsBox12() {
   wheel12(list, (n) => go(32 * n), () => vals().max > 0); // (the wheel, a report a row: modern conveniences only)
   list.addEventListener('wheel', (e) => { const a2 = A(); if (a2 && a2.modern && !a2.modern()) e.preventDefault(); }, { passive: false }); // (the browser would scroll this list itself: not without the conveniences, as the program)
   const body = el('div', { class: 'rep12body' }, list, bar, grow.c);
-  const box = V3 ? el('section', { class: 'box rep12box' }, body) : el('section', { class: 'box rep12box' }, titleBar12(226), body); // (3.0.1, 4.0.5: the windoid's title bar is frame75's)
+  const tb12 = V3 ? null : titleBar12(226), box = V3 ? el('section', { class: 'box rep12box' }, body) : el('section', { class: 'box rep12box' }, tb12, body); // (3.0.1, 4.0.5: the windoid's title bar is frame75's)
+  if (tb12 && a.winDrag) a.winDrag(box, tb12, WINKEY12 + 'rep');
   // (kept where the player scrolled it while the reports are the same; a new turn, or another player's (hot seat), opens it at the current year's first:
   // OpenPlayer -> SetupPlayerWindows -> SetWindowLocations -> ScrollReportToCurrentDate @162274, FindDateMessageNumber's report 1011 of the year; 4.0.5's @1528ec, report 1012)
   const key = a.ME + ':' + g.turn + ':' + ms.length;
@@ -4690,6 +4694,7 @@ function frame75() {
     const w = document.getElementById(id); if (!w) return;
     let c = w.querySelector(':scope > canvas.wd75'); if (!c) { c = A().el('canvas', { class: 'wd75', 'aria-hidden': 'true' }); w.prepend(c); }
     drawWd75(c, id === 'tech301' ? 225 : 250);
+    if (A().winDrag) A().winDrag(w, c, WINKEY12 + (id === 'tech301' ? 'tech' : 'rep')); // (the windoids move by their title bars)
   });
   const cn = document.querySelector('#mapwrap .mapcorner12');
   if (cn && BAR75() && !cn.querySelector('canvas')) { const c = A().el('canvas', { width: 64, height: 64, 'aria-hidden': 'true' }); const x = c.getContext('2d'); x.setTransform(4, 0, 0, 4, 0, 0); drawGrow75(x); cn.append(c); }

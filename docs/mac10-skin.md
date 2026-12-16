@@ -19,7 +19,7 @@ The display audit is finished (`node tools/display-audit.js mac10`: 58 of the ma
 put beside its manual figure (25-26 Nov). No copy of 1.0 survives, so nothing can be checked against a capture. What is still open:
 
 1. **Not built** (section "Not built" below): the Fleet Window (the manual names it and shows nothing), 1.0's start-up dialog
-   (no figure), and the windows' free placement.
+   (no figure), ~~and the windows' free placement~~ (built 16 Dec 2026: below).
 2. ~~**Built once, then lost**~~ **Brought back 7 Dec 2026** (Jake: the manual is his own scan and belongs in 1.0's Help): the 27 Nov
    session's Announce Events as 1.0-style alerts, You Won / You Lost alerts and the Interest line (b8932e44), and the 1.0 manual
    as a web page in the Help menu, `assets/manuals/1.0/`, its cover linking the scanned PDF, `assets/manuals/1.0.pdf` (4ee64574).
@@ -156,8 +156,9 @@ for the Budget, Tech Spending and Planet Windows and for moving fleets; the rest
 
 - **The Fleet Window** (named on p. 7, never shown).
 - **The start-up dialog** ("New Game" / resume, p. 6): no figure; it is 1.2's. (Alerts: built from the manual's words, above.)
-- **A window's position**: 1.0's windows floated where the player put them; here they stand in a column beside the map, the Report
-  Window under it.
+- ~~**A window's position**~~ **Built 16 Dec 2026**: 1.0's windows floated where the player put them. They still open in a column
+  beside the map, the Report Window under it, but each moves by its title bar and is kept where it was put (for the signed-in
+  account, else this browser): `winDrag` in `js/skins/classic/ui.js`, called by `windoid` in `js/skins/mac10/ten.js`.
 - **°F with the 1.2 rules**: they show °C (the French edition did); the 1.0 rules show °F.
 
 ## Later rulesets in the 1.0 skin (27 November 2026)
