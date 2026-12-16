@@ -115,7 +115,8 @@ function fbInit() {
   fbCtx = fb.getContext('2d'); img = fbCtx.createImageData(160, 160);
 }
 const clear = () => { const d = img.data; for (let i = 0; i < d.length; i += 4) { d[i] = d[i + 1] = d[i + 2] = 0; d[i + 3] = 0; } };
-function px(x, y, c) { if (x < 0 || y < 0 || x >= PS.W || y >= PS.H) return; const i = (y * PS.W + x) * 4, d = img.data; d[i] = c[0]; d[i + 1] = c[1]; d[i + 2] = c[2]; d[i + 3] = 255; }
+let CLIPB = Infinity; // (a lower clip, while a list is drawn into its window: the $ bars)
+function px(x, y, c) { if (x < 0 || y < 0 || x >= PS.W || y >= PS.H || y >= CLIPB) return; const i = (y * PS.W + x) * 4, d = img.data; d[i] = c[0]; d[i + 1] = c[1]; d[i + 2] = c[2]; d[i + 3] = 255; }
 function fill(x, y, w, h, c) { for (let j = y; j < y + h; j++) for (let i = x; i < x + w; i++) px(i, j, c); }
 // Palm OS's rounded rectangles: the corner's pixels as the captures show them (the map's
 // corner of 7: 4, 2, 1, 1); `inset(k)` the row k from the top or bottom edge
@@ -456,17 +457,28 @@ function paintMoney(a, G, ME) {
   fill(51, 70, 1, PS.H - 5 - 70, BLACK);
   const BW = 90 + DX;
   if (PS.tab === 'planets') fill(51, 96, BW + 1, 1, BLACK);
+  // (FUN_00048e7a draws one row past the page, into the bars' window, which ends at y 155: the row under the last whole one shows cut
+  // off, seen on the emulator 16 Dec 2026. A row's words, its name and a locked bar's, in FUN_0004a948's colour: Tech's rows and Savings
+  // and Tech black (entry 0), Savings red (entry 4) while dipping; a colony being evacuated grey (entry 3), one whose last turn's income
+  // (its row's +6, s.oInc) is below 0 red (entry 4), else blue (entry 6); the selected one underlined in its own colour. Black instead
+  // of blue when the screen's depth is 4, which the colour Palm's never is.)
+  CLIPB = PS.H - 5; const words = [];
   for (const r of rows) {
-    if (r.y + 10 > PS.H - 4) continue;
-    const sel = r.star != null && r.star === a.UI.sel;
-    text(r.label, 2, r.y, sel ? entry(6) : BLACK, false, 48, true);
-    if (sel) fill(2, r.y + 10, Math.min(48, width(r.label)), 1, entry(6));
+    if (r.y >= PS.H - 5) continue;
+    const sel = r.star != null && r.star === a.UI.sel, st = r.star != null ? G.stars[r.star] : null;
+    const ink = st ? (st.abandon301 ? entry(3) : (st.oInc != null ? st.oInc : H.planetIncome(G, p, st)) < 0 ? entry(4) : entry(6)) : r.key === 'savings' && (p.dip || 0) > 0 ? entry(4) : BLACK;
+    text(r.label, 2, r.y, ink, false, 48, true);
+    if (sel) fill(2, r.y + 10, Math.min(48, width(r.label)), 1, ink);
     const lock = rs.barLocked && !r.tech ? rs.barLocked(G, p, r.key) : null;
-    if (lock) { if (lock.text) text(lock.text, 52 + 11, r.y, BLACK, false, BW - 11, true); continue; }
+    if (lock) { if (lock.text) words.push([cutPlain(lock.text, BW - 11, false), r.y, ink]); continue; }
     const w = Math.round(sc.toX(pm(r.share)) * BW);
     fill(52, r.y, w, 10, r.col);
   }
   if (rs.barGrid) for (let k = 1; k <= 10; k++) { const x = 52 + Math.round(sc.toX(100 * k) * BW); for (let y = 70; y < bottom; y++) if (!(PS.tab === 'planets' && y === 96)) px(x, y, entry(3)); }
+  // (the locked bars' words last, over the grid, each on its white cell: WinPaintChars in the paint mode, its last loop; the emulator's
+  // grid lines stop round "$25,472")
+  for (const [t, y, ink] of words) { fill(52 + 11, y, width(t), fontOf(false).height, WHITE); text(t, 52 + 11, y, ink); }
+  CLIPB = Infinity;
   PS.moneyRows = rows;
   // the scroll bar (1612 at 145, 97, 7 x 60), when the colonies don't all fit (drawn as the Message History's, captures 080, 015)
   const n = PS.tab === 'planets' ? H.colonies(G, ME).length : 0, fit = colFit();
@@ -1837,7 +1849,11 @@ const PDF = {
 };
 
 // ---------- the buttons ----------
-function setForm(f) { if (f === '$' && PS.form !== '$') { PS.tab = 'planets'; de.classList.remove('palmtech'); } /* (FUN_00047e04: Planets pushed at every open) */ PS.form = f; de.classList.toggle('palmmoney', f === '$'); de.classList.toggle('palmhist', f === 'H'); layoutButtons(); paint(); }
+// (FUN_000489f2, at every open of $: with one of your colonies selected, the list is scrolled to put it on the last whole row, or as far as
+// the list goes; with any other star, or none, the list stays where it was. Seen on the emulator, 16 Dec 2026: six colonies, four rows,
+// the 4th selected opens at the top, the 5th one row down, the 6th two.)
+function moneyOpenScroll() { const a = API(); if (!a || !a.G || !a.UI) return; const i = window.HO.colonies(a.G, a.ME).findIndex(s => s.id === a.UI.sel); if (i >= 0) PS.mscroll = Math.max(0, i - (colFit() - 1)); }
+function setForm(f) { if (f === '$' && PS.form !== '$') { PS.tab = 'planets'; de.classList.remove('palmtech'); moneyOpenScroll(); } /* (FUN_00047e04: Planets pushed at every open) */ PS.form = f; de.classList.toggle('palmmoney', f === '$'); de.classList.toggle('palmhist', f === 'H'); layoutButtons(); paint(); }
 function tapButton(id) {
   const a = API(); if (!a || !a.G) return;
   const G = a.G, UI = a.UI, sid = UI.sel;
