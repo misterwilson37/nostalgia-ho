@@ -378,7 +378,8 @@ Every routine of the program (1,041, decompiled/palm-5-1.0.4/index.tsv in the pr
 (`node tools/display-audit.js palm5`): those that call a Palm OS display trap, directly or through the routines they call
 (audit/palm-5/tools/disp5p.py), were read against the remake, segment by segment; the rest reach no display trap. None is open: built
 rows name their commits; three gaps stay, each with its reason (the Palm's system sounds, two rows; the start-up's busy lines). The two
-readings left for the device were checked on the emulator on 16 Dec 2026 (CloudpilotEmu 2.3.0 with the Palm OS 4.1 m515 ROM, the game
+readings left for the device were checked on the emulator on 16 Dec 2026 (CloudpilotEmu 2.3.0 with the Palm OS 4.1 m515 ROM, set up in
+the private sources' `emulators/palm-cloudpilot/`; the game
 registered so Auto Play could grow six colonies): the recentre at the Galaxy form's close (FUN_00035fc6) never came, through G / $ / H,
 Build's Cancel, or Home and a relaunch, so the remake, which keeps the view, matches; the $ list's scroll at open (FUN_000489f2) did, and
 is built (3b2c6360), with three looks the same screens showed (see the $ line below). What
