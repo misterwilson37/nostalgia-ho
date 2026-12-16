@@ -75,8 +75,14 @@ over windows: the port's bug, kept as released 9 Dec, patch `windowsOnTop`), A2 
 - ~~**iOS's battles against 5.0.5's real twins (found 9 Dec 2026).**~~ **Done 9 Dec 2026:** all 20 read line by line against the right
   twins, the same in play but for the colonists below 0 (`docs/ios-findings.md`, "Battles"; settled for 5.0.5 9 Dec, `docs/status-505.md` item 13: iOS keeps its floor). `docs/coverage-ios.md`'s 5.0.5 twins for the battle routines were checked
   by who calls whom: six were wrong (now corrected, marked "to compare again") and seven, the helpers of MakeResultMessages, are "twin unsure".
-  So `docs/ios-findings.md`'s "Battles" line (the same as 5.0.5, LIKELY) rests on comparisons partly made against the wrong routines. Left: pair
-  the seven helpers by reading them, then compare the thirteen with iOS's. (Android against iOS is done line by line: `docs/android-findings.md`.)
+  ~~So `docs/ios-findings.md`'s "Battles" line (the same as 5.0.5, LIKELY) rests on comparisons partly made against the wrong routines. Left: pair
+  the seven helpers by reading them, then compare the thirteen with iOS's.~~ Done 9 Dec 2026, the same day (`docs/coverage-ios.md`: every battle
+  row paired and read line by line; `docs/ios-findings.md`, "Battles", CONFIRMED); this "Left" had not been struck. **Checked again 16 Dec 2026:**
+  the pairing by the calls, in their order: iOS's MakeResultMessages (`0x100021108`) calls `0x100022b08`, `0x10002252c`, `0x100022cbc`,
+  `0x100022da8`, `0x100022ef0`, `0x10002307c`, `0x100023158`, and 5.0.5's (`FUN_100803e0`) their twins in the table, in the same order
+  (`FUN_10081570`, `FUN_100819f0`, `FUN_10081160`, `FUN_100816e0`, `FUN_10081230`, `FUN_10081380`, `FUN_10081810`); `0x10002307c` and
+  `FUN_10081380` each call TotalShipPower (`0x10002332c`, `FUN_10081440`) and AreBattleAllies. (Android against iOS is done line by line:
+  `docs/android-findings.md`.)
 - ~~**Phone or tablet layout on an Android tablet's browser.**~~ Done 9 Dec 2026 for the android skin: on a touch screen it takes the app's own test,
   `+[GraphicDefines setup]` 0x1c6bc8 (a tablet when the screen's diagonal is 5.9 inches or more), from the screen, not the window, and a point is
   one screen pixel (`HODEVICE`, `js/skins/android/ui.js`); a desktop window is unchanged. Note: by that test a large modern phone (6 inches and
