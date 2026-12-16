@@ -431,10 +431,14 @@ function menuLayoutDos() {
       it('End Turn & Switch Players', () => A().switchPlayers(), { ghost: () => noGame() || !rs().switchPlayers || !A().hotSeat(), key: '\\' }), '-', // (always listed, dimmed out of a hot-seat game, "[\\]": v20dos-orig-menu-f.png)
       it('Exit', () => A().quitToTitle())],
     Options: [
-      it('Force Turn Update', () => A().forceEndTurn(), { ghost: () => noGame() || !rs().forceEndTurn || !A().hotSeat() }),
+      // (which items the program greys, and when: its menu set-up FUN_b000_2998, positions 0x16-0x2a, the Windows program's FUN_1090_0388 the same by ids 0x12d-0x1f7,
+      // read 16 Dec 2026. Force Turn Update only for the game's first human (the header's +6 word, the number of computers, is the first human's slot) in a game of
+      // more than one human; I'll Update Turns while the player is in the game (+0x282's state under 4), ticked: the program sets its flag in a one-human game,
+      // and the remake's machine always works out the turns; Set Polling Time in any game; Send Message from 2001)
+      it('Force Turn Update', () => A().forceEndTurn(), { ghost: () => noGame() || !rs().forceEndTurn || !A().hotSeat() || (G().players.find(p => p.human) || {}).id !== A().ME }),
       ['Auto Play…', 'Game/Auto play…'],
-      it('I’ll Update Turns', () => {}, { ghost: off }), '-',
-      it('Set Polling Time…', () => {}, { ghost: () => !winOn() || noGame() }), // (enabled in the Windows program, captured: its window, template 26, js/skins/dos/win31/hook.js)
+      it('I’ll Update Turns', () => {}, { ghost: () => noGame() || !A().me().alive, checked: () => !noGame() }), '-', // (a click flips the program's flag, which hands the turns to another machine: the remake has none, so the tick stays)
+      it('Set Polling Time…', () => (frameOn() ? pollSpeedDos() : A().openPrefs()), { ghost: noGame }), // (its window: the DOS program's PollSpeedDlgBox below; the Windows program's template 26, js/skins/dos/win31/hook.js)
       it('Set Battle Speed…', () => (frameOn() ? battleSpeedDos() : A().openPrefs()), { ghost: noGame }), '-',
       it('Show Event Messages', () => { const P = A().Prefs; P.showMsgs = P.showMsgs === false; A().savePrefs(); }, { ghost: noGame, checked: () => A().Prefs.showMsgs !== false }),
       it('Review Announced Battles', () => { A().Prefs.review = !A().prefReview(); A().savePrefs(); }, { ghost: noGame, checked: () => A().prefReview() }),
@@ -452,7 +456,7 @@ function menuLayoutDos() {
       // (captured: "Review Battle at <star>…" [Ctrl+R] shows the selected star's last battle; "No Battles here…" is dimmed)
       it(() => { const bs = !noGame() && star() ? A().lastBattles(star().id) : []; return bs.length ? A().tl('Review Battle at %s…', star().name) : A().tl('No Battles here…'); }, () => { const bs = star() ? A().lastBattles(star().id) : []; if (bs.length) A().openBattle(bs[0].id); }, { ghost: () => noGame() || !star() || !A().lastBattles(star().id).length, key: 'Ctrl+R' })],
     Galaxy: [
-      it('Compare Players…', () => A().openCompare(), { shown: () => !!G() && !!rs().compare, key: 'Ctrl+Y' }), ['List All Explored Stars…', 'Galaxy/List explored stars…'], ['Send Message…', 'Galaxy/Send a message…'], '-',
+      it('Compare Players…', () => A().openCompare(), { shown: () => !!G() && !!rs().compare, key: 'Ctrl+Y' }), ['List All Explored Stars…', 'Galaxy/List explored stars…'], ['Send Message…', 'Galaxy/Send a message…', null, null, () => noGame() || G().year < 2001], '-', // (the classic command, greyed as the program greys it: before 2001)
       it('Zoom In', () => { const m = A().map(); A().zoomAt(m.w / 2, m.h / 2, 1.3); }, { ghost: () => noGame() || atZoomD(dzs().length - 1), key: '+' }), it('Zoom Out', () => { const m = A().map(); A().zoomAt(m.w / 2, m.h / 2, 1 / 1.3); }, { ghost: () => noGame() || atZoomD(0), key: '-' }), '-',
       it('Fix Spending', () => A().openFixSpending(), { shown: () => !!G() && !!rs().fixSpending, ghost: noGame, key: 'Ctrl+F' })],
     Window: [it('Tech Spending', () => {}, { checked: () => true, key: 'Alt+1' }), ['Reports…', 'Galaxy/Report window…'], // ("Reports...": v20dos-orig-menu-w.png)
@@ -470,8 +474,6 @@ function menuLayoutDos() {
     // Save... and I'll Update Turns are enabled in the program (shots 7 and 8, I'll Update Turns ticked: the machine works out its own turns). Save... saves the game
     // now (the remake also saves after every move); I'll Update Turns stays ticked (there is no other machine to wait for). Revert to Saved... stays dimmed: the
     // remake keeps no older copy of the game to go back to.
-    const iu = M.Options.findIndex(i => i[0] === 'I’ll Update Turns');
-    if (iu >= 0) M.Options[iu] = it('I’ll Update Turns', () => {}, { ghost: noGame, checked: () => !noGame() });
     M.Window = [it('Tech Spending Window', () => {}, { key: 'Alt+1' }), ['Report Window', 'Galaxy/Report window…'], '-', it('Clean Up Windows', () => {}, { ghost: off }), M.Window[2]];
     M.Help = [it('Help on Ho!', () => A().openWinHelp(), { key: 'F1' })]; // (F1 shown and taken, as captured: shot 54; dosKeys)
   } else if (win === 'win31') M.Help = [['How to play', 'Help/How to play']];
@@ -1503,6 +1505,20 @@ function battleSpeedDos() {
   flip(); flip();
   dDialog(280, 182, null, [dText(tx('Battle Speed:'), 16, 42), dText(tx('Fast'), 16, 70), dSlider(64, 70, 144, 14, O.min, O.max, v, (n) => { v = n; }, 'Battle Speed'), dText(tx('Slow'), 208, 70), cb,
     dButton('OK', 176, 126, 72, 28, () => { P.battleSpeed = v; P.fullAnim = full; a.savePrefs(); a.closeModal(); }, { hot: 0, def: true })], 'Battle Speed');
+  return true;
+}
+// Options, Set Polling Time: 288 x 224 (PollSpeedDlgBox, 36 x 16 cells): "Polling Time:", Fast, the slider (1 to 30 seconds, the preference / 60: the dialog's
+// procedure, message 5), Slow, the seconds and "Seconds", the sentence in the template's four lines, OK. OK keeps the time (Prefs.poll, as the Windows look's):
+// nothing in the remake polls
+function pollSpeedDos() {
+  const a = window.HOAPI, P = a.Prefs; let v = P.poll != null ? Math.max(1, Math.min(30, P.poll)) : 8;
+  const num = dText(String(v), 96, 84);
+  const EN = 'A fast polling time will let you know about turn updates more quickly but may slow down the computer.', t = tx(EN); // (the template's own four lines in English; another language's words wrapped in its 28 cells)
+  const wrap = t === EN ? ['A fast polling time will', 'let you know about turn', 'updates more quickly but', 'may slow down the computer.'] : t.split(' ').reduce((L, w) => { const l = L[L.length - 1]; if (l && (l + ' ' + w).length <= 28) L[L.length - 1] = l + ' ' + w; else L.push(w); return L; }, []);
+  const lines = wrap.map((l, i) => dText(l, 32, 112 + 14 * i));
+  dDialog(288, 224, null, [dText(tx('Polling Time:'), 32, 42), dText(tx('Fast'), 24, 70), dSlider(64, 70, 144, 14, 1, 30, v, (n) => { v = n; num.textContent = String(n); }, 'Polling Time'), dText(tx('Slow'), 224, 70),
+    num, dText(tx('Seconds'), 120, 84), ...lines,
+    dButton('OK', 192, 182, 72, 28, () => { P.poll = v; a.savePrefs(); a.closeModal(); }, { hot: 0, def: true })], 'Polling Time');
   return true;
 }
 // Options, Auto Play: 376 x 266
