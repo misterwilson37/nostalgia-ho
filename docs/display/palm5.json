@@ -4003,8 +4003,7 @@
    "size": 48,
    "shows": "The Galaxy form's vtable +0x74 (called by FUN_0003d80c at event 0x1c): only FUN_00035fc6, which brings the selected star back into view (centred at the same zoom when its box is not wholly inside the map) and the strip back to the star.",
    "status": "notShown",
-   "gap": true,
-   "reason": "Not built, as FUN_00035fc6: the selected star brought back into view and the strip back to the star, LIKELY at the Galaxy form's close; to check on the device first."
+   "reason": "As FUN_00035fc6: on the emulator (CloudpilotEmu, Palm OS 4.1 m515 ROM, 16 Dec 2026) no way of leaving the Galaxy form brought the selected star back, so the remake, which keeps the view, matches."
   },
   {
    "r": "FUN_00035dda",
@@ -4066,8 +4065,7 @@
    "size": 260,
    "shows": "Called from the Galaxy form's vtable +0x74 (FUN_00035daa), which the form dispatcher FUN_0003d80c calls at event 0x1c (frmCloseEvent in Palm OS 4's numbering): the selected star made current (FUN_0003a964); if its box is not wholly inside the map (6 pixels in at the sides, 1 at top and bottom: FUN_0003b12e) the view is centred on it at the same zoom (FUN_0003d3f2); with the strip on, the strip goes back to the star (mode 12); the form redrawn.",
    "status": "notShown",
-   "gap": true,
-   "reason": "Not built: on leaving the Galaxy form the Palm brings the selected star back into view and the strip back to the star. The trigger is read as event 0x1c (frmCloseEvent, LIKELY), so it waits for a check on the device before it changes the remake."
+   "reason": "Checked on the emulator (CloudpilotEmu 2.3.0 with the Palm OS 4.1 m515 ROM, 16 Dec 2026): with the selected star (Rho) panned off the map, G to $ to G, G to H to G, Build then Cancel, and Home then a relaunch (FrmCloseAllForms before the game is saved) each came back with the view where it was left and Rho still off the map. None of these reaches the recentre, so the remake, which keeps the view, matches what the device does; which event reaches the call in play is not known."
   },
   {
    "r": "FUN_000360ca",
@@ -6625,10 +6623,13 @@
    "seg": "code4",
    "size": 798,
    "extra": true,
-   "shows": "The $ bars bound to the form at each open: when a star is selected and it is one of your colonies, the colony list is scrolled so that colony is in view (offset its row - page - 1, clamped to 0 .. rows - page).",
-   "status": "notShown",
-   "gap": true,
-   "reason": "Not built: the $ list scrolled to the selected colony at open. Read: top = max(0, row - page - 1), then the least of that and (count - 2) - page when the page is smaller, else count - 2 (FUN_00049dee / FUN_00049e1e: Tech counts 6 rows, Planets the list less 2). Whether the list's count holds the two top rows is not settled, and a wrong reading would scroll the selected colony off the list, so it is left until it can be checked on the device."
+   "shows": "The $ bars bound to the form at each open: when the selected star is one of your colonies, the list is scrolled to put it on the last whole row: top = max(0, row - page - 1) over the list's rows, Savings and Tech first (FUN_00048e7a draws list row top + i), then clamped so the list doesn't run past its end; with any other star the scroll is kept.",
+   "status": "fixed",
+   "fix": "3b2c6360",
+   "how": "Seen on the emulator (CloudpilotEmu 2.3.0, Palm OS 4.1 m515 ROM, 16 Dec 2026): six colonies, four whole rows; the 4th selected opens at the top, the 5th one row down, the 6th two rows down. The remake does the same, checked headless.",
+   "remake": [
+    "js/skins/palm/screen.js:moneyOpenScroll"
+   ]
   },
   {
    "r": "FUN_00048d10",
@@ -6661,13 +6662,13 @@
    "a": "00048e7a",
    "seg": "code4",
    "size": 1564,
-   "shows": "The $ bars drawn (off-screen, then copied): names at x 2, a bar 10 high from x 52 per row on a 13 pitch from y 70, the black line at x 51, the rule under Savings / Tech, the grey grid (#666666) on the log scale, a locked bar's words 11 in (FUN_0004a016), the names cut to fit (FntCharsInWidth), the selected colony's name underlined in its colour.",
+   "shows": "The $ bars drawn (off-screen, then copied): names at x 2, a bar 10 high from x 52 per row on a 13 pitch from y 70, the black line at x 51, the rule under Savings / Tech, the grey grid (#666666) on the log scale, a locked bar's words 11 in (FUN_0004a016), the names cut to fit (FntCharsInWidth), the selected colony's name underlined in its own colour (FUN_0004a948's); one row past the page drawn, cut off at y 155; the locked words in the name's colour, last, over the grid, each on its white cell (WinPaintChars).",
    "status": "matched",
    "remake": [
     "js/skins/palm/screen.js:paintMoney",
     "js/skins/palm/screen.js:moneyRows"
    ],
-   "how": "status-palm.md unit 3 ($ money form, captures 013, 062) (capture 013; capture 062 the tech rows pixel-identical)."
+   "how": "status-palm.md unit 3 ($ money form, captures 013, 062) (capture 013; capture 062 the tech rows pixel-identical). The cut-off row, the names' colours and the words over the grid seen on the emulator 16 Dec 2026 and built in 3b2c6360."
   },
   {
    "r": "FUN_00049496",
@@ -6827,8 +6828,13 @@
    "a": "0004a948",
    "seg": "code4",
    "size": 486,
-   "status": "internal",
-   "reason": "internal: see \"reasons.callGraph\""
+   "status": "fixed",
+   "fix": "3b2c6360",
+   "shows": "A $ row's words' colour: Tech's rows, Savings and Tech black (UI entry 0), Savings red (entry 4) while dipping; a colony being evacuated grey (entry 3), one whose income (the row's +6, last turn's) is below 0 red (entry 4, on either side of its gravity test), else blue (entry 6), or black when DAT_00efd946 (LIKELY the screen depth) is 4.",
+   "how": "Asm read (the entries pushed before each jsr -$da4); the emulator shows red and blue names together. The remake had every name black and the selected one blue; capture 013's only colony was selected and blue.",
+   "remake": [
+    "js/skins/palm/screen.js:paintMoney"
+   ]
   },
   {
    "r": "FUN_0004ab2e",
@@ -7283,7 +7289,11 @@
    "status": "fixed",
    "fix": "123dd64",
    "how": "The remake wrote 5.0.5's label (\"one Scout\", \"3 Scouts\"); now the Palm's words with the reports' flag. Verified in node: one, many, decoy and mixed fleets give \"one De Gama (1/1) Scout\", \"3 De Gama (1/1) Scouts\", \"2 Ghost (0/0) Decoys\", \"one Ghost (0/0) Decoy +4\" (a tie on attack keeps the first pile), and the reports read in fr, de, tr and es with their class words; tools/lang-test.js palm all ok.",
-   "remake": ["js/rules-palm.js:fleetWordsPalm", "js/rules-original.js:fleetArrives505", "js/languages.js:sayFleet"]
+   "remake": [
+    "js/rules-palm.js:fleetWordsPalm",
+    "js/rules-original.js:fleetArrives505",
+    "js/languages.js:sayFleet"
+   ]
   },
   {
    "r": "FUN_00053ac0",

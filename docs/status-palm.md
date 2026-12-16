@@ -377,8 +377,11 @@ hidden), so, as the demo boxes, not drawn.
 Every routine of the program (1,041, decompiled/palm-5-1.0.4/index.tsv in the private sources) has a row in docs/display/palm5.json
 (`node tools/display-audit.js palm5`): those that call a Palm OS display trap, directly or through the routines they call
 (audit/palm-5/tools/disp5p.py), were read against the remake, segment by segment; the rest reach no display trap. None is open: built
-rows name their commits; six gaps stay, each with its reason (the Palm's system sounds; the start-up's busy lines; two readings for
-the device, the recentre at a form's close and the $ list's scroll at open). What
+rows name their commits; three gaps stay, each with its reason (the Palm's system sounds, two rows; the start-up's busy lines). The two
+readings left for the device were checked on the emulator on 16 Dec 2026 (CloudpilotEmu 2.3.0 with the Palm OS 4.1 m515 ROM, the game
+registered so Auto Play could grow six colonies): the recentre at the Galaxy form's close (FUN_00035fc6) never came, through G / $ / H,
+Build's Cancel, or Home and a relaunch, so the remake, which keeps the view, matches; the $ list's scroll at open (FUN_000489f2) did, and
+is built (3b2c6360), with three looks the same screens showed (see the $ line below). What
 it found and what was built:
 
 - **Alerts.** The program's questions and notes are Palm alerts (CMiscUtilsPalm: FUN_0002c474 / FUN_0002c4e0 Talt 2400, OK / Cancel;
@@ -407,8 +410,11 @@ it found and what was built:
   Tankers Talt 2400 (6004.35 / 36), then back to the Galaxy always; PageUp / PageDown move the list's selection (FUN_00042890).
 - **Rusty** (FUN_0005249e): more than 3 below in both Weapons and Shields (the map's outline ships too; it tested Weapons alone).
 - **$**: opens on Planets every time (FUN_00047e04); PageUp / PageDown scroll the colonies a page (FUN_0004a37c); on Tech, a tap on the
-  Radical row with all four programs held opens Radical Research (FUN_00049496). Not built: the list scrolled to the selected colony
-  at open (FUN_000489f2: max(0, row - page - 1), then clamped by two counts not yet named).
+  Radical row with all four programs held opens Radical Research (FUN_00049496). At open, the list scrolled to put the selected
+  colony on the last whole row (FUN_000489f2; the list counts Savings and Tech first); the row past the page drawn cut off at y 155;
+  the names and the locked words in FUN_0004a948's colours (grey evacuating, red losing money, else blue; Savings red while dipping),
+  the selected name underlined in its own colour; the locked words over the grid on white cells. All seen on the emulator, 16 Dec 2026
+  (3b2c6360); the remake had the names black, the selected one blue, and no cut-off row.
 - **Names**: the strip names a fleet by its pile of the most count x attack, cut to 39 (FUN_0004b30c); Organize's popups the same, with
   "+" for more than one pile, cut to 17 (FUN_0004b4fc).
 - **Evacuate** (History's button, the menu): the questions Talt 2400 and Kansas Talt 2300 (T.alert, T.notice); the Kansas words as
