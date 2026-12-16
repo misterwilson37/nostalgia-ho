@@ -1394,10 +1394,13 @@ function listWindow(title, cols, rows, opt) {
   const body = elx('div', 'm5build m5list'); body.style.width = U(W); body.style.height = U(H0);
   const box = at(elx('div', 'm5lv'), opt.x || 8, opt.y || 8, opt.w || 540, opt.h || 320);
   let sortBy = opt.sort || 0, desc = !!opt.desc;
+  // (opt.keep: the sort kept in the preferences, as 5.0.5 keeps a Data Browser's property and order, FUN_100bba70 for Explored Stars)
+  if (opt.keep) { try { const k = JSON.parse(localStorage.getItem(opt.keep) || 'null'); if (k && cols[k[0]]) { sortBy = k[0]; desc = !!k[1]; } } catch (e) { /* none kept */ } }
+  const keep = () => { if (opt.keep) try { localStorage.setItem(opt.keep, JSON.stringify([sortBy, desc])); } catch (e) { /* not kept */ } };
   const head = elx('div', 'm5lvh'), list = elx('div', 'm5lvb');
   const draw = () => {
     head.innerHTML = ''; list.innerHTML = '';
-    cols.forEach((c, i) => { const h = elx('button', 'm5lvc' + (i === sortBy ? ' on' : ''), TL(c.t)); h.type = 'button'; h.style.width = U(c.w); h.addEventListener('click', () => { if (sortBy === i) desc = !desc; else { sortBy = i; desc = !!cols[i].desc; } draw(); }); head.append(h); });
+    cols.forEach((c, i) => { const h = elx('button', 'm5lvc' + (i === sortBy ? ' on' : ''), TL(c.t)); h.type = 'button'; h.style.width = U(c.w); h.addEventListener('click', () => { if (sortBy === i) desc = !desc; else { sortBy = i; desc = !!cols[i].desc; } keep(); draw(); }); head.append(h); });
     const key = cols[sortBy].key || ((r) => r.cells[sortBy]);
     const rs = rows.slice().sort((x, y) => { const p = key(x), q = key(y); const v = typeof p === 'number' && typeof q === 'number' ? p - q : String(p).localeCompare(String(q)); return desc ? -v : v; });
     rs.forEach(r => {
@@ -1453,7 +1456,7 @@ function starsWindow() {
     return { tall: true, cells: [im, s.name, (q * 0.5).toFixed(1), c ? c.t : '', c ? c.g : '', c ? c.m : '', date], q, go: () => { a.UI.sel = s.id; a.renderPanel(); a.draw(); } };
   });
   const cols = [{ t: 'Star', w: 62 }, { t: 'Name', w: 100 }, { t: 'Quality', w: 60, key: (r) => r.q, desc: true }, { t: 'Temp', w: 80 }, { t: 'Gravity', w: 65 }, { t: 'Metal', w: 65 }, { t: 'Info Date', w: 75 }];
-  return listWindow('Explored Stars', cols, rows, { x: 13, y: 12, w: 524, h: 334, px: 548, py: 13, okx: 557, sort: 2, desc: true });
+  return listWindow('Explored Stars', cols, rows, { x: 13, y: 12, w: 524, h: 334, px: 548, py: 13, okx: 557, sort: 2, desc: true, keep: 'ho5.m5sort.explored' }); // (prefs +0x2c0 / +0x2c4: 0x2712, Quality, and 2, decreasing, at first)
 }
 // ---------- Group Fleets (PPob 140, LOrganizeFleetsDialog) ----------
 // A modal window 587 x 399 (shots 018, 089-092). At the left the fleets at the star (LFleetsDataBrowser, 210 x 383): each fleet's line

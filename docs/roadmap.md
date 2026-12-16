@@ -203,7 +203,7 @@ are not done (the translation notice was built 9 Dec 2026).
       the Windows 3.1 and DOS 2.0 one fixed-pitch line padded to the version's columns, 3.0.1 and 4.0.5 with their Sort By menu (Metal,
       Quality, Gravity, Owner) and their own order, 5.0.5 the Data Browser with the headings Star, Name, Quality, Temp, Gravity, Metal and
       Info Date, the Amiga's columns of 10, 8, 9 and 9 characters; kept in proportion at a phone's width. Not read: the alignment of a
-      Windows 4.0.5 row, the sorts 4.0.5 and 5.0.5 open with (LIKELY Quality), the owner colour order of the Owner sort.
+      Windows 4.0.5 row, ~~the sorts 4.0.5 and 5.0.5 open with (LIKELY Quality)~~ (settled 16 Dec 2026, `docs/dos-findings.md`: Quality in both, the choice kept in the preferences, now kept by the remake too), the owner colour order of the Owner sort.
    h2. **Done (October 2026), what is left is listed.** **A systematic audit of every other number format**, after
       temperature and gravity: `docs/formats.md` (the inventory: every string of every original that prints a number,
       version by version, with the arithmetic, the remake's place and a status) and `node tools/format-audit.js`

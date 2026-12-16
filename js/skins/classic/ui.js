@@ -4710,8 +4710,13 @@ function openStarList() {
 // Order: 1.2 and 2.0 (rs.exploredList.quality only): the stars nobody owns by quality, the other players' by name and then quality, yours
 // by name (the originals' swap sorts); 3.0.1 and 4.0.5 (sortBy): all by name, then swap-sorted by the Sort By menu (Metal, Quality, Gravity
 // or Owner), Quality when the window opens.
-let exploredSort = null; // (the Sort By choice, kept while the page is open)
-let exploredSort505 = { col: 'quality', dir: -1 };
+// (the sort is kept in the preferences, as the originals keep it: 4.0.5's Sort By in its prefs, Mac +0x8e from 'Stup' 1000 = 2, Quality;
+// Windows +0xc2, set to 1, Quality from 0, by the new game's set-up; 5.0.5's Data Browser property and order in prefs +0x2c0 / +0x2c4,
+// 0x2712 Quality, 2 decreasing, at first (FUN_100bbde0 sets them, FUN_100bba70 saves them). Read 16 Dec 2026.)
+const keptSort = (k, d) => { try { const v = JSON.parse(localStorage.getItem(k)); return v == null ? d : v; } catch (e) { return d; } };
+const keepSort = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) { /* not kept */ } };
+let exploredSort = keptSort('ho5.exploredSort', null); // (the Sort By choice)
+let exploredSort505 = keptSort('ho5.exploredSort505', { col: 'quality', dir: -1 });
 // what the explored-stars windows show: the stars the player knows, the originals' order (without a Sort By menu: the unowned by quality, other players' by name
 // and then by quality, the player's own by name, each a swap sort), each star's climate and status, and (exploredText) a row as one line of fixed-pitch text
 function exploredData() {
@@ -4766,7 +4771,7 @@ function openExploredList() {
     list = seen.filter(s => rec(s).explored).sort((x, y) => { const a = key(x), b = key(y); return (a < b ? -1 : a > b ? 1 : 0) * exploredSort505.dir || (x.name < y.name ? -1 : 1); });
     rowsBox.replaceChildren();
     const heads = [['star', 'Star'], ['name', 'Name'], ['quality', 'Quality'], ['temp', 'Temp'], ['gravity', 'Gravity'], ['metal', 'Metal'], ['info', 'Info Date']];
-    const sortBy = (id) => { exploredSort505 = exploredSort505.col === id ? { col: id, dir: -exploredSort505.dir } : { col: id, dir: id === 'name' || id === 'temp' || id === 'gravity' ? 1 : -1 }; draw505(); };
+    const sortBy = (id) => { exploredSort505 = exploredSort505.col === id ? { col: id, dir: -exploredSort505.dir } : { col: id, dir: id === 'name' || id === 'temp' || id === 'gravity' ? 1 : -1 }; keepSort('ho5.exploredSort505', exploredSort505); draw505(); };
     rowsBox.append(el('div', { class: 'exrow exhead', role: 'row' }, ...heads.map(([id, t]) => el('div', { class: 'exh' + (exploredSort505.col === id ? ' on' : ''), role: 'columnheader', tabindex: id === 'star' ? null : 0,
       'aria-sort': exploredSort505.col === id ? (exploredSort505.dir > 0 ? 'ascending' : 'descending') : null,
       onclick: id === 'star' ? null : () => sortBy(id), onkeydown: id === 'star' ? null : (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); sortBy(id); } } },
@@ -4800,7 +4805,7 @@ function openExploredList() {
   };
   draw1();
   const sortBox = L.sortBy ? el('label', { class: 'exsort' }, el('span', null, L.sortLabel),
-    el('select', { onchange: (e) => { mode = +e.target.value; if (L.sortKeep) exploredSort = mode; list = order(); pick = null; go.disabled = true; draw1(); } }, ...L.sortBy.map((t, i) => el('option', { value: i, selected: i === mode ? 'selected' : false }, t)))) : null;
+    el('select', { onchange: (e) => { mode = +e.target.value; if (L.sortKeep) { exploredSort = mode; keepSort('ho5.exploredSort', mode); } list = order(); pick = null; go.disabled = true; draw1(); } }, ...L.sortBy.map((t, i) => el('option', { value: i, selected: i === mode ? 'selected' : false }, t)))) : null;
   if (L.layout === '505') {
     modal('Explored Stars', el('div', null, rowsBox, el('div', { class: 'btns right' }, el('button', { onclick: closeModal }, 'OK'))), { cls: 'mid' });
     return;
