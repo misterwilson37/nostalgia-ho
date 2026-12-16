@@ -90,8 +90,10 @@ compared yet" below are the November starting point, kept as history), and Jake'
      the words, Name and Organization with their fields (80 letters), the warranty question in 29 cells, Yes / No / No, but I will,
      Cancel, and OK unpressable while the name is empty; only the pointer differs from the capture. When it opens (no licensee
      kept, or the warranty answer No) and what OK keeps are the Windows program's, read in its LICENSEEDLGPROC
-     (`js/skins/dos/win31/dialogs.js`); the DOS program has the same strings and the same THE_HO!.PRF, but its own routine has
-     not been read.
+     (`js/skins/dos/win31/dialogs.js`); the DOS program's own, read 16 Dec 2026, is the same: it reads THE_HO!.PRF's LIC record
+     at start (`FUN_3000_b405`: the answer word, the name and the organisation; with no record both empty and the answer 1, No),
+     opens LicenseeBox when the name is empty or the answer is 1 (`FUN_a000_c093`'s start), quits on Cancel, and the box's set-up
+     (`FUN_b000_0110`, message 5) ticks No when there is no name, else the kept answer.
    - **The menu bar and menus** (`v20dos-orig-menu-f/o/s/g/w.png`, measured 15 Dec 2026): the teal bar 14 rows (was 15), the
      menu row 14 from y 14, its highlight just the word (was the word and 8 each side, from y 15); each menu a grey box under its
      word's highlight, no shadow, with a black frame 3 in (sides 2 wide, top 7 down, foot 6 up), rows 14 high from 14 below the
