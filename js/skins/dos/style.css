@@ -64,7 +64,7 @@ html.os-dos .dropdown .mkey { margin-left: 8px; float: none; } /* (8 past the wi
 html.dosframe { --u: 1; --du: calc(1px * var(--u)); }
 html.dosframe body { background: #000; }
 html.dosframe #app { position: fixed; display: block; left: 50%; top: 50%; width: calc(640 * var(--du)); height: calc(476 * var(--du)); margin-left: calc(-320 * var(--du)); margin-top: calc(-238 * var(--du)); background: #000; overflow: visible; }
-html.dosframe #menubar { position: absolute; left: 0; top: 0; width: 100%; height: calc(28 * var(--du)); display: block; background: #aaa; padding: 0; gap: 0; border: 0; }
+html.dosframe #menubar { position: absolute; left: 0; top: 0; width: 100%; height: calc(28 * var(--du)); display: block; background: #aaa; padding: 0; gap: 0; border: 0; font-size: calc(12 * var(--du)); } /* (the bar's own text size scaled too: unscaled, its line was taller than the bar below a scale of about 1 and pushed the menus down, 8 of the program's pixels at a third; found on a phone, 16 Dec 2026) */
 html.dosframe #menubar #title { position: absolute; left: 0; top: 0; width: 100%; height: calc(15 * var(--du)); margin: 0; background: #009a9a; color: #000; text-align: center; font: calc(14 * var(--du))/calc(15 * var(--du)) "DOS Bios", monospace; overflow: hidden; }
 html.dosframe #menubar #title::before { content: "Spaceward Ho! - "; }
 html.dosframe #menubar #title:empty::before { content: "Spaceward Ho!"; }
