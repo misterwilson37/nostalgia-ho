@@ -2091,20 +2091,29 @@ const palmAlertMsg = (msg) => { const a = API(); a.alertOver([msg]); };
 function buildShips(a, G, UI) { const sid = UI.sel; if (sid == null) return palmAlert(1400) || palmAlertMsg(TL('You have not selected a planet.')); if (G.stars[sid].owner !== a.ME) return palmAlert(1300, [G.stars[sid].name]) || palmAlertMsg(TL("You don't own ^1!").replace('^1', G.stars[sid].name)); a.openBuild(sid); }
 function groupFleets(a, G, UI) { const sid = UI.sel; if (sid == null) return palmAlert(1400) || palmAlertMsg(TL('You have not selected a planet.')); if (!fleetsHere(G, a.ME, sid, false).length) return palmAlert(1500, [G.stars[sid].name]) || palmAlertMsg(TL("You don't have any fleets at ^1!").replace('^1', G.stars[sid].name)); a.openOrganize(sid); }
 // (FUN_00035cca: Zoom In / Out goes 3 -> 6 -> 12 or back one whole zoom at a time, each drawn offscreen and copied to the screen,
-// 0x35d26-0x35d94, then the form redrawn; here a frame each. The in-between frames keep the map's centre: LIKELY, the map object's
-// SetZoom, vtable +0x10, is not read; the last is the page's own zoom, as before)
+// 0x35d26-0x35d94, then the form redrawn; here a frame each. Each step is the map object's SetZoom, its method table's +0x10 (the table at
+// 0xe7ee84, which FUN_0003a25e writes: +0xc FUN_00034834 the zoom, +0x10 FUN_0003ac80, +0x14 FUN_0003ad58 the drawing; read 16 Dec 2026):
+// with c the middle of the view's rectangle (its width +0x22 and height +0x24, halved, whole numbers), the origin becomes
+// c - trunc((c - origin) / old zoom) x new zoom, so the point at the middle stays, to the whole number, and the last step leaves the
+// view where the chain does. Here the view's rectangle is the remake's map (a.map()).)
 let zoomAnim = 0;
 function zoomStep(dir) {
   const a = API(); if (!a || !a.G) return; const m = a.map(), v = a.UI.view, px = m.w / 2, py = m.h / 2;
   if (zoomAnim) { cancelAnimationFrame(zoomAnim); zoomAnim = 0; }
   const z0 = zoomOf(v), z1 = dir > 0 ? (z0 === 3 ? 6 : z0 === 6 ? 12 : z0) : (z0 === 6 ? 3 : z0 === 12 ? 6 : z0);
   if (z1 === z0) return a.zoomAt(px, py, dir > 0 ? 2 : 0.5);
-  const v0 = { s: v.s, ox: v.ox, oy: v.oy }, wx = (px - v.ox) / v.s, wy = (py - v.oy) / v.s, d = dir > 0 ? 1 : -1;
+  const cx = Math.trunc(m.w / 2), cy = Math.trunc(m.h / 2), d = dir > 0 ? 1 : -1;
+  const v0 = { s: v.s, ox: v.ox, oy: v.oy }, at = { ox: v.ox, oy: v.oy };
   let z = z0;
+  const setZoom = (zn) => { at.ox = cx - Math.trunc((cx - at.ox) / z) * zn; at.oy = cy - Math.trunc((cy - at.oy) / z) * zn; z = zn; };
   const tick = () => {
-    z += d; zoomAnim = 0;
-    if (z === z1) { Object.assign(v, v0); a.zoomAt(px, py, dir > 0 ? 2 : 0.5); return; }
-    v.s = 2 * z; v.ox = px - wx * v.s; v.oy = py - wy * v.s; a.draw(); zoomAnim = requestAnimationFrame(tick);
+    setZoom(z + d); zoomAnim = 0;
+    if (z === z1) { // (the page's own zoom, for what it tells the skin; then the view where SetZoom's chain leaves it)
+      Object.assign(v, v0); a.zoomAt(px, py, dir > 0 ? 2 : 0.5);
+      if (v.s === 2 * z1) { v.ox = at.ox; v.oy = at.oy; a.draw(); }
+      return;
+    }
+    v.s = 2 * z; v.ox = at.ox; v.oy = at.oy; a.draw(); zoomAnim = requestAnimationFrame(tick);
   };
   zoomAnim = requestAnimationFrame(tick);
 }

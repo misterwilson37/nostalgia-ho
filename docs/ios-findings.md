@@ -670,8 +670,12 @@ The budget and colony bars are touched directly; there is no thumb.
   +4) and 1,000 minus it the terraforming share (+2), linear, not log; the bars are
   redrawn (`updatePlayerBars`). (A new colony starts at 900 terraforming, 100 mining:
   `0x100034238`.) With terraforming finished the panel uses the picture without the
-  slider (`starinfo_without_tm`, `-[StarInfoLayer init]` `0x1000188c0`) (LIKELY: the
-  switch between the two pictures wasn't traced). CONFIRMED otherwise.
+  slider (`starinfo_without_tm`, `-[StarInfoLayer init]` `0x1000188c0`). The switch, traced
+  16 Dec 2026: `-[StarInfoLayer updateData]` (`0x100019480`) shows `starinfo_tm` and the
+  slider when `+[StarInfoLayer shouldDrawTMBar:player:]` (`0x10001a188`) says so: the star is
+  one of your colonies (`FUN_10003af08`) and neither its terraforming share (+2) nor its
+  mining share (+4) is -1; else the plain picture, its size the panel's. The remake does the
+  same (`js/skins/ios/ui.js` `tmBoth`, `rs.bars`). CONFIRMED.
 - **The Dip into Savings slider** (`-[DipIntoSavingsDialogLayer valueChanged:tag:]`
   `0x1000a8438`): 0-30 %. CONFIRMED (see "Every difference").
 

@@ -454,7 +454,7 @@ it found and what was built:
   nor in tSTL 6280 / 6281 (letter case aside, FUN_0002a4b4) is kept ("ho5.past.palm" in this browser), and a new game's computers
   draw from those first, then the lists (rs.pastPlayers, opts.pastPlayers, computerIdentity505).
 - **Zoom In / Out** (FUN_00035cca): one whole zoom at a time (3 -> 4, 5, 6; 6 -> 7 ... 12, and back), a frame each, then the view as
-  before. The in-between frames keep the map's centre: LIKELY (the map object's SetZoom is not read).
+  before. Each step is the map object's SetZoom, method +0x10 of its table at 0xe7ee84 (`FUN_0003ac80`, read 16 Dec 2026): the origin becomes c - trunc((c - origin) / the old zoom) x the new, c the middle of the view's rectangle, so the middle stays, to the whole number, and the zoom ends where that chain leaves it. Built 16 Dec 2026 (`zoomStep`, `js/skins/palm/screen.js`), the last frame included (it was the page's exact centring); the rectangle is the remake's map. CONFIRMED.
 - **Dragging a fleet** (FUN_0003cffa): the planned path's legs as 1-pixel lines, white, red when the path is out of reach (LIKELY the
   meaning of +0x3a), each leg's distance labelled as the orders' are; with no star under the pen, a white line to the pen (LIKELY).
   The page's yellow line and its "away · turns" label are gone on the Palm screen.
