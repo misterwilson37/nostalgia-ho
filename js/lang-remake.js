@@ -1386,6 +1386,10 @@ de: {
     // ---- Name a Star at a new rank (5.0.5, the Palm) ----
     'You may name a star for use in future games:': 'Sie dürfen einen Stern für spätere Spiele benennen:',
     // ---- iOS and Android: their own lines (the touch) ----
+    // (the first messages' hints, Help Messages 1-3: rules-ios welcomeIOS)
+    'Tap here to make this message go away. Tap on the End Turn button to complete the turn.': 'Tippen Sie hier, damit diese Meldung verschwindet. Tippen Sie auf „Zug Ende“, um den Zug abzuschließen.',
+    'Fleets appear as dots next to your planets. To move a fleet, select a star. Drag the ship to send it to another star.': 'Flotten erscheinen als Punkte neben Ihren Planeten. Um eine Flotte zu bewegen, wählen Sie einen Stern. Ziehen Sie das Schiff zu einem anderen Stern, um es dorthin zu schicken.',
+    'Play with the spending bars. Conquer the galaxy. Gain ranks to brag to your friends. Enjoy.': 'Spielen Sie mit den Ausgabebalken. Erobern Sie die Galaxis. Steigen Sie im Rang auf, um vor Ihren Freunden anzugeben. Viel Spaß.',
     'Congratulations! You may name a star for use in future games:': 'Glückwunsch! Sie dürfen einen Stern für spätere Spiele benennen:',
     'Sorry, but that fleet doesn\'t have enough fuel to reach the selected destination. You can tell this because of the red fleet line.': 'Diese Flotte hat nicht genug Treibstoff, um das gewünschte Ziel zu erreichen. Das kann man an der roten Flottenlinie erkennen.',
     'Touch and drag a fleet back to its current star to cancel a fleet\'s movement.': 'Ziehen Sie eine Flotte zu ihrem Stern zurück, um ihren Flug abzubrechen.',

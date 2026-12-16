@@ -106,8 +106,16 @@ const evacuateToggle = {
 // numbers (0x10003cb08), count the 42 "Help Messages"
 // (en.lproj/objectdictionary.plist); report 500 reads line n − 1
 // (0x10008e508), so lines 4-42 are drawn: these 39. Lines 1-3 (the old
-// welcome lines, rewritten for touch) are never sent (below). 5.0.5 does the
+// welcome lines, rewritten for touch) are the first messages (welcomeIOS). 5.0.5 does the
 // same with its own 43 (js/rules-original.js hintTexts).
+function welcomeIOS(G) {
+  const credit = [['Spaceward Ho! by Peter Commons.', { icon: 'm9031' }], ['Artwork by Howard Vives and Bob Van de walle.', { icon: 'm9032' }]];
+  if (G.opts.hints === false) return credit;
+  const hint = (t) => [t, { icon: 'm9049' }];
+  return [hint('Tap here to make this message go away. Tap on the End Turn button to complete the turn.'), ...credit,
+    hint('Fleets appear as dots next to your planets. To move a fleet, select a star. Drag the ship to send it to another star.'),
+    hint('Play with the spending bars. Conquer the galaxy. Gain ranks to brag to your friends. Enjoy.')];
+}
 const HINTS = [
   'Ships with higher Speed Tech shoot first.',
   'Dots by your planet mean you have ships orbiting around it. Fleets are on the right; satellites are on the left.',
@@ -421,15 +429,23 @@ const rs = Object.assign(base, {
   // sets +0xa8, takes them at once (sound 5000); the X closes. Delivered as
   // 5.0.5's. Android 1.2.8 the same
   giveWindow: { style: 'ios', title: 'Give Money/Metal', recipient: 'Recipient: ', money: 'Money:', metal: 'Metal:', cancel: 'Cancel', ok: 'OK', okPic: 'button-check', cancelPic: 'button-x', remember: 'giveTo' },
-  // CONFIRMED (the calls of the report routine, 0x10003b028 and 0x10003af9c:
-  // the battles 0x100021108, the turn 0x10002dca8, exploring 0x10003405c and
-  // the new colony 0x100034238; no pointer to either is stored anywhere): no
-  // first messages. No call passes the credits (1000-1002), and report 500
-  // (a hint) is sent only by the turn, from line 4. The welcome screen and
-  // the help page take their place.
-  welcome: [],
+  // CONFIRMED (the galaxy's creation 0x10002a38c, its decompile's lines
+  // 1266-1285; corrected 16 Dec 2026 from Jake's iPhone shot
+  // IMG_0007, which has them): each player's first reports are written into
+  // the record directly (+0x15e the count, +0x160 the records, 0x30 each), not
+  // by the report routine, which is why a search of its calls had found none
+  // (the remake had no first messages until then). With the New Game record's
+  // +0x41 (-[NewGameScene startGame:]: the Hints preference, prefs +0x213,
+  // default on) or the demo (game +0x70, never here) set: hint 1 (report 500
+  // with 1), the credit (1000; the demo's 1001), the artwork (1002), hints 2
+  // and 3; with Hints off, the credit and the artwork. The pictures are
+  // 5.0.5's (report_icon-49, -31, -32, as the shot has them); a report has
+  // no sound of its own here. Android 1.2.8 the same (its 0x2bac58, game +0x60).
+  welcome: welcomeIOS,
   // the hints (above): one a turn, drawn by the interface's numbers
   hintTexts: HINTS,
+  // a hint is report 500 whenever it is sent, so it has the first messages' picture (report_icon-49, IMG_0007); the remake had the envelope until 16 Dec 2026
+  hintIcon: 'm9049',
   // CONFIRMED (-[RankLevelDialogLayer initDialog] 0x1000b8b78, doClose:
   // 0x1000b90ec): at a new rank (or later, above) "Congratulations!" and "You
   // may name a star for use in future games: " (Misc Strings 73, 74), with the

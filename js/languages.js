@@ -649,6 +649,8 @@ function iosLang(lang, rs) {
   });
   // the alerts the rules send as messages (engine.js surrender, Alert Strings 2)
   en('Alert Strings').forEach((t, i) => reports.push([t, tr('Alert Strings')[i]]));
+  // the first messages' hints, Help Messages 1-3 (rules-ios welcomeIOS: the galaxy's creation writes them as report 500 with 1-3)
+  for (let i = 0; i < 3; i++) reports.push([en('Help Messages')[i], tr('Help Messages')[i]]);
   // the Evacuate questions (rules-ios evacuateToggle: sprintf Templates 18, 36)
   for (const i of EVACUATE_SPRINTF) reports.push([en('sprintf Templates')[i], tr('sprintf Templates')[i]]);
   // the words filled in: tech names (the patch's "™" too), the classes, "one",
@@ -1819,7 +1821,7 @@ if (R301) {
 // remake's German
 function linesIOS(rs) {
   const A = L('en', 'Alert Strings').filter((t, i) => SHOWN_ALERTS.includes(i));
-  return () => [].concat(L('en', 'Report Window Templates'), A, [L('en', 'Misc Strings')[123]], rs.hintTexts || [], RADICAL505,
+  return () => [].concat(L('en', 'Report Window Templates'), A, [L('en', 'Misc Strings')[123]], rs.hintTexts || [], typeof rs.welcome === 'function' ? welcomeLines(rs) : [], RADICAL505,
     ['Do you really want to evacuate %s?', 'Do you really want to evacuate %s? It\'s a profitable colony!', 'Abandon Ship? Abandon Ship! All hands abandon ship! Women and children first!',
       'Year %d. Nothing much happened.', 'Congratulations! You may name a star for use in future games:'], hoedownLines(rs));
 }

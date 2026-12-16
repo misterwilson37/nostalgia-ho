@@ -3335,4 +3335,6 @@ Object.defineProperties(E.RULESETS.original, Object.fromEntries(Object.entries({
 // give their own.
 Object.defineProperty(E.RULESETS.original, 'hintTexts', { enumerable: false, configurable: true,
   get: () => (DATA.hints || []).slice(3, 43) });
+// report 500's picture, 9049 (FUN_1009d670, as for the first messages' hints: welcome505); the remake had the envelope (9024) until 16 Dec 2026. Not enumerable, as hintTexts.
+Object.defineProperty(E.RULESETS.original, 'hintIcon', { enumerable: false, configurable: true, value: 'm9049' });
 })(this);

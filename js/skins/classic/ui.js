@@ -2963,7 +2963,7 @@ function addTurnNotes(p) {
   const ownHints = HO.rules(G).hintTexts;
   // one a 10-year step (report 500, sent on every step of the turn: 20, 30 or 50 years a turn give 2, 3 or 5)
   const steps = HO.feature(G, 'yearsPerTurn') ? Math.max(1, Math.round((G.opts.yearsPerTurn || 10) / 10)) : 1;
-  if (Prefs.hints && ownHints && ownHints.length) for (let i = 0; i < steps; i++) p.inbox.push({ text: ownHints[Math.floor(Math.random() * ownHints.length)], icon: 'm9024', quiet: true, hint: true });
+  if (Prefs.hints && ownHints && ownHints.length) for (let i = 0; i < steps; i++) p.inbox.push({ text: ownHints[Math.floor(Math.random() * ownHints.length)], icon: HO.rules(G).hintIcon || 'm9024', quiet: true, hint: true }); // (rs.hintIcon: report 500's own picture where it was read)
   else if (Prefs.hints && HO.rules(G).hints !== false && G.turn % 7 === 3 && (HO.DATA.hints || []).length) { const h = HO.DATA.hints; p.inbox.push({ text: h[G.turn % Math.min(h.length, 40)], icon: 'm9024', quiet: true }); }
   if (!p.inbox.length) p.inbox.push({ text: `Year ${G.year}. Nothing much happened.`, icon: 'm9024', quiet: true });
 }

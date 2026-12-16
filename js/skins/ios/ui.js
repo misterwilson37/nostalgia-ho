@@ -279,7 +279,11 @@ function screenSize() {
   // (the Android skin, on a touch screen, asks the app's own question instead: js/skins/android/ui.js HODEVICE)
   const dev = window.HODEVICE ? window.HODEVICE() : null;
   const pad = dev ? dev.pad : Math.min(vw, vh) >= 600, portrait = vh > vw * 1.1;
-  const u0 = dev && dev.pad ? dev.u0 : pad ? Math.max(0.6, Math.min(vh / 768, vw / 800)) : portrait ? vw / 360 : Math.min(vh / 320, vw / 480);
+  // (an iPhone lays itself out on its screen in points, and a phone's CSS pixel is a point: Jake's iPhone shots, 1334 x 750 at 2x, are 667 x 375
+  // points with the buttons 43 points across. So a landscape phone window is the screen in points, one point a CSS pixel, as every iPhone was;
+  // only a window smaller than the first iPhone's 480 x 320 is scaled down to it. It was min(vh / 320, vw / 480), which drew an iPhone 6's
+  // screen 1.17 x the app's: checked 16 Dec 2026)
+  const u0 = dev && dev.pad ? dev.u0 : pad ? Math.max(0.6, Math.min(vh / 768, vw / 800)) : portrait ? vw / 360 : Math.min(1, vh / 320, vw / 480);
   // The interface size (modern conveniences, remake option): the app lays its windows out in proportion to the screen in points (the sidebar 0.3 of its width, a row 0.08 of that, a dialog 0.8), so a bigger
   // window only made the whole interface bigger. The size is a true zoom: the layout keeps the screen in points the window makes at 100% (winW, winH: so every point size, and the shares of the screen, are
   // what they are at 100%) and the point itself is F of its size (u = u0 x F, --pt), so everything drawn in points (the pictures, the borders, the buttons, the type, the dialogs) is F of what it was together; the map keeps the window.
@@ -292,7 +296,12 @@ function screenSize() {
   const W = Math.max(220, Math.ceil(Math.fround(winW * (pad ? 0.3 : 0.45)))), row = Math.ceil(Math.fround(W * 0.08));
   Object.assign(SCREEN, { pad, u, u0, winW, winH, W, row, font: Math.floor(Math.fround(row * 0.7)), labelW: Math.ceil(Math.fround(W * 0.45)), gap: pad ? 8 : 4 });
   const de = document.documentElement, st = de.style;
-  st.setProperty('--kb', String(dev && dev.pad ? dev.kb : 1)); // (the Android app's kButtonsScale: js/skins/android/ui.js)
+  // the HUD strip's top: -[MainGameScene init] puts PlanetInfoLayer's top (anchor (0.5, 1)) 3 points down, and -[PlanetInfoLayer updateData] 0x1000b2df4 has CCNode's alignChildrenHorizontallyWithPadding:
+  // 0x10001717c make the layer as high as its tallest visible child (the HUD sprites are hidden then: a label, the slider at 19 x 0.8 being lower) before it draws the sprites from the layer's
+  // bottom, hudHeight (font + 4) high; so the strip's top is 3 + the label's height - hudHeight. The label's height is Arial's ascent and descent (2288/2048 em) rounded up: 19 for the
+  // iPhone's 17, which puts the frame 1 point down as Jake's IMG_0010 and 0013 have it (16 Dec 2026; the remake had it at 3).
+  st.setProperty('--hudtop', String(3 + Math.ceil(SCREEN.font * 2288 / 2048) - (SCREEN.font + 4)));
+  st.setProperty('--kb', String(dev && dev.pad ? dev.kb : 1)); st.setProperty('--dpx', (1 / (window.devicePixelRatio || 1)) + 'px'); // (a device pixel: GL line widths are in pixels) // (the Android app's kButtonsScale: js/skins/android/ui.js)
   st.setProperty('--u', u + 'px'); st.setProperty('--zf', String(F)); /* (--zf: the Interface size in effect, for what CSS draws in pixels rather than points) */ st.setProperty('--ww', String(winW)); st.setProperty('--wh', String(winH)); st.setProperty('--W', W); st.setProperty('--row', row);
   st.setProperty('--fs', String(SCREEN.font)); st.setProperty('--more', pad ? '24' : '18'); st.setProperty('--mfs', String(Math.floor(Math.fround(row * 3 / 6)) - 1)); st.setProperty('--labw', String(SCREEN.labelW)); { const g = barGeom(); st.setProperty('--bo', String(g.barOffset)); st.setProperty('--bw', String(g.mw)); } st.setProperty('--gap', String(SCREEN.gap));
   de.classList.toggle('ios-pad', pad); de.classList.toggle('ios-phone', !pad);
@@ -1966,7 +1975,7 @@ function newGameIOS(f) {
 function openRadicalIOS() {
   const a = A(), G = a.G, RH = HO.rules(G).radicalHand; if (!RH) return false;
   const cards = RH.cards(G, a.me()).slice(0, 4), pad = SCREEN.pad;
-  let sel = 4; const items = [];
+  let sel = cards.length; const items = []; // (the cancel item, picked at first: the fifth when the hand holds four)
   const L = appDialog({ message: miscS(107), label: miscS(107), cross: false,
     ok: () => { if (sel < cards.length) { RH.discard(G, a.me(), cards[sel].id); a.save(); } },
     build(dlg, cw, ch, gd) {
@@ -2817,17 +2826,19 @@ function sceneBase(root, p3, slide) {
   return { gd, a80, W, H, s, m, stripW, hoName };
 }
 // the picture at its own size in points (a sprite file is drawn at its size)
-function picPt(name, cls) { const im = pic(name, cls), f = () => { im.style.width = bpt(im.naturalWidth); im.style.height = bpt(im.naturalHeight); }; if (im.complete && im.naturalWidth) f(); else im.addEventListener('load', f); return im; }
+function picPt(name, cls, k = 1) { const im = pic(name, cls), f = () => { im.style.width = bpt(im.naturalWidth * k); im.style.height = bpt(im.naturalHeight * k); }; if (im.complete && im.naturalWidth) f(); else im.addEventListener('load', f); return im; }
 const rulesNow = () => { let r = null; try { r = localStorage.getItem('ho5.rules'); } catch (e) {} return r && HO.RULESETS[r] ? r : (HO.defaultRules ? HO.defaultRules() : HO.newestRules()); };
 // BaseHoScene's other parts (addTitleAndFadedBox 0x100007238, updateScore 0x100007b3c, facebook 0x100007e54, twitter 0x100007eec), every scene that has the strip:
 // bottom of the area left of the strip, centred on it ((W - strip) / 2), a80 up: the buttons button_leaderboards and button_achievements (scale a68 = 1, a80 apart; pressed: the same picture at 0x7d7d7d), over them (2 a80 above) the rank node
 // (hidden until the player has master points: Rank: %s and Master Points: %u, templates 24 and 25, Arial a38, 16 on an iPad, centred, a80 between), and top right of that area ((W - strip) - a80, H - a80, anchor (1, 1)) the
 // facebook and twitter buttons (a80 apart, the highlighted picture when pressed): Facebook opens fb://profile/550108308395194 if the device can, else http://facebook.com/AritonGames; Twitter http://twitter.com/aritongames.
+// The pictures are the bundle's -hd files (twitter-hd 108 px, button-leaderboards-hd 88 px): drawn at half their pixels in points, as a Retina device draws them (content scale 2) and as an iPad
+// draws the plain ones (54 and 44 px; there are no -ipad files); Jake's IMG_0002 has Twitter's circle about 44 points across (its 54 has a margin) and the Game Center buttons 44 (until 16 Dec 2026 drawn at full pixels).
 // The buttons call showLeaderboard and showAchievements of Game Center; a browser cannot sign in to it, so they open the remake's own lists, kept in the browser (and the points are the browser's). The Android build has no Game Center (its screens have no buttons or rank).
 function sceneChrome(root, B) {
   const { a80, W, stripW } = B, pad = SCREEN.pad, rid = rulesNow(), RS = HO.RULESETS[rid] || {}, gcOn = !!((RS.screens || {}).gameCenterButtons && RS.gameCenter && RS.gameCenter.leaderboards.length);
   const press = (b, hl) => { b.addEventListener('pointerdown', () => b.classList.add('dn')); for (const ev of ['pointerup', 'pointerleave', 'pointercancel']) b.addEventListener(ev, () => b.classList.remove('dn')); return b; };
-  const btn = (n, label0, fn, hl) => { const label = window.HOUI ? HOUI.tr(label0) : label0, b = UIEl('button', 'ios-cc' + (hl ? ' hl' : ''), { type: 'button', 'aria-label': label, title: label }, picPt(n)); if (hl) b.append(picPt(hl)); b.addEventListener('click', (e) => { e.stopPropagation(); fn(); }); return press(b); };
+  const btn = (n, label0, fn, hl) => { const label = window.HOUI ? HOUI.tr(label0) : label0, b = UIEl('button', 'ios-cc' + (hl ? ' hl' : ''), { type: 'button', 'aria-label': label, title: label }, picPt(n, null, 0.5)); if (hl) b.append(picPt(hl, null, 0.5)); b.addEventListener('click', (e) => { e.stopPropagation(); fn(); }); return press(b); };
   const gc = (word) => () => { const t = [...document.querySelectorAll('#titlescreen .tscreen')].find(x => x.textContent === word); if (t) t.click(); };
   if (gcOn) {
     const col = UIEl('div', 'ios-ccl'); col.style.cssText = `position:absolute;left:${bpt((W - stripW) / 2)};bottom:${bpt(a80)};transform:translateX(-50%);display:flex;flex-direction:column-reverse;align-items:center;gap:${bpt(2 * a80)}`;
@@ -2872,12 +2883,17 @@ function buildWelcome(ts) {
   const wslide = slideBack; slideBack = false;
   // The scene is built at the app's own window size (an iPad's 1024 x 768 or an iPhone's 568 x 320 points: the device the window would be) and shown FRAMED on the title page, scaled to fit,
   // beside the remake's credits and options; a game starting hides the title and the game's screen takes the whole window. The frame is the remake's (the app has none).
-  const dw = SCREEN.pad ? 1024 : 568, dh = SCREEN.pad ? 768 : 320, keep = [SCREEN.winW, SCREEN.winH];
+  // On a phone held sideways (the iPhone layout, landscape, too narrow for the credits beside it) the window is the device: the scene is built at its size and fills it, unframed, as the app's
+  // does (Jake's iPhone shot IMG_0002, 667 x 375 points, 16 Dec 2026); the remake's options are below it, a scroll away.
+  const full = !SCREEN.pad && window.innerWidth > window.innerHeight && window.innerWidth < 900;
+  const dw = full ? window.innerWidth : SCREEN.pad ? 1024 : 568, dh = full ? window.innerHeight : SCREEN.pad ? 768 : 320, keep = [SCREEN.winW, SCREEN.winH];
   SCREEN.winW = dw; SCREEN.winH = dh;
-  try { return buildWelcomeIn(ts, root, wslide, dw, dh); } finally { SCREEN.winW = keep[0]; SCREEN.winH = keep[1]; }
+  try { return buildWelcomeIn(ts, root, wslide, dw, dh, full); } finally { SCREEN.winW = keep[0]; SCREEN.winH = keep[1]; }
 }
-function buildWelcomeIn(ts, root, wslide, dw, dh) {
-  const B = sceneBase(root, 200, wslide ? 'l' : null), { gd, a80, W, H, s, stripW } = B, fsz = SCREEN.pad ? 19 : 14;
+function buildWelcomeIn(ts, root, wslide, dw, dh, full) {
+  // the items' font: -[WelcomeScene init] sets StarMenuItem's size to DAT_1001489e0 before making them, 24 on every device (+[GraphicDefines setup] sets it on neither; StarMenuItem's
+  // default, setDefaultFontAndSize, is a20: 19, 14 on an iPhone, which the remake had here until 16 Dec 2026). Jake's IMG_0002: "New Game" 56 points wide, 24's sum gives 54.
+  const B = sceneBase(root, 200, wslide ? 'l' : null), { gd, a80, W, H, s, stripW } = B, fsz = 24;
   root.style.cssText = `--pt:1px;position:absolute;left:0;top:0;width:${dw}px;height:${dh}px;transform-origin:0 0`;
   const guy = pic('hoguy_0', 'ios-wguy'); guy.style.cssText = 'position:absolute;pointer-events:none';
   const csf = (window.devicePixelRatio || 1) > 1 ? 2 : 1, gk = 2 * s * csf, setGuy = () => { guy.style.width = bpt(guy.naturalWidth / 2 * gk); guy.style.height = bpt(guy.naturalHeight / 2 * gk); };
@@ -2895,10 +2911,11 @@ function buildWelcomeIn(ts, root, wslide, dw, dh) {
   const ver = /android/.test(rulesNow()) ? '1.2.8 (811597)' : '1.2.9 (811605)', vl = UIEl('div', 'ios-wver'); vl.textContent = ver; /* FUN_10008efb4 (WelcomeScene init's caller): "%@ (%@)"; "Spaceward Ho: Version %@ (%@)" is the e-mail's (WelcomeScene email, SavedGameScene emailGame). Jake's shot 002: "1.2.9 (811605)" */
   vl.style.cssText = `font-size:${bpt(gd.a38)};color:#fff;white-space:nowrap`; root.append(put(vl, W - 3 * a80, 3 * a80, 1, 0));
   sceneChrome(root, B);
-  const inner = UIEl('div', 'ios-fscr', null, root), fr = UIEl('div', 'ios-frame' + (SCREEN.pad ? ' pad' : ' phone'), null, inner);
+  const inner = UIEl('div', 'ios-fscr', null, root), fr = UIEl('div', 'ios-frame' + (full ? ' full' : SCREEN.pad ? ' pad' : ' phone'), null, inner);
+  ts.classList.toggle('ios-wfull', !!full);
   const fit = () => {
-    const vw = window.innerWidth, vh = window.innerHeight, wide = vw >= 900 && vw > vh * 1.05, bz = SCREEN.pad ? 22 : 16;
-    const k0 = wide ? Math.min((vw - 96 - 380 - 2 * bz) / dw, (vh - 48 - 2 * bz) / dh) : (vw - 24 - 2 * bz) / dw, kk = Math.max(0.2, Math.min(k0, wide ? 2 : 1.6));
+    const vw = window.innerWidth, vh = window.innerHeight, wide = vw >= 900 && vw > vh * 1.05, bz = full ? 0 : SCREEN.pad ? 22 : 16;
+    const k0 = full ? Math.min(vw / dw, vh / dh) : wide ? Math.min((vw - 96 - 380 - 2 * bz) / dw, (vh - 48 - 2 * bz) / dh) : (vw - 24 - 2 * bz) / dw, kk = Math.max(0.2, Math.min(k0, wide ? 2 : 1.6));
     ts.classList.toggle('ios-wide', wide);
     fr.style.setProperty('--bz', bz + 'px'); fr.style.setProperty('--fk', String(kk));
     inner.style.width = dw * kk + 'px'; inner.style.height = dh * kk + 'px'; root.style.transform = `scale(${kk})`;
@@ -4001,7 +4018,7 @@ window.HOTHEME = {
   // the classic page's planets' scale (planetTarget, -[MapLayer setScale:] 0x10000e590) on the app's own scales: a map point is 80 x the scale of the page's galaxy unit (as above), the smallest scale is
   // minScale (the galaxy covering the pan rectangle), and the result is in pixels to a planet point (u0 of them to a point at 100%: the map keeps the window at every Interface size)
   // the map is black: -[MapLayer init] 0x10000d50c and -[MainGameScene init] add no picture behind the stars (Jake's iOS and Android shots); the page's own star field is off
-  bgStars: false,
+  bgStars: false, mapBg: '#000', // (black, not the page's #04030c, which the canvas still painted: Jake's iPhone shots are 0, 0, 0; 16 Dec 2026)
   mapUnit: 80, pointPx: () => SCREEN.u0, minViewScale: (G, mapW, mapH) => panMinScale(G, mapW, mapH),
   // -[MapLayer onEnter] 0x10000ff44: the layer's scale is set to 0.5 (0.7 on an iPad: 0x1000cef8c) and zoomTo: follows, in 0.2 s (0x1000cef84), putting the star in the middle: myPlayerState's star, or
   // when none is selected (0xffff) the first entry of the player's colony list (player +0x1140, records of 0x1c at +0x1150, the star at +0x18) whose star is below 0xfffe (Savings and

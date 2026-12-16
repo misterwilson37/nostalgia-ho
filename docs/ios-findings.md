@@ -110,7 +110,7 @@ alliance, luck and nova rules. What iOS changes is the interface and what comes 
 | Leaderboards, achievements | | leaderboards "master_points", "games_won" (+1 a win); achievements "win_first_game", "win_10", "win_100", "win_500", "win_1000" (counted), "lost_a_game", "played_10000" (+1 a game ended, of 10,000) | CONFIRMED | 0x10009ce54, 0x10009d2cc, `DDGameKitHelper`, `GameCenterUtils` |
 | Hints | STR# 6021, 52 lines | "Help Messages", 42: lines 1-3 rewritten for touch ("Tap here to make this message go away. Tap on the End Turn button ..."), the option-key, contextual-menu and demo lines gone, "Touch outside of a dialog ..." and "Technology bars can be adjusted with a touch of your finger." new | CONFIRMED | `en.lproj/objectdictionary.plist`; the turn `0x10002dca8` @0x10002df1c |
 | A hint a turn | (see "Found for 5.0.5") | hint 500 every 10-year step while the preference is on (player +0x1119), rand(4, count) by the interface's numbers (`0x10003cb08`), and report 500 reads line n − 1 (`0x10008e508`): lines 4-42 of the 42 | CONFIRMED | `0x10002dca8` (5.0.5 `FUN_10072a10`: rand(4, 43), the demo rand(4, 52)) |
-| First messages | the credits and hints 1-3 (`FUN_1006f870`) | none: the report routines (`0x10003b028`, `0x10003af9c`) are called only from the battles, the turn, exploring (`0x10003405c`) and the new colony (`0x100034238`), never with 1000-1002, and report 500 only by the turn's hint; no pointer to either is stored. The welcome screen and the help page take their place | CONFIRMED (outside the encrypted page) | every call site of `0x10003b028` and `0x10003af9c` |
+| First messages | the credits and hints 1-3 (`FUN_1006f870`) | the same: the galaxy's creation (`0x10002a38c`, the decompile's lines 1266-1285) writes each player's first reports into the record directly (+0x15e the count, +0x160 the records, 0x30 each): with the New Game record's +0x41 (the Hints preference, prefs +0x213) or the demo (game +0x70), hint 1, 1000 (1001 in the demo), 1002, hints 2 and 3; else 1000 and 1002. Android 1.2.8 the same (`0x2bac58`). Jake's iPhone shot IMG_0007 has the five. (Corrected 16 Dec 2026: this row had said none, from the report routines' callers alone, which never write these.) | CONFIRMED | the decompile and IMG_0007 |
 | Star names | 255 | 257: "Hope" inserted after "Naboo" (index 191) and "SparksMcGee" last; "Seti Alpha" without 5.0.5's stray carriage return. Both new names are dealt like any other: the set-up draws each star's name over the whole list, rand(0, count − 1), again while an earlier star has it, then shuffles; the names kept at new ranks come first. A saved game's "Sparks McGee" is renamed "SparksMcGee" on loading | CONFIRMED | `0x10002a38c` @0x10002b9d8-0x10002bcac; `0x10003c2c8` |
 | Name a Star | (5.0.5: a field in the rank window) | at a new rank, `RankLevelDialogLayer` ("Congratulations!", "You may name a star for use in future games: ", Misc Strings 73-74): up to 11 letters, refused when already kept (Alert Strings 10), added to the preferences' list (+0x310); asked again after a win while you have named fewer stars than your rank, unless you once cancelled (+0x373). At New Game up to five kept names, in a row from rand(0, kept − 5), go into the galaxy | CONFIRMED | `-[RankLevelDialogLayer initDialog]` 0x1000b8b78, `doClose:` 0x1000b90ec, `-[EndGameLayer doUpdateMPs]` 0x10009ce54, `-[NewGameScene SetupExtraGameInfo:]` 0x1000162d8 |
 | Report wording | curly quotes; "$%s" | straight quotes; the "$" moved into the number formatter (reports 101, 103, 126, 148 lose it in the template); "™" decoded as "ª" ("PowerPCª", "#!$@*$&@¥ª!") | CONFIRMED | Report Window Templates, Speed Tech Strings |
@@ -729,8 +729,8 @@ Palm one is built on it but keeping 5.0.5's 220 stars and 16 slots, with:
   unprofitable colony, 18 for a profitable one; Kansas and Hope compared whole,
   ignoring case, one time in three);
 - `rs.hintTexts`: the 42 "Help Messages" (strings 4-41 drawn), one a turn;
-- the star names with "Hope" and "SparksMcGee" (and `welcome`: none, or the help's
-  opening words);
+- the star names with "Hope" and "SparksMcGee" (and `welcome`: hint 1, the credits,
+  hints 2 and 3, as 5.0.5's: settled 16 Dec 2026, the row above);
 - master points as 5.0.5's (the remake has no Game Center; achievements could be a
   local list: won 1/10/100/500/1,000, lost one, games played);
 - reports with iOS's wording (straight quotes) if wanted.
@@ -878,7 +878,8 @@ Checked against the code on 7 Dec 2026: the display audit is finished (`node too
 - Premultiplied alpha in the sheets: the PVR frames were taken as stored (straight
   alpha, which they look like); the CgBI PNGs were un-premultiplied.
 - Settled since (`docs/open-questions.md`, iOS): "Hope" and "SparksMcGee" are dealt like
-  any name; a new game posts no first messages; the hints are lines 4-42; the stars
+  any name; a new game posts 5.0.5's first messages (corrected 16 Dec 2026: the row
+  "First messages" above); the hints are lines 4-42; the stars
   named at a new rank go into later galaxies. The ruleset is `js/rules-ios.js`.
 
 - **Many Scouts or Tankers** (done, `rs.manyShips: { at: 10, how: 'warn' }`):
