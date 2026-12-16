@@ -67,8 +67,12 @@ html.m5win .m5inc .rt { right: calc(4 * var(--u)); font-weight: normal; }
 /* the bar controls */
 html.m5win .m5bars { position: relative; flex: none; }
 html.m5win .m5tech { height: calc(87 * var(--u)); background: url("../../../assets/skins/mac5/techbg.png") 0 0 / 100% 100%; image-rendering: pixelated; }
-html.m5win .m5budget { height: calc(85 * var(--u)); flex: 1 1 auto; min-height: calc(85 * var(--u)); overflow-y: auto; overflow-x: hidden; background: #fff; }
-html.m5win .m5binner { position: relative; }
+html.m5win .m5budget { height: calc(85 * var(--u)); flex: 1 1 auto; min-height: calc(85 * var(--u)); overflow: hidden; background: #fff; }
+html.m5win .m5binner { position: absolute; inset: 0; }
+/* the colonies' scrolling part, below the line, and its bar (screen.js budgetBars) */
+html.m5win .m5bscr { position: absolute; left: 0; right: calc(16 * var(--u)); bottom: 0; overflow-x: hidden; overflow-y: scroll; scrollbar-width: none; }
+html.m5win .m5bscr::-webkit-scrollbar { display: none; }
+html.m5win .m5bpad { position: absolute; left: 0; width: 1px; height: calc(4 * var(--u)); }
 html.m5win .m5row { position: absolute; left: 0; width: 100%; height: calc(7 * var(--u)); display: block; margin: 0; }
 html.m5win .m5row .blabel { position: absolute; right: calc((197 - 62) * var(--u)); top: calc(-2 * var(--u)); width: auto; max-width: none; color: #000;
   font: calc(9 * var(--u)) / calc(11 * var(--u)) "M5 Geneva 9", Geneva, "Lucida Grande", Verdana, sans-serif; white-space: nowrap; overflow: visible; text-align: right; }
@@ -100,7 +104,10 @@ html.m5win .m5tech .m5ticks { border-left-color: #000; }
 html.m5win .m5tech .m5ticks i { background: linear-gradient(#000 0 calc(3 * var(--u)), #bbffff calc(3 * var(--u))); }
 html.m5win .m5resz { flex: none; height: calc(3 * var(--u)); background: #000; border-top: var(--u) solid #d8d8d8; cursor: ns-resize; }
 /* LHoPlayerListView */
-html.m5win .m5players { flex: none; height: calc(131 * var(--u)); overflow-y: auto; overflow-x: hidden; background: #fff; border-bottom: var(--u) solid #000; }
+html.m5win .m5players { position: relative; flex: none; height: calc(131 * var(--u)); overflow: hidden; background: #fff; border-bottom: var(--u) solid #000; }
+html.m5win .m5plist { position: absolute; left: 0; top: 0; bottom: 0; right: calc(16 * var(--u)); overflow-x: hidden; overflow-y: scroll; scrollbar-width: none; }
+html.m5win .m5plist::-webkit-scrollbar { display: none; }
+html.m5win .m5sb.v.m5bsb { bottom: 0; }
 html.m5win .m5prow { position: relative; height: calc(24 * var(--u)); display: flex; align-items: center; font: calc(9 * var(--u)) / 1 "M5 Geneva 9", Geneva, "Lucida Grande", Verdana, sans-serif; }
 html.m5win .m5prow .ck { width: calc(9 * var(--u)); text-align: right; font-weight: bold; }
 html.m5win .m5prow .face { width: calc(22 * var(--u)); height: calc(22 * var(--u)); object-fit: contain; margin: 0 calc(3 * var(--u)) 0 calc(2 * var(--u)); }
@@ -125,9 +132,6 @@ html.m5win .m5ticks { z-index: 2; }
 html.m5win .m5row { z-index: 1; }
 html.m5win .m5row.evac { z-index: 3; }
 /* the lists' scroll bars, always there (PBAR's 'Bscr', the players' scrolling view): Platinum's grey track */
-html.m5win .m5budget, html.m5win .m5players { overflow-y: scroll; scrollbar-color: #bcbcbc #eeeeee; }
-html.m5win .m5budget::-webkit-scrollbar, html.m5win .m5players::-webkit-scrollbar { width: calc(16 * var(--u)); background: #eee; border-left: var(--u) solid #000; }
-html.m5win .m5budget::-webkit-scrollbar-thumb, html.m5win .m5players::-webkit-scrollbar-thumb { background: #bcbcbc; border: var(--u) solid #555; }
 /* the pop-up's double arrow at its right (shot 034, x3: a 23-pixel cell with ⇕) */
 html.m5win .m5pop { appearance: none; -webkit-appearance: none; padding-right: calc(24 * var(--u));
   background: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='23' height='16'><path d='M.5 0v16' stroke='%23777'/><path d='M8 6.5l3.5-4 3.5 4z M8 9.5l3.5 4 3.5-4z' fill='%23000'/></svg>") right center / calc(23 * var(--u)) calc(16 * var(--u)) no-repeat, linear-gradient(#f2f2f2, #d6d6d6); }
@@ -219,6 +223,14 @@ html.m5win .m5sb.off .th { display: none; }
 html.m5win .m5sb .th { position: absolute; display: block; box-sizing: border-box; border: var(--u) solid #2d2d39; background: linear-gradient(90deg, #acacdf 0 var(--u), #9999ff var(--u) calc(100% - 2 * var(--u)), #6060b9 calc(100% - 2 * var(--u))); }
 html.m5win .m5sb.v .th { left: 0; right: 0; height: calc(var(--z) * 100%); top: calc(var(--f) * (100% - var(--z) * 100%)); }
 html.m5win .m5sb.h .th { top: 0; bottom: 0; width: calc(var(--z) * 100%); left: calc(var(--f) * (100% - var(--z) * 100%)); background: linear-gradient(#acacdf 0 var(--u), #9999ff var(--u) calc(100% - 2 * var(--u)), #6060b9 calc(100% - 2 * var(--u))); }
+/* Platinum's grip (shots 008 and 143, the map's thumb too): four light lines (the top one lighter) at the thumb's 4, 6, 8, 10 over columns
+   4 to 10, and four dark ones a pixel down and right, centred on the thumb; the horizontal thumb's the same turned */
+html.m5win .m5sb .th { overflow: hidden; }
+html.m5win .m5sb .th::before, html.m5win .m5sb .th::after { content: ''; position: absolute; width: calc(7 * var(--u)); height: calc(7 * var(--u)); }
+html.m5win .m5sb.v .th::before { left: calc(3 * var(--u)); top: calc(50% - 4 * var(--u)); background: linear-gradient(#b2b2ed 0 var(--u), transparent var(--u) calc(2 * var(--u)), #a6a6e0 calc(2 * var(--u)) calc(3 * var(--u)), transparent calc(3 * var(--u)) calc(4 * var(--u)), #a6a6e0 calc(4 * var(--u)) calc(5 * var(--u)), transparent calc(5 * var(--u)) calc(6 * var(--u)), #a6a6e0 calc(6 * var(--u))); }
+html.m5win .m5sb.v .th::after { left: calc(4 * var(--u)); top: calc(50% - 3 * var(--u)); background: repeating-linear-gradient(#5959ac 0 var(--u), transparent var(--u) calc(2 * var(--u))); }
+html.m5win .m5sb.h .th::before { top: calc(3 * var(--u)); left: calc(50% - 4 * var(--u)); background: linear-gradient(90deg, #b2b2ed 0 var(--u), transparent var(--u) calc(2 * var(--u)), #a6a6e0 calc(2 * var(--u)) calc(3 * var(--u)), transparent calc(3 * var(--u)) calc(4 * var(--u)), #a6a6e0 calc(4 * var(--u)) calc(5 * var(--u)), transparent calc(5 * var(--u)) calc(6 * var(--u)), #a6a6e0 calc(6 * var(--u))); }
+html.m5win .m5sb.h .th::after { top: calc(4 * var(--u)); left: calc(50% - 3 * var(--u)); background: repeating-linear-gradient(90deg, #5959ac 0 var(--u), transparent var(--u) calc(2 * var(--u))); }
 html.m5win .m5sb .ar { flex: none; width: calc(15 * var(--u)); height: calc(15 * var(--u)); box-sizing: border-box; border-left: var(--u) solid #777; background: linear-gradient(135deg, #f8f8f8, #cfcfcf) center no-repeat; position: relative; }
 html.m5win .m5sb.v .ar { border-left: 0; border-top: var(--u) solid #777; }
 html.m5win .m5sb .ar:active { background: linear-gradient(135deg, #a8a8a8, #d8d8d8); }
@@ -249,9 +261,9 @@ html.m5win .m5t.dim { color: #8c8c8c; }
 html.m5win .m5blist { background: #eeeeee; border: var(--u) solid #2b2b37; box-shadow: 0 0 0 var(--u) #5959b2, 0 0 0 calc(2 * var(--u)) #7575ce; overflow-y: scroll; scrollbar-width: none; padding-right: calc(15 * var(--u)); }
 html.m5win .m5blist::-webkit-scrollbar { display: none; }
 html.m5win .m5lsb { z-index: 1; right: auto !important; bottom: auto !important; background: #eeeeee; border-left-color: #000; }
-html.m5win .m5lsb.off .tr { background: #eeeeee; box-shadow: none; }
-html.m5win .m5lsb.off .ar { background: #eeeeee; border-top-color: #000; }
-html.m5win .m5lsb.off .ar::after { opacity: .47; } /* (grey arrows while the list fits: the shots' 136 on 238) */
+html.m5win .m5lsb.off .tr, html.m5win .m5bsb.off .tr { background: #eeeeee; box-shadow: none; }
+html.m5win .m5lsb.off .ar, html.m5win .m5bsb.off .ar { background: #eeeeee; border-top-color: #000; }
+html.m5win .m5lsb.off .ar::after, html.m5win .m5bsb.off .ar::after { opacity: .47; } /* (grey arrows while the list fits: the shots' 136 on 238) */
 html.m5win .m5brow { display: flex; flex-direction: column; align-items: center; width: 100%; min-height: calc(42 * var(--u)); padding: calc(2 * var(--u)) 0; margin: 0; border: 0 !important; border-bottom: var(--u) solid #fff !important;
   border-radius: 0 !important; box-shadow: none !important; background: #eeeeee !important; font-weight: normal; font: calc(9 * var(--u)) / calc(11 * var(--u)) "M5 Geneva 9", Geneva, "Lucida Grande", Verdana, sans-serif; min-width: 0; }
 html.m5win .m5brow.on { background: #ccccff !important; }
@@ -666,6 +678,7 @@ html.m5win.os-macosx .m5sb.h .tr { background: linear-gradient(#d8d8d8, #f8f8f8 
 html.m5win.os-macosx .m5sb .th, html.m5win.os-macosx #m5hist .m5hsb .th { border: var(--u) solid #3f73c0; border-radius: calc(7 * var(--u)); background: var(--aqblueh); }
 html.m5win.os-macosx .m5sb.h .th { background: var(--aqblue); }
 html.m5win.os-macosx #m5hist .m5hsb .th::after { display: none; }
+html.m5win.os-macosx .m5sb .th::before, html.m5win.os-macosx .m5sb .th::after { display: none; }
 html.m5win.os-macosx .m5sb .ar, html.m5win.os-macosx #m5hist .m5hsb .ar { border-color: #a0a0a0; background-color: transparent; background-image: var(--aqgel); }
 html.m5win.os-macosx #m5hist .m5hsb .a0 { background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='9' height='9'%3E%3Cpath d='M4.5 2L7 6H2z' fill='%23333'/%3E%3C/svg%3E"), var(--aqgel); }
 html.m5win.os-macosx #m5hist .m5hsb .a1 { background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='9' height='9'%3E%3Cpath d='M2 3h5L4.5 7z' fill='%23333'/%3E%3C/svg%3E"), var(--aqgel); }

@@ -322,7 +322,7 @@ function techBars(B) {
 // 2026): budget 33, 52, 66 ... 115 from the left, technology 38, 61, 77 ... 133. (They had been read from the classic panel's grid,
 // which the budget box no longer found once its rows had moved, so its lines were evenly spaced.)
 function ticks(width, left, bottom, kind) {
-  const tk = document.createElement('div'); tk.className = 'm5ticks'; tk.setAttribute('aria-hidden', 'true'); tk.style.left = U(left); tk.style.width = U(width); tk.style.height = U(bottom);
+  const tk = document.createElement('div'); tk.className = 'm5ticks'; tk.setAttribute('aria-hidden', 'true'); tk.style.left = U(left); tk.style.width = U(width); if (bottom) tk.style.height = U(bottom); else tk.style.bottom = '0';
   const g = A().G, sc = H().barScale(g, kind), gr = H().rules(g).barGrid, n = (gr && gr.n) || 10;
   const at = (i) => i >= width ? 1000 : sc.toValue(i / width);
   const pixel = (v) => { let i = 1; for (; i <= width; i++) if (v < at(i)) return i - 1; return width; };
@@ -365,13 +365,19 @@ function budgetBars(B) {
     else if (tf && mf) { r.classList.add('txt'); const tr = r.querySelector('.track'); if (tr) tr.dataset.evac = A().money(inc); }
     cols.push(r);
   });
+  // Savings and Tech stay put above the line; the colonies scroll below it, with Platinum's bar at the right from 2 below the line to
+  // the foot (shot 143: the bar's black line at the column's 181, from the line + 2 down, both arrows at the foot, the thumb with its grip)
   const inner = document.createElement('div'); inner.className = 'm5binner';
+  inner.append(ticks(115, 63, 0, 'budget'));
   top.forEach((r, i) => { r.style.top = U(5 + 14 * i); inner.append(r); });
   const line = document.createElement('i'); line.className = 'm5sep'; line.style.top = U(5 + 14 * 2); inner.append(line);
-  cols.forEach((r, i) => { r.style.top = U(5 + 14 * 2 + 7 + 14 * i); inner.append(r); });
-  const h = 5 + 14 * 2 + 7 + 14 * cols.length;
-  inner.style.height = U(Math.max(85, h));
-  inner.append(ticks(115, 63, h - 7, 'budget'));
+  const scr = document.createElement('div'); scr.className = 'm5bscr'; scr.style.top = U(5 + 14 * 2 + 1);
+  cols.forEach((r, i) => { r.style.top = U(6 + 14 * i); scr.append(r); });
+  const pad = document.createElement('i'); pad.className = 'm5bpad'; pad.style.top = U(6 + 14 * cols.length); scr.append(pad);
+  const bar = document.createElement('div'); bar.className = 'm5sb v m5bsb off'; bar.setAttribute('aria-hidden', 'true');
+  bar.innerHTML = '<i class="tr"><i class="th"></i></i><i class="ar a0"></i><i class="ar a1"></i>'; bar.style.top = U(5 + 14 * 2 + 1);
+  barFor(scr, bar, () => 14 * (M5.s || 1));
+  inner.append(scr, bar);
   box.append(inner);
   return box;
 }
@@ -427,7 +433,11 @@ function playersList() {
     row.append(ck, im, nm, pf, pop);
     list.append(row);
   }
-  box.append(list);
+  // its own Platinum bar at the right, the full height (shot 143: grey arrows and no thumb while the players fit)
+  const bar = document.createElement('div'); bar.className = 'm5sb v m5bsb off'; bar.setAttribute('aria-hidden', 'true');
+  bar.innerHTML = '<i class="tr"><i class="th"></i></i><i class="ar a0"></i><i class="ar a1"></i>';
+  barFor(list, bar);
+  box.append(list, bar);
   return box;
 }
 // LHoGraphView (FUN_100ba580): the column's ('grvw', 197 x 90 at the window's foot, ten bevel buttons 18 x 18 at (3 + 19 i, 70)) and the
@@ -1171,11 +1181,11 @@ function listFrame(list, x, y, w, h) {
   return list;
 }
 // (a scroll bar's working parts: the arrows step a row, the track a page, the thumb drags; 'off' while the list fits)
-function barFor(list, b) {
+function barFor(list, b, rowPx) {
   const tr = b.querySelector('.tr'), th = b.querySelector('.th');
   const upd = () => { const H0 = list.scrollHeight, V = list.clientHeight, max = H0 - V; b.classList.toggle('off', max <= 1);
     th.style.setProperty('--z', String(Math.max(0.06, Math.min(1, V / Math.max(1, H0))))); th.style.setProperty('--f', String(max > 0 ? list.scrollTop / max : 0)); };
-  const rowH = () => { const r = list.firstElementChild; return r ? r.getBoundingClientRect().height : 20; };
+  const rowH = () => { if (rowPx) return rowPx(); const r = list.firstElementChild; return r ? r.getBoundingClientRect().height : 20; };
   const step = (d, page) => { list.scrollTop += d * (page ? list.clientHeight : rowH()); upd(); };
   for (const [sel, d] of [['.a0', -1], ['.a1', 1]]) b.querySelector(sel).addEventListener('pointerdown', (e) => { e.preventDefault(); if (b.classList.contains('off')) return; step(d); const t = setInterval(() => step(d), 80); const up = () => { clearInterval(t); window.removeEventListener('pointerup', up); }; window.addEventListener('pointerup', up); });
   tr.addEventListener('pointerdown', (e) => { if (e.target !== tr || b.classList.contains('off')) return; e.preventDefault(); const r = th.getBoundingClientRect(); step(e.clientY < r.top ? -1 : 1, true); });
