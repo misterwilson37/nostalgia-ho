@@ -139,8 +139,12 @@ compared yet" below are the November starting point, kept as history), and Jake'
      the Build item above).
    - **Left (15 Dec 2026):** the battle summary (`v20dos-orig-battle-summary.png`: needs a battle set up as in the capture; not
      compared). New Game's file window, Open Game and the hot seat's passwords are kept differences (above). ~~Whether the screen should
-     scale in whole steps is Jake's choice~~ **Done 16 Dec 2026** (Jake: whole or half steps): `duStep` in `js/skins/dos/ui.js`, half steps from
-     1 up, and a window from 0.95 of the frame's size up drawn at 1 (its edges losing at most 2.5%); only a phone keeps a fraction.
+     scale in whole steps is Jake's choice~~ **Done 16 Dec 2026**, and the same day redone (Jake: "at whatever steps keep them sharp"): `duStep` in
+     `js/skins/dos/ui.js` scales in steps of one screen pixel, 1 / devicePixelRatio (whole steps on an ordinary screen, halves on
+     a Retina one, 0.8 on a 1.25 laptop), so every pixel of the original is a whole number of the screen's; a window up to 5%
+     short of a step takes it (the centred frame losing at most 2.5% at each edge). Tested at 640 x 476, 1000 x 750 and 1400 x 1000
+     at densities 1 and 2, 1280 x 800 at 1.25 and 390 x 844 at 3: each a whole number of device pixels to the original's pixel. A
+     phone of density 3 gets one device pixel each, a third: the frame 213 points wide on a 390-point screen.
 Not shown by choice: Revert To Saved (the remake saves as it goes); several humans joining with passwords (the remake's hot seat).
 
 **Progress (November 2026):** the overlay rows are re-checked with the corrected far calls (486 rows: 213 stay internal as they were, 253 internal with a new reason, 21 became notShown (4 real differences) and FUN_b000_562b was corrected to a real difference, see "Re-check" at the end). 54 of the 58 gap rows closed (27 internal, 10 matched, 10 fixed, 7 kept); round 2 then built the Startup window (FUN_b000_4130, cb68ca6), the System Menu (FUN_b000_ea30, 3306b05) and "Closing Game..." (FUN_a000_a3e4, 801513c; was kept), and the Windows chunk 1 built Game Info, the cost line, Player Entry and New Player Registration in the Windows look; 2 gaps left (`display-audit.js dos20 --gaps`; Player Entry and New Player Registration built in the DOS look 23 Nov from new captures): the report bubble's step (FUN_b000_78d9), the report sounds by kind (FUN_b000_80e1). Next: those, then Review Battle's animation as the original runs it; the rest of the table's overlay rows need the check below ("The 58 gap rows").

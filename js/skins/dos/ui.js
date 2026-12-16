@@ -1017,9 +1017,10 @@ function dMapFit(v, c) { if (!frameOn()) return; const st = c.G.stars[c.sel != n
 let U = 1;
 const winOn = () => document.documentElement.classList.contains('os-win31');
 const frameOn = () => document.documentElement.classList.contains('os-dos') || winOn();
-// (the frame's scale in half steps, so the bitmap faces stay sharp, Jake 16 Dec 2026: from 0.95 up to 1 it is 1, the centred frame losing
-// at most 2.5% at its edges; only a smaller screen, a phone's, keeps a fraction, as half a step would leave the game too small to read)
-const duStep = (k) => k >= 0.95 ? Math.max(1, Math.floor(k * 2) / 2) : Math.max(0.4, k);
+// (the frame's scale in the steps that keep the bitmap faces sharp, Jake 16 Dec 2026: every pixel of the original a whole number of the screen's own
+// pixels, so the steps are 1 / devicePixelRatio: whole steps on an ordinary screen, halves on a Retina one, thirds on a phone of density 3. A window
+// up to 5% short of a step takes it, the centred frame losing at most 2.5% at each edge; at least one screen pixel to the original's)
+const duStep = (k) => { const d = window.devicePixelRatio || 1; return Math.max(1, Math.floor(k * d / 0.95 + 1e-9)) / d; };
 function setUnit() {
   const de = document.documentElement, u0 = Math.min(window.innerWidth / 640, window.innerHeight / (winOn() ? 480 : 476));
   U = duStep(u0);
@@ -1469,9 +1470,9 @@ function dDialog(w, h, title, kids, label) {
   const win = a.modal('', d, { cls: 'dosw', label: label || title || 'Spaceward Ho!' });
   // --du is the DOS frame's scale (html.dosframe, js/skins/dos/style.css). Outside that frame (the Mac 3.0.1 skins use this window from their Ships menu)
   // nothing defines it, every size computed to 0 and the window was an invisible 0 x 0 box under a scrim that nothing could close: the window's own scale,
-  // in the frame's half steps, as large as the screen lets it be
+  // in the frame's steps, as large as the screen lets it be
   if (win && !document.documentElement.classList.contains('dosframe')) {
-    const k = Math.max(0.5, Math.min(2, (window.innerWidth - 16) / w, (window.innerHeight - 16) / h)); win.style.setProperty('--du', duStep(k) + 'px'); // (half steps, as the frame's own unit, setUnit: the bitmap faces stay sharp)
+    const k = Math.max(0.5, Math.min(2, (window.innerWidth - 16) / w, (window.innerHeight - 16) / h)); win.style.setProperty('--du', duStep(k) + 'px'); // (the frame's own steps, setUnit: the bitmap faces stay sharp)
   }
   placeDos(win, w, h);
   if (title) centreTitle(d.querySelector('.dd-title:not(.teal)'), w);
@@ -2047,7 +2048,7 @@ function startupDos() {
       if (!fr.isConnected) return;
       const vw = window.innerWidth, vh = window.innerHeight, wide = vw >= 640 && vw > vh * 1.05, bz = vw < 900 ? 8 : 14, side = vw < 900 ? 24 + 24 : 96, OW = 314, OH = 407;
       const k0 = wide ? Math.min((vw - side - 420 - 2 * bz) / OW, (vh - 32 - 2 * bz) / OH) : Math.min((vw - 24 - 2 * bz) / OW, (vh * 0.8 - 2 * bz) / OH);
-      const k = Math.max(0.4, Math.min(k0, 2)), kk = duStep(k); // (the frame's half steps, setUnit: the original drew this window on the same screen as the game)
+      const k = Math.max(0.4, Math.min(k0, 2)), kk = duStep(k); // (the frame's steps, setUnit: the original drew this window on the same screen as the game)
       ts.classList.toggle('dd-wide', wide); dlg.el.style.setProperty('--wu', kk + 'px'); fr.style.padding = bz + 'px';
     };
     ts.classList.add('dd-wel'); ts.prepend(fr); fit();
@@ -2088,7 +2089,7 @@ function startupDos() {
     if (!fr.isConnected) return;
     const vw = window.innerWidth, vh = window.innerHeight, wide = vw >= 640 && vw > vh * 1.05, bz = vw < 900 ? 8 : 14, side = vw < 900 ? 24 + 24 : 96;
     const k0 = wide ? Math.min((vw - side - 420 - 2 * bz) / 320, (vh - 32 - 2 * bz) / 406) : Math.min((vw - 24 - 2 * bz) / 320, (vh * 0.8 - 2 * bz) / 406);
-    const k = Math.max(0.4, Math.min(k0, 2)), kk = duStep(k); // (the frame's half steps, setUnit: the original drew this window on the same screen as the game)
+    const k = Math.max(0.4, Math.min(k0, 2)), kk = duStep(k); // (the frame's steps, setUnit: the original drew this window on the same screen as the game)
     ts.classList.toggle('dd-wide', wide); fr.style.setProperty('--du', kk + 'px'); fr.style.padding = bz + 'px';
     doNarrow(); if (document.fonts && document.fonts.ready) document.fonts.ready.then(doNarrow);
   };
