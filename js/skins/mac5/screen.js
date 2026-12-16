@@ -1630,6 +1630,52 @@ function dress(name) {
   w.classList.add('m5dlg', 'm5w-' + name);
   if (name === 'surrender' && !w.querySelector('.m5p4902')) { const f = w.querySelector('form'); if (f) f.prepend(elx('div', 'm5p4902')); }
   if (name === 'chat') { const b = w.querySelector('button[type=submit]'); if (b) b.textContent = TL('Send'); }
+  // Send Message (PPob 160, shot 027): in the window's 266 x 138, To Whom's pop-up button at (11, 9), Say What's at (10, 42), each 200 x 20
+  // with its title (Txtr 132) at its left; Cancel at (92, 95), Send at (178, 95)
+  // (a form laid out at its layout's places: the window's contents w x h, each part put at its pane; a standing Platinum slider with n ticks)
+  const lay = (f, cls, wd, ht) => { if (!f || f.classList.contains('m5lay')) return null; f.classList.add('m5lay', cls); f.style.width = U(wd); f.style.height = U(ht);
+    return (e, x, y, ew, eh) => { if (!e) return; at(e, x, y, ew, eh); e.classList.add('m5abs'); }; };
+  const stand = (pane, n) => { if (!pane) return; pane.classList.add('m5vsl'); const inp = pane.querySelector('input[type=range]'); if (inp) inp.classList.add('m5slid', 'pt');
+    const tk = elx('i', 'm5dtk'); tk.setAttribute('aria-hidden', 'true'); tk.style.setProperty('--n', String(n - 1)); pane.append(tk); };
+  if (name === 'chat') {
+    const f = w.querySelector('form'), put = lay(f, 'm5chat', 266, 138); if (!put) return;
+    const ls = [...f.querySelectorAll(':scope > label')]; put(ls[0], 11, 9, 200, 20); put(ls[1], 10, 42, 200, 20);
+    put(f.querySelector(':scope > .btns'), 92, 95, 155, 20);
+  }
+  // Dip Into Savings (PPob 157, shot 025): in the window's 306 x 181, the question (Txtr 128) at (20, 22, 179 x 70), the slider 'dsli'
+  // (222, 22, 20 x 100: 0 to 30, seven ticks), "30%" / "15%" / "0%" (Txtr 130) at (250, 28), (250, 65), (250, 103), "Once started, ..."
+  // (Txtr 132) at (20, 94, 182 x 27), Cancel at (129, 140), OK at (215, 140). No figure: the program shows none (the page's is hidden).
+  if (name === 'dip') {
+    const f = w.querySelector('form.dip505'), put = lay(f, 'm5dip', 306, 181); if (!put) return;
+    put(f.querySelector('.dipbox > p'), 20, 22, 179, 70);
+    const sl = f.querySelector('.dipslider'); put(sl, 222, 22, 20, 100); stand(sl, 7);
+    const mk = [...f.querySelectorAll('.dipmarks span')]; [28, 65, 103].forEach((y, i) => { if (mk[i]) { f.append(mk[i]); put(mk[i], 250, y, 40, 14); } });
+    put(f.querySelector(':scope > p.note'), 20, 94, 182, 27);
+    put(f.querySelector(':scope > .btns'), 129, 140, 155, 20);
+  }
+  // Give Money/Metal (PPob 154, shot 026): in the window's 318 x 226, Recipient's pop-up button (43, 7, 200 x 20; title Txtr 132); "Money:"
+  // (15, 46), "$" (61, 46) and the amount (71, 46); "Metal:" (171, 46) and its amount (219, 46) (Txtr 130); the sliders 'mons' and 'mets'
+  // (26, 67) and (182, 67), 20 x 100 with eleven ticks; each one's most (55, 69) and (210, 69), its "0" (55, 153) and (210, 153); Cancel at
+  // (146, 184), Give at (232, 184)
+  if (name === 'give') {
+    const f = w.querySelector('form.give505'), put = lay(f, 'm5give', 318, 226); if (!put) return;
+    put(f.querySelector('.giverow'), 43, 7, 200, 20);
+    const cols = [...f.querySelectorAll('.givecol')];
+    cols.forEach((c, i) => {
+      const am = [...c.querySelectorAll('.giveamt > *')], x0 = i ? 171 : 15;
+      am.forEach((e, k) => { f.append(e); if (k === 0) put(e, x0, 46, 40, 14); else if (am.length === 3 && k === 1) put(e, 61, 46, 8, 14); else put(e, i ? 219 : 71, 46, 70, 14); });
+      const sl = c.querySelector('.givesl'); put(sl, i ? 182 : 26, 67, 20, 100); stand(sl, 11);
+      const ends = [...c.querySelectorAll('.giveends > span')]; ends.forEach((e, k) => { f.append(e); put(e, i ? 210 : 55, k ? 153 : 69, 80, 14); });
+    });
+    put(f.querySelector(':scope > .btns'), 146, 184, 155, 20);
+  }
+  // Surrender (PPob 147, shot 028): in the window's 336 x 136, PICT 4902 at (16, 16), the question (Txtr 128) at (86, 16, 238 x 19), the
+  // pop-up button 'surr' (86, 47, 150 x 20, no title), Cancel at (160, 95), OK at (248, 95)
+  if (name === 'surrender') {
+    const f = w.querySelector('form'), put = lay(f, 'm5surr', 336, 136); if (!put) return;
+    put(f.querySelector('.m5p4902'), 16, 16, 64, 64); put(f.querySelector(':scope > p'), 86, 16, 238, 19); put(f.querySelector(':scope > select'), 86, 47, 150, 20);
+    put(f.querySelector(':scope > .btns'), 160, 95, 155, 20);
+  }
   // Auto Play (PPob 159, shot 029): the page's form at the layout's places, in the window's 452 x 365: the Auto Play check box group at
   // (46, 6), the two radio buttons, the two sliders side by side with their ends' words under them (no figures: the program shows none),
   // the line, the "Turn Off When Something Interesting Happens" group, the message speed slider with "Seconds", 0 and 10 under it.

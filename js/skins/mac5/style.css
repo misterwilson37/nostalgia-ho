@@ -371,6 +371,36 @@ html.m5win .win.m5dlg .btns button[type=submit] { box-shadow: 0 0 0 calc(2 * var
 html.m5win .win.m5w-chat form label > span { white-space: nowrap; flex: none; }
 html.m5win .win.m5w-chat form label > select { flex: 1; min-width: 0; }
 /* Preferences (PPob 139) */
+/* Send Message and Dip at their layouts' places (screen.js dress) */
+html.m5win .win.m5w-chat > .wbody, html.m5win .win.m5w-dip > .wbody, html.m5win .win.m5w-give > .wbody, html.m5win .win.m5w-surrender > .wbody { padding: 0 !important; }
+html.m5win form.m5lay { position: relative; margin: 0; padding: 0; display: block; }
+html.m5win form.m5lay .m5abs { position: absolute; margin: 0; box-sizing: border-box; }
+html.m5win form.m5lay > .btns.m5abs { display: flex; justify-content: space-between; padding: 0; }
+html.m5win form.m5lay > .btns.m5abs > button { width: calc(69 * var(--u)); height: calc(20 * var(--u)); margin: 0; }
+html.m5win form.m5chat label.m5abs { display: flex; align-items: center; gap: calc(4 * var(--u)); margin: 0; }
+html.m5win form.m5chat label.m5abs > span { color: #000; } /* (the page's New Game form greys its labels; shot 027's are black) */
+/* (shot 027: each pop-up 16 high, centred in its 20-high pane) */
+html.m5win form.m5chat label.m5abs > select { flex: 1; min-width: 0; height: calc(16 * var(--u)); }
+html.m5win form.m5dip .dipbox { display: contents; }
+html.m5win form.m5dip .dipbox > p { font: bold calc(12 * var(--u)) / calc(16 * var(--u)) Charcoal, "Charcoal Stand-in", Chicago, "Lucida Grande", Geneva, sans-serif; }
+html.m5win form.m5dip p.note { font: bold calc(9 * var(--u)) / calc(11 * var(--u)) "M5 Geneva 9", Geneva, "Lucida Grande", Verdana, sans-serif; color: #000; }
+html.m5win form.m5dip p.note b { display: none; }
+html.m5win form.m5dip .dipmarks { display: none; }
+html.m5win form.m5dip > span.m5abs { font: calc(9 * var(--u)) / calc(14 * var(--u)) "M5 Geneva 9", Geneva, "Lucida Grande", Verdana, sans-serif; white-space: nowrap; }
+/* the slider: Platinum's, standing (the horizontal one turned, its pointer to the right), 90 long from 4 down, the seven ticks at its right
+   (shot 025: the track at the pane's 3 to 8, the ticks at 16 to 18, one at each sixth of the thumb's travel, 73 here) */
+html.m5win form.m5lay .m5vsl.m5abs { display: block; height: calc(100 * var(--u)); }
+html.m5win form.m5lay .m5vsl input.m5slid { position: absolute; left: 0; top: calc(94 * var(--u)); width: calc(90 * var(--u)); height: calc(11 * var(--u)); writing-mode: horizontal-tb; direction: ltr; transform: rotate(-90deg); transform-origin: 0 0; }
+html.m5win form.m5lay .m5dtk { position: absolute; left: calc(16 * var(--u)); top: calc(11 * var(--u)); width: calc(3 * var(--u)); height: calc(75 * var(--u)); background: repeating-linear-gradient(#444 0 calc(2 * var(--u)), transparent calc(2 * var(--u)) calc(73 / var(--n) * var(--u))); pointer-events: none; }
+html.m5win form.m5lay .dipmarks, html.m5win form.m5lay .giveticks { display: none; }
+html.m5win form.m5give > div:not(.btns), html.m5win form.m5give .givecols, html.m5win form.m5give .givecol, html.m5win form.m5give .giveamt, html.m5win form.m5give .giveends { display: contents; }
+html.m5win form.m5give > .m5abs:not(label):not(.btns):not(.givesl), html.m5win form.m5give > output.m5abs { font: calc(9 * var(--u)) / calc(14 * var(--u)) "M5 Geneva 9", Geneva, "Lucida Grande", Verdana, sans-serif; color: #000; white-space: nowrap; }
+html.m5win form.m5give label.giverow.m5abs { display: flex; align-items: center; gap: calc(4 * var(--u)); margin: 0; }
+html.m5win form.m5give label.giverow.m5abs > span { color: #000; font: bold calc(9 * var(--u)) / 1 "M5 Geneva 9", Geneva, "Lucida Grande", Verdana, sans-serif; white-space: nowrap; }
+html.m5win form.m5give label.giverow.m5abs > select { flex: 1; min-width: 0; height: calc(16 * var(--u)); }
+html.m5win form.m5surr { display: block !important; }
+html.m5win form.m5surr > p.m5abs { font: bold calc(12 * var(--u)) / calc(18 * var(--u)) Charcoal, "Charcoal Stand-in", Chicago, "Lucida Grande", Geneva, sans-serif; color: #000; }
+html.m5win form.m5surr > select.m5abs { height: calc(20 * var(--u)); font: bold calc(12 * var(--u)) / 1 Charcoal, "Charcoal Stand-in", Chicago, "Lucida Grande", Geneva, sans-serif; } /* (no Txtr: the system font, and Appearance's pop-up the full 20 high, shot 028) */
 html.m5win .win.m5w-prefs { width: calc(429 * var(--u) + 32 * var(--u)) !important; }
 html.m5win .m5prefs { position: relative; margin-bottom: calc(10 * var(--u)); font: calc(9 * var(--u)) / 1.2 "M5 Geneva 9", Geneva, "Lucida Grande", Verdana, sans-serif; }
 html.m5win .m5prefs > .m5abs { position: absolute; margin: 0; box-sizing: border-box; }
