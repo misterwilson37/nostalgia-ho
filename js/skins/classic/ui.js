@@ -2857,6 +2857,7 @@ function openHall(kind, at, everyone) {
 function playAgain(o) {
   save();
   G = HO.newGame(Object.assign({ name: me().name, female: me().female, hints: !!Prefs.hints, keptShares: keptShares(G.rules) }, o));
+  newGameSort();
   G.joinPoints = profile().points; // (the master points one win may add are capped from these, as 5.0.5 notes them at the join: rs.addMasterPoints)
   closeModal(); hideTitle(); ME = 0;
   UI.sel = openingSel(); UI.selFleet = null; UI.fitted = false; fit();
@@ -4717,6 +4718,9 @@ const keptSort = (k, d) => { try { const v = JSON.parse(localStorage.getItem(k))
 const keepSort = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) { /* not kept */ } };
 let exploredSort = keptSort('ho5.exploredSort', null); // (the Sort By choice)
 let exploredSort505 = keptSort('ho5.exploredSort505', { col: 'quality', dir: -1 });
+// (Windows 4.0.5's new game sets the Sort By back to Quality, +0xc2 = 1 (the New Game set-up, FUN_00409170, read 16 Dec 2026); the Mac's
+// keeps it: rs.exploredList.sortReset)
+function newGameSort() { const L = HO.rules(G).exploredList; if (L && L.sortReset) { exploredSort = L.sortDefault; keepSort('ho5.exploredSort', exploredSort); } }
 // what the explored-stars windows show: the stars the player knows, the originals' order (without a Sort By menu: the unowned by quality, other players' by name
 // and then by quality, the player's own by name, each a swap sort), each star's climate and status, and (exploredText) a row as one line of fixed-pitch text
 function exploredData() {
@@ -7463,6 +7467,7 @@ function newGameDialog() {
     const { d, o } = options();
     if (o.keptShares === undefined) o.keptShares = keptShares(o.rules);
     G = HO.newGame(o);
+    newGameSort();
     G.joinPoints = profile().points; // (the master points one win may add are capped from these, as 5.0.5 notes them at the join: rs.addMasterPoints)
     // the names file: in 2000, after the computers are named, the humans' names join it
     if (HO.rules(G).namesFile) for (const p of HO.humans(G)) keepName(p.female ? 'women' : 'men', p.name);
