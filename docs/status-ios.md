@@ -22,8 +22,8 @@ capture beside it (a few pixels off is fine) and **Evidence** says where every p
   (`docs/android-findings.md`). To compare, emulate 962 x 553 CSS pixels at a pixel ratio of 1280 / 962, with touch. Android is the iOS program recompiled (Apportable); its panel lines drawn over windows are the port's
   bug (`docs/issues-505-android.md` A1), kept as released since 9 Dec 2026 (Jake), the patch's `windowsOnTop` without them.
 - **iPhone** (`audit/ios-1.2.9/captures-ios/`, uploaded 16 Dec 2026): 105 shots `IMG_0002`-`0119`, 1334 x 750 (an iPhone at 2x: 667 x 375
-  points; compare at a 667 x 375 viewport, pixel ratio 2, touch). Six are byte-for-byte copies (`IMG_009x 2`, `IMG_0115 (1)`); `IMG_0020`, `0023` and
-  `0034` are not the game. They cover the title (0002), the main screen and the HUD strip (0003, 0010, 0013), Fleets (0004-0006), the first
+  points; compare at a 667 x 375 viewport, pixel ratio 2, touch). Six are byte-for-byte copies (`IMG_009x 2`, `IMG_0115 (1)`); three that were not the game
+  (`IMG_0020`, `0023`, `0034`) were deleted 16 Dec 2026. They cover the title (0002), the main screen and the HUD strip (0003, 0010, 0013), Fleets (0004-0006), the first
   reports (0007), the stars and players lists (0008, 0009, 0014, 0015), Radical Research (0011), the report bar (0010, 0013), battles (0016 and
   on), Evacuate (0017), Organize (0084), You won / You lost (0089, 0114), Armageddon (0092 and on), New Game (0102) and Game Center's own screens
   (0116-0119, not the app's).
