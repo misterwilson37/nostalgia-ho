@@ -615,7 +615,8 @@ function bossKey() {
   }, true);
 }
 // A caption that is wider than its cell is drawn with the letters a pixel closer together (captured: a ship type named "wagon train 123" in the Ship Types list, whose words
-// ("wagon train 123 (6/6) Fighter") are squeezed into the cell; the Mac 1.2 program does the same at 120 pixels), and what still does not fit is cut at the cell. The Name
+// ("wagon train 123 (6/6) Fighter", 138 pixels) are squeezed into the 128-pixel cell, and Build's "Freedom (2/2) Colony Ship", 122 pixels in a 120-pixel cell, squeezed
+// to 97, the capture's own width: measured 16 Dec 2026; the Mac 1.2 program does the same at 120 pixels), and what still does not fit is cut at the cell. The Name
 // on the right is cut at its rectangle (captured: "wagon train" of "wagon train 123").
 function condenseCaps() {
   const sel = '.dd-type .cap, .dd-qcell .cap, .dd-qtop .cap';

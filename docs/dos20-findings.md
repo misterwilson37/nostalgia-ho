@@ -73,9 +73,12 @@ compared yet" below are the November starting point, kept as history), and Jake'
      first over the frame's top line, the caption centred on a whole pixel; Cancel and OK 72 x 28 at cells 37, 20 and 47, 20. Now
      only the ship and star names (random), the pointer and Cancel's focus ring differ (the ring is the remake's keyboard focus,
      drawn only when the window opens without the mouse, as in the test).
-     **Open:** where the program starts squeezing a caption. Build squeezes "Freedom (2/2) Colony Ship" (about 109 pixels) in its
-     120-pixel cell, Ship Types leaves it whole in its 128; the remake squeezes only what overflows the cell, so it leaves Build's
-     whole. The limit lies somewhere between, and FUN_b000_0a05, which formats the caption, decompiles to bad instruction data.
+     ~~**Open:** where the program starts squeezing a caption~~ **Settled 16 Dec 2026, from the captures** (the cells' drawing is
+     not found in the code: FUN_b000_0a05, named here before, is a list box's message switch, not the caption): a caption is
+     squeezed when its plain words are wider than the cell, the remake's rule. Measured: Build's "Freedom (2/2) Colony Ship" is
+     122 pixels plain in the 120-pixel cell, squeezed to 97, the capture's own width to the pixel (the "about 109" here before
+     was a mismeasurement); Ship Types' "wagon train 123 (6/6) Fighter" is 138 in 128, squeezed to 109 (the capture shows it
+     squeezed, not whole). Patton, Rock and Weasel stay whole in both.
    - **Rename** (`v20dos-orig-rename.png`; NameTypeBox, 34 x 11 cells, 272 x 154): was a window of its own (320 x 150) that closed
      Ship Types and opened on the old name; now the template's window over Ship Types (at 112, 98 in it, as captured), the field
      empty (at most 15 letters) and OK unpressable while it is empty (the capture; the Windows program's RENAMETYPEDLGPROC the
@@ -129,8 +132,9 @@ compared yet" below are the November starting point, kept as history), and Jake'
    - **Show Skills** (`v20dos-orig-skills.png`, `-skills-dumb.png`) re-measured: the bar ended 2 pixels into the white inside the
      list's frame; now 2 short of it, as captured. Only the names and the pointer differ.
    - **A long caption in Ship Types** (`v20dos-orig-longname.png`, "wagon train 123 (6/6) Fighter"): the remake draws it to the
-     pixel as the program does (tested with the same name: only "(2/2)" for "(6/6)" differs), whole, about 109 pixels in the
-     128-pixel cell. So the program leaves 109 pixels whole in 128 and squeezes about 109 in Build's 120; its rule is still unread.
+     pixel as the program does (tested with the same name: only "(2/2)" for "(6/6)" differs), squeezed to 109 pixels in the
+     128-pixel cell (138 plain). ~~"whole"~~ (corrected 16 Dec 2026: it is squeezed; the rule, squeeze what overflows the cell, is in
+     the Build item above).
    - **Left (15 Dec 2026):** the battle summary (`v20dos-orig-battle-summary.png`: needs a battle set up as in the capture; not
      compared). New Game's file window, Open Game and the hot seat's passwords are kept differences (above). ~~Whether the screen should
      scale in whole steps is Jake's choice~~ **Done 16 Dec 2026** (Jake: whole or half steps): `duStep` in `js/skins/dos/ui.js`, half steps from
