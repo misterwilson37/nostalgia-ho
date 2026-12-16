@@ -63,12 +63,11 @@ their routine lists.
 | `research-log.md` | Every research question met, and how it was settled. |
 | `proofread-2026-10.md` | The October 2026 translation proofread. |
 | `contrast-2026-10.md` | The October 2026 contrast and Safari pass. |
-| `archive/` | Briefs whose job is finished (`brief-*.md`; the keyboard shortcuts' brief and plan, and the boss key's brief, done 9 Dec 2026, and the Android 5 look's, done 15 Dec 2026, are here). |
+| `archive/` | Briefs whose job is finished (`brief-*.md`; the keyboard shortcuts' brief and plan, and the boss key's brief, done 9 Dec 2026, the Android 5 look's, done 15 Dec 2026, and the DOS pixel pass's, done 16 Dec 2026, are here). |
 
 ## 5. Briefs: jobs written for another session
 
-`briefs/`: the jobs still open: `brief-dos-pixel-pass.md` (the DOS pixel pass's
-known differences), `briefs-for-other-claudes.md` (several small jobs). Each has a banner saying what is open. When one is finished,
+`briefs/`: the jobs still open: `briefs-for-other-claudes.md` (one optional job left, 4: release months). Each has a banner saying what is open. When one is finished,
 move it to `archive/`, fix the links (`grep -rn brief-<name>`), and update `STATUS.md`.
 
 ## 6. Hand-back packages (one session's work, integrated)

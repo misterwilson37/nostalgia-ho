@@ -19,7 +19,7 @@ compared yet" below are the November starting point, kept as history), and Jake'
 5. ~~**The two LIKELY guesses**~~ **Settled 7 Dec 2026** (`docs/dos-findings.md`): the You Won / You Lost boxes' OK button is in
    their dialog templates, and a report names a fleet with MakeFleetDescription ("one Sparrow (1/1) Scout", German "Ein Spatz
    (1/1) Späher"), now built (`rs.fleetDesc`, `rs.shipsDesc`).
-6. **The pixel pass** (`docs/briefs/brief-dos-pixel-pass.md`), screen by screen against the captures, begun 15 Dec 2026:
+6. **The pixel pass** (`docs/archive/brief-dos-pixel-pass.md`), screen by screen against the captures, begun 15 Dec 2026:
    - **The colours of every picture.** The VGA DAC keeps 6 bits a channel, so the program shows a BMP colour v as (v >> 2) widened
      back (every capture has only the 16 values 0, 16, 32, 48, 69, 85, 101, 117, 138, 154, 170, 186, 207, 223, 239, 255): the
      sprites were the BMPs' own 51, 102, 153, 204 ... `tools/extract/dos.py` now converts them (`vga()`), and the 403 sprites that

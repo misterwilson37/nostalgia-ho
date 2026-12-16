@@ -1,6 +1,6 @@
 # Briefs for other Claudes (October 2026)
 
-> **7 Dec 2026 audit:** the branch named below is merged into `main`, the live site; work from `main`. **Open:** 4 (optional), 6 (Android 5-6 look), 8 (Firefox and the contact sheets: `docs/real-play.md`, last line). **Done:** 1 (all three skins, seen 9 Dec 2026), 2 (round four, and again 10 Dec 2026), 3, 5, 7, 9. Current status: `docs/STATUS.md`.
+> **7 Dec 2026 audit:** the branch named below is merged into `main`, the live site; work from `main`. **Open:** 4 (optional). **Done:** 1 (all three skins, seen 9 Dec 2026), 2 (round four, and again 10 Dec 2026), 3, 5, 6 (15 Dec 2026, `js/os/android5.css`), 7, 8 (Firefox, 12 Dec 2026: `docs/real-play.md`, "Firefox", commit `a9185fd`; banner corrected 16 Dec 2026), 9. Current status: `docs/STATUS.md`.
 
 Self-contained jobs another Claude can take. Each comes back as a package (complete
 files plus a HANDOFF.md), like the translation chunks and the browser looks, so the
