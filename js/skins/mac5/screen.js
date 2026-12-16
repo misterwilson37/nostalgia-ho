@@ -1082,10 +1082,14 @@ T.afterDraw = () => { if (prevAfterDraw2) prevAfterDraw2(); if (!mapOn()) { cons
 // The Message History window (PPob 143, a floating window 223 x 408 at (4, 42); Window > Message History, ⌘1, ticked while shown): the
 // turn's reports one under another in black (LHoReportView 'rpvw' at (4, 4)), the newest last, with its scroll bar.
 const DIGITS = 'assets/skins/mac5/digits.png';
+// (the pictures that are DirectBitsRgn: DrawPicture paints them only inside their mask region, so the bubble shows round them, shots 006,
+// 090 and 143; tools/extract/repmasks.py cut them from the PICTs' regions)
+const REP_MASKED = new Set(['m9000', 'm9001', 'm9002', 'm9003', 'm9004', 'm9006', 'm9007', 'm9008', 'm9009', 'm9027', 'm9028', 'm9029', 'm9030', 'm9031', 'm9032', 'm9049', 'm9051']);
 const yearOf = (m) => { const t = String(m.text || ''); const y = m.icon === 'm9024' && m.quiet && t.match(/\b(\d{4})\b/); return y ? y[1] : null; };
 function entry(m, more) {
   const a = A(), e = document.createElement('div'); e.className = 'm5rep';
-  const ic = a.msgIconEl ? a.msgIconEl(m) : null; if (ic) { ic.classList.add('m5ric'); e.append(ic); }
+  const ic = a.msgIconEl ? a.msgIconEl(m) : null;
+  if (ic) { ic.classList.add('m5ric'); const k = ic.tagName === 'IMG' && (ic.getAttribute('src') || '').match(/sprites\/(m9\d{3})\.png$/); if (k && REP_MASKED.has(k[1])) ic.src = `assets/skins/mac5/rep/${k[1]}.png`; e.append(ic); }
   const y = yearOf(m);
   if (y) { const d = document.createElement('div'); d.className = 'm5year'; d.setAttribute('aria-label', y);
     for (const ch of y) { const i = document.createElement('i'); i.style.backgroundPosition = `calc(${-24 * +ch} * var(--u)) 0`; d.append(i); } e.append(d); }

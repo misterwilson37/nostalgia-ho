@@ -34,7 +34,7 @@ read** (and why it doesn't matter, or what it might hold).
   - `DLOG` 2, `DITL` 11, `ALRT` 9, `CNTL` 2, `DLGX` 1: read (system dialogs, start-up
     alerts); dumped.
   - `PICT` 140, `snd ` 44, `icns`, `cicn`, `ics#`/`ics8`, `icl8`, `CURS`, `CuSt`: read
-    (`tools/extract/assets.py`, `pict.py`, `snd.py`, `icons.py`).
+    (`tools/extract/assets.py`, `pict.py`, `snd.py`, `icons.py`; 5.0.5's report pictures' mask regions: `repmasks.py`).
   - `aete`, `aedt`, `BNDL`, `FREF`, `SIZE`, `carb`, `cfrg`, `MPSR`, `MWBB`, `NoPt`, `Ho5c`,
     `dftb`, `actb`, `ictb`: system and build resources; not read (no game text: `Ho5c` is the
     creator's signature).
