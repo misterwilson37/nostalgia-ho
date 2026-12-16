@@ -114,7 +114,7 @@ Traced and done (FUN_000128e8, FUN_0003c51c, FUN_0003ad58):
   the distance flown since the last refuel, grown only on arrival, so in flight the fuel is the engine's f.fuel plus the leg it took
   at departure: every dash still to fly is in colour; FUN_0004b950, FUN_00053ac0, FUN_00053702, FUN_0003cc4c); later legs whole. White (entry 5), the selected fleet's #00FF99 (entry
   15) with each leg's distance bold, white on a black round box (x - 2, y - 2, w + 4, 15) off the leg's middle (138 / 134 at most).
-  The distances are the page's units (the Palm's are its own +0x8e: LIKELY the same figures).
+  The distances are the same figures (CONFIRMED 16 Dec 2026): the first leg's label is the fleet's +0x8e, written from the path's +0x16 (0x4b9d4) or by `FUN_00032ab2` (0x53b90), the later legs' `FUN_00032ab2` itself (0x3ca24): the game's table of star distances (game +0x220, filled by `FUN_00032ae6` with `FUN_00032be6`: (the larger difference + the smaller / 3 + 9) / 10 in tenths, cut by a quarter, at least 3, for each Armageddon), which is the engine's `distance` (`js/rules-original.js`).
 - the map's frame with the strip off: (0, 0, 143, 160) erased black with corner 7; the white frame drawn outside it is clipped away,
   so nothing shows (022, 052, 079), as here.
 
@@ -467,7 +467,8 @@ it found and what was built:
   1011 and 1036-1038 Battle Info; 1075 / 1078 Game Over lost / won (FUN_00071d66; 1078's FUN_00041348 gives the rank once a game, so
   after the page has given it nothing more opens); the alliance news 1087-1098 Enemies and Allies (FUN_0007606e); 1086 and 1113 set the
   device's screen depth (nothing here). 1099 has Talt 2300 with 6004.28, but its record is made with the star (0x567da, as 1011's at
-  0x21ff8), so LIKELY its Go See goes to the map first, as here.
+  0x21ff8: the report maker is given the star loop's index, d3, at 0x567d8), so its +0x14a is the star and Go See takes FUN_00040232's
+  other branch: the star selected, the map centred on it (zoom 12 with Auto-Zoom) and the map form opened (CONFIRMED 16 Dec 2026), as here.
 - **Build Ships' most** (FUN_0004435a): the least of money, metal and the colony's room left this turn (star +10 - +0xe: the page's
   yardLeft), 0 for a type marked to scrap (+0xc); so the count, ▶ and the Cost / Reserves lines stop where building does.
 - **Give, Send, Surrender** (FUN_000370ac, FUN_000371d6, FUN_0003716a, FUN_00036b88): with three gifts given (player +0x1b0) Give gives
