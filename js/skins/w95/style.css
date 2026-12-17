@@ -99,7 +99,7 @@ html.w95win #menubar .dropdown button:disabled { color: #808080; text-shadow: 1p
 html.w95win #menubar .dropdown hr { border: 0; border-top: 1px solid #808080; border-bottom: 1px solid #fff; margin: 3px 0; }
 html.w95win #main { grid-template-columns: 250px 1fr; grid-template-rows: minmax(0, 1fr); overflow: hidden; min-height: 0;
   border: 2px solid; border-color: #808080 #dfdfdf #dfdfdf #808080; box-shadow: inset 1px 1px 0 #000; }
-html.w95win #panel { order: 0; padding: 0; border: 0; background: #c0c0c0; overflow: hidden; }
+html.w95win #panel { order: 0; padding: 0; border: 0; background: #c0c0c0; overflow: hidden; position: relative; } /* (relative: the lists' own scroll bars, screen.js listBar, are placed in it) */
 /* (the players list and budget bars run to the foot of the column, as in shot 007 behind Tech Spending; at a page taller than 4:3 the
    fixed 174 left the rest grey, seen once Tech Spending was moved away: Jake 18 Nov) */
 html.w95win:not(.w95noinfo) #panel { display: flex; flex-direction: column; }
@@ -176,17 +176,18 @@ html.w95win .w95sb { position: absolute; z-index: 6; display: flex; background: 
 html.w95win .w95sb.h { left: 0; right: 16px; bottom: 0; height: 16px; flex-direction: row; }
 html.w95win .w95sb.v { top: 0; bottom: 16px; right: 0; width: 16px; flex-direction: column; }
 html.w95win .w95sb .ar { flex: none; width: 16px; height: 16px; box-sizing: border-box; background: #c0c0c0 center no-repeat;
-  box-shadow: inset -1px -1px 0 #000, inset 1px 1px 0 #dfdfdf, inset -2px -2px 0 #808080, inset 2px 2px 0 #fff; }
+  box-shadow: inset -1px -1px 0 #000, inset 1px 1px 0 #c0c0c0, inset -2px -2px 0 #808080, inset 2px 2px 0 #fff; }
 html.w95win .w95sb .ar:active { box-shadow: inset 0 0 0 1px #808080; background-position: calc(50% + 1px) calc(50% + 1px); }
 html.w95win .w95sb.h .a0 { background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='4' height='7'><path d='M4 0v7L0 3.5z'/></svg>"); }
 html.w95win .w95sb.h .a1 { background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='4' height='7'><path d='M0 0v7l4-3.5z'/></svg>"); }
 html.w95win .w95sb.v .a0 { background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='7' height='4'><path d='M0 4h7L3.5 0z'/></svg>"); }
 html.w95win .w95sb.v .a1 { background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='7' height='4'><path d='M0 0h7L3.5 4z'/></svg>"); }
-html.w95win .w95sb .tr { position: relative; flex: 1 1 auto; background: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='2' height='2'><path fill='%23c0c0c0' d='M0 0h1v1H0zM1 1h1v1H1z'/></svg>") 0 0 / 2px 2px, #fff; }
+html.w95win .w95sb .tr { position: relative; flex: 1 1 auto; background: #c0c0c0; } /* (a plain grey track: no capture shows a dithered one) */
 html.w95win .w95sb .th { position: absolute; display: block; box-sizing: border-box; background: #c0c0c0;
-  box-shadow: inset -1px -1px 0 #000, inset 1px 1px 0 #dfdfdf, inset -2px -2px 0 #808080, inset 2px 2px 0 #fff; }
-html.w95win .w95sb.h .th { top: 0; bottom: 0; width: max(8px, calc(var(--z, .5) * 100%)); left: calc(var(--f, 0) * (100% - max(8px, calc(var(--z, .5) * 100%)))); }
-html.w95win .w95sb.v .th { left: 0; right: 0; height: max(8px, calc(var(--z, .5) * 100%)); top: calc(var(--f, 0) * (100% - max(8px, calc(var(--z, .5) * 100%)))); }
+  box-shadow: inset -1px -1px 0 #000, inset 1px 1px 0 #c0c0c0, inset -2px -2px 0 #808080, inset 2px 2px 0 #fff; }
+/* the thumb a 16-pixel square, not sized to the view: the map's bars in every capture (shots 010, 043, ...; Jake, 17 Dec 2026) */
+html.w95win .w95sb.h .th { top: 0; bottom: 0; width: 16px; left: calc(var(--f, 0) * (100% - 16px)); }
+html.w95win .w95sb.v .th { left: 0; right: 0; height: 16px; top: calc(var(--f, 0) * (100% - 16px)); }
 html.w95win .w95corner { position: absolute; z-index: 6; right: 0; bottom: 0; width: 16px; height: 16px; background: #c0c0c0; }
 html.w95win #msg { left: 17px; top: 15px; bottom: auto; }
 /* unit 5: the floating tool windows (screen.js toolWin): 238 x 112 for Tech Spending (shot 010), an inactive caption 18 high */
@@ -261,12 +262,15 @@ html.w95win .scrim > .win.w95dlgwin > .wtitle { display: none; }
    so MFC centres it on its owner, the maximised main window, which covers the screen above Windows 95's 28-pixel taskbar: 14 program
    pixels above the screen's middle (the 12-16 measured in Jake's captures). The page is the screen; the bottom margin is the taskbar. */
 html.w95win .scrim > .win.w95dlgwin { margin-bottom: 28px; }
+html.w95win .scrim > .win.w95dlgwin:has(> .wbody > .w95dlg.w95oddh) { margin-bottom: 29px; }
+html.w95win .scrim > .win.w95dlgwin:has(> .wbody > .w95dlg.w95oddw) { margin-right: 1px; }
 /* the program's own frame (FUN_00411866, every dialog's paint): a 1-pixel black window edge, then five lines inside the client area, black,
    grey, white, grey, black (shots 038, 078: 0 0 130 255 130 0 from the outside); the controls keep their places from the client's corner */
 html.w95win .scrim > .win.w95dlgwin .wbody { padding: 0; overflow: visible; margin: 0; border: 0; box-shadow: inset 0 0 0 1px #000, inset 0 0 0 2px #828282, inset 0 0 0 3px #fff, inset 0 0 0 4px #828282, inset 0 0 0 5px #000; }
 html.w95win .w95dlg { position: relative; font: 11px/13px "MS Sans Serif", "Microsoft Sans Serif", Arial, sans-serif; color: #000; }
 html.w95win .w95dlg > * { position: absolute; box-sizing: border-box; margin: 0; }
-html.w95win .w95dlg .st { white-space: nowrap; overflow: visible; }
+html.w95win .w95dlg .st { white-space: pre; overflow: visible; } /* (DrawText keeps every space: 347's "•  Click" in shot 044) */
+html.w95win .w95dlg.w95arial, html.w95win .w95dlg.w95arial button { font: 11px/14px Arial, "Liberation Sans", Helvetica, sans-serif; }
 html.w95win .w95dlg .st.ml { white-space: pre-wrap; } /* (a STATIC with line breaks, or wider than one line) */
 html.w95win .w95dlg button.pb { min-width: 0 !important; min-height: 0 !important; padding: 0 !important; }
 html.w95win .w95dlg button.pb.def { outline: 1px solid #000; outline-offset: 0; }
@@ -345,7 +349,12 @@ html.w95win .w95dlg .sbw input.sb { flex: 1 1 auto; height: auto; min-width: 0; 
 html.w95win .w95dlg .sbw input.sb::-webkit-slider-thumb { -webkit-appearance: none; width: 16px; height: 17px; border: 0; background: #c0c0c0; box-shadow: inset -1px -1px 0 #000, inset 1px 1px 0 #dfdfdf, inset -2px -2px 0 #808080, inset 2px 2px 0 #fff; }
 html.w95win .w95dlg .sbw input.sb::-moz-range-thumb { width: 16px; height: 17px; border: 0; border-radius: 0; background: #c0c0c0; box-shadow: inset -1px -1px 0 #000, inset 1px 1px 0 #dfdfdf, inset -2px -2px 0 #808080, inset 2px 2px 0 #fff; }
 html.w95win .w95dlg .sbw input.sb:disabled { opacity: 1; }
-html.w95win .w95dlg .sbw input.sb:disabled::-webkit-slider-thumb { visibility: hidden; }
+html.w95win .w95dlg .sbw input.sb:disabled::-webkit-slider-thumb, html.w95win .w95dlg .sbw.none input.sb::-webkit-slider-thumb { visibility: hidden; }
+html.w95win .w95dlg .sbw.none input.sb::-moz-range-thumb, html.w95win .w95dlg .sbw input.sb:disabled::-moz-range-thumb { visibility: hidden; }
+/* a greyed arrow (screen.js W95DLG's sync; shot 041): the arrow grey, with a white copy a pixel below and right */
+html.w95win .w95dlg .sbw .sba.off { background-position: center, calc(50% + 1px) calc(50% + 1px); }
+html.w95win .w95dlg .sbw .sba.l.off { background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='4' height='7'><path fill='%23808080' d='M4 0v7L0 3.5z'/></svg>"), url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='4' height='7'><path fill='%23fff' d='M4 0v7L0 3.5z'/></svg>"); }
+html.w95win .w95dlg .sbw .sba.r.off { background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='4' height='7'><path fill='%23808080' d='M0 0v7l4-3.5z'/></svg>"), url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='4' height='7'><path fill='%23fff' d='M0 0v7l4-3.5z'/></svg>"); }
 /* Organize Ships (screen.js organizeDialog; shot 044): twelve piles in two columns of six on black, the count at the left */
 html.w95win .w95dlg .od.opile { background: #000; border: 2px solid; border-color: #808080 #fff #fff #808080; box-shadow: inset 1px 1px 0 #000; overflow: hidden; }
 html.w95win .w95dlg .opile .pl { position: absolute; width: 135px; height: 40px; cursor: default; }
@@ -398,11 +407,11 @@ html.w95win #w95clk { position: absolute; left: 17px; top: 15px; z-index: 5; }
 /* the Halls (shot 038): the same frame as the program's other dialogs */
 html.w95win .scrim > .win.hallwin { padding: 0; max-height: none; border: 1px solid #000; box-shadow: none; border-radius: 0; }
 html.w95win .scrim > .win.hallwin .wbody { margin: 0; border: 0; padding: 5px; box-shadow: inset 0 0 0 1px #000, inset 0 0 0 2px #828282, inset 0 0 0 3px #fff, inset 0 0 0 4px #828282, inset 0 0 0 5px #000; }
-/* list boxes' scroll bars as Windows 95 draws them (shots 041, 043, 044: 16 pixels, a dithered track, a raised thumb and arrow buttons);
+/* list boxes' scroll bars as Windows 95 draws them (shots 041, 043, 044: 16 pixels, a plain track, a raised thumb and arrow buttons);
    Chromium and Safari only, other browsers keep their own */
 html.w95win .w95dlg ::-webkit-scrollbar, html.w95win #panel ::-webkit-scrollbar, html.w95win .w95tool ::-webkit-scrollbar { width: 16px; height: 16px; }
 html.w95win .w95dlg ::-webkit-scrollbar-track, html.w95win #panel ::-webkit-scrollbar-track, html.w95win .w95tool ::-webkit-scrollbar-track {
-  background: #c0c0c0 url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='2' height='2'%3E%3Crect width='1' height='1' fill='%23fff'/%3E%3Crect x='1' y='1' width='1' height='1' fill='%23fff'/%3E%3C/svg%3E"); }
+  background: #c0c0c0; } /* (plain grey, as every capture's bars: 010, 041, 288; it was dithered) */
 html.w95win .w95dlg ::-webkit-scrollbar-thumb, html.w95win #panel ::-webkit-scrollbar-thumb, html.w95win .w95tool ::-webkit-scrollbar-thumb {
   background: #c0c0c0; box-shadow: inset -1px -1px 0 #000, inset 1px 1px 0 #dfdfdf, inset -2px -2px 0 #808080, inset 2px 2px 0 #fff; }
 html.w95win .w95dlg ::-webkit-scrollbar-button, html.w95win #panel ::-webkit-scrollbar-button, html.w95win .w95tool ::-webkit-scrollbar-button {
@@ -476,6 +485,19 @@ html.w95win .scrim > .win:not(.w95msgwin):not(.w95helpwin):not(.w95busy):not(.w9
 html.w95win .scrim > .win:not(.w95msgwin):not(.w95helpwin):not(.w95busy)::after { content: ''; position: absolute; inset: 0; pointer-events: none; z-index: 5;
   box-shadow: inset 0 0 0 1px #000, inset 0 0 0 2px #828282, inset 0 0 0 3px #fff, inset 0 0 0 4px #828282, inset 0 0 0 5px #000; }
 html.w95win .scrim > .win.w95dlgwin .wbody, html.w95win .scrim > .win.hallwin .wbody { box-shadow: none; }
+/* (17 Dec 2026) In the program's dialogs those five lines are painted in the client area (FUN_00411866, every dialog's paint), so its controls
+   lie over them: shot 044's "To Organize Fleets:" hides them under its grey. Each is a rectangle out to the client's right and bottom edges
+   (FUN_00418352's LineTo), which a window does not paint, so the outermost black line shows only at the top and left (shots 043, 044).
+   The window's edge comes from the template's style (screen.js dlgCls): WS_BORDER, the black edge above; DS_MODALFRAME alone, Windows'
+   raised dialog frame, grey, white, grey at the top left and black, dark grey, grey at the bottom right (shots 038, 043, 044); neither, no
+   edge (shot 081). */
+html.w95win .scrim > .win.w95dlgwin:not(.w95msgwin):not(.w95helpwin):not(.w95busy):not(.bw95m)::after { content: none; }
+html.w95win .scrim > .win.w95dlgwin:not(.w95busy):not(.bw95m) > .wbody { position: relative; }
+html.w95win .scrim > .win.w95dlgwin:not(.w95busy):not(.bw95m) > .wbody::before { content: ''; position: absolute; left: 0; top: 0; right: -1px; bottom: -1px; pointer-events: none;
+  box-shadow: inset 0 0 0 1px #000, inset 0 0 0 2px #828282, inset 0 0 0 3px #fff, inset 0 0 0 4px #828282, inset 0 0 0 5px #000; clip-path: inset(0 1px 1px 0); }
+html.w95win .scrim > .win.w95dlgwin.w95mf:not(.w95msgwin):not(.w95helpwin):not(.w95busy) { border: 0; padding: 3px; background: #c0c0c0;
+  box-shadow: inset 1px 1px 0 #c0c0c0, inset -1px -1px 0 #000, inset 2px 2px 0 #fff, inset -2px -2px 0 #808080; }
+html.w95win .scrim > .win.w95dlgwin.w95nf:not(.w95msgwin):not(.w95helpwin):not(.w95busy) { border: 0; }
 /* buttons: no browser focus ring (Windows 95 has none); a focused button, like the default one, takes the black border of the Hall of Fame's
    OK (Jake, 23 Nov: "fine for now"; the 3-D edges of every button are a later job) */
 html.w95win button:focus, html.w95win button:focus-visible { outline: none; }
@@ -538,3 +560,17 @@ html.w95win .w95wait .wgx { display: flex; flex-direction: column; align-items: 
 html.w95win .w95wait .wgx i { width: 32px; height: 32px; background: center / 32px 32px no-repeat; image-rendering: pixelated; }
 html.w95win .w95wait .wgx .wn { font: 10.5px/14px Arial, sans-serif; white-space: nowrap; }
 html.w95win .scrim > .win .w95wait button.wgo:not(.close) { font: bold 14px Arial, sans-serif; padding: 0; } /* (shot 006: the words 116 wide) */
+/* the panel's lists' own scroll bars (screen.js listBar; shots 010, 041, 288): the browser's bar hidden, the program's drawn over the list's
+   right edge: arrow buttons and a thumb of the bar's width by 16 (16 x 16 for the fleets, 12 x 16 for the players and the budget), the
+   Windows 95 bevel (outer black and grey below and right, white inside above and left, the face colour outside it), a plain grey track */
+html.w95win #panel .w95own { scrollbar-width: none; }
+html.w95win #panel .w95own::-webkit-scrollbar { display: none; }
+html.w95win #panel .w95lb { position: absolute; z-index: 3; display: flex; flex-direction: column; background: #c0c0c0; }
+html.w95win #panel .w95lb.w16 { width: 16px; }
+html.w95win #panel .w95lb.w12 { width: 12px; }
+html.w95win #panel .w95lb .ar, html.w95win #panel .w95lb .th { flex: none; display: block; height: 16px; box-sizing: border-box; background: #c0c0c0 0 0 no-repeat;
+  box-shadow: inset -1px -1px 0 #000, inset 1px 1px 0 #c0c0c0, inset -2px -2px 0 #808080, inset 2px 2px 0 #fff; }
+html.w95win #panel .w95lb:not(.off) .ar:active { box-shadow: inset 0 0 0 1px #808080; background-position: 1px 1px; }
+html.w95win #panel .w95lb .tr { position: relative; flex: 1 1 auto; }
+html.w95win #panel .w95lb .th { position: absolute; left: 0; right: 0; top: 0; }
+html.w95win #panel .w95lb.off .th { display: none; }

@@ -17,6 +17,23 @@ All twelve units are done, the display audit is finished (`node tools/display-au
    boxes), which aren't SPACEHO.EXE dialogs.
 2. ~~**The Ctrl+ keys** are shown in the menus but do nothing~~: Shift + each key runs it (9 Dec 2026, `docs/STATUS.md`, "Across every version"; Ctrl + the key is still not wired; Alt+I, Hide Information, gives way to Ctrl+I, Zoom In, on Shift+I).
 3. **Jake's look** at `audit/win-4.0.5/remake-compare/` (private repo) and the preview.
+4. **Jake's look, 17 Dec 2026** (seven pairs from the comparison set), all done the same day:
+   - ~~A short list shows no scroll bar~~: the fleets, players and budget lists keep a bar with grey arrows and no thumb when nothing
+     scrolls, drawn by the skin (`listBar` in `js/skins/w95/screen.js`): 16 wide for the fleets, 12 for the players and budget (crops
+     008, 010); arrows step a row and repeat when held, the track pages, the thumb drags.
+   - ~~Build's arrows lit with nothing to choose~~: a template scroll bar greys its arrow at each end of its range and, with no range,
+     both arrows and no thumb (crop 041: Range 8/8, Speed 2/2, Mini 0/0).
+   - ~~Long thumbs~~: every thumb is the 16 x 16 square on a plain grey track (no crop shows a dithered track or a sized thumb).
+   - ~~Organize Ships cut off~~: its template is Arial 8, a 1.5 x 1.75 pixel unit (480 x 375 in crop 044), now drawn in Arial; client
+     sizes are rounded as Windows rounds them (MulDiv), not to even pixels. The window's edge comes from each template's style, now in
+     `js/skins/w95/dialogs.js` (`s`): WS_BORDER a black edge (crops 040, 041, 078, 084), DS_MODALFRAME alone Windows' raised 3-pixel
+     frame (crops 038, 043, 044), neither no edge (crop 081). The program's five lines (FUN_00411866) are painted under the controls, so
+     "To Organize Fleets:" hides them as in 044, and their outer black line shows only top and left (FUN_00418352 draws to the client's
+     right and bottom edges, outside it; crops 043, 044). Statics keep every space (DrawText). Checked: Organize's frame, rows and
+     corners line for line with 044, the window 1 pixel right of it (not traced: MFC's centring is in MFC40.DLL); Build at (62, 62) as
+     041; Explored Stars at 049 as 081.
+   - The Report window: not changed. The program opens it unless the player closed it (`reportVisible`, default 1, read at start with
+     `techVisible`), and crops 007 and 008 show it at the first turn with the report bubble behind it. Asked Jake what he saw.
 Not shown by choice: the Open Game file window, Chat and the take-over windows (network play only), "Save changes?" (the remake
 keeps the game as it goes).
 

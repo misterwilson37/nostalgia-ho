@@ -214,7 +214,7 @@ def main(path, what='all'):
         for t, rid, d in res:
             if t == 5:
                 g = dialog(d, wide)
-                print('dialog %s "%s" %s font %s' % (rid, g['caption'], g['frame'], g['font']))
+                print('dialog %s "%s" %s font %s style %08x' % (rid, g['caption'], g['frame'], g['font'], g['style']))
                 for it in g['items']:
                     print('  %5s %-14s %-40r %s%s%s' % (it['id'], it['class'], it['text'], it['frame'],
                                                          ' disabled' if it['disabled'] else '', ' hidden' if it['hidden'] else ''))

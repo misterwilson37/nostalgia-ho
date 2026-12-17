@@ -521,6 +521,7 @@ T.panel = (panel, B) => {
   if (B && B.info) B.info.remove();
   if (B && B.budget) B.budget.remove();
   panel.prepend(starPane(), head, list, moneyPane(), low);
+  listBar('fleets', list, 16, 13); { const pl = low.querySelector('.w95players'), bc = low.querySelector('.bcols'); if (pl) listBar('players', pl, 12, 24); if (bc) listBar('budget', bc, 12, 13); }
   techWindow(B);
   reportWindow();
 };
@@ -606,6 +607,52 @@ function scrollBar(vertical) {
   });
   return b;
 }
+// The panel's lists' scroll bars (the fleets 16 pixels wide, the players and the budget 12; shots 010, 041, 288): the program's own bars,
+// drawn here rather than left to the browser, whose thumb grows with the view and whose track is dithered. As in every capture: a plain grey
+// track, a thumb the size of an arrow button (SetScrollRange's square, not a thumb sized to the view), and, when the list has nothing to
+// scroll, the bar still there with grey arrows (a white shadow below and right) and no thumb. An arrow moves a row (held, it repeats), the
+// track a page, the thumb drags.
+const LBAR = new Map();
+function arrowSvg(w, up, on) {
+  const tw = w === 16 ? 7 : 5, th = (tw + 1) / 2, x0 = w === 16 ? 4 : 3, y0 = 6, pts = [];
+  for (let r = 0; r < th; r++) { const k = up ? r : th - 1 - r; pts.push(`M${x0 + th - 1 - k} ${y0 + r}h${2 * k + 1}v1h-${2 * k + 1}z`); }
+  const d = pts.join('');
+  const body = on ? `<path d='${d}'/>` : `<path transform='translate(1 1)' fill='%23fff' d='${d}'/><path fill='%23808080' d='${d}'/>`;
+  return `url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='${w}' height='16'>${body}</svg>")`;
+}
+function listBar(key, el, w, row) {
+  const old = LBAR.get(key); if (old) { old.bar.remove(); if (old.ro) old.ro.disconnect(); }
+  el.classList.add('w95own'); el.style.paddingRight = w + 'px';
+  const bar = document.createElement('div'); bar.className = 'w95lb w' + w; bar.setAttribute('aria-hidden', 'true');
+  bar.innerHTML = '<i class="ar a0"></i><i class="tr"><i class="th"></i></i><i class="ar a1"></i>';
+  const a0 = bar.querySelector('.a0'), a1 = bar.querySelector('.a1'), tr = bar.querySelector('.tr'), th = bar.querySelector('.th');
+  const can = () => el.scrollHeight - el.clientHeight > 0;
+  const place = () => {
+    const host = el.offsetParent; if (!host || !el.isConnected) return;
+    if (bar.parentNode !== host) host.append(bar);
+    bar.style.left = (el.offsetLeft + el.clientLeft + el.clientWidth - w) + 'px'; bar.style.top = (el.offsetTop + el.clientTop) + 'px'; bar.style.height = el.clientHeight + 'px';
+    const on = can(); bar.classList.toggle('off', !on);
+    a0.style.backgroundImage = arrowSvg(w, true, on); a1.style.backgroundImage = arrowSvg(w, false, on);
+    const max = el.scrollHeight - el.clientHeight; th.style.top = Math.round((max > 0 ? el.scrollTop / max : 0) * Math.max(0, tr.clientHeight - 16)) + 'px';
+  };
+  const step = (d, page) => { if (!can()) return; el.scrollTop += d * (page ? el.clientHeight : row); place(); };
+  const hold = (btn, d) => btn.addEventListener('pointerdown', (e) => { e.preventDefault(); if (!can()) return; step(d);
+    let t = setTimeout(function rep() { step(d); t = setTimeout(rep, 50); }, 350);
+    const up = () => { clearTimeout(t); window.removeEventListener('pointerup', up); window.removeEventListener('pointercancel', up); };
+    window.addEventListener('pointerup', up); window.addEventListener('pointercancel', up); });
+  hold(a0, -1); hold(a1, 1);
+  tr.addEventListener('pointerdown', (e) => { if (e.target !== tr || !can()) return; e.preventDefault(); step(e.clientY < th.getBoundingClientRect().top ? -1 : 1, true); });
+  th.addEventListener('pointerdown', (e) => {
+    if (!can()) return; e.preventDefault(); e.stopPropagation();
+    const R = tr.getBoundingClientRect(), T0 = th.getBoundingClientRect(), span = (R.height - T0.height) || 1, p0 = e.clientY, s0 = el.scrollTop, max = el.scrollHeight - el.clientHeight;
+    const mv = (ev) => { el.scrollTop = s0 + (ev.clientY - p0) / span * max; place(); };
+    const up = () => { window.removeEventListener('pointermove', mv); window.removeEventListener('pointerup', up); };
+    window.addEventListener('pointermove', mv); window.addEventListener('pointerup', up);
+  });
+  el.addEventListener('scroll', place, { passive: true });
+  const ro = window.ResizeObserver ? new ResizeObserver(place) : null; if (ro) { ro.observe(el); if (el.firstElementChild) ro.observe(el.firstElementChild); }
+  LBAR.set(key, { bar, ro }); requestAnimationFrame(place); place();
+}
 const prevAfterDraw = T.afterDraw;
 T.afterDraw = () => {
   if (prevAfterDraw) prevAfterDraw();
@@ -613,8 +660,8 @@ T.afterDraw = () => {
   if (!W95ON()) { wrap.querySelectorAll('.w95sb, .w95corner').forEach(x => x.remove()); SB.h = SB.v = null; return; }
   if (!SB.h || !SB.h.isConnected) { SB.h = scrollBar(false); SB.v = scrollBar(true); const c = document.createElement('i'); c.className = 'w95corner'; wrap.append(SB.h, SB.v, c); }
   const a = A(), v = a.UI.view, [w, h] = mapBox(), L = limits(v, a.G, w, h);
-  const put = (bar, lim, o, vis, tot) => { const th = bar.querySelector('.th'), f = lim[1] > lim[0] ? (lim[1] - o) / (lim[1] - lim[0]) : 0; th.style.setProperty('--f', String(Math.max(0, Math.min(1, f)))); th.style.setProperty('--z', String(Math.max(0.08, Math.min(1, vis / tot)))); };
-  put(SB.h, L.x, v.ox, w, a.G.W * v.s + 2 * MARGIN * v.s); put(SB.v, L.y, v.oy, h, a.G.H * v.s + 2 * MARGIN * v.s);
+  const put = (bar, lim, o) => { const th = bar.querySelector('.th'), f = lim[1] > lim[0] ? (lim[1] - o) / (lim[1] - lim[0]) : 0; th.style.setProperty('--f', String(Math.max(0, Math.min(1, f)))); }; // (the thumb a fixed square: style.css)
+  put(SB.h, L.x, v.ox); put(SB.v, L.y, v.oy);
 };
 
 
@@ -661,8 +708,16 @@ function shipPicClean(d, IMG) { return edgeClear(T.shipPic ? T.shipPic(d, IMG) :
 const DU = (x, y) => [x * 1.5, y * 1.625];
 function W95DLG(id) {
   const D = (window.W95DLGS || {})[id]; if (!D) return null;
+  // (a dialog unit is a quarter of the font's average width and an eighth of its height: MS Sans Serif 8, 13 pixels, 1.5 x 1.625; Arial 8,
+  // 14 pixels, 1.5 x 1.75: Organize Ships' 347, whose client area in shot 044 is 480 x 375 for 320 x 214 units)
+  const DU = (x, y) => [x * 1.5, y * (D.font === 'Arial' && D.pt === 8 ? 1.75 : 1.625)];
   const root = document.createElement('div'); root.className = 'w95dlg'; const [W, Hh] = DU(D.w, D.h);
-  root.style.width = 2 * Math.round(W / 2) + 'px'; root.style.height = 2 * Math.round(Hh / 2) + 'px'; // (even whole pixels: centred on the page, a half-pixel size put the frame's 1-pixel lines between pixels, blurred)
+  // (the client's size as Windows rounds it, MulDiv: shot 044's 480 x 375. An odd size takes a pixel more margin on its right or bottom
+  // (w95oddw, w95oddh), so that centred on the page the window starts on a whole pixel and its 1-pixel lines are not blurred)
+  const RW = Math.round(W), RH = Math.round(Hh); root.style.width = RW + 'px'; root.style.height = RH + 'px';
+  if (RW % 2) root.classList.add('w95oddw'); if (RH % 2) root.classList.add('w95oddh');
+  // (the template's own font: Organize Ships' 347 is Arial 8, 11 pixels in a 14-pixel cell, its words and buttons in Arial in shot 044)
+  if (D.font === 'Arial') root.classList.add('w95arial');
   const by = {};
   for (const [cid, kind, text, x, y, w, h, flags] of D.c) {
     if (/hidden/.test(flags)) continue;
@@ -678,7 +733,14 @@ function W95DLG(id) {
     else if (/scroll bar/.test(kind)) { // a Windows scroll bar: the arrows step it by one (the bar itself is the control the callers get)
       const w = document.createElement('div'); w.className = 'sbw'; const r = document.createElement('input'); r.type = 'range'; r.className = 'sb';
       const arrow = (cls, d) => { const b = document.createElement('i'); b.className = 'sba ' + cls; b.addEventListener('pointerdown', (ev) => { ev.preventDefault(); if (r.disabled) return; const v = Math.max(+r.min, Math.min(+r.max, (+r.value) + d)); if (v !== +r.value) { r.value = v; r.dispatchEvent(new Event('input', { bubbles: true })); } }); return b; };
-      w.append(arrow('l', -1), r, arrow('r', 1)); e = w; e.dataset.cid = String(cid);
+      const la = arrow('l', -1), ra = arrow('r', 1); w.append(la, r, ra); e = w; e.dataset.cid = String(cid);
+      // (an arrow greys at its end of the range, and with no range both grey and the thumb goes: shot 041's Range 8/8 and Speed 2/2, the right
+      // arrow grey; Weapons, Shields 1/1 and Mini 0/0, both grey and no thumb; Jake, 17 Dec 2026)
+      const sync = () => { const lo = +r.min, hi = +r.max, v = +r.value, none = r.disabled || !(hi > lo); w.classList.toggle('none', none);
+        la.classList.toggle('off', none || v <= lo); ra.classList.toggle('off', none || v >= hi); };
+      for (const k of ['value', 'min', 'max', 'disabled']) { const d = Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, k);
+        Object.defineProperty(r, k, { configurable: true, get() { return d.get.call(this); }, set(x) { d.set.call(this, x); sync(); } }); }
+      r.addEventListener('input', sync); sync();
       e.style.left = l + 'px'; e.style.top = t + 'px'; e.style.width = ww + 'px'; e.style.height = hh + 'px'; root.append(e); if (cid !== 65535) by[cid] = r; continue; }
     else { e = document.createElement('div'); e.className = 'od'; }
     e.style.left = l + 'px'; e.style.top = t + 'px'; e.style.width = ww + 'px';
@@ -689,7 +751,10 @@ function W95DLG(id) {
   return { el: root, by, D };
   function hh0(e) { e.style.height = '21px'; } // (a combo box's height is its list's; the field is one line)
 }
-function showDlg(dl, label) { const w = A().modal('', dl.el, { cls: 'w95dlgwin', label }); return w; }
+// The window's edge, from the template's style (dialogs.js s): WS_BORDER a 1-pixel black edge (shots 040, 041, 078, 084); DS_MODALFRAME without
+// it, Windows' raised 3-pixel dialog frame (shots 038, 043, 044); neither, no edge (shot 081). (17 Dec 2026)
+function dlgCls(dl) { const s = parseInt((dl && dl.D && dl.D.s) || '00800000', 16); return 'w95dlgwin' + (s & 0x800000 ? '' : s & 0x80 ? ' w95mf' : ' w95nf'); }
+function showDlg(dl, label) { const w = A().modal('', dl.el, { cls: dlgCls(dl), label }); return w; }
 // List of All Fleets (dialog 384, shot 043): "List of All Fleets:", the list (your fleets, one a line: "%s stationed at %s.", "%s leaving %s
 // for %s to arrive in %d.", "%s to arrive at %s in %d.", "%s marooned at %s", 1350-1353), Sort By "Ship Power" / "Ship Class" (its
 // DLGINIT), Go To Fleet and OK. The selected line in navy; a double click goes to the fleet.
@@ -1759,7 +1824,7 @@ T.youWonLayout = (kind, Y, done) => {
   const im = a.IMG['w95:b' + (kind === 'lost' ? 3010 : 3000)], pc = dl.by[1160];
   if (im && im.src) { pc.style.background = `#000 url("${im.src}") center / contain no-repeat`; pc.style.imageRendering = 'pixelated'; } // (on black: shots 295, 323)
   dl.by[1].addEventListener('click', () => a.closeModal());
-  a.modal('', dl.el, { cls: 'w95dlgwin', sticky: true, label: kind === 'lost' ? 'You lost' : 'You won', onClose: done });
+  a.modal('', dl.el, { cls: dlgCls(dl), sticky: true, label: kind === 'lost' ? 'You lost' : 'You won', onClose: done });
   return true;
 };
 // Name a Star (dialog 378, shot 297): the words at (6, 6), the won picture (control 1159) at (9, 61), "New Star Name:" at (88, 71), the
@@ -1777,7 +1842,7 @@ T.nameStarLayout = (f, o) => {
   o.err.setAttribute('style', 'position:absolute;left:129px;top:160px;width:140px;margin:0;font-size:10px');
   const ok = dl.by[1]; const sub = document.createElement('button'); sub.type = 'submit'; sub.className = ok.className; sub.setAttribute('style', ok.getAttribute('style')); sub.textContent = TL('OK'); ok.replaceWith(sub);
   f.innerHTML = ''; f.append(dl.el); dl.el.append(o.err);
-  return 'w95dlgwin';
+  return dlgCls(dl);
 };
 
 
@@ -1953,7 +2018,7 @@ function identify95(f) {
   const ok = () => { const v = name.value.trim(); if (a.renameChoice && v) a.renameChoice(v, (words, labels, pick) => ask95(words, labels, pick), proceed); else proceed(); };
   dl.by[1].addEventListener('click', ok); dl.by[2].addEventListener('click', () => L.close());
   name.addEventListener('keydown', (e) => { if (e.key === 'Enter') { e.preventDefault(); ok(); } });
-  const L = layer95(dl.el, TL('Please Identify Yourself:'));
+  const L = layer95(dl.el, TL('Please Identify Yourself:'), dlgCls(dl));
   setTimeout(() => { name.focus(); name.select(); }, 0);
 }
 // Waiting For Other Players (SERVRWIN.CPP: FUN_0041d237 makes it, 340 x 180 with a caption and no close box; FUN_0041d434 paints it; shots
