@@ -20,7 +20,10 @@ The display audit (`docs/display/mac405.json`, begun 30 Nov 2026, finished 2 Dec
 
 Every row below is done or close, and every window and alert 4.0.5 shows has been checked against a capture (Jake's System 7 set and
 Claude's Mac OS 9 ones in SheepShaver); docs/missing-screenshots.md lists no whole screen for 4.0.5, only two smaller parts never seen in a
-capture: the title bars and the pressed End Turn clock in black and white. What is still open:
+capture: ~~the title bars and the pressed End Turn clock in black and white~~ (17 Dec 2026: captured on Mac OS 9 in SheepShaver, black and
+white; `audit/mac-4.0.5/captures-os9-bw/` in the private repo. The clock, its pressed state and the windoids' title bars now match; the
+map window's title bar is the System's (WDEF 1001 only calls WDEF 0), so Mac OS 9's doesn't stand for System 7.5's, which stays uncaptured
+in black and white). What is still open:
 
 **Shared with 3.0.1** (the skin draws them with the same code; docs/status-301.md, "What is left"): the Preferences' choices all work
 (Show Fleets Paths and Automatically Sort Planet List 7 Dec; 4.0.5's SortPlayerStars @171e7e is the same code, OpenPlayer @e000c reads
@@ -107,7 +110,7 @@ off); 3.0.1's is its ics8 200, exact too; both at (608, 1-2). In black and white
 ICN# 200 made small by the same rule (on one bit: black where any of the four is black; the rule is the highest index, not an OR of
 the indices, which is 91 pixels off s7-67). The clock a row lower (its ink from row 6, as both shots). The menu bar's
 right end now matches s7-67 but for the screen's rounded corner. Jake: the Ho! menu in the Apple menu's place is fine. The same frame serves 3.0.1 (checked against its shot 012). |
-| End Turn clock | `DrawTimeClock` @115af2, `EndTurnButtonShowing` @111944, `GrowMapWin` | done | PICT 5500 at the map's (1, 1), always shown while the turn is open (reports read or not), the turn's time ("%d:%02d", hours and minutes) in green (0, 187, 0) Geneva 9, a 2-pixel orange (255, 153, 0) seconds hand 23 long from (28, 30); a click ends the turn; PICT 5501 pressed. Shots 008 ("0:00"), 031 ("0:02"). Black and white (no capture): white time, black hand. |
+| End Turn clock | `DrawTimeClock` @115af2, `EndTurnButtonShowing` @111944, `GrowMapWin` | done | PICT 5500 at the map's (1, 1), always shown while the turn is open (reports read or not), the turn's time ("%d:%02d", hours and minutes) in green (0, 187, 0) Geneva 9, a 2-pixel orange (255, 153, 0) seconds hand 23 long from (28, 30); a click ends the turn; PICT 5501 pressed. Shots 008 ("0:00"), 031 ("0:02"). The time left-aligned at (20, 43) (the code's MoveTo; shot 008), not centred (fixed 17 Dec 2026). Pressed (FollowButtonClick @171d38): PICT 5501 alone, no time or hand; PICT 5500 alone while the pointer is off it (fixed 17 Dec 2026). Black and white (captured 17 Dec 2026 on Mac OS 9): white time, the hand a 2 x 2 pen from (29, 29) in a 50% grey pattern, black on white; straight hands match pixel for pixel, slanting ones within a few pixels (QuickDraw's line stepping not worked out). |
 | Report bubble | `DrawAnnounceBubble` @151f90 | done | the region at the map's bottom left (3 in, 185 x 79), the icon at (12, 12), the sentence from (50, 6) to the right less 8 in Geneva 9 (the bitmap's 12 CSS pixels: it was drawn at 9 and came out shrunk), 10-pixel lines, "more…" at (50, foot - 5). Shot 008, x3 crop: within a pixel. |
 | Scroll bars | System 7.5 (colour) | done | the map's (16 wide) and the Report Window's, and the panes' 12-wide ones, copied from shot 008's pixels: arrow boxes, dotted track aligned to the screen, thumb with its grip, the grow box; the panes' bars pale with outline arrows when there is nothing to scroll. The pale bar's outlined arrow is its own shape (10 wide, a 2-pixel tip), and the colony list's bar starts on the pane's rule: that bar now matches shot 008 in every pixel (21 Nov). |
 | Money pane | `DrawIncomeRect` @113340 | done | as before (shot 012). |

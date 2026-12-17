@@ -4642,8 +4642,11 @@ function panel301(panel, B) {
 // 4.0.5 shot 008 (3.0.1's shot 012 the same): colour, interior rows of the title bar: a #ccccff row, #eeeeee with a #ccccff left column and a
 // #9999cc right one, #777777 stripes on rows 3-13 (every other row) but for the close box (11 x 11 from the interior's x 8), the zoom box (11 x 11
 // ending 8 from the right) and the title (Chicago 12, centred in the window, stripes stopped 6 pixels each side); a #9999cc foot row. A windoid's
-// 9 rows: #9999cc, then #eeeeee / #888888 stripes, a 7 x 7 close box (black frame, white) at x 7, #9999cc. Black and white (no capture of 4.0.5
-// in black and white): the same shapes in black on white.
+// 9 rows: #9999cc, then #eeeeee / #888888 stripes, a 7 x 7 close box (black frame, white) at x 7, #9999cc (the windoids are the program's own
+// WDEF 1000; Claude's Mac OS 9 colour captures show them the same). Black and white: the windoids as captured on Mac OS 9 (drawWd75); the map
+// window's title bar (CreateMapWin's procID 0x3e98: the program's WDEF 1001 "Document", 112 bytes that only call the System's WDEF 0, so the
+// System draws it; Mac OS 9 draws its own Platinum shape in black and white, so that capture doesn't apply; no capture of System 7.5 in black
+// and white) the same shapes in black on white.
 const TB75 = { title: '', obs: null, on: null };
 function tbBox75(x, cx0, l, t, zoom) { // the close and zoom boxes' colours: dark top-left frame, light inner top-left, grey face, dark inner bottom-right
   const R = (h, v, w, hh, c) => { x.fillStyle = c; x.fillRect(l + h, t + v, w, hh); };
@@ -4675,7 +4678,11 @@ function drawWd75(cv, W) {
   const C = COLOUR3, R = (h, v, w, hh, c) => { x.fillStyle = c; x.fillRect(h, v, w, hh); };
   R(0, 0, W, 9, C ? '#eeeeee' : '#fff');
   if (C) { R(0, 0, W, 1, '#9999cc'); R(0, 8, W, 1, '#9999cc'); }
-  for (let v = 2; v <= 6; v += 2) { R(0, v, 6, 1, C ? '#888888' : '#000'); R(15, v, W - 15, 1, C ? '#888888' : '#000'); }
+  if (C) for (let v = 2; v <= 6; v += 2) { R(0, v, 6, 1, '#888888'); R(15, v, W - 15, 1, '#888888'); }
+  // (black and white: the program's own WDEF 1000 "Floating Window", so the same under any System; captured 17 Dec 2026 on Mac OS 9 in
+  // SheepShaver, black and white, Tech Spending's and the Report Window's: single dots every other pixel on rows 1, 3, 5 and 7, at x 0-4 and
+  // from 16 to the end, none in the 2-pixel gaps either side of the close box)
+  else for (let v = 1; v <= 7; v += 2) for (let h = 0; h < W; h += 2) if (h < 5 || h >= 16) R(h, v, 1, 1, '#000');
   R(7, 1, 7, 7, '#000'); R(8, 2, 5, 5, '#fff');
 }
 function frame75() {
@@ -4744,7 +4751,13 @@ function menuClock75() {
 // 4.0.5's clock (DrawTimeClock @115af2; EndTurnButtonShowing @111944: shown whenever the turn is open, reports read or not): PICT 5500, the time
 // the turn has taken (no time limit: hours and minutes, "%d:%02d") in its black window, green (0, 187, 0) in Geneva 9, and a seconds hand 23
 // pixels long from (28, 30), two pixels wide, orange (255, 153, 0), turning 6 degrees a second (shots 008, 031: "0:00" and "0:02").
-// A click on it ends the turn (ClickInMapWindow). Pressed: PICT 5501. In black and white (no capture): the hand black, the time white.
+// A click on it ends the turn (ClickInMapWindow). The time's pen is at (20, 43), left-aligned (DrawTimeClock's MoveTo; shot 008's "0:00" starts
+// at 20). Pressed (ClickInGalaxyMap -> FollowButtonClick @171d38): PICT 5501 alone, no time and no hand, and PICT 5500 alone while the pointer
+// is off it with the button still down; nothing redraws the time until the button is let go. In black and white (DrawTimeClock's other branch,
+// captured 17 Dec 2026 on Mac OS 9 in SheepShaver, black and white): the time white (ForeColor 30), the hand a 2 x 2 pen from (29, 29) in a 50%
+// grey pattern, black on white (ForeColor 33, BackColor 30, PenPat), so it shows as a checker: black dots on the face, white over the readout.
+// The pattern is the window's; here its black dots are where x + y is even in the clock's own pixels, as the capture has it. The straight hands
+// match the capture pixel for pixel; a slanting one can differ by a pixel at a step (QuickDraw's own line stepping, not worked out).
 const CK405 = { turn: null, t0: 0, last: '' };
 function clock405() {
   const a = A(), g = G(), wrap = document.getElementById('mapwrap'); if (!wrap) return;
@@ -4754,8 +4767,12 @@ function clock405() {
   if (!b) {
     b = a.el('button', { id: 'clock405', type: 'button', 'aria-label': 'End turn', 'aria-keyshortcuts': 'T', 'data-help': 'endTurn' }, a.el('canvas', { width: 60 * 4, height: 61 * 4 }));
     b.addEventListener('click', () => { const c = document.querySelector('#msg .clock'); if (c) c.click(); else a.doEndTurn(); });
-    b.addEventListener('pointerdown', () => { b.dataset.down = '1'; CK405.last = ''; clock405(); });
-    ['pointerup', 'pointerleave', 'pointercancel'].forEach(t => b.addEventListener(t, () => { delete b.dataset.down; CK405.last = ''; clock405(); }));
+    const set = (v) => { if (v) b.dataset.down = v; else delete b.dataset.down; CK405.last = ''; clock405(); };
+    b.addEventListener('pointerdown', () => set('1'));
+    b.addEventListener('pointerleave', () => { if (b.dataset.down) set('off'); }); // (FollowButtonClick: off it, PICT 5500 alone)
+    b.addEventListener('pointerenter', (e) => { if (b.dataset.down === 'off' && (e.buttons & 1)) set('1'); });
+    ['pointerup', 'pointercancel'].forEach(t => b.addEventListener(t, () => set('')));
+    document.addEventListener('pointerup', () => { if (b.dataset.down) set(''); });
     wrap.append(b);
   }
   b.hidden = false;
@@ -4763,11 +4780,16 @@ function clock405() {
   const secs = Math.floor((Date.now() - CK405.t0) / 1000), txt = Math.floor(secs / 3600) + ':' + String(Math.floor(secs / 60) % 60).padStart(2, '0'), ang = (secs % 60) * 6;
   const key = txt + '|' + ang + '|' + (b.dataset.down || ''); if (key === CK405.last) return; CK405.last = key;
   const cv = b.firstChild, x = cv.getContext('2d'); x.setTransform(4, 0, 0, 4, 0, 0); x.clearRect(0, 0, 60, 61); x.imageSmoothingEnabled = false;
-  const im = a.IMG[b.dataset.down ? 'dos:p5501' : 'dos:p5500'] || a.IMG['dos:p5500']; if (im && im.complete) x.drawImage(im, 0, 0);
-  x.font = G9; x.fillStyle = COLOUR3 ? 'rgb(0,187,0)' : '#fff'; const w = Math.ceil(x.measureText(txt).width); x.fillText(txt, Math.floor(29.5 - w / 2), 43);
-  const r = ang * Math.PI / 180, ex = 28 + Math.trunc(Math.sin(r) * 23), ey = 30 - Math.trunc(Math.cos(r) * 23);
-  x.fillStyle = COLOUR3 ? 'rgb(255,153,0)' : '#000'; // (QuickDraw's Line with a 2 x 2 pen: every point of the line, the pen's square to its right and below)
-  const n = Math.max(Math.abs(ex - 28), Math.abs(ey - 30)); for (let i = 0; i <= n; i++) { const px = Math.round(28 + (ex - 28) * i / n), py = Math.round(30 + (ey - 30) * i / n); x.fillRect(px, py, 2, 2); }
+  const im = a.IMG[b.dataset.down === '1' ? 'dos:p5501' : 'dos:p5500'] || a.IMG['dos:p5500']; if (im && im.complete) x.drawImage(im, 0, 0);
+  if (b.dataset.down) return; // (pressed, or the pointer off it: the picture alone)
+  x.font = G9; x.fillStyle = COLOUR3 ? 'rgb(0,187,0)' : '#fff'; x.fillText(txt, 20, 43);
+  // (the colour hand's start, (28, 30), is read in shots 008 and 031; the black-and-white one's, (29, 29), in the SheepShaver captures and the code)
+  // (the hand's end: MaTh 1000 / 1001, 100 x sin and cos of the degree truncated with pi 3.14159, as js/rules-405.js; times 23, over 100, truncated)
+  const r = ang * 3.14159 / 180, ox = COLOUR3 ? 28 : 29, oy = COLOUR3 ? 30 : 29, ex = ox + Math.trunc(23 * Math.trunc(100 * Math.sin(r)) / 100), ey = oy - Math.trunc(23 * Math.trunc(100 * Math.cos(r)) / 100);
+  const dot = (px, py) => { if (COLOUR3) { x.fillStyle = 'rgb(255,153,0)'; x.fillRect(px, py, 2, 2); return; }
+    for (let v = 0; v < 2; v++) for (let h = 0; h < 2; h++) { x.fillStyle = (px + h + py + v) % 2 ? '#fff' : '#000'; x.fillRect(px + h, py + v, 1, 1); } };
+  // (QuickDraw's Line with a 2 x 2 pen: every point of the line, the pen's square to its right and below)
+  const n = Math.max(Math.abs(ex - ox), Math.abs(ey - oy)); for (let i = 0; i <= n; i++) dot(Math.round(ox + (ex - ox) * i / n), Math.round(oy + (ey - oy) * i / n));
 }
 if (V4) setInterval(() => { if (document.getElementById('clock405') || (G() && document.documentElement.classList.contains('mac75'))) clock405(); }, 250);
 window.addEventListener('resize', () => { if (V3 && G()) { frame75(); if (document.documentElement.classList.contains('mac75')) A().renderPanel(); } }); // (the players and budget pane follows the window's height)
