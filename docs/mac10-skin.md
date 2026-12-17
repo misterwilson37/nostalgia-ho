@@ -231,9 +231,18 @@ Any ruleset can be played in this skin. What 1.0 never had, it draws as follows.
   star gone supernova inverts the whole screen and back twice, a one-bit Mac's flash; then the map's nova and wreck pictures. Not when
   the browser asks for reduced motion.
 
+- **The players' faces** in those dialogs (Players, Give, Send Message, Surrender, 17 Dec 2026: `installFaces`): the 1.2 skin draws the DOS
+  game's icons; here each player is the picture the map gives them, you the cowboy hat, a rival his bad guy or her bad gal (`badOf`). In
+  every language, as the map's pictures.
+- **The rank picture** (Rank history, the Master Point List, 17 Dec 2026): a sheriff's tin star in one bit (`tools/skins/mac10_ships.py`,
+  `m10badge.png`), the same for every rank, in place of the later versions' pictures (`js/skins/mac10/style.css`).
+- **Battles with many groups** (17 Dec 2026): five rows a side at full size; more, half-size rows of 20, nine at most, the last gathering
+  the rest ("6 more groups, 6 of 6 ships").
+
 **Still 1.2's or the remake's, with no 1.0 look:**
-- the insides of the later rulesets' dialogs above (1.2's lists, sliders and words), Radical tech's hand, the Halls of Fame and Shame
-  and the Master Point list (not looked at on 17 Dec: they need a finished game);
+- the rest of the later rulesets' dialogs' insides: 1.0 and 1.2 share System 6's lists, sliders, check boxes and Chicago and Geneva, so
+  those are 1.0's too; the words are the remake's or the ruleset's. The Halls of Fame and Shame and the Master Point List are in 1.0's frame
+  (looked at under the 4.0.5 rules, empty, 17 Dec); a Hall with entries has not been seen. Radical tech's hand not seen (it needs projects);
 - the remake's own screens (the hot-seat cover, online play, the title's account).
 
 ## Languages
@@ -273,8 +282,9 @@ was translated).
 What was drawn that day ("Drawn for it, 17 December 2026" above), each looked at in Playwright screenshots at 1100 x 800:
 - The ship pictures at six times their size on black and on white, beside the manual's colony and bandit; List Ship Types with the scout.
 - The battle window under the 5.0.5, 4.0.5, 3.0.1 and 1.0 rules (headless turns played until battles were fought, the largest opened):
-  mid-shot, and after Skip; a battle the viewer lost with only a colony there (the "final report" line); at 844 x 390 too. Not seen: a battle
-  lost in its first round (the "?" side), and one with more than five groups a side (the half-size pictures): both are in the code only.
+  mid-shot, and after Skip; a battle the viewer lost with only a colony there (the "final report" line); at 844 x 390 too. Seen 17 Dec 2026, from
+  battle records altered by hand: a battle lost in its first round (the "?" side, "Enough to annihilate you.", "You were destroyed
+  immediately.") and one with sixteen groups a side, which had overlapped (rows of 11 pixels) and now gathers its rows as above.
 - Players, Give, Preferences, Rank history, Your points, Explored Stars and Auto Play in the 1.0 frame; Name a Star (4.0.5's words), its
   Cancel closing it; a supernova report (the page inverted, then back) and "Oh No! It's armageddon!" (the shake, then back), each made by
   putting the report in the queue by hand.
@@ -284,3 +294,10 @@ What was drawn that day ("Drawn for it, 17 December 2026" above), each looked at
 - `tools/display-audit.js mac10 --gaps`: 0 gaps; `tools/ui-lang-audit.js mac10`: all five languages ok; `tools/notes-check.js`: ok. No ruleset changed.
 - The 1.2 skin's Name a Star had written "null" above its words (an empty picture item appended as text): fixed in `js/skins/mac12/ui.js`, and
   seen fixed there under the 5.0.5 rules.
+
+## Checked (17 December 2026, later)
+
+- The two battle cases above; the Halls of Fame and Shame and the Master Point List under the 4.0.5 rules (empty); Players, Give, Send
+  Message, Surrender and Rank history with the 1.0 faces and the tin star (Playwright screenshots, 1100 x 800).
+- `tools/real-play.js --skin=mac10 --rules=405,original --size=desktop`: 2 of 2 passed, with the warnings it gave before 17 Dec;
+  `tools/ui-lang-audit.js mac10`: all five languages ok.

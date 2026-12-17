@@ -397,7 +397,9 @@ window.HOMAC10_BUILD = (K) => {
     }
     const ownerOf = (L) => { const x = L.find(y => !y.planet && y.units.length); return x ? b.start[x.units[0]].o : L.some(y => y.planet) ? b.planetOwner : null; };
     if (lists.length === 2 && ownerOf(lists[0]) != null && foe(ownerOf(lists[0])) && !(ownerOf(lists[1]) != null && foe(ownerOf(lists[1])))) lists.reverse();
-    const cols = [0, 1].map(ci => (lists[ci] || []).slice().sort((p, q) => (q.planet ? 1 : 0) - (p.planet ? 1 : 0)).map((x, row) => Object.assign(x, { ci, row, o: x.planet ? b.planetOwner : b.start[x.units[0]].o })));
+    // (five rows a side at full size; more, half-size rows of 20, nine at most: past that the last row gathers the rest, "7 more groups")
+    const MAXR = 9, gather = (L) => (L.length <= MAXR ? L : L.slice(0, MAXR - 1).concat([{ more: L.length - MAXR + 1, units: L.slice(MAXR - 1).flatMap(y => y.units), planet: false }]));
+    const cols = [0, 1].map(ci => gather((lists[ci] || []).slice().sort((p, q) => (q.planet ? 1 : 0) - (p.planet ? 1 : 0))).map((x, row) => Object.assign(x, { ci, row, o: x.planet ? b.planetOwner : b.start[x.units[0]].o })));
     const owners = cols.map(L => (L.length ? L[0].o : null));
     const where = new Map(), planetCell = cols.flat().find(x => x.planet);
     cols.flat().forEach(x => x.units.forEach(i => where.set(i, x)));
@@ -423,11 +425,11 @@ window.HOMAC10_BUILD = (K) => {
     const x = field.x; x.imageSmoothingEnabled = false;
     const pic = (n) => { const im = PIC[n]; return im && im.complete && im.naturalWidth ? im : null; };
     const faceOf = (o) => (o === me ? 'colony' : o != null && g.players[o] ? badFor(g.players[o]) : 'unexplored');
-    const n0 = Math.max(1, ...cols.map(L => L.length)), RH = Math.min(36, Math.floor((FH - 46) / n0)), IS = RH >= 34 ? 32 : 16;
+    const n0 = Math.max(1, ...cols.map(L => L.length)), RH = n0 <= 5 ? 36 : 20, IS = n0 <= 5 ? 32 : 16;
     // (each side's words at its outer edge, its ships between them and the middle, the front one nearest the other side: the shots cross the open middle)
     const WD = 100, STEP = IS === 32 ? 28 : 14, MAXI = 3;
     const iconAt = (gr, j) => { const x0 = gr.ci ? W - 8 - WD - IS - STEP * (MAXI - 1) + STEP * j : 8 + WD + STEP * (MAXI - 1) - STEP * j; return { x: x0, y: 44 + RH * gr.row + Math.floor((RH - IS) / 2) }; };
-    const draw1 = (im, p, flip) => { if (!im) return; if (!flip) { x.drawImage(im, p.x, p.y, IS, IS); return; } x.save(); x.translate(p.x + IS, p.y); x.scale(-1, 1); x.drawImage(im, 0, 0, IS, IS); x.restore(); };
+    const draw1 = (im, p, flip, d) => { const z = d || IS; if (!im) return; if (!flip) { x.drawImage(im, p.x, p.y, z, z); return; } x.save(); x.translate(p.x + z, p.y); x.scale(-1, 1); x.drawImage(im, 0, 0, z, z); x.restore(); };
     const gray = (() => { const c = document.createElement('canvas'); c.width = 2; c.height = 2; const q = c.getContext('2d'); q.fillStyle = '#000'; q.fillRect(0, 0, 1, 1); q.fillRect(1, 1, 1, 1); return x.createPattern(c, 'repeat'); })();
     const T = (t, h, v, o) => field.text(t, h, v, K.G9, Object.assign({ color: '#fff' }, o || {}));
     const left = (gr) => (gr.planet ? (pop > 0.0005 ? 1 : 0) : gr.units.filter(i => alive[i]).length);
@@ -437,7 +439,7 @@ window.HOMAC10_BUILD = (K) => {
       [0, 1].forEach(ci => {
         const o = owners[ci]; if (o == null) return;
         const hx = ci ? W - 40 : 8;
-        draw1(pic(faceOf(o)), { x: hx, y: 4 }, false);
+        draw1(pic(faceOf(o)), { x: hx, y: 4 }, false, 32);
         const nm = o === me ? 'You' : g.players[o].name; if (ci) T(nm, 0, 22, { right: W - 46 }); else T(nm, 46, 22);
         const gone = !cols[ci].some(gr => left(gr));
         if (gone && !(blind && ci && foe(o))) { x.strokeStyle = '#fff'; x.lineWidth = 2; x.beginPath(); x.moveTo(hx + 1, 5); x.lineTo(hx + 31, 35); x.moveTo(hx + 1, 35); x.lineTo(hx + 31, 5); x.stroke(); }
@@ -452,10 +454,10 @@ window.HOMAC10_BUILD = (K) => {
           const n = left(gr), N = gr.planet ? 1 : gr.units.length, flip = ci === 1;
           const im = pic(gr.planet ? faceOf(gr.o) : 'ship-' + (design(gr.units[0]).type || 'fighter')) || pic('ship-fighter');
           const shown = Math.max(1, Math.min(MAXI, n || 1));
-          for (let j = shown - 1; j >= 0; j--) draw1(im, iconAt(gr, j), flip && !gr.planet);
-          if (!n) { const p0 = iconAt(gr, 0); x.fillStyle = gray; x.fillRect(p0.x, p0.y, IS, IS); }
-          const words = gr.planet ? [s ? s.name : '', `${nice(H().popNum(g, pop))} people`] : [design(gr.units[0]).name, n ? `${n} of ${N}` : 'destroyed'];
-          const base = 44 + RH * gr.row + Math.floor(RH / 2), fit = (t) => { let u = t; while (u.length > 1 && field.width(u, K.G9) > WD - 4) u = u.slice(0, -1); return u === t ? t : u.slice(0, -1) + '…'; };
+          if (!gr.more) for (let j = shown - 1; j >= 0; j--) draw1(im, iconAt(gr, j), flip && !gr.planet);
+          if (!n && !gr.more) { const p0 = iconAt(gr, 0); x.fillStyle = gray; x.fillRect(p0.x, p0.y, IS, IS); }
+          const words = gr.more ? [`${gr.more} more groups`, `${n} of ${N} ships`] : gr.planet ? [s ? s.name : '', `${nice(H().popNum(g, pop))} people`] : [design(gr.units[0]).name, n ? `${n} of ${N}` : 'destroyed'];
+          const base = 44 + RH * gr.row + Math.floor(RH / 2), fit = (t) => { let u = t; while (u.length > 1 && field.width(u, K.G9) > (IS === 32 ? WD - 4 : WD + 36)) u = u.slice(0, -1); return u === t ? t : u.slice(0, -1) + '…'; };
           const put = (t, v) => (ci ? T(fit(t), 0, v, { right: W - 8 }) : T(fit(t), 8, v));
           if (IS === 32) words.forEach((t, i) => put(t, base + 12 * i - 2)); else put(words.join(', '), base + 4);
         });
@@ -914,6 +916,24 @@ window.HOMAC10_BUILD = (K) => {
     return { File: M.File, Edit: M.Edit, Windows: M.Windows, Ships: M.Ships, Galaxy: M.Galaxy, Options: M.Options };
   }
 
+  // The players' faces in the later rulesets' windows (Players, Give, Send Message, Surrender, the players' pane ...): the 1.2 skin draws them
+  // from the DOS game's icons (dos:i / dos:s 1000 you, 2000 + face another, + 500 a woman). In this skin each is the player's own picture
+  // from the map: you the cowboy hat, a rival his bad guy or her bad gal (badOf: by the rival's place, as the map). The table's entries
+  // answer with 1.0's picture while a game is open, and with the DOS one otherwise (a later page may set them: the setter keeps it).
+  let facesIn = false;
+  function installFaces() {
+    const a = A(); if (facesIn || !a || !a.IMG) return; facesIn = true;
+    const ready = (im) => im && im.complete && im.naturalWidth;
+    const hook = (key, pick) => {
+      let orig = a.IMG[key];
+      Object.defineProperty(a.IMG, key, { configurable: true, enumerable: true, set(v) { orig = v; }, get() { const im = G() && K.own() ? PIC[pick()] : null; return ready(im) ? im : orig; } });
+    };
+    for (const k of ['i', 's']) {
+      hook(`dos:${k}1000`, () => 'colony'); hook(`dos:${k}1500`, () => 'colony');
+      for (let f = 0; f < 20; f++) { hook(`dos:${k}${2000 + f}`, () => badOf(f, false)); hook(`dos:${k}${2500 + f}`, () => badOf(f, true)); }
+    }
+  }
+
   // Name a Star (later rulesets: 1.0 named no winner, and had no ranks): 1.2's dialog (DLOG 4050) in 1.0's frame, the remake's own layout in
   // the manner of the manual's dialogs (Jake, 17 Dec 2026: free rein): the cowboy planet where 1.2 had its picture, the ruleset's words in
   // Chicago, the field, Cancel and OK (the default). The form and what it does are the page's own (openNameStar).
@@ -1007,7 +1027,7 @@ window.HOMAC10_BUILD = (K) => {
     // docs/12-findings.md), which is 1.2's own fault; 1.0.1's shows in every look.
     endTurnShown: () => !G() || H().rules(G()).id !== '10' || H().fixed(G(), 'endTurnButton'),
     endTurnUnseenOn: null,
-    panel(panel, B) { if (en()) return panel10(panel, B || {}); const low = document.getElementById('low10'); if (low) low.remove(); document.documentElement.classList.remove('mac10lay', 'mac10help'); if (panel0) panel0(panel, B); },
+    panel(panel, B) { installFaces(); if (en()) return panel10(panel, B || {}); const low = document.getElementById('low10'); if (low) low.remove(); document.documentElement.classList.remove('mac10lay', 'mac10help'); if (panel0) panel0(panel, B); },
     afterTurn: (go) => { const a = A(); if (a && a.Prefs && a.Prefs.m10report !== false && closed.has('report')) { closed.delete('report'); saveClosed(); } return afterTurn0 ? afterTurn0(go) : go(); },
     leftoverMenu: 'Options',
     get menuLayout() { return menu10(); },

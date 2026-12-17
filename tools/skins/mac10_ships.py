@@ -18,7 +18,7 @@ hats, so the ships are the frontier's, flying right:
 - decoy (the Decoy, 5.0.5): a false front, a saloon's painted face propped up from behind.
 
 Each is drawn with PIL's unsmoothed primitives on a 32 x 32 grid: 1 the body (white), 2 ink (black), 3 dither (a 50% checker). The rim
-is every clear pixel touching the picture (8 ways). Run: python3 -I tools/skins/mac10_ships.py (adds them to the skin's manifest).
+is every clear pixel touching the picture (8 ways). Also the rank picture, m10badge.png (a sheriff's tin star, 64 x 64; badge below). Run: python3 -I tools/skins/mac10_ships.py (adds them to the skin's manifest).
 """
 import json, os, random
 from PIL import Image, ImageDraw
@@ -131,22 +131,48 @@ def decoy(d):
     d.line([(3, 26), (27, 26)], fill=INK)
 
 
+
+def badge(d):
+    """The rank picture (Rank history, the Master Point List: later rulesets' ranks; 1.0 had none): a sheriff's tin star, 64 x 64, its six
+    points tipped with balls, a ring round the middle with a small star stamped in it. The same for every rank."""
+    import math
+    c, R, r = 32, 25, 13
+    pts = []
+    for k in range(12):
+        a = math.pi / 2 + k * math.pi / 6
+        rr = R if k % 2 == 0 else r
+        pts.append((round(c + rr * math.cos(a)), round(c - rr * math.sin(a))))
+    d.polygon(pts, fill=DITH, outline=INK)
+    for k in range(6):
+        a = math.pi / 2 + k * math.pi / 3
+        x, y = round(c + (R + 3) * math.cos(a)), round(c - (R + 3) * math.sin(a))
+        d.ellipse((x - 3, y - 3, x + 3, y + 3), fill=BODY, outline=INK)
+    d.ellipse((c - 11, c - 11, c + 11, c + 11), fill=BODY, outline=INK)
+    d.ellipse((c - 8, c - 8, c + 8, c + 8), fill=None, outline=INK)
+    small = []  # a small star stamped in the ring
+    for k in range(10):
+        a = math.pi / 2 + k * math.pi / 5
+        rr = 6 if k % 2 == 0 else 2.5
+        small.append((round(c + rr * math.cos(a)), round(c - rr * math.sin(a))))
+    d.polygon(small, fill=INK, outline=INK)
+
+
 SHIPS = {'scout': scout, 'fighter': fighter, 'colony': colony, 'satellite': satellite, 'tanker': tanker, 'dread': dread, 'bio': bio, 'decoy': decoy}
 
 
-def render(draw):
-    im = Image.new('L', (32, 32), 0)
+def render(draw, N=32):
+    im = Image.new('L', (N, N), 0)
     draw(ImageDraw.Draw(im))
     px = im.load()
-    out = Image.new('RGBA', (32, 32), (0, 0, 0, 0))
+    out = Image.new('RGBA', (N, N), (0, 0, 0, 0))
     W, B = (255, 255, 255, 255), (0, 0, 0, 255)
-    for y in range(32):
-        for x in range(32):
+    for y in range(N):
+        for x in range(N):
             v = px[x, y]
             if v == BODY: out.putpixel((x, y), W)
             elif v == INK: out.putpixel((x, y), B)
             elif v == DITH: out.putpixel((x, y), B if (x + y) % 2 else W)
-            elif any(0 <= x + i < 32 and 0 <= y + j < 32 and px[x + i, y + j] for i in (-1, 0, 1) for j in (-1, 0, 1)): out.putpixel((x, y), W)  # the rim
+            elif any(0 <= x + i < N and 0 <= y + j < N and px[x + i, y + j] for i in (-1, 0, 1) for j in (-1, 0, 1)): out.putpixel((x, y), W)  # the rim
     return out
 
 
@@ -156,9 +182,10 @@ def main():
     for k, f in SHIPS.items():
         render(f).save(os.path.join(OUT, 'sprites', 'm10ship-' + k + '.png'))
         names.append('m10ship-' + k)
+    render(badge, 64).save(os.path.join(OUT, 'sprites', 'm10badge.png')); names.append('m10badge')
     mf = os.path.join(OUT, 'manifest.json')
     with open(mf) as fh: man = json.load(fh)
-    man['sprites'] = sorted(set(n for n in man['sprites'] if not n.startswith('m10ship-')) | set(names))
+    man['sprites'] = sorted(set(n for n in man['sprites'] if not n.startswith('m10ship-') and n != 'm10badge') | set(names))
     with open(mf, 'w') as fh:
         json.dump(man, fh, indent=1)
         fh.write('\n')
