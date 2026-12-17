@@ -10,6 +10,8 @@ const PIC = {};
 // (tools/skins/mac10_icons.py: read from the 300 dpi scans pixel for pixel; bad1-bad9 the bad guys, the manual's first)
 for (const n of ['colony', 'explored', 'unexplored', 'red', 'nova', 'wreck'].concat([...Array(19).keys()].flatMap(i => ['bad' + (i + 1), 'gal' + (i + 1)]))) for (const s of ['', '-sel']) { const im = new Image(); im.src = DIR + 'm10' + n + s + '.png'; PIC[n + s] = im; }
 { const im = new Image(); im.src = DIR + 'm10fleet.png'; PIC.fleet = im; }
+// the ships (tools/skins/mac10_ships.py: the remake's own, in the manual's manner; 1.0's manual shows none)
+for (const n of ['scout', 'fighter', 'colony', 'satellite', 'tanker', 'dread', 'bio', 'decoy']) { const im = new Image(); im.src = DIR + 'm10ship-' + n + '.png'; PIC['ship-' + n] = im; }
 { const im = new Image(); im.src = DIR + 'm10halo.png'; PIC.halo = im; }
 const COVER = new Image(); COVER.src = DIR + 'cover.png';
 // which windows are closed (a window's close box, the Windows menu), kept for the next game as the program kept them ("Spaceward Ho!
@@ -364,6 +366,147 @@ window.HOMAC10_BUILD = (K) => {
     });
     L.push(cap(b.sides.map(o => `${who(o)} lost ${b.lost && b.lost[o] || 0}`).join('; ')) + '.' + (b.planetDied && !lost ? ` The colony on ${s.name} was wiped out.` : ''));
     const list = BTXT.get(g) || []; list.push({ year: g.year, star: b.star, lines: L }); BTXT.set(g, list);
+  }
+
+  // Graphic battles (pp. 30-31, 40): 1.0 drew its battles, but the manual shows none ("Graphic battles are not meant to show realistically how
+  // the battle went -- just what happened. Showing animated ship-to-ship combat would be neat, but it's not really what this game is all
+  // about", p. 31). So this one is the remake's own (Jake, 17 Dec 2026: "It's all imagined, so you have free rein"), in the manner of 1.0's
+  // dialogs: the double frame, "Battle at Sol in 2040" in Chicago at the top as "Ship Building Queue For Albireo" is, the fight on the
+  // Star Map's black, a line of Geneva under it saying what each shot did, Skip and Done. Each side under its star's picture (yours the cowboy
+  // hat, a rival's his bad guy) and its owner's name; each group a row of its ships' pictures (tools/skins/mac10_ships.py), four at most, the
+  // other side's facing left, with the design's name and how many are left. A shot is a dotted line from the shooter to the target, the target
+  // flashes, a ship destroyed bursts and is gone; a side with nothing left is crossed out. As the text (battleText10, p. 31): a battle you lost
+  // stops before its last round ("your ships were destroyed before they could send in a final report"), and lost in its first, you see
+  // nothing of the other side ("you'll have no idea how many enemy ships were there -- just that there were enough to annihilate you").
+  // The pace is the remake's battle speed (1.2's: a shot every half second at the middle setting; every shot, or a group's last of its turn).
+  function battle10(b, k) {
+    const a = A(), g = G(), el = a.el, me = ME(), rs = H().rules(g), s = g.stars[b.star];
+    const W = 442, FH = 232, TICK = 1000 / 60, VB = k && k.verBattle ? k.verBattle() : { f: 1, full: true }, SPEED = Math.max(4, Math.round(30 * VB.f));
+    const viewer = b.sides.includes(me) ? me : b.sides[0];
+    const foe = (o) => o !== viewer && !H().isAllied(g, o, viewer);
+    const who = (o) => (o === me ? 'you' : g.players[o] ? g.players[o].name : '?'), poss = (o) => (o === me ? 'your' : `${who(o)}’s`), cap = (t) => t.charAt(0).toUpperCase() + t.slice(1);
+    const design = (i) => { const u = b.start[i]; return (u && H().getDesign(g, u.o, u.did)) || { type: u ? u.t : 'fighter', name: u && H().TYPES && H().TYPES[u.t] ? H().TYPES[u.t].name : 'ship' }; };
+    const unitName = (i) => `${poss(b.start[i] ? b.start[i].o : -1)} ${design(i).name}`;
+    // the groups: the record's own (b.grp: the fight's, the colony's first), else one a design; the viewer's side on the left
+    let lists;
+    if (b.grp) lists = b.grp.map(L => L.map(x => (x === -1 ? { planet: true, units: [] } : { units: x.slice() })));
+    else {
+      lists = [[], []];
+      if (b.planetOwner >= 0) lists[foe(b.planetOwner) ? 1 : 0].push({ planet: true, units: [] });
+      const by = new Map(); b.start.forEach((u, i) => { const key = u.o + ':' + u.did; if (!by.has(key)) { by.set(key, { units: [] }); lists[foe(u.o) ? 1 : 0].push(by.get(key)); } by.get(key).units.push(i); });
+    }
+    const ownerOf = (L) => { const x = L.find(y => !y.planet && y.units.length); return x ? b.start[x.units[0]].o : L.some(y => y.planet) ? b.planetOwner : null; };
+    if (lists.length === 2 && ownerOf(lists[0]) != null && foe(ownerOf(lists[0])) && !(ownerOf(lists[1]) != null && foe(ownerOf(lists[1])))) lists.reverse();
+    const cols = [0, 1].map(ci => (lists[ci] || []).slice().sort((p, q) => (q.planet ? 1 : 0) - (p.planet ? 1 : 0)).map((x, row) => Object.assign(x, { ci, row, o: x.planet ? b.planetOwner : b.start[x.units[0]].o })));
+    const owners = cols.map(L => (L.length ? L[0].o : null));
+    const where = new Map(), planetCell = cols.flat().find(x => x.planet);
+    cols.flat().forEach(x => x.units.forEach(i => where.set(i, x)));
+    // what the viewer knows (p. 31)
+    const lost = b.sides.includes(me) && b.survivors && !b.survivors[me];
+    const rounds = lost ? b.rounds.slice(0, -1) : b.rounds;
+    const blind = lost && b.rounds.length === 1;
+    // the state as the shots go
+    const alive = b.start.map(() => true); let pop = b.pop0;
+    const apply = (ev) => { if (ev.p) { if (ev.php != null) pop = ev.php / 1000; } else if (ev.k) alive[ev.ti] = false; };
+    // the dialog
+    const field = K.qdCanvas(W, FH, 'Battle'); field.c.style.cssText = K.at20([30, 14, 30 + FH, 14 + W]);
+    const roundEl = label('', [8, 330, 24, 456]); roundEl.style.textAlign = 'right';
+    const line = K.raw('span', '', { class: 'dt20', style: K.at20([266, 16, 292, 456]) + ';white-space:normal;overflow:hidden;line-height:12px;font:' + K.G9 });
+    line.setAttribute('aria-live', 'polite');
+    let stop = false, skip = false;
+    const skipB = button('Skip', [301, 290, 320, 350], () => { skip = true; });
+    const box = K.dlog20(470, 332, label(`Battle at ${s ? s.name : '?'} in ${b.year}`, [8, 16, 24, 320]), roundEl, field.c, line, skipB,
+      button('Done', [301, 381, 320, 441], () => a.closeModal(), { def: true }));
+    a.modal('', box, { cls: 'mac12 dl20w mac10dlg', label: `Battle at ${s ? s.name : '?'}`, onClose: () => { stop = true; } });
+    const say = (t) => { line.textContent = t; };
+    // the drawing
+    const x = field.x; x.imageSmoothingEnabled = false;
+    const pic = (n) => { const im = PIC[n]; return im && im.complete && im.naturalWidth ? im : null; };
+    const faceOf = (o) => (o === me ? 'colony' : o != null && g.players[o] ? badFor(g.players[o]) : 'unexplored');
+    const n0 = Math.max(1, ...cols.map(L => L.length)), RH = Math.min(36, Math.floor((FH - 46) / n0)), IS = RH >= 34 ? 32 : 16;
+    // (each side's words at its outer edge, its ships between them and the middle, the front one nearest the other side: the shots cross the open middle)
+    const WD = 100, STEP = IS === 32 ? 28 : 14, MAXI = 3;
+    const iconAt = (gr, j) => { const x0 = gr.ci ? W - 8 - WD - IS - STEP * (MAXI - 1) + STEP * j : 8 + WD + STEP * (MAXI - 1) - STEP * j; return { x: x0, y: 44 + RH * gr.row + Math.floor((RH - IS) / 2) }; };
+    const draw1 = (im, p, flip) => { if (!im) return; if (!flip) { x.drawImage(im, p.x, p.y, IS, IS); return; } x.save(); x.translate(p.x + IS, p.y); x.scale(-1, 1); x.drawImage(im, 0, 0, IS, IS); x.restore(); };
+    const gray = (() => { const c = document.createElement('canvas'); c.width = 2; c.height = 2; const q = c.getContext('2d'); q.fillStyle = '#000'; q.fillRect(0, 0, 1, 1); q.fillRect(1, 1, 1, 1); return x.createPattern(c, 'repeat'); })();
+    const T = (t, h, v, o) => field.text(t, h, v, K.G9, Object.assign({ color: '#fff' }, o || {}));
+    const left = (gr) => (gr.planet ? (pop > 0.0005 ? 1 : 0) : gr.units.filter(i => alive[i]).length);
+    function paint() {
+      field.c.dataset.t = '';
+      x.fillStyle = '#000'; x.fillRect(0, 0, W, FH);
+      [0, 1].forEach(ci => {
+        const o = owners[ci]; if (o == null) return;
+        const hx = ci ? W - 40 : 8;
+        draw1(pic(faceOf(o)), { x: hx, y: 4 }, false);
+        const nm = o === me ? 'You' : g.players[o].name; if (ci) T(nm, 0, 22, { right: W - 46 }); else T(nm, 46, 22);
+        const gone = !cols[ci].some(gr => left(gr));
+        if (gone && !(blind && ci && foe(o))) { x.strokeStyle = '#fff'; x.lineWidth = 2; x.beginPath(); x.moveTo(hx + 1, 5); x.lineTo(hx + 31, 35); x.moveTo(hx + 1, 35); x.lineTo(hx + 31, 5); x.stroke(); }
+      });
+      x.fillStyle = '#fff'; x.fillRect(8, 40, W - 16, 1);
+      cols.forEach((L, ci) => {
+        if (blind && ci === 1) { // (p. 31: "you'll have no idea how many enemy ships were there")
+          draw1(pic('unexplored'), iconAt({ ci, row: 0 }, 0), false);
+          T('Enough to annihilate you.', 0, 44 + Math.floor(RH / 2) + 4, { right: W - 8 - IS - 8 }); return;
+        }
+        L.forEach(gr => {
+          const n = left(gr), N = gr.planet ? 1 : gr.units.length, flip = ci === 1;
+          const im = pic(gr.planet ? faceOf(gr.o) : 'ship-' + (design(gr.units[0]).type || 'fighter')) || pic('ship-fighter');
+          const shown = Math.max(1, Math.min(MAXI, n || 1));
+          for (let j = shown - 1; j >= 0; j--) draw1(im, iconAt(gr, j), flip && !gr.planet);
+          if (!n) { const p0 = iconAt(gr, 0); x.fillStyle = gray; x.fillRect(p0.x, p0.y, IS, IS); }
+          const words = gr.planet ? [s ? s.name : '', `${nice(H().popNum(g, pop))} people`] : [design(gr.units[0]).name, n ? `${n} of ${N}` : 'destroyed'];
+          const base = 44 + RH * gr.row + Math.floor(RH / 2), fit = (t) => { let u = t; while (u.length > 1 && field.width(u, K.G9) > WD - 4) u = u.slice(0, -1); return u === t ? t : u.slice(0, -1) + '…'; };
+          const put = (t, v) => (ci ? T(fit(t), 0, v, { right: W - 8 }) : T(fit(t), 8, v));
+          if (IS === 32) words.forEach((t, i) => put(t, base + 12 * i - 2)); else put(words.join(', '), base + 4);
+        });
+      });
+    }
+    const front = (gr) => iconAt(gr, 0);
+    const mid = (gr) => { const p = front(gr); return { x: p.x + (gr.ci ? 0 : IS), y: p.y + IS / 2 }; };
+    const wait = (ms) => new Promise(res => { const t1 = performance.now() + ms, f = () => (stop || skip || performance.now() >= t1 ? res() : setTimeout(f, Math.min(TICK, t1 - performance.now()))); f(); });
+    async function shot(ev, sGr, tGr, kill) {
+      const p = mid(sGr), q = mid(tGr), t0 = front(tGr);
+      paint(); x.save(); x.strokeStyle = '#fff'; x.lineWidth = 1; x.setLineDash([2, 2]); x.beginPath(); x.moveTo(p.x, p.y + 0.5); x.lineTo(q.x, q.y + 0.5); x.stroke(); x.restore();
+      await wait(SPEED * TICK / 3); if (stop || skip) return;
+      a.Sound.play(kill ? 3003 : ev.snd || 3000);
+      x.globalCompositeOperation = 'difference'; x.fillStyle = '#fff'; x.fillRect(t0.x, t0.y, IS, IS); x.globalCompositeOperation = 'source-over'; // (the target flashes)
+      await wait(SPEED * TICK / 3); if (stop || skip) return;
+      if (kill) { paint(); const c0 = { x: t0.x + IS / 2, y: t0.y + IS / 2 }; x.fillStyle = '#000'; x.fillRect(t0.x, t0.y, IS, IS); x.strokeStyle = '#fff'; x.lineWidth = 1; x.beginPath();
+        for (let r = 0; r < 8; r++) { const an = r * Math.PI / 4, r0 = IS / 8, r1 = IS / 2 - 1; x.moveTo(Math.round(c0.x + r0 * Math.cos(an)) + 0.5, Math.round(c0.y + r0 * Math.sin(an)) + 0.5); x.lineTo(Math.round(c0.x + r1 * Math.cos(an)) + 0.5, Math.round(c0.y + r1 * Math.sin(an)) + 0.5); }
+        x.stroke(); await wait(SPEED * TICK / 3); }
+    }
+    const shotText = (ev, r) => {
+      const by = ev.si >= 0 ? cap(unitName(ev.si)) : `The planet ${s ? s.name : ''}`, at = ev.p ? `${s ? s.name : 'the planet'}` : unitName(ev.ti);
+      return `Round ${r + 1}: ${by} ${ev.p ? (ev.php === 0 ? 'wiped out the colony on' : 'fired on') : ev.k ? 'destroyed' : 'hit'} ${at}.`;
+    };
+    const summary = () => cap(b.sides.map(o => `${who(o)} lost ${(b.lost && b.lost[o]) || 0}`).join('; ')) + '.' + (b.planetDied ? ` The colony on ${s ? s.name : '?'} was wiped out.` : '');
+    paint();
+    (async () => {
+      if (blind) { say(rs.battleLines && rs.battleLines.destroyed ? rs.battleLines.destroyed : 'You were destroyed immediately.'); skip = true; }
+      for (let r = 0; r < rounds.length && !stop && !skip; r++) {
+        roundEl.textContent = `Round ${r + 1}`;
+        const R = []; for (const E of rounds[r]) { for (const p of E.pre || []) R.push(Object.assign({ a: E.a, t: E.t, q: 1 }, p)); R.push(E); }
+        for (let e = 0; e < R.length && !stop && !skip;) {
+          let n = 1; // (not fully animated: a group's last shot of its turn, the others counted, as 1.2's)
+          if (!VB.full) while (R[e + n] && R[e + n].si === R[e].si && R[e + n].a === R[e].a && !R[e + n - 1].k) n++;
+          for (let j = 0; j < n - 1; j++) apply(R[e + j]);
+          const ev = R[e + n - 1], sGr = ev.si >= 0 ? where.get(ev.si) : planetCell, tGr = ev.p ? planetCell : where.get(ev.ti);
+          if (ev.q || !sGr || !tGr) apply(ev);
+          else { const kill = ev.p ? ev.php === 0 : !!ev.k; await shot(ev, sGr, tGr, kill); apply(ev); say(shotText(ev, r)); paint(); await wait(SPEED * TICK / 3); }
+          e += n;
+        }
+      }
+      if (stop) return;
+      // the end: every shot counted (Skip), or the last round left out of a battle you lost (p. 31)
+      for (const R of rounds) for (const ev of R) { for (const p of ev.pre || []) apply(p); apply(ev); }
+      if (b.popR && b.popR.length) pop = b.popR[Math.max(0, rounds.length - 1)];
+      if (lost) { b.start.forEach((u, i) => { if (u.o === me) alive[i] = false; }); if (b.planetOwner === me) pop = 0; }
+      roundEl.textContent = rounds.length ? `Round ${rounds.length}` : '';
+      paint();
+      say(lost && !blind ? 'Your ships were destroyed before they could send in a final report. ' + summary() : blind ? line.textContent : summary());
+      skipB.disabled = true;
+    })();
+    return true;
   }
 
   // The Help Window (p. 7; the figure is 174 x 67): what the pointer is over, in a few lines
@@ -771,6 +914,48 @@ window.HOMAC10_BUILD = (K) => {
     return { File: M.File, Edit: M.Edit, Windows: M.Windows, Ships: M.Ships, Galaxy: M.Galaxy, Options: M.Options };
   }
 
+  // Name a Star (later rulesets: 1.0 named no winner, and had no ranks): 1.2's dialog (DLOG 4050) in 1.0's frame, the remake's own layout in
+  // the manner of the manual's dialogs (Jake, 17 Dec 2026: free rein): the cowboy planet where 1.2 had its picture, the ruleset's words in
+  // Chicago, the field, Cancel and OK (the default). The form and what it does are the page's own (openNameStar).
+  const nameStar0 = window.HOMAC12 && window.HOMAC12.nameStarLayout;
+  function nameStar10(f, o) {
+    const a = A(), el = a.el, NS = o.NS, im = PIC.colony;
+    const decline = f.querySelector('button[type=button]');
+    f.innerHTML = ''; f.classList.add('dl20'); f.setAttribute('style', 'position:relative;width:340px;height:196px');
+    const CH12 = "15px/16px 'Mac Chicago 12', Chicago, sans-serif", p = (t, font) => (t ? K.raw('p', t, { style: 'margin:0;white-space:normal;font:' + (font || CH12) }) : null);
+    o.inp.setAttribute('style', "width:150px;height:20px;box-sizing:border-box;padding:0 3px;border:1px solid #000;border-radius:0;background:#fff;color:#000;font:" + CH12 + ';outline:none');
+    o.err.setAttribute('style', 'margin:0;min-height:12px;font:' + K.G9);
+    // (the words flow down a column, as a ruleset gives one to four of them)
+    f.append(el('img', { src: im ? im.src : '', alt: '', style: K.at20([14, 16, 46, 48]) + ';image-rendering:pixelated;background:#000' }),
+      el('div', { style: K.at20([12, 70, 160, 330]) + ';display:flex;flex-direction:column;gap:6px' }, ...[p(NS.text), p(NS.rule, K.G9), p(NS.hint, K.G9), p(NS.label || 'New Star Name:'), o.inp, o.err].filter(Boolean)));
+    if (decline) { decline.className = 'ok20'; decline.setAttribute('style', K.at20([164, 160, 183, 230]) + ';min-width:0;padding:0'); decline.textContent = ''; decline.append(K.raw('span', NS.cancel || 'Cancel')); f.append(decline); }
+    f.append(el('button', { type: 'submit', class: 'ok20 def20', style: K.at20([164, 252, 183, 322]) + ';min-width:0;padding:0' }, K.raw('span', NS.ok || 'OK')));
+    return 'mac12 dl20w mac10dlg';
+  }
+
+  // Armageddon and supernovas (3.0.1 on; 1.0 had neither): only 3.0.1's and 4.0.5's own skins draw them (DoArmageddonGraphic, DoSupernovaGraphic).
+  // Here, the remake's own, as a black-and-white Mac of 1990 might: "Oh No! It's armageddon!" shakes the screen (two pixels each way, six ticks
+  // a step, twice round, as 4.0.5's shake), and a star gone supernova inverts the whole screen and back, twice (the Mac's own flash, InvertRect
+  // over the screen). The map then shows the star's nova and its wreck (drawStar). Not with reduced motion asked for.
+  function beforeCard10(m, again) {
+    if (!K.own() || !G() || !document.documentElement.classList.contains('mac10lay')) return false;
+    if (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) return false;
+    const t = String(m.text || ''), de = document.documentElement, main = document.getElementById('main');
+    const arm = /^Oh No!/.test(t) && /armageddon/i.test(t), nova = /caused half of the stars to supernova|has just gone supernova/i.test(t);
+    if (!arm && !nova) return false;
+    const steps = arm ? [[2, 2], [2, 0], [0, 2], [0, 0], [2, 2], [2, 0], [0, 2], [0, 0]] : [1, 0, 1, 0];
+    let i = 0;
+    const tick = () => {
+      if (i >= steps.length) { if (main) main.style.transform = ''; de.style.filter = ''; again(); return; }
+      const st = steps[i++];
+      if (arm) { if (main) main.style.transform = `translate(${st[0] * (K.MACS.s || 1)}px, ${st[1] * (K.MACS.s || 1)}px)`; }
+      else de.style.filter = st ? 'invert(1)' : '';
+      setTimeout(tick, 100);
+    };
+    tick();
+    return true;
+  }
+
   // "Show Report Window": the Report Window opens at the beginning of each turn, even if you had closed it (p. 12)
   const afterTurn0 = window.HOMAC12 && window.HOMAC12.afterTurn;
   return {
@@ -807,10 +992,15 @@ window.HOMAC10_BUILD = (K) => {
     },
     // a battle reviewed: its text in the Report Window always, the battle window only with Graphic Battles on (pp. 31, 40)
     battleWindow(b, k) {
-      if (en() && G()) { battleText10(b); if (closed.has('report') || hideAll) { closed.delete('report'); hideAll = false; saveClosed(); } if (!graphic()) { REP.key = ''; A().renderPanel(); return true; } A().renderPanel(); }
+      if (en() && G()) { battleText10(b); if (closed.has('report') || hideAll) { closed.delete('report'); hideAll = false; saveClosed(); } if (!graphic()) { REP.key = ''; A().renderPanel(); return true; } A().renderPanel(); return battle10(b, k); }
       return battleWindow0 ? battleWindow0(b, k) : false;
     },
     mapBg: '#000', bgStars: false,
+    nameStarLayout(f, o) { if (en() && G()) return nameStar10(f, o); return nameStar0 ? nameStar0(f, o) : false; },
+    beforeCard: beforeCard10,
+    // the ships' pictures wherever a list or window shows one (List Ship Types, Build, the fleets): 1.0's manual shows none, so these are the
+    // remake's own in its manner (tools/skins/mac10_ships.py), one a kind, in every language as the map's pictures are
+    shipPic(d) { const im = PIC['ship-' + d.type] || PIC['ship-fighter']; if (!im) return null; const c = document.createElement('canvas'); c.width = 32; c.height = 32; const go = () => c.getContext('2d').drawImage(im, 0, 0); if (im.complete && im.naturalWidth) go(); else im.addEventListener('load', go); return c; },
     // End Turn: the manual names no way to end a turn, and its Star Map figure (p. 9) has a star where 1.2's button sits, so 1.0 has none
     // (File > End Turn ends it). The 1.0.1 patch (fix endTurnButton, js/rules-10.js) gives it 1.2's button: the same picture, place and
     // click (Jake, 3 Dec 2026). 1.2's is invisible on a Mac Plus (a colour picture System 6's QuickDraw can't draw: endTurnUnseenOn,

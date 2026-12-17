@@ -3255,6 +3255,7 @@ function nameStarLayout(f, o) {
        alt: '', style: at(10, 118, 74, 74) + ';image-rendering:pixelated' }) : null, // (2.0.1's DITL 4050 item 4: PICT 3500 at (118, 10, 192, 84))
     raw('span', T4 ? T4[3] : NS.label || '', { style: at(95, 119, 150, 16) }), o.inp, o.err,
     el('button', { type: 'submit', class: V4 || V3 ? 'ok20 def20' : null, style: at(196, 179, 58, 20) + ';min-width:0;padding:0' }, raw('span', NS.ok || 'OK')));
+  [...f.childNodes].forEach(n => { if (n.nodeType === 3 && n.textContent === 'null') n.remove(); }); // (1.2 has no picture there: append wrote its null as the word "null", 17 Dec 2026)
   if (V4 || V3) { // (Chicago 12 with its 16-pixel lines; the field a plain box 3 pixels round its DITL rect (97, 144, 187, 160): shot 164)
     f.querySelectorAll('p, span').forEach(q => { q.style.font = "15px/16px 'Mac Chicago 12', Chicago, sans-serif"; });
     o.inp.setAttribute('style', at(94, 141, 96, 22) + ";box-sizing:border-box;padding:0 3px;border:1px solid #000;border-radius:0;background:#fff;color:#000;font:15px/16px 'Mac Chicago 12', Chicago, sans-serif;outline:none");

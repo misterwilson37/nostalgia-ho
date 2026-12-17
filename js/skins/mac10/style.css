@@ -70,3 +70,15 @@ html.mac10lay #msg.m10wait { visibility: hidden; pointer-events: none; }
 .tsplash.start10 .tbtns button { font: 12px Chicago, Charcoal, Geneva, var(--ui) !important; padding: 2px 10px !important; min-width: 75px; }
 .tsplash.start10 .tbtns #tnew { outline: 3px solid #000; outline-offset: 1px; }
 .tsplash.start10 .tbtns #tnew, .tsplash.start10 .tbtns #tcont { border: 1px solid #000 !important; border-radius: 10px !important; } /* (the Mac's round-cornered button, as the others: the remake's own square one otherwise) */
+
+/* The remake's own windows for what later rulesets add (Players, Give, Send Message, Dip Into Savings, Surrender, Auto Play, Preferences,
+   Rank history, the points, Explored Stars ...: the 1.2 skin's .remake12, which 1.0 never had), dressed as 1.0's dialogs are (pp. 21-37:
+   Ship Building Queue, Organize Fleets, Create New Galaxy): the double frame and no title bar, the title a line of Chicago at the top left
+   inside it ("Ship Building Queue For Albireo"), the screen behind not dimmed. Each keeps its close box, at the top right (not every window's buttons close it: Account, Auto play). */
+html.mac10lay .win.remake12:not(.notitle) { border: 1px solid #000; border-radius: 0; box-shadow: inset 0 0 0 2px #fff, inset 0 0 0 4px #000; background: #fff; padding: 4px; }
+html.mac10lay .win.remake12:not(.notitle) > .wtitle { background: #fff; border: 0; height: 22px; padding: 6px 10px 0; justify-content: flex-start; }
+html.mac10lay .win.remake12:not(.notitle) > .wtitle span { background: none; margin: 0; padding: 0; font: 15px 'Mac Chicago 12', Chicago, Charcoal, Geneva, sans-serif; font-weight: normal; color: #000; }
+html.mac10lay .win.remake12:not(.notitle) > .wtitle .close { order: 2; margin-left: auto; }
+html.mac10lay .win.remake12.notitle { border: 1px solid #000; border-radius: 0; box-shadow: inset 0 0 0 2px #fff, inset 0 0 0 4px #000; background: #fff; padding: 4px; }
+html.mac10lay .win.remake12.notitle > .wtitle { display: none; }
+html.mac10lay .scrim:has(> .win.remake12) { background: none !important; backdrop-filter: none !important; }

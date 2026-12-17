@@ -30,7 +30,10 @@ put beside its manual figure (25-26 Nov). No copy of 1.0 survives, so nothing ca
    one was rebuilt (windows from the manual's figures; 1.2's rules with every difference the 1.0 manual states and every change the
    2.0 manual lists in "Changes From Version 1"; 1.2's behaviour where neither says), crediting PC Games Vault and Jake's scans, and
    linking the 1.0 manual and its PDF.
-3. **Optional:** 1.0-style drawings of what later rulesets add (section "Still 1.2's or the remake's"): only if Jake wants them.
+3. **1.0-style drawings of what later rulesets add** (Jake, 17 Dec 2026: "It's all imagined, so you have free rein - just try to capture
+   the style of that 1.0 manual"). **Begun 17 Dec 2026**: the ship pictures, the battle window, the later rulesets' dialogs in 1.0's frame,
+   Name a Star, the Armageddon shake and the supernova flash (section "Later rulesets in the 1.0 skin", "Drawn for it, 17 December").
+   Still 1.2's: the windows section "Still 1.2's or the remake's" lists.
 
 ## How it is built
 
@@ -200,13 +203,37 @@ Any ruleset can be played in this skin. What 1.0 never had, it draws as follows.
 - **Interest** in the Budget window under a later economy (2.0 on), a line under ΔMetal. (3.0.1's and 4.0.5's Ship Savings are their
   money: the Money line.)
 
-**Still 1.2's or the remake's, with no 1.0 look (no figure shows them):**
-- the **battle window** and the **ship pictures** in it (1.2's: 1.0 had graphic battles, p. 30, but the manual shows none), and the
-  new ship classes (Tanker, Dreadnought, Biological, Decoy: stand-ins from later versions);
-- the windows for what 1.0 lacked: Players and alliances, Send Message, Give, Surrender, Dip Into Savings, Radical tech's hand, Auto
-  Play, Preferences, the Halls of Fame and Shame, Master Points, ranks (1.2 skin's own windows, or the remake's dressed in 1.2's look);
-- Name a Star (1.2's window; 1.0 had no winner);
-- Armageddon's shake and the supernova flash (3.0.1, 4.0.5: only their own skins draw them);
+**Drawn for it, 17 December 2026 (the remake's own, in the manual's manner; no figure shows any of them):**
+- **The ship pictures** (`tools/skins/mac10_ships.py`, `m10ship-*.png`): one 32 x 32 one-bit icon a class, drawn as the manual's map
+  pictures are (a white body with black lines and 50% dither, a black outline, a white rim outside it, so each reads on the black map and
+  on a white list). The planets wear cowboy hats, so the ships are the frontier's: a Scout a lone rider's rocket with a pennant, a Fighter
+  a six-shooter with a rocket's flame, a Colony Ship a covered wagon, a Satellite a small moon in a lasso, a Tanker a water barrel, a
+  Dreadnought a river steamboat, a Biological a tumbleweed, a Decoy a saloon's false front on a prop. One picture a class, whatever the
+  design's levels (1.2's pictures are built from them). Every window that asks for a ship's picture takes them (the skin's
+  `shipPic`; seen in List Ship Types).
+- **The battle window** (`battle10`): with Graphic Battles on, in an English game, under any ruleset. "Graphic battles are not meant to
+  show realistically how the battle went -- just what happened" (p. 31), so it shows just that: 1.0's dialog frame, "Battle at Sol in
+  2040" in Chicago at the top as the Ship Building Queue's title is, the round at the right; the fight on the Star Map's black, each side
+  under its star's picture (yours the cowboy hat, a rival's his bad guy) and its name, a row a group: the design's name and "3 of 5" at
+  the outer edge, up to three of its pictures facing the other side (the right-hand side's mirrored). A shot is a dotted line across the
+  middle, the target flashes, a ship destroyed bursts and its group thins; a group gone is dithered, a side gone crossed out. A line of
+  Geneva under the field says what each shot did ("Round 2: Liz's Storm destroyed your Scout v.1."), and at the end who lost what.
+  Skip, and Done (the default). As the text report (p. 31): a battle you lost stops before its last round, "Your ships were destroyed
+  before they could send in a final report"; lost in the first, the other side is a "?" and "Enough to annihilate you." The pace is the
+  remake's battle speed (1.2's: every shot, or with full animation off a group's last of its turn). In another language 1.2's.
+- **The later rulesets' dialogs** (the 1.2 skin's `.remake12` windows: Players and alliances, Give, Send Message, Dip Into Savings,
+  Surrender, Auto Play, Preferences, Rank history, the points, Explored Stars): 1.0's double frame with no title bar, the title a line
+  of Chicago at the top left inside it, the screen behind not dimmed (`js/skins/mac10/style.css`). Each keeps its close box at the top
+  right (1.0's dialogs had none, but not every one of these has a button that closes it: Account, Auto play). Their contents stay 1.2's.
+- **Name a Star** (`nameStar10`): 1.2's dialog in 1.0's frame, the cowboy planet where 1.2 had its picture, the ruleset's words, Cancel
+  and OK.
+- **Armageddon and supernovas** (`beforeCard10`): "Oh No! It's armageddon!" shakes the screen two pixels each way (4.0.5's steps), and a
+  star gone supernova inverts the whole screen and back twice, a one-bit Mac's flash; then the map's nova and wreck pictures. Not when
+  the browser asks for reduced motion.
+
+**Still 1.2's or the remake's, with no 1.0 look:**
+- the insides of the later rulesets' dialogs above (1.2's lists, sliders and words), Radical tech's hand, the Halls of Fame and Shame
+  and the Master Point list (not looked at on 17 Dec: they need a finished game);
 - the remake's own screens (the hot-seat cover, online play, the title's account).
 
 ## Languages
@@ -240,3 +267,20 @@ was translated).
   figure's Dumb ones, which 2.0's rule starts like Experts (no money or designs), on 1.0's smaller incomes; and a quarter of a
   $20,000 budget is less than a new colony's $7,500 upkeep (the 1.0 manual: "you end up spending $15,000 just keeping your people alive").
   Self-play (`tools/test.js 10`) has the computers researching steadily through a whole game.
+
+## Checked (17 December 2026)
+
+What was drawn that day ("Drawn for it, 17 December 2026" above), each looked at in Playwright screenshots at 1100 x 800:
+- The ship pictures at six times their size on black and on white, beside the manual's colony and bandit; List Ship Types with the scout.
+- The battle window under the 5.0.5, 4.0.5, 3.0.1 and 1.0 rules (headless turns played until battles were fought, the largest opened):
+  mid-shot, and after Skip; a battle the viewer lost with only a colony there (the "final report" line); at 844 x 390 too. Not seen: a battle
+  lost in its first round (the "?" side), and one with more than five groups a side (the half-size pictures): both are in the code only.
+- Players, Give, Preferences, Rank history, Your points, Explored Stars and Auto Play in the 1.0 frame; Name a Star (4.0.5's words), its
+  Cancel closing it; a supernova report (the page inverted, then back) and "Oh No! It's armageddon!" (the shake, then back), each made by
+  putting the report in the queue by hand.
+- `tools/real-play.js --skin=mac10,mac12 --rules=10,12,original,405 --size=phone-l,desktop`: 16 of 16 passed. Its warnings for mac10 are the
+  ones it gave before these changes (Create New Galaxy's two long labels; no fleet at home under 5.0.5), once the close boxes were kept: hiding
+  them where a window had buttons had left Account and Auto play with no close button (run before and after, 17 Dec).
+- `tools/display-audit.js mac10 --gaps`: 0 gaps; `tools/ui-lang-audit.js mac10`: all five languages ok; `tools/notes-check.js`: ok. No ruleset changed.
+- The 1.2 skin's Name a Star had written "null" above its words (an empty picture item appended as text): fixed in `js/skins/mac12/ui.js`, and
+  seen fixed there under the 5.0.5 rules.
