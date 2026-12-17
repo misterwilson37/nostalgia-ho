@@ -11,16 +11,19 @@ windows on top.
 
 The display audit is finished (`node tools/display-audit.js amiga20`: 861 functions, 0 gaps), the English 2.1 is the skin's English
 (`docs/amiga-21.md`), and the skin was compared with Jake's Kickstart 2.04 captures (23 Nov: "Amiga finished"). Open:
-1. **Never captured** (`docs/missing-screenshots.md`): the Info menu's items, the sizing gadget and the pressed window gadgets, and
-   SpielInformation (Game Information, shown with the "i": `amiga-game-info`). The rest of "What is still guessed" below needs a
-   real Amiga or a Kickstart 2.04 emulator (`docs/roadmap.md`, "Waiting on others": optional).
+1. ~~**Never captured:** the Info menu's items, the sizing gadget and the pressed window gadgets, and SpielInformation (Game
+   Information, `amiga-game-info`)~~ **Captured 17 Dec 2026** on an emulator (the English 2.1 on Kickstart 2.04; "On the emulator,
+   Kickstart 2.04" below), and the skin fixed to match. The rest of "What is still guessed" below is still open.
 2. ~~**The real-play tool** starts its fleet drag a few pixels off the fleet marker, so its send-fleet check fails~~ **No longer
    (found 9 Dec 2026):** `tools/real-play.js --skin=amiga --rules=dos,original` at all five sizes, 10 of 10 runs ok, each fleet
    dragged from its dot and arriving 2 or 3 turns later. Left from that run: Compare Players' rank labels ("best", "average",
    "worst") counted as wider than their cells (a warning). ~~Open~~ **Fixed 9 Dec 2026:** the warning was the tick after each label, drawn
    as a `::after` outside the box; it is now a background in the label's padding, in the same place (before and after screenshots match),
    and `real-play` no longer warns.
-3. **Open question:** whether the October German 2.0 captures' 16-row title bar is 2.0's own layout (the skin shows 2.1's 15).
+3. **Open question:** whether the October German 2.0 captures' 16-row title bar is 2.0's own layout (the skin shows 2.1's 15). The
+   emulator run of 17 Dec 2026 (the English 2.1) drew the screen's bar 17 rows high (blue 0-15, the white line on 16) and the windows
+   lower with it; Jake's Kickstart 2.04 captures of 2.1 have 15. The cause is not known (the emulator's own preferences, perhaps its
+   screen font), so the skin was not changed.
 4. **The rules (13 Dec 2026, `docs/coverage-amiga20.md`):** every routine inventoried; five differences from the DOS 2.0 ruleset
    (the budget bars trade with Savings alone, growth's third case, the computers' attack rating in 32 bits, Organize Ships counts
    at most 7 fleets, the star names). **Built 13 Dec 2026** at Jake's ask: the `amiga` ruleset (`js/rules-amiga.js`), which
@@ -359,11 +362,11 @@ supply) can settle these:
 - **The string cursor**: AROS's FILLPEN cell; V37 may complement the cell instead. Whether
   2.0 draws the text in the screen font (the captures' field shows a proportional font, so
   the skin keeps HoFont) or the system default font (AROS: topaz 8).
-- **The sizing gadget** (no capture shows it) and the pressed window gadgets.
+- ~~**The sizing gadget** and the pressed window gadgets~~: settled on the emulator, 17 Dec 2026 ("On the emulator, Kickstart 2.04").
 - **Complementing pictures**: the picture buttons keep the old invert filter; an exact
   palette complement (pen p → 15 − p) is not a per-channel colour filter.
 - **"Typ verschrotten" ticked** (above), and the ASL requester's exact layout and sizes.
-- **Which Kickstart the captures used**: if 3.x, the window gadgets drawn from them are 3.x's.
+- ~~**Which Kickstart the captures used**~~: the window gadgets are now Kickstart 2.04's, from the emulator (17 Dec 2026).
 - **The order within the explored-planets list and its columns**: the nobody's and the other
   players' groups are sorted by `FUN_0011468c` (a value the program works out for the player,
   not read further) and the rows padded with spaces to pixel widths; the skin sorts each group
@@ -571,9 +574,47 @@ the main loop, a list's scroll, Schiffsbau's types redrawn); each has its own ro
 - **Schiffe > Kampf auf %s zeigen** (string 20): the German item had said "Kampf ansehen".
 - **SpielInformation** (FUN_0010ceca, table data+0x1d02, 544 × 158): Spieleintrag's Info.. had opened the players' list. Built from the
   table: the cowboy on white, the galaxy in a sentence (strings 691, 695-709), the year (692), the game's people in a list; Ok hands back
-  the name picked. No capture yet (`amiga-game-info` in docs/missing-screenshots.md).
+  the name picked. Captured on the emulator 17 Dec 2026 and matched to it ("On the emulator, Kickstart 2.04").
 
 The English 2.1's display changes are `docs/amiga-21.md`'s. The tools are `audit/amiga-2.0/tools` in the private repo.
+
+## On the emulator, Kickstart 2.04 (17 Dec 2026)
+
+FS-UAE (an A500+ with Kickstart 2.04 37.175, the English 2.1's disk from `originals/amiga-2.1-en-wt` in the private repo), run headless
+here and driven by a script. Its exact screenshots, one Amiga pixel each (every line doubled), are in the private repo,
+`audit/amiga-2.1/captures-ks204-emu/`. The remake was compared with them pixel by pixel at 2 × 4 CSS pixels to the Amiga pixel.
+What they settled, and what changed in the skin (the same commit):
+
+- **The Info menu** holds one item, "About Spaceward Ho!". The skin had it so.
+- **Enter game's Info...** (three dots in every edition's table): FUN_0010de92 enables it when the galaxy has human players already
+  (`psRam00200016[3] < *psRam00200016`), whatever the Name field holds. So it stays ghosted for a new galaxy, even with a name typed,
+  and is live from the start when a game is opened. The skin had tied it to the name.
+- **Window gadgets on Kickstart 2.04**, active and inactive, pressed and not:
+  - In an active window, close is white inside, and depth's back box is grey. In an inactive one, zoom and depth have no white.
+  - Held down, close is grey inside, zoom's fills swap, depth shows both outlines, and the frame's colours swap (the bar's top and
+    bottom rows too).
+  - Close is 19 pixels wide, not 20; the drag bar ends in a black column; the title is a row higher and a column further left.
+  - The sizing gadget doesn't change when held: the white then is the outline of the window being dragged.
+  - After the fix, Reports' bar matches to the pixel; the held gadgets differ only under the pointer.
+- **Game Information** (reached by Project > Open, then Enter game's Info...). After the fixes it matches to the pixel; the only
+  difference left is the window's place, 1 pixel right of the program's.
+  - **The text is wrapped by the program's own routine** (FUN_0011056a), not as a browser wraps. A space after a word with a digit in
+    it doesn't break ("1 humans", "1 Computerplayer(s)."). A word goes on the next line when the words before it, each counted as its
+    width plus the font's TxWidth (7 in HoFont 13, not the 4 of its space), and it pass the box (152 pixels, 248 for the year). Lines
+    are TxHeight (13) apart. The skin's `amWrap` does the same.
+  - **The row picked is pressed in**, not red. It starts at the first row, the program's global 0x204a18 being 0, and keeps the last
+    pick.
+  - **The picture** is in a plain black line, not a bevel.
+  - **The scroll bar's arrows** are 9 rows high, and its knob is white in a black edge (1 pixel at the sides, 2 rows at the ends).
+- **Throughout the skin**, seen first in Game Information:
+  - **Bevels split their corners** as Intuition draws them: the outer column's colour at the top right and the bottom left. This
+    covers frames, buttons, rows and arrows (30 rules).
+  - **A window's title** starts 4 pixels further left than the skin had it (a padding from `js/os/base.css` in CSS pixels) and a row
+    lower. This agrees with Jake's Control Time and Battle Speed (ks204 shots 048, 049).
+  - **The title bar's black bottom line** stops 2 pixels in, at the side borders.
+  - **A table window's buttons** stand where the table puts them. They had a margin of a row and 2 pixels. The text's capitals now
+    start on their fourth row, which Jake's shot 048 shows too.
+  - **The default ring** is a row above and below and 2 pixels at the sides, without its top-right corner pixel.
 
 ## Real-Amiga captures (Jake, October 2026, FS-UAE, Kickstart 2.04 37.175 A500+)
 

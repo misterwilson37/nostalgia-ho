@@ -173,7 +173,7 @@ const WORDS = {
   revertAsk: ['Wollen Sie wirklich zum zuletzt gespeicherten Spielstand zurückkehren?\n\nAlle Änderungen gehen verloren!', 'Do you really want to return to your last saved game?\n\nAll changes will be lost!', 'Remettre la partie dans l’état de la dernière sauvegarde ?', 'Oyun en son kaydedilen duruma döndürülsün mü?', '¿Devolver la partida al último estado guardado?'],
   aslNew: ['Name der neuen Galaxis:', 'File name of new galaxy:', 'Nom de la nouvelle galaxie :', 'Yeni galaksinin adı:', 'Nombre de la galaxia nueva:'],
   entryTitle: ['Spaceward Ho! Spieleintrag', 'Spaceward Ho! Enter game', 'Spaceward Ho! Entrée dans la partie', 'Spaceward Ho! Oyuna giriş', 'Spaceward Ho! Entrada en la partida'], identify: ['Identifizieren Sie sich:', 'Please indentify:', 'Identifiez-vous :', 'Kendini tanıt:', 'Identifícate:'],
-  infoDots: ['Info..', 'Info..', 'Info..', 'Bilgi..', 'Info..'],
+  infoDots: ['Info...', 'Info...', 'Info...', 'Bilgi...', 'Info...'], // (the windows' table: 'Info...' in 2.0 and 2.1)
   // SpielInformation (strings 691-709; the English 2.1's "Game Information", its table at 20157e)
   gameInfo: ['SpielInformation', 'Game Information', 'Informations sur la partie', 'Oyun bilgisi', 'Información de la partida'],
   giText: ['Dies ist eine %1, %2 und %3 Galaxis mit %4 Menschen und %5.', 'This is a %1, %2 and %3 galaxy with %4 humans and %5.',
@@ -1709,8 +1709,11 @@ function newGame(f, ctx) {
     const name = el('input', { class: 'am-field am-enname', maxlength: 20, value: '', 'aria-label': w('name'), spellcheck: 'false', autocomplete: 'off' });
     const pass = el('input', { class: 'am-field am-enpass', type: 'password', maxlength: 8, 'aria-label': w('password'), autocomplete: 'off' });
     const go = () => { if (!name.value.trim()) return; if (nameIn) nameIn.value = name.value.trim(); entry.hidden = true; win.classList.remove('am-entrystep'); showReg(); };
+    // (Info... stays ghosted here: FUN_0010de92 enables it only when the galaxy has human players already, and a new one has none;
+    // the emulator, Kickstart 2.04, 17 Dec 2026: ghosted with a name typed)
     const ok = btn(w('ok'), go), info = btn(w('infoDots'), () => {});
-    const sync = () => { ok.disabled = info.disabled = !name.value.trim(); };
+    info.disabled = true;
+    const sync = () => { ok.disabled = !name.value.trim(); };
     name.addEventListener('input', sync); name.addEventListener('keydown', (e) => { if (e.key === 'Enter') { e.preventDefault(); go(); } });
     entry.replaceChildren(frame('am-enframe', el('p', { class: 'am-en1' }, w('identify')), el('p', { class: 'am-en2' }, w('name')), name, el('p', { class: 'am-en3' }, w('password')), pass),
       el('div', { class: 'am-enbtns' }, ok, info, btn(w('cancel'), () => { entry.hidden = true; galaxy.hidden = false; win.classList.remove('am-entrystep'); titleSpan.textContent = w('ngTitle'); })));
@@ -1928,7 +1931,8 @@ const openAslLoad = () => openAsl('open');
 // opens it. The cowboy (picture 238) on white in a frame; "Dies ist eine <size>, <density> und <shape> Galaxis mit <n> Menschen
 // und <computers>." (string 691 with 705-709, 695-696, 697-701, 693 or 694) wrapped in the frame beside it; "Wir befinden uns im
 // Jahre <year>." (692) below; on the right the game's people, seven rows with a scroll bar; Ok hands the name picked back to
-// Spieleintrag's Name field. No capture shows it: the "i".
+// Spieleintrag's Name field. Seen on the emulator (17 Dec 2026, the English 2.1 on Kickstart 2.04).
+let giSel = 0;
 function openGameInfoAm(back) {
   const a = api(), G = a.G;
   if (!G) return;
@@ -1938,10 +1942,13 @@ function openGameInfoAm(back) {
   const dens = o.density === 'sparse' || (typeof o.density === 'number' && o.density >= 50) ? 'giSparse' : 'giDense'; // (as rules-dos makeGalaxy reads it)
   const humans = G.players.filter(q => q.human), comps = G.players.length - humans.length;
   const text = w('giText', w(size), w(dens), w(shape), String(humans.length), comps ? w('giComps', comps) : w('giNoComps'));
-  let sel = -1;
+  // (the row picked is the program's global 0x204a18: 0 at the start, so the first row is shown pressed, as on the emulator,
+  // and the last pick after that; FUN_0010df3c hands it to the list without setting it)
+  if (giSel >= humans.length) giSel = 0;
+  let sel = giSel;
   const list = el('div', { class: 'am-girows' });
   const paint = () => list.replaceChildren(...humans.map((q, i) => el('div', { class: 'am-lrw' + (i === sel ? ' sel' : ''), role: 'option', tabindex: 0,
-    onclick: () => { sel = i; paint(); } }, q.name)), ...Array.from({ length: Math.max(0, 7 - humans.length) }, () => el('div', { class: 'am-lrw am-lempty', 'aria-hidden': 'true' })));
+    onclick: () => { sel = giSel = i; paint(); } }, q.name)), ...Array.from({ length: Math.max(0, 7 - humans.length) }, () => el('div', { class: 'am-lrw am-lempty', 'aria-hidden': 'true' })));
   paint();
   const bar = scroller(list, true); bar.classList.add('am-gibar');
   const done = () => { a.closeModal(); back(sel >= 0 ? humans[sel].name : null); };
@@ -1953,11 +1960,45 @@ function openGameInfoAm(back) {
     place(btn(w('ok'), done, 'am-default'), 100, 132, 100, 20),
   ], 'am-wginfo');
   const win = document.querySelector('.win.am-wginfo');
-  if (win && a.markInferred) a.markInferred(win, 'amiga-game-info');
+  if (win) { amWrap(win.querySelector('.am-gitext > p'), 152); amWrap(win.querySelector('.am-giyear > p'), 248); }
+}
+
+// FUN_0011056a, the program's own word wrap (Game Information's two texts): a word ends at a space, except that a space
+// after a digit stays in the word ("1 humans", "1 Computerplayer(s)."); a word goes on the next line when the words before
+// it, each counted as its width plus the font's TxWidth (7 in HoFont 13, not the 4 of its space), and it pass the box's width;
+// lines are TxHeight (13) apart. (The emulator, 17 Dec 2026: "This is a small, dense / and random galaxy with / 1 humans and /
+// 1 Computerplayer(s).")
+function amWrap(p, width) {
+  if (!p) return;
+  const t = p.textContent, words = [];
+  let cur = '', bound = false;
+  for (const c of t) {
+    if (c === ' ' && !bound) { words.push(cur); cur = ''; continue; }
+    if (c === ' ') bound = false; else if (c >= '0' && c <= '9') bound = true;
+    cur += c;
+  }
+  words.push(cur);
+  const lay = () => {
+    const probe = el('span', { class: 'am-wrapprobe' }), unit = el('span', { class: 'am-wrapunit' });
+    p.append(probe, unit);
+    const U = unit.getBoundingClientRect().width / 100;
+    const lines = [[]];
+    let x = 0;
+    for (const wd of words) {
+      probe.textContent = wd;
+      const wpx = U ? Math.round(probe.getBoundingClientRect().width / U) : 0;
+      if (x + wpx > width) { lines.push([]); x = 0; }
+      lines[lines.length - 1].push(wd);
+      x += wpx + 7;
+    }
+    p.textContent = lines.map(l => l.join(' ')).join('\n');
+  };
+  lay();
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => { if (p.isConnected) { p.textContent = t; lay(); } });
 }
 
 // Spaceward Ho! Spieleintrag (capture 33; FUN_0010ce20, data+0x41a4): the program asks who is playing at the start of
-// a game: "Identifizieren Sie sich:", Name, Paßwort, and Ok and Info... (ghosted until a name is typed) and Abbruch.
+// a game: "Identifizieren Sie sich:", Name, Paßwort, and Ok (ghosted until a name is typed), Info... and Abbruch.
 // The remake keeps no passwords, so the field is there and used for nothing; Ok goes on to the first turn, Info...
 // opens SpielInformation (above), whose Ok brings back here with the name picked, and Abbruch goes on too (there is no
 // program to leave).
@@ -1972,8 +2013,10 @@ function spieleintrag(done, name0) {
   let ok = null, info = null;
   const next = () => { a.closeModal(); done(); };
   ok = btn(w('ok'), () => { if (name.value.trim()) next(); });
-  info = btn(w('infoDots'), () => { if (name.value.trim()) { const was = name.value; openGameInfoAm((n) => spieleintrag(done, n || was)); } });
-  const sync = () => { const none = !name.value.trim(); ok.disabled = none; info.disabled = none; };
+  // (Info... is live whatever the Name field holds: FUN_0010de92 enables it when the galaxy has human players, as a game being
+  // opened has; the emulator, 17 Dec 2026)
+  info = btn(w('infoDots'), () => { const was = name.value; openGameInfoAm((n) => spieleintrag(done, n || was)); });
+  const sync = () => { ok.disabled = !name.value.trim(); };
   name.addEventListener('input', sync);
   name.addEventListener('keydown', (e) => { if (e.key === 'Enter') { e.preventDefault(); if (name.value.trim()) next(); } });
   const body = el('div', { class: 'am-entry' },

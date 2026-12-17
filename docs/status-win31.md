@@ -10,7 +10,12 @@ The display audit is finished (`node tools/display-audit.js win20`: 750 routines
 done; Help is a kept difference (WinHelp's window is not copied; Help on Ho! opens the converted help file in a tab, 14 Dec 2026), copy protection is not built, and the alert without a picture is never called. Open:
 1. ~~**Organize Ships past four piles**~~ **Done 7 Dec 2026:** the column step is 136, not 135 (FUN_10e8_27b5: the count's text
    extent, 16, plus 120; shot 24's second-column ships and black box sit exactly 136 to the right), and the "i" is out.
-2. **The Printing box** has never been captured (Print Map and Page Setup were, 28 Nov: "There is no printer available").
+2. ~~**The Printing box** has never been captured~~ **Captured 17 Dec 2026** in DOSBox, with the HP DeskJet 500 driver of the SpcHo3x
+   collection's Windows (`HPDSKJET.DRV`, `UNIDRV.DLL`) printing to a file. Template 27 is as the resources have it: "Printing:" and the
+   window's title in static 101, and Cancel Printing. It shows for about a fifth of a second (private repo,
+   `audit/win-2.0/captures/win20-orig-vga16-printing.png`). With a printer, Page Setup opens the driver's own setup window
+   (`win20-orig-vga16-pagesetup-deskjet.png`), not one of the game's. The remake keeps the no-printer alert: it prints nothing (a
+   decision, unchanged; building printing would be Jake's call).
 3. **Jake's look at the preview** (Next, item 1).
 Decided (Jake, 3 Dec): after Close the remake goes to the Startup window, not the original's empty main window.
 
@@ -135,4 +140,4 @@ Everything they settle, each compared beside the remake:
    the Amiga's fleet marker, Ho! menu and Build window, the older Mac skins' Build window and Mac 1.0's layout on an upright phone): `docs/real-play.md`,
    "Bugs found" and "Bar drags, 29 Nov". New tool: `tools/bar-drag.js`. Each change in another skin's file has a dated comment saying why.
 8. ~~Not captured, so not checked: Organize Ships with more than four piles, Page Setup~~ (both captured 28 Nov: shots 14-28 and 11;
-   the five-pile "i" still to come off, "What is left" item 1), the Printing box (docs/missing-screenshots.md).
+   the five-pile "i" still to come off, "What is left" item 1), ~~the Printing box~~ (captured 17 Dec 2026, "What is left" item 2).

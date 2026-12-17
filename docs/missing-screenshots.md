@@ -18,7 +18,6 @@ the mark out, and move the row to its version's "captured" notes.
 
 | Id | Version (skin) | Screen | How to reach it | Who |
 |---|---|---|---|---|
-| `amiga-game-info` | Amiga 2.0 (amiga) | SpielInformation / Game Information (table data+0x1d02, 544 × 158: the galaxy in a sentence, the year, the people) | At the start of a turn, Spieleintrag: type a name, then Info.. | Jake |
 | `mac505-aqua` | Mac 5.0.5 (mac5, Mac OS X look) | The whole window under Aqua: menu bar, title bars, scroll bars, pop-ups, push buttons (the program's own drawing as on OS 9) | Run 5.0.5 on Mac OS X 10.1-10.4 (PowerPC) or 10.4-10.6 (Rosetta) | Jake or Claude (an emulator for PowerPC Mac OS X, e.g. QEMU) |
 | `mac505-name-a-star` | Mac 5.0.5 (mac5) | Congratulations! / Name a Star (PPob 156): a win that brings a new rank | Win a game at a rank you haven't reached | Jake |
 | `mac505-timed-clock` | Mac 5.0.5 (mac5) | The End Turn globe in a timed game: the bank as minutes:seconds, the wedge the share of the turn's limit used (FUN_100a6f64) | New Game with a Turn Time Limit (a network game in the original) | Jake |
@@ -55,8 +54,9 @@ The rule: what the original shows, the remake shows; a capture missing is no rea
   about the screen). Five fixed, then the four left for Jake built as interpretations of the manual (3 Dec, with Jake: no copy of
   1.0 survives): the colonizing report's words, 1.0's own Create New Ship Type, text battles (Graphic Battles), Zoom's keys kept. No gaps.
 - **Amiga 2.0:** audited 3 Dec against the German 2.0 program, all 861 functions (docs/display/amiga20.json; docs/amiga-skin.md,
-  "Display audit"). Three fixed (b9b1e7f1), no gaps; SpielInformation (`amiga-game-info`, above) is built from its table and waits for a
-  capture. Still uncaptured: the Info menu's items, the sizing gadget and the pressed window gadgets.
+  "Display audit"). Three fixed (b9b1e7f1), no gaps. **Captured on an emulator 17 Dec 2026** (the English 2.1 on Kickstart 2.04; docs/amiga-skin.md,
+  "On the emulator, Kickstart 2.04"): Game Information (its "i", `amiga-game-info`, taken out), the Info menu's one item, the sizing
+  gadget and the pressed window gadgets.
 - **Windows 95 4.0.5:** audited 3 Dec, all 8,703 routines (docs/display/win405.json; docs/status-w95.md, "Display audit"). Fixed: the
   battle window's luck pictures, the rivals' home line in the players list, the About box's animation, and the start-up windows (Please
   Identify Yourself, Waiting For Other Players). No gaps. "Save changes?" is settled: it shows on New, Open or Exit when a one-human game
@@ -99,7 +99,7 @@ computers** (`v20dos-orig-skills-dumb.png`: the computer reads Novice, as built;
 |---|---|---|
 | **Event alert without a picture** (template 5, ALERT_NOPIC) | Not built; no capture shows one | Claude or Jake: any game with event messages on |
 | Alert template 2 (ALERTBOX) | Seen: it is Print Map's alert (shot 67), opened by FUN_1008_043f | Done |
-| The **Printing** box (template 27) and **Page Setup** | The emulator's printer setup never showed the box | Jake, if his setup can print; low value (the remake prints nothing) |
+| The **Printing** box (template 27) and **Page Setup** | Captured 17 Dec 2026 in DOSBox with a DeskJet driver (docs/status-win31.md, "What is left" item 2) | Done |
 | The unbuilt part of a build bar in **256 colours** | A pattern bitmap not seen | Claude (S3 driver) |
 | The **system menu** (the box at a window's top left) | Built 27 Nov from shots 6, 56 and 58 (frame.js sysMenu) | Done |
 
