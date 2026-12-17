@@ -33,7 +33,8 @@ put beside its manual figure (25-26 Nov). No copy of 1.0 survives, so nothing ca
 3. **1.0-style drawings of what later rulesets add** (Jake, 17 Dec 2026: "It's all imagined, so you have free rein - just try to capture
    the style of that 1.0 manual"). **Begun 17 Dec 2026**: the ship pictures, the battle window, the later rulesets' dialogs in 1.0's frame,
    Name a Star, the Armageddon shake and the supernova flash (section "Later rulesets in the 1.0 skin", "Drawn for it, 17 December").
-   Still 1.2's: the windows section "Still 1.2's or the remake's" lists.
+   Still 1.2's: the windows section "Still 1.2's or the remake's" lists. **Done 17 Dec 2026** (the faces and tin star the same day; a Hall
+   with entries and Radical tech's hand seen working): only Jake's look is left.
 
 ## How it is built
 
@@ -242,7 +243,10 @@ Any ruleset can be played in this skin. What 1.0 never had, it draws as follows.
 **Still 1.2's or the remake's, with no 1.0 look:**
 - the rest of the later rulesets' dialogs' insides: 1.0 and 1.2 share System 6's lists, sliders, check boxes and Chicago and Geneva, so
   those are 1.0's too; the words are the remake's or the ruleset's. The Halls of Fame and Shame and the Master Point List are in 1.0's frame
-  (looked at under the 4.0.5 rules, empty, 17 Dec); a Hall with entries has not been seen. Radical tech's hand not seen (it needs projects);
+  (looked at under the 4.0.5 rules, empty, 17 Dec). Seen with entries, 17 Dec 2026: Fame, Shame and the Master Point List under the
+  4.0.5 (Windows and Mac) and 3.0.1 rules, filled from the test game's own `hall.entry` records (4.0.5's year 126 as that edition writes it), the tin
+  star beside the Master list; Radical tech's hand with four programs under the 5.0.5 and 4.0.5 rules (1.2's list box in 1.0's frame,
+  the researcher picture 1.2's). Both work; nothing changed;
 - the remake's own screens (the hot-seat cover, online play, the title's account).
 
 ## Languages
