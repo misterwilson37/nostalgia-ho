@@ -4757,7 +4757,32 @@ function menuClock75() {
 // captured 17 Dec 2026 on Mac OS 9 in SheepShaver, black and white): the time white (ForeColor 30), the hand a 2 x 2 pen from (29, 29) in a 50%
 // grey pattern, black on white (ForeColor 33, BackColor 30, PenPat), so it shows as a checker: black dots on the face, white over the readout.
 // The pattern is the window's; here its black dots are where x + y is even in the clock's own pixels, as the capture has it. The straight hands
-// match the capture pixel for pixel; a slanting one can differ by a pixel at a step (QuickDraw's own line stepping, not worked out).
+// match the capture pixel for pixel, and since 18 Dec 2026 the slanting ones too (hand405: all 60 seconds captured).
+// The pixels QuickDraw's Line(dx, dy) paints with a 2 x 2 pen from (0, 0), as "x,y": the pen's square stamped once for each step along the
+// longer axis, drawn from the line's lower end up (a downward hand from its tip), the shorter axis's coordinate rounded half a step back,
+// round((i - 1/2) * d / n) for step i of n, the last at the end. Worked out 18 Dec 2026 from all 60 seconds captured in SheepShaver (black and
+// white, one grab a second; private repo audit/mac-4.0.5/captures-os9-bw/): with it every one of the 60 hands matches its capture pixel for
+// pixel (outside the readout), and the colour hand matches Jake's shots 008 (12 degrees) and 031 (18 degrees) exactly. What decides a tie
+// was not found: the six angles in HAND405_AWAY round a tie down, the rest up; at 204 and 210 degrees the capture's steps by the hub fit
+// neither, and HAND405_PATH holds them as captured (the shorter axis's coordinate at each step, base 36).
+const HAND405_AWAY = new Set([96, 174, 276, 318, 330, 354]), HAND405_PATH = { 204: '001222334455667778899', 210: '0012333455677889aabb' };
+function hand405(dx, dy, ang) {
+  const ymaj = Math.abs(dy) >= Math.abs(dx), n = Math.max(Math.abs(dx), Math.abs(dy)), F = new Set();
+  const su = Math.sign(ymaj ? dy : dx) || 1, sv = Math.sign(ymaj ? dx : dy) || 1;
+  let seq = HAND405_PATH[ang] ? [...HAND405_PATH[ang]].map(c => parseInt(c, 36)) : null;
+  if (!seq) {
+    const flip = dy > 0, d0 = ymaj ? dx : dy, D = flip ? -d0 : d0; seq = [];
+    for (let i = 0; i <= n; i++) {
+      let f = 0;
+      if (i === n) f = D;
+      else if (i > 0) { const num = D * (2 * i - 1) + n, den = 2 * n; f = Math.floor(num / den); if (num % den === 0 && D < 0 && HAND405_AWAY.has(ang)) f -= 1; }
+      seq.push(Math.abs((flip ? d0 : 0) + f));
+    }
+    if (flip) seq.reverse();
+  }
+  seq.forEach((v, i) => { const px = ymaj ? sv * v : su * i, py = ymaj ? su * i : sv * v; F.add(px + ',' + py); F.add(px + 1 + ',' + py); F.add(px + ',' + (py + 1)); F.add(px + 1 + ',' + (py + 1)); });
+  return F;
+}
 const CK405 = { turn: null, t0: 0, last: '' };
 function clock405() {
   const a = A(), g = G(), wrap = document.getElementById('mapwrap'); if (!wrap) return;
@@ -4786,10 +4811,9 @@ function clock405() {
   // (the colour hand's start, (28, 30), is read in shots 008 and 031; the black-and-white one's, (29, 29), in the SheepShaver captures and the code)
   // (the hand's end: MaTh 1000 / 1001, 100 x sin and cos of the degree truncated with pi 3.14159, as js/rules-405.js; times 23, over 100, truncated)
   const r = ang * 3.14159 / 180, ox = COLOUR3 ? 28 : 29, oy = COLOUR3 ? 30 : 29, ex = ox + Math.trunc(23 * Math.trunc(100 * Math.sin(r)) / 100), ey = oy - Math.trunc(23 * Math.trunc(100 * Math.cos(r)) / 100);
-  const dot = (px, py) => { if (COLOUR3) { x.fillStyle = 'rgb(255,153,0)'; x.fillRect(px, py, 2, 2); return; }
-    for (let v = 0; v < 2; v++) for (let h = 0; h < 2; h++) { x.fillStyle = (px + h + py + v) % 2 ? '#fff' : '#000'; x.fillRect(px + h, py + v, 1, 1); } };
-  // (QuickDraw's Line with a 2 x 2 pen: every point of the line, the pen's square to its right and below)
-  const n = Math.max(Math.abs(ex - ox), Math.abs(ey - oy)); for (let i = 0; i <= n; i++) dot(Math.round(ox + (ex - ox) * i / n), Math.round(oy + (ey - oy) * i / n));
+  // (QuickDraw's Line with a 2 x 2 pen: hand405's footprint, each of its pixels in the pen's colour, or the 50% pattern's)
+  for (const k of hand405(ex - ox, ey - oy, ang)) { const [hx, hy] = k.split(',').map(Number), px = ox + hx, py = oy + hy;
+    x.fillStyle = COLOUR3 ? 'rgb(255,153,0)' : (px + py) % 2 ? '#fff' : '#000'; x.fillRect(px, py, 1, 1); }
 }
 if (V4) setInterval(() => { if (document.getElementById('clock405') || (G() && document.documentElement.classList.contains('mac75'))) clock405(); }, 250);
 window.addEventListener('resize', () => { if (V3 && G()) { frame75(); if (document.documentElement.classList.contains('mac75')) A().renderPanel(); } }); // (the players and budget pane follows the window's height)
