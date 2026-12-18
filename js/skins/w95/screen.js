@@ -620,8 +620,10 @@ function arrowSvg(w, up, on) {
   const body = on ? `<path d='${d}'/>` : `<path transform='translate(1 1)' fill='%23fff' d='${d}'/><path fill='%23808080' d='${d}'/>`;
   return `url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='${w}' height='16'>${body}</svg>")`;
 }
-function listBar(key, el, w, row) {
-  const old = LBAR.get(key); if (old) { old.bar.remove(); if (old.ro) old.ro.disconnect(); }
+// (auto: a dialog list box without LBS_DISABLENOSCROLL, whose bar goes, and the list widens, while nothing scrolls (shot 081); row 0: a
+// step is the list's first row's height. A dialog's bar goes with its dialog: key null, kept nowhere.)
+function listBar(key, el, w, row, auto) {
+  const old = key && LBAR.get(key); if (old) { old.bar.remove(); if (old.ro) old.ro.disconnect(); }
   el.classList.add('w95own'); el.style.paddingRight = w + 'px';
   const bar = document.createElement('div'); bar.className = 'w95lb w' + w; bar.setAttribute('aria-hidden', 'true');
   bar.innerHTML = '<i class="ar a0"></i><i class="tr"><i class="th"></i></i><i class="ar a1"></i>';
@@ -630,12 +632,15 @@ function listBar(key, el, w, row) {
   const place = () => {
     const host = el.offsetParent; if (!host || !el.isConnected) return;
     if (bar.parentNode !== host) host.append(bar);
-    bar.style.left = (el.offsetLeft + el.clientLeft + el.clientWidth - w) + 'px'; bar.style.top = (el.offsetTop + el.clientTop) + 'px'; bar.style.height = el.clientHeight + 'px';
+    const P = key ? 0 : (parseFloat(getComputedStyle(el).paddingTop) || 0); // (a dialog's list box: inside its edge's inner line, shot 041)
+    bar.style.left = (el.offsetLeft + el.clientLeft + el.clientWidth - w - P) + 'px'; bar.style.top = (el.offsetTop + el.clientTop + P) + 'px'; bar.style.height = (el.clientHeight - 2 * P) + 'px';
+    const PR = (w + (key ? 0 : 1)) + 'px';
+    if (auto) { el.style.paddingRight = ''; const show = can(); el.style.paddingRight = show ? PR : ''; bar.hidden = !show; } else el.style.paddingRight = PR;
     const on = can(); bar.classList.toggle('off', !on);
     a0.style.backgroundImage = arrowSvg(w, true, on); a1.style.backgroundImage = arrowSvg(w, false, on);
     const max = el.scrollHeight - el.clientHeight; th.style.top = Math.round((max > 0 ? el.scrollTop / max : 0) * Math.max(0, tr.clientHeight - 16)) + 'px';
   };
-  const step = (d, page) => { if (!can()) return; el.scrollTop += d * (page ? el.clientHeight : row); place(); };
+  const step = (d, page) => { if (!can()) return; el.scrollTop += d * (page ? el.clientHeight : (row || (el.firstElementChild && el.firstElementChild.offsetHeight) || 13)); place(); };
   const hold = (btn, d) => btn.addEventListener('pointerdown', (e) => { e.preventDefault(); if (!can()) return; step(d);
     let t = setTimeout(function rep() { step(d); t = setTimeout(rep, 50); }, 350);
     const up = () => { clearTimeout(t); window.removeEventListener('pointerup', up); window.removeEventListener('pointercancel', up); };
@@ -651,7 +656,8 @@ function listBar(key, el, w, row) {
   });
   el.addEventListener('scroll', place, { passive: true });
   const ro = window.ResizeObserver ? new ResizeObserver(place) : null; if (ro) { ro.observe(el); if (el.firstElementChild) ro.observe(el.firstElementChild); }
-  LBAR.set(key, { bar, ro }); requestAnimationFrame(place); place();
+  if (window.MutationObserver) new MutationObserver(() => place()).observe(el, { childList: true, subtree: true });
+  if (key) LBAR.set(key, { bar, ro }); requestAnimationFrame(place); place();
 }
 const prevAfterDraw = T.afterDraw;
 T.afterDraw = () => {
@@ -721,10 +727,13 @@ function W95DLG(id) {
   const by = {};
   for (const [cid, kind, text, x, y, w, h, flags] of D.c) {
     if (/hidden/.test(flags)) continue;
-    const [l, t] = DU(x, y), [ww, hh] = DU(w, h); let e;
+    const [l, t] = DU(x, y).map(Math.round), [ww, hh] = DU(w, h).map(Math.round); let e; // (whole pixels, as Windows' MulDiv rounds each: shot 041's ship list)
     if (kind === 'STATIC') { e = document.createElement('div'); e.className = 'st' + (/\n/.test(text) || h > 10 ? ' ml' : ''); e.textContent = text ? TL(text) : ''; }
     else if (/push/.test(kind)) { e = document.createElement('button'); e.type = 'button'; e.className = 'pb' + (/default/.test(kind) ? ' def' : ''); e.textContent = TL(text.replace(/&/g, '')); }
-    else if (kind === 'LISTBOX') { e = document.createElement('div'); e.className = 'lbx'; e.setAttribute('role', 'listbox'); e.tabIndex = 0; }
+    else if (kind === 'LISTBOX') { e = document.createElement('div'); e.className = 'lbx'; e.setAttribute('role', 'listbox'); e.tabIndex = 0;
+      // (its scroll bar Windows 95's, from the template's style: always, greyed while nothing scrolls, with LBS_DISABLENOSCROLL (Build's
+      // ships, shot 041); else only while the list scrolls (shot 081); none without WS_VSCROLL. 17 Dec 2026)
+      if (/vscroll/.test(flags)) { const lb = e; listBar(null, lb, 16, 0, !/disablenoscroll/.test(flags)); } else e.style.overflowY = 'hidden'; }
     else if (kind === 'COMBOBOX') { e = document.createElement('select'); e.className = 'cbx'; hh0(e); }
     else if (kind === 'EDIT') { e = document.createElement('input'); e.className = 'ed'; }
     else if (/check box/.test(kind)) { e = document.createElement('label'); e.className = 'ck'; const i = document.createElement('input'); i.type = 'checkbox'; e.append(i, document.createTextNode(TL(text))); }

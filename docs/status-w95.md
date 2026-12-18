@@ -32,6 +32,15 @@ All twelve units are done, the display audit is finished (`node tools/display-au
      right and bottom edges, outside it; crops 043, 044). Statics keep every space (DrawText). Checked: Organize's frame, rows and
      corners line for line with 044, the window 1 pixel right of it (not traced: MFC's centring is in MFC40.DLL); Build at (62, 62) as
      041; Explored Stars at 049 as 081.
+   - (18 Dec 2026, Jake: "If you can make it look like the original, please do") ~~The dialogs' list boxes kept the browser's bar~~: each
+     takes Windows 95's from its template's style (`dialogs.js` flags): with LBS_DISABLENOSCROLL always, greyed while nothing scrolls
+     (Build's ships, 176, and the auto-play lists, 361; crop 041); with WS_VSCROLL alone only while the list scrolls (crop 081); none
+     without (388). Their sunken edge is Windows' two lines (grey and black, white and light grey; it was three), the bar inside its
+     inner line; every control's place and size rounded to whole pixels as MulDiv rounds. Build's ship rows are 53 pixels
+     (FUN_0044da25), the picture at the row's top and the name at 39 (FUN_0044de7b), so five fill the list as in 041. Checked: the list's
+     edges, bar, arrows and rows pixel for pixel with 041; Explored Stars with no bar as 081, and with 30 rows a bar 16 x 243.
+   - (18 Dec 2026) The report bubble beside crop 010 (Jake had no solo report to compare): its frame matched; the picture and the words
+     were a pixel out and "more..." two, now at the capture's rows (12, 7, 56). 302 of its 14,615 pixels still differ, all in the letters.
    - The Report window: not changed. The program opens it unless the player closed it (`reportVisible`, default 1, read at start with
      `techVisible`), and crops 007 and 008 show it at the first turn with the report bubble behind it. Asked Jake what he saw.
 Not shown by choice: the Open Game file window, Chat and the take-over windows (network play only), "Save changes?" (the remake

@@ -217,15 +217,16 @@ html.w95win #w95tech .vn { position: absolute; left: 87px; top: 60px; right: 0; 
 html.w95win #w95tech .vn span { position: absolute; transform: translateX(-50%); white-space: nowrap; }
 html.w95win #w95tech .vn .hi { top: 0; } html.w95win #w95tech .vn .lo { top: 12px; }
 html.w95scale .w95tool { zoom: var(--w95); }
-/* the report bubble (screen.js T.afterMsg): bitmap 345 at the map's bottom left */
+/* the report bubble (screen.js T.afterMsg): bitmap 345 at the map's bottom left; inside it the picture at (12, 12), the words' first line
+   at 7 and "more..." at 56 from its top (measured on shot 010, 18 Dec 2026: the picture and the words were a pixel out, "more..." two) */
 html.w95win #msg.w95bub { left: 3px; top: auto; bottom: 31px; max-width: none; }
 html.w95win #msg .card.bub95 { position: relative; display: block; width: 185px; height: 79px; box-sizing: border-box; margin: 0; padding: 0; border: 0; outline: 0; border-radius: 0; box-shadow: none;
   background: #fff 0 0 / 192px 79px no-repeat; color: #000; image-rendering: pixelated; cursor: default; }
-html.w95win #msg .card.bub95 > img.icon { position: absolute; left: 12px; top: 13px; width: 32px; height: 32px; margin: 0; image-rendering: pixelated; }
-html.w95win #msg .card.bub95 .mtext { position: absolute; left: 50px; top: 6px; right: 6px; bottom: 4px; margin: 0; padding: 0; overflow: hidden; }
+html.w95win #msg .card.bub95 > img.icon { position: absolute; left: 12px; top: 12px; width: 32px; height: 32px; margin: 0; image-rendering: pixelated; }
+html.w95win #msg .card.bub95 .mtext { position: absolute; left: 50px; top: 7px; right: 6px; bottom: 4px; margin: 0; padding: 0; overflow: hidden; }
 html.w95win #msg .card.bub95 .mtext p { margin: 0; font: 11px/13px "MS Sans Serif", "Microsoft Sans Serif", Arial, sans-serif; color: #000; }
 html.w95win #msg .card.bub95 .mbtns { display: none; }
-html.w95win #msg .card.bub95 .count { position: absolute; left: 0; top: 55px; margin: 0; font: 11px/13px "MS Sans Serif", "Microsoft Sans Serif", Arial, sans-serif; color: #000; opacity: 1; }
+html.w95win #msg .card.bub95 .count { position: absolute; left: 0; top: 56px; margin: 0; font: 11px/13px "MS Sans Serif", "Microsoft Sans Serif", Arial, sans-serif; color: #000; opacity: 1; }
 /* Report Messages (screen.js reportWindow): 230 x 112, the reports on white, 32 a row */
 html.w95win #w95report { width: 230px; height: 112px; }
 html.w95win #w95report .tbody { margin: 1px 0 0; }
@@ -274,7 +275,8 @@ html.w95win .w95dlg.w95arial, html.w95win .w95dlg.w95arial button { font: 11px/1
 html.w95win .w95dlg .st.ml { white-space: pre-wrap; } /* (a STATIC with line breaks, or wider than one line) */
 html.w95win .w95dlg button.pb { min-width: 0 !important; min-height: 0 !important; padding: 0 !important; }
 html.w95win .w95dlg button.pb.def { outline: 1px solid #000; outline-offset: 0; }
-html.w95win .w95dlg .lbx { background: #fff; overflow-y: scroll; overflow-x: hidden; border: 2px solid; border-color: #808080 #fff #fff #808080; box-shadow: inset 1px 1px 0 #000; padding: 1px; }
+/* (Windows 95's sunken edge, two lines: grey and black at the top left, white and light grey at the bottom right; shot 041) */
+html.w95win .w95dlg .lbx { background: #fff; overflow-y: scroll; overflow-x: hidden; border: 1px solid; border-color: #808080 #fff #fff #808080; box-shadow: inset 1px 1px 0 #000, inset -1px -1px 0 #c0c0c0; padding: 1px; }
 html.w95win .w95dlg .lbx .li { display: block; white-space: nowrap; overflow: hidden; height: 13px; padding: 0 2px; cursor: default; }
 html.w95win .w95dlg .lbx .li.sel { background: #000080; color: #fff; }
 html.w95win .w95dlg select.cbx { padding: 1px 18px 1px 3px; font: inherit; }
@@ -333,7 +335,11 @@ html.w95win .w95dlg label.ck { display: flex; align-items: center; gap: 3px; whi
 html.w95win .w95dlg input.sb { margin: 0; }
 html.w95win .w95dlg label.rb { display: flex; align-items: center; gap: 4px; white-space: nowrap; }
 /* Build / Design Ships (screen.js buildDialog; shot 041): the types' list, each its picture with its words under it, the chosen one black */
-html.w95win .w95dlg .lbx.blist .br { display: flex; flex-direction: column; align-items: center; padding: 2px 0 3px; cursor: default; }
+/* (a row 53 pixels, FUN_0044da25 (MeasureItem); the picture at its top, (53 - 13 - 41) / 2, and the name at 39, 53 - 13 - 1, FUN_0044de7b;
+   five rows fill the list, shot 041) */
+html.w95win .w95dlg .lbx.blist .br { display: flex; flex-direction: column; align-items: center; height: 53px; box-sizing: border-box; padding: 0; overflow: hidden; cursor: default; }
+html.w95win .w95dlg .lbx.blist .br canvas { margin-bottom: -1px; }
+html.w95win .w95dlg .lbx.blist .br .bl { line-height: 13px; }
 html.w95win .w95dlg .lbx.blist .br canvas { width: 128px; height: 40px; image-rendering: pixelated; }
 html.w95win .w95dlg .lbx.blist .br .bl { white-space: nowrap; }
 html.w95win .w95dlg .lbx.blist .br.sel { background: #000; color: #fff; }
@@ -560,17 +566,18 @@ html.w95win .w95wait .wgx { display: flex; flex-direction: column; align-items: 
 html.w95win .w95wait .wgx i { width: 32px; height: 32px; background: center / 32px 32px no-repeat; image-rendering: pixelated; }
 html.w95win .w95wait .wgx .wn { font: 10.5px/14px Arial, sans-serif; white-space: nowrap; }
 html.w95win .scrim > .win .w95wait button.wgo:not(.close) { font: bold 14px Arial, sans-serif; padding: 0; } /* (shot 006: the words 116 wide) */
-/* the panel's lists' own scroll bars (screen.js listBar; shots 010, 041, 288): the browser's bar hidden, the program's drawn over the list's
+/* the panel's lists' and the dialogs' list boxes' own scroll bars (screen.js listBar; shots 010, 041, 081, 288): the browser's bar hidden, the program's drawn over the list's
    right edge: arrow buttons and a thumb of the bar's width by 16 (16 x 16 for the fleets, 12 x 16 for the players and the budget), the
    Windows 95 bevel (outer black and grey below and right, white inside above and left, the face colour outside it), a plain grey track */
-html.w95win #panel .w95own { scrollbar-width: none; }
-html.w95win #panel .w95own::-webkit-scrollbar { display: none; }
-html.w95win #panel .w95lb { position: absolute; z-index: 3; display: flex; flex-direction: column; background: #c0c0c0; }
-html.w95win #panel .w95lb.w16 { width: 16px; }
-html.w95win #panel .w95lb.w12 { width: 12px; }
-html.w95win #panel .w95lb .ar, html.w95win #panel .w95lb .th { flex: none; display: block; height: 16px; box-sizing: border-box; background: #c0c0c0 0 0 no-repeat;
+html.w95win .w95own { scrollbar-width: none; }
+html.w95win .w95own::-webkit-scrollbar { display: none; }
+html.w95win .w95lb { position: absolute; z-index: 3; display: flex; flex-direction: column; background: #c0c0c0; }
+html.w95win .w95lb.w16 { width: 16px; }
+html.w95win .w95lb.w12 { width: 12px; }
+html.w95win .w95lb .ar, html.w95win .w95lb .th { flex: none; display: block; height: 16px; box-sizing: border-box; background: #c0c0c0 0 0 no-repeat;
   box-shadow: inset -1px -1px 0 #000, inset 1px 1px 0 #c0c0c0, inset -2px -2px 0 #808080, inset 2px 2px 0 #fff; }
-html.w95win #panel .w95lb:not(.off) .ar:active { box-shadow: inset 0 0 0 1px #808080; background-position: 1px 1px; }
-html.w95win #panel .w95lb .tr { position: relative; flex: 1 1 auto; }
-html.w95win #panel .w95lb .th { position: absolute; left: 0; right: 0; top: 0; }
-html.w95win #panel .w95lb.off .th { display: none; }
+html.w95win .w95lb:not(.off) .ar:active { box-shadow: inset 0 0 0 1px #808080; background-position: 1px 1px; }
+html.w95win .w95lb .tr { position: relative; flex: 1 1 auto; }
+html.w95win .w95lb .th { position: absolute; left: 0; right: 0; top: 0; }
+html.w95win .w95lb.off .th { display: none; }
+html.w95win .w95lb[hidden] { display: none; }
