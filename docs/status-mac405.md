@@ -22,8 +22,12 @@ Every row below is done or close, and every window and alert 4.0.5 shows has bee
 Claude's Mac OS 9 ones in SheepShaver); docs/missing-screenshots.md lists no whole screen for 4.0.5, only two smaller parts never seen in a
 capture: ~~the title bars and the pressed End Turn clock in black and white~~ (17 Dec 2026: captured on Mac OS 9 in SheepShaver, black and
 white; `audit/mac-4.0.5/captures-os9-bw/` in the private repo. The clock, its pressed state and the windoids' title bars now match; the
-map window's title bar is the System's (WDEF 1001 only calls WDEF 0), so Mac OS 9's doesn't stand for System 7.5's, which stays uncaptured
-in black and white). What is still open:
+map window's title bar is the System's (WDEF 1001 only calls WDEF 0), so Mac OS 9's doesn't stand for System 7.5's, ~~which stays uncaptured
+in black and white~~: captured 18 Dec 2026 under System 7.5.3 in Basilisk II, `audit/mac-4.0.5/captures-system75-bw/`; the title bar,
+active, already matched pixel for pixel; fixed then: its shadow (black at the frame's top-right and bottom-left corners, which colour
+leaves white), the inactive title in black and the frame black, and the map no longer drawing over the divider's second column and the
+title bar's black row, which stay black in shots 008 and 3.0.1's 012; the menu bar's balloon and application icon in black and white
+match too). What is still open:
 
 **Shared with 3.0.1** (the skin draws them with the same code; docs/status-301.md, "What is left"): the Preferences' choices all work
 (Show Fleets Paths and Automatically Sort Planet List 7 Dec; 4.0.5's SortPlayerStars @171e7e is the same code, OpenPlayer @e000c reads
@@ -104,7 +108,7 @@ against. "close" lists what is still off.
 |---|---|---|---|
 | The screen's frame | `ResetWindows` @8477a, System 7.5's window definition | close | `html.mac75` (js/skins/mac12/panel.css, `frame75` in ui.js), measured in shot 008: menu bar 20 rows; desktop pattern (one black dot in four, the next row offset by two); map window frame (1, 21)-(638, 370) with its shadow; its 17-row title bar (stripes, close box, zoom box, the title in Chicago 12 centred: "Jake in Milky Way in 2000"); the column x 2-226, two black columns, the map 229-637 x 40-369; Tech Spending's windoid (1, 371)-(227, 478) and the Report Window's (387, 371)-(638, 478), 9-row title bars with close boxes. Wider or taller than 640 x 480 goes to the map window. The menu bar (21 Nov): white with its black line, as System 7.5's (it was the remake's grey); at its right the Date & Time clock ("Sun 7:25:45 PM", Chicago 12 in (102, 51, 204), ending at 569, this computer's time) and, in colour 4.0.5, the application's icon at 611 (icl8 200 shrunk to 16, outlined). The Help menu's balloon (7 Dec): 15 x 15 at (579, 2), the pixels of s7-67 (3.0.1's shot 012 at 580): System 7.5.5's icon -16490,
 whose ics8 is those pixels exactly; in black and white its ics# -16490, the dotted balloon (read from Jake's System 7.5.5 Color disk;
-no black-and-white capture). The application's icon (7 Dec): System 7.5 makes 4.0.5's from the program's own icl8 200 (not the Color Picts file's) by
+~~no black-and-white capture~~: matched pixel for pixel under System 7.5.3 in black and white, 18 Dec 2026). The application's icon (7 Dec): System 7.5 makes 4.0.5's from the program's own icl8 200 (not the Color Picts file's) by
 taking the highest palette index of each 2 x 2 block (tools/extract/shrink_icon.py: all 256 pixels as s7-67; the earlier shrink was 99
 off); 3.0.1's is its ics8 200, exact too; both at (608, 1-2). In black and white (mac3, mac4) the 1-bit members: 3.0.1's ics# 200, 4.0.5's
 ICN# 200 made small by the same rule (on one bit: black where any of the four is black; the rule is the highest index, not an OR of

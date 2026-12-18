@@ -4646,7 +4646,9 @@ function panel301(panel, B) {
 // WDEF 1000; Claude's Mac OS 9 colour captures show them the same). Black and white: the windoids as captured on Mac OS 9 (drawWd75); the map
 // window's title bar (CreateMapWin's procID 0x3e98: the program's WDEF 1001 "Document", 112 bytes that only call the System's WDEF 0, so the
 // System draws it; Mac OS 9 draws its own Platinum shape in black and white, so that capture doesn't apply; no capture of System 7.5 in black
-// and white) the same shapes in black on white.
+// and white) the same shapes in black on white, and so they are: System 7.5.3 in black and white captured 18 Dec 2026 (Basilisk II, the
+// Quadra ROM; private repo audit/mac-4.0.5/captures-system75-bw/), the bar matching pixel for pixel. Inactive in black and white: the bar
+// white, the title in black (not grey) at the same place, the frame black.
 const TB75 = { title: '', obs: null, on: null };
 function tbBox75(x, cx0, l, t, zoom) { // the close and zoom boxes' colours: dark top-left frame, light inner top-left, grey face, dark inner bottom-right
   const R = (h, v, w, hh, c) => { x.fillStyle = c; x.fillRect(l + h, t + v, w, hh); };
@@ -4661,7 +4663,7 @@ function drawTb75(cv, W, title) {
   // the frame's lines (85, 85, 85): Jake's shots 016-022 with a dialog open, beside 008 without)
   if (document.documentElement.classList.contains('inact75')) {
     x.fillStyle = '#fff'; x.fillRect(0, 0, W, 17); x.font = SYS;
-    if (title) { const tw0 = Math.ceil(x.measureText(title).width); x.fillStyle = '#888888'; x.textBaseline = 'alphabetic'; x.fillText(title, Math.floor((W + 2 - tw0) / 2) - 1, 13); }
+    if (title) { const tw0 = Math.ceil(x.measureText(title).width); x.fillStyle = COLOUR3 ? '#888888' : '#000'; x.textBaseline = 'alphabetic'; x.fillText(title, Math.floor((W + 2 - tw0) / 2) - 1, 13); }
     return;
   }
   const C = COLOUR3, R = (h, v, w, hh, c) => { x.fillStyle = c; x.fillRect(h, v, w, hh); };
@@ -4687,7 +4689,7 @@ function drawWd75(cv, W) {
 }
 function frame75() {
   const de = document.documentElement, on = V3 && de.classList.contains('mac301lay');
-  de.classList.toggle('mac75', on); de.classList.toggle('mac405', V4);
+  de.classList.toggle('mac75', on); de.classList.toggle('mac405', V4); de.classList.toggle('bw75', on && !COLOUR3); // (bw75: System 7.5 in black and white, panel.css)
   // (the frame changes the map's box: the first view, fitted before it, is fitted again once it is in place, so a home star near the foot
   // isn't left under the windows there: real-play's 4k select-colony failures, 19-20 Nov)
   if (TB75.on !== on) { TB75.on = on; requestAnimationFrame(() => { const a = A(); if (a && a.G) { a.UI.fitted = false; a.resize(); a.renderPanel(); } }); }

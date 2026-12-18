@@ -45,7 +45,8 @@ The rule: what the original shows, the remake shows; a capture missing is no rea
 ## The other versions
 
 - **Audited, nothing else missing as a whole screen:** Mac 1.2, Mac 2.0.1, Mac 4.0.5, Mac 5.0.5, iOS, DOS 2.0.1, Windows 3.1 2.0 (docs/display/). Smaller parts
-  still to see: Mac 4.0.5's map-window title bar in black and white under System 7.5 (the System draws it; Mac OS 9's differs). ~~The windoids'
+  still to see: ~~Mac 4.0.5's map-window title bar in black and white under System 7.5 (the System draws it; Mac OS 9's differs)~~ captured
+  18 Dec 2026 under System 7.5.3 in Basilisk II (docs/status-mac405.md). ~~The windoids'
   title bars and the pressed End Turn clock in black and white~~: captured 17 Dec 2026 on Mac OS 9 in SheepShaver (js/skins/mac12/ui.js).
 - **Mac 3.0.1:** audited 2 Dec (docs/display/mac301.json): its uncaptured screens are marked above. The 17 gaps were closed on 2 Dec (night): its own
   Preferences, Graph History, Auto Play and Config…, the Halls and their Details, Dip Into Savings, Surrender To and Years Per Turn's picture.

@@ -277,6 +277,9 @@ html.mac301lay.mac75 #panel .box.planet301 { border-top: 0; }
    squeezed into the 225 left them, which dropped a column of every glyph: shot 008's "Stationed at:") */
 html.mac301lay.mac75 #panel canvas.qd12 { width: 226px; height: auto; }
 html.mac301lay.mac75 #mapwrap { position: absolute; left: calc(228 * var(--m)); top: calc(19 * var(--m)); right: calc(1 * var(--m)); bottom: calc(109 * var(--m)); }
+/* (the map itself shows from 229 and 40: the divider's second column and the title bar's black row stay black whatever the map draws, as in
+   4.0.5's shot 008 and 3.0.1's shot 012; the remake's map had drawn stars and the message bubble's edge over them. 18 Dec 2026) */
+html.mac301lay.mac75 #map { clip-path: inset(var(--m) 0 0 var(--m)); }
 html.mac301lay.mac75 #msg { left: 4px; }
 html.mac75 .mapcorner12 canvas { display: block; width: 16px; height: 16px; image-rendering: pixelated; }
 html.mac75 .mapcorner12:has(canvas) { border: 0; }
@@ -358,6 +361,12 @@ html.mac75 #menubar { background: #fff !important; box-shadow: none !important; 
 /* the map window inactive while a dialog is in front (System 7.5: its frame's lines dark grey; the title bar drawn by drawTb75) */
 html.mac75.inact75 #mapwin301 { border-color: #555; }
 html.mac75.inact75 #mapwin301 canvas.tb75 { border-bottom-color: #555; }
+/* System 7.5 in black and white (html.bw75; captured 18 Dec 2026 under System 7.5.3, private repo audit/mac-4.0.5/captures-system75-bw/):
+   the map window's shadow runs the frame's whole height and width, from its top row and its left column (black at the top-right and
+   bottom-left corners, which colour leaves white: shot 008), and the frame stays black when the window is inactive */
+html.mac75.bw75 #mapwin301 { box-shadow: var(--m) 0 0 #000, 0 var(--m) 0 #000, var(--m) var(--m) 0 #000; }
+html.mac75.bw75.inact75 #mapwin301 { border-color: #000; }
+html.mac75.bw75.inact75 #mapwin301 canvas.tb75 { border-bottom-color: #000; }
 /* System 7's check box in the program's dialogs (Jake's System 7 captures, Preferences): a 12-pixel box with a one-pixel black line, an X of
    one-pixel lines corner to corner when on; not the browser's */
 html.mac301 .dl20 input[type=checkbox] { appearance: none; -webkit-appearance: none; width: 12px; height: 12px; margin: 0; flex: none; box-sizing: border-box;
