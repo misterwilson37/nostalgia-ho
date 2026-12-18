@@ -66,6 +66,9 @@ Status:
   hook that replaces the step, a command it doesn't offer); the reason is given.
 - **gap**: not confirmed. To check in the next pass over that version; not changed
   here (no ruleset's play was changed).
+- **decided**: Mac 1.0 only, where its manual is silent: no 1.0 program survives,
+  and Jake ruled (18 Dec 2026) that 1.0's rules are the remake's own reading of the
+  manual, so the row says what the remake chose and why.
 
 Every hook the engine asks for and not listed for a ruleset is the ruleset's own.
 The engine's shared mechanics that aren't hooks (a leg's travel time, refuelling
@@ -374,7 +377,7 @@ missing, rather than claim it. Mac 1.0 (`10`) is 1.2's ruleset copied (js/rules-
 | mac20 | `colorMonitorBW` | no colour-monitor joke | verified: only 3.0.1 and the Mac 4.0.5 send it (`docs/hoedown.md`, the colour-monitor row; 405-findings, `AddEasterEggs` @b000c, Mac only); the others only with "Every version's jokes" |
 | original | `colorMonitorBW` | no colour-monitor joke | verified: only 3.0.1 and the Mac 4.0.5 send it (`docs/hoedown.md`, the colour-monitor row; 405-findings, `AddEasterEggs` @b000c, Mac only); the others only with "Every version's jokes" |
 | palm | `colorMonitorBW` | no colour-monitor joke | verified: only 3.0.1 and the Mac 4.0.5 send it (`docs/hoedown.md`, the colour-monitor row; 405-findings, `AddEasterEggs` @b000c, Mac only); the others only with "Every version's jokes" |
-| 10 | `colorMonitorBW` | no colour-monitor joke | as 1.2 (no joke) (as 1.2: rules-10 is 1.2's rules but for what the manuals say; no 1.0 program survives, so this is rules-10's GUESS) |
+| 10 | `colorMonitorBW` | no colour-monitor joke | as 1.2 (no joke) (as 1.2: rules-10 is 1.2's rules but for what the manuals say; no 1.0 program survives; decided 18 Dec 2026 under Jake's ruling that 1.0's calls are the remake's own) |
 | original | `compare` | no Compare Players table | unused: 5.0.5 has no Compare Players (its menus, `docs/505-windows.md`, MENU 132-136) |
 | palm | `compare` | no Compare Players table | unused: no Compare Players among the Palm's forms (`docs/palm-windows.md`) |
 | ios | `compare` | no Compare Players table | unused: no Compare Players in the app (`docs/ios-findings.md`, the remake-only controls: "what the apps never had") |
@@ -387,14 +390,14 @@ missing, rather than claim it. Mac 1.0 (`10`) is 1.2's ruleset copied (js/rules-
 | palm | `fleetDesc` | the remake's own "3 Scouts" / "one Scout" (its windows' rows) | verified: as 5.0.5 (`FUN_0004b30c`, `FUN_0004b70c`; `rs.fleetWords` is 5.0.5's, 12 Dec 2026) |
 | ios | `fleetDesc` | the remake's own "3 Scouts" / "one Scout" (its windows' rows) | verified: as 5.0.5 (`FUN_100035654`, `FUN_1000358c8`; `rs.fleetWords` from 5.0.5's list) |
 | android | `fleetDesc` | the remake's own "3 Scouts" / "one Scout" (its windows' rows) | verified: as iOS (the same code) |
-| 10 | `giftEmpty` | a gift of nothing isn't one of the three | unused: no Give (`docs/original-findings.md`, Give: "1.2, 2.0 and the Amiga had none") (as 1.2: rules-10 is 1.2's rules but for what the manuals say; no 1.0 program survives, so this is rules-10's GUESS) |
+| 10 | `giftEmpty` | a gift of nothing isn't one of the three | unused: no Give (`docs/original-findings.md`, Give: "1.2, 2.0 and the Amiga had none") (as 1.2: rules-10 is 1.2's rules but for what the manuals say; no 1.0 program survives; decided 18 Dec 2026 under Jake's ruling that 1.0's calls are the remake's own) |
 | 12 | `giftEmpty` | a gift of nothing isn't one of the three | unused: no Give (`docs/original-findings.md`, Give: "1.2, 2.0 and the Amiga had none") |
 | dos | `giftEmpty` | a gift of nothing isn't one of the three | unused: no Give (`docs/original-findings.md`, Give: "1.2, 2.0 and the Amiga had none") |
 | mac20 | `giftEmpty` | a gift of nothing isn't one of the three | unused: no Give (`docs/original-findings.md`, Give: "1.2, 2.0 and the Amiga had none") |
 | 301 | `giftEmpty` | a gift of nothing isn't one of the three | verified: `DoGiveThingsDlg` @1437e0, "Give with both 0 or nothing picked gives nothing" (301-findings, the Give window) |
 | 405 | `giftEmpty` | a gift of nothing isn't one of the three | verified: 405-findings, the Give window: "both 0 gives nothing" |
 | mac405 | `giftEmpty` | a gift of nothing isn't one of the three | verified: the Mac's `DoGiveThingsDlg` @103a70 is the same (405-findings, the Give window) |
-| 10 | `giftNewsAtEnd` | the giver is told at once (the remake's) | unused: no Give (`docs/original-findings.md`, Give: "1.2, 2.0 and the Amiga had none") (as 1.2: rules-10 is 1.2's rules but for what the manuals say; no 1.0 program survives, so this is rules-10's GUESS) |
+| 10 | `giftNewsAtEnd` | the giver is told at once (the remake's) | unused: no Give (`docs/original-findings.md`, Give: "1.2, 2.0 and the Amiga had none") (as 1.2: rules-10 is 1.2's rules but for what the manuals say; no 1.0 program survives; decided 18 Dec 2026 under Jake's ruling that 1.0's calls are the remake's own) |
 | 12 | `giftNewsAtEnd` | the giver is told at once (the remake's) | unused: no Give (`docs/original-findings.md`, Give: "1.2, 2.0 and the Amiga had none") |
 | dos | `giftNewsAtEnd` | the giver is told at once (the remake's) | unused: no Give (`docs/original-findings.md`, Give: "1.2, 2.0 and the Amiga had none") |
 | mac20 | `giftNewsAtEnd` | the giver is told at once (the remake's) | unused: no Give (`docs/original-findings.md`, Give: "1.2, 2.0 and the Amiga had none") |
@@ -407,7 +410,7 @@ missing, rather than claim it. Mac 1.0 (`10`) is 1.2's ruleset copied (js/rules-
 | mac405 | `graphStanding` | the Graph History keeps no technology standing | unused (12 Dec 2026), as 405 |
 | original | `graphStanding` | the Graph History keeps no technology standing | unused (12 Dec 2026): 5.0.5's Graph History keeps the rank and the five technologies as shares of 100 of the players still in (`FUN_1007a7a0`, read in `js/skins/mac5/screen.js`, the Graph History's comment): the engine's `hx.rk` and `hx.tr`, kept for every ruleset, which the mac5 window draws (`js/skins/mac5/screen.js` `valueOf`) |
 | palm | `graphStanding` | the Graph History keeps no technology standing | unused (12 Dec 2026): the Palm has no Graph History (its forms: Galaxy, $, Message History, Build, Organize and the menus' windows, all in `docs/status-palm.md`; none is a graph) |
-| 10 | `graphStanding` | the Graph History keeps no technology standing | as 1.2 (as 1.2: rules-10 is 1.2's rules but for what the manuals say; no 1.0 program survives, so this is rules-10's GUESS) |
+| 10 | `graphStanding` | the Graph History keeps no technology standing | as 1.2 (as 1.2: rules-10 is 1.2's rules but for what the manuals say; no 1.0 program survives; decided 18 Dec 2026 under Jake's ruling that 1.0's calls are the remake's own) |
 | original | `maxHumans` | up to 8 people (the remake's hot seat) | verified: 5.0.5's Num Humans menu offers 1 to 8 (`docs/505-windows.md`, MENU 206) |
 | 301 | `buildFailed` | a purchase that fails for metal or money ends the order and leaves nothing behind | not read: whether this version's failed purchase uses anything up (5.0.5's, the Palm's and iOS's still take a building place: js/rules-original.js buildFailed505, 9 Dec 2026) |
 | 12 | `buildFailed` | a purchase that fails for metal or money ends the order and leaves nothing behind | not read: whether this version's failed purchase uses anything up (5.0.5's, the Palm's and iOS's still take a building place: js/rules-original.js buildFailed505, 9 Dec 2026) |
@@ -429,16 +432,16 @@ missing, rather than claim it. Mac 1.0 (`10`) is 1.2's ruleset copied (js/rules-
 | android | `scrapTypeReport` | 5.0.5's words (STR# 6020 #21) | verified: as iOS |
 | 10 | `battleText` | the engine's battle report wording | unused: as 1.2, its battles write their own reports |
 | 10 | `checkEveryStep` | the winner on the last step | unused: one step a turn (as 1.2) |
-| 10 | `computerIdentity` | the engine draws each computer's sex and name with the game's random numbers | as 1.2 (as 1.2: rules-10 is 1.2's rules but for what the manuals say; no 1.0 program survives, so this is rules-10's GUESS) |
+| 10 | `computerIdentity` | the engine draws each computer's sex and name with the game's random numbers | as 1.2 (as 1.2: rules-10 is 1.2's rules but for what the manuals say; no 1.0 program survives; decided 18 Dec 2026 under Jake's ruling that 1.0's calls are the remake's own) |
 | 10 | `evacuate` | the engine's Evacuate | unused: no Evacuate command (as 1.2) |
-| 10 | `msgText` | every message as the rules wrote it | as 1.2: rules-10 writes 1.2's wording (as 1.2: rules-10 is 1.2's rules but for what the manuals say; no 1.0 program survives, so this is rules-10's GUESS) |
-| 10 | `organized` | the engine's merge and split | gap: rules-10 drops 1.2's rules for one-type fleets (1.0's fleets mix types, MANUAL p. 29); the engine's merge and split (the least fuel, colonists summed) are a GUESS. The manual's "Organizing Fleets" (p. 29) and its fuel lines ("refuel any time it goes to a planet that you have owned for at least one turn") say nothing of fuel, colonists or orders in a merge or split (read 12 Dec 2026); only 1.0's program would settle it, and there is none |
+| 10 | `msgText` | every message as the rules wrote it | as 1.2: rules-10 writes 1.2's wording (as 1.2: rules-10 is 1.2's rules but for what the manuals say; no 1.0 program survives; decided 18 Dec 2026 under Jake's ruling that 1.0's calls are the remake's own) |
+| 10 | `organized` | the engine's merge and split | decided (18 Dec 2026): Jake's ruling that Mac 1.0's rules are the remake's own reading of the manual, and its calls are the remake's to make. The manual ("Organizing Fleets", p. 29; fuel, "refuel any time it goes to a planet that you have owned for at least one turn") is silent on fuel, colonists and orders in a merge or split, so the engine's way stands as 1.0's: a merged fleet moves together and so has its emptiest ship's fuel, the colonists ride with the colony ships, and a merged fleet waits for new orders. No 1.0 program survives to say otherwise |
 | 10 | `pactNews` | the engine's alliance news | unused: no alliances (as 1.2) |
 | 10 | `processHandovers` | the engine's surrender handover | unused: no surrender (as 1.2) |
 | 10 | `processSurrenders` | the engine's surrender | unused: no surrender (as 1.2) |
-| 10 | `scrapAt` | metal scrapped over someone else's star falls onto the planet | as 1.2 (as 1.2: rules-10 is 1.2's rules but for what the manuals say; no 1.0 program survives, so this is rules-10's GUESS) |
+| 10 | `scrapAt` | metal scrapped over someone else's star falls onto the planet | as 1.2 (as 1.2: rules-10 is 1.2's rules but for what the manuals say; no 1.0 program survives; decided 18 Dec 2026 under Jake's ruling that 1.0's calls are the remake's own) |
 | 10 | `shareMaps` | best buddies share maps | unused: no alliances (as 1.2) |
-| 10 | `shipsAdded` | ships joining a fleet change nothing more | as 1.2 (as 1.2: rules-10 is 1.2's rules but for what the manuals say; no 1.0 program survives, so this is rules-10's GUESS) |
+| 10 | `shipsAdded` | ships joining a fleet change nothing more | as 1.2 (as 1.2: rules-10 is 1.2's rules but for what the manuals say; no 1.0 program survives; decided 18 Dec 2026 under Jake's ruling that 1.0's calls are the remake's own) |
 | 10 | `yardRoom` | no per-colony limit | unused: ships are queued (MANUAL p. 21) |
 | 10 | `hoedown` | no Full Hoedown items | verified: no 1.0 program survives, so it has no jokes of its own to turn up (`docs/hoedown.md` starts at 1.2) |
 | 10 | `buildFailed` | a purchase that fails for metal or money ends the order and leaves nothing behind | not read: whether this version's failed purchase uses anything up (5.0.5's, the Palm's and iOS's still take a building place: js/rules-original.js buildFailed505, 9 Dec 2026) |
@@ -550,7 +553,7 @@ are now the ruleset's own, from the code (`docs/original-findings.md`, section 1
   it (`original` 80, which the Palm takes; `dos` 50, which `mac20` takes; `405` 80, which `mac405` takes), and the rows are gone.
   The mac5 skin's Message History and the w95 skin's Report Messages now list the kept reports too. Not read: where 5.0.5 scrolls
   its list (the mac5 skin leaves it where it was), and whether the Amiga keeps any (the amiga skin lists the turn's only).
-  **1 left:** Mac 1.0's `organized`, which the manual doesn't settle (its row) and which waits for a copy of the 1.0 program.
+  ~~**1 left:** Mac 1.0's `organized`, which the manual doesn't settle (its row) and which waits for a copy of the 1.0 program.~~ Decided 18 Dec 2026 (its row): Jake's ruling that 1.0's calls are the remake's own. **None left.**
 - **13 Dec 2026, `outfitsOfSlots` (7 rows, opened earlier the same day when the 5 family's deal was read):** every version from
   1.2 to 4.0.5 deals the outfits as 5.0.5 does. It lists them in order (0 to 19: 1.2 and Mac 2.0.1 `CreateGalaxy` @e0004, word
   0x169; Windows 2.0 `FUN_1030_0000`; 3.0.1 `CreateGalaxy` @f0004, byte +0x2f4; 4.0.5 0 to n - 1 in the deal itself, byte +0x318)

@@ -3305,6 +3305,14 @@ function feedbackUrl(kind) {
   const title = game ? `[feedback][${f.id}] ${won ? 'Won' : 'Lost'} in ${G.year}` : `[suggestion] `;
   return `${BUG_REPO}/issues/new?title=${encodeURIComponent(title)}&labels=${game ? 'feedback' : 'suggestion'}&body=${encodeURIComponent(body.slice(0, 6000))}`;
 }
+// a new GitHub issue for a better release date: what the remake says now,
+// and room for the date and its source (a link, a scan, a box or disk date)
+function releaseDateUrl(rs, id, now) {
+  const body = ['**Version**', '', `${rs.label || id}${rs.version ? ` (${rs.version}, ${rs.platform})` : ''} — ruleset \`${id}\``, '',
+    '**What the remake says now**', '', ...now.map(t => `> ${t}`), '',
+    '**What you know, and where it comes from**', '', '(A date, and a link, a scan, a magazine issue, or a box or disk date.)', ''].join('\n');
+  return `${BUG_REPO}/issues/new?title=${encodeURIComponent(`[release date] ${rs.label || id}`)}&labels=release-date&body=${encodeURIComponent(body.slice(0, 6000))}`;
+}
 function openFeedback(kind) {
   const game = kind === 'game';
   const body = el('div', { class: 'about' },
@@ -5850,6 +5858,10 @@ function openAbout() {
     N.intro ? el('p', docAttrs([N.intro]), N.intro) : null,
     N.credit ? el('p', { class: 'sub credit-src' }, N.credit) : null, // (where this version's originals came from, Jake's credit)
     part('When it came out', N.released, 'released'),
+    // the dates are the best found (js/version-notes.js, released); anyone who knows
+    // better can say so, with a source, on GitHub (Jake, 18 Dec 2026)
+    base(N.released).length ? el('p', { class: 'sub' }, 'Know a better date, with a source?', ' ',
+      el('a', { href: releaseDateUrl(rs, id, base(N.released)), target: '_blank', rel: 'noopener' }, 'Tell us on GitHub')) : null,
     rs.hoedown ? el('section', { class: 'vnotes' }, el('h4', null, 'Full Hoedown'),
       // (1.2 has no joke of its own to turn up: its box is for "Every version's jokes")
       el('p', { class: 'sub' }, (rs.hoedown.items || []).length

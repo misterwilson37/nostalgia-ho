@@ -1,6 +1,6 @@
 # Briefs for other Claudes (October 2026)
 
-> **7 Dec 2026 audit:** the branch named below is merged into `main`, the live site; work from `main`. **Open:** 4 (optional). **Done:** 1 (all three skins, seen 9 Dec 2026), 2 (round four, and again 10 Dec 2026), 3, 5, 6 (15 Dec 2026, `js/os/android5.css`), 7, 8 (Firefox, 12 Dec 2026: `docs/real-play.md`, "Firefox", commit `a9185fd`; banner corrected 16 Dec 2026), 9. Current status: `docs/STATUS.md`.
+> **7 Dec 2026 audit:** the branch named below is merged into `main`, the live site; work from `main`. **Open:** none. **Closed:** 4 (18 Dec 2026, Jake: the dates we have are the best we will get; the About window's "When it came out" now has a "Tell us on GitHub" link for anyone with a better date and a source). **Done:** 1 (all three skins, seen 9 Dec 2026), 2 (round four, and again 10 Dec 2026), 3, 5, 6 (15 Dec 2026, `js/os/android5.css`), 7, 8 (Firefox, 12 Dec 2026: `docs/real-play.md`, "Firefox", commit `a9185fd`; banner corrected 16 Dec 2026), 9. Current status: `docs/STATUS.md`.
 
 Self-contained jobs another Claude can take. Each comes back as a package (complete
 files plus a HANDOFF.md), like the translation chunks and the browser looks, so the
@@ -88,6 +88,8 @@ and iPhone. List what to look at for him.
 ---
 
 ## 4. Optional: release months from Usenet and archives
+
+**Closed 18 Dec 2026** (Jake): not to be pursued; corrections come in through the About window's GitHub link instead.
 
 **What:** firm up release months, with sources. Mainly:
 - 2.0 (Mac, DOS);

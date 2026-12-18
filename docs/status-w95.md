@@ -30,7 +30,7 @@ All twelve units are done, the display audit is finished (`node tools/display-au
      frame (crops 038, 043, 044), neither no edge (crop 081). The program's five lines (FUN_00411866) are painted under the controls, so
      "To Organize Fleets:" hides them as in 044, and their outer black line shows only top and left (FUN_00418352 draws to the client's
      right and bottom edges, outside it; crops 043, 044). Statics keep every space (DrawText). Checked: Organize's frame, rows and
-     corners line for line with 044, the window 1 pixel right of it (not traced: MFC's centring is in MFC40.DLL); Build at (62, 62) as
+     corners line for line with 044, the window 1 pixel right of it (not traced: MFC's centring is in MFC40.DLL; accepted as is 18 Dec 2026, Jake: "one pixel off is fine"); Build at (62, 62) as
      041; Explored Stars at 049 as 081.
    - (18 Dec 2026, Jake: "If you can make it look like the original, please do") ~~The dialogs' list boxes kept the browser's bar~~: each
      takes Windows 95's from its template's style (`dialogs.js` flags): with LBS_DISABLENOSCROLL always, greyed while nothing scrolls

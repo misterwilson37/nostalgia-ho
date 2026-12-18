@@ -933,6 +933,8 @@ root.HOUI.add([
 ['Known bugs and quirks, played as released', 'Bogues et bizarreries connus, joués comme à la sortie', 'Bekannte Fehler und Eigenheiten, gespielt wie erschienen', 'Bilinen hatalar ve tuhaflıklar, çıktığı gibi oynanır', 'Fallos y rarezas conocidos, jugados como salieron'],
 ['None known.', 'Aucun connu.', 'Keine bekannt.', 'Bilinen yok.', 'No se conoce ninguno.'],
 ['When it came out', 'Quand elle est sortie', 'Wann sie erschien', 'Ne zaman çıktı', 'Cuándo salió'],
+['Know a better date, with a source?', 'Vous connaissez une date plus sûre, avec sa source ?', 'Kennen Sie ein genaueres Datum, mit Quelle?', 'Kaynağıyla daha doğru bir tarih biliyor musun?', '¿Conoces una fecha mejor, con su fuente?'],
+['Tell us on GitHub', 'Dites-le-nous sur GitHub', 'Sagen Sie es uns auf GitHub', 'GitHub’da bize söyle', 'Cuéntanoslo en GitHub'],
 ['Where this remake differs', 'Où ce remake diffère', 'Wo dieses Remake abweicht', 'Bu yeniden yapımın farkları', 'En qué se diferencia este remake'],
 ['Not in this remake yet', 'Pas encore dans ce remake', 'Noch nicht in diesem Remake', 'Bu yeniden yapımda henüz yok', 'Aún no está en este remake'],
 ['What changed from %s', 'Ce qui a changé depuis %s', 'Was sich seit %s geändert hat', '%s sürümünden bu yana değişenler', 'Qué cambió desde %s'],
