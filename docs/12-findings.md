@@ -69,8 +69,18 @@ routines, 0 gaps), and the skin's screens were compared with Jake's captures ("R
    when selected). The argument comes through DrawBudgetRect @c53bc from fixed callers only: DoHBarClick 0, FixNextSpendingBar 0 then 1,
    FollowStarNameClick 1 (`moveq #1` at c2624), UpdateMapWin 0, ScrollMapWindow, ThumbMapWindow and SelectNewStar 1. No timer calls
    any of them, so the erase is a clean redraw, not a blink; the remake is right not to blink.
-2. **Not yet seen in a capture:** the budget bars with 11 or more colonies, the win screen, Build Ships' veil over the unbuilt part
-   (its pen mode read from the code: GUESS).
+2. ~~**Not yet seen in a capture:** the budget bars with 11 or more colonies, the win screen, Build Ships' veil over the unbuilt part~~
+   **Seen 20 Dec 2026** in Basilisk II (System 7.5.3, black and white; the private repo's `audit/mac-1.2F/captures-basilisk-2026-12-20/`,
+   with how the saved game was edited to give 12 colonies and take the computer's last one). All three agree with the remake:
+   - **The bars:** with 14 rows (Epargne, Tech, 12 colonies) the program shows ten and a scroll bar inside the bar box at its right,
+     a row a click; the remake's mac12 panel does the same. The order of the rows was not tested (the edited colonies were appended;
+     `ColonizeStar @a3d84` puts a new one in front, as the remake does).
+   - **The win:** stepping to "Bravo! Vous venez juste de gagner." brings the box "Bravo, vous venez de conquérir la galaxie!" with its
+     picture and OK, then the Name a Star box, then the bubble on that report; the remake's words, picture and order are the same
+     (`tools/skin-endgame.js 12 conquer mac12`, in French). One difference, not fixed: while the box is up the program's bubble still
+     shows the report before; the remake's already shows the winning one.
+   - **The veil:** at 0 % the whole picture is drawn with every other pixel white, at 4 % a strip at the left is plain: the pen mode
+     read from the code (CONFIRMED).
 3. ~~**Lost captures**~~ **Back 7 Dec 2026:** `audit/mac-1.2F/captures-system6-jake2/` (Jake's second System 6 set, cited below
    for List Ship Types, Rename and Organize) is on the private repo's `main` again (13 captures).
 4. **Files not in hand:** 1.2F's colour pictures file (`docs/roadmap.md`, "Waiting on others").
@@ -770,7 +780,7 @@ routine and resources and checked pixel by pixel against `captures/` (640 x 480)
   11-pixel lines with its 16-pixel scroll bar and grow box. The credit reports get 1.2's own icons (GetIconID @130db0: 1000 is
   ICON 3115, 1001 "Graphismes de Howard Vives" 3116; the DOS skin's table only knew DOS 2.0's "Click here…").
 - **Build Ships** (DLOG 6020, `build6020`): BuildShips and its item procs: the production box with the first queued type's picture,
-  its cost "(D)" or "(P)", "%d%% finition" and the unbuilt part veiled (the veil's pen mode read, not yet seen in a capture: GUESS);
+  its cost "(D)" or "(P)", "%d%% finition" and the unbuilt part veiled (the veil's pen mode read, and seen 20 Dec 2026 in Basilisk II: CONFIRMED);
   the three queue slots with picture and MakeFleetDescription; the types as 53-pixel picture cells with their scroll bar, none
   chosen at first. 92% of pixels agree with shot035 at the Mac's own size, the rest being the two games' different ships.
 - English, which 1.2 never had, uses 2.0.1's English layout of the same dialog (Create New Ship Type, Build Ships).
@@ -783,6 +793,6 @@ routine and resources and checked pixel by pixel against `captures/` (640 x 480)
 - **The alerts**: `ALERTS12`, every ALRT of 1.2F's resource fork (size, rectangles, French words, pictures), drawn for the 1.2 skin
   in French: the abandon question (5060, "Qu'elles meurent!" answers yes), "Merci de baptiser…" (3040), eliminated and won as
   5051 / 5041 (PICT 3540 / 3530: 5050 and 5040 name 3040 and 3030 of the lost colour file). English takes 2.0.1's.
-- Not in 1.2's menus, so not built: 6100 ("Synthèse des niveaux des Joueurs", no item opens it). Still to see: the budget bars
-  with 11 or more colonies, the win screen.
+- Not in 1.2's menus, so not built: 6100 ("Synthèse des niveaux des Joueurs", no item opens it). ~~Still to see: the budget bars
+  with 11 or more colonies, the win screen~~ seen 20 Dec 2026 ("What is left", item 2).
   (6000, 6020, 6030, 6040, 6060, 6090, 6100, 7000-7011).
