@@ -31,7 +31,8 @@ The display audit is finished (`node tools/display-audit.js amiga20`: 861 functi
    exactly as his Kickstart 3.1 captures do, and the emulator's 2.04 draws it differently; (c) the emulator's screen here is at least
    268 lines tall (its windows run to row 255), where Jake's is 256 (windows to 248). So this container's FS-UAE and Jake's Mac don't
    show the same machine, though the configuration is the same. Switching the skin would move every window and the screen's height
-   from a layout the remake matches in Jake's 634 shots; left as is and put to Jake (18 Dec 2026).
+   from a layout the remake matches in Jake's 634 shots; left as is and put to Jake (18 Dec 2026). **Closed 20 Dec 2026** (Jake:
+   "Keep the Amiga skin as my captures show it").
 4. **The rules (13 Dec 2026, `docs/coverage-amiga20.md`):** every routine inventoried; five differences from the DOS 2.0 ruleset
    (the budget bars trade with Savings alone, growth's third case, the computers' attack rating in 32 bits, Organize Ships counts
    at most 7 fleets, the star names). **Built 13 Dec 2026** at Jake's ask: the `amiga` ruleset (`js/rules-amiga.js`), which
