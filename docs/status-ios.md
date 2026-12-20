@@ -72,7 +72,7 @@ screenshot beside the crop. Zoom on each part. `HOVIEW()` gives the map's number
 
 This file was written 29-30 Nov and lost in the 3 Dec history squash; it came back on 7 Dec (`docs/STATUS.md`). The display audit is
 finished (`node tools/display-audit.js ios`: 5,044 routines, 0 open, 0 gaps). 9 Dec 2026: Android's windows compared with the Fire shots and
-New Game's rows settled (both above), Scrap's order, the start star and the opening income (below). Open: the items under "Open" below (the Fire's gear list and type among them). Not captured at all: the Hall of Fame, Master Points, Help (the iPhone layout was captured and compared 16 Dec 2026, above). Jake's Android issues A1 (the panel's lines drawn
+New Game's rows settled (both above), Scrap's order, the start star and the opening income (below). Open: the items under "Open" below (the Fire's type among them; its gear list's size found and fixed 20 Dec 2026). Not captured at all: the Hall of Fame, Master Points, Help (the iPhone layout was captured and compared 16 Dec 2026, above). Jake's Android issues A1 (the panel's lines drawn
 over windows: the port's bug, kept as released 9 Dec, patch `windowsOnTop`), A2 (battle windows taller than the screen) and A5 (settled 9 Dec: the reports list and the battle planet's line are the game as made) are in `docs/issues-505-android.md`.
 
 ## Open (found, not changed)
@@ -101,10 +101,16 @@ over windows: the port's bug, kept as released 9 Dec, patch `windowsOnTop`), A2 
   `+[GraphicDefines setup]` 0x1c6bc8 (a tablet when the screen's diagonal is 5.9 inches or more), from the screen, not the window, and a point is
   one screen pixel (`HODEVICE`, `js/skins/android/ui.js`); a desktop window is unchanged. Note: by that test a large modern phone (6 inches and
   more) gets the tablet layout, as the app would give it; no phone capture to check. The iOS skin still decides by the window.
-- **The Fire's gear list is about 1.5 x the remake's** (box 283 x 305 pixels against 178 x 208). The code gives no scale: `-[AdditionalMenu init]`
-  0x259598 sets `CCMenuItemFont`'s size from 0x2e8b6c, which `+[GraphicDefines setup]` sets to 24 (as iOS), and nothing scales the menu or its
-  parent (`-[TurnMessageLayer init]` 0x2bb5dc's three `setScale:`s are End Turn, the gear and the "more" label). kButtonsScale (1.55 on the Fire)
-  would fit, but no code applies it: unexplained, left as the code says.
+- ~~**The Fire's gear list is about 1.5 x the remake's**~~ **Found and fixed 20 Dec 2026.** The remake's items were drawn at the OS look's
+  button size, not the menu's: every OS look's general button rule (`button:not(.mbtn)...`, 14 px in Fire OS, 15 px in iOS 10) outranked
+  `.ios-ami`'s `font: inherit`, so the list's 28 points came out as 14 (the iOS skin's iPad list too). Now `font: inherit !important`
+  (`js/skins/ios/style.css`). The code (corrected): `+[GraphicDefines setup]` 0x1c6bc8 branches past all the phone sizes on a tablet
+  (`bne 0x1c6d4c` at 0x1c6c18), so `kAdditionalMenuFontSize` (0x2e8b6c) keeps the file's 28.0, iPad's (24 is the phone's); a tablet's
+  items are stacked 8 points apart (`alignChildrenVerticallyWithPadding:` 8.0, `-[AdditionalMenu init]` 0x2599f0), a phone's in
+  columns 1, 2, 1, 1, 2 with 10. Apportable draws the words through CoreText and pango (`pango_font_description_set_size` with points
+  x 1024, libCoreText 0xc8cc; the FT2 font map's resolution is pango's default 72 dpi, libpango 0x52f68), so a point is a pixel there
+  too. Shot 181358's list: lines 43 pixels apart, "Give Money/Metal" 252 wide, box 272 x 307; the remake now, at the Fire's emulation
+  (962 x 553 CSS pixels at 1280/962, touch): box 259 x 289, the line 226 wide. The rest is the face (next item).
 - **The Fire's type.** Its words are lighter and about 7-13% wider than the remake's Roboto; it looks like Droid Sans, which Apportable's
   libCoreText names among its fonts ("Droid Sans"; libApplication lists DroidSans, DroidSans-Bold). Not confirmed, and no Droid Sans file here.
 - **The star's round buttons on Android.** `+[PlanetButtons button:block:]` 0x22309c scales them by kButtonsScale where iOS uses 1, then
