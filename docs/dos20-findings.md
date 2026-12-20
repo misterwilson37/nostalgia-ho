@@ -14,7 +14,13 @@ compared yet" below are the November starting point, kept as history), and Jake'
    `--u`, setUnit's half steps), as the original draws them on the same 640 x 480 screen. Only the windows outside the frame used
    quarter steps: the DOS and Windows 3.1 start screens and the DOS window the Mac 3.0.1 skins open. They now take the frame's half
    steps too, so a dialog is never drawn at a different scale from the screen it belongs to.
-3. **The report sounds** were never recorded from the running program (DOSBox-staging can: `emulators/ON-YOUR-MAC.md`).
+3. **The report sounds** were never recorded from the running program. **Tried again 20 Dec 2026** in DOSBox 0.74-3 with a Sound
+   Blaster Pro 2 (220, IRQ 7, DMA 1, as `HO!.CFG` and SOUNDRV.COM have it): a new game, six turns ended, Options > Sound on, and the
+   program played no sound at all, while DOSBox's PC speaker and the game's own SOUNDRV.COM, driven by a test program, both did
+   (the private repo's `emulators/dosbox/sound-test/README.md`). Why the game stays silent was not found. The samples themselves are
+   the PRS file's, already extracted, and which plays for which report is the code's (closed 3 Dec 2026, below); only a recording to
+   check that reading is missing. Left to try: DOSBox-staging or DOSBox-X (`emulators/ON-YOUR-MAC.md`), or Jake's phone video (item 7
+   of the capture list).
 4. **End Turn in other languages:** done (`d5000-de/fr/tr/es`).
 5. ~~**The two LIKELY guesses**~~ **Settled 7 Dec 2026** (`docs/dos-findings.md`): the You Won / You Lost boxes' OK button is in
    their dialog templates, and a report names a fleet with MakeFleetDescription ("one Sparrow (1/1) Scout", German "Ein Spatz
