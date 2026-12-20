@@ -77,8 +77,12 @@ over windows: the port's bug, kept as released 9 Dec, patch `windowsOnTop`), A2 
 
 ## Open (found, not changed)
 
-- **The players list on an iPhone (found 16 Dec 2026).** In IMG_0009 the rows stand 12 points higher than the remake's, the first cut off at
-  the top. One shot only, and the list scrolls, so it may be where Jake left it; not changed.
+- ~~**The players list on an iPhone (found 16 Dec 2026).**~~ **Closed 20 Dec 2026, not changed.** In IMG_0009 the rows stand 12 points higher
+  than the remake's, the first cut off at the top. The list can be dragged: it is an `InertialMenuDisabledDuringAutoplay` (a CCMenuAdvanced
+  with a boundary rect, `-[PlayerListLayer initWithWidth:anchorPoint:position:]` 0x10009d410), it moves with the finger
+  (`-[CCMenuAdvanced ccTouchMoved:withEvent:]`) and coasts after it (`-[InertialScroller touchEnded:node:]`), and every move is only clamped to
+  the boundary (`setPosition:`); `-[PlayerListLayer updateData]` ends with `fixPosition`, the resting place the remake draws. Jake (18 Dec):
+  he may have tried to scroll the list. Read as a dragged list; the clamp's exact range (from the rows' heights) was not worked out.
 - **The lists' first bar, iPhone against iPad (found 16 Dec 2026).** `-[HoBarLayer setContentSize:]` puts the boundary at the height less
   `BarMenuItem spacing` (8 on both devices) and `fixPosition` pins a list that fits to its top, yet the iPhone shots have the stars' first bar 8
   points down and the technologies' 5, and iPad shot 005 both 5. What makes them differ was not read; each device follows its own captures
