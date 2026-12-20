@@ -4,6 +4,7 @@
 // many rounds of test results relayed by Jake (see docs/gemini-rules/).
 // Tidied by Claude with NO change to how the game plays: this header and
 // trailing whitespace only. Same seed, same game, before and after.
+// Claude's patch (20 Dec 2026, Jake's request: rs.fixes below) changes play only with the patch on.
 
 (function (root) {
     'use strict';
@@ -27,6 +28,16 @@
     const Rules = {
         label: 'Gemini (rebuilt from the manual)',
         ai: 'gemini',
+        // Claude's patch (added by Claude, 20 Dec 2026, at Jake's request; Gemini's game with the patch off is unchanged).
+        // Both fixes are in js/ai-gemini.js (manageDesigns, manageFleets).
+        patchVersion: 'Claude',
+        patchLine: 'Apply Claude’s patch: the computer players keep building warships after they breed a Space Monster, and hunt down a beaten player’s last ships, so far fewer games stall',
+        fixes: [
+            { id: 'monsterBudget', title: 'Warships after the first Space Monster',
+              text: 'Once a computer player’s mad scientists bred a Space Monster, the monster became its only warship for good. A monster costs no metal but a lot of money, and grows dearer than a fighter as tech rises, so the computer stopped building warships at all, and many games never ended. With Claude’s patch the computer builds the monster only while it is no dearer than a fighter, and fighters otherwise. (Claude saving the Gemini again.)' },
+            { id: 'huntFleets', title: 'Fighters hunt the last ships',
+              text: 'A player is out of the game only when they have no colonies and no colony ships left. Gemini’s fighters only ever attacked colonies, never ships, so a beaten player’s last colony ships, parked at an empty star or even at the winner’s own colony, kept them in the game for ever, and the game never ended. With Claude’s patch the computer’s fighters also go after enemy ships wherever they have seen them.' },
+        ],
         yearsPerTurn: 10,
         maxDesigns: 30,
         galaxySizes: {

@@ -3,7 +3,9 @@
 // Written by Gemini (Google), including its "cold war" detector and its
 // late-game turn to Biologicals (see docs/gemini-rules/). Tidied by Claude
 // with NO change to how the game plays: this header and trailing whitespace
-// only. Same seed, same game, before and after.
+// only. Same seed, same game, before and after. Claude's patch (20 Dec 2026,
+// Jake's request: the fixes listed in js/rules-gemini.js) changes play only
+// with the patch on.
 
 (function (root) {
     'use strict';
@@ -114,6 +116,12 @@
             // MAD SCIENCE: If the AI successfully rolled a Space Monster from Radical tech, use it as the main fighter
             let bioD = Object.values(p.designs || {}).find(d => d.type === 'bio' && !d.scrapped);
 
+            // Claude's patch (fix 'monsterBudget', 20 Dec 2026; with the patch off this is Gemini's line unchanged): the
+            // first Space Monster bred became the only warship for good, though it costs money only and grows dearer than
+            // a fighter as tech rises (game 1 of the test: $1,344,000 a monster against $182,000 a fighter), so its owner
+            // stopped building warships and the endgame stalled. Patched, the monster is the main warship only while it is
+            // no dearer than a fighter.
+            if (bioD && E.fixed(G, 'monsterBudget') && rules.designCost(G, bioD).money > rules.designCost(G, fighterD).money) bioD = null;
             p.ai.topFighterId = bioD ? bioD.id : fighterD.id;
             p.ai.topColonyId = colonyD.id;
             p.ai.topScoutId = scoutD.id;
@@ -227,6 +235,7 @@
 
             let totalFighters = 0;
             let idleFighters = 0;
+            const hunt = E.fixed(G, 'huntFleets');
 
             for (let f of myFleets) {
                 let fuel = f.fuel;
@@ -262,6 +271,9 @@
 
                     let k = E.know(G, p, id);
                     let isEnemy = k.owner !== -1 && k.owner !== p.id && !E.isAllied(G, p.id, k.owner);
+                    // Claude's patch (fix 'huntFleets'): fighters also go after enemy ships seen at any star, their own colonies
+                    // included (an enemy's last colony ships keep it in the game, and Gemini's fighters only ever went for colonies)
+                    if (isFighter && hunt && k.enemyShips > 0) isEnemy = true;
                     let isFriendly = k.owner === p.id || E.isAllied(G, p.id, k.owner);
                     let isEmpty = k.owner === -1;
 
@@ -331,6 +343,7 @@
                     for (let sid in G.stars) {
                         let k = E.know(G, p, parseInt(sid));
                         let isE = k.owner !== -1 && k.owner !== p.id && !E.isAllied(G, p.id, k.owner);
+                        if (hunt && k.enemyShips > 0) isE = true; // Claude's patch, 'huntFleets'
 
                         if (isE || !k.explored) {
                             let d = rules.distance(G, fStar, G.stars[sid]);

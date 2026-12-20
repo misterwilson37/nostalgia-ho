@@ -56,6 +56,7 @@ their entries are below so the list is complete, but their rulesets list no fixe
 | 5.0.5 | 12 (11 + the help book's dead links in Help) | 7 | 7 |
 | Palm | 2 (+ 5.0.5's 2) | 5 (+ 5.0.5's) | 2 (+ 5.0.5's) |
 | Android 1.2.8 | 1 (+ iOS 1.2.9's) | iOS 1.2.9's | iOS 1.2.9's |
+| Gemini's rules (an AI homage) | 2 ("Claude's patch", 20 Dec 2026) | its own design, kept (below) | |
 
 Palm's code is 5.0.5's recompiled, with the same slips; its own entries are counted, and
 5.0.5's apply to it as well. The Mac 2.0.1 and Mac 4.0.5 are other editions of 2.0 and
@@ -1001,3 +1002,31 @@ apply to it (`I.fixes`, `js/rules-android.js`), and its patch is 1.2.8.1. Its ow
   patch fixes it. Unpatched, the android skin with the android rules draws those lines again on a layer above
   any open window (`a1Paint`, `js/skins/ios/ui.js`); *fix:* no layer.
 
+## Gemini's rules (Claude's patch, 20 Dec 2026)
+
+Not an original version: Gemini's AI homage (`js/rules-gemini.js`, `js/ai-gemini.js`, `docs/gemini-rules/`). Its hand-off
+listed "endgames can stall in large galaxies" as a known issue; Jake asked for a patch ("funny for Claude to have to save
+the day yet again for the poor Gemini", 18 Dec 2026). The ruleset has no version number, so the patch is called Claude's
+(`patchVersion: 'Claude'`). With the patch off the game is Gemini's, unchanged: 24 test games played identically before and
+after (`docs/gemini-rules/tests/test-gemini.js 24 400`, outputs compared line by line).
+
+### Obvious bug (fixed in Claude's patch)
+
+- **`monsterBudget`: no warships after the first Space Monster.** `manageDesigns` made the first Biological design found the
+  computer's only warship for good ("use it as the main fighter"). A monster costs no metal but its money cost grows past a
+  fighter's as tech rises (test game 1, turn 400: $1,344,000 a monster against $182,000 a fighter), so the computer never
+  afforded one and stopped building warships. *Fix:* the monster is the main warship only while it costs no more than the
+  fighter design.
+- **`huntFleets`: fighters never attack ships.** A player is out only with no colonies and no colony ships
+  (`checkElimination`, `js/engine.js`), but `manageFleets` sent fighters only to enemy colonies and unexplored stars, so a
+  beaten player's last colony ships kept them in the game for ever (test game 1, turn 400: the loser's last three colony
+  ships sat at the winner's own colonies Moria and Adhara). *Fix:* a star where the player has seen enemy ships (`know().enemyShips`)
+  counts as a target too.
+
+Measured (`test-gemini.js 60 400`): 32 of 60 games end within 400 turns unpatched, 41 of 60 patched. No broken numbers either way.
+
+### Design, kept
+
+- What still stalls: high-tech fighters cost $2-4 million each (every design takes the player's full tech in every field), so
+  a winner short of money cannot finish a holdout of one or two colonies (test games 2, 6, 12 and 19, patched). That is
+  Gemini's economy, not a slip, so the patch leaves it.

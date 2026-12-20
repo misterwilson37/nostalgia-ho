@@ -1,4 +1,5 @@
-// Test runner for the Gemini rules: node docs/gemini-rules/tests/test-gemini.js [games=16] [turns=400]
+// Test runner for the Gemini rules: node docs/gemini-rules/tests/test-gemini.js [games=16] [turns=400] [patch]
+// (patch: with Claude's patch on, 20 Dec 2026)
 //
 // Loads js/engine.js (which loads every ruleset, Gemini's included) and
 // js/data.js, then plays headless games with the Gemini rules, the human on
@@ -34,7 +35,7 @@ for (let g = 0; g < N; g++) {
   // the options a New Game box could pass; your rules decide which they use
   const o = { seed: 1000 + g * 7919, rules: 'gemini', size: sizes[g % 4], shape: shapes[g % 6], iq: iqs[(g >> 1) % 4], start: starts[g % 7], cstart: starts[(g * 3) % 7],
     computers: 2 + (g % 6), density: ['dense', 'normal', 'sparse'][g % 3], alliances: true, novas: true, luck: g % 2 === 0, yearsPerTurn: g % 5 === 0 ? 30 : 10, buddies: g % 9 === 4,
-    galaxy: 'Milky Way', name: 'Jake' };
+    galaxy: 'Milky Way', name: 'Jake', patch: process.argv[4] === 'patch' };
   if (g % 8 === 6) o.humans = [{ name: 'Ann' }, { name: 'Bob' }];
   let G;
   try { G = HO.newGame(o); } catch (e) { bad.push(`g${g} newGame threw: ${e.stack}`); continue; }
