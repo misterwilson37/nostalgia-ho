@@ -545,10 +545,10 @@ html.fleetdrag #panel .planet > .btns, html.fleetdrag.fleetdrag-pad #panel .plan
 .shellnote .shellnote-ok.quiet { background: #e6e6ee; color: #1b1b1f; }
 
 /* The boss key's screens (js/bosskey.js; Full Hoedown, F10 or the Ho! menu): a plain desktop of each system with one dull spreadsheet open. The remake's own dress, in CSS only,
-   system font stacks, no logos. One look to a family; the OS look's id is on the box (.bk-os-<id>) for the small differences. */
+   system font stacks, no logos. One look to a family; the OS look's id is on the box (.bk-os-<id>) for the small differences. (The box rule is kept inside .bk-screen at a single class's weight: a bare .bk had laid out the Windows 95 Help Topics books, class "bk", on one line; 20 Dec 2026.) */
 .bk-screen { position: fixed; inset: 0; z-index: 2147483600; overflow: hidden; background: #000; outline: none; cursor: default; }
 .bk-screen * { box-sizing: border-box; image-rendering: auto; }
-.bk { position: absolute; inset: 0; display: flex; flex-direction: column; font: 13px/1.3 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; color: #111; }
+:where(.bk-screen) .bk { position: absolute; inset: 0; display: flex; flex-direction: column; font: 13px/1.3 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; color: #111; }
 .bk-dos { background: #000; color: #aaa; font: 16px/1 "Courier New", monospace; padding: 4px; display: block; }
 .bk-desk { position: relative; flex: 1; overflow: hidden; }
 .bk-win { position: absolute; left: 12%; top: 9%; width: min(560px, 78%); background: #fff; border: 1px solid #000; box-shadow: 2px 2px 0 rgba(0,0,0,.4); }

@@ -7,7 +7,7 @@ came from. Update the line in the same commit as the work, so the next session s
 ## What is left (inventory, 7 Dec 2026; checked against the code that day; keep it current, and `docs/STATUS.md`'s line with it)
 
 All twelve units are done, the display audit is finished (`node tools/display-audit.js win405`: 8,703 routines, 0 gaps), and Jake's
-26 Nov captures are built. Every "Needs a shared file" question below has been answered in the code (each marked there). Open:
+26 Nov captures are built. (20 Dec 2026: Help Topics had drawn its books on one line since the boss key's CSS of 15 Dec; fixed, `docs/translations.md`, "The Spanish and Turkish Help click-through".) Every "Needs a shared file" question below has been answered in the code (each marked there). Open:
 1. ~~**The windows' place**~~ **Done 9 Dec 2026** for the dialogs drawn from SPACEHO.EXE's templates (`.w95dlgwin`): every template is a
    popup at (0, 0) without DS_CENTER (RT_DIALOG styles read 9 Dec), so MFC centres it on its owner, the maximised main window, which
    covers the screen above the 28-pixel taskbar; the remake now centres them 14 program pixels above the page's middle (`js/skins/w95/style.css`).

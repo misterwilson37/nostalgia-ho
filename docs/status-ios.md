@@ -77,6 +77,8 @@ over windows: the port's bug, kept as released 9 Dec, patch `windowsOnTop`), A2 
 
 ## Open (found, not changed)
 
+- ~~**New Game's own options left open (found 20 Dec 2026).**~~ **Fixed 20 Dec 2026:** Create galaxy, in the remake's own options, started the game and left that layer over it; a submit now closes it (`openOwn` in `js/skins/ios/ui.js`; iOS and Android, checked by script and screenshot, `real-play` ios and android at pad and phone-l).
+
 - ~~**The players list on an iPhone (found 16 Dec 2026).**~~ **Closed 20 Dec 2026, not changed.** In IMG_0009 the rows stand 12 points higher
   than the remake's, the first cut off at the top. The list can be dragged: it is an `InertialMenuDisabledDuringAutoplay` (a CCMenuAdvanced
   with a boundary rect, `-[PlayerListLayer initWithWidth:anchorPoint:position:]` 0x10009d410), it moves with the finger

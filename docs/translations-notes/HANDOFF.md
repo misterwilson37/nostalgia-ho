@@ -40,7 +40,8 @@ Translation work is complete for the notes and manuals: four languages, four man
 
 1. **The main Claudling applies `docs/notes-and-manuals-integration.md`** (help.js steps 2–3 with all four languages, the ui-text row, the
    four notes script tags, `ui.js` edits A–H, the audit). Until then no game links a translated manual or shows translated notes.
-   Not yet done anywhere: a click-through of a Turkish game's Help menu (French and German were tried; Spanish and Turkish only on paper).
+   ~~Not yet done anywhere: a click-through of a Turkish game's Help menu (French and German were tried; Spanish and Turkish only on paper).~~
+   Done 20 Dec 2026 for Spanish and Turkish (`docs/translations.md`, "The Spanish and Turkish Help click-through").
 2. ~~**The main Claudling builds the translation notice**~~ **Built 9 Dec 2026** (`FOR-THE-MAIN-CLAUDLING-translation-notice.md`; all four "reviewed" flags true).
    Its own words were read by Gemini in all four languages (10 Dec 2026, with the interface rows: `docs/proofread-2026-10.md`, rounds seven to ten) and the fixes applied.
    The manuals' footer line (`manualtr.py` 1.3.0) is built too (10 Dec 2026, below).

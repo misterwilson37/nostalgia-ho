@@ -1956,7 +1956,10 @@ function newGameIOS(f) {
   const openOwn = () => {
     const L = appDialog({ message: null, label: tr("The remake's own options"), cross: false,
       build(dlg, cw, ch) { const sc = UIEl('div', 'ios-ngown'); sc.style.cssText = `position:absolute;left:${bpt(a * 2)};right:${bpt(a * 2)};top:${bpt(a * 2)};bottom:${bpt(a * 10)}`; sc.append(f); dlg.append(sc); } });
-    const close0 = L.close; L.close = () => { body.append(f); close0(); pull(); };
+    // (the form's own Create galaxy starts the game from here too: the layer goes with it, as it stayed over the game until 20 Dec 2026)
+    const gone = () => L.close();
+    const close0 = L.close; L.close = () => { f.removeEventListener('submit', gone); body.append(f); close0(); pull(); };
+    f.addEventListener('submit', gone);
     document.body.append(L.scrim); L.scrim.classList.add('ios-gtop');
   };
   // ---- start ----

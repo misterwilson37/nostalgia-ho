@@ -13,6 +13,29 @@ every version: there was never an official Spanish Spaceward Ho! ("Spanish gloss
 remake's, version by version, and how the remake's was made; the remake's own interface
 follows the language too ("The remake's interface").
 
+## The Spanish and Turkish Help click-through (20 Dec 2026)
+
+Done 20 Dec 2026 in Chromium, by script (not kept; the checks are below), in a game under each ruleset in Spanish and in Turkish:
+- **The Help items.** Every item of the menus that holds Help (How to play, the version's manual, 5.0.5's Help menu, Windows 95's
+  Help Topics, the iOS and Android help screen) clicked. Each opens its version's manual in the game's language
+  (`assets/manuals/<manual>-es/` or `-tr/`, the iOS help's `help-es/` or `help-tr/`), and How to play is in the language. Amiga and
+  the Palm open the DOS 2.0 and 5.0.5 manuals as `js/help.js` says. Mac 1.2's item was still English in both (and in French and German): its row in
+  `js/ui-text.js` named the manual of before, "(DOS; closest to Mac 1.2)", while 1.2 now opens the Mac 2.0 manual; the row now says
+  "(Mac; closest to Mac 1.2)" in all five.
+- **The manuals.** Every page reachable from each Spanish and Turkish manual's index loaded and its links followed (1.0, 2.0 Mac, 2.0
+  DOS printed and the older text, 2.0 Windows, 3.0.1, 4.0.5, 5.0.5, with and without the patch where it changes the pages, the iOS help):
+  no missing page or picture, `lang` es or tr on every page but the iOS help (the app's own pages have none, in English too), no script
+  error. Left as they should be: 5.0.5's `ho5docs.html` links (broken as shipped; the patch repairs them) and the book's
+  stylesheet link to a file on Delta Tao's disk; Delta Tao's postal address untranslated in the technical-support pages.
+- **Fixed:** the printed DOS manual's cover sent every language to the English Windows 2.0 help, and called it "(in English)": the
+  translated help came after the cover was built. Its rows (`docs/translations-notes/manuals/2.0-dos-printed/<code>-2.tsv`, row 194)
+  lose the "(in English)" and the four covers were rebuilt (`manualtr.py build`); only that line changed. No other translated manual
+  links an English one that has a translation (checked in all four languages).
+- **Found on the way, not a translation fault:** Windows 95's Help Topics drew its thirteen books on one line in every language (the
+  boss key's bare `.bk` rule, 15 Dec, reached the list's book rows; now `:where(.bk-screen) .bk`, `js/skins/classic/style.css`); and on
+  iOS and Android, starting a game with Create galaxy from the remake's own options left that layer over the game (`js/skins/ios/ui.js`,
+  `openOwn`).
+
 ## How a language works
 
 `js/engine.js` (rs.languages, rs.lang, `inLanguage`, `say`) and `js/languages.js`:
