@@ -211,6 +211,13 @@ window.HOTHEME = {
   // end of a turn is the Windows program's (FUN_1050_1216, docs/dos-findings.md, "Sounds"), kept in the Windows look.)
   quietNext: () => /\bos-dos\b/.test(document.documentElement.className),
   quietTurnEnd: () => /\bos-dos\b/.test(document.documentElement.className),
+  // (a click on the map away from every star: the DOS program plays 1000, the click, and the star stays selected; a star's click is silent.
+  // Recorded 20 Dec 2026 in DOSBox-X, with the report bubble up and without; which routine plays it was not found: docs/dos20-findings.md item 3)
+  emptyMapClick: () => { if (!/\bos-dos\b/.test(document.documentElement.className)) return false; const a = window.HOAPI; if (a && a.Sound) a.Sound.play(1000); return true; },
+  // (a click on a dimmed menu item: the menu toolkit's FUN_2000_39db, when the item is not enabled (+0x1a), calls FUN_1000_ba60, the PC speaker
+  // at the timer's divisor 0x2E9C, 100 Hz, for one timer tick, 55 ms; no check of Options > Sound. Recorded 20 Dec 2026 in DOSBox-X on Force
+  // Turn Update and Save Game. The keys skip a dimmed item, so only the mouse reaches it)
+  ghostPress: () => { if (/\bos-dos\b/.test(document.documentElement.className)) pcSpeakerBeep(); },
   messageLook(m, cur, ctx) {
     const r = (this && this.messageLook0 ? this : window.HOTHEME.base).messageLook0(m, cur, ctx), k = window.HO.report20Kind && HO.report20Kind(m.text);
     // (the report the bubble opens with plays nothing in the DOS program: recorded 20 Dec 2026 in DOSBox-X, on opening a game and after
@@ -2140,6 +2147,17 @@ function nameStarDos(f, o) {
   setTimeout(() => { placeDos(f.closest('.win'), 392, 224); o.inp.focus(); }, 0);
   return 'dosw';
 }
+// The PC speaker's beep (FUN_1000_ba60): a square wave at 1193182 / 0x2E9C Hz for one tick of the timer (65536 / 1193182 s)
+let pcCtx = null;
+function pcSpeakerBeep() {
+  try {
+    const C = window.AudioContext || window.webkitAudioContext; if (!C) return;
+    pcCtx = pcCtx || new C(); if (pcCtx.state === 'suspended') pcCtx.resume();
+    const t = pcCtx.currentTime, o = pcCtx.createOscillator(), g = pcCtx.createGain();
+    o.type = 'square'; o.frequency.value = 1193182 / 0x2E9C; g.gain.value = 0.15;
+    o.connect(g); g.connect(pcCtx.destination); o.start(t); o.stop(t + 65536 / 1193182);
+  } catch (e) {}
+}
 // A click on a row of the Reports window (FUN_b000_7742, then FUN_b000_78d9; read 3 Dec 2026): the row is inverted and held so at least 5 timer
 // ticks (about 0.27 s), put back, and the report's star selected (FUN_b000_87fb, FUN_2000_8f73); a win's or a loss's report then opens its box
 // (FUN_b000_88b3). The window stays up, and a battle's report opens no replay (that is Ships > Review Battle). The Windows program's Reports window
@@ -2148,7 +2166,10 @@ function nameStarDos(f, o) {
 function repClickDos(row, m) {
   const a = window.HOAPI; if (row.classList.contains('dd-inv')) return;
   row.classList.add('dd-inv');
-  setTimeout(() => { row.classList.remove('dd-inv'); if (a.G) a.reportAction(Object.assign({}, m, { battle: null })); }, 275);
+  // (then FUN_b000_88b3 with its second argument 1: the new year's report, kind 1010, plays -1, the click; read 20 Dec 2026, not heard)
+  setTimeout(() => { row.classList.remove('dd-inv'); if (!a.G) return;
+    if (/\bos-dos\b/.test(document.documentElement.className) && window.HO.report20Kind && HO.report20Kind(m.text) === 1010 && a.Sound) a.Sound.play(1000);
+    a.reportAction(Object.assign({}, m, { battle: null })); }, 275);
 }
 // Window, Reports: the program's report window (ReportBox, its template: 41 x 9 cells, 328 x 126; read 6 Dec 2026 and as captured, v20dos-orig-reports.png): the teal
 // title bar over the frame's top, 8 in from each side and 14 high, the reports below it to the scroll bar (each its picture and its sentence, 32 high), the scroll

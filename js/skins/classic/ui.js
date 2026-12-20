@@ -1201,7 +1201,12 @@ function onUp(e) {
   const px = ox(e), py = oy(e);
   if (d.pan) {
     if (!d.moved && UI.route) { routeStop(starAt(px, py)); return; }
-    if (!d.moved) { const s = starAt(px, py); UI.sel = s; UI.selFleet = null; renderPanel(); draw(); }
+    if (!d.moved) {
+      const s = starAt(px, py);
+      // (T.emptyMapClick(): a click on no star; true: the skin answered it and the selection stays: DOS 2.0's click, docs/dos20-findings.md item 3)
+      if (s == null && T.emptyMapClick && T.emptyMapClick()) return;
+      UI.sel = s; UI.selFleet = null; renderPanel(); draw();
+    }
     else if (T.syncView) draw(); // (a skin that scrolls in whole cells settles the view now)
     return;
   }
@@ -1451,7 +1456,7 @@ const Touch = {
     if (UI.route) { routeStop(pickStar(x, y)); return; } // Plan route…: the remake's own, by tap as by click
     if (n === 2) return;
     const s = pickStar(x, y);
-    if (s == null) return;
+    if (s == null) { if (T.emptyMapClick) T.emptyMapClick(); return; } // (a skin's answer to a click on no star: the tap gives the same)
     clearTimeout(this.deselect);
     UI.sel = s; UI.selFleet = null; renderPanel(); draw();
   },
@@ -7655,6 +7660,8 @@ function setupMenus(again) {
   const bar = $('#menubar');
   const menu = (btn, items) => {
     const dd = el('div', { class: 'dropdown', role: 'menu' });
+    // (T.ghostPress(): a press on a dimmed item, which a disabled button never clicks: DOS 2.0 beeps, docs/dos20-findings.md item 3)
+    dd.addEventListener('pointerup', (e) => { if (T.ghostPress && e.target.closest && e.target.closest('button[disabled]')) T.ghostPress(); });
     btn.setAttribute('aria-haspopup', 'true'); btn.setAttribute('aria-expanded', 'false');
     btn.addEventListener('click', guard((e) => {
       e.stopPropagation();

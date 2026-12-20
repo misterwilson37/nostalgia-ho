@@ -24,8 +24,19 @@ compared yet" below are the November starting point, kept as history), and Jake'
    with plays nothing (twice: on opening a game and after a turn, "The game has been updated to the year ...", though its kind, 1010,
    is 2000's); the click that steps on plays nothing of its own, nor the one that closes the bubble (the remake had played 7001, the
    click, with each); and a turn ends in silence (no 7000, in four turns here and six in 0.74; the 7000 of `docs/dos-findings.md`,
-   "Sounds", is the Windows program's `FUN_1050_1216`). Heard and not built: a click on the map plays the click (what was hit was not
-   looked into), and Options > Force Turn Update beeps on the PC speaker.
+   "Sounds", is the Windows program's `FUN_1050_1216`). ~~Heard and not built: a click on the map plays the click, and Options > Force
+   Turn Update beeps on the PC speaker~~ **read, tried again and built 20 Dec 2026** (DOS look only; the Windows program not recorded):
+   - **The beep** is the menu toolkit's: `FUN_2000_39db`, when a chosen item is not enabled (its +0x1a word), calls `FUN_1000_ba60`,
+     the PC speaker at the timer's divisor 0x2E9C (100 Hz) for one timer tick (55 ms), with no check of Options > Sound. Force Turn
+     Update is dimmed in a one-player game; a click on the dimmed Save Game (no game open) beeped the same in DOSBox-X. The arrow keys
+     skip a dimmed item, so only the mouse reaches one. Built: `T.ghostPress` (a press on a dimmed menu item) plays that square wave
+     (`pcSpeakerBeep`). Kept difference: the original also highlights the dimmed item under the pointer; the remake's stays grey.
+   - **The map:** a click away from every star plays 1000, the click, and the selected star stays selected (with the report bubble up
+     and without, two clicks each); a click on a star selects it in silence. Built: `T.emptyMapClick` (also for a tap). Which routine
+     plays it was not found: the sound routine's other callers are the Reports window (`FUN_b000_7742`, below its rows), Name a Star,
+     Organize, the network turn and a window of three timer slots (`FUN_b000_bbad`, `FUN_b000_bcb5`), none of them the map.
+   - **Read with it:** a click on a row of the Reports window ends in `FUN_b000_88b3` with its second argument 1, which plays the click
+     for the new year's report (kind 1010). Built in the DOS look; not heard.
 4. **End Turn in other languages:** done (`d5000-de/fr/tr/es`).
 5. ~~**The two LIKELY guesses**~~ **Settled 7 Dec 2026** (`docs/dos-findings.md`): the You Won / You Lost boxes' OK button is in
    their dialog templates, and a report names a fleet with MakeFleetDescription ("one Sparrow (1/1) Scout", German "Ein Spatz
