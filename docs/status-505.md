@@ -19,7 +19,7 @@ Sources:
 The rules are done (`coverage-505.md`), the display audit is finished (`node tools/display-audit.js mac505`: 6,476 routines, 0 open,
 0 gaps), and the `mac5` skin is built and the default (units 0-12 below, each beside its capture). What is still open:
 
-1. **Unit 13, the wrap-up**, started 9 Dec 2026. Run and passed: the digests (`node tools/test.js original --digest`, the same with
+1. ~~**Unit 13, the wrap-up**~~ **done 20 Dec 2026**: the whole round run again that day and passed (`node tools/test.js original --digest`, the same with `--hoedown`, digest 79d429a470afa939 both; `human-play` original ok; `ui-lang-audit mac5` 5 of 5 ok; `real-play --skin=mac5 --rules=original` at the five sizes, 5 of 5 ok with no warnings, its desktop and phone screens looked at). Started 9 Dec 2026. Run and passed: the digests (`node tools/test.js original --digest`, the same with
    `--hoedown`), human-play (`node tools/human-play.js original`: 10 turns, shadow 10/10 the same), `node tools/ui-lang-audit.js mac5`
    (en, fr, tr, de, es: all ok), notes-check. Re-run 9 Dec 2026, later: the digests (same with `--hoedown`), human-play and the
    whole `ui-lang-audit` (78 runs ok). Also run 9 Dec: `node tools/real-play.js --skin=mac5 --rules=original` at all five sizes
@@ -34,7 +34,7 @@ The rules are done (`coverage-505.md`), the display audit is finished (`node too
    for any window taller than the room under the menu bar (`m5tall`: "About this version" at 4k); and the About box's "©1990-2002" line
    was 1.2 units wider than its 360-unit box in the stand-in font (box 362). `real-play` mac5 now ends with no warnings at all five sizes.
    ~~Left: the screens put beside the captures for Jake.~~ Done 10 Dec 2026: five screens (New Game, main screen with File menu, Preferences, Build Ships, Review Battle) put beside captures 003, 008, 012, 015, 039 and shown to Jake, who found them "ridiculously close". His notes were fixed in `efb8e96` (the title bars' shadow line, left-aligned menu shortcuts, side margins on the New Game fields); the selection ring was already drawn (it pulses, so a dim frame can look absent). Full `ui-lang-audit` 78 runs ok.
-2. **The units' "Left:" lines** (all small): ~~Charcoal stands in as Chicago 12 (unit 1; Apple's font is not shipped)~~ (16 Dec 2026: ClassicMac's Charcoal 12 recreation, RetroBoot System, stands in); the colonies'
+2. ~~**The units' "Left:" lines**~~ **closed 20 Dec 2026**: every one is done or settled below; the one kept, Connect To Server and Balloon Help dimmed, is by choice (no server; Balloon Help is Mac OS's own). (All small:) ~~Charcoal stands in as Chicago 12 (unit 1; Apple's font is not shipped)~~ (16 Dec 2026: ClassicMac's Charcoal 12 recreation, RetroBoot System, stands in); the colonies'
    ~~colour mix sampled, not read from FUN_10089750~~ (**built 13 Dec 2026**, `budgetBars` in `js/skins/mac5/screen.js`: a colony is
    blue once terraformed, green once mined out, or red when its gravity ratio passes 256, else blue x Mine + green (or red) x Terraform
    over 1,000; Savings mixes its two oranges by its share; the shades and the blend as `FUN_1008aff4`. My 9 Dec note called the ratio a
