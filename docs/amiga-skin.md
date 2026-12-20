@@ -23,7 +23,15 @@ The display audit is finished (`node tools/display-audit.js amiga20`: 861 functi
 3. **Open question:** whether the October German 2.0 captures' 16-row title bar is 2.0's own layout (the skin shows 2.1's 15). The
    emulator run of 17 Dec 2026 (the English 2.1) drew the screen's bar 17 rows high (blue 0-15, the white line on 16) and the windows
    lower with it; Jake's Kickstart 2.04 captures of 2.1 have 15. The cause is not known (the emulator's own preferences, perhaps its
-   screen font), so the skin was not changed.
+   screen font), so the skin was not changed. **18 Dec 2026, run again from clean disks** (no saved changes, a new configuration name;
+   private repo `audit/amiga-2.1/captures-ks204-emu/rerun-18dec/`): the same 16 blue rows and a white line, so it is consistent. But
+   it is not a moved window: (a) the screen is opened with the program's HoFont 13 as its font (its ExtNewScreen at data 0x200410:
+   640 x 512 asked, HIRES|LACE, font TextAttr 0x2003a4), and Jake's 2.04 bar holds the same lettering one row higher, so the
+   difference is the bar's padding, not the font; (b) Jake's "Kickstart 2.04" captures of 22 Nov draw the screen's depth gadget
+   exactly as his Kickstart 3.1 captures do, and the emulator's 2.04 draws it differently; (c) the emulator's screen here is at least
+   268 lines tall (its windows run to row 255), where Jake's is 256 (windows to 248). So this container's FS-UAE and Jake's Mac don't
+   show the same machine, though the configuration is the same. Switching the skin would move every window and the screen's height
+   from a layout the remake matches in Jake's 634 shots; left as is and put to Jake (18 Dec 2026).
 4. **The rules (13 Dec 2026, `docs/coverage-amiga20.md`):** every routine inventoried; five differences from the DOS 2.0 ruleset
    (the budget bars trade with Savings alone, growth's third case, the computers' attack rating in 32 bits, Organize Ships counts
    at most 7 fleets, the star names). **Built 13 Dec 2026** at Jake's ask: the `amiga` ruleset (`js/rules-amiga.js`), which
