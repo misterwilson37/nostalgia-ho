@@ -14,13 +14,18 @@ compared yet" below are the November starting point, kept as history), and Jake'
    `--u`, setUnit's half steps), as the original draws them on the same 640 x 480 screen. Only the windows outside the frame used
    quarter steps: the DOS and Windows 3.1 start screens and the DOS window the Mac 3.0.1 skins open. They now take the frame's half
    steps too, so a dialog is never drawn at a different scale from the screen it belongs to.
-3. **The report sounds** were never recorded from the running program. **Tried again 20 Dec 2026** in DOSBox 0.74-3 with a Sound
-   Blaster Pro 2 (220, IRQ 7, DMA 1, as `HO!.CFG` and SOUNDRV.COM have it): a new game, six turns ended, Options > Sound on, and the
-   program played no sound at all, while DOSBox's PC speaker and the game's own SOUNDRV.COM, driven by a test program, both did
-   (the private repo's `emulators/dosbox/sound-test/README.md`). Why the game stays silent was not found. The samples themselves are
-   the PRS file's, already extracted, and which plays for which report is the code's (closed 3 Dec 2026, below); only a recording to
-   check that reading is missing. Left to try: DOSBox-staging or DOSBox-X (`emulators/ON-YOUR-MAC.md`), or Jake's phone video (item 7
-   of the capture list).
+3. ~~**The report sounds** were never recorded from the running program.~~ **Recorded 20 Dec 2026 in DOSBox-X** (2024.03.01, Sound
+   Blaster Pro 2 at 220, IRQ 7, DMA 1, as `HO!.CFG` has it; the private repo's `emulators/dosbox/sound-test/README.md`, "DOSBox-X",
+   with the recording). The program plays its sounds as each report is stepped to with `--more--`: the earlier tries (DOSBox 0.74-3,
+   the same day) never stepped one, as the mouse did not reach the game there. Heard, against the samples: the click (1000) for three
+   "scrapped" reports and "population growth rate has slowed", good news (2000) alone for "Weapons Technology has reached level 7",
+   as the jump table read 3 Dec 2026 has them (`FUN_b000_80e1`). Three things the remake had otherwise, now as recorded in the DOS
+   look (`js/skins/dos/ui.js`; the Windows 3.1 look keeps them, as the Windows program was not recorded): the report the bubble opens
+   with plays nothing (twice: on opening a game and after a turn, "The game has been updated to the year ...", though its kind, 1010,
+   is 2000's); the click that steps on plays nothing of its own, nor the one that closes the bubble (the remake had played 7001, the
+   click, with each); and a turn ends in silence (no 7000, in four turns here and six in 0.74; the 7000 of `docs/dos-findings.md`,
+   "Sounds", is the Windows program's `FUN_1050_1216`). Heard and not built: a click on the map plays the click (what was hit was not
+   looked into), and Options > Force Turn Update beeps on the PC speaker.
 4. **End Turn in other languages:** done (`d5000-de/fr/tr/es`).
 5. ~~**The two LIKELY guesses**~~ **Settled 7 Dec 2026** (`docs/dos-findings.md`): the You Won / You Lost boxes' OK button is in
    their dialog templates, and a report names a fleet with MakeFleetDescription ("one Sparrow (1/1) Scout", German "Ein Spatz

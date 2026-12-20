@@ -132,3 +132,5 @@ After the fixes: Chromium, full desktop matrix: **229 of 234 ok**; Firefox, the 
   Fleets box run off the screen beside a star at the map's edge (seen in android/claude/pad) is reached the same way (forced in a browser: the row at 956,701
   unreachable, at 727,374 reachable after). Since: ios, android and mac3c with claude at pad and 4k, 11 of 12 ok (the twelfth the Fleets box case, then fixed);
   ios and android with claude, dos and their own rules at pad, 12 of 12 ok.
+
+- 20 Dec 2026: the boot step answers DOS 2.0's licence window (built 15 Dec, `7709ebf`), which had covered New game since then in every dos run: it types "Player" and OKs it, and notes so.

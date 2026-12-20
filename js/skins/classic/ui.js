@@ -2216,7 +2216,7 @@ function renderMsg0() {
     if (Prefs.important && m.quiet && !m.battle && UI.msgIdx < UI.inbox.length - 1) { UI.msgIdx++; return renderMsg(); }
     const look = originalLook(m);
     let sound = look ? look.sound : m.sound, icon = look ? look.icon : m.icon;
-    if (T.messageLook) { const t = T.messageLook(m, { icon, sound }, { G, ME, starLook }); if (t) { icon = t.icon; if (ownSounds()) sound = t.sound; } }
+    if (T.messageLook) { const t = T.messageLook(m, { icon, sound }, { G, ME, starLook, first: UI.msgIdx === 0 }); if (t) { icon = t.icon; if (ownSounds()) sound = t.sound; } } // (first: the report the bubble opens with)
     // (rs.sysBeep: 1.2's PlayAnnounceSound @130f08 beeps (SysBeep) for every report without a sound of its own, but the credits and
     // the battle results, which are silent)
     const sysBeep = HO.rules(G).sysBeep || !!(T.sysBeep && T.sysBeep(G)); // (a skin may be the program's: Mac 2.0.1's PlayAnnounceSound beeps, its skins say so)
@@ -2246,7 +2246,7 @@ function renderMsg0() {
     if (bm) { const c = el('div', { class: 'count' }); if (UI.msgIdx + 1 < UI.inbox.length) { c.append(document.createTextNode(bm)); c.setAttribute('translate', 'no'); } body.append(extra, c); }
     else body.append(extra, el('div', { class: 'count' }, `${UI.msgIdx + 1} of ${UI.inbox.length} · click to continue`));
     card.append(body);
-    const next0 = () => { if (m.star != null) { UI.sel = m.star; renderPanel(); } UI.msgIdx++; if (!T.quietNext) Sound.play(7001); renderMsg(); draw(); };
+    const next0 = () => { if (m.star != null) { UI.sel = m.star; renderPanel(); } UI.msgIdx++; if (!(typeof T.quietNext === 'function' ? T.quietNext() : T.quietNext)) Sound.play(7001); renderMsg(); draw(); };
     // the winner's report has opened the version's win windows as it came up (below); a Next that finds them still pending opens them
     const next = () => winReport(m) && winPending() ? openWinWindows(next0) : next0();
     card.addEventListener('click', guard(next));
@@ -2946,7 +2946,7 @@ function doEndTurn(confirmed) {
   if (!playTurn('End Turn', before)) return;
   awardMasterPoints(); awardEditionPoints(); awardGameCenter();
   recordHall(); aiHallRecord();
-  Sound.play(11111);
+  if (!(T.quietTurnEnd && T.quietTurnEnd())) Sound.play(11111); // (T.quietTurnEnd(): a program whose turn ends in silence, DOS 2.0's)
   for (const p of HO.humans(G)) addTurnNotes(p);
   if (hotSeat()) { const first = seatOrder()[0] || me(); G.cur = first.id; save(true); handOver(first); return; }
   save(true);

@@ -206,8 +206,17 @@ window.HOTHEME = {
   // player eliminated 1054 and winning 1057; 2001 for a destroyed colony 1009, being eliminated 1055 and another's win 1056; 3002 for an
   // underfunded colony 1011; for an explored star 1031 by its score (below); every other kind -1, which the sound routine (3748:03e4) turns
   // into 1000, the click. The kind is the report's 2.0 template (HO.report20Kind); a report in no 2.0 words keeps the sound chosen below.
+  // (the DOS program, recorded 20 Dec 2026 in DOSBox-X: --more-- plays only the next report's own sound and the click that closes the
+  // bubble none, so no "next message" click; and a turn ends in silence, Ctrl+T in four turns there and six in DOSBox 0.74. The 7000 at the
+  // end of a turn is the Windows program's (FUN_1050_1216, docs/dos-findings.md, "Sounds"), kept in the Windows look.)
+  quietNext: () => /\bos-dos\b/.test(document.documentElement.className),
+  quietTurnEnd: () => /\bos-dos\b/.test(document.documentElement.className),
   messageLook(m, cur, ctx) {
     const r = (this && this.messageLook0 ? this : window.HOTHEME.base).messageLook0(m, cur, ctx), k = window.HO.report20Kind && HO.report20Kind(m.text);
+    // (the report the bubble opens with plays nothing in the DOS program: recorded 20 Dec 2026 in DOSBox-X, on opening a game and after
+    // a turn, its "updated to the year" report silent though its kind is 2000's, while the reports stepped to with --more-- play the
+    // table's sounds; the private repo's emulators/dosbox/sound-test/README.md. The Windows look keeps the table: its program wasn't recorded.)
+    if (r && ctx && ctx.first && /\bos-dos\b/.test(document.documentElement.className)) return Object.assign({}, r, { sound: null });
     if (!r || k == null || k === 1031) return r;
     const snd = [1000, 1001, 1033, 1034, 1035].includes(k) ? null : [1002, 1003, 1004, 1005, 1006, 1010, 1028, 1032, 1054, 1057].includes(k) ? 2000
       : [1009, 1055, 1056].includes(k) ? 2001 : k === 1011 ? 3002 : 1000;

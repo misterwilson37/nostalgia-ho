@@ -856,7 +856,8 @@ The DOS game numbers its sounds the same way as the Mac game:
 
 Those replace the Mac sounds with the same numbers. 1000 is a click and the default for
 messages, and 7000 plays at the end of a turn (**CONFIRMED**, `FUN_1100_03c9`,
-`FUN_1050_1216`). 2000 goes with tech levels, a new year, a profitable colony, a new
+`FUN_1050_1216`: the Windows program's; the DOS program, recorded 20 Dec 2026, ends a turn in silence, plays nothing for the report
+the bubble opens with and no click of its own on `--more--`, and the DOS look does the same: `docs/dos20-findings.md`, item 3). 2000 goes with tech levels, a new year, a profitable colony, a new
 colony and winning; 2001 with a destroyed colony (report 1009) and losing the game; the battle results 1033–1035 play nothing; 3002 also with a colony
 that isn't getting enough money (`FUN_10c0_0c50`). The DOS game has no other sounds, so
 the skin is otherwise silent.

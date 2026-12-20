@@ -227,6 +227,9 @@ async function playRun(browser, job, outDir, idx) {
     // ============ 1. boot, title, new game ============
     await step('boot', async () => {
       await page.goto(`${BASE}?skin=${job.skin}`); await sleep(500); await page.waitForSelector('#tnew', { state: 'visible', timeout: 12000 }).catch(() => {}); await sleep(400);
+      // (DOS 2.0's licence window comes first when no licensee is kept, 7709ebf: a person types a name and OKs it)
+      const lic = page.locator('[aria-label="Spaceward Ho! License"]').first();
+      if (await lic.isVisible().catch(() => false)) { await shot('licence'); await lic.locator('input').first().fill('Player'); await page.keyboard.press('Enter'); await sleep(600); note('licence window answered (Player)'); }
       if (!await page.locator('#tnew').isVisible().catch(() => false)) { fail('the title screen has no visible New game button'); await shot('title'); }
       if (job.w < job.h && job.w <= 500) { if (await rotateNotice()) { note('rotate notice shown'); await shot('rotate-notice', true); } }
       await checkText('title', '#title, #tframe, body > *:not(script)');
