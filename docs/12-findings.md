@@ -77,8 +77,12 @@ routines, 0 gaps), and the skin's screens were compared with Jake's captures ("R
      `ColonizeStar @a3d84` puts a new one in front, as the remake does).
    - **The win:** stepping to "Bravo! Vous venez juste de gagner." brings the box "Bravo, vous venez de conquérir la galaxie!" with its
      picture and OK, then the Name a Star box, then the bubble on that report; the remake's words, picture and order are the same
-     (`tools/skin-endgame.js 12 conquer mac12`, in French). One difference, not fixed: while the box is up the program's bubble still
-     shows the report before; the remake's already shows the winning one.
+     (`tools/skin-endgame.js 12 conquer mac12`, in French). ~~One difference, not fixed: while the box is up the program's bubble still
+     shows the report before; the remake's already shows the winning one.~~ Fixed 21 Dec 2026: in 1.2F's rules the step from the
+     report before opens the box and Name a Star over that report's bubble, and the winning report shows once they close
+     (`T.winOverLastReport` in `js/skins/mac12/ui.js`, read in the classic skin's report step; checked with a copy of
+     `tools/skin-endgame.js` that notes the bubble behind each window). Not checked: whether the click sound of the step comes before the
+     box or after it (the remake plays it as the bubble changes). 2.0.1 keeps the earlier order (not seen).
    - **The veil:** at 0 % the whole picture is drawn with every other pixel white, at 4 % a strip at the left is plain: the pen mode
      read from the code (CONFIRMED).
 3. ~~**Lost captures**~~ **Back 7 Dec 2026:** `audit/mac-1.2F/captures-system6-jake2/` (Jake's second System 6 set, cited below

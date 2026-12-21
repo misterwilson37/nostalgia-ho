@@ -2253,7 +2253,10 @@ function renderMsg0() {
     card.append(body);
     const next0 = () => { if (m.star != null) { UI.sel = m.star; renderPanel(); } UI.msgIdx++; if (!(typeof T.quietNext === 'function' ? T.quietNext() : T.quietNext)) Sound.play(7001); renderMsg(); draw(); };
     // the winner's report has opened the version's win windows as it came up (below); a Next that finds them still pending opens them
-    const next = () => winReport(m) && winPending() ? openWinWindows(next0) : next0();
+    // (T.winOverLastReport(): a skin whose program opens the win windows as the step leaves the report before the winner's, over that
+    // report's bubble, and shows the winner's report once they close: 1.2F, Basilisk II 20 Dec 2026)
+    const nx = UI.inbox[UI.msgIdx + 1], winNext = () => !!(T.winOverLastReport && T.winOverLastReport() && winReport(nx) && winPending() && !UI.modal);
+    const next = () => (winReport(m) && winPending()) || winNext() ? openWinWindows(next0) : next0();
     card.addEventListener('click', guard(next));
     card.addEventListener('keydown', guard((e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); next(); } }));
     if (m.star != null) { UI.sel = m.star; if (modern()) centerOn(m.star); renderPanel(); draw(); }
