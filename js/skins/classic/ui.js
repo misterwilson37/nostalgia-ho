@@ -513,12 +513,18 @@ function setupMap() {
   // (a finger that lands on one of your fleets' dots drags the fleet as the mouse does: the dots are drawn to be dragged, and the iOS model has
   // no other way to send one from the map; real-play's send-fleet at phone-l and pad, failing since 16 Nov in every skin on this code. Not in
   // the iOS skin, whose own move button and fleet dialog are the app's)
-  const fingerFleet = new Set();
+  // (and where a skin's fleets have no dots and are dragged from their star, T.starDrag with T.starFleet: 3.0.1's and 4.0.5's own rules, a
+  // finger on a star with a fleet of yours to move drags it as the mouse does; elsewhere the finger pans. A double tap there is still the
+  // touch model's Build. real-play's send-fleet for mac3c/301 at phone-l, failing until 21 Dec 2026)
+  const fingerFleet = new Map();
+  const fingerStar = (e) => { if (!G || G.over || !T.starDrag || !T.starFleet || document.documentElement.classList.contains('skin-ios') || Touch.pts.size || UI.route) return false;
+    const s = starAt(ox(e), oy(e)); return s != null && T.starFleet(s) != null; };
   const fingerDot = (e) => { if (!G || G.over || document.documentElement.classList.contains('skin-ios') || Touch.pts.size) return false; const px = ox(e), py = oy(e);
     return (UI.dots || []).some(d => d.mine && !d.sat && !d.transit && px >= d.x - 8 && px <= d.x + d.w + 8 && py >= d.y - 8 && py <= d.y + d.h + 8); };
-  cv.addEventListener('pointerdown', guard((e) => { endGlide(); if (T.mouseAsTouch && e.pointerType === 'mouse' && e.button !== 0) return; if (isTouch(e) && fingerDot(e)) { fingerFleet.add(e.pointerId); onDown(e, 8); return; } isTouch(e) ? Touch.mapDown(e) : onDown(e); })); // guard(): an exception shows the bug report window
+  cv.addEventListener('pointerdown', guard((e) => { endGlide(); if (T.mouseAsTouch && e.pointerType === 'mouse' && e.button !== 0) return; if (isTouch(e) && (fingerDot(e) || fingerStar(e))) { fingerFleet.set(e.pointerId, fingerDot(e) ? 'dot' : 'star'); onDown(e, 8); return; } isTouch(e) ? Touch.mapDown(e) : onDown(e); })); // guard(): an exception shows the bug report window
   cv.addEventListener('pointermove', guard((e) => fingerFleet.has(e.pointerId) ? onMove(e) : isTouch(e) ? Touch.mapMove(e) : onMove(e)));
-  cv.addEventListener('pointerup', guard((e) => { if (fingerFleet.delete(e.pointerId)) { onUp(e); return; } isTouch(e) ? Touch.mapUp(e) : onUp(e); }));
+  cv.addEventListener('pointerup', guard((e) => { const fk = fingerFleet.get(e.pointerId), fd = UI.drag;
+    if (fingerFleet.delete(e.pointerId)) { onUp(e); if (fk === 'star' && fd && !fd.moved && tapCount(ox(e), oy(e), 'map') === 2) starDoubleTap(starAt(ox(e), oy(e))); return; } isTouch(e) ? Touch.mapUp(e) : onUp(e); }));
   cv.addEventListener('pointercancel', guard((e) => { if (fingerFleet.delete(e.pointerId)) { UI.drag = null; draw(); return; } if (isTouch(e)) Touch.mapCancel(e); else { UI.drag = null; draw(); } }));
   cv.addEventListener('dblclick', guard((e) => { if (lastPointer !== 'touch') onDbl(e); })); // iOS: a double tap on the map does nothing
   cv.addEventListener('contextmenu', guard((e) => { if (!G) return; e.preventDefault(); if (lastPointer === 'touch') return; const s = starAt(ox(e), oy(e));

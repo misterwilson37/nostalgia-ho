@@ -40,9 +40,23 @@ captures (8-bit) show the slate as `#666699`, its nearest in the 256-colour pale
 **(a2) Open (21 Dec 2026):** 3.0.1's other dialogs (Build, Auto Play, Compare Players, the New Game windows and the rest) have not been
 set against their captures for that pixel: they may be a pixel left and a pixel low as these were.
 
-**(a3) Open (21 Dec 2026):** `node tools/real-play.js --quick --skin=mac3c --rules=301 --size=phone-l` fails its send-fleet step
-("dragging the fleet to star N left its destination at null") three runs in three, with today's changes and without them (checked on the
-code of `d452ed1`); mac3c on the desktop passes. Not yet looked into: the tool or the skin.
+**(a3) ~~Open~~ Fixed (21 Dec 2026), the phone:** `node tools/real-play.js --quick --skin=mac3c --rules=301 --size=phone-l` failed its
+send-fleet step ("dragging the fleet to star N left its destination at null") three runs in three, also on the code of `d452ed1`. The skin's
+fault, and a real one: under 3.0.1's and 4.0.5's own rules a fleet has no dot on the map and is dragged from its star (`starDrag301`), but a
+finger reached the mouse's drag only through a fleet's dot (classic `fingerDot`), so on a touch screen a finger on the star always panned the
+map and a fleet could not be sent from the map at all. Now a finger on a star with a fleet of yours to move drags it as the mouse does
+(`fingerStar` in `js/skins/classic/ui.js`, the skin's `T.starFleet` in `js/skins/mac12/ui.js`); a finger anywhere else still pans, and a
+double tap on that star still opens Build. Checked at 844 x 390 by touch: one tap selects the star, a double tap opens Build, a drag sends
+the fleet (the line and distance drawn, as the mouse's), a drag on empty map pans; real-play mac3c and mac4c with rules 301 and mac405 at
+phone-l, all four pass (all four failed on the old code); real-play --quick for classic, mac12, mac3c, mac4c and ios at phone-l and
+desktop, 28 runs in 28.
+
+**(a3b) Open (21 Dec 2026), the iPad size:** `--size=pad` (1024 x 768) with mac3c and rules 301 fails most runs (three in four; also
+before the fix above) at its first End Turn: real-play's tap on End Turn gets pointerdown, touchstart, pointerup and touchend, an ordinary 46 ms
+tap on the button's picture, but Chromium sends no click, so the turn stays in 2000, where the map takes no clicks (`mapClickOff`, the
+original's), and the later send-fleet fails too. Passing runs are the same events with the click. Not reproduced outside real-play (a
+script with the same bar drags and tap: four clicks in four), and nothing in the remake cancels the click. Not yet known whether a person
+on an iPad can meet it. mac4c/301/pad and mac3c/mac405/pad pass.
 
 **(b) Small fixes, the original's code already read:**
 1. ~~The Preferences' choices that changed nothing~~ (done 7 Dec): Show Fleets Paths now hides the paths when off (`fleetPaths301`;

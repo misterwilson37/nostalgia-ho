@@ -5919,6 +5919,7 @@ if (V3) {
     starAt: (px, py) => (DRAG301() ? pick301(px, py) : undefined),
     dragKeep: () => DRAG301(),
     starDrag: (sid) => (DRAG301() ? starDrag301(sid) : false),
+    starFleet: (sid) => { if (!DRAG301()) return null; const f = fleetAt301(sid); return f && !f.sat ? f.id : null; }, // (the fleet a press on the star would drag: a finger's way in, classic ui.js fingerStar)
     cmdDrag: (e, sid) => (DRAG301() ? cmdDrag405(e, sid) : null),
     dropFleet: (f, tgt, o) => (DRAG301() ? drop301(f, tgt, o) : false),
     mapUnder: (cx, i) => { if (own()) mapUnder301(cx, i); },
