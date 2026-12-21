@@ -14,10 +14,29 @@ Sources (private repo `nostalgia-ho-sources`):
 
 ## What is left (inventory, 7 Dec 2026; each item checked against the code that day; keep it current)
 
-Every window and alert of 3.0.1 is built and, but for the three in (a), checked against a capture. What is still open:
+Every window and alert of 3.0.1 is built and, but for Quick Help 3010 (below), checked against a capture. What is still open:
 
-**(a) Needs a capture** (docs/missing-screenshots.md): the Hall Of Fame's Details (DLOG 4100: needs a won game; an auto-played game in
-SheepShaver held two planets by 2200); Quick Help 3010 (no caller found in the code); the Ship joke 3030 (no star is named Ship).
+**(a) ~~Needs a capture~~** (done 21 Dec 2026 but for 3010, in Basilisk II, System 7.5.3, 256 colours; the private repo's
+`audit/mac-3.0.1/captures-basilisk-2026-12-21/`): ~~the Hall Of Fame's Details (DLOG 4100)~~ captured: a won game made by setting the
+game file's winner fields (the header's +8, +0xC: what `CheckEndGame @12085a` reads), which brought the win box 5041, Name a Star and
+`AddToHall(1000)`; Options > Hall Of Fame…, Details: "Summary of Game Victory" with its picture, as built. ~~The Ship joke 3030~~ captured:
+the home star renamed "Ship" in the running program's memory, Galaxy > Abandon Planet: "Abandon Ship? Abandon Ship! / All hands abandon
+ship! / Women and children first!", Don't Jump / Jump Ship, PICT 3020, as built (its i taken out). Quick Help 3010: no caller in the code
+(read again 21 Dec: the only 0xbc2 is `DoOneBattle`'s PICT 3010) and no menu item for it in the running program (Balloon Help's menu holds
+only its own two): it can't be captured; the remake keeps its i.
+Set beside these captures (and the Hall Of Shame's Details of 6 Dec, on Mac OS 9), the remake's words in these windows were a pixel left
+and a pixel low, and the Details labels right-aligned where the program draws each from its rect's left: fixed 21 Dec 2026 for the
+alerts, the Hall lists and the Details (`tx301` in `js/skins/mac12/panel.css`; `snapTitles301`, the buttons' words on whole pixels;
+`snapWin` in the classic skin, every centred window on whole pixels). The alert, the Details labels and heading and the Hall list's
+headings now match the captures to the pixel; what differs is the colour of the frame's bevel (Basilisk's System 7.5 draws it lighter
+than Jake's captures, which the remake keeps) and a few corner pixels of the round buttons.
+
+**(a2) Open (21 Dec 2026):** 3.0.1's other dialogs (Build, Auto Play, Compare Players, the New Game windows and the rest) have not been
+set against their captures for that pixel: they may be a pixel left and a pixel low as these were.
+
+**(a3) Open (21 Dec 2026):** `node tools/real-play.js --quick --skin=mac3c --rules=301 --size=phone-l` fails its send-fleet step
+("dragging the fleet to star N left its destination at null") three runs in three, with today's changes and without them (checked on the
+code of `d452ed1`); mac3c on the desktop passes. Not yet looked into: the tool or the skin.
 
 **(b) Small fixes, the original's code already read:**
 1. ~~The Preferences' choices that changed nothing~~ (done 7 Dec): Show Fleets Paths now hides the paths when off (`fleetPaths301`;
@@ -133,7 +152,8 @@ Window).
    question (3380 / 3390) comes over Surrender To, which stays behind it, and Cancel closes both. Every ALRT's picture is PICT 3020 in black
    and white, in colour too (`alert301`, `BW3020`). Play a Game 3180 comes after Please Identify Yourself when the Player Password is
    "Joshua" (the remake keeps no password, so it never asks); Save Before Closing 5000 has the system's caution icon (the remake saves by
-   itself). Still uncaptured: the Hall Of Fame's Details (4100), Quick Help 3010 (no caller found), and the Ship joke 3030. The Hope joke 3020
+   itself). Still uncaptured: ~~the Hall Of Fame's Details (4100)~~, Quick Help 3010 (no caller found), and ~~the Ship joke 3030~~ (both
+   captured 21 Dec 2026 in Basilisk II, item (a) above). The Hope joke 3020
    was captured in Mac 4.0.5, whose Abandon code and alert resources are the same. The standard alert (DLOG 6140 / 6141, `std301`) is
    not an ALRT: on a colour screen it draws the colour guy (4.0.5 in SheepShaver; 3.0.1's StandardAlert picks 6141 by the screen's depth
    the same way, and the resources are the same), so mac3c's shows the colour picture and mac3's the black-and-white one. Then captured

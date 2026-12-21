@@ -2636,18 +2636,20 @@ function hall301(kind) {
   a.modal('', dlog20(344, 247, el('button', { type: 'button', class: 'ok20 def20', style: at20([212, 268, 232, 326]) + ';min-width:0;padding:0', onclick: () => a.closeModal() }, raw('span', 'OK')),
     el('div', { style: at20([48, 16, 200, 333]) + ';border:1px solid #000;box-sizing:border-box;background:#fff' }), box, listBar20(box, [48, 317, 200, 333], 15),
     again, det, txt20(shame ? 'Hall Of Shame' : 'Hall Of Fame', [8, 16, 24, 128]), txt20('Name', [32, 16, 46, 66]), txt20('When', [32, 116, 47, 176]), txt20('Difficulty', [32, 216, 48, 316]), more),
-    { cls: 'mac12 dl20w', label: shame ? 'Hall Of Shame' : 'Hall Of Fame' });
+    { cls: 'mac12 dl20w tx301', label: shame ? 'Hall Of Shame' : 'Hall Of Fame' });
+  snapTitles301([...document.querySelectorAll('.win.tx301')].pop() || document.body);
   return true;
 }
 // doDetailsDlg @144f4e (DLOG 4100 "Details (Fame)" 410 x 272, 4110 "Details (Shame)" 420 x 265; Shame's seen in colour in SheepShaver, 6 Dec: 301c-hall-details). The labels (Winner: / Loser:,
 // Date:, Difficulty:, # Humans:, # Computers:, # Allies:, Computer Intelligence:, Game Date:, Galaxy Style:, Player Skill:, Times Replayed:,
-// Armageddons:) end at 159; the values from 164, each in its item: the name (14), the date (12, "%d/%d/%d": month/day/year), the difficulty
+// Armageddons:) each from its rect's left (their rects end at 159); the values from 164, each in its item: the name (14), the date (12, "%d/%d/%d": month/day/year), the difficulty
 // (13), humans (3), computers (4), allies (10), intelligence (8), the game's year (9), the size, density and style (7, 6, 5: 164, 244, 324),
 // the skill (15), times replayed (11), Armageddons (16); user item 17 the picture, DRAWBWCOLORGOODGUY (PICT 3500 in colour, 3000 in black and
 // white) or DRAWBWCOLORBADGUY (3510 / 3010): the skin's p3500 / p3510. OK (224, 308). The rows are the ruleset's hall.summary.
 function details301(e, shame, back) {
   const a = A(), el = a.el, g = G(), Hh = H().rules(g).hall, S = Hh && Hh.summary ? Hh.summary(g, e, shame) : [];
-  const lab = (t, r) => raw('span', t, { class: 'dt20', style: at20(r) + ';text-align:right;white-space:nowrap' });
+  // (each label a static text drawn from its rect's left, as the Dialog Manager draws one; the rects end where the words do: Basilisk II and Mac OS 9, 21 Dec 2026)
+  const lab = (t, r) => raw('span', t, { class: 'dt20', style: at20(r) + ';white-space:nowrap' });
   const v = (k) => (S[k] || []).slice(1).map(String);
   // [label's rect, the values' rects] for each row of hall.summary, in its order
   const L = [[shame ? [24, 115, 39, 159] : [24, 105, 39, 159], [[24, 164, 41, shame ? 363 : 354]]], [[44, 121, 60, 159], [[44, 164, 60, 269]]], [[64, shame ? 90 : 89, 80, 159], [[64, 164, 80, 239]]],
@@ -2660,7 +2662,8 @@ function details301(e, shame, back) {
   a.modal('', dlog20(shame ? 420 : 410, shame ? 265 : 272, el('button', { type: 'button', class: 'ok20 def20', style: at20([224, 308, 244, 366]) + ';min-width:0;padding:0', onclick: () => a.closeModal() }, raw('span', 'OK')),
     ...items, pic && pic.width ? el('img', { src: pic.src, alt: '', style: at20(shame ? [44, 300, 118, 374] : [52, 308, 126, 382]) + ';image-rendering:pixelated' }) : null,
     txt20(shame ? 'Summary of Game Loss' : 'Summary of Game Victory', [4, 4, 21, 183])),
-    { cls: 'mac12 dl20w', label: shame ? 'Summary of Game Loss' : 'Summary of Game Victory', onClose: back, inferred: shame ? null : 'mac301-hall-details' }); // (Fame's 4100 not yet seen: the i)
+    { cls: 'mac12 dl20w tx301', label: shame ? 'Summary of Game Loss' : 'Summary of Game Victory', onClose: back }); // (Fame's 4100 seen 21 Dec 2026 in Basilisk II: the private repo's audit/mac-3.0.1/captures-basilisk-2026-12-21/)
+  snapTitles301([...document.querySelectorAll('.win.tx301')].pop() || document.body);
 }
 // GraphHistory @14293c (DLOG 6055 in colour, 6056 in black and white, 492 x 304; capture 201). "Your Stats Over the last 1000 years:" (1, 4);
 // the graph (user item 3, DRAWGHBARGRAPH @142e26); the icons (item 4: a list of nine 45-pixel cells, InitGraphIconList @142a74, framed by
@@ -3008,10 +3011,21 @@ function chat301() {
 // (6 Dec: 301c-alert3280, 3330, 3410, 3420); every picture item is PICT 3020 in black and white, in colour too. Mac 4.0.5's eight are the same
 // resources, byte for byte, and take this too (SheepShaver, 6 Dec: 405c-abandon-saiph, 405c-hope, the Hope joke on a star of that name).
 const ALERTS301 = {"3020":[250,144,[[108,168,128,226],[108,92,128,150],[16,8,55,222],[60,8,134,82]]],"3030":[273,166,[[132,180,152,256],[132,92,152,168],[16,8,66,233],[80,8,154,82]]],"3280":[329,258,[[208,182,228,240],[182,26,256,100],[13,26,49,320],[52,26,119,320],[130,26,178,325]]],"3330":[240,200,[[171,156,191,214],[119,13,193,87],[13,13,61,234],[67,13,117,234]]],"3410":[236,149,[[104,164,124,222],[104,92,124,150],[11,10,85,84],[11,92,71,223]]],"3420":[236,149,[[104,164,124,222],[104,92,124,150],[11,10,85,84],[11,92,92,228]]]};
-const NOTSEEN301 = new Set([3010, 3030, 3180, 5000]);
+const NOTSEEN301 = new Set([3010, 3180, 5000]); // (3030, the Ship joke, seen 21 Dec 2026 in Basilisk II)
 let FUEL301 = false;
 const BW3020 = () => 'assets/skins/' + (V4 ? 'mac4' : 'mac3') + '/sprites/p3020.png'; // (4.0.5: shot 167 and 405c-hope)
 // (acts: what each button does besides closing, in DITL order; item 1 is the default, Return; Escape is the second button when there is one)
+// A push button's title is centred by the Control Manager with a whole division, (width - the words' width) / 2, so it never sits on half
+// a pixel as the browser's centring can (Basilisk II, 21 Dec 2026: 3030's Don't Jump): once the window is in place, each button's words go
+// back to the whole pixel at their left (a layout shift; a transform would blur them).
+function snapTitles301(root) {
+  const go = () => root.querySelectorAll('button.ok20 > span').forEach(t => {
+    t.style.position = 'relative'; t.style.left = '0px';
+    const d = window.devicePixelRatio || 1, x = t.getBoundingClientRect().left * d, f = x - Math.floor(x + 0.001);
+    if (f > 0.01) t.style.left = `${+(-f / d).toFixed(3)}px`;
+  });
+  requestAnimationFrame(() => requestAnimationFrame(go));
+}
 function alert301(id, acts = [], done) {
   const G3 = ALERTS301[id], D = (window.HOLANG && HOLANG.mac301En.DITL[String(id)]) || [];
   if (!G3) return alertById301std(id, D);
@@ -3024,8 +3038,8 @@ function alert301(id, acts = [], done) {
     btns.push(b); return b;
   });
   const back = el('div', { class: 'scrim', onkeydown: (e) => { if (e.key === 'Enter') { e.stopPropagation(); close(0); } else if (e.key === 'Escape') { e.stopPropagation(); close(btns.length > 1 ? 1 : 0); } } },
-    el('div', { class: 'win small alert notitle mac12 dl20w', role: 'alertdialog', 'aria-modal': 'true', 'aria-label': (D.find(x => x[0] === 'text') || [0, ''])[1] }, dlog20(w, h, ...kids)));
-  document.body.append(back); btns[0].focus();
+    el('div', { class: 'win small alert notitle mac12 dl20w tx301', role: 'alertdialog', 'aria-modal': 'true', 'aria-label': (D.find(x => x[0] === 'text') || [0, ''])[1] }, dlog20(w, h, ...kids)));
+  document.body.append(back); btns[0].focus(); snapTitles301(back);
   if (NOTSEEN301.has(+id) && a.markInferred) a.markInferred(back.querySelector('.win'), 'mac301-alerts-not-seen'); // (Hope and Ship: the i)
   return back;
 }

@@ -167,6 +167,10 @@ html.mac301 .origdlg button.default { outline: 3px solid #000; outline-offset: 1
    DITLs' words fit their rectangles as the program's do (Organize Fleets' heading is 129 wide, Jake's capture 069) */
 html.mac301 .dl20, html.mac301 .dl20 button { letter-spacing: 0 !important; }
 html.mac301 .dl20 .ok20 { white-space: nowrap; }
+/* 3.0.1's words in its alerts, Hall lists and Details (tx301), set against the program's in Basilisk II and on Mac OS 9 (21 Dec 2026): a pixel
+   further right, on TextEdit's 16-pixel line for Chicago 12 (the 1.2 line put them a pixel low). Its other dialogs are not yet set against theirs */
+html.mac301 .win.tx301 .dl20 .dt20 { translate: 1px 0; line-height: 16px; }
+html.mac301 .win.tx301 .dl20 button.ok20 > span { display: inline-block; translate: 0 -1px; } /* (the buttons' words a pixel higher, the same captures) */
 /* 3.0.1's Build / Design Ships: the type list's rows (the picture over its words), the picked one inverted, a marked one in the grey */
 .types301 .tr301 { height: 53px; box-sizing: border-box; padding: 2px 0 1px; text-align: center; cursor: default; overflow: hidden; } /* (InitShipTypesList's cell, 53 high) */
 .types301 .tr301 .tl301 { font: 12px 'Mac Geneva 9', Geneva, Verdana, sans-serif; white-space: nowrap; overflow: hidden; }

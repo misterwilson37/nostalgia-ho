@@ -7992,6 +7992,24 @@ document.addEventListener('focusin', (e) => { const t = e.target.closest && e.ta
 document.addEventListener('focusout', tipHide);
 document.addEventListener('keydown', (e) => { if (e.key === 'Escape') tipHide(); });
 
+// A window the scrim centres lands on half a pixel when its width or height and the page's differ in parity, and its words are then
+// drawn across two pixels, grey (3.0.1's ALRT 3030, 289 wide, beside the capture in Basilisk II, 21 Dec 2026). Each centred window is
+// moved by under a pixel to whole device pixels as it appears and when it or the page changes size; a window dragged to a place of its
+// own (winPlace: position fixed) is left as it is.
+// (a shift in the layout, relative left and top: a transform would move the window after it is drawn, and its frame would blur instead)
+const snapWin = (w) => {
+  if (!w.isConnected || w.style.position === 'fixed' || !w._snapPos && getComputedStyle(w).position !== 'static' && getComputedStyle(w).position !== 'relative') return;
+  if (w._snapPos) { w.style.left = ''; w.style.top = ''; } else { w._snapPos = true; if (getComputedStyle(w).position === 'static') w.style.position = 'relative'; }
+  const r = w.getBoundingClientRect(), d = window.devicePixelRatio || 1, fx = Math.round(r.left * d) / d - r.left, fy = Math.round(r.top * d) / d - r.top;
+  if (Math.abs(fx) > 0.01) w.style.left = `${+fx.toFixed(3)}px`;
+  if (Math.abs(fy) > 0.01) w.style.top = `${+fy.toFixed(3)}px`;
+};
+const snapRO = typeof ResizeObserver !== 'undefined' ? new ResizeObserver((es) => es.forEach(e => snapWin(e.target))) : null;
+const snapScrims = (root) => (root.matches && root.matches('.scrim') ? [root] : [...(root.querySelectorAll ? root.querySelectorAll('.scrim') : [])])
+  .forEach(s => s.querySelectorAll(':scope > .win').forEach(w => { if (!w._snapOn && snapRO) { w._snapOn = true; snapRO.observe(w); } snapWin(w); }));
+new MutationObserver((ms) => ms.forEach(m => m.addedNodes.forEach(n => { if (n.nodeType === 1) snapScrims(n); }))).observe(document.documentElement, { childList: true, subtree: true });
+addEventListener('resize', () => document.querySelectorAll('.scrim > .win').forEach(snapWin));
+
 // ---------- boot ----------
 window.addEventListener('DOMContentLoaded', () => {
   document.body.insertAdjacentHTML('afterbegin', PAGE);
