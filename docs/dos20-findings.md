@@ -30,7 +30,7 @@ compared yet" below are the November starting point, kept as history), and Jake'
      the PC speaker at the timer's divisor 0x2E9C (100 Hz) for one timer tick (55 ms), with no check of Options > Sound. Force Turn
      Update is dimmed in a one-player game; a click on the dimmed Save Game (no game open) beeped the same in DOSBox-X. The arrow keys
      skip a dimmed item, so only the mouse reaches one. Built: `T.ghostPress` (a press on a dimmed menu item) plays that square wave
-     (`pcSpeakerBeep`). Kept difference: the original also highlights the dimmed item under the pointer; the remake's stays grey.
+     (`pcSpeakerBeep`). ~~Kept difference: the original also highlights the dimmed item under the pointer; the remake's stays grey.~~ **Built 21 Dec 2026** from what DOSBox-X showed that day: a menu opens with its first item highlighted, dimmed or not; the pointer alone moves nothing; with the button held the highlight follows it over every item, a dimmed one black on the green with no red letter; let go on a dimmed item, it beeps once and the menu stays open with the highlight there; the arrow keys skip dimmed items; the bar's word stays green while its menu is open (`hl` in `js/skins/dos/ui.js`, `.dhl` in `js/skins/dos/style.css`; the DOS look only, the Windows 3.1 look keeps its hover).
    - **The map:** a click away from every star plays 1000, the click, and the selected star stays selected (with the report bubble up
      and without, two clicks each); a click on a star selects it in silence. Built: `T.emptyMapClick` (also for a tap). Which routine
      plays it was not found: the sound routine's other callers are the Reports window (`FUN_b000_7742`, below its rows), Name a Star,

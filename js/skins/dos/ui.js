@@ -546,7 +546,32 @@ function hotMenus() {
     b.dataset.hot = '1'; const sp = document.createElement('span'); sp.className = 'mhot'; sp.textContent = t[i];
     const w = document.createElement('span'); w.setAttribute('translate', 'no'); w.append(t.slice(0, i), sp, t.slice(i + 1)); n.replaceWith(w);
   };
-  new MutationObserver(() => document.querySelectorAll('.dropdown.open').forEach(mark)).observe(document.body, { subtree: true, childList: true, attributes: true, attributeFilter: ['class'] });
+  // The DOS program's highlight (seen 21 Dec 2026 in DOSBox-X): a menu opens with its first item highlighted, dimmed or not; the pointer alone
+  // moves nothing; with the button held the highlight follows it over every item, a dimmed one too (black words on the green); let go on an
+  // item it is chosen, on a dimmed one it beeps (ghostPress) and the menu stays with the highlight there. The arrow keys skip dimmed items.
+  const dosLook = () => /\bos-dos\b/.test(document.documentElement.className);
+  const hlSet = (dd, b) => { dd.querySelectorAll('.dhl').forEach(x => x.classList.remove('dhl')); if (b) b.classList.add('dhl'); };
+  const hl = (dd) => {
+    if (!dosLook()) return;
+    if (!dd.querySelector('.dhl')) hlSet(dd, dd.querySelector('button[role=menuitem]'));
+    if (dd.dataset.dhl) return; dd.dataset.dhl = '1';
+    let down = null;
+    const at = (e) => { const t = document.elementFromPoint(e.clientX, e.clientY); return t && dd.contains(t) ? t.closest('button[role=menuitem]') : null; };
+    dd.addEventListener('pointerdown', (e) => { if (!dosLook()) return; down = at(e); if (down) hlSet(dd, down); });
+    dd.addEventListener('pointermove', (e) => { if (!dosLook() || !(e.buttons & 1)) return; const b = at(e); if (b) hlSet(dd, b); });
+    let stay = false; // (let go on a dimmed item: the menu stays, so that click does not reach the page's close-every-menu)
+    dd.addEventListener('pointerup', (e) => { if (!dosLook()) return; const b = at(e); stay = !!(b && b.disabled); if (b && down && b !== down && !b.disabled) b.click(); down = null; });
+    dd.addEventListener('click', (e) => { if (stay && dosLook()) { e.stopPropagation(); stay = false; } });
+  };
+  document.addEventListener('keydown', (e) => {
+    const dd = document.querySelector('#menubar .dropdown.open'); if (!dd || !dosLook() || !/^(ArrowDown|ArrowUp|Enter)$/.test(e.key)) return;
+    const bs = [...dd.querySelectorAll('button[role=menuitem]')], cur = dd.querySelector('.dhl'); e.preventDefault();
+    if (e.key === 'Enter') { if (cur && !cur.disabled) cur.click(); return; }
+    const on = bs.filter(b => !b.disabled || b === cur), i = on.indexOf(cur), d = e.key === 'ArrowDown' ? 1 : -1;
+    let j = i; do { j = (j + d + on.length) % on.length; } while (on[j].disabled && j !== i);
+    hlSet(dd, on[j]);
+  });
+  new MutationObserver(() => document.querySelectorAll('.dropdown.open').forEach(dd => { mark(dd); hl(dd); })).observe(document.body, { subtree: true, childList: true, attributes: true, attributeFilter: ['class'] });
 }
 // The key equivalents the menus show ("[Ctrl+K]"): the keys the browser lets a page have. Ctrl+W, Ctrl+T and Ctrl+N belong to the browser (kept difference); the first letter T
 // of the classic skin ends the turn.

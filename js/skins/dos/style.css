@@ -40,13 +40,14 @@
 html.os-dos #menubar { background: #aaa; border-bottom: 0; }
 html.os-dos #menubar .mbtn, html.os-dos .dropdown button { font: 14px/14px "DOS Bios", monospace; color: #000; border-radius: 0; font-synthesis: none; -webkit-font-smoothing: none; }
 html.os-dos #menubar .menu > .mbtn::first-letter { color: #aa0000; }
-html.os-dos #menubar .mbtn:hover, html.os-dos #menubar .mbtn:focus-visible, html.os-dos .dropdown button:hover:not(:disabled), html.os-dos .dropdown button:focus-visible { background: #00aa00; color: #000; }
+html.os-dos #menubar .mbtn:hover, html.os-dos #menubar .mbtn:focus-visible, html.os-dos #menubar .mbtn[aria-expanded="true"], html.os-dos .dropdown button.dhl, html.os-dos .dropdown button.dhl:disabled, html.os-dos .dropdown button.dhl:disabled * { background: #00aa00; color: #000 !important; } /* (the program's highlight, not the pointer's: js/skins/dos/ui.js, hl; a dimmed item in it black on the green, seen 21 Dec 2026) */
 /* (the program's menu, measured on v20dos-orig-menu-f.png and its four neighbours, 15 Dec 2026: a grey box under its title's highlight, no shadow; in it a black
    frame 3 in at the sides (2 wide) and 7 down from the top (1 high), 6 up from the foot; the rows 14 high, the first 14 below the box's top, the highlight bar
    3 inside the frame's sides, the words 8 into it; a separator a 1-pixel line across the frame, 7 below a row and 6 above the next) */
 html.os-dos .dropdown { background: #aaa; border: 0; box-shadow: none; padding: 14px 8px; }
 html.os-dos .dropdown::before { content: ''; position: absolute; left: 3px; right: 3px; top: 7px; bottom: 6px; border: solid #000; border-width: 1px 2px; pointer-events: none; }
 html.os-dos .dropdown button { padding: 0 8px; height: 14px; line-height: 14px; }
+html.os-dos .dropdown button:hover:not(.dhl), html.os-dos .dropdown button:focus:not(.dhl) { background: transparent; color: #000; } /* (the pointer alone highlights nothing: the program's highlight is .dhl) */
 html.os-dos .dropdown button:disabled, html.os-dos .dropdown button:disabled * { color: #555 !important; opacity: 1; } /* (dark grey, 85, 85, 85: v20dos-orig-menu-f.png) */
 html.os-dos .dropdown button.check { position: relative; }
 html.os-dos .dropdown button.check::before { content: none; }
@@ -272,7 +273,7 @@ html.dosframe .dosroster .rdone { margin-left: 0; padding: 0; position: absolute
 html.os-dos .dropdown .mhot { color: #aa0000; }
 html.os-win31 .dropdown .mhot, html.os-win31 .dropdown button:hover .mhot, html.os-win31 .dropdown button:focus-visible .mhot { color: inherit; text-decoration: underline; }
 html.os-win31 #menubar .mbtn:not(.logo)::first-letter { text-decoration: underline; }
-html.os-dos .dropdown button:hover .mhot, html.os-dos .dropdown button:focus-visible .mhot { color: #aa0000; }
+html.os-dos .dropdown button.dhl .mhot { color: #aa0000; }
 
 /* a caption longer than the cell wraps to a second line ("Your Buddies" in Send Message) */
 .dd-cell2 .cap { white-space: normal; line-height: calc(11 * var(--du)); overflow: hidden; }
