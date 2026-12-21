@@ -168,6 +168,10 @@ private repo, `originals/mac-2.0-manual/`) is now 2.0.1's Help the same way (7 D
 - **Waiting on others:** ~~Delta Tao's answers~~ (closed 14 Dec 2026, Jake: we won't get them; `docs/open-questions.md` kept as the
   record); files not in hand: 1.2F's colour pictures and any copy of 1.0, wanted if they turn up (~~the German DOS 2.0's disk 2~~,
   dropped 14 Dec 2026: not worth getting); a real Amiga (optional).
+- **Last in the queue (Jake, 21 Dec 2026): a secret saved-game editor.** A hidden option for changing a saved game's state (the kind of
+  edit the tests make, such as setting the year or the turn), under the modern conveniences, in all five languages. Not started; to be
+  built only once everything else that matters is closed. What it edits, how it is opened and whether an edited game is marked are for
+  Jake to decide then.
 - **Other versions** (5.0.5, the Palm, iOS / Android, the remake's own skins): see "Other versions" below.
 
 ## Other versions (audited 7 Dec)
