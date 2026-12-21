@@ -37,7 +37,7 @@ captures (8-bit) show the slate as `#666699`, its nearest in the 256-colour pale
 (`js/skins/mac12/panel.css`, the colour frame of `dl20w` and of 3.0.1's `origdlg` windows: 2.0.1's and 3.0.1's colour skins, and 4.0.5's, which takes 3.0.1's path). Checked at 1x on the Ship joke: all four sides match the capture to the pixel. (At a non-whole scale, for example
 1.5 at 1100 x 800, a one-pixel line can't be sharp; that is the remake's scaling.)
 
-**(a2) Partly done (21 Dec 2026):** 3.0.1's other dialogs set against their captures for that pixel. Fixed, each checked by a black-pixel diff
+**(a2) Done but for the items below (21 Dec 2026):** 3.0.1's other dialogs set against their captures for that pixel. Fixed, each checked by a black-pixel diff
 at 1x against the capture (`js/skins/mac12/panel.css`, `ui.js`):
 - **the colour frame's corners**: in each ring the top right and bottom left pixels are the slate (the middle ring's grey), as on the System's
   own alerts; drawn now from an 11 x 11 picture as a 9-slice border (inset shadows could not draw them). All four corners of Abandon match.
@@ -54,8 +54,34 @@ at 1x against the capture (`js/skins/mac12/panel.css`, `ui.js`):
 Checked and matching but for game state, the cursor and the remake's own Remake options… button: Surrender (208: buttons 0 pixels differ),
 Dip (202), Abandon (the System 7.5 capture), Preferences (197), Compare Players (067: buttons 0), Skills (071: title 0, scroll bar 0);
 4.0.5's Preferences, Dip and Surrender under System 7.5 and its Compare Players and Skills under System 7 (captures 3, 4, 5, 8, 9: the
-same). Play alone (200) only in part (its name differs). **Still open:** Build (065), List of All Fleets (068), Organize Fleets (069), List
-All Explored Stars (072), Auto Play and the New Game windows; Revert has no capture yet.
+same). Play alone (200) only in part (its name differs).
+
+**Then (21 Dec 2026, the rest):**
+- **Build (065)**: the Class pop-up as the program's CDEF 1000 draws it (CNTL 6015: the box from the item's left plus the 78-pixel title to
+  the CNTL's width less 2, 18 high, its shadow from 3 in), the title a pixel up and left; the Name field all selected at opening, as
+  `SetShipTypeAttrs` @1325b2 does (`BuildDesignShips` @131276 passes -1). The pop-up's row 18 pixels off, all in the name (game state).
+- **List of All Fleets (068)**: Sort By the same (CNTL 6030, 64-pixel title): its row 0 pixels off.
+- **List All Explored Stars (072)**: now the program-dress window 4.0.5 already had (`stars405`): 3.0.1's `InitStarsList` and
+  `MakeOneListedStar` are 4.0.5's (fields 20/100/75/75/75, STR# 4000), less the Celsius and the remembered sort (3.0.1 opens on Quality
+  every time); Sort By as CNTL 6040. The bottom row 0 off, in 3.0.1 and 4.0.5 (System 7 capture 6) alike; the rest is game state.
+- **Organize Fleets (069)**: the piles' frame a pixel outside the item (56, 12, 236, 417), the piles from its corner; Next Type's word
+  centred over the whole button as the Control Manager does. Its buttons' row 0 off.
+- **Create New Galaxy (005, 006, 165; 4.0.5's shot 002)**: the pixel it had been moved right came off (title row 0 off); the number of
+  computer players on the System's scroll bar (CNTL 6080, procID 16; it was a slider), 0 off; the check boxes 2 in and in black (the page's
+  `.newgame label span` made them grey); the lists framed on their own rectangles (they were a pixel outside, a white line between); the
+  pictures and names where LDEF 1001 puts them (read 21 Dec 2026, the same code in 2.0.1, 3.0.1 and 4.0.5: the icon at the cell's centre
+  less (16, 21), the name in Geneva 9 at (left + right - width) / 2, whole pixels; they were a pixel left, the even-width names blurred on
+  half pixels); in colour the chosen cell's picture not inverted and the density pictures on their dark ground, as 4.0.5's. 4.0.5's pop-up
+  titles a pixel up and left, its "10" 2 right. Left: 710 pixels in 165 (the players' number, the pointer, the two long names), 273 in 002.
+- **Auto Play (the Mac OS 9 captures; 4.0.5's System 7 capture 10)**: System 7's radio button drawn (a 12-pixel ring, 2 in from its item,
+  a 6 x 6 dot; it was the browser's): 4.0.5's radios 0 pixels off; 3.0.1's sit where the OS 9 capture's do (the same offset as its scroll
+  bar; that capture's fonts and controls are OS 9's, so it is compared by place, not by pixel).
+
+**Still open (21 Dec 2026):** a name too wide for its cell (ExtraLarge, Humongous) is set condensed by LDEF 1001 (`TextFace` $20); the
+captures show the System's own condensed letters, narrower than plain Geneva 9 less a pixel a letter, which the remake doesn't have: it
+squeezes the word to the cell. 4.0.5's dimmed Config… is a dither in capture 10 (a black-and-white Mac) and grey in the colour skins, as
+colour System 7 draws it; not checked in the black-and-white skin. Play alone (200) in part; Revert has no capture yet; Mac 2.0.1's Create
+New Galaxy has no capture to set its list frames against (its cells changed with LDEF 1001's code, the frames not).
 
 **(a3) ~~Open~~ Fixed (21 Dec 2026), the phone:** `node tools/real-play.js --quick --skin=mac3c --rules=301 --size=phone-l` failed its
 send-fleet step ("dragging the fleet to star N left its destination at null") three runs in three, also on the code of `d452ed1`. The skin's
@@ -350,7 +376,7 @@ another version.
 | Organize Fleets | 069 | DLOG 6060 | differs | close (`organize301`, from `OrganizeFleets` @133d14 and `DrawOneOrgFleet`): DITL 6060's rectangles with Next Type; twelve 135 x 45 piles in three columns of four, the count at the left and the small ship picture 15 in; a drag moves one ship (Shift: the pile); Group All, Divide All (total / 12, the rest in the last; the assembly empties the other piles, which the decompile drops); OK with the ruleset's fuel / built-this-turn / colonists rule (`organized301`); Next Type opens the star's next design. The pile's picture on white, its size DrawShipPicture's 120 x 40 (item 12, 7 Dec): matches shot 069 |
 | Compare Players | 067, 070 | DLOG 6050 | differs | **done**: the classic page's chart at DITL 6050's rectangles (rules-301 `compare.layout`), now in the program's dress (no title bar, the colour frame, Chicago: `html.mac301 .origdlg`) |
 | Skill levels | 071 | DLOG 6100 | window differs, items same | **done**: the classic page's list at DITL 6100's rectangles, in the program's dress |
-| List of All Explored Stars | 072 | DLOG 6040 | differs | **done**: the classic page's 3.0.1 list (`InitStarsList`'s order) with 3.0.1's rows (`MakeOneListedStar`: the star's icon, name, temperature, gravity, metal; no Own column; `rs.exploredList.icon`, `status: false`) at DITL 6040's rectangles with the Sort By menu |
+| List of All Explored Stars | 072 | DLOG 6040 | differs | **done**: the classic page's 3.0.1 list (`InitStarsList`'s order) with 3.0.1's rows (`MakeOneListedStar`: the star's icon, name, temperature, gravity, metal; no Own column; `rs.exploredList.icon`, `status: false`) at DITL 6040's rectangles with the Sort By menu; since 21 Dec 2026 the program-dress window 4.0.5's is (`stars405`, (a2)), its bottom row 0 pixels from 072 |
 | Alliances | 073 | DLOG 6110 | new | **done** (`alliances301`, from `DoAlliancesDlg` @1432a4, `InitAllianceLists`, `SetAllianceLists`): DITL 6110's rectangles; the four lists by whether you like them and they like you, four cells across, the players still in (yourself too, icon 1000); a click moves a player across (on yourself a beep); OK keeps it (the remake's allies, `HO.setPact`) |
 | Give Stuff | 074 | DLOG 6120 | new | **done** (`give301`, from `DoGiveThingsDlg` @1437e0, `InitGTPlayerList`, `SetCellsToPlayers`): DITL 6120's rectangles; the other players still in, 5 x 4 cells of their icons and names, the first picked; the two fields kept between 0 and what you have; Give (default) under Cancel, sound 5000; three gifts a turn: ALRT 5010 with STR# 1020.21 |
 | Send Message | 075 | DLOG 6070 | differs | close (`chat301`, from `SendMessage` @140fa2; the messages are the engine's `cannedSteps`, 3.0.1's codes $40a-$417): DITL 6070's rectangles; the steps' prompts (STR# 3002, then the message's own), the left list of what is chosen (a click takes it back), the right list's choices (the players still in and Everyone; ICN# 3000-3013; the stars or players named); Erase dimmed with nothing chosen, Send only with a whole message and Done dimmed then; a sent message (sound 5000) starts the window again; ten a turn: ALRT 5010 with STR# 1020.17. Everyone's icon is 1009 (item 10, 7 Dec) |

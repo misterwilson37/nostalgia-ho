@@ -617,14 +617,16 @@ function stars6040() {
 // Fahrenheit ("%d.%1.1d°F", STR# 6170.2), or, with the Preferences' "Temp. in Celsius" (the setup's +0x8c), (396 + d) x 5 / 9 truncated
 // ("%d.%1.1d°C", .3: the program's own 396, so 72°F shows as 22.0°C)
 function temp405(d) {
-  const c = !!(A().Prefs && A().Prefs.celsius), v = c ? Math.trunc((396 + d) * 5 / 9) : 720 + d, S7 = STR405(6170);
+  const c = V4 && !!(A().Prefs && A().Prefs.celsius), v = c ? // (3.0.1 has no Celsius)
+    Math.trunc((396 + d) * 5 / 9) : 720 + d, S7 = STR405(6170);
   return cfmt((c ? S7[3] : S7[2]) || (c ? '%d.%1.1d°C' : '%d.%1.1d°F'), Math.trunc(v / 10), Math.abs(v % 10));
 }
 let EX405 = null;
 function stars405() {
   const a = A(), el = a.el, p = a.me(), X = a.exploredData ? a.exploredData() : null; if (!X || !X.L) return false; // (no rs.exploredList: the page's own window)
   const L = X.L, P = a.Prefs || {}, menu = L.sortBy || ['Metal', 'Quality', 'Gravity', 'Owner'];
-  let mode = P.starSort405 != null ? P.starSort405 : EX405 != null ? EX405 : (L.sortDefault != null ? L.sortDefault : 1);
+  // (3.0.1 sets Quality at every opening, rules-301 exploredList; 4.0.5 keeps the Preferences' choice)
+  let mode = V4 && P.starSort405 != null ? P.starSort405 : V4 && EX405 != null ? EX405 : (L.sortDefault != null ? L.sortDefault : 1);
   const rec = X.rec, ex = (s) => !!rec(s).explored, ownerOf = X.ownerOf;
   const order = () => {
     const arr = X.swapSort(X.seen.filter(s => !s.nova), (x, y) => x.name < y.name);
@@ -648,14 +650,14 @@ function stars405() {
         onclick: () => { pick = i; show(); }, ondblclick: () => { pick = i; go(); } }, ...kids));
     });
   };
-  const sel = el('select', { class: 'pop12', 'aria-label': L.sortLabel || 'Sort By:', style: at20([264, 84, 283, 218]), // (the box as the capture shows it: 84..218 and its shadow)
+  const sel = el('select', { class: 'pop12', 'aria-label': L.sortLabel || 'Sort By:', style: at20([264, 84, 283, 219]), // (the box as the captures show it: 84..218 and its shadow; CNTL 6040 is 200 wide from 20, less 2 for the shadow: 072, 21 Dec 2026)
    
-    onchange: (e) => { mode = +e.target.value; EX405 = mode; P.starSort405 = mode; if (a.savePrefs) a.savePrefs(); list = order(); pick = list.length ? 0 : -1; box.scrollTop = 0; show(); } },
+    onchange: (e) => { mode = +e.target.value; if (V4) { EX405 = mode; P.starSort405 = mode; if (a.savePrefs) a.savePrefs(); } list = order(); pick = list.length ? 0 : -1; box.scrollTop = 0; show(); } },
     ...menu.map((t, i) => el('option', { value: i, selected: i === mode ? 'selected' : false }, t)));
   show();
   a.modal('', dlog20(424, 303, txt20(L.title, [2, 13, 23, 191]),
     el('div', { style: at20([26, 13, 248, 375]) + ';border:1px solid #000;box-sizing:border-box;background:#fff' }), box, listBar20(box, [26, 359, 248, 375], 20),
-    txt20(L.sortLabel || 'Sort By:', [265, 20, 284, 84]), sel,
+    txt20(L.sortLabel || 'Sort By:', [265, 19, 284, 84]), sel, // (the CDEF's title at the control's left, 20: a pixel left of a DITL text's place, captures 072 and 4.0.5's 6)
     ok20(L.go || 'Go To Star', [264, 229, 284, 311], go),
     el('button', { type: 'button', class: 'ok20 def20', style: at20([264, 321, 284, 403]) + ';min-width:0;padding:0', onclick: () => a.closeModal() }, raw('span', 'OK'))),
     { cls: 'mac12 dl20w', label: L.title.replace(/:$/, '') });
@@ -1620,12 +1622,18 @@ function cells20(cols, rows, cells, o) {
     cells.forEach((c, i) => {
       const x = (i % cols) * W, y = Math.floor(i / cols) * W, im = c.icon && a.IMG[c.icon];
       const d = el('div', { class: 'c20' + (sel === i ? ' sel' : '') + (c.off ? ' off' : ''), role: 'option', 'aria-selected': sel === i ? 'true' : 'false', tabindex: c.off ? -1 : 0, style: `position:absolute;left:${x}px;top:${y}px;width:${W}px;height:${W}px`, onclick: () => { if (c.off || !o || !o.pick) return; sel = i; draw(); o.pick(c, i); } },
-        im ? el('img', { src: im.src, alt: '', style: `position:absolute;left:${Math.floor((W - 32) / 2) - 1}px;top:1px;width:32px;height:32px;image-rendering:pixelated` }) : null,
+        im ? el('img', { src: im.src, alt: '', style: `position:absolute;left:${Math.floor(W / 2) - 16}px;top:${Math.floor(W / 2) - 21}px;width:32px;height:32px;image-rendering:pixelated` }) : null,
         raw('span', c.name, { class: 'n20', style: 'position:absolute;left:0;right:0;top:33px;height:13px;line-height:13px;text-align:center;white-space:nowrap;overflow:hidden' }));
       box.append(d);
     });
   };
-  const fitNames = () => { for (const n of box.querySelectorAll('.n20')) { n.style.transform = ''; const w = n.scrollWidth; if (w > W) { n.style.overflow = 'visible'; n.style.transform = `scaleX(${(W - 1) / w})`; } } };
+  // (LDEF 1001, the same code in 2.0.1, 3.0.1 and 4.0.5: Geneva 9; a name wider than the cell is set condensed (TextFace $20) and measured
+  // again; it is drawn from (left + right - width) / 2, a whole pixel: shot 002's names to the pixel; CSS's centring had put the even-width
+  // ones on half pixels, blurred. The System's condensed letters aren't reproduced: a too-wide name is squeezed to the cell. 21 Dec 2026)
+  const fitNames = () => { for (const n of box.querySelectorAll('.n20')) {
+    Object.assign(n.style, { transform: '', right: 'auto', textAlign: 'left', overflow: 'visible' }); const w = n.offsetWidth;
+    if (w > W) Object.assign(n.style, { left: '0', right: '0', textAlign: 'center', transform: `scaleX(${(W - 1) / w})` });
+    else n.style.left = Math.floor((W - w) / 2) + 'px'; } };
   draw(); fitNames(); setTimeout(fitNames, 0);
   return { el: box, set(c, s2) { cells = c; sel = s2 == null ? null : s2; draw(); } };
 }
@@ -1738,7 +1746,8 @@ function createGalaxy301(f) {
     { sel: 'm_iq', rect: [120, 10, 167, 192], icons: [3030, 3031, 3032, 3033], names: ['Dumb', 'Average', 'Smart', 'Diabolical'], label: ['Computer Intelligence:', [100, 10, 118, 190]] },
     { sel: 'm_size', rect: [120, 220, 167, 447], icons: [3040, 3041, 3042, 3043, 3044], names: ['Small', 'Medium', 'Large', 'ExtraLarge', 'Humongous'], label: ['Galaxy Size:', [100, 220, 117, 342]] }];
   const comp = field('computers'), years = field('m_years'), all = field('alliances'), parts = [];
-  const frame = (r) => el('div', { style: at20([r[0] - 1, r[1] - 1, r[2] + 1, r[3] + 1]) + ';border:1px solid #000;box-sizing:border-box' });
+  // (the list's own rectangle framed, as 4.0.5's: capture 165; it had been a pixel outside. 21 Dec 2026)
+  const frame = (r) => el('div', { style: at20(r) + ';border:1px solid #000;box-sizing:border-box' });
   for (const L of LISTS) {
     const sel = field(L.sel); if (!sel) continue;
     const vals = [...sel.options].map(o => o.value);
@@ -1748,8 +1757,10 @@ function createGalaxy301(f) {
   }
   const nums = comp ? [...comp.options].map(o => +o.value).filter(n => !isNaN(n)) : [0, 9];
   const num = raw('span', comp ? comp.value : '', { class: 'dt20', style: at20([200, 10, 216, 35]) });
-  const sl = el('input', { type: 'range', min: Math.min(...nums), max: Math.max(...nums), value: comp && /^\d+$/.test(comp.value) ? comp.value : 4, style: at20([200, 36, 216, 166]), 'aria-label': 'Number of Computer Players',
-    oninput: (e) => { if (comp) { comp.value = e.target.value; fire(comp); } num.textContent = e.target.value; } });
+  // (CNTL 6080 is the System's scroll bar, procID 16, as 4.0.5's: System 7.5's in colour, with its arrows: captures 005, 165; it had been a plain slider. 21 Dec 2026)
+  const sb = sbar405([200, 36, 216, 166], { min: Math.min(...nums), max: Math.max(...nums) }, comp && /^\d+$/.test(comp.value) ? +comp.value : 4), sl = sb.cv;
+  sl.setAttribute('aria-label', 'Number of Computer Players');
+  sb.onset = () => { if (comp && comp.value !== String(sb.v)) { comp.value = String(sb.v); fire(comp); } num.textContent = String(sb.v); };
   const yrs = raw('span', years ? years.value : '10', { class: 'dt20', style: at20([190, 348, 206, 380]) });
   const cb = el('input', { type: 'checkbox', checked: !all || all.checked ? 'checked' : false, onchange: (e) => { if (all) { all.checked = e.target.checked; fire(all); } } });
   const box = dlog20(456, 263, txt20('Create New Galaxy', [0, 143, 19, 284]), ...parts, txt20('Number of Computer Players:', [180, 10, 198, 211]), num, sl,
@@ -1758,7 +1769,7 @@ function createGalaxy301(f) {
     el('button', { type: 'button', class: 'ok20 def20', style: at20([228, 379, 248, 437]) + ';min-width:0;padding:0', onclick: () => f.requestSubmit() }, raw('span', 'Create')),
     el('button', { type: 'button', class: 'ok20', style: at20([228, 301, 248, 359]) + ';min-width:0;padding:0', onclick: () => a.closeModal() }, raw('span', 'Cancel')));
   const holder = el('div', { class: 'cg20' }, box);
-  f.prepend(holder); fit20(holder, box);
+  f.prepend(holder); fit20(holder, box); sb.draw();
   cgDress(f, holder, box, () => { const rs = field('rules'); return !rs || /^301/.test(rs.value); });
 }
 // 4.0.5's Create New Galaxy (doCreateGalaxyDlg @10f5e; DLOG / DITL 6080, 437 x 305, Jake's captures 002, 003, 188): the four lists at their
@@ -1779,7 +1790,8 @@ function createGalaxy405(f) {
     { sel: 'w_iq', rect: [116, 8, 163, 190], icons: [3030, 3031, 3032, 3033], names: ['Dumb', 'Average', 'Smart', 'Diabolical'] },
     { sel: 'w_size', rect: [116, 204, 163, 431], icons: [3040, 3041, 3042, 3043, 3044], names: ['Small', 'Medium', 'Large', 'ExtraLarge', 'Humongous'] }];
   const parts = [];
-  const frame = (r) => el('div', { style: at20([r[0] - 1, r[1] - 1, r[2] + 1, r[3] + 1]) + ';border:1px solid #000;box-sizing:border-box' });
+  // (the list's own rectangle framed, the cells just inside it: shot 002; it had been drawn a pixel outside, a white line between. 21 Dec 2026)
+  const frame = (r) => el('div', { style: at20(r) + ';border:1px solid #000;box-sizing:border-box' });
   for (const L of LISTS) {
     const sel = field(L.sel); if (!sel) continue;
     const vals = [...sel.options].map(o => o.value);
@@ -1794,9 +1806,9 @@ function createGalaxy405(f) {
   const check = (name, r, t) => { const n = field(name), cb = el('input', { type: 'checkbox', checked: n && n.checked ? 'checked' : false, onchange: (e) => { if (n) { n.checked = e.target.checked; fire(n); } } });
     return el('label', { style: at20(r) + ';display:flex;align-items:center;gap:4px;white-space:nowrap' }, cb, raw('span', t)); };
   const pop = (name, r, title, words) => { const n = field(name), vals = n ? [...n.options].map(o => o.value) : [];
-    const sel = el('select', { 'aria-label': title, style: at20([r[0], r[1] + 106, r[2] - 1, r[3] - 1]) + (r[3] - r[1] - 106 < 60 ? ';padding:0 17px 0 12px' : ''), onchange: (e) => { if (n) { n.value = e.target.value; fire(n); } } },
+    const sel = el('select', { 'aria-label': title, style: at20([r[0], r[1] + 106, r[2] - 1, r[3] - 1]) + (r[3] - r[1] - 106 < 60 ? ';padding:0 15px 0 14px' : ''), onchange: (e) => { if (n) { n.value = e.target.value; fire(n); } } },
       ...words.map((t, i) => el('option', { value: vals[i] != null ? vals[i] : t, selected: n && vals[i] === n.value ? 'selected' : false }, t)));
-    return [txt20(title, [r[0] + 1, r[1], r[2], r[1] + 106]), sel]; };
+    return [txt20(title, [r[0] + 1, r[1] - 1, r[2], r[1] + 106]), sel]; }; // (the CDEF draws the title from the item's left: shot 002, 21 Dec 2026)
   const rating = f.querySelector('.rating b'), diff = raw('span', rating ? rating.textContent : '', { class: 'dt20', style: at20([276, 160, 292, 188]) });
   if (rating) new MutationObserver(() => { diff.textContent = rating.textContent; }).observe(rating, { childList: true, characterData: true, subtree: true });
   const box = dlog20(437, 305, txt20('Create New Galaxy', [0, 160, 16, 300]), txt20('Galaxy Style:', [20, 160, 38, 252]), txt20('Galaxy Density:', [20, 8, 38, 117]),
@@ -1963,7 +1975,9 @@ function build301(sid) {
   const shown = () => sel || Object.assign({ id: null, built: 0, free: false }, spec);
   const numIn = el('input', { type: 'text', inputmode: 'numeric', style: at20([56, 432, 72, 459]), 'aria-label': '# To Build' });
   const nameIn = el('input', { type: 'text', maxlength: 40, style: at20([88, 224, 104, 364]), 'aria-label': 'Name' });
-  const clsSel = el('select', { style: at20([112, 202, 132, 358]), 'aria-label': 'Class' }, ...CLASSES().map(t => el('option', { value: t }, cls(t))));
+  // (DITL 6000 item 11 (112, 144, 132, 358) is CNTL 6015: the program's CDEF 1000, its title "Class:" in the first 78 pixels (the control's max), the
+  // box after them, from 222 to 2 short of the right: Jake's capture 065, 21 Dec 2026; it had been at 202)
+  const clsSel = el('select', { style: at20([112, 222, 132, 357]), 'aria-label': 'Class' }, ...CLASSES().map(t => el('option', { value: t }, cls(t))));
   const T = {}; const tx = (k, r, right) => (T[k] = raw('span', '', { class: 'dt20', style: at20(r) + (right ? ';text-align:right' : '') }));
   const bars = K.map((k, i) => el('input', { type: 'range', 'aria-label': KW[i], style: at20([136 + 20 * i, 417, 152 + 20 * i, 487]) }));
   const mBar = el('canvas', { width: 153, height: 12, style: at20([23, 161, 35, 314]) }), tBar = el('canvas', { width: 77, height: 12, style: at20([22, 370, 34, 447]) });
@@ -2028,7 +2042,7 @@ function build301(sid) {
   const box = dlog20(492, 285, el('div', { style: at20([4, 4, 218, 141]) + ';border:1px solid #000;box-sizing:border-box' }), list, listBar20(list, [4, 125, 218, 141], 53), // (InitShipTypesList @131e9a: item 8 inset 1, the bar's 15 off the right; cells 53 high)
     L('Ship Money:', [4, 144, 20, 234]), tx('money', [4, 236, 20, 337]), mBar, L('Metal:', [4, 347, 20, 393]), tx('metal', [4, 396, 20, 492]), tBar,
     big, L('# To Build:', [56, 352, 72, 427]), numIn, plus, minus,
-    L('Name:', [88, 144, 104, 200]), nameIn, L('Class:', [114, 144, 130, 200]), clsSel,
+    L('Name:', [88, 144, 104, 200]), nameIn, L('Class:', [113, 143, 129, 200]) /* (the CDEF's title at the control's left, on the menu's line: a pixel left and up of a DITL text's place, capture 065) */, clsSel,
     L('Dev. Cost:', [136, 144, 152, 223]), tx('dev', [136, 224, 152, 306]), L('Pro. Cost:', [156, 144, 172, 223]), tx('pro', [156, 224, 172, 306]),
     L('Metal Cost:', [176, 144, 192, 222]), tx('mc', [176, 224, 192, 306]), L('# Built:', [196, 144, 212, 216]), tx('built', [196, 224, 212, 263]), L('#Existing:', [216, 144, 232, 217]), tx('exist', [216, 224, 232, 263]),
     ...KW.map((w, i) => L(w, [136 + 20 * i, 309, 152 + 20 * i, 370])), ...K.map((k, i) => tx('l' + k, [136 + 20 * i, 372, 152 + 20 * i, 414])), ...bars,
@@ -2037,6 +2051,9 @@ function build301(sid) {
     el('button', { type: 'button', class: 'ok20 def20', style: at20([246, 426, 266, 484]) + ';min-width:0;padding:0', onclick: ok }, raw('span', 'OK')));
   a.modal('', box, { cls: 'mac12 dl20w', label: 'Build / Design Ships' });
   refresh();
+  // (the name selected as the window opens: BuildDesignShips @131276 calls SetShipTypeAttrs with -1, which SelITexts item 10 when that isn't 6;
+  // Jake's capture 065 shows the whole field inverted. 21 Dec 2026)
+  setTimeout(() => { nameIn.focus(); nameIn.select(); allSel405(nameIn); }, 0);
   return true;
 }
 // 4.0.5's DLOG 6000 "Build / Design Ships" (BuildDesignShips @f0d8e; 500 x 318, DITL 6000 read from the program's resource fork, items
@@ -3099,7 +3116,8 @@ function organize301(sid) {
   const fuel = Math.min(...fleets.map(f => f.fuel || 0)), allNew = fleets.every(f => !!f.newThisTurn), colony = d && d.type === 'colony', allLoaded = colony && fleets.every(f => (f.colonists || 0) > 0);
   const flags = (f, changed) => { f.fuel = fuel; if (!changed) return; if (!allNew) f.newThisTurn = false; if (colony) f.colonists = allLoaded ? 10 * f.ships[did] : 0; };
   const pic = a.shipPic ? a.shipPic(d, a.ME) : null;
-  const area = el('div', { class: 'org301', style: at20(V4 ? [56, 36, 236, 441] : [56, 12, 236, 417]) + ';border:1px solid #000;box-sizing:border-box;touch-action:none' });
+  // (the frame a pixel outside the item's rectangle, the piles from its corner: capture 069, 21 Dec 2026; the frame had been a pixel inside)
+  const area = el('div', { class: 'org301', style: at20(V4 ? [55, 35, 237, 442] : [55, 11, 237, 418]) + ';border:1px solid #000;box-sizing:border-box;touch-action:none' });
   let drag = -1;
   const draw = () => {
     area.textContent = '';
@@ -3107,7 +3125,7 @@ function organize301(sid) {
       const c = el('div', { class: 'pile301' + (k === drag ? ' sel' : ''), 'data-pile': k, style: `position:absolute;left:${Math.floor(k / 4) * 135}px;top:${(k % 4) * 45}px;width:135px;height:40px` });
       if (n > 0) {
         if (pic) { const cv = el('canvas', { width: 120, height: 40, style: 'position:absolute;left:15px;top:0;width:120px;height:40px' }), q = cv.getContext('2d'); q.fillStyle = '#000'; q.fillRect(0, 0, 120, 40); q.drawImage(pic, 0, 0, 120, 40); if (k !== drag) swapBW30(cv); c.append(cv); }
-        c.append(raw('span', a.fmt ? a.fmt(n) : String(n), { class: 'n301' + (n > 99 ? ' cond' : ''), style: 'position:absolute;left:0;top:22px' }));
+        c.append(raw('span', a.fmt ? a.fmt(n) : String(n), { class: 'n301' + (n > 99 ? ' cond' : ''), style: 'position:absolute;left:0;top:21px' })); // (its top 25 down the pile, capture 069)
       }
       area.append(c);
     });
@@ -3202,11 +3220,12 @@ function fleets301() {
     if (f.to != null || f.star == null) { std301(STR301(4001)[13] || FLEET_LINES.en.hyper); return; } a.UI.sel = f.star; a.UI.selFleet = f.id; a.centerOn(f.star); a.renderPanel(); a.draw();
   };
   const M = (window.HOLANG && HOLANG.mac301En && HOLANG.mac301En.MENU && HOLANG.mac301En.MENU['6030']) || [0, 'Ship Power', 'Ship Class'];
-  // (the pop-up menu's title, "Sort By:", is drawn inside the control's rectangle at its left, as capture 068 shows)
-  const sel = el('select', { 'aria-label': 'Sort By', style: at20([265, 80, 285, 213]), onchange: (e) => { mode = +e.target.value; list = sorted(mode); cur = 0; show(); } },
+  // (the pop-up menu's title, "Sort By:", is drawn inside the control's rectangle at its left, as capture 068 shows; the box after the title's 64
+  // pixels, CNTL 6030's max, from 77: 21 Dec 2026, it had been at 80)
+  const sel = el('select', { 'aria-label': 'Sort By', style: at20([265, 77, 285, 212]), onchange: (e) => { mode = +e.target.value; list = sorted(mode); cur = 0; show(); } },
     el('option', { value: 1 }, M[1]), el('option', { value: 2 }, M[2]));
   show();
-  a.modal('', dlog20(486, 296, txt20('List of All Fleets:', [2, 13, 22, 145]), txt20('Sort By:', [267, 13, 285, 78]), el('div', { style: at20([26, 13, 252, 468]) + ';border:1px solid #000;box-sizing:border-box' }), box, V3 ? listBar20(box, [26, 452, 252, 468], 16) : null, sel,
+  a.modal('', dlog20(486, 296, txt20('List of All Fleets:', [2, 13, 22, 145]), txt20('Sort By:', [266, 12, 284, 78]) /* (the CDEF's title, capture 068: as Build's Class:) */, el('div', { style: at20([26, 13, 252, 468]) + ';border:1px solid #000;box-sizing:border-box' }), box, V3 ? listBar20(box, [26, 452, 252, 468], 16) : null, sel,
     ok20('Go To Fleet', [264, 260, 284, 342], go),
     el('button', { type: 'button', class: 'ok20 def20', style: at20([264, 364, 284, 446]) + ';min-width:0;padding:0', onclick: () => a.closeModal() }, raw('span', 'OK'))),
     { cls: 'mac12 dl20w', label: 'List of All Fleets' });
@@ -5904,7 +5923,7 @@ if (V3) {
       if ((V4 || V3) && name === 'dip') return dip405(); // (3.0.1's DLOG 4070 is the same resource, and its window the same: capture 202)
       if (V4 && name === 'autoplay') return autoPlay405();
       if (V3 && name === 'autoplay') return autoPlay301();
-      if (V4 && name === 'stars') return stars405();
+      if ((V4 || V3) && name === 'stars') return stars405(); // (3.0.1's DLOG 6040 is the same window: MakeOneListedStar @14073e, the same fields, STR# 4000.3, .4; capture 072)
       return false;
     },
     // the status window (DLOG 7000, the same items as 2.0.1's: "Writing New Game File..." (STR# 4000.1) while the new galaxy is written,

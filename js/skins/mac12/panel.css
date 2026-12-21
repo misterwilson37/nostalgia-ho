@@ -117,8 +117,12 @@ html.mac301 .tcard .tskin:not([hidden]) { display: block; margin-top: 12px; }
 /* Create New Galaxy alone (cgDress: File > New Game…): the window is the dialog box, as wide as DITL 6080 */
 .win.ngwin.cgsolo { width: max-content; max-width: none; }
 .win.ngwin.cgsolo form.newgame { display: block; margin: 0; padding: 0; gap: 0; }
-/* (its items a pixel further right than the other dialogs': shots 002 (4.0.5) and 006 (3.0.1) beside the remake, the frames exactly in place) */
-.win.ngwin.cgsolo .cg20 { position: relative; left: 1px; }
+/* (its items had been moved a pixel right, against shots 002 (4.0.5) and 006 (3.0.1) with the old frame; with the frame drawn from its picture
+   (21 Dec 2026) they are in place without it: capture 165's title row 0 pixels apart) */
+/* its check boxes: the Control Manager draws the box 2 px inside the item, and the words in black (the page's .newgame label span had made them
+   #333): 3.0.1's Alliances 0 pixels from capture 165, 4.0.5's three 71 (the pointer) from shot 002. 21 Dec 2026 */
+.win.ngwin.cgsolo .cg20 .dl20 label { translate: 2px 0; }
+.win.ngwin.cgsolo .cg20 .dl20 label span { color: inherit; }
 .win.dl20w { max-width: none; width: max-content; }
 .win.dl20w .wbody { max-width: none; overflow: visible; }
 
@@ -174,7 +178,7 @@ html.mac301 .dl20 .ok20 { white-space: nowrap; }
    tx301, then the rest: Surrender, Dip, Preferences, Abandon, captures 197-208, and 4.0.5's): a pixel further right, on TextEdit's 16-pixel line for
    Chicago 12 (the 1.2 line put them a pixel low) */
 html.mac301 .win.dl20w .dl20 .dt20 { translate: 1px 0; line-height: 16px; }
-html.mac301 .win.dl20w .dl20 button.ok20 > span { display: inline-block; translate: 0 -1px; } /* (the buttons' words a pixel higher, the same captures) */
+html.mac301 .win.dl20w .dl20 button.ok20 > span { display: inline-block; translate: 0 -1px; margin: 0 -8px; } /* (the margins: a title as wide as its button centred over the whole of it, as the Control Manager does: Next Type, capture 069) */ /* (the buttons' words a pixel higher, the same captures) */
 /* 3.0.1's Build / Design Ships: the type list's rows (the picture over its words), the picked one inverted, a marked one in the grey */
 .types301 .tr301 { height: 53px; box-sizing: border-box; padding: 2px 0 1px; text-align: center; cursor: default; overflow: hidden; } /* (InitShipTypesList's cell, 53 high) */
 .types301 .tr301 .tl301 { font: 12px 'Mac Geneva 9', Geneva, Verdana, sans-serif; white-space: nowrap; overflow: hidden; }
@@ -348,9 +352,11 @@ html.mac301 :is(.dl20 button.ok20, .origdlg > button):disabled { border-image: u
 html.mac301 :is(.dl20 button.ok20.def20, .origdlg > button.default) { outline: none !important; }
 html.mac301 :is(.dl20 button.ok20.def20, .origdlg > button.default)::before { content: ''; position: absolute; inset: -5px; border: 8px solid transparent;
   border-image: url(data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABEAAAARCAYAAAA7bUf6AAAAW0lEQVR42t1UMRIAIAgSr/9/2aYGSy2tKUYPEDsukA0hH9gNIrGr5aKB4iMwwOGZaIficCkXzljScSKFy2N6gM9NJFu0YYLLIGbZJNlYRayUDvOboGIQCVP/SQdudg8i7AU4wgAAAABJRU5ErkJggg==) 8 / 8px; pointer-events: none; }
-html.mac301 .dl20 select { appearance: none; -webkit-appearance: none; box-sizing: border-box; border: 1px solid #000; border-radius: 0; box-shadow: 1px 1px 0 #000; padding: 0 22px 0 14px;
-  font: 15px/1 'Mac Chicago 12', Chicago, Charcoal, Geneva, sans-serif; letter-spacing: 0; color: #000; cursor: default; outline: none;
-  background: #fff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='11' height='6' shape-rendering='crispEdges'%3E%3Cpath d='M0 0h11L5.5 6z'/%3E%3C/svg%3E") no-repeat right 6px center; }
+/* (the program's pop-up menus, its CDEF 1000, as Jake's captures 065 and 068 show them: the box 18 high from the control's top, from its left plus the
+   title's width (the CNTL's max) to 2 short of its right (the CNTL's own width from the item's left); the shadow a pixel wide from 3 in; the triangle 6 down, its right end 3 in. 21 Dec 2026) */
+html.mac301 .dl20 select { appearance: none; -webkit-appearance: none; box-sizing: border-box; border: 1px solid #000; border-radius: 0; box-shadow: 2px 2px 0 -1px #000; padding: 0 22px 0 14px; height: 18px !important;
+  font: 15px/1 'Mac Chicago 12', Chicago, Charcoal, Geneva, sans-serif; line-height: 14px; letter-spacing: 0; color: #000; cursor: default; outline: none;
+  background: #fff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='11' height='6' shape-rendering='crispEdges'%3E%3Cpath d='M0 0h11L5.5 6z'/%3E%3C/svg%3E") no-repeat right 2px top 5px; }
 html.mac301 .dl20 input[type=text]::selection, html.mac301 .dl20 input[type=number]::selection { background: #000; color: #fff; }
 /* a dialog's edit text (Dip's amount, Name a Star's name; capture 4 of 20 Nov, x 4): the item's rectangle, framed a pixel wide two pixels
    outside it (the Dialog Manager's frame, 3 out); the text from the rectangle's left; the whole of it selected when it opens, black to its
@@ -372,8 +378,11 @@ html.mac301 .origdlg.skills .skillrow span:first-child { flex: 0 0 150px; }
    the icon itself not inverted, and each icon on its own dark ground (the icl8's, which the Sparse sprite lost) */
 /* (3.0.1 too, 2 Dec 2026: the cells' names in the Geneva 9 bitmap font, as captures 074 and 208 show them) */
 html.mac301 .cl20 .c20, html.mac301 .cl20 .n20 { font: 12px 'Mac Geneva 9', Geneva, Verdana, sans-serif; letter-spacing: 0; }
-html.mac405 .cg20 .cl20 .c20.sel img { filter: none; }
-html.mac405 .cg20 .cl20 .c20 img { background: #000011; }
+/* (3.0.1 in colour the same: capture 165, 21 Dec 2026; in black and white the whole cell inverted, as capture 005 and the LDEF's InvertRect) */
+html.mac405 .cg20 .cl20 .c20.sel img, html.mac301.col20 .cg20 .cl20 .c20.sel img { filter: none; }
+html.mac405 .cg20 .cl20 .c20 img, html.mac301.col20 .cg20 .cl20 .c20 img { background: #000011; }
+/* (and black and white 3.0.1's: Sparse black behind its stars, as capture 005) */
+html.mac301:not(.col20):not(.mac405) .cg20 .cl20 .c20 img { background: #000; }
 /* System 7.5's menu bar (3.0.1's shot 012, 4.0.5's 008): white, a black line under it; not the remake's grey 7.5 look (js/os/system75.css) */
 html.mac75 #menubar { background: #fff !important; box-shadow: none !important; border-bottom: 1px solid #000; }
 /* the map window inactive while a dialog is in front (System 7.5: its frame's lines dark grey; the title bar drawn by drawTb75) */
@@ -394,3 +403,9 @@ html.mac301 .dl20 input[type=checkbox]:disabled { border-color: #999; }
 /* (and its box 2 pixels in from the item's rectangle, centred in its height: capture 197, Preferences, Automatically Sort Planet List, the
    rectangle's left at x 103 and the box at 105 to 116, 110 to 121 in a 16-pixel rectangle; the words follow it as before. 21 Dec 2026) */
 html.mac301:is(.os-system7, .os-system75) .dl20 .chk20 { padding-left: 2px; }
+/* System 7's radio button the same way (Jake's System 7 capture 10, 4.0.5's Auto Play; 3.0.1's under Mac OS 9 has it at the same place): a
+   12-pixel ring of one-pixel steps, 2 pixels in from its item and centred in its height, a 6 x 6 dot when on; not the browser's. 21 Dec 2026 */
+html.mac301 .dl20 input[type=radio] { appearance: none; -webkit-appearance: none; width: 12px; height: 12px; margin: 0; flex: none; border: 0; border-radius: 0;
+  outline: none; box-shadow: none; background: transparent url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' shape-rendering='crispEdges'%3E%3Cpath d='M4 0h4v1H4zM2 1h2v1H2zM8 1h2v1H8zM1 2h1v2H1zM10 2h1v2h-1zM0 4h1v4H0zM11 4h1v4h-1zM1 8h1v2H1zM10 8h1v2h-1zM2 10h2v1H2zM8 10h2v1H8zM4 11h4v1H4z'/%3E%3C/svg%3E") no-repeat 0 0; }
+html.mac301 .dl20 input[type=radio]:checked { background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' shape-rendering='crispEdges'%3E%3Cpath d='M4 0h4v1H4zM2 1h2v1H2zM8 1h2v1H8zM1 2h1v2H1zM10 2h1v2h-1zM0 4h1v4H0zM11 4h1v4h-1zM1 8h1v2H1zM10 8h1v2h-1zM2 10h2v1H2zM8 10h2v1H8zM4 11h4v1H4zM4 3h4v1H4zM3 4h6v4H3zM4 8h4v1H4z'/%3E%3C/svg%3E"); }
+html.mac301:is(.os-system7, .os-system75) .dl20 label:has(> input[type=radio]:first-child) { padding-left: 2px; }
