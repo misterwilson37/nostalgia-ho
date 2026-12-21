@@ -28,8 +28,14 @@ Set beside these captures (and the Hall Of Shame's Details of 6 Dec, on Mac OS 9
 and a pixel low, and the Details labels right-aligned where the program draws each from its rect's left: fixed 21 Dec 2026 for the
 alerts, the Hall lists and the Details (`tx301` in `js/skins/mac12/panel.css`; `snapTitles301`, the buttons' words on whole pixels;
 `snapWin` in the classic skin, every centred window on whole pixels). The alert, the Details labels and heading and the Hall list's
-headings now match the captures to the pixel; what differs is the colour of the frame's bevel (Basilisk's System 7.5 draws it lighter
-than Jake's captures, which the remake keeps) and a few corner pixels of the round buttons.
+headings now match the captures to the pixel; what differs is a few corner pixels of the round buttons. ~~The colour of the frame's bevel (Basilisk's System 7.5 draws it lighter
+than Jake's captures)~~: settled the same day. At 8 bits the game installs its own palette (no `pltt` or `clut` of its own: the system
+picks it), so an 8-bit capture shows the frame through that palette. At millions of colours, where nothing is mapped, Basilisk II's
+System 7.5.3 draws the frame of its own alert and of 3.0.1's Abandon Planet alert alike: black, `#ccccff`, `#bbbbbb`, `#7a7a99`, black,
+light outside on the top and left, dark outside on the bottom and right. `#ccccff` is the system `wctb`'s light tinge exactly. Jake's
+captures (8-bit) show the slate as `#666699`, its nearest in the 256-colour palette; the remake had kept that and now draws `#7a7a99`
+(`js/skins/mac12/panel.css`, the colour frame of `dl20w` and of 3.0.1's `origdlg` windows: 2.0.1's and 3.0.1's colour skins, and 4.0.5's, which takes 3.0.1's path). Checked at 1x on the Ship joke: all four sides match the capture to the pixel. (At a non-whole scale, for example
+1.5 at 1100 x 800, a one-pixel line can't be sharp; that is the remake's scaling.)
 
 **(a2) Open (21 Dec 2026):** 3.0.1's other dialogs (Build, Auto Play, Compare Players, the New Game windows and the rest) have not been
 set against their captures for that pixel: they may be a pixel left and a pixel low as these were.

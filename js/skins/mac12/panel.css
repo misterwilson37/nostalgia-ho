@@ -123,10 +123,12 @@ html.mac301 .tcard .tskin:not([hidden]) { display: block; margin-top: 12px; }
 .win.dl20w .wbody { max-width: none; overflow: visible; }
 
 /* An alert's and a dialog's frame on the colour Mac (2.0.1's shot104, lost027, the nested alert of shot002; 3.0.1's 015, 018): a black line, three pixels of bevel (light blue-white, grey,
-   slate on the top and left, the reverse at the bottom and right) and a black line; the items' origin is 3 pixels inside it. No drop shadow. */
+   slate on the top and left, the reverse at the bottom and right) and a black line; the items' origin is 3 pixels inside it. No drop shadow.
+   The colours are the system's own, read at millions of colours in Basilisk II (System 7.5.3, 21 Dec 2026, the system's alert and 3.0.1's Abandon Planet
+   alike): #ccccff, #bbbbbb, #7a7a99. Jake's 8-bit captures show the slate as #666699, its nearest in the 256-colour palette. */
 html.col20 .win.dl20w { border: 1px solid #000; box-shadow:
-  inset 1px 1px 0 0 #ccf, inset 2px 2px 0 0 #bbb, inset 3px 3px 0 0 #669, inset 4px 4px 0 0 #000,
-  inset -1px -1px 0 0 #669, inset -2px -2px 0 0 #bbb, inset -3px -3px 0 0 #ccf, inset -4px -4px 0 0 #000; background: #fff; }
+  inset 1px 1px 0 0 #ccf, inset 2px 2px 0 0 #bbb, inset 3px 3px 0 0 #7a7a99, inset 4px 4px 0 0 #000,
+  inset -1px -1px 0 0 #7a7a99, inset -2px -2px 0 0 #bbb, inset -3px -3px 0 0 #ccf, inset -4px -4px 0 0 #000; background: #fff; }
 html.col20 .win.dl20w .wbody { padding: 0; }
 html.col20 .win.dl20w .wtitle { display: none; } /* (the program's dialogs have no title bar) */
 html.col20 .win.dl20w .dl20 { margin: 7px; }
@@ -147,8 +149,8 @@ html.macfam:not(.col20):is(.os-system6, .os-system7, .os-system75) .win.dl20w:no
 html.mac301 .win:has(.origdlg) .wtitle { display: none; }
 html.mac301 .win:has(.origdlg) .wbody { padding: 0; }
 html.mac301.col20 .win:has(.origdlg) { border: 1px solid #000; border-radius: 0; box-shadow:
-  inset 1px 1px 0 0 #ccf, inset 2px 2px 0 0 #bbb, inset 3px 3px 0 0 #669, inset 4px 4px 0 0 #000,
-  inset -1px -1px 0 0 #669, inset -2px -2px 0 0 #bbb, inset -3px -3px 0 0 #ccf, inset -4px -4px 0 0 #000; background: #fff; }
+  inset 1px 1px 0 0 #ccf, inset 2px 2px 0 0 #bbb, inset 3px 3px 0 0 #7a7a99, inset 4px 4px 0 0 #000,
+  inset -1px -1px 0 0 #7a7a99, inset -2px -2px 0 0 #bbb, inset -3px -3px 0 0 #ccf, inset -4px -4px 0 0 #000; background: #fff; }
 html.mac301.col20 .win:has(.origdlg) .origdlg { margin: 7px; }
 html.mac301 .origdlg { font: 15px/1.2 'Mac Chicago 12', Chicago, Charcoal, Geneva, sans-serif; letter-spacing: 0; color: #000; background: #fff; }
 html.mac301 .origdlg button, html.mac301 .origdlg select { font: 15px/1 'Mac Chicago 12', Chicago, Charcoal, Geneva, sans-serif !important; letter-spacing: 0; }
