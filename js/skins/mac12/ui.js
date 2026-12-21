@@ -3024,8 +3024,23 @@ function snapTitles301(root) {
     const d = window.devicePixelRatio || 1, x = t.getBoundingClientRect().left * d, f = x - Math.floor(x + 0.001);
     if (f > 0.01) t.style.left = `${+(-f / d).toFixed(3)}px`;
   });
-  requestAnimationFrame(() => requestAnimationFrame(go));
+  // (the program's dress for the classic page's windows, Compare Players and the rest: their buttons' words are bare text, moved by padding on the right;
+  // Compare's OK was at x .5 and drawn soft, capture 067, 21 Dec 2026)
+  const bare = () => root.querySelectorAll('.origdlg > button').forEach(b => {
+    b.style.removeProperty('padding-right');
+    const t = b.firstChild; if (!t || t.nodeType !== 3 || b.childNodes.length !== 1) return;
+    const r = document.createRange(); r.selectNodeContents(b);
+    const d = window.devicePixelRatio || 1, x = r.getBoundingClientRect().left * d, f = x - Math.floor(x + 0.001);
+    if (f > 0.01) b.style.setProperty('padding-right', `${+(2 * f / d).toFixed(3)}px`, 'important');
+  });
+  root.querySelectorAll('.origdlg.skills').forEach(skBar301);
+  requestAnimationFrame(() => requestAnimationFrame(() => { go(); bare(); }));
 }
+// (and every other 3.0.1 or 4.0.5 dialog as it opens: Surrender To's OK was at x .5 and drawn soft, capture 208, 21 Dec 2026)
+new MutationObserver((ms) => {
+  if (!document.documentElement.classList.contains('mac301')) return;
+  for (const m of ms) for (const n of m.addedNodes) if (n.nodeType === 1 && n.classList && (n.classList.contains('scrim') || n.classList.contains('win')) && (n.matches('.win.dl20w, .win:has(.origdlg)') || n.querySelector('.win.dl20w, .origdlg'))) snapTitles301(n);
+}).observe(document.documentElement, { childList: true, subtree: true });
 function alert301(id, acts = [], done) {
   const G3 = ALERTS301[id], D = (window.HOLANG && HOLANG.mac301En.DITL[String(id)]) || [];
   if (!G3) return alertById301std(id, D);
@@ -5382,14 +5397,17 @@ function drawBar(x, ox, oy, vertical, L, t, o) {
 // pattern, the thumb 16 long (#555555 edge, #ccccff and #aaaaaa, a grip of #9999cc then #666699 / #ccccff lines, #333366 far edges).
 const AR75 = ['', '', '      E', '     EFE', '    EFFFE', '   EFFFFFE', '  EFFFFFFFE', ' EEEEFFFEEEE', '    EFFFE', '    EFFFE', '    EFFFE', '    EEEEE'];
 const C75 = { E: '#333366', F: '#9999cc' };
+const AR75I16 = ['', '', '      EE', '     E  E', '    E    E', '   E      E', '  E        E', ' EEEE    EEEE', '    E    E', '    E    E', '    E    E', '    EEEEEE'];
 function drawBar75(x, ox, oy, vertical, L, o, ax, ay) {
   const R = (a0, p0, w, h, col) => { x.fillStyle = col; if (vertical) x.fillRect(ox + a0, oy + p0, w, h); else x.fillRect(ox + p0, oy + a0, h, w); };
   const idle = !(o.max > 0); // (nothing to scroll: pale grey, the arrows outlined in grey, no thumb: shot 016's list)
   R(0, 0, 16, L, '#000'); R(1, 1, 14, L - 2, idle ? '#eeeeee' : '#dddddd');
   if (o.on === false) return;
   if (idle) {
-    const obox = (p0, down) => AR75.forEach((row, i) => { for (let j = 0; j < row.length; j++) if (row[j] === 'E') R(1 + j, down ? p0 + 13 - i : p0 + i, 1, 1, '#777777'); });
-    obox(1, false); R(1, 15, 14, 1, '#000'); R(1, L - 16, 14, 1, '#000'); obox(L - 15, true); return;
+    // (its arrows a pixel wider than the active ones, the tip two pixels, and the dividers grey too, as the small bar's: Jake's capture 071, 3.0.1's
+    // skills list, 21 Dec 2026)
+    const obox = (p0, down) => AR75I16.forEach((row, i) => { for (let j = 0; j < row.length; j++) if (row[j] === 'E') R(1 + j, down ? p0 + 13 - i : p0 + i, 1, 1, '#777777'); });
+    obox(1, false); R(1, 15, 14, 1, '#777777'); R(1, L - 16, 14, 1, '#777777'); obox(L - 15, true); return;
   }
   const box = (p0, down, press) => {
     R(1, p0, 14, 14, press ? '#999999' : '#dddddd'); R(1, p0, 13, 1, '#fff'); R(1, p0, 1, 13, '#fff'); R(1, p0 + 13, 14, 1, '#777777'); R(14, p0, 1, 14, '#777777');
@@ -5826,7 +5844,12 @@ function place405(win) {
   win.style.left = (r.left / k + Math.trunc((W - w) / 2)) + 'px'; win.style.top = (top0 + 20 + Math.trunc((H - 20 - h) / 5)) + 'px';
   // (the skills list, DITL 6100 user item 3 (13, 26)-(363, 252): its List Manager scroll bar, 16 wide inside the frame, as Jake's System 7
   // capture 9 shows it; the classic page's list has none of its own)
-  const sk = V4 && d.matches('.origdlg.skills') ? d.querySelector('.skillist') : null;
+  skBar301(d);
+}
+// (3.0.1's too: its InitSkillsList @1427e6 makes the same list, the rectangle inset a pixel and 15 off its right, cells 16 high, LDEF 1000's
+// fields at 2 and 150; Jake's capture 071 shows the bar's line, 21 Dec 2026)
+function skBar301(d) {
+  const sk = V3 && d && d.matches('.origdlg.skills') ? d.querySelector('.skillist') : null;
   if (sk && !d.querySelector('canvas.skbar405')) { const bar = listBar20(sk, [26, 347, 252, 363], 16); bar.classList.add('skbar405'); d.append(bar); }
 }
 // (every window an added node holds: Config's box arrives with Auto Play's kept behind it, under20)

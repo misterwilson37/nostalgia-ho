@@ -37,8 +37,25 @@ captures (8-bit) show the slate as `#666699`, its nearest in the 256-colour pale
 (`js/skins/mac12/panel.css`, the colour frame of `dl20w` and of 3.0.1's `origdlg` windows: 2.0.1's and 3.0.1's colour skins, and 4.0.5's, which takes 3.0.1's path). Checked at 1x on the Ship joke: all four sides match the capture to the pixel. (At a non-whole scale, for example
 1.5 at 1100 x 800, a one-pixel line can't be sharp; that is the remake's scaling.)
 
-**(a2) Open (21 Dec 2026):** 3.0.1's other dialogs (Build, Auto Play, Compare Players, the New Game windows and the rest) have not been
-set against their captures for that pixel: they may be a pixel left and a pixel low as these were.
+**(a2) Partly done (21 Dec 2026):** 3.0.1's other dialogs set against their captures for that pixel. Fixed, each checked by a black-pixel diff
+at 1x against the capture (`js/skins/mac12/panel.css`, `ui.js`):
+- **the colour frame's corners**: in each ring the top right and bottom left pixels are the slate (the middle ring's grey), as on the System's
+  own alerts; drawn now from an 11 x 11 picture as a 9-slice border (inset shadows could not draw them). All four corners of Abandon match.
+- **the push buttons**: the rounded corners (4-pixel steps) and the default button's 3-pixel ring are now pictures of capture 208's pixels,
+  drawn as 9-slice borders (border-radius and outline drew them soft); pressed, the same shape in black, dimmed, in grey. Their words are
+  snapped to whole pixels in every 3.0.1 and 4.0.5 dialog as it opens (Surrender's OK was at x .5).
+- **the dialogs' text** 1 right, its lines 16 apart, and the buttons' words a pixel higher, in every dialog (it was the alerts' only).
+- **the check boxes** 2 pixels in from their item's rectangle, centred in its height (capture 197).
+- **Compare Players and Skills** (the classic page's windows in the program's dress): their buttons had base.css's 12-pixel padding, which pushed
+  Show Skills 6 pixels right; their words a pixel high now; their texts drawn from the top of their rectangles (Skills' title and Computer
+  Intelligence were 2 low and 1 left). The skills list is 4.0.5's (3.0.1's `InitSkillsList` @1427e6 is the same: cells 16 high, fields at 2
+  and 150, the rectangle 15 off for the bar), with its scroll bar; the idle 16-pixel bar has grey dividers and the wider arrow (capture 071).
+
+Checked and matching but for game state, the cursor and the remake's own Remake options… button: Surrender (208: buttons 0 pixels differ),
+Dip (202), Abandon (the System 7.5 capture), Preferences (197), Compare Players (067: buttons 0), Skills (071: title 0, scroll bar 0);
+4.0.5's Preferences, Dip and Surrender under System 7.5 and its Compare Players and Skills under System 7 (captures 3, 4, 5, 8, 9: the
+same). Play alone (200) only in part (its name differs). **Still open:** Build (065), List of All Fleets (068), Organize Fleets (069), List
+All Explored Stars (072), Auto Play and the New Game windows; Revert has no capture yet.
 
 **(a3) ~~Open~~ Fixed (21 Dec 2026), the phone:** `node tools/real-play.js --quick --skin=mac3c --rules=301 --size=phone-l` failed its
 send-fleet step ("dragging the fleet to star N left its destination at null") three runs in three, also on the code of `d452ed1`. The skin's
@@ -56,7 +73,11 @@ before the fix above) at its first End Turn: real-play's tap on End Turn gets po
 tap on the button's picture, but Chromium sends no click, so the turn stays in 2000, where the map takes no clicks (`mapClickOff`, the
 original's), and the later send-fleet fails too. Passing runs are the same events with the click. Not reproduced outside real-play (a
 script with the same bar drags and tap: four clicks in four), and nothing in the remake cancels the click. Not yet known whether a person
-on an iPad can meet it. mac4c/301/pad and mac3c/mac405/pad pass.
+on an iPad can meet it. mac4c/301/pad and mac3c/mac405/pad pass. **21 Dec 2026, narrowed:** the failure needs real-play's budget-bar drag before the tap (with the bars step skipped, six runs in six
+pass; one bar drag is enough; leaving out the scroll into view or the colony tap still fails); the tap's pointerup and touchend land on the
+same button, still in the page, and no mouse events follow; a second tap works (click and dblclick). No scroll events, the page at scale 1.
+Tried with no effect, and taken out again: `touch-action: manipulation` on the buttons, drawing into the bar's old canvas instead of
+replacing it during the drag, waiting in the tool for the question to settle. Cause still not found.
 
 **(b) Small fixes, the original's code already read:**
 1. ~~The Preferences' choices that changed nothing~~ (done 7 Dec): Show Fleets Paths now hides the paths when off (`fleetPaths301`;
