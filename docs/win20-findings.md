@@ -216,7 +216,8 @@ and Rename are at the System font's units. The renderer gained `baseY`, `floor`,
 - **24 ORGFLEETS** (Ctrl+O): the words, the frame of piles (one a row, 45 apart; the number right-aligned at 35, the small picture at 16), Group All, Divide All,
   Cancel, OK. Moves by drag or, for touch, a tap on a pile and on another (Shift: the whole pile); more than four piles in columns (not captured: the remake's).
 
-**Not done:** the 256-colour pattern for the unbuilt part (bitmap 0x22ce, not captured); the pictures in 16 colours; Name a Star and more than four piles not
+**Not done:** ~~the 256-colour pattern for the unbuilt part (bitmap 0x22ce, not captured)~~ (captured and built 22 Dec 2026: every second pixel white, the others in their
+colours; with it, a hull's gaps in the small pictures show the cell's white, as in the captures in 16 and 256 colours, where the remake drew them black); the pictures in 16 colours; Name a Star and more than four piles not
 captured; the dialogs centred, not at the program's places.
 
 **Cost:** the six dialogs with their captures took most of one session; Build Ships (the program's own sizing, the grey table) about half of it. Captures in the
