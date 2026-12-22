@@ -62,7 +62,8 @@ new MutationObserver(() => {
 // 768, the Armageddon device's at 112 in shot 158). The window is placed again whenever its size changes (dressed after it opens).
 function placeAlert(w) {
   if (w.dataset.m5pos) return; w.dataset.m5pos = '1';
-  const go = () => { if (!w.isConnected || !de.classList.contains('m5win') || w.style.position === 'fixed') return; // (not once it has been moved) const mb = document.getElementById('menubar'), top = mb ? mb.getBoundingClientRect().bottom : 0;
+  // (not once it has been moved)
+  const go = () => { if (!w.isConnected || !de.classList.contains('m5win') || w.style.position === 'fixed') return; const mb = document.getElementById('menubar'), top = mb ? mb.getBoundingClientRect().bottom : 0;
     const h = w.getBoundingClientRect().height, free = Math.max(0, window.innerHeight - top - h); w.style.marginTop = Math.round(top + free / 5) + 'px';
     // (a window taller than the room under the menu bar, the remake's own text windows at 4k: it stops at the screen's bottom and its body scrolls)
     if (w.classList.contains('m5tall') || h > window.innerHeight - top - 4) { w.classList.add('m5tall'); w.style.maxHeight = Math.max(100, window.innerHeight - top - 4) + 'px'; } };
@@ -1899,7 +1900,7 @@ T.alert = (kind, text, yes) => {
   const no = at(elx('button', 'm5btn', TL('Cancel')), 100, 82, 69, 20), ok = at(elx('button', 'm5btn def', TL('OK')), 188, 81, 69, 20); no.type = ok.type = 'button';
   no.addEventListener('click', () => a.closeModal()); ok.addEventListener('click', () => { a.closeModal(); yes(); });
   body.append(at(elx('div', 'm5boxtxt', text), 10, 10, 247, 49), no, ok);
-  const w = a.modal(TL('Misery, Sadness, Despair...'), body, { cls: 'm5dlg m5hopewin', sticky: true }); inferred(w, 'mac505-hope');
+  const w = a.modal(TL('Misery, Sadness, Despair...'), body, { cls: 'm5dlg m5hopewin', sticky: true }); // (matched to the running original, SheepShaver 22 Dec 2026)
   a.markYesNo(w, ok, no); w.tabIndex = -1; w.focus(); // (Return answers OK, the default)
   w.addEventListener('keydown', (e) => { if (e.key === 'Enter') { e.preventDefault(); e.stopPropagation(); ok.click(); } });
   return true;

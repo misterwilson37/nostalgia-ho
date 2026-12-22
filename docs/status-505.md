@@ -209,7 +209,19 @@ decompile's 6,476 routines: 1,085 matched, 259 not shown, 5,132 internal, none o
   machine code, `lwz r12,548` before the call); the map window's contextual menu (FUN_100c1350, which the class neighbours had placed in the
   battle view); Zoom In / Out dimmed at the ends; a shot's arc between two groups of one column (its side the shooter's, read from the code).
   Name a Star's picture was there already (the program's own %02d.jpg, assets/explore): the audit's first row was wrong. Windows built from the
-  code alone carry a small mark in their title bar, its words on hover (Name a Star, Hope), until a capture reaches them. #17 (an ally's
+  code alone carry a small mark in their title bar, its words on hover (Name a Star; ~~Hope~~, captured 22 Dec 2026), until a capture reaches them.
+  **22 Dec 2026, Abandon Hope captured from the running 5.0.5 (SheepShaver, Mac OS 9.0.4 at millions of colours)** and the remake's window
+  matched to it: 5.0.5's own star list has no Hope (Kansas only), so the prefs file's kept star names (at 0x400: a count, then 12-byte C
+  strings, FUN_100975e0 / FUN_10097274) were given "Hope", New Game put it in the galaxy, and Evacuate on the colonised Hope asked in PPob 158
+  (Jake's captures had never reached it). What the capture fixed, all skins on the OS 9 look (the Aqua look kept as it was): the movable
+  modal frame (the black line and its hard shadow 2 pixels in, the 20-row title bar with its 12 rows of ridges stopping 4 pixels from the
+  words, the 2-pixel bevel round the body, so the fixed-width windows are 4 pixels wider: Build Ships 628, Auto Play 458, the battle 606);
+  every push button as the system draws it (nine-slice images of the capture's Cancel and OK; the words black, not the theme's ink); no focus
+  ring round a window; and a regression of `07a6dbc` (16 Dec): a comment had swallowed `placeAlert`'s menu-bar line, so every alert sat at
+  the top of the screen; it now sits where the system puts it (139 down on a 1024 x 768 screen, the remake 140). Diffed pixel by pixel:
+  the frame, title bar and both buttons match; the words differ only in the stand-in fonts (the body 1 pixel left). Build Ships and the
+  fuel alert were compared beside their own SheepShaver captures by eye. The captures: `audit/mac-5.0.5/sheepshaver-22dec/` in the
+  private repo. #17 (an ally's
   battle you have no record of, battle -11) is set by no local routine: network play only.
 
 ## Plan (units, in order; each stands alone)
