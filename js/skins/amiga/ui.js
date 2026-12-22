@@ -1822,7 +1822,8 @@ function page(doc) {
   new ResizeObserver(() => layout()).observe(card);
   // the menus' Amiga-key glyphs, as each menu is opened
   const mbar = doc.getElementById('menubar');
-  if (mbar) new MutationObserver(() => markKeys(mbar)).observe(mbar, { childList: true, subtree: true });
+  if (mbar) new MutationObserver(() => { markKeys(mbar); sizeMenus(mbar); }).observe(mbar, { childList: true, subtree: true });
+  if (mbar && doc.fonts && doc.fonts.ready) doc.fonts.ready.then(() => sizeMenus(mbar));
   // Optionen > Kämpfe zeigen starts checked, as on the Amiga (the classic page's "review battles as they happen")
   if (optGet('battles', null) == null) { optSet('battles', true); a.Prefs.review = true; a.savePrefs(); }
   // a fleet's arrival plays "Ya!" (sound 4001, "hyahh2"), as the later versions' do
@@ -2319,6 +2320,40 @@ function markKeys(root) {
     if (b.querySelector('.am-akey, .mkey')) continue; // (an item the classic page gave its key already: the glyph is .mkey's)
     const t = b.textContent.trim(), te = enOf(b), k = AKEYS.find(x => x.labels.includes(t) || x.labels.includes(te) || (x.match && (x.match(t) || x.match(te))));
     if (k) b.append(el('span', { class: 'am-akey', 'aria-hidden': 'true' }, k.key));
+  }
+}
+// Each menu's width as the program sets it (FUN_00102d98 @102eca-102f6a, read from the 68000 code on 22 Dec 2026; the
+// decompile garbles it): an item's Width is 16 for a toggle ('^', its text at 16), 32 more for an Amiga key ('~' and the
+// letter), and the TextLength of its text in HoFont 13 counted over the whole table entry's length, prefix included, so
+// it runs past the text into the NUL and the next entry ("1", its '^' or '~', or "0" before the next menu); every item
+// gets the widest one's. On the emulator (Kickstart 2.04) this gives each box to the pixel: Project 194, Options 136,
+// Ships 167, Galaxy 144, Windows 155 (docs/amiga-skin.md, "The menus on the emulator"). Intuition then puts the key's
+// letter in a cell as wide as the menu's widest key letter and 1 more, at the select box's right end, the glyph 3 pixels
+// before it. The remake measures its own labels (the program's Ships items start as padded placeholders, 167 wide).
+const NUL_ADV = 9; // HoFont 13's default glyph (characters outside 32-255: the table's NUL), kern + space
+const MCTX = document.createElement('canvas').getContext('2d');
+function sizeMenus(root) {
+  for (const dd of root.querySelectorAll('.dropdown')) {
+    const items = [...dd.querySelectorAll('button[role=menuitem]')];
+    if (!items.length) continue;
+    const u = parseFloat(getComputedStyle(dd).borderLeftWidth) / 2;
+    if (!(u > 0)) continue;
+    const cs = getComputedStyle(items[0]);
+    MCTX.font = `${cs.fontStyle} ${cs.fontWeight} ${cs.fontSize} ${cs.fontFamily}`;
+    const adv = (c) => (c === '\0' ? NUL_ADV : MCTX.measureText(c).width / u);
+    const TL = (str) => [...str].reduce((a, c) => a + adv(c), 0);
+    const key = (b) => { const k = b.querySelector('.am-akey, .mkey'); return k ? k.textContent.trim() : ''; };
+    const label = (b) => [...b.childNodes].filter(n => n.nodeType === 3).map(n => n.textContent).join('').trim();
+    const entry = (b) => '1' + (b.classList.contains('check') ? '^' : '') + (key(b) ? '~' + key(b) : '') + label(b);
+    let mw = 0, kw = 0;
+    items.forEach((b, i) => {
+      const chk = b.classList.contains('check'), k = key(b), p = (chk ? 1 : 0) + (k ? 2 : 0);
+      const after = '\0' + (items[i + 1] ? entry(items[i + 1]) : '0');
+      mw = Math.max(mw, (chk ? 16 : 0) + (k ? 32 : 0) + TL(label(b) + after.slice(0, p)));
+      if (k) kw = Math.max(kw, TL(k) + 1);
+    });
+    dd.style.setProperty('--am-mw', String(Math.ceil(mw - 0.01)));
+    if (kw) dd.style.setProperty('--am-kw', String(Math.round(kw)));
   }
 }
 const KEYCODES = { '+': ['Equal', 'NumpadAdd', 'BracketRight'], '-': ['Minus', 'NumpadSubtract', 'Slash'] };

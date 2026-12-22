@@ -106,7 +106,7 @@ html.amiga .am-sdepth { position: absolute; right: 0; top: 0; width: calc(23 * v
    (FrontPen 1, JAM1; LeftEdge 0, or 16 for a toggle, leaving the checkmark's room); the item under the
    pointer complemented (HIGHCOMP: pen 11 to 4, 1 to 14, 14 to 1). A checked toggle shows the
    checkmark, an item with a key the Amiga-key glyph and its letter at the right (both in DetailPen,
-   as Intuition's own menu images; their shapes are not confirmed). A disabled item would be ghosted
+   as Intuition's own menu images; their shapes, from the emulator, are in the last block of this file). A disabled item would be ghosted
    with BlockPen dots (0x8888 / 0x2222). The separators are the remake's own (the program has none),
    drawn as a GadTools bar label. */
 html.amiga .dropdown { position: absolute; top: calc(14 * var(--v)); left: 0; width: max-content; min-width: 0; padding: 0; background: var(--am-blue); border: calc(1 * var(--v)) solid #fff; border-left-width: calc(2 * var(--u)); border-right-width: calc(2 * var(--u)); box-shadow: none; border-radius: 0; z-index: 30; }
@@ -1009,3 +1009,41 @@ html.amiga .am-walertsmall .am-abtn1 { left: calc(100 * var(--u)); top: calc(66 
 
 /* the Amiga's screen narrower than 760 page pixels (html.am-narrow, ui.js layout): the two-column windows stack, as the classic page's do in a narrow browser */
 html.amiga.am-narrow .build { grid-template-columns: 1fr; }
+
+/* ================================================================================================
+   The menus on Kickstart 2.04, from the emulator (22 Dec 2026: FS-UAE, an A500+ with Kickstart 2.04
+   37.175, the English 2.1; its exact screenshots are in the private repo, audit/amiga-2.1/
+   captures-ks204-emu/menus-22dec/; docs/amiga-skin.md, "The menus on the emulator"). Jake's own 2.04
+   menus (captures-ks204, shots 636-641) agree wherever their smoothing lets a pixel be read. These win
+   over the rules above.
+   - The checkmark: a 15 x 8 black box with a grey tick, 2 pixels into the item, its top the item's.
+   - The Amiga-key glyph: 23 x 8, grey, its corners black, a bold slanted black A, 3 pixels before the
+     letter; the letter's cell 10 pixels wide at the select box's right end.
+   - Under the pointer the item is complemented: black to white, grey to dark red, white to black.
+   - A ghosted item: one pixel in four white, the rows offset by two (0x8888 / 0x2222).
+   - The box: 2 pixels of black at the sides and 2 blank inside them; each title's black box one pixel
+     right of where the skin had it, its text where it was.
+   ================================================================================================ */
+:root {
+  --am-mcheck3: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 15 8' width='15' height='8' preserveAspectRatio='none' shape-rendering='crispEdges'%3E%3Cpath fill='%23bbbbbb' d='M12 0h3v1H12zM11 1h2v1H11zM10 2h2v1H10zM9 3h2v1H9zM0 4h4v1H0zM8 4h2v1H8zM2 5h3v1H2zM7 5h2v1H7zM3 6h5v1H3zM4 7h3v1H4z'/%3E%3Cpath fill='%23000' d='M0 0h12v1H0zM0 1h11v1H0zM13 1h2v1H13zM0 2h10v1H0zM12 2h3v1H12zM0 3h9v1H0zM11 3h4v1H11zM4 4h4v1H4zM10 4h5v1H10zM0 5h2v1H0zM5 5h2v1H5zM9 5h6v1H9zM0 6h3v1H0zM8 6h7v1H8zM0 7h4v1H0zM7 7h8v1H7z'/%3E%3C/svg%3E");
+  --am-mcheck3hi: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 15 8' width='15' height='8' preserveAspectRatio='none' shape-rendering='crispEdges'%3E%3Cpath fill='%23880000' d='M12 0h3v1H12zM11 1h2v1H11zM10 2h2v1H10zM9 3h2v1H9zM0 4h4v1H0zM8 4h2v1H8zM2 5h3v1H2zM7 5h2v1H7zM3 6h5v1H3zM4 7h3v1H4z'/%3E%3Cpath fill='%23fff' d='M0 0h12v1H0zM0 1h11v1H0zM13 1h2v1H13zM0 2h10v1H0zM12 2h3v1H12zM0 3h9v1H0zM11 3h4v1H11zM4 4h4v1H4zM10 4h5v1H10zM0 5h2v1H0zM5 5h2v1H5zM9 5h6v1H9zM0 6h3v1H0zM8 6h7v1H8zM0 7h4v1H0zM7 7h8v1H7z'/%3E%3C/svg%3E");
+  --am-akey3: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 23 8' width='23' height='8' preserveAspectRatio='none' shape-rendering='crispEdges'%3E%3Cpath fill='%23bbbbbb' d='M2 0h19v1H2zM0 1h14v1H0zM18 1h5v1H18zM0 2h12v1H0zM18 2h5v1H18zM0 3h10v1H0zM13 3h2v1H13zM18 3h5v1H18zM0 4h8v1H0zM11 4h4v1H11zM18 4h5v1H18zM0 5h6v1H0zM18 5h5v1H18zM0 6h3v1H0zM9 6h5v1H9zM20 6h3v1H20zM2 7h19v1H2z'/%3E%3Cpath fill='%23000' d='M0 0h2v1H0zM21 0h2v1H21zM14 1h4v1H14zM12 2h6v1H12zM10 3h3v1H10zM15 3h3v1H15zM8 4h3v1H8zM15 4h3v1H15zM6 5h12v1H6zM3 6h6v1H3zM14 6h6v1H14zM0 7h2v1H0zM21 7h2v1H21z'/%3E%3C/svg%3E");
+  --am-akey3hi: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 23 8' width='23' height='8' preserveAspectRatio='none' shape-rendering='crispEdges'%3E%3Cpath fill='%23880000' d='M2 0h19v1H2zM0 1h14v1H0zM18 1h5v1H18zM0 2h12v1H0zM18 2h5v1H18zM0 3h10v1H0zM13 3h2v1H13zM18 3h5v1H18zM0 4h8v1H0zM11 4h4v1H11zM18 4h5v1H18zM0 5h6v1H0zM18 5h5v1H18zM0 6h3v1H0zM9 6h5v1H9zM20 6h3v1H20zM2 7h19v1H2z'/%3E%3Cpath fill='%23fff' d='M0 0h2v1H0zM21 0h2v1H21zM14 1h4v1H14zM12 2h6v1H12zM10 3h3v1H10zM15 3h3v1H15zM8 4h3v1H8zM15 4h3v1H15zM6 5h12v1H6zM3 6h6v1H3zM14 6h6v1H14zM0 7h2v1H0zM21 7h2v1H21z'/%3E%3C/svg%3E");
+  --am-mghost3: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 4 2' width='4' height='2' preserveAspectRatio='none' shape-rendering='crispEdges'%3E%3Cpath fill='%23fff' d='M0 0h1v1H0zM2 1h1v1H2z'/%3E%3C/svg%3E");
+}
+html.amiga #menubar { padding-left: calc(1 * var(--u)); }
+html.amiga #menubar .mbtn { padding: 0 calc(6 * var(--u)) 0 calc(4 * var(--u)); }
+html.amiga .dropdown { border-left-width: calc(2 * var(--u)); border-right-width: calc(2 * var(--u)); padding: 0 calc(2 * var(--u)); }
+html.amiga .dropdown button.check.on::before { left: calc(2 * var(--u)); top: 0; width: calc(15 * var(--u)); height: calc(8 * var(--v)); background-image: var(--am-mcheck3); }
+html.amiga .dropdown button.check.on:hover::before, html.amiga .dropdown button.check.on:focus-visible::before { background-image: var(--am-mcheck3hi); }
+/* each item's Width (FUN_00102d98, set by ui.js sizeMenus as --am-mw): the box is the widest item's; the key's glyph,
+   3 pixels and a cell as wide as the menu's widest key letter and 1 more (--am-kw) end at the select box's right end */
+html.amiga .dropdown button[role=menuitem] { box-sizing: border-box; min-width: calc(var(--am-mw, 0) * var(--u)); }
+html.amiga .dropdown .am-akey, html.amiga .dropdown .mkey { align-self: stretch; align-items: flex-start; padding: 0 0 0 calc(4 * var(--u)); margin: 0 0 0 auto; box-sizing: content-box; width: calc((26 + var(--am-kw, 10)) * var(--u)); flex: none; }
+html.amiga .dropdown .am-akey::before, html.amiga .dropdown .mkey::before { content: ''; width: calc(23 * var(--u)); height: calc(8 * var(--v)); margin: 0 calc(3 * var(--u)) 0 0; background: var(--am-akey3) 0 0 / 100% 100% no-repeat; }
+html.amiga .dropdown button:hover .am-akey::before, html.amiga .dropdown button:focus-visible .am-akey::before,
+html.amiga .dropdown button:hover .mkey::before, html.amiga .dropdown button:focus-visible .mkey::before { background-image: var(--am-akey3hi); }
+html.amiga .dropdown button[role=menuitem]:disabled:hover .am-akey::before, html.amiga .dropdown button[role=menuitem]:disabled:hover .mkey::before { background-image: var(--am-akey3); }
+html.amiga .dropdown button[role=menuitem]:disabled::after { background: var(--am-mghost3) 0 0 / calc(4 * var(--u)) calc(2 * var(--v)) repeat; }
+/* (the ghost pattern is the screen's: items are 13 rows, so every other item starts it a row later) */
+html.amiga .dropdown button[role=menuitem]:nth-of-type(even):disabled::after { background-position: 0 calc(1 * var(--v)); }

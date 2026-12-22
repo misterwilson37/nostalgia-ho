@@ -314,7 +314,7 @@ own pens:
   16 colours pen p → 15 − p): 11 → 4 navy, 1 → 14 white, 14 → 1. The title being shown is
   complemented the same way (navy, black text). A checked toggle shows the checkmark at the
   item's left, a `~` item the Amiga-key glyph and its letter at the right, both in DetailPen
-  (AROS menudecorclass MENUCHECK, AMIGAKEY: a filled key with a cut-out italic A). A disabled
+  (AROS menudecorclass MENUCHECK, AMIGAKEY: a filled key with a cut-out italic A; **superseded 22 Dec 2026** by Kickstart 2.04's own, "The menus on the emulator"). A disabled
   item is ghosted with the pattern 0x8888 / 0x2222 in BlockPen (AROS RenderDisabledPattern);
   the remake hides items rather than disabling them, so this is only in the CSS. The program
   has no separators; the remake's are drawn as a GadTools bar label (2 pixels of DetailPen,
@@ -358,20 +358,55 @@ as reimplemented and commented in AROS (`compiler/include/intuition/screens.h`,
 2026). The RKRM text and the Amiga NDK hosts were not reachable from this session (only
 GitHub was), so the RKRM rules cited are from those sources and memory, not quoted.
 
+## The menus on the emulator (22 Dec 2026)
+
+FS-UAE, the Kickstart 2.04 setup of "On the emulator, Kickstart 2.04" (17 Dec), with no galaxy open (the program's start: most
+items ghosted, the menus with their first labels). Exact captures in the private repo, `audit/amiga-2.1/captures-ks204-emu/menus-22dec/`
+(its README has the glyphs as pixel grids). Jake's own Kickstart 2.04 menus (`captures-ks204`, shots 636-641) agree wherever
+their smoothing lets a pixel be read: the 2-pixel sides, the key glyph at X 161-183 and the right border at 201 in Project. Seen,
+and the skin changed to match (the last block of `js/skins/amiga/style.css`; `sizeMenus` in `js/skins/amiga/ui.js`):
+
+- **The checkmark** is a 15 × 8 black box with a grey tick, 2 pixels into the item, its top the item's top. The skin had AROS's
+  black tick on white.
+- **The Amiga-key glyph** is 23 × 8: grey, its four corners black (2 pixels each), a bold slanted black A. The skin had an
+  18 × 8 one drawn from Jake's smoothed Kickstart 3.1 captures.
+- **Under the pointer** the item's select box is complemented: white to black, black to white, grey to dark red. So the tick
+  turns dark red on white, and the key a dark-red box with a white A. (The skin had already the black item and white text.)
+- **Ghosted items**: one pixel in four set to white, on alternate rows two pixels apart (0x8888 / 0x2222), fixed to the screen,
+  so with 13-row items every other item starts the pattern a row later. The skin had a 2 × 2 pattern.
+- **The box**: 2 pixels of black at the sides and 1 at top and bottom, 2 blank columns inside the sides; the select box runs
+  between those. **A title's black box** starts a pixel to the right of where the skin had it, its text where it was (Jake's
+  2.04 shots agree), so each menu's box is a pixel further right too.
+- **The width** of each menu, read from the 68000 code of `FUN_00102d98` (@102eca-102f6a; the decompile garbles it): an item's
+  Width is 16 for a toggle (`^`, its text at 16), 32 more for an Amiga key (`~` and its letter), and `TextLength` of its text in
+  HoFont 13, but counted over the whole table entry's length, prefix included. So for a toggle or a key it measures past the
+  text, through the NUL (HoFont's default glyph, 9 pixels) and the next entry's first characters ("1", its `^` or `~`, or "0"
+  before the next menu). Every item gets the widest one's. With the English table (texte.pff) this gives each box the
+  emulator drew, to the pixel: Project 194, Options 136, Ships 167, Galaxy 144, Windows 155. The program sizes the menus once,
+  from its first labels: the Ships items start as placeholders padded with spaces ("No Ships             ") and are relabelled
+  later. The remake measures its own current labels, so its Ships box widens with a long one ("Build Ships at Adhara") where
+  the Amiga's keeps 167.
+- **The key's place**: Intuition puts the letter in a cell as wide as the menu's widest key letter and 1 more, at the select
+  box's right end, and the glyph 3 pixels before it. So it is 36 pixels from the end in most menus and 38 in Project, whose W
+  is 11 wide.
+
+Not changed: the vertical place of the box and its items, which the remake has from Jake's captures (the emulator's screen bar
+is 17 rows, Jake's 15: item 3 of "What is still guessed" below, before this section's list). One oddity seen and not followed:
+with no galaxy open, the emulator drew Close's key letter as a lower-case "w"; Jake's shot 636 (a galaxy open) has "W", as the
+table does.
+
 ## What is still guessed, and why
 
 Only a real Amiga with Kickstart 2.04 (or an emulator with that ROM, which Jake would have to
 supply) can settle these:
 
-- **The menu checkmark and Amiga-key glyphs**: V37 draws fixed images of its own (the
-  MENUCHECK and AMIGAKEY images arrived in V39); their shapes and whether they use DetailPen
-  or the item's FrontPen are AROS's (V39) reading. The bar label's look for the remake's
-  separators likewise.
-- **The menu frame's thickness** (2 × 1 pixels) and that the drop-down sits flush under the
-  bar: from AROS's defaults, not a capture.
-- **The string cursor**: AROS's FILLPEN cell; V37 may complement the cell instead. Whether
-  2.0 draws the text in the screen font (the captures' field shows a proportional font, so
-  the skin keeps HoFont) or the system default font (AROS: topaz 8).
+- ~~**The menu checkmark and Amiga-key glyphs**~~: settled on the emulator, 22 Dec 2026 ("The menus on the emulator"). The bar
+  label's look for the remake's separators is still AROS's (the program has none).
+- ~~**The menu frame's thickness**~~: settled on the emulator, 22 Dec 2026 (2 pixels at the sides with 2 blank inside, 1 at top
+  and bottom). Where the box sits under the bar stays Jake's (the emulator's bar is 2 rows taller).
+- ~~**The string cursor**~~: the emulator's ASL File field (22 Dec 2026) shows the character in white on a dark-red cell, as
+  Jake's real Amiga showed in the program's own fields, and as the skin draws it. Still open: whether the program's own fields
+  draw in the screen font (the captures' field shows a proportional font, so the skin keeps HoFont) or topaz 8.
 - ~~**The sizing gadget** and the pressed window gadgets~~: settled on the emulator, 17 Dec 2026 ("On the emulator, Kickstart 2.04").
 - **Complementing pictures**: the picture buttons keep the old invert filter; an exact
   palette complement (pen p → 15 − p) is not a per-channel colour filter.
