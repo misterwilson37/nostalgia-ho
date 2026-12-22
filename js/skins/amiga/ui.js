@@ -335,7 +335,7 @@ function layout() {
   const r = pixMode() === 'tall' ? 2 : 1, phone = vw < 600;
   const x = phone ? vw / 241 : Math.min(vw / 640, vh / (256 * r));
   Object.assign(PX, { x, y: x * r, r, phone });
-  const dx = Math.min(x, (vw - 4) / 640);
+  const dx = x; // (a window is on the screen, at the screen's own pixels, as on the Amiga: it had been (vw - 4) / 640, which put windows up to 2 px off the screen's pixels: 22 Dec 2026)
   const tc = document.querySelector('#titlescreen .tcard');
   const below = tc ? tc.offsetHeight + 8 : 0;
   const tx = Math.max(0.4, Math.min(vw / 640, (vh - below) / (256 * r)));
@@ -447,8 +447,12 @@ function scroller(box, vertical) {
     el('button', { type: 'button', class: 'am-arrow am-down', 'aria-label': vertical ? 'Scroll down' : 'Scroll right', tabindex: -1, onclick: () => step(1) }));
   const sync = () => {
     const tot = vertical ? box.scrollHeight : box.scrollWidth, vis = vertical ? box.clientHeight : box.clientWidth, at = vertical ? box.scrollTop : box.scrollLeft;
-    const f = tot > 0 ? Math.min(1, vis / tot) : 1, o = tot > vis ? at / tot : 0;
-    knob.style[vertical ? 'top' : 'left'] = o * 100 + '%'; knob.style[vertical ? 'height' : 'width'] = f * 100 + '%';
+    // (a pixel over is no more to show: seven rows 20 apart make a list 140 high in a gadget of 139, and the program's knob is full)
+    const over = tot > vis + 1, f = over && tot > 0 ? Math.min(1, vis / tot) : 1, o = over ? at / tot : 0;
+    // (in the program's windows the knob moves inside the track's black line: the emulator, 22 Dec 2026)
+    const inWin = vertical && bar.closest('.am-win:not(.am-wasl)');
+    if (inWin) { knob.style.top = `calc(var(--v) + ${o} * (100% - 2 * var(--v)))`; knob.style.height = `calc(${f} * (100% - 2 * var(--v)))`; }
+    else { knob.style[vertical ? 'top' : 'left'] = o * 100 + '%'; knob.style[vertical ? 'height' : 'width'] = f * 100 + '%'; }
   };
   box.addEventListener('scroll', sync);
   let drag = null;
@@ -1107,9 +1111,11 @@ function openShipyard(sid) {
     const right = el('div', { class: 'am-yright' }, el('div', { class: 'am-ytitle' }, w('types')),
       el('div', { class: 'am-ylist' }, listBox, scroller(listBox, true)));
     const btns = el('div', { class: 'am-ybtns' },
-      btn(w('newType'), () => { a.closeModal(); if (!openConstruction(() => openShipyard(sid))) a.classic('build', a.openBuild, sid); }, 'am-small'),
+      // ("New type…" is the remake's, a modern convenience: the program's table, 2020a6, has Ok and Cancel only, and Construction opens
+      // from Ships > New type; the emulator, 22 Dec 2026. Cancel is the default, flag 0x80000000: the red ring)
+      G.opts.modern ? btn(w('newType'), () => { a.closeModal(); if (!openConstruction(() => openShipyard(sid))) a.classic('build', a.openBuild, sid); }, 'am-small') : el('span', { hidden: 'hidden' }),
       btn(w('ok'), () => { a.closeModal(); }),
-      btn(w('cancel'), () => { s.queue = JSON.parse(before); s.yard = yard0; s.yardDid = yardDid0; a.closeModal(); a.renderPanel(); a.draw(); }));
+      btn(w('cancel'), () => { s.queue = JSON.parse(before); s.yard = yard0; s.yardDid = yardDid0; a.closeModal(); a.renderPanel(); a.draw(); }, 'am-default'));
     const keepTop = listBox.scrollTop;
     body.replaceChildren(left, right, btns);
     listBox.scrollTop = keepTop;
@@ -1145,7 +1151,7 @@ function openTypes() {
         el('div', { class: 'am-tbig' }, d ? shipCanvas(d) : ''),
         frame('am-tfigs', ...(d ? [...fig(w('name'), d.name), ...fig(w('weite'), d.type === 'satellite' ? '0' : String(d.R)),
           ...fig(w('cls'), className(d.type)), ...fig(w('tempo'), String(d.V)),
-          ...fig(w('devCost'), cash(c.proto || 0)), ...fig(w('waffen'), String(d.W)),
+          ...fig(w('devCost'), cash(c.protoTotal != null ? c.protoTotal : c.money + (c.proto || 0))), ...fig(w('waffen'), String(d.W)),
           ...fig(w('prodCost'), cash(c.money)), ...fig(w('shields2'), String(d.S)),
           ...fig(w('metal'), num(c.metal)), ...fig(w('miniC'), String(d.M))] : []))),
       el('label', { class: 'am-radio am-tscrap' }, el('input', { type: 'checkbox', checked: d && d.scrap301 ? 'checked' : false, disabled: !d || G.over, onchange: (e) => {
@@ -1367,12 +1373,13 @@ function openConstruction(after) {
       const [lo, hi] = o[k], v = st[k], n = hi - lo + 1, off = k === 'R' && st.type === 'satellite';
       const set = (x) => { if (off) return; st[k] = Math.max(lo, Math.min(hi, x)); render(); };
       const track = el('div', { class: 'am-ctrack', onclick: (e) => { const r = track.getBoundingClientRect(); set(lo + Math.floor((e.clientX - r.left) / r.width * n)); } },
-        el('div', { class: 'am-cknob', style: `left:${(v - lo) / n * 100}%;width:${100 / n}%` }));
-      return el('div', { class: 'am-crow', style: `top:calc(${78 + 15 * i} * var(--v))` }, el('span', { class: 'am-clab' }, w(LAB[k])), el('span', { class: 'am-cval' }, off ? '0' : hi > lo ? `${v}/${hi}` : String(v)),
+        (() => { const kb = el('div', { class: 'am-cknob' }); amKnob(kb, 80, lo, hi, v); return kb; })());
+      amPhase(track, 140, 76 + 15 * i);
+      return el('div', { class: 'am-crow', style: `top:calc(${78 + 15 * i} * var(--v))` }, el('span', { class: 'am-clab' }, w(LAB[k])), el('span', { class: 'am-cval' + (off || !(hi > lo) ? ' am-cone' : '') }, off ? '0' : hi > lo ? `${v}/${hi}` : String(v)),
         el('div', { class: 'am-cslide', role: 'slider', 'aria-label': w(LAB[k]), 'aria-valuemin': lo, 'aria-valuemax': hi, 'aria-valuenow': v },
-          el('button', { type: 'button', class: 'am-carrow l', 'aria-label': '-', onclick: () => set(v - 1) }), track, el('button', { type: 'button', class: 'am-carrow r', 'aria-label': '+', onclick: () => set(v + 1) })));
+          el('button', { type: 'button', class: 'am-carrow l', 'aria-label': '-', tabindex: -1, onclick: () => set(v - 1) }), track, el('button', { type: 'button', class: 'am-carrow r', 'aria-label': '+', tabindex: -1, onclick: () => set(v + 1) })));
     }));
-    figs.replaceChildren(...[['cls', clsB], ['devCost', cash(c.proto || 0)], ['prodCost', cash(c.money)], ['metal', num(c.metal)]].map(([k, v], i) =>
+    figs.replaceChildren(...[['cls', clsB], ['devCost', cash(c.protoTotal != null ? c.protoTotal : c.money + (c.proto || 0))], ['prodCost', cash(c.money)], ['metal', num(c.metal)]].map(([k, v], i) =>
       el('div', { class: 'am-cfig', style: `top:calc(${93 + 15 * i} * var(--v))` }, el('span', null, w(k)), k === 'cls' ? null : el('span', { class: 'am-cfv' }, v))));
     body.append(clsB);
     pic.replaceChildren(shipCanvas(spec()));
@@ -1453,6 +1460,9 @@ function openPlayerList() {
       return el('div', { class: 'am-plrow' }, el('span', null, q.name), el('span', null, pick(k.slice(1))));
     }),
     ...Array.from({ length: Math.max(0, 7 - G.players.length) }, () => el('div', { class: 'am-plrow am-lempty', 'aria-hidden': 'true' })));
+  // the list opens with its first row selected (FUN_00124d5c gives FUN_00121f44 the index 0; the Star List gives -1), drawn pressed in:
+  // the emulator, 22 Dec 2026. (A click moves the selection, with no handler of its own; the look of that is not copied yet.)
+  if (rows.firstElementChild) rows.firstElementChild.classList.add('am-plsel');
   const iq = IQ[G.opts.iq] || IQ.average;
   const body = el('div', { class: 'am-plist2' }, frame('am-plframe', rows, scroller(rows, true)),
     el('p', { class: 'am-pliq' }, w('iqLine', pick(iq))),
@@ -1556,7 +1566,7 @@ function listWin({ title, size: [W, H], frame: [fx, fy, fw, fh], rows: [rx, ry, 
   paint();
   const bar = scroller(list, true); bar.setAttribute('style', at(sx - fx, sy - fy, 16, sh));
   const body = el('div', { class: 'am-listwin' }, el('div', { class: 'am-frame', style: at(fx, fy, fw, fh) }, list, bar),
-    ...buttons.map(([label, x, y, bw, fn]) => { const b = btn(label, () => fn(sel)); b.setAttribute('style', at(x, y, bw, 20)); return b; }));
+    ...buttons.map(([label, x, y, bw, fn, dflt]) => { const b = btn(label, () => fn(sel), dflt ? 'am-default' : ''); b.setAttribute('style', at(x, y, bw, 20)); return b; })); // (dflt: the table's flag 0x80000000, the red ring)
   const win = amWin(title, body, 'am-wlist');
   win.style.width = `calc(${W + 8} * var(--u))`; win.style.height = `calc(${H + 18} * var(--v))`;
   return win;
@@ -1581,7 +1591,7 @@ function openFleetListAm() {
     a.closeModal(); a.UI.sel = f.star; a.UI.selFleet = f.id; a.centerOn(f.star); a.renderPanel(); a.draw();
   };
   listWin({ title: w('fleetList'), size: [560, 182], frame: [16, 8, 528, 144], rows: [20, 10, 500], scroll: [522, 10, 139], items: fl.map(line), pick: go,
-    buttons: [[w('ok'), 160, 155, 100, () => a.closeModal()], [w('goTo'), 300, 155, 100, go]] });
+    buttons: [[w('ok'), 160, 155, 100, () => a.closeModal()], [w('goTo'), 300, 155, 100, go, true]] });
   return true;
 }
 // "Liste der erforschten Planeten" (FUN_001239ac, table data+0x33fc, 456 x
@@ -1616,7 +1626,7 @@ function openStarListAm() {
   };
   const go = (i) => { const s = ks[i]; if (!s) return; a.closeModal(); a.UI.sel = s.id; a.UI.selFleet = null; a.centerOn(s.id); a.renderPanel(); a.draw(); };
   listWin({ title: w('starList'), size: [456, 182], frame: [16, 8, 424, 142], rows: [20, 10, 398], scroll: [420, 10, 139], items: ks.map(row), pick: go,
-    buttons: [[w('ok'), 100, 155, 100, () => a.closeModal()], [w('goTo'), 256, 155, 100, go]] });
+    buttons: [[w('ok'), 100, 155, 100, () => a.closeModal()], [w('goTo'), 256, 155, 100, go, true]] });
   return true;
 }
 
@@ -1818,6 +1828,16 @@ function page(doc) {
   const mbar = doc.getElementById('menubar');
   if (mbar) new MutationObserver(() => { markKeys(mbar); sizeMenus(mbar); }).observe(mbar, { childList: true, subtree: true });
   if (mbar && doc.fonts && doc.fonts.ready) doc.fonts.ready.then(() => sizeMenus(mbar));
+  // a disabled button's dots are anchored to the window, not to the button (the emulator, 22 Dec 2026: white dots at the body's x 1 mod 4 on
+  // its even rows, 3 mod 4 on its odd ones, whatever the button's place); the pattern's cell starts at its own 0,0, so it is shifted to suit
+  let ghostQ = 0;
+  const ghostPhase = () => { ghostQ = 0; for (const b of doc.querySelectorAll('.am-win .wbody button:disabled')) {
+    const body = b.closest('.wbody'), u = body && parseFloat(getComputedStyle(body).getPropertyValue('--u')), v = body && parseFloat(getComputedStyle(body).getPropertyValue('--v'));
+    if (!(u > 0 && v > 0)) continue;
+    const r = b.getBoundingClientRect(), o = body.getBoundingClientRect(), bx = Math.round((r.left - o.left) / u), by = Math.round((r.top - o.top) / v);
+    b.style.setProperty('background-position', `calc(${(((1 - bx) % 4) + 4) % 4} * var(--u)) calc(${(((0 - by) % 2) + 2) % 2} * var(--v))`, 'important'); // (over the stylesheet's !important shorthand)
+  } };
+  new MutationObserver(() => { if (!ghostQ) ghostQ = requestAnimationFrame(ghostPhase); }).observe(doc.body, { subtree: true, childList: true, attributes: true, attributeFilter: ['disabled'] });
   // Optionen > Kämpfe zeigen starts checked, as on the Amiga (the classic page's "review battles as they happen")
   if (optGet('battles', null) == null) { optSet('battles', true); a.Prefs.review = true; a.savePrefs(); }
   // a fleet's arrival plays "Ya!" (sound 4001, "hyahh2"), as the later versions' do
@@ -2114,16 +2134,31 @@ function revertGame() {
 let lastPointer = { x: 200, y: 40 };
 document.addEventListener('pointermove', (e) => { lastPointer = { x: e.clientX, y: e.clientY }; }, true);
 // ---------- the Options and Galaxy windows of the program (Jake's ks204 shots 044-050; the English program's tables) ----------
-// a proportional slider with its arrows (the Construction window's, .am-cslide), its figure kept by the caller
-function propSlider(lo, hi, get, set, label) {
+// a slider's knob as Intuition places it (the program's kind 6 rows: the maximum, then the minimum and the visible 1; FUN_0010dc54 reads
+// the value back as (max - min) x pot): the gadget w - 1 wide, two 16-pixel arrow boxes and the track's black line round an inner w - 35;
+// the knob max(6, inner / n) wide, (inner - knob) x (v - min) / (max - min) in. Measured on the emulator (Control Time 4 of 1-30, Battle
+// Speed 16 of 1-50, Computer Player 2 of 0-15, Construction 8 of 3-8 and 2 of 1-2: every knob to the pixel, 22 Dec 2026).
+function amKnob(knob, w2, lo, hi, v) {
+  const inner = w2 - 35, n = hi - lo + 1, kw = Math.min(inner, Math.max(6, Math.ceil(inner / n)));
+  const off = hi > lo ? Math.floor((inner - kw) * (Math.max(lo, Math.min(hi, v)) - lo) / (hi - lo)) : 0;
+  knob.style.left = `calc(${1 + off} * var(--u))`; knob.style.width = `calc(${kw} * var(--u))`;
+}
+// the track's dither is the window's pattern, anchored at the window's corner (the emulator: Battle Speed's window starts on an odd row,
+// its track on an even one of the window, and matches unshifted; Computer Player's track, on an odd one, a row over): x, y the gadget's
+// table place, the body being 4 across and 16 down in the window
+function amPhase(track, x, y) { track.style.backgroundPosition = `calc(${(x + 16 + 4) % 2} * var(--u)) calc(${(y + 16) % 2} * var(--v))`; }
+// the figure a slider draws (FUN_0010dcda): "%3ld " at the gadget's x less 44 (its track's: the table's x + 16), on the gadget's middle
+const amFig = (v) => String(v).padStart(3) + ' ';
+// a proportional slider with its arrows (the Construction window's, .am-cslide), its figure kept by the caller; w2 the table's width
+function propSlider(lo, hi, get, set, label, w2, x, y) {
   const n = hi - lo + 1, knob = el('div', { class: 'am-cknob' });
   const track = el('div', { class: 'am-ctrack', onclick: (e) => { const r = track.getBoundingClientRect(); set(lo + Math.floor((e.clientX - r.left) / r.width * n)); paint(); } }, knob);
-  const paint = () => { const v = get(); knob.style.left = (v - lo) / n * 100 + '%'; knob.style.width = Math.max(100 / n, 4) + '%'; box.setAttribute('aria-valuenow', v); };
+  const paint = () => { const v = get(); amKnob(knob, w2, lo, hi, v); box.setAttribute('aria-valuenow', v); };
   const step = (d) => { set(Math.max(lo, Math.min(hi, get() + d))); paint(); };
   const box = el('div', { class: 'am-cslide', role: 'slider', tabindex: 0, 'aria-label': label, 'aria-valuemin': lo, 'aria-valuemax': hi,
     onkeydown: (e) => { if (e.key === 'ArrowLeft' || e.key === 'ArrowDown') { e.preventDefault(); step(-1); } if (e.key === 'ArrowRight' || e.key === 'ArrowUp') { e.preventDefault(); step(1); } } },
-  el('button', { type: 'button', class: 'am-carrow l', 'aria-label': '-', onclick: () => step(-1) }), track, el('button', { type: 'button', class: 'am-carrow r', 'aria-label': '+', onclick: () => step(1) }));
-  paint(); return box;
+  el('button', { type: 'button', class: 'am-carrow l', 'aria-label': '-', tabindex: -1, onclick: () => step(-1) }), track, el('button', { type: 'button', class: 'am-carrow r', 'aria-label': '+', tabindex: -1, onclick: () => step(1) }));
+  amPhase(track, x, y); paint(); return box;
 }
 const at2 = (x, y, w2, h) => `left:calc(${x} * var(--u));top:calc(${y} * var(--v));` + (w2 ? `width:calc(${w2} * var(--u));` : '') + (h ? `height:calc(${h} * var(--v));` : '');
 const place = (node, x, y, w2, h) => { node.setAttribute('style', at2(x, y, w2, h)); return node; };
@@ -2134,32 +2169,33 @@ function tableWin(title, W, H, parts, cls) {
   win.style.width = `calc(${W + 8} * var(--u))`; win.style.height = `calc(${H + 18} * var(--v))`;
   return win;
 }
-// Options > Battle Speed (table 202ffc, 280 x 152; ks204 shot 049): Fast to Slow on a slider of 0 to 50 with its figure, "Animated
-// Battle"; Ok. The figure is the ruleset's battle speed (DOS 2.0: 10 to 60 ticks) less 10; Animated Battle the remake's fully animated
-// battles.
+// Options > Battle Speed (table 202ffc, 280 x 152; ks204 shot 049): Fast to Slow on a slider of 1 to 50 with its figure, "Animated
+// Battle"; Ok. The figure is the ruleset's battle speed (the Amiga's: Delay ticks, 1 to 50, 16 at first; rules-amiga.js options);
+// Animated Battle the remake's fully animated battles. (It had shown the DOS rules' 10 to 60 less 10: corrected 22 Dec 2026.)
 function openBattleSpeedAm() {
   const a = api(), G = a.G, BS = HO.rules(G).options && HO.rules(G).options.battleSpeed, P = a.Prefs;
-  const lo = BS ? BS.min : 10, hi = BS ? BS.max : 60;
-  let v = P.battleSpeed != null ? P.battleSpeed : (BS ? BS.def : 30);
-  const fig = el('span', { class: 'am-tfig' }, String(v - lo));
-  const sl = propSlider(lo, hi, () => v, (x) => { v = x; fig.textContent = String(v - lo); }, w('mBattleSpeed'));
+  const lo = BS ? BS.min : 1, hi = BS ? BS.max : 50;
+  let v = P.battleSpeed != null && P.battleSpeed >= lo && P.battleSpeed <= hi ? P.battleSpeed : (BS ? BS.def : 16);
+  const fig = el('span', { class: 'am-tfig' }, amFig(v));
+  const sl = propSlider(lo, hi, () => v, (x) => { v = x; fig.textContent = amFig(v); }, w('mBattleSpeed'), 200, 48, 30);
   const anim = el('input', { type: 'checkbox', checked: P.fullAnim !== false ? 'checked' : false });
   tableWin(w('mBattleSpeed'), 280, 152, [
     place(frame(''), 16, 8, 248, 104), place(el('span', null, w('fast')), 48, 10), place(el('span', { class: 'am-right' }, w('slow')), 200, 10, 40),
-    place(fig, 22, 30, 22), place(sl, 48, 30, 200, 13),
-    place(el('label', { class: 'am-radio' }, anim, el('span', null, w('animBattle'))), 40, 80, 200, 20),
+    place(fig, 48 - 28, 30 + 1), place(sl, 48, 30, 200, 13),
+    place(el('label', { class: 'am-radio am-center' }, anim, el('span', null, w('animBattle'))), 40, 80, 200, 20),
     place(btn(w('ok'), () => { P.battleSpeed = BS && v === BS.def ? null : v; P.fullAnim = anim.checked; a.savePrefs(); a.closeModal(); }, 'am-default'), 90, 128, 100, 20)]);
 }
 // Options > Control Time (table 2030b0, 264 x 142; ks204 shot 048): the three lines about it, "Pause" with its figure on a slider of
-// 0 to 30; Ok. The program's polling of a shared game file; nothing in the remake polls, so the figure is kept and does nothing.
+// 1 to 30 (the table's kind 6 row; it had been 0 to 30); Ok. The program's polling of a shared game file; nothing in the remake polls, so the figure is kept and does nothing.
 function openControlTimeAm() {
   const a = api(); let v = optGet('poll', 4);
-  const fig = el('span', { class: 'am-tfig' }, String(v));
+  if (!(v >= 1 && v <= 30)) v = 4;
+  const fig = el('span', { class: 'am-tfig' }, amFig(v));
   tableWin(w('mPoll'), 264, 142, [
     place(frame(''), 16, 8, 232, 56), place(frame(''), 16, 72, 232, 32),
     place(el('span', null, w('ctl1')), 32, 16), place(el('span', null, w('ctl2')), 32, 31), place(el('span', null, w('ctl3')), 32, 46),
-    place(el('span', null, w('pause')), 32, 83), place(fig, 70, 83, 20),
-    place(propSlider(0, 30, () => v, (x) => { v = x; fig.textContent = String(v); }, w('pause')), 96, 82, 140, 13),
+    place(el('span', null, w('pause')), 32, 83), place(fig, 96 - 28, 82 + 1),
+    place(propSlider(1, 30, () => v, (x) => { v = x; fig.textContent = amFig(v); }, w('pause'), 140, 96, 82), 96, 82, 140, 13),
     place(btn(w('ok'), () => { optSet('poll', v); a.closeModal(); }, 'am-default'), 84, 114, 100, 20)]);
 }
 // Options > Autoplay: "Computer Player" (table 202edc, 304 x 182; ks204 shot 050): Computer plays for me / Mark my turns done. /
@@ -2168,13 +2204,13 @@ function openControlTimeAm() {
 let AUTO = null;
 function openComputerPlayerAm() {
   const a = api(); let mode = AUTO && !AUTO.o.stopped ? AUTO.mode : 'self', secs = optGet('autoSecs', 2);
-  const fig = el('span', { class: 'am-tfig' }, String(secs));
+  const fig = el('span', { class: 'am-tfig' }, amFig(secs));
   const radio = (m, label, y) => place(el('label', { class: 'am-radio' }, el('input', { type: 'radio', name: 'am-cp', checked: mode === m ? 'checked' : false, onchange: () => { mode = m; } }), el('span', null, label)), 33, y, 240, 20);
   tableWin(w('cpTitle'), 304, 182, [
     place(frame(''), 16, 8, 272, 72), place(frame(''), 16, 88, 272, 56),
     radio('computer', w('cp1'), 12), radio('end', w('cp2'), 34), radio('self', w('cp3'), 56),
-    place(el('span', null, w('cpSecs')), 31, 90), place(fig, 31, 109, 16),
-    place(propSlider(0, 15, () => secs, (x) => { secs = x; fig.textContent = String(secs); }, w('cpSecs')), 50, 109, 220, 13),
+    place(el('span', null, w('cpSecs')), 31, 90), place(fig, 50 - 28, 109 + 1),
+    place(propSlider(0, 15, () => secs, (x) => { secs = x; fig.textContent = amFig(secs); }, w('cpSecs'), 220, 50, 109), 50, 109, 220, 13),
     place(el('span', null, w('seconds')), 31, 130),
     place(btn(w('ok'), () => {
       optSet('autoSecs', secs); a.closeModal();

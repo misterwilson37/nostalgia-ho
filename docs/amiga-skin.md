@@ -627,6 +627,67 @@ the main loop, a list's scroll, Schiffsbau's types redrawn); each has its own ro
 
 The English 2.1's display changes are `docs/amiga-21.md`'s. The tools are `audit/amiga-2.0/tools` in the private repo.
 
+## Lined up with the emulator, 22 Dec 2026
+
+Jake, 22 Dec 2026: "If you're able to do a full Amiga check, you may as well line up everything with what you can see." This
+reverses the earlier "keep the Amiga skin as my captures show it" for what the emulator shows. **The caveat:** FS-UAE boots the game
+disk with that disk's own Workbench prefs (Kickstart 2.04, the English 2.1); Jake's Amiga had his own prefs, so where his captures and
+the emulator differ in a look that prefs set (pens, fonts, the screen bar), the remake now follows the emulator. Captures:
+`audit/amiga-2.1/captures-ks204-emu/full-22dec/` in the private repo (its README). Compared pixel by pixel at 2 × 4 CSS pixels to the
+Amiga pixel (windows now draw at the screen's exact scale: `layout()`'s `dx = x`). Differing pixels before → after, where the game's
+content (other ships, stars, players) accounts for most of what is left:
+
+| Window | before | after | what is left |
+|---|---|---|---|
+| Control Time, Battle Speed, Computer Player | 5011 and more | 300-400 | single pixels outside the window; the capture's focus ring on a radio |
+| Construction | 5447 | 420 | the ship picture's other frame, the caret (a block in the program, the browser's bar here) |
+| About | 11955 | 775 | the depth gadget |
+| Type Manager | 12706 | ~7600 | content only (other ships) |
+| Ship Building | 6999 | ~4200 | content; the second queue slot's right edge is one pixel wide in the program |
+| ScreenMode | 7995 | ~1300 | the list's content (the game disk has no monitor drivers) |
+| Players, Star List, Roster, Compare, Group Ships, Rename | 1700-7000 | 600-3100 | content; the capture's focus ring under a button |
+
+What changed (each from the emulator unless a routine is named):
+
+- **Sliders** (Construction's and the Options windows'): Intuition's knob, max(6, inner / n) wide and placed by the pot
+  (`amKnob`); 16 × 13 arrow boxes; a black line round the dithered track, whose dither is anchored to the window. **The figure**
+  (`FUN_0010dcda`): "%3ld " at the gadget's x less 44, JAM2. **Battle Speed** is 1 to 50, default 16 (prefs +0x4c, @100d26; a dos
+  Delay at @120064), and **Control Time** 1 to 30 (the table's kind 6 rows), in the skin and in `js/rules-amiga.js`.
+- **List scroll bars**: 16 wide everywhere (Players' had been 18), 16 × 9 arrows, the knob white with black ends, minimum 4 rows, full
+  when the list overflows by one row or less; the Type Manager's list frame and bar on the table (16,8 149 × 113; bar 145,10 h 110).
+- **Text fields** (Rename, Construction, Enter game; kind 6, `0010da68`): a raised ring round a recessed one, 19 rows, the text 5
+  pixels in from row 3; a red ring outside while it has the cursor.
+- **Dimmed buttons**: no fading (base.css's opacity undone); white dots, 0x8888 / 0x2222, over the whole button, its edges included,
+  anchored to the window (body x 1 mod 4 on even rows). It had been black dots under the edges, an assumption.
+- **The dotted ring** (About's Ok, the alerts' default): a red and white checker two pixels wide, a row deep.
+- **The cycle gadget's glyph** (Construction's class, ScreenMode's colours): Intuition's rounded box with its bent arrow and the bar,
+  15 × 10; the words centred to the right of the bar.
+- **Type Manager**: **Res.cost is the whole prototype price** (the design's prototype total, 2 × Prod.cost for a plain ship), as
+  `FUN_001232cc` prints it and the emulator shows ($ 3.920 against $ 1.960); the skin had shown the extra over the price. The same in
+  Construction (`FUN_00122ada`: costs left in the box 380 to 450). No type is marked selected; "Scrap Type" (flags 0x200) has its
+  words centred right of the toggle; Ok and Name at 200 and 384, 120 wide; the figures' columns 206 / 306 / 406 / a right-aligned box
+  456-491 that clips "Weapons:" as the program does.
+- **About** (not in the gadget table): 462 × 190 within its frame, centred (89,33); a recessed border inside the window's; the
+  picture and the credits' box each in a recessed frame (74 × 74 at 12,11; 98,10 349 × 125); Ok 238,144 67 × 19.
+- **Players**: the list opens with row 0 selected and pressed in (`FUN_00124d5c` gives `FUN_00121f44` the index 0; the Star List
+  gives −1). **ScreenMode**: its selected row pressed in too (it had been filled red, the remake's own look).
+- **Group Ships**: everything a pixel left before; the list's box (kind 12, pen 14) white all round.
+- **Ship Building**: titles at 60,10 and 360,10, the queue label 4 rows higher, the big box a black top and left only, the types
+  list at 360; **Cancel is the default** (flag 0x80000000), as **"Go to ..."** is in the Roster and the Star List. **"New type…" is
+  the remake's** (the table, 2020a6, has Ok and Cancel only; Construction opens from Ships > New type): now a modern convenience,
+  named in the conveniences' text in all five languages.
+- The window body's left border is drawn as a shadow (a 1.99-pixel border rounds down to 1 in Chrome).
+
+**Open** (22 Dec 2026):
+- **Reports' text wrap**: the program wraps each report with its own routine (`FUN_0010ec18` calls `FUN_0011056a`, the box from 38
+  pixels into the row to its right), lines 11 rows apart; the remake wraps as the browser does ("…Amiga version 2.1 by / …" where the
+  program has "…Amiga version / 2.1 by …"). Needs the report font's TxWidth, not read yet.
+- **The players list after a click**: a click moves the selection (no handler of its own); the emulator then drew a red ring round the
+  clicked row and Comp 0 no longer pressed in. Not copied.
+- **The ASL requester** (301 × 222 on the emulator against the skin's 277 × 211, from Jake's captures): not lined up yet.
+- **The main screen** (panels, map frame) not yet compared since this change of rule.
+- The text caret: a block in the program's pen 3; the browser's own here.
+
 ## Settled on the emulator, 22 Dec 2026
 
 FS-UAE as on 17 Dec (the English 2.1 on Kickstart 2.04), exact screenshots in the private repo,
@@ -650,7 +711,8 @@ Amiga pixel:
   299-313, the fields X 118-312, the four buttons 63 wide each at X 35, 107, 179 and 251), where the skin's, from Jake's real Amiga, is 277 × 211. The emulator's screen bar is
   2 rows taller than Jake's for a cause not known (17 Dec, above), and asl.library sizes its window from the fonts, so the
   emulator can't overrule his captures here: the skin keeps them (Jake, 22 Dec 2026: keep the Amiga skin as his captures show
-  it).
+  it). Later the same day Jake reversed that rule ("line up everything with what you can see"): the requester is still to
+  be lined up ("Lined up with the emulator, 22 Dec 2026", Open).
 
 ## On the emulator, Kickstart 2.04 (17 Dec 2026)
 
@@ -887,8 +949,9 @@ ones of the English program to be compared. Put side by side with the remake at 
   from out of sight, as the skin's battle already does.
 
 - **The Options windows and Send Message** (ks204 shots 044-050, the English program's tables): Options > Battle Speed (202ffc: Fast
-  to Slow, 0 to 50 = the DOS rules' 10 to 60 less 10, Animated Battle = the remake's fully animated battles), Control Time (2030b0:
-  "Pause" 0 to 30, kept: nothing in the remake polls), Autoplay's "Computer Player" (202edc: Computer plays for me / Mark my turns
+  to Slow, 1 to 50, default 16, a dos Delay of that many ticks between a battle's steps (corrected 22 Dec 2026: it had been "0 to 50
+  = the DOS rules' 10 to 60 less 10"), Animated Battle = the remake's fully animated battles), Control Time (2030b0: "Pause" 1 to 30,
+  corrected 22 Dec 2026 from 0 to 30; kept: nothing in the remake polls), Autoplay's "Computer Player" (202edc: Computer plays for me / Mark my turns
   done. / Thanks, i can play by myself, and the seconds a report stays in autoplay, 0 to 15; played by the classic page's runAutoPlay
   until "Thanks" is chosen) and Galaxy > Send Message (202bb6: the To / What column of four cells and the 5 x 4 grid of choices: whom,
   i like / i don`t like / i own, Star or Player, which; the ruleset's canned messages, as the DOS skin's chatDos). They were the
