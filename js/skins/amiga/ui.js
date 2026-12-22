@@ -274,16 +274,16 @@ const amigaC = (f, fixed) => {
   const c = Math.trunc((Math.trunc(tenths / 10) - 32) * 5 / 9);
   return c + '.' + (Math.abs(c) % 10) + '°C';
 };
-// °C in English, German, French and Spanish: the Amiga's own text says °C in both its languages, and the French
-// (1.2F, 3.0.1F, iOS) and the Spanish (no official one: the Amiga's) follow; Turkish follows iOS's Turkish, which
-// fills in the English's degrees Fahrenheit (docs/amiga-skin.md, "Temperatures")
+// °C in every language: the Amiga's own text says °C in both its languages (its German 2.0 and its author's English 2.1),
+// and the remake's own French, Turkish and Spanish follow (Jake, 22 Dec 2026: "Show °C everywhere"; until then the Turkish
+// followed iOS's Turkish, °F). The ruleset writes the same in every other skin (js/engine.js panelFormat).
 // With the player's choice (HO.tempPref, the Ho menu's Temperatures…): °C is the Amiga's own arithmetic in every language
 // (the Turkish too, whose default is iOS's °F); °F is the program's whole degrees, trunc(tenths / 10), with the unit.
 const pref = () => (HO.tempPref && HO.tempPref()) || null;
 const temp = (f) => {
   const u = pref();
   if (u === 'F') return Math.trunc(Math.round(f * 10) / 10) + '°F';
-  return u === 'C' || ['en', 'de', 'fr', 'es'].includes(lang()) ? amigaC(f, HO.fixed(game(), 'amigaTenths')) : api().degF(f);
+  return amigaC(f, HO.fixed(game(), 'amigaTenths'));
 };
 
 // ---------- the screen's pixels ----------

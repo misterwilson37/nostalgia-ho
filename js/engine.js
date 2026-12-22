@@ -639,6 +639,7 @@ const isThree = (rs) => !!rs && (rs.id === '301' || rs.id === '405' || rs.id ===
 // which of those formulas the version and language of G use
 function cFormula(G) {
   const rs = G && ownRules(G), lang = rs ? (G.opts && G.opts.lang) || ownLanguage(rs) : null;
+  if (rs && rs.id === 'amiga') return 'slip'; // (the Amiga's °C in every language, as both its own write it: panelFormat)
   if (rs && (rs.celsius || ((isTwo(rs) || isThree(rs)) && lang === 'fr'))) return 'real';
   if (isTwo(rs) && lang === 'de') return 'slip';
   return 'whole';
@@ -669,6 +670,11 @@ function panelFormat(G) {
   const lang = (G.opts && G.opts.lang) || ownLanguage(rs);
   const two = isTwo(rs), three = isThree(rs), de = lang === 'de', fr = lang === 'fr', es = lang === 'es';
   const frComma = fr && (rs.id === '12' || two); // (1.2F's window, "%d,%1.1d°C" and "%d,%2.2dG"; 3.0.1F's and iOS's French write a point)
+  // The Amiga (its German 2.0 and its author's English 2.1 alike: the star panel FUN_00105278, the explored-stars list @12393a, the
+  // exploring report 600): °C from whole degrees, truncated, the "tenths" digit the whole degrees' last digit again, "%d.%1.1d%cC", and
+  // the gravity "%d.%2.2dG", a point in both. In every skin and every language, the remake's own French, Turkish and Spanish too
+  // (Jake, 22 Dec 2026: "Show °C everywhere"); the patch, amigaTenths, writes the real tenths (js/skins/amiga/ui.js amigaC).
+  if (rs.id === 'amiga') return { c: true, comma: false, gcomma: false, rcomma: false, whole: false, deg: '\u00b0', k: 320, slip: !fixed(G, 'amigaTenths'), amigaFix: fixed(G, 'amigaTenths') };
   return {
     c: !!(rs.celsius || ((two || three) && fr) || (two && de) || es), // the unit as released: °C
     comma: de || frComma, gcomma: de || frComma || es, // the decimal sign of the temperature, and of the gravity
@@ -688,6 +694,7 @@ function panelTempT(G, T, unit, comma) {
   if (pf.whole) return u === 'C' ? Math.round((T / 10 - 32) * 5 / 9) + '\u00b0C' : Math.round(T / 10) + '\u00b0F';
   if (u === 'F') return tenthsText(T, cm) + pf.deg + 'F';
   if (pf.slip) { const c = Math.trunc((Math.trunc(T / 10) - 32) * 5 / 9); return c + (cm ? ',' : '.') + (Math.abs(c) % 10) + '\u00b0C'; }
+  if (pf.amigaFix) { const c = Math.trunc((T - 320) * 5 / 9), a = Math.abs(c); return (c < 0 ? '-' : '') + Math.trunc(a / 10) + (cm ? ',' : '.') + (a % 10) + '\u00b0C'; }
   return tenthsText(Math.trunc((T - pf.k) * 5 / 9), cm) + pf.deg + 'C';
 }
 // the panel's temperature for degrees Fahrenheit f (with tenths) in unit 'C' or 'F' (null: as released); null if G has no panel format

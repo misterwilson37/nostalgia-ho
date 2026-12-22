@@ -163,6 +163,10 @@ T.menuName = (name) => TL(name);
 const A = () => window.HOAPI, H = () => window.HO;
 const W95ON = () => de.classList.contains('w95win') && !!(A() && A().G);
 const cfmt = (f, ...v) => { let i = 0; return f.replace(/%(\d*)\.?(\d*)([sd])/g, (m, w, d, t) => { const x = v[i++]; return t === 'd' && d ? String(Math.abs(x)).padStart(+d, '0') : String(x); }); };
+// a temperature from t10, tenths of a degree Fahrenheit as your home feels it: the program's "%d.%1.1d°F", unless the game's ruleset was
+// released in °C (the Amiga's in every language, the German DOS, 1.2F...: js/engine.js panelFormat), whose own text it then is (22 Dec 2026)
+const tempW95 = (t10) => { const g = A() && A().G, t = g && H().panelTemp ? H().panelTemp(g, t10 / 10) : null;
+  return t && /C$/.test(t) ? t : cfmt('%d.%1.1d°F', Math.trunc(t10 / 10), Math.abs(t10 % 10)); };
 const span = (cls, text, style) => { const e = document.createElement('span'); if (cls) e.className = cls; e.textContent = text; if (style) e.style.cssText = style; return e; };
 // The star pane (FUN_0048eb07, MAPWINPR.CPP), 249 x 85 at (5, 43): the star's name in bold centred at x 42; rows 13 pixels apart from 15,
 // the labels (711-715) right-aligned at 44 and the values from 46; "Owner" (1336, no colon) and the owner or "No One" (1360) for a star not
@@ -182,7 +186,7 @@ function starPane() {
     const t10 = Math.round(10 * (72 + (src.t - p.homeT))), gr = Math.trunc(100 * src.g / Math.max(0.01, p.homeG));
     if (yours) { row(0, TL('Income:'), '$' + H().niceNum(Math.round(H().planetIncome(g, p, s)))); row(1, TL('Pop:'), H().niceNum(H().popNum(g, s.pop))); }
     else { row(0, TL('Owner'), k.owner >= 0 ? g.players[k.owner].name : TL('No One')); row(1, TL('Pop:'), k.owner >= 0 ? TL('Unknown') : TL('Uninhabited')); }
-    row(2, TL('Temp:'), cfmt('%d.%1.1d°F', Math.trunc(t10 / 10), Math.abs(t10 % 10)));
+    row(2, TL('Temp:'), tempW95(t10));
     row(3, TL('Gravity:'), cfmt('%d.%2.2dG', Math.trunc(gr / 100), gr % 100));
     row(4, TL('Metal:'), H().niceNum(Math.round(src.metal)));
     if (yours) gauge = gaugeOf(s, p);
@@ -865,7 +869,7 @@ function starsDialog() {
       const ic = document.createElement('i'); ic.className = 'xi'; if (im && im.src) ic.style.backgroundImage = `url("${im.src}")`; r.append(ic);
       r.append(span('xn', st.name));
       if (ex(st)) { const k = rec(st), t10 = Math.round(10 * (72 + (k.t - p.homeT))), gr = Math.trunc(100 * k.g / Math.max(0.01, p.homeG));
-        r.append(span('xt', cfmt('%d.%1.1d°F', Math.trunc(t10 / 10), Math.abs(t10 % 10))), span('xg', cfmt('%d.%2.2dG', Math.trunc(gr / 100), gr % 100)), span('xm', H().niceNum(Math.max(0, Math.round(k.metal || 0))))); } else r.append(span('xt', TL(L.noClimate || 'No Climate Info.')));
+        r.append(span('xt', tempW95(t10)), span('xg', cfmt('%d.%2.2dG', Math.trunc(gr / 100), gr % 100)), span('xm', H().niceNum(Math.max(0, Math.round(k.metal || 0))))); } else r.append(span('xt', TL(L.noClimate || 'No Climate Info.')));
       r.addEventListener('click', () => { sel = st.id; fill(); }); r.addEventListener('dblclick', () => go(st.id));
       lb.append(r);
     });
@@ -1252,7 +1256,7 @@ function planetInfoDialog(sid) {
   set(1086, s.name); set(1087, 'Never Explored.'); set(1089, 'No battles.'); set(1090, '');
   if (k && k.explored) {
     const t10 = Math.round(10 * (72 + (k.t - p.homeT))), gr = Math.trunc(100 * k.g / Math.max(0.01, p.homeG));
-    set(1082, cfmt('%d.%2.2dG', Math.trunc(gr / 100), gr % 100)); set(1083, cfmt('%d.%1.1d°F', Math.trunc(t10 / 10), Math.abs(t10 % 10))); set(1084, H().niceNum(Math.max(0, Math.round(k.metal || 0))));
+    set(1082, cfmt('%d.%2.2dG', Math.trunc(gr / 100), gr % 100)); set(1083, tempW95(t10)); set(1084, H().niceNum(Math.max(0, Math.round(k.metal || 0))));
     set(1087, String(yours ? g.year : g.year - 10 * Math.max(0, g.turn - (k.seen != null ? k.seen : g.turn))));
     if (k.owner < 0) { set(1085, 'No One'); set(1088, ''); set(1091, ''); }
     else if (k.owner === a.ME) {

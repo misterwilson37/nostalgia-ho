@@ -617,6 +617,9 @@ function stars6040() {
 // Fahrenheit ("%d.%1.1d°F", STR# 6170.2), or, with the Preferences' "Temp. in Celsius" (the setup's +0x8c), (396 + d) x 5 / 9 truncated
 // ("%d.%1.1d°C", .3: the program's own 396, so 72°F shows as 22.0°C)
 function temp405(d) {
+  // (a ruleset released in °C writes its own, unless the Preferences' box speaks: the Amiga's, the German DOS ...; 22 Dec 2026)
+  const g0 = A().G, tc = g0 && H().panelTemp && !(V4 && A().Prefs && A().Prefs.celsius) ? H().panelTemp(g0, (720 + d) / 10) : null;
+  if (tc && /C$/.test(tc)) return tc;
   const c = V4 && !!(A().Prefs && A().Prefs.celsius), v = c ? // (3.0.1 has no Celsius)
     Math.trunc((396 + d) * 5 / 9) : 720 + d, S7 = STR405(6170);
   return cfmt((c ? S7[3] : S7[2]) || (c ? '%d.%1.1d°C' : '%d.%1.1d°F'), Math.trunc(v / 10), Math.abs(v % 10));
@@ -4088,7 +4091,8 @@ function planetBox301() {
       const src = yours ? s : k, L = (t, v) => q.text(t, 0, v, G9, { right: 40 }), at = (t, v) => q.text(t, 45, v);
       L(S[12] || 'Pop:', 32); L(S[13] || 'Temp:', 42); L(S[14] || 'Gravity:', 52); L(S[15] || 'Metal:', 62);
       const t10 = Math.round(10 * (72 + (src.t - p.homeT))), gr = Math.trunc(100 * src.g / Math.max(0.01, p.homeG));
-      at(cfmt(S4[2] || '%d.%1.1d°F', Math.trunc(t10 / 10), Math.abs(t10 % 10)), 42);
+      const tc = H().panelTemp ? H().panelTemp(g, t10 / 10) : null; // (a ruleset released in °C writes its own: the Amiga's, the German DOS ...; 22 Dec 2026)
+      at(tc && /C$/.test(tc) ? tc : cfmt(S4[2] || '%d.%1.1d°F', Math.trunc(t10 / 10), Math.abs(t10 % 10)), 42);
       at(cfmt(S4[3] || '%d.%2.2dG', Math.trunc(gr / 100), gr % 100), 52);
       at(H().niceNum(Math.round(src.metal)), 62);
       if (yours) {

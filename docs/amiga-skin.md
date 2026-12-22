@@ -512,11 +512,12 @@ this in English and German (`amigaC`); the patch (fix `amigaTenths`, docs/fixes.
 real tenths of °C, truncated. The volcano report (584, "…auf %d.%1.1d°C") and the revolt report
 are never made in 2.0 (no random events, `docs/dos-findings.md`); its formatter in any case
 passes the star's name only, so the real Amiga would print stack leftovers for the numbers.
-French follows the French officials (1.2F, 3.0.1F and iOS write °C), Spanish the Amiga's (it has
-no Spanish official), both with the Amiga's arithmetic; Turkish follows iOS's Turkish, which
-fills the English's degrees Fahrenheit ("72°") in, so the Turkish Amiga skin shows °F as before.
+**22 Dec 2026 (Jake: "Show °C everywhere"):** every language shows this °C, the remake's own French,
+Turkish and Spanish too (the Turkish had shown °F, following iOS's Turkish), and so does the Amiga
+ruleset in every other skin (`js/engine.js` `panelFormat`: the panel, the explored stars and the
+reports, with a point as the Amiga writes it, and the patch's real tenths).
 The player's °C/°F choice (docs/roadmap.md 4h: the Ho menu's Temperatures…) works here too: °C is
-this arithmetic in every language (Turkish included, whose default is iOS's °F), °F the program's whole
+this arithmetic in every language, °F the program's whole
 degrees, `trunc(tenths / 10)` with the unit ("72°F"); "As the original" is what is described above.
 
 ## The sent messages (strings 615 to 619)
