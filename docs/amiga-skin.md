@@ -326,8 +326,8 @@ own pens:
   pictures are the program's, not Intuition's: off is a raised oval (white left, black right),
   on a recessed one filled with pen 6, from the captures (11.png "Anfänger" and "Neuling";
   21.png "Typ verschrotten" off is pixel for pixel the off radio). The skin had the off oval
-  recessed; it is now the capture's. "Typ verschrotten" ticked is assumed to be the "on" radio
-  picture (no capture shows it ticked).
+  recessed; it is now the capture's. "Typ verschrotten" ticked is the "on" radio picture (seen on the emulator, 22 Dec 2026;
+  the skin had drawn a box until then).
 - **String gadgets** have a StringInfo and no StringExtend (`FUN_001022ba`), so Intuition draws
   their text in TEXTPEN 1 on BACKGROUNDPEN 0, active or not, and the character under the
   cursor on FILLPEN 9, a whole cell at the end of the text (AROS `strgadgets.c`, written to
@@ -408,9 +408,9 @@ supply) can settle these:
   Jake's real Amiga showed in the program's own fields, and as the skin draws it. Still open: whether the program's own fields
   draw in the screen font (the captures' field shows a proportional font, so the skin keeps HoFont) or topaz 8.
 - ~~**The sizing gadget** and the pressed window gadgets~~: settled on the emulator, 17 Dec 2026 ("On the emulator, Kickstart 2.04").
-- **Complementing pictures**: the picture buttons keep the old invert filter; an exact
-  palette complement (pen p → 15 − p) is not a per-channel colour filter.
-- **"Typ verschrotten" ticked** (above), and the ASL requester's exact layout and sizes.
+- ~~**Complementing pictures**~~: settled on the emulator, 22 Dec 2026 ("Settled on the emulator, 22 Dec 2026", below).
+- ~~**"Typ verschrotten" ticked**~~: settled on the emulator, 22 Dec 2026 (below). **The ASL requester's exact layout and sizes:**
+  measured on the emulator, not changed (below).
 - ~~**Which Kickstart the captures used**~~: the window gadgets are now Kickstart 2.04's, from the emulator (17 Dec 2026).
 - ~~**The order within the explored-planets list**~~ (read 22 Dec 2026: `FUN_0011468c` is the
   star's quality for the player, -1 unexplored, as DOS 2.0's; `FUN_00123294` sorts nobody's by it,
@@ -626,6 +626,31 @@ the main loop, a list's scroll, Schiffsbau's types redrawn); each has its own ro
   the name picked. Captured on the emulator 17 Dec 2026 and matched to it ("On the emulator, Kickstart 2.04").
 
 The English 2.1's display changes are `docs/amiga-21.md`'s. The tools are `audit/amiga-2.0/tools` in the private repo.
+
+## Settled on the emulator, 22 Dec 2026
+
+FS-UAE as on 17 Dec (the English 2.1 on Kickstart 2.04), exact screenshots in the private repo,
+`audit/amiga-2.1/captures-ks204-emu/emu-22dec/` (its README). Compared with the remake pixel by pixel at 2 × 4 CSS pixels to the
+Amiga pixel:
+
+- **A picture button held** (Create new galaxy's Sparse): its whole select box is complemented, pen p to 15 − p of `p16.iff`:
+  the grey to dark red, the black picture ground to white, the label to white, the bevel's white and black swapped, and each
+  colour of the picture to its partner (#336633 to #33ff33, #993399 to #cc33ff, #996600 to #ff3333, #003399 to #3333ff, #cc9900 to
+  #ffff33). The skin had an invert filter; it now swaps in a copy of the picture remapped pen by pen while the button is held
+  (`amCompSrc` in `js/skins/amiga/ui.js`). Matched: no pixel differs but the window's existing 1-pixel offset and the
+  sub-pixel edges it brings. (Schiffsbau's selected type keeps the old invert: not seen on the emulator.)
+- **"Scrap Type" ("Typ verschrotten") ticked**: the "on" radio, recessed and filled with pen 6. The skin drew a box; it now
+  draws the radio, and both states match the emulator with no pixel different. The dark-red frame round it after the click
+  is the program's mark on the last gadget used, as it was on Name before. **Open:** the skin strikes a marked type's name through in the list (`.am-ytype.scrap`), which nothing read sources; right after the tick the emulator's list showed the name unchanged, but the list may not have been redrawn then.
+- **Neues Spiel's file name**: the requester proposes string 26, "Mars.Ho!" in German and "MegaloMars.Ho!" in the English;
+  the skin had "Mars.Ho!" in every language (fixed). The game then took "MEGALOMA" as the galaxy's name in the title bar (the
+  file name in capitals, cut to 8 letters, from this one case); the remake keeps the name as typed. Where the program makes
+  that name is not read yet: **open**.
+- **The ASL requester, measured:** 301 × 222 pixels on the emulator (the screen's X 25-325: the list's frame X 37-297 with its scroller at
+  299-313, the fields X 118-312, the four buttons 63 wide each at X 35, 107, 179 and 251), where the skin's, from Jake's real Amiga, is 277 × 211. The emulator's screen bar is
+  2 rows taller than Jake's for a cause not known (17 Dec, above), and asl.library sizes its window from the fonts, so the
+  emulator can't overrule his captures here: the skin keeps them (Jake, 22 Dec 2026: keep the Amiga skin as his captures show
+  it).
 
 ## On the emulator, Kickstart 2.04 (17 Dec 2026)
 

@@ -173,6 +173,7 @@ const WORDS = {
   savingTitle: ['Neuer Spielstand wird gespeichert', 'Writing new game-file', 'Enregistrement d’une nouvelle sauvegarde', 'Yeni oyun kaydı kaydediliyor', 'Guardando una partida nueva'], savingLine: ['Speichern der Galaxis', 'Saving galaxy', 'Enregistrement de la galaxie', 'Galaksi kaydediliyor', 'Guardando la galaxia'],
   revertAsk: ['Wollen Sie wirklich zum zuletzt gespeicherten Spielstand zurückkehren?\n\nAlle Änderungen gehen verloren!', 'Do you really want to return to your last saved game?\n\nAll changes will be lost!', 'Remettre la partie dans l’état de la dernière sauvegarde ?', 'Oyun en son kaydedilen duruma döndürülsün mü?', '¿Devolver la partida al último estado guardado?'],
   aslNew: ['Name der neuen Galaxis:', 'File name of new galaxy:', 'Nom de la nouvelle galaxie :', 'Yeni galaksinin adı:', 'Nombre de la galaxia nueva:'],
+  aslNewFile: ['Mars.Ho!', 'MegaloMars.Ho!', 'MegaloMars.Ho!', 'MegaloMars.Ho!', 'MegaloMars.Ho!'], // (string 26, the new galaxy's file: a name, kept in the other languages; the English seen on the emulator, 22 Dec 2026)
   entryTitle: ['Spaceward Ho! Spieleintrag', 'Spaceward Ho! Enter game', 'Spaceward Ho! Entrée dans la partie', 'Spaceward Ho! Oyuna giriş', 'Spaceward Ho! Entrada en la partida'], identify: ['Identifizieren Sie sich:', 'Please indentify:', 'Identifiez-vous :', 'Kendini tanıt:', 'Identifícate:'],
   infoDots: ['Info...', 'Info...', 'Info...', 'Bilgi...', 'Info...'], // (the windows' table: 'Info...' in 2.0 and 2.1)
   // SpielInformation (strings 691-709; the English 2.1's "Game Information", its table at 20157e)
@@ -258,6 +259,43 @@ const signed = (n, money) => {
 // a bar's colour goes with its height (FUN_001110fc): of 50 pixels, the
 // colour table at data+0x21bc, pens 4, 11, 7 and 8 for a quarter each
 const BAR_PENS = ['#003399', '#3333ff', '#993399', '#cc33ff'];
+// A picture button held (GADGHCOMP): Intuition complements its select box, so every pen p of the picture becomes 15 - p on this
+// 16-colour screen (p16.iff, FUN_00103d2a). A colour filter can't do that, so the picture is swapped for a copy with each pixel
+// so mapped while the button is held (seen on the emulator, 22 Dec 2026: Create new galaxy's Sparse held, Kickstart 2.04).
+const AM_P16 = [0xbbbbbb, 0x000000, 0x996600, 0xcc9900, 0x003399, 0x336633, 0x3399cc, 0x993399, 0xcc33ff, 0x33ccff, 0x33ff33, 0x3333ff, 0xffff33, 0xff3333, 0xffffff, 0x880000];
+const amComp = new Map();
+function amCompSrc(img) {
+  const src = img.dataset.amSrc || img.currentSrc || img.src;
+  if (amComp.has(src)) return amComp.get(src);
+  let out = null;
+  try {
+    const c = document.createElement('canvas'); c.width = img.naturalWidth; c.height = img.naturalHeight;
+    const x = c.getContext('2d'); x.drawImage(img, 0, 0);
+    const d = x.getImageData(0, 0, c.width, c.height), px = d.data;
+    for (let i = 0; i < px.length; i += 4) {
+      if (!px[i + 3]) continue;
+      let best = 0, bd = Infinity; // (the nearest pen: the pictures are the program's own, so it is exact)
+      for (let p = 0; p < 16; p++) { const v = AM_P16[p], dr = (v >> 16) - px[i], dg = ((v >> 8) & 255) - px[i + 1], db = (v & 255) - px[i + 2], dd = dr * dr + dg * dg + db * db; if (dd < bd) { bd = dd; best = p; } }
+      const v = AM_P16[15 - best]; px[i] = v >> 16; px[i + 1] = (v >> 8) & 255; px[i + 2] = v & 255;
+    }
+    x.putImageData(d, 0, 0); out = c.toDataURL();
+  } catch (e) { out = null; }
+  amComp.set(src, out); return out;
+}
+(() => {
+  let held = null;
+  const off = () => { if (!held) return; const im = held.querySelector('img[data-am-src]'); if (im) { im.src = im.dataset.amSrc; delete im.dataset.amSrc; } held.classList.remove('am-held'); held = null; };
+  document.addEventListener('pointerdown', (e) => {
+    const b = e.button === 0 && e.target.closest && e.target.closest('html.amiga .am-picbtn');
+    if (!b || b.disabled) return;
+    off(); held = b; b.classList.add('am-held');
+    const im = b.querySelector('img'); if (!im || !im.complete) return;
+    const s = im.currentSrc || im.src, c = amCompSrc(im);
+    if (c) { im.dataset.amSrc = s; im.src = c; }
+    b.addEventListener('pointerleave', off, { once: true });
+  }, true);
+  for (const ev of ['pointerup', 'pointercancel', 'blur']) window.addEventListener(ev, off, true);
+})();
 const barPen = (h) => BAR_PENS[Math.max(0, Math.min(3, Math.floor(Math.max(0, h) * 4 / 51)))];
 // The temperatures, as the Amiga program writes them (Ghidra, German 2.1: the star panel FUN_00105278, a row of
 // the explored-stars list @12393a, the exploring report 600 in FUN_0010ddf6 type 31; the English 2.1 has the same
@@ -1862,7 +1900,7 @@ function openAsl(mode) {
   if (save) { try { const g = HO.load(save); name = String((g.opts && g.opts.galaxy) || 'Galaxis').slice(0, 30); } catch (e) { name = null; } }
   const fileName = name ? name + '.Ho!' : null;
   let drawer = '';
-  const fileIn = el('input', { class: 'am-field am-aslfile', value: isNew ? 'Mars.Ho!' : '', 'aria-label': 'File', spellcheck: 'false' });
+  const fileIn = el('input', { class: 'am-field am-aslfile', value: isNew ? w('aslNewFile') : '', 'aria-label': 'File', spellcheck: 'false' });
   const drawIn = el('input', { class: 'am-field', value: '', 'aria-label': 'Drawer', spellcheck: 'false' });
   const patIn = el('input', { class: 'am-field', value: '#?.HO!', 'aria-label': 'Pattern', spellcheck: 'false' });
   const list = el('div', { class: 'am-asllist', role: 'listbox' });
