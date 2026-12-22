@@ -98,6 +98,7 @@ const WORDS = {
   flAt: ['%1 stationiert auf %2.', '%1 stationed at %2.', '%1 en orbite à %2.', '%1, %2 konumunda.', '%1 en órbita en %2.'], flFly: ['%1 fliegt von %2 nach %3. Ankunft: %4.', '%1 travels from %2 to %3. Arrival: %4.', '%1 quittant %2 pour %3. Prévision : %4.', '%1, %2’den %3’e uçuyor. Varış: %4.', '%1 vuela de %2 a %3. Llegada: %4.'],
   flSoll: ['%1 soll %2 %3 erreichen.', '%1 is going to arrive %2 in %3.', '%1 arrivant à %2 en %3.', '%1, %2’e %3 yılında varacak.', '%1 llegará a %2 en %3.'], flStuck: ['%1 hängt auf %2 fest.', '%1 is stuck at %2.', '%1 en panne sèche à %2.', '%1, %2’de mahsur kaldı.', '%1 está varada en %2.'],
   flHyper: ['Diese Flotte ist zur Zeit im Hyperraum, Sie können sie derzeit nicht erreichen!', 'Your fleet is in hyperspace.\nNo way to make contact!', 'Cette flotte est dans l’hyperespace : impossible de la joindre pour l’instant !', 'Bu filo şu an hiperuzayda: ona şimdi ulaşılamaz!', '¡Esta flota está en el hiperespacio: ahora no se puede contactar con ella!'],
+  noClimate: ['Keine Klimainformation', 'No climate information', 'Pas d’information sur le climat', 'İklim bilgisi yok', 'Sin información del clima'], // (string 734)
   stMine: ['meiner', 'own', 'à moi', 'benim', 'mía'], stNobody: ['erforscht', 'explored', 'explorée', 'keşfedildi', 'explorada'], stEnemy: ['feindlich', 'enemy', 'ennemie', 'düşman', 'enemiga'],
   scrapAsk: ['%1 und alle %2 Schiffe dieses Typs verschrotten?', 'Scrap %1 and all %2 ships of that type?', 'Recycler %1 et les %2 vaisseaux de ce type ?', '%1 ve o tipteki %2 geminin hepsi hurdaya çıkarılsın mı?', '¿Desguazar %1 y las %2 naves de ese tipo?'],
   aslOpen: ['Name der zu öffnenden Galaxis:', 'Name of the galaxy you want to open:', 'Fichier galactique à ouvrir :', 'Açılacak galaksinin adı:', 'Nombre de la galaxia que abrir:'], open2: ['Öffnen...', 'Open...', 'Ouvrir...', 'Aç...', 'Abrir...'],
@@ -1590,18 +1591,36 @@ function openFleetListAm() {
   return true;
 }
 // "Liste der erforschten Planeten" (FUN_001239ac, table data+0x33fc, 456 x
-// 182; the order, FUN_00123294: nobody's, then other players', then yours):
-// name, temperature, gravity, metal and whose (strings 735-737)
+// 182): the order FUN_00123294's (read 22 Dec 2026), the stars whose record
+// has a date from 2000 on (explored, or seen owned: the classic exploredData's
+// list), nobody's first by quality (FUN_0011468c, -1 unexplored), best first,
+// other players' by name and then by quality, then yours by name, each a swap
+// sort, as DOS 2.0 and Windows sort theirs; the names compared as signed bytes,
+// the difference cut to a byte (so a letter above 127, "ü", goes before the
+// plain ones). A row (the callback @12377e): the name, then the temperature,
+// gravity and metal, or for a star never explored "Keine Klimainformation"
+// (string 734) in their place, and whose (strings 735-737). Until 22 Dec 2026
+// the skin sorted each group by name and left out the stars seen owned only.
 function openStarListAm() {
   const a = api(), G = a.G, ME = a.ME, p = a.me();
-  const ks = G.stars.map(s => ({ s, k: HO.know(G, p, s.id) })).filter(o => o.s.owner === ME || o.k.explored);
-  const grp = (o) => (o.s.owner === ME ? 2 : o.k.owner >= 0 ? 1 : 0);
-  ks.sort((x, y) => grp(x) - grp(y) || x.s.name.localeCompare(y.s.name));
-  const row = ({ s, k }) => {
-    const src = s.owner === ME ? s : k;
-    return [s.name, temp(72 + (src.t - p.homeT)), HO.gravText(G, src.g, p.homeG, false), num(src.metal), w(['stNobody', 'stEnemy', 'stMine'][grp({ s, k })])];
+  const X = a.exploredData && HO.rules(G).exploredList ? a.exploredData() : null;
+  const rec = X ? X.rec : (s) => (s.owner === ME ? Object.assign({ explored: true, owner: ME }, s) : HO.know(G, p, s.id));
+  const seen = X ? X.seen : G.stars.filter(s => { const k = rec(s); return k.explored || k.owner >= 0; });
+  const ownerOf = (s) => rec(s).owner, q = (s) => { const k = rec(s); return k.explored && X ? X.L.quality(p, k) : -1; };
+  const sb = (c) => { const b = c & 0xff; return b > 127 ? b - 256 : b; };
+  const cmpName = (x, y) => { const A = x.name, B = y.name; for (let i = 0; ; i++) { const ca = i < A.length ? sb(A.charCodeAt(i)) : 0, cb = i < B.length ? sb(B.charCodeAt(i)) : 0;
+    if (ca !== cb || !ca) return sb(ca - cb); } };
+  const swapSort = (arr, before) => { for (let i = 0; i < arr.length - 1; i++) for (let j = i + 1; j < arr.length; j++) if (before(arr[j], arr[i])) { const t = arr[i]; arr[i] = arr[j]; arr[j] = t; } return arr; };
+  const byQ = (x, y) => q(x) > q(y), byName = (x, y) => cmpName(y, x) > 0;
+  const free = seen.filter(s => ownerOf(s) < 0), other = seen.filter(s => ownerOf(s) >= 0 && ownerOf(s) !== ME), mine = seen.filter(s => ownerOf(s) === ME);
+  const ks = swapSort(free, byQ).concat(swapSort(swapSort(other, byName), byQ), swapSort(mine, byName));
+  const grp = (s) => (ownerOf(s) === ME ? 2 : ownerOf(s) >= 0 ? 1 : 0);
+  const row = (s) => {
+    const k = rec(s), whose = w(['stNobody', 'stEnemy', 'stMine'][grp(s)]);
+    if (!k.explored) return [s.name, el('span', { class: 'am-lnoclim' }, w('noClimate')), '', '', whose];
+    return [s.name, temp(72 + (k.t - p.homeT)), HO.gravText(G, k.g, p.homeG, false), num(k.metal), whose];
   };
-  const go = (i) => { const o = ks[i]; if (!o) return; a.closeModal(); a.UI.sel = o.s.id; a.UI.selFleet = null; a.centerOn(o.s.id); a.renderPanel(); a.draw(); };
+  const go = (i) => { const s = ks[i]; if (!s) return; a.closeModal(); a.UI.sel = s.id; a.UI.selFleet = null; a.centerOn(s.id); a.renderPanel(); a.draw(); };
   listWin({ title: w('starList'), size: [456, 182], frame: [16, 8, 424, 142], rows: [20, 10, 398], scroll: [420, 10, 139], items: ks.map(row), pick: go,
     buttons: [[w('ok'), 100, 155, 100, () => a.closeModal()], [w('goTo'), 256, 155, 100, go]] });
   return true;

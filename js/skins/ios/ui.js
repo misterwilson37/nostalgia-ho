@@ -2550,7 +2550,8 @@ function openStarsRemake() {
   }
   const ownerOf = (s) => rec(s).owner, q = (s) => { const k = rec(s); return k.explored ? L.quality(p, k) : 0; };
   const swapSort = (arr, before) => { for (let i = 0; i < arr.length - 1; i++) for (let j = i + 1; j < arr.length; j++) if (before(arr[j], arr[i])) { const t = arr[i]; arr[i] = arr[j]; arr[j] = t; } return arr; };
-  const byQ = (x, y) => q(x) > q(y), byName = (x, y) => x.name < y.name;
+  // (the order's quality of an unexplored star is -1, as the programs give it: js/skins/classic/ui.js exploredData; 22 Dec 2026)
+  const byQ = (x, y) => (rec(x).explored ? q(x) : -1) > (rec(y).explored ? q(y) : -1), byName = (x, y) => x.name < y.name;
   const info = (s) => { const k = rec(s), yr = G.year - 10 * Math.max(0, G.turn - (k.seen != null ? k.seen : G.turn)); return k.seen == null || k.seen >= G.turn ? rtr('Current') : String(yr); };
   if (L.layout === '505') {
     const heads = [['star', 'Star'], ['name', 'Name'], ['quality', 'Quality'], ['temp', 'Temp'], ['gravity', 'Gravity'], ['metal', 'Metal'], ['info', 'Info Date']];

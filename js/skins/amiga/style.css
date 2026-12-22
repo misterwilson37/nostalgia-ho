@@ -721,6 +721,8 @@ html.amiga .am-lrw > span:nth-child(1) { width: calc(80 * var(--u)); flex: none;
 html.amiga .am-lrw > span:nth-child(2) { width: calc(45 * var(--u)); flex: none; text-align: right; }
 html.amiga .am-lrw > span:nth-child(3), html.amiga .am-lrw > span:nth-child(4) { width: calc(63 * var(--u)); flex: none; text-align: right; }
 html.amiga .am-lrw > span:nth-child(5) { padding-left: calc(29 * var(--u)); }
+/* (a star never explored: string 734 where the temperature, gravity and metal go, from the temperature's left edge: FUN_00123688 pads it to 40) */
+html.amiga .am-lrw .am-lnoclim { display: inline-block; width: calc(171 * var(--u)); text-align: left; }
 html.amiga .am-listwin .am-prop { position: absolute; }
 html.amiga .am-listwin .am-lrws, html.amiga .am-listwin .am-prop, html.amiga .am-plist2 .am-plrows { pointer-events: auto; z-index: 1; }
 

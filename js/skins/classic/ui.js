@@ -4798,7 +4798,11 @@ function exploredData() {
   const q = (s) => { const k = rec(s); return k.explored ? L.quality(p, k) : 0; };
   // the original's sort: for each place, swap in any later one that should go first
   const swapSort = (a, before) => { for (let i = 0; i < a.length - 1; i++) for (let j = i + 1; j < a.length; j++) if (before(a[j], a[i])) { const t = a[i]; a[i] = a[j]; a[j] = t; } return a; };
-  const byQ = (x, y) => q(x) > q(y), byName = (x, y) => x.name < y.name;
+  // (in the order, an unexplored star's quality is -1, as every one of these programs gives it: 1.2F's, 2.0.1's, 3.0.1's and 4.0.5's
+  // DetermineStarQuality, Windows' FUN_1020_1a2d, the Amiga's FUN_0011468c, an information date under 2000; so another player's star
+  // seen owned but never explored goes after one explored and worth nothing. 22 Dec 2026)
+  const qOrder = (s) => (rec(s).explored ? q(s) : -1);
+  const byQ = (x, y) => qOrder(x) > qOrder(y), byName = (x, y) => x.name < y.name;
   const plain = () => { const free = seen.filter(s => ownerOf(s) < 0), other = seen.filter(s => ownerOf(s) >= 0 && ownerOf(s) !== ME), mine = seen.filter(s => ownerOf(s) === ME);
     return swapSort(free, byQ).concat(swapSort(swapSort(other, byName), byQ), swapSort(mine, byName)); };
   const climate = (s) => { const k = rec(s); return k.explored ? { t: degF(72 + (k.t - p.homeT)), g: gravF(k.g, p.homeG), m: fmt(Math.max(0, k.metal || 0)) } : null; };
@@ -5790,7 +5794,9 @@ const titleLang = () => UIL.pref.get() || 'en';
 const TITLE_RULES = { mac3: '301', mac3c: '301', mac4: 'mac405', mac4c: 'mac405', w95: '405', mac2: 'mac20', mac2c: 'mac20', dos: 'dos', mac12: '12', mac5: 'original' };
 // each skin's own rules: New Game opens on them for the skin the title shows (Jake, 20 Nov 2026: "if I chose the 1.2 skin, it should choose the
 // 1.2 ruleset and its defaults initially"); the player can still pick others there (the Amiga 2.x plays DOS 2.0's rules: docs/amiga-skin.md)
-const SKIN_RULES = Object.assign({}, TITLE_RULES, { classic: 'original', palm: 'palm', ios: 'ios', android: 'android', amiga: 'dos', cozy: 'claude', gemini: 'gemini', mac10: '10' }); // (the Mac 1.0 skin: the 1.0 reconstruction, js/rules-10.js)
+const SKIN_RULES = Object.assign({}, TITLE_RULES, { classic: 'original', palm: 'palm', ios: 'ios', android: 'android', amiga: 'amiga', cozy: 'claude', gemini: 'gemini', mac10: '10' }); // (the Mac 1.0 skin: the 1.0 reconstruction, js/rules-10.js)
+// (the Amiga skin: the Amiga's own rules, js/rules-amiga.js, as Jake asked on 13 Dec 2026; until 22 Dec 2026 'dos', and index.html never loaded
+// rules-amiga.js, so the page had no Amiga rules at all: only the headless tests, which require it, played them)
 const skinRules = () => { const id = window.HOSKINS && SKIN_RULES[HOSKINS.current]; return id && HO.RULESETS[id] ? id : null; };
 function titleWindows(lang) {
   const id = window.HOSKINS && TITLE_RULES[HOSKINS.current], rs = id && HO.RULESETS[id];

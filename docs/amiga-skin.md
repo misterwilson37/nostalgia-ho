@@ -36,7 +36,8 @@ The display audit is finished (`node tools/display-audit.js amiga20`: 861 functi
 4. **The rules (13 Dec 2026, `docs/coverage-amiga20.md`):** every routine inventoried; five differences from the DOS 2.0 ruleset
    (the budget bars trade with Savings alone, growth's third case, the computers' attack rating in 32 bits, Organize Ships counts
    at most 7 fleets, the star names). **Built 13 Dec 2026** at Jake's ask: the `amiga` ruleset (`js/rules-amiga.js`), which
-   the skin now plays by default, with its patch 2.0.1 (`docs/fixes.md`, "Amiga 2.0"); it also plays the Amiga's hyperspace
+   the skin now plays by default (**not so until 22 Dec 2026**: index.html never loaded `js/rules-amiga.js` and the skin's default
+   stayed `dos`, so in the browser the Amiga rules did not exist and only the headless tests played them; both fixed then), with its patch 2.0.1 (`docs/fixes.md`, "Amiga 2.0"); it also plays the Amiga's hyperspace
    scrap report. **All 96 rule routines read line by line by the end of 13 Dec 2026**, which settled the meteor report (the
    stale name, read as the Mac reads it) and the names file (nothing writes it; Name a Star kept nothing, which the remake fixes outside the patch since 14 Dec 2026), and found two more
    differences, built the same day: the Random galaxy widens when it can't place a star, and a battle's groups are limited
@@ -376,10 +377,13 @@ supply) can settle these:
   palette complement (pen p → 15 − p) is not a per-channel colour filter.
 - **"Typ verschrotten" ticked** (above), and the ASL requester's exact layout and sizes.
 - ~~**Which Kickstart the captures used**~~: the window gadgets are now Kickstart 2.04's, from the emulator (17 Dec 2026).
-- **The order within the explored-planets list and its columns**: the nobody's and the other
-  players' groups are sorted by `FUN_0011468c` (a value the program works out for the player,
-  not read further) and the rows padded with spaces to pixel widths; the skin sorts each group
-  by name and uses columns.
+- ~~**The order within the explored-planets list**~~ (read 22 Dec 2026: `FUN_0011468c` is the
+  star's quality for the player, -1 unexplored, as DOS 2.0's; `FUN_00123294` sorts nobody's by it,
+  best first, other players' by name and then by it, yours by name, swap sorts, the names as signed
+  bytes; the list holds the stars seen owned too, and such a row shows string 734 in place of the
+  climate (the callback @12377e). The skin now does all of that; it had sorted each group by name and
+  left out the stars seen owned only.) **Its columns**: the program pads each part with spaces to a
+  pixel width (`FUN_00123688`); the skin uses columns.
 - **Abbruch on the Startup window**: the program quits, which a web page can't.
 - **Long press for Shift** in Aufteilen, on a touch screen: the Amiga had a mouse.
 
