@@ -110,8 +110,8 @@ checked (status-w95.md). Still not captured, and not needed:
 
 | Screen | Why it matters | Who |
 |---|---|---|
-| **Save changes?** (dialog 405, OK / Don't Save) on New Game or Exit with an unsaved game | Not built: the remake keeps the game as it goes (settled from FUN_004804c8, 3 Dec); one picture would still show its look | Jake |
-| **Open Game**'s file window (Windows 95 common dialog) | A browser can't show it: a kept difference, but worth one picture | Jake |
+| ~~**Save changes?** (dialog 405, OK / Don't Save) on New Game or Exit with an unsaved game~~ | **Tried 22 Dec 2026 in DOSBox-X, not seen:** after a ship built mid-turn, a tech bar moved and an End Turn, New Game asked only "Are you sure you want to start a new game?". A one-human game saves itself as it goes (message 0xc: FUN_00486f23 calls FUN_00480cec, which saves when the changed flag is set), so the question has nothing to ask; the path that would still reach it (FUN_004762e5: a player's year behind the galaxy's) was not traced to the end. Not built, as before | Nobody (solo) |
+| ~~**Open Game**'s file window (Windows 95 common dialog)~~ | **Captured 22 Dec 2026 in DOSBox-X** (private repo `audit/win-4.0.5/dosbox-x-22dec/`): "Open", in the game's folder (C:\HO), File name "Milky Way", Files of type "Galaxy Files" (the only type; the files are `*.Ho!`). New Game also asks for a name first ("Save As", the same defaults, then Replace existing file?). A browser shows neither: kept differences | Done |
 | **Chat** window and the take-over windows (dialogs 389-391, 404) | Network play only | Nobody (no network game) |
 
 Already captured and so not missing: Processing Year (shots 286, 314), Please Identify Yourself (004-005, 312), Waiting For

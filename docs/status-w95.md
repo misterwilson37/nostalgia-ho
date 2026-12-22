@@ -44,7 +44,7 @@ All twelve units are done, the display audit is finished (`node tools/display-au
    - The Report window: not changed. The program opens it unless the player closed it (`reportVisible`, default 1, read at start with
      `techVisible`), and crops 007 and 008 show it at the first turn with the report bubble behind it. Asked Jake what he saw.
 Not shown by choice: the Open Game file window, Chat and the take-over windows (network play only), "Save changes?" (the remake
-keeps the game as it goes).
+keeps the game as it goes). **22 Dec 2026 (DOSBox-X):** the Open Game file window and New Game's Save As captured (private repo `audit/win-4.0.5/dosbox-x-22dec/`); "Save changes?" not seen in a solo game (see below).
 
 ## How a session runs
 
@@ -319,5 +319,5 @@ Then the rest of the same set (40 more shots, missed at first):
 
 **Settled 3 Dec (display audit):** "Save changes?" (dialog 405, OK / Don't Save) does show: FUN_004804c8 asks "%s, do you want to save the changes
 you've made before closing the current game?" on New Game, Open Game or Exit (FUN_00480971) when a one-human game has changed since it was
-last saved. The remake keeps the game as it goes, so nothing is ever unsaved: not shown (docs/display/win405.json). The windows' 12-16 pixel placement difference (above; fixed 9 Dec 2026). Keyboard shortcuts: Shift + the key,
+last saved. The remake keeps the game as it goes, so nothing is ever unsaved: not shown (docs/display/win405.json). **Corrected 22 Dec 2026:** tried in DOSBox-X, it never came in a one-human game (a ship built mid-turn, a tech bar moved, an End Turn, then New Game): such a game saves itself as it goes (message 0xc: FUN_00486f23 calls FUN_00480cec when the changed flag is set). The other way in, FUN_004762e5 (a player's year behind the galaxy's), was not traced to the end. Seen on the way: cancelling Create New Galaxy after "Are you sure...?" left no game open, and Open then said the game was missing some information. The windows' 12-16 pixel placement difference (above; fixed 9 Dec 2026). Keyboard shortcuts: Shift + the key,
 9 Dec 2026 (`docs/STATUS.md`).
