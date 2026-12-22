@@ -25,7 +25,7 @@ Auto play follows the game's version, not its look. Play 5.0.5 in the 1.0 look a
 | Stops when something interesting happens | — | No. It runs until you open a window (the remake also adds STOP) | No, same as 2.0 | Only with the fourth choice, which ends your turns | One check box: **Turn Off When Something Interesting Happens** (on at first) | Same check box (on at first) |
 | Message timing | — | "event messages disappear after" 0–15 seconds, first 2 | 0–15 s, first 2 | 0–15 s, first 2 on the Mac; the remake's Windows 95 slider runs 0–10 | "Click through messages every" 0–10 s, first 4 | 0–10 s, first 4 |
 | Settings (Config…) | — | None | Friendly–Aggressive 0–10, No Defense–Dig In 0–100. Usable only with "Have computer play" | Same two sliders (see the note below) | Same two sliders on the window itself, both 0–100, first 50 and 50 | Same as 5.0.5 |
-| Play one turn | — | No | No | No | Yes | Yes (Play One Turn) |
+| Play one turn | — | No | No | No | Yes: the computer plans your turn and leaves it to you to end; once a turn (the Palm says so if asked again) | Yes (Play One Turn), the same |
 | Number of turns | — | Until it stops | Until it stops | Until it stops | Until it stops | Until it stops (STOP button) |
 
 **The remake's own style** is in the picker too. It came from earlier remake work, not from any version. You set a number of turns (1–500) and pick three separate stop rules: battles you win, battles you lose, and other news (colonies, tech levels and so on). It has Play One Turn, and the settings when the game's ruleset has them. The picker offers it first for 1.0 and 1.2 games, which had nothing of their own.
@@ -37,6 +37,7 @@ Auto play follows the game's version, not its look. Play 5.0.5 in the 1.0 look a
 - **When the settings take effect.** In 3.0.1 and 4.0.5 the auto play settings live in the auto play record, which is made at the first auto play turn. Settings chosen before then are kept until it exists. In 5.0.5, Palm and iOS they live in the preferences.
 - **1.0 and 1.2.** Their menus have no auto play. The 1.2 program does contain auto play strings, but they appear to be network administrator text, so the remake treats 1.2 as having none.
 - **"Something interesting."** In the remake this means a battle report or a news message. The originals decided it in their own code, so their exact triggers may differ.
+- **Play one turn plans; it doesn't end the turn** (22 Dec 2026, from the code: 5.0.5 FUN_10066bb0, the Palm FUN_0002d14a, iOS `computerPlayMyTurn`; seen on the Palm emulator). The computer writes your orders and you look them over and end the turn yourself. A second ask in the same turn does nothing, and the Palm shows "The computer has already calculated your move for this turn." The remake's own style still plays and ends one turn.
 - **One-player games only.** Auto play is offered only when you're the only human. Play One Turn works anywhere.
 
 ## Sources

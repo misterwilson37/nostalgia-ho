@@ -4903,11 +4903,25 @@ function openExploredList() {
 function autoPlayOwn(k) { const o = G && HO.rules(G).autoPlayOwn; return !G || !o || o[k] !== false; }
 // the computer plays this one turn for you (the Game menu's "Auto-play this
 // turn"; iOS's Play One Turn)
-function playOneTurn() {
-  if (!G || G.over) return;
+// CONFIRMED (22 Dec 2026; 5.0.5 FUN_10066bb0, menu 5041; the Palm FUN_0002d14a, menu 0x4ba, seen on the emulator; iOS -[SimpleServer
+// computerPlayMyTurn]): Play One Turn For Me has the computer plan this player's turn, the orders Auto Play would give, and does NOT end
+// it: the orders stand, to look at, change and end. Once a turn (5.0.5 +0x11e, Palm +0x6c, iOS computerDidThisTurn, each cleared when the
+// turn ends): asked again, 5.0.5 and iOS do nothing and the Palm says so (T.onePlanned); the Palm shows " Calculating Turn…" for the
+// 2 seconds (T.calculating), and its Auto Play skips the plan in a turn already planned (plannedNow). The remake's own auto play style,
+// and a version without the command, end the turn (own). (Until 22 Dec 2026 the remake ended the turn in every version.)
+const PLANNED = new WeakMap();
+const plannedNow = () => !!(G && (PLANNED.get(G) || {})[G.players.indexOf(me())] === G.year);
+function playOneTurn(own) {
+  if (!G || G.over) return false;
   // online: the computers' code plays this player's turn here, as their orders (recorded), and End Turn sends them
-  if (G.online) { if (ONL.sent || !onlineCanMove()) return; HO.aiOf(G).turn(G, me()); renderPanel(); draw(); doEndTurn(true); return; }
-  me().auto = true; doEndTurn(); me().auto = false;
+  if (G.online) { if (ONL.sent || !onlineCanMove()) return false; HO.aiOf(G).turn(G, me()); renderPanel(); draw(); doEndTurn(true); return true; }
+  const ao = HO.rules(G).autoPlayOwn;
+  if (own === true || !(ao && ao.turn)) { me().auto = true; doEndTurn(); me().auto = false; return true; }
+  if (plannedNow()) { if (T.onePlanned) T.onePlanned(); return false; }
+  const m = PLANNED.get(G) || {}; m[G.players.indexOf(me())] = G.year; PLANNED.set(G, m);
+  if (T.calculating) T.calculating();
+  HO.aiOf(G).turn(G, me()); save(); renderPanel(); draw();
+  return true;
 }
 // Auto Play: keep ending turns until something interesting happens
 function openAutoPlay() {
@@ -4960,7 +4974,7 @@ function openAutoPlayIOS() {
       el('span', { class: 'slider' }, el('input', { type: 'range', name: 'every', min: 0, max: 10, value: D.every || 0, oninput: (e) => { secs.textContent = e.target.value; } }), el('output', null, secs, ' seconds'))),
     ...(autoPlayWhere() === 'autoplay' ? [(sl = autoPlaySliders()).box] : []),
     el('div', { class: 'btns right' }, ...(autoPlayWhere() === 'config' ? [el('button', { type: 'button', class: 'quiet', onclick: () => { closeModal(); openAutoPlaySettings(openAutoPlay); } }, 'Config…')] : []),
-      // Play One Turn: the computer plays this one turn for you
+      // Play One Turn: the computer plans this turn for you (playOneTurn: in the versions that had it, it does not end the turn)
       el('button', { type: 'button', class: 'quiet', onclick: () => { if (sl) sl.apply(); closeModal(); playOneTurn(); } }, 'Play One Turn'),
       el('button', { type: 'submit' }, 'Start')));
   modal('Auto Play', f, { cls: 'mid' });
@@ -5047,7 +5061,7 @@ function openAutoPlayPicker(styleId) {
     btns.before(...rows); btns.innerHTML = '';
     btns.append(el('button', { type: 'button', class: 'quiet', onclick: () => { const id = st.id; closeModal(); openAutoPlayCompare(() => openAutoPlayPicker(id)); } }, 'How the versions differ…'));
     if (st.config && autoPlayWhere() != null) btns.append(el('button', { type: 'button', class: 'quiet', onclick: () => { const id = st.id; closeModal(); openAutoPlaySettings(() => openAutoPlayPicker(id)); } }, 'Config…'));
-    if (st.oneTurn) btns.append(el('button', { type: 'button', class: 'quiet', onclick: () => { Prefs.autoPick = st.id; savePrefs(); closeModal(); playOneTurn(); } }, 'Play One Turn'));
+    if (st.oneTurn) btns.append(el('button', { type: 'button', class: 'quiet', onclick: () => { Prefs.autoPick = st.id; savePrefs(); closeModal(); playOneTurn(st.id === 'remake'); } }, 'Play One Turn'));
     btns.append(el('button', { type: 'button', class: 'quiet', onclick: closeModal }, 'Cancel'), el('button', { type: 'submit' }, 'Start'));
   };
   const btns = el('div', { class: 'btns right' });
@@ -5104,7 +5118,7 @@ function runAutoPlay(o) {
     if (o.stopped) { finish(); renderMsg(); return; }
     if (!G || G.over || n++ >= o.turns || UI.modal) { finish(); renderMsg(); return; }
     const before = HO.save(G);
-    me().auto = o.computer;
+    me().auto = o.computer && !plannedNow(); // (a turn Play One Turn For Me already planned is not planned again: the Palm's +0x6c)
     if (!playTurn('Auto play', before)) { finish(); return; }
     me().auto = false; awardMasterPoints(o.computer); awardEditionPoints(o.computer); awardGameCenter(); recordHall(); aiHallRecord(); save();
     renderPanel(); draw();

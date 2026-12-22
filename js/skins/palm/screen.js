@@ -341,7 +341,8 @@ function paint0() {
   if (!ON() || !a || !fb) return;
   de.classList.toggle('palmradfull', PS.form === '$' && PS.tab === 'tech' && radFull());
   if (PS.form === 'creation' && CR.f && !CR.away) de.classList.add('palmform', 'palmcreation'); else de.classList.remove('palmcreation'); // (back from a form its menu opened)
-  if (PS.form === 'creation') { clear(); paintCreation(a); drawMenus(); drawAlert(); fbCtx.putImageData(img, 0, 0); if (CR.pic) { fbCtx.imageSmoothingEnabled = false; fbCtx.drawImage(CR.pic, 2, 29); if (PM.open) { const g = menuGeom()[PM.m]; fbCtx.putImageData(img, 0, 0, 0, 0, PS.W, 14); fbCtx.putImageData(img, 0, 0, g.dx, 14, g.dw + 2, g.dh + 2); } if (PS.alert && !PS.alert.tips) { const t = alertGeom().top; fbCtx.putImageData(img, 0, 0, 0, t, PS.W, PS.H - t); } } alertIcon(); return; } // (an alert over Creation: over the galaxy's picture too)
+  // (the shape picture is laid on after; the bar with its shadow and the pull-down with its margin and shadow are put back over it)
+  if (PS.form === 'creation') { clear(); paintCreation(a); drawMenus(); drawAlert(); fbCtx.putImageData(img, 0, 0); if (CR.pic) { fbCtx.imageSmoothingEnabled = false; fbCtx.drawImage(CR.pic, 2, 29); if (PM.open) { const g = menuGeom()[PM.m]; fbCtx.putImageData(img, 0, 0, 0, 0, PS.W, 15); fbCtx.putImageData(img, 0, 0, g.dx - 1, 14, g.dw + 3, g.dh + 3); } if (PS.alert && !PS.alert.tips) { const t = alertGeom().top; fbCtx.putImageData(img, 0, 0, 0, t, PS.W, PS.H - t); } } alertIcon(); return; } // (an alert over Creation: over the galaxy's picture too)
   if (PS.form === 'build' && a.G) { clear(); paintBuild(a); drawAlert(); fbCtx.putImageData(img, 0, 0); alertIcon(); return; }
   if (PS.form === 'organize' && a.G) { clear(); paintOrganize(a); drawAlert(); fbCtx.putImageData(img, 0, 0); alertIcon(); return; }
   if (PS.form === 'prefs') { clear(); paintPrefs(); fbCtx.putImageData(img, 0, 0); return; }
@@ -639,26 +640,33 @@ function historyTap(x, y) {
 
 // ---------- Palm OS controls, drawn as Palm OS 4.1 draws them (measured on the captures) ----------
 // a popup trigger: the down arrow (rows 8, 6, 4, 2 wide) at (x + 3, y + 4), its words at x + 16 (capture 010)
-function popupTrigger(o, label) { const [x, y] = o.frame; for (let k = 0; k < 4; k++) fill(x + 3 + k, y + 4 + k, 8 - 2 * k, 1, BLACK); text(label, x + (o.tx || 16), y, BLACK, o.font === 1); }
-// a feedback slider: Palm OS's own bitmaps from the ROM (Tbmp 13351 the background, 114 x 15, drawn as its left w / 2 + 1 and its right
-// w / 2 - 1 columns; Tbmp 13350 the thumb, 9 x 11, 2 down, at (value - min) x (w - 9) / (max - min)) (capture 010)
+// (a trigger taller than 12, the Creation's 13-high ones, has both 1 lower: the 11-high font centred, seen on the emulator 22 Dec 2026)
+function popupTrigger(o, label) { const [x, y0, , h] = o.frame, y = y0 + Math.max(0, Math.floor(((h || 12) - 11) / 2)); for (let k = 0; k < 4; k++) fill(x + 3 + k, y + 4 + k, 8 - 2 * k, 1, BLACK); text(label, x + (o.tx || 16), y, BLACK, o.font === 1); }
+// a feedback slider: Palm OS's own bitmaps from the ROM (Tbmp 13351 the background, 114 x 15, drawn as its left w / 2 and its right
+// w / 2 columns: seen on the emulator 22 Dec 2026, Auto Play's 50-wide sliders, the centre tick under the thumb not drawn; Tbmp 13350 the thumb, 9 x 11, 2 down, at (value - min) x (w - 9) / (max - min)) (capture 010)
 const SLIDER = {"13350":["000111000","001000100","011000110","101000101","101000101","101000101","101000101","101000101","011000110","001000100","000111000"],"13351":["000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000","000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000","000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000","000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000","000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000","000000111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111000000","000011000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000110000","000010111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111010000","000011000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000110000","000000111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111000000","000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000","000010000001000000100000010000001000000100000010000001000000100000010000001000000100000010000001000000100000010000","000010000001000000100000010000001000000100000010000001000000100000010000001000000100000010000001000000100000010000","000010000001000000100000010000001000000100000010000001000000100000010000001000000100000010000001000000100000010000","000111000000000000000000111000000000000000000111000000000000000000111000000000000000000111000000000000000000111000"]};
 function slider(o, value) {
-  const [x, y, w] = o.frame, bg = SLIDER['13351'], th = SLIDER['13350'], lw = Math.floor(w / 2) + 1, rw = w - lw;
+  const [x, y, w] = o.frame, bg = SLIDER['13351'], th = SLIDER['13350'], lw = Math.floor(w / 2), rw = w - lw;
   bg.forEach((row, j) => { for (let i = 0; i < lw; i++) if (row[i] === '1') px(x + i, y + j, BLACK); for (let i = 0; i < rw; i++) if (row[row.length - rw + i] === '1') px(x + lw + i, y + j, BLACK); });
   const tx = x + Math.round((Math.max(o.min, Math.min(o.max, value)) - o.min) * (w - 9) / Math.max(1, o.max - o.min));
   th.forEach((row, j) => { const l = row.indexOf('1'), r = row.lastIndexOf('1'); for (let i = 0; i < 9; i++) { if (row[i] === '1') px(tx + i, y + 2 + j, BLACK); else if (i > l && i < r) px(tx + i, y + 2 + j, WHITE); } });
 }
 const sliderValue = (o, x) => Math.round(o.min + Math.max(0, Math.min(1, (x - o.frame[0] - 4) / (o.frame[2] - 9))) * (o.max - o.min));
-// a popup list open over a trigger: the list's frame (its height the items' 11 each), a 1-pixel frame and a shadow, the chosen item #330099
+// a popup list open over a trigger: the list's frame (its height the items' 11 each), a 1-pixel frame and a shadow, the chosen item #330099.
+// (Seen on the emulator 22 Dec 2026, Surrender's and Send Message's lists: the area from x - 2 to x + w + 2, rows y - 1 to y + h + 2, wiped
+// white first; the top row from x to x + w - 1, the left column y to y + h - 1, the right y to y + h - 1, the foot x to x + w, so the top
+// corners and the bottom-left are cut; the shadow column x + w + 1 from y + 1 to y + h - 1 and row y + h + 1 from x + 1 to x + w - 1)
 function popupList(L, items, chosen) {
   const [x, y, w] = L.frame, h = items.length * 11;
-  fill(x, y, w, h, WHITE); frame(x, y, w, h, BLACK, false); fill(x + w + 1, y + 1, 1, h + 1, BLACK); fill(x + 1, y + h + 1, w + 1, 1, BLACK);
+  fill(x - 2, y - 1, w + 5, h + 4, WHITE);
+  fill(x, y - 1, w, 1, BLACK); fill(x - 1, y, 1, h, BLACK); fill(x + w, y, 1, h, BLACK); fill(x, y + h, w + 1, 1, BLACK);
+  fill(x + w + 1, y + 1, 1, h - 1, BLACK); fill(x + 1, y + h + 1, w - 1, 1, BLACK);
   items.forEach((t, i) => { const on = i === chosen; if (on) fill(x, y + 11 * i, w, 11, PUSHED); text(t, x + 2, y + 11 * i, on ? WHITE : BLACK, false, w - 3, true); });
 }
-// a form's title (Palm OS 4.1, capture 010): the title tab #330099 from 0 to its words' end plus 6, 13 high (its top-left corner round),
-// the words in boldFont, white; a 2-pixel rule under it across the screen
-function formTitle(t) { const w = width(t, true) + 6; fill(1, 0, w - 1, 1, PUSHED); fill(0, 1, w, 12, PUSHED); fill(0, 13, PS.W, 2, PUSHED); text(t, 3, 1, WHITE, true); }
+// a form's title (Palm OS 4.1; measured first on capture 010, corrected on the emulator's exact frame of the Creation, 22 Dec 2026): the
+// title tab #330099 from 0, its words' width + 5 wide, 13 high, its top row cut at both corners; the words in boldFont, white, at (3, 2);
+// a 2-pixel rule under it across the screen
+function formTitle(t) { const w = width(t, true) + 5; fill(1, 0, w - 2, 1, PUSHED); fill(0, 1, w, 12, PUSHED); fill(0, 13, PS.W, 2, PUSHED); text(t, 3, 2, WHITE, true); }
 
 // ---------- Creation (tFRM 1200; FUN_00037a9e, FUN_00037e00, FUN_0003825a, FUN_000384e0) ----------
 // Drawn from the form's resource (js/skins/palm/forms.js) over the page's own New Game form, whose fields it reads and writes (the page
@@ -682,7 +690,7 @@ function paintCreation(a) {
   formTitle(TL('Creation'));
   for (const o of F.objects) {
     if (o.type === 'label') text(TL(o.text), o.frame[0], o.frame[1], BLACK, o.font === 1);
-    else if (o.type === 'control' && o.kind === 'popup trigger') { const [n] = CR_POP[o.id] || []; const e = crField(n); const opt = e && e.options && e.options[e.selectedIndex]; popupTrigger(o, opt ? TL(opt.textContent) : ''); }
+    else if (o.type === 'control' && o.kind === 'popup trigger') { const [n] = CR_POP[o.id] || []; const e = crField(n); const opt = e && e.options && e.options[e.selectedIndex]; popupTrigger({ frame: o.frame, tx: 15 }, opt ? TL(opt.textContent) : ''); }
     else if (o.type === 'control' && o.kind === 'feedback slider') { const [n, off] = CR_SLIDE[o.id]; const e = crField(n); slider(o, e ? +e.value - off : 0); }
     else if (o.type === 'control' && o.kind === 'button') button(TL(o.text), o.frame[0], o.frame[1], o.frame[2], o.font === 1);
     else if (o.id === 1219 && crBuddies()) { checkBox(o.frame[0], o.frame[1], crBuddies().checked); text(TL(o.text), o.frame[0] + 17, o.frame[1], BLACK, o.font === 1); }
@@ -736,7 +744,10 @@ function openCreation(f) {
   CR.f = f; CR.open = null; de.classList.add('palmform', 'palmcreation'); formRole(TL('Creation')); PS.prevForm = PS.form; PS.form = 'creation';
   const main = document.getElementById('main'); let inp = main.querySelector('.palmname');
   if (!inp) { inp = document.createElement('input'); inp.className = 'palmname'; inp.maxLength = 16; inp.setAttribute('aria-label', TL('Name')); main.append(inp); }
-  const nm = crField('name'); inp.value = nm ? nm.value : ''; inp.oninput = () => { if (nm) { nm.value = inp.value; nm.dispatchEvent(new Event('input', { bubbles: true })); } };
+  // a blank name as the Palm fills it (FUN @all.c 12230, the preferences' first set-up: the HotSync user name, else the program's "Peter";
+  // seen on the emulator 22 Dec 2026): here the signed-in account's name or the one kept from before (palmLicensee), else "Peter"
+  const nm = crField('name'); if (nm && !nm.value.trim()) { nm.value = palmLicensee() || 'Peter'; nm.dispatchEvent(new Event('input', { bubbles: true })); }
+  inp.value = nm ? nm.value : ''; inp.oninput = () => { if (nm) { nm.value = inp.value; nm.dispatchEvent(new Event('input', { bubbles: true })); } };
   layoutButtons(); paint();
 }
 // (the page's window gone, whichever way: Create, Escape, a game started by other means: Creation goes with it)
@@ -787,17 +798,23 @@ function alertGeom() {
 // a modal form's frame (Palm OS 4.1's, as the alerts and Preferences show it): a title bar with round top corners, a 2-pixel frame
 // with round bottom corners, all #330099
 function modalFrame(top, W, H) {
+  // (the rounded corners' outside pixels are white, nothing behind showing through: seen on the emulator 22 Dec 2026)
+  for (const [x, y] of [[0, top], [1, top], [0, top + 1], [W - 2, top], [W - 1, top], [W - 1, top + 1], [0, H - 2], [W - 1, H - 2], [0, H - 1], [1, H - 1], [W - 2, H - 1], [W - 1, H - 1]]) px(x, y, WHITE);
   fill(2, top, W - 4, 1, PUSHED); fill(1, top + 1, W - 2, 1, PUSHED); fill(0, top + 2, W, 12, PUSHED);
   fill(2, top + 14, W - 4, H - top - 16, WHITE); fill(0, top + 14, 2, H - top - 16, PUSHED); fill(W - 2, top + 14, 2, H - top - 16, PUSHED);
   fill(0, H - 3, 3, 1, PUSHED); fill(W - 3, H - 3, 3, 1, PUSHED); fill(1, H - 2, W - 2, 1, PUSHED); fill(2, H - 1, W - 4, 1, PUSHED);
 }
 // a modal form with no title (the splash 1100, Armageddon 3300; both modal in their tFRM attributes): Palm OS's dialog frame alone,
 // 2 pixels just outside the form's bounds (#330099, the corners as modalFrame's foot), so a full-screen one's is off the screen
+// (seen on the emulator 22 Dec 2026, About 1100 at 2,2: the outer rows run from x to x + w - 1 and from x - 1 to x + w, the corners'
+// 3-pixel rows reach 1 pixel into the form. Armageddon 3300, the full screen, has those inner corner pixels white: seen, the reason not
+// known, so a form that fills the screen draws none of it)
 function bareFrame(x, y, w, h, c) {
   c = c || PUSHED;
-  fill(x + 2, y - 2, w - 4, 1, c); fill(x + 1, y - 1, w - 2, 1, c); fill(x - 2, y, 2, h, c); fill(x + w, y, 2, h, c);
+  if (x <= 0 && y <= 0 && x + w >= PS.W && y + h >= PS.H) return;
+  fill(x, y - 2, w, 1, c); fill(x - 1, y - 1, w + 2, 1, c); fill(x - 2, y, 2, h, c); fill(x + w, y, 2, h, c);
   fill(x - 2, y, 3, 1, c); fill(x + w - 1, y, 3, 1, c); fill(x - 2, y + h - 1, 3, 1, c); fill(x + w - 1, y + h - 1, 3, 1, c);
-  fill(x + 1, y + h, w - 2, 1, c); fill(x + 2, y + h + 1, w - 4, 1, c);
+  fill(x - 1, y + h, w + 2, 1, c); fill(x, y + h + 1, w, 1, c);
 }
 function drawAlert() {
   const A = PS.alert; if (!A) return;
@@ -1810,17 +1827,28 @@ const PDF = {
   // Surrender (tFRM 2700, at the foot): "Who would you like to surrender to?", the popup (the page's list: the players, "No One"), OK, Cancel
   // (FUN_00075042 / FUN_000750be: Cancel only closes; OK from no one to someone asks Talt 2400 with tSTL 6004.1, Cancel keeping it; from
   // someone to No One tells Talt 2300 with 6004.2; to someone else, stored)
-  surrender: { form: 2700, inferred: 'palm-surrender', open: (a) => a.classic('surrender', a.openSurrender), ctl: (id) => (id === 2702 ? pdQ('select[name=to]') : null),
-    press: (id) => { if (id === 2705) return pdClose(); if (id !== 2704) return; const a = API(), G = a.G, H = window.HO, cur = G.players[a.ME].surrenderTo, sel = pdQ('select[name=to]'), to = sel ? +sel.value : -1;
-      const set = (v) => { H.surrender(G, a.ME, v); a.save(); a.renderPanel(); }, none = cur == null || cur === -1;
-      if (none && to >= 0) palmAlert(2400, [H.say(G, H.DATA.alerts[1])], (b) => { if (b === 0) set(to); pdClose(); });
-      else if (!none && to < 0) { set(null); palmAlert(2300, [H.say(G, H.DATA.alerts[2])], () => pdClose()); }
-      else { if (to >= 0 && to !== cur) set(to); pdClose(); } },
+  // CONFIRMED (22 Dec 2026; FUN_00074e1a, FUN_000750be, the turn @31792-31861; seen on the emulator): the Palm's own list, not 5.0.5's:
+  // the other players still in (+0x36 = 0), then "No one" (0xfe: the player count, a surrender to no one, report 0x452), then, while
+  // you are surrendering (+0x8c not -1), "Don't Surrender" (0xff: -1, taken back). Picked at first: "No one" when you are not
+  // surrendering (the last), else item +0x8c - 1 (the target's number less one, as the program has it). OK: from -1 to anything else
+  // asks Talt 2400 (Cancel keeps it); from something to -1 tells Talt 2300; else stored. (5.0.5's "No One" is "not surrendering".)
+  surrender: { form: 2700, open: (a) => a.classic('surrender', a.openSurrender), ctl: (id) => (id === 2702 ? pdQ('select[name=to]') : null),
+    init: () => { const a = API(), G = a.G, sel = pdQ('select[name=to]'); if (!sel || !G) return; const n = G.players.length, cur = palmSurr(G, a.ME);
+      const opts = G.players.filter(q => q.id !== a.ME && q.alive && !q.surrendered).map(q => [String(q.id), q.name]).concat([[String(n), TL('No one')]]).concat(cur !== -1 ? [['-1', TL('Don\u2019t Surrender')]] : []);
+      sel.innerHTML = ''; for (const [v, t] of opts) sel.append(new Option(t, v));
+      sel.selectedIndex = Math.max(0, Math.min(opts.length - 1, (cur === -1 ? opts.length : cur) - 1)); },
+    press: (id) => { if (id === 2705) return pdClose(); if (id !== 2704) return; const a = API(), G = a.G, H = window.HO, sel = pdQ('select[name=to]'), n = G.players.length;
+      const cur = palmSurr(G, a.ME), to = sel ? +sel.value : -1;
+      const set = (v) => { H.surrender(G, a.ME, v === -1 ? null : v === n ? -1 : v); a.save(); a.renderPanel(); };
+      if (to === cur) return pdClose();
+      if (cur === -1) palmAlert(2400, [H.say(G, H.DATA.alerts[1])], (b) => { if (b === 0) set(to); pdClose(); });
+      else if (to === -1) { set(to); palmAlert(2300, [H.say(G, H.DATA.alerts[2])], () => pdClose()); }
+      else { set(to); pdClose(); } },
     cancel: () => () => {}, close: [2705] },
   // Armageddon (tFRM 3300; FUN_00071acc, FUN_00071bc0, FUN_00071cd6): the words (tSTL 1001.78) in field 3303, the picture 9401 (on) or
   // 9402 (off) at (1, 50), swapped at once by On / Off (push buttons 3304 / 3305, group 7); OK: turning it on asks Talt 2400 with tSTL
   // 6004.3 (Cancel keeps it off), turning it off tells Talt 2300 with 6004.4; then the Galaxy. Cancel changes nothing.
-  armageddon: { form: 3300, name: 'Armageddon', inferred: 'palm-armageddon', open: () => 'own', init: () => { const a = API(); PD.st.on = !!a.G.players[a.ME].armageddon; },
+  armageddon: { form: 3300, name: 'Armageddon', open: () => 'own', init: () => { const a = API(); PD.st.on = !!a.G.players[a.ME].armageddon; },
     text: (id) => (id === 3303 ? TL('Here is your armageddon device. If you turn it on, a cataclysm of unprecedented proportions will lay waste to half the galaxy...') : null),
     bitmap: (o) => o.bitmap === (PD.st.on ? 9401 : 9402), push: (id) => (id === 3304 ? PD.st.on : !PD.st.on), toggle: (id) => { PD.st.on = id === 3304; },
     press: (id) => { if (id === 3309) return pdClose(); if (id !== 3302) return; const a = API(), G = a.G, H = window.HO, was = !!G.players[a.ME].armageddon, set = (v) => { H.setArmageddon(G, a.ME, v); a.save(); a.renderPanel(); };
@@ -1828,16 +1856,18 @@ const PDF = {
       else if (!PD.st.on && was) { set(false); palmAlert(2300, [H.say(G, H.DATA.alerts[4])], () => pdClose()); }
       else pdClose(); },
     cancel: () => () => {}, close: [3309] },
-  // About / the splash (tFRM 1100; FUN_0007a482, FUN_0007a7b2, FUN_0007a8ae): Tbmp 1007 at (4, 0); the version (tver 1000, "1.0.4")
+    // About / the splash (tFRM 1100; FUN_0007a482, FUN_0007a7b2, FUN_0007a8ae): Tbmp 1007 at (4, 0); the version (tver 1000, "1.0.4")
   // bold at (5, 100); "© 2003 Delta Tao" and "© 2003 Mobilefreon"; OK once the saved game is loaded (at once here), back to the form
-  // it came from. Not shown: field 1103's "This copy is registered to %s" (the Palm's registration name; the remake has none) and
-  // Register (demo only); the start-up's " Loading saved game…" line (tSTL 1001.74: the remake loads at once).
-  about: { form: 1100, name: 'About Spaceward Ho!', inferred: 'palm-about', open: () => 'own', hide: (id) => id === 1104,
-    bitmap: (o) => o.bitmap === 1007, text: (id) => (id === 1102 || id === 1103 ? '' : null),
+  // it came from. Field 1103, as a registered copy shows it (seen on the emulator 22 Dec 2026, registered with the user name blank: the
+  // words on its first line, the name wrapping below): "This copy is registered to %s", the name the licensee (palmLicensee: the
+  // signed-in account's display name, else the New Game name, as the DOS and Windows 95 skins'). Not shown: Register and the demo's
+  // two lines (demo only); the start-up's " Loading saved game…" line (tSTL 1001.74: the remake loads at once).
+  about: { form: 1100, name: 'About Spaceward Ho!', open: () => 'own', hide: (id) => id === 1104,
+    bitmap: (o) => o.bitmap === 1007, text: (id) => (id === 1102 ? '' : id === 1103 ? TL('This copy is registered to %s').replace('%s', palmLicensee()) : null),
     paint: (ox, oy) => text('1.0.4', ox + 5, oy + 100, BLACK, true),
     press: (id) => { if (id === 1105) pdClose(); }, cancel: () => () => {}, close: [1105] },
   // Send Message (tFRM 2600, at the foot): To Whom, Say What ("Thank You", "Sorry", "%$*^&%!!"), Cancel, OK (rs.cannedChat)
-  chat: { form: 2600, inferred: 'palm-send-message', open: (a) => a.classic('chat', a.openChat), ctl: (id) => (id === 2602 ? pdQ('select[name=to]') : id === 2604 ? pdQ('select[name=say]') : id === 2608 ? pdBtn(0) : id === 2607 ? pdBtn(1) : null), cancel: () => pdBtn(0), close: [2608] },
+  chat: { form: 2600, open: (a) => a.classic('chat', a.openChat), ctl: (id) => (id === 2602 ? pdQ('select[name=to]') : id === 2604 ? pdQ('select[name=say]') : id === 2608 ? pdBtn(0) : id === 2607 ? pdBtn(1) : null), cancel: () => pdBtn(0), close: [2608] },
   // Give Money/Metal (tFRM 2500; captures 100, 101): Recipient, the two sliders (rs.giveWindow 'palm': 1000 steps), each one's
   // amount beside its name and its ends under it (0 and what you have), Cancel, Give
   give: { form: 2500, open: (a) => a.classic('give', a.openGive), ctl: (id) => { const r = pdQA('input[type=range]'); return id === 2502 ? pdQ('select[name=to]') : id === 2512 ? r[0] : id === 2513 ? r[1] : id === 2511 ? pdBtn(0) : id === 2510 ? pdBtn(1) : null; },
@@ -2230,9 +2260,9 @@ T.covers = ['Game/New game…', 'Game/Auto-play this turn', 'Game/Auto play…',
 T.leftoversIntoHo = () => true;
 T.keyName = (k) => '/' + k; // (the Graffiti command stroke, then the letter)
 // Creation's own menu bar, MBAR 1300 (tFRM 1200's menu; FUN_00039980): one menu, Game, with About Spaceward Ho!… (FUN_000399f6: About,
-// back to Creation), Rank History… (FUN_00039a66) and Preferences… (FUN_00039ad0). Its width is reckoned as MBAR 1000's Game (LIKELY).
-// Preferences is the page's window: Creation's, parked unseen while it is up, comes back after.
-const CREATION_MENU = { Game: [[tl('About Spaceward Ho!…'), () => pdOpen(PDF.about)], [tl('Rank History…'), () => pdOpen(PDF.ranks)], [tl('Preferences…'), () => creationPrefs()]] };
+// a separator, Rank History… (FUN_00039a66) and Preferences… (FUN_00039ad0); its bounds MBAR 1300's own (6, 14, 122, 38). (Seen on the
+// emulator 22 Dec 2026, pixel for pixel.) Preferences is the page's window: Creation's, parked unseen while it is up, comes back after.
+const CREATION_MENU = { Game: [[tl('About Spaceward Ho!…'), () => pdOpen(PDF.about)], '-', [tl('Rank History…'), () => pdOpen(PDF.ranks)], [tl('Preferences…'), () => creationPrefs()]] };
 function creationPrefs() {
   const a = API(), UI = a.UI, back = UI.modal, onClose = UI.onClose; if (!back) return;
   back.style.display = 'none'; UI.modal = null; UI.onClose = null; CR.away = true; openPalmPrefs();
@@ -2240,7 +2270,9 @@ function creationPrefs() {
   const t = setInterval(() => { if (UI.modal || PS.form === 'prefs') return; clearInterval(t); CR.away = false; if (!back.isConnected) return; back.style.display = ''; UI.modal = back; UI.onClose = onClose; if (CR.f) { PS.form = 'creation'; paint(); } }, 100);
 }
 const MENUS = () => { const L = PS.form === 'creation' ? CREATION_MENU : T.menuLayout; return Object.keys(L).map(name => ({ name, items: L[name] })); };
-const itemText = (it) => (typeof it[0] === 'function' ? it[0]() : it[0]);
+// (the MBAR's items end in three full stops, "...", not the font's "…": seen on the emulator 22 Dec 2026)
+const itemText = (it) => String(typeof it[0] === 'function' ? it[0]() : it[0]).replace(/\u2026/g, '...');
+const HOUI_LANG = () => (window.HOUI && window.HOUI.lang) || 'en';
 function menuGeom() {
   const ms = MENUS(); let x = 9;
   return ms.map((m) => {
@@ -2251,27 +2283,45 @@ function menuGeom() {
     const maxW = Math.max(...counted.map(it => width(itemText(it), true)), ...m.items.filter(it => it !== '-').map(it => width(itemText(it), true) - 30));
     const outer = Math.min(158, maxW + (keyed ? 35 : 18));
     g.dx = Math.max(0, Math.min(g.x - 4 - 2, PS.W - 1 - outer)); g.dw = outer;
+    // CONFIRMED (22 Dec 2026): each pull-down's bounds are the MBAR's (MBAR 1000, the Galaxy form's, and 1300, Creation's: x, y 14,
+    // width, height; MENU_BOUNDS); the frame is drawn outside them (drawMenus), the items' words from x + 3. A language whose words
+    // are wider than the English bounds widens them (the remake's reckoning above).
+    const B0 = (PS.form === 'creation' ? MENU_BOUNDS_1300 : MENU_BOUNDS_1000)[m.name];
+    if (B0) { const w = Math.min(PS.W - 2 - B0[0], m.items.every(it => it === '-' || itemText(it) === itemText(it).replace(/\u2026/g, '...')) || HOUI_LANG() === 'en' ? B0[1] : Math.max(B0[1], outer - 2)); g.dx = B0[0] - 1; g.dw = w + 2; }
     let y = 14; g.rows = m.items.map(it => { const r = { it, y, h: it === '-' ? 5 : 11 }; y += r.h; return r; }); g.dh = y - 14;
     return g;
   });
 }
+// the pull-downs' bounds, [x, width] (y 14; the height is the items'), from the program's MBAR resources (1000: Game, Ships, Galaxy,
+// Map; 1300: Creation's Game)
+const MENU_BOUNDS_1000 = { Game: [6, 122], Ships: [4, 154], Galaxy: [7, 151], Map: [50, 108] }, MENU_BOUNDS_1300 = { Game: [6, 122] };
 const PM = { open: false, m: 0, hi: -1 };
 function drawMenus() {
   if (!PM.open) return;
   const gs = menuGeom(), g = gs[PM.m];
   // the bar
   const RW = PS.W; // (a grown screen: the bar as wide as it)
-  fill(1, 1, RW - 3, 12, WHITE); fill(1, 0, RW - 3, 1, BLACK); fill(1, 13, RW - 2, 1, BLACK); fill(0, 1, 1, 12, BLACK); fill(RW - 2, 1, 1, 12, BLACK); fill(RW - 1, 2, 1, 12, BLACK);
+  // (the bar's rounded corners and its shadow's ends are white, the map not showing through: seen on the emulator 22 Dec 2026)
+  fill(0, 0, RW, 14, WHITE); fill(0, 14, 2, 1, WHITE); fill(RW - 2, 14, 2, 1, WHITE); // (and row 14's ends: the emulator)
+  fill(1, 1, RW - 3, 12, WHITE); fill(1, 0, RW - 3, 1, BLACK); fill(1, 13, RW - 2, 1, BLACK); fill(0, 1, 1, 12, BLACK); fill(RW - 2, 1, 1, 12, BLACK); fill(RW - 1, 2, 1, 11, BLACK);
+  fill(2, 14, RW - 4, 1, BLACK); // (the bar's shadow under it: hidden by the map on the main screen, seen over the Creation's title rule)
   gs.forEach((t, i) => { if (i === PM.m) fill(t.x - 4, 1, t.w + 7, 12, PUSHED); text(t.text, t.x, 1, i === PM.m ? WHITE : BLACK, true); });
   // the menu
   const L = g.dx, R = g.dx + g.dw - 1, B = 14 + g.dh;
-  fill(L + 1, 14, R - L - 1, g.dh, WHITE); fill(L, 14, 1, g.dh, BLACK); fill(R, 14, 1, g.dh + 1, BLACK); fill(L, B, R - L + 1, 1, BLACK); fill(R + 1, 15, 1, g.dh + 1, BLACK); fill(L + 1, B + 1, R - L + 1, 1, BLACK);
+  // CONFIRMED (seen on the emulator 22 Dec 2026, Palm OS 4.1): a white margin of 1 round it all from row 15; the
+  // frame: left at x - 1 (rows 14 to B - 1), right at x + w (14 to B), the foot at B from x to x + w (its left corner white);
+  // the shadow: x + w + 1, rows 15 to B - 1, and row B + 1 from x + 1 to x + w - 1
+  fill(L - 1, 15, R - L + 4, g.dh + 3, WHITE);
+  fill(L + 1, 14, R - L - 1, g.dh, WHITE); fill(L, 14, 1, g.dh, BLACK); fill(R, 14, 1, g.dh + 1, BLACK); fill(L + 1, B, R - L, 1, BLACK); fill(R + 1, 15, 1, g.dh - 1, BLACK); fill(L + 2, B + 1, R - L - 2, 1, BLACK);
+  // the shortcuts' column: R - 12 - the menu's widest shortcut letter, each "✓" + letter from there (seen on the emulator 22 Dec 2026:
+  // Galaxy, L E A U, at 139; Ships, B S G D R, at 138; Map, + - C F, at 140)
+  const kw = Math.max(0, ...g.rows.filter(r => r.it !== '-' && r.it[5]).map(r => width(r.it[5], true)));
   g.rows.forEach((r, i) => {
-    if (r.it === '-') { for (let x = L + 1; x < R; x += 2) px(x, r.y + 2, BLACK); return; }
+    if (r.it === '-') { for (let x = L + 1 + ((L + 1) & 1); x < R; x += 2) px(x, r.y + 2, BLACK); return; } // (the dots on even x: the emulator, 22 Dec 2026)
     const on = i === PM.hi, c = on ? WHITE : BLACK;
     if (on) fill(L + 1, r.y, R - L - 1, 11, PUSHED);
     text(itemText(r.it), L + 4, r.y, c, true, R - L - 6);
-    if (r.it[5]) text('\u0016' + r.it[5], R - 20, r.y, c, true);
+    if (r.it[5]) text('\u0016' + r.it[5], R - 12 - kw, r.y, c, true);
   });
 }
 function menuHit(x, y) {
@@ -2461,16 +2511,33 @@ T.starLook = (look, ctx) => {
 const BUSY = { t: null, at: 0 };
 function busyOver() {
   de.classList.toggle('palmbusy', !!BUSY.t && ON());
-  if (!BUSY.t || !ON() || !fb) { const h = document.querySelector('.palminf[data-id="palm-processing-turn"]'); if (h) h.remove(); return; }
+  if (!BUSY.t || !ON() || !fb) return;
   const s = BUSY.t, tw = width(s, true), x = Math.trunc((PS.W - tw) / 2) - 4, y = Math.trunc((PS.H - 11) / 2) - 4, w = tw + 8, h = 11 + 8;
   fill(x, y, w, h, entry(1)); bareFrame(x, y, w, h, entry(20)); text(s, x + 4, y + 4, entry(20), true);
-  palmInferred('palm-processing-turn', y + 2); // (built from the code: no capture of it yet)
   fbCtx.putImageData(img, 0, 0);
 }
+// the licensee (Jake's rule, as js/skins/w95/screen.js licensee95): the signed-in account's display name, else the name this browser
+// kept from it, else the New Game name; never an e-mail address
+function palmLicensee() {
+  const ls = (k) => { try { return localStorage.getItem(k) || ''; } catch (e) { return ''; } };
+  const own = (n, u) => !!n && !/@/.test(n) && n !== 'Guest' && n !== 'Signed in' && (!u || n !== u.email);
+  const C = window.HOCLOUD, u = C && C.user; let name = '';
+  if (u) { if (!u.anonymous && own(u.name, u)) name = u.name; } else if (!(C && C.known) && own(ls('ho5.cloud.name'))) name = ls('ho5.cloud.name');
+  return name || ls('ho5.name');
+}
+// a player's surrender as the Palm keeps it (+0x8c): -1 none, the player count for no one, else the player's number
+const palmSurr = (G, pid) => { const t = G.players[pid].surrenderTo; return t == null ? -1 : t === -1 ? G.players.length : t; };
+// Play One Turn For Me (FUN_0002d14a, the menu's 0x4ba; js/skins/classic/ui.js playOneTurn): " Calculating Turn…" for 2 seconds while
+// the computer plans, the turn not ended; asked again in the same turn, Talt 2300 "The computer has already calculated your move for
+// this turn." (the program's string; both seen on the emulator 22 Dec 2026)
+T.calculating = () => { if (!ON()) return; const at = Date.now(); BUSY.t = TL(' Calculating Turn\u2026'); BUSY.at = at; BUSY.auto = false; busyOver(); setTimeout(() => { if (BUSY.at === at) { BUSY.t = null; paint(); } }, 2000); };
+T.onePlanned = () => palmAlert(2300, [TL('The computer has already calculated your move for this turn.')]);
 const prevBusy = T.busy;
 T.busy = (on) => {
   if (ON()) {
-    if (on) { BUSY.t = TL(autoOn() ? ' Calculating Turn\u2026' : ' Processing Turn\u2026'); BUSY.at = Date.now(); BUSY.auto = autoOn(); busyOver(); }
+    // (" Calculating Turn…" only while the computer plays your turn, FUN_0002d14a's test of +0x20e: "Just End My Turns" shows
+    // " Processing Turn…" alone; seen on the emulator 22 Dec 2026)
+    if (on) { const a = API(), mine = a && a.G && a.G.players[a.ME]; BUSY.t = TL(autoOn() && mine && mine.auto ? ' Calculating Turn\u2026' : ' Processing Turn\u2026'); BUSY.at = Date.now(); BUSY.auto = autoOn(); busyOver(); }
     else if (BUSY.auto) interesting(); // (the box stays while the run goes on: cleared when E's "A" goes)
     else { const at = BUSY.at; setTimeout(() => { if (BUSY.t && BUSY.at === at) { BUSY.t = null; paint(); } }, 2600); } // (a turn that failed: no afterTurn)
   }

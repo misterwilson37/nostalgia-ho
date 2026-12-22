@@ -24,12 +24,7 @@ the mark out, and move the row to its version's "captured" notes.
 | `mac505-hope` | Mac 5.0.5 (mac5) | Misery, Sadness, Despair... (Abandon Hope, PPob 158) | Evacuate Planet on your colony named Hope: one time in three the question comes in this window | Jake |
 | `ios-ipad-battle` | iOS 1.2.9 (ios, on an iPad-sized screen) | The battle screen's iPad layout (BattleStageLayer's iPad branch) | Any battle on an iPad | Jake (an iPad) |
 | `mac301-alerts-not-seen` | Mac 3.0.1 (mac3, mac3c) | The alerts no 3.0.1 game has shown (the rest were captured on 6 Dec): Quick Help 3010 (no caller found in the code, nor a menu item in the running program, 21 Dec 2026: it can't be captured), ~~Ship 3030~~ (captured 21 Dec 2026 in Basilisk II, the star renamed in memory; Hope 3020 was seen in Mac 4.0.5, whose alert resources are 3.0.1's byte for byte), Play a Game 3180 (Player Password "Joshua"; the remake keeps no password, so it never asks), Save Before Closing 5000 (the remake saves by itself, so it never asks) | 3180 and 5000 not reached in the remake; 3010 has no way in | Jake or Claude |
-| `palm-send-message` | Palm OS 5 1.0.4 (palm) | Send Message (tFRM 2600, FUN_00075266 / FUN_000754b6: To Whom, Say What) | Galaxy menu > Send Msg To… | Jake |
-| `palm-surrender` | Palm OS 5 1.0.4 (palm) | Surrender (tFRM 2700) | Galaxy menu > Surrender To… | Jake |
 | `palm-congratulation` | Palm OS 5 1.0.4 (palm) | Congratulation! (tFRM 2900: the new rank, what it unlocks, name a star) | Win a game that brings a new rank, then close Game Over | Jake |
-| `palm-armageddon` | Palm OS 5 1.0.4 (palm) | Armageddon (tFRM 3300: the words, the picture 9401 / 9402, On / Off, and its two alerts) | Galaxy menu > Armageddon…, then On and OK | Jake |
-| `palm-about` | Palm OS 5 1.0.4 (palm) | The splash and About (tFRM 1100: Tbmp 1007, the version, the © lines, OK) | Start the program, or Game menu > About Spaceward Ho!… | Jake |
-| `palm-processing-turn` | Palm OS 5 1.0.4 (palm) | The turn's busy box (" Processing Turn…", and " Calculating Turn…" under Auto Play: its place, frame and colours) | Tap E (End Turn) and catch the screen in the 2 seconds it shows; or run Auto Play | Jake |
 
 ## In the original, not built yet
 
@@ -62,11 +57,15 @@ The rule: what the original shows, the remake shows; a capture missing is no rea
   battle window's luck pictures, the rivals' home line in the players list, the About box's animation, and the start-up windows (Please
   Identify Yourself, Waiting For Other Players). No gaps. "Save changes?" is settled: it shows on New, Open or Exit when a one-human game
   has changed; the remake keeps the game as it goes, so it has nothing to ask.
-- **Palm OS 5 1.0.4:** marked above: Send Message, Surrender, Congratulation!. Smaller parts no capture shows yet: the $ form's scroll
-  bar (five or more colonies), the Creation form's Best Buddies box (rank 22 and up), Organize Fleets' Delayed Arrival ticked and its
-  lists past three piles, the zoom-3 map's nova and gone stars, an evacuating colony's red line, a fleet's route dashes past its fuel,
-  Creation's menu (MBAR 1300), the battle's scroll arrows (four rows or more), another player's hat in List All. From the display
-  audit (docs/display/palm5.json, docs/status-palm.md 8), which found these last three.
+- **Palm OS 5 1.0.4:** marked above: Congratulation! (the emulator's game wouldn't reach a win: 22 Dec 2026). **Captured on the
+  emulator, 22 Dec 2026** (CloudPilot, exact 160 x 160 frames, private repo `audit/palm-5/captures-emu-22dec/`), and now matching the
+  remake pixel for pixel but for the game's own state: Send Message and its Say What list, Surrender and its list, Armageddon off and on
+  and its alert, About, Processing Turn and Calculating Turn, the four menus and Creation's (MBAR 1300), Auto Play, Rank History,
+  Preferences, Quit Current Game, the Creation form and "The computer has already calculated your move for this turn.". Smaller parts
+  no capture shows yet: the $ form's scroll bar (five or more colonies), the Creation form's Best Buddies box (rank 22 and up),
+  Organize Fleets' Delayed Arrival ticked and its lists past three piles, the zoom-3 map's nova and gone stars, an evacuating colony's
+  red line, a fleet's route dashes past its fuel, the battle's scroll arrows (four rows or more), another player's hat in List All.
+  From the display audit (docs/display/palm5.json, docs/status-palm.md 8), which found these last three.
 
 ## DOS 2.0 (DOSHO.EXE)
 

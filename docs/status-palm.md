@@ -505,3 +505,16 @@ battle's tick rate) are read now, in the program and the m505 ROM (Dec 2026). Th
 six gaps with their reasons). What is left: the gaps' readings (the two for the device). 5.0.5's New Game window
 locks the same choices by rank (its table is the Palm's, value for value) and does so in the remake now, greyed with " (Need more
 MPs)"; the Palm, 5.0.5, iOS and Android share one master-point total (docs/original-findings.md 13).
+
+**22 Dec 2026, the emulator's exact frames** (CloudPilot's own 160 x 160 framebuffer, private repo `audit/palm-5/captures-emu-22dec/`):
+compared pixel for pixel with the remake, and now the same but for each game's own state: the four menus and Creation's (MBAR 1300, with
+its separator; the bar's shadow row under it, the pull-downs' bounds the MBARs' own, the shortcuts' column R - 12 - the widest letter),
+About, Send Message and its list, Surrender and its list, Armageddon off and on and its alert, Processing Turn and Calculating Turn,
+Auto Play, Rank History, Preferences, Quit Current Game, the Creation form, and Talt 2300 "The computer has already calculated your move
+for this turn." What it changed: the Palm OS palette (the colour cube is 215 entries, its last black left out, so every grey and extra
+of an 8-bit picture was a step off: `tools/extract/palm.py`, every picture re-extracted), the modal and bare frames' corners, the popup
+lists' frame and wipe, the slider's halves (w / 2 each), the form title (its words' width + 5, the words at y 2), the popup triggers'
+words at +15 and a 13-high one 1 lower, the Creation's blank name ("Peter", the program's own, after the account's name), Surrender's
+list as the Palm's own ("No one", then "Don't Surrender" while surrendering: FUN_00074e1a), and Play One Turn For Me plans only (as
+5.0.5 and iOS; asked again, the alert). Not captured: Congratulation! (a win; the emulator's game, with the computer playing for me,
+didn't grow), and the smaller parts docs/missing-screenshots.md lists.

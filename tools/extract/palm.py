@@ -23,9 +23,12 @@ depth and screen density, each pointing to the next. Each bitmap:
 flags: 0x8000 compressed, 0x4000 has its own colour table, 0x2000 has a
 transparent colour. Compression: 0 scanline (per row, a byte of flags for
 each 8 bytes saying which differ from the row above), 1 RLE (count, byte),
-2 PackBits. 8-bit pixels index the Palm OS system palette: 6x6x6 colours,
-the first 108 with blue FF, CC or 99 and the rest with 66, 33 or 00 (red
-outermost, green innermost), then ten greys and five extra colours.
+2 PackBits. 8-bit pixels index the Palm OS system palette: the 6x6x6 colours
+but their last (black), so 215 (the first 108 with blue FF, CC or 99 and the
+rest with 66, 33 or 00; red outermost, green innermost), then at 215 ten greys
+and at 225 five extra colours, then black. (Seen on the emulator, 22 Dec 2026:
+an m515 draws index 215 as #111111 and 226 as #800000; with the black kept in
+the cube every grey and extra came out one step off.)
 The best bitmap of each family is saved: double density (320x320
 screens) where there is one, else the 160x160 one.
 """
@@ -49,7 +52,7 @@ def prc(path):
 
 def palette():
     v = [0xFF, 0xCC, 0x99, 0x66, 0x33, 0x00]
-    pal = [(r, g, b) for half in (v[:3], v[3:]) for r in v for b in half for g in v]
+    pal = [(r, g, b) for half in (v[:3], v[3:]) for r in v for b in half for g in v][:215]
     pal += [(x, x, x) for x in (0x11, 0x22, 0x44, 0x55, 0x77, 0x88, 0xAA, 0xBB, 0xDD, 0xEE)]
     pal += [(0xC0, 0xC0, 0xC0), (0x80, 0, 0), (0x80, 0, 0x80), (0, 0x80, 0), (0, 0x80, 0x80)]
     return pal + [(0, 0, 0)] * (256 - len(pal))
