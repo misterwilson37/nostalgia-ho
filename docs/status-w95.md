@@ -192,14 +192,17 @@ within a pixel of shots 032 and 050). The game's own dialogs have no access lett
   drawn as a Windows 95 tab control; the first book chosen as it opens (shot 284).
 - **The Armageddon questions differ on purpose:** both programs draw each from a list at random (strings 299-303, then 304-309).
 - **Galaxy menu:** Statistics and "Armageddon" show in every 4.0.5 game tried here (405, mac405, 301 rules; title screen; modern on);
-  where Jake saw "Armageddon device" and no Statistics is to find out (another ruleset in this skin, the DOS one, has neither).
+  ~~where Jake saw "Armageddon device" and no Statistics is to find out~~ (22 Dec 2026, not reproduced: "Armageddon device…" is the
+  classic page's menu word, and the w95 skin's own Galaxy menu replaced it every time tried here, at 1024 x 768, 844 x 390 and 600 x 400
+  with 405 rules and at 1024 x 768 with 301, mac405, original, dos, 12, ios and palm: Statistics in all, Armageddon in all but dos and 12,
+  which have no Armageddon device. Jake to say if it comes back, and where).
 
 ## Next
 
 All twelve units have had a pass. What is left, in order of value:
 1. Jake's look at `audit/win-4.0.5/remake-compare/` (private repo) and the preview; fix what he reports.
-2. The rules questions under "Needs a shared file" (fleet wording in reports, Dip Into Savings, the program's
-   defaults, Organize, Statistics, Battle Speed's range, battle luck, rivals' home stats, Ship Power): for the main session or Jake.
+2. ~~The rules questions under "Needs a shared file"~~ (22 Dec 2026: every one is done or answered there, the last on 7 Dec; this
+   line had not been struck).
 3. Each unit's "Left" notes:
    none of the units' own; the shared-file questions below.
 4. ~~Merging~~ (done: the 18 Nov work branch is in `main`).

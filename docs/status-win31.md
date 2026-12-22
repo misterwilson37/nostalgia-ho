@@ -121,7 +121,7 @@ Everything they settle, each compared beside the remake:
 ## Next
 
 1. Jake's look at the preview: the menus, the bubble, the system menu, the dialogs' places.
-2. "Needs a shared file" above (the main session or Jake).
+2. ~~"Needs a shared file" above~~ (22 Dec 2026: its one item was fixed on 28 Nov; this line had not been struck).
 3. Done 28 Nov (commit 2e1b1f6): eliminated players crossed out (shot 39; ticked too, rows 18 apart), the battle's cross through the 16 colours on shot 49's
    pixels, the hidden side's two lines at the program's 155, 95, New Game's "Writing New Game File..." Status window; and the battle window's place, which the
    placement rule had moved twice (now its own 32, 19). The audit's 4 gaps left: Close's empty main window (skipped, Jake 28 Nov), a letter flashing an ALERTBOX
