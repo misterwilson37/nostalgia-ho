@@ -77,11 +77,15 @@ same). Play alone (200) only in part (its name differs).
   a 6 x 6 dot; it was the browser's): 4.0.5's radios 0 pixels off; 3.0.1's sit where the OS 9 capture's do (the same offset as its scroll
   bar; that capture's fonts and controls are OS 9's, so it is compared by place, not by pixel).
 
-**Still open (21 Dec 2026):** a name too wide for its cell (ExtraLarge, Humongous) is set condensed by LDEF 1001 (`TextFace` $20); the
-captures show the System's own condensed letters, narrower than plain Geneva 9 less a pixel a letter, which the remake doesn't have: it
-squeezes the word to the cell. 4.0.5's dimmed Config… is a dither in capture 10 (a black-and-white Mac) and grey in the colour skins, as
-colour System 7 draws it; not checked in the black-and-white skin. Play alone (200) in part; Revert has no capture yet; Mac 2.0.1's Create
-New Galaxy has no capture to set its list frames against (its cells changed with LDEF 1001's code, the frames not).
+**Still open (21 Dec 2026), and what became of it:** ~~a name too wide for its cell~~ (22 Dec 2026: LDEF 1001 sets it condensed,
+`TextFace` $20, and the capture's letters are the plain Geneva 9 ones a pixel closer each, every gap the plain advance less 1; the remake
+squeezed the word instead. Now letter-spacing -1, centred on that width. The one wider gap was a space: the program's word is "Extra Large"
+(STR# in 2.0.1, 3.0.1 and 4.0.5), which 3.0.1's and 4.0.5's lists and 4.0.5's waiting window had as "ExtraLarge". 4.0.5's Create New Galaxy
+is now 54 pixels from shot 002, all of them the pointer; 3.0.1's 491 from 165, the players' number and the pointer). ~~Revert has no
+capture~~ (22 Dec 2026: nothing to capture: Revert To Saved is always dimmed, the remake saving every change, so its ALRT 5080 never
+shows). Play alone (200): only its name differs, game state. Still open: 4.0.5's dimmed Config… is a dither in capture 10 (a black-and-white
+Mac) and grey in the colour skins, as colour System 7 draws it; not checked in the black-and-white skin. Mac 2.0.1's Create New Galaxy has
+no capture to set its list frames against (its cells changed with LDEF 1001's code, the frames not).
 
 **(a3) ~~Open~~ Fixed (21 Dec 2026), the phone:** `node tools/real-play.js --quick --skin=mac3c --rules=301 --size=phone-l` failed its
 send-fleet step ("dragging the fleet to star N left its destination at null") three runs in three, also on the code of `d452ed1`. The skin's
@@ -94,7 +98,7 @@ the fleet (the line and distance drawn, as the mouse's), a drag on empty map pan
 phone-l, all four pass (all four failed on the old code); real-play --quick for classic, mac12, mac3c, mac4c and ios at phone-l and
 desktop, 28 runs in 28.
 
-**(a3b) Open (21 Dec 2026), the iPad size:** `--size=pad` (1024 x 768) with mac3c and rules 301 fails most runs (three in four; also
+**(a3b) ~~Open~~ Fixed (22 Dec 2026), the iPad size:** `--size=pad` (1024 x 768) with mac3c and rules 301 fails most runs (three in four; also
 before the fix above) at its first End Turn: real-play's tap on End Turn gets pointerdown, touchstart, pointerup and touchend, an ordinary 46 ms
 tap on the button's picture, but Chromium sends no click, so the turn stays in 2000, where the map takes no clicks (`mapClickOff`, the
 original's), and the later send-fleet fails too. Passing runs are the same events with the click. Not reproduced outside real-play (a
@@ -104,6 +108,14 @@ pass; one bar drag is enough; leaving out the scroll into view or the colony tap
 same button, still in the page, and no mouse events follow; a second tap works (click and dblclick). No scroll events, the page at scale 1.
 Tried with no effect, and taken out again: `touch-action: manipulation` on the buttons, drawing into the bar's old canvas instead of
 replacing it during the drag, waiting in the tool for the question to settle. Cause still not found.
+**22 Dec 2026, found and fixed:** real-play lets go of a canvas bar at full speed, straight after its last move (its other bars it holds
+60 ms first); with a 120 ms hold before letting go the runs pass. Chromium took the drag for a fling, `touch-action: none` on the panes
+notwithstanding, and the first tap afterwards only stopped the fling: no mouse events, no click (the second tap's dblclick shows it had
+counted the first). A person who flicks a bar on Chrome could meet it too. Ruled out on the way, each tried alone and both together:
+the cancelled pointerdown (`preventDefault` only for the mouse) and the pane replaced under the finger (the touch events then aim at a
+node out of the page; kept in the page, they arrive, and the tap still failed). The fix: each pane canvas (`qdCanvas`) consumes a
+finger's `touchmove`, so no scroll gesture starts; on the canvas itself, since a drag replaces it. Real-play mac3c/301/pad, unchanged and
+letting go at speed: four runs in four pass (three in four had failed), as do mac4c/mac405, mac3c/mac405 and mac4c/301 at pad.
 
 **(b) Small fixes, the original's code already read:**
 1. ~~The Preferences' choices that changed nothing~~ (done 7 Dec): Show Fleets Paths now hides the paths when off (`fleetPaths301`;

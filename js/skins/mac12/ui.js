@@ -1629,11 +1629,13 @@ function cells20(cols, rows, cells, o) {
   };
   // (LDEF 1001, the same code in 2.0.1, 3.0.1 and 4.0.5: Geneva 9; a name wider than the cell is set condensed (TextFace $20) and measured
   // again; it is drawn from (left + right - width) / 2, a whole pixel: shot 002's names to the pixel; CSS's centring had put the even-width
-  // ones on half pixels, blurred. The System's condensed letters aren't reproduced: a too-wide name is squeezed to the cell. 21 Dec 2026)
+  // ones on half pixels, blurred. 21 Dec 2026.) Condensed, a bitmap font's letters are the plain ones a pixel closer each (shot 002's
+  // "Extra Large" and "Humongous", every gap the plain advance less 1; 22 Dec 2026): letter-spacing -1, and the width so measured is
+  // QuickDraw's condensed StringWidth, centred the same way.
   const fitNames = () => { for (const n of box.querySelectorAll('.n20')) {
-    Object.assign(n.style, { transform: '', right: 'auto', textAlign: 'left', overflow: 'visible' }); const w = n.offsetWidth;
-    if (w > W) Object.assign(n.style, { left: '0', right: '0', textAlign: 'center', transform: `scaleX(${(W - 1) / w})` });
-    else n.style.left = Math.floor((W - w) / 2) + 'px'; } };
+    Object.assign(n.style, { transform: '', right: 'auto', textAlign: 'left', overflow: 'visible', letterSpacing: '' }); let w = n.offsetWidth;
+    if (w > W) { n.style.letterSpacing = '-1px'; w = n.offsetWidth; }
+    n.style.left = Math.floor((W - w) / 2) + 'px'; } };
   draw(); fitNames(); setTimeout(fitNames, 0);
   return { el: box, set(c, s2) { cells = c; sel = s2 == null ? null : s2; draw(); } };
 }
@@ -1744,7 +1746,7 @@ function createGalaxy301(f) {
     { sel: 'm_shape', rect: [40, 170, 87, 442], icons: [3020, 3021, 3022, 3023, 3024, 3025], names: ['Circle', 'Random', 'Ring', 'Spiral', 'Grid', 'Cluster'], label: ['Galaxy Style:', [20, 170, 38, 262]] },
     { sel: 'm_density', rect: [40, 10, 87, 102], icons: [3050, 3051], names: ['Dense', 'Sparse'], label: ['Galaxy Density:', [20, 10, 38, 119]] },
     { sel: 'm_iq', rect: [120, 10, 167, 192], icons: [3030, 3031, 3032, 3033], names: ['Dumb', 'Average', 'Smart', 'Diabolical'], label: ['Computer Intelligence:', [100, 10, 118, 190]] },
-    { sel: 'm_size', rect: [120, 220, 167, 447], icons: [3040, 3041, 3042, 3043, 3044], names: ['Small', 'Medium', 'Large', 'ExtraLarge', 'Humongous'], label: ['Galaxy Size:', [100, 220, 117, 342]] }];
+    { sel: 'm_size', rect: [120, 220, 167, 447], icons: [3040, 3041, 3042, 3043, 3044], names: ['Small', 'Medium', 'Large', 'Extra Large', 'Humongous'], label: ['Galaxy Size:', [100, 220, 117, 342]] }];
   const comp = field('computers'), years = field('m_years'), all = field('alliances'), parts = [];
   // (the list's own rectangle framed, as 4.0.5's: capture 165; it had been a pixel outside. 21 Dec 2026)
   const frame = (r) => el('div', { style: at20(r) + ';border:1px solid #000;box-sizing:border-box' });
@@ -1788,7 +1790,7 @@ function createGalaxy405(f) {
     { sel: 'w_density', rect: [40, 8, 87, 100], icons: [3050, 3051], names: ['Dense', 'Sparse'] },
     { sel: 'w_shape', rect: [40, 160, 87, 432], icons: [3020, 3021, 3022, 3023, 3024, 3025], names: ['Circle', 'Random', 'Ring', 'Spiral', 'Grid', 'Cluster'] },
     { sel: 'w_iq', rect: [116, 8, 163, 190], icons: [3030, 3031, 3032, 3033], names: ['Dumb', 'Average', 'Smart', 'Diabolical'] },
-    { sel: 'w_size', rect: [116, 204, 163, 431], icons: [3040, 3041, 3042, 3043, 3044], names: ['Small', 'Medium', 'Large', 'ExtraLarge', 'Humongous'] }];
+    { sel: 'w_size', rect: [116, 204, 163, 431], icons: [3040, 3041, 3042, 3043, 3044], names: ['Small', 'Medium', 'Large', 'Extra Large', 'Humongous'] }];
   const parts = [];
   // (the list's own rectangle framed, the cells just inside it: shot 002; it had been drawn a pixel outside, a white line between. 21 Dec 2026)
   const frame = (r) => el('div', { style: at20(r) + ';border:1px solid #000;box-sizing:border-box' });
@@ -1880,7 +1882,7 @@ function wait405(f) {
   const opt = (n) => { const e = f.querySelector(`[name="${n}"]`); return e && e.selectedOptions[0] ? e.selectedOptions[0].textContent : ''; };
   const ICON = { w_shape: { circle: 3020, random: 3021, ring: 3022, spiral: 3023, grid: 3024, cluster: 3025 }, w_size: { small: 3040, medium: 3041, large: 3042, xl: 3043, huge: 3044 },
     w_density: { dense: 3050, sparse: 3051 }, w_iq: { dumb: 3030, average: 3031, smart: 3032, diabolical: 3033 } };
-  const NAME = { xl: 'ExtraLarge', huge: 'Humongous' };
+  const NAME = { xl: 'Extra Large', huge: 'Humongous' }; // (the STR# words, with the space, in 2.0.1, 3.0.1 and 4.0.5 alike)
   const t = (s0, top) => raw('span', s0, { style: `position:absolute;left:100px;top:${top}px;white-space:nowrap;font:12px/10px 'Mac Geneva 9', Geneva, sans-serif` });
   const icons = ['w_shape', 'w_size', 'w_density', 'w_iq'].flatMap((n, i) => { const val = v(n), im = a.IMG['dos:i' + ICON[n][val]], x0 = 100 + 50 * i;
     return [im ? el('img', { src: im.src, alt: '', style: `position:absolute;left:${x0}px;top:55px;width:32px;height:32px;image-rendering:pixelated` }) : null,
@@ -3369,6 +3371,11 @@ function qdCanvas(w, h, label) { // a box drawn at twice its pixels, as wide as 
   let lastR = null;
   const K = QK(), c = A().el('canvas', { class: 'qd12', width: w * K, height: h * K, role: 'img', 'aria-label': label || '' });
   c.style.aspectRatio = w + ' / ' + h; c.dataset.k = String(K);
+  // (a finger's moves on a pane are its own (the bars, the lists' arrows): consumed, so Chromium starts no scroll gesture. Let go while still
+  // moving, as a flick, it took the drag for a fling (touch-action: none notwithstanding) and swallowed the next tap to stop it: End Turn's,
+  // real-play at the iPad size, docs/status-301.md (a3b). On the canvas itself: a drag replaces the pane, and an event aimed at a node out of
+  // the page never reaches the document. 22 Dec 2026)
+  c.addEventListener('touchmove', (e) => { if (e.cancelable) e.preventDefault(); }, { passive: false });
   const x = c.getContext('2d'); x.setTransform(K, 0, 0, K, 0, 0); x.fillStyle = '#fff'; x.fillRect(0, 0, w, h);
   x.textBaseline = 'alphabetic'; x.fillStyle = '#000'; x.strokeStyle = '#000'; x.lineWidth = 1;
   const api = {
