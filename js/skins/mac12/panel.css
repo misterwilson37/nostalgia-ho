@@ -340,7 +340,12 @@ html.mac75.macfam #msg.et301 { top: 3px; left: 4px; }
    field's text black with white letters. */
 html.mac301 .dl20 button.ok20 { background: #fff !important; color: #000 !important; border: 1px solid #000 !important; box-shadow: none !important; }
 html.mac301 .dl20 button.ok20:active:not(:disabled) { background: #000 !important; color: #fff !important; }
-html.mac301 .dl20 button.ok20:disabled { color: #999 !important; border-color: #999 !important; opacity: 1; }
+html.mac301 .dl20 button.ok20:disabled { opacity: 1; }
+/* dimmed, the frame stays black and the word is drawn through the 50% grey pattern (QuickDraw's grayish text), not grey: Jake's captures,
+   4.0.5's Config… under System 7 (capture 10) and its Build's "-" under System 7.5 (shot 015). The checker lies from the dialog's corner
+   (snapTitles301 sets its place), black where x + y is odd: Auto Play now 0 pixels from capture 10. 22 Dec 2026 */
+html.mac301 .dl20 button.ok20:disabled > span { color: transparent !important; background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='2' height='2' shape-rendering='crispEdges'%3E%3Cpath d='M1 0h1v1H1zM0 1h1v1H0z'/%3E%3C/svg%3E") 0 0 / 2px 2px;
+  -webkit-background-clip: text; background-clip: text; }
 html.mac301 .dl20 button.ok20:focus-visible { outline-offset: 1px; }
 /* System 7's push buttons, to the pixel (capture 208, Surrender To: Cancel and the default OK, 21 Dec 2026): a rounded rectangle whose corners
    are 4-pixel steps and, round the default one, a 3-pixel ring a pixel outside it with its own steps; drawn from pictures of those pixels
@@ -348,7 +353,8 @@ html.mac301 .dl20 button.ok20:focus-visible { outline-offset: 1px; }
 html.mac301 :is(.dl20 button.ok20, .origdlg > button) { border: 1px solid transparent !important; border-radius: 0 !important; box-shadow: none !important;
   background: transparent !important; border-image: url(data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAkAAAAJCAYAAADgkQYQAAAAQUlEQVR42o2QSQoAMAwCnf7/z/ZQaJZSiCcDEyNBVU6ebixJdjAQzLoRdo3MC2e2fgK0NNAYIpV8TpXiHcwzkz9t0LEQFnuaC3sAAAAASUVORK5CYII=) 4 fill / 4px !important; }
 html.mac301 :is(.dl20 button.ok20, .origdlg > button):active:not(:disabled) { background: transparent !important; border-image: url(data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAkAAAAJCAYAAADgkQYQAAAAMElEQVR42mNkQAX/kdiM6Iz/DLgBIxMDEYCRgCkMDAwMDESZRLQiRkJOItrhBMMJAFasBBDYI1xwAAAAAElFTkSuQmCC) 4 fill / 4px !important; }
-html.mac301 :is(.dl20 button.ok20, .origdlg > button):disabled { border-image: url(data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAkAAAAJCAYAAADgkQYQAAAASElEQVR42o2QwQ3AMAgDQ9RZYaZjWfpyRfqI8MsGGwS2GoASjwgTf3rT3XumZN6q/AynBuoGoPYaYGS6rtRB36TMPIJd2+RPL+AVTziBLnu+AAAAAElFTkSuQmCC) 4 fill / 4px !important; }
+/* (the classic page's dimmed buttons keep their grey frame: no capture shows one; 22 Dec 2026) */
+html.mac301 .origdlg > button:disabled { border-image: url(data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAkAAAAJCAYAAADgkQYQAAAASElEQVR42o2QwQ3AMAgDQ9RZYaZjWfpyRfqI8MsGGwS2GoASjwgTf3rT3XumZN6q/AynBuoGoPYaYGS6rtRB36TMPIJd2+RPL+AVTziBLnu+AAAAAElFTkSuQmCC) 4 fill / 4px !important; }
 html.mac301 :is(.dl20 button.ok20.def20, .origdlg > button.default) { outline: none !important; }
 html.mac301 :is(.dl20 button.ok20.def20, .origdlg > button.default)::before { content: ''; position: absolute; inset: -5px; border: 8px solid transparent;
   border-image: url(data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABEAAAARCAYAAAA7bUf6AAAAW0lEQVR42t1UMRIAIAgSr/9/2aYGSy2tKUYPEDsukA0hH9gNIrGr5aKB4iMwwOGZaIficCkXzljScSKFy2N6gM9NJFu0YYLLIGbZJNlYRayUDvOboGIQCVP/SQdudg8i7AU4wgAAAABJRU5ErkJggg==) 8 / 8px; pointer-events: none; }

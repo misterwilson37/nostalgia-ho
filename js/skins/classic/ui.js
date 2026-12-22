@@ -6028,8 +6028,11 @@ function skinOSPickers(rulesId) {
     const own = editionSkins(id);
     // (a skin made for another edition's rules, js/skins.js keepRules: the Mac 1.0 skin, which has no rules of its own, stays for 1.2's)
     const cur = window.HOSKINS && HOSKINS.list.find(k => k.id === HOSKINS.current), keep = !!(cur && cur.keepRules === id);
-    fillSkins(skinSel, id, keep && !picked.get('skin') ? cur.id : !picked.get('skin') && own.length ? own[0] : skinSel.value);
-    fillOS(osSel, skinSel.value, HOSKINS.osDefault(skinSel.value)); // a new skin starts in its own look
+    // (a skin already the edition's own stays, with its look: the black-and-white 4.0.5, 3.0.1 and 2.0.1 had turned into their colour twins,
+    // the edition's first, whenever the ruleset was chosen, the same one included. 22 Dec 2026)
+    const was = skinSel.value, wasOS = osSel.value;
+    fillSkins(skinSel, id, keep && !picked.get('skin') ? cur.id : !picked.get('skin') && own.length ? (own.includes(was) ? was : own[0]) : was);
+    fillOS(osSel, skinSel.value, skinSel.value === was && wasOS ? wasOS : HOSKINS.osDefault(skinSel.value)); // a new skin starts in its own look
   };
   return { skinSel, osSel, forEdition };
 }

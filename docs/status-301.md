@@ -83,8 +83,13 @@ squeezed the word instead. Now letter-spacing -1, centred on that width. The one
 (STR# in 2.0.1, 3.0.1 and 4.0.5), which 3.0.1's and 4.0.5's lists and 4.0.5's waiting window had as "ExtraLarge". 4.0.5's Create New Galaxy
 is now 54 pixels from shot 002, all of them the pointer; 3.0.1's 491 from 165, the players' number and the pointer). ~~Revert has no
 capture~~ (22 Dec 2026: nothing to capture: Revert To Saved is always dimmed, the remake saving every change, so its ALRT 5080 never
-shows). Play alone (200): only its name differs, game state. Still open: 4.0.5's dimmed Config… is a dither in capture 10 (a black-and-white
-Mac) and grey in the colour skins, as colour System 7 draws it; not checked in the black-and-white skin. Mac 2.0.1's Create New Galaxy has
+shows). Play alone (200): only its name differs, game state. ~~4.0.5's dimmed Config… is a dither in capture 10~~ (22 Dec 2026: capture
+10 is a colour Mac after all, its frame #ccc, #bbb and #666; a dimmed button keeps its black frame and has its word drawn through the grey
+pattern, as 4.0.5's Build "-" in shot 015 under System 7.5 too. The remake drew both grey. Now the checker from the dialog's corner, black
+where x + y is odd: Auto Play 0 pixels from capture 10, colour skin; the black-and-white skin's Config… the same, its frame and scroll bar
+its own black and white. Found on the way: choosing a ruleset in the New Game window put the edition's first skin in place of the one
+showing, its own twin, so the black-and-white 4.0.5, 3.0.1 and 2.0.1 started as their colour skins; a skin already the edition's own now
+stays, with its look, `js/skins/classic/ui.js` `forEdition`). Still open: Mac 2.0.1's Create New Galaxy has
 no capture to set its list frames against (its cells changed with LDEF 1001's code, the frames not).
 
 **(a3) ~~Open~~ Fixed (21 Dec 2026), the phone:** `node tools/real-play.js --quick --skin=mac3c --rules=301 --size=phone-l` failed its

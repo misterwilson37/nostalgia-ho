@@ -3042,6 +3042,10 @@ function snapTitles301(root) {
     t.style.position = 'relative'; t.style.left = '0px';
     const d = window.devicePixelRatio || 1, x = t.getBoundingClientRect().left * d, f = x - Math.floor(x + 0.001);
     if (f > 0.01) t.style.left = `${+(-f / d).toFixed(3)}px`;
+    // (a dimmed button's word is drawn through the grey pattern, which QuickDraw lines up with the window's origin: the checker placed from
+    // the dialog's corner, panel.css; 22 Dec 2026)
+    const dl = t.closest('.dl20'); if (dl) { const R = dl.getBoundingClientRect(), q = t.getBoundingClientRect(), z = (R.width / dl.offsetWidth) || 1;
+      t.style.backgroundPosition = `${-Math.round((q.left - R.left) / z)}px ${-Math.round((q.top - R.top) / z)}px`; }
   });
   // (the program's dress for the classic page's windows, Compare Players and the rest: their buttons' words are bare text, moved by padding on the right;
   // Compare's OK was at x .5 and drawn soft, capture 067, 21 Dec 2026)
