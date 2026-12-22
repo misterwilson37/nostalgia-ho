@@ -380,7 +380,7 @@ numbered as the German one: 0 to 837 the same, 838 to 843 new):
   density, computer intelligence, skill) and the ship classes' four names (81 to 84) are the
   Amiga's too. The other classes (tanker, dreadnought, bio weapon, decoy) have no Amiga word and
   keep the ruleset's.
-- **Reports in English** (`amigaEnReport`, `AM_EN_REPORTS`): 23 lines, in 14 patterns, that the Amiga
+- **Reports in English** (`amigaEnReport`, `AM_EN_REPORTS`; **in the amiga ruleset since 22 Dec 2026**, `js/rules-amiga.js` `reword`, so every skin playing the Amiga rules shows them, and the Amiga skin playing other rules shows those rules' words): 23 lines, in 14 patterns, that the Amiga
   words differently from the DOS English text the ruleset writes: the five tech messages ("Your RangeTech
   has reached Level 3."), "You abandon %s.", the nova line, "%s has destroyed your colony at %s.",
   the baby boom and the slowed growth, the receiver's "sends a message saying …" lines (605 to

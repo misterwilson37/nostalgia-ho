@@ -613,7 +613,15 @@ function trSuffixes(s) {
   s = String(s).replace(/\{\^\}(\s*)(\S)/g, (m, sp, c) => sp + c.toLocaleUpperCase('tr'));
   return s.replace(/([^\s’'{}]*)([’']?)\{(e|de|den|deki|i|in|le)\}/g, (m, w, ap, code) => w + ap + trEnding(w, code));
 }
-function say(G, text) { return sumText(G, tempText(G, text, reportTemps(G, say0(G, text)))); }
+// rs.reword(G, text, lang): a version whose own wording of some reports differs from the ruleset it builds on (the Amiga's,
+// against DOS 2.0's, in both its official languages) puts it here, over the text in the game's language; null leaves it
+function reword(G, out) {
+  const rs = G && ownRules(G);
+  if (!rs || typeof rs.reword !== 'function') return out;
+  const r = rs.reword(G, out, (G.opts && G.opts.lang) || ownLanguage(rs));
+  return r == null ? out : r;
+}
+function say(G, text) { return sumText(G, tempText(G, text, reportTemps(G, reword(G, say0(G, text))))); }
 // ---------- °C or °F: the player's choice (docs/roadmap.md 4h) ----------
 // API.tempPref() is the page's preference, 'C', 'F' or null: null shows each version, language and
 // skin as released (the default), and the rest of this code does nothing then. A choice changes only what

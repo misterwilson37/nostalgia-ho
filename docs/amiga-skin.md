@@ -574,7 +574,7 @@ the English likewise): the skin's German is the Amiga's own wherever the Amiga h
 the purpose. Replaced: the revert question is the Amiga's string 36 ("Wollen Sie wirklich zum
 zuletzt gespeicherten Spielstand zurückkehren? Alle Änderungen gehen verloren!"); the reports
 the Amiga words differently from the German DOS 2.0 (582, 592, 594, 624 and the exploring report
-600 with its decimal point and °C) are the Amiga's. Left as the remake's, since the Amiga has no
+600 with its decimal point and °C) are the Amiga's (since 22 Dec 2026 the amiga ruleset's, `js/rules-amiga.js` `reword` and the engine's °C, so every skin playing the Amiga rules has them). Left as the remake's, since the Amiga has no
 line (or none of that purpose): "Wählen Sie eine Ihrer Kolonien." and "Wählen Sie eine Flotte."
 (the Amiga does nothing), the scrapping question, "Keine Schiffsbaugelder: Schf. im Sternfenster."
 (the Amiga's nearest line is report 587, "Sie haben auf %s Schiffe in Auftrag gegeben, aber kein

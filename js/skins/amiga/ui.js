@@ -937,55 +937,11 @@ function amigaSay(G, m) {
       if (pref()) return out.replace(/-?[\d.,]+°[CF]?/, temp(F));
       return out;
     }
-    if (lang() === 'en') { const r = amigaEnReport(G, t); if (r != null) return r; }
-    if (lang() === 'de') { const r = amigaDeReport(HO.say(G, t)); if (r != null) return r; }
   }
   return HO.say(G, m.text);
 }
-// German: the reports the Amiga's German words differently from the German DOS 2.0 the ruleset has (texte.pff
-// 582, 592, 594, 624 against HO.PRS 685, 695, 697, 727; 569 is the credit, 600 the exploring report, above; the
-// revolt 581, the volcano 584 and the nova 577 never come up in 2.0), as the Amiga has them
-const AM_DE_REPORTS = [
-  [/^Achtung: Sie terraformen (.+), ein Planet, der niemals Profit abwerfen wird\.$/, (m) => `Achtung: Sie terraformen ${m[1]}, einen Planeten, der niemals Profit abwerfen wird.`], // 582
-  [/^Ihre Flotte von (.+) kann (.+) nicht mehr erreichen\.$/, (m) => `Ihr ${m[1]} kann ${m[2]} nicht mehr erreichen.`], // 592
-  [/^Die Flotte von (.+) macht halt auf (.+) auf dem Weg nach (.+)\.$/, (m) => `Die Flotte von ${m[1]} wurde bei ${m[2]} auf dem Weg nach ${m[3]} aufgehalten.`], // 594
-  [/^Sie wurden aus dem Spiel gelöscht\.$/, () => 'Sie werden aus dem Spiel gelöscht.'], // 624
-];
-function amigaDeReport(t) {
-  for (const [re, f] of AM_DE_REPORTS) { const m = re.exec(t); if (m) return f(m); }
-  return null;
-}
-// In English, the reports the Amiga 2.1 words differently from the DOS English the ruleset writes (texte.pff
-// 571-627, docs/amiga-21.md "The Amiga English in the remake"), as the Amiga has them, flaws and all: "RangeTech",
-// "Level", "metall", the backticks, the full stops it leaves out, and the five "You send a message saying you like
-// %s" lines (615-619), whose one %s the program fills with the RECIPIENT's name (FUN_0010ecd8, types 46-50: its
-// first argument is the player the message went to, the second, which the German format takes, the subject; the
-// patch's fix 'amigaChatNames' shows 2.0's sentence with both). A text no line matches stays the ruleset's. The
-// exploring report with its °C is in amigaSay.
-const AM_TECH = { Range: 'Range', Speed: 'Speed', Weapons: 'Weapon', Shield: 'Shield', Miniaturization: 'Mini' };
-const AM_EN_REPORTS = [
-  [/^Your (Range|Speed|Weapons|Shield|Miniaturization) Technology has reached level (\d+)\.$/, (G, m) => `Your ${AM_TECH[m[1]]}Tech has reached Level ${m[2]}.`], // 571-575
-  [/^You have abandoned (.+)\.$/, (G, m) => `You abandon ${m[1]}.`], // 576
-  [/^(.+) has gone nova\.(?: All inhabitants were killed\.)?$/, (G, m) => `${m[1]} has become Nova. All colonists were vaporized.`], // 577
-  [/^(?!A meteor shower )(.+) destroyed your colony at (.+)\.$/, (G, m) => `${m[1]} has destroyed your colony at ${m[2]}.`], // 578
-  [/^It\u2019s a baby boom! The population at (.+) has started growing quickly\.$/, (G, m) => `It\`s a baby boom! the population at ${m[1]} has started growing quickly.`], // 598
-  [/^(.+)\u2019s population growth rate has slowed\.$/, (G, m) => `${m[1]}\`s population growth rate has slowed.`], // 599
-  // 605-614: "he" and "she", the planet's (605-606, 610-611) and the player's (607-608, 612-613), "owns" (609, 614);
-  // the Amiga's full stop is missing from 608 and all of the she lines
-  [/^(.+) sends a message saying (he|she) (likes|doesn\u2019t like|owns) (.+)\.$/, (G, m) => {
-    const star = G && G.stars.some(x => x.name === m[4]);
-    return `${m[1]} sends a message saying ${m[2]} ${m[3].replace('\u2019', '`')} ${m[4]}${m[2] === 'he' && (m[3] !== 'doesn\u2019t like' || star) ? '.' : ''}`;
-  }],
-  [/^(.+) metal has fallen onto (.+) from your recent battle\.$/, (G, m) => `${m[1]} metall has fallen onto ${m[2]} from your recent battle.`], // 621
-  [/^Oh no! (.+) people were killed when a heavy meteor shower hit (.+)\.$/, (G, m) => `Oh no! ${m[1]} people were crunched when a heavy meteor shower hits ${m[2]}.`], // 622
-  [/^You are not spending any money on technology research\.$/, () => 'You are not spending any money on technology research!'], // 627
-  // 615-619: the recipient where the subject belongs (see above); the patch leaves the ruleset's sentence
-  [/^You sent a message to (.+?) saying you (like|don\u2019t like|own) (.+)\.$/, (G, m) => (HO.fixed(G, 'amigaChatNames') ? null : `You send a message saying you ${m[2].replace('\u2019', '`')} ${m[1]}`)],
-];
-function amigaEnReport(G, t) {
-  for (const [re, f] of AM_EN_REPORTS) { const m = re.exec(t); if (m) return f(G, m); }
-  return null;
-}
+// The reports the Amiga words differently from DOS 2.0, in German and in English, are the amiga ruleset's (js/rules-amiga.js
+// reword, 22 Dec 2026), so HO.say gives them in every skin; with another ruleset the reports are that ruleset's.
 function afterMsg(box, ctx) {
   const card = box.querySelector('.card'), clock = box.querySelector('.clock');
   const m = ctx.inbox && ctx.inbox[ctx.idx];
