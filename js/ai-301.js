@@ -453,24 +453,19 @@ function modifyAlliances(G, p, to, delta) {
 // SendAMessage @95f14: a canned message (at most 10 a turn); to = 'all' is
 // one message to every other player (the receiver "number of players")
 function say(C, to, code, text, extra) {
-  const { G, p } = C;
-  if (to === 'all') {
-    const lim = C.rs.chatLimit;
-    if (lim && (p.chatThisTurn || 0) >= lim) return;
-    p.chatThisTurn = (p.chatThisTurn || 0) + 1;
-    for (const q of G.players) {
-      if (q.id === p.id) continue;
-      if (q.human) E.msg(G, q.id, E.report(55, p.name, text), { icon: 'bad' + p.face + '_' + (p.female ? 1 : 0), chat: true });
-      (q.news = q.news || []).push(Object.assign({ type: 'chat', from: p.id, text, code }, extra || {}));
-    }
-    return;
+  const { G, p } = C, W = C.rs.cannedChat, x = extra || {};
+  if (!E.feature(G, 'chat') || (to !== 'all' && (!G.players[to] || to === p.id))) return;
+  const lim = C.rs.chatLimit;
+  if (lim) { if ((p.chatThisTurn || 0) >= lim) return; p.chatThisTurn = (p.chatThisTurn || 0) + 1; }
+  // (the reports are the Send Message window's own, STR# 1000.35-.62, "%s says, “%s”" and "You told %s …", whoever sends: seen in a computer's messages and in Auto Play's
+  // own, 23 Dec 2026; until then the remake gave a computer's as 5.0's "%s says: %s")
+  const m = Object.assign({ from: p.id, to, code, text, a: x.subject != null ? x.subject : x.star != null ? x.star : 0 }, x);
+  for (const q of G.players) {
+    if (q.id === p.id || (to !== 'all' && q.id !== to)) continue;
+    if (q.human) E.msg(G, q.id, W.said(G, m), { icon: p.human ? 'm9024' : 'bad' + p.face + '_' + (p.female ? 1 : 0), chat: true });
+    (q.news = q.news || []).push(Object.assign({ type: 'chat', from: p.id, text, code }, x));
   }
-  const q = G.players[to];
-  if (!q || to === p.id) return;
-  const before = (q.news || []).length;
-  if (E.sendChat(G, p.id, to, text) === 'limit') return;
-  const n = q.news || [];
-  if (n.length > before) Object.assign(n[n.length - 1], { code }, extra || {});
+  if (p.human) E.msg(G, p.id, W.told(G, m), { quiet: true });
 }
 function msgReactDetermineAllies(C) {
   const { G, p, ai } = C;

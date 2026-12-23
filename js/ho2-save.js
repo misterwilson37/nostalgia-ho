@@ -145,6 +145,7 @@ function battlesOf(G, c, to, warn, mac) {
 // opts.as: whose seat to take (else the first player who is a person); opts.name: a name for a person the file leaves without one
 // buf: the file's bytes, or a Mac's records in the PC's shape ({ records, name, rules }: js/ho-mac-save.js, whose file is named for its galaxy)
 function convert(buf, opts = {}) {
+  if (buf && buf.sh3) return API.sh3(buf, opts); // (Mac 3.0.1's: js/ho3-save.js)
   roman = null; const M = buf && buf.records ? buf : null; if (M) roman = new TextDecoder('macintosh');
   try { return make(M, M ? M.records : chunks(buf), opts); } finally { roman = null; }
 }
@@ -268,5 +269,6 @@ function make(M, c, opts) {
   warn.push('not in the file: the galaxy\'s size and shape as chosen. Not asked: a player\'s password (the remake has none)');
   return { G: HO.load(HO.save(G)), warn };
 }
-return { is, from, chunks, convert, Bytes, TECHS, TYPES };
+const API = { is, from, chunks, convert, Bytes, TECHS, TYPES };
+return API;
 });

@@ -50,7 +50,7 @@ without the originals' files. The originals' saves used below are in the private
 - **Found with it, for every `.HO!` too:** who is out and who has won is told when the player opens the turn, not at End Turn (`CheckEndGame @100702`, the record's +0x40; DOS the same): the remake now adds those reports.
   A game won in an earlier year goes on, as the originals let it (`G.wonFile`).
 - ~~Open: writing one, for the original to open~~ done 23 Dec 2026, next section.
-- **Open:** 3.0.1's (`SH3¶`) and 4.0.5's (`SH4¶`) files, told apart and refused; the remake's own games end at the win, where the originals can be played on.
+- ~~3.0.1's (`SH3¶`) files~~ read and written since 23 Dec 2026 ("Mac 3.0.1", below). **Open:** 4.0.5's (`SH4¶`), told apart and refused; the remake's own games end at the win, where the originals can be played on.
 
 ## There and back: Mac 1.2 and 2.0.1, DOS and Windows 2.0 (23 Dec 2026, `js/ho2-write.js`)
 
@@ -83,10 +83,25 @@ Jake: "you should be able to start a game in 1.2 and move it to the remake and t
 
   Metal is the same to the unit after a turn in each; money and income are the same or a few dollars apart, as a colony's growth is drawn at random (two copies in the remake differ as much).
 - **Checked without the originals** by `node tools/saves-check.js [turns] [files]`: games under each of the three rulesets, played with orders, queues and messages, written, read back, compared and played on.
-- **Open:** Mac 3.0.1's (`SH3¶`) and 4.0.5's (`SH4¶`) saved games, neither read nor written.
-  Seen in 3.0.1's code so far (23 Dec 2026): the header is 0x630 bytes, with the stars' size at its end (+0x62c), and the galaxy's first word 0x300 (`ReadGalaxyInfo @12045c`); the cipher is the same, but leaves the
-  last four or five long words (`Encrypt @1229e8`); the players' records are not resources but pieces 1, 2 and 3 of a store of its own (`DataControl @100004`, `WritePlayerInfo @122728`); a fleet is 0x1c bytes. No
-  3.0.1 or 4.0.5 saved game is in hand: one has to be made in the emulator.
+- ~~Mac 3.0.1's (`SH3¶`) saved games~~ done 23 Dec 2026, next section. **Open:** 4.0.5's (`SH4¶`), neither read nor written; none is in hand, one has to be made in the emulator.
+
+## Mac 3.0.1 (23 Dec 2026, `js/ho3-save.js`)
+
+The same promise: a game begun in 3.0.1 or in the remake goes either way and back, and one nobody touched comes out the same file, byte for byte. Open, Import and Export take it as they take 1.2's.
+
+- **The file** (type `SH3¶`, creator `SH3∆`; `ReadGalaxyInfo @12045c`, `DataControl @100004`, `WritePlayerInfo @122728`, `Encrypt @1206f0`): one data fork, big-endian, so a bare copy without its resource fork is
+  enough. The header (0x630 bytes; +0x628 the galaxy's length, +0x62c where the directory is), the galaxy (0x4e bytes and 0x34 a star), a directory (0x968 bytes: up to 200 rows of kind, number, place, length), then the pieces: kind 1 a
+  player's record (0x1966 bytes), 2 the fleets (0x1c each), 3 the view of the stars (0x2e each), 4 a battle. The battles are plain; the rest is ciphered, XOR 0x29bd5e3a less 0x3d2 a player, but for the last five long words.
+- **Battles** are kept as the two sides and a seed, and fought again to be reviewed (`refight301`): all 96 battles of two games 3.0.1 had saved end as its records say (winner, rounds, ships and people left, metal).
+- **Reports** are 50-byte records, a code and numbers; one table (`REPORTS`) turns them into the remake's words and back. A report 3.0.1 has no words for is left out, and the page says so (none met in the tests).
+- **Not in the file, so not carried:** nothing found. Not carried exactly: a few working figures 3.0.1 leaves behind and never reads again (the star a type was designed at, the computers' scratch mark on a fleet) are kept as they
+  were in its own file, and written plainly for what is new.
+- **Tried in the running 3.0.1** (Basilisk II, System 7.5.3; private repo, `audit/saves-there-and-back/`): a game begun in the remake, at 2450 (the main window, star list, Graph History, a battle reviewed, End Turn); 3.0.1's own "Brawl",
+  played on here to 2300 (the same; its own battle of 2180 reviewed) and End Turn there; "Brawl" at 2270 with two messages, a gift and a route over a stop given here, all carried out there; its own "2010", played on here to 2040, opened.
+  From one save, a turn there and a turn here give the same metal and technology; money and people differ only by the program's dice.
+- **One fault that try showed, fixed and seen right there:** a star colonised in the remake came up in 3.0.1 as "No One"'s, uninhabited; it now opens as your colony, with its people, hat and spending.
+- **Checked without it** by `node tools/saves-check.js [turns] --only=301 [files]`, and the page's Import and Export in all five languages.
+- **Faults of the remake's 3.0.1 that the files showed, fixed the same day:** `docs/status-301.md`, "Found with the saved games".
 
 ## The format, from the code
 

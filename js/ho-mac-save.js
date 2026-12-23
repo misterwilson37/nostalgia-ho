@@ -1,4 +1,4 @@
-// A saved game of the original Mac Spaceward Ho! 1.2 or 2.0.1 as the same game in the remake. File > Open and Import take one (js/skins/classic/ui.js
+// A saved game of the original Mac Spaceward Ho! 1.2 or 2.0.1 as the same game in the remake (3.0.1's is found here too, and read by js/ho3-save.js). File > Open and Import take one (js/skins/classic/ui.js
 // gameFile); tools/ho2-save.js does it from the command line.
 //
 // The game (23 Dec 2026, from 1.2F's own code: ReadGalaxyInfo @1003ca, WritePlayerInfo @101e44, Encrypt @102134, DoBattleStage @d0004, and 2.0.1's, the same):
@@ -192,7 +192,8 @@ async function find(buf, name) {
   let F; try { F = await files(buf, name || ''); } catch (e) { if (e.plus) return { games: [], problem: 'plus' }; throw e; }
   const games = []; let problem = null;
   for (const f of F) {
-    if (!isGame(f.data)) { if (/^SH[345]\xb6/.test(f.type)) problem = problem || 'later'; continue; }
+    if (/^SH3\xb6/.test(f.type)) { games.push({ name: f.name, year: (view(f.data).getUint32(4) ^ 0x29bd5e3a) >> 16, game: { sh3: f.data, name: f.name, rules: '301' }, file: Object.assign(f, { creator: 'SH3\xc6' }) }); continue; } // (3.0.1's: js/ho3-save.js)
+    if (!isGame(f.data)) { if (/^SH[45]\xb6/.test(f.type)) problem = problem || 'later'; continue; }
     try { const game = records(f); games.push({ name: f.name, year: game.records.GMS1.readInt32LE(8), game, file: f }); } catch (e) { if (!e.fork) throw e; problem = 'fork'; }
   }
   return { games, problem: games.length ? null : problem };
