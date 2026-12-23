@@ -6256,7 +6256,7 @@ function openSavedGames(id) {
     openSavedGames(id);
   });
   // the iOS and Android apps' own scene (SavedGameScene): the skin draws it, the page keeps the games
-  if (skinWindow('saved', { id, list: L, open, fromDisk: () => { document.body.append(fileIn); fileIn.click(); }, download, count: () => savedGames(id).length, back: () => { closeScreen(); maybeSaveOffer(); },
+  if (skinWindow('saved', { id, list: L, open, fromDisk: () => { document.body.append(fileIn); fileIn.click(); }, account: CLOUD ? () => { closeScreen(); openAccountSaves(); } : null, download, count: () => savedGames(id).length, back: () => { closeScreen(); maybeSaveOffer(); },
     del: (g) => { try { localStorage.setItem(gamesKey(id), JSON.stringify(savedGames(id).filter(x => x.id !== g.id))); } catch (e) {} },
     mount: (sc) => { closeScreen(); document.body.append(sc); UI.screen = sc; }, close: closeScreen })) { maybeSaveOffer(); return; }
   const rows = L.map(g => el('li', { class: 'sgame' },

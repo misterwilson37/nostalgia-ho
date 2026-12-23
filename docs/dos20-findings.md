@@ -390,7 +390,7 @@ the format; captures in `audit/dos-2.0.1/captures/*-22dec/`, a README each). All
 ### Opening an original's saved game (23 December 2026)
 
 File > Open, the Startup window's Open Game and Import take a `NAME.HO!` of DOS 2.0 or Windows 3.1, as the programs' own Open did (`js/ho2-save.js`, `gameFile` in `js/skins/classic/ui.js`). In the Windows
-look's File Open window the player's computer is the drive `[-c-]` in the Directories list. It plays by the DOS rules in the look in use. A galaxy nobody has joined yet is refused, with a message.
+look's File Open window the player's computer is the drive `[-c-]` in the Directories list, and the account's saved games are the network drive, `[-n-]` (the remake's own). It plays by the DOS rules in the look in use. A galaxy nobody has joined yet is refused, with a message.
 Tested with two games: the 2450 one (DOS's file, and the copy the Windows program saved), and a grid with three computers begun in DOSBox and saved in 2000 and 2050 (private repo,
 `emulators/dosbox/ho-save/samples/`). Opened from the title, during a game, on a phone, in German, in a Mac look; a cut-off file is refused.
 **Open:** the battles, the reports, the computers' plans (they plan afresh) and the players' passwords are not read, so a game with a password opens without asking. No file with two people, or with a
