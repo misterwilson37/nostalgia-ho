@@ -412,6 +412,9 @@ The optional ruleset flags the skins read (`rs.evacuateCommand`, `rs.barScale`, 
   screens; the game's own Open and Import read the same files (`js/ho2-save.js`) (`docs/dos20-findings.md`, "The left panel")
 - `tools/gamefile-check.js`: the Amiga's game file (`js/gamefile20.js`: Import opens an Amiga `NAME.HO!`, and Export saves
   one the Amiga's 2.1 opens): games begun in the remake written, read back and written again the same (`docs/game-file-20.md`)
+- `tools/ho-batch.js MULTI.HO! [--force]`: the Amiga 2.1's overnight play by mail (its BATCH and FORCE tool types): joins each
+  person's `<n>MULTI.HO!`, and plays the year with the remake's Amiga rules once everyone has ended it (or when forced), then
+  splits the game into the persons' files again (`docs/game-file-20.md`, "Play by mail").
 - `tools/decompile/DumpAll.java`: Ghidra script that writes a whole program's decompiled code to one file
 - `tools/extract/`: scripts that pulled the art and sound out of the original game
   (`dos.py` does the same for the DOS 2.0 game's `HO.PRS` and `HOCOLOR.PRS`)

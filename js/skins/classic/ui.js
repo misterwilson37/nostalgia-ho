@@ -6561,6 +6561,28 @@ function exportGame() {
     el('div', { class: 'btns right' }, el('button', { type: 'button', class: 'quiet', onclick: closeModal }, 'Cancel'), el('button', { type: 'submit' }, 'Export')));
   modal('Export this game', f, { cls: 'mid' });
 }
+// Play by mail, the Amiga 2.1's Datei > Aufteilen and Vereinen (js/gamefile20.js split and join; Briefspiel.dok): Split writes a
+// file for each person, "<n><GALAXY>.HO!", as the original does (silently); Join takes those files back. The original reads them from
+// its own disk by name; a browser has to be given them, so Join asks for the files, and knows each by the one player it holds.
+function amigaGameName() { return String(G.galaxyName || (G.opts && G.opts.galaxy) || 'Galaxy').replace(/[\\/:*?"<>|.]+/g, '-').toUpperCase() + '.HO!'; }
+function amigaSplit() {
+  const A = window.HOGameFile20; if (!G || !A) return;
+  let files; try { files = A.split(A.fromGame(HO, G, {}), amigaGameName()); } catch (x) { console.warn(x); toast('This game couldn’t be written as an Amiga game file.'); return; }
+  files.forEach((f, i) => setTimeout(() => downloadBytes(f.bytes, f.name), 400 * i));
+}
+function amigaJoin() {
+  const A = window.HOGameFile20; if (!G || !A) return;
+  const fileIn = el('input', { type: 'file', accept: '.HO!,.ho!', multiple: true, hidden: true, onchange: () => {
+    const list = [...fileIn.files]; fileIn.remove(); if (!list.length) return;
+    Promise.all(list.map(f => f.arrayBuffer())).then((bufs) => {
+      const byN = {};
+      for (const b of bufs) { try { const P = A.parse(b), mine = P.records.filter(x => x.tag === 'PLR'); if (mine.length === 1) byN[mine[0].ver - 1000] = new Uint8Array(b); } catch (x) { /* not a game file: the original skips what it can't read */ } }
+      let J, g; try { J = A.join(A.fromGame(HO, G, {}), byN); g = A.toGame(HO, J.bytes, {}); } catch (x) { console.warn(x); toast('That game file couldn’t be read.'); return; }
+      if (J.joined.length) openGameText(HO.save(g));
+    });
+  } });
+  document.body.append(fileIn); fileIn.click();
+}
 function importGame() {
   const fileIn = el('input', { type: 'file', accept: GAMEFILES, hidden: true, onchange: () => {
     const f = fileIn.files[0]; fileIn.remove();
@@ -8081,7 +8103,7 @@ window.addEventListener('DOMContentLoaded', () => {
     openRadicalHand, showRank, openWinWindows, openYouWon, openYouLost, // (the originals' own windows, for the tests)
     appFleetPaths: (c) => { if (G && UI.view) appFleetPaths(c); },
     quitToTitle, evacuateClick, evacuateHere, evacuateLabel, evacuateShown, // (the iOS skin's evacuate button beside the selected colony's bar)
-    newGameDialog, saveCopy, titleScreen, hideTitle, continueChecked, importGame, exportGame, visibleTo, doEndTurn, flipBarScale, marksScrap, scrapWords, toggleScrapFleet,
+    newGameDialog, saveCopy, titleScreen, hideTitle, continueChecked, importGame, exportGame, amigaSplit, amigaJoin, visibleTo, doEndTurn, flipBarScale, marksScrap, scrapWords, toggleScrapFleet,
     verOpts, modern, wheelRows, wheelList, wheelBox, hotSeat, openGameText, Prefs, savePrefs, switchPlayers, forceEndTurn, openBattleList, openFixSpending, lastBattles, playOneTurn, showMessages,
     // (and the windows tools/ui-lang-audit.js opens in every skin and language)
     openPrefs, openAccount, openHall, hasHall, openMasterList, openRanks, openPoints, awardEditionPoints, recordHall, aiHallRecord, openAIHall, to405, to505, profile, rankOf, renamePlayer, renameChoice, leftoverGate, autoPlayOwn, openAutoPlayPicker, gameCenterRec, // (profile, rankOf: the rank window a skin draws itself)

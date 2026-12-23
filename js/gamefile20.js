@@ -54,7 +54,7 @@ function writer(bytes, le) {
   };
 }
 function cipher(body, player, le) {
-  const out = body.slice(), key = (KEY - KEY_STEP * player) >>> 0, n = (out.length >> 2) - 1;
+  const out = Uint8Array.prototype.slice.call(body), key = (KEY - KEY_STEP * player) >>> 0, n = (out.length >> 2) - 1;
   const dv = new DataView(out.buffer, out.byteOffset, out.byteLength);
   for (let i = 0; i < n; i++) dv.setUint32(i * 4, (dv.getUint32(i * 4, le) ^ key) >>> 0, le);
   return out;
@@ -63,7 +63,7 @@ function cipher(body, player, le) {
 // ---------- the container ----------
 // -> { le, records: [{ tag, ver, name, body }] }, the live records only, bodies deciphered
 function parse(buf) {
-  const bytes = buf instanceof Uint8Array ? buf : new Uint8Array(buf);
+  const bytes = new Uint8Array(buf); // a copy: a Node Buffer's slice() is a view, and the cipher must not change the caller's bytes
   const head = String.fromCharCode(...bytes.slice(0, TEXT.length));
   if (head !== TEXT) throw new Error('not a Spaceward Ho! 2.0 game file');
   const le = bytes[0x1c] === 0x0d; // CR LF: a PC's
@@ -293,7 +293,7 @@ function toGame(HO, buf, opts) {
   });
   // the Compare Players table kept by the turn (header +0x34a: nine figures a player)
   G.cmp = {}; G.players.forEach((p, i) => { G.cmp[p.id] = F.gms.cmp[i].slice(); });
-  G.fromFile.keep = { le: F.le, year: F.gms.year, names: F.gms.names.slice(), battles: F.battles.map(b => ({ ver: b.ver, body: Array.from(b.body) })), w0c: F.gms.w0c, b156: F.gms.b156, poll: F.gms.poll, doneYear: F.gms.doneYear, shape: F.glx.shape, density: F.glx.density, size: F.glx.size, iq: F.glx.iq,
+  G.fromFile.keep = { le: F.le, year: F.gms.year, names: F.gms.names.slice(), battles: F.battles.map(b => ({ ver: b.ver, body: Array.from(b.body) })), w0c: F.gms.w0c, b156: F.gms.b156, poll: F.gms.poll, doneYear: F.gms.doneYear, w2aa: F.gms.w2aa.slice(), fltSlots: F.players.map((P, i) => { const x = parse(buf).records.find(y => y.tag === 'FLT' && y.ver === 1000 + i); return x ? Array.from(x.body) : []; }), shape: F.glx.shape, density: F.glx.density, size: F.glx.size, iq: F.glx.iq,
     iconSet: F.gms.iconSet.slice(), cmpFlat: F.gms.cmpFlat.slice(), turnAt: F.glx.stars.map(s => ({ tOwner: s.tOwner, tPow: s.tPow, tPow2: s.tPow2 })), players: F.players.map(P => P.plr ? { kept: [P.plr.moneyKept, P.plr.incomeKept, P.plr.metalKept], slotRoom: P.plr.slotRoom, fleetRoom: P.plr.fleetRoom, l14: P.plr.l14, w40: P.plr.w40, nReports: P.plr.nReports, reports: P.plr.reports, e98: P.plr.e98, eec: P.plr.eec, aiWords: P.plr.ai.words,
       aiHead: { rebuild: P.plr.ai.rebuild, upfront: P.plr.ai.upfront, addl: P.plr.ai.addl, reqInc: P.plr.ai.reqInc } } : {}) };
   return G;
@@ -346,8 +346,12 @@ function fromRemake(HO, G, le) {
     gms.names[i] = (p.name || '').slice(0, 15); gms.face[i] = p.face != null ? p.face : i;
     // the icon set chosen in Player Registration (the join, 0x10a30c); New Game leaves 0 and only tests it (0x11e050): as kept, else 0
     gms.iconSet[i] = keep.iconSet ? keep.iconSet[i] || 0 : 0;
+    // +0x2aa: set when the player enters the year (@1099ba), cleared by the turn (FUN_0011b044 @11b122): kept in the same year
+    gms.w2aa[i] = keep.w2aa && keep.year === G.year ? keep.w2aa[i] || 0 : 0;
     gms.status[i] = p.alive && !p.surrendered ? (p.dying ? 5 : 1) : 4;
-    gms.doneYear[i] = keep.doneYear ? keep.doneYear[i] : G.year - 10;
+    // the year each player last ended: as read in the same year; after turns, at least the year of the last turn played, as the
+    // original's turn raises each one (FUN_0011b044 @11b0f8, done = max(done, year); its own file after the 2030 turn held 2030 for the computers, 23 Dec 2026)
+    gms.doneYear[i] = keep.doneYear && keep.year === G.year ? keep.doneYear[i] : Math.max(keep.doneYear ? keep.doneYear[i] : 0, G.year - 10);
     gms.start[i] = Math.max(0, STARTS.indexOf(p.start || p.skill || 'normal'));
     if (!same && table && G.year > 2000) gms.cmp[i] = table[p.id].map(v => Math.round(v));
   });
@@ -535,7 +539,13 @@ function fromGame(HO, G, opts) {
   const recs = [{ tag: 'GNM', ver: 1, name: 'GlxName', body: name }, { tag: 'GMS', ver: 1, name: 'Game Status', body: writeGMS(F.gms, le) }, { tag: 'GLX', ver: 1, name: 'Galaxy', body: writeGLX(F.glx, le) }];
   F.players.forEach((P, i) => {
     recs.push({ tag: 'PLR', ver: 1000 + i, name: 'Player', body: writePLR(P.plr, le) });
-    recs.push({ tag: 'FLT', ver: 1000 + i, name: 'Fleet', body: writeFLT(P.flt, P.plr.fleetRoom, le) });
+    // (the record holds the program's whole block of fleets, which grows by steps and isn't shrunk: kept in the year it was read)
+    const kf = (G.fromFile && G.fromFile.keep) || {};
+    // (and what the program left in the unused slots, bytes of old fleets)
+    const old = kf.fltSlots && kf.year === G.year && !!kf.le === le ? kf.fltSlots[i] || [] : [];
+    const body = writeFLT(P.flt, Math.max(P.plr.fleetRoom, old.length / 0x1a | 0), le);
+    for (let k = 0x1a * P.flt.length; k < old.length && k < body.length; k++) body[k] = old[k];
+    recs.push({ tag: 'FLT', ver: 1000 + i, name: 'Fleet', body });
     recs.push({ tag: 'VUE', ver: 1000 + i, name: 'View', body: writeVUE(P.vue, le) });
   });
   // the battles to review, as read, while the game is still in the year of the file it was read from
@@ -544,7 +554,76 @@ function fromGame(HO, G, opts) {
   return build(le, recs);
 }
 
-const api = { parse, build, decode, toGame, fromGame, fromRemake, cipher, planetType, PC_TO_AMIGA, AMIGA_TO_PC };
+// ---------- play by mail: Datei > Aufteilen and Vereinen (the Amiga 2.1; Briefspiel.dok on its disk) ----------
+// Aufteilen (FUN_00127760): for each person (the computers come first), a file "<n><the game's file name>" ("%ld%s", data 0x2038bc;
+// 2MULTI.HO! for MULTI.HO! with two computers): GNM (not the game's: the file's name up to its first '.', "MULTI"), GMS (the first person's done-year, +0x232, written as 1990), GLX, the person's
+// own PLR, FLT and VUE, and the battles that person can review (a view's +0x28; a report's battle: codes 9 and 0x23 the long at +4,
+// 0x21 and 0x22 the word at +0xc). Byte for byte the records the program writes; the order is the program's.
+// -> [{ n, name, bytes }]. The program asks for 300,000 bytes free on the disk first (string 30); a browser has no such limit.
+function split(buf, fileName) {
+  const F = parse(buf); if (F.le) throw new Error('Aufteilen is the Amiga\u2019s: this is a PC file');
+  const rec = (tag, ver) => F.records.find(x => x.tag === tag && x.ver === ver);
+  const gms = rec('GMS', 1), r = reader(gms.body, false), nP = r.w(0), nC = r.w(6), out = [];
+  for (let n = nC; n < nP; n++) {
+    const body = gms.body.slice(); writer(body, false).l(0x232 + 4 * nC, 1990);
+    const base = String(fileName || '').split('.')[0], gnm = new Uint8Array(base.length + 1);
+    for (let i = 0; i < base.length; i++) gnm[i] = base.charCodeAt(i) & 0xff;
+    const recs = [{ tag: 'GNM', ver: 1, name: 'GlxName', body: gnm }, { tag: 'GMS', ver: 1, name: 'Game Status', body }, rec('GLX', 1),
+      rec('PLR', 1000 + n), rec('FLT', 1000 + n), rec('VUE', 1000 + n)].filter(Boolean);
+    const want = [], vue = rec('VUE', 1000 + n), plr = rec('PLR', 1000 + n), nStars = reader(rec('GLX', 1).body, false).w(2);
+    if (vue) { const v = reader(vue.body, false); for (let j = 0; j < nStars; j++) { const b = v.w(0x32 * j + 0x28); if (b) want.push(b); } }
+    if (plr) {
+      const p = reader(plr.body, false);
+      for (let i = 0; i < p.w(0x4d2); i++) {
+        const o = 0x4d4 + 0x32 * i, code = p.w(o);
+        const b = code === 9 || code === 0x23 ? p.l(o + 4) : code === 0x21 || code === 0x22 ? p.w(o + 0xc) : 0;
+        if (b) want.push(b & 0xffff);
+      }
+    }
+    for (const b of want) { const x = rec('BTL', b); if (x && !recs.includes(x)) recs.push(x); }
+    out.push({ n, name: n + String(fileName || ''), bytes: build(false, recs) });
+  }
+  return out;
+}
+// Vereinen (FUN_00127b7c): for each person, the file "<n><name>" if there is one, taken only when it has the same number of players
+// and every player's name the same, and its done-year for that person (+0x232) is no older than the game's and not before the year
+// the game was opened in; then the person's PLR, FLT and VUE, done-year and +0x282 come into the game, and the game is written again.
+// files: { n: bytes }. -> { bytes, joined: [n...] }
+function join(buf, files) {
+  const F = parse(buf); if (F.le) throw new Error('Vereinen is the Amiga\u2019s: this is a PC file');
+  const recs = F.records.map(x => Object.assign({}, x, { body: x.body.slice() }));
+  const gms = recs.find(x => x.tag === 'GMS'), r = reader(gms.body, false), w = writer(gms.body, false);
+  const nP = r.w(0), nC = r.w(6), year = r.l(8), joined = [];
+  for (let n = nC; n < nP; n++) {
+    if (!files || !files[n]) continue;
+    let E; try { E = parse(files[n]); } catch (e) { continue; }
+    const g2 = E.records.find(x => x.tag === 'GMS' && x.ver === 1); if (E.le || !g2) continue;
+    const r2 = reader(g2.body, false);
+    if (r2.w(0) !== nP) continue;
+    let same = true; for (let i = 0; i < nP && same; i++) same = r2.str(0x16 + 16 * i, 16) === r.str(0x16 + 16 * i, 16);
+    const done = r2.l(0x232 + 4 * n);
+    if (!same || done < r.l(0x232 + 4 * n) || done < year) continue;
+    const mine = ['PLR', 'FLT', 'VUE'].map(t => E.records.find(x => x.tag === t && x.ver === 1000 + n));
+    if (mine.some(x => !x)) continue; // (FUN_0010a7d0 reads all three or none: string 52)
+    for (const x of mine) { const i = recs.findIndex(y => y.tag === x.tag && y.ver === x.ver); const c = Object.assign({}, x, { body: x.body.slice() }); if (i >= 0) recs[i] = c; else recs.push(c); }
+    w.l(0x232 + 4 * n, done); w.w(0x282 + 2 * n, r2.w(0x282 + 2 * n));
+    joined.push(n);
+  }
+  return { bytes: build(false, recs), joined };
+}
+// The batch run at start-up, the tool types BATCH=ON and FORCE=ON (0x1005ca; "HO! MULTI.HO! BATCH=AN FORCE=AN" in Briefspiel.dok's
+// nightly script): Vereinen, save; then, if FORCE or every person's done-year has reached the game's year, the turn and Aufteilen.
+// turn(bytes) -> bytes plays the turn (the remake's: tools/ho-batch.js). -> { bytes, joined, played, files }
+function batch(buf, files, fileName, turn, force) {
+  const J = join(buf, files), F = parse(J.bytes), g = F.records.find(x => x.tag === 'GMS'), r = reader(g.body, false);
+  const nP = r.w(0), nC = r.w(6), year = r.l(8);
+  let all = true; for (let n = nC; n < nP; n++) if (r.l(0x232 + 4 * n) < year) all = false;
+  if (!force && !all) return { bytes: J.bytes, joined: J.joined, played: false, files: [] };
+  const after = turn(J.bytes);
+  return { bytes: after, joined: J.joined, played: true, files: split(after, fileName) };
+}
+
+const api = { parse, build, decode, toGame, fromGame, fromRemake, cipher, planetType, split, join, batch, PC_TO_AMIGA, AMIGA_TO_PC };
 if (typeof module !== 'undefined' && module.exports) module.exports = api;
 else root.HOGameFile20 = api;
 })(this);

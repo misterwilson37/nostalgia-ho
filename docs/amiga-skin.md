@@ -44,6 +44,10 @@ The display audit is finished (`node tools/display-audit.js amiga20`: 861 functi
    (to 4) only once a battle has been shown (the patch's `battleGroups`); unpatched, a reviewed battle is fought again with 4, as on the Amiga (14 Dec 2026). The Name a Star window's German words are now the
    Amiga's, "Taufen Sie einen Stern:" (string 830). Open: `docs/coverage-amiga20.md`, the end of "What the Amiga does
    differently".
+5. ~~**Datei > Aufteilen and Vereinen**, play by mail, ghosted since 3 Dec 2026~~ **Built 23 Dec 2026** (Jake: "Finish Amiga … Auto
+   updating over the night, too"). Split and Join are ported from FUN_00127760 and FUN_00127b7c, and offered as the program offers
+   them (FUN_00107198): with two or more people, to the first person only. The batch run (BATCH and FORCE) is `tools/ho-batch.js`.
+   The original opened and joined the remake's files and the remake's split matches its own (`docs/game-file-20.md`, "Play by mail").
 
 
 The project's rule is that answers come from the version's own code, so the skin follows the
@@ -618,8 +622,9 @@ shows anything); 245 of those are real functions, read one by one in `all.c` bes
 shown (the program's files, the shared game file, play by mail, copy protection, printing, quitting, and the engine's out-of-memory
 messages), 610 internal. Five of Ghidra's "thunks" are a jump with an unnamed routine after it (the menus' dispatch, a click's dispatch,
 the main loop, a list's scroll, Schiffsbau's types redrawn); each has its own row. Fixed then (b9b1e7f1):
-- **Datei > Aufteilen and Vereinen** (FUN_0010708c, FUN_00126464, FUN_0012682a): the program splits the game file for play by mail; the skin
-  had them run the fleet Split and Merge. Now ghosted, as the program has them for people at one computer.
+- **Datei > Aufteilen and Vereinen**: the program splits the game file for play by mail; the skin had them run the fleet Split and
+  Merge. Ghosted then. (In the German 2.0: FUN_0010708c, the menu's ghosting; FUN_00126464 and FUN_0012682a, Aufteilen and
+  Vereinen. In the English 1.05: FUN_00107198, FUN_00127760, FUN_00127b7c. Built 23 Dec 2026: What is left, item 5.)
 - **Schiffe > Kampf auf %s zeigen** (string 20): the German item had said "Kampf ansehen".
 - **SpielInformation** (FUN_0010ceca, table data+0x1d02, 544 × 158): Spieleintrag's Info.. had opened the players' list. Built from the
   table: the cowboy on white, the galaxy in a sentence (strings 691, 695-709), the year (692), the game's people in a list; Ok hands back
@@ -765,7 +770,8 @@ outside the repo: the session's `images/25`–`39`). What they settle, and what 
   their shortcuts are ghosted (dotted).
 - **The menus' items, as released:**
   - Datei: Neu; Öffnen (A-O); Speichern (A-S); Zurücksetzen; Schließen (A-W); Aufteilen
-    (ghosted); Vereinen (ghosted); Zug Ende (A-Z); Zug Ende & Spielerwechsel (A-Y, ghosted with
+    (ghosted); Vereinen (ghosted: in a game with one person; with two or more, the first person has them, FUN_00107198,
+    seen on the emulator 23 Dec 2026); Zug Ende (A-Z); Zug Ende & Spielerwechsel (A-Y, ghosted with
     one human: the hot seat's switch); Drucken; Beenden (A-Q).
   - Optionen: Zugende erzwingen (ghosted); Autospiel; ✓ Ich bearbeite die Züge; Kontrollzeit;
     Kampftempo; ✓ Nachrichten zeigen; ✓ Kämpfe zeigen; ✓ Warnungen ausgeben; ✓ Sound; Bildschirm.

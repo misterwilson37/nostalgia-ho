@@ -1329,7 +1329,7 @@
     "js/skins/amiga/ui.js:menus"
    ],
    "fix": "b9b1e7f1",
-   "how": "Read item by item beside the skin's menus(): Datei > Aufteilen and Vereinen (the game file split and joined for play by mail) had run the remake's fleet Split and Merge; now ghosted, as the program has them for one person at one computer. The German battle item had said \"Kampf ansehen\"; now string 20, \"Kampf auf %s zeigen\"."
+   "how": "Read item by item beside the skin's menus(): Datei > Aufteilen and Vereinen (the game file split and joined for play by mail) had run the remake's fleet Split and Merge; ghosted then; built 23 Dec 2026 from the English 1.05's Aufteilen and Vereinen (FUN_00127760, FUN_00127b7c; here FUN_00126464, FUN_0012682a), offered as this routine offers them (items 5 and 6: a game open, two or more people, the first person's turn; docs/game-file-20.md, \"Play by mail\"). The German battle item had said \"Kampf ansehen\"; now string 20, \"Kampf auf %s zeigen\"."
   },
   {
    "r": "FUN_00107846",
@@ -3176,7 +3176,7 @@
    "shows": "The report card at the map's lower left (185 x 79, picture 243, \"--mehr--\" while more follow), closed by a click.",
    "remake": [
     "js/skins/amiga/ui.js:afterMsg",
-    "js/skins/amiga/ui.js:amigaDeReport"
+    "js/rules-amiga.js:amigaDeReport"
    ],
    "how": "Read in all.c beside the skin's function (3 Dec 2026). docs/amiga-skin.md, \"The screen\" (the skin checked there against the program and Jake's captures) (reports as white cards)."
   },
@@ -3189,7 +3189,7 @@
    "shows": "The report card at the map's lower left (185 x 79, picture 243, \"--mehr--\" while more follow), closed by a click.",
    "remake": [
     "js/skins/amiga/ui.js:afterMsg",
-    "js/skins/amiga/ui.js:amigaDeReport"
+    "js/rules-amiga.js:amigaDeReport"
    ],
    "how": "Read in all.c beside the skin's function (3 Dec 2026). docs/amiga-skin.md, \"The screen\" (the skin checked there against the program and Jake's captures) (reports as white cards)."
   },

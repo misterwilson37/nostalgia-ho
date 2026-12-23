@@ -2427,6 +2427,7 @@ function menus(M, ho) {
   const fleetHere = () => { const A2 = a(), G = A2.G; return !!G && (!!A2.curFleet() || (A2.UI.sel != null && G.fleets.some(x => x.owner === A2.ME && x.star === A2.UI.sel && x.to == null && !x.sat))); };
   const zoomIdxNow = () => { const v = a().UI.view; return v ? zoomIdx(v.s) : 3; };
   const alive = () => { const G = G0(); return !!G && !G.over; };
+  const pbmHost = () => { const G = G0(), me = me0(), h = G ? G.players.filter(p => p.human) : []; return !!window.HOGameFile20 && G && G.rules === 'amiga' && h.length >= 2 && me && me.id === h[0].id; };
   const fe = (en) => classicFn('Galaxy', en) || classicFn('Game', en) || classicFn('Ships', en);
   const ITEMS = {
     mFile: [
@@ -2435,11 +2436,11 @@ function menus(M, ho) {
       [() => w('mSave'), () => saveGame(), null, null, () => !G0(), 'S'],
       [() => w('mRevert'), () => revertGame(), null, null, () => !G0() || !savedSnapshot()],
       [() => w('mClose'), () => classicFn('Game', 'Quit to title')(), null, null, () => !G0(), 'W'],
-      // Aufteilen and Vereinen split the shared game file into a file for each player and join them again (play by mail:
-      // FUN_00126464, FUN_0012682a), offered to the game's host when two or more people play (FUN_0010708c). The remake keeps its
-      // games in the browser, so they stay ghosted (the display audit, docs/display/amiga20.json; they had run the fleet commands)
-      [() => w('mSplit'), () => {}, null, null, () => true],
-      [() => w('mMerge'), () => {}, null, null, () => true],
+      // Aufteilen and Vereinen (the English 1.05's FUN_00127760, FUN_00127b7c; the German 2.0's FUN_00126464, FUN_0012682a) split the game file into a file for each person and join them again, play
+      // by mail (Briefspiel.dok). The menu offers them (FUN_00107198; the German FUN_0010708c) with a game open, two or more people, and the first person's
+      // turn (the player numbered as the computers' count, GMS +6): ghosted for the others, as the original showed (23 Dec 2026)
+      [() => w('mSplit'), () => a().amigaSplit(), null, null, () => !pbmHost()],
+      [() => w('mMerge'), () => a().amigaJoin(), null, null, () => !pbmHost()],
       [() => w('endTurn'), () => a().doEndTurn(), null, null, () => !alive(), 'Z'],
       [() => w('mEndSwitch'), () => a().switchPlayers(), null, null, () => !(G0() && HO.rules(G0()).switchPlayers && a().hotSeat()), 'Y'],
       [() => w('mPrint'), () => window.print()],

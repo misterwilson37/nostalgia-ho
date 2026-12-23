@@ -129,6 +129,67 @@ FS-UAE, Kickstart 2.04, the English 2.1 (`emulators/`). Each file was opened wit
    empty: written with the size from the galaxy's +0x36, which was 0. The 29 stars are only in the zero-tag filler after it.
    The remake refuses it ("the file holds no galaxy"). Whether the original can open it again hasn't been tried.
 
+## Play by mail: Aufteilen, Vereinen and the batch run (23 Dec 2026)
+
+Jake: "Finish Amiga … Auto updating over the night, too." The Amiga 2.1 has its own overnight machinery, described in
+`Briefspiel.dok` on its first disk (private repo, `extracted/amiga-2.1-en-1.05/HO!1/`): the game master splits the game into a
+file for each person, mails them out, joins the files that come back, and plays the year. A script can run it each night at 5:45
+(`HO! MULTI.HO! BATCH=AN FORCE=AN`). The remake now does all three, ported from the 1.05 code (`split`, `join`, `batch` in
+`js/gamefile20.js`):
+
+- **Aufteilen** (Datei > Split, FUN_00127760). For each person (the computers come first), the file `<n><GAME>.HO!` ("%ld%s",
+  data 0x2038bc): `2MULTI.HO!` for `MULTI.HO!` with two computers. It holds:
+  - GNM: not the game's name but the file's, up to its first "." (`MULTI`). The Amiga then shows "Rover in MULTI at 2060".
+  - GMS, with the first person's done-year (+0x232 + 4 × the computers' count) written as 1990.
+  - GLX, the person's own PLR, FLT and VUE.
+  - The battles the person can review: a view's +0x28, a report's battle (codes 9 and 0x23: the long at +4; 0x21 and 0x22: the
+    word at +0xc).
+- **Vereinen** (Datei > Join, FUN_00127b7c). For each person, a file is taken only when it has the same number of players and every
+  name the same, and its done-year for that person is no older than the game's and not before the year the game was opened in. Then
+  the person's PLR, FLT and VUE, done-year and status (+0x282) go into the game, and the game is written. Files that don't pass are
+  skipped without a word, and the original says nothing on success either.
+- **The menu** (FUN_00107198) offers both only with a game open, two or more people, and the first person's turn (the player
+  numbered as the computers' count, GMS +6); for everyone else they're ghosted. Jake's captures show them ghosted, which is right
+  for a game with one person.
+- **The batch run** (the tool types BATCH and FORCE, read at start-up, 0x1005ca; on when the value's second letter is N: ON, AN).
+  With fewer than two people, the program quits. Otherwise: Vereinen, save; then, if FORCE or every person's done-year has reached
+  the game's year, the turn and Aufteilen; then quit. `node tools/ho-batch.js path/MULTI.HO! [--force]` does the same with the
+  remake's own turn, in place, so a cron job can play a mail game overnight as the Amiga's script did.
+
+**In the page** (Amiga rules): Project > Split downloads each person's file. Project > Join asks for the files, because a browser
+can't read them off a disk by name, and knows each file by the one player it holds. Both work in any skin's game through
+`HOAPI.amigaSplit()` and `amigaJoin()`, but only the Amiga skin's menu has them.
+
+**Tried on the original (FS-UAE, Kickstart 2.04, the English 2.1, 23 Dec 2026):**
+
+1. A game the remake began (two computers, Rover and Vega; seed 5, 2030) was written and split by the remake. The Amiga opened
+   `2MULTI.HO!` as Rover. Do Turn saved it with Rover's done-year 2030 and played no turn.
+2. The remake joined that file into `MULTI.HO!`, and the Amiga opened the game. As Vega, Split and Join were ghosted. Do Turn &
+   Change Player played the turn to 2040, the remake's join being the only reason Rover counted as done.
+3. As Rover (the first person), Split and Join were enabled, and the Amiga's own Split wrote `3MULTI.HO!`. The remake's split of
+   the same game is the same byte for byte, except two bytes: the computers' done-years, 2040 in the Amiga's file and 2030 in the
+   remake's. The program writes from memory, and entering the game sets the computers' done-years to the year (@109b5a). That
+   happens on entry, not in Split, and its file on disk still held 2030. Nothing reads the computers' done-years: the "all done"
+   test (FUN_00109d18) counts the people only.
+4. The Amiga's Join took a file the remake split (Rover done for 2040). The remake's join of the same files is the same apart
+   from the same two bytes.
+5. `tools/ho-batch.js` played 2040 to 2050 once Vega's file was in, and to 2060 with `--force`. The Amiga opened Rover's file of
+   2060: "Rover in MULTI at 2060".
+
+**Fixed on the way:**
+- A turn raises every done-year to at least the year it played (FUN_0011b044 @11b0f8; the Amiga's file after the 2030 turn held
+  2030 for the computers). The writer had kept the file's done-years after the remake played turns.
+- GMS +0x2aa, a player's flag: set when the player enters the year (@1099ba), cleared by the turn (@11b122). Kept in the same
+  year now; it had been written 0.
+- The FLT record holds the program's whole block of fleets, which grows by steps (7 fleets in 8 or 10 slots), with old fleets'
+  bytes left in the unused slots. Both are kept in the same year now. The Amiga's 2040 game, `BORN2` and the 17-Dec New Game now
+  go through the remake byte for byte. `BORN3` matches every field but not every byte: dead records stay behind, which the
+  remake doesn't write.
+- With a Node Buffer, the cipher deciphered the caller's bytes in place, because a Buffer's `slice()` doesn't copy. The browser's
+  `Uint8Array` does, so the page was never affected.
+
+The files are in the private repo, `audit/game-files-20/play-by-mail/`.
+
 ## Comparing games exactly
 
 The file holds the game but not the random generator's state. So a turn played from the same file in the original and in the
@@ -139,6 +200,9 @@ Metal and growth came out the same. Money and one tech level didn't: whether the
 It is still open in `docs/STATUS.md`.
 
 ## Open
+
+- Split's computers' done-years (3 under Play by mail): the program writes them from memory, set on entering the game. The remake
+  writes the file's. Nothing reads them.
 
 - A PC file the remake writes, tried in DOS 2.0 (DOSBox). DOS's own file written back as a PC file still differs:
   - leftover memory in the empty colony slots, unexplored views and unused player entries;
