@@ -385,8 +385,10 @@ function disposable(G, p) {
 }
 // for the budget panel: the bars divide the whole pool
 function projected(G, p) {
-  const { support, I } = disposable(G, p);
-  return { gross: p.oInc, income: (p.oInc || 0) - support, interest: I, net: Math.max(0, p.savings), dip: 0 };
+  const { I } = disposable(G, p);
+  // the Total Income line is the paying colonies' income and the interest, +8 plus +0x1c of the player; what the others lose is not taken off
+  // (DrawIncomeRect: Mac 1.2F and 2.0.1 @c3fa6; seen in the DOS and Windows 2.0 programs, 22 Dec 2026)
+  return { gross: p.oInc, income: (p.oInc || 0) + I, interest: I, net: Math.max(0, p.savings), dip: 0 };
 }
 // colonies whose share won't cover their loss this turn (they lose people)
 function underfunded(G, p) {
@@ -2050,9 +2052,7 @@ function afterSetup20(G) {
 
 // ---------- the budget panel ----------
 function projected20(G, p) {
-  let support = 0;
-  for (const s of colonies(G, p.id)) if ((s.oInc || 0) < 0) support += -s.oInc;
-  return { gross: p.oInc, income: (p.oInc || 0) - support, interest: p.oInterest || 0, net: Math.max(0, p.savings), dip: 0 };
+  return { gross: p.oInc, income: (p.oInc || 0) + (p.oInterest || 0) /* (as projected, above) */, interest: p.oInterest || 0, net: Math.max(0, p.savings), dip: 0 };
 }
 function underfunded20(G, p) {
   const share = shareOf20(G, p);

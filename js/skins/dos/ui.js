@@ -733,6 +733,7 @@ function crossW(x, h, v) {
 // undone for 256 colours and the DOS look.
 const VGA_WIN = [[0, 0, 0], [128, 0, 0], [0, 128, 0], [128, 128, 0], [0, 0, 128], [128, 0, 128], [0, 128, 128], [192, 192, 192], [128, 128, 128], [255, 0, 0], [0, 255, 0], [255, 255, 0], [0, 0, 255], [255, 0, 255], [0, 255, 255], [255, 255, 255]];
 const VGA_DAC = [[0, 0, 0], [42, 0, 0], [0, 42, 0], [42, 42, 0], [0, 0, 42], [42, 0, 42], [0, 42, 42], [42, 42, 42], [21, 21, 21], [63, 21, 21], [21, 63, 21], [63, 63, 21], [21, 21, 63], [63, 21, 63], [21, 63, 63], [63, 63, 63]];
+const VGA_SEEN = [[0, 0, 0], [170, 0, 85], [0, 170, 85], [170, 170, 85], [0, 0, 170], [170, 85, 170], [85, 170, 170], [194, 198, 202], [134, 138, 142], [255, 0, 0], [0, 255, 0], [255, 255, 0], [0, 0, 255], [255, 0, 255], [0, 255, 255], [255, 255, 255]]; // (VGA_WIN's 16 as the captures have them: WIN16)
 const VGA_MEMO = new Map();
 function vga16(r, g, b) {
   const key = (r << 16) | (g << 8) | b; let i = VGA_MEMO.get(key);
@@ -782,6 +783,22 @@ function turnedOver(c) {
   for (let i = 0; i < d.length; i += 4) { const t = PALTURN.get((d[i] << 16) | (d[i + 1] << 8) | d[i + 2]) || [255 - d[i], 255 - d[i + 1], 255 - d[i + 2]]; d[i] = t[0]; d[i + 1] = t[1]; d[i + 2] = t[2]; }
   x.putImageData(im, 0, 0); return o;
 }
+// A colour on the nearest of the program's palette: the DOS program by the sum of the channels' differences, Windows (256 colours) by their squares; in 16
+// colours, win16. Measured on 22 Dec 2026: DOS on the bolts, every height of a bar and three classes of colony; Windows on the names' green and red and a bar.
+function palNear(c) {
+  const w = winOn(); if (w && !document.documentElement.classList.contains('w31-256')) { const o = vga16(c[0], c[1], c[2]); return `rgb(${VGA_SEEN[VGA_WIN.indexOf(o)].join(',')})`; } // (as Jake's captures show the 16)
+  let best = null, d0 = 1e9; for (const p of DOSPAL) { let d = 0; for (let k = 0; k < 3; k++) { const e = p[k] - c[k]; d += w ? e * e : Math.abs(e); } if (d < d0) { d0 = d; best = p; } }
+  return '#' + best.map(k => dvga(k).toString(16).padStart(2, '0')).join('');
+}
+// The colour of an upright bar (a colony's three, the technologies') is its height's, 0 to 50 pixels: hue 0xA98D + 0x1BA a pixel, as in the Mac program (DrawVBarControl
+// @c0164), but on the PC programs' own wheel (FUN_1100_0ea8: red to yellow, green to cyan, blue to magenta) and with the hue's number for the brightness too
+// (FUN_1010_0077 @1010:0254 leaves it in BX, where the brightness goes). DOS: all 50 heights as measured.
+function vbarColour(h) {
+  const v = (Math.max(0, Math.min(50, h)) * 0x1ba + 0xa98d) & 0xffff, c = v < 0x5555 ? [0xffff, 3 * v, 0] : v < 0xaaab ? [0, 0xffff, 3 * (v - 0x5555)] : [3 * (v - 0xaaaa), 0, 0xffff];
+  return palNear(c.map(x => ((x * v) >>> 0) / 0x1000000 | 0));
+}
+// The budget rows' colours by the colony's class (the slot's +0x12; the table FUN_1118_0583 fills): 0 paying, 1 losing, 2 losing and never to pay; Savings and Tech black
+const SLOTRGB = [[31, 183, 20], [221, 8, 6], [127, 0, 0]];
 function boltColours(W) {
   const line = (off, v) => {
     const h = ((((W - 1) * 4000 + off) % 65536) + 65536) % 65536 * 3 / 65536, i = Math.floor(h), c = [0, 0, 0]; c[i] = v; c[(i + 1) % 3] = (h - i) * v; // (red to green to blue and round)
@@ -1168,7 +1185,7 @@ setInterval(() => { const was = [DOSGROW.on, DOSGROW.w, DOSGROW.h].join(); setUn
 const F9 = "12px 'DOS Geneva 9'", F9B = "12px 'DOS Geneva 9 Bold'", C12 = "15px 'DOS Chicago 12'";
 // the Windows program's panels are in MS Sans Serif 8 (measured: capitals 8 pixels, lines 14 apart) and the planet's name in the bold System font
 // (capitals 10); neither font is in the repo, so the look's MS Sans Serif / Arial at those sizes (docs/win20-findings.md)
-const WSANS = "'MS Sans Serif', 'Microsoft Sans Serif', Arial, sans-serif", WFONT = { [F9]: '11px ' + WSANS, [F9B]: 'bold 11px ' + WSANS, [C12]: "13px 'Win31 System', " + WSANS };
+const WSANS = "'MS Sans Serif', 'Microsoft Sans Serif', Arial, sans-serif", WPANE = "'Win31 Arial 11', " + WSANS, WFONT = { [F9]: '11px ' + WPANE, [F9B]: 'bold 11px ' + WPANE, /* (the program's own words are in Arial, 11 pixels: tools/extract/win31-arial.py) */ [C12]: "13px 'Win31 System', " + WSANS };
 const wf = (f) => (winOn() && WFONT[f]) || f, WK = 1; // (the real MS Sans Serif bitmap, from Windows 3.1's disks: js/os/win31.css, needs no narrowing)
 let fontsReady = false;
 function loadFonts() {
@@ -1192,10 +1209,12 @@ function dq(w, h, label) {
       x.font = wf(font || F9); x.fillStyle = o.color || '#000'; x.textAlign = o.right != null ? 'right' : o.center != null ? 'center' : 'left';
       const ax = o.right != null ? o.right : o.center != null ? o.center : px;
       // (Arial, standing in for the Windows program's MS Sans Serif, is about a tenth wider: narrowed to its widths)
+      if ('letterSpacing' in x) x.letterSpacing = (o.sp || 0) + 'px'; // (the DOS queue's lines: every letter a pixel closer)
       if (winOn()) { x.save(); x.translate(ax, 0); x.scale(WK, 1); x.fillText(t, 0, y); x.restore(); }
       // (centred on a whole pixel: an odd width put the bitmap face on a half pixel and blurred it, the planet's name, Jake 20 Nov)
       else if (o.center != null) { x.textAlign = 'left'; x.fillText(t, Math.floor(ax - x.measureText(t).width / 2), y); } else x.fillText(t, ax, y);
     },
+    small(t, px, y) { c.dataset.t = (c.dataset.t ? c.dataset.t + '\n' : '') + t; window.HOWIN31.smallText(x, t, px, y, '#000', 'left'); }, // (Windows' Small Fonts: the queue's lines, the budget's heading)
     width(t, font) { x.font = wf(font || F9); return x.measureText(t).width * (winOn() ? WK : 1); },
     hline(x0, x1, y) { x.fillStyle = '#000'; x.fillRect(x0, y, x1 - x0, 1); },
     vline(x0, y0, y1) { x.fillStyle = '#000'; x.fillRect(x0, y0, 1, y1 - y0); },
@@ -1208,10 +1227,10 @@ function dq(w, h, label) {
 // the panels' words in the two languages the program has: English, and the German build's own (HO.PRS strings 385-409, 666, 667; the data pool: "Besitz:", "Info Datum: %u",
 // "Auftragsliste:", "Keine Flotten auf diesem Planeten.", "Stationiert auf: %Fs", "Tank: %d/%d" ...); another language gets the English panel
 const DOSW = {
-  en: { income: 'Income:', pop: 'Pop:', temp: 'Temp:', grav: 'Gravity:', metal: 'Metal:', terra: 'Terra', mine: 'Mine', ship: 'Ship', owner: 'Owner:', info: 'Info Date:', battle: 'Battle Date:', queued: 'Ships Queued:', none: 'None.',
+  en: { income: 'Income:', pop: 'Pop:', temp: 'Temp:', grav: 'Gravity:', metal: 'Metal:', terra: 'Terra', mine: 'Mine', ship: 'Ship', noOne: 'No One', empty: 'Uninhabited', unknown: 'Unknown', owner: 'Owner:', info: 'Info Date:', battle: 'Battle Date:', queued: 'Ships Queued:', none: 'None.',
     noInfo: 'You have no information about this planet.', noFleets: 'There are no fleets at this planet.', totals: ['Reserve Metal:', 'Total Money:', 'Total Income:'], head: 'Tech  Spending', levels: 'Current Levels:',
     tech: ['Range', 'Speed', 'Weapons', 'Shields', 'Mini'], lin: 'Linear', log: 'Log', techBar: 'Tech', sav: 'Savings' },
-  de: { income: 'Profit:', pop: 'Bev.:', temp: 'Temp.:', grav: 'Gravit.:', metal: 'Metall:', terra: 'Terra', mine: 'Met.', ship: 'Schf.', owner: 'Besitz:', info: 'Info Datum:', battle: 'Kampf Datum:', queued: 'Auftragsliste:', none: 'Keine.',
+  de: { income: 'Profit:', pop: 'Bev.:', temp: 'Temp.:', grav: 'Gravit.:', metal: 'Metall:', terra: 'Terra', mine: 'Met.', ship: 'Schf.', noOne: 'Niemand', empty: 'Unbewohnt', unknown: 'Unbekannt', owner: 'Besitz:', info: 'Info Datum:', battle: 'Kampf Datum:', queued: 'Auftragsliste:', none: 'Keine.',
     noInfo: 'Sie haben keine Info über diesen Planeten.', noFleets: 'Keine Flotten auf diesem Planeten.', totals: ['Metall übrig:', 'Geld total:', 'Profit total:'], head: 'Tech Ausgaben', levels: 'Akt. Stufen:',
     tech: ['Weite', 'Tempo', 'Waffen', 'Schilder', 'Mini'], lin: 'Linear', log: 'Log', techBar: 'Tech', sav: 'Sparen' } };
 const wl = () => { const a = window.HOAPI; return a && a.G && a.G.opts && a.G.opts.lang === 'de' ? 'de' : 'en'; };
@@ -1230,20 +1249,20 @@ const enView = (g) => Object.assign(Object.create(g), { opts: Object.assign({}, 
 const PWORDS = () => { const w = WD(); return { income: w.income, pop: w.pop, temp: w.temp, grav: w.grav, metal: w.metal, terra: w.terra, mine: w.mine, prod: w.ship, owner: w.owner, infoDate: w.info, queued: w.queued, none: w.none, noInfo: w.noInfo, noFleets: w.noFleets }; };
 const kvText = (box, key) => { const r = box && box.querySelector(`.kv[data-help="${key}"]`); if (!r) return null; const b = r.querySelector('b'); return { label: r.querySelector('span').textContent, value: b ? Array.from(b.childNodes).filter(n => !(n.classList && n.classList.contains('chg'))).map(n => n.textContent).join('').trim() : '', chg: (r.querySelector('.chg') || {}).textContent || '' }; };
 // DrawVBarControl: the bars of a colony (kind 1) and of the technologies (kind 2): a rule up the left with ticks, each bar 18 wide with 9 before it
-function vbars(q, x0, y0, vals, kind, names, toPix, colors, geo) {
+function vbars(q, x0, y0, vals, kind, names, toPix, geo) {
   const BW = (geo && geo.b) || 18, GP = (geo && geo.g) || 9, d5 = y0 + 50; q.vline(x0, y0, d5 + 1);
   // (the Windows program's ticks are one pixel, its names 12 below the bars and the technologies' second row 14 lower: measured)
-  const w = winOn(), tk = w ? 1 : 2, LY = w ? 12 : 11, LZ = w ? 14 : 8;
+  const w = winOn(), tk = w && kind !== 2 ? 1 : 2, LY = w ? 12 : kind === 2 ? 10 : 11, LZ = w ? 14 : 8;
   if (kind === 2) for (let v = 100; v <= 1000; v += 100) q.hline(x0 - tk, x0, d5 - toPix(v)); else for (let i = 1; i <= 10; i++) q.hline(x0 - tk, x0, d5 - Math.trunc(50 * i / 10));
   let d4 = x0;
   vals.forEach((v, i) => {
     q.hline(d4, d4 + GP + BW, d5 + 1); d4 += GP;
     const hpx = v <= 0 ? 0 : kind === 2 ? toPix(v) : Math.trunc(50 * v / 1000);
-    q.rect(d4, d5 - hpx, d4 + BW, d5, colors[i % colors.length]);
-    q.text(names[i], d4 + Math.trunc((BW - q.width(names[i])) / 2), d5 + LY + (kind === 2 ? LZ * (i % 2) : 0));
+    q.rect(d4, d5 - hpx, d4 + BW, d5, vbarColour(hpx));
+    q.text(names[i], d4 + Math[w ? 'floor' : 'trunc']((BW - q.width(names[i])) / 2), d5 + LY + (kind === 2 ? LZ * (i % 2) : 0));
     d4 += BW;
   });
-  q.hline(d4, d4 + GP, d5 + 1);
+  q.hline(d4, d4 + GP + 1, d5 + 1);
 }
 function vbarHit(x0, y0, n, pt, geo) { const BW = (geo && geo.b) || 18, GP = (geo && geo.g) || 9, i = Math.floor((pt.h - x0 - GP) / (GP + BW)), off = (pt.h - x0 - GP) - (GP + BW) * i; return i >= 0 && i < n && off >= 0 && off < BW && pt.v >= y0 - 2 && pt.v <= y0 + 52 ? i : -1; }
 function spread(vals, i, nv) {
@@ -1277,40 +1296,43 @@ function colonyBars(s, p) {
   return [tf ? -1 : Math.round(1000 * rest * (mf ? 1 : t)), mf ? -1 : Math.round(1000 * rest * (tf ? 1 : 1 - t)), Math.round(1000 * ship)];
 }
 function setColonyBars(s, v) { const terra = Math.max(0, v[0]), mine = Math.max(0, v[1]); s.ship = Math.max(0, v[2]) / 1000; if (terra + mine > 0) s.terra = terra / (terra + mine); }
-const BARC = ['#3000cf', '#3000cf', '#cf00ff']; // terraform and mine blue, ships magenta; the technologies' #6500cf
 // (the Windows program in 16 colours shows them as the VGA screen has them: blue 0, 0, 170, ships and the technologies 170, 85, 170; in 256 colours the game's own: measured)
 const w16 = () => winOn() && !document.documentElement.classList.contains('w31-256');
-const barc = () => (w16() ? ['#0000aa', '#0000aa', '#aa55aa'] : BARC), techc = () => (w16() ? '#aa55aa' : '#6500cf');
 // DrawPlanetRect: 240 x 74. The Windows program's: 240 x 89, its lines 14 apart (measured on win20-orig-vga16-main.png: baselines 28, 42 ... 84, the labels
 // ending at 38, the double rule at 86 and 88); the bars where the DOS program has them
-const PGEO = { dos: { h: 74, cx: 48, lr: 40, y: [28, 38, 48, 58, 68], by: 40, rule: [71, 73], q: [14, 26, 12] }, win: { h: 89, cx: 47, lr: 38, y: [28, 42, 56, 70, 84], by: 42, rule: [86, 88], q: [14, 28, 14] } };
+const PGEO = { dos: { h: 74, cx: 49, lr: 40, y: [27, 37, 47, 57, 67], oy: 26, py: 36, ix: 120, by: 36, rule: [71, 73], q: [26, 37, 10], ny: 13, qk: -1 }, win: { h: 89, cx: 47, lr: 40, y: [28, 42, 56, 70, 84], by: 42, rule: [86, 88], q: [27, 39, 14], ny: 14, qk: 0, oy: 28, py: 42, ix: 0 } };
+// a line of ships, as the fleet list and the queue both print it: "2 Slasher (6/6) Fighters"
+const shipRow = (g, rs, d, n) => { const r12 = RS12(); return wl() === 'de' ? deRow(d, n) : rs.shipsText ? rs.shipsText(g, d, n) : r12 ? r12.shipsText(enView(g), d, n) : n + ' ' + d.name; };
 function planetBoxDos(old) {
   const a = window.HOAPI, H = window.HO, g = a.G, p = a.me(), s = a.UI.sel != null ? g.stars[a.UI.sel] : null, W = PWORDS(), G = PGEO[winOn() ? 'win' : 'dos'];
   const q = dq(240, G.h, s ? s.name : '');
   if (s) {
-    q.text(s.name, 0, 14, C12, { center: G.cx });
-    const R = (k) => kvText(old, k), L = (t, y) => q.text(t, 0, y, F9, { right: G.lr });
-    if (s.owner !== a.ME && R('temp') == null) q.text(W.noInfo || '', 3, 28, F9);
+    q.text(s.name, 0, G.ny, C12, { center: G.cx });
+    // (another's planet, the ruleset having no rows of its own for it: who has it, the year it was seen, its people, as DrawPlanetRect prints them)
+    const k0 = H.know(g, p, s.id), own0 = s.owner === a.ME, D = WD(), alt = own0 || !k0.explored ? {} : { owner: k0.owner >= 0 ? g.players[k0.owner].name : D.noOne, infodate: String(2000 + Math.max(0, k0.seen) * 10), population: k0.owner >= 0 ? D.unknown : D.empty };
+    if (!own0 && k0.explored) { const bs = a.lastBattles ? a.lastBattles(s.id) : []; if (bs.length) alt.battle = String(bs[bs.length - 1].year); }
+    const R = (k) => kvText(old, k) || (alt[k] != null ? { value: alt[k] } : null), L = (t, y) => q.text(t, 0, y, F9, { right: G.lr });
+    if (s.owner !== a.ME && R('temp') == null) q.text(W.noInfo || '', 3, G.y[0], F9);
     else {
       const own = s.owner === a.ME;
-      if (own) { const r = R('planetIncome'); if (r) { L(W.income || 'Income:', 28); q.text(r.value, 45, 28); } }
+      if (own) { const r = R('planetIncome'); if (r) { L(W.income || 'Income:', G.y[0]); q.text(r.value, 45, G.y[0]); } }
       else {
         const o = R('owner'), d = R('infodate');
-        if (o) { L((W.owner || 'Owner:'), 28); q.text(o.value, 45, 28); }
-        if (d) { q.text((W.infoDate || 'Info Date:'), 100, 28); q.text(d.value, 160, 28); }
-        const bt = R('battle'); if (bt) { q.text(WD().battle, 100, G.by); q.text(bt.value, 160, G.by); }
+        if (o) { L((W.owner || 'Owner:'), G.oy); q.text(o.value, 45, G.oy); }
+        if (d && G.ix) q.text((W.infoDate || 'Info Date:') + ' ' + d.value, G.ix, G.y[0]); else if (d) { q.text((W.infoDate || 'Info Date:'), 100, G.y[0]); q.text(d.value, 160, G.y[0]); }
+        const bt = R('battle'); if (bt && G.ix) q.text(WD().battle + ' ' + bt.value, G.ix, G.by); else if (bt) { q.text(WD().battle, 100, G.by); q.text(bt.value, 160, G.by); }
       }
-      [['population', G.y[1], W.pop || 'Pop:'], ['temp', G.y[2], W.temp || 'Temp:'], ['gravity', G.y[3], W.grav || 'Gravity:'], ['planetMetal', G.y[4], W.metal || 'Metal:']].forEach(([k, y, lab]) => { const r = R(k); if (r) { L(lab, y); q.text(r.value, 45, y); } });
+      [['population', G.y[1], W.pop || 'Pop:'], ['temp', G.y[2], W.temp || 'Temp:'], ['gravity', G.y[3], W.grav || 'Gravity:'], ['planetMetal', G.y[4], W.metal || 'Metal:']].forEach(([k, y, lab]) => { const r = R(k); if (r) { L(lab, y); q.text(r.value, 45, k === 'population' && !own ? G.py : y); } });
       if (own) {
         const vals = colonyBars(s, p), names = [W.terra || 'Terra', W.mine || 'Mine', W.prod || 'Ship'];
         if (vals[0] >= 0 || vals[1] >= 0) {
-          const draw = () => { q.rect(90, 0, 238, G.rule[0] - 1, '#fff'); vbars(q, 100, 2, colonyBars(s, p), 1, names, null, barc()); };
+          const draw = () => { q.rect(90, 0, 238, G.rule[0] - 1, '#fff'); vbars(q, 100, 2, colonyBars(s, p), 1, names, null); };
           const rsC = H.rules(g); draw(); dragBars(q, 100, 2, () => colonyBars(s, p), 1, (v, end) => { if (v) { if (!rsC.dragColonyBar) setColonyBars(s, v); draw(); } if (end) { a.save(); a.renderPanel(); } }, null, null, { step: rsC.dragColonyBar ? (i, v) => rsC.dragColonyBar(g, p, s, i, v) : null });
         } else {
           q.text(W.queued || 'Ships Queued:', 100, G.q[0]);
-          const rs = H.rules(g), lines = (s.queue || []).map(it => { const d = H.getDesign(g, a.ME, it.did); return d && rs.shipsText ? rs.shipsText(g, d, it.n) : (d ? it.n + ' ' + d.name : null); }).filter(Boolean).slice(0, 3);
+          const rs = H.rules(g), lines = (s.queue || []).map(it => { const d = H.getDesign(g, a.ME, it.did); return d ? shipRow(g, rs, d, it.n) : null; }).filter(Boolean).slice(0, 3);
           if (!lines.length) q.text(W.none || 'None.', 103, G.q[1]);
-          lines.forEach((t, i) => q.text(t, 103, G.q[1] + G.q[2] * i));
+          lines.forEach((t, i) => winOn() ? q.small(t, 103, G.q[1] + G.q[2] * i) : q.text(t, 103, G.q[1] + G.q[2] * i, F9, { sp: G.qk }));
         }
       }
     }
@@ -1322,7 +1344,7 @@ function planetBoxDos(old) {
 // DrawFleetRect: 240 x 79. The Windows program's: 240 x 90, the list of four rows 14 apart from 28 (the chosen one 15 high), Windows' scroll bar at 223,
 // the double rule at 87 and 89 (measured)
 let FLEET_TOP = 0;
-const FGEO = { dos: { h: 79, y2: 23, top: 25, row: 12, hi: 12, base: 10, sel: 230, bar: 232, rule: [78] }, win: { h: 90, y2: 25, top: 28, row: 14, hi: 15, base: 12, sel: 223, bar: 223, rule: [87, 89] } };
+const FGEO = { dos: { h: 79, y1: 10, y2: 22, top: 25, row: 12, hi: 12, base: 10, ny: 35, sel: 232, x3: 128, bar: 232, rule: [78] }, win: { h: 90, y1: 11, y2: 25, ny: 40, x3: 127, top: 28, row: 14, hi: 15, base: 12, sel: 223, bar: 223, rule: [87, 89] } };
 function fleetBoxDos() {
   const a = window.HOAPI, H = window.HO, g = a.G, rs = H.rules(g), s = a.UI.sel != null ? g.stars[a.UI.sel] : null, W = PWORDS(), r12 = RS12(), G = FGEO[winOn() ? 'win' : 'dos'];
   const q = dq(240, G.h, 'Fleets');
@@ -1335,10 +1357,10 @@ function fleetBoxDos() {
   FLEET_TOP = Math.max(0, Math.min(FLEET_TOP, here.length - 4));
   if (sel && r12) {
     const L = (rs.fleetInfo || r12.fleetInfo)(enView(g), sel), first = L[0] || '', m = /^(.*?:) (.*)$/.exec(first);
-    if (m && !sel.scrap301 && !/ via /.test(first)) { const lb = fl(m[1] + ' x').replace(/ x$/, ''); q.text(lb, 3, 11); q.text(m[2], winOn() ? 70 : 3 + Math.round(q.width(lb + ' ')), 11); } else q.text(fl(first), 3, 11); // (DOS: the name after the label and a space, 64 in English: v20dos-orig-turn1, -turn2, -fleets)
-    if (L[1]) q.text(fl(L[1]), 3, G.y2); if (L[2]) q.text(fl(L[2]), 70, G.y2); if (L[3]) q.text(fl(L[3]), 127, G.y2);
+    if (m && !sel.scrap301 && !/ via /.test(first)) { const lb = fl(m[1] + ' x').replace(/ x$/, ''); q.text(lb, 3, G.y1); q.text(m[2], winOn() ? 70 : 3 + Math.round(q.width(lb + ' ')), G.y1); } else q.text(fl(first), 3, G.y1); // (DOS: the name after the label and a space, 64 in English: v20dos-orig-turn1, -turn2, -fleets)
+    if (L[1]) q.text(fl(L[1]), 3, G.y2); if (L[2]) q.text(fl(L[2]), 70, G.y2); if (L[3]) q.text(fl(L[3]), G.x3, G.y2);
   }
-  if (!here.length) q.text(W.noFleets || 'There are no fleets at this planet.', 3, 36);
+  if (!here.length) q.text(W.noFleets || 'There are no fleets at this planet.', 3, G.ny);
   here.slice(FLEET_TOP, FLEET_TOP + 4).forEach((f, i) => {
     const top = G.top + G.row * i, ds = H.fleetDesigns(g, f), d = ds[0], n = H.fleetCount ? H.fleetCount(f) : Object.values(f.ships).reduce((x, y) => x + y, 0);
     const t = wl() === 'de' && d ? deRow(d, n) : rs.shipsText ? (d ? rs.shipsText(g, d, n) : '') : ds.length === 1 && r12 ? r12.shipsText(enView(g), d, n) : H.fleetLabel(g, f);
@@ -1346,12 +1368,15 @@ function fleetBoxDos() {
     if (sl) q.rect(0, top, G.sel, top + G.hi, '#000');
     q.text(t, 3, top + G.base, f.dest != null ? F9B : F9, { color: sl ? '#fff' : '#000' });
   });
-  if (winOn()) { q.rect(G.sel, G.top, 240, G.top + 4 * G.row, '#fff'); wBar(q, G.bar, G.top, 4 * G.row + 3, true, here.length > 4 ? FLEET_TOP / (here.length - 4) : 0); q.hline(0, 240, G.rule[0]); q.hline(0, 240, G.rule[1]); q.vline(239, 0, G.rule[0]); }
+  if (winOn()) { q.rect(G.sel, G.top, 240, G.top + 4 * G.row, '#fff'); q.hline(0, 223, G.top); wBar(q, G.bar, G.top, 4 * G.row + 3, true, here.length > 4 ? FLEET_TOP / (here.length - 4) : 0); q.hline(0, 240, G.rule[0]); q.hline(0, 240, G.rule[1]); q.vline(239, 0, G.rule[0]); }
   else {
-  q.rect(232, 25, 240, 73, '#aaa'); q.x.strokeStyle = '#000'; q.x.lineWidth = 1; q.x.strokeRect(232.5, 25.5, 7, 47);
-  q.x.fillStyle = '#000'; q.x.beginPath(); q.x.moveTo(233, 33); q.x.lineTo(239, 33); q.x.lineTo(236, 28); q.x.fill(); q.x.beginPath(); q.x.moveTo(233, 65); q.x.lineTo(239, 65); q.x.lineTo(236, 70); q.x.fill();
-  if (here.length > 4) { const hh = Math.max(6, 45 * 4 / here.length), y = 26 + (45 - hh) * FLEET_TOP / (here.length - 4); q.rect(233, y, 239, y + hh, '#555'); }
-  q.hline(0, 240, 78);
+  // (the list's top line and the program's own bar, 56 high from the line, its last row over the totals' first: 14-row arrow boxes, a fixed 13-row thumb, always there;
+  // pixel for pixel as DOSBox shows it, 22 Dec 2026)
+  q.hline(0, 240, 24); q.vline(232, 24, 79); q.rect(233, 25, 239, 79, '#aaa'); q.vline(239, 25, 79);
+  const box = (y, h) => { q.rect(233, y, 240, y + h, '#555'); q.rect(233, y, 239, y + h - 1, '#fff'); q.rect(234, y + 1, 239, y + h - 1, '#aaa'); }, ink = (x0, y0, w, h) => q.rect(x0, y0, x0 + w, y0 + h, '#000');
+  box(25, 14); ink(235, 28, 2, 8); ink(234, 29, 4, 2); box(66, 14); ink(235, 69, 2, 8); ink(234, 73, 4, 2);
+  box(39 + (here.length > 4 ? Math.round(14 * FLEET_TOP / (here.length - 4)) : 0), 13);
+  q.hline(0, 233, 78);
   }
   q.c.addEventListener('click', (ev) => { const pt = q.at(ev); if (pt.v < G.top || pt.v > G.top + 4 * G.row) return;
     if (pt.h >= G.bar) { if (here.length > 4) { FLEET_TOP += pt.v < G.top + 2 * G.row ? -1 : 1; a.renderPanel(); } return; }
@@ -1367,10 +1392,10 @@ function totalsBoxDos(info) {
   P.order.filter(k => k !== 'interest').forEach((k, i) => {
     const row = info && Array.from(info.querySelectorAll('.kv')).find(r => (r.getAttribute('data-help') || '') .toLowerCase().includes(keyOf[k]));
     const t = row ? kvText(info, row.getAttribute('data-help')) : null; if (!t) return;
-    const y = w ? 11 + 14 * i : 13 + 12 * i;
-    q.text(WD().totals[['metal', 'savings', 'income'].indexOf(k)], 0, y, F9B, { right: w ? 89 : 91 }); q.text(t.value, w ? 94 : 95, y, F9B); if (t.chg) q.text(t.chg, 0, y, F9, { right: w ? 235 : 236 });
+    const y = w ? 11 + 14 * i : 12 + 12 * i;
+    q.text(WD().totals[['metal', 'savings', 'income'].indexOf(k)], 0, y, F9B, { right: w ? 90 : 91 }); q.text(t.value, w ? 94 : 95, y, F9B); if (t.chg) q.text(t.chg, 0, y, F9, { right: 236 });
   });
-  q.hline(0, 240, w ? 45 : 42); if (w) q.vline(239, 0, 45);
+  q.hline(0, 240, w ? 45 : 42); if (w) q.vline(239, 0, 45); else { q.vline(232, 0, 1); q.rect(233, 0, 240, 1, '#555'); } // (DOS: the last row of the fleet list's bar)
   return q.c;
 }
 const TECHK = ['range', 'speed', 'weapons', 'shields', 'mini'], TECHN = ['Range', 'Speed', 'Weapons', 'Shields', 'Mini'];
@@ -1379,16 +1404,16 @@ function techBoxDos() {
   const rad = !H.feature(g, 'noRadical') && H.TECHS.includes('radical');
   const keys = rad ? TECHK.concat('radical') : TECHK, names = rad ? WD().tech.concat('Radical') : WD().tech;
   // (the Windows program's is its own window, Tech Spending: a client 226 x 99, no heading, the levels' lines 14 apart, the bars from 5: measured)
-  const w = winOn(), TW = w ? 226 : 240, TH = w ? 99 : 83, y0 = w ? 5 : 13;
+  const w = winOn(), TW = w ? 226 : 240, TH = w ? 99 : 83, y0 = w ? 5 : 12;
   const q = dq(TW, TH, 'Tech Spending'), sc = H.barScale(g, 'tech');
   const toPix = (v) => Math.trunc(50 * sc.toX(v)), fromPix = (px) => sc.toValue(px / 50);
   const vals = () => { const t = keys.reduce((s, k) => s + (p.talloc[k] || 0), 0) || 1; return keys.map(k => Math.round(1000 * (p.talloc[k] || 0) / t)); };
   const draw = () => {
     q.rect(0, 0, TW, TH, '#fff');
-    if (!w) q.text(WD().head, 80, 11, F9B);
-    q.text(WD().levels, 3, w ? 16 : 24);
-    TECHK.forEach((k, i) => { const y = w ? 30 + 14 * i : 36 + 11 * i; q.text(WD().tech[i], 5, y); q.text(String(p.tech[k]), 54, y); });
-    vbars(q, 80, y0, vals(), 2, names, toPix, [techc()], rad ? { b: 14, g: 8 } : null);
+    if (!w) q.text(WD().head, 80, 10, F9B);
+    q.text(WD().levels, 3, w ? 16 : 22);
+    TECHK.forEach((k, i) => { const y = w ? 30 + 14 * i : 33 + 11 * i; if (!w) q.rect(0, y - 10, 76, y + 1, '#fff'); /* (each row's own white over the last one's tails) */ q.text(WD().tech[i], 5, y); q.text(String(p.tech[k]), 54, y); });
+    vbars(q, 80, y0, vals(), 2, names, toPix, rad ? { b: 14, g: 8 } : null);
   };
   draw();
   dragBars(q, 80, y0, vals, 2, (v, end) => { if (v) draw(); if (end) { a.save(); a.renderPanel(); } }, fromPix, rad ? { b: 14, g: 8 } : null, { outsideClick: true, step: (i, v) => { H.rules(g).dragTech(g, p, keys[i], v); return vals(); } }); // (FUN_1010_060a: rs.dragTech)
@@ -1397,7 +1422,8 @@ function techBoxDos() {
 function rosterDos() {
   const a = window.HOAPI, g = a.G, box = a.el('div', { class: 'dosroster' });
   for (const p of g.players.filter(x => x.human || g.turn > 0)) {
-    const im = a.IMG[p.id === a.ME ? 'white0_0' : 'bad' + (p.face || 0) + '_0'], done = !p.human || (g.done || []).includes(p.id);
+    // (the program's own 16 x 16 pictures, a woman's 500 further on: seen for you and a woman, pixel for pixel, 22 Dec 2026)
+    const im = a.IMG['dos:s' + (p.id === a.ME ? (p.female ? 1500 : 1000) : (p.female ? 2500 : 2000) + (p.face || 0) % 20)] || a.IMG[p.id === a.ME ? 'white0_0' : 'bad' + (p.face || 0) + '_0'], done = !p.human || (g.done || []).includes(p.id);
     const row = a.el('div', { class: 'rrow' + (p.alive ? '' : ' out') }, im ? a.el('img', { src: im.src, alt: '', width: 16, height: 16 }) : a.el('span'), a.el('span', { class: 'rname', translate: 'no' }, p.name));
     // (the Windows program ticks an eliminated player too, and crosses out the face: FUN_1088_2a6b, Jake's win20-jake-vga16-shot0039.png; the DOS look dims the row)
     if (g.turn > 0 && (p.alive || winOn()) && done) row.prepend(a.el('span', { class: 'rdone', translate: 'no' }, '\u2713'));
@@ -1456,11 +1482,18 @@ function panelDos(panel, B) {
   if (B.budget) {
     const bx = B.budget, h = bx.querySelector('h3'), sc = a.budgetScale();
     if (h) {
+      if (w) { // (Windows: the Small Fonts words, a rule with ticks above it: win20-orig-vga16-main.png and the running program in 256 colours)
+        h.textContent = ''; h.classList.add('dosstrip'); const q = dq(132, 18, '0% ' + (sc.id === 'log' ? WD().log : WD().lin) + ' 100%');
+        q.small('0%', 54, 11); q.small(sc.id === 'log' ? WD().log : WD().lin, 78, 11); q.small('100%', 113, 11); q.hline(53, 132, 15); q.vline(53, 16, 18);
+        for (let k = 1; k <= 10; k++) q.vline(54 + (sc.id === 'log' ? barPx20(k * 100, sc) : Math.trunc(77 * k / 10)), 13, 15);
+        h.append(q.c);
+      } else {
       h.textContent = ''; h.classList.add('dosstrip'); ['0%', sc.id === 'log' ? WD().log : WD().lin, '100%'].forEach(t => h.append(a.el('span', { translate: 'no' }, t)));
       // the ten ticks over the rule, at x0 + 77k / 10 (linear) or at the log table's pixel for 100k per mille (FUN_9000_0cd5)
       // (the middle word centred between the other two, on a whole pixel: the program's text is at whole pixels)
-      requestAnimationFrame(() => { const m = h.children[1]; if (!m || !m.isConnected) return; m.style.transform = ''; const x = m.getBoundingClientRect().left; if (x !== Math.floor(x)) m.style.transform = `translateX(${Math.floor(x) - x}px)`; });
+      requestAnimationFrame(() => { const m = h.children[1]; if (!m || !m.isConnected) return; m.style.transform = ''; const x = m.getBoundingClientRect().left; if (!winOn()) { const l = h.getBoundingClientRect(), k = l.width / 77, o = (x - l.left) / k; m.style.transform = `translateX(${(Math.floor(o + 0.01) - o) * k}px)`; } else if (x !== Math.floor(x)) m.style.transform = `translateX(${Math.floor(x) - x}px)`; });
       h.style.setProperty('--ticks', [1, 2, 3, 4, 5, 6, 7, 8, 9, 10].map(k => `linear-gradient(#000, #000) calc(${sc.id === 'log' ? barPx20(k * 100, sc) : Math.trunc(77 * k / 10)} * var(--du)) 0 / calc(1 * var(--du)) 100% no-repeat`).join(', '));
+      }
     }
     const rows = bx.querySelectorAll('.barrow');
     (B.ents || []).forEach((e, i) => {
@@ -1471,15 +1504,27 @@ function panelDos(panel, B) {
       if (e.key === 'tech') { lab.textContent = WD().techBar; lab.setAttribute('translate', 'no'); } else if (e.key === 'savings') { lab.textContent = WD().sav; lab.setAttribute('translate', 'no'); }
       if (e.star != null) { lab.style.textDecoration = a.UI.sel === e.star ? 'underline' : ''; lab.style.cursor = 'pointer'; lab.onclick = (ev) => { ev.stopPropagation(); a.UI.sel = e.star; a.centerOn(e.star); a.renderPanel(); a.draw(); }; }
     });
-    // (Savings above Tech, as the program lists them, by the rows' display order: moving the row itself put it out of step with the classic page's redraw while
+    // (the rows in the slots' order, player +0xec0: a new colony's in front of Savings, Tech and the home star; each bar, and in Windows its name, in its class's
+    // colour; a losing colony's least share is an upright line, 2 above its bar to 2 below: FUN_1010_0a7a, seen in both programs on 22 Dec 2026)
+    const p = a.me(), H = window.HO, rs = H.rules(a.G), slots = p.slots20 || p.slots301 || null;
+    (B.ents || []).forEach((e, i) => {
+      if (rows[i] && e.star == null) { const f = rows[i].querySelector('.fill'); if (f) f.style.background = '#000'; }
+      const r = rows[i], s = e.star != null ? a.G.stars[e.star] : null; if (!r || !s) return;
+      const inc = s.oInc != null ? s.oInc : H.planetIncome(a.G, p, s), cl = inc >= 0 ? 0 : s.cls20 === 2 ? 2 : 1, col = palNear(SLOTRGB[cl]), fill = r.querySelector('.fill'), lab = r.querySelector('.blabel'), tr = r.querySelector('.track');
+      if (fill) fill.style.background = col; if (lab && w) lab.style.color = w16() && cl === 1 ? 'rgb(255,0,0)' : col; // (in 16 colours a losing colony's name is the bright red, its bar the dark: 32 rows of Jake's captures)
+      if (tr && inc < 0 && rs.minShare) { const mn = rs.minShare(a.G, p, s.id), x = p.savings > 0 && -inc < p.savings ? Math.min(78, barPx20(mn, sc)) : 78; tr.append(a.el('i', { class: 'dosmin', 'aria-hidden': 'true', style: `left: calc(${x} * var(--du))` })); }
+    });
+    // (by the rows' display order: moving the row itself put it out of step with the classic page's redraw while
     // dragging, which writes the values back by the rows' places, so dragging Savings drew Tech until let go: Jake, 28 Nov)
     { const rr = Array.from(bx.querySelectorAll('.barrow')), ti = (B.ents || []).findIndex(e => e.key === 'tech'), si = (B.ents || []).findIndex(e => e.key === 'savings');
-      rr.forEach((r, k) => { r.style.order = String(2 * k + 2); }); if (ti >= 0 && si >= 0 && rr[ti] && rr[si] && ti < si) rr[si].style.order = String(2 * ti + 1); }
-    bx.classList.add('dosbudget'); low.append(bx); setTimeout(() => { const r = bx.querySelector('.barrow:has(.blabel[style*=underline])'); if (r && r.offsetTop + r.offsetHeight > bx.clientHeight) bx.scrollTop = r.offsetTop - 28; }, 0);
+      rr.forEach((r, k) => { r.style.order = String(2 * k + 2); });
+      if (slots) (B.ents || []).forEach((e, k) => { const at = slots.indexOf(e.key === 'savings' ? 'sav' : e.key === 'tech' ? 'tech' : e.star); if (rr[k]) rr[k].style.order = String(at < 0 ? -1 : at); });
+      else if (ti >= 0 && si >= 0 && rr[ti] && rr[si] && ti < si) rr[si].style.order = String(2 * ti + 1); }
+    bx.classList.add('dosbudget'); low.append(bx); setTimeout(() => { const r = bx.querySelector('.barrow:has(.blabel[style*=underline])'); if (r && r.offsetTop + r.offsetHeight > bx.clientHeight) bx.scrollTop = Math.floor((r.offsetTop - bx.querySelector('h3').offsetHeight) / r.offsetHeight - 2) * r.offsetHeight; }, 0);
   }
   // (the Windows program's players and budget pane, 240 x 85: the roster 75 wide, its bar at 75, the budget's at 223: measured)
   low.append(vScroll(low.querySelector('.dosroster'), w ? 75 : 80, 0, w ? 85 : 169));
-  if (B.budget) low.append(vScroll(B.budget, w ? 223 : 232, 0, w ? 85 : 169));
+  if (B.budget) low.append(vScroll(B.budget, w ? 223 : 232, w ? 18 : 14, w ? 67 : 155));
   panel.innerHTML = '';
   panel.append(planetBoxDos(B.planet), fleetBoxDos(), totalsBoxDos(B.info), low);
   if (w && window.HOWIN31 && window.HOWIN31.frame) window.HOWIN31.frame.panes(techBoxDos(), reportRows()); else panel.append(techBoxDos());

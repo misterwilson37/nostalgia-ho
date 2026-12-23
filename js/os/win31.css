@@ -13,6 +13,8 @@
 @font-face { font-family: "MS Sans Serif"; src: url("../../assets/skins/dos/fonts/win31-mssansserif8-bold.ttf") format("truetype"); font-weight: 700; font-display: block; }
 @font-face { font-family: "Microsoft Sans Serif"; src: url("../../assets/skins/dos/fonts/win31-mssansserif8.ttf") format("truetype"); font-weight: 400; font-display: block; }
 @font-face { font-family: "Microsoft Sans Serif"; src: url("../../assets/skins/dos/fonts/win31-mssansserif8-bold.ttf") format("truetype"); font-weight: 700; font-display: block; }
+@font-face { font-family: "Win31 Arial 11"; src: url("../../assets/skins/dos/fonts/win31-arial11.ttf") format("truetype"); font-weight: 400; font-display: block; }
+@font-face { font-family: "Win31 Arial 11"; src: url("../../assets/skins/dos/fonts/win31-arial11-bold.ttf") format("truetype"); font-weight: 700; font-display: block; }
 @font-face { font-family: "Win31 System"; src: url("../../assets/skins/dos/fonts/win31-system.ttf") format("truetype"); font-display: block; }
 @font-face { font-family: "Win31 Fixedsys"; src: url("../../assets/skins/dos/fonts/win31-fixedsys.ttf") format("truetype"); font-display: block; }
 html { font-synthesis: none; -webkit-font-smoothing: none; -moz-osx-font-smoothing: grayscale; font-smooth: never; text-rendering: optimizeSpeed; }

@@ -387,5 +387,24 @@ the format; captures in `audit/dos-2.0.1/captures/*-22dec/`, a README each). All
   only when it is let go. With nothing to scroll the thumbs stay where they last stood (`dThumbAt`).
 - **Ship Types and Create New Ship Type:** the big picture was half size on a screen at twice the program's scale; now in the frame's own units.
 
+### The left panel, against the same game in the remake
+
+`node tools/ho2-save.js <NAME.HO!> [out.hogame] [--as=<player>] [--name=<name>]` turns a DOS 2.0 or Windows 3.1 saved game into a game the remake's Import opens. Not read: the battles, the
+reports, the computers' plans; a fleet under way does not say where it left from (the tool names the stars that fit). All 11 ship types' costs come out as the file has them.
+Its first use was the left panel, four planets in DOSBox (`audit/dos-2.0.1/captures/panel-22dec/`) and one in Windows 3.1 (`audit/win-2.0/captures/win20-orig-256-panel-2450.png`), late games being
+what no capture had shown. **Now the DOS panel differs by one or two pixels of a planet's name, the Windows one by 20 or so in all** (the player's name aside, which that save does not have). Found and fixed:
+
+- **Total Income** is the paying colonies' income and the interest (+8 and +0x1c); the losing colonies' losses had been taken off. The Mac 1.2F, 2.0.1 and Amiga 2.1 code agree, and the change beside it and
+  Compare Players already did it so (`projected`, `projected20`).
+- **Another's planet** showed no Owner, Pop, Info Date or Battle Date in the English 2.0 and Windows rules, nor a queued ship its type ("2 Intrepid (1/1) Scouts"). In DOS the queue's lines are a pixel a letter closer.
+- **Budget rows** stand in the slots' order (a new colony before Savings, Tech and the home star) and take their colony's class: green paying, red losing, dark red never to pay, black for Savings and Tech; a
+  losing colony's least share is an upright line across its bar.
+- **An upright bar's colour goes by its height** (`vbarColour`): hue 0xA98D + 0x1BA a pixel on the program's own wheel, the hue's number the brightness as well. All 50 heights measured in DOS.
+- **The players' pictures** are the program's own 16 x 16 ones (a woman's 500 further on), not the large ones shrunk; the tick, the fleet list's bar and top line, the budget's bar (from under the
+  heading, which stays while the rows scroll) and every line of text put where they are.
+
+**Open:** a dark red name in 16-colour Windows (no capture has one); the same 900 per mille gives a bar of 71 pixels in the Windows capture and 70 in DOS (left at 70: the Windows game's own 850 and 150 fit
+the DOS rule); the program blinks the name of a colony under its least share, the remake does not; the route line of a fleet under way is the remake's own.
+
 Seen and left: `tools/bar-drag.js --skin=dos` times out waiting for the New Game form, and `tools/real-play.js --skin=dos --os=win31` reports that Build queued nothing (that window takes
 a double click). Both do the same on the code before these changes.
