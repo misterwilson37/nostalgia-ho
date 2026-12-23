@@ -380,6 +380,7 @@ function toGame(HO, buf, opts) {
       if (fl.colonists) f.colonists = 10 * fl.count;
       if (fl.w8 === 1) f.scrap301 = true; // (+8: marked to be scrapped, FUN_1040_0fca in Windows, as js/ho2-save.js reads it)
       if (fl.w18) f.w18 = fl.w18; // (+0x18: 1 in flight, and on some fleets at a star after the turn: what it means there isn't settled; kept)
+      if (fl.dest >= 0) f.flt20 = { star: fl.star, next: fl.next, dest: fl.dest, leg: fl.leg, legTurns: fl.legTurns, stops: fl.stops, turns: fl.turns };
       if (fl.star < 0 && fl.next >= 0) {
         // in hyperspace: the leg's length (+0xe) and the turns left on it (+0x10); the star it left isn't kept
         const v = Math.max(1, HO.fleetSpeed ? HO.fleetSpeed(G, f) : d.V);
@@ -389,6 +390,9 @@ function toGame(HO, buf, opts) {
         f.dest = fl.next >= 0 ? fl.next : fl.dest;
         if (fl.dest !== f.dest) f.path = [fl.dest];
       }
+      // the file keeps the next stop and the destination only; the stops between are planned again at each star, as the original does
+      // (CheckFleetDestination; rules-dos replan20, which needs routeTo)
+      if (fl.dest >= 0 && f.path) f.routeTo = fl.dest;
       G.fleets.push(f);
     }
     p.inbox = [];
@@ -509,10 +513,25 @@ function fromRemake(HO, G, le) {
         const rec = { design: dIndex(d.id), count: f.ships[k], used: Math.max(0, Math.round(R - (fuel || 0))), colonists: f.colonists > 0 && d.type === 'colony' ? 1 : 0, w8: f.scrap301 ? 1 : 0,
           star: f.star != null ? f.star : -1, next: -1, leg: 0, legTurns: 0, dest: -1, stops: 0, turns: 0, w18: same && f.w18 ? f.w18 : 0 };
         const fin = f.path && f.path.length ? f.path[f.path.length - 1] : f.dest != null ? f.dest : f.to != null ? f.to : null;
+        // the route as GiveFleetPath leaves it (Mac 2.0.1 @110d56; the Amiga and Windows the same record): +0xc the next stop, +0xe that
+        // leg's length, +0x10 its turns, (leg + V - 1) / V with the design's Speed, +0x12 the destination, +0x14 the whole route's length,
+        // +0x16 the turns of all its legs. The turn (MoveShips @a2166) counts +0x10 and +0x16 down and arrives when +0x10 is 0, and plans
+        // the stops again from +0xc and +0x12 at each star (CheckFleetDestination), so a fleet with orders that hasn't left must carry its
+        // leg's turns: with 0 the original counts on past it and the fleet never arrives. A fleet read from a file keeps its own figures
+        // while its orders are those it was read with.
+        const V = Math.max(1, d.V || 1), turnsOf = (L) => Math.trunc((L + V - 1) / V), dist = (a, b) => Math.round(HO.starDist(G, a, b));
+        const kept = f.flt20 && f.flt20.star === rec.star && f.flt20.next === (f.to != null ? f.to : f.dest) && f.flt20.dest === fin ? f.flt20 : null;
         if (f.to != null) {
-          const v = Math.max(1, HO.fleetSpeed ? HO.fleetSpeed(G, f) : d.V);
-          rec.next = f.to; rec.leg = Math.round(f.dist); rec.legTurns = Math.max(1, Math.ceil((f.dist - f.prog) / v - 1e-9)); rec.dest = fin; rec.stops = rec.leg; rec.turns = rec.legTurns; rec.w18 = 1;
-        } else if (fin != null) { rec.next = f.dest != null ? f.dest : fin; rec.dest = fin; }
+          const v = Math.max(1, HO.fleetSpeed ? HO.fleetSpeed(G, f) : d.V), after = [f.to].concat(f.path || []);
+          const rest = after.slice(1).map((x, k) => dist(after[k], x));
+          rec.next = f.to; rec.leg = Math.round(f.dist); rec.legTurns = Math.max(1, Math.ceil((f.dist - f.prog) / v - 1e-9)); rec.dest = fin;
+          rec.stops = rec.leg + rest.reduce((a, x) => a + x, 0); rec.turns = rec.legTurns + rest.reduce((a, x) => a + turnsOf(x), 0); rec.w18 = 1;
+        } else if (fin != null && f.star != null) {
+          const stops = (f.dest != null ? [f.dest] : []).concat(f.path || []), legs = stops.map((x, k) => dist(k ? stops[k - 1] : f.star, x));
+          rec.next = stops[0]; rec.dest = fin; rec.leg = legs[0]; rec.legTurns = turnsOf(legs[0]);
+          rec.stops = legs.reduce((a, x) => a + x, 0); rec.turns = legs.reduce((a, x) => a + turnsOf(x), 0);
+        }
+        if (kept) Object.assign(rec, { leg: kept.leg, legTurns: kept.legTurns, stops: kept.stops, turns: kept.turns });
         flts.push(rec);
       }
     }

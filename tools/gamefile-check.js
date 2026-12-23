@@ -54,4 +54,23 @@ for (const rules of ['amiga', 'dos']) for (const seed of [3, 77]) {
   if (!ok) bad++;
   console.log(`${ok ? 'ok  ' : 'FAIL'} report 10's year: the 2.0's word at +2 ${res[0] ? 'read' : 'missed'}, the 2.1's long at +4 ${res[1] ? 'read' : 'missed'}`);
 }
+// a fleet with orders that hasn't left (GiveFleetPath, MoveShips: the original counts +0x10 down and arrives at 0): every fleet of a
+// game played some turns is sent as far as it can be routed, and each written record must carry its first leg's turns, (leg + V - 1) / V,
+// and the whole route's length and turns (+0x14, +0x16) no less than its first leg's. With 0 turns the original never lands it (the
+// German 2.0, 23 Dec 2026: ORDOLD.HO!)
+{
+  const G = HO.newGame({ seed: 77, rules: 'amiga', computers: 2, humans: [{ name: 'Rover' }], size: 'small' });
+  for (let i = 0; i < 15; i++) { for (const p of HO.humans(G)) p.auto = true; HO.endTurn(G); }
+  const me = HO.humans(G)[0]; me.auto = false;
+  let sent = 0, multi = 0;
+  for (const f of G.fleets.filter(f => f.owner === me.id && f.star != null && !f.sat)) {
+    const far = G.stars.map(s => s.id).filter(j => j !== f.star).sort((a, b) => HO.starDist(G, f.star, b) - HO.starDist(G, f.star, a));
+    for (const j of far) if (HO.orderMove(G, f, j)) { sent++; if (f.path && f.path.length) multi++; break; }
+  }
+  const F = GF.decode(GF.fromGame(HO, G, {})), P = F.players[F.gms.players - 1], recs = P.flt.slice(0, P.plr.nFleets).filter(x => x.dest >= 0 && x.star >= 0);
+  const des = P.plr.designs, badRec = recs.filter(x => { const V = Math.max(1, des[x.design].V || 1); return x.legTurns !== Math.trunc((x.leg + V - 1) / V) || x.legTurns < 1 || x.stops < x.leg || x.turns < x.legTurns; });
+  const ok = sent > 0 && recs.length > 0 && !badRec.length;
+  if (!ok) bad++;
+  console.log(`${ok ? 'ok  ' : 'FAIL'} fleets with orders: ${sent} sent (${multi} on routes of several legs), ${recs.length} records with a destination, ${badRec.length} without their leg's turns`);
+}
 process.exit(bad ? 1 : 0);

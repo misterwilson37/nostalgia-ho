@@ -127,7 +127,10 @@ Read from the Amiga 2.1 English 1.05 (`decompiled/amiga-2.1-en-1.05`):
 - **Out** (`fromGame`):
   - The players are written computers first.
   - The icon set: kept from the file, else 0.
-  - An in-flight fleet's +0x14 is its leg, as in the originals' own files (4 and 4 in BORN3, 6 and 6 in DOS's MILKYWAY).
+  - A fleet's route as Mac 2.0.1's `GiveFleetPath` (@110d56, read in its machine code) leaves it, 23 Dec 2026: +0xc the next star,
+    +0xe that leg's length, +0x10 its turns ((leg + Speed − 1) / Speed), +0x12 the destination, +0x14 the whole route's length,
+    +0x16 the turns of all its legs. In flight on one leg, +0x14 is the leg, as in the originals' own files (4 and 4 in BORN3, 6 and
+    6 in DOS's MILKYWAY). A fleet read from a file keeps its own figures while its orders are those it was read with. See 6 below.
   - The panel's research shares are written as parts of 1,000.
   - A game begun in the remake gets the header's +0xc as 0 after 2000.
   - Report code 10's year moves between its two places when a file crosses platforms. DOS writes it as a word at +2; the Amiga
@@ -135,8 +138,13 @@ Read from the Amiga 2.1 English 1.05 (`decompiled/amiga-2.1-en-1.05`):
   - A record's room is written as the count, unless the file came from the same platform (see below).
 - **Not carried yet:**
   - ~~The reports don't go into the remake's inbox~~: they do, with the battles, 23 Dec 2026 (above).
-  - A fleet in flight on a path of several stars is written with its next star and its final one only.
-  - What a player knows of another's population and ships is written as 0.
+  - ~~A fleet on a path of several stars is written with its next star and its final one only~~: that is all the file holds; the
+    original plans the stops between again at each star (`CheckFleetDestination`), and so does the remake now (6 below), 23 Dec 2026.
+  - ~~What a player knows of another's population and ships is written as 0~~: not what the fields are, 23 Dec 2026. The view's
+    +0x2e is the player's own fleets at the star (satellites counted, any other fleet the bit 0x4000), worked out again when the
+    player's turn opens (Mac 2.0.1's `CalcFleetsAtAllStars`, from `SetupPlayerWindows`), and it is 0 in all seven original files at
+    hand, so 0 is what the original writes. +0x2a is set only to 0 in Mac 2.0.1's code (`CreatePlayer`, `MakeResultMessages`) and
+    read only as a test (`FillInStarStatus`); it is kept as read (6 stars in BORN2 and BORN3 have it), else 0.
 
 ## What was tried on the original (23 Dec 2026)
 
@@ -182,6 +190,16 @@ requester.
    - The remake played that file on to 2020 and wrote it. The 2.0 opened it as "Pilot in DEMARS im Jahre 2020" (money $109.106, metal
      23.150) and ran its turn to 2030. The remake reads its 2030 save byte for byte, with that year's two reports.
    - The files are in the private repo, `audit/game-files-20/` (DEMARS-*). `node tools/gamefile-check.js` checks both places of the year.
+6. **A fleet with orders** (23 Dec 2026, the German 2.0). The remake's writer had left a fleet that was ordered but hadn't left with
+   its leg and turns at 0. On the 2.0 (`ORDOLD.HO!`, the 2030 file with a Betrachter at Gedi sent to Shedir, 4 away at Speed 2) the
+   panel said "Stationiert auf: Gedi"; after the turn the fleet was in flight with turns −1, then −2 a turn later, and never landed
+   (MoveShips counts +0x10 down and lands at 0). Written as `GiveFleetPath` writes it (`ORDNEW.HO!`: leg 4, 2 turns) the panel said
+   "Zielort: Shedir (Entf. 4; Dauer 2)", the fleet flew in 2040 and was at Shedir in 2050, as in the remake. A route of two legs
+   (`MULTI.HO!`: Rover's Kon Tiki at Cepheus to Dope by Obstler, written next Obstler, leg 4 in 2 turns, destination Dope, 9 in 5)
+   showed "Unterwegs nach Dope (E 9; D 5) via Obstler"; the 2.0 flew it to Obstler in 2170 and planned the next leg there itself
+   (Dope, 5 in 3), and the remake, reading the same file, also reached Obstler in 2170 and Dope in 2200. The reader now sets the
+   route's destination so the remake plans again at each star, as the original does. `node tools/gamefile-check.js` checks that
+   every fleet with orders carries its leg's turns. The emulator's files were not kept (they are the 2030 file and a remake game).
 
 ## Play by mail: Aufteilen, Vereinen and the batch run (23 Dec 2026)
 
@@ -264,7 +282,8 @@ It is still open in `docs/STATUS.md`.
 - The fleets' +0x18 on a fleet at a star: what it means.
 - The joined file (4 above) tried in the original.
 - The colony room that the Amiga refused (2 above): why.
-- ~~Reports into the remake's inbox~~ read, and the battles, 23 Dec 2026 (above). Multi-star paths written out; what is known of other players.
+- ~~Reports into the remake's inbox~~ read, and the battles, 23 Dec 2026 (above). ~~Multi-star paths written out; what is known of
+  other players~~: both settled 23 Dec 2026 ("Not carried yet" and 6 above).
 - Written out after the remake has played a turn: the file keeps the reports and battles it was read with. A remake report holds
   only its text, so writing the remake's own would mean reading each text back into the program's code; and its battles were fought
   with the remake's draws, which the original's review can't repeat.
