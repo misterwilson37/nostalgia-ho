@@ -620,6 +620,7 @@ function battle(G, sid, hooks) {
   // CONFIRMED (Amiga DoBattleStage, its CreateBattle part @11e2xx; 1.2's and
   // Windows' the same): a side's designs are listed in its design-slot order
   for (const o of ownerIds) { const L = G.players[o].designs; army[o].sort((x, y) => L.indexOf(x.d) - L.indexOf(y.d)); }
+  if (hooks && hooks.refight && hooks.refight.seed != null) for (const o of ownerIds) { const L = hooks.refight.ships[o === hooks.refight.A ? 0 : 1].map(x => x[0]); army[o].sort((x, y) => L.indexOf(x.d.id) - L.indexOf(y.d.id)); } // (the list as it was then)
   for (const o of ownerIds) for (const e of army[o]) { e.n0 = e.n; for (let i = 0; i < e.n; i++) { e.alive.push(rec.start.length); rec.start.push({ o, t: e.d.type, did: e.d.id }); } }
   const planet = planetOwner >= 0 ? { planet: true, o: planetOwner, hp: popU(s), W: G.players[planetOwner].tech.weapons } : null;
   const speedless = !!E.rules(G).speedlessBattles; // (rs.speedlessBattles: the Mac 1.0 reconstruction, where Speed doesn't decide who fires first)
@@ -636,6 +637,8 @@ function battle(G, sid, hooks) {
   // designs as the limit, N is the side's ships. Both sides use the larger N,
   // so a side with many designs makes the other's groups as big as its fleet.
   const RF = hooks && hooks.refight; // (a duel fought again for its review: refightDuel, below)
+  // (a duel from an original's saved game, js/ho2-save.js: its shots are drawn with the program's own generator, from the seed in the file)
+  const RND = RF && RF.seed != null ? borland(RF.seed) : (a, b) => RI(G, a, b), exact = !!(RF && RF.seed != null);
   const LIM = RF ? RF.lim : E.rules(G).battleGroups ? E.rules(G).battleGroups(G) : 5;
   // (rs.battleRefight, the Amiga unpatched: each duel keeps what it started from, so its review can be fought again)
   const keepStart = perDuel && !RF && !!E.rules(G).battleRefight && !E.fixed(G, 'battleGroups');
@@ -701,7 +704,7 @@ function battle(G, sid, hooks) {
       const c = U.find(u => !u.planet && u.type === 'colony' && u.n > 0) || U.find(u => !u.planet && u.type === 'satellite' && u.n > 0);
       if (c) return c;
       if (!U.length) return null;
-      const i0 = RI(G, 0, U.length - 1);
+      const i0 = RND(0, U.length - 1);
       let pl = null;
       for (let j = 0; j < U.length; j++) { const u = U[(i0 + j) % U.length]; if (u.planet && u.n > 0) pl = u; if (!u.planet && u.n > 0) return u; }
       return pl;
@@ -721,9 +724,9 @@ function battle(G, sid, hooks) {
           if (u.planet && side[k].some(x => !x.planet && x.n0 > 0)) continue;
           for (let i = 0; i < u.n0; i++) { // one shot per ship (satellites too)
             if (!tgt[k] || tgt[k].n <= 0) tgt[k] = pickTarget(side[1 - k]);
-            const t = tgt[k]; if (!t) break;
+            const t = tgt[k]; if (!t) { if (exact) continue; break; } // (the program picks again for every shot left, FUN_1018_172a: a draw each)
             const si = u.planet ? -1 : u.idx[i % u.idx.length];
-            const base = (RI(G, 0, 20) + u.W * 5 + 10) * wpn(u.W + 25 - t.S);
+            const base = (RND(0, 20) + u.W * 5 + 10) * wpn(u.W + 25 - t.S);
             if (t.planet) {
               const d = Math.min(t.hp, base * 4); t.hp -= d; if (t.hp <= 0) { t.hp = 0; t.n = 0; }
               t.dm = (t.dm || 0) + d; // (dm, display only: the damage the target has taken, which 1.2's DrawExplosion @d40f8 places its hit picture by)
@@ -739,8 +742,8 @@ function battle(G, sid, hooks) {
         }
       }
       lastRounds = rounds;
-      if (R.rounds.length < 60) { R.rounds.push(ev); R.popR.push(planet ? planet.hp / 1000 : s.pop); }
       const pu = side[1].find(u => u.planet); if (pu) planet.hp = pu.hp;
+      if (R.rounds.length < 60) { R.rounds.push(ev); R.popR.push(planet ? planet.hp / 1000 : s.pop); } // (the people after the round: until 23 Dec 2026 before it, so a colony shot dead still had some in the summary, which could call a won battle lost)
     }
     const pu = side[1].find(u => u.planet); if (pu) planet.hp = pu.hp;
     for (const k of [0, 1]) {
@@ -753,6 +756,7 @@ function battle(G, sid, hooks) {
       const left = (o) => army[o].reduce((x, e) => x + e.n, 0);
       R.survivors = { [A]: left(A), [D]: left(D) };
       R.lost = { [A]: R.n0[A] - left(A), [D]: R.n0[D] - left(D) }; delete R.n0;
+      if (exact) { R.allRounds = rounds; R.sky = RND.sky; }
       R.pop1 = planet ? planet.hp / 1000 : s.pop;
       R.planetDied = R.planetOwner >= 0 && !(planet.hp > 0);
       R.end = R.start.map((_, i) => alive.has(i) ? 1 : 0);
@@ -805,6 +809,14 @@ function battle(G, sid, hooks) {
   return { ownerIds, survivors, lost, planetOwner, planetDied, startPop, rec: perDuel ? lastRec : rec };
 }
 
+// CONFIRMED (FUN_1100_0000 RND, FUN_1000_13e9 rand, FUN_1000_13d6 srand of WINHO.EXE): the C library's generator, a 32-bit state x 0x15a4e35 + 1 whose high
+// word's low 15 bits are the draw, taken modulo the range. DoOneBattle (FUN_1018_0976) seeds it from the battle record's +0xae, 16 bits, so a review is the same fight.
+function borland(seed) {
+  let st = seed & 0xffff;
+  const f = (a, b) => { st = (Math.imul(st, 0x15a4e35) + 1) | 0; return a + ((st >>> 16) & 0x7fff) % (b - a + 1); };
+  f.sky = []; for (let i = 0; i < 35; i++) { const x = f(10, 435); f.sky.push([x, f(45, 290)]); } // (FUN_1018_3e23, before the first shot: the battle window's 35 stars, drawn or not)
+  return f;
+}
 // A duel fought again from where it started (R.re, kept by battle for rs.battleRefight), with the group limit lim, on a copy:
 // the game is not touched. The Amiga's review does this (DoOneBattle @11dc84 with its record: RND seeded from the record's
 // +0xae, @11dca6, the limit the screen's), so a review can differ from the real duel (js/rules-amiga.js reviewBattle).
@@ -818,7 +830,7 @@ function refightDuel(G, R, lim) {
   if (X.php > 0) g.players[X.D].tech.weapons = X.pW;
   g.fleets = [0, 1].map(k => ({ id: -1 - k, owner: k ? X.D : X.A, star: sid, to: null, fuel: 0, ships: Object.fromEntries(X.ships[k].map(([d, n]) => [d, n])) }));
   g.battles = []; g.stat = { battles: 0, captures: 0 }; g.nextId = G.nextId; g.rs = X.rs;
-  const r = battle(g, sid, { duel: () => {}, lose: () => {}, refight: { rs: X.rs, A: X.A, D: X.D, lim } });
+  const r = battle(g, sid, { duel: () => {}, lose: () => {}, refight: { rs: X.rs, seed: X.seed, ships: X.ships, A: X.A, D: X.D, lim } });
   if (r) { r.id = R.id; r.duel = R.duel; r.year = R.year; r.refought = true; }
   return r;
 }
@@ -1453,7 +1465,7 @@ function log20(p) { return p.log20 || (p.log20 = { n: 0, w: [0, 0, 0, 0, 0, 0, 0
 // Returns the word the record held before (what a report with none shows).
 function addLog20(L, spare) {
   const k = ++L.n, j = k % 10;
-  const old = k <= 48 ? 0 : L.w[j];
+  const old = k <= 48 ? (L.pre && L.pre[k]) || 0 : L.w[j]; // (pre: what an original's saved game holds there, js/ho2-save.js)
   L.w[j] = spare == null ? old : spare & 0xffff;
   return old;
 }
@@ -1642,7 +1654,8 @@ function staleName20(G, w) {
 // (1046-1050); an "I own" about a star the sender does own marks it as the
 // sender's on the receiver's map (@1040:062f-0668).
 function canned20() {
-  const name = (G, m) => m.code === 0x40e || m.code === 0x40f ? (G.players[m.a] || {}).name || '' : (G.stars[m.a] || {}).name || '';
+  // (FUN_10c0_0784 @10c0:0a1f: a message about the player who reads it says "you")
+  const name = (G, m, r) => m.code === 0x40e || m.code === 0x40f ? (r != null && m.a === r && E.rules(G).id === 'dos' ? 'you' : (G.players[m.a] || {}).name || '') : (G.stars[m.a] || {}).name || '';
   const verb = ['likes', 'doesn’t like', 'likes', 'doesn’t like', 'owns'], you = ['like', 'don’t like', 'like', 'don’t like', 'own'];
   const planet = [['Planet', 'nearby'], ['Player', 'players']];
   return {
@@ -1653,7 +1666,7 @@ function canned20() {
     to: (G, pid) => E.cannedList(G, pid, 'players'),
     list: (G, pid, kind, sel) => E.cannedList(G, pid, kind, sel),
     make: (G, from, to, i, v) => ({ to, a: v[1], code: i === 2 ? 0x410 : 0x40c + i + (v[0] === 1 ? 2 : 0) }),
-    said: (G, m) => { const p = G.players[m.from]; return `${p.name} sends a message saying ${p.female ? 'she' : 'he'} ${verb[m.code - 0x40c]} ${name(G, m)}.`; },
+    said: (G, m) => { const p = G.players[m.from]; return `${p.name} sends a message saying ${p.female ? 'she' : 'he'} ${verb[m.code - 0x40c]} ${name(G, m, m.to)}.`; },
     told: (G, m) => `You sent a message to ${G.players[m.to].name} saying you ${you[m.code - 0x40c]} ${name(G, m)}.`,
     news: (G, m) => ({ code: m.code, subject: m.a }),
     effect: (G, m, q) => { if (m.code === 0x410 && G.stars[m.a] && G.stars[m.a].owner === m.from) E.know(G, q, m.a).owner = m.from; },

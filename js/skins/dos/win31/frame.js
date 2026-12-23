@@ -40,7 +40,7 @@ ${S} #app { height: ${u(480)}; margin-top: ${u(-240)}; background: var(--w31work
 ${S} #app::before { content: ""; position: absolute; left: 0; top: 0; width: ${u(640)}; height: ${u(356)}; box-sizing: border-box; border: ${u(1)} solid #000; box-shadow: inset 0 0 0 ${u(2)} ${FACE}, inset 0 0 0 ${u(3)} #000; background: #fff; }
 ${S} #menubar { left: ${u(4)}; top: ${u(4)}; width: ${u(632)}; height: ${u(38)}; box-sizing: border-box; padding: ${u(19)} 0 0 0; background: #fff; border-bottom: ${u(1)} solid #000; }
 ${S} #menubar #title { display: block; left: 0; top: 0; height: ${u(19)}; box-sizing: border-box; padding: 0 ${u(38)} 0 ${u(19)}; border-bottom: ${u(1)} solid #000; color: var(--w31captext);
-  background: ${SYS} left top / ${u(19)} ${u(18)} no-repeat, ${MINMAX} right top / ${u(38)} ${u(18)} no-repeat, var(--w31cap); font: ${u(13)}/${u(18)} "Win31 System", ${F}; white-space: nowrap; }
+  background: ${SYS} left top / ${u(19)} ${u(18)} no-repeat, ${MINMAX} right top / ${u(38)} ${u(18)} no-repeat, var(--w31cap); font: ${u(13)}/${u(18)} "Win31 System D", "Win31 System", ${F}; white-space: nowrap; text-indent: ${u(-1)}; }
 ${S}:not(.w31-act-main) #menubar #title { background-color: #fff; color: #000; }
 /* (a dialog open over it takes the activation: the main caption goes white, as in every capture with a dialog up, win20-jake-vga16-shot0012, 0017, 0037, 0061 ...) */
 ${S}:has(.scrim .win.w31dlg) #menubar #title { background-color: #fff; color: #000; } /* (not under an alert: the caption stays active in shots 5, 25, 26) */
@@ -49,7 +49,7 @@ ${S} #menubar .mbtn:hover, ${S} #menubar .mbtn[aria-expanded="true"] { backgroun
 ${S} #menubar > .menu:first-child { top: ${u(19)}; }
 ${S} .dropdown { border: ${u(1)} solid #000; box-shadow: ${u(1)} ${u(1)} 0 ${FACE}; top: ${u(18)}; max-height: calc(100vh - ${u(42)} - 50vh + ${u(240)}); overflow-y: auto; }
 /* the menus' items 18 apart, their words 16 in, a separator 7 (measured on win20-orig-vga16-optionsmenu.png); a menu longer than the screen scrolls */
-${S} .dropdown button { font: ${u(13)}/${u(18)} "Win31 System", ${F}; padding: 0 ${u(12)} 0 ${u(16)}; }
+${S} .dropdown button { font: ${u(13)}/${u(16)} "Win31 System", ${F}; padding: 0 ${u(12)} ${u(2)} ${u(15)}; } /* (its words where the program's are: win20-orig-vga16-shipsmenu.png, 23 Dec 2026) */
 /* the key text in a column, left aligned, as Windows tabs it (captured: win20-jake-vga16-shot0007.png); the words never wrap (the Ships menu's keys wrapped at 640 pixels); the Ho! button is not in the program (its commands are at the end of Help) */
 ${S} .dropdown.open { display: grid; grid-template-columns: auto auto; width: max-content; }
 ${S} .dropdown.open > button { display: grid; grid-column: 1 / -1; grid-template-columns: subgrid; white-space: nowrap; align-items: center; text-align: left; }
@@ -79,7 +79,7 @@ ${S} .dropdown .mkey { margin-left: 0; white-space: nowrap; }
 ${S} #menubar > .menu:has(> .logo) { display: none; }
 ${S} #menubar > .menu:last-child { position: absolute; right: 0; top: ${u(19)}; }
 ${S} #menubar > .menu:last-child .dropdown { left: auto; right: 0; }
-${S} .dropdown hr { margin: ${u(3)} 0; }
+${S} .dropdown hr { margin: ${u(3)} 0; height: 0; border: 0; border-top: ${u(1)} solid #000; background: none; }
 /* a dialog does not dim the screen (Windows dims nothing): the DOS skin's windows' rule (style.css) for the templates' too */
 ${S} .scrim:has(.win.w31dlg) { background: transparent; }
 ${S} #main { left: ${u(4)}; top: ${u(42)}; width: ${u(632)}; height: ${u(310)}; }
@@ -103,11 +103,11 @@ ${S} #msg .clock.pic:active::after { transform: translate(${u(1)}, ${u(1)}); }
 ${S} #msg .card { width: ${u(185)}; min-height: ${u(79)}; max-width: none; box-sizing: border-box; position: absolute; left: ${u(3)}; bottom: ${u(3 + 17)}; display: block; color: #000; border: 0; border-radius: 0; box-shadow: none;
   background: ${[[3, 3, -6, -6, WH], [2, 2, -4, 1, '#00ffff'], [2, 3, 1, -5, '#55aaaa'], [-3, 3, 1, -5, '#55aaaa'], [3, -3, -6, 1, SHADE], [1, 1, -2, 1, WH], [2, -2, -4, 1, SHADE], [1, -1, -2, 1, SHADE]]
     .map(([x, y, w, h, c]) => `linear-gradient(${c}, ${c}) ${x < 0 ? `right ${u(-x - 1)}` : `left ${u(x)}`} ${y < 0 ? `bottom ${u(-y - 1)}` : `top ${u(y)}`} / ${w > 0 ? u(w) : `calc(100% - ${u(-w)})`} ${h > 0 ? u(h) : `calc(100% - ${u(-h)})`} no-repeat`).join(', ')}, ${FACE};
-  padding: ${u(9)} ${u(10)} ${u(22)} ${u(53)}; font: ${u(11)}/${u(14)} ${F}; } /* (the words 54, 8 in the program, whose DrawText puts the capitals 3 below the line top: 9 and 53 put this font's capitals on the same pixels) */
+  padding: ${u(9)} ${u(10)} 0 ${u(53)}; font: ${u(11)}/${u(14)} ${FA}; } /* (the words 54, 8 in the program, whose DrawText puts the capitals 3 below the line top: 9 and 53 put this font's capitals on the same pixels) */
 ${S} #msg .card .icon, ${S} #msg .card .bigicon { position: absolute; left: ${u(14)}; top: calc(50% - ${u(24)}); width: ${u(32)}; height: ${u(32)}; }
 ${S} #msg .card:focus-visible { outline: none; } /* (no focus mark: the Windows program draws none on its bubble) */
 ${S} #msg .card .mtext p { font: inherit; margin: 0; }
-${S} #msg .card .count { position: absolute; left: ${u(7)}; bottom: ${u(5)}; margin: 0; font: ${u(11)}/${u(14)} ${F}; color: #000; }
+${S} #msg .card .count { position: absolute; left: ${u(7)}; bottom: ${u(5)}; margin: 0; font: ${u(11)}/${u(14)} ${FA}; color: #000; }
 ${S} .dosbar.v { left: ${u(375)}; top: 0; width: ${u(17)}; height: ${u(293)}; }
 ${S} .dosbar.h { left: 0; top: ${u(293)}; width: ${u(375)}; height: ${u(17)}; }
 ${S} #panel .doslow { height: ${u(85)}; border-bottom: 0; box-shadow: inset ${u(-1)} 0 0 #000; font: ${u(11)} ${FA}; }
@@ -130,6 +130,7 @@ ${S} #panel .dosbudget .barrow { height: ${u(14)}; flex: none; }
 ${S} #panel .dosbudget h3.dosstrip { margin-bottom: 0; flex: none; } /* (the 3 above the first row: the rows are put in order by style.order, so not :first-of-type) */
 ${S} #panel .dosbudget .blabel { font: ${u(11)}/${u(12)} ${FA}; padding-right: ${u(1)}; position: relative; top: ${u(-1)}; }
 ${S} #panel .dosbudget .track { margin-left: ${u(1)}; }
+${S} #panel .dosbudget .track > * { translate: 0 ${u(1)}; } /* (measured on five rows, 23 Dec 2026) */
 /* the budget bars and the chosen star's name: green, in 16 colours as the VGA screen shows it (0, 170, 85), in 256 the game's own (48, 207, 0): measured */
 ${S} #panel .dosbudget .fill, ${S} #panel .dosbudget .fill.tbar { background: #00aa55; }
 ${S}.w31-256 #panel .dosbudget .fill, ${S}.w31-256 #panel .dosbudget .fill.tbar { background: #30cf00; }
@@ -141,10 +142,10 @@ ${S} .dd-vs .a.d { background-image: ${DN}; }
 ${S} .dd-vs .a::after { display: none; }
 ${S} .dd-vs .th { box-shadow: none; background: ${TH} center / 100% 100% no-repeat; }
 .w31pop { display: none; }
-${S} .w31pop { display: block; position: absolute; box-sizing: border-box; background: #fff; border: ${u(1)} solid #000; z-index: 4; font: ${u(11)}/${u(13)} ${F}; color: #000; }
+${S} .w31pop { display: block; position: absolute; box-sizing: border-box; background: #fff; border: ${u(1)} solid #000; z-index: 4; font: ${u(11)}/${u(14)} ${FA}; color: #000; }
 ${S} .w31pop.sz { box-shadow: inset 0 0 0 ${u(2)} ${FACE}, inset 0 0 0 ${u(3)} #000; }
 ${S} .w31pop .w31pcap { position: absolute; height: ${u(19)}; box-sizing: border-box; border-bottom: ${u(1)} solid #000; background: ${SYS} left top / ${u(19)} ${u(18)} no-repeat, #fff;
-  padding-left: ${u(19)}; text-align: center; font: ${u(13)}/${u(18)} "Win31 System", ${F}; white-space: nowrap; overflow: hidden; }
+  padding: ${u(1)} 0 0 ${u(19)}; text-align: center; text-indent: ${u(-1)}; font: ${u(13)}/${u(18)} "Win31 System", ${F}; white-space: nowrap; overflow: hidden; }
 ${S} .w31pop.act .w31pcap { background-color: var(--w31cap); color: var(--w31captext); }
 ${S} .w31pop .w31pcl { position: absolute; overflow: hidden; }
 ${S} .w31pop canvas.dq { display: block; image-rendering: pixelated; }
@@ -160,8 +161,9 @@ ${S} .w31rep { display: flex; align-items: flex-start; gap: ${u(6)}; padding: 0 
 ${S} #w31rep .w31pcl.vs { width: ${u(234)}; }
 ${S} #w31rep .w31rsb { position: absolute; left: ${u(237)}; top: ${u(21)}; width: ${u(17)}; height: ${u(99)}; background: none; border: 0; --wu: var(--du); }
 ${S} #w31rep .w31rsb * { box-sizing: border-box; } ${S} #w31rep .w31rsb .w31c { position: absolute; } /* (what a dialog's .w31d gives its controls: dialog.js) */
-${S} .w31rep img, ${S} .w31rep canvas { width: ${u(32)}; height: ${u(32)}; flex: none; image-rendering: pixelated; }
-${S} .w31rep .cap { padding-top: ${u(2)}; }
+${S} .w31rep img, ${S} .w31rep > canvas { width: ${u(32)}; height: ${u(32)}; flex: none; image-rendering: pixelated; }
+${S} .w31rep .cap { padding-top: ${u(1)}; }
+${S} canvas.w31small { display: block; image-rendering: pixelated; }
 ${S} .w31rep.dd-inv { background: #fff; filter: invert(1); } /* (InvertRect: the row clicked, REPORTWNDDLGPROC) */
 ${S} .w31rep:focus-visible { outline: ${u(1)} dotted #000; outline-offset: ${u(-1)}; }
 /* a bigger screen (a modern convenience, Jake 28 Nov 2026: html.dosgrow, js/skins/dos/ui.js setUnit): the screen --dw x --dh of the program's pixels at the
@@ -183,6 +185,19 @@ function style() {
   const s = document.createElement('style'); s.id = 'w31-frame-css'; s.textContent = CSS; document.head.append(s);
 }
 const de = document.documentElement;
+// Words that do not fit their box are written in Small Fonts 6 point, ten pixels a line, else in Arial, 14 a line (FUN_1100_0d2b, which the report bubble and the Reports window
+// call: DrawText measured first; captured, win20-orig-256-panel-2450.png). e: the words' element; w, h: its box in the program's pixels.
+function fitWords(e, w, h) {
+  if (!W.smallFont || !w) return;
+  const du = parseFloat(getComputedStyle(e).fontSize) / 11, r = document.createRange(); r.selectNodeContents(e);
+  if (!(du > 0) || r.getBoundingClientRect().height <= (h + 1) * du) return;
+  const F = W.smallFont, len = (t) => [...t].reduce((n, c) => n + (F.g[c] || F.g['?'])[0], 0), lines = [], text = e.textContent;
+  for (const word of text.split(/\s+/)) { const last = lines.length - 1, t = last >= 0 ? lines[last] + ' ' + word : word; if (last >= 0 && len(t) <= w) lines[last] = t; else lines.push(word); }
+  const c = document.createElement('canvas'), k = Math.max(1, Math.round(du * (window.devicePixelRatio || 1))); c.className = 'w31small'; c.width = w * k; c.height = lines.length * 10 * k;
+  const x = c.getContext('2d'); x.scale(k, k); lines.forEach((t, i) => W.smallText(x, t, 0, 10 * i + 8, '#000', 'left'));
+  c.style.cssText = `width: ${u(w)}; height: ${u(lines.length * 10)}`; c.setAttribute('role', 'img'); c.setAttribute('aria-label', text);
+  e.textContent = ''; e.append(c);
+}
 // the active window: the one last pressed on
 function activate(which) {
   de.classList.toggle('w31-act-main', which === 'main');
@@ -200,6 +215,7 @@ function pop(id, title, sizing) {
 }
 let wired = false;
 W.frame = {
+  fitWords,
   // the Tech Spending window's picture (ui.js techBoxDos) and the Reports window's rows ({el, go}: ui.js reportRows)
   panes(techCanvas, reps) {
     style(); sysBox();
@@ -216,7 +232,7 @@ W.frame = {
       // the window's vertical scroll bar (WS_VSCROLL: from the caption's black line to the frame's, over the client's right 16 pixels) when the rows do not
       // fit, a row a step; the words then wrap 16 pixels sooner (captured: win20-orig-vga16-reports.png, three reports of 2140). The rows' offsets are the steps.
       const old = r.querySelector('.w31rsb'); if (old) old.remove();
-      cl.classList.remove('vs');
+      cl.classList.toggle('vs', reps.length > 3); for (const e of cl.querySelectorAll('.w31rep .cap')) fitWords(e, reps.length > 3 ? 194 : 210, 28); // (rows of 32: four want the bar)
       if (cl.scrollHeight > cl.clientHeight + 1 && W.scrollBar) {
         cl.classList.add('vs');
         const rows = [...cl.children], tops = rows.map(e => e.offsetTop), need = cl.scrollHeight - cl.clientHeight, k = tops.findIndex(t => t >= need), max = k < 0 ? rows.length - 1 : k;

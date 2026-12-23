@@ -528,7 +528,7 @@ D.renameType = function (d, back, under) {
 // frame; the star's fleets of the type fill places 0-10 in order and any more all go into place 11; a press on an empty place or outside them plays
 // the click, a drop on any place (an empty one too) moves one ship there or, with Shift, the pile, a drop outside them nothing; Group All puts all in
 // place 0, Divide All gives places 0-10 each max(1, total / 12) while ships are left and place 11 the rest.
-const ORG = { baseX: 8.11, baseY: 16.74, floor: true };
+const ORG = { baseX: 8.11, baseY: 16.74, floor: true, rects: { 101: [54, 278, 82, 28], 102: [152, 278, 82, 28], 2: [249, 278, 82, 28], 1: [347, 278, 82, 28] } }; // (its buttons 82 x 28, measured 23 Dec 2026)
 D.group = function (sid) {
   const a = root.HOAPI, H = root.HO, g = a.G; if (!g) return false;
   const f0 = (a.curFleet && a.curFleet()) || g.fleets.find(f => f.owner === a.ME && f.star === sid && f.to == null && !f.sat);

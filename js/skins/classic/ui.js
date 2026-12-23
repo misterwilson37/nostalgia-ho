@@ -6559,7 +6559,7 @@ function importPlain(t, old) { // (old: from the original program, js/ho2-save.j
   if (online) { delete g.online; t = HO.save(g); } // a local game from here on
   const go = () => {
     if (G && G.online) leaveOnlineView();
-    if (openGameText(t)) toast(online ? 'This was an online game. It opens here as a local game, every player on this computer: nothing done in it reaches the online game.' : old ? 'The original’s saved game is open. Its past reports and battles don’t come with it.' : 'The imported game is open.');
+    if (openGameText(t) && !old) toast(online ? 'This was an online game. It opens here as a local game, every player on this computer: nothing done in it reaches the online game.' : 'The imported game is open.');
   };
   // a game in progress (playing, or waiting behind Continue) is asked about
   // first; an online game's copy here is only a cache, so it isn't
@@ -7618,6 +7618,9 @@ function continueGame(resumed) {
   useSounds(soundsWanted(), () => {
     if (hotSeat()) { hideTitle(); fit(); draw(); handOver(me()); return; }
     hideTitle(); UI.sel = openingSel(); UI.fitted = false; fit(); renderPanel(); draw();
+    // 2.0 opens a game at this year's reports, from its "updated to the year" on (WINHO FUN_1050_08cf, FUN_10c0_0eca, FUN_10c0_14bd; seen in DOSBox, 23 Dec 2026),
+    // and shows none in a year without one, the first
+    if (HO.rules(G).id === 'dos') { showMessages(); if (!me().inbox.some(m => /updated to the year/.test(m.text))) { UI.msgIdx = UI.inbox.length; renderMsg(); } if (T.gameLoaded) T.gameLoaded(resumed === true); return; }
     if (resumed !== true || !me().inbox.length) me().inbox = [{ text: `Welcome back. It’s the year ${G.year}.`, icon: 'm9024' }];
     showMessages();
     if (T.gameLoaded) T.gameLoaded(resumed === true); // (a skin's start-up over the loaded game: the Palm's splash)

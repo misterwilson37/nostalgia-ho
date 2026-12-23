@@ -296,7 +296,7 @@ difference was the D, underlined in the program and not in the remake. It is now
 (our captures: 6 with the bubble, none with the button; Jake's 3x photos: 33 and 29, none with both); Ctrl+T still ends the turn then (tried: 2010 to 2020
 with the bubble up, its reports unread). The DOS look hides the button while the bubble shows (style.css, `#msg:has(> .card) > .clock`). (2) **The red** of
 the hot letters is 170, 0, 0 (VGA's dark red) in every capture and Jake's photos; the remake had 160, 0, 0 (`#a00000`) in the menus, the windows and
-the System menu: now `#aa0000` (the edit field's caret and `--neg` not checked, left). (3) **List boxes** have 2-pixel sides: "##W##" across a side,
+the System menu: now `#aa0000` (the edit field's caret not checked, left; no window of this look uses `--neg`, 23 Dec 2026). (3) **List boxes** have 2-pixel sides: "##W##" across a side,
 the tops 1 pixel (List of All Fleets and Show Skills); the remake drew "#W#". `.dd-list` now draws them so; Show Skills' frame then matched to the pixel.
 (4) **Show Skills with Dumb computers**, captured (`v20dos-orig-skills-dumb.png`): the computer Novice, "Computer Intelligence: Dumb", as built; its two
 lines of words were 2 pixels left and 1 high, OK 71 x 27 (the program's 72 x 28), the list's bar 2 pixels short at each side and its words a pixel high:
@@ -374,12 +374,12 @@ the format; captures in `audit/dos-2.0.1/captures/*-22dec/`, a README each). All
   colour then the nearest of the program's 256 by the sum of the channel differences. All three colours of 30 levels from 1 to 33 as captured (`boltColours`).
 - **List All Fleets, a row over 62 letters:** a second scroll bar takes the frame's bottom line; with over 14 rows, one takes its right line (the remake had neither). Left
   and Right scroll a letter, the track a boxful, the thumb by cells and the rows when it is let go (`dTextList`; the bars' and frame's pixels as captured). List All
-  Explored Stars uses the same box. Not measured: how fast a held arrow repeats (the map bars' pace is used).
+  Explored Stars uses the same box. A held arrow repeats at the map bars' pace (checked 23 Dec 2026).
 - **Build:** nothing is dragged. One press on a type adds a ship, one on a queue cell takes one away (the remake wanted a double click), done when the button is let go, wherever
-  the pointer is by then; a full queue takes no fourth kind, silently (whether it clicks was not listened for). The top box is always the first kind queued: big picture, the part not built with
+  the pointer is by then; a full queue takes no fourth kind, and it and an empty queue cell click (`FUN_b000_bbad`, `FUN_b000_bcb5`: sound 1000; built 23 Dec 2026). The top box is always the first kind queued: big picture, the part not built with
   every second pixel white, cost and share under the box. A held queue cell shows colour 255 - n for n. With the captured queue, the top box, the queue cells and the types differ only by the mouse pointer (`buildDos`).
-  **Open, small:** the words Cancel and OK stand 1 pixel lower than the program's (so before this too); the program's list thumb carries a short black bar at rest, ours none; ours shows
-  the browser's dotted focus on Cancel; 11 edge pixels of a held type's picture are other light colours.
+  ~~Open, small: Cancel and OK 1 pixel low, the thumb's black bar, the browser's focus on Cancel~~ done 23 Dec 2026: beside `open-39pct.png` only the mouse pointer differs. The bar on the thumb marks a list the
+  keys are on, in Build and List Ship Types, and goes at the first press or key (`pickedBar`). **Kept:** 11 edge pixels of a held type's picture are other light colours.
 - **The small ship pictures** are drawn on black: on a white cell their black shows white and their white black, so a hull's gaps are clear (the remake had them black). In the Windows look too.
 - **The map.** At 12 and 9 the program uses its own 16 x 16 star pictures (the remake shrank the large ones), names at every zoom but the last, one fleet mark a star (the remake drew one for each fleet); at 6
   only white diamonds, the picked one in a square. Stars, ring, satellites' circles, names and marks where the program has them (`dosStar`). The remake's own: a fleet can still be dragged from its diamond, and a fleet under way still shows.
@@ -393,8 +393,23 @@ File > Open, the Startup window's Open Game and Import take a `NAME.HO!` of DOS 
 look's File Open window the player's computer is the drive `[-c-]` in the Directories list, and the account's saved games are the network drive, `[-n-]` (the remake's own). It plays by the DOS rules in the look in use. A galaxy nobody has joined yet is refused, with a message.
 Tested with two games: the 2450 one (DOS's file, and the copy the Windows program saved), and a grid with three computers begun in DOSBox and saved in 2000 and 2050 (private repo,
 `emulators/dosbox/ho-save/samples/`). Opened from the title, during a game, on a phone, in German, in a Mac look; a cut-off file is refused.
-**Open:** the battles, the reports, the computers' plans (they plan afresh) and the players' passwords are not read, so a game with a password opens without asking. No file with two people, or with a
-beaten player, was at hand: whose turn it is (+0x232) and who is out (+0x282) are read as the code uses them, but untested on a real file.
+**The battles, the reports and the computers' characters are read too (23 Dec 2026, later the same day)**, as the originals read them from the file:
+
+- **Reports** (player record +0x4d2, 49 bytes each, at most 50): the years' log, and this year's shown on opening, as the program steps through them (`FUN_10c0_0eca`). A click on a battle's report opens the battle.
+- **Battles** (the BTL chunks): each holds its ships, its Weapons and its seed, and the program fights it again from them when it is reviewed. The remake does the same (`borland`, the program's own random numbers, `R.refightDuel`),
+  and gets the winner, the losses and the rounds the file has. Battles over 500 years old are gone from the file, as in the program: its box 3310 says so.
+- **The computers' characters** (+0x4a4 to +0x4c8: what they build, their tech shares, how they attack), so they play on as themselves. **How clever they are** is the galaxy's (record GLX +0xc), not the player's own
+  level, which the first version took: a Dumb computer had opened as a Smart one.
+- Also read wrong before: a design's and a fleet's scrap marks and a colony ship's loaded flag.
+- **Two people in one file, and a beaten player** (made by editing the 2050 game): both open and play 12 turns on.
+
+**Not in the file:** the size and shape the galaxy was asked for; where a fleet under way left from. **Not asked for:** a player's password, since the remake has none (its players share a screen). Nothing was found that the file keeps and the program
+ignores, so nothing went into the patch.
+
+Tested: six files convert and play 12 turns; in the browser two of them opened, played four turns, were saved and loaded again and showed their battles, in the DOS and Windows looks, English and German, desktop and phone.
+
+**Faults of the remake's own this showed, in every game (all fixed):** in the Windows 3.1 look every battle window ended in an error (since `276cdabc`); a battle for a planet that was won could be reported lost (`js/rules-dos.js`, the
+planet's own health was a step behind); a person who had ever used Auto Play lost the log of reports (`js/engine.js`).
 
 The second game showed two faults of the remake's own, fixed:
 
@@ -404,8 +419,8 @@ The second game showed two faults of the remake's own, fixed:
 
 ### The left panel, against the same game in the remake
 
-`node tools/ho2-save.js <NAME.HO!> [out.hogame] [--as=<player>] [--name=<name>]` turns a DOS 2.0 or Windows 3.1 saved game into one of the remake's. Not read: the battles, the
-reports, the computers' plans; a fleet under way does not say where it left from (the tool names the stars that fit). All 11 ship types' costs come out as the file has them.
+`node tools/ho2-save.js <NAME.HO!> [out.hogame] [--as=<player>] [--name=<name>]` turns a DOS 2.0 or Windows 3.1 saved game into one of the remake's. Not in the file: the
+galaxy's size and shape as chosen; a fleet under way does not say where it left from (the tool names the stars that fit). All 11 ship types' costs come out as the file has them.
 Its first use was the left panel, four planets in DOSBox (`audit/dos-2.0.1/captures/panel-22dec/`) and one in Windows 3.1 (`audit/win-2.0/captures/win20-orig-256-panel-2450.png`), late games being
 what no capture had shown. **Now the DOS panel differs by one or two pixels of a planet's name, the Windows one by 20 or so in all** (the player's name aside, which that save does not have). Found and fixed:
 
@@ -418,8 +433,15 @@ what no capture had shown. **Now the DOS panel differs by one or two pixels of a
 - **The players' pictures** are the program's own 16 x 16 ones (a woman's 500 further on), not the large ones shrunk; the tick, the fleet list's bar and top line, the budget's bar (from under the
   heading, which stays while the rows scroll) and every line of text put where they are.
 
-**Open:** a dark red name in 16-colour Windows (no capture has one); the same 900 per mille gives a bar of 71 pixels in the Windows capture and 70 in DOS (left at 70: the Windows game's own 850 and 150 fit
-the DOS rule); the program blinks the name of a colony under its least share, the remake does not; the route line of a fleet under way is the remake's own.
+**Settled 23 Dec 2026** (these were the open ones):
 
-Seen and left: `tools/bar-drag.js --skin=dos` times out waiting for the New Game form, and `tools/real-play.js --skin=dos --os=win31` reports that Build queued nothing (that window takes
-a double click). Both do the same on the code before these changes.
+- ~~The program blinks the name of a colony under its least share~~: it doesn't. The name is in *italics* while the share is under the least (`FUN_1010_0a7a`, `CreateFont` italic at 10c8:01d4; DOS's own slanted faces), and underlined
+  when it is the planet you are on. Built in both looks: DOS, no pixel differs from the running program with two such names (`audit/dos-2.0.1/captures/dos20-orig-italic-names.png`); Windows, 14 pixels of the pane
+  (`audit/win-2.0/captures/win20-orig-vga16-italic-names.png`; `tools/extract/win31-arial.py` draws the face from Windows 3.1's Arial Italic).
+- ~~A dark red name in 16 colours~~: Windows shows it as (170, 0, 85); the remake has the 256-colour one, its recommended mode.
+- ~~The same share, a bar of 71 pixels in Windows and 70 in DOS~~: 900, 50, 30 and 20 per mille give 70, 4, 3 and 2 in Windows, the DOS rule.
+- ~~The route line of a fleet under way~~: only a modern convenience now in these two looks (`routesDragOnly`); without it the line shows while you drag, as in the program.
+- ~~How fast a held list arrow repeats~~: at once, after 0.35 s, then every 55 ms; a held page press steps once. As the remake had it.
+- ~~`--neg`~~ (6 Dec's note above): no window of these two looks uses it.
+
+~~Seen and left: `tools/bar-drag.js --skin=dos` times out, `tools/real-play.js --skin=dos --os=win31` queues nothing~~: both tools fixed 23 Dec 2026, and both looks pass them.

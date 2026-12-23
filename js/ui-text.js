@@ -1073,7 +1073,6 @@ root.HOUI.add([
 ['No saved games yet.', 'Pas encore de partie sauvegardée.', 'Noch keine gespeicherten Spiele.', 'Henüz kayıtlı oyun yok.', 'Aún no hay partidas guardadas.'],
 ['Open a game file…', 'Ouvrir un fichier de partie…', 'Spieldatei öffnen…', 'Bir oyun dosyası aç…', 'Abrir un archivo de partida…'],
 ['Nobody has joined the game in that file yet. Join it in the original first.', 'Personne n’a encore rejoint la partie de ce fichier. Rejoignez-la d’abord dans l’original.', 'Dem Spiel in dieser Datei ist noch niemand beigetreten. Treten Sie ihm zuerst im Original bei.', 'Bu dosyadaki oyuna henüz kimse katılmadı. Önce orijinal oyunda katılın.', 'Nadie se ha unido todavía a la partida de ese archivo. Únase primero en el original.'],
-['The original’s saved game is open. Its past reports and battles don’t come with it.', 'La partie sauvegardée de l’original est ouverte. Ses anciens rapports et batailles ne sont pas repris.', 'Der Spielstand des Originals ist geöffnet. Seine früheren Berichte und Schlachten werden nicht übernommen.', 'Orijinal oyunun kaydı açıldı. Eski raporları ve savaşları birlikte gelmez.', 'La partida guardada del original está abierta. Sus informes y batallas anteriores no se incluyen.'],
 ['Achievements', 'Succès', 'Erfolge', 'Başarılar', 'Logros'],
 // ---------- the bug report and feedback windows ----------
 ['How did it go?', 'Comment ça s’est passé ?', 'Wie ist es gelaufen?', 'Nasıl geçti?', '¿Qué tal ha ido?'],

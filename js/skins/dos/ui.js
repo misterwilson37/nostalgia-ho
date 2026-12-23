@@ -200,6 +200,7 @@ window.HOTHEME = {
   // the program's End Turn button stays on the map while the report bubble is up (Jake's image0012, 0015, 0182): the classic page leaves its button
   // out while a report card shows, so the skin puts the same button at its place then (as the Windows 95 skin's extraClock)
   afterMsg(box) {
+    if (box && frameOn() && winOn()) { const p = box.querySelector('.card .mtext p'), W = window.HOWIN31; if (p && W && W.frame) W.frame.fitWords(p, 121, 74); } // (74 high, five lines: FUN_10c0_0f08)
     if (!box || !frameOn() || winOn()) return;
     const want = box.querySelector('.card:not(.end):not(.waiting)') && !box.querySelector('.clock'); if (!want) return;
     const a = window.HOAPI, L = (window.HOUI && HOUI.lang) || 'en', up = a.IMG[(this.endTurnPics || {})[L] || this.endTurnPic], dn = a.IMG[(this.endTurnPicsDown || {})[L] || this.endTurnPicDown]; if (!up || !up.src) return;
@@ -377,7 +378,7 @@ window.HOTHEME = {
   afterDraw() { dBars(); },
   mapBg: /\bos-(dos|win31)\b/.test(document.documentElement.className) ? '#000' : undefined, // (the program's map is plain black, in DOS and in Windows)
   bgStars: /\bos-(dos|win31)\b/.test(document.documentElement.className) ? false : undefined,
-  mapFont(n) { return winOn() ? '11px ' + WSANS : frameOn() ? "12px 'DOS Geneva 9'" : null; },
+  mapFont(n) { return winOn() ? '11px ' + WPANE : frameOn() ? "12px 'DOS Geneva 9'" : null; },
   // The Windows program's star names (FUN_1088_0fb5): white, centred under the star by DrawText; at the 9-pixel cell in its small font (handle 0x5b39: Small Fonts
   // 6 point, js/skins/dos/win31/smallfont.js, drawn on whole pixels), at 12 and 17 in MS Sans Serif (mapFont above)
   mapNameStyle(cx) { if (winOn()) cx.fillStyle = '#fff'; },
@@ -387,6 +388,9 @@ window.HOTHEME = {
   },
   alertBox(paras) { return frameOn() ? alertDos(paras, [{ label: 'OK', def: true }]) : null; },
   youWonLayout(kind, Y, done) { return frameOn() ? youWonDos(kind, Y, done) : false; },
+  // (a route shows only while a fleet is dragged: FUN_1080_10ee draws it from the drag alone, the map's own drawing has no line in it, and no capture of a late game shows one; a line kept
+  // is one of the modern conveniences, as in the Mac skins. 23 Dec 2026)
+  routesDragOnly: true,
   nameStarLayout(f, o) { return winOn() && window.HOWIN31 && window.HOWIN31.nameStar ? window.HOWIN31.nameStar(f, o) : frameOn() ? nameStarDos(f, o) : false; },
   closingGame(go) { return frameOn() ? closingGameDos(go) : false; },
   // (a question whose caller asks for the program's Yes/No box: labels ['Yes', 'No'], the remake's own words before they are put in the page's language, or labels.yesNo)
@@ -837,7 +841,7 @@ function battleDos(b, k) {
   const hidden = [0, 1].map(ci => !won && b.rounds.length === 1 && owners[ci] !== ME && !(owners[ci] != null && H.isAllied(g, owners[ci], ME)));
   // geometry (the canvas is the window's inside, 446 x 354, 5 in from its frame)
   const win0 = winOn() && window.HOWIN31 && window.HOWIN31.has && window.HOWIN31.has(7); // (the Windows window's pictures sit 3 to 5 further left: measured against the capture)
-  let Hh = 354; const W = 446, FACE = win0 ? [[25, 21], [297, 21]] : [[28, 21], [302, 21]], SHIP = win0 ? [[43, 57], [304, 56]] : [[47, 57], [308, 56]], CAPC = win0 ? [85, 360] : [87.5, 362.5], PIT = 53;
+  let Hh = 354; const W = 446, FACE = win0 ? [[25, 21], [300, 21]] : [[28, 21], [303, 21]], SHIP = win0 ? [[25, 54], [300, 54]] : [[28, 54], [303, 54]], CAPC = win0 ? [85, 360] : [88, 363], PIT = 53;
   // (the Windows look: template 7 of WINHO.EXE, a 446 x 358 client with the navy modal frame, the program's own place, 32, 19 on the 640 x 480 screen, and its Skip / OK button
   // (def, 198, 316, 48 x 28): captured, win20-orig-vga16-battle-{skip,mid,done}.png; the picture is the same canvas as the DOS look's)
   const win = win0;
@@ -864,43 +868,51 @@ function battleDos(b, k) {
   const pat = (col) => { const p = document.createElement('canvas'); p.width = p.height = 2; const q = p.getContext('2d'); q.fillStyle = col; q.fillRect(0, 0, 1, 1); q.fillRect(1, 1, 1, 1); return x.createPattern(p, 'repeat'); };
   const grayPat = pat('#000'), whiteGray = pat('#fff');
   const text = (t, h, v, bold, center) => { if (win && !bold && window.HOWIN31 && window.HOWIN31.smallText) { window.HOWIN31.smallText(x, t, h, v, '#fff', center ? 'center' : 'left'); return; } // (the groups' words in Windows' Small Fonts 6 point: Jake's shot 13, 171 of 173 pixels; js/skins/dos/win31/smallfont.js)
-    x.font = win ? (bold ? "13px 'Win31 System', 'MS Sans Serif', 'Microsoft Sans Serif', Arial, sans-serif" : F9) : bold ? C12 : F9; /* (the Windows look's group words too in the small pixel face: Jake's Windows battles, audit/win-2.0/captures/image0030-0060) */ x.fillStyle = '#fff'; x.textAlign = center ? 'center' : 'left'; x.fillText(t, h, v); }; // (the title, the names, the result and "Round n" in Chicago 12, the groups' words in Geneva 9: Jake's battle captures, image0033-0174)
+    x.font = win ? (bold ? "13px 'Win31 System', 'MS Sans Serif', 'Microsoft Sans Serif', Arial, sans-serif" : F9) : bold ? C12 : F9; /* (the Windows look's group words too in the small pixel face: Jake's Windows battles, audit/win-2.0/captures/image0030-0060) */ x.fillStyle = '#fff'; x.textAlign = 'left'; x.fillText(t, center ? Math.floor(h - x.measureText(t).width / 2) : h, v); }; // (whole pixels, as the program's (120 - width) >> 1)
+    // (the title, the names, the result and "Round n" in Chicago 12, the groups' words in Geneva 9: Jake's battle captures, image0033-0174)
   let seed = (b.id | 0) * 7919 + 13; const rnd = (lo, hi) => { seed = (seed * 16807) % 2147483647; return lo + (seed % (hi - lo + 1)); };
-  const stars = Array.from({ length: 35 }, () => [rnd(5, 440), rnd(5, 348)]);
-  const drawStars = () => { x.fillStyle = '#fff'; for (const [h, v] of stars) x.fillRect(h, v, 1, 1); if (!win) for (const [h, v] of [[195, 303], [250, 303], [195, 330], [250, 330]]) x.fillRect(h, v, 1, 1); }; // (and the white behind the button's cut corners, above)
+  // 35 stars, of two pixels in DOS, one in Windows, 10-435 by 45-290 of the window (FUN_1018_3e23, DOS 9000:6fe4; drawn by 3e5c), in DOS 3 right and 9 down of our canvas's corner: every star of
+  // three reviews in DOSBox stands where the battle's own seed puts it (b.sky, a battle of an original's saved game; the remake's own battles have no such seed: any will do)
+  const stars = (b.sky || Array.from({ length: 35 }, () => [rnd(10, 435), rnd(45, 290)])).map(([h, v]) => [h + (win ? 0 : 3), v + 9]);
+  const drawStars = () => { x.fillStyle = '#fff'; for (const [h, v] of stars) x.fillRect(h, v, win ? 1 : 2, 1); for (const [h, v] of win ? [[198, 325], [245, 325], [198, 352], [245, 352]] : [[195, 303], [250, 303], [195, 330], [250, 330]]) x.fillRect(h, v, 1, 1); }; // (and the white behind the button's cut corners, above)
   const face = (o, ci) => {
     const p = g.players[o]; if (!p) return;
     const id = o === ME ? (p.female ? 1500 : 1000) : (p.female ? 2500 : 2000) + ((p.face || 0) % 20), im = pic('i' + id);
     if (im) x.drawImage(im, FACE[ci][0], FACE[ci][1], 32, 32);
-    if (o !== ME || k.live) text(p.name || '', FACE[ci][0] + (win ? 38 : 36), FACE[ci][1] + (win ? 29 : 28), true); // (DOS: 2 left and 1 up of the Windows look's place, in Chicago 12: image0033) // (a battle announced in the turn's reports names your side too: captured, battles/v20dos-orig-battle01..06; Review Battle's summary does not, v20dos-orig-battle-summary)
+    if (o !== ME || k.live) text(p.name || '', FACE[ci][0] + (win ? 35 : 36), FACE[ci][1] + (win ? 29 : 28), true); // (DOS: 2 left and 1 up of the Windows look's place, in Chicago 12: image0033) // (a battle announced in the turn's reports names your side too: captured, battles/v20dos-orig-battle01..06; Review Battle's summary does not, v20dos-orig-battle-summary)
   };
-  const groupWords = (gr) => { if (gr.planet) return P0.planetWords(pop); const u = b.start[gr.units[0]], dd = H.getDesign(g, u.o, u.did) || { type: u.t, name: '', W: 1, S: 1 }; return P0.shipWords(dd, gr.units.filter(i => alive[i]).length, gr.units.length, u.o === ME); };
+  // (a colony among ships, not yours, keeps its people to itself until it has been shot at: FUN_9000_4f72, WINHO FUN_1018_205f, as Mac 3.0.1's; seen in DOSBox, 23 Dec 2026)
+  let planetSeen = false;
+  const groupWords = (gr) => { if (gr.planet) return planetSeen || b.planetOwner === ME || cols[gr.ci].length === 1 ? P0.planetWords(pop) : ''; const u = b.start[gr.units[0]], dd = H.getDesign(g, u.o, u.did) || { type: u.t, name: '', W: 1, S: 1 }; return P0.shipWords(dd, gr.units.filter(i => alive[i]).length, gr.units.length, u.o === ME); };
   const drawGroup = (gr) => {
     let [sx0, sy0] = SHIP[gr.ci]; const gy = sy0 + PIT * gr.row;
-    x.fillStyle = '#000'; x.fillRect(sx0 - 40, gy - 3, 200, PIT - 1);
-    let im = null, w = 97, h = 35;
-    // (a planet, and a satellite, is one 40 x 40 picture, not the three parts of a ship: the small set's planet 12757 and satellite 12900 + Weapons (Mac 2.0.1
-    // DrawShipPicture: 2257 + 500 + 10000; the DOS program's d12757, d12901-12926), at its own size, centred on the group's words and 3 above its row: fitted to
-    // Jake's captures with no pixel off (image0033: the planet at 73, 59 of the window and its satellites 53 apart; image0153: the planet on the right at 348, 59))
-    const one = groupOne(gr);
-    if (one) { const [ox, oy] = oneAt(gr); x.drawImage(one, ox, oy, 40, 40); sx0 = ox; w = 40; }
-    else if (!gr.planet) { const u = b.start[gr.units[0]], dd = H.getDesign(g, u.o, u.did) || { type: u.t, R: 1, V: 1, W: 1, S: 1 }; im = a.shipPic(dd, u.o); }
-    if (im) { w = Math.round(im.width * 35 / im.height); x.drawImage(im, sx0, gy, w, 35); }
+    x.fillStyle = '#000'; x.fillRect(sx0 - 20, gy, 160, PIT);
+    let im = null, w = 120;
+    // (the small set, 40 x 40 a part, 120 x 40 a ship, at 25 or 300, 45 + 53 a row of the window; the right side's drawn mirrored, FUN_9000_70f1; the planet (d12757)
+    // and a satellite (d12901-12926) in the middle cell, the planet never mirrored. Until 23 Dec 2026 the ships were the large set shrunk to 35 and never mirrored;
+    // now no pixel differs from a review in DOSBox)
+    const one = groupOne(gr), flip = gr.ci === 1 && !gr.planet;
+    const put = (p, h0, w0) => { if (flip) { x.save(); x.translate(2 * h0 + w0, 0); x.scale(-1, 1); } x.drawImage(p, h0, gy, w0, 40); if (flip) x.restore(); };
+    if (one) { sx0 += 40; w = 40; put(one, sx0, 40); }
+    else if (!gr.planet) { const u = b.start[gr.units[0]], dd = H.getDesign(g, u.o, u.did) || { type: u.t, R: 1, V: 1, W: 1, S: 1 }; im = window.HOWIN31 && window.HOWIN31.shipPic ? window.HOWIN31.shipPic(dd, true, true) : a.shipPic(dd, u.o); if (im) put(im, sx0, 120); }
     const n = gr.units.filter(i => alive[i]).length;
     if (!gr.planet) {
       let f = 0, q = -1; for (const i of gr.units) { const hh = hurt[i]; if (hh && hh.n > q && alive[i]) { q = hh.n; f = hh.f; } }
       let l = sx0, r = sx0 + w; if (n > 0) r = Math.min(sx0 + w, sx0 + Math.trunc(w * Math.max(0, Math.min(1, f))));
-      if (r > l) { x.fillStyle = grayPat; if (one) x.fillRect(l, oneAt(gr)[1], r - l, 40); else x.fillRect(l, gy, r - l, 35); }
+      if (r > l) { x.fillStyle = grayPat; const od = win ? 0 : (l + gy + 1) & 1; x.save(); x.translate(od, 0); x.fillRect(l - od, gy, r - l, 40); x.restore(); } // (DOS: the first pixel of the group's rectangle stays, the next goes, whatever its place)
     }
     // (FUN_9000_4f72, as the Mac's DrawOneGroup: the words measured before Geneva 9 is set, so in the window's Chicago 12, and over 120 drawn in
     // the condensed face (font 15 for 6, FUN_3000_ad40): a pixel less a letter. Every caption of Jake's seven DOSBox battles is so, to the pixel:
     // "one Weasel (3/3) Scout" 106 plain, 84 drawn; read and measured 16 Dec 2026)
     const words = groupWords(gr);
     if (!win) { x.font = C12; x.letterSpacing = x.measureText(words).width > 120 ? '-1px' : '0px'; }
-    text(words, CAPC[gr.ci], gy + 47, false, true); if (!win) x.letterSpacing = '0px'; drawStars();
+    // (the Windows program, FUN_1018_205f: Small Fonts when the words are over 120 in the window's System font, else the Arial of its panes, cut off at the 120)
+    if (win) { x.save(); x.beginPath(); x.rect(sx0 - (one ? 40 : 0), gy + 40, 120, 14); x.clip(); x.font = "13px 'Win31 System', Arial"; if (x.measureText(words).width > 120) text(words, CAPC[gr.ci], gy + 49, false, true);
+      else { x.font = '11px ' + WPANE; x.fillStyle = '#fff'; x.textAlign = 'left'; x.fillText(words, Math.floor(CAPC[gr.ci] - x.measureText(words).width / 2), gy + 52); } x.restore(); }
+    else text(words, CAPC[gr.ci], gy + 51, false, true); if (!win) x.letterSpacing = '0px'; drawStars();
   };
-  const paintHead = () => { x.fillStyle = '#000'; x.fillRect(0, 0, W, Hh); drawStars(); text(P0.head[0], win ? 219 : 220, 34, true, true); text(P0.head[1], win ? 219 : 220, 50, true, true); [0, 1].forEach(ci => { if (owners[ci] != null) face(owners[ci], ci); }); };
-  const roundLabel = (n) => { x.fillStyle = '#000'; x.fillRect(190, 263, 80, 21); text(tx('Round %d').replace('%d', n), 198, win ? 280 : 277, true); }; // (DOS: 3 higher, image0033)
+  const paintHead = () => { x.fillStyle = '#000'; x.fillRect(0, 0, W, Hh); drawStars(); text(P0.head[0], win ? 219 : 220, win ? 35 : 34, true, true); text(P0.head[1], win ? 219 : 220, win ? 51 : 50, true, true); [0, 1].forEach(ci => { if (owners[ci] != null) face(owners[ci], ci); }); };
+  const roundLabel = (n) => { x.fillStyle = '#000'; x.fillRect(190, 263, 80, 21); text(tx('Round %d').replace('%d', n), win ? 194 : 198, win ? 278 : 277, true); }; // (DOS: 3 higher, image0033)
   paintHead();
   [0, 1].forEach(ci => { if (hidden[ci]) { const L = rs.battleLines || {}; text(L.noInfo || '', win ? 155 : 159, win ? 117 : 116, true); text(L.destroyed || '', win ? 155 : 159, win ? 133 : 132, true); /* (Windows: TextOut at 155, 95 and 155, 95 + 16 of the client, cell tops, FUN_1018_1f67 at 1018:1fd0-2024: the System font's baselines 13 lower, and this canvas draws 9 higher) */ /* (DOS: at 164, 112 and 128 of the window, the glyphs' tops: Jake's image0058, 0063, 0170) */ skip = true; } else cols[ci].forEach(drawGroup); });
   const wait = (until) => new Promise(res => { const f = () => (stop || skip || performance.now() >= until ? res() : setTimeout(f, Math.min(TICK, until - performance.now()))); f(); });
@@ -908,7 +920,7 @@ function battleDos(b, k) {
   const pxLine = (h0, v0, h1, v1, col) => { x.fillStyle = col; let dx = Math.abs(h1 - h0), dy = -Math.abs(v1 - v0), sx = h0 < h1 ? 1 : -1, sy = v0 < v1 ? 1 : -1, e = dx + dy;
     for (;;) { x.fillRect(h0, v0, 1, 1); if (h0 === h1 && v0 === v1) break; const e2 = 2 * e; if (e2 >= dy) { e += dy; h0 += sx; } if (e2 <= dx) { e += dx; v0 += sy; } } };
   async function laser(s, t) {
-    let x1 = SHIP[s.ci][0], y1 = SHIP[s.ci][1] + PIT * s.row + 18, x2 = SHIP[t.ci][0], y2 = SHIP[t.ci][1] + PIT * t.row + 18;
+    let x1 = SHIP[s.ci][0], y1 = SHIP[s.ci][1] + PIT * s.row + 20, x2 = SHIP[t.ci][0], y2 = SHIP[t.ci][1] + PIT * t.row + 20;
     if (x2 > x1) { x1 += 121; x2 -= 1; } else { x2 += 121; x1 -= 1; }
     const dx = Math.trunc((x2 - x1) / 5), dy = Math.trunc((y2 - y1) / 5);
     const cols = win16(boltColours(shooterW(s)), true);
@@ -924,7 +936,7 @@ function battleDos(b, k) {
     // -battle02-00566, -battle05-01374): over the group's picture rectangle, 59 framed ovals from the middle out, the s-th inset s across and s / 3
     // down (40 s / 120), its hue (59 - s) x 175 from red; the DOS palette gives three bands, measured: s 45 and up red, 20 to 44 (255, 48, 0), 1 to
     // 19 (255, 101, 0). Then the same ovals in black from the outside in, and the group is drawn again. Two ovals a tick, as the program's BattleWait.
-    const [sx0, sy0] = SHIP[t.ci], gy = sy0 + PIT * t.row, w = groupW(t), one = groupOne(t) ? oneAt(t) : null, L = one ? one[0] : sx0, T0 = one ? one[1] : gy, R = L + w, B = T0 + (one ? 40 : 35);
+    const [sx0, sy0] = SHIP[t.ci], gy = sy0 + PIT * t.row, L = sx0, T0 = gy, R = L + 120, B = T0 + 40;
     // an oval's row spans (its rectangle l..r x tp..bt, ends excluded, as QuickDraw's); a ring is the s-th oval less the (s + 1)-th, so whole pixels
     // and nothing left over when the same rings are drawn in black
     const spans = (s) => { const l = L + s, r = R - s, tp = T0 + Math.trunc(s / 3), bt = B - Math.trunc(s / 3), m = new Map(); if (r - l < 1 || bt - tp < 1) return m;
@@ -940,22 +952,20 @@ function battleDos(b, k) {
   // the shooting group's Weapons: its design's, or for a planet its owner's (as the shot's colour, DrawLaserBlast @d3e20's hue (W - 1) x 4000)
   function shooterW(s) { if (s.planet) { const p = g.players[s.o]; return Math.max(1, Math.trunc(p && p.tech ? p.tech.weapons || 1 : 1)); } const u = b.start[s.units[0]], dd = u && H.getDesign(g, u.o, u.did); return Math.max(1, Math.trunc(dd && dd.W || 1)); }
   function groupOne(gr) { if (gr.planet) return pic('d12757'); const u = b.start[gr.units[0]], dd = u && H.getDesign(g, u.o, u.did); return dd && dd.type === 'satellite' ? pic('d' + (12900 + Math.max(1, Math.min(26, dd.W | 0)))) : null; }
-  function oneAt(gr) { return [Math.ceil(CAPC[gr.ci] - 20), SHIP[gr.ci][1] + PIT * gr.row - 3]; }
-  function groupW(gr) { if (groupOne(gr)) return 40; if (gr.planet) return 97; const u = b.start[gr.units[0]], dd = H.getDesign(g, u.o, u.did) || { type: u.t, R: 1, V: 1, W: 1, S: 1 }, im = a.shipPic(dd, u.o); return im ? Math.round(im.width * 35 / im.height) : 97; }
-  const apply = (ev) => { if (ev.p) { if (ev.php != null) pop = ev.php / 1000; } else { if (ev.f != null) hurt[ev.ti] = { n: ++seq, f: ev.f }; if (ev.k) alive[ev.ti] = false; } };
+  const apply = (ev) => { if (ev.p) { planetSeen = true; if (ev.php != null) pop = ev.php / 1000; } else { if (ev.f != null) hurt[ev.ti] = { n: ++seq, f: ev.f }; if (ev.k) alive[ev.ti] = false; } };
   const finish = () => {
     if (stop) return;
     for (const r of b.rounds) for (const ev of r) apply(ev);
     pop = fPop; done = true; paintHead(); roundLabel(Math.max(1, b.rounds.length));
     [0, 1].forEach(ci => { if (!hidden[ci]) cols[ci].forEach(drawGroup); });
     [0, 1].forEach(ci => { const o = owners[ci]; if (o == null) return; const left = b.start.some((u, i) => alive[i] && u.o === o) || (b.planetOwner === o && pop > 0.0005);
-      if (!left) { const [h, v] = FACE[ci]; if (winOn()) crossW(x, h - 1, v - 1); else { x.strokeStyle = '#8a0000'; x.lineWidth = 2; x.beginPath(); x.moveTo(h + 1, v + 1); x.lineTo(h + 33, v + 32); x.moveTo(h + 1, v + 32); x.lineTo(h + 33, v + 1); x.stroke(); } } });
+      if (!left) { const [h, v] = FACE[ci]; if (winOn()) crossW(x, h - 1, v - 1); else { x.fillStyle = '#8a0000'; for (let k = 0; k < 32; k++) { const q = k - (k > 7) - (k > 23); x.fillRect(h + q, v + k, 3, 1); x.fillRect(h + 29 - q, v + k, 3, 1); } } /* (its two lines, pixel by pixel, from a review in DOSBox, 23 Dec 2026) */ } });
     const P = rs.battlePanel(g, b, { alive, hurt, pop, over: true, won }, ME);
     // (centred at 224: Jake's won and lost captures put both lines' middles at 396 of the 800-pixel screen, the window's left at 170, 6.5 right of the
     // title's; measured 16 Dec 2026, it was 217.5)
-    (P.end || []).forEach((t, i) => text(t, win ? 217.5 : 224, i ? 172 : 156, true, true));
-    const im = pic(won ? 'd3500' : 'd3510'); if (im) x.drawImage(im, 183, 184, 74, 74);
-    btn.relabel('OK');
+    (P.end || []).forEach((t, i) => text(t, win ? 223 : 224, (i ? 172 : 156) + (win ? 1 : 0), true, true));
+    const im = pic(won ? 'd3500' : 'd3510'); if (im) x.drawImage(im, win ? 180 : 183, 184, 74, 74);
+    if (btn.relabel) btn.relabel('OK'); else btn.querySelector('span').textContent = tx('OK'); // (the Windows dialog's own button has no relabel: from 16 to 23 Dec 2026 every battle there ended in an error)
   };
   (async () => {
     let deadline = performance.now() + speed * TICK;
@@ -1224,6 +1234,22 @@ function dq(w, h, label) {
   return api;
 }
 
+// DOS's italics: Geneva 9 with each row pushed right by half its height over the baseline, the letters 3 apart, a picked colony's line under each letter by itself, drawn with the
+// letter's slant (measured on two names in the running program, dos20-orig-italic-names.png; the name ends 2 further right than an upright one)
+function italicDos(lab, under) {
+  const t = lab.textContent, m = document.createElement('canvas'); m.width = 24; m.height = 16; const x = m.getContext('2d', { willReadFrequently: true }); x.font = F9;
+  const adv = [...t].map((ch) => Math.round(x.measureText(ch).width)), W0 = adv.reduce((q, v) => q + v + 3, 0) + 6, dpr = window.devicePixelRatio || 1;
+  const c = document.createElement('canvas'); c.width = Math.round(W0 * U * dpr); c.height = Math.round(14 * U * dpr); c.style.cssText = `position: absolute; right: calc(-4 * var(--du)); top: 0; width: calc(${W0} * var(--du)); height: calc(14 * var(--du))`;
+  const y = c.getContext('2d'), k = c.width / W0, dot = (h, v) => { const a = Math.round(h * k), b = Math.round(v * k); y.fillRect(a, b, Math.round((h + 1) * k) - a, Math.round((v + 1) * k) - b); };
+  let h = 2; [...t].forEach((ch, i) => {
+    x.clearRect(0, 0, 24, 16); x.fillText(ch, 2, 10); const d = x.getImageData(0, 0, 24, 16).data;
+    for (let v = 0; v < 16; v++) for (let q = 0; q < 24; q++) if (d[(v * 24 + q) * 4 + 3] > 127) dot(h + q - 2 + Math.floor((9 - v) / 2), v);
+    if (under) for (let q = 0; q < adv[i]; q++) dot(h + q - 1, 11);
+    h += adv[i] + 3;
+  });
+  const s = document.createElement('span'); s.textContent = t; s.style.visibility = 'hidden'; lab.style.position = 'relative'; lab.style.overflow = 'visible'; lab.style.textDecorationColor = 'transparent'; lab.textContent = ''; lab.append(s, c);
+}
+
 // the panels' words in the two languages the program has: English, and the German build's own (HO.PRS strings 385-409, 666, 667; the data pool: "Besitz:", "Info Datum: %u",
 // "Auftragsliste:", "Keine Flotten auf diesem Planeten.", "Stationiert auf: %Fs", "Tank: %d/%d" ...); another language gets the English panel
 const DOSW = {
@@ -1455,6 +1481,12 @@ function vScroll(target, l, t, h) {
   target.addEventListener('scroll', upd); if (window.HOAPI && HOAPI.wheelList) HOAPI.wheelList(target, (n) => step(14 * n), () => target.scrollHeight > target.clientHeight); // (the wheel: a modern convenience, a 14-pixel line a row)
   setTimeout(upd, 0); return bar;
 }
+// Build Ships and List Ship Types open with their list's bar as the picked control: a black line 2 x 8 in the thumb, gone after the first press (v20dos-orig-build.png and
+// -shiptypes.png, build-window-22dec's four captures; no other window's has it)
+function pickedBar(dlg, vs) {
+  const off = () => vs.classList.remove('picked'); vs.classList.add('picked'); dlg.addEventListener('pointerdown', off, { once: true }); dlg.addEventListener('keydown', off, { once: true });
+  if (document.activeElement && dlg.contains(document.activeElement)) document.activeElement.blur(); dlg.tabIndex = -1; dlg.style.outline = 'none'; dlg.focus({ preventScroll: true }); return vs;
+}
 // (a finger on the budget's first bar, Savings, near its left end while it is empty: the browser's touch targeting gave the press to the scale strip
 // above it, a tap target (it flips the bars' scale), so dragging Savings did nothing on a phone and a tap could flip the scale instead; found by
 // tools/real-play.js at the phone's landscape size, 29 Nov 2026. The press, and the click after it, go back to the bar under the finger)
@@ -1500,8 +1532,8 @@ function panelDos(panel, B) {
     const rows = bx.querySelectorAll('.barrow');
     (B.ents || []).forEach((e, i) => {
       const r = rows[i], lab = r && r.querySelector('.blabel'), fill = r && r.querySelector('.fill');
-      // (a bar's length in whole pixels, as the program draws it, FUN_9000_0cd5)
-      if (fill && !winOn()) { fill._px = (f, s) => `calc(${barPx20(f * 1000, s)} * var(--du))`; if (e.get) fill.style.width = fill._px(e.get(), sc); }
+      // (a bar's length in whole pixels, as both programs draw it, FUN_9000_0cd5, FUN_1010_0a5b; four shares measured in Windows, 23 Dec 2026)
+      if (fill) { fill._px = (f, s) => `calc(${barPx20(f * 1000, s)} * var(--du))`; if (e.get) fill.style.width = fill._px(e.get(), sc); }
       if (!lab) return;
       if (e.key === 'tech') { lab.textContent = WD().techBar; lab.setAttribute('translate', 'no'); } else if (e.key === 'savings') { lab.textContent = WD().sav; lab.setAttribute('translate', 'no'); }
       if (e.star != null) { lab.style.textDecoration = a.UI.sel === e.star ? 'underline' : ''; lab.style.cursor = 'pointer'; lab.onclick = (ev) => { ev.stopPropagation(); a.UI.sel = e.star; a.centerOn(e.star); a.renderPanel(); a.draw(); }; }
@@ -1513,7 +1545,9 @@ function panelDos(panel, B) {
       if (rows[i] && e.star == null) { const f = rows[i].querySelector('.fill'); if (f) f.style.background = '#000'; }
       const r = rows[i], s = e.star != null ? a.G.stars[e.star] : null; if (!r || !s) return;
       const inc = s.oInc != null ? s.oInc : H.planetIncome(a.G, p, s), cl = inc >= 0 ? 0 : s.cls20 === 2 ? 2 : 1, col = palNear(SLOTRGB[cl]), fill = r.querySelector('.fill'), lab = r.querySelector('.blabel'), tr = r.querySelector('.track');
-      if (fill) fill.style.background = col; if (lab && w) lab.style.color = w16() && cl === 1 ? 'rgb(255,0,0)' : col; // (in 16 colours a losing colony's name is the bright red, its bar the dark: 32 rows of Jake's captures)
+      if (fill) fill.style.background = col; if (lab && w) lab.style.color = w16() && cl === 1 ? 'rgb(255,0,0)' : col; // (a colony never to pay keeps its dark one: win20-orig-vga16-italic-names.png; in 16 colours a losing colony's name is the bright red, its bar the dark: 32 rows of Jake's captures)
+      // (under its least share a colony's name is in italics: FUN_1010_0a7a's CREATEFONT with italic set; DOS's fonts 3 and 5 at 9000:138a. Both seen running, 23 Dec 2026)
+      if (lab && inc < 0 && rs.minShare && e.get && Math.round(e.get() * 1000) < rs.minShare(a.G, p, s.id)) { if (w) lab.style.fontStyle = 'italic'; else italicDos(lab, a.UI.sel === e.star); }
       if (tr && inc < 0 && rs.minShare) { const mn = rs.minShare(a.G, p, s.id), x = p.savings > 0 && -inc < p.savings ? Math.min(78, barPx20(mn, sc)) : 78; tr.append(a.el('i', { class: 'dosmin', 'aria-hidden': 'true', style: `left: calc(${x} * var(--du))` })); }
     });
     // (by the rows' display order: moving the row itself put it out of step with the classic page's redraw while
@@ -1997,7 +2031,7 @@ function shipTypesDos(selId) {
     ck.addEventListener('click', flip); ck.addEventListener('keydown', (e) => { if (e.key === ' ' || e.key === 'Enter') { e.preventDefault(); flip(); } }); pane.push(ck); dlg.append(ck);
   };
   kids.push(dButton('Rename', 264, 280, 72, 28, () => renameDos(cur, dlg, draw), { hot: 0 }), dButton('OK', 368, 280, 72, 28, () => a.closeModal(), { hot: 0 }));
-  const dlg = dDialog(496, 350, null, kids, 'List Ship Types'); box.parentNode === dlg && dlg.append(vScroll(box, 144, 28, 225));
+  const dlg = dDialog(496, 350, null, kids, 'List Ship Types'); if (box.parentNode === dlg) dlg.append(pickedBar(dlg, vScroll(box, 144, 28, 225)));
   draw(); return true;
 }
 function newTypeDos() {
@@ -2060,8 +2094,8 @@ function buildDos(sid) {
   const dsg = (id) => p.designs.find(d => d.id === id);
   // a caption on a whole pixel in the middle of its 120-pixel cell
   const mid = (c) => { c.style.textAlign = 'left'; c.style.paddingLeft = '0'; const k = c.getBoundingClientRect().width / 120, r = document.createRange(); r.selectNodeContents(c); const tw = r.getBoundingClientRect().width / (k || 1); c.style.paddingLeft = du(Math.max(0, Math.floor((120 - tw) / 2))); };
-  const add = (d) => { const e = q.find(x => x.did === d.id); if (e) e.n++; else if (q.length < slots) q.push({ did: d.id, n: 1 }); else return; draw(); };
-  const take = (i) => { if (!q[i]) return; if (--q[i].n <= 0) q.splice(i, 1); draw(); };
+  const add = (d) => { const e = q.find(x => x.did === d.id); if (e) e.n++; else if (q.length < slots) q.push({ did: d.id, n: 1 }); else { a.Sound.play(1000); return; } draw(); }; // (a fourth kind, or a press on an empty cell: the click, FUN_b000_bbad's and bcb5's calls of the sound routine with -1)
+  const take = (i) => { if (!q[i]) { a.Sound.play(1000); return; } if (--q[i].n <= 0) q.splice(i, 1); draw(); };
   // the press: black while the button is down, done when it is let go (a finger that scrolls the list instead does nothing: pointercancel)
   let mark = null;
   const press = (c, act, look) => {
@@ -2099,7 +2133,7 @@ function buildDos(sid) {
   const dlg = dDialog(496, 336, null, [dText('Shipbuilding queue at ' + s.name, 16, 15), top, cost, done, dText(tx('In The Queue:'), 48, 155, { hot: 7 }), ...cells, dText(tx('Available Types'), 312, 29), lst,
     tplButton('Cancel', 37, 20, 8, () => a.closeModal(), { hot: 0 }), tplButton('OK', 47, 20, 8, () => { commit(); a.closeModal(); }, { hot: 0 })], 'Shipbuilding queue');
   cost.setAttribute('translate', 'no'); done.setAttribute('translate', 'no');
-  dlg.append(vScroll(lst, 432, 42, 225)); fill(); draw(); return true;
+  dlg.append(pickedBar(dlg, vScroll(lst, 432, 42, 225))); fill(); draw(); return true;
 }
 
 // Galaxy, Compare Players: 536 x 308. Before 2010 it is the sentence, a dimmed Show Skills and OK; the chart of later years is the classic window (kept difference)

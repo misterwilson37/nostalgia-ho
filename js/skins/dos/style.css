@@ -115,7 +115,8 @@ html.dosframe #msg .clock.pic { padding: 0; }
 .dd { position: relative; background: #fff; font: calc(14 * var(--du))/calc(14 * var(--du)) "DOS Bios", monospace; color: #000; -webkit-font-smoothing: none; }
 .dd-t { white-space: pre; line-height: calc(14 * var(--du)); }
 .dd .hot { color: #aa0000; }
-.dd .hotu { text-decoration: underline; text-decoration-thickness: var(--du); text-underline-offset: calc(2 * var(--du)); } /* (two rows under the letter: the About window's OK and the play-alone question's Wait and Continue, captured; the browser's own place was a row higher) */
+.dd .hotu { position: relative; }
+.dd .hotu::after { content: ""; position: absolute; left: calc(-1 * var(--du)); width: calc(8 * var(--du)); bottom: calc(0 * var(--du)); height: calc(1 * var(--du)); background: currentColor; } /* (under the letter's whole 8-pixel cell, which starts a pixel before its ink: every button of 30 captures, 23 Dec 2026) */ /* (two rows under the letter: the About window's OK and the play-alone question's Wait and Continue, captured; the browser's own place was a row higher) */
 .dd-title { background: #aaa; text-align: center; line-height: calc(19 * var(--du)); border-bottom: calc(1 * var(--du)) solid #000; }
 .dd-pic { image-rendering: pixelated; }
 .dd-btn { background: #aaa; color: #000; border: calc(1 * var(--du)) solid #000; border-radius: 0; box-shadow: inset calc(1 * var(--du)) calc(1 * var(--du)) 0 #fff, inset calc(-2 * var(--du)) calc(-2 * var(--du)) 0 #555; font: inherit; font-weight: normal; padding: 0; min-width: 0; text-shadow: none; }
@@ -336,6 +337,7 @@ html.dosframe .card:focus-visible { outline: calc(1 * var(--du)) dotted #000; ou
    a fixed 13 rows. (The Windows program's bar: win31/frame.js.) */
 html:not(.os-win31) .dd-vs .a, html:not(.os-win31) .dd-vs .th { right: calc(-1 * var(--du)); box-shadow: none; background: linear-gradient(#555, #555) 100% 0 / calc(1 * var(--du)) 100% no-repeat, linear-gradient(#555, #555) 0 100% / 100% calc(1 * var(--du)) no-repeat, linear-gradient(#fff, #fff) 0 0 / calc(1 * var(--du)) 100% no-repeat, linear-gradient(#fff, #fff) 0 0 / 100% calc(1 * var(--du)) no-repeat, #aaa; }
 html:not(.os-win31) .dd-vs .a { height: calc(14 * var(--du)); }
+html:not(.os-win31) .dd-vs.picked .th::after { content: ""; position: absolute; left: calc(2 * var(--du)); top: calc(2 * var(--du)); width: calc(2 * var(--du)); height: calc(8 * var(--du)); background: #000; }
 html:not(.os-win31) .dd-vs .a::after { border: 0; left: calc(1 * var(--du)); top: calc(3 * var(--du)); bottom: auto; width: calc(4 * var(--du)); height: calc(8 * var(--du)); background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='4' height='8' shape-rendering='crispEdges'%3E%3Crect x='1' width='2' height='8'/%3E%3Crect y='1' width='4' height='2'/%3E%3C/svg%3E") 0 0 / 100% 100% no-repeat; image-rendering: pixelated; }
 html:not(.os-win31) .dd-vs .a.d::after { background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='4' height='8' shape-rendering='crispEdges'%3E%3Crect x='1' width='2' height='8'/%3E%3Crect y='4' width='4' height='2'/%3E%3C/svg%3E"); }
 /* New Game: the program's screen behind its Create New Galaxy window (v20dos-orig-n2.png): the 640 x 476 screen, title bar, menu bar with

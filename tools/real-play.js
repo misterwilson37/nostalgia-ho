@@ -432,6 +432,7 @@ async function playRun(browser, job, outDir, idx) {
         if (re === 'dbl') { const a = await aim(sel, { soft: true, what: 'ship type in the list', nth: 99 }); if (!a) continue; await ptr.tap(a.x, a.y); await sleep(150); await ptr.dbl(a.x, a.y); await sleep(300); did = true; break; } // (a list: double-click a type to queue it)
         const a = await aim(sel, { re, soft: true, what: 'add a ship' }); if (!a) continue;
         await ptr.tap(a.x, a.y); await sleep(200); did = true;
+        if (/w31olist/.test(sel)) { await ptr.dbl(a.x, a.y); await sleep(300); } // (the Windows 3.1 list takes a ship by a double click)
         // a second ship of another design (a second fleet: one to send, one to plan a route for)
         if (a.n > 1) { const b = await aim(sel, { re, soft: true, what: 'add a second ship', nth: Math.min(4, a.n - 1) }); if (b) { await ptr.tap(b.x, b.y); await sleep(200); } }
         break;

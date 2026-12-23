@@ -50,7 +50,7 @@ html.w31-256 { --w31cap: #a6caf0; --w31captext: #000; }
 .win.w31dlg .wtitle { display: none; }
 .win.w31dlg .wbody { padding: 0; overflow: visible; }
 .w31d { position: relative; box-sizing: border-box; background: var(--w31cap); border: ${U(1)} solid #000;
-  color: #000; font: ${U(13)}/${U(16)} "Win31 System", "MS Sans Serif", "Microsoft Sans Serif", Arial, sans-serif; font-weight: normal; text-align: left; -webkit-font-smoothing: none; user-select: none; }
+  color: #000; font: ${U(13)}/${U(16)} "Win31 System D", "Win31 System", "MS Sans Serif", "Microsoft Sans Serif", Arial, sans-serif; font-weight: normal; text-align: left; -webkit-font-smoothing: none; user-select: none; }
 .w31d * { box-sizing: border-box; }
 .w31d .w31cap { position: absolute; background: var(--w31cap); border: ${U(1)} solid #fff; border-bottom: 0; box-shadow: inset 0 ${U(-1)} 0 #000; color: var(--w31captext); text-align: center; white-space: nowrap; overflow: hidden; }
 .w31d .w31cap .t { position: absolute; left: ${U(19)}; right: 0; top: ${U(1)}; line-height: ${U(16)}; }
@@ -68,13 +68,15 @@ ${B}.def { border-width: ${U(2)}; } /* (a corner pixel cut, as the plain one's: 
 ${B}:active, ${B}.w31pressed { box-shadow: inset ${U(1)} ${U(1)} 0 var(--w31shade); }
 ${B}:active span, ${B}.w31pressed span { position: relative; left: ${U(1)}; top: ${U(1)}; }
 ${B}:focus-visible { outline: none; }
-${B}:focus-visible span, html .w31d .w31chk:focus-visible span.t { outline: ${U(1)} dotted #000; }
+html .w31d .w31chk:focus-visible span.t { outline: ${U(1)} dotted #000; }
+${B} span { position: relative; }
+${B}:focus-visible span::after { content: ""; position: absolute; left: ${U(-2)}; right: ${U(-2)}; top: ${U(-1)}; height: ${U(19)}; border: ${U(1)} dotted var(--w31shade); } /* (two past the words at each side, one over, two under: win20-orig-vga16-battle-done.png) */
 .w31d .w31chk { cursor: pointer; }
 .w31d .w31chk .box { position: absolute; left: 0; padding: 0; margin: 0; /* (not the looks' .box panel, js/os/base.css: its padding made a radio 16 pixels wide below one Windows pixel a CSS pixel) */ width: ${U(13)}; height: ${U(13)}; background: #fff; border: ${U(1)} solid #000; }
 .w31d .w31chk.on .box { background: #fff url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 11 11' shape-rendering='crispEdges'><path d='M0 0h1v1h-1zM1 1h1v1h-1zM2 2h1v1h-1zM3 3h1v1h-1zM4 4h1v1h-1zM5 5h1v1h-1zM6 6h1v1h-1zM7 7h1v1h-1zM8 8h1v1h-1zM9 9h1v1h-1zM10 10h1v1h-1zM10 0h1v1h-1zM9 1h1v1h-1zM8 2h1v1h-1zM7 3h1v1h-1zM6 4h1v1h-1zM4 6h1v1h-1zM3 7h1v1h-1zM2 8h1v1h-1zM1 9h1v1h-1zM0 10h1v1h-1z'/></svg>") no-repeat center / ${U(11)} ${U(11)}; }
 .w31d .w31chk.radio .box { border: 0; background: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12' shape-rendering='crispEdges'><path d='M4 0h4v1h2v1h1v2h1v4h-1v2h-1v1h-2v1h-4v-1h-2v-1h-1v-2h-1v-4h1v-2h1v-1h2z'/><path fill='white' d='M4 1h4v1h2v2h1v4h-1v2h-2v1h-4v-1h-2v-2h-1v-4h1v-2h2z'/></svg>") no-repeat center / 100% 100%; }
 .w31d .w31chk.radio.on .box { background: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12' shape-rendering='crispEdges'><path d='M4 0h4v1h2v1h1v2h1v4h-1v2h-1v1h-2v1h-4v-1h-2v-1h-1v-2h-1v-4h1v-2h1v-1h2z'/><path fill='white' d='M4 1h4v1h2v2h1v4h-1v2h-2v1h-4v-1h-2v-2h-1v-4h1v-2h2z'/><path d='M5 3h2v1h1v1h1v2h-1v1h-1v1h-2v-1h-1v-1h-1v-2h1v-1h1z'/></svg>") no-repeat center / 100% 100%; }
-.w31d .w31chk .t { position: absolute; left: ${U(19)}; white-space: pre; }
+.w31d .w31chk .t { position: absolute; left: ${U(18)}; white-space: pre; }
 .w31d .w31grp { border: ${U(1)} solid #000; }
 .w31d .w31grp .t { position: absolute; left: ${U(8)}; top: ${U(-9)}; padding: 0 ${U(2)}; background: #fff; white-space: pre; line-height: ${U(16)}; }
 .w31d .w31edit { background: #fff; font: inherit; font-weight: bold; color: #000; padding: 0 ${U(2)}; margin: 0; border: 0; border-radius: 0; outline: none; }
@@ -82,6 +84,7 @@ ${B}:focus-visible span, html .w31d .w31chk:focus-visible span.t { outline: ${U(
 .w31d select.w31combo { appearance: none; -webkit-appearance: none; cursor: pointer; padding: 0 ${U(18)} 0 ${U(2)}; line-height: ${U(20)};
   background: #fff url("data:image/svg+xml;utf8,${encodeURIComponent(COMBO)}") no-repeat right top / ${U(16)} ${U(22)}; }
 ${B}:disabled { color: var(--w31shade); opacity: 1; cursor: default; border-color: #000; }
+${B}:disabled span { color: #000; -webkit-mask: conic-gradient(transparent 25%, #000 0 50%, transparent 0 75%, #000 0) 0 0 / ${U(2)} ${U(2)}; mask: conic-gradient(transparent 25%, #000 0 50%, transparent 0 75%, #000 0) 0 0 / ${U(2)} ${U(2)}; } /* (a dimmed button's word: black, every second pixel out, as captured) */
 ${B}.def:disabled { border-width: ${U(1)}; } /* (a dimmed default button loses its heavy edge: captured, Create New Ship Type's OK) */
 /* (the edit fields and lists in the System font, bold, as the dialog's other words: measured on the File Open window, win20-orig-vga16-fileopen-sel.png) */
 .w31d .w31list { background: #fff; border: ${U(1)} solid #000; overflow: hidden auto; font-weight: bold; }
@@ -90,7 +93,7 @@ ${B}.def:disabled { border-width: ${U(1)}; } /* (a dimmed default button loses i
 .w31d .w31list:focus { outline: none; }
 .w31d .w31list:focus .row.sel { outline: ${U(1)} dotted #ff0; outline-offset: ${U(-1)}; } /* (the chosen row's focus frame: yellow dots on the blue, captured, win20-orig-vga16-fleets-sel.png) */
 /* (the fixed-pitch System font, SYSTEM_FIXED_FONT, 8 x 15, its strokes two pixels wide: the lists of explored stars and of skills; stand-in Courier New bold at 8 pixels a letter) */
-.w31d .w31list.fixed { font: ${U(12)}/${U(15)} "Win31 Fixedsys", "Fixedsys", monospace; font-weight: normal; }
+.w31d .w31list.fixed { font: ${U(12)}/${U(15)} "Win31 Fixedsys D", "Win31 Fixedsys", "Fixedsys", monospace; font-weight: normal; }
 .w31d .w31list.fixed .row { padding: 0 ${U(2)}; }
 :is(.w31d, .w31sbw) .w31sb { background: var(--w31face); border: ${U(1)} solid #000; cursor: pointer; touch-action: none; }
 :is(.w31d, .w31sbw) .w31sb .part { position: absolute; background: var(--w31face); box-shadow: inset ${U(-2)} ${U(-2)} 0 var(--w31shade), inset ${U(1)} ${U(1)} 0 #fff; } /* (the shade over the light at the corners: measured) */
@@ -259,7 +262,7 @@ function control(it, n, o, dlg) {
     const radio = kind.endsWith('radio');
     e = at(mk('div', 'w31c w31chk' + (radio ? ' radio' : '')), ...r); e.tabIndex = 0; e.setAttribute('role', radio ? 'radio' : 'checkbox');
     const bs = radio ? 12 : 13, top = Math.floor((r[3] - bs) / 2);
-    e.append(at(mk('span', 'box'), 0, top, bs, bs), at(mk('span', 't', txt), 19, Math.floor((r[3] - 13) / 2))); acc(e.querySelector('.t'));
+    e.append(at(mk('span', 'box'), 0, top, bs, bs), at(mk('span', 't', txt), 18, Math.floor((r[3] - 13) / 2))); acc(e.querySelector('.t'));
     let on = !!(o.checks && o.checks[key]);
     const show = () => { e.classList.toggle('on', on); e.setAttribute('aria-checked', String(on)); };
     // (the program's own check boxes, BS_CHECKBOX, are ticked by it on BN_CLICKED; the remake ticks them and tells the dialog)
@@ -323,10 +326,26 @@ W.open = function (id, o) {
   const dlg = W.build(id, o), a = root.HOAPI; if (!dlg) return null;
   o = o || {};
   a.modal('', dlg.el, { cls: 'w31dlg', label: o.label || o.title || 'Spaceward Ho!', sticky: true, onClose: o.onClose });
-  dlg.focus();
+  dlg.focus(); W.centre(dlg.el);
   const at = o.at || (o.centre ? null : W.place(id, o.parent));
   if (at) W.placeAt(dlg, at);
   return dlg;
+};
+// A button's words and a caption's stand on whole pixels, half the room rounded down, a button's one further left (measured on ten of them, 23 Dec 2026: OK, Cancel, Divide All,
+// Group All, the captions). Done again when a button's word changes (Skip to OK) and when the font has loaded.
+W.centre = function (d) {
+  const go = () => {
+    const wu = parseFloat(d.style.getPropertyValue('--wu')) || 1; if (!d.isConnected) return;
+    for (const b of d.querySelectorAll('button.w31b, .w31cap .t')) {
+      const btn = b.tagName === 'BUTTON', s = btn ? b.firstElementChild : b; if (!s || !b.offsetWidth) continue;
+      const r = document.createRange(); r.selectNodeContents(s); const tw = Math.round(r.getBoundingClientRect().width / wu), w = Math.round(b.getBoundingClientRect().width / wu);
+      if (tw >= w) continue;
+      b.style.textAlign = 'left'; const at = Math.floor((w - tw) / 2) - (btn ? 1 : 0);
+      if (btn) b.style.paddingLeft = U(at - (b.classList.contains('def') && !b.disabled ? 2 : 1)); else b.style.textIndent = U(at);
+    }
+  };
+  go(); if (document.fonts && document.fonts.ready) document.fonts.ready.then(go);
+  if (!d.w31centre) { d.w31centre = new MutationObserver(go); for (const b of d.querySelectorAll('button.w31b')) d.w31centre.observe(b, { childList: true, subtree: true, characterData: true, attributes: true, attributeFilter: ['disabled'] }); }
 };
 // Where the program's dialogs open (measured on every capture of one opened from the menus: About 120, 56; Battle Speed 152, 141; Auto Play 112, 97; Polling Time
 // 120, 127; Build Ships 48, 63; Create New Ship Type 24, 73; List Ship Types 32, 57; Organize 32, 73; Compare Players 32, 73; Send Message 32, 69; the two lists 24, 40;
