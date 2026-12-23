@@ -189,6 +189,50 @@ const rank = (pts) => { let r = RANKS[0][0]; for (const [n, at] of RANKS) if (pt
 const date = (t) => { const d = new Date(t * 1000); return `${d.getMonth() + 1}/${d.getDate()}/${d.getFullYear()}`; };
 const hall = Object.assign({}, W.hall, { rank, date, loser: () => 'Loser:' });
 
+// ---------- the reports' words (GetReportString @1507d4, STR# 6040) ----------
+// CONFIRMED (23 Dec 2026, the strings read against rules-405.js's): the Mac's reports say what Windows' say in its own words: one
+// space after a full stop, curly quotes, and a few lines worded otherwise ("Year 2010:", "Your alliance with", where Windows
+// slips to "You alliance with"). Each line Windows has otherwise, with $1 ... for its parts; the others are the same letter for letter.
+const WORDS = [
+  ['Year $1.', 'Year $1:'], ['Uh-oh!  Having to borrow more ship money to pay all your interest!', 'Uh-oh! Having to borrow more ship money to pay all your interest!'],
+  ["You don't have enough money!  You're neglecting your planets!  Global  warming is taking place.", 'You don’t have enough money! You’re neglecting your planets! Global warming is taking place!'],
+  ["Due to a lack of funds, one of your fleets can't be maintained.  It is being scrapped.", 'Due to a lack of funds, one of your fleets can’t be maintained. It is being scrapped.'],
+  ['Your "$1" ship type has been scrapped. $2 of this type scrapped for $3 metal.', 'Your “$1” ship type has been scrapped. $2 of this type scrapped for $3 metal.'],
+  ['Warning!  Ship money is being used to support $1.', 'Warning! Ship money is being used to support $1.'],
+  ['You have found a wealth of precious metals and have increased your savings by $1.', 'You have found a wealth of precious metals and have increased your savings by $$1'],
+  ['Your archaeologists have found ancient scientific documents from a lost civilization.  you can now mine more efficiently.', 'Your archaeologists have found ancient scientific documents from a lost civilization. You can now mine more efficiently.'],
+  ['Your sociologists have discovered how to safely increase the maximum population of your planets.', 'Your sociologists have discovered how to safely increase the maximum population of your planets!'],
+  ['Your military training program has improved.  Your generals are now smarter.', 'Your military training program has improved. Your generals are now smarter.'],
+  ['You have improved your recycling program.  You can now get more metal from scrapped ships.', 'You have improved your recycling program. You can now get more metal from scrapped ships.'],
+  ["Your ship technicians have designed a decoy ship.  It's really weak, but it looks menacing and can help keep your allies in line!", "Your ship technicians have designed a decoy ship. It's really weak, but it looks menacing and can help keep your allies in line!"],
+  ["Your mad scientists have created a space monster ship!  It's not too powerful, but it doesn't cost any metal!", "Your mad scientists have created a space monster ship! It's not too powerful, but it doesn't cost any metal!"],
+  ['Your ship technicians have designed a set of new ship types with no development cost.', 'Your ship technicians have designed a set of new ships with no development cost.'],
+  ['Your Miniaturization technology just jumped to $1.', 'Your Mini technology just jumped to $1.'],
+  ['You won a battle at $1.  You lost $2 of your ships.  $3 lost $4.', 'You won a battle at $1. You lost $2 of your ships. $3 lost $4.'],
+  ['You lost a battle at $1.  You lost $2 of your ships.  $3 lost $4.', 'You lost a battle at $1. You lost $2 of your ships. $3 lost $4.'],
+  ['$1 survived an enemy attack from $2.  You lost $3 of your ships.  $4 lost $5.  You lost $6 people.', '$1 survived an enemy attack from $2. You lost $3 of your ships. $4 lost $5. You lost $6 people.'],
+  ['$1 destroyed your colony at $2.  You lost $3 of your ships. $4 lost $5.  You lost $6 people.', '$1 destroyed your colony at $2. You lost $3 of your ships. $4 lost $5. You lost $6 people.'],
+  ['Uh-oh!  $1 has started growing and is turning bright red in hue!', 'Uh-oh! $1 has started growing and is turning bright red in hue!'],
+  ['$1 has just gone supernova.  The planet has been obliterated.', '$1 has just gone supernova. The planet has been obliterated.'],
+  ["Oh No!  It's armageddon!", 'Oh No! It’s armageddon!'], ['The armageddon device has caused half of the stars to supernova', 'The armageddon device has caused half of the stars to supernova!'],
+  ["Hmm!  The armageddon device was activated, but there wasn't enough mass in the galaxy to get it to work.", "Hmm! The armadeddon device was activated, but there wasn't enough mass in the galaxy to get it to work…"],
+  ['Warning!  After supporting your planets and paying your interest, you have no money to spend!', 'Warning! After supporting your planets and paying your interest, you have no money to spend!'],
+  ['Oh no!  $1 people were killed when a heavy meteor shower hit $2.', 'Oh no! $1 people were killed when a heavy meteor shower hit $2.'],
+  ["$1's population growth rate has slowed.", '$1’s population growth rate has slowed.'], ["It's a baby boom! The population at $1 has started growing quickly.", 'It’s a baby boom! The population at $1 has started growing quickly.'],
+  ["$1's fleet of biologicals has eaten $2 people while refueling at $3.", '$1’s fleet of biologicals has eaten $2 people while refueling at $3.'],
+  ['Oh no!  The Valdez has sprung a leak!  The ecology on $1 is in shambles!  The citizens are suing you for negligence for twice your net worth!', 'Oh no! The Valdez has sprung a leak! The ecology on $1 is in shambles! The citizens are suing you for negligence for twice your net worth!'],
+  ['$1 has explored $2. Gravity: $3.  Temp: $4.  Metal: $5.', '$1 has explored $2. Gravity: $3. Temp: $4. Metal: $5.'],
+  ["$1's fleet of $2 has arrived at $3.", '$1’s fleet of $2 has arrived at $3.'],
+  ['$1 has just surrendered', '$1 has just surrendered.'],
+  ['Congratulations, $1!   Your population now exceeds $2!', 'Congratulations, $1! Your population now exceeds $2!'],
+  ['You no longer want to be best buddies with $1.  You just want to be allies.', 'You no longer want to be best buddies with with $1. You just want to be allies.'],
+  ['$1 no longer wants to be your best buddy.  He just wants to be allies.', '$1 no longer wants to be your best buddy. He just wants to be allies.'],
+  ['You alliance with $1 is gone.', 'Your alliance with $1 is gone.'], ["You best buddy relationship with $1 is gone.  You're only allies now.", "Your best buddy relationship with $1 is gone. You're only allies now."],
+  ["$1's armageddon device has just been turned on!", '$1’s armageddon device has just been turned on!'], ["Whew!  $1's armageddon device was just turned off.", 'Whew! $1’s armageddon device was just turned off.'],
+  ['Congratulations!  You won the game.  Game difficulty rating was $1.', 'Congratulations! You won the game. Game difficulty rating was $1.'],
+].map(([w, m]) => [new RegExp('^' + w.replace(/[.*+?^()|[\]{}\\]/g, '\\$&').replace(/\$\d/g, '(.+?)') + '$'), m.replace(/\$\$(\d)/g, '$$$$$$$1')]);
+const msgText = (G, t) => { for (const [re, m] of WORDS) if (re.test(t)) return t.replace(re, m); return t; };
+
 // ---------- the unofficial 4.0.5.1 patch (docs/fixes.md, "Mac 4.0.5") ----------
 // 4.0.5's list without the Windows build's own slips: the Ship Types
 // window's refund, the rank past 1,000,000 points, the Hall of Fame's year,
@@ -273,7 +317,9 @@ E.registerRules('mac405', Object.assign({}, W, {
   // CONFIRMED (PickTarget @61f86-61fee): Colony Ships (class 4), then
   // Tankers (class 3), then Satellites (class 5), then from a random start
   tankerTarget: true,
-  techName,
+  techName, msgText,
+  milesAll: true, // (CheckPlateaux @d1706 adds up every colony; Windows leaves one at star 0 out)
+  cost80: true, // (the costs in the 68k's 80-bit numbers: js/rules-405.js cost80)
   shipNames: SHIP_NAMES, designName,
   welcome: WELCOME, hintTexts: HINTS_MAC,
   // CONFIRMED (NameAStar @10244c): 2 to 7 letters (a shorter name is not

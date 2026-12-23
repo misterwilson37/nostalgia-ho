@@ -494,7 +494,7 @@ function modifyAlliances(G, p, to, delta) {
 function say(C, to, code, text, extra) {
   const { G, p } = C, x = extra || {};
   if (to !== 'all' && (!G.players[to] || to === p.id)) return;
-  E.sendCanned(G, p.id, { to, code, a: x.subject != null ? x.subject : x.star != null ? x.star : 0, g: x.g, t: x.t });
+  E.sendCanned(G, p.id, { to, code, a: x.subject != null ? x.subject : x.star != null ? x.star : 0, b: x.b, g: x.g, t: x.t });
 }
 // CONFIRMED (FUN_004648d2): the computer reads its own reports since the start
 // of the last turn (FUN_004714c7), by code:
@@ -562,11 +562,11 @@ function msgReactDetermineAllies(C) {
         }
         break;
       case 0x3f3:
-        if (RI(G, 1, 10) < 5) say(C, e.by, 0x418, '#!$*@%$&!');
-        if (RI(G, 1, 15) < 3) say(C, 'all', 0x411, `I hate ${G.players[e.by].name}.`, { subject: e.by });
+        if (RI(G, 1, 10) < 5) say(C, e.by, 0x418, '#!$*@%$&!', { subject: e.by, b: e.by });
+        if (RI(G, 1, 15) < 3) say(C, 'all', 0x411, `I hate ${G.players[e.by].name}.`, { subject: e.by, b: e.by });
         break;
       case 0x40b:
-        if (e.otherLost === 0 && RI(G, 1, 10) < 5) say(C, e.other, 0x417, 'Sorry!');
+        if (e.otherLost === 0 && RI(G, 1, 10) < 5) say(C, e.other, 0x417, 'Sorry!', { subject: e.other, b: e.other });
         break;
       case 0x410:
         if (e.subject === p.id) {
@@ -1084,7 +1084,7 @@ E.registerAI('405', {
   // a human's auto play record, made as the first auto play turn makes it
   // (aiTurn), for the auto play settings window (js/rules-405.js autoPlaySettings)
   autoplayAI: (G, p) => (p.ai && p.ai.v405) ? p.ai : (p.ai = makeAI(G, p, 'average', true)),
-  turn: aiTurn,
+  turn: aiTurn, planInPass1: true, // (js/rules-405.js pass1)
   techEvent,
   noteBattle: () => {},
   // for js/rules-405.js (battles change the computers' feelings and news)

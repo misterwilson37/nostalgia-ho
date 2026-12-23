@@ -97,7 +97,6 @@ business; the DOS 2.0 "Inherited rules audit" covers them for 2.0.
 | mac20 | `msgText` | every message as the rules wrote it | verified: each ruleset writes its version's own wording (2.0's (the Mac's strings, rules-mac20)); only the iOS game reworded the same texts (`rs.msgText`, iOS below) |
 | 301 | `msgText` | every message as the rules wrote it | verified: each ruleset writes its version's own wording (3.0.1's, rules-301); only the iOS game reworded the same texts (`rs.msgText`, iOS below) |
 | 405 | `msgText` | every message as the rules wrote it | verified: each ruleset writes its version's own wording (4.0.5's, rules-405); only the iOS game reworded the same texts (`rs.msgText`, iOS below) |
-| mac405 | `msgText` | every message as the rules wrote it | verified: each ruleset writes its version's own wording (4.0.5's, rules-405); only the iOS game reworded the same texts (`rs.msgText`, iOS below) |
 | original | `msgText` | every message as the rules wrote it | verified: each ruleset writes its version's own wording (STR# 6020 through `js/data.js`); only the iOS game reworded the same texts (`rs.msgText`, iOS below) |
 | 10 | `pickStarNames` | the star names (the version's list and the kept names) shuffled, each star taking the next | as 1.2, verified in kind below (no 1.0 program survives to read; 22 Dec 2026) |
 | 12 | `pickStarNames` | the star names (the version's list and the kept names) shuffled, each star taking the next | verified in kind (22 Dec 2026): 1.2F's `GiveStarsValues` @e14ae draws RND(1, 190 + kept) again while that number is taken; 1 to 190 are STR# 1003's names, above that the kept names, STR# 2005 from its first; cut to 7 letters. Every name can be dealt, each star an unused one: a shuffle deals alike |
@@ -424,6 +423,7 @@ missing, rather than claim it. Mac 1.0 (`10`) is 1.2's ruleset copied (js/rules-
 | 10 | `graphStanding` | the Graph History keeps no technology standing | as 1.2 (as 1.2: rules-10 is 1.2's rules but for what the manuals say; no 1.0 program survives; decided 18 Dec 2026 under Jake's ruling that 1.0's calls are the remake's own) |
 | original | `maxHumans` | up to 8 people (the remake's hot seat) | verified: 5.0.5's Num Humans menu offers 1 to 8 (`docs/505-windows.md`, MENU 206) |
 | 301 | `buildFailed` | a purchase that fails for metal or money ends the order and leaves nothing behind | not read: whether this version's failed purchase uses anything up (5.0.5's, the Palm's and iOS's still take a building place: js/rules-original.js buildFailed505, 9 Dec 2026) |
+| 301 | `planInPass1` | every computer plans before anyone's first pass | verified: `EndTurn` @a0004 has the same order (`DoComputerTurn`, then `DeductInterest`), but its computers look at nobody else's money there (`js/ai-301.js`), so it makes no difference; 261 turns played beside the original match (23 Dec 2026) |
 | 12 | `buildFailed` | a purchase that fails for metal or money ends the order and leaves nothing behind | not read: whether this version's failed purchase uses anything up (5.0.5's, the Palm's and iOS's still take a building place: js/rules-original.js buildFailed505, 9 Dec 2026) |
 | original | `namesFile` | the version's own name lists only | verified (12 Dec 2026): no names file. The preferences (`FUN_100975e0`) keep a 0x2e0 settings block, the Name a Star names (+0x2e8) and the past players, men +0x2fc and women +0x310 (`FUN_10066000`, `rs.pastPlayers`); no design names: a design is named from STR# lists alone (`FUN_1007dcf0`), and 5.0.5 writes no resources |
 | palm | `namesFile` | the version's own name lists only | verified (12 Dec 2026): no names file. The preferences ('PaHo'; `FUN_00016d3e`, `FUN_000170bc`) keep resources 1 and 2 (settings), 4 (the Name a Star names, 12 bytes each), 5 and 6 (past players, men and women, 16 bytes each; `rs.pastPlayers`); no design names: a design is named from the tSTL lists alone (`FUN_0004cd18`) |
@@ -467,6 +467,7 @@ missing, rather than claim it. Mac 1.0 (`10`) is 1.2's ruleset copied (js/rules-
 | 10 | `surrenderInPass1` | a player who has just surrendered gets no first pass (no research, no scrapping of its own) | the version has no alliances and no surrender |
 | 10 | `turnFrom` | the turn is played from the planet list as it is shown | the version never sorts the list by itself (no `SortPlayerStars` in the Macs’ 1.2 and 2.0.1, whose code it shares) |
 | 10 | `pactsHeld` | a choice of ally counts from the moment it is made | the version has no alliances and no surrender |
+| 10 | `planInPass1` | every computer plans before anyone's first pass | not read: found in Mac 4.0.5 (`docs/status-mac405.md`, 23 Dec 2026), not yet looked for in this version |
 | 12 | `exploresInPass2` | the engine explores the stars the fleets reached before the version's second pass | open: the Mac program does it the other way (`EndTurn`, Mac 1.2F and 2.0.1: ComputeIncomeAndPopulation, then ColonizeAndExplore), so "You have explored" should come after the colonies' reports; found with 3.0.1 (`docs/status-301.md`), left for that version's own comparison |
 | 12 | `battlesByStar` | the battles go in the order the fleets reached their stars | open: the Mac program goes star by star (`DoBattleStage` @d0004, Mac 1.2F and 2.0.1); as above |
 | 12 | `fleetsInOrder` | the fleets arrive in the order they were made | open: the Mac program goes through each player's own fleet list (`MoveShips`); as above |
@@ -474,6 +475,7 @@ missing, rather than claim it. Mac 1.0 (`10`) is 1.2's ruleset copied (js/rules-
 | 12 | `surrenderInPass1` | a player who has just surrendered gets no first pass (no research, no scrapping of its own) | the version has no alliances and no surrender |
 | 12 | `turnFrom` | the turn is played from the planet list as it is shown | the version never sorts the list by itself (no `SortPlayerStars` in the Macs’ 1.2 and 2.0.1, whose code it shares) |
 | 12 | `pactsHeld` | a choice of ally counts from the moment it is made | the version has no alliances and no surrender |
+| 12 | `planInPass1` | every computer plans before anyone's first pass | not read: found in Mac 4.0.5 (`docs/status-mac405.md`, 23 Dec 2026), not yet looked for in this version |
 | dos | `exploresInPass2` | the engine explores the stars the fleets reached before the version's second pass | not read: found in Mac 3.0.1 (`docs/status-301.md`, 23 Dec 2026), not yet looked for in this version |
 | dos | `battlesByStar` | the battles go in the order the fleets reached their stars | not read: found in Mac 3.0.1 (`docs/status-301.md`, 23 Dec 2026), not yet looked for in this version |
 | dos | `fleetsInOrder` | the fleets arrive in the order they were made | not read: found in Mac 3.0.1 (`docs/status-301.md`, 23 Dec 2026), not yet looked for in this version |
@@ -481,6 +483,7 @@ missing, rather than claim it. Mac 1.0 (`10`) is 1.2's ruleset copied (js/rules-
 | dos | `surrenderInPass1` | a player who has just surrendered gets no first pass (no research, no scrapping of its own) | the version has no alliances and no surrender |
 | dos | `turnFrom` | the turn is played from the planet list as it is shown | the version never sorts the list by itself (no `SortPlayerStars` in the Macs’ 1.2 and 2.0.1, whose code it shares) |
 | dos | `pactsHeld` | a choice of ally counts from the moment it is made | the version has no alliances and no surrender |
+| dos | `planInPass1` | every computer plans before anyone's first pass | not read: found in Mac 4.0.5 (`docs/status-mac405.md`, 23 Dec 2026), not yet looked for in this version |
 | mac20 | `exploresInPass2` | the engine explores the stars the fleets reached before the version's second pass | open: the Mac program does it the other way (`EndTurn`, Mac 1.2F and 2.0.1: ComputeIncomeAndPopulation, then ColonizeAndExplore), so "You have explored" should come after the colonies' reports; found with 3.0.1 (`docs/status-301.md`), left for that version's own comparison |
 | mac20 | `battlesByStar` | the battles go in the order the fleets reached their stars | open: the Mac program goes star by star (`DoBattleStage` @d0004, Mac 1.2F and 2.0.1); as above |
 | mac20 | `fleetsInOrder` | the fleets arrive in the order they were made | open: the Mac program goes through each player's own fleet list (`MoveShips`); as above |
@@ -488,6 +491,7 @@ missing, rather than claim it. Mac 1.0 (`10`) is 1.2's ruleset copied (js/rules-
 | mac20 | `surrenderInPass1` | a player who has just surrendered gets no first pass (no research, no scrapping of its own) | the version has no alliances and no surrender |
 | mac20 | `turnFrom` | the turn is played from the planet list as it is shown | the version never sorts the list by itself (no `SortPlayerStars` in the Macs’ 1.2 and 2.0.1, whose code it shares) |
 | mac20 | `pactsHeld` | a choice of ally counts from the moment it is made | the version has no alliances and no surrender |
+| mac20 | `planInPass1` | every computer plans before anyone's first pass | not read: found in Mac 4.0.5 (`docs/status-mac405.md`, 23 Dec 2026), not yet looked for in this version |
 | amiga | `exploresInPass2` | the engine explores the stars the fleets reached before the version's second pass | not read: found in Mac 3.0.1 (`docs/status-301.md`, 23 Dec 2026), not yet looked for in this version |
 | amiga | `battlesByStar` | the battles go in the order the fleets reached their stars | not read: found in Mac 3.0.1 (`docs/status-301.md`, 23 Dec 2026), not yet looked for in this version |
 | amiga | `fleetsInOrder` | the fleets arrive in the order they were made | not read: found in Mac 3.0.1 (`docs/status-301.md`, 23 Dec 2026), not yet looked for in this version |
@@ -495,6 +499,7 @@ missing, rather than claim it. Mac 1.0 (`10`) is 1.2's ruleset copied (js/rules-
 | amiga | `surrenderInPass1` | a player who has just surrendered gets no first pass (no research, no scrapping of its own) | the version has no alliances and no surrender |
 | amiga | `turnFrom` | the turn is played from the planet list as it is shown | the version never sorts the list by itself (no `SortPlayerStars` in the Macs’ 1.2 and 2.0.1, whose code it shares) |
 | amiga | `pactsHeld` | a choice of ally counts from the moment it is made | the version has no alliances and no surrender |
+| amiga | `planInPass1` | every computer plans before anyone's first pass | not read: found in Mac 4.0.5 (`docs/status-mac405.md`, 23 Dec 2026), not yet looked for in this version |
 | original | `exploresInPass2` | the engine explores the stars the fleets reached before the version's second pass | not read: found in Mac 3.0.1 (`docs/status-301.md`, 23 Dec 2026), not yet looked for in this version |
 | original | `battlesByStar` | the battles go in the order the fleets reached their stars | not read: found in Mac 3.0.1 (`docs/status-301.md`, 23 Dec 2026), not yet looked for in this version |
 | original | `fleetsInOrder` | the fleets arrive in the order they were made | not read: found in Mac 3.0.1 (`docs/status-301.md`, 23 Dec 2026), not yet looked for in this version |
@@ -502,6 +507,7 @@ missing, rather than claim it. Mac 1.0 (`10`) is 1.2's ruleset copied (js/rules-
 | original | `surrenderInPass1` | a player who has just surrendered gets no first pass (no research, no scrapping of its own) | not read: found in Mac 3.0.1 (`docs/status-301.md`, 23 Dec 2026), not yet looked for in this version |
 | original | `turnFrom` | the turn is played from the planet list as it is shown | not read: found in 3.0.1 and 4.0.5 (`docs/status-301.md`, 23 Dec 2026), not yet looked for in this version |
 | original | `pactsHeld` | a choice of ally counts from the moment it is made | not read: found in Mac 3.0.1 (`docs/status-301.md`, 23 Dec 2026), not yet looked for in this version |
+| original | `planInPass1` | every computer plans before anyone's first pass | not read: found in Mac 4.0.5 (`docs/status-mac405.md`, 23 Dec 2026), not yet looked for in this version |
 | palm | `exploresInPass2` | the engine explores the stars the fleets reached before the version's second pass | not read: found in Mac 3.0.1 (`docs/status-301.md`, 23 Dec 2026), not yet looked for in this version |
 | palm | `battlesByStar` | the battles go in the order the fleets reached their stars | not read: found in Mac 3.0.1 (`docs/status-301.md`, 23 Dec 2026), not yet looked for in this version |
 | palm | `fleetsInOrder` | the fleets arrive in the order they were made | not read: found in Mac 3.0.1 (`docs/status-301.md`, 23 Dec 2026), not yet looked for in this version |
@@ -509,6 +515,7 @@ missing, rather than claim it. Mac 1.0 (`10`) is 1.2's ruleset copied (js/rules-
 | palm | `surrenderInPass1` | a player who has just surrendered gets no first pass (no research, no scrapping of its own) | not read: found in Mac 3.0.1 (`docs/status-301.md`, 23 Dec 2026), not yet looked for in this version |
 | palm | `turnFrom` | the turn is played from the planet list as it is shown | not read: found in 3.0.1 and 4.0.5 (`docs/status-301.md`, 23 Dec 2026), not yet looked for in this version |
 | palm | `pactsHeld` | a choice of ally counts from the moment it is made | not read: found in Mac 3.0.1 (`docs/status-301.md`, 23 Dec 2026), not yet looked for in this version |
+| palm | `planInPass1` | every computer plans before anyone's first pass | not read: found in Mac 4.0.5 (`docs/status-mac405.md`, 23 Dec 2026), not yet looked for in this version |
 | ios | `exploresInPass2` | the engine explores the stars the fleets reached before the version's second pass | not read: found in Mac 3.0.1 (`docs/status-301.md`, 23 Dec 2026), not yet looked for in this version |
 | ios | `battlesByStar` | the battles go in the order the fleets reached their stars | not read: found in Mac 3.0.1 (`docs/status-301.md`, 23 Dec 2026), not yet looked for in this version |
 | ios | `fleetsInOrder` | the fleets arrive in the order they were made | not read: found in Mac 3.0.1 (`docs/status-301.md`, 23 Dec 2026), not yet looked for in this version |
@@ -516,6 +523,7 @@ missing, rather than claim it. Mac 1.0 (`10`) is 1.2's ruleset copied (js/rules-
 | ios | `surrenderInPass1` | a player who has just surrendered gets no first pass (no research, no scrapping of its own) | not read: found in Mac 3.0.1 (`docs/status-301.md`, 23 Dec 2026), not yet looked for in this version |
 | ios | `turnFrom` | the turn is played from the planet list as it is shown | not read: found in 3.0.1 and 4.0.5 (`docs/status-301.md`, 23 Dec 2026), not yet looked for in this version |
 | ios | `pactsHeld` | a choice of ally counts from the moment it is made | not read: found in Mac 3.0.1 (`docs/status-301.md`, 23 Dec 2026), not yet looked for in this version |
+| ios | `planInPass1` | every computer plans before anyone's first pass | not read: found in Mac 4.0.5 (`docs/status-mac405.md`, 23 Dec 2026), not yet looked for in this version |
 | android | `exploresInPass2` | the engine explores the stars the fleets reached before the version's second pass | not read: found in Mac 3.0.1 (`docs/status-301.md`, 23 Dec 2026), not yet looked for in this version |
 | android | `battlesByStar` | the battles go in the order the fleets reached their stars | not read: found in Mac 3.0.1 (`docs/status-301.md`, 23 Dec 2026), not yet looked for in this version |
 | android | `fleetsInOrder` | the fleets arrive in the order they were made | not read: found in Mac 3.0.1 (`docs/status-301.md`, 23 Dec 2026), not yet looked for in this version |
@@ -523,6 +531,7 @@ missing, rather than claim it. Mac 1.0 (`10`) is 1.2's ruleset copied (js/rules-
 | android | `surrenderInPass1` | a player who has just surrendered gets no first pass (no research, no scrapping of its own) | not read: found in Mac 3.0.1 (`docs/status-301.md`, 23 Dec 2026), not yet looked for in this version |
 | android | `turnFrom` | the turn is played from the planet list as it is shown | not read: found in 3.0.1 and 4.0.5 (`docs/status-301.md`, 23 Dec 2026), not yet looked for in this version |
 | android | `pactsHeld` | a choice of ally counts from the moment it is made | not read: found in Mac 3.0.1 (`docs/status-301.md`, 23 Dec 2026), not yet looked for in this version |
+| android | `planInPass1` | every computer plans before anyone's first pass | not read: found in Mac 4.0.5 (`docs/status-mac405.md`, 23 Dec 2026), not yet looked for in this version |
 
 ## Settled from the versions' code (October 2026)
 

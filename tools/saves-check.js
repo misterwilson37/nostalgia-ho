@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// The originals' saved games written by the remake (js/ho2-write.js: Mac 1.2, Mac 2.0.1, Mac 3.0.1, DOS and Windows 2.0; docs/game-file-20.md, "There and back"), without the
+// The originals' saved games written by the remake (js/ho2-write.js: Mac 1.2, Mac 2.0.1, Mac 3.0.1, Mac 4.0.5, DOS and Windows 2.0; docs/game-file-20.md, "There and back"), without the
 // originals' files: games begun here are played, given orders, a build queue and messages, written, read back and compared, the read copy played on in the game's
 // place, and an untouched one must come out byte for byte. A file of an original's can be named to go the same way.
 //   node tools/saves-check.js [turns] [--only=<ruleset, or none for the files alone>] [files …]
@@ -35,10 +35,10 @@ function differ(G, B) {
 }
 function orders(G, t) { // what a person does: up to three kinds queued, a message, a far fleet
   const p = G.players[0], L = p.designs.filter(d => !d.scrapped); if (!p.alive || !L.length) return;
-  const v3 = G.rules === '301'; // (no build queues, and its messages' codes start at 0x40a)
+  const v3 = G.rules === '301' || G.rules === 'mac405', c0 = G.rules === 'mac405' ? 0x40e : 0x40a; // (no build queues, and its messages' codes start at 0x40a; 4.0.5's at 0x40e)
   if (v3) { const sum = HO.TECHS.reduce((a, k) => a + p.talloc[k], 0); for (const k of HO.TECHS) p.talloc[k] /= sum; } // (as the page keeps them)
   if (!v3) HO.colonies(G, 0).forEach((s, i) => { s.queue = [0, 1, 2].slice(0, 1 + i % 3).map(k => ({ did: L[(i + k) % L.length].id, n: 1 + k })); s.yardDid = s.queue[0].did; });
-  if (!p.outbox) for (let k = 0; k <= t % 3; k++) HO.sendCanned(G, 0, { to: 1 + k % (G.players.length - 1), a: k ? 1 : 3, code: (v3 ? 0x40a : 0x40c) + (k ? 2 : 0) });
+  if (!p.outbox) for (let k = 0; k <= t % 3; k++) HO.sendCanned(G, 0, { to: 1 + k % (G.players.length - 1), a: k ? 1 : 3, code: (v3 ? c0 : 0x40c) + (k ? 2 : 0) });
   let far = null; for (const f of G.fleets) if (f.owner === 0 && f.star != null && f.dest == null && !f.sat) for (const s of G.stars) { const r = HO.RULESETS.dos.findRoute(G, f, s.id); if (r && r.length > 1 && (!far || r.length > far.r.length)) far = { f, s, r }; }
   if (far) HO.orderMove(G, far.f, far.s.id);
 }

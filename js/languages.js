@@ -1648,7 +1648,7 @@ const LANG_KEYS405 = LANG_KEYS.concat(['conquered', 'armageddonAsk']);
 const W405 = E.RULESETS['405'], M405 = E.RULESETS.mac405;
 function welcomeLines(rs) { return [].concat(rs.welcome({ opts: {} }), rs.welcome({ opts: { hints: false } })).map(x => x[0]); }
 if (W405) {
-  const lines = (rs, mac) => () => TEXT405.concat(engineLines(), welcomeLines(rs), [rs.colorMonitorBW ? rs.colorMonitorBW.text : null].filter(Boolean),
+  const lines = (rs, mac) => () => (mac ? TEXT405.map(t => rs.msgText(null, t)) : TEXT405).concat(engineLines(), welcomeLines(rs), [rs.colorMonitorBW ? rs.colorMonitorBW.text : null].filter(Boolean),
     mac ? (E.DATA.reports || []).slice(39, 69) : [], ['Spaceward Ho! Version 4.0.5 by Peter Commons.', 'Spaceward Ho! Version 4.0.3 by Peter Commons.']);
 
   const make = (lang, rs, mac) => lazyLang(() => {

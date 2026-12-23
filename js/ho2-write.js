@@ -1,5 +1,5 @@
 // A game of the remake as a saved game the original program opens: DOS and Windows 3.1's 2.0 (NAME.HO!), Mac 1.2 and 2.0.1 (js/ho-mac-save.js puts the
-// records in the Mac's shape), and Mac 3.0.1 (js/ho3-save.js writes its file; this keeps the original's and lays the disk). The way back from js/ho2-save.js, whose fields these are; docs/game-file-20.md, "There and back".
+// records in the Mac's shape), and Mac 3.0.1 and 4.0.5 (js/ho3-save.js and js/ho4-save.js write their files; this keeps the original's and lays the disk). The way back from js/ho2-save.js, whose fields these are; docs/game-file-20.md, "There and back".
 //
 // Nothing the file holds may be lost on the way. A game read from an original's file keeps that file with it (G.file20, packed). To write it again the file is read
 // again as it was, the game then and the game now are both put into records, and every field that is the same in the two keeps what the file had: what
@@ -7,12 +7,12 @@
 // written from the game. A row (a ship type, a fleet, a colony, a report) is matched with its own old row, wherever it has moved. A game not touched
 // since is the file itself again, byte for byte.
 (function (root, make) {
-  if (typeof module === 'object' && module.exports) module.exports = make(require('./engine.js'), require('./ho2-save.js'), require('./ho-mac-save.js'), require('./ho3-save.js'));
-  else root.HO2WRITE = make(root.HO, root.HO2SAVE, root.HOMACSAVE, root.HO3SAVE);
-})(typeof window !== 'undefined' ? window : globalThis, function (HO, HO2, MAC, HO3) {
+  if (typeof module === 'object' && module.exports) module.exports = make(require('./engine.js'), require('./ho2-save.js'), require('./ho-mac-save.js'), require('./ho3-save.js'), require('./ho4-save.js'));
+  else root.HO2WRITE = make(root.HO, root.HO2SAVE, root.HOMACSAVE, root.HO3SAVE, root.HO4SAVE);
+})(typeof window !== 'undefined' ? window : globalThis, function (HO, HO2, MAC, HO3, HO4) {
 'use strict';
 const { TECHS, TYPES } = HO2, trunc = Math.trunc, D = () => HO.RULESETS.dos;
-const KINDS = { dos: 'dos', 12: 'mac12', mac20: 'mac20', 301: 'mac301' }; // the rulesets whose program's file this writes
+const KINDS = { dos: 'dos', 12: 'mac12', mac20: 'mac20', 301: 'mac301', mac405: 'mac405' }; // the rulesets whose program's file this writes
 const STARTS = ['novice', 'beginner', 'normal', 'advanced', 'expert'], SHAPES = ['circle', 'random', 'ring', 'spiral', 'grid'], SIZES = ['small', 'medium', 'large', 'xl', 'huge'];
 
 // ---------- letters ----------
@@ -253,13 +253,14 @@ const pipe = async (u, T) => new Uint8Array(await new Response(new Blob([u]).str
 async function keep(G, file, opts) {
   const mac = !(file instanceof Uint8Array), u = mac ? MAC.toMacBinary(file) : file;
   G.file20 = { kind: mac ? KINDS[G.rules] : 'dos', name: mac ? file.name : null, as: G.order20[0], who: opts && opts.name || null, z: b64(await pipe(u, new CompressionStream('deflate-raw'))) };
+  if (mac && file.hist) { G.file20.hist = file.hist.name; G.file20.hz = b64(await pipe(file.hist.data, new CompressionStream('deflate-raw'))); } // (4.0.5's second file)
   return G;
 }
 async function kept(G) {
   const k = G.file20; if (!k || k.kind !== KINDS[G.rules]) return null;
-  const u = await pipe(un64(k.z), new DecompressionStream('deflate-raw')), f = k.kind === 'dos' ? null : (await MAC.files(u, k.name))[0], M = f && (k.kind === 'mac301' ? { sh3: f.data, name: f.name } : MAC.records(f));
-  const c = M && M.sh3 ? null : M ? M.records : HO2.chunks(u); // (read twice: the reader may not change what is kept)
-  return { u, f, c, G: HO2.convert(M || u, { as: k.as, name: k.who }).G };
+  const u = await pipe(un64(k.z), new DecompressionStream('deflate-raw')), f = k.kind === 'dos' ? null : (await MAC.files(u, k.name))[0], M = f && (k.kind === 'mac301' ? { sh3: f.data, name: f.name } : k.kind === 'mac405' ? { sh4: f.data, hist: k.hz ? await pipe(un64(k.hz), new DecompressionStream('deflate-raw')) : null, name: f.name } : MAC.records(f));
+  const c = M && (M.sh3 || M.sh4) ? null : M ? M.records : HO2.chunks(u); // (read twice: the reader may not change what is kept)
+  return { u, f, c, hist: M && M.hist, histName: k.hist, G: HO2.convert(M || u, { as: k.as, name: k.who }).G };
 }
 // ---------- a PC's file (FUN_0010a990's cipher as DOS has it: the last whole long word plain when the record's length divides by four) ----------
 // Windows' own (FUN_1050_26e4) goes by GLOBALSIZE, which rounds a block up to 32 bytes, so its players, fleets and views are kept that long, and the last word of a galaxy (the end of the last star's
@@ -286,6 +287,11 @@ async function write(G, opts = {}) {
   if (kind === 'mac301') { // (js/ho3-save.js: one data fork)
     const K = await kept(G), r = HO3.compose(G, K && { sh3: K.f.data, G: K.G }), base = String(G.opts.galaxy || 'Milky Way').replace(/[\\/:*?"<>|]+/g, '-'), f = { name: K ? K.f.name : base.slice(0, 31), type: HO3.TYPE, creator: HO3.CREATOR, data: r.data, rsrc: K ? K.f.rsrc : new Uint8Array(0) };
     return { kind, name: base + (opts.bin ? '.bin' : '.dsk'), bytes: opts.bin ? MAC.toMacBinary(f) : MAC.disk(f, base), file: f, warn: r.warn };
+  }
+  if (kind === 'mac405') { // (js/ho4-save.js: one data fork, and the History file, which goes into the program's own folder)
+    const K = await kept(G), r = HO4.compose(G, K && { sh4: K.f.data, hist: K.hist, G: K.G }), galaxy = String(G.opts.galaxy || 'Milky Way'), base = galaxy.replace(/[\\/:*?"<>|]+/g, '-'), none = new Uint8Array(0), f = { name: K ? K.f.name : base.slice(0, 31), type: HO4.TYPE, creator: HO4.CREATOR, data: r.data, rsrc: K ? K.f.rsrc : none };
+    if (r.hist) { const name = K && K.histName || galaxy.replace(/:/g, '-').slice(0, 23) + ' History', h = { name, type: HO4.HISTORY, creator: 'SH4\xc6' /* (CreateAndOrOpenHistoryFile @1408dc) */, data: r.hist, rsrc: none }; f.hist = { name, data: r.hist }; f.more = [h]; }
+    return { kind, name: base + (opts.bin ? '.bin' : '.dsk'), bytes: opts.bin ? MAC.toMacBinary(f) : MAC.disk(f, base.slice(0, 27)), file: f, warn: r.warn };
   }
   const K = await kept(G), A = build(G, kind, K && K.c, K && K.G.year), c = A.c, warn = A.warn; let f, u;
   const B = K && build(K.G, kind, K.c, K.G.year), eq = (x, y) => x && y && x.length === y.length && x.every((v, i) => v === y[i]);

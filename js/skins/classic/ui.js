@@ -6242,7 +6242,7 @@ function closeScreen() { if (UI.screen) { UI.screen.remove(); UI.screen = null; 
 // Escape (Android's Back) leaves a screen, before anything else hears it
 window.addEventListener('keydown', (e) => { if (e.key === 'Escape' && UI.screen && !document.querySelector('.scrim')) { e.preventDefault(); e.stopImmediatePropagation(); const b = UI.screen.querySelector('.sback'); if (b) b.click(); } }, true);
 // A file the player picked: the remake's own (text), or a saved game of the original DOS or Windows 3.1 program, NAME.HO!, which its Open opened (js/ho2-save.js),
-// of the Amiga's (js/gamefile20.js), or of the Mac 1.2, 2.0.1 or 3.0.1 on a disk image, in a zip … (js/ho-mac-save.js). A Mac's file has no ending to its name, so the picker takes any
+// of the Amiga's (js/gamefile20.js), or of the Mac 1.2, 2.0.1, 3.0.1 or 4.0.5 on a disk image, in a zip … (js/ho-mac-save.js). A Mac's file has no ending to its name, so the picker takes any
 const MACWHY = {
   fork: 'That is only half of a Mac saved game: its players are in the resource fork, which this copy has lost. Open the disk image it is on, or a zip of it made on a Mac.',
   later: 'That saved game is from a later Mac version, which this remake can’t read yet.',
@@ -6252,7 +6252,7 @@ const MACWHY = {
 const withFile = (g, file) => window.HO2WRITE ? window.HO2WRITE.keep(g, file, { name: lsGet('ho5.name') || '' }).catch((e) => { console.warn(e); return g; }) : Promise.resolve(g);
 function macFile(u, name, next) { // next(null): not a Mac's
   window.HOMACSAVE.find(u, name).then(({ games, problem }) => {
-    const open = (x) => { let g; try { g = window.HO2SAVE.convert(x.game, { name: lsGet('ho5.name') || '' }).G; } catch (e) { console.warn(e); toast(e.empty ? 'Nobody has joined the game in that file yet. Join it in the original first.' : 'That file isn’t a saved game this remake can read.'); return; } withFile(g, x.file).then(() => next(HO.save(g), x.game.rules === '12' ? 'mac12' : x.game.rules === '301' ? 'mac301' : 'mac20')); };
+    const open = (x) => { let g; try { g = window.HO2SAVE.convert(x.game, { name: lsGet('ho5.name') || '' }).G; } catch (e) { console.warn(e); toast(e.empty ? 'Nobody has joined the game in that file yet. Join it in the original first.' : 'That file isn’t a saved game this remake can read.'); return; } withFile(g, x.file).then(() => next(HO.save(g), x.game.rules === '12' ? 'mac12' : x.game.rules === '301' ? 'mac301' : x.game.rules === 'mac405' ? 'mac405' : 'mac20')); };
     if (problem) return toast(MACWHY[problem]);
     if (!games.length) return next(null);
     if (games.length === 1) return open(games[0]);
@@ -6585,12 +6585,12 @@ function exportGame() {
       closeModal(); downloadBytes(bytes, galaxy.toUpperCase() + '.HO!');
       toast('Saved as an Amiga game file: the Amiga’s Spaceward Ho! 2.1 opens it.');
     } }, 'Save as an Amiga game file (.HO!)')) : null,
-    // the game as a saved game of the program itself: Mac 1.2, 2.0.1 and 3.0.1's on a disk image, DOS and Windows 2.0's NAME.HO! (js/ho2-write.js, docs/game-file-20.md)
+    // the game as a saved game of the program itself: Mac 1.2, 2.0.1, 3.0.1 and 4.0.5's on a disk image, DOS and Windows 2.0's NAME.HO! (js/ho2-write.js, docs/game-file-20.md)
     window.HO2WRITE && window.HO2WRITE.KINDS[G.rules] ? el('p', { class: 'note' }, el('button', { type: 'button', class: 'quiet', onclick: () => {
       const pc = G.rules === 'dos';
       window.HO2WRITE.write(G, { win: document.documentElement.dataset.os === 'win31' }).then((o) => {
         closeModal(); downloadBytes(o.bytes, o.name);
-        toast(o.warn.length ? 'Saved for the original, but it has no words for some of your reports, so they were left out.' : pc ? 'Saved for the original: Spaceward Ho! 2.0 for DOS and Windows opens it.' : G.rules === '301' ? 'Saved for the original: open the disk in a Mac emulator, then the game with Spaceward Ho! 3.0.1.' : G.rules === '12' ? 'Saved for the original: open the disk in a Mac emulator, then the game with Spaceward Ho! 1.2.' : 'Saved for the original: open the disk in a Mac emulator, then the game with Spaceward Ho! 2.0.1.');
+        toast(o.warn.length ? 'Saved for the original, but it has no words for some of your reports, so they were left out.' : pc ? 'Saved for the original: Spaceward Ho! 2.0 for DOS and Windows opens it.' : G.rules === 'mac405' ? 'Saved for the original: open the disk in a Mac emulator, put the History file on it in the program’s own folder, then open the game with Spaceward Ho! 4.0.5.' : G.rules === '301' ? 'Saved for the original: open the disk in a Mac emulator, then the game with Spaceward Ho! 3.0.1.' : G.rules === '12' ? 'Saved for the original: open the disk in a Mac emulator, then the game with Spaceward Ho! 1.2.' : 'Saved for the original: open the disk in a Mac emulator, then the game with Spaceward Ho! 2.0.1.');
       }, (e) => { console.warn(e); toast('This game couldn’t be written as the original’s saved game.'); });
     } }, G.rules === 'dos' ? 'Save for the original DOS or Windows game (.HO!)' : 'Save for the original Mac game (a disk image)')) : null,
     el('div', { class: 'btns right' }, el('button', { type: 'button', class: 'quiet', onclick: closeModal }, 'Cancel'), el('button', { type: 'submit' }, 'Export')));
@@ -6608,7 +6608,8 @@ const importText = (t) => withUnlocked(t, importPlain);
 const FROM20 = { dos: ['2.0 (DOS)', 'dos', 'dos'], win31: ['2.0 (Windows 3.1)', 'dos', 'win31'], amiga: ['2.x (Amiga)', 'amiga', 'workbench'],
   // (a Mac's: any system's look, and 2.0.1's black and white one, is its own)
   mac12: ['1.2 (Mac)', 'mac12', 'system6', ['mac12']], mac20: ['2.0.1 (Mac)', 'mac2c', 'system7', ['mac2c', 'mac2']],
-  mac301: ['3.0.1 (Mac)', 'mac3c', 'system7', ['mac3c', 'mac3']] };
+  mac301: ['3.0.1 (Mac)', 'mac3c', 'system7', ['mac3c', 'mac3']],
+  mac405: ['4.0.5 (Mac)', 'mac4c', 'system75', ['mac4c', 'mac4']] };
 function importPlain(t, old) { // (old: the original program it was saved by, a key of FROM20)
   let g;
   try { g = HO.load(t); } catch (x) { g = null; }

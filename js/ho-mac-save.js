@@ -1,4 +1,4 @@
-// A saved game of the original Mac Spaceward Ho! 1.2 or 2.0.1 as the same game in the remake (3.0.1's is found here too, and read by js/ho3-save.js). File > Open and Import take one (js/skins/classic/ui.js
+// A saved game of the original Mac Spaceward Ho! 1.2 or 2.0.1 as the same game in the remake (3.0.1's and 4.0.5's are found here too, and read by js/ho3-save.js and js/ho4-save.js). File > Open and Import take one (js/skins/classic/ui.js
 // gameFile); tools/ho2-save.js does it from the command line.
 //
 // The game (23 Dec 2026, from 1.2F's own code: ReadGalaxyInfo @1003ca, WritePlayerInfo @101e44, Encrypt @102134, DoBattleStage @d0004, and 2.0.1's, the same):
@@ -20,7 +20,7 @@ const u8 = (b) => b instanceof Uint8Array ? new Uint8Array(b.buffer, b.byteOffse
 const ascii = (b, o, n) => String.fromCharCode(...b.subarray(o, o + n));
 let roman; const mac = (b) => (roman || (roman = new TextDecoder('macintosh'))).decode(b);
 const pstr = (b, o, max) => mac(b.subarray(o + 1, o + 1 + Math.min(b[o], max)));
-const TYPE = 'SH2\xb6', OTHERS = /^SH[^2]/; // (SH3p and the like are the later versions' picture files; SH3¶, SH4¶ their games)
+const TYPE = 'SH2\xb6', OTHERS = /^SH[^2]/; // (SH3p and the like are the later versions' picture files; SH3¶, SH4§ and SH5¶ their games)
 
 // ---------- the files in what was picked: [{ name, type, data, rsrc }] ----------
 const extents = (d, o) => [0, 1, 2].map(i => [d.getUint16(o + 4 * i), d.getUint16(o + 4 * i + 2)]).filter(e => e[1]);
@@ -186,6 +186,7 @@ function records(f) {
   // (1.2 writes 0x120 there, CreateGalaxy @e0004, and opens nothing later, ReadGalaxyInfo; 2.0.1 writes 0x200)
   return { records: c, name: f.name, rules: version > 0x120 ? 'mac20' : '12', mac: true };
 }
+const is4 = (b) => b.length > 0x3d2 && view(b).getInt16(0) === 0x195 && view(b).getInt32(0x178) > 0x3d2 && view(b).getInt32(0x178) + 0x3c8 <= b.length; // (4.0.5's; 4.0.1's own number is another, which 4.0.5 itself won't open)
 // what was picked -> { games: [{ name, year, game }], problem }: problem (when there is no game): 'fork' the file's players were left behind on the Mac, 'later' a later version's, 'plus'
 // a disk format this doesn't read, null: nothing of Spaceward Ho!'s
 async function find(buf, name) {
@@ -193,7 +194,11 @@ async function find(buf, name) {
   const games = []; let problem = null;
   for (const f of F) {
     if (/^SH3\xb6/.test(f.type)) { games.push({ name: f.name, year: (view(f.data).getUint32(4) ^ 0x29bd5e3a) >> 16, game: { sh3: f.data, name: f.name, rules: '301' }, file: Object.assign(f, { creator: 'SH3\xc6' }) }); continue; } // (3.0.1's: js/ho3-save.js)
-    if (!isGame(f.data)) { if (/^SH[45]\xb6/.test(f.type)) problem = problem || 'later'; continue; }
+    if (/^SH4\xa4/.test(f.type) || (!/^SH/.test(f.type) && is4(f.data))) { // (4.0.5's: js/ho4-save.js; its battles and graphs are in the "<galaxy> History" file, known by the galaxy's number, when that is on the disk too)
+      if (!is4(f.data)) { problem = problem || 'later'; continue; } const id = view(f.data).getUint32(0x1b6), h = F.find(x => x.type === 'SH4h' && x.data.length > 0x96c && view(x.data).getUint32(0) === id);
+      games.push({ name: f.name, year: view(f.data).getInt16(0x5a), game: { sh4: f.data, hist: h ? h.data : null, name: f.name, rules: 'mac405' }, file: Object.assign(f, { creator: 'SH4\xc6', hist: h ? { name: h.name, data: h.data } : null }) }); continue;
+    }
+    if (!isGame(f.data)) { if (/^SH[45][\xb6\xa4]/.test(f.type)) problem = problem || 'later'; continue; }
     try { const game = records(f); games.push({ name: f.name, year: game.records.GMS1.readInt32LE(8), game, file: f }); } catch (e) { if (!e.fork) throw e; problem = 'fork'; }
   }
   return { games, problem: games.length ? null : problem };
@@ -279,27 +284,27 @@ function toMacBinary(f) { // (MacBinary II)
   let crc = 0; for (let i = 0; i < 124; i++) { crc ^= b[i] << 8; for (let k = 0; k < 8; k++) crc = (crc & 0x8000 ? crc << 1 ^ 0x1021 : crc << 1) & 0xffff; } d.setUint16(124, crc);
   b.set(f.data, 128); b.set(f.rsrc, 128 + pad(f.data.length)); return b;
 }
-// a floppy disk's image (HFS, 800K, or 1.44 MB when the game needs it) with one file in its window (Inside Macintosh: Files, chapter 2)
+// a floppy disk's image (HFS, 800K, or 1.44 MB when the game needs it) with one file in its window, or two (f.more: Inside Macintosh: Files, chapter 2)
 function disk(f, volume) {
-  const need = Math.ceil(f.data.length / 512) + Math.ceil(f.rsrc.length / 512), S = need + 40 < 1600 ? 1600 : 2880, first = 4, N = S - first - 2, b = new Uint8Array(512 * S), d = view(b), t = macTime(), T = 12;
+  const all = [f].concat(f.more || []).sort((a, b) => a.name.toLowerCase() < b.name.toLowerCase() ? -1 : 1), big = (n) => Math.ceil(n / 512), need = all.reduce((a, f) => a + big(f.data.length) + big(f.rsrc.length), 0), S = need + 40 < 1600 ? 1600 : 2880, first = 4, N = S - first - 2, b = new Uint8Array(512 * S), d = view(b), t = macTime(), T = 12;
   if (need + 2 * T > N) throw new Error('the game is too large for a floppy disk');
-  const at = (k) => 512 * (first + k), dl = f.data.length, rl = f.rsrc.length, nd = Math.ceil(dl / 512), nr = Math.ceil(rl / 512), used = 2 * T + nd + nr;
-  b.set(f.data, at(2 * T)); b.set(f.rsrc, at(2 * T + nd));
-  const m = 1024; d.setUint16(m, 0x4244); d.setUint32(m + 2, t); d.setUint32(m + 6, t); d.setUint16(m + 10, 0x100); d.setUint16(m + 12, 1); d.setUint16(m + 14, 3); d.setUint16(m + 16, used); d.setUint16(m + 18, N); d.setUint32(m + 20, 512); d.setUint32(m + 24, 2048); d.setUint16(m + 28, first);
-  d.setUint32(m + 30, 17); d.setUint16(m + 34, N - used); putP(b, m + 36, volume, 27); d.setUint32(m + 70, 1); d.setUint32(m + 74, 512 * T); d.setUint32(m + 78, 512 * T); d.setUint32(m + 84, 1);
+  const at = (k) => 512 * (first + k), used = 2 * T + need; let from = 2 * T; const pos = all.map(f => { const k = from; b.set(f.data, at(k)); b.set(f.rsrc, at(k + big(f.data.length))); from = k + big(f.data.length) + big(f.rsrc.length); return k; });
+  const m = 1024; d.setUint16(m, 0x4244); d.setUint32(m + 2, t); d.setUint32(m + 6, t); d.setUint16(m + 10, 0x100); d.setUint16(m + 12, all.length); d.setUint16(m + 14, 3); d.setUint16(m + 16, used); d.setUint16(m + 18, N); d.setUint32(m + 20, 512); d.setUint32(m + 24, 2048); d.setUint16(m + 28, first);
+  d.setUint32(m + 30, 16 + all.length); d.setUint16(m + 34, N - used); putP(b, m + 36, volume, 27); d.setUint32(m + 70, 1); d.setUint32(m + 74, 512 * T); d.setUint32(m + 78, 512 * T); d.setUint32(m + 84, all.length);
   d.setUint32(m + 130, 512 * T); d.setUint16(m + 134, 0); d.setUint16(m + 136, T); d.setUint32(m + 146, 512 * T); d.setUint16(m + 150, T); d.setUint16(m + 152, T);
   b.copyWithin(512 * (S - 2), m, m + 512); for (let i = 0; i < used; i++) b[1536 + (i >> 3)] |= 0x80 >> (i & 7);
   const tree = (k, recs, key) => { const o = at(k), leaf = recs ? 1 : 0; b[o + 8] = 1; d.setUint16(o + 10, 3); d.setUint16(o + 14, leaf); d.setUint32(o + 16, leaf); d.setUint32(o + 20, recs); d.setUint32(o + 24, leaf); d.setUint32(o + 28, leaf); d.setUint16(o + 32, 512); d.setUint16(o + 34, key); d.setUint32(o + 36, T); d.setUint32(o + 40, T - 1 - leaf); b[o + 248] = leaf ? 0xc0 : 0x80; [14, 120, 248, 504].forEach((v, i) => d.setUint16(o + 510 - 2 * i, v)); };
-  tree(0, 0, 7); tree(T, 3, 37);
-  const o = at(T + 1); b[o + 8] = 0xff; b[o + 9] = 1; d.setUint16(o + 10, 3); let r = o + 14;
+  tree(0, 0, 7); tree(T, 2 + all.length, 37);
+  const o = at(T + 1); b[o + 8] = 0xff; b[o + 9] = 1; d.setUint16(o + 10, 2 + all.length); let r = o + 14;
   const rec = (i, parent, name, n, fill) => { d.setUint16(o + 510 - 2 * i, r - o); const k = 6 + putP(b, r + 6, name, 31); b[r] = k; d.setUint32(r + 2, parent); const v = r + ((k + 2) & ~1); fill(v); r = v + n; };
-  rec(0, 1, volume, 70, (v) => { b[v] = 1; d.setUint16(v + 4, 1); d.setUint32(v + 6, 2); d.setUint32(v + 10, t); d.setUint32(v + 14, t); });
+  rec(0, 1, volume, 70, (v) => { b[v] = 1; d.setUint16(v + 4, all.length); d.setUint32(v + 6, 2); d.setUint32(v + 10, t); d.setUint32(v + 14, t); });
   rec(1, 2, '', 46, (v) => { b[v] = 3; d.setUint32(v + 10, 1); putP(b, v + 14, volume, 31); });
-  rec(2, 2, f.name, 102, (v) => {
-    b[v] = 2; put4(b, v + 4, f.type || TYPE); put4(b, v + 8, f.creator || 'SH2\xc6'); d.setUint32(v + 20, 16); d.setUint32(v + 26, dl); d.setUint32(v + 30, 512 * nd); d.setUint32(v + 36, rl); d.setUint32(v + 40, 512 * nr); d.setUint32(v + 44, t); d.setUint32(v + 48, t);
-    if (nd) { d.setUint16(v + 74, 2 * T); d.setUint16(v + 76, nd); } if (nr) { d.setUint16(v + 86, 2 * T + nd); d.setUint16(v + 88, nr); }
-  });
-  d.setUint16(o + 510 - 6, r - o); return b;
+  all.forEach((f, i) => rec(2 + i, 2, f.name, 102, (v) => {
+    const dl = f.data.length, rl = f.rsrc.length, nd = big(dl), nr = big(rl);
+    b[v] = 2; put4(b, v + 4, f.type || TYPE); put4(b, v + 8, f.creator || 'SH2\xc6'); d.setUint32(v + 20, 16 + i); d.setUint32(v + 26, dl); d.setUint32(v + 30, 512 * nd); d.setUint32(v + 36, rl); d.setUint32(v + 40, 512 * nr); d.setUint32(v + 44, t); d.setUint32(v + 48, t);
+    if (nd) { d.setUint16(v + 74, pos[i]); d.setUint16(v + 76, nd); } if (nr) { d.setUint16(v + 86, pos[i] + nd); d.setUint16(v + 88, nr); }
+  }));
+  d.setUint16(o + 510 - 2 * (2 + all.length), r - o); return b;
 }
 return { find, files, isGame, records, L, fromRecords, toMacBinary, disk };
 });

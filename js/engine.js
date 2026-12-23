@@ -871,7 +871,7 @@ function findOrCreateDesign(G, p, spec) {
   const d = p.designs.find(x => !x.scrapped && x.type === spec.type && x.R === spec.R && x.V === spec.V && x.W === spec.W && x.S === spec.S && x.M === spec.M);
   if (d) return d;
   const nd = { id: G.nextId++, type: spec.type, R: spec.R, V: spec.V, W: spec.W, S: spec.S, M: spec.M, built: 0, name: spec.name || designName(G, p, spec.type), free: false };
-  p.designs.push(nd);
+  p.designs.push(nd); if (p.oldNames) p.oldNames.shift(); // (4.0.5's: js/rules-405.js newDesign)
   return nd;
 }
 function getDesign(G, ownerId, did) {
@@ -1382,7 +1382,7 @@ function cannedSteps(o) {
     said: (G, m) => fill(G, said[m.code - base], m),
     told: (G, m) => fill(G, told[m.code - base], m),
     // the computers read the code and its parts (js/ai-301.js chatCode)
-    news: (G, m) => ({ code: m.code, subject: m.a, star: m.a, g: m.g, t: m.t }),
+    news: (G, m) => ({ code: m.code, subject: m.a, star: m.a, b: m.b, g: m.g, t: m.t }),
     effect: (G, m, q) => {
       const i = m.code - base;
       if (i === 4 && G.stars[m.a] && G.stars[m.a].owner === m.from) know(G, q, m.a).owner = m.from;
@@ -1781,8 +1781,12 @@ function turnStep(G, first, last) {
     if (rs.turnFrom) rs.turnFrom(G);
     // rs.outComputersPlay: a computer that is out of the game still gives its
     // leftover fleets orders (1.2)
-    for (const p of G.players) if ((p.alive || (rs.outComputersPlay && !G.over)) && !p.human) during(`the computer ${p.name}'s turn`, () => AI.turn(G, p));
-    for (const p of G.players) if (p.human && p.auto && p.alive) during(`${p.name}'s auto play`, () => AI.turn(G, p));
+    // rs.planInPass1 (4.0.5, with its own computers): each plans at the start of its own first pass (rs.economy), so that a later one sees what
+    // the money of those before it has come to
+    const plan = (p) => during(p.human ? `${p.name}'s auto play` : `the computer ${p.name}'s turn`, () => AI.turn(G, p));
+    G.plan = rs.planInPass1 && AI.planInPass1 ? plan : null;
+    if (!G.plan) for (const p of G.players) if ((p.alive || (rs.outComputersPlay && !G.over)) && !p.human) during(`the computer ${p.name}'s turn`, () => AI.turn(G, p));
+    if (!G.plan) for (const p of G.players) if (p.human && p.auto && p.alive) during(`${p.name}'s auto play`, () => AI.turn(G, p));
   }
   // a ruleset may handle surrender, alliances news and who is out itself (rs.processSurrenders, ...)
   if (feature(G, 'surrender')) (rs.processSurrenders || processSurrenders)(G);
@@ -1792,6 +1796,7 @@ function turnStep(G, first, last) {
   // rs.economyForAll: the turn's first pass runs for out players too (DOS 2.0)
   // rs.surrenderInPass1: ... and for one who has surrendered, who does it in there (3.0.1)
   for (const p of G.players) if ((p.alive || rs.economyForAll) && (!p.surrendered || rs.surrenderInPass1)) rs.economy(G, p);
+  delete G.plan;
   departures(G);
   movement(G);
   resolveStars(G);
@@ -1807,8 +1812,8 @@ function turnStep(G, first, last) {
   for (const f of G.fleets) f.newThisTurn = false;
   // ... and the difference when the second pass has done with the player: what the panel shows all through the next turn
   if (rs.changes) for (const p of G.players) {
-    const a = p.c0, b = rs.changes.read(G, p);
-    delete p.c0;
+    const a = p.c0, b = p.c1 || rs.changes.read(G, p);
+    delete p.c0; delete p.c1;
     if (a) p.chg = { metal: b.metal - a.metal, money: b.money - a.money, income: b.income - a.income };
   }
   // Compare Players (rs.compare): the table of nine figures a player's second pass leaves (SaveComparisonInfoOne and Two @a65bc and @a663c,
