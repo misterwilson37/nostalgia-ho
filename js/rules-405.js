@@ -496,6 +496,13 @@ function economy(G) {
   G.pactPrev405 = G.pactCur405 || snap; G.pactCur405 = snap;
   for (const p of order405(G)) pass1(G, p);
 }
+// CONFIRMED (FUN_004320f8 EndTurn; FUN_0042210e, are they allies?): as in 3.0.1, who is allied (or best buddies) is asked of the galaxy's masks
+// (+0x238, +0x288), and each player's own choices (player +0x18c2, +0x18c6) are put there in his pass 1, after a computer has planned; one who
+// goes out has none (FUN_0043bd5f). So a choice counts from the next End Turn on (23 Dec 2026; found in 3.0.1 by playing one saved game in both)
+const pactOf = (p) => ({ allies: (p.allies || []).slice(), buddies: (p.buddies || []).slice() });
+function pacts405(G) { if (!G.pact405) { G.pact405 = {}; for (const p of G.players) G.pact405[p.id] = pactOf(p); } return G.pact405; }
+const holdPacts = (G, p) => { pacts405(G)[p.id] = pactOf(p); };
+const pactsHeld = (G, a, key = 'allies') => (G.pact405 && G.pact405[a] && G.pact405[a][key]) || G.players[a][key] || [];
 function pass1(G, p) {
   // CONFIRMED: report 1012 "Year %d." opens every player's reports
   if (p.human) msg(G, p.id, `Year ${G.year + 10}.`, { icon: 'm9024', quiet: true });
@@ -503,6 +510,7 @@ function pass1(G, p) {
   // (player +0x18ca, and it stays on); each switch that is on goes into the mask
   if (p.out405 || p.surrendered) p.armageddon = true;
   if (p.armageddon) G.armMask301[p.id] = true;
+  holdPacts(G, p);
   p.oRefund = 0;
   dipAndInterest(G, p);
   deductInterest(G, p);
@@ -1139,7 +1147,7 @@ function battle(G, sid) {
   for (const o of ownerIds) lost[o] = (start[o] || 0) - (survivors[o] || 0);
   const planetDied = planetOwner >= 0 && s.owner !== planetOwner;
   G.stat.battles++; if (planetDied) G.stat.captures++;
-  return { ownerIds, survivors, lost, planetOwner, planetDied, startPop: pop0 / 1000, rec, reported: true };
+  return { ownerIds, survivors, lost, planetOwner, planetDied, startPop: pop0 / 1000, rec, reported: true, knows: true };
 }
 // one duel (FUN_00421430 sets it up, FUN_00422339 fights it): the attacker A
 // against the holder Dh
@@ -2205,7 +2213,7 @@ function doGameEndStuff(G, p) {
   const hasCol = colSlots(G, p).length > 0;
   const saved = G.fleets.some(f => f.owner === p.id && E.fleetHas(G, f, 'colony') && !(f.to != null && G.stars[f.to].nova >= 210));
   if (!hasCol && !saved) {
-    p.allies = []; p.savings = 0; p.metal = 0; p.tm = 0; p.oInc = 0; p.net301 = 0;
+    p.allies = []; pacts405(G)[p.id].allies = []; p.savings = 0; p.metal = 0; p.tm = 0; p.oInc = 0; p.net301 = 0;
     if (!p.out405) {
       p.out405 = 1; p.alive = false;
       for (const q of E.humans(G)) {
@@ -2660,10 +2668,10 @@ E.registerRules('405', Object.assign({}, D, {
   // the turn: pass 1 for every player (economy, which runs it all on its
   // first call of a step), the moves, the battles, then the novas and pass 2
   // (pass2, run in the refuel slot)
-  economy, economyForAll: true, afterMovement: null, refuel: pass2, randomEvents: (G) => { if (G.meteors) G.meteors = {}; },
+  economy, pactsHeld, pacts405, holdPacts, economyForAll: true, surrenderInPass1: true, afterMovement: null, refuel: pass2, randomEvents: (G) => { if (G.meteors) G.meteors = {}; },
   disposable: O.disposable, projected, underfunded: undefined, battle, battleEverywhere: true,
   // CONFIRMED (FUN_004357fc): arrivals as 3.0.1's (js/rules-301.js)
-  fleetArrives: (G, f) => R301().fleetArrives(G, f), arrivalSays: () => false, canColonize: () => false, colonyShipUsedUp: false,
+  fleetArrives: (G, f) => R301().fleetArrives(G, f), arrivalSays: () => false, exploresInPass2: true, joinKeepsFuel: true, comingFinal: 'live', battlesByStar: true, fleetsInOrder: (G) => order405(G).flatMap(p => fleetList(G, p)), canColonize: () => false, colonyShipUsedUp: false,
   mineMetal, mineMoney, terraCost, terraStep, incomeU, idleTech,
   planetIncome: (G, p, s) => incomeU(popU(s), hab(p, s).H),
   exploreQuality: O.exploreQuality, planetClass: O.planetClass, observe: null, outComputersPlay: false,

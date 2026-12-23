@@ -443,7 +443,8 @@ function ourStarLook(sid) {
   if (s.owner === ME) return { base: planetSprite(p, s, s.metal), pic: planetPic(p, s, s.metal), hat: hatFor(p, s) };
   if (!k.explored) {
     if (k.battleOnly) return { base: 'battle' };
-    const coming = G.fleets.some(f => f.owner === ME && (f.to === sid || f.dest === sid));
+    // rs.comingFinal: the picture is on the star a fleet is bound for in the end, not on the stops on its way (SetPlanetTypesForStar, fleet +0x14: Mac 3.0.1 @a4fbc, Mac 4.0.5 @d020a, where one marked for scrapping doesn't count)
+    const fin = HO.rules(G).comingFinal, coming = G.fleets.some(f => f.owner === ME && (fin && f.path && f.path.length ? f.path[f.path.length - 1] === sid : f.to === sid || f.dest === sid) && !(fin === 'live' && f.scrap301));
     return { base: coming ? 'soon' : 'unknown' };
   }
   const look = { base: planetSprite(p, k, k.metal), pic: planetPic(p, k, k.metal) };
@@ -7690,6 +7691,7 @@ function continueGame(resumed) {
   // the game's sounds first, so its first message plays its own sound
   useSounds(soundsWanted(), () => {
     if (hotSeat()) { hideTitle(); fit(); draw(); handOver(me()); return; }
+    if (T.beforeOpen) T.beforeOpen(); // (what a skin's own program does with the player as a saved game opens)
     hideTitle(); UI.sel = openingSel(); UI.fitted = false; fit(); renderPanel(); draw();
     // 2.0 opens a game at this year's reports, from its "updated to the year" on (WINHO FUN_1050_08cf, FUN_10c0_0eca, FUN_10c0_14bd; seen in DOSBox, 23 Dec 2026),
     // the Macs' 1.2 and 2.0.1 too (InitAnnouncements @1310dc and @131044; seen in 2.0.1 in Basilisk II, 23 Dec 2026), and shows none in a year without one, the first

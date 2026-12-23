@@ -460,6 +460,60 @@ missing, rather than claim it. Mac 1.0 (`10`) is 1.2's ruleset copied (js/rules-
 | 10 | `yardRoom` | no per-colony limit | unused: ships are queued (MANUAL p. 21) |
 | 10 | `hoedown` | no Full Hoedown items | verified: no 1.0 program survives, so it has no jokes of its own to turn up (`docs/hoedown.md` starts at 1.2) |
 | 10 | `buildFailed` | a purchase that fails for metal or money ends the order and leaves nothing behind | not read: whether this version's failed purchase uses anything up (5.0.5's, the Palm's and iOS's still take a building place: js/rules-original.js buildFailed505, 9 Dec 2026) |
+| 10 | `exploresInPass2` | the engine explores the stars the fleets reached before the version's second pass | not read: found in Mac 3.0.1 (`docs/status-301.md`, 23 Dec 2026), not yet looked for in this version |
+| 10 | `battlesByStar` | the battles go in the order the fleets reached their stars | not read: found in Mac 3.0.1 (`docs/status-301.md`, 23 Dec 2026), not yet looked for in this version |
+| 10 | `fleetsInOrder` | the fleets arrive in the order they were made | not read: found in Mac 3.0.1 (`docs/status-301.md`, 23 Dec 2026), not yet looked for in this version |
+| 10 | `joinKeepsFuel` | a ship that joins a fleet fills the whole fleet's fuel | not read: found in Mac 3.0.1 (`docs/status-301.md`, 23 Dec 2026), not yet looked for in this version |
+| 10 | `surrenderInPass1` | a player who has just surrendered gets no first pass (no research, no scrapping of its own) | the version has no alliances and no surrender |
+| 10 | `pactsHeld` | a choice of ally counts from the moment it is made | the version has no alliances and no surrender |
+| 12 | `exploresInPass2` | the engine explores the stars the fleets reached before the version's second pass | open: the Mac program does it the other way (`EndTurn`, Mac 1.2F and 2.0.1: ComputeIncomeAndPopulation, then ColonizeAndExplore), so "You have explored" should come after the colonies' reports; found with 3.0.1 (`docs/status-301.md`), left for that version's own comparison |
+| 12 | `battlesByStar` | the battles go in the order the fleets reached their stars | open: the Mac program goes star by star (`DoBattleStage` @d0004, Mac 1.2F and 2.0.1); as above |
+| 12 | `fleetsInOrder` | the fleets arrive in the order they were made | open: the Mac program goes through each player's own fleet list (`MoveShips`); as above |
+| 12 | `joinKeepsFuel` | a ship that joins a fleet fills the whole fleet's fuel | not read: the Mac 1.2F and 2.0.1 computers buy into a queue (`AddShipToQueue`), and what joins a fleet does to its fuel wasn't looked at |
+| 12 | `surrenderInPass1` | a player who has just surrendered gets no first pass (no research, no scrapping of its own) | the version has no alliances and no surrender |
+| 12 | `pactsHeld` | a choice of ally counts from the moment it is made | the version has no alliances and no surrender |
+| dos | `exploresInPass2` | the engine explores the stars the fleets reached before the version's second pass | not read: found in Mac 3.0.1 (`docs/status-301.md`, 23 Dec 2026), not yet looked for in this version |
+| dos | `battlesByStar` | the battles go in the order the fleets reached their stars | not read: found in Mac 3.0.1 (`docs/status-301.md`, 23 Dec 2026), not yet looked for in this version |
+| dos | `fleetsInOrder` | the fleets arrive in the order they were made | not read: found in Mac 3.0.1 (`docs/status-301.md`, 23 Dec 2026), not yet looked for in this version |
+| dos | `joinKeepsFuel` | a ship that joins a fleet fills the whole fleet's fuel | not read: found in Mac 3.0.1 (`docs/status-301.md`, 23 Dec 2026), not yet looked for in this version |
+| dos | `surrenderInPass1` | a player who has just surrendered gets no first pass (no research, no scrapping of its own) | the version has no alliances and no surrender |
+| dos | `pactsHeld` | a choice of ally counts from the moment it is made | the version has no alliances and no surrender |
+| mac20 | `exploresInPass2` | the engine explores the stars the fleets reached before the version's second pass | open: the Mac program does it the other way (`EndTurn`, Mac 1.2F and 2.0.1: ComputeIncomeAndPopulation, then ColonizeAndExplore), so "You have explored" should come after the colonies' reports; found with 3.0.1 (`docs/status-301.md`), left for that version's own comparison |
+| mac20 | `battlesByStar` | the battles go in the order the fleets reached their stars | open: the Mac program goes star by star (`DoBattleStage` @d0004, Mac 1.2F and 2.0.1); as above |
+| mac20 | `fleetsInOrder` | the fleets arrive in the order they were made | open: the Mac program goes through each player's own fleet list (`MoveShips`); as above |
+| mac20 | `joinKeepsFuel` | a ship that joins a fleet fills the whole fleet's fuel | not read: the Mac 1.2F and 2.0.1 computers buy into a queue (`AddShipToQueue`), and what joins a fleet does to its fuel wasn't looked at |
+| mac20 | `surrenderInPass1` | a player who has just surrendered gets no first pass (no research, no scrapping of its own) | the version has no alliances and no surrender |
+| mac20 | `pactsHeld` | a choice of ally counts from the moment it is made | the version has no alliances and no surrender |
+| amiga | `exploresInPass2` | the engine explores the stars the fleets reached before the version's second pass | not read: found in Mac 3.0.1 (`docs/status-301.md`, 23 Dec 2026), not yet looked for in this version |
+| amiga | `battlesByStar` | the battles go in the order the fleets reached their stars | not read: found in Mac 3.0.1 (`docs/status-301.md`, 23 Dec 2026), not yet looked for in this version |
+| amiga | `fleetsInOrder` | the fleets arrive in the order they were made | not read: found in Mac 3.0.1 (`docs/status-301.md`, 23 Dec 2026), not yet looked for in this version |
+| amiga | `joinKeepsFuel` | a ship that joins a fleet fills the whole fleet's fuel | not read: found in Mac 3.0.1 (`docs/status-301.md`, 23 Dec 2026), not yet looked for in this version |
+| amiga | `surrenderInPass1` | a player who has just surrendered gets no first pass (no research, no scrapping of its own) | the version has no alliances and no surrender |
+| amiga | `pactsHeld` | a choice of ally counts from the moment it is made | the version has no alliances and no surrender |
+| original | `exploresInPass2` | the engine explores the stars the fleets reached before the version's second pass | not read: found in Mac 3.0.1 (`docs/status-301.md`, 23 Dec 2026), not yet looked for in this version |
+| original | `battlesByStar` | the battles go in the order the fleets reached their stars | not read: found in Mac 3.0.1 (`docs/status-301.md`, 23 Dec 2026), not yet looked for in this version |
+| original | `fleetsInOrder` | the fleets arrive in the order they were made | not read: found in Mac 3.0.1 (`docs/status-301.md`, 23 Dec 2026), not yet looked for in this version |
+| original | `joinKeepsFuel` | a ship that joins a fleet fills the whole fleet's fuel | not read: found in Mac 3.0.1 (`docs/status-301.md`, 23 Dec 2026), not yet looked for in this version |
+| original | `surrenderInPass1` | a player who has just surrendered gets no first pass (no research, no scrapping of its own) | not read: found in Mac 3.0.1 (`docs/status-301.md`, 23 Dec 2026), not yet looked for in this version |
+| original | `pactsHeld` | a choice of ally counts from the moment it is made | not read: found in Mac 3.0.1 (`docs/status-301.md`, 23 Dec 2026), not yet looked for in this version |
+| palm | `exploresInPass2` | the engine explores the stars the fleets reached before the version's second pass | not read: found in Mac 3.0.1 (`docs/status-301.md`, 23 Dec 2026), not yet looked for in this version |
+| palm | `battlesByStar` | the battles go in the order the fleets reached their stars | not read: found in Mac 3.0.1 (`docs/status-301.md`, 23 Dec 2026), not yet looked for in this version |
+| palm | `fleetsInOrder` | the fleets arrive in the order they were made | not read: found in Mac 3.0.1 (`docs/status-301.md`, 23 Dec 2026), not yet looked for in this version |
+| palm | `joinKeepsFuel` | a ship that joins a fleet fills the whole fleet's fuel | not read: found in Mac 3.0.1 (`docs/status-301.md`, 23 Dec 2026), not yet looked for in this version |
+| palm | `surrenderInPass1` | a player who has just surrendered gets no first pass (no research, no scrapping of its own) | not read: found in Mac 3.0.1 (`docs/status-301.md`, 23 Dec 2026), not yet looked for in this version |
+| palm | `pactsHeld` | a choice of ally counts from the moment it is made | not read: found in Mac 3.0.1 (`docs/status-301.md`, 23 Dec 2026), not yet looked for in this version |
+| ios | `exploresInPass2` | the engine explores the stars the fleets reached before the version's second pass | not read: found in Mac 3.0.1 (`docs/status-301.md`, 23 Dec 2026), not yet looked for in this version |
+| ios | `battlesByStar` | the battles go in the order the fleets reached their stars | not read: found in Mac 3.0.1 (`docs/status-301.md`, 23 Dec 2026), not yet looked for in this version |
+| ios | `fleetsInOrder` | the fleets arrive in the order they were made | not read: found in Mac 3.0.1 (`docs/status-301.md`, 23 Dec 2026), not yet looked for in this version |
+| ios | `joinKeepsFuel` | a ship that joins a fleet fills the whole fleet's fuel | not read: found in Mac 3.0.1 (`docs/status-301.md`, 23 Dec 2026), not yet looked for in this version |
+| ios | `surrenderInPass1` | a player who has just surrendered gets no first pass (no research, no scrapping of its own) | not read: found in Mac 3.0.1 (`docs/status-301.md`, 23 Dec 2026), not yet looked for in this version |
+| ios | `pactsHeld` | a choice of ally counts from the moment it is made | not read: found in Mac 3.0.1 (`docs/status-301.md`, 23 Dec 2026), not yet looked for in this version |
+| android | `exploresInPass2` | the engine explores the stars the fleets reached before the version's second pass | not read: found in Mac 3.0.1 (`docs/status-301.md`, 23 Dec 2026), not yet looked for in this version |
+| android | `battlesByStar` | the battles go in the order the fleets reached their stars | not read: found in Mac 3.0.1 (`docs/status-301.md`, 23 Dec 2026), not yet looked for in this version |
+| android | `fleetsInOrder` | the fleets arrive in the order they were made | not read: found in Mac 3.0.1 (`docs/status-301.md`, 23 Dec 2026), not yet looked for in this version |
+| android | `joinKeepsFuel` | a ship that joins a fleet fills the whole fleet's fuel | not read: found in Mac 3.0.1 (`docs/status-301.md`, 23 Dec 2026), not yet looked for in this version |
+| android | `surrenderInPass1` | a player who has just surrendered gets no first pass (no research, no scrapping of its own) | not read: found in Mac 3.0.1 (`docs/status-301.md`, 23 Dec 2026), not yet looked for in this version |
+| android | `pactsHeld` | a choice of ally counts from the moment it is made | not read: found in Mac 3.0.1 (`docs/status-301.md`, 23 Dec 2026), not yet looked for in this version |
 
 ## Settled from the versions' code (October 2026)
 

@@ -22,6 +22,8 @@ const O = () => E.RULESETS.original;
 const CLASSES = ['scout', 'fighter', 'colony', 'satellite']; // 3.0.1's class numbers 0-3
 const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
 const ALLY = 500; // +0x4ea: the feeling at which a computer wants an alliance
+// The program's order of the players: the computers, then the humans (so where two are level, a computer comes before a human)
+const order301 = (G) => G.players.filter(q => !q.human).concat(G.players.filter(q => q.human));
 
 // ---------- personality (SetCompAttrs @f32ec) ----------
 // The fields of the player record +0x4c2..+0x562. iq: 1 Dumb, 2 Average,
@@ -50,7 +52,7 @@ function makeAI(G, p, iqName, autoplay) {
   ai.satShield = RI(G, 11, 13);        // +0x4e6 (not used by 3.0.1's computer turn)
   ai.minFleet = RI(G, 4, 6);           // +0x4ec smallest attack fleet
   ai.att = {}; ai.told = {}; ai.prefG = {}; ai.prefT = {};  // +0x4ee, +0x526, +0x53a, +0x562
-  for (const q of G.players) ai.att[q.id] = RI(G, 250, 350);
+  for (const q of order301(G)) ai.att[q.id] = RI(G, 250, 350);
   // +0x516..: retire a ship at this obsolescence; +0x51e..: design a new one at this
   ai.retire = { scout: 60, fighter: 60, colony: 120, satellite: 100 };
   ai.redesign = { scout: 30, fighter: 30, colony: 60, satellite: 20 };
@@ -133,6 +135,7 @@ function aiTurn(G, p) {
   if (p.autoSet301) { Object.assign(ai, p.autoSet301); delete p.autoSet301; }
   const rs = RS();
   const Y = G.year + 10; // 3.0.1 has already moved the year on when the computers plan
+  rs.pacts301(G);
   const iq = p.human ? 0 : ai.iq;
   // CONFIRMED (DoComputerTurn @9002a-9003a, CreateGalaxy @f0004): in 2010
   // the computers don't plan when the galaxy is a Spiral or a Cluster (galaxy
@@ -179,6 +182,7 @@ function aiTurn(G, p) {
   // +0x88) at the start of the money, in pass 1
   for (const f of C.scrapF) if (G.fleets.includes(f)) rs.flagScrap(G, f);
   for (const d of C.scrapD) rs.flagScrapDesign(G, p, d);
+  rs.holdPacts(G, p); // (its pass 1 follows at once in the original: those after it know its new pacts)
 }
 
 // ---------- designs (MaintainShipTypes @94794, CalcTypeObsolescence @94bcc) ----------
@@ -266,7 +270,7 @@ function computeStatus(C) {
   C.homeFleet = home;
   // each player's Total Money (the Compare Players table, SaveComparisonInfoTwo @a663c)
   let low = -1, lowV = 9999999, low2 = 9999999, high = -1, highV = -100;
-  for (const q of G.players) {
+  for (const q of order301(G)) {
     if (!q.alive || q.surrendered) continue;
     const v = q.oInc || 0;
     if (v < lowV) { low2 = lowV; lowV = v; low = q.id; } else if (v < low2) low2 = v;
@@ -278,7 +282,7 @@ function computeStatus(C) {
   // players left; the turtles never do
   if (C.Y > 2500 && !p.human && (C.broke || (low === p.id && lowV * 3 < low2)) && C.nAlive > 2 && ai.style !== 2) {
     let best = -30000, to = -1;
-    for (const q of G.players) if (q.id !== p.id && q.alive && !q.surrendered && best < (ai.att[q.id] || 0)) { best = ai.att[q.id] || 0; to = q.id; }
+    for (const q of order301(G)) if (q.id !== p.id && q.alive && !q.surrendered && best < (ai.att[q.id] || 0)) { best = ai.att[q.id] || 0; to = q.id; }
     E.surrender(G, p.id, to);
   }
   let spare = C.totalMetal + home + away;
@@ -287,8 +291,8 @@ function computeStatus(C) {
   C.defB = trunc(spare * ai.metalDef / 100) - sats;
   C.offB = trunc(spare * (100 - ai.metalDef) / 100) - fighters;
   // "I need metal." and "I need money." to allies, now and then
-  if (C.Y > 2500 && C.totalMetal < 10000) for (const q of G.players) if (q.id !== p.id && isAllied(G, p.id, q.id) && RI(G, 1, 20) === 1) say(C, q.id, 0x410, 'I need metal.');
-  if (C.Y > 2400 && low === p.id && lowV + 2000 < low2) for (const q of G.players) if (q.id !== p.id && isAllied(G, p.id, q.id) && RI(G, 1, 20) === 1) say(C, q.id, 0x40f, 'I need money.');
+  if (C.Y > 2500 && C.totalMetal < 10000) for (const q of order301(G)) if (q.id !== p.id && isAllied(G, p.id, q.id) && RI(G, 1, 20) === 1) say(C, q.id, 0x410, 'I need metal.');
+  if (C.Y > 2400 && low === p.id && lowV + 2000 < low2) for (const q of order301(G)) if (q.id !== p.id && isAllied(G, p.id, q.id) && RI(G, 1, 20) === 1) say(C, q.id, 0x40f, 'I need money.');
   // the middle of your colonies, for measuring how far targets are
   const ly = (v) => Math.round(v / 10);
   if (!C.cols.length) C.center = { x10: 0, y10: 0 };
@@ -448,24 +452,19 @@ function modifyAlliances(G, p, to, delta) {
   if (!ai || !ai.v301 || !delta || G.players.length <= 2) return;
   ai.att[to] = clamp((ai.att[to] || 0) + delta, -30000, 30000);
   const x = trunc(delta / 6);
-  for (const q of G.players) if (q.id !== to && q.id !== p.id) ai.att[q.id] = clamp((ai.att[q.id] || 0) - x, -30000, 30000);
+  for (const q of order301(G)) if (q.id !== to && q.id !== p.id) ai.att[q.id] = clamp((ai.att[q.id] || 0) - x, -30000, 30000);
 }
-// SendAMessage @95f14: a canned message (at most 10 a turn); to = 'all' is
-// one message to every other player (the receiver "number of players")
+// SendAMessage @95f14: a canned message (at most 10 a turn) into the player's
+// outbox (+0x152c); to = 'all' is one message to every other player (the
+// receiver "number of players"). EndTurn delivers it in the second pass, after
+// the surrenders (engine deliverCanned: the reports, the others' news and what
+// the message does): so it stands after the year's own reports, and a computer
+// answers it the turn after, whatever its place in the order (seen with a saved
+// game played on in both, 23 Dec 2026).
 function say(C, to, code, text, extra) {
-  const { G, p } = C, W = C.rs.cannedChat, x = extra || {};
-  if (!E.feature(G, 'chat') || (to !== 'all' && (!G.players[to] || to === p.id))) return;
-  const lim = C.rs.chatLimit;
-  if (lim) { if ((p.chatThisTurn || 0) >= lim) return; p.chatThisTurn = (p.chatThisTurn || 0) + 1; }
-  // (the reports are the Send Message window's own, STR# 1000.35-.62, "%s says, “%s”" and "You told %s …", whoever sends: seen in a computer's messages and in Auto Play's
-  // own, 23 Dec 2026; until then the remake gave a computer's as 5.0's "%s says: %s")
-  const m = Object.assign({ from: p.id, to, code, text, a: x.subject != null ? x.subject : x.star != null ? x.star : 0 }, x);
-  for (const q of G.players) {
-    if (q.id === p.id || (to !== 'all' && q.id !== to)) continue;
-    if (q.human) E.msg(G, q.id, W.said(G, m), { icon: p.human ? 'm9024' : 'bad' + p.face + '_' + (p.female ? 1 : 0), chat: true });
-    (q.news = q.news || []).push(Object.assign({ type: 'chat', from: p.id, text, code }, x));
-  }
-  if (p.human) E.msg(G, p.id, W.told(G, m), { quiet: true });
+  const { G, p } = C, x = extra || {};
+  if (to !== 'all' && (!G.players[to] || to === p.id)) return;
+  E.sendCanned(G, p.id, { to, code, a: x.subject != null ? x.subject : x.star != null ? x.star : 0, g: x.g, t: x.t });
 }
 function msgReactDetermineAllies(C) {
   const { G, p, ai } = C;
@@ -530,7 +529,7 @@ function msgReactDetermineAllies(C) {
         break;
       case 0x439: // an alliance formed: like the new ally more, others a little less
         ai.att[e.with] = (ai.att[e.with] || 0) + RI(G, 50, 150);
-        for (const q of G.players) if (!isAllied(G, p.id, q.id) && RI(G, 1, 2) === 1) ai.att[q.id] = (ai.att[q.id] || 0) - RI(G, 15, 35);
+        for (const q of order301(G)) if (!isAllied(G, p.id, q.id) && RI(G, 1, 2) === 1) ai.att[q.id] = (ai.att[q.id] || 0) - RI(G, 15, 35);
         break;
       case 0x43c: case 0x43d: { // a gift of money (against your gross income) or metal (against your metal)
         const base = e.code === 0x43c ? (p.lastGross || 0) : C.totalMetal + C.homeFleet - e.amount;
@@ -546,7 +545,7 @@ function msgReactDetermineAllies(C) {
   if (C.high === p.id && C.Y > 2500) modifyAlliances(G, p, p.id, RI(G, 30, 60));  // the richest: everyone else likes it less
   if (C.low === p.id && C.Y > 2500) modifyAlliances(G, p, p.id, RI(G, -50, -25)); // the poorest: more
   p.allies = p.allies || [];
-  for (const q of G.players) {
+  for (const q of order301(G)) {
     if (!q.alive || q.surrendered) ai.att[q.id] = 0;
     if (q.id === p.id) continue;
     const want = p.allies.includes(q.id), a = ai.att[q.id] || 0;
@@ -644,7 +643,7 @@ function addColonySupportActions(C) {
       cls[sid] = 6;
       if (!anyUnfueledShips(C, sid) && !anyStationedShips(C, sid)) {
         rs.abandon(G, p, sid);
-        for (const q of G.players) {
+        for (const q of order301(G)) {
           if (q.id === p.id || !isAllied(G, p.id, q.id) || C.ai.prefG[q.id] == null) continue;
           if (quality(C.ai.prefG[q.id], C.ai.prefG[q.id], know(G, p, sid)) > 5 && RI(G, 1, 10) < 9) { say(C, q.id, 0x40b, `You take ${s.name}.`, { star: sid }); break; }
         }

@@ -146,6 +146,7 @@ function aiTurn(G, p) {
   // and interest (player +0, +0x14) measure the colonies the income supports.
   // (3.0.1's skip of 2010 for Spiral and Cluster galaxies is gone.)
   if (p.out405) return;
+  rs.pacts405(G);
   const inc = p.tm || 0;
   const reserve = Math.max(0, Math.min(inc * ai.saveGoal, trunc(inc * (Y - 2000) / 100)));
   const C = {
@@ -181,6 +182,7 @@ function aiTurn(G, p) {
   // design +0x26) at the start of the money, in pass 1
   for (const f of C.scrapF) if (G.fleets.includes(f)) rs.flagScrap(G, f);
   for (const d of C.scrapD) rs.flagScrapDesign(G, p, d);
+  rs.holdPacts(G, p); // (his pass 1 follows at once in the original: those after him know his new pacts)
 }
 
 // ---------- designs (FUN_004639ba, FUN_00463f2f) ----------
@@ -485,28 +487,14 @@ function modifyAlliances(G, p, to, delta) {
   const x = trunc(delta / 6);
   for (const q of G.players) if (q.id !== to && q.id !== p.id) ai.att[q.id] = clamp((ai.att[q.id] || 0) - x, -30000, 30000);
 }
-// FUN_00465607: a canned message (at most 10 a turn); to = 'all' is one
-// message to every other player (the receiver "number of players")
+// FUN_00465607: a canned message (at most 10 a turn) into the player's outbox
+// (+0x16ce); to = 'all' is one message to every other player (the receiver
+// "number of players"). Delivered in the second pass (rules-405.js pass2, engine
+// deliverCanned), as 3.0.1's (js/ai-301.js say)
 function say(C, to, code, text, extra) {
-  const { G, p } = C;
-  if (to === 'all') {
-    const lim = C.rs.chatLimit;
-    if (lim && (p.chatThisTurn || 0) >= lim) return;
-    p.chatThisTurn = (p.chatThisTurn || 0) + 1;
-    for (const q of G.players) {
-      if (q.id === p.id) continue;
-      if (q.human) E.msg(G, q.id, E.report(55, p.name, text), { icon: 'bad' + p.face + '_' + (p.female ? 1 : 0), chat: true });
-      (q.news = q.news || []).push(Object.assign({ type: 'chat', from: p.id, text, code }, extra || {}));
-    }
-    return;
-  }
-  const q = G.players[to];
-  if (!q || to === p.id) return;
-  if (code === 0x419 && q.human) (q.knows405 = q.knows405 || {})[p.id] = 1; // (a computer's My Stats: the human now knows its home, Mac DoOneTurn @c0142)
-  const before = (q.news || []).length;
-  if (E.sendChat(G, p.id, to, text) === 'limit') return;
-  const n = q.news || [];
-  if (n.length > before) Object.assign(n[n.length - 1], { code }, extra || {});
+  const { G, p } = C, x = extra || {};
+  if (to !== 'all' && (!G.players[to] || to === p.id)) return;
+  E.sendCanned(G, p.id, { to, code, a: x.subject != null ? x.subject : x.star != null ? x.star : 0, g: x.g, t: x.t });
 }
 // CONFIRMED (FUN_004648d2): the computer reads its own reports since the start
 // of the last turn (FUN_004714c7), by code:

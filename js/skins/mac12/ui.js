@@ -2718,7 +2718,7 @@ function graphRecords301(p) {
       const v = vals[i];
       if (v == null) { row.push(-1); continue; }
       if (v > max[i]) { const old = max[i]; max[i] = Math.trunc((v + 49999) / 50000) * 50000; for (const r of rows) if (r[i] !== -1) r[i] = Math.trunc(r[i] * old / max[i]); }
-      const q = Math.trunc(max[i] / 127); row.push(q ? Math.max(-128, Math.min(127, Math.trunc(v / q))) : -1);
+      const q = Math.trunc(max[i] / 127); row.push(q ? Math.trunc(v / q) << 24 >> 24 /* (a signed byte, cut and not clamped: a debt deeper than the scale comes round again, SaveGraphInfo @a692e) */ : -1);
     }
     for (let i = 0; i < 5; i++) row.push(hx.t301 ? (hx.o301 > 0 ? hx.t301[i] / hx.o301 : 0) : -1); // (a share: the original's bytes, scaled again whenever the count of players changes)
     rows.push(row);
@@ -2728,7 +2728,7 @@ function graphRecords301(p) {
 function graph301() {
   const a = A(), el = a.el, g = G(), p = a.me(), S = STR301(1011), names = S.slice(0, 9), fmt = S.slice(9, 13);
   const rec = graphRecords301(p), col = COL301();
-  const W = 484, Hh = 223, K = 2, cv = el('canvas', { width: W * K, height: Hh * K, style: at20([20, 4, 243, 488]), 'aria-label': 'History graph', role: 'img' });
+  const W = 484, Hh = 223, K = 2, cv = el('canvas', { width: (W + 4) * K, height: Hh * K, style: at20([20, 0, 243, 488]), 'aria-label': 'History graph', role: 'img' });
   // (black and white: the pen patterns by turn, QuickDraw's black, dkGray, gray and ltGray)
   const PATS = [[255, 255, 255, 255, 255, 255, 255, 255], [0x77, 0xdd, 0x77, 0xdd, 0x77, 0xdd, 0x77, 0xdd], [0xaa, 0x55, 0xaa, 0x55, 0xaa, 0x55, 0xaa, 0x55], [0x88, 0x22, 0x88, 0x22, 0x88, 0x22, 0x88, 0x22]];
   const pat = (x, i) => { const c = document.createElement('canvas'); c.width = c.height = 8; const y = c.getContext('2d'); PATS[i % 4].forEach((b, r) => { for (let k = 0; k < 8; k++) if (b & (128 >> k)) { y.fillStyle = '#000'; y.fillRect(k, r, 1, 1); } }); return x.createPattern(c, 'repeat'); };
@@ -2744,10 +2744,10 @@ function graph301() {
   let mask = GRAPH301.mask;
   const lines = el('canvas', { width: 407 * K, height: 7 * K, 'aria-hidden': 'true', style: at20([295, 4, 302, 411]) });
   function paint() {
-    icons.forEach((c, i) => { const on = !!(mask & (1 << i)); c.style.background = on ? '#000' : '#fff'; c.style.color = on ? '#fff' : '#000'; c.setAttribute('aria-pressed', on ? 'true' : 'false'); });
+    icons.forEach((c, i) => { const on = !!(mask & (1 << i)); c.style.background = on ? '#000' : '#fff'; c.style.color = on ? '#fff' : '#000'; const im = c.querySelector('img'); if (im && !col) { im.style.background = '#fff'; im.style.filter = on ? 'invert(1)' : ''; } /* (black and white: the whole cell inverted, the icon too; in colour the icon stays, shot 201) */ c.setAttribute('aria-pressed', on ? 'true' : 'false'); });
     const y = lines.getContext('2d'); y.setTransform(K, 0, 0, K, 0, 0); y.clearRect(0, 0, 407, 7);
     for (let i = 0; i < 9; i++) { y.fillStyle = ink(y, i); y.fillRect(5 + 45 * i, 1, 37, 2); } // (MoveTo(left + 5 + 45i, top + 1), Line(35, 0) with a 2 x 2 pen)
-    const x = cv.getContext('2d'); x.setTransform(K, 0, 0, K, 0, 0); x.fillStyle = '#fff'; x.fillRect(0, 0, W, Hh);
+    const x = cv.getContext('2d'); x.setTransform(K, 0, 0, K, 4 * K, 0); x.fillStyle = '#fff'; x.fillRect(-4, 0, W + 4, Hh); // (4 more on the left: a seven-figure scale runs out of its rectangle)
     const top = 0, axis = Hh - 14, x0 = 50, step = Math.trunc((W - x0 - 20) / 99), cH = axis - top - 13;
     x.fillStyle = '#000'; x.fillRect(x0, top, 2, axis - top + 2); x.fillRect(x0, axis, W - x0 + 1, 2); x.fillRect(x0 - 2, top + 13, 6, 2); // (the axes and the top's tick, pen 2 x 2)
     x.font = G9; x.textBaseline = 'alphabetic'; x.textAlign = 'right';
@@ -2834,7 +2834,7 @@ function graph405() {
     const max = GRAPH405.start.slice();
     val.forEach((f, i) => rows.forEach(e => { const v = f(e); if (v == null) return; const m = v < 1 ? v * -5 : v; if (m > max[i]) max[i] = Math.ceil(m / 50000) * 50000; }));
     const pts = [];
-    for (let i = 0; i < 10; i++) pts.push(rows.map(e => { const b = Math.round((e.y - first) / 10); if (i < 5) { const v = val[i](e), q = Math.trunc(max[i] / 127); return [b, v == null || !q ? 0 : Math.max(-128, Math.min(127, Math.trunc(v / q)))]; } const t = e.hx && e.hx.tr ? e.hx.tr[i - 5] : null; return [b, t == null ? 0 : t * 127 / 100]; }));
+    for (let i = 0; i < 10; i++) pts.push(rows.map(e => { const b = Math.round((e.y - first) / 10); if (i < 5) { const v = val[i](e), q = Math.trunc(max[i] / 127); return [b, v == null || !q ? 0 : Math.trunc(v / q) << 24 >> 24 /* (a signed byte, cut and not clamped: a debt deeper than the scale comes round again, SaveGraphInfo @a692e) */]; } const t = e.hx && e.hx.tr ? e.hx.tr[i - 5] : null; return [b, t == null ? 0 : t * 127 / 100]; }));
     sr = { first, end, n: Math.round((end - first) / 10), max, pts };
   }
   const W = 484, Hh = 223, K = 2, cv = el('canvas', { width: W * K, height: Hh * K, style: at20([20, 4, 243, 488]), 'aria-label': 'History graph', role: 'img' });
@@ -5677,8 +5677,11 @@ function drawStar301(cx, i) {
     const here = g.fleets.filter(f => f.star === s.id && f.to == null), mine = here.filter(f => f.owner === ME);
     const sats = mine.filter(f => f.sat).length, others = here.some(f => f.owner !== ME);
     const ship = IMG['dos:s3114'], dy = u < 13 ? 8 : 10, dr = u < 13 ? 9 : 5;
-    if (ship && ship.width && mine.some(f => !f.sat)) cx.drawImage(ship, r[2] - dr * z, r[1] - dy * z, 16, 16);
-    if (ship && ship.width && others && (s.owner === ME || mine.length)) cx.drawImage(ship, r[0] + dr * z - 16, r[1] - dy * z, 16, 16);
+    // (black and white: no picture but a 5 x 5 square painted in qd.gray, at the same two corners: DrawOneBWStarSubProc @1539b0, 4.0.5 @112b46, and the running 3.0.1, 23 Dec 2026)
+    const spot = (x0, y0) => { cx.fillStyle = orPat(cx, GRAY, '#fff'); cx.fillRect(Math.round(x0), Math.round(y0), 5, 5); };
+    if (!col) { if (mine.some(f => !f.sat)) spot(r[2] - (u < 13 ? 3 : 0), r[1] - (u < 13 ? 2 : 5)); if (others && (s.owner === ME || mine.length)) spot(r[0] - (u < 13 ? 2 : 5), r[1] - (u < 13 ? 2 : 5)); }
+    if (col && ship && ship.width && mine.some(f => !f.sat)) cx.drawImage(ship, r[2] - dr * z, r[1] - dy * z, 16, 16);
+    if (col && ship && ship.width && others && (s.owner === ME || mine.length)) cx.drawImage(ship, r[0] + dr * z - 16, r[1] - dy * z, 16, 16);
     if (sats) { cx.strokeStyle = '#fff'; cx.lineWidth = 1; cx.beginPath(); cx.ellipse((r[0] + r[2]) / 2, (r[1] + r[3]) / 2, (r[2] - r[0] - 1) / 2, (r[3] - r[1] - 1) / 2, 0, 0, Math.PI * 2); cx.stroke(); }
     cx.font = G9; cx.textAlign = 'left'; cx.letterSpacing = u === 9 ? '-1px' : '0px';
     const w = cx.measureText(s.name).width; cx.fillStyle = '#fff';
@@ -5921,6 +5924,8 @@ if (V3) {
     battleBeforeCard: () => own(),
     // (OpenPlayer @1206be, 4.0.5 @e000c: with the Preferences' Automatically Sort Planet List on, the player's slots are sorted as the turn
     // opens: SortPlayerStars)
+    // (and as a saved game is opened: OpenPlayer again; seen in 3.0.1 with the same file, 23 Dec 2026)
+    beforeOpen: () => { const g = G(), rs = g && H().rules(g); if (own() && rs && rs.sortSlots301 && A().Prefs.sortPlanets !== false) rs.sortSlots301(g, A().me()); },
     afterTurn: (go) => { const g = G(), rs = g && H().rules(g); if (own() && rs && rs.sortSlots301 && A().Prefs.sortPlanets !== false) { rs.sortSlots301(g, A().me()); A().renderPanel(); } go(); },
     // the windows 3.0.1 draws with its own routines (docs/status-301.md, "Windows from the menus")
     window(name, ...x) {

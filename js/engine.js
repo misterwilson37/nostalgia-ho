@@ -966,10 +966,12 @@ function addShipsToStar(G, pid, sid, d, n) {
   else if (feature(G, 'singleTypeFleets')) // DOS 2.0: new ships join a fleet of the same type at the star
     f = G.fleets.find(x => x.owner === pid && x.star === sid && !x.sat && x.to == null && x.dest == null && fleetDesigns(G, x).every(e => e.type === d.type));
   else f = G.fleets.find(x => x.owner === pid && x.star === sid && !x.sat && x.to == null && x.newThisTurn && !fleetHas(G, x, 'scout'));
+  // rs.joinKeepsFuel: a ship that joins a fleet adds to its count and nothing else: the fuel the fleet has used stays used (BuildAFleet, Mac 3.0.1 @92fc2 and Mac 4.0.5; fleet +2)
+  const joins = f && rs.joinKeepsFuel;
   if (!f) f = newFleet(G, pid, sid, sat);
   f.ships[d.id] = (f.ships[d.id] || 0) + n;
   if (d.type === 'colony' && !rules(G).colonyShipUsedUp) f.colonists = (f.colonists || 0) + 10 * n;
-  if (!sat) f.fuel = fleetMaxRange(G, f);
+  if (!sat && !joins) f.fuel = fleetMaxRange(G, f);
   if (!f.name) f.name = d.name;
   if (rs.shipsAdded) rs.shipsAdded(G, f, d, n); // the ruleset adjusts the fleet (4.0.5: a new Biological fleet starts with no fuel)
   return f;
@@ -1058,8 +1060,18 @@ function splitFleet(G, f, take) { // take: {did:count}
 // Alliances: each player lists who they want to ally with (p.allies) and be
 // best buddies with (p.buddies); a pact exists only when both sides want it.
 function wants(G, a, b, key) { const p = G.players[a]; return !!(p && p[key] && p[key].includes(b)); }
-function isAllied(G, a, b) { return a === b || (feature(G, 'alliances') && wants(G, a, b, 'allies') && wants(G, b, a, 'allies')); }
-function isBuddy(G, a, b) { return a === b || (isAllied(G, a, b) && wants(G, a, b, 'buddies') && wants(G, b, a, 'buddies')); }
+// rs.pactsHeld(G, a, 'allies' | 'buddies'): what the game itself holds for player a, where a choice counts only from his own next pass 1 (3.0.1's
+// AreAllies, 4.0.5's FUN_0042210e)
+function isAllied(G, a, b) {
+  if (a === b) return true; if (!feature(G, 'alliances')) return false;
+  const held = rules(G).pactsHeld; if (held) return !!(G.players[a] && G.players[b]) && held(G, a).includes(b) && held(G, b).includes(a);
+  return wants(G, a, b, 'allies') && wants(G, b, a, 'allies');
+}
+function isBuddy(G, a, b) {
+  if (a === b) return true; if (!isAllied(G, a, b)) return false;
+  const held = rules(G).pactsHeld; if (held) return held(G, a, 'buddies').includes(b) && held(G, b, 'buddies').includes(a);
+  return wants(G, a, b, 'buddies') && wants(G, b, a, 'buddies');
+}
 function isFriend(G, a, b) { return isAllied(G, a, b); }
 function hasColonyAt(G, pid, sid) { return G.stars[sid].owner === pid; }
 // How a fleet is written in a report and in the fleet rows. A version that describes its fleets with the design's name and
@@ -1774,9 +1786,10 @@ function turnStep(G, first, last) {
   if (feature(G, 'surrender')) (rs.processSurrenders || processSurrenders)(G);
   // rs.changes: the totals as they stand when the player's first pass begins (the originals keep them in
   // the player's record: EndTurn @a02c8 (Mac 2.0.1, 1.2), @a03f4 (3.0.1), 1040:0038 (WINHO.EXE), FUN_10072a10 (5.0.5))
-  if (rs.changes) for (const p of G.players) p.c0 = rs.changes.read(G, p);
+  if (rs.changes) for (const p of G.players) p.c0 = p.c0 || rs.changes.read(G, p);
   // rs.economyForAll: the turn's first pass runs for out players too (DOS 2.0)
-  for (const p of G.players) if ((p.alive || rs.economyForAll) && !p.surrendered) rs.economy(G, p);
+  // rs.surrenderInPass1: ... and for one who has surrendered, who does it in there (3.0.1)
+  for (const p of G.players) if ((p.alive || rs.economyForAll) && (!p.surrendered || rs.surrenderInPass1)) rs.economy(G, p);
   departures(G);
   movement(G);
   resolveStars(G);
@@ -1874,7 +1887,8 @@ function movement(G) {
     if (f.prog >= f.dist - 1e-9) { f.star = f.to; f.arrivedFrom = f.from; f.to = null; f.from = null; f.arrived = true; }
   }
   const rs = rules(G);
-  if (rs.fleetArrives) for (const f of G.fleets.slice()) if (f.arrived && !rs.fleetArrives(G, f)) G.fleets.splice(G.fleets.indexOf(f), 1);
+  // (rs.fleetsInOrder: each player's fleets in his own list's order, MoveShips: else as they were made)
+  if (rs.fleetArrives) for (const f of rs.fleetsInOrder ? rs.fleetsInOrder(G) : G.fleets.slice()) if (f.arrived && !rs.fleetArrives(G, f)) G.fleets.splice(G.fleets.indexOf(f), 1);
 }
 
 // ---------- star resolution: battles, exploration, colonization ----------
@@ -1882,7 +1896,8 @@ function resolveStars(G) {
   const arrivedAt = new Set();
   for (const f of G.fleets) if (f.arrived) arrivedAt.add(f.star);
   if (rules(G).battleEverywhere) for (const f of G.fleets) if (f.star != null && f.to == null) arrivedAt.add(f.star);
-  for (const sid of arrivedAt) {
+  // rs.battlesByStar: star by star, in the galaxy's order (DoBattleStage, Mac 3.0.1 @e0004, Mac 4.0.5 @6000c)
+  for (const sid of rules(G).battlesByStar ? [...arrivedAt].sort((a, b) => a - b) : arrivedAt) {
     const s = G.stars[sid];
     const present = G.fleets.filter(f => f.star === sid && f.to == null);
     const owners = new Set(present.map(f => f.owner));
@@ -1894,6 +1909,9 @@ function resolveStars(G) {
   for (const f of G.fleets.slice()) {
     if (!f.arrived) continue;
     f.arrived = false;
+    // rs.exploresInPass2: the version's own second pass explores and colonizes, after the income (3.0.1 and 4.0.5,
+    // ColonizeAndExplore): here it put "You have explored ..." before the colonies' reports, and in another order
+    if (rules(G).exploresInPass2) continue;
     const s = G.stars[f.star];
     const p = G.players[f.owner];
     const k = know(G, p, s.id);
@@ -1963,7 +1981,10 @@ function battleNews(G, sid, b) {
     const mine = survivors[o] || 0;
     const anyEnemyAlive = Object.keys(survivors).some(x => !isAllied(G, +x, o) && survivors[x] > 0);
     const won = mine > 0 && !anyEnemyAlive || (o === planetOwner && !planetDied && !anyEnemyAlive);
-    if (mine > 0 || (o === s.owner)) observe(G, p, sid);
+    // (b.knows, 3.0.1 and 4.0.5: MakeResultMessages has noted what each side learns; nobody has explored the star by fighting there, that is ExploreStar's,
+    // later, for who still has a fleet or a colony: a loser's Info Date stays, and a winner new to the star is told "You have explored")
+    if (b.knows) { k.battle = true; if (!k.explored) k.battleOnly = true; }
+    else if (mine > 0 || (o === s.owner)) observe(G, p, sid);
     else { k.battle = true; k.explored = k.explored; if (!k.explored) k.battleOnly = true; k.owner = Object.keys(survivors).map(Number).find(x => x !== o && survivors[x] > 0) ?? k.owner; k.seen = G.turn; k.enemyShips = Object.keys(survivors).filter(x => +x !== o).reduce((a, x) => a + survivors[x], 0); }
     if (!p.human) { if (p.ai && AI.noteBattle) AI.noteBattle(G, p, rec, won); continue; }
     if (b.reported) continue; // the ruleset wrote its own reports (Mac 1.2: one pair a duel)
@@ -2073,6 +2094,13 @@ function checkElimination(G) {
   // every human is out: the game ends for them
   if (!G.over && !G.players.some(p => p.human && p.alive)) { G.over = true; G.winner = -2; }
 }
+// (as the player's own second pass ends: one who goes out this turn still counts for those before him in the order, and not for those after:
+// pass 2 of js/rules-301.js keeps it in p.stand301; seen in a saved game played on in both, 23 Dec 2026)
+function graphStanding(G, p) {
+  if (!p.alive) return { o301: G.players.filter(q => q.alive).length - 1 }; // (his standings are 0, on the scale of the others less one)
+  const others = G.players.filter(q => q !== p && q.alive); // (one who has just surrendered is in until his second pass ends)
+  return { t301: ['range', 'speed', 'weapons', 'shields', 'mini'].map(t => others.reduce((a, q) => { const d = ((p.tech || {})[t] || 0) - ((q.tech || {})[t] || 0); return a + (d > 0 ? 1 : d === 0 ? 0.5 : 0); }, 0)), o301: others.length };
+}
 function recordHistory(G, p) {
   const cols = colonies(G, p.id);
   let ships = 0; for (const f of G.fleets) if (f.owner === p.id) ships += fleetCount(f);
@@ -2090,16 +2118,14 @@ function recordHistory(G, p) {
   const hx = { met: Math.round(p.metal), sav: Math.round(p.savings), rk, tr };
   if (p.net301 != null) hx.net = Math.round(p.net301); // (net income, the player record's +8, where a ruleset keeps it: what 4.0.5's Graph History draws as Income)
   // (rs.shipPower, 4.0.5: the Graph History's Ship Power, FUN_0041adc6 of the Windows program (the Mac's the same): over the player's fleets,
-  // each type's attack (the type record's +0x84) times its count, satellites out of hyperspace left out)
+  // each type's attack (the type record's +0x84) times its count. Its test on a satellite's +8 is the computers' own mark for a fleet they have used this turn
+  // (MarkUsedFleets), not one in orbit: 3.0.1's own files count the satellites, 23 Dec 2026)
   const rsh = rules(G);
-  if (rsh.shipPower) { let pw = 0; for (const f of G.fleets) if (f.owner === p.id) for (const k in f.ships) { const d = getDesign(G, p.id, +k); if (!d || (d.type === 'satellite' && f.sat)) continue; pw += f.ships[k] * (rsh.shipPower(G, d) || 0); } hx.pw = Math.round(pw); }
+  if (rsh.shipPower) { let pw = 0; for (const f of G.fleets) if (f.owner === p.id) for (const k in f.ships) { const d = getDesign(G, p.id, +k); if (!d) continue; pw += f.ships[k] * (rsh.shipPower(G, d) || 0); } hx.pw = Math.round(pw); }
   // (rs.graphStanding, 3.0.1: SaveGraphInfo @a6732 keeps, from 2010, where the player stands in each technology: the others still in the game
   // whose level (the Compare Players table) is below his, one level with him counting half (6 a rival behind, 3 a rival level, of 6 a rival: seen
   // so in the program's own files, 23 Dec 2026), t301, and how many others are in, o301; the Graph History draws their share)
-  if (rsh.graphStanding && p.alive && !p.surrendered) {
-    const others = G.players.filter(q => q !== p && q.alive && !q.surrendered);
-    hx.t301 = tl.map(t => others.reduce((a, q) => { const d = ((p.tech || {})[t] || 0) - ((q.tech || {})[t] || 0); return a + (d > 0 ? 1 : d === 0 ? 0.5 : 0); }, 0)); hx.o301 = others.length;
-  }
+  if (rsh.graphStanding) { const st = p.stand301 !== undefined ? p.stand301 : graphStanding(G, p); delete p.stand301; if (st) Object.assign(hx, st); }
   p.hist.push({ y: G.year, pop: Math.round(cols.reduce((a, s) => a + s.pop, 0)), cols: cols.length, ships, tech: techSum(p) + p.tech.mini, inc: Math.round(p.lastGross), hx });
   if (p.hist.length > 400) p.hist.shift();
 }
@@ -2267,7 +2293,7 @@ const API = {
   newGame, endTurn, buildShips, yardLeft, unbuildShip, designLimits, designMin, designCost, shipCostNow, canBuildType, findOrCreateDesign, getDesign,
   fleetCount, fleetDesigns, fleetSpeed, fleetMaxRange, fleetHas, fleetKind, fleetLabel, fleetText, fleetWordsText, orderMove, orderPath, cancelMove, canReach, canMerge, queueShips, unqueueShip,
   newFleet, addShipsToStar, mergeFleets, splitFleet, scrapFleet, evacuate, colonies, seenG, seenT, maxPop, planetClass, planetIncome,
-  scrapDesign, liveDesigns, maxHumans, maxPlayers, outfits, isFriend, isAllied, isBuddy, hasColonyAt, designName, namesFile, namesFileAdd, report, setPact, give, surrender, sendChat, sendCanned, deliverCanned, clearCanned, cannedList, cannedSteps, setArmageddon, hostileAt, know, observe, msg, msgAll, humans, starDist, dist, projected, totalChange, compareTable, compareInfo, shipStrength, techSum, score, save, load, borrowLimit, fmt, num, niceNum, niceNumSp, num505, money505, niceShort, moneyNice, moneyNiceSp, changeNice, change505, moneyPalmFull, plainNum, arrivalYear, popNum, currency, euroAfter, sumText, prefs: PREFS,
+  scrapDesign, liveDesigns, maxHumans, maxPlayers, outfits, isFriend, isAllied, isBuddy, hasColonyAt, designName, namesFile, namesFileAdd, report, setPact, give, surrender, sendChat, sendCanned, graphStanding, deliverCanned, clearCanned, cannedList, cannedSteps, setArmageddon, hostileAt, know, observe, msg, msgAll, humans, starDist, dist, projected, totalChange, compareTable, compareInfo, shipStrength, techSum, score, save, load, borrowLimit, fmt, num, niceNum, niceNumSp, num505, money505, niceShort, moneyNice, moneyNiceSp, changeNice, change505, moneyPalmFull, plainNum, arrivalYear, popNum, currency, euroAfter, sumText, prefs: PREFS,
 };
 if (typeof module !== 'undefined') {
   module.exports = API;

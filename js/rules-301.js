@@ -363,6 +363,12 @@ const borrowLimit = (G, p) => -5 * Math.max(0, p.oInc || 0); // CONFIRMED (Compu
 // (DoSomethingRadical @a5d4e) and the computers read row 0 (ComputeStatus @93fa8).
 function cmp(G) { return G.cmp301 || (G.cmp301 = {}); }
 
+// CONFIRMED (AreAllies @e09d2, EndTurn @a0416): who is allied is asked of the header's masks (+0x23c), and each player's own choice (player
+// +0x1960) is put there in his pass 1, after the computer has planned: a choice counts from the next End Turn's pass 1 on, a computer plans
+// knowing the new choices of those before it in the order and not of those after, and a player who goes out has none.
+function pacts301(G) { if (!G.pact301) { G.pact301 = {}; for (const p of G.players) G.pact301[p.id] = (p.allies || []).slice(); } return G.pact301; }
+const holdPacts = (G, p) => { pacts301(G)[p.id] = (p.allies || []).slice(); };
+const pactsHeld = (G, a, key = 'allies') => key !== 'allies' ? G.players[a][key] || [] : (G.pact301 && G.pact301[a]) || G.players[a].allies || [];
 // =====================================================================
 // Pass 1 (EndTurn @a0004, asm a02a0-a0596), for every player in turn. The
 // computer plans first (DoComputerTurn; the engine runs every computer's
@@ -380,9 +386,12 @@ function economy(G, p) {
     // again in pass 1; a player who is out counts as on (@a0450)
     G.armPrev301 = G.armMask301 || {}; G.armMask301 = {};
   }
+  if (!p.alive) p.armageddon = true; // (@a0450)
   if (p.armageddon || !p.alive) G.armMask301[p.id] = true;
+  holdPacts(G, p);
   p.oRefund = 0;
   dipAndInterest(G, p);
+  surrenderIfDesired(G, p);
   deductInterest(G, p);
   scrapFleetsAndTypes(G, p);
   maintainKillStars(G, p);
@@ -493,7 +502,7 @@ function autoScrapTypes(G, p) {
 function scrapFleetsAndTypes(G, p) {
   autoScrapTypes(G, p);
   const dead = new Set(p.designs.filter(d => d.scrap301 && !d.scrapped));
-  const out = !p.alive && !p.surrendered;
+  const out = !p.alive;
   const tally = new Map();
   for (const f of fleetList(G, p)) {
     const ofDead = Object.keys(f.ships).some(k => dead.has(getDesign(G, p.id, +k)));
@@ -615,7 +624,7 @@ function research(G, p, T) {
   const old = TECH_ORDER.map(k => p.tech[k]);
   let tot = 0; for (const k of TECHS) tot += p.talloc[k] || 0;
   for (const k of TECH_ORDER) {
-    const a = p.talloc[k] || 0, pm = tot === 1000 || tot <= 0 ? a : Math.round(a * 1000 / tot);
+    const a = p.talloc[k] || 0, pm = tot > 0 && tot <= 2 ? Math.round(a * 1000) : a; // (the page's shares are parts of one; the program's go as they stand, whatever they add up to: a computer's halvings lose a few)
     const r = isqrt(trunc(share20(T, pm) / DIV[k]));
     let pts = k === 'radical' ? trunc(r / 2) : trunc(r * 8 / 10);
     while (pts > 0) {
@@ -992,7 +1001,7 @@ function battle(G, sid) {
   for (const o of ownerIds) lost[o] = (start[o] || 0) - (survivors[o] || 0);
   const planetDied = planetOwner >= 0 && s.owner !== planetOwner;
   G.stat.battles++; if (planetDied) G.stat.captures++;
-  return { ownerIds, survivors, lost, planetOwner, planetDied, startPop: pop0 / 1000, rec, reported: true };
+  return { ownerIds, survivors, lost, planetOwner, planetDied, startPop: pop0 / 1000, rec, reported: true, knows: true };
 }
 // one duel: the attacker A against the holder Dh
 function duel(G, sid, A, Dh, rec) {
@@ -1316,6 +1325,23 @@ function zeroFleets(G, sid, o) {
 // CheckForArmageddon @a3268 and CheckForSupernova @a33cc.
 // Pass 2 (EndTurn @a0628-a0d64), for every player in turn.
 // =====================================================================
+// CONFIRMED (EndTurn @a0a30-a0bce): after the messages, in each player's own second pass, by giver in the players' order: what he was given arrives
+// ("%s just gave you $%s.", "... %s metal.", the money first) and what he gave is told ("You just gave %s $%s."). So a gift counts in the year's
+// change of metal, and stands before what the turn's end writes (rs.giftNewsAtEnd's engine deliverGifts came after everyone's pass)
+function giftsFor(G, p) {
+  for (const q of order301(G)) for (const g of G.gifts || []) {
+    if (g.from !== q.id) continue;
+    if (g.to === p.id) {
+      if (g.money > 0) { msg(G, p.id, E.report(101, q.name, num(G, g.money)), { icon: 'm9048' }); p.savings += g.money; }
+      if (g.metal > 0) { msg(G, p.id, E.report(102, q.name, num(G, g.metal)), { icon: 'm9046' }); p.metal += g.metal; }
+      (p.news = p.news || []).push({ type: 'gift', from: g.from, money: g.money, metal: g.metal });
+    }
+    if (g.from === p.id) {
+      if (g.money > 0) msg(G, p.id, E.report(103, G.players[g.to].name, num(G, g.money)), { icon: 'm9048', quiet: true });
+      if (g.metal > 0) msg(G, p.id, E.report(104, G.players[g.to].name, num(G, g.metal)), { icon: 'm9046', quiet: true });
+    }
+  }
+}
 function pass2(G) {
   G.present301 = {};
   const arm = checkForArmageddon(G), shock = checkForSupernova(G);
@@ -1330,6 +1356,7 @@ function pass2(G) {
     detectBigBattles(G, p);
     doSurrenders(G, p);
     E.deliverCanned(G, p.id, order301(G)); // the messages (above)
+    giftsFor(G, p);
     // CONFIRMED (EndTurn @a0bdc-a0c9c): "After supporting your planets and
     // paying your interest, you have no money to spend!" (1000.105) when the
     // net is below 0, which is then 0; the money kept within $0..$1,000,000,000,
@@ -1338,7 +1365,10 @@ function pass2(G) {
     p.net301 = Math.min(1e9, p.net301 || 0);
     p.tm = clamp(p.tm || 0, 0, 1e9); p.oInc = p.tm;
     p.savings = clamp(p.savings, -1e9, 1e9);
+    // CONFIRMED (EndTurn @a0c9c): what changed this turn is worked out here, before a player who is out loses his money and metal
+    if (p.c0) { p.chg = { metal: p.metal - p.c0.metal, money: 0, income: (p.net301 || 0) - p.c0.income }; delete p.c0; }
     doGameEndStuff(G, p);
+    p.stand301 = E.graphStanding(G, p); // (SaveGraphInfo ends the player's second pass; engine recordHistory)
     for (const sid of colSlots(G, p)) restoreStarsBars(G, p, G.stars[sid]);
     setPlanetDisplayValues(G, p);
     // CONFIRMED (SaveComparisonInfoTwo @a663c): Total Money, or -1 when out
@@ -1346,6 +1376,7 @@ function pass2(G) {
   }
   G.scrapOver301 = {}; // (EndTurn @a03b0: cleared before each 10-year step)
   E.clearCanned(G);
+  G.gifts = [];
 }
 // ---------- Send Message (SendMessage @140fa2, EndTurn @a07a0-a09fc) ----------
 // CONFIRMED: four columns of 20 cells, filled in turn (STR# 3002 heads them):
@@ -1401,7 +1432,7 @@ function checkForSupernova(G) {
         for (const o of G.stars) {
           if (o === s) continue;
           const d = E.starDist(G, s.id, o.id);
-          if (d < 11 && d > 0) { const hi = trunc(10000 / d); const m = RI(G, Math.max(100, hi - 1000), hi); thrown[o.id] = (thrown[o.id] || 0) + m; o.metal += m; }
+          if (d < 11 && d > 0) { const hi = trunc(10000 / d); const m = RI(G, Math.max(100, hi - 1000), hi); thrown[o.id] = ((thrown[o.id] || 0) + m) << 16 >> 16; /* (a word: over 32,767 from several at once it goes below 0, and the colony grows) */ o.metal += m; }
         }
       }
     }
@@ -1432,7 +1463,7 @@ function reactToSupernova(G, p, armFired, thrown) {
     if (!(G.novaNow301 || []).includes(s.id)) continue;
     if (!armFired && p.human) msg(G, p.id, `${s.name} has just gone supernova. The planet has been obliterated.`, { icon: 'm9036', sound: 7020, star: s.id });
     for (const f of G.fleets.slice()) if (f.owner === p.id && f.star === s.id && f.to == null) G.fleets.splice(G.fleets.indexOf(f), 1);
-    const k = know(G, p, s.id); k.explored = false; k.owner = -1; k.pop = 0; k.nova = s.nova;
+    const k = know(G, p, s.id); k.explored = false; k.nova = s.nova; // (the year goes to -1; whose it was, as far as he knew, stays)
     if (s.owner === p.id) decolonize(G, p, s.id);
   }
   for (const sid of colSlots(G, p).slice()) {
@@ -1559,13 +1590,13 @@ function colonizeAndExplore(G, p) {
 // (1000.30) only if it had never been explored
 function exploreStar(G, p, sid) {
   const k = know(G, p, sid);
-  if (k.seen === G.turn && k.explored) return;
   const first = !k.explored;
   observe(G, p, sid);
   if (first && p.human) {
+    // (the report keeps the metal in a word, GetReportString @160b98: a planet with more than 32,767 is told as less than nothing)
     const s = G.stars[sid], q = O.exploreQuality(G, p, s);
     const N = E.exploreNums(p, s); // (ExploreStar @a549e: g x 100 / home g and the temperature in tenths, which the report writes as "%d.%1.1d°F")
-    msg(G, p.id, `You have explored ${s.name}. Gravity: ${E.gravToken(N.r)}. Temp: ${E.tempToken(N.T)}. Metal: ${num(G, s.metal)}.`, { icon: q === 'good' ? 'm9027' : q === 'mediocre' ? 'm9028' : 'm9029', sound: q === 'good' ? 6000 : q === 'mediocre' ? 6002 : 6001, star: sid, explore: q });
+    msg(G, p.id, `You have explored ${s.name}. Gravity: ${E.gravToken(N.r)}. Temp: ${E.tempToken(N.T)}. Metal: ${num(G, s.metal << 16 >> 16)}.`, { icon: q === 'good' ? 'm9027' : q === 'mediocre' ? 'm9028' : 'm9029', sound: q === 'good' ? 6000 : q === 'mediocre' ? 6002 : 6001, star: sid, explore: q });
   }
 }
 // CONFIRMED (ColonizeStar @a566a): "You have colonized %s." (1000.31); the new
@@ -1820,24 +1851,23 @@ function detectBigBattles(G, p) {
 // colonists, "You have colonized %s."), each of the stars that is nobody's or
 // the loser's and where no third player who isn't an ally of the loser has
 // been marked this turn as having ships (players before the winner in pass 2).
-function processSurrenders(G) {
-  G.handovers = [];
-  for (const p of G.players) {
-    if (p.surrenderTo == null || !p.alive || p.surrendered) continue;
-    const to = p.surrenderTo; p.surrenderTo = null;
-    const stars = colSlots(G, p).slice();
-    for (const sid of stars) decolonize(G, p, sid);
-    // (the engine runs no pass 1 for a player who has surrendered, so its
-    // fleets are scrapped here, as ScrapFleetsAndTypes would right after)
-    for (const f of fleetList(G, p)) scrap301(G, f);
-    const h = { from: p.id, to, money: Math.max(0, (p.tm || 0) + p.savings), metal: p.metal, stars };
-    p.net301 = 0; p.tm = 0; p.oInterest = 0; p.savings = 0; p.metal = 0; p.surrendered = true; p.armageddon = false;
-    msg(G, p.id, to >= 0 ? `You have just surrendered to ${G.players[to].name}.` : 'You have just surrendered.', { icon: 'p3040', sound: 7020 });
-    G.handovers.push(h);
-  }
+// CONFIRMED (EndTurn @a048e, SurrenderIfDesired): it is a step of the player's own first pass, before the interest, and the rest of the pass goes
+// on: the fleets, marked, are scrapped by ScrapFleetsAndTypes; the researchers may still make their discovery (SpendTechMoney), with no money; and
+// a second pass follows as for anyone. (Until 23 Dec 2026 the remake ran no first pass for him; found by playing one saved game in both.)
+function processSurrenders(G) { G.handovers = []; }
+function surrenderIfDesired(G, p) {
+  if (p.surrenderTo == null || !p.alive || p.surrendered) return;
+  const to = p.surrenderTo; p.surrenderTo = null;
+  for (const f of fleetList(G, p)) f.scrap301 = true;
+  const stars = colSlots(G, p).slice();
+  for (const sid of stars) decolonize(G, p, sid);
+  const h = { from: p.id, to, money: Math.max(0, (p.tm || 0) + p.savings), metal: p.metal, stars };
+  p.net301 = 0; p.tm = 0; p.oInterest = 0; p.savings = 0; p.metal = 0; p.surrendered = true;
+  msg(G, p.id, to >= 0 ? `You have just surrendered to ${G.players[to].name}.` : 'You have just surrendered.', { icon: 'p3040', sound: 7020 });
+  G.handovers.push(h);
 }
 function doSurrenders(G, p) {
-  for (const h of G.handovers || []) {
+  for (const q0 of order301(G)) for (const h of (G.handovers || []).filter(h => h.from === q0.id)) {
     if (h.from === p.id) continue;
     if (p.human) msg(G, p.id, h.to >= 0 ? `${G.players[h.from].name} has just surrendered to ${G.players[h.to].name}.` : `${G.players[h.from].name} has just surrendered.`, { icon: 'm9036' });
     if (h.to !== p.id) continue;
@@ -1879,10 +1909,12 @@ function pactNews(G) {
     const was = had(prev, p.id, q.id) && had(prev, q.id, p.id), is = had(cur, p.id, q.id) && had(cur, q.id, p.id);
     if (is && !was) { say(92); (p.news = p.news || []).push({ type: 'allied', with: q.id }); }
     if (was && !is) { say(93); (p.news = p.news || []).push({ type: 'broken', with: q.id }); }
-    if (!G.armFired301 && p.human) {
-      if (!armPrev[q.id] && armCur[q.id]) msg(G, p.id, `${q.name}’s armageddon device has just been turned on!`, { icon: 'm9036' });
-      if (armPrev[q.id] && !armCur[q.id]) msg(G, p.id, `Whew! ${q.name}’s armageddon device was just turned off.`, { icon: 'm9036' });
-    }
+  }
+  // (then, for everyone in turn, the armageddon switches: ConformPlayerAlliances' second loop)
+  if (!G.armFired301) for (const p of E.humans(G)) for (const q of G.players) {
+    if (p.id === q.id || !live(p) || !live(q)) continue;
+    if (!armPrev[q.id] && armCur[q.id]) msg(G, p.id, `${q.name}’s armageddon device has just been turned on!`, { icon: 'm9036' });
+    if (armPrev[q.id] && !armCur[q.id]) msg(G, p.id, `Whew! ${q.name}’s armageddon device was just turned off.`, { icon: 'm9036' });
   }
   G.pactPrev = cur;
 }
@@ -1900,11 +1932,8 @@ function doGameEndStuff(G, p) {
   if (out) {
     p.savings = 0; p.metal = 0; p.tm = 0; p.oInc = 0; p.net301 = 0;
     if (!p.alive) return;
-    p.alive = false; p.allies = [];
-    for (const q of E.humans(G)) {
-      if (q === p) msg(G, q.id, 'You have just been eliminated from the game.', { icon: 'p3040', sound: 7020, big: 'p3040' });
-      else msg(G, q.id, `${p.name} has just been eliminated from the game.`, { icon: 'm9036', sound: 7020 });
-    }
+    p.alive = false; p.allies = []; holdPacts(G, p);
+    (G.out301 = G.out301 || []).push(p.id);
   } else if (!p.alive && !p.surrendered && !G.over) p.alive = true;
 }
 // CONFIRMED (CheckForWinner, at the end of every 10-year step): from 2010,
@@ -1913,8 +1942,15 @@ function doGameEndStuff(G, p) {
 // for one more turn ("Your alliance will win the game next turn if it holds!",
 // 1000.106). "Congratulations! You won the game." / "%s has just won the
 // game." (1000.69, .68), for each winner (CheckEndGame).
+// (CheckEndGame @12085a writes them when the player's turn opens, so after all of the year's reports: those who went out, in the players' order,
+// then the alliance's warning, then the winners)
 function checkElimination(G) {
   const humans = E.humans(G);
+  for (const p of G.out301 ? order301(G).filter(p => G.out301.includes(p.id)) : []) for (const q of humans) {
+    if (q === p) msg(G, q.id, 'You have just been eliminated from the game.', { icon: 'p3040', sound: 7020, big: 'p3040' });
+    else msg(G, q.id, `${p.name} has just been eliminated from the game.`, { icon: 'm9036', sound: 7020 });
+  }
+  delete G.out301;
   if (!G.over && G.wonFile == null && G.year + 10 > 2009 && G.players.length > 1) { // (wonFile: won earlier in the original's saved game, js/ho3-save.js: it is told only while the header's winners, +8, are none)
     const alive = G.players.filter(p => p.alive && !p.surrendered);
     const allied = alive.length > 0 && alive.every(a => alive.every(b => isAllied(G, a.id, b.id)));
@@ -2169,7 +2205,8 @@ E.registerRules('301', Object.assign({}, D, {
     layout: { w: 478, h: 292, title: [13, 2, 454, 19], chart: [13, 26, 455, 225], skills: [290, 260, 87, 20], ok: [400, 260, 58, 20] },
     texts: { none: 'Sorry, no comparisons until the year 2010.', out: 'You were elminated in %d.', ranks: 'Your rankings among the %d remaining players in %d:' },
     skillsLayout: { w: 377, h: 294, title: [13, 2, 286, 20], list: [13, 26, 350, 226], label: [13, 260, 155, 19], iq: [169, 260, 97, 20], ok: [277, 262, 82, 20] }, // (DLOG/DITL 6100)
-    values: (G, p) => [p.tm || 0, p.metal, E.colonies(G, p.id).length, E.shipStrength(G, p), p.tech.range, p.tech.speed, p.tech.weapons, p.tech.shields, p.tech.mini] },
+    // (Number of Planets is the count of the budget's rows, record +0x28: the colonies and two, Ships and Tech, SaveComparisonInfoTwo @a663c; only the ranks are drawn)
+    values: (G, p) => [p.tm || 0, p.metal, E.colonies(G, p.id).length + 2, E.shipStrength(G, p), p.tech.range, p.tech.speed, p.tech.weapons, p.tech.shields, p.tech.mini] },
   // CONFIRMED (SetShipTypeAttrs @1325b2 items 25 and 26; the same in 4.0.5's picture: "Savings: 78,987")
   buildSavingsPlain: true,
   arrivalYear: true, // ("%.*s to arrive at %s in %d.": the year, MakeListFleetsStr @1336e8)
@@ -2315,9 +2352,9 @@ E.registerRules('301', Object.assign({}, D, {
   designCost, designLimits, designMin, paysPrototype, shotsPerShip, planetShots, borrowLimit,
   // the turn: pass 1 for every player (economy), the moves, the battles, then
   // the novas and pass 2 for every player (pass2, run in the refuel slot)
-  economy, economyForAll: true, afterMovement: null, refuel: pass2, randomEvents: (G) => { if (G.meteors) G.meteors = {}; },
+  economy, economyForAll: true, surrenderInPass1: true, afterMovement: null, refuel: pass2, randomEvents: (G) => { if (G.meteors) G.meteors = {}; },
   disposable: O.disposable, projected, underfunded: undefined, battle, battleEverywhere: true,
-  fleetArrives, arrivalSays: () => false, canColonize: () => false, colonyShipUsedUp: false,
+  fleetArrives, arrivalSays: () => false, exploresInPass2: true, pactsHeld, pacts301, holdPacts, joinKeepsFuel: true, comingFinal: true, battlesByStar: true, fleetsInOrder: (G) => order301(G).flatMap(p => fleetList(G, p)), canColonize: () => false, colonyShipUsedUp: false,
   mineMetal, mineMoney, terraCost, terraStep, incomeU, idleTech,
   planetIncome: (G, p, s) => incomeU(popU(s), hab(p, s).H),
   exploreQuality: O.exploreQuality, planetClass: O.planetClass, observe: null, outComputersPlay: false,
