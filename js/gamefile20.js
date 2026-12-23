@@ -198,6 +198,101 @@ function decode(buf) {
 // HO: the engine (js/engine.js). The game is made by the ruleset's own New Game (so every field the remake keeps exists) and then
 // given the file's galaxy, players, colonies, fleets and knowledge. What the file has that the remake doesn't keep, and the remake's
 // own notes the file can't give, are listed in docs/game-file-20.md.
+// ---------- the battles and the reports of a game file ----------
+// A battle record (BTL, numbered; FUN_1018_0032 in Windows writes one a duel; the Amiga's the same struct, big-endian): the attacker and
+// the holder (+0, +2), their ships by type (40 counts each at +8 and +0x58), the colony's people and Weapons (+0xa8, +0xac), the seed
+// (+0xae), the star and year (+0xb2, +0xb4), how it ended (+0xbc the winner, +0xbe the ships left, +0x10e the people left, +0x112 the
+// rounds), and the types (56 bytes each from +0x168, the attacker's first, +0x114 of them of the +0x116). Read as js/ho2-save.js reads a
+// PC's. The duel is fought again with the program's generator from the seed (rules-dos refightDuel) and kept with what it started from,
+// so Review Battle fights it as the original does. The group limit isn't in the file: the Amiga fights the turn's duels with none until a
+// battle has been shown in the session, then 4 (js/rules-amiga.js battleGroups), DOS and Windows with 5. Each limit is tried, and the
+// fight that ends as the file says is the real duel; the patch's review shows that one (the file keeps the real ending, which the
+// original's review never reads: it always fights again with 4).
+function battles20(HO, G, F, warn) {
+  const D = HO.RULESETS.dos, by = {}, nth = {}, lims = G.rules === 'amiga' ? [0, 4] : [5];
+  for (const B of F.battles.slice().sort((a, b) => a.ver - b.ver)) {
+    const b = B.body, r = reader(b, F.le), w = r.w, l = r.l, id = B.ver;
+    if (b.length < 0x168) { warn.push(`battle ${id}: its record is not one the program writes`); continue; }
+    const nA = w(0x114), n = w(0x116), sides = [w(0), w(2)], star = w(0xb2), year = l(0xb4);
+    if (!G.players[sides[0]] || !G.players[sides[1]] || !G.stars[star] || n < 0 || n > 40 || b.length < 0x168 + 56 * n) { warn.push(`battle ${id}: its record is not one the program writes`); continue; }
+    const ships = [[], []], left = [];
+    for (let i = 0; i < n; i++) {
+      const k = i < nA ? 0 : 1, o = 0x168 + 56 * i, L = G.players[sides[k]].designs;
+      const f = { type: CLASSES[w(o)] || 'scout', R: w(o + 2), V: w(o + 4), W: w(o + 6), S: w(o + 8), M: w(o + 10), name: r.str(o + 40, 16) };
+      // (a type scrapped since is no longer in its owner's list: kept with the scrapped ones, as the remake keeps its own)
+      let d = L.find(x => Object.keys(f).every(q => x[q] === f[q]));
+      if (!d) L.push(d = Object.assign({ id: G.nextId++, built: w(o + 28), free: false, scrapped: true }, f));
+      ships[k].push([d.id, w((k ? 0x58 : 8) + 2 * i)]); left.push(w(0xbe + 2 * i));
+    }
+    const duel = nth[star + ' ' + year] = (nth[star + ' ' + year] ?? -1) + 1;
+    const win = w(0xbc), alive = [0, 1].map(k => left.slice(k ? nA : 0, k ? n : nA).reduce((a, x) => a + x, 0));
+    const ends = (x) => x && x.allRounds === w(0x112) && sides.every((q, k) => (x.survivors[q] || 0) === alive[k]) && !(win >= 0 && x.planetOwner >= 0 && Math.round(x.pop1 * 1000) !== l(0x10e));
+    const re = { seed: F.le ? r.uw(0xae) : r.l(0xae) >>> 0, gen: F.le ? null : 'amiga', A: sides[0], D: sides[1], ships, php: l(0xa8), pW: w(0xac) };
+    let got = null, first = null;
+    for (const lim of lims) {
+      const x = D.refightDuel(G, { id: G.nextId, star, year, duel, re: Object.assign({}, re, { lim }) }, lim);
+      if (x) x.re = Object.assign({}, re, { lim });
+      if (!first) first = x;
+      if (ends(x)) { got = x; break; }
+    }
+    if (!got) { got = first; if (got) warn.push(`battle ${id} (${G.stars[star].name}, ${year}): fought again it ends otherwise than the file says`); }
+    if (!got) { warn.push(`battle ${id} could not be fought again`); continue; }
+    G.nextId++; delete got.refought; delete got.allRounds; by[id] = got; G.battles.push(got);
+  }
+  G.battles.sort((a, b) => a.year - b.year); // (each star's last is its newest: a year never comes back)
+  return by;
+}
+// The reports each person was sent (the 50 at most of their record, +0x4d2 of them from +0x4d4): a code (the Amiga's are a PC's less
+// 1000), a star or player (+2), then words or a long (+4) and the program's text (+8). Worded by js/ho2-save.js's reportOf, as the
+// programs' GetReportString does (Windows FUN_10c0_0784; the Amiga's the same codes and fields: its 2040 file's "updated to the year
+// 2040", code 10, and "no ships queued" at Alderan, 21, as its Reports window showed them), so the remake has one wording of them. An
+// Amiga report is put in a PC's byte order for it. The Amiga's AddReport (FUN_0010f364) writes the code and the star as words, +4 as one
+// long (a player, a battle, an amount, or report 25's two stars, high and low half: FUN_0010ecd8 case 0x19), and copies 0x2a bytes to +8:
+// text for reports 16, 17, 19, 23, 24 and 25 (FUN_0010ecd8 passes param_1 + 4 as a string), else words (+8, +10, +12: case 0x1f, 0x21).
+const TEXT8 = new Set([16, 17, 19, 23, 24, 25]);
+function reportBytes(raw, le) {
+  const out = new Uint8Array(49), b = Uint8Array.from(raw);
+  if (le) { out.set(b.subarray(0, 49)); return out; }
+  const dv = new DataView(b.buffer), ov = new DataView(out.buffer), code = dv.getInt16(0, false);
+  out.set(b.subarray(0, 49));
+  ov.setInt16(0, code + 1000, true); ov.setInt16(2, dv.getInt16(2, false), true);
+  ov.setInt32(4, dv.getInt32(4, false), true);
+  if (code === 10) ov.setInt16(2, dv.getInt32(4, false), true); // (the year the Amiga reads, the long at +4, where js/ho2-save.js reads a PC's: the word at +2)
+  if (!TEXT8.has(code)) for (const o of [8, 10, 12]) ov.setInt16(o, dv.getInt16(o, false), true);
+  return out;
+}
+function leBytes(u8) {
+  const b = Uint8Array.from(u8), dv = new DataView(b.buffer);
+  b.readInt16LE = (o) => dv.getInt16(o, true); b.readUInt16LE = (o) => dv.getUint16(o, true); b.readInt32LE = (o) => dv.getInt32(o, true);
+  b.str = (a, z) => { let t = ''; for (let i = a; i < Math.min(z, b.length); i++) t += String.fromCharCode(b[i]); return t; };
+  return b;
+}
+function reports20(HO, G, F, byBtl, warn) {
+  const H2 = (typeof window !== 'undefined' && window.HO2SAVE) || (typeof require === 'function' ? require('./ho2-save.js') : null);
+  if (!H2 || !H2.reportOf) { warn.push('the reports: js/ho2-save.js is not loaded'); return; }
+  const bad = new Set(), ref = { player: (q) => G.players[q], battle: (q) => byBtl[q] && byBtl[q].id };
+  for (let i = F.gms.computers; i < F.gms.players; i++) {
+    const P = F.players[i].plr, p = G.players[i]; if (!P || !p) continue;
+    const n = Math.max(0, Math.min(50, P.nReports)), R = P.reports;
+    p.inbox = []; p.reportLog = [];
+    // opening a game goes to this year's reports, from its "updated to the year" on (Windows FUN_10c0_0eca, FUN_10c0_14bd); the rest
+    // are the Reports window's
+    // (report 10's year: a word at +2 on a PC, as DOS 2.0 writes it; the long at +4 on the Amiga, which FUN_0010ecd8 reads)
+    const y10 = (x) => F.le ? x.w2 : x.l4;
+    let now = n; for (let k = 0; k < n; k++) if (R[k].code === 10 && y10(R[k]) === F.gms.year) { now = k; break; }
+    for (let k = 0; k < n; k++) {
+      const m = H2.reportOf(G, p.id, leBytes(reportBytes(R[k].raw, F.le)), 0, ref, bad); if (!m) continue;
+      HO.msg(G, p.id, m[0], m[1]); if (k < now) p.reportLog.push(p.inbox.pop());
+    }
+    // the first words of the text of the places the next reports go to (rules-dos log20: what a meteor's report 1009 names), as
+    // js/ho2-save.js keeps a PC's; the Amiga reads the word big-endian, as the reader does
+    const w8 = (k) => R[k] ? R[k].words[0] & 0xffff : 0;
+    const L = p.log20 = { n: n - 2, w: Array(10).fill(0), t: G.turn, i: p.inbox.length, defer: [], pend: [] };
+    if (n >= 50 || (n && R[0].code !== 0)) { L.n = n >= 50 ? 48 : n + 8; for (let k = 40; k < 50; k++) L.w[(k - 31) % 10] = w8(k); }
+    else { L.pre = {}; for (let k = Math.max(1, L.n + 1); k <= 48; k++) L.pre[k] = w8(k + 1); for (let k = Math.max(1, L.n - 9); k <= L.n; k++) L.w[k % 10] = w8(k + 1); }
+  }
+  if (bad.size) warn.push('reports the program has no words for: ' + [...bad].join(', '));
+}
 function toGame(HO, buf, opts) {
   const F = decode(buf), o = opts || {};
   const rules = o.rules || (F.le ? 'dos' : 'amiga');
@@ -235,7 +330,11 @@ function toGame(HO, buf, opts) {
     p.start = p.skill = STARTS[F.gms.start[i]] || 'normal';
     p.homeStar = F.glx.homes[i];
     if (!P) return;
-    p.savings = P.money; p.metal = P.metal; p.oInc = P.income; p.oInterest = P.interest;
+    p.savings = P.money; p.metal = P.metal; p.oInc = P.income; p.oInterest = P.interest; p.lastGross = P.income; p.lastInterest = P.interest;
+    // the panel's changes since last year (+4 money, +0xc income, +0x14 metal: ComputeIncomeAndPopulation, as js/ho2-save.js reads a PC's)
+    p.chg = { money: P.moneyKept, income: P.incomeKept, metal: P.l14 };
+    p.female = F.gms.iconSet[i] === 20; // (the Amiga's 20, a PC's 500: js/ho2-save.js)
+    if (!p.alive) p.outYear = st >= 2000 ? st : G.year;
     p.homeT = P.homeT / 10; p.homeG = P.homeG / 100;
     const T = ['range', 'speed', 'weapons', 'shields', 'mini'];
     p.tprog = { radical: 0 }; p.tech = { radical: 0 }; p.talloc = { radical: 0 };
@@ -261,7 +360,7 @@ function toGame(HO, buf, opts) {
     p.know = {};
     V.forEach((v, j) => {
       const explored = v.explored >= 2000;
-      p.know[j] = { explored, owner: v.owner, pop: 0, metal: v.metal, g: v.grav / 100, t: v.temp / 10, seen: explored ? Math.round((v.explored - 2000) / 10) : -1,
+      p.know[j] = { explored, owner: v.owner, pop: v.owner === i && G.stars[j].owner === p.id ? G.stars[j].pop : 0, metal: v.metal, g: v.grav / 100, t: v.temp / 10, seen: explored ? Math.round((v.explored - 2000) / 10) : -1,
         battle: v.battleYear === G.year, enemyShips: 0, x12: { by: v.battleYear, bw: v.battleWinner, bn: v.battleNo, e16: v.e16, e1a: v.e1a, e1e: v.e1e, e22: v.e22, pop: v.pop } };
     });
     // the computers' attributes (SetCompAttrs, player +0x4a4: the names ai-12.js gives them)
@@ -277,6 +376,7 @@ function toGame(HO, buf, opts) {
       const f = { id: G.nextId++, owner: p.id, star: fl.star >= 0 ? fl.star : null, from: null, to: null, dist: 0, prog: 0, ships: { [d.id]: fl.count },
         fuel: Math.max(0, d.R - fl.used), sat: d.type === 'satellite', newThisTurn: false, name: d.name, delayed: false, dest: null, path: null };
       if (fl.colonists) f.colonists = 10 * fl.count;
+      if (fl.w8 === 1) f.scrap301 = true; // (+8: marked to be scrapped, FUN_1040_0fca in Windows, as js/ho2-save.js reads it)
       if (fl.w18) f.w18 = fl.w18; // (+0x18: 1 in flight, and on some fleets at a star after the turn: what it means there isn't settled; kept)
       if (fl.star < 0 && fl.next >= 0) {
         // in hyperspace: the leg's length (+0xe) and the turns left on it (+0x10); the star it left isn't kept
@@ -291,6 +391,15 @@ function toGame(HO, buf, opts) {
     }
     p.inbox = [];
   });
+  // the battles and the reports (23 Dec 2026: until then neither came in)
+  G.fromFile.warn = [];
+  const byBtl = battles20(HO, G, F, G.fromFile.warn);
+  reports20(HO, G, F, byBtl, G.fromFile.warn);
+  // several people at one computer: those who have ended this year's turn (GMS +0x232, as js/ho2-save.js)
+  const done = []; for (let i = nComp; i < nPl; i++) if (F.gms.status[i] < 4 && F.gms.doneYear[i] >= F.gms.year) done.push(i);
+  const next = [...Array(nPl - nComp).keys()].map(k => k + nComp).find(i => F.gms.status[i] < 4 && !done.includes(i)); // (the seat: the first still to play, as js/ho2-save.js)
+  if (next != null) G.cur = next;
+  if (done.length && !done.includes(G.cur)) G.done = done;
   // the Compare Players table kept by the turn (header +0x34a: nine figures a player)
   G.cmp = {}; G.players.forEach((p, i) => { G.cmp[p.id] = F.gms.cmp[i].slice(); });
   G.fromFile.keep = { le: F.le, year: F.gms.year, names: F.gms.names.slice(), battles: F.battles.map(b => ({ ver: b.ver, body: Array.from(b.body) })), w0c: F.gms.w0c, b156: F.gms.b156, poll: F.gms.poll, doneYear: F.gms.doneYear, w2aa: F.gms.w2aa.slice(), fltSlots: F.players.map((P, i) => { const x = parse(buf).records.find(y => y.tag === 'FLT' && y.ver === 1000 + i); return x ? Array.from(x.body) : []; }), shape: F.glx.shape, density: F.glx.density, size: F.glx.size, iq: F.glx.iq,
@@ -395,7 +504,7 @@ function fromRemake(HO, G, le) {
       for (const k in f.ships) {
         const d = live.find(x => x.id === +k); if (!d || !(f.ships[k] > 0)) continue;
         const R = d.R, fuel = f.legFuel != null && f.to != null ? f.fuel : f.fuel;
-        const rec = { design: dIndex(d.id), count: f.ships[k], used: Math.max(0, Math.round(R - (fuel || 0))), colonists: f.colonists > 0 && d.type === 'colony' ? 1 : 0, w8: 0,
+        const rec = { design: dIndex(d.id), count: f.ships[k], used: Math.max(0, Math.round(R - (fuel || 0))), colonists: f.colonists > 0 && d.type === 'colony' ? 1 : 0, w8: f.scrap301 ? 1 : 0,
           star: f.star != null ? f.star : -1, next: -1, leg: 0, legTurns: 0, dest: -1, stops: 0, turns: 0, w18: same && f.w18 ? f.w18 : 0 };
         const fin = f.path && f.path.length ? f.path[f.path.length - 1] : f.dest != null ? f.dest : f.to != null ? f.to : null;
         if (f.to != null) {

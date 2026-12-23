@@ -412,7 +412,10 @@ Its list is 2.0's without `attack16` (the Amiga works the rating out in 32 bits)
     with the limit it then has, so it can come out differently from the real one. *Fix:* 4
     from the start (`rs.battleGroups`), so the review matches the battle. Unpatched, the remake
     re-fights a reviewed duel with 4 from the duel's own seed, as the Amiga does
-    (`reviewBattle`, `refightDuel` in `js/rules-dos.js`, 14 Dec 2026).
+    (`reviewBattle`, `refightDuel` in `js/rules-dos.js`, 14 Dec 2026). An Amiga game file's battles
+    (23 Dec 2026): the file records how each ended, which the original's review never reads; each
+    is fought again with 0 and with 4, and the one that ends as recorded is the battle, so with the
+    patch the review shows the real fight (`docs/game-file-20.md`, "The battles and the reports").
 12. **`fleetText40`** (`FUN_00117ac4`, 14 Dec 2026): a fleet's words in a report are cut at 40
     letters (German: "… Kolonieschiff"). *Fix:* whole.
 

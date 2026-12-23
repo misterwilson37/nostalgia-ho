@@ -97,6 +97,30 @@ Read from the Amiga 2.1 English 1.05 (`decompiled/amiga-2.1-en-1.05`):
     +0x10, +0x14), the views' battles (+0x14, +0x28), the fleets' +0x18, and the designs' costs, attack and hit points.
     The designs' figures are the program's own: DOS 2.0 wrote an attack of 128 where the remake works out 194.
   - So an Amiga file read and written again is the same file, byte for byte.
+- **The battles and the reports** (23 Dec 2026, Jake: "make sure the game imports everything the original would have"). Until then
+  neither came in from an Amiga file: the inbox was empty and no battle could be reviewed.
+  - **Reports:** every person's (PLR +0x4d2, from +0x4d4, 0x32 bytes each). The Amiga's AddReport (`FUN_0010f364`) writes a code, a
+    star, one long at +4, and 0x2a bytes at +8: text for reports 16, 17, 19, 23, 24 and 25, words for the rest (`FUN_0010ecd8`).
+    Report 10's year is the long at +4 there. Each is put in a PC's byte order and worded by `js/ho2-save.js`'s `reportOf`, the DOS
+    session's, so the remake has one wording of them (the Amiga skin rewords it as the Amiga does). Opening goes to this year's,
+    from "updated to the year" on; the earlier ones are in the Reports window. The spare words go to `p.log20`, as for a PC file.
+  - **Battles:** every BTL record, read as `js/ho2-save.js` reads a PC's, fought again from its seed and linked from the reports.
+    The Amiga's generator is not Windows': state × 0x41c64e6d + 0x3039, the draw the state plus itself shifted right 15, unsigned
+    modulo the range (`FUN_00126c7c`, `FUN_00126cc4`, `FUN_00128ac6`), seeded with +0xae as a long (@11ed74; Windows keeps 16 bits),
+    then the 35 background stars drawn (`FUN_0012182a`) as Windows draws them (`amigaRnd` in `js/rules-dos.js`). The group limit isn't
+    in the file (0 until a battle is shown in the session, then 4), so both are tried and the one that ends as the record says is kept.
+    **All 16 battles in the Amiga files at hand** (BORN3, the play-by-mail 5, 6 and 7) end as their records say, every one with 0.
+    With Windows' generator 4 of the 8 in BORN3 and file 5 had ended otherwise.
+  - Also from the file now: the panel's changes (+4, +0xc, +0x14), women (+0x20a = 20), a fleet's scrap mark (FLT +8, written back
+    too), the people of your own stars in what you know, and, when several people share the computer, who has ended this year's
+    turn (+0x232); the seat goes to the first still to play.
+  - **What the file holds that the original doesn't read:** a battle's ending (+0xbc, +0xbe, +0x10e, +0x112). The original's Review
+    Battle fights again with the limit the screen then has (4), so it can show another fight than the real one. The patch's
+    `battleGroups` review shows the duel that ends as the record says (`docs/fixes.md`, Amiga 2.0, item 11). The views' ships
+    (+0x2e) are 0 in every view at hand, and the views' people (+0x2a) were already kept.
+  - Tested: `node` on the 5 Amiga files with battles, and in the page (the Amiga's 2040 file opened as Rover: 8 reports, "--more--",
+    and a click on "You lost a battle at Keid" opened Battle Report of Keid (2040), Rover's Columbus against Vega's Seer). The
+    round trips are still byte for byte (MEGALOMARS, BORN2) or 0 field differences (BORN3, file 5).
 - **Out** (`fromGame`):
   - The players are written computers first.
   - The icon set: kept from the file, else 0.
@@ -225,5 +249,8 @@ It is still open in `docs/STATUS.md`.
 - The fleets' +0x18 on a fleet at a star: what it means.
 - The joined file (4 above) tried in the original.
 - The colony room that the Amiga refused (2 above): why.
-- Reports into the remake's inbox; multi-star paths written out; what is known of other players.
+- ~~Reports into the remake's inbox~~ read, and the battles, 23 Dec 2026 (above). Multi-star paths written out; what is known of other players.
+- Written out after the remake has played a turn: the file keeps the reports and battles it was read with. A remake report holds
+  only its text, so writing the remake's own would mean reading each text back into the program's code; and its battles were fought
+  with the remake's draws, which the original's review can't repeat.
 - The money gap of $3,915 in one turn and the shields level (above), if they aren't only the draws.

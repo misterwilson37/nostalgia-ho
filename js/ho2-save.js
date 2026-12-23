@@ -237,5 +237,5 @@ function convert(buf, opts = {}) {
   warn.push('not in the file: the galaxy\'s size and shape as chosen. Not asked: a player\'s password (the remake has none)');
   return { G: HO.load(HO.save(G)), warn };
 }
-return { is, from, chunks, convert };
+return { is, from, chunks, convert, reportOf }; // (reportOf: the Amiga's game file words its reports with it too, js/gamefile20.js)
 });

@@ -638,7 +638,7 @@ function battle(G, sid, hooks) {
   // so a side with many designs makes the other's groups as big as its fleet.
   const RF = hooks && hooks.refight; // (a duel fought again for its review: refightDuel, below)
   // (a duel from an original's saved game, js/ho2-save.js: its shots are drawn with the program's own generator, from the seed in the file)
-  const RND = RF && RF.seed != null ? borland(RF.seed) : (a, b) => RI(G, a, b), exact = !!(RF && RF.seed != null);
+  const RND = RF && RF.seed != null ? (RF.gen === 'amiga' ? amigaRnd : borland)(RF.seed) : (a, b) => RI(G, a, b), exact = !!(RF && RF.seed != null);
   const LIM = RF ? RF.lim : E.rules(G).battleGroups ? E.rules(G).battleGroups(G) : 5;
   // (rs.battleRefight, the Amiga unpatched: each duel keeps what it started from, so its review can be fought again)
   const keepStart = perDuel && !RF && !!E.rules(G).battleRefight && !E.fixed(G, 'battleGroups');
@@ -817,6 +817,16 @@ function borland(seed) {
   f.sky = []; for (let i = 0; i < 35; i++) { const x = f(10, 435); f.sky.push([x, f(45, 290)]); } // (FUN_1018_3e23, before the first shot: the battle window's 35 stars, drawn or not)
   return f;
 }
+// CONFIRMED (23 Dec 2026, the English Amiga 2.1, FUN_00126c7c, FUN_00126cc4, FUN_00128ac6): the Amiga's generator is another, a 32-bit
+// state x 0x41c64e6d + 0x3039, the draw the state plus itself shifted right 15, taken modulo the range unsigned (divu); DoOneBattle
+// (FUN_0011ef16 @11ef38) seeds it with the record's +0xae whole (a long on the Amiga, @11ed74), then draws the 35 stars' places
+// (FUN_0012182a) as Windows does. (js/gamefile20.js fights an Amiga game file's battles again with it.)
+function amigaRnd(seed) {
+  let st = seed >>> 0;
+  const f = (a, b) => { st = (Math.imul(st, 0x41c64e6d) + 0x3039) >>> 0; return a + ((st + (st >>> 15)) >>> 0) % ((b - a + 1) >>> 0); };
+  f.sky = []; for (let i = 0; i < 35; i++) { const x = f(10, 435); f.sky.push([x, f(45, 290)]); }
+  return f;
+}
 // A duel fought again from where it started (R.re, kept by battle for rs.battleRefight), with the group limit lim, on a copy:
 // the game is not touched. The Amiga's review does this (DoOneBattle @11dc84 with its record: RND seeded from the record's
 // +0xae, @11dca6, the limit the screen's), so a review can differ from the real duel (js/rules-amiga.js reviewBattle).
@@ -830,7 +840,7 @@ function refightDuel(G, R, lim) {
   if (X.php > 0) g.players[X.D].tech.weapons = X.pW;
   g.fleets = [0, 1].map(k => ({ id: -1 - k, owner: k ? X.D : X.A, star: sid, to: null, fuel: 0, ships: Object.fromEntries(X.ships[k].map(([d, n]) => [d, n])) }));
   g.battles = []; g.stat = { battles: 0, captures: 0 }; g.nextId = G.nextId; g.rs = X.rs;
-  const r = battle(g, sid, { duel: () => {}, lose: () => {}, refight: { rs: X.rs, seed: X.seed, ships: X.ships, A: X.A, D: X.D, lim } });
+  const r = battle(g, sid, { duel: () => {}, lose: () => {}, refight: { rs: X.rs, seed: X.seed, gen: X.gen, ships: X.ships, A: X.A, D: X.D, lim } });
   if (r) { r.id = R.id; r.duel = R.duel; r.year = R.year; r.refought = true; }
   return r;
 }
