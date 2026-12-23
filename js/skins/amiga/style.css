@@ -261,12 +261,31 @@ html.amiga .am-swin .am-gad.am-close:active { background-image: var(--am-close-p
 html.amiga .am-swin .am-gad.am-zoom:active { background-image: var(--am-zoom-p) !important; }
 html.amiga .am-swin .am-gad.am-depth:active { background-image: var(--am-depth-p) !important; }
 html.amiga .am-sbody { position: relative; box-sizing: border-box; border-left: calc(2 * var(--u)) solid #fff; border-right: calc(2 * var(--u)) solid #000; border-bottom: calc(1 * var(--v)) solid #000; }
-html.amiga #am-tech .am-sbody { height: calc(84 * var(--v)); }
+html.amiga #am-tech .am-sbody { height: calc(82 * var(--v)); } /* (the window's 98 rows less its 16-row bar: its bottom edge, white over black, on rows 247-248) */
+/* the window's frame, as Kickstart 2.04's Intuition draws it round Technik Ausgaben and the Reports window (the emulator, raw-normal; Jake's
+   captures-ks204 shot 024 the same, blurred; 23 Dec 2026): a raised edge outside (white at X 0, black on the right and the bottom row)
+   and a recessed one inside (black at X 3 down to the last row but one, white at W − 4 and along the last row but one from X 4), the
+   two pixels between in the window's fill: grey, or cyan while it is the active window, as its bar */
+html.amiga .am-swin { --am-sfill: var(--am-grey); }
+html.amiga .am-swin.am-active { --am-sfill: var(--am-cyan); }
+html.amiga .am-sbody::after { content: ''; position: absolute; left: calc(-2 * var(--u)); right: 0; top: 0; bottom: calc(-1 * var(--v)); z-index: 6; pointer-events: none;
+  background: linear-gradient(#fff 0 0) 0 0 / calc(1 * var(--u)) 100% no-repeat,
+    linear-gradient(#000 0 0) calc(3 * var(--u)) 0 / calc(1 * var(--u)) calc(100% - 1 * var(--v)) no-repeat,
+    linear-gradient(#fff 0 0) left calc(4 * var(--u)) bottom calc(1 * var(--v)) / calc(100% - 6 * var(--u)) calc(1 * var(--v)) no-repeat,
+    linear-gradient(#fff 0 0) right calc(2 * var(--u)) top 0 / calc(1 * var(--u)) calc(100% - 1 * var(--v)) no-repeat,
+    linear-gradient(var(--am-sfill) 0 0) calc(1 * var(--u)) 0 / calc(2 * var(--u)) calc(100% - 1 * var(--v)) no-repeat,
+    linear-gradient(var(--am-sfill) 0 0) right 0 top 0 / calc(2 * var(--u)) calc(100% - 1 * var(--v)) no-repeat; }
 html.amiga .am-levels { position: absolute; left: calc(8 * var(--u)); top: calc(5 * var(--v)); width: calc(60 * var(--u)); }
 html.amiga .am-levels > div { height: calc(11 * var(--v)); white-space: nowrap; }
-html.amiga .am-lrow { display: flex; justify-content: space-between; }
-html.amiga .am-techbars { position: absolute !important; left: calc(83 * var(--u)); top: calc(5 * var(--v)); width: calc(148 * var(--u)); height: calc(52 * var(--v)); margin: 0; padding: 0 !important; border: 0 !important; border-bottom: calc(1 * var(--v)) solid #000 !important; background: none !important; box-shadow: none !important; box-sizing: content-box; }
-html.amiga .am-techbars::before { content: ''; }
+html.amiga .am-lrow { position: relative; }
+html.amiga .am-lrow > span:last-child { position: absolute; left: calc(50 * var(--u)); } /* (FUN_0010d3ca: the name at the window's X 10, the level
+   left-aligned at X 60, "%d" of the level / 100; the emulator, 23 Dec 2026) */
+html.amiga .am-techbars { position: absolute !important; left: calc(83 * var(--u)); top: calc(5 * var(--v)); width: calc(145 * var(--u)); height: calc(51 * var(--v)); margin: 0; padding: 0 !important; border: 0 !important; border-bottom: calc(1 * var(--v)) solid #000 !important; background: none !important; box-shadow: none !important; box-sizing: content-box; }
+/* Technik Ausgaben's axis, as FUN_001110fc draws it with 2 (German 2.0; the emulator, 23 Dec 2026): the line at X 85 from the window's
+   BorderTop + 5 to 50 rows below (the bars' left edge here, 85 on the window), the axis under them at X 85-229 on the next row, and the
+   ten ticks 2 pixels to its left at 100 ... 1,000 per mille on the bars' 50-row table (ui.js techRows: rows 36, 28, 22, 17, 13, 10, 7, 5,
+   2 and 0 from the top); the star chart's ticks (mode 1) are every 5 rows */
+html.amiga .am-techbars::before { content: ''; left: calc(-2 * var(--u)); background: linear-gradient(90deg, transparent calc(2 * var(--u)), #000 0) 0 0 / 100% 100% no-repeat, linear-gradient(#000 0 0) 0 calc(36 * var(--v)) / calc(2 * var(--u)) calc(1 * var(--v)) no-repeat, linear-gradient(#000 0 0) 0 calc(28 * var(--v)) / calc(2 * var(--u)) calc(1 * var(--v)) no-repeat, linear-gradient(#000 0 0) 0 calc(22 * var(--v)) / calc(2 * var(--u)) calc(1 * var(--v)) no-repeat, linear-gradient(#000 0 0) 0 calc(17 * var(--v)) / calc(2 * var(--u)) calc(1 * var(--v)) no-repeat, linear-gradient(#000 0 0) 0 calc(13 * var(--v)) / calc(2 * var(--u)) calc(1 * var(--v)) no-repeat, linear-gradient(#000 0 0) 0 calc(10 * var(--v)) / calc(2 * var(--u)) calc(1 * var(--v)) no-repeat, linear-gradient(#000 0 0) 0 calc(7 * var(--v)) / calc(2 * var(--u)) calc(1 * var(--v)) no-repeat, linear-gradient(#000 0 0) 0 calc(5 * var(--v)) / calc(2 * var(--u)) calc(1 * var(--v)) no-repeat, linear-gradient(#000 0 0) 0 calc(2 * var(--v)) / calc(2 * var(--u)) calc(1 * var(--v)) no-repeat, linear-gradient(#000 0 0) 0 calc(0 * var(--v)) / calc(2 * var(--u)) calc(1 * var(--v)) no-repeat; }
 html.amiga .am-techbars .barrow { display: block; position: absolute; top: 0; bottom: 0; width: calc(19 * var(--u)); margin: 0; }
 html.amiga .am-techbars .barrow:nth-of-type(1) { left: calc(9 * var(--u)); } html.amiga .am-techbars .barrow:nth-of-type(2) { left: calc(36 * var(--u)); }
 html.amiga .am-techbars .barrow:nth-of-type(3) { left: calc(63 * var(--u)); } html.amiga .am-techbars .barrow:nth-of-type(4) { left: calc(90 * var(--u)); }
@@ -274,8 +293,9 @@ html.amiga .am-techbars .barrow:nth-of-type(5) { left: calc(117 * var(--u)); } h
 html.amiga .am-techbars .track { position: absolute; left: 0; right: 0; top: calc(1 * var(--v)); bottom: 0; width: auto; height: auto; background: none !important; border: 0 !important; box-shadow: none !important; border-radius: 0 !important; cursor: ns-resize; }
 html.amiga .am-techbars .fill { position: absolute; left: 0; right: 0; top: auto; bottom: 0; width: auto !important; background: var(--am-blue) !important; border: 0 !important; }
 html.amiga .am-techbars .barrow.top .fill { background: var(--am-purple) !important; }
-html.amiga .am-techbars .blabel { position: absolute; top: calc(55 * var(--v)); left: 50%; transform: translateX(-50%); width: auto; overflow: visible; white-space: nowrap; font-weight: 400 !important; }
-html.amiga .am-techbars .barrow:nth-of-type(even) .blabel { top: calc(66 * var(--v)); }
+html.amiga .am-techbars .blabel { position: absolute; top: calc(53 * var(--v)); left: 50%; transform: translateX(-50%); width: auto; overflow: visible; white-space: nowrap; font-weight: 400 !important; }
+html.amiga .am-techbars .barrow:nth-of-type(even) .blabel { top: calc(63 * var(--v)); } /* (FUN_001110fc: the baseline 3 rows under the axis, plus
+   the window font's baseline, the second row a line of the font (+0x4e5c) lower; the emulator: rows 3 and 13 under the axis) */
 html.amiga .am-techbars .bval, html.amiga .am-techbars .grid { display: none; }
 
 /* ---------- the map window ---------- */

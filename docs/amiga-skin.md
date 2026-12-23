@@ -733,8 +733,20 @@ What changed (each from the emulator unless a routine is named):
   emulator (Jake's captures never show it filled); fixed, every row matching. **Seen and not changed:** (a) the whole screen sits 2
   rows lower on the emulator (the bar, item 3 above, cause not known); (b) the star chart's and Tech Spending's bottom axis are a row
   lower in the skin than on the emulator, but Jake's capture puts the chart's a row higher still, so the two sources disagree and the
-  skin stays; (c) Tech Spending's bar labels sit 2 rows lower in the skin and the emulator draws a black line at the window's X 3:
-  emulator only, to be checked in the code before changing; (d) the star's name is grey in the skin and in Jake's capture, black on
+  skin stays; ~~(c) Tech Spending's bar labels sit 2 rows lower in the skin and the emulator draws a black line at the window's X 3:
+  emulator only, to be checked in the code before changing~~ **Done 23 Dec 2026**, read in the German 2.0's `FUN_001110fc` (mode 2) and
+  `FUN_0010d3ca`, and now the same as the emulator's `raw-normal.png` in every pixel of the window: (1) the bars, the axis and its ticks
+  are on the program's 50-row table (`FUN_00111046`: row i is worth trunc(10 × (e^(i / 20.85 + 2.302) − 10)) per mille, row 50 1,000;
+  a share is drawn to the first row whose entry passes it, less one, `FUN_001110ca`), the ruleset's log scale in whole rows (ui.js
+  `techRows`): a fifth of the budget is 22 rows, not the 24 the skin drew; the ten ticks at 100 ... 1,000 per mille sit on rows 36,
+  28, 22, 17, 13, 10, 7, 5, 2 and 0 from the top, not every 5 rows; the axis at the window's X 85 (it was 87), the line under the
+  bars at X 85-229 one row higher; (2) the labels 3 rows under that line, the second row 10 lower, and centred in whole pixels (the
+  bar's X + (18 − width) / 2; the browser's half-pixel centring had blurred "Shield" grey); (3) the levels' figures left-aligned at
+  X 60 (they were right-aligned, 4 pixels further right); (4) the black line at X 3 is Intuition's, not the program's: Kickstart
+  2.04's window frame, raised outside and recessed inside (white X 0, black X 3, white at W − 4 and along the last row but one,
+  black right and bottom, the two pixels between in the window's fill, cyan while active). Jake's `captures-ks204` shot 024 shows it
+  too, blurred across X 3-4, so it is drawn now, round Technik Ausgaben and Reports alike; the Tech body is 82 rows (it overflowed the
+  98-row window by 2, hiding its bottom edge); (d) the star's name is grey in the skin and in Jake's capture, black on
   the emulator; (e) the map's stars differ (another galaxy).
 - ~~The text caret: a block in the program's pen 3; the browser's own here~~ **Done 23 Dec 2026:** the colour is pen 15 (#880000), not 3:
   Kickstart 2.04 complements the cell (pen 0 → 15, the text's 1 → 14). The skin drew it in FILLPEN 9 (cyan, AROS's way); now red with

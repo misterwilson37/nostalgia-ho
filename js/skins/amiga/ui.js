@@ -753,6 +753,12 @@ function spendBox(bb) {
   const body = el('div', { class: 'am-spend' }, bb);
   return el('section', { class: 'am-spendwin' }, body, scroller(body, true));
 }
+// Technik Ausgaben's scale (German 2.0 FUN_00111046, at start-up): row i of the 50 is worth trunc(10 × (e^(i / 20.85 + 2.302) − 10))
+// per mille, row 50 1,000; a share is drawn to the first row whose entry passes it, less one (FUN_001110ca), a share under 1 to none.
+// The ruleset's log scale (engine BAR_SCALES.log) is the same curve; these are its whole rows. Its ten ticks are at 100 ... 1,000
+// (FUN_001110fc), the CSS's --am-tticks below.
+const TECH_ROWS = Array.from({ length: 51 }, (_, i) => i < 50 ? Math.trunc((Math.exp(i / 20.85 + 2.302) - 10) * 10) : 1000);
+const techRows = (v) => { v = Math.round(v); if (v < 1) return 0; for (let s = 1; s <= 50; s++) if (v < TECH_ROWS[s]) return s - 1; return 50; };
 function techWin(tb) {
   const a = api(), p = a.me();
   const KEYS = { range: 'range', speed: 'vel', weapons: 'weapons', shields: 'shields', mini: 'mini', radical: 'radical' };
@@ -763,9 +769,15 @@ function techWin(tb) {
     const key = r.dataset.help, l = r.querySelector('.blabel');
     if (KEYS[key]) l.textContent = w(KEYS[key]);
   }
-  // each bar coloured by its height, again as it is dragged
-  const pens = () => { for (const f of tb.querySelectorAll('.fill')) f.style.setProperty('background', barPen(Math.round((parseFloat(f.style.height) || 0) / 100 * 50)), 'important'); };
+  // each bar in whole rows, as the program draws it (FUN_001110fc with 2: the share's row on its 50-row table, FUN_001110ca), and
+  // coloured by that height, again as it is dragged
+  for (const t of tb.querySelectorAll('.track')) { const f = t.querySelector('.fill'); f._px = (v) => `calc(${techRows(v * 1000)} * var(--v))`; f.style.height = f._px(t._v || 0); }
+  const pens = () => { for (const t of tb.querySelectorAll('.track')) t.querySelector('.fill').style.setProperty('background', barPen(techRows((t._v || 0) * 1000)), 'important'); };
   pens(); for (const ev of ['pointermove', 'pointerup', 'keyup']) tb.addEventListener(ev, pens);
+  // each label centred under its bar in whole pixels, as FUN_001110fc puts it: the bar's X + (18 − TextLength) / 2, the C division (towards 0)
+  const place = () => { if (!tb.isConnected) return; const pr = el('i', { style: 'position:absolute;width:calc(100 * var(--u))' }); tb.append(pr); const U = pr.getBoundingClientRect().width / 100; pr.remove(); if (!U) return;
+    for (const l of tb.querySelectorAll('.blabel')) { const n = Math.round(l.getBoundingClientRect().width / U); l.style.left = `calc(${Math.trunc((18 - n) / 2)} * var(--u))`; l.style.transform = 'none'; } };
+  requestAnimationFrame(place); if (document.fonts) document.fonts.ready.then(place);
   tb.classList.add('am-techbars');
   const front = techFront();
   const win = screenWin('am-tech', w('tech'), { close: () => setTechFront(false), depth: () => setTechFront(false), drag: (x, y) => moveTech(x, y) }, el('div', { class: 'am-techbody' }, levels, tb));
