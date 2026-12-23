@@ -716,9 +716,15 @@ What changed (each from the emulator unless a routine is named):
   program's own fields keep theirs). The frame, the gadgets and the cursor's rows now match row for row and column for column, and the text's rows too (its columns to a pixel). What still differs
   (about 3 % of the window's pixels): the letters' shapes (the emulator's Topaz is a little wider: "Cancel" is 55 pixels wide there,
   52 here), the corners of the ridges (Intuition's diagonal corner pixels), the File cursor 1 pixel right of the emulator's, and the
-  content (the page lists the saved game; the capture shows the mouse pointer). Where asl puts the window is not taken from the
+  content (the page lists the saved game; the capture shows the mouse pointer). ~~Where asl puts the window is not taken from the
   emulator (X 25, under the bar): the program's tag list sets ASL_TopEdge and ASL_Height (German 2.0 `regs.c`, the tags 0x80080004
-  and 0x80080006) from values not read yet, so the skin still centres it.
+  and 0x80080006) from values not read yet, so the skin still centres it.~~ **Read 23 Dec 2026:** the program sets ASL_Window to its
+  main window, ASL_TopEdge to that window's TopEdge (its word at +6), and ASL_Height to the screen's height less twice that (German 2.0
+  `regs.c` 472-481 at start-up, 8452-8458 after a new screen; the screen's height `DAT_0020042e` is its Screen +0x0e). It sets no
+  ASL_LeftEdge or ASL_Width, so those are asl's own. On the emulator that is top 16 and 256 - 32 = 224, the height measured above,
+  at asl's X 25. The skin's bar is 2 rows shorter, so its main window's top is 14, and the window opens at X 25, Y 14, 228 rows high.
+  asl gives the 4 extra rows to the file list, and everything below the list keeps its place from the bottom (the list frame
+  Y 20-135 in the window, the fields from 145, 164 and 183, the buttons at 202).
 - ~~**The main screen** (panels, map frame) not yet compared since this change of rule.~~ **Compared 23 Dec 2026** with the private
   repo's `audit/amiga-2.1/captures-ks204-emu/raw-normal.png` (the skin's MEGALOMARS at the same 640 × 512, 1:1), panel by panel at
   the best offset, and with Jake's `captures-ks204/amiga21-ks204-shot162.png` where it shows the same panel. **Fixed:** the fleet panel's
