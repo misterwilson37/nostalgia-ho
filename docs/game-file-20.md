@@ -81,6 +81,9 @@ Jake: "you should be able to start a game in 1.2 and move it to the remake and t
   Metal is the same to the unit after a turn in each; money and income are the same or a few dollars apart, as a colony's growth is drawn at random (two copies in the remake differ as much).
 - **Checked without the originals** by `node tools/saves-check.js [turns] [files]`: games under each of the three rulesets, played with orders, queues and messages, written, read back, compared and played on.
 - **Open:** Mac 3.0.1's (`SH3¶`) and 4.0.5's (`SH4¶`) saved games, neither read nor written.
+  Seen in 3.0.1's code so far (23 Dec 2026): the header is 0x630 bytes, with the stars' size at its end (+0x62c), and the galaxy's first word 0x300 (`ReadGalaxyInfo @12045c`); the cipher is the same, but leaves the
+  last four or five long words (`Encrypt @1229e8`); the players' records are not resources but pieces 1, 2 and 3 of a store of its own (`DataControl @100004`, `WritePlayerInfo @122728`); a fleet is 0x1c bytes. No
+  3.0.1 or 4.0.5 saved game is in hand: one has to be made in the emulator.
 
 ## The format, from the code
 
