@@ -61,8 +61,8 @@ D.gameInfo = function () {
 // #12 FILEOPEN (File, Open Game…; the Startup window's Open Game): the program's file window (FUN_1058_017e: "File name of galaxy to open:", the filter "*.HO!"
 // selected in the edit field, "Directory:" and the folder, the Files and Directories lists, OK and Cancel; captured, win20-orig-vga16-fileopen*.png). A file
 // chosen in the list goes into the field; OK or a double click opens it. THE REMAKE'S: the files are the remake's saved games (the page's slots for the ruleset,
-// o.list from js/skins/classic/ui.js openSavedGames, and the game in progress), each named as the program names its files, "<galaxy>.ho!"; a browser has no
-// folders or drives, so the Directories list is empty and the directory is the browser.
+// o.list from js/skins/classic/ui.js openSavedGames, and the game in progress), each named as the program names its files, "<galaxy>.ho!"; the directory is the
+// browser, and the Directories list has one drive, [-c-]: the player's own computer (a double click, or OK), whose files, the original's .HO! ones too, open from there.
 D.fileOpen = function (o) {
   const a = root.HOAPI; o = o || {};
   const files = [], seen = {};
@@ -82,15 +82,17 @@ D.fileOpen = function (o) {
     if (!f) { if (a.beep) a.beep(); return; }
     dlg.close(); f.go();
   };
+  let drive = false; const disk = () => { if (o.fromDisk) { dlg.close(); o.fromDisk(); } };
   const dlg = W.open(12, {
     label: 'File name of galaxy to open:',
     text: { 15: 'File name of galaxy to open:', '#6': '&Directories', '#7': '&Files', '#8': 'Directory:', 17: a.tl ? a.tl('this browser') : 'this browser', 16: '*.HO!', 1: 'OK', 2: 'Cancel' },
-    lists: { 18: { items: files.map(f => f.name), sel: -1, dbl: () => { if (sel >= 0) openIt(dlg); } }, 19: { items: [], sel: -1 } },
+    lists: { 18: { items: files.map(f => f.name), sel: -1, dbl: () => { if (sel >= 0) openIt(dlg); } }, 19: { items: o.fromDisk ? ['[-c-]'] : [], sel: -1, dbl: () => disk() } },
     on: {
-      18: (i, d) => { sel = i; const e = d.get('16'); if (e && shown[i]) { e.value = shown[i].name; const ok = d.get('1'); if (ok) ok.disabled = false; } },
+      19: (i, d) => { drive = i >= 0; const ok = d.get('1'); if (ok && drive) ok.disabled = false; },
+      18: (i, d) => { drive = false; sel = i; const e = d.get('16'); if (e && shown[i]) { e.value = shown[i].name; const ok = d.get('1'); if (ok) ok.disabled = false; } },
       // (EN_CHANGE: OK is dimmed while the field is empty, WM_GETTEXTLENGTH)
-      16: (v, d) => { sel = -1; const ok = d.get('1'); if (ok) ok.disabled = !String(v).length; },
-      1: (_, d) => openIt(d), 2: (_, d) => d.close(),
+      16: (v, d) => { sel = -1; drive = false; const ok = d.get('1'); if (ok) ok.disabled = !String(v).length; },
+      1: (_, d) => drive ? disk() : openIt(d), 2: (_, d) => d.close(),
     },
   });
   if (!dlg) return false;

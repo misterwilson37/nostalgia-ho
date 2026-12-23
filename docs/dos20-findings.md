@@ -387,9 +387,24 @@ the format; captures in `audit/dos-2.0.1/captures/*-22dec/`, a README each). All
   only when it is let go. With nothing to scroll the thumbs stay where they last stood (`dThumbAt`).
 - **Ship Types and Create New Ship Type:** the big picture was half size on a screen at twice the program's scale; now in the frame's own units.
 
+### Opening an original's saved game (23 December 2026)
+
+File > Open, the Startup window's Open Game and Import take a `NAME.HO!` of DOS 2.0 or Windows 3.1, as the programs' own Open did (`js/ho2-save.js`, `gameFile` in `js/skins/classic/ui.js`). In the Windows
+look's File Open window the player's computer is the drive `[-c-]` in the Directories list. It plays by the DOS rules in the look in use. A galaxy nobody has joined yet is refused, with a message.
+Tested with two games: the 2450 one (DOS's file, and the copy the Windows program saved), and a grid with three computers begun in DOSBox and saved in 2000 and 2050 (private repo,
+`emulators/dosbox/ho-save/samples/`). Opened from the title, during a game, on a phone, in German, in a Mac look; a cut-off file is refused.
+**Open:** the battles, the reports, the computers' plans (they plan afresh) and the players' passwords are not read, so a game with a password opens without asking. No file with two people, or with a
+beaten player, was at hand: whose turn it is (+0x232) and who is out (+0x282) are read as the code uses them, but untested on a real file.
+
+The second game showed two faults of the remake's own, fixed:
+
+- **The players' list** goes by the number each player is dealt when the game starts, which is the face too (header +0x2d2; `FUN_1040_4028` shuffles it, `FUN_1088_2a6b` draws by it): the original had Nancy, Ed,
+  Tester, Larry, the remake put you first. In the year 2000 only your own row shows.
+- **A planet's Income** is the figure the last turn stored: $30,000 at home in 2000 (the remake said 30,664), and -7,501 for a colony just landed (it said about -7,500).
+
 ### The left panel, against the same game in the remake
 
-`node tools/ho2-save.js <NAME.HO!> [out.hogame] [--as=<player>] [--name=<name>]` turns a DOS 2.0 or Windows 3.1 saved game into a game the remake's Import opens. Not read: the battles, the
+`node tools/ho2-save.js <NAME.HO!> [out.hogame] [--as=<player>] [--name=<name>]` turns a DOS 2.0 or Windows 3.1 saved game into one of the remake's. Not read: the battles, the
 reports, the computers' plans; a fleet under way does not say where it left from (the tool names the stars that fit). All 11 ship types' costs come out as the file has them.
 Its first use was the left panel, four planets in DOSBox (`audit/dos-2.0.1/captures/panel-22dec/`) and one in Windows 3.1 (`audit/win-2.0/captures/win20-orig-256-panel-2450.png`), late games being
 what no capture had shown. **Now the DOS panel differs by one or two pixels of a planet's name, the Windows one by 20 or so in all** (the player's name aside, which that save does not have). Found and fixed:

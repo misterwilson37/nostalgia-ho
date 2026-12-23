@@ -1421,7 +1421,9 @@ function techBoxDos() {
 }
 function rosterDos() {
   const a = window.HOAPI, g = a.G, box = a.el('div', { class: 'dosroster' });
-  for (const p of g.players.filter(x => x.human || g.turn > 0)) {
+  // (one number, dealt when the game starts, is a player's row and face: header +0x2d2, FUN_1040_4028 and FUN_1088_2a6b; in the year 2000 your own row only. Seen in a
+  // DOS game of 23 Dec 2026: Nancy, Ed, Tester, Larry. Another version's game may have repeated faces: then the players' own order)
+  for (const p of g.players.filter(x => x.id === a.ME || g.turn > 0).sort((x, y) => (x.face || 0) - (y.face || 0) || x.id - y.id)) {
     // (the program's own 16 x 16 pictures, a woman's 500 further on: seen for you and a woman, pixel for pixel, 22 Dec 2026)
     const im = a.IMG['dos:s' + (p.id === a.ME ? (p.female ? 1500 : 1000) : (p.female ? 2500 : 2000) + (p.face || 0) % 20)] || a.IMG[p.id === a.ME ? 'white0_0' : 'bad' + (p.face || 0) + '_0'], done = !p.human || (g.done || []).includes(p.id);
     const row = a.el('div', { class: 'rrow' + (p.alive ? '' : ' out') }, im ? a.el('img', { src: im.src, alt: '', width: 16, height: 16 }) : a.el('span'), a.el('span', { class: 'rname', translate: 'no' }, p.name));
