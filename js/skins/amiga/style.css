@@ -169,7 +169,7 @@ html.amiga .am-clabs { position: absolute; left: 0; top: calc(53 * var(--v)); wi
 html.amiga .am-clabs span { position: absolute; white-space: nowrap; }
 html.amiga .am-clabs span:nth-child(1) { left: calc(7 * var(--u)); } html.amiga .am-clabs span:nth-child(2) { left: calc(36 * var(--u)); } html.amiga .am-clabs span:nth-child(3) { left: calc(61 * var(--u)); }
 /* the fleets */
-html.amiga .am-fhead { position: absolute; left: calc(3 * var(--u)); top: calc(3 * var(--v)); width: calc(232 * var(--u)); white-space: nowrap; }
+html.amiga .am-fhead { position: absolute; left: calc(3 * var(--u)); top: 0; width: calc(232 * var(--u)); white-space: nowrap; }
 html.amiga .am-fhead > div { height: calc(10 * var(--v)); }
 html.amiga .am-f3 { position: relative; }
 html.amiga .am-f3 span { position: absolute; top: 0; }
@@ -262,7 +262,7 @@ html.amiga .am-swin .am-gad.am-zoom:active { background-image: var(--am-zoom-p) 
 html.amiga .am-swin .am-gad.am-depth:active { background-image: var(--am-depth-p) !important; }
 html.amiga .am-sbody { position: relative; box-sizing: border-box; border-left: calc(2 * var(--u)) solid #fff; border-right: calc(2 * var(--u)) solid #000; border-bottom: calc(1 * var(--v)) solid #000; }
 html.amiga #am-tech .am-sbody { height: calc(84 * var(--v)); }
-html.amiga .am-levels { position: absolute; left: calc(8 * var(--u)); top: calc(8 * var(--v)); width: calc(60 * var(--u)); }
+html.amiga .am-levels { position: absolute; left: calc(8 * var(--u)); top: calc(5 * var(--v)); width: calc(60 * var(--u)); }
 html.amiga .am-levels > div { height: calc(11 * var(--v)); white-space: nowrap; }
 html.amiga .am-lrow { display: flex; justify-content: space-between; }
 html.amiga .am-techbars { position: absolute !important; left: calc(83 * var(--u)); top: calc(5 * var(--v)); width: calc(148 * var(--u)); height: calc(52 * var(--v)); margin: 0; padding: 0 !important; border: 0 !important; border-bottom: calc(1 * var(--v)) solid #000 !important; background: none !important; box-shadow: none !important; box-sizing: content-box; }

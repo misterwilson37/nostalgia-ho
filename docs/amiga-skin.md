@@ -704,7 +704,17 @@ What changed (each from the emulator unless a routine is named):
   pixels at the sides, its top-right corner pixel left out, as round the default. The skin now does the same (`.am-plring`), with
   room for the ring inside the list's clip and the rows where they were; the sampled pixels match.
 - **The ASL requester** (301 × 222 on the emulator against the skin's 277 × 211, from Jake's captures): not lined up yet.
-- **The main screen** (panels, map frame) not yet compared since this change of rule.
+- ~~**The main screen** (panels, map frame) not yet compared since this change of rule.~~ **Compared 23 Dec 2026** with the private
+  repo's `audit/amiga-2.1/captures-ks204-emu/raw-normal.png` (the skin's MEGALOMARS at the same 640 × 512, 1:1), panel by panel at
+  the best offset, and with Jake's `captures-ks204/amiga21-ks204-shot162.png` where it shows the same panel. **Fixed:** the fleet panel's
+  two header lines ("Stationed at", "Fuel/Speed/Scrap") were 3 rows too low; the emulator and Jake's capture both put them at row 2
+  of the panel, and they are there now, every letter matching across. Tech Spending's level list was 3 rows too low against the
+  emulator (Jake's captures never show it filled); fixed, every row matching. **Seen and not changed:** (a) the whole screen sits 2
+  rows lower on the emulator (the bar, item 3 above, cause not known); (b) the star chart's and Tech Spending's bottom axis are a row
+  lower in the skin than on the emulator, but Jake's capture puts the chart's a row higher still, so the two sources disagree and the
+  skin stays; (c) Tech Spending's bar labels sit 2 rows lower in the skin and the emulator draws a black line at the window's X 3:
+  emulator only, to be checked in the code before changing; (d) the star's name is grey in the skin and in Jake's capture, black on
+  the emulator; (e) the map's stars differ (another galaxy).
 - ~~The text caret: a block in the program's pen 3; the browser's own here~~ **Done 23 Dec 2026:** the colour is pen 15 (#880000), not 3:
   Kickstart 2.04 complements the cell (pen 0 → 15, the text's 1 → 14). The skin drew it in FILLPEN 9 (cyan, AROS's way); now red with
   a white character ("Rover" in Enter Game: `audit/game-files-20/play-by-mail/f-caret-in-enter-game.png` in the private repo).
