@@ -20,7 +20,8 @@ class Bytes extends Uint8Array {
 }
 const TECHS = ['range', 'speed', 'weapons', 'shields', 'mini'];
 const TYPES = ['scout', 'fighter', 'colony', 'satellite'];
-const text = (b, o, n) => { const e = b.indexOf(0, o); return b.str(o, e < 0 || e > o + n ? o + n : e); };
+let roman = null; // (a Mac's records, js/ho-mac-save.js: their letters are the Mac's)
+const text = (b, o, n) => { let e = b.indexOf(0, o); if (e < 0 || e > o + n) e = o + n; return roman ? roman.decode(b.slice(o, e)) : b.str(o, e); };
 
 // Which program saved it (23 Dec 2026): the Amiga's text line ends LF, a PC's CR LF; DOS writes each record as long as it is, Windows as long as the memory
 // block it is in (GLOBALSIZE, 32 bytes at a time: a file saved by each, looked at): a view of 50 bytes a star, a player's 0xec0 and 48 a budget row, 26 a fleet.
@@ -57,7 +58,7 @@ function chunks(b) {
 // the program's numbers into the remake's; a report of no code the program words is left out and warned of.
 const TECHWORD = ['Range', 'Speed', 'Weapons', 'Shield', 'Miniaturization'], TECHICON = { range: 'm9005', speed: 'm9006', weapons: 'm9007', shields: 'm9008', mini: 'm9003' };
 function reportOf(G, pid, P, o, ref, bad) {
-  const w = k => P.readInt16LE(o + k), code = w(0), big = P.readInt32LE(o + 4), extra = text(P, o + 8, 41), rs = HO.RULESETS.dos, num = n => rs.fmtNum(n);
+  const w = k => P.readInt16LE(o + k), code = w(0), big = P.readInt32LE(o + 4), extra = text(P, o + 8, 41), rs = HO.rules(G), num = n => rs.fmtNum(n);
   const s = G.stars[w(2)], S = s ? s.name : '', who = k => ref.player(w(k)), N = q => q ? q.name : '';
   const st = (t, opt) => [t, Object.assign({ star: s ? s.id : null }, opt)];
   switch (code) {
@@ -111,7 +112,7 @@ function reportOf(G, pid, P, o, ref, bad) {
 // attacker and the holder, their ships by type (40 counts each at +8 and +0x58), the colony's people and Weapons (+0xa8, +0xac), the seed (+0xae), the star, the
 // year, how it ended, and the types themselves (56 bytes each from +0x168, the attacker's first, as many as +0x114 of the +0x116). The duel is fought here with the program's
 // generator (rules-dos refightDuel), and must end as the record says it did.
-function battlesOf(G, c, to, warn) {
+function battlesOf(G, c, to, warn, mac) {
   const by = {}, nth = {};
   for (const id of Object.keys(c).filter(k => k.startsWith('BTL')).map(k => +k.slice(3)).sort((a, b) => a - b)) {
     const b = c['BTL' + id], w = o => b.readInt16LE(o), l = o => b.readInt32LE(o), nA = w(0x114), n = w(0x116), sides = [to(w(0)), to(w(2))], star = w(0xb2), year = l(0xb4);
@@ -125,7 +126,7 @@ function battlesOf(G, c, to, warn) {
       ships[k].push([d.id, w((k ? 0x58 : 8) + 2 * i)]); left.push(w(0xbe + 2 * i));
     }
     const duel = nth[star + ' ' + year] = (nth[star + ' ' + year] ?? -1) + 1;
-    const r = HO.RULESETS.dos.refightDuel(G, { id: G.nextId++, star, year, duel, re: { seed: b.readUInt16LE(0xae), A: sides[0], D: sides[1], ships, php: l(0xa8), pW: w(0xac) } }, 5);
+    const r = HO.RULESETS.dos.refightDuel(G, { id: G.nextId++, star, year, duel, re: { seed: mac ? b.readUInt32LE(0xae) : b.readUInt16LE(0xae), mac, A: sides[0], D: sides[1], ships, php: l(0xa8), pW: w(0xac) } }, 5);
     if (!r) { warn.push(`battle ${id} could not be fought again`); continue; }
     delete r.refought; by[id] = r; G.battles.push(r);
     const win = w(0xbc), alive = [0, 1].map(k => left.slice(k ? nA : 0, k ? n : nA).reduce((a, x) => a + x, 0));
@@ -137,11 +138,17 @@ function battlesOf(G, c, to, warn) {
 }
 
 // opts.as: whose seat to take (else the first player who is a person); opts.name: a name for a person the file leaves without one
+// buf: the file's bytes, or a Mac's records in the PC's shape ({ records, name, rules }: js/ho-mac-save.js, whose file is named for its galaxy)
 function convert(buf, opts = {}) {
-  const c = chunks(buf), warn = [], S = c.GMS1, X = c.GLX1; if (!S || !X) throw new Error('no game in this file');
+  roman = null; const M = buf && buf.records ? buf : null; if (M) roman = new TextDecoder('macintosh');
+  try { return make(M, M ? M.records : chunks(buf), opts); } finally { roman = null; }
+}
+function make(M, c, opts) {
+  const warn = [], S = c.GMS1, X = c.GLX1; if (!S || !X) throw new Error('no game in this file'); // (S the game's header, X the galaxy)
   const nP = S.readInt16LE(0), nC = S.readInt16LE(6), year = S.readInt32LE(8), nS = X.readInt16LE(2), turn = (year - 2000) / 10;
   // +0x282 a player's status: under 4 in the game, 5 or a year when out (FUN_1040_3bd4); +0x232 the last year each has played
-  const inGame = i => S.readInt16LE(0x282 + 2 * i) < 4, played = i => S.readInt32LE(0x232 + 4 * i) >= year, seats = [...Array(nP).keys()].filter(i => i >= nC);
+  // (5: lost everything this turn, out at the next unless a colony comes: rules-dos checkElimination)
+  const dying = i => S.readInt16LE(0x282 + 2 * i) === 5, inGame = i => S.readInt16LE(0x282 + 2 * i) < 4, played = i => S.readInt32LE(0x232 + 4 * i) >= year, seats = [...Array(nP).keys()].filter(i => i >= nC);
   let me = opts.as; if (me == null) me = [seats.find(i => inGame(i) && !played(i)), seats.find(inGame), seats[0]].find(i => i != null);
   if (opts.as == null && !seats.length) throw Object.assign(new Error('nobody has joined this game yet'), { empty: true }); // (the program saves a new galaxy before its Player Entry window)
   const persons = [];
@@ -150,8 +157,8 @@ function convert(buf, opts = {}) {
   const pname = i => text(S, 0x16 + 16 * i, 16), human = i => i >= nC || i === me; // (0x16: names; +6: how many are computers: EndTurn, FUN_1040_0038)
   for (const i of order) if (human(i)) persons.push({ name: pname(i) || opts.name || 'Player', female: S.readInt16LE(0x20a + 2 * i) === 500 });
   if (nP - persons.length < 1 && persons.length < 2) throw new Error('a game of one player');
-  const G = HO.newGame({ seed: 1, rules: 'dos', size: nS < 26 ? 'small' : nS < 40 ? 'medium' : nS < 58 ? 'large' : 'xl', shape: 'random', computers: nP - persons.length, humans: persons, iq: 'average' });
-  G.opts.galaxy = c.GNM1 ? text(c.GNM1, 0, c.GNM1.length) : ''; G.year = year; G.turn = turn; G.fleets = []; G.battles = []; G.nextId = 1; G.W = G.H = X.readInt16LE(4) / 2;
+  const G = HO.newGame({ seed: 1, rules: M ? M.rules : 'dos', size: nS < 26 ? 'small' : nS < 40 ? 'medium' : nS < 58 ? 'large' : 'xl', shape: 'random', computers: nP - persons.length, humans: persons, iq: 'average' });
+  G.opts.galaxy = M ? M.name : c.GNM1 ? text(c.GNM1, 0, c.GNM1.length) : ''; G.year = year; G.turn = turn; G.fleets = []; G.battles = []; G.nextId = 1; G.W = G.H = X.readInt16LE(4) / 2;
   // the stars (33 bytes each from 0x3a): temperature, gravity, owner, metal, place, ..., name at +24
   G.stars = [...Array(nS).keys()].map(id => {
     const o = 0x3a + 33 * id, x = X.readInt16LE(o + 10), y = X.readInt16LE(o + 12);
@@ -164,8 +171,8 @@ function convert(buf, opts = {}) {
     const w = o => P.readInt16LE(o), l = o => P.readInt32LE(o);
     // ComputeIncomeAndPopulation (1040:27ee): +0 money, +4 its change, +8 income, +0xc its change, +0x10 metal, +0x14 its change, +0x1c interest
     Object.assign(p, { name: persons[to(i)] ? persons[to(i)].name : pname(i), female: S.readInt16LE(0x20a + 2 * i) === 500, face: S.readInt16LE(0x2d2 + 2 * i), savings: l(0), metal: l(0x10), oInc: l(8), lastGross: l(8), lastInterest: l(0x1c), oInterest: l(0x1c), oRefund: 0, oKept: 0,
-      homeT: w(0x28) / 10, homeG: w(0x2a) / 100, chg: { money: l(4), income: l(0xc), metal: l(0x14) }, inbox: [], reportLog: [], hist: [], profitNoted: {}, lastTechMsg: {}, alive: inGame(i), auto: false });
-    if (!inGame(i)) { const y = S.readInt16LE(0x282 + 2 * i); p.outYear = y >= 2000 ? y : year; }
+      homeT: w(0x28) / 10, homeG: w(0x2a) / 100, chg: { money: l(4), income: l(0xc), metal: l(0x14) }, inbox: [], reportLog: [], hist: [], profitNoted: {}, lastTechMsg: {}, alive: inGame(i) || dying(i), dying: dying(i), auto: false });
+    if (!p.alive) { const y = S.readInt16LE(0x282 + 2 * i); p.outYear = y >= 2000 ? y : year; }
     TECHS.forEach((t, k) => { p.tprog[t] = w(0x2c + 2 * k); p.tech[t] = Math.trunc(p.tprog[t] / 100); p.talloc[t] = w(0x36 + 2 * k); });
     // the ship types: 56 bytes each from 0x44; Scrap This Type's mark at +0x26
     p.designs = [...Array(w(0x42)).keys()].map(k => {
@@ -216,9 +223,13 @@ function convert(buf, opts = {}) {
         tw: { range: w(0x4b2), speed: w(0x4b4), weapons: w(0x4b6), shields: w(0x4b8), mini: w(0x4ba), radical: 0 }, attDom: w(0x4bc), defDom: w(0x4be), aggr: w(0x4c0), style: 1, metalF: w(0x4c4), saving: w(0x4c6), satShield: w(0x4c8) };
   }
   G.nextId = 9000;
+  // a game won (+0xe the winner, -1 none, +0x10 the year: CheckForWinner, 1.2F @a4948): this turn, over, as the remake's own; earlier, the programs' player has
+  // played on, so it goes on here, and the win isn't told again (js/rules-dos.js)
+  const won = S.readInt16LE(0xe) >= 0 && S.readInt16LE(0xe) < nP ? S.readInt16LE(0xe) : -1, wonNow = won >= 0 && S.readInt32LE(0x10) === year;
+  if (wonNow) Object.assign(G, { over: true, winner: to(won), winYear: year }); else if (won >= 0) G.wonFile = to(won);
   // several people at one computer: those who have ended this year's turn
   const done = seats.filter(i => inGame(i) && played(i)).map(to); if (done.length && !done.includes(0)) G.done = done;
-  const by = battlesOf(G, c, to, warn), bad = new Set(), ref = { player: q => G.players[to(q)], battle: q => by[q] && by[q].id };
+  const by = battlesOf(G, c, to, warn, !!M), bad = new Set(), ref = { player: q => G.players[to(q)], battle: q => by[q] && by[q].id };
   for (const i of seats) {
     const P = c['PLR' + (1000 + i)], p = G.players[to(i)]; if (!P) continue;
     const n = Math.max(0, Math.min(50, P.readInt16LE(0x4d2))), at = k => 0x4d4 + 49 * k, w = (k, o) => P.readInt16LE(at(k) + o);
@@ -227,6 +238,12 @@ function convert(buf, opts = {}) {
     for (let k = 0; k < n; k++) {
       const m = reportOf(G, p.id, P, at(k), ref, bad); if (!m) continue;
       const box = p.inbox; HO.msg(G, p.id, m[0], m[1]); if (k < now) p.reportLog.push(box.pop());
+    }
+    // who is out and who has won are told when the player opens the turn (CheckEndGame, 1.2F @100702; DOS the same), the record's +0x40 being 1 once they have been
+    if (P.readInt16LE(0x40) !== 1 && year !== 2000) {
+      const tell = (code, k) => { const R = new Bytes(49); R.dv.setInt16(0, code, true); R.dv.setInt16(2, k, true); const m = reportOf(G, p.id, R, 0, ref, bad); if (m) HO.msg(G, p.id, m[0], m[1]); };
+      for (let k = 0; k < nP; k++) if (dying(k)) tell(k === i ? 1055 : 1054, k);
+      if (wonNow) tell(won === i ? 1057 : 1056, won);
     }
     // the spare bytes of the places the next reports go to (rules-dos log20: what a meteor's 1009 will name)
     const L = p.log20 = { n: n - 2, w: Array(10).fill(0), t: G.turn, i: p.inbox.length, defer: [], pend: [] };
@@ -237,5 +254,5 @@ function convert(buf, opts = {}) {
   warn.push('not in the file: the galaxy\'s size and shape as chosen. Not asked: a player\'s password (the remake has none)');
   return { G: HO.load(HO.save(G)), warn };
 }
-return { is, from, chunks, convert };
+return { is, from, chunks, convert, Bytes };
 });

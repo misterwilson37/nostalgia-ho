@@ -6238,8 +6238,23 @@ function screen(title, body, opts) {
 function closeScreen() { if (UI.screen) { UI.screen.remove(); UI.screen = null; } }
 // Escape (Android's Back) leaves a screen, before anything else hears it
 window.addEventListener('keydown', (e) => { if (e.key === 'Escape' && UI.screen && !document.querySelector('.scrim')) { e.preventDefault(); e.stopImmediatePropagation(); const b = UI.screen.querySelector('.sback'); if (b) b.click(); } }, true);
-// A file the player picked: the remake's own (text), or a saved game of the original DOS or Windows 3.1 program, NAME.HO!, which its Open opened (js/ho2-save.js)
-const GAMEFILES = '.hogame,.json,.ho!,application/json,application/octet-stream';
+// A file the player picked: the remake's own (text), or a saved game of the original DOS or Windows 3.1 program, NAME.HO!, which its Open opened (js/ho2-save.js),
+// of the Amiga's (js/gamefile20.js), or of the Mac 1.2 or 2.0.1 on a disk image, in a zip … (js/ho-mac-save.js). A Mac's file has no ending to its name, so the picker takes any
+const MACWHY = {
+  fork: 'That is only half of a Mac saved game: its players are in the resource fork, which this copy has lost. Open the disk image it is on, or a zip of it made on a Mac.',
+  later: 'That saved game is from a later Mac version, which this remake can’t read yet.',
+  plus: 'This remake can’t read that kind of Mac disk (Mac OS Extended). Open a zip of the saved game made on a Mac.',
+};
+function macFile(u, name, next) { // next(null): not a Mac's
+  window.HOMACSAVE.find(u, name).then(({ games, problem }) => {
+    const open = (x) => { let g; try { g = window.HO2SAVE.convert(x.game, { name: lsGet('ho5.name') || '' }).G; } catch (e) { console.warn(e); toast(e.empty ? 'Nobody has joined the game in that file yet. Join it in the original first.' : 'That file isn’t a saved game this remake can read.'); return; } next(HO.save(g), x.game.rules === '12' ? 'mac12' : 'mac20'); };
+    if (problem) return toast(MACWHY[problem]);
+    if (!games.length) return next(null);
+    if (games.length === 1) return open(games[0]);
+    modal('Open…', el('div', null, el('p', null, 'That disk holds several saved games. Which one?'),
+      el('ul', { style: 'list-style: none; margin: 10px 0 0; padding: 0;' }, ...games.map(x => el('li', { class: 'sgame', style: 'margin: 0 0 8px;' }, el('button', { type: 'button', class: 'sopen', translate: 'no', onclick: () => { closeModal(); open(x); } }, el('b', { translate: 'no' }, x.name), ' ', el('span', null, String(x.year))))))), { cls: 'small' });
+  }).catch((e) => { console.warn(e); toast('That file isn’t a saved game this remake can read.'); });
+}
 function gameFile(f, next) {
   f.arrayBuffer().then((b) => {
     const u = new Uint8Array(b), O = window.HO2SAVE, A = window.HOGameFile20;
@@ -6248,7 +6263,10 @@ function gameFile(f, next) {
       let g; try { g = A.toGame(HO, u, {}); } catch (x) { console.warn(x); toast('That game file couldn’t be read.'); return; }
       return next(HO.save(g), 'amiga');
     }
-    if (!O || !O.is(u)) return next(new TextDecoder().decode(u), false);
+    if (!O || !O.is(u)) {
+      const text = () => u.subarray(0, 4096).includes(0) ? toast('That file isn’t a saved game this remake can read.') : next(new TextDecoder().decode(u), false);
+      return window.HOMACSAVE ? macFile(u, f.name || '', (t, old) => t == null ? text() : next(t, old)) : text();
+    }
     let g; try { g = O.convert(u, { name: lsGet('ho5.name') || '' }).G; } catch (x) { console.warn(x); toast(x.empty ? 'Nobody has joined the game in that file yet. Join it in the original first.' : 'That file isn’t a saved game this remake can read.'); return; }
     next(HO.save(g), O.from(u));
   }, () => toast('That file couldn’t be read.'));
@@ -6256,7 +6274,7 @@ function gameFile(f, next) {
 function openSavedGames(id) {
   id = id || rulesId();
   const S = screensOf(id) || {}, L = savedGames(id);
-  const fileIn = el('input', { type: 'file', accept: GAMEFILES, hidden: true, onchange: (e) => {
+  const fileIn = el('input', { type: 'file', hidden: true, onchange: (e) => {
     const f = e.target.files[0]; if (!f) return;
     gameFile(f, (t, old) => { if (old) return importPlain(t, old); withUnlocked(t, (t) => { try { HO.load(t); } catch (x) { toast('That file isn’t a saved game this remake can read.'); return; } localStorage.setItem('ho5.save', t); closeScreen(); continueGame(); }); });
   } });
@@ -6566,7 +6584,7 @@ function exportGame() {
   modal('Export this game', f, { cls: 'mid' });
 }
 function importGame() {
-  const fileIn = el('input', { type: 'file', accept: GAMEFILES, hidden: true, onchange: () => {
+  const fileIn = el('input', { type: 'file', hidden: true, onchange: () => {
     const f = fileIn.files[0]; fileIn.remove();
     if (f) gameFile(f, (t, old) => old ? importPlain(t, old) : importText(t));
   } });
@@ -6574,7 +6592,9 @@ function importGame() {
 }
 const importText = (t) => withUnlocked(t, importPlain);
 // The program an original's file came from (HO2SAVE.from), its name and the skin and look that are it
-const FROM20 = { dos: ['2.0 (DOS)', 'dos', 'dos'], win31: ['2.0 (Windows 3.1)', 'dos', 'win31'], amiga: ['2.x (Amiga)', 'amiga', 'workbench'] };
+const FROM20 = { dos: ['2.0 (DOS)', 'dos', 'dos'], win31: ['2.0 (Windows 3.1)', 'dos', 'win31'], amiga: ['2.x (Amiga)', 'amiga', 'workbench'],
+  // (a Mac's: any system's look, and 2.0.1's black and white one, is its own)
+  mac12: ['1.2 (Mac)', 'mac12', 'system6', ['mac12']], mac20: ['2.0.1 (Mac)', 'mac2c', 'system7', ['mac2c', 'mac2']] };
 function importPlain(t, old) { // (old: the original program it was saved by, a key of FROM20)
   let g;
   try { g = HO.load(t); } catch (x) { g = null; }
@@ -6585,7 +6605,7 @@ function importPlain(t, old) { // (old: the original program it was saved by, a 
     if (G && G.online) leaveOnlineView();
     // a file of another version's than the look in use: offered its own (Jake, 23 Dec 2026)
     const F = FROM20[old], H = window.HOSKINS;
-    if (F && H && H.list.some(s => s.id === F[1]) && (H.current !== F[1] || H.os !== F[2])) return askLook(F);
+    if (F && H && H.list.some(s => s.id === F[1]) && (F[3] ? !F[3].includes(H.current) : H.current !== F[1] || H.os !== F[2])) return askLook(F);
     open();
   };
   // (a window of the remake's own, not a skin's Yes/No box: the second button opens the game too, and closing it opens it in this look)
@@ -7661,8 +7681,8 @@ function continueGame(resumed) {
     if (hotSeat()) { hideTitle(); fit(); draw(); handOver(me()); return; }
     hideTitle(); UI.sel = openingSel(); UI.fitted = false; fit(); renderPanel(); draw();
     // 2.0 opens a game at this year's reports, from its "updated to the year" on (WINHO FUN_1050_08cf, FUN_10c0_0eca, FUN_10c0_14bd; seen in DOSBox, 23 Dec 2026),
-    // and shows none in a year without one, the first
-    if (HO.rules(G).id === 'dos') { showMessages(); if (!me().inbox.some(m => /updated to the year/.test(m.text))) { UI.msgIdx = UI.inbox.length; renderMsg(); } if (T.gameLoaded) T.gameLoaded(resumed === true); return; }
+    // the Macs' 1.2 and 2.0.1 too (InitAnnouncements @1310dc and @131044; seen in 2.0.1 in Basilisk II, 23 Dec 2026), and shows none in a year without one, the first
+    if (['dos', '12', 'mac20'].includes(HO.rules(G).id)) { showMessages(); if (!me().inbox.some(m => /updated to the year/.test(m.text))) { UI.msgIdx = UI.inbox.length; renderMsg(); } if (T.gameLoaded) T.gameLoaded(resumed === true); return; }
     if (resumed !== true || !me().inbox.length) me().inbox = [{ text: `Welcome back. It’s the year ${G.year}.`, icon: 'm9024' }];
     showMessages();
     if (T.gameLoaded) T.gameLoaded(resumed === true); // (a skin's start-up over the loaded game: the Palm's splash)

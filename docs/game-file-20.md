@@ -29,12 +29,27 @@ without the originals' files. The originals' saves used below are in the private
 - **The Amiga's** has the same records with the bytes the other way round. Its 2.1 (the English 1.05) opens and writes PC files too; its line of text ends LF where a PC's ends CR LF. DOS and Windows
   don't know the Amiga's.
 - **The Macs'** (1.2F, 2.0.1) are not `.HO!` files: the same header record (0x61a bytes, the same cipher) at the front of a file with no line of text, known only by its type, `SH2` and the sign for a
-  partial derivative (`OpenGame` @100320, `ReadGalaxyInfo` @1003d4; 3.0.1 has `SH3`, 4.0.5 `SH4`). The rest of the 1.2F's is in the file's resource fork: `PlYr` and `ViEw` 1000 and up, each player's
-  whole block with the Amiga's fields (the private repo's `emulators/system75/ho-save/hosave.py`, made to edit one). So a Mac file copied off its disk without its resource fork has lost the players. No sample is kept, and the remake
-  doesn't read them: **open**, if Jake wants it (it would take a MacBinary or a disk image).
+  partial derivative (`OpenGame` @100320, `ReadGalaxyInfo` @1003d4; 3.0.1 has `SH3`, 4.0.5 `SH4`). The players are in the file's resource fork (below). **Read by the remake
+  since 23 Dec 2026** (`js/ho-mac-save.js`).
 - **In the remake:** a file opened in another version's look asks "This game was saved by Spaceward Ho! 2.0 (Windows 3.1). Play it in that version's own look?" (`askLook`, `js/skins/classic/ui.js`). Its own look
   switches the skin and goes on with the game; This look, or closing the box, opens it where you are. The rules are the file's own either way (`dos` or `amiga`).
 - **Not done: another version's rules** (a 2.0 game carried on by 5.0.5's, say). The file has no such thing as Radical research or a nova, so the remake would have to make them up. Jake's to decide.
+
+## The Mac 1.2F's and 2.0.1's saved games (23 Dec 2026, `js/ho-mac-save.js`)
+
+- **The file** (type `SH2¶`; `ReadGalaxyInfo @1003ca`, `WritePlayerInfo @101e44`, `ReadPlayerInfo @101fca`, `Encrypt @102134`, `DoBattleStage @d0004` in 1.2F; 2.0.1's the same). Data fork: the
+  header (0x61a bytes) and the stars. Resource fork: `PlYr`, `FlEt` and `ViEw` 1000 and up, one a player, and `bTTl`, the last turn's battles. The same records as the `.HO!` files', big-endian as the
+  Amiga's, with Pascal strings; all but the battles ciphered, the last five long words left plain. The galaxy's first word is 0x120 in 1.2 and 0x200 in 2.0.1: that is how the two are told apart.
+- **How it is read:** each record is put into the PC's shape and `js/ho2-save.js` makes the game, so battles, reports and the computers' characters come too. A battle is fought again with the Mac's own
+  generator (`rand @60180`, a 32-bit seed: `macRand`, `js/rules-dos.js`).
+- **What can be opened:** the disk image an emulator uses (HFS; the program asks which game if there are several), MacBinary, BinHex, AppleSingle or AppleDouble, and a zip made by the Mac's Compress or of
+  Basilisk II's shared folder. The bare file has lost its resource fork, and with it the players: the remake says so. The Mac writes a disk's directory late, so **quit the game and shut the Mac down before
+  opening its disk image**, or the newest turn may be missing. HFS Plus disks and StuffIt archives are not read.
+- **Checked against the originals** in Basilisk II (private repo, `audit/mac-saves-12/`): 1.2F at 2000, 2010 and 2030 and 2.0.1 at 2030; money, metal, income, populations, reports, fleets as on their screens. The
+  battle of 2010 ends as theirs does: round 11, eight cruisers left, the third group gone.
+- **Found with it, for every `.HO!` too:** who is out and who has won is told when the player opens the turn, not at End Turn (`CheckEndGame @100702`, the record's +0x40; DOS the same): the remake now adds those reports.
+  A game won in an earlier year goes on, as the originals let it (`G.wonFile`).
+- **Open:** writing one, for the original to open; 3.0.1's (`SH3¶`) and 4.0.5's (`SH4¶`) files, told apart and refused; the remake's own games end at the win, where the originals can be played on.
 
 ## The format, from the code
 

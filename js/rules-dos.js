@@ -638,7 +638,7 @@ function battle(G, sid, hooks) {
   // so a side with many designs makes the other's groups as big as its fleet.
   const RF = hooks && hooks.refight; // (a duel fought again for its review: refightDuel, below)
   // (a duel from an original's saved game, js/ho2-save.js: its shots are drawn with the program's own generator, from the seed in the file)
-  const RND = RF && RF.seed != null ? borland(RF.seed) : (a, b) => RI(G, a, b), exact = !!(RF && RF.seed != null);
+  const RND = RF && RF.seed != null ? (RF.mac ? macRand : borland)(RF.seed) : (a, b) => RI(G, a, b), exact = !!(RF && RF.seed != null);
   const LIM = RF ? RF.lim : E.rules(G).battleGroups ? E.rules(G).battleGroups(G) : 5;
   // (rs.battleRefight, the Amiga unpatched: each duel keeps what it started from, so its review can be fought again)
   const keepStart = perDuel && !RF && !!E.rules(G).battleRefight && !E.fixed(G, 'battleGroups');
@@ -817,6 +817,13 @@ function borland(seed) {
   f.sky = []; for (let i = 0; i < 35; i++) { const x = f(10, 435); f.sky.push([x, f(45, 290)]); } // (FUN_1018_3e23, before the first shot: the battle window's 35 stars, drawn or not)
   return f;
 }
+// CONFIRMED (rand @60180, RND @12290, DoOneBattle @d07d0, CalcBattleStars @d435a of Mac 1.2F; 2.0.1's the same): the Mac's: x 0x41c64e6d + 0x3039, the seed all 32 bits, the stars' down-coordinate 35 to 290
+function macRand(seed) {
+  let st = seed | 0;
+  const f = (a, b) => { st = (Math.imul(st, 0x41c64e6d) + 0x3039) | 0; return a + ((st >>> 16) & 0x7fff) % (b - a + 1); };
+  f.sky = []; for (let i = 0; i < 35; i++) { const x = f(10, 435); f.sky.push([x, f(35, 290)]); }
+  return f;
+}
 // A duel fought again from where it started (R.re, kept by battle for rs.battleRefight), with the group limit lim, on a copy:
 // the game is not touched. The Amiga's review does this (DoOneBattle @11dc84 with its record: RND seeded from the record's
 // +0xae, @11dca6, the limit the screen's), so a review can differ from the real duel (js/rules-amiga.js reviewBattle).
@@ -830,7 +837,7 @@ function refightDuel(G, R, lim) {
   if (X.php > 0) g.players[X.D].tech.weapons = X.pW;
   g.fleets = [0, 1].map(k => ({ id: -1 - k, owner: k ? X.D : X.A, star: sid, to: null, fuel: 0, ships: Object.fromEntries(X.ships[k].map(([d, n]) => [d, n])) }));
   g.battles = []; g.stat = { battles: 0, captures: 0 }; g.nextId = G.nextId; g.rs = X.rs;
-  const r = battle(g, sid, { duel: () => {}, lose: () => {}, refight: { rs: X.rs, seed: X.seed, ships: X.ships, A: X.A, D: X.D, lim } });
+  const r = battle(g, sid, { duel: () => {}, lose: () => {}, refight: { rs: X.rs, seed: X.seed, mac: X.mac, ships: X.ships, A: X.A, D: X.D, lim } });
   if (r) { r.id = R.id; r.duel = R.duel; r.year = R.year; r.refought = true; }
   return r;
 }
@@ -934,7 +941,7 @@ function checkElimination(G) {
       }
     } else { p.alive = false; p.dying = false; }
   }
-  if (!G.over && !E.rules(G).noWinner && G.year + 10 > 2009 && G.players.length > 1) { // (rs.noWinner: the Mac 1.0 reconstruction, which names no winner)
+  if (!G.over && G.wonFile == null && !E.rules(G).noWinner && G.year + 10 > 2009 && G.players.length > 1) { // (rs.noWinner: the Mac 1.0 reconstruction, which names no winner)
     const standing = G.players.filter(p => p.alive && !p.dying);
     if (standing.length === 1) {
       G.over = true; G.winner = standing[0].id;
