@@ -22,6 +22,14 @@ const TECHS = ['range', 'speed', 'weapons', 'shields', 'mini'];
 const TYPES = ['scout', 'fighter', 'colony', 'satellite'];
 const text = (b, o, n) => { const e = b.indexOf(0, o); return b.str(o, e < 0 || e > o + n ? o + n : e); };
 
+// Which program saved it (23 Dec 2026): the Amiga's text line ends LF, a PC's CR LF; DOS writes each record as long as it is, Windows as long as the memory
+// block it is in (GLOBALSIZE, 32 bytes at a time: a file saved by each, looked at): a view of 50 bytes a star, a player's 0xec0 and 48 a budget row, 26 a fleet.
+// (A file whose records all happen to be whole blocks is called DOS's.)
+function from(b) {
+  if (!is(b)) return null; if (b[0x1c] === 0x0a) return 'amiga';
+  const c = chunks(b), n = c.GLX1 ? c.GLX1.readInt16LE(2) : 0;
+  return Object.keys(c).some(k => { const z = c[k].length; return k.startsWith('VUE') ? z > 50 * n : k.startsWith('PLR') ? z > 0xec0 && (z - 0xec0) % 48 : k.startsWith('FLT') && z % 26; }) ? 'win31' : 'dos';
+}
 const is = (b) => new Bytes(b.slice(0, 13)).str(0, 13) === 'Spaceward Ho!';
 function chunks(b) {
   if (!is(b)) throw new Error('not a Spaceward Ho! 2.0 saved game'); b = new Bytes(b);
@@ -33,7 +41,7 @@ function chunks(b) {
       const d = b.slice(o + 28, o + size), key = (0x29bd5e3a - (id >= 1000 ? id - 1000 : 0) * 0x3d2) >>> 0;
       if (tag !== 'BTL' && tag !== 'GNM') {
         const flip = i => d.writeUInt32LE((d.readUInt32LE(i) ^ key) >>> 0, i), end = d.length - d.length % 4; for (let i = 0; i + 4 < end; i += 4) flip(i);
-        // (the DOS program leaves the last word plain; Windows' ciphers it. High half of the key: 0x29bd less a little, which no record ends on)
+        // (the last whole word of a length that is a multiple of four is left plain, any other's is ciphered. High half of the key: 0x29bd less a little, which no record ends on)
         if (end >= 4 && Math.abs(d.readUInt16LE(end - 2) - (key >>> 16)) < 0x100 && tag !== 'GLX') flip(end - 4);
         else if (end >= 4 && tag === 'GLX' && d.subarray(end - 4, end).some(x => x > 0 && x < 32 || x > 126)) flip(end - 4);
       }
@@ -229,5 +237,5 @@ function convert(buf, opts = {}) {
   warn.push('not in the file: the galaxy\'s size and shape as chosen. Not asked: a player\'s password (the remake has none)');
   return { G: HO.load(HO.save(G)), warn };
 }
-return { is, chunks, convert };
+return { is, from, chunks, convert };
 });

@@ -403,6 +403,9 @@ Tested with two games: the 2450 one (DOS's file, and the copy the Windows progra
 - Also read wrong before: a design's and a fleet's scrap marks and a colony ship's loaded flag.
 - **Two people in one file, and a beaten player** (made by editing the 2050 game): both open and play 12 turns on.
 
+**The Windows program's own saves** are read right too: a game it ended a turn in and saved shows its money, metal, income and people as its screen did (23 Dec 2026). The remake can tell them from DOS's and offers the version's own look:
+`docs/game-file-20.md`, "Which program saved a file".
+
 **Not in the file:** the size and shape the galaxy was asked for; where a fleet under way left from. **Not asked for:** a player's password, since the remake has none (its players share a screen). Nothing was found that the file keeps and the program
 ignores, so nothing went into the patch.
 
