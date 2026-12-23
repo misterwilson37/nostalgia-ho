@@ -313,6 +313,13 @@ E.registerRules('amiga', Object.assign({}, D, {
     return b._re;
   },
   reword,                                 // the Amiga's own report words, above
+  // CONFIRMED (22 Dec 2026): Battle Speed is the prefs' +0x4c (16 when the
+  // prefs are made, @100d26-100d28; Animated Battle +0x46 = 1), shown on a
+  // slider of 1 to 50 (table 202ffc: kind 6, 50, min 1) and spent as
+  // dos.library Delay(that many 50ths of a second) between a battle's steps
+  // (@120064-12006c); the emulator and Jake's ks204 shot 049 both show 16.
+  // The remake's pace is the setting over the default, as for the others.
+  options: Object.assign({}, D.options, { battleSpeed: Object.assign({}, D.options.battleSpeed, { min: 1, max: 50, def: 16 }) }),
   fixes: FIXES,
   patchVersion: null,                     // 2.0.1, as engine.js names a version's patch
 }));
