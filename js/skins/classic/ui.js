@@ -3338,6 +3338,12 @@ function openFeedback(kind) {
       el('button', { type: 'button', onclick: () => { window.open(feedbackUrl(kind), '_blank', 'noopener'); closeModal(); } }, game ? 'Send feedback' : 'Open the suggestion box')));
   modal(game ? 'How did it go?' : 'Suggestion box', body, { cls: 'small' });
 }
+function downloadBytes(bytes, name) {
+  const url = URL.createObjectURL(new Blob([bytes], { type: 'application/octet-stream' }));
+  const a = el('a', { href: url, download: name });
+  document.body.append(a); a.click(); a.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 2000);
+}
 function downloadText(text, name) {
   const url = URL.createObjectURL(new Blob([text], { type: 'application/json' }));
   const a = el('a', { href: url, download: name });
@@ -6529,17 +6535,35 @@ function exportGame() {
     el('p', { class: 'sub' }, 'Off unless you turn it on, and the game plays the same either way. Whoever imports the file is asked for the password first. It is a lock for friends passing the file around, not a safe: the game is still readable in a text editor, and a forgotten password can’t be recovered.'),
     el('p', { class: 'note' }, 'What the original manual says about passwords:'),
     el('blockquote', { class: 'pwquote' }, M.quote, el('br'), el('small', null, '— ' + UIL.t(M.manual) + ', “' + UIL.t('Multiple Players') + '”')),
+    // the game as an Amiga 2.0 game file, which the Amiga's own 2.1 opens (js/gamefile20.js, docs/game-file-20.md)
+    G.rules === 'amiga' && window.HOGameFile20 ? el('p', { class: 'note' }, el('button', { type: 'button', class: 'quiet', onclick: () => {
+      let bytes; try { bytes = window.HOGameFile20.fromGame(HO, G, {}); } catch (x) { toast('This game couldn’t be written as an Amiga game file.'); return; }
+      const galaxy = String(G.galaxyName || (G.opts && G.opts.galaxy) || 'Galaxy').replace(/[\\/:*?"<>|]+/g, '-');
+      closeModal(); downloadBytes(bytes, galaxy.toUpperCase() + '.HO!');
+      toast('Saved as an Amiga game file: the Amiga’s Spaceward Ho! 2.1 opens it.');
+    } }, 'Save as an Amiga game file (.HO!)')) : null,
     el('div', { class: 'btns right' }, el('button', { type: 'button', class: 'quiet', onclick: closeModal }, 'Cancel'), el('button', { type: 'submit' }, 'Export')));
   modal('Export this game', f, { cls: 'mid' });
 }
 function importGame() {
-  const fileIn = el('input', { type: 'file', accept: '.hogame,.json,application/json', hidden: true, onchange: () => {
+  const fileIn = el('input', { type: 'file', accept: '.hogame,.json,application/json,.ho!,.HO!', hidden: true, onchange: () => {
     const f = fileIn.files[0]; fileIn.remove();
-    if (f) f.text().then(importText, () => toast('That file couldn’t be read.'));
+    if (f) f.arrayBuffer().then(importBytes, () => toast('That file couldn’t be read.'));
   } });
   document.body.append(fileIn); fileIn.click();
 }
 const importText = (t) => withUnlocked(t, importPlain);
+// a 2.0 game file, the Amiga's or a DOS or Windows 3.1 one ("Spaceward Ho! v2.0 Game File"), becomes a remake game (js/gamefile20.js);
+// anything else is read as the remake's own saved game
+function importBytes(buf) {
+  const b = new Uint8Array(buf), GF = window.HOGameFile20;
+  if (GF && String.fromCharCode.apply(null, b.subarray(0, 28)) === 'Spaceward Ho! v2.0 Game File') {
+    let g; try { g = GF.toGame(HO, b, {}); } catch (x) { g = null; }
+    if (!g) { toast('That game file couldn’t be read.'); return; }
+    return importPlain(HO.save(g));
+  }
+  importText(new TextDecoder().decode(b));
+}
 function importPlain(t) {
   let g;
   try { g = HO.load(t); } catch (x) { g = null; }

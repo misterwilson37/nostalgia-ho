@@ -346,8 +346,8 @@ What follows from them:
   the 2.1 German disk of 1995 still says "Amiga-Version 2.0" (the author's 2001 disc, 1.05 with
   the German text, says 2.1: see "The author's own discs").
 - **DOS saved games:** 1.05 reads and writes DOS 2.0 game files, so the Amiga's records are
-  the DOS 2.0 file's, byte-swapped (a good cross-check for the file format of
-  `docs/dos-findings.md`, not done here).
+  the DOS 2.0 file's, byte-swapped. **Done 23 Dec 2026:** the remake opens both and writes
+  Amiga files that the 2.1 opens and plays on (`docs/game-file-20.md`).
 - Not worth doing: the Envoy/BFS notes, the changelog's network items (the remake has no
   Amiga network).
 

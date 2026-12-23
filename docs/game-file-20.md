@@ -1,0 +1,146 @@
+# The 2.0 game file (".HO!"): opened and saved by the remake
+
+23 Dec 2026. Jake: "the ability to open/port actual Amiga game files. That way original players can get their original games
+again AND you can compare games to one another exactly."
+
+The remake reads the game files of the Amiga's 2.0 and 2.1, and of DOS and Windows 3.1's 2.0, and writes Amiga files that the
+Amiga's own 2.1 opens and plays on. The code is `js/gamefile20.js` (`HOGameFile20`), and `node tools/gamefile-check.js` checks it
+without the originals' files. The originals' saves used below are in the private repo (`audit/game-files-20/`).
+
+## Where it is in the page
+
+- **Import a game…** (title screen and Game menu, every skin) takes a `.HO!` file as well as the remake's `.hogame`. A file that
+  begins "Spaceward Ho! v2.0 Game File" is read as a 2.0 file. An Amiga file opens under the `amiga` rules, and a PC file under
+  `dos`. Then it opens like any imported game ("Open the imported game in place of the game in progress?").
+- **Export this game…**, in an Amiga game: a button, "Save as an Amiga game file (.HO!)", downloads `GALAXY.HO!`.
+  The original's own disk files work like this, so it isn't a modern convenience.
+- A PC file can also be written (`fromGame(HO, G, { pc: true })`). The page doesn't offer it: DOS is another session's work,
+  and no PC file the remake wrote has been tried in DOS 2.0 yet.
+
+## The format, from the code
+
+Read from the Amiga 2.1 English 1.05 (`decompiled/amiga-2.1-en-1.05`):
+- its byte-swap routines FUN_0010aeca to FUN_0010b5c8, which give every field's size;
+- the writer FUN_0011dd30, and the cipher FUN_0010a990;
+- and Mac 2.0.1's named routines for the meanings (`decompiled/mac-2.0.1`: CreateGalaxy, GiveStarsValues, CreatePlayer,
+  SetCompAttrs, NewFleet, MoveShips, GiveFleetPath, ColonizeStar, ExploreStar, MakeResultMessages).
+
+`js/gamefile20.js`'s head comment has the layout, and each field carries its offset there.
+
+- **The container.**
+  - A 0x20-byte text line, "Spaceward Ho! v2.0 Game File", then LF, 0, 0, 0x1a on the Amiga, or CR, LF, 0, 0x1a on a PC.
+  - "HO!GAME\0" at 0x20, then the count of records at 0x2c.
+  - Each record has a 28-byte head: tag, word, 18-byte name, and the whole length.
+  - A record rewritten larger goes to the end, and the old one's tag is zeroed. The live record is the last one with its tag.
+- **Records:**
+  - GNM (the galaxy's name).
+  - GMS (the game, 0x61a bytes).
+  - GLX (0x3a bytes, then the stars, 0x22 bytes each; 0x21 on a PC).
+  - PLR, FLT and VUE for each player (word = 1000 + the player's number).
+  - BTL (a battle to review).
+- **A record rewritten** (FUN_0010c01c):
+  - It goes in place when it is the same size, or more than 28 bytes smaller; a zero-tag filler then takes up the rest.
+  - Otherwise the old record's tag is zeroed and the new one is added at the end.
+  - The original's saves after a turn have such dead records. The remake writes only live ones, so those files come back with
+    every field the same but not byte for byte.
+- **The cipher.** Every body but GNM's and BTL's is XORed a long at a time with 0x29bd5e3a − 0x3d2 × the player's number (0 for
+  GMS and GLX). The last whole long stays plain.
+- **PC and Amiga.**
+  - The byte order differs throughout.
+  - A PC star is 0x21 bytes; the Amiga's is padded to 0x22.
+  - A PC report is 0x31 bytes; the Amiga copies its first 0x31 bytes into a 0x32-byte slot.
+  - The report codes are +1000 on a PC. Text reports (codes 0x10, 0x11, 0x13, 0x17, 0x18, 0x19) keep their bytes unswapped.
+  - The computers' icon set is 20 on the Amiga and 500 on a PC.
+  - The colony and view pictures are renumbered (the 1.05 tables at data+0xf88 and +0xfa8).
+- **The game header's fields** used here:
+  - +0 players, +8 year, +0xe winner;
+  - +0x16 names (16 bytes each), +0x156 passwords (9 bytes each), +0x2fa start level.
+  - +0x20a, the icon set, chosen in Player Registration (the join stores it, 0x10a30c). New Game leaves it 0 and only tests
+    it (0x11e050). The original's own New Game save has 0 for its computer.
+  - +0x34a, the Compare Players table: nine figures of twenty longs, one for each player, so figure k of player i is at
+    20 × k + i. In a two-player game the figures are at 0, 1, 20, 21 … 160, 161, and player 2's metal is at 21. DOS leaves
+    leftover memory in the unused entries.
+  - +0xc is −1 while the game waits for humans to join, as New Game leaves it. No turn runs while it is −1 (Mac 2.0.1 at
+    0x101306), and it becomes 0 when "play alone" is answered.
+- **Enter Game** (FUN_00109fb0 → FUN_0010a06e) looks for the typed name among the players.
+  - A name it doesn't find is a new player: "too late" after 2000, Player Registration before.
+  - A computer's name is refused.
+  - So the computers must come first in the file, as New Game (FUN_0011dffa) puts them.
+
+## How a game goes into the remake and out again
+
+- **In** (`toGame`): stars, players, designs, colonies (their budget shares), fleets with their paths, what each player knows,
+  tech, money and metal. The computers' attributes go to `p.ai`.
+  - What the remake has no place for is kept with the game (`G.fromFile`) and written back out, as long as the game is still in
+    the file's year. That covers: the reports, the battle to review, the header's other words, the record rooms, the
+    computers' spare words, and the panel's "(+ …)" figures.
+  - Also kept while the game is in that year: the Compare Players table, each star's "strongest player this turn" (+0xe,
+    +0x10, +0x14), the views' battles (+0x14, +0x28), the fleets' +0x18, and the designs' costs, attack and hit points.
+    The designs' figures are the program's own: DOS 2.0 wrote an attack of 128 where the remake works out 194.
+  - So an Amiga file read and written again is the same file, byte for byte.
+- **Out** (`fromGame`):
+  - The players are written computers first.
+  - The icon set: kept from the file, else 0.
+  - An in-flight fleet's +0x14 is its leg, as in the originals' own files (4 and 4 in BORN3, 6 and 6 in DOS's MILKYWAY).
+  - The panel's research shares are written as parts of 1,000.
+  - A game begun in the remake gets the header's +0xc as 0 after 2000.
+  - Report code 10's year moves between its two places when a file crosses platforms. DOS writes it as a word at +2; the Amiga
+    reads a long at +4 (FUN_0010ecd8).
+  - A record's room is written as the count, unless the file came from the same platform (see below).
+- **Not carried yet:**
+  - The reports don't go into the remake's inbox (they are kept, and written back out).
+  - A fleet in flight on a path of several stars is written with its next star and its final one only.
+  - What a player knows of another's population and ships is written as 0.
+
+## What was tried on the original (23 Dec 2026)
+
+FS-UAE, Kickstart 2.04, the English 2.1 (`emulators/`). Each file was opened with Open game, typed into the requester.
+
+1. **The original's own save** (MEGALOMARS, its New Game of 17 Dec 2026, year 2000), read and written by the remake: the same
+   file, byte for byte. The same happens through the page (Import, then Export ▸ Save as an Amiga game file), tested in a
+   headless browser.
+   - At first two bytes differed: the remake gave the computer icon set 20, and the original had 0 (above).
+   - A copy written by the remake runs its turn in the original: it asks "play alone or wait for other humans to join?", and
+     on Yep goes to 2010.
+2. **A DOS 2.0 game** (MILKYWAY, 2450, from the DOSBox runs), read and written as an Amiga file. The Amiga opens it as
+   "Player 2 in MilkyWay at 2450", with money $696.112, metal 18.908 and the reports shown. Do Turn goes to 2460 (metal
+   20.633, money $697.365).
+   - Two things had to give:
+     - DOS left the human's name blank, and the Amiga said "too late to enter your name". The remake writes the name it gives
+       ("Player 2").
+     - The Amiga refused the file while player 2's colony room was DOS's 7 for 6 colonies, and opened it with 6. Its own saves
+       have room 4 for 3 colonies, so a room larger than the count isn't wrong in itself. The code doesn't say why 7 failed.
+       The rule used comes from trying it: keep the room only when the file came from the same platform.
+3. **A game begun in the remake** (seed 77, two computers and Rover, 15 turns, 2150).
+   - The Amiga opens it as Rover with $147.013, the remake's 147,013.
+   - At first End Turn did nothing: the header's +0xc was still −1. Written as 0, it ran its turn to 2160: money 147.693,
+     metal 9.321, weapons and shields 4. On Cepheus: pop 8.942, 74.4°C, 1.00G, metal 5.250, income −7.319.
+   - The remake reads that 2160 file back with the same money, metal, tech and Cepheus figures. Written out again (in node,
+     and through the page) every field is the same.
+   - Cepheus's 74.4°C: the Amiga's panel (FUN_00105278 @105566) prints the whole °C, then the last digit of the whole °C as the
+     tenths (74°C → "74.4"; FUN_00128a94 is the signed divide). The remake's Amiga rules print it the same way (`panelFormat`,
+     `slip`), and show 74.4°C for the imported file too.
+
+4. **A file the original wrote as a player joined** (by a stray click: Rover joined MEGALOMARS). Its live GLX record is
+   empty: written with the size from the galaxy's +0x36, which was 0. The 29 stars are only in the zero-tag filler after it.
+   The remake refuses it ("the file holds no galaxy"). Whether the original can open it again hasn't been tried.
+
+## Comparing games exactly
+
+The file holds the game but not the random generator's state. So a turn played from the same file in the original and in the
+remake isn't the same draw. From the 2150 game above, the remake's own turn to 2160 gave $151,608 (the original: $147,693),
+metal 9,321 (the same), Cepheus 8,942 (the same), weapons 4 (the same) and shields 3 (the original: 4).
+
+Metal and growth came out the same. Money and one tech level didn't: whether the draws explain that hasn't been looked at yet.
+It is still open in `docs/STATUS.md`.
+
+## Open
+
+- A PC file the remake writes, tried in DOS 2.0 (DOSBox). DOS's own file written back as a PC file still differs:
+  - leftover memory in the empty colony slots, unexplored views and unused player entries;
+  - one view's icon (1500 against 1010).
+- The fleets' +0x18 on a fleet at a star: what it means.
+- The joined file (4 above) tried in the original.
+- The colony room that the Amiga refused (2 above): why.
+- Reports into the remake's inbox; multi-star paths written out; what is known of other players.
+- The money gap of $3,915 in one turn and the shields level (above), if they aren't only the draws.
