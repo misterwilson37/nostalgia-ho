@@ -1777,6 +1777,8 @@ function endTurn(G) {
 function turnStep(G, first, last) {
   const rs = rules(G), AI = aiOf(G);
   if (first) {
+    // rs.turnFrom: a player's planet list as the program saved it, not as it was shown (3.0.1 and 4.0.5, OpenPlayer)
+    if (rs.turnFrom) rs.turnFrom(G);
     // rs.outComputersPlay: a computer that is out of the game still gives its
     // leftover fleets orders (1.2)
     for (const p of G.players) if ((p.alive || (rs.outComputersPlay && !G.over)) && !p.human) during(`the computer ${p.name}'s turn`, () => AI.turn(G, p));

@@ -460,6 +460,9 @@ that first entry it changes nothing.)
 
 ### Obvious bug (fixed in 3.0.1.1)
 
+0. **`keptSort`: the sorted planet list isn't always kept** (Jake, 23 Dec 2026; 4.0.5 on the Mac and Windows too). `OpenPlayer @1206be` (4.0.5 @e000c, Windows
+   FUN_00480291) sorts the list after clearing the "something to save" flag, so a turn without an order is played from the old, unsorted list. *Fix:* the turn uses the
+   list as shown (`js/rules-301.js` `turnFrom`).
 1. **`skip2010`: the computers skip 2010 on Spiral and Cluster maps.** `DoComputerTurn`
    does nothing while galaxy +0x10 is set (@9002a-9003a); `CreateGalaxy @f0004` sets it for
    those styles so the map is laid out in 2010, and nothing clears it before the

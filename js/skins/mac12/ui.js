@@ -2226,7 +2226,7 @@ function give301() {
 // the Windows 4.0.5's dialog 350 (js/skins/w95/screen.js prefsDialog, the same program): Show Event Messages, But Only The Most Important
 // Ones, Review Event Battles, Give Helpful Game Play Hints, Battle Speed (its scroll bar, Fast to Slow), Fully Animated Battles, Polling
 // Time (and its seconds), Temp. in Celsius, Show Fleets Paths (`fleetPaths301`, DrawFleetPaths), Automatically Sort Planet List
-// (`rs.sortSlots301` at End Turn, as OpenPlayer); kept as chosen with nothing to act on: Groups Shoot Together (HaveGroupShoot, to
+// (`rs.openPlayer`); kept as chosen with nothing to act on: Groups Shoot Together (HaveGroupShoot, to
 // be read with the battle routines); Your Password dimmed (the remake keeps none). The remake's own options: "Remake options…" (the classic window).
 function prefs405() {
   const a = A(), el = a.el, P = a.Prefs, O = (a.verOpts && a.verOpts()) || {};
@@ -5922,11 +5922,6 @@ if (V3) {
     // +0x46, default 1). Jake, 18 Nov: "Year XXXX", then the battle as its card comes up. 1.2 and 2.0.1 keep afterTurn12.)
     // (Object.assign copies these onto the theme: functions, so they ask at the time)
     battleBeforeCard: () => own(),
-    // (OpenPlayer @1206be, 4.0.5 @e000c: with the Preferences' Automatically Sort Planet List on, the player's slots are sorted as the turn
-    // opens: SortPlayerStars)
-    // (and as a saved game is opened: OpenPlayer again; seen in 3.0.1 with the same file, 23 Dec 2026)
-    beforeOpen: () => { const g = G(), rs = g && H().rules(g); if (own() && rs && rs.sortSlots301 && A().Prefs.sortPlanets !== false) rs.sortSlots301(g, A().me()); },
-    afterTurn: (go) => { const g = G(), rs = g && H().rules(g); if (own() && rs && rs.sortSlots301 && A().Prefs.sortPlanets !== false) { rs.sortSlots301(g, A().me()); A().renderPanel(); } go(); },
     // the windows 3.0.1 draws with its own routines (docs/status-301.md, "Windows from the menus")
     window(name, ...x) {
       if (!G() || !own()) return false;

@@ -2571,6 +2571,8 @@ E.registerRules('405', Object.assign({}, D, {
   fixes: [
     { id: 'keptStarNames', title: 'Every star a winner named is in the next galaxies',
       text: 'The names winners gave stars were numbered one place late when a new galaxy was made: the first became “Hope”, the program’s own 191st name, and the last one named was never used. The patch puts every kept name in.' },
+    { id: 'keptSort', title: 'The planet list you see is the one the turn uses',
+      text: 'With Automatically Sort Planet List on, the list was sorted as your turn opened, but the sorted list was saved only if you gave an order that turn. If you gave none, the turn (and Auto Play) went by the old, unsorted list. The patch always uses the list as it is shown.' },
     { id: 'poorestOut', title: 'Players who are out don’t count as the poorest',
       text: 'A computer looking for the poorest and richest players skipped players who were out by a mark they no longer had, so an out player (with no money) usually counted as the poorest, and a computer was seldom “far the poorest”. The patch leaves out players who are out, as 3.0.1 and 5.0.5 do.' },
     { id: 'designs30', title: 'With 30 designs, the computers keep last turn’s designs',
@@ -2789,7 +2791,7 @@ E.registerRules('405', Object.assign({}, D, {
     taken: 'Sorry, there’s already a star named “%s.”  Please pick another name.' },
   // fleets, routes and colonies
   fleetFor, shipsAdded, builtAt, yardRoom, route, path301: path405, path405, givePath, settle, colOrder, abandon, evacuate: evacuate405, dragShare, flagScrap, flagScrapDesign, newDesign, fleetList,
-  terraLeft: (G, p, s) => bars(s)[0] !== -1, bars, setBars, slots301: slots, sortSlots301, colSlots, share20, keyPm, setKeyPm, giveBarPercent,
+  terraLeft: (G, p, s) => bars(s)[0] !== -1, bars, setBars, slots301: slots, sortSlots301, openPlayer: (...a) => R301().openPlayer(...a), noteOrders: (...a) => R301().noteOrders(...a), turnFrom: (...a) => R301().turnFrom(...a), colSlots, share20, keyPm, setKeyPm, giveBarPercent,
   // diplomacy and the end of the game (engine hooks): surrenders before pass 1,
   // the rest in pass 2
   processSurrenders, processHandovers: () => {}, pactNews: () => {}, shareMaps: () => {}, checkElimination, checkEveryStep: true,

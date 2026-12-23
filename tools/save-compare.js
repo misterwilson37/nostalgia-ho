@@ -4,7 +4,6 @@
 // The saves are 3.0.1's own (the data fork), from a copy of the program whose RND(a, b) always gives a + (b - a + 1) * F / 32768 but in a
 // battle's own shots (the private repo's emulators/system75/ho-save/pinned/). The remake opens the first, its dice pinned the same, each
 // battle's seed taken from the program's own record of it, plays the turn, writes the save, and every field is set against the second file's.
-// SORT=1: the planet list is sorted as the turn opens (OpenPlayer), as in a year the player did something: only then does the file keep it so.
 // NOOUT=0: also compare the ship types and technology of players who are out. HOOK=<file>: a function (G, HO, i) called before each turn.
 // Not compared, as 3.0.1 never reads them again or the harness can't know them: +0x58, the refund and income-change figures, a fleet's byte 8,
 // a planet row's byte 17, and the human's status (Auto Play or not).
@@ -53,7 +52,7 @@ if (require.main === module) (async () => {
     const { G } = HO3.convert(M), K = HO3.convert(M).G, rows = want.B.slice(), miss = [];
     const N = G.order20 || null; global.SEED = (G, sid, A, Dh) => { const x = rows.findIndex(r => r.star === sid && r.used !== true && N && N[A] === r.A && N[Dh] === r.D); if (x < 0) { miss.push(G.stars[sid].name + ' ' + G.players[A].name + ' v ' + G.players[Dh].name); return 12345; } rows[x].used = true; return rows[x].seed; };
     { const h = V(HO3.pieces(a).head); for (const p of G.players) if (p.human) p.auto = h.getInt16(0x2b8 + 2 * (N ? N[p.id] : 0)) === 3; }
-    if (process.env.SORT) for (const p of G.players) if (p.human) HO.rules(G).sortSlots301(G, p); // (OpenPlayer sorts the planet list as the turn opens, but only a player who did something is written sorted: SORT=1)
+    for (const p of G.players) if (p.human) HO.rules(G).openPlayer(G, p, true); // (OpenPlayer's sort)
     if (process.env.HOOK) require(process.env.HOOK)(G, HO, i);
     if (G.over) { G.over = false; G.wonFile = G.winners; } // (the remake ends the game at the win; the program lets you play on)
     global.PIN = PIN; HO.endTurn(G); global.PIN = null;

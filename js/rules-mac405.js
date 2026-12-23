@@ -193,7 +193,7 @@ const hall = Object.assign({}, W.hall, { rank, date, loser: () => 'Loser:' });
 // 4.0.5's list without the Windows build's own slips: the Ship Types
 // window's refund, the rank past 1,000,000 points, the Hall of Fame's year,
 // the missing colon and the technology names are right on the Mac (above).
-const MAC_SLIPS = ['poorestOut', 'designs30', 'refuelCheck', 'scrapRange', 'star0', 'keptStarNames', 'translations', 'iosFillings'];
+const MAC_SLIPS = ['keptSort', 'poorestOut', 'designs30', 'refuelCheck', 'scrapRange', 'star0', 'keptStarNames', 'translations', 'iosFillings'];
 const FIXES = W.fixes.filter(f => MAC_SLIPS.includes(f.id)).concat([
   // (Jake, 20 Nov 2026: RecalcFleetsAtNewStar @110644 takes the star's first fleet, often a satellite; js/skins/mac12/ui.js fleetBox301)
   { id: 'firstShip', title: 'Choosing a star selects a ship, not its satellite',

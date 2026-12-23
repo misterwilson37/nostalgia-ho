@@ -313,7 +313,8 @@ function build(G, kept) {
     const box = (p.outbox || []).slice(0, 10); w(0x152c, box.length); box.forEach((m, k) => { const o = 0x152e + 10 * k, c = m.code - 0x40a, who = c === 2 || c === 3 || c === 12; w(o, i).w(o + 2, m.to === 'all' ? nP : n(m.to)).w(o + 4, c === 11 ? m.g : who ? n(m.a) : m.a || 0).w(o + 6, c === 11 ? m.t : m.b || 0).w(o + 8, m.code); });
     const gifts = (G.gifts || []).filter(g => g.from === p.id).slice(0, 3); w(0x1592, gifts.length); gifts.forEach((g, k) => { const o = 0x1594 + 12 * k; w(o, i).w(o + 2, n(g.to)).l(o + 4, g.metal).l(o + 8, g.money); });
     // the budget's rows
-    const rows = (p.slots301 || ['sav', 'tech'].concat(p.colOrder || [])).filter(k => typeof k !== 'number' || mine.has(k)).map(k => {
+    if (HO.rules(G).noteOrders) HO.rules(G).noteOrders(G, p); // (the list as 3.0.1 would have saved it)
+    const rows = ((p.open301 && p.open301.slots) || p.slots301 || ['sav', 'tech'].concat(p.colOrder || [])).filter(k => typeof k !== 'number' || mine.has(k)).map(k => {
       const r = new Rec(); if (typeof k !== 'number') { r.w(0, 1000 * (p.budget[k === 'sav' ? 'savings' : 'tech'] || 0)).l(6, k === 'sav' ? -100000 : -50000).b(0x11, k === 'sav' ? 15 : 6).w(0x14, k === 'sav' ? -2 : -1); return { key: k, r }; }
       const s = G.stars[k], [t, m] = rs.bars20(s); return { key: k, r: r.w(0, 1000 * (p.budget.col[k] || 0)).w(2, t).w(4, m).l(6, s.oInc).l(10, rs.popU(s)).b(14, s.oStarve ? 1 : 0).b(15, s.abandon301 ? 1 : 0).b(16, s.done301 ? 1 : 0).b(0x11, t < 0 ? 4 : m < 0 ? (gR(p, s.g) > 256 ? 1 : 0) : 14).w(0x12, s.oSink).w(0x14, k) };
     });

@@ -204,6 +204,7 @@ root.HOVERSIONS = {
     previous: '2.0',
     quirks: [
       { text: 'In 2010, on Spiral and Cluster maps, the computers skip their first turn.', fix: 'skip2010' },
+      { text: 'The sorted planet list is saved only when you give an order: a turn without one is played from the old order.', fix: 'keptSort' },
       { text: 'A slip in how the computers scrap old ships has no effect on play.', fix: 'scrapRange' },
       { text: 'Stranded fighter fleets always ask for a colony, even with one in reach.', fix: 'refuelCheck' },
       'Turning Abandon off doesn’t give the colony its share back.',
@@ -261,6 +262,7 @@ root.HOVERSIONS = {
       'Whether stars ever turn red depends on a setting the New Game code never sets; the remake lets them.',
       'A colony can build no more ships a turn than it has people (in thousands).',
       'A Radical discovery before the first hand is dealt (2010), or with an empty hand, may go wrong in the original; the remake makes it from a random card or loses it.',
+      { text: 'The sorted planet list is saved only when you give an order: a turn without one is played from the old order.', fix: 'keptSort' },
       { text: 'A computer looking for the poorest player counts players who are out.', fix: 'poorestOut' },
       { text: 'With 30 designs, a computer goes on building last turn’s designs for the classes it hadn’t reached, kept by their places in its list, which may since have moved.', fix: 'designs30' },
       { text: 'Stranded fighter and Dreadnought fleets always ask for a colony, even with one in reach.', fix: 'refuelCheck' },
@@ -412,6 +414,7 @@ root.HOVERSIONS = {
       'Whether stars ever turn red depends on a setting the New Game code never sets; the remake lets them.',
       'A colony can build no more ships a turn than it has people (in thousands).',
       'A Radical discovery before the first hand is dealt (2010), or with an empty hand, may go wrong in the original; the remake makes it from a random card or loses it.',
+      { text: 'The sorted planet list is saved only when you give an order: a turn without one is played from the old order.', fix: 'keptSort' },
       { text: 'A computer looking for the poorest player counts players who are out.', fix: 'poorestOut' },
       { text: 'With 30 designs, a computer goes on building last turn’s designs for the classes it hadn’t reached, kept by their places in its list, which may since have moved.', fix: 'designs30' },
       { text: 'Stranded fighter and Dreadnought fleets always ask for a colony, even with one in reach.', fix: 'refuelCheck' },

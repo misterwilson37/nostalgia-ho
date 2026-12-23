@@ -325,6 +325,32 @@ function sortSlots301(G, p) {
   return L;
 }
 
+// ---------- the planet list as the turn opens (OpenPlayer: 3.0.1 @1206be, Mac 4.0.5 @e000c, Windows 4.0.5 FUN_00480291) ----------
+// CONFIRMED: opening the player clears the "something to save" flag (3.0.1's -$910(a5), 4.0.5's DAT_00efdbf4 / DAT_005b20fc), sorts the slots when
+// Automatically Sort Planet List is on, and then CheckEndGame sets the flag again if it has anything to tell (someone just out, a winner, everyone left
+// allied). Every order sets it too. End Turn writes the player only with the flag set: so the turn of a player who did nothing is played from the list
+// as the file has it, unsorted, which Auto Play and Technology's leftovers can feel. Checked in the running 3.0.1, 23 Dec 2026 (tools/save-compare.js).
+// The unofficial patch (fix 'keptSort') plays every turn from the list as it is shown.
+// p.open301 = { slots: the list as it was, sig: the orders as they were }, there only while the sorted list isn't one the program would have written.
+// (the page turns a file's research shares, in thousandths, into parts of one as it draws them: no order)
+const perMille = (o) => { const v = Object.values(o || {}), t = v.reduce((a, b) => a + b, 0); return v.map(x => Math.round(t <= 2 ? x * 1000 : x)); };
+const ordersOf = (G, p) => JSON.stringify([p.budget, perMille(p.talloc), p.slots301, p.designs, p.allies, p.buddies, p.surrenderTo, !!p.armageddon, p.auto, p.autoCfg, p.savings, p.metal, p.outbox, p.name,
+  (G.gifts || []).filter(g => g.from === p.id), G.fleets.filter(f => f.owner === p.id), G.stars.filter(s => s.owner === p.id)]);
+function noteOrders(G, p) { if (p.open301 && p.open301.sig !== ordersOf(G, p)) delete p.open301; }
+function openPlayer(G, p, sort) {
+  if (!p || !p.human || !p.alive) return;
+  noteOrders(G, p); const was = p.open301 ? p.open301.slots : RULES(G).slots301(G, p).slice(); delete p.open301;
+  if (sort === false) { p.slots301 = was; return; }
+  RULES(G).sortSlots301(G, p);
+  if (String(p.slots301) === String(was)) return;
+  const y = G.year, step = (E.feature(G, 'yearsPerTurn') && G.opts.yearsPerTurn) || 10, told = y !== 2000 && (G.players.some(q => (!q.alive || q.surrendered) && (q.outYear == null || q.outYear > y - step))
+    || G.allyWarn || G.over || (G.wonFile && G.winYear > y - step));
+  if (!told) p.open301 = { slots: was, sig: ordersOf(G, p) };
+}
+// (as End Turn begins)
+function turnFrom(G) { for (const p of G.players) if (p.open301) { noteOrders(G, p); if (p.open301 && !E.fixed(G, 'keptSort')) p.slots301 = p.open301.slots; delete p.open301; } }
+const RULES = (G) => E.rules(G);
+
 // ---------- money ----------
 // CONFIRMED (ComputeIncomeAndPopulation @a3bba, DipIntoSavings @f41cc,
 // BuildAShip @132e04): Ship Savings earn 10 x whole sqrt(savings); debt costs
@@ -2224,6 +2250,9 @@ E.registerRules('301', Object.assign({}, D, {
     // (Jake, 20 Nov 2026: RecalcFleetsAtNewStar takes the star's first fleet, often a satellite; js/skins/mac12/ui.js fleetBox301)
     { id: 'firstShip', title: 'Choosing a star selects a ship, not its satellite',
       text: 'Choosing a star selected the first fleet in its list, often a satellite, which can’t move, so it took another click to get a ship that could. The patch selects a ship first: a Scout, then a Fighter, Dreadnought, Tanker or Colony Ship, the satellite last. A click on a fleet’s row still selects that fleet.' },
+    // (Jake, 23 Dec 2026: OpenPlayer's sort, above)
+    { id: 'keptSort', title: 'The planet list you see is the one the turn uses',
+      text: 'With Automatically Sort Planet List on, the list was sorted as your turn opened, but the sorted list was saved only if you gave an order that turn. If you gave none, the turn (and Auto Play) went by the old, unsorted list. The patch always uses the list as it is shown.' },
     { id: 'skip2010', title: 'The computers play their first turn on Spiral and Cluster maps',
       text: 'On Spiral and Cluster maps the computers did nothing in 2010: a mark set so the map would be laid out in 2010 was never cleared. The patch lets them plan from the first turn, as 4.0.5 does.' },
     { id: 'refuelCheck', title: 'Stranded fighters ask for a colony only when they are stranded',
@@ -2384,7 +2413,7 @@ E.registerRules('301', Object.assign({}, D, {
   autoPlayRange: { aggr: [0, 10], digRight: true, title: 'Configure Computer’s Auto Play Style:' },
   // fleets, routes and colonies
   fleetFor, route, path301, givePath, settle, colOrder, abandon, evacuate: evacuate301, dragShare, fixSpending: { lines: FIX_LINES301, next: fixSpending301 }, flagScrap, flagScrapDesign, newDesign, fleetList,
-  terraLeft: (G, p, s) => bars(s)[0] !== -1, bars, setBars, slots301, sortSlots301, share20, keyPm, setKeyPm,
+  terraLeft: (G, p, s) => bars(s)[0] !== -1, bars, setBars, slots301, sortSlots301, openPlayer, noteOrders, turnFrom, share20, keyPm, setKeyPm,
   // diplomacy and the end of the game (engine hooks)
   processSurrenders, processHandovers: () => {}, pactNews, checkElimination, checkEveryStep: true,
   maleNames: MALE_NAMES, femaleNames: FEMALE_NAMES, femaleComputers: 0.5, shipNames: SHIP_NAMES, designName,

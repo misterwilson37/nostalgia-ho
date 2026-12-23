@@ -60,14 +60,15 @@ captures (8-bit) show the slate as `#666699`, its nearest in the 256-colour pale
 - **"You have explored"** tells the metal as a 16-bit word too (@160b98; from the code, not seen on the screen);
 - **research** uses the shares as they stand, even when they don't add up to 1000;
 - **Compare Players' Ship Power** counts satellites; Graph History's standings are taken as each player's second pass ends, and its values wrap as signed bytes in deep debt;
-- **the planet list** is sorted as a saved game opens (`OpenPlayer`), with Automatically Sort Planet List on;
+- **the planet list** is sorted as a saved game opens or a seat is taken (`OpenPlayer`), with Automatically Sort Planet List on, in every skin;
 - **the screen** (both skins but where said): the report bubble's text in Geneva 9 at the program's size, "more…" under the sentence; Graph History's seven-figure scale no
   longer loses its first digit; in black and white its chosen icons are inverted whole, and a fleet at a star is a 5 x 5 grey square, not the little ship (`DrawOneBWStarSubProc` @1539b0).
 
 Not the same, by choice or left:
 - the remake's game ends at the win; 3.0.1 lets you play on (`docs/open-questions.md`). The turns after a win match too when the tool plays on;
-- 3.0.1's Auto Play works from the file's planet list as it stands, sorted only when the player did something that year; the remake's always has it sorted. That changes which of two equal
-  planets Auto Play serves first.
+- ~~3.0.1's Auto Play works from the file's planet list as it stands, sorted only when the player did something that year~~ done 23 Dec 2026 (Jake: unpatched must match). `OpenPlayer` @1206be clears the flag that
+  says there is something to save, sorts the list, and `CheckEndGame` @12085a sets the flag again when it has news (someone just out, a winner, everyone left allied); every order sets it too; without it
+  the turn is played from the file's own list. `openPlayer`, `noteOrders`, `turnFrom` in `js/rules-301.js`; the patch's `keptSort` always uses the list as shown. All 261 turns match with no help.
 
 **(a2) Done but for the items below (21 Dec 2026):** 3.0.1's other dialogs set against their captures for that pixel. Fixed, each checked by a black-pixel diff
 at 1x against the capture (`js/skins/mac12/panel.css`, `ui.js`):
