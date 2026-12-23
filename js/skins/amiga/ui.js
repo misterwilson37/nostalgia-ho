@@ -1910,20 +1910,26 @@ function stringCursor() {
     ctx.font = `${cs.fontStyle} ${cs.fontWeight} ${cs.fontSize} ${cs.fontFamily}`;
     const pos = inp.selectionDirection === 'backward' ? inp.selectionStart : inp.selectionEnd, v = inp.value;
     const at = pos == null ? v.length : pos, ch = v[at] || ' ';
-    const left = r.left + parseFloat(cs.borderLeftWidth || 0) + parseFloat(cs.paddingLeft || 0) + ctx.measureText(v.slice(0, at)).width - inp.scrollLeft;
+    const ls = parseFloat(cs.letterSpacing) || 0; // (asl's fields: 10 pixels a cell, the letter and its spacing: the emulator)
+    const left = r.left + parseFloat(cs.borderLeftWidth || 0) + parseFloat(cs.paddingLeft || 0) + ctx.measureText(v.slice(0, at)).width + at * ls - inp.scrollLeft;
     // (the cell over the field's own line box, so its character sits where the field's does)
+    // (--am-cursor-dy: the cell's rows start that many below the field's line box, where the field's text sits higher in its cell: asl's)
+    const dy = parseFloat(cs.getPropertyValue('--am-cursor-dy')) || 0;
+    let vpx = 0;
+    if (dy && inp.parentNode) { const pv = el('span', { style: 'position:absolute;visibility:hidden;height:calc(100 * var(--v))' }); inp.parentNode.append(pv); vpx = pv.getBoundingClientRect().height / 100; pv.remove(); }
     const top = r.top + parseFloat(cs.borderTopWidth || 0) + parseFloat(cs.paddingTop || 0);
-    const h = r.bottom - parseFloat(cs.borderBottomWidth || 0) - parseFloat(cs.paddingBottom || 0) - top;
+    const h = r.bottom - parseFloat(cs.borderBottomWidth || 0) - parseFloat(cs.paddingBottom || 0) - top + dy * vpx;
     // (past the text the cell is the font's nominal width, tf_XSize, as Kickstart 2.04 drew it: 7 pixels after "Rover" in HoFont 13,
     // where a space is 4; the program's fonts' XSize read from their files, topaz 8's 8. In the field's own pixel unit, --u)
-    let cw = ctx.measureText(ch).width;
+    let cw = ctx.measureText(ch).width + ls;
     const xs = at >= v.length ? XSIZE[String(cs.fontFamily).replace(/["']/g, '').split(',')[0].trim().replace(/Tall$/, '')] : 0;
     if (xs && inp.parentNode) {
       const probe = el('span', { style: 'position:absolute;visibility:hidden;width:calc(100 * var(--u))' });
       inp.parentNode.append(probe); const u = probe.getBoundingClientRect().width / 100; probe.remove();
-      if (u > 0) cw = xs * u;
+      if (u > 0) cw = xs * u + ls;
     }
-    Object.assign(box.style, { left: left + 'px', top: top + 'px', width: Math.max(1, cw) + 'px', height: Math.max(1, h) + 'px', font: ctx.font, lineHeight: cs.lineHeight });
+    Object.assign(box.style, { left: left + 'px', top: top + 'px', width: Math.max(1, cw) + 'px', height: Math.max(1, h) + 'px', font: ctx.font, lineHeight: cs.lineHeight,
+      background: dy ? `linear-gradient(transparent ${dy * vpx}px, var(--am-red) 0)` : '' }); // (the cell dy rows down, its letter where the field's is)
     box.textContent = ch;
     box.hidden = left < r.left || left > r.right;
   };
@@ -1997,7 +2003,7 @@ function openAsl(mode) {
   bar.append(gadget('zoom', 'Zoom', () => {}), gadget('depth', 'Depth', () => a.closeModal()));
   win.append(el('div', { class: 'am-sizeg', 'aria-hidden': 'true' }));
   fileIn.addEventListener('keydown', (e) => { if (e.key === 'Enter') { e.preventDefault(); go(); } });
-  if (isNew) { fileIn.focus(); fileIn.setSelectionRange(0, 0); }
+  fileIn.focus(); fileIn.setSelectionRange(0, 0); // (asl activates the File field, for Open as for New: the emulator, full-22dec/asl-open.png)
   requestAnimationFrame(() => { if (scr._sync) scr._sync(); });
   return true;
 }

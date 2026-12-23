@@ -416,7 +416,7 @@ supply) can settle these:
 - ~~**The sizing gadget** and the pressed window gadgets~~: settled on the emulator, 17 Dec 2026 ("On the emulator, Kickstart 2.04").
 - ~~**Complementing pictures**~~: settled on the emulator, 22 Dec 2026 ("Settled on the emulator, 22 Dec 2026", below).
 - ~~**"Typ verschrotten" ticked**~~: settled on the emulator, 22 Dec 2026 (below). **The ASL requester's exact layout and sizes:**
-  measured on the emulator, not changed (below).
+  measured on the emulator, ~~not changed~~ lined up with it 23 Dec 2026 (below).
 - ~~**Which Kickstart the captures used**~~: the window gadgets are now Kickstart 2.04's, from the emulator (17 Dec 2026).
 - ~~**The order within the explored-planets list**~~ (read 22 Dec 2026: `FUN_0011468c` is the
   star's quality for the player, -1 unexplored, as DOS 2.0's; `FUN_00123294` sorts nobody's by it,
@@ -703,7 +703,22 @@ What changed (each from the emulator unless a routine is named):
   bevel reversed), Comp 0 comes out, and the red ring of the last gadget used moves from Ok, ok to the row: a row above and below, two
   pixels at the sides, its top-right corner pixel left out, as round the default. The skin now does the same (`.am-plring`), with
   room for the ring inside the list's clip and the rows where they were; the sampled pixels match.
-- **The ASL requester** (301 × 222 on the emulator against the skin's 277 × 211, from Jake's captures): not lined up yet.
+- ~~**The ASL requester** (301 × 222 on the emulator against the skin's 277 × 211, from Jake's captures): not lined up yet.~~
+  **Lined up 23 Dec 2026** with the private repo's `audit/amiga-2.1/captures-ks204-emu/full-22dec/asl-open.png`, pixel by pixel in
+  the window's own coordinates (the skin's at the same 640 × 512, 1:1). The window is 302 × 224 with its frame (the earlier 301 × 222
+  left out the right and bottom black lines). The list's ridge spans X 12-289, Y 20-131. The scroller is black from Y 22 to 109, with
+  asl's two arrows at its foot (Y 111-120 and 121-130), drawn pixel for pixel. Each row is 9 high, its "(Drw)" cell 61 wide in grey
+  letters on the gold. The Pattern, Drawer and File gadgets are ridges, white then black, X 90-289, 15 rows from Y 141, 160 and 179,
+  their labels right-aligned to X 79. The buttons are 64 × 12 at X 10, 82, 154 and 226, Y 198. The title starts at X 31, and the
+  close, zoom and depth gadgets are an active window's. The sizing gadget is drawn pixel for pixel. Topaz takes 10 pixels a letter
+  there (a letter and 2 of spacing), and the string cursor's cell takes the same 10 × 9 (ui.js `stringCursor`, `--am-cursor-dy`).
+  Behaviour seen there: Open, as well as New, starts with the File field active, and an active asl field gets no red frame (the
+  program's own fields keep theirs). The frame, the gadgets and the cursor's rows now match row for row and column for column, and the text's rows too (its columns to a pixel). What still differs
+  (about 3 % of the window's pixels): the letters' shapes (the emulator's Topaz is a little wider: "Cancel" is 55 pixels wide there,
+  52 here), the corners of the ridges (Intuition's diagonal corner pixels), the File cursor 1 pixel right of the emulator's, and the
+  content (the page lists the saved game; the capture shows the mouse pointer). Where asl puts the window is not taken from the
+  emulator (X 25, under the bar): the program's tag list sets ASL_TopEdge and ASL_Height (German 2.0 `regs.c`, the tags 0x80080004
+  and 0x80080006) from values not read yet, so the skin still centres it.
 - ~~**The main screen** (panels, map frame) not yet compared since this change of rule.~~ **Compared 23 Dec 2026** with the private
   repo's `audit/amiga-2.1/captures-ks204-emu/raw-normal.png` (the skin's MEGALOMARS at the same 640 × 512, 1:1), panel by panel at
   the best offset, and with Jake's `captures-ks204/amiga21-ks204-shot162.png` where it shows the same panel. **Fixed:** the fleet panel's
@@ -746,7 +761,7 @@ Amiga pixel:
   2 rows taller than Jake's for a cause not known (17 Dec, above), and asl.library sizes its window from the fonts, so the
   emulator can't overrule his captures here: the skin keeps them (Jake, 22 Dec 2026: keep the Amiga skin as his captures show
   it). Later the same day Jake reversed that rule ("line up everything with what you can see"): the requester is still to
-  be lined up ("Lined up with the emulator, 22 Dec 2026", Open).
+  be lined up ("Lined up with the emulator, 22 Dec 2026", Open). **Done 23 Dec 2026** (that section).
 
 ## On the emulator, Kickstart 2.04 (17 Dec 2026)
 
