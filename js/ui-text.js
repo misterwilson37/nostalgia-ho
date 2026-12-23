@@ -81,6 +81,9 @@ root.HOUI.add([
 ['Save as an Amiga game file (.HO!)', 'Enregistrer comme fichier de partie Amiga (.HO!)', 'Als Amiga-Spieldatei speichern (.HO!)', 'Amiga oyun dosyası olarak kaydet (.HO!)', 'Guardar como archivo de partida de Amiga (.HO!)'],
 ['Saved as an Amiga game file: the Amiga’s Spaceward Ho! 2.1 opens it.', 'Enregistrée comme fichier de partie Amiga : le Spaceward Ho! 2.1 de l’Amiga l’ouvre.', 'Als Amiga-Spieldatei gespeichert: Spaceward Ho! 2.1 für den Amiga öffnet sie.', 'Amiga oyun dosyası olarak kaydedildi: Amiga’nın Spaceward Ho! 2.1’i onu açar.', 'Guardada como archivo de partida de Amiga: el Spaceward Ho! 2.1 de Amiga la abre.'],
 ['This game couldn’t be written as an Amiga game file.', 'Cette partie n’a pas pu être écrite comme fichier de partie Amiga.', 'Dieses Spiel ließ sich nicht als Amiga-Spieldatei schreiben.', 'Bu oyun Amiga oyun dosyası olarak yazılamadı.', 'Esta partida no se pudo escribir como archivo de partida de Amiga.'],
+['This game was saved by Spaceward Ho! %s. Play it in that version’s own look?', 'Cette partie a été enregistrée par Spaceward Ho! %s. La jouer avec l’apparence de cette version ?', 'Dieses Spiel wurde von Spaceward Ho! %s gespeichert. Im Aussehen dieser Version spielen?', 'Bu oyun Spaceward Ho! %s ile kaydedildi. O sürümün kendi görünümüyle oynansın mı?', 'Esta partida la guardó Spaceward Ho! %s. ¿Jugarla con el aspecto propio de esa versión?'],
+['Its own look', 'Son apparence', 'Eigenes Aussehen', 'Kendi görünümü', 'Su aspecto'],
+['This look', 'Apparence actuelle', 'Dieses Aussehen', 'Bu görünüm', 'Este aspecto'],
 ['That game file couldn’t be read.', 'Ce fichier de partie n’a pas pu être lu.', 'Diese Spieldatei ließ sich nicht lesen.', 'Bu oyun dosyası okunamadı.', 'No se pudo leer ese archivo de partida.'],
 ['Rank history…', 'Evolution du rang…', 'Rangverlauf…', 'Derece geçmişi…', 'Historial de rangos…', { fr: '~iOS' }, {fr: 'Évolution du rang…'}],
 ['Rank and Game Center…', 'Rang et Game Center…', 'Rang und Game Center…', 'Derece ve Game Center…', 'Rango y Game Center…'],
@@ -1077,7 +1080,6 @@ root.HOUI.add([
 ['No saved games yet.', 'Pas encore de partie sauvegardée.', 'Noch keine gespeicherten Spiele.', 'Henüz kayıtlı oyun yok.', 'Aún no hay partidas guardadas.'],
 ['Open a game file…', 'Ouvrir un fichier de partie…', 'Spieldatei öffnen…', 'Bir oyun dosyası aç…', 'Abrir un archivo de partida…'],
 ['Nobody has joined the game in that file yet. Join it in the original first.', 'Personne n’a encore rejoint la partie de ce fichier. Rejoignez-la d’abord dans l’original.', 'Dem Spiel in dieser Datei ist noch niemand beigetreten. Treten Sie ihm zuerst im Original bei.', 'Bu dosyadaki oyuna henüz kimse katılmadı. Önce orijinal oyunda katılın.', 'Nadie se ha unido todavía a la partida de ese archivo. Únase primero en el original.'],
-['The original’s saved game is open. Its past reports and battles don’t come with it.', 'La partie sauvegardée de l’original est ouverte. Ses anciens rapports et batailles ne sont pas repris.', 'Der Spielstand des Originals ist geöffnet. Seine früheren Berichte und Schlachten werden nicht übernommen.', 'Orijinal oyunun kaydı açıldı. Eski raporları ve savaşları birlikte gelmez.', 'La partida guardada del original está abierta. Sus informes y batallas anteriores no se incluyen.'],
 ['Achievements', 'Succès', 'Erfolge', 'Başarılar', 'Logros'],
 // ---------- the bug report and feedback windows ----------
 ['How did it go?', 'Comment ça s’est passé ?', 'Wie ist es gelaufen?', 'Nasıl geçti?', '¿Qué tal ha ido?'],

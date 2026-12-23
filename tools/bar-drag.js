@@ -20,10 +20,13 @@ const SKIN = opt('skin', 'classic'), RULES = opt('rules', ''), OS = opt('os', ''
 const sleep = (ms) => new Promise(r => setTimeout(r, ms));
 (async () => {
   const b = await pw.chromium.launch(), ctx = await b.newContext({ viewport: { width: W, height: H }, hasTouch: TOUCH, isMobile: TOUCH }), p = await ctx.newPage();
-  await p.addInitScript(() => { try { localStorage.clear(); } catch (e) {} });
+  await p.addInitScript(() => { try { localStorage.clear(); if (/[?&]form\b/.test(location.search)) localStorage.setItem('ho5.name', 'Tester'); } catch (e) {} });
   // the New Game window from the skin's own title screen (a ?rules= link can carry another skin's choice), the ruleset and look picked in it
   await p.goto(`${URL0}index.html?skin=${SKIN}`); await sleep(800);
-  await p.click('#tnew').catch(() => {}); await p.waitForSelector('form.newgame', { state: 'attached', timeout: 15000 }); // (the iOS and Android skins keep the form hidden behind their own screens)
+  await p.click('#tnew', { timeout: 4000 }).catch(() => {});
+  if (!await p.waitForSelector('form.newgame', { state: 'attached', timeout: 8000 }).catch(() => null)) { // (the DOS and Windows 3.1 screens open on their licence and startup windows: the form by its link)
+    await p.goto(`${URL0}index.html?skin=${SKIN}&form${OS ? '&os=' + OS : ''}&rules=${RULES || 'dos'}`); await p.waitForSelector('form.newgame', { state: 'attached', timeout: 15000 });
+  } // (the iOS and Android skins keep the form hidden behind their own screens)
   const picked = await p.evaluate(([r, os, skin]) => {
     const f = document.querySelector('form.newgame'), ed = f.querySelector('select[name=rules]');
     if (r && ed) { const o = ed.querySelector(`option[value="${r}"]`), fs = f.querySelector('select[name=version]'); if (fs && o && o.dataset.family) { fs.value = o.dataset.family; fs.dispatchEvent(new Event('change')); } ed.value = r; ed.dispatchEvent(new Event('change')); }

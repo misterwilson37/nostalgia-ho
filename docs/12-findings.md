@@ -80,9 +80,11 @@ routines, 0 gaps), and the skin's screens were compared with Jake's captures ("R
      (`tools/skin-endgame.js 12 conquer mac12`, in French). ~~One difference, not fixed: while the box is up the program's bubble still
      shows the report before; the remake's already shows the winning one.~~ Fixed 21 Dec 2026: in 1.2F's rules the step from the
      report before opens the box and Name a Star over that report's bubble, and the winning report shows once they close
-     (`T.winOverLastReport` in `js/skins/mac12/ui.js`, read in the classic skin's report step; checked with a copy of
-     `tools/skin-endgame.js` that notes the bubble behind each window). Not checked: whether the click sound of the step comes before the
-     box or after it (the remake plays it as the bubble changes). 2.0.1 keeps the earlier order (not seen).
+     (checked with a copy of `tools/skin-endgame.js` that notes the bubble behind each window). ~~Not checked: whether the step's click
+     sound comes before the box or after it; 2.0.1 keeps the earlier order.~~ **Settled from the code 23 Dec 2026:** `GoToNextAnnouncement @131406` runs the report's action (the box, then Name a Star), then draws the bubble, then plays
+     its sound, as the remake does. The You Lost box comes the same way, which the remake had after its report. And it is not 1.2F's alone: 2.0.1 (@13135e), 3.0.1 (@161bc8), the Mac 4.0.5 (@152184), Windows
+     2.0 (`FUN_10c0_116b`) and the Amiga 2.1 (0x10f736) have the same step; Windows 4.0.5's is another. Now a rule, `boxBeforeReport` (`js/rules-dos.js`; false in `js/rules-405.js`); won and lost games
+     run in the browser in 1.2F, 2.0.1, DOS, Windows 3.1, the Amiga, 3.0.1 and both 4.0.5s.
    - **The veil:** at 0 % the whole picture is drawn with every other pixel white, at 4 % a strip at the left is plain: the pen mode
      read from the code (CONFIRMED).
 3. ~~**Lost captures**~~ **Back 7 Dec 2026:** `audit/mac-1.2F/captures-system6-jake2/` (Jake's second System 6 set, cited below

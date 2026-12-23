@@ -15,8 +15,13 @@
 @font-face { font-family: "Microsoft Sans Serif"; src: url("../../assets/skins/dos/fonts/win31-mssansserif8-bold.ttf") format("truetype"); font-weight: 700; font-display: block; }
 @font-face { font-family: "Win31 Arial 11"; src: url("../../assets/skins/dos/fonts/win31-arial11.ttf") format("truetype"); font-weight: 400; font-display: block; }
 @font-face { font-family: "Win31 Arial 11"; src: url("../../assets/skins/dos/fonts/win31-arial11-bold.ttf") format("truetype"); font-weight: 700; font-display: block; }
+@font-face { font-family: "Win31 Arial 11"; src: url("../../assets/skins/dos/fonts/win31-arial11-italic.ttf") format("truetype"); font-weight: 400; font-style: italic; font-display: block; }
 @font-face { font-family: "Win31 System"; src: url("../../assets/skins/dos/fonts/win31-system.ttf") format("truetype"); font-display: block; }
 @font-face { font-family: "Win31 Fixedsys"; src: url("../../assets/skins/dos/fonts/win31-fixedsys.ttf") format("truetype"); font-display: block; }
+/* (the dialogs' words with the faces' own heights in Windows, 13 over and 3 under the line, Fixedsys 12 and 3, so a 16- or 15-pixel line stands where DrawText put it: every word of the
+   dialogs was a pixel high; measured on eight captures, 23 Dec 2026) */
+@font-face { font-family: "Win31 System D"; src: url("../../assets/skins/dos/fonts/win31-system.ttf") format("truetype"); font-display: block; ascent-override: 100%; descent-override: 23.077%; line-gap-override: 0%; }
+@font-face { font-family: "Win31 Fixedsys D"; src: url("../../assets/skins/dos/fonts/win31-fixedsys.ttf") format("truetype"); font-display: block; ascent-override: 100%; descent-override: 25%; line-gap-override: 0%; }
 html { font-synthesis: none; -webkit-font-smoothing: none; -moz-osx-font-smoothing: grayscale; font-smooth: never; text-rendering: optimizeSpeed; }
 body { font-size: 11px; }
 #menubar, .mbtn, .dropdown button, #menubar .logo, .wtitle span, button:not(.quiet) { font-family: "Win31 System", "MS Sans Serif", sans-serif; font-size: 13px; font-weight: normal; }

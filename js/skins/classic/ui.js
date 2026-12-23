@@ -2260,10 +2260,14 @@ function renderMsg0() {
     card.append(body);
     const next0 = () => { if (m.star != null) { UI.sel = m.star; renderPanel(); } UI.msgIdx++; if (!(typeof T.quietNext === 'function' ? T.quietNext() : T.quietNext)) Sound.play(7001); renderMsg(); draw(); };
     // the winner's report has opened the version's win windows as it came up (below); a Next that finds them still pending opens them
-    // (T.winOverLastReport(): a skin whose program opens the win windows as the step leaves the report before the winner's, over that
-    // report's bubble, and shows the winner's report once they close: 1.2F, Basilisk II 20 Dec 2026)
-    const nx = UI.inbox[UI.msgIdx + 1], winNext = () => !!(T.winOverLastReport && T.winOverLastReport() && winReport(nx) && winPending() && !UI.modal);
-    const next = () => (winReport(m) && winPending()) || winNext() ? openWinWindows(next0) : next0();
+    // (rs.boxBeforeReport: 1.2 to the Mac 4.0.5 open the win windows, and the You Lost one, as the step leaves the report before, over that
+    // report's bubble, and show the winner's or the loser's report once they close)
+    const nx = UI.inbox[UI.msgIdx + 1], early = () => HO.rules(G).boxBeforeReport && !UI.modal;
+    const next = () => {
+      if ((winReport(m) && winPending()) || (early() && winReport(nx) && winPending())) return openWinWindows(next0);
+      if (early() && lostReport(nx) && !nx.lostSeen) { nx.lostSeen = true; save(); return openYouLost(next0); }
+      next0();
+    };
     card.addEventListener('click', guard(next));
     card.addEventListener('keydown', guard((e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); next(); } }));
     if (m.star != null) { UI.sel = m.star; if (modern()) centerOn(m.star); renderPanel(); draw(); }
@@ -6242,11 +6246,11 @@ function gameFile(f, next) {
     // an Amiga 2.0 or 2.1 game file (its text line ends LF where a PC's has CR LF): js/gamefile20.js, which writes them too
     if (A && u.length > 0x30 && u[0x1c] === 0x0a && O && O.is(u)) {
       let g; try { g = A.toGame(HO, u, {}); } catch (x) { console.warn(x); toast('That game file couldn’t be read.'); return; }
-      return next(HO.save(g), true);
+      return next(HO.save(g), 'amiga');
     }
     if (!O || !O.is(u)) return next(new TextDecoder().decode(u), false);
     let g; try { g = O.convert(u, { name: lsGet('ho5.name') || '' }).G; } catch (x) { console.warn(x); toast(x.empty ? 'Nobody has joined the game in that file yet. Join it in the original first.' : 'That file isn’t a saved game this remake can read.'); return; }
-    next(HO.save(g), true);
+    next(HO.save(g), O.from(u));
   }, () => toast('That file couldn’t be read.'));
 }
 function openSavedGames(id) {
@@ -6254,7 +6258,7 @@ function openSavedGames(id) {
   const S = screensOf(id) || {}, L = savedGames(id);
   const fileIn = el('input', { type: 'file', accept: GAMEFILES, hidden: true, onchange: (e) => {
     const f = e.target.files[0]; if (!f) return;
-    gameFile(f, (t, old) => { if (old) return importPlain(t, true); withUnlocked(t, (t) => { try { HO.load(t); } catch (x) { toast('That file isn’t a saved game this remake can read.'); return; } localStorage.setItem('ho5.save', t); closeScreen(); continueGame(); }); });
+    gameFile(f, (t, old) => { if (old) return importPlain(t, old); withUnlocked(t, (t) => { try { HO.load(t); } catch (x) { toast('That file isn’t a saved game this remake can read.'); return; } localStorage.setItem('ho5.save', t); closeScreen(); continueGame(); }); });
   } });
   const open = (g) => { if (G) save(); localStorage.setItem('ho5.save', g.data); closeScreen(); continueGame(); };
   const download = (g) => {
@@ -6586,12 +6590,14 @@ function amigaJoin() {
 function importGame() {
   const fileIn = el('input', { type: 'file', accept: GAMEFILES, hidden: true, onchange: () => {
     const f = fileIn.files[0]; fileIn.remove();
-    if (f) gameFile(f, (t, old) => old ? importPlain(t, true) : importText(t));
+    if (f) gameFile(f, (t, old) => old ? importPlain(t, old) : importText(t));
   } });
   document.body.append(fileIn); fileIn.click();
 }
 const importText = (t) => withUnlocked(t, importPlain);
-function importPlain(t, old) { // (old: from the original program, js/ho2-save.js)
+// The program an original's file came from (HO2SAVE.from), its name and the skin and look that are it
+const FROM20 = { dos: ['2.0 (DOS)', 'dos', 'dos'], win31: ['2.0 (Windows 3.1)', 'dos', 'win31'], amiga: ['2.x (Amiga)', 'amiga', 'workbench'] };
+function importPlain(t, old) { // (old: the original program it was saved by, a key of FROM20)
   let g;
   try { g = HO.load(t); } catch (x) { g = null; }
   if (!g || !Array.isArray(g.players) || !Array.isArray(g.stars)) { toast('That file isn’t a saved game this remake can read.'); return; }
@@ -6599,7 +6605,25 @@ function importPlain(t, old) { // (old: from the original program, js/ho2-save.j
   if (online) { delete g.online; t = HO.save(g); } // a local game from here on
   const go = () => {
     if (G && G.online) leaveOnlineView();
-    if (openGameText(t)) toast(online ? 'This was an online game. It opens here as a local game, every player on this computer: nothing done in it reaches the online game.' : old ? 'The original’s saved game is open. Its past reports and battles don’t come with it.' : 'The imported game is open.');
+    // a file of another version's than the look in use: offered its own (Jake, 23 Dec 2026)
+    const F = FROM20[old], H = window.HOSKINS;
+    if (F && H && H.list.some(s => s.id === F[1]) && (H.current !== F[1] || H.os !== F[2])) return askLook(F);
+    open();
+  };
+  // (a window of the remake's own, not a skin's Yes/No box: the second button opens the game too, and closing it opens it in this look)
+  const askLook = (F) => {
+    let to = null;
+    const b = (words, cls, look) => el('button', { type: 'button', class: cls, onclick: () => { to = look; closeModal(); } }, words);
+    modal('Open…', el('div', null, el('p', null, `This game was saved by Spaceward Ho! ${F[0]}. Play it in that version’s own look?`), el('div', { class: 'btns right' }, b('This look', 'quiet', null), b('Its own look', '', F))),
+      { cls: 'small alert', onClose: () => { if (to) own(to); else open(); } });
+  };
+  const own = (F) => { // the game kept as the one to go on with, in the other skin (or its other look)
+    g.opts.os = F[2]; t = HO.save(g);
+    if (window.HOSKINS.current === F[1]) return open();
+    if (G) save(); G = null; localStorage.setItem('ho5.save', t); lsSet('ho5.save.when', String(Date.now())); window.HOSKINS.switchTo(F[1], F[2]);
+  };
+  const open = () => {
+    if (openGameText(t) && !old) toast(online ? 'This was an online game. It opens here as a local game, every player on this computer: nothing done in it reaches the online game.' : 'The imported game is open.');
   };
   // a game in progress (playing, or waiting behind Continue) is asked about
   // first; an online game's copy here is only a cache, so it isn't
@@ -7658,6 +7682,9 @@ function continueGame(resumed) {
   useSounds(soundsWanted(), () => {
     if (hotSeat()) { hideTitle(); fit(); draw(); handOver(me()); return; }
     hideTitle(); UI.sel = openingSel(); UI.fitted = false; fit(); renderPanel(); draw();
+    // 2.0 opens a game at this year's reports, from its "updated to the year" on (WINHO FUN_1050_08cf, FUN_10c0_0eca, FUN_10c0_14bd; seen in DOSBox, 23 Dec 2026),
+    // and shows none in a year without one, the first
+    if (HO.rules(G).id === 'dos') { showMessages(); if (!me().inbox.some(m => /updated to the year/.test(m.text))) { UI.msgIdx = UI.inbox.length; renderMsg(); } if (T.gameLoaded) T.gameLoaded(resumed === true); return; }
     if (resumed !== true || !me().inbox.length) me().inbox = [{ text: `Welcome back. It’s the year ${G.year}.`, icon: 'm9024' }];
     showMessages();
     if (T.gameLoaded) T.gameLoaded(resumed === true); // (a skin's start-up over the loaded game: the Palm's splash)

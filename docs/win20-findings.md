@@ -431,4 +431,6 @@ WINHO.EXE makes its own faces with no name, only "swiss, variable" (FUN_10c8_01d
 bold, not MS Sans Serif, which the look had used (the letters and the widths of the running program and of Jake's captures say so). `tools/extract/win31-arial.py` draws them as Windows 3.1 did,
 one square a pixel (`assets/skins/dos/fonts/win31-arial11.ttf`, `-bold`), for the panel, the players and the budget. The queue's lines and the budget's heading are Small Fonts, budget rows 14 apart, four
 of them. Measured on `win20-orig-256-panel-2450.png` (private repo); the changes the DOS look shares are in `docs/dos20-findings.md`, "The left panel".
-**Open:** the other windows that draw their own words (the report bubble, Reports, battles) still use MS Sans Serif where they may be Arial too: not compared.
+~~Open: the other windows that draw their own words~~ **Compared 23 December 2026**, each beside the running program in 16 colours (`win20-orig-vga16-*.png`, private repo): the report bubble, Reports and
+the battle window draw in Arial 11 too, and now do; every word of the bar, the menus, the captions, the dialogs and the battle window stands on the program's pixels (kept: a menu's shortcut keys are a pixel off at most). The dialogs' words were a pixel high
+and the buttons' on half pixels (`js/os/win31.css`, `js/skins/dos/win31/dialog.js`). A dimmed button's word is a black checker, a focused one has the grey dotted frame. A colony under its least share is in italics (`docs/dos20-findings.md`).
