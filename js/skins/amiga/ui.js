@@ -1122,7 +1122,7 @@ function openShipyard(sid) {
     const listBox = el('div', { class: 'am-ytypes' });
     for (const d of p.designs.filter(x => !x.scrapped && types.includes(x.type))) {
       const cap = `${d.name} (${d.W}/${d.S}) ${className(d.type)}`;
-      listBox.append(el('div', { class: 'am-ytype' + (sel === d.id ? ' sel' : '') + (d.scrap301 ? ' scrap' : ''), role: 'button', tabindex: 0,
+      listBox.append(el('div', { class: 'am-ytype' + (sel === d.id ? ' sel' : '') /* (a type marked to be scrapped is drawn as any other: FUN_001214e2 reads no +0x26) */, role: 'button', tabindex: 0,
         onclick: () => {
           sel = d.id;
           const q = s.queue || [], open = q.slice(0, slots).some(x => x.did === d.id) || q.length < slots;
@@ -1162,7 +1162,7 @@ function openTypes() {
   const render = () => {
     const ds = live(); if (!ds.some(d => d.id === cur)) cur = ds.length ? ds[0].id : null;
     const d = ds.find(x => x.id === cur), n = count();
-    const listBox = el('div', { class: 'am-tlist' }, ...ds.map(x => el('div', { class: 'am-ytype' + (x.id === cur ? ' sel' : '') + (x.scrap301 ? ' scrap' : ''), role: 'button', tabindex: 0,
+    const listBox = el('div', { class: 'am-tlist' }, ...ds.map(x => el('div', { class: 'am-ytype' + (x.id === cur ? ' sel' : ''), role: 'button', tabindex: 0,
       onclick: () => { cur = x.id; render(); } }, shipCanvas(x), el('div', { class: 'am-ycap ' + capFont(`${x.name} (${x.W}/${x.S}) ${className(x.type)}`, 120) }, `${x.name} (${x.W}/${x.S}) ${className(x.type)}`))));
     const c = d ? HO.designCost(G, d) : null;
     const fig = (k, v) => [el('span', null, k), el('span', null, v)];

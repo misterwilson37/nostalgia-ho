@@ -718,7 +718,7 @@ Amiga pixel:
   sub-pixel edges it brings. (Schiffsbau's selected type keeps the old invert: not seen on the emulator.)
 - **"Scrap Type" ("Typ verschrotten") ticked**: the "on" radio, recessed and filled with pen 6. The skin drew a box; it now
   draws the radio, and both states match the emulator with no pixel different. The dark-red frame round it after the click
-  is the program's mark on the last gadget used, as it was on Name before. **Open:** the skin strikes a marked type's name through in the list (`.am-ytype.scrap`), which nothing read sources; right after the tick the emulator's list showed the name unchanged, but the list may not have been redrawn then.
+  is the program's mark on the last gadget used, as it was on Name before. ~~**Open:** the skin strikes a marked type's name through in the list (`.am-ytype.scrap`), which nothing read sources; right after the tick the emulator's list showed the name unchanged, but the list may not have been redrawn then.~~ **Settled 23 Dec 2026:** the list's row (German 2.0 `FUN_001214e2`: the picture by `FUN_001184d4`/`FUN_00117cfe`, the words by `FUN_00117ac4`) reads nothing of the type's +0x26, which only the Typen Manager's toggle sets and shows (`FUN_00122412`, `FUN_00121ff0`). So a marked type is drawn as any other; the strike-through is gone.
 - **Neues Spiel's file name**: the requester proposes string 26, "Mars.Ho!" in German and "MegaloMars.Ho!" in the English;
   the skin had "Mars.Ho!" in every language (fixed). The game then took "MEGALOMA" as the galaxy's name in the title bar (the
   file name in capitals, cut to 8 letters, from this one case); the remake keeps the name as typed. ~~Where the program makes

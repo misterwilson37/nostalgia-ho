@@ -513,7 +513,6 @@ html.amiga .am-ylist { left: calc(360 * var(--u)); top: calc(24 * var(--v)); wid
 html.amiga .am-ytypes, html.amiga .am-tlist { position: absolute; left: 0; top: 0; width: calc(124 * var(--u)); height: 100%; overflow: hidden; }
 html.amiga .am-ytype { position: relative; width: calc(124 * var(--u)); height: calc(54 * var(--v)); margin-bottom: calc(1 * var(--v)); background: var(--am-grey); box-shadow: inset calc(1 * var(--u)) 0 0 #fff, inset calc(-1 * var(--u)) 0 0 #000, inset 0 calc(1 * var(--v)) 0 #fff, inset 0 calc(-1 * var(--v)) 0 #000, inset calc(2 * var(--u)) 0 0 #fff, inset calc(-2 * var(--u)) 0 0 #000; cursor: pointer; }
 html.amiga .am-ytype.sel { outline: calc(1 * var(--v)) solid var(--am-red); outline-offset: 0; box-shadow: inset calc(1 * var(--u)) 0 0 #fff, inset calc(-1 * var(--u)) 0 0 #000, inset 0 calc(1 * var(--v)) 0 #fff, inset 0 calc(-1 * var(--v)) 0 #000, inset calc(2 * var(--u)) 0 0 #fff, inset calc(-2 * var(--u)) 0 0 #000, 0 0 0 calc(1 * var(--u)) var(--am-red); z-index: 1; }
-html.amiga .am-ytype.scrap .am-ycap { text-decoration: line-through; }
 html.amiga .am-ylist > .am-prop { position: absolute; left: calc(128 * var(--u)); top: 0; width: calc(16 * var(--u)); height: 100%; }
 html.amiga .am-ybtns { inset: 0; pointer-events: none; }
 html.amiga .am-ybtns .am-btn { pointer-events: auto; top: calc(210 * var(--v)); width: calc(80 * var(--u)); }
