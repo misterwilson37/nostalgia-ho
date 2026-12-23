@@ -142,6 +142,8 @@ function aiTurn(G, p) {
   saveFleets(C);
   resolveSpending(C);
   // ScrapFleetsAndTypes @a0e02 then scraps what was marked, first thing in the turn
+  // (a person's on Auto Play are only marked: scrapMarked20 of js/rules-dos.js then scraps them, with the reports ScrapFleetsAndTypes writes for a person)
+  if (p.human) { for (const f of C.scrapF) if (G.fleets.includes(f)) f.scrap301 = true; for (const d of C.scrapD) d.scrap301 = true; return; }
   for (const f of C.scrapF) if (G.fleets.includes(f)) scrapFleet(G, f);
   for (const d of C.scrapD) { if (inService(G, p, d)) scrapDesign(G, p.id, d.id); else d.scrapped = true; }
 }
@@ -187,6 +189,7 @@ function maintainShipTypes(C) {
       if (type === 'colony' && spec.M > 1) spec.M = trunc(spec.M / 3);
       spec.W = Math.max(1, spec.W); spec.S = Math.max(1, spec.S);
       const d = findOrCreateDesign(G, p, spec);
+      if (d && d.w20 == null && !d.built) d.w20 = -1; // (+0x20 of its record in the saved game: MaintainShipTypes @93cdc; nothing reads it)
       if (!live.includes(d)) nTypes++;
       C.scrapD.delete(d); if (d.scrap301) d.scrap301 = false; // (the remake reuses a design of the same make: kept)
       C.T[type] = d;
@@ -650,7 +653,12 @@ function goAttack(C, src, target) {
     if (f.owner !== p.id || C.used.has(f) || f.star == null || classOf(G, f) !== 'fighter') continue;
     if (fleetPower(G, f, C.att) < need + 1) continue;
     // 1.2 checks the route from the source colony, wherever the fleet is
-    if (pathOK(G, p, src, target, maxR(G, f) - used(G, f), maxR(G, f))) { C.used.add(f); cls[target] = 5; orderMove(G, f, target); return; }
+    if (pathOK(G, p, src, target, maxR(G, f) - used(G, f), maxR(G, f))) {
+      C.used.add(f); cls[target] = 5; delete f.leg20; orderMove(G, f, target);
+      const d = starDist(G, src, target);
+      if (f.star !== src && f.star !== target && d <= maxR(G, f) - used(G, f)) { f.dest = target; f.path = null; f.routeTo = null; f.leg20 = { to: target, d }; } // one leg: flown with that colony's distance (js/rules-dos.js legDist20)
+      return;
+    }
     if (used(G, f) !== 0 && cls[f.star] > 7) { C.used.add(f); return; }
   }
   // (need + 1) / attack + 1 fighters, and their metal (asm @926dc; 2.0 the same)

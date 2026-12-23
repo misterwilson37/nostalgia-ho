@@ -1880,7 +1880,7 @@ function departures(G, fs = G.fleets) {
     // rs.departs(G, f): a ruleset's own test of whether a fleet with orders
     // leaves now; false keeps it waiting with its orders, saying nothing (5.0.5)
     if (rs.departs && !rs.departs(G, f)) continue;
-    const d = starDist(G, f.star, f.dest);
+    const d = rs.legDist ? rs.legDist(G, f) : starDist(G, f.star, f.dest); // (rs.legDist: the 2.0 family's computers' fighters, js/rules-dos.js)
     if (d > f.fuel + 1e-9) {
       if (f.path) { msg(G, f.owner, `Your fleet of ${fleetLabel(G, f)} is waiting to refuel before it can continue on to ${G.stars[f.dest].name}.`, { icon: 'm9038', star: f.star, quiet: true }); continue; }
       f.dest = null; continue;
@@ -1990,7 +1990,7 @@ function battleNews(G, sid, b) {
     const won = mine > 0 && !anyEnemyAlive || (o === planetOwner && !planetDied && !anyEnemyAlive);
     // (a battle lost is no look at the star: the originals date it in a field of its own, x12.by, x301.by, by505, and leave the record's year; a game
     // played on in 1.2F, 23 Dec 2026)
-    if (mine > 0 || (o === s.owner)) observe(G, p, sid);
+    if (mine > 0 || (o === s.owner)) { if (!rules(G).exploresAfterBattle) observe(G, p, sid); }
     else { k.battle = true; k.explored = k.explored; if (!k.explored) k.battleOnly = true; k.owner = Object.keys(survivors).map(Number).find(x => x !== o && survivors[x] > 0) ?? k.owner; if (!rules(G).battleEverywhere) k.seen = nowTurn(G); k.enemyShips = Object.keys(survivors).filter(x => +x !== o).reduce((a, x) => a + survivors[x], 0); }
     if (!p.human) { if (p.ai && AI.noteBattle) AI.noteBattle(G, p, rec, won); continue; }
     if (b.reported) continue; // the ruleset wrote its own reports (Mac 1.2: one pair a duel)

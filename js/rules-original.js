@@ -1167,8 +1167,8 @@ function refuel(G) {
         let eaten = 0;
         while (f.fuel < max && popU(s) >= n * 200 + 100) { f.fuel++; setPopU(s, popU(s) - n * 200); eaten += n * 200; }
         if (eaten) {
-          msg(G, p.id, `Your fleet of ${fleetLabel(G, f)} has eaten ${num(G, eaten * 1000)} people while refueling at ${s.name}.`, { icon: 'm9026', sound: 7013, star: s.id });
-          if (s.owner !== p.id) msg(G, s.owner, `${p.name}’s fleet of biologicals has eaten ${num(G, eaten * 1000)} people while refueling at ${s.name}.`, { icon: 'm9026', sound: 7013, star: s.id });
+          msg(G, p.id, `Your fleet of ${fleetLabel(G, f)} has eaten ${num(G, eaten)} people while refueling at ${s.name}.`, { icon: 'm9026', sound: 7013, star: s.id });
+          if (s.owner !== p.id) msg(G, s.owner, `${p.name}’s fleet of biologicals has eaten ${num(G, eaten)} people while refueling at ${s.name}.`, { icon: 'm9026', sound: 7013, star: s.id });
         }
       }
     }
@@ -1360,8 +1360,8 @@ function meteors(G, p) {
       f.colonists = (f.colonists || 0) + x; kill -= x; saved += x;
     }
     setPopU(s, popU(s) - kill);
-    msg(G, p.id, `Oh no! ${num(G, kill * 1000)} people were killed when a heavy meteor shower hit ${s.name}.`, { icon: 'm9021', sound: 8000, star: s.id });
-    if (saved) msg(G, p.id, `${num(G, saved * 1000)} people managed to escape the meteor shower at ${s.name} by fleeing to the orbiting colony ship(s).`, { icon: 'm9021', star: s.id });
+    msg(G, p.id, `Oh no! ${num(G, kill)} people were killed when a heavy meteor shower hit ${s.name}.`, { icon: 'm9021', sound: 8000, star: s.id });
+    if (saved) msg(G, p.id, `${num(G, saved)} people managed to escape the meteor shower at ${s.name} by fleeing to the orbiting colony ship(s).`, { icon: 'm9021', star: s.id });
     if (popU(s) <= 0) { msg(G, p.id, `The meteor shower destroyed your colony at ${s.name}.`, { icon: 'm9036', star: s.id }); s.owner = -1; s.pop = 0; }
   }
 }
@@ -1426,7 +1426,7 @@ function randomEvents(G) {
     const p = G.players[s.owner], m = thrown[sid];
     const kill = Math.min(popU(s), m * RI(G, 40, 60));
     setPopU(s, popU(s) - kill);
-    msg(G, p.id, `The shock wave from the supernova threw ${num(G, m)} metal at ${s.name}, killing ${num(G, kill * 1000)} people.`, { icon: 'm9036', star: s.id });
+    msg(G, p.id, `The shock wave from the supernova threw ${num(G, m)} metal at ${s.name}, killing ${num(G, kill)} people.`, { icon: 'm9036', star: s.id });
     if (popU(s) <= 0) { s.owner = -1; s.pop = 0; msg(G, p.id, `The meteor shower destroyed your colony at ${s.name}.`, { icon: 'm9036', star: s.id }); }
     else { p.metal += m; s.metal = Math.max(0, s.metal - m); }
   }
@@ -1941,7 +1941,7 @@ function react505(G, p) {
     const m = G.thrown505[sid]; if (!m) continue;
     const s = G.stars[sid], kill = Math.min(popU(s), m * RI(G, 40, 60));
     setPopU(s, popU(s) - kill);
-    rep(G, p, 0x43c, [num(G, m), s.name, num(G, kill * 1000)], { icon: 'm9036', star: sid });
+    rep(G, p, 0x43c, [num(G, m), s.name, num(G, kill)], { icon: 'm9036', star: sid });
     if (popU(s) === 0) { rep(G, p, 0x438, [s.name], { icon: 'm9036', star: sid }); decolonize505(G, p, sid); }
     else { p.metal += m; s.metal -= m; }
   }
@@ -1982,8 +1982,8 @@ function income505(G, p) {
         const x = Math.min(c * 10 - (f.colonists || 0), kill);
         if (x > 0) { kill -= x; saved += x; f.colonists = (f.colonists || 0) + x; }
       }
-      rep(G, p, 0x431, [num(G, kill * 1000), s.name], { icon: 'm9021', sound: 3003, star: sid });
-      if (saved > 0) rep(G, p, 0x482, [num(G, saved * 1000), s.name], { icon: 'm9021', star: sid });
+      rep(G, p, 0x431, [num(G, kill), s.name], { icon: 'm9021', sound: 3003, star: sid });
+      if (saved > 0) rep(G, p, 0x482, [num(G, saved), s.name], { icon: 'm9021', star: sid });
       if (popU(s) < 1) { rep(G, p, 0x438, [s.name], { icon: 'm9036', star: sid }); decolonize505(G, p, sid); continue; }
     }
     const before = s.oInc == null ? -7501 : s.oInc, h = hab(p, s);
@@ -2077,8 +2077,8 @@ function colonizeExplore505(G, p) {
       let eaten = 0;
       while (f.fuel < max && popU(s) >= n * 200 + 100) { f.fuel++; setPopU(s, popU(s) - n * 200); eaten += n * 200; }
       if (eaten) {
-        rep(G, p, 0x402, [fleetWords505(G, f, true), num(G, eaten * 1000), s.name], { icon: 'm9026', sound: 7013, star: s.id });
-        if (owner !== p.id) rep(G, G.players[owner], 0x403, [p.name, num(G, eaten * 1000), s.name], { icon: 'm9026', sound: 7013, star: s.id });
+        rep(G, p, 0x402, [fleetWords505(G, f, true), num(G, eaten), s.name], { icon: 'm9026', sound: 7013, star: s.id });
+        if (owner !== p.id) rep(G, G.players[owner], 0x403, [p.name, num(G, eaten), s.name], { icon: 'm9026', sound: 7013, star: s.id });
       }
     }
   }
@@ -2689,7 +2689,7 @@ function aftermath505(G, sid, B) {
       k.owner = owner;
       if (x.pop > 0) {
         if (AI.note) AI.note(G, p, { code: 0x3f3, by: one });
-        msg(G, p.id, `${eName} destroyed your colony at ${s.name}. You ${myAllies}lost ${lost} of your ships. ${eName} lost ${theirs}. You lost ${num(G, x.pop * 1000)} people.`, { icon: 'm9036', sound: 2001, star: sid, battle: rec.id, won: false });
+        msg(G, p.id, `${eName} destroyed your colony at ${s.name}. You ${myAllies}lost ${lost} of your ships. ${eName} lost ${theirs}. You lost ${num(G, x.pop)} people.`, { icon: 'm9036', sound: 2001, star: sid, battle: rec.id, won: false });
         est.e16 = strOf(x.o, -1) + 1;
         est.e1a = RI(G, 1, 3) === 1 ? 0 : strOf(x.o, -1);
         est.e1e = 0; est.e22 = strOf(x.o, -1);
@@ -2708,7 +2708,7 @@ function aftermath505(G, sid, B) {
       else {
         if (AI.note && !(x.pop > 0)) AI.note(G, p, { code: 0x40c, other: one, theirLoss: theirs });
         if (!(x.pop > 0)) msg(G, p.id, `You ${myAllies}won a battle at ${s.name}. You ${myAllies}lost ${lost} of your ships. ${eName} lost ${theirs}.`, { icon: 'm9036', star: sid, battle: rec.id, won: true });
-        else msg(G, p.id, `${s.name} survived an attack from ${eName}. You ${myAllies}lost ${lost} of your ships; ${eName} lost ${theirs}. You lost ${num(G, (x.pop - popLeft) * 1000)} people.`, { icon: 'm9036', star: sid, battle: rec.id, won: true });
+        else msg(G, p.id, `${s.name} survived an attack from ${eName}. You ${myAllies}lost ${lost} of your ships; ${eName} lost ${theirs}. You lost ${num(G, x.pop - popLeft)} people.`, { icon: 'm9036', star: sid, battle: rec.id, won: true });
       }
       if (debris) {
         if (x.pop > 0 && popLeft > 0) {

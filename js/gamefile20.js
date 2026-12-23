@@ -544,7 +544,7 @@ function fromGame(HO, G, opts) {
   return build(le, recs);
 }
 
-const api = { parse, build, decode, toGame, fromGame, fromRemake, cipher, planetType, PC_TO_AMIGA, AMIGA_TO_PC };
+const api = { parse, build, decode, toGame, fromGame, fromRemake, cipher, planetType, PC_TO_AMIGA, AMIGA_TO_PC, readGMS, readGLX, readPLR, readFLT, readVUE };
 if (typeof module !== 'undefined' && module.exports) module.exports = api;
 else root.HOGameFile20 = api;
 })(this);

@@ -370,7 +370,9 @@ const MENU12 = { 129: [[0, 0], [1, 1], [2, 2], [3, 3], [4, 4], [5, 5], [6, 6], [
   133: [[0, 0], [2, 1], [4, 2], [5, 3], [6, 4], [7, 5], [8, 6]] };
 let WINDOWS12 = null;
 // (the About item says 2.0 in the English Mac 2.0.1 and 1.2 in 1.2F's French: each version keeps its own number)
-function windows12() { return WINDOWS12 || (WINDOWS12 = windowPairs(E20W, F12W, MENU12).map(([en, fr]) => (/\b1\.2\b/.test(fr) ? [en.replace(/\b2\.0\b/g, '1.2'), fr] : [en, fr]))); }
+// (Scrap Current Fleet: MENU 132's own "Recycler flotte..." is only what the item says before a fleet has been selected; SetMenuItems @e29aa then writes
+// STR# 1010.9 / .10 and leaves them there. Seen in 1.2F, 23 Dec 2026)
+function windows12() { return WINDOWS12 || (WINDOWS12 = windowPairs(E20W, F12W, MENU12).map(([en, fr]) => en === 'Scrap Current Fleet' ? [en, FR('1010', 8)] : (/\b1\.2\b/.test(fr) ? [en.replace(/\b2\.0\b/g, '1.2'), fr] : [en, fr]))); }
 // 2.0's French windows: 1.2F's, then 3.0.1F's for the English only 3.0.1 has (Mac 2.0's windows that
 // 1.2 hadn't: the same English in 3.0.1, rule 4)
 let WINDOWS20 = null;

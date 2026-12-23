@@ -540,7 +540,7 @@ rules.
 | Maximum population (`maxPopU`, `maxPop`) | max(10, 500,000 − 12 H), no bonus | matches (`FUN_1040_27ee` @1040:2b97–2be4) |
 | New star stats (`newStar`) | as 5.0.5 | matches (`FUN_1030_1049`) |
 | Scrapping return (`scrapReturn`) | humans 3/4, computers all (no recycling bonus) | matches (`FUN_1040_0fca` @1040:108e–10b6) |
-| Scrapping in hyperspace (`scrapInSpace`) | metal falls on the next star as a meteor shower | matches (`FUN_1040_0fca` @1040:10bc–10db); the message is the remake's (text only) |
+| Scrapping in hyperspace (`scrapInSpace`) | metal falls on the next star as a meteor shower | matches (`FUN_1040_0fca` @1040:10bc–10db); no report of the scrapping itself (the remake's own line was taken out 23 Dec 2026, after 1.2F) |
 | Scrapping over someone else's star (engine) | metal falls onto the planet | matches (`FUN_1040_0fca` @1040:1134–1145) |
 | Fleet travel (engine) | ⌈hop ÷ Speed⌉ turns a hop | matches (`FUN_1068_0a94`) |
 | Fuel of a leg (engine: taken on leaving) | taken on arrival | DIFFERED (only what a fleet in flight shows), now 2.0's (`FUN_1040_23ed`; `departs20`) |

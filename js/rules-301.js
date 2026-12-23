@@ -1235,7 +1235,7 @@ function makeResultMessages(G, sid, x) {
     if (winner === Dh) {
       resolveVictor(G, sid, Dh, x.survId);
       if (pop === 0) { if (P.human) msg(G, Dh, `You won a battle at ${s.name}. You lost ${nD - survN} of your ships. ${name(A)} lost ${nA}.`, { icon: 'p3000', star: sid, battle: x.bid, won: true }); }
-      else if (P.human) msg(G, Dh, `${s.name} survived an enemy attack from ${name(A)}. You lost ${nD - survN} of your ships. ${name(A)} lost ${nA}. You lost ${num(G, (pop - planetLeft) * 1000)} people.`, { icon: 'p3000', star: sid, battle: x.bid, won: true });
+      else if (P.human) msg(G, Dh, `${s.name} survived an enemy attack from ${name(A)}. You lost ${nD - survN} of your ships. ${name(A)} lost ${nA}. You lost ${num(G, pop - planetLeft)} people.`, { icon: 'p3000', star: sid, battle: x.bid, won: true });
       if (!own) { if (debris !== 0) { if (P.human) msg(G, Dh, `${num(G, debris)} metal has fallen onto ${s.name} from your recent battle.`, { icon: 'm9046', star: sid, quiet: true }); s.metal += debris; debris = 0; } }
       else {
         setPopU(s, planetLeft);
@@ -1255,7 +1255,7 @@ function makeResultMessages(G, sid, x) {
       if (own) setPopU(s, 0);
       if (pop === 0) { if (P.human) msg(G, Dh, `You lost a battle at ${s.name}. You lost ${nD} of your ships. ${name(A)} lost ${nA - (winner === A ? survN : 0)}.`, { icon: 'm9025', star: sid, battle: x.bid, won: false }); }
       else {
-        if (P.human) msg(G, Dh, `${name(A)} destroyed your colony at ${s.name}. You lost ${nD} of your ships. ${name(A)} lost ${nA - (winner === A ? survN : 0)}. You lost ${num(G, pop * 1000)} people.`, { icon: 'm9036', sound: 2001, star: sid, battle: x.bid, won: false });
+        if (P.human) msg(G, Dh, `${name(A)} destroyed your colony at ${s.name}. You lost ${nD} of your ships. ${name(A)} lost ${nA - (winner === A ? survN : 0)}. You lost ${num(G, pop)} people.`, { icon: 'm9036', sound: 2001, star: sid, battle: x.bid, won: false });
         if (AI.note) AI.note(G, P, { code: 0x3f2, by: A });
       }
       if (pop < 1) {
@@ -1419,7 +1419,7 @@ function reactToSupernova(G, p, armFired, thrown) {
     if (!m) continue;
     const kill = Math.min(popU(s), Math.imul(m, RI(G, 40, 60)));
     setPopU(s, popU(s) - kill);
-    if (p.human) msg(G, p.id, `The shock wave from the supernova threw ${m} metal at ${s.name}, killing ${num(G, kill * 1000)} people.`, { icon: 'm9036', star: sid });
+    if (p.human) msg(G, p.id, `The shock wave from the supernova threw ${m} metal at ${s.name}, killing ${num(G, kill)} people.`, { icon: 'm9036', star: sid });
     if (popU(s) === 0) { if (p.human) msg(G, p.id, `The meteor shower destroyed your colony at ${s.name}.`, { icon: 'm9036', star: sid }); decolonize(G, p, sid); }
     else { p.metal += m; s.metal -= m; }
   }
@@ -1465,7 +1465,7 @@ function income(G, p) {
     if (m > 0) {
       const kill = Math.min(popU(s), m * 50);
       setPopU(s, popU(s) - kill);
-      if (p.human) msg(G, p.id, `Oh no! ${num(G, kill * 1000)} people were killed when a heavy meteor shower hit ${s.name}.`, { icon: 'm9021', star: sid });
+      if (p.human) msg(G, p.id, `Oh no! ${num(G, kill)} people were killed when a heavy meteor shower hit ${s.name}.`, { icon: 'm9021', star: sid });
       if (popU(s) === 0) { if (p.human) msg(G, p.id, `The meteor shower destroyed your colony at ${s.name}.`, { icon: 'm9036', sound: 2001, star: sid }); decolonize(G, p, sid); continue; }
     }
     const before = s.oInc == null ? -7501 : s.oInc;

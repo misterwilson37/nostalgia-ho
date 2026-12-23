@@ -200,12 +200,32 @@ FS-UAE, Kickstart 2.04, the English 2.1 (`emulators/`). Each file was opened wit
 
 ## Comparing games exactly
 
-The file holds the game but not the random generator's state. So a turn played from the same file in the original and in the
-remake isn't the same draw. From the 2150 game above, the remake's own turn to 2160 gave $151,608 (the original: $147,693),
-metal 9,321 (the same), Cepheus 8,942 (the same), weapons 4 (the same) and shields 3 (the original: 4).
+The file holds the game but not the random generator's state, so a turn played from the same file in the original and in the remake isn't the same draw. Since 23 Dec 2026
+both can be given fixed dice. A copy of 1.2F is patched so that `RND(a, b)` always gives a + (b − a + 1) × F ÷ 32768, but in a battle's own shots, targets and stars, which run from the
+seed in the battle's record (private repo, `emulators/system75/ho12-pinned/`; the idea and the 3.0.1 patch are from the 3.0.1 session's). The program plays years on end from a file; then
 
-Metal and growth came out the same. Money and one tech level didn't: whether the draws explain that hasn't been looked at yet.
-It is still open in `docs/STATUS.md`.
+`node tools/save-compare-20.js <F> <save of year T> <save of year T+10> [more …]`
+
+opens each file in the remake with the same dice, plays the turn, writes the file and compares every named field, every player's views, fleets, types, rows and battles, and the
+person's reports with the original's next file.
+
+| 1.2F, begun from | F | Turns | Fields compared | Differ |
+|---|---|---|---|---|
+| the 2250 game (13 colonies against 6) | 16384 | 14 | 24,275 | 0 |
+| the same | 30000 | 14 | 24,285 | 0 |
+| the first run played on, 2390 to 2530 | 3000 | 14 | 24,399 | 0 |
+| the 2250 game, the person on Auto Play | 16384 | 12 | 20,053 | 0 |
+| new game (seed 11), both on Auto Play, 2000 to 2180 | 16384 | 15 | 17,598 | 0 |
+| new game (seed 12), both on Auto Play, 2000 to 2240 | 3000 | 24 | 26,104 | 0 |
+| new game (seed 13), both on Auto Play, 2000 to 2240 | 30000 | 24 | 28,052 | 0 |
+| new game, four people and the computer | 30000 | 11 | 26,703 | 0 |
+| 2250 edited: nobody has metal or money to speak of, types scrapped with ships under way (colonies abandoned, meteors, a colony wiped out) | 16384 | 4 | 6,019 | 0 |
+| 2250 edited: the computer wiped out, the person wins, one turn more | 16384 | 2 | 3,280 | 0 |
+| 2250 edited: the person worn down and out, the computer left alone | 16384 | 16 | 25,774 | 0 |
+
+In the new game of seed 11 the years 2120 to 2140 are left out: one of its files was copied while the program was writing it. In the two games with a win, the remake is told to go on after it.
+
+It has been done with 1.2F only; 2.0.1, DOS, Windows and the Amiga get the same corrections because their code reads the same (`docs/12-findings.md`, "Played back and forth"), not because their turns were compared.
 
 ## Open
 
@@ -216,4 +236,4 @@ It is still open in `docs/STATUS.md`.
 - The joined file (4 above) tried in the original.
 - The colony room that the Amiga refused (2 above): why.
 - Reports into the remake's inbox; multi-star paths written out; what is known of other players.
-- The money gap of $3,915 in one turn and the shields level (above), if they aren't only the draws.
+- An Amiga turn (2150 to 2160) gave $147,693 where the remake gave $151,608, and one shields level more: not compared with fixed dice; the faults found in 1.2F's turns that day (research shares among them) may be what it was.

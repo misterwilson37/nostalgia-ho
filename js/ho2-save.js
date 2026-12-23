@@ -105,6 +105,7 @@ function reportOf(G, pid, P, o, ref, bad) {
     case 1055: return ['You have just been eliminated from the game.', { icon: 'p3040', sound: 7020, big: 'p3040' }];
     case 1056: return [`${N(who(2))} has just won the game.`, { icon: 'p3040', sound: 7020, big: 'p3040' }];
     case 1057: return ['Congratulations! You have just won the game.', { icon: 'p3030', sound: 7021, big: 'p3030' }];
+    case 1059: if (rs.id === '12' && s) return st('', { icon: 'white0_0' }); break; // (a colony wiped out by meteors: 1.2 has no template of that number, a blank line; js/rules-12.js pass2_12)
     case 1058: return ['You are not spending any money on technology research.', { icon: 'm9011', quiet: true }];
   }
   if (code >= 1036 && code <= 1050) { // messages: he, she, and the sender's own copy; the sender (or whom it was sent to) at +4, the star or player spoken of at +2
@@ -245,7 +246,7 @@ function make(M, c, opts) {
   // a game won (+0xe the winner, -1 none, +0x10 the year: CheckForWinner, 1.2F @a4948): this turn, over, as the remake's own; earlier, the programs' player has
   // played on, so it goes on here, and the win isn't told again (js/rules-dos.js)
   const won = S.readInt16LE(0xe) >= 0 && S.readInt16LE(0xe) < nP ? S.readInt16LE(0xe) : -1, wonNow = won >= 0 && S.readInt32LE(0x10) === year;
-  if (wonNow) Object.assign(G, { over: true, winner: to(won), winYear: year }); else if (won >= 0) G.wonFile = to(won);
+  if (wonNow) Object.assign(G, { over: true, winner: to(won), winYear: year }); else if (won >= 0) Object.assign(G, { wonFile: to(won), winYear: S.readInt32LE(0x10) });
   // several people at one computer: those who have ended this year's turn
   const done = seats.filter(i => inGame(i) && played(i)).map(to); if (done.length && !done.includes(0)) G.done = done;
   const by = battlesOf(G, c, to, warn, !!M), bad = new Set(), ref = { player: q => G.players[to(q)], battle: q => by[q] && by[q].id };

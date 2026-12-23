@@ -119,8 +119,30 @@ What differed, each read in the code and put right (most of them in 2.0.1, DOS a
   icons go by the report's kind (`GetIconID @130db0`); the budget bars' greys go by the slot's class; the signs on the map for your fleets and satellites; the End Turn button stays up during Correction dépenses (still
   invisible in the System 6 look, unpatched); the thousands in the change lines have the French space; the Tech Spending heading reads "Bouclier" (`LoadMiscStrings @1502c6`).
 
-Not tried on both sides: a meteor, Rename, Review Battle from the menu. The win, elimination and Name a Star were seen earlier (item 2 above, and Jake's captures). The money after dragging a
-share depends on the drag's steps, in both; 1.2F's came to $845,762, the remake's to $848,577-$854,537 by five different drags, and no more was made of it.
+### The rest of it, later the same day
+
+Tried on both sides after that: Rename, Review Battle from the menu, a meteor shower, a battle lost, a colony wiped out, and Correction dépenses on a Mac Plus with System 6
+(the End Turn button isn't drawn there with it on or off, as below; the command itself works). Then turns were compared exactly: 1.2F with its dice pinned against the
+remake with its dice pinned the same, every field of the saved game and every report (`tools/save-compare-20.js`; the method and the runs are in `docs/game-file-20.md`, "Comparing games
+exactly"). The first run had 382 differences in 14 turns; the 150 turns listed there now have none. What it found, all in the code 2.0 shares:
+
+- **Research shares are taken as they stand** (`SpendTechMoney @a1a58`), not rescaled to add up to 1,000.
+- **A computer's fighters away from the colony that sends them** fly for as long as the way from *that colony* takes (`GoAttack @9252c` hands `GiveFleetPath` the source colony's distance): the original's slip, kept.
+- **The way through your colonies** for a fleet sent too far for its fuel (`DeterminePath @1105ae`): of two ways as long, the one with fewer stops, else the one found first, going through the
+  colonies in the budget's order. The remake's own search found ways as short, but not always the same one.
+- **Prices** are worked out from a 32-bit float (`CalcShipCosts @114746`; Windows, 2.0.1 and the Amiga too), so one that should come out even can be a dollar short: a prototype of 12,160 costs 12,159.
+- **What a battle leaves alone**: the star's record (its date, owner, metal), which only the exploring after it brings up to date (`ExploreStar @a3b4c`); a holder whose colony then dies keeps the old one.
+- **A battle's record of what the defender had left** (+0x1e) leaves out the fighters.
+- **Saved games:** a game won in an earlier year keeps that year when written again, a meteor's blank report is read, and an underfunded colony's no-growth flag stays clear.
+- **A type's attack rating in a written saved game** was cut to 16 bits, as only Windows does; 1.2F's computer then misjudged the fleets in a late game the remake had written.
+- **Reports:** people killed by meteors were given a thousand times over ("111 750 000"; 1.2F at Hamal: "111 750 personnes"), here and in 3.0.1, 4.0.5, 5.0.5 and the apps (their other counts of people too);
+  a fleet that stops for fuel names where it is going in the end, not the next stop; "Vous venez d'explorer" comes among the colonizing, star by star (`ColonizeAndExplore @a3556`), and
+  comes for a star first seen by winning a battle there (`ExploreStar @a3b4c`); ships scrapped in hyperspace have no report of their own.
+- **Words and boxes:** the Ships menu's item reads "Recycler flotte sélectionnée" (STR# 1010.9; "Recycler flotte..." is only the MENU's, before `SetMenuItems @e29aa` has run with a fleet selected);
+  a type may be renamed to nothing, and the box opens with the name selected.
+
+The money after dragging a share, 1% apart earlier that day, wasn't replayed by itself; money agrees to the dollar in every pinned turn, so what is left of it is the lot and the drag's steps.
+Two notes on the original: it goes on after a win, turn after turn, where the remake's game ends (as in every version here; the turns after it were compared by letting it go on). With four people in one game 1.2F ran out of memory in 2050 at its usual 750K (error −108); the later turns of that game were played with more.
 
 ## How it differs from 3.0.1
 
@@ -192,7 +214,7 @@ All as DOS 2.0:
 | Random events | none, as DOS 2.0. The text of a revolt (STR# 1000.13, DITL 3090), a volcano (1000.16), metal found (DITL 3110), a lost fleet (DITL 3120), a nova (1000.9, DITL 3130), stolen tech (DITL 3160) and a forfeit (DITL 3150) is there, but nothing shows it | CONFIRMED (every caller of `AddNewMessage`) |
 | "You have entered the year N." | every player's turn opens with it (STR# 1000.11, worded in English as DOS 2.0's line 682, "The game has been updated to the year N.") | CONFIRMED (`EndTurn` @a025e); added in `economy` |
 | A fleet arriving at your colony | no message to the colony's owner (DOS 2.0's ruleset turns the remake's `arrivalNotices` on; 1.2 has no text for it) | CONFIRMED (`MoveShips`, STR# 1000) |
-| A meteor shower wiping out a colony | 1.2 sends report 1059, which has no template in STR# 1000 (it has 59 lines), so the report is a blank line; the remake shows it blank, with your own planet's picture | CONFIRMED (`ComputeIncomeAndPopulation`, `GetReportString @130746`) |
+| A meteor shower wiping out a colony | 1.2 sends report 1059, which has no template in STR# 1000 (it has 59 lines), so the report is a blank line; the remake shows it blank, with your own planet's picture | CONFIRMED (`ComputeIncomeAndPopulation`, `GetReportString @130746`; seen in the running program 23 Dec 2026) |
 | Exploration | "You have explored …" shows gravity relative to home and the temperature in **°C** to a tenth: (T − home + 720 − 324) × 5/9 in tenths, so a planet at home's temperature shows 22.0 °C. The ruleset sets `celsius: true` so a skin can turn its Celsius preference on | CONFIRMED (`ExploreStar @a3b4c`) |
 | Ship names | a new design gets a random name from STR# 2001 + class that no current design has (up to 100 tries; then the last one tried) | CONFIRMED (`GiveTypeCoolName @9457e`) |
 

@@ -73,6 +73,7 @@ const G = () => A() && A().G;
 const H = () => window.HO;
 // the selected star and fleet
 const selStar = () => { const a = A(); return a && a.UI.sel != null && G() ? G().stars[a.UI.sel] : null; };
+let scrapItem = 'Scrap Current Fleet'; // (with no fleet selected the Ships menu's item is dimmed and keeps its last words: SetMenuItems @e29aa)
 const selFleet = () => { const a = A(); const f = a && a.curFleet ? a.curFleet() : null; return f && f.owner === a.ME ? f : null; };
 const mine = () => { const s = selStar(); return !!(s && s.owner === A().ME); };
 const lastBattle = () => { const s = selStar(); if (!s) return null; const bs = A().lastBattles(s.id); return bs.length ? bs[bs.length - 1] : null; };
@@ -342,7 +343,7 @@ function menuLayout12() {
       it(() => (mine() ? `Build Ships at ${selStar().name}…` : 'Can’t Build Ships Here…'), () => { if (mine()) A().openBuild(selStar().id); },
         { ghost: () => noGame() || !mine(), key: 'B' }),
       // (1010.9 / .10)
-      it(() => (selFleet() && selFleet().scrap301 ? 'Don’t Scrap Current Fleet' : 'Scrap Current Fleet'), () => { const f = selFleet(); if (f) A().toggleScrapFleet(f); },
+      it(() => (selFleet() ? (scrapItem = selFleet().scrap301 ? 'Don’t Scrap Current Fleet' : 'Scrap Current Fleet') : scrapItem), () => { const f = selFleet(); if (f) A().toggleScrapFleet(f); },
         { ghost: () => noGame() || !selFleet() }),
       '-',
       // (1010.5 / .6: a battle seen at the selected star)
@@ -434,7 +435,9 @@ function shipTypes(selId) {
     // the chosen type
     const bq = qdCanvas(243, 76, cur.name); bq.c.style.cssText = at20([3, 149, 79, 392]); putPic(bq, cur, 0, 0, 243, 76);
     const c = H().designCost(g, cur), R = R6000;
-    pane.append(lq.c, lb, bq.c, T('Nom du modèle:', R.name[0]), T(cur.name, R.name[1]), T('Classe:', R.cls[0]), T(cls(cur.type), R.cls[1]),
+    // (the name breaks inside its rectangle, as TextBox breaks it, and only the first line shows: a 15-letter name loses its end. The running 1.2F, 23 Dec 2026)
+    const nameT = (t) => { const n = txt20(t, R.name[1]); n.style.whiteSpace = 'normal'; n.style.overflowWrap = 'anywhere'; n.style.lineHeight = '16px'; return n; };
+    pane.append(lq.c, lb, bq.c, T('Nom du modèle:', R.name[0]), nameT(cur.name), T('Classe:', R.cls[0]), T(cls(cur.type), R.cls[1]),
       ...[['Coût de développement:', '$' + nice(c.protoTotal != null ? c.protoTotal : c.money + (c.proto || 0))], ['Coût de production:', '$' + nice(c.money)], ['Coût en métal:', nice(c.metal)]].flatMap(([l, v], i) => [T(l, R.costs[i][0]), T(v, R.costs[i][1])]),
       ...[['Distance', cur.R], ['Vitesse', cur.V], ['Armes', cur.W], ['Boucliers', cur.S], ['Mini', cur.M]].flatMap(([l, v], i) => [T(l, R.lv[i][0]), T(v, R.lv[i][1])]),
       T('Construits:', R.built[0]), T(nice(cur.built || 0), R.built[1]), T('En service:', R.exist[0]), T(nice(shipCount(cur.id)), R.exist[1]),
@@ -488,15 +491,16 @@ const put20 = (n, r) => { n.setAttribute('style', (n.getAttribute('style') || ''
 function renameType(d, back) {
   const a = A(), el = a.el, fr = lang() === 'fr';
   const W = fr ? ['Entrez le nouveau nom du vaisseau ou cliquez sur Idée:', 'Idée', 'Annuler', 'OK'] : ['Type your new ship name or click on “Name It” for a suggestion:', 'Name It', 'Cancel', 'OK'];
-  const close = (ok) => { if (ok) { const n = inp.value.trim(); if (n) { d.name = n.slice(0, 15); a.save(); a.renderPanel(); } } scr.remove(); if (back) back(); };
-  const inp = el('input', { type: 'text', maxlength: 15, value: d.name, 'aria-label': W[0], style: at20([65, 13, 91, 224]),
+  // (OK takes what the field holds, blank too: pStrCopy at the end of doRenameTypeDialog; a nameless "Croiseur (9/8)" in the running 1.2F, 23 Dec 2026)
+  const close = (ok) => { if (ok) { d.name = inp.value.slice(0, 15); a.save(); a.renderPanel(); } scr.remove(); if (back) back(); };
+  const inp = el('input', { type: 'text', maxlength: 15, value: d.name, 'aria-label': W[0], style: at20([65, 13, 91, 224]) + ';padding-bottom:6px',
     onkeydown: (e) => { if (e.key === 'Enter') { e.preventDefault(); close(true); } else if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); close(false); } else if (e.key.length === 1 && inp.value.length >= 15 && inp.selectionStart === inp.selectionEnd && a.beep) a.beep(); } });
   inp.setAttribute('translate', 'no');
   const B = (t, r, fn, def) => put20(el('button', { type: 'button', class: 'ok20' + (def ? ' def20' : ''), onclick: fn }, raw('span', t)), r);
   const txt = txt20(W[0], [13, 13, 61, 224]); txt.style.whiteSpace = 'normal';
   const scr = el('div', { class: 'scrim' }, el('div', { class: 'win small notitle mac12 dl20w dlg6010 ct6010', role: 'dialog', 'aria-modal': 'true', 'aria-label': W[0] },
-    dlog20(236, 143, txt, inp, B(W[1], [104, 13, 124, 71], () => { inp.value = H().designName(G(), a.me(), d.type); inp.focus(); }), B(W[2], [104, 91, 124, 149], () => close(false)), B(W[3], [104, 156, 124, 214], () => close(true), true))));
-  document.body.append(scr); inp.focus(); inp.select();
+    dlog20(236, 143, txt, inp, B(W[1], [104, 13, 124, 71], () => { inp.value = H().designName(G(), a.me(), d.type); inp.focus(); inp.select(); allSel405(inp); }), B(W[2], [104, 91, 124, 149], () => close(false)), B(W[3], [104, 156, 124, 214], () => close(true), true))));
+  document.body.append(scr); inp.focus(); inp.select(); allSel405(inp);
 }
 
 // DLOG 6030 "List All Fleets…" (ListAllFleets @1120dc, InitFleetsList @1123a0): every fleet of yours but satellites, one line each
@@ -1277,7 +1281,7 @@ function createType() {
   };
   const B = (t, r, fn, def) => put20(el('button', { type: 'button', class: 'ok20' + (def ? ' def20' : ''), onclick: fn }, raw('span', t)), r);
   const box = dlog20(458, 270, txt20(Wd.title, D.title), name, picBox, ...parts, txt20(Wd.cls, [pp[0] + 1, pp[1], pp[2], pp[1] + D.popW]), sel, ...[],
-    B(Wd.name, D.name, () => { st.name = H().designName(g, p, st.type); name.value = st.name; named = true; }),
+    B(Wd.name, D.name, () => { st.name = H().designName(g, p, st.type); name.value = st.name; named = true; name.focus(); name.select(); allSel405(name); }), // (selected: CreateShipType's SelIText)
     B(Wd.cancel, D.cancel, () => a.closeModal()), B(Wd.ok, D.ok, create, true));
   box.classList.add('ct6010');
   show();
@@ -2453,7 +2457,7 @@ function dip405() {
   return true;
 }
 // a field whose whole text is selected shows black to its right edge, as TextEdit's in the program's dialog (panel.css .all405), until a key or a click
-function allSel405(f) { f.classList.add('all405'); const off = () => f.classList.remove('all405'); f.addEventListener('keydown', off, { once: true }); f.addEventListener('pointerdown', off, { once: true }); f.addEventListener('blur', off, { once: true }); }
+function allSel405(f) { if (!f.value) { f.classList.remove('all405'); return; } f.classList.add('all405'); const off = () => f.classList.remove('all405'); f.addEventListener('keydown', off, { once: true }); f.addEventListener('pointerdown', off, { once: true }); f.addEventListener('blur', off, { once: true }); }
 // a dialog's scroll bar as 4.0.5 sets them (Preferences' CNTL 4040 and 4060, Auto Play's 4020): System 7.5's in colour (drawBar75), a click on an
 // arrow a step, on the grey to that place, the keyboard's arrows; r [top, left, bottom, right], c { min, max }, v0 the value; o.onset after each change
 function sbar405(r, c0, v0) {

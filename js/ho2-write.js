@@ -83,7 +83,7 @@ function build(G, kind, R0, keptYear) {
   // the program's players: a file's own places; else the computers first (New Game; the last places are the people's)
   const order = G.order20 && G.order20.length === nP ? G.order20.map((n, i) => [n, i]).sort((a, b) => a[0] - b[0]).map(x => x[1]) : G.players.filter(p => !p.human).concat(G.players.filter(p => p.human)).map(p => p.id);
   const N = {}; order.forEach((id, i) => { N[id] = i; }); const num = (id) => id == null || id < 0 || N[id] == null ? -1 : N[id];
-  const P = order.map(id => G.players[id]), nC = P.filter(p => !p.human).length, live = (p) => p.designs.filter(d => !d.scrapped).slice(0, 20), att = (d) => HO.designCost(G, d).att;
+  const P = order.map(id => G.players[id]), nC = P.filter(p => !p.human).length, live = (p) => p.designs.filter(d => !d.scrapped).slice(0, 20), att = (d) => HO.rules(G).shipPower(G, d); // (its own rating, 32 bits on the Mac: 23 Dec 2026)
 
   // the battles, numbered as the program numbers them: a file's keep their numbers
   const duels = (G.oldDuels || []).concat(G.battles).filter(r => r.sides && r.sides.length === 2), nums = new Map(); let next = mac ? 200 : 1;
@@ -104,13 +104,13 @@ function build(G, kind, R0, keptYear) {
   function design(o, at, d, now, home) {
     const x = HO.designCost(G, d);
     [Math.max(0, TYPES.indexOf(d.type)), d.R, d.V, d.W, d.S, d.M].forEach((v, k) => o.w(at + 2 * k, v));
-    o.l(at + 12, x.protoTotal); o.l(at + 16, x.money); o.l(at + 20, x.metal); o.l(at + 24, x.att); o.w(at + 28, d.built || 0); o.w(at + 30, now); o.w(at + 32, home); o.l(at + 34, x.hp); o.w(at + 38, d.scrap301 ? 1 : 0); o.s(at + 40, 16, d.name);
+    o.l(at + 12, x.protoTotal); o.l(at + 16, x.money); o.l(at + 20, x.metal); o.l(at + 24, att(d)); o.w(at + 28, d.built || 0); o.w(at + 30, now); o.w(at + 32, home); o.l(at + 34, x.hp); o.w(at + 38, d.scrap301 ? 1 : 0); o.s(at + 40, 16, d.name);
   }
 
   // the header
   const S = new Out(0x61a, mac), done = (p) => p.human && G.done && G.done.includes(p.id), T = rs.compare ? HO.compareTable(G) : G.players.map(p => p.alive && !p.surrendered && !p.dying ? D().compare.values(G, p) : Array(9).fill(-1)); // (1.2 keeps the figures too, though it has no window for them)
   S.w(0, nP); S.w(2, 20 - nC); S.w(4, nP - nC); S.w(6, nC); S.l(8, G.year); S.w(0xc, 0);
-  const won = G.wonFile != null ? G.wonFile : G.over && G.winner != null ? G.winner : -1; S.w(0xe, num(won)); S.l(0x10, G.over && won >= 0 ? G.winYear != null ? G.winYear : G.year : -1);
+  const won = G.wonFile != null ? G.wonFile : G.over && G.winner != null ? G.winner : -1; S.w(0xe, num(won)); S.l(0x10, won >= 0 ? G.winYear != null ? G.winYear : G.year : -1);
   for (let i = 0; i < 20; i++) {
     const p = P[i]; S.l(0x232 + 4 * i, 1990); S.w(0x282 + 2 * i, 1); S.w(0x2d2 + 2 * i, i); if (!p) continue;
     S.s(0x16 + 16 * i, 16, p.name); S.w(0x20a + 2 * i, p.female ? 500 : 0); S.l(0x232 + 4 * i, done(p) ? G.year : G.year - 10);
@@ -156,7 +156,7 @@ function build(G, kind, R0, keptYear) {
     o.w(0x20, slots.length); o.w(0x22, sr); o.w(0x24, F.length); o.w(0x26, fr); o.w(0x28, Math.round(p.homeT * 10)); o.w(0x2a, Math.round(p.homeG * 100));
     const tot = TECHS.reduce((x, k) => x + (p.talloc[k] || 0), 0); TECHS.forEach((k, j) => { o.w(0x2c + 2 * j, Math.round(p.tprog[k])); o.w(0x36 + 2 * j, tot > 0 ? Math.round((p.talloc[k] || 0) * (tot > 2 ? 1 : 1000)) : 0); });
     o.w(0x40, p.human && !start ? 1 : 0); // (1: who is out and who has won has been told, CheckEndGame @100702; the remake tells it in the turn)
-    o.w(0x42, L.length); L.forEach((d, k) => design(o, 0x44 + 56 * k, d, G.fleets.reduce((x, f) => x + (f.owner === p.id && f.ships[d.id] || 0), 0), homes[i]));
+    o.w(0x42, L.length); L.forEach((d, k) => design(o, 0x44 + 56 * k, d, G.fleets.reduce((x, f) => x + (f.owner === p.id && f.ships[d.id] || 0), 0), d.w20 != null ? d.w20 : homes[i]));
     // the computer's character, which the program draws for people too (SetCompAttrs @e20f6)
     const A = a || character(G, i), tw = A.tw; o.w(0x4a4, A.rebuild); o.w(0x4a6, A.upfront); o.w(0x4a8, A.addl); o.l(0x4aa, A.reqInc);
     [A.colDef, A.metalDef, tw.range, tw.speed, tw.weapons, tw.shields, tw.mini, A.attDom, A.defDom, A.aggr, A.style, A.metalF, A.saving, A.satShield].forEach((v, k) => o.w(0x4ae + 2 * k, v));
