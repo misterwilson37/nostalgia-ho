@@ -976,7 +976,7 @@ function replanFleet(G, p, f) {
   if (f.star == null || f.to != null || f.routeTo == null) return;
   const stops = (f.dest != null ? [f.dest] : []).concat(f.path || []);
   const fin = stops[stops.length - 1];
-  if (stops.length < 2 || fin !== f.routeTo) return;
+  if (!stops.length || f.dest === fin || fin !== f.routeTo) return; // (one just come to a stop has no next one yet (-1): its last leg is planned again too, the Mac's @c2a58 the same)
   const r = path405(G, p.id, f.star, fin, f.fuel, fleetMaxRange(G, f));
   if (r == null) {
     if (p.human) msg(G, p.id, `Your ${E.fleetLabel(G, f)} can no longer reach ${G.stars[fin].name}.`, { icon: 'm9038', star: f.star });
@@ -2501,6 +2501,7 @@ const TIME_LIMIT_405 = {
   },
 };
 E.registerRules('405', Object.assign({}, D, {
+  duelSeed: null,
   boxBeforeReport: false, // (Windows 4.0.5's step, before @90255 of its all.c, selects the star, then runs the report's action; the Mac 4.0.5 keeps the older order)
   // CONFIRMED (FUN_0045a5d6; the Mac's DoVBarClick @5060c): a drag on a research bar goes round while the button is down, moved or not (rs.dragTech, js/rules-dos.js)
   vbarPoll: true,

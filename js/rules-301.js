@@ -822,7 +822,7 @@ function replan(G, p) {
     if (f.owner !== p.id || f.star == null || f.to != null || f.routeTo == null) continue;
     const stops = (f.dest != null ? [f.dest] : []).concat(f.path || []);
     const fin = stops[stops.length - 1];
-    if (stops.length < 2 || fin !== f.routeTo) continue;
+    if (!stops.length || f.dest === fin || fin !== f.routeTo) continue; // (one just come to a stop has no next one yet (-1): its last leg is planned again too; CheckFleetDestination @a2b8e: its next stop, -1 on arrival, is not its destination)
     const r = path301(G, p.id, f.star, fin, f.fuel, fleetMaxRange(G, f));
     if (r == null) {
       if (p.human) msg(G, p.id, `Your ${E.fleetLabel(G, f)} can no longer reach ${G.stars[fin].name}.`, { icon: 'm9038', star: f.star });
@@ -2113,6 +2113,7 @@ const hall301 = {
 const STAR_NAMES = D.starNames.concat(['Hope']);
 
 E.registerRules('301', Object.assign({}, D, {
+  duelSeed: null,
   // CONFIRMED (DoVBarClick @d0582): a drag on a research bar goes round while the button is down, moved or not (rs.dragTech, js/rules-dos.js)
   vbarPoll: true,
   label: 'Mac 3.0.1 (1993)',

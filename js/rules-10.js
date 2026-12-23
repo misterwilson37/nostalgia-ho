@@ -92,6 +92,7 @@ const WELCOME10 = [['Spaceward Ho! Version 1.0 by Peter Commons.', { icon: 'm900
 
 const EN = R12.lang.en;
 E.registerRules('10', Object.assign({}, R12, {
+  duelSeed: null,
   label: 'Mac 1.0 (1990, reconstructed)',
   family: '1.0', edition: { version: '1.0', name: 'Mac (reconstructed)', platform: 'Mac, rebuilt from its manual and 2.0’s', year: 1990 }, skins: ['mac10'],
   version: '1.0', platform: 'Mac (reconstructed)', year: 1990,

@@ -6245,9 +6245,11 @@ const MACWHY = {
   later: 'That saved game is from a later Mac version, which this remake can’t read yet.',
   plus: 'This remake can’t read that kind of Mac disk (Mac OS Extended). Open a zip of the saved game made on a Mac.',
 };
+// a game read from an original's file keeps that file with it, so that it can be written back with nothing lost (js/ho2-write.js); a browser that can't pack it goes on without
+const withFile = (g, file) => window.HO2WRITE ? window.HO2WRITE.keep(g, file, { name: lsGet('ho5.name') || '' }).catch((e) => { console.warn(e); return g; }) : Promise.resolve(g);
 function macFile(u, name, next) { // next(null): not a Mac's
   window.HOMACSAVE.find(u, name).then(({ games, problem }) => {
-    const open = (x) => { let g; try { g = window.HO2SAVE.convert(x.game, { name: lsGet('ho5.name') || '' }).G; } catch (e) { console.warn(e); toast(e.empty ? 'Nobody has joined the game in that file yet. Join it in the original first.' : 'That file isn’t a saved game this remake can read.'); return; } next(HO.save(g), x.game.rules === '12' ? 'mac12' : 'mac20'); };
+    const open = (x) => { let g; try { g = window.HO2SAVE.convert(x.game, { name: lsGet('ho5.name') || '' }).G; } catch (e) { console.warn(e); toast(e.empty ? 'Nobody has joined the game in that file yet. Join it in the original first.' : 'That file isn’t a saved game this remake can read.'); return; } withFile(g, x.file).then(() => next(HO.save(g), x.game.rules === '12' ? 'mac12' : 'mac20')); };
     if (problem) return toast(MACWHY[problem]);
     if (!games.length) return next(null);
     if (games.length === 1) return open(games[0]);
@@ -6268,7 +6270,7 @@ function gameFile(f, next) {
       return window.HOMACSAVE ? macFile(u, f.name || '', (t, old) => t == null ? text() : next(t, old)) : text();
     }
     let g; try { g = O.convert(u, { name: lsGet('ho5.name') || '' }).G; } catch (x) { console.warn(x); toast(x.empty ? 'Nobody has joined the game in that file yet. Join it in the original first.' : 'That file isn’t a saved game this remake can read.'); return; }
-    next(HO.save(g), O.from(u));
+    withFile(g, u).then(() => next(HO.save(g), O.from(u)));
   }, () => toast('That file couldn’t be read.'));
 }
 function openSavedGames(id) {
@@ -6580,6 +6582,14 @@ function exportGame() {
       closeModal(); downloadBytes(bytes, galaxy.toUpperCase() + '.HO!');
       toast('Saved as an Amiga game file: the Amiga’s Spaceward Ho! 2.1 opens it.');
     } }, 'Save as an Amiga game file (.HO!)')) : null,
+    // the game as a saved game of the program itself: Mac 1.2 and 2.0.1's on a disk image, DOS and Windows 2.0's NAME.HO! (js/ho2-write.js, docs/game-file-20.md)
+    window.HO2WRITE && window.HO2WRITE.KINDS[G.rules] ? el('p', { class: 'note' }, el('button', { type: 'button', class: 'quiet', onclick: () => {
+      const pc = G.rules === 'dos';
+      window.HO2WRITE.write(G).then((o) => {
+        closeModal(); downloadBytes(o.bytes, o.name);
+        toast(o.warn.length ? 'Saved for the original, but it has no words for some of your reports, so they were left out.' : pc ? 'Saved for the original: Spaceward Ho! 2.0 for DOS and Windows opens it.' : G.rules === '12' ? 'Saved for the original: open the disk in a Mac emulator, then the game with Spaceward Ho! 1.2.' : 'Saved for the original: open the disk in a Mac emulator, then the game with Spaceward Ho! 2.0.1.');
+      }, (e) => { console.warn(e); toast('This game couldn’t be written as the original’s saved game.'); });
+    } }, G.rules === 'dos' ? 'Save for the original DOS or Windows game (.HO!)' : 'Save for the original Mac game (a disk image)')) : null,
     el('div', { class: 'btns right' }, el('button', { type: 'button', class: 'quiet', onclick: closeModal }, 'Cancel'), el('button', { type: 'submit' }, 'Export')));
   modal('Export this game', f, { cls: 'mid' });
 }

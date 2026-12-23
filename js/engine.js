@@ -1754,7 +1754,11 @@ function endTurn(G) {
     if (p.human && !p.hoColor && (hoedown(G) || (y > yearBefore && y <= G.year))) { p.hoColor = true; msg(G, p.id, jokeText.text, { icon: jokeText.icon || 'm9039', colorJoke: true }); }
   }
   // keep battle records bounded
-  if (G.battles.length > 60) G.battles.splice(0, G.battles.length - 60);
+  if (G.battles.length > 60) {
+    const old = G.battles.splice(0, G.battles.length - 60);
+    // (rs.duelSeed: what an original's file needs of a duel, js/ho2-write.js, for the 500 years ExpungeOldBattles leaves them)
+    if (rules(G).duelSeed) G.oldDuels = (G.oldDuels || []).concat(old.filter(r => r.re || r.n20 != null).map(r => ({ id: r.id, n20: r.n20, star: r.star, year: r.year, duel: r.duel, sides: r.sides, re: r.re, survivors: r.survivors, pop1: r.pop1, planetOwner: r.planetOwner, planetDied: r.planetDied }))).filter(r => r.year >= G.year - 500);
+  }
 }
 function turnStep(G, first, last) {
   const rs = rules(G), AI = aiOf(G);
