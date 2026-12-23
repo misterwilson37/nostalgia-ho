@@ -40,11 +40,11 @@ function orders(G, t) { // what a person does: up to three kinds queued, a messa
   let far = null; for (const f of G.fleets) if (f.owner === 0 && f.star != null && f.dest == null && !f.sat) for (const s of G.stars) { const r = HO.RULESETS.dos.findRoute(G, f, s.id); if (r && r.length > 1 && (!far || r.length > far.r.length)) far = { f, s, r }; }
   if (far) HO.orderMove(G, far.f, far.s.id);
 }
-async function run(name, G) {
+async function run(name, G, win) {
   const errs = []; let n = 0, size = 0;
   for (let t = 0; t <= turns; t++) {
     if (t % EVERY === 0 || G.over) {
-      if (t && !G.over) orders(G, t); const o = await WR.write(G); size = o.bytes.length; n++;
+      if (t && !G.over) orders(G, t); const o = await WR.write(G, { win }); size = o.bytes.length; n++;
       const { G: B, warn } = await open(o.bytes, 'x', G.order20 ? G.order20[0] : undefined);
       for (const e of differ(G, B).concat(warn, o.warn.map(w => 'left out: ' + w))) errs.push(`${G.year} ${e}`);
       const again = await WR.write(B), F = o.file; if (F ? !same(again.file.data, F.data) || !same(again.file.rsrc, F.rsrc) : !same(again.bytes, o.bytes)) errs.push(`${G.year} not the same file when nothing was touched`);
@@ -55,7 +55,7 @@ async function run(name, G) {
   if (errs.length) bad++; console.log(`${errs.length ? 'FAIL' : 'ok  '} ${name}: written and read ${n} times to ${G.year}, ${size} bytes`); for (const e of errs.slice(0, 6)) console.log('     ' + e.slice(0, 400));
 }
 (async () => {
-  for (const rules of Object.keys(WR.KINDS)) for (const seed of [3, 77]) { const G = HO.newGame({ seed, rules, computers: 3, humans: [{ name: 'Rover' }], size: 'medium', iq: 'smart' }); G.opts.galaxy = 'Test Way'; await run(`${rules} seed ${seed}`, G); }
+  for (const [rules, win] of Object.keys(WR.KINDS).map(k => [k]).concat([['dos', true]])) for (const seed of [3, 77]) { const G = HO.newGame({ seed, rules, computers: 3, humans: [{ name: 'Rover' }], size: 'medium', iq: 'smart' }); G.opts.galaxy = 'Test Way'; await run(`${rules}${win ? ' (Windows)' : ''} seed ${seed}`, G, win); }
   for (const f of files) await run(path.basename(f), (await open(new Uint8Array(fs.readFileSync(f)), path.basename(f))).G);
   if (bad) { console.error(`${bad} game(s) did not come back as they went`); process.exit(1); }
 })();

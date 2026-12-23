@@ -1,8 +1,8 @@
 // A saved game of the original DOS or Windows 3.1 Spaceward Ho! 2.0 (NAME.HO!), or of the Mac 1.2 or 2.0.1 (js/ho-mac-save.js: a disk image, MacBinary …), as the same game in the remake, to compare screens with the running
 // original (the game's own File > Open takes the same file; js/ho2-save.js does the work and says what the file holds):
 //   node tools/ho2-save.js <NAME.HO! or a Mac's file> [out.hogame] [--as=<player number>] [--name=<your name>] [--game=<which, of a disk with several>]
-// and back (js/ho2-write.js): a game of the remake's, or the original's own, as a saved game the original opens (NAME.HO!, a Mac's on a disk image, or with --bin MacBinary)
-//   node tools/ho2-save.js --write <game.hogame> [out] [--bin]
+// and back (js/ho2-write.js): a game of the remake's, or the original's own, as a saved game the original opens (NAME.HO!, a Mac's on a disk image, or with --bin MacBinary; --win: a .HO! as Windows ciphers it)
+//   node tools/ho2-save.js --write <game.hogame> [out] [--bin] [--win]
 'use strict';
 const fs = require('fs'), path = require('path');
 const HO = require('../js/engine.js'), HO2 = require('../js/ho2-save.js'), { chunks, convert } = HO2;
@@ -14,7 +14,7 @@ if (require.main === module) {
   (async () => {
   let b = fs.readFileSync(f[0]), file = b;
   if (a.includes('--write')) {
-    const o = await require('../js/ho2-write.js').write(HO.load(b.toString('utf8')), { bin: a.includes('--bin') }); fs.writeFileSync(f[1] || o.name, o.bytes);
+    const o = await require('../js/ho2-write.js').write(HO.load(b.toString('utf8')), { bin: a.includes('--bin'), win: a.includes('--win') }); fs.writeFileSync(f[1] || o.name, o.bytes);
     for (const w of o.warn) console.log('  ! no words for this report in the original, left out: ' + w); return console.log(`${o.kind}, ${o.bytes.length} bytes -> ${f[1] || o.name}`);
   }
   if (!HO2.is(b)) {

@@ -6585,7 +6585,7 @@ function exportGame() {
     // the game as a saved game of the program itself: Mac 1.2 and 2.0.1's on a disk image, DOS and Windows 2.0's NAME.HO! (js/ho2-write.js, docs/game-file-20.md)
     window.HO2WRITE && window.HO2WRITE.KINDS[G.rules] ? el('p', { class: 'note' }, el('button', { type: 'button', class: 'quiet', onclick: () => {
       const pc = G.rules === 'dos';
-      window.HO2WRITE.write(G).then((o) => {
+      window.HO2WRITE.write(G, { win: document.documentElement.dataset.os === 'win31' }).then((o) => {
         closeModal(); downloadBytes(o.bytes, o.name);
         toast(o.warn.length ? 'Saved for the original, but it has no words for some of your reports, so they were left out.' : pc ? 'Saved for the original: Spaceward Ho! 2.0 for DOS and Windows opens it.' : G.rules === '12' ? 'Saved for the original: open the disk in a Mac emulator, then the game with Spaceward Ho! 1.2.' : 'Saved for the original: open the disk in a Mac emulator, then the game with Spaceward Ho! 2.0.1.');
       }, (e) => { console.warn(e); toast('This game couldn’t be written as the original’s saved game.'); });

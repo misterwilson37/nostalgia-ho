@@ -67,6 +67,9 @@ Jake: "you should be able to start a game in 1.2 and move it to the remake and t
 - **Reports** go back as the program's codes; under 1.2 the ships in them are written in its French. A report the program has no words for is left out and the page says so (none met in the tests).
 - **Found on the way, and right for every opened file now:** the first $5,000 of terraforming already paid, the turn's metal change (+0x18; +0x14 is what was mined), messages waiting for End Turn, the order of the
   fleets, routes of several stops, the planet's people in a battle's estimate and Compare Players' figures were not read; a fleet under way lost its leg's fuel twice.
+- **DOS and Windows don't write quite the same file** (found 23 Dec 2026 with the game begun in Windows: its last star read "Vives:^½)"). Both leave a record's last long word plain, but DOS goes by the record's own
+  length (`FUN_a000_c006`) and Windows by `GLOBALSIZE`, 32 bytes at a time (`FUN_1050_26e4`), so a galaxy whose length divides by 4 but not 32 comes out of each with the end of its last star's name ciphered for
+  the other. That is the originals' own fault between themselves. The remake writes each program its own kind: the one the game's file came from, else the look it is played in (`--win` on the command line).
 - **Two faults the check found last** (23 Dec 2026, fixed after the runs below): the player's +0x40 (the end has been told) was kept from the file, so "You have just won the game" came twice; and a rule: a fleet that
   a stop did not refuel "is waiting to refuel", where `CheckFleetDestination` plans its last leg again and says "can no longer reach" (`docs/12-findings.md`; 2.0, 3.0.1 and 4.0.5 too).
 - **Tried in the running programs** (figures, fleets, reports and a battle review compared on the screen, End Turn there, read back here; private repo, `audit/saves-there-and-back/`):
@@ -76,7 +79,7 @@ Jake: "you should be able to start a game in 1.2 and move it to the remake and t
 | Mac 1.2F (Basilisk II, System 7.5.3) | 2160, played there to 2200 | "Guerre", its 2030 save played here to 2090, there to 2100 |
 | Mac 2.0.1 (the same) | 2090, there to 2100: a route over two stops, a build queue, a message | "Milky Way", 2030 to 2120 here, there to 2130 |
 | DOS 2.0 (DOSBox) | 2100, there to 2110 | "MilkyWay", 2450 to 2480 here, there to 2490 |
-| Windows 3.1's 2.0 (DOSBox) | 2100, there to 2110 | not tried |
+| Windows 3.1's 2.0 (DOSBox) | 2100, there to 2110 | "WINBORN", begun there, 2020 to 2090 here, there to 2100 |
 
   Metal is the same to the unit after a turn in each; money and income are the same or a few dollars apart, as a colony's growth is drawn at random (two copies in the remake differ as much).
 - **Checked without the originals** by `node tools/saves-check.js [turns] [files]`: games under each of the three rulesets, played with orders, queues and messages, written, read back, compared and played on.

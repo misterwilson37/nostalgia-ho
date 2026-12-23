@@ -262,22 +262,25 @@ async function kept(G) {
   return { u, f, c, G: HO2.convert(M || u, { as: k.as, name: k.who }).G };
 }
 // ---------- a PC's file (FUN_0010a990's cipher as DOS has it: the last whole long word plain when the record's length divides by four) ----------
-function pcFile(c, name) {
+// Windows' own (FUN_1050_26e4) goes by GLOBALSIZE, which rounds a block up to 32 bytes, so its players, fleets and views are kept that long, and the last word of a galaxy (the end of the last star's
+// name) is ciphered unless its length is a multiple of 32: opened there, a DOS galaxy may show "Vives:^½)". So each program gets its own.
+function pcFile(c, name, win) {
   const parts = [], head = new Uint8Array(48), put = (b, o, t) => { for (let i = 0; i < t.length; i++) b[o + i] = t.charCodeAt(i); };
   const list = [['GNM', 1, 'GlxName'], ['GMS', 1, 'Game Status'], ['GLX', 1, 'Galaxy']]; for (let i = 0; c['PLR' + (1000 + i)]; i++) list.push(['PLR', 1000 + i, 'Player'], ['FLT', 1000 + i, 'Fleet'], ['VUE', 1000 + i, 'View']);
   for (const k of Object.keys(c).filter(x => x.startsWith('BTL'))) list.push(['BTL', +k.slice(3), 'Battle']);
   put(head, 0, 'Spaceward Ho! v2.0 Game File\r\n\0\x1aHO!GAME\0'); new DataView(head.buffer).setUint32(0x2c, list.length, true); parts.push(head);
   const gn = new Uint8Array(name.length + 1); put(gn, 0, name);
   for (const [tag, id, word] of list) {
-    const b = tag === 'GNM' ? gn : Uint8Array.from(c[tag + id]), h = new Uint8Array(28), d = new DataView(h.buffer), e = new DataView(b.buffer);
+    let b = tag === 'GNM' ? gn : Uint8Array.from(c[tag + id]); if (win && /PLR|FLT|VUE/.test(tag)) { const w = new Uint8Array(b.length + 31 & ~31); w.set(b); b = w; }
+    const h = new Uint8Array(28), d = new DataView(h.buffer), e = new DataView(b.buffer);
     put(h, 0, tag); d.setUint16(4, id, true); put(h, 6, word); d.setUint32(24, 28 + b.length, true);
-    if (tag !== 'GNM' && tag !== 'BTL') { const key = (0x29bd5e3a - (id >= 1000 ? id - 1000 : 0) * 0x3d2) >>> 0, n = b.length % 4 ? b.length >> 2 : (b.length >> 2) - 1; for (let i = 0; i < n; i++) e.setUint32(4 * i, (e.getUint32(4 * i, true) ^ key) >>> 0, true); }
+    if (tag !== 'GNM' && tag !== 'BTL') { const key = (0x29bd5e3a - (id >= 1000 ? id - 1000 : 0) * 0x3d2) >>> 0, n = b.length % (win ? 32 : 4) ? b.length >> 2 : (b.length >> 2) - 1; for (let i = 0; i < n; i++) e.setUint32(4 * i, (e.getUint32(4 * i, true) ^ key) >>> 0, true); }
     parts.push(h, b);
   }
   const out = new Uint8Array(parts.reduce((a, p) => a + p.length, 0)); let o = 0; for (const p of parts) { out.set(p, o); o += p.length; } return out;
 }
 
-// a game -> { kind, name, bytes, warn, same }: a PC's NAME.HO!, or a Mac's as a disk image (opts.bin: MacBinary)
+// a game -> { kind, name, bytes, warn, same }: a PC's NAME.HO!, or a Mac's as a disk image (opts.bin: MacBinary; opts.win: a .HO! for Windows, when the game wasn't one's already)
 async function write(G, opts = {}) {
   const kind = KINDS[G.rules]; if (!kind) throw new Error('no original file for these rules');
   const K = await kept(G), A = build(G, kind, K && K.c, K && K.G.year), c = A.c, warn = A.warn; let f, u;
@@ -285,7 +288,7 @@ async function write(G, opts = {}) {
   if (K && Object.keys(c).length === Object.keys(B.c).length && Object.keys(c).every(k => eq(c[k], B.c[k]))) { u = K.u; f = K.f; } // (nothing done since: the file itself)
   else {
     if (K) { merge(A, B, K.c); for (const k in K.c) if (k.startsWith('BTL') && K.c[k].readInt32LE(0xb4) >= G.year - 500) c[k] = K.c[k]; } // (ExpungeOldBattles @a4e62)
-    if (kind === 'dos') u = pcFile(c, A.name); else f = MAC.fromRecords(c, A.name, K && K.f);
+    if (kind === 'dos') u = pcFile(c, A.name, K ? HO2.from(K.u) === 'win31' : opts.win); else f = MAC.fromRecords(c, A.name, K && K.f);
   }
   const base = String(G.opts.galaxy || G.galaxyName || 'Milky Way').replace(/[\\/:*?"<>|]+/g, '-');
   if (kind === 'dos') return { kind, name: ((base.normalize('NFD').replace(/[^A-Za-z0-9]/g, '').toUpperCase().slice(0, 8)) || 'GALAXY') + '.HO!', bytes: u, warn };
