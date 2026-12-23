@@ -257,7 +257,9 @@ function reportBytes(raw, le) {
   out.set(b.subarray(0, 49));
   ov.setInt16(0, code + 1000, true); ov.setInt16(2, dv.getInt16(2, false), true);
   ov.setInt32(4, dv.getInt32(4, false), true);
-  if (code === 10) ov.setInt16(2, dv.getInt32(4, false), true); // (the year the Amiga reads, the long at +4, where js/ho2-save.js reads a PC's: the word at +2)
+  // (report 10's year: the English 2.1 reads the long at +4 (FUN_0010ecd8) and writes the word at +2 as well; the German 2.0 reads and
+  // writes only the word (FUN_0010dc66, case 10 with 2-6: its DEMARS.HO!, 23 Dec 2026). js/ho2-save.js reads a PC's word at +2)
+  if (code === 10) ov.setInt16(2, dv.getInt32(4, false) || dv.getInt16(2, false), true);
   if (!TEXT8.has(code)) for (const o of [8, 10, 12]) ov.setInt16(o, dv.getInt16(o, false), true);
   return out;
 }
@@ -278,7 +280,7 @@ function reports20(HO, G, F, byBtl, warn) {
     // opening a game goes to this year's reports, from its "updated to the year" on (Windows FUN_10c0_0eca, FUN_10c0_14bd); the rest
     // are the Reports window's
     // (report 10's year: a word at +2 on a PC, as DOS 2.0 writes it; the long at +4 on the Amiga, which FUN_0010ecd8 reads)
-    const y10 = (x) => F.le ? x.w2 : x.l4;
+    const y10 = (x) => F.le ? x.w2 : (x.l4 || x.w2); // (the Amiga 2.1's long at +4, the 2.0's word at +2: reportBytes)
     let now = n; for (let k = 0; k < n; k++) if (R[k].code === 10 && y10(R[k]) === F.gms.year) { now = k; break; }
     for (let k = 0; k < n; k++) {
       const m = H2.reportOf(G, p.id, leBytes(reportBytes(R[k].raw, F.le)), 0, ref, bad); if (!m) continue;
@@ -610,8 +612,9 @@ function writePLR(p, le) {
     // "The game has been updated to the year …" (code 10): DOS 2.0 writes the year as a word at +2 (its MILKYWAY.HO!), the Amiga reads
     // a long at +4 (FUN_0010ecd8), so a report crossing between the two has its year moved. The other codes are copied as they are.
     if (r.code === 10 && p.repLE != null && p.repLE !== le) {
-      const year = p.repLE ? r.w2 : r.l4;
-      if (le) { w.w(o + 2, year); w.l(o + 4, 0); } else { w.w(o + 2, 0); w.l(o + 4, year); }
+      const year = p.repLE ? r.w2 : (r.l4 || r.w2);
+      // (to the Amiga both, as its 2.1 writes them: the 2.0 reads the word, the 2.1 the long)
+      if (le) { w.w(o + 2, year); w.l(o + 4, 0); } else { w.w(o + 2, year); w.l(o + 4, year); }
     }
   });
   else { w.w(0x4d4, le ? 1000 : 0); w.w(0x4d4 + rep, le ? 1001 : 1); } // the two credits (CreatePlayer)

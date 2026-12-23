@@ -101,7 +101,10 @@ Read from the Amiga 2.1 English 1.05 (`decompiled/amiga-2.1-en-1.05`):
   neither came in from an Amiga file: the inbox was empty and no battle could be reviewed.
   - **Reports:** every person's (PLR +0x4d2, from +0x4d4, 0x32 bytes each). The Amiga's AddReport (`FUN_0010f364`) writes a code, a
     star, one long at +4, and 0x2a bytes at +8: text for reports 16, 17, 19, 23, 24 and 25, words for the rest (`FUN_0010ecd8`).
-    Report 10's year is the long at +4 there. Each is put in a PC's byte order and worded by `js/ho2-save.js`'s `reportOf`, the DOS
+    Report 10's year is the long at +4 there (the 2.1 writes the word at +2 too). **The German 2.0 reads and writes only the word at
+    +2** (its `FUN_0010dc66`, case 10 beside 2-6; its own DEMARS.HO! has 0 in the long), so the remake takes the long when it is set
+    and the word otherwise, and writes both to an Amiga file (23 Dec 2026; before that a 2.0 file's reports of this year all went to
+    the Reports window, and its inbox was empty). Each is put in a PC's byte order and worded by `js/ho2-save.js`'s `reportOf`, the DOS
     session's, so the remake has one wording of them (the Amiga skin rewords it as the Amiga does). Opening goes to this year's,
     from "updated to the year" on; the earlier ones are in the Reports window. The spare words go to `p.log20`, as for a PC file.
   - **Battles:** every BTL record, read as `js/ho2-save.js` reads a PC's, fought again from its seed and linked from the reports.
@@ -131,13 +134,14 @@ Read from the Amiga 2.1 English 1.05 (`decompiled/amiga-2.1-en-1.05`):
     reads a long at +4 (FUN_0010ecd8).
   - A record's room is written as the count, unless the file came from the same platform (see below).
 - **Not carried yet:**
-  - The reports don't go into the remake's inbox (they are kept, and written back out).
+  - ~~The reports don't go into the remake's inbox~~: they do, with the battles, 23 Dec 2026 (above).
   - A fleet in flight on a path of several stars is written with its next star and its final one only.
   - What a player knows of another's population and ships is written as 0.
 
 ## What was tried on the original (23 Dec 2026)
 
-FS-UAE, Kickstart 2.04, the English 2.1 (`emulators/`). Each file was opened with Open game, typed into the requester.
+FS-UAE, Kickstart 2.04, the English 2.1 (`emulators/`), and for 5 the German 2.0. Each file was opened with Open game, typed into the
+requester.
 
 1. **The original's own save** (MEGALOMARS, its New Game of 17 Dec 2026, year 2000), read and written by the remake: the same
    file, byte for byte. The same happens through the page (Import, then Export ▸ Save as an Amiga game file), tested in a
@@ -167,6 +171,17 @@ FS-UAE, Kickstart 2.04, the English 2.1 (`emulators/`). Each file was opened wit
 4. **A file the original wrote as a player joined** (by a stray click: Rover joined MEGALOMARS). Its live GLX record is
    empty: written with the size from the galaxy's +0x36, which was 0. The 29 stars are only in the zero-tag filler after it.
    The remake refuses it ("the file holds no galaxy"). Whether the original can open it again hasn't been tried.
+
+5. **The German 2.0** (23 Dec 2026; FS-UAE, Kickstart 2.04, the disks of `originals/amiga-2.0-de`, "DEDisk 1 of 2" and "2 of 2").
+   It starts from Workbench (disk HO!1, then HO!); its keymap is German, so ":" is typed Shift-period.
+   - Its New Game wrote DEMARS.HO! (Pilot and the computer "André", 2000), with the same records, sizes and layout as the 2.1's.
+     The remake reads it and writes it back byte for byte.
+   - It played a turn to 2010 and saved (it saves at each turn's end): read and written back byte for byte. Its two reports ("Sie
+     befinden sich nun im Jahre 2010", "Sie geben Geld für Schiffsbau auf Gedi aus…") come into the inbox, once the reader took the
+     year from the word at +2 (above); before, the inbox was empty.
+   - The remake played that file on to 2020 and wrote it. The 2.0 opened it as "Pilot in DEMARS im Jahre 2020" (money $109.106, metal
+     23.150) and ran its turn to 2030. The remake reads its 2030 save byte for byte, with that year's two reports.
+   - The files are in the private repo, `audit/game-files-20/` (DEMARS-*). `node tools/gamefile-check.js` checks both places of the year.
 
 ## Play by mail: Aufteilen, Vereinen and the batch run (23 Dec 2026)
 

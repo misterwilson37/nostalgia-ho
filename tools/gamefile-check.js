@@ -37,4 +37,21 @@ for (const rules of ['amiga', 'dos']) for (const seed of [3, 77]) {
   if (!ok) bad++;
   console.log(`${ok ? 'ok  ' : 'FAIL'} play by mail: split ${names} (players ${held}); one file in: ${one.played ? 'played' : 'waits'}; both: ${both.played ? 'played to ' + GF.decode(both.bytes).gms.year : 'waits'}; forced: ${forced.played ? 'played' : 'waits'}; a stale file: ${stale.joined.length ? 'taken' : 'refused'}`);
 }
+// report 10, "updated to the year": the English 2.1 reads its year from the long at +4 and writes the word at +2 too; the German 2.0
+// reads and writes only the word (FUN_0010dc66; its DEMARS.HO!, 23 Dec 2026). Either way it is this year's, so it opens the inbox
+{
+  const G = HO.newGame({ seed: 5, rules: 'amiga', computers: 1, humans: [{ name: 'Rover' }], size: 'small' });
+  HO.endTurn(G);
+  const res = [];
+  for (const [w2, l4] of [[G.year, 0], [G.year, G.year]]) {
+    const P = GF.parse(GF.fromGame(HO, G, {})), r = P.records.filter(x => x.tag === 'PLR').pop(), v = new DataView(r.body.buffer, r.body.byteOffset);
+    v.setInt16(0x4d2, 3); const o = 0x4d4 + 2 * 0x32; for (let k = 0; k < 0x32; k++) v.setUint8(o + k, 0);
+    v.setInt16(o, 10); v.setInt16(o + 2, w2); v.setInt32(o + 4, l4);
+    const g = GF.toGame(HO, GF.build(false, P.records), { rules: 'amiga' }), me = HO.humans(g)[0];
+    res.push((me.inbox || []).some(m => String(m.text).includes(String(G.year))));
+  }
+  const ok = res.every(Boolean);
+  if (!ok) bad++;
+  console.log(`${ok ? 'ok  ' : 'FAIL'} report 10's year: the 2.0's word at +2 ${res[0] ? 'read' : 'missed'}, the 2.1's long at +4 ${res[1] ? 'read' : 'missed'}`);
+}
 process.exit(bad ? 1 : 0);
