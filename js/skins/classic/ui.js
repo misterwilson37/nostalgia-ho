@@ -1919,7 +1919,8 @@ function planetBox(sid) {
     else if (PI) box.append(row(PW('pop', 'Population'), PW(k.owner >= 0 ? 'popUnknown' : 'popNone', k.owner >= 0 ? 'Unknown' : 'Uninhabited'), '', 'population'));
     box.append(row(PW('temp', 'Temp'), degF(ts), '', 'temp'), row(PW('grav', 'Gravity'), gravF(src.g, p.homeG) + (PI ? '' : classNote(gs)), '', 'gravity'), row(PW('metal', 'Metal'), panelFig('planetMetal', src.metal, false), '', 'planetMetal'));
     if (s.owner === ME) {
-      const inc = HO.planetIncome(G, p, s);
+      // (DOS and Windows 2.0 print the figure the last turn stored, the budget slot's +8: $30,000 at home in 2000, a DOS game of 23 Dec 2026; a sum made now gives 30,664)
+      const inc = HO.rules(G).id === 'dos' && s.oInc != null ? s.oInc : HO.planetIncome(G, p, s);
       if (!own12) box.append(row(PW('pop', 'Population'), fmt(HO.popNum(G, s.pop)), '', 'population'));
       if (!(PI && T.ownPanel)) box.append(row('Max population', fmt(HO.popNum(G, HO.maxPop(G, p, s))), '', 'maxPop'));
       if (!own12) box.append(row('Income', panelFig('planetIncome', inc, true), inc < 0 ? 'neg' : '', 'planetIncome'));
@@ -6233,12 +6234,27 @@ function screen(title, body, opts) {
 function closeScreen() { if (UI.screen) { UI.screen.remove(); UI.screen = null; } }
 // Escape (Android's Back) leaves a screen, before anything else hears it
 window.addEventListener('keydown', (e) => { if (e.key === 'Escape' && UI.screen && !document.querySelector('.scrim')) { e.preventDefault(); e.stopImmediatePropagation(); const b = UI.screen.querySelector('.sback'); if (b) b.click(); } }, true);
+// A file the player picked: the remake's own (text), or a saved game of the original DOS or Windows 3.1 program, NAME.HO!, which its Open opened (js/ho2-save.js)
+const GAMEFILES = '.hogame,.json,.ho!,application/json,application/octet-stream';
+function gameFile(f, next) {
+  f.arrayBuffer().then((b) => {
+    const u = new Uint8Array(b), O = window.HO2SAVE, A = window.HOGameFile20;
+    // an Amiga 2.0 or 2.1 game file (its text line ends LF where a PC's has CR LF): js/gamefile20.js, which writes them too
+    if (A && u.length > 0x30 && u[0x1c] === 0x0a && O && O.is(u)) {
+      let g; try { g = A.toGame(HO, u, {}); } catch (x) { console.warn(x); toast('That game file couldn’t be read.'); return; }
+      return next(HO.save(g), true);
+    }
+    if (!O || !O.is(u)) return next(new TextDecoder().decode(u), false);
+    let g; try { g = O.convert(u, { name: lsGet('ho5.name') || '' }).G; } catch (x) { console.warn(x); toast(x.empty ? 'Nobody has joined the game in that file yet. Join it in the original first.' : 'That file isn’t a saved game this remake can read.'); return; }
+    next(HO.save(g), true);
+  }, () => toast('That file couldn’t be read.'));
+}
 function openSavedGames(id) {
   id = id || rulesId();
   const S = screensOf(id) || {}, L = savedGames(id);
-  const fileIn = el('input', { type: 'file', accept: '.hogame,.json,application/json', hidden: true, onchange: (e) => {
+  const fileIn = el('input', { type: 'file', accept: GAMEFILES, hidden: true, onchange: (e) => {
     const f = e.target.files[0]; if (!f) return;
-    f.text().then((t) => withUnlocked(t, (t) => { try { HO.load(t); } catch (x) { toast('That file isn’t a saved game this remake can read.'); return; } localStorage.setItem('ho5.save', t); closeScreen(); continueGame(); }));
+    gameFile(f, (t, old) => { if (old) return importPlain(t, true); withUnlocked(t, (t) => { try { HO.load(t); } catch (x) { toast('That file isn’t a saved game this remake can read.'); return; } localStorage.setItem('ho5.save', t); closeScreen(); continueGame(); }); });
   } });
   const open = (g) => { if (G) save(); localStorage.setItem('ho5.save', g.data); closeScreen(); continueGame(); };
   const download = (g) => {
@@ -6251,7 +6267,7 @@ function openSavedGames(id) {
     openSavedGames(id);
   });
   // the iOS and Android apps' own scene (SavedGameScene): the skin draws it, the page keeps the games
-  if (skinWindow('saved', { id, list: L, open, download, count: () => savedGames(id).length, back: () => { closeScreen(); maybeSaveOffer(); },
+  if (skinWindow('saved', { id, list: L, open, fromDisk: () => { document.body.append(fileIn); fileIn.click(); }, account: CLOUD ? () => { closeScreen(); openAccountSaves(); } : null, download, count: () => savedGames(id).length, back: () => { closeScreen(); maybeSaveOffer(); },
     del: (g) => { try { localStorage.setItem(gamesKey(id), JSON.stringify(savedGames(id).filter(x => x.id !== g.id))); } catch (e) {} },
     mount: (sc) => { closeScreen(); document.body.append(sc); UI.screen = sc; }, close: closeScreen })) { maybeSaveOffer(); return; }
   const rows = L.map(g => el('li', { class: 'sgame' },
@@ -6260,7 +6276,7 @@ function openSavedGames(id) {
     el('button', { class: 'quiet', onclick: () => del(g) }, 'Delete')));
   screen(S.savedGames || 'Saved Games', el('div', null,
     L.length ? el('ul', { class: 'slist' }, ...rows) : el('p', { class: 'sub' }, 'No saved games yet.'),
-    el('div', { class: 'btns' }, el('button', { class: 'quiet', onclick: () => fileIn.click() }, 'Open a downloaded game…'),
+    el('div', { class: 'btns' }, el('button', { class: 'quiet', onclick: () => fileIn.click() }, 'Open a game file…'),
       CLOUD ? el('button', { class: 'quiet', onclick: () => openAccountSaves() }, 'Account saves…') : null, fileIn)), { cls: 'saved' });
   maybeSaveOffer();
 }
@@ -6546,25 +6562,14 @@ function exportGame() {
   modal('Export this game', f, { cls: 'mid' });
 }
 function importGame() {
-  const fileIn = el('input', { type: 'file', accept: '.hogame,.json,application/json,.ho!,.HO!', hidden: true, onchange: () => {
+  const fileIn = el('input', { type: 'file', accept: GAMEFILES, hidden: true, onchange: () => {
     const f = fileIn.files[0]; fileIn.remove();
-    if (f) f.arrayBuffer().then(importBytes, () => toast('That file couldn’t be read.'));
+    if (f) gameFile(f, (t, old) => old ? importPlain(t, true) : importText(t));
   } });
   document.body.append(fileIn); fileIn.click();
 }
 const importText = (t) => withUnlocked(t, importPlain);
-// a 2.0 game file, the Amiga's or a DOS or Windows 3.1 one ("Spaceward Ho! v2.0 Game File"), becomes a remake game (js/gamefile20.js);
-// anything else is read as the remake's own saved game
-function importBytes(buf) {
-  const b = new Uint8Array(buf), GF = window.HOGameFile20;
-  if (GF && String.fromCharCode.apply(null, b.subarray(0, 28)) === 'Spaceward Ho! v2.0 Game File') {
-    let g; try { g = GF.toGame(HO, b, {}); } catch (x) { g = null; }
-    if (!g) { toast('That game file couldn’t be read.'); return; }
-    return importPlain(HO.save(g));
-  }
-  importText(new TextDecoder().decode(b));
-}
-function importPlain(t) {
+function importPlain(t, old) { // (old: from the original program, js/ho2-save.js)
   let g;
   try { g = HO.load(t); } catch (x) { g = null; }
   if (!g || !Array.isArray(g.players) || !Array.isArray(g.stars)) { toast('That file isn’t a saved game this remake can read.'); return; }
@@ -6572,7 +6577,7 @@ function importPlain(t) {
   if (online) { delete g.online; t = HO.save(g); } // a local game from here on
   const go = () => {
     if (G && G.online) leaveOnlineView();
-    if (openGameText(t)) toast(online ? 'This was an online game. It opens here as a local game, every player on this computer: nothing done in it reaches the online game.' : 'The imported game is open.');
+    if (openGameText(t)) toast(online ? 'This was an online game. It opens here as a local game, every player on this computer: nothing done in it reaches the online game.' : old ? 'The original’s saved game is open. Its past reports and battles don’t come with it.' : 'The imported game is open.');
   };
   // a game in progress (playing, or waiting behind Continue) is asked about
   // first; an online game's copy here is only a cache, so it isn't

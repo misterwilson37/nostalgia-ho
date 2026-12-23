@@ -113,6 +113,45 @@ function partBg(im) {
 const IMGS = () => (window.HOAPI && window.HOAPI.IMG) || {};
 window.HOFILL = { names: fillNames, pic: fillPic, look301, look405, is20Report, laterReportPic, wholeShip, partBg };
 
+// ---- The DOS program's stars on the map ----
+// Measured in DOSBox on 22 Dec 2026 (the private repo's audit/dos-2.0.1/captures/map-zooms-22dec), every one of these to the pixel. From the top left of the
+// star's cell (z pixels a side: 17, 12, 9 or 6): at 17 the 32 x 32 picture 6 up and left, with the ring (DIB 500) 12 left and 9 up of the picture; at 12 and 9 the
+// 16 x 16 picture (the program's own small one, i1007's is s1007) on the corner itself, with the small ring (DIB 501) 5 left and up; satellites draw a white
+// circle just inside the picture's square, over it; the name is white, centred under the picture, a pixel less a letter at 9. At 6 a star is a white diamond 6 x 6,
+// the selected one inside a white square 10 x 10, whoever owns it, with no name, fleet or satellites.
+// k: the closer zooms (the remake's) in proportion.
+function dosStarBox(x, y, z) {
+  const L = Math.round(x - z / 2), T = Math.round(y - z / 2) - 1; // (the program counts its cells from the line above the pane)
+  if (z < 7.5) return { dot: true, x: L + 1, y: T + 1, k: 1, w: 6 };
+  if (z < 14.5) return { x: L, y: T, k: 1, w: 16 };
+  const k = z / 17; return { big: true, x: L - Math.round(6 * k), y: T - Math.round(6 * k), k, w: Math.round(32 * k) };
+}
+const DDIAMOND = [[2, 0, 2, 1], [1, 1, 1, 1], [4, 1, 1, 1], [0, 2, 1, 2], [5, 2, 1, 2], [1, 4, 1, 1], [4, 4, 1, 1], [2, 5, 2, 1]];
+// (the circles' top left quarter, as [x, y, w, h] in the picture's square; the other three mirrored)
+const DRING32 = [[13, 0, 3, 1], [10, 1, 3, 1], [8, 2, 2, 1], [7, 3, 1, 1], [5, 4, 2, 1], [4, 5, 1, 2], [3, 7, 1, 1], [2, 8, 1, 2], [1, 10, 1, 3], [0, 13, 1, 3]];
+const DRING16 = [[6, 0, 2, 1], [4, 1, 2, 1], [3, 2, 1, 1], [2, 3, 1, 1], [1, 4, 1, 2], [0, 6, 1, 2]];
+function dosStar(cx, o) {
+  const z = o.view.s / 2, b = dosStarBox(o.x, o.y, z), IMG = o.IMG;
+  cx.imageSmoothingEnabled = false; cx.fillStyle = '#fff';
+  if (b.dot) {
+    DDIAMOND.forEach(r => cx.fillRect(b.x + r[0], b.y + r[1], r[2], r[3]));
+    if (o.sel) { cx.fillRect(b.x - 2, b.y - 2, 10, 1); cx.fillRect(b.x - 2, b.y + 7, 10, 1); cx.fillRect(b.x - 2, b.y - 1, 1, 8); cx.fillRect(b.x + 7, b.y - 1, 1, 8); }
+    return 'all';
+  }
+  const ring = o.sel && IMG[P + (b.big ? 'd500' : 'd501')], K = (n) => Math.round(n * b.k);
+  if (ring && ring.width) cx.drawImage(ring, b.x - (b.big ? K(12) : 5), b.y - (b.big ? K(9) : 5), K(ring.width), K(ring.height));
+  const small = !b.big && String(o.look.base).startsWith(P + 'i') && IMG[P + 's' + String(o.look.base).slice(P.length + 1)], im = small || o.look.pic || IMG[o.look.base];
+  if (im && im.width) { if (im.width > b.w * 1.01 && im !== small) cx.imageSmoothingEnabled = true; cx.drawImage(im, b.x, b.y, b.w, b.w); cx.imageSmoothingEnabled = false; }
+  if (o.G.fleets.some(f => f.star === o.s.id && f.sat && f.owner === o.ME)) {
+    const n = b.big ? 32 : 16, u = b.w / n;
+    for (const [x, y, w, h] of b.big ? DRING32 : DRING16) for (const [X, Y] of [[x, y], [n - x - w, y], [x, n - y - h], [n - x - w, n - y - h]]) cx.fillRect(b.x + X * u, b.y + Y * u, w * u, h * u);
+  }
+  cx.font = F9; cx.textAlign = 'left'; cx.letterSpacing = '0px';
+  const tx = b.x + Math.round(b.w / 2) - Math.trunc(cx.measureText(o.s.name).width / 2); // (at 9 too it is centred by its full width, so it stands a little left)
+  if (z < 10.5) cx.letterSpacing = '-1px'; cx.fillText(o.s.name, tx, b.y + b.w + 7); cx.letterSpacing = '0px';
+  return true;
+}
+
 window.HOTHEME = {
   dir: 'assets/skins/dos/',
   prefix: P,
@@ -134,21 +173,26 @@ window.HOTHEME = {
   marker: (f, mine) => (mine && !f.sat ? P + 's3114' : null),
   // The Windows program marks a star with ONE such icon at its top right however many of your fleets are there (Jake's win20-jake-vga16-shot0004: three fleets,
   // one mark; win20-jake2-vga16-shot0014: four, one), its drawing (6 x 6 of the 16 x 16 picture) at the star picture's top right (below). One fleet is dragged from it: the one chosen in the fleet list when it is here, else the first, as in the
-  // program (you choose the fleet, then drag from the star). The DOS look keeps a mark a fleet.
+  // program (you choose the fleet, then drag from the star). The DOS program marks a star with one icon too (22 Dec 2026: Hobbes with four fleets, one mark),
+  // at its own place (dosStarBox below); at the 6-pixel cell it shows none.
   // (both looks: letters pick a star, as both programs' main windows do; winKeys below)
   get lettersPickStars() { return frameOn(); },
   get markerAt() {
-    if (!winOn()) return undefined;
+    if (!frameOn()) return undefined;
     return (f, o) => {
       const a = window.HOAPI, g = a.G; if (!o.mine || f.sat) return null;
       const here = g.fleets.filter(q => q.owner === a.ME && q.star === o.s.id && q.to == null && !q.sat), sel = here.find(q => q.id === a.UI.selFleet), rep = sel || here[0];
       if (!rep || rep.id !== f.id) return null;
+      if (!winOn()) { const b = dosStarBox(o.x, o.y, o.view.s / 2); return b.dot ? { x: b.x, y: b.y, w: 6, hidden: true } : { x: b.x + (b.big ? Math.round(27 * b.k) : 7), y: b.y - (b.big ? Math.round(10 * b.k) : 8), w: Math.round(16 * b.k) }; } // (at 6 the fleet is still picked up from its star: the remake's)
       // (where the 6 x 6 drawing starts, from the star's centre: +17, -18 with the large picture (the 17-pixel cell, shot 4; the closer modern zooms in proportion),
       // +5, -11 with the small one at the 12- and 9-pixel cells, partly over the planet (shots 3 and 4 of the 28 Nov set); the picture's 16 x 16 has 5 blank round it)
       const big = o.view.s >= 34, dx = big ? Math.round(o.ps / 2 + 5) : 5, dy = big ? Math.round(o.ps / 2 + 6) : 11;
       return { x: Math.round(o.x) + dx - 5, y: Math.round(o.y) - dy - 5, w: 16 };
     };
   },
+  // The DOS program's stars, their selection, rings and names, drawn on its own pixels (dosStar below)
+  get drawStar() { return frameOn() && !winOn() ? dosStar : undefined; },
+  get ownRings() { return frameOn() && !winOn(); },
   endTurnPic: P + 'd5000', // English; the other languages' own: German is the German DOS 2.0's (d5000-de), the rest drawn in its lettering (tools/skins/endturn_langs.py)
   endTurnPics: { de: P + 'd5000-de', fr: P + 'd5000-fr', tr: P + 'd5000-tr', es: P + 'd5000-es' },
   // pressed (FUN_2000_9b03: on the press the program draws picture 5001, 5501 in German, and holds the mouse until it is let go); the drawn languages have none
@@ -660,7 +704,7 @@ function bossKey() {
 // to 97, the capture's own width: measured 16 Dec 2026; the Mac 1.2 program does the same at 120 pixels), and what still does not fit is cut at the cell. The Name
 // on the right is cut at its rectangle (captured: "wagon train" of "wagon train 123").
 function condenseCaps() {
-  const sel = '.dd-type .cap, .dd-qcell .cap, .dd-qtop .cap';
+  const sel = '.dd-type .cap, .dd-qcell .cap';
   const fit = (c) => { c.classList.remove('cond'); if (c.scrollWidth > c.clientWidth + 0.5) c.classList.add('cond'); };
   const all = (n) => (n.matches && n.matches(sel) ? [n] : []).concat([...(n.querySelectorAll ? n.querySelectorAll(sel) : [])]);
   new MutationObserver((ms) => { if (!frameOn()) return; for (const m of ms) for (const n of m.addedNodes) if (n.nodeType === 1) all(n).forEach(fit); }).observe(document.body, { subtree: true, childList: true });
@@ -689,6 +733,7 @@ function crossW(x, h, v) {
 // undone for 256 colours and the DOS look.
 const VGA_WIN = [[0, 0, 0], [128, 0, 0], [0, 128, 0], [128, 128, 0], [0, 0, 128], [128, 0, 128], [0, 128, 128], [192, 192, 192], [128, 128, 128], [255, 0, 0], [0, 255, 0], [255, 255, 0], [0, 0, 255], [255, 0, 255], [0, 255, 255], [255, 255, 255]];
 const VGA_DAC = [[0, 0, 0], [42, 0, 0], [0, 42, 0], [42, 42, 0], [0, 0, 42], [42, 0, 42], [0, 42, 42], [42, 42, 42], [21, 21, 21], [63, 21, 21], [21, 63, 21], [63, 63, 21], [21, 21, 63], [63, 21, 63], [21, 63, 63], [63, 63, 63]];
+const VGA_SEEN = [[0, 0, 0], [170, 0, 85], [0, 170, 85], [170, 170, 85], [0, 0, 170], [170, 85, 170], [85, 170, 170], [194, 198, 202], [134, 138, 142], [255, 0, 0], [0, 255, 0], [255, 255, 0], [0, 0, 255], [255, 0, 255], [0, 255, 255], [255, 255, 255]]; // (VGA_WIN's 16 as the captures have them: WIN16)
 const VGA_MEMO = new Map();
 function vga16(r, g, b) {
   const key = (r << 16) | (g << 8) | b; let i = VGA_MEMO.get(key);
@@ -700,14 +745,15 @@ function pictures16() {
   const a = window.HOAPI, de = document.documentElement; if (!a || !a.IMG) return;
   const on = winOn() && !de.classList.contains('w31-256');
   let changed = false;
-  for (const im of Object.values(a.IMG)) {
+  for (const [key, im] of Object.entries(a.IMG)) {
+    const small = /^dos:d12[6-9]\d\d$/.test(key); // (a small ship part's own black is clear: HOWIN31.shipPic)
     if (!im || !im.src || typeof im.src !== 'string') continue;
     if (on && !im._src256) {
       if (!im.complete || !im.naturalWidth) continue; // (looked at again when it has loaded)
       try {
         const c = document.createElement('canvas'); c.width = im.naturalWidth; c.height = im.naturalHeight; const x = c.getContext('2d'); x.drawImage(im, 0, 0);
         const d = x.getImageData(0, 0, c.width, c.height), p = d.data;
-        for (let k = 0; k < p.length; k += 4) { if (!p[k + 3]) continue; const q = vga16(p[k], p[k + 1], p[k + 2]); p[k] = q[0]; p[k + 1] = q[1]; p[k + 2] = q[2]; }
+        for (let k = 0; k < p.length; k += 4) { if (!p[k + 3]) continue; if (small && !(p[k] | p[k + 1] | p[k + 2])) { p[k + 3] = 0; continue; } const q = vga16(p[k], p[k + 1], p[k + 2]); p[k] = q[0]; p[k + 1] = q[1]; p[k + 2] = q[2]; }
         x.putImageData(d, 0, 0); im._src256 = im.src; pics16.pending++; im.addEventListener('load', () => { if (--pics16.pending === 0) redraw16(); }, { once: true }); im.src = c.toDataURL(); changed = true;
       } catch (e) { /* (a picture the page may not read stays as it is) */ }
     } else if (!on && im._src256) { pics16.pending++; im.addEventListener('load', () => { if (--pics16.pending === 0) redraw16(); }, { once: true }); im.src = im._src256; delete im._src256; changed = true; }
@@ -718,20 +764,48 @@ function pictures16() {
 function redraw16() { const a = window.HOAPI; if (a && a.G && a.renderPanel) { a.renderPanel(); a.draw(); } }
 new MutationObserver(() => pictures16()).observe(document.documentElement, { attributes: true, attributeFilter: ['class'] });
 setInterval(pictures16, 1000); // (pictures that load later: a new skin's, a ruleset's)
-// The bolt's three colours in the DOS program, by the shooting group's Weapons (Mac 2.0.1 DrawLaserBlast @d3e20: the middle line at hue (W - 1) x 4000,
-// full value; the lines 1 and 2 to each side 7500 and 15000 further round at values 45000 and 25000; the DOS program's palette puts them on these,
-// measured on its battles, W 1 to 5: battles/v20dos-orig-battle01..06, and 9: Jake's image0134). Between and past those, not captured, the hue is interpolated.
-const BOLT = { 1: ['#ff0000', '#9a3000', '#653000'], 2: ['#ff3000', '#9a6500', '#653000'], 3: ['#ff6500', '#9a6500', '#653000'], 4: ['#ff9a00', '#9a9a00', '#656500'], 5: ['#ffcf00', '#00aa00', '#006500'],
-  9: ['#00ff65', '#009a9a', '#006565'] }; // (9: Jake's Tornado (9/8) fighters, image0134)
+// The bolt's three colours in the DOS program, by the shooting group's Weapons: Mac 2.0.1's DrawLaserBlast @d3e20 (the middle line at hue (W - 1) x 4000 of
+// 65536, full value; the lines beside it further round and darker, values 45000 and 25000), with both side pairs 7500 round (the Mac's outer pair is
+// 15000), each put on the nearest colour of the program's palette, the sum of the three channels' differences: the 6 x 6 x 6 cube, the ramps of pure red, green
+// and blue and the greys. Measured in DOSBox on 22 Dec 2026 with a saved game's Weapons edited: 30 levels from 1 to 33, every line of every one as here
+// (the private repo's audit/dos-2.0.1/captures/bolts-22dec).
+// The program's one palette, colour 0 to 255, as its pictures hold it (all 396 of HOCOLOR.PRS the same); the screen shows each channel's top six bits (dvga).
+const DOSPAL = ('0000000000110000220000331100000000440000550011002200000000660000770000883300000000991111110000aa0000bb0022003300334400000000cc0000dd5500000000ee3300660000ff0033006600003300992222220033337700006600333300cc0044008800000033666600663300ff333300990000003399660099005500333333990033aa00000033cc6600cc333366bb00009900660033ff6600ff006600663300cc0000333399990099006633663333cc0033dd00003333cc4444449900cc007700006666663366ee0000cc00663333ff9900ff336600993300ff0000006699663399cc00990088003366339933330066ccff00336633cccc00cc555555336666993366ff00660066ff6633ffcc00ff009900666600cc3300336699993399ff0099009933666633cc33333366cc9933ccff00cc00aa00009966666666cc33663366ff9933ffff00ff339900996600ff3300009999666699cc339900bb003399339966330099ccff33336666cccc33cc339966996666ff3366' +
+  '0099ff6666ff777777cc33ff00cc00669900cc6600339999996699ff339900cc33669933cc66333399cc9966ccff33cc00dd0000cc66669966cc66663399ff9966ffff33ff33cc00888888999900ff660000cc99669999cc669900ee0033cc3399993300ccccff66336699cccc66cc33cc66999966ff666600ccff6699ffcc66ff00ff0066cc00cc990033cc99999999ff669900ff3366cc33cc993333cccc9999ccff66cc00ff6666cc66cc996633ccff9999ffff66ff33ff0099cc00ff990000ff9966cc99cc9999aaaaaa33ff3399cc3300ffccff993366cccccc99cc33ff6699cc66ff996600ffff66ccffcc99ff66ff00cccc0033ff9999cc99ff999966ff33bbbbbbcccc3333ffcc99ccccff99cc66ff66cccc6633ffff99ccffff99ff99ff00ffcc0066ff99cccc9999ff33ffcc3366ffcccccccc99ff66ffcc6666ffffccccffccff0099ff99ffcc99ccff3399ffccffccccddddddccff6699ffffffccffffff00ccff99ffff33ccffcceeeeeeffff66ccffffffff99ffffccffffff').match(/../g).map(h => parseInt(h, 16)).reduce((r, v, i) => { if (i % 3) r[r.length - 1].push(v); else r.push([v]); return r; }, []);
+const dvga = (v) => ((v >> 2) << 2) | (v >> 6);
+// a picture with every colour number turned over, 255 - n, as the program shows a pressed cell of the Build window's queue (measured on all of a Slasher's
+// picture, 22 Dec 2026); a colour of the page's own (a later version's part) is turned over by its channels
+let PALTURN = null;
+function turnedOver(c) {
+  if (!PALTURN) { const k = (q) => (dvga(q[0]) << 16) | (dvga(q[1]) << 8) | dvga(q[2]); PALTURN = new Map(DOSPAL.map((q, i) => [k(q), DOSPAL[255 - i].map(dvga)])); }
+  const o = document.createElement('canvas'); o.width = c.width; o.height = c.height; const x = o.getContext('2d'); x.fillStyle = '#fff'; x.fillRect(0, 0, o.width, o.height); x.drawImage(c, 0, 0);
+  const im = x.getImageData(0, 0, o.width, o.height), d = im.data;
+  for (let i = 0; i < d.length; i += 4) { const t = PALTURN.get((d[i] << 16) | (d[i + 1] << 8) | d[i + 2]) || [255 - d[i], 255 - d[i + 1], 255 - d[i + 2]]; d[i] = t[0]; d[i + 1] = t[1]; d[i + 2] = t[2]; }
+  x.putImageData(im, 0, 0); return o;
+}
+// A colour on the nearest of the program's palette: the DOS program by the sum of the channels' differences, Windows (256 colours) by their squares; in 16
+// colours, win16. Measured on 22 Dec 2026: DOS on the bolts, every height of a bar and three classes of colony; Windows on the names' green and red and a bar.
+function palNear(c) {
+  const w = winOn(); if (w && !document.documentElement.classList.contains('w31-256')) { const o = vga16(c[0], c[1], c[2]); return `rgb(${VGA_SEEN[VGA_WIN.indexOf(o)].join(',')})`; } // (as Jake's captures show the 16)
+  let best = null, d0 = 1e9; for (const p of DOSPAL) { let d = 0; for (let k = 0; k < 3; k++) { const e = p[k] - c[k]; d += w ? e * e : Math.abs(e); } if (d < d0) { d0 = d; best = p; } }
+  return '#' + best.map(k => dvga(k).toString(16).padStart(2, '0')).join('');
+}
+// The colour of an upright bar (a colony's three, the technologies') is its height's, 0 to 50 pixels: hue 0xA98D + 0x1BA a pixel, as in the Mac program (DrawVBarControl
+// @c0164), but on the PC programs' own wheel (FUN_1100_0ea8: red to yellow, green to cyan, blue to magenta) and with the hue's number for the brightness too
+// (FUN_1010_0077 @1010:0254 leaves it in BX, where the brightness goes). DOS: all 50 heights as measured.
+function vbarColour(h) {
+  const v = (Math.max(0, Math.min(50, h)) * 0x1ba + 0xa98d) & 0xffff, c = v < 0x5555 ? [0xffff, 3 * v, 0] : v < 0xaaab ? [0, 0xffff, 3 * (v - 0x5555)] : [3 * (v - 0xaaaa), 0, 0xffff];
+  return palNear(c.map(x => ((x * v) >>> 0) / 0x1000000 | 0));
+}
+// The budget rows' colours by the colony's class (the slot's +0x12; the table FUN_1118_0583 fills): 0 paying, 1 losing, 2 losing and never to pay; Savings and Tech black
+const SLOTRGB = [[31, 183, 20], [221, 8, 6], [127, 0, 0]];
 function boltColours(W) {
-  if (BOLT[W]) return BOLT[W];
-  // (not captured: the hue between the measured levels' hues, the wheel's step from the last two measured past them; the values as measured)
-  const hue = (hex) => { const r = parseInt(hex.slice(1, 3), 16), g2 = parseInt(hex.slice(3, 5), 16), b2 = parseInt(hex.slice(5, 7), 16), mx = Math.max(r, g2, b2), mn = Math.min(r, g2, b2), d = mx - mn || 1;
-    return ((mx === r ? (g2 - b2) / d : mx === g2 ? 2 + (b2 - r) / d : 4 + (r - g2) / d) * 60 + 360) % 360; };
-  const hsv = (h, v) => { h = (((h % 360) + 360) % 360) / 60; const i = Math.floor(h), f = h - i, q = v * (1 - f), t = v * f; const [r, g2, b2] = [[v, t, 0], [q, v, 0], [0, v, t], [0, q, v], [t, 0, v], [v, 0, q]][i % 6]; return `rgb(${Math.round(r * 255)},${Math.round(g2 * 255)},${Math.round(b2 * 255)})`; };
-  const ks = Object.keys(BOLT).map(Number).sort((p2, q2) => p2 - q2), lo = ks.filter(k => k < W).pop(), hi = ks.find(k => k > W);
-  const at = (k) => hue(BOLT[k][0]), h = hi != null ? at(lo) + (at(hi) - at(lo)) * (W - lo) / (hi - lo) : at(lo) + (at(lo) - at(ks[ks.length - 2])) / (lo - ks[ks.length - 2]) * (W - lo);
-  return [hsv(h, 1), hsv(h + 41, 0.6), hsv(h + 82, 0.4)];
+  const line = (off, v) => {
+    const h = ((((W - 1) * 4000 + off) % 65536) + 65536) % 65536 * 3 / 65536, i = Math.floor(h), c = [0, 0, 0]; c[i] = v; c[(i + 1) % 3] = (h - i) * v; // (red to green to blue and round)
+    let best = null, d0 = 1e9; for (const p of DOSPAL) { const d = Math.abs(p[0] - c[0]) + Math.abs(p[1] - c[1]) + Math.abs(p[2] - c[2]); if (d < d0) { d0 = d; best = p; } }
+    return '#' + best.map(k => dvga(k).toString(16).padStart(2, '0')).join('');
+  };
+  return [line(0, 255), line(7500, 45000 / 257), line(7500, 25000 / 257)];
 }
 // ======== Review Battle: the program's battle window (Windows template 7, "Skip"; measured on the summary of a battle reviewed in DOSBox) ========
 // 456 x 364 with the program's frame (the interior black with 35 white stars): the two sides' faces (a red-brown cross over a side with nothing left), the viewer's group
@@ -902,9 +976,9 @@ function battleDos(b, k) {
 // ======== The map's scroll bars and zoom (measured on the running program: v20dos-orig-*.png and DOSBox clicks) ========
 // The program's map is a window onto a galaxy of cells: the zoom's cell is 6, 9, 12 or 17 pixels (Zoom In at 17 is dimmed, measured: stars 410.7 apart at 17 and
 // 290.5 at 12, ratio 0.707 = 12/17); the galaxy of the captured game was 27 cells a side (it scrolled 4 cells across and 2 down at 17, in a 392 x 434 pane); the remake's galaxies have their own sizes,
-// so a side is 2 x its size cells, with room after the last star; an arrow scrolls one cell (17 pixels, measured), the thumb is a fixed 7 x 13 box and rests at the far end when nothing scrolls (measured at Zoom Out).
-// Not measured and taken from the Mac 1.2 program's rules (the same lineage; js/skins/mac12): a page is three quarters of the cells in view, a held arrow repeats every
-// 100 ms, CenterOnStar centres the selected star on a zoom (unless it is already inside the pane's margins), the opening view is Zoom In on your home star.
+// so a side is 2 x its size cells, with room after the last star; an arrow scrolls one cell (17 pixels, measured), the thumb is a fixed 7 x 13 box and stays where it last stood when nothing scrolls (22 Dec 2026).
+// A page is three quarters of the cells in view, cut to whole cells (measured in DOSBox, 22 Dec 2026: 18 of 25 down, 17 of 23 across); a held arrow or page and the
+// thumb's drag: dWire. Not measured and taken from the Mac 1.2 program's rules (the same lineage; js/skins/mac12): CenterOnStar centres the selected star on a zoom (unless it is already inside the pane's margins), the opening view is Zoom In on your home star.
 const DZ = [6, 9, 12, 17].map(z => z * 2);
 // With modern conveniences, three closer zooms beyond the program's largest (the remake's, as the Mac skins'); the plain game keeps the four.
 const DZM = DZ.concat([24, 34, 48].map(z => z * 2));
@@ -955,21 +1029,29 @@ function dBox(q, x, y, w, h) {
   q.rect(x + w - 1, y, x + w, y + h, '#555'); q.rect(x, y + h - 1, x + w, y + h, '#555');
 }
 const dGlyph = (q, x, y, rows) => rows.forEach(([r, c0, c1]) => q.rect(x + c0, y + r, x + c1 + 1, y + r + 1, '#000'));
+// Where the DOS bar's thumb stands (measured in DOSBox, 22 Dec 2026; the private repo's audit/dos-2.0.1/captures/map-zooms-22dec): along the vertical bar the
+// whole part of its share, along the horizontal one the nearest text column (8 pixels); when nothing scrolls it stays where it last stood, at the start until
+// then; and while it is dragged it is on the text cell under the pointer (o.at; 14 rows down, 8 pixels across).
+function dThumbAt(b, o) {
+  const T = b.L - 2 * b.e - b.th;
+  if (o.at != null) { const c = b.vertical ? 14 : 8; return b.t = b.e + Math.max(0, Math.min(T, Math.floor((o.at - b.e) / c) * c)); }
+  if (o.max > 0) { const t = (b.vertical ? T + 1 : T) * o.value / o.max; b.t = b.e + Math.max(0, Math.min(T, b.vertical ? Math.trunc(t) : Math.round(t / 8) * 8)); }
+  return Math.min(b.t == null ? b.e : b.t, b.e + T);
+}
 function dPaintBar(b, o) {
   const q = b.q, L = b.L, v = b.vertical;
   if (b.win) { wBar(q, 0, 0, L, v, o.max > 0 ? o.value / o.max : null, o.press); return; }
   q.rect(0, 0, v ? 7 : L, v ? L : 13, '#000');
-  const full = o.max > 0 ? o.value / o.max : 1;
   if (v) {
     q.rect(0, 14, 6, L - 14, '#aaa');
     dBox(q, 0, 0, 7, 14); dGlyph(q, 0, 0, [[3, 2, 3], [4, 1, 4], [5, 1, 4], [6, 2, 3], [7, 2, 3], [8, 2, 3], [9, 2, 3], [10, 2, 3]]);
     dBox(q, 0, L - 14, 7, 14); dGlyph(q, 0, L - 14, [[3, 2, 3], [4, 2, 3], [5, 2, 3], [6, 2, 3], [7, 1, 4], [8, 1, 4], [9, 2, 3], [10, 2, 3]]);
-    const t = 14 + Math.round((L - 28 - 13) * full); dBox(q, 0, t, 7, 13); dGlyph(q, 0, t, [2, 3, 4, 5, 6, 7, 8, 9].map(r => [r, 2, 3]));
+    const t = dThumbAt(b, o); dBox(q, 0, t, 7, 13); dGlyph(q, 0, t, [2, 3, 4, 5, 6, 7, 8, 9].map(r => [r, 2, 3]));
   } else {
     q.rect(8, 0, L - 8, 12, '#aaa');
     dBox(q, 0, 0, 8, 13); dGlyph(q, 0, 0, [[2, 4, 4], [3, 3, 4], [4, 2, 4], [5, 1, 4], [6, 1, 4], [7, 2, 4], [8, 3, 4], [9, 4, 4]]);
     dBox(q, L - 8, 0, 8, 13); dGlyph(q, L - 8, 0, [[2, 3, 3], [3, 3, 4], [4, 3, 5], [5, 3, 6], [6, 3, 6], [7, 3, 5], [8, 3, 4], [9, 3, 3]]);
-    const t = 8 + Math.round((L - 16 - 7) * full); dBox(q, t, 0, 7, 13);
+    const t = dThumbAt(b, o); dBox(q, t, 0, 7, 13);
   }
   if (o.press) { // (a held arrow: its box pressed in)
     const r = o.press === 'lo' ? (v ? [0, 0, 7, 14] : [0, 0, 8, 13]) : (v ? [0, L - 14, 7, 14] : [L - 8, 0, 8, 13]);
@@ -1001,7 +1083,7 @@ function dScrollBy(b, d) { const cur = Math.round(b.vertical ? DB.V : DB.H), nv 
 function dPart(b, p) {
   const { value, max } = dVals(b), L = b.L, e = b.e, th = b.th;
   if (p < e) return 'lo'; if (p >= L - e) return 'hi';
-  const T = L - 2 * e - th, t = e + Math.round(T * value / max);
+  const T = L - 2 * e - th, t = b.win ? e + Math.round(T * value / max) : dThumbAt(b, { value, max });
   if (T >= 0 && p >= t && p < t + th) return 'thumb';
   return p < t ? 'pagelo' : 'pagehi';
 }
@@ -1013,19 +1095,27 @@ function dWire(b) {
     e.preventDefault(); el.focus({ preventScroll: true }); if (!dActive(b)) return;
     try { el.setPointerCapture(e.pointerId); } catch (x) {}
     const p = pos(e), part = dPart(b, p), { value, max } = dVals(b), e0 = b.e, th = b.th;
+    if (part === 'thumb' && !b.win) { DB.drag = { b, p, id: e.pointerId }; dBars(); return; }
     if (part === 'thumb') { DB.drag = { b, p0: p, t0: e0 + (b.L - 2 * e0 - th) * value / max, id: e.pointerId }; return; }
     const st = { b, part, id: e.pointerId, p, timer: 0 }; DB.press = st;
-    const tick = () => { if (DB.press !== st) return; if (dPart(b, st.p) === part) { const g = dVals(b); dScrollBy(b, part === 'lo' ? -1 : part === 'hi' ? 1 : part === 'pagelo' ? -g.page : g.page); } dBars(); st.timer = setTimeout(tick, 100); };
+    const tick = () => { if (DB.press !== st) return; if (dPart(b, st.p) === part) { const g = dVals(b); dScrollBy(b, part === 'lo' ? -1 : part === 'hi' ? 1 : part === 'pagelo' ? -g.page : g.page); } dBars(); st.timer = setTimeout(tick, b.win || st.again ? (b.win ? 100 : 55) : 350); st.again = true; }; // (the DOS program: the first step at once, the next after about a third of a second, then one a timer tick, 55 ms)
     tick();
   });
   el.addEventListener('pointermove', (e) => {
     if (DB.press && DB.press.b === b && DB.press.id === e.pointerId) { DB.press.p = pos(e); dBars(); }
+    else if (DB.drag && DB.drag.b === b && DB.drag.id === e.pointerId && !b.win) { DB.drag.p = pos(e); dBars(); } // (the DOS program's thumb: the map waits until it is let go)
     else if (DB.drag && DB.drag.b === b && DB.drag.id === e.pointerId) { // (the thumb: the map follows it a cell at a time)
       const g = DB.drag, e0 = b.e, T = b.L - 2 * e0 - b.th, t = Math.max(e0, Math.min(e0 + T, g.t0 + pos(e) - g.p0)), max = dVals(b).max;
       const nv = Math.round(T > 0 ? (t - e0) / T * max : 0); if (nv !== Math.round(b.vertical ? DB.V : DB.H)) { if (b.vertical) dSetCells(DB.H, nv); else dSetCells(nv, DB.V); }
     }
   });
-  const up = (e) => { if (DB.press && DB.press.b === b && DB.press.id === e.pointerId) { clearTimeout(DB.press.timer); DB.press = null; dBars(); } else if (DB.drag && DB.drag.b === b && DB.drag.id === e.pointerId) { DB.drag = null; dBars(); } };
+  const up = (e) => { if (DB.press && DB.press.b === b && DB.press.id === e.pointerId) { clearTimeout(DB.press.timer); DB.press = null; dBars(); } else if (DB.drag && DB.drag.b === b && DB.drag.id === e.pointerId) {
+    const g = DB.drag; DB.drag = null;
+    if (!b.win && e.type === 'pointerup') { // (let go: the pointer's own share of the track, measured at 22 places)
+      const max = dVals(b).max, T = b.L - 2 * b.e - b.th + (b.vertical ? 1 : 0), nv = Math.max(0, Math.min(max, Math.floor((g.p - b.e) * max / T)));
+      if (nv !== Math.round(b.vertical ? DB.V : DB.H)) { if (b.vertical) dSetCells(DB.H, nv); else dSetCells(nv, DB.V); }
+    }
+    dBars(); } };
   el.addEventListener('pointerup', up); el.addEventListener('pointercancel', up);
   el.addEventListener('keydown', (e) => { // (from the keyboard, the remake's: arrows a cell, Page Up and Down a page)
     const g = dVals(b); if (!dActive(b)) return;
@@ -1053,9 +1143,10 @@ function dBars() {
   const g = a.G; DB.v.el.style.display = DB.h.el.style.display = '';
   for (const b of [DB.v, DB.h]) {
     const vals = dVals(b), act = dActive(b), press = DB.press && DB.press.b === b && /^(lo|hi)$/.test(DB.press.part) && dPart(b, DB.press.p) === DB.press.part ? DB.press.part : null;
-    const key = [vals.value, vals.max, press, U, window.devicePixelRatio].join();
+    const at = !b.win && DB.drag && DB.drag.b === b ? DB.drag.p : null;
+    const key = [vals.value, vals.max, press, at, U, window.devicePixelRatio].join();
     b.el.setAttribute('aria-valuemin', '0'); b.el.setAttribute('aria-valuemax', String(vals.max)); b.el.setAttribute('aria-valuenow', String(Math.round(vals.value))); b.el.setAttribute('aria-disabled', vals.max > 0 ? 'false' : 'true');
-    if (b.key !== key) { b.key = key; dPaintBar(b, { value: vals.value, max: vals.max, press }); }
+    if (b.key !== key) { b.key = key; dPaintBar(b, { value: vals.value, max: vals.max, press, at }); }
   }
 }
 function dMapFit(v, c) { if (!frameOn()) return; const st = c.G.stars[c.sel != null ? c.sel : c.G.players[c.ME].homeStar]; v.s = DZ[3]; if (st) { dMetrics(v.s, c.mapW, c.mapH, c.G); const [H, V] = dCenter(st, c.G); dPut(v, H, V); } }
@@ -1094,7 +1185,7 @@ setInterval(() => { const was = [DOSGROW.on, DOSGROW.w, DOSGROW.h].join(); setUn
 const F9 = "12px 'DOS Geneva 9'", F9B = "12px 'DOS Geneva 9 Bold'", C12 = "15px 'DOS Chicago 12'";
 // the Windows program's panels are in MS Sans Serif 8 (measured: capitals 8 pixels, lines 14 apart) and the planet's name in the bold System font
 // (capitals 10); neither font is in the repo, so the look's MS Sans Serif / Arial at those sizes (docs/win20-findings.md)
-const WSANS = "'MS Sans Serif', 'Microsoft Sans Serif', Arial, sans-serif", WFONT = { [F9]: '11px ' + WSANS, [F9B]: 'bold 11px ' + WSANS, [C12]: "13px 'Win31 System', " + WSANS };
+const WSANS = "'MS Sans Serif', 'Microsoft Sans Serif', Arial, sans-serif", WPANE = "'Win31 Arial 11', " + WSANS, WFONT = { [F9]: '11px ' + WPANE, [F9B]: 'bold 11px ' + WPANE, /* (the program's own words are in Arial, 11 pixels: tools/extract/win31-arial.py) */ [C12]: "13px 'Win31 System', " + WSANS };
 const wf = (f) => (winOn() && WFONT[f]) || f, WK = 1; // (the real MS Sans Serif bitmap, from Windows 3.1's disks: js/os/win31.css, needs no narrowing)
 let fontsReady = false;
 function loadFonts() {
@@ -1118,10 +1209,12 @@ function dq(w, h, label) {
       x.font = wf(font || F9); x.fillStyle = o.color || '#000'; x.textAlign = o.right != null ? 'right' : o.center != null ? 'center' : 'left';
       const ax = o.right != null ? o.right : o.center != null ? o.center : px;
       // (Arial, standing in for the Windows program's MS Sans Serif, is about a tenth wider: narrowed to its widths)
+      if ('letterSpacing' in x) x.letterSpacing = (o.sp || 0) + 'px'; // (the DOS queue's lines: every letter a pixel closer)
       if (winOn()) { x.save(); x.translate(ax, 0); x.scale(WK, 1); x.fillText(t, 0, y); x.restore(); }
       // (centred on a whole pixel: an odd width put the bitmap face on a half pixel and blurred it, the planet's name, Jake 20 Nov)
       else if (o.center != null) { x.textAlign = 'left'; x.fillText(t, Math.floor(ax - x.measureText(t).width / 2), y); } else x.fillText(t, ax, y);
     },
+    small(t, px, y) { c.dataset.t = (c.dataset.t ? c.dataset.t + '\n' : '') + t; window.HOWIN31.smallText(x, t, px, y, '#000', 'left'); }, // (Windows' Small Fonts: the queue's lines, the budget's heading)
     width(t, font) { x.font = wf(font || F9); return x.measureText(t).width * (winOn() ? WK : 1); },
     hline(x0, x1, y) { x.fillStyle = '#000'; x.fillRect(x0, y, x1 - x0, 1); },
     vline(x0, y0, y1) { x.fillStyle = '#000'; x.fillRect(x0, y0, 1, y1 - y0); },
@@ -1134,10 +1227,10 @@ function dq(w, h, label) {
 // the panels' words in the two languages the program has: English, and the German build's own (HO.PRS strings 385-409, 666, 667; the data pool: "Besitz:", "Info Datum: %u",
 // "Auftragsliste:", "Keine Flotten auf diesem Planeten.", "Stationiert auf: %Fs", "Tank: %d/%d" ...); another language gets the English panel
 const DOSW = {
-  en: { income: 'Income:', pop: 'Pop:', temp: 'Temp:', grav: 'Gravity:', metal: 'Metal:', terra: 'Terra', mine: 'Mine', ship: 'Ship', owner: 'Owner:', info: 'Info Date:', battle: 'Battle Date:', queued: 'Ships Queued:', none: 'None.',
+  en: { income: 'Income:', pop: 'Pop:', temp: 'Temp:', grav: 'Gravity:', metal: 'Metal:', terra: 'Terra', mine: 'Mine', ship: 'Ship', noOne: 'No One', empty: 'Uninhabited', unknown: 'Unknown', owner: 'Owner:', info: 'Info Date:', battle: 'Battle Date:', queued: 'Ships Queued:', none: 'None.',
     noInfo: 'You have no information about this planet.', noFleets: 'There are no fleets at this planet.', totals: ['Reserve Metal:', 'Total Money:', 'Total Income:'], head: 'Tech  Spending', levels: 'Current Levels:',
     tech: ['Range', 'Speed', 'Weapons', 'Shields', 'Mini'], lin: 'Linear', log: 'Log', techBar: 'Tech', sav: 'Savings' },
-  de: { income: 'Profit:', pop: 'Bev.:', temp: 'Temp.:', grav: 'Gravit.:', metal: 'Metall:', terra: 'Terra', mine: 'Met.', ship: 'Schf.', owner: 'Besitz:', info: 'Info Datum:', battle: 'Kampf Datum:', queued: 'Auftragsliste:', none: 'Keine.',
+  de: { income: 'Profit:', pop: 'Bev.:', temp: 'Temp.:', grav: 'Gravit.:', metal: 'Metall:', terra: 'Terra', mine: 'Met.', ship: 'Schf.', noOne: 'Niemand', empty: 'Unbewohnt', unknown: 'Unbekannt', owner: 'Besitz:', info: 'Info Datum:', battle: 'Kampf Datum:', queued: 'Auftragsliste:', none: 'Keine.',
     noInfo: 'Sie haben keine Info über diesen Planeten.', noFleets: 'Keine Flotten auf diesem Planeten.', totals: ['Metall übrig:', 'Geld total:', 'Profit total:'], head: 'Tech Ausgaben', levels: 'Akt. Stufen:',
     tech: ['Weite', 'Tempo', 'Waffen', 'Schilder', 'Mini'], lin: 'Linear', log: 'Log', techBar: 'Tech', sav: 'Sparen' } };
 const wl = () => { const a = window.HOAPI; return a && a.G && a.G.opts && a.G.opts.lang === 'de' ? 'de' : 'en'; };
@@ -1156,20 +1249,20 @@ const enView = (g) => Object.assign(Object.create(g), { opts: Object.assign({}, 
 const PWORDS = () => { const w = WD(); return { income: w.income, pop: w.pop, temp: w.temp, grav: w.grav, metal: w.metal, terra: w.terra, mine: w.mine, prod: w.ship, owner: w.owner, infoDate: w.info, queued: w.queued, none: w.none, noInfo: w.noInfo, noFleets: w.noFleets }; };
 const kvText = (box, key) => { const r = box && box.querySelector(`.kv[data-help="${key}"]`); if (!r) return null; const b = r.querySelector('b'); return { label: r.querySelector('span').textContent, value: b ? Array.from(b.childNodes).filter(n => !(n.classList && n.classList.contains('chg'))).map(n => n.textContent).join('').trim() : '', chg: (r.querySelector('.chg') || {}).textContent || '' }; };
 // DrawVBarControl: the bars of a colony (kind 1) and of the technologies (kind 2): a rule up the left with ticks, each bar 18 wide with 9 before it
-function vbars(q, x0, y0, vals, kind, names, toPix, colors, geo) {
+function vbars(q, x0, y0, vals, kind, names, toPix, geo) {
   const BW = (geo && geo.b) || 18, GP = (geo && geo.g) || 9, d5 = y0 + 50; q.vline(x0, y0, d5 + 1);
   // (the Windows program's ticks are one pixel, its names 12 below the bars and the technologies' second row 14 lower: measured)
-  const w = winOn(), tk = w ? 1 : 2, LY = w ? 12 : 11, LZ = w ? 14 : 8;
+  const w = winOn(), tk = w && kind !== 2 ? 1 : 2, LY = w ? 12 : kind === 2 ? 10 : 11, LZ = w ? 14 : 8;
   if (kind === 2) for (let v = 100; v <= 1000; v += 100) q.hline(x0 - tk, x0, d5 - toPix(v)); else for (let i = 1; i <= 10; i++) q.hline(x0 - tk, x0, d5 - Math.trunc(50 * i / 10));
   let d4 = x0;
   vals.forEach((v, i) => {
     q.hline(d4, d4 + GP + BW, d5 + 1); d4 += GP;
     const hpx = v <= 0 ? 0 : kind === 2 ? toPix(v) : Math.trunc(50 * v / 1000);
-    q.rect(d4, d5 - hpx, d4 + BW, d5, colors[i % colors.length]);
-    q.text(names[i], d4 + Math.trunc((BW - q.width(names[i])) / 2), d5 + LY + (kind === 2 ? LZ * (i % 2) : 0));
+    q.rect(d4, d5 - hpx, d4 + BW, d5, vbarColour(hpx));
+    q.text(names[i], d4 + Math[w ? 'floor' : 'trunc']((BW - q.width(names[i])) / 2), d5 + LY + (kind === 2 ? LZ * (i % 2) : 0));
     d4 += BW;
   });
-  q.hline(d4, d4 + GP, d5 + 1);
+  q.hline(d4, d4 + GP + 1, d5 + 1);
 }
 function vbarHit(x0, y0, n, pt, geo) { const BW = (geo && geo.b) || 18, GP = (geo && geo.g) || 9, i = Math.floor((pt.h - x0 - GP) / (GP + BW)), off = (pt.h - x0 - GP) - (GP + BW) * i; return i >= 0 && i < n && off >= 0 && off < BW && pt.v >= y0 - 2 && pt.v <= y0 + 52 ? i : -1; }
 function spread(vals, i, nv) {
@@ -1203,40 +1296,43 @@ function colonyBars(s, p) {
   return [tf ? -1 : Math.round(1000 * rest * (mf ? 1 : t)), mf ? -1 : Math.round(1000 * rest * (tf ? 1 : 1 - t)), Math.round(1000 * ship)];
 }
 function setColonyBars(s, v) { const terra = Math.max(0, v[0]), mine = Math.max(0, v[1]); s.ship = Math.max(0, v[2]) / 1000; if (terra + mine > 0) s.terra = terra / (terra + mine); }
-const BARC = ['#3000cf', '#3000cf', '#cf00ff']; // terraform and mine blue, ships magenta; the technologies' #6500cf
 // (the Windows program in 16 colours shows them as the VGA screen has them: blue 0, 0, 170, ships and the technologies 170, 85, 170; in 256 colours the game's own: measured)
 const w16 = () => winOn() && !document.documentElement.classList.contains('w31-256');
-const barc = () => (w16() ? ['#0000aa', '#0000aa', '#aa55aa'] : BARC), techc = () => (w16() ? '#aa55aa' : '#6500cf');
 // DrawPlanetRect: 240 x 74. The Windows program's: 240 x 89, its lines 14 apart (measured on win20-orig-vga16-main.png: baselines 28, 42 ... 84, the labels
 // ending at 38, the double rule at 86 and 88); the bars where the DOS program has them
-const PGEO = { dos: { h: 74, cx: 48, lr: 40, y: [28, 38, 48, 58, 68], by: 40, rule: [71, 73], q: [14, 26, 12] }, win: { h: 89, cx: 47, lr: 38, y: [28, 42, 56, 70, 84], by: 42, rule: [86, 88], q: [14, 28, 14] } };
+const PGEO = { dos: { h: 74, cx: 49, lr: 40, y: [27, 37, 47, 57, 67], oy: 26, py: 36, ix: 120, by: 36, rule: [71, 73], q: [26, 37, 10], ny: 13, qk: -1 }, win: { h: 89, cx: 47, lr: 40, y: [28, 42, 56, 70, 84], by: 42, rule: [86, 88], q: [27, 39, 14], ny: 14, qk: 0, oy: 28, py: 42, ix: 0 } };
+// a line of ships, as the fleet list and the queue both print it: "2 Slasher (6/6) Fighters"
+const shipRow = (g, rs, d, n) => { const r12 = RS12(); return wl() === 'de' ? deRow(d, n) : rs.shipsText ? rs.shipsText(g, d, n) : r12 ? r12.shipsText(enView(g), d, n) : n + ' ' + d.name; };
 function planetBoxDos(old) {
   const a = window.HOAPI, H = window.HO, g = a.G, p = a.me(), s = a.UI.sel != null ? g.stars[a.UI.sel] : null, W = PWORDS(), G = PGEO[winOn() ? 'win' : 'dos'];
   const q = dq(240, G.h, s ? s.name : '');
   if (s) {
-    q.text(s.name, 0, 14, C12, { center: G.cx });
-    const R = (k) => kvText(old, k), L = (t, y) => q.text(t, 0, y, F9, { right: G.lr });
-    if (s.owner !== a.ME && R('temp') == null) q.text(W.noInfo || '', 3, 28, F9);
+    q.text(s.name, 0, G.ny, C12, { center: G.cx });
+    // (another's planet, the ruleset having no rows of its own for it: who has it, the year it was seen, its people, as DrawPlanetRect prints them)
+    const k0 = H.know(g, p, s.id), own0 = s.owner === a.ME, D = WD(), alt = own0 || !k0.explored ? {} : { owner: k0.owner >= 0 ? g.players[k0.owner].name : D.noOne, infodate: String(2000 + Math.max(0, k0.seen) * 10), population: k0.owner >= 0 ? D.unknown : D.empty };
+    if (!own0 && k0.explored) { const bs = a.lastBattles ? a.lastBattles(s.id) : []; if (bs.length) alt.battle = String(bs[bs.length - 1].year); }
+    const R = (k) => kvText(old, k) || (alt[k] != null ? { value: alt[k] } : null), L = (t, y) => q.text(t, 0, y, F9, { right: G.lr });
+    if (s.owner !== a.ME && R('temp') == null) q.text(W.noInfo || '', 3, G.y[0], F9);
     else {
       const own = s.owner === a.ME;
-      if (own) { const r = R('planetIncome'); if (r) { L(W.income || 'Income:', 28); q.text(r.value, 45, 28); } }
+      if (own) { const r = R('planetIncome'); if (r) { L(W.income || 'Income:', G.y[0]); q.text(r.value, 45, G.y[0]); } }
       else {
         const o = R('owner'), d = R('infodate');
-        if (o) { L((W.owner || 'Owner:'), 28); q.text(o.value, 45, 28); }
-        if (d) { q.text((W.infoDate || 'Info Date:'), 100, 28); q.text(d.value, 160, 28); }
-        const bt = R('battle'); if (bt) { q.text(WD().battle, 100, G.by); q.text(bt.value, 160, G.by); }
+        if (o) { L((W.owner || 'Owner:'), G.oy); q.text(o.value, 45, G.oy); }
+        if (d && G.ix) q.text((W.infoDate || 'Info Date:') + ' ' + d.value, G.ix, G.y[0]); else if (d) { q.text((W.infoDate || 'Info Date:'), 100, G.y[0]); q.text(d.value, 160, G.y[0]); }
+        const bt = R('battle'); if (bt && G.ix) q.text(WD().battle + ' ' + bt.value, G.ix, G.by); else if (bt) { q.text(WD().battle, 100, G.by); q.text(bt.value, 160, G.by); }
       }
-      [['population', G.y[1], W.pop || 'Pop:'], ['temp', G.y[2], W.temp || 'Temp:'], ['gravity', G.y[3], W.grav || 'Gravity:'], ['planetMetal', G.y[4], W.metal || 'Metal:']].forEach(([k, y, lab]) => { const r = R(k); if (r) { L(lab, y); q.text(r.value, 45, y); } });
+      [['population', G.y[1], W.pop || 'Pop:'], ['temp', G.y[2], W.temp || 'Temp:'], ['gravity', G.y[3], W.grav || 'Gravity:'], ['planetMetal', G.y[4], W.metal || 'Metal:']].forEach(([k, y, lab]) => { const r = R(k); if (r) { L(lab, y); q.text(r.value, 45, k === 'population' && !own ? G.py : y); } });
       if (own) {
         const vals = colonyBars(s, p), names = [W.terra || 'Terra', W.mine || 'Mine', W.prod || 'Ship'];
         if (vals[0] >= 0 || vals[1] >= 0) {
-          const draw = () => { q.rect(90, 0, 238, G.rule[0] - 1, '#fff'); vbars(q, 100, 2, colonyBars(s, p), 1, names, null, barc()); };
+          const draw = () => { q.rect(90, 0, 238, G.rule[0] - 1, '#fff'); vbars(q, 100, 2, colonyBars(s, p), 1, names, null); };
           const rsC = H.rules(g); draw(); dragBars(q, 100, 2, () => colonyBars(s, p), 1, (v, end) => { if (v) { if (!rsC.dragColonyBar) setColonyBars(s, v); draw(); } if (end) { a.save(); a.renderPanel(); } }, null, null, { step: rsC.dragColonyBar ? (i, v) => rsC.dragColonyBar(g, p, s, i, v) : null });
         } else {
           q.text(W.queued || 'Ships Queued:', 100, G.q[0]);
-          const rs = H.rules(g), lines = (s.queue || []).map(it => { const d = H.getDesign(g, a.ME, it.did); return d && rs.shipsText ? rs.shipsText(g, d, it.n) : (d ? it.n + ' ' + d.name : null); }).filter(Boolean).slice(0, 3);
+          const rs = H.rules(g), lines = (s.queue || []).map(it => { const d = H.getDesign(g, a.ME, it.did); return d ? shipRow(g, rs, d, it.n) : null; }).filter(Boolean).slice(0, 3);
           if (!lines.length) q.text(W.none || 'None.', 103, G.q[1]);
-          lines.forEach((t, i) => q.text(t, 103, G.q[1] + G.q[2] * i));
+          lines.forEach((t, i) => winOn() ? q.small(t, 103, G.q[1] + G.q[2] * i) : q.text(t, 103, G.q[1] + G.q[2] * i, F9, { sp: G.qk }));
         }
       }
     }
@@ -1248,7 +1344,7 @@ function planetBoxDos(old) {
 // DrawFleetRect: 240 x 79. The Windows program's: 240 x 90, the list of four rows 14 apart from 28 (the chosen one 15 high), Windows' scroll bar at 223,
 // the double rule at 87 and 89 (measured)
 let FLEET_TOP = 0;
-const FGEO = { dos: { h: 79, y2: 23, top: 25, row: 12, hi: 12, base: 10, sel: 230, bar: 232, rule: [78] }, win: { h: 90, y2: 25, top: 28, row: 14, hi: 15, base: 12, sel: 223, bar: 223, rule: [87, 89] } };
+const FGEO = { dos: { h: 79, y1: 10, y2: 22, top: 25, row: 12, hi: 12, base: 10, ny: 35, sel: 232, x3: 128, bar: 232, rule: [78] }, win: { h: 90, y1: 11, y2: 25, ny: 40, x3: 127, top: 28, row: 14, hi: 15, base: 12, sel: 223, bar: 223, rule: [87, 89] } };
 function fleetBoxDos() {
   const a = window.HOAPI, H = window.HO, g = a.G, rs = H.rules(g), s = a.UI.sel != null ? g.stars[a.UI.sel] : null, W = PWORDS(), r12 = RS12(), G = FGEO[winOn() ? 'win' : 'dos'];
   const q = dq(240, G.h, 'Fleets');
@@ -1261,10 +1357,10 @@ function fleetBoxDos() {
   FLEET_TOP = Math.max(0, Math.min(FLEET_TOP, here.length - 4));
   if (sel && r12) {
     const L = (rs.fleetInfo || r12.fleetInfo)(enView(g), sel), first = L[0] || '', m = /^(.*?:) (.*)$/.exec(first);
-    if (m && !sel.scrap301 && !/ via /.test(first)) { const lb = fl(m[1] + ' x').replace(/ x$/, ''); q.text(lb, 3, 11); q.text(m[2], winOn() ? 70 : 3 + Math.round(q.width(lb + ' ')), 11); } else q.text(fl(first), 3, 11); // (DOS: the name after the label and a space, 64 in English: v20dos-orig-turn1, -turn2, -fleets)
-    if (L[1]) q.text(fl(L[1]), 3, G.y2); if (L[2]) q.text(fl(L[2]), 70, G.y2); if (L[3]) q.text(fl(L[3]), 127, G.y2);
+    if (m && !sel.scrap301 && !/ via /.test(first)) { const lb = fl(m[1] + ' x').replace(/ x$/, ''); q.text(lb, 3, G.y1); q.text(m[2], winOn() ? 70 : 3 + Math.round(q.width(lb + ' ')), G.y1); } else q.text(fl(first), 3, G.y1); // (DOS: the name after the label and a space, 64 in English: v20dos-orig-turn1, -turn2, -fleets)
+    if (L[1]) q.text(fl(L[1]), 3, G.y2); if (L[2]) q.text(fl(L[2]), 70, G.y2); if (L[3]) q.text(fl(L[3]), G.x3, G.y2);
   }
-  if (!here.length) q.text(W.noFleets || 'There are no fleets at this planet.', 3, 36);
+  if (!here.length) q.text(W.noFleets || 'There are no fleets at this planet.', 3, G.ny);
   here.slice(FLEET_TOP, FLEET_TOP + 4).forEach((f, i) => {
     const top = G.top + G.row * i, ds = H.fleetDesigns(g, f), d = ds[0], n = H.fleetCount ? H.fleetCount(f) : Object.values(f.ships).reduce((x, y) => x + y, 0);
     const t = wl() === 'de' && d ? deRow(d, n) : rs.shipsText ? (d ? rs.shipsText(g, d, n) : '') : ds.length === 1 && r12 ? r12.shipsText(enView(g), d, n) : H.fleetLabel(g, f);
@@ -1272,12 +1368,15 @@ function fleetBoxDos() {
     if (sl) q.rect(0, top, G.sel, top + G.hi, '#000');
     q.text(t, 3, top + G.base, f.dest != null ? F9B : F9, { color: sl ? '#fff' : '#000' });
   });
-  if (winOn()) { q.rect(G.sel, G.top, 240, G.top + 4 * G.row, '#fff'); wBar(q, G.bar, G.top, 4 * G.row + 3, true, here.length > 4 ? FLEET_TOP / (here.length - 4) : 0); q.hline(0, 240, G.rule[0]); q.hline(0, 240, G.rule[1]); q.vline(239, 0, G.rule[0]); }
+  if (winOn()) { q.rect(G.sel, G.top, 240, G.top + 4 * G.row, '#fff'); q.hline(0, 223, G.top); wBar(q, G.bar, G.top, 4 * G.row + 3, true, here.length > 4 ? FLEET_TOP / (here.length - 4) : 0); q.hline(0, 240, G.rule[0]); q.hline(0, 240, G.rule[1]); q.vline(239, 0, G.rule[0]); }
   else {
-  q.rect(232, 25, 240, 73, '#aaa'); q.x.strokeStyle = '#000'; q.x.lineWidth = 1; q.x.strokeRect(232.5, 25.5, 7, 47);
-  q.x.fillStyle = '#000'; q.x.beginPath(); q.x.moveTo(233, 33); q.x.lineTo(239, 33); q.x.lineTo(236, 28); q.x.fill(); q.x.beginPath(); q.x.moveTo(233, 65); q.x.lineTo(239, 65); q.x.lineTo(236, 70); q.x.fill();
-  if (here.length > 4) { const hh = Math.max(6, 45 * 4 / here.length), y = 26 + (45 - hh) * FLEET_TOP / (here.length - 4); q.rect(233, y, 239, y + hh, '#555'); }
-  q.hline(0, 240, 78);
+  // (the list's top line and the program's own bar, 56 high from the line, its last row over the totals' first: 14-row arrow boxes, a fixed 13-row thumb, always there;
+  // pixel for pixel as DOSBox shows it, 22 Dec 2026)
+  q.hline(0, 240, 24); q.vline(232, 24, 79); q.rect(233, 25, 239, 79, '#aaa'); q.vline(239, 25, 79);
+  const box = (y, h) => { q.rect(233, y, 240, y + h, '#555'); q.rect(233, y, 239, y + h - 1, '#fff'); q.rect(234, y + 1, 239, y + h - 1, '#aaa'); }, ink = (x0, y0, w, h) => q.rect(x0, y0, x0 + w, y0 + h, '#000');
+  box(25, 14); ink(235, 28, 2, 8); ink(234, 29, 4, 2); box(66, 14); ink(235, 69, 2, 8); ink(234, 73, 4, 2);
+  box(39 + (here.length > 4 ? Math.round(14 * FLEET_TOP / (here.length - 4)) : 0), 13);
+  q.hline(0, 233, 78);
   }
   q.c.addEventListener('click', (ev) => { const pt = q.at(ev); if (pt.v < G.top || pt.v > G.top + 4 * G.row) return;
     if (pt.h >= G.bar) { if (here.length > 4) { FLEET_TOP += pt.v < G.top + 2 * G.row ? -1 : 1; a.renderPanel(); } return; }
@@ -1293,10 +1392,10 @@ function totalsBoxDos(info) {
   P.order.filter(k => k !== 'interest').forEach((k, i) => {
     const row = info && Array.from(info.querySelectorAll('.kv')).find(r => (r.getAttribute('data-help') || '') .toLowerCase().includes(keyOf[k]));
     const t = row ? kvText(info, row.getAttribute('data-help')) : null; if (!t) return;
-    const y = w ? 11 + 14 * i : 13 + 12 * i;
-    q.text(WD().totals[['metal', 'savings', 'income'].indexOf(k)], 0, y, F9B, { right: w ? 89 : 91 }); q.text(t.value, w ? 94 : 95, y, F9B); if (t.chg) q.text(t.chg, 0, y, F9, { right: w ? 235 : 236 });
+    const y = w ? 11 + 14 * i : 12 + 12 * i;
+    q.text(WD().totals[['metal', 'savings', 'income'].indexOf(k)], 0, y, F9B, { right: w ? 90 : 91 }); q.text(t.value, w ? 94 : 95, y, F9B); if (t.chg) q.text(t.chg, 0, y, F9, { right: 236 });
   });
-  q.hline(0, 240, w ? 45 : 42); if (w) q.vline(239, 0, 45);
+  q.hline(0, 240, w ? 45 : 42); if (w) q.vline(239, 0, 45); else { q.vline(232, 0, 1); q.rect(233, 0, 240, 1, '#555'); } // (DOS: the last row of the fleet list's bar)
   return q.c;
 }
 const TECHK = ['range', 'speed', 'weapons', 'shields', 'mini'], TECHN = ['Range', 'Speed', 'Weapons', 'Shields', 'Mini'];
@@ -1305,16 +1404,16 @@ function techBoxDos() {
   const rad = !H.feature(g, 'noRadical') && H.TECHS.includes('radical');
   const keys = rad ? TECHK.concat('radical') : TECHK, names = rad ? WD().tech.concat('Radical') : WD().tech;
   // (the Windows program's is its own window, Tech Spending: a client 226 x 99, no heading, the levels' lines 14 apart, the bars from 5: measured)
-  const w = winOn(), TW = w ? 226 : 240, TH = w ? 99 : 83, y0 = w ? 5 : 13;
+  const w = winOn(), TW = w ? 226 : 240, TH = w ? 99 : 83, y0 = w ? 5 : 12;
   const q = dq(TW, TH, 'Tech Spending'), sc = H.barScale(g, 'tech');
   const toPix = (v) => Math.trunc(50 * sc.toX(v)), fromPix = (px) => sc.toValue(px / 50);
   const vals = () => { const t = keys.reduce((s, k) => s + (p.talloc[k] || 0), 0) || 1; return keys.map(k => Math.round(1000 * (p.talloc[k] || 0) / t)); };
   const draw = () => {
     q.rect(0, 0, TW, TH, '#fff');
-    if (!w) q.text(WD().head, 80, 11, F9B);
-    q.text(WD().levels, 3, w ? 16 : 24);
-    TECHK.forEach((k, i) => { const y = w ? 30 + 14 * i : 36 + 11 * i; q.text(WD().tech[i], 5, y); q.text(String(p.tech[k]), 54, y); });
-    vbars(q, 80, y0, vals(), 2, names, toPix, [techc()], rad ? { b: 14, g: 8 } : null);
+    if (!w) q.text(WD().head, 80, 10, F9B);
+    q.text(WD().levels, 3, w ? 16 : 22);
+    TECHK.forEach((k, i) => { const y = w ? 30 + 14 * i : 33 + 11 * i; if (!w) q.rect(0, y - 10, 76, y + 1, '#fff'); /* (each row's own white over the last one's tails) */ q.text(WD().tech[i], 5, y); q.text(String(p.tech[k]), 54, y); });
+    vbars(q, 80, y0, vals(), 2, names, toPix, rad ? { b: 14, g: 8 } : null);
   };
   draw();
   dragBars(q, 80, y0, vals, 2, (v, end) => { if (v) draw(); if (end) { a.save(); a.renderPanel(); } }, fromPix, rad ? { b: 14, g: 8 } : null, { outsideClick: true, step: (i, v) => { H.rules(g).dragTech(g, p, keys[i], v); return vals(); } }); // (FUN_1010_060a: rs.dragTech)
@@ -1322,8 +1421,11 @@ function techBoxDos() {
 }
 function rosterDos() {
   const a = window.HOAPI, g = a.G, box = a.el('div', { class: 'dosroster' });
-  for (const p of g.players.filter(x => x.human || g.turn > 0)) {
-    const im = a.IMG[p.id === a.ME ? 'white0_0' : 'bad' + (p.face || 0) + '_0'], done = !p.human || (g.done || []).includes(p.id);
+  // (one number, dealt when the game starts, is a player's row and face: header +0x2d2, FUN_1040_4028 and FUN_1088_2a6b; in the year 2000 your own row only. Seen in a
+  // DOS game of 23 Dec 2026: Nancy, Ed, Tester, Larry. Another version's game may have repeated faces: then the players' own order)
+  for (const p of g.players.filter(x => x.id === a.ME || g.turn > 0).sort((x, y) => (x.face || 0) - (y.face || 0) || x.id - y.id)) {
+    // (the program's own 16 x 16 pictures, a woman's 500 further on: seen for you and a woman, pixel for pixel, 22 Dec 2026)
+    const im = a.IMG['dos:s' + (p.id === a.ME ? (p.female ? 1500 : 1000) : (p.female ? 2500 : 2000) + (p.face || 0) % 20)] || a.IMG[p.id === a.ME ? 'white0_0' : 'bad' + (p.face || 0) + '_0'], done = !p.human || (g.done || []).includes(p.id);
     const row = a.el('div', { class: 'rrow' + (p.alive ? '' : ' out') }, im ? a.el('img', { src: im.src, alt: '', width: 16, height: 16 }) : a.el('span'), a.el('span', { class: 'rname', translate: 'no' }, p.name));
     // (the Windows program ticks an eliminated player too, and crosses out the face: FUN_1088_2a6b, Jake's win20-jake-vga16-shot0039.png; the DOS look dims the row)
     if (g.turn > 0 && (p.alive || winOn()) && done) row.prepend(a.el('span', { class: 'rdone', translate: 'no' }, '\u2713'));
@@ -1382,11 +1484,18 @@ function panelDos(panel, B) {
   if (B.budget) {
     const bx = B.budget, h = bx.querySelector('h3'), sc = a.budgetScale();
     if (h) {
+      if (w) { // (Windows: the Small Fonts words, a rule with ticks above it: win20-orig-vga16-main.png and the running program in 256 colours)
+        h.textContent = ''; h.classList.add('dosstrip'); const q = dq(132, 18, '0% ' + (sc.id === 'log' ? WD().log : WD().lin) + ' 100%');
+        q.small('0%', 54, 11); q.small(sc.id === 'log' ? WD().log : WD().lin, 78, 11); q.small('100%', 113, 11); q.hline(53, 132, 15); q.vline(53, 16, 18);
+        for (let k = 1; k <= 10; k++) q.vline(54 + (sc.id === 'log' ? barPx20(k * 100, sc) : Math.trunc(77 * k / 10)), 13, 15);
+        h.append(q.c);
+      } else {
       h.textContent = ''; h.classList.add('dosstrip'); ['0%', sc.id === 'log' ? WD().log : WD().lin, '100%'].forEach(t => h.append(a.el('span', { translate: 'no' }, t)));
       // the ten ticks over the rule, at x0 + 77k / 10 (linear) or at the log table's pixel for 100k per mille (FUN_9000_0cd5)
       // (the middle word centred between the other two, on a whole pixel: the program's text is at whole pixels)
-      requestAnimationFrame(() => { const m = h.children[1]; if (!m || !m.isConnected) return; m.style.transform = ''; const x = m.getBoundingClientRect().left; if (x !== Math.floor(x)) m.style.transform = `translateX(${Math.floor(x) - x}px)`; });
+      requestAnimationFrame(() => { const m = h.children[1]; if (!m || !m.isConnected) return; m.style.transform = ''; const x = m.getBoundingClientRect().left; if (!winOn()) { const l = h.getBoundingClientRect(), k = l.width / 77, o = (x - l.left) / k; m.style.transform = `translateX(${(Math.floor(o + 0.01) - o) * k}px)`; } else if (x !== Math.floor(x)) m.style.transform = `translateX(${Math.floor(x) - x}px)`; });
       h.style.setProperty('--ticks', [1, 2, 3, 4, 5, 6, 7, 8, 9, 10].map(k => `linear-gradient(#000, #000) calc(${sc.id === 'log' ? barPx20(k * 100, sc) : Math.trunc(77 * k / 10)} * var(--du)) 0 / calc(1 * var(--du)) 100% no-repeat`).join(', '));
+      }
     }
     const rows = bx.querySelectorAll('.barrow');
     (B.ents || []).forEach((e, i) => {
@@ -1397,15 +1506,27 @@ function panelDos(panel, B) {
       if (e.key === 'tech') { lab.textContent = WD().techBar; lab.setAttribute('translate', 'no'); } else if (e.key === 'savings') { lab.textContent = WD().sav; lab.setAttribute('translate', 'no'); }
       if (e.star != null) { lab.style.textDecoration = a.UI.sel === e.star ? 'underline' : ''; lab.style.cursor = 'pointer'; lab.onclick = (ev) => { ev.stopPropagation(); a.UI.sel = e.star; a.centerOn(e.star); a.renderPanel(); a.draw(); }; }
     });
-    // (Savings above Tech, as the program lists them, by the rows' display order: moving the row itself put it out of step with the classic page's redraw while
+    // (the rows in the slots' order, player +0xec0: a new colony's in front of Savings, Tech and the home star; each bar, and in Windows its name, in its class's
+    // colour; a losing colony's least share is an upright line, 2 above its bar to 2 below: FUN_1010_0a7a, seen in both programs on 22 Dec 2026)
+    const p = a.me(), H = window.HO, rs = H.rules(a.G), slots = p.slots20 || p.slots301 || null;
+    (B.ents || []).forEach((e, i) => {
+      if (rows[i] && e.star == null) { const f = rows[i].querySelector('.fill'); if (f) f.style.background = '#000'; }
+      const r = rows[i], s = e.star != null ? a.G.stars[e.star] : null; if (!r || !s) return;
+      const inc = s.oInc != null ? s.oInc : H.planetIncome(a.G, p, s), cl = inc >= 0 ? 0 : s.cls20 === 2 ? 2 : 1, col = palNear(SLOTRGB[cl]), fill = r.querySelector('.fill'), lab = r.querySelector('.blabel'), tr = r.querySelector('.track');
+      if (fill) fill.style.background = col; if (lab && w) lab.style.color = w16() && cl === 1 ? 'rgb(255,0,0)' : col; // (in 16 colours a losing colony's name is the bright red, its bar the dark: 32 rows of Jake's captures)
+      if (tr && inc < 0 && rs.minShare) { const mn = rs.minShare(a.G, p, s.id), x = p.savings > 0 && -inc < p.savings ? Math.min(78, barPx20(mn, sc)) : 78; tr.append(a.el('i', { class: 'dosmin', 'aria-hidden': 'true', style: `left: calc(${x} * var(--du))` })); }
+    });
+    // (by the rows' display order: moving the row itself put it out of step with the classic page's redraw while
     // dragging, which writes the values back by the rows' places, so dragging Savings drew Tech until let go: Jake, 28 Nov)
     { const rr = Array.from(bx.querySelectorAll('.barrow')), ti = (B.ents || []).findIndex(e => e.key === 'tech'), si = (B.ents || []).findIndex(e => e.key === 'savings');
-      rr.forEach((r, k) => { r.style.order = String(2 * k + 2); }); if (ti >= 0 && si >= 0 && rr[ti] && rr[si] && ti < si) rr[si].style.order = String(2 * ti + 1); }
-    bx.classList.add('dosbudget'); low.append(bx); setTimeout(() => { const r = bx.querySelector('.barrow:has(.blabel[style*=underline])'); if (r && r.offsetTop + r.offsetHeight > bx.clientHeight) bx.scrollTop = r.offsetTop - 28; }, 0);
+      rr.forEach((r, k) => { r.style.order = String(2 * k + 2); });
+      if (slots) (B.ents || []).forEach((e, k) => { const at = slots.indexOf(e.key === 'savings' ? 'sav' : e.key === 'tech' ? 'tech' : e.star); if (rr[k]) rr[k].style.order = String(at < 0 ? -1 : at); });
+      else if (ti >= 0 && si >= 0 && rr[ti] && rr[si] && ti < si) rr[si].style.order = String(2 * ti + 1); }
+    bx.classList.add('dosbudget'); low.append(bx); setTimeout(() => { const r = bx.querySelector('.barrow:has(.blabel[style*=underline])'); if (r && r.offsetTop + r.offsetHeight > bx.clientHeight) bx.scrollTop = Math.floor((r.offsetTop - bx.querySelector('h3').offsetHeight) / r.offsetHeight - 2) * r.offsetHeight; }, 0);
   }
   // (the Windows program's players and budget pane, 240 x 85: the roster 75 wide, its bar at 75, the budget's at 223: measured)
   low.append(vScroll(low.querySelector('.dosroster'), w ? 75 : 80, 0, w ? 85 : 169));
-  if (B.budget) low.append(vScroll(B.budget, w ? 223 : 232, 0, w ? 85 : 169));
+  if (B.budget) low.append(vScroll(B.budget, w ? 223 : 232, w ? 18 : 14, w ? 67 : 155));
   panel.innerHTML = '';
   panel.append(planetBoxDos(B.planet), fleetBoxDos(), totalsBoxDos(B.info), low);
   if (w && window.HOWIN31 && window.HOWIN31.frame) window.HOWIN31.frame.panes(techBoxDos(), reportRows()); else panel.append(techBoxDos());
@@ -1612,6 +1733,58 @@ function dListBox(w, h, x, y) {
   const a = window.HOAPI, box = a.el('div', { class: 'dd-list', role: 'listbox', tabindex: 0 });
   dAt(box, x == null ? 19 : x, y == null ? 47 : y, w, h); return box;
 }
+// The list box of List of All Fleets and List of All Explored Stars, in the program's text cells (8 x 14): 14 rows of `cols` letters inside the double line. When
+// there are more rows than fit, its scroll bar takes the place of the frame's right side, and when a row is longer than the box, a second one takes the bottom's:
+// arrows of the program's own font, a checkered track of single pixels and a 5 x 6 black square for the thumb. Measured in DOSBox on 22 Dec 2026 with a saved
+// game's fleets edited (the private repo's audit/dos-2.0.1/captures/fleets-long-22dec): with n places to scroll to and a track of m cells, the thumb at place i > 0
+// is on cell floor(m (i + 1) / n) - 1 (every place of both bars); an arrow goes one row or letter and leaves the picked row picked; the track goes a boxful; the
+// thumb follows the pointer by cells and the list moves when it is let go; Left and Right go a letter, and one past the longest row's end.
+// (taken from the map's bars, not measured here: how fast a held arrow repeats)
+function dTextList(o) {
+  const a = window.HOAPI, box = dAt(a.el('div', { class: 'dd-list dd-tlist', role: 'listbox', tabindex: 0, 'aria-label': o.label }), 18, 47, o.cols * 8 + 13, 213), sc = dAt(a.el('div', { class: 'dd-tsc' }), 4, 8, o.cols * 8, 196);
+  const RH = 14, ROWS = 14, items = o.items, longest = items.reduce((n, r) => Math.max(n, o.line(r).length), 0);
+  const V = { v: true, m: ROWS - 2, n: items.length - ROWS + 1, last: items.length - ROWS, page: ROWS }, H = { v: false, m: o.cols - 2, n: longest - o.cols + 1, last: longest - o.cols + 1, page: o.cols };
+  V.get = () => Math.round(sc.scrollTop / rowPx()); V.set = (k) => { sc.scrollTop = k * rowPx(); }; let off = 0; H.get = () => off; H.set = (k) => { off = k; els.forEach((e, i) => { e.textContent = o.line(items[i]).slice(off); }); };
+  const rowPx = () => (els.length ? els[0].offsetHeight : RH);
+  let cur = 0;
+  const pick = (i, see) => { cur = i; els.forEach((e, k) => { e.classList.toggle('sel', k === i); e.setAttribute('aria-selected', String(k === i)); }); o.pick(items[i]);
+    if (see) { const t = V.get(); if (i < t) V.set(i); else if (i >= t + ROWS) V.set(i - ROWS + 1); } };
+  const els = items.map((r, i) => a.el('div', { class: 'dd-row', role: 'option', translate: 'no', 'aria-label': o.line(r), onclick: dblc(r, () => pick(i), () => { pick(i); o.go(); }) }, o.line(r)));
+  els.forEach(e => sc.append(e)); box.append(sc);
+  const bars = [V, H].filter(b => b.n > 1).map(b => {
+    const len = b.v ? ROWS * RH : o.cols * 8, u = b.v ? RH : 8, q = b.v ? dq(8, len, '') : dq(len, 14, ''); q.c.removeAttribute('role'); q.c.setAttribute('aria-hidden', 'true'); dAt(q.c, b.v ? o.cols * 8 + 4 : 4, b.v ? 8 : 8 + 196); q.c.classList.add('dd-tbar');
+    let drag = null, held = null;
+    const cellOf = (i) => (i <= 0 ? 0 : Math.max(0, Math.min(b.m - 1, Math.floor(b.m * (i + 1) / b.n) - 1)));
+    const paint = () => {
+      const c = drag != null ? drag : cellOf(b.get()); q.rect(0, 0, q.w, q.h, '#fff');
+      const G = b.v ? [[2, 3, 4], [3, 2, 5], [4, 1, 6], [5, 3, 4], [6, 3, 4], [7, 3, 4], [8, 3, 4], [9, 3, 4], [10, 3, 4]] : [[4, 2, 3], [5, 1, 2], [6, 0, 6], [7, 1, 2], [8, 2, 3]];
+      const G2 = b.v ? [[2, 3, 4], [3, 3, 4], [4, 3, 4], [5, 3, 4], [6, 3, 4], [7, 3, 4], [8, 1, 6], [9, 2, 5], [10, 3, 4]] : [[4, 3, 4], [5, 4, 5], [6, 0, 6], [7, 4, 5], [8, 3, 4]];
+      dGlyph(q, 0, 0, G); dGlyph(q, b.v ? 0 : len - 8, b.v ? len - RH : 0, G2);
+      for (let k = 0; k < b.m; k++) { const x0 = b.v ? 0 : 8 * (k + 1), y0 = b.v ? RH * (k + 1) : 0; if (k === c) { q.rect(x0 + 1, y0 + 4, x0 + 6, y0 + 10, '#000'); continue; }
+        for (let y = 0; y < 14; y++) for (let x = (y + 1) % 2; x < 8; x += 2) q.rect(x0 + x, y0 + y, x0 + x + 1, y0 + y + 1, '#000'); }
+    };
+    b.paint = paint; const to = (i) => { b.set(Math.max(0, Math.min(b.last, i))); paint(); };
+    const cell = (e) => { const r = q.c.getBoundingClientRect(); return Math.floor((b.v ? (e.clientY - r.top) / r.height : (e.clientX - r.left) / r.width) * len / u) - 1; };
+    q.c.style.touchAction = 'none';
+    q.c.addEventListener('pointerdown', (e) => { if (e.pointerType === 'mouse' && e.button !== 0) return; e.preventDefault(); e.stopPropagation(); try { q.c.setPointerCapture(e.pointerId); } catch (x) {}
+      const c = cell(e), t = cellOf(b.get()); if (c === t) { drag = c; paint(); return; }
+      const d = c < 0 ? -1 : c >= b.m ? 1 : c < t ? -b.page : b.page; to(b.get() + d);
+      if (Math.abs(d) === 1) { let w = 350; const again = () => { held = setTimeout(() => { to(b.get() + d); w = 55; again(); }, w); }; again(); } });
+    q.c.addEventListener('pointermove', (e) => { if (drag != null) { drag = Math.max(0, Math.min(b.m - 1, cell(e))); paint(); } });
+    const up = (e) => { clearTimeout(held); if (drag != null) { const c = drag; drag = null; if (e.type === 'pointerup' && c !== cellOf(b.get())) to(Math.floor((c + 1) * b.n / b.m)); else paint(); } };
+    q.c.addEventListener('pointerup', up); q.c.addEventListener('pointercancel', up);
+    b.to = to; box.append(q.c); return b;
+  });
+  sc.addEventListener('scroll', () => { if (V.paint) V.paint(); });
+  if (a.wheelList) a.wheelList(sc, (n) => { if (V.to) V.to(V.get() + n); }, () => V.n > 1); // (the wheel: a modern convenience)
+  box.keys = (e) => {
+    const n = items.length; if (!n) return; const k = { ArrowDown: cur + 1, ArrowUp: cur - 1, Home: 0, End: n - 1, PageDown: cur + ROWS - 1, PageUp: cur - ROWS + 1 }[e.key];
+    if (k != null) { e.preventDefault(); pick(Math.max(0, Math.min(n - 1, k)), true); if (V.paint) V.paint(); }
+    else if (H.to && (e.key === 'ArrowLeft' || e.key === 'ArrowRight')) { e.preventDefault(); H.to(off + (e.key === 'ArrowLeft' ? -1 : 1)); }
+  };
+  if (items.length) pick(0);
+  requestAnimationFrame(() => bars.forEach(b => b.paint())); return box;
+}
 // the rows of List of All Fleets (DOS and Windows: the program's sentences, the German build's in German), and the hyperspace alert: fleetList().line(f), .stuck(f), .hyper
 function fleetList() {
   const a = window.HOAPI, H = window.HO, g = a.G, W = Object.assign({ at: '%s stationed at %s.', leave: '%s leaving %s for %s to arrive in %d.', fly: '%s to arrive at %s in %d.', stuck: '%s marooned at %s.',
@@ -1633,15 +1806,14 @@ function fleetsDos() {
   const a = window.HOAPI, g = a.G, F = fleetList(), W = { hyper: F.hyper }, stuck = F.stuck, line = F.line;
   const fs = g.fleets.filter(f => f.owner === a.ME && !f.sat), order = fs.filter(f => !stuck(f)).concat(fs.filter(stuck));
   let cur = order[0] || null;
-  const box = dListBox(505, 214);
-  const show = () => { box.textContent = ''; order.forEach(f => { const r = a.el('div', { class: 'dd-row' + (f === cur ? ' sel' : ''), role: 'option', 'aria-selected': String(f === cur), translate: 'no', onclick: dblc(f, () => { cur = f; show(); }, go) }, line(f)); box.append(r); }); };
   function go() {
     if (!cur) return;
     if (cur.to != null) { a.alertOver([W.hyper], 'en'); return; }
     a.UI.selFleet = cur.id; a.UI.sel = cur.star; a.closeModal(); a.centerOn(cur.star); a.renderPanel(); a.draw();
   }
-  show();
-  dDialog(544, 322, null, [dText(tx('List of All Fleets:'), 16, 26), box, tplButton('Go To Fleet', 13, 19, 13, go, { hot: 0 }), tplButton('OK', 40, 19, 8, () => a.closeModal(), { hot: 0 })], 'List of All Fleets');
+  const box = dTextList({ label: 'List of All Fleets', cols: 62, items: order, line, pick: (f) => { cur = f; }, go });
+  const dlg = dDialog(544, 322, null, [dText(tx('List of All Fleets:'), 16, 26), box, tplButton('Go To Fleet', 13, 19, 13, go, { hot: 0 }), tplButton('OK', 40, 19, 8, () => a.closeModal(), { hot: 0 })], 'List of All Fleets');
+  dlg.addEventListener('keydown', box.keys);
   return true;
 }
 // Galaxy, List All Explored Stars: ListStarsBox (66 x 23 cells, 528 x 322; read in DOSHO.EXE's templates 15 Dec 2026): "~List of All Explored Stars:" at cell 2, 0,
@@ -1651,11 +1823,10 @@ function starsDos() {
   const a = window.HOAPI, H = window.HO, g = a.G, L = H.rules(g).exploredList;
   if (!L || L.layout !== 'text' || !L.cols || !a.exploredText) return false;
   const rows = a.exploredText(L.cols.dos); let cur = rows[0] || null;
-  const box = dListBox(493, 213, 18, 47); box.setAttribute('translate', 'no'); box.style.paddingLeft = du(4); box.style.paddingRight = du(5); // (the bar one white pixel in from the inner line on the left, two on the right, its words a pixel under the bar's top + 1: v20dos-orig-stars.png)
   const go = () => { if (!cur) return; a.closeModal(); a.UI.sel = cur.id; a.centerOn(cur.id); a.renderPanel(); a.draw(); };
-  const show = () => { box.textContent = ''; rows.forEach(r => { const e = a.el('div', { class: 'dd-row' + (r === cur ? ' sel' : ''), role: 'option', 'aria-selected': String(r === cur), onclick: dblc(r, () => { cur = r; show(); }, go) }, a.el('span', { style: `position: relative; top: ${du(1)}` }, r.line)); box.append(e); }); };
-  show();
-  dDialog(528, 322, null, [dText(tx('List of All Explored Stars:'), 24, 15, { hot: 0 }), box, tplButton(tx('Go To Star'), 14, 19, 12, go, { hot: 0 }), tplButton('OK', 41, 19, 8, () => a.closeModal(), { hot: 0 })], 'List of All Explored Stars');
+  const box = dTextList({ label: 'List of All Explored Stars', cols: 60, items: rows, line: (r) => r.line, pick: (r) => { cur = r; }, go });
+  const dlg = dDialog(528, 322, null, [dText(tx('List of All Explored Stars:'), 24, 15, { hot: 0 }), box, tplButton(tx('Go To Star'), 14, 19, 12, go, { hot: 0 }), tplButton('OK', 41, 19, 8, () => a.closeModal(), { hot: 0 })], 'List of All Explored Stars');
+  dlg.addEventListener('keydown', box.keys);
   return true;
 }
 
@@ -1775,11 +1946,11 @@ const className = (d) => (wl() === 'de' ? DE_CLASS[d.type] : window.HO.TYPES[d.t
 const caption = (d) => `${d.name} (${d.W}/${d.S}) ${className(d)}`;
 const nf = (n) => (window.HO.rules(window.HOAPI.G).fmtNum || window.HO.niceNum)(Math.round(n));
 // The small ship picture of the program's lists (the parts 12600 on, 40 x 40 each, 120 x 40: FUN_10f0_0066's small cells, js/skins/dos/win31/dialogs.js shipPic), at its own size
-function smallPic(d) {
-  const W = window.HOWIN31, c = W && W.shipPic ? W.shipPic(d, true) : null; if (!c) return shipPicEl(d, 40);
+function smallPic(d, dark) {
+  const W = window.HOWIN31, c = W && W.shipPic ? W.shipPic(d, true, dark) : null; if (!c) return shipPicEl(d, 40);
   c.setAttribute('aria-hidden', 'true'); c.style.cssText = `display: block; margin: 0 auto; width: ${du(120)}; height: ${du(40)}; image-rendering: pixelated;`; return c;
 }
-function shipPicEl(d, h) { const e = window.HOAPI.shipImgEl(d, h); e.style.width = 'auto'; e.style.imageRendering = 'pixelated'; return e; }
+function shipPicEl(d, h) { const e = window.HOAPI.shipImgEl(d, h); e.style.width = 'auto'; e.style.height = du(h); /* (in the frame's units: until 22 Dec 2026 page pixels, half size at twice the scale) */ e.style.imageRendering = 'pixelated'; return e; }
 // Rename (Ship Types' Rename): NameTypeBox (34 x 11 cells, 272 x 154; read in DOSHO.EXE's templates 15 Dec 2026) over List Ship Types, which stays under it
 // (v20dos-orig-rename.png: the window at 112, 98 in Ship Types'): the words at cell 2, 1 in 26 cells, the field (100) at cell 2, 5, 26 cells, empty, at most 15
 // letters; Name It (101), Cancel and OK at cells 1, 7, 12, 7 and 22, 7; OK can't be pressed while the field is empty (the capture; the Windows program's
@@ -1808,7 +1979,7 @@ function shipTypesDos(selId) {
   const draw = () => {
     box.textContent = ''; box.style.padding = '0';
     // (the four cells 610-613 are 128 x 56 from cell 1, 1, the first over the frame's top line; the picture at the cell's left edge, the caption centred in the cell)
-    ds.forEach((d, i) => { const it = a.el('div', { class: 'dd-type' + (d === cur ? ' sel' : ''), role: 'option', 'aria-selected': String(d === cur), onclick: () => { cur = d; draw(); } }, smallPic(d), a.el('span', { class: 'cap', translate: 'no' }, caption(d)));
+    ds.forEach((d, i) => { const it = a.el('div', { class: 'dd-type' + (d === cur ? ' sel' : ''), role: 'option', 'aria-selected': String(d === cur), onclick: () => { cur = d; draw(); } }, smallPic(d, d === cur), a.el('span', { class: 'cap', translate: 'no' }, caption(d)));
       it.style.width = du(128); it.style.paddingTop = '0'; if (!i) it.style.marginTop = du(-1); it.firstChild.style.margin = '0'; it.lastChild.style.marginTop = du(1); box.append(it); });
     requestAnimationFrame(() => box.querySelectorAll('.dd-type .cap').forEach(c => { c.style.textAlign = 'left'; const k = c.getBoundingClientRect().width / 128, r = document.createRange(); r.selectNodeContents(c); const tw = r.getBoundingClientRect().width / (k || 1); c.style.paddingLeft = du(Math.max(0, Math.floor((128 - tw) / 2))); }));
     pane.splice(0).forEach(n => n.remove());
@@ -1869,41 +2040,65 @@ function dblc(key, one, two) {
 }
 // BuildShipsBox (62 x 24 cells, 496 x 336; read in DOSHO.EXE's templates): the measures below from v20dos-orig-build.png (15 Dec 2026): the words a pixel lower
 // than their cells, the top box 248 x 84, the queue's cells 120 x 56 from y 154 in one black line each, the types' list in one black line (311-440 by 42-266, its
-// scroll bar the right side), Cancel and OK at cells 37, 20 and 47, 20
+// scroll bar the right side), Cancel and OK at cells 37, 20 and 47, 20.
+// How it works, measured in DOSBox on 22 Dec 2026 (the private repo's audit/dos-2.0.1/captures/build-window-22dec): nothing is dragged. A press on a type turns its
+// cell black, and letting the button go, wherever the pointer is, puts one ship of it in the queue (its own place, else the next empty one; with three other
+// kinds queued, nothing). A press on a queue cell turns it over (turnedOver) and one ship of it goes, the rest moving up when it empties. No cell stays black;
+// the last one pressed keeps a thin line inside its edge. The top box is always the first kind queued: its big picture, whole over the part built and with every
+// second pixel white over the rest; the cost and "n% Done" stand under it. (As the Windows program's Build Ships, js/skins/dos/win31/dialogs.js, but for the
+// single press on a type.) Until then the remake's window needed a double click to take a ship away and showed the picked kind in the top box.
 function buildDos(sid) {
   const a = window.HOAPI, H = window.HO, g = a.G, p = a.me(), s = g.stars[sid], rs = H.rules(g);
   if (!H.feature(g, 'buildQueue') || s.owner !== a.ME) return false;
-  const slots = rs.queueSlots || 3;
-  let q = (s.queue || []).map(x => ({ did: x.did, n: x.n })), sel = 0;
+  const slots = rs.queueSlots || 3, words = window.HOTHEME.shipWords, W = window.HOWIN31;
+  const q = (s.queue || []).map(x => ({ did: x.did, n: x.n }));
   const types = ['scout', 'fighter', 'colony', 'satellite', 'tanker', 'dread', 'bio', 'decoy'].filter(t => H.canBuildType(g, p, t));
   const designs = () => p.designs.filter(d => !d.scrapped && types.includes(d.type)).reverse();
-  const top = dAt(a.el('div', { class: 'dd-gbox dd-qtop' }), 48, 42, 248, 84), cells = [0, 1, 2].map(i => { const c = dAt(a.el('div', { class: 'dd-qcell', role: 'option', tabindex: 0 }), 152, 154 + 56 * i, 120, 56); return c; });
+  const top = dAt(a.el('canvas', { class: 'dd-pic', width: 248, height: 84, role: 'img', 'aria-label': '' }), 48, 42, 248, 84), cost = dText('', 64, 127), done = dText('', 208, 127);
+  const cells = [0, 1, 2].map(i => dAt(a.el('div', { class: 'dd-qcell', role: 'button', tabindex: 0 }), 152, 154 + 56 * i, 120, 56));
   const lst = dAt(a.el('div', { class: 'dd-list dd-types', role: 'listbox', 'aria-label': 'Available Types' }), 311, 42, 130, 225);
   const dsg = (id) => p.designs.find(d => d.id === id);
-  const add = (d) => { const e = q.find(x => x.did === d.id); if (e) e.n++; else if (q.length < slots) q.push({ did: d.id, n: 1 }); else { a.toast(`${s.name}’s queue is full: it holds ${slots} kinds of ship.`); return; } draw(); };
+  // a caption on a whole pixel in the middle of its 120-pixel cell
+  const mid = (c) => { c.style.textAlign = 'left'; c.style.paddingLeft = '0'; const k = c.getBoundingClientRect().width / 120, r = document.createRange(); r.selectNodeContents(c); const tw = r.getBoundingClientRect().width / (k || 1); c.style.paddingLeft = du(Math.max(0, Math.floor((120 - tw) / 2))); };
+  const add = (d) => { const e = q.find(x => x.did === d.id); if (e) e.n++; else if (q.length < slots) q.push({ did: d.id, n: 1 }); else return; draw(); };
+  const take = (i) => { if (!q[i]) return; if (--q[i].n <= 0) q.splice(i, 1); draw(); };
+  // the press: black while the button is down, done when it is let go (a finger that scrolls the list instead does nothing: pointercancel)
+  let mark = null;
+  const press = (c, act, look) => {
+    const set = (on) => { c.classList.toggle('press', on); if (look) look(on); };
+    c.addEventListener('pointerdown', (e) => { if (e.pointerType === 'mouse' && e.button !== 0) return; try { c.setPointerCapture(e.pointerId); } catch (x) {} if (mark) mark.classList.remove('mark'); mark = c; c.classList.add('mark'); set(true); c.dataset.down = '1'; });
+    c.addEventListener('pointerup', () => { if (!c.dataset.down) return; delete c.dataset.down; set(false); act(); });
+    c.addEventListener('pointercancel', () => { delete c.dataset.down; set(false); });
+    c.addEventListener('click', (e) => { if (e.detail === 0) act(); }); // (a click with no press: a screen reader's)
+    c.addEventListener('keydown', (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); act(); } });
+  };
   const draw = () => {
-    top.textContent = ''; sel = Math.min(sel, Math.max(0, q.length - 1));
-    cells.forEach((c, i) => { c.textContent = ''; const it = q[i]; c.classList.toggle('sel', i === sel && !!it); c.setAttribute('aria-selected', String(i === sel && !!it)); if (!it) return; const d = dsg(it.did); if (!d) return;
-      c.append(dAt(shipPicEl(d, 28), 4, 4), dAt(a.el('span', { class: 'cap', translate: 'no' }, `${it.n} ${d.name}`), 4, 36, 112, 14)); });
-    const it = q[sel], d = it && dsg(it.did);
+    cells.forEach((c, i) => { c.textContent = ''; const it = q[i], d = it && dsg(it.did); c.setAttribute('aria-label', d ? words.ships(d, it.n) : tx('In The Queue:') + ' ' + (i + 1)); if (!d) return;
+      const cap = a.el('span', { class: 'cap', translate: 'no' }, words.ships(d, it.n)); c.append(dAt(smallPic(d), -1, -1), dAt(cap, -1, 40, 120, 14)); // (from the cell's corner, its line included)
+       requestAnimationFrame(() => mid(cap)); });
+    const it = q[0], d = it && dsg(it.did), x = top.getContext('2d'); x.imageSmoothingEnabled = false;
+    x.fillStyle = '#000'; x.fillRect(0, 0, 248, 84); x.fillStyle = '#fff'; x.fillRect(1, 1, 246, 82); cost.textContent = done.textContent = ''; top.setAttribute('aria-label', d ? caption(d) : ''); if (!d) return;
+    const same = (s.queue || [])[0] && s.queue[0].did === d.id, pr = same && rs.yardProgress ? rs.yardProgress(g, p, s) : null, pct = pr ? pr.pct : 0, big = W && W.shipPic ? W.shipPic(d, false) : null;
+    if (big) x.drawImage(big, 1, 1);
+    const gw = Math.floor(246 * (100 - pct) / 100); for (let y = 1; y < 83; y++) for (let k = 247 - gw; k < 247; k++) if ((k + y) % 2 === 0) x.fillRect(k, y, 1, 1);
     // (the cost line, FUN_b000_be04 / b9f6: "$cost (D)" while no ship of the type has been built (its development cost is due), "$cost (P)" after; seen on the
     // running Windows program, whose BLDSHIP writes the same: a new Fighter type "$4,000 (D)", the starting Scout "$1,960 (P)", win20-orig-vga16-build-{dev,prod}.png)
-    if (d) { const pr = rs.yardProgress ? rs.yardProgress(g, p, s) : null, c = H.shipCostNow(g, p, d);
-      top.append(dAt(shipPicEl(d, 40), 8, 8), dAt(a.el('span', { class: 'dd-t', translate: 'no' }, '$' + nf(c.money) + (d.built === 0 && !d.free ? ' (D)' : ' (P)')), 140, 14, 100, 14), dAt(a.el('span', { class: 'dd-t', translate: 'no' }, (sel === 0 && pr ? pr.pct : 0) + '% Done'), 140, 34, 100, 14), dAt(a.el('span', { class: 'cap', translate: 'no' }, caption(d)), 8, 56, 232, 14)); }
+    cost.textContent = '$' + nf(H.shipCostNow(g, p, d).money) + (d.built === 0 && !d.free ? ' (D)' : ' (P)'); done.textContent = pct + '% Done';
   };
-  const fill = () => { lst.textContent = ''; designs().forEach(d => { const it = a.el('div', { class: 'dd-type', role: 'option', tabindex: 0, 'aria-label': caption(d), onclick: () => add(d), onkeydown: (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); add(d); } } }, smallPic(d), a.el('span', { class: 'cap', translate: 'no' }, caption(d)));
+  cells.forEach((c, i) => { press(c, () => take(i), (on) => { const pic = c.querySelector('canvas'); if (!pic || !q[i]) { return; } if (on) { const t = turnedOver(pic); t.className = 'turned'; t.style.cssText = pic.style.cssText; c.append(t); } else c.querySelectorAll('.turned').forEach(n => n.remove()); });
+    c.addEventListener('keydown', (e) => { if (e.key === 'Delete' || e.key === 'Backspace') { e.preventDefault(); take(i); } }); });
+  const fill = () => { lst.textContent = ''; designs().forEach(d => { const it = a.el('div', { class: 'dd-type', role: 'option', tabindex: 0, 'aria-label': caption(d) }, smallPic(d), a.el('span', { class: 'cap', translate: 'no' }, caption(d))); press(it, () => add(d), (on) => { const o = it.querySelector('canvas'), n = smallPic(d, on); n.style.margin = '0'; if (o) o.replaceWith(n); });
     it.style.width = du(120); it.style.paddingTop = '0'; if (!lst.firstChild) it.style.marginTop = du(-1); it.firstChild.style.margin = '0'; it.lastChild.style.marginTop = du(1); lst.append(it); });
     // (the types' cells 210-213, 120 x 56: the program's small picture at the cell's left, the caption centred on a whole pixel, as Ship Types' list: v20dos-orig-build.png)
-    requestAnimationFrame(() => lst.querySelectorAll('.dd-type .cap').forEach(c => { c.style.textAlign = 'left'; const k = c.getBoundingClientRect().width / 120, r = document.createRange(); r.selectNodeContents(c); const tw = r.getBoundingClientRect().width / (k || 1); c.style.paddingLeft = du(Math.max(0, Math.floor((120 - tw) / 2))); })); };
-  cells.forEach((c, i) => { c.addEventListener('click', dblc('q' + i, () => { if (q[i]) { sel = i; draw(); } }, () => { if (q[i] && --q[i].n <= 0) q.splice(i, 1); draw(); }));
-    c.addEventListener('keydown', (e) => { if (q[i] && (e.key === 'Delete' || e.key === 'Backspace')) { e.preventDefault(); if (--q[i].n <= 0) q.splice(i, 1); draw(); } }); });
+    requestAnimationFrame(() => lst.querySelectorAll('.dd-type .cap').forEach(mid)); };
   const commit = () => { const cur = () => (s.queue || []).slice();
     // take away what is no longer wanted (last first), then add what was
     for (let i = cur().length - 1; i >= 0; i--) { const w = q.find(x => x.did === cur()[i].did); let have = cur()[i].n, want = w ? w.n : 0; while (have-- > want) H.unqueueShip(g, a.ME, sid, i); }
     for (const w of q) { const have = ((s.queue || []).find(x => x.did === w.did) || { n: 0 }).n; if (w.n > have) H.queueShips(g, a.ME, sid, w.did, w.n - have); }
     a.save(); a.renderPanel(); a.draw(); };
-  const dlg = dDialog(496, 336, null, [dText('Shipbuilding queue at ' + s.name, 16, 15), top, dText(tx('In The Queue:'), 48, 155, { hot: 7 }), ...cells, dText(tx('Available Types'), 312, 29), lst,
+  const dlg = dDialog(496, 336, null, [dText('Shipbuilding queue at ' + s.name, 16, 15), top, cost, done, dText(tx('In The Queue:'), 48, 155, { hot: 7 }), ...cells, dText(tx('Available Types'), 312, 29), lst,
     tplButton('Cancel', 37, 20, 8, () => a.closeModal(), { hot: 0 }), tplButton('OK', 47, 20, 8, () => { commit(); a.closeModal(); }, { hot: 0 })], 'Shipbuilding queue');
+  cost.setAttribute('translate', 'no'); done.setAttribute('translate', 'no');
   dlg.append(vScroll(lst, 432, 42, 225)); fill(); draw(); return true;
 }
 

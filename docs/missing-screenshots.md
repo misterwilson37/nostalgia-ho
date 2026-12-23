@@ -82,15 +82,15 @@ computers** (`v20dos-orig-skills-dumb.png`: the computer reads Novice, as built;
 |---|---|---|
 | A battle **at a planet** (the planet's group) | **Taken** by Jake 24 Nov (images 0033, 0153, 0171-0174); the planet's place fitted to them with no pixel off | Done |
 | "You were destroyed immediately"; "You have no information" | **Taken** by Jake (images 0058, 0063, 0170); the lines placed from them | Done |
-| Bolts of Weapons 6, 7, 8 and 10 and over | W 9 measured on Jake's image0134; the rest follow the hue rule (Jake's set has no other: checked 6 Dec 2026) | Claude or Jake (a game long enough for Weapons 10) |
+| Bolts of Weapons 6, 7, 8 and 10 and over | ~~W 9 measured on Jake's image0134; the rest follow the hue rule~~ **Captured 22 Dec 2026** from an edited saved game: 30 levels from 1 to 33, one rule gives them all (`docs/dos20-findings.md`, "22 December 2026") | Done |
 | **Skip** pressed in the middle of a battle | **Taken** by Jake (images 49-51, 172-174): the battle's end at once; the remake does the same | Done |
 | **Won game** box, **Name a Star**, **lost game** box | **Taken** by Jake (images 0160-0165, 0179); built from them | Done |
 | Alerts other than the fuel one: Force Turn Update (dimmed in a one-player game). Revert to Saved: taken by Jake (images 0084, 0164), but the remake never asks it (it saves every move; the item stays dimmed) | The box's height, picture and buttons follow the fuel alert. **"abandon them?" taken 6 Dec 2026** (`v20dos-orig-alert-abandon.png`): matches but for the D's underline, added | Claude |
 | A click on a row of the Reports window (FUN_b000_7742, 78d9: read 3 Dec 2026; it is not the bubble's step) | Built from the code: the row inverted for 5 ticks, then its star selected | Done; a capture would only confirm it |
 | Report **sounds** by kind (a recording, not a picture) | The jump table read in full 3 Dec 2026 (FUN_b000_80e1) and built; the default is the click (1000) | Done; a recording would only confirm it |
-| The map: page click on a scroll bar, a dragged thumb, the smallest zoom's stars | Taken from Mac 1.2 | Claude |
-| Ship building: queueing ships by dragging | Not checked | Claude |
-| **List of All Fleets with a line longer than the box** (a fleet sent far: "one Santa Maria (2/2) Colony Ship leaving Remulak for Antares to arrive in 2020.", about 70 characters in a box of about 62) | The program adds the whole sentence (`FUN_b000_c9fe`); how the list control shows the rest (cut at the box, wrapped, scrolled) is the library's and not read. The remake cuts it at the box (7 Dec 2026) | Jake or Claude (DOSBox) |
+| The map: page click on a scroll bar, a dragged thumb, the smallest zoom's stars | ~~Taken from Mac 1.2~~ **Measured 22 Dec 2026** in DOSBox at all four zooms and built | Done |
+| Ship building: queueing ships by dragging | **Checked 22 Dec 2026:** nothing is dragged; a single press adds or takes a ship. The Build window rebuilt to it | Done |
+| **List of All Fleets with a line longer than the box** (a fleet sent far: "one Santa Maria (2/2) Colony Ship leaving Remulak for Antares to arrive in 2020.", about 70 characters in a box of about 62) | **Captured 22 Dec 2026** in DOSBox: the box gets a second scroll bar, along its bottom; built | Done |
 
 ## Windows 3.1 2.0 (WINHO.EXE)
 
@@ -99,7 +99,7 @@ computers** (`v20dos-orig-skills-dumb.png`: the computer reads Novice, as built;
 | **Event alert without a picture** (template 5, ALERT_NOPIC) | Not built; no capture shows one | Claude or Jake: any game with event messages on |
 | Alert template 2 (ALERTBOX) | Seen: it is Print Map's alert (shot 67), opened by FUN_1008_043f | Done |
 | The **Printing** box (template 27) and **Page Setup** | Captured 17 Dec 2026 in DOSBox with a DeskJet driver (docs/status-win31.md, "What is left" item 2) | Done |
-| The unbuilt part of a build bar in **256 colours** | A pattern bitmap not seen | Claude (S3 driver) |
+| The unbuilt part of a build bar in **256 colours** | **Captured 22 Dec 2026** (`win20-orig-256-build-39pct.png`): every second pixel white, the rest in their colours; built, no pixel's white differs | Done |
 | The **system menu** (the box at a window's top left) | Built 27 Nov from shots 6, 56 and 58 (frame.js sysMenu) | Done |
 
 ## Windows 95 4.0.5 (SPACEHO.EXE)

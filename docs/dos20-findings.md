@@ -222,7 +222,7 @@ Show Skills (a second window over the chart, captured with the mouse in DOSBox, 
 
 The program's map is a window onto the galaxy: the zoom's cell is 6, 9, 12 or 17 pixels (Zoom In is dimmed at 17, where the game opens; stars 410.7 pixels apart at 17 and 290.5 at 12, ratio 0.707 = 12/17); the galaxy is `2 x its size` cells a side (the captured galaxy: 27) (a small galaxy of 14.5 has 27 cells, and the 392 x 434 pane shows 23 x 25 of them at 17, so the bars scroll 4 cells across and 2 down: measured with the arrows, one click is exactly one cell, 17 pixels). Zoom Out (12) shows the whole of such a galaxy. A star's ball is about 24 pixels at 17 and 15 at 12. The bars are drawn pixel by pixel from the captures (vertical 7 x 433, horizontal 391 x 13, arrow boxes 14 high or 8 wide, a fixed 7 x 13 / 7 x 13 thumb that rests at the far end when nothing scrolls). Built in the dos skin (`dosbar`, the `T.mapInset / syncView / centerOnStar / fitView / zoomTo / planetPx` hooks).
 
-Taken from the Mac 1.2 program and **not measured on DOS**: a page click moves three quarters of the cells in view, a held arrow repeats every 100 ms, the thumb moves the map as it is dragged (a cell at a time), CenterOnStar's margins (40 pixels, 85 at the foot), the opening view (Zoom In on your home star; the first DOS capture had it scrolled to the bottom right, which this does not reproduce), the star icons below 12 (the program shows a dot at the smallest zoom; the remake draws the ball smaller). Dragging the map with a mouse and the mouse wheel are not in the original: with modern conveniences off they do nothing; a finger always drags.
+**Measured 22 Dec 2026** (below, "22 December 2026"): the page click, a held arrow, the dragged thumb, the thumb at rest and the stars at every zoom. Still taken from the Mac 1.2 program and **not measured on DOS**: CenterOnStar's margins (40 pixels, 85 at the foot), the opening view (Zoom In on your home star; the first DOS capture had it scrolled to the bottom right, which this does not reproduce). Dragging the map with a mouse and the mouse wheel are not in the original: with modern conveniences off they do nothing; a finger always drags.
 
 
 ## Review Battle, menus and the rest of the round (November 2026)
@@ -360,7 +360,66 @@ From Jake's DOSBox captures of 24 Nov (private repo `audit/dos-2.0.1/captures/im
 - **Battles**: the title, names, result and "Round n" in Chicago 12 (they were Geneva 9 Bold), "Round" 3 higher, the names 2 left and 1 up; a planet
   and a satellite are one 40 x 40 picture (d12757, d12900 + Weapons) at their own size, centred on the words, 3 above the row (fitted with no pixel
   off); "You have no information. / You were destroyed immediately." at the captured place; the bolt of Weapons 9 measured (0, 255, 101), the
-  levels between interpolated by hue.
+  levels between interpolated by hue (all measured since: "22 December 2026").
 - **The screen**: the title bar stays at the program's own 640 (a narrow-screen rule had hidden it); the End Turn button stays beside the report
   bubble (`afterMsg`) at 245, 33. **Show Skills**: in the names' order, computers Novice.
 - **Not done**: Revert To Saved stays dimmed (the remake saves as it goes); the report bubble's step and sounds (the two audit gaps). **Closed 3 Dec 2026:** FUN_b000_80e1's jump table read in full (the report's sound by its kind; the default -1 is the click, 1000, in the sound routine 3748:03e4) and the skin plays it by the report's kind (HO.report20Kind); FUN_b000_78d9 is the second half of a click on a Reports window row (FUN_b000_7742 the first: the row inverted, held at least 5 ticks, then the report's star selected and the win or loss box), built in reportsDos.
+
+## 22 December 2026: bolts, the long fleet row, Build and the map, from an edited saved game
+
+Measured in DOSBox 0.74 on DOSHO.EXE 2.0.1 with its own saved game edited to reach them (the private repo's `emulators/dosbox/ho-save/`, with what is known of
+the format; captures in `audit/dos-2.0.1/captures/*-22dec/`, a README each). All built in `js/skins/dos/ui.js` for the DOS look, and compared with the captures:
+
+- **Bolts.** The Mac 2.0.1 rule (`DrawLaserBlast` @d3e20), except that both pairs of side lines are 7,500 round the wheel (the Mac's outer pair 15,000), each
+  colour then the nearest of the program's 256 by the sum of the channel differences. All three colours of 30 levels from 1 to 33 as captured (`boltColours`).
+- **List All Fleets, a row over 62 letters:** a second scroll bar takes the frame's bottom line; with over 14 rows, one takes its right line (the remake had neither). Left
+  and Right scroll a letter, the track a boxful, the thumb by cells and the rows when it is let go (`dTextList`; the bars' and frame's pixels as captured). List All
+  Explored Stars uses the same box. Not measured: how fast a held arrow repeats (the map bars' pace is used).
+- **Build:** nothing is dragged. One press on a type adds a ship, one on a queue cell takes one away (the remake wanted a double click), done when the button is let go, wherever
+  the pointer is by then; a full queue takes no fourth kind, silently (whether it clicks was not listened for). The top box is always the first kind queued: big picture, the part not built with
+  every second pixel white, cost and share under the box. A held queue cell shows colour 255 - n for n. With the captured queue, the top box, the queue cells and the types differ only by the mouse pointer (`buildDos`).
+  **Open, small:** the words Cancel and OK stand 1 pixel lower than the program's (so before this too); the program's list thumb carries a short black bar at rest, ours none; ours shows
+  the browser's dotted focus on Cancel; 11 edge pixels of a held type's picture are other light colours.
+- **The small ship pictures** are drawn on black: on a white cell their black shows white and their white black, so a hull's gaps are clear (the remake had them black). In the Windows look too.
+- **The map.** At 12 and 9 the program uses its own 16 x 16 star pictures (the remake shrank the large ones), names at every zoom but the last, one fleet mark a star (the remake drew one for each fleet); at 6
+  only white diamonds, the picked one in a square. Stars, ring, satellites' circles, names and marks where the program has them (`dosStar`). The remake's own: a fleet can still be dragged from its diamond, and a fleet under way still shows.
+- **The map's bars.** A page is three quarters of the cells in view (18 of 25, 17 of 23: as the remake had it). A held arrow steps at once, after 0.35 s, then every 55 ms. A dragged thumb moves by text cells, the map
+  only when it is let go. With nothing to scroll the thumbs stay where they last stood (`dThumbAt`).
+- **Ship Types and Create New Ship Type:** the big picture was half size on a screen at twice the program's scale; now in the frame's own units.
+
+### Opening an original's saved game (23 December 2026)
+
+File > Open, the Startup window's Open Game and Import take a `NAME.HO!` of DOS 2.0 or Windows 3.1, as the programs' own Open did (`js/ho2-save.js`, `gameFile` in `js/skins/classic/ui.js`). In the Windows
+look's File Open window the player's computer is the drive `[-c-]` in the Directories list, and the account's saved games are the network drive, `[-n-]` (the remake's own). It plays by the DOS rules in the look in use. A galaxy nobody has joined yet is refused, with a message.
+Tested with two games: the 2450 one (DOS's file, and the copy the Windows program saved), and a grid with three computers begun in DOSBox and saved in 2000 and 2050 (private repo,
+`emulators/dosbox/ho-save/samples/`). Opened from the title, during a game, on a phone, in German, in a Mac look; a cut-off file is refused.
+**Open:** the battles, the reports, the computers' plans (they plan afresh) and the players' passwords are not read, so a game with a password opens without asking. No file with two people, or with a
+beaten player, was at hand: whose turn it is (+0x232) and who is out (+0x282) are read as the code uses them, but untested on a real file.
+
+The second game showed two faults of the remake's own, fixed:
+
+- **The players' list** goes by the number each player is dealt when the game starts, which is the face too (header +0x2d2; `FUN_1040_4028` shuffles it, `FUN_1088_2a6b` draws by it): the original had Nancy, Ed,
+  Tester, Larry, the remake put you first. In the year 2000 only your own row shows.
+- **A planet's Income** is the figure the last turn stored: $30,000 at home in 2000 (the remake said 30,664), and -7,501 for a colony just landed (it said about -7,500).
+
+### The left panel, against the same game in the remake
+
+`node tools/ho2-save.js <NAME.HO!> [out.hogame] [--as=<player>] [--name=<name>]` turns a DOS 2.0 or Windows 3.1 saved game into one of the remake's. Not read: the battles, the
+reports, the computers' plans; a fleet under way does not say where it left from (the tool names the stars that fit). All 11 ship types' costs come out as the file has them.
+Its first use was the left panel, four planets in DOSBox (`audit/dos-2.0.1/captures/panel-22dec/`) and one in Windows 3.1 (`audit/win-2.0/captures/win20-orig-256-panel-2450.png`), late games being
+what no capture had shown. **Now the DOS panel differs by one or two pixels of a planet's name, the Windows one by 20 or so in all** (the player's name aside, which that save does not have). Found and fixed:
+
+- **Total Income** is the paying colonies' income and the interest (+8 and +0x1c); the losing colonies' losses had been taken off. The Mac 1.2F, 2.0.1 and Amiga 2.1 code agree, and the change beside it and
+  Compare Players already did it so (`projected`, `projected20`).
+- **Another's planet** showed no Owner, Pop, Info Date or Battle Date in the English 2.0 and Windows rules, nor a queued ship its type ("2 Intrepid (1/1) Scouts"). In DOS the queue's lines are a pixel a letter closer.
+- **Budget rows** stand in the slots' order (a new colony before Savings, Tech and the home star) and take their colony's class: green paying, red losing, dark red never to pay, black for Savings and Tech; a
+  losing colony's least share is an upright line across its bar.
+- **An upright bar's colour goes by its height** (`vbarColour`): hue 0xA98D + 0x1BA a pixel on the program's own wheel, the hue's number the brightness as well. All 50 heights measured in DOS.
+- **The players' pictures** are the program's own 16 x 16 ones (a woman's 500 further on), not the large ones shrunk; the tick, the fleet list's bar and top line, the budget's bar (from under the
+  heading, which stays while the rows scroll) and every line of text put where they are.
+
+**Open:** a dark red name in 16-colour Windows (no capture has one); the same 900 per mille gives a bar of 71 pixels in the Windows capture and 70 in DOS (left at 70: the Windows game's own 850 and 150 fit
+the DOS rule); the program blinks the name of a colony under its least share, the remake does not; the route line of a fleet under way is the remake's own.
+
+Seen and left: `tools/bar-drag.js --skin=dos` times out waiting for the New Game form, and `tools/real-play.js --skin=dos --os=win31` reports that Build queued nothing (that window takes
+a double click). Both do the same on the code before these changes.

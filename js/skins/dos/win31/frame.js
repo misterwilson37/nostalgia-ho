@@ -32,6 +32,7 @@ const MINMAX = svg(38, 18, [[0, 0, 1, 18, K], ...box(1, 0, 18), [19, 0, 1, 18, K
 const UP = svg(15, 16, [...box(0, 0, 15), ...rows(0, 0, [[4, 7, 7], [5, 6, 8], [6, 5, 9], [7, 4, 10], [8, 6, 8], [9, 6, 8], [10, 6, 8]]), [0, 15, 15, 1, K]]);
 const DN = svg(15, 16, [[0, 0, 15, 1, K], ...box(0, 1, 15), ...rows(0, 1, [[4, 6, 8], [5, 6, 8], [6, 6, 8], [7, 4, 10], [8, 5, 9], [9, 6, 8], [10, 7, 7]])]);
 const TH = svg(15, 16, [...box(0, 0, 15), [0, 15, 15, 1, K]]);
+const FA = "'Win31 Arial 11', 'MS Sans Serif', Arial, sans-serif"; // (the program's own words: Arial, 11 pixels)
 const F = "'MS Sans Serif', 'Microsoft Sans Serif', Arial, sans-serif";
 const S = 'html.dosframe.os-win31';
 const CSS = `
@@ -109,19 +110,25 @@ ${S} #msg .card .mtext p { font: inherit; margin: 0; }
 ${S} #msg .card .count { position: absolute; left: ${u(7)}; bottom: ${u(5)}; margin: 0; font: ${u(11)}/${u(14)} ${F}; color: #000; }
 ${S} .dosbar.v { left: ${u(375)}; top: 0; width: ${u(17)}; height: ${u(293)}; }
 ${S} .dosbar.h { left: 0; top: ${u(293)}; width: ${u(375)}; height: ${u(17)}; }
-${S} #panel .doslow { height: ${u(85)}; border-bottom: 0; box-shadow: inset ${u(-1)} 0 0 #000; font: ${u(11)} ${F}; }
-${S} .dosroster { top: ${u(3)}; width: ${u(75)}; }
+${S} #panel .doslow { height: ${u(85)}; border-bottom: 0; box-shadow: inset ${u(-1)} 0 0 #000; font: ${u(11)} ${FA}; }
+${S} .dosroster { top: ${u(2)}; width: ${u(75)}; }
 ${S} .dosroster .rrow { gap: ${u(2)}; padding-left: ${u(9)}; height: ${u(18)}; position: relative; } /* (rows 18 apart: shot 39's four players) */
 /* an eliminated player (FUN_1088_2a6b): the face crossed out by a 2-pixel black pen, corner to corner of the face's rectangle grown by one, 18 x 18 (its pixels as
    shot 39 has them, the same over Elizabeth's, Sue's and Wendy's faces); the row is not dimmed */
+${S} .dosroster .rname { position: relative; top: ${u(-2)}; }
+${S} .dosroster .rdone { left: ${u(1)}; top: ${u(4)}; width: ${u(7)}; height: ${u(9)}; font-size: 0; background: ${svg(7, 9, [[6, 0, 1, 1, K], [5, 1, 1, 2, K], [4, 3, 1, 3, K], [0, 4, 1, 1, K], [1, 5, 1, 3, K], [3, 6, 1, 1, K], [2, 7, 1, 2, K]])} 0 0 / 100% 100%; } /* (the tick, 7 x 9: seen in the program) */
 ${S} .dosroster .rrow.out { opacity: 1; }
 ${S} .dosroster .rx { position: absolute; left: ${u(8)}; top: 0; width: ${u(18)}; height: ${u(18)}; pointer-events: none; background: ${svg(18, 18, [[0, 0, 2, 1, K], [16, 0, 2, 1, K], [0, 1, 3, 1, K], [15, 1, 3, 1, K], [0, 2, 4, 1, K], [14, 2, 4, 1, K], [1, 3, 4, 1, K], [13, 3, 4, 1, K], [2, 4, 4, 1, K], [12, 4, 4, 1, K], [3, 5, 4, 1, K], [11, 5, 4, 1, K], [4, 6, 4, 1, K], [10, 6, 4, 1, K], [5, 7, 8, 1, K], [6, 8, 6, 1, K], [7, 9, 4, 1, K], [6, 10, 6, 1, K], [5, 11, 8, 1, K], [4, 12, 4, 1, K], [10, 12, 4, 1, K], [3, 13, 4, 1, K], [11, 13, 4, 1, K], [2, 14, 4, 1, K], [12, 14, 4, 1, K], [1, 15, 4, 1, K], [13, 15, 4, 1, K], [0, 16, 4, 1, K], [14, 16, 4, 1, K], [0, 17, 3, 1, K], [15, 17, 3, 1, K]])} 0 0 / 100% 100% no-repeat; }
-${S} #panel .dosbudget { left: ${u(92)}; width: ${u(131)}; }
-${S} #panel .dosbudget::before { left: ${u(53)}; top: ${u(15)}; }
-${S} #panel .dosbudget h3.dosstrip { margin: 0 0 0 ${u(54)}; height: ${u(15)}; width: ${u(77)}; font: bold ${u(8)}/${u(12)} Arial, sans-serif; align-items: flex-start; padding-top: ${u(3)}; box-sizing: border-box; }
-${S} #panel .dosbudget .barrow { grid-template-columns: ${u(53)} ${u(77)}; }
-${S} #panel .dosbudget h3.dosstrip { margin-bottom: ${u(3)}; flex: none; } /* (the 3 above the first row: the rows are put in order by style.order, so not :first-of-type) */
-${S} #panel .dosbudget .blabel { font: ${u(11)}/${u(12)} ${F}; }
+${S} #panel .dosbudget { left: ${u(92)}; width: ${u(132)}; padding-bottom: ${u(11)}; box-sizing: border-box; }
+/* (four whole rows: the strip under them is white but for the rule) */
+${S} #panel .doslow::after { content: ""; position: absolute; left: ${u(92)}; bottom: 0; width: ${u(131)}; height: ${u(11)}; background: #fff; pointer-events: none; }
+${S} #panel .doslow::before { left: ${u(145)}; top: ${u(15)}; }
+${S} #panel .dosbudget h3.dosstrip { display: block; margin: 0; padding: 0; border: 0; height: ${u(17)}; width: ${u(132)}; line-height: 0; overflow: hidden; }
+${S} #panel .dosbudget h3.dosstrip::after { display: none; }
+${S} #panel .dosbudget .barrow { grid-template-columns: ${u(53)} ${u(77)}; column-gap: 0; }
+${S} #panel .dosbudget .barrow { height: ${u(14)}; flex: none; }
+${S} #panel .dosbudget h3.dosstrip { margin-bottom: 0; flex: none; } /* (the 3 above the first row: the rows are put in order by style.order, so not :first-of-type) */
+${S} #panel .dosbudget .blabel { font: ${u(11)}/${u(12)} ${FA}; padding-right: ${u(1)}; position: relative; top: ${u(-1)}; }
 ${S} #panel .dosbudget .track { margin-left: ${u(1)}; }
 /* the budget bars and the chosen star's name: green, in 16 colours as the VGA screen shows it (0, 170, 85), in 256 the game's own (48, 207, 0): measured */
 ${S} #panel .dosbudget .fill, ${S} #panel .dosbudget .fill.tbar { background: #00aa55; }

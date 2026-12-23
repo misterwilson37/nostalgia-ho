@@ -9,9 +9,13 @@ without the originals' files. The originals' saves used below are in the private
 
 ## Where it is in the page
 
-- **Import a game…** (title screen and Game menu, every skin) takes a `.HO!` file as well as the remake's `.hogame`. A file that
-  begins "Spaceward Ho! v2.0 Game File" is read as a 2.0 file. An Amiga file opens under the `amiga` rules, and a PC file under
-  `dos`. Then it opens like any imported game ("Open the imported game in place of the game in progress?").
+- **Import a game…** (title screen and Game menu, every skin) and the saved-games windows' Open take a `.HO!` file as well as
+  the remake's `.hogame` (`gameFile` in `js/skins/classic/ui.js`).
+  - An Amiga file (its text line ends LF; a PC's ends CR LF) is read here and opens under the `amiga` rules.
+  - A DOS or Windows 3.1 file goes to the DOS session's own reader, `js/ho2-save.js` (merged from `main` 23 Dec 2026, commit
+    194dd2b). It knows those programs' quirks: Windows ciphers the last word, which DOS leaves plain.
+  - `js/gamefile20.js` reads PC files too. That's how the DOS game below was written as an Amiga file, from the command line.
+  - Then the game opens like any imported game ("Open the imported game in place of the game in progress?").
 - **Export this game…**, in an Amiga game: a button, "Save as an Amiga game file (.HO!)", downloads `GALAXY.HO!`.
   The original's own disk files work like this, so it isn't a modern convenience.
 - A PC file can also be written (`fromGame(HO, G, { pc: true })`). The page doesn't offer it: DOS is another session's work,

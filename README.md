@@ -408,6 +408,10 @@ The optional ruleset flags the skins read (`rs.evacuateCommand`, `rs.barScale`, 
 - `tools/bundle.py`: builds `dist/spaceward-ho.html`, a single self-contained file with one
   skin built in (`python3 tools/bundle.py cozy` for another)
   (only needed for publishing somewhere that wants one file)
+- `tools/ho2-save.js`: turns a DOS 2.0 or Windows 3.1 saved game (`NAME.HO!`) into one of the remake's, to compare
+  screens; the game's own Open and Import read the same files (`js/ho2-save.js`) (`docs/dos20-findings.md`, "The left panel")
+- `tools/gamefile-check.js`: the Amiga's game file (`js/gamefile20.js`: Import opens an Amiga `NAME.HO!`, and Export saves
+  one the Amiga's 2.1 opens): games begun in the remake written, read back and written again the same (`docs/game-file-20.md`)
 - `tools/decompile/DumpAll.java`: Ghidra script that writes a whole program's decompiled code to one file
 - `tools/extract/`: scripts that pulled the art and sound out of the original game
   (`dos.py` does the same for the DOS 2.0 game's `HO.PRS` and `HOCOLOR.PRS`)

@@ -216,7 +216,8 @@ and Rename are at the System font's units. The renderer gained `baseY`, `floor`,
 - **24 ORGFLEETS** (Ctrl+O): the words, the frame of piles (one a row, 45 apart; the number right-aligned at 35, the small picture at 16), Group All, Divide All,
   Cancel, OK. Moves by drag or, for touch, a tap on a pile and on another (Shift: the whole pile); more than four piles in columns (not captured: the remake's).
 
-**Not done:** the 256-colour pattern for the unbuilt part (bitmap 0x22ce, not captured); the pictures in 16 colours; Name a Star and more than four piles not
+**Not done:** ~~the 256-colour pattern for the unbuilt part (bitmap 0x22ce, not captured)~~ (captured and built 22 Dec 2026: every second pixel white, the others in their
+colours; with it, a hull's gaps in the small pictures show the cell's white, as in the captures in 16 and 256 colours, where the remake drew them black); the pictures in 16 colours; Name a Star and more than four piles not
 captured; the dialogs centred, not at the program's places.
 
 **Cost:** the six dialogs with their captures took most of one session; Build Ships (the program's own sizing, the grey table) about half of it. Captures in the
@@ -423,3 +424,11 @@ record, with the evidence for every line, is now `docs/status-win31.md`; what ch
 - **5 ALERT_NOPIC**: no code of WINHO.EXE holds any of the alerts 3090-3170 (scanned); unreachable, as docs/coverage-20.md found for 2.0. Not built.
 - **Pictures in 16 colours**: the VGA driver's mapping of the 256-colour bitmaps is not nearest-colour (Create New Galaxy's Dense: 688 of 1,024 pixels agree);
   the remake shows them as 256 colours do (the README's recommended mode).
+
+## 23 December 2026: the main window's words are Arial
+
+WINHO.EXE makes its own faces with no name, only "swiss, variable" (FUN_10c8_01d4), and Windows 3.1 answers with its TrueType Arial: the panel's words are Arial at 11 pixels, regular and
+bold, not MS Sans Serif, which the look had used (the letters and the widths of the running program and of Jake's captures say so). `tools/extract/win31-arial.py` draws them as Windows 3.1 did,
+one square a pixel (`assets/skins/dos/fonts/win31-arial11.ttf`, `-bold`), for the panel, the players and the budget. The queue's lines and the budget's heading are Small Fonts, budget rows 14 apart, four
+of them. Measured on `win20-orig-256-panel-2450.png` (private repo); the changes the DOS look shares are in `docs/dos20-findings.md`, "The left panel".
+**Open:** the other windows that draw their own words (the report bubble, Reports, battles) still use MS Sans Serif where they may be Arial too: not compared.

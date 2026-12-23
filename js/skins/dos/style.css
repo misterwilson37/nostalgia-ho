@@ -95,13 +95,15 @@ html.dosframe .dosroster img { width: calc(16 * var(--du)); height: calc(16 * va
 html.dosframe .dosroster .rrow.out { opacity: .4; }
 html.dosframe .dosroster .rdone { margin-left: auto; padding-right: calc(4 * var(--du)); }
 html.dosframe #panel .dosbudget { position: absolute; left: calc(88 * var(--du)); top: 0; width: calc(152 * var(--du)); height: 100%; margin: 0; padding: 0; background: none; border: 0; box-shadow: none; }
-html.dosframe #panel .dosbudget::before { content: ""; position: absolute; left: calc(58 * var(--du)); top: calc(14 * var(--du)); bottom: 0; width: calc(1 * var(--du)); background: #000; }
+html.dosframe #panel .doslow::before { content: ""; position: absolute; left: calc(146 * var(--du)); top: calc(13 * var(--du)); bottom: 0; width: calc(1 * var(--du)); background: #000; z-index: 1; pointer-events: none; } /* (the bars' rule: on the pane, which stays while the rows scroll under the heading) */
 html.dosframe #panel .dosbudget h3.dosstrip { display: flex; justify-content: space-between; margin: 0 calc(8 * var(--du)) 0 calc(59 * var(--du)); height: calc(14 * var(--du)); width: calc(78 * var(--du)); font: calc(12 * var(--du))/calc(12 * var(--du)) "DOS Geneva 9", sans-serif; color: #000; cursor: pointer; }
 html.dosframe #panel .dosbudget .barrow { display: grid; grid-template-columns: calc(56 * var(--du)) calc(78 * var(--du)); height: calc(14 * var(--du)); margin: 0; padding: 0; align-items: center; }
 html.dosframe #panel .dosbudget .blabel { text-align: right; padding-right: calc(2 * var(--du)); font: calc(12 * var(--du))/calc(12 * var(--du)) "DOS Geneva 9", sans-serif; color: #000; white-space: nowrap; overflow: hidden; font-weight: normal; }
 html.dosframe #panel .dosbudget .track { height: calc(9 * var(--du)); margin-left: calc(3 * var(--du)); background: none; border: 0; border-radius: 0; box-shadow: none; }
 html.dosframe #panel .dosbudget .fill, html.dosframe #panel .dosbudget .fill.tbar { background: #00ba00; height: 100%; }
 html.dosframe #panel .dosbudget .fill.tech, html.dosframe #panel .dosbudget .fill.sav { background: #000; }
+html.dosframe #panel .dosbudget .track { position: relative; overflow: visible; }
+html.dosframe #panel .dosbudget .dosmin { position: absolute; top: calc(-2 * var(--du)); width: calc(1 * var(--du)); height: calc(13 * var(--du)); background: #000; pointer-events: none; }
 html.dosframe #panel .dosbudget .bval { display: none; }
 html.dosframe .clock.pic img { width: auto; height: calc(33 * var(--du)); } /* (51 x 33; the pressed face d5001 is 52 wide) */
 html.dosframe #msg .clock.pic { padding: 0; }
@@ -147,6 +149,9 @@ html.dosframe.os-win31 .scrim > .win.notitle:not(.dosw):not(.dosx):not(.w31dlg) 
 
 .dd-list, .win.dosx .exlist { box-sizing: border-box; background: #fff; border: solid #000; border-width: calc(1 * var(--du)) calc(2 * var(--du)); box-shadow: inset 0 calc(1 * var(--du)) #fff, inset calc(1 * var(--du)) 0 #fff, inset calc(-1 * var(--du)) 0 #fff, inset 0 calc(-1 * var(--du)) #fff, inset 0 calc(2 * var(--du)) #000, inset calc(3 * var(--du)) 0 #000, inset calc(-3 * var(--du)) 0 #000, inset 0 calc(-2 * var(--du)) #000; /* (the two lines' sides 2 pixels wide, their tops 1: "##W##" across List of All Fleets and Show Skills, captured) */ overflow-y: auto; padding: calc(8 * var(--du)) calc(3 * var(--du)) 0; }
 .dd-row, .win.dosx .exrow { height: calc(14 * var(--du)); line-height: calc(14 * var(--du)); white-space: pre; cursor: default; overflow: hidden; padding: 0; border: 0; background: none; }
+.dd-list.dd-tlist { overflow: visible; padding: 0; outline: 0; } /* (dTextList: its rows scroll inside the frame, a whole row at a time, and its bars stand on the frame's own lines) */
+.dd-tsc { overflow-x: hidden; overflow-y: auto; scrollbar-width: none; scroll-snap-type: y mandatory; } .dd-tsc::-webkit-scrollbar { display: none; }
+.dd-tsc .dd-row { scroll-snap-align: start; } .dd-tbar { cursor: default; }
 .dd-row.sel, .win.dosx .exrow.sel { background: #000; color: #fff; }
 .win.dosx { background: #fff; border: 0; outline: 0; position: relative; width: calc(528 * var(--du)); height: calc(322 * var(--du)); max-width: none; padding: 0; font: calc(14 * var(--du))/calc(14 * var(--du)) "DOS Bios", monospace; color: #000; }
 .win.dosx .wtitle { display: none; }
@@ -196,13 +201,15 @@ html.dosframe #panel .dosbudget h3.dosstrip::after { content: ""; position: abso
 .dd-btn.off, .dd-btn:disabled { color: #777; text-shadow: calc(1 * var(--du)) calc(1 * var(--du)) 0 #fff; }
 .dd-type { display: block; height: calc(56 * var(--du)); text-align: center; cursor: pointer; padding-top: calc(2 * var(--du)); box-sizing: border-box; }
 .dd-type img { display: block; margin: 0 auto; height: calc(40 * var(--du)); width: auto; image-rendering: pixelated; }
-.dd-type .cap, .dd-qcell .cap, .dd-qtop .cap { display: block; font: calc(12 * var(--du))/calc(14 * var(--du)) "DOS Geneva 9", sans-serif; white-space: nowrap; overflow: hidden; }
+.dd-type .cap, .dd-qcell .cap { display: block; font: calc(12 * var(--du))/calc(14 * var(--du)) "DOS Geneva 9", sans-serif; white-space: nowrap; overflow: hidden; }
 .dd-type.sel { background: #000; color: #fff; }
 .dd-types { padding: 0 calc(8 * var(--du)) 0 0; border: calc(1 * var(--du)) solid #000 !important; box-shadow: none !important; } /* (one black line, the cells 120 wide inside it, the scroll bar over the last 8: v20dos-orig-build.png) */
-.dd-qtop { background: #fff; }
 .dd-qcell { background: #fff; border: calc(1 * var(--du)) solid #000; box-sizing: border-box; cursor: pointer; } /* (one line each, the next cell's top under the last's foot: 154-209, 210-265, 266-321, v20dos-orig-build.png) */
-.dd-qcell.sel { background: #000; color: #fff; }
-.dd-qcell.sel .cap { color: #fff; }
+/* (a pressed cell black with white words, a queue cell's own edge turned over with it; the last one pressed keeps a thin line 2 inside its edge, its corners open: buildDos) */
+.dd-type { position: relative; } .dd-type.press, .dd-qcell.press { background: #000; color: #fff; }
+.dd-type.mark::after, .dd-qcell.mark::after { content: ""; position: absolute; left: calc(2 * var(--du)); top: calc(2 * var(--du)); width: calc(116 * var(--du)); height: calc(52 * var(--du)); pointer-events: none; mix-blend-mode: difference; --l: linear-gradient(#fff, #fff); background: var(--l) 50% 0 / calc(114 * var(--du)) calc(1 * var(--du)) no-repeat, var(--l) 50% 100% / calc(114 * var(--du)) calc(1 * var(--du)) no-repeat, var(--l) 0 50% / calc(1 * var(--du)) calc(50 * var(--du)) no-repeat, var(--l) 100% 50% / calc(1 * var(--du)) calc(50 * var(--du)) no-repeat; }
+html .dd-qcell.press { border-color: #fff; } .dd-qcell .turned { clip-path: inset(calc(1 * var(--du)) calc(1 * var(--du)) 0); } .dd-qcell.press::after { display: none; }
+.dd-qcell.mark::after { left: calc(1 * var(--du)); top: calc(1 * var(--du)); }
 
 /* (a row is 32 high, as FUN_b000_7742 counts them (y / 32) and inverts them, and as captured (v20dos-orig-reports.png: the rows' words 32 apart, each picture
    1 below the row's top and 3 in, the words' ink 5 below it and 38 in)) */
@@ -295,7 +302,7 @@ html.dosgrow .dosbar.h { top: calc((var(--dh) - 41) * var(--du)); width: calc((v
 .dd.dd-black { background: #000; }
 .dd.dd-black .dd-pic { position: absolute; }
 
-.dd-type .cap.cond, .dd-qcell .cap.cond, .dd-qtop .cap.cond { letter-spacing: calc(-1 * var(--du)); }
+.dd-type .cap.cond, .dd-qcell .cap.cond { letter-spacing: calc(-1 * var(--du)); }
 /* F10, the boss key (bossKey in ui.js): the text screen with its DOS prompt */
 /* (text mode is 720 x 400, 80 x 25 cells of 9 x 16, shown on the 4:3 screen: each of its pixels 640 / 720 wide and 480 / 400 tall of the graphics screen's) */
 .dd-boss { position: fixed; inset: 0; z-index: 1000; background: #000; color: #aaa; font: calc(19.2 * var(--du))/calc(19.2 * var(--du)) "IBM VGA 9x16", "DOS Bios", monospace; white-space: pre; padding: 0; outline: 0; -webkit-font-smoothing: none; transform: scaleX(.9259); transform-origin: 0 0; width: 108%; }
@@ -366,7 +373,6 @@ html.dosframe #menubar #title { display: block; }
    y + 14 (--ticks, set by panelDos); the line at x0 - 1 from y + 13 down; then a row every 14 from y + 13: its bar from x0, rows
    + 5 to + 13, its label right-aligned to x0 - 1, its bottom at + 15. The words are the program's Geneva 9 with a pixel less
    between letters. (The Windows 3.1 look keeps its own: js/skins/dos/win31/frame.js.) */
-html.dosframe:not(.os-win31) #panel .dosbudget::before { left: calc(58 * var(--du)); top: calc(13 * var(--du)); }
 html.dosframe:not(.os-win31) #panel .dosbudget h3.dosstrip { flex: none; box-sizing: border-box; height: calc(13 * var(--du)); padding-top: calc(1 * var(--du)); margin: 0 0 0 calc(59 * var(--du)); width: calc(77 * var(--du)); border: 0; overflow: visible; align-items: flex-start; letter-spacing: calc(-1 * var(--du)); }
 html.dosframe:not(.os-win31) #panel .dosbudget h3.dosstrip::after { left: 0; right: auto; top: calc(13 * var(--du)); bottom: auto; width: calc(78 * var(--du)); height: calc(3 * var(--du)); pointer-events: none;
   background: linear-gradient(#000, #000) 0 100% / 100% calc(1 * var(--du)) no-repeat, var(--ticks, none); }
@@ -379,3 +385,13 @@ html.dosframe:not(.os-win31) #panel .dosbudget .track { margin: calc(5 * var(--d
 .dd-list.dd-cls { border-width: calc(1 * var(--du)) calc(2 * var(--du)); box-shadow: none; padding: calc(6 * var(--du)) calc(3 * var(--du)) 0; overflow: hidden; }
 .dd-cell2.has { clip-path: polygon(calc(1 * var(--du)) 0, calc(100% - 1 * var(--du)) 0, 100% calc(1 * var(--du)), 100% calc(100% - 1 * var(--du)), calc(100% - 1 * var(--du)) 100%, calc(1 * var(--du)) 100%, 0 calc(100% - 1 * var(--du)), 0 calc(1 * var(--du))); } /* (Send Message's cells: their corner pixels cut, v20dos-orig-sendmsg.png) */
 .dd .dd-field { padding: calc(2 * var(--du)) 0 0 !important; } /* (the New Game form's own input padding had put Player Entry's letters 4 pixels in: v20dos-orig-playerentry-name.png) */
+/* the players pane as DOSBox shows it (22 Dec 2026): the 16 x 16 pictures at 9, 1 of rows 18 high, the names from 28, the tick 7 x 9 */
+html.dosframe:not(.os-win31) .dosroster { top: 0; }
+html.dosframe:not(.os-win31) .dosroster .rrow { position: relative; padding-left: calc(9 * var(--du)); gap: calc(3 * var(--du)); align-items: flex-start; }
+html.dosframe .dosroster img { flex: none; }
+html.dosframe:not(.os-win31) .dosroster img { margin-top: calc(1 * var(--du)); }
+html.dosframe:not(.os-win31) .dosroster .rname { margin-top: calc(2 * var(--du)); line-height: calc(12 * var(--du)); }
+html.dosframe:not(.os-win31) .dosroster .rdone { left: calc(1 * var(--du)); top: calc(5 * var(--du)); width: calc(7 * var(--du)); height: calc(9 * var(--du)); font-size: 0; background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='7' height='9' shape-rendering='crispEdges'%3E%3Cpath d='M6 0h1v2h-1zM5 2h1v2h-1zM4 4h1v2h-1zM0 4h1v1h-1zM1 5h1v2h-1zM3 6h1v1h-1zM2 7h2v1h-2zM2 8h1v1h-1z'/%3E%3C/svg%3E") 0 0 / 100% 100%; }
+/* the heading stays while the rows scroll, and the rows stop on whole rows */
+html.dosframe #panel .dosbudget h3.dosstrip { position: sticky; top: 0; z-index: 2; background: #fff; order: -9; }
+html.dosframe:not(.os-win31) #panel .dosbudget { padding-bottom: calc(2 * var(--du)); }

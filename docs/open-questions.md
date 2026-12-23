@@ -155,7 +155,7 @@ Where a browser can't do what the original did, or the remake had to pick.
 - Which five named stars go into a galaxy is drawn from the game's seed.
 - **Saved games** are slots in the browser, one per game (its creation time), and
   **Download** takes the place of e-mailing a game: the file opens again from Saved
-  Games' "Open a downloaded game…". The help page and Game Center's windows are screens
+  Games' "Open a game file…". The help page and Game Center's windows are screens
   over the page, in the system's look of the time; Game Center's boards list only this
   browser's player, and Today and This Week show the same as All Time.
 - A double tap is two taps within 0.4 s and 30 points (iOS asked the system).

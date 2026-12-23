@@ -61,8 +61,9 @@ D.gameInfo = function () {
 // #12 FILEOPEN (File, Open Game…; the Startup window's Open Game): the program's file window (FUN_1058_017e: "File name of galaxy to open:", the filter "*.HO!"
 // selected in the edit field, "Directory:" and the folder, the Files and Directories lists, OK and Cancel; captured, win20-orig-vga16-fileopen*.png). A file
 // chosen in the list goes into the field; OK or a double click opens it. THE REMAKE'S: the files are the remake's saved games (the page's slots for the ruleset,
-// o.list from js/skins/classic/ui.js openSavedGames, and the game in progress), each named as the program names its files, "<galaxy>.ho!"; a browser has no
-// folders or drives, so the Directories list is empty and the directory is the browser.
+// o.list from js/skins/classic/ui.js openSavedGames, and the game in progress), each named as the program names its files, "<galaxy>.ho!"; the directory is the
+// browser, and the Directories list has drives (a double click, or OK): [-c-], the player's own computer, whose files,
+// the original's .HO! ones too, open from there, and [-n-], the network's: the games kept in the player's account (Account saves; not where there are no accounts).
 D.fileOpen = function (o) {
   const a = root.HOAPI; o = o || {};
   const files = [], seen = {};
@@ -82,15 +83,18 @@ D.fileOpen = function (o) {
     if (!f) { if (a.beep) a.beep(); return; }
     dlg.close(); f.go();
   };
+  const drives = [['[-c-]', o.fromDisk], ['[-n-]', o.account]].filter(x => x[1]);
+  let drive = -1; const go = () => { const d = drives[drive]; if (d) { dlg.close(); d[1](); } };
   const dlg = W.open(12, {
     label: 'File name of galaxy to open:',
     text: { 15: 'File name of galaxy to open:', '#6': '&Directories', '#7': '&Files', '#8': 'Directory:', 17: a.tl ? a.tl('this browser') : 'this browser', 16: '*.HO!', 1: 'OK', 2: 'Cancel' },
-    lists: { 18: { items: files.map(f => f.name), sel: -1, dbl: () => { if (sel >= 0) openIt(dlg); } }, 19: { items: [], sel: -1 } },
+    lists: { 18: { items: files.map(f => f.name), sel: -1, dbl: () => { if (sel >= 0) openIt(dlg); } }, 19: { items: drives.map(x => x[0]), sel: -1, dbl: () => go() } },
     on: {
-      18: (i, d) => { sel = i; const e = d.get('16'); if (e && shown[i]) { e.value = shown[i].name; const ok = d.get('1'); if (ok) ok.disabled = false; } },
+      19: (i, d) => { drive = i; const ok = d.get('1'); if (ok && drives[i]) ok.disabled = false; },
+      18: (i, d) => { drive = -1; sel = i; const e = d.get('16'); if (e && shown[i]) { e.value = shown[i].name; const ok = d.get('1'); if (ok) ok.disabled = false; } },
       // (EN_CHANGE: OK is dimmed while the field is empty, WM_GETTEXTLENGTH)
-      16: (v, d) => { sel = -1; const ok = d.get('1'); if (ok) ok.disabled = !String(v).length; },
-      1: (_, d) => openIt(d), 2: (_, d) => d.close(),
+      16: (v, d) => { sel = -1; drive = -1; const ok = d.get('1'); if (ok) ok.disabled = !String(v).length; },
+      1: (_, d) => drives[drive] ? go() : openIt(d), 2: (_, d) => d.close(),
     },
   });
   if (!dlg) return false;
@@ -251,7 +255,10 @@ W.newGame = function (f) {
 // the two hidden special ships 12251-12253 (Weapons and Shields 12, Range 9-11) and 12254-12256 (15, 15, 12-14). The big parts 81 x 76 (a picture 243 x 76), the small
 // ones 40 x 40 (500 on: 120 x 40). HOCOLOR's 228 ship parts are byte for byte the DOS program's (the DOS skin's d12100-d12926, checked pixel by pixel), so those are drawn.
 const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
-W.shipPic = function (d, small) {
+// The small parts are drawn on black. On a white cell every black pixel of theirs, the ground and the gaps in a hull, shows white, and (in 256 colours, and in the DOS
+// program) every white one black; on a black cell (dark: a pressed or picked one) both are as they are. Measured on 22 Dec 2026: the DOS Build window on 8 parts,
+// the Windows one in 256 colours (win20-orig-256-build-39pct.png) and in 16 (win20-orig-vga16-build-two.png: the black white, the white left white).
+W.shipPic = function (d, small, dark) {
   const a = root.HOAPI, k = small ? 500 : 0, n = small ? 40 : 81, h = small ? 40 : 76;
   const im = (id) => a.IMG['dos:d' + (id + k)];
   let parts;
@@ -261,22 +268,32 @@ W.shipPic = function (d, small) {
   else parts = [im(12100 + clamp(d.R + d.V - 8, 0, 23)), d.type === 'colony' ? im(12250) : im(12199 + clamp(d.S - 1, 0, 25)), im(12350 + clamp(d.W - 1, 0, 29))];
   const c = document.createElement('canvas'); c.width = 3 * n; c.height = h;
   const x = c.getContext('2d');
-  if (parts.some(p => p && p.width) && ['scout', 'fighter', 'colony', 'satellite', 'decoy'].includes(d.type)) { parts.forEach((p, i) => { if (p && p.width) x.drawImage(p, i * n, 0); }); return c; }
+  if (parts.some(p => p && p.width) && ['scout', 'fighter', 'colony', 'satellite', 'decoy'].includes(d.type)) { 
+    parts.forEach((p, i) => { if (p && p.width) x.drawImage(p, i * n, 0); });
+    if (small && !parts.some(p => p && p._src256)) { // (in 16 colours pictures16, ui.js, has cleared the black already: dark colours are black there too)
+      const m = x.getImageData(0, 0, c.width, c.height), q = m.data;
+      for (let i = 0; i < q.length; i += 4) { if (!q[i + 3]) continue; const v = q[i] + q[i + 1] + q[i + 2]; if (v === 0) q[i + 3] = 0; else if (v === 765 && !dark) q[i] = q[i + 1] = q[i + 2] = 0; }
+      x.putImageData(m, 0, 0);
+    }
+    return c;
+  }
   const o = a.shipPic(d); if (o && o.width) { x.imageSmoothingEnabled = false; const s = Math.min(3 * n / o.width, h / o.height); x.drawImage(o, 0, 0, o.width * s, o.height * s); } // (a type the program has no picture of: the skin's)
   return c;
 };
 // A caption under a ship in the program's small font (MS Sans Serif 8: the stand-in Arial 11 narrowed, as the panes), centred; a caption wider than its cell in the
-// smaller font the program falls back on (measured: "one Minnow (2/2) Colony Ship" in a queue cell)
+// smaller font the program falls back on (measured in a queue cell, 121 wide: "one Minnow (2/2) Colony Ship" in it, "one Pebble (6/6) Satellite", 118, not)
 const SANS = "'MS Sans Serif', 'Microsoft Sans Serif', Arial, sans-serif";
 function caption(x, t, w, y, colour) {
   x.save(); x.fillStyle = colour; x.textBaseline = 'alphabetic'; x.textAlign = 'left';
   x.font = '11px ' + SANS; let k = 1, tw = x.measureText(t).width * k;
-  if (tw > w - 2) { x.font = '9px ' + SANS; k = 1; tw = x.measureText(t).width * k; }
+  if (tw > w) { x.font = '9px ' + SANS; k = 1; tw = x.measureText(t).width * k; }
   x.translate(Math.round((w - tw) / 2), y); x.scale(k, 1); x.fillText(t, 0, 0); x.restore();
 }
 // The part of the queue's ship not yet built (FUN_10e8_18a8): from the right, (100 - done) % of the picture's width, PatBlt'ed with ROP 0xFA0089 (pattern OR
 // screen). On the 16-colour screen that leaves every pixel white or dark grey, by its colour (measured on the Build Ships captures, win20-orig-vga16-build-*.png:
-// 134 of the 255 colours of the ship parts; the others take the nearest measured colour's). The 256-colour screen's pattern (bitmap 0x22ce) was not captured: the same.
+// 134 of the 255 colours of the ship parts; the others take the nearest measured colour's). In 256 colours
+// (win20-orig-256-build-39pct.png, 22 Dec 2026: the S3 driver's screen, a DOS saved game with a ship 39 % done) every second pixel is white and the others keep their
+// colours, as in the DOS program, but on the other half of the checkerboard.
 const GREY_W = '0033ff 0066ff 00ffff 3366cc 33cc66 33ccff 33ffcc 33ffff 6666cc 669999 6699cc 6699ff 66cc66 66cc99 66cccc 66ccff 66ff99 888888 996699 9966cc 999999 9999cc 9999ff 99cc99 99cccc 99ccff 99ff99 99ffcc aaaaaa bbbbbb cc3333 cc3366 cc6633 cc6666 cc6699 cc66cc cccc99 cccccc ccff99 ccffcc dddddd eeeeee ff0033 ff00ff ff3333 ff3366 ff3399 ff33cc ff6600 ff6633 ff6666 ff6699 ff9966 ff9999 ffffff';
 const GREY_G = '000000 000011 000033 000044 000055 000066 0000ff 001100 003333 003366 003399 006633 006666 006699 0066cc 007700 008800 009900 009966 009999 0099cc 0099ff 00aa00 00bb00 00cc00 00cccc 00ccff 00dd00 00ee00 00ff00 110000 111111 220000 222222 330000 330033 330066 333333 333366 336633 336666 336699 339966 339999 33cc99 33cccc 440000 444444 550000 555555 660000 660033 660066 663300 666666 666699 669966 770000 777777 880000 990000 990033 993300 993333 993399 996600 996666 aa0000 bb0000 cc0000 cc0033 cc3300 cc3399 cc6600 dd0000 ee0000 ff0000 ff0099 ff00cc';
 let GREY = null;
@@ -289,6 +306,7 @@ function greyOf(r, g, b) {
 }
 function undone(x, left, top, w, h) {
   if (w <= 0 || h <= 0) return;
+  if (document.documentElement.classList.contains('w31-256')) { x.fillStyle = '#fff'; for (let v = top; v < top + h; v++) for (let k = left; k < left + w; k++) if ((k + v) % 2) x.fillRect(k, v, 1, 1); return; }
   const im = x.getImageData(left, top, w, h), p = im.data;
   for (let i = 0; i < p.length; i += 4) { if (p[i + 3] === 0) continue; const wh = greyOf(p[i], p[i + 1], p[i + 2]); p[i] = p[i + 1] = p[i + 2] = wh ? 255 : 128; p[i + 3] = 255; }
   x.putImageData(im, left, top);
@@ -353,7 +371,7 @@ D.build = function (sid) {
   };
   const rowDraw = (x, i, w, h, on) => {
     const d = ds[i]; x.fillStyle = on ? '#000' : '#fff'; x.fillRect(0, 0, w, h); if (!d) return;
-    x.drawImage(W.shipPic(d, true), 0, 0); caption(x, SW.caption(d), w, 51, on ? '#fff' : '#000');
+    x.drawImage(W.shipPic(d, true, on), 0, 0); caption(x, SW.caption(d), w, 51, on ? '#fff' : '#000');
   };
   dlg = W.open(9, Object.assign({
     label: 'Shipbuilding queue at:',
@@ -446,7 +464,7 @@ D.types = function (selId) {
     const ck = dlg.get('400'); if (ck && ck.w31) ck.w31.set(!!cur.scrap301);
     const pic = dlg.get('700'); if (pic && pic.w31) pic.w31.repaint();
   };
-  const rowDraw = (x, i, w, h, on) => { const d = ds[i]; x.fillStyle = on ? '#000' : '#fff'; x.fillRect(0, 0, w, h); if (!d) return; x.drawImage(W.shipPic(d, true), 0, 0); caption(x, SW.caption(d), w, 51, on ? '#fff' : '#000'); };
+  const rowDraw = (x, i, w, h, on) => { const d = ds[i]; x.fillStyle = on ? '#000' : '#fff'; x.fillRect(0, 0, w, h); if (!d) return; x.drawImage(W.shipPic(d, true, on), 0, 0); caption(x, SW.caption(d), w, 51, on ? '#fff' : '#000'); };
   const scrap = () => {
     if (rs.flagScrapDesign) { rs.flagScrapDesign(g, p, cur, 'command'); a.save(); show(); return; }
     const n = shipCount(cur.id); a.confirmBox(`Scrap this ship type and all ${n} existing ship${n === 1 ? '' : 's'} of it?`, () => { H.scrapDesign(g, a.ME, cur.id); a.closeModal(); a.renderPanel(); a.draw(); });
