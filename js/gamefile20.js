@@ -1,0 +1,550 @@
+// Spaceward Ho! web remake — the 2.0 game file (".HO!"), read and written.
+//
+// The game file of the Amiga 2.0 / 2.1 (big-endian) and of DOS and Windows 2.0
+// (little-endian). docs/game-file-20.md describes it; every field below is
+// from the originals' code (the Amiga 2.1 English, 1.05: its byte-swap
+// routines FUN_0010aeca to FUN_0010b5c8 give every field's size; the writer
+// FUN_0011dd30, the cipher FUN_0010a990; the meanings from Mac 2.0.1's named
+// routines, the same records big-endian: CreateGalaxy, GiveStarsValues,
+// CreatePlayer, SetCompAttrs, NewFleet, MoveShips, GiveFleetPath,
+// ColonizeStar, ExploreStar, MakeResultMessages).
+//
+// The file: a 0x20-byte text line ("Spaceward Ho! v2.0 Game File", then LF on
+// the Amiga or CR LF on a PC, 0, 0x1a), "HO!GAME\0", 4 zero bytes and the
+// count of records; then the records, each a 28-byte head (a 4-byte tag, a
+// word, an 18-byte name, the record's whole length) and its body. A record the
+// program rewrote larger is written again at the end and the old one's tag is
+// zeroed: the live record of a kind is the last one with its tag. Records:
+//   GNM "GlxName"      the galaxy's name, plain
+//   GMS "Game Status"  the game header (0x61a bytes)
+//   GLX "Galaxy"       a 0x3a-byte head and the stars (0x22 bytes each; 0x21 on a PC)
+//   PLR "Player"       one a player (word = 1000 + the player's number)
+//   FLT "Fleet"        the player's fleets, 0x1a bytes each
+//   VUE "View"         what the player knows of each star, 0x32 bytes each
+//   BTL "Battle"       a battle to review, plain
+// Every body but GNM's and BTL's is XORed, a 32-bit word at a time in the
+// file's own byte order, with 0x29bd5e3a - 0x3d2 x the player's number (0
+// for GMS and GLX), all words but the last whole one (FUN_0010a990).
+(function (root) {
+'use strict';
+
+const KEY = 0x29bd5e3a, KEY_STEP = 0x3d2;
+const TEXT = 'Spaceward Ho! v2.0 Game File';
+// the picture numbers of the Amiga (slot +0x12, view +0xc) against the PC's (the 1.05 tables at data+0xf88, +0xfa8)
+const PC_TO_AMIGA = [10, 13, 15, 9, 12, 14, 1, 11, 6, 6, 6, 6, 6, 6, 6, 6];
+const AMIGA_TO_PC = [6, 6, 6, 6, 6, 6, 6, 6, 6, 3, 0, 7, 4, 1, 5, 2];
+// report codes the 1.05 converter leaves unswapped from +8 (their spare bytes are text)
+const TEXT_REPORTS = [0x10, 0x11, 0x13, 0x17, 0x18, 0x19];
+const CLASSES = ['scout', 'fighter', 'colony', 'satellite']; // design +0 (CreatePlayer's four designs, NewFleet's colony test)
+const STARTS = ['novice', 'beginner', 'normal', 'advanced', 'expert']; // header +0x2fa (CreatePlayer's money and metal by level)
+
+// ---------- bytes ----------
+function reader(bytes, le) {
+  const dv = new DataView(bytes.buffer, bytes.byteOffset, bytes.byteLength);
+  return {
+    w: (o) => dv.getInt16(o, le), uw: (o) => dv.getUint16(o, le), l: (o) => dv.getInt32(o, le),
+    str: (o, n) => { let s = ''; for (let i = 0; i < n && bytes[o + i]; i++) s += String.fromCharCode(bytes[o + i]); return s; },
+  };
+}
+function writer(bytes, le) {
+  const dv = new DataView(bytes.buffer, bytes.byteOffset, bytes.byteLength);
+  return {
+    w: (o, v) => dv.setInt16(o, v | 0, le), l: (o, v) => dv.setInt32(o, v | 0, le),
+    str: (o, n, s) => { for (let i = 0; i < n; i++) bytes[o + i] = 0; for (let i = 0; i < Math.min(n - 1, s.length); i++) bytes[o + i] = s.charCodeAt(i) & 0xff; },
+  };
+}
+function cipher(body, player, le) {
+  const out = body.slice(), key = (KEY - KEY_STEP * player) >>> 0, n = (out.length >> 2) - 1;
+  const dv = new DataView(out.buffer, out.byteOffset, out.byteLength);
+  for (let i = 0; i < n; i++) dv.setUint32(i * 4, (dv.getUint32(i * 4, le) ^ key) >>> 0, le);
+  return out;
+}
+
+// ---------- the container ----------
+// -> { le, records: [{ tag, ver, name, body }] }, the live records only, bodies deciphered
+function parse(buf) {
+  const bytes = buf instanceof Uint8Array ? buf : new Uint8Array(buf);
+  const head = String.fromCharCode(...bytes.slice(0, TEXT.length));
+  if (head !== TEXT) throw new Error('not a Spaceward Ho! 2.0 game file');
+  const le = bytes[0x1c] === 0x0d; // CR LF: a PC's
+  const r = reader(bytes, le), all = [];
+  let o = 0x30;
+  while (o + 28 <= bytes.length) {
+    const tag = r.str(o, 4), ver = r.uw(o + 4), name = r.str(o + 6, 18), len = r.l(o + 24);
+    if (len < 28 || o + len > bytes.length) break;
+    let body = bytes.slice(o + 28, o + len);
+    if (tag && tag !== 'GNM' && tag !== 'BTL') body = cipher(body, ver >= 1000 ? ver - 1000 : 0, le);
+    if (tag) all.push({ tag, ver, name, body });
+    o += len;
+  }
+  // the live record of each kind and number is the last one written
+  const live = new Map();
+  for (const rec of all) live.set(rec.tag + ':' + rec.ver, rec);
+  return { le, records: [...live.values()] };
+}
+function build(le, records) {
+  const parts = [], head = new Uint8Array(0x30);
+  for (let i = 0; i < TEXT.length; i++) head[i] = TEXT.charCodeAt(i);
+  if (le) { head[0x1c] = 0x0d; head[0x1d] = 0x0a; head[0x1e] = 0; head[0x1f] = 0x1a; }
+  else { head[0x1c] = 0x0a; head[0x1d] = 0; head[0x1e] = 0; head[0x1f] = 0x1a; }
+  const hw = writer(head, le);
+  'HO!GAME'.split('').forEach((c, i) => { head[0x20 + i] = c.charCodeAt(0); });
+  hw.l(0x2c, records.length);
+  parts.push(head);
+  for (const rec of records) {
+    const h = new Uint8Array(28), w = writer(h, le);
+    w.str(0, 4, rec.tag); w.w(4, rec.ver); w.str(6, 18, rec.name);
+    const body = rec.tag === 'GNM' || rec.tag === 'BTL' ? rec.body : cipher(rec.body, rec.ver >= 1000 ? rec.ver - 1000 : 0, le);
+    w.l(24, 28 + body.length);
+    parts.push(h, body);
+  }
+  const out = new Uint8Array(parts.reduce((a, p) => a + p.length, 0));
+  let o = 0; for (const p of parts) { out.set(p, o); o += p.length; }
+  return out;
+}
+
+// ---------- the records, in the Amiga's layout (a PC file's are read into it) ----------
+function readGMS(b, le) {
+  const r = reader(b, le), arr = (o, n, f) => Array.from({ length: n }, (_, i) => f(o + i * (f === r.l ? 4 : 2)));
+  return {
+    players: r.w(0), humanRoom: r.w(2), humans: r.w(4), computers: r.w(6), year: r.l(8),
+    w0c: r.w(0xc), winner: r.w(0xe), winYear: r.l(0x10), w14: r.w(0x14),
+    names: Array.from({ length: 20 }, (_, i) => r.str(0x16 + 16 * i, 16)),
+    b156: Array.from(b.slice(0x156, 0x20a)),
+    iconSet: arr(0x20a, 20, r.w).map(v => le && v === 500 ? 20 : v), // the Amiga's 20 is 500 in a PC file (FUN_0010aeca)
+    doneYear: arr(0x232, 20, r.l), status: arr(0x282, 20, r.w), w2aa: arr(0x2aa, 20, r.w),
+    face: arr(0x2d2, 20, r.w), start: arr(0x2fa, 20, r.w), poll: arr(0x322, 20, r.w),
+    // +0x34a, the Compare Players table: nine figures, each twenty longs, one a player (figure-major: 20 x k + the player; a two-player
+    // game's figures at 0, 1, 20, 21 ... 160, 161, its metal at 20 + the player). cmpFlat: all 180 longs as read (DOS leaves junk in the rest)
+    cmpFlat: Array.from({ length: 180 }, (_, j) => r.l(0x34a + 4 * j)),
+    cmp: Array.from({ length: 20 }, (_, i) => Array.from({ length: 9 }, (_, k) => r.l(0x34a + 4 * (20 * k + i)))),
+  };
+}
+function readGLX(b, le) {
+  // (an Amiga 2.1 file saved as a player joined held an empty live GLX, its size taken from the galaxy's +0x36, and the stars only in a
+  // zero-tag filler after it, FUN_0010c01c's in-place rewrite; whether the program can open such a file again isn't known: refused)
+  if (b.length < 0x3a) throw new Error('the file holds no galaxy');
+  const r = reader(b, le), n = r.w(2), size = le ? 0x21 : 0x22;
+  const g = { version: r.w(0), stars: [], S: r.w(4), shape: r.w(6), density: r.w(8), size: r.w(0xa), iq: r.w(0xc),
+    homes: Array.from({ length: 20 }, (_, i) => r.w(0xe + 2 * i)), bytes: r.l(0x36) };
+  for (let i = 0; i < n; i++) {
+    const o = 0x3a + i * size;
+    g.stars.push({ temp: r.w(o), grav: r.w(o + 2), owner: r.w(o + 4), metal: r.l(o + 6), x: r.w(o + 0xa), y: r.w(o + 0xc),
+      tOwner: r.w(o + 0xe), tPow: r.l(o + 0x10), tPow2: r.l(o + 0x14), name: r.str(o + 0x18, size - 0x18) });
+  }
+  return g;
+}
+function readDesign(r, o) {
+  return { cls: r.w(o), R: r.w(o + 2), V: r.w(o + 4), W: r.w(o + 6), S: r.w(o + 8), M: r.w(o + 0xa),
+    c0c: r.l(o + 0xc), c10: r.l(o + 0x10), c14: r.l(o + 0x14), att: r.l(o + 0x18),
+    built: r.w(o + 0x1c), w1e: r.w(o + 0x1e), w20: r.w(o + 0x20), l22: r.l(o + 0x22), scrap: r.w(o + 0x26), name: r.str(o + 0x28, 16) };
+}
+function readPLR(b, le) {
+  const r = reader(b, le), rep = le ? 0x31 : 0x32, base = 0x4d4 + 50 * rep; // the reports: 0x31 bytes on a PC (docs/dos-findings.md)
+  const p = {
+    money: r.l(0), moneyKept: r.l(4), income: r.l(8), incomeKept: r.l(0xc), metal: r.l(0x10), l14: r.l(0x14), metalKept: r.l(0x18), interest: r.l(0x1c),
+    nSlots: r.w(0x20), slotRoom: r.w(0x22), nFleets: r.w(0x24), fleetRoom: r.w(0x26), homeT: r.w(0x28), homeG: r.w(0x2a),
+    tech: [0, 1, 2, 3, 4].map(i => r.w(0x2c + 2 * i)), talloc: [0, 1, 2, 3, 4].map(i => r.w(0x36 + 2 * i)), w40: r.w(0x40), nDesigns: r.w(0x42),
+    designs: Array.from({ length: 20 }, (_, i) => readDesign(r, 0x44 + 0x38 * i)),
+    ai: { rebuild: r.w(0x4a4), upfront: r.w(0x4a6), addl: r.w(0x4a8), reqInc: r.l(0x4aa), words: Array.from({ length: 18 }, (_, i) => r.w(0x4ae + 2 * i)) },
+    nReports: r.w(0x4d2), reports: [],
+    e98: Array.from({ length: 42 }, (_, i) => r.w(base + 2 * i)), eec: Array.from(b.slice(base + 0x54, base + 0x5a)), slots: [],
+  };
+  for (let i = 0; i < 50; i++) {
+    const o = 0x4d4 + i * rep, raw = Array.from(b.slice(o, o + rep));
+    const code = r.w(o) - (le ? 1000 : 0); // a PC's codes are the Amiga's + 1000 (FUN_0010afe4)
+    p.reports.push({ code, w2: r.w(o + 2), l4: r.l(o + 4), words: Array.from({ length: 8 }, (_, k) => r.w(o + 8 + 2 * k)), raw: raw.concat(le ? [0] : []) });
+  }
+  const so = base + 0x5a;
+  for (let i = 0; i < p.slotRoom; i++) {
+    const o = so + 0x30 * i;
+    if (o + 0x30 > b.length) break;
+    const pic = r.w(o + 0x12);
+    p.slots.push({ share: r.w(o), T: r.w(o + 2), X: r.w(o + 4), S: r.w(o + 6), income: r.l(o + 8), pop: r.l(o + 0xc), w10: r.w(o + 0x10),
+      pic: le ? PC_TO_AMIGA[pic & 15] : pic, sink: r.l(o + 0x14), paid: r.l(o + 0x18), paidMetal: r.l(o + 0x1c),
+      qd: [0, 1, 2].map(k => r.w(o + 0x20 + 2 * k)), qn: [0, 1, 2].map(k => r.w(o + 0x26 + 2 * k)), star: r.w(o + 0x2c), w2e: r.w(o + 0x2e) });
+  }
+  return p;
+}
+function readFLT(b, le) {
+  const r = reader(b, le), out = [];
+  for (let o = 0; o + 0x1a <= b.length; o += 0x1a)
+    out.push({ design: r.w(o), count: r.w(o + 2), used: r.w(o + 4), colonists: r.w(o + 6), w8: r.w(o + 8), star: r.w(o + 0xa), next: r.w(o + 0xc),
+      leg: r.w(o + 0xe), legTurns: r.w(o + 0x10), dest: r.w(o + 0x12), stops: r.w(o + 0x14), turns: r.w(o + 0x16), w18: r.w(o + 0x18) });
+  return out;
+}
+function readVUE(b, le) {
+  const r = reader(b, le), out = [];
+  for (let o = 0; o + 0x32 <= b.length; o += 0x32)
+    out.push({ explored: r.l(o), grav: r.w(o + 4), temp: r.w(o + 6), metal: r.l(o + 8), pic: r.w(o + 0xc), icon: r.w(o + 0xe), battleYear: r.l(o + 0x10),
+      battleWinner: r.w(o + 0x14), e16: r.l(o + 0x16), e1a: r.l(o + 0x1a), e1e: r.l(o + 0x1e), e22: r.l(o + 0x22), owner: r.w(o + 0x26), battleNo: r.w(o + 0x28),
+      pop: r.l(o + 0x2a), ships: r.w(o + 0x2e), sel: r.w(o + 0x30) });
+  return out;
+}
+// -> the file's records, decoded: { le, name, gms, glx, players: [{ plr, flt, vue }], battles }
+function decode(buf) {
+  const { le, records } = parse(buf), get = (t, v) => records.find(x => x.tag === t && x.ver === v);
+  const gnm = get('GNM', 1), gms = get('GMS', 1), glx = get('GLX', 1);
+  if (!gms || !glx) throw new Error('the game file has no Game Status or Galaxy record');
+  const out = { le, name: gnm ? reader(gnm.body, le).str(0, gnm.body.length) : '', gms: readGMS(gms.body, le), glx: readGLX(glx.body, le), players: [], battles: records.filter(x => x.tag === 'BTL') };
+  for (let i = 0; i < out.gms.players; i++) {
+    const p = get('PLR', 1000 + i), f = get('FLT', 1000 + i), v = get('VUE', 1000 + i);
+    out.players.push({ plr: p ? readPLR(p.body, le) : null, flt: f ? readFLT(f.body, le) : [], vue: v ? readVUE(v.body, le) : [] });
+  }
+  return out;
+}
+
+// ---------- into a remake game ----------
+// HO: the engine (js/engine.js). The game is made by the ruleset's own New Game (so every field the remake keeps exists) and then
+// given the file's galaxy, players, colonies, fleets and knowledge. What the file has that the remake doesn't keep, and the remake's
+// own notes the file can't give, are listed in docs/game-file-20.md.
+function toGame(HO, buf, opts) {
+  const F = decode(buf), o = opts || {};
+  const rules = o.rules || (F.le ? 'dos' : 'amiga');
+  const nComp = F.gms.computers, nPl = F.gms.players;
+  const humans = [];
+  for (let i = nComp; i < nPl; i++) humans.push({ name: F.gms.names[i] || 'Player ' + (i + 1), female: false });
+  const iq = ['dumb', 'dumb', 'average', 'smart'][F.glx.iq] || 'average';
+  const G = HO.newGame({ seed: o.seed || 1, rules, size: 'small', shape: 'random', computers: nComp, humans, iq, alliances: true, novas: true });
+  const rs = HO.rules(G);
+  // the file numbers the computers first (the header's computer count, +6; the names loop of FUN_0011dffa); the remake's New Game
+  // puts the people first, so its players are put in the file's order
+  G.players = G.players.filter(p => !p.human).concat(G.players.filter(p => p.human));
+  G.players.forEach((p, i) => { p.id = i; });
+  G.cur = nComp < nPl ? nComp : 0;
+  G.galaxyName = F.name;
+  if (G.opts) G.opts.galaxy = G.galaxyName; // (the name the skins show: the Amiga's title bar, Saved Games)
+  G.fromFile = { platform: F.le ? 'pc' : 'amiga' };
+  G.year = F.gms.year; G.turn = Math.max(0, Math.round((F.gms.year - 2000) / 10));
+  G.W = G.H = F.glx.S / 2;
+  G.homes20 = F.glx.homes.slice();
+  G.winner = F.gms.winner; G.over = F.gms.winner >= 0;
+  if (G.over) G.winYear = F.gms.winYear;
+  // the stars (GiveStarsValues: temperature in tenths of a degree, gravity x 100, whole light-years)
+  G.stars = F.glx.stars.map((s, i) => ({ id: i, name: s.name, x: s.x / 2, y: s.y / 2, x10: s.x * 10, y10: s.y * 10, g: s.grav / 100, t: s.temp / 10,
+    metal: s.metal, owner: s.owner, pop: 0, terra: 0.5, nova: 0, debris: 0, everProfit: false }));
+  G.fleets = [];
+  G.battles = [];
+  // the players, computers first (the header's computer count, +6)
+  G.players.forEach((p, i) => {
+    const P = F.players[i].plr, V = F.players[i].vue, FL = F.players[i].flt;
+    p.name = F.gms.names[i] || p.name;
+    p.face = F.gms.face[i];
+    const st = F.gms.status[i];
+    p.alive = st < 4; p.dying = st === 5;
+    p.start = p.skill = STARTS[F.gms.start[i]] || 'normal';
+    p.homeStar = F.glx.homes[i];
+    if (!P) return;
+    p.savings = P.money; p.metal = P.metal; p.oInc = P.income; p.oInterest = P.interest;
+    p.homeT = P.homeT / 10; p.homeG = P.homeG / 100;
+    const T = ['range', 'speed', 'weapons', 'shields', 'mini'];
+    p.tprog = { radical: 0 }; p.tech = { radical: 0 }; p.talloc = { radical: 0 };
+    T.forEach((k, j) => { p.tprog[k] = P.tech[j]; p.tech[k] = Math.trunc(P.tech[j] / 100); p.talloc[k] = P.talloc[j]; });
+    // the designs: their place in the list is the fleets' design number
+    p.designs = P.designs.slice(0, P.nDesigns).map(d => ({ id: G.nextId++, type: CLASSES[d.cls] || 'scout', R: d.R, V: d.V, W: d.W, S: d.S, M: d.M,
+      built: d.built, name: d.name, free: false, scrap301: !!d.scrap, w20: d.w20, file20: { c0c: d.c0c, c10: d.c10, c14: d.c14, att: d.att, l22: d.l22 } }));
+    // the budget slots, in the program's order (Savings -2, Technology -1, else a colony's star)
+    p.slots20 = []; p.colOrder = []; p.budget = { tech: 0, savings: 0, col: {} };
+    for (const sl of P.slots.slice(0, P.nSlots)) {
+      if (sl.star === -2) { p.slots20.push('sav'); p.budget.savings = sl.share / 1000; continue; }
+      if (sl.star === -1) { p.slots20.push('tech'); p.budget.tech = sl.share / 1000; continue; }
+      const s = G.stars[sl.star]; if (!s) continue;
+      p.slots20.push(s.id); p.colOrder.push(s.id); p.budget.col[s.id] = sl.share / 1000;
+      s.owner = p.id; s.pop = Math.max(0, sl.pop) / 1000; s.oInc = sl.income; s.oSink = sl.sink;
+      s.yard = sl.paid; s.yardMetal = sl.paidMetal; s.cls20 = AMIGA_TO_PC[sl.pic & 15];
+      s.everProfit = sl.income >= 0;
+      s.queue = [];
+      for (let k = 0; k < 3; k++) if (sl.qd[k] >= 0 && sl.qn[k] > 0 && p.designs[sl.qd[k]]) s.queue.push({ d: p.designs[sl.qd[k]].id, n: sl.qn[k] });
+      if (rs.setBars20) rs.setBars20(s, sl.T, sl.X, sl.S); else { s.bars = [sl.T, sl.X, sl.S]; s.ship = Math.max(0, sl.S) / 1000; }
+    }
+    // what the player knows of each star (the view record)
+    p.know = {};
+    V.forEach((v, j) => {
+      const explored = v.explored >= 2000;
+      p.know[j] = { explored, owner: v.owner, pop: 0, metal: v.metal, g: v.grav / 100, t: v.temp / 10, seen: explored ? Math.round((v.explored - 2000) / 10) : -1,
+        battle: v.battleYear === G.year, enemyShips: 0, x12: { by: v.battleYear, bw: v.battleWinner, bn: v.battleNo, e16: v.e16, e1a: v.e1a, e1e: v.e1e, e22: v.e22, pop: v.pop } };
+    });
+    // the computers' attributes (SetCompAttrs, player +0x4a4: the names ai-12.js gives them)
+    if (p.ai && p.ai.v12) {
+      const w = P.ai.words, at = (off) => w[(off - 0x4ae) / 2];
+      Object.assign(p.ai, { rebuild: P.ai.rebuild, upfront: P.ai.upfront, addl: P.ai.addl, reqInc: P.ai.reqInc, colDef: at(0x4ae), metalDef: at(0x4b0),
+        defDom: at(0x4be), attDom: at(0x4bc), aggr: at(0x4c0), style: at(0x4c2), metalF: at(0x4c4), saving: at(0x4c6), satShield: at(0x4c8),
+        tw: { range: at(0x4b2), speed: at(0x4b4), weapons: at(0x4b6), shields: at(0x4b8), mini: at(0x4ba), radical: 0 } });
+    }
+    // the fleets (NewFleet, MoveShips, GiveFleetPath): one design and a count each
+    for (const fl of FL.slice(0, P.nFleets)) {
+      const d = p.designs[fl.design]; if (!d || fl.count <= 0) continue;
+      const f = { id: G.nextId++, owner: p.id, star: fl.star >= 0 ? fl.star : null, from: null, to: null, dist: 0, prog: 0, ships: { [d.id]: fl.count },
+        fuel: Math.max(0, d.R - fl.used), sat: d.type === 'satellite', newThisTurn: false, name: d.name, delayed: false, dest: null, path: null };
+      if (fl.colonists) f.colonists = 10 * fl.count;
+      if (fl.w18) f.w18 = fl.w18; // (+0x18: 1 in flight, and on some fleets at a star after the turn: what it means there isn't settled; kept)
+      if (fl.star < 0 && fl.next >= 0) {
+        // in hyperspace: the leg's length (+0xe) and the turns left on it (+0x10); the star it left isn't kept
+        const v = Math.max(1, HO.fleetSpeed ? HO.fleetSpeed(G, f) : d.V);
+        f.to = fl.next; f.from = fl.next; f.dist = fl.leg; f.prog = Math.max(0, fl.leg - fl.legTurns * v); f.legFuel = fl.leg; f.fuel = Math.max(0, d.R - fl.used);
+        if (fl.dest >= 0 && fl.dest !== fl.next) f.path = [fl.dest];
+      } else if (fl.star >= 0 && fl.dest >= 0 && fl.dest !== fl.star) {
+        f.dest = fl.next >= 0 ? fl.next : fl.dest;
+        if (fl.dest !== f.dest) f.path = [fl.dest];
+      }
+      G.fleets.push(f);
+    }
+    p.inbox = [];
+  });
+  // the Compare Players table kept by the turn (header +0x34a: nine figures a player)
+  G.cmp = {}; G.players.forEach((p, i) => { G.cmp[p.id] = F.gms.cmp[i].slice(); });
+  G.fromFile.keep = { le: F.le, year: F.gms.year, names: F.gms.names.slice(), battles: F.battles.map(b => ({ ver: b.ver, body: Array.from(b.body) })), w0c: F.gms.w0c, b156: F.gms.b156, poll: F.gms.poll, doneYear: F.gms.doneYear, shape: F.glx.shape, density: F.glx.density, size: F.glx.size, iq: F.glx.iq,
+    iconSet: F.gms.iconSet.slice(), cmpFlat: F.gms.cmpFlat.slice(), turnAt: F.glx.stars.map(s => ({ tOwner: s.tOwner, tPow: s.tPow, tPow2: s.tPow2 })), players: F.players.map(P => P.plr ? { kept: [P.plr.moneyKept, P.plr.incomeKept, P.plr.metalKept], slotRoom: P.plr.slotRoom, fleetRoom: P.plr.fleetRoom, l14: P.plr.l14, w40: P.plr.w40, nReports: P.plr.nReports, reports: P.plr.reports, e98: P.plr.e98, eec: P.plr.eec, aiWords: P.plr.ai.words,
+      aiHead: { rebuild: P.plr.ai.rebuild, upfront: P.plr.ai.upfront, addl: P.plr.ai.addl, reqInc: P.plr.ai.reqInc } } : {}) };
+  return G;
+}
+
+// ---------- out of a remake game ----------
+// The map's picture (view +0xc) and icon (+0xe) of a star, in the Amiga's numbers: the Amiga's own SetPlanetTypesForStar
+// (FUN_0011d3f6), which the program runs only at End Turn, so a file has to carry them. gm: the header; glx: the galaxy;
+// P: the player record; flts: its fleets; v: the view; j: the star; me: the player's number.
+function planetType(gm, glx, P, flts, v, j, me) {
+  const ratio = () => { const g = glx.stars[j].grav, h = P.homeG; return g < h ? Math.trunc(h * 100 / g) : Math.trunc(g * 100 / h); };
+  const outfit = (o) => gm.face[o] + gm.iconSet[o] + 0x195;
+  if (v.explored < 2000 || v.owner !== me) {
+    if (v.explored < 2000 && v.battleYear < 2000) {
+      if (v.owner === -1) { v.pic = 14; v.icon = flts.some(f => f.dest === j) ? 399 : 398; }
+      else { v.icon = outfit(v.owner); v.pic = 12; }
+    } else if (v.owner === -1 && v.explored >= 2000) { v.pic = 9; v.icon = ratio() <= 256 ? 0x18b : v.metal < 100 ? 0x18d : 0x18c; }
+    else if (v.owner === -1) { v.icon = 400; v.pic = 12; }
+    else { v.icon = outfit(v.owner); v.pic = 12; }
+  } else {
+    const sl = P.slots.find(x => x.star === j);
+    if (sl && sl.income < 0) {
+      if (ratio() <= 256) { v.icon = 0x188; v.pic = 13; } else if (v.metal < 100) { v.icon = 0x18a; v.pic = 15; } else { v.icon = 0x189; v.pic = 15; }
+    } else { v.icon = 0x187; v.pic = 10; }
+    if (gm.iconSet[me] === 20 || gm.iconSet[me] === 500) v.icon += 10;
+  }
+}
+// a remake game -> the file's records, decoded (the same shape decode gives). Fields the remake doesn't keep come from the file the
+// game was read from (G.fromFile.keep), else from what the program's New Game writes (CreateGalaxy, CreatePlayer).
+function fromRemake(HO, G, le) {
+  const keep = (G.fromFile && G.fromFile.keep) || {}, sameKind = keep.le != null && !!keep.le === !!le;
+  const same = keep.year === G.year && keep.turnAt && keep.turnAt.length === G.stars.length; // (still the turn the file holds)
+  // the file lists the computers first (New Game, FUN_0011dffa), and the Enter Game box refuses any number below the computers' count
+  // (FUN_0010a06e), so a game begun in the remake has its players renumbered: N[the remake's number] = the file's
+  const order = G.players.filter(p => !p.human).concat(G.players.filter(p => p.human)), N = {};
+  order.forEach((p, i) => { N[p.id] = i; });
+  const own = (o) => o == null || o < 0 || N[o] == null ? -1 : N[o];
+  const nPl = G.players.length, comps = order.filter(p => !p.human).length;
+  const z20 = (v) => Array(20).fill(v);
+  const gms = {
+    players: nPl, humanRoom: 20 - comps, humans: nPl - comps, computers: comps, year: G.year, w0c: keep.w0c != null ? keep.w0c : G.year === 2000 ? -1 : 0, // (-1: still waiting for people to join, as New Game leaves it; no turn runs
+    // while it is -1 (Mac 2.0.1 at 0x101306: DAT_00effe42[6] != -1); 0 once "play alone" is answered)
+    winner: G.over && G.winner >= 0 ? own(G.winner) : -1, winYear: G.over && G.winYear != null ? G.winYear : -1, w14: 0,
+    names: z20(''), b156: keep.b156 || Array(180).fill(0), iconSet: z20(0), doneYear: z20(1990), status: z20(1), w2aa: z20(0),
+    face: z20(0).map((_, i) => i), start: z20(0), poll: keep.poll || z20(0), cmp: Array.from({ length: 20 }, () => Array(9).fill(0)), cmpFlat: same && keep.cmpFlat ? keep.cmpFlat : null,
+  };
+  const table = HO.compareTable ? HO.compareTable(G) : null;
+  order.forEach((p, i) => {
+    // the name the remake shows: a blank one from a DOS file becomes "Player n", since the Amiga's Enter Game box won't take a blank name
+    gms.names[i] = (p.name || '').slice(0, 15); gms.face[i] = p.face != null ? p.face : i;
+    // the icon set chosen in Player Registration (the join, 0x10a30c); New Game leaves 0 and only tests it (0x11e050): as kept, else 0
+    gms.iconSet[i] = keep.iconSet ? keep.iconSet[i] || 0 : 0;
+    gms.status[i] = p.alive && !p.surrendered ? (p.dying ? 5 : 1) : 4;
+    gms.doneYear[i] = keep.doneYear ? keep.doneYear[i] : G.year - 10;
+    gms.start[i] = Math.max(0, STARTS.indexOf(p.start || p.skill || 'normal'));
+    if (!same && table && G.year > 2000) gms.cmp[i] = table[p.id].map(v => Math.round(v));
+  });
+  const S = Math.round((G.W || 17.5) * 2);
+  const glx = { version: 0x200, S, shape: keep.shape || 2, density: keep.density || 1, size: keep.size || 1, iq: keep.iq || 2,
+    homes: Array.from({ length: 20 }, (_, i) => G.homes20 && G.homes20[i] != null ? G.homes20[i] : order[i] ? order[i].homeStar : i), bytes: 0x3a + 0x22 * G.stars.length,
+    stars: G.stars.map((s, j) => ({ temp: Math.round(s.t * 10), grav: Math.round(s.g * 100), owner: own(s.owner), metal: Math.round(s.metal),
+      x: s.x10 != null ? Math.round(s.x10 / 10) : Math.round(s.x * 2), y: s.y10 != null ? Math.round(s.y10 / 10) : Math.round(s.y * 2),
+      ...(same && keep.turnAt && keep.turnAt[j] ? keep.turnAt[j] : { tOwner: G.year === 2000 ? 0 : -1, tPow: 0, tPow2: 0 }), name: s.name })) };
+  // (+0xe, +0x10, +0x14, the turn's strongest player there: kept as read in the file's year; else 0 from New Game, -1 from End Turn's clearing)
+  const players = order.map((p, i) => {
+    const kp = (keep.players && keep.players[i]) || {};
+    const kept = (j, k) => kp.kept && keep.year === G.year ? kp.kept[j] : Math.round((p.chg && p.chg[k]) || 0);
+    const T = ['range', 'speed', 'weapons', 'shields', 'mini'];
+    const live = p.designs.filter(d => !d.scrapped).slice(0, 20);
+    const dIndex = (id) => live.findIndex(d => d.id === id);
+    const designs = Array.from({ length: 20 }, (_, k) => {
+      const d = live[k]; if (!d) return { cls: 0, R: 0, V: 0, W: 0, S: 0, M: 0, c0c: 0, c10: 0, c14: 0, att: 0, built: 0, w1e: 0, w20: 0, l22: 0, scrap: 0, name: '' };
+      // the costs, attack and hit points (+0xc to +0x18, +0x22): as read while the game is in the file's year (the program's own
+      // figures: DOS 2.0 wrote an attack of 128 where the remake works out 194, a cost a dollar off); else the remake's designCost
+      const c0 = HO.designCost(G, d), f2 = same && d.file20;
+      const c = f2 ? { protoTotal: f2.c0c, money: f2.c10, metal: f2.c14, att: f2.att, hp: f2.l22 } : c0, n = G.fleets.reduce((a, f) => a + (f.owner === p.id && f.ships[d.id] ? f.ships[d.id] : 0), 0);
+      return { cls: Math.max(0, CLASSES.indexOf(d.type)), R: d.R, V: d.V, W: d.W, S: d.S, M: d.M, c0c: c.protoTotal, c10: c.money, c14: c.metal, att: c.att,
+        built: d.built || 0, w1e: n, w20: d.w20 != null ? d.w20 : -1, l22: c.hp, scrap: d.scrap301 ? 1 : 0, name: d.name || '' };
+    });
+    // the budget slots in the program's order
+    const order = p.slots20 && p.slots20.length ? p.slots20 : (p.colOrder || []).slice(0, -1).concat(['sav', 'tech']).concat((p.colOrder || []).slice(-1));
+    const slots = order.map(k => {
+      if (k === 'sav' || k === 'tech') return { share: Math.round(1000 * (k === 'sav' ? p.budget.savings : p.budget.tech) || 0), T: 0, X: 0, S: 0, income: 0, pop: 0, w10: 0, pic: 1,
+        sink: 0, paid: 0, paidMetal: 0, qd: [0, 0, 0], qn: [0, 0, 0], star: k === 'sav' ? -2 : -1, w2e: 1 };
+      const s = G.stars[k]; if (!s || s.owner !== p.id) return null;
+      const b = s.bars || [0, 0, 0], q = (s.queue || []).slice(0, 3);
+      return { share: Math.round(1000 * (p.budget.col[k] || 0)), T: b[0], X: b[1], S: b[2], income: Math.round(s.oInc || 0), pop: Math.round(s.pop * 1000), w10: 0,
+        pic: PC_TO_AMIGA[(s.cls20 || 0) & 15], sink: Math.round(s.oSink != null ? s.oSink : 5000), paid: Math.round(s.yard || 0), paidMetal: Math.round(s.yardMetal || 0),
+        qd: [0, 1, 2].map(j => q[j] ? dIndex(q[j].d) : -1), qn: [0, 1, 2].map(j => q[j] ? q[j].n : 0), star: s.id, w2e: 1 };
+    }).filter(Boolean);
+    // the fleets: one design each (a remake fleet of several designs is written as one fleet a design)
+    const flts = [];
+    for (const f of G.fleets) {
+      if (f.owner !== p.id) continue;
+      for (const k in f.ships) {
+        const d = live.find(x => x.id === +k); if (!d || !(f.ships[k] > 0)) continue;
+        const R = d.R, fuel = f.legFuel != null && f.to != null ? f.fuel : f.fuel;
+        const rec = { design: dIndex(d.id), count: f.ships[k], used: Math.max(0, Math.round(R - (fuel || 0))), colonists: f.colonists > 0 && d.type === 'colony' ? 1 : 0, w8: 0,
+          star: f.star != null ? f.star : -1, next: -1, leg: 0, legTurns: 0, dest: -1, stops: 0, turns: 0, w18: same && f.w18 ? f.w18 : 0 };
+        const fin = f.path && f.path.length ? f.path[f.path.length - 1] : f.dest != null ? f.dest : f.to != null ? f.to : null;
+        if (f.to != null) {
+          const v = Math.max(1, HO.fleetSpeed ? HO.fleetSpeed(G, f) : d.V);
+          rec.next = f.to; rec.leg = Math.round(f.dist); rec.legTurns = Math.max(1, Math.ceil((f.dist - f.prog) / v - 1e-9)); rec.dest = fin; rec.stops = rec.leg; rec.turns = rec.legTurns; rec.w18 = 1;
+        } else if (fin != null) { rec.next = f.dest != null ? f.dest : fin; rec.dest = fin; }
+        flts.push(rec);
+      }
+    }
+    const P = {
+      // (+4, +0xc, +0x18, the panel's "(+ ...)": kept as read while the game is in the file's year; else the remake's last change)
+      money: Math.round(p.savings), moneyKept: kept(0, 'money'), income: Math.round(p.oInc || 0), incomeKept: kept(1, 'income'),
+      metal: Math.round(p.metal), l14: kp.l14 || 0, metalKept: kept(2, 'metal'), interest: Math.round(p.oInterest || 0),
+      // room for slots and fleets: an Amiga file's own (its New Game leaves spare room), else just what is in use. The Amiga 2.1 refused
+      // a converted DOS game whose second player had room for 7 slots and 6 in use, and took the same game with room for 6 (FS-UAE, 23 Dec 2026)
+      nSlots: slots.length, slotRoom: Math.max(slots.length, sameKind ? kp.slotRoom || 0 : 0, 1),
+      nFleets: flts.length, fleetRoom: Math.max(flts.length, sameKind ? kp.fleetRoom || 0 : 0, 1),
+      homeT: Math.round(p.homeT * 10), homeG: Math.round(p.homeG * 100),
+      tech: T.map(k => Math.round(p.tprog[k] || 0)), talloc: (() => { // per mille, as the rules read the shares (rules-dos.js, the research step); the panel keeps fractions of 1
+        const tot = T.reduce((a, k) => a + (p.talloc[k] || 0), 0);
+        return T.map(k => tot === 1000 ? Math.round(p.talloc[k] || 0) : tot > 0 ? Math.round((p.talloc[k] || 0) * 1000 / tot) : 0); })(), w40: kp.w40 || 0, nDesigns: live.length, designs,
+      ai: null, nReports: kp.nReports || 2, reports: kp.reports || null, repLE: kp.reports ? !!keep.le : null, e98: kp.e98 || Array(42).fill(0), eec: kp.eec || Array(6).fill(0), slots,
+    };
+    // the computer attributes (SetCompAttrs, player +0x4a4), which the program gives people too (for "Computer plays for me"):
+    // a computer's from the remake's computer player; a person's as read from the file, else drawn in SetCompAttrs's ranges for a
+    // person (Savings and the research shares 200 each) with numbers of its own, not the game's
+    const a = p.ai && p.ai.v12 ? p.ai : null;
+    const words = kp.aiWords ? kp.aiWords.slice() : Array(18).fill(0), put = (off, v) => { words[(off - 0x4ae) / 2] = Math.round(v || 0); };
+    let head = kp.aiHead || null;
+    if (a) {
+      head = { rebuild: a.rebuild, upfront: a.upfront, addl: a.addl, reqInc: a.reqInc };
+      put(0x4ae, a.colDef); put(0x4b0, a.metalDef); put(0x4bc, a.attDom); put(0x4be, a.defDom); put(0x4c0, a.aggr); put(0x4c2, a.style); put(0x4c4, a.metalF); put(0x4c6, a.saving); put(0x4c8, a.satShield);
+      put(0x4b2, a.tw.range); put(0x4b4, a.tw.speed); put(0x4b6, a.tw.weapons); put(0x4b8, a.tw.shields); put(0x4ba, a.tw.mini);
+    } else if (!head) {
+      let seed = ((G.rs >>> 0) ^ (0x9e3779b9 * (i + 1))) >>> 0;
+      const rnd = (lo, hi) => { seed = (Math.imul(seed, 1103515245) + 12345) >>> 0; return lo + (seed >>> 8) % (hi - lo + 1); };
+      head = { rebuild: 1, upfront: rnd(15, 25), addl: rnd(15, 25), reqInc: rnd(33000, 37000) };
+      put(0x4ae, rnd(30, 70)); put(0x4b0, rnd(30, 70)); put(0x4be, rnd(150, 250)); put(0x4bc, rnd(150, 250)); put(0x4c0, rnd(3, 7)); put(0x4c2, 1);
+      put(0x4c4, rnd(25, 75)); put(0x4c6, 50); put(0x4c8, rnd(11, 13));
+      [0x4b2, 0x4b4, 0x4b6, 0x4b8, 0x4ba].forEach(o => put(o, 200));
+    }
+    P.ai = { rebuild: head.rebuild, upfront: head.upfront, addl: head.addl, reqInc: head.reqInc, words };
+    // the view
+    const vue = G.stars.map((s, j) => {
+      const k = p.know[j] || {}, x = k.x12 || {};
+      const v = { explored: k.explored ? 2000 + 10 * Math.max(0, k.seen) : 0, grav: k.explored ? Math.round(k.g * 100) : 0, temp: k.explored ? Math.round(k.t * 10) : 0,
+        metal: k.explored ? Math.round(k.metal) : 0, pic: 14, icon: 398, battleYear: x.by || 0, battleWinner: same && x.bw != null ? (x.bw >= 0 ? own(x.bw) : x.bw) : -1, e16: x.e16 || 0, e1a: x.e1a || 0, e1e: x.e1e || 0, e22: x.e22 || 0,
+        owner: own(k.owner), battleNo: same && x.bn != null ? x.bn : 0, pop: x.pop || 0, ships: 0, sel: -1 };
+      if (s.owner === p.id) { v.explored = Math.max(v.explored, 2000); v.owner = i; v.grav = Math.round(s.g * 100); v.temp = Math.round(s.t * 10); v.metal = Math.round(s.metal); }
+      return v;
+    });
+    return { plr: P, flt: flts, vue };
+  });
+  players.forEach((pl, i) => pl.vue.forEach((v, j) => {
+    planetType(gms, glx, pl.plr, pl.flt, v, j, i);
+    if (G.year === 2000 && v.pic === 14) v.pic = 15; // New Game's picture of an unexplored star (the English 2.1's file), until the first End Turn
+  }));
+  return { le: false, name: G.galaxyName || 'Galaxy', gms, glx, players, battles: [] };
+}
+// the decoded records -> bytes (the Amiga's layout; le: a PC's)
+function writeGMS(g, le) {
+  const b = new Uint8Array(0x61a), w = writer(b, le);
+  w.w(0, g.players); w.w(2, g.humanRoom); w.w(4, g.humans); w.w(6, g.computers); w.l(8, g.year); w.w(0xc, g.w0c); w.w(0xe, g.winner); w.l(0x10, g.winYear); w.w(0x14, g.w14);
+  g.names.forEach((n, i) => w.str(0x16 + 16 * i, 16, n));
+  b.set(g.b156.slice(0, 180), 0x156);
+  for (let i = 0; i < 20; i++) {
+    w.w(0x20a + 2 * i, le && g.iconSet[i] === 20 ? 500 : g.iconSet[i]); w.l(0x232 + 4 * i, g.doneYear[i]); w.w(0x282 + 2 * i, g.status[i]); w.w(0x2aa + 2 * i, g.w2aa[i]);
+    w.w(0x2d2 + 2 * i, g.face[i]); w.w(0x2fa + 2 * i, g.start[i]); w.w(0x322 + 2 * i, g.poll[i]);
+    if (!g.cmpFlat) for (let k = 0; k < 9; k++) w.l(0x34a + 4 * (20 * k + i), g.cmp[i][k]);
+  }
+  if (g.cmpFlat) g.cmpFlat.forEach((v, j) => w.l(0x34a + 4 * j, v)); // (as read, in the file's year)
+  return b;
+}
+function writeGLX(g, le) {
+  const size = le ? 0x21 : 0x22, b = new Uint8Array(0x3a + size * g.stars.length), w = writer(b, le);
+  w.w(0, g.version); w.w(2, g.stars.length); w.w(4, g.S); w.w(6, g.shape); w.w(8, g.density); w.w(0xa, g.size); w.w(0xc, g.iq);
+  g.homes.forEach((h, i) => w.w(0xe + 2 * i, h)); w.l(0x36, b.length);
+  g.stars.forEach((s, i) => {
+    const o = 0x3a + size * i;
+    w.w(o, s.temp); w.w(o + 2, s.grav); w.w(o + 4, s.owner); w.l(o + 6, s.metal); w.w(o + 0xa, s.x); w.w(o + 0xc, s.y); w.w(o + 0xe, s.tOwner); w.l(o + 0x10, s.tPow); w.l(o + 0x14, s.tPow2);
+    w.str(o + 0x18, size - 0x18, s.name);
+  });
+  return b;
+}
+function writePLR(p, le) {
+  const rep = le ? 0x31 : 0x32, base = 0x4d4 + 50 * rep, b = new Uint8Array(base + 0x5a + 0x30 * p.slotRoom), w = writer(b, le);
+  w.l(0, p.money); w.l(4, p.moneyKept); w.l(8, p.income); w.l(0xc, p.incomeKept); w.l(0x10, p.metal); w.l(0x14, p.l14); w.l(0x18, p.metalKept); w.l(0x1c, p.interest);
+  w.w(0x20, p.nSlots); w.w(0x22, p.slotRoom); w.w(0x24, p.nFleets); w.w(0x26, p.fleetRoom); w.w(0x28, p.homeT); w.w(0x2a, p.homeG);
+  p.tech.forEach((v, i) => w.w(0x2c + 2 * i, v)); p.talloc.forEach((v, i) => w.w(0x36 + 2 * i, v)); w.w(0x40, p.w40); w.w(0x42, p.nDesigns);
+  p.designs.forEach((d, i) => {
+    const o = 0x44 + 0x38 * i;
+    [d.cls, d.R, d.V, d.W, d.S, d.M].forEach((v, k) => w.w(o + 2 * k, v));
+    w.l(o + 0xc, d.c0c); w.l(o + 0x10, d.c10); w.l(o + 0x14, d.c14); w.l(o + 0x18, d.att); w.w(o + 0x1c, d.built); w.w(o + 0x1e, d.w1e); w.w(o + 0x20, d.w20); w.l(o + 0x22, d.l22);
+    w.w(o + 0x26, d.scrap); w.str(o + 0x28, 16, d.name);
+  });
+  w.w(0x4a4, p.ai.rebuild); w.w(0x4a6, p.ai.upfront); w.w(0x4a8, p.ai.addl); w.l(0x4aa, p.ai.reqInc); p.ai.words.forEach((v, i) => w.w(0x4ae + 2 * i, v));
+  w.w(0x4d2, p.nReports);
+  if (p.reports) p.reports.forEach((r, i) => {
+    const o = 0x4d4 + rep * i;
+    b.set(r.raw.slice(0, rep), o);
+    w.w(o, r.code + (le ? 1000 : 0)); w.w(o + 2, r.w2); w.l(o + 4, r.l4);
+    if (!TEXT_REPORTS.includes(r.code)) r.words.forEach((v, k) => w.w(o + 8 + 2 * k, v));
+    // "The game has been updated to the year …" (code 10): DOS 2.0 writes the year as a word at +2 (its MILKYWAY.HO!), the Amiga reads
+    // a long at +4 (FUN_0010ecd8), so a report crossing between the two has its year moved. The other codes are copied as they are.
+    if (r.code === 10 && p.repLE != null && p.repLE !== le) {
+      const year = p.repLE ? r.w2 : r.l4;
+      if (le) { w.w(o + 2, year); w.l(o + 4, 0); } else { w.w(o + 2, 0); w.l(o + 4, year); }
+    }
+  });
+  else { w.w(0x4d4, le ? 1000 : 0); w.w(0x4d4 + rep, le ? 1001 : 1); } // the two credits (CreatePlayer)
+  p.e98.forEach((v, i) => w.w(base + 2 * i, v)); b.set(p.eec.slice(0, 6), base + 0x54);
+  p.slots.forEach((s, i) => {
+    const o = base + 0x5a + 0x30 * i;
+    w.w(o, s.share); w.w(o + 2, s.T); w.w(o + 4, s.X); w.w(o + 6, s.S); w.l(o + 8, s.income); w.l(o + 0xc, s.pop); w.w(o + 0x10, s.w10);
+    w.w(o + 0x12, le ? AMIGA_TO_PC[s.pic & 15] : s.pic); w.l(o + 0x14, s.sink); w.l(o + 0x18, s.paid); w.l(o + 0x1c, s.paidMetal);
+    s.qd.forEach((v, k) => w.w(o + 0x20 + 2 * k, v)); s.qn.forEach((v, k) => w.w(o + 0x26 + 2 * k, v)); w.w(o + 0x2c, s.star); w.w(o + 0x2e, s.w2e);
+  });
+  return b;
+}
+function writeFLT(list, room, le) {
+  const b = new Uint8Array(0x1a * Math.max(room, list.length)), w = writer(b, le);
+  list.forEach((f, i) => { const o = 0x1a * i; [f.design, f.count, f.used, f.colonists, f.w8, f.star, f.next, f.leg, f.legTurns, f.dest, f.stops, f.turns, f.w18].forEach((v, k) => w.w(o + 2 * k, v)); });
+  return b;
+}
+// the Amiga's icon numbers against a PC's (FUN_0010b1b2: a PC's less 0x261 below 2000, 0x63b below 2500, else 0x81b)
+const iconToPC = (v) => v < 0x195 ? v + 0x261 : v < 0x1a9 ? v + 0x63b : v + 0x81b;
+function writeVUE(list, le) {
+  const b = new Uint8Array(0x32 * list.length), w = writer(b, le);
+  list.forEach((v, i) => {
+    const o = 0x32 * i;
+    w.l(o, v.explored); w.w(o + 4, v.grav); w.w(o + 6, v.temp); w.l(o + 8, v.metal); w.w(o + 0xc, le ? AMIGA_TO_PC[v.pic & 15] : v.pic); w.w(o + 0xe, le ? iconToPC(v.icon) : v.icon);
+    w.l(o + 0x10, v.battleYear); w.w(o + 0x14, v.battleWinner); w.l(o + 0x16, v.e16); w.l(o + 0x1a, v.e1a); w.l(o + 0x1e, v.e1e); w.l(o + 0x22, v.e22);
+    w.w(o + 0x26, v.owner); w.w(o + 0x28, v.battleNo); w.l(o + 0x2a, v.pop); w.w(o + 0x2e, v.ships); w.w(o + 0x30, v.sel);
+  });
+  return b;
+}
+// a remake game -> the bytes of a game file the original opens (opts.pc: a DOS / Windows file, else the Amiga's)
+function fromGame(HO, G, opts) {
+  const le = !!(opts && opts.pc), F = fromRemake(HO, G, le);
+  const name = new Uint8Array(F.name.length + 1); for (let i = 0; i < F.name.length; i++) name[i] = F.name.charCodeAt(i) & 0xff;
+  const recs = [{ tag: 'GNM', ver: 1, name: 'GlxName', body: name }, { tag: 'GMS', ver: 1, name: 'Game Status', body: writeGMS(F.gms, le) }, { tag: 'GLX', ver: 1, name: 'Galaxy', body: writeGLX(F.glx, le) }];
+  F.players.forEach((P, i) => {
+    recs.push({ tag: 'PLR', ver: 1000 + i, name: 'Player', body: writePLR(P.plr, le) });
+    recs.push({ tag: 'FLT', ver: 1000 + i, name: 'Fleet', body: writeFLT(P.flt, P.plr.fleetRoom, le) });
+    recs.push({ tag: 'VUE', ver: 1000 + i, name: 'View', body: writeVUE(P.vue, le) });
+  });
+  // the battles to review, as read, while the game is still in the year of the file it was read from
+  const keep = (G.fromFile && G.fromFile.keep) || {};
+  if (keep.battles && keep.year === G.year && !!keep.le === le) for (const b of keep.battles) recs.push({ tag: 'BTL', ver: b.ver, name: 'Battle', body: Uint8Array.from(b.body) });
+  return build(le, recs);
+}
+
+const api = { parse, build, decode, toGame, fromGame, fromRemake, cipher, planetType, PC_TO_AMIGA, AMIGA_TO_PC };
+if (typeof module !== 'undefined' && module.exports) module.exports = api;
+else root.HOGameFile20 = api;
+})(this);

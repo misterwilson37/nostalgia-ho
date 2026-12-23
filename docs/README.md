@@ -43,6 +43,7 @@ their routine lists.
 | `fixes.md` | Every version's slips: the unofficial patch's fixes, the quirks kept, the unclear cases. |
 | `hoedown.md` | Full Hoedown: every joke with its source, and what was left out. |
 | `formats.md` | How every original prints its numbers. |
+| `game-file-20.md` | The Amiga's and DOS 2.0's game file (".HO!"): its format from the code, how the remake opens and saves it, what the original did with the files (`node tools/gamefile-check.js`). |
 | `points-scales.md` | 4.0.5's and 5.0.5's points. |
 | `autoplay-versions.md` | Auto Play, version by version. |
 | `remake-controls.md` | The remake's own controls in the iOS and Android skins. |

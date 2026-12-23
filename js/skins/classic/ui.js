@@ -3339,6 +3339,12 @@ function openFeedback(kind) {
       el('button', { type: 'button', onclick: () => { window.open(feedbackUrl(kind), '_blank', 'noopener'); closeModal(); } }, game ? 'Send feedback' : 'Open the suggestion box')));
   modal(game ? 'How did it go?' : 'Suggestion box', body, { cls: 'small' });
 }
+function downloadBytes(bytes, name) {
+  const url = URL.createObjectURL(new Blob([bytes], { type: 'application/octet-stream' }));
+  const a = el('a', { href: url, download: name });
+  document.body.append(a); a.click(); a.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 2000);
+}
 function downloadText(text, name) {
   const url = URL.createObjectURL(new Blob([text], { type: 'application/json' }));
   const a = el('a', { href: url, download: name });
@@ -6232,7 +6238,12 @@ window.addEventListener('keydown', (e) => { if (e.key === 'Escape' && UI.screen 
 const GAMEFILES = '.hogame,.json,.ho!,application/json,application/octet-stream';
 function gameFile(f, next) {
   f.arrayBuffer().then((b) => {
-    const u = new Uint8Array(b), O = window.HO2SAVE;
+    const u = new Uint8Array(b), O = window.HO2SAVE, A = window.HOGameFile20;
+    // an Amiga 2.0 or 2.1 game file (its text line ends LF where a PC's has CR LF): js/gamefile20.js, which writes them too
+    if (A && u.length > 0x30 && u[0x1c] === 0x0a && O && O.is(u)) {
+      let g; try { g = A.toGame(HO, u, {}); } catch (x) { console.warn(x); toast('That game file couldn’t be read.'); return; }
+      return next(HO.save(g), true);
+    }
     if (!O || !O.is(u)) return next(new TextDecoder().decode(u), false);
     let g; try { g = O.convert(u, { name: lsGet('ho5.name') || '' }).G; } catch (x) { console.warn(x); toast(x.empty ? 'Nobody has joined the game in that file yet. Join it in the original first.' : 'That file isn’t a saved game this remake can read.'); return; }
     next(HO.save(g), true);
@@ -6540,6 +6551,13 @@ function exportGame() {
     el('p', { class: 'sub' }, 'Off unless you turn it on, and the game plays the same either way. Whoever imports the file is asked for the password first. It is a lock for friends passing the file around, not a safe: the game is still readable in a text editor, and a forgotten password can’t be recovered.'),
     el('p', { class: 'note' }, 'What the original manual says about passwords:'),
     el('blockquote', { class: 'pwquote' }, M.quote, el('br'), el('small', null, '— ' + UIL.t(M.manual) + ', “' + UIL.t('Multiple Players') + '”')),
+    // the game as an Amiga 2.0 game file, which the Amiga's own 2.1 opens (js/gamefile20.js, docs/game-file-20.md)
+    G.rules === 'amiga' && window.HOGameFile20 ? el('p', { class: 'note' }, el('button', { type: 'button', class: 'quiet', onclick: () => {
+      let bytes; try { bytes = window.HOGameFile20.fromGame(HO, G, {}); } catch (x) { toast('This game couldn’t be written as an Amiga game file.'); return; }
+      const galaxy = String(G.galaxyName || (G.opts && G.opts.galaxy) || 'Galaxy').replace(/[\\/:*?"<>|]+/g, '-');
+      closeModal(); downloadBytes(bytes, galaxy.toUpperCase() + '.HO!');
+      toast('Saved as an Amiga game file: the Amiga’s Spaceward Ho! 2.1 opens it.');
+    } }, 'Save as an Amiga game file (.HO!)')) : null,
     el('div', { class: 'btns right' }, el('button', { type: 'button', class: 'quiet', onclick: closeModal }, 'Cancel'), el('button', { type: 'submit' }, 'Export')));
   modal('Export this game', f, { cls: 'mid' });
 }
