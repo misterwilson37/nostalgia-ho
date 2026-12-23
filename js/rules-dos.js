@@ -2543,7 +2543,7 @@ E.registerRules('dos', Object.assign({}, O, {
   // internals, for the Mac 1.2 ruleset built on this one (js/rules-12.js)
   shareOf, colonyMoney, shipyard, removeColony, isqrt, wpn, battleOnly: battle, base12, bars20, setBars20,
   // the battle window in another language (js/languages.js)
-  battlePanel20, describe20, fleetDesc20At, refightDuel, findRoute: route,
+  battlePanel20, describe20, fleetDesc20At, refightDuel, macRand, findRoute: route,
   duelSeed: 'pc', // (battle, above; each ruleset built on this one says for itself)
   // the fleets' words in the reports and rows (MakeFleetDescription, above)
   fleetDesc: FLEET20.fleetDesc, shipsDesc: FLEET20.shipsDesc,

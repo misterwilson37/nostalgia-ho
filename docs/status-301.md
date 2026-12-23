@@ -37,6 +37,15 @@ captures (8-bit) show the slate as `#666699`, its nearest in the 256-colour pale
 (`js/skins/mac12/panel.css`, the colour frame of `dl20w` and of 3.0.1's `origdlg` windows: 2.0.1's and 3.0.1's colour skins, and 4.0.5's, which takes 3.0.1's path). Checked at 1x on the Ship joke: all four sides match the capture to the pixel. (At a non-whole scale, for example
 1.5 at 1100 x 800, a one-pixel line can't be sharp; that is the remake's scaling.)
 
+**Found with the saved games (23 Dec 2026), all fixed:** 3.0.1's own files and screens beside the remake's (`docs/game-file-20.md`, "Mac 3.0.1") showed these faults of the remake:
+- people in the battle reports (codes 1010, 1033, 1064, 1074) were a thousand times too many;
+- computers' and Auto Play's messages had 5.0's words, not 3.0.1's ("%s says, “%s”", "You told %s, …");
+- the mining consortium's metal is written without a comma (`%d`);
+- Graph History left out the start (1990's record) and the half that counts for an equal level;
+- a star you had just settled was not known to you as yours until the next look (`settle` @a5a2c);
+- the battle window drew one row a ship type, where `DoOneBattle` draws one a group (34 fighters as 17 and 17); a battle fought before this date still shows a row a type;
+- a duel now draws a seed and is fought with the program's own generator, as `DoOneBattle` does; the odds are what they were.
+
 **(a2) Done but for the items below (21 Dec 2026):** 3.0.1's other dialogs set against their captures for that pixel. Fixed, each checked by a black-pixel diff
 at 1x against the capture (`js/skins/mac12/panel.css`, `ui.js`):
 - **the colour frame's corners**: in each ring the top right and bottom left pixels are the slate (the middle ring's grey), as on the System's

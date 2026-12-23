@@ -2706,7 +2706,7 @@ function details301(e, shame, back) {
 // turns, nine signed bytes each. The money series (Total Money +8, Metal +0x1c, Ship Money +0x10, Ship Power CalcShipPower) are their value
 // over a hundred-and-twenty-seventh of their most; the most starts at $100,000, 50,000, $100,000, 10,000 and when passed becomes the value
 // rounded up to 50,000s, the older records scaled down with it. The techs (from 2010) are where the player stands: 6 for each other player
-// still in the game whose level is not above his, over 6 x (those players): drawn as that share of the height. The remake's records are the
+// still in the game whose level is below his, 3 for one level with him, over 6 x (those players): drawn as that share of the height. The remake's records are the
 // players' p.hist (engine recordHistory: hx.net, met, sav, pw; hx.t301 and hx.o301, the techs' standing and the others still in, where the ruleset asks for it: rs.graphStanding).
 const GRAPH301 = {
   pics: [3110, 3162, 3117, 4011, 3100, 3101, 3102, 3103, 3104],
@@ -2717,7 +2717,7 @@ const GRAPH301 = {
 };
 // the records as SaveGraphInfo keeps them: { max: [the four mosts], ring: the last 100 records' nine values (-1 none; the techs as a share) }
 function graphRecords301(p) {
-  const h = (p.hist || []).filter(e => e && e.y != null), max = GRAPH301.start.slice(), rows = [];
+  const h = (p.hist0 ? [p.hist0] : []).concat(p.hist || []).filter(e => e && e.y != null) /* (hist0: the start's record) */, max = GRAPH301.start.slice(), rows = [];
   for (const e of h) {
     const hx = e.hx || {}, vals = [hx.net != null ? hx.net : e.inc, hx.met, hx.sav, hx.pw], row = [];
     for (let i = 0; i < 4; i++) {

@@ -1,13 +1,13 @@
 #!/usr/bin/env node
-// The originals' saved games written by the remake (js/ho2-write.js: Mac 1.2, Mac 2.0.1, DOS and Windows 2.0; docs/game-file-20.md, "There and back"), without the
+// The originals' saved games written by the remake (js/ho2-write.js: Mac 1.2, Mac 2.0.1, Mac 3.0.1, DOS and Windows 2.0; docs/game-file-20.md, "There and back"), without the
 // originals' files: games begun here are played, given orders, a build queue and messages, written, read back and compared, the read copy played on in the game's
 // place, and an untouched one must come out byte for byte. A file of an original's can be named to go the same way.
-//   node tools/saves-check.js [turns] [files …]
+//   node tools/saves-check.js [turns] [--only=<ruleset, or none for the files alone>] [files …]
 'use strict';
 const fs = require('fs'), path = require('path');
 const HO = require('../js/engine.js'); Object.assign(HO.DATA, require('../js/data.js'));
 const HO2 = require('../js/ho2-save.js'), MAC = require('../js/ho-mac-save.js'), WR = require('../js/ho2-write.js');
-const turns = +process.argv[2] || 24, files = process.argv.slice(3), EVERY = 4; let bad = 0;
+const turns = +process.argv[2] || 24, A = process.argv.slice(3), files = A.filter(x => !x.startsWith('--')), only = (A.find(x => x.startsWith('--only=')) || '').slice(7), EVERY = 4; let bad = 0;
 const same = (a, b) => a.length === b.length && a.every((v, i) => v === b[i]);
 
 async function open(bytes, name, as) { // -> the game, with its file kept in it, as the page's Open does
@@ -16,14 +16,14 @@ async function open(bytes, name, as) { // -> the game, with its file kept in it,
 }
 // every difference between a game and its copy read back
 function differ(G, B) {
-  const out = [], no = (what, a, b) => { if (JSON.stringify(a) !== JSON.stringify(b)) out.push(`${what}: ${JSON.stringify(a)} came back ${JSON.stringify(b)}`); }, R = (x, k = 1) => Math.round((x || 0) * k);
+  const out = [], no = (what, a, b) => { if (Array.isArray(a) && Array.isArray(b) && a.length === b.length && a.length > 6) { const i = a.map((x, i) => i).filter(i => JSON.stringify(a[i]) !== JSON.stringify(b[i])); if (i.length) out.push(`${what} [${i}]: ${JSON.stringify(i.map(k => a[k]))} came back ${JSON.stringify(i.map(k => b[k]))}`); } else if (JSON.stringify(a) !== JSON.stringify(b)) out.push(`${what}: ${JSON.stringify(a)} came back ${JSON.stringify(b)}`); }, R = (x, k = 1) => Math.round((x || 0) * k);
   const to = G.players.map(p => G.order20 ? B.order20.indexOf(G.order20[p.id]) : B.players.findIndex(q => q.name === p.name)), id = (x) => x == null || x < 0 ? -1 : to[x];
   no('year', G.year, B.year);
   G.stars.forEach((s, i) => { const t = B.stars[i], f = (x, own) => [x.name, own, R(x.metal), R(x.t, 10), R(x.g, 100)].concat(x.owner >= 0 ? [R(x.pop, 1000), R(x.oInc), R(x.yard), R(x.yardMetal), R(x.oSink), (x.queue || []).slice(0, 3).map(q => q.n)] : []); no('star', f(s, id(s.owner)), f(t, t.owner)); });
   for (const p of G.players) {
     const q = B.players[to[p.id]], D = [p, q].map(x => x.designs.filter(d => !d.scrapped)); if (!q) { no('player', p.name, null); continue; }
-    const f = (x) => [x.name, R(x.savings), R(x.metal), R(x.oInc), R(x.oInterest), !!x.alive, Object.values(x.tprog).slice(0, 5).map(v => R(v)), x.alive ? [R(x.budget.savings, 1000), R(x.budget.tech, 1000), HO.colonies(x === p ? G : B, x.id).map(s => R(x.budget.col[s.id], 1000))] : 0, Object.values(x.chg || { a: 0, b: 0, c: 0 }).map(v => R(v)).sort()]; no('player', f(p), f(q));
-    if (!p.human && p.ai) no('computer', ...[p, q].map(x => [x.iq].concat(Object.entries(x.ai ? { ...x.ai, ...x.ai.tw, tw: 0 } : {}).map(e => e.join(' ')).sort())));
+    const f = (x) => [x.name, R(x.savings), R(x.metal), R(x.oInc), R(x.oInterest), !!x.alive && !x.surrendered, Object.values(x.tprog).slice(0, 5).map(v => R(v)), HO.TECHS.map((k, i, L) => R(x.talloc[k] / (L.reduce((a, k) => a + x.talloc[k], 0) || 1), 1000)), x.alive && !x.surrendered ? [R(x.budget.savings, 1000), R(x.budget.tech, 1000), HO.colonies(x === p ? G : B, x.id).map(s => R(x.budget.col[s.id], 1000))] : 0, Object.values(x.chg || { a: 0, b: 0, c: 0 }).map(v => R(v)).sort()]; no('player', f(p), f(q));
+    if (!p.human && p.ai) no('computer', ...[p, q].map(x => [x.iq].concat(Object.entries(x.ai ? { ...x.ai, ...x.ai.tw, tw: 0, built: 0 } : {}).map(e => e.join(' ')).sort()))); // (built: counted within a turn, 3.0.1)
     no('ship types', ...D.map(L => L.map(d => [d.name, d.type, d.R, d.V, d.W, d.S, d.M])));
     no('fleets', ...[[G, p, D[0]], [B, q, D[1]]].map(([g, x, L]) => g.fleets.filter(f => f.owner === x.id && HO.fleetCount(f) > 0).map(f => { const st = (f.to != null ? [f.to] : f.dest != null ? [f.dest] : []).concat(f.path || []), k = Object.keys(f.ships)[0]; return [f.star, L.findIndex(d => d.id === +k), f.ships[k], R(f.fuel), st[0], st[st.length - 1], f.colonists > 0].join(); }).sort()));
     no('messages', ...[[p, id], [q, x => x]].map(([x, m]) => (x.outbox || []).map(o => [m(o.from), m(o.to), o.code >= 0x40e && o.code <= 0x40f ? m(o.a) : o.a, o.code])));
@@ -38,8 +38,10 @@ function differ(G, B) {
 }
 function orders(G, t) { // what a person does: up to three kinds queued, a message, a far fleet
   const p = G.players[0], L = p.designs.filter(d => !d.scrapped); if (!p.alive || !L.length) return;
-  HO.colonies(G, 0).forEach((s, i) => { s.queue = [0, 1, 2].slice(0, 1 + i % 3).map(k => ({ did: L[(i + k) % L.length].id, n: 1 + k })); s.yardDid = s.queue[0].did; });
-  if (!p.outbox) for (let k = 0; k <= t % 3; k++) HO.sendCanned(G, 0, { to: 1 + k % (G.players.length - 1), a: k ? 1 : 3, code: 0x40c + (k ? 2 : 0) });
+  const v3 = G.rules === '301'; // (no build queues, and its messages' codes start at 0x40a)
+  if (v3) { const sum = HO.TECHS.reduce((a, k) => a + p.talloc[k], 0); for (const k of HO.TECHS) p.talloc[k] /= sum; } // (as the page keeps them)
+  if (!v3) HO.colonies(G, 0).forEach((s, i) => { s.queue = [0, 1, 2].slice(0, 1 + i % 3).map(k => ({ did: L[(i + k) % L.length].id, n: 1 + k })); s.yardDid = s.queue[0].did; });
+  if (!p.outbox) for (let k = 0; k <= t % 3; k++) HO.sendCanned(G, 0, { to: 1 + k % (G.players.length - 1), a: k ? 1 : 3, code: (v3 ? 0x40a : 0x40c) + (k ? 2 : 0) });
   let far = null; for (const f of G.fleets) if (f.owner === 0 && f.star != null && f.dest == null && !f.sat) for (const s of G.stars) { const r = HO.RULESETS.dos.findRoute(G, f, s.id); if (r && r.length > 1 && (!far || r.length > far.r.length)) far = { f, s, r }; }
   if (far) HO.orderMove(G, far.f, far.s.id);
 }
@@ -58,7 +60,7 @@ async function run(name, G, win) {
   if (errs.length) bad++; console.log(`${errs.length ? 'FAIL' : 'ok  '} ${name}: written and read ${n} times to ${G.year}, ${size} bytes`); for (const e of errs.slice(0, 6)) console.log('     ' + e.slice(0, 400));
 }
 (async () => {
-  for (const [rules, win] of Object.keys(WR.KINDS).map(k => [k]).concat([['dos', true]])) for (const seed of [3, 77]) { const G = HO.newGame({ seed, rules, computers: 3, humans: [{ name: 'Rover' }], size: 'medium', iq: 'smart' }); G.opts.galaxy = 'Test Way';
+  for (const [rules, win] of Object.keys(WR.KINDS).map(k => [k]).concat([['dos', true]])) for (const seed of [3, 77]) if (!only || only === rules) { const G = HO.newGame({ seed, rules, computers: 3, humans: [{ name: 'Rover' }], size: 'medium', iq: 'smart' }); G.opts.galaxy = 'Test Way';
     if (seed === 77) for (const p of G.players) if (!p.human) Object.assign(p.tprog, { range: 1001, speed: 501 }), Object.assign(p.tech, { range: 10, speed: 5 }); // (late technology: a computer then moves its research shares, whose sum leaves 1000)
     await run(`${rules}${win ? ' (Windows)' : ''} seed ${seed}`, G, win); }
   for (const f of files) await run(path.basename(f), (await open(new Uint8Array(fs.readFileSync(f)), path.basename(f))).G);
