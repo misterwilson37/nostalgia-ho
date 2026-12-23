@@ -335,7 +335,9 @@ own pens:
 - **String gadgets** have a StringInfo and no StringExtend (`FUN_001022ba`), so Intuition draws
   their text in TEXTPEN 1 on BACKGROUNDPEN 0, active or not, and the character under the
   cursor on FILLPEN 9, a whole cell at the end of the text (AROS `strgadgets.c`, written to
-  match V37). The skin hides the browser's caret and draws that cell. (Fixed on the way: the
+  match V37). The skin hides the browser's caret and draws that cell. (Corrected 23 Dec 2026 from the emulator's Kickstart 2.04:
+  the ROM complements the cell instead, so pen 0 shows as 15, #880000, and the text's pen 1 as 14, white; past the text the cell is the
+  font's nominal width, tf_XSize: 7 pixels in HoFont 13, whose space is 4. The skin now does both, with each font's XSize read from its file.) (Fixed on the way: the
   rename field sat over its two lines of text.)
 - **Window gadgets**, from each NewWindow's flags: the program's windows (data+0x1870)
   have only a drag bar; the About window (data+0xef6) drag and depth; Technik Ausgaben
@@ -645,7 +647,7 @@ content (other ships, stars, players) accounts for most of what is left:
 | Window | before | after | what is left |
 |---|---|---|---|
 | Control Time, Battle Speed, Computer Player | 5011 and more | 300-400 | single pixels outside the window; the capture's focus ring on a radio |
-| Construction | 5447 | 420 | the ship picture's other frame, the caret (a block in the program, the browser's bar here) |
+| Construction | 5447 | 420 | the ship picture's other frame, the caret (a complemented cell, drawn by the skin: 23 Dec 2026) |
 | About | 11955 | 775 | the depth gadget |
 | Type Manager | 12706 | ~7600 | content only (other ships) |
 | Ship Building | 6999 | ~4200 | content; the second queue slot's right edge is one pixel wide in the program |
@@ -691,7 +693,9 @@ What changed (each from the emulator unless a routine is named):
   clicked row and Comp 0 no longer pressed in. Not copied.
 - **The ASL requester** (301 × 222 on the emulator against the skin's 277 × 211, from Jake's captures): not lined up yet.
 - **The main screen** (panels, map frame) not yet compared since this change of rule.
-- The text caret: a block in the program's pen 3; the browser's own here.
+- ~~The text caret: a block in the program's pen 3; the browser's own here~~ **Done 23 Dec 2026:** the colour is pen 15 (#880000), not 3:
+  Kickstart 2.04 complements the cell (pen 0 → 15, the text's 1 → 14). The skin drew it in FILLPEN 9 (cyan, AROS's way); now red with
+  a white character ("Rover" in Enter Game: `audit/game-files-20/play-by-mail/f-caret-in-enter-game.png` in the private repo).
 
 ## Settled on the emulator, 22 Dec 2026
 

@@ -1866,10 +1866,12 @@ function title(frameC, IMG, Sound) {
 // The program's text fields are string gadgets with no StringExtend
 // (FUN_001022ba: GadgetType 4, a StringInfo and nothing more), so Intuition
 // draws their text itself: TEXTPEN (1) on BACKGROUNDPEN (0), active or not,
-// and while one is being edited the character under the cursor on FILLPEN
-// (9), a whole cell past the last character (as AROS's strgadgets.c, which
-// follows the V37 rendering). A browser's caret is a line, so the skin hides
+// and while one is being edited the cell under the cursor complemented (pen 0
+// to 15, pen 1 to 14: Kickstart 2.04 on the emulator, 23 Dec 2026; AROS's
+// strgadgets.c fills it with FILLPEN instead), a whole cell past the last
+// character. A browser's caret is a line, so the skin hides
 // it and draws that cell over the field.
+const XSIZE = { HoFont9: 5, HoFont11: 6, HoFont13: 7, HoBold11: 7, HoCond9: 5, Topaz: 8 }; // each font's tf_XSize, from its file
 function stringCursor() {
   const doc = document, ctx = doc.createElement('canvas').getContext('2d');
   let inp = null, box = null;
@@ -1885,7 +1887,16 @@ function stringCursor() {
     // (the cell over the field's own line box, so its character sits where the field's does)
     const top = r.top + parseFloat(cs.borderTopWidth || 0) + parseFloat(cs.paddingTop || 0);
     const h = r.bottom - parseFloat(cs.borderBottomWidth || 0) - parseFloat(cs.paddingBottom || 0) - top;
-    Object.assign(box.style, { left: left + 'px', top: top + 'px', width: Math.max(1, ctx.measureText(ch).width) + 'px', height: Math.max(1, h) + 'px', font: ctx.font, lineHeight: cs.lineHeight });
+    // (past the text the cell is the font's nominal width, tf_XSize, as Kickstart 2.04 drew it: 7 pixels after "Rover" in HoFont 13,
+    // where a space is 4; the program's fonts' XSize read from their files, topaz 8's 8. In the field's own pixel unit, --u)
+    let cw = ctx.measureText(ch).width;
+    const xs = at >= v.length ? XSIZE[String(cs.fontFamily).replace(/["']/g, '').split(',')[0].trim().replace(/Tall$/, '')] : 0;
+    if (xs && inp.parentNode) {
+      const probe = el('span', { style: 'position:absolute;visibility:hidden;width:calc(100 * var(--u))' });
+      inp.parentNode.append(probe); const u = probe.getBoundingClientRect().width / 100; probe.remove();
+      if (u > 0) cw = xs * u;
+    }
+    Object.assign(box.style, { left: left + 'px', top: top + 'px', width: Math.max(1, cw) + 'px', height: Math.max(1, h) + 'px', font: ctx.font, lineHeight: cs.lineHeight });
     box.textContent = ch;
     box.hidden = left < r.left || left > r.right;
   };

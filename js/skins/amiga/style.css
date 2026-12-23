@@ -759,10 +759,10 @@ html.amiga .am-listwin .am-prop { position: absolute; }
 html.amiga .am-listwin .am-lrws, html.amiga .am-listwin .am-prop, html.amiga .am-plist2 .am-plrows { pointer-events: auto; z-index: 1; }
 
 /* ---------- Intuition's own parts (docs/amiga-skin.md, "What Intuition draws") ---------- */
-/* a string gadget being edited: the browser's caret hidden, Intuition's cell drawn over it
-   (the character under the cursor, TEXTPEN 1 on FILLPEN 9) */
+/* a string gadget being edited: the browser's caret hidden, Intuition's cell drawn over it: Kickstart 2.04 complements the cell
+   (pen 0 becomes 15, #880000; the text's pen 1 becomes 14, white), as the emulator showed, 23 Dec 2026 (AROS uses FILLPEN) */
 html.amiga input.am-editing { caret-color: transparent; }
-html.amiga .am-cursor { position: fixed; z-index: 2147483000; pointer-events: none; background: var(--am-cyan); color: #000; white-space: pre; overflow: hidden; text-align: left; }
+html.amiga .am-cursor { position: fixed; z-index: 2147483000; pointer-events: none; background: var(--am-red); color: #fff; white-space: pre; overflow: hidden; text-align: left; }
 /* the Nachrichten window's sizing gadget, in its bottom right corner (18 x 10), the scroll bar above it */
 html.amiga .am-swin { position: relative; }
 html.amiga .am-sizeg { position: absolute; right: 0; bottom: 0; width: calc(18 * var(--u)); height: calc(10 * var(--v)); background: var(--am-sizegi) 0 0 / 100% 100% no-repeat; cursor: nwse-resize; z-index: 2; touch-action: none; }
