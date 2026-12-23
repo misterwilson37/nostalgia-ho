@@ -53,8 +53,18 @@ function fleetDesc12(G, f, d, n) { return shipsDesc12(G, d, n); }
 const CLASS12_FR = { scout: 'Eclaireur', fighter: 'Croiseur', colony: 'Transport', satellite: 'Satellite' };
 function shipsText12(G, d, n) {
   if (((G.opts && G.opts.lang) || 'fr') !== 'fr') return shipsDesc12(G, d, n).slice(0, 40);
+  return shipsFile12(d, n);
+}
+// the words the 1.2F keeps in a report's record (MakeFleetDescription), for its own files: js/ho2-save.js, js/ho2-write.js
+function shipsFile12(d, n) {
   const c = CLASS12_FR[d.type] || d.type;
   return (n === 1 ? `1 ${c} ${d.name} (${d.W}/${d.S})` : `${n} ${c}s ${d.name} (${d.W}/${d.S})`).slice(0, 40);
+}
+
+// and back: the remake's words for them (a type scrapped since is in no list, but its words say all there is)
+function shipsFrom12(G, t) {
+  const m = /^(\d+) (Eclaireur|Croiseur|Transport|Satellite)(s?) (.*) \((\d+)\/(\d+)\)$/.exec(t); if (!m) return null;
+  return shipsDesc12(G, { type: Object.keys(CLASS12_FR).find(k => CLASS12_FR[k] === m[2]), name: m[4], W: +m[5], S: +m[6] }, +m[1]);
 }
 
 // ---------- the selected fleet's lines (DrawSelectedFleetInfo @c4f7e) ----------
@@ -416,12 +426,13 @@ E.registerRules('12', Object.assign({}, D, {
   // them switches to the log scale, 'Stup' 1000 +0x2a = 0; log Technology bars)
   battlePanel: D.battlePanelMac,
   label: 'Mac 1.2 (1992)',
-  fleetDesc: fleetDesc12, shipsDesc: shipsDesc12, shipsText: shipsText12, fleetInfo: fleetInfo12, fleetListNoSatellites: true,
+  fleetDesc: fleetDesc12, shipsDesc: shipsDesc12, shipsText: shipsText12, fileText: shipsFile12, fromFileText: shipsFrom12, fleetInfo: fleetInfo12, fleetListNoSatellites: true,
   // CONFIRMED (AddNewMessage @131052: 50 records of 50 bytes at +0x4d4; at 50 it moves the last 40 down by 10): the report window keeps 50 reports
   reportHistory: 50,
   sysBeep: true, // (PlayAnnounceSound's default: SysBeep; the classic skin's beep())
   // CONFIRMED (ScrapFleetsAndTypes: STR# 1000.18; Mac 2.0.1's English "Your “%.*s” ship type has been scrapped. %d of this type scrapped for %s metal.")
   scrapTypeReport: (name, n, m) => `Your “${name}” ship type has been scrapped. ${n} of this type scrapped for ${m} metal.`,
+  duelSeed: 'mac', // CONFIRMED (DoBattleStage @d0004, DoOneBattle @d07d0): rules-dos battle
   battleFaces: true, // (DoOneBattle @d07d0, DrawX @d27de: the sides' faces and names, the X over a side wiped out)
   battleSounds: true, // CONFIRMED (HaveGroupShoot @d1746): see shotSnd in the classic skin
   // CONFIRMED (DrawIncomeRect @c3f70; LoadMiscStrings @1502c6 puts STR# 1005.1-4 at A5-0x448, -0x45c, -0x470, -0x484): the three totals

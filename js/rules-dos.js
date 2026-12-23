@@ -638,7 +638,10 @@ function battle(G, sid, hooks) {
   // so a side with many designs makes the other's groups as big as its fleet.
   const RF = hooks && hooks.refight; // (a duel fought again for its review: refightDuel, below)
   // (a duel from an original's saved game, js/ho2-save.js: its shots are drawn with the program's own generator, from the seed in the file)
-  const RND = RF && RF.seed != null ? (RF.gen === 'amiga' ? amigaRnd : borland)(RF.seed) : (a, b) => RI(G, a, b), exact = !!(RF && RF.seed != null);
+  let RND = RF && RF.seed != null ? (RF.gen === 'amiga' ? amigaRnd : RF.mac ? macRand : borland)(RF.seed) : (a, b) => RI(G, a, b), exact = !!(RF && RF.seed != null);
+  // rs.duelSeed ('pc', 'mac'): each duel draws a seed and is fought with the program's own generator from it, as DoOneBattle does (the Mac's seed is the clock,
+  // Ticks, DoBattleStage @d0004; a PC's 16 bits, below), so its review, and the original's of a game saved for it (js/ho2-write.js), is the same fight
+  const seeded = perDuel && !RF && E.rules(G).duelSeed;
   const LIM = RF ? RF.lim : E.rules(G).battleGroups ? E.rules(G).battleGroups(G) : 5;
   // (rs.battleRefight, the Amiga unpatched: each duel keeps what it started from, so its review can be fought again)
   const keepStart = perDuel && !RF && !!E.rules(G).battleRefight && !E.fixed(G, 'battleGroups');
@@ -673,6 +676,8 @@ function battle(G, sid, hooks) {
     const g = Math.max(groupSize(A, false), groupSize(D, true));
     const bad = [tooMany(A, g, false), tooMany(D, g, true)];
     const side = [units(A, g, false), units(D, g, true)];
+    const seed = seeded ? (RI(G, 0, 65535) + (seeded === 'mac' ? RI(G, 0, 32767) * 65536 : 0)) : null, d00 = debris;
+    if (seeded) { RND = (seeded === 'mac' ? macRand : borland)(seed); exact = true; }
     // the duel's own replay: its ships numbered afresh (map: star-wide number -> the duel's)
     let R = rec, map = null;
     if (perDuel) {
@@ -682,7 +687,7 @@ function battle(G, sid, hooks) {
       for (const o of [A, D]) for (const e of army[o]) for (const i of e.alive.slice(0, e.n)) { map.set(i, R.start.length); R.start.push(rec.start[i]); }
       R.n0 = { [A]: R.start.filter(u => u.o === A).length, [D]: R.start.filter(u => u.o === D).length };
       // the random state the duel starts from (the Amiga's record seed, +0xae), its ships by design, the planet and its weapons, the limit
-      if (keepStart) R.re = { rs: G.rs, A, D, lim: LIM, ships: [A, D].map(o => army[o].filter(e => e.n > 0).map(e => [e.d.id, e.n])), php: po >= 0 ? planet.hp : 0, pW: po >= 0 ? planet.W : 0 };
+      if (keepStart || seeded) R.re = { ...(seeded ? { seed, mac: seeded === 'mac' } : { rs: G.rs }), A, D, lim: LIM, ships: [A, D].map(o => army[o].filter(e => e.n > 0).map(e => [e.d.id, e.n])), php: po >= 0 ? planet.hp : 0, pW: po >= 0 ? planet.W : 0 };
     }
     const id = (i) => map && i >= 0 ? map.get(i) : i;
     // (grp, display only: each side's groups as the fight cut them, a group's ship numbers or -1 for the colony; the Mac 1.2 skin's
@@ -757,6 +762,8 @@ function battle(G, sid, hooks) {
       R.survivors = { [A]: left(A), [D]: left(D) };
       R.lost = { [A]: R.n0[A] - left(A), [D]: R.n0[D] - left(D) }; delete R.n0;
       if (exact) { R.allRounds = rounds; R.sky = RND.sky; }
+      if (seeded) Object.assign(R.re, { rounds: R.allRounds, debris: debris - d00, left: [A, D].map((o, k) => R.re.ships[k].map(([id]) => (army[o].find(e => e.d.id === id) || { n: 0 }).n)) });
+      if (seeded) delete R.allRounds;
       R.pop1 = planet ? planet.hp / 1000 : s.pop;
       R.planetDied = R.planetOwner >= 0 && !(planet.hp > 0);
       R.end = R.start.map((_, i) => alive.has(i) ? 1 : 0);
@@ -827,6 +834,13 @@ function amigaRnd(seed) {
   f.sky = []; for (let i = 0; i < 35; i++) { const x = f(10, 435); f.sky.push([x, f(45, 290)]); }
   return f;
 }
+// CONFIRMED (rand @60180, RND @12290, DoOneBattle @d07d0, CalcBattleStars @d435a of Mac 1.2F; 2.0.1's the same): the Mac's: x 0x41c64e6d + 0x3039, the seed all 32 bits, the stars' down-coordinate 35 to 290
+function macRand(seed) {
+  let st = seed | 0;
+  const f = (a, b) => { st = (Math.imul(st, 0x41c64e6d) + 0x3039) | 0; return a + ((st >>> 16) & 0x7fff) % (b - a + 1); };
+  f.sky = []; for (let i = 0; i < 35; i++) { const x = f(10, 435); f.sky.push([x, f(35, 290)]); }
+  return f;
+}
 // A duel fought again from where it started (R.re, kept by battle for rs.battleRefight), with the group limit lim, on a copy:
 // the game is not touched. The Amiga's review does this (DoOneBattle @11dc84 with its record: RND seeded from the record's
 // +0xae, @11dca6, the limit the screen's), so a review can differ from the real duel (js/rules-amiga.js reviewBattle).
@@ -840,7 +854,7 @@ function refightDuel(G, R, lim) {
   if (X.php > 0) g.players[X.D].tech.weapons = X.pW;
   g.fleets = [0, 1].map(k => ({ id: -1 - k, owner: k ? X.D : X.A, star: sid, to: null, fuel: 0, ships: Object.fromEntries(X.ships[k].map(([d, n]) => [d, n])) }));
   g.battles = []; g.stat = { battles: 0, captures: 0 }; g.nextId = G.nextId; g.rs = X.rs;
-  const r = battle(g, sid, { duel: () => {}, lose: () => {}, refight: { rs: X.rs, seed: X.seed, gen: X.gen, ships: X.ships, A: X.A, D: X.D, lim } });
+  const r = battle(g, sid, { duel: () => {}, lose: () => {}, refight: { rs: X.rs, seed: X.seed, gen: X.gen, mac: X.mac, ships: X.ships, A: X.A, D: X.D, lim } });
   if (r) { r.id = R.id; r.duel = R.duel; r.year = R.year; r.refought = true; }
   return r;
 }
@@ -944,7 +958,7 @@ function checkElimination(G) {
       }
     } else { p.alive = false; p.dying = false; }
   }
-  if (!G.over && !E.rules(G).noWinner && G.year + 10 > 2009 && G.players.length > 1) { // (rs.noWinner: the Mac 1.0 reconstruction, which names no winner)
+  if (!G.over && G.wonFile == null && !E.rules(G).noWinner && G.year + 10 > 2009 && G.players.length > 1) { // (rs.noWinner: the Mac 1.0 reconstruction, which names no winner)
     const standing = G.players.filter(p => p.alive && !p.dying);
     if (standing.length === 1) {
       G.over = true; G.winner = standing[0].id;
@@ -1168,7 +1182,7 @@ function economy20(G, p) {
   scrapMarked20(G, p); // FUN_1040_0fca: the ship types marked last turn
   sync20(G, p); flushScraps20(G, p); // report-list bookkeeping (log20), for the meteor report's name
   const share = shareOf20(G, p);
-  p.oRefund = 0;
+  p.oRefund = 0; p.gain20 = 0;
   // CONFIRMED (FUN_1040_0925 @1040:0925-0ae9): a losing colony whose share
   // won't cover its loss loses people, pop x share / loss - 100; with none
   // left it is abandoned (FUN_1040_38c0). The "no growth" flag is cleared.
@@ -1231,7 +1245,7 @@ function terraMine20(G, p, s, M) {
       got = have; X = -1;
       msg(G, p.id, h.gR > GRL(G) ? `${s.name} has run out of metal. You should probably abandon it.` : `${s.name} has run out of metal.`, { icon: 'm9001', star: s.id });
     }
-    s.metal -= got; p.metal += got;
+    s.metal -= got; p.metal += got; p.gain20 = (p.gain20 || 0) + got; // (gain20: the record's +0x14, mined or recovered this turn; no routine reads it, js/ho2-write.js writes it)
   }
   setBars20(s, T, X, S);
 }
@@ -1297,7 +1311,7 @@ function replan20(G, p) {
     if (f.owner !== p.id || f.star == null || f.to != null || f.routeTo == null) continue;
     const stops = (f.dest != null ? [f.dest] : []).concat(f.path || []);
     const fin = stops[stops.length - 1];
-    if (stops.length < 2 || fin !== f.routeTo) continue;
+    if (!stops.length || f.dest === fin || fin !== f.routeTo) continue; // (a fleet just come to a stop has no next one yet (+0xc is -1, MoveShips), so its last leg is planned again too)
     const r = route(G, f, fin);
     if (!r || !r.length) {
       msg(G, p.id, `Your ${E.fleetLabel(G, f)} can no longer reach ${G.stars[fin].name}.`, { icon: 'm9038', star: f.star });
@@ -1403,7 +1417,7 @@ function battle20(G, sid) {
       if (w === Df) {
         if (surv(Df) < 1) msg(G, Df, `${s.name} successfully defended itself against an enemy attack from ${name(A)}.`, { star: sid, battle: x.bid, won: true });
         else msg(G, Df, `You won a battle at ${s.name}. You lost ${x.nD - surv(Df)} of your ships. ${name(A)} lost ${x.nA}.`, { icon: 'p3000', star: sid, battle: x.bid, won: true });
-        if (colony) { q.metal += debris; msg(G, Df, `You have recovered ${num(G, debris)} metal from the battle at ${s.name}.`, { icon: 'm9046', star: sid, quiet: true }); debris = 0; }
+        if (colony) { q.metal += debris; q.gain20 = (q.gain20 || 0) + debris; msg(G, Df, `You have recovered ${num(G, debris)} metal from the battle at ${s.name}.`, { icon: 'm9046', star: sid, quiet: true }); debris = 0; }
         else if (debris) { msg(G, Df, `${num(G, debris)} metal has fallen onto ${s.name} from your recent battle.`, { icon: 'm9046', star: sid, quiet: true }); s.metal += debris; debris = 0; }
         k.e16 = 0; k.e1a = 0; k.e22 = 0;
         if (pop0 < 1) k.e1e = 0;
@@ -1482,6 +1496,8 @@ function addLog20(L, spare) {
 const word2 = (t) => { t = String(t || ''); return (t.charCodeAt(0) & 0xff) | ((t.length > 1 ? t.charCodeAt(1) & 0xff : 0) << 8); };
 const labelWord20 = (n, name) => word2(n === 1 ? 'one' : n < 1 ? name : String(n) + ' ');
 const countOf = (t) => t === 'one' ? 1 : parseInt(t, 10);
+// (a player's number in the program: a game from an original's file, js/ho2-save.js, may have the people in other places)
+const num20 = (G, p) => G.order20 ? G.order20[p.id] : p.id, numbered20 = (G, i) => G.players[G.order20 ? G.order20.indexOf(i) : i];
 const playerNamed = (G, t) => { let q = null; for (const x of G.players) if (t.startsWith(x.name) && (!q || x.name.length > q.name.length)) q = x; return q; };
 // which of 2.0's reports a message of the remake is, and its first spare
 // word: undefined (not one of 2.0's), null (none), a number, or
@@ -1496,8 +1512,8 @@ function spare20(G, p, m) {
     return { explore: Math.floor(G.stars[m.star].g * 100 / p.homeG + 1e-9) };
   }
   if ((r = /^You (won|lost) a battle at .*\. You lost (\d+) of your ships\./.exec(t))) return +r[2];
-  if ((r = / successfully defended itself against an enemy attack from (.*)\.$/.exec(t))) { const q = playerNamed(G, r[1]); return q ? q.id : 0; }
-  if ((r = /^(.*) destroyed your colony at /.exec(t))) { const q = playerNamed(G, r[1]); return q ? q.id : 0; }
+  if ((r = / successfully defended itself against an enemy attack from (.*)\.$/.exec(t))) { const q = playerNamed(G, r[1]); return q ? num20(G, q) : 0; }
+  if ((r = /^(.*) destroyed your colony at /.exec(t))) { const q = playerNamed(G, r[1]); return q ? num20(G, q) : 0; }
   if (/^(The game has been updated to the year|You have abandoned|Your colony at .* is not receiving sufficient funds|Warning: you are terraforming|You have completely terraformed|You have ships queued at|You are spending money on shipbuilding|You are not spending any money on technology|You have colonized|Oh no! |You have recovered |You have just been eliminated|Congratulations! You have just won)/.test(t)) return null;
   if (/ has run out of metal\.| Technology has reached level | metal has fallen onto | population growth rate has slowed\.| has just become a profitable colony\.|It’s a baby boom!| has just been eliminated from the game\.| has just won the game\./.test(t)) return null;
   return undefined;
@@ -1611,7 +1627,7 @@ function scrapMarked20(G, p) {
 // FUN_0010dc66): an empty name too, the owner slot 7's home star.
 const homeSlot20 = (G, i) => G.homes20 && G.homes20[i] != null ? G.homes20[i] : G.players[i] ? G.players[i].homeStar : i;
 function limbo20(G, p) {
-  return { name: '', own: p.id === 0 && homeSlot20(G, 8) === 0 };
+  return { name: '', own: num20(G, p) === 0 && homeSlot20(G, 8) === 0 };
 }
 // Mac 2.0.1 and 1.2 (ScrapFleetsAndTypes @a0f76-a0fb4 / @a0f82-a0fc0,
 // GetReportString's case 1016 @13082e / @130838): the same header, 0x22-byte
@@ -1627,14 +1643,14 @@ function limbo20(G, p) {
 const MAC_HIGH = 'ÄÅÇÉÑÖÜáàâäãåçéèêëíìîïñóòôöõúùûü†°¢£§•¶ß®©™´¨≠ÆØ∞±≤≥¥µ∂∑∏π∫ªºΩæø';
 const macChar = (c) => c === 0 ? '' : c < 32 || c === 127 ? '□' : c < 127 ? String.fromCharCode(c) : MAC_HIGH[c - 128];
 function limboMac20(G, p) {
-  return { name: macChar(homeSlot20(G, 17) & 0xff), own: homeSlot20(G, 7) === p.id };
+  return { name: macChar(homeSlot20(G, 17) & 0xff), own: homeSlot20(G, 7) === num20(G, p) };
 }
 // The Amiga (js/rules-amiga.js; FUN_0011aa10 @11ab40-11ab82, report case
 // 0x10 in FUN_0010dc66: star x 0x22 + galaxy + 0x52, a C string): the Mac's
 // big-endian header, but the name read from +0x30, the high byte of slot 17's
 // home star, so always empty; the owner slot 7's home star (+0x1c)
 function limboAmiga20(G, p) {
-  return { name: '', own: homeSlot20(G, 7) === p.id };
+  return { name: '', own: homeSlot20(G, 7) === num20(G, p) };
 }
 function flushScraps20(G, p) {
   if (!p.human || !log20On(G)) return;
@@ -1645,7 +1661,7 @@ function flushScraps20(G, p) {
 // the name report 1009 prints for a stale word (FUN_10c0_0784 @10c0:09b9)
 function staleName20(G, w) {
   const i = w & 0xfff; // (0x16 + 16 x w) & 0xffff lands on name i when i < 20
-  if (i < 20) { const q = G.players[i]; return q ? q.name : ''; }
+  if (i < 20) { const q = numbered20(G, i); return q ? q.name : ''; }
   return '';
 }
 
@@ -2479,7 +2495,8 @@ E.registerRules('dos', Object.assign({}, O, {
   // internals, for the Mac 1.2 ruleset built on this one (js/rules-12.js)
   shareOf, colonyMoney, shipyard, removeColony, isqrt, wpn, battleOnly: battle, base12, bars20, setBars20,
   // the battle window in another language (js/languages.js)
-  battlePanel20, describe20, fleetDesc20At, refightDuel,
+  battlePanel20, describe20, fleetDesc20At, refightDuel, macRand, findRoute: route,
+  duelSeed: 'pc', // (battle, above; each ruleset built on this one says for itself)
   // the fleets' words in the reports and rows (MakeFleetDescription, above)
   fleetDesc: FLEET20.fleetDesc, shipsDesc: FLEET20.shipsDesc,
   // not in 2.0 (CONFIRMED: no text or code for them)

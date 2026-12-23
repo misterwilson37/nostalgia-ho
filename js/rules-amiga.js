@@ -272,6 +272,7 @@ function reword(G, t, lang) {
 }
 
 E.registerRules('amiga', Object.assign({}, D, {
+  duelSeed: null, // (its own way: battleRefight)
   label: 'Amiga 2.0 (1994)',
   family: '2.0', edition: { version: '2.0', name: 'Amiga', platform: 'Amiga', year: 1994 }, skins: ['amiga'],
   version: '2.0', platform: 'Amiga', year: 1994,

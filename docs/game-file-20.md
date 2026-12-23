@@ -29,12 +29,79 @@ without the originals' files. The originals' saves used below are in the private
 - **The Amiga's** has the same records with the bytes the other way round. Its 2.1 (the English 1.05) opens and writes PC files too; its line of text ends LF where a PC's ends CR LF. DOS and Windows
   don't know the Amiga's.
 - **The Macs'** (1.2F, 2.0.1) are not `.HO!` files: the same header record (0x61a bytes, the same cipher) at the front of a file with no line of text, known only by its type, `SH2` and the sign for a
-  partial derivative (`OpenGame` @100320, `ReadGalaxyInfo` @1003d4; 3.0.1 has `SH3`, 4.0.5 `SH4`). The rest of the 1.2F's is in the file's resource fork: `PlYr` and `ViEw` 1000 and up, each player's
-  whole block with the Amiga's fields (the private repo's `emulators/system75/ho-save/hosave.py`, made to edit one). So a Mac file copied off its disk without its resource fork has lost the players. No sample is kept, and the remake
-  doesn't read them: **open**, if Jake wants it (it would take a MacBinary or a disk image).
+  partial derivative (`OpenGame` @100320, `ReadGalaxyInfo` @1003d4; 3.0.1 has `SH3`, 4.0.5 `SH4`). The players are in the file's resource fork (below). **Read by the remake
+  since 23 Dec 2026** (`js/ho-mac-save.js`).
 - **In the remake:** a file opened in another version's look asks "This game was saved by Spaceward Ho! 2.0 (Windows 3.1). Play it in that version's own look?" (`askLook`, `js/skins/classic/ui.js`). Its own look
   switches the skin and goes on with the game; This look, or closing the box, opens it where you are. The rules are the file's own either way (`dos` or `amiga`).
 - **Not done: another version's rules** (a 2.0 game carried on by 5.0.5's, say). The file has no such thing as Radical research or a nova, so the remake would have to make them up. Jake's to decide.
+
+## The Mac 1.2F's and 2.0.1's saved games (23 Dec 2026, `js/ho-mac-save.js`)
+
+- **The file** (type `SH2¶`; `ReadGalaxyInfo @1003ca`, `WritePlayerInfo @101e44`, `ReadPlayerInfo @101fca`, `Encrypt @102134`, `DoBattleStage @d0004` in 1.2F; 2.0.1's the same). Data fork: the
+  header (0x61a bytes) and the stars. Resource fork: `PlYr`, `FlEt` and `ViEw` 1000 and up, one a player, and `bTTl`, the last turn's battles. The same records as the `.HO!` files', big-endian as the
+  Amiga's, with Pascal strings; all but the battles ciphered, the last five long words left plain. The galaxy's first word is 0x120 in 1.2 and 0x200 in 2.0.1: that is how the two are told apart.
+- **How it is read:** each record is put into the PC's shape and `js/ho2-save.js` makes the game, so battles, reports and the computers' characters come too. A battle is fought again with the Mac's own
+  generator (`rand @60180`, a 32-bit seed: `macRand`, `js/rules-dos.js`).
+- **What can be opened:** the disk image an emulator uses (HFS; the program asks which game if there are several), MacBinary, BinHex, AppleSingle or AppleDouble, and a zip made by the Mac's Compress or of
+  Basilisk II's shared folder. The bare file has lost its resource fork, and with it the players: the remake says so. The Mac writes a disk's directory late, so **quit the game and shut the Mac down before
+  opening its disk image**, or the newest turn may be missing. HFS Plus disks and StuffIt archives are not read.
+- **Checked against the originals** in Basilisk II (private repo, `audit/mac-saves-12/`): 1.2F at 2000, 2010 and 2030 and 2.0.1 at 2030; money, metal, income, populations, reports, fleets as on their screens. The
+  battle of 2010 ends as theirs does: round 11, eight cruisers left, the third group gone.
+- **Found with it, for every `.HO!` too:** who is out and who has won is told when the player opens the turn, not at End Turn (`CheckEndGame @100702`, the record's +0x40; DOS the same): the remake now adds those reports.
+  A game won in an earlier year goes on, as the originals let it (`G.wonFile`).
+- ~~Open: writing one, for the original to open~~ done 23 Dec 2026, next section.
+- ~~3.0.1's (`SH3¶`) files~~ read and written since 23 Dec 2026 ("Mac 3.0.1", below). **Open:** 4.0.5's (`SH4¶`), told apart and refused; the remake's own games end at the win, where the originals can be played on.
+
+## There and back: Mac 1.2 and 2.0.1, DOS and Windows 2.0 (23 Dec 2026, `js/ho2-write.js`)
+
+Jake: "you should be able to start a game in 1.2 and move it to the remake and then back to 1.2 without worrying about losing any data. Then repeat that with Mac 2.0 and so on."
+
+- **Where:** the Export window (Export this game…) has "Save for the original Mac game (a disk image)" under Mac 1.2's and 2.0.1's rules, "Save for the original DOS or Windows game (.HO!)" under DOS 2.0's. The Mac's
+  is an HFS floppy image (800K, 1.44 MB if the game needs it) named for the galaxy with the game's file on it, both forks, type `SH2¶`, creator `SH2∆`: put it in the emulator and double-click the game. From the
+  command line: `node tools/ho2-save.js --write <game.hogame> [out] [--bin]` (`--bin`: MacBinary).
+- **Nothing is lost:** a game opened from an original's file keeps that file with it (`G.file20`, packed). On writing, the game as it was read and the game as it is are both turned into records; a field the same in
+  both keeps the file's own bytes (passwords, settings, spare bytes, the program's own working figures), a field that changed is written from the game. Rows are matched by what they are (a ship type, a star, a
+  fleet), wherever they have moved. A game nobody touched comes out as the same file, byte for byte. A game begun in the remake is written whole.
+- **Battles:** under these rulesets a battle now draws a seed and is fought with the program's own generator from it (`rs.duelSeed`), as `DoOneBattle` does, so the original's Review Battle replays the
+  remake's battles shot for shot, and the remake the original's. The odds are what they were.
+- **Reports** go back as the program's codes; under 1.2 the ships in them are written in its French. A report the program has no words for is left out and the page says so (none met in the tests).
+- **Found on the way, and right for every opened file now:** the first $5,000 of terraforming already paid, the turn's metal change (+0x18; +0x14 is what was mined), messages waiting for End Turn, the order of the
+  fleets, routes of several stops, the planet's people in a battle's estimate and Compare Players' figures were not read; a fleet under way lost its leg's fuel twice.
+- **DOS and Windows don't write quite the same file** (found 23 Dec 2026 with the game begun in Windows: its last star read "Vives:^½)"). Both leave a record's last long word plain, but DOS goes by the record's own
+  length (`FUN_a000_c006`) and Windows by `GLOBALSIZE`, 32 bytes at a time (`FUN_1050_26e4`), so a galaxy whose length divides by 4 but not 32 comes out of each with the end of its last star's name ciphered for
+  the other. That is the originals' own fault between themselves. The remake writes each program its own kind: the one the game's file came from, else the look it is played in (`--win` on the command line).
+- **Two faults the check found last** (23 Dec 2026, fixed after the runs below): the player's +0x40 (the end has been told) was kept from the file, so "You have just won the game" came twice; and a rule: a fleet that
+  a stop did not refuel "is waiting to refuel", where `CheckFleetDestination` plans its last leg again and says "can no longer reach" (`docs/12-findings.md`; 2.0, 3.0.1 and 4.0.5 too).
+- **Tried in the running programs** (figures, fleets, reports and a battle review compared on the screen, End Turn there, read back here; private repo, `audit/saves-there-and-back/`):
+
+| Program | A game begun in the remake | A game begun in the original, played on in the remake |
+|---|---|---|
+| Mac 1.2F (Basilisk II, System 7.5.3) | 2160, played there to 2200 | "Guerre", its 2030 save played here to 2090, there to 2100 |
+| Mac 2.0.1 (the same) | 2090, there to 2100: a route over two stops, a build queue, a message | "Milky Way", 2030 to 2120 here, there to 2130 |
+| DOS 2.0 (DOSBox) | 2100, there to 2110 | "MilkyWay", 2450 to 2480 here, there to 2490 |
+| Windows 3.1's 2.0 (DOSBox) | 2100, there to 2110 | "WINBORN", begun there, 2020 to 2090 here, there to 2100 |
+
+  Metal is the same to the unit after a turn in each; money and income are the same or a few dollars apart, as a colony's growth is drawn at random (two copies in the remake differ as much).
+- **Checked without the originals** by `node tools/saves-check.js [turns] [files]`: games under each of the three rulesets, played with orders, queues and messages, written, read back, compared and played on.
+- ~~Mac 3.0.1's (`SH3¶`) saved games~~ done 23 Dec 2026, next section. **Open:** 4.0.5's (`SH4¶`), neither read nor written; none is in hand, one has to be made in the emulator.
+
+## Mac 3.0.1 (23 Dec 2026, `js/ho3-save.js`)
+
+The same promise: a game begun in 3.0.1 or in the remake goes either way and back, and one nobody touched comes out the same file, byte for byte. Open, Import and Export take it as they take 1.2's.
+
+- **The file** (type `SH3¶`, creator `SH3∆`; `ReadGalaxyInfo @12045c`, `DataControl @100004`, `WritePlayerInfo @122728`, `Encrypt @1206f0`): one data fork, big-endian, so a bare copy without its resource fork is
+  enough. The header (0x630 bytes; +0x628 the galaxy's length, +0x62c where the directory is), the galaxy (0x4e bytes and 0x34 a star), a directory (0x968 bytes: up to 200 rows of kind, number, place, length), then the pieces: kind 1 a
+  player's record (0x1966 bytes), 2 the fleets (0x1c each), 3 the view of the stars (0x2e each), 4 a battle. The battles are plain; the rest is ciphered, XOR 0x29bd5e3a less 0x3d2 a player, but for the last five long words.
+- **Battles** are kept as the two sides and a seed, and fought again to be reviewed (`refight301`): all 96 battles of two games 3.0.1 had saved end as its records say (winner, rounds, ships and people left, metal).
+- **Reports** are 50-byte records, a code and numbers; one table (`REPORTS`) turns them into the remake's words and back. A report 3.0.1 has no words for is left out, and the page says so (none met in the tests).
+- **Not in the file, so not carried:** nothing found. Not carried exactly: a few working figures 3.0.1 leaves behind and never reads again (the star a type was designed at, the computers' scratch mark on a fleet) are kept as they
+  were in its own file, and written plainly for what is new.
+- **Tried in the running 3.0.1** (Basilisk II, System 7.5.3; private repo, `audit/saves-there-and-back/`): a game begun in the remake, at 2450 (the main window, star list, Graph History, a battle reviewed, End Turn); 3.0.1's own "Brawl",
+  played on here to 2300 (the same; its own battle of 2180 reviewed) and End Turn there; "Brawl" at 2270 with two messages, a gift and a route over a stop given here, all carried out there; its own "2010", played on here to 2040, opened.
+  From one save, a turn there and a turn here give the same metal and technology; money and people differ only by the program's dice.
+- **One fault that try showed, fixed and seen right there:** a star colonised in the remake came up in 3.0.1 as "No One"'s, uninhabited; it now opens as your colony, with its people, hat and spending.
+- **Checked without it** by `node tools/saves-check.js [turns] --only=301 [files]`, and the page's Import and Export in all five languages.
+- **Faults of the remake's 3.0.1 that the files showed, fixed the same day:** `docs/status-301.md`, "Found with the saved games".
 
 ## The format, from the code
 
@@ -276,7 +343,7 @@ It is still open in `docs/STATUS.md`.
 - Split's computers' done-years (3 under Play by mail): the program writes them from memory, set on entering the game. The remake
   writes the file's. Nothing reads them.
 
-- A PC file the remake writes, tried in DOS 2.0 (DOSBox). DOS's own file written back as a PC file still differs:
+- ~~A PC file the remake writes, tried in DOS 2.0 (DOSBox)~~ done 23 Dec 2026 with `js/ho2-write.js` ("There and back", above), which writes the PC's files now; this module's own PC file is still untried. DOS's own file written back as a PC file still differs:
   - leftover memory in the empty colony slots, unexplored views and unused player entries;
   - one view's icon (1500 against 1010).
 - The fleets' +0x18 on a fleet at a star: what it means.

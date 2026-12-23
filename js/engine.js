@@ -1664,6 +1664,8 @@ function newGame(opts) {
   const welcome = (typeof rs.welcome === 'function' ? rs.welcome(G) : rs.welcome) || [['Spaceward Ho! by Peter Commons. Designed by Joe Williams.', { icon: 'm9004', sound: 11111 }],
     ['Click here to make this message go away. Click on the clock to end your turn.', { icon: 'm9024' }]];
   for (const [t, o] of welcome) msgAll(G, t, o);
+  // (rs.graphStanding, 3.0.1: the Graph History's first record is the start, with no technologies)
+  if (rs.graphStanding) for (const p of G.players) { recordHistory(G, p); p.hist0 = p.hist.pop(); p.hist0.y -= 10; delete p.hist0.hx.t301; }
   return G;
 }
 function placeStars(G, n, W, H, shape) {
@@ -1754,7 +1756,11 @@ function endTurn(G) {
     if (p.human && !p.hoColor && (hoedown(G) || (y > yearBefore && y <= G.year))) { p.hoColor = true; msg(G, p.id, jokeText.text, { icon: jokeText.icon || 'm9039', colorJoke: true }); }
   }
   // keep battle records bounded
-  if (G.battles.length > 60) G.battles.splice(0, G.battles.length - 60);
+  if (G.battles.length > 60) {
+    const old = G.battles.splice(0, G.battles.length - 60);
+    // (rs.duelSeed: what an original's file needs of a duel, js/ho2-write.js, for the 500 years ExpungeOldBattles leaves them)
+    if (rules(G).duelSeed) G.oldDuels = (G.oldDuels || []).concat(old.filter(r => r.re || r.n20 != null).map(r => ({ id: r.id, n20: r.n20, star: r.star, year: r.year, duel: r.duel, sides: r.sides, re: r.re, survivors: r.survivors, pop1: r.pop1, planetOwner: r.planetOwner, planetDied: r.planetDied }))).filter(r => r.year >= G.year - 500);
+  }
 }
 function turnStep(G, first, last) {
   const rs = rules(G), AI = aiOf(G);
@@ -2088,10 +2094,11 @@ function recordHistory(G, p) {
   const rsh = rules(G);
   if (rsh.shipPower) { let pw = 0; for (const f of G.fleets) if (f.owner === p.id) for (const k in f.ships) { const d = getDesign(G, p.id, +k); if (!d || (d.type === 'satellite' && f.sat)) continue; pw += f.ships[k] * (rsh.shipPower(G, d) || 0); } hx.pw = Math.round(pw); }
   // (rs.graphStanding, 3.0.1: SaveGraphInfo @a6732 keeps, from 2010, where the player stands in each technology: the others still in the game
-  // whose level (the Compare Players table) is not above his, t301, and how many others are in, o301; the Graph History draws their share)
-  if (rsh.graphStanding && G.year > 2000 && p.alive && !p.surrendered) {
+  // whose level (the Compare Players table) is below his, one level with him counting half (6 a rival behind, 3 a rival level, of 6 a rival: seen
+  // so in the program's own files, 23 Dec 2026), t301, and how many others are in, o301; the Graph History draws their share)
+  if (rsh.graphStanding && p.alive && !p.surrendered) {
     const others = G.players.filter(q => q !== p && q.alive && !q.surrendered);
-    hx.t301 = tl.map(t => others.filter(q => ((q.tech || {})[t] || 0) <= ((p.tech || {})[t] || 0)).length); hx.o301 = others.length;
+    hx.t301 = tl.map(t => others.reduce((a, q) => { const d = ((p.tech || {})[t] || 0) - ((q.tech || {})[t] || 0); return a + (d > 0 ? 1 : d === 0 ? 0.5 : 0); }, 0)); hx.o301 = others.length;
   }
   p.hist.push({ y: G.year, pop: Math.round(cols.reduce((a, s) => a + s.pop, 0)), cols: cols.length, ships, tech: techSum(p) + p.tech.mini, inc: Math.round(p.lastGross), hx });
   if (p.hist.length > 400) p.hist.shift();
