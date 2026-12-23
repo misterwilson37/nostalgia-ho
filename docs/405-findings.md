@@ -652,3 +652,19 @@ report reads "Gravity: 1.23G. Temp: 72.5°F" or, in °C, as the panel. `docs/dos
 ## The Explored Stars list (October 2026)
 
 Windows: dialog 356 "List of All Explored Stars:" with "Sort By:" (combo box 1132) and "Go To Star"; `FUN_004540a8` collects the stars with a record from 2000 on, sorts them by name and by the box's four sorts (0 metal, 1 quality, 2 gravity, 3 owner), `FUN_0045470f` makes the row record (the same five fields as the Mac's: 100, 75, 75, 75 and 75, "No Climate Info." 150 + 35 + 40). Mac: `ListExploredStars`, `InitStarsList @1001a2`, `MakeOneListedStar`, the popup's value kept in the preferences (+0x8e). The Windows row's draw routine, the list box's owner draw `FUN_004054be` (read 16 Dec 2026), draws each field at the widths before it: a text field with `TextOut` at the row's top + 1, left-aligned (CONFIRMED); the first field, when its kind is not 0, the star's small picture, bitmap 7000 + the star's +0x14, at (2, top + 2). The selected row is black with white text, no frame (a null pen). The five fields are the star's picture (20 wide), the name (100), then the temperature, gravity and metal (75 each), or "No Climate Info." (string 750, 150 wide) and two empty ones (35, 40); no Own / Explored / Enemy column, as the Mac 4.0.5's `MakeOneListedStar @1005d0` and 3.0.1's. The classic page's 4.0.5 list had that column and no picture: fixed (`rules-405.js` `icon`, `status: false`); the Windows look's own window (`js/skins/w95/screen.js` `starsDialog`) left the climate blank for a star never explored, where the original writes "No Climate Info.": fixed, and its Sort By is now the saved choice the classic page keeps (all 16 Dec 2026). `docs/dos-findings.md`, "The explored-stars lists".
+
+## Found with the saved games (23 Dec 2026)
+
+A real Mac 4.0.5 game (Basilisk II, System 7.5.3, 2000 to 2450) set beside the rules, as 3.0.1's had been. What was wrong, and is right now:
+
+- **People in the reports were 1,000 times too many** in six of them: a planet that held or fell in a battle, the supernova's shock wave, the meteor shower
+  and the two biological attacks. The program's own unit is the person; the rules had multiplied by a thousand as if it were thousands.
+- **Battles are fought with the record's own generator.** `DoBattleStage` (@60602) keeps a seed in each battle's record (+0x100) and `DoOneBattle` (@6094e)
+  draws from it: x = (x + 1) × 69069, `RND(a, b)` = a + (x >> 12) mod (b - a + 1) (`GetRandomNumber` @171098, `RND` @1710d0). The remake keeps the seed too
+  (`fight405`, `refight405`). All 61 battles of the real game, fought again here from their records, end as the records say: the ships left, the
+  rounds, the metal and the winner. (Few of them had a colony in the fight.)
+- **The battle window draws a row for each group** (`DrawAllGroups`), not one for each ship type.
+- **My Stats, sent by another player**, gives gravity and temperature against the *reader's* home, as every other figure he sees.
+- **The computers' messages** use the program's own words for each (reports 0x40e to 0x41b), not a general "says".
+- **The Mac's wording differs from Windows' in 48 reports** (STR# 6040 beside the Windows strings, whose id is the Mac's code less 69). The rules had Windows'
+  for both; `js/rules-mac405.js` (`MAC_WORDS`, item 11) puts the Mac's in English. The savings report has "$" on the Mac and none on Windows: each as its program.

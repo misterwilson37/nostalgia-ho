@@ -488,25 +488,20 @@ function modifyAlliances(G, p, to, delta) {
 // FUN_00465607: a canned message (at most 10 a turn); to = 'all' is one
 // message to every other player (the receiver "number of players")
 function say(C, to, code, text, extra) {
-  const { G, p } = C;
-  if (to === 'all') {
-    const lim = C.rs.chatLimit;
-    if (lim && (p.chatThisTurn || 0) >= lim) return;
-    p.chatThisTurn = (p.chatThisTurn || 0) + 1;
-    for (const q of G.players) {
-      if (q.id === p.id) continue;
-      if (q.human) E.msg(G, q.id, E.report(55, p.name, text), { icon: 'bad' + p.face + '_' + (p.female ? 1 : 0), chat: true });
-      (q.news = q.news || []).push(Object.assign({ type: 'chat', from: p.id, text, code }, extra || {}));
-    }
-    return;
+  const { G, p } = C, W = E.rules(G).cannedChat /* (the Mac's words on Mac 4.0.5) */, x = extra || {};
+  if (!E.feature(G, 'chat') || (to !== 'all' && (!G.players[to] || to === p.id))) return;
+  const lim = C.rs.chatLimit;
+  if (lim) { if ((p.chatThisTurn || 0) >= lim) return; p.chatThisTurn = (p.chatThisTurn || 0) + 1; }
+  // (the reports are the Send Message window's own, 0x40e.. and 0x41e.., whoever sends: GetReportString @1507d4, FUN_0046ec5a; until 23 Dec 2026 the remake gave a
+  // computer's as 5.0's "%s says: %s")
+  const m = Object.assign({ from: p.id, to, code, text, a: x.subject != null ? x.subject : x.star != null ? x.star : 0 }, x);
+  for (const q of G.players) {
+    if (q.id === p.id || (to !== 'all' && q.id !== to)) continue;
+    if (code === 0x419 && q.human) (q.knows405 = q.knows405 || {})[p.id] = 1; // (a computer's My Stats: the human now knows its home, Mac DoOneTurn @c0142)
+    if (q.human) E.msg(G, q.id, W.said(G, m, q.id), { icon: p.human ? 'm9024' : 'bad' + p.face + '_' + (p.female ? 1 : 0), chat: true });
+    (q.news = q.news || []).push(Object.assign({ type: 'chat', from: p.id, text, code }, x));
   }
-  const q = G.players[to];
-  if (!q || to === p.id) return;
-  if (code === 0x419 && q.human) (q.knows405 = q.knows405 || {})[p.id] = 1; // (a computer's My Stats: the human now knows its home, Mac DoOneTurn @c0142)
-  const before = (q.news || []).length;
-  if (E.sendChat(G, p.id, to, text) === 'limit') return;
-  const n = q.news || [];
-  if (n.length > before) Object.assign(n[n.length - 1], { code }, extra || {});
+  if (p.human) E.msg(G, p.id, W.told(G, m), { quiet: true });
 }
 // CONFIRMED (FUN_004648d2): the computer reads its own reports since the start
 // of the last turn (FUN_004714c7), by code:

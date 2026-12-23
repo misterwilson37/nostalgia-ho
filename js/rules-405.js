@@ -1154,20 +1154,43 @@ function duel(G, sid, A, Dh, rec) {
     return G.players[o].designs.filter(d => m.has(d)).map(d => ({ d, c: designCost(G, d), n: m.get(d), ids: [] }));
   };
   const SA = side(A), SD = side(Dh);
-  for (const [o, S] of [[A, SA], [Dh, SD]]) for (const e of S) for (let i = 0; i < e.n; i++) { e.ids.push(rec.start.length); rec.start.push({ o, t: e.d.type, did: e.d.id, alive: true }); }
-  const nA = SA.reduce((a, e) => a + e.n, 0), nD = SD.reduce((a, e) => a + e.n, 0);
   // CONFIRMED (FUN_00421430 @0042163c-004216a0): with the Luck option (galaxy
   // +0x16 bit 4) each side's luck is rand(-1, 1) on its Weapons, never -1
   // with smarter generals (player +0x5c bit 8); without it, 0
   const luck = (o) => { if (!G.opts.luck) return 0; const l = RI(G, -1, 1); return G.players[o].flags.generals && l === -1 ? 0 : l; };
   const lA = luck(A), lD = luck(Dh);
-  if (rec && (lA || lD)) rec.lk = [lA, lD]; // (each side's luck in the record's sides order, as 3.0.1's: the battle window's horseshoe or black cat, DoOneBattle's ICON 3141 + luck)
   // the planet fights when the holder owns the star: its people as hit
   // points, the owner's Weapons and Shields
   const planet = Dh === s.owner && s.pop > 0 ? { pop: popU(s), W: G.players[Dh].tech.weapons, S: G.players[Dh].tech.shields } : null;
   const pop = planet ? planet.pop : 0;
+  // the seed of the duel's own generator, kept in its record (+0x100: the next of the game's random numbers, DoBattleStage @60602)
+  const seed = RI(G, 0, 65535) + RI(G, 0, 65535) * 65536;
+  const { winner, rounds, debris, GA, GD } = fight405(G, rec, { A, Dh, SA, SD, lA, lD, planet, seed });
+  const surv = new Map(); let planetLeft = 0;
+  for (const g of (winner === A ? GA : winner === Dh ? GD : [])) {
+    if (g.planet) { planetLeft = g.hp; continue; }
+    surv.set(g.d, (surv.get(g.d) || 0) + g.n);
+  }
+  const survId = new Map(); for (const [d, n] of surv) survId.set(d.id, n);
+  const power = (cls) => { let a = 0; for (const [d, n] of surv) if (cls == null || cls.includes(CLASS[d.type])) a += n * att405(G, d); return a; };
+  const survN = [...surv.values()].reduce((a, n) => a + n, 0), sum = (S) => S.reduce((a, e) => a + e.n, 0);
+  makeResultMessages(G, sid, { A, Dh, nA: sum(SA), nD: sum(SD), winner, rounds, debris, pop, planetLeft, W: planet ? planet.W : 0, power, survN, survId, planet, yr, bid: rec.id });
+  return winner;
+}
+// CONFIRMED (GetRandomNumber @171098, RND @1710d0): the program's generator, x = (x + 1) * 69069; RND(a, b) is a + (x >> 12, unsigned) mod (b - a + 1)
+const rand405 = (seed) => { let x = seed >>> 0; return (a, b) => { x = (Math.imul(x, 69069) + 69069) >>> 0; return a + (x >>> 12) % (b - a + 1); }; };
+// the fight itself (DoOneBattle @6094e, FUN_00422339), from what its record holds (js/ho4-save.js reads and writes them): the generator is set going from the record's
+// seed and put back after (the battle window's stars are drawn from the other one, aSynchRand: CalcBattleStars @642e6), so a duel can be fought again from its record,
+// here and in the program, and ends the same (ReviewBattle does just that)
+function fight405(G, rec, { A, Dh, SA, SD, lA, lD, planet, seed }) {
+  const RND = rand405(seed);
+  rec.re = { seed, A, D: Dh, ships: [SA, SD].map(S => S.map(e => [e.d.id, e.n])), lk: [lA, lD], php: planet ? planet.pop : 0, pW: planet ? planet.W : 0, pS: planet ? planet.S : 0 };
+  for (const [o, S] of [[A, SA], [Dh, SD]]) for (const e of S) for (let i = 0; i < e.n; i++) { e.ids.push(rec.start.length); rec.start.push({ o, t: e.d.type, did: e.d.id, alive: true }); }
+  if (lA || lD) rec.lk = [lA, lD]; // (each side's luck in the record's sides order, as 3.0.1's: the battle window's horseshoe or black cat, DoOneBattle's ICON 3141 + luck)
   const groups = calculateGroups(SA, SD, planet, lA, lD, A, Dh);
   const GA = groups[0], GD = groups[1];
+  // (display only: each side's groups, a group's ship numbers or -1 for the colony: the battle window draws a row a group, DrawAllGroups; seen beside Mac 4.0.5's, 23 Dec 2026)
+  rec.grp = [GA, GD].map(L => L.bad ? [] : L.map(g => g.planet ? -1 : g.ids.slice()));
   // CONFIRMED (FUN_00422339): rounds while both sides have groups left; each
   // round, from the fastest speed down to 0, the attacker's groups of that
   // speed fire, then the defender's (the planet only as the defender's last
@@ -1180,26 +1203,28 @@ function duel(G, sid, A, Dh, rec) {
     rounds++;
     const ev = [];
     for (let v = maxV; v >= 0; v--) {
-      for (let i = 0; i < GA.length; i++) if (GA[i].V === v) shoot(G, GA[i], GD, 0, tgt, ev, (m) => { debris += m; });
-      for (let i = 0; i < GD.length; i++) if (GD[i].V === v && (!GD[i].planet || aliveD === 1)) shoot(G, GD[i], GA, 1, tgt, ev, (m) => { debris += m; });
+      for (let i = 0; i < GA.length; i++) if (GA[i].V === v) shoot(G, RND, GA[i], GD, 0, tgt, ev, (m) => { debris += m; });
+      for (let i = 0; i < GD.length; i++) if (GD[i].V === v && (!GD[i].planet || aliveD === 1)) shoot(G, RND, GD[i], GA, 1, tgt, ev, (m) => { debris += m; });
       for (const g of GA) if (g.n0 !== g.n) { g.n0 = g.n; if (g.n === 0) aliveA--; }
       for (const g of GD) if (g.n0 !== g.n) { g.n0 = g.n; if (g.n === 0) aliveD--; }
     }
-    if (rec.rounds.length < 60) { rec.rounds.push(ev); const pg = GD.find(g => g.planet); rec.popR.push(pg ? pg.hp / 1000 : s.pop); }
+    if (rec.rounds.length < 60) { rec.rounds.push(ev); const pg = GD.find(g => g.planet); rec.popR.push(pg ? pg.hp / 1000 : rec.pop0); }
     if (rounds > 100000) break;
   }
   const winner = aliveA < 1 ? (aliveD < 1 ? -1 : Dh) : A;
-  const surv = new Map(); let planetLeft = 0;
-  for (const g of (winner === A ? GA : winner === Dh ? GD : [])) {
-    if (g.planet) { planetLeft = g.hp; continue; }
-    surv.set(g.d, (surv.get(g.d) || 0) + g.n);
-  }
-  const survId = new Map(); for (const [d, n] of surv) survId.set(d.id, n);
   for (const g of GA.concat(GD)) if (!g.planet) for (let i = g.n; i < g.ids.length; i++) rec.start[g.ids[i]].alive = false;
-  const power = (cls) => { let a = 0; for (const [d, n] of surv) if (cls == null || cls.includes(CLASS[d.type])) a += n * att405(G, d); return a; };
-  const survN = [...surv.values()].reduce((a, n) => a + n, 0);
-  makeResultMessages(G, sid, { A, Dh, nA, nD, winner, rounds, debris, pop, planetLeft, W: planet ? planet.W : 0, power, survN, survId, planet, yr, bid: rec.id });
-  return winner;
+  // (@610a0-611c0: only the winner's survivors are counted; a side that fights on with nobody left has none)
+  const left = (S, L, o) => S.map(e => winner !== o ? 0 : L.reduce((a, g) => a + (g.d === e.d && !g.planet ? g.n : 0), 0)), pg = GD.find(g => g.planet);
+  Object.assign(rec.re, { rounds, debris, win: winner, left: [left(SA, GA, A), left(SD, GD, Dh)], pop1: pg && winner === Dh ? pg.hp : 0 });
+  return { winner, rounds, debris, GA, GD };
+}
+// a duel fought again from its record (re: as fight405 keeps it), the game untouched: -> its replay
+function refight405(G, R) {
+  const X = R.re, S = X.ships.map((L, k) => L.map(([id, n]) => { const d = getDesign(G, k ? X.D : X.A, id); return { d, c: designCost(G, d), n, ids: [] }; }));
+  const rec = Object.assign({ rounds: [], start: [], popR: [], pop0: X.php / 1000 }, R);
+  const { winner, GA, GD } = fight405(G, rec, { A: X.A, Dh: X.D, SA: S[0], SD: S[1], lA: X.lk[0], lD: X.lk[1], planet: X.php > 0 ? { pop: X.php, W: X.pW, S: X.pS } : null, seed: X.seed });
+  const n = (L) => L.reduce((a, g) => a + (g.planet ? 0 : g.n), 0), sv = { [X.A]: winner === X.A ? n(GA) : 0, [X.D]: winner === X.D ? n(GD) : 0 }, all = (k) => X.ships[k].reduce((a, e) => a + e[1], 0);
+  return Object.assign(rec, { survivors: sv, lost: { [X.A]: all(0) - sv[X.A], [X.D]: all(1) - sv[X.D] }, pop1: rec.re.pop1 / 1000, planetDied: X.php > 0 && rec.re.pop1 === 0, end: rec.start.map(u => u.alive ? 1 : 0) });
 }
 // CONFIRMED (FUN_00423878, FUN_00423b52): each side's ships are cut into
 // groups of at most N of one design, from the last design in the list to the
@@ -1242,13 +1267,13 @@ function calculateGroups(SA, SD, planet, lA, lD, A, Dh) {
 // the planet, which is the target only if nothing else is left). (The Mac
 // 4.0.5's PickTarget @61f86 looks for the first Tanker group between the two:
 // docs/405-findings.md, "Mac 4.0.5 differs".)
-function pickTarget(G, T) {
+function pickTarget(G, RND, T) {
   const c = T.findIndex(g => g.type === 'colony' && g.n > 0); if (c >= 0) return c;
   // (Mac 4.0.5, rs.tankerTarget: PickTarget @61f86-61fee, class 3, then Satellites)
   if (E.rules(G).tankerTarget) { const t = T.findIndex(g => g.type === 'tanker' && g.n > 0); if (t >= 0) return t; }
   const s = T.findIndex(g => g.type === 'satellite' && g.n > 0); if (s >= 0) return s;
   if (!T.length) return -1;
-  const i0 = RI(G, 0, T.length - 1);
+  const i0 = RND(0, T.length - 1);
   let pl = -1;
   for (let j = 0; j < T.length; j++) {
     const i = (i0 + j) % T.length, g = T[i];
@@ -1263,7 +1288,7 @@ function pickTarget(G, T) {
 // max(1, (0-20 + 5W + 10) x hit / 6) damage, a ship dying when the damage
 // reaches its hit points (what is left over is lost), a fifth of its metal
 // becoming debris
-function shoot(G, g, T, k, tgt, ev, addDebris) {
+function shoot(G, RND, g, T, k, tgt, ev, addDebris) {
   // (display only, for the battle windows: what FUN_00424088 draws with the program's defaults, graphicBattles 1 and groupBattleShots
   // 1, as 3.0.1's HaveGroupShoot (rules-301 shoot): a shot is drawn when it empties its target group (sound 3003, FUN_00428118's
   // ovals) and at the volley's last shot (3003 when that shot killed a ship or emptied the planet; 3002 at the planet; else by the
@@ -1276,20 +1301,20 @@ function shoot(G, g, T, k, tgt, ev, addDebris) {
   let vol = 0, pre = [];
   const put = (e) => { if (ev.length < 80) { if (pre.length) e.pre = pre; ev.push(e); } pre = []; };
   for (let i = 0; i < g.n0; i++) for (let j = 0; j < g.shots; j++) {
-    if (tgt[k] < 0) tgt[k] = pickTarget(G, T);
+    if (tgt[k] < 0) tgt[k] = pickTarget(G, RND, T);
     if (tgt[k] < 0) continue;
     const t = T[tgt[k]], h = HIT[clamp(g.W + 25 - t.S, 0, 50)];
     const si = g.planet ? -1 : g.ids[i % Math.max(1, g.ids.length)];
     const last = i === g.n0 - 1 && j === g.shots - 1;
     if (t.planet) {
-      const dmg = Math.min(t.hp, (RI(G, 0, 20) + g.W * 5 + 10) * h * 4);
+      const dmg = Math.min(t.hp, (RND(0, 20) + g.W * 5 + 10) * h * 4);
       t.hp -= dmg; t.pdm = (t.pdm || 0) + dmg;
       if (t.hp === 0) t.n = 0;
       if (t.n === 0 || last) put(Object.assign({ a: g.o, si, p: 1, snd: t.n === 0 ? 3003 : 3002, dm: t.pdm, php: t.hp }, last ? { l: 1 } : null));
       else if (pre.length < 100) pre.push({ si, p: 1, snd: 3002, dm: t.pdm, php: t.hp });
       if (t.n === 0) vol = 0;
     } else {
-      const dmg = Math.max(1, trunc((RI(G, 0, 20) + g.W * 5 + 10) * h / 6));
+      const dmg = Math.max(1, trunc((RND(0, 20) + g.W * 5 + 10) * h / 6));
       t.dmg += dmg; vol += dmg;
       let killed = 0;
       const ti = t.ids[Math.max(0, t.n - 1)];
@@ -1387,7 +1412,7 @@ function makeResultMessages(G, sid, x) {
     if (winner === Dh) {
       resolveVictor(G, sid, Dh, x.survId);
       if (pop === 0) { if (P.human) msg(G, Dh, `You won a battle at ${s.name}.  You lost ${nD - survN} of your ships.  ${name(A)} lost ${nA}.`, { icon: 'p3000', star: sid, battle: x.bid, won: true }); }
-      else if (P.human) msg(G, Dh, `${s.name} survived an enemy attack from ${name(A)}.  You lost ${nD - survN} of your ships.  ${name(A)} lost ${nA}.  You lost ${num(G, (pop - planetLeft) * 1000)} people.`, { icon: 'p3000', star: sid, battle: x.bid, won: true });
+      else if (P.human) msg(G, Dh, `${s.name} survived an enemy attack from ${name(A)}.  You lost ${nD - survN} of your ships.  ${name(A)} lost ${nA}.  You lost ${num(G, pop - planetLeft)} people.`, { icon: 'p3000', star: sid, battle: x.bid, won: true });
       if (!own) fallOnto(P, Dh);
       else {
         setPopU(s, planetLeft);
@@ -1408,7 +1433,7 @@ function makeResultMessages(G, sid, x) {
       if (own) setPopU(s, 0);
       if (pop === 0) { if (P.human) msg(G, Dh, `You lost a battle at ${s.name}.  You lost ${nD} of your ships.  ${name(A)} lost ${nA - (winner === A ? survN : 0)}.`, { icon: 'm9025', star: sid, battle: x.bid, won: false }); }
       else {
-        if (P.human) msg(G, Dh, `${name(A)} destroyed your colony at ${s.name}.  You lost ${nD} of your ships. ${name(A)} lost ${nA - (winner === A ? survN : 0)}.  You lost ${num(G, pop * 1000)} people.`, { icon: 'm9036', sound: 2001, star: sid, battle: x.bid, won: false });
+        if (P.human) msg(G, Dh, `${name(A)} destroyed your colony at ${s.name}.  You lost ${nD} of your ships. ${name(A)} lost ${nA - (winner === A ? survN : 0)}.  You lost ${num(G, pop)} people.`, { icon: 'm9036', sound: 2001, star: sid, battle: x.bid, won: false });
         if (AI.note) AI.note(G, P, { code: 0x3f3, by: A });
       }
       if (pop < 1) {
@@ -1796,7 +1821,7 @@ function reactToSupernova(G, p, armFired, thrown) {
     if (!m) continue;
     const kill = Math.min(popU(s), Math.imul(m, RI(G, 40, 60)));
     setPopU(s, popU(s) - kill); if (p.st405) p.st405.k += kill;
-    if (p.human) msg(G, p.id, `The shock wave from the supernova threw ${num(G, m)} metal at ${s.name}, killing ${num(G, kill * 1000)} people.`, { icon: 'm9036', sound: 8000, star: sid });
+    if (p.human) msg(G, p.id, `The shock wave from the supernova threw ${num(G, m)} metal at ${s.name}, killing ${num(G, kill)} people.`, { icon: 'm9036', sound: 8000, star: sid });
     if (popU(s) === 0) { if (p.human) msg(G, p.id, `The meteor shower destroyed your colony at ${s.name}.`, { icon: 'm9036', sound: 8000, star: sid }); decolonize(G, p, sid); }
     else { p.metal += m; s.metal -= m; }
   }
@@ -1898,7 +1923,7 @@ function income(G, p) {
     if (m > 0) {
       const kill = Math.min(popU(s), m * 50);
       setPopU(s, popU(s) - kill); if (p.st405) p.st405.k += kill;
-      if (p.human) msg(G, p.id, `Oh no!  ${num(G, kill * 1000)} people were killed when a heavy meteor shower hit ${s.name}.`, { icon: 'm9021', sound: 8000, star: sid });
+      if (p.human) msg(G, p.id, `Oh no!  ${num(G, kill)} people were killed when a heavy meteor shower hit ${s.name}.`, { icon: 'm9021', sound: 8000, star: sid });
       if (popU(s) === 0) { if (p.human) msg(G, p.id, `The meteor shower destroyed your colony at ${s.name}.`, { icon: 'm9036', sound: 8000, star: sid }); decolonize(G, p, sid); continue; }
     }
     const before = s.oInc == null ? -7501 : s.oInc;
@@ -1956,8 +1981,8 @@ function colonizeAndExplore(G, p) {
       let eaten = 0;
       while (f.fuel < R && popU(s) >= n * 200 + 100) { f.fuel = Math.min(R, f.fuel + 1); setPopU(s, popU(s) - n * 200); eaten += n * 200; }
       if (eaten) {
-        if (p.human) msg(G, p.id, `Your fleet of ${E.fleetLabel(G, f)} has eaten ${num(G, eaten * 1000)} people while refueling at ${s.name}.`, { icon: 'm9021', star: s.id });
-        if (o !== p.id && G.players[o].human) msg(G, o, `${p.name}'s fleet of biologicals has eaten ${num(G, eaten * 1000)} people while refueling at ${s.name}.`, { icon: 'm9021', star: s.id });
+        if (p.human) msg(G, p.id, `Your fleet of ${E.fleetLabel(G, f)} has eaten ${num(G, eaten)} people while refueling at ${s.name}.`, { icon: 'm9021', star: s.id });
+        if (o !== p.id && G.players[o].human) msg(G, o, `${p.name}'s fleet of biologicals has eaten ${num(G, eaten)} people while refueling at ${s.name}.`, { icon: 'm9021', star: s.id });
       }
       continue;
     }
@@ -2112,6 +2137,8 @@ function canned405(words) {
     // (My Stats, 0x419: Mac DoOneTurn @c0142 puts the sender's home gravity and temperature in the receiver's header (+0x77c, +0x7a4): a human's
     // players list then shows them under the sender's name, as for a best buddy)
     stats: (G, q, from) => { if (q.human && from !== q.id) (q.knows405 = q.knows405 || {})[from] = 1; },
+    // CONFIRMED (GetReportString @1515b2): the gravity as a part of the reader's home's (x 100 / +0x32) and the temperature against it (CreateTempString), as for a star explored
+    seen: (G, m, r) => { const q = G.players[r]; return q ? { g: trunc(m.g * 100 / g100(q.homeG)), t: m.t + 720 - t10(q.homeT) } : m; },
     prompts: [P[0], P[1]],
     actions: [S(L[0], star), S(L[1], star), S(L[2], who), S(L[3], who), S(L[4], [[P[2], 'owned']]), S(L[5]), S(L[6]), S(L[7], star), S(L[8]), S(L[9]), S(L[10]), S(L[11]),
       S(L[12], [[P[4], 'players'], [P[5], 'nearby']]), S(L[13], [[P[2], 'known']]), Object.assign(S(L[14], [[P[2], 'text', 24]]), { at: 15 })],
@@ -2501,7 +2528,7 @@ const TIME_LIMIT_405 = {
   },
 };
 E.registerRules('405', Object.assign({}, D, {
-  duelSeed: null,
+  duelSeed: 'h4', refight405, // (each duel draws a seed and is fought from it: fight405)
   boxBeforeReport: false, // (Windows 4.0.5's step, before @90255 of its all.c, selects the star, then runs the report's action; the Mac 4.0.5 keeps the older order)
   // CONFIRMED (FUN_0045a5d6; the Mac's DoVBarClick @5060c): a drag on a research bar goes round while the button is down, moved or not (rs.dragTech, js/rules-dos.js)
   vbarPoll: true,

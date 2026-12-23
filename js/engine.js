@@ -1332,7 +1332,7 @@ function deliverCanned(G, r, order) {
   if (!C || !q) return;
   for (const p of order || G.players) for (const m of p.outbox || []) {
     if (cannedFor(G, m, r)) {
-      msg(G, r, C.said(G, m), { icon: p.human ? 'm9024' : 'bad' + p.face + '_' + (p.female ? 1 : 0), chat: true });
+      msg(G, r, C.said(G, m, r), { icon: p.human ? 'm9024' : 'bad' + p.face + '_' + (p.female ? 1 : 0), chat: true });
       (q.news = q.news || []).push(Object.assign({ type: 'chat', from: m.from, text: m.text || '' }, C.news ? C.news(G, m) : {}));
       if (C.effect) C.effect(G, m, q);
     }
@@ -1349,9 +1349,9 @@ function cannedSteps(o) {
   const said = o.said || ['I want %s.', 'You take %s.', 'I like %p.', 'I hate %p.', 'I own %s.', 'I need money.', 'I need metal.', 'Let’s attack %s.', 'Thank You!', 'Sorry!', '#!$@*$&@•™!', 'I like planets that are %g.', 'I saw %p at %s!', 'Look at %s.'].map(t => `%n says, “${t}”`);
   const told = o.told || ['You told %t that you want %s.', 'You told %t that you don’t want %s.', 'You told %t that you like %p.', 'You told %t that you hate %p.', 'You told %t that you own %s.', 'You told %t that you need money.', 'You told %t that you need metal.', 'You told %t, “Let’s attack %s.”', 'You told %t, “Thank You!”', 'You told %t, “Sorry!”', 'You said “#!$@*$&@•™!” to %t.', 'You told %t what gravity and temperature you prefer.', 'You told %t you saw %p at %s.', 'You told %t all about %s.'];
   const base = o.base || 0x40a, groups = o.groups || [['all', 'Everyone']];
-  const fill = (G, t, m) => t.replace(/%[sptgnx]/g, (k) => k === '%n' ? who(G, m.from) : k === '%x' ? m.text : k === '%s' ? star(G, m.code - base === 12 ? m.b : m.a)
+  const fill = (G, t, m, x = m) => t.replace(/%[sptgnx]/g, (k) => k === '%n' ? who(G, m.from) : k === '%x' ? m.text : k === '%s' ? star(G, m.code - base === 12 ? m.b : m.a)
     : k === '%p' ? who(G, m.a) : k === '%t' ? (groups.find(g => g[0] === m.to) || [0, who(G, m.to)])[1]
-    : `${Math.trunc(m.g / 100)}.${String(m.g % 100).padStart(2, '0')}G and ${tempToken(m.t)}`);
+    : `${Math.trunc(x.g / 100)}.${String(x.g % 100).padStart(2, '0')}G and ${tempToken(x.t)}`); // (x: the figures as the reader's own home reads them, o.seen: 4.0.5)
   const S = (label, parts) => ({ label, parts: parts || [] });
   const actions = o.actions || [S('I Want', [['Which Star?', 'nearby']]), S('You Take', [['Which Star?', 'nearby']]), S('I Like', [['Who?', 'players']]), S('I Don’t Like', [['Who?', 'players']]),
     S('I Own', [['Which Star?', 'owned']]), S('I Need Money'), S('I Need Metal'), S('Let’s Attack', [['Which Star?', 'nearby']]), S('Thank You'), S('Sorry'), S('#!$@*$&@•™!'), S('My Stats'),
@@ -1367,7 +1367,7 @@ function cannedSteps(o) {
       if (i === 11) { const p = G.players[from]; m.g = Math.max(1, Math.round(p.homeG * 100)); m.t = Math.round(p.homeT * 10); }
       return m;
     },
-    said: (G, m) => fill(G, said[m.code - base], m),
+    said: (G, m, r) => fill(G, said[m.code - base], m, o.seen && m.g != null && r != null ? o.seen(G, m, r) : m),
     told: (G, m) => fill(G, told[m.code - base], m),
     // the computers read the code and its parts (js/ai-301.js chatCode)
     news: (G, m) => ({ code: m.code, subject: m.a, star: m.a, g: m.g, t: m.t }),
