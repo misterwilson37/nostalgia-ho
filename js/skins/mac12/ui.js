@@ -6057,9 +6057,6 @@ window.HOMAC12 = {
   nameStarLayout,
   // (ALRT 5040 / 5041: "Congratulations! You have conquered the galaxy!" with PICT 3030 / 3530 and OK; ALRT 5050 / 5051: "Unfortunately, you have been
   // eliminated from the game…" with PICT 3040 / 3540 and "Oh, well…": the colour ones are the odd ids)
-  // (1.2F, Basilisk II 20 Dec 2026, audit/mac-1.2F/captures-basilisk-2026-12-20/ 04-06: the step from the report before the winner's opens the win box
-  // over that report's bubble, then Name a Star, then the bubble on the winner's report; 2.0.1 not seen)
-  winOverLastReport: () => own() && !V2 && own12Rules(),
   youWonLayout(kind, Y, done) {
     if (!own() || !G() || !own12Rules()) return false;
     // (1.2F: 5040 / 5050 name PICT 3030 / 3040 of its lost colour pictures' file; 5041 / 5051 name 3530 / 3540, which its own file has: Jake's System 6 shot168)

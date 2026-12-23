@@ -29,7 +29,9 @@ without the originals' files. The originals' saves used below are in the private
 - **The Amiga's** has the same records with the bytes the other way round. Its 2.1 (the English 1.05) opens and writes PC files too; its line of text ends LF where a PC's ends CR LF. DOS and Windows
   don't know the Amiga's.
 - **The Macs'** (1.2F, 2.0.1) are not `.HO!` files: the same header record (0x61a bytes, the same cipher) at the front of a file with no line of text, known only by its type, `SH2` and the sign for a
-  partial derivative (`OpenGame` @100320, `ReadGalaxyInfo` @1003d4; 3.0.1 has `SH3`, 4.0.5 `SH4`). None is at hand, and the remake doesn't read them.
+  partial derivative (`OpenGame` @100320, `ReadGalaxyInfo` @1003d4; 3.0.1 has `SH3`, 4.0.5 `SH4`). The rest of the 1.2F's is in the file's resource fork: `PlYr` and `ViEw` 1000 and up, each player's
+  whole block with the Amiga's fields (the private repo's `emulators/system75/ho-save/hosave.py`, made to edit one). So a Mac file copied off its disk without its resource fork has lost the players. No sample is kept, and the remake
+  doesn't read them: **open**, if Jake wants it (it would take a MacBinary or a disk image).
 - **In the remake:** a file opened in another version's look asks "This game was saved by Spaceward Ho! 2.0 (Windows 3.1). Play it in that version's own look?" (`askLook`, `js/skins/classic/ui.js`). Its own look
   switches the skin and goes on with the game; This look, or closing the box, opens it where you are. The rules are the file's own either way (`dos` or `amiga`).
 - **Not done: another version's rules** (a 2.0 game carried on by 5.0.5's, say). The file has no such thing as Radical research or a nova, so the remake would have to make them up. Jake's to decide.

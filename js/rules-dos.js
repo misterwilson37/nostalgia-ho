@@ -2250,6 +2250,9 @@ function battlePanel20(opt) {
 const BATTLE_PANEL_DOS = battlePanel20({ name: 15, cls: 11, dots: '...', cols: 'mac', shade: true }), BATTLE_PANEL_MAC = battlePanel20({ dots: '…', cols: 'mac', shade: true }), BATTLE_PANEL_WIN = battlePanel20({ dots: '...', cols: 'mac', shade: true });
 
 E.registerRules('dos', Object.assign({}, O, {
+  // the step to a report of the end (won, eliminated) opens its boxes first, over the report before, then draws the bubble and plays its sound: WINHO FUN_10c0_116b
+  // (FUN_10c0_12de before FUN_10c0_0f08, FUN_10c0_0c50), Amiga 0x10f736, GoToNextAnnouncement of Mac 1.2F @131406, 2.0.1 @13135e, 3.0.1 @161bc8, 4.0.5 @152184 (seen in 1.2F, 20 Dec 2026)
+  boxBeforeReport: true,
   // the auto play commands of 2.0 (DOS and Windows: Options > Auto Play…; Mac 2.0.1: doAutoPlayDialog @12243c), kept by 2.0.1, 3.0.1 and
   // 4.0.5, which are made from these rules: Auto Play, and no Play One Turn (none of their menus has it)
   autoPlayOwn: { auto: true, turn: false },

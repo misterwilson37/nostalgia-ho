@@ -2501,6 +2501,7 @@ const TIME_LIMIT_405 = {
   },
 };
 E.registerRules('405', Object.assign({}, D, {
+  boxBeforeReport: false, // (Windows 4.0.5's step, before @90255 of its all.c, selects the star, then runs the report's action; the Mac 4.0.5 keeps the older order)
   // CONFIRMED (FUN_0045a5d6; the Mac's DoVBarClick @5060c): a drag on a research bar goes round while the button is down, moved or not (rs.dragTech, js/rules-dos.js)
   vbarPoll: true,
   // CONFIRMED (the profile's fallbacks at FUN_0047d8e8's callers: reviewBattles 1; shot 040 has Review ticked): Review Announced

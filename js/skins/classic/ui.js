@@ -2260,10 +2260,14 @@ function renderMsg0() {
     card.append(body);
     const next0 = () => { if (m.star != null) { UI.sel = m.star; renderPanel(); } UI.msgIdx++; if (!(typeof T.quietNext === 'function' ? T.quietNext() : T.quietNext)) Sound.play(7001); renderMsg(); draw(); };
     // the winner's report has opened the version's win windows as it came up (below); a Next that finds them still pending opens them
-    // (T.winOverLastReport(): a skin whose program opens the win windows as the step leaves the report before the winner's, over that
-    // report's bubble, and shows the winner's report once they close: 1.2F, Basilisk II 20 Dec 2026)
-    const nx = UI.inbox[UI.msgIdx + 1], winNext = () => !!(T.winOverLastReport && T.winOverLastReport() && winReport(nx) && winPending() && !UI.modal);
-    const next = () => (winReport(m) && winPending()) || winNext() ? openWinWindows(next0) : next0();
+    // (rs.boxBeforeReport: 1.2 to the Mac 4.0.5 open the win windows, and the You Lost one, as the step leaves the report before, over that
+    // report's bubble, and show the winner's or the loser's report once they close)
+    const nx = UI.inbox[UI.msgIdx + 1], early = () => HO.rules(G).boxBeforeReport && !UI.modal;
+    const next = () => {
+      if ((winReport(m) && winPending()) || (early() && winReport(nx) && winPending())) return openWinWindows(next0);
+      if (early() && lostReport(nx) && !nx.lostSeen) { nx.lostSeen = true; save(); return openYouLost(next0); }
+      next0();
+    };
     card.addEventListener('click', guard(next));
     card.addEventListener('keydown', guard((e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); next(); } }));
     if (m.star != null) { UI.sel = m.star; if (modern()) centerOn(m.star); renderPanel(); draw(); }

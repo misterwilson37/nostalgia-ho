@@ -204,6 +204,7 @@ const FIXES = W.fixes.filter(f => MAC_SLIPS.includes(f.id)).concat([
 
 // Mac 4.0.5 plays 4.0.5's game (js/rules-405.js), with the differences above
 E.registerRules('mac405', Object.assign({}, W, {
+  boxBeforeReport: true, // GoToNextAnnouncement @152184: DoMessageAction, then the bubble and its sound
   // CONFIRMED (InitStarsList and the preferences' 'Stup' 1000, +0x8e = 2): the Mac keeps the Sort By choice; Windows' new game sets it back
   exploredList: Object.assign({}, W.exploredList, { sortReset: false }),
   // CONFIRMED (GiveTurnEndedWarning @171f80 and its callers): the Mac beeps at the first two refusals and shows STR# 6180.25 at
