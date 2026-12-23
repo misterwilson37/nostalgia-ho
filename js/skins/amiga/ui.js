@@ -990,7 +990,12 @@ function amigaSay(G, m) {
 function afterMsg(box, ctx) {
   const card = box.querySelector('.card'), clock = box.querySelector('.clock');
   const m = ctx.inbox && ctx.inbox[ctx.idx];
-  if (card && m) { const p = card.querySelector('.mtext p'), t = amigaSay(ctx.G, m); if (p && t !== HO.say(ctx.G, m.text)) p.textContent = t; }
+  if (card && m) {
+    const p = card.querySelector('.mtext p'), t = amigaSay(ctx.G, m); if (p && t !== HO.say(ctx.G, m.text)) p.textContent = t;
+    // the card wraps as the program's does (FUN_0010f44c -> FUN_0011056a): from Height / 2 + 16 to Width - 3 of its window, which is
+    // 185 x 78 (ks204 shot 162) and doesn't grow: 127 pixels
+    if (p) { p.classList.add('am-wrapped'); amWrap(p, 185 - 3 - (78 >> 1) - 16, 6); }
+  }
   box.classList.toggle('am-cardbox', !!card && !clock);
   box.classList.toggle('am-clockbox', !!clock);
   if (card && !card.classList.contains('end') && !card.classList.contains('waiting') && ctx.idx < ctx.inbox.length - 1) {
@@ -1031,11 +1036,26 @@ function renderNews(inbox) {
   const nw = screenWin('am-news', w('news'), {
     size: { get: () => newsSize, set: (wh) => { newsSize = wh; } },
     close: () => { LS.set(NEWSKEY, '0'); renderNews(null); },
-    zoom: () => { const n = document.getElementById('am-news'); if (n) n.classList.toggle('zoomed'); },
+    zoom: () => { const n = document.getElementById('am-news'); if (n) { n.classList.toggle('zoomed'); newsWrap(n); } },
     depth: () => { LS.set(NEWSKEY, '0'); renderNews(null); },
   }, body);
   if (win && win.classList.contains('zoomed')) nw.classList.add('zoomed');
   if (win) win.replaceWith(nw); else wrap.append(nw);
+  newsWrap(nw);
+}
+// Each row's report wrapped as the program wraps it (FUN_0010ec18 -> FUN_0011056a): the row is the window's inside, from BorderLeft + 1
+// to Width - BorderRight - 2 (FUN_0010ea46), the text from 38 pixels into it; the borders 4 and 18 (the sizing gadget's), measured on
+// the emulator (Reports 240 wide: text box 177). So the box is the window's width less 63, as the window is now (it can be sized).
+// the skin's Amiga pixel inside an element, across (--u) and down (--v)
+function amUnits(host) {
+  const unit = el('span', { style: 'position:absolute;visibility:hidden;width:calc(100 * var(--u));height:calc(100 * var(--v))' }); host.append(unit);
+  const r = unit.getBoundingClientRect(); unit.remove(); return { U: r.width / 100, V: r.height / 100 };
+}
+function newsWrap(nw) {
+  const ps = nw ? [...nw.querySelectorAll('.am-nrow p')] : []; if (!ps.length) return;
+  const U = amUnits(nw).U; if (!U) return;
+  const box = Math.round(nw.getBoundingClientRect().width / U) - 63;
+  for (const p of ps) amWrap(p, box, 6);
 }
 function toggleNews() {
   LS.set(NEWSKEY, newsOpen() ? '0' : '1');
@@ -2016,8 +2036,9 @@ function openGameInfoAm(back) {
 // after a digit stays in the word ("1 humans", "1 Computerplayer(s)."); a word goes on the next line when the words before
 // it, each counted as its width plus the font's TxWidth (7 in HoFont 13, not the 4 of its space), and it pass the box's width;
 // lines are TxHeight (13) apart. (The emulator, 17 Dec 2026: "This is a small, dense / and random galaxy with / 1 humans and /
-// 1 Computerplayer(s).")
-function amWrap(p, width) {
+// 1 Computerplayer(s).") The words are drawn with the font's own space after each (strcat " ", Text): only the count uses TxWidth.
+// The Reports window's rows and the report card wrap with it too (txw 6, HoFont 11; 23 Dec 2026, below).
+function amWrap(p, width, txw = 7) {
   if (!p) return;
   const t = p.textContent, words = [];
   let cur = '', bound = false;
@@ -2038,7 +2059,7 @@ function amWrap(p, width) {
       const wpx = U ? Math.round(probe.getBoundingClientRect().width / U) : 0;
       if (x + wpx > width) { lines.push([]); x = 0; }
       lines[lines.length - 1].push(wd);
-      x += wpx + 7;
+      x += wpx + txw;
     }
     p.textContent = lines.map(l => l.join(' ')).join('\n');
   };

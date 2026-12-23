@@ -320,7 +320,7 @@ html.amiga #msg .card { display: flex; gap: 0; align-items: flex-start; width: c
   background: #fff; border: 0; border-radius: 0; box-shadow: none; color: #000; cursor: pointer;
   border-image: url("../../../assets/skins/amiga/sprites/d5030.png") 4 4 4 4 fill / calc(4 * var(--v)) calc(4 * var(--u)); image-rendering: pixelated; }
 html.amiga #msg .card:focus-visible { outline: calc(1 * var(--u)) dotted var(--am-red); outline-offset: 0; }
-html.amiga #msg .card .icon { width: calc(32 * var(--u)); height: calc(32 * var(--v)); margin: calc(12 * var(--v)) calc(14 * var(--u)) 0 calc(4 * var(--u)); }
+html.amiga #msg .card .icon { width: calc(32 * var(--u)); height: calc(32 * var(--v)); margin: calc(5 * var(--v)) calc(9 * var(--u)) 0 0; } /* (FUN_0010f44c: the icon at 14, Height / 2 - 24 = 15 of the 185 x 78 window, the text from Height / 2 + 16 = 55; ks204 shot 162 the same, 23 Dec 2026. It had been at 18, 22 and the text at 64) */
 html.amiga #msg .card .bigicon, html.amiga #msg .card .jpg { width: calc(80 * var(--u)); height: auto; margin-right: calc(6 * var(--u)); }
 html.amiga #msg .card .mtext { flex: 1; min-width: 0; }
 html.amiga #msg .card .mtext, html.amiga #msg .card .mtext p, html.amiga #msg .card button { font: inherit; }
@@ -344,7 +344,8 @@ html.amiga #am-news .am-sbody { height: calc(100% - 16 * var(--v)); border-right
 html.amiga .am-nwrap { position: absolute; inset: 0; }
 html.amiga .am-nlist { position: absolute; left: 0; top: 0; right: calc(16 * var(--u)); bottom: 0; overflow: hidden; }
 html.amiga .am-nrow { display: flex; gap: calc(10 * var(--u)); align-items: flex-start; padding: calc(8 * var(--v)) calc(4 * var(--u)) calc(4 * var(--v)) calc(2 * var(--u)); min-height: calc(40 * var(--v)); cursor: pointer; }
-html.amiga .am-nrow p { margin: 0; line-height: calc(11 * var(--v)); }
+html.amiga .am-nrow p { margin: 0; line-height: calc(11 * var(--v)); white-space: pre; } /* (newsWrap: the program's own lines, FUN_0011056a) */
+html.amiga #msg .card .mtext p.am-wrapped { white-space: pre; }
 html.amiga .am-nicon { width: calc(32 * var(--u)); height: calc(32 * var(--v)); flex: none; }
 html.amiga .am-nwrap > .am-prop { position: absolute; right: 0; top: 0; width: calc(16 * var(--u)); height: 100%; }
 

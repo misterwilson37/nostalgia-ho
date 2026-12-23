@@ -686,9 +686,16 @@ What changed (each from the emulator unless a routine is named):
 - The window body's left border is drawn as a shadow (a 1.99-pixel border rounds down to 1 in Chrome).
 
 **Open** (22 Dec 2026):
-- **Reports' text wrap**: the program wraps each report with its own routine (`FUN_0010ec18` calls `FUN_0011056a`, the box from 38
+- ~~**Reports' text wrap**: the program wraps each report with its own routine (`FUN_0010ec18` calls `FUN_0011056a`, the box from 38
   pixels into the row to its right), lines 11 rows apart; the remake wraps as the browser does ("…Amiga version 2.1 by / …" where the
-  program has "…Amiga version / 2.1 by …"). Needs the report font's TxWidth, not read yet.
+  program has "…Amiga version / 2.1 by …"). Needs the report font's TxWidth, not read yet.~~ **Done 23 Dec 2026:** the skin's `amWrap`
+  (Game Information's) now takes the TxWidth (HoFont 11's is 6, its space 3) and wraps the Reports rows and the card. The row is the
+  window's inside from BorderLeft + 1 to Width − BorderRight − 2 (`FUN_0010ea46`); with the borders measured on the emulator (4 and
+  18), the box is the window's width less 63, 177 for 240. A word is counted as its width + 6 but drawn with a 3-pixel space (strcat
+  " " and Text: the emulator's columns match the font drawn with 3, not 6). The card (`FUN_0010f44c`) wraps from Height / 2 + 16 to
+  Width − 3 of its 185 × 78 window: 127. Now "Spaceward Ho! Amiga version / 2.1 by Stefan Bebbo Franke." as `raw-normal.png` has it,
+  and "The game has been / updated to the year / 2150." as ks204 shot 162. **The card's icon and text** had been 4 and 9 pixels right
+  and the icon 7 rows low; now at 14, 15 and 55, as `FUN_0010f44c` and shot 162 put them.
 - **The players list after a click**: a click moves the selection (no handler of its own); the emulator then drew a red ring round the
   clicked row and Comp 0 no longer pressed in. Not copied.
 - **The ASL requester** (301 × 222 on the emulator against the skin's 277 × 211, from Jake's captures): not lined up yet.
