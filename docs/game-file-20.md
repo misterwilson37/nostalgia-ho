@@ -216,7 +216,7 @@ FS-UAE, Kickstart 2.04, the English 2.1 (`emulators/`). Each file was opened wit
 **Mac 3.0.1, done 23 Dec 2026.** A copy of 3.0.1 patched so that `RND(a, b)` always gives `a + (b - a + 1) * F / 32768`, but in a battle's own shots, which run from the seed in the
 battle's record (private repo, `emulators/system75/ho-save/pinned/`). `node tools/save-compare.js <F> <save> <the next year's save> ...` opens the first in the remake with its dice pinned
 the same, plays the turn, writes it, and sets every field (about 3,400: money, metal, planets, fleets, ship types, technology, the computers' working figures, what each player knows, battles, reports, graphs)
-beside the program's. Three values of F, games to 2900, and saves edited for the rare cases (supernovas, deep debt, armageddon, alliances with gifts and messages, surrender, orders): 221 turns, all exact in every field compared (five of them only with the planet list sorted as the turn opens, which the program does and writes when the player did something that year).
+beside the program's. Three values of F, games from 2010 to 2900, and saves edited for the rare cases (supernovas, deep debt, armageddon, alliances with gifts and messages, surrender, orders): 261 turns, all exact in every field compared (five of them only with the planet list sorted as the turn opens, which the program does and writes when the player did something that year).
 The faults it showed: `docs/status-301.md`, "Found by playing the same saves in both". Mac 4.0.5 shares much of that code; what could be read there was fixed with it, but it hasn't been compared
 this way (its saves aren't read yet). Two more things of the file: a star's supernova figure 110 is the year it blew up; the graphs' values are signed bytes.
 
