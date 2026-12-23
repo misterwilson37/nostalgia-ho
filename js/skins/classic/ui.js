@@ -6252,7 +6252,7 @@ function macFile(u, name, next) { // next(null): not a Mac's
     if (!games.length) return next(null);
     if (games.length === 1) return open(games[0]);
     modal('Open…', el('div', null, el('p', null, 'That disk holds several saved games. Which one?'),
-      el('ul', { style: 'list-style: none; margin: 10px 0 0; padding: 0;' }, ...games.map(x => el('li', { class: 'sgame', style: 'margin: 0 0 8px;' }, el('button', { type: 'button', class: 'sopen', translate: 'no', onclick: () => { closeModal(); open(x); } }, el('b', { translate: 'no' }, x.name), ' ', el('span', null, String(x.year))))))), { cls: 'small' });
+      el('ul', { style: 'list-style: none; margin: 10px 0 0; padding: 0;' }, ...games.map(x => el('li', { class: 'sgame', style: 'margin: 0 0 8px;' }, el('button', { type: 'button', class: 'sopen', translate: 'no', onclick: () => { closeModal(); open(x); } }, el('b', null, document.createTextNode(x.name)), ' ', el('span', null, String(x.year))))))), { cls: 'small' });
   }).catch((e) => { console.warn(e); toast('That file isn’t a saved game this remake can read.'); });
 }
 function gameFile(f, next) {
