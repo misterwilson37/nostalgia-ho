@@ -1484,12 +1484,19 @@ function openPlayerList() {
     }),
     ...Array.from({ length: Math.max(0, 7 - G.players.length) }, () => el('div', { class: 'am-plrow am-lempty', 'aria-hidden': 'true' })));
   // the list opens with its first row selected (FUN_00124d5c gives FUN_00121f44 the index 0; the Star List gives -1), drawn pressed in:
-  // the emulator, 22 Dec 2026. (A click moves the selection, with no handler of its own; the look of that is not copied yet.)
+  // the emulator, 22 Dec 2026. A click moves the selection (FUN_00121d88; FUN_00124d5c passes no handler, so nothing else happens):
+  // the clicked row pressed in, Comp 0 out, and the red ring of the last gadget used moves to it from Ok (full-22dec players.png and
+  // pl4.png in the private repo: a click on the fourth row, empty; every row is the same gadget, 23 Dec 2026)
   if (rows.firstElementChild) rows.firstElementChild.classList.add('am-plsel');
+  const ok = btn(w('ok'), () => { a.closeModal(); openCompare(); }, 'am-default');
+  for (const r of rows.children) r.addEventListener('click', () => {
+    for (const x of rows.children) x.classList.remove('am-plsel', 'am-plring');
+    r.classList.add('am-plsel', 'am-plring'); ok.classList.remove('am-default');
+  });
   const iq = IQ[G.opts.iq] || IQ.average;
   const body = el('div', { class: 'am-plist2' }, frame('am-plframe', rows, scroller(rows, true)),
     el('p', { class: 'am-pliq' }, w('iqLine', pick(iq))),
-    el('div', { class: 'am-plbtns' }, btn(w('ok'), () => { a.closeModal(); openCompare(); }, 'am-default')));
+    el('div', { class: 'am-plbtns' }, ok));
   amWin(w('playerList'), body, 'am-wplist');
 }
 

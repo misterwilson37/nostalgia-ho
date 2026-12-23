@@ -696,8 +696,13 @@ What changed (each from the emulator unless a routine is named):
   Width − 3 of its 185 × 78 window: 127. Now "Spaceward Ho! Amiga version / 2.1 by Stefan Bebbo Franke." as `raw-normal.png` has it,
   and "The game has been / updated to the year / 2150." as ks204 shot 162. **The card's icon and text** had been 4 and 9 pixels right
   and the icon 7 rows low; now at 14, 15 and 55, as `FUN_0010f44c` and shot 162 put them.
-- **The players list after a click**: a click moves the selection (no handler of its own); the emulator then drew a red ring round the
-  clicked row and Comp 0 no longer pressed in. Not copied.
+- ~~**The players list after a click**: a click moves the selection (no handler of its own); the emulator then drew a red ring round the
+  clicked row and Comp 0 no longer pressed in. Not copied.~~ **Done 23 Dec 2026:** the list's click handler (English 2.1
+  `FUN_00121d88`) only stores the row; `FUN_00124d5c` passes no handler of its own, so nothing else happens. Sampled row by row in
+  the private repo's `audit/amiga-2.1/captures-ks204-emu/full-22dec/players.png` and `pl4.png`, the clicked row is pressed in (its
+  bevel reversed), Comp 0 comes out, and the red ring of the last gadget used moves from Ok, ok to the row: a row above and below, two
+  pixels at the sides, its top-right corner pixel left out, as round the default. The skin now does the same (`.am-plring`), with
+  room for the ring inside the list's clip and the rows where they were; the sampled pixels match.
 - **The ASL requester** (301 × 222 on the emulator against the skin's 277 × 211, from Jake's captures): not lined up yet.
 - **The main screen** (panels, map frame) not yet compared since this change of rule.
 - ~~The text caret: a block in the program's pen 3; the browser's own here~~ **Done 23 Dec 2026:** the colour is pen 15 (#880000), not 3:
