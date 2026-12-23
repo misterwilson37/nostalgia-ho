@@ -2164,7 +2164,7 @@ function allyArrivals505(G, p) {
   }
 }
 // a record's year: when the star was last looked at (record +0)
-const recYear505 = (k) => k && k.explored && k.seen >= 0 ? 2010 + 10 * k.seen : 0;
+const recYear505 = (k) => k && k.explored && k.seen >= 0 ? 2000 + 10 * k.seen : 0;
 // CONFIRMED (FUN_10078390): for each star the player explored this turn, or
 // saw a battle at this turn, each best buddy whose record is older explores it
 // too (FUN_10078c80 with the player as the finder: "%s has explored %s. ...",

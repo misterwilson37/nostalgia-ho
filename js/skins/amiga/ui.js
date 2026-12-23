@@ -901,7 +901,7 @@ function allyAt({ x, y, view }) {
 // put at the same place, and a press took the last one's, so dragging the marker sent another fleet than the chosen one; 29 Nov 2026)
 function markerAt(f, { x, y, view, mine }) {
   const a = api();
-  if (a && mine && !f.sat) { const here = a.G.fleets.filter(o => o.star === f.star && o.to == null && o.owner === a.ME && !o.sat), rep = here.find(o => o.id === a.UI.selFleet) || here[0]; if (rep && rep.id !== f.id) return null; }
+  if (a && mine && !f.sat) { const here = a.fleetOrder(a.G.fleets.filter(o => o.star === f.star && o.to == null && o.owner === a.ME && !o.sat)), rep = here.find(o => o.id === a.UI.selFleet) || here[0]; if (rep && rep.id !== f.id) return null; }
   const z = zoomOf(view), X = Math.round(x), Y = Math.round(y);
   if (z <= 6) return { x: X - 4, y: Y - 3, w: 9, hidden: true };
   const big = z >= 17, n = big ? 32 : 16;

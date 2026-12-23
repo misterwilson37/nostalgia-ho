@@ -72,6 +72,8 @@ Jake: "you should be able to start a game in 1.2 and move it to the remake and t
   the other. That is the originals' own fault between themselves. The remake writes each program its own kind: the one the game's file came from, else the look it is played in (`--win` on the command line).
 - **Two faults the check found last** (23 Dec 2026, fixed after the runs below): the player's +0x40 (the end has been told) was kept from the file, so "You have just won the game" came twice; and a rule: a fleet that
   a stop did not refuel "is waiting to refuel", where `CheckFleetDestination` plans its last leg again and says "can no longer reach" (`docs/12-findings.md`; 2.0, 3.0.1 and 4.0.5 too).
+- **A computer's character was lost on opening a late game** (found and fixed 23 Dec 2026 with a game passed to 2290, `docs/12-findings.md`, "Played back and forth"): it was known by its five research shares
+  adding up to 1000, which they no longer do once the computer has moved them (odd numbers halved: 93 + 84 + 304 + 304 + 213 = 998). Now by the income it wants from a colony, 33000 to 37000, which never changes.
 - **Tried in the running programs** (figures, fleets, reports and a battle review compared on the screen, End Turn there, read back here; private repo, `audit/saves-there-and-back/`):
 
 | Program | A game begun in the remake | A game begun in the original, played on in the remake |

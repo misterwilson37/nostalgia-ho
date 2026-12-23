@@ -606,6 +606,7 @@ function wheelBox(box) {
 // lost; CSS can't stop that in Firefox, so the drag is cancelled here, over the map, its report card and the panes)
 document.addEventListener('dragstart', (e) => { if (e.target && e.target.closest && e.target.closest('#mapwrap, #panel, .p301x')) e.preventDefault(); });
 function resize() {
+  if (!cv) return; // (a skin that fits its screen to the panel can ask before the map is set up; the map's own ResizeObserver asks again)
   const r = cv.parentElement.getBoundingClientRect();
   dpr = window.devicePixelRatio || 1;
   const [kx, ky] = mapPx();
@@ -621,7 +622,12 @@ function resize() {
   draw();
 }
 // the star selected as a game starts or is loaded: your home; T.openingSel: a skin's own (the iOS app's none)
-function openingSel() { return T.openingSel ? T.openingSel(G, ME) : G.players[ME].homeStar; }
+// (2.0's family: SetupPlayerWindows, 1.2F @10080a, 2.0.1 @100814, Windows FUN_1050_0acc: the first colony in the budget's list, the newest; your home if you have none)
+function openingSel() { return T.openingSel ? T.openingSel(G, ME) : firstColony(me()); }
+function firstColony(p) {
+  const i = (p.slots20 || []).find(k => typeof k === 'number' && G.stars[k] && G.stars[k].owner === p.id);
+  return i != null ? i : G.stars[p.homeStar].owner === p.id ? p.homeStar : (HO.colonies(G, p.id)[0] || G.stars[p.homeStar]).id;
+}
 function fit() {
   if (!G || !mapW) return;
   const pad = 30;
@@ -825,12 +831,14 @@ function draw0() {
     const im = !own && (look.pic || IMG[look.base]);
     if (im) { const z = ps * (look.scale || 1); cx.drawImage(im, x - z / 2, y - z / 2, z, z); }
     // satellites ring
-    if (sats.length && own !== 'all' && !T.satOvals && !(own && T.ownRings)) { // (T.ownRings: drawStar drew them)
+    if (sats.length && own !== 'all' && !T.satOvals && !T.starSigns && !(own && T.ownRings)) { // (T.ownRings: drawStar drew them)
       cx.strokeStyle = T.satRing || (sats.some(f => f.owner === ME) ? 'rgba(120,230,255,0.9)' : 'rgba(255,120,200,0.9)');
       cx.lineWidth = 1.5; cx.beginPath(); cx.ellipse(x, y, ps * 0.62, ps * 0.62, 0, 0, Math.PI * 2); cx.stroke();
     }
     if (own !== 'all' && look.hat && IMG[look.hat]) { const h = ps * 1.18; if (look.hatTint) cx.filter = `brightness(${look.hatTint / 255})`; cx.drawImage(IMG[look.hat], x - h / 2, y - h * 0.62, h, h * (IMG[look.hat].height / IMG[look.hat].width)); if (look.hatTint) cx.filter = 'none'; } // (look.hatTint: a skin's own, the hat's colour as a share of white)
     ovals(true);
+    // (T.starSigns(cx, info): a skin's own signs for your fleets and satellites at a star, on its picture, ps wide; it draws no ring of the page's)
+    if (T.starSigns && own !== 'all') T.starSigns(cx, { s, x, y, ps: ps * (look.scale || 1), view: UI.view, fleets: G.fleets.filter(f => f.star === s.id && f.to == null && f.owner === ME) });
     // an ally's planet: a halo over it, yellow (haloAlly) or, for a best
     // buddy, cyan (haloBuddy). GUESS: where 5.0.5 puts it isn't decompiled;
     // this is where the halos sit in 3.0.1's and 4.0's ally pictures (p506,
@@ -2972,7 +2980,7 @@ function doEndTurn(confirmed) {
   // keep selection valid
   if (UI.selFleet != null && !G.fleets.some(f => f.id === UI.selFleet)) UI.selFleet = null;
   renderPanel(); draw();
-  // T.afterTurn(go): a skin's own windows between the turn and its reports (1.2: the battles to review, DoBattleStage), then go
+  // T.afterTurn(go): a skin's own steps between the turn and its reports (3.0.1: the planets sorted), then go
   if (T.afterTurn) T.afterTurn(() => showMessages()); else showMessages();
 }
 function addTurnNotes(p) {
@@ -3075,7 +3083,7 @@ function takeSeat(id) {
   const p = me();
   if (!p.alive) p.sawEnd = true;
   $('#handover').hidden = true;
-  UI.sel = G.stars[p.homeStar].owner === ME ? p.homeStar : (HO.colonies(G, ME)[0] || G.stars[p.homeStar]).id;
+  UI.sel = firstColony(p);
   UI.selFleet = null; UI.route = null; UI.fitted = false; fit();
   addTurnNotes(p);
   save(); renderPanel(); draw(); showMessages();
@@ -7030,7 +7038,7 @@ function enterTurn(json, turn, prev, opening) {
     hideTitle(); closeScreen(); if (UI.modal && !UI.bug) closeModal();
     if ($('#handover')) $('#handover').hidden = true;
     const p = me();
-    UI.sel = G.stars[p.homeStar].owner === ME ? p.homeStar : ((HO.colonies(G, ME)[0] || G.stars[p.homeStar]).id);
+    UI.sel = firstColony(p);
     if (opening) { UI.selFleet = null; UI.fitted = false; fit(); }
     if (UI.selFleet != null && !G.fleets.some(f => f.id === UI.selFleet)) UI.selFleet = null;
     if (!opening) { awardMasterPoints(); awardEditionPoints(); awardGameCenter(); recordHall(); aiHallRecord(); }

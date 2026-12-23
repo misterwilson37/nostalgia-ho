@@ -23,11 +23,14 @@ function differ(G, B) {
   for (const p of G.players) {
     const q = B.players[to[p.id]], D = [p, q].map(x => x.designs.filter(d => !d.scrapped)); if (!q) { no('player', p.name, null); continue; }
     const f = (x) => [x.name, R(x.savings), R(x.metal), R(x.oInc), R(x.oInterest), !!x.alive, Object.values(x.tprog).slice(0, 5).map(v => R(v)), x.alive ? [R(x.budget.savings, 1000), R(x.budget.tech, 1000), HO.colonies(x === p ? G : B, x.id).map(s => R(x.budget.col[s.id], 1000))] : 0, Object.values(x.chg || { a: 0, b: 0, c: 0 }).map(v => R(v)).sort()]; no('player', f(p), f(q));
+    if (!p.human && p.ai) no('computer', ...[p, q].map(x => [x.iq].concat(Object.entries(x.ai ? { ...x.ai, ...x.ai.tw, tw: 0 } : {}).map(e => e.join(' ')).sort())));
     no('ship types', ...D.map(L => L.map(d => [d.name, d.type, d.R, d.V, d.W, d.S, d.M])));
     no('fleets', ...[[G, p, D[0]], [B, q, D[1]]].map(([g, x, L]) => g.fleets.filter(f => f.owner === x.id && HO.fleetCount(f) > 0).map(f => { const st = (f.to != null ? [f.to] : f.dest != null ? [f.dest] : []).concat(f.path || []), k = Object.keys(f.ships)[0]; return [f.star, L.findIndex(d => d.id === +k), f.ships[k], R(f.fuel), st[0], st[st.length - 1], f.colonists > 0].join(); }).sort()));
     no('messages', ...[[p, id], [q, x => x]].map(([x, m]) => (x.outbox || []).map(o => [m(o.from), m(o.to), o.code >= 0x40e && o.code <= 0x40f ? m(o.a) : o.a, o.code])));
     no('stars known', ...[[p, id], [q, x => x]].map(([x, m]) => G.stars.map(s => { const k = x.know[s.id] || {}; return k.explored ? [m(k.owner), R(k.metal), R(k.g, 100), R(k.t, 10), k.seen] : 0; })));
-    if (p.human) { const L = [p, q].map(x => (x.reportLog || []).concat(x.inbox).map(m => m.text));
+    if (p.human) { // (1.2F's file keeps an exploring report's temperature in tenths of a °C: compared as the version prints it)
+      const inC = (t) => HO.rules(G).id !== '12' ? t : t.replace(/Temp: (-?)(\d+)\.(\d)°F/, (x, s, a, b) => 'Temp: ' + Math.trunc(((s ? -1 : 1) * (+a * 10 + +b) - 324) * 5 / 9) + ' tenths of a °C');
+      const L = [p, q].map(x => (x.reportLog || []).concat(x.inbox).map(m => inC(m.text)));
       const n = Math.min(38, L[0].length, L[1].length); no('reports', ...L.map(x => x.slice(-n))); if (L[0].length < 40) no('reports', L[0].length, L[1].length); }
   }
   for (const b of G.battles.filter(b => b.sides && b.sides.length === 2 && b.year >= G.year - 500)) { const c = B.battles.find(c => c.star === b.star && c.year === b.year && c.duel === b.duel && String(c.sides) === String(b.sides.map(id))); no(`battle ${b.year} at ${G.stars[b.star].name}`, b.sides.map(z => b.survivors[z] || 0).concat(b.rounds.length), c && c.sides.map(z => c.survivors[z] || 0).concat(c.rounds.length)); }
@@ -55,7 +58,9 @@ async function run(name, G, win) {
   if (errs.length) bad++; console.log(`${errs.length ? 'FAIL' : 'ok  '} ${name}: written and read ${n} times to ${G.year}, ${size} bytes`); for (const e of errs.slice(0, 6)) console.log('     ' + e.slice(0, 400));
 }
 (async () => {
-  for (const [rules, win] of Object.keys(WR.KINDS).map(k => [k]).concat([['dos', true]])) for (const seed of [3, 77]) { const G = HO.newGame({ seed, rules, computers: 3, humans: [{ name: 'Rover' }], size: 'medium', iq: 'smart' }); G.opts.galaxy = 'Test Way'; await run(`${rules}${win ? ' (Windows)' : ''} seed ${seed}`, G, win); }
+  for (const [rules, win] of Object.keys(WR.KINDS).map(k => [k]).concat([['dos', true]])) for (const seed of [3, 77]) { const G = HO.newGame({ seed, rules, computers: 3, humans: [{ name: 'Rover' }], size: 'medium', iq: 'smart' }); G.opts.galaxy = 'Test Way';
+    if (seed === 77) for (const p of G.players) if (!p.human) Object.assign(p.tprog, { range: 1001, speed: 501 }), Object.assign(p.tech, { range: 10, speed: 5 }); // (late technology: a computer then moves its research shares, whose sum leaves 1000)
+    await run(`${rules}${win ? ' (Windows)' : ''} seed ${seed}`, G, win); }
   for (const f of files) await run(path.basename(f), (await open(new Uint8Array(fs.readFileSync(f)), path.basename(f))).G);
   if (bad) { console.error(`${bad} game(s) did not come back as they went`); process.exit(1); }
 })();

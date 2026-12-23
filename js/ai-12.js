@@ -72,6 +72,8 @@ const lvl = (p, k) => trunc((p.tprog[k] || 0) / 100);
 const maxR = (G, f) => E.fleetMaxRange(G, f);
 const used = (G, f) => Math.max(0, maxR(G, f) - (f.fuel || 0)); // fuel used since the last refuel (+4)
 const finalDest = (f) => f.path && f.path.length ? f.path[f.path.length - 1] : f.dest != null ? f.dest : f.to != null ? f.to : null;
+// a player's fleets in the program's order, the newest first (rs.fleetList: NewFleet @110004): the plan takes the first that will do
+const FL = (C) => E.rules(C.G).fleetList(C.G, C.p);
 const designOf = (G, f) => E.fleetDesigns(G, f)[0] || null; // 1.2 fleets are one ship type
 const classOf = (G, f) => { const d = designOf(G, f); return d ? d.type : null; };
 function inService(G, p, d) { let n = 0; for (const f of G.fleets) if (f.owner === p.id && f.ships[d.id]) n += f.ships[d.id]; return n; }
@@ -630,7 +632,7 @@ function performActions(C) {
 // GoExplore @9238e: a scout at the colony goes; else one is built there
 function goExplore(C, src, target) {
   const { G, p, T, cls } = C;
-  for (const f of G.fleets) {
+  for (const f of FL(C)) {
     if (f.owner !== p.id || f.star !== src || C.used.has(f) || classOf(G, f) !== 'scout') continue;
     if (pathOK(G, p, src, target, maxR(G, f) - used(G, f), maxR(G, f)) && orderMove(G, f, target)) { C.used.add(f); cls[target] = 1; return; }
     if (used(G, f) !== 0) { C.used.add(f); return; }
@@ -644,7 +646,7 @@ function goAttack(C, src, target) {
   const { G, p, ai, T, cls, tthreat } = C;
   if (!T.fighter) return;
   const need = trunc(tthreat[target] * ai.attDom / 100);
-  for (const f of G.fleets) {
+  for (const f of FL(C)) {
     if (f.owner !== p.id || C.used.has(f) || f.star == null || classOf(G, f) !== 'fighter') continue;
     if (fleetPower(G, f, C.att) < need + 1) continue;
     // 1.2 checks the route from the source colony, wherever the fleet is
@@ -658,7 +660,7 @@ function goAttack(C, src, target) {
 // GoColonize @92766: the first idle colony ship goes, if it can; else one is built
 function goColonize(C, src, target) {
   const { G, p, T, cls } = C;
-  const f = G.fleets.find(x => x.owner === p.id && !C.used.has(x) && x.star != null && classOf(G, x) === 'colony');
+  const f = FL(C).find(x => !C.used.has(x) && x.star != null && classOf(G, x) === 'colony');
   if (!f) {
     if (T.colony && pathOK(G, p, src, target, T.colony.R, T.colony.R)) buildAFleet(C, T.colony, src, 1);
     return;
@@ -720,7 +722,7 @@ function mineMetal(C, amount, type) {
     amount -= have;
   }
   if (amount > 0 && type === 'colony' && C.colShips === 0) {
-    for (const f of G.fleets) {
+    for (const f of FL(C)) {
       if (amount <= 0) break;
       if (f.owner !== p.id || C.used.has(f) || f.star == null || know(G, p, f.star).owner !== p.id || classOf(G, f) === 'colony') continue;
       let m = E.fleetCount(f) * E.designCost(G, designOf(G, f)).metal;
@@ -736,7 +738,7 @@ function mineMetal(C, amount, type) {
 // heading for a star someone else has taken stop
 function saveFleets(C) {
   const { G, p, cls } = C;
-  for (const f of G.fleets) {
+  for (const f of FL(C)) {
     if (f.owner !== p.id || f.star == null) continue;
     const t = classOf(G, f);
     if (finalDest(f) == null && !C.used.has(f) && ((cls[f.star] === 6 && (t === 'fighter' || t === 'colony')) || (cls[f.star] === 8 && t === 'scout'))) {

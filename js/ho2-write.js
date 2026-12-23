@@ -56,7 +56,7 @@ function recordOf(G, p, m, N, bid) {
   if (/ has just become a profitable colony\.$/.test(t)) return [1028, st, 0, null];
   if (/^It’s a baby boom!/.test(t)) return [1029, st, 0, null];
   if (/ population growth rate has slowed\.$/.test(t)) return [1030, st, 0, null];
-  if ((r = /^You have explored .*\. Gravity: (\d+)\.(\d\d)G\. Temp: (-?)(\d+)\.(\d)°F\. Metal: (.*)\.$/.exec(t))) return [1031, st, 0, [+r[1] * 100 + +r[2], (r[3] ? -1 : 1) * (+r[4] * 10 + +r[5]), digits(r[6])]];
+  if ((r = /^You have explored .*\. Gravity: (\d+)\.(\d\d)G\. Temp: (-?)(\d+)\.(\d)°F\. Metal: (.*)\.$/.exec(t))) { const T = (r[3] ? -1 : 1) * (+r[4] * 10 + +r[5]); return [1031, st, 0, [+r[1] * 100 + +r[2], rs.id === '12' ? Math.trunc((T - 324) * 5 / 9) : T, digits(r[6])]]; } // (1.2F's in °C)
   if (/^You have colonized /.test(t)) return [1032, st, 0, null];
   if ((r = /^You (won|lost) a battle at .*\. You lost (\d+) of your ships\. (.*) lost (\d+)\.$/.exec(t))) return [r[1] === 'won' ? 1033 : 1034, st, who(r[3]), [+r[2], +r[4], battle || 0]];
   if ((r = / successfully defended itself against an enemy attack from (.*)\.$/.exec(t))) return [1035, st, battle || 0, [who(r[1])]];

@@ -92,7 +92,7 @@ function fleetInfo12(G, f) {
   out.push(fill(W.fuel, Math.round(f.fuel), E.fleetMaxRange(G, f)), fill(W.speed, sp));
   const ds = E.fleetDesigns(G, f), col = ds.some(d => d.type === 'colony');
   if (col) out.push(f.colonists > 0 ? W.full : W.empty);
-  else { let m = 0; const rate = E.rules(G).scrapReturn(G, G.players[f.owner]); for (const k in f.ships) m += E.designCost(G, E.getDesign(G, f.owner, +k)).metal * f.ships[k] * rate; out.push(fill(W.scrap, E.niceNum ? (E.rules(G).fmtNum || E.niceNum)(Math.round(m)) : Math.round(m))); }
+  else { /* (cut off, not rounded: 489 for 652 x 3 / 4 and a bit more; seen in the running 1.2F, 23 Dec 2026) */ let m = 0; const rate = E.rules(G).scrapReturn(G, G.players[f.owner]); for (const k in f.ships) m += E.designCost(G, E.getDesign(G, f.owner, +k)).metal * f.ships[k] * rate; out.push(fill(W.scrap, E.niceNum ? (E.rules(G).fmtNum || E.niceNum)(Math.floor(m)) : Math.floor(m))); }
   return out;
 }
 

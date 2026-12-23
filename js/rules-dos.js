@@ -320,9 +320,16 @@ const paysPrototype = (G, p) => !!p.human;
 // ---------- fleets ----------
 // CONFIRMED (FUN_1040_1a2f): new Fighters and Satellites join an idle fleet
 // of the same ship type at the star; Scouts and Colony Ships get a fleet of their own.
+// CONFIRMED (NewFleet, 1.2F @110004, Windows FUN_1068_0000): a player's fleet list has the newest fleet first, and the satellites after all the
+// others, the newest of them first. G.fleets has the oldest first (js/ho2-save.js, js/ho2-write.js turn it round). The fleet panel, the lists, Next
+// Fleet, the ships' fleet they join and the turn (MoveShips) go through the list from its start.
+function fleetList20(G, p) {
+  const L = G.fleets.filter(f => f.owner === p.id).reverse();
+  return L.filter(f => !f.sat).concat(L.filter(f => f.sat));
+}
 function fleetFor(G, pid, sid, d) {
   if (d.type !== 'fighter' && d.type !== 'satellite') return null;
-  return G.fleets.find(x => x.owner === pid && x.star === sid && x.to == null && x.dest == null && !x.path && Object.keys(x.ships).every(k => +k === d.id)) || null;
+  return fleetList20(G, G.players[pid]).find(x => x.star === sid && x.to == null && x.dest == null && !x.path && Object.keys(x.ships).every(k => +k === d.id)) || null;
 }
 // CONFIRMED (FUN_1040_25ce -> FUN_1068_03a9): a fleet sent too far for its fuel
 // is routed through your own colonies, each hop within its Range, at most
@@ -1050,6 +1057,15 @@ function slots20(G, p) {
   for (const s of colonies(G, p.id)) if (!p.slots20.includes(s.id)) p.slots20.unshift(s.id);
   return p.slots20;
 }
+// the budget's rows, as the program keeps them ('sav', 'tech' or a star), and a row dragged by its name to another's place (FollowStarNameClick,
+// 1.2F @c2388, 2.0.1 @c23f0): the rows between move up or down one, and the turn goes through them in the new order
+const budgetSlots20 = (G, p) => slots20(G, p).filter(k => typeof k !== 'number' || G.stars[k].owner === p.id);
+function moveSlot20(G, p, from, to) {
+  const L = budgetSlots20(G, p); to = Math.max(0, Math.min(L.length - 1, to));
+  if (from === to || !(from >= 0 && from < L.length)) return false;
+  L.splice(to, 0, L.splice(from, 1)[0]); p.slots20 = L; p.colOrder = L.filter(k => typeof k === 'number');
+  return true;
+}
 const colIds20 = (G, p) => slots20(G, p).filter(k => typeof k === 'number' && G.stars[k].owner === p.id);
 const colOrder20 = (G, p) => colIds20(G, p);
 function shareOf20(G, p) {
@@ -1169,10 +1185,13 @@ const cls20 = (p, s) => s.cls20 != null ? s.cls20 : (s.oInc || 0) >= 0 ? 0 : hab
 function economy20(G, p) {
   // CONFIRMED (FUN_1040_0038 @1040:02af): report 1010 to every player
   if (p.human) msg(G, p.id, `The game has been updated to the year ${G.year + 10}.`, { icon: 'm9024', sound: 2000, quiet: true });
+  // (EndTurn, 1.2F @a02bc-a02d8: the record's figures are kept after the computer has planned and before ScrapFleetsAndTypes; the remake's computer has
+  // scrapped by now, so its metal comes off the figure kept, and is counted as this turn's gain, +0x14)
+  if (p.c0 && p.scrapGot) p.c0.metal -= p.scrapGot;
   scrapMarked20(G, p); // FUN_1040_0fca: the ship types marked last turn
   sync20(G, p); flushScraps20(G, p); // report-list bookkeeping (log20), for the meteor report's name
   const share = shareOf20(G, p);
-  p.oRefund = 0; p.gain20 = 0;
+  p.oRefund = 0; p.gain20 = p.scrapGot || 0; delete p.scrapGot;
   // CONFIRMED (FUN_1040_0925 @1040:0925-0ae9): a losing colony whose share
   // won't cover its loss loses people, pop x share / loss - 100; with none
   // left it is abandoned (FUN_1040_38c0). The "no growth" flag is cleared.
@@ -1957,7 +1976,7 @@ function dragShareAmiga(G, p, key, pm) {
 // CONFIRMED (FUN_1040_38c0 @1040:38c0-3a2a; 1.2's DecolonizeStar @a3fd4):
 // a colony given up: the player's fleets of Colony Ships at the star are
 // loaded with colonists, the colony's share goes to the Savings slot, the
-// slot is taken out, and the star is nobody's.
+// slot is taken out, and the star is nobody's, to the player too.
 function removeColony20(G, p, s) {
   for (const f of G.fleets) {
     if (f.owner !== p.id || f.star !== s.id || f.to != null) continue;
@@ -1967,6 +1986,9 @@ function removeColony20(G, p, s) {
   const L = slots20(G, p), i = L.indexOf(s.id);
   if (p.budget.col[s.id] != null) { p.budget.savings = (keyPm(p, 'sav') + keyPm(p, s.id)) / 1000; delete p.budget.col[s.id]; }
   if (i >= 0) L.splice(i, 1);
+  // (and in the player's own record of the star, where it is still the player's: 1.2's @a3fd4, 2.0.1's @a36d6 and Windows 2.0's all clear +0x26; so the
+  // panel says nobody's, uninhabited. Until 23 Dec 2026 it kept the player's name)
+  const k = p.know && p.know[s.id]; if (k && k.owner === p.id) { k.owner = -1; k.pop = 0; }
   if (s.owner === p.id) { s.owner = -1; s.pop = 0; }
   if (s.owner < 0) { s.queue = []; s.yard = 0; s.yardMetal = 0; delete s.bars; delete s._bsig; delete s.cls20; }
 }
@@ -2303,7 +2325,7 @@ E.registerRules('dos', Object.assign({}, O, {
   // (+8, the profitable colonies' income, plus +0x1c, the interest) in +4, +0x18 and +0xc; when the second pass has done with the player
   // (the money kept within $0 and $999,999,999) each is replaced by the figure now less the kept one. Start: all three 0, so the first
   // year reads "(up $0)", "(up $0)" and "(up 0)" (CreatePlayer @1030:1299 clears +4, +0x18; +0xc, +0x1c start 0).
-  changes: { money: true, read: (G, p) => ({ metal: p.metal, money: p.savings, income: (p.oInc || 0) + (p.oInterest || 0) }), line: (G, which, v) => E.changeNice(which, v) },
+  changes: { money: true, read: (G, p) => ({ metal: p.metal, money: p.savings, income: (p.oInc || 0) + (p.oInterest || 0) }), line: (G, which, v) => E.changeNice(which, v, (n) => G ? E.num(G, n) : E.niceNum(n)) }, // (1.2F's separator is a space here too: the running program, 23 Dec 2026)
   // CONFIRMED (WINHO.EXE COMPAREPLAYERSDLGPROC @1070:0745 and the dialog 10 of its resources; Mac 2.0.1 ComparePlayers @1208d4, DLOG/DITL 6050): the
   // Compare Players window, from 2010 (Galaxy menu, Ctrl+Y). Its nine rows are Income (the Total Income, +8 and the interest +0x1c), Metal (+0x10),
   // Planets (the colonies), Ships (CalcShipPower: the strength of every fleet) and the five technologies (the progress / 100); the table is saved
@@ -2465,7 +2487,7 @@ E.registerRules('dos', Object.assign({}, O, {
   fleetArrives: fleetArrives20, arrivalSays: () => false, // the arrival messages are fleetArrives20's
   departs: departs20, legFuelArrives,     // a leg's fuel spent on arrival (above)
   planetIncome, incomeU, research, yardProgress, yardRefund: yardRefund20,
-  canMerge: canMerge20, organized: organized20,
+  canMerge: canMerge20, organized: organized20, fleetList: fleetList20, budgetSlots: budgetSlots20, moveSlot: moveSlot20, fleetsNewestFirst: true, scrapWhole: true,
   canColonize: () => false, exploreQuality, planetClass, checkElimination,
   observe: null,                          // 2.0 keeps no 5.0.5-style enemy strength (x12 instead)
   outComputersPlay: true,                 // CONFIRMED (FUN_1040_0038 @1040:02bb): out computers still play

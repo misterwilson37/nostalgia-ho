@@ -59,7 +59,7 @@ differences:
   new colony's share taken from the others; the turn run for out players; the computers
   planning in the new year (see "The turn, read in 1.2's code").
 
-## What is left (inventory, 7 Dec 2026; checked against the code that day; keep it current, and `docs/STATUS.md`'s line with it)
+## What is left (inventory, 7 Dec 2026; gone over again 23 Dec 2026: nothing left that we can do; keep it current, and `docs/STATUS.md`'s line with it)
 
 The rules are read and implemented (`docs/coverage-12.md`), the display audit is finished (`node tools/display-audit.js 12`: 548
 routines, 0 gaps), and the skin's screens were compared with Jake's captures ("Rebuilt against Jake's captures", below). Open:
@@ -92,6 +92,35 @@ routines, 0 gaps), and the skin's screens were compared with Jake's captures ("R
 4. **Files not in hand:** 1.2F's colour pictures file (`docs/roadmap.md`, "Waiting on others").
 5. **Not built by choice:** DLOG 6100 (no menu item opens it); the grow box (kept difference).
 6. **Questions only Delta Tao can answer:** `docs/open-questions.md`, the 1.2 entries (how each was settled: `docs/research-log.md`, "Mac 1.2").
+
+## Played back and forth, 23 December 2026
+
+One game went between 1.2F (Basilisk II, System 7.5.3, black and white) and the remake as saved games: begun in 1.2F, played by turns to 2030, moved on to
+2250 by an edit (13 colonies in every state, ten ship types, queues, fleets on their way, a war), then played on both sides from the same file to 2290.
+Private repo, `audit/mac-1.2F/captures-basilisk-2026-12-23/`. At 2260 the 25 reports are the same, in the same order, with the same star chosen at each; the figures agree
+but for what is drawn by lot. List Ship Types, Fleet Status, Organize, Build with a queue, Create, Explored Planets, the menus, Correction dépenses,
+scrapping a fleet and abandoning a colony were looked at side by side.
+
+What differed, each read in the code and put right (most of them in 2.0.1, DOS and Windows 2.0 too, whose code is the same):
+
+- **The computer's character in an opened game.** It was kept only if its five research shares added up to 1000; a computer that has moved them (halves of
+  whole numbers) has 998 or less, so a late game's computer got a new character on opening. Now known by a field that never changes. `rem2260` played on to 2290: 1.2F's
+  computer attacked in all four runs, the remake's in half of 60 before the fix and in 10 of 10 after it. `tools/saves-check.js` compares the characters now.
+- **The order of things.** A player's fleet list has the newest fleet first and the satellites last (`NewFleet @110004`), and the panel, the lists, the computer's
+  plan and the turn's movement follow it (`MoveShips @a20ee`); the budget's rows keep the program's order, and a name dragged up or down moves its row (`FollowStarNameClick @c2388`); battles go
+  star by star in the galaxy's order (`DoBattleStage @d0004`).
+- **Dates.** What a turn sees is dated with the year it leads to ("Date info: 2260" in 2260), as the program moves the year on first (`EndTurn @a0004`); a battle lost leaves the date as it was.
+- **Battles are shown as their reports come up** (`GoToNextAnnouncement @131406`, `ReviewBattle`), not all before the first report, as this file said until today.
+- **An abandoned colony** is nobody's in your own record too (`DecolonizeStar @a3fd4`): "Contrôle: Néant, Pop: Inhabitée". The remake kept your name there.
+- **The abandon warning** is its own box again (ALRT 5060, the cowboy, Return for "Qu'elles meurent!"): it was built, but End Turn asked with the plain question box, where Return cancelled. 2.0.1's too.
+- **Scrapped metal** is cut off to whole units (`@a0ec2`), and a turn's metal change counts it.
+- **A game saved in 2000** has its computers named and the faces dealt at its first End Turn (`DoGameSolidificationStuff @a49d6`).
+- **Looks:** the report bubble is PICT 5530, and its planets and faces have the black square of an icon drawn without its mask; the calendar, caution sign, metal and ship
+  icons go by the report's kind (`GetIconID @130db0`); the budget bars' greys go by the slot's class; the signs on the map for your fleets and satellites; the End Turn button stays up during Correction dépenses (still
+  invisible in the System 6 look, unpatched); the thousands in the change lines have the French space; the Tech Spending heading reads "Bouclier" (`LoadMiscStrings @1502c6`).
+
+Not tried on both sides: a meteor, Rename, Review Battle from the menu. The win, elimination and Name a Star were seen earlier (item 2 above, and Jake's captures). The money after dragging a
+share depends on the drag's steps, in both; 1.2F's came to $845,762, the remake's to $848,577-$854,537 by five different drags, and no more was made of it.
 
 ## How it differs from 3.0.1
 
@@ -754,8 +783,8 @@ symbolic trace and compared with the remake in French and English. Found and fix
   window's boxes at the program's rects (unpacked from the %A5Init segment's A5 world: planet, fleets, totals, players beside the
   budget bars), the vertical bars of `DrawVBarControl` with a finished part's empty bar that beeps and the queue in their place once
   terraforming and mining are done, the Tech Spending and Report windows under the map window, route lines as `StarLine` and
-  `MakeArrowRegion` make them, the names condensed at the second zoom, the turn's status window, the battles shown before the
-  reports (`DoBattleStage`), Correction dépenses in the bubble, DLOG 4040 / 4050 / 6040 laid out as their DITLs, a report clicked
+  `MakeArrowRegion` make them, the names condensed at the second zoom, the turn's status window, ~~the battles shown before the
+  reports (`DoBattleStage`)~~ (each as its report comes up, 23 Dec 2026), Correction dépenses in the bubble, DLOG 4040 / 4050 / 6040 laid out as their DITLs, a report clicked
   inverted for 5 ticks. A marked fleet keeps its fuel, speed and scrap lines (`DrawSelectedFleetInfo @c5024`).
 
 Every row is settled: none `open`, none with `"gap": true` (`node tools/display-audit.js 12`). Two differences are kept, each with

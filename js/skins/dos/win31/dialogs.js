@@ -534,7 +534,7 @@ D.group = function (sid) {
   const f0 = (a.curFleet && a.curFleet()) || g.fleets.find(f => f.owner === a.ME && f.star === sid && f.to == null && !f.sat);
   if (!f0 || f0.star !== sid || Object.keys(f0.ships).length !== 1) return false;
   const did = +Object.keys(f0.ships)[0], d = H.getDesign(g, a.ME, did);
-  const fleets = g.fleets.filter(f => f.owner === a.ME && f.star === sid && f.to == null && Object.keys(f.ships).length === 1 && +Object.keys(f.ships)[0] === did);
+  const fleets = a.fleetOrder(g.fleets.filter(f => f.owner === a.ME && f.star === sid && f.to == null && Object.keys(f.ships).length === 1 && +Object.keys(f.ships)[0] === did));
   // (piles 0-11 are the places; a fleet past the eleventh is a pile of its own with n 0, its ships counted in place 11, so OK can take them from it)
   const piles = Array.from({ length: 12 }, () => ({ f: null, n: 0 })); let sel = null, dlg = null;
   fleets.forEach((f, k) => { if (k < 11) piles[k] = { f, n: f.ships[did] }; else { if (!piles[11].f) piles[11].f = f; else piles.push({ f, n: 0 }); piles[11].n += f.ships[did]; } });
@@ -774,7 +774,7 @@ W.notify = function (text, go) {
 };
 D.fleets = function () {
   const a = root.HOAPI, g = a.G, T = root.HOTHEME; if (!g || !T || !T.fleetList) return false;
-  const F = T.fleetList(), all = g.fleets.filter(f => f.owner === a.ME), shown = all.filter(f => !f.sat);
+  const F = T.fleetList(), all = a.fleetOrder(g.fleets.filter(f => f.owner === a.ME)), shown = all.filter(f => !f.sat);
   let sel = -1;
   const go = (dlg) => {
     if (sel < 0) return;

@@ -442,9 +442,17 @@ missing, rather than claim it. Mac 1.0 (`10`) is 1.2's ruleset copied (js/rules-
 | ios | `duelSeed` | a battle draws from the game's own random numbers and keeps no seed | not the originals' files' (23 Dec 2026): only the rulesets whose saved games the remake writes (Mac 1.2, 2.0.1, DOS 2.0) give each battle the program's own seed; the odds are the same without one |
 | android | `duelSeed` | a battle draws from the game's own random numbers and keeps no seed | not the originals' files' (23 Dec 2026): only the rulesets whose saved games the remake writes (Mac 1.2, 2.0.1, DOS 2.0) give each battle the program's own seed; the odds are the same without one |
 | original | `scrapTypeReport` | 5.0.5's words (STR# 6020 #21) | verified: 5.0.5's own string |
+| original | `fleetsNewestFirst` | the fleets leave and arrive in the order they were made, all players' together | not checked: the hook is 2.0's (`MoveShips`, 1.2F @a20ee, goes through each player's list, the newest fleet first; 23 Dec 2026), and it changes only the order of the travel reports |
+| original | `scrapWhole` | the engine's `scrapFleet` keeps a fraction of the metal | unused: the engine's `scrapFleet` isn't reached (see `scrapAt`) |
 | palm | `scrapTypeReport` | 5.0.5's words (STR# 6020 #21) | verified: 5.0.5's STR# 6020, which the Palm keeps |
+| palm | `fleetsNewestFirst` | the fleets leave and arrive in the order they were made, all players' together | not checked: the hook is 2.0's (`MoveShips`, 1.2F @a20ee, goes through each player's list, the newest fleet first; 23 Dec 2026), and it changes only the order of the travel reports |
+| palm | `scrapWhole` | the engine's `scrapFleet` keeps a fraction of the metal | unused: the engine's `scrapFleet` isn't reached (see `scrapAt`) |
 | ios | `scrapTypeReport` | 5.0.5's words (STR# 6020 #21) | verified: 5.0.5's string, reworded by `rs.msgText` as the app does |
+| ios | `fleetsNewestFirst` | the fleets leave and arrive in the order they were made, all players' together | not checked: the hook is 2.0's (`MoveShips`, 1.2F @a20ee, goes through each player's list, the newest fleet first; 23 Dec 2026), and it changes only the order of the travel reports |
+| ios | `scrapWhole` | the engine's `scrapFleet` keeps a fraction of the metal | unused: the engine's `scrapFleet` isn't reached (see `scrapAt`) |
 | android | `scrapTypeReport` | 5.0.5's words (STR# 6020 #21) | verified: as iOS |
+| android | `fleetsNewestFirst` | the fleets leave and arrive in the order they were made, all players' together | not checked: the hook is 2.0's (`MoveShips`, 1.2F @a20ee, goes through each player's list, the newest fleet first; 23 Dec 2026), and it changes only the order of the travel reports |
+| android | `scrapWhole` | the engine's `scrapFleet` keeps a fraction of the metal | unused: the engine's `scrapFleet` isn't reached (see `scrapAt`) |
 | 10 | `battleText` | the engine's battle report wording | unused: as 1.2, its battles write their own reports |
 | 10 | `checkEveryStep` | the winner on the last step | unused: one step a turn (as 1.2) |
 | 10 | `computerIdentity` | the engine draws each computer's sex and name with the game's random numbers | as 1.2 (as 1.2: rules-10 is 1.2's rules but for what the manuals say; no 1.0 program survives; decided 18 Dec 2026 under Jake's ruling that 1.0's calls are the remake's own) |

@@ -57,6 +57,8 @@ function chunks(b) {
 // bytes) in the remake's own words, as GetReportString (FUN_10c0_0784) fills in the program's strings (code - 328). ref: { star, player, battle } turn
 // the program's numbers into the remake's; a report of no code the program words is left out and warned of.
 const TECHWORD = ['Range', 'Speed', 'Weapons', 'Shield', 'Miniaturization'], TECHICON = { range: 'm9005', speed: 'm9006', weapons: 'm9007', shields: 'm9008', mini: 'm9003' };
+// 1.2F's exploring report holds the temperature in tenths of a °C, C = (T - 324) x 5 / 9 cut off (ExploreStar @a3b4c), the others' in °F: the T that gives C, the star's as it is now if it does
+const fromC = (C, now) => Math.trunc((now - 324) * 5 / 9) === C ? now : 324 + Math.sign(C) * Math.ceil(Math.abs(C) * 9 / 5);
 // (1.2F's file has the ships in French; the remake's own report says them as it does and the page turns it to its language)
 function ships(G, pid, t) {
   const rs = HO.rules(G), n = parseInt(t, 10); if (!rs.fileText || !(n > 0)) return t;
@@ -90,7 +92,7 @@ function reportOf(G, pid, P, o, ref, bad) {
     case 1029: return st(`It’s a baby boom! The population at ${S} has started growing quickly.`, { icon: 'm9023' });
     case 1030: return st(`${S}’s population growth rate has slowed.`, { icon: 'm9030', quiet: true });
     case 1031: { // gravity x 100 and temperature x 10 as the player sees them, the metal (its picture is the star's as it is now: FUN_10c0_0b3b, record of stars +0xe)
-      if (!s) break; const q = rs.exploreQuality(G, G.players[pid], s), T = w(10), a = Math.abs(T);
+      if (!s) break; const q = rs.exploreQuality(G, G.players[pid], s), T = rs.id === '12' ? fromC(w(10), Math.round(s.t * 10) + 720 - Math.round(G.players[pid].homeT * 10)) : w(10), a = Math.abs(T);
       return st(`You have explored ${S}. Gravity: ${Math.trunc(w(8) / 100)}.${String(w(8) % 100).padStart(2, '0')}G. Temp: ${T < 0 ? '-' : ''}${Math.trunc(a / 10)}.${a % 10}°F. Metal: ${num(w(12))}.`,
         { icon: q === 'good' ? 'm9027' : q === 'mediocre' ? 'm9028' : 'm9029', sound: q === 'good' ? 6000 : q === 'mediocre' ? 6002 : 6001, explore: q, temp: HO.seenT(G.players[pid], s) }); }
     case 1032: return st(`You have colonized ${S}.`, { icon: 'm9031', sound: 7018 });
@@ -232,10 +234,13 @@ function make(M, c, opts) {
     if (!human(i)) { p.iq = iqOf; p.ai = null; } // (the galaxy record's +0xc, which FUN_1050_1ec9 draws the players' levels and characters from: 1 Dumb, 2 Average, 3 Smart; MILKYWAY.HO!'s computer has the level 0 and a Dumb one's character, and opened as a Smart one until 23 Dec 2026)
     // a computer's character, drawn when the game was made and kept in its record from +0x4a4 (js/ai-12.js makeAI names each field; every one of the 22 records looked at has them all
     // in makeAI's ranges, and the metal for defence falling a turn at a time as there): until 23 Dec 2026 a new one was drawn on opening
-    if (w(0x4a4) >= 1 && w(0x4c2) === 1 && w(0x4b2) + w(0x4b4) + w(0x4b6) + w(0x4b8) + w(0x4ba) === 1000)
+    // (known by the income wanted from a colony, 33000 to 37000, which never changes; not by the research shares' sum: it is 1000 when drawn, but a computer that moves
+    // them halves whole numbers, so 998 and less later, and until 23 Dec 2026 such a computer got a new character on opening)
+    if (w(0x4a4) >= 1 && w(0x4c2) === 1 && l(0x4aa) >= 33000 && l(0x4aa) <= 37000)
       p.ai = { v12: true, iq: human(i) ? 0 : { smart: 3, average: 2, dumb: 1 }[p.iq] || 2, rebuild: w(0x4a4), upfront: w(0x4a6), addl: w(0x4a8), reqInc: l(0x4aa), colDef: w(0x4ae), metalDef: w(0x4b0),
         tw: { range: w(0x4b2), speed: w(0x4b4), weapons: w(0x4b6), shields: w(0x4b8), mini: w(0x4ba), radical: 0 }, attDom: w(0x4bc), defDom: w(0x4be), aggr: w(0x4c0), style: 1, metalF: w(0x4c4), saving: w(0x4c6), satShield: w(0x4c8) };
   }
+  if (year === 2000 && nC > 0) G.unnamed20 = true; // (the computers get their names, and everyone his face, at the first End Turn: js/engine.js solidify20)
   G.nextId = 9000; G.order20 = order; // (the program's number of each player: js/ho2-write.js)
   // a game won (+0xe the winner, -1 none, +0x10 the year: CheckForWinner, 1.2F @a4948): this turn, over, as the remake's own; earlier, the programs' player has
   // played on, so it goes on here, and the win isn't told again (js/rules-dos.js)

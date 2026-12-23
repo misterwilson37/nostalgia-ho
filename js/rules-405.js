@@ -825,7 +825,7 @@ function radical(G, p) {
       let i = RI(G, 0, G.stars.length - 1);
       for (let c = 0; n > 0 && c < G.stars.length; c++) {
         const s = G.stars[i], kk = know(G, p, s.id);
-        if (!s.nova && (!kk.explored || kk.seen < G.turn - 10)) { exploreStar(G, p, s.id); n--; }
+        if (!s.nova && (!kk.explored || kk.seen < E.nowTurn(G) - 10)) { exploreStar(G, p, s.id); n--; }
         i = (i + RI(G, 1, 3)) % G.stars.length;
       }
     } else if (k === 'money') {
@@ -2000,7 +2000,7 @@ function colonizeAndExplore(G, p) {
 // FUN_00460b58: 15 or more GOODMMM, 1-14 MEDEX, 0 the bad one)
 function exploreStar(G, p, sid, from) {
   const k = know(G, p, sid);
-  if (k.seen === G.turn && k.explored) return;
+  if (k.seen === E.nowTurn(G) && k.explored) return;
   const first = !k.explored;
   observe(G, p, sid);
   if (first && p.human) {
@@ -2042,9 +2042,9 @@ function shareBuddyMaps(G, p) {
     for (const s of G.stars) {
       const b = q.know && q.know[s.id];
       if (!b) continue;
-      if (b.explored && b.seen === G.turn) { exploreStar(G, p, s.id, q.id); continue; }
+      if (b.explored && b.seen === E.nowTurn(G)) { exploreStar(G, p, s.id, q.id); continue; }
       if (!(b.x301 && b.x301.by === yr)) continue;
-      const k = know(G, p, s.id), seenYr = k.explored ? 2000 + 10 * (k.seen + 1) : 0;
+      const k = know(G, p, s.id), seenYr = k.explored ? 2000 + 10 * k.seen : 0;
       if (seenYr < yr && x301(G, p, s.id).by < yr) p.know[s.id] = JSON.parse(JSON.stringify(b));
     }
   }
@@ -2056,7 +2056,7 @@ function shareBuddyMaps(G, p) {
 function detectBigBattles(G, p) {
   for (const sid in G.big301 || {}) {
     const k = know(G, p, +sid), x = x301(G, p, +sid), yr = G.year + 10;
-    const seenYr = k.explored ? 2000 + 10 * (k.seen + 1) : 0;
+    const seenYr = k.explored ? 2000 + 10 * k.seen : 0;
     if (!(seenYr < yr - 10 && x.by < yr - 10)) continue;
     if (p.human) msg(G, p.id, `The amount of energy emanating from ${G.stars[sid].name} suggests a big battle just took place.`, { icon: 'm9025', star: +sid, quiet: true });
     x.by = yr; k.battle = true;

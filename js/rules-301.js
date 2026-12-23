@@ -662,7 +662,7 @@ function radical(G, p) {
       say('Weird weather patterns have allowed astronomers to explore certain far away stars.', 'm9018');
       for (let c = 0; n > 0 && c < G.stars.length; c++) {
         const s = G.stars[i], k = know(G, p, s.id);
-        if (!s.nova && (!k.explored || k.seen < G.turn - 10)) { exploreStar(G, p, s.id); n--; }
+        if (!s.nova && (!k.explored || k.seen < E.nowTurn(G) - 10)) { exploreStar(G, p, s.id); n--; }
         i = (i + 1) % G.stars.length;
       }
       return;
@@ -1538,7 +1538,7 @@ function colonizeAndExplore(G, p) {
 // (1000.30) only if it had never been explored
 function exploreStar(G, p, sid) {
   const k = know(G, p, sid);
-  if (k.seen === G.turn && k.explored) return;
+  if (k.seen === E.nowTurn(G) && k.explored) return;
   const first = !k.explored;
   observe(G, p, sid);
   if (first && p.human) {
@@ -1779,7 +1779,7 @@ function setPlanetDisplayValues(G, p) {
 function detectBigBattles(G, p) {
   for (const sid in G.big301 || {}) {
     const k = know(G, p, +sid), x = x301(G, p, +sid), yr = G.year + 10;
-    const seenYr = k.explored ? 2000 + 10 * (k.seen + 1) : 0;
+    const seenYr = k.explored ? 2000 + 10 * k.seen : 0;
     if (!(seenYr < yr - 10 && x.by < yr - 10)) continue;
     if (p.human) msg(G, p.id, `The amount of energy emanating from ${G.stars[sid].name} suggests a big battle just took place.`, { icon: 'm9025', star: +sid, quiet: true });
     x.by = yr; k.battle = true;
@@ -2113,6 +2113,7 @@ const hall301 = {
 const STAR_NAMES = D.starNames.concat(['Hope']);
 
 E.registerRules('301', Object.assign({}, D, {
+  fleetsNewestFirst: false, scrapWhole: false, budgetSlots: null, moveSlot: null, // (2.0's, not read here for 3.0.1)
   duelSeed: null,
   // CONFIRMED (DoVBarClick @d0582): a drag on a research bar goes round while the button is down, moved or not (rs.dragTech, js/rules-dos.js)
   vbarPoll: true,
