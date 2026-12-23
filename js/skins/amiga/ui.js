@@ -806,7 +806,10 @@ function setTitle() {
   if (!t) return;
   if (!G) { t.textContent = w('screen'); return; }
   const p = G.players[api().ME];
-  t.textContent = w('title', p.name, G.opts.galaxy || 'Milky Way', G.year);
+  // the galaxy's name as the program prints it: the game's name (GNM) cut at 8 letters, '_' read as a space (2.0 and 2.1 alike:
+  // "MEGALOMARS" shows as "MEGALOMA"; on the emulator 22 and 23 Dec 2026, "Galaxy" and "MULTI" whole)
+  const gname = String(G.opts.galaxy || 'Milky Way').slice(0, 8).replace(/_/g, ' ');
+  t.textContent = w('title', p.name, gname, G.year);
 }
 
 // ---------- the map ----------
@@ -1936,7 +1939,8 @@ function openAsl(mode) {
     const f = fileIn.value.trim();
     if (!f) { a.beep(); return; }
     a.closeModal();
-    if (isNew) { pendingGalaxy = f.replace(/\.ho!$/i, ''); doc.getElementById('tnew').click(); return; }
+    // (the game's name is the file's up to its first ".", as typed: New Game, 0x108820, and Aufteilen the same)
+    if (isNew) { pendingGalaxy = f.split('.')[0] || f; doc.getElementById('tnew').click(); return; }
     if (fileName && f === fileName) { const c = doc.getElementById('tcont'), ts = doc.getElementById('titlescreen'); if (ts && !ts.hidden && c && !c.hidden) c.click(); return; } // (a game being played is that one)
     a.toast(w('aslMissing'));
   };

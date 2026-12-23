@@ -710,8 +710,11 @@ Amiga pixel:
   is the program's mark on the last gadget used, as it was on Name before. **Open:** the skin strikes a marked type's name through in the list (`.am-ytype.scrap`), which nothing read sources; right after the tick the emulator's list showed the name unchanged, but the list may not have been redrawn then.
 - **Neues Spiel's file name**: the requester proposes string 26, "Mars.Ho!" in German and "MegaloMars.Ho!" in the English;
   the skin had "Mars.Ho!" in every language (fixed). The game then took "MEGALOMA" as the galaxy's name in the title bar (the
-  file name in capitals, cut to 8 letters, from this one case); the remake keeps the name as typed. Where the program makes
-  that name is not read yet: **open**.
+  file name in capitals, cut to 8 letters, from this one case); the remake keeps the name as typed. ~~Where the program makes
+  that name is not read yet: open~~ **Read 23 Dec 2026:** New Game names the game (its GNM record) after the file, up to its first
+  ".", as typed (0x108820; the 17-Dec file holds "MEGALOMARS", so it was typed in capitals), and the title prints that name cut at
+  8 letters with '_' read as a space (the English 1.05's FUN_0010901a, string 839, the German 2.0 the same; no GNM: the file's name).
+  The skin does both now; an imported MEGALOMARS reads "Pilot in MEGALOMA at 2000".
 - **The ASL requester, measured:** 301 × 222 pixels on the emulator (the screen's X 25-325: the list's frame X 37-297 with its scroller at
   299-313, the fields X 118-312, the four buttons 63 wide each at X 35, 107, 179 and 251), where the skin's, from Jake's real Amiga, is 277 × 211. The emulator's screen bar is
   2 rows taller than Jake's for a cause not known (17 Dec, above), and asl.library sizes its window from the fonts, so the
