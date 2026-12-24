@@ -3099,7 +3099,7 @@ function switchPlayers() {
 // (a browser run by a test tool isn't asked, unless the tool sets window.HOASK, as tools/login-check.js does)
 const loginRules = () => (G && !G.online && !modern() && (!navigator.webdriver || window.HOASK) && HO.rules(G).login) || null;
 const asksWho = () => { const L = loginRules(); return !!L && L.ask(G, HO.humans(G).length); };
-const loginSame = (L, a, b) => { const f = (s) => { s = String(s == null ? '' : s); return L.fold ? s.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toUpperCase() : s; }; return f(a) === f(b); };
+const loginSame = (L, a, b) => { const f = (s) => { s = String(s == null ? '' : s); return L.fold === 'case' ? s.toUpperCase() : L.fold ? s.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toUpperCase() : s; }; return f(a) === f(b); };
 // -> { p } who it is, or { say: paragraphs } what the program answers, or { ask, say }: a question first, then the answer to its OK
 function identify(name, pw) {
   const L = loginRules(), cut = (s) => String(s).slice(0, L.name), P = G.players.filter(p => loginSame(L, name, p.name) || loginSame(L, name, cut(p.name))), H = P.filter(p => p.human);
@@ -3116,10 +3116,11 @@ function askWho(then) {
   cover.innerHTML = ''; cover.hidden = false;
   const L = loginRules(), long = Math.max(0, ...HO.humans(G).map(p => p.name.length));
   let first = ''; try { first = localStorage.getItem('ho5.login') || localStorage.getItem('ho5.name') || ''; } catch (e) {}
-  const o = { name: first || HO.humans(G)[0].name, nameMax: Math.max(L.name, long), pwMax: L.password,
+  const o = { name: L.blank && HO.humans(G).some(p => p.pw != null) ? '' : /* (nobody has joined yet: the names New Game was given) */ first || HO.humans(G)[0].name, blank: !!L.blank, nameMax: Math.max(L.name, long), pwMax: L.password,
     // true: the box closes
     ok(name, pw) {
-      name = String(name).trim(); const r = identify(name, String(pw || ''));
+      name = String(name).trim(); if (!name && L.emptyCancels) { setTimeout(() => o.cancel(), 0); return true; }
+      const r = identify(name, String(pw || ''));
       if (!r.p) { if (r.ask) loginAsk(r); else if (!(T.programAlert && T.programAlert(r.alert, null, r))) alertOver(r.say); return false; }
       try { localStorage.setItem('ho5.login', name); } catch (e) {}
       const go = () => { cover.hidden = true; save(); (then || ((p) => takeSeat(p.id)))(r.p); };
@@ -3140,10 +3141,18 @@ function loginAsk(r) {
     el('div', { class: 'win small alert notitle', role: 'alertdialog', 'aria-modal': 'true', 'aria-label': r.ask }, el('div', { class: 'wtitle' }), el('div', { class: 'wbody' }, el('p', null, r.ask), el('div', { class: 'btns right' }, no, ok))));
   document.body.append(back); ok.focus();
 }
+// 2.0's box is gone while an alert answers it, and comes back after it (seen in DOS and Windows; DoPasswordDlg closes its own on the Mac)
+function afterAlert(back, again, box) { // (box: the part that goes, if not all of it)
+  box = box || back;
+  const over = () => [...document.querySelectorAll('.scrim')].some(s => s !== back && !back.contains(s));
+  if (!over()) { again(); return; }
+  box.style.visibility = 'hidden';
+  const t = setInterval(() => { if (back.isConnected && over()) return; clearInterval(t); if (back.isConnected) { box.style.visibility = ''; again(); } }, 30);
+}
 // the box in a skin without the program's own (T.identify)
 function identifyBox(o) {
   const name = el('input', { type: 'text', value: o.name, maxlength: o.nameMax, 'aria-label': 'Player Name:', spellcheck: 'false', autocomplete: 'off', translate: 'no' }), pw = el('input', { type: 'text', spellcheck: 'false', maxlength: o.pwMax, 'aria-label': 'Player Password:', autocomplete: 'off' });
-  const ok = () => { if (o.ok(name.value, pw.value)) back.remove(); else pw.value = ''; };
+  const ok = () => { if (o.ok(name.value, pw.value)) back.remove(); else { pw.value = ''; if (o.blank) name.value = ''; } };
   const back = el('div', { class: 'scrim loginbox', onkeydown: (e) => { if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); back.remove(); o.cancel(); } if (e.key === 'Enter' && e.target.tagName === 'INPUT') { e.preventDefault(); ok(); } } },
     el('div', { class: 'win small alert notitle', role: 'dialog', 'aria-modal': 'true', 'aria-label': 'Please Identify Yourself:' }, el('div', { class: 'wtitle' }),
       el('div', { class: 'wbody' }, el('p', null, 'Please Identify Yourself:'), el('label', null, el('span', null, 'Player Name:'), name), el('label', null, el('span', null, 'Player Password:'), pw),
@@ -8356,7 +8365,7 @@ window.addEventListener('DOMContentLoaded', () => {
   // what a skin's hooks may use (the Amiga skin builds windows of its own with these)
   T.api = {
     get G() { return G; }, get ME() { return ME; }, UI, IMG, A, el, $, me, money, fmt, degF, gravF, toC, degText, panelFig,
-    joinPassword: (pw) => { UI.joinPw = pw; }, loginRules: (id) => (id ? HO.RULESETS[id] || {} : G ? HO.rules(G) : {}).login || null, // (a skin's own Please Identify Yourself in its New Game, and its Preferences' password)
+    afterAlert, joinPassword: (pw) => { UI.joinPw = pw; }, loginRules: (id) => (id ? HO.RULESETS[id] || {} : G ? HO.rules(G) : {}).login || null, // (a skin's own Please Identify Yourself in its New Game, and its Preferences' password)
     toast, modal, closeModal, winDrag, confirmBox, markYesNo, alertOver, turnLock, renderPanel, prefReview, budgetScale: () => HO.barScale(G, 'budget', barPick()), flipBarScale, renderMsg, draw, save, Sound, beep, guard,
     shipPic, shipImgEl, starLook, fleetOrder, reportAction, msgIconEl, msgReportNo: (m) => { const l = originalLook(m); return l ? l.id : null; }, curFleet, centerOn, zoomAt, markInferred, resize, map: () => ({ w: mapW, h: mapH, ready: !!cv }),
     fit() { UI.fitted = false; fit(); draw(); }, clampView,

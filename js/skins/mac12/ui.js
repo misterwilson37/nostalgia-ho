@@ -686,7 +686,7 @@ function alertById20(id, paras, ok, done) {
   const close = () => { back.remove(); if (done) done(); };
   const kids = items.map(it => {
     if (it[0] === 't') return raw('span', paras[ti++], { class: 'dt20', style: at20(it[1]) + ';white-space:pre-line' });
-    if (it[0] === 'p') { const im = a.IMG['dos:p' + it[2]]; return im ? el('img', { src: im.src, alt: '', style: at20(it[1]) + ';image-rendering:pixelated' }) : null; }
+    if (it[0] === 'p') { const im = a.IMG['dos:p' + it[2]]; return im ? el('img', { src: it[2] === 3020 ? PIC3020(im) : im.src, alt: '', style: at20(it[1]) + ';image-rendering:pixelated' }) : null; }
     return el('button', { type: 'button', class: 'ok20' + (it === items.find(x => x[0] === 'b') ? ' def20' : ''), style: at20(it[1]) + ';min-width:0;padding:0', onclick: close }, raw('span', ok || it[2]));
   });
   const back = el('div', { class: 'scrim', onkeydown: (e) => { if (e.key === 'Escape' || e.key === 'Enter') { e.stopPropagation(); close(); } } },
@@ -694,6 +694,9 @@ function alertById20(id, paras, ok, done) {
   document.body.append(back); const b = back.querySelector('button'); if (b) b.focus();
   return back;
 }
+// (a line is 16 pixels, Chicago 12's: Jake's 2.0.1 shot 002; the fourth line of ALRT 3060 was cut. The picture 3020 is the program's black-and-white one on a colour Mac too:
+// shots 002, 008, 032 and 092. 24 Dec 2026)
+const PIC3020 = (im) => (V2 ? 'assets/skins/mac2/sprites/p3020.png' : im.src);
 function alert20(paras) {
   const norm = (t) => String(t).replace(/[‘’“”]/g, "'").replace(/\s+/g, ' ').replace(/\^\d|%[sd]/g, '').trim();
   const p0 = norm(paras[0]); if (p0.length < 8) return null;
@@ -704,8 +707,8 @@ function alert20(paras) {
   const [w, h, items] = TB[id], a = A(), el = a.el; let ti = 0;
   const done = () => back.remove();
   const kids = items.map(it => {
-    if (it[0] === 't') return raw('span', paras[ti] != null && items.filter(x => x[0] === 't').length === paras.length ? paras[ti++] : (ti++, it[2]), { class: 'dt20', style: at20(it[1]) + ';white-space:pre-line' });
-    if (it[0] === 'p') { const im = a.IMG['dos:p' + it[2]]; return im ? el('img', { src: im.src, alt: '', style: at20(it[1]) + ';image-rendering:pixelated' }) : null; }
+    if (it[0] === 't') return raw('span', paras[ti] != null && items.filter(x => x[0] === 't').length === paras.length ? paras[ti++] : (ti++, it[2]), { class: 'dt20', style: at20(it[1]) + ';white-space:pre-line;line-height:16px' });
+    if (it[0] === 'p') { const im = a.IMG['dos:p' + it[2]]; return im ? el('img', { src: it[2] === 3020 ? PIC3020(im) : im.src, alt: '', style: at20(it[1]) + ';image-rendering:pixelated' }) : null; }
     return el('button', { type: 'button', class: 'ok20' + (it === items.find(x => x[0] === 'b') ? ' def20' : ''), style: at20(it[1]) + ';min-width:0;padding:0', onclick: done }, raw('span', it[2]));
   });
   const back = el('div', { class: 'scrim', onclick: (e) => { if (e.target === back) done(); }, onkeydown: (e) => { if (e.key === 'Escape') { e.stopPropagation(); done(); } } },
@@ -951,7 +954,7 @@ function ask12alert(text, yes) {
   const close = (ok) => { back.remove(); if (ok) yes(); };
   const kids = items.map(it => {
     if (it[0] === 't') return raw('span', it[2], { class: 'dt20', style: at20(it[1]) + ';white-space:pre-line' });
-    if (it[0] === 'p') { const im = a.IMG['dos:p' + it[2]]; return im ? el('img', { src: im.src, alt: '', style: at20(it[1]) + ';image-rendering:pixelated' }) : null; }
+    if (it[0] === 'p') { const im = a.IMG['dos:p' + it[2]]; return im ? el('img', { src: it[2] === 3020 ? PIC3020(im) : im.src, alt: '', style: at20(it[1]) + ';image-rendering:pixelated' }) : null; }
     return el('button', { type: 'button', class: 'ok20' + (it === bs[0] ? ' def20' : ''), style: at20(it[1]) + ';min-width:0;padding:0', onclick: () => close(it === bs[0]) }, raw('span', it[2]));
   });
   const back = el('div', { class: 'scrim', onkeydown: (e) => { if (e.key === 'Escape') { e.stopPropagation(); close(false); } else if (e.key === 'Enter') { e.stopPropagation(); close(true); } } },
@@ -1736,13 +1739,37 @@ function createGalaxy20(f, ctx) {
     oninput: (e) => { if (comp) { comp.value = e.target.value; fire(comp); } num.textContent = e.target.value; } });
   if (comp && !/^\d+$/.test(comp.value)) num.textContent = comp.value;
   const box = dlog20(460, 273, txt20('Create New Galaxy', [0, 143, 19, 284]), ...parts, txt20('Number of Computer Players:', [208, 13, 228, 216]), num, sl,
-    el('button', { type: 'button', class: 'ok20 def20', style: at20([225, 351, 245, 409]) + ';min-width:0;padding:0', onclick: () => f.requestSubmit() }, raw('span', 'Create')),
+    el('button', { type: 'button', class: 'ok20 def20', style: at20([225, 351, 245, 409]) + ';min-width:0;padding:0', onclick: () => identify201(f) }, raw('span', 'Create')),
     el('button', { type: 'button', class: 'ok20', style: at20([225, 273, 245, 331]) + ';min-width:0;padding:0', onclick: () => a.closeModal() }, raw('span', 'Cancel')));
   const holder = el('div', { class: 'cg20' }, box);
   f.prepend(holder); fit20(holder, box);
   cgDress(f, holder, box, () => { const rs = field('rules'); return !rs || rs.value === 'mac20'; });
 }
 
+// 2.0.1 goes on from Create as RegisterOrCreatePlayer (@101916) does: Please Identify Yourself, both fields empty (DoPasswordDlg; OK without a name is Cancel), and Join. With
+// modern conveniences on, or more than one person, the New Game window's own names stand
+function identify201(f) {
+  const a = A(), nm = f.querySelector('[name="name"]'), R = a.loginRules('mac20'), modern = f.querySelector('[name="modern"]'), humans = f.querySelector('[name="humans"]');
+  if (!R || (modern && modern.checked) || (humans && +humans.value > 1)) { f.requestSubmit(); return; }
+  identifyMac({ name: '', nameMax: R.name, pwMax: R.password, cancel() {},
+    ok(v, pw) { v = v.trim(); if (v) { if (nm) { nm.value = v; nm.dispatchEvent(new Event('change', { bubbles: true })); } a.joinPassword(pw); setTimeout(() => join201(f, v, pw), 0); } return true; } }, 1000);
+}
+// DLOG / DITL 4010 (DoNewPlayerDlg @101faa, 405 x 201): the name and password as typed, the picture, the skill and the sex (as last chosen: the preferences' +$34 and +$36,
+// written by Join), Cancel and Join
+function join201(f, name, pass) {
+  const a = A(), el = a.el, sk = f.querySelector('[name="d_skill"]'), fe = f.querySelector('[name="female"]'), SK = [['novice', 'Novice'], ['beginner', 'Beginner'], ['normal', 'Normal'], ['advanced', 'Advanced'], ['expert', 'Expert']];
+  let last = []; try { last = (localStorage.getItem('ho5.join20') || '').split(','); } catch (e) {}
+  let skill = SK.some(s => s[0] === last[0]) ? last[0] : 'novice', female = last[1] === '1';
+  const radio = (group, t, r, on, pick) => el('label', { style: at20(r) + ';display:flex;align-items:center;gap:4px;white-space:nowrap' }, el('input', { type: 'radio', name: group, checked: on ? 'checked' : false, onchange: pick }), raw('span', t));
+  const im = a.IMG['dos:p3020'], set = (n, v) => { if (n) { n.value = v; n.dispatchEvent(new Event('change', { bubbles: true })); } };
+  const go = () => { set(sk, skill); set(fe, female ? '1' : '0'); try { localStorage.setItem('ho5.join20', skill + ',' + (female ? 1 : 0)); } catch (e) {} L.close(); f.requestSubmit(); };
+  const L = layer405(dlog20(405, 201, txt20('Your Name:', [15, 13, 31, 109]), raw('span', name, { class: 'dt20', style: at20([15, 117, 31, 205]) }), txt20('Password:', [15, 208, 31, 304]), raw('span', pass || '', { class: 'dt20', style: at20([15, 312, 31, 400]) }),
+    im ? el('img', { src: PIC3020(im), alt: '', style: at20([80, 13, 154, 87]) + ';image-rendering:pixelated' }) : null, txt20('Skill Level:', [54, 117, 70, 202]), txt20('Sex:', [54, 260, 70, 335]),
+    ...SK.map(([v, t], i) => radio('sk201', t, [72 + 19 * i, 130, 90 + 19 * i, 236], v === skill, () => { skill = v; })),
+    radio('sx201', 'Male', [80, 273, 98, 345], !female, () => { female = false; }), radio('sx201', 'Female', [106, 273, 124, 345], female, () => { female = true; }),
+    ok20('Cancel', [162, 247, 182, 305], () => L.close()), el('button', { type: 'button', class: 'ok20 def20', style: at20([162, 325, 182, 383]) + ';min-width:0;padding:0', onclick: go }, raw('span', 'Join'))), 'Join', 1000);
+  setTimeout(() => { const b = L.el.querySelector('.def20'); if (b) b.focus(); }, 0);
+}
 // 3.0.1's Create New Galaxy (doCreateGalaxyDlg @f0550; DLOG 6080, 456 x 263, DITL 6080 read in the private repo's resource fork): the
 // four lists at their user items (Style 3020-3025 with Cluster, Density 3050-3051, Intelligence 3030-3033 with Diabolical, Size 3040-3044;
 // LDEF 1001's 45 x 45 cells, as 2.0.1's), "Number of Computer Players:" with its number (200, 10) and slider (CNTL 6080 at 200, 36),
@@ -1861,11 +1888,12 @@ function identifyMac(o, z) {
   const a = A(), el = a.el;
   const name = el('input', { type: 'text', value: o.name, maxlength: o.nameMax, 'aria-label': 'Player Name', autocomplete: 'off', spellcheck: 'false', style: at20([65, 13, 81, 160]) });
   const pw = el('input', { type: 'text', spellcheck: 'false', maxlength: o.pwMax, autocomplete: 'off', /* (the letters show: seen in 4.0.1, 24 Dec 2026; DoPasswordDlg hides nothing in 3.0.1 and 4.0.5 either) */ 'aria-label': 'Player Password', style: at20([117, 13, 133, 160]) });
-  const ok = () => { if (o.ok(name.value, pw.value)) { L.close(); return; } pw.value = ''; allSel405(name); }, no = () => { L.close(); o.cancel(); };
+  const ok = () => { if (o.ok(name.value, pw.value)) { L.close(); return; } pw.value = ''; if (o.blank) { name.value = ''; A().afterAlert(L.el, () => name.focus()); return; } allSel405(name); }, no = () => { L.close(); o.cancel(); };
   const L = layer405(dlog20(201, 197, txt20('Please Identify Yourself:', [13, 13, 29, 193]), txt20('Player Name:', [39, 13, 55, 109]), name,
     txt20('Player Password:', [91, 13, 108, 133]), pw, ok20('Cancel', [160, 39, 180, 97], no),
     el('button', { type: 'button', class: 'ok20 def20', style: at20([160, 117, 180, 175]) + ';min-width:0;padding:0', onclick: ok }, raw('span', 'OK'))), 'Please Identify Yourself', z);
   for (const i of [name, pw]) i.addEventListener('keydown', (e) => { if (e.key === 'Enter') { e.preventDefault(); ok(); } if (e.key === 'Escape') { e.preventDefault(); no(); } });
+  if (V2) { const w = L.el.querySelector('.win'); w.style.border = '1px solid #000'; w.style.outline = '0'; w.style.boxShadow = '2px 2px 0 #000'; w.style.padding = '0'; [[name, [62, 10, 84, 163]], [pw, [114, 10, 136, 163]]].forEach(([i, r]) => i.setAttribute('style', at20(r) + ';border:1px solid #000;border-radius:0;outline:0;box-shadow:none;padding:0 3px;box-sizing:border-box')); } // (2.0.1's is the plain window with a shadow, a field's frame 3 pixels outside it: Jake's shot 007)
   setTimeout(() => { name.focus(); name.select(); allSel405(name); }, 0);
 }
 // DLOG / DITL 4010, the Join window (DoNewPlayerDlg @144696: 360 x 223; Jake's captures 006, 191): "Your Name:" (8, 4) and the name (116, 4),
@@ -6067,6 +6095,7 @@ if (V3) {
   return;
 }
 window.HOMAC12 = {
+  ...(V2 ? { identify: (o) => { if (!G()) return false; identifyMac(o, 50); return true; } } : {}), // (2.0.1's DLOG 4000 is 3.0.1's, item for item)
   alertBox: (paras) => { const b = G() && own12Rules() ? alert20(paras) : null; if (b) b.setAttribute('translate', 'no'); return b; },
   battleWindow,
   battleWindowAlways: true,

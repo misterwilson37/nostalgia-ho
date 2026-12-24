@@ -168,14 +168,14 @@ compared yet" below are the November starting point, kept as history), and Jake'
      frame, its bevel 52 x 24 at the capture's place, the frame's four cut corners white on the black window, and its label put in
      again when Skip becomes OK (it had kept Skip's place, off centre and blurred): the OK's ink is the capture's, 389-403.
      Not compared: the ship pictures (the test's designs are not the capture's).
-   - New Game's file window, Open Game and the hot seat's passwords are kept differences (above). ~~Whether the screen should
+   - New Game's file window, Open Game ~~and the hot seat's passwords~~ (asked since 24 Dec 2026) are kept differences (above). ~~Whether the screen should
      scale in whole steps is Jake's choice~~ **Done 16 Dec 2026**, and the same day redone (Jake: "at whatever steps keep them sharp"): `duStep` in
      `js/skins/dos/ui.js` scales in steps of one screen pixel, 1 / devicePixelRatio (whole steps on an ordinary screen, halves on
      a Retina one, 0.8 on a 1.25 laptop), so every pixel of the original is a whole number of the screen's; a window up to 5%
      short of a step takes it (the centred frame losing at most 2.5% at each edge). Tested at 640 x 476, 1000 x 750 and 1400 x 1000
      at densities 1 and 2, 1280 x 800 at 1.25 and 390 x 844 at 3: each a whole number of device pixels to the original's pixel. **Phones fill the screen instead (16 Dec 2026, Jake, after seeing both at 390 x 844: "Blurred is okay. You can allow it for phones."):** a touch screen whose short side is under 600 points takes whatever scale fits, 0.61 upright and 0.82 sideways on a 390 x 844 phone, the pictures a little soft (`PHONE` in `js/skins/dos/ui.js`); an iPad (1024 x 768) keeps the sharp half steps (1.5), a desktop the whole ones. Found the same day, at a third: the menu bar's own text size wasn't scaled, so below a scale of about 1 its line pushed the menus down (8 of the program's pixels at a third); fixed in b7ceccc6. A
      phone of density 3 gets one device pixel each, a third: the frame 213 points wide on a 390-point screen.
-Not shown by choice: Revert To Saved (the remake saves as it goes); several humans joining with passwords (the remake's hot seat).
+Not shown by choice: Revert To Saved (the remake saves as it goes); ~~several humans joining with passwords (the remake's hot seat)~~ (they log in as in the original since 24 Dec 2026; joining is New Game's).
 
 **Progress (November 2026):** the overlay rows are re-checked with the corrected far calls (486 rows: 213 stay internal as they were, 253 internal with a new reason, 21 became notShown (4 real differences) and FUN_b000_562b was corrected to a real difference, see "Re-check" at the end). 54 of the 58 gap rows closed (27 internal, 10 matched, 10 fixed, 7 kept); round 2 then built the Startup window (FUN_b000_4130, cb68ca6), the System Menu (FUN_b000_ea30, 3306b05) and "Closing Game..." (FUN_a000_a3e4, 801513c; was kept), and the Windows chunk 1 built Game Info, the cost line, Player Entry and New Player Registration in the Windows look; 2 gaps left (`display-audit.js dos20 --gaps`; Player Entry and New Player Registration built in the DOS look 23 Nov from new captures): the report bubble's step (FUN_b000_78d9), the report sounds by kind (FUN_b000_80e1). Next: those, then Review Battle's animation as the original runs it; the rest of the table's overlay rows need the check below ("The 58 gap rows").
 
@@ -406,7 +406,7 @@ Tested with two games: the 2450 one (DOS's file, and the copy the Windows progra
 **The Windows program's own saves** are read right too: a game it ended a turn in and saved shows its money, metal, income and people as its screen did (23 Dec 2026). The remake can tell them from DOS's and offers the version's own look:
 `docs/game-file-20.md`, "Which program saved a file".
 
-**Not in the file:** the size and shape the galaxy was asked for; where a fleet under way left from. **Not asked for:** a player's password, since the remake has none (its players share a screen). Nothing was found that the file keeps and the program
+**Not in the file:** the size and shape the galaxy was asked for; where a fleet under way left from. ~~**Not asked for:** a player's password, since the remake has none~~ (asked for, read and written since 24 Dec 2026: `docs/game-file-20.md`, "Who is playing"). Nothing was found that the file keeps and the program
 ignores, so nothing went into the patch.
 
 Tested: six files convert and play 12 turns; in the browser two of them opened, played four turns, were saved and loaded again and showed their battles, in the DOS and Windows looks, English and German, desktop and phone.

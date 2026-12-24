@@ -391,7 +391,8 @@ window.HOTHEME = {
     if (!winOn() || !window.HOWIN31 || !window.HOWIN31.smallText || !atZoomD(1)) return false;
     window.HOWIN31.smallText(cx, o.s.name, o.x, o.y + o.ps / 2 + 7, '#fff', 'center'); return true; // (4 higher than the other zooms' names: shot 4 of Jake's 28 Nov set)
   },
-  alertBox(paras) { return frameOn() ? alertDos(paras, [{ label: 'OK', def: true }]) : null; },
+  identify(o) { return frameOn() ? identifyDos(o) : false; },
+  alertBox(paras) { return frameOn() ? alertDos(paras.map(tx), [{ label: 'OK', def: true }]) : null; },
   youWonLayout(kind, Y, done) { return frameOn() ? youWonDos(kind, Y, done) : false; },
   // (a route shows only while a fleet is dragged: FUN_1080_10ee draws it from the drag alone, the map's own drawing has no line in it, and no capture of a late game shows one; a line kept
   // is one of the modern conveniences, as in the Mac skins. 23 Dec 2026)
@@ -1916,11 +1917,7 @@ function createGalaxyDos(f) {
   requestAnimationFrame(() => centreTitle(box.querySelector('.dd-title'), 536));
   // the program's screen behind it (v20dos-orig-n2.png, measured: the 640 x 476 screen, its teal title bar and grey menu bar, the left column
   // white, the map black with its scroll bars; the window at (48, 99) on it): nothing in the panes yet, as before a game exists
-  const stage = el('div', { class: 'dd-stage', 'aria-hidden': 'false' });
-  const bar = (cls, l, t, w, h, txt) => { const e = dAt(el('div', { class: cls, 'aria-hidden': 'true' }), l, t, w, h); if (txt) e.append(txt); return e; };
-  const menus = el('span', null); ['File', 'Options', 'Ships', 'Galaxy', 'Window'].forEach((m) => { const w = tx(m); menus.append(el('b', null, w.charAt(0)), w.slice(1), '  '); });
-  stage.append(bar('dd-st-title', 0, 0, 640, 15, tx('Spaceward Ho!')), bar('dd-st-menu', 0, 15, 640, 13, menus), bar('dd-st-left', 0, 28, 240, 448), bar('dd-st-map', 240, 28, 400, 448),
-    bar('dd-st-vbar', 624, 28, 16, 432), bar('dd-st-hbar', 240, 460, 400, 16), dAt(box, 48, 98, 536, 280));
+  const stage = stageDos(); stage.append(dAt(box, 48, 98, 536, 280));
   const holder = el('div', { class: 'cg-dos' }, stage, el('div', { class: 'dd-morerow' }, more)); f.prepend(holder);
   const keep = (n) => n.classList && opened && (n.classList.contains('picks') || n.classList.contains('langnote') || n.classList.contains('btns'));
   const rs = field('rules'), dress = () => { const on = !rs || rs.value === 'dos'; stage.style.display = on && opened ? 'none' : ''; more.textContent = opened ? tx('Back to Create New Galaxy') : tx('Remake options…'); more.parentNode.style.position = opened ? 'static' : ''; more.style.fontSize = opened ? '13px' : ''; box.style.display = on ? '' : 'none'; win.classList.toggle('dosw', on && !opened); for (const n of rest) if (n.style && !keep(n)) n.style.display = on && !opened ? 'none' : ''; };
@@ -1930,7 +1927,7 @@ function createGalaxyDos(f) {
   // Player Entry, 38 x 13 cells (304 x 182) at 168, 140: "Please Identify Yourself:", Player Name and Player Password with their fields (216 x 14), Cancel,
   // OK (dimmed until a name is typed), Info... (dimmed in a new game). New Player Registration, 48 x 15 (384 x 210) at 128, 126: "Your Name:" and the name,
   // "Password:" and the password, the picture d3520, Skill Level (Novice ... Expert, opening on Novice) and Sex (Male, Female) in their boxes, Cancel, Join.
-  // Join starts the game with those choices (the form's name, d_skill and female). THE REMAKE'S: the password is not kept (the remake has none). The words sit
+  // Join starts the game with those choices (the form's name, d_skill and female). The password goes with the player (rs.login). The words sit
   // a row lower than dText's other windows put them (measured: every line 1 pixel high at 28 / 56 / 70 ...).
   const swap = (w, h, l, t, title, kids, label) => {
     const nb = el('div', { class: 'dd', role: 'group', 'aria-label': label }); nb.style.width = du(w); nb.style.height = du(h);
@@ -1940,14 +1937,9 @@ function createGalaxyDos(f) {
   // a new name for a player with points: Keep / Switch / Reset in the program's alert (js/skins/classic/ui.js renameChoice; Windows look: its alert's three buttons, Escape cancels)
   const askNewName = (nm, go) => a.renameChoice ? a.renameChoice(nm, (words, labels, pick) => alertDos([words], (winOn() ? labels.slice(0, 3) : labels).map((l, i) => ({ label: l, fn: i < 3 ? () => pick(i) : undefined })), {}), go) : go();
   function playerEntryDos() {
-    const nm = field('name'); let name = '', pw = '';
-    const ok = dButton('OK', 112, 140, 72, 28, () => { if (name.trim()) askNewName(name.trim(), () => registrationDos(name.trim(), pw)); }, { hot: 0 }) /* (plain, as the program's: no default edge, v20dos-orig-playerentry and -playerentry-name) */, info = dButton('Info...', 200, 140, 72, 28, () => {}, { hot: 0 });
-    ok.disabled = true; info.disabled = true;
-    const nf = dField(40, 70, 216, 14, '', 31, (v) => { name = v; ok.disabled = !v.trim(); }, 'Player Name'), pf = dField(40, 112, 216, 14, '', 31, (v) => { pw = v; }, 'Player Password');
-    [nf, pf].forEach(i => i.addEventListener('keydown', (e) => { if (e.key === 'Enter') { e.preventDefault(); e.stopPropagation(); if (!ok.disabled) ok.click(); } }));
-    swap(304, 182, 168, 140, 'Spaceward Ho! Player Entry', [dText(tx('Please Identify Yourself:'), 40, 29), dText('Player Name:', 40, 57, { hot: 7 }), nf, dText('Player Password:', 40, 99, { hot: 7 }), pf,
-      dButton('Cancel', 24, 140, 72, 28, () => a.closeModal(), { hot: 0 }), ok, info], 'Spaceward Ho! Player Entry');
-    setTimeout(() => nf.focus(), 0);
+    const E = entryDos(15, 8, '', '', () => a.closeModal(), (n, pw) => askNewName(n.trim(), () => registrationDos(n.trim(), pw)), null); // (Info... is dimmed in a new game)
+    swap(304, 182, 168, 140, 'Spaceward Ho! Player Entry', E.kids, 'Spaceward Ho! Player Entry');
+    setTimeout(() => E.name.focus(), 0);
   }
   function registrationDos(name, pw) {
     const sk = field('d_skill'), fem = field('female'), skills = ['novice', 'beginner', 'normal', 'advanced', 'expert'], SK = ['Novice', 'Beginner', 'Normal', 'Advanced', 'Expert'], SKH = [0, 0, 2, 0, 0];
@@ -1961,7 +1953,7 @@ function createGalaxyDos(f) {
     const sexes = [radio('Male', 0, 264, 71, () => !female, () => { female = false; }), radio('Female', 0, 264, 85, () => female, () => { female = true; })];
     all.forEach(f2 => f2());
     const img = a.IMG['dos:d3520'], pic = img ? dAt(el('img', { src: img.src, alt: '', style: 'image-rendering:pixelated' }), 19, 68, 74, 74) : null;
-    const join = () => { if (sk) { sk.value = skill; fire(sk); } if (fem) { fem.value = female ? '1' : '0'; fire(fem); } const nm = field('name'); if (nm) { nm.value = name; fire(nm); } f.requestSubmit(); };
+    const join = () => { if (sk) { sk.value = skill; fire(sk); } if (fem) { fem.value = female ? '1' : '0'; fire(fem); } const nm = field('name'); if (nm) { nm.value = name; fire(nm); } a.joinPassword(pw); f.requestSubmit(); };
     swap(384, 210, 128, 126, 'Spaceward Ho! New Player Registration', [dText(tx('Your Name:') + name, 16, 29), dText(tx('Password:') + pw, 224, 29), pic,
       dAt(el('div', { class: 'dd-gbox' }), 123, 63, 106, 85), dAt(el('span', { class: 'dd-gtitle', translate: 'no' }, tx('Skill Level')), 128, 57, null, 14), ...rows,
       dAt(el('div', { class: 'dd-gbox' }), 259, 63, 90, 43), dAt(el('span', { class: 'dd-gtitle', translate: 'no' }, tx('Sex')), 264, 57, null, 14), ...sexes,
@@ -2540,6 +2532,56 @@ function sysMenuDos(d, tb, o) {
   put();
 }
 
+// the program's screen before a game is in it: the title and menu bars, the left column white, the map black with its scroll bars
+function stageDos() {
+  const el = window.HOAPI.el, stage = el('div', { class: 'dd-stage', 'aria-hidden': 'false' });
+  const bar = (cls, l, t, w, h, txt) => { const e = dAt(el('div', { class: cls, 'aria-hidden': 'true' }), l, t, w, h); if (txt) e.append(txt); return e; };
+  const menus = el('span', null); ['File', 'Options', 'Ships', 'Galaxy', 'Window'].forEach((m) => { const w = tx(m); menus.append(el('b', null, w.charAt(0)), w.slice(1), '  '); });
+  stage.append(bar('dd-st-title', 0, 0, 640, 15, tx('Spaceward Ho!')), bar('dd-st-menu', 0, 15, 640, 13, menus), bar('dd-st-left', 0, 28, 240, 448), bar('dd-st-map', 240, 28, 400, 448),
+    bar('dd-st-vbar', 624, 28, 16, 432), bar('dd-st-hbar', 240, 460, 400, 16));
+  return stage;
+}
+// "Please Identify Yourself:" whenever the program asks who is playing (T.identify: askWho, js/skins/classic/ui.js; o: { name, nameMax, pwMax, ok(name, password) -> true
+// closes, cancel() }): Player Entry over the empty screen (tried in DOS 2.0 and Windows 2.0, 24 Dec 2026). Both fields empty, OK dim until a name is typed, the letters of the
+// password showing; after an alert both are empty again. Info... shows the Game Info window, and its OK puts the name chosen there in Player Name: DOS has the first person chosen
+// as it opens, Windows nobody. (Info... answers its click only: Alt+I does nothing in either.)
+function identifyDos(o) {
+  const a = window.HOAPI, el = a.el, W = window.HOWIN31, win31 = winOn() && W && W.templates;
+  const back = el('div', { class: 'scrim loginbox', onkeydown: (e) => { if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); if (info) info(); else no(); } } });
+  back.style.background = '#000';
+  let info = null; const no = () => { back.remove(); o.cancel(); };
+  if (win31) {
+    const box = el('div', { class: 'win w31dlg', role: 'dialog', 'aria-modal': 'true', 'aria-label': 'Spaceward Ho! Player Entry' }), over = el('div', { class: 'scrim' }); over.style.background = 'transparent';
+    const empty = () => { for (const k of ['100', '101']) dlg.get(k).value = ''; dlg.get('1').disabled = true; dlg.get('100').focus(); };
+    const dlg = W.build(25, { title: 'Spaceward Ho! Player Entry', label: 'Spaceward Ho! Player Entry', close: no,
+      text: { '#5': 'Please Identify Yourself:', '#6': 'Player Password:', '#7': 'Player Name:', 100: '', 101: '', 2: 'Cancel', 1: 'OK', 102: 'Info...' },
+      on: { 100: (v, d) => { d.get('1').disabled = !String(v).trim(); }, 2: no, 1: (_, d) => { if (o.ok(d.value(100), d.value(101))) back.remove(); else a.afterAlert(back, empty); }, 102: () => {
+        const at = back.getBoundingClientRect(), r = dlg.el.getBoundingClientRect(), wu = parseFloat(dlg.el.style.getPropertyValue('--wu')) || 1;
+        info = () => { const n = g.el.querySelector('[data-w31="101"] [aria-selected="true"]'); info = null; over.remove(); if (n) { dlg.get('100').value = n.textContent; dlg.get('1').disabled = false; } dlg.get('100').focus(); };
+        const g = W.gameInfoBox(() => info && info()), iw = el('div', { class: 'win w31dlg', role: 'dialog', 'aria-modal': 'true', 'aria-label': 'GameInfo' }, g.el); over.textContent = ''; over.append(iw); back.append(over);
+        over.style.display = 'block'; iw.style.position = 'absolute'; iw.style.margin = '0'; iw.style.left = (r.left - at.left + 36 * wu) + 'px'; iw.style.top = (r.top - at.top + 32 * wu) + 'px'; W.centre(g.el); g.focus(); // (36, 32 from it: captured)
+      } } });
+    box.append(dlg.el); back.append(box); document.body.append(back); dlg.get('100').value = o.name; dlg.get('1').disabled = !o.name; dlg.get('100').maxLength = o.nameMax; dlg.get('101').maxLength = o.pwMax; W.centre(dlg.el); setTimeout(() => dlg.get('100').focus(), 0);
+    return true;
+  }
+  const stage = stageDos(), hold = el('div', { class: 'win dosw', role: 'dialog', 'aria-modal': 'true', 'aria-label': 'Spaceward Ho! Player Entry' }, stage); back.append(hold); document.body.append(back);
+  const put = (w, h, l, t, title, kids) => { const d = el('div', { class: 'dd', role: 'group', 'aria-label': title }); d.style.width = du(w); d.style.height = du(h); d.append(dAt(el('div', { class: 'dd-title', translate: 'no' }, title), 5, 5, w - 10, 20), ...kids);
+    const cur = stage.querySelector(':scope > .dd'); if (cur) cur.remove(); stage.append(dAt(d, l, t, w, h)); requestAnimationFrame(() => centreTitle(d.querySelector('.dd-title'), w)); };
+  const entry = (name, pw) => { const E = entryDos(o.nameMax, o.pwMax, name, pw, no, (n, p) => { if (o.ok(n, p)) back.remove(); else a.afterAlert(back, () => entry('', ''), stage.querySelector(':scope > .dd')); }, (n, p) => {
+    const I = infoKids(); info = () => { info = null; entry(I.chosen() || n, p); };
+    put(408, 336, 112, 70, tx('Game Info'), [...I.kids, tplButton('OK', 11, 18, 5, () => info && info(), { hot: 0 })]); I.box.focus(); });
+    put(304, 182, 168, 140, 'Spaceward Ho! Player Entry', E.kids); setTimeout(() => E.name.focus(), 0); };
+  entry(o.name, '');
+  return true;
+}
+// Player Entry's items (its places: playerEntryDos)
+function entryDos(nameMax, pwMax, name, pw, cancel, go, info) {
+  const ok = dButton('OK', 112, 140, 72, 28, () => { if (name.trim()) go(name, pw); }, { hot: 0 }), inf = dButton('Info...', 200, 140, 72, 28, () => info && info(name, pw), { hot: 0 }); // (plain, as the program's: no default edge, v20dos-orig-playerentry and -playerentry-name)
+  ok.disabled = !name.trim(); inf.disabled = !info;
+  const nf = dField(40, 70, 216, 14, name, nameMax, (v) => { name = v; ok.disabled = !v.trim(); }, 'Player Name'), pf = dField(40, 112, 216, 14, pw, pwMax, (v) => { pw = v; }, 'Player Password');
+  [nf, pf].forEach(i => i.addEventListener('keydown', (e) => { if (e.key === 'Enter') { e.preventDefault(); e.stopPropagation(); if (!ok.disabled) ok.click(); } }));
+  return { name: nf, kids: [dText(tx('Please Identify Yourself:'), 40, 29), dText('Player Name:', 40, 57, { hot: 7 }), nf, dText('Player Password:', 40, 99, { hot: 7 }), pf, dButton('Cancel', 24, 140, 72, 28, cancel, { hot: 0 }), ok, inf] };
+}
 // The Game Info window (DOS GameInfoDlgBox, FUN_b000_562b; Windows template 13 GAMEINFO, GAMEINFODLGPROC 1108:1dda), opened in both programs by the Player Entry
 // window's Info... button. Both build the sentence the same way (read in the code): the galaxy's size, density and style (string ids 0x415, 0x40b, 0x40d plus the
 // game's own), "%d %s" of the computer players' count and intelligence (0x412 plus), or "no", then " computer player" and "s" unless there is one, "human" and "s"
@@ -2558,12 +2600,16 @@ function gameInfo(win) {
   return { text: t, names: hum.map(p => p.name) };
 }
 // DOS: GameInfoDlgBox, 51 x 24 cells (408 x 336): the picture 3520 at cell 1, 1 (painted at its corner), the words at 1, 10, "Human Players:" at 28, 1, the list at 29, 3
-// (18 x 15 cells), OK at 11, 18 (the template's cells; no capture of the DOS window)
+// (18 x 15 cells), OK at 11, 18 (the template's cells; the mascot on white at 51, 40 and the plain OK as the program shows them, 24 Dec 2026)
+function infoKids() {
+  const a = window.HOAPI, I = gameInfo(false), im = a.IMG['dos:d3520'], [lx, ly] = cell(29, 3), box = dListBox(8 * 18, 14 * 15, lx, ly); box.setAttribute('aria-label', tx('Human Players:'));
+  let at = 0; const rows = I.names.map((n, i) => a.el('div', { class: 'dd-row', role: 'option', translate: 'no', onclick: () => pick(i) }, n)), pick = (i) => { at = Math.max(0, Math.min(rows.length - 1, i)); rows.forEach((r, k) => { r.classList.toggle('sel', k === at); r.setAttribute('aria-selected', String(k === at)); }); };
+  box.append(...rows); pick(0); box.addEventListener('keydown', (e) => { const d = { ArrowDown: 1, ArrowUp: -1 }[e.key]; if (d) { e.preventDefault(); pick(at + d); } }); // (the first is chosen as it opens: seen, 24 Dec 2026)
+  return { box, chosen: () => I.names[at], kids: [...(im ? [dAt(a.el('img', { src: im.src, alt: '', style: 'image-rendering:pixelated' }), 51, 40, 74, 74)] : []), ...tplText(I.text.split('\n'), 1, 10), ...tplText([tx('Human Players:')], 28, 1), box] };
+}
 function gameInfoDos() {
   const a = window.HOAPI; if (!a.G) return false;
-  const I = gameInfo(false), [lx, ly] = cell(29, 3), box = dListBox(8 * 18, 14 * 15, lx, ly); box.setAttribute('aria-label', tx('Human Players:'));
-  I.names.forEach(n => box.append(a.el('div', { class: 'dd-row', role: 'option', translate: 'no' }, n)));
-  dDialog(408, 336, null, [tplPic('d3520', 1, 1), ...tplText(I.text.split('\n'), 1, 10), ...tplText([tx('Human Players:')], 28, 1), box, tplButton('OK', 11, 18, 5, () => a.closeModal(), { hot: 0, def: true })], tx('GameInfo'));
+  dDialog(408, 336, tx('Game Info'), [...infoKids().kids, tplButton('OK', 11, 18, 5, () => a.closeModal(), { hot: 0 })], tx('Game Info'));
   return true;
 }
 

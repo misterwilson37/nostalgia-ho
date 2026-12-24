@@ -110,6 +110,14 @@ if (!v || !same(x.file.data, w.file.data) || !same(v.file.data, w.file.data)) er
     for (const g of [K, D]) { HO.endTurn(g); const v = await WR.write(g), y = (await MAC.find(v.bytes, v.name)).games[0]; if (y.game.rules !== other) errs.push('written, it reads as the other program\'s'); errs.push(...differ(g, await read(y))); const z = await read(MAC.cross(y, true)); if (z.rules !== rules || rounds(z) !== rounds(await read(y))) errs.push('back again'); }
     if (errs.length) bad++; console.log(`${errs.length ? 'FAIL' : 'ok  '} ${rules} opened by ${other}: ${A.battles.length} battles`); for (const e of errs.slice(0, 6)) console.log('     ' + e.slice(0, 400));
   }
+  // the passwords of 2.0's files (header +0x156 + 9i): written, read back, one changed alone, and a game that doesn't know them (saved before the remake read them) leaves the file's
+  for (const [rules, win] of [['dos', false], ['dos', true], ['mac20', false]]) if (!only || only === rules) {
+    const G = HO.newGame({ seed: 5, rules, computers: 2, humans: [{ name: 'Ann' }, { name: 'Bénard' }], size: 'small' }), errs = []; G.players[0].pw = 'Secret12'; G.players[1].pw = 'été';
+    const back = async (g) => { const w = await WR.write(g, { win }); if (rules === 'dos') { const r = HO2.convert(w.bytes, {}).G; await WR.keep(r, w.bytes, {}); return r; } const x = (await MAC.find(w.bytes, w.name)).games[0], r = HO2.convert(x.game, {}).G; await WR.keep(r, x.file, {}); return r; }, pws = (g) => HO.humans(g).map(p => p.pw).join('|');
+    let g = await back(G); if (pws(g) !== 'Secret12|été') errs.push('written and read: ' + pws(g)); g.players.find(p => p.human).pw = 'new'; g = await back(g); if (pws(g) !== 'new|été') errs.push('one changed: ' + pws(g));
+    for (const p of g.players) delete p.pw; HO.endTurn(g); g = await back(g); if (pws(g) !== 'new|été') errs.push('not known to the game: ' + pws(g));
+    if (errs.length) bad++; console.log(`${errs.length ? 'FAIL' : 'ok  '} ${win ? 'win20' : rules}: passwords`); for (const e of errs) console.log('     ' + e);
+  }
   for (const f of files) await run(path.basename(f), (await open(new Uint8Array(fs.readFileSync(f)), path.basename(f))).G);
   if (bad) { console.error(`${bad} game(s) did not come back as they went`); process.exit(1); }
 })();

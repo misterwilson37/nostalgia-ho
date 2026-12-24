@@ -3,7 +3,7 @@
 //
 // Nothing the file holds may be lost on the way. A game read from an original's file keeps that file with it (G.file20, packed). To write it again the file is read
 // again as it was, the game then and the game now are both put into records, and every field that is the same in the two keeps what the file had: what
-// the remake doesn't use (passwords, the players' own settings, spare bytes) and what the program worked out its own way. What the remake changed is
+// the remake doesn't use (the players' own settings, spare bytes) and what the program worked out its own way. What the remake changed is
 // written from the game. A row (a ship type, a fleet, a colony, a report) is matched with its own old row, wherever it has moved. A game not touched
 // since is the file itself again, byte for byte.
 (function (root, make) {
@@ -115,7 +115,7 @@ function build(G, kind, R0, keptYear) {
   const won = G.wonFile != null ? G.wonFile : G.over && G.winner != null ? G.winner : -1; S.w(0xe, num(won)); S.l(0x10, won >= 0 ? G.winYear != null ? G.winYear : G.year : -1);
   for (let i = 0; i < 20; i++) {
     const p = P[i]; S.l(0x232 + 4 * i, 1990); S.w(0x282 + 2 * i, 1); S.w(0x2d2 + 2 * i, i); if (!p) continue;
-    S.s(0x16 + 16 * i, 16, p.name); S.w(0x20a + 2 * i, p.female ? 500 : 0); S.l(0x232 + 4 * i, done(p) ? G.year : G.year - 10);
+    S.s(0x16 + 16 * i, 16, p.name); if (p.human) S.s(0x156 + 9 * i, 9, p.pw || ''); /* (the password: rs.login) */ S.w(0x20a + 2 * i, p.female ? 500 : 0); S.l(0x232 + 4 * i, done(p) ? G.year : G.year - 10);
     S.w(0x282 + 2 * i, !p.alive || p.surrendered ? p.outYear || G.year - 10 : p.dying ? 5 : 1); S.w(0x2d2 + 2 * i, p.face || 0); S.w(0x2fa + 2 * i, Math.max(0, STARTS.indexOf(p.start || p.skill || 'normal'))); S.w(0x322 + 2 * i, 900);
     if (!start) T[p.id].forEach((v, k) => S.l(0x34a + 4 * (20 * k + i), Math.round(v) + (k === 2 && v >= 0 ? 2 : 0) /* (the budget's rows: Savings and Technology count) */));
   }
@@ -310,7 +310,8 @@ async function write(G, opts = {}) {
     const f = { name: K ? K.f.name : base.slice(0, 31), type: HO4.TYPE, creator: HO4.CREATOR, data: r.data, rsrc: K ? K.f.rsrc : none }, mate = r.history && { name: old ? old.name : (String(G.opts.galaxy || 'Galaxy').slice(0, 31) + ' History').replace(/:/g, '-').slice(0, 31), type: HO4.HISTORY, creator: HO4.CREATOR, data: r.history, rsrc: old ? old.rsrc : none }; f.mate = mate;
     return { kind, name: base + (opts.bin ? '.bin' : '.dsk'), bytes: opts.bin ? MAC.toMacBinary(f) : MAC.disk(mate ? [f, mate] : f, base), file: f, warn: r.warn };
   }
-  const K = await kept(G), A = build(G, kind, K && K.c, K && K.G.year), c = A.c, warn = A.warn; let f, u;
+  const K = await kept(G); if (K) K.G.players.forEach((p, i) => { if (G.players[i] && G.players[i].pw == null) delete p.pw; }); // (opened before the remake read passwords, or not joined yet: the file's own stays)
+  const A = build(G, kind, K && K.c, K && K.G.year), c = A.c, warn = A.warn; let f, u;
   const B = K && build(K.G, kind, K.c, K.G.year), eq = (x, y) => x && y && x.length === y.length && x.every((v, i) => v === y[i]);
   if (K && Object.keys(c).length === Object.keys(B.c).length && Object.keys(c).every(k => eq(c[k], B.c[k]))) { u = K.u; f = K.f; } // (nothing done since: the file itself)
   else {

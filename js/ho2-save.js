@@ -235,6 +235,7 @@ function make(M, c, opts) {
       const o = 50 * q, L = a => V.readInt32LE(o + a), y = L(0), seen = y >= 2000, owner = to(V.readInt16LE(o + 0x26));
       p.know[q] = { explored: seen, owner, pop: owner === to(i) ? G.stars[q].pop : 0, metal: seen ? L(8) : 0, g: seen ? V.readInt16LE(o + 4) / 100 : 0, t: seen ? V.readInt16LE(o + 6) / 10 : 0, seen: seen ? (y - 2000) / 10 : -1, battle: false, enemyShips: 0, nova: 0, x12: { by: L(16), e16: L(0x16), e1a: L(0x1a), e1e: L(0x1e), e22: L(0x22), pop: L(0x2a) } };
     }
+    if (human(i)) p.pw = text(S, 0x156 + 9 * i, 9); // (the password: rs.login)
     // the start level (0 Novice to 4 Expert); a computer's is 4 - 2 * (IQ - 1) (FUN_1050_1ec9)
     const lv = S.readInt16LE(0x2fa + 2 * i); p.start = p.skill = ['novice', 'beginner', 'normal', 'advanced', 'expert'][lv] || 'normal';
     if (!human(i)) { p.iq = iqOf; p.ai = null; } // (the galaxy record's +0xc, which FUN_1050_1ec9 draws the players' levels and characters from: 1 Dumb, 2 Average, 3 Smart; MILKYWAY.HO!'s computer has the level 0 and a Dumb one's character, and opened as a Smart one until 23 Dec 2026)
@@ -276,7 +277,7 @@ function make(M, c, opts) {
     else { L.pre = {}; for (let k = Math.max(1, L.n + 1); k <= 48; k++) L.pre[k] = w(k + 1, 8) & 0xffff; for (let k = Math.max(1, L.n - 9); k <= L.n; k++) L.w[k % 10] = w(k + 1, 8) & 0xffff; }
   }
   if (bad.size) warn.push('reports the program has no words for: ' + [...bad].join(', '));
-  warn.push('not in the file: the galaxy\'s size and shape as chosen. Not asked: a player\'s password (the remake has none)');
+  warn.push('not in the file: the galaxy\'s size and shape as chosen.');
   return { G: HO.load(HO.save(G)), warn };
 }
 const API = { is, from, chunks, convert, Bytes, TECHS, TYPES, reportOf }; // (reportOf: the Amiga's game file words its reports with it too, js/gamefile20.js)
