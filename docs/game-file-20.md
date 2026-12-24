@@ -524,7 +524,7 @@ in the private repo, `audit/game-files-20/pinned-16384/`.
 | Amiga 2.0, begun from | F | Turns | Fields compared | Differ |
 |---|---|---|---|---|
 | its own DEMARS.HO! of 2010 (the person and one computer), no orders, 2010 to 2100 (a battle at Gedi in 2050) | 16384 | 9 | 10,060 | 0 (24 Dec 2026; until then 1, the person's metal defence, below; the report records counted since) |
-| the same, Pilot on Auto Play (state 3: the computer plays both sides), 2010 to 2090 (a battle at Flaff in 2090, André left dying, Pilot the winner) | 16384 | 8 | 9,419 | 2: the class word in a Built report as the remake shows it, below (with `--lang=de`) |
+| the same, Pilot on Auto Play (state 3: the computer plays both sides), 2010 to 2090 (a battle at Flaff in 2090, André left dying, Pilot the winner) | 16384 | 8 | 9,419 | 0 (24 Dec 2026; until then 2, the class word in a Built report, below; with `--lang=de`) |
 
 What the turns found (24 Dec 2026):
 
@@ -559,7 +559,10 @@ What the turns found (24 Dec 2026):
   0x36-0x39, though its report window still words them (strings 623-626; 0x37 and 0x39 in a requester, FUN_0010e7f6 @10e82c). The English
   2.1 sends all four (FUN_0010f364). `js/rules-amiga.js` (`checkEliminationA`) holds them back in German. The compare tool takes
   `--lang=de` (the game opened in German, the reports compared as shown).
-- **Open: the class word.** Both Amiga versions name a fleet (FUN_00117ac4) with the class word in the singular for any number: the
+- ~~**Open: the class word.**~~ **Done 24 Dec 2026** (Jake's OK for the Amiga's block of `js/languages.js`): the German singular for any number
+  in the reports and the battle window (`js/languages.js`, the Amiga's block), and the English 2.1's own words in the reports ("One", the
+  singular, "Colonyship": `shipsDescA` in `js/rules-amiga.js`). Not changed: the English battle window, which still says "Fighters" (the 2.1's
+  battle window not yet seen with more than one ship of a class). What was found: Both Amiga versions name a fleet (FUN_00117ac4) with the class word in the singular for any number: the
   tables for one ship and for more (the 2.0's data 0x2047bf and 0x2047fb) are both filled from string 81 on ("Späher", "Kampfschiff";
   the 2.1's "Scout", "Fighter", "Colonyship", "Satellite"), and the 2.1's one ship is "One %s (%d/%d) %s" (string 838). The file says
   "10 Feuer (3/3) Kampfschiff auf Gedi gebaut." where the remake says "Kampfschiffe"; the battle window is the same ("3 Feuer (3/3)
@@ -575,7 +578,7 @@ the person wipes out three computers in one turn and plays on, and the person is
 **Mac 3.0.1, done 23 Dec 2026.** A copy of 3.0.1 patched so that `RND(a, b)` always gives `a + (b - a + 1) * F / 32768`, but in a battle's own shots, which run from the seed in the
 battle's record (private repo, `emulators/system75/ho-save/pinned/`). `node tools/save-compare.js <F> <save> <the next year's save> ...` opens the first in the remake with its dice pinned
 the same, plays the turn, writes it, and sets every field (about 3,400: money, metal, planets, fleets, ship types, technology, the computers' working figures, what each player knows, battles, reports, graphs)
-beside the program's. Three values of F, games from 2010 to 2900, and saves edited for the rare cases (supernovas, deep debt, armageddon, alliances with gifts and messages, surrender, orders): 261 turns, all exact in every field compared.
+beside the program's. Three values of F, games from 2010 to 2900, and saves edited for the rare cases (supernovas, deep debt, armageddon, alliances with gifts and messages, surrender, orders): 261 turns, all exact in every field compared. **The computers' reports** were not compared until later on 24 Dec 2026: the program gives a computer every report it gives a person (all but who is out and who has won, which `CheckEndGame` tells a person who opens the turn), and the remake wrote only those a computer answers. Now they are kept in play (`p.told301`, `rs.tellComputer`) and written, and the comparison sets each computer's whole list beside the original's, code and every word its text is made of: all 384 turns of 3.0.1's exact.
 The faults it showed: `docs/status-301.md`, "Found by playing the same saves in both". Mac 4.0.5's comparison is below. Two more things of the file: a star's supernova figure 110 is the year it blew up; the graphs' values are signed bytes.
 
 **DOS 2.0, done 24 Dec 2026**, with the same tool, which reads a PC's file too (private repo, `emulators/dosbox/pinned/`): 234 turns, all exact, and Windows 2.0's 235. A duel's seed is the low 16 bits of the record's +0xae. What it found: `docs/dos20-findings.md`, "Found by playing the same saves in both".

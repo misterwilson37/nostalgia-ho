@@ -115,6 +115,12 @@ function recordOf(G, p, m, N, bid) {
   }
   return null;
 }
+// a report's record with only what the report says: its code and the words its text is made of, and the battle's number (the rest is whatever was in memory: AddReport's callers fill no more)
+function said(r) {
+  const d = view(r), c = d.getInt16(0), u = new Uint8Array(REPORT), t = RE.find(x => x.e[0] === c && (x.e[3] == null || x.e[3] === d.getInt16(2))), take = (o, n) => u.set(r.subarray(o, o + n), o); take(0, 2); if (!t) return u;
+  if (t.e[3] != null) take(2, 2); for (const [k, o] of t.t) if (k === 'T') take(o, Math.min(42, r[o] + 1)); else take(o, 'NLH'.includes(k) || k === 'P' && o === 4 ? 4 : 2);
+  if (c === 1010 || c === 1033) take(4, 4); if (c === 1031 || c === 1032) take(12, 2); return u;
+}
 let table = null, ansi = null; const letters = (win) => { ansi = win ? new TextDecoder('windows-1252') : null; table = null; }; // (Windows 4.0.5's files: js/ho4-save.js)
 const code8 = (c) => { if (!table) { table = new Map(); for (let i = 128; i < 256; i++) table.set((ansi || roman).decode(new Uint8Array([i])), i); } const n = c.codePointAt(0); return n < 128 ? n : table.get(c) || 63; };
 function putS(b, o, n, t, keep) { const s = [...String(t || '')].slice(0, n - 1); if (!keep) b.fill(0, o, o + n); b[o] = s.length; s.forEach((c, i) => { b[o + 1 + i] = code8(c); }); }
@@ -146,7 +152,7 @@ function convert(M, opts = {}) {
     const R = Q.rec, P = view(R), w = (o) => P.getInt16(o), l = (o) => P.getInt32(o), human = i >= nC;
     Object.assign(p, { name: human ? persons[id].name : pname(i), female: woman(i), face: F.head[0x2f4 + i], alive: inGame(i), surrendered: false, homeT: w(0x30) / 10, homeG: w(0x32) / 100, homeStar: X.getInt16(0x20 + 2 * i), start: SKILLS[F.head[0x308 + i]] || 'normal', skill: SKILLS[F.head[0x308 + i]] || 'normal',
       tm: l(0), oInc: l(4), lastGross: l(4), net301: l(8), lastNet: l(8), lastIncome: l(8) - l(0x14), savings: l(0x10), oInterest: l(0x14), lastInterest: l(0x14), metal: l(0x1c), oRefund: l(0x20), chg: { metal: l(0x24), money: 0, income: l(0xc) },
-      surrenderTo: w(0x5a) < 0 ? null : w(0x5a) === nP ? -1 : to(w(0x5a)), armageddon: w(0x1964) !== 0, allies: mask(l(0x1960)).filter(q => q !== id), flags: {}, designs: [], inbox: [], reportLog: [], hist: [], news: [], auto: false });
+      surrenderTo: w(0x5a) < 0 ? null : w(0x5a) === nP ? -1 : to(w(0x5a)), armageddon: w(0x1964) !== 0, allies: mask(l(0x1960)).filter(q => q !== id), flags: {}, designs: [], inbox: [], reportLog: [], hist: [], news: [], auto: false }); delete p.told301;
     if (!p.alive) p.outYear = status(i) >= 2000 ? status(i) : year;
     if (human) p.pw = pstr(F.head, 0x160 + 9 * i, 9); // (the password: rs.login)
     p.auto = human && status(i) === 3; // (Auto Play, ChangeAutoPlay @1217ea: EndTurn @a0374 has a computer take the turn)
@@ -347,11 +353,12 @@ function build(G, kept) {
     });
     return { p, T, types: ks.map(d => ({ key: d.id, r: kindRec(G, p, d) })), rows, fleets, V, log: (raw) => reports(p, raw), graph: (raw) => graph(G, p, raw, kept ? kept.year : null) };
   });
-  // the reports: the file's own, then the new ones; at eighty the oldest ten go (AddReport @160d46). A computer's: the ones it will answer (MsgReactDetermineAllies @9537e)
+  // the reports: the file's own, then the new ones; at eighty the oldest ten go (AddReport @160d46). A computer's the same (rs.tellComputer)
   function reports(p, raw) {
     const L = raw ? raw.slice() : [], add = (r) => { if (L.length >= LOG) L.splice(0, 10); L.push(r); }, lost = new Set();
     if (p.human) for (const m of (p.reportLog || []).concat(p.inbox || [])) { if (m.r20 >= 0 || m.r20 === -1 && kept && kept.year === year) continue; const r = recordOf(G, p, m, N, (b) => num.get(b)); if (r) add(r); else lost.add(m.text); }
-    else if (on) { const r = new Uint8Array(REPORT); view(r).setInt16(0, 1011); view(r).setInt16(2, year); add(r); for (const e of ((p.ai || {}).ev || []).concat(p.news || [])) { const r = reportFor(e, N); if (r) add(r); } }
+    else if (on && !p.told301) { const r = new Uint8Array(REPORT); view(r).setInt16(0, 1011); view(r).setInt16(2, year); add(r); for (const e of ((p.ai || {}).ev || []).concat(p.news || [])) { const r = reportFor(e, N); if (r) add(r); } } // (a game the remake kept before 24 Dec 2026, its turn played without them: the ones it will answer)
+    else for (const [text, star, battle] of p.told301 || []) { const r = recordOf(G, p, { text, star, battle }, N, (b) => num.get(b)); if (r) add(r); else lost.add(text); }
     if (lost.size) warn.push(`${p.name}: reports 3.0.1 has no words for: ${[...lost].slice(0, 5).join(' | ')}`); return L;
   }
   return { S, X, stars, players, battles, last, nP, nS, warn, name: o.galaxy || 'Galaxy' };
@@ -408,5 +415,5 @@ function compose(G, K) {
   return { data: a, warn: A.warn };
 }
 HO2.sh3 = convert; // (js/ho2-save.js convert hands it what js/ho-mac-save.js finds)
-return { convert, compose, pieces, cipher, TYPE, CREATOR, _: { build, bytesOf, recordOf, reportOf, Rec, putS, letters } };
+return { convert, compose, pieces, cipher, TYPE, CREATOR, _: { build, bytesOf, recordOf, reportOf, Rec, putS, letters, said } };
 });

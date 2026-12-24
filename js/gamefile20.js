@@ -467,7 +467,7 @@ function recordA(HO, G, p, m, own, bnum, de) {
   const t = String(m.text || ''), rs = HO.rules(G), st = m.star != null ? m.star : -1; let r;
   const who = (x) => { let q = null; for (const y of G.players) if (x.startsWith(y.name) && (!q || y.name.length > q.name.length)) q = y; return q ? own(q.id) : 0; };
   const star = (x) => { const s = G.stars.find(y => y.name === x); return s ? s.id : st; };
-  const label = (x) => { const n = /^one /.test(x) ? 1 : parseInt(x, 10) || 0; for (const d of p.designs) if (rs.shipsDesc(G, d, n) === x) return fleetTextA(d, n, de); return x; };
+  const label = (x) => { const n = /^one /i.test(x) ? 1 : parseInt(x, 10) || 0; for (const d of p.designs) if (rs.shipsDesc(G, d, n) === x) return fleetTextA(d, n, de); return x; };
   const battle = m.battle != null ? bnum(m.battle) : 0;
   const TECH = ['Range', 'Speed', 'Weapons', 'Shield', 'Miniaturization'];
   if ((r = /^Your (\w+) Technology has reached level (\d+)\.$/.exec(t)) && TECH.includes(r[1])) return [2 + TECH.indexOf(r[1]), +r[2], 0, null];
