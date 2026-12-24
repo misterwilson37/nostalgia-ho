@@ -408,9 +408,9 @@ The optional ruleset flags the skins read (`rs.evacuateCommand`, `rs.barScale`, 
 - `tools/bundle.py`: builds `dist/spaceward-ho.html`, a single self-contained file with one
   skin built in (`python3 tools/bundle.py cozy` for another)
   (only needed for publishing somewhere that wants one file)
-- `tools/ho2-save.js`: turns a DOS 2.0 or Windows 3.1 saved game (`NAME.HO!`), or a Mac 1.2, 2.0.1 or 3.0.1 one (a disk image, MacBinary, zip …), into one of the remake's, to compare
-  screens; the game's own Open and Import read the same files (`js/ho2-save.js`, 3.0.1's `js/ho3-save.js`) (`docs/dos20-findings.md`, "The left panel"); `--write` turns one of the remake's back into the original's saved game (`js/ho2-write.js`)
-- `tools/saves-check.js`: plays games under the Mac 1.2, 2.0.1, 3.0.1 and DOS rules (`--only=<ruleset>`), writes them as those programs' saved games, reads them back and compares (`docs/game-file-20.md`, "There and back")
+- `tools/ho2-save.js`: turns a DOS 2.0 or Windows 3.1 saved game (`NAME.HO!`), or a Mac 1.2, 2.0.1, 3.0.1 or 4.0.5 one (a disk image, MacBinary, zip …), into one of the remake's, to compare
+  screens; the game's own Open and Import read the same files (`js/ho2-save.js`, 3.0.1's `js/ho3-save.js`, 4.0.5's `js/ho4-save.js`) (`docs/dos20-findings.md`, "The left panel"); `--write` turns one of the remake's back into the original's saved game (`js/ho2-write.js`)
+- `tools/saves-check.js`: plays games under the Mac 1.2, 2.0.1, 3.0.1, 4.0.5 and DOS rules (`--only=<ruleset>`), writes them as those programs' saved games, reads them back and compares (`docs/game-file-20.md`, "There and back")
 - `tools/gamefile-check.js`: the Amiga's game file (`js/gamefile20.js`: Import opens an Amiga `NAME.HO!`, and Export saves
   one the Amiga's 2.1 opens): games begun in the remake written, read back and written again the same (`docs/game-file-20.md`)
 - `tools/decompile/DumpAll.java`: Ghidra script that writes a whole program's decompiled code to one file

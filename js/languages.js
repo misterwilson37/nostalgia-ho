@@ -1278,6 +1278,9 @@ if (PALM) {
 // too), its hints (rs.hintTexts) and first messages (rs.welcome) apart
 const TECH5 = (f) => ['Range', 'Speed', 'Weapons', 'Shield', 'Miniaturization'].map(f);
 const TEXT405 = [
+  '%s says "I hate you."',
+  '%s says, "I like you."',
+  '%s has just surrendered to you.',
   '%s says "I hate %s."',
   '%s says , "#!$*@%$&!"',
   '%s says, "I like %s."',
@@ -1649,7 +1652,7 @@ const W405 = E.RULESETS['405'], M405 = E.RULESETS.mac405;
 function welcomeLines(rs) { return [].concat(rs.welcome({ opts: {} }), rs.welcome({ opts: { hints: false } })).map(x => x[0]); }
 if (W405) {
   const lines = (rs, mac) => () => TEXT405.concat(engineLines(), welcomeLines(rs), [rs.colorMonitorBW ? rs.colorMonitorBW.text : null].filter(Boolean),
-    mac ? (E.DATA.reports || []).slice(39, 69) : [], ['Spaceward Ho! Version 4.0.5 by Peter Commons.', 'Spaceward Ho! Version 4.0.3 by Peter Commons.']);
+    mac ? ['%s says, “I like you.”', '%s says, “I hate you.”'].concat((E.DATA.reports || []).slice(39, 69)) : [], ['Spaceward Ho! Version 4.0.5 by Peter Commons.', 'Spaceward Ho! Version 4.0.3 by Peter Commons.']);
 
   const make = (lang, rs, mac) => lazyLang(() => {
     // (fleet: the fleet descriptions, "one Intrépide (1/1) Scout", in the language's words, as 3.0.1's: rs.fleetDesc writes them in English)

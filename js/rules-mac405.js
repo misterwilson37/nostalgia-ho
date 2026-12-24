@@ -36,6 +36,8 @@
 //      1,000,000; the Hall of Fame's dates are month/day/year with the whole
 //      year (doHallOfFameDlg @105020: Secs2Date, "%d/%d/%d"); the Hall of
 //      Shame's summary says "Loser:" (DITL 4110).
+//  12. a game is won on a step where (year - 2010) divides by the years per turn
+//      (CheckForWinner @d2150), Windows' where (year - 2000) does (winFrom);
 //  11. 48 reports have other words on the Mac (STR# 6040): MAC_WORDS, in English
 //      (js/ho4-save.js needs the stored text as Windows has it).
 // Interface only (not built here; docs/405-findings.md, "Mac-only
@@ -339,7 +341,7 @@ E.registerRules('mac405', Object.assign({}, W, {
   tankerTarget: true,
   techName,
   shipNames: SHIP_NAMES, designName,
-  welcome: WELCOME, hintTexts: HINTS_MAC,
+  welcome: WELCOME, hintTexts: HINTS_MAC, winFrom: 2010,
   // CONFIRMED (NameAStar @10244c): 2 to 7 letters (a shorter name is not
   // kept), taken when it is found anywhere in the kept names (the
   // Preferences' STR# 2000) or the star names (STR# 6060), by Munger: a name

@@ -338,7 +338,7 @@ function build(G, kept) {
   // the reports: the file's own, then the new ones; at eighty the oldest ten go (AddReport @160d46). A computer's: the ones it will answer (MsgReactDetermineAllies @9537e)
   function reports(p, raw) {
     const L = raw ? raw.slice() : [], add = (r) => { if (L.length >= LOG) L.splice(0, 10); L.push(r); }, lost = new Set();
-    if (p.human) for (const m of (p.reportLog || []).concat(p.inbox || [])) { if (m.r20 != null) continue; const r = recordOf(G, p, m, N, (b) => num.get(b)); if (r) add(r); else lost.add(m.text); }
+    if (p.human) for (const m of (p.reportLog || []).concat(p.inbox || [])) { if (m.r20 >= 0 || m.r20 === -1 && kept && kept.year === year) continue; const r = recordOf(G, p, m, N, (b) => num.get(b)); if (r) add(r); else lost.add(m.text); }
     else if (on) { const r = new Uint8Array(REPORT); view(r).setInt16(0, 1011); view(r).setInt16(2, year); add(r); for (const e of ((p.ai || {}).ev || []).concat(p.news || [])) { const r = reportFor(e, N); if (r) add(r); } }
     if (lost.size) warn.push(`${p.name}: reports 3.0.1 has no words for: ${[...lost].slice(0, 5).join(' | ')}`); return L;
   }
@@ -395,5 +395,5 @@ function compose(G, K) {
   return { data: a, warn: A.warn };
 }
 HO2.sh3 = convert; // (js/ho2-save.js convert hands it what js/ho-mac-save.js finds)
-return { convert, compose, pieces, cipher, TYPE, CREATOR, _: { build, bytesOf, recordOf, reportOf, Rec } };
+return { convert, compose, pieces, cipher, TYPE, CREATOR, _: { build, bytesOf, recordOf, reportOf, Rec, putS } };
 });

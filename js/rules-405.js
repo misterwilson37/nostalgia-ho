@@ -1366,7 +1366,7 @@ function makeResultMessages(G, sid, x) {
   if (nD > RI(G, 5, 10) && nA > RI(G, 5, 10)) (G.big301 = G.big301 || {})[sid] = true;
   const feel = (from, to, d) => { const P = G.players[from]; if (P.ai && AI.modifyAlliances) AI.modifyAlliances(G, P, to, d); };
   const pP = trunc(trunc((pop + 49) / 50) * (W + 2) * (W + 2) / 75);
-  const mark = (o) => { const k = x301(G, G.players[o], sid); k.by = yr; return k; };
+  const mark = (o) => { const k = x301(G, G.players[o], sid); k.by = yr; delete k.no; return k; };
   const fallOnto = (P, o) => {
     if (debris === 0) return;
     if (P.human) msg(G, o, `${num(G, debris)} metal has fallen onto ${s.name} from your recent battle.`, { icon: 'm9046', star: sid, quiet: true });
@@ -2070,7 +2070,8 @@ function shareBuddyMaps(G, p) {
       if (b.explored && b.seen === G.turn) { exploreStar(G, p, s.id, q.id); continue; }
       if (!(b.x301 && b.x301.by === yr)) continue;
       const k = know(G, p, s.id), seenYr = k.explored ? 2000 + 10 * (k.seen + 1) : 0;
-      if (seenYr < yr && x301(G, p, s.id).by < yr) p.know[s.id] = JSON.parse(JSON.stringify(b));
+      // (no: the battle's number in the original's record, -11 for one an ally told of, -8 for one only felt from far off: js/ho4-save.js keeps them)
+      if (seenYr < yr && x301(G, p, s.id).by < yr) { p.know[s.id] = JSON.parse(JSON.stringify(b)); p.know[s.id].x301.no = -11; }
     }
   }
 }
@@ -2084,7 +2085,7 @@ function detectBigBattles(G, p) {
     const seenYr = k.explored ? 2000 + 10 * (k.seen + 1) : 0;
     if (!(seenYr < yr - 10 && x.by < yr - 10)) continue;
     if (p.human) msg(G, p.id, `The amount of energy emanating from ${G.stars[sid].name} suggests a big battle just took place.`, { icon: 'm9025', star: +sid, quiet: true });
-    x.by = yr; k.battle = true;
+    x.by = yr; x.no = -8; k.battle = true;
   }
 }
 
@@ -2137,6 +2138,8 @@ function canned405(words) {
     // (My Stats, 0x419: Mac DoOneTurn @c0142 puts the sender's home gravity and temperature in the receiver's header (+0x77c, +0x7a4): a human's
     // players list then shows them under the sender's name, as for a best buddy)
     stats: (G, q, from) => { if (q.human && from !== q.id) (q.knows405 = q.knows405 || {})[from] = 1; },
+    // CONFIRMED (GetReportString @1507d4, FUN_0046ec5a: 0x410, 0x411, 0x44f): the player the message is about, when it is the reader, is "you"
+    you: true,
     // CONFIRMED (GetReportString @1515b2): the gravity as a part of the reader's home's (x 100 / +0x32) and the temperature against it (CreateTempString), as for a star explored
     seen: (G, m, r) => { const q = G.players[r]; return q ? { g: trunc(m.g * 100 / g100(q.homeG)), t: m.t + 720 - t10(q.homeT) } : m; },
     prompts: [P[0], P[1]],
@@ -2163,7 +2166,7 @@ function doSurrenders(G, p) {
   for (const h of G.handovers || []) {
     if (h.from === p.id) continue;
     const from = G.players[h.from].name;
-    if (p.human) msg(G, p.id, h.to >= 0 ? `${from} has just surrendered to ${G.players[h.to].name}.` : `${from} has just surrendered`, { icon: 'm9036', sound: 2000 });
+    if (p.human) msg(G, p.id, h.to >= 0 ? `${from} has just surrendered to ${h.to === p.id ? 'you' : G.players[h.to].name}.` : `${from} has just surrendered`, { icon: 'm9036', sound: 2000 });
     if (h.to !== p.id) continue;
     const AI = E.aiOf(G); if (AI.note) AI.note(G, p, { code: 0x44f, to: p.id, from: h.from });
     if (p.human) { msg(G, p.id, `${from} surrenders to you, giving you $${num(G, h.money)}.`, { icon: 'm9048' }); msg(G, p.id, `${from} surrenders to you, giving you ${num(G, h.metal)} metal.`, { icon: 'm9046' }); }
@@ -2304,13 +2307,13 @@ function pactNews405(G, p) {
 // whole map is shown to them (FUN_0047fb7b) and the computers play on.
 function checkElimination(G) {
   const yr = G.year + 10, per = Math.max(10, (Math.max(1, Math.round((G.opts.yearsPerTurn || 10) / 10))) * 10);
-  if (!G.over && yr > 2009 && G.players.length > 1) {
+  if (!G.over && G.wonFile == null && yr > 2009 && G.players.length > 1) { // (wonFile: won earlier in the original's saved game, js/ho4-save.js: told only while the header's winners, +0xc, are none)
     const live = G.players.filter(p => !p.out405);
     const nH = live.filter(p => p.human).length;
     if (live.some(a => live.some(b => !isAllied(G, a.id, b.id)))) G.allyWarn = false;
     else if (live.length) {
       if (nH === 0 || G.allyWarn || live.length < 2) {
-        if ((yr - 2000) % per === 0) {
+        if ((yr - (E.rules(G).winFrom || 2000)) % per === 0) { // (the Mac's CheckForWinner @d2150 counts from 2010, rs.winFrom: with more than ten years a turn, on a turn's first step)
           G.allyWarn = false;
           const hw = live.find(p => p.human);
           G.over = true; G.winner = hw ? hw.id : live[0].id; G.winners = live.map(p => p.id);

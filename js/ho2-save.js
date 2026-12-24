@@ -146,6 +146,7 @@ function battlesOf(G, c, to, warn, mac) {
 // buf: the file's bytes, or a Mac's records in the PC's shape ({ records, name, rules }: js/ho-mac-save.js, whose file is named for its galaxy)
 function convert(buf, opts = {}) {
   if (buf && buf.sh3) return API.sh3(buf, opts); // (Mac 3.0.1's: js/ho3-save.js)
+  if (buf && buf.sh4) return API.sh4(buf, opts); // (Mac 4.0.5's: js/ho4-save.js)
   roman = null; const M = buf && buf.records ? buf : null; if (M) roman = new TextDecoder('macintosh');
   try { return make(M, M ? M.records : chunks(buf), opts); } finally { roman = null; }
 }

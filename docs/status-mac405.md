@@ -29,6 +29,9 @@ leaves white), the inactive title in black and the frame black, and the map no l
 title bar's black row, which stay black in shots 008 and 3.0.1's 012; the menu bar's balloon and application icon in black and white
 match too). What is still open:
 
+- **The picture beside "You told ..."** (24 Dec 2026): the running 4.0.5 draws the scroll (3161) with the player's face on it, the remake the face alone (docs/405-findings.md, "Found with the saved games").
+- ~~Its saved games read and written~~ (24 Dec 2026: `js/ho4-save.js`, docs/game-file-20.md, "Mac 4.0.5").
+
 **Shared with 3.0.1** (the skin draws them with the same code; docs/status-301.md, "What is left"): the Preferences' choices all work
 (Show Fleets Paths and Automatically Sort Planet List 7 Dec; 4.0.5's SortPlayerStars @171e7e is the same code, OpenPlayer @e000c reads
 +0x6e, DrawFleetPaths +0x6c; the 4.0.5 skin draws no Sort button, so only the End Turn sort applies there; the battle's three, below);

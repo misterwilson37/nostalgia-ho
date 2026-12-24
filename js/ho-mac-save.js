@@ -193,6 +193,11 @@ async function find(buf, name) {
   const games = []; let problem = null;
   for (const f of F) {
     if (/^SH3\xb6/.test(f.type)) { games.push({ name: f.name, year: (view(f.data).getUint32(4) ^ 0x29bd5e3a) >> 16, game: { sh3: f.data, name: f.name, rules: '301' }, file: Object.assign(f, { creator: 'SH3\xc6' }) }); continue; } // (3.0.1's: js/ho3-save.js)
+    // 4.0.5's (js/ho4-save.js): its battles and graphs are in a second file beside it, "<name> History", whose first long is the galaxy's own number
+    if (f.type === 'SH4\xa4' && f.data.length > 0x1c00) {
+      const d = view(f.data), id = d.getUint32(0x1b6), mine = F.filter(h => h.type === 'SH4h' && h.data.length >= 0x96c && view(h.data).getUint32(0) === id), mate = mine.find(h => h.name === f.name + ' History') || mine[0] || null; for (const h of [f, mate]) if (h) h.creator = 'SH4\xc6';
+      games.push({ name: f.name, year: d.getInt16(0x7e), game: { sh4: f.data, history: mate && mate.data, name: f.name, rules: 'mac405' }, file: Object.assign(f, { mate }) }); continue;
+    }
     if (!isGame(f.data)) { if (/^SH[45]\xb6/.test(f.type)) problem = problem || 'later'; continue; }
     try { const game = records(f); games.push({ name: f.name, year: game.records.GMS1.readInt32LE(8), game, file: f }); } catch (e) { if (!e.fork) throw e; problem = 'fork'; }
   }
@@ -279,27 +284,28 @@ function toMacBinary(f) { // (MacBinary II)
   let crc = 0; for (let i = 0; i < 124; i++) { crc ^= b[i] << 8; for (let k = 0; k < 8; k++) crc = (crc & 0x8000 ? crc << 1 ^ 0x1021 : crc << 1) & 0xffff; } d.setUint16(124, crc);
   b.set(f.data, 128); b.set(f.rsrc, 128 + pad(f.data.length)); return b;
 }
-// a floppy disk's image (HFS, 800K, or 1.44 MB when the game needs it) with one file in its window (Inside Macintosh: Files, chapter 2)
+// a floppy disk's image (HFS, 800K, or 1.44 MB when the game needs it) with one file in its window, or a few (an array; Inside Macintosh: Files, chapter 2)
 function disk(f, volume) {
-  const need = Math.ceil(f.data.length / 512) + Math.ceil(f.rsrc.length / 512), S = need + 40 < 1600 ? 1600 : 2880, first = 4, N = S - first - 2, b = new Uint8Array(512 * S), d = view(b), t = macTime(), T = 12;
+  const L = [].concat(f).sort((a, b) => a.name.toUpperCase() < b.name.toUpperCase() ? -1 : 1), room = L.map(f => [Math.ceil(f.data.length / 512), Math.ceil(f.rsrc.length / 512)]), need = room.reduce((a, r) => a + r[0] + r[1], 0), S = need + 40 < 1600 ? 1600 : 2880, first = 4, N = S - first - 2, b = new Uint8Array(512 * S), d = view(b), t = macTime(), T = 12;
   if (need + 2 * T > N) throw new Error('the game is too large for a floppy disk');
-  const at = (k) => 512 * (first + k), dl = f.data.length, rl = f.rsrc.length, nd = Math.ceil(dl / 512), nr = Math.ceil(rl / 512), used = 2 * T + nd + nr;
-  b.set(f.data, at(2 * T)); b.set(f.rsrc, at(2 * T + nd));
-  const m = 1024; d.setUint16(m, 0x4244); d.setUint32(m + 2, t); d.setUint32(m + 6, t); d.setUint16(m + 10, 0x100); d.setUint16(m + 12, 1); d.setUint16(m + 14, 3); d.setUint16(m + 16, used); d.setUint16(m + 18, N); d.setUint32(m + 20, 512); d.setUint32(m + 24, 2048); d.setUint16(m + 28, first);
-  d.setUint32(m + 30, 17); d.setUint16(m + 34, N - used); putP(b, m + 36, volume, 27); d.setUint32(m + 70, 1); d.setUint32(m + 74, 512 * T); d.setUint32(m + 78, 512 * T); d.setUint32(m + 84, 1);
+  const at = (k) => 512 * (first + k), used = 2 * T + need; let from = 2 * T;
+  const spot = L.map((f, i) => { const [nd, nr] = room[i], a = from; b.set(f.data, at(a)); b.set(f.rsrc, at(a + nd)); from += nd + nr; return a; });
+  const m = 1024; d.setUint16(m, 0x4244); d.setUint32(m + 2, t); d.setUint32(m + 6, t); d.setUint16(m + 10, 0x100); d.setUint16(m + 12, L.length); d.setUint16(m + 14, 3); d.setUint16(m + 16, used); d.setUint16(m + 18, N); d.setUint32(m + 20, 512); d.setUint32(m + 24, 2048); d.setUint16(m + 28, first);
+  d.setUint32(m + 30, 16 + L.length); d.setUint16(m + 34, N - used); putP(b, m + 36, volume, 27); d.setUint32(m + 70, 1); d.setUint32(m + 74, 512 * T); d.setUint32(m + 78, 512 * T); d.setUint32(m + 84, L.length);
   d.setUint32(m + 130, 512 * T); d.setUint16(m + 134, 0); d.setUint16(m + 136, T); d.setUint32(m + 146, 512 * T); d.setUint16(m + 150, T); d.setUint16(m + 152, T);
   b.copyWithin(512 * (S - 2), m, m + 512); for (let i = 0; i < used; i++) b[1536 + (i >> 3)] |= 0x80 >> (i & 7);
   const tree = (k, recs, key) => { const o = at(k), leaf = recs ? 1 : 0; b[o + 8] = 1; d.setUint16(o + 10, 3); d.setUint16(o + 14, leaf); d.setUint32(o + 16, leaf); d.setUint32(o + 20, recs); d.setUint32(o + 24, leaf); d.setUint32(o + 28, leaf); d.setUint16(o + 32, 512); d.setUint16(o + 34, key); d.setUint32(o + 36, T); d.setUint32(o + 40, T - 1 - leaf); b[o + 248] = leaf ? 0xc0 : 0x80; [14, 120, 248, 504].forEach((v, i) => d.setUint16(o + 510 - 2 * i, v)); };
-  tree(0, 0, 7); tree(T, 3, 37);
-  const o = at(T + 1); b[o + 8] = 0xff; b[o + 9] = 1; d.setUint16(o + 10, 3); let r = o + 14;
+  tree(0, 0, 7); tree(T, 2 + L.length, 37);
+  const o = at(T + 1); b[o + 8] = 0xff; b[o + 9] = 1; d.setUint16(o + 10, 2 + L.length); let r = o + 14;
   const rec = (i, parent, name, n, fill) => { d.setUint16(o + 510 - 2 * i, r - o); const k = 6 + putP(b, r + 6, name, 31); b[r] = k; d.setUint32(r + 2, parent); const v = r + ((k + 2) & ~1); fill(v); r = v + n; };
-  rec(0, 1, volume, 70, (v) => { b[v] = 1; d.setUint16(v + 4, 1); d.setUint32(v + 6, 2); d.setUint32(v + 10, t); d.setUint32(v + 14, t); });
+  rec(0, 1, volume, 70, (v) => { b[v] = 1; d.setUint16(v + 4, L.length); d.setUint32(v + 6, 2); d.setUint32(v + 10, t); d.setUint32(v + 14, t); });
   rec(1, 2, '', 46, (v) => { b[v] = 3; d.setUint32(v + 10, 1); putP(b, v + 14, volume, 31); });
-  rec(2, 2, f.name, 102, (v) => {
-    b[v] = 2; put4(b, v + 4, f.type || TYPE); put4(b, v + 8, f.creator || 'SH2\xc6'); d.setUint32(v + 20, 16); d.setUint32(v + 26, dl); d.setUint32(v + 30, 512 * nd); d.setUint32(v + 36, rl); d.setUint32(v + 40, 512 * nr); d.setUint32(v + 44, t); d.setUint32(v + 48, t);
-    if (nd) { d.setUint16(v + 74, 2 * T); d.setUint16(v + 76, nd); } if (nr) { d.setUint16(v + 86, 2 * T + nd); d.setUint16(v + 88, nr); }
-  });
-  d.setUint16(o + 510 - 6, r - o); return b;
+  L.forEach((f, i) => rec(2 + i, 2, f.name, 102, (v) => {
+    const [nd, nr] = room[i], a = spot[i], dl = f.data.length, rl = f.rsrc.length;
+    b[v] = 2; put4(b, v + 4, f.type || TYPE); put4(b, v + 8, f.creator || 'SH2\xc6'); d.setUint32(v + 20, 16 + i); d.setUint32(v + 26, dl); d.setUint32(v + 30, 512 * nd); d.setUint32(v + 36, rl); d.setUint32(v + 40, 512 * nr); d.setUint32(v + 44, t); d.setUint32(v + 48, t);
+    if (nd) { d.setUint16(v + 74, a); d.setUint16(v + 76, nd); } if (nr) { d.setUint16(v + 86, a + nd); d.setUint16(v + 88, nr); }
+  }));
+  d.setUint16(o + 510 - 2 * (2 + L.length), r - o); return b;
 }
 return { find, files, isGame, records, L, fromRecords, toMacBinary, disk };
 });

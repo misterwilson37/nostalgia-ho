@@ -668,3 +668,11 @@ A real Mac 4.0.5 game (Basilisk II, System 7.5.3, 2000 to 2450) set beside the r
 - **The computers' messages** use the program's own words for each (reports 0x40e to 0x41b), not a general "says".
 - **The Mac's wording differs from Windows' in 48 reports** (STR# 6040 beside the Windows strings, whose id is the Mac's code less 69). The rules had Windows'
   for both; `js/rules-mac405.js` (`MAC_WORDS`, item 11) puts the Mac's in English. The savings report has "$" on the Mac and none on Windows: each as its program.
+
+24 Dec 2026, with the remake's own games opened in the running program:
+
+- **"You" in the messages:** "I like %p.", "I hate %p." and "%p has just surrendered to %p." say "you" to the player they are about (`GetReportString @1507d4`); the rules gave the name.
+- **When the Mac looks for a winner:** on a step where the year less 2010 divides by the years a turn takes (`CheckForWinner @d2150`); Windows takes 2000 from it. The rules had 2000 for both (`winFrom`). A game already won in its file goes on, as in the original (`G.wonFile`).
+- **An unexplored star whose owner you know shows the owner's face**, not the battle's or the unexplored picture (`SetPlanetTypesForStar @d020a`, Windows `FUN_00438f47`, 3.0.1's `@a4fbc`; seen in the running Mac 4.0.5):
+  fixed in all three skins.
+- **Open: "You told Iris that you want Taurus."** has the scroll (picture 3161) with the player's face on it in the running 4.0.5 (the world for Everyone); the remake shows the face alone. `DrawMessage @150616` didn't decompile.

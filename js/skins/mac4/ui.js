@@ -55,6 +55,10 @@ window.HOMAC4 = {
   starLook(look, { G, p, s, k }) {
     const L = (n) => ({ base: I(n), scale: 1.3 });
     const b = look.base;
+    // a star you haven't explored but know the owner of (a message, a battle) shows the owner's face, before the battle and unexplored
+    // pictures (SetPlanetTypesForStar @d020a)
+    const o = k && !k.explored && k.owner != null && k.owner !== p.id && !/^nova/.test(b) && G.players[k.owner];
+    if (o) return L((o.female ? 2500 : 2000) + (o.face || 0) % 20);
     if (b === 'unknown') return L(1400);
     if (b === 'soon') return L(1401);
     if (b === 'battle') return L(1402);
