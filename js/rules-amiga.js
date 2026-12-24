@@ -144,10 +144,15 @@ function staleName(G, w) {
 // The rules write it in English (cut here in an English game); a German game's
 // say.fleet (js/languages.js) cuts its own words. The patch (fix 'fleetText40')
 // writes it whole.
+// CONFIRMED (24 Dec 2026): in English the 2.1's own words, "One %s (%d/%d) %s" (string 838) and the class word from strings 81-84
+// singular for any number ("3 Pod (3/3) Fighter", "Colonyship"), as js/gamefile20.js fleetTextA writes them into a file; a German
+// game's text is the English rules' label, which say.fleet reads (js/languages.js, the Amiga's block: singular too)
 const DESC_A = D.describe20({}, Infinity);
+const CLASS_A = { scout: 'Scout', fighter: 'Fighter', colony: 'Colonyship', satellite: 'Satellite' };
 const shipsDescA = (G, d, n) => {
-  const lang = G && G.opts && G.opts.lang, t = DESC_A(d, n, true);
-  return (!lang || lang === 'en') && !E.fixed(G, 'fleetText40') ? t.slice(0, 40) : t;
+  const lang = G && G.opts && G.opts.lang, en = !lang || lang === 'en', cls = CLASS_A[d.type], ws = `(${d.W}/${d.S})`;
+  const t = en && cls ? (n < 1 ? `${d.name} ${ws} ${cls}` : n === 1 ? `One ${d.name} ${ws} ${cls}` : `${n} ${d.name} ${ws} ${cls}`) : DESC_A(d, n, true);
+  return en && !E.fixed(G, 'fleetText40') ? t.slice(0, 40) : t;
 };
 
 // ---------- the unofficial patch (docs/fixes.md, "Amiga 2.0") ----------

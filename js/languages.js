@@ -244,8 +244,13 @@ for (const rs of [DOS, MAC20, AMIGA]) {
   // the Amiga's fleet (js/rules-amiga.js FUN_00117ac4): the name and class whole, the result cut at 40; the patch (all its fixes
   // at once: 'fleetText40' and 'deFleetCase') whole, with "von einem"
   if (rs === AMIGA) {
-    de.say = Object.assign({}, de.say, { fleet: fleetSay(BATTLE_DE, { asIs: true }) });
-    const whole = { say: { fleet: dativeAfterVon(fleetSay(BATTLE_DE, { asIs: true, cap: Infinity })) } };
+    // the class word singular for any number: FUN_00117ac4's tables for one ship and for more (the 2.0's data 0x2047bf and 0x2047fb)
+    // are both filled from the singular strings ("10 Feuer (3/3) Kampfschiff auf Gedi gebaut.", and the battle window the same in the
+    // emulator, 24 Dec 2026; docs/game-file-20.md, "the class word")
+    const W = Object.assign({}, BATTLE_DE, { cls: (type, n) => CLASS_DE[type] || (n > 1 ? S(83) : '') });
+    de.battlePanel = DOS.battlePanel20(Object.assign({ name: 15, cls: 15, dots: '...', cols: 'mac', shade: true }, { words: W }));
+    de.say = Object.assign({}, de.say, { fleet: fleetSay(W, { asIs: true }) });
+    const whole = { say: { fleet: dativeAfterVon(fleetSay(W, { asIs: true, cap: Infinity })) } };
     de.fix = Object.assign({}, de.fix, { deFleetCase: whole, fleetText40: whole });
   }
   rs.lang = Object.assign({}, rs.lang, { de: withDeFix(de, rs) });

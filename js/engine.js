@@ -1139,6 +1139,7 @@ function report(n, ...args) {
 }
 // Every human player has their own messages (p.inbox). A computer gets them only where the version keeps a list for every player and its
 // file holds them (rs.computerReports: 1.0 to 2.0.1, DOS, Windows 2.0, the Amiga); nothing here shows or reads a computer's.
+// 3.0.1 keeps its computers' apart, for its own file (rs.tellComputer).
 const told = (G, p) => p.human || !!rules(G).computerReports;
 // opt.won (a battle report: true when the player won, false when they
 // lost) is kept on the message for the skin (auto play stops on battles won
@@ -1146,7 +1147,8 @@ const told = (G, p) => p.human || !!rules(G).computerReports;
 function msg(G, pid, text, opt) {
   if (pid == null) return;
   const p = G.players[pid];
-  if (!p || !told(G, p)) return;
+  if (!p) return;
+  if (!told(G, p)) { const f = rules(G).tellComputer; if (f) f(G, p, text, opt); return; } // (rs.tellComputer, 3.0.1: a computer's reports, for the saved file)
   const { won, ...rest } = opt || {};
   // rs.msgText(G, text): a version's own wording of every message (iOS 1.2.9:
   // straight quotes, its character slips); left out, the text as given
