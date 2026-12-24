@@ -2949,6 +2949,7 @@ function openMasterList() {
   modal('Master Point List', body, { cls: 'mid hallwin' });
 }
 function doEndTurn(confirmed) {
+  if (looking()) { lookOver(); nextSeat(); return; } // (ended already: somebody else's turn)
   if (!G || (G.over && !HO.playOn(G))) return; // (a game saved at its win by an earlier version of the page goes on)
   if (turnLock('endTurn')) return; // (Windows 4.0.5's End Turn again: FUN_0046e5f5)
   if (UI.route) finishRoute();
@@ -3083,11 +3084,75 @@ function clockTime() {
 // player's turn if it isn't ended, and passes the computer to the next
 function switchPlayers() {
   if (!G || G.over || !hotSeat()) return;
+  if (looking()) { lookOver(); nextSeat(); return; }
   if (!(G.done || []).includes(ME)) { doEndTurn(); return; }
   const next = seatOrder().find(p => !(G.done || []).includes(p.id));
   if (next) { G.cur = next.id; save(); handOver(next); }
 }
+// ----- who is playing: the originals' "Please Identify Yourself" (rs.login: js/rules-301.js, js/rules-405.js) -----
+// The originals keep no order: whoever sits down gives a name and the password chosen on joining. rs.login.ask(G, people): whether the program asks
+// now. With modern conveniences on, nobody is asked (handOver's "Pass the computer to..."). Never in an online game, whose players have their accounts.
+// A player's password (p.pw) goes with the game and into the original's file; undefined: not joined yet, so the first one typed is taken, as on joining.
+// (a browser run by a test tool isn't asked, unless the tool sets window.HOASK, as tools/login-check.js does)
+const loginRules = () => (G && !G.online && !modern() && (!navigator.webdriver || window.HOASK) && HO.rules(G).login) || null;
+const asksWho = () => { const L = loginRules(); return !!L && L.ask(G, HO.humans(G).length); };
+const loginSame = (L, a, b) => { const f = (s) => { s = String(s == null ? '' : s); return L.fold ? s.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toUpperCase() : s; }; return f(a) === f(b); };
+// -> { p } who it is, or { say: paragraphs } what the program answers, or { ask, say }: a question first, then the answer to its OK
+function identify(name, pw) {
+  const L = loginRules(), cut = (s) => String(s).slice(0, L.name), P = G.players.filter(p => loginSame(L, name, p.name) || loginSame(L, name, cut(p.name))), H = P.filter(p => p.human);
+  if (!name) return { say: [L.empty] };
+  if (!P.length) return L.unknown(G);
+  const p = H.find(p => p.pw != null && loginSame(L, pw, p.pw)) || H.find(p => p.pw == null);
+  if (!p) return { say: [tl(L.wrong, name)] };
+  const joined = p.pw == null; if (joined) p.pw = pw;
+  return { p, joined };
+}
+function askWho(then) {
+  closeModal(); clearInterval(UI.anim); syncLang(); $('#msg').innerHTML = '';
+  let cover = $('#handover'); if (!cover) { cover = el('div', { id: 'handover' }); document.body.append(cover); }
+  cover.innerHTML = ''; cover.hidden = false;
+  const L = loginRules(), long = Math.max(0, ...HO.humans(G).map(p => p.name.length));
+  let first = ''; try { first = localStorage.getItem('ho5.login') || localStorage.getItem('ho5.name') || ''; } catch (e) {}
+  const o = { name: first || HO.humans(G)[0].name, nameMax: Math.max(L.name, long), pwMax: L.password,
+    // true: the box closes
+    ok(name, pw) {
+      name = String(name).trim(); const r = identify(name, String(pw || ''));
+      if (!r.p) { if (r.ask) loginAsk(r); else if (!(r.alert && T.programAlert && T.programAlert(r.alert))) alertOver(r.say); return false; }
+      try { localStorage.setItem('ho5.login', name); } catch (e) {}
+      const go = () => { cover.hidden = true; save(); (then || ((p) => takeSeat(p.id)))(r.p); };
+      const j = r.joined && L.joined && L.joined(G, r.p); // (3.0.1's password "Joshua")
+      if (j) setTimeout(() => { const b = (T.programAlert && T.programAlert(j.alert)) || alertOver(j.say), wait = setInterval(() => { if (!b.isConnected) { clearInterval(wait); go(); } }, 50); }, 0); else setTimeout(go, 0);
+      return true;
+    },
+    cancel() { quitToTitleNow(); } };
+  if (T.identify && T.identify(o)) return;
+  identifyBox(o);
+}
+// 4.0.5's "Would you like to take over for a computer player?": its two buttons, then the answer on one computer
+function loginAsk(r) {
+  if (T.programAlert && T.programAlert(r.alert, [null, () => alertOver(r.say)])) return;
+  const done = () => back.remove(), no = el('button', { class: 'quiet', onclick: done }, r.no), ok = el('button', { onclick: () => { done(); alertOver(r.say); } }, 'OK');
+  const back = el('div', { class: 'scrim', onkeydown: (e) => { if (e.key === 'Escape') { e.stopPropagation(); done(); } } },
+    el('div', { class: 'win small alert notitle', role: 'alertdialog', 'aria-modal': 'true', 'aria-label': r.ask }, el('div', { class: 'wtitle' }), el('div', { class: 'wbody' }, el('p', null, r.ask), el('div', { class: 'btns right' }, no, ok))));
+  document.body.append(back); ok.focus();
+}
+// the box in a skin without the program's own (T.identify)
+function identifyBox(o) {
+  const name = el('input', { type: 'text', value: o.name, maxlength: o.nameMax, 'aria-label': 'Player Name:', spellcheck: 'false', autocomplete: 'off', translate: 'no' }), pw = el('input', { type: 'password', maxlength: o.pwMax, 'aria-label': 'Player Password:', autocomplete: 'off' });
+  const ok = () => { if (o.ok(name.value, pw.value)) back.remove(); else pw.value = ''; };
+  const back = el('div', { class: 'scrim loginbox', onkeydown: (e) => { if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); back.remove(); o.cancel(); } if (e.key === 'Enter' && e.target.tagName === 'INPUT') { e.preventDefault(); ok(); } } },
+    el('div', { class: 'win small alert notitle', role: 'dialog', 'aria-modal': 'true', 'aria-label': 'Please Identify Yourself:' }, el('div', { class: 'wtitle' }),
+      el('div', { class: 'wbody' }, el('p', null, 'Please Identify Yourself:'), el('label', null, el('span', null, 'Player Name:'), name), el('label', null, el('span', null, 'Player Password:'), pw),
+        el('div', { class: 'btns right' }, el('button', { class: 'quiet', onclick: () => { back.remove(); o.cancel(); } }, 'Cancel'), el('button', { onclick: ok }, 'OK')))));
+  document.body.append(back); name.focus(); name.select();
+}
+// Somebody who has ended the turn may sit down again and look, as in the originals ("Although you can look at information, no changes can be made until next
+// turn"): the game is put back as it was when they leave.
+const looking = () => !!(G && UI.look && UI.look.G === G);
+function nextSeat() { const p = seatOrder().find(p => !(G.done || []).includes(p.id)) || me(); G.cur = p.id; save(); handOver(p); }
+function lookOver() { if (!looking()) return; const j = UI.look.json; UI.look = null; G = HO.load(j); }
 function handOver(p) {
+  if (asksWho()) { askWho(); return; }
   closeModal(); clearInterval(UI.anim);
   syncLang();
   $('#msg').innerHTML = '';
@@ -3102,6 +3167,7 @@ function handOver(p) {
   go.focus();
 }
 function takeSeat(id) {
+  UI.look = (G.done || []).includes(id) ? { G, json: HO.save(G) } : null;
   ME = id; G.cur = id;
   const p = me();
   if (!p.alive) p.sawEnd = true;
@@ -3262,7 +3328,7 @@ window.addEventListener('keydown', (e) => {
 // act names the order; true means refused.
 const TL = { n: 0 };
 function turnLock(act) {
-  if (!G || !G.online || !ONL.sent || G.over) return false;
+  if (!G || G.over || !(G.online ? ONL.sent : looking())) return false;
   const t = HO.rules(G).turnEnded;
   if (!t || !t.acts.includes(act)) return false;
   if (t.how === 'beep') { beep(); return true; }
@@ -3403,6 +3469,7 @@ function showBug(e, where, o) {
   let f = null, saved = o.save;
   try { f = bugFacts(); } catch (x) { f = { id: (G && G.rules) || '?', ver: '(unknown)', patch: '?', skin: '?', year: G ? G.year : null, turn: G ? G.turn : null }; }
   if (saved == null && G) { try { saved = HO.save(G); } catch (x) {} }
+  if (saved) try { const g = JSON.parse(saved); if (g.players.some(p => p.pw)) { g.players.forEach(p => { delete p.pw; }); saved = JSON.stringify(g); } } catch (x) {} // (the report is public: nobody's password goes with it)
   const url = bugReportUrl(e, where, f);
   const done = () => { UI.bug = null; closeModal(); };
   const file = `spaceward-ho-${f.id}-${f.year != null ? f.year : 'save'}.json`;
@@ -5803,8 +5870,8 @@ const menuDim = (k) => { const D = G && HO.rules(G).menuDimmed; return !!(D && G
 // ----- the Ho menu: this version, skin, sounds, modern conveniences -----
 // Each version plays as it was released; the conveniences a player may add
 // are choices here, and can be changed in the middle of a game.
-const MODERN_TEXT = 'Modern conveniences: automatic routes, fleet route lines kept on the map after you let go, the map follows the news, written battle reports, Game Info in the DOS and Windows 3.1 Window menu, answering a question by typing yes or no, playing a game on by another version’s rules, smooth zoom (the map glides between its zoom steps, and a trackpad or a pinch zooms freely), the iOS and Android fleets list scrolled by the mouse wheel or a trackpad, a New type… button in the Amiga’s Ship Building window, and in the games with map scroll bars dragging the map with the mouse and the wheel zoom (not in the original games)';
-function setModern(on) { if (!G) return; G.opts.modern = !!on; save(); renderPanel(); draw(); }
+const MODERN_TEXT = 'Modern conveniences: automatic routes, fleet route lines kept on the map after you let go, the map follows the news, written battle reports, Game Info in the DOS and Windows 3.1 Window menu, answering a question by typing yes or no, playing a game on by another version’s rules, the page darkened behind a window, no name or password asked for when a game is opened or passed on, smooth zoom (the map glides between its zoom steps, and a trackpad or a pinch zooms freely), the iOS and Android fleets list scrolled by the mouse wheel or a trackpad, a New type… button in the Amiga’s Ship Building window, and in the games with map scroll bars dragging the map with the mouse and the wheel zoom (not in the original games)';
+function setModern(on) { if (!G) return; G.opts.modern = !!on; save(); renderPanel(); draw(); dimPops(); }
 // Full Hoedown (G.opts.hoedown, js/hoedown.js): Delta Tao's own jokes at
 // their most, never the play; chosen at New Game ("ho5.hoedown") and in the
 // Ho menu, for rules with Hoedown items (rs.hoedown: not the AI homages)
@@ -7353,7 +7420,7 @@ function rulesFromAddress() {
       e.dispatchEvent(new Event('input', { bubbles: true })); e.dispatchEvent(new Event('change', { bubbles: true }));
     }
   }
-  if (!form) setTimeout(() => { if (f.isConnected) f.requestSubmit(); }, 0);
+  if (!form) setTimeout(() => { if (f.isConnected) { UI.joinPw = ''; f.requestSubmit(); } }, 0); // (the link's game has no window to give a name and a password in: joined, with none)
   return true;
 }
 // ----- new game / title -----
@@ -7743,6 +7810,8 @@ function newGameDialog() {
     if (o.keptShares === undefined) o.keptShares = keptShares(o.rules);
     G = HO.newGame(o);
     newGameSort();
+    if (UI.joinPw != null && HO.rules(G).login) G.players[0].pw = UI.joinPw; // (typed in the skin's own Please Identify Yourself: its first player has joined)
+    UI.joinPw = null; try { localStorage.setItem('ho5.login', G.players[0].name); } catch (e) {}
     G.joinPoints = profile().points; // (the master points one win may add are capped from these, as 5.0.5 notes them at the join: rs.addMasterPoints)
     // the names file: in 2000, after the computers are named, the humans' names join it
     if (HO.rules(G).namesFile) for (const p of HO.humans(G)) keepName(p.female ? 'women' : 'men', p.name);
@@ -7752,10 +7821,13 @@ function newGameDialog() {
     useOS(d.os);
     closeModal(); hideTitle(); ME = 0;
     UI.sel = openingSel(); UI.selFleet = null; UI.fitted = false; fit();
-    save(); if (!hotSeat()) renderPanel(); draw();
+    const join = !!loginRules() && G.players[0].pw == null; // (the program asks who is playing as soon as the galaxy is made)
+    save(); if (!hotSeat() && !join) renderPanel(); draw();
     // the game's sounds first, so its first message plays its own sound
     useSounds(soundsWanted(), () => {
       Sound.play(128);
+      if (hotSeat() && loginRules() && !join) { draw(); takeSeat(ME); return; }
+      if (join) { draw(); askWho(); return; }
       if (hotSeat()) { draw(); handOver(me()); return; }
       // T.beforeFirstTurn(go): a skin's own first window (the Amiga's Spieleintrag); true: it calls go when done
       if (T.beforeFirstTurn && T.beforeFirstTurn(() => showMessages())) return;
@@ -7785,8 +7857,13 @@ function continueGame(resumed) {
   ME = G.cur || 0;
   useOS(G.opts && G.opts.os); // the game's own OS look
   // the game's sounds first, so its first message plays its own sound
+  const one = !hotSeat(), LR = loginRules(), asks = LR && (one && resumed === true ? me().pw == null && LR.ask(G, 1) : asksWho()); // (the same game in another skin: the same person goes on)
   useSounds(soundsWanted(), () => {
+    if (asks) { hideTitle(); fit(); draw(); askWho(one ? opened : null); return; }
     if (hotSeat()) { hideTitle(); fit(); draw(); handOver(me()); return; }
+    opened();
+  });
+  function opened() {
     openPlayer();
     hideTitle(); UI.sel = openingSel(); UI.fitted = false; fit(); renderPanel(); draw();
     // 2.0 opens a game at this year's reports, from its "updated to the year" on (WINHO FUN_1050_08cf, FUN_10c0_0eca, FUN_10c0_14bd; seen in DOSBox, 23 Dec 2026),
@@ -7799,14 +7876,14 @@ function continueGame(resumed) {
     if (!mac3 && (resumed !== true || !me().inbox.length)) me().inbox = [{ text: `Welcome back. It’s the year ${G.year}.`, icon: 'm9024' }];
     showMessages();
     if (T.gameLoaded) T.gameLoaded(resumed === true); // (a skin's start-up over the loaded game: the Palm's splash)
-  });
+  }
 }
 // Opening a player (3.0.1's and 4.0.5's OpenPlayer: a new turn, a saved game, a seat taken): the planet list is sorted when the Preferences' Automatically
 // Sort Planet List is on (rs.openPlayer, js/rules-301.js). Not in an online game, whose turn is played from everyone's orders.
 function openPlayer() { const rs = G && HO.rules(G); if (rs && rs.openPlayer && !G.online && !G.over) rs.openPlayer(G, me(), Prefs.sortPlanets !== false); }
 // urgent (End Turn): the account's copy goes now, not within the minute
 function save(urgent) {
-  if (!G) return;
+  if (!G || looking()) return; // (a turn already ended: nothing done since is kept)
   if (!G.online && me() && HO.rules(G).noteOrders) HO.rules(G).noteOrders(G, me());
   // T.onSave(): a skin shows its saving panel when the turn's copy goes (the Amiga's "Neuer Spielstand wird gespeichert")
   if (urgent === true && T.onSave) try { T.onSave(); } catch (e) { /* (a skin's panel never stops a save) */ }
@@ -8231,7 +8308,10 @@ const snapWin = (w) => {
 const snapRO = typeof ResizeObserver !== 'undefined' ? new ResizeObserver((es) => es.forEach(e => snapWin(e.target))) : null;
 const snapScrims = (root) => (root.matches && root.matches('.scrim') ? [root] : [...(root.querySelectorAll ? root.querySelectorAll('.scrim') : [])])
   .forEach(s => s.querySelectorAll(':scope > .win').forEach(w => { if (!w._snapOn && snapRO) { w._snapOn = true; snapRO.observe(w); } snapWin(w); }));
-new MutationObserver((ms) => ms.forEach(m => m.addedNodes.forEach(n => { if (n.nodeType === 1) snapScrims(n); }))).observe(document.documentElement, { childList: true, subtree: true });
+// The page darkened behind a window or an alert: no original did it, so it is a modern convenience (Jake, 24 Dec 2026; the game's own choice, with no game open
+// New Game's last). html.dimpop, js/skins/classic/style.css. (Cozy's and Gemini's own look keep theirs.)
+function dimPops() { let on = modern(); if (!G) try { on = localStorage.getItem('ho5.modern') === '1'; } catch (e) {} document.documentElement.classList.toggle('dimpop', !!on && !/^(cozy|gemini)$/.test((window.HOSKINS && HOSKINS.current) || '')); }
+new MutationObserver((ms) => { dimPops(); ms.forEach(m => m.addedNodes.forEach(n => { if (n.nodeType === 1) snapScrims(n); })); }).observe(document.documentElement, { childList: true, subtree: true });
 addEventListener('resize', () => document.querySelectorAll('.scrim > .win').forEach(snapWin));
 
 // ---------- boot ----------
@@ -8240,6 +8320,7 @@ window.addEventListener('DOMContentLoaded', () => {
   // what a skin's hooks may use (the Amiga skin builds windows of its own with these)
   T.api = {
     get G() { return G; }, get ME() { return ME; }, UI, IMG, A, el, $, me, money, fmt, degF, gravF, toC, degText, panelFig,
+    joinPassword: (pw) => { UI.joinPw = pw; }, loginRules: (id) => (id ? HO.RULESETS[id] || {} : G ? HO.rules(G) : {}).login || null, // (a skin's own Please Identify Yourself in its New Game, and its Preferences' password)
     toast, modal, closeModal, winDrag, confirmBox, markYesNo, alertOver, turnLock, renderPanel, prefReview, budgetScale: () => HO.barScale(G, 'budget', barPick()), flipBarScale, renderMsg, draw, save, Sound, beep, guard,
     shipPic, shipImgEl, starLook, fleetOrder, reportAction, msgIconEl, msgReportNo: (m) => { const l = originalLook(m); return l ? l.id : null; }, curFleet, centerOn, zoomAt, markInferred, resize, map: () => ({ w: mapW, h: mapH, ready: !!cv }),
     fit() { UI.fitted = false; fit(); draw(); }, clampView,

@@ -586,7 +586,7 @@ dragging a fleet): the remake has its own windows for them, and the rule behind 
 | `MarkAllPlayersDone` @12190e | Force End Turn: every player counted as done | NOT A RULE | network play |
 | `MarkEndGameDone` @121a34 | note that the game-over news was shown (a 16-bit field: from player 16 up the bit is never set, so the original names a star again every turn after a win) | NOT A RULE | interface; reproduced 24 Dec 2026 (`rs.winEveryTurn`; the patch's `starOnce` sets the bit; docs/301-findings.md) |
 | `CheckDirtySave` @121b52 | ask to save | NOT A RULE | interface |
-| `RegisterOrCreatePlayer` @121c20 | join with name and password | RULE, implemented | js/engine.js newGame humans (hot seat; passwords not kept) |
+| `RegisterOrCreatePlayer` @121c20 | join with name and password | RULE, implemented | js/engine.js newGame humans (hot seat); `rs.login` in js/rules-301.js, asked by `askWho`, js/skins/classic/ui.js (24 Dec 2026) |
 | `DoPasswordDlg` @121cdc | password box | NOT A RULE | interface |
 | `CheckPassword` @121f3c | password check | NOT A RULE | interface |
 | `CreateNewPlayer` @121fee | a new human (skill from the Join window) or computer (skill from the intelligence; name and sex at random) | RULE, implemented | js/rules-301.js computerSetup, names |

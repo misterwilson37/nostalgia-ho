@@ -1009,7 +1009,7 @@ function giveDialog() {
 // Preferences (dialog 350, shot 040), wired to the remake's settings: Show Event Messages, But Only The Most Important Ones, Review Event
 // Battles, Give Helpful Game Play Hints, Battle Speed (Fast 10 to Slow 60, 30 as it came), Fully Animated Battles, Polling Time (1 to 15
 // seconds, 8 as it came), Temp. in Celsius. Kept as chosen with nothing in the remake to act on: Groups
-// Shoot Together, Show Fleet Paths (all on as they came, shot 040). Your Password is dimmed (the remake keeps no password). OK applies.
+// Shoot Together, Show Fleet Paths (all on as they came, shot 040). Your Password: the player's (rs.login). OK applies.
 function prefsDialog() {
   const a = A(), P = a.Prefs, O = (a.verOpts && a.verOpts()) || {}, dl = W95DLG(350); if (!dl) { if (a.openPrefs) a.openPrefs(); return; }
   const ck = (id, on) => { const i = dl.by[id] && dl.by[id].querySelector('input'); if (i) i.checked = !!on; return i; };
@@ -1019,7 +1019,7 @@ function prefsDialog() {
   const bs = sl(1103, O.battleSpeed, 'battleSpeed'), po = sl(1104, O.poll, 'poll'), pv = dl.by[1099];
   const showPoll = () => { if (pv) pv.textContent = String(po.value); }; po.addEventListener('input', showPoll); showPoll();
   const sync = () => { imp.disabled = rev.disabled = !show.checked; }; show.addEventListener('change', sync); sync();
-  const pw = dl.by[1102]; if (pw) { pw.disabled = true; pw.title = 'The remake keeps no password'; }
+  const pw = dl.by[1102], LR = !a.G.online && a.loginRules(); if (pw) { pw.type = 'password'; pw.autocomplete = 'off'; pw.disabled = !LR; if (LR) { pw.maxLength = LR.password; pw.value = a.me().pw || ''; } }
   dl.by[2].addEventListener('click', () => a.closeModal());
   // the remake's own options (Modern conveniences, the tips, temperatures, sounds...): the classic page's window, as the iOS skin's
   // "Remake options…" (the class is the one the test tools know that button by)
@@ -1027,6 +1027,7 @@ function prefsDialog() {
   more.setAttribute('style', 'position:absolute;left:12px;top:' + (198 * 1.625) + 'px;width:auto;padding:0 8px;height:23px'); dl.el.append(more);
   more.addEventListener('click', () => { a.closeModal(); a.openPrefs(); });
   dl.by[1].addEventListener('click', () => {
+    if (pw && LR && pw.value !== (a.me().pw || '')) { a.me().pw = pw.value; a.save(); }
     P.sortPlanets = sort.checked; P.showMsgs = show.checked; P.important = imp.checked; P.review = rev.checked; P.hints = hint.checked;
     P.fullAnim = full.checked; P.groupsTogether = grp.checked; P.fleetPaths = paths.checked;
     const bsv = +bs.value, pov = +po.value; P.battleSpeed = O.battleSpeed && bsv === O.battleSpeed.def ? null : bsv; P.poll = O.poll && pov === O.poll.def ? null : pov;
@@ -2015,12 +2016,12 @@ function createGalaxy95(f) {
 }
 // After Create (shots 002-006): Please Identify Yourself, then the server's Waiting For Other Players, whose I'm Playing Alone starts the
 // game. Each stands above Create New Galaxy (the form stays, to be sent at the end) in a layer of its own; Escape or Cancel closes only it.
-function layer95(inner, label, cls) {
+function layer95(inner, label, cls, esc) {
   const back = document.createElement('div'); back.className = 'scrim w95layer';
   const win = document.createElement('div'); win.className = 'win notitle ' + (cls || 'w95dlgwin'); win.setAttribute('role', 'dialog'); win.setAttribute('aria-modal', 'true'); win.setAttribute('aria-label', label);
   const body = document.createElement('div'); body.className = 'wbody'; body.append(inner); win.append(body); back.append(win); document.body.append(back);
   const L = { el: win, close: () => back.remove() };
-  back.addEventListener('keydown', (e) => { if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); L.close(); } });
+  back.addEventListener('keydown', (e) => { if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); if (esc) esc(); else L.close(); } });
   return L;
 }
 // the program's message box with any number of buttons (the last is Cancel): pick(i) for the one pressed; Escape and the box's close do nothing
@@ -2033,20 +2034,34 @@ function ask95(words, labels, pick) {
   a.modal('', box, { cls: 'w95msgwin', label: 'V4.0.5' }); bs[0].focus();
 }
 // Please Identify Yourself (dialog 317; FUN_0044b7ee, its picture FUN_0044b72b: icon 3520 in control 1159; shots 004, 005): "Player Name:"
-// with the New Game window's name, all of it selected; "Player Password:" (the remake keeps no password, so it takes nothing); Cancel, OK.
-function identify95(f) {
-  const a = A(), dl = W95DLG(317); if (!dl) { f.requestSubmit(); return; }
-  const nm = f.querySelector('[name="name"]'), name = dl.by[1052], pw = dl.by[1053];
-  name.type = 'text'; name.maxLength = 31; name.value = nm ? nm.value : ''; name.setAttribute('aria-label', TL('Player Name:'));
-  pw.type = 'password'; pw.disabled = true; pw.title = 'The remake keeps no password'; pw.setAttribute('aria-label', TL('Player Password:'));
+// with the New Game window's name, all of it selected; "Player Password:" ; Cancel, OK.
+// The same whenever the program asks who is playing (T.identify: askWho, js/skins/classic/ui.js; o: { name, nameMax, pwMax, ok, cancel }).
+function identifyDlg(o) {
+  const a = A(), dl = W95DLG(317); if (!dl) return null;
+  const name = dl.by[1052], pw = dl.by[1053];
+  name.type = 'text'; name.maxLength = o.nameMax; name.value = o.name; name.setAttribute('aria-label', TL('Player Name:'));
+  pw.type = 'password'; pw.maxLength = o.pwMax; pw.autocomplete = 'off'; pw.setAttribute('aria-label', TL('Player Password:'));
   const im = a.IMG['w95:b3520'], pic = dl.by[1159]; if (pic && im && im.src) pic.style.background = `url("${edgeURL(im)}") center / contain no-repeat`;
-  const proceed = () => { const v = name.value.trim(); if (nm && v && v !== nm.value) { nm.value = v; nm.dispatchEvent(new Event('change', { bubbles: true })); } L.close(); wait95(f); };
-  // (a new name for a player with points: Keep / Switch / Reset, as the Palm's Creation asks; the program's message box, js/skins/classic/ui.js renameChoice)
-  const ok = () => { const v = name.value.trim(); if (a.renameChoice && v) a.renameChoice(v, (words, labels, pick) => ask95(words, labels, pick), proceed); else proceed(); };
-  dl.by[1].addEventListener('click', ok); dl.by[2].addEventListener('click', () => L.close());
-  name.addEventListener('keydown', (e) => { if (e.key === 'Enter') { e.preventDefault(); ok(); } });
-  const L = layer95(dl.el, TL('Please Identify Yourself:'), dlgCls(dl));
+  const ok = () => { if (o.ok(name.value, pw.value, () => L.close())) L.close(); else pw.value = ''; }, no = () => { L.close(); o.cancel(); };
+  dl.by[1].addEventListener('click', ok); dl.by[2].addEventListener('click', no);
+  for (const i of [name, pw]) i.addEventListener('keydown', (e) => { if (e.key === 'Enter') { e.preventDefault(); ok(); } });
+  const L = layer95(dl.el, TL('Please Identify Yourself:'), dlgCls(dl), no);
   setTimeout(() => { name.focus(); name.select(); }, 0);
+  return L;
+}
+T.identify = (o) => (de.classList.contains('w95win') ? !!identifyDlg(o) : false);
+function identify95(f) {
+  const a = A(), nm = f.querySelector('[name="name"]'), R = a.loginRules('405');
+  const proceed = (v, close) => { if (nm && v !== nm.value) { nm.value = v; nm.dispatchEvent(new Event('change', { bubbles: true })); } close(); wait95(f); };
+  // (a new name for a player with points: Keep / Switch / Reset, as the Palm's Creation asks; the program's message box, js/skins/classic/ui.js renameChoice)
+  const L = identifyDlg({ name: nm ? nm.value : '', nameMax: 31, pwMax: R.password, cancel() {},
+    ok(name, pw, close) {
+      const v = name.trim(); if (!v) { a.alertOver([R.empty]); return false; }
+      a.joinPassword(pw); const go = () => proceed(v, close);
+      if (a.renameChoice) a.renameChoice(v, (words, labels, pick) => ask95(words, labels, pick), go); else go();
+      return false;
+    } });
+  if (!L) f.requestSubmit();
 }
 // Waiting For Other Players (SERVRWIN.CPP: FUN_0041d237 makes it, 340 x 180 with a caption and no close box; FUN_0041d434 paints it; shots
 // 006, 313): the client white (FUN_0041c839); icon 3520 at (10, 20, 74, 84); in 14-pixel Arial from (92, 10), a line each: "Current Game:
