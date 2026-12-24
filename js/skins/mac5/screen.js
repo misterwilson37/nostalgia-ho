@@ -1327,10 +1327,10 @@ function listFrame(list, x, y, w, h) {
   at(list, x + 2, y + 2, w - 4, h - 4); list.classList.add('m5pl');
   const b = document.createElement('div'); b.className = 'm5sb v m5lsb off'; b.setAttribute('aria-hidden', 'true');
   b.innerHTML = '<i class="tr"><i class="th"></i></i><i class="ar a0"></i><i class="ar a1"></i>';
-  at(b, x + w - 18, y + 3, 15, h - 6);
+  at(b, x + w - 18, y + 2, 15, h - 5);
   barFor(list, b);
-  const cond = () => list.querySelectorAll('.m5brow .nm').forEach(n => { n.classList.remove('cond'); const sr = n.parentElement.classList.contains('m5sr'); if (sr) { n.style.left = '0px'; n.style.right = 'auto'; } if ((sr ? n.offsetWidth : n.scrollWidth) > n.parentElement.clientWidth) n.classList.add('cond');
-    if (sr) { const z = M5.s || 1; n.style.left = Math.trunc((n.parentElement.clientWidth - n.offsetWidth) / z / 2) * z + 'px'; } });
+  const cond = () => list.querySelectorAll('.m5brow .nm').forEach(n => { n.classList.remove('cond'); const sr = n.parentElement.classList.contains('m5sr'); if (sr) { n.style.left = '0px'; n.style.right = 'auto'; } if ((sr ? n.offsetWidth : n.scrollWidth) > n.parentElement.clientWidth - (sr ? M5.s || 1 : 0)) n.classList.add('cond');
+    if (sr) { const z = M5.s || 1; n.style.left = Math.trunc(((n.parentElement.clientWidth - n.offsetWidth) / z - 1) / 2) * z + 'px'; } });
   new MutationObserver(cond).observe(list, { childList: true }); setTimeout(cond);
   list.after(b); // (placed once the list is in its window: see the callers)
   list.m5bar = b;
@@ -1340,7 +1340,8 @@ function listFrame(list, x, y, w, h) {
 function barFor(list, b, rowPx) {
   const tr = b.querySelector('.tr'), th = b.querySelector('.th');
   const upd = () => { const H0 = list.scrollHeight, V = list.clientHeight, max = H0 - V; b.classList.toggle('off', max <= 1);
-    th.style.setProperty('--z', String(Math.max(0.06, Math.min(1, V / Math.max(1, H0))))); th.style.setProperty('--f', String(max > 0 ? list.scrollTop / max : 0)); };
+    let z = Math.max(0.06, Math.min(1, V / Math.max(1, H0))); if (b.classList.contains('m5lsb')) { const t = tr.clientHeight / (M5.s || 1); if (t > 0) z = Math.floor(z * t) / t; } // (whole pixels, cut short: Scrap Ship Types in the running 5.0.5)
+    th.style.setProperty('--z', String(z)); th.style.setProperty('--f', String(max > 0 ? list.scrollTop / max : 0)); };
   const rowH = () => { if (rowPx) return rowPx(); const r = list.firstElementChild; return r ? r.getBoundingClientRect().height : 20; };
   const step = (d, page) => { list.scrollTop += d * (page ? list.clientHeight : rowH()); upd(); };
   for (const [sel, d] of [['.a0', -1], ['.a1', 1]]) b.querySelector(sel).addEventListener('pointerdown', (e) => { e.preventDefault(); if (b.classList.contains('off')) return; step(d); const t = setInterval(() => step(d), 80); const up = () => { clearInterval(t); window.removeEventListener('pointerup', up); }; window.addEventListener('pointerup', up); });
@@ -1393,36 +1394,36 @@ function buildWindow(sid) {
   const list = elx('div', 'm5blist');
   const mid = (cls, text, x, y, w) => at(elx('span', 'm5t ' + cls, text), x, y, w, 14);
   const lb = (t, x, y, w) => body.append(mid('r b', TL(t), x, y, w));
-  lb('Dev Cost:', 191, 9, 65); lb('Pro Cost:', 191, 29, 65); lb('Metal Cost:', 191, 49, 65); lb('Built:', 217, 67, 40); lb('In Service:', 192, 86, 65);
-  const devC = mid('b', '', 260, 9, 65), proC = mid('b', '', 260, 29, 65), metC = mid('b', '', 260, 49, 65), numB = mid('b', '', 261, 67, 30), numE = mid('b', '', 261, 86, 30);
+  lb('Dev Cost:', 191, 10, 65); lb('Pro Cost:', 191, 30, 65); lb('Metal Cost:', 191, 50, 65); lb('Built:', 217, 68, 40); lb('In Service:', 192, 87, 65); // (every part to the pixel of the running 5.0.5's window, 24 Dec 2026)
+  const devC = mid('b', '', 260, 10, 65), proC = mid('b', '', 260, 30, 65), metC = mid('b', '', 260, 50, 65), numB = mid('b', '', 261, 68, 30), numE = mid('b', '', 261, 87, 30);
   body.append(devC, proC, metC, numB, numE);
   const shipView = at(elx('div', 'm5shipv'), 355, 9, 240, 100);
   const name = at(elx('input', 'm5name'), 166, 110, 180, 24); name.maxLength = 15; name.setAttribute('aria-label', TL('Ship type name'));
-  lb('Type:', 161, 142, 32);
+  lb('Type:', 161, 143, 32);
   const typeSel = at(elx('select', 'm5pop5'), 198, 141, 115, 16); typeSel.setAttribute('aria-label', TL('Type:'));
   TYPE_ORDER.forEach(t => { if (!H().TYPES[t]) return; const o = new Option(TL(H().TYPES[t].name), t); o.disabled = !types.includes(t); typeSel.append(o); });
   const sliders = KEYS5.map((k, i) => {
-    const y = 166 + 41 * i;
-    const l = mid('c b', '', 270 - (i === 4 ? 2 : i > 0 ? 1 : 0), y, 20), cap = mid('r b', TL(LAB5[i]).replace(/:$/, '') + ':', 215, y, 53);
-    const mn = mid('r b', '', 174, y + 18, 20), mx = mid('b', '', 317, y + 18, 20);
-    const r = at(elx('input', 'm5slid'), 198, y + 16, 115, 20); r.type = 'range'; r.setAttribute('aria-label', TL(LAB5[i]));
+    const y = 167 + 41 * i;
+    const l = mid('b', '', 0, y, 20), cap = mid('r b', TL(LAB5[i]).replace(/:$/, '') + ':', 215 + (i === 0 ? 1 : i === 4 ? -1 : 0), y, 53);
+    const mn = mid('r b', '', 174, y + 18, 20), mx = mid('b', '', 318, y + 18, 20);
+    const r = at(elx('input', 'm5slid'), 198, y + 13, 115, 20); r.type = 'range'; r.setAttribute('aria-label', TL(LAB5[i]));
     body.append(cap, l, mn, mx, r);
-    return { k, l, mn, mx, r };
+    return { k, l, mn, mx, r, lx: 270 - (i === 4 ? 2 : i > 0 ? 1 : 0) };
   });
   const res = at(elx('fieldset', 'm5grp'), 355, 113, 240, 94); res.append(elx('legend', '', TL('Your Current Reserves:')));
-  // (the panes below at their PPob places less the box's 1-pixel border; the slider's groove sits lower in its rect than Platinum's, so it stays 7 higher: jake3 shot 004)
+  // (the panes below at their PPob places less the box's 1-pixel border, to the pixel of the running 5.0.5)
   const nb = at(elx('fieldset', 'm5grp'), 355, 210, 240, 120); nb.append(elx('legend', '', TL('Number To Build:')));
-  const n2 = at(elx('input', 'm5n2'), 21, 20 - 1, 50, 24); n2.inputMode = 'numeric'; n2.maxLength = 3; n2.setAttribute('aria-label', TL('Number To Build:'));
-  const nsl = at(elx('input', 'm5slid pt'), 94, 24 - 8, 85, 20); nsl.type = 'range'; nsl.min = 0; nsl.setAttribute('aria-label', TL('Number To Build:'));
-  const zero = at(elx('span', 'm5t b', '0'), 79, 25 - 1, 10, 14), maxn = at(elx('span', 'm5t b', ''), 185, 25 - 1, 40, 14);
-  const debtL = at(elx('label', 'm5chk'), 96, 51 - 1, 120, 16); const debt = elx('input'); debt.type = 'checkbox'; debtL.append(debt, elx('span', '', TL('Allow Debt')));
+  const n2 = at(elx('input', 'm5n2'), 20, 20 - 1, 50, 24); n2.inputMode = 'numeric'; n2.maxLength = 3; n2.setAttribute('aria-label', TL('Number To Build:'));
+  const nsl = at(elx('input', 'm5slid pt'), 93, 24 - 3, 85, 20); nsl.type = 'range'; nsl.min = 0; nsl.setAttribute('aria-label', TL('Number To Build:'));
+  const zero = at(elx('span', 'm5t b', '0'), 79, 25, 10, 14), maxn = at(elx('span', 'm5t b', ''), 185, 25, 40, 14);
+  const debtL = at(elx('label', 'm5chk'), 97, 51 - 1, 120, 16); const debt = elx('input'); debt.type = 'checkbox'; debtL.append(debt, elx('span', '', TL('Allow Debt')));
   // Allow Debt is 5.0.5's choice (FUN_1009ab50; iOS and the Palm keep it: rs.allowDebt). Every other ruleset buys down to the borrowing
   // limit whatever the window (the engine's buildShips; 3.0.1's BuildAShip), so under those the box stays ticked and dimmed: a 3.0.1
   // game starts with no savings, and Build had offered nothing on its first turn (real-play, 8 Dec 2026)
   { const R = H().rules(g); if (!(R.turn505 || R.allowDebt)) { st.debt = true; debt.checked = true; debt.disabled = true; debtL.classList.add('dim'); } else if (R.allowDebt && R.allowDebt.on) { st.debt = debt.checked = true; } }
-  const mon = at(elx('span', 'm5t b', ''), 132, 78 - 1, 100, 14), met = at(elx('span', 'm5t b', ''), 132, 98 - 1, 100, 14);
-  nb.append(n2, nsl, zero, maxn, debtL, at(elx('span', 'm5t r b', TL('Money:')), 86 - 44, 78 - 1, 82, 14), mon, at(elx('span', 'm5t b', TL('Cost:')), 20, 88 - 1, 38, 14), at(elx('span', 'm5t r b', TL('Metal:')), 86 - 44, 98 - 1, 82, 14), met);
-  const bcapL = at(elx('span', 'm5t b', TL('Ship Build Capacity Left:')), 355, 335, 141, 15), bcap = at(elx('span', 'm5t b', ''), 500, 335, 92, 14);
+  const mon = at(elx('span', 'm5t b', ''), 132, 78, 100, 14), met = at(elx('span', 'm5t b', ''), 132, 98, 100, 14);
+  nb.append(n2, nsl, zero, maxn, debtL, at(elx('span', 'm5t r b', TL('Money:')), 86 - 44, 78, 82, 14), mon, at(elx('span', 'm5t b', TL('Cost:')), 20, 88, 38, 14), at(elx('span', 'm5t r b', TL('Metal:')), 86 - 45, 98, 82, 14), met);
+  const bcapL = at(elx('span', 'm5t b', TL('Ship Build Capacity Left:')), 356, 336, 141, 15), bcap = at(elx('span', 'm5t b', ''), 501, 336, 92, 14);
   const btn = (t, x, w, def) => { const b = at(elx('button', 'm5btn' + (def ? ' def' : ''), TL(t)), x, 383, w, 20); b.type = 'button'; return b; };
   const maxO = btn('Max Out', 215, 80), cancel = btn('Cancel', 308, 69), bcont = btn('Build & Continue', 390, 130), build = btn('Build', 536, 69, true);
   body.append(list, shipView, name, typeSel, res, nb, bcapL, bcap, maxO, cancel, bcont, build); listFrame(list, 6, 6, 150, 405);
@@ -1450,17 +1451,18 @@ function buildWindow(sid) {
     const cm = st.n > 0 ? (built === 0 ? dev + (st.n - 1) * pro : st.n * pro) : 0, cmt = st.n * mtl;
     mon.textContent = money(cm); met.textContent = H().niceNum(cmt);
     res.querySelectorAll('.m5pile').forEach(x => x.remove());
-    res.append(at(pile(0, Math.max(0, p.savings), cm), 26, 13, 100, 72), at(pile(1, Math.max(0, p.metal), cmt), 137, 13, 100, 72)); // (a group box's panes: their PPob places from its frame; the box's own border is 1)
+    res.append(at(pile(0, Math.max(0, p.savings), cm), 25, 13, 100, 72), at(pile(1, Math.max(0, p.metal), cmt), 136, 13, 100, 72)); // (a group box's panes: their PPob places from its frame; the box's own border is 1)
     build.disabled = bcont.disabled = st.n < 1;
     // the picture and the name
-    shipView.innerHTML = ''; if (a.shipImgEl) { const im = a.shipImgEl(sp, 48); im.classList.add('m5ship'); shipView.append(im); }
+    shipView.innerHTML = ''; if (a.shipImgEl) { const im = a.shipImgEl(sp, 48), pc = a.shipPic(sp); im.classList.add('m5ship'); at(im, 120 - Math.trunc(pc.width / 2), 50 - (pc.width === 209 && pc.height === 96 ? 45 : Math.trunc(pc.height / 2)), pc.width); im.style.setProperty('height', U(pc.height), 'important'); shipView.append(im); } // (its own size, about the pane's middle)
     if (document.activeElement !== name) name.value = d ? d.name : st.name || '';
     typeSel.value = sp.type;
-    sliders.forEach(({ k, l, mn, mx: mxl, r }) => {
+    sliders.forEach(({ k, l, mn, mx: mxl, r, lx }) => {
       const L = H().designLimits(g, p, sp.type), lo = H().designMin(g, k, sp.type), hi = Math.max(lo, L[k] || lo);
       const off = k === 'R' && sp.type === 'satellite';
       r.min = String(lo); r.max = String(hi); r.value = String(sp[k] | 0); r.disabled = off || hi <= lo;
-      l.textContent = String(sp[k] | 0); mn.textContent = String(lo); mxl.textContent = String(hi);
+      l.textContent = String(sp[k] | 0); l.style.left = U(lx + Math.ceil((20 - 7 * l.textContent.length) / 2)); // (centred in 20 on whole pixels; each figure is 7 wide)
+      mn.textContent = String(lo); mxl.textContent = String(hi);
     });
     // the list, the chosen design on lavender
     list.innerHTML = '';
@@ -1514,11 +1516,23 @@ function buildWindow(sid) {
 // design is marked to be scrapped. (The Dreadnought's picture is 100 high in the program; the remake's is cut to its 96.)
 function shipRow(row, d, scrap) {
   const nm = row.querySelector('.nm'); if (d.scrap301) nm.classList.add('it');
-  row.classList.add('m5sr'); const im = A().shipImgEl && A().shipImgEl(d, 24); if (!im) return; row.append(im);
-  const size = () => { const w = im.naturalWidth || im.width, h = im.naturalHeight || im.height; if (!w || !h) return; const H1 = d.type === 'dread' ? Math.max(100, h) : h, e = (n) => n + (n & 1), rh = Math.trunc(H1 / 2) + (scrap ? 32 : 20);
-    row.style.height = U(rh + 1); im.style.setProperty('height', U(e(h) / 2), 'important'); im.style.width = U(e(w) / 2);
-    im.style.left = U(Math.trunc(SHIP_ROW / 2) - Math.trunc(e(w) / 4)); im.style.top = U(Math.trunc(rh / 2) - Math.trunc(e(H1) / 4) + 3 + (scrap ? 6 : 0) + Math.trunc((H1 - h) / 4)); if (row.parentElement) row.parentElement.dispatchEvent(new Event('scroll')); }; // (its bar measured again)
-  im.addEventListener('load', size); size();
+  row.classList.add('m5sr'); const pic = A().shipPic && A().shipPic(d); if (!pic || !pic.width) return;
+  // (FUN_100c2bc4: drawn about the middle of a board of even sides, a dreadnought's 100 high, then copied at half size, which on Mac OS 9 averages each 2 x 2: the running 5.0.5, 24 Dec 2026)
+  const w = pic.width, h = pic.height, e = (n) => n + (n & 1), W = e(w), H1 = d.type === 'dread' ? Math.max(100, e(h)) : e(h), rh = Math.trunc(H1 / 2) + (scrap ? 32 : 20);
+  const big = document.createElement('canvas'), im = document.createElement('canvas'); big.width = W; big.height = H1; im.width = W / 2; im.height = H1 / 2; im.className = 'shippic';
+  im.setAttribute('role', 'img'); im.setAttribute('aria-label', TL(H().TYPES[d.type].name));
+  const bx = big.getContext('2d'), ix = im.getContext('2d'); const dn = w === 209 && h === 96; bx.drawImage(pic, W / 2 - (dn ? 105 : Math.trunc(w / 2)), H1 / 2 - (dn ? 45 : Math.trunc(h / 2))); // (the plain dreadnought's parts reach 45 up and 51 down)
+  try {
+    const a = bx.getImageData(0, 0, W, H1).data, o = ix.createImageData(W / 2, H1 / 2);
+    for (let y = 0; y < H1 / 2; y++) for (let x = 0; x < W / 2; x++) {
+      const k = (y * W / 2 + x) * 4, q = (2 * y * W + 2 * x) * 4, c = [0, 0, 0]; let n = 0;
+      for (const v of [q, q + 4, q + 4 * W, q + 4 * W + 4]) if (a[v + 3] > 127) { n++; for (let z = 0; z < 3; z++) c[z] += a[v + z]; }
+      if (n) { for (let z = 0; z < 3; z++) o.data[k + z] = Math.round(c[z] / n); o.data[k + 3] = Math.round(255 * n / 4); }
+    }
+    ix.putImageData(o, 0, 0);
+  } catch (x) { ix.imageSmoothingEnabled = true; ix.drawImage(big, 0, 0, W / 2, H1 / 2); } // (a browser that won't read the canvas back)
+  row.append(im); row.style.height = U(rh + 1); im.style.setProperty('height', U(H1 / 2), 'important'); im.style.width = U(W / 2);
+  im.style.left = U(Math.trunc(SHIP_ROW / 2) - 1 - Math.trunc(W / 4)); im.style.top = U(Math.trunc(rh / 2) - Math.trunc(H1 / 4) + 3 + (scrap ? 6 : 0));
 }
 const SHIP_ROW = 130;
 // (a text field with all its words selected is lit from edge to edge, as TextEdit has it: New Game's name, 24 Dec 2026)
@@ -1550,8 +1564,26 @@ function scrapWindow() {
   cancel.addEventListener('click', () => a.closeModal());
   ok.addEventListener('click', () => { const rs = H().rules(g); live.forEach(d => rs.flagScrapDesign(g, p, d, chosen.has(d.id))); a.save(); a.closeModal(); a.renderPanel(); a.draw(); });
   body.append(list, t1, t2, cancel, ok); listFrame(list, 6, 6, 150, 334);
+  sizeBox(body, 359, 354, (dw, dh) => { list.style.height = U(330 + dh); list.m5bar.style.height = U(329 + dh); list.dispatchEvent(new Event('scroll')); cancel.style.left = U(181 + dw); ok.style.left = U(266 + dw); cancel.style.top = ok.style.top = U(314 + dh); }); // (the list grows down only, the words stay: the running 5.0.5)
   a.modal(TL('Scrap Ship Types'), body, { cls: 'm5dlg m5scrapwin' });
   return true;
+}
+// a resizable window's size box, in its bottom right corner (the running 5.0.5, 24 Dec 2026): lay(dw, dh) moves the parts; at least 600 x 300 (the layouts' minimum), which a window that opens
+// smaller (Scrap Ship Types, 359 wide) jumps to at the first pull, as the original's does; not kept for the next time
+function sizeBox(body, W, H0, lay) {
+  const a = A(), sizer = at(elx('i', 'm5sizer'), W - 15, H0 - 14); sizer.setAttribute('aria-hidden', 'true'); body.append(sizer); let dw = 0, dh = 0;
+  sizer.addEventListener('pointerdown', (e) => {
+    if (e.button) return; e.preventDefault(); sizer.setPointerCapture(e.pointerId);
+    const w0 = dw, h0 = dh, x0 = e.clientX, y0 = e.clientY, r = sizer.getBoundingClientRect(), win = sizer.closest('.win'), wr = win.getBoundingClientRect();
+    if (a.winPlace) a.winPlace(win, [wr.left, wr.top]); // (its top left corner stays)
+    const mv = (m) => {
+      dw = Math.max(600 - W, Math.min(w0 + Math.round((window.innerWidth - r.right - 4) / M5.s), w0 + Math.round((m.clientX - x0) / M5.s)));
+      dh = Math.max(300 - H0, Math.min(h0 + Math.round((window.innerHeight - r.bottom - 4) / M5.s), h0 + Math.round((m.clientY - y0) / M5.s)));
+      body.style.width = U(W + dw); body.style.height = U(H0 + dh); at(sizer, W + dw - 15, H0 + dh - 14); lay(dw, dh);
+    };
+    const up = () => { sizer.removeEventListener('pointermove', mv); sizer.removeEventListener('pointerup', up); sizer.removeEventListener('pointercancel', up); };
+    sizer.addEventListener('pointermove', mv); sizer.addEventListener('pointerup', up); sizer.addEventListener('pointercancel', up);
+  });
 }
 // ---------- the list windows (PPob 166 List All Fleets, PPob 145 Explored Stars) ----------
 // Both are Mac OS 9 list views (PowerPlant LDataBrowser) in a modal window 640 x 360, PICT 4900 (85 x 214) at the right and OK under it;
@@ -1608,14 +1640,10 @@ function listWindow(title, cols, rows, opt) {
   body.append(box, pic, ok);
   const note = opt.note ? at(elx('p', 'm5big', TL(opt.note)), 13, 333, 484, 22) : null; if (note) body.append(note);
   // the size box (the running 5.0.5, 24 Dec 2026): the list grows, its columns as wide as before; the picture stays by the right edge, OK in the corner; at least 600 x 300 (the layout's); not kept for the next time
-  const sizer = elx('i', 'm5sizer'); sizer.setAttribute('aria-hidden', 'true'); body.append(sizer); let dw = 0, dh = 0;
-  const lay = () => { body.style.width = U(W + dw); body.style.height = U(H0 + dh); box.style.width = U((opt.w || 540) - 4 + dw); box.style.height = U((opt.h || 320) - 4 + dh); pic.style.left = U((opt.px || 551) + dw);
-    ok.style.left = U((opt.okx || 562) + dw); ok.style.top = U(307 + dh); if (note) note.style.top = U(333 + dh); at(sizer, W + dw - 15, H0 + dh - 14); list.dispatchEvent(new Event('scroll')); };
-  sizer.addEventListener('pointerdown', (e) => { if (e.button) return; e.preventDefault(); sizer.setPointerCapture(e.pointerId); const w0 = dw, h0 = dh, x0 = e.clientX, y0 = e.clientY, r = sizer.getBoundingClientRect(); const win = sizer.closest('.win'), wr = win.getBoundingClientRect(); if (a.winPlace) a.winPlace(win, [wr.left, wr.top]); // (its top left corner stays)
-   
-    const mv = (m) => { dw = Math.max(600 - W, Math.min(w0 + Math.round((window.innerWidth - r.right - 4) / M5.s), w0 + Math.round((m.clientX - x0) / M5.s))); dh = Math.max(300 - H0, Math.min(h0 + Math.round((window.innerHeight - r.bottom - 4) / M5.s), h0 + Math.round((m.clientY - y0) / M5.s))); lay(); };
-    const up = () => { sizer.removeEventListener('pointermove', mv); sizer.removeEventListener('pointerup', up); sizer.removeEventListener('pointercancel', up); }; sizer.addEventListener('pointermove', mv); sizer.addEventListener('pointerup', up); sizer.addEventListener('pointercancel', up); });
-  a.modal(TL(title), body, { cls: 'm5dlg m5listwin' }); lay(); snap(); if (document.fonts && document.fonts.status !== 'loaded') document.fonts.ready.then(snap);
+  const lay = (dw, dh) => { box.style.width = U((opt.w || 540) - 4 + dw); box.style.height = U((opt.h || 320) - 4 + dh); pic.style.left = U((opt.px || 551) + dw);
+    ok.style.left = U((opt.okx || 562) + dw); ok.style.top = U(307 + dh); if (note) note.style.top = U(333 + dh); list.dispatchEvent(new Event('scroll')); };
+  sizeBox(body, W, H0, lay);
+  a.modal(TL(title), body, { cls: 'm5dlg m5listwin' }); lay(0, 0); snap(); if (document.fonts && document.fonts.status !== 'loaded') document.fonts.ready.then(snap);
   return true;
 }
 // a fleet as 5.0.5 describes it (shots 017, 020: "one Sparrow (1/1) Scout"; with several designs STR# 6001.35 "Mixed Fleet")
@@ -1847,14 +1875,14 @@ function dress(name) {
   // Send Message (PPob 160, shot 027): in the window's 266 x 138, To Whom's pop-up button at (11, 9), Say What's at (10, 42), each 200 x 20
   // with its title (Txtr 132) at its left; Cancel at (92, 95), Send at (178, 95)
   // (a form laid out at its layout's places: the window's contents w x h, each part put at its pane; a standing Platinum slider with n ticks)
-  const lay = (f, cls, wd, ht) => { if (!f || f.classList.contains('m5lay')) return null; f.classList.add('m5lay', cls); f.style.width = U(wd); f.style.height = U(ht);
+  const lay = (f, cls, wd, ht) => { if (!f || f.classList.contains('m5lay')) return null; f.classList.add('m5lay', cls); f.style.position = 'relative'; f.style.left = U(1); /* (the words and controls a pixel right of the panes' places, the pictures and push buttons at them: the running 5.0.5) */ f.style.width = U(wd); f.style.height = U(ht);
     return (e, x, y, ew, eh) => { if (!e) return; at(e, x, y, ew, eh); e.classList.add('m5abs'); }; };
   const stand = (pane, n) => { if (!pane) return; pane.classList.add('m5vsl'); const inp = pane.querySelector('input[type=range]'); if (inp) inp.classList.add('m5slid', 'pt');
     const tk = elx('i', 'm5dtk'); tk.setAttribute('aria-hidden', 'true'); tk.style.setProperty('--n', String(n - 1)); pane.append(tk); };
   if (name === 'chat') {
     const f = w.querySelector('form'), put = lay(f, 'm5chat', 266, 138); if (!put) return;
     const ls = [...f.querySelectorAll(':scope > label')]; put(ls[0], 11, 9, 200, 20); put(ls[1], 10, 42, 200, 20);
-    put(f.querySelector(':scope > .btns'), 92, 95, 155, 20);
+    put(f.querySelector(':scope > .btns'), 91, 95, 155, 20);
   }
   // Dip Into Savings (PPob 157, shot 025): in the window's 306 x 181, the question (Txtr 128) at (20, 22, 179 x 70), the slider 'dsli'
   // (222, 22, 20 x 100: 0 to 30, seven ticks), "30%" / "15%" / "0%" (Txtr 130) at (250, 28), (250, 65), (250, 103), "Once started, ..."
@@ -1863,9 +1891,9 @@ function dress(name) {
     const f = w.querySelector('form.dip505'), put = lay(f, 'm5dip', 306, 181); if (!put) return;
     put(f.querySelector('.dipbox > p'), 20, 22, 179, 70);
     const sl = f.querySelector('.dipslider'); put(sl, 222, 22, 20, 100); stand(sl, 7);
-    const mk = [...f.querySelectorAll('.dipmarks span')]; [28, 65, 103].forEach((y, i) => { if (mk[i]) { f.append(mk[i]); put(mk[i], 250, y, 40, 14); } });
+    const mk = [...f.querySelectorAll('.dipmarks span')]; [28, 65, 103].forEach((y, i) => { if (mk[i]) { f.append(mk[i]); put(mk[i], 250, y - 1, 40, 14); } });
     put(f.querySelector(':scope > p.note'), 20, 94, 182, 27);
-    put(f.querySelector(':scope > .btns'), 129, 140, 155, 20);
+    put(f.querySelector(':scope > .btns'), 128, 140, 155, 20);
   }
   // Give Money/Metal (PPob 154, shot 026): in the window's 318 x 226, Recipient's pop-up button (43, 7, 200 x 20; title Txtr 132); "Money:"
   // (15, 46), "$" (61, 46) and the amount (71, 46); "Metal:" (171, 46) and its amount (219, 46) (Txtr 130); the sliders 'mons' and 'mets'
@@ -1877,18 +1905,18 @@ function dress(name) {
     const cols = [...f.querySelectorAll('.givecol')];
     cols.forEach((c, i) => {
       const am = [...c.querySelectorAll('.giveamt > *')], x0 = i ? 171 : 15;
-      am.forEach((e, k) => { f.append(e); if (k === 0) put(e, x0, 46, 40, 14); else if (am.length === 3 && k === 1) put(e, 61, 46, 8, 14); else put(e, i ? 219 : 71, 46, 70, 14); });
+      am.forEach((e, k) => { f.append(e); if (k === 0) put(e, x0, 45, 40, 14); else if (am.length === 3 && k === 1) put(e, 61, 45, 8, 14); else put(e, i ? 219 : 71, 45, 70, 14); });
       const sl = c.querySelector('.givesl'); put(sl, i ? 182 : 26, 67, 20, 100); stand(sl, 11);
-      const ends = [...c.querySelectorAll('.giveends > span')]; ends.forEach((e, k) => { f.append(e); put(e, i ? 210 : 55, k ? 153 : 69, 80, 14); });
+      const ends = [...c.querySelectorAll('.giveends > span')]; ends.forEach((e, k) => { f.append(e); put(e, i ? 210 : 55, k ? 152 : 68, 80, 14); });
     });
-    put(f.querySelector(':scope > .btns'), 146, 184, 155, 20);
+    put(f.querySelector(':scope > .btns'), 145, 184, 155, 20);
   }
   // Surrender (PPob 147, shot 028): in the window's 336 x 136, PICT 4902 at (16, 16), the question (Txtr 128) at (86, 16, 238 x 19), the
   // pop-up button 'surr' (86, 47, 150 x 20, no title), Cancel at (160, 95), OK at (248, 95)
   if (name === 'surrender') {
     const f = w.querySelector('form'), put = lay(f, 'm5surr', 336, 136); if (!put) return;
-    put(f.querySelector('.m5p4902'), 16, 16, 64, 64); put(f.querySelector(':scope > p'), 86, 16, 238, 19); put(f.querySelector(':scope > select'), 86, 47, 150, 20);
-    put(f.querySelector(':scope > .btns'), 160, 95, 155, 20);
+    put(f.querySelector('.m5p4902'), 15, 16, 64, 64); put(f.querySelector(':scope > p'), 86, 15, 238, 19); put(f.querySelector(':scope > select'), 85, 47, 150, 20);
+    put(f.querySelector(':scope > .btns'), 159, 95, 157, 20);
   }
   // Auto Play (PPob 159, shot 029): the page's form at the layout's places, in the window's 452 x 365: the Auto Play check box group at
   // (46, 6), the two radio buttons, the two sliders side by side with their ends' words under them (no figures: the program shows none),
@@ -2130,7 +2158,7 @@ function howMany505(max, go) {
   const a = A();
   const body = elx('div', 'm5build m5hm'); body.style.width = U(300); body.style.height = U(163);
   const fld = at(document.createElement('input'), 125, 41, 50, 24); fld.className = 'm5field m5hmnum'; fld.maxLength = 5; fld.inputMode = 'numeric'; fld.value = '1'; fld.setAttribute('aria-label', TL('How many ships would you like to move?'));
-  const sl = at(document.createElement('input'), 100, 70, 100, 20); sl.type = 'range'; sl.min = 0; sl.max = max; sl.step = 1; sl.value = 1; sl.className = 'm5hmsl'; sl.setAttribute('aria-label', TL('How many ships would you like to move?'));
+  const sl = at(document.createElement('input'), 100, 70, 100, 20); sl.type = 'range'; sl.min = 0; sl.max = max; sl.step = 1; sl.value = 1; sl.className = 'm5slid pt m5hmsl'; sl.setAttribute('aria-label', TL('How many ships would you like to move?'));
   const lab = (t, x) => at(elx('span', 'm5hmlab', t), x, 94, 30, 14);
   const no = at(elx('button', 'm5btn', TL('Cancel')), 123, 124, 69, 20), ok = at(elx('button', 'm5btn def', TL('OK')), 209, 124, 69, 20); no.type = ok.type = 'button';
   fld.addEventListener('input', () => { const v = parseInt(fld.value, 10); sl.value = isNaN(v) ? 0 : Math.max(0, Math.min(max, v)); });

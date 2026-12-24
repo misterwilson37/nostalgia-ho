@@ -258,8 +258,16 @@ The rules are done (`coverage-505.md`), the display audit is finished (`node too
       each on the program's pixel; rows of 19 and 51, white lines, the headings, triangle and arrows to the pixel; a name too long for its column squeezed; Explored Stars' planets and hats drawn as the map draws them, your own hat by the planet's
       rating (`FUN_100bc5b0`). The size box stretches the window (more rows, the columns as wide as before, at least 600 x 300, forgotten at closing, as tried in the program). The sort is kept from one time to the next in both
       (`FUN_100bba70`), Quality falling and Description rising at first. The width at which a name is squeezed (4 pixels less than the column) is a guess from shot 017's one case. The line under the fleets is Geneva 13, a look-alike where there is none.
-    - *Open, seen and not mended:* a floating window behind a dialog is dimmed, without its
-      title's boxes; the size box of Scrap Ship Types.
+    - *Done: Give, Send Message, Surrender and Dip Into Savings* (beside `dialog-give.png` and the others): the windows were 6 pixels too narrow (the frame); every part 0 off; the standing slider 96 long with its own light and its ticks
+      drawn as Mac OS 9 has them; Surrender's pop-up 20 high. *How Many?* has the standard slider (not compared: only jake3's shot 012 shows it).
+    - *Done: the graph and message windows behind a dialog* are drawn inactive: flat grey, no boxes, the graph's buttons pale (the graph measured in `dialog-surr.png`; the message window follows it, its title's grey a guess).
+    - *Done: Scrap Ship Types' size box* (`dialog-scrap-stretched.png`): the first pull jumps to the layout's 600 across; the list grows down only, the buttons keep to the corner. Its scroll bar's thumb is a pixel longer than the program's.
+    - *Done: the ships in the design lists,* halved by averaging each 2 x 2 about the picture's middle (`FUN_100c2bc4`), and *the tanker whole:* the ship sheet (`assets/sprites/ships.png`) had been cut out by PICT 11001, which has a hole in the
+      tanker, but the program draws every ship in QuickDraw's transparent mode, white alone clear (`FUN_100ad754`, `FUN_100ae0b0`), and uses 11001 only to lay the rust on. 281 pixels of the tanker, no others. (So the program's rusty tanker
+      has no rust there; the remake's has.)
+    - *Done: Build Ships* (beside `dialog-build.png`): every label, slider, box and field to the pixel, the chosen ship at its own size (it was a fifth too big). In the emulator this window's figures are the layout's sample ones, then rubbish from
+      memory; on Jake's Mac (shot 015) they are right, so that is the emulator's Mac OS and isn't copied.
+    - *Open:* the menus (`menu-*.png`) are photographed, not yet compared.
     - *Open in the saves:* a computer player's new reports are written only as far as its play answers to them (`js/ho5-save.js`, `logOf`): the original keeps them all (`FUN_10071180`).
 
 
