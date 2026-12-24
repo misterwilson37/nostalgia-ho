@@ -673,9 +673,10 @@ function fleetPanel() {
   if (!f && UI.selFleet != null) { const g = G.fleets.find(x => x.id === UI.selFleet && x.owner === ME); if (g) f = g; }
   // (with none chosen, the program has the first of your fleets here selected: its Fuel / Speed / Scrap line and its row lit,
   // Jake's capture 060)
-  // (the German 2.0 keeps a marked fleet for each star, view +0x30, while that fleet stays there: FUN_00118d1e; FUN_00118f68 marks
-  // one as you pick it; a file's marks come in with js/gamefile20.js)
-  if (!f && UI.selFleet == null && de() && sid != null) {
+  // (the Amiga keeps a marked fleet for each star, view +0x30, while that fleet stays there: the German 2.0's FUN_00118d1e; its
+  // FUN_00118f68 marks one as you pick it; a file's marks come in with js/gamefile20.js. The English 2.1 opens on the file's mark too:
+  // the emulator, 24 Dec 2026)
+  if (!f && UI.selFleet == null && sid != null) {
     const km = (G.players[ME].know || {})[sid], id = (FMARK.game === G && FMARK.at[sid] != null) ? FMARK.at[sid] : km && km.x12 && km.x12.sel;
     const g = id != null && list.find(x => x.id === id && x.owner === ME && x.to == null); if (g) { f = g; UI.selFleet = g.id; }
   }
@@ -709,9 +710,11 @@ function fleetPanel() {
   // both by FUN_00118d1e), the list scrolled to the row FUN_00118e38 gives, which counts the fleets here before the marked one from
   // -1: one row above the marked fleet, and for the first fleet -1, which the program shows at the list's end. CONFIRMED (24 Dec 2026)
   // on the emulator with DEMARS 2030's three fleets at Gedi: none marked in the file, the first marked and the list at rows 2-3 (the
-  // mark out of sight); the file edited to mark the second, rows 1-2 with the second marked. Not read in the English 2.1.
-  const old = de(), starNow = sid == null ? null : sid, selNow = UI.selFleet;
-  const newStar = old && (!FSCROLL || FSCROLL.game !== G || FSCROLL.star !== starNow);
+  // mark out of sight); the file edited to mark the second, rows 1-2 with the second marked. The English 2.1 counts right: the
+  // same edited file opens at rows 2-3 with the second marked in the top row (the emulator, 24 Dec 2026), so there the list scrolls
+  // to the marked row (and a first fleet at the top). Both scroll by whole rows and draw no row scrolled out.
+  const old = true, off = de() ? 1 : 0, starNow = sid == null ? null : sid, selNow = UI.selFleet;
+  const newStar = (!FSCROLL || FSCROLL.game !== G || FSCROLL.star !== starNow);
   // (the 2.0 draws only the rows from the scroll's top (FUN_00106294): a row scrolled out shows nothing, not even the foot of its
   // letters, which the remake's rows let run a row past their own)
   const hideAbove = () => { if (old) for (const r of rows.children) r.style.visibility = r.offsetTop + r.offsetHeight <= rows.scrollTop ? 'hidden' : ''; };
@@ -723,7 +726,7 @@ function fleetPanel() {
     if (old && rh && n > vis) rows.append(el('div', { class: 'am-nspace', 'aria-hidden': 'true', style: `height:${rows.clientHeight - vis * rh}px` }));
     if (newStar && s && rh) {
       const i = [...rows.children].indexOf(s), end = Math.max(0, n - vis);
-      rows.scrollTop = (i - 1 < 0 ? end : Math.min(i - 1, end)) * rh;
+      rows.scrollTop = (i - off < 0 ? end : Math.min(i - off, end)) * rh;
     } else if (old && FSCROLL && FSCROLL.star === starNow && FSCROLL.sel === selNow) rows.scrollTop = FSCROLL.top;
     else if (s) { const o = s.offsetTop - rows.offsetTop; if (o < rows.scrollTop || o + s.offsetHeight > rows.scrollTop + rows.clientHeight) rows.scrollTop = o; }
     hideAbove();
@@ -1174,10 +1177,10 @@ function renderNews(inbox) {
   const body = el('div', { class: 'am-nwrap' }, list, scroller(list, true));
   const nw = screenWin('am-news', w('news'), {
     size: { get: () => newsSize, set: (wh) => { newsSize = wh; newsFresh = false; for (const r of document.querySelectorAll('#am-news .am-tx0')) r.classList.remove('am-tx0'); } },
-    // (closing it, the German 2.0 leaves Technik Ausgaben active: Intuition's choice, the program calls no ActivateWindow (its
-    // three jsr -0x1c2 are Exec's CloseDevice). Seen once, DEMARS 2030 on the emulator, 24 Dec 2026, Technik Ausgaben open; not
-    // seen with it closed, nor in the English 2.1)
-    close: () => { LS.set(NEWSKEY, '0'); renderNews(null); if (de() && activeWin === 'am-news') setActiveWin(document.getElementById('am-tech') ? 'am-tech' : null); },
+    // (closing it leaves Technik Ausgaben active: Intuition's choice, the German 2.0 calls no ActivateWindow (its three jsr -0x1c2
+    // are Exec's CloseDevice). Seen in the German 2.0 and the English 2.1, DEMARS 2030 on the emulator, 24 Dec 2026, with Technik
+    // Ausgaben open; not seen with it closed)
+    close: () => { LS.set(NEWSKEY, '0'); renderNews(null); if (activeWin === 'am-news') setActiveWin(document.getElementById('am-tech') ? 'am-tech' : null); },
     zoom: () => { const n = document.getElementById('am-news'); if (n) { newsFresh = false; for (const r of n.querySelectorAll('.am-tx0')) r.classList.remove('am-tx0'); n.classList.toggle('zoomed'); newsWrap(n); } },
     depth: () => { LS.set(NEWSKEY, '0'); renderNews(null); },
   }, body);

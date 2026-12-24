@@ -701,7 +701,10 @@ the title screen. The same file was then opened in the English 2.1.
     `jsr -0x1c2` go through Exec's base (address 4), where that is CloseDevice. So Intuition chooses; seen once, so built for that case
     only: Nachrichten's close gadget leaves Technik Ausgaben active when it is open (`renderNews` in `js/skins/amiga/ui.js`, German).
     The whole screen then agrees with the 2.0's shot but 11 pixels (the title 1, the star panel 1, the fleet bar 5, Technik Ausgaben 2,
-    the window frame's corner 2). Not seen: Technik Ausgaben closed at the time, other windows closed, the English 2.1.
+    the window frame's corner 2). The English 2.1 does the same (closing Reports leaves Tech Spending active: the emulator, 24 Dec 2026), so it is built for every
+    language. Not seen: Technik Ausgaben closed at the time, other windows closed. Found with it: the English 2.1's title also a row
+    higher than the remake drew it (now moved for every language; the 2.1's title then agrees but one pixel); and the 2.1 opened
+    DEMARS 2030 with its clock box ("Zug Ende / Amiga+Z") over the map and no year card, where the remake shows the card (open).
   - ~~Nachrichten held only the turn's reports~~ **done 24 Dec 2026**: the 2.0 keeps the whole list (the credits, reports 0 and 1,
     above the years' reports: its arrows scrolled DEMARS 2030 back to "Spaceward Ho! Amiga Version 2.0 von Stefan Bebbo Franke."),
     by whole reports (FUN_001208a4: visible = the list's box height / 50, rounded down; FUN_0012092e: the first shown at most total −
@@ -725,7 +728,12 @@ the title screen. The same file was then opened in the English 2.1.
     drawn, and the list's stray grey line (a 1-pixel border) and half-row drop gone. Against the 2.0, the panel agrees in every pixel
     but the bar's five (above) and, with the second marked, three more: a marked row's letters run a row past its red, black in the
     2.0 and white in the remake (not built). Not tried: the edited file marking the third (the remake: rows 2-3, Mutter marked); the
-    English 2.1 (its code laid out otherwise, not read; the remake keeps the old behaviour there, and its list keeps the grey line).
+    ~~English 2.1 (its code laid out otherwise, not read; the remake keeps the old behaviour there, and its list keeps the grey line)~~.
+    **The English 2.1, 24 Dec 2026, on the emulator** with the same edited file (`audit/game-files-20/demars-2030-english-2.1-edited-mark2-*.png`):
+    it counts right, opening at rows 2-3 with the second fleet marked in the top row; no grey line, its rows where the 2.0's are.
+    So in English (and the languages that follow it) the list now keeps each star's mark, reads the file's, scrolls to the marked
+    row by whole rows and draws no row scrolled out; only German scrolls a row above. The fleet panel then agrees with the 2.1's but
+    3 pixels.
   - ~~The 2.0 wraps "Sie befinden sich nun im / Jahre 2010." in Nachrichten where the remake wraps after "Jahre". The 2.1's wrap
     matched in English (23 Dec); the 2.0's wrap width not read yet.~~ **Done 24 Dec 2026.** Not the width: the program's strings join
     some words with a no-break space (0xa0, `texte.pff`), and the wrap (FUN_0010f49e in the 2.0, the 2.1's FUN_0011056a) ends a word

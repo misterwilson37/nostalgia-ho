@@ -96,7 +96,7 @@ html.amiga #menubar { position: absolute; left: 0; top: 0; width: 100%; height: 
 html.amiga #title { display: block; position: absolute; left: calc(5 * var(--u)); top: calc(0 * var(--v)); right: calc(30 * var(--u)); margin: 0; color: #fff; line-height: calc(15 * var(--v)); text-align: left; overflow: hidden; white-space: nowrap; cursor: default; }
 html.amiga #menubar .menu { display: none; position: relative; }
 html.amiga #menubar.am-menus .menu, html.amiga #menubar:has(.dropdown.open) .menu, html.amiga #menubar:focus-within .menu { display: block; }
-html.amiga.am-old #title { top: calc(-1 * var(--v)); } /* (the German 2.0's title a row higher: DEMARS 2030 on the emulator, 24 Dec 2026) */
+html.amiga #title { top: calc(-1 * var(--v)); } /* (the title a row higher, in the German 2.0 and the English 2.1 alike: DEMARS 2030 on the emulator, 24 Dec 2026) */
 html.amiga #menubar.am-menus #title, html.amiga #menubar:has(.dropdown.open) #title, html.amiga #menubar:focus-within #title { visibility: hidden; }
 /* a mouse: the menus show while it is on the bar (a finger taps the bar for them) */
 @media (hover: hover) {
@@ -199,7 +199,7 @@ html.amiga .am-fwrap { position: absolute; left: 0; top: calc(22 * var(--v)); wi
 html.amiga .am-flist { position: absolute; left: 0; top: 0; width: calc(222 * var(--u)); height: 100%; overflow: hidden; margin: 0; padding: 0; }
 html.amiga .am-frow { height: calc(10 * var(--v)); padding: 0 0 0 calc(3 * var(--u)); white-space: nowrap; overflow-x: clip; overflow-y: visible; cursor: pointer; border: 0; border-radius: 0; background: none; display: block; }
 html.amiga .am-frow.sel { background: linear-gradient(transparent 0 calc(1 * var(--v)), var(--am-red) 0 calc(10 * var(--v)), transparent 0); color: #fff; }
-html.amiga.am-old .am-flist { border: 0; } /* (the German 2.0's rows from the list's top, with no line over them: the first's text from row 107, the second's red from 117; DEMARS 2030 on the emulator, 24 Dec 2026) */
+html.amiga .am-flist { border: 0; } /* (the rows from the list's top, with no line over them, in the German 2.0 and the English 2.1 alike: the first's text from row 107, the second's red from 117; DEMARS 2030 on the emulator, 24 Dec 2026) */
 html.amiga .am-frow.enemy { color: #000; font-style: italic; }
 html.amiga .am-fwrap > .am-prop { position: absolute; right: 0; top: calc(-1 * var(--v)); width: calc(15 * var(--u)); height: calc(22 * var(--v)); background: #000; }
 html.amiga .am-fwrap > .am-prop .am-track { flex: none; height: calc(5 * var(--v)); }
