@@ -1,0 +1,51 @@
+#!/usr/bin/env node
+// Every kept turn of the originals, played again in the remake: the check to run after a change to the rules, the engine or a save reader (docs/game-file-20.md, "Comparing games exactly").
+//   node tools/save-turns.js [301] [405] ... [--jobs=4] [--show=<lines of what differs, 40>] [--only=<regexp on a game's name>]
+// Unpacks the originals' own saves, kept year by year in the private repo (../nostalgia-ho-sources, or SOURCES=<folder>), and has each version's comparing tool play them, four at a time. Ends with 0 when every
+// turn is exact and none is missing, 1 when something differs, 2 when it couldn't run. A new version: a line in SETS.
+'use strict';
+const fs = require('fs'), os = require('os'), path = require('path'), { spawn, execFileSync } = require('child_process');
+const SOURCES = path.resolve(process.env.SOURCES || path.join(__dirname, '..', '..', 'nostalgia-ho-sources'));
+// pack: the archive; tool: what compares; turns: how many there are (fewer found is a fault too); games(dir): [{ name, F, files: year -> file, orders: year -> the file with that year's orders given, or none }]
+const byYear = (dir, re) => { const G = {}; for (const f of fs.readdirSync(dir)) { const m = re.exec(f); if (m) { const g = G[m[1]] = G[m[1]] || { files: {}, orders: null }; if (m[3]) (g.orders = g.orders || {})[m[2]] = path.join(dir, f); else g.files[m[2]] = path.join(dir, f); } } return G; };
+const SETS = {
+  301: { what: 'Mac 3.0.1', pack: 'audit/mac-3.0.1/pinned-2026-12-23/saves.tar.xz', tool: 'save-compare.js', turns: 261,
+    games: (d) => fs.readdirSync(path.join(d, 'pk')).flatMap(F => Object.entries(byYear(path.join(d, 'pk', F), /^(\w+)-(\d{4})()$/)).map(([name, g]) => Object.assign(g, { name, F: +F.slice(1) }))) },
+  405: { what: 'Mac 4.0.5', pack: 'audit/mac-4.0.5/pinned-2026-12-24/saves.tar.xz', tool: 'save-compare-405.js', turns: 373,
+    games: (d) => Object.entries(byYear(path.join(d, 'pinned'), /^(\w+)-(\d{4})(o?)$/)).map(([name, g]) => Object.assign(g, { name, F: { mw: 16384, g0: 0, g1: 8192, g2: 24576, g3: 32767 }[name] })) },
+};
+const args = process.argv.slice(2), opt = (k, d) => { const a = args.find(a => a.startsWith(`--${k}=`)); return a ? a.slice(k.length + 3) : d; };
+const ids = args.filter(a => !a.startsWith('--')), jobsAtOnce = Math.max(1, +opt('jobs', 4)), show = +opt('show', 40), only = opt('only', '');
+for (const id of ids) if (!SETS[id]) { console.error(`no kept saves for "${id}" (there are: ${Object.keys(SETS).join(', ')})`); process.exit(2); }
+const run = (tool, F, files, pairs) => new Promise((done) => {
+  const p = spawn(process.execPath, [path.join(__dirname, tool), String(F), ...files, '--max=16', ...(pairs ? ['--pairs'] : [])]); let out = '';
+  p.stdout.on('data', x => { out += x; }); p.stderr.on('data', x => { out += x; }); p.on('close', (code) => done({ code, out }));
+});
+(async () => {
+  const t0 = Date.now(), tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'ho-turns-')); process.on('exit', () => fs.rmSync(tmp, { recursive: true, force: true })); process.on('SIGINT', () => process.exit(2));
+  const jobs = [], sets = (ids.length ? ids : Object.keys(SETS)).map(id => Object.assign({ id, n: 0, exact: 0, bad: [] }, SETS[id]));
+  for (const s of sets) {
+    const pack = path.join(SOURCES, s.pack), dir = path.join(tmp, s.id); if (!fs.existsSync(pack)) { console.error(`${pack} isn't there: the private repo is needed beside this one, or SOURCES=<its folder>`); process.exit(2); }
+    fs.mkdirSync(dir); execFileSync('tar', ['-xJf', pack, '-C', dir]);
+    for (const g of s.games(dir)) {
+      if (g.F == null) { console.error(`${s.what}: no dice known for the game "${g.name}"`); process.exit(2); } if (only && !new RegExp(only).test(g.name)) continue;
+      const from = g.orders || g.files, Y = Object.keys(from).map(Number).filter(y => g.files[y + 10]).sort((a, b) => a - b);
+      for (let i = 0; i < Y.length; i += 24) { const part = Y.slice(i, i + 24); jobs.push({ s, g, Y: part }); }
+    }
+  }
+  jobs.sort((a, b) => b.Y.length - a.Y.length); const todo = jobs.slice();
+  await Promise.all(Array.from({ length: jobsAtOnce }, async () => {
+    for (let j; (j = todo.shift());) {
+      const { s, g, Y } = j, turns = g.orders ? [Y] : Y.reduce((a, y) => { const l = a[a.length - 1]; if (l && l[l.length - 1] === y - 10) l.push(y); else a.push([y]); return a; }, []); // (without orders' files, a run of years in a row)
+      for (const part of turns) {
+        const r = await run(s.tool, g.F, g.orders ? part.flatMap(y => [g.orders[y], g.files[y + 10]]) : part.concat(part[part.length - 1] + 10).map(y => g.files[y]), !!g.orders);
+        const L = r.out.split('\n'); let bad = false, seen = 0;
+        for (const l of L) { const m = /^== .*, (\d+) differ/.exec(l); if (m) { seen++; bad = l.replace(/^.*?, 0 differ$/, '') !== ''; if (!bad) s.exact++; } if (bad && l) s.bad.push(m ? `${s.what}, dice ${g.F}, ${l.slice(3)}` : l); }
+        s.n += part.length; if (r.code || seen !== part.length) s.bad.push(`${s.what}, dice ${g.F}, ${g.name} ${part[0]}-${part[part.length - 1]}: ${part.length - seen} turn(s) not played (exit ${r.code})\n${r.out.trim().split('\n').filter(l => !l.startsWith('==')).slice(-6).join('\n')}`);
+      }
+    }
+  }));
+  let ok = true;
+  for (const s of sets) { for (const l of s.bad.slice(0, show)) console.log(l); if (s.bad.length > show) console.log(`... and ${s.bad.length - show} lines more (--show=)`); const short = !only && s.n < s.turns; if (s.exact !== s.n || short || s.bad.length) ok = false; console.log(`${s.exact === s.n && !short && !s.bad.length ? 'ok  ' : 'BAD '} ${s.what}: ${s.exact} of ${s.n} turns exact${short ? `, but there should be ${s.turns}` : ''}`); }
+  console.log(`${sets.reduce((a, s) => a + s.exact, 0)} of ${sets.reduce((a, s) => a + s.n, 0)} in ${Math.round((Date.now() - t0) / 1000)} s`); process.exitCode = ok ? 0 : 1;
+})().catch((e) => { console.error(e.message); process.exit(2); });

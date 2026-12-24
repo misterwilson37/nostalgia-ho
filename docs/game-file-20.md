@@ -436,7 +436,8 @@ year, Auto Play giving the human's orders; the remake opens each save, plays the
 five games (2000 to 2700 or 2930, 4 to 7 players, dice at 0, 1/4, 1/2, 3/4 and the top) are all exact**, and so are 372 players' years of technology standings in the graph. The comment at the top of the tool lists the few bytes not
 compared. What it found is in `docs/status-mac405.md`, "Found by playing the same saves in both".
 
-**Run both again after any change to the rules, the engine or the save readers:** the originals' files are in the private repo (`audit/mac-3.0.1/pinned-2026-12-23/saves.tar.xz`, `audit/mac-4.0.5/pinned-2026-12-24/saves.tar.xz`).
+**Run both again after any change to the rules, the engine or the save readers: `node tools/save-turns.js`** (24 Dec 2026; `301` or `405` for one of them). It unpacks the kept saves and plays all 634 turns, four games at a
+time, in about 15 seconds, and says which field of which turn differs. A new version's saves are a line in its `SETS`. The originals' files are in the private repo (`audit/mac-3.0.1/pinned-2026-12-23/saves.tar.xz`, `audit/mac-4.0.5/pinned-2026-12-24/saves.tar.xz`).
 
 ## Open
 
