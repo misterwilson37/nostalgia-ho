@@ -315,8 +315,8 @@ function computeStatus(C) {
   C.defB = trunc(spare * ai.metalDef / 100) - sats;
   C.offB = trunc(spare * (100 - ai.metalDef) / 100) - fighters;
   // "I need metal." and "I need money." to allies, now and then
-  if (C.Y > 2500 && C.totalMetal < 10000) for (const q of order405(G)) if (q.id !== p.id && isAllied(G, p.id, q.id) && RI(G, 1, 20) === 1) say(C, q.id, 0x414, 'I need metal.');
-  if (C.Y > 2400 && low === p.id && lowV + 2000 < low2) for (const q of order405(G)) if (q.id !== p.id && isAllied(G, p.id, q.id) && RI(G, 1, 20) === 1) say(C, q.id, 0x413, 'I need money.');
+  if (C.Y > 2500 && C.totalMetal < 10000) for (const q of order405(G)) if (q.id !== p.id && isAllied(G, p.id, q.id) && RI(G, 1, 20) === 1) say(C, q.id, 0x414, 'I need metal.', { subject: p.id, b: p.id });
+  if (C.Y > 2400 && low === p.id && lowV + 2000 < low2) for (const q of order405(G)) if (q.id !== p.id && isAllied(G, p.id, q.id) && RI(G, 1, 20) === 1) say(C, q.id, 0x413, 'I need money.', { subject: p.id, b: p.id });
   // the middle of your colonies, for measuring how far targets are
   const ly = (v) => Math.round(v / 10);
   if (!C.cols.length) C.center = { x10: 0, y10: 0 };
@@ -589,7 +589,7 @@ function msgReactDetermineAllies(C) {
       case 0x44a: case 1099: {
         const base = e.code === 0x44a ? (p.oInc || 0) : C.homeFleet + C.totalMetal - e.amount;
         const x = Math.min(50, 5 * (base ? trunc(e.amount * 2 / base) : 50));
-        if (RI(G, 1, 60) < x) say(C, e.from, 0x416, 'Thank you!');
+        if (RI(G, 1, 60) < x) say(C, e.from, 0x416, 'Thank you!', { subject: e.from });
         modifyAlliances(G, p, e.from, x);
         break;
       }

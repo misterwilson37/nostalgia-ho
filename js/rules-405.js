@@ -2195,7 +2195,8 @@ function canned405(words) {
   const P = w.prompts || ['Send Message\nTo Whom?', 'Saying What?', 'Which Star?', 'When?', 'Who?', 'Where?'];
   const star = [[P[2], 'nearby']], who = [[P[4], 'players']];
   return E.cannedSteps({
-    base: 0x40e, order: order405, explore: (G, q, sid) => exploreStar(G, q, sid),
+    base: 0x40e, order: order405, own: (m) => m.b != null && m.code === 0x411 || m.a != null && [0x413, 0x414, 0x416, 0x417, 0x418].includes(m.code), // (a computer's: js/ho4-save.js, OWN)
+    explore: (G, q, sid) => exploreStar(G, q, sid),
     // (My Stats, 0x419: Mac DoOneTurn @c0142 puts the sender's home gravity and temperature in the receiver's header (+0x77c, +0x7a4): a human's
     // players list then shows them under the sender's name, as for a best buddy)
     stats: (G, q, from) => { if (q.human && from !== q.id) (q.knows405 = q.knows405 || {})[from] = 1; },

@@ -106,6 +106,8 @@ difference left. Those marked W are Windows 4.0.5's too (`js/rules-405.js`), fro
   screen and in its files). The colour skin now always shows them; Full Hoedown adds them in black and white.
 - **New ships joined a fleet that was on its way** (found by Windows 4.0.5's turns, 24 Dec 2026; both 4.0.5s). A fleet waiting at a star with a route was joined by a ship of its design bought there, and the two flew on together. The programs join only a
   fleet without a route (fleet +0x12 on the Mac, +0x16 in Windows; `BuildAFleet` @722c8, `BuildAShip` @f2ac6, `FUN_00462105`, `FUN_004691c4`). 3.0.1's rule had it right.
+- W: **A computer's short messages carry a player's number** that no words show: its own twice with "I need money" and "I need metal", the receiver's with "Thank you!", "Sorry!" and "#!$*@%$&!" (`FUN_00463030`, `FUN_004648d2`; the Mac's `ComputeStatus`,
+  `MsgReactDetermineAllies`). The remake wrote 0. Only the saved game holds it.
 
 ## How the skin is built
 

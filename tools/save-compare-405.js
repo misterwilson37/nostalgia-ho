@@ -5,7 +5,7 @@
 // the program's generator: the four radical cards (dealt until they differ) and the seed of each battle. The remake opens the first save, its dice pinned the same and those two drawn from the generator at the
 // saved galaxy's seed, plays the turn, writes the save, and every field is set against the second file's, the generator's seed too.
 // HOOK=<file>: a function (G, HO, i) called before each turn. Not compared, as the harness can't know them or the program never reads them again: a fleet's byte 8, a type's +0x20, a budget row's colour, the metal recovered this turn (+0x20), a computer's reports it never answers, the reports of a
-// computer that is out, the length in turns a fleet with nowhere to go keeps from its last route, and the numbers in reports 1041, 1047 and 1048 that their words don't show.
+// computer that is out, and the length in turns a fleet with nowhere to go keeps from its last route.
 'use strict';
 const fs = require('fs'), path = require('path'), Module = require('module');
 const REPO = process.env.REPO || path.join(__dirname, '..'), F = +process.argv[2]; const PIN = F / 32768;
@@ -44,14 +44,14 @@ function parse(file, hist) {
     const nr = w(0x28); for (let k = 0; k < nr; k++) { const o = 0x18ee + 0x18 * k, s = w(o + 0x16), K = `${N} row ${s >= 0 ? sn(s) : s === -1 ? '*tech' : '*ships'}`; set(K + '.at', k); set(K + '.share', w(o)); set(K + '.terra', w(o + 2)); set(K + '.mine', w(o + 4)); set(K + '.inc', l(o + 6)); set(K + '.pop', l(o + 10)); set(K + '.built', w(o + 14)); set(K + '.starve', r[o + 16]); set(K + '.abandon', r[o + 17]); set(K + '.done', r[o + 18]); set(K + '.sunk', w(o + 20)); }
     const f = V(q.fleets), nf = w(0x2c), seen = {}; for (let k = 0; k < nf; k++) { const o = 0x1c * k, W = x => f.getInt16(o + x), st = W(10); let K = `${N} fleet ${T[W(4)]} ${st >= 0 ? '@' + sn(st) : sn(W(12)) + '->' + sn(W(14))}`; seen[K] = (seen[K] || 0) + 1; if (seen[K] > 1) K += ' #' + seen[K]; set(K + '.n', W(0)); set(K + '.fuelUsed', W(2)); [6, 7, 9].forEach(x => set(K + '.b' + x, q.fleets[o + x])); [12, 14, 16, 18, 20, 22, 24].forEach(x => { if (x !== 24 || W(20) !== -1) set(K + '.+' + x, W(x)); }); set(K + '.order', k); }
     const v = V(q.view); for (let k = 0; k < nS; k++) { const o = 0x2e * k, K = `${N} view ${sn(k)}`; [['yr', 0], ['g', 2], ['t', 4], ['cls', 10], ['icon', 12], ['byr', 14], ['bwin', 16], ['owner', 34], ['battle', 36]].forEach(([a, x]) => { if ((a === 'g' || a === 't') && v.getInt16(o) < 2000) return; set(K + '.' + a, v.getInt16(o + x)); }); [['metal', 6], ['e12', 18], ['e16', 22], ['e1a', 26], ['e1e', 30], ['pop', 38]].forEach(([a, x]) => set(K + '.' + a, v.getInt32(o + x))); }
-    const nl = w(0x7cc), L = []; let on = false; for (let k = 0; k < nl; k++) { const o = 0x7ce + 48 * k, c = w(o); if (c === 1012) { on = w(o + 2) === out.year; continue; } if (on && c !== 24 && (!P.game[0x340 + i] || HO4._.eventOf(r.slice(o, o + 48), x => x))) L.push(P.game[0x340 + i] ? JSON.stringify(HO4._.eventOf(r.slice(o, o + 48), x => x)) : c + ' ' + HEX(BARE(r.slice(o, o + 48), c), 2)); } out[`#log ${pn(i)}`] = L;
+    const nl = w(0x7cc), L = []; let on = false; for (let k = 0; k < nl; k++) { const o = 0x7ce + 48 * k, c = w(o); if (c === 1012) { on = w(o + 2) === out.year; continue; } if (on && c !== 24 && (!P.game[0x340 + i] || HO4._.eventOf(r.slice(o, o + 48), x => x, i))) L.push(P.game[0x340 + i] ? JSON.stringify(HO4._.eventOf(r.slice(o, o + 48), x => x, i)) : c + ' ' + HEX(BARE(r.slice(o, o + 48), c), 2)); } out[`#log ${pn(i)}`] = L;
   });
   if (P.H) { for (const [no, b] of [...P.H.battles].sort((a, b) => a[0] - b[0])) { const d = V(b); if (d.getInt16(0x10a) !== out.year) continue; const nT = d.getInt16(0x194), k = `battle ${no} ${pn(d.getInt16(0))} at ${sn(d.getInt16(0x108))} v ${pn(d.getInt16(2))}`; set(k, [4, 6, 0xfc, 0xfe, 0x104, 0x106, 0x110, 0x190, 0x192].map(x => d.getInt16(x)).join() + ' ' + [0xf8, 0x100, 0x10c, 0x18c].map(x => d.getInt32(x)).join() + ' ' + [...Array(nT).keys()].map(x => d.getInt16(0x114 + 2 * x)).join()); }
     P.H.graph.forEach((b, i) => { const d = V(b), r = (d.getInt16(2) - d.getInt16(0)) / 10; for (let k = 0; k < 10; k++) { set(`[${pn(i)}] graph${k}`, d.getInt8(4 + 10 * r + k)); set(`[${pn(i)}] graphMax${k}`, d.getInt32(0x3ec + 4 * k)); } }); }
   return out;
 }
 // (a battle's number: the History file isn't at hand; 1008's word, the card, isn't printed)
-function BARE(r, c) { if (c === 1035 || c === 1036) r.fill(0, 12, 14); if (c === 1037 || c === 1011) r.fill(0, 4, 8); if (c === 1008) r.fill(0, 2, 4); if (c === 1041) r.fill(0, 8, 10); if (c === 1047 || c === 1048) { r.fill(0, 2, 4); r.fill(0, 8, 10); } return r; }
+function BARE(r, c) { if (c === 1035 || c === 1036) r.fill(0, 12, 14); if (c === 1037 || c === 1011) r.fill(0, 4, 8); if (c === 1008) r.fill(0, 2, 4); return r; }
 function HEX(r, o) { return Buffer.from(r.subarray(o, o + 46)).toString('hex').replace(/(00)+$/, '').replace(/(....)/g, '$1 ').trim(); }
 module.exports = { parse, HO, HO4 };
 if (require.main === module) {

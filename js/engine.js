@@ -1352,12 +1352,13 @@ function deliverCanned(G, r, order) {
   const C = rules(G).cannedChat, q = G.players[r];
   if (!C || !q) return;
   for (const p of order || G.players) for (const m of p.outbox || []) {
+    const own = C.own && C.own(m) ? { own: [m.a, m.b] } : null; // (numbers the words don't show, kept for the saved game: 4.0.5)
     if (cannedFor(G, m, r)) {
-      msg(G, r, C.said(G, m, r), { icon: p.human ? 'm9024' : 'bad' + p.face + '_' + (p.female ? 1 : 0), chat: true });
+      msg(G, r, C.said(G, m, r), { icon: p.human ? 'm9024' : 'bad' + p.face + '_' + (p.female ? 1 : 0), chat: true, ...own });
       (q.news = q.news || []).push(Object.assign({ type: 'chat', from: m.from, text: m.text || '' }, C.news ? C.news(G, m) : {}));
       if (C.effect) C.effect(G, m, q);
     }
-    if (m.from === r) msg(G, r, C.told(G, m), { quiet: true });
+    if (m.from === r) msg(G, r, C.told(G, m), { quiet: true, ...own });
   }
 }
 function clearCanned(G) { for (const p of G.players) delete p.outbox; }
@@ -1390,6 +1391,7 @@ function cannedSteps(o) {
     },
     said: (G, m, r) => fill(G, said[m.code - base], m, o.seen && m.g != null && r != null ? o.seen(G, m, r) : m, r),
     told: (G, m) => fill(G, told[m.code - base], m),
+    own: o.own,
     // the computers read the code and its parts (js/ai-301.js chatCode)
     news: (G, m) => ({ code: m.code, subject: m.a, star: m.a, b: m.b, g: m.g, t: m.t }),
     effect: (G, m, q) => {

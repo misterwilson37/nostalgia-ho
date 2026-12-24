@@ -192,6 +192,7 @@ function recordOf(G, p, m, N, bid) {
     }); if (!ok) continue;
     if (e[0] === 1049) { const q = G.players.find(q => N[q.id] === d.getInt32(4)); if (!q) continue; d.setInt16(2, g100(q)); d.setInt16(8, t10(q)); } // (My Stats: the sender's own home, as sent)
     if ([1011, 1035, 1036, 1037].includes(e[0])) { const b = m.battle == null ? -8 : m.battle < 0 ? -1 - m.battle : bid(m.battle) ?? -8; if (byWord(e[0])) d.setInt16(12, b); else d.setInt32(4, b); }
+    if (m.own) { const [a, b] = m.own; d.setInt16(2, N[a]); if (b != null) d.setInt16(8, N[b]); }
     if (e[0] === 1074) d.setInt16(2, N[p.id]); // ("You have just been eliminated": the player's number, which the words don't show)
     if (e[0] === 1097) d.setInt32(4, -8); // (DetectBigBattles @c49a4: always this number, which nothing shows)
     return r;
@@ -259,7 +260,7 @@ let convert = function (M, opts = {}) {
     for (const [sid, n] of built) { let k = 0; for (const [d, c] of fresh[sid] || []) for (let j = 0; j < c && k < n; j++, k++) { const o = KIND + SHIP * p.designs.indexOf(d); p.spentThisTurn.push({ did: d.id, sid, money: l(o + (d.built <= c && j === 0 ? 12 : 16)), metal: l(o + 20) }); } while (k++ < n) p.spentThisTurn.push({ did: null, sid, money: 0, metal: 0 }); }
     // the messages and gifts waiting for End Turn (SendMessage: from, to, the words, the code; DoGiveThingsDlg: from, to, metal, money)
     const box = [], group = (n) => n >= nP ? GROUPS[n - nP] : to(n);
-    for (let k = 0; k < Math.min(10, w(0x16ce)); k++) { const o = 0x16d0 + VIEW * k, c = w(o + 0x2c), n = c - 0x40e, a = w(o + 4), b = w(o + 6), who = n === 2 || n === 3 || n === 12, both = (n === 3 && b > 0) || (PLAN.includes(c) && a === w(o + 2) && b === a); if (n < 0 || n > 15 || n === 14) continue; const m = { from: id, to: group(w(o + 2)), code: c, a: who || both ? to(a) : a, b: both ? to(b) : b }; if (n === 11) { m.g = a; m.t = b; } if (n === 15) { m.text = pstr(R, o + 4, 0x28); delete m.a; delete m.b; } box.push(m); }
+    for (let k = 0; k < Math.min(10, w(0x16ce)); k++) { const o = 0x16d0 + VIEW * k, c = w(o + 0x2c), n = c - 0x40e, a = w(o + 4), b = w(o + 6), who = n === 2 || n === 3 || n === 12, both = n === 3 && a === b && w(o + 2) >= nP; /* ("I hate ...": twice the same number to everybody, 0 after it to one player) */ if (n < 0 || n > 15 || n === 14) continue; const m = { from: id, to: group(w(o + 2)), code: c, a: who || both ? to(a) : a, b: both ? to(b) : b }; if (n === 3 && !both) delete m.b; if (OWN.includes(c)) { m.a = ownWords(c, a, b, i, w(o + 2)) ? to(a) : undefined; m.b = c === 0x416 ? undefined : m.a; } if (n === 11) { m.g = a; m.t = b; } if (n === 15) { m.text = pstr(R, o + 4, 0x28); delete m.a; delete m.b; } box.push(m); }
     if (box.length) { p.outbox = box; p.chatThisTurn = box.length; }
     for (let k = 0; k < Math.min(3, w(0x189c)); k++) { const o = 0x189e + 12 * k; (G.gifts = G.gifts || []).push({ from: id, to: to(w(o + 2)), metal: l(o + 4), money: l(o + 8) }); p.giftsThisTurn = k + 1; }
     // what the player knows of each star (ExploreStar, MakeResultMessages)
@@ -287,7 +288,7 @@ let convert = function (M, opts = {}) {
     let now = n; for (let k = 0; k < n; k++) if (code(k) === 1012 && P.getInt16(REPS + REPORT * k + 2) > year - per && now === n) now = k;
     const X2 = { G, nP, to, battle: (p, d) => battleFor(by, d) };
     // (what a computer, or Auto Play, will answer: this turn's, MsgReactDetermineAllies)
-    for (let k = now; k < n; k++) { const e = eventOf(rec(k), to); if (e) (e.type ? p.news : p.ai.ev).push(e); }
+    for (let k = now; k < n; k++) { const e = eventOf(rec(k), to, i); if (e) (e.type ? p.news : p.ai.ev).push(e); }
     if (!p.human) return;
     for (let k = 0; k < n; k++) { const m = reportOf(X2, p, rec(k)); if (!m) { unknown.add(code(k)); continue; } HO.msg(G, id, m[0], Object.assign({}, m[1], { r20: k })); if (k < now) p.reportLog.push(p.inbox.pop()); }
     // who is out and who has won, told when the player opens the turn (CheckEndGame @e0280; +0x58 is 1 once they have been)
@@ -301,17 +302,20 @@ let convert = function (M, opts = {}) {
   return { G: HO.load(HO.save(G)), warn };
 }
 // a report as what js/ai-405.js answers: { code … } among p.ai.ev, { type … } among p.news
-const WHO = [0x410, 0x411, 0x41a], PLAN = [0x417, 0x418]; // (whose first word is a player; the two whose words are one when they name somebody)
-function eventOf(r, to) {
+const WHO = [0x410, 0x411, 0x41a]; // (whose first word is a player)
+// "I need money", "I need metal" (0x413, 0x414): a computer puts its own number in both words; "Thank you!" (0x416) the receiver's in the first; "Sorry!" and "#!$*@%$&!" (0x417, 0x418) the receiver's in both (FUN_00463030,
+// FUN_004648d2; the Mac's ComputeStatus, MsgReactDetermineAllies). A person's have none. No words show it. In the game: a player's id, or none
+const OWN = [0x413, 0x414, 0x416, 0x417, 0x418], ownOf = (c, from, to) => c < 0x415 ? from : to, ownWords = (c, a, b, from, to) => OWN.includes(c) && a === ownOf(c, from, to) && b === (c === 0x416 ? 0 : a);
+function eventOf(r, to, me) {
   const d = view(r), c = d.getInt16(0), w = (o) => d.getInt16(o), l = d.getInt32(4);
   if (c >= 1003 && c <= 1007) return { code: c, level: w(2) }; if (c === 0x3f3) return { code: c, by: to(w(8)) }; if (c === 0x40b) return { code: c, other: to(l), otherLost: w(10) }; if (c === 0x44f) return { code: c, to: to(w(2)), from: to(l) };
-  if (c === 0x41d) return { type: 'chat', from: to(l), text: pstr(r, 8, 0x28), code: c }; if (c >= 0x40e && c <= 0x41b) return { type: 'chat', from: to(l), text: '', code: c, subject: WHO.includes(c) || (w(8) > 0 && PLAN.includes(c)) ? to(w(2)) : w(2), star: w(2), b: w(8) <= 0 ? undefined : c === 0x411 || PLAN.includes(c) ? to(w(8)) : w(8), g: w(2), t: w(8) };
+  if (c === 0x41d) return { type: 'chat', from: to(l), text: pstr(r, 8, 0x28), code: c }; if (c >= 0x40e && c <= 0x41b) { if (OWN.includes(c)) { const x = ownWords(c, w(2), w(8), l, me) ? to(w(2)) : undefined; return { type: 'chat', from: to(l), text: '', code: c, subject: x, star: x, b: c === 0x416 ? undefined : x }; } return { type: 'chat', from: to(l), text: '', code: c, subject: WHO.includes(c) ? to(w(2)) : w(2), star: w(2), b: w(8) <= 0 ? undefined : c === 0x411 ? to(w(8)) : w(8), g: w(2), t: w(8) }; }
   if (c === 0x441 || c === 0x442 || c === 0x447) return { type: c === 0x441 ? 'allied' : c === 0x442 ? 'broken' : 'buddies', with: to(w(2)) }; if (c === 0x44a) return { type: 'gift', from: to(w(2)), money: l, metal: 0 }; if (c === 0x44b) return { type: 'gift', from: to(w(2)), money: 0, metal: l };
   return null;
 }
 function reportsFor(e, N) { // (the way back, for a computer's list)
   const L = [], put = (c, a, b, x, y) => { const r = new Uint8Array(REPORT), d = view(r); d.setInt16(0, c); d.setInt16(2, a || 0); d.setInt32(4, b || 0); if (x != null) d.setInt16(8, x); if (y != null) d.setInt16(10, y); L.push(r); return r; };
-  if (e.type === 'chat') { if (e.code === 0x41d) putS(put(e.code, 0, N[e.from]), 8, 0x28, e.text, true); else if (e.code) { const my = e.code === 0x419, both = e.b != null && e.b === e.subject && (e.code === 0x411 || PLAN.includes(e.code)); put(e.code, WHO.includes(e.code) || both ? N[e.subject] : my ? e.g : e.star, N[e.from], my ? e.t : both ? N[e.b] : e.b || 0); } return L; }
+  if (e.type === 'chat') { if (e.code === 0x41d) putS(put(e.code, 0, N[e.from]), 8, 0x28, e.text, true); else if (OWN.includes(e.code)) { const x = e.subject == null ? 0 : N[e.subject]; put(e.code, x, N[e.from], e.code === 0x416 ? 0 : x); } else if (e.code) { const my = e.code === 0x419, both = e.b != null && e.b === e.subject && e.code === 0x411; put(e.code, WHO.includes(e.code) || both ? N[e.subject] : my ? e.g : e.star, N[e.from], my ? e.t : both ? N[e.b] : e.b || 0); } return L; }
   if (e.type === 'gift') { if (e.money) put(0x44a, N[e.from], e.money); if (e.metal) put(0x44b, N[e.from], e.metal); return L; } if (e.type) { put(e.type === 'allied' ? 0x441 : e.type === 'broken' ? 0x442 : 0x447, N[e.with]); return L; }
   if (e.level != null) put(e.code, e.level); else if (e.code === 0x3f3) put(e.code, 0, 0, N[e.by]); else if (e.code === 0x40b) put(e.code, 0, N[e.other], 0, e.otherLost); else if (e.code === 0x44f) put(e.code, N[e.to], N[e.from]); return L;
 }
@@ -401,7 +405,7 @@ function build(G, kept) {
     TECHS.forEach((t, k) => w(0x708 + 2 * k, A.tw[t])); TYPES.slice(0, 6).forEach((t, k) => w(0x750 + 2 * k, A.retire[t]).w(0x75c + 2 * k, A.redesign[t]));
     for (const j of SEATS) { const q = seat[j]; if (!q && !fresh) continue; const g = q && q.id, home = q && p.human && (p.knows405 || {})[g]; w(0x728 + 2 * j, q && A.att[g] != null ? A.att[g] : 300).b(0x768 + j, q && A.told[g] ? +A.told[g] || 1 : 0).w(0x77c + 2 * j, home ? g100(q) : q && !p.human && A.prefG[g] != null ? A.prefG[g] : -1).w(0x7a4 + 2 * j, home ? t10(q) : q && !p.human && A.prefT[g] != null ? A.prefT[g] : -1); }
     // the messages and gifts of this turn
-    const box = (p.outbox || []).slice(0, 10), aim = (t) => GROUPS.includes(t) ? nP + GROUPS.indexOf(t) : n(t); w(0x16ce, box.length); box.forEach((m, k) => { const o = 0x16d0 + VIEW * k, c = m.code - 0x40e, who = c === 2 || c === 3 || c === 12; w(o, i).w(o + 2, aim(m.to)).w(o + 0x2c, m.code); if (c === 15) T.s(o + 4, 0x28, m.text); else { const both = m.b != null && m.a === m.b && (PLAN.includes(m.code) || (c === 3 && m.b >= 0)); w(o + 4, c === 11 ? m.g : who || both ? n(m.a) : m.a || 0).w(o + 6, c === 11 ? m.t : both ? n(m.b) : m.b || 0); } });
+    const box = (p.outbox || []).slice(0, 10), aim = (t) => GROUPS.includes(t) ? nP + GROUPS.indexOf(t) : n(t); w(0x16ce, box.length); box.forEach((m, k) => { const o = 0x16d0 + VIEW * k, c = m.code - 0x40e, who = c === 2 || c === 3 || c === 12; w(o, i).w(o + 2, aim(m.to)).w(o + 0x2c, m.code); if (c === 15) T.s(o + 4, 0x28, m.text); else { const own = OWN.includes(m.code) && m.a != null, both = m.b != null && m.a === m.b && c === 3 && m.b >= 0; w(o + 4, c === 11 ? m.g : who || both || own ? n(m.a) : m.a || 0).w(o + 6, c === 11 ? m.t : own ? (m.b == null ? 0 : n(m.b)) : both ? n(m.b) : m.b || 0); } });
     const gifts = (G.gifts || []).filter(g => g.from === p.id).slice(0, 3); w(0x189c, gifts.length); gifts.forEach((g, k) => { const o = 0x189e + 12 * k; w(o, i).w(o + 2, n(g.to)).l(o + 4, g.metal).l(o + 8, g.money); });
     // the budget's rows
     if (rs.noteOrders) rs.noteOrders(G, p); // (the list as 4.0.5 would have saved it)
