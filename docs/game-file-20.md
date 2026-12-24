@@ -475,7 +475,7 @@ in the private repo, `audit/game-files-20/pinned-16384/`.
 
 | Amiga 2.0, begun from | F | Turns | Fields compared | Differ |
 |---|---|---|---|---|
-| its own DEMARS.HO! of 2010 (the person and one computer), no orders, 2010 to 2040 | 16384 | 3 | 3,232 | 0, with the income below taken as the program has it |
+| its own DEMARS.HO! of 2010 (the person and one computer), no orders, 2010 to 2050 (a battle at Gedi in 2050) | 16384 | 4 | 4,347 | 1: the defender's metal defence, below |
 
 What the turns found (24 Dec 2026):
 
@@ -483,8 +483,8 @@ What the turns found (24 Dec 2026):
   @11bf54-11bf80 converts ln(isqrt(people)) back to an integer (0x129b3a, a truncation) before it multiplies, so the income is
   `max(1, trunc(ln(isqrt(u)))) × u / 76 − …` where rules-dos's `incomeU` keeps the fraction. That is the money gap of $3,915 seen before:
   in DEMARS's first turn the remake paid Pilot $7,548 more and André $2,397 more. `incomeU` is in `js/rules-dos.js` (job 3's), and
-  `pass2_20` calls it directly, so the Amiga can't change it from its own ruleset: given to Jake for job 3. With it truncated (in memory,
-  for trying), every field of the three turns agrees.
+  `pass2_20` calls it directly: job 3 added the setting (`rs.wholeLn`, 066d1be) and `js/rules-amiga.js` sets it (24 Dec 2026). With it
+  every field of the first three turns agrees.
 - **The writer** (`js/gamefile20.js`, fixed): after a turn, PLR +0x14 is the metal the turn brought in (cleared as the turn begins, the 2.0's
   FUN_00119f18 @11a192, added by the mining @11a9f2 and the scrapping @11ab04: rules-dos `gain20`), not the figure read from the old file;
   Compare Players' figure 2 counts the budget rows with Savings and Technology (+0x20, as `ho2-write.js` writes it); each star's
@@ -492,9 +492,14 @@ What the turns found (24 Dec 2026):
   with power there kept; CalcShipPower counts a fleet of Satellites only with +0x18 0); a fleet under way no longer keeps the leg's turns of
   the file it was read from after a turn; the header's status 3 ("the computer plays for me", the turn's FUN_0011302c @11a176) is read as
   the remake's Auto Play and written back.
-- **After a battle** (2040 to 2050, André's Scout at Gedi): the remake writes no battle record and no view's battle (+0x14, +0x28) of its own
-  yet (step 3 of job 4). The losers' estimates (+0x16 to +0x22) take their draws from MakeResultMessages, which the first patch left on the
-  battle's stream; now pinned (the years from 2050 are being played again). And MakeResultMessages raises the defender's metal defence
+- **After a battle** (2040 to 2050, André's Scout at Gedi): the losers' estimates (+0x16 to +0x22) take their draws from MakeResultMessages,
+  which the first patch left on the battle's stream; pinned now, they agree. The writer now writes the turn's own battles (24 Dec 2026):
+  a record for each duel fought from a seed with the Amiga's generator, numbered as DoBattleStage numbers them (FUN_0011d648: from 1, past
+  every number in use), each side's view of the star given the year, winner and number; DEMARS's record of 2050 comes out the same as the
+  original's byte for byte, the numbers DoBattleStage leaves past the list included. The records the file had are kept after their year,
+  as the program keeps them (DEMARS's of 2050 was still there in 2080). But in play the remake fights an Amiga duel with its own draws, so
+  it has no seed to write: an Amiga `duelSeed` (rules-dos's switch has 'pc' and 'mac') is needed, job 3's file: given to Jake. The compare
+  tool fights the duels so, in memory. And MakeResultMessages raises the defender's metal defence
   (+0x4b0: to 70 if it lost, then at least 40, then plus 10 up to +0x4ae) whenever the colony had people, a person's too; rules-dos's
   `battle20` does it for a computer only (`q.ai.v12`): given to Jake for job 3.
 
@@ -575,8 +580,8 @@ time, in about 40 seconds, and says which field of which turn differs. A new ver
   tried on the emulator, would settle it.
 - ~~Reports into the remake's inbox~~ read, and the battles, 23 Dec 2026 (above). ~~Multi-star paths written out; what is known of
   other players~~: both settled 23 Dec 2026 ("Not carried yet" and 6 above).
-- Written out after the remake has played a turn: the file keeps the reports and battles it was read with. A remake report holds
-  only its text, so writing the remake's own would mean reading each text back into the program's code; and its battles were fought
-  with the remake's draws, which the original's review can't repeat.
+- Written out after the remake has played a turn: the file keeps the reports it was read with. A remake report holds only its text, so
+  writing the remake's own would mean reading each text back into the program's code. ~~Its battles~~ written 24 Dec 2026 for a duel
+  fought from a seed with the Amiga's generator ("Comparing games exactly", the Amiga); in play that waits on an Amiga `duelSeed` in rules-dos.
 - ~~The money gap of $3,915 in one turn~~ found 24 Dec 2026 with fixed dice: the Amiga truncates the logarithm in the income ("Comparing
   games exactly", the Amiga); the fix is in rules-dos's `incomeU`, given to Jake for job 3. The shields level: not seen yet in the fixed-dice turns.

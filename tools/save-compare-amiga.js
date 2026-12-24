@@ -6,7 +6,7 @@
 // emulators/amiga/pinned/make.py: the engine's every draw, through RND's two thunks); a battle draws from its record's seed, the clock,
 // with the program's generator. The remake opens the first file (js/gamefile20.js), its dice pinned the same and each duel fought with
 // rules-dos amigaRnd from the seed in the original's record of it, plays the turn with no orders, writes the file, and every field is
-// set against the second file's. (Both patches are made here, in memory, as tools/save-compare-20.js makes its own; the fields are its
+// set against the second file's, the battles' records and the views' battles written by js/gamefile20.js among them. (Both patches are made here, in memory, as tools/save-compare-20.js makes its own; the fields are its
 // fields(), read big-endian, a copy of 24 Dec 2026.) HOOK=<file>: a function (G, HO, i) called before each turn.
 'use strict';
 const fs = require('fs'), path = require('path'), Module = require('module');
@@ -15,7 +15,12 @@ Module._extensions['.js'] = (m, f) => {
   const b = path.basename(f); if (b !== 'engine.js' && b !== 'rules-dos.js') return js(m, f); let s = fs.readFileSync(f, 'utf8');
   const swap = (o, n) => { if (!s.includes(o)) throw Error('not found: ' + o); s = s.replace(o, () => n); };
   if (b === 'engine.js') swap('function rngNext(G) {', 'function rngNext(G) { if (global.PIN != null) return global.PIN;');
-  else swap('const seed = seeded ? (RI(G, 0, 65535)', 'if (global.SEEDA) { RND = amigaRnd(global.SEEDA(G, sid, A, D)); exact = true; }\n    const seed = seeded ? (RI(G, 0, 65535)');
+  else { // (each duel fought as an Amiga duelSeed would fight it: from the original's seed, with amigaRnd, its start, seed, rounds and survivors kept)
+    swap('const seeded = perDuel && !RF && E.rules(G).duelSeed;', "const seeded = perDuel && !RF && (global.SEEDA ? 'amiga' : E.rules(G).duelSeed);");
+    swap('const seed = seeded ? (RI(G, 0, 65535)', "const seed = seeded === 'amiga' ? global.SEEDA(G, sid, A, D) : seeded ? (RI(G, 0, 65535)");
+    swap("RND = (seeded === 'mac' ? macRand : borland)(seed)", "RND = (seeded === 'amiga' ? amigaRnd : seeded === 'mac' ? macRand : borland)(seed)");
+    swap("{ seed, mac: seeded === 'mac' }", "{ seed, mac: seeded === 'mac', ...(seeded === 'amiga' ? { gen: 'amiga' } : {}) }");
+  }
   m._compile(s, f);
 };
 const HO = require(REPO + '/js/engine.js'); for (const f of fs.readdirSync(REPO + '/js')) if (/^(rules|ai)-.*\.js$/.test(f)) require(REPO + '/js/' + f);

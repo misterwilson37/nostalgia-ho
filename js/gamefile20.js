@@ -237,7 +237,7 @@ function battles20(HO, G, F, warn) {
     }
     if (!got) { got = first; if (got) warn.push(`battle ${id} (${G.stars[star].name}, ${year}): fought again it ends otherwise than the file says`); }
     if (!got) { warn.push(`battle ${id} could not be fought again`); continue; }
-    G.nextId++; delete got.refought; delete got.allRounds; by[id] = got; G.battles.push(got);
+    G.nextId++; delete got.refought; delete got.allRounds; got.n20 = id; by[id] = got; G.battles.push(got); // (n20: the record's number, so it is written back as it was and not again)
   }
   G.battles.sort((a, b) => a.year - b.year); // (each star's last is its newest: a year never comes back)
   return by;
@@ -609,7 +609,57 @@ function fromRemake(HO, G, le) {
       if (b > 0) { st.tOwner = i; st.tPow = a; st.tPow2 = b; }
     });
   });
-  return { le: false, name: G.galaxyName || 'Galaxy', gms, glx, players, battles: [] };
+  // the turn's own battles (DoBattleStage, the 2.0's FUN_0011d678): a record for each duel fought from a seed with the Amiga's generator
+  // (rules-dos amigaRnd; js/rules-amiga.js duelSeed), numbered from 1 past every number in use (FUN_0011d648: its counter starts at 1,
+  // data+0x2910, and steps over a number the file has), in the order fought. The record (0x168 + 0x38 per design; the attacker's
+  // designs with ships there, then the holder's, each a copy of the player's design record as it was in the battle: its ships in
+  // service before the losses of this duel and the later ones) is the one ho2-write.js writes for a PC, big-endian, the seed a long
+  // at +0xae (the 2.0's +0xae from the clock, @11db2e). Each side's view of the star (MakeResultMessages @11f53e) gets the year, the
+  // winner (+0x14) and the record's number (+0x28). A remake duel fought otherwise (no seed: the remake's own draws) gets no record,
+  // as the original's review couldn't fight it again.
+  const battles = [];
+  if (!le && G.year > 2000) {
+    const used = new Set(((keep.battles || []).map(b => b.ver))), kept = !!keep.le === !!le;
+    if (!kept) used.clear();
+    const duels = G.battles.filter(r => r.year === G.year && r.n20 == null && r.sides && r.sides.length === 2 && r.re && r.re.seed != null && r.re.gen === 'amiga');
+    const lost = duels.map(r => r.re.ships.map((q, k) => q.map(([id, m], j) => [id, m - (r.re.left ? r.re.left[k][j] : 0)])));
+    let no = 1;
+    duels.forEach((r, x) => {
+      const X = r.re, n = X.ships[0].length + X.ships[1].length; if (n > 40 || X.ships.some((q, k) => q.some(([id]) => !G.players[r.sides[k]].designs.find(d => d.id === id)))) return;
+      while (used.has(no)) no++;
+      const b = new Uint8Array(0x168 + 0x38 * n), w = writer(b, false), win = r.survivors[r.sides[1]] > 0 || (r.planetOwner >= 0 && !r.planetDied) ? r.sides[1] : r.survivors[r.sides[0]] > 0 ? r.sides[0] : -1;
+      w.w(0, own(r.sides[0])); w.w(2, own(r.sides[1])); X.ships.forEach((q, k) => w.w(4 + 2 * k, q.reduce((a, e) => a + e[1], 0)));
+      w.l(0xa8, X.php || 0); w.w(0xac, X.pW || 0); w.l(0xae, X.seed | 0); w.w(0xb2, r.star); w.l(0xb4, r.year); w.l(0xb8, X.debris || 0); w.w(0xbc, own(win));
+      w.l(0x10e, X.php > 0 ? Math.round(r.pop1 * 1000) : 0); w.w(0x112, X.rounds || 0); w.w(0x114, X.ships[0].length); w.w(0x116, n);
+      let i = 0; X.ships.forEach((q, k) => q.forEach(([id, m], j) => {
+        const pl = players[own(r.sides[k])], pr = G.players[r.sides[k]], live = pr.designs.filter(d => !d.scrapped).slice(0, 20), di = live.findIndex(d => d.id === id);
+        w.w((k ? 0x58 : 8) + 2 * i, m); w.w(0xbe + 2 * i, X.left ? X.left[k][j] : 0); w.w(0x118 + 2 * i, Math.max(0, di));
+        const d = di >= 0 ? pl.plr.designs[di] : null, o = 0x168 + 0x38 * i;
+        if (d) {
+          // (the ships of this design lost in this duel and the turn's later ones: in service still as this one began)
+          let back = 0; for (let y = x; y < duels.length; y++) duels[y].sides.forEach((q2, kk) => { if (q2 === r.sides[k]) for (const [id2, m2] of lost[y][kk]) if (id2 === id) back += m2; });
+          [d.cls, d.R, d.V, d.W, d.S, d.M].forEach((v, q2) => w.w(o + 2 * q2, v));
+          w.l(o + 0xc, d.c0c); w.l(o + 0x10, d.c10); w.l(o + 0x14, d.c14); w.l(o + 0x18, d.att); w.w(o + 0x1c, d.built); w.w(o + 0x1e, d.w1e + back); w.w(o + 0x20, d.w20); w.l(o + 0x22, d.l22);
+          w.w(o + 0x26, d.scrap); w.str(o + 0x28, 16, d.name);
+        }
+        i++;
+      }));
+      // (+0x118, each design's number in its owner's list: DoBattleStage writes every design's, the attacker's from 0 and then the holder's
+      // after the attacker's, and takes those with no ships there out by moving the rest down (FUN_00112f14), which leaves the last place
+      // as it was: so past the list the record holds the numbers left behind, as the original's do: DEMARS's of 2050 has 0, 0, 2, 3, 3)
+      { const idx = Array(40).fill(0), cnt = Array(40).fill(0); let tot = 0;
+        X.ships.forEach((q, k) => {
+          const pr = G.players[r.sides[k]], live = pr.designs.filter(d => !d.scrapped).slice(0, 20), from = tot;
+          live.forEach((d, j) => { if (from + j < 40) { idx[from + j] = j; cnt[from + j] = (q.find(e => e[0] === d.id) || [0, 0])[1]; } });
+          tot = Math.min(40, from + live.length);
+          for (let z = from; z < tot; z++) if (!cnt[z]) { idx.copyWithin(z, z + 1, tot); cnt.copyWithin(z, z + 1, tot); cnt[tot - 1] = 0; tot--; z--; }
+        });
+        for (let z = n; z < 40; z++) w.w(0x118 + 2 * z, idx[z]); }
+      battles.push({ ver: no, body: b }); used.add(no);
+      for (const q of r.sides) { const v = players[own(q)] && players[own(q)].vue[r.star]; if (v) { v.battleYear = r.year; v.battleWinner = own(win); v.battleNo = no; } }
+    });
+  }
+  return { le: false, name: G.galaxyName || 'Galaxy', gms, glx, players, battles };
 }
 // the decoded records -> bytes (the Amiga's layout; le: a PC's)
 function writeGMS(g, le) {
@@ -705,9 +755,11 @@ function fromGame(HO, G, opts) {
     recs.push({ tag: 'FLT', ver: 1000 + i, name: 'Fleet', body });
     recs.push({ tag: 'VUE', ver: 1000 + i, name: 'View', body: writeVUE(P.vue, le) });
   });
-  // the battles to review, as read, while the game is still in the year of the file it was read from
+  // the battles to review: as read, and the turn's own (fromRemake)
   const keep = (G.fromFile && G.fromFile.keep) || {};
-  if (keep.battles && keep.year === G.year && !!keep.le === le) for (const b of keep.battles) recs.push({ tag: 'BTL', ver: b.ver, name: 'Battle', body: Uint8Array.from(b.body) });
+  // (the program keeps a battle's record in the file after its year: DEMARS's of 2050 was still there in 2080, FS-UAE 24 Dec 2026)
+  if (keep.battles && !!keep.le === le) for (const b of keep.battles) recs.push({ tag: 'BTL', ver: b.ver, name: 'Battle', body: Uint8Array.from(b.body) });
+  for (const b of F.battles || []) recs.push({ tag: 'BTL', ver: b.ver, name: 'Battle', body: b.body });
   return build(le, recs);
 }
 

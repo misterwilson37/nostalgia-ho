@@ -286,6 +286,10 @@ E.registerRules('amiga', Object.assign({}, D, {
   // the bars (rules-dos tradeAmiga: FUN_001124d2, GiveBarPercent @112412, the drag FUN_0011233a)
   dragShare: D.amigaBars.drag, giveShare: D.amigaBars.give,
   growthOnce: true,                       // ComputeIncomeAndPopulation @11bef0-11bf2e
+  // CONFIRMED (24 Dec 2026): the income's logarithm cut to a whole number (ComputeIncomeAndPopulation, the 2.0 @11bf54-11bf80: ln(isqrt)
+  // made an int by 0x129b3a before "at least 1"; the English 2.1 @11d0ec-11d110 the same). With dice pinned, DEMARS's turns agree with it
+  // in every field (docs/game-file-20.md, "Comparing games exactly"); without it the remake paid $7,548 too much in one turn (rules-dos wholeLn)
+  wholeLn: true,
   attack32: true,                         // CalcShipCosts @1183b0-118438 (the same WPNRAT, data+0xc7c)
   orgPiles: 8,                            // FUN_001229ea: 2 x 4 piles (data+0x75e6, 0x75e8)
   staleName,                              // FUN_0010dc66 case 9 (above)
