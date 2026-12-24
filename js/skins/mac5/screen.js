@@ -782,8 +782,12 @@ let HATCV = null;
 // (InsetRect by (cell - 40) / 2, cut short, FUN_1008f470: with the odd cell, 13, the picture is a pixel right of and below its star's middle)
 T.picOff = (v) => (mapOn() && cellOf(v.s) >= 9 && Math.round(cellOf(v.s)) % 2 ? 1 : 0);
 T.drawHat = (cx, { s, x, y, look, view, G, ME }) => {
-  if (!mapOn() || cellOf(view.s) < 9 || !SHEET.complete || !SHEET.width) return false;
-  const X = Math.round(x) - 20 + T.picOff(view), Y = Math.round(y) - 20 + T.picOff(view), p = G.players[ME];
+  if (!mapOn() || cellOf(view.s) < 9) return false;
+  return hat505(cx, s, Math.round(x) - 20 + T.picOff(view), Math.round(y) - 20 + T.picOff(view), look, G, ME);
+};
+function hat505(cx, s, X, Y, look, G, ME) { // (the planet's 40 x 40 at X, Y: on the map, and in Explored Stars)
+  if (!SHEET.complete || !SHEET.width) return false;
+  const p = G.players[ME];
   if (s.owner !== ME) {
     const m = /^bad(\d+)_(\d)$/.exec(look.hat || ''); if (!m) return false;
     cx.drawImage(SHEET, 216 + 102 * (m[1] >> 3) + (+m[2] ? 51 : 0), 14 + 51 * (m[1] & 7), 50, 50, X - 5, Y - 11, 50, 50);
@@ -798,7 +802,7 @@ T.drawHat = (cx, { s, x, y, look, view, G, ME }) => {
   const c = HATCV || (HATCV = document.createElement('canvas')); c.width = 48; c.height = 50; const d = c.getContext('2d'); d.imageSmoothingEnabled = false;
   d.drawImage(SHEET, from[0], from[1], 50, 50, 0, 0, 48, 50); d.globalCompositeOperation = 'source-atop'; d.fillStyle = 'rgba(0,0,0,0.488)'; d.fillRect(0, 0, 48, 50);
   cx.drawImage(c, X - 4, Y - 9); return true;
-};
+}
 const prevAllyAt = T.allyAt;
 T.allyAt = (o) => (mapOn() ? null : prevAllyAt ? prevAllyAt(o) : ((ps) => ({ x: o.x - ps * 0.85, y: o.y - ps * 0.85, w: ps * 1.7, h: ps * 1.7, small: ps < 24 }))(T.planetPx(o.view.s))); // (the hat's, above)
 // A star going nova at the near zooms (FUN_1008f470, a cell of 9 or more): while its nova count (star +0x14) runs, a 64 x 64 picture from
@@ -1581,7 +1585,7 @@ function listWindow(title, cols, rows, opt) {
   const cmpK = (p, q) => { for (let i = 0; i < p.length; i++) { const v = typeof p[i] === 'number' ? p[i] - q[i] : p[i] < q[i] ? -1 : p[i] > q[i] ? 1 : 0; if (v) return v; } return 0; };
   const draw = () => {
     const was = list.scrollTop; head.innerHTML = ''; list.innerHTML = '';
-    cols.forEach((c, i) => { const h = elx('button', 'm5lvc' + (i === sortBy ? ' on' : '') + (c.left ? ' l' : ''), TL(c.t)); if (c.left) h.style.setProperty('--lvl', U(7)); h.type = 'button'; h.style.width = U(c.w); /* (a flush-left column's heading flush left too: shot 017's Orders) */ if (!c.nosort) h.addEventListener('click', () => { if (sortBy === i) desc = !desc; else { sortBy = i; desc = dirs[i]; } dirs[i] = desc; keep(); draw(); }); head.append(h); });
+    cols.forEach((c, i) => { const h = elx('button', 'm5lvc' + (i === sortBy ? ' on' : '') + (c.left ? ' l' : '')); h.append(elx('span', '', TL(c.t))); if (c.left) h.style.setProperty('--lvl', U(8)); h.type = 'button'; h.style.width = U(c.w); /* (a flush-left column's heading flush left too: shot 017's Orders) */ if (!c.nosort) h.addEventListener('click', () => { if (sortBy === i) desc = !desc; else { sortBy = i; desc = dirs[i]; } dirs[i] = desc; keep(); draw(); }); head.append(h); });
     head.append(lvCorner(desc));
     { const l = cols.slice(0, sortBy).reduce((n, c) => n + c.w, 0); list.style.setProperty('--lvon-l', U(l)); list.style.setProperty('--lvon-r', U(l + cols[sortBy].w)); } // (the sorted column's shade runs to the list's foot: shots 017, 022)
     const key = cols[sortBy].key || ((r) => r.cells[sortBy]);
@@ -1589,18 +1593,29 @@ function listWindow(title, cols, rows, opt) {
     const rs = desc ? order.slice().reverse() : order;
     rs.forEach(r => {
       const row = elx('div', 'm5lvr'); if (r.tall) row.classList.add('tall');
-      r.cells.forEach((c, i) => { const td = elx('div', 'm5lvd' + (i === sortBy ? ' on' : '') + (cols[i].left ? ' l' : '')); td.style.width = U(cols[i].w); if (c instanceof Element) td.append(c); else td.textContent = c; row.append(td); });
+      r.cells.forEach((c, i) => { const td = elx('div', 'm5lvd' + (i === sortBy ? ' on' : '') + (cols[i].left ? ' l' : '')); td.style.width = U(cols[i].w); if (c instanceof Element) td.append(c); else td.append(elx('span', '', String(c))); row.append(td); });
       if (r.go) { row.addEventListener('dblclick', () => { a.closeModal(); r.go(); }); row.addEventListener('click', () => { list.querySelectorAll('.m5lvr.sel').forEach(x => x.classList.remove('sel')); row.classList.add('sel'); }); }
       list.append(row);
     });
-    list.scrollTop = was;
+    list.scrollTop = was; snap();
   };
+  // the words on whole pixels (half the column less half the word, each rounded down: every one the same as the running program's), and those too long for their column squeezed a pixel a letter, as the program's lists have them (shot 017's "one Santa Maria (2/2) Colony Ship")
+  const snap = () => { if (!box.isConnected) return; for (const c of box.querySelectorAll('.m5lvc, .m5lvd')) { const t = c.firstElementChild; if (!t || t.tagName !== 'SPAN') continue; const w = Math.round(c.offsetWidth / M5.s);
+    if (c.matches('.m5lvd') && !c.matches('.l') && t.offsetWidth / M5.s > w - 4) t.classList.add('cond'); if (c.matches('.l')) continue; c.classList.add('snap'); t.style.marginLeft = U(Math.max(0, Math.floor(w / 2) - Math.floor(Math.round(t.offsetWidth / M5.s) / 2))); } };
   box.append(head, list, lvBar(list)); draw();
   const pic = at(elx('div', 'm5pic4900'), opt.px || 551, opt.py || 8, 85, 214);
   const ok = at(elx('button', 'm5btn def', TL('OK')), opt.okx || 562, 307, 69, 20); ok.type = 'button'; ok.addEventListener('click', () => a.closeModal());
   body.append(box, pic, ok);
-  if (opt.note) body.append(at(elx('p', 'm5big', TL(opt.note)), 13, 333, 484, 22));
-  a.modal(TL(title), body, { cls: 'm5dlg m5listwin' });
+  const note = opt.note ? at(elx('p', 'm5big', TL(opt.note)), 13, 333, 484, 22) : null; if (note) body.append(note);
+  // the size box (the running 5.0.5, 24 Dec 2026): the list grows, its columns as wide as before; the picture stays by the right edge, OK in the corner; at least 600 x 300 (the layout's); not kept for the next time
+  const sizer = elx('i', 'm5sizer'); sizer.setAttribute('aria-hidden', 'true'); body.append(sizer); let dw = 0, dh = 0;
+  const lay = () => { body.style.width = U(W + dw); body.style.height = U(H0 + dh); box.style.width = U((opt.w || 540) - 4 + dw); box.style.height = U((opt.h || 320) - 4 + dh); pic.style.left = U((opt.px || 551) + dw);
+    ok.style.left = U((opt.okx || 562) + dw); ok.style.top = U(307 + dh); if (note) note.style.top = U(333 + dh); at(sizer, W + dw - 15, H0 + dh - 14); list.dispatchEvent(new Event('scroll')); };
+  sizer.addEventListener('pointerdown', (e) => { if (e.button) return; e.preventDefault(); sizer.setPointerCapture(e.pointerId); const w0 = dw, h0 = dh, x0 = e.clientX, y0 = e.clientY, r = sizer.getBoundingClientRect(); const win = sizer.closest('.win'), wr = win.getBoundingClientRect(); if (a.winPlace) a.winPlace(win, [wr.left, wr.top]); // (its top left corner stays)
+   
+    const mv = (m) => { dw = Math.max(600 - W, Math.min(w0 + Math.round((window.innerWidth - r.right - 4) / M5.s), w0 + Math.round((m.clientX - x0) / M5.s))); dh = Math.max(300 - H0, Math.min(h0 + Math.round((window.innerHeight - r.bottom - 4) / M5.s), h0 + Math.round((m.clientY - y0) / M5.s))); lay(); };
+    const up = () => { sizer.removeEventListener('pointermove', mv); sizer.removeEventListener('pointerup', up); sizer.removeEventListener('pointercancel', up); }; sizer.addEventListener('pointermove', mv); sizer.addEventListener('pointerup', up); sizer.addEventListener('pointercancel', up); });
+  a.modal(TL(title), body, { cls: 'm5dlg m5listwin' }); lay(); snap(); if (document.fonts && document.fonts.status !== 'loaded') document.fonts.ready.then(snap);
   return true;
 }
 // a fleet as 5.0.5 describes it (shots 017, 020: "one Sparrow (1/1) Scout"; with several designs STR# 6001.35 "Mixed Fleet")
@@ -1626,7 +1641,7 @@ function fleetsWindow() {
     else orders = T5('Stationed at %s', nm(f.star));
     return { cells: [desc505(g, f), fuel, people, where, orders], fuel: left, ppl: f.colonists || 0, go: () => { if (f.star == null) return; /* (one on its way: nothing, FUN_1005ffa0) */ a.UI.selFleet = f.id; a.UI.sel = f.star; a.centerOn(f.star); a.renderPanel(); a.draw(); } };
   });
-  return listWindow('List All Fleets', [{ t: 'Description', w: 175 }, { t: 'Fuel', w: 60, key: (r) => r.fuel }, { t: 'People', w: 60, key: (r) => r.ppl }, { t: 'Where', w: 85 }, { t: 'Orders', w: 140, left: true }], rows,
+  return listWindow('List All Fleets', [{ t: 'Description', w: 175 }, { t: 'Fuel', w: 60, key: (r) => r.fuel }, { t: 'People', w: 60, key: (r) => r.ppl }, { t: 'Where', w: 85 }, { t: 'Orders', w: 165, left: true }], rows,
     { note: 'Double-click a fleet to select it in the map view.', keep: 'ho5.m5sort.fleets' });
 }
 function starsWindow() {
@@ -1635,18 +1650,16 @@ function starsWindow() {
   const rows = X.seen.map(s => {
     const k = X.rec(s), c = X.climate(s), q = X.q(s);
     const lk = a.starLook ? a.starLook(s.id) : null, im = elx('img', 'm5lvpic'); im.alt = ''; const src = lk && (lk.pic || (a.IMG[lk.base]));
-    // the cell (FUN_100bc534, and its twin FUN_100bc5b4) draws the planet (FUN_10090170) and over it the owner's hat: another's (FUN_1008fbe0)
-    // or yours (FUN_1008fe00, once seen), in the planet's rect, as the map does (shot 022): the map's own layout, the planet 40 across
-    const hat = lk && lk.hat && a.IMG[lk.hat];
-    if (src && hat) { const cv = document.createElement('canvas'); cv.width = 48; cv.height = 50; const cx = cv.getContext('2d'), x = 24, y = 29, h = 40 * 1.18;
-      cx.drawImage(src, x - 20, y - 20, 40, 40); cx.drawImage(hat, x - h / 2, y - h * 0.62, h, h * hat.height / hat.width); im.src = cv.toDataURL(); im.classList.add('hat'); }
-    else if (src && src.src) im.src = src.src; else if (src && src.toDataURL) im.src = src.toDataURL();
+    // the cell (FUN_100bc5b0) draws the planet (FUN_10090170) 10 under the row's top and over it the owner's hat, another's (FUN_1008fbe0) or yours
+    // (FUN_1008fe00, once seen), as on the map; each pixel where the running 5.0.5 has it (24 Dec 2026)
+    const cv = document.createElement('canvas'); cv.width = 60; cv.height = 50; const cx = cv.getContext('2d'); cx.imageSmoothingEnabled = false;
+    if (src) cx.drawImage(src, 8, 10, 40, 40); if (lk && lk.hat) hat505(cx, s, 8, 10, lk, g, a.ME); im.src = cv.toDataURL();
     const date = k.seen === g.turn || s.owner === a.ME ? TL('Current') : String(g.year - (g.turn - k.seen) * yrs);
     // (Quality: the star's rating (FUN_100720d0) times a constant from the program's data, "%2.1f": shot 022's 10.0 for a home (rating 20)
     // and 9.0 for Kamino (18) make it a half)
     return { tall: true, cells: [im, s.name, (q * 0.5).toFixed(1), c ? c.t : '', c ? c.g : '', c ? c.m : '', date], q, t: s.owner === a.ME ? s.t : k.t || 0, g: s.owner === a.ME ? s.g : k.g || 0, m: s.owner === a.ME ? s.metal : k.metal || 0, seen: s.owner === a.ME ? g.turn : k.seen || 0, go: () => { if (a.UI.sel === s.id) return; a.UI.sel = s.id; a.centerOn(s.id); a.renderPanel(); a.draw(); } };
   });
-  const cols = [{ t: 'Star', w: 60, nosort: true }, { t: 'Name', w: 100 }, { t: 'Quality', w: 60, key: (r) => r.q, desc: true }, { t: 'Temp', w: 80, key: (r) => r.t }, { t: 'Gravity', w: 65, key: (r) => r.g }, { t: 'Metal', w: 65, key: (r) => r.m, desc: true }, { t: 'Info Date', w: 74, key: (r) => r.seen }];
+  const cols = [{ t: 'Star', w: 60, nosort: true }, { t: 'Name', w: 100 }, { t: 'Quality', w: 60, key: (r) => r.q, desc: true }, { t: 'Temp', w: 80, key: (r) => r.t }, { t: 'Gravity', w: 65, key: (r) => r.g }, { t: 'Metal', w: 65, key: (r) => r.m, desc: true }, { t: 'Info Date', w: 75, key: (r) => r.seen }];
   return listWindow('Explored Stars', cols, rows, { x: 13, y: 12, w: 524, h: 334, px: 548, py: 13, okx: 557, sort: 2, desc: true, keep: 'ho5.m5sort.explored' }); // (prefs +0x2c0 / +0x2c4: 0x2712, Quality, and 2, decreasing, at first)
 }
 // ---------- Group Fleets (PPob 140, LOrganizeFleetsDialog) ----------

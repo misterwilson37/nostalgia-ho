@@ -254,9 +254,12 @@ The rules are done (`coverage-505.md`), the display audit is finished (`node too
       the pop-up in plain Geneva. Two first values put right by `FUN_10072490`: Review Battles was shown unticked until chosen, though battles were reviewed; the speed starts at 10 of 30, not the layout's 15 (battles are drawn at the
       same pace as before there). And a slip of the program's, seen in it: the window shows 30 less its number and keeps 31 less the slider (`FUN_10068f24`), so every OK is a step slower; as it was, and mended by the patch (`speedDrift`).
       AutoSave stays ticked and dimmed: the browser always keeps the game. With Sound off, Vocalize is dimmed (`dialog-prefs-sound.png`).
+    - *Done: List All Fleets, Explored Stars and Rank History* (beside `dialog-fleets-description.png`, `dialog-explored.png`, `dialog-explored-stretched.png`): the lists' words in Mac OS 9's Geneva 10 (`os9-geneva10.ttf`; Jake's shot 017 has it too),
+      each on the program's pixel; rows of 19 and 51, white lines, the headings, triangle and arrows to the pixel; a name too long for its column squeezed; Explored Stars' planets and hats drawn as the map draws them, your own hat by the planet's
+      rating (`FUN_100bc5b0`). The size box stretches the window (more rows, the columns as wide as before, at least 600 x 300, forgotten at closing, as tried in the program). The sort is kept from one time to the next in both
+      (`FUN_100bba70`), Quality falling and Description rising at first. The width at which a name is squeezed (4 pixels less than the column) is a guess from shot 017's one case. The line under the fleets is Geneva 13, a look-alike where there is none.
     - *Open, seen and not mended:* a floating window behind a dialog is dimmed, without its
-      title's boxes; List All Fleets' line under the list is plain; List All Fleets and Explored Stars opened sorted by
-      Orders and Info Date (whether the program keeps the last sort isn't known); the size box of the windows that have one.
+      title's boxes; the size box of Scrap Ship Types.
     - *Open in the saves:* a computer player's new reports are written only as far as its play answers to them (`js/ho5-save.js`, `logOf`): the original keeps them all (`FUN_10071180`).
 
 

@@ -10,7 +10,7 @@ A technology's level over its report's picture is Geneva 16 bold: no bitmap of t
 figures are written as assets/skins/mac5/lev16.png, 14 x 20 each, the pen 1 from the left; within 5 of 255 on average of the running
 program's 4 and 10 of its 6.
 
-Writes assets/skins/mac5/fonts/os9-geneva9.ttf, os9-geneva9bold.ttf, os9-geneva9italic.ttf and os9-geneva10bold.ttf (each native at 12px CSS, one font
+Writes assets/skins/mac5/fonts/os9-geneva9.ttf, os9-geneva9bold.ttf, os9-geneva9italic.ttf, os9-geneva10.ttf and os9-geneva10bold.ttf (each native at 12px CSS, one font
 pixel a pixel).
 
     python3 -I tools/extract/mac9fonts.py <disk image with Mac OS 9>      (needs fonttools, macresources, Pillow)"""
@@ -37,7 +37,7 @@ def suitcase(path):
     raise SystemExit('no Geneva suitcase with NFNT 15197 and 7227 in ' + path)
 def main():
     rs = suitcase(sys.argv[1]); os.makedirs(OUT, exist_ok=True)
-    for fn, fam, rid, bold in (('os9-geneva9.ttf', 'OS9 Geneva 9', 15197, 0), ('os9-geneva9bold.ttf', 'OS9 Geneva 9 Bold', 15197, 1), ('os9-geneva9italic.ttf', 'OS9 Geneva 9 Italic', 2032, 0), ('os9-geneva10bold.ttf', 'OS9 Geneva 10 Bold', 7227, 1)):
+    for fn, fam, rid, bold in (('os9-geneva9.ttf', 'OS9 Geneva 9', 15197, 0), ('os9-geneva9bold.ttf', 'OS9 Geneva 9 Bold', 15197, 1), ('os9-geneva9italic.ttf', 'OS9 Geneva 9 Italic', 2032, 0), ('os9-geneva10.ttf', 'OS9 Geneva 10', 7227, 0), ('os9-geneva10bold.ttf', 'OS9 Geneva 10 Bold', 7227, 1)):
         asc, h, g = parse(rs[(b'NFNT', rid)]); names = ['.notdef']; cmap, glyphs, metrics = {}, {}, {}
         for c in sorted(g):
             if c < 32 or c == 127: continue
