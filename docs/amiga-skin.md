@@ -666,8 +666,14 @@ the title screen. The same file was then opened in the English 2.1.
   - The 2.0's fleet list showed "Ein Betrachter (1/1) Späher" and "Ein Mutter (2/2) Kolonieschiff" with no row selected, where the
     file holds two scouts and the colony ship; the 2.1 with the same file listed "One Betrachter (1/1) Scout" twice, the first
     selected, as the remake does. Not read yet in the 2.0's code.
-  - Both programs opened the file with the map scrolled (Dope, Ain, Gotham, Quark… in view), where the remake opens at (0, 0). What
-    the program scrolls to on opening a save isn't read yet.
+  - ~~Both programs opened the file with the map scrolled (Dope, Ain, Gotham, Quark… in view), where the remake opens at (0, 0)~~:
+    read and built 24 Dec 2026. Opening a game (`FUN_00108b12` @1089c4, both versions) calls `FUN_00106924` with the current colony's
+    star: on each axis, a star past the last visible step scrolls by just enough, one at or before the first puts the first at the
+    star's coordinate − 1, kept within the scroll's range (`FUN_00121c64`, `FUN_00121c0a`). Gedi at (13, 19) with 13 rows showing
+    scrolls 8 rows down, as both programs drew it; a home star already in view leaves (0, 0) (the English 2.1's new game, still 102
+    pixels from raw-start.png, the pointer and the 11 before). The stars now sit where the German 2.0 put them.
+  - The 2.0 draws its prop gadgets in the old look: a white knob with a black outline over a black track (the map's bars, the fleet
+    list's, Nachrichten's), where the 2.1 has a plain white knob over the dithered track. Seen on the emulator; not built yet.
   - The 2.0 wraps "Sie befinden sich nun im / Jahre 2010." in Nachrichten where the remake wraps after "Jahre". The 2.1's wrap
     matched in English (23 Dec); the 2.0's wrap width not read yet.
 
@@ -687,8 +693,10 @@ window, active or not, and the map with Reports closed, in every pixel.
 - **Income** is the colony slot's +8, the income as the last turn left it (`FUN_001053a4` through `FUN_0010fbf0`): $51.000 at home in
   the new game, where the remake had printed this year's $51.748. The skin prints the stored figure where the ruleset keeps one.
 - **The map** (`FUN_0010493a`, `FUN_00104b42`): the rect from X 241 to the window's right less its border; the view opens scrolled to
-  (0, 0) (opening a game calls `FUN_00121b80`, which sets the range, not the position; `FUN_00106924` scrolls a star into view only
-  after a zoom), so the skin opens there too, and centres the home star only under the modern conveniences. A star's picture at zoom
+  (0, 0) (opening a game calls `FUN_00121b80`, which sets the range, not the position), ~~and `FUN_00106924` scrolls a star into view
+  only after a zoom~~: corrected 24 Dec 2026, opening a game (`FUN_00108b12` @1089c4) also calls `FUN_00106924` with the current
+  colony's star, which scrolls just far enough to bring it in (see "The German 2.0 against the remake in German"). The skin does the
+  same, and centres the home star only under the modern conveniences. A star's picture at zoom
   17 sits at X × 17 + x0 − 7 (32 × 32; −3 at 9 and 12, 16 × 16). On screen they are 2 pixels right of the code's figure; the cause was
   not found, and the emulator's place is used. The "Zug Ende" card 48 × 32 at the map's (1, 1).
 - **The map's scroll bars** by the program's own sums (`FUN_00121b80`, `FUN_0010db0e`): N = the galaxy's size + 1, the visible part

@@ -1013,7 +1013,23 @@ function mapBars(wrap) {
 function fitView(v, { G, ME, mapW, mapH, sel }) {
   v.s = ZOOMS[3];
   const st = G.opts && G.opts.modern ? G.stars[sel != null ? sel : G.players[ME].homeStar] : null;
-  if (st) { v.ox = mapW / 2 - st.x * v.s; v.oy = mapH / 2 - st.y * v.s; clampMap(v, { G, mapW, mapH }); } else { v.ox = 10; v.oy = 9; }
+  if (st) { v.ox = mapW / 2 - st.x * v.s; v.oy = mapH / 2 - st.y * v.s; clampMap(v, { G, mapW, mapH }); return; }
+  // at the scroll's (0, 0), then the current colony's star brought into view (opening a game, FUN_00108b12 @1089c4: FUN_00106924 with
+  // the colony slot's star, then FUN_00119df4 selects it). FUN_00106924, each axis: lo the first visible step, hi the last (FUN_00121c64:
+  // pos + visible - 1, at most the galaxy's size); a star past hi scrolls by just enough (lo + c - hi + 1), one at or before lo puts lo
+  // at c - 1; then FUN_00121c0a keeps it within 0 to size - visible + 1. The German 2.0 and the English 2.1 opened DEMARS 2010 with Gedi
+  // (13, 19) brought in, 8 rows down (24 Dec 2026); a home star already in view leaves (0, 0), as the 2.1's new game showed
+  v.ox = 10; v.oy = 9;
+  const cs = G.stars[sel != null ? sel : G.players[ME].homeStar];
+  if (!cs || !mapW) return;
+  const P = mapProps(G, v, { w: mapW, h: mapH });
+  const into = (A, c) => {
+    let lo = Math.round(A.pos); const hi = Math.min(lo + A.vis - 1, A.N - 1);
+    if (lo < c) { if (hi <= c) lo += c - hi + 1; } else lo = c - 1;
+    lo = Math.max(0, Math.min(A.N - A.vis, lo));
+    return A.o0 - lo * A.z;
+  };
+  v.ox = into(P.x, Math.round(cs.x * LY)); v.oy = into(P.y, Math.round(cs.y * LY));
 }
 
 // ---------- the reports: the card, and the Nachrichten window ----------
