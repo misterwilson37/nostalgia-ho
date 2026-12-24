@@ -379,7 +379,7 @@ function toGame(HO, buf, opts) {
         fuel: Math.max(0, d.R - fl.used), sat: d.type === 'satellite', newThisTurn: false, name: d.name, delayed: false, dest: null, path: null };
       if (fl.colonists) f.colonists = 10 * fl.count;
       if (fl.w8 === 1) f.scrap301 = true; // (+8: marked to be scrapped, FUN_1040_0fca in Windows, as js/ho2-save.js reads it)
-      if (fl.w18) f.w18 = fl.w18; // (+0x18: 1 in flight, and on some fleets at a star after the turn: what it means there isn't settled; kept)
+      if (fl.w18) f.w18 = fl.w18; // (+0x18: the computer player's used-fleet mark, MarkUsedFleets (Windows FUN_1020_54df, the Amiga's FUN_0011819a): set afresh at the start of each plan (1 in flight or with a destination), then 1 on a fleet the plan gives a job; nothing reads it across turns, so the file holds the last plan's leftovers; kept as read, and ai-12.js's C.used is the remake's own)
       if (fl.dest >= 0) f.flt20 = { star: fl.star, next: fl.next, dest: fl.dest, leg: fl.leg, legTurns: fl.legTurns, stops: fl.stops, turns: fl.turns };
       if (fl.star < 0 && fl.next >= 0) {
         // in hyperspace: the leg's length (+0xe) and the turns left on it (+0x10); the star it left isn't kept

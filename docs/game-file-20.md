@@ -346,7 +346,12 @@ It is still open in `docs/STATUS.md`.
 - ~~A PC file the remake writes, tried in DOS 2.0 (DOSBox)~~ done 23 Dec 2026 with `js/ho2-write.js` ("There and back", above), which writes the PC's files now; this module's own PC file is still untried. DOS's own file written back as a PC file still differs:
   - leftover memory in the empty colony slots, unexplored views and unused player entries;
   - one view's icon (1500 against 1010).
-- The fleets' +0x18 on a fleet at a star: what it means.
+- ~~The fleets' +0x18 on a fleet at a star: what it means.~~ **Read 24 Dec 2026:** the computer player's used-fleet mark
+  (`MarkUsedFleets`: Windows `FUN_1020_54df`, called from the planner `FUN_1020_0000` before the routines that use it; the English
+  2.1's `FUN_0011819a`, the same). Each plan sets it afresh: 1 for a fleet in flight or with a destination, 0 for the rest; then
+  `FUN_1020_44d5` and `FUN_1020_4582` set it on a fleet they send or mark for scrapping, and `FUN_1020_2f9d` (`MineMetal`) passes
+  over a marked fleet. Nothing reads it across turns, so a file holds the last plan's leftovers (1 on some fleets at a star). The
+  remake keeps it as read for the round trip; its computers use their own mark (`C.used` in `js/ai-12.js`, built the same way).
 - The joined file (4 above) tried in the original.
 - The colony room that the Amiga refused (2 above): why.
 - ~~Reports into the remake's inbox~~ read, and the battles, 23 Dec 2026 (above). ~~Multi-star paths written out; what is known of
