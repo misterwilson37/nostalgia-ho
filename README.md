@@ -125,7 +125,7 @@ what differs (the Mac 2.0.1 on the DOS and Windows 2.0, the Mac 4.0.5 on the Win
 | 1.2 | Mac (French) | 1.2 | 1992 | `12` | mac12 |
 | 2.0 | Mac | 2.0.1 | 1992 | `mac20` | mac2c, mac2 |
 | 2.0 | DOS and Windows 3.1 | 2.0.1 | 1993 | `dos` | dos |
-| 2.0 | Amiga | 2.0 | 1994 | `amiga` | amiga |
+| 2.0 | Amiga | 2.0 and 2.1 | 1994 | `amiga` | amiga (2.0), amiga21 (2.1) |
 | 3.0 | Mac | 3.0.1 | 1993 | `301` | mac3c, mac3 |
 | 4.0 | Mac | 4.0.5 | 1997 | `mac405` | mac4c, mac4 |
 | 4.0 | Windows 95 | 4.0.5 | 1996 | `405` | w95 |
@@ -372,7 +372,7 @@ The optional ruleset flags the skins read (`rs.evacuateCommand`, `rs.barScale`, 
     the remake's first attempt at 5.0.5, made before any capture of it; every other skin ends by loading it
   - `mac5/` (the default skin, Mac 5.0.5 as its own window draws it: `screen.js`; `docs/status-505.md`) → classic
   - `dos/` (DOS 2.0, in the DOS and Windows 3.1 looks; `win31/` holds the Windows 3.1 program's own dialogs) → classic;
-    `amiga/` (Amiga 2.0 / 2.1, in German, `docs/amiga-skin.md`) → dos → classic
+    `amiga/` (Amiga 2.0, `docs/amiga-skin.md`) → dos → classic; `amiga21/` (Amiga 2.1, `HOAMIGA21`) → amiga
   - `mac12/ui.js` is the Mac skins' shared code. `mac12` (1.2F, `docs/12-findings.md`), `mac10` (1.0, drawn from its manual, with
     `ten.js`; `docs/mac10-skin.md`), `mac2` (2.0.1, `window.HOMAC2`; `docs/mac201-findings.md`), `mac3` (3.0.1, `HOMAC3`;
     `docs/status-301.md`) and `mac4` (4.0.5, `HOMAC4V`; `docs/status-mac405.md`) all run it; `mac2c`, `mac3c` and `mac4c` are the

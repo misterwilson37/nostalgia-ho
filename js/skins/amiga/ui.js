@@ -209,20 +209,27 @@ const ABOUT = [
 // player's choice on the title screen; none chosen: English, as in every skin)
 const LIDX = { de: 0, en: 1, fr: 2, tr: 3, es: 4 };
 // (its words in each language are its own: the interface's table leaves them as they are)
-if (window.HOUI) for (const l in LIDX) if (l !== 'en') HOUI.own(l, [].concat(...Object.values(WORDS).map(e => [e[LIDX[l]]]), ...ABOUT.map(e => [e[LIDX[l]]])));
+if (window.HOUI) for (const l in LIDX) if (l !== 'en') HOUI.own(l, [].concat(...Object.values(WORDS).map(e => [e[LIDX[l]], e[LIDX[l]].replace(/ 2\.0\b/, ' 2.1').replace(/^Spaceward Ho! -/, 'Spaceward Ho! V2.1 -'), e[LIDX[l]].replace(/ 2\.1\b/, ' 2.0').replace(/^Spaceward Ho! V2\.1 -/, 'Spaceward Ho! -')]), ...ABOUT.map(e => [e[LIDX[l]]])));
 const lang = () => (window.HOUI ? HOUI.lang : (game() && game().opts && game().opts.lang) || 'en');
 const de = () => lang() === 'de';
 // Which Amiga program the screen is: the German 2.0 (1994) or the English 2.1 (1995). Their looks differ (the prop gadgets, the
 // report card, the fleet list's scroll, Nachrichten's rows, the info window's version), and every version should play in every
-// language (Jake, 24 Dec 2026), so the look asks this and not the language. Until the two are separate choices in the version list
-// (rs.amigaVersion), a German game is the 2.0 and the rest the 2.1, as before.
-const v20 = () => { const G = game(), rs = G && window.HO && HO.rules ? HO.rules(G) : null; return rs && rs.amigaVersion ? rs.amigaVersion === '2.0' : de(); };
+// language (Jake, 24 Dec 2026), so the look asks this and not the language: the skin "amiga" is the 2.0, "amiga21" (js/skins/amiga21,
+// which sets HOAMIGA21 and loads this file) the 2.1. (Until 24 Dec 2026 a German game was the 2.0 and the rest the 2.1.)
+const v20 = () => !window.HOAMIGA21;
 // (with the patch on in German, the spelling, quotation marks and slips of the Amiga's own German put right: HO.dePatchText)
 const pick = (e) => {
   const x = e ? (e[LIDX[lang()]] != null ? e[LIDX[lang()]] : e[1]) : '';
   return de() && window.HOUI && HOUI.patch && window.HO && HO.dePatchText ? HO.dePatchText(x) : x;
 };
-const w = (k, ...v) => { const e = WORDS[k]; let s = e ? pick(e) : k; v.forEach((x, i) => { s = s.split('%' + (i + 1)).join(x); }); return s; };
+// The lines that name the program's version say each version's in every language: the 2.0 "Version 2.0" and its title without one
+// (the German 2.0 of 1994), the 2.1 "Version 2.1" and "Spaceward Ho! V2.1 - …" (the English 1.05's strings 117, 569, 840, and the
+// German 1.05's 24, 117, 569, 839 on the author's 2001 disc, docs/amiga-21.md). The table holds each language's as its first program
+// in that language shows it.
+const VERSIONED = { title: 1, screen: 1, credit1: 1 };
+const atVersion = (k, s) => !VERSIONED[k] ? s : v20() ? s.replace(/^Spaceward Ho! V2\.1 -/, 'Spaceward Ho! -').replace(/ 2\.1\b/, ' 2.0')
+  : s.replace(/^Spaceward Ho! -/, 'Spaceward Ho! V2.1 -').replace(/ 2\.0\b/, ' 2.1');
+const w = (k, ...v) => { const e = WORDS[k]; let s = e ? atVersion(k, pick(e)) : k; v.forEach((x, i) => { s = s.split('%' + (i + 1)).join(x); }); return s; };
 // a word of WORDS in a part of the page built once (the Startup window, the
 // title bar): kept in step with the language (relabel)
 const W = (k) => el('span', { 'data-amw': k }, w(k));

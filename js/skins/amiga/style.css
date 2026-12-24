@@ -213,12 +213,11 @@ html.amiga .am-totals { padding-top: calc(1 * var(--v)) !important; } /* (the fi
 html.amiga .am-trow { position: relative; height: calc(10 * var(--v)); white-space: nowrap; }
 html.amiga .am-tk { position: absolute; right: calc(164 * var(--u)); font-weight: 700; }
 html.amiga .am-tv { position: absolute; left: calc(77 * var(--u)); font-weight: 700; }
-html.amiga .am-td { position: absolute; right: calc(1 * var(--u)); }
+html.amiga .am-td { position: absolute; }
 /* the English 2.1 (Jake's captures 059-148): the labels end at 86, the numbers begin at 93, the changes end at 233 */
 html.amiga:lang(en) .am-tk { right: calc(151 * var(--u)); }
 html.amiga:lang(en) .am-tv { left: calc(90 * var(--u)); }
-html.amiga:lang(en) .am-td { right: calc(5 * var(--u)); } /* (the emulator, 23 Dec 2026: 5, where Jake's captures showed 8) */
-html.amiga.am-old .am-td { right: calc(5 * var(--u)); } /* (the German 2.0 the same: ")" at x 233, DEMARS 2030 on the emulator, 24 Dec 2026) */
+html.amiga .am-td { right: calc(5 * var(--u)); } /* (both programs: the English 2.1 on the emulator, 23 Dec 2026, 5 where Jake's captures showed 8; the German 2.0 the same, ")" at x 233, DEMARS 2030, 24 Dec 2026; the window tables are the same in both, docs/amiga-21.md) */
 /* players and spending */
 html.amiga .am-players, html.amiga .am-spendwin { position: absolute; top: 0; height: 100%; box-sizing: border-box; background: var(--am-grey); border-left: calc(2 * var(--u)) solid #fff; border-bottom: calc(1 * var(--v)) solid #000; }
 html.amiga .am-players { left: 0; width: calc(93 * var(--u)); }

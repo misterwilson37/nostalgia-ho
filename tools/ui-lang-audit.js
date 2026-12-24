@@ -261,13 +261,13 @@ async function audit(browser, url, run) {
     if (SHOW) console.log(`   ${where}: ${s}`);
     const ws = words(s).filter(w => !names.has(w) && w.length > 1);
     if (!ws.length || SAME.test(s)) continue;
-    if (L !== 'en' && HOUI.tr(s, L) !== s && !TRANSLATED[L].has(s) && !filled(s, L) && !(run.skin === 'amiga' && AMIGA_OWN[L].has(s))) { found.push({ kind: 'untranslated', where, s }); continue; }
+    if (L !== 'en' && HOUI.tr(s, L) !== s && !TRANSLATED[L].has(s) && !filled(s, L) && !((run.skin === 'amiga' || run.skin === 'amiga21') && AMIGA_OWN[L].has(s))) { found.push({ kind: 'untranslated', where, s }); continue; }
     const third = [];
     for (const M of LANGS) if (M !== 'en' && M !== L) for (const w of ws) if (distinct(w, M, L)) third.push(`${w} (${M})`);
     if (third.length) { found.push({ kind: 'foreign', where, s, why: third.join(', ') }); continue; }
     if (L === 'en') continue;
     // shown the same as in the English run, and the table doesn't say it is the same in this language
-    if (enRun.has(s) && !(HOUI.known(s, L) && HOUI.tr(s, L) === s) && !SKIN_SAME(run.skin, L).has(s) && !sharedOnly(ws, s, L) && !TRANSLATED[L].has(s) && !(run.skin === 'amiga' && AMIGA_OWN[L].has(s))) { found.push({ kind: 'same as English', where, s }); continue; }
+    if (enRun.has(s) && !(HOUI.known(s, L) && HOUI.tr(s, L) === s) && !SKIN_SAME(run.skin, L).has(s) && !sharedOnly(ws, s, L) && !TRANSLATED[L].has(s) && !((run.skin === 'amiga' || run.skin === 'amiga21') && AMIGA_OWN[L].has(s))) { found.push({ kind: 'same as English', where, s }); continue; }
     const e = ws.filter(w => isEnglish(w, L)); if (e.length >= 2 || (e.length && e.length === ws.length)) found.push({ kind: 'English', where, s, why: e.join(' ') });
   }
   return { found, errors };

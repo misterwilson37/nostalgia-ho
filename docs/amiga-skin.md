@@ -691,12 +691,21 @@ the title screen. The same file was then opened in the English 2.1.
     German title a row higher, and the totals' change column ending at x 233 (5 from the panel's right, as in English). Not built:
     the 2.0's other bars (the dialogs', Technik Ausgaben's lists, the players'), not measured; the English 2.1's knob is still cut,
     not rounded (not yet seen where they differ).
-  - **Version, not language (Jake, 24 Dec 2026: every version in every language, each as its original).** Today German plays as the
-    2.0 and the rest as the 2.1. Started 24 Dec 2026: the skin's look asks `v20()` (`js/skins/amiga/ui.js`), not the language: the
-    old-look gadgets and report card (`html.am-old`), the fleet list's scroll a row above, Nachrichten's rows a row higher, the info
-    window's "Version 2.0"/"2.1". It still answers by language until the version list has the two (`rs.amigaVersion`); open: the
-    split itself (two versions or three, the German 2.1 v1.02 too: asked of Jake), each version's rules (the 2.1's three bookkeeping
-    changes, `docs/amiga-21.md`), its tests, and the 2.1's look in German and the 2.0's in English checked on the emulator.
+  - ~~**Version, not language**~~ **done 24 Dec 2026** (Jake: "we should be able to play every version in every language … if 2
+    was different than 2.1 in some way, it should be different and the same different in every language"; two versions, the
+    German 2.1 v1.02 left out, his choice). The skin `amiga` is the 2.0 (1994) and `amiga21` the 2.1 (1995, the build 1.05):
+    `js/skins/amiga21` sets `HOAMIGA21` and loads this skin, which asks `v20()` and not the language for the old-look gadgets and
+    report card (`html.am-old`), the fleet list's scroll a row above (the 2.0's off-by-one), Nachrichten's rows a row higher, and
+    the lines that name the version: the info window, the screen title, the credit, and the title bar, "Spaceward Ho! - …" in the
+    2.0 and "Spaceward Ho! V2.1 - …" in the 2.1 (the English 1.05's strings; the German 1.05's 24, 117, 569 and 839 on the author's
+    2001 disc say the same, `docs/amiga-21.md`, "The author's own discs"). Both play the ruleset `amiga` (the 2.1 changed no rule a
+    game shows). The totals column's changes end at x 233 in both (the 2.0 and the English 2.1 on the emulator), so now in every
+    language. Checked 24 Dec 2026: the 2.0 in German against the 2.0 on the emulator 11 pixels off as before, the 2.1 in English
+    against the 2.1 7 in the panel side as before; the 2.0 and the 2.1 differ by 18,428 to 18,722 pixels in German, English and
+    French alike; `tools/ui-lang-audit.js amiga amiga21` ok in all five; `test.js amiga` en, de, fr. **Open:** the 2.1 in German
+    not yet seen on the emulator (the 1.05 with the 2001 disc's German text: whether its fleet list, Nachrichten rows and card are
+    the English 2.1's, as the code says they should be); the 2.1's bookkeeping changes (a dying player's status 4 in the file, the
+    token's range; not shown in play) not in the ruleset; the 2.1's clock box at opening.
   - ~~The 2.0's report card~~ **built 24 Dec 2026**: x 244-428, rows 164-242 (the remake had 243 and 166-244), its picture's clear
     edge over the window's grey where the 2.1's showed white, its text a row higher and "--mehr--" a pixel right and a row lower.
     Shot whole with Nachrichten closed (`emu/d30-card.png`, kept as `audit/game-files-20/demars-2030-german-2.0-raw-card.png`): the

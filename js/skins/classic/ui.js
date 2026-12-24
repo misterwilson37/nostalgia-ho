@@ -5951,7 +5951,7 @@ const titleLang = () => UIL.pref.get() || 'en';
 const TITLE_RULES = { mac3: '301', mac3c: '301', mac4: 'mac405', mac4c: 'mac405', w95: '405', mac2: 'mac20', mac2c: 'mac20', dos: 'dos', mac12: '12', mac5: 'original' };
 // each skin's own rules: New Game opens on them for the skin the title shows (Jake, 20 Nov 2026: "if I chose the 1.2 skin, it should choose the
 // 1.2 ruleset and its defaults initially"); the player can still pick others there (the Amiga 2.x plays DOS 2.0's rules: docs/amiga-skin.md)
-const SKIN_RULES = Object.assign({}, TITLE_RULES, { classic: 'original', palm: 'palm', ios: 'ios', android: 'android', amiga: 'amiga', cozy: 'claude', gemini: 'gemini', mac10: '10' }); // (the Mac 1.0 skin: the 1.0 reconstruction, js/rules-10.js)
+const SKIN_RULES = Object.assign({}, TITLE_RULES, { classic: 'original', palm: 'palm', ios: 'ios', android: 'android', amiga: 'amiga', amiga21: 'amiga', cozy: 'claude', gemini: 'gemini', mac10: '10' }); // (the Mac 1.0 skin: the 1.0 reconstruction, js/rules-10.js)
 // (the Amiga skin: the Amiga's own rules, js/rules-amiga.js, as Jake asked on 13 Dec 2026; until 22 Dec 2026 'dos', and index.html never loaded
 // rules-amiga.js, so the page had no Amiga rules at all: only the headless tests, which require it, played them)
 const skinRules = () => { const id = window.HOSKINS && SKIN_RULES[HOSKINS.current]; return id && HO.RULESETS[id] ? id : null; };
@@ -6091,7 +6091,7 @@ const ED_FALLBACK = {
   '12': { family: '1.2', name: 'Mac (French)', skins: ['mac12'] },
   mac20: { family: '2.0', name: 'Mac', skins: ['mac2c', 'mac2'] },
   dos: { family: '2.0', name: 'DOS and Windows 3.1', skins: ['dos'] },
-  amiga: { family: '2.0', name: 'Amiga', skins: ['amiga'] },
+  amiga: { family: '2.0', name: 'Amiga', skins: ['amiga', 'amiga21'] },
   '301': { family: '3.0', name: 'Mac', skins: ['mac3c', 'mac3'] },
   mac405: { family: '4.0', name: 'Mac', skins: ['mac4c', 'mac4'] },
   '405': { family: '4.0', name: 'Windows 95', skins: ['w95'] },
@@ -6825,7 +6825,7 @@ function importGame() {
 }
 const importText = (t) => withUnlocked(t, importPlain);
 // The program an original's file came from (HO2SAVE.from), its name and the skin and look that are it
-const FROM20 = { dos: ['2.0 (DOS)', 'dos', 'dos'], win31: ['2.0 (Windows 3.1)', 'dos', 'win31'], amiga: ['2.x (Amiga)', 'amiga', 'workbench'],
+const FROM20 = { dos: ['2.0 (DOS)', 'dos', 'dos'], win31: ['2.0 (Windows 3.1)', 'dos', 'win31'], amiga: ['2.x (Amiga)', 'amiga', 'workbench', ['amiga', 'amiga21']],
   // (a Mac's: any system's look, and 2.0.1's black and white one, is its own)
   mac12: ['1.2 (Mac)', 'mac12', 'system6', ['mac12']], mac20: ['2.0.1 (Mac)', 'mac2c', 'system7', ['mac2c', 'mac2']],
   mac301: ['3.0.1 (Mac)', 'mac3c', 'system7', ['mac3c', 'mac3']],
