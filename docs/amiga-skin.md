@@ -719,8 +719,13 @@ the title screen. The same file was then opened in the English 2.1.
     list's range and place only for a year `FUN_0010fa1c` finds, so the list keeps the two rows it had. The reader marks such a
     player (`noYear21`) and the skin lists `reportLog`'s first two, its text a row higher (`.am-de`) and the first a row lower than
     the second (`.am-tx0`), as both 2.1s draw them: Nachrichten 1 pixel off the German and the English 2.1, the whole screen 114 and
-    126 (the pointer and the map's scroll position). So all three programs set report text a row higher at a game's opening; the
-    English 2.1's lower rows are from Jake's captures in play, a state the 2.0 hasn't been seen in (open). ~~A PC file in the 2.1~~ **read and seen 24 Dec 2026**: its conversion (`FUN_0010afe4`) swaps report 10's +4, which
+    126 (the pointer and the map's scroll position). So all three programs set report text a row higher at a game's opening of an old file. **After a turn (24 Dec 2026,
+    D31 to 2040 on the emulator, private repo fe6ba3bd):** the 2.0 and the 2.1 both set the list to the new year's first report (the
+    remake kept the old scroll: now it starts again at each new year), and the English 2.1's text then stands a row higher too (the
+    remake's rows matched pixel for pixel a row up; now `newsHigh`); the 2.0's window matches but 8 pixels, the 2.1's but 63, all in
+    its knob: 8 rows in the original, 14 in the remake, with 10 reports in each (`FUN_0010f9b0` sets the range 0 to count - 1, step
+    50; open). Still open: Jake's capture in play (ks204 shot 161) has the lower rows, and a new game's opening (MEGALOMARS 2000)
+    matched them on the emulator, so what decides the row isn't settled. ~~A PC file in the 2.1~~ **read and seen 24 Dec 2026**: its conversion (`FUN_0010afe4`) swaps report 10's +4, which
     DOS writes 0, so the 2.1 finds no year there either and words the report "The game has been updated to the year 0." (DOS's
     MILKYWAY as the remake writes it, with a name, on the English 2.1; DOS's own file it refuses: the human's name is blank, "too
     late to enter your name"; private repo 9df2a248). Later the same day: a real DOS save with a name (made in DOSBox) opens with no year card and the first two
