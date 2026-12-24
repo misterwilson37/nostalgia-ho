@@ -1501,7 +1501,7 @@ function battleAmiga(b, k) {
   const finish = () => {
     if (stop) return;
     for (const r of b.rounds) for (const ev of r) apply(ev);
-    pop = fPop; done = true;
+    pop = fPop; done = true; api().battleOver();
     [0, 1].forEach(ci => { const o = owners[ci]; if (o == null) return; crossed[ci] = !(b.start.some((u, i) => alive[i] && u.o === o) || (b.planetOwner === o && pop > 0.0005)); });
     // (the program's battle runs until one side has nothing left; a ruleset's can stop with both standing: then no verdict)
     const blind = hidden[0] || hidden[1], lost = crossed[0] && !crossed[1], verdict = won ? 'bWon' : lost ? 'bLost' : null;
@@ -2431,7 +2431,7 @@ function openControlTimeAm() {
 // page's auto play, until "Thanks, i can play by myself" is chosen (or the game is over).
 let AUTO = null;
 function openComputerPlayerAm() {
-  const a = api(); let mode = AUTO && !AUTO.o.stopped ? AUTO.mode : 'self', secs = optGet('autoSecs', 2);
+  const a = api(); let mode = ['self', 'end', 'computer'][a.autoState() - 1], secs = optGet('autoSecs', 2);
   const fig = el('span', { class: 'am-tfig' }, amFig(secs));
   const radio = (m, label, y) => place(el('label', { class: 'am-radio' }, el('input', { type: 'radio', name: 'am-cp', checked: mode === m ? 'checked' : false, onchange: () => { mode = m; } }), el('span', null, label)), 33, y, 240, 20);
   tableWin(w('cpTitle'), 304, 182, [
@@ -2442,8 +2442,8 @@ function openComputerPlayerAm() {
     place(el('span', null, w('seconds')), 31, 130),
     place(btn(w('ok'), () => {
       optSet('autoSecs', secs); a.closeModal();
-      if (AUTO) { AUTO.o.stopped = true; AUTO = null; }
-      if (mode !== 'self' && a.G && !a.G.over) { const o = { turns: 100000, computer: mode === 'computer', won: false, lost: false, news: false, every: secs }; AUTO = { o, mode }; a.runAutoPlay(o); }
+      if (AUTO) { AUTO.stopped = true; AUTO = null; }
+      if (mode === 'self') a.setAutoState(1); else if (a.G && !a.G.over) a.runAutoPlay(AUTO = { turns: 100000, computer: mode === 'computer', won: false, lost: false, news: false, every: secs });
     }, 'am-default'), 103, 154, 100, 20)]);
 }
 // Galaxy > Send Message (table 202bb6, 522 x 182; ks204 shots 044-047): "To:" and "What:" by a column of four cells (48 x 42) that

@@ -573,6 +573,30 @@ with the dice at 3000, 8192, 16384, 24576 and 30000: five games of one person an
 the person wipes out three computers in one turn and plays on, and the person is worn down and out. All of them on Auto Play. **Since then** 106 turns more, a person's own orders, a huge galaxy and ten players among them, and all 272 exact. The two faults it showed, and one in the writer: `docs/mac201-findings.md`, "Found by playing the same saves in both".
 
 
+### Two machines in one game (24 Dec 2026)
+
+2.0's network play is a file on a shared disk that every copy looks at. Two emulated machines, each with its own copy of the program and its dice pinned, had one folder between them. The last to end the turn plays it, and the other opens the new year by itself.
+`node tools/save-turns.js mac20n dosn win20n` plays them again in the remake: **109 turns, every field exact.**
+
+| Program | Game | Turns |
+|---|---|---|
+| Mac 2.0.1 | two people, each ending the turn, by turns last | 18 |
+| | both on Auto Play, until one is wiped out | 12 |
+| | both with spending of their own | 9 |
+| | begun in 2000 from the remake's file; the second person **joins from the other Mac** and goes on ending turns, the first on Auto Play, chosen in the window | 13 |
+| | (one Mac) opened in state 3 and in state 2 | 11 |
+| DOS 2.0 | each ending the turn, 12; both on Auto Play, 11 | 23 |
+| Windows 2.0 | the same two | 23 |
+
+What it settled:
+- **States 2 and 3 of the header (+0x282)** are "Just mark me done every turn." and "Have computer play for me."; both are read and written now (`p.autoMark`, `p.auto`). A copy goes on by itself in either.
+- **The year mark (+0x232) of a person on Auto Play is an ordinary one.** The writer put 9990 there, and said the program did. It doesn't: that came from this comparison's own test games. The writer writes the year, or the one before. (A mark later than the year is still kept: EndTurn @a0004 takes the later of the two.)
+- **+0xc of the header is -1 until a game has begun** (CreateGalaxy @e0004), and 0 from then on. It is what makes the program ask, when all have ended 2000, "all of the 2 currently registered players have finished their first turn. Should we continue with the game, or wait for more human players to join?" The remake wrote 0 on the
+  Mac and the PC, and 2.0.1 went on without asking; it writes -1 now, and 2.0.1 asked.
+- One rule: `docs/dos20-findings.md`, "A colony just given up got mining money".
+
+Three starts of the third game are kept but not counted (`left-out/`): a person's orders weren't in the file yet when it was copied, or the game was stopped before that year's end. **Not tried:** the Amiga's network, a Mac with a PC, a real network's delays (the emulators needed a file server's rule: who writes the file has it alone), and more than two machines.
+
 **To run them all again** (no emulator; 178 turns, with one more edited game of 2 and four begun by other versions' rules, `js/switch-rules.js`): `node tools/save-turns.js 12`. 2.0.1, DOS 2.0 and Windows 2.0 have since been compared the same way (24 Dec 2026). The Amiga has not: it gets the same corrections because its code reads the same (`docs/12-findings.md`, "Played back and forth"), not because its turns were compared.
 
 **Mac 3.0.1, done 23 Dec 2026.** A copy of 3.0.1 patched so that `RND(a, b)` always gives `a + (b - a + 1) * F / 32768`, but in a battle's own shots, which run from the seed in the
@@ -664,7 +688,7 @@ games with their alliances changed by hand in the file; `Cross`, everybody allie
 **Found by it:** in the files the remake wrote, a player's own star in their view of the map went by the star itself, not by their record of it. They differ for someone who joined as the game began: their record holds the home they asked for (1.75 G), not the star they got, until a turn is played. Mended in 3.0.1's and 4.0.5's writers. A Windows game whose
 players haven't all joined holds no records for them; the remake now says that instead of failing.
 
-**Run them all again after any change to the rules, the engine or the save readers: `node tools/save-turns.js`** (24 Dec 2026; `12`, `mac20`, `301`, `405`, `win405`, `mac401`, `301p`, `405p`, `mac401p`, `win405p`, `301o`, `405o`, `301n`, `405n`, `301w`, `405w`, `mac401w`, `win405w`, `win405o`, `win405q`, `win405n`, `dos`, `win20`, `505`, `505o`, `505p`, `505s`, `405s` or `palm` for one of them; the p's are those of several people, the o's the originals' own games, the n's a network's, the w's played on from files the remake wrote, win405q three people, 505o a person's orders, 505p several people's, 505s 4.0.5's games gone on by 5.0.5's rules, 405s the other way). It unpacks the kept saves and plays all 2,996 turns, four games at a
+**Run them all again after any change to the rules, the engine or the save readers: `node tools/save-turns.js`** (24 Dec 2026; `12`, `mac20`, `301`, `405`, `win405`, `mac401`, `301p`, `405p`, `mac401p`, `win405p`, `301o`, `405o`, `301n`, `405n`, `301w`, `405w`, `mac401w`, `win405w`, `win405o`, `win405q`, `win405n`, `dos`, `win20`, `505`, `505o`, `505p`, `505s`, `405s`, `win405s` or `palm` for one of them; the p's are those of several people, the o's the originals' own games, the n's a network's, the w's played on from files the remake wrote, win405q three people, 505o a person's orders, 505p several people's, 505s 4.0.5's games gone on by 5.0.5's rules, 405s the other way). It unpacks the kept saves and plays all 2,996 turns, four games at a
 time, in about a minute, and says which field of which turn differs. A new version's saves are a line in its `SETS`. The originals' files are in the private repo (`audit/mac-1.2F/pinned-2026-12-23/saves.tar.xz`, `audit/mac-2.0.1/pinned-2026-12-24/saves.tar.xz`, `audit/mac-3.0.1/pinned-2026-12-23/saves.tar.xz`, `audit/mac-4.0.5/pinned-2026-12-24/saves.tar.xz`).
 
 ## Open

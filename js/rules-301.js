@@ -2457,9 +2457,6 @@ E.registerRules('301', Object.assign({}, D, {
   // fleets, routes and colonies
   fleetFor, route, path301, givePath, settle, colOrder, abandon, evacuate: evacuate301, dragShare, fixSpending: { lines: FIX_LINES301, next: fixSpending301 }, flagScrap, flagScrapDesign, newDesign, fleetList,
   autoTimed: true, // (Auto Play waits for a window, and answers a battle's result itself: js/skins/classic/ui.js runAutoPlay)
-  // a saved game's Auto Play goes on as it opens (PollNextTurn @12112c: the player's state 3 or 2 in the file; in 2000 only after an End Turn of the person's own,
-  // autoAfter2000; both seen in Basilisk II, 24 Dec 2026)
-  autoAfter2000: true, autoOpens: (G, p) => p.auto ? 'computer' : p.done301 ? 'done' : null,
   terraLeft: (G, p, s) => bars(s)[0] !== -1, bars, setBars, slots301, sortSlots301, openPlayer, noteOrders, turnFrom, share20, keyPm, setKeyPm,
   // diplomacy and the end of the game (engine hooks)
   processSurrenders, processHandovers: () => {}, pactNews, checkElimination, checkEveryStep: true,

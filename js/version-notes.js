@@ -384,6 +384,8 @@ root.HOVERSIONS = {
       { text: 'Until a battle has been reviewed, each design fights a battle as one group; once one has been shown, a side is split into groups as on the PC but at most 4 (the screen’s height), and a reviewed battle is fought again with that limit, so it can come out differently from the real one.', fix: 'battleGroups' },
       { text: 'A battle holds at most 20 groups of ships, the colony counting as one: a colony defended by ships of all 20 of its owner’s designs makes 21, and the defender then loses its ships and the colony without a shot being fired.', fix: 'groups21' },
       'There is no command to give up a colony, so there is no Evacuate button: a colony goes only when it is left unfunded until its people are gone (the “Let ’em die” warning).',
+      { text: 'The 2.1 opens a game saved by DOS or Windows 2.0 without its year: no year card, and only the file’s first two reports.', fix: 'pcYear' },
+      { text: 'The 2.1 lets nobody into a DOS game whose players have no names yet (“too late to enter your name”).', fix: 'pcName' },
     ],
     differs: [
       POINTS_ALL,

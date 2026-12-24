@@ -73,10 +73,10 @@ Not the same, by choice or left:
   says there is something to save, sorts the list, and `CheckEndGame` @12085a sets the flag again when it has news (someone just out, a winner, everyone left allied); every order sets it too; without it
   the turn is played from the file's own list. `openPlayer`, `noteOrders`, `turnFrom` in `js/rules-301.js`; the patch's `keptSort` always uses the list as shown. All 261 turns match with no help.
 - ~~the Auto Play window doesn't show that a saved game has it on~~ done 24 Dec 2026: doAutoPlayDialog @143f70 opens on the player's state in the file, 3 "Have computer play for me." or 2 "Just mark me done every turn." (`p.auto`,
-  `p.done301`; the second was not read or written before).
+  `p.autoMark`; the second was not read or written before).
 - ~~a game saved on Auto Play waits for OK in the remake, where the original plays on~~ done 24 Dec 2026. Unpatched, a game saved on Auto Play now plays on by itself as it opens, once its reports have gone by, and the saved game keeps it on until the Auto Play window turns it off; the patch (`autoOpens`) opens the Auto Play window first and waits for OK (Jake's word).
   Watched in 3.0.1 (Basilisk II, the plain program): each report about two seconds, then turn after turn, for both choices; in 2000 it waits for the person's own End Turn and goes on from 2010 (PollNextTurn
-  @12112c). A window holds it up, and a battle's result takes OK by itself after the same seconds (DoOneBattle @e0aee; five minutes when Auto Play is off, which the remake doesn't have).
+  @12112c). A window holds it up, and a battle's result takes OK by itself after the same seconds (DoOneBattle @e0aee; five minutes when Auto Play is off, which the remake doesn't have). The remake: `autoState` and `autoIdle` in `js/skins/classic/ui.js`, built for 2.0 the same day.
   The private repo's `audit/mac-3.0.1/autoplay-2026-12-24/`; `node tools/autoplay-check.js`.
 - ~~a saved game written afresh, without the original's file beside it, lost the person's reports~~ done 24 Dec 2026 (4.0.5's too); and the first End Turn's "play alone, or wait for more humans" (header +6) goes
   into the file and comes back (`tools/saves-check.js`).

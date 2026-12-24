@@ -49,7 +49,7 @@ their entries are below so the list is complete, but their rulesets list no fixe
 | Mac 1.2 | 6 | 8 | 2 |
 | 2.0 | 16 (10 + the Amiga skin's three + the DOS skin's Yes/No keys + the German "von einem" + the printed manual's two typos in Help) | 5 | 3 |
 | Mac 2.0.1 | 8 | 5 | 2 |
-| Amiga 2.0 | 15 (2.0's without `attack16` and `yesNoKeys`, + `battleGroups`, `fleetText40`; with `amigaSkipBattle`, below 10; `manualTypos` too, its Help being the DOS manual) | 5 | 1 |
+| Amiga 2.0 | 17 (2.0's without `attack16` and `yesNoKeys`, + `battleGroups`, `fleetText40`, `pcYear`, `pcName`; with `amigaSkipBattle`, below 10; `manualTypos` too, its Help being the DOS manual) | 5 | 1 |
 | Mac 3.0.1 | 6 | 6 | 3 |
 | 4.0.5 | 13 fixed (+ 3 the remake already plays fixed, + 3 with nothing in the remake to fix) | 4 | 6 |
 | Mac 4.0.5 | 8 fixed (+ 3 the remake already plays fixed, + 1 with nothing in the remake to fix) | 4 | 6 |
@@ -451,6 +451,18 @@ that first entry it changes nothing.)
 14. **`starve32`: a big colony in debt loses nearly everybody** (24 Dec 2026). The turn's economy, as 1.2's. The people an underfunded colony can still keep are its people times the money it was
    given, over what it needs; the product is taken in 32 bits, so past 2,147,483,647 it wraps and the colony is left with a few thousand, or none, where it could have kept most.
    Seen in the running 1.2F, 2.0.1, DOS 2.0, Windows 2.0 and Amiga 2.1 (274,000 people left as about 15,700). *Fix:* the product isn't cut (`js/rules-dos.js` `economy20`). 1.0 is left without the fault: there is no program of it to say.
+
+15. **`pcYear`: the 2.1 opens a DOS or Windows game without its year** (24 Dec 2026). The 2.1's PC conversion
+   (`FUN_0010afe4`, 1.05) swaps report 10's long at +4, where its own files keep the year (`FUN_0010f364` writes it,
+   `FUN_0010fa1c` finds it); DOS and Windows write the year in the word at +2 and leave +4 0. So no year is found: no
+   year card, and the Reports window keeps the first two reports alone (the credits in a young game; "updated to the
+   year 0." in one old enough). Seen on the English 2.1 with a DOS save made in DOSBox and with DOS's MILKYWAY as the
+   remake writes it (private repo `audit/game-files-20/`, 82aa9f78, 9df2a248). *Fix:* the year read from +2
+   (`js/gamefile20.js` `pcYear`). The page asks how to open such a game each time (`pcInAmiga21`, `js/skins/classic/ui.js`).
+16. **`pcName`: a DOS game nobody has joined can't be entered** (24 Dec 2026). DOS writes a person's name when they join,
+   so a game saved before has none, and the 2.1 lets in only a name the game has: "too late to enter your name" (string
+   42; DOS's MILKYWAY on the English 2.1, entered as two names). *Fix:* you are let in under your own name (the
+   signed-in or New Game name), as the remake's other readers do.
 
 ### Quirk or design (left as released)
 

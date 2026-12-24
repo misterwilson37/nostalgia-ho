@@ -601,14 +601,13 @@ D.group = function (sid) {
 // #6 AUTOPLAY (Options, Auto Play…; AUTOPLAYDLGPROC, opened by FUN_10a0_02c7; captured, win20-orig-vga16-autoplay.png): "Auto Play:", the three radio buttons
 // (100 "Have computer play for me." for the player's mode 3, 101 "Just mark me done every turn." for 2, 102 "I'll play my own turns, thank you." else), the sentence,
 // the seconds (static 201) and their scroll bar (200: SetScrollRange 0 to 15, at the preference / 60: 2 in the capture), OK (the only way out: no Cancel).
-// OK keeps the seconds and, when the mode changed, sets it. The remake's: the DOS look's window's wiring (js/skins/dos/ui.js autoPlayDos: the remake keeps no
-// mode between windows, so it opens on "I'll play my own turns"; OK with another starts the auto play, every n seconds).
+// OK keeps the seconds and, when the mode changed, sets it (js/skins/classic/ui.js setAutoState).
 D.autoPlay = function () {
-  const a = root.HOAPI, P = a.Prefs; let secs = P.autoSecs != null ? Math.max(0, Math.min(15, P.autoSecs)) : 2, mode = 2;
+  const a = root.HOAPI, P = a.Prefs; let secs = P.autoSecs != null ? Math.max(0, Math.min(15, P.autoSecs)) : 2, mode = 3 - a.autoState();
   const radios = (d) => [100, 101, 102].forEach((id, i) => { const r = d.get(String(id)); if (r && r.w31) r.w31.set(i === mode); });
   const on = {
     200: (n, d) => { secs = n; const t = d.get('201'); if (t) t.textContent = String(n); },
-    1: (_, d) => { P.autoSecs = secs; a.savePrefs(); d.close(); if (mode < 2) a.runAutoPlay({ turns: Infinity, computer: mode === 0, won: false, lost: false, news: false, every: secs }); },
+    1: (_, d) => { P.autoSecs = secs; a.savePrefs(); d.close(); if (mode === 2) a.setAutoState(1); else a.runAutoPlay({ turns: Infinity, computer: mode === 0, won: false, lost: false, news: false, every: secs }); },
   };
   [100, 101, 102].forEach((id, i) => { on[id] = (_, d) => { mode = i; radios(d); }; });
   const dlg = W.open(6, {
@@ -618,7 +617,7 @@ D.autoPlay = function () {
     scroll: { 200: { min: 0, max: 15, pos: secs, page: W.page00c5(0, 15) } }, on, // (WM_HSCROLL, 10a0:01ab -> 1108:00c5)
   });
   if (!dlg) return false;
-  radios(dlg); const r = dlg.get('102'); if (r) r.focus();
+  radios(dlg); const r = dlg.get(String(100 + mode)); if (r) r.focus();
   return true;
 };
 // #26 POLLSPEED (Options, Set Polling Time…, enabled in the Windows program: captured, win20-orig-vga16-optionsmenu.png; POLLSPEEDDLGPROC, opened by FUN_10a0_03e8;

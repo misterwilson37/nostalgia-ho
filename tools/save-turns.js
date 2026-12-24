@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 // Every kept turn of the originals, played again in the remake: the check to run after a change to the rules, the engine or a save reader (docs/game-file-20.md, "Comparing games exactly").
-//   node tools/save-turns.js [12] [mac20] [dos] [win20] [301] [405] [win405] [mac401] [301p] [405p] [505] [505o] [405s] [505p] [505s] [palm] ... [--jobs=4] [--show=<lines of what differs, 40>] [--only=<regexp on a game's name>]
+//   node tools/save-turns.js [12] [mac20] [dos] [win20] [301] [405] [win405] [mac401] [301p] [405p] [505] [505o] [405s] [win405s] [505p] [505s] [palm] ... [--jobs=4] [--show=<lines of what differs, 40>] [--only=<regexp on a game's name>]
 // Unpacks the originals' own saves, kept year by year in the private repo (../nostalgia-ho-sources, or SOURCES=<folder>), and has each version's comparing tool play them, four at a time. Ends with 0 when every
 // turn is exact and none is missing, 1 when something differs, 2 when it couldn't run. A new version: a line in SETS.
 'use strict';
@@ -8,7 +8,7 @@ const fs = require('fs'), os = require('os'), path = require('path'), { spawn, e
 const SOURCES = path.resolve(process.env.SOURCES || path.join(__dirname, '..', '..', 'nostalgia-ho-sources'));
 // pack: the archive; tool: what compares; turns: how many there are (fewer found is a fault too); games(dir): [{ name, F, files: year -> file, orders: year -> the file with that year's orders given, or none }]
 const byYear = (dir, re) => { const G = {}; for (const f of fs.readdirSync(dir)) { const m = re.exec(f); if (m) { const g = G[m[1]] = G[m[1]] || { files: {}, orders: null }; if (m[3]) (g.orders = g.orders || {})[m[2]] = path.join(dir, f); else g.files[m[2]] = path.join(dir, f); } } return G; };
-const of20 = (d) => Object.entries(byYear(d, /^(\w+-F\d+)-(\d{4})()\.\w+$/)).map(([name, g]) => Object.assign(g, { name, F: +name.split('-F')[1] })); // (<game>-F<dice>-<year>.<ending>)
+const of20 = (d) => Object.entries(byYear(d, /^(\w+-F\d+)-(\d{4})(o?)\.\w+$/)).map(([name, g]) => Object.assign(g, { name, F: +name.split('-F')[1] })); // (<game>-F<dice>-<year>.<ending>; an o after the year: with that year's orders given)
 const SETS = {
   12: { what: 'Mac 1.2F', pack: 'audit/mac-1.2F/pinned-2026-12-23/saves.tar.xz', tool: 'save-compare-20.js', turns: 178, games: of20 },
   mac20: { what: 'Mac 2.0.1', pack: 'audit/mac-2.0.1/pinned-2026-12-24/saves.tar.xz', tool: 'save-compare-20.js', turns: 272, games: of20 },
@@ -37,6 +37,10 @@ const SETS = {
   win405p: { what: 'Windows 95 4.0.5, several people', pack: 'audit/win-4.0.5/people-2026-12-24/saves.tar.xz', tool: 'save-compare-405.js', turns: 23,
     games: (d) => Object.entries(byYear(path.join(d, 'pinned'), /^(\w+)-(\d{4})(o?)$/)).map(([name, g]) => Object.assign(g, { name, F: { q1: 16384, q2: 8192 }[name], opts: [{ q1: '--at=Kit', q2: '--at=Abe' }[name]] })) },
   // one game on two Macs over a network
+  // two people in one game of 2.0 on two machines (net3: orders of their own, `o` being the file with both people's; the rest End Turn or Auto Play)
+  mac20n: { what: 'Mac 2.0.1, on a network', pack: 'audit/mac-2.0.1/network-2026-12-24/saves.tar.xz', tool: 'save-compare-20.js', turns: 63, games: of20 },
+  dosn: { what: 'DOS 2.0, on a network', pack: 'audit/dos-2.0.1/network-2026-12-24/saves.tar.xz', tool: 'save-compare-20.js', turns: 23, games: of20 },
+  win20n: { what: 'Windows 2.0, on a network', pack: 'audit/win-2.0/network-2026-12-24/saves.tar.xz', tool: 'save-compare-20.js', turns: 23, games: of20 },
   '301n': { what: 'Mac 3.0.1, on a network', pack: 'audit/mac-3.0.1/network-2026-12-24/saves.tar.xz', tool: 'save-compare.js', turns: 15,
     games: (d) => Object.entries(byYear(path.join(d, 'pinned'), /^(\w+)-(\d{4})()$/)).map(([name, g]) => Object.assign(g, { name, F: 8192 })) },
   '405n': { what: 'Mac 4.0.5, on a network', pack: 'audit/mac-4.0.5/network-2026-12-24/saves.tar.xz', tool: 'save-compare-405.js', turns: 32,
@@ -60,6 +64,8 @@ const SETS = {
   // (5.0.5's games going on by 4.0.5's rules. Alf5's first turn: a fleet refuelled from a Tanker fleet wiped out that turn)
   '405s': { what: 'Mac 4.0.5, games from 5.0.5', pack: 'audit/mac-4.0.5/switched-2026-12-24/saves.tar.xz', tool: 'save-compare-405.js', turns: 22,
     games: (d) => Object.entries(byYear(d, /^(\w+)-(\d{4})(o?)$/)).map(([name, g]) => Object.assign(g, { name, F: 16384 })) },
+  win405s: { what: 'Windows 95 4.0.5, games from 5.0.5', pack: 'audit/win-4.0.5/switched-2026-12-24/saves.tar.xz', tool: 'save-compare-405.js', turns: 22,
+    games: (d) => Object.entries(byYear(path.join(d, 'pinned'), /^(\w+)-(\d{4})(o?)$/)).map(([name, g]) => Object.assign(g, { name, F: 16384 })) },
   505: { what: 'Mac 5.0.5', pack: 'audit/mac-5.0.5/turns-2026-12-24/saves.tar.xz', tool: 'save-compare-505.js', turns: 185, games: (d) => Object.entries(byYear(d, /^(\w+)-(\d{4})()$/)).map(([name, g]) => Object.assign(g, { name, F: 0 })) }, // (nothing pinned: its dice are in the file)
   '505o': { what: 'Mac 5.0.5, a person’s orders', pack: 'audit/mac-5.0.5/orders-2026-12-24/saves.tar.xz', tool: 'save-compare-505.js', turns: 103,
     games: (d) => Object.entries(byYear(d, /^(\w+)-(\d{4})(o?)$/)).map(([name, g]) => Object.assign(g, { name, F: 0, step: name === 'Juliet' ? 30 : 10 })) }, // (Juliet: 30 years a turn)

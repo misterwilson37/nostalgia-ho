@@ -13,7 +13,7 @@ const sorted = (x) => Array.isArray(x) ? x.map(sorted) : x && typeof x === 'obje
 const plain = (G) => { const g = JSON.parse(HO.save(G)); delete g.rulesWere; return g; };
 const differ = (a, b, at = '') => { if (JSON.stringify(sorted(a)) === JSON.stringify(sorted(b))) return []; if (!a || !b || typeof a !== 'object' || typeof b !== 'object') return [`${at}: ${JSON.stringify(a)} -> ${JSON.stringify(b)}`.slice(0, 160)]; return [...new Set(Object.keys(a).concat(Object.keys(b)))].flatMap(k => differ(a[k], b[k], at + '.' + k)); };
 const game = (rules, o, seed = 9) => { const G = HO.newGame(Object.assign({ seed, rules, size: 'medium', computers: 4, iq: 'smart', humans: [{ name: 'Ann' }, { name: 'Bob' }].slice(0, S.groupOf(rules) && S.groupOf(rules).id === '5' ? 1 : 2) }, S.groupOf(rules) && S.groupOf(rules).id === '5' ? { size: 'small' } : {}, o)); // (the Palm, iOS and Android take one person, the Palm 90 stars)
-  for (const p of G.players) p.auto = p.human; for (let i = 0; i < before && !G.over; i++) HO.endTurn(G); return G.over ? game(rules, o, seed + 1) : G; }; // (one that is still going)
+  for (const p of G.players) p.auto = p.human; for (let i = 0; i < before && !G.over; i++) HO.endTurn(G); if (!(HO.RULESETS[rules].autoStates || []).includes(rules)) for (const p of G.players) p.auto = false; /* (no Auto Play there to keep) */ return G.over ? game(rules, o, seed + 1) : G; }; // (one that is still going)
 // (what a version keeps and another doesn't, gone after the way there and back: Compare Players' figures and the reports' places, 1.0 and 1.2)
 const LOST = { cmp: 1, log20: 1 };
 (async () => {

@@ -41,6 +41,7 @@ Each session keeps to its own version and files. In order of what they are worth
    - ~~First: put 1.2F's yearly files in the private repo, so that its turns can be rerun.~~ Done 24 Dec 2026: `node tools/save-turns.js 12`.
    - ~~Mac 2.0.1~~ done 24 Dec 2026: 272 turns, `node tools/save-turns.js mac20`; what it found, `docs/mac201-findings.md`, "Found by playing the same saves in both".
    - ~~DOS 2.0~~ done 24 Dec 2026: 234 turns, `node tools/save-turns.js dos`; what it found, `docs/dos20-findings.md`, the section of the same name.
+   - ~~2.0 on two machines at once~~ done 24 Dec 2026 (Mac, DOS, Windows; not the Amiga): 109 turns, `node tools/save-turns.js mac20n dosn win20n`; `docs/game-file-20.md`, "Two machines in one game". Auto Play goes on by itself in 2.0 and 3.0.1.
    - ~~Windows 2.0~~ done 24 Dec 2026: 236 turns, `node tools/save-turns.js win20`; no difference from DOS's rules. ~~Switching rules~~ built for the 2.0 group (below).
    - ~~Left: ask for the name and password where 1.2, 2.0.1, DOS and Windows 2.0 ask (a `login` in the ruleset, as `js/rules-301.js` has, and `p.pw` read and written; `docs/game-file-20.md`, "Who is playing"). `js/ho2-save.js` still warns that the remake has no passwords.~~ Done 24 Dec 2026 (1.2 asks no password and never on opening, so it has none; same section). Nothing is left in this job.
    - ~~The computers' own lists of reports weren't kept or compared, though the turns were called exact in every field~~ done 24 Dec 2026, for this group and the Amiga (job 4), Jake's word: `docs/game-file-20.md`, "The computers' reports".
@@ -91,6 +92,7 @@ Switching is the remake's own, so it goes under the modern conveniences, its wor
 the same 5,000 fixed dice, so the place in them goes along (the Palm's too, read 24 Dec 2026). 
 
 **4.0.5 (Mac and Windows) and 5.0.5 joined, 24 Dec 2026** (job 1; Jake: "Allow 405 to 505 and warn on 505 to 405", with a choice of one stance or random ones on the way up). `BRIDGES` in `js/switch-rules.js`, beside `GROUPS`; the Palm, iOS and
+**Played in Windows 4.0.5 too, 24 Dec 2026 (job 1):** the same three years of 5.0.5's games, switched to Windows' rules, opened in the running Windows 4.0.5 (every report kept) and played on: 22 turns, all exact (`node tools/save-turns.js win405s`; private repo `audit/win-4.0.5/switched-2026-12-24/`). Not tried there: a game of several people, or one from the Palm, iOS or Android.
 Android are reached by way of 5.0.5. **Up:** the window asks how all the people's ships are to fight (Normal, Offensive, Defensive, or at random for each type in each fleet; the computers' stay normal). **Down:** it warns that 4.0.5 has no
 Battle Attitude, no Delayed Arrival and only fleets of one type (those of several are divided). What was set waits on each fleet (`f.was5`; 4.0.5's rules never look at it) and comes back with 5.0.5's rules, "As they were in 5.0.5", and fleets
 still side by side are one again; so do 5.0.5's three Radical programs that 4.0.5 lacks. Ships moved to a new fleet or built meanwhile are normal. The original 4.0.5's own file has no room for any of it.

@@ -206,6 +206,9 @@
     if (!rs.compare) delete G.cmp;
     else if (rs.compare.stored && !G.cmp && G.year > 2000) { G.cmp = {}; for (const p of G.players) G.cmp[p.id] = p.alive && !p.dying ? rs.compare.values(G, p) : Array(9).fill(-1); }
     const g = groupOf(to), b = bridge(from); if (b && b.to.includes(to)) b.adopt(G, from, to, o); else if (g.adopt) g.adopt(G, from, to);
+    // (Auto Play goes on by itself only in the rules that keep it, js/skins/classic/ui.js autoIdle: 1.0 and 1.2 have none, so it waits for the way back)
+    const keeps = (id) => (E.RULESETS[id].autoStates || []).includes(id);
+    for (const p of G.players) if (p.human && keeps(from) && !keeps(to) && (p.auto || p.autoMark)) { p.autoWas = p.auto ? 3 : 2; p.auto = false; delete p.autoMark; } else if (p.human && keeps(to) && p.autoWas) { if (p.autoWas === 3) p.auto = true; else p.autoMark = true; delete p.autoWas; }
     (G.rulesWere = G.rulesWere || []).push([G.year, from]); // (what it was played by, and until when)
     return G;
   }

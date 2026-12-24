@@ -962,7 +962,7 @@ function battleDos(b, k) {
   const finish = () => {
     if (stop) return;
     for (const r of b.rounds) for (const ev of r) apply(ev);
-    pop = fPop; done = true; paintHead(); roundLabel(Math.max(1, b.rounds.length));
+    pop = fPop; done = true; window.HOAPI.battleOver(); paintHead(); roundLabel(Math.max(1, b.rounds.length));
     [0, 1].forEach(ci => { if (!hidden[ci]) cols[ci].forEach(drawGroup); });
     [0, 1].forEach(ci => { const o = owners[ci]; if (o == null) return; const left = b.start.some((u, i) => alive[i] && u.o === o) || (b.planetOwner === o && pop > 0.0005);
       if (!left) { const [h, v] = FACE[ci]; if (winOn()) crossW(x, h - 1, v - 1); else { x.fillStyle = '#8a0000'; for (let k = 0; k < 32; k++) { const q = k - (k > 7) - (k > 23); x.fillRect(h + q, v + k, 3, 1); x.fillRect(h + 29 - q, v + k, 3, 1); } } /* (its two lines, pixel by pixel, from a review in DOSBox, 23 Dec 2026) */ } });
@@ -1742,7 +1742,7 @@ function pollSpeedDos() {
 }
 // Options, Auto Play: 376 x 266
 function autoPlayDos() {
-  const a = window.HOAPI, P = a.Prefs; let secs = P.autoSecs != null ? P.autoSecs : 2, mode = a.me().auto ? 0 : 2; /* (on already in the saved game: js/ho2-save.js) */
+  const a = window.HOAPI, P = a.Prefs; let secs = P.autoSecs != null ? P.autoSecs : 2, mode = 3 - a.autoState(); /* (kept in the game: js/skins/classic/ui.js setAutoState) */
   const words = ['Have computer play for me.', 'Just mark me done every turn.', 'I’ll play my own turns, thank you.'], hots = [0, 0, 0], tops = [71, 85, 99], rows = []; // (every line a pixel below its cell, as the templates' words: v20dos-orig-autoplay.png)
   // (the program's ASCII apostrophe in "I'll": the DOS face has no ’, and a stand-in glyph's width put the rest of the line off the pixel grid)
   const draw = () => rows.forEach((r, i) => { r.textContent = ''; const t = (mode === i ? '(•) ' : '( ) ') + tx(words[i]).replace(/’/g, "'"); r.append(t.slice(0, 4), a.el('span', { class: 'hot' }, t[4]), t.slice(5)); r.setAttribute('aria-checked', String(mode === i)); });
@@ -1751,7 +1751,7 @@ function autoPlayDos() {
   const num = dText(String(secs), 32, 169);
   dDialog(376, 266, null, [dText(tx('Auto Play:'), 24, 43), ...rows, dText(tx('Under auto play, event messages'), 32, 127), dText(tx('should disappear after:'), 32, 141), num, dText(tx('Seconds'), 64, 169),
     dSlider(128, 168, 144, 14, 0, 15, secs, (n) => { secs = n; num.textContent = String(n); }, 'Seconds'),
-    dButton('OK', 248, 210, 72, 28, () => { P.autoSecs = secs; a.savePrefs(); a.closeModal(); if (mode && a.me().auto) { a.me().auto = false; a.save(); } if (mode < 2) a.runAutoPlay({ turns: Infinity, computer: mode === 0, won: false, lost: false, news: false, every: secs }); }, { hot: 0 })], 'Auto Play'); // (OK drawn with the plain one-pixel edge, not the default's two: v20dos-orig-autoplay.png)
+    dButton('OK', 248, 210, 72, 28, () => { P.autoSecs = secs; a.savePrefs(); a.closeModal(); if (mode === 2) a.setAutoState(1); else a.runAutoPlay({ turns: Infinity, computer: mode === 0, won: false, lost: false, news: false, every: secs }); }, { hot: 0 })], 'Auto Play'); // (OK drawn with the plain one-pixel edge, not the default's two: v20dos-orig-autoplay.png)
   return true;
 }
 // File, About Ho!: 392 x 364: a title bar, the credits picture, the licence lines, OK

@@ -485,4 +485,7 @@ The other way there is no fault: the remake writes Windows' own form when it is 
 - **A computer isn't given a person's name even in other capitals** (`FUN_1040_4028` @1040:4028 puts both in capitals before it compares): "MARY" keeps a computer from being Mary. The remake compared letter for letter until now (`nameIn` in `js/engine.js`, the PC's 2.0 only). From the code, and **tried in the running DOS 2.0** (24 Dec 2026): four new games with 14 people named as its computers are, in other capitals: 24 computers named, none of them a person's name.
 - **A person's metal for defence rises after a battle at a colony of theirs**, as a computer's does (`FUN_1018_260b`; found by the Amiga's turns, `docs/game-file-20.md`). It counts only once the computer plays for them.
 
-Not tried: two people in the same game on two machines (the originals' network play).
+- **A colony just given up got mining money** (24 Dec 2026, found by the game on two PCs: $232 of Paul's in 2100). AddColonySupportActions reads the colony's standing again before it gives money for the metal (@905a6 in 1.2F and 2.0.1, and in Windows and DOS 2.0); the remake used what it was before, so a computer that let a
+  poor colony (under 100 metal) die still put a few dollars there. Mended in `js/ai-12.js`, for every ruleset that plays by it (1.0, 1.2, 2.0, the Amiga).
+
+~~Not tried: two people in the same game on two machines (the originals' network play).~~ Done 24 Dec 2026: `docs/game-file-20.md`, "Two machines in one game".

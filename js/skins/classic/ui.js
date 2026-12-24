@@ -2962,7 +2962,7 @@ function doEndTurn(confirmed) {
   if (!G || (G.over && !HO.playOn(G))) return; // (a game saved at its win by an earlier version of the page goes on)
   if (turnLock('endTurn')) return; // (Windows 4.0.5's End Turn again: FUN_0046e5f5)
   if (UI.route) finishRoute();
-  if (confirmed !== true && confirmed !== 'progress' && HO.feature(G, 'buildQueue') && G.opts.underfundWarnings !== false) { // (off: the Mac 1.0 skin's Spending Warnings, its manual p. 38)
+  if (confirmed !== true && confirmed !== 'progress' && !(keepsAuto() && autoState() === 3) /* (GiveSpendingWarning @10299c: nothing to say while the computer plays) */ && HO.feature(G, 'buildQueue') && G.opts.underfundWarnings !== false) { // (off: the Mac 1.0 skin's Spending Warnings, its manual p. 38)
     const rs = HO.rules(G), starved = rs.underfunded ? rs.underfunded(G, me()) : HO.colonies(G, ME).filter(s => s.id !== me().homeStar && !(me().budget.col[s.id] > 0));
     // 1.2's ALRT 5060 (GiveSpendingWarning @102498): one question for all of them, its own words and buttons
     const aw = starved.length ? alertWords('spend') : null;
@@ -2996,7 +2996,7 @@ function doEndTurn(confirmed) {
   recordHall(); aiHallRecord(); HO.playOn(G);
   if (!(T.quietTurnEnd && T.quietTurnEnd())) Sound.play(11111); // (T.quietTurnEnd(): a program whose turn ends in silence, DOS 2.0's)
   for (const p of HO.humans(G)) addTurnNotes(p);
-  if (hotSeat()) { const first = seatOrder()[0] || me(); G.cur = first.id; save(true); handOver(first); return; }
+  if (hotSeat() && (seatOrder().length || !keepsAuto())) { const first = seatOrder()[0] || me(); G.cur = first.id; save(true); handOver(first); return; }
   save(true);
   openPlayer();
   // keep selection valid
@@ -3037,7 +3037,7 @@ function addTurnNotes(p) {
 function hotSeatPending() { if (!hotSeat()) return false; const done = (G.done || []).concat([ME]); return seatOrder().some(p => !done.includes(p.id)); }
 function hotSeat() { return !!G && !G.online && HO.humans(G).length > 1; }
 function seatOrder() {
-  return HO.humans(G).filter(p => (p.alive && !p.auto) || (!p.alive && !p.sawEnd && (p.inbox || []).length));
+  return HO.humans(G).filter(p => (p.alive && !p.auto && !p.autoMark) || (!p.alive && !p.sawEnd && (p.inbox || []).length));
 }
 // ---------- the turn time limit (rs.timeLimit, G.opts.timeLimit) ----------
 // 4.0.5's and 5.0.5's: the player's time this turn (p.timeUsed) and bank
@@ -4193,7 +4193,7 @@ function openBattlePanel(b, live) {
   const step = () => {
     if (bview(b).stop) return;
     if (r >= b.rounds.length) {
-      over = true; drawAll(); c.dataset.timed = 1;
+      over = true; battleDone(); drawAll();
       status.textContent = rs.battleFaces ? '' : battleOver(b, b.sides);
       return;
     }
@@ -5047,7 +5047,7 @@ function playOneTurn(own) {
   // online: the computers' code plays this player's turn here, as their orders (recorded), and End Turn sends them
   if (G.online) { if (ONL.sent || !onlineCanMove()) return false; HO.aiOf(G).turn(G, me()); renderPanel(); draw(); doEndTurn(true); return true; }
   const ao = HO.rules(G).autoPlayOwn;
-  if (own === true || !(ao && ao.turn)) { me().auto = true; doEndTurn(); me().auto = false; return true; }
+  if (own === true || !(ao && ao.turn)) { const p = me(), was = p.auto; p.auto = true; doEndTurn(); p.auto = !!was; return true; }
   if (plannedNow()) { if (T.onePlanned) T.onePlanned(); return false; }
   const m = PLANNED.get(G) || {}; m[G.players.indexOf(me())] = G.year; PLANNED.set(G, m);
   if (T.calculating) T.calculating();
@@ -5235,23 +5235,59 @@ function openAutoPlayCompare(back) {
   }
   modal('How the versions differ', el('div', null, list, el('div', { class: 'btns right' }, el('button', { type: 'button', onclick: () => { closeModal(); if (back) back(); } }, back ? 'Back' : 'OK'))), { cls: 'mid' });
 }
-// The run going on (one at a time). 3.0.1 and the Mac's 4.0.5 keep Auto Play in the saved game (rs.autoOpens): save() writes it while the run lasts, a window
-// open only holds it up (IdleTheHo waits for a dialog), and only the Auto Play window ends it. o.resume: a game opened with it on, its reports paged first.
+// ---------- Auto Play as 2.0 and 3.0.1 keep it (rs.autoStates) ----------
+// A player's state is kept in the game (Mac 2.0.1 ChangeAutoPlay @1014f2, the header's +0x282; DOS, Windows, the Amiga and 3.0.1 the same): 3 "Have
+// computer play for me" (p.auto), 2 "Just mark me done every turn" (p.autoMark), 1 his own turns. With it on, the game goes on by itself, from the moment it
+// is open: every Polling Time (PollNextTurn @100eaa: never in 2000) the turn ends if every message has been read or Show Event Messages is off, and each
+// message turns by itself after the window's seconds (IdleTheHo @150c3a). An open window holds it up, and it goes on after it; a battle's window closes itself
+// after the same seconds (DoOneBattle @d07d0). It stops when "I'll play my own turns, thank you." is chosen.
+const keepsAuto = () => !!G && !G.online && (HO.rules(G).autoStates || []).includes(HO.rules(G).id);
+function autoState(p) { p = p || (G && me()); return !p || !p.human || !p.alive || p.surrendered ? 1 : p.auto ? 3 : p.autoMark ? 2 : 1; }
+function setAutoState(n) {
+  const p = me(); p.auto = n === 3; if (n === 2) p.autoMark = true; else delete p.autoMark;
+  AUTO.msg = null; save();
+}
+const AUTO = { poll: Date.now(), msg: null, at: 0, turn: null, sent: 0 };
+// the battle window on the screen has shown its last shot (each skin's own says so)
+function battleDone() { UI.battleEnd = { win: UI.modal, at: Date.now() }; }
+function autoIdle() {
+  const now = Date.now(), secs = (Prefs.autoSecs != null ? Prefs.autoSecs : 2) * 1000, due = now - AUTO.poll >= (Prefs.poll != null ? Prefs.poll : ((HO.rules(G).options || {}).poll || {}).def || 8) * 1000;
+  if (due) AUTO.poll = now;
+  if (autoState() === 1 || looking() || (G.over && !HO.playOn(G))) return;
+  if (UI.modal) { const e = UI.battleEnd; if (e && e.win === UI.modal && now - e.at >= secs) closeModal(); return; }
+  if (document.querySelector('.scrim, #handover:not([hidden]), #titlescreen:not([hidden])')) return;
+  if (UI.inbox && UI.msgIdx < UI.inbox.length) {
+    const m = UI.inbox[UI.msgIdx];
+    if (AUTO.msg !== m) { AUTO.msg = m; AUTO.at = now; if (secs) return; }
+    if (now - AUTO.at >= secs) { AUTO.msg = null; UI.msgIdx++; renderMsg(); draw(); }
+    return;
+  }
+  if (!due || G.year === 2000 || (AUTO.turn === G.turn && now - AUTO.sent < 10000)) return; // (a turn already sent: its status window is still up)
+  AUTO.turn = G.turn; AUTO.sent = now; doEndTurn(true);
+}
+setInterval(() => { if (keepsAuto() && me()) autoIdle(); }, 200);
+// The run going on (one at a time), for the other rulesets. The Mac's 4.0.5 has "the computer plays" in the saved game (rs.autoOpens): save() writes it while the run
+// lasts, a window open only holds it up, and only the Auto Play window ends it. o.resume: a game opened with it on, its reports paged first.
 let AUTORUN = null, AUTOWAS = null;
 const autoKept = (o) => G && !G.online && !hotSeat() && o.turns === Infinity && HO.rules(G).autoOpens ? HO.rules(G).autoOpens : null;
-const autoNow = () => { const o = AUTOWAS || AUTORUN, p = me(); return o ? (o.computer ? 'computer' : o.won ? 'until' : 'done') : p && p.auto ? 'computer' : p && p.done301 ? 'done' : null; };
+// what the Auto Play window opens on: 'computer', 'done', 'until' (4.0.5's third) or null, one's own turns
+const autoNow = () => { const o = AUTOWAS || AUTORUN; return o ? (o.computer ? 'computer' : o.won ? 'until' : 'done') : { 3: 'computer', 2: 'done' }[autoState()] || null; };
 function autoOver(o) { if (AUTORUN !== o) return; AUTORUN = null; if (o.kept && G) save(); }
 function runAutoPlay(o) {
+  if (keepsAuto()) {
+    if (!o.stopButton && o.turns > 1000 && !o.won && !o.lost && !o.news) { if (o.every != null) Prefs.autoSecs = o.every; setAutoState(o.computer ? 3 : 2); return; }
+    if (autoState() !== 1) setAutoState(1); // (another version's way, from the picker)
+  }
   let n = 0;
   if (AUTORUN) AUTORUN.stopped = true;
   AUTORUN = o; o.kept = !!autoKept(o); const game = G, holds = HO.rules(G).autoTimed && !G.online && !hotSeat();
-  // rs.autoTimed (3.0.1, 4.0.x): a window holds the run up, and a battle's result (3.0.1 @e0aee, 4.0.x @6094e, FUN_00422339) or the radical cards (@1529e2, FUN_00471587) take OK
-  // by themselves after the Auto Play seconds (else five minutes: TIMEDOKMODALFILTER). [data-timed]: what each skin marks when its window waits for OK.
+  // rs.autoTimed (4.0.x; 3.0.1 when it is run another version's way): a window holds the run up, and a battle's result (battleDone; 3.0.1 @e0aee, 4.0.x @6094e, FUN_00422339) or the radical cards (@1529e2, FUN_00471587) take OK
+  // by themselves after the Auto Play seconds (else five minutes: TIMEDOKMODALFILTER). [data-timed]: the cards' OK.
   let seen = null, since = 0;
   const held = (f) => {
     if (!holds || o.stopped || G !== game || G.over || !UI.modal) return false;
-    const t = UI.modal.querySelector('[data-timed]'); if (t !== seen) { seen = t; since = Date.now(); }
-    if (t && Date.now() - since >= o.every * 1000) { seen = null; if (t.tagName === 'FORM') t.requestSubmit(); else if (t.tagName === 'BUTTON') t.click(); else closeModal(); }
+    const t = UI.modal.querySelector('[data-timed]'), e = UI.battleEnd; if (t !== seen) { seen = t; since = Date.now(); }
+    if (t && Date.now() - since >= o.every * 1000) { seen = null; if (t.tagName === 'FORM') t.requestSubmit(); else t.click(); } else if (!t && e && e.win === UI.modal && Date.now() - e.at >= o.every * 1000) closeModal();
     setTimeout(f, 100); return true;
   };
   // the STOP button (iOS), over the map while auto play runs
@@ -5290,17 +5326,16 @@ function runAutoPlay(o) {
   };
   if (o.resume) clickThrough(step); else step();
 }
-// A game opened with Auto Play on in it: 3.0.1 and the Mac's 4.0.5 page its reports and play on (seen in both, 24 Dec 2026); the patch (fix 'autoOpens') asks first, with their own window
+// A game opened with Auto Play on in it: 2.0's and 3.0.1's go on by themselves (autoIdle, above), and the Mac's 4.0.5 pages its reports and plays on (seen in 3.0.1 and
+// 4.0.5, 24 Dec 2026). The patch (fix 'autoOpens': 3.0.1, Mac 4.0.5) asks first, with the version's own window: nothing goes on while it is open
 function resumeAuto() {
-  const f = !G.over && !G.online && !hotSeat() && !looking() && me().alive && HO.rules(G).autoOpens, k = f && f(G, me()); if (!k) return;
+  if (keepsAuto()) { if (autoState() !== 1 && HO.fixed(G, 'autoOpens') && !looking() && !G.over) openAutoPlay(); return; }
+  if (G.over || G.online || hotSeat() || looking() || !me().alive || !HO.rules(G).autoOpens || !HO.rules(G).autoOpens(G, me())) return;
   if (HO.fixed(G, 'autoOpens')) {
-    openAutoPlay(); me().auto = false; delete me().done301;
+    openAutoPlay(); me().auto = false;
     const game = G, kept = () => { if (G !== game || AUTORUN) return; if (UI.modal) setTimeout(kept, 200); else save(); }; kept(); return; // (the saved game keeps it until the window is answered)
   }
-  if (G.year === 2000 && HO.rules(G).autoAfter2000) { // (3.0.1: the person ends the first turn, and it plays on from 2010)
-    const game = G, wait = () => { if (G !== game || AUTORUN || !f(G, me())) return; if (G.year === 2000 || UI.modal) setTimeout(wait, 200); else resumeAuto(); }; wait(); return;
-  }
-  me().auto = false; delete me().done301; runAutoPlay({ turns: Infinity, computer: k === 'computer', every: Prefs.autoSecs != null ? Prefs.autoSecs : 2, resume: true });
+  me().auto = false; runAutoPlay({ turns: Infinity, computer: true, every: Prefs.autoSecs != null ? Prefs.autoSecs : 2, resume: true });
 }
 // ---------- the originals' own windows (each where its ruleset says so) ----------
 // The auto play settings (rs.autoPlaySettings, rs.autoPlayRange): two
@@ -6469,6 +6504,25 @@ function dosInWindows(u, go) {
     el('div', { class: 'btns right' }, own, ...(patch ? [was, right] : [right, was]))), { cls: 'mid' });
   (patch ? right : was).focus();
 }
+// a DOS or Windows 2.0 game opened in the Amiga 2.1's look: the 2.1 opens a PC's file (its own reader, js/gamefile20.js, by the Amiga's
+// rules) but finds no year in it (report 10's long at +4, which DOS leaves 0): no year card, and Reports shows the file's first two
+// reports alone; and a file whose people have no names yet it lets nobody into (DOSNAME and MILKYWAY on the English 2.1, 24 Dec 2026,
+// private repo audit/game-files-20/). As the program did it, or by the patch (pcYear, pcName: js/rules-amiga.js), asked each time as
+// dosInWindows asks; the patch box of New Game (ho5.patch) decides which comes first (Jake, 24 Dec 2026). go(the game's text) opens it
+function pcInAmiga21(u, from, go, other) {
+  const A = window.HOGameFile20; if (!A || !window.HOSKINS || window.HOSKINS.current !== 'amiga21') return other();
+  const patch = lsGet('ho5.patch') === '1', b = (words, cls, f) => el('button', { type: 'button', class: cls, onclick: () => { closeModal(); f(); } }, words);
+  let blank = false; try { blank = A.noNames(u); } catch (x) { return other(); }
+  const read = (fix) => { let g; try { g = A.toGame(HO, u, Object.assign({ rules: 'amiga', lang: titleLang() }, fix ? { pcYear: true, name: lsGet('ho5.name') || '' } : {})); } catch (x) { console.warn(x); toast('That game file couldn’t be read.'); return; } go(HO.save(g)); };
+  const refuse = () => modal('Open', el('div', null, el('p', { style: 'white-space: pre-line' }, 'Sorry! But it is too late to enter your name\nThe game has already passed year 2000.\nSo you can`t enter anymore\nOtherwise: Too many fingers on keyboard error?'),
+    el('p', null, 'The unofficial patch lets you in under your own name.'), el('div', { class: 'btns right' }, b('Ok, ok', '', () => {}))), { cls: 'mid alert' });
+  const own = b('Its own look', 'quiet', () => { UI.ownLook = true; other(); }), was = b('As the original did', patch ? 'quiet' : '', () => blank ? refuse() : read(false)), right = b('Find the year (patch)', patch ? '' : 'quiet', () => read(true));
+  modal('Open', el('div', null, el('p', null, `This game was saved by Spaceward Ho! ${(FROM20[from] || FROM20.dos)[0]}. The Amiga’s 2.1 opens it too, but the original couldn’t find the year in it: there is no year card, and the Reports window shows only the file’s first two reports.`),
+    blank ? el('p', null, 'Nobody in it has a name yet (the DOS version writes one when its player joins), so the original let nobody in: “too late to enter your name”.') : null,
+    el('p', null, blank ? 'The unofficial patch finds the year and lets you in under your own name.' : 'The unofficial patch finds the year.'),
+    el('div', { class: 'btns right' }, own, ...(patch ? [was, right] : [right, was]))), { cls: 'mid' });
+  (patch ? right : was).focus();
+}
 // (f: a file, or the list chosen: 4.0.5's game and its History are two)
 function gameFile(f, next) {
   const L = f instanceof File ? [f] : [...f];
@@ -6485,10 +6539,11 @@ function gameFile(f, next) {
       const text = () => u.subarray(0, 4096).includes(0) ? toast('That file isn’t a saved game this remake can read.') : next(new TextDecoder().decode(u), false);
       return window.HOMACSAVE ? macFile(u, f.name || '', (t, old) => t == null ? text() : next(t, old), more) : text();
     }
-    dosInWindows(u, (u) => {
+    // (in the Amiga 2.1's look, it is asked how first: pcInAmiga21; its 'amiga' is the program that opened it, so the look isn't asked again)
+    pcInAmiga21(u, O.from(u), (t) => next(t, 'amiga'), () => dosInWindows(u, (u) => {
       let g; try { g = O.convert(u, { name: lsGet('ho5.name') || '' }).G; } catch (x) { console.warn(x); toast(x.empty ? 'Nobody has joined the game in that file yet. Join it in the original first.' : 'That file isn’t a saved game this remake can read.'); return; }
       withFile(g, u).then(() => next(HO.save(g), O.from(u)));
-    });
+    }));
   }, () => toast('That file couldn’t be read.'));
 }
 function openSavedGames(id) {
@@ -8016,8 +8071,8 @@ function save(urgent) {
   // every game has an id (its creation time), which names its slot in Saved
   // Games and its copy in the account
   if (!G.gameId) G.gameId = Date.now();
-  const run = AUTORUN && AUTORUN.kept && !AUTORUN.stopped ? AUTORUN : null, q = me(); if (run) { if (run.computer) q.auto = true; else if (G.rules === '301') q.done301 = true; }
-  const json = HO.save(G); if (run) { q.auto = false; delete q.done301; }
+  const run = AUTORUN && AUTORUN.kept && !AUTORUN.stopped ? AUTORUN : null, q = me(); if (run && run.computer) q.auto = true;
+  const json = HO.save(G); if (run) q.auto = false;
   try { localStorage.setItem('ho5.save', json); localStorage.setItem('ho5.save.when', String(Date.now())); } catch (e) {}
   // online: the turn's orders so far, so a reload (or another skin) goes on from them
   if (G.online && OL() && OL().recording && ONL.id === G.online.id) try { localStorage.setItem(turnKey(ONL.id), JSON.stringify({ turn: ONL.turn, log: OL().orders() })); } catch (e) {}
@@ -8460,7 +8515,7 @@ window.addEventListener('DOMContentLoaded', () => {
     // (and the windows tools/ui-lang-audit.js opens in every skin and language)
     openPrefs, openAccount, openHall, hasHall, openMasterList, openRanks, openPoints, awardEditionPoints, recordHall, aiHallRecord, openAIHall, to405, to505, profile, rankOf, renamePlayer, renameChoice, leftoverGate, autoPlayOwn, openAutoPlayPicker, gameCenterRec, // (profile, rankOf: the rank window a skin draws itself)
     arrivesText, markedLine, hallTables, playAgain, openTemperature, compareWords, tl, CMP_EN, CMP_ICONS, openSkillsList: () => openSkills(), hasCloud: () => !!CLOUD, cloudHall: (kind, order, rules) => CLOUD.hallTop(rules || G.rules, kind, order), hallRulesets, hallLocal, hallDate, hallOf, hallEdition, cloudError: (e) => CLOUD.errorText(e), cloudUser: () => cloudUser(), // (what the iOS skin's own fleet list, Hall and Master Point List need)
-    openGameCenter, switchPlayers, openFleetList, openStarList, exploredText, exploredData, openGive, openChat, winWords, others, menuDim, chatLimitToast, openNameStar, findRoute, autoRoute, autoNow, runAutoPlay, autoPlaySliders, autoPlayWhere, openAutoPlaySettings, // (what a skin's own Give, Message, Dip and Surrender windows need)
+    openGameCenter, switchPlayers, autoState, setAutoState, battleOver: battleDone, keepsAuto, openFleetList, openStarList, exploredText, exploredData, openGive, openChat, winWords, others, menuDim, chatLimitToast, openNameStar, findRoute, autoRoute, autoNow, runAutoPlay, autoPlaySliders, autoPlayWhere, openAutoPlaySettings, // (what a skin's own Give, Message, Dip and Surrender windows need)
     toggleArmageddon, openSkin, openSounds, openLanguage, openAutoPlay, openDip, openSurrender, openSavedGames, closeScreen, openPatchNotes, openSwitchRules,
     shiftItem, translationNotice, translationUrl, sendChatLine,
     classic(name, fn, ...a) { skipSkinWin = name; try { return fn(...a); } finally { skipSkinWin = null; } },

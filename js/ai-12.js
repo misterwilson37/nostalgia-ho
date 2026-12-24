@@ -439,8 +439,9 @@ function addColonySupportActions(C) {
     }
     if (s.metal > 0) {
       const need = trunc(((Math.floor(s.metal) + 25) ** 2 + 224) / 225);
-      if (c === 8) addAction(C, 7, 75, sid, C.iq === 1 ? need : Math.min(need, 7500));
-      else if (c > 8) addAction(C, 7, 30, sid, Math.min(need, 2500));
+      // (what it is by now: a colony just left to die, 6, gets no mining money. @905a6 in 1.2F and 2.0.1, FUN_1020 in Windows, reads it again; found 24 Dec 2026 in DOS 2.0 on two PCs, $13 and one share in a thousand)
+      if (cls[sid] === 8) addAction(C, 7, 75, sid, C.iq === 1 ? need : Math.min(need, 7500));
+      else if (cls[sid] > 8) addAction(C, 7, 30, sid, Math.min(need, 2500));
     }
   }
 }

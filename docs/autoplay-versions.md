@@ -22,7 +22,7 @@ Auto play follows the game's version, not its look. Play 5.0.5 in the 1.0 look a
 |---|---|---|---|---|---|---|
 | Has auto play | No | Yes: Options → Auto Play | Yes: Options → Auto Play | Yes: Options → Auto Play | Yes: Auto Play… and Play One Turn For Me | Yes: gear → Auto Play |
 | Choices | — | Have computer play for me / Just mark me done every turn / I'll play my own turns | same three | the three, plus **Mark me done until something interesting happens** | Have Computer Play For Me / Just End My Turns | Computer Play For Me / Just End My Turns Only |
-| Stops when something interesting happens | — | No. It runs until you open a window (the remake also adds STOP) | No, same as 2.0 | Only with the fourth choice, which ends your turns | One check box: **Turn Off When Something Interesting Happens** (on at first) | Same check box (on at first) |
+| Stops when something interesting happens | — | No. It waits while a window is open, and stops only when you choose your own turns | No, same as 2.0 | Only with the fourth choice, which ends your turns | One check box: **Turn Off When Something Interesting Happens** (on at first) | Same check box (on at first) |
 | Message timing | — | "event messages disappear after" 0–15 seconds, first 2 | 0–15 s, first 2 | 0–15 s, first 2 on the Mac; the remake's Windows 95 slider runs 0–10 | "Click through messages every" 0–10 s, first 4 | 0–10 s, first 4 |
 | Settings (Config…) | — | None | Friendly–Aggressive 0–10, No Defense–Dig In 0–100. Usable only with "Have computer play" | Same two sliders (see the note below) | Same two sliders on the window itself, both 0–100, first 50 and 50 | Same as 5.0.5 |
 | Play one turn | — | No | No | No | Yes: the computer plans your turn and leaves it to you to end; once a turn (the Palm says so if asked again) | Yes (Play One Turn), the same |
@@ -38,12 +38,16 @@ Auto play follows the game's version, not its look. Play 5.0.5 in the 1.0 look a
 - **1.0 and 1.2.** Their menus have no auto play. The 1.2 program does contain auto play strings, but they appear to be network administrator text, so the remake treats 1.2 as having none.
 - **"Something interesting."** In the remake this means a battle report or a news message. The originals decided it in their own code, so their exact triggers may differ.
 - **Play one turn plans; it doesn't end the turn** (22 Dec 2026, from the code: 5.0.5 FUN_10066bb0, the Palm FUN_0002d14a, iOS `computerPlayMyTurn`; seen on the Palm emulator). The computer writes your orders and you look them over and end the turn yourself. A second ask in the same turn does nothing, and the Palm shows "The computer has already calculated your move for this turn." The remake's own style still plays and ends one turn.
-- **One-player games only.** Auto play is offered only when you're the only human. Play One Turn works anywhere.
+- **Auto Play is a state of the game** (24 Dec 2026, from the running 2.0.1, DOS 2.0 and Windows 2.0, and PollNextTurn's code). In 2.0 and 3.0.1 the choice is kept with the player in the saved game. Such a game goes on by itself as soon as it is open: each message goes after the seconds you set, then the turn
+  ends at the next look at the file (Set Polling Time). A window that is open holds it. It doesn't act in 2000. The remake does the same by those versions' rules (`autoStates` in `js/rules-dos.js`; `autoState` and `autoIdle` in `js/skins/classic/ui.js`; `node tools/autoplay-run.js`). The Mac's 4.0.5 has only "the computer plays" in its file, and goes on from it too (seen in the program; `resumeAuto`); Windows' opens with it off. The unofficial patch (3.0.1, Mac 4.0.5: `autoOpens`) opens the Auto Play window first instead. A battle window closes by itself after the
+  seconds in the Mac, DOS, Windows 3.1, Windows 95 and Amiga looks (4.0.5's radical cards too); in the others (1.0, iOS, the Palm) a battle waits for you to close it.
+- **One-player games only, but for 2.0 and 3.0.1.** Elsewhere auto play is offered only when you're the only human. Play One Turn works anywhere.
 
 ## Sources
 
 The code comments carry the decompile references:
 
+- 2.0 and 3.0.1, going on by itself: `js/skins/classic/ui.js` `autoIdle`.
 - 2.0: `js/skins/dos/ui.js` `autoPlayDos`, `js/skins/mac12/ui.js` `autoPlay20`.
 - 3.0.1: `doAutoPlayDialog` @143f70 and `ConfigAutoplaySBResponse` (`js/skins/mac12/ui.js` `autoPlay301`, `js/rules-301.js`).
 - 4.0.5: dialogs 379 and 380 (Windows: `js/skins/w95/screen.js`), DLOG 4020 and 4021 (Mac: `js/skins/mac12/ui.js` `autoPlay405`), `FUN_00404c4e` and `DoConfigAutoPlayDialog` @10440e (`js/rules-405.js`, `js/rules-mac405.js`).

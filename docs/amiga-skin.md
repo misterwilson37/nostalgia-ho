@@ -723,9 +723,12 @@ the title screen. The same file was then opened in the English 2.1.
     English 2.1's lower rows are from Jake's captures in play, a state the 2.0 hasn't been seen in (open). ~~A PC file in the 2.1~~ **read and seen 24 Dec 2026**: its conversion (`FUN_0010afe4`) swaps report 10's +4, which
     DOS writes 0, so the 2.1 finds no year there either and words the report "The game has been updated to the year 0." (DOS's
     MILKYWAY as the remake writes it, with a name, on the English 2.1; DOS's own file it refuses: the human's name is blank, "too
-    late to enter your name"; private repo 9df2a248). `js/gamefile20.js` reads a PC file so for the 2.1, but the page opens a PC file
-    with `js/ho2-save.js` (job 3's), which takes the year from the word, so the page still opens one in the 2.1 with its card
-    (open: the DOS reader or the page's choice of reader would have to know the version: for Jake);
+    late to enter your name"; private repo 9df2a248). Later the same day: a real DOS save with a name (made in DOSBox) opens with no year card and the first two
+    reports alone (the credits), and a blank-name one is refused ("too late to enter your name"). The page now asks, when a
+    DOS or Windows save is opened in the 2.1's look (`pcInAmiga21`, as Jake chose: unpatched as the original, the patch's
+    `pcYear` and `pcName`, or its own look), and opens it with the Amiga's reader by the Amiga's rules; tried on the page
+    with both files in English and German (the unpatched DOSNAME as the English 2.1 shows it; the patch's with its year
+    card; the refusal in the 2.1's words);
     the 2.1's bookkeeping changes (a dying player's status 4 in the file, the
     token's range; not shown in play) not in the ruleset; the 2.1's clock box at opening.
   - ~~The 2.0's report card~~ **built 24 Dec 2026**: x 244-428, rows 164-242 (the remake had 243 and 166-244), its picture's clear

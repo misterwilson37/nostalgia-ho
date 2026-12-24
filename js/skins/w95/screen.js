@@ -1053,10 +1053,10 @@ function autoPlayDialog() {
   dl.by[1168].addEventListener('click', () => { const under = keepUnder(); a.closeModal(); if (configDialog(() => autoPlayDialog(), under)) return; if (a.openAutoPlaySettings) a.openAutoPlaySettings(() => autoPlayDialog()); });
   dl.by[1].addEventListener('click', () => {
     AP.mode = Math.max(0, R.findIndex(r => r && r.checked)); AP.every = +bar.value;
-    a.closeModal(); if (AP.mode && a.me().auto) { a.me().auto = false; a.save(); }
+    a.closeModal(); if (AP.mode === 3 && a.G && !a.G.over) a.setAutoState(1);
     if (AP.mode === 3 || !a.G || a.G.over) return;
     const stop = AP.mode === 2;
-    a.runAutoPlay({ turns: Infinity, computer: AP.mode === 0, won: stop, lost: stop, news: stop, every: AP.every, stopButton: true });
+    a.runAutoPlay({ turns: Infinity, computer: AP.mode === 0, won: stop, lost: stop, news: stop, every: AP.every, stopButton: !a.keepsAuto() /* (2.0's and 3.0.1's rules keep it in the game) */ });
   });
   showDlg(dl, 'Auto Play Options');
 }
@@ -1800,7 +1800,7 @@ function battleWindow95(b, k) {
   const finish = () => {
     if (stop) return;
     for (const r of b.rounds) for (const ev of r) apply(ev);
-    pop = fPop; done = true; btn.dataset.timed = 1;
+    pop = fPop; done = true; A().battleOver();
     [0, 1].forEach(ci => { if (!hidden[ci]) cols[ci].forEach(gr => drawGroup(gr)); });
     [0, 1].forEach(ci => {
       const o = owners[ci]; if (o == null) return;

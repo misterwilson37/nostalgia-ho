@@ -111,12 +111,12 @@ function build(G, kind, R0, keptYear) {
 
   // the header
   const S = new Out(0x61a, mac), done = (p) => p.human && G.done && G.done.includes(p.id), T = rs.compare ? HO.compareTable(G) : G.players.map(p => p.alive && !p.surrendered && !p.dying ? D().compare.values(G, p) : Array(9).fill(-1)); // (1.2 keeps the figures too, though it has no window for them)
-  S.w(0, nP); S.w(2, 20 - nC); S.w(4, nP - nC); S.w(6, nC); S.l(8, G.year); S.w(0xc, 0);
+  S.w(0, nP); S.w(2, 20 - nC); S.w(4, nP - nC); S.w(6, nC); S.l(8, G.year); S.w(0xc, G.year === 2000 ? 0xffff : 0); // (CreateGalaxy @e0004: -1 until the game is started, so that the program asks "… players. Start the game?" or about playing alone; 0 from then on)
   const won = G.wonFile != null ? G.wonFile : G.over && G.winner != null ? G.winner : -1; S.w(0xe, num(won)); S.l(0x10, won >= 0 ? G.winYear != null ? G.winYear : G.year : -1);
   for (let i = 0; i < 20; i++) {
     const p = P[i]; S.l(0x232 + 4 * i, 1990); S.w(0x282 + 2 * i, 1); S.w(0x2d2 + 2 * i, i); if (!p) continue;
-    S.s(0x16 + 16 * i, 16, p.name); if (p.human) S.s(0x156 + 9 * i, 9, p.pw || ''); /* (the password: rs.login) */ S.w(0x20a + 2 * i, p.female ? 500 : 0); S.l(0x232 + 4 * i, p.human && p.auto && p.alive ? 9990 : done(p) ? G.year : G.year - 10);
-    S.w(0x282 + 2 * i, !p.alive || p.surrendered ? p.outYear || G.year - 10 : p.dying ? 5 : p.human && p.auto ? 3 /* (Auto Play) */ : 1); S.w(0x2d2 + 2 * i, p.face || 0); S.w(0x2fa + 2 * i, Math.max(0, STARTS.indexOf(p.start || p.skill || 'normal'))); S.w(0x322 + 2 * i, 900);
+    S.s(0x16 + 16 * i, 16, p.name); if (p.human) S.s(0x156 + 9 * i, 9, p.pw || ''); /* (the password: rs.login) */ S.w(0x20a + 2 * i, p.female ? 500 : 0); S.l(0x232 + 4 * i, p.human && p.doneTo > G.year ? p.doneTo : done(p) ? G.year : G.year - 10);
+    S.w(0x282 + 2 * i, !p.alive || p.surrendered ? p.outYear || G.year - 10 : p.dying ? 5 : p.human && p.auto ? 3 : p.human && p.autoMark ? 2 /* (Auto Play: played by the computer, or only marked done) */ : 1); S.w(0x2d2 + 2 * i, p.face || 0); S.w(0x2fa + 2 * i, Math.max(0, STARTS.indexOf(p.start || p.skill || 'normal'))); S.w(0x322 + 2 * i, 900);
     if (!start) T[p.id].forEach((v, k) => S.l(0x34a + 4 * (20 * k + i), Math.round(v) + (k === 2 && v >= 0 ? 2 : 0) /* (the budget's rows: Savings and Technology count) */));
   }
   c.GMS1 = S.b;
