@@ -6,7 +6,7 @@
 'use strict';
 const HO = require('../js/engine.js'), fs = require('fs'), path = require('path'); Object.assign(HO.DATA, require('../js/data.js'));
 for (const f of fs.readdirSync(path.join(__dirname, '../js'))) if (/^(rules|ai)-.*\.js$|^languages\.js$/.test(f)) require('../js/' + f);
-const S = require('../js/switch-rules.js'), HO2 = require('../js/ho2-save.js'), W = require('../js/ho2-write.js'), { open } = require('./save-compare-20.js'), before = +process.argv[2] || 18, after = +process.argv[3] || 25; let bad = 0, n = 0, saved = 0;
+const S = require('../js/switch-rules.js'), HO2 = require('../js/ho2-save.js'), H4 = require('../js/ho4-save.js'), W = require('../js/ho2-write.js'), { open } = require('./save-compare-20.js'), before = +process.argv[2] || 18, after = +process.argv[3] || 25; let bad = 0, n = 0, saved = 0;
 const WRITES = { 12: { bin: true }, mac20: { bin: true }, dos: {} };
 const no = (what) => { bad++; console.log('BAD  ' + what); }, copy = (G) => HO.load(HO.save(G));
 const sorted = (x) => Array.isArray(x) ? x.map(sorted) : x && typeof x === 'object' ? Object.fromEntries(Object.keys(x).sort().map(k => [k, sorted(x[k])])) : x;
@@ -25,16 +25,21 @@ for (const g of S.GROUPS) for (const from of g.rules) {
     // saved as the original's own file and opened again: the same players, stars, money and rules (1.2 begins every new game with one computer, and its files once couldn't hold more)
     if (WRITES[to]) try { const o = await W.write(copy(A), WRITES[to]), C = HO2.convert((await open(o.bytes)).game).G, sum = (G) => JSON.stringify([G.rules, G.year, G.stars.length, G.players.map(p => [p.name, p.savings, p.metal]).sort()]);
       if (sum(C) !== sum(A)) no(`${at}, saved and opened: ${sum(A).slice(0, 200)} -> ${sum(C).slice(0, 200)}`); saved++; } catch (e) { no(`${at}, saved and opened: ${e.message}`); }
+    if (g.id === '4.0.5') try { const o = H4.compose(copy(A), null), C = H4.convert({ sh4: Uint8Array.from(o.data), rules: to }).G, sum = (G) => JSON.stringify([G.rules, G.year, G.stars.length, G.players.map(p => [p.name, p.savings, p.metal])]);
+      if (sum(C) !== sum(A) || H4.ofWindows(Uint8Array.from(o.data)) !== (to === '405')) no(`${at}, saved and opened: ${sum(A).slice(0, 200)} -> ${sum(C).slice(0, 200)}`); saved++; } catch (e) { no(`${at}, saved and opened: ${e.message}`); }
     if (A.rules !== to || HO.rules(A).id !== to) no(at + ': still the old rules');
     try { const T = HO.compareTable && HO.rules(A).compare ? HO.compareTable(A) : null; if (T && T.some((r, i) => A.players[i].alive && r.some(v => !Number.isFinite(v)))) no(at + ': Compare Players has no figures');
       const y = A.year; for (let i = 0; i < after && !A.over; i++) HO.endTurn(A); if (!A.over && A.year !== y + 10 * after) no(`${at}: stopped at ${A.year}`);
       const nan = JSON.stringify(A, (k, v) => typeof v === 'number' && !Number.isFinite(v) ? 'NOT A NUMBER' : v); if (nan.includes('NOT A NUMBER')) no(at + ': a figure is not a number'); } catch (e) { no(`${at}, played on: ${e.stack.split('\n').slice(0, 3).join(' ')}`); }
   }
 }
+{ // a game of Mac 4.0.1's: by 4.0.5's rules while it is Windows', by its own again back on the Mac
+  const G = game('mac405'); G.v401 = true; const A = S.switchRules(copy(G), '405'), a = !!A.v401, B = S.switchRules(A, 'mac405'); if (a || !B.v401 || B.was401) no('4.0.1 to Windows and back');
+}
 { // what mustn't be offered
   const G = game('dos', { computers: 11 }), ten = S.switchable(G).find(v => v.id === '10'); if (!ten || !ten.why) no('13 players offered to 1.0'); if (S.switchable(G).some(v => v.id !== '10' && v.why)) no('13 players kept from a version that takes 20');
   const Q = game('10'), s = Q.stars.find(s => s.owner === 0), d = Q.players[0].designs.find(d => !d.scrapped); s.queue = Array.from({ length: 4 }, () => ({ did: d.id, n: 1 })); if (S.switchable(Q).some(v => !v.why)) no('a queue of four lines offered to a version with three');
-  for (const id of ['301', '405', 'original']) if (S.switchable(HO.newGame({ seed: 1, rules: id, computers: 2, humans: [{ name: 'Ann' }] })).length) no(id + ' is in a group'); // (until jobs 1 and 2 add theirs: change this line with them)
+  for (const id of ['301', 'original']) if (S.switchable(HO.newGame({ seed: 1, rules: id, computers: 2, humans: [{ name: 'Ann' }] })).length) no(id + ' is in a group'); // (3.0.1 stays alone; until job 1 adds 5.0.5's: change this line with it)
   const O = game('dos'); O.online = {}; if (S.switchable(O).length) no('an online game offered');
 }
 console.log(bad ? `${bad} wrong` : `ok   ${n} switches, there and back and played on ${after} turns, ${saved} saved as the original's file and opened again`); process.exit(bad ? 1 : 0);

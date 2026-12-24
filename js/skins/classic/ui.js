@@ -5975,7 +5975,7 @@ function openSwitchRules() {
   } },
     el('p', null, tl('This game is played by the rules of %s. It can go on by those of another version with the same ships and features:', HO.ownRules(G).label)),
     el('fieldset', { class: 'opts' }, el('legend', null, 'Go on by the rules of'), ...rows),
-    el('p', { class: 'note' }, 'Everything stays as it is: planets, ships, money and orders. The new rules count from this turn on, and the game can go back at any time. The skin doesn’t change. Windows 2.0 plays by the rules of DOS 2.0.'),
+    el('p', { class: 'note' }, 'Everything stays as it is: planets, ships, money and orders. The new rules count from this turn on, and the game can go back at any time. The skin doesn’t change.', X.concat({ id: G.rules }).some(x => x.id === 'dos') ? [' ', tl('Windows 2.0 plays by the rules of DOS 2.0.')] : null),
     el('div', { class: 'btns right' }, el('button', { type: 'button', class: 'quiet', onclick: closeModal }, 'Cancel'), el('button', { type: 'submit', disabled: first ? false : 'disabled' }, 'OK')));
   modal('Another version’s rules', f, { cls: 'mid' });
 }
