@@ -76,7 +76,7 @@ const D = E.RULESETS.dos, R12 = E.RULESETS['12'];
 // 4,096 + i and the like, the Mac finds garbage.)
 function staleName(G, w) {
   const s = ((w & 0xffff) ^ 0x8000) - 0x8000;
-  if (s >= 0 && s < 20) { const q = G.players[s]; return q ? q.name : ''; }
+  if (s >= 0 && s < 20) { const q = G.players[G.order20 ? G.order20.indexOf(s) : s]; return q ? q.name : ''; } // (order20: the program's numbers, in a game from its file)
   return '';
 }
 
@@ -97,6 +97,7 @@ const FIXES = D.fixes.filter(f => f.id !== 'orgFuelCount' && f.id !== 'attack16'
 const FLEET201 = D.fleetDesc20At({}); // (MakeFleetDescription @110e28: the name and class whole, Pascal strings; the result cut at 40)
 E.registerRules('mac20', Object.assign({}, D, {
   duelSeed: 'mac', // (as 1.2's: rules-dos battle)
+  computerReports: true, // (every player's list: rules-dos told20)
   // "Please Identify Yourself:" (RegisterOrCreatePlayer @101916): asked when a galaxy is made, and when one is opened in the year 2000 or with more than one person.
   // DoPasswordDlg @1019da: both fields begin empty, 15 letters of a name and 8 of a password (one more plays the click and goes); OK without a name is Cancel.
   // CheckPassword @101bb8 compares with EqualString, capitals and accents the same. ALRT 3010 for a wrong password or a computer's name, 3060 for a name not in the game

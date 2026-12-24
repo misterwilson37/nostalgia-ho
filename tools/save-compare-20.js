@@ -52,13 +52,24 @@ if (require.main === module) (async () => {
     const kept = files[i].replace(/-\d{4}\.\w+$/, '.names.json'); if (kept !== files[i] && fs.existsSync(kept)) (G.opts = G.opts || {}).namesKept = JSON.parse(fs.readFileSync(kept, 'utf8'));
     if (process.env.HOOK) require(path.resolve(process.env.HOOK))(G, HO, i);
     global.PIN = PIN; HO.endTurn(G); global.PIN = null; global.SEED = null;
-    const out = await W.write(G), got = fields(PC(a.file) ? HO2.chunks(out.bytes) : MAC.records(out.file).records || MAC.records(out.file));
+    // who is out and who has won: told as a person opens the turn (the record's +0x40 is 1 then), which the harness doesn't do for people it isn't at the screen as; the remake tells it in the turn. Left out of the file here
+    // when the original hadn't told it, so that what comes after stands in the same places
+    const whole = G.players.map(p => [p.inbox, p.reportLog]), END = /has just been eliminated from the game\.$|^You have just been eliminated|has just won the game\.$|^Congratulations! You have just won/, untold = (c, n) => c['PLR' + (1000 + n)].readInt16LE(0x40) !== 1;
+    N.forEach((n, id) => { const p = G.players[id]; if (!p.human) return; if (untold(b.records, n)) p.inbox = p.inbox.filter(m => !END.test(m.text)); if (untold(a.records, n)) p.reportLog = (p.reportLog || []).filter(m => m.r20 !== -1); });
+    const out = await W.write(G); G.players.forEach((p, i) => { [p.inbox, p.reportLog] = whole[i]; });
+    const got = fields(PC(a.file) ? HO2.chunks(out.bytes) : MAC.records(out.file).records || MAC.records(out.file));
     // each person's own reports: what one side has and the other hasn't, or the two lists when only their order differs
     const WG = HO2.convert(b.game).G, reports = (g, n) => g.players[g.order20.indexOf(n)].inbox.map(m => m.text);
     for (let n = a.records.GMS1.readInt16LE(6); n < N.length; n++) {
       const ta = reports(WG, n), tb = reports(G, n), left = ta.slice(), extra = tb.filter(t => { const x = left.indexOf(t); if (x >= 0) { left.splice(x, 1); return false; } return true; }), same = String(ta) === String(tb), k = `[${G.players[N.indexOf(n)].name}] reports`;
       want[k] = left.join(' / ') || (same ? 'ok' : extra.length ? '-' : 'ORDER ' + ta.join(' / ')); got[k] = extra.join(' / ') || (same ? 'ok' : left.length ? '-' : 'ORDER ' + tb.join(' / '));
     }
+    // every player's list as the file holds it, the computers' too: how many, then each record's code, +2, +4 and the words or the text at +8 (a report with neither keeps the bytes that were there)
+    // (a battle's number is the program's: the Mac takes a random one, UniqueID, so it stands here as which fight it was)
+    const fight = (c, no) => { const x = c['BTL' + no]; return x ? `<star ${x.readInt16LE(0xb2)}, ${x.readInt16LE(0)} v ${x.readInt16LE(2)}, ${x.readInt32LE(0xb4)}>` : no; };
+    const lists = (c, o) => N.forEach((id, n) => { const P = c['PLR' + (1000 + n)], K = `[${G.players[N.indexOf(n)].name}] record`; o[K + 's'] = P.readInt16LE(0x4d2);
+      for (let k = 0; k < P.readInt16LE(0x4d2); k++) { const q = 0x4d4 + 49 * k, w = x => P.readInt16LE(q + x); const no = [1009, 1033, 1034, 1035].includes(w(0)); o[`${K} ${k}`] = `${w(0)} ${w(2)} ${no && w(0) !== 1033 && w(0) !== 1034 ? fight(c, P.readInt32LE(q + 4)) : P.readInt32LE(q + 4)} ` + ([1016, 1017, 1019, 1023, 1024, 1025].includes(w(0)) ? JSON.stringify(Buffer.from(P.subarray(q + 8, q + 49)).toString('latin1').replace(/\0[\s\S]*$/, '')) : `${w(8)},${w(10)},${no ? fight(c, w(12)) : w(12)}`); } });
+    lists(b.records, want); lists(PC(a.file) ? HO2.chunks(out.bytes) : MAC.records(out.file).records || MAC.records(out.file), got);
     const keys = [...new Set(Object.keys(want).concat(Object.keys(got)))], bad = keys.filter(k => want[k] !== got[k]); all += keys.length; off += bad.length; if (!bad.length) exact++;
     console.log(`\n== ${path.basename(files[i])} -> ${want.year}: ${keys.length} fields, ${bad.length} differ` + (miss.length ? `; battles only here: ${miss.join(', ')}` : '') + (rows.some(r => !r.used) ? `; battles only there: ${rows.filter(r => !r.used).map(r => `star ${r.star} ${r.A} v ${r.D}`).join(', ')}` : ''));
     for (const k of bad) { const c = k.replace(/\[[^\]]*\]/, '[p]').replace(/(star|view|row|fleet|home|status|cmp\d|battle) .*?(\.\w+)?$/, '$1$2').replace(/type\d+/, 'type'); tally[c] = (tally[c] || 0) + 1; }
