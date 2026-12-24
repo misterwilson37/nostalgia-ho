@@ -22,6 +22,7 @@ const PIECES = 0x96c, GRAPH = 0x414, SEATNAMES = ['Everyone', 'Your Allies', 'Yo
 // Windows 95's 4.0.5 writes the same mail box, the Mac's way round (WriteMail's FUN_0042fc16, FUN_0042fba2 turn each number), but for the galaxy's own length at +0x354, which it leaves 0; its History is as a PC has it. WIN: the file
 // at hand is one of its
 let WIN = false; const RS = () => HO.RULESETS[WIN ? '405' : 'mac405'], { Rec, putS, letters } = HO3._;
+const ownWay = (v) => WIN ? v << 24 | (v & 0xff00) << 8 | v >>> 8 & 0xff00 | v >>> 24 : v; // (who is out, +0x164: the one number Windows' program writes without turning it round, FUN_00478882; seen in its own file, 24 Dec 2026)
 const within = (win, f) => { WIN = win; letters(win); try { return f(); } finally { WIN = false; letters(false); } };
 const ofWindows = (b) => { const h = view(b), go = b.length > BOX && h.getInt16(0) === 0x195 ? h.getInt32(0x178) : 0; return go >= BOX && go + GAL <= b.length && h.getInt32(go + 0x354) === 0; };
 // Each program opens the other's galaxy file as it is, but not its History: CreateAndOrOpenHistoryFile (Mac @1408dc, Windows FUN_00484a42) compares the History's first long with the galaxy's number, its own way round,
@@ -381,7 +382,7 @@ function build(G, kept) {
     if (fresh) { const a = spot(), b = dens === 2 ? spot() : [-1, -1]; r.b(5, rnd(224)).w(0x26, a[0]).w(0x28, a[1]).w(0x2a, b[0]).w(0x2c, b[1]); } return r;
   });
   // ----- the mail box's header (CreateMailboxFile @1429f8; +0x5a the turn all have begun and +0x5c that it is under way, CheckIfWaitingToJoin @141db6: a game whose +0x5a is behind waits for ever)
-  B.l(0x60, bitsOf(people.filter(p => p.auto).map(p => p.id))).l(0x164, year === 2000 ? 0 : bitsOf(P.filter(out).map(p => p.id))).w(0x5a, year).w(0x5c, 1).w(0x7e, year).w(0x17c, shape).w(0x17e, dens).w(0x180, big).w(0x182, iqNo).w(0x184, bits).w(0x186, per).w(0x188, o.timeLimit > 0 ? o.timeLimit : 0).w(0x18e, nC).w(0x1b2, nP).w(0x1b4, people.length).s(0x1be, 0x20, name);
+  B.l(0x60, bitsOf(people.filter(p => p.auto).map(p => p.id))).l(0x164, year === 2000 ? 0 : ownWay(bitsOf(P.filter(out).map(p => p.id)))).w(0x5a, year).w(0x5c, 1).w(0x7e, year).w(0x17c, shape).w(0x17e, dens).w(0x180, big).w(0x182, iqNo).w(0x184, bits).w(0x186, per).w(0x188, o.timeLimit > 0 ? o.timeLimit : 0).w(0x18e, nC).w(0x1b2, nP).w(0x1b4, people.length).s(0x1be, 0x20, name);
   let told = 0; for (const p of P) if (p.told405) told |= 1 << N[p.id]; if (fresh) B.w(0, 0x195).w(2, 2).w(4, 1).l(6, 1).l(0x168, 0x400).l(0x16c, 0x600).l(0x170, BOX).l(0x1b6, ID).l(0x1ba, ID).l(0x160, told);
   // ----- the battles to review: the files' own keep their numbers, the others go on from the last
   let last = kept ? kept.F.last : 0; const num = new Map(), battles = [], full = 200 - nP; if (kept) for (const [k] of kept.F.battles) battles.push([k, null]);
