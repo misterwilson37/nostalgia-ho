@@ -84,6 +84,8 @@ const SOUNDS = {
   dos: { name: '2.0 (DOS and Windows 3.1, 1993)', year: 1993, dir: 'assets/skins/dos/', map: DOS_MAP },
   // the Amiga game has the DOS game's sounds, some of them resampled
   amiga: { name: '2.x Amiga (1994–95)', year: 1994, dir: 'assets/skins/amiga/', map: DOS_MAP },
+  // (the 2.1's sounds are the 2.0's files, byte for byte: docs/amiga-21.md)
+  amiga21: { name: '2.x Amiga (1994–95)', year: 1995, dir: 'assets/skins/amiga/', map: DOS_MAP, same: 'amiga' },
   // 1.2 has thirteen sounds: good and bad news, battle, exploring, end of turn
   // (7018, "You have colonized": PlayAnnounceSound @130f08 gives a new colony snd 2000, the tech level's and the new year's, with no other sound for it)
   mac12: { name: '1.2 (Mac, French, 1992)', year: 1992, dir: 'assets/skins/mac12/', map: { 11111: 7000, 7018: 2000 } },
@@ -162,7 +164,9 @@ const OSES = [
 // Android app's (favicon.ico)
 const SKINS = [
   { id: 'dos', version: '2.0', platform: 'DOS and Windows 3.1', year: 1993, os: ['dos', 'win31'], icon: 'dos' },
-  { id: 'amiga', version: '2.x', platform: 'Amiga', label: '2.x Amiga (1994–95)', year: 1994, os: ['workbench'], icon: 'amiga' },
+  // the Amiga 2.0 (German, 1994) and 2.1 (English, 1995): two programs with their own looks, each in every language (Jake, 24 Dec 2026)
+  { id: 'amiga', version: '2.0', platform: 'Amiga', label: '2.0 Amiga (1994)', year: 1994, os: ['workbench'], icon: 'amiga' },
+  { id: 'amiga21', version: '2.1', platform: 'Amiga', label: '2.1 Amiga (1995)', year: 1995, os: ['workbench'], icon: 'amiga' },
   // 1.0 (1990): drawn from its manual, the only thing of it we have (js/skins/mac10, docs/mac10-skin.md); its icon is 1.2's
   // (keepRules: New Game keeps this skin for that edition's rules instead of offering the edition's own: 1.0's rules are unknown, so 1.2's)
   { id: 'mac10', bw: true, version: '1.0', platform: 'Mac, black and white, from the manual', year: 1990, os: ['system6', 'system7'], icon: 'mac12', keepRules: '12' },

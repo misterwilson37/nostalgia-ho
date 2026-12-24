@@ -314,7 +314,7 @@ E.registerRules('amiga', Object.assign({}, D, {
   // the clock, @11db2e, @11dca6), so the review is the same fight and js/gamefile20.js can write the battle's record
   duelSeed: 'amiga',
   label: 'Amiga 2.0 (1994)',
-  family: '2.0', edition: { version: '2.0', name: 'Amiga', platform: 'Amiga', year: 1994 }, skins: ['amiga'],
+  family: '2.0', edition: { version: '2.0', name: 'Amiga', platform: 'Amiga', year: 1994 }, skins: ['amiga', 'amiga21'],
   version: '2.0', platform: 'Amiga', year: 1994,
   starNames: STARS_EN, pickStarNames, starNamesDe: STARS_DE,
   maleNames: MEN_A, femaleNames: WOMEN_A, shipNames: SHIPS_EN, shipNamesDe: SHIPS_DE, namesFile: NAMES_FILE_A,
