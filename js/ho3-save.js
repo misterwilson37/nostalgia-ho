@@ -137,7 +137,7 @@ function convert(M, opts = {}) {
   const persons = seats.map(i => ({ name: pname(i) || opts.name || 'Player', female: woman(i) }));
   const G = HO.newGame({ seed: 1, rules: '301', size: SIZES[X.getInt16(0x14) - 1] || 'medium', shape: 'random', computers: Math.max(nC, persons.length < 2 ? 1 : 0), humans: persons, iq }); G.players.length = nP;
   Object.assign(G.opts, { galaxy: M.name, seed: X.getInt32(6) >>> 0, shape: SHAPES[X.getInt16(0xe) - 1] || 'random', density: X.getInt16(0x12) === 2 ? 'sparse' : 'dense', alliances: !!(bits & 1), novas: !!(bits & 2), luck: true, replays: X.getInt16(0x1a), yearsPerTurn: X.getInt16(0x1e) || 10, computers: nC, humans: persons });
-  Object.assign(G, { year, turn, fleets: [], battles: [], nextId: 1, W: X.getInt16(0xc) / 2, H: X.getInt16(0xc) / 2, armageddons: X.getInt16(0x1c), allyWarn: F.head[7] === 1, order20: order });
+  Object.assign(G, { year, turn, fleets: [], battles: [], nextId: 1, W: X.getInt16(0xc) / 2, H: X.getInt16(0xc) / 2, armageddons: X.getInt16(0x1c), allyWarn: F.head[7] === 1, order20: order }); if (year === 2000 && F.head[6] !== 255) G.alone301 = true; // (the question of the first End Turn, answered)
   // the stars (GiveStarsValues @f246c); the nova's state: 10 to 100 turning red, 110 gone this turn, then the year it went (CheckForSupernova @a33cc)
   G.stars = [...Array(nS).keys()].map(id => {
     const o = 0x4e + STAR * id, x = X.getInt16(o + 10), y = X.getInt16(o + 12), n = X.getInt16(o + 14);
@@ -281,7 +281,7 @@ function build(G, kept) {
   const out = (p) => !p.alive || p.surrendered, bitsOf = (L) => (L || []).reduce((a, id) => a | (N[id] == null ? 0 : 1 << N[id]), 0), nC = nP - people.length, n = (id) => id == null || id < 0 || N[id] == null ? -1 : N[id];
   // ----- the header
   S.b(0, nP).b(1, 20 - nC).b(2, people.length).b(3, nC).w(4, year).b(7, G.allyWarn ? 1 : 0);
-  const won = G.wonFile || (G.over && (G.winners || (G.winner >= 0 ? [G.winner] : [])).length ? G.winners || [G.winner] : []); S.l(8, bitsOf(won)).w(0xc, !won.length ? -1 : G.winYear || year); if (fresh) S.b(6, 0);
+  const won = G.wonFile || (G.over && (G.winners || (G.winner >= 0 ? [G.winner] : [])).length ? G.winners || [G.winner] : []); S.l(8, bitsOf(won)).w(0xc, !won.length ? -1 : G.winYear || year); if (year > 2000 || G.alone301) S.b(6, 0); else if (fresh) S.b(6, 255); // (+6: -1 from CreateGalaxy @f0004 until "play alone, or wait for more humans" is answered Continue, EndTurnMenuCall @120da4)
   const seen = (p) => G.conqueredSeen === true || !!(G.conqueredSeen && G.conqueredSeen[p.id]); S.w(0xe, people.reduce((a, p) => a | (won.includes(p.id) && seen(p) && N[p.id] < 16 ? 1 << N[p.id] : 0), G.told301 | 0));
   let arm = 0; for (const p of P) if (G.armMask301 && G.armMask301[p.id]) arm |= 1 << N[p.id]; S.l(0x28c, arm);
   for (const i of SEATS) {
@@ -357,7 +357,7 @@ function build(G, kept) {
   // the reports: the file's own, then the new ones; at eighty the oldest ten go (AddReport @160d46). A computer's the same (rs.tellComputer)
   function reports(p, raw) {
     const L = raw ? raw.slice() : [], add = (r) => { if (L.length >= LOG) L.splice(0, 10); L.push(r); }, lost = new Set();
-    if (p.human) for (const m of (p.reportLog || []).concat(p.inbox || [])) { if (m.r20 >= 0 || m.r20 === -1 && kept && kept.year === year) continue; const r = recordOf(G, p, m, N, (b) => num.get(b)); if (r) add(r); else lost.add(m.text); }
+    if (p.human) for (const m of (p.reportLog || []).concat(p.inbox || [])) { if (kept && (m.r20 >= 0 || m.r20 === -1 && kept.year === year)) continue; const r = recordOf(G, p, m, N, (b) => num.get(b)); if (r) add(r); else lost.add(m.text); }
     else if (on && !p.told301) { const r = new Uint8Array(REPORT); view(r).setInt16(0, 1011); view(r).setInt16(2, year); add(r); for (const e of ((p.ai || {}).ev || []).concat(p.news || [])) { const r = reportFor(e, N); if (r) add(r); } } // (a game the remake kept before 24 Dec 2026, its turn played without them: the ones it will answer)
     else for (const [text, star, battle] of p.told301 || []) { const r = recordOf(G, p, { text, star, battle }, N, (b) => num.get(b)); if (r) add(r); else lost.add(text); }
     if (lost.size) warn.push(`${p.name}: reports 3.0.1 has no words for: ${[...lost].slice(0, 5).join(' | ')}`); return L;

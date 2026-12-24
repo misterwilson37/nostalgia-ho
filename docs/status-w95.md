@@ -54,6 +54,7 @@ this skin, now sorts the list as each turn opens (FUN_00480291, FUN_0042f29d).
 
 **24 Dec 2026:** a saved game whose player was on Auto Play opens with it off (FUN_0047537d never turns it on, FUN_00476f1e takes the player's bit away); the remake had left it on without saying so, and the computer gave the
 orders at End Turn. The Mac's 4.0.5 turns it on. The sorted planet list is kept when the computer plays the turn or there is a time limit too, not only after an order (FUN_0047f76e, `rs.keepsSort`; from the code, none of the kept turns has the case).
+Under Auto Play the radical cards (FUN_00471587) and a battle's result (FUN_00422339) take OK by themselves after the Auto Play seconds; before, they stopped it. From the code; not watched in Windows.
 
 ## How a session runs
 

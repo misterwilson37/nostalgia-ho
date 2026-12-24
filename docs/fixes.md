@@ -491,6 +491,8 @@ that first entry it changes nothing.)
 
 ### Obvious bug (fixed in 3.0.1.1)
 
+0. **`autoOpens`: a game saved on Auto Play waits for you** (Jake, 24 Dec 2026). The player's state in the file's header (+0x2b8: 3 or 2) sets
+   `PollNextTurn` @12112c going as the game opens (seen in the program). *Fix:* the Auto Play window opens first, showing the choice; OK plays on (`resumeAuto` in `js/skins/classic/ui.js`).
 0. **`keptSort`: the sorted planet list isn't always kept** (Jake, 23 Dec 2026; Windows 4.0.5 too). `OpenPlayer @1206be` (4.0.5 @e000c, Windows
    FUN_00480291) sorts the list after clearing the "something to save" flag, so a turn without an order is played from the old, unsorted list. *Fix:* the turn uses the
    list as shown (`js/rules-301.js` `turnFrom`). 24 Dec 2026: Windows 4.0.5 only for a turn you end yourself, without a time limit (FUN_0047f76e writes the player when
@@ -710,6 +712,8 @@ Mac 4.0.5"). Its list is 4.0.5's without the Windows build's own slips.
 
 ### Obvious bug (fixed in 4.0.5.1)
 
+0. **`autoOpens`: a game saved on Auto Play waits for you** (Jake, 24 Dec 2026). `JoinCurrentGame` @143b32 turns it on from the player's bit in the file and
+   `CheckOnAutoplay` @14114a plays on (seen in the program). *Fix:* as 3.0.1's. Windows' 4.0.5 opens every game with it off, so its patch hasn't this.
 0. **`crossHistory`**: Windows' History isn't read, as 4.0.5's 0 (`CreateAndOrOpenHistoryFile` @1408dc).
 1. **`poorestOut`**, 2. **`designs30`**, 3. **`refuelCheck`**, 4. **`scrapRange`**
    (`ScrapOldShips`), 5. **`star0`**: as 4.0.5's 1-5, the Mac code doing the same

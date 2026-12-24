@@ -193,7 +193,8 @@ const Prefs = { celsius: false, temp: null, important: false, review: null, hint
   // in euros, Jump To History, Auto-Zoom, Disable Auto-Off (kept, nothing yet
   // to act on)
   // (euroSign: null until the player chooses; HO.prefs.euro follows it, HO.currency)
-  euroSign: null, jumpHistory: true, autoZoom: false, autoOff: false,
+  // (autoSecs: the Auto Play window's seconds, which the programs keep in their preferences: 3.0.1's 'Stup' +0x42, 4.0.5's +0x52; null: 2, until it is set)
+  autoSecs: null, euroSign: null, jumpHistory: true, autoZoom: false, autoOff: false,
   // the note about the browser's own shortcuts (shellNote, below): off once the player ticks "Don't show this again"
   shortcutNote: true,
   // Shift + a command's key runs the command (the Ho! menu's "Shift + key runs commands"); off, a Shifted letter only picks a star where letters do
@@ -4192,7 +4193,7 @@ function openBattlePanel(b, live) {
   const step = () => {
     if (bview(b).stop) return;
     if (r >= b.rounds.length) {
-      over = true; battleOver(); drawAll();
+      over = true; battleDone(); drawAll();
       status.textContent = rs.battleFaces ? '' : battleOver(b, b.sides);
       return;
     }
@@ -5055,6 +5056,7 @@ function playOneTurn(own) {
 }
 // Auto Play: keep ending turns until something interesting happens
 function openAutoPlay() {
+  if (AUTORUN) { AUTOWAS = AUTORUN; AUTORUN.stopped = true; autoOver(AUTORUN); setTimeout(() => { AUTOWAS = null; }, 0); } // (the window takes over from the run it was opened in, and shows it: autoNow)
   if (skinWindow('auto') || skinWindow('autoplay')) return; // (a skin's own: the iOS skin's 'auto', the 1.2 skin's 'autoplay')
   if (HO.rules(G).autoPlayWindow === 'ios') return openAutoPlayIOS();
   if (HO.rules(G).autoPlayWindow === '505') return openAutoPlay505();
@@ -5247,7 +5249,7 @@ function setAutoState(n) {
 }
 const AUTO = { poll: Date.now(), msg: null, at: 0, turn: null, sent: 0 };
 // the battle window on the screen has shown its last shot (each skin's own says so)
-function battleOver() { UI.battleEnd = { win: UI.modal, at: Date.now() }; }
+function battleDone() { UI.battleEnd = { win: UI.modal, at: Date.now() }; }
 function autoIdle() {
   const now = Date.now(), secs = (Prefs.autoSecs != null ? Prefs.autoSecs : 2) * 1000, due = now - AUTO.poll >= (Prefs.poll != null ? Prefs.poll : ((HO.rules(G).options || {}).poll || {}).def || 8) * 1000;
   if (due) AUTO.poll = now;
@@ -5264,21 +5266,42 @@ function autoIdle() {
   AUTO.turn = G.turn; AUTO.sent = now; doEndTurn(true);
 }
 setInterval(() => { if (keepsAuto() && me()) autoIdle(); }, 200);
+// The run going on (one at a time), for the other rulesets. The Mac's 4.0.5 has "the computer plays" in the saved game (rs.autoOpens): save() writes it while the run
+// lasts, a window open only holds it up, and only the Auto Play window ends it. o.resume: a game opened with it on, its reports paged first.
+let AUTORUN = null, AUTOWAS = null;
+const autoKept = (o) => G && !G.online && !hotSeat() && o.turns === Infinity && HO.rules(G).autoOpens ? HO.rules(G).autoOpens : null;
+// what the Auto Play window opens on: 'computer', 'done', 'until' (4.0.5's third) or null, one's own turns
+const autoNow = () => { const o = AUTOWAS || AUTORUN; return o ? (o.computer ? 'computer' : o.won ? 'until' : 'done') : { 3: 'computer', 2: 'done' }[autoState()] || null; };
+function autoOver(o) { if (AUTORUN !== o) return; AUTORUN = null; if (o.kept && G) save(); }
 function runAutoPlay(o) {
   if (keepsAuto()) {
     if (!o.stopButton && o.turns > 1000 && !o.won && !o.lost && !o.news) { if (o.every != null) Prefs.autoSecs = o.every; setAutoState(o.computer ? 3 : 2); return; }
     if (autoState() !== 1) setAutoState(1); // (another version's way, from the picker)
   }
   let n = 0;
+  if (AUTORUN) AUTORUN.stopped = true;
+  AUTORUN = o; o.kept = !!autoKept(o); const game = G, holds = HO.rules(G).autoTimed && !G.online && !hotSeat();
+  // rs.autoTimed (4.0.x; 3.0.1 when it is run another version's way): a window holds the run up, and a battle's result (battleDone; 3.0.1 @e0aee, 4.0.x @6094e, FUN_00422339) or the radical cards (@1529e2, FUN_00471587) take OK
+  // by themselves after the Auto Play seconds (else five minutes: TIMEDOKMODALFILTER). [data-timed]: the cards' OK.
+  let seen = null, since = 0;
+  const held = (f) => {
+    if (!holds || o.stopped || G !== game || G.over || !UI.modal) return false;
+    const t = UI.modal.querySelector('[data-timed]'), e = UI.battleEnd; if (t !== seen) { seen = t; since = Date.now(); }
+    if (t && Date.now() - since >= o.every * 1000) { seen = null; if (t.tagName === 'FORM') t.requestSubmit(); else t.click(); } else if (!t && e && e.win === UI.modal && Date.now() - e.at >= o.every * 1000) closeModal();
+    setTimeout(f, 100); return true;
+  };
   // the STOP button (iOS), over the map while auto play runs
   const stopBtn = o.stopButton ? el('button', { id: 'autostop', class: 'clock', onclick: () => { o.stopped = true; stopBtn.remove(); } }, 'STOP') : null;
   if (stopBtn) $('#mapwrap').append(stopBtn);
-  const finish = () => { if (stopBtn) stopBtn.remove(); };
+  const finish = () => { if (stopBtn) stopBtn.remove(); autoOver(o); };
   // click through this turn's messages, one every o.every seconds, then go on
   const clickThrough = (next) => {
     showMessages();
+    let was = false; // (a window was up: the report behind it has its own time after it)
     const tick = () => {
-      if (o.stopped || !G || UI.modal) { finish(); return; }
+      if (held(tick)) { was = true; return; }
+      if (was && !o.stopped && G === game) { was = false; setTimeout(tick, o.every * 1000); return; }
+      if (o.stopped || G !== game || UI.modal) { finish(); return; }
       if (UI.msgIdx >= UI.inbox.length) { next(); return; }
       UI.msgIdx++; renderMsg(); draw();
       setTimeout(tick, o.every * 1000);
@@ -5286,7 +5309,8 @@ function runAutoPlay(o) {
     setTimeout(tick, o.every * 1000);
   };
   const step = () => {
-    if (o.stopped) { finish(); renderMsg(); return; }
+    if (held(step)) return;
+    if (o.stopped || G !== game) { finish(); if (G) renderMsg(); return; }
     if (!G || G.over || n++ >= o.turns || UI.modal) { finish(); renderMsg(); return; }
     const before = HO.save(G);
     me().auto = o.computer && !plannedNow(); // (a turn Play One Turn For Me already planned is not planned again: the Palm's +0x6c)
@@ -5300,7 +5324,18 @@ function runAutoPlay(o) {
     if (o.every > 0) { clickThrough(step); return; }
     setTimeout(step, 120);
   };
-  step();
+  if (o.resume) clickThrough(step); else step();
+}
+// A game opened with Auto Play on in it: 2.0's and 3.0.1's go on by themselves (autoIdle, above), and the Mac's 4.0.5 pages its reports and plays on (seen in 3.0.1 and
+// 4.0.5, 24 Dec 2026). The patch (fix 'autoOpens': 3.0.1, Mac 4.0.5) asks first, with the version's own window: nothing goes on while it is open
+function resumeAuto() {
+  if (keepsAuto()) { if (autoState() !== 1 && HO.fixed(G, 'autoOpens') && !looking() && !G.over) openAutoPlay(); return; }
+  if (G.over || G.online || hotSeat() || looking() || !me().alive || !HO.rules(G).autoOpens || !HO.rules(G).autoOpens(G, me())) return;
+  if (HO.fixed(G, 'autoOpens')) {
+    openAutoPlay(); me().auto = false;
+    const game = G, kept = () => { if (G !== game || AUTORUN) return; if (UI.modal) setTimeout(kept, 200); else save(); }; kept(); return; // (the saved game keeps it until the window is answered)
+  }
+  me().auto = false; runAutoPlay({ turns: Infinity, computer: true, every: Prefs.autoSecs != null ? Prefs.autoSecs : 2, resume: true });
 }
 // ---------- the originals' own windows (each where its ruleset says so) ----------
 // The auto play settings (rs.autoPlaySettings, rs.autoPlayRange): two
@@ -5371,7 +5406,7 @@ function openRadicalHand() {
   const row = (value, text, pic) => el('label', { class: 'radrow' + (pic ? '' : ' keep') },
     el('input', { type: 'radio', name, value, checked: W.keep && value === 'keep' ? 'checked' : false, onchange: () => Sound.play(7001) }),
     pic && A.img[pic] ? el('img', { class: 'radpic', src: A.img[pic], alt: '' }) : null, el('span', null, text));
-  const f = el('form', { class: 'radhand radwin', onsubmit: (e) => {
+  const f = el('form', { class: 'radhand radwin', 'data-timed': 1, onsubmit: (e) => {
     e.preventDefault();
     const v = (f.querySelector(`input[name=${name}]:checked`) || {}).value;
     closeModal();
@@ -8017,6 +8052,7 @@ function continueGame(resumed) {
     const mac3 = ['301', 'mac405', '405', 'palm'].includes(HO.rules(G).id) && me().inbox.length;
     if (!mac3 && (resumed !== true || !me().inbox.length)) me().inbox = [{ text: `Welcome back. It’s the year ${G.year}.`, icon: 'm9024' }];
     showMessages();
+    resumeAuto();
     if (T.gameLoaded) T.gameLoaded(resumed === true); // (a skin's start-up over the loaded game: the Palm's splash)
   }
 }
@@ -8035,7 +8071,8 @@ function save(urgent) {
   // every game has an id (its creation time), which names its slot in Saved
   // Games and its copy in the account
   if (!G.gameId) G.gameId = Date.now();
-  const json = HO.save(G);
+  const run = AUTORUN && AUTORUN.kept && !AUTORUN.stopped ? AUTORUN : null, q = me(); if (run && run.computer) q.auto = true;
+  const json = HO.save(G); if (run) q.auto = false;
   try { localStorage.setItem('ho5.save', json); localStorage.setItem('ho5.save.when', String(Date.now())); } catch (e) {}
   // online: the turn's orders so far, so a reload (or another skin) goes on from them
   if (G.online && OL() && OL().recording && ONL.id === G.online.id) try { localStorage.setItem(turnKey(ONL.id), JSON.stringify({ turn: ONL.turn, log: OL().orders() })); } catch (e) {}
@@ -8478,7 +8515,7 @@ window.addEventListener('DOMContentLoaded', () => {
     // (and the windows tools/ui-lang-audit.js opens in every skin and language)
     openPrefs, openAccount, openHall, hasHall, openMasterList, openRanks, openPoints, awardEditionPoints, recordHall, aiHallRecord, openAIHall, to405, to505, profile, rankOf, renamePlayer, renameChoice, leftoverGate, autoPlayOwn, openAutoPlayPicker, gameCenterRec, // (profile, rankOf: the rank window a skin draws itself)
     arrivesText, markedLine, hallTables, playAgain, openTemperature, compareWords, tl, CMP_EN, CMP_ICONS, openSkillsList: () => openSkills(), hasCloud: () => !!CLOUD, cloudHall: (kind, order, rules) => CLOUD.hallTop(rules || G.rules, kind, order), hallRulesets, hallLocal, hallDate, hallOf, hallEdition, cloudError: (e) => CLOUD.errorText(e), cloudUser: () => cloudUser(), // (what the iOS skin's own fleet list, Hall and Master Point List need)
-    openGameCenter, switchPlayers, autoState, setAutoState, battleOver, openFleetList, openStarList, exploredText, exploredData, openGive, openChat, winWords, others, menuDim, chatLimitToast, openNameStar, findRoute, autoRoute, runAutoPlay, autoPlaySliders, autoPlayWhere, openAutoPlaySettings, // (what a skin's own Give, Message, Dip and Surrender windows need)
+    openGameCenter, switchPlayers, autoState, setAutoState, battleOver: battleDone, keepsAuto, openFleetList, openStarList, exploredText, exploredData, openGive, openChat, winWords, others, menuDim, chatLimitToast, openNameStar, findRoute, autoRoute, autoNow, runAutoPlay, autoPlaySliders, autoPlayWhere, openAutoPlaySettings, // (what a skin's own Give, Message, Dip and Surrender windows need)
     toggleArmageddon, openSkin, openSounds, openLanguage, openAutoPlay, openDip, openSurrender, openSavedGames, closeScreen, openPatchNotes, openSwitchRules,
     shiftItem, translationNotice, translationUrl, sendChatLine,
     classic(name, fn, ...a) { skipSkinWin = name; try { return fn(...a); } finally { skipSkinWin = null; } },

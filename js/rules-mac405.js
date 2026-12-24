@@ -204,6 +204,9 @@ const FIXES = W.fixes.filter(f => MAC_SLIPS.includes(f.id)).concat([
   // (Jake, 20 Nov 2026: RecalcFleetsAtNewStar @110644 takes the star's first fleet, often a satellite; js/skins/mac12/ui.js fleetBox301)
   { id: 'firstShip', title: 'Choosing a star selects a ship, not its satellite',
     text: 'Choosing a star selected the first fleet in its list, often a satellite, which can’t move, so it took another click to get a ship that could. The patch selects a ship first: a Scout, then a Fighter, Dreadnought, Tanker or Colony Ship, the satellite last. A click on a fleet’s row still selects that fleet.' },
+  // (Jake, 24 Dec 2026: JoinCurrentGame @143b32, CheckOnAutoplay @14114a; Windows' 4.0.5 opens every game with it off)
+  { id: 'autoOpens', title: 'A game saved on Auto Play waits for you',
+    text: 'A game saved while Auto Play was on started playing again as soon as you opened it, once its reports had gone by. The patch opens the Auto Play window first, as you left it: OK plays on, or you can choose to play your own turns.' },
   { id: 'welcomeVersion', title: 'The welcome report gives the right version',
     text: 'The first report of a game said “Spaceward Ho! Version 4.0.3”: the string was never updated for 4.0.5. The patch says 4.0.5.' },
 ]);
@@ -376,6 +379,7 @@ E.registerRules('mac405', Object.assign({}, W, {
   giveWindow: Object.assign({}, W.giveWindow, { cell: 45 }),
   computerIdentity,
   setupPlayer,
+  autoOpens: (G, p) => p.auto ? 'computer' : null, // (a saved game's Auto Play goes on as it opens: JoinCurrentGame @143b32)
   keepsSort: () => true, // (EndTurnMenuCall @e0920, 4.0.1's the same: every End Turn writes the player, the sorted planet list too; js/rules-301.js openPlayer)
   autoPlaySettings,
   scrapTypeRefundOne: false,

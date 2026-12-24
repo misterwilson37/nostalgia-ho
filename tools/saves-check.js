@@ -133,6 +133,12 @@ if (!v || !same(x.file.data, w.file.data) || !same(v.file.data, w.file.data)) er
     for (const p of g.players) delete p.pw; HO.endTurn(g); g = await back(g); if (pws(g) !== 'new|été') errs.push('not known to the game: ' + pws(g));
     if (errs.length) bad++; console.log(`${errs.length ? 'FAIL' : 'ok  '} ${win ? 'win20' : rules}: passwords`); for (const e of errs) console.log('     ' + e);
   }
+  // a game read from 3.0.1's or 4.0.5's file and written afresh, without that file (its copy gone from the browser): the person's reports are all still there (they weren't until 24 Dec 2026)
+  for (const [rules, H, key] of [['301', require('../js/ho3-save.js'), 'sh3'], ['mac405', require('../js/ho4-save.js'), 'sh4'], ['405', require('../js/ho4-save.js'), 'sh4']]) if (!only || only === rules) {
+    const G = HO.newGame({ seed: 9, rules, computers: 2, humans: [{ name: 'Ann' }], size: 'small' }), read = (d) => H.convert({ name: 'x', [key]: Uint8Array.from(d), rules }).G, said = (g) => g.players.filter(p => p.human).flatMap(p => p.reportLog.concat(p.inbox).map(m => m.text)).join('|');
+    for (let t = 0; t < 12; t++) { orders(G, t); HO.endTurn(G); } const a = read(H.compose(G, null).data), b = read(H.compose(a, null).data), n = said(a).split('|').length, ok = n > 12 && said(a) === said(b);
+    if (!ok) bad++; console.log(`${ok ? 'ok  ' : 'FAIL'} ${rules}: written afresh, ${n} reports kept`);
+  }
   for (const f of files) await run(path.basename(f), (await open(new Uint8Array(fs.readFileSync(f)), path.basename(f))).G);
   if (bad) { console.error(`${bad} game(s) did not come back as they went`); process.exit(1); }
 })();

@@ -475,7 +475,7 @@ function build(G, kept) {
   // the reports: the file's own, then the new ones; at eighty the oldest ten go (AddNewMessage @151e56). A computer's the same (rs.tellComputer)
   function reports(p, raw) {
     const L = raw ? raw.slice() : [], add = (r) => { if (L.length >= LOG) L.splice(0, 10); L.push(r); }, lost = new Set();
-    if (p.human) for (const m of (p.reportLog || []).concat(p.inbox || [])) { if (m.r20 >= 0 || m.r20 === -1 && kept && kept.year === year) continue; const r = recordFrom(G, p, m, N, (id) => num.get(id)); if (r) add(r.slice()); else if (r === null) lost.add(m.text); }
+    if (p.human) for (const m of (p.reportLog || []).concat(p.inbox || [])) { if (kept && (m.r20 >= 0 || m.r20 === -1 && kept.year === year)) continue; const r = recordFrom(G, p, m, N, (id) => num.get(id)); if (r) add(r.slice()); else if (r === null) lost.add(m.text); }
     else if (on && !p.told301) { const r = new Uint8Array(REPORT); view(r).setInt16(0, 1012); view(r).setInt16(2, year); add(r); for (const e of ((p.ai || {}).ev || []).concat(p.news || [])) for (const r of reportsFor(e, N)) add(r); } // (a game the remake kept before 24 Dec 2026, its turn played without them: the ones it will answer)
     else for (const [text, star, battle, own] of p.told301 || []) { const r = recordFrom(G, p, { text, star, battle, own }, N, (id) => num.get(id)); if (r) add(r.slice()); else if (r === null) lost.add(text); }
     if (lost.size) warn.push(`${p.name}: reports 4.0.5 has no words for: ${[...lost].slice(0, 5).join(' | ')}`); return L;

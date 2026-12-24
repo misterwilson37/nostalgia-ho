@@ -414,7 +414,7 @@ The optional ruleset flags the skins read (`rs.evacuateCommand`, `rs.barScale`, 
 - `tools/save-compare-20.js`: turns played by the original Mac 1.2F with fixed dice against the same turns in the remake, field by field (`docs/game-file-20.md`, "Comparing games exactly")
 - `tools/switch-check.js`: a game going on by another version's rules (`js/switch-rules.js`: 1.0, 1.2, 2.0.1, DOS and the Amiga; Mac and Windows 4.0.5; 5.0.5, the Palm, iOS and Android): every two of them, there and back with nothing changed, and played on.
 - `tools/save-turns.js`: all the originals' kept turns (3,128, from the private repo beside this one) played again and compared, in one go: run it after a change to the rules, the engine or a save reader
-- `tools/autoplay-check.js`: Auto Play's window over a saved game that had it on, in a browser (3.0.1, both 4.0.5s)
+- `tools/autoplay-check.js`: a saved game with Auto Play on, opened in a browser (3.0.1, both 4.0.5s): unpatched it plays on, patched it asks first
 - `tools/autoplay-run.js`: a game on Auto Play goes on by itself, stops when it should, in a browser (2.0's five looks, 3.0.1)
 - `tools/login-check.js`: "Please Identify Yourself" in a browser, asked where the original asks it, with the wrong and right answers (`docs/game-file-20.md`, "Who is playing")
 - `tools/save-compare.js`: the same for Mac 3.0.1, from saves its dice-pinned copy wrote
