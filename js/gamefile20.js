@@ -366,7 +366,7 @@ function toGame(HO, buf, opts) {
     V.forEach((v, j) => {
       const explored = v.explored >= 2000;
       p.know[j] = { explored, owner: v.owner, pop: v.owner === i && G.stars[j].owner === p.id ? G.stars[j].pop : 0, metal: v.metal, g: v.grav / 100, t: v.temp / 10, seen: explored ? Math.round((v.explored - 2000) / 10) : -1,
-        battle: v.battleYear === G.year, enemyShips: 0, x12: { by: v.battleYear, bw: v.battleWinner, bn: v.battleNo, e16: v.e16, e1a: v.e1a, e1e: v.e1e, e22: v.e22, pop: v.pop } };
+        battle: v.battleYear === G.year, enemyShips: 0, x12: { by: v.battleYear, bw: v.battleWinner, bn: v.battleNo, bwy: v.battleYear, e16: v.e16, e1a: v.e1a, e1e: v.e1e, e22: v.e22, pop: v.pop } };
     });
     // the computers' attributes (SetCompAttrs, player +0x4a4: the names ai-12.js gives them)
     if (p.ai && p.ai.v12) {
@@ -584,8 +584,8 @@ function fromRemake(HO, G, le) {
     const vue = G.stars.map((s, j) => {
       const k = p.know[j] || {}, x = k.x12 || {};
       const v = { explored: k.explored ? 2000 + 10 * Math.max(0, k.seen) : 0, grav: k.explored ? Math.round(k.g * 100) : 0, temp: k.explored ? Math.round(k.t * 10) : 0,
-        metal: k.explored ? Math.round(k.metal) : 0, pic: 14, icon: 398, battleYear: x.by || 0, battleWinner: same && x.bw != null ? (x.bw >= 0 ? own(x.bw) : x.bw) : -1, e16: x.e16 || 0, e1a: x.e1a || 0, e1e: x.e1e || 0, e22: x.e22 || 0,
-        owner: own(k.owner), battleNo: same && x.bn != null ? x.bn : 0, pop: x.pop || 0, ships: 0, sel: -1 };
+        metal: k.explored ? Math.round(k.metal) : 0, pic: 14, icon: 398, battleYear: x.by || 0, battleWinner: x.bw != null && (same || x.bwy === x.by) ? (x.bw >= 0 ? own(x.bw) : x.bw) : -1, e16: x.e16 || 0, e1a: x.e1a || 0, e1e: x.e1e || 0, e22: x.e22 || 0,
+        owner: own(k.owner), battleNo: x.bn != null && (same || x.bwy === x.by) ? x.bn : 0, pop: x.pop || 0, ships: 0, sel: -1 };
       if (s.owner === p.id) { v.explored = Math.max(v.explored, 2000); v.owner = i; v.grav = Math.round(s.g * 100); v.temp = Math.round(s.t * 10); v.metal = Math.round(s.metal); }
       return v;
     });
@@ -623,7 +623,7 @@ function fromRemake(HO, G, le) {
     if (!kept) used.clear();
     const duels = G.battles.filter(r => r.year === G.year && r.n20 == null && r.sides && r.sides.length === 2 && r.re && r.re.seed != null && r.re.gen === 'amiga');
     const lost = duels.map(r => r.re.ships.map((q, k) => q.map(([id, m], j) => [id, m - (r.re.left ? r.re.left[k][j] : 0)])));
-    let no = 1;
+    let no = 1; const nums = new Map();
     duels.forEach((r, x) => {
       const X = r.re, n = X.ships[0].length + X.ships[1].length; if (n > 40 || X.ships.some((q, k) => q.some(([id]) => !G.players[r.sides[k]].designs.find(d => d.id === id)))) return;
       while (used.has(no)) no++;
@@ -655,9 +655,14 @@ function fromRemake(HO, G, le) {
           for (let z = from; z < tot; z++) if (!cnt[z]) { idx.copyWithin(z, z + 1, tot); cnt.copyWithin(z, z + 1, tot); cnt[tot - 1] = 0; tot--; z--; }
         });
         for (let z = n; z < 40; z++) w.w(0x118 + 2 * z, idx[z]); }
-      battles.push({ ver: no, body: b }); used.add(no);
-      for (const q of r.sides) { const v = players[own(q)] && players[own(q)].vue[r.star]; if (v) { v.battleYear = r.year; v.battleWinner = own(win); v.battleNo = no; } }
+      battles.push({ ver: no, body: b }); used.add(no); nums.set(r, no);
     });
+    // (the views: MakeResultMessages gives each side's view of the star the year, the winner and the record's number for every duel, in
+    // the order fought; they stay until the next battle there (DEMARS's views of Gedi still held 2050's winner in 2070))
+    for (const r of G.battles.filter(r => r.year === G.year && r.n20 == null && r.sides && r.sides.length === 2)) {
+      const win = r.survivors[r.sides[1]] > 0 || (r.planetOwner >= 0 && !r.planetDied) ? r.sides[1] : r.survivors[r.sides[0]] > 0 ? r.sides[0] : -1;
+      for (const q of r.sides) { const v = players[own(q)] && players[own(q)].vue[r.star]; if (v) { v.battleYear = r.year; v.battleWinner = own(win); v.battleNo = nums.get(r) || 0; } }
+    }
   }
   return { le: false, name: G.galaxyName || 'Galaxy', gms, glx, players, battles };
 }

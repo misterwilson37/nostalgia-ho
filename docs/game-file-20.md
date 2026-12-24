@@ -475,7 +475,7 @@ in the private repo, `audit/game-files-20/pinned-16384/`.
 
 | Amiga 2.0, begun from | F | Turns | Fields compared | Differ |
 |---|---|---|---|---|
-| its own DEMARS.HO! of 2010 (the person and one computer), no orders, 2010 to 2050 (a battle at Gedi in 2050) | 16384 | 4 | 4,347 | 1: the defender's metal defence, below |
+| its own DEMARS.HO! of 2010 (the person and one computer), no orders, 2010 to 2070 (a battle at Gedi in 2050) | 16384 | 6 | 6,559 | 1: the defender's metal defence, below |
 
 What the turns found (24 Dec 2026):
 
@@ -495,7 +495,7 @@ What the turns found (24 Dec 2026):
 - **After a battle** (2040 to 2050, André's Scout at Gedi): the losers' estimates (+0x16 to +0x22) take their draws from MakeResultMessages,
   which the first patch left on the battle's stream; pinned now, they agree. The writer now writes the turn's own battles (24 Dec 2026):
   a record for each duel fought from a seed with the Amiga's generator, numbered as DoBattleStage numbers them (FUN_0011d648: from 1, past
-  every number in use), each side's view of the star given the year, winner and number; DEMARS's record of 2050 comes out the same as the
+  every number in use), each side's view of the star given the year, winner and number (kept until the next battle there, as the program keeps them: DEMARS's views of Gedi still held 2050's winner in 2070); DEMARS's record of 2050 comes out the same as the
   original's byte for byte, the numbers DoBattleStage leaves past the list included. The records the file had are kept after their year,
   as the program keeps them (DEMARS's of 2050 was still there in 2080). But in play the remake fights an Amiga duel with its own draws, so
   it has no seed to write: an Amiga `duelSeed` (rules-dos's switch has 'pc' and 'mac') is needed, job 3's file: given to Jake. The compare
