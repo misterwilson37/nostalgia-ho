@@ -588,6 +588,15 @@ year, Auto Play giving the human's orders; the remake opens each save, plays the
 five games (2000 to 2700 or 2930, 4 to 7 players, dice at 0, 1/4, 1/2, 3/4 and the top) are all exact**, and so are 372 players' years of technology standings in the graph. The comment at the top of the tool lists the few bytes not
 compared. What it found is in `docs/status-mac405.md`, "Found by playing the same saves in both".
 
+**4.0.5's and 4.0.1's computers' reports, later on 24 Dec 2026.** The comparison looked only at those a computer answers, and so hid that the remake wrote no others; the programs give a computer all a person gets, as 3.0.1 does. They are kept
+(`p.told301`, `rs.tellComputer`), written and compared whole now, in order, in all eight sets of the 4.0 games (1,087 turns, all exact: `node tools/save-turns.js 405 win405 mac401 405p win405p mac401p 405o 405n`). Two faults came out, which a person's list had too:
+
+- **the order of the alliances' reports:** `ConformPlayerAlliances` (@c2ce4; Windows FUN_0043625c; 3.0.1 @a2f76, +0x2f4) goes through the others by the galaxy's +0x318, the order dealt once a game, and so does the news of the armageddon switches; the remake went by number;
+- **Windows' "Your %s can no longer reach %s."** (0x3fd): Windows' list of the reports with words in them (FUN_00486803) leaves it out, so its words are in the file as a C string with the first 16 letters swapped two by two. Read and written that way now
+  (`js/ho4-save.js` `lost1021`); the remake read it wrong before. One kept turn has it.
+
+A game the remake kept before this, its turn played without these reports, is written with the answered ones alone, as before.
+
 **Windows 95 4.0.5, done 24 Dec 2026**, the same way in DOSBox-X (`emulators/win95/pinned-405/`): **289 turns of five games (2000 to 2700, 2700, 2500, 2490 and 2500, dice at 0, 1/4, 1/2, 3/4 and the top), all exact.** They showed two faults
 (`docs/status-mac405.md`, the last W's): new ships joining a fleet on its way, and the numbers inside the computers' short messages. A sixth game with its real dice, 2000 to 2440: all 48 battles, fought again from their seeds, end as Windows has them, and
 its two files are written back byte for byte. All five were begun by the remake; a game begun by Windows itself was only opened and played on (22-24 Dec), not compared this way.
