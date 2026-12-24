@@ -583,6 +583,13 @@ function fromRemake(HO, G, le) {
       put(0x4c4, rnd(25, 75)); put(0x4c6, 50); put(0x4c8, rnd(11, 13));
       [0x4b2, 0x4b4, 0x4b6, 0x4b8, 0x4ba].forEach(o => put(o, 200));
     }
+    // a person with no record in the remake: the battles at its colonies raise its metal for defence as MakeResultMessages does
+    // (@11f53e, rules-dos battle20 keeps them in p.def20), as js/ho2-write.js applies them
+    if (!a && p.def20 && p.def20.length && HO.rules(G).metalDef20) {
+      const t = { metalDef: words[1], colDef: words[0] };
+      for (const lost of p.def20) HO.rules(G).metalDef20(t, !!lost);
+      put(0x4b0, t.metalDef);
+    }
     P.ai = { rebuild: head.rebuild, upfront: head.upfront, addl: head.addl, reqInc: head.reqInc, words };
     // the view
     const vue = G.stars.map((s, j) => {

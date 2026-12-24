@@ -475,7 +475,7 @@ in the private repo, `audit/game-files-20/pinned-16384/`.
 
 | Amiga 2.0, begun from | F | Turns | Fields compared | Differ |
 |---|---|---|---|---|
-| its own DEMARS.HO! of 2010 (the person and one computer), no orders, 2010 to 2100 (a battle at Gedi in 2050) | 16384 | 9 | 9,891 | 1: the defender's metal defence, below |
+| its own DEMARS.HO! of 2010 (the person and one computer), no orders, 2010 to 2100 (a battle at Gedi in 2050) | 16384 | 9 | 9,891 | 0 (24 Dec 2026; until then 1, the person's metal defence, below) |
 | the same, Pilot on Auto Play (state 3: the computer plays both sides), 2010 to 2090 (a battle at Flaff in 2090, André left dying, Pilot the winner) | 16384 | 8 | 9,237 | 2: the class word in a Built report, below (with `--lang=de`) |
 
 What the turns found (24 Dec 2026):
@@ -502,7 +502,7 @@ What the turns found (24 Dec 2026):
   it has no seed to write: an Amiga `duelSeed` was needed: rules-dos has it since 24 Dec 2026 (`duelSeed: 'amiga'`: 228 duels, 228 records written, every one the same when fought again), and `js/rules-amiga.js` has still to ask for it (it says null). The compare
   tool fights the duels so, in memory. And MakeResultMessages raises the defender's metal defence
   (+0x4b0: to 70 if it lost, then at least 40, then plus 10 up to +0x4ae) whenever the colony had people, a person's too; rules-dos's
-  `battle20` did it for a computer only; since 24 Dec 2026 a person's battles are kept (`p.def20`) and `rs.metalDef20(ai, lost)` applies them, in `js/ai-12.js` and `js/ho2-write.js`. `js/gamefile20.js` has still to do so as it writes a person's (`aiWords`): until then this one field stays off.
+  `battle20` did it for a computer only; since 24 Dec 2026 a person's battles are kept (`p.def20`) and `rs.metalDef20(ai, lost)` applies them, in `js/ai-12.js` and `js/ho2-write.js`. ~~`js/gamefile20.js` has still to do so as it writes a person's (`aiWords`): until then this one field stays off.~~ Done 24 Dec 2026: the reader keeps a person's record from the file (Auto Play, below), so `battle20` raises it, and the writer applies `p.def20` to a person with none; DEMARS's 2050 agrees. `js/rules-amiga.js` sets `duelSeed: 'amiga'` (24 Dec 2026), so the battles fought in the remake are written out.
 - **Auto Play** (24 Dec 2026). SetCompAttrs (FUN_00110d2a, called @1109cc as each player is made) gives a human a computer's record
   too, with five research shares of 200, and Auto Play plays from that record (the turn's start @11a16a calls FUN_0011302c with the
   level 0). The remake made a new one (ai-12 `makeAI`), so its upfront research was 20 where Pilot's is 17; the reader (`js/gamefile20.js`) now
