@@ -315,7 +315,7 @@ function pileMove(G, f, did, to, count) {
   if (E.fleetCount(f) === 0) G.fleets.splice(G.fleets.indexOf(f), 1);
   return to;
 }
-const rs = Object.assign(base, {
+const rs = Object.assign(base, { ppcCosts: false, // (its sums, FUN_0004ce40, round at every step)
   turnEnded: null, // (no network game: 5.0.5's ended-turn check, rules-original.js turnEnded, isn't theirs)
   exploredList: null, // (the Palm's list is List All's stars mode, tFRM 3600, which the Palm skin draws (js/skins/palm/screen.js); other skins: the page's own, openStarList)
   label: 'Palm OS 5 (2003)',

@@ -289,7 +289,7 @@ const battlePanelIn = (tr) => E.makeBattlePanel({
   planet: (G, pop, pop0) => tr ? tr.text(O.battlePanelWords.planet(G, pop, pop0)) : O.battlePanelWords.planet(G, pop, pop0),
 });
 const battlePanelIOS = battlePanelIn(null);
-const rs = Object.assign(base, {
+const rs = Object.assign(base, { ppcCosts: false, // (its sums in its own order, 0x100037124: 4 x the multiplier squared x B)
   turnEnded: null, // (no network game: 5.0.5's ended-turn check, rules-original.js turnEnded, isn't theirs)
   exploredList: null, // (iOS had no list of explored stars: the page's own, js/skins/classic/ui.js openStarList)
   label: 'iOS 1.2.9 (2017)',

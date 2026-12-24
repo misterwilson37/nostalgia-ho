@@ -481,25 +481,33 @@ function organized505(G, f, merged, nf, orders) {
 }
 
 // ---------- ships (FUN_1007de60) ----------
+// (the order of the sums is the program's: a cost can end on a whole number, where the last bit decides the dollar. The PowerPC's (5.0.5's: rs.ppcCosts) multiplies and adds in one step, fmadd @1007dffc, without
+// rounding between: mulAdd. d.c505: the figures kept in a saved game, where they aren't what its Range to Mini give, 24 Dec 2026)
+function mulAdd(a, b, c) {
+  const p = a * b, sp = (x) => { const t = 134217729 * x, h = t - (t - x); return [h, x - h]; }, [ah, al] = sp(a), [bh, bl] = sp(b), e = al * bl - (((p - ah * bh) - al * bh) - ah * bl), s = p + c, v = s - p;
+  return s + ((p - (s - v)) + (c - v) + e);
+}
 function designCost(G, d) {
+  if (d.c505) return d.c505;
+  const ppc = !!G && E.rules(G).ppcCosts, mA = ppc ? mulAdd : (a, b, c) => a * b + c;
   const decoy = d.type === 'decoy';
   const M = Math.max(0, d.M | 0), Rr = d.R | 0, V = d.V | 0, W = d.W | 0, S = d.S | 0;
   const mm = (M + 1) * 0.5 + 0.5;               // money multiplier, metal divisor
   const mmMetal = d.type === 'scout' ? mm + 0.5 : mm;
   let B;
-  if (d.type === 'satellite') B = 2 * 2.381 * (13 + W) * (26 + S);
+  if (d.type === 'satellite') B = 2 * (2.381 * ((13 + W) * (26 + S)));
   else if (decoy) B = 17 * (14 + 4 + 14 + 10 + Rr + V) / 0.36;
   else B = (13 + W) * (S + 14 + 14 + 10 + Rr + V) / 0.36;
   let money, proto, metal, hp;
   if (d.type === 'colony' || d.type === 'tanker') {
     const extra = d.type === 'colony' ? 45000 : 22500;
-    money = trunc(mm * B + extra); proto = trunc(2 * mm * (mm * B + extra));
+    money = trunc(mA(mm, B, extra)); proto = trunc(2 * mm * mA(mm, B, extra));
     metal = trunc((d.type === 'colony' ? 3000 : 1500) + B / (3 * mmMetal));
     hp = trunc((d.type === 'colony' ? 1000 : 500) + B / 3);
   } else if (d.type === 'bio') {
     money = trunc(8 * B); proto = trunc(40 * B); metal = 0; hp = trunc(B / 3);
   } else {
-    money = trunc(mm * B); proto = trunc(4 * mm * mm * B);
+    money = trunc(mm * B); proto = trunc(ppc ? 4 * mm * (mm * B) : 4 * mm * mm * B);
     metal = trunc(B / (3 * mmMetal)); hp = trunc(B / 3);
     if (d.type === 'dread') { metal *= 25; hp *= 25; money *= 40; proto = money * 2; }
   }
@@ -1864,6 +1872,7 @@ function pass2_505(G) {
     // is dealt one, "Your Radical researchers are hard at work on another
     // discovery!" (0x466)
     if (Y === 2010 && !p.hand505) { p.hand505 = true; refillDeck(G, p); rep(G, p, 0x466, [], { icon: 'm9010', quiet: true }); }
+    { const ch = E.rules(G).changes; if (ch) p.c1 = ch.read(G, p); } // (+0x60 and +0x44, before one who is out loses the rest)
     milestones505(G, p);
     gameEnd505(G, p);
     if (p.alive) pactNews505(G, p);
@@ -1871,6 +1880,7 @@ function pass2_505(G) {
     displayValues505(G, p);
     sortDesigns505(G, p);
     sortColonies505(G, p);
+    history505(G, p);
   }
   G.surr505 = {};
   E.clearCanned(G);
@@ -2251,15 +2261,27 @@ function milestones505(G, p) {
 // don't keep a player in.) Its fleets are dismantled in its next pass 1, and
 // the winner check reports it.
 function gameEnd505(G, p) {
-  if (!p.alive) return;
   if (colSlots505(G, p).length) return;
   for (const f of G.fleets) {
     if (f.owner !== p.id || !(f.colonists > 0)) continue;
     if (f.to != null && G.stars[f.to].nova > 209) continue;
     return;
   }
-  p.savings = 0; p.tm = 0; p.net505 = 0; p.metal = 0;
-  p.alive = false; p.outNoted505 = false;
+  p.savings = 0; p.tm = 0; p.net505 = 0; p.metal = 0; // (every turn: one long out still has a turn's income and interest until here; seen in a saved game played on in both, 24 Dec 2026)
+  if (p.alive) { p.alive = false; p.outNoted505 = false; }
+}
+// CONFIRMED (FUN_1007a7a0, the last of each player's pass 2b; iOS 0x1000346bc the same): the Graph History's record, as things stand then (the players after this one haven't ended their pass): net income, metal, Ship
+// Savings, ship power (FUN_1007e380: each type's attack times its ships), the rank (100 / (players - 1) for each one behind: this turn's money less than his, or out; a player out is ahead of those who went out before
+// him) and, for each technology, 10 for each player still in below him, 5 for each level with him, as a share of 10 for each player in but one. (A player out is set against all those still in, so he may
+// pass 100.) Every 50 turns the old records are thinned: past 200 turns the odd ones go, past 300 all but each fifth, past 500 all but each tenth; the first stays
+function history505(G, p) {
+  const n = G.players.length, out = (q) => q.alive ? 0 : q.outNoted505 && q.outYear505 || 1, me = out(p), st = n < 2 ? 0 : trunc(100 / (n - 1));
+  let rk = n < 2 ? 50 : 100 - st * (n - 1); if (n > 1) for (const q of G.players) if (q !== p) { const o = out(q); if (me ? o && o < me : o || (q.tm || 0) < (p.tm || 0)) rk += st; }
+  const tr = ['range', 'speed', 'weapons', 'shields', 'mini'].map(t => { let sum = 0, cnt = 0; for (const q of G.players) if (q.alive) { cnt++; if (q !== p) sum += q.tech[t] < p.tech[t] ? 10 : q.tech[t] === p.tech[t] ? 5 : 0; } return cnt < 2 ? (n < 2 ? 50 : 100) : trunc(sum * 100 / ((cnt - 1) * 10)); });
+  let pw = 0; for (const f of G.fleets) if (f.owner === p.id) for (const k in f.ships) { const d = getDesign(G, p.id, +k); if (d) pw += f.ships[k] * designCost(G, d).att; }
+  p.hx505 = { net: p.net505 || 0, met: p.metal, sav: p.savings, pw, rk, tr };
+  const Y = G.year + 10, T = (Y - 2000) / 10;
+  if (T % 50 === 0) p.hist = p.hist.filter((h, i) => { const t = (h.y - 2000) / 10, ago = T - t; return !i || !(ago > 500 && t % 10 || ago > 300 && t % 5 || ago > 200 && t % 2); });
 }
 // CONFIRMED (FUN_100761c0, for a player still in): news of each other player
 // still in, comparing the offers copied in pass 1 with those of the turn
@@ -2427,31 +2449,10 @@ function battle505(G, sid) {
 // late" (f.stance, f.delayed) and, for the computers' Tankers bought for an
 // attack (FUN_10084860, value 3: late and defensive), f.dstance[design].
 const stanceBits = (f, did) => f.dstance && f.dstance[did] != null ? f.dstance[did] : (f.delayed ? 1 : 0) | (f.stance === 'defensive' ? 2 : f.stance === 'offensive' ? 4 : 0);
-function battleAt505(G, sid, pass) {
-  const s = G.stars[sid], Y = G.year + 10;
-  const here = G.fleets.filter(f => f.star === sid && f.to == null && fleetCount(f) > 0);
-  const ids = [...new Set(here.map(f => f.owner).concat(s.owner >= 0 && popU(s) > 0 ? [s.owner] : []))].sort((a, b) => a - b);
-  const hostile = (L) => L.some(a => L.some(b => !isAllied(G, a, b)));
-  if (!hostile(ids)) return;
-  const sides = [];
-  for (const o of ids) {
-    const P = G.players[o];
-    let luck = G.opts.luck ? RI(G, -1, 1) : 0;
-    if (luck === -1 && P.flags && P.flags.generals) luck = 0;
-    const side = { o, luck, ships: 0, cnt: {}, pop: o === s.owner && popU(s) > 0 ? popU(s) : 0, W: P.tech.weapons, S: P.tech.shields, surv: {} };
-    for (const f of here) {
-      if (f.owner !== o) continue;
-      for (const k in f.ships) {
-        const n = f.ships[k], st = stanceBits(f, +k);
-        if (!(n > 0) || (pass === 0 && f.arrived && (st & 1))) continue;
-        const c = side.cnt[k] || (side.cnt[k] = { off: 0, def: 0, nor: 0 });
-        if (st & 4) c.off += n; else if (st & 2) c.def += n; else c.nor += n;
-        side.ships += n;
-      }
-    }
-    if (side.ships > 0 || side.pop > 0) sides.push(side);
-  }
-  if (!hostile(sides.map(x => x.o))) return;
+// the fight itself, from its own seed: the number a battle draws first (FUN_10054b30 % 5000, before the sides' luck) is the place in the dice where its own draws start, in the turn and in every review (FUN_1007eed0 sets the
+// dice there and back again after). B: { sides, star, year, id, pop0, seed (none: a game without 5.0.5's dice), allied(a, b), viewer }
+function fight505(G, B) {
+  const { sides, allied } = B, dice = G.die5; if (B.seed != null) G.die5 = B.seed;
   // the groups (FUN_1007f560, FUN_1007f7f0, FUN_1007f9f0): the viewing side
   // first (the human playing, else a best buddy of his, else the first side;
   // FUN_1007eed0), then the sides allied with it, then the first side left with
@@ -2462,17 +2463,17 @@ function battleAt505(G, sid, pass) {
   // groups (Weapons with luck, both at least 1; a decoy: Speed 0, Weapons -2,
   // Shields 0); Satellites 2 shots, Dreadnoughts 25, others 1
   const humans = G.players.filter(q => q.human).map(q => q.id);
-  let view = sides.find(x => humans.includes(x.o));
+  let view = B.viewer != null ? sides.find(x => x.o === B.viewer) : sides.find(x => humans.includes(x.o));
   if (!view && humans.length) view = sides.find(x => E.isBuddy(G, humans[0], x.o));
   if (!view) view = sides[0];
   const ordered = [view];
-  for (const x of sides) if (!ordered.includes(x) && isAllied(G, view.o, x.o)) ordered.push(x);
+  for (const x of sides) if (!ordered.includes(x) && allied(view.o, x.o)) ordered.push(x);
   const col = sides.find(x => !ordered.includes(x) && x.pop > 0);
   if (col) ordered.push(col);
   for (const x of sides) if (!ordered.includes(x)) ordered.push(x);
   // the battle window's panel (battlePanel505) shows each side's luck and the
   // groups' stances: kept in the record (luck, start[i].st)
-  const rec = { id: G.nextId++, star: sid, year: Y, sides: sides.map(x => x.o), rounds: [], start: [], planetOwner: -1, pop0: s.pop, popR: [], luck: Object.fromEntries(sides.map(x => [x.o, x.luck])) };
+  const rec = { id: B.id, star: B.star, year: B.year, sides: sides.map(x => x.o), rounds: [], start: [], planetOwner: -1, pop0: B.pop0, popR: [], luck: Object.fromEntries(sides.map(x => [x.o, x.luck])) };
   const groups = [];
   let planet = null, debris = 0, dreadIn = false;
   for (const x of ordered) {
@@ -2480,9 +2481,8 @@ function battleAt505(G, sid, pass) {
       const g = { owner: x.o, side: x, planet: true, n: 1, n0: 1, init: 0, W: Math.max(1, x.W + x.luck), S: x.S, hp: x.pop, shots: trunc((x.pop + 199999) / 200000), tgt: null, units: [] };
       groups.push(g); planet = g; rec.planetOwner = x.o; rec.pw = g.W; // (display only: the colony's shot level, luck included: the iOS laser's colour)
     }
-    const P = G.players[x.o], ds = P.designs.filter(d => !d.scrapped && x.cnt[d.id]);
-    for (let i = ds.length - 1; i >= 0; i--) {
-      const d = ds[i], c = x.cnt[d.id], cost = designCost(G, d), decoy = d.type === 'decoy';
+    for (let i = x.ds.length - 1; i >= 0; i--) {
+      const d = x.ds[i], c = x.cnt[d.id], cost = designCost(G, d), decoy = d.type === 'decoy';
       if (d.type === 'dread') dreadIn = true;
       for (const [n, dw, dsh, st] of [[c.off, 1, -2, 'o'], [c.def, -2, 1, 'd'], [c.nor, 0, 0, 'n']]) {
         if (!(n > 0)) continue;
@@ -2500,7 +2500,7 @@ function battleAt505(G, sid, pass) {
   const pickTarget = (g) => {
     let best = null, bs = 0;
     for (const h of groups) {
-      if (h === g || !(h.n > 0) || isAllied(G, h.owner, g.owner)) continue;
+      if (h === g || !(h.n > 0) || allied(h.owner, g.owner)) continue;
       let sc = h.planet ? 0 : 100;
       if (h.type === 'colony') sc += 10; else if (h.type === 'tanker') sc += 8; else if (h.type === 'satellite') sc += 6;
       sc += RI(G, 1, 5);
@@ -2550,11 +2550,56 @@ function battleAt505(G, sid, pass) {
       }
       for (const g of groups) g.n0 = g.n;
     }
-    if (rec.rounds.length < 60) { rec.rounds.push(ev); rec.popR.push(planet ? planet.hp / 1000 : s.pop); }
+    if (rec.rounds.length < 60) { rec.rounds.push(ev); rec.popR.push(planet ? planet.hp / 1000 : B.pop0); }
   }
-  // what each side has left
   for (const g of groups) if (!g.planet) g.side.surv[g.d.id] = (g.side.surv[g.d.id] || 0) + g.n;
+  if (dice != null) G.die5 = dice; else delete G.die5;
+  const alive = new Set(); for (const g of groups) if (!g.planet) for (let i = 0; i < g.n; i++) alive.add(g.units[g.start - 1 - i]);
   const left = (x) => Object.values(x.surv).reduce((a, n) => a + n, 0);
+  rec.survivors = {}; rec.lost = {};
+  for (const x of sides) { rec.survivors[x.o] = left(x); rec.lost[x.o] = x.ships - left(x); }
+  rec.end = rec.start.map((_, i) => alive.has(i) ? 1 : 0); rec.planetDied = !!planet && planet.hp <= 0; rec.pop1 = planet ? planet.hp / 1000 : B.pop0;
+  // (what a saved game keeps of it, and a review needs)
+  rec.re = { seed: B.seed, debris, rounds, dread: dreadIn, left: planet ? planet.hp : -1, sides: sides.map(x => ({ o: x.o, luck: x.luck, ally: x.ally, pop: x.pop, W: x.W, S: x.S, n: x.n, t: x.ds.map(d => [d.id, x.cnt[d.id].off, x.cnt[d.id].nor, x.cnt[d.id].def, x.surv[d.id] || 0, x.ds0 ? x.ds0.indexOf(d) : 0]) })) };
+  return { rec, planet, debris, dreadIn, rounds, left };
+}
+// a battle fought again from what was kept of it (r: { id, star, year, pop0?, re }): the record a review plays
+function refight505(G, r) {
+  const re = r.re, mask = {}; for (const q of re.sides) mask[q.o] = q.ally;
+  const sides = re.sides.map(q => { const ds = q.t.map(t => G.players[q.o].designs.find(d => d.id === t[0])), cnt = {}; let ships = 0; q.t.forEach(t => { cnt[t[0]] = { off: t[1], nor: t[2], def: t[3] }; ships += t[1] + t[2] + t[3]; }); return { o: q.o, luck: q.luck, ally: q.ally, pop: q.pop, W: q.W, S: q.S, n: q.n, ships, cnt, ds, surv: {} }; });
+  const B = fight505(G, { sides, star: r.star, year: r.year, id: r.id, pop0: Math.max(0, ...re.sides.map(q => q.pop)) / 1000, seed: re.seed, allied: (a, b) => a === b || !!(mask[a] >> b & mask[b] >> a & 1) }), rec = B.rec;
+  B.rec.re.sides.forEach((q, i) => q.t.forEach((t, k) => { t[5] = re.sides[i].t[k][5]; })); if (r.duel != null) rec.duel = r.duel; if (r.no != null) rec.no = r.no; return rec;
+}
+// the record of a battle a report tells of that G.battles no longer has: fought again from what was kept (G.oldDuels)
+const reviewOld505 = (G, id) => { const r = (G.oldDuels || []).find(x => x.id === id && x.re); return r ? refight505(G, r) : null; };
+function battleAt505(G, sid, pass) {
+  const s = G.stars[sid], Y = G.year + 10;
+  const here = G.fleets.filter(f => f.star === sid && f.to == null && fleetCount(f) > 0);
+  const ids = [...new Set(here.map(f => f.owner).concat(s.owner >= 0 && popU(s) > 0 ? [s.owner] : []))].sort((a, b) => a - b);
+  const hostile = (L) => L.some(a => L.some(b => !isAllied(G, a, b)));
+  if (!hostile(ids)) return;
+  const sides = [], seed = G.die5 != null ? E.next5(G) % 5000 : undefined;
+  for (const o of ids) {
+    const P = G.players[o];
+    let luck = G.opts.luck ? RI(G, -1, 1) : 0;
+    if (luck === -1 && P.flags && P.flags.generals) luck = 0;
+    const side = { o, luck, ships: 0, cnt: {}, pop: o === s.owner && popU(s) > 0 ? popU(s) : 0, W: P.tech.weapons, S: P.tech.shields, surv: {} };
+    for (const f of here) {
+      if (f.owner !== o) continue;
+      for (const k in f.ships) {
+        const n = f.ships[k], st = stanceBits(f, +k);
+        if (!(n > 0) || (pass === 0 && f.arrived && (st & 1))) continue;
+        const c = side.cnt[k] || (side.cnt[k] = { off: 0, def: 0, nor: 0 });
+        if (st & 4) c.off += n; else if (st & 2) c.def += n; else c.nor += n;
+        side.ships += n;
+      }
+    }
+    side.ds0 = P.designs.filter(d => !d.scrapped); side.ds = side.ds0.filter(d => side.cnt[d.id]); side.n = side.ds0.length; side.ally = (P.allies || []).reduce((m, q) => m | 1 << q, 1 << o);
+    if (side.ships > 0 || side.pop > 0) sides.push(side);
+  }
+  if (!hostile(sides.map(x => x.o))) return;
+  const B = fight505(G, { sides, star: sid, year: Y, id: G.nextId++, pop0: s.pop, seed, allied: (a, b) => isAllied(G, a, b) }), { rec, planet, debris, dreadIn, rounds, left } = B;
+  // what each side has left
   const popLeft = planet ? planet.hp : 0;
   const standing = (x) => left(x) > 0 || (x.pop > 0 && popLeft > 0);
   // the ships: a side's survivors of each design stay with its fleets in the
@@ -2589,12 +2634,10 @@ function battleAt505(G, sid, pass) {
   G.battleAt505[sid] = true;
   // the replay record; a star with a second battle in the same turn gets one
   // record each (rec.duel 0, 1)
-  const alive = new Set(); for (const g of groups) if (!g.planet) for (let i = 0; i < g.n; i++) alive.add(g.units[g.start - 1 - i]);
-  rec.survivors = {}; rec.lost = {};
-  for (const x of sides) { rec.survivors[x.o] = left(x); rec.lost[x.o] = x.ships - left(x); }
-  rec.pop1 = s.pop; rec.planetDied = planetDied; rec.end = rec.start.map((_, i) => alive.has(i) ? 1 : 0);
+  rec.pop1 = s.pop; rec.planetDied = planetDied;
   const first = G.battles.find(b => b.star === sid && b.year === Y && b !== rec);
   if (first) { if (first.duel == null) first.duel = 0; rec.duel = first.duel + 1; }
+  if (G.no505 != null) rec.no = G.no505++;
   G.battles.push(rec); G.stat.battles++; if (planetDied) G.stat.captures++;
   aftermath505(G, sid, { sides, rec, rounds, dreadIn, standing, debris, left, popLeft });
 }
@@ -3099,7 +3142,8 @@ E.registerRules('original', {
   newStar, setupPlayer, afterSetup, defaultDesigns, makeGalaxy, computerSetup, SHAPES, difficulty, masterPoints,
   maxPop: (G, p, s) => maxPopU(p, s) / 1000,
   planetClass, planetIncome,
-  designLimits, designCost,
+  designLimits, designCost, ppcCosts: true,
+  duelSeed: 'ho5', refight505, reviewOld: reviewOld505, // (the file keeps every battle's sides and seed: js/ho5-save.js)
   designMin: (G, k) => k === 'M' ? 0 : 1,
   // computers above Dumb never pay development costs (FUN_10086830, FUN_100852d0)
   paysPrototype: (G, p) => p.human || !p.ai || p.ai.iq < 2,

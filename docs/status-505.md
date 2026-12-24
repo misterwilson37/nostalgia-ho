@@ -174,6 +174,9 @@ The rules are done (`coverage-505.md`), the display audit is finished (`node too
     their frame, headings, sorted column, sort triangle and Platinum scroll bar; the owner's hat in Explored Stars (`FUN_100bc534`); the ranks' own icons and "%s's Rank History"; Build Ships and Group Fleets opening centred; Build's
     Allow Debt ticked and dimmed under the rulesets without it. Not brought: its window frame (redone 22 Dec in `0b3271d7`) and New Game's "Peter". Checked on screen in English, Rank History and Explored Stars beside 5.0.5
     running in SheepShaver; Build under 3.0.1's rules looked at too; Group Fleets not.
+20. **Its saved games open, and a turn compared field by field (24 Dec 2026).** `js/ho5-save.js`; the file and its dice: `docs/game-file-20.md`, "Mac 5.0.5". Jake's game of 3190 opened in the page (Chromium, 1024 x 768) beside SheepShaver's:
+    the same figures, reports and graph; a battle of 3140 reviewed. The turn to 3200: 651 fields, all the same. Fixed by it: `gameEnd505`, `history505`, `ppcCosts`; and on the screen, a finished colony's income in the budget box was drawn twice.
+    Left: writing them; turns with computers still playing; 5.0.4's files; a new game doesn't use 5.0.5's own dice.
 
 ## Where it stood (26 Nov 2026; history: `mac5` has been built since, see the units)
 

@@ -17,7 +17,14 @@ function rngNext(G) { // mulberry32 on G.rs
   return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
 }
 const R = (G) => rngNext(G);
-const RI = (G, a, b) => a + Math.floor(rngNext(G) * (b - a + 1));
+// 5.0.5's dice (iOS's and Android's too): 5,000 fixed numbers, read round and round, the place kept in the game and its saves (G.die5: the game's +0x208; FUN_10054b30, FUN_10054ce0: the number modulo the span; no
+// number is used when both ends are the same). The numbers (@100df0d8) are two of the standard C rand()'s results each, all 5,000 of them, from the state below (worked out 24 Dec 2026), so they are made here
+let DICE5 = null;
+function next5(G) {
+  if (!DICE5) { let x = 943002601; const r = () => { x = (Math.imul(x, 1103515245) + 12345) >>> 0; return x >>> 16 & 0x7fff; }; DICE5 = Array.from({ length: 5000 }, () => r() * 65536 + r()); }
+  const v = DICE5[G.die5]; G.die5 = (G.die5 + 1) % 5000; return v;
+}
+const RI = (G, a, b) => G.die5 == null ? a + Math.floor(rngNext(G) * (b - a + 1)) : a === b ? a : a + next5(G) % (b - a + 1);
 const pick = (G, arr) => arr[Math.floor(rngNext(G) * arr.length)];
 function shuffle(G, a) { for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(rngNext(G) * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; }
 function gauss(G) { let u = 0, v = 0; while (!u) u = rngNext(G); v = rngNext(G); return Math.sqrt(-2 * Math.log(u)) * Math.cos(2 * Math.PI * v); }
@@ -1812,7 +1819,7 @@ function endTurn(G) {
   if (G.battles.length > 60) {
     const old = G.battles.splice(0, G.battles.length - 60);
     // (rs.duelSeed: what an original's file needs of a duel, js/ho2-write.js, for the 500 years ExpungeOldBattles leaves them)
-    if (rules(G).duelSeed) G.oldDuels = (G.oldDuels || []).concat(old.filter(r => r.re || r.n20 != null).map(r => ({ id: r.id, n20: r.n20, star: r.star, year: r.year, duel: r.duel, sides: r.sides, re: r.re, survivors: r.survivors, pop1: r.pop1, planetOwner: r.planetOwner, planetDied: r.planetDied }))).filter(r => r.year >= G.year - 500);
+    if (rules(G).duelSeed) G.oldDuels = (G.oldDuels || []).concat(old.filter(r => r.re || r.n20 != null).map(r => ({ id: r.id, no: r.no, n20: r.n20, star: r.star, year: r.year, duel: r.duel, sides: r.sides, re: r.re, survivors: r.survivors, pop1: r.pop1, planetOwner: r.planetOwner, planetDied: r.planetDied }))).filter(r => rules(G).duelSeed === 'ho5' || r.year >= G.year - 500); // (5.0.5 keeps them all)
   }
 }
 function turnStep(G, first, last) {
@@ -2180,8 +2187,10 @@ function recordHistory(G, p) {
   // whose level (the Compare Players table) is below his, one level with him counting half (6 a rival behind, 3 a rival level, of 6 a rival: seen
   // so in the program's own files, 23 Dec 2026), t301, and how many others are in, o301; the Graph History draws their share)
   if (rsh.graphStanding) { const st = p.stand301 !== undefined ? p.stand301 : graphStanding(G, p); delete p.stand301; if (st) Object.assign(hx, st); }
-  p.hist.push({ y: G.year, pop: Math.round(cols.reduce((a, s) => a + s.pop, 0)), cols: cols.length, ships, tech: techSum(p) + p.tech.mini, inc: Math.round(p.lastGross), hx });
-  if (p.hist.length > 400) p.hist.shift();
+  // (5.0.5 and its kin make their record as the player's pass ends: js/rules-original.js history505; their Income is the net)
+  const own = p.hx505; if (own) { Object.assign(hx, own); delete p.hx505; }
+  p.hist.push({ y: G.year, pop: Math.round(cols.reduce((a, s) => a + s.pop, 0)), cols: cols.length, ships, tech: techSum(p) + p.tech.mini, inc: own ? own.net : Math.round(p.lastGross), hx });
+  if (p.hist.length > 400 && !own) p.hist.shift();
 }
 function score(G, p) {
   const cols = colonies(G, p.id);
@@ -2343,7 +2352,7 @@ const API = {
   defaultRules: () => (RULESETS.original ? 'original' : API.newestRules()),
   newestRules: () => Object.values(RULESETS).filter(r => r.year).sort((a, b) => b.year - a.year || String(b.version).localeCompare(String(a.version), 'en', { numeric: true }))[0].id,
   // randomness and helpers for rulesets and AIs
-  R, RI, pick, shuffle, gauss, clamp,
+  R, RI, next5, pick, shuffle, gauss, clamp,
   newGame, endTurn, buildShips, yardLeft, unbuildShip, designLimits, designMin, designCost, shipCostNow, canBuildType, findOrCreateDesign, getDesign,
   fleetCount, fleetDesigns, fleetSpeed, fleetMaxRange, fleetHas, fleetKind, fleetLabel, fleetText, fleetWordsText, orderMove, orderPath, cancelMove, canReach, canMerge, queueShips, unqueueShip,
   newFleet, addShipsToStar, mergeFleets, splitFleet, scrapFleet, evacuate, colonies, seenG, seenT, maxPop, planetClass, planetIncome,

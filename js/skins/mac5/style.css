@@ -371,6 +371,7 @@ html.m5win .m5grp.pl > legend { font-weight: normal; }
 html.m5win .m5sub legend { font-weight: normal; }
 /* a finished colony: its income in place of the bar (shot 090) */
 html.m5win .m5budget .m5row.txt .fill { display: none; }
+html.m5win .m5budget .m5row.txt .locktext, html.m5win .m5budget .m5row.evac .locktext { display: none; } /* (the classic bar's own copy of it) */
 html.m5win .m5budget .m5row.txt .track::after { content: attr(data-evac); position: absolute; left: calc(3 * var(--u)); top: calc(-2 * var(--u)); color: #0000d4;
   font: calc(9 * var(--u)) / calc(11 * var(--u)) "M5 Geneva 9", Geneva, "Lucida Grande", Verdana, sans-serif; white-space: nowrap; }
 html.m5win .m5budget .m5row.txt.losing .track::after { color: #dd0806; }

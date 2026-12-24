@@ -1,0 +1,35 @@
+#!/usr/bin/env node
+// Turns of Mac 5.0.5 against the same turns in the remake (docs/game-file-20.md, "Mac 5.0.5"); tools/save-compare-405.js is 4.0.5's.
+//   node tools/save-compare-505.js <save of year T> <save of year T+10> [more saves in a row...] [--pairs] [--max=<lines>] [--quiet]
+// The saves are 5.0.5's own, from the program as it is: its dice are 5,000 fixed numbers and the place in them is in every save, so a turn needs no pinning (js/engine.js next5). The remake opens the first, plays the
+// turn, and every field of the game is set against the second's, the place in the dice too. (--pairs: a turn's orders and what came of them, two by two.) Not compared: the hint a turn may bring (report 500, from the
+// system's own random numbers) and the reports of a player out of the game.
+'use strict';
+const fs = require('fs'), HO = require('../js/engine.js'); Object.assign(HO.DATA, require('../js/data.js'));
+const H5 = require('../js/ho5-save.js'), args = process.argv.slice(2), files = args.filter(a => !a.startsWith('--')), quiet = args.includes('--quiet'), max = +((args.find(a => a.startsWith('--max=')) || '--max=60').slice(6));
+const open = (f) => H5.convert({ name: 'x', ho5: new Uint8Array(fs.readFileSync(f)) });
+function fields(G, played) {
+  const out = {}, set = (k, v) => { out[k] = JSON.stringify(v) ?? '-'; }, live = (p) => p.designs.filter(d => !d.scrapped), T = (p, id) => live(p).findIndex(d => d.id === +id);
+  for (const k of ['year', 'die5', 'no505', 'armageddons', 'wonFile', 'over', 'winYear', 'allyWarn505', 'pactCur505', 'armMask505']) set(k, G[k]);
+  for (const p of G.players) {
+    const N = `[${p.name}] `; for (const k of ['alive', 'outYear505', 'savings', 'metal', 'tm', 'oInc', 'net505', 'lim505', 'oInterest', 'dip', 'tech', 'tprog', 'slots301', 'flags', 'chg', 'mile505', 'armageddon', 'surrenderTo']) set(N + k, p[k]);
+    set(N + 'shares', Object.values(p.talloc).map(v => Math.round(v))); set(N + 'budget', [p.budget.savings, p.budget.tech].concat(p.slots301.filter(s => typeof s === 'number').map(s => p.budget.col[s])).map(v => Math.round((v || 0) * 1000)));
+    set(N + 'hand', p.deck.slice().sort((a, b) => a - b)); for (const k of ['allies', 'buddies']) set(N + k, (p[k] || []).slice().sort((a, b) => a - b));
+    live(p).forEach((d, i) => { set(`${N}type ${i}`, [d.name, d.type, d.R, d.V, d.W, d.S, d.M, d.built, !!d.scrap301, HO.rules(G).designCost(G, d)]); }); set(N + 'types', live(p).length);
+    if (p.ai) for (const k in p.ai) if (!['ev', 'v505', 'auto', 'colOrder', 'budPrev'].includes(k)) set(`${N}ai.${k}`, p.ai[k]);
+    set(N + 'graph', p.hist.map(h => [h.y].concat(['net', 'met', 'sav', 'pw', 'rk', 'tr'].map(k => h.hx[k]))));
+    for (const s of G.stars) { const k = p.know[s.id] || {}, e = k.est || {}; set(`${N}knows ${s.name}`, k.explored || k.by505 ? [!!k.explored, k.owner ?? -1, Math.round(k.metal || 0), Math.round((k.g || 0) * 100), Math.round((k.t || 0) * 10), k.seen ?? -1, k.by505 || 0, Math.round((k.pop || 0) * 1000), e.e16 || 0, e.e1a || 0, e.e1e || 0, e.e22 || 0] : 0); }
+    const L = G.fleets.filter(f => f.owner === p.id && HO.fleetCount(f) > 0); L.forEach((f, i) => set(`${N}fleet ${i}`, [f.star, f.to, f.dest, f.path || null, f.to != null ? [f.dist, Math.ceil((f.dist - f.prog) / Math.max(1, HO.fleetSpeed ? HO.fleetSpeed(G, f) : 1))] : 0, f.fuel, f.colonists || 0, Object.keys(f.ships).map(k => [T(p, k), f.ships[k], (f.dstance || {})[k] || 0]).sort((a, b) => a[0] - b[0]), !!f.scrap301, !!f.newThisTurn])); set(N + 'fleets', L.length);
+    if (p.human && p.alive) set(N + 'reports', p.inbox.filter(m => !m.hint).map(m => m.text));
+  }
+  for (const s of G.stars) set(`star ${s.name}`, [s.t, s.g].map(v => Math.round(v * 100)).concat([s.metal, s.owner, Math.round(s.pop * 1000), s.nova]).concat(s.owner >= 0 && s.pop > 0 ? [s.oInc, s.oSink, s.bars, !!s.done301, !!s.abandon301, !!s.oStarve] : []));
+  for (const b of G.battles) if (b.year === G.year) set(`battle at ${G.stars[b.star].name} ${b.duel || 0}`, [b.re.seed, b.re.rounds, b.sides, b.re.sides.map(q => [q.luck, q.ally, q.pop, q.W, q.S, q.n, q.t.map(t => t.slice(1, 5))])]);
+  return out;
+}
+let turns = 0, exact = 0, shown = 0;
+for (let i = 0; i + 1 < files.length; i += args.includes('--pairs') ? 2 : 1) {
+  const a = open(files[i]), b = open(files[i + 1]), y = a.G.year; HO.endTurn(a.G); const A = fields(a.G, true), B = fields(b.G), D = [...new Set(Object.keys(A).concat(Object.keys(B)))].filter(k => A[k] !== B[k]); turns++;
+  for (const w of b.warn) console.log(`${files[i + 1]}: ${w}`); if (!D.length) exact++; if (!quiet || D.length) console.log(`${y} -> ${b.G.year}: ${Object.keys(B).length} fields, ${D.length ? D.length + ' differ' : 'all the same'}`);
+  for (const k of D) if (shown++ < max) { let x = A[k] ?? '-', z = B[k] ?? '-', n = 0; while (n < x.length && x[n] === z[n]) n++; n = Math.max(0, n - 30); console.log(`  ${k}: remake ${x.slice(n, n + 160)} | original ${z.slice(n, n + 160)}`); }
+}
+console.log(`${exact} of ${turns} turns exact`); process.exitCode = exact === turns ? 0 : 1;

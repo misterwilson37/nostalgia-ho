@@ -1158,7 +1158,7 @@ function hatImg(name, redraw) { let im = hatImgs[name]; if (!im) { im = hatImgs[
 function hatName(p) { const a = A(); return 'player_list_' + (a && p.id === a.ME ? 16 : p.face >= 16 ? p.face + 1 : p.face) + '_' + (p.female ? 'f' : 'm'); } // (+[GraphicsHoMap smallPlayerHat:] 0x100008734: the current player's is hat 16, another's his hat byte +0x95; "f" when his +0x2c is 0; the patch's 17th to 20th outfits, past 16 = yours, are player_list_17-20)
 // the legend's tint: -[HistoryGraphNode updateMiniIcons] 0x1000ac788 / createMiniIcon: 0x1000ab1b4: a series that shows (selected index 1) has setColor (199, 199, 199) (bytes +0xf of the table at 0x1001495f8), one that does not (index 0) (255, 255, 255): both items are the same picture 0990N
 function tinted(im, k) { const t = document.createElement('canvas'); t.width = im.width; t.height = im.height; const x = t.getContext('2d'); x.drawImage(im, 0, 0); x.globalCompositeOperation = 'multiply'; x.fillStyle = `rgb(${k},${k},${k})`; x.fillRect(0, 0, t.width, t.height); x.globalCompositeOperation = 'destination-in'; x.drawImage(im, 0, 0); return t; }
-function graphVals(h) { const x = h.hx || {}; return [h.inc, x.met, x.sav, h.ships, x.rk].concat(x.tr || [null, null, null, null, null]); }
+function graphVals(h) { const x = h.hx || {}; return [h.inc, x.met, x.sav, x.pw != null ? x.pw : h.ships, x.rk].concat(x.tr || [null, null, null, null, null]); }
 function paintGraph(cv, w, h, big, redraw, linesOnly) { // (linesOnly: the lines alone, for the android skin's lines over windows, A1)
   const a = A(); if (!cv || !a || !a.G) return;
   const dpr = Math.max(1, Math.min(3, (window.devicePixelRatio || 1) * SCREEN.u)), c = cv.getContext('2d');

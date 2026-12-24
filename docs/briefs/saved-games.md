@@ -19,7 +19,8 @@ every field is compared, until the remake is as close to the originals in as man
 | Mac 4.0.5 | yes, with the History | yes | **373, all the same** |
 | Windows 4.0.5 | yes, with the History | yes | no |
 | Mac 4.0.1 | no: told apart and refused | | |
-| Mac 5.x | no: told apart and refused (its layout and packing are known) | | no |
+| Mac 5.0.5 | opens (24 Dec 2026, `js/ho5-save.js`); not written yet | its own file, played on there | **1, the same** (no pinning needed: its dice are in the file); more to come |
+| Mac 5.0.4 | not tried | | |
 | Palm, iOS, Android | not looked at | | no |
 
 ## The four jobs
@@ -27,7 +28,7 @@ every field is compared, until the remake is as close to the originals in as man
 Each session keeps to its own version and files. In order of what they are worth:
 
 1. **Mac 5.x** ("Saved Game Work", which has already worked out the layout and the packing). A new reader beside `js/ho4-save.js`: read, then write, then pin the dice and compare turns. 5.0.5 is the remake's default game and has never been compared this way.
-   Owns `js/rules-original.js`, `js/ai-original.js`, `js/skins/mac5/`. The emulator is SheepShaver with Mac OS 9 (private repo, `emulators/macos9/`); ~~if it won't run in the cloud, Jake makes the saves on his Mac: ask early~~ it runs (24 Dec 2026): Jake's game of 3190 opened, played on and saved, the files straight into a folder of the host's. The layout: `docs/game-file-20.md`, "Mac 5.0.5". Next: the reader.
+   Owns `js/rules-original.js`, `js/ai-original.js`, `js/skins/mac5/`. The emulator is SheepShaver with Mac OS 9 (private repo, `emulators/macos9/`); ~~if it won't run in the cloud, Jake makes the saves on his Mac: ask early~~ it runs (24 Dec 2026): Jake's game of 3190 opened, played on and saved, the files straight into a folder of the host's. The layout: `docs/game-file-20.md`, "Mac 5.0.5". ~~Read~~ done 24 Dec 2026 (`js/ho5-save.js`, `tools/save-compare-505.js`). Next: more turns, with computers playing; then writing.
    Also: an old branch, `claude/ccr-069e3c8b-h3ba25` (8 Dec 2026, 15 commits, mostly the mac5 skin), never reached `main`. ~~Check whether later work covers it; take what is missing, if anything.~~ Checked 24 Dec 2026 (it is `ccr-069e3c8b-h3ba25`, without `claude/`): the mac5 skin's parts brought over (`docs/status-505.md` item 19), all but its window frame (done again since) and New Game's "Peter".
    Still missing from `main`, in files that aren't job 1's: iOS and Palm Build under older rules offers nothing without savings; the iOS fleet list loses its scroll; the Mac 3 skin's interest row under 4.0.5's rules; `tools/real-play.js`'s fixes (not compared line by line). (A fleet sent by finger from its star is on `main` in another form, `fingerStar`.)
 2. **Windows 4.0.5, then Mac 4.0.1** ("3.x saved games work", which built the 4.0.5 comparison).

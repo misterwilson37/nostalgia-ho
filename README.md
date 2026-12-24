@@ -414,6 +414,7 @@ The optional ruleset flags the skins read (`rs.evacuateCommand`, `rs.barScale`, 
 - `tools/save-compare-20.js`: turns played by the original Mac 1.2F with fixed dice against the same turns in the remake, field by field (`docs/game-file-20.md`, "Comparing games exactly")
 - `tools/save-turns.js`: all the originals' kept turns (634, from the private repo beside this one) played again and compared, in one go: run it after a change to the rules, the engine or a save reader
 - `tools/save-compare.js`: the same for Mac 3.0.1, from saves its dice-pinned copy wrote
+- `tools/save-compare-505.js`: turns of Mac 5.0.5 against the remake's, field by field, from its own saves as they are
 - `tools/save-compare-405.js`: the same for Mac 4.0.5
 - `tools/gamefile-check.js`: the Amiga's game file (`js/gamefile20.js`: Import opens an Amiga `NAME.HO!`, and Export saves
   one the Amiga's 2.1 opens): games begun in the remake written, read back and written again the same (`docs/game-file-20.md`)

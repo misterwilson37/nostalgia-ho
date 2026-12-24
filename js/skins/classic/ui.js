@@ -3871,7 +3871,7 @@ function pileShots(round, e, VB) {
 // plays that; the others keep the remake's own scheme
 function shotSnd(ev, dflt) { return HO.rules(G).battleSounds && ev.snd ? ev.snd : dflt; }
 function openBattle(bid, live) { // (live: announced in the turn's reports, not reviewed from a menu; a skin's own window may draw the two apart)
-  const rs = HO.rules(G), gone = rs.battleGone; let b = G.battles.find(x => x.id === bid) || (bid < 0 && rs.battleNumbered ? rs.battleNumbered(G, -1 - bid) : null);
+  const rs = HO.rules(G), gone = rs.battleGone; let b = G.battles.find(x => x.id === bid) || (bid < 0 && rs.battleNumbered ? rs.battleNumbered(G, -1 - bid) : rs.reviewOld ? rs.reviewOld(G, bid) : null);
   if (!b && gone) { alertOver([gone]); return; }
   if (!b) { const aw = alertWords('battleGone'); if (aw) alertOver(aw, (G.opts && G.opts.lang) || HO.ownLanguage(HO.ownRules(G))); else toast('The record of that battle is no longer available.'); return; }
   if (HO.rules(G).battleShown) HO.rules(G).battleShown(G); // (the Amiga: a shown battle sets its group limit, rules-amiga battleGroups)
@@ -6298,8 +6298,9 @@ function crossing(x, go) {
     el('div', { class: 'btns right' }, own, ...(patch ? [was, keep] : [keep, was]))), { cls: 'mid' });
 }
 function macFile(u, name, next, more) { // next(null): not a Mac's (or Windows 4.0.5's); more: the files chosen with it, [{ name, data }]
-  window.HOMACSAVE.find(u, name, more).then(({ games, problem }) => {
-    const open = (x) => crossing(x, (x2, own) => { UI.ownLook = !!own; opened(x2, x2 !== x); }), opened = (x, crossed) => { let g; try { g = window.HO2SAVE.convert(x.game, { name: lsGet('ho5.name') || '' }).G; } catch (e) { console.warn(e); toast(e.empty ? 'Nobody has joined the game in that file yet. Join it in the original first.' : 'That file isn’t a saved game this remake can read.'); return; } withFile(g, x.file).then(() => next(HO.save(g), x.game.rules === '12' ? 'mac12' : x.game.rules === '301' ? 'mac301' : x.game.rules === 'mac405' ? 'mac405' : x.game.rules === '405' ? 'win405' : 'mac20')); if (x.game.sh4 && !x.game.history && x.year > 2000 && !crossed) toast(x.game.rules === '405' ? 'The game’s battles and graphs weren’t found: they are in its History file. Choose both files together, or a zip of the two.' : 'The game’s battles and graphs weren’t found: they are in its History file. Open the disk both files are on, or a zip of the two.'); };
+  // (5.0.5's: js/ho5-save.js)
+  window.HO5SAVE.find(u, name, window.HOMACSAVE.files).then(r => r.games.length ? r : window.HOMACSAVE.find(u, name, more)).then(({ games, problem }) => {
+    const open = (x) => crossing(x, (x2, own) => { UI.ownLook = !!own; opened(x2, x2 !== x); }), opened = (x, crossed) => { let g; try { g = (x.game.ho5 ? window.HO5SAVE : window.HO2SAVE).convert(x.game, { name: lsGet('ho5.name') || '' }).G; } catch (e) { console.warn(e); toast(e.empty ? 'Nobody has joined the game in that file yet. Join it in the original first.' : 'That file isn’t a saved game this remake can read.'); return; } (x.game.ho5 ? Promise.resolve() : withFile(g, x.file)).then(() => next(HO.save(g), x.game.ho5 ? 'mac50' : x.game.rules === '12' ? 'mac12' : x.game.rules === '301' ? 'mac301' : x.game.rules === 'mac405' ? 'mac405' : x.game.rules === '405' ? 'win405' : 'mac20')); if (x.game.sh4 && !x.game.history && x.year > 2000 && !crossed) toast(x.game.rules === '405' ? 'The game’s battles and graphs weren’t found: they are in its History file. Choose both files together, or a zip of the two.' : 'The game’s battles and graphs weren’t found: they are in its History file. Open the disk both files are on, or a zip of the two.'); };
     if (problem) return toast(MACWHY[problem]);
     if (!games.length) return next(null);
     if (games.length === 1) return open(games[0]);
@@ -6682,7 +6683,8 @@ const FROM20 = { dos: ['2.0 (DOS)', 'dos', 'dos'], win31: ['2.0 (Windows 3.1)', 
   // (a Mac's: any system's look, and 2.0.1's black and white one, is its own)
   mac12: ['1.2 (Mac)', 'mac12', 'system6', ['mac12']], mac20: ['2.0.1 (Mac)', 'mac2c', 'system7', ['mac2c', 'mac2']],
   mac301: ['3.0.1 (Mac)', 'mac3c', 'system7', ['mac3c', 'mac3']],
-  mac405: ['4.0.5 (Mac)', 'mac4c', 'system75', ['mac4c', 'mac4']], win405: ['4.0.5 (Windows)', 'w95', 'win95', ['w95']] };
+  mac405: ['4.0.5 (Mac)', 'mac4c', 'system75', ['mac4c', 'mac4']], win405: ['4.0.5 (Windows)', 'w95', 'win95', ['w95']],
+  mac50: ['5.0.5 (Mac)', 'mac5', 'macos9', ['mac5']] };
 function importPlain(t, old) { // (old: the original program it was saved by, a key of FROM20)
   let g;
   try { g = HO.load(t); } catch (x) { g = null; }

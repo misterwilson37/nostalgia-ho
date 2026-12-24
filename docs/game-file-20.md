@@ -149,7 +149,7 @@ The same promise again: a game begun in the Mac's 4.0.5 or in the remake goes ei
 - **And in the page:** opening a 4.0.5 game in the Windows look put "Welcome back." in place of the year's reports, so a later Export lost them. It opens at the year's reports now, as the program does (`FUN_004714c7`; seen in DOSBox-X).
 - **Checked without it** by `node tools/saves-check.js [turns] --only=405`, 24 more games of all sizes, and the page's Open and Export.
 
-## Mac 5.0.5: the file's layout (24 Dec 2026; not read by the remake yet)
+## Mac 5.0.5: the file's layout (24 Dec 2026; read since the same day, not written yet)
 
 From 5.0.5's code and one real game, Jake's of the year 3190 (private repo, `audit/mac-5.0.5/saves/`), which the program opens in SheepShaver, plays a turn of and saves again. One file, type `Ho5D`, creator `Ho5c`, big-endian
 (`tools/extract/ho5save.py` unpacks it). Written by `FUN_100b7974` (the header) and `FUN_1006bde0` (the rest); read by `FUN_100b7bb0` and `FUN_1006c170`.
@@ -162,7 +162,17 @@ From 5.0.5's code and one real game, Jake's of the year 3190 (private repo, `aud
   +8 to +0x33, +0x34 to +0x1137 (the 80 reports of 0x30 bytes from +0x158 among them), the colonies (0x1c each), the stars as known (0x2c), the fleets (0x96), the ship types (0x3c) and the years of the graph (0x2c). They are the program's own records in
   memory, so the offsets `js/rules-original.js` and `js/ai-original.js` cite are the file's.
 
-The type isn't the `SH5` that `js/ho-mac-save.js` looks for, so a 5.0.5 file isn't told apart yet. (That file is job 3's: `docs/briefs/saved-games.md`.)
+**Read by `js/ho5-save.js`** (File > Open or Import: the file itself, a zip or a disk image; every field's offset is in its comments). The type isn't the `SH5` that `js/ho-mac-save.js` looks for (job 3's file, left as it is), so the page asks
+`js/ho5-save.js` first, which knows a game by its header. Each battle is fought again from its seed: all 187 in Jake's file end as it says (rounds, ships left, people left). The words of the reports are filled in as the program's writer does it
+(`FUN_1009c240`). Two of the file's figures aren't kept by the remake: a player's time bank and the messages written but not sent (the reader says so).
+
+**Its dice are in the file.** 5.0.5 draws from 5,000 fixed numbers (@100df0d8; `FUN_10054b30`), and the place it has come to is saved with the galaxy (+0x208), so a saved game's next turn is settled: the same file always gives the same turn. The
+numbers are two results each of the standard C `rand()`, from one starting state (all 5,000 checked), so the remake makes them (`js/engine.js` `next5`) and draws from the same place. iOS and Android have the same table. A game begun in the remake
+still has the remake's own dice.
+
+**Turns compared:** `node tools/save-compare-505.js <year T> <year T+10>`. Jake's game from 3190 to 3200, as SheepShaver played it: 651 fields, all the same, the place in the dice too. (Its computers are all out, so none of the computer players' moves
+are tried by it yet.) It showed three faults, fixed: a player already out kept a turn's income and interest; the Graph History's record (5.x's own rank and shares, ship power, net income and thinning: `history505`); and a ship type's cost could be a
+dollar off, by the order the sums are done in (`ppcCosts`).
 
 ## The two 4.0.5s open each other's games (24 Dec 2026)
 
