@@ -98,3 +98,15 @@ Compared: File, Edit, Options, Ships, Galaxy, Window (`shot013..018`), the won a
 - 3 slots or more: **any state of 4 or more becomes 1.** So a dying player who founded a colony is back, and so is one already out (his fleets still move and fight, and a colony ship of his can still land). There is no test of "out" anywhere before it. The word is not a human/computer flag: it is a human's Auto Play mode (1 manual, 2 the computer plays when he is slow, 3 the computer plays all his turns; ChangeAutoPlay @1014f2, doAutoPlayDialog @12243c, EndTurn @a02ba) and 4 and up is out. A computer is a player whose index is below the header's +6 word (EndTurn @a0280), and every slot's word is 1 from New Game, so a revived computer stays a computer and the game never waits for a human no one plays (Windows: FUN_1040_0038, `index < [3] || state == 3`).
 
 So `checkElimination` in `js/rules-dos.js` (reviving a player with `!p.alive` who has a colony) matches the original, and is left; its comment now says so. One quirk the remake does not copy: the original sets state 1 (human) also for a revived computer (3 becomes 5 becomes 1); ours keeps `p.human`. Whether an out player coming back is a bug worth a `rs.fixes` entry is Jake's call: nothing was added.
+
+## Found by playing the same saves in both (24 Dec 2026)
+
+2.0.1 with its dice pinned against the remake with the same dice (`docs/game-file-20.md`, "Comparing games exactly"). 142 turns are exact now; these were not:
+
+- **Out in Compare Players a turn too late.** A player who has just lost the last colony (state 5) is already out in that window: `EndTurn` @a0004 writes figures only for a state under 4, else -1 in all nine, `ComparePlayers` @1208d4 counts only those
+  still in, and says "You were elminated in ..." with this year. The remake waited for the turn after. Fixed in `js/engine.js` (`compareTable`, `compareInfo`, `G.cmp`) for every ruleset whose players can be `p.dying`: 1.0 to 2.0 and the Amiga (its own test, at 6865 and 10215 of its `all.c`,
+  is the same). 3.0.1 and 4.0.5 have no such state and are untouched (the same digests).
+- **Whose star it is, after a lost battle.** The loser of a duel notes the other side as the star's owner, also when only a colony with no ships stood there, or nobody when both died in a duel of more than one round (`MakeResultMessages`: 1.2F @d2828, 2.0.1 @d285e, Windows @1018:260b, the Amiga's
+  the same). The remake noted it only when ships were left. Fixed in `js/rules-dos.js` (`battle20`), so in 1.0, 1.2, 2.0.1, DOS, Windows 2.0 and the Amiga; the computers see more, so their games go otherwise (new digests for these five rulesets, none for the others).
+- **The writer left out battles.** The Mac numbers a battle's record at random (`UniqueID`); once a file held a number near 32,767, the remake's writer had none left and dropped the new battles. It takes the first free number now (`js/ho2-write.js`).
+- Not compared: the few things `tools/save-compare-20.js` lists at its top. Not tried: people giving their own orders (all on Auto Play), a galaxy above large, more than six players.

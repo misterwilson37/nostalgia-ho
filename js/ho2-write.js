@@ -89,9 +89,11 @@ function build(G, kind, R0, keptYear) {
   const duels = (G.oldDuels || []).concat(G.battles).filter(r => r.sides && r.sides.length === 2), nums = new Map(); let next = mac ? 200 : 1;
   for (const k in R0 || {}) if (k.startsWith('BTL')) next = Math.max(next, +k.slice(3) + 1);
   for (const r of duels) if (r.n20 != null) { if (R0 && R0['BTL' + r.n20]) nums.set(r.id, r.n20); next = Math.max(next, r.n20 + 1); }
+  // (the Mac numbers a battle at random, UniqueID, so a file's highest can stand near the top: then from the bottom, the first number free)
+  const used = new Set(nums.values()), free = () => { if (next > 32000) for (next = mac ? 200 : 1; used.has(next);) next++; while (used.has(next)) next++; used.add(next); return next++; };
   for (const r of duels) if ((r.n20 == null || !(R0 && R0['BTL' + r.n20])) && r.re && r.re.seed != null && !!r.re.mac === mac /* (another program's generator: it would end otherwise) */ && r.year >= G.year - 500) {
-    const X = r.re, n = X.ships[0].length + X.ships[1].length, L = X.ships.map((q, k) => q.map(([id, m]) => ({ d: G.players[r.sides[k]].designs.find(d => d.id === id), m }))); if (n > 40 || L.some(q => q.some(e => !e.d)) || next > 32000) continue;
-    const no = r.n20 != null ? r.n20 : next++;
+    const X = r.re, n = X.ships[0].length + X.ships[1].length, L = X.ships.map((q, k) => q.map(([id, m]) => ({ d: G.players[r.sides[k]].designs.find(d => d.id === id), m }))); if (n > 40 || L.some(q => q.some(e => !e.d))) continue;
+    const no = r.n20 != null && !used.has(r.n20) ? r.n20 : free();
     const o = new Out(0x168 + 56 * n, mac), win = r.survivors[r.sides[1]] > 0 || (r.planetOwner >= 0 && !r.planetDied) ? r.sides[1] : r.survivors[r.sides[0]] > 0 ? r.sides[0] : -1;
     o.w(0, num(r.sides[0])); o.w(2, num(r.sides[1])); L.forEach((q, k) => o.w(4 + 2 * k, q.reduce((a, e) => a + e.m, 0)));
     o.l(0xa8, X.php); o.w(0xac, X.pW); if (mac) o.l(0xae, X.seed); else { o.w(0xae, X.seed); o.w(0xb0, 0); } o.w(0xb2, r.star); o.l(0xb4, r.year); o.l(0xb8, X.debris || 0); o.w(0xbc, num(win));

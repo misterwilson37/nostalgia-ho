@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 // Every kept turn of the originals, played again in the remake: the check to run after a change to the rules, the engine or a save reader (docs/game-file-20.md, "Comparing games exactly").
-//   node tools/save-turns.js [12] [301] [405] ... [--jobs=4] [--show=<lines of what differs, 40>] [--only=<regexp on a game's name>]
+//   node tools/save-turns.js [12] [mac20] [301] [405] ... [--jobs=4] [--show=<lines of what differs, 40>] [--only=<regexp on a game's name>]
 // Unpacks the originals' own saves, kept year by year in the private repo (../nostalgia-ho-sources, or SOURCES=<folder>), and has each version's comparing tool play them, four at a time. Ends with 0 when every
 // turn is exact and none is missing, 1 when something differs, 2 when it couldn't run. A new version: a line in SETS.
 'use strict';
@@ -11,6 +11,7 @@ const byYear = (dir, re) => { const G = {}; for (const f of fs.readdirSync(dir))
 const of20 = (d) => Object.entries(byYear(d, /^(\w+-F\d+)-(\d{4})()\.\w+$/)).map(([name, g]) => Object.assign(g, { name, F: +name.split('-F')[1] })); // (<game>-F<dice>-<year>.<ending>)
 const SETS = {
   12: { what: 'Mac 1.2F', pack: 'audit/mac-1.2F/pinned-2026-12-23/saves.tar.xz', tool: 'save-compare-20.js', turns: 152, games: of20 },
+  mac20: { what: 'Mac 2.0.1', pack: 'audit/mac-2.0.1/pinned-2026-12-24/saves.tar.xz', tool: 'save-compare-20.js', turns: 142, games: of20 },
   301: { what: 'Mac 3.0.1', pack: 'audit/mac-3.0.1/pinned-2026-12-23/saves.tar.xz', tool: 'save-compare.js', turns: 261,
     games: (d) => fs.readdirSync(path.join(d, 'pk')).flatMap(F => Object.entries(byYear(path.join(d, 'pk', F), /^(\w+)-(\d{4})()$/)).map(([name, g]) => Object.assign(g, { name, F: +F.slice(1) }))) },
   405: { what: 'Mac 4.0.5', pack: 'audit/mac-4.0.5/pinned-2026-12-24/saves.tar.xz', tool: 'save-compare-405.js', turns: 373,

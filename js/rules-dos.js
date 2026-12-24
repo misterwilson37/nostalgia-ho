@@ -960,15 +960,15 @@ function planetClass(G, gs) { return gs > 2.56 || gs < 1 / 2.56 ? 'inhospitable'
 function checkElimination(G) {
   const humans = E.humans(G);
   for (const p of G.players) {
-    if (!p.alive) { if (!G.over && colonies(G, p.id).length) { p.alive = true; p.dying = false; } continue; }
-    if (colonies(G, p.id).length) { p.dying = false; continue; }
+    if (!p.alive) { if (!G.over && colonies(G, p.id).length) { p.alive = true; p.dying = false; delete p.outYear; } continue; }
+    if (colonies(G, p.id).length) { if (p.dying) delete p.outYear; p.dying = false; continue; }
     if (!p.dying) {
-      p.dying = true;
+      p.dying = true; p.outYear = G.year + 10; // (the galaxy's year in the turn his last colony goes: the turn after keeps it as his state, DoGameEndStuff, 2.0.1 @a3b08)
       for (const q of humans) {
         if (q === p) msg(G, q.id, 'You have just been eliminated from the game.', { icon: 'p3040', sound: 7020, big: 'p3040' });
         else msg(G, q.id, `${p.name} has just been eliminated from the game.`, { icon: 'm9036', sound: 7020 });
       }
-    } else { p.alive = false; p.dying = false; }
+    } else { p.alive = false; p.dying = false; if (p.outYear == null) p.outYear = G.year; }
   }
   if (!G.over && G.wonFile == null && !E.rules(G).noWinner && G.year + 10 > 2009 && G.players.length > 1) { // (rs.noWinner: the Mac 1.0 reconstruction, which names no winner)
     const standing = G.players.filter(p => p.alive && !p.dying);
@@ -1407,6 +1407,8 @@ function fleetArrives20(G, f) {
 //   no ships left there, else 1033; lost -> 1009 when it had no ships there,
 //   else 1034, and its colony is gone (star owner -1, @1018:309c);
 // - when both sides died the debris is lost;
+// - the one that lost now knows whose star it is (view +0x26): the other side's, a colony with no ships there too, or nobody's when both died in a
+//   duel of more than one round (1.2F @d2828, 2.0.1 @d285e, Windows @1018:260b); its Info Date stays. The winner's own look comes after (ExploreStar);
 // - each side's battle estimates (x12) are written as below; a defender
 //   computer puts more of its metal into defence.
 // The lost colony's slot is taken out in pass 2 (FUN_1040_27ee @1040:29e3).
@@ -1428,6 +1430,7 @@ function battle20(G, sid) {
     const surv = (o) => (army[o] || []).reduce((a, e) => a + e.n, 0);
     const W = pop0 > 0 ? G.players[Df].tech.weapons : 0, pp = pop0 > 0 ? planetPower(pop0, W) : 0;
     let debris = x.debris;
+    const whose = (o, other) => { E.know(G, G.players[o], sid).owner = w < 0 && rounds > 1 ? -1 : other; };
     { // the attacker
       const k = x12(G, G.players[A], sid); k.by = year;
       if (w === A) {
@@ -1436,6 +1439,7 @@ function battle20(G, sid) {
         k.e16 = 0; k.e1a = 0; k.e1e = 0; k.e22 = 0; k.pop = 0;
       } else {
         msg(G, A, `You lost a battle at ${s.name}. You lost ${x.nA} of your ships. ${name(Df)} lost ${x.nD - (w === Df ? surv(Df) : 0)}.`, { icon: 'm9025', star: sid, battle: x.bid, won: false });
+        whose(A, Df);
         const ws = w === Df ? Df : -1, fs = ws < 0 ? 0 : power(army, ws, 'fighter') + power(army, ws, 'scout');
         k.pop = pop0;
         k.e16 = (ws < 0 ? 0 : power(army, ws)) + pp + 1;
@@ -1468,6 +1472,7 @@ function battle20(G, sid) {
       } else {
         if (x.nD === 0) msg(G, Df, `${name(A)} destroyed your colony at ${s.name}.`, { icon: 'm9036', sound: 2001, star: sid, battle: x.bid, won: false });
         else msg(G, Df, `You lost a battle at ${s.name}. You lost ${x.nD} of your ships. ${name(A)} lost ${x.nA - (w === A ? surv(A) : 0)}.`, { icon: 'm9025', star: sid, battle: x.bid, won: false });
+        whose(Df, A);
         const ws = w === A ? A : -1, all = ws < 0 ? 0 : power(army, ws);
         k.e16 = all + 1;
         if (pop0 < 1) {
@@ -1483,7 +1488,7 @@ function battle20(G, sid) {
   // a colony lost in a duel: the star is nobody's at once; its slot goes in pass 2
   const lose = (G2, q, st) => { st.owner = -1; st.pop = 0; st.queue = []; st.yard = 0; st.yardMetal = 0; };
   const res = battle(G, sid, { duel, lose });
-  if (res) res.reported = true;
+  if (res) res.reported = res.knows = true;
   return res;
 }
 

@@ -438,6 +438,11 @@ person's reports with the original's next file.
 
 In the new game of seed 11 the years 2120 to 2140 are left out: one of its files was copied while the program was writing it. A won game goes on in the remake as in the program.
 
+**Mac 2.0.1, done 24 Dec 2026**, the same way and with the same tool (private repo, `emulators/system75/ho20-pinned/`; the saves, `audit/mac-2.0.1/pinned-2026-12-24/`). 142 turns, about 450,000 fields, all exact in every field compared,
+with the dice at 3000, 8192, 16384, 24576 and 30000: five games of one person and one to five computers, small to large, from 2000 to 2700; three people and two computers; and the 2460 game edited so that nobody has metal or money,
+the person wipes out three computers in one turn and plays on, and the person is worn down and out. All of them on Auto Play. The two faults it showed, and one in the writer: `docs/mac201-findings.md`, "Found by playing the same saves in both".
+
+
 **To run them all again** (no emulator; 152 turns, with one more edited game of 2): `node tools/save-turns.js 12`. 2.0.1, DOS 2.0, Windows 2.0 and the Amiga have not been compared: they get the same corrections because their code reads the same (`docs/12-findings.md`, "Played back and forth"), not because their turns were compared.
 
 **Mac 3.0.1, done 23 Dec 2026.** A copy of 3.0.1 patched so that `RND(a, b)` always gives `a + (b - a + 1) * F / 32768`, but in a battle's own shots, which run from the seed in the
@@ -451,8 +456,8 @@ year, Auto Play giving the human's orders; the remake opens each save, plays the
 five games (2000 to 2700 or 2930, 4 to 7 players, dice at 0, 1/4, 1/2, 3/4 and the top) are all exact**, and so are 372 players' years of technology standings in the graph. The comment at the top of the tool lists the few bytes not
 compared. What it found is in `docs/status-mac405.md`, "Found by playing the same saves in both".
 
-**Run them all again after any change to the rules, the engine or the save readers: `node tools/save-turns.js`** (24 Dec 2026; `12`, `301` or `405` for one of them). It unpacks the kept saves and plays all 786 turns, four games at a
-time, in about 15 seconds, and says which field of which turn differs. A new version's saves are a line in its `SETS`. The originals' files are in the private repo (`audit/mac-1.2F/pinned-2026-12-23/saves.tar.xz`, `audit/mac-3.0.1/pinned-2026-12-23/saves.tar.xz`, `audit/mac-4.0.5/pinned-2026-12-24/saves.tar.xz`).
+**Run them all again after any change to the rules, the engine or the save readers: `node tools/save-turns.js`** (24 Dec 2026; `12`, `mac20`, `301` or `405` for one of them). It unpacks the kept saves and plays all 786 turns, four games at a
+time, in about 15 seconds, and says which field of which turn differs. A new version's saves are a line in its `SETS`. The originals' files are in the private repo (`audit/mac-1.2F/pinned-2026-12-23/saves.tar.xz`, `audit/mac-2.0.1/pinned-2026-12-24/saves.tar.xz`, `audit/mac-3.0.1/pinned-2026-12-23/saves.tar.xz`, `audit/mac-4.0.5/pinned-2026-12-24/saves.tar.xz`).
 
 ## Open
 

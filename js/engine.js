@@ -1863,7 +1863,7 @@ function turnStep(G, first, last) {
   // window opens), and the year a player went out or the game was won: the galaxy's year as the turn leaves it
   if (rs.compare) {
     const yr = G.year + rs.yearsPerTurn;
-    if (rs.compare.stored) { G.cmp = {}; for (const p of G.players) G.cmp[p.id] = p.alive ? rs.compare.values(G, p) : Array(9).fill(-1); }
+    if (rs.compare.stored) { G.cmp = {}; for (const p of G.players) G.cmp[p.id] = p.alive && !p.dying ? rs.compare.values(G, p) : Array(9).fill(-1); }
     for (const p of G.players) if (!p.alive && p.outYear == null) p.outYear = yr;
   }
   if (G.over && G.winYear == null && (G.winners || G.winner >= 0)) G.winYear = G.year + rs.yearsPerTurn;
@@ -1890,16 +1890,16 @@ function totalChange(G, p, which) {
 // best, 10 for every one that beats you; a player who is out has -1 in every row. The row's icon is put that sum / 10 of the way down.
 function compareTable(G) {
   const c = rules(G).compare;
-  return G.players.map(p => !p.alive || p.surrendered ? Array(9).fill(-1) : c.stored && G.cmp && G.cmp[p.id] ? G.cmp[p.id] : c.values(G, p));
+  return G.players.map(p => !p.alive || p.surrendered || p.dying ? Array(9).fill(-1) : c.stored && G.cmp && G.cmp[p.id] ? G.cmp[p.id] : c.values(G, p));
 }
 // what the window shows for a player (me): kind 'none' (no comparison in the first year), 'won' (2.0 and Mac 2.0.1 say so when you have won),
 // 'out' (you are out: the year kept by the turn that put you out), else 'ranks' with the count of players still in, the year and the nine places
 function compareInfo(G, me) {
   const c = rules(G).compare, p = G.players[me];
-  const info = { year: G.year, n: G.players.filter(q => q.alive && !q.surrendered).length, scores: null };
+  const info = { year: G.year, n: G.players.filter(q => q.alive && !q.surrendered && !q.dying).length, scores: null }; // (p.dying, the 2.0 family's state 5: out in this window from that turn on, as any state from 4 up: ComparePlayers, 2.0.1 @1208d4)
   if (G.year === 2000) { info.kind = 'none'; return info; }
   if (c.won && hasWon(G, me)) { info.kind = 'won'; info.year = G.winYear != null ? G.winYear : G.year; return info; }
-  if (!p.alive || p.surrendered) { info.kind = 'out'; info.year = p.outYear != null ? p.outYear : G.year; return info; }
+  if (!p.alive || p.surrendered || p.dying) { info.kind = 'out'; info.year = p.outYear != null ? p.outYear : G.year; return info; }
   const t = compareTable(G);
   info.kind = 'ranks';
   info.scores = t[me].map((v, k) => { let sc = 0; t.forEach((row, q) => { if (q !== me) sc += v < row[k] ? 10 : v === row[k] ? 5 : 0; }); return sc; });
@@ -2032,7 +2032,7 @@ function battleNews(G, sid, b) {
     const mine = survivors[o] || 0;
     const anyEnemyAlive = Object.keys(survivors).some(x => !isAllied(G, +x, o) && survivors[x] > 0);
     const won = mine > 0 && !anyEnemyAlive || (o === planetOwner && !planetDied && !anyEnemyAlive);
-    // (b.knows, 3.0.1 and 4.0.5: MakeResultMessages has noted what each side learns; nobody has explored the star by fighting there, that is ExploreStar's,
+    // (b.knows, 3.0.1, 4.0.5 and the 2.0 family: MakeResultMessages has noted what each side learns; nobody has explored the star by fighting there, that is ExploreStar's,
     // later, for who still has a fleet or a colony: a loser's Info Date stays, and a winner new to the star is told "You have explored")
     if (b.knows) { k.battle = true; if (!k.explored) k.battleOnly = true; }
     // (a battle lost is no look at the star: the originals date it in a field of its own, x12.by, x301.by, by505, and leave the record's year; a game
