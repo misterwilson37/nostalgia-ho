@@ -594,17 +594,22 @@ time, in about a minute, and says which field of which turn differs. A new versi
   over a marked fleet. Nothing reads it across turns, so a file holds the last plan's leftovers (1 on some fleets at a star). The
   remake keeps it as read for the round trip; its computers use their own mark (`C.used` in `js/ai-12.js`, built the same way).
 - The joined file (4 above) tried in the original.
-- The colony room that the Amiga refused (2 above): why. **Narrowed 24 Dec 2026** from the English 2.1's code: the loader reads
+- ~~The colony room that the Amiga refused (2 above): why.~~ A room above the count opens (24 Dec 2026, below). **Narrowed 24 Dec 2026** from the English 2.1's code: the loader reads
   a player record as one block of the length its header gives (`FUN_0010a7d0` → `FUN_0010b9e4`) and deciphers it by that length
   (`FUN_0010a990`); nothing compares the colony count with the room. The room is used only when the program converts a PC record
   itself (`FUN_0010b46c` → `FUN_0010b35a`, which walks that many slots from +0xef2). So the count of 7 can't be what was refused;
   what DOS left in its unused seventh slot (leftover memory, as in its other empty slots) is the likely cause, not proved. The rule
-  in use (the room as the count unless the file is from the same platform) stands; a file with room 7 and a cleared seventh slot,
-  tried on the emulator, would settle it.
+  in use (the room as the count unless the file is from the same platform) stands. **Tried 24 Dec 2026** (FS-UAE, the English 2.1):
+  MilkyWay at 2460 with player 2's room made 7 for 6 colonies, the seventh slot all zeros (private repo
+  `audit/game-files-20/MWA7.HO!`), opened as "Player 2 in MilkyWay at 2460" and ran Do Turn to 2470; the program saved it with room 7
+  and 7 colonies, the new one in the spare slot (`MWA7-2470-played-by-the-2.1.HO!`, `mwa7-2470-on-the-2.1.png`). So a room above
+  the count is no fault. DOS's own seventh slot is all zeros too, and the writer fills unused room with zeros, so the file refused on
+  23 Dec most likely had the same; it was not kept (the kept `MWA1.HO!` has room 6), and what made the 2.1 refuse it is not known.
+  Either rule gives a file the 2.1 opens; the writer keeps its own.
 - ~~Reports into the remake's inbox~~ read, and the battles, 23 Dec 2026 (above). ~~Multi-star paths written out; what is known of
   other players~~: both settled 23 Dec 2026 ("Not carried yet" and 6 above).
 - Written out after the remake has played a turn: the file keeps the reports it was read with. A remake report holds only its text, so
   writing the remake's own would mean reading each text back into the program's code. ~~Its battles~~ written 24 Dec 2026 for a duel
-  fought from a seed with the Amiga's generator ("Comparing games exactly", the Amiga); in play that waits on `duelSeed: 'amiga'` in `js/rules-amiga.js` (rules-dos can do it since 24 Dec 2026).
+  fought from a seed with the Amiga's generator ("Comparing games exactly", the Amiga); ~~in play that waits on `duelSeed: 'amiga'` in `js/rules-amiga.js` (rules-dos can do it since 24 Dec 2026)~~ set 24 Dec 2026.
 - ~~The money gap of $3,915 in one turn~~ found 24 Dec 2026 with fixed dice: the Amiga truncates the logarithm in the income ("Comparing
   games exactly", the Amiga); the fix is in rules-dos's `incomeU`, given to Jake for job 3. The shields level: not seen yet in the fixed-dice turns.
