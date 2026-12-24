@@ -276,6 +276,8 @@ The rules are done (`coverage-505.md`), the display audit is finished (`node too
       Games played on to 140 turns under each of the four and written every 7 (14 games) found one report that couldn't be written, a person's too: the Palm's money reports, whose words have no $ (fixed). A game that went on by another
       version's rules (`js/switch-rules.js`) lost up to 8 reports in its file, those said in the first version's words; the writer now looks in those too (every two of the four, 24 games of 70 turns: all written but the Palm's credit line,
       1159, which only the Palm has). A hint keeps its number, so opened again it is the other version's hint of that number.
+33. **4.0.5's games by 5.0.5's rules and back (24 Dec 2026).** `js/switch-rules.js` `BRIDGES`: what goes across, what is asked and what waits for the way back is in `docs/briefs/saved-games.md`. Left: a switched game's file
+    opened and played in the running 5.0.5 and 4.0.5.
 
 
 ## Where it stood (26 Nov 2026; history: `mac5` has been built since, see the units)
