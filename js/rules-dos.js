@@ -958,7 +958,7 @@ function checkElimination(G) {
       }
     }
   }
-  // GUESS (the remake's): every human is out, so the game ends for them
+  // every human is out: the original plays on, and so does the remake (js/engine.js playOn); an online game or the AI rules' ends here
   if (!G.over && !G.players.some(p => p.human && p.alive)) { G.over = true; G.winner = -2; }
   for (const q of humans) { sync20(G, q); flushExplores20(G, q); } // the turn's last reports (log20)
 }

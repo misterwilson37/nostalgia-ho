@@ -2367,8 +2367,8 @@ function sortColonies505(G, p) {
 // winner, or "Your ally %s has just won the game." (0x435) among the winners;
 // otherwise "Your alliance will win the game next turn if it holds!" (0x469).
 // A pair not allied clears the warning. (No human winner: the humans are told
-// nothing; the remake's game ends there. With nobody left in, 5.0.5 never
-// ends; the remake ends with no winner.)
+// nothing. With nobody left in there is no winner. Either way the turns go on:
+// js/engine.js playOn.)
 function checkElimination505(G) {
   const Y = G.year + 10;
   if (Y <= 2000 || G.players.length < 2) return;
@@ -2383,7 +2383,7 @@ function checkElimination505(G) {
   const alive = G.players.filter(p => p.alive), aliveH = alive.filter(p => p.human);
   let allAllied = true;
   for (const a of alive) for (const b of alive) if (!isAllied(G, a.id, b.id)) { allAllied = false; G.allyWarn505 = false; }
-  if (G.over) return;
+  if (G.over || G.wonFile != null) return; // (won once: the winners, +0x1bc, are set only while there are none)
   if (!alive.length) { G.over = true; G.winner = -1; return; }
   if (!(aliveH.length === 0 || allAllied)) return;
   if (aliveH.length < 2 || G.allyWarn505 || alive.length < 2) {
@@ -3179,8 +3179,10 @@ Object.defineProperties(E.RULESETS.original, Object.fromEntries(Object.entries({
   // win gives opens it as the report comes up (FUN_1009bbc0 runs the report's
   // action, FUN_10060580) and again when it is clicked in the list
   // (FUN_100b9250), js/skins/classic/ui.js openWinWindows), and a new rank's
-  // window comes after it (rs.rankAfterWin). OK is at the right (138, 242).
-  youWon: { text: 'Congratulations! You have conquered the galaxy!', ok: 'OK', title: '', align: 'right' }, rankAfterWin: true,
+  // window comes after it (js/skins/classic/ui.js openWinWindows). OK is at the right (138, 242).
+  youWon: { text: 'Congratulations! You have conquered the galaxy!', ok: 'OK', title: '', align: 'right' },
+  // CONFIRMED (FUN_1007acf0): in every later year a winner still in whose window hasn't been shown (player +0xa3) gets the report again
+  winAgain: 'report',
   // CONFIRMED (FUN_10060580 on report 0x433, "You have just been eliminated
   // from the game.", sent once, when the player goes out: checkElimination505;
   // a surrender ends there too): FUN_100967c0(0x97), the You Lost window, PPob

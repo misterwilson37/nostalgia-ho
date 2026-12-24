@@ -1727,8 +1727,23 @@ function chooseHomes(G, k) {
 function during(what, fn) {
   try { return fn(); } catch (e) { if (e && typeof e === 'object' && !e.hoWhere) e.hoWhere = what; throw e; }
 }
+// A won game goes on. CONFIRMED in every original read (docs/open-questions.md, "After a win"): the winners and the year are stored once
+// (2.0.1 CheckForWinner @a404a, 3.0.1 @a731a, 4.0.5 FUN_0043bf98, 5.0.5 FUN_1007acf0, Palm FUN_000586fc, iOS 0x10002dca8) and nothing
+// stops the next turn. G.over is set only while the turn that ended the game is being told; playOn turns it into "won earlier":
+// G.wonFile (the winners, as the saved-game readers set it: it is never told again), G.winYear, and G.wonHere (won in the remake, so
+// its windows may still be due). The AI rules' own games (rs.playsOn false) and online games end at the win.
+function playsOn(G) { return rules(G).playsOn !== false && !G.online; }
+function playOn(G) {
+  if (!G.over || !playsOn(G)) return false;
+  const won = G.winners || (G.winner >= 0 ? G.winner : null);
+  if (won != null) { G.wonFile = won; G.wonHere = true; if (G.winYear == null) G.winYear = G.year; } else G.outOver = true; // (every human is out: the computers play on)
+  G.over = false; G.winner = -1; delete G.winners;
+  return true;
+}
+// whether this player has won, this turn or earlier
+function hasWon(G, id) { return [].concat(G.over ? G.winners || G.winner : G.wonFile != null ? G.wonFile : []).includes(id); }
 function endTurn(G) {
-  if (G.over) return;
+  if (G.over && !playOn(G)) return;
   // a version whose report window keeps the past reports (rs.reportHistory: 1.2's AddNewMessage @131052 holds 50, and when it is full
   // drops the oldest 10 before it adds one), p.reportLog: what the turn that is ending told each human, to scroll back through
   if (rules(G).reportHistory) for (const p of G.players) if (p.human) { const h = p.reportLog || (p.reportLog = []); for (const m of p.inbox || []) { if (h.length >= rules(G).reportHistory) h.splice(0, 10); h.push(m); } }
@@ -1738,7 +1753,7 @@ function endTurn(G) {
   // turns; the computers only plan on the first and the winner is only
   // checked on the last (FUN_100728d0)
   const steps = feature(G, 'yearsPerTurn') ? Math.max(1, Math.round((G.opts.yearsPerTurn || 10) / 10)) : 1;
-  for (let i = 0; i < steps && !G.over; i++) turnStep(G, i === 0, i === steps - 1);
+  for (let i = 0; i < steps && (!G.over || playsOn(G)); i++) turnStep(G, i === 0, i === steps - 1);
   // The colour-monitor joke as Mac 3.0.1 and 4.0.5 sent it (rs.colorMonitorBW,
   // AddEasterEggs): in the player's joke year, when the screen is set to black
   // and white and could show colour. The page says whether its skin is a
@@ -1803,8 +1818,8 @@ function turnStep(G, first, last) {
     const yr = G.year + rs.yearsPerTurn;
     if (rs.compare.stored) { G.cmp = {}; for (const p of G.players) G.cmp[p.id] = p.alive ? rs.compare.values(G, p) : Array(9).fill(-1); }
     for (const p of G.players) if (!p.alive && p.outYear == null) p.outYear = yr;
-    if (G.over && G.winYear == null) G.winYear = yr;
   }
+  if (G.over && G.winYear == null && (G.winners || G.winner >= 0)) G.winYear = G.year + rs.yearsPerTurn;
   G.turn++; G.year += rs.yearsPerTurn;
 }
 
@@ -1835,7 +1850,7 @@ function compareInfo(G, me) {
   const c = rules(G).compare, p = G.players[me];
   const info = { year: G.year, n: G.players.filter(q => q.alive && !q.surrendered).length, scores: null };
   if (G.year === 2000) { info.kind = 'none'; return info; }
-  if (c.won && G.over && G.winner === me) { info.kind = 'won'; info.year = G.winYear != null ? G.winYear : G.year; return info; }
+  if (c.won && hasWon(G, me)) { info.kind = 'won'; info.year = G.winYear != null ? G.winYear : G.year; return info; }
   if (!p.alive || p.surrendered) { info.kind = 'out'; info.year = p.outYear != null ? p.outYear : G.year; return info; }
   const t = compareTable(G);
   info.kind = 'ranks';
@@ -2249,7 +2264,7 @@ const API = {
   DATA, SHIP_TYPES, TYPES: SHIP_TYPES, TECHS,
   BAR_SCALES, barScale, battleGroups, makeBattlePanel,
   registerRules, registerAI, rules, rulesById, rulesIn, aiOf, LANGUAGES, languages, ownLanguage, languageName, languageChoices,
- ownRules, gameName, ownName, setLanguage, colonistsWrap, frPatchText, dePatchText, windowWords, say, saysIn, trSuffixes, feature, RULESETS, fixes, fixed, TRANSLATIONS_FIX, IOS_FILLINGS_FIX, hoedown, hoedownAll, setHoedown, setHoedownAll, say0, celsiusOf, panelFormat, panelTemp, panelTempT, panelC, gravText, gravRatio, gravToken, tempToken, tokenTenths, exploreNums, reportTemp, unitPref, c12Text, tempStatic, patchVersion,
+ playsOn, playOn, hasWon, ownRules, gameName, ownName, setLanguage, colonistsWrap, frPatchText, dePatchText, windowWords, say, saysIn, trSuffixes, feature, RULESETS, fixes, fixed, TRANSLATIONS_FIX, IOS_FILLINGS_FIX, hoedown, hoedownAll, setHoedown, setHoedownAll, say0, celsiusOf, panelFormat, panelTemp, panelTempT, panelC, gravText, gravRatio, gravToken, tempToken, tokenTenths, exploreNums, reportTemp, unitPref, c12Text, tempStatic, patchVersion,
   // [id, name] for the New Game window: the original games' rules by year of
   // release, then version ("2.0 (DOS and Windows 3.1, 1993)"); rulesets that
   // aren't an original game's (the remake's own) come last, by their label

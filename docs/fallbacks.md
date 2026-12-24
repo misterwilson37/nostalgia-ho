@@ -79,13 +79,21 @@ business; the DOS 2.0 "Inherited rules audit" covers them for 2.0.
 
 | Ruleset | Hook | Engine default | Status |
 |---|---|---|---|
+| 12 | `playsOn` | a won game goes on, and so does one where every human is out | verified: `CheckForWinner @a4948`, `CheckEndGame @100702`: the winner and the year are stored once and nothing stops the next turn (24 Dec 2026) |
 | 12 | `battleText` | the engine's battle report wording | unused: 1.2's battles (2.0's `battle20`) write their own reports (`reported: true`) |
+| dos | `playsOn` | a won game goes on, and so does one where every human is out | verified: `FUN_1040_3fa6`, `FUN_1050_09e3`: the winner and the year are stored once and nothing stops the next turn (24 Dec 2026) |
 | dos | `battleText` | the engine's battle report wording | unused: `battle20` writes 2.0's reports (`reported: true`) |
+| 301 | `playsOn` | a won game goes on, and so does one where every human is out | verified: `CheckForWinner @a731a`, `CheckEndGame @12085a`: the winner and the year are stored once and nothing stops the next turn (24 Dec 2026) |
 | 301 | `battleText` | the engine's battle report wording | unused: 3.0.1's `battle` writes its own (`reported: true`) |
+| 405 | `playsOn` | a won game goes on, and so does one where every human is out | verified: `FUN_0043bf98`, `FUN_0047fd97`: the winner and the year are stored once and nothing stops the next turn (24 Dec 2026) |
 | 405 | `battleText` | the engine's battle report wording | unused: 4.0.5's `battle` writes its own (`reported: true`) |
+| original | `playsOn` | a won game goes on, and so does one where every human is out | verified: `FUN_1007acf0`: the winner and the year are stored once and nothing stops the next turn (24 Dec 2026) |
 | original | `battleText` | the engine's battle report wording | unused: `battle505` fights and reports every battle itself and returns nothing |
+| palm | `playsOn` | a won game goes on, and so does one where every human is out | verified: `FUN_000586fc`: the winner and the year are stored once and nothing stops the next turn (24 Dec 2026) |
 | palm | `battleText` | the engine's battle report wording | unused: 5.0.5's `battle505` (same code) |
+| mac20 | `playsOn` | a won game goes on, and so does one where every human is out | verified: `CheckForWinner @a404a`, `CheckEndGame @10070c`: the winner and the year are stored once and nothing stops the next turn (24 Dec 2026) |
 | mac20 | `battleText` | the engine's battle report wording | unused: 2.0's `battle20` (rules-dos), which the Mac code is (`DoBattleStage` @d0004 … `ResolveVictorFleetsAtStar` @d39c6, dos-findings) |
+| mac405 | `playsOn` | a won game goes on, and so does one where every human is out | verified: `CheckForWinner @d2022`, `CheckEndGame @e0280`: the winner and the year are stored once and nothing stops the next turn (24 Dec 2026) |
 | mac405 | `battleText` | the engine's battle report wording | unused: 4.0.5's `battle` (rules-405) |
 | 12 | `computerIdentity` | the engine draws each computer's sex (`femaleComputers`) and name (`maleNames`, `femaleNames`) with the game's random numbers | verified: `DoGameSolidificationStuff` @a49d6 draws each computer's name with `RND` @12290 (a name from STR# 1999 at random, none the same and never a human's), and `RND` (the C library's `rand`) is 1.2's only generator |
 | dos | `computerIdentity` | as above | verified: the names (`FUN_1040_4028`) and the sexes (`FUN_1050_1ec9` @1050:1fd5) are drawn with `FUN_1100_0000`, the game's `RND` (its error text "RND low > high") |
@@ -99,6 +107,7 @@ business; the DOS 2.0 "Inherited rules audit" covers them for 2.0.
 | 405 | `msgText` | every message as the rules wrote it | verified: each ruleset writes its version's own wording (4.0.5's, rules-405); only the iOS game reworded the same texts (`rs.msgText`, iOS below) |
 | mac405 | `msgText` | every message as the rules wrote it | verified: each ruleset writes its version's own wording (4.0.5's, rules-405); only the iOS game reworded the same texts (`rs.msgText`, iOS below) |
 | original | `msgText` | every message as the rules wrote it | verified: each ruleset writes its version's own wording (STR# 6020 through `js/data.js`); only the iOS game reworded the same texts (`rs.msgText`, iOS below) |
+| 10 | `playsOn` | a won game goes on, and so does one where every human is out | as 1.2, and the manual leaves the winning to the player (24 Dec 2026) |
 | 10 | `pickStarNames` | the star names (the version's list and the kept names) shuffled, each star taking the next | as 1.2, verified in kind below (no 1.0 program survives to read; 22 Dec 2026) |
 | 12 | `pickStarNames` | the star names (the version's list and the kept names) shuffled, each star taking the next | verified in kind (22 Dec 2026): 1.2F's `GiveStarsValues` @e14ae draws RND(1, 190 + kept) again while that number is taken; 1 to 190 are STR# 1003's names, above that the kept names, STR# 2005 from its first; cut to 7 letters. Every name can be dealt, each star an unused one: a shuffle deals alike |
 | dos | `pickStarNames` | the star names (the version's list and the kept names) shuffled, each star taking the next | verified in kind (22 Dec 2026): DOSHO.EXE `FUN_9000_e9d3` and Windows' `FUN_1030_1049` draw RND(1, 190 + kept) (its low bound 1 read in the disassembly, WINHO.EXE 1030:11b5) again while taken; 1 to 190 are strings 432-621, above that the names file's names from id 1 (the count taken from id 1 up); cut to 7 letters. No slip, unlike the Amiga's RND(0, n - 1): the earlier note of one was read before the low bound was |
@@ -108,7 +117,9 @@ business; the DOS 2.0 "Inherited rules audit" covers them for 2.0.
 | mac405 | `pickStarNames` | the star names (the version's list and the kept names) shuffled, each star taking the next | verified in kind: as 405 |
 | original | `pickStarNames` | the star names (the version's list and the kept names) shuffled, each star taking the next | verified in kind (22 Dec 2026): `FUN_1006f280` puts the kept names first, draws each other star's name RND(0, count - 1) again while an earlier star has it, then swaps each place with a random one; the engine's `put` path does the same in kind (js/engine.js) |
 | palm | `pickStarNames` | the star names (the version's list and the kept names) shuffled, each star taking the next | verified in kind: `FUN_00025f4a` as 5.0.5 (palm-findings) |
+| ios | `playsOn` | a won game goes on, and so does one where every human is out | verified: `FUN_10002dca8`: the winner and the year are stored once and nothing stops the next turn (24 Dec 2026) |
 | ios | `pickStarNames` | the star names (the version's list and the kept names) shuffled, each star taking the next | verified in kind: as 5.0.5, rand(0, count - 1) again while taken, then shuffled, kept names first (ios-findings, "Star names") |
+| android | `playsOn` | a won game goes on, and so does one where every human is out | same as iOS (the rule core is the same source) (24 Dec 2026) |
 | android | `pickStarNames` | the star names (the version's list and the kept names) shuffled, each star taking the next | verified in kind: as ios |
 
 ### Mac 1.2 (`12`)
@@ -287,6 +298,7 @@ Windows program's routine for routine (`docs/coverage-amiga20.md`), so its defau
 
 | Ruleset | Hook | Engine default | Status |
 |---|---|---|---|
+| amiga | `playsOn` | a won game goes on, and so does one where every human is out | as dos (the Amiga routine is Windows' namesake) (24 Dec 2026) |
 | amiga | `battleText` | the engine's battle report wording | as dos (the Amiga routine is Windows' namesake, compared: `docs/coverage-amiga20.md`): unused: `battle20` writes 2.0's reports (`reported: true`) |
 | amiga | `buildFailed` | a purchase that fails for metal or money ends the order and leaves nothing behind | as dos (the Amiga routine is Windows' namesake, compared: `docs/coverage-amiga20.md`): not read: whether this version's failed purchase uses anything up (5.0.5's, the Palm's and iOS's still take a building place: js/rules-original.js buildFailed505, 9 Dec 2026) |
 | amiga | `celsius` | °F as released (°C only in a language whose release had it) | decided (Jake, 22 Dec 2026: "Show °C everywhere"): the Amiga's own °C, its arithmetic and point, in every skin and language; the engine's `panelFormat` and `cFormula` give the ruleset its own case (no `rs.celsius`, which is 1.2's formula), the patch's `amigaTenths` the real tenths |

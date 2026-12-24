@@ -217,6 +217,7 @@ hears each device "was just turned off", and next step "turned on".
 | Surrender | 3.0.1's; money (Total Money + savings, not below 0) and metal reported to the winner (1073, 1074), and each planet nobody else watches given (1075) | CONFIRMED (`FUN_0043427a`, `FUN_00438718`) |
 | Out | no colonies and no Colony Ship fleet (but those flying to an exploded star); offers of alliance withdrawn (best buddy ones kept); money, savings, metal to 0; back in with a colony again | CONFIRMED (`FUN_0043bd5f`) |
 | Winning | from 2010, every player still in allied with every other: a lone player or computers alone at once, an alliance after a warning on an earlier step, and only on a step that ends a turn; "Congratulations!  You won the game.  Game difficulty rating was %d." | CONFIRMED (`FUN_0043bf98`, `FUN_0047fd97`, `FUN_0043c1ec`) |
+| After a win | the winners (+0xc) and the year (+6) are stored once and the turns go on; a winner who hasn't had his windows gets them when the next turn opens; the turn's clock stops for good (Mac `EndTurnButtonShowing @111944`, Windows `FUN_00415220`) | CONFIRMED (`FUN_0043bf98`, `FUN_0047fd97`; `CheckEndGame @e0280`); built 24 Dec 2026 |
 | Every human out | the whole map is shown to them and the computers play on | CONFIRMED (`FUN_0047fb7b`) |
 | Milestones | "Congratulations, %s!   Your population now exceeds %s!" at 1, 2.5, 5, 10, 20 million units, leaving out a colony at star 0 | CONFIRMED (`FUN_0043b243`) |
 

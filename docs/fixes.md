@@ -506,6 +506,10 @@ that first entry it changes nothing.)
    French game keeps the limit and its box. *Fix:* a French game takes as many people as the English
    3.0.1 does (20 minus the computers; 12 Dec 2026: the New Game window and saved games now take the
    20, and the online lobby too), `rs.lang.fr.fix.frTwoHumans`.
+9. **`starOnce`: with 16 or more computers you name a star every turn after a win** (24 Dec 2026, when won games
+   began to go on here as there). `MarkEndGameDone @121a34` marks a player as told in a 16-bit field (galaxy +0xe), and the
+   computers' numbers come first, so player number 16 and up is never marked and `CheckEndGame @12085a` gives him the window, the
+   star and a new Hall entry at every turn. *Fix:* the mark is kept, so it comes once (`rs.winEveryTurn`, js/rules-301.js).
 
 ### Quirk or design (left as released)
 

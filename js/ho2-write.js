@@ -110,7 +110,7 @@ function build(G, kind, R0, keptYear) {
   // the header
   const S = new Out(0x61a, mac), done = (p) => p.human && G.done && G.done.includes(p.id), T = rs.compare ? HO.compareTable(G) : G.players.map(p => p.alive && !p.surrendered && !p.dying ? D().compare.values(G, p) : Array(9).fill(-1)); // (1.2 keeps the figures too, though it has no window for them)
   S.w(0, nP); S.w(2, 20 - nC); S.w(4, nP - nC); S.w(6, nC); S.l(8, G.year); S.w(0xc, 0);
-  const won = G.wonFile != null ? G.wonFile : G.over && G.winner != null ? G.winner : -1; S.w(0xe, num(won)); S.l(0x10, G.over && won >= 0 ? G.winYear != null ? G.winYear : G.year : -1);
+  const won = G.wonFile != null ? G.wonFile : G.over && G.winner != null ? G.winner : -1; S.w(0xe, num(won)); S.l(0x10, won >= 0 ? G.winYear != null ? G.winYear : G.year : -1);
   for (let i = 0; i < 20; i++) {
     const p = P[i]; S.l(0x232 + 4 * i, 1990); S.w(0x282 + 2 * i, 1); S.w(0x2d2 + 2 * i, i); if (!p) continue;
     S.s(0x16 + 16 * i, 16, p.name); S.w(0x20a + 2 * i, p.female ? 500 : 0); S.l(0x232 + 4 * i, done(p) ? G.year : G.year - 10);

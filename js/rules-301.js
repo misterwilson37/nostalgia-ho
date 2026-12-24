@@ -1932,7 +1932,7 @@ function checkElimination(G) {
       }
     }
   }
-  // GUESS (the remake's): every human is out, so the game ends for them
+  // every human is out: the original plays on, and so does the remake (js/engine.js playOn); an online game ends here
   if (!G.over && !G.players.some(p => p.human && p.alive)) { G.over = true; G.winner = -2; }
 }
 
@@ -2204,6 +2204,9 @@ E.registerRules('301', Object.assign({}, D, {
     // (fix partials: rs.lang.fr.fix in js/languages.js; they apply to a French game only, as endTurnFr does to the colour skin's)
     { id: 'frTwoHumans', title: 'The French edition’s two-player limit is lifted',
       text: 'The French 3.0.1 (Upgrade Editions, 1993) was sold as a two-human edition: a third person to join was refused with a box that said this version is limited to 2 human players and to contact the publisher for a 20-player extension. It was the edition’s sales limit, not a mistake in the program. The patch lifts it: a French game takes as many people as the English 3.0.1 does, at New Game, in a saved game and online. It matters only in French.' },
+    // (MarkEndGameDone @121a34: the mark has 16 bits, galaxy +0xe, and the computers' numbers come first)
+    { id: 'starOnce', title: 'You name a star once after a win, in the biggest games too',
+      text: 'With 16 or more computer players, the mark that you had seen your win could not be set, so every turn you played on after it showed the win again, asked for another star’s name and added another entry to the Hall of Fame. The patch sets it, as in smaller games.' },
     { id: 'frFleetRows', title: 'The French list of other players’ ships at a star is filled in',
       text: 'The French 3.0.1 builds the rows that list other players’ ships at a star (“Zorg’s ships”, “Zorg’s 3 Scouts …”) from two lines of a resource list, STR# 4000.43 and .44, which the French program does not have. The program then prints nothing, so a French game shows blank rows where the English shows the names and ships. The patch writes them in French: the owner, then the fleet as the battle window words it.' },
   ].concat(E.TRANSLATIONS_FIX, E.IOS_FILLINGS_FIX),
@@ -2293,6 +2296,10 @@ E.registerRules('301', Object.assign({}, D, {
   // NameAStar, AddToHall(1000), MarkEndGameDone; ALRT 5040 "YOU WON!", 5041 on
   // fewer than 16 colours): no title, "Congratulations! You have conquered the
   // galaxy!" beside PICT 3030 (3530) and OK
+  // CONFIRMED (CheckEndGame @12085a): on the turn after the win a winner who hasn't seen the window gets it before the reports, then Name a
+  // Star. The mark that he has (+0xe) has 16 bits, and MarkEndGameDone @121a34 can't set it for player number 16 and up (the computers
+  // come first), who is asked every turn, with a new entry in the Hall each time; the patch lets it be set (fix starOnce)
+  winAgain: 'window', winEveryTurn: (G, p) => !E.fixed(G, 'starOnce') && G.players.filter(q => !q.human).length + E.humans(G).indexOf(p) >= 16,
   youWon: { text: 'Congratulations! You have conquered the galaxy!', ok: 'OK', title: '', align: 'center' },
   // CONFIRMED (DoGiveThingsDlg @1437e0, DLOG/DITL 6120 "Send Money/Metal",
   // no title bar; InitGTPlayerList @143b00, SetCellsToPlayers @141776): with

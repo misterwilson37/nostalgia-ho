@@ -103,6 +103,20 @@ Where a browser can't do what the original did, or the remake had to pick.
 
 ### Every version
 
+- **After a win** (24 Dec 2026, Jake: "Match the originals"). Read in every program: the winners and the year are stored once, the win
+  is told once, and nothing stops the next turn or takes the End Turn button away. Until then the remake stopped at the win with a card of its
+  own. Now a won game goes on (`playOn`, js/engine.js), with no card:
+  - Mac 1.2, DOS and Windows 2.0, Mac 2.0.1, Amiga: nothing more is said (`CheckEndGame @100702`, `@10070c`, `FUN_1050_09e3`).
+  - Mac 3.0.1, Mac and Windows 4.0.5: a winner who ended the turn without his You Won window and star gets them when the next turn opens
+    (`@12085a`, `@e0280`, `FUN_0047fd97`).
+  - Mac 5.0.5, Palm, iOS and Android: he gets the win's report again every year until its window has been shown (`FUN_1007acf0`,
+    `FUN_000586fc`, `FUN_10002dca8`; Android as iOS, whose rule core it shares: not read again for this).
+  - The turn time limit stops counting for good (4.0.5 `@111944`, `FUN_00415220`; 5.0.5 `FUN_10066260`).
+  - When every human is out the computers play on too, in every version (nothing in these routines ends the game). The Mac 1.0 rules
+    follow 1.2's.
+  - The remake's own: an **online game still ends at its win** (its card is closed for everyone), and so do the AI rules' games.
+    Points, ranks and the Hall count a win once.
+
 - **One game per browser**, saved automatically after every move; no game files.
 - **Hot seat instead of network play**: as many people as the version let join (1.2: 19; 2.0, 3.0.1 and 4.0.5: 20; the
   others 8; 12 Dec 2026) take turns on one computer, with
@@ -233,9 +247,8 @@ Where a browser can't do what the original did, or the remake had to pick.
   alliances" being the Alliances entry and "Players and history" (Compare Players) staying live with its Ally boxes off;
   the "out" and "no alliances" dimming of the same routine is not built (the remake hides those commands); (2) with 16 or
   more players the original asks for a star's name, and writes a Hall entry, every turn after you win (the "done" flag is a
-  16-bit field, `CheckEndGame @12085a`, `MarkEndGameDone @121a34`): **true, not reproduced**: the remake's game ends at the
-  win (a win is final here; the original went on), so there is no later turn to ask in and it names once, as the original
-  does the first time; (3) a computer skips, as the player it surrenders to, the one a "has just surrendered to" report
+  16-bit field, `CheckEndGame @12085a`, `MarkEndGameDone @121a34`): **true, reproduced 24 Dec 2026**
+  (`rs.winEveryTurn`; the patch's `starOnce` stops it); (3) a computer skips, as the player it surrenders to, the one a "has just surrendered to" report
   names (`PlayerILikeBest @95f8a`): **dead code in 3.0.1 itself** (the exclusion is cleared before `ComputeStatus` runs
   and set after it), so the remake, which skips only players out, agrees. Also found: 3.0.1 asks Armageddon's two
   questions, now built (`rs.armageddonAsk`); its button words are not shown.

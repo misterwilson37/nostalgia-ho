@@ -192,7 +192,10 @@ function convert(M, opts = {}) {
   });
   G.nextId = 90000; if (order[G.cur = Math.max(0, to(me))] == null) G.cur = 0;
   // a game won (+8 the winners, +0xc the year, CheckForWinner @a731a): this turn, over; earlier, the player has played on, and it isn't told again (js/rules-301.js)
-  const won = mask(S.getInt32(8)), wonNow = won.length > 0 && S.getInt16(0xc) === year; if (wonNow) Object.assign(G, { over: true, winners: won, winner: won.find(q => G.players[q].human) ?? won[0], winYear: year }); else if (won.length) G.wonFile = won;
+  const won = mask(S.getInt32(8)), wonAt = S.getInt16(0xc), wonNow = won.length > 0 && wonAt <= year && year - Math.max(10, G.opts.yearsPerTurn || 10) < wonAt; if (wonNow) Object.assign(G, { over: true, winners: won, winner: won.find(q => G.players[q].human) ?? won[0], winYear: wonAt }); else if (won.length) { G.wonFile = won; G.winYear = wonAt; }
+  // (+0xe: a bit a player number, his You Won window and star done, MarkEndGameDone @121a34; a winner without it gets them yet, CheckEndGame @12085a)
+  const told = S.getInt16(0xe), seen = {}, due = won.filter(q => G.players[q].human && !(told & 1 << order[q])); if (told) G.told301 = told & 0xffff;
+  won.forEach(q => { if (G.players[q].human && !due.includes(q)) seen[q] = 1; }); if (Object.keys(seen).length) { G.conqueredSeen = seen; G.starNamed = Object.assign({}, seen); } if (won.length && !wonNow && due.length) G.wonHere = true;
   const done = seats.filter(i => inGame(i) && played(i)).map(to); if (done.length && !done.includes(G.cur)) G.done = done;
   const by = battlesOf(G, F, to, warn), X2 = { G, nP, to, battle: (n) => by[n] }, bad = new Set();
   order.forEach((i, id) => {
@@ -266,7 +269,8 @@ function build(G, kept) {
   const out = (p) => !p.alive || p.surrendered, bitsOf = (L) => (L || []).reduce((a, id) => a | (N[id] == null ? 0 : 1 << N[id]), 0), nC = nP - people.length, n = (id) => id == null || id < 0 || N[id] == null ? -1 : N[id];
   // ----- the header
   S.b(0, nP).b(1, 20 - nC).b(2, people.length).b(3, nC).w(4, year).b(7, G.allyWarn ? 1 : 0);
-  const won = G.wonFile || (G.over && (G.winners || (G.winner >= 0 ? [G.winner] : [])).length ? G.winners || [G.winner] : []); S.l(8, bitsOf(won)).w(0xc, !won.length ? -1 : G.wonFile ? 0 : G.winYear || year); if (fresh) S.b(6, 0).w(0xe, 0);
+  const won = G.wonFile || (G.over && (G.winners || (G.winner >= 0 ? [G.winner] : [])).length ? G.winners || [G.winner] : []); S.l(8, bitsOf(won)).w(0xc, !won.length ? -1 : G.winYear || year); if (fresh) S.b(6, 0);
+  const seen = (p) => G.conqueredSeen === true || !!(G.conqueredSeen && G.conqueredSeen[p.id]); S.w(0xe, people.reduce((a, p) => a | (won.includes(p.id) && seen(p) && N[p.id] < 16 ? 1 << N[p.id] : 0), G.told301 | 0));
   let arm = 0; for (const p of P) if (G.armMask301 && G.armMask301[p.id]) arm |= 1 << N[p.id]; S.l(0x28c, arm);
   for (const i of SEATS) {
     const p = seat[i]; if (!p) { if (fresh) S.w(0x290 + 2 * i, 1990).w(0x2b8 + 2 * i, 1).b(0x2f4 + i, i).b(0x31c + i, 255); continue; }

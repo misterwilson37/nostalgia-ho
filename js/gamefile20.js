@@ -336,7 +336,7 @@ function fromRemake(HO, G, le) {
   const gms = {
     players: nPl, humanRoom: 20 - comps, humans: nPl - comps, computers: comps, year: G.year, w0c: keep.w0c != null ? keep.w0c : G.year === 2000 ? -1 : 0, // (-1: still waiting for people to join, as New Game leaves it; no turn runs
     // while it is -1 (Mac 2.0.1 at 0x101306: DAT_00effe42[6] != -1); 0 once "play alone" is answered)
-    winner: G.over && G.winner >= 0 ? own(G.winner) : -1, winYear: G.over && G.winYear != null ? G.winYear : -1, w14: 0,
+    winner: G.wonFile != null ? own(G.wonFile) : G.over && G.winner >= 0 ? own(G.winner) : -1, winYear: (G.over || G.wonFile != null) && G.winYear != null ? G.winYear : -1, w14: 0,
     names: z20(''), b156: keep.b156 || Array(180).fill(0), iconSet: z20(0), doneYear: z20(1990), status: z20(1), w2aa: z20(0),
     face: z20(0).map((_, i) => i), start: z20(0), poll: keep.poll || z20(0), cmp: Array.from({ length: 20 }, () => Array(9).fill(0)), cmpFlat: same && keep.cmpFlat ? keep.cmpFlat : null,
   };

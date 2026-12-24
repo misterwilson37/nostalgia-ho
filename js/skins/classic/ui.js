@@ -2178,6 +2178,8 @@ function originalLook(m) {
   return { id, icon: icon && A.img[icon] ? icon : m.icon, sound: snd };
 }
 function showMessages() {
+  // 3.0.1 and 4.0.5 (rs.winAgain 'window', CheckEndGame): a turn after the win, a winner who hasn't had the windows gets them before the reports
+  if (G.wonHere && G.year > G.winYear && HO.rules(G).winAgain === 'window' && !UI.modal && UI.winWindows !== G && winPending()) { openWinWindows(showMessages); return; }
   UI.inbox = me().inbox.slice(); UI.msgIdx = 0;
   // Show Event Messages off (rs.options): the reports are only in the Report Window
   const O = verOpts(), PW = G && HO.rules(G).prefsWindow;
@@ -2214,6 +2216,9 @@ function renderMsg0() {
   if (m0 && m0.colorJoke && !m0._offered) { m0._offered = true; colorOffer(m0); }
   if (m0 && T.beforeCard && !m0._acted) { m0._acted = true; if (T.beforeCard(m0, () => { if (G && UI.inbox[UI.msgIdx] === m0) renderMsg(); })) return; }
   box.innerHTML = '';
+  // the reports are read and the win's windows haven't come (hot seat, where 5.0.5's report isn't sent): now
+  if (UI.msgIdx >= UI.inbox.length && G.wonHere && !UI.modal && UI.winWindows !== G && winPending()) openWinWindows(renderMsg);
+  // (only a game that ends at its win: online, and the AI rules'; every original plays on: js/engine.js playOn)
   if (G.over && UI.msgIdx >= UI.inbox.length) {
     box.append(el('div', { class: 'card end' }, el('img', { src: A.img[G.winner === ME ? 'p3030' : 'p3040'], alt: '' }),
       el('div', null, el('p', null, G.winner === ME ? 'You conquered the galaxy.' : 'The game is over.'),
@@ -2496,6 +2501,8 @@ function rankOf(points) { const R = HO.DATA.ranks || []; let i = 0; while (i + 1
 // rs.hall below). Original (5.0.5) and Palm OS 5 (the same code); 1.2, 2.0,
 // 3.0.1 and the Claude rules have no ranks.
 const hasRanks = (g) => { const rs = HO.rules(g); return !!(rs.masterPoints && rs.difficulty && !rs.RANKS); };
+// the Palm OS names a star at a new rank (rs.nameAStar.when 'rank', tFRM 2900)
+const afterRank = (RS) => { const NS = RS.nameAStar; return NS && NS.when === 'rank' && !NS.inRank ? (then) => openNameStar(then) : null; };
 function awardMasterPoints(byComputer) {
   if (!G || !G.over || G.mpDone || !hasRanks(G) || hotSeat()) return;
   G.mpDone = true;
@@ -2513,13 +2520,13 @@ function awardMasterPoints(byComputer) {
   const pts = pr.points - was;
   pr.games.push({ date: new Date().toISOString().slice(0, 10), year: G.year, difficulty: d, points: pts, rules: G.rules });
   try { localStorage.setItem('ho5.profile', JSON.stringify(pr)); } catch (e) {}
-  me().inbox.push({ text: HO.report(79, d, fmt(pts)), icon: 'm9035' });
+  const rep = { text: HO.report(79, d, fmt(pts)), icon: 'm9035', won: true }; // (0x436: its action opens the You Won window, FUN_10060580; the Palm's FUN_00041604)
+  me().inbox.push(rep); G.wonReport = rep;
   const after = rankOf(pr.points);
-  // the Palm OS names a star at a new rank (rs.nameAStar.when 'rank', tFRM 2900)
-  const NS = RS.nameAStar, named = NS && NS.when === 'rank' && !NS.inRank ? () => openNameStar() : null;
-  // rs.rankAfterWin (5.0.5, FUN_10060580): the rank window comes after the
-  // You Won window, which the winner's report opens (openWinWindows)
-  if (after > before && RS.rankAfterWin && youWonWords() && !G.conqueredSeen && !byComputer) { G.rankAfter = after; return; }
+  const named = afterRank(RS);
+  // the rank window comes after the You Won window (5.0.5, FUN_10060580;
+  // the Palm's Game Over form), which the winner's report opens (openWinWindows)
+  if (after > before && youWonWords() && !G.conqueredSeen && !byComputer) { G.rankAfter = after; return; }
   if (after > before) setTimeout(() => showRank(after, named), 300);
 }
 // Points for every edition (Jake, 3 Dec 2026: "credit for playing any version … how many points they've earned in each game and at
@@ -2629,7 +2636,7 @@ function awardGameCenter() {
   // (the report is 0x436: in iOS its action is +[EndGameLayer youWon] 0x10009cd18, the You Won dialog, as it comes up (Jake's iOS shot 341: the dialog over
   // the map, this report in the bar); so it is the win report here (big: the You Won picture), and the rank window waits for it: youWon, then doUpdateMPs)
   const winRep = won && youWonWords() && !G.conqueredSeen;
-  if (r.points) me().inbox.push(Object.assign({ text: HO.report(79, d, fmt(r.points)), icon: 'm9035' }, winRep ? { big: 'p3030' } : {}));
+  if (r.points) { const rep = Object.assign({ text: HO.report(79, d, fmt(r.points)), icon: 'm9035' }, winRep ? { big: 'p3030' } : {}); me().inbox.push(rep); if (won) G.wonReport = rep; }
   const decline = () => { const rec = gameCenterRec(GC) || GC.blank(); rec.starsDeclined = true; try { localStorage.setItem(GC.key, JSON.stringify(rec)); } catch (e) {} };
   // (rs.nameAStar.inRank, iOS: the rank window asks for the name itself, after a new rank and, with none, while fewer stars are named than the rank
   // (-[EndGameLayer doUpdateMPs] 0x10009ce54, RankLevelDialogLayer); no Name a Star window follows it. Its cross is not yet kept as the decline (+0x373))
@@ -2733,10 +2740,12 @@ function recordHall() {
   const H = HO.rules(G).hall, done = G.hallDone = G.hallDone || {};
   // (online: this computer's player only; each player's computer keeps its own)
   for (const p of G.online ? [me()] : HO.humans(G)) {
-    if (done[p.id]) continue;
-    const won = !!G.over && (G.winners || [G.winner]).includes(p.id);
+    // (again: 3.0.1's player number 16 and up, entered again every turn after the win, rs.winEveryTurn)
+    const again = p === me() && G.hallAgain, won = (!!G.over || again) && HO.hasWon(G, p.id); if (p === me()) delete G.hallAgain;
+    if (done[p.id] && !again) continue;
     if (!won && !H.out(G, p)) continue;
     const e = H.entry(G, p, won);
+    if (again) e.year = G.winYear; // (AddToHall @144796 writes the win's year, +0xc)
     e.time = Math.floor(Date.now() / 1000);
     e.rules = G.rules; e.skin = (window.HOSKINS && HOSKINS.current) || null; // (the edition and skin it was played in; the shared Hall keeps the skin too, js/cloud.js postHall)
     // (a copy: hall.record keeps the entry it is given)
@@ -2753,7 +2762,7 @@ function recordHall() {
     }
     done[p.id] = 1;
     // the shared Hall too, when signed in (else the offer, once the game's own windows are done)
-    cloudHall({ rules: G.rules, edition: editionLabel(G.rules), kind: won ? 'fame' : 'shame', entry: shared, name: p.name });
+    if (!again) cloudHall({ rules: G.rules, edition: editionLabel(G.rules), kind: won ? 'fame' : 'shame', entry: shared, name: p.name });
   }
 }
 // a list box: rows of cells laid out on the window's tab stops (--cols),
@@ -2930,7 +2939,7 @@ function openMasterList() {
   modal('Master Point List', body, { cls: 'mid hallwin' });
 }
 function doEndTurn(confirmed) {
-  if (!G || G.over) return;
+  if (!G || (G.over && !HO.playOn(G))) return; // (a game saved at its win by an earlier version of the page goes on)
   if (turnLock('endTurn')) return; // (Windows 4.0.5's End Turn again: FUN_0046e5f5)
   if (UI.route) finishRoute();
   if (confirmed !== true && confirmed !== 'progress' && HO.feature(G, 'buildQueue') && G.opts.underfundWarnings !== false) { // (off: the Mac 1.0 skin's Spending Warnings, its manual p. 38)
@@ -2963,8 +2972,8 @@ function doEndTurn(confirmed) {
     G.done = [];
   }
   if (!playTurn('End Turn', before)) return;
-  awardMasterPoints(); awardEditionPoints(); awardGameCenter();
-  recordHall(); aiHallRecord();
+  wonEarlier(); awardMasterPoints(); awardEditionPoints(); awardGameCenter();
+  recordHall(); aiHallRecord(); HO.playOn(G);
   if (!(T.quietTurnEnd && T.quietTurnEnd())) Sound.play(11111); // (T.quietTurnEnd(): a program whose turn ends in silence, DOS 2.0's)
   for (const p of HO.humans(G)) addTurnNotes(p);
   if (hotSeat()) { const first = seatOrder()[0] || me(); G.cur = first.id; save(true); handOver(first); return; }
@@ -2974,6 +2983,16 @@ function doEndTurn(confirmed) {
   renderPanel(); draw();
   // T.afterTurn(go): a skin's own windows between the turn and its reports (1.2: the battles to review, DoBattleStage), then go
   if (T.afterTurn) T.afterTurn(() => showMessages()); else showMessages();
+}
+// The turns after a win (rs.winAgain): 3.0.1 and 4.0.5 open the windows a winner hasn't had (showMessages); 5.0.5, the Palm and iOS tell him
+// again with the win's report, whose action opens them; the 2.0 family says no more. 3.0.1 never marks player number 16 and up as
+// done, so he is asked, and entered in the Hall, every turn (rs.winEveryTurn; the patch's starOnce).
+function wonEarlier() {
+  if (!G.wonHere || G.over) return;
+  const rs = HO.rules(G), p = me();
+  if (!rs.winAgain) { G.wonHere = false; return; }
+  if (rs.winEveryTurn && HO.hasWon(G, ME) && rs.winEveryTurn(G, p)) { delete G.conqueredSeen; delete G.starNamed; G.hallAgain = true; }
+  if (rs.winAgain === 'report' && p.alive && G.wonReport && winPending()) p.inbox.push(Object.assign({}, G.wonReport));
 }
 function addTurnNotes(p) {
   p.inbox = p.inbox || [];
@@ -3015,7 +3034,8 @@ function timeLeftText(T, p) {
   const s = Math.max(0, Math.ceil(T.left(T, p.timeUsed || 0, p.timeBank || 0) * T.unit)), h = Math.floor(s / 3600), m = Math.floor(s / 60) % 60;
   return h ? `${h}:${pad2(m)}:${pad2(s % 60)}` : `${m}:${pad2(s % 60)}`;
 }
-const timeCounting = () => !!G && !G.over && me() && me().human && me().alive && !(G.done || []).includes(ME) && !(G.online && (ONL.sent || !onlineCanMove())) && !($('#handover') && !$('#handover').hidden) && !$('#titlescreen:not([hidden])');
+// (and it stops for good once somebody has won: 4.0.5 EndTurnButtonShowing @111944 and Windows FUN_00415220, 5.0.5 FUN_10066260)
+const timeCounting = () => !!G && !G.over && G.wonFile == null && me() && me().human && me().alive && !(G.done || []).includes(ME) && !(G.online && (ONL.sent || !onlineCanMove())) && !($('#handover') && !$('#handover').hidden) && !$('#titlescreen:not([hidden])');
 let timeLast = 0, timeSaved = 0;
 function timeTick() {
   const now = Date.now(), dt = Math.min(60, Math.max(0, (now - (timeLast || now)) / 1000)); timeLast = now;
@@ -5131,11 +5151,12 @@ function runAutoPlay(o) {
     const before = HO.save(G);
     me().auto = o.computer && !plannedNow(); // (a turn Play One Turn For Me already planned is not planned again: the Palm's +0x6c)
     if (!playTurn('Auto play', before)) { finish(); return; }
-    me().auto = false; awardMasterPoints(o.computer); awardEditionPoints(o.computer); awardGameCenter(); recordHall(); aiHallRecord(); save();
+    me().auto = false; const ended = G.over && !(G.outOver && !G.winners && G.winner < 0); // (every human out stops it once)
+    wonEarlier(); awardMasterPoints(o.computer); awardEditionPoints(o.computer); awardGameCenter(); recordHall(); aiHallRecord(); HO.playOn(G); save();
     renderPanel(); draw();
     const stop = me().inbox.some(m => (o.won && isBattleNews(m) && wonBattle(m)) || (o.lost && isBattleNews(m) && !wonBattle(m)) || (o.news && !m.quiet && !isBattleNews(m) && !m.chat));
     $('#title').textContent = `${me().name} in ${G.opts.galaxy || 'Milky Way'} in ${G.year}${titleTag()} (auto play)`;
-    if (stop || G.over) { finish(); showMessages(); return; }
+    if (stop || ended) { finish(); showMessages(); return; }
     if (o.every > 0) { clickThrough(step); return; }
     setTimeout(step, 120);
   };
@@ -5230,7 +5251,7 @@ function openRadicalHand() {
 }
 // Winning (rs.youWon, rs.nameAStar): clicking the winner's report opens
 // the "Congratulations! You have conquered the galaxy!" window with the won
-// picture (4.0.5; 5.0.5, with the rank window after it: rs.rankAfterWin)
+// picture (4.0.5; 5.0.5, with the rank window after it)
 // (dialog 377), then Name a Star (dialog 378; 2.0's NAMESTARDLGPROC, 1.2's
 // and 3.0.1's NameAStar). The Palm OS names a star at a new rank (tFRM 2900).
 // The names are kept in this browser for the version (localStorage
@@ -5329,19 +5350,25 @@ function sharedStars(id, NS, kept) {
     have.add(lc(n)); return true;
   });
 }
-const iWon = () => !!G && G.over && (G.winners || [G.winner]).includes(ME);
-const winReport = (m) => m && m.big === 'p3030' && iWon();
-const winPending = () => { const rs = HO.rules(G); return iWon() && ((youWonWords() && !G.conqueredSeen) || (rs.nameAStar && rs.nameAStar.when === 'win' && !G.starNamed)); };
+// (G.wonHere: the win's turn is told and the game goes on, HO.playOn; false for a win an original's file brought, or once nothing is due)
+const iWon = () => !!G && (G.over || !!G.wonHere) && HO.hasWon(G, ME);
+const winReport = (m) => m && (m.big === 'p3030' || m.won) && iWon();
+// what this player has had of the win's windows (at one computer, each winner his own)
+const winSeen = (k) => G[k] === true || !!(G[k] && G[k][ME]);
+const seeWin = (k) => { G[k] = hotSeat() || (G[k] && G[k] !== true) ? Object.assign({}, G[k] === true ? null : G[k], { [ME]: 1 }) : true; };
+const winPending = () => { const rs = HO.rules(G); return iWon() && ((youWonWords() && !winSeen('conqueredSeen')) || (rs.nameAStar && rs.nameAStar.when === 'win' && !winSeen('starNamed'))); };
 function openWinWindows(done) {
   const rs = HO.rules(G);
-  if (youWonWords() && !G.conqueredSeen) {
-    G.conqueredSeen = true; save();
+  UI.winWindows = G; // (open: renderMsg doesn't open them again)
+  if (youWonWords() && !winSeen('conqueredSeen')) {
+    seeWin('conqueredSeen'); save();
     openYouWon(() => openWinWindows(done));
     return;
   }
-  // a new rank's window, kept for after the You Won window (rs.rankAfterWin)
-  if (G.rankAfter != null) { const r = G.rankAfter; delete G.rankAfter; save(); showRank(r, () => openWinWindows(done)); return; }
-  if (rs.nameAStar && rs.nameAStar.when === 'win' && !G.starNamed) { openNameStar(() => { G.starNamed = true; save(); if (done) done(); }); return; }
+  // a new rank's window, kept for after the You Won window
+  if (G.rankAfter != null) { const r = G.rankAfter; delete G.rankAfter; save(); const go = () => openWinWindows(done), star = afterRank(rs); showRank(r, star ? () => star(go) : go); return; }
+  if (rs.nameAStar && rs.nameAStar.when === 'win' && !winSeen('starNamed')) { openNameStar(() => { seeWin('starNamed'); save(); UI.winWindows = null; if (done) done(); }); return; }
+  UI.winWindows = null;
   if (done) done();
 }
 // Losing (rs.youLost): the player's own "You have just been eliminated from
@@ -7689,6 +7716,7 @@ function continueGame(resumed) {
   }
   // an online game: this browser's copy is a cache; the game is opened from Firestore
   if (G.online && G.online.id && CLOUD) { const g = G; G = null; if (resumed === true) titleScreen(); openOnlineGame(g.online.id, g); return; }
+  HO.playOn(G); // (saved, by an original or an earlier version of the page, on the turn it was won: it goes on)
   ME = G.cur || 0;
   useOS(G.opts && G.opts.os); // the game's own OS look
   // the game's sounds first, so its first message plays its own sound

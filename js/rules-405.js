@@ -2767,6 +2767,8 @@ E.registerRules('405', Object.assign({}, D, {
   // shows) and its picture (+0x98) to bitmap 3000 (the skin's won picture,
   // p3030), and OK; it closes itself after 5 minutes (as You Lost); then Name
   // a Star (FUN_00456047, dialog 378). The Mac (rules-mac405): DLOG 5040
+  // CONFIRMED (Windows FUN_0047fd97, Mac CheckEndGame @e0280): on the turn after the win a winner who hasn't seen the window gets it first
+  winAgain: 'window',
   youWon: { text: 'Congratulations! You conquered the Galaxy!', ok: 'OK', title: '', align: 'center' },
   // CONFIRMED (FUN_00470dec on report 0x432, the player's "You have just been
   // eliminated from the game."): the same dialog 377 (FUN_0044bf5a, no

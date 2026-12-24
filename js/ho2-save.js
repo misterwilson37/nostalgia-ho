@@ -242,7 +242,7 @@ function make(M, c, opts) {
   // a game won (+0xe the winner, -1 none, +0x10 the year: CheckForWinner, 1.2F @a4948): this turn, over, as the remake's own; earlier, the programs' player has
   // played on, so it goes on here, and the win isn't told again (js/rules-dos.js)
   const won = S.readInt16LE(0xe) >= 0 && S.readInt16LE(0xe) < nP ? S.readInt16LE(0xe) : -1, wonNow = won >= 0 && S.readInt32LE(0x10) === year;
-  if (wonNow) Object.assign(G, { over: true, winner: to(won), winYear: year }); else if (won >= 0) G.wonFile = to(won);
+  if (wonNow) Object.assign(G, { over: true, winner: to(won), winYear: year }); else if (won >= 0) { G.wonFile = to(won); G.winYear = S.readInt32LE(0x10); }
   // several people at one computer: those who have ended this year's turn
   const done = seats.filter(i => inGame(i) && played(i)).map(to); if (done.length && !done.includes(0)) G.done = done;
   const by = battlesOf(G, c, to, warn, !!M), bad = new Set(), ref = { player: q => G.players[to(q)], battle: q => by[q] && by[q].id };

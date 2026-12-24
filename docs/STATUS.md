@@ -17,6 +17,9 @@ abandoned), so don't write them into docs; give the commit instead.
   and Jake's decisions.
 - **Nothing in 1 to 4 is "wrong"** in any screen table: every row is done, close (matches but for listed details), or not built by
   choice.
+- **A won game goes on (24 Dec 2026)**, as in every original, and so does one where you are out; the remake's own "You conquered the
+  galaxy" card is gone from them. Per version: `docs/open-questions.md`, "After a win". Left by choice: online games and the AI rules' end at
+  the win. The online tests that need the Firebase emulators were not run for this change (`tools/online-sim.js` was).
 
 ## How each version's rules were read (inventory, 9 Dec 2026)
 
