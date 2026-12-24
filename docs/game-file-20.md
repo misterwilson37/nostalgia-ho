@@ -475,7 +475,7 @@ in the private repo, `audit/game-files-20/pinned-16384/`.
 
 | Amiga 2.0, begun from | F | Turns | Fields compared | Differ |
 |---|---|---|---|---|
-| its own DEMARS.HO! of 2010 (the person and one computer), no orders, 2010 to 2070 (a battle at Gedi in 2050) | 16384 | 6 | 6,559 | 1: the defender's metal defence, below |
+| its own DEMARS.HO! of 2010 (the person and one computer), no orders, 2010 to 2100 (a battle at Gedi in 2050) | 16384 | 9 | 9,891 | 1: the defender's metal defence, below |
 
 What the turns found (24 Dec 2026):
 
