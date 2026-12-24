@@ -31,7 +31,7 @@ match too). What is still open:
 
 - ~~**The picture beside "You told ..."**~~ done 24 Dec 2026, the small picture of a message to Everyone too, from the running program (docs/405-findings.md, "Found with the saved games").
 - ~~Its saved games read and written~~ (24 Dec 2026: `js/ho4-save.js`, docs/game-file-20.md, "Mac 4.0.5"); Windows' games opened too, as the program did or with their History (the same day, "The two 4.0.5s open each other's games").
-- The planet in its hat beside the words of a StandardAlert (seen 24 Dec 2026, private repo `audit/saves-there-and-back/4.0.5-across-mac-gone.png`): the skin draws a plain alert box.
+- ~~The planet in its hat beside the words of a StandardAlert~~ done 24 Dec 2026 (StandardAlert @171fc4, DLOG 6140 and 6141: 240 x 200, PICT 3020 or 3520; 3.0.1's @13030 the same), beside the private repo's `audit/saves-there-and-back/4.0.5-across-mac-gone.png` by eye, not pixel by pixel. Words too long for the box still come in the plain window.
 
 **Shared with 3.0.1** (the skin draws them with the same code; docs/status-301.md, "What is left"): the Preferences' choices all work
 (Show Fleets Paths and Automatically Sort Planet List 7 Dec; 4.0.5's SortPlayerStars @171e7e is the same code, OpenPlayer @e000c reads

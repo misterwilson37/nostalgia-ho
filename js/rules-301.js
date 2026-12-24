@@ -848,8 +848,17 @@ function route(G, f, sid) {
   if (r && r.length) f.routeTo = sid;
   return r;
 }
+// (told to stay, a fleet keeps the turns its last route had left: GiveFleetPath @130dc0 clears the stops and the distances but not fleet +0x18;
+// only the saved game shows it)
+function keepLeft(G, f) {
+  if (f.star == null || f.to != null || f.dest == null && !f.path) return;
+  const V = Math.max(1, ...Object.keys(f.ships).map(k => (getDesign(G, f.owner, +k) || { V: 1 }).V)); let at = f.star, n = 0;
+  [f.dest].concat(f.path || []).filter((q, j, L) => q != null && L.indexOf(q) === j).forEach(q => { n += Math.ceil(E.starDist(G, at, q) / V); at = q; });
+  if (n) f.left301 = [f.star, n]; else delete f.left301;
+}
 function givePath(G, f, r) {
-  if (!r || !r.length) { f.dest = null; f.path = null; return; }
+  if (!r || !r.length) { keepLeft(G, f); f.dest = null; f.path = null; return; }
+  delete f.left301;
   f.dest = r[0]; f.path = r.length > 1 ? r.slice(1) : null; f.routeTo = r[r.length - 1];
 }
 function replan(G, p) {
@@ -861,7 +870,7 @@ function replan(G, p) {
     const r = path301(G, p.id, f.star, fin, f.fuel, fleetMaxRange(G, f));
     if (r == null) {
       if (p.human) msg(G, p.id, `Your ${E.fleetLabel(G, f)} can no longer reach ${G.stars[fin].name}.`, { icon: 'm9038', star: f.star });
-      f.dest = null; f.path = null; f.routeTo = null;
+      keepLeft(G, f); f.dest = null; f.path = null; f.routeTo = null;
     } else { f.dest = null; f.path = r.length ? r : null; }
   }
 }
@@ -2247,6 +2256,7 @@ E.registerRules('301', Object.assign({}, D, {
   // 3.0.1's own list (2.0's, rules-dos FIXES20, isn't inherited); the
   // computers ask for each in js/ai-301.js
   patchVersion: null, // its own (3.0.1.1), not 2.0's
+  battleGone: 'Sorry but the battle information for that battle is no longer available. Battle reports that are old are automatically deleted to keep the game file small.', // (STR# 4001.16, ReviewBattle @e2d36)
   fixes: [
     // (Jake, 20 Nov 2026: RecalcFleetsAtNewStar takes the star's first fleet, often a satellite; js/skins/mac12/ui.js fleetBox301)
     { id: 'firstShip', title: 'Choosing a star selects a ship, not its satellite',

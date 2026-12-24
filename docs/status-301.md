@@ -16,6 +16,8 @@ Sources (private repo `nostalgia-ho-sources`):
 
 Every window and alert of 3.0.1 is built and, but for Quick Help 3010 (below), checked against a capture. What is still open:
 
+24 Dec 2026: a battle that is no longer in the file says so in 3.0.1's own words (STR# 4001.16, `ReviewBattle` @e2d36), in its own box with the planet (`StandardAlert` @13030, `HOMAC301.alertBox`).
+
 **(a) ~~Needs a capture~~** (done 21 Dec 2026 but for 3010, in Basilisk II, System 7.5.3, 256 colours; the private repo's
 `audit/mac-3.0.1/captures-basilisk-2026-12-21/`): ~~the Hall Of Fame's Details (DLOG 4100)~~ captured: a won game made by setting the
 game file's winner fields (the header's +8, +0xC: what `CheckEndGame @12085a` reads), which brought the win box 5041, Name a Star and

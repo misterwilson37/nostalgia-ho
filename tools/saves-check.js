@@ -77,6 +77,12 @@ async function run(name, G, win) {
     } catch (e) { errs.push(`${how}: ${e.message}`); }
     if (errs.length) bad++; console.log(errs.length ? 'BAD ' : 'ok  ', "mac405: Mac 4.0.1's kind of the file"); errs.forEach(e => console.log('     ' + e));
   }
+  // who is out is told once: the program tells it as a player opens the turn, the remake as the turn ends, so its file must say it has been told (+0x58)
+  for (const rules of ['301', '405', 'mac405']) if (!only || only === rules) {
+    const G = HO.newGame({ seed: 9, rules, size: 'medium', computers: 3, humans: [{ name: 'Ann' }, { name: 'Bob' }] }); for (let i = 0; i < 4; i++) HO.endTurn(G); G.players.filter(p => !p.human).slice(0, 2).forEach(p => { p.surrenderTo = 0; }); HO.endTurn(G);
+    const w = await WR.write(G), g = HO2.convert((await MAC.find(w.bytes, w.name)).games[0].game).G, told = (g) => [0, 1].map(i => g.players[i].inbox.filter(m => /eliminated/.test(m.text)).length).join(), okay = told(G) === '2,2' && told(g) === '2,2';
+    if (!okay) bad++; console.log(`${okay ? 'ok  ' : 'BAD '} ${rules}: who is out is told once (${told(G)} in the game, ${told(g)} from its file)`);
+  }
   // the two 4.0.5s open each other's games: the History left behind as the program does, or kept (the patch's crossHistory), and back again
   for (const rules of ['405', 'mac405']) if (!only || only === rules) {
     const G = HO.newGame({ seed: 3, rules, computers: 3, humans: [{ name: 'Rover' }], size: 'medium', iq: 'smart' }); G.opts.galaxy = 'Test Way'; for (let t = 0; t < 20; t++) { orders(G, t); HO.endTurn(G); }

@@ -201,7 +201,7 @@ Jake asked for it to be tried. In both running programs (Basilisk II with System
 - **The History turned round by the patch, tried in the running programs:** the Mac replayed Windows' battle at Gorby (2570, round 4) from its report, and Windows drew the Mac game's graphs from 2010.
 - **Found by it:** a won or lost battle's report took the other side's face from the battle, so with the battle gone it showed your own; the report has the player itself. Fixed.
 - **Checked without the programs** by `node tools/saves-check.js [turns] --only=405` (or `mac405`), its "opened by" lines.
-- **Left:** the original's alert box, with the planet in its hat beside the words, is drawn as the skin's plain alert.
+- ~~**Left:** the original's alert box, with the planet in its hat beside the words~~ done 24 Dec 2026 (`docs/status-mac405.md`).
 
 ## The format, from the code
 
@@ -488,7 +488,15 @@ its two files are written back byte for byte. All five were begun by the remake;
 **Mac 4.0.1, done 24 Dec 2026** (`emulators/system75/ho-save/pinned-401/`): **240 turns of four games, 2300 to 2900, dice at 0, 1/4, 3/4 and the top, all exact**, begun by the remake. They showed 4.0.1's own rule for a Dreadnought's route and three faults of the
 remake's in every 4.0.5 (a computer's surrender, the news of who is out, the dead stars of the map shown at the end). Compared on a black and white screen, where the program doesn't show Peter's and Howard's planets.
 
-**Run them all again after any change to the rules, the engine or the save readers: `node tools/save-turns.js`** (24 Dec 2026; `12`, `mac20`, `301`, `405`, `win405`, `mac401` or `505` for one of them). It unpacks the kept saves and plays all 1,540 turns, four games at a
+**Several people, and passwords, done 24 Dec 2026** (private repo, `audit/mac-3.0.1/people-2026-12-24/`, `audit/mac-4.0.5/people-2026-12-24/`; how, `emulators/system75/ho-save/people/`):
+
+- **3.0.1: 85 turns of four games, 4.0.5: 57 turns of four games, all exact**, every person's reports compared. Two in each are long (three or five people, from 2010, 2300 or 2320 on); in one the last two standing are allied and win; in one a person gives up every colony and fleet and is out.
+- **Passwords:** both programs opened the remake's files, refused a wrong password and took the right one. Games begun in the programs themselves by two people with passwords come back byte for byte, and the passwords are still there after a turn played here. The remake doesn't ask for them.
+- **Found and fixed:** who is out was told twice once such a file was read again (the program tells it as each person opens the turn, player +0x58; the remake as the turn ends, so its file now says it has been told); a computer's colony ship told to stay keeps its last route's turns (fleet +0x18, `GiveFleetPath`; when a person cancels a route the remake still writes 0).
+- **Not tried:** a password changed in the programs' Preferences; Windows 4.0.5 and Mac 4.0.1 with several people; the programs' own games of several people turn by turn (they have real dice); several Macs on a network.
+- One 3.0.1 game stops in 2610 in the original: with that pinned roll a radical discovery is always a bonus its player already has, and `DoSomethingRadical` @a5d4e rolls for ever. That is the pinned dice's doing.
+
+**Run them all again after any change to the rules, the engine or the save readers: `node tools/save-turns.js`** (24 Dec 2026; `12`, `mac20`, `301`, `405`, `win405`, `mac401`, `301p`, `405p`, `dos` or `505` for one of them; the p's are those of several people). It unpacks the kept saves and plays all 1,874 turns, four games at a
 time, in about 40 seconds, and says which field of which turn differs. A new version's saves are a line in its `SETS`. The originals' files are in the private repo (`audit/mac-1.2F/pinned-2026-12-23/saves.tar.xz`, `audit/mac-2.0.1/pinned-2026-12-24/saves.tar.xz`, `audit/mac-3.0.1/pinned-2026-12-23/saves.tar.xz`, `audit/mac-4.0.5/pinned-2026-12-24/saves.tar.xz`).
 
 ## Open

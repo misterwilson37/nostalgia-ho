@@ -393,7 +393,7 @@ function markUsedFleets(C) {
   for (const f of G.fleets) {
     if (f.owner !== p.id) continue;
     const t = finalDest(f);
-    if (f.star != null && classOf(G, f) === 'colony' && t != null && f.to == null && cls[t] < 6) E.cancelMove(G, f);
+    if (f.star != null && classOf(G, f) === 'colony' && t != null && f.to == null && cls[t] < 6) C.rs.givePath(G, f, null);
     if (f.star == null || finalDest(f) != null) C.used.add(f);
   }
 }
@@ -944,7 +944,7 @@ function saveFleets(C) {
       if (back !== -1 && go(C, f, f.star, back, left, left)) C.used.add(f);
     }
     const to = finalDest(f);
-    if (to != null && t === 'colony' && f.to == null && cls[to] === 4) { E.cancelMove(G, f); C.used.delete(f); }
+    if (to != null && t === 'colony' && f.to == null && cls[to] === 4) { C.rs.givePath(G, f, null); C.used.delete(f); }
   }
 }
 

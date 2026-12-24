@@ -3199,6 +3199,7 @@ function std301(text, done, inferred) { // (inferred: the screen's id on the mas
   document.body.append(back); back.querySelector('button').focus();
   if (inferred && a.markInferred) a.markInferred(back.querySelector('.win'), inferred);
   if (a.beep) a.beep();
+  return back;
 }
 // DLOG 6030 "List of All Fleets" (ListAllFleets @13311a, InitFleetsList @133378, MakeListFleetsStr @1336e8; 486 x 296, DITL 6030: the heading at
 // (2, 13), the list at (26, 13, 252, 468) less its scroll bar, the Sort By menu CNTL 6030 (MENU 6030 "Ship Power", "Ship Class") at (265, 13),
@@ -5944,6 +5945,8 @@ if (V3) {
     // (3.0.1: the Armageddon alerts and Name a Star are 4.0.5's (ALRT 3240-3255, DLOG 4050: the same items and sizes, audit dialogs-301.tsv);
     // You Won and You Lost 2.0.1's ALRT 5040 / 5050 and their colour twins (Jake's shots 149-195))
     ...(V3 ? { nameStarLayout, youWonLayout: (kind, Y, done) => { if (!own() || !G()) return false; alertById20(String((kind === 'won' ? 5040 : 5050) + (COLOUR3 ? 1 : 0)), [Y.text], Y.ok, done); return true; },
+      // the page's own alerts (a battle whose record is gone, a turn already ended) are the program's StandardAlert, picture and all; words that don't fit its text keep the plain window
+      alertBox: (paras) => { if (!G()) return null; const b = std301(paras.join('\n')), t = b.querySelector('.dt20'); if (t && t.scrollHeight > t.clientHeight + 1) { b.remove(); return null; } b.setAttribute('translate', 'no'); return b; },
       // (3.0.1's FollowPathDrag, before @151aa0: ALRT 3330 the first time in a session a fleet is dragged out of its reach, the flag DAT_00eff3c8; after that the
       // line with no arrows says it. 301c-alert3330. Mac 4.0.5's FollowPathDrag has the same, its flag DAT_00efd680)
       outOfRangeAlert: () => { if (!G() || !['301', 'mac405'].includes(H().rules(G()).id)) return false; if (!FUEL301) { FUEL301 = true; alert301(3330); } return true; },

@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 // Every kept turn of the originals, played again in the remake: the check to run after a change to the rules, the engine or a save reader (docs/game-file-20.md, "Comparing games exactly").
-//   node tools/save-turns.js [12] [mac20] [dos] [301] [405] [win405] [mac401] [505] ... [--jobs=4] [--show=<lines of what differs, 40>] [--only=<regexp on a game's name>]
+//   node tools/save-turns.js [12] [mac20] [dos] [301] [405] [win405] [mac401] [301p] [405p] [505] ... [--jobs=4] [--show=<lines of what differs, 40>] [--only=<regexp on a game's name>]
 // Unpacks the originals' own saves, kept year by year in the private repo (../nostalgia-ho-sources, or SOURCES=<folder>), and has each version's comparing tool play them, four at a time. Ends with 0 when every
 // turn is exact and none is missing, 1 when something differs, 2 when it couldn't run. A new version: a line in SETS.
 'use strict';
@@ -21,6 +21,10 @@ const SETS = {
     games: (d) => Object.entries(byYear(path.join(d, 'pinned'), /^(\w+)-(\d{4})(o?)$/)).map(([name, g]) => Object.assign(g, { name, F: { a0: 16384, a1: 0, a2: 8192, a3: 32767, a4: 24576 }[name] })) },
   mac401: { what: 'Mac 4.0.1', pack: 'audit/mac-4.0.1/pinned-2026-12-24/saves.tar.xz', tool: 'save-compare-405.js', turns: 240,
     games: (d) => Object.entries(byYear(path.join(d, 'pinned'), /^(\w+)-(\d{4})(o?)$/)).map(([name, g]) => Object.assign(g, { name, F: { h0: 0, h1: 8192, h2: 24576, h3: 32767 }[name] })) },
+  '301p': { what: 'Mac 3.0.1, several people', pack: 'audit/mac-3.0.1/people-2026-12-24/saves.tar.xz', tool: 'save-compare.js', turns: 85,
+    games: (d) => Object.entries(byYear(path.join(d, 'pinned'), /^(\w+)-(\d{4})()$/)).map(([name, g]) => Object.assign(g, { name, F: { l1: 16384, l2: 8192, w: 16384, g: 16384 }[name] })) },
+  '405p': { what: 'Mac 4.0.5, several people', pack: 'audit/mac-4.0.5/people-2026-12-24/saves.tar.xz', tool: 'save-compare-405.js', turns: 57,
+    games: (d) => Object.entries(byYear(path.join(d, 'pinned'), /^(\w+)-(\d{4})(o?)$/)).map(([name, g]) => Object.assign(g, { name, F: { n1: 16384, n2: 24576, w: 16384, g: 16384 }[name] })) },
   505: { what: 'Mac 5.0.5', pack: 'audit/mac-5.0.5/turns-2026-12-24/saves.tar.xz', tool: 'save-compare-505.js', turns: 83, games: (d) => Object.entries(byYear(d, /^(\w+)-(\d{4})()$/)).map(([name, g]) => Object.assign(g, { name, F: 0 })) }, // (nothing pinned: its dice are in the file)
 };
 const args = process.argv.slice(2), opt = (k, d) => { const a = args.find(a => a.startsWith(`--${k}=`)); return a ? a.slice(k.length + 3) : d; };

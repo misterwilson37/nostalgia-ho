@@ -1006,8 +1006,17 @@ function route(G, f, sid) {
   if (r && r.length) f.routeTo = sid;
   return r;
 }
+// (told to stay, a fleet keeps the turns its last route had left: GiveFleetPath @f0aca, Windows @41726f, clears the stops and the distances but not
+// that; only the saved game shows it)
+function keepLeft(G, f) {
+  if (f.star == null || f.to != null || f.dest == null && !f.path) return;
+  const V = Math.max(1, ...Object.keys(f.ships).map(k => (getDesign(G, f.owner, +k) || { V: 1 }).V)); let at = f.star, n = 0;
+  [f.dest].concat(f.path || []).filter((q, j, L) => q != null && L.indexOf(q) === j).forEach(q => { n += Math.ceil(E.starDist(G, at, q) / V); at = q; });
+  if (n) f.left301 = [f.star, n]; else delete f.left301;
+}
 function givePath(G, f, r) {
-  if (!r || !r.length) { f.dest = null; f.path = null; return; }
+  if (!r || !r.length) { keepLeft(G, f); f.dest = null; f.path = null; return; }
+  delete f.left301;
   f.dest = r[0]; f.path = r.length > 1 ? r.slice(1) : null; f.routeTo = r[r.length - 1];
 }
 function replan(G, p) { for (const f of G.fleets.slice()) if (f.owner === p.id) replanFleet(G, p, f); }
@@ -1022,7 +1031,7 @@ function replanFleet(G, p, f) {
   const r = path405(G, p.id, f.star, fin, f.fuel, fleetMaxRange(G, f));
   if (r == null) {
     if (p.human) msg(G, p.id, `Your ${E.fleetLabel(G, f)} can no longer reach ${G.stars[fin].name}.`, { icon: 'm9038', star: f.star });
-    f.dest = null; f.path = null; f.routeTo = null;
+    keepLeft(G, f); f.dest = null; f.path = null; f.routeTo = null;
   } else { f.dest = null; f.path = r.length ? r : null; }
 }
 

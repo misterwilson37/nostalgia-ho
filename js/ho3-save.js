@@ -167,6 +167,7 @@ function convert(M, opts = {}) {
       const beyond = () => next === fin || fin < 0 ? null : rs.path301(G, id, next, fin, d.R, d.R) || [fin];
       if (g.star == null) { const leg = f(0x10); Object.assign(g, { from: f(12), to: next, dist: leg, legFuel: leg, prog: Math.max(0, (Math.ceil(leg / Math.max(1, d.V)) - f(0x12)) * d.V), path: beyond(), routeTo: fin >= 0 ? fin : next }); }
       else if (fin >= 0) { g.dest = next >= 0 ? next : null; g.path = next >= 0 ? beyond() : [fin]; g.routeTo = fin; }
+      else if (f(0x18) > 0) g.left301 = [g.star, f(0x18)]; // (left from its last route)
       G.fleets.push(g);
     }
     // the messages and gifts waiting for End Turn (SendMessage @140fa2: from, to, two words, the code; DoGiveThingsDlg @143700: from, to, metal, money)
@@ -310,7 +311,7 @@ function build(G, kept) {
     l(0, p.tm).l(4, p.oInc != null ? p.oInc : p.lastGross).l(8, p.net301).l(0xc, c.income).l(0x10, p.savings).l(0x14, p.oInterest).l(0x18, -5 * (p.oInc || 0)).l(0x1c, p.metal).l(0x20, p.oRefund).l(0x24, c.metal).w(0x30, Math.round(p.homeT * 10)).w(0x32, Math.round(p.homeG * 100));
     const tot = TECHS.reduce((a, t) => a + (p.talloc[t] || 0), 0); // (the page keeps the shares as parts of one)
     TECHS.forEach((t, k) => { w(0x34 + 2 * k, p.tech[t]); w(0x40 + 2 * k, p.tprog[t]); w(0x4c + 2 * k, tot > 0 && tot <= 2 ? p.talloc[t] * 1000 / tot : p.talloc[t]); });
-    w(0x58, on && !fresh ? 1 : 0).w(0x5a, p.surrenderTo == null ? -1 : p.surrenderTo < 0 ? nP : n(p.surrenderTo)).w(0x5c, FLAGS.reduce((a, k, b) => a | ((p.flags || {})[k] ? 1 << b : 0), 0)).w(0x60, ks.length).l(0x1960, gone ? 0 : bitsOf(p.allies) | 1 << i).w(0x1964, p.armageddon || p.surrendered && p.outYear != null && p.outYear < year ? 1 : 0); if (fresh) w(0x5e, 0);
+    w(0x58, on && year !== 2000 ? 1 : 0) /* (told already who is out: the reports are in the file) */.w(0x5a, p.surrenderTo == null ? -1 : p.surrenderTo < 0 ? nP : n(p.surrenderTo)).w(0x5c, FLAGS.reduce((a, k, b) => a | ((p.flags || {})[k] ? 1 << b : 0), 0)).w(0x60, ks.length).l(0x1960, gone ? 0 : bitsOf(p.allies) | 1 << i).w(0x1964, p.armageddon || p.surrendered && p.outYear != null && p.outYear < year ? 1 : 0); if (fresh) w(0x5e, 0);
     w(0x4c2, A.upfront).w(0x4c4, A.addl).l(0x4c6, A.reqInc).w(0x4ca, A.colDef).w(0x4cc, A.metalDef).w(0x4da, A.attDom).w(0x4dc, A.defDom).w(0x4de, A.aggr).w(0x4e0, A.style).w(0x4e2, A.metalF).w(0x4e4, A.saveGoal).w(0x4e6, A.satShield).w(0x4ec, A.minFleet); if (fresh) w(0x4e8, 0).w(0x4ea, 500);
     TECHS.forEach((t, k) => w(0x4ce + 2 * k, A.tw[t])); TYPES.forEach((t, k) => w(0x516 + 2 * k, A.retire[t]).w(0x51e + 2 * k, A.redesign[t]));
     for (const j of SEATS) { const q = seat[j]; if (!q && !fresh) continue; const g = q && q.id; w(0x4ee + 2 * j, q && A.att[g] != null ? A.att[g] : 300).b(0x526 + j, q && A.told[g] ? +A.told[g] || 1 : 0).w(0x53a + 2 * j, q && A.prefG[g] != null ? A.prefG[g] : -1).w(0x562 + 2 * j, q && A.prefT[g] != null ? A.prefT[g] : -1); }
@@ -330,7 +331,7 @@ function build(G, kept) {
       const { f, d, t } = e, fly = f.to != null, fin = fly ? (f.routeTo != null ? f.routeTo : f.path && f.path.length ? f.path[f.path.length - 1] : f.to) : f.routeTo != null && (f.path || f.dest != null) ? f.routeTo : f.dest != null ? f.dest : -1, next = fly ? f.to : f.dest != null ? f.dest : fin >= 0 && f.path && f.path.length ? f.path[0] : fin, V = Math.max(1, d.V);
       const legs = fin < 0 ? [] : [next].concat(f.path || []).filter((q, j, L) => q != null && L.indexOf(q) === j), far = (a, b) => HO.starDist(G, a, b); let at = fly ? f.from : f.star, dist = 0, turns = 0, leg = 0, left = 0;
       legs.forEach((q, j) => { const D = j === 0 && fly ? f.dist : far(at, q), T = j === 0 && fly ? Math.ceil(Math.max(0, D - (f.prog || 0)) / V) : Math.ceil(D / V); if (j === 0) { leg = D; left = T; } dist += D; turns += T; at = q; });
-      e.r = new Rec().w(0, f.ships[d.id]).w(2, Math.max(0, d.R - f.fuel)).w(4, t).b(6, d.type === 'colony' && f.colonists > 0 ? 1 : 0).b(7, f.scrap301 ? 1 : 0).b(8, 0).b(9, f.newThisTurn ? 1 : 0).w(10, fly ? -1 : f.star).w(12, fly ? f.from : f.star).w(14, next).w(16, leg).w(18, left).w(20, fin).w(22, dist).w(24, turns).w(26, -1);
+      e.r = new Rec().w(0, f.ships[d.id]).w(2, Math.max(0, d.R - f.fuel)).w(4, t).b(6, d.type === 'colony' && f.colonists > 0 ? 1 : 0).b(7, f.scrap301 ? 1 : 0).b(8, 0).b(9, f.newThisTurn ? 1 : 0).w(10, fly ? -1 : f.star).w(12, fly ? f.from : f.star).w(14, next).w(16, leg).w(18, left).w(20, fin).w(22, dist).w(24, fin < 0 && f.left301 && f.left301[0] === f.star ? f.left301[1] : turns).w(26, -1);
     }
     w(0x28, rows.length).w(0x2c, fleets.length);
     // what the player knows of each star (SetPlanetTypesForStar @a4c0e: the class and the picture)
