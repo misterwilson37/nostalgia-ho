@@ -700,6 +700,7 @@ root.HOUI.add([
 ['From here on this game is played by the rules of %s.', 'À partir de maintenant, cette partie se joue selon les règles de %s.', 'Ab jetzt läuft dieses Spiel nach den Regeln von %s.', 'Bu oyun artık %s kurallarıyla oynanıyor.', 'Desde ahora esta partida se juega con las reglas de %s.'],
 ['It takes %d players at most.', 'Elle accepte %s joueurs au plus.', 'Sie nimmt höchstens %s Spieler auf.', 'En çok %s oyuncu alır.', 'Admite %s jugadores como máximo.'],
 ['It takes %d people at most.', 'Elle accepte %s personnes au plus.', 'Sie nimmt höchstens %s Personen auf.', 'En çok %s kişi alır.', 'Admite %s personas como máximo.'],
+['It takes %d stars at most.', 'Elle accepte %s étoiles au plus.', 'Sie nimmt höchstens %s Sterne auf.', 'En çok %s yıldız alır.', 'Admite %s estrellas como máximo.'],
 ['A planet can build only %d kinds of ship there.', 'Une planète n’y construit que %s modèles de vaisseau à la fois.', 'Ein Planet kann dort nur %s Schiffstypen bauen.', 'Orada bir gezegen en çok %s çeşit gemi yapabilir.', 'Allí un planeta solo puede construir %s tipos de nave.'],
 ['Auto play, any version…', 'Jeu automatique, toutes versions…', 'Autospiel, jede Version…', 'Otomatik oyun, her sürüm…', 'Juego automático, cualquier versión…'],
 ['Auto play, any version', 'Jeu automatique, toutes versions', 'Autospiel, jede Version', 'Otomatik oyun, her sürüm', 'Juego automático, cualquier versión'],

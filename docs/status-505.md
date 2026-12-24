@@ -193,6 +193,10 @@ The rules are done (`coverage-505.md`), the display audit is finished (`node too
 23. **The reports beside the running program's (24 Dec 2026, `js/skins/mac5/screen.js`).** Every report's picture was checked against `FUN_1009d670`, run as it stands: all right but "You now have ... Technology (3).", which had the newspaper
     and has the technology's own picture (it is report 1003 to 1007, worded otherwise). Each picture is drawn at its own size (`FUN_100b9530`), not in a square of 48; a technology's has its new level over it in red; a year is its digits alone,
     without the envelope; the Message History stands at its newest when a game opens or a turn ends. Seen beside 5.0.5 in SheepShaver, the game Delta in 2120. Not seen beside it: the hats of a lost battle, and the other technologies' pictures.
+24. **A person's orders, compared, and rules switching (24 Dec 2026).** Carol, a spiral galaxy begun in the remake, was opened in the running 5.0.5 at 2000 and given orders there by hand (a scout sent, two bars moved, an alliance offered, ships built,
+    one of them the "(0/514)" design that the program makes when Build is pressed before a design is picked); then each turn's orders were given by the remake, written into the file, and played by the program (gifts, alliances and best buddies offered
+    and taken back, messages, shares, fleets split and scrapped, designs scrapped). One fault found and mended: a gift arrives in the receiver's own second pass (`FUN_10072a10`), so it counts in the year's change of metal and in the Graph History; the
+    remake brought it after both (the Palm, iOS and Android share the routine). A game may now go on by the Palm's, iOS's and Android's rules and back (`js/switch-rules.js`, group 5).
 
 
 ## Where it stood (26 Nov 2026; history: `mac5` has been built since, see the units)

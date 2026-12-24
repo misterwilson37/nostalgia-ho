@@ -1885,6 +1885,7 @@ function pass2_505(G) {
         (p.news = p.news || []).push(Object.assign({}, m.news));
       }
     }
+    gifts505(G, p);
     // CONFIRMED (@10073190-10073220): "Warning! After supporting your
     // planets and paying your interest, you have no money to spend!" (0x468)
     // when the net is below 0 (it is then 0); the net at most $1,000,000,000,
@@ -1908,7 +1909,23 @@ function pass2_505(G) {
     history505(G, p);
   }
   G.surr505 = {};
+  G.gifts = []; for (const p of G.players) p.giftsThisTurn = 0;
   E.clearCanned(G); for (const p of G.players) delete p.said505;
+}
+// CONFIRMED (FUN_10072a10, after the messages, by giver in the players' order): in each player's own pass 2b what he was given arrives and what he
+// gave is told, the money first. So a gift counts in the year's change of metal and in the Graph History (until 24 Dec 2026 it came after them)
+function gifts505(G, p) {
+  for (const q of G.players) for (const g of G.gifts || []) if (g.from === q.id) {
+    if (g.to === p.id) {
+      if (g.money > 0) { E.msg(G, p.id, E.report(101, q.name, num(G, g.money)), { icon: 'm9048' }); p.savings += g.money; }
+      if (g.metal > 0) { E.msg(G, p.id, E.report(102, q.name, num(G, g.metal)), { icon: 'm9046' }); p.metal += g.metal; }
+      (p.news = p.news || []).push({ type: 'gift', from: g.from, money: g.money, metal: g.metal });
+    }
+    if (g.from === p.id) {
+      if (g.money > 0) E.msg(G, p.id, E.report(103, G.players[g.to].name, num(G, g.money)), { icon: 'm9048', quiet: true });
+      if (g.metal > 0) E.msg(G, p.id, E.report(104, G.players[g.to].name, num(G, g.metal)), { icon: 'm9046', quiet: true });
+    }
+  }
 }
 // ---------- Send Message (FUN_1005d940; FUN_10072a10 pass 2b) ----------
 // CONFIRMED: two popups. "To Whom:" every player, yourself and those out
