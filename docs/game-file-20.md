@@ -50,7 +50,7 @@ without the originals' files. The originals' saves used below are in the private
 - **Found with it, for every `.HO!` too:** who is out and who has won is told when the player opens the turn, not at End Turn (`CheckEndGame @100702`, the record's +0x40; DOS the same): the remake now adds those reports.
   A game won in an earlier year goes on, as the originals let it (`G.wonFile`).
 - ~~Open: writing one, for the original to open~~ done 23 Dec 2026, next section.
-- ~~3.0.1's (`SH3¶`) files~~ read and written since 23 Dec 2026 ("Mac 3.0.1", below). ~~4.0.5's (`SH4§`)~~ read and written since 24 Dec 2026 ("Mac 4.0.5", below). ~~Open: the remake's own games end at the win~~ they go on since 24 Dec 2026, as the originals' do (`playOn`, `js/engine.js`). **Open:** 4.0.1's and 5.x's, told apart and refused.
+- ~~3.0.1's (`SH3¶`) files~~ read and written since 23 Dec 2026 ("Mac 3.0.1", below). ~~4.0.5's (`SH4§`)~~ read and written since 24 Dec 2026 ("Mac 4.0.5", below). ~~Open: the remake's own games end at the win~~ they go on since 24 Dec 2026, as the originals' do (`playOn`, `js/engine.js`). **Open:** ~~4.0.1's and~~ (read and written since 24 Dec 2026, "Mac 4.0.1", below) 5.x's written.
 
 ## There and back: Mac 1.2 and 2.0.1, DOS and Windows 2.0 (23 Dec 2026, `js/ho2-write.js`)
 
@@ -172,6 +172,18 @@ still has the remake's own dice.
 
 **Turns compared:** `node tools/save-compare-505.js <year T> <year T+10>`. Jake's game from 3190 to 3200, as SheepShaver played it: 651 fields, all the same, the place in the dice too. (Its computers are all out.) It showed three faults, fixed: a player already out kept a turn's income and interest; the Graph History's record (5.x's own rank and shares, ship power, net income and thinning: `history505`); and a ship type's cost could be a
 dollar off, by the order the sums are done in (`ppcCosts`). **And a game with four computers playing, 2000 to 2830: 83 turns, all the same** (`node tools/save-turns.js 505`; what it showed: `docs/status-505.md` item 21).
+
+## Mac 4.0.1 (24 Dec 2026, `js/ho4-save.js`)
+
+4.0.5's file with an older number, which each program insists on (`OpenMailboxFile`, 4.0.1 @143490). `moved401` turns one into the other's shape and back; from there it is 4.0.5's reader and writer. A game that came from 4.0.1 goes back to it.
+
+- **The first word** is 0x191 (4.0.5: 0x195). The header has a word less before +0x66, no long at +0x164 (who is out) and no 20 bytes at +0x3be, so it is 0x3b8 long, not 0x3d2.
+- **The galaxy's record** is 0x32c long, not 0x35c: 4 bytes less at +8, 22 names from +0xc (4.0.5: 23 from +0x10, the last Your Buddies) and no list of who is a computer: the computers are the first ones, as many as its third byte says.
+- **The reports' numbers** from 1002 on are one lower: 4.0.5 put a line for its demo among them (STR# 6040, 2).
+- **The checksum** of a player's record adds fewer of its words (`docs/405-findings.md`, "Mac 4.0.1 differs"). With another program's sum in it, 4.0.1 tells everybody that the player "is cheating".
+- **Tried:** 4.0.1 opened four games the remake had begun and turned into its kind (names, planets, money and reports right), and two of its own that the remake had played for a turn (at 2910; private repo, `audit/mac-4.0.1/pinned-2026-12-24/`). All 484 kept files come
+  back the same, byte for byte, when nothing is done to them. Its own first game (2010) reads right.
+- **The Open window doesn't let them in yet**: `js/ho-mac-save.js` still turns the type away by its number (24 Dec 2026).
 
 ## The two 4.0.5s open each other's games (24 Dec 2026)
 
@@ -465,8 +477,15 @@ year, Auto Play giving the human's orders; the remake opens each save, plays the
 five games (2000 to 2700 or 2930, 4 to 7 players, dice at 0, 1/4, 1/2, 3/4 and the top) are all exact**, and so are 372 players' years of technology standings in the graph. The comment at the top of the tool lists the few bytes not
 compared. What it found is in `docs/status-mac405.md`, "Found by playing the same saves in both".
 
-**Run them all again after any change to the rules, the engine or the save readers: `node tools/save-turns.js`** (24 Dec 2026; `12`, `mac20`, `301` or `405` for one of them). It unpacks the kept saves and plays all 786 turns, four games at a
-time, in about 15 seconds, and says which field of which turn differs. A new version's saves are a line in its `SETS`. The originals' files are in the private repo (`audit/mac-1.2F/pinned-2026-12-23/saves.tar.xz`, `audit/mac-2.0.1/pinned-2026-12-24/saves.tar.xz`, `audit/mac-3.0.1/pinned-2026-12-23/saves.tar.xz`, `audit/mac-4.0.5/pinned-2026-12-24/saves.tar.xz`).
+**Windows 95 4.0.5, done 24 Dec 2026**, the same way in DOSBox-X (`emulators/win95/pinned-405/`): **289 turns of five games (2000 to 2700, 2700, 2500, 2490 and 2500, dice at 0, 1/4, 1/2, 3/4 and the top), all exact.** They showed two faults
+(`docs/status-mac405.md`, the last W's): new ships joining a fleet on its way, and the numbers inside the computers' short messages. A sixth game with its real dice, 2000 to 2440: all 48 battles, fought again from their seeds, end as Windows has them, and
+its two files are written back byte for byte. All five were begun by the remake; a game begun by Windows itself was only opened and played on (22-24 Dec), not compared this way.
+
+**Mac 4.0.1, done 24 Dec 2026** (`emulators/system75/ho-save/pinned-401/`): **240 turns of four games, 2300 to 2900, dice at 0, 1/4, 3/4 and the top, all exact**, begun by the remake. They showed 4.0.1's own rule for a Dreadnought's route and three faults of the
+remake's in every 4.0.5 (a computer's surrender, the news of who is out, the dead stars of the map shown at the end). Compared on a black and white screen, where the program doesn't show Peter's and Howard's planets.
+
+**Run them all again after any change to the rules, the engine or the save readers: `node tools/save-turns.js`** (24 Dec 2026; `12`, `mac20`, `301`, `405`, `win405`, `mac401` or `505` for one of them). It unpacks the kept saves and plays all 1,540 turns, four games at a
+time, in about 40 seconds, and says which field of which turn differs. A new version's saves are a line in its `SETS`. The originals' files are in the private repo (`audit/mac-1.2F/pinned-2026-12-23/saves.tar.xz`, `audit/mac-2.0.1/pinned-2026-12-24/saves.tar.xz`, `audit/mac-3.0.1/pinned-2026-12-23/saves.tar.xz`, `audit/mac-4.0.5/pinned-2026-12-24/saves.tar.xz`).
 
 ## Open
 

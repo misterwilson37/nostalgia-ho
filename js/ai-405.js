@@ -882,7 +882,7 @@ function performActions(C) {
     const take = (box, key, amt) => { const v = Math.min(amt, C.M); box[key] = (box[key] || 0) + v; C.M -= v; };
     switch (x.type) {
       case 1: goExplore(C, x.b, x.a); break;
-      case 2: goAttack(C, x.b, x.a); break;
+      case 2: goAttack(C, x.b, x.a, x.prio); break;
       case 3: { const v = Math.min(trunc(x.b * C.I / 100), C.M); C.tech += v; C.M -= v; break; } // FUN_004627e6
       case 4: goColonize(C, x.b, x.a); break;
       case 5: take(C.terra, x.a, x.b); break;
@@ -914,7 +914,10 @@ function goExplore(C, src, target) {
 // between 3/4 of its attack and its attack) and its metal is there, one
 // Dreadnought is bought (if a route exists); else Fighters out of the offence
 // metal, unless the design is about to be replaced
-function goAttack(C, src, target) {
+// (4.0.1's GoAttack @71c74 has a slip there, put right in 4.0.5: the Dreadnought's
+// route is worked out as if it had used the fuel that the last fleet in the list
+// has, or, without a fleet, the action's priority. G.v401: js/ho4-save.js)
+function goAttack(C, src, target, prio) {
   const { G, p, ai, T, cls, tthreat } = C;
   const need = trunc(ai.attDom * tthreat[target] / 100) + 1;
   for (const f of FL(C)) {
@@ -929,7 +932,8 @@ function goAttack(C, src, target) {
   const D = T.dread;
   if (D && ai.redesign.dread - obsolete(p, D) > 10) {
     const dA = att(G, D), dM = E.designCost(G, D).metal;
-    if (need < dA && trunc(dA * 3 / 4) < need && dM <= C.offB && dM <= C.totalMetal && C.path(G, p.id, src, target, D.R, D.R)) {
+    const last = FL(C).slice(-1)[0], gone = !G.v401 ? 0 : last ? used(G, last) : prio;
+    if (need < dA && trunc(dA * 3 / 4) < need && dM <= C.offB && dM <= C.totalMetal && C.path(G, p.id, src, target, D.R - gone, D.R)) {
       C.offB -= dM;
       const f = buildAFleet(C, D, src, 1);
       if (f) { C.used.add(f); cls[target] = 5; go(C, f, src, target, D.R, D.R); return; }

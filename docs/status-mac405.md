@@ -108,6 +108,9 @@ difference left. Those marked W are Windows 4.0.5's too (`js/rules-405.js`), fro
   fleet without a route (fleet +0x12 on the Mac, +0x16 in Windows; `BuildAFleet` @722c8, `BuildAShip` @f2ac6, `FUN_00462105`, `FUN_004691c4`). 3.0.1's rule had it right.
 - W: **A computer's short messages carry a player's number** that no words show: its own twice with "I need money" and "I need metal", the receiver's with "Thank you!", "Sorry!" and "#!$*@%$&!" (`FUN_00463030`, `FUN_004648d2`; the Mac's `ComputeStatus`,
   `MsgReactDetermineAllies`). The remake wrote 0. Only the saved game holds it.
+- W, found by Mac 4.0.1's turns (24 Dec 2026), the code the same in all three: **a computer that decides to surrender does it that same turn** (`DoOneTurn` @c0142 plays it, then calls `SurrenderIfDesired`); the remake had it wait for the next. The other
+  computers' own reports now say so too, and the surrendering player's change in income is 0.
+- W, the same: **"... has just been eliminated"** comes when the turn opens, after all the turn's own reports (`CheckEndGame` @e0276), not among them. And with nobody left in, a dead star on the shown map carries the year too (`ExploreEverything`).
 
 ## How the skin is built
 

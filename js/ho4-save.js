@@ -267,7 +267,7 @@ let convert = function (M, opts = {}) {
     const V = view(Q.view); p.know = {};
     for (let q = 0; q < nS; q++) {
       const o = VIEW * q, y = V.getInt16(o), been = y >= 2000, owner = to(V.getInt16(o + 0x22)), by = V.getInt16(o + 14), no = V.getInt16(o + 0x24);
-      p.know[q] = { explored: been, owner, pop: owner === id ? G.stars[q].pop : 0, metal: been ? V.getInt32(o + 6) : 0, g: been ? V.getInt16(o + 2) / 100 : 0, t: been ? V.getInt16(o + 4) / 10 : 0, seen: been ? (y - 2000) / 10 : -1, battle: by >= 2000 && by > y, enemyShips: 0, nova: G.stars[q].nova,
+      p.know[q] = { ...(been && G.stars[q].nova > 1000 ? { all405: true } : {}), explored: been, owner, pop: owner === id ? G.stars[q].pop : 0, metal: been ? V.getInt32(o + 6) : 0, g: been ? V.getInt16(o + 2) / 100 : 0, t: been ? V.getInt16(o + 4) / 10 : 0, seen: been ? (y - 2000) / 10 : -1, battle: by >= 2000 && by > y, enemyShips: 0, nova: G.stars[q].nova,
         x301: { by, e16: V.getInt32(o + 0x12), e1a: V.getInt32(o + 0x16), e1e: V.getInt32(o + 0x1a), e22: V.getInt32(o + 0x1e), pop: V.getInt32(o + 0x26) } }; if (no < 0) p.know[q].x301.no = no; if (!been && by >= 2000) p.know[q].battleOnly = true;
     }
     // a computer's character, and the one Auto Play uses for a person (SetCompAttrs)
@@ -308,7 +308,7 @@ const WHO = [0x410, 0x411, 0x41a]; // (whose first word is a player)
 const OWN = [0x413, 0x414, 0x416, 0x417, 0x418], ownOf = (c, from, to) => c < 0x415 ? from : to, ownWords = (c, a, b, from, to) => OWN.includes(c) && a === ownOf(c, from, to) && b === (c === 0x416 ? 0 : a);
 function eventOf(r, to, me) {
   const d = view(r), c = d.getInt16(0), w = (o) => d.getInt16(o), l = d.getInt32(4);
-  if (c >= 1003 && c <= 1007) return { code: c, level: w(2) }; if (c === 0x3f3) return { code: c, by: to(w(8)) }; if (c === 0x40b) return { code: c, other: to(l), otherLost: w(10) }; if (c === 0x44f) return { code: c, to: to(w(2)), from: to(l) };
+  if (c >= 1003 && c <= 1007) return { code: c, level: w(2) }; if (c === 0x3f3) return { code: c, by: to(w(8)) }; if (c === 0x40b) return { code: c, other: to(l), otherLost: w(10) }; if (c === 0x44e) return { code: c, from: to(w(2)) }; if (c === 0x44f) return { code: c, to: to(w(2)), from: to(l) };
   if (c === 0x41d) return { type: 'chat', from: to(l), text: pstr(r, 8, 0x28), code: c }; if (c >= 0x40e && c <= 0x41b) { if (OWN.includes(c)) { const x = ownWords(c, w(2), w(8), l, me) ? to(w(2)) : undefined; return { type: 'chat', from: to(l), text: '', code: c, subject: x, star: x, b: c === 0x416 ? undefined : x }; } return { type: 'chat', from: to(l), text: '', code: c, subject: WHO.includes(c) ? to(w(2)) : w(2), star: w(2), b: w(8) <= 0 ? undefined : c === 0x411 ? to(w(8)) : w(8), g: w(2), t: w(8) }; }
   if (c === 0x441 || c === 0x442 || c === 0x447) return { type: c === 0x441 ? 'allied' : c === 0x442 ? 'broken' : 'buddies', with: to(w(2)) }; if (c === 0x44a) return { type: 'gift', from: to(w(2)), money: l, metal: 0 }; if (c === 0x44b) return { type: 'gift', from: to(w(2)), money: 0, metal: l };
   return null;
@@ -317,7 +317,7 @@ function reportsFor(e, N) { // (the way back, for a computer's list)
   const L = [], put = (c, a, b, x, y) => { const r = new Uint8Array(REPORT), d = view(r); d.setInt16(0, c); d.setInt16(2, a || 0); d.setInt32(4, b || 0); if (x != null) d.setInt16(8, x); if (y != null) d.setInt16(10, y); L.push(r); return r; };
   if (e.type === 'chat') { if (e.code === 0x41d) putS(put(e.code, 0, N[e.from]), 8, 0x28, e.text, true); else if (OWN.includes(e.code)) { const x = e.subject == null ? 0 : N[e.subject]; put(e.code, x, N[e.from], e.code === 0x416 ? 0 : x); } else if (e.code) { const my = e.code === 0x419, both = e.b != null && e.b === e.subject && e.code === 0x411; put(e.code, WHO.includes(e.code) || both ? N[e.subject] : my ? e.g : e.star, N[e.from], my ? e.t : both ? N[e.b] : e.b || 0); } return L; }
   if (e.type === 'gift') { if (e.money) put(0x44a, N[e.from], e.money); if (e.metal) put(0x44b, N[e.from], e.metal); return L; } if (e.type) { put(e.type === 'allied' ? 0x441 : e.type === 'broken' ? 0x442 : 0x447, N[e.with]); return L; }
-  if (e.level != null) put(e.code, e.level); else if (e.code === 0x3f3) put(e.code, 0, 0, N[e.by]); else if (e.code === 0x40b) put(e.code, 0, N[e.other], 0, e.otherLost); else if (e.code === 0x44f) put(e.code, N[e.to], N[e.from]); return L;
+  if (e.level != null) put(e.code, e.level); else if (e.code === 0x3f3) put(e.code, 0, 0, N[e.by]); else if (e.code === 0x40b) put(e.code, 0, N[e.other], 0, e.otherLost); else if (e.code === 0x44e) put(e.code, N[e.from]); else if (e.code === 0x44f) put(e.code, N[e.to], N[e.from]); return L;
 }
 
 // the battle records (DoBattleStage @60602), in words: attacker, holder, their ships by type (60 counts each from 4 and 0x40), the colony's people (long at 0xf8), Weapons and Shields (0x7e, 0x7f), the seed (long at 0x100), each
@@ -426,7 +426,7 @@ function build(G, kept) {
     w(0x28, rows.length).w(0x2c, fleets.length);
     // what the player knows of each star (SetPlanetTypesForStar @d020a: the class and the picture)
     const V = G.stars.map(s => {
-      const k = (p.know || {})[s.id] || {}, x = k.x301 || {}, own = s.owner === p.id && !gone, been = own || k.seen >= 0 && k.explored, R = fought[p.id + ' ' + s.id], y = !own && s.nova > 1000 ? -1 : !been ? 0 : year === 2000 ? 2000 : own && !(k.seen >= 0) ? year : Math.min(year, 2000 + 10 * k.seen), by = x.by || 0, ow = own ? p.id : k.owner != null ? k.owner : -1;
+      const k = (p.know || {})[s.id] || {}, x = k.x301 || {}, own = s.owner === p.id && !gone, been = own || k.seen >= 0 && k.explored, R = fought[p.id + ' ' + s.id], y = !own && s.nova > 1000 && !k.all405 ? -1 : !been ? 0 : year === 2000 ? 2000 : own && !(k.seen >= 0) ? year : Math.min(year, 2000 + 10 * k.seen), by = x.by || 0, ow = own ? p.id : k.owner != null ? k.owner : -1;
       const g = own ? s.g : k.g, t = own ? s.t : k.t, metal = own ? s.metal : k.metal || 0, [cls, icon] = look(G, p, s, { been, own, ow, g, t, metal, by }), r = new Rec();
       r.w(0, y); if (been || fresh) r.w(2, been ? Math.round(g * 100) : 0).w(4, been ? Math.round(t * 10) : 0).l(6, been ? metal : 0); // (unseen: whatever was there)
       r.w(14, by).l(18, x.e16 || 0).l(22, x.e1a || 0).l(26, x.e1e || 0).l(30, x.e22 || 0).w(34, n(ow)).w(36, R && R.year >= by ? num.get(R.id) : x.no || (by ? -8 : 0)).l(38, x.pop || 0); if (R || fresh) r.w(16, R && R.re ? n(R.re.win) : -1); /* (who won there stays known when the battle's record is gone) */ if (fresh) r.w(42, 0).w(44, -1);
@@ -511,7 +511,38 @@ let compose = function (G, K) {
   const F = pieces(K.sh4, K.history), k = { F, year: K.G.year }, A = build(G, k), B = build(K.G, k), a = bytesOf(A, B, F), b = bytesOf(B, B, F), eq = (x, y) => x.length === y.length && x.every((v, i) => v === y[i]); F.whole = K.sh4;
   if (eq(a.data, b.data) && eq(a.hist, b.hist)) return { data: K.sh4, history: K.history || null, warn: A.warn, same: true }; const z = bytesOf(A, B, F); return { data: z.data, history: z.hist, warn: A.warn };
 }
-const read = convert, wrote = compose; convert = (M, opts) => within(M.rules ? M.rules === '405' : orderOf(M.sh4, M.history) ? orderOf(M.sh4, M.history) === 'win' : ofWindows(M.sh4), () => read(M, opts)); compose = (G, K) => within(G.rules === '405', () => wrote(G, K));
+// ---------- Mac 4.0.1's files ----------
+// The same mail box with another number (0x191), which each program asks for (OpenMailboxFile, 4.0.1 @143490): the header has a word less before +0x66, no long at +0x164 (who is out) and no 20 bytes at +0x3be; the galaxy has 4 bytes
+// less before the names, a name less (Your Buddies) and no 20 bytes at +0x340 (who is a computer: in 4.0.1 the first ones are, as many as its third byte says; CreateGalaxy @8000c of each). And 4.0.5 put a line among
+// the reports' words (STR# 6040, 2: the demo's), so its numbers from 1002 on are 4.0.1's and one. Here such a file is turned into 4.0.5's kind and back: [4.0.1's place, 4.0.5's, how long]
+const HEAD = [[0, 0, 0x66], [0x66, 0x68, 0xfc], [0x162, 0x168, 0x256]], GALAXY = [[0, 0, 8], [8, 0xc, 4], [0xc, 0x10, 0x210], [0x21c, 0x238, 0x108]], MORE = 0x30, is401 = (b) => b.length > BOX && view(b).getInt16(0) === 0x191;
+// (4.0.1's sum of a record, @d231c: no Range, no Miniaturization and no budget rows in it. A record whose sum is another is "cheating" to the program, which says so to everybody)
+const sum401 = (rec) => { const d = view(rec); return [0, 4, 0x10, 0x1c].reduce((a, o) => a + d.getInt32(o), 0) + [0x36, 0x38, 0x3a, 0x5c].reduce((a, o) => a + d.getInt16(o), 0) | 0; };
+// a player's packet with its reports' and its messages' numbers moved by one, and its sum as the other program works it out
+function renumbered(raw, by) {
+  const q = view(raw), n = q.getInt32(16), u = n ? expand(raw.subarray(20), n) : raw.slice(20), d = view(u), move = (o) => { const c = d.getInt16(o); if (c > (by > 0 ? 1000 : 1001)) d.setInt16(o, c + by); };
+  if (u.length < TOP) throw bad(); for (let k = 0; k < Math.min(LOG, d.getInt16(0x7cc)); k++) move(REPS + REPORT * k); for (let k = 0; k < Math.min(10, d.getInt16(0x16ce)); k++) move(0x16d0 + VIEW * k + 0x2c);
+  { const s = d.getInt32(0x18d2); if (s && s === (by > 0 ? sum401 : checksum)(u)) d.setInt32(0x18d2, (by > 0 ? checksum : sum401)(u)); }
+  const z = compress(u), plain = z.length >= u.length, out = new Uint8Array(20 + (plain ? u : z).length); out.set(raw.subarray(0, 20)); out.set(plain ? u : z, 20); view(out).setInt32(16, plain ? 0 : u.length); return out;
+}
+// b as the other's file. up: from 4.0.1's to 4.0.5's. was: how long the file was that this one takes the place of
+function moved401(b, up, was) {
+  const h = view(b), at = (o) => { const m = HEAD.find(m => o >= m[0] && o < m[0] + m[2]); return up ? o : o + m[1] - m[0]; }, put = (L, s, d) => { for (const [x, y, n] of L) d.set(s.subarray(up ? x : y, (up ? x : y) + n), up ? y : x); };
+  const nP = h.getInt16(at(0x1ac)), from = h.getInt32(at(0x16a)), slot0 = h.getInt32(at(0x16e)), go0 = h.getInt32(at(0x172)); if (nP < 1 || nP > 20 || slot0 < 0x200 || go0 < BOX || go0 + GAL > b.length) throw nP === 0 || go0 === 0x7fff ? Object.assign(new Error('this game has not begun: its players have not all joined'), { empty: true }) : bad();
+  const packs = [...Array(nP).keys()].map(i => { const n = h.getUint16(at(0x84 + 10 * i)), o = from + slot0 * i; return n < 24 || o + n > b.length ? null : renumbered(b.subarray(o, o + n), up ? 1 : -1); });
+  let slot = slot0; for (const k of packs) while (k && k.length > slot) slot += 0x200;
+  const go = from + slot * nP, size0 = h.getUint16(at(0x7e)), size = size0 + (up ? MORE : -MORE), g = b.subarray(go0, go0 + size0), gal = new Uint8Array(size); put(GALAXY, g, gal); gal.set(g.subarray(up ? 0x324 : 0x354), up ? 0x354 : 0x324);
+  const box = new Uint8Array(BOX), d = view(box), w = (o) => up ? HEAD.reduce((a, m) => o >= m[0] && o < m[0] + m[2] ? o + m[1] - m[0] : a, o) : o; put(HEAD, b, box); box.set(b.subarray(0x400, BOX), 0x400); d.setInt16(0, up ? 0x195 : 0x191);
+  if (up) for (let i = 0; i < nP; i++) { gal[0x340 + i] = box[0x3be + i] = i < gal[2] ? 1 : 0; if (view(gal).getInt16(4) > 2000 && view(gal).getInt16(0x2dc + 2 * i)) d.setInt32(0x164, d.getInt32(0x164) | 1 << i); }
+  const out = new Uint8Array(up ? Math.max(go + size, b.length + MORE + slot * nP - slot0 * nP) : Math.max(was || 0, go + (Math.floor((size + 0x1ff) / 0x200)) * 0x200)); d.setInt32(w(0x16e), slot); d.setInt32(w(0x172), go); d.setInt16(w(0x7e), size);
+  packs.forEach((k, i) => { if (k) { d.setUint16(w(0x84 + 10 * i), k.length); out.set(k, from + slot * i); } }); out.set(box); out.set(gal, go); return out;
+}
+// (G.v401: played by 4.0.1's rules, which are 4.0.5's but for a Dreadnought's route, the win of computers alone and the messages' Your Buddies: js/ai-405.js, js/rules-405.js)
+const as401 = (z) => { z.G.v401 = true; return z; };
+const read = convert, wrote = compose; convert = (M, opts) => is401(M.sh4) ? as401(convert(Object.assign({}, M, { sh4: moved401(M.sh4, true), rules: 'mac405' }), opts)) : within(M.rules ? M.rules === '405' : orderOf(M.sh4, M.history) ? orderOf(M.sh4, M.history) === 'win' : ofWindows(M.sh4), () => read(M, opts)); compose = (G, K) => {
+  if (!K || !is401(K.sh4)) return within(G.rules === '405', () => wrote(G, K));
+  const z = within(false, () => wrote(G, Object.assign({}, K, { sh4: moved401(K.sh4, true) }))); return Object.assign(z, { data: z.same ? K.sh4 : moved401(z.data, false, K.sh4.length) }); // (a game that came from 4.0.1 goes back to it)
+};
 HO2.sh4 = convert; // (js/ho2-save.js convert hands it what js/ho-mac-save.js finds)
-return { convert, compose, pieces, ofWindows, orderOf, turnHistory, turned, expand, compress, checksum, TYPE, HISTORY, CREATOR, _: { build, bytesOf, recordOf, reportOf, eventOf } };
+return { convert, compose, pieces, is401, moved401, ofWindows, orderOf, turnHistory, turned, expand, compress, checksum, TYPE, HISTORY, CREATOR, _: { build, bytesOf, recordOf, reportOf, eventOf } };
 });

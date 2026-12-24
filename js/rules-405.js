@@ -530,6 +530,7 @@ function pass1(G, p) {
   holdPacts(G, p);
   p.oRefund = 0;
   dipAndInterest(G, p);
+  surrenderIfDesired(G, p);
   deductInterest(G, p);
   scrapFleetsAndTypes(G, p);
   maintainKillStars(G, p);
@@ -2156,18 +2157,19 @@ function detectBigBattles(G, p) {
 // scrapping (ScrapFleetsAndTypes scraps it right after), every colony is
 // given up, and its Total Money plus Ship Savings (not below 0) and its metal
 // are kept for the winner; money, savings, interest, net and metal go to 0;
-// "You have just surrendered." / "... to %s." (1035, 1036, SHUCKS). (The
-// remake's engine asks the computers before pass 1, so this runs first.)
-function processSurrenders(G) {
-  G.handovers = [];
-  for (const p of order405(G)) {
-    if (p.surrenderTo == null || p.out405 || p.surrendered) continue;
+// "You have just surrendered." / "... to %s." (1035, 1036, SHUCKS). A
+// computer that has just made up its mind (ComputeStatus) does it in the same
+// turn, as DoOneTurn @c0142 plays it and then calls this (24 Dec 2026, a turn
+// of the running 4.0.1).
+function processSurrenders(G) { G.handovers = []; }
+function surrenderIfDesired(G, p) {
+  if (p.surrenderTo != null && !p.out405 && !p.surrendered) {
     const to = p.surrenderTo; p.surrenderTo = null;
     for (const f of fleetList(G, p)) f.scrap301 = true;
     const stars = colSlots(G, p).slice();
     for (const sid of stars) decolonize(G, p, sid);
     const h = { from: p.id, to, money: Math.max(0, (p.tm || 0) + p.savings), metal: p.metal, stars };
-    p.net301 = 0; p.tm = 0; p.oInterest = 0; p.savings = 0; p.metal = 0; p.surrendered = true;
+    p.net301 = 0; p.tm = 0; p.oInterest = 0; p.savings = 0; p.metal = 0; p.surrendered = true; if (p.c0) p.c0.income = 0; // (the change in income is against the net as it is when pass 2 begins, 0 now: ComputeIncomeAndPopulation @c3900)
     if (p.human) msg(G, p.id, to >= 0 ? `You have just surrendered to ${G.players[to].name}.` : 'You have just surrendered.', { icon: 'p3040', sound: 2001 });
     G.handovers.push(h);
   }
@@ -2207,7 +2209,7 @@ function canned405(words) {
     prompts: [P[0], P[1]],
     actions: [S(L[0], star), S(L[1], star), S(L[2], who), S(L[3], who), S(L[4], [[P[2], 'owned']]), S(L[5]), S(L[6]), S(L[7], star), S(L[8]), S(L[9]), S(L[10]), S(L[11]),
       S(L[12], [[P[4], 'players'], [P[5], 'nearby']]), S(L[13], [[P[2], 'known']]), Object.assign(S(L[14], [[P[2], 'text', 24]]), { at: 15 })],
-    groups: w.groups || [['all', 'Everyone'], ['allies', 'Your Allies', (G) => !!G.opts.alliances], ['buddies', 'Your Buddies', (G) => !!G.opts.alliances]],
+    groups: w.groups || [['all', 'Everyone'], ['allies', 'Your Allies', (G) => !!G.opts.alliances], ['buddies', 'Your Buddies', (G) => !!G.opts.alliances && !G.v401]],
     said: w.said || ['%n says, "I want %s"', '%n says, "You take %s"', '%n says, "I like %p."', '%n says "I hate %p."', '%n says, "I own %s."', '%n says, "I need money."', '%n says, "I need metal."',
       '%n says, "Let\'s attack %s."', '%n says, "Thank you!"', '%n says, "Sorry!"', '%n says , "#!$*@%$&!"', '%n says, "I like planets that are %g."', '%n says, "I saw %p at %s!"', '%n says, "Look at %s."', '', '%n says: %x.'],
     told: w.told || ['You told %t that you want %s.', 'You told %t that you don\'t want %s.', 'You told %t that you like %p.', 'You told %t that you hate %p.', 'You told %t that you own %s.', 'You told %t that you need money.',
@@ -2233,8 +2235,8 @@ function doSurrenders(G, p) {
     if (h.from === p.id) continue;
     const from = G.players[h.from].name;
     if (p.human) msg(G, p.id, h.to >= 0 ? `${from} has just surrendered to ${h.to === p.id ? 'you' : G.players[h.to].name}.` : `${from} has just surrendered`, { icon: 'm9036', sound: 2000 });
+    const AI = E.aiOf(G); if (AI.note) AI.note(G, p, h.to >= 0 ? { code: 0x44f, to: h.to, from: h.from } : { code: 0x44e, from: h.from });
     if (h.to !== p.id) continue;
-    const AI = E.aiOf(G); if (AI.note) AI.note(G, p, { code: 0x44f, to: p.id, from: h.from });
     if (p.human) { msg(G, p.id, `${from} surrenders to you, giving you $${num(G, h.money)}.`, { icon: 'm9048' }); msg(G, p.id, `${from} surrenders to you, giving you ${num(G, h.metal)} metal.`, { icon: 'm9046' }); }
     p.savings += h.money; p.metal += h.metal;
     for (const sid of h.stars) {
@@ -2305,13 +2307,17 @@ function doGameEndStuff(G, p) {
     p.c1 = E.rules(G).changes.read(G, p); // (the change the panel shows is worked out before the end takes it all: DoOneTurn @c0c24)
     p.allies = []; pacts405(G)[p.id].allies = []; p.savings = 0; p.metal = 0; p.tm = 0; p.oInc = 0; p.net301 = 0;
     if (!p.out405) {
-      p.out405 = 1; p.alive = false;
-      for (const q of E.humans(G)) {
-        if (q === p) msg(G, q.id, 'You have just been eliminated from the game.', { icon: 'p3040', sound: 2001, big: 'p3040' });
-        else msg(G, q.id, `${p.name} has just been eliminated from the game.`, { icon: 'm9036', sound: 7020 });
-      }
+      p.out405 = 1; p.alive = false; (G.outNow405 = G.outNow405 || []).push(p.id);
     } else if (p.out405 === 1) p.out405 = G.year;
   } else if (p.out405) { p.out405 = 0; if (!p.surrendered && !G.over) p.alive = true; }
+}
+// (told when the turn opens, after everything the turn itself had to say and before the win: CheckEndGame @e0276)
+function tellOut(G) {
+  for (const id of G.outNow405 || []) for (const q of E.humans(G)) {
+    if (q.id === id) msg(G, q.id, 'You have just been eliminated from the game.', { icon: 'p3040', sound: 2001, big: 'p3040' });
+    else msg(G, q.id, `${G.players[id].name} has just been eliminated from the game.`, { icon: 'm9036', sound: 7020 });
+  }
+  delete G.outNow405;
 }
 // CONFIRMED (FUN_0043625c ConformPlayerAlliances, pass 2, for a player still
 // in): for each other player still in, against the offers as they stood the
@@ -2375,12 +2381,14 @@ function pactNews405(G, p) {
 // whole map is shown to them (FUN_0047fb7b) and the computers play on.
 function checkElimination(G) {
   const yr = G.year + 10, per = Math.max(10, (Math.max(1, Math.round((G.opts.yearsPerTurn || 10) / 10))) * 10);
+  if ((yr - 2000) % per === 0) tellOut(G);
   if (!G.over && G.wonFile == null && yr > 2009 && G.players.length > 1) { // (wonFile: won earlier in the original's saved game, js/ho4-save.js: told only while the header's winners, +0xc, are none)
     const live = G.players.filter(p => !p.out405);
     const nH = live.filter(p => p.human).length;
     if (live.some(a => live.some(b => !isAllied(G, a.id, b.id)))) G.allyWarn = false;
     else if (live.length) {
-      if (nH === 0 || G.allyWarn || live.length < 2) {
+      // (4.0.1's CheckForWinner @d2132 doesn't ask whether a human is left in: computers alone wait a turn too)
+      if ((nH === 0 && !G.v401) || G.allyWarn || live.length < 2) {
         if ((yr - (E.rules(G).winFrom || 2000)) % per === 0) { // (the Mac's CheckForWinner @d2150 counts from 2010, rs.winFrom: with more than ten years a turn, on a turn's first step)
           G.allyWarn = false;
           const hw = live.find(p => p.human);
@@ -2398,8 +2406,9 @@ function checkElimination(G) {
       }
     }
   }
+  if (G.over) tellOut(G);
   if (!G.players.some(p => p.human && !p.out405)) for (const q of E.humans(G)) {
-    for (const s of G.stars) observe(G, q, s.id);
+    for (const s of G.stars) { observe(G, q, s.id); if (s.nova > 1000) know(G, q, s.id).all405 = true; } // (ExploreEverything @8464a dates the dead stars too: js/ho4-save.js)
     q.knows405 = q.knows405 || {}; for (const o of G.players) q.knows405[o.id] = 1; // (and everybody's home: ExploreEverything @8464a)
   }
 }

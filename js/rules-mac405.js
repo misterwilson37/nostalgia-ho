@@ -327,7 +327,7 @@ E.registerRules('mac405', Object.assign({}, W, {
   cannedChat: E.canned405({
     actions: ['I Want', 'You Take', 'I Like', 'I Don’t Like', 'I Own', 'I Need Money', 'I Need Metal', 'Let’s Attack', 'Thank You', 'Sorry', '#!$@*$&@•™!', 'My Stats', 'I Saw', 'Star Stats', 'Text Msg.'],
     prompts: ['Send Message To Who?', 'Saying What?', 'Which Star?', 'When?', 'Who?', 'Where?'],
-    groups: [['all', 'Everyone'], ['allies', 'Your Allies', (G) => !!G.opts.alliances], ['buddies', 'Your Buddies', (G) => !!G.opts.alliances]],
+    groups: [['all', 'Everyone'], ['allies', 'Your Allies', (G) => !!G.opts.alliances], ['buddies', 'Your Buddies', (G) => !!G.opts.alliances && !G.v401]],
     said: ['I want %s.', 'You take %s.', 'I like %p.', 'I hate %p.', 'I own %s.', 'I need money.', 'I need metal.', 'Let’s attack %s.', 'Thank You!', 'Sorry!', '#!$@*$&@•™!', 'I like planets that are %g.', 'I saw %p at %s!', 'Look at %s.']
       .map(t => `%n says, “${t}”`).concat(['', '%n says: %x']),
     told: ['You told %t that you want %s.', 'You told %t that you don’t want %s.', 'You told %t that you like %p.', 'You told %t that you hate %p.', 'You told %t that you own %s.', 'You told %t that you need money.',

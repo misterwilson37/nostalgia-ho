@@ -26,7 +26,8 @@ const HO = require(REPO + '/js/engine.js'), HO4 = require(REPO + '/js/ho4-save.j
 global.Z = 0; global.LCG = () => (global.Z = (Math.imul(global.Z, 0x10dcd) + 0x10dcd) | 0);
 const V = b => new DataView(b.buffer, b.byteOffset, b.byteLength), ps = (b, o) => Buffer.from(b.subarray(o + 1, o + 1 + b[o])).toString('latin1');
 // (js/ho4-save.js pieces, by the names used here: the galaxy's header and its stars apart)
-function split(file, hist) { const F = HO4.pieces(file, hist); return { head: F.box, game: F.gal.slice(0, 0x35c), sky: F.gal.slice(0x35c), P: F.P, H: F.hist ? { battles: F.battles, graph: Object.keys(F.graphs).reduce((a, k) => { a[k] = F.graphs[k]; return a; }, []) } : null }; }
+function split(file, hist) { const F = HO4.pieces(HO4.is401(file) ? HO4.moved401(file, true) : file, hist); // (4.0.1's in 4.0.5's shape)
+  return { head: F.box, game: F.gal.slice(0, 0x35c), sky: F.gal.slice(0x35c), P: F.P, H: F.hist ? { battles: F.battles, graph: Object.keys(F.graphs).reduce((a, k) => { a[k] = F.graphs[k]; return a; }, []) } : null }; }
 const TE = ['range', 'speed', 'weapons', 'shields', 'mini', 'radical'], CL = ['Sc', 'Dr', 'Fi', 'Ta', 'Co', 'Sa', 'Bi'];
 function parse(file, hist) {
   const P = split(file, hist), h = V(P.game), g = V(P.sky), n = P.game[0], nS = g.getInt16(10), out = { year: h.getInt16(4) }, set = (k, v) => { out[k] = v; }, names = [];

@@ -575,6 +575,19 @@ unconnected players" (`rs.autoEndBox`, no effect) and End Turn and Switch Player
 and the four winners' star names are drawn as the window opens (`rs.nameAStar.pick`
 'run'), with nothing of them shown.
 
+### Mac 4.0.1 differs (24 Dec 2026)
+
+4.0.1's 68k code (private repo, `decompiled/mac-4.0.1/`) set beside 4.0.5's for the turn, the computers, the battles, the fleets and the end of the game: every routine has its twin, and constants, record fields and
+the count and kind of each branch were compared (`emulators/system75/ho-save/pinned-401/cons2.py` there); the ones that stood out were read. A saved game of 4.0.1's is played by 4.0.5's rules (`mac405`) with these (`G.v401`):
+
+1. **A computer's Dreadnought bought to attack** (`GoAttack` @71c74): its route is worked out as if it had used the fuel that the last fleet in the list has used (a pointer left over from the loop before). 4.0.5 gives it a full tank. Seen in a game: at 2420 a
+   computer that 4.0.5's rules would have had try, and fail, to buy one built a satellite instead.
+2. **The win** (`CheckForWinner` @d2132): computers alone, all allied, wait for the turn of warning too; in 4.0.5 they win at once. Read, not met in a game.
+3. **Send Message** has Your Allies and no Your Buddies (`SendMessage` @100e7e, `DoOneTurn` @c012e). Read, not looked at on the screen.
+4. The checksum in a player's record leaves out Range, Miniaturization and the colonies (@d231c; 4.0.5's @d225c has them).
+
+Not built, because only a new galaxy asks for it and the remake begins none under 4.0.1: the drawing of the stars' names (`GiveStarsValues` @81956: names of one's own may be left out, where 4.0.5 always uses them). The dialogs' code was not compared.
+
 ### Mac-only interface
 
 - **The colour-monitor joke** (`AddEasterEggs` @b000c, segment "TopSecret"): in a random

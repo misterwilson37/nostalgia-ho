@@ -44,7 +44,7 @@ All twelve units are done, the display audit is finished (`node tools/display-au
    - The Report window: not changed. The program opens it unless the player closed it (`reportVisible`, default 1, read at start with
      `techVisible`), and crops 007 and 008 show it at the first turn with the report bubble behind it. Asked Jake what he saw.
 5. ~~**Its saved games** read and written~~ done 24 Dec 2026 (`js/ho4-save.js`; `docs/game-file-20.md`, "Windows 95 4.0.5"). ~~**Found with them:** the order of the satellite fleets~~ done 24 Dec 2026: the rules and the lists
-   keep the program's order (`fleetList`, `js/rules-405.js`; docs/405-findings.md, "The fleets' order"), and Report Messages has the small faces over its pictures.
+   keep the program's order (`fleetList`, `js/rules-405.js`; docs/405-findings.md, "The fleets' order"), and Report Messages has the small faces over its pictures. **Its turns:** 289 of five games played in both from the same saves, dice pinned, every field exact (24 Dec 2026; `docs/game-file-20.md`, "Comparing games exactly").
 
 Not shown by choice: the Open Game file window, Chat and the take-over windows (network play only), "Save changes?" (the remake
 keeps the game as it goes). **22 Dec 2026 (DOSBox-X):** the Open Game file window and New Game's Save As captured (private repo `audit/win-4.0.5/dosbox-x-22dec/`); "Save changes?" not seen in a solo game (see below).
