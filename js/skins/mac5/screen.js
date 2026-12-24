@@ -843,7 +843,7 @@ function paths505(cx, i) {
       const to = g.stars[sid], d = H().starDist(g, prev.id, sid), T0 = turnsOf(d, v), p1 = pt(to);
       if (k === 0) {
         const left = f.to != null ? Math.max(0, T0 - Math.round((f.prog || 0) / v)) : -1;
-        const fuel = f.to != null ? (f.fuel || 0) + (f.dist || d) : (f.fuel || 0);
+        const fuel = f.to != null ? (f.fuel || 0) + (f.legFuel != null ? 0 : f.dist || d) : (f.fuel || 0);
         leg505(cx, p0, p1, T0, left, Math.trunc(fuel / (d / T0)), rgb);
       } else leg505(cx, p0, p1, T0, T0, T0, rgb);
       p0 = p1; prev = to;

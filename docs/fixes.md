@@ -53,8 +53,8 @@ their entries are below so the list is complete, but their rulesets list no fixe
 | Mac 3.0.1 | 6 | 6 | 3 |
 | 4.0.5 | 12 fixed (+ 3 the remake already plays fixed, + 3 with nothing in the remake to fix) | 4 | 6 |
 | Mac 4.0.5 | 8 fixed (+ 3 the remake already plays fixed, + 1 with nothing in the remake to fix) | 4 | 6 |
-| 5.0.5 | 12 (11 + the help book's dead links in Help) | 7 | 7 |
-| Palm | 2 (+ 5.0.5's 2) | 5 (+ 5.0.5's) | 2 (+ 5.0.5's) |
+| 5.0.5 | 13 (12 + the help book's dead links in Help) | 7 | 7 |
+| Palm | 2 (+ 5.0.5's 6) | 5 (+ 5.0.5's) | 2 (+ 5.0.5's) |
 | Android 1.2.8 | 1 (+ iOS 1.2.9's) | iOS 1.2.9's | iOS 1.2.9's |
 | Gemini's rules (an AI homage) | 2 ("Claude's patch", 20 Dec 2026) | its own design, kept (below) | |
 
@@ -801,6 +801,7 @@ running out). **Obvious, with nothing in the remake to fix**: the cheating mark
    named Valdez (any letter case) leaks at 5.0.5's odds; it costs nothing (`colonizeExplore505` in `js/rules-original.js`).
    iOS (`FUN_10002dca8`, the same test), Android and the Palm take it with 5.0.5's list. Checked over 40 games a version:
    7 leaks (5.0.5) and 14 (iOS) in about 2,350 refuels, none unpatched.
+   (The comparison itself is `wholeNames`' below: only the first letter and the length count, so it was never quite "Valdez" it looked for.)
 11. **`secondStop`: a Diabolical computer's second stop measured from the wrong star (13 Dec 2026, at Jake's ask).**
    Step 19 of the computers' turn (`FUN_100845f0`), with more than 10 years a turn, gives a warship fleet with one stop
    (step 18's) a second it can reach in the same turn: the reach is min(speed x the turns left after the first leg, the
@@ -810,6 +811,11 @@ running out). **Obvious, with nothing in the remake to fix**: the cheating mark
    is measured from the first stop, with the fuel the first leg leaves (Range − fuel used − the first leg's length)
    (`chainFarther` in `js/ai-original.js`). iOS (`0x100027ad4`, read line by line 13 Dec 2026), Android (`DoubleUpAttackCheck` `0x1cd944`, the same +0x76, read 13 Dec) and the Palm
    (1.0.4 `FUN_00062f2c`, the same +0x76) take it with 5.0.5's list.
+13. **`wholeNames`: the names of ship types are compared whole (24 Dec 2026).** Naming a new type skips the names the player
+   already uses, but the comparison (`FUN_10055760`; the Palm's `FUN_0002a4b4`) steps to neither string's next letter, so two
+   names with the same first letter and the same length are "the same": with a Weasel in the fleet no Fighter is ever Wraith.
+   It moves the dice too, as each refused name is another draw. Found by playing 5.0.5's own saves on in both. *Fix:* the whole
+   names (`nameKey505`, `rs.nameByFirst`). iOS steps through the letters (`0x10003d40c`): no fault, no fix; Android goes by iOS here, its own comparison not read.
 12. **`manualLinks`: the help book's dead links in Help** (added 14 Dec 2026, Jake's decision 2 in
    `docs/translations-notes/HANDOFF.md`; a fix to Help, not to the rules). The help book in the 5.0.5 application
    (`Spaceward Ho!.app/Contents/Resources/Spaceward Ho Help Book/`, February 2003) points two "See Preferences" links in
@@ -894,7 +900,7 @@ The Palm program's own version is 1.0.4, so its patch is 1.0.4.1 (`rs.patchVersi
   `FUN_00050ed4`, the same test) and `scrapRange` (the computers are 5.0.5's code,
   `js/ai-original.js`). And (9 Dec 2026) `colonistFloor`: `FUN_00022f0c` takes the lost
   Colony Ships' colonists with `sub.w` at 0x00023032, no floor, as 5.0.5. And (12 Dec 2026) `valdez`: `FUN_00055844`
-  draws 1 in 250 and compares the fleet's record with the name (`FUN_0002a4b4`), as 5.0.5. And (13 Dec 2026) `secondStop`: `FUN_00062f2c` measures the second stop from +0x76, as 5.0.5.
+  draws 1 in 250 and compares the fleet's record with the name (`FUN_0002a4b4`), as 5.0.5. And (13 Dec 2026) `secondStop`: `FUN_00062f2c` measures the second stop from +0x76, as 5.0.5. And (24 Dec 2026) `wholeNames`: `FUN_0002a4b4`, the same comparison.
 - **`palmPictures`: missing ship pictures.** A ship is drawn from an engine
   (6200 + (R + V − 8) ÷ 5, up to 5), a hull and a nose (6100 + (W − 1) ÷ 5, up to 5), but
   6205 and 6105 aren't in the program, so the fastest engines and strongest noses aren't

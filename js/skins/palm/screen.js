@@ -2412,8 +2412,8 @@ T.drawFleets = (cx, o) => (ON() ? drawFleetsPalm(cx, o) : null);
 // 8-pixel gap between dashes, none at the stars), from the star's point (its box's centre; at zoom 3 one past the dot's). The first
 // leg shows only the dashes still to fly (+0x92, the turns left; -1, a fleet that can't reach its next stop, draws the whole leg), and of
 // those the first trunc(fuel / (distance / n)) in the route's colour and the rest in black (0xE7); the fuel is the range less +0x7a, the
-// distance flown since the last refuel, which grows only on arrival, so in flight it is the fuel at the leg's start (the engine's f.fuel
-// plus the leg it took at departure); later legs all of them. White (entry 5), the selected fleet's in entry 15
+// distance flown since the last refuel, which grows only on arrival, so in flight it is the fuel at the leg's start (f.fuel; under
+// rules that take the leg at departure, plus the leg); later legs all of them. White (entry 5), the selected fleet's in entry 15
 // (#00FF99), each of its legs with its distance bold, white on black (a box (x - 2, y - 2, w + 4, 15), corner 5) off the leg's middle.
 function palmLine(cx, x1, y1, x2, y2, c) { const n = Math.max(Math.abs(x2 - x1), Math.abs(y2 - y1), 1); cx.fillStyle = css(c); for (let i = 0; i <= n; i++) cx.fillRect(Math.round(x1 + (x2 - x1) * i / n), Math.round(y1 + (y2 - y1) * i / n), 1, 1); }
 function palmRoutes(cx, o) {
@@ -2427,7 +2427,7 @@ function palmRoutes(cx, o) {
     legs.forEach(([u, v], li) => {
       const dist = H.starDist(G, u, v), n = Math.max(1, Math.ceil(dist / sp - 1e-9)), [x1, y1] = pt(u), [x2, y2] = pt(v), L = Math.hypot(x2 - x1, y2 - y1) || 1;
       let from = 0, k = n;
-      if (li === 0) { if (f.to != null) from = n - Math.max(0, Math.ceil((dist - (f.prog || 0)) / sp - 1e-9)); k = from + Math.trunc(((f.fuel || 0) + (f.to != null ? (f.dist || dist) : 0)) / (dist / n) + 1e-9); }
+      if (li === 0) { if (f.to != null) from = n - Math.max(0, Math.ceil((dist - (f.prog || 0)) / sp - 1e-9)); k = from + Math.trunc(((f.fuel || 0) + (f.to != null && f.legFuel == null ? (f.dist || dist) : 0)) / (dist / n) + 1e-9); }
       for (let i = from; i < n; i++) {
         const t0 = i / n, t1 = (i + 1) / n, in0 = i > 0 ? 4 / L : 0, in1 = i < n - 1 ? 4 / L : 0;
         if (t1 - in1 <= t0 + in0) continue;

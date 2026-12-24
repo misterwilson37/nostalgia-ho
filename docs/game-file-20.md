@@ -170,9 +170,8 @@ From 5.0.5's code and one real game, Jake's of the year 3190 (private repo, `aud
 numbers are two results each of the standard C `rand()`, from one starting state (all 5,000 checked), so the remake makes them (`js/engine.js` `next5`) and draws from the same place. iOS and Android have the same table. A game begun in the remake
 still has the remake's own dice.
 
-**Turns compared:** `node tools/save-compare-505.js <year T> <year T+10>`. Jake's game from 3190 to 3200, as SheepShaver played it: 651 fields, all the same, the place in the dice too. (Its computers are all out, so none of the computer players' moves
-are tried by it yet.) It showed three faults, fixed: a player already out kept a turn's income and interest; the Graph History's record (5.x's own rank and shares, ship power, net income and thinning: `history505`); and a ship type's cost could be a
-dollar off, by the order the sums are done in (`ppcCosts`).
+**Turns compared:** `node tools/save-compare-505.js <year T> <year T+10>`. Jake's game from 3190 to 3200, as SheepShaver played it: 651 fields, all the same, the place in the dice too. (Its computers are all out.) It showed three faults, fixed: a player already out kept a turn's income and interest; the Graph History's record (5.x's own rank and shares, ship power, net income and thinning: `history505`); and a ship type's cost could be a
+dollar off, by the order the sums are done in (`ppcCosts`). **And a game with four computers playing, 2000 to 2830: 83 turns, all the same** (`node tools/save-turns.js 505`; what it showed: `docs/status-505.md` item 21).
 
 ## The two 4.0.5s open each other's games (24 Dec 2026)
 

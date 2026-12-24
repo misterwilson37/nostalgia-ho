@@ -289,7 +289,7 @@ const battlePanelIn = (tr) => E.makeBattlePanel({
   planet: (G, pop, pop0) => tr ? tr.text(O.battlePanelWords.planet(G, pop, pop0)) : O.battlePanelWords.planet(G, pop, pop0),
 });
 const battlePanelIOS = battlePanelIn(null);
-const rs = Object.assign(base, { ppcCosts: false, // (its sums in its own order, 0x100037124: 4 x the multiplier squared x B)
+const rs = Object.assign(base, { ppcCosts: false, nameByFirst: false, // (its sums in its own order, 0x100037124: 4 x the multiplier squared x B)
   turnEnded: null, // (no network game: 5.0.5's ended-turn check, rules-original.js turnEnded, isn't theirs)
   exploredList: null, // (iOS had no list of explored stars: the page's own, js/skins/classic/ui.js openStarList)
   label: 'iOS 1.2.9 (2017)',
@@ -491,7 +491,7 @@ rs.patchVersion = '1.2.9.1';
 // the unofficial 1.2.9.1 patch (docs/fixes.md, "iOS"): 5.0.5's fixes, where
 // the iOS code is the same (interest 0x10003cb84 keeps the sign slip; the
 // computers are 5.0.5's code), and its own
-rs.fixes = O.fixes.filter(f => f.id !== 'iosFillings' && f.id !== 'colonistFloor' && f.id !== 'manualLinks').concat([
+rs.fixes = O.fixes.filter(f => f.id !== 'iosFillings' && f.id !== 'colonistFloor' && f.id !== 'wholeNames' && f.id !== 'manualLinks').concat([
   { id: 'iosCharacters', title: 'The trademark sign and the bullet are shown',
     text: 'The game’s texts came from the Mac, where “™” and “•” are other bytes than on the iPhone, so the tech names showed “PowerPCª” and “Speedy Gonzalezª” and the curse read “#!$@*$&@¥ª!”. The patch shows “™” and “•”.' },
   { id: 'iosFillings', title: 'Four French and Turkish reports put a word where a number goes',

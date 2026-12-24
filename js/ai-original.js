@@ -412,7 +412,7 @@ function computeStatus(C) {
   if (C.cap2 <= few) C.cap2 = few;
   C.totalMetal = C.hand;                                                         // +0x2b8
   for (const sid of C.cols) C.totalMetal += know(G, p, sid).metal || 0;
-  C.nAlive = G.players.filter(q => q.alive && !q.surrendered).length;            // +0x2de
+  C.nAlive = G.players.filter(q => q.alive).length;                               // +0x2de (+0x34 is 0: one who surrendered in this pass still counts)
   C.broke = true; C.colShips = 0;                                                // +0x2d4, +0x2da
   let home = 0, away = 0, sats = 0, war = 0;
   for (const f of myFleets(G, p)) {
@@ -429,8 +429,8 @@ function computeStatus(C) {
   // the poorest, the second poorest, the richest and the richest other player by income
   let low = -1, lowV = 9999999, low2 = 9999999, high = -1, highV = -100, second = -1, secondV = -100;
   for (const q of G.players) {
-    if (!q.alive || q.surrendered) continue;
-    const v = q.oInc || 0;
+    // (the program leaves out only one whose money is -1, and nobody's ever is: a player who is out, or has just surrendered, counts with 0)
+    const v = q.tm || 0; // (+0x38, as it stands: those before it have done their pass 1)
     if (v < lowV) { low2 = lowV; lowV = v; low = q.id; } else if (v < low2) low2 = v;
     if (highV < v) { highV = v; high = q.id; }
     if (q.id !== p.id && secondV < v) { secondV = v; second = q.id; }
@@ -465,7 +465,7 @@ function computeStatus(C) {
 function likeBest(C) {
   const { G, p, ai } = C;
   let to = -1, best = -30000;
-  for (const q of G.players) if (q.id !== p.id && best < (ai.att[q.id] || 0) && q.alive && !q.surrendered) { best = ai.att[q.id] || 0; to = q.id; }
+  for (const q of G.players) if (q.id !== p.id && best < (ai.att[q.id] || 0) && q.alive) { best = ai.att[q.id] || 0; to = q.id; }
   return to;
 }
 
@@ -749,7 +749,7 @@ function reactAndAlly(C) {
   // want an alliance at 500 or more (player +0x110c)
   p.allies = p.allies || [];
   for (const q of G.players) {
-    if (!q.alive || q.surrendered) ai.att[q.id] = 0;
+    if (!q.alive) ai.att[q.id] = 0;
     if (q.id === p.id) continue;
     const want = p.allies.includes(q.id), a = ai.att[q.id] || 0;
     if (a >= LIKE && !want) { E.setPact(G, p.id, q.id, 'ally', true); if (RI(G, 1, 10) > 5) say(C, q.id, 0x411, q.name); }
@@ -1347,7 +1347,7 @@ function note(G, p, e) { if (p.ai && p.ai.v505) (p.ai.ev = p.ai.ev || []).push(e
 
 E.registerAI('original', {
   make: (G, p, iq) => makeAI(G, p, iq, false),
-  turn: aiTurn,
+  turn: aiTurn, planInPass1: true, // (js/rules-original.js economy505)
   techEvent,
   noteBattle: () => {},
   // for js/rules-original.js aftermath505 (FUN_100803e0)

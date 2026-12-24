@@ -176,6 +176,12 @@ The rules are done (`coverage-505.md`), the display audit is finished (`node too
     running in SheepShaver; Build under 3.0.1's rules looked at too; Group Fleets not.
 20. **Its saved games open, and a turn compared field by field (24 Dec 2026).** `js/ho5-save.js`; the file and its dice: `docs/game-file-20.md`, "Mac 5.0.5". Jake's game of 3190 opened in the page (Chromium, 1024 x 768) beside SheepShaver's:
     the same figures, reports and graph; a battle of 3140 reviewed. The turn to 3200: 651 fields, all the same. Fixed by it: `gameEnd505`, `history505`, `ppcCosts`; and on the screen, a finished colony's income in the budget box was drawn twice.
+21. **Its turns played on in both, computers and all (24 Dec 2026).** A game with four computers (IQ 70), begun in 5.0.5 in SheepShaver and saved every ten years from 2000 to 2830: all 83 turns the same, field by field, the place in the dice too
+    (private repo, `audit/mac-5.0.5/turns/`). Fixed by it, in 5.0.5, the Palm, iOS and Android alike unless it says otherwise: each computer plans at the start of its own first pass, not all before anyone's (`planInPass1`), and a choice of ally
+    counts from the next End Turn (`pactsHeld505`); names compared by first letter and length (`nameByFirst`; not iOS or Android; patch `wholeNames`); a leg's fuel is spent on arrival (`legFuel`); a battle's second pass draws for a side already
+    wiped out (`battle505`); an emptied fleet still has its leak draw (`colonizeExplore505`); the computers judge the richest and the poorest by the money as it stands, those out or just surrendered counting with 0; and a player's record of a
+    planet of their own that is lost holds no people. **Open:** 5.0.5's own lists sorted by name use the same first-letter comparison (`FUN_100bca68`, `FUN_100bcb98`, `FUN_100546e0`, `FUN_100bf780`, `FUN_100c6da0`), and the mac5 and Palm
+    skins sort by whole names: to be looked at in the running program.
     Left: writing them; turns with computers still playing; 5.0.4's files; a new game doesn't use 5.0.5's own dice.
 
 ## Where it stood (26 Nov 2026; history: `mac5` has been built since, see the units)

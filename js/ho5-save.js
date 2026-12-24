@@ -103,6 +103,7 @@ function typeOf(b) {
   const d = view(b), D = { type: TYPES[b[0]], R: d.getInt16(2), V: d.getInt16(4), W: d.getInt16(6), S: d.getInt16(8), M: d.getInt16(0xa), built: d.getInt16(0x20), name: cstr(b, 0x2c, 16), free: d.getInt32(0x10) === d.getInt32(0x14) }; if (b[0] === 2 && D.M === -1) D.type = 'decoy';
   // (what it costs and can take is worked out from its figures; a program's own slip can leave others: kept)
   const kept = { money: d.getInt32(0x14), metal: d.getInt32(0x18), proto: Math.max(0, d.getInt32(0x10) - d.getInt32(0x14)), protoTotal: d.getInt32(0x10), hp: d.getInt32(0x28), att: d.getInt32(0x1c) }, w505 = RS().designCost({ rules: 'original' }, D);
+  if (D.free) Object.assign(w505, { proto: 0, protoTotal: w505.money });
   if (Object.keys(kept).some(c => kept[c] !== w505[c])) D.c505 = kept; return D;
 }
 // ---------- the file as a game ----------
@@ -154,7 +155,7 @@ function convert(M, opts = {}) {
       p.designs.forEach((x, n) => { const v = f(0x28 + 2 * n); if (v > 0) { ships[x.id] = v; D.push(x); if (b[0x58 + n]) st[x.id] = b[0x58 + n]; } }); if (!D.length) { warn.push(`player ${i}: a fleet with no ships`); return; }
       const range = Math.min(...D.map(x => x.R)), V = Math.min(...D.map(x => x.V)), q = { id: 5000 + 1000 * i + k, owner: i, star: fly ? null : f(0x76), from: fly ? f(0x78) : null, to: fly ? stops[0] : null, dist: fly ? f(0x8e) : 0, prog: fly ? Math.max(0, (trunc((f(0x8e) + V - 1) / V) - f(0x92)) * V) : 0, ships, fuel: D.every(x => x.type === 'satellite') ? 0 : range - f(0x7a),
         sat: D.every(x => x.type === 'satellite'), newThisTurn: b[0x74] !== 0, arrived505: b[0x75] !== 0, scrap301: b[0x72] !== 0, name: D[0].name, delayed: false, dest: fly || !stops.length ? null : stops[0], path: stops.length > 1 ? stops.slice(1) : null, arrivedFrom: f(0x78) };
-      if (stops.length) q.routeTo = stops[stops.length - 1]; if (Object.keys(st).length) q.dstance = st; if (D.some(x => x.type === 'colony') || f(0x70)) q.colonists = d.getUint16(0x70);
+      if (fly) q.legFuel = q.dist; if (stops.length) q.routeTo = stops[stops.length - 1]; if (Object.keys(st).length) q.dstance = st; if (D.some(x => x.type === 'colony') || f(0x70)) q.colonists = d.getUint16(0x70);
       if (q.newThisTurn && !fly) (fresh[q.star] = fresh[q.star] || []).push(...D.flatMap(x => Array(ships[x.id]).fill(x))); G.fleets.push(q);
     });
     // (what each ship built this turn cost, so that it can be taken back)

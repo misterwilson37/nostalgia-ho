@@ -19,7 +19,7 @@ every field is compared, until the remake is as close to the originals in as man
 | Mac 4.0.5 | yes, with the History | yes | **373, all the same** |
 | Windows 4.0.5 | yes, with the History | yes | no |
 | Mac 4.0.1 | no: told apart and refused | | |
-| Mac 5.0.5 | opens (24 Dec 2026, `js/ho5-save.js`); not written yet | its own file, played on there | **1, the same** (no pinning needed: its dice are in the file); more to come |
+| Mac 5.0.5 | opens (24 Dec 2026, `js/ho5-save.js`); not written yet | its own file, played on there | **84, the same** (no pinning needed: its dice are in the file; `docs/status-505.md` item 21); other shapes, higher IQ to come |
 | Mac 5.0.4 | not tried | | |
 | Palm, iOS, Android | not looked at | | no |
 

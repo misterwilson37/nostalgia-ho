@@ -338,6 +338,10 @@ function clockRI(G, a, b) {
 // (FUN_10055760: letter case aside) is taken, going round; when every name is
 // taken, the last one tried (the one before the start). A decoy is a Fighter
 // record (class 2, Mini -1: FUN_10079860), so it takes a Fighter's name.
+// CONFIRMED (FUN_10055760's machine code; the Palm's FUN_0002a4b4 the same; seen in the running 5.0.5, 24 Dec 2026): the comparison never steps to the
+// next letter, so two names are the same when they begin with the same letter and are as long as each other: no "Wraith" beside a "Weasel". iOS (0x10003d40c)
+// steps (rs.nameByFirst false), and so does the patch ('wholeNames').
+const nameKey505 = (G, n) => { n = n.toLowerCase(); return E.rules(G).nameByFirst && !E.fixed(G, 'wholeNames') && n ? n[0] + n.length : n; };
 function shipName505(G, p, type, set) {
   const L = DATA.shipNames[type === 'decoy' ? 'fighter' : type] || [];
   const n = set ? 15 : L.length;
@@ -345,11 +349,11 @@ function shipName505(G, p, type, set) {
   const i0 = set ? RI(G, 0, 14) : clockRI(G, 0, n - 1);
   // (in a game in another language, rs.languages: the version's own names
   // are compared and drawn, then the name is put in the game's language)
-  const used = new Set(p.designs.filter(d => !d.scrapped).map(d => String(E.ownName(G, d.name, 'ships')).toLowerCase()));
+  const used = new Set(p.designs.filter(d => !d.scrapped).map(d => nameKey505(G, String(E.ownName(G, d.name, 'ships')))));
   let i = i0;
   for (;;) {
     const name = L[i] || ''; // past the list's end GetIndString gives an empty name
-    const free = !used.has(name.toLowerCase());
+    const free = !used.has(nameKey505(G, name));
     i = (i + 1) % n;
     if (free || i === i0) return E.gameName(G, name, 'ships');
   }
@@ -1517,6 +1521,8 @@ const t10i = (t) => Math.round(t * 10);
 const limit505 = (G, p) => p.lim505 != null ? p.lim505 : -5 * Math.max(0, p.oInc || 0);
 
 // ---------- pass 1 ----------
+const pactOf505 = (q) => ({ allies: (q.allies || []).slice(), buddies: (q.buddies || []).slice() });
+const pactsHeld505 = (G, a, key = 'allies') => (G.pactCur505 && G.pactCur505[a] && G.pactCur505[a][key]) || G.players[a][key] || [];
 function economy505(G) {
   if (G.step505 === G.turn) return;
   G.step505 = G.turn;
@@ -1528,11 +1534,16 @@ function economy505(G) {
   // the Armageddon mask as it was (FUN_10072a10 @10072b34, the news compare
   // it with the new one) and the alliance offers as they were (pact news)
   G.armPrev505 = G.armMask505 || {}; G.armMask505 = {};
-  const snap = {}; for (const q of G.players) snap[q.id] = { allies: (q.allies || []).slice(), buddies: (q.buddies || []).slice() };
-  G.pactPrev505 = G.pactCur505 || snap; G.pactCur505 = snap;
+  const snap = {}; for (const q of G.players) snap[q.id] = pactOf505(q);
+  G.pactPrev505 = G.pactCur505 || snap; G.pactCur505 = Object.assign({}, G.pactPrev505);
   const Y = G.year + 10;
   for (const p of G.players) {
     rep(G, p, 0x3f4, [Y], { icon: 'm9024', quiet: true });
+    // CONFIRMED (FUN_10072a10; the running 5.0.5, 24 Dec 2026): a computer, or a person's Auto Play, plans here, when those before it have already
+    // done their first pass (js/ai-original.js planInPass1); who is allied is asked of the galaxy's masks (+0x1c0, +0x1e0; FUN_100587a0), and each
+    // player's own choices (+0x110c, +0x110e) are put there right after, so a choice counts from the next End Turn on, as in 4.0.5 (iOS 0x10002dca8 the same)
+    if (G.plan && p.alive && (!p.human || p.auto)) { G.plan(p); if (p.c0) p.c0 = E.rules(G).changes.read(G, p); }
+    G.pactCur505[p.id] = pactOf505(p);
     if (!p.alive) p.armageddon = true;
     if (p.armageddon) G.armMask505[p.id] = true;
     surrender505(G, p);
@@ -1770,7 +1781,7 @@ function decolonize505(G, p, sid) {
   if (L.includes(sid)) { giveBar505(G, p, sid, 0); setKeyPm(p, sid, 0); }
   delete p.budget.col[sid];
   const i = L.indexOf(sid); if (i >= 0) L.splice(i, 1);
-  for (const q of G.players) if (q.id === p.id || E.isBuddy(G, p.id, q.id)) { const k = know(G, q, sid); if (k.owner === p.id) k.owner = -1; }
+  for (const q of G.players) if (q.id === p.id || E.isBuddy(G, p.id, q.id)) { const k = know(G, q, sid); if (k.owner === p.id) { k.owner = -1; if (q === p) k.pop = 0; } } // (the record of a player's own planet holds no people, FUN_10078c80)
   if (s.owner === p.id) { s.owner = -1; s.pop = 0; }
   s.abandon301 = false; s.done301 = false;
   delete s.bars; delete s._bsig;
@@ -2068,6 +2079,7 @@ function colonizeExplore505(G, p) {
   const count = (f, t) => { let n = 0; for (const k in f.ships) { const d = getDesign(G, p.id, +k); if (d && (t == null || d.type === t)) n += f.ships[k]; } return n; };
   for (const f of mine()) pool[f.star] = (pool[f.star] || 0) + 200 * count(f, 'tanker');
   for (const f of mine()) {
+    if (fleetCount(f) === 0) { RI(G, 1, 250); continue; }
     const s = G.stars[f.star], owner = s.owner, max = fleetMaxRange(G, f);
     const ds = fleetDesigns(G, f), bio = ds.length > 0 && ds.every(d => d.type === 'bio');
     if (!bio) {
@@ -2151,6 +2163,12 @@ function settle505(G, p, s, n) {
 // next hop is within its fuel, unless it has colony ships with no colonists
 // aboard and is at a colony of the player's not being evacuated: it waits
 // there to be loaded (pass 2a loads it). Otherwise it waits with its orders.
+// A leg's fuel is spent on arrival (FUN_10075b80 @96657 of the decompile: +0x7a, the fuel used, += +0x8e, the leg; iOS 0x10002dca8, the Palm the same): in
+// flight a fleet shows the fuel it had at the last star (shot 090). The engine takes it as a fleet leaves, so it is given back first (as js/rules-dos.js).
+function leaves505(G, f) {
+  if (!departs505(G, f)) return false;
+  const d = E.starDist(G, f.star, f.dest != null ? f.dest : f.path[0]); f.fuel += d; f.legFuel = d; return true;
+}
 function departs505(G, f) {
   if (f.sat || f.star == null || f.to != null) return false;
   const stops = (f.dest != null ? [f.dest] : []).concat(f.path || []);
@@ -2441,7 +2459,14 @@ function checkElimination505(G) {
 // The engine calls `battle` for each star with a fight; the first call of a
 // turn runs the whole stage and the reports, and every call answers null.
 function battle505(G, sid) {
-  if (G.bstage505 !== G.turn) { G.bstage505 = G.turn; for (let pass = 0; pass < 2; pass++) for (const s of G.stars) battleAt505(G, s.id, pass); }
+  if (G.bstage505 !== G.turn) {
+    G.bstage505 = G.turn;
+    // who is at each star, from pass 1 (DAT_100ef890: every colony, FUN_10073d70, and every fleet not on its way, FUN_10075b80): not looked at again between
+    // the two passes, so where one side was wiped out in the first the second still draws a number and each side's luck, for no battle
+    const at = {}; for (const s of G.stars) if (s.owner >= 0) (at[s.id] = at[s.id] || new Set()).add(s.owner);
+    for (const f of G.fleets) if (f.star != null && f.to == null) (at[f.star] = at[f.star] || new Set()).add(f.owner);
+    for (let pass = 0; pass < 2; pass++) for (const s of G.stars) if (at[s.id]) battleAt505(G, s.id, pass, [...at[s.id]].sort((a, b) => a - b));
+  }
   return null;
 }
 // a design's stance byte in a fleet (fleet +0x58 + design): 1 arrive late,
@@ -2572,10 +2597,9 @@ function refight505(G, r) {
 }
 // the record of a battle a report tells of that G.battles no longer has: fought again from what was kept (G.oldDuels)
 const reviewOld505 = (G, id) => { const r = (G.oldDuels || []).find(x => x.id === id && x.re); return r ? refight505(G, r) : null; };
-function battleAt505(G, sid, pass) {
+function battleAt505(G, sid, pass, ids) {
   const s = G.stars[sid], Y = G.year + 10;
   const here = G.fleets.filter(f => f.star === sid && f.to == null && fleetCount(f) > 0);
-  const ids = [...new Set(here.map(f => f.owner).concat(s.owner >= 0 && popU(s) > 0 ? [s.owner] : []))].sort((a, b) => a - b);
   const hostile = (L) => L.some(a => L.some(b => !isAllied(G, a, b)));
   if (!hostile(ids)) return;
   const sides = [], seed = G.die5 != null ? E.next5(G) % 5000 : undefined;
@@ -2583,7 +2607,8 @@ function battleAt505(G, sid, pass) {
     const P = G.players[o];
     let luck = G.opts.luck ? RI(G, -1, 1) : 0;
     if (luck === -1 && P.flags && P.flags.generals) luck = 0;
-    const side = { o, luck, ships: 0, cnt: {}, pop: o === s.owner && popU(s) > 0 ? popU(s) : 0, W: P.tech.weapons, S: P.tech.shields, surv: {} };
+    const side = { o, luck, ships: 0, cnt: {}, pop: o === s.owner && popU(s) > 0 ? popU(s) : 0, W: 0, S: 0, surv: {} };
+    if (side.pop) { side.W = P.tech.weapons; side.S = P.tech.shields; }
     for (const f of here) {
       if (f.owner !== o) continue;
       for (const k in f.ships) {
@@ -2627,7 +2652,7 @@ function battleAt505(G, sid, pass) {
   }
   for (const f of here) {
     for (const k in f.ships) if (!(f.ships[k] > 0)) delete f.ships[k];
-    if (fleetCount(f) === 0 && G.fleets.includes(f)) G.fleets.splice(G.fleets.indexOf(f), 1);
+    if (fleetCount(f) === 0) f.arrived = false; // (an emptied fleet stays in the list until pass 2, FUN_10077aa0, where it still draws for the Valdez)
   }
   let planetDied = false;
   if (planet) { setPopU(s, popLeft); if (popLeft <= 0) { s.pop = 0; s.owner = -1; planetDied = true; } }
@@ -2943,6 +2968,7 @@ function dipSet505(G, p, pct) {
 // an owner, or none and the fleet isn't all Colony Ships; at a star that isn't
 // its owner's the arrival is listed for the allies (FUN_100782a0).
 function fleetArrives505(G, f) {
+  if (f.legFuel != null) { f.fuel -= f.legFuel; delete f.legFuel; }
   const s = G.stars[f.star], p = G.players[f.owner], label = fleetWords505(G, f, true);
   if (s.nova >= 210) { rep(G, p, 0x3fd, [label], { icon: 'm9036', star: s.id }); return false; }
   const k = know(G, p, s.id);
@@ -3114,6 +3140,8 @@ E.registerRules('original', {
       text: 'In the iOS and Android look the rings of the satellites, the dots of the fleets and the round buttons are laid out in the app’s units, which suit a planet drawn 40 points across at the planets’ scale (about 120 pixels), but this page draws the planet at most 52 pixels across, so the rings were three and a half times as wide as the planet and the dots and buttons floated a hand’s width away from it. The patch lays them out in the planet’s own size.' },
     { id: 'valdez', title: 'The Valdez can spring a leak again',
       text: 'One time in 250, a fleet that refuels at a star was meant to spring a leak if it was the Valdez, but the game looked at the fleet’s own name, and nothing in the game ever names a fleet, so the joke never came. The patch looks at its ships instead, as 4.0.5 did: a fleet with a Tanker type named Valdez (one of the game’s own Tanker names) can spring the leak. It costs nothing.' },
+    { id: 'wholeNames', title: 'Ship names are compared whole',
+      text: 'When the game names a new ship type, it skips the names the player already uses. But its comparison never went past the first letter, so any name with the same first letter and the same length counted as used: with a Weasel in the fleet, no Fighter was named Wraith. The patch compares the whole names, as the iPhone and iPad version does.' },
     { id: 'colonistFloor', title: 'A Colony Ship lost in battle can’t leave fewer than no colonists',
       text: 'After a battle the game took 10 colonists from a fleet for each Colony Ship it lost, without looking at how many were aboard. A fleet that had just landed its colonists, or had fewer than 10 a ship, was left with a count below 0, which the game reads as about 65,000, so at the next star it founded a colony of some 65 million people. The patch stops the count at 0, as the iPhone and iPad version does.' },
     { id: 'hudOverNames', title: 'The iOS and Android look’s panels hide the star names under them',
@@ -3184,7 +3212,7 @@ Object.defineProperties(E.RULESETS.original, Object.fromEntries(Object.entries({
   // the novas and pass 2 in `refuel`, the winner in checkElimination (on the
   // last step only); surrenders, pact news, best buddies' maps in the passes
   economyForAll: true, processSurrenders: () => {}, processHandovers: () => {}, pactNews: () => {}, shareMaps: () => {},
-  checkElimination: checkElimination505, arrivalSays: () => false, departs: departs505,
+  checkElimination: checkElimination505, arrivalSays: () => false, nameByFirst: true, departs: leaves505, planInPass1: true, pactsHeld: pactsHeld505,
   // CONFIRMED (FUN_10066000, from FUN_100659ec as the turn after 2000's arrives: the year less the years a turn, game +0x62, is 2000):
   // every player, human or computer, with a name, not yet among the past players of that sex (the Preferences' +0x2fc men, +0x310
   // women; FUN_10055760, letter case aside) and not found in STR# 6280 / 6281 (Munger over the resource: the name's letters anywhere

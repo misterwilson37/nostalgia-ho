@@ -49,7 +49,7 @@ code before acting on it, and then fix whichever is wrong.
 - Changed `js/` or `index.html`: `node tools/stamp.js` (the hook does it). If only the stamp changed in `index.html`,
   revert it.
 - Changed a ruleset: `node tools/test.js <id>` (headless games), `node tools/notes-check.js`; `node tools/fallbacks.js` (the hook runs it).
-- Changed the rules, the engine or a save reader: `node tools/save-turns.js` (the originals' own turns, 928 of them, must all be exact; needs the private repo beside this one).
+- Changed the rules, the engine or a save reader: `node tools/save-turns.js` (the originals' own turns, 1,011 of them, must all be exact; needs the private repo beside this one).
 - Changed a skin's windows: `node tools/display-audit.js <id> --gaps`.
 - Changed a manual: `python3 tools/manuals/build-manuals.py --check`, `node tools/manual-links.js`.
 
