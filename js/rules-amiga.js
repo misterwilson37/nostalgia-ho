@@ -304,6 +304,7 @@ function checkEliminationA(G) {
 
 E.registerRules('amiga', Object.assign({}, D, {
   checkElimination: checkEliminationA,
+  computerReports: true, // (every player's list: rules-dos told20)
   // each duel fought from a seed with the Amiga's generator (rules-dos duelSeed 'amiga': DoOneBattle seeds RND from the record's +0xae,
   // the clock, @11db2e, @11dca6), so the review is the same fight and js/gamefile20.js can write the battle's record
   duelSeed: 'amiga',

@@ -256,8 +256,8 @@ function make(M, c, opts) {
   // several people at one computer: those who have ended this year's turn
   const done = seats.filter(i => inGame(i) && played(i)).map(to); if (done.length && !done.includes(0)) G.done = done;
   const by = battlesOf(G, c, to, warn, !!M), bad = new Set(), ref = { player: q => G.players[to(q)], battle: q => by[q] && by[q].id };
-  for (const i of seats) {
-    const P = c['PLR' + (1000 + i)], p = G.players[to(i)]; if (!P) continue;
+  for (let i = 0; i < nP; i++) { // (the computers' lists too: rs.computerReports)
+    const P = c['PLR' + (1000 + i)], p = G.players[to(i)]; if (!P || !p) continue;
     const n = Math.max(0, Math.min(50, P.readInt16LE(0x4d2))), at = k => 0x4d4 + 49 * k, w = (k, o) => P.readInt16LE(at(k) + o);
     // opening a game goes to this year's reports, from its "updated to the year" on (FUN_10c0_0eca, FUN_10c0_14bd); the rest are the Reports window's
     let now = n; for (let k = 0; k < n; k++) if (w(k, 0) === 1010 && w(k, 2) === year) { now = k; break; }
@@ -266,7 +266,7 @@ function make(M, c, opts) {
       const box = p.inbox; HO.msg(G, p.id, m[0], Object.assign({}, m[1], { r20: k })); if (k < now) p.reportLog.push(box.pop());
     }
     // who is out and who has won are told when the player opens the turn (CheckEndGame, 1.2F @100702; DOS the same), the record's +0x40 being 1 once they have been
-    if (P.readInt16LE(0x40) !== 1 && year !== 2000) {
+    if (p.human && P.readInt16LE(0x40) !== 1 && year !== 2000) {
       const tell = (code, k) => { const R = new Bytes(49); R.dv.setInt16(0, code, true); R.dv.setInt16(2, k, true); const m = reportOf(G, p.id, R, 0, ref, bad); if (m) HO.msg(G, p.id, m[0], Object.assign({}, m[1], { r20: -1 })); }; // (r20: which of the file's reports it is, -1 not in it yet)
       for (let k = 0; k < nP; k++) if (dying(k)) tell(k === i ? 1055 : 1054, k);
       if (wonNow) tell(won === i ? 1057 : 1056, won);

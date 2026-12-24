@@ -1137,14 +1137,16 @@ function report(n, ...args) {
   let i = 0;
   return ((DATA.reports || [])[n - 1] || '').replace(/%(\.\*)?[sd]|%%/g, (m) => m === '%%' ? '%' : String(args[i++] ?? ''));
 }
-// Every human player has their own messages (p.inbox); computers get none.
+// Every human player has their own messages (p.inbox). A computer gets them only where the version keeps a list for every player and its
+// file holds them (rs.computerReports: 1.0 to 2.0.1, DOS, Windows 2.0, the Amiga); nothing here shows or reads a computer's.
+const told = (G, p) => p.human || !!rules(G).computerReports;
 // opt.won (a battle report: true when the player won, false when they
 // lost) is kept on the message for the skin (auto play stops on battles won
 // or lost) but not saved, so saved games stay as they were.
 function msg(G, pid, text, opt) {
   if (pid == null) return;
   const p = G.players[pid];
-  if (!p || !p.human) return;
+  if (!p || !told(G, p)) return;
   const { won, ...rest } = opt || {};
   // rs.msgText(G, text): a version's own wording of every message (iOS 1.2.9:
   // straight quotes, its character slips); left out, the text as given
@@ -1806,8 +1808,8 @@ function endTurn(G) {
   if (G.over && !playOn(G)) return;
   if (G.unnamed20) solidify20(G);
   // a version whose report window keeps the past reports (rs.reportHistory: 1.2's AddNewMessage @131052 holds 50, and when it is full
-  // drops the oldest 10 before it adds one), p.reportLog: what the turn that is ending told each human, to scroll back through
-  if (rules(G).reportHistory) for (const p of G.players) if (p.human) { const h = p.reportLog || (p.reportLog = []); for (const m of p.inbox || []) { if (h.length >= rules(G).reportHistory) h.splice(0, 10); h.push(m); } }
+  // drops the oldest 10 before it adds one), p.reportLog: what the turn that is ending told each player, to scroll back through
+  if (rules(G).reportHistory) for (const p of G.players) if (told(G, p)) { const h = p.reportLog || (p.reportLog = []); for (const m of p.inbox || []) { if (h.length >= rules(G).reportHistory) h.splice(0, 10); h.push(m); } }
   for (const p of G.players) { p.inbox = []; delete p.scrapGot; delete p.at505; }
   const yearBefore = G.year;
   // "Years per turn" (Original rules): one End Turn runs several 10-year
@@ -1863,7 +1865,7 @@ function turnStep(G, first, last) {
   for (const p of G.players) if ((p.alive || rs.economyForAll) && (!p.surrendered || rs.surrenderInPass1)) rs.economy(G, p);
   delete G.plan;
   // (rs.fleetsNewestFirst: a turn goes through a player's fleets in the fleet list's order, one at a time, as 2.0's does: MoveShips, 1.2F @a20ee)
-  if (rules(G).fleetsNewestFirst) for (const f of G.fleets.slice().reverse()) { departures(G, [f]); movement(G, [f]); }
+  if (rules(G).fleetsNewestFirst) for (const f of G.fleets.slice().reverse()) { if (rs.leaving) rs.leaving(G, f); departures(G, [f]); movement(G, [f]); } // (rs.leaving: its route looked at again first)
   else { departures(G); movement(G); }
   resolveStars(G);
   rs.refuel(G);
@@ -1995,7 +1997,7 @@ function resolveStars(G) {
     observe(G, p, s.id);
     if (!wasExplored) exploreMsg(G, p, s);
     // a ruleset may say when the owner hears of the arrival (rs.arrivalSays)
-    else if (p.human && (rules(G).arrivalSays ? rules(G).arrivalSays(G, p, f, s) : s.owner !== p.id && !fleetHas(G, f, 'colony'))) {
+    else if (told(G, p) && (rules(G).arrivalSays ? rules(G).arrivalSays(G, p, f, s) : s.owner !== p.id && !fleetHas(G, f, 'colony'))) {
       if (f.path && f.path.length) msg(G, p.id, report(25, fleetLabel(G, f), s.name, G.stars[f.path[0]].name), { icon: 'm9038', star: s.id, quiet: true });
       else msg(G, p.id, `Your fleet of ${fleetLabel(G, f)} has arrived at ${s.name}.`, { icon: 'm9038', star: s.id, quiet: true });
     }
@@ -2024,7 +2026,7 @@ function colonize(G, p, f, s) {
   msg(G, p.id, `You have colonized ${s.name}.`, { icon: 'm9031', sound: 7018, star: s.id });
 }
 function exploreMsg(G, p, s) {
-  if (!p.human) return;
+  if (!told(G, p)) return;
   const gs = seenG(p, s), ts = seenT(p, s);
   const quality = rules(G).exploreQuality(G, p, s);
   const snd = quality === 'good' ? 6000 : quality === 'mediocre' ? 6002 : 6001;

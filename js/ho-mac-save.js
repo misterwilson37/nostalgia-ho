@@ -237,7 +237,7 @@ function unplayer(b) {
   for (let i = 0; i < 50; i++) {
     const o = 0x4d4 + 0x31 * i, p = 0x4d4 + 0x32 * i, k = s.getInt16(o, true);
     d.setInt16(p, k); d.setInt16(p + 2, s.getInt16(o + 2, true)); d.setInt32(p + 4, s.getInt32(o + 4, true));
-    if (WORDY.includes(k)) { const m = cstr(b, o + 8, 41); out[p + 8] = m; out.set(b.subarray(o + 8, o + 8 + m), p + 9); }
+    if (b.body20 && typeof b.body20[i] === 'string' ? b.body20[i] === 'text' : WORDY.includes(k)) { const m = cstr(b, o + 8, 41); out[p + 8] = m; out.set(b.subarray(o + 8, o + 8 + m), p + 9); }
     else { for (let j = 8; j < 48; j += 2) d.setInt16(p + j, s.getInt16(o + j, true)); out[p + 48] = b[o + 48]; }
   }
   unturn(b, 0xe66, out, 0xe98, L.after); manyBack(b, 0xec0, out, 0xef2, L.slot, 0x30, 0x30, n);
@@ -284,6 +284,8 @@ function fromRecords(c, name, old) {
   }
   const at = 0x4d4, spots = (k) => k === 'head' ? spotsOf(L.head, 0) : k === 'galaxy' ? [...Array((now.galaxy.length - 0x3a) / 0x22).keys()].map(i => [0x3a + 0x22 * i + 24, 10]) : k.startsWith('PlYr') ? spotsOf(L.player, 0).concat([...Array(50).keys()].map(i => [at + 50 * i, 50])) : k.startsWith('bTTl') ? [[0, now[k].length]] : [];
   for (const k in now) pascalSafe(now[k], was[k], raw[k], spots(k));
+  // (a report with no words of its own keeps the bytes its place had, AddNewMessage: the file's, which the PC's shape can only hold as the report before left them)
+  for (const k in now) if (k.startsWith('PlYr') && raw[k]) { const body = (c['PLR' + k.slice(4)] || {}).body20 || []; body.forEach((v, i) => { if (typeof v === 'number') now[k].set(raw[k].subarray(at + 50 * v + 8, at + 50 * v + 50), at + 50 * i + 8); }); }
   const head = plain(now.head, 0), gal = plain(now.galaxy, 0), data = new Uint8Array(head.length + gal.length); data.set(head); data.set(gal, head.length);
   const list = []; for (const t of ['PlYr', 'FlEt', 'ViEw', 'bTTl']) for (const k in now) if (k.startsWith(t)) { const id = +k.slice(4); list.push([t, id, t === 'bTTl' ? 0x20 : 0, t === 'bTTl' ? now[k] : plain(now[k], id - 1000)]); }
   return { name: String(old ? old.name : name).replace(/:/g, '-'), type: TYPE, creator: 'SH2\xc6', data, rsrc: rsrcFork(list) };

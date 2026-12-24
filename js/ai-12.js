@@ -145,8 +145,10 @@ function aiTurn(G, p) {
   // ScrapFleetsAndTypes @a0e02 then scraps what was marked, first thing in the turn
   // (a person's on Auto Play are only marked: scrapMarked20 of js/rules-dos.js then scraps them, with the reports ScrapFleetsAndTypes writes for a person)
   if (p.human) { for (const f of C.scrapF) if (G.fleets.includes(f)) f.scrap301 = true; for (const d of C.scrapD) d.scrap301 = true; return; }
-  for (const f of C.scrapF) if (G.fleets.includes(f)) scrapFleet(G, f);
-  for (const d of C.scrapD) { if (inService(G, p, d)) scrapDesign(G, p.id, d.id); else d.scrapped = true; }
+  // (the reports 1016 and 1017 go into the computer's own list, in the order ScrapFleetsAndTypes has: the fleets newest first, then the types)
+  const told = E.rules(G).computerReports;
+  if (told) for (const f of G.fleets.filter(f => C.scrapF.has(f) || (f.scrap301 && f.owner === p.id)).reverse()) E.RULESETS.dos.scrapTold20(G, p, f); else for (const f of C.scrapF) if (G.fleets.includes(f)) scrapFleet(G, f);
+  for (const d of p.designs.filter(d => C.scrapD.has(d))) { if (told ? !d.scrapped : inService(G, p, d)) scrapDesign(G, p.id, d.id); else d.scrapped = true; }
 }
 
 // ---------- designs (MaintainShipTypes @93cdc) ----------
@@ -655,9 +657,10 @@ function goAttack(C, src, target) {
     if (fleetPower(G, f, C.att) < need + 1) continue;
     // 1.2 checks the route from the source colony, wherever the fleet is
     if (pathOK(G, p, src, target, maxR(G, f) - used(G, f), maxR(G, f))) {
-      C.used.add(f); cls[target] = 5; delete f.leg20; orderMove(G, f, target);
+      C.used.add(f); cls[target] = 5; delete f.leg20; const goes = orderMove(G, f, target);
       const d = starDist(G, src, target);
       if (f.star !== src && f.star !== target && d <= maxR(G, f) - used(G, f)) { f.dest = target; f.path = null; f.routeTo = null; f.leg20 = { to: target, d }; } // one leg: flown with that colony's distance (js/rules-dos.js legDist20)
+      else if (!goes && f.star !== target) f.lost20 = target; // (stops, and no way there from its own star: it stays, with the report CheckFleetDestination @a23d2 writes: rules-dos replan20)
       return;
     }
     if (used(G, f) !== 0 && cls[f.star] > 7) { C.used.add(f); return; }

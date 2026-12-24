@@ -55,8 +55,8 @@ if (require.main === module) {
     if (process.env.HOOK) require(path.resolve(process.env.HOOK))(G, HO, i);
     global.PIN = PIN; HO.endTurn(G); global.PIN = null; global.SEEDA = null;
     const out = GF.fromGame(HO, G), got = fields(recs(out));
-    // the people's report records as written (the remake's own reports since 24 Dec 2026), each: code, +2, +4, then the text or the words
-    const recList = (buf) => { const F = GF.decode(buf), o = {}; for (let q = F.gms.computers; q < F.gms.players; q++) { const P = F.players[q].plr; P.reports.slice(0, P.nReports).forEach((r, k) => {
+    // every player's report records as written, the computers' too (the remake's own reports since 24 Dec 2026), each: code, +2, +4, then the text or the words
+    const recList = (buf) => { const F = GF.decode(buf), o = {}; for (let q = 0; q < F.gms.players; q++) { const P = F.players[q].plr; P.reports.slice(0, P.nReports).forEach((r, k) => {
       const tx = [0x10, 0x11, 0x13, 0x17, 0x18, 0x19].includes(r.code) ? JSON.stringify(String.fromCharCode(...r.raw.slice(8, 8 + 0x2a)).replace(/\0[\s\S]*$/, '')) : r.words.slice(0, 3).join(',');
       o[`[${F.gms.names[q]}] report ${k}`] = `${r.code} ${r.w2} ${r.l4} ${tx}`; }); o[`[${F.gms.names[q]}] nReports`] = P.nReports; } return o; };
     Object.assign(want, recList(Bf)); Object.assign(got, recList(out));
