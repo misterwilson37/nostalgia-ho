@@ -1137,14 +1137,15 @@ function report(n, ...args) {
   let i = 0;
   return ((DATA.reports || [])[n - 1] || '').replace(/%(\.\*)?[sd]|%%/g, (m) => m === '%%' ? '%' : String(args[i++] ?? ''));
 }
-// Every human player has their own messages (p.inbox); computers get none.
+// Every human player has their own messages (p.inbox); computers get none
+// (rs.tellComputer keeps them apart).
 // opt.won (a battle report: true when the player won, false when they
 // lost) is kept on the message for the skin (auto play stops on battles won
 // or lost) but not saved, so saved games stay as they were.
 function msg(G, pid, text, opt) {
   if (pid == null) return;
   const p = G.players[pid];
-  if (!p || !p.human) return;
+  if (!p || !p.human) { const f = p && rules(G).tellComputer; if (f) f(G, p, text, opt); return; } // (rs.tellComputer, 3.0.1: a computer's reports, for the saved file)
   const { won, ...rest } = opt || {};
   // rs.msgText(G, text): a version's own wording of every message (iOS 1.2.9:
   // straight quotes, its character slips); left out, the text as given
