@@ -702,9 +702,13 @@ the title screen. The same file was then opened in the English 2.1.
     game shows). The totals column's changes end at x 233 in both (the 2.0 and the English 2.1 on the emulator), so now in every
     language. Checked 24 Dec 2026: the 2.0 in German against the 2.0 on the emulator 11 pixels off as before, the 2.1 in English
     against the 2.1 7 in the panel side as before; the 2.0 and the 2.1 differ by 18,428 to 18,722 pixels in German, English and
-    French alike; `tools/ui-lang-audit.js amiga amiga21` ok in all five; `test.js amiga` en, de, fr. **Open:** the 2.1 in German
-    not yet seen on the emulator (the 1.05 with the 2001 disc's German text: whether its fleet list, Nachrichten rows and card are
-    the English 2.1's, as the code says they should be); the 2.1's bookkeeping changes (a dying player's status 4 in the file, the
+    French alike; `tools/ui-lang-audit.js amiga amiga21` ok in all five; `test.js amiga` en, de, fr. ~~The 2.1 in German on the emulator~~ **seen 24 Dec 2026** (the
+    1.05 with the 2001 disc's German text, private repo `audit/game-files-20/d31-german-2.1-1.05-open.png`, fb3f4524): the title
+    "Spaceward Ho! V2.1 - Pilot in DEMARS im Jahre 2030", "Version 2.1" on the screen, the startup and the credit, the new-look
+    gadgets, "Ein Betrachter (1/1) Späher"; the remake's `amiga21` in German matches its left side (panel, fleet list, totals,
+    Technik Ausgaben) within 19 pixels. **Open:** the 2.1 opens `D31.HO!` with its clock box and Nachrichten holding only the two
+    credit lines, in German as in English, where the 2.0 (and the remake in both versions) shows the year card and the year's
+    reports: why, from the 1.05's code, before building it; the 2.1's bookkeeping changes (a dying player's status 4 in the file, the
     token's range; not shown in play) not in the ruleset; the 2.1's clock box at opening.
   - ~~The 2.0's report card~~ **built 24 Dec 2026**: x 244-428, rows 164-242 (the remake had 243 and 166-244), its picture's clear
     edge over the window's grey where the 2.1's showed white, its text a row higher and "--mehr--" a pixel right and a row lower.
