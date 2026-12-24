@@ -235,6 +235,13 @@ The rules are done (`coverage-505.md`), the display audit is finished (`node too
       else's, olive an empty one. The 27 Nov reading (grey, fixed as the game is made) was wrong: it had missed this routine. The red dot is from the code only.
     - *Whole pixels:* the map begins a row lower, under a black line; its middles are cut short; the cell of 13 draws its pictures a pixel right and down; the scroll bars go in steps of 16, rounded up; at 1.5 and 2 times the size the
       stars stood on every second pixel only. The selected star's name at the far zoom is slanted by hand, a few pixels inside the letters off.
+31. **The Message History and Graph History windows, and Mac OS 9's Geneva (24 Dec 2026).** The Echo game of 2240 in both, each window beside the running 5.0.5's (`audit/mac-5.0.5/sheepshaver-24dec/echo-2240-history.png`, `-graph.png`):
+    the frame, the dotted title bar, the boxes, the scroll bar, the size box, the ten buttons, the graph and the reports now the same pixels but for those under Open.
+    - *The lettering:* Mac OS 9.0.4 draws Geneva 9 with its own l, g, y, comma and more, not System 7.5's. The skin's Geneva 9 is now that bitmap (`tools/extract/mac9fonts.py`, `assets/skins/mac5/fonts/`), everywhere the skin uses it;
+      the floating windows' titles are its Geneva 10 bold; a technology's level over its report's picture is Geneva 16 bold (`lev16.png`).
+    - *The graph window:* a lighter grey (221), its axes a pixel in from the top and left, the maximums and years with a white shadow a pixel down and right.
+    - *Open:* the history's scroll thumb is 2 pixels shorter than the original's (42; how Mac OS 9 works it out was not found); a few pixels of the level figures and of the graph's slanted lines. The original didn't show the history
+      when these games were opened, the remake does: it may be a preference of that copy, not settled. The Mac OS X look keeps its own frames (looked at, no capture).
 
 
 ## Where it stood (26 Nov 2026; history: `mac5` has been built since, see the units)

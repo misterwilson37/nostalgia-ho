@@ -12,6 +12,7 @@
 | Palm OS | Palm's standard and bold 11 px (Damien Guard's FontStructions, CC BY-SA) | `js/os/palmos.css`, `assets/skins/palm/fonts/` |
 | Amiga | HoFont / real Topaz (GPL-FE) | `js/skins/amiga/`, `assets/fonts/Topaz*.woff2` |
 | Mac OS 8 (Platinum) | Charcoal if installed, else ClassicMac's RetroBoot System, a Charcoal 12 recreation (MIT, `assets/fonts/classicmac/`, since 16 Dec 2026; the Chicago 12 bitmap before, kept for the Turkish letters it lacks) | `js/os/macos8.css` |
+| Mac 5.0.5's skin | Mac OS 9.0.4's own Geneva 9, 9 bold and 10 bold bitmaps (24 Dec 2026: `tools/extract/mac9fonts.py`), as "M5 Geneva 9" and "M5 Geneva 10" | `js/skins/mac5/style.css`, `assets/skins/mac5/fonts/` |
 | Mac OS 9, Aqua, Workbench | system names first (Charcoal, Lucida Grande, Geneva, Verdana), then free look-alikes: Luxi Sans, Liberation Sans, Bitstream Vera Sans | `js/os/open-fonts.css`, `assets/fonts/` |
 
 Not pixel: iOS, Android, the 2026 browsers, the homage skins. Apple's and Microsoft's outline fonts are **not shipped**.

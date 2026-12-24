@@ -495,17 +495,18 @@ function drawGraph(cv, W, H, big) {
   // 0 at the sides and the top and 20 below (its foot at 70). Pen 1 pixel, QuickDraw's lines: Line(n) covers n + 1. The left axis from the
   // top to the foot, the foot axis; the column's a line along its top too. Ticks at each tenth: on the left axis (bottom - i (bottom - top - 1)
   // / 10) 2 long (odd i) or 4 (even), the window's 4 or 6; along the foot (left + i (right - left) / 10) 2 up, the window's 4.
-  const L = big ? 80 : 0, T0 = 0, R = W - (big ? 20 : 0), B = H - (big ? 75 : 20), hh = B - T0 - 1, ww = R - L;
+  const L = big ? 81 : 0, T0 = big ? 1 : 0, R = W - (big ? 21 : 0), B = H - (big ? 76 : 20), /* (the window's is a pixel in all round: the running 5.0.5, 24 Dec 2026) */ hh = B - T0 - 1, ww = R - L;
   x.fillStyle = '#000'; const px1 = (X, Y, w, h) => x.fillRect(X, Y, w, h);
   px1(L, B - hh, 1, hh + 1); px1(L, B, ww + 1, 1); if (!big) px1(L, T0, ww + 1, 1);
   for (let i = 1; i <= 10; i++) { px1(L, B - Math.trunc(i * hh / 10), (i % 2 ? 1 : 3) + (big ? 2 : 0) + 1, 1); px1(L + Math.trunc(i * ww / 10), B - 1 - (big ? 3 : 1), 1, (big ? 3 : 1) + 1); }
+  const say = (t, X0, Y0, c) => { if (big) { x.fillStyle = '#fff'; x.fillText(t, X0 + 1, Y0 + 1); } x.fillStyle = c; x.fillText(t, X0, Y0); }; // (white a pixel down and right, then the words)
   const me = a.me(), hist = (me.hist || []).filter(r => r && r.hx);
   x.font = '9px "M5 Geneva 9", Geneva, "Lucida Grande", Verdana, sans-serif'; x.fillStyle = '#000'; x.textBaseline = 'alphabetic';
   if (hist.length < 2) { x.fillText(TL('No Graph Information Available'), L + 10, Math.trunc((T0 + B) / 2) + 5); return; }
   let y0 = hist[0].y, y1 = hist[hist.length - 1].y + 10;
   if (!big) { if (y1 - y0 < 1001) y1 = y0 + 1000; else y0 = hist[hist.length - 1].y - 990; }
   const k = Math.trunc(ww * 100 / (y1 - y0)), X = (yr) => L + Math.trunc(k * (yr - y0) / 100);
-  for (const yr of [y0, y1]) { const tx = yr === y1 ? R : X(yr); px1(tx, B - 2, 1, 5); if (big) { x.textAlign = 'center'; x.fillText(String(yr), tx, B + 12); x.textAlign = 'left'; } }
+  for (const yr of [y0, y1]) { const tx = yr === y1 ? R : X(yr); px1(tx, B - 2, 1, 5); if (big) { say(String(yr), tx - Math.trunc(Math.round(x.measureText(String(yr)).width) / 2), B + 12, '#000'); } }
   // the maximums (FUN_100bb4f0: the view keeps them; they only grow)
   const mx = GRAPH.max[set];
   for (let i = 0; i < 5; i++) hist.forEach((r, n) => { if (n === 4) return; const v = valueOf(r, i) || 0; while (GRAPH_STEP[i] > 0 && mx[i] < v) mx[i] += GRAPH_STEP[i]; });
@@ -518,7 +519,7 @@ function drawGraph(cv, W, H, big) {
       const at = [X(r.y) + dx, yy + dx]; if (last) seg(last[0], last[1], at[0], at[1]); last = at; } };
   for (let i = 0; i < 10; i++) {
     if (!on.includes(i)) continue;
-    if (big && i < 4) { x.fillStyle = GRAPH_RGB[i]; const t = (i === 0 || i === 2 ? '$' : '') + Number(mx[i]).toLocaleString('en-US'); x.textAlign = 'right'; x.fillText(t, L - 5, T0 + 10 + 12 * i); x.textAlign = 'left'; }
+    if (big && i < 4) { x.fillStyle = GRAPH_RGB[i]; const t = (i === 0 || i === 2 ? '$' : '') + Number(mx[i]).toLocaleString('en-US'); say(t, L - 5 - Math.round(x.measureText(t).width), T0 + 11 + 12 * i, GRAPH_RGB[i]); }
     if (big) line(i, 'rgb(226,226,226)', 1);
     line(i, GRAPH_RGB[i], 0);
   }
@@ -562,7 +563,7 @@ function graphButtons(big, onPick) {
     // (the column's small buttons: PICT 9900-9909, not the window's 9000-9009. 9900-9908 are 32 x 14 slices of one strip, each masked to its
     // 14 x 14 icon 6 from the left (opcode 0x9b's region; assets/skins/mac5/g99xx.png, the region applied); the button centres the 32 pixels
     // in its inside (16 x 16), so the icon sits at (-1, 2) and its first two columns are cut, as shot 008's last rows show. 9909 is 14 wide: (2, 2).)
-    if (big) { im.src = `assets/skins/mac5/b900${i}.png`; /* (PICT 9000-9009 through their own mask regions, opcode 0x9b; 9005 has none: its white square shows, shot 032) */ im.onload = () => { im.style.width = U(im.naturalWidth); im.style.height = U(im.naturalHeight); }; } else { im.src = `assets/skins/mac5/g990${i}.png`; im.className = 'm5g99'; im.style.left = U(i === 9 ? 1 : -2); }
+    if (big) { im.src = `assets/skins/mac5/b900${i}.png`; /* (PICT 9000-9009 through their own mask regions, opcode 0x9b; 9005 has none: its white square shows, shot 032) */ im.onload = () => { im.style.width = U(im.naturalWidth); im.style.height = U(im.naturalHeight); im.style.left = U(Math.trunc((52 - im.naturalWidth) / 2)); im.style.top = U(Math.trunc((52 - im.naturalHeight) / 2)); }; } else { im.src = `assets/skins/mac5/g990${i}.png`; im.className = 'm5g99'; im.style.left = U(i === 9 ? 1 : -2); }
     b.addEventListener('click', () => { const L = GRAPH.on[set], at = L.indexOf(i); if (at >= 0) L.splice(at, 1); else L.push(i); graphSave(); onPick(); }); bar.append(b); });
   return bar;
 }
@@ -586,8 +587,8 @@ function graphWindow() {
     bar.querySelector('.m5close').addEventListener('click', () => { w.hidden = true; });
     const cv = document.createElement('canvas'); cv.className = 'm5gcvbig';
     w.redraw = () => { drawGraph(cv, 600, 320, true); toggles(w, 'win'); };
-    w.append(bar, cv, graphButtons(true, () => { w.redraw(); }));
-    wrap.append(w); if (A().winDrag) A().winDrag(w, bar, 'mac5.0.5.graph'); else dragBy(bar, w);
+    const grow = document.createElement("i"); grow.className = "m5grow"; grow.setAttribute("aria-hidden", "true"); w.append(bar, cv, graphButtons(true, () => { w.redraw(); }), grow);
+    wrap.append(w); midTitle(bar); if (A().winDrag) A().winDrag(w, bar, 'mac5.0.5.graph'); else dragBy(bar, w);
   }
   w.hidden = false; w.redraw();
   // (first opened centred on the screen below the menu bar, as shot 032 shows; where it is dragged it stays)
@@ -1215,7 +1216,7 @@ function entry(m, more) {
     for (const ch of y) { const i = document.createElement('i'); i.style.backgroundPosition = `calc(${-24 * +ch} * var(--u)) 0`; d.append(i); } e.append(d); }
   else { const t = document.createElement('div'); t.className = 'm5rtext'; { const w = H().say(a.G, m.text); t.textContent = a.degText ? a.degText(w) : w; } e.append(t); }
   // (a technology's new level over its picture: Geneva 16 bold, black and then red a pixel up and left)
-  { const n = !y && m.tech && (/^You now have .*\((\d+)\)\.$/.exec(m.text) || /^Your .* Technology has reached level (\d+)\.$/.exec(m.text)); if (n) { const l = document.createElement('div'); l.className = 'm5rlev'; l.textContent = n[1]; e.append(l); } }
+  { const n = !y && m.tech && (/^You now have .*\((\d+)\)\.$/.exec(m.text) || /^Your .* Technology has reached level (\d+)\.$/.exec(m.text)); if (n) { const l = document.createElement('div'); l.className = 'm5rlev'; l.setAttribute('aria-label', n[1]); for (const ch of n[1]) { const i = document.createElement('i'); i.style.backgroundPosition = `calc(${-14 * +ch} * var(--u)) 0`; l.append(i); } e.append(l); } }
   if (more) { const mo = document.createElement('div'); mo.className = 'm5more'; mo.textContent = TL('more...'); e.append(mo); }
   return e;
 }
@@ -1233,7 +1234,7 @@ function history(inbox) {
     sb.innerHTML = '<i class="tr"><i class="th"></i></i><i class="ln"></i><i class="ar a0"></i><i class="ln"></i><i class="ar a1"></i><i class="ln"></i><i class="gr"></i>';
     body.append(list, sb); const grow = document.createElement('i'); grow.className = 'm5grow'; grow.setAttribute('aria-hidden', 'true');
     w.append(bar, body, grow); document.getElementById('main').append(w);
-    barFor(list, sb); growBy(grow, w);
+    barFor(list, sb); growBy(grow, w); midTitle(bar);
     if (A().winDrag) A().winDrag(w, bar, 'mac5.0.5.history'); else dragBy(bar, w);
   }
   const list = w.querySelector('.m5hlist'); list.innerHTML = '';
@@ -1256,6 +1257,12 @@ function growBy(box, w) {
     const up = () => { window.removeEventListener('pointermove', mv); window.removeEventListener('pointerup', up); };
     window.addEventListener('pointermove', mv); window.addEventListener('pointerup', up);
   });
+}
+// (a floating window's title is centred on a whole Mac pixel, as QuickDraw puts it, whatever the window's width)
+function midTitle(bar) {
+  const t = bar.querySelector('span'), upd = () => { const z = M5.s || 1; t.style.left = '0px'; const x = (t.getBoundingClientRect().left - bar.getBoundingClientRect().left) / z; t.style.left = ((Math.ceil(x - .01) - x) * z) + 'px'; };
+  if (window.ResizeObserver) new ResizeObserver(upd).observe(bar);
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(upd);
 }
 // (a floating window moves by its title bar)
 function dragBy(bar, w) {
