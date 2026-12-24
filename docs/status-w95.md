@@ -49,6 +49,9 @@ All twelve units are done, the display audit is finished (`node tools/display-au
 Not shown by choice: the Open Game file window, Chat and the take-over windows (network play only), "Save changes?" (the remake
 keeps the game as it goes). **22 Dec 2026 (DOSBox-X):** the Open Game file window and New Game's Save As captured (private repo `audit/win-4.0.5/dosbox-x-22dec/`); "Save changes?" not seen in a solo game (see below).
 
+**23 Dec 2026:** rules shared with Mac 4.0.5 fixed after Mac 3.0.1's turn-by-turn comparison: `docs/status-mac405.md`, "From Mac 3.0.1's comparison". And Automatically Sort Planet List, which did nothing in
+this skin, now sorts the list as each turn opens (FUN_00480291, FUN_0042f29d).
+
 ## How a session runs
 
 (Written 18 Nov for the work branch; that branch is merged and `main` is now where work starts.)

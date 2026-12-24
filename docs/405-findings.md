@@ -512,7 +512,7 @@ Server window (network server).
   a report's fleet description), not the survivors' fleet (that is `FUN_0042780e`,
   `ResolveVictorFleetsAtStar`); **`FUN_00438f47`** is `SetPlanetTypesForStar` (each
   star's map picture, with a Christmas picture and pictures for rich colonies of players
-  named Peter or Howard), not birthday jokes (built: the Christmas picture and Windows' Peter and Howard pictures in the skins, the Mac's Peter and Howard only in Full Hoedown; Abandon's Hope and Ship jokes and Armageddon's two questions, strings 299-309 and 661-662, are the rules'); **`FUN_0047f76e`** is `EndTurnMenuCall`
+  named Peter or Howard), not birthday jokes (built: the Christmas picture and Windows' Peter and Howard pictures in the skins, the Mac's Peter and Howard in colour too, 24 Dec 2026, in black and white only in Full Hoedown; Abandon's Hope and Ship jokes and Armageddon's two questions, strings 299-309 and 661-662, are the rules'); **`FUN_0047f76e`** is `EndTurnMenuCall`
   (End Turn: the computer plays a human set to "Have computer play for me", then the
   turn-time bank), not the time limit's routine; **`FUN_0045ed5a`**,
   `AddSavingsTechActions`, adds the research action only. No rule changed.

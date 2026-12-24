@@ -1008,7 +1008,7 @@ function giveDialog() {
 
 // Preferences (dialog 350, shot 040), wired to the remake's settings: Show Event Messages, But Only The Most Important Ones, Review Event
 // Battles, Give Helpful Game Play Hints, Battle Speed (Fast 10 to Slow 60, 30 as it came), Fully Animated Battles, Polling Time (1 to 15
-// seconds, 8 as it came), Temp. in Celsius. Kept as chosen with nothing in the remake to act on: Automatically Sort Planet List, Groups
+// seconds, 8 as it came), Temp. in Celsius. Kept as chosen with nothing in the remake to act on: Groups
 // Shoot Together, Show Fleet Paths (all on as they came, shot 040). Your Password is dimmed (the remake keeps no password). OK applies.
 function prefsDialog() {
   const a = A(), P = a.Prefs, O = (a.verOpts && a.verOpts()) || {}, dl = W95DLG(350); if (!dl) { if (a.openPrefs) a.openPrefs(); return; }

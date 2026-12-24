@@ -81,12 +81,16 @@ window.HOMAC4 = {
         return L(pic);
       }
       // SetPlanetTypesForStar (@d020a): on 25 December the Christmas planet
-      // (1404). The Mac compares the names Peter and Howard and then shows
-      // the plain rich planet (cut); Full Hoedown puts Windows 4.0.5's
-      // pictures back, from the Mac's own 3115 and 3116 (it has no woman's); in a game of
-      // another version, "Every version's jokes" shows them too
+      // (1404). A rich planet of a player named Peter or Howard, in capitals
+      // or not, is 3115 or 3116 on a screen of 16 colours or more (@d0344 tests
+      // the depth, which the C leaves out; the running 4.0.5's own saved games
+      // hold 3115 and 3116, 23 Dec 2026). A woman's number, 500 more, is no
+      // picture of the Mac's: hers stays the plain one here. In black and white
+      // only Full Hoedown shows them; in a game of another version, "Every
+      // version's jokes" shows them too
       { const d = new Date(); if (d.getMonth() === 11 && d.getDate() === 25) return L(1404); }
-      if (HO.hoedown(G) && (HO.ownRules(G).hoedown.pictures || HO.hoedownAll(G)) && HO.planetIncome(G, p, s) >= 30000 && (p.name === 'Peter' || p.name === 'Howard')) return L(p.name === 'Peter' ? 3115 : 3116);
+      const named = String(p.name).normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
+      if ((window.HOMAC4_COLOUR && !p.female || HO.hoedown(G) && (HO.ownRules(G).hoedown.pictures || HO.hoedownAll(G))) && HO.planetIncome(G, p, s) >= 30000 && (named === 'peter' || named === 'howard')) return L(named === 'peter' ? 3115 : 3116);
       return L((HO.planetIncome(G, p, s) < 30000 ? 1406 : 1405) + (p.female ? 500 : 0));
     }
     let pic = 1000 + size; // explored, nobody's

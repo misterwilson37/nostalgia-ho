@@ -146,6 +146,7 @@ function aiTurn(G, p) {
   // and interest (player +0, +0x14) measure the colonies the income supports.
   // (3.0.1's skip of 2010 for Spiral and Cluster galaxies is gone.)
   if (p.out405) return;
+  if (G.plan) rs.pacts405(G); // (in End Turn only: orders a page works out before it, online, leave the header alone)
   const inc = p.tm || 0;
   const reserve = Math.max(0, Math.min(inc * ai.saveGoal, trunc(inc * (Y - 2000) / 100)));
   const C = {
@@ -181,6 +182,7 @@ function aiTurn(G, p) {
   // design +0x26) at the start of the money, in pass 1
   for (const f of C.scrapF) if (G.fleets.includes(f)) rs.flagScrap(G, f);
   for (const d of C.scrapD) rs.flagScrapDesign(G, p, d);
+  if (G.plan) rs.holdPacts(G, p); // (his pass 1 follows at once in the original: those after him know his new pacts)
 }
 
 // ---------- designs (FUN_004639ba, FUN_00463f2f) ----------
@@ -485,23 +487,14 @@ function modifyAlliances(G, p, to, delta) {
   const x = trunc(delta / 6);
   for (const q of G.players) if (q.id !== to && q.id !== p.id) ai.att[q.id] = clamp((ai.att[q.id] || 0) - x, -30000, 30000);
 }
-// FUN_00465607: a canned message (at most 10 a turn); to = 'all' is one
-// message to every other player (the receiver "number of players")
+// FUN_00465607: a canned message (at most 10 a turn) into the player's outbox
+// (+0x16ce); to = 'all' is one message to every other player (the receiver
+// "number of players"). Delivered in the second pass (rules-405.js pass2, engine
+// deliverCanned), as 3.0.1's (js/ai-301.js say)
 function say(C, to, code, text, extra) {
-  const { G, p } = C, W = E.rules(G).cannedChat /* (the Mac's words on Mac 4.0.5) */, x = extra || {};
-  if (!E.feature(G, 'chat') || (to !== 'all' && (!G.players[to] || to === p.id))) return;
-  const lim = C.rs.chatLimit;
-  if (lim) { if ((p.chatThisTurn || 0) >= lim) return; p.chatThisTurn = (p.chatThisTurn || 0) + 1; }
-  // (the reports are the Send Message window's own, 0x40e.. and 0x41e.., whoever sends: GetReportString @1507d4, FUN_0046ec5a; until 23 Dec 2026 the remake gave a
-  // computer's as 5.0's "%s says: %s")
-  const m = Object.assign({ from: p.id, to, code, text, a: x.subject != null ? x.subject : x.star != null ? x.star : 0 }, x);
-  for (const q of G.players) {
-    if (q.id === p.id || (to !== 'all' && q.id !== to)) continue;
-    if (code === 0x419 && q.human) (q.knows405 = q.knows405 || {})[p.id] = 1; // (a computer's My Stats: the human now knows its home, Mac DoOneTurn @c0142)
-    if (q.human) E.msg(G, q.id, W.said(G, m, q.id), { icon: p.human ? 'm9024' : 'bad' + p.face + '_' + (p.female ? 1 : 0), chat: true });
-    (q.news = q.news || []).push(Object.assign({ type: 'chat', from: p.id, text, code }, x));
-  }
-  if (p.human) E.msg(G, p.id, W.told(G, m), { quiet: true });
+  const { G, p } = C, x = extra || {};
+  if (to !== 'all' && (!G.players[to] || to === p.id)) return;
+  E.sendCanned(G, p.id, { to, code, a: x.subject != null ? x.subject : x.star != null ? x.star : 0, b: x.b, g: x.g, t: x.t });
 }
 // CONFIRMED (FUN_004648d2): the computer reads its own reports since the start
 // of the last turn (FUN_004714c7), by code:
@@ -569,11 +562,11 @@ function msgReactDetermineAllies(C) {
         }
         break;
       case 0x3f3:
-        if (RI(G, 1, 10) < 5) say(C, e.by, 0x418, '#!$*@%$&!');
-        if (RI(G, 1, 15) < 3) say(C, 'all', 0x411, `I hate ${G.players[e.by].name}.`, { subject: e.by });
+        if (RI(G, 1, 10) < 5) say(C, e.by, 0x418, '#!$*@%$&!', { subject: e.by, b: e.by });
+        if (RI(G, 1, 15) < 3) say(C, 'all', 0x411, `I hate ${G.players[e.by].name}.`, { subject: e.by, b: e.by });
         break;
       case 0x40b:
-        if (e.otherLost === 0 && RI(G, 1, 10) < 5) say(C, e.other, 0x417, 'Sorry!');
+        if (e.otherLost === 0 && RI(G, 1, 10) < 5) say(C, e.other, 0x417, 'Sorry!', { subject: e.other, b: e.other });
         break;
       case 0x410:
         if (e.subject === p.id) {
@@ -1091,7 +1084,7 @@ E.registerAI('405', {
   // a human's auto play record, made as the first auto play turn makes it
   // (aiTurn), for the auto play settings window (js/rules-405.js autoPlaySettings)
   autoplayAI: (G, p) => (p.ai && p.ai.v405) ? p.ai : (p.ai = makeAI(G, p, 'average', true)),
-  turn: aiTurn,
+  turn: aiTurn, planInPass1: true, // (js/rules-405.js pass1)
   techEvent,
   noteBattle: () => {},
   // for js/rules-405.js (battles change the computers' feelings and news)

@@ -1,4 +1,4 @@
-// A saved game of the original Mac Spaceward Ho! 1.2 or 2.0.1 as the same game in the remake (3.0.1's is found here too, and read by js/ho3-save.js). File > Open and Import take one (js/skins/classic/ui.js
+// A saved game of the original Mac Spaceward Ho! 1.2 or 2.0.1 as the same game in the remake (3.0.1's and 4.0.5's are found here too, and read by js/ho3-save.js and js/ho4-save.js). File > Open and Import take one (js/skins/classic/ui.js
 // gameFile); tools/ho2-save.js does it from the command line.
 //
 // The game (23 Dec 2026, from 1.2F's own code: ReadGalaxyInfo @1003ca, WritePlayerInfo @101e44, Encrypt @102134, DoBattleStage @d0004, and 2.0.1's, the same):
@@ -20,7 +20,7 @@ const u8 = (b) => b instanceof Uint8Array ? new Uint8Array(b.buffer, b.byteOffse
 const ascii = (b, o, n) => String.fromCharCode(...b.subarray(o, o + n));
 let roman; const mac = (b) => (roman || (roman = new TextDecoder('macintosh'))).decode(b);
 const pstr = (b, o, max) => mac(b.subarray(o + 1, o + 1 + Math.min(b[o], max)));
-const TYPE = 'SH2\xb6', OTHERS = /^SH[^2]/; // (SH3p and the like are the later versions' picture files; SH3¶, SH4¶ their games)
+const TYPE = 'SH2\xb6', OTHERS = /^SH[^2]/; // (SH3p and the like are the later versions' picture files; SH3¶, SH4§ and SH5¶ their games)
 
 // ---------- the files in what was picked: [{ name, type, data, rsrc }] ----------
 const extents = (d, o) => [0, 1, 2].map(i => [d.getUint16(o + 4 * i), d.getUint16(o + 4 * i + 2)]).filter(e => e[1]);
@@ -203,12 +203,13 @@ async function find(buf, name, more) { // (more: other files chosen with it, [{ 
     if (/^SH3\xb6/.test(f.type)) { games.push({ name: f.name, year: (view(f.data).getUint32(4) ^ 0x29bd5e3a) >> 16, game: { sh3: f.data, name: f.name, rules: '301' }, file: Object.assign(f, { creator: 'SH3\xc6' }) }); continue; } // (3.0.1's: js/ho3-save.js)
     // 4.0.5's (js/ho4-save.js): the Mac's "NAME" (type SH4§) and Windows' "NAME.Ho!" are one format, and their battles and graphs are in a second file beside it, "NAME History", which starts with the galaxy's own number,
     // a PC's way round or the Mac's: that tells which program kept the game last. Without one, the file's type does, or the length at the galaxy's +0x354, 0 in a galaxy begun in Windows
-    if (f.data.length > 0x1c00 && (f.type === 'SH4\xa4' || view(f.data).getInt32(0) === 0x01950002)) {
+    if (f.data.length > 0x1c00 && (f.type === 'SH4\xa4' ? view(f.data).getInt16(0) === 0x195 : view(f.data).getInt32(0) === 0x01950002)) {
       const d = view(f.data), name = f.name.replace(/\.ho!$/i, ''), go = d.getInt32(0x178), mine = F.filter(h => h !== f && (h.type === 'SH4h' || !h.type) && four().orderOf(f.data, h.data)), mate = mine.find(h => h.name.toLowerCase() === name.toLowerCase() + ' history') || mine[0] || null;
       const win = mate ? four().orderOf(f.data, mate.data) === 'win' : f.type !== 'SH4\xa4' && go >= 0x1c00 && go + 0x35c <= f.data.length && d.getInt32(go + 0x354) === 0;
       games.push(half({ name, year: d.getInt16(0x7e), game: { sh4: f.data, history: mate && mate.data, name, rules: win ? '405' : 'mac405' }, file: Object.assign(f, { name, mate }) })); continue;
     }
-    if (!isGame(f.data)) { if (/^SH[45]\xb6/.test(f.type)) problem = problem || 'later'; continue; }
+    if (/^SH4\xa4/.test(f.type)) { problem = problem || 'later'; continue; } // (4.0.1's: another number, which 4.0.5 itself won't open)
+    if (!isGame(f.data)) { if (/^SH[45][\xb6\xa4]/.test(f.type)) problem = problem || 'later'; continue; }
     try { const game = records(f); games.push({ name: f.name, year: game.records.GMS1.readInt32LE(8), game, file: f }); } catch (e) { if (!e.fork) throw e; problem = 'fork'; }
   }
   return { games, problem: games.length ? null : problem };

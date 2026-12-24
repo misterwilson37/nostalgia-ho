@@ -443,7 +443,8 @@ function ourStarLook(sid) {
   if (s.owner === ME) return { base: planetSprite(p, s, s.metal), pic: planetPic(p, s, s.metal), hat: hatFor(p, s) };
   if (!k.explored) {
     if (k.battleOnly) return { base: 'battle' };
-    const coming = G.fleets.some(f => f.owner === ME && (f.to === sid || f.dest === sid));
+    // rs.comingFinal: the picture is on the star a fleet is bound for in the end, not on the stops on its way (SetPlanetTypesForStar, fleet +0x14: Mac 3.0.1 @a4fbc, Mac 4.0.5 @d020a, where one marked for scrapping doesn't count)
+    const fin = HO.rules(G).comingFinal, coming = G.fleets.some(f => f.owner === ME && (fin && f.path && f.path.length ? f.path[f.path.length - 1] === sid : f.to === sid || f.dest === sid) && !(fin === 'live' && f.scrap301));
     return { base: coming ? 'soon' : 'unknown' };
   }
   const look = { base: planetSprite(p, k, k.metal), pic: planetPic(p, k, k.metal) };
@@ -2987,6 +2988,7 @@ function doEndTurn(confirmed) {
   for (const p of HO.humans(G)) addTurnNotes(p);
   if (hotSeat()) { const first = seatOrder()[0] || me(); G.cur = first.id; save(true); handOver(first); return; }
   save(true);
+  openPlayer();
   // keep selection valid
   if (UI.selFleet != null && !G.fleets.some(f => f.id === UI.selFleet)) UI.selFleet = null;
   renderPanel(); draw();
@@ -3104,6 +3106,7 @@ function takeSeat(id) {
   const p = me();
   if (!p.alive) p.sawEnd = true;
   $('#handover').hidden = true;
+  openPlayer();
   UI.sel = firstColony(p);
   UI.selFleet = null; UI.route = null; UI.fitted = false; fit();
   addTurnNotes(p);
@@ -7766,6 +7769,7 @@ function continueGame(resumed) {
   // the game's sounds first, so its first message plays its own sound
   useSounds(soundsWanted(), () => {
     if (hotSeat()) { hideTitle(); fit(); draw(); handOver(me()); return; }
+    openPlayer();
     hideTitle(); UI.sel = openingSel(); UI.fitted = false; fit(); renderPanel(); draw();
     // 2.0 opens a game at this year's reports, from its "updated to the year" on (WINHO FUN_1050_08cf, FUN_10c0_0eca, FUN_10c0_14bd; seen in DOSBox, 23 Dec 2026),
     // the Macs' 1.2 and 2.0.1 too (InitAnnouncements @1310dc and @131044; seen in 2.0.1 in Basilisk II, 23 Dec 2026), and shows none in a year without one, the first
@@ -7779,9 +7783,13 @@ function continueGame(resumed) {
     if (T.gameLoaded) T.gameLoaded(resumed === true); // (a skin's start-up over the loaded game: the Palm's splash)
   });
 }
+// Opening a player (3.0.1's and 4.0.5's OpenPlayer: a new turn, a saved game, a seat taken): the planet list is sorted when the Preferences' Automatically
+// Sort Planet List is on (rs.openPlayer, js/rules-301.js). Not in an online game, whose turn is played from everyone's orders.
+function openPlayer() { const rs = G && HO.rules(G); if (rs && rs.openPlayer && !G.online && !G.over) rs.openPlayer(G, me(), Prefs.sortPlanets !== false); }
 // urgent (End Turn): the account's copy goes now, not within the minute
 function save(urgent) {
   if (!G) return;
+  if (!G.online && me() && HO.rules(G).noteOrders) HO.rules(G).noteOrders(G, me());
   // T.onSave(): a skin shows its saving panel when the turn's copy goes (the Amiga's "Neuer Spielstand wird gespeichert")
   if (urgent === true && T.onSave) try { T.onSave(); } catch (e) { /* (a skin's panel never stops a save) */ }
   // every game has an id (its creation time), which names its slot in Saved

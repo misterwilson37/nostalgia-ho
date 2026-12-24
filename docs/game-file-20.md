@@ -50,7 +50,7 @@ without the originals' files. The originals' saves used below are in the private
 - **Found with it, for every `.HO!` too:** who is out and who has won is told when the player opens the turn, not at End Turn (`CheckEndGame @100702`, the record's +0x40; DOS the same): the remake now adds those reports.
   A game won in an earlier year goes on, as the originals let it (`G.wonFile`).
 - ~~Open: writing one, for the original to open~~ done 23 Dec 2026, next section.
-- ~~3.0.1's (`SH3¶`) files~~ read and written since 23 Dec 2026 ("Mac 3.0.1", below). ~~4.0.5's (`SH4§`)~~ read and written since 24 Dec 2026 ("Mac 4.0.5", below). ~~Open: the remake's own games end at the win~~ they go on since 24 Dec 2026, as the originals' do (`playOn`, `js/engine.js`).
+- ~~3.0.1's (`SH3¶`) files~~ read and written since 23 Dec 2026 ("Mac 3.0.1", below). ~~4.0.5's (`SH4§`)~~ read and written since 24 Dec 2026 ("Mac 4.0.5", below). ~~Open: the remake's own games end at the win~~ they go on since 24 Dec 2026, as the originals' do (`playOn`, `js/engine.js`). **Open:** 4.0.1's and 5.x's, told apart and refused.
 
 ## There and back: Mac 1.2 and 2.0.1, DOS and Windows 2.0 (23 Dec 2026, `js/ho2-write.js`)
 
@@ -125,7 +125,10 @@ The same promise again: a game begun in the Mac's 4.0.5 or in the remake goes ei
   - a game begun in 4.0.5, at 2450: a turn here, then 54 turns there to 3000 (its battles shown as they came), and read back.
 - **Found by it, 3.0.1's writer too:** "%p has just been eliminated from the game.", which the program adds when a turn is opened and then keeps (`CheckEndGame @e0280`, 3.0.1's `@12085a`), was dropped once the game moved on. Fixed in both, 24 Dec 2026.
 - **Each computer's own intelligence** (`+0x6fe`, dealt around the game's setting) is written as it is: until later the same day the export gave them all the game's (found by `tools/saves-check.js` when it began to compare the computers' characters).
-- **Not carried exactly:** AutoPlay's settings are kept in the file but the remake doesn't take them up. In a game begun in the remake, a few working figures are written plainly, not as the program would have left them.
+- **Two readers made one, 24 Dec 2026:** two sessions had each written a 4.0.5 reader. This one was kept (it has Windows, the crossings and the History's repairs), and took from the other what its turn-by-turn comparison had proved: Auto Play on or
+  off (the box's +0x60) and the character it plays with; a decoy told by its 1 hit point; interest that already counts the ships built this turn; the names of deleted types; who is told of a gift last (+0x64); the names Peter and Howard, and 25 December,
+  among the planet pictures; the generator's seed moved on each year. With them 373 of 373 turns are exact again ("Comparing games exactly", below).
+- **Not carried exactly:** In a game begun in the remake, a few working figures are written plainly, not as the program would have left them.
 - **Checked without it** by `node tools/saves-check.js [turns] --only=mac405`, 32 games of all sizes, shapes and one or two people to 2610, and the page's Open and Export.
 - **Faults of the remake's 4.0.5 that the files showed, fixed the same day:** `docs/405-findings.md`, "Found with the saved games".
 
@@ -395,7 +398,7 @@ The files are in the private repo, `audit/game-files-20/play-by-mail/`.
 
 ## Comparing games exactly
 
-The file holds the game but not the random generator's state, so a turn played from the same file in the original and in the remake isn't the same draw. Since 23 Dec 2026
+**Mac 1.2F, done 23 Dec 2026.** The file holds the game but not the random generator's state, so a turn played from the same file in the original and in the remake isn't the same draw. Since 23 Dec 2026
 both can be given fixed dice. A copy of 1.2F is patched so that `RND(a, b)` always gives a + (b − a + 1) × F ÷ 32768, but in a battle's own shots, targets and stars, which run from the
 seed in the battle's record (private repo, `emulators/system75/ho12-pinned/`; the idea and the 3.0.1 patch are from the 3.0.1 session's). The program plays years on end from a file; then
 
@@ -420,7 +423,20 @@ person's reports with the original's next file.
 
 In the new game of seed 11 the years 2120 to 2140 are left out: one of its files was copied while the program was writing it. In the two games with a win, the remake is told to go on after it.
 
-It has been done with 1.2F only; 2.0.1, DOS, Windows and the Amiga get the same corrections because their code reads the same (`docs/12-findings.md`, "Played back and forth"), not because their turns were compared.
+1.2F's year-by-year files were not kept, so the table can't be run again without the emulator. 2.0.1, DOS 2.0, Windows 2.0 and the Amiga have not been compared: they get the same corrections because their code reads the same (`docs/12-findings.md`, "Played back and forth"), not because their turns were compared.
+
+**Mac 3.0.1, done 23 Dec 2026.** A copy of 3.0.1 patched so that `RND(a, b)` always gives `a + (b - a + 1) * F / 32768`, but in a battle's own shots, which run from the seed in the
+battle's record (private repo, `emulators/system75/ho-save/pinned/`). `node tools/save-compare.js <F> <save> <the next year's save> ...` opens the first in the remake with its dice pinned
+the same, plays the turn, writes it, and sets every field (about 3,400: money, metal, planets, fleets, ship types, technology, the computers' working figures, what each player knows, battles, reports, graphs)
+beside the program's. Three values of F, games from 2010 to 2900, and saves edited for the rare cases (supernovas, deep debt, armageddon, alliances with gifts and messages, surrender, orders): 261 turns, all exact in every field compared.
+The faults it showed: `docs/status-301.md`, "Found by playing the same saves in both". Mac 4.0.5's comparison is below. Two more things of the file: a star's supernova figure 110 is the year it blew up; the graphs' values are signed bytes.
+
+**Mac 4.0.5, done 24 Dec 2026.** `tools/save-compare-405.js`, as `tools/save-compare.js` for 3.0.1: a copy of 4.0.5 whose dice always give the same share of their range (`emulators/system75/ho-save/pinned-405/` in the private repo) saves every
+year, Auto Play giving the human's orders; the remake opens each save, plays the turn with its dice pinned the same, and every field of the two files is compared (2,800 to 11,700 a turn), the reports too. **373 turns of
+five games (2000 to 2700 or 2930, 4 to 7 players, dice at 0, 1/4, 1/2, 3/4 and the top) are all exact**, and so are 372 players' years of technology standings in the graph. The comment at the top of the tool lists the few bytes not
+compared. What it found is in `docs/status-mac405.md`, "Found by playing the same saves in both".
+
+**Run both again after any change to the rules, the engine or the save readers:** the originals' files are in the private repo (`audit/mac-3.0.1/pinned-2026-12-23/saves.tar.xz`, `audit/mac-4.0.5/pinned-2026-12-24/saves.tar.xz`).
 
 ## Open
 

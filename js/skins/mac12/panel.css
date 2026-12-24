@@ -70,10 +70,10 @@ html.mac301 #msg .card.bub301 > img.icon, html.mac301 #msg .card.bub301 > .ric30
 html.mac301 #msg .card.bub301 .ric301 img.icon { width: 32px; height: 32px; display: block; }
 html.mac301 #msg .card.bub301 .ric301 img.sp301 { position: absolute; left: 8px; top: 8px; width: 16px; height: 16px; image-rendering: pixelated; }
 html.mac301 #msg .card.bub301 .ric301 .x301 { position: absolute; inset: 0; background: linear-gradient(45deg, transparent calc(50% - 1.4px), #000 calc(50% - 1.4px), #000 calc(50% + 1.4px), transparent calc(50% + 1.4px)), linear-gradient(-45deg, transparent calc(50% - 1.4px), #000 calc(50% - 1.4px), #000 calc(50% + 1.4px), transparent calc(50% + 1.4px)); }
-html.mac301 #msg .card.bub301 .mtext { position: absolute; left: 58px; top: 8px; right: 10px; bottom: 4px; overflow: hidden; margin: 0; padding: 0; }
-html.mac301 #msg .card.bub301 .mtext p { margin: 0; font: 9px/11px Geneva, Verdana, sans-serif; color: #000; }
+html.mac301 #msg .card.bub301 .mtext { position: absolute; left: 58px; top: 9px; right: 10px; bottom: 4px; overflow: hidden; margin: 0; padding: 0; }
+html.mac301 #msg .card.bub301 .mtext p { margin: 0; font: 12px/10px 'Mac Geneva 9', Geneva, sans-serif; color: #000; } /* (Geneva 9 of the map's window, "more…" under the sentence: Jake's shots 016, 092, 108, and the program with the same saved game, 23 Dec 2026) */
 html.mac301 #msg .card.bub301 .mbtns { display: none; }
-html.mac301 #msg .card.bub301 .count { position: absolute; left: 18px; bottom: 3px; margin: 0; font: 9px/1 Geneva, Verdana, sans-serif; color: #000; opacity: 1; }
+html.mac301 #msg .card.bub301 .count { position: absolute; left: 58px; bottom: 4px; margin: 0; font: 12px/10px 'Mac Geneva 9', Geneva, sans-serif; color: #000; opacity: 1; }
 /* a budget row's outline while its name is dragged (js/skins/mac12/ui.js lowBox12) */
 .rowdrag12 { position: fixed; z-index: 50; box-sizing: border-box; border: 1px dotted #000; outline: 1px dotted #fff; pointer-events: none; }
 /* 1.2's and 2.0.1's bubble (DrawAnnounceBubble; js/skins/mac12/ui.js afterMsg) */

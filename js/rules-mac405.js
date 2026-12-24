@@ -197,7 +197,7 @@ const hall = Object.assign({}, W.hall, { rank, date, loser: () => 'Loser:' });
 // 4.0.5's list without the Windows build's own slips: the Ship Types
 // window's refund, the rank past 1,000,000 points, the Hall of Fame's year,
 // the missing colon and the technology names are right on the Mac (above).
-const MAC_SLIPS = ['poorestOut', 'designs30', 'refuelCheck', 'scrapRange', 'star0', 'keptStarNames', 'translations', 'iosFillings'];
+const MAC_SLIPS = ['keptSort', 'poorestOut', 'designs30', 'refuelCheck', 'scrapRange', 'star0', 'keptStarNames', 'translations', 'iosFillings'];
 const FIXES = W.fixes.filter(f => MAC_SLIPS.includes(f.id)).concat([
     { id: 'crossHistory', title: 'A game from the other system keeps its battles and graphs',
       text: 'The Mac’s 4.0.5 opened a game saved by Windows’ 4.0.5, but not its History file, which has its numbers the other way round, so it began an empty one: the earlier battles couldn’t be reviewed, or a later battle came up in their place, and Graph History started again. The patch reads the History file too.' },
@@ -343,6 +343,8 @@ E.registerRules('mac405', Object.assign({}, W, {
   // Tankers (class 3), then Satellites (class 5), then from a random start
   tankerTarget: true,
   techName,
+  milesAll: true, // (CheckPlateaux @d1706 adds up every colony; Windows leaves one at star 0 out)
+  cost80: true, // (the costs in the 68k's 80-bit numbers: js/rules-405.js cost80)
   shipNames: SHIP_NAMES, designName,
   welcome: WELCOME, hintTexts: HINTS_MAC, winFrom: 2010,
   // CONFIRMED (NameAStar @10244c): 2 to 7 letters (a shorter name is not

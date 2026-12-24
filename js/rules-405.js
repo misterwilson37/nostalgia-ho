@@ -167,12 +167,12 @@ const SHIP_NAMES = {
 SHIP_NAMES.decoy = SHIP_NAMES.fighter;
 // (A ruleset built on this one may name ships from its own lists, rs.shipNames,
 // and draw a human's name with other random numbers: rnd(a, b), Mac 4.0.5.)
-function nameFor(G, p, type, fifteen, rnd) {
+function nameFor(G, p, type, fifteen, rnd, left) {
   const names = E.rules(G).shipNames || SHIP_NAMES;
   const L = names[type] || names.fighter;
   const n = fifteen ? 15 : L.length;
   const at = (i) => L[i < L.length ? i : 0];
-  const used = new Set(p.designs.map(d => d.name));
+  const used = new Set(p.designs.filter(d => !d.scrapped).map(d => d.name)); if (left) used.add(left);
   const i0 = rnd ? rnd(0, n - 1) : RI(G, 0, n - 1);
   let i = i0;
   do { if (!used.has(at(i))) return at(i); i = (i + 1) % n; } while (i !== i0);
@@ -182,8 +182,13 @@ function nameFor(G, p, type, fifteen, rnd) {
 const designName = (G, p, type) => nameFor(G, p, type, false);
 // a design of 4.0.5's: always a new record, named as the computers' are
 // (FUN_004427a4, FUN_004639ba and FUN_0043a08c pass 1 to FUN_0046472b)
+// CONFIRMED (GiveTypeCoolName @73886 as MaintainShipTypes @732a0 calls it, and Windows' FUN_004639ba; the
+// running Mac 4.0.5, 23 Dec 2026): the new record is counted before it is named, so the name its place in
+// the list still holds from a type scrapped earlier counts as used too. Scrapping closes the list up and
+// leaves the last name behind it: p.oldNames, the places after the last type.
 function newDesign(G, p, spec) {
-  const d = { id: G.nextId++, type: spec.type, R: spec.R, V: spec.V, W: spec.W, S: spec.S, M: spec.M, built: 0, name: nameFor(G, p, spec.type, true), free: false };
+  const d = { id: G.nextId++, type: spec.type, R: spec.R, V: spec.V, W: spec.W, S: spec.S, M: spec.M, built: 0, name: nameFor(G, p, spec.type, true, null, (p.oldNames || [])[0]), free: false };
+  if (p.oldNames) p.oldNames.shift();
   p.designs.push(d);
   return d;
 }
@@ -505,13 +510,24 @@ function economy(G) {
   G.pactPrev405 = G.pactCur405 || snap; G.pactCur405 = snap;
   for (const p of order405(G)) pass1(G, p);
 }
+// CONFIRMED (FUN_004320f8 EndTurn; FUN_0042210e, are they allies?): as in 3.0.1, who is allied (or best buddies) is asked of the galaxy's masks
+// (+0x238, +0x288), and each player's own choices (player +0x18c2, +0x18c6) are put there in his pass 1, after a computer has planned; one who
+// goes out has none (FUN_0043bd5f). So a choice counts from the next End Turn on (23 Dec 2026; found in 3.0.1 by playing one saved game in both)
+const pactOf = (p) => ({ allies: (p.allies || []).slice(), buddies: (p.buddies || []).slice() });
+function pacts405(G) { if (!G.pact405) { G.pact405 = {}; for (const p of G.players) G.pact405[p.id] = pactOf(p); } return G.pact405; }
+const holdPacts = (G, p) => { pacts405(G)[p.id] = pactOf(p); };
+const pactsHeld = (G, a, key = 'allies') => (G.pact405 && G.pact405[a] && G.pact405[a][key]) || G.players[a][key] || [];
 function pass1(G, p) {
   // CONFIRMED: report 1012 "Year %d." opens every player's reports
   if (p.human) msg(G, p.id, `Year ${G.year + 10}.`, { icon: 'm9024', quiet: true });
+  // CONFIRMED (DoOneTurn @c039e, FUN_004320f8; the running Mac 4.0.5, 23 Dec 2026): a computer, or a person's
+  // Auto Play, plans here, when those before it have already paid their interest and their colonies
+  if (G.plan && p.alive && (!p.human || p.auto)) { G.plan(p); if (p.c0) p.c0 = E.rules(G).changes.read(G, p); G.pactCur405[p.id] = pactOf(p); }
   // CONFIRMED (@0043254a): a player who is out has its switch turned on
   // (player +0x18ca, and it stays on); each switch that is on goes into the mask
   if (p.out405 || p.surrendered) p.armageddon = true;
   if (p.armageddon) G.armMask301[p.id] = true;
+  holdPacts(G, p);
   p.oRefund = 0;
   dipAndInterest(G, p);
   deductInterest(G, p);
@@ -578,7 +594,7 @@ function deductInterest(G, p) {
 function scrapReturn(G, p) { return p.human ? (p.flags.recycle ? 7 / 8 : 3 / 4) : 1; }
 function scrap405(G, f) {
   const p = G.players[f.owner];
-  if (p.st405) p.st405.b -= fleetCount(f); // (ScrapCurrentFleet @f348a: the ships scrapped come off Total # of Ships Built)
+  // (the Statistics' Total # of Ships Built stays: only taking back ships bought this turn lowers it, ScrapCurrentFleet @f348a, engine.js unbuildShip)
   let metal = 0;
   for (const k in f.ships) { const d = getDesign(G, f.owner, +k); if (d) metal += f.ships[k] * designCost(G, d).metal; }
   if (p.human) metal = trunc(metal * (p.flags.recycle ? 7 : 3) / (p.flags.recycle ? 8 : 4));
@@ -592,7 +608,22 @@ function scrap405(G, f) {
   G.fleets.splice(G.fleets.indexOf(f), 1);
   return { metal, own };
 }
+// CONFIRMED (Windows FUN_00434534, Mac ScrapFleetsAndTypes @c1920; the running Mac 4.0.5, 23 Dec 2026):
+// as 3.0.1's (js/rules-301.js autoScrapTypes): first, with more than 15 ship types, each that no ship is
+// left of and that is older than the newest of its class is marked for scrapping, oldest first, until 15
+// would be left; a computer's as well as a person's. A preference the programs call autoScrap, on by default
+// (Windows' ini, 1; the Mac's 'Stup' 1000 +0x84, 1), which no window turns off. A decoy is a Fighter.
+function autoScrapTypes(G, p) {
+  const live = p.designs.filter(d => !d.scrapped), newest = {}, cls = (d) => d.type === 'decoy' ? 'fighter' : d.type;
+  let over = live.length - 15; if (over <= 0) return;
+  live.forEach((d, i) => { newest[cls(d)] = i; });
+  for (let i = 0; i < live.length && over > 0; i++) {
+    const d = live[i]; if (i >= newest[cls(d)] || G.fleets.some(f => f.owner === p.id && f.ships[d.id] > 0)) continue;
+    d.scrap301 = true; over--;
+  }
+}
 function scrapFleetsAndTypes(G, p) {
+  autoScrapTypes(G, p);
   const dead = new Set(p.designs.filter(d => d.scrap301 && !d.scrapped));
   const out = !!p.out405 || !!p.surrendered;
   const tally = new Map();
@@ -606,6 +637,7 @@ function scrapFleetsAndTypes(G, p) {
   }
   for (const d of dead) {
     const t = tally.get(d) || { n: 0, m: 0 };
+    const live = p.designs.filter(x => !x.scrapped); if (live.length) (p.oldNames = p.oldNames || []).unshift(live[live.length - 1].name); // (newDesign)
     d.scrapped = true; d.scrap301 = false;
     if (p.human) msg(G, p.id, `Your "${d.name}" ship type has been scrapped. ${t.n} of this type scrapped for ${num(G, t.m)} metal.`, { icon: 'm9014', quiet: true });
   }
@@ -1031,6 +1063,7 @@ const hit = (d) => HIT[clamp(d + 25, 0, 50)];
 // max(W^2 trunc(hp / 50), trunc((5W + 20) W^2 hit(W) / 300)), not divided.
 const f32 = Math.fround;
 function designCost(G, d) {
+  if (E.rules(G).cost80) return cost80(d);
   const decoy = (d.M | 0) < 0 || d.type === 'decoy';
   const M = Math.max(0, d.M | 0), Rr = d.R | 0, V = d.V | 0, W = d.W | 0, S = d.S | 0;
   const mm = f32((M + 1) / 2 + 0.5);
@@ -1051,6 +1084,23 @@ function designCost(G, d) {
   if (decoy) { money = trunc(money / 20); proto = trunc(proto / 20); metal = trunc(metal / 40); hp = 1; att = 1; }
   else att = Math.max(W * W * trunc(hp / 50), trunc((W * 5 + 20) * W * W * hit(W) / 300));
   return { money, metal, proto: Math.max(0, proto - money), protoTotal: proto, hp: Math.max(1, hp), att };
+}
+// The Mac's sums (CalcShipCosts @f48a0) are the same but kept in the 68k's 80-bit numbers (SANE's extended, 64 bits of fraction) to the end, where Windows
+// stores 32-bit ones on the way: some types come out $1 or so apart (seen in 4.0.5's own saved games, 23 Dec 2026). Fractions of whole numbers here, rounded as the 68k's are after each step.
+const near80 = (n, d) => { // n / d to 64 bits, half to even; -> [n, d]
+  if (!n) return [0n, 1n]; let e = n.toString(2).length - d.toString(2).length - 64, a = e < 0 ? n << BigInt(-e) : n, b = e > 0 ? d << BigInt(e) : d; if (a / b >> 64n) { e++; a = e <= 0 ? n << BigInt(-e) : n; b = e > 0 ? d << BigInt(e) : d; }
+  let q = a / b; const r = (a % b) * 2n; if (r > b || (r === b && q & 1n)) q++; return e < 0 ? [q, 1n << BigInt(-e)] : [q << BigInt(e), 1n];
+};
+const x80 = { mul: (a, b) => near80(a[0] * b[0], a[1] * b[1]), div: (a, b) => near80(a[0] * b[1], a[1] * b[0]), add: (a, b) => near80(a[0] * b[1] + b[0] * a[1], a[1] * b[1]), of: (v) => [BigInt(v), 1n], int: (a) => Number(a[0] / a[1]) };
+const K2381 = [0x98624dd2f1a9fbe7n, 1n << 62n], costs80 = new Map(); // (2.381 as the program holds it)
+function cost80(d) {
+  const decoy = (d.M | 0) < 0 || d.type === 'decoy', M = Math.max(0, d.M | 0), R = d.R | 0, V = d.V | 0, W = d.W | 0, S = d.S | 0, t = d.type, key = [t, decoy ? -1 : M, R, V, W, S].join(); let c = costs80.get(key); if (c) return Object.assign({}, c);
+  const { mul, div, add, of, int } = x80, mm = [BigInt(M + 2), 2n], three = of(3), B = t === 'satellite' ? mul(of(2), mul(K2381, mul(of(W + 13), of(S + 26)))) : div(mul(of(S + 17), mul(of(W + 13), mul(of(R + 10), of(V + 15)))), [155n, 4n]); let money, proto, metal, hp;
+  if (t === 'colony' || t === 'tanker') { const x = t === 'colony' ? [45000, 3000, 1000] : [22500, 1500, 500], p = add(mul(mm, B), of(x[0])); metal = int(add(div(B, mul(three, mm)), of(x[1]))); hp = int(add(div(B, three), of(x[2]))); money = int(p); proto = int(mul(mul(of(2), mm), p)); }
+  else if (t === 'bio') { metal = 0; hp = int(div(B, three)); money = int(mul(of(4), mul(of(2), B))); proto = int(mul(of(4), mul(of(10), B))); }
+  else { const p = mul(mm, B); metal = int(div(B, mul(three, mm))); hp = int(div(B, three)); money = int(p); proto = int(mul(mul(of(4), mm), p)); if (t === 'dread') { metal *= 25; hp *= 25; money *= 40; proto = money * 2; } }
+  let att = 1; if (decoy) { money = trunc(money / 20); proto = trunc(proto / 20); metal = trunc(metal / 40); hp = 1; } else att = Math.max(W * W * trunc(hp / 50), trunc((W * 5 + 20) * W * W * hit(W) / 300));
+  c = { money, metal, proto: Math.max(0, proto - money), protoTotal: proto, hp: Math.max(1, hp), att }; if (costs80.size > 20000) costs80.clear(); costs80.set(key, c); return Object.assign({}, c);
 }
 // CONFIRMED (FUN_0044e51a, the design window): Range 4 to your Range (Scout
 // +2; a Satellite's is 0), Speed 1 to yours (a Satellite's fixed at yours),
@@ -1148,7 +1198,7 @@ function battle(G, sid) {
   for (const o of ownerIds) lost[o] = (start[o] || 0) - (survivors[o] || 0);
   const planetDied = planetOwner >= 0 && s.owner !== planetOwner;
   G.stat.battles++; if (planetDied) G.stat.captures++;
-  return { ownerIds, survivors, lost, planetOwner, planetDied, startPop: pop0 / 1000, rec, reported: true };
+  return { ownerIds, survivors, lost, planetOwner, planetDied, startPop: pop0 / 1000, rec, reported: true, knows: true };
 }
 // one duel (FUN_00421430 sets it up, FUN_00422339 fights it): the attacker A
 // against the holder Dh
@@ -1187,7 +1237,7 @@ function duel(G, sid, A, Dh, rec) {
   return winner;
 }
 // CONFIRMED (GetRandomNumber @171098, RND @1710d0): the program's generator, x = (x + 1) * 69069; RND(a, b) is a + (x >> 12, unsigned) mod (b - a + 1)
-const rand405 = (seed) => { let x = seed >>> 0; return (a, b) => { x = (Math.imul(x, 69069) + 69069) >>> 0; return a + (x >>> 12) % (b - a + 1); }; };
+const rand405 = (seed) => { let x = seed >>> 0; return (a, b) => { if (a > b) return a; x = (Math.imul(x, 69069) + 69069) >>> 0; return a + (x >>> 12) % (b - a + 1); }; };
 // the fight itself (DoOneBattle @6094e, FUN_00422339), from what its record holds (js/ho4-save.js reads and writes them): the generator is set going from the record's
 // seed and put back after (the battle window's stars are drawn from the other one, aSynchRand: CalcBattleStars @642e6), so a duel can be fought again from its record,
 // here and in the program, and ends the same (ReviewBattle does just that)
@@ -1412,7 +1462,7 @@ function makeResultMessages(G, sid, x) {
     if (pop < 1 || winner === Dh) feel(Dh, A, nA === 1 ? RI(G, -30, -10) : RI(G, -200, -100));
     else if (P.ai && P.ai.att && 500 < (P.ai.att[A] || 0)) feel(Dh, A, -(P.ai.att[A] || 0));
     else feel(Dh, A, RI(G, -400, -200));
-    if (pop > 0 && !P.human && P.ai && P.ai.v301 && P.ai.style !== 2) {
+    if (pop > 0 && !P.human && P.ai && P.ai.v405 && P.ai.style !== 2) {
       if (Dh !== winner) P.ai.metalDef = P.ai.metalDef + 10 < 60 ? 60 : P.ai.metalDef + 10 < 100 ? P.ai.metalDef + 10 : 99;
       if (P.ai.metalDef < 70) P.ai.metalDef = P.ai.metalDef + 5 < 30 ? 30 : P.ai.metalDef + 5 < 100 ? P.ai.metalDef + 5 : 99;
     }
@@ -1420,7 +1470,7 @@ function makeResultMessages(G, sid, x) {
     k.pop = 0;
     if (winner === Dh) {
       resolveVictor(G, sid, Dh, x.survId);
-      if (pop === 0) { if (P.human) msg(G, Dh, `You won a battle at ${s.name}.  You lost ${nD - survN} of your ships.  ${name(A)} lost ${nA}.`, { icon: 'p3000', star: sid, battle: x.bid, won: true }); }
+      if (pop === 0) { if (P.human) msg(G, Dh, `You won a battle at ${s.name}.  You lost ${nD - survN} of your ships.  ${name(A)} lost ${nA}.`, { icon: 'p3000', star: sid, battle: x.bid, won: true }); if (AI.note) AI.note(G, P, { code: 0x40b, other: A, otherLost: nA }); }
       else if (P.human) msg(G, Dh, `${s.name} survived an enemy attack from ${name(A)}.  You lost ${nD - survN} of your ships.  ${name(A)} lost ${nA}.  You lost ${num(G, pop - planetLeft)} people.`, { icon: 'p3000', star: sid, battle: x.bid, won: true });
       if (!own) fallOnto(P, Dh);
       else {
@@ -1459,8 +1509,9 @@ function makeResultMessages(G, sid, x) {
   {
     const PA = G.players[A], PD = G.players[Dh], lostA = winner === A ? nA - survN : nA, lostD = winner === Dh ? nD - survN : nD;
     const killed = pop > 0 ? Math.max(0, winner === Dh ? pop - planetLeft : pop) : 0; // (the defender's own planet fought: its people as hit points)
-    if (PA && PA.st405) { PA.st405.d += lostA; PA.st405.ed += lostD; PA.st405.ek += killed; }
-    if (PD && PD.st405) { PD.st405.d += lostD; PD.st405.ed += lostA; PD.st405.k += killed; }
+    const sole = winner >= 0; // (nobody left: nobody is credited)
+    if (PA && PA.st405) { PA.st405.d += lostA; PA.st405.ed += sole ? lostD : 0; PA.st405.ek += killed; }
+    if (PD && PD.st405) { PD.st405.d += lostD; PD.st405.ed += sole ? lostA : 0; PD.st405.k += killed; }
   }
 }
 // CONFIRMED (FUN_0042780e): the winner's survivors of each design go back to
@@ -1879,6 +1930,7 @@ function pass2(G) {
     milestones(G, p);
     doGameEndStuff(G, p);
     if (!p.out405) pactNews405(G, p);
+    p.stand301 = E.graphStanding(G, p); // (SaveGraphInfo @d1852 ends the player's second pass, as 3.0.1's; engine recordHistory)
     for (const sid of colSlots(G, p)) restoreStarsBars(G, p, G.stars[sid]);
     setPlanetDisplayValues(G, p);
   }
@@ -2226,7 +2278,8 @@ const num405 = E.niceNum; // FUN_0042e5c2 (engine niceNum): "1,000,000", from te
 function milestones(G, p) {
   // the patch (fix 'star0'): every colony counts
   const all = E.fixed(G, 'star0');
-  let pop = 0; for (const sid of colSlots(G, p)) if ((sid > 0 || all) && G.stars[sid].owner === p.id) pop += popU(G.stars[sid]);
+  // (the Mac's CheckPlateaux @d1706 has no such slip: rs.milesAll)
+  let pop = 0; for (const sid of colSlots(G, p)) if ((sid > 0 || all || E.rules(G).milesAll) && G.stars[sid].owner === p.id) pop += popU(G.stars[sid]);
   p.popMiles = p.popMiles || 0;
   const say = (i) => { p.popMiles |= 1 << i; if (p.human) msg(G, p.id, `Congratulations, ${p.name}!   Your population now exceeds ${num405(MILESTONES[i])}!`, { icon: 'm9035', sound: 7021 }); };
   for (const chain of [[0, 1], [2, 3, 4]]) {
@@ -2248,7 +2301,8 @@ function doGameEndStuff(G, p) {
   const hasCol = colSlots(G, p).length > 0;
   const saved = G.fleets.some(f => f.owner === p.id && E.fleetHas(G, f, 'colony') && !(f.to != null && G.stars[f.to].nova >= 210));
   if (!hasCol && !saved) {
-    p.allies = []; p.savings = 0; p.metal = 0; p.tm = 0; p.oInc = 0; p.net301 = 0;
+    p.c1 = E.rules(G).changes.read(G, p); // (the change the panel shows is worked out before the end takes it all: DoOneTurn @c0c24)
+    p.allies = []; pacts405(G)[p.id].allies = []; p.savings = 0; p.metal = 0; p.tm = 0; p.oInc = 0; p.net301 = 0;
     if (!p.out405) {
       p.out405 = 1; p.alive = false;
       for (const q of E.humans(G)) {
@@ -2343,7 +2397,10 @@ function checkElimination(G) {
       }
     }
   }
-  if (!G.players.some(p => p.human && !p.out405)) for (const q of E.humans(G)) for (const s of G.stars) observe(G, q, s.id);
+  if (!G.players.some(p => p.human && !p.out405)) for (const q of E.humans(G)) {
+    for (const s of G.stars) observe(G, q, s.id);
+    q.knows405 = q.knows405 || {}; for (const o of G.players) q.knows405[o.id] = 1; // (and everybody's home: ExploreEverything @8464a)
+  }
 }
 
 // ---------- the budget panel ----------
@@ -2544,6 +2601,7 @@ const TIME_LIMIT_405 = {
   },
 };
 E.registerRules('405', Object.assign({}, D, {
+  fleetsNewestFirst: false, scrapWhole: false, budgetSlots: null, moveSlot: null, // (2.0's, not read here for 4.0.5; as 3.0.1's)
   duelSeed: 'h4', refight405, // (each duel draws a seed and is fought from it: fight405)
   boxBeforeReport: false, // (Windows 4.0.5's step, before @90255 of its all.c, selects the star, then runs the report's action; the Mac 4.0.5 keeps the older order)
   // CONFIRMED (FUN_0045a5d6; the Mac's DoVBarClick @5060c): a drag on a research bar goes round while the button is down, moved or not (rs.dragTech, js/rules-dos.js)
@@ -2608,6 +2666,8 @@ E.registerRules('405', Object.assign({}, D, {
       text: 'Windows 4.0.5 opened a game saved by the Mac’s 4.0.5, but not its History file, which has its numbers the other way round, so it began an empty one: the earlier battles couldn’t be reviewed, or a later battle came up in their place, and Graph History started again. The patch reads the History file too.' },
     { id: 'keptStarNames', title: 'Every star a winner named is in the next galaxies',
       text: 'The names winners gave stars were numbered one place late when a new galaxy was made: the first became “Hope”, the program’s own 191st name, and the last one named was never used. The patch puts every kept name in.' },
+    { id: 'keptSort', title: 'The planet list you see is the one the turn uses',
+      text: 'With Automatically Sort Planet List on, the list was sorted as your turn opened, but the sorted list was saved only if you gave an order that turn. If you gave none, the turn (and Auto Play) went by the old, unsorted list. The patch always uses the list as it is shown.' },
     { id: 'poorestOut', title: 'Players who are out don’t count as the poorest',
       text: 'A computer looking for the poorest and richest players skipped players who were out by a mark they no longer had, so an out player (with no money) usually counted as the poorest, and a computer was seldom “far the poorest”. The patch leaves out players who are out, as 3.0.1 and 5.0.5 do.' },
     { id: 'designs30', title: 'With 30 designs, the computers keep last turn’s designs',
@@ -2707,10 +2767,10 @@ E.registerRules('405', Object.assign({}, D, {
   // the turn: pass 1 for every player (economy, which runs it all on its
   // first call of a step), the moves, the battles, then the novas and pass 2
   // (pass2, run in the refuel slot)
-  economy, economyForAll: true, afterMovement: null, refuel: pass2, randomEvents: (G) => { if (G.meteors) G.meteors = {}; },
+  economy, graphStanding: true, planInPass1: true, pactsHeld, pacts405, holdPacts, economyForAll: true, surrenderInPass1: true, afterMovement: null, refuel: pass2, randomEvents: (G) => { if (G.meteors) G.meteors = {}; },
   disposable: O.disposable, projected, underfunded: undefined, battle, battleEverywhere: true,
   // CONFIRMED (FUN_004357fc): arrivals as 3.0.1's (js/rules-301.js)
-  fleetArrives: (G, f) => R301().fleetArrives(G, f), arrivalSays: () => false, canColonize: () => false, colonyShipUsedUp: false,
+  fleetArrives: (G, f) => R301().fleetArrives(G, f), arrivalSays: () => false, exploresInPass2: true, joinKeepsFuel: true, comingFinal: 'live', battlesByStar: true, fleetsInOrder: (G) => order405(G).flatMap(p => fleetList(G, p)), canColonize: () => false, colonyShipUsedUp: false,
   mineMetal, mineMoney, terraCost, terraStep, incomeU, idleTech,
   planetIncome: (G, p, s) => incomeU(popU(s), hab(p, s).H),
   exploreQuality: O.exploreQuality, planetClass: O.planetClass, observe: null, outComputersPlay: false,
@@ -2830,7 +2890,7 @@ E.registerRules('405', Object.assign({}, D, {
     taken: 'Sorry, there’s already a star named “%s.”  Please pick another name.' },
   // fleets, routes and colonies
   fleetFor, shipsAdded, builtAt, yardRoom, route, path301: path405, path405, givePath, settle, colOrder, abandon, evacuate: evacuate405, dragShare, flagScrap, flagScrapDesign, newDesign, fleetList, placeFleet,
-  terraLeft: (G, p, s) => bars(s)[0] !== -1, bars, setBars, slots301: slots, sortSlots301, colSlots, share20, keyPm, setKeyPm, giveBarPercent,
+  terraLeft: (G, p, s) => bars(s)[0] !== -1, bars, setBars, slots301: slots, sortSlots301, openPlayer: (...a) => R301().openPlayer(...a), noteOrders: (...a) => R301().noteOrders(...a), turnFrom: (...a) => R301().turnFrom(...a), colSlots, share20, keyPm, setKeyPm, giveBarPercent,
   // diplomacy and the end of the game (engine hooks): surrenders before pass 1,
   // the rest in pass 2
   processSurrenders, processHandovers: () => {}, pactNews: () => {}, shareMaps: () => {}, checkElimination, checkEveryStep: true,

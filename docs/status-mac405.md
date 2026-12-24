@@ -84,6 +84,27 @@ modern conveniences, so File > New Game… is the dialog alone and the remake's 
 gap after the digit 1: not the original's, and already gone (fontlsb.py, 20 Nov): the menu bar's clock "Fri 1:35:55 PM" now matches
 s7-67 pixel for pixel. Save: "why not allow people to save on the fly?": File > Save Game keeps a copy (Modern conveniences below).
 
+**From Mac 3.0.1's comparison (23 Dec 2026):** played beside the remake from the same saves (`docs/status-301.md`, "Found by playing the same saves in both"), 3.0.1 showed faults its 4.0.5 rules
+shared. Fixed here from 4.0.5's own code (Windows and Mac): alliances count from a player's own next pass 1 (FUN_004320f8, FUN_0042210e, FUN_0043bd5f); surrender in the first pass; exploring in the
+second; battles in the galaxy's order; a joining ship doesn't refuel; the computers' messages through the outbox. Its black-and-white map marks a fleet at a star with the same 5 x 5 grey square (`DrawOneBWStarSubProc` @112b46; from the code). ~~Open: 4.0.5 itself hasn't been compared~~ (compared 24 Dec 2026, next section). **Open:** whether Graph History's
+seven-figure scale and black-and-white icons need what 3.0.1's did.
+
+## Found by playing the same saves in both (24 Dec 2026)
+
+4.0.5 and the remake played the same 373 turns from the same saved games (`docs/game-file-20.md`, "Comparing 4.0.5's games exactly"). Each fault below was settled from 4.0.5's code and is fixed; the last run has no
+difference left. Those marked W are Windows 4.0.5's too (`js/rules-405.js`), from its own code or the Mac's twin routine.
+- W, found when the sessions' work was joined: **2.0's own settings reached 4.0.5** through the rules it inherits (`fleetsNewestFirst`, `scrapWhole`, `budgetSlots`, `moveSlot`, added to `dos` for the 1.2 comparison); switched off in `js/rules-405.js`, as 3.0.1's were.
+- W: **Each computer plans at the start of its own first pass** (`DoOneTurn` @c0142), when those before it have already paid their interest and colonies: from 2500 on the richest and the poorest it reacts to could be others.
+- W: **A person's sixteenth ship type:** past 15, unused types older than the newest of their class are scrapped, oldest first (the preference is on in both programs; `ScrapFleetsAndTypes` @c1920).
+- W: **Battles** each draw a seed and are fought from it, so either program can review the other's.
+- W: **A name left behind** by a scrapped type still counts as taken for the next one (`GiveTypeCoolName`).
+- W: **When the last person is out**, everybody's home is shown with the map (`ExploreEverything` @8464a), and the turn's change in income and metal is worked out before the end takes it all.
+- W: **"I like you."**: a message about the reader says "you" (STR# 6170.19); My Stats gives gravity and temperature against the reader's own home (`GetReportString` @1507d4).
+- W: **The Graph History's technologies** are the player's standing among those still in, as 3.0.1's (`SaveGraphInfo` @d1852).
+- **The Mac alone:** costs in 80-bit numbers (a dollar or a metal now and then); the population milestones count a colony at the first star (`CheckPlateaux` @d1706; Windows leaves it out); some reports' own words.
+- **The Mac alone: Peter's and Howard's planets.** The colour program does show PICTs 3115 and 3116 for a rich colony of a man of that name (the depth test @d0344, which the decompiled C leaves out; seen on the running program's
+  screen and in its files). The colour skin now always shows them; Full Hoedown adds them in black and white.
+
 ## How the skin is built
 
 `js/skins/mac4/ui.js` sets `window.HOMAC4V` and loads `js/skins/mac12/ui.js`, which runs as version 4.0.5: the 3.0.1 path (`V3`) with

@@ -33,7 +33,7 @@
 //   armageddon: [[first questions], [second questions]], 4.0.5's;
 //   extraNames: { lang: { stars, men, women, ships: { by class } } }, names
 //     a release in that language added (engine.js hoName);
-//   pictures: true, the Mac skins' Peter and Howard planets (js/skins/mac4).
+//   pictures: true, the black-and-white Mac 4.0.5 skin's Peter and Howard planets (js/skins/mac4; the colour one always has them).
 // 3.0.1's and 4.0.5's Hope and Ship jokes on Evacuate, 4.0.5's two Armageddon
 // questions and the w95 skin's Christmas and Peter and Howard planets are not
 // here: the originals always had them, so they are in the rules and the skins.
@@ -94,7 +94,7 @@ const AMIGA_ITEM = 'In German, the Amiga 2.0’s own names join the lists: 25 st
 const KANSAS_ITEM = (src) => `Evacuating a star named Kansas always gets “Dorothy, I guess that means we’re not in Kansas anymore”, and Hope always asks “Dost thou truly wish to abandon Hope?” (one time in three each in ${src}; the draw is still made).`;
 const SHIP_ITEM = 'Evacuating a star named Ship asks “Abandon Ship? Abandon Ship! All hands abandon ship! Women and children first!”, 4.0.5’s joke, which 5.0.5 cut and the Palm version put back.';
 const VALDEZ_ITEM = (odds, src) => `A fleet named Valdez springs a leak every time it refuels at a star (“Oh no! The Valdez has sprung a leak! …”; one time in ${odds} in ${src}; the draw is still made, and the leak still costs nothing).`;
-const PICTURES_ITEM = 'In the Mac 4.0.5 skins, a rich colony (making $30,000 or more) of a player named Peter or Howard shows Peter’s or Howard’s picture (SetPlanetTypesForStar @d020a: the Mac still compares the names, and then shows the plain rich planet; Hoedown puts Windows 4.0.5’s pictures back, the Mac’s own 3115 and 3116).';
+const PICTURES_ITEM = 'In the black-and-white Mac 4.0.5 skin too, a rich colony (making $30,000 or more) of a player named Peter or Howard shows Peter’s or Howard’s picture (SetPlanetTypesForStar @d020a: the program shows them on a colour screen, as the colour skin always does; these are the Mac’s own 3115 and 3116).';
 
 // ---- Every version's jokes (rs.hoedown.all) ----
 // Evacuating a star named Kansas, in 3.0.1 and 4.0.5 (whose Evacuate asks the remake's
