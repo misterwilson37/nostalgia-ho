@@ -412,6 +412,7 @@ The optional ruleset flags the skins read (`rs.evacuateCommand`, `rs.barScale`, 
   screens; the game's own Open and Import read the same files (`js/ho2-save.js`, 3.0.1's `js/ho3-save.js`, 4.0.5's `js/ho4-save.js`) (`docs/dos20-findings.md`, "The left panel"); `--write` turns one of the remake's back into the original's saved game (`js/ho2-write.js`)
 - `tools/saves-check.js`: plays games under the Mac 1.2, 2.0.1, 3.0.1, 4.0.5 (Mac and Windows) and DOS rules (`--only=<ruleset>`), writes them as those programs' saved games, reads them back and compares (`docs/game-file-20.md`, "There and back")
 - `tools/save-compare-20.js`: turns played by the original Mac 1.2F with fixed dice against the same turns in the remake, field by field (`docs/game-file-20.md`, "Comparing games exactly")
+- `tools/save-turns.js`: all the originals' kept turns (634, from the private repo beside this one) played again and compared, in one go: run it after a change to the rules, the engine or a save reader
 - `tools/save-compare.js`: the same for Mac 3.0.1, from saves its dice-pinned copy wrote
 - `tools/save-compare-405.js`: the same for Mac 4.0.5
 - `tools/gamefile-check.js`: the Amiga's game file (`js/gamefile20.js`: Import opens an Amiga `NAME.HO!`, and Export saves

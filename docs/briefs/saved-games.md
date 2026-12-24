@@ -30,11 +30,11 @@ Each session keeps to its own version and files. In order of what they are worth
    Owns `js/rules-original.js`, `js/ai-original.js`, `js/skins/mac5/`. The emulator is SheepShaver with Mac OS 9 (private repo, `emulators/macos9/`); if it won't run in the cloud, Jake makes the saves on his Mac: ask early.
    Also: an old branch, `claude/ccr-069e3c8b-h3ba25` (8 Dec 2026, 15 commits, mostly the mac5 skin), never reached `main`. Check whether later work covers it; take what is missing, if anything.
 2. **Windows 4.0.5, then Mac 4.0.1** ("3.x saved games work", which built the 4.0.5 comparison).
-   - First: one command that unpacks the kept 3.0.1 and 4.0.5 saves and plays all 634 turns (about 20 seconds, four at a time), so that every session can run it.
+   - ~~First: one command that unpacks the kept 3.0.1 and 4.0.5 saves and plays all 634 turns (about 20 seconds, four at a time), so that every session can run it.~~ done 24 Dec 2026: `node tools/save-turns.js`. Another version's kept saves are a line in its `SETS`.
    - Then Windows 4.0.5's own turns; whether Windows has the Mac's Peter, Howard and 25 December pictures (`look` in `js/ho4-save.js` gives them to the Mac only); 4.0.1's files; 3.0.1 and 4.0.5 with several people and with passwords; 4.0.5's alert box planet picture.
    - Owns `js/rules-405.js`, `js/rules-mac405.js`, `js/rules-301.js`, `js/ai-405.js`, `js/ai-301.js`, `js/ho3-save.js`, `js/ho4-save.js`.
 3. **Mac 2.0.1, then DOS 2.0 and Windows 2.0** ("1.2 save game testing": the same emulator, file format and tool as 1.2F).
-   - ~~First: put 1.2F's yearly files in the private repo, so that its turns can be rerun.~~ Done 24 Dec 2026: `node tools/save-compare-20.js --all ../nostalgia-ho-sources/audit/mac-1.2F/pinned-2026-12-23/saves.tar.xz` (two seconds).
+   - ~~First: put 1.2F's yearly files in the private repo, so that its turns can be rerun.~~ Done 24 Dec 2026: `node tools/save-turns.js 12`.
    - Owns `js/rules-12.js`, `js/rules-mac20.js`, `js/rules-dos.js`, `js/ai-12.js`, `js/ho2-save.js`, `js/ho2-write.js`, `js/ho-mac-save.js`, `tools/save-compare-20.js`.
 4. **The Amiga** ("1.0 & Amiga Work").
    - The two set-up faults first (`boot.sh`'s fix untried, the screenshot key), then pinned dice and turns compared. That should also settle the $3,915 and the shields level; then the colony room of 7, and the remake's own reports and battles written out.
@@ -49,7 +49,7 @@ Later, if Jake wants it: the Palm (its emulator is set up), then iOS and Android
 - **Shared files** (`js/engine.js`, `js/skins/classic/ui.js`, `tools/saves-check.js`, `docs/game-file-20.md`, `docs/STATUS.md`): small commits, pushed the same day. A new setting in `rules-dos.js` reaches every ruleset built on it: say what 3.0.1 and 4.0.5 do with it in
   the same commit (one such leak was found and fixed on 24 Dec 2026).
 - **Keep the originals' saves** in the private repo, year by year, so that a comparison can be rerun without the emulator.
-- **After any change to the rules, the engine or a save reader:** 3.0.1's 261 turns and 4.0.5's 373 still exact (`docs/game-file-20.md`, "Comparing games exactly"), `node tools/saves-check.js`, and `node tools/online-sim.js <ruleset>`.
+- **After any change to the rules, the engine or a save reader:** 1.2F's 152 turns, 3.0.1's 261 and 4.0.5's 373 still exact (`node tools/save-turns.js`; `docs/game-file-20.md`, "Comparing games exactly"), `node tools/saves-check.js`, and `node tools/online-sim.js <ruleset>`.
   The last found a fault that 634 exact turns had not.
 - `node tools/test.js <ruleset> --digest` before and after: the rulesets you didn't mean to change must give the same digests.
 
