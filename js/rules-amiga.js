@@ -264,11 +264,27 @@ function amigaEnReport(G, t) {
   for (const [re, f] of AM_EN_REPORTS) { const m = re.exec(t); if (m) return f(G, m); }
   return null;
 }
+// CONFIRMED (24 Dec 2026): the program's strings join some words with a no-break space (0xa0, texte.pff), and the reports' wrap
+// (FUN_0010f49e in the 2.0, FUN_0011056a in the 2.1: a word ends only at a plain space) keeps them on one line: the German 2.0's
+// "Sie befinden sich nun im / Jahre 2010." breaks before "Jahre" for it. The German 2.0's: 571-575 "Stufe\xa0%d", 578 "auf\xa0%s",
+// 579 "Jahre\xa0%ld", 602-603 "verliert\xa0%d"; the English 2.1's: 578 "at\xa0%s", 579 "updated\xa0to", 602 (won only) "lost\xa0%ld"
+const NBSP = '\u00a0';
+const AM_NBSP = {
+  de: [/^(Ihre \S+tech erreicht Stufe) (-?\d+\.)$/, /^(.+ besiegt Ihre Kolonie auf) (.+\.)$/, /^(Sie befinden sich nun im Jahre) (\d+\.)$/,
+    /^(Sie (?:gewinnen|verlieren) einen Kampf bei .+\. Sie verlieren \d+ Schiffe\. .+ verliert) (\d[\d.]*\.)$/],
+  en: [/^(.+ has destroyed your colony at) (.+\.)$/, /^(The game has been updated) (to the year \d+\.)$/,
+    /^(You won a battle at .+\. You lost \d+ of your ships\. .+ lost) (\d[\d,]*\.)$/],
+};
+function nbspA(t, lang) {
+  for (const re of AM_NBSP[lang] || []) { const m = re.exec(t); if (m) return m[1] + NBSP + m[2]; }
+  return t;
+}
 function reword(G, t, lang) {
   if (typeof t !== 'string') return null;
-  if (lang === 'en') return amigaEnReport(G, t);
-  if (lang === 'de') return amigaDeReport(t);
-  return null;
+  const r = lang === 'en' ? amigaEnReport(G, t) : lang === 'de' ? amigaDeReport(t) : null;
+  if (lang !== 'en' && lang !== 'de') return r;
+  const n = nbspA(r != null ? r : t, lang);
+  return n !== (r != null ? r : t) ? n : r;
 }
 
 // ---------- who is out, and who has won (rules-dos checkElimination) ----------

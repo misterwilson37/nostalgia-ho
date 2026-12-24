@@ -675,8 +675,14 @@ the title screen. The same file was then opened in the English 2.1.
     pixels from raw-start.png, the pointer and the 11 before). The stars now sit where the German 2.0 put them.
   - The 2.0 draws its prop gadgets in the old look: a white knob with a black outline over a black track (the map's bars, the fleet
     list's, Nachrichten's), where the 2.1 has a plain white knob over the dithered track. Seen on the emulator; not built yet.
-  - The 2.0 wraps "Sie befinden sich nun im / Jahre 2010." in Nachrichten where the remake wraps after "Jahre". The 2.1's wrap
-    matched in English (23 Dec); the 2.0's wrap width not read yet.
+  - ~~The 2.0 wraps "Sie befinden sich nun im / Jahre 2010." in Nachrichten where the remake wraps after "Jahre". The 2.1's wrap
+    matched in English (23 Dec); the 2.0's wrap width not read yet.~~ **Done 24 Dec 2026.** Not the width: the program's strings join
+    some words with a no-break space (0xa0, `texte.pff`), and the wrap (FUN_0010f49e in the 2.0, the 2.1's FUN_0011056a) ends a word
+    only at a plain space. The German 2.0's 571-575 ("Stufe %d"), 578 ("auf %s"), 579 ("Jahre %ld"), 602-603 ("verliert %d"); the
+    English 2.1's 578 ("at %s"), 579 ("updated to"), 602 ("lost %ld", the won battle only). `js/rules-amiga.js` nbspA joins the same
+    words in the reports as shown. DEMARS 2030 opened in the remake in German breaks both reports in Nachrichten as the 2.0 does in
+    `audit/game-files-20/demars-2030-on-the-german-2.0.png` (private repo): "…nun im / Jahre 2030." and "…auf / Gedi aus, bauen aber
+    keine Schiffe." Not checked on a screen: the English 2.1's three (no capture with them).
 
 ## Matched to the emulator, 23 Dec 2026
 
