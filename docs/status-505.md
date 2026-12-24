@@ -190,6 +190,9 @@ The rules are done (`coverage-505.md`), the display audit is finished (`node too
     `FUN_10054ba0`: 41 on the slider is 20, and the remake's galaxies were too large; not the Palm, which works it out and throws it away, nor iOS); a hint comes right after each "Year"; a game opens at the report it was saved at,
     not with "Welcome back". A message to Everyone, Allies or Best Buddies names nobody in its report, as in the program (patch `groupNames`). Online games pass the place in the dice with each player's orders (`js/online.js`).
     **Not tested:** a person's own orders inside 5.0.5 (its person only ended turns), several years a turn, alliances and best buddies between people, ring and cluster galaxies in the program itself.
+23. **The reports beside the running program's (24 Dec 2026, `js/skins/mac5/screen.js`).** Every report's picture was checked against `FUN_1009d670`, run as it stands: all right but "You now have ... Technology (3).", which had the newspaper
+    and has the technology's own picture (it is report 1003 to 1007, worded otherwise). Each picture is drawn at its own size (`FUN_100b9530`), not in a square of 48; a technology's has its new level over it in red; a year is its digits alone,
+    without the envelope; the Message History stands at its newest when a game opens or a turn ends. Seen beside 5.0.5 in SheepShaver, the game Delta in 2120. Not seen beside it: the hats of a lost battle, and the other technologies' pictures.
 
 
 ## Where it stood (26 Nov 2026; history: `mac5` has been built since, see the units)

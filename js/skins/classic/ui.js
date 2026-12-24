@@ -2175,8 +2175,10 @@ function originalLook(m) {
       .filter(o => o.look && o.len > 8).sort((a, b) => b.len - a.len);
   }
   const t = String(m.text || '').replace(/(\S) {2,}/g, '$1 '); // (4.0.5 puts three spaces after a sentence: "Congratulations, Jake!   Your population …")
-  const hit = LOOKS.find(o => o.re.test(t)) || meaning20(t);
+  let hit = LOOKS.find(o => o.re.test(t)) || meaning20(t);
   if (!hit) return null;
+  // ("You now have ... Technology (3).", 1142 to 1146, is only how 1003 to 1007 are worded: the report's number, so its picture and sound, are theirs, FUN_1009c240)
+  if (hit.i >= 142 && hit.i <= 146) hit = { i: hit.i - 139, look: (HO.DATA.reportLook || [])[hit.i - 139] || hit.look };
   let [pic, snd] = hit.look;
   const id = 1000 + hit.i;
   if (snd === 'explore') snd = m.explore === 'good' ? 6000 : m.explore === 'mediocre' ? 6002 : 6001;
