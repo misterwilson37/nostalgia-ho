@@ -50,7 +50,7 @@ without the originals' files. The originals' saves used below are in the private
 - **Found with it, for every `.HO!` too:** who is out and who has won is told when the player opens the turn, not at End Turn (`CheckEndGame @100702`, the record's +0x40; DOS the same): the remake now adds those reports.
   A game won in an earlier year goes on, as the originals let it (`G.wonFile`).
 - ~~Open: writing one, for the original to open~~ done 23 Dec 2026, next section.
-- ~~3.0.1's (`SH3¶`) files~~ read and written since 23 Dec 2026 ("Mac 3.0.1", below). ~~4.0.5's (`SH4§`)~~ read and written since 24 Dec 2026 ("Mac 4.0.5", below). **Open:** the remake's own games end at the win, where the originals can be played on.
+- ~~3.0.1's (`SH3¶`) files~~ read and written since 23 Dec 2026 ("Mac 3.0.1", below). ~~4.0.5's (`SH4§`)~~ read and written since 24 Dec 2026 ("Mac 4.0.5", below). ~~Open: the remake's own games end at the win~~ they go on since 24 Dec 2026, as the originals' do (`playOn`, `js/engine.js`).
 
 ## There and back: Mac 1.2 and 2.0.1, DOS and Windows 2.0 (23 Dec 2026, `js/ho2-write.js`)
 
