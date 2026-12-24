@@ -113,7 +113,7 @@ root.HOUI.add([
 ["The unofficial patch reads the file as DOS wrote it.", "Le patch non officiel lit le fichier tel que DOS l’a écrit.", "Der inoffizielle Patch liest die Datei so, wie DOS sie geschrieben hat.", "Resmî olmayan yama dosyayı DOS’un yazdığı gibi okur.", "El parche no oficial lee el archivo tal como lo escribió DOS."],
 ["Read it right (patch)", "La lire correctement (patch)", "Richtig lesen (Patch)", "Doğru oku (yama)", "Leerla bien (parche)"],
 ['As the original did', 'Comme l’original', 'Wie das Original', 'Özgün oyundaki gibi', 'Como el original'],
-// a DOS game in the Amiga 2.1's look (pcInAmiga21, js/skins/classic/ui.js); the refusal is the English 2.1's string 42 and the German 2.0's (assets/skins/amiga/strings.json 42; the German 2.1's not compared)
+// a DOS game in the Amiga 2.1's look (pcInAmiga21, js/skins/classic/ui.js); the refusal is the English 2.1's string 42 and the German 2.0's (assets/skins/amiga/strings.json 42), which the German 2.1 shows word for word (the emulator, 24 Dec 2026; private repo aa291389)
 ['This game was saved by Spaceward Ho! %s. The Amiga’s 2.1 opens it too, but the original couldn’t find the year in it: there is no year card, and the Reports window shows only the file’s first two reports.',
   'Cette partie a été enregistrée par Spaceward Ho! %s. La 2.1 de l’Amiga l’ouvre aussi, mais l’original n’y trouvait pas l’année : pas de carte de l’année, et la fenêtre des rapports ne montre que les deux premiers rapports du fichier.',
   'Dieses Spiel wurde von Spaceward Ho! %s gespeichert. Die 2.1 des Amiga öffnet es auch, aber das Original fand das Jahr darin nicht: Es gibt keine Jahreskarte, und das Nachrichtenfenster zeigt nur die ersten beiden Nachrichten der Datei.',
