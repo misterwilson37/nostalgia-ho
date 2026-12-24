@@ -2735,6 +2735,16 @@ E.registerRules('405', Object.assign({}, D, {
   hintTexts: HINTS405,
   maxPlayers: 20,          // CONFIRMED (FUN_00448856): 0-19 computers, 20 players
   maxHumans: 20, outfits: 20, // (outfits: icons 2000-2019, 2500-2519 a woman)
+  // "Please Identify Yourself:" (JoinCurrentGame, Mac @143b32, Windows FUN_0047537d): asked when a game is made, and when one with more than one person is
+  // opened. 11 letters of a name, 7 of a password (Mac DoPasswordDlg @143e62). Windows compares letter for letter (_strcmp, FUN_00475c60), the Mac with
+  // EqualString (js/rules-mac405.js). A name not in the game: ALRT 3080 / dialog 390, and on one computer always line 35 after it (HavePlayerTakeover
+  // @1443a8, FUN_00478362: IsSomeoneConnected).
+  login: {
+    ask: (G, people) => people > 1, name: 11, password: 7, fold: false,
+    wrong: 'Sorry, but that is not the correct password for %s.', // (Windows' string 501)
+    empty: 'Please enter your name and an optional password in the spaces provided.',
+    unknown: () => ({ alert: 3080, ask: 'The game has already started. Would you like to take over for a computer player?', no: 'No, thanks.', say: ['Sorry, but another human player must be connected to the game to allow a takeover.'] }),
+  },
   // CONFIRMED (AddNewMessage FUN_004702e1, Mac 4.0.5 @151e56: the player's +0x7cc count, 0x30-byte reports; at 80 the oldest 10 go, never
   // emptied between turns; the window FUN_004713a9 scrolls over them all, 32 pixels a row, to the current year's "Year %d." (FUN_004714c7))
   reportHistory: 80,

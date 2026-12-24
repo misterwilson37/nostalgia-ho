@@ -2313,6 +2313,18 @@ E.registerRules('301', Object.assign({}, D, {
   barLocked: barLocked301, battlePanel: D.battlePanelMac,
   maxPlayers: 20,          // CONFIRMED (doCreateGalaxyDlg @f0550): 0-19 computers
   maxHumans: 20, outfits: 20, // (outfits: icons 2000 + face, 20 of them, +500 a woman)
+  // "Please Identify Yourself:" (RegisterOrCreatePlayer @121c20): asked when a game is made, and when one is opened in the year 2000 or with more than one
+  // person in it; a game of one person goes on without a question. DoPasswordDlg @121cdc: 12 letters of a name, 8 of a password. CheckPassword @121f3c
+  // compares with EqualString (_CmpString,MARKS: capitals and accents are the same); a computer's name is refused as a wrong password is. A name not in
+  // the game: ALRT 3060 from 2001 on (CreateNewPlayer @121fee); before, the program lets one more person join, which the remake can't (its people are New
+  // Game's). A new player whose password is "Joshua" gets ALRT 3180.
+  login: {
+    ask: (G, people) => G.year < 2001 || people > 1, name: 12, password: 8, fold: true,
+    wrong: 'Sorry, but that is not the correct password for “%s”. Please try again.', empty: 'Please enter your name and an optional password in the spaces provided.',
+    unknown: (G) => G.year > 2000 ? { alert: 3060, say: ['Sorry, but the name you just typed in doesn’t match any of those in this game. Since the game has progressed past the year 2000, it’s too late to join.', 'Maybe you typed your name in wrong?'] }
+      : { say: ['Nobody in this game has that name. (In the original one more person could join now; here the people are chosen in the New Game window.)'] },
+    joined: (G, p) => /^joshua$/i.test(p.pw || '') ? { alert: 3180, say: ['>Greetings, Professor Falkein.\n\n>Would you like to play a game\n of Galaxial Thermonuclear War?'] } : null,
+  },
           // CONFIRMED (CreateGalaxy @f0004, docs/301fr-findings.md): 20 less the computers may join (the French release: 2, js/languages.js)
   maxDesigns: MAX_DESIGNS,
   chatLimit: 10,           // CONFIRMED (SendAMessage @95f14, STR# 1020.17): ten messages a turn

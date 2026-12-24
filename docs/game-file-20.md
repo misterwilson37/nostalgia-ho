@@ -491,10 +491,23 @@ remake's in every 4.0.5 (a computer's surrender, the news of who is out, the dea
 **Several people, and passwords, done 24 Dec 2026** (private repo, `audit/mac-3.0.1/people-2026-12-24/`, `audit/mac-4.0.5/people-2026-12-24/`; how, `emulators/system75/ho-save/people/`):
 
 - **3.0.1: 85 turns of four games, 4.0.5: 57 turns of four games, all exact**, every person's reports compared. Two in each are long (three or five people, from 2010, 2300 or 2320 on); in one the last two standing are allied and win; in one a person gives up every colony and fleet and is out.
-- **Passwords:** both programs opened the remake's files, refused a wrong password and took the right one. Games begun in the programs themselves by two people with passwords come back byte for byte, and the passwords are still there after a turn played here. The remake doesn't ask for them.
+- **Passwords:** both programs opened the remake's files, refused a wrong password and took the right one. Games begun in the programs themselves by two people with passwords come back byte for byte, and the passwords are still there after a turn played here. ~~The remake doesn't ask for them.~~ It does since 24 Dec 2026: next.
 - **Found and fixed:** who is out was told twice once such a file was read again (the program tells it as each person opens the turn, player +0x58; the remake as the turn ends, so its file now says it has been told); a computer's colony ship told to stay keeps its last route's turns (fleet +0x18, `GiveFleetPath`; when a person cancels a route the remake still writes 0).
 - **Not tried:** a password changed in the programs' Preferences; Windows 4.0.5 and Mac 4.0.1 with several people; the programs' own games of several people turn by turn (they have real dice); several Macs on a network.
 - One 3.0.1 game stops in 2610 in the original: with that pinned roll a radical discovery is always a bonus its player already has, and `DoSomethingRadical` @a5d4e rolls for ever. That is the pinned dice's doing.
+
+**Who is playing** (24 Dec 2026; Jake: "If the original asked, ours should ask"). "Please Identify Yourself" comes when the original brought it, with a name and a password; with modern conveniences on, nobody is asked and the remake's own "Pass the computer to…" page stands in its place.
+
+| | asked | a wrong password | a name nobody has |
+|---|---|---|---|
+| 3.0.1 (`RegisterOrCreatePlayer` @121c20) | before 2001, or with several people | ALRT 3010; capitals and accents don't count | ALRT 3060 from 2001; before, one more person may join (the remake says that its people are chosen in New Game) |
+| Mac 4.0.5 (`JoinCurrentGame` @143b32, `CheckPassword` @1440d4) | before the game starts, or with several people | line 1; capitals and accents don't count | ALRT 3080, then line 35: another person must be connected to take over for a computer, so on one computer never |
+| Windows 4.0.5 (`FUN_0047537d`, `FUN_00483770`) | the same | string 501; letter for letter (`_strcmp`) | dialog 390, then the same |
+| 5.0.5 | never (its password is hidden) | | |
+
+No name: "Please enter your name and an optional password…". A computer's name: the wrong password's line. 3.0.1 greets whoever joins with the password Joshua (ALRT 3180; not seen on the screen). The people may log in in any order; who has ended the turn may look, and nothing they
+change is kept. Preferences changes the password (3.0.1, 4.0.5). The passwords are read from the originals' files and written to them (3.0.1 header +0x160 + 9i; 4.0.5 name + 12). `rs.login` holds the rule; `askWho` in `js/skins/classic/ui.js` asks; the skins draw the box (`identifyMac`, `identifyDlg`; a skin
+without one gets a plain one). Check: `node tools/login-check.js`. 1.2, 2.0.1, DOS, Windows 2.0 and the Amiga have no `login` yet (jobs 3 and 4): 2.0.1 @101916 and Windows 2.0 `FUN_1050_1d08` ask until 2000 or with several people, 1.2F @1016c2 only while nobody has joined.
 
 **Run them all again after any change to the rules, the engine or the save readers: `node tools/save-turns.js`** (24 Dec 2026; `12`, `mac20`, `301`, `405`, `win405`, `mac401`, `301p`, `405p`, `dos` or `505` for one of them; the p's are those of several people). It unpacks the kept saves and plays all 1,874 turns, four games at a
 time, in about 40 seconds, and says which field of which turn differs. A new version's saves are a line in its `SETS`. The originals' files are in the private repo (`audit/mac-1.2F/pinned-2026-12-23/saves.tar.xz`, `audit/mac-2.0.1/pinned-2026-12-24/saves.tar.xz`, `audit/mac-3.0.1/pinned-2026-12-23/saves.tar.xz`, `audit/mac-4.0.5/pinned-2026-12-24/saves.tar.xz`).

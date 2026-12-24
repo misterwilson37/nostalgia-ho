@@ -1837,32 +1837,42 @@ function createGalaxy405(f) {
   sb.draw();
 }
 // a 4.0.5 dialog over the New Game window (itself a modal): a layer of its own, placed as the program's (place405); close() takes it away
-function layer405(dl, label) {
+function layer405(dl, label, z) {
   const a = A(), el = a.el;
-  const back = el('div', { class: 'yp301', style: 'position:fixed;inset:0;z-index:1000;display:flex;align-items:center;justify-content:center;background:rgba(0,0,0,0)' },
+  const back = el('div', { class: 'yp301', style: 'position:fixed;inset:0;z-index:' + (z || 1000) + ';display:flex;align-items:center;justify-content:center;background:rgba(0,0,0,0)' },
     el('div', { class: 'win mac12 dl20w', role: 'dialog', 'aria-modal': 'true', 'aria-label': label, style: 'background:#fff;zoom:var(--mac, 1)' }, dl));
   document.body.append(back);
   return { el: back, close: () => back.remove() };
 }
 // DLOG / DITL 4000 (201 x 197; Jake's captures 005, 189): "Please Identify Yourself:" (13, 13), "Player Name:" (13, 39) and its field (13, 65,
-// 160, 81: the New Game window's name, all of it selected), "Player Password:" (13, 91) and its field (13, 117: the remake keeps no password,
-// so it takes nothing), Cancel (39, 160), OK (117, 160, default). A name is needed (the remake's rule: a blank name keeps the one there was).
+// 160, 81: the New Game window's name, all of it selected), "Player Password:" (13, 91) and its field (13, 117), Cancel (39, 160), OK (117, 160,
+// default). A blank name: standard alert 21. Over the New Game window (Join comes next), and, 3.0.1's the same (DITL 4000), whenever the program
+// asks who is playing (T.identify: askWho, js/skins/classic/ui.js; o: { name, nameMax, pwMax, ok(name, password) -> true closes, cancel() }).
 function identify405(f) {
-  const a = A(), el = a.el, nm = f.querySelector('[name="name"]');
-  const name = el('input', { type: 'text', value: nm ? nm.value : '', maxlength: 31, 'aria-label': 'Player Name', style: at20([65, 13, 81, 160]) });
-  const pw = el('input', { type: 'password', disabled: 'disabled', title: 'The remake keeps no password', 'aria-label': 'Player Password', style: at20([117, 13, 133, 160]) });
-  const ok = () => { const v = name.value.trim(); if (nm && v) { nm.value = v; nm.dispatchEvent(new Event('change', { bubbles: true })); } L.close(); join405(f); };
+  const a = A(), nm = f.querySelector('[name="name"]'), R = a.loginRules(V4 ? 'mac405' : '301');
+  identifyMac({ name: nm ? nm.value : '', nameMax: 31, pwMax: R.password, cancel() {},
+    ok(v, pw) {
+      if (!v.trim()) { a.alertOver([R.empty]); return false; }
+      if (nm) { nm.value = v.trim(); nm.dispatchEvent(new Event('change', { bubbles: true })); }
+      a.joinPassword(pw); setTimeout(() => join405(f, pw), 0); return true;
+    } }, 50);
+}
+function identifyMac(o, z) {
+  const a = A(), el = a.el;
+  const name = el('input', { type: 'text', value: o.name, maxlength: o.nameMax, 'aria-label': 'Player Name', autocomplete: 'off', spellcheck: 'false', style: at20([65, 13, 81, 160]) });
+  const pw = el('input', { type: 'password', maxlength: o.pwMax, autocomplete: 'off', 'aria-label': 'Player Password', style: at20([117, 13, 133, 160]) });
+  const ok = () => { if (o.ok(name.value, pw.value)) { L.close(); return; } pw.value = ''; allSel405(name); }, no = () => { L.close(); o.cancel(); };
   const L = layer405(dlog20(201, 197, txt20('Please Identify Yourself:', [13, 13, 29, 193]), txt20('Player Name:', [39, 13, 55, 109]), name,
-    txt20('Player Password:', [91, 13, 108, 133]), pw, ok20('Cancel', [160, 39, 180, 97], () => L.close()),
-    el('button', { type: 'button', class: 'ok20 def20', style: at20([160, 117, 180, 175]) + ';min-width:0;padding:0', onclick: ok }, raw('span', 'OK'))), 'Please Identify Yourself');
-  name.addEventListener('keydown', (e) => { if (e.key === 'Enter') { e.preventDefault(); ok(); } if (e.key === 'Escape') { e.preventDefault(); L.close(); } });
+    txt20('Player Password:', [91, 13, 108, 133]), pw, ok20('Cancel', [160, 39, 180, 97], no),
+    el('button', { type: 'button', class: 'ok20 def20', style: at20([160, 117, 180, 175]) + ';min-width:0;padding:0', onclick: ok }, raw('span', 'OK'))), 'Please Identify Yourself', z);
+  for (const i of [name, pw]) i.addEventListener('keydown', (e) => { if (e.key === 'Enter') { e.preventDefault(); ok(); } if (e.key === 'Escape') { e.preventDefault(); no(); } });
   setTimeout(() => { name.focus(); name.select(); allSel405(name); }, 0);
 }
 // DLOG / DITL 4010, the Join window (DoNewPlayerDlg @144696: 360 x 223; Jake's captures 006, 191): "Your Name:" (8, 4) and the name (116, 4),
-// "Password:" (8, 24) and nothing after it, the picture (user item 13 at (13, 80), 74 x 74: PICT 3020, the shot's), "Skill Level:" (117, 54)
+// "Password:" (8, 24) and the password (116, 24), as typed, the picture (user item 13 at (13, 80), 74 x 74: PICT 3020, the shot's), "Skill Level:" (117, 54)
 // over five radio buttons, Novice to Expert (130, 72 .. 148), "Sex:" (260, 54) over Male (273, 80) and Female (273, 106), Cancel (208, 180),
 // Join (284, 180, default). Novice chosen when it opens (both shots). Join starts the game.
-function join405(f) {
+function join405(f, pass) {
   const a = A(), el = a.el, field = (n) => f.querySelector(`[name="${n}"]`), nm = field('name'), sk = field('w_skill'), fe = field('female');
   const SK = [['novice', 'Novice'], ['beginner', 'Beginner'], ['normal', 'Normal'], ['advanced', 'Advanced'], ['expert', 'Expert']];
   let skill = 'novice', female = fe && fe.value === '1';
@@ -1876,7 +1886,7 @@ function join405(f) {
     if (fe) { fe.value = female ? '1' : '0'; fe.dispatchEvent(new Event('change', { bubbles: true })); }
     L.close(); wait405(f);
   };
-  const L = layer405(dlog20(360, 223, txt20('Your Name:', [4, 8, 19, 104]), txt20(nm ? nm.value : '', [4, 116, 22, 315]), txt20('Password:', [24, 8, 40, 83]),
+  const L = layer405(dlog20(360, 223, txt20('Your Name:', [4, 8, 19, 104]), txt20(nm ? nm.value : '', [4, 116, 22, 315]), txt20('Password:', [24, 8, 40, 83]), raw('span', pass || '', { class: 'dt20', style: at20([24, 116, 41, 264]) }),
     pic, txt20('Skill Level:', [54, 117, 70, 202]), ...radios, txt20('Sex:', [54, 260, 70, 335]), ...sex,
     ok20('Cancel', [180, 208, 200, 266], () => L.close()),
     el('button', { type: 'button', class: 'ok20 def20', style: at20([180, 284, 200, 342]) + ';min-width:0;padding:0', onclick: go }, raw('span', 'Join'))), 'Join');
@@ -2233,7 +2243,13 @@ function give301() {
 // Ones, Review Event Battles, Give Helpful Game Play Hints, Battle Speed (its scroll bar, Fast to Slow), Fully Animated Battles, Polling
 // Time (and its seconds), Temp. in Celsius, Show Fleets Paths (`fleetPaths301`, DrawFleetPaths), Automatically Sort Planet List
 // (`rs.openPlayer`); kept as chosen with nothing to act on: Groups Shoot Together (HaveGroupShoot, to
-// be read with the battle routines); Your Password dimmed (the remake keeps none). The remake's own options: "Remake options…" (the classic window).
+// be read with the battle routines); Your Password (pass301). The remake's own options: "Remake options…" (the classic window).
+// Preferences' "Your Password:": the player's own, kept with the game at OK (rs.login; dimmed in a game by rules that have none, and in an online game)
+function pass301(r) {
+  const a = A(), L = G().online ? null : a.loginRules(), p = a.me();
+  const i = a.el('input', { type: 'password', 'aria-label': 'Your Password', autocomplete: 'off', maxlength: L ? L.password : 8, value: (L && p.pw) || '', disabled: L ? false : 'disabled', style: at20(r) });
+  i.keep = () => { if (L && i.value !== (p.pw || '')) { p.pw = i.value; a.save(); } }; return i;
+}
 function prefs405() {
   const a = A(), el = a.el, P = a.Prefs, O = (a.verOpts && a.verOpts()) || {};
   const R = (t, l, b, r) => [t, l, b, r];
@@ -2243,14 +2259,14 @@ function prefs405() {
   const hint = ck('Give Helpful Game Play Hints', R(124, 16, 140, 250), !!P.hints), paths = ck('Show Fleets Paths', R(44, 290, 60, 483), P.fleetPaths !== false), cel = ck('Temp. in Celsius (not °F)', R(64, 290, 80, 470), !!P.celsius);
   const full = ck('Fully Animated Battles', R(194, 16, 210, 192), P.fullAnim !== false), grp = ck('Groups Shoot Together', R(194, 200, 210, 392), P.groupsTogether !== false);
   const sync = () => { imp.i.disabled = rev.i.disabled = !show.i.checked; }; show.i.addEventListener('change', sync); sync();
-  const pw = el('input', { type: 'password', disabled: 'disabled', title: 'The remake keeps no password', style: at20(R(116, 298, 132, 437)) });
+  const pw = pass301(R(116, 298, 132, 437));
   // the two scroll bars (CNTL 4040, 4060): System 7.5's (sbar405)
   const bar = (r, C, key) => { const c0 = C || { min: 1, max: 10, def: 5 }; return sbar405(r, c0, P[key] != null ? P[key] : c0.def); };
   const bs = bar(R(174, 156, 190, 286), O.battleSpeed, 'battleSpeed'), po = bar(R(238, 158, 254, 288), O.poll, 'poll');
   const pv = raw('span', '', { class: 'dt20', style: at20(R(238, 334, 254, 354)) }); // (from the item's left, as Jake's System 7 capture of Preferences shows: "Slow 1   Seconds")
   po.onset = () => { pv.textContent = String(po.v); };
   const okFn = () => {
-    P.sortPlanets = sort.i.checked; P.showMsgs = show.i.checked; P.important = imp.i.checked; P.review = rev.i.checked; P.hints = hint.i.checked;
+    pw.keep(); P.sortPlanets = sort.i.checked; P.showMsgs = show.i.checked; P.important = imp.i.checked; P.review = rev.i.checked; P.hints = hint.i.checked;
     P.fullAnim = full.i.checked; P.groupsTogether = grp.i.checked; P.fleetPaths = paths.i.checked;
     P.battleSpeed = O.battleSpeed && bs.v === O.battleSpeed.def ? null : bs.v; P.poll = O.poll && po.v === O.poll.def ? null : po.v;
     if (cel.i.checked !== !!P.celsius) { P.celsius = cel.i.checked; P.temp = null; }
@@ -2521,7 +2537,7 @@ function config405(back) {
 //
 // doPreferencesDialog @1443f6 (DLOG 6150, 466 x 292; capture 197): Show Fleets Paths (4, 'Stup' +0x5c), Automatically Sort Planet List (5,
 // +0x5e), Show Event Messages (6, +0x44), Review Event Battles (7, +0x46), Fully Animated Battles (10, +0x48), Groups Shoot Together (11, +0x4a),
-// all on by default; Your Password (8: the player's, 8 letters at most, a beep past them; the remake keeps none: dimmed); Battle Speed (CNTL
+// all on by default; Your Password (8: the player's, 8 letters at most, a beep past them: pass301); Battle Speed (CNTL
 // 4040: 4 to 60, +0x52, 10: the ticks a drawn shot, rs.options.battleSpeed); Polling Time (CNTL 4060: 1 to 30 seconds, +0x40 / 60, 8; its
 // seconds in item 13 as the bar moves, PreferencesSBResponse @144720). OK keeps them, Cancel leaves them. 4.0.5's window has more (But Only
 // The Most Important Ones, Hints, Celsius) and other places. The remake's own options: "Remake options…" (not the program's).
@@ -2531,7 +2547,7 @@ function prefs301() {
   const paths = ck('Show Fleets Paths', [52, 264, 68, 457], P.fleetPaths !== false), sort = ck('Automatically Sort Planet List', [52, 16, 68, 232], P.sortPlanets !== false);
   const show = ck('Show Event Messages', [72, 16, 88, 189], P.showMsgs !== false), rev = ck('Review Event Battles', [92, 16, 108, 204], a.prefReview ? a.prefReview() : P.review !== false);
   const full = ck('Fully Animated Battles', [172, 16, 188, 192], P.fullAnim !== false), grp = ck('Groups Shoot Together', [172, 200, 188, 392], P.groupsTogether !== false);
-  const pw = el('input', { type: 'password', disabled: 'disabled', title: 'The remake keeps no password', 'aria-label': 'Your Password', style: at20([116, 272, 132, 411]) });
+  const pw = pass301([116, 272, 132, 411]);
   const BS = O.battleSpeed || { min: 4, max: 60, def: 10 }, PO = O.poll || { min: 1, max: 30, def: 8 };
   const val = (C, k) => { const v = P[k]; return v != null && v >= C.min && v <= C.max ? v : C.def; };
   const bs = sbar405([152, 156, 168, 286], { min: 4, max: 60 }, val(BS, 'battleSpeed')), po = sbar405([228, 160, 244, 290], { min: 1, max: 30 }, val(PO, 'poll'));
@@ -2539,7 +2555,7 @@ function prefs301() {
   const pv = raw('span', '', { class: 'dt20', style: at20([228, 336, 244, 356]) });
   po.onset = () => { pv.textContent = String(po.v); };
   const okFn = () => {
-    P.fleetPaths = paths.i.checked; P.sortPlanets = sort.i.checked; P.showMsgs = show.i.checked; P.review = rev.i.checked; P.fullAnim = full.i.checked; P.groupsTogether = grp.i.checked;
+    pw.keep(); P.fleetPaths = paths.i.checked; P.sortPlanets = sort.i.checked; P.showMsgs = show.i.checked; P.review = rev.i.checked; P.fullAnim = full.i.checked; P.groupsTogether = grp.i.checked;
     P.battleSpeed = bs.v === BS.def ? null : bs.v; P.poll = po.v === PO.def ? null : po.v;
     a.savePrefs(); a.closeModal(); a.renderPanel(); a.draw();
   };
@@ -3073,8 +3089,8 @@ new MutationObserver((ms) => {
   if (!document.documentElement.classList.contains('mac301')) return;
   for (const m of ms) for (const n of m.addedNodes) if (n.nodeType === 1 && n.classList && (n.classList.contains('scrim') || n.classList.contains('win')) && (n.matches('.win.dl20w, .win:has(.origdlg)') || n.querySelector('.win.dl20w, .origdlg'))) snapTitles301(n);
 }).observe(document.documentElement, { childList: true, subtree: true });
-function alert301(id, acts = [], done) {
-  const G3 = ALERTS301[id], D = (window.HOLANG && HOLANG.mac301En.DITL[String(id)]) || [];
+function alert301(id, acts = [], done, own, words) {
+  const G3 = own || ALERTS301[id], D = words || (window.HOLANG && HOLANG.mac301En.DITL[String(id)]) || [];
   if (!G3) return alertById301std(id, D);
   const a = A(), el = a.el, [w, h, R] = G3, btns = [];
   const close = (i) => { back.remove(); if (acts[i]) acts[i](); if (done) done(); };
@@ -3092,6 +3108,9 @@ function alert301(id, acts = [], done) {
 }
 function alertById301std(id, D) { std301(D.filter(x => x[0] === 'text').map(x => x[1]).join(' '), null, NOTSEEN301.has(+id) ? 'mac301-alerts-not-seen' : null); } // (inferred: the "i" on the alerts no capture has shown)
 const alertById301 = (id) => alert301(id);
+// the login's own alerts (T.programAlert; rs.login): 3.0.1's 3060 and 3180, 4.0.5's 3080, at their DITLs' places
+const LOGIN301 = { 3060: [301, 206, [[162, 207, 182, 265], [13, 13, 80, 290], [120, 17, 194, 91], [92, 13, 112, 284]]], 3180: [240, 131, [[96, 172, 116, 230], [16, 8, 87, 230]]], 3080: [300, 101, [[60, 116, 80, 195], [60, 216, 80, 274], [8, 12, 46, 292]]] };
+function loginAlert301(id, acts) { return LOGIN301[id] ? alert301(id, acts, null, LOGIN301[id], HOLANG[V4 ? 'mac405En' : 'mac301En'].DITL[String(id)]) : null; }
 // DoGalaxyMenu @f3ece-f4110, 3.0.1's Abandon Planet: turning the mark on asks by the star's name and the colony's income (the slot's +6,
 // s.oInc): "Hope" ALRT 3020, "Ship" 3030, an income of 0 or more 3410, between -$7,500 and 0 3420, else nothing; item 1 goes on. Turning it
 // off asks nothing. (A new colony starts at -$7,501, so it goes without a question: SheepShaver, 6 Dec, 301c-alert3410 and 3420.) Mac 4.0.5's
@@ -5941,6 +5960,8 @@ if (V3) {
   // (the battle window's canvas text needs its bitmap faces loaded before its first frame)
   try { if (document.fonts) { document.fonts.load(SYS3); document.fonts.load(GEN93); if (V4) { document.fonts.load("12px 'Mac Geneva 9 Bold'"); document.fonts.load("12px 'Mac Geneva 9'").then(() => { const a = A(); if (a && a.G) a.renderPanel(); }); } } } catch (e) { /* (an old browser draws with the fallbacks) */ }
   window.HOMAC301 = {
+    identify: (o) => { if (!G()) return false; identifyMac(o, 50); return true; }, // (over the blank page, under the alerts)
+    programAlert: (id, acts) => (G() ? loginAlert301(id, acts) : null),
     ...(V4 ? { youWonLayout: (kind, Y, done) => (own() && G() ? youWon405(kind, Y, done) : false), nameStarLayout, confirm: (text, yes, labels) => (own() && /armageddon|losing big time|sissy way|ultimate feeling|laughing matter|really late|not launching/.test(String(text)) ? armAsk405(text, yes, labels) : false) } : {}),
     // (3.0.1: the Armageddon alerts and Name a Star are 4.0.5's (ALRT 3240-3255, DLOG 4050: the same items and sizes, audit dialogs-301.tsv);
     // You Won and You Lost 2.0.1's ALRT 5040 / 5050 and their colour twins (Jake's shots 149-195))

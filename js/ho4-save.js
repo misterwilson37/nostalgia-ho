@@ -227,6 +227,7 @@ let convert = function (M, opts = {}) {
   order.forEach((i, id) => {
     const Q = F.P[i], p = G.players[id]; if (!Q) throw new Error(`the file has no record of player ${i}`);
     const R = Q.rec, P = view(R), w = (o) => P.getInt16(o), l = (o) => P.getInt32(o), human = seats.includes(i);
+    if (human) p.pw = pstr(F.box, 0x1de + 24 * i + 12, 8); // (the password: rs.login)
     Object.assign(p, { name: human ? persons[id].name : pname(i), female: woman(i), face: g8[0x318 + i], alive: inGame(i), surrendered: false, out405: status(i), homeT: w(0x30) / 10, homeG: w(0x32) / 100, homeStar: X(0x24 + 2 * i), start: skill(i), skill: skill(i),
       tm: l(0), oInc: l(4), lastGross: l(4), net301: l(8), lastNet: l(8), lastIncome: l(8) - l(0x14), savings: l(0x10), oInterest: l(0x14), lastInterest: l(0x14), lim405: l(0x18), metal: l(0x1c), oRefund: l(0x20), chg: { metal: l(0x24), money: 0, income: l(0xc) },
       surrenderTo: w(0x5a) < 0 ? null : w(0x5a) >= nP ? -1 : to(w(0x5a)), armageddon: w(0x18ca) !== 0, allies: mask(l(0x18c2)).filter(q => q !== id), buddies: mask(l(0x18c6)).filter(q => q !== id), flags: {}, designs: [], inbox: [], reportLog: [], hist: [], news: [], spentThisTurn: [], auto: human && (B.getInt32(0x60) >> i & 1) === 1, // (Auto Play, CheckOnAutoplay @14114a)
@@ -359,7 +360,7 @@ function build(G, kept) {
   const ends = (o, i, p) => { S.s(o, 12, p.name); B.s(0x1de + 24 * i, 12, p.name); if (fresh) S.b(o + 12, 0); };
   for (const i of SEATS) {
     const p = seat[i], a = 0x10 + 24 * i; if (!p) { if (fresh) { if (i < nP + 3) S.s(a, 13, SEATNAMES[i - nP]); S.l(0x238 + 4 * i, 1 << i).l(0x288 + 4 * i, 1 << i).b(0x318 + i, i).b(0x32c + i, 255); } continue; }
-    const k = Math.max(0, SKILLS.indexOf(p.skill || p.start)), c = cur[p.id] || {}; ends(a, i, p); S.w(a + 0x14, p.female ? 500 : 0).w(a + 0x16, k); B.w(0x1de + 24 * i + 0x14, p.female ? 500 : 0).w(0x1de + 24 * i + 0x16, k).b(0x3be + i, p.human ? 0 : 1);
+    const k = Math.max(0, SKILLS.indexOf(p.skill || p.start)), c = cur[p.id] || {}; ends(a, i, p); if (p.human) B.s(0x1de + 24 * i + 12, 8, p.pw || ''); S.w(a + 0x14, p.female ? 500 : 0).w(a + 0x16, k); B.w(0x1de + 24 * i + 0x14, p.female ? 500 : 0).w(0x1de + 24 * i + 0x16, k).b(0x3be + i, p.human ? 0 : 1);
     S.l(0x238 + 4 * i, p.out405 ? 0 : bitsOf(c.allies) | 1 << i).l(0x288 + 4 * i, bitsOf(c.buddies) | 1 << i).w(0x2dc + 2 * i, !out(p) ? 0 : p.out405 || p.outYear || 1).b(0x318 + i, p.face || 0).b(0x340 + i, p.human ? 0 : 1); if (fresh) S.b(0x304 + i, p.human ? 1 : 0).b(0x32c + i, p.human ? 255 : nC);
     B.w(0x84 + 10 * i, p.human && !out(p) && (G.done || []).includes(p.id) ? year + 1 : year).w(0x88 + 10 * i, 0).l(0x8a + 10 * i, 0);
   }

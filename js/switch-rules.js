@@ -17,6 +17,7 @@
   const E = root.HO || require('./engine.js');
   const GROUPS = [
     { id: '2.0', rules: ['10', '12', 'mac20', 'dos', 'amiga'], stop: null, adopt: adopt20 }, // ('dos' is Windows 2.0's rules too; 3.0.1 has Radical, alliances, gifts and novas, so it stays by itself)
+    { id: '4.0.5', rules: ['mac405', '405'], stop: null, adopt: adopt405 },
   ];
 
   // 1.0, 1.2, 2.0.1, DOS and Windows 2.0, Amiga 2.0: one record of the game in all of them (js/rules-dos.js, which the others are built on)
@@ -28,6 +29,14 @@
       else if (!logs(from) && p.human) p.log20 = { n: Math.min(48, (p.reportLog || []).length + (p.inbox || []).length), w: Array(10).fill(0), t: G.turn, i: (p.inbox || []).length, defer: [], pend: [] };
     }
     if (to === '10') { G.opts.fast10 = !!G.opts.fast10; if (G.opts.scouts10 == null) G.opts.scouts10 = true; } // (1.0's two options of its own, as its New Game window has them)
+  }
+
+  // Mac and Windows 4.0.5: one record of the game (js/rules-mac405.js is built on js/rules-405.js). What only the Mac keeps stays where it is, for the way back: the
+  // year of its joke about the monitor (p.colorJoke; a game from Windows has none, and engine.js draws one without the game's dice) and G.rsA, its second row of dice,
+  // begun when it is first asked for. A game of Mac 4.0.1's (G.v401, its own few rules) is played by 4.0.5's while it is Windows', and by 4.0.1's again back on the Mac
+  function adopt405(G, from, to) {
+    if (to === '405' && G.v401) { delete G.v401; G.was401 = true; }
+    if (to === 'mac405' && G.was401) { delete G.was401; G.v401 = true; }
   }
 
   const groupOf = (id) => GROUPS.find(g => g.rules.includes(id)) || null;

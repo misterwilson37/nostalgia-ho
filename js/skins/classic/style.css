@@ -101,7 +101,10 @@ h3.scaleflip { cursor: pointer; }
 .clock:hover { background: #fff; }
 .clock:focus-visible { outline: 3px solid var(--gold); outline-offset: 2px; }
 /* windows */
-.scrim { position: fixed; inset: 0; background: rgba(4,3,12,.55); display: grid; place-items: center; z-index: 50; padding: 12px; }
+/* (darkened only with modern conveniences on: dimPops, js/skins/classic/ui.js. Not behind a window that covers the page in black itself, a wait box or a login box, whose page is blank) */
+html.dimpop .scrim:not(:has(.cg-dos, .w95busy)):not(.loginbox), html.dimpop .ios-gscrim { background: rgba(4,3,12,.55) !important; }
+.loginbox label { display: grid; gap: 2px; margin: 6px 0; }
+.scrim { position: fixed; inset: 0; background: transparent; display: grid; place-items: center; z-index: 50; padding: 12px; }
 .win { max-width: 100%; max-height: calc(100% - 10px); display: flex; flex-direction: column; width: 420px; }
 .win.small { width: 360px; } .win.mid { width: 560px; } .win.wide { width: 820px; }
 .wtitle { display: flex; align-items: center; gap: 8px; }

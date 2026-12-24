@@ -250,8 +250,8 @@ letting go at speed: four runs in four pass (three in four had failed), as do ma
     there, the bar 1 to 4 below, the money pane 4 to 38, the players and budget below) and puts it back to 129 when less than 85 would be left.
     `dragBar301`, kept with the Preferences.
 
-**(e) Not built by choice** (no change unless Jake asks): the System 7 file boxes, Personalize, Please Identify Yourself and the new
-player box (the remake sets players at New Game: the Ho! menu's "New game options…"), Balloon Help and the Application menu (their
+**(e) Not built by choice** (no change unless Jake asks): the System 7 file boxes, Personalize, ~~Please Identify Yourself~~ (24 Dec 2026: asked as 3.0.1
+asks it, `docs/game-file-20.md`, "Who is playing") and the new player box (the remake sets players at New Game: the Ho! menu's "New game options…"), Balloon Help and the Application menu (their
 icons are drawn, 7 Dec: shot 012's pixels in colour, the 1-bit icons in black and white; the menus don't open), printing, network and file alerts, the save question (the remake saves by
 itself; File > Save keeps a copy to come back to, 7 Dec: `saveCopy`); the bubble's Review button is hidden (battles open from the Report
 Window).
@@ -375,7 +375,7 @@ another version.
 | Name the new galaxy (System 7's file box) | 004, 164 | system | n/a | **not built** (23 Nov): the remake names the galaxy in New Game and saves by itself; a System 7 Standard File box (the folder pop-up, the list, Eject, Desktop, New folder, the name field, Save) would go in every Mac 2.0.1-4.0.5 skin |
 | Open a game (System 7's file box) | 010 | system | n/a | **not built**: as above (Open lists the remake's saves in its own window) |
 | Create New Galaxy | 005, 006, 165 | DLOG 6080 | differs | **done** (`createGalaxy301`): DITL 6080's rectangles; the four lists with Cluster and Diabolical, the computers' number and slider, Years Per Turn… and its years, Alliances, Cancel, Create. File > New… shows it alone (7 Dec, `cgDress`): the program's dialog frame, placed as shots 005, 006 and 165 show it (frame at (84, 56), `place405`'s rule: DLOG 6080 has no position word), frame and items on shot 006's pixels; the remake's own choices in the Ho! menu's "New game options…" |
-| Please Identify Yourself | 007, 011 | DLOG 4000 | same | not built, as in the 2.0.1 skins (a game file shared between machines; the remake's players are set at New Game) |
+| Please Identify Yourself | 007, 011 | DLOG 4000 | same | **done** 24 Dec 2026 (`identify`, DITL 4000's places; `RegisterOrCreatePlayer` @121c20 decides when): name and password, its alerts 3010, 3060, 3180 and line 26 |
 | New player: name, skill, sex | 008 | DLOG 4010 | differs | not built (as 4000): the skill is New Game's, the sex the Preferences' |
 | Play alone or wait for more humans | 015, 166 | ALRT 3230 | same window, items differ | **done** (`playAlone301`): asked at the year-2000 End Turn with one human until Continue (`EndTurnMenuCall` @120da4, the header's +6 byte); Wait leaves the turn unended, as `CheckTurnDone` does. ALRT 3070 (two humans or more) is not shown: the hot seat hands over instead |
 | Status box (Writing Game File, Pass N for Player N, Battle Stage) | 017-019, 169-174 | DLOG 7000 | items same, window differs | **done**: 2.0.1's `status20` (the same items) in the colour Mac's frame (`html.col20`), "Writing New Game File..." (STR# 4000.1) after Create, the passes at each End Turn |
