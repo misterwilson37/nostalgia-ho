@@ -246,6 +246,11 @@ Read from the Amiga 2.1 English 1.05 (`decompiled/amiga-2.1-en-1.05`):
   - Report code 10's year moves between its two places when a file crosses platforms. DOS writes it as a word at +2; the Amiga
     reads a long at +4 (FUN_0010ecd8).
   - A record's room is written as the count, unless the file came from the same platform (see below).
+  - The fleets in the list's order, 24 Dec 2026: the file holds a player's fleets newest first, as the program lists them (the
+    English 2.1 and the German 2.0 both list DEMARS 2010's in the file's order); the reader puts them in the remake's oldest first,
+    as `js/ho2-save.js` does a PC file's, and the writer writes them in `rs.fleetList`'s order. Until then the reader kept the file's
+    order, and once the 2.0 rules listed fleets newest first (the other session, 23 Dec 2026), an Amiga file's list came out the wrong
+    way round: the colony ship first, where the originals show the scouts.
 - **Not carried yet:**
   - ~~The reports don't go into the remake's inbox~~: they do, with the battles, 23 Dec 2026 (above).
   - ~~A fleet on a path of several stars is written with its next star and its final one only~~: that is all the file holds; the

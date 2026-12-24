@@ -373,7 +373,10 @@ function toGame(HO, buf, opts) {
         defDom: at(0x4be), attDom: at(0x4bc), aggr: at(0x4c0), style: at(0x4c2), metalF: at(0x4c4), saving: at(0x4c6), satShield: at(0x4c8),
         tw: { range: at(0x4b2), speed: at(0x4b4), weapons: at(0x4b6), shields: at(0x4b8), mini: at(0x4ba), radical: 0 } });
     }
-    // the fleets (NewFleet, MoveShips, GiveFleetPath): one design and a count each
+    // the fleets (NewFleet, MoveShips, GiveFleetPath): one design and a count each. The file holds the player's list, newest first, as
+    // the program shows it (the English 2.1 and the German 2.0 list DEMARS 2010's fleets in the file's order, 24 Dec 2026); G.fleets is
+    // the oldest first (rs.fleetList turns it round, rules-dos fleetList20), so they go in from the end, as js/ho2-save.js does a PC's
+    const mine0 = G.fleets.length;
     for (const fl of FL.slice(0, P.nFleets)) {
       const d = p.designs[fl.design]; if (!d || fl.count <= 0) continue;
       const f = { id: G.nextId++, owner: p.id, star: fl.star >= 0 ? fl.star : null, from: null, to: null, dist: 0, prog: 0, ships: { [d.id]: fl.count },
@@ -396,6 +399,7 @@ function toGame(HO, buf, opts) {
       if (fl.dest >= 0 && f.path) f.routeTo = fl.dest;
       G.fleets.push(f);
     }
+    G.fleets.push(...G.fleets.splice(mine0).reverse());
     p.inbox = [];
   });
   // the battles and the reports (23 Dec 2026: until then neither came in)
@@ -505,8 +509,9 @@ function fromRemake(HO, G, le) {
         qd: [0, 1, 2].map(j => q[j] ? dIndex(q[j].d) : -1), qn: [0, 1, 2].map(j => q[j] ? q[j].n : 0), star: s.id, w2e: 1 };
     }).filter(Boolean);
     // the fleets: one design each (a remake fleet of several designs is written as one fleet a design)
-    const flts = [];
-    for (const f of G.fleets) {
+    // (in the list's order, newest first: rs.fleetList, as the reader takes them)
+    const flts = [], fOrder = HO.rules(G).fleetList ? HO.rules(G).fleetList(G, p) : G.fleets.filter(f => f.owner === p.id).reverse();
+    for (const f of fOrder) {
       if (f.owner !== p.id) continue;
       for (const k in f.ships) {
         const d = live.find(x => x.id === +k); if (!d || !(f.ships[k] > 0)) continue;
