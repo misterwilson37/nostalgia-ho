@@ -10,10 +10,10 @@ every field is compared, until the remake is as close to the originals in as man
 | Version | Opens and exports | Tried in the running original | Turns compared field by field, dice pinned |
 |---|---|---|---|
 | Mac 1.0 | no program exists | | |
-| Mac 1.2F | yes | yes | **176, all the same** |
-| Mac 2.0.1 | yes | yes | **166, all the same** |
+| Mac 1.2F | yes | yes | **178, all the same** |
+| Mac 2.0.1 | yes | yes | **272, all the same** |
 | DOS 2.0 | yes | yes | **220, all the same** (24 Dec 2026) |
-| Windows 2.0 | yes | yes | **216, all the same** (24 Dec 2026) |
+| Windows 2.0 | yes | yes | **236, all the same** (24 Dec 2026) |
 | Amiga 2.0, 2.1 | yes, but the remake's own reports and battles aren't written | yes | no |
 | Mac 3.0.1 | yes | yes | **261, all the same** |
 | Mac 4.0.5 | yes, with the History | yes | **373, all the same** |
@@ -39,15 +39,16 @@ Each session keeps to its own version and files. In order of what they are worth
    - Owns `js/rules-405.js`, `js/rules-mac405.js`, `js/rules-301.js`, `js/ai-405.js`, `js/ai-301.js`, `js/ho3-save.js`, `js/ho4-save.js`.
 3. **Mac 2.0.1, then DOS 2.0 and Windows 2.0** ("1.2 save game testing": the same emulator, file format and tool as 1.2F).
    - ~~First: put 1.2F's yearly files in the private repo, so that its turns can be rerun.~~ Done 24 Dec 2026: `node tools/save-turns.js 12`.
-   - ~~Mac 2.0.1~~ done 24 Dec 2026: 166 turns, `node tools/save-turns.js mac20`; what it found, `docs/mac201-findings.md`, "Found by playing the same saves in both".
+   - ~~Mac 2.0.1~~ done 24 Dec 2026: 272 turns, `node tools/save-turns.js mac20`; what it found, `docs/mac201-findings.md`, "Found by playing the same saves in both".
    - ~~DOS 2.0~~ done 24 Dec 2026: 234 turns, `node tools/save-turns.js dos`; what it found, `docs/dos20-findings.md`, the section of the same name.
-   - ~~Windows 2.0~~ done 24 Dec 2026: 235 turns, `node tools/save-turns.js win20`; no difference from DOS's rules. ~~Switching rules~~ built for the 2.0 group (below).
+   - ~~Windows 2.0~~ done 24 Dec 2026: 236 turns, `node tools/save-turns.js win20`; no difference from DOS's rules. ~~Switching rules~~ built for the 2.0 group (below).
    - ~~Left: ask for the name and password where 1.2, 2.0.1, DOS and Windows 2.0 ask (a `login` in the ruleset, as `js/rules-301.js` has, and `p.pw` read and written; `docs/game-file-20.md`, "Who is playing"). `js/ho2-save.js` still warns that the remake has no passwords.~~ Done 24 Dec 2026 (1.2 asks no password and never on opening, so it has none; same section). Nothing is left in this job.
    - ~~The computers' own lists of reports weren't kept or compared, though the turns were called exact in every field~~ done 24 Dec 2026, for this group and the Amiga (job 4), Jake's word: `docs/game-file-20.md`, "The computers' reports".
    - Owns `js/rules-12.js`, `js/rules-mac20.js`, `js/rules-dos.js`, `js/ai-12.js`, `js/ho2-save.js`, `js/ho2-write.js`, `js/ho-mac-save.js`, `tools/save-compare-20.js`.
 4. **The Amiga** ("1.0 & Amiga Work").
    - ~~The two set-up faults first (`boot.sh`'s fix untried, the screenshot key)~~ done 25 Dec 2026 (private repo 22ab3c9e: `boot.sh` tried with a bad overlay left in place; the program's quit was the licence's ghosted Ok, now `licence.sh`; `cap.sh` holds the keys and retries; boot, licence, open and eight shots in a row all worked). Then pinned dice and turns compared: ~~begun~~ 24 Dec 2026 (`docs/game-file-20.md`, "Comparing games exactly", the Amiga; private repo `emulators/amiga/pinned/`): the $3,915 is the Amiga's truncated logarithm in the income (`wholeLn`, set), the shields level not seen yet; 9 turns, ~~one field off (a person's metal defence after a battle, rules-dos: given to Jake)~~ all exact since 24 Dec 2026 (job 3's `p.def20`, the person's record kept); 8 turns on Auto Play, ~~all agree but the singular class word~~ all exact since 24 Dec 2026 (the class word singular, with Jake's OK for the Amiga's block of `js/languages.js`); the remake's own battles written out, byte for byte, for duels fought from a seed (~~an Amiga `duelSeed` in rules-dos needed for play~~ set in rules-amiga, 24 Dec 2026); then ~~the colony room of 7~~ (24 Dec 2026: room 7 with an empty seventh slot opens and plays in the 2.1, `docs/game-file-20.md`), and ~~the remake's own reports and battles written out~~ both written, 24 Dec 2026 (every report record of the 17 pinned turns agrees; a computer's reports still open).
    - The German 2.0's looks after that: ~~the fleet list's rows~~ (done 24 Dec 2026: its opening state and scroll), ~~the old scroll bars~~ (built 24 Dec 2026 for the map, Nachrichten and the fleet list), ~~the Nachrichten wrap~~ (done 24 Dec 2026: the program's no-break spaces; Nachrichten's whole list too), the menus and dialogs not yet tried.
+   - ~~The 2.0 and the 2.1 as two versions, each in every language~~ (Jake, 24 Dec 2026; done 24 Dec 2026: skins `amiga` and `amiga21`, `docs/amiga-skin.md`); the 2.1 in German seen on the emulator 24 Dec 2026; left: the 2.1's opening (its clock box and credit lines).
    - Left: the Amiga's name and password window (`showEntry`) drops what is typed; the same `login` is ready for it.
    - Owns `js/rules-amiga.js`, `js/skins/amiga/`, `js/gamefile20.js`, `tools/amiga-captures.js`, `tools/gamefile-check.js`. A fault in the shared 2.0 rules (`js/rules-dos.js`) goes to job 3.
 
@@ -59,7 +60,7 @@ Each session keeps to its own version and files. In order of what they are worth
 - **Shared files** (`js/engine.js`, `js/skins/classic/ui.js`, `tools/saves-check.js`, `docs/game-file-20.md`, `docs/STATUS.md`): small commits, pushed the same day. A new setting in `rules-dos.js` reaches every ruleset built on it: say what 3.0.1 and 4.0.5 do with it in
   the same commit (one such leak was found and fixed on 24 Dec 2026).
 - **Keep the originals' saves** in the private repo, year by year, so that a comparison can be rerun without the emulator.
-- **After any change to the rules, the engine or a save reader:** 1.2F's 176 turns, 2.0.1's 166, DOS 2.0's 234, Windows 2.0's 235, 3.0.1's 261, 4.0.5's 373 (Mac) and 289 (Windows) 4.0.1's 240, several people's 85 (3.0.1), 57 (Mac 4.0.5), 50 (4.0.1) and 23 (Windows 4.0.5), the originals' own games' 23 (3.0.1) and 23 (4.0.5), and one game on two Macs over a network, 15 (3.0.1) and 32 (4.0.5), 5.0.5's 185, 103 (`505o`) and 33 of several people (`505p`), and the Palm's 61 still exact (`node tools/save-turns.js`; `docs/game-file-20.md`, "Comparing games exactly"), `node tools/saves-check.js`, and `node tools/online-sim.js <ruleset>`.
+- **After any change to the rules, the engine or a save reader:** 1.2F's 178 turns, 2.0.1's 272, DOS 2.0's 234, Windows 2.0's 236, 3.0.1's 261, 4.0.5's 373 (Mac) and 289 (Windows) 4.0.1's 240, several people's 85 (3.0.1), 57 (Mac 4.0.5), 50 (4.0.1) and 23 (Windows 4.0.5), the originals' own games' 23 (3.0.1) and 23 (4.0.5), and one game on two Macs over a network, 15 (3.0.1) and 32 (4.0.5), 5.0.5's 185, 103 (`505o`) and 33 of several people (`505p`), and the Palm's 61 still exact (`node tools/save-turns.js`; `docs/game-file-20.md`, "Comparing games exactly"), `node tools/saves-check.js`, and `node tools/online-sim.js <ruleset>`.
   The last found a fault that 634 exact turns had not.
 - `node tools/test.js <ruleset> --digest` before and after: the rulesets you didn't mean to change must give the same digests.
 
@@ -75,7 +76,7 @@ only to rules that have the same things in them (ship types, technologies, allia
 | 4.0.5 | Mac, Windows | Dreadnoughts, Tankers and Biologicals as well |
 | 5 | 5.0.5, Palm, iOS, Android | 4.0.5's ships, and stances for fleets |
 
-A game that breaks the other version's limits (more players than it takes: 10 in 1.0, 9 on the Palm) isn't offered that version. 4.0.5 and 5.0.5 have the same ships but are kept apart, as only 5.0.5's fleets have stances: ask Jake before joining them.
+A game that breaks the other version's limits (more players than it takes: 10 in 1.0, 9 on the Palm) isn't offered that version. 4.0.5 and 5.0.5 have the same ships, but only 5.0.5's fleets have stances: joined on Jake's word, 24 Dec 2026, below.
 Switching is the remake's own, so it goes under the modern conveniences, its words in all five languages. Job 3 builds it, for the 2.0 group; jobs 1 and 2 then add their own groups.
 
 **Built for the 2.0 group, 24 Dec 2026** (`js/switch-rules.js`; the Ho! menu's "Another version's rules…", with modern conveniences on, not in an online game or a finished one). To add a group:
@@ -87,6 +88,13 @@ Switching is the remake's own, so it goes under the modern conveniences, its wor
 4. Best: switch a game, save it for the original and play it there with the dice pinned. Done for the 2.0 group into 1.2F, 2.0.1, DOS and Windows, a game from each of the others' rules, played to 2340 and switched: 100 turns in the originals, all exact. It found one fault: 1.2F begins every game with one computer, and the remake couldn't open its file again when it held more (1.2F could; mended 24 Dec 2026). The Amiga's own program (2.1 in FS-UAE, 24 Dec 2026) opens a game begun by DOS's rules and switched, and plays it on; its dice can't be pinned, so only what doesn't hang on them was compared. That found a fault in the Amiga's rules, whatever the game's origin: **the Amiga cuts the logarithm in a colony's income to a whole number** (with that set, the person's money of the first turn less the colonies' income is $62,601 in the Amiga and in all 400 of the remake's turns with other dice, so what is left between them is only the dice of the population's growth) (`ComputeIncomeAndPopulation`, 2.0 @11bf58-11bf7c), so its colonies earn less than DOS's (8 of 8 colonies in its file are so, none as the remake has it). `js/rules-dos.js` has the setting, `rs.wholeLn`; **open, for job 4: `wholeLn: true` in `js/rules-amiga.js`.**
 
 **The 5 group joined, 24 Dec 2026** (job 1): 5.0.5, the Palm, iOS and Android, one program and one record of the game. In the way: more than one person (the last three) and more than 90 stars or 9 players (the Palm). All four draw from
-the same 5,000 fixed dice, so the place in them goes along (the Palm's too, read 24 Dec 2026). 4.0.5 has the same ships but no stances, and stays apart until Jake says otherwise.
+the same 5,000 fixed dice, so the place in them goes along (the Palm's too, read 24 Dec 2026). 
+
+**4.0.5 (Mac and Windows) and 5.0.5 joined, 24 Dec 2026** (job 1; Jake: "Allow 405 to 505 and warn on 505 to 405", with a choice of one stance or random ones on the way up). `BRIDGES` in `js/switch-rules.js`, beside `GROUPS`; the Palm, iOS and
+Android are reached by way of 5.0.5. **Up:** the window asks how all the people's ships are to fight (Normal, Offensive, Defensive, or at random for each type in each fleet; the computers' stay normal). **Down:** it warns that 4.0.5 has no
+Battle Attitude, no Delayed Arrival and only fleets of one type (those of several are divided). What was set waits on each fleet (`f.was5`; 4.0.5's rules never look at it) and comes back with 5.0.5's rules, "As they were in 5.0.5", and fleets
+still side by side are one again; so do 5.0.5's three Radical programs that 4.0.5 lacks. Ships moved to a new fleet or built meanwhile are normal. The original 4.0.5's own file has no room for any of it.
+Checked: `tools/switch-check.js`, both ways, with and without alliances: there and back, each stance, 25 turns played on, written as the other program's file and read again by the remake; also at 2400 and 2780, 30 turns. **Not checked:** such a
+file opened and played in the originals themselves. A written file leaves out the earlier rules' battles, and reports the other program has no words for (it says so).
 
 The language stays, the skin stays, and `G.rulesWere` keeps what a game was played by and until when. A build queue longer than the other version's (1.0 holds 20 lines, the others 3) has to be cut by its player first. 'dos' is Windows 2.0's ruleset as well.

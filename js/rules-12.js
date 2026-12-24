@@ -603,6 +603,7 @@ E.registerRules('12', Object.assign({}, D, {
       text: '1.2 has a list of twenty women’s names for the computers (Agathe, Aglaé, Ginette, “3615”, Sue LN …), but it makes every player a man, so the list is never used. The patch makes each computer a woman half the time, as 2.0 does, and names her from that list. Your own Cowgirl hat counts too.' },
     { id: 'endTurnSeen', title: 'The End Turn button shows on a black and white Mac',
       text: '1.2’s End Turn button is a picture in a colour format that a Mac Plus or SE cannot draw, so on those Macs (the System 6 look here) the button was invisible, though a click where it should be still ended the turn. The patch shows it.' },
+    D.fixes.find(f => f.id === 'starve32'), // (2.0's, the same KillUnsupportedStars @a0960)
     // (2.0's, the same CalcOneGroup @d1324: js/rules-dos.js battle)
     D.fixes.find(f => f.id === 'groups21'),
   ].concat(E.TRANSLATIONS_FIX), // (the Turkish 1.2's corrections: js/languages.js turkish20)

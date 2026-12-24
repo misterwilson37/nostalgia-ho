@@ -66,6 +66,13 @@ async function run(name, G, win) {
   for (const [rules, win] of Object.keys(WR.KINDS).map(k => [k]).concat([['dos', true]])) for (const seed of [3, 77]) if (!only || only === rules) { const G = HO.newGame({ seed, rules, computers: 3, humans: [{ name: 'Rover' }], size: 'medium', iq: 'smart' }); G.opts.galaxy = 'Test Way';
     if (seed === 77) for (const p of G.players) if (!p.human) Object.assign(p.tprog, { range: 1001, speed: 501 }), Object.assign(p.tech, { range: 10, speed: 5 }); // (late technology: a computer then moves its research shares, whose sum leaves 1000)
     await run(`${rules}${win ? ' (Windows)' : ''} seed ${seed}`, G, win); }
+  // the 2.0 group: a password lies in the file letter by letter, and Auto Play as state 3 (a pair of letters swapped both ways read back well here, and 2.0.1 refused the word: 24 Dec 2026)
+  for (const rules of ['12', 'mac20', 'dos']) if (!only || only === rules) {
+    const G = HO.newGame({ seed: 5, rules, computers: 1, size: 'small', humans: [{ name: 'Rover' }, { name: 'Kit' }] }), errs = []; HO.endTurn(G); G.players[0].pw = 'secret'; G.players[1].auto = true; const o = await WR.write(G);
+    if (o.file) { const k = Buffer.from(MAC.plain(o.file.data.subarray(0, 0x61a), 0)).toString('hex', 0x156 + 9, 0x156 + 18); if (k !== '067365637265740000') errs.push('the password in the file: ' + k); } // (the first person comes after the one computer; a Pascal string)
+    const { G: B } = await open(o.bytes, 'x', G.order20 ? G.order20[0] : undefined), by = (n) => B.players.find(p => p.name === n) || {}; if (by('Rover').pw !== 'secret' || by('Rover').auto || !by('Kit').auto) errs.push('read back: ' + [by('Rover').pw, by('Rover').auto, by('Kit').auto]);
+    if (errs.length) bad++; console.log(errs.length ? 'BAD ' : 'ok  ', `${rules}: a password and Auto Play`); errs.forEach(e => console.log('     ' + e));
+  }
   // Mac 4.0.1's kind of the file (js/ho4-save.js moved401), which this tool's games are never saved as: found on a disk and as a bare fork, read, handed back as it was, and still 4.0.1's after a turn
   if (!only || only === 'mac405') {
     const HO4 = require('../js/ho4-save.js'), errs = [], G = HO.newGame({ seed: 4, rules: 'mac405', size: 'medium', computers: 3, iq: 'average', humans: [{ name: 'Ann' }] }); for (let i = 0; i < 6; i++) HO.endTurn(G);

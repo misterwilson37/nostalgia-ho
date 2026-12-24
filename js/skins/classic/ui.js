@@ -5951,7 +5951,7 @@ const titleLang = () => UIL.pref.get() || 'en';
 const TITLE_RULES = { mac3: '301', mac3c: '301', mac4: 'mac405', mac4c: 'mac405', w95: '405', mac2: 'mac20', mac2c: 'mac20', dos: 'dos', mac12: '12', mac5: 'original' };
 // each skin's own rules: New Game opens on them for the skin the title shows (Jake, 20 Nov 2026: "if I chose the 1.2 skin, it should choose the
 // 1.2 ruleset and its defaults initially"); the player can still pick others there (the Amiga 2.x plays DOS 2.0's rules: docs/amiga-skin.md)
-const SKIN_RULES = Object.assign({}, TITLE_RULES, { classic: 'original', palm: 'palm', ios: 'ios', android: 'android', amiga: 'amiga', cozy: 'claude', gemini: 'gemini', mac10: '10' }); // (the Mac 1.0 skin: the 1.0 reconstruction, js/rules-10.js)
+const SKIN_RULES = Object.assign({}, TITLE_RULES, { classic: 'original', palm: 'palm', ios: 'ios', android: 'android', amiga: 'amiga', amiga21: 'amiga', cozy: 'claude', gemini: 'gemini', mac10: '10' }); // (the Mac 1.0 skin: the 1.0 reconstruction, js/rules-10.js)
 // (the Amiga skin: the Amiga's own rules, js/rules-amiga.js, as Jake asked on 13 Dec 2026; until 22 Dec 2026 'dos', and index.html never loaded
 // rules-amiga.js, so the page had no Amiga rules at all: only the headless tests, which require it, played them)
 const skinRules = () => { const id = window.HOSKINS && SKIN_RULES[HOSKINS.current]; return id && HO.RULESETS[id] ? id : null; };
@@ -5994,15 +5994,21 @@ function openSwitchRules() {
   const X = G && window.HO.switching ? HO.switching.switchable(G) : []; if (!X.length) return;
   const words = (w) => tl(w[0], ...w.slice(1)), first = X.find(x => !x.why);
   const rows = X.map(x => el('label', { class: 'chk', style: 'flex:1 0 100%;grid-column:1/-1' }, el('input', { type: 'radio', name: 'rules', value: x.id, disabled: x.why ? 'disabled' : false, checked: x === first ? 'checked' : false }), el('span', null, HO.RULESETS[x.id].label, x.why ? el('small', null, ' – ', words(x.why)) : null)));
-  const f = el('form', { class: 'newgame', onsubmit: (e) => {
-    e.preventDefault(); const id = new FormData(f).get('rules'); if (!id) return; closeModal();
-    HO.switching.switchRules(G, id); save(); renderPanel(); draw(); toast(tl('From here on this game is played by the rules of %s.', HO.RULESETS[id].label));
+  // (up from 4.0.5 to 5.0.5: how the ships are to fight there, which 4.0.5 has no word for; down from it: what is put aside)
+  const kept = HO.switching.remembers(G), stances = [...(kept ? [['kept', 'As they were in 5.0.5']] : []), ['normal', 'Normal'], ['offensive', 'Offensive'], ['defensive', 'Defensive'], ['random', 'At random, each type of ship in each fleet by itself']];
+  const up = el('fieldset', { class: 'opts' }, el('legend', null, 'Battle Attitude'), el('p', { class: 'note', style: 'flex:1 0 100%;grid-column:1/-1' }, 'In 5.0.5 ships can fight offensively (Weapons +1, Shields −2) or defensively (Weapons −2, Shields +1). How should all the ships of the people playing begin? Each can be changed later in Group Fleets.'),
+    ...stances.map(([v, t], i) => el('label', { class: 'chk', style: v === 'random' || v === 'kept' ? 'flex:1 0 100%;grid-column:1/-1' : '' }, el('input', { type: 'radio', name: 'stance', value: v, checked: i ? false : 'checked' }), el('span', null, t))));
+  const wide = { style: 'grid-column:1/-1' }, down = el('p', { class: 'note warn', ...wide }, el('b', null, 'Warning:'), ' ', 'Mac and Windows 4.0.5 have no Battle Attitude and no Delayed Arrival, and a fleet there holds one type of ship. Every ship will fight as normal, none will arrive late, and fleets of several types will be divided. The game remembers what you had set and brings it back with 5.0.5’s rules, but a file saved for the original 4.0.5 can’t hold it.');
+  const show = () => { const c = new FormData(f).get('rules'), x = X.find(v => v.id === c) || {}; up.hidden = x.across !== 'up'; down.hidden = x.across !== 'down'; };
+  const f = el('form', { class: 'newgame', onchange: () => show(), onsubmit: (e) => {
+    e.preventDefault(); const d = new FormData(f), id = d.get('rules'); if (!id) return; closeModal();
+    HO.switching.switchRules(G, id, { stance: d.get('stance') }); save(); renderPanel(); draw(); toast(tl('From here on this game is played by the rules of %s.', HO.RULESETS[id].label));
   } },
-    el('p', null, tl('This game is played by the rules of %s. It can go on by those of another version with the same ships and features:', HO.ownRules(G).label)),
-    el('fieldset', { class: 'opts' }, el('legend', null, 'Go on by the rules of'), ...rows),
-    el('p', { class: 'note' }, 'Everything stays as it is: planets, ships, money and orders. The new rules count from this turn on, and the game can go back at any time. The skin doesn’t change.', X.concat({ id: G.rules }).some(x => x.id === 'dos') ? [' ', tl('Windows 2.0 plays by the rules of DOS 2.0.')] : null),
+    el('p', wide, tl('This game is played by the rules of %s. It can go on by those of another version with the same ships and features:', HO.ownRules(G).label)),
+    el('fieldset', { class: 'opts' }, el('legend', null, 'Go on by the rules of'), ...rows), up, down,
+    el('p', { class: 'note', ...wide }, 'Everything stays as it is: planets, ships, money and orders. The new rules count from this turn on, and the game can go back at any time. The skin doesn’t change.', X.concat({ id: G.rules }).some(x => x.id === 'dos') ? [' ', tl('Windows 2.0 plays by the rules of DOS 2.0.')] : null),
     el('div', { class: 'btns right' }, el('button', { type: 'button', class: 'quiet', onclick: closeModal }, 'Cancel'), el('button', { type: 'submit', disabled: first ? false : 'disabled' }, 'OK')));
-  modal('Another version’s rules', f, { cls: 'mid' });
+  show(); modal('Another version’s rules', f, { cls: 'mid' });
 }
 function openPatchNotes() {
   if (!patchOn()) return;
@@ -6085,7 +6091,7 @@ const ED_FALLBACK = {
   '12': { family: '1.2', name: 'Mac (French)', skins: ['mac12'] },
   mac20: { family: '2.0', name: 'Mac', skins: ['mac2c', 'mac2'] },
   dos: { family: '2.0', name: 'DOS and Windows 3.1', skins: ['dos'] },
-  amiga: { family: '2.0', name: 'Amiga', skins: ['amiga'] },
+  amiga: { family: '2.0', name: 'Amiga', skins: ['amiga', 'amiga21'] },
   '301': { family: '3.0', name: 'Mac', skins: ['mac3c', 'mac3'] },
   mac405: { family: '4.0', name: 'Mac', skins: ['mac4c', 'mac4'] },
   '405': { family: '4.0', name: 'Windows 95', skins: ['w95'] },
@@ -6819,7 +6825,7 @@ function importGame() {
 }
 const importText = (t) => withUnlocked(t, importPlain);
 // The program an original's file came from (HO2SAVE.from), its name and the skin and look that are it
-const FROM20 = { dos: ['2.0 (DOS)', 'dos', 'dos'], win31: ['2.0 (Windows 3.1)', 'dos', 'win31'], amiga: ['2.x (Amiga)', 'amiga', 'workbench'],
+const FROM20 = { dos: ['2.0 (DOS)', 'dos', 'dos'], win31: ['2.0 (Windows 3.1)', 'dos', 'win31'], amiga: ['2.x (Amiga)', 'amiga', 'workbench', ['amiga', 'amiga21']],
   // (a Mac's: any system's look, and 2.0.1's black and white one, is its own)
   mac12: ['1.2 (Mac)', 'mac12', 'system6', ['mac12']], mac20: ['2.0.1 (Mac)', 'mac2c', 'system7', ['mac2c', 'mac2']],
   mac301: ['3.0.1 (Mac)', 'mac3c', 'system7', ['mac3c', 'mac3']],
@@ -8399,7 +8405,7 @@ window.addEventListener('DOMContentLoaded', () => {
     openPrefs, openAccount, openHall, hasHall, openMasterList, openRanks, openPoints, awardEditionPoints, recordHall, aiHallRecord, openAIHall, to405, to505, profile, rankOf, renamePlayer, renameChoice, leftoverGate, autoPlayOwn, openAutoPlayPicker, gameCenterRec, // (profile, rankOf: the rank window a skin draws itself)
     arrivesText, markedLine, hallTables, playAgain, openTemperature, compareWords, tl, CMP_EN, CMP_ICONS, openSkillsList: () => openSkills(), hasCloud: () => !!CLOUD, cloudHall: (kind, order, rules) => CLOUD.hallTop(rules || G.rules, kind, order), hallRulesets, hallLocal, hallDate, hallOf, hallEdition, cloudError: (e) => CLOUD.errorText(e), cloudUser: () => cloudUser(), // (what the iOS skin's own fleet list, Hall and Master Point List need)
     openGameCenter, switchPlayers, openFleetList, openStarList, exploredText, exploredData, openGive, openChat, winWords, others, menuDim, chatLimitToast, openNameStar, findRoute, autoRoute, runAutoPlay, autoPlaySliders, autoPlayWhere, openAutoPlaySettings, // (what a skin's own Give, Message, Dip and Surrender windows need)
-    toggleArmageddon, openSkin, openSounds, openLanguage, openAutoPlay, openDip, openSurrender, openSavedGames, closeScreen, openPatchNotes,
+    toggleArmageddon, openSkin, openSounds, openLanguage, openAutoPlay, openDip, openSurrender, openSavedGames, closeScreen, openPatchNotes, openSwitchRules,
     shiftItem, translationNotice, translationUrl,
     classic(name, fn, ...a) { skipSkinWin = name; try { return fn(...a); } finally { skipSkinWin = null; } },
   };

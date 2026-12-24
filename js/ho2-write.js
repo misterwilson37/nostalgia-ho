@@ -115,8 +115,8 @@ function build(G, kind, R0, keptYear) {
   const won = G.wonFile != null ? G.wonFile : G.over && G.winner != null ? G.winner : -1; S.w(0xe, num(won)); S.l(0x10, won >= 0 ? G.winYear != null ? G.winYear : G.year : -1);
   for (let i = 0; i < 20; i++) {
     const p = P[i]; S.l(0x232 + 4 * i, 1990); S.w(0x282 + 2 * i, 1); S.w(0x2d2 + 2 * i, i); if (!p) continue;
-    S.s(0x16 + 16 * i, 16, p.name); if (p.human) S.s(0x156 + 9 * i, 9, p.pw || ''); /* (the password: rs.login) */ S.w(0x20a + 2 * i, p.female ? 500 : 0); S.l(0x232 + 4 * i, done(p) ? G.year : G.year - 10);
-    S.w(0x282 + 2 * i, !p.alive || p.surrendered ? p.outYear || G.year - 10 : p.dying ? 5 : 1); S.w(0x2d2 + 2 * i, p.face || 0); S.w(0x2fa + 2 * i, Math.max(0, STARTS.indexOf(p.start || p.skill || 'normal'))); S.w(0x322 + 2 * i, 900);
+    S.s(0x16 + 16 * i, 16, p.name); if (p.human) S.s(0x156 + 9 * i, 9, p.pw || ''); /* (the password: rs.login) */ S.w(0x20a + 2 * i, p.female ? 500 : 0); S.l(0x232 + 4 * i, p.human && p.auto && p.alive ? 9990 : done(p) ? G.year : G.year - 10);
+    S.w(0x282 + 2 * i, !p.alive || p.surrendered ? p.outYear || G.year - 10 : p.dying ? 5 : p.human && p.auto ? 3 /* (Auto Play) */ : 1); S.w(0x2d2 + 2 * i, p.face || 0); S.w(0x2fa + 2 * i, Math.max(0, STARTS.indexOf(p.start || p.skill || 'normal'))); S.w(0x322 + 2 * i, 900);
     if (!start) T[p.id].forEach((v, k) => S.l(0x34a + 4 * (20 * k + i), Math.round(v) + (k === 2 && v >= 0 ? 2 : 0) /* (the budget's rows: Savings and Technology count) */));
   }
   c.GMS1 = S.b;
@@ -231,7 +231,9 @@ function keepField(now, p, was, q, raw, r, layout) {
 const apart = (a, b, o, n) => { for (let i = o; i < o + n; i++) b[i] = ~a[i]; };
 function merge(A, B, raw) { // A the game now, B the game as it was read, raw the file
   const L = MAC.L, a = A.c, b = B.c, S = raw.GLX1.readInt16LE(2);
-  if (B.start && !A.start) { apart(a.GMS1, b.GMS1, 0x34a, 720); for (let i = 0; i < S; i++) apart(a.GLX1, b.GLX1, 0x3a + 33 * i + 14, 10); }
+  if (B.start && !A.start) apart(a.GMS1, b.GMS1, 0x34a, 720);
+  // (who holds each star, and with how much: the program counts them afresh every turn, so after one nothing there is the old file's)
+  if (a.GMS1.readInt32LE(8) !== b.GMS1.readInt32LE(8)) for (let i = 0; i < S; i++) apart(a.GLX1, b.GLX1, 0x3a + 33 * i + 14, 10);
   keepField(a.GMS1, 0, b.GMS1, 0, raw.GMS1, 0, L.head); keepField(a.GLX1, 0, b.GLX1, 0, raw.GLX1, 0, L.galaxy);
   const star = L.star.slice(0, -1).concat('9'); for (let i = 0; i < S; i++) { const o = 0x3a + 33 * i; keepField(a.GLX1, o, b.GLX1, o, raw.GLX1, o, star); }
   for (const i in A.rows) {
