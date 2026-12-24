@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 // Every kept turn of the originals, played again in the remake: the check to run after a change to the rules, the engine or a save reader (docs/game-file-20.md, "Comparing games exactly").
-//   node tools/save-turns.js [12] [mac20] [dos] [win20] [301] [405] [win405] [mac401] [301p] [405p] [505] [505o] [405s] [505p] [505s] [palm] ... [--jobs=4] [--show=<lines of what differs, 40>] [--only=<regexp on a game's name>]
+//   node tools/save-turns.js [12] [mac20] [dos] [win20] [301] [405] [win405] [mac401] [301p] [405p] [505] [505o] [405s] [win405s] [505p] [505s] [palm] ... [--jobs=4] [--show=<lines of what differs, 40>] [--only=<regexp on a game's name>]
 // Unpacks the originals' own saves, kept year by year in the private repo (../nostalgia-ho-sources, or SOURCES=<folder>), and has each version's comparing tool play them, four at a time. Ends with 0 when every
 // turn is exact and none is missing, 1 when something differs, 2 when it couldn't run. A new version: a line in SETS.
 'use strict';
@@ -64,6 +64,8 @@ const SETS = {
   // (5.0.5's games going on by 4.0.5's rules. Alf5's first turn: a fleet refuelled from a Tanker fleet wiped out that turn)
   '405s': { what: 'Mac 4.0.5, games from 5.0.5', pack: 'audit/mac-4.0.5/switched-2026-12-24/saves.tar.xz', tool: 'save-compare-405.js', turns: 22,
     games: (d) => Object.entries(byYear(d, /^(\w+)-(\d{4})(o?)$/)).map(([name, g]) => Object.assign(g, { name, F: 16384 })) },
+  win405s: { what: 'Windows 95 4.0.5, games from 5.0.5', pack: 'audit/win-4.0.5/switched-2026-12-24/saves.tar.xz', tool: 'save-compare-405.js', turns: 22,
+    games: (d) => Object.entries(byYear(path.join(d, 'pinned'), /^(\w+)-(\d{4})(o?)$/)).map(([name, g]) => Object.assign(g, { name, F: 16384 })) },
   505: { what: 'Mac 5.0.5', pack: 'audit/mac-5.0.5/turns-2026-12-24/saves.tar.xz', tool: 'save-compare-505.js', turns: 185, games: (d) => Object.entries(byYear(d, /^(\w+)-(\d{4})()$/)).map(([name, g]) => Object.assign(g, { name, F: 0 })) }, // (nothing pinned: its dice are in the file)
   '505o': { what: 'Mac 5.0.5, a person’s orders', pack: 'audit/mac-5.0.5/orders-2026-12-24/saves.tar.xz', tool: 'save-compare-505.js', turns: 103,
     games: (d) => Object.entries(byYear(d, /^(\w+)-(\d{4})(o?)$/)).map(([name, g]) => Object.assign(g, { name, F: 0, step: name === 'Juliet' ? 30 : 10 })) }, // (Juliet: 30 years a turn)
