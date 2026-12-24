@@ -498,10 +498,10 @@ What the turns found (24 Dec 2026):
   every number in use), each side's view of the star given the year, winner and number (kept until the next battle there, as the program keeps them: DEMARS's views of Gedi still held 2050's winner in 2070); DEMARS's record of 2050 comes out the same as the
   original's byte for byte, the numbers DoBattleStage leaves past the list included. The records the file had are kept after their year,
   as the program keeps them (DEMARS's of 2050 was still there in 2080). But in play the remake fights an Amiga duel with its own draws, so
-  it has no seed to write: an Amiga `duelSeed` (rules-dos's switch has 'pc' and 'mac') is needed, job 3's file: given to Jake. The compare
+  it has no seed to write: an Amiga `duelSeed` was needed: rules-dos has it since 24 Dec 2026 (`duelSeed: 'amiga'`: 228 duels, 228 records written, every one the same when fought again), and `js/rules-amiga.js` has still to ask for it (it says null). The compare
   tool fights the duels so, in memory. And MakeResultMessages raises the defender's metal defence
   (+0x4b0: to 70 if it lost, then at least 40, then plus 10 up to +0x4ae) whenever the colony had people, a person's too; rules-dos's
-  `battle20` does it for a computer only (`q.ai.v12`): given to Jake for job 3.
+  `battle20` did it for a computer only; since 24 Dec 2026 a person's battles are kept (`p.def20`) and `rs.metalDef20(ai, lost)` applies them, in `js/ai-12.js` and `js/ho2-write.js`. `js/gamefile20.js` has still to do so as it writes a person's (`aiWords`): until then this one field stays off.
 
 **Mac 2.0.1, done 24 Dec 2026**, the same way and with the same tool (private repo, `emulators/system75/ho20-pinned/`; the saves, `audit/mac-2.0.1/pinned-2026-12-24/`). 142 turns, about 450,000 fields, all exact in every field compared,
 with the dice at 3000, 8192, 16384, 24576 and 30000: five games of one person and one to five computers, small to large, from 2000 to 2700; three people and two computers; and the 2460 game edited so that nobody has metal or money,
@@ -516,7 +516,7 @@ the same, plays the turn, writes it, and sets every field (about 3,400: money, m
 beside the program's. Three values of F, games from 2010 to 2900, and saves edited for the rare cases (supernovas, deep debt, armageddon, alliances with gifts and messages, surrender, orders): 261 turns, all exact in every field compared.
 The faults it showed: `docs/status-301.md`, "Found by playing the same saves in both". Mac 4.0.5's comparison is below. Two more things of the file: a star's supernova figure 110 is the year it blew up; the graphs' values are signed bytes.
 
-**DOS 2.0, done 24 Dec 2026**, with the same tool, which reads a PC's file too (private repo, `emulators/dosbox/pinned/`): 225 turns, all exact, and Windows 2.0's 230. A duel's seed is the low 16 bits of the record's +0xae. What it found: `docs/dos20-findings.md`, "Found by playing the same saves in both".
+**DOS 2.0, done 24 Dec 2026**, with the same tool, which reads a PC's file too (private repo, `emulators/dosbox/pinned/`): 234 turns, all exact, and Windows 2.0's 235. A duel's seed is the low 16 bits of the record's +0xae. What it found: `docs/dos20-findings.md`, "Found by playing the same saves in both".
 
 **Mac 4.0.5, done 24 Dec 2026.** `tools/save-compare-405.js`, as `tools/save-compare.js` for 3.0.1: a copy of 4.0.5 whose dice always give the same share of their range (`emulators/system75/ho-save/pinned-405/` in the private repo) saves every
 year, Auto Play giving the human's orders; the remake opens each save, plays the turn with its dice pinned the same, and every field of the two files is compared (2,800 to 11,700 a turn), the reports too. **373 turns of
@@ -582,6 +582,6 @@ time, in about 40 seconds, and says which field of which turn differs. A new ver
   other players~~: both settled 23 Dec 2026 ("Not carried yet" and 6 above).
 - Written out after the remake has played a turn: the file keeps the reports it was read with. A remake report holds only its text, so
   writing the remake's own would mean reading each text back into the program's code. ~~Its battles~~ written 24 Dec 2026 for a duel
-  fought from a seed with the Amiga's generator ("Comparing games exactly", the Amiga); in play that waits on an Amiga `duelSeed` in rules-dos.
+  fought from a seed with the Amiga's generator ("Comparing games exactly", the Amiga); in play that waits on `duelSeed: 'amiga'` in `js/rules-amiga.js` (rules-dos can do it since 24 Dec 2026).
 - ~~The money gap of $3,915 in one turn~~ found 24 Dec 2026 with fixed dice: the Amiga truncates the logarithm in the income ("Comparing
   games exactly", the Amiga); the fix is in rules-dos's `incomeU`, given to Jake for job 3. The shields level: not seen yet in the fixed-dice turns.
