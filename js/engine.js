@@ -2341,7 +2341,7 @@ function makeBattlePanel(cfg) {
 const API = {
   DATA, SHIP_TYPES, TYPES: SHIP_TYPES, TECHS,
   BAR_SCALES, barScale, battleGroups, makeBattlePanel,
-  registerRules, registerAI, rules, rulesById, rulesIn, aiOf, LANGUAGES, languages, ownLanguage, languageName, languageChoices,
+  hoNamesOff, hoNamesOn, registerRules, registerAI, rules, rulesById, rulesIn, aiOf, LANGUAGES, languages, ownLanguage, languageName, languageChoices,
  playsOn, playOn, hasWon, ownRules, gameName, ownName, setLanguage, colonistsWrap, frPatchText, dePatchText, windowWords, say, saysIn, trSuffixes, feature, RULESETS, fixes, fixed, TRANSLATIONS_FIX, IOS_FILLINGS_FIX, hoedown, hoedownAll, setHoedown, setHoedownAll, say0, celsiusOf, panelFormat, panelTemp, panelTempT, panelC, gravText, gravRatio, gravToken, tempToken, tokenTenths, exploreNums, reportTemp, unitPref, c12Text, tempStatic, patchVersion,
   // [id, name] for the New Game window: the original games' rules by year of
   // release, then version ("2.0 (DOS and Windows 3.1, 1993)"); rulesets that

@@ -12,8 +12,8 @@ every field is compared, until the remake is as close to the originals in as man
 | Mac 1.0 | no program exists | | |
 | Mac 1.2F | yes | yes | **152, all the same** |
 | Mac 2.0.1 | yes | yes | **142, all the same** |
-| DOS 2.0 | yes | yes | **192, all the same** (24 Dec 2026) |
-| Windows 2.0 | yes | yes | no |
+| DOS 2.0 | yes | yes | **220, all the same** (24 Dec 2026) |
+| Windows 2.0 | yes | yes | **216, all the same** (24 Dec 2026) |
 | Amiga 2.0, 2.1 | yes, but the remake's own reports and battles aren't written | yes | no |
 | Mac 3.0.1 | yes | yes | **261, all the same** |
 | Mac 4.0.5 | yes, with the History | yes | **373, all the same** |
@@ -38,7 +38,8 @@ Each session keeps to its own version and files. In order of what they are worth
 3. **Mac 2.0.1, then DOS 2.0 and Windows 2.0** ("1.2 save game testing": the same emulator, file format and tool as 1.2F).
    - ~~First: put 1.2F's yearly files in the private repo, so that its turns can be rerun.~~ Done 24 Dec 2026: `node tools/save-turns.js 12`.
    - ~~Mac 2.0.1~~ done 24 Dec 2026: 142 turns, `node tools/save-turns.js mac20`; what it found, `docs/mac201-findings.md`, "Found by playing the same saves in both".
-   - ~~DOS 2.0~~ done 24 Dec 2026: 192 turns, `node tools/save-turns.js dos`; what it found, `docs/dos20-findings.md`, the section of the same name. Then Windows 2.0, and switching rules (below).
+   - ~~DOS 2.0~~ done 24 Dec 2026: 220 turns, `node tools/save-turns.js dos`; what it found, `docs/dos20-findings.md`, the section of the same name.
+   - ~~Windows 2.0~~ done 24 Dec 2026: 216 turns, `node tools/save-turns.js win20`; no difference from DOS's rules. ~~Switching rules~~ built for the 2.0 group (below); left: 1.2F and 2.0.1 playing a switched game in the emulator, as DOS and Windows have.
    - Owns `js/rules-12.js`, `js/rules-mac20.js`, `js/rules-dos.js`, `js/ai-12.js`, `js/ho2-save.js`, `js/ho2-write.js`, `js/ho-mac-save.js`, `tools/save-compare-20.js`.
 4. **The Amiga** ("1.0 & Amiga Work").
    - ~~The two set-up faults first (`boot.sh`'s fix untried, the screenshot key)~~ done 25 Dec 2026 (private repo 22ab3c9e: `boot.sh` tried with a bad overlay left in place; the program's quit was the licence's ghosted Ok, now `licence.sh`; `cap.sh` holds the keys and retries; boot, licence, open and eight shots in a row all worked). Then pinned dice and turns compared. That should also settle the $3,915 and the shields level; then the colony room of 7, and the remake's own reports and battles written out.
@@ -53,7 +54,7 @@ Later, if Jake wants it: the Palm (its emulator is set up), then iOS and Android
 - **Shared files** (`js/engine.js`, `js/skins/classic/ui.js`, `tools/saves-check.js`, `docs/game-file-20.md`, `docs/STATUS.md`): small commits, pushed the same day. A new setting in `rules-dos.js` reaches every ruleset built on it: say what 3.0.1 and 4.0.5 do with it in
   the same commit (one such leak was found and fixed on 24 Dec 2026).
 - **Keep the originals' saves** in the private repo, year by year, so that a comparison can be rerun without the emulator.
-- **After any change to the rules, the engine or a save reader:** 1.2F's 152 turns, 2.0.1's 142, DOS 2.0's 192, 3.0.1's 261, 4.0.5's 373 (Mac) and 289 (Windows) 4.0.1's 240, and several people's 85 (3.0.1) and 57 (4.0.5) still exact (`node tools/save-turns.js`; `docs/game-file-20.md`, "Comparing games exactly"), `node tools/saves-check.js`, and `node tools/online-sim.js <ruleset>`.
+- **After any change to the rules, the engine or a save reader:** 1.2F's 152 turns, 2.0.1's 142, DOS 2.0's 220, Windows 2.0's 216, 3.0.1's 261, 4.0.5's 373 (Mac) and 289 (Windows) 4.0.1's 240, and several people's 85 (3.0.1) and 57 (4.0.5) still exact (`node tools/save-turns.js`; `docs/game-file-20.md`, "Comparing games exactly"), `node tools/saves-check.js`, and `node tools/online-sim.js <ruleset>`.
   The last found a fault that 634 exact turns had not.
 - `node tools/test.js <ruleset> --digest` before and after: the rulesets you didn't mean to change must give the same digests.
 
@@ -70,4 +71,14 @@ only to rules that have the same things in them (ship types, technologies, allia
 | 5 | 5.0.5, Palm, iOS, Android | 4.0.5's ships, and stances for fleets |
 
 A game that breaks the other version's limits (more players than it takes: 10 in 1.0, 9 on the Palm) isn't offered that version. 4.0.5 and 5.0.5 have the same ships but are kept apart, as only 5.0.5's fleets have stances: ask Jake before joining them.
-Switching is the remake's own, so it goes under the modern conveniences, its words in all five languages. Job 3 builds it, for the 2.0 group, once its comparisons are done; jobs 1 and 2 then add their own groups. Not started.
+Switching is the remake's own, so it goes under the modern conveniences, its words in all five languages. Job 3 builds it, for the 2.0 group; jobs 1 and 2 then add their own groups.
+
+**Built for the 2.0 group, 24 Dec 2026** (`js/switch-rules.js`; the Ho! menu's "Another version's rules…", with modern conveniences on, not in an online game or a finished one). To add a group:
+
+1. Add a line to `GROUPS` in `js/switch-rules.js`: `{ id, rules: [the ruleset ids], stop, adopt }`. `stop(G, to)` returns what is in the way as `[words, number]`, or null: a limit only your group has. The most players, the most people and the
+   lines of a build queue are asked for every group already; a version that is in the way is shown dimmed with the reason. `adopt(G, from, to)` gives the new rules what they keep and the old ones didn't, and takes away what they mustn't find.
+2. Put your group's words in `js/ui-text.js`, all five languages, and change the last line but one of the check below, which says that 3.0.1, 4.0.5 and 5.0.5 aren't in a group yet.
+3. `node tools/switch-check.js`: every two versions, there and back with nothing changed, and played on for 25 turns.
+4. Best: switch a game, save it for the original and play it there with the dice pinned. Done for the 2.0 group into DOS and Windows: games begun by the rules of 1.0, 1.2, 2.0.1 and the Amiga and played to 2340, then 52 turns in DOS 2.0 and Windows 2.0, all exact.
+
+The language stays, the skin stays, and `G.rulesWere` keeps what a game was played by and until when. A build queue longer than the other version's (1.0 holds 20 lines, the others 3) has to be cut by its player first. 'dos' is Windows 2.0's ruleset as well.

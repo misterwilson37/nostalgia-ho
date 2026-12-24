@@ -5803,7 +5803,7 @@ const menuDim = (k) => { const D = G && HO.rules(G).menuDimmed; return !!(D && G
 // ----- the Ho menu: this version, skin, sounds, modern conveniences -----
 // Each version plays as it was released; the conveniences a player may add
 // are choices here, and can be changed in the middle of a game.
-const MODERN_TEXT = 'Modern conveniences: automatic routes, fleet route lines kept on the map after you let go, the map follows the news, written battle reports, Game Info in the DOS and Windows 3.1 Window menu, answering a question by typing yes or no, smooth zoom (the map glides between its zoom steps, and a trackpad or a pinch zooms freely), the iOS and Android fleets list scrolled by the mouse wheel or a trackpad, a New type… button in the Amiga’s Ship Building window, and in the games with map scroll bars dragging the map with the mouse and the wheel zoom (not in the original games)';
+const MODERN_TEXT = 'Modern conveniences: automatic routes, fleet route lines kept on the map after you let go, the map follows the news, written battle reports, Game Info in the DOS and Windows 3.1 Window menu, answering a question by typing yes or no, playing a game on by another version’s rules, smooth zoom (the map glides between its zoom steps, and a trackpad or a pinch zooms freely), the iOS and Android fleets list scrolled by the mouse wheel or a trackpad, a New type… button in the Amiga’s Ship Building window, and in the games with map scroll bars dragging the map with the mouse and the wheel zoom (not in the original games)';
 function setModern(on) { if (!G) return; G.opts.modern = !!on; save(); renderPanel(); draw(); }
 // Full Hoedown (G.opts.hoedown, js/hoedown.js): Delta Tao's own jokes at
 // their most, never the play; chosen at New Game ("ho5.hoedown") and in the
@@ -5896,6 +5896,21 @@ function openLanguage() {
     el('p', null, 'The names of the stars, computer players and ship designs, and the game’s words, in another of this version’s languages. The game plays on the same; reports already received may keep some names in the old language.'),
     el('label', null, el('span', null, 'Language '), s),
     el('div', { class: 'btns right' }, el('button', { onclick: closeModal }, 'Cancel'), el('button', { onclick: ok }, 'OK'))), { cls: 'mid' });
+}
+// a game played on by another version's rules (js/switch-rules.js: which may go where; modern conveniences; Jake, 24 Dec 2026)
+function openSwitchRules() {
+  const X = G && window.HO.switching ? HO.switching.switchable(G) : []; if (!X.length) return;
+  const words = (w) => tl(w[0], ...w.slice(1)), first = X.find(x => !x.why);
+  const rows = X.map(x => el('label', { class: 'chk', style: 'flex:1 0 100%;grid-column:1/-1' }, el('input', { type: 'radio', name: 'rules', value: x.id, disabled: x.why ? 'disabled' : false, checked: x === first ? 'checked' : false }), el('span', null, HO.RULESETS[x.id].label, x.why ? el('small', null, ' – ', words(x.why)) : null)));
+  const f = el('form', { class: 'newgame', onsubmit: (e) => {
+    e.preventDefault(); const id = new FormData(f).get('rules'); if (!id) return; closeModal();
+    HO.switching.switchRules(G, id); save(); renderPanel(); draw(); toast(tl('From here on this game is played by the rules of %s.', HO.RULESETS[id].label));
+  } },
+    el('p', null, tl('This game is played by the rules of %s. It can go on by those of another version with the same ships and features:', HO.ownRules(G).label)),
+    el('fieldset', { class: 'opts' }, el('legend', null, 'Go on by the rules of'), ...rows),
+    el('p', { class: 'note' }, 'Everything stays as it is: planets, ships, money and orders. The new rules count from this turn on, and the game can go back at any time. The skin doesn’t change. Windows 2.0 plays by the rules of DOS 2.0.'),
+    el('div', { class: 'btns right' }, el('button', { type: 'button', class: 'quiet', onclick: closeModal }, 'Cancel'), el('button', { type: 'submit', disabled: first ? false : 'disabled' }, 'OK')));
+  modal('Another version’s rules', f, { cls: 'mid' });
 }
 function openPatchNotes() {
   if (!patchOn()) return;
@@ -7856,6 +7871,8 @@ function setupMenus(again) {
     [MODERN_TEXT.replace(/:.*/, ''), () => { if (G) setModern(!modern()); else toast('Modern conveniences are chosen for each game: start or continue one first.'); }, null, () => modern()],
     // (any version's auto play for this game, the only one for a version that had none: modern conveniences; Jake, 5 Dec 2026)
     ['Auto play, any version…', () => openAutoPlayPicker(), () => !!(G && !G.over && modern())],
+    // (this game under another version's rules, where one has the same ships and features: js/switch-rules.js; Jake, 24 Dec 2026)
+    ['Another version’s rules…', () => openSwitchRules(), () => !!(G && modern() && HO.switching && HO.switching.switchable(G).length)],
     // (the manual's help when the pointer rests: a modern convenience, ticked unless turned off here; Jake, 14 Dec 2026)
     ['Help tips', () => { Prefs.tips = !Prefs.tips; savePrefs(); tipHide(); }, () => !!(G && modern()), () => Prefs.tips],
     // (not in an online game: the language and Hoedown are everyone's, chosen at New Game)

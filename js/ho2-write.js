@@ -315,7 +315,7 @@ async function write(G, opts = {}) {
   if (K && Object.keys(c).length === Object.keys(B.c).length && Object.keys(c).every(k => eq(c[k], B.c[k]))) { u = K.u; f = K.f; } // (nothing done since: the file itself)
   else {
     if (K) { merge(A, B, K.c); for (const k in K.c) if (k.startsWith('BTL') && K.c[k].readInt32LE(0xb4) >= G.year - 500) c[k] = K.c[k]; } // (ExpungeOldBattles @a4e62)
-    if (kind === 'dos') u = pcFile(c, A.name, K ? HO2.from(K.u) === 'win31' : opts.win); else f = MAC.fromRecords(c, A.name, K && K.f);
+    if (kind === 'dos') u = pcFile(c, A.name, opts.win || !!K && HO2.from(K.u) === 'win31'); else f = MAC.fromRecords(c, A.name, K && K.f);
   }
   const base = String(G.opts.galaxy || G.galaxyName || 'Milky Way').replace(/[\\/:*?"<>|]+/g, '-');
   if (kind === 'dos') return { kind, name: ((base.normalize('NFD').replace(/[^A-Za-z0-9]/g, '').toUpperCase().slice(0, 8)) || 'GALAXY') + '.HO!', bytes: u, warn };
