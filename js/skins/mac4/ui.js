@@ -121,7 +121,7 @@ window.HOMAC4 = {
     if (m.battle) {
       if (/destroyed your colony/.test(t)) return R(own, 2001);
       if (/survived an enemy attack/.test(t)) return R(own, null);
-      const b = G.battles.find(x => x.id === m.battle), o = b && b.sides.find(x => x !== ME && G.players[x]);
+      const b = G.battles.find(x => x.id === m.battle), o = m.foe != null ? m.foe : b && b.sides.find(x => x !== ME && G.players[x]);
       return { icon: face(o != null && G.players[o]), sound: null };
     }
     if (m.chat) return { icon: I(3161), sound: M(/thank/i.test(t) ? 5002 : /sorry/i.test(t) ? 5003 : 7001) };

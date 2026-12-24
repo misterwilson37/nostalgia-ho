@@ -259,7 +259,7 @@ async function keep(G, file, opts) {
 async function kept(G) {
   const k = G.file20; if (!k || k.kind !== KINDS[G.rules]) return null;
   const out = (z) => pipe(un64(z), new DecompressionStream('deflate-raw')), u = await out(k.z), f = k.kind === 'dos' ? null : (await MAC.files(u, k.name))[0]; if (k.mate) f.mate = (await MAC.files(await out(k.mate.z), k.mate.name))[0];
-  const M = f && (k.kind === 'mac405' || k.kind === 'win405' ? { sh4: f.data, history: f.mate ? f.mate.data : null, name: f.name } : k.kind === 'mac301' ? { sh3: f.data, name: f.name } : MAC.records(f));
+  const M = f && (k.kind === 'mac405' || k.kind === 'win405' ? { sh4: f.data, history: f.mate ? f.mate.data : null, name: f.name, rules: k.kind === 'win405' ? '405' : 'mac405' } : k.kind === 'mac301' ? { sh3: f.data, name: f.name } : MAC.records(f));
   const c = M && (M.sh3 || M.sh4) ? null : M ? M.records : HO2.chunks(u); // (read twice: the reader may not change what is kept)
   return { u, f, c, G: HO2.convert(M || u, { as: k.as, name: k.who }).G };
 }

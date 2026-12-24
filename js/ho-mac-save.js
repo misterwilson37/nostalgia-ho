@@ -11,9 +11,9 @@
 // partition map or a Disk Copy 4.2 header is stepped over), MacBinary, BinHex, AppleSingle or AppleDouble, and a zip of any of them (the Finder's Compress puts the
 // resource fork in __MACOSX/._name; Basilisk II's shared folder in .rsrc/name).
 (function (root, make) {
-  if (typeof module === 'object' && module.exports) module.exports = make(require('./ho2-save.js'));
-  else root.HOMACSAVE = make(root.HO2SAVE);
-})(typeof window !== 'undefined' ? window : globalThis, function (HO2) {
+  if (typeof module === 'object' && module.exports) module.exports = make(require('./ho2-save.js'), () => require('./ho4-save.js'));
+  else root.HOMACSAVE = make(root.HO2SAVE, () => root.HO4SAVE); // (js/ho4-save.js comes after it)
+})(typeof window !== 'undefined' ? window : globalThis, function (HO2, four) {
 'use strict';
 const view = (b) => new DataView(b.buffer, b.byteOffset, b.byteLength);
 const u8 = (b) => b instanceof Uint8Array ? new Uint8Array(b.buffer, b.byteOffset, b.byteLength) : new Uint8Array(b);
@@ -186,6 +186,13 @@ function records(f) {
   // (1.2 writes 0x120 there, CreateGalaxy @e0004, and opens nothing later, ReadGalaxyInfo; 2.0.1 writes 0x200)
   return { records: c, name: f.name, rules: version > 0x120 ? 'mac20' : '12', mac: true };
 }
+// a 4.0.5 game's two files, with their types where they are the Mac's
+function half(x) { const win = x.game.rules === '405'; for (const [h, type] of [[x.file, 'SH4\xa4'], [x.file.mate, 'SH4h']]) if (h) { h.type = win ? '' : type; h.creator = win ? '' : 'SH4\xc6'; } return x; }
+// a 4.0.5 game opened in the other system's 4.0.5: the galaxy as it is, and its History left out, as the program does, or (keep: the patch's crossHistory) turned the other way round
+function cross(x, keep) {
+  const win = x.game.rules !== '405', h = keep && x.file.mate ? four().turnHistory(x.file.mate.data, win) : null, mate = h && { name: x.file.mate.name, data: h, rsrc: new Uint8Array(0) };
+  return half({ name: x.name, year: x.year, game: { sh4: x.game.sh4, history: h, name: x.game.name, rules: win ? '405' : 'mac405' }, file: { name: x.file.name, data: x.file.data, rsrc: win ? new Uint8Array(0) : x.file.rsrc || new Uint8Array(0), mate } });
+}
 // what was picked -> { games: [{ name, year, game }], problem }: problem (when there is no game): 'fork' the file's players were left behind on the Mac, 'later' a later version's, 'plus'
 // a disk format this doesn't read, null: nothing of Spaceward Ho!'s
 async function find(buf, name, more) { // (more: other files chosen with it, [{ name, data }]: 4.0.5's History beside its game)
@@ -194,18 +201,12 @@ async function find(buf, name, more) { // (more: other files chosen with it, [{ 
   const games = []; let problem = null;
   for (const f of F) {
     if (/^SH3\xb6/.test(f.type)) { games.push({ name: f.name, year: (view(f.data).getUint32(4) ^ 0x29bd5e3a) >> 16, game: { sh3: f.data, name: f.name, rules: '301' }, file: Object.assign(f, { creator: 'SH3\xc6' }) }); continue; } // (3.0.1's: js/ho3-save.js)
-    // Windows 4.0.5's NAME.Ho! and "NAME History", bare (js/ho4-save.js): the Mac's file but for the length at the galaxy's +0x354, 0 here; the History starts with the galaxy's number, a PC's way round
-    if (f.type !== 'SH4\xa4' && f.data.length > 0x1c00 && view(f.data).getInt32(0) === 0x01950002) {
-      const d = view(f.data), go = d.getInt32(0x178), pc = go >= 0x1c00 && go + 0x35c <= f.data.length && d.getInt32(go + 0x354) === 0; if (!pc) f.type = 'SH4\xa4';
-      else {
-        const name = f.name.replace(/\.ho!$/i, ''), mine = F.filter(h => h !== f && h.data.length >= 0x96c && view(h.data).getUint32(0, true) === d.getUint32(0x1b6)), mate = mine.find(h => h.name.toLowerCase() === name.toLowerCase() + ' history') || mine[0] || null;
-        games.push({ name, year: d.getInt16(0x7e), game: { sh4: f.data, history: mate && mate.data, name, rules: '405' }, file: Object.assign(f, { name, mate }) }); continue;
-      }
-    }
-    // 4.0.5's (js/ho4-save.js): its battles and graphs are in a second file beside it, "<name> History", whose first long is the galaxy's own number
-    if (f.type === 'SH4\xa4' && f.data.length > 0x1c00) {
-      const d = view(f.data), id = d.getUint32(0x1b6), mine = F.filter(h => h !== f && (h.type === 'SH4h' || !h.type) && h.data.length >= 0x96c && view(h.data).getUint32(0) === id), mate = mine.find(h => h.name === f.name + ' History') || mine[0] || null; for (const h of [f, mate]) if (h) h.creator = 'SH4\xc6';
-      games.push({ name: f.name, year: d.getInt16(0x7e), game: { sh4: f.data, history: mate && mate.data, name: f.name, rules: 'mac405' }, file: Object.assign(f, { mate }) }); continue;
+    // 4.0.5's (js/ho4-save.js): the Mac's "NAME" (type SH4§) and Windows' "NAME.Ho!" are one format, and their battles and graphs are in a second file beside it, "NAME History", which starts with the galaxy's own number,
+    // a PC's way round or the Mac's: that tells which program kept the game last. Without one, the file's type does, or the length at the galaxy's +0x354, 0 in a galaxy begun in Windows
+    if (f.data.length > 0x1c00 && (f.type === 'SH4\xa4' || view(f.data).getInt32(0) === 0x01950002)) {
+      const d = view(f.data), name = f.name.replace(/\.ho!$/i, ''), go = d.getInt32(0x178), mine = F.filter(h => h !== f && (h.type === 'SH4h' || !h.type) && four().orderOf(f.data, h.data)), mate = mine.find(h => h.name.toLowerCase() === name.toLowerCase() + ' history') || mine[0] || null;
+      const win = mate ? four().orderOf(f.data, mate.data) === 'win' : f.type !== 'SH4\xa4' && go >= 0x1c00 && go + 0x35c <= f.data.length && d.getInt32(go + 0x354) === 0;
+      games.push(half({ name, year: d.getInt16(0x7e), game: { sh4: f.data, history: mate && mate.data, name, rules: win ? '405' : 'mac405' }, file: Object.assign(f, { name, mate }) })); continue;
     }
     if (!isGame(f.data)) { if (/^SH[45]\xb6/.test(f.type)) problem = problem || 'later'; continue; }
     try { const game = records(f); games.push({ name: f.name, year: game.records.GMS1.readInt32LE(8), game, file: f }); } catch (e) { if (!e.fork) throw e; problem = 'fork'; }
@@ -316,5 +317,5 @@ function disk(f, volume) {
   }));
   d.setUint16(o + 510 - 2 * (2 + L.length), r - o); return b;
 }
-return { find, files, isGame, records, L, fromRecords, toMacBinary, disk };
+return { find, cross, files, isGame, records, L, fromRecords, toMacBinary, disk };
 });

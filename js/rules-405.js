@@ -2163,6 +2163,9 @@ function canned405(words) {
   });
 }
 Object.defineProperty(E, 'canned405', { value: canned405, configurable: true });
+// ReviewBattle (Mac @6273e): a report has only its battle's number, and the History is asked for that one. A game whose History was left behind (js/ho4-save.js: a report's battle is then -1 - its number) counts its new battles
+// from 0 again, so an old report may bring up a new battle, or else "It isn't in your game history file."
+const battleNumbered = (G, no) => { const L = (G.oldDuels || []).concat(G.battles).filter(b => b.n20 == null && b.re).sort((a, b) => a.id - b.id); return G.battles.find(b => b === L[no - (G.no405 || 0)]); };
 Object.defineProperty(E, 'techName405', { value: techName, configurable: true }); // (js/ho4-save.js: a level's name as this program gives it)
 // CONFIRMED (FUN_00438718 DoSurrenders, pass 2): every other player hears "%s
 // has just surrendered" (1033, no full stop) or "%s has just surrendered to
@@ -2601,6 +2604,8 @@ E.registerRules('405', Object.assign({}, D, {
   // the unofficial 4.0.5.1 patch (engine.js fixed; docs/fixes.md, "4.0.5");
   // its own list, so 2.0's isn't inherited
   fixes: [
+    { id: 'crossHistory', title: 'A game from the other system keeps its battles and graphs',
+      text: 'Windows 4.0.5 opened a game saved by the Mac’s 4.0.5, but not its History file, which has its numbers the other way round, so it began an empty one: the earlier battles couldn’t be reviewed, or a later battle came up in their place, and Graph History started again. The patch reads the History file too.' },
     { id: 'keptStarNames', title: 'Every star a winner named is in the next galaxies',
       text: 'The names winners gave stars were numbered one place late when a new galaxy was made: the first became “Hope”, the program’s own 191st name, and the last one named was never used. The patch puts every kept name in.' },
     { id: 'poorestOut', title: 'Players who are out don’t count as the poorest',
@@ -2624,6 +2629,8 @@ E.registerRules('405', Object.assign({}, D, {
     { id: 'techNames', title: 'A new technology level is reported by its own name',
       text: 'The report of a new technology level printed the next level’s name: Range 7 was “Fusion Pile” instead of “Topping off the Tanks”, and Miniaturization 20 was the program’s credits line. The patch prints the level’s own name, as the Mac 4.0.5 does.' },
   ].concat(E.TRANSLATIONS_FIX, E.IOS_FILLINGS_FIX),
+  // STR# / string 528 (Mac STR# 6004's, with one space): StandardAlert when the History hasn't the battle
+  battleNumbered, battleGone: 'Sorry, but the battle information for that battle is no longer available.  It isn\'t in your game history file.',
   patchVersion: null, // its own (4.0.5.1), not 2.0's
   ai: '405',               // its own computer players (js/ai-405.js)
   // CONFIRMED (FUN_0045aa60 and FUN_00459ba0 build the 77- and 50-pixel log

@@ -51,8 +51,8 @@ their entries are below so the list is complete, but their rulesets list no fixe
 | Mac 2.0.1 | 8 | 5 | 2 |
 | Amiga 2.0 | 15 (2.0's without `attack16` and `yesNoKeys`, + `battleGroups`, `fleetText40`; with `amigaSkipBattle`, below 10; `manualTypos` too, its Help being the DOS manual) | 5 | 1 |
 | Mac 3.0.1 | 6 | 6 | 3 |
-| 4.0.5 | 11 fixed (+ 3 the remake already plays fixed, + 3 with nothing in the remake to fix) | 4 | 6 |
-| Mac 4.0.5 | 7 fixed (+ 3 the remake already plays fixed, + 1 with nothing in the remake to fix) | 4 | 6 |
+| 4.0.5 | 12 fixed (+ 3 the remake already plays fixed, + 3 with nothing in the remake to fix) | 4 | 6 |
+| Mac 4.0.5 | 8 fixed (+ 3 the remake already plays fixed, + 1 with nothing in the remake to fix) | 4 | 6 |
 | 5.0.5 | 12 (11 + the help book's dead links in Help) | 7 | 7 |
 | Palm | 2 (+ 5.0.5's 2) | 5 (+ 5.0.5's) | 2 (+ 5.0.5's) |
 | Android 1.2.8 | 1 (+ iOS 1.2.9's) | iOS 1.2.9's | iOS 1.2.9's |
@@ -546,6 +546,12 @@ that first entry it changes nothing.)
 
 ### Obvious bug (fixed in 4.0.5.1)
 
+0. **`crossHistory`: the other system's History isn't read** (24 Dec 2026). Windows' and the Mac's
+   4.0.5 open each other's galaxy files, but the History's first long is compared with the galaxy's number
+   in the machine's own byte order (`FUN_00484a42`; Mac `CreateAndOrOpenHistoryFile` @1408dc), so the other's
+   never matches and an empty one is begun over it. *Fix:* the History is turned round and kept
+   (`js/ho-mac-save.js` `cross`; `docs/game-file-20.md`, "The two 4.0.5s open each other's games"). A game from a file
+   has no patch box of its own, so the page asks when it is opened; New Game's last choice comes first.
 1. **`poorestOut`: the poorest player can be one who is out.** `FUN_00463030` skips a
    player whose Total Money is −1 (3.0.1's mark for an out player, from its Compare
    Players table), but in 4.0.5 an out player's is 0, so it usually counts as the poorest
@@ -664,6 +670,7 @@ Mac 4.0.5"). Its list is 4.0.5's without the Windows build's own slips.
 
 ### Obvious bug (fixed in 4.0.5.1)
 
+0. **`crossHistory`**: Windows' History isn't read, as 4.0.5's 0 (`CreateAndOrOpenHistoryFile` @1408dc).
 1. **`poorestOut`**, 2. **`designs30`**, 3. **`refuelCheck`**, 4. **`scrapRange`**
    (`ScrapOldShips`), 5. **`star0`**: as 4.0.5's 1-5, the Mac code doing the same
    (405-findings: "the same slips (… the colony at star 0, 30 designs, `refuelCheck`,

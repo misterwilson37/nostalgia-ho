@@ -199,6 +199,8 @@ const hall = Object.assign({}, W.hall, { rank, date, loser: () => 'Loser:' });
 // the missing colon and the technology names are right on the Mac (above).
 const MAC_SLIPS = ['poorestOut', 'designs30', 'refuelCheck', 'scrapRange', 'star0', 'keptStarNames', 'translations', 'iosFillings'];
 const FIXES = W.fixes.filter(f => MAC_SLIPS.includes(f.id)).concat([
+    { id: 'crossHistory', title: 'A game from the other system keeps its battles and graphs',
+      text: 'The Mac’s 4.0.5 opened a game saved by Windows’ 4.0.5, but not its History file, which has its numbers the other way round, so it began an empty one: the earlier battles couldn’t be reviewed, or a later battle came up in their place, and Graph History started again. The patch reads the History file too.' },
   // (Jake, 20 Nov 2026: RecalcFleetsAtNewStar @110644 takes the star's first fleet, often a satellite; js/skins/mac12/ui.js fleetBox301)
   { id: 'firstShip', title: 'Choosing a star selects a ship, not its satellite',
     text: 'Choosing a star selected the first fleet in its list, often a satellite, which can’t move, so it took another click to get a ship that could. The patch selects a ship first: a Scout, then a Fighter, Dreadnought, Tanker or Colony Ship, the satellite last. A click on a fleet’s row still selects that fleet.' },
@@ -374,7 +376,7 @@ E.registerRules('mac405', Object.assign({}, W, {
   autoPlaySettings,
   scrapTypeRefundOne: false,
   RANKS, hall,
-  fixes: FIXES,
+  fixes: FIXES, battleGone: 'Sorry but the battle information for that battle is no longer available. It isn\'t in your game history file.',
   patchVersion: null, // 4.0.5.1
 }));
 })(this);
