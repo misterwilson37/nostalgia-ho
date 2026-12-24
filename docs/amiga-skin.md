@@ -696,9 +696,12 @@ the title screen. The same file was then opened in the English 2.1.
     Shot whole with Nachrichten closed (`emu/d30-card.png`, kept as `audit/game-files-20/demars-2030-german-2.0-raw-card.png`): the
     card and the whole map side then agree in every pixel but two, x 242 rows 254-255, where the 2.0's window frame is one column wide
     on the screen's last two rows (not built). The map bar's frame foot (row 236), hidden under Nachrichten before, now drawn too.
-  - The 2.0 with Nachrichten closed (24 Dec 2026, measured, not built): Technik Ausgaben is then drawn active (the cyan title and frame);
-    the remake leaves it grey. Who activates it is not read yet: the decompile's calls at offset -0x1c2 go through a library base it
-    does not resolve.
+  - ~~The 2.0 with Nachrichten closed (24 Dec 2026, measured, not built): Technik Ausgaben is then drawn active (the cyan title and frame);
+    the remake leaves it grey. Who activates it is not read yet~~ **Built 24 Dec 2026.** The program calls no ActivateWindow: its three
+    `jsr -0x1c2` go through Exec's base (address 4), where that is CloseDevice. So Intuition chooses; seen once, so built for that case
+    only: Nachrichten's close gadget leaves Technik Ausgaben active when it is open (`renderNews` in `js/skins/amiga/ui.js`, German).
+    The whole screen then agrees with the 2.0's shot but 11 pixels (the title 1, the star panel 1, the fleet bar 5, Technik Ausgaben 2,
+    the window frame's corner 2). Not seen: Technik Ausgaben closed at the time, other windows closed, the English 2.1.
   - ~~Nachrichten held only the turn's reports~~ **done 24 Dec 2026**: the 2.0 keeps the whole list (the credits, reports 0 and 1,
     above the years' reports: its arrows scrolled DEMARS 2030 back to "Spaceward Ho! Amiga Version 2.0 von Stefan Bebbo Franke."),
     by whole reports (FUN_001208a4: visible = the list's box height / 50, rounded down; FUN_0012092e: the first shown at most total −
@@ -712,7 +715,17 @@ the title screen. The same file was then opened in the English 2.1.
     top, the fleet in the star's +0x30 marked (FUN_00105d5a); opening (FUN_00108d5e) runs FUN_001172ee and FUN_00118d1e, which
     put the star's first fleet in +0x30 when it holds −1 and scroll to it. Yet the 2.0 opened DEMARS 2030 (Gedi's +0x30 −1) with
     nothing marked and the list at its end (Betrachter, Mutter); its up arrow then showed Betrachter, Betrachter with the first marked.
-    Why opening differs from the code read is still open; the remake marks the first, as the 2.1 does.
+    ~~Why opening differs from the code read is still open~~ **Found and built 24 Dec 2026:** FUN_00118d1e scrolls to the row
+    FUN_00118e38 gives, and that counts the star's fleets before the marked one from −1: one row above the marked fleet, and −1 for
+    the first, which the 2.0 shows as the list's end, the mark out of sight. Tested on the emulator with DEMARS 2030 edited so Gedi's
+    +0x30 marks the second fleet (`audit/game-files-20/demars-2030-german-2.0-edited-mark2.png` in the private repo): rows 1-2, the
+    second marked, as predicted. The same runs at every change of star (FUN_00118cac). Built for German (`fleetPanel` in
+    `js/skins/amiga/ui.js`): the star's marked fleet kept while the game runs and read from a file (`js/gamefile20.js`, the view's
+    +0x30; not written back: a remake game writes −1), the list scrolled by the 2.0's rule and by whole rows, a scrolled-out row not
+    drawn, and the list's stray grey line (a 1-pixel border) and half-row drop gone. Against the 2.0, the panel agrees in every pixel
+    but the bar's five (above) and, with the second marked, three more: a marked row's letters run a row past its red, black in the
+    2.0 and white in the remake (not built). Not tried: the edited file marking the third (the remake: rows 2-3, Mutter marked); the
+    English 2.1 (its code laid out otherwise, not read; the remake keeps the old behaviour there, and its list keeps the grey line).
   - ~~The 2.0 wraps "Sie befinden sich nun im / Jahre 2010." in Nachrichten where the remake wraps after "Jahre". The 2.1's wrap
     matched in English (23 Dec); the 2.0's wrap width not read yet.~~ **Done 24 Dec 2026.** Not the width: the program's strings join
     some words with a no-break space (0xa0, `texte.pff`), and the wrap (FUN_0010f49e in the 2.0, the 2.1's FUN_0011056a) ends a word
