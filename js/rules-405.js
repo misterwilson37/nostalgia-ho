@@ -1527,7 +1527,7 @@ function makeResultMessages(G, sid, x) {
 // CONFIRMED (FUN_0042780e): the winner's survivors of each design go back to
 // its fleets at the star listed first; the others lose theirs
 function resolveVictor(G, sid, o, survId) {
-  const left = new Map(survId), P = G.players[o];
+  const left = new Map(survId), P = G.players[o], tank = tankersAt(G, P, sid);
   for (const f of fleetList(G, P)) {
     if (f.star !== sid || f.to != null) continue;
     for (const k in f.ships) {
@@ -1539,9 +1539,15 @@ function resolveVictor(G, sid, o, survId) {
     if (f.colonists) { let c = 0; for (const d of fleetDesigns(G, f)) if (d.type === 'colony') c += f.ships[d.id]; f.colonists = Math.min(f.colonists, c * 10); }
     if (fleetCount(f) === 0) G.fleets.splice(G.fleets.indexOf(f), 1);
   }
+  noteWiped(G, tank);
 }
+// The program only empties a fleet here (0 ships) and removes it in ColonizeAndExplore, after the refuelling (FUN_00437ddd, Mac @c41f2): a Tanker fleet wiped out in the turn's battle still fills up the player's others at the star. The remake removes it at once and
+// remembers it till then: G.wiped405["<player> <star>"], the player's Tankers there as they stood in the list before the star's battles, [fleet, design]
+const tankersAt = (G, P, sid) => ({ key: `${P.id} ${sid}`, list: fleetList(G, P).filter(f => f.star === sid && f.to == null).flatMap(f => fleetDesigns(G, f).filter(d => d.type === 'tanker').map(d => [f.id, d.id])) });
+const noteWiped = (G, tank) => { const W = G.wiped405 || {}; if (W[tank.key] || !tank.list.length || !tank.all && !tank.list.some(([id, did]) => { const f = G.fleets.find(x => x.id === id); return !f || !(f.ships[did] > 0); })) return; W[tank.key] = tank.list; G.wiped405 = W; };
 // CONFIRMED (FUN_004276e4): the loser's fleets at the star are emptied
 function zeroFleets(G, sid, o) {
+  noteWiped(G, Object.assign(tankersAt(G, G.players[o], sid), { all: true }));
   for (const f of G.fleets.slice()) if (f.owner === o && f.star === sid && f.to == null) G.fleets.splice(G.fleets.indexOf(f), 1);
 }
 
@@ -1944,7 +1950,7 @@ function pass2(G) {
     for (const sid of colSlots(G, p)) restoreStarsBars(G, p, G.stars[sid]);
     setPlanetDisplayValues(G, p);
   }
-  G.scrapOver301 = {}; G.gifts = []; G.handovers = [];
+  G.scrapOver301 = {}; G.gifts = []; G.handovers = []; delete G.wiped405;
   E.clearCanned(G);
 }
 // CONFIRMED (FUN_0043747e): metal that fell onto one of your colonies with
@@ -2033,7 +2039,8 @@ function income(G, p) {
 // - any other fleet at a colony of the player's or an ally's is refuelled
 //   and, at its own colony, a fleet of Colony Ships is loaded; a fleet still
 //   short of fuel is refuelled by the first Tanker fleet of the player's at
-//   the star (any Tanker fleet, itself included); then 1 time in 100, if that
+//   the star (any Tanker fleet, itself included, and one wiped out in this
+//   turn's battle: noteWiped); then 1 time in 100, if that
 //   Tanker design is named "Valdez": "Oh no!  The Valdez has sprung a leak!
 //   ..." (1076; nothing else happens).
 // Then each fleet at a star: an empty one is removed; the star is marked as
@@ -2062,9 +2069,9 @@ function colonizeAndExplore(G, p) {
       if (o === p.id) { const c = count(f, 'colony'); if (c > 0) f.colonists = c * 10; }
     }
     if (f.fuel < R) {
-      const t = fl.find(x => x.star === f.star && E.fleetHas(G, x, 'tanker'));
-      if (t) {
-        const d = fleetDesigns(G, t).find(x => x.type === 'tanker');
+      const t = fl.find(x => x.star === f.star && E.fleetHas(G, x, 'tanker')), gone = (G.wiped405 || {})[`${p.id} ${f.star}`]; // (one wiped out in this turn's battle too: noteWiped)
+      if (t || gone) {
+        const d = gone ? getDesign(G, p.id, gone[0][1]) : fleetDesigns(G, t).find(x => x.type === 'tanker');
         if ((RI(G, 1, 100) === 1 || E.hoedown(G)) && d && d.name === 'Valdez') msg(G, p.id, `Oh no!  The Valdez has sprung a leak!  The ecology on ${s.name} is in shambles!  The citizens are suing you for negligence for twice your net worth!`, { icon: 'm9036', star: s.id });
         f.fuel = R;
       }
@@ -2688,7 +2695,7 @@ E.registerRules('405', Object.assign({}, D, {
     { id: 'keptStarNames', title: 'Every star a winner named is in the next galaxies',
       text: 'The names winners gave stars were numbered one place late when a new galaxy was made: the first became “Hope”, the program’s own 191st name, and the last one named was never used. The patch puts every kept name in.' },
     { id: 'keptSort', title: 'The planet list you see is the one the turn uses',
-      text: 'With Automatically Sort Planet List on, the list was sorted as your turn opened, but the sorted list was saved only if you gave an order that turn. If you gave none, the turn (and Auto Play) went by the old, unsorted list. The patch always uses the list as it is shown.' },
+      text: 'With Automatically Sort Planet List on, the list was sorted as your turn opened, but the sorted list was saved only if you gave an order that turn. If you gave none, the turn went by the old, unsorted list. The patch always uses the list as it is shown.' },
     { id: 'poorestOut', title: 'Players who are out don’t count as the poorest',
       text: 'A computer looking for the poorest and richest players skipped players who were out by a mark they no longer had, so an out player (with no money) usually counted as the poorest, and a computer was seldom “far the poorest”. The patch leaves out players who are out, as 3.0.1 and 5.0.5 do.' },
     { id: 'designs30', title: 'With 30 designs, the computers keep last turn’s designs',
@@ -2926,7 +2933,9 @@ E.registerRules('405', Object.assign({}, D, {
     taken: 'Sorry, there’s already a star named “%s.”  Please pick another name.' },
   // fleets, routes and colonies
   fleetFor, shipsAdded, builtAt, yardRoom, route, path301: path405, path405, givePath, settle, colOrder, abandon, evacuate: evacuate405, dragShare, flagScrap, flagScrapDesign, newDesign, fleetList, placeFleet,
-  terraLeft: (G, p, s) => bars(s)[0] !== -1, bars, setBars, slots301: slots, sortSlots301, openPlayer: (...a) => R301().openPlayer(...a), noteOrders: (...a) => R301().noteOrders(...a), turnFrom: (...a) => R301().turnFrom(...a), colSlots, share20, keyPm, setKeyPm, giveBarPercent,
+  terraLeft: (G, p, s) => bars(s)[0] !== -1, bars, setBars, slots301: slots, sortSlots301, openPlayer: (...a) => R301().openPlayer(...a), noteOrders: (...a) => R301().noteOrders(...a), turnFrom: (...a) => R301().turnFrom(...a),
+  keepsSort: (G, p) => !!p.auto || G.opts.timeLimit > 0, // (FUN_0047f76e: the player is written, the sorted planet list too; js/rules-301.js openPlayer)
+  colSlots, share20, keyPm, setKeyPm, giveBarPercent,
   // diplomacy and the end of the game (engine hooks): surrenders before pass 1,
   // the rest in pass 2
   processSurrenders, processHandovers: () => {}, pactNews: () => {}, shareMaps: () => {}, checkElimination, checkEveryStep: true,

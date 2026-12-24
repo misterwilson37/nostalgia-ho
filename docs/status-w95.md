@@ -52,6 +52,9 @@ keeps the game as it goes). **22 Dec 2026 (DOSBox-X):** the Open Game file windo
 **23 Dec 2026:** rules shared with Mac 4.0.5 fixed after Mac 3.0.1's turn-by-turn comparison: `docs/status-mac405.md`, "From Mac 3.0.1's comparison". And Automatically Sort Planet List, which did nothing in
 this skin, now sorts the list as each turn opens (FUN_00480291, FUN_0042f29d).
 
+**24 Dec 2026:** a saved game whose player was on Auto Play opens with it off (FUN_0047537d never turns it on, FUN_00476f1e takes the player's bit away); the remake had left it on without saying so, and the computer gave the
+orders at End Turn. The Mac's 4.0.5 turns it on. The sorted planet list is kept when the computer plays the turn or there is a time limit too, not only after an order (FUN_0047f76e, `rs.keepsSort`; from the code, none of the kept turns has the case).
+
 ## How a session runs
 
 (Written 18 Nov for the work branch; that branch is merged and `main` is now where work starts.)
