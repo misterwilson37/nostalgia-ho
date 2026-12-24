@@ -573,6 +573,30 @@ with the dice at 3000, 8192, 16384, 24576 and 30000: five games of one person an
 the person wipes out three computers in one turn and plays on, and the person is worn down and out. All of them on Auto Play. **Since then** 106 turns more, a person's own orders, a huge galaxy and ten players among them, and all 272 exact. The two faults it showed, and one in the writer: `docs/mac201-findings.md`, "Found by playing the same saves in both".
 
 
+### Two machines in one game (24 Dec 2026)
+
+2.0's network play is a file on a shared disk that every copy looks at. Two emulated machines, each with its own copy of the program and its dice pinned, had one folder between them. The last to end the turn plays it, and the other opens the new year by itself.
+`node tools/save-turns.js mac20n dosn win20n` plays them again in the remake: **109 turns, every field exact.**
+
+| Program | Game | Turns |
+|---|---|---|
+| Mac 2.0.1 | two people, each ending the turn, by turns last | 18 |
+| | both on Auto Play, until one is wiped out | 12 |
+| | both with spending of their own | 9 |
+| | begun in 2000 from the remake's file; the second person **joins from the other Mac** and goes on ending turns, the first on Auto Play, chosen in the window | 13 |
+| | (one Mac) opened in state 3 and in state 2 | 11 |
+| DOS 2.0 | each ending the turn, 12; both on Auto Play, 11 | 23 |
+| Windows 2.0 | the same two | 23 |
+
+What it settled:
+- **States 2 and 3 of the header (+0x282)** are "Just mark me done every turn." and "Have computer play for me."; both are read and written now (`p.autoMark`, `p.auto`). A copy goes on by itself in either.
+- **The year mark (+0x232) of a person on Auto Play is an ordinary one.** The writer put 9990 there, and said the program did. It doesn't: that came from this comparison's own test games. The writer writes the year, or the one before. (A mark later than the year is still kept: EndTurn @a0004 takes the later of the two.)
+- **+0xc of the header is -1 until a game has begun** (CreateGalaxy @e0004), and 0 from then on. It is what makes the program ask, when all have ended 2000, "all of the 2 currently registered players have finished their first turn. Should we continue with the game, or wait for more human players to join?" The remake wrote 0 on the
+  Mac and the PC, and 2.0.1 went on without asking; it writes -1 now, and 2.0.1 asked.
+- One rule: `docs/dos20-findings.md`, "A colony just given up got mining money".
+
+Three starts of the third game are kept but not counted (`left-out/`): a person's orders weren't in the file yet when it was copied, or the game was stopped before that year's end. **Not tried:** the Amiga's network, a Mac with a PC, a real network's delays (the emulators needed a file server's rule: who writes the file has it alone), and more than two machines.
+
 **To run them all again** (no emulator; 178 turns, with one more edited game of 2 and four begun by other versions' rules, `js/switch-rules.js`): `node tools/save-turns.js 12`. 2.0.1, DOS 2.0 and Windows 2.0 have since been compared the same way (24 Dec 2026). The Amiga has not: it gets the same corrections because its code reads the same (`docs/12-findings.md`, "Played back and forth"), not because its turns were compared.
 
 **Mac 3.0.1, done 23 Dec 2026.** A copy of 3.0.1 patched so that `RND(a, b)` always gives `a + (b - a + 1) * F / 32768`, but in a battle's own shots, which run from the seed in the

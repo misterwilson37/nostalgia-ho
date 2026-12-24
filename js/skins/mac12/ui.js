@@ -1603,21 +1603,21 @@ function pollingTime20() {
     ok20('OK', [147, 173, 167, 231], () => { P.poll = +sl.value; a.savePrefs(); a.closeModal(); })), { cls: 'mac12 dl20w', label: 'Polling Time' });
   return true;
 }
-// DLOG 4020 (doAutoPlayDialog @12243c, DITL 4020, CNTL 4020): three radio buttons (the player's mode: 2 "Have computer play for me", 3 "Just mark me done every turn",
-// else "I'll play my own turns, thank you."), the seconds an event message stays (setup +0x40 in ticks / 60, 0 to 15); OK only. The remake plays the turns itself, in
-// the page, until the Auto Play window or another one is opened (the original sets the player's mode in the game file, which another machine's update acts on:
-// its alerts 3200 "the file was busy" and 3240 "your current turn has already been marked done" have nothing to say here)
+// DLOG 4020 (doAutoPlayDialog @12243c, DITL 4020, CNTL 4020): three radio buttons (the player's state: 3 "Have computer play for me", 2 "Just mark me done every turn",
+// else "I'll play my own turns, thank you."), the seconds an event message stays (setup +0x40 in ticks / 60, 0 to 15); OK only. The state is kept in the game, as the
+// program keeps it in the file (js/skins/classic/ui.js setAutoState); its alerts 3200 "the file was busy" and 3240 "your current turn has already been marked done" are for a game
+// on a file server and have nothing to say here
 function autoPlay20() {
   const a = A(), P = a.Prefs, secs0 = P.autoSecs != null ? P.autoSecs : 2;
   const words = ['Have computer play for me.', 'Just mark me done every turn.', 'I’ll play my own turns, thank you.'], rects = [[39, 12, 57, 236], [65, 12, 82, 275], [90, 12, 109, 300]];
-  let mode = a.me().auto ? 0 : 2; // (on already: a saved game of the originals' whose player had it on, js/ho2-save.js)
+  let mode = 3 - a.autoState(); // (0, 1, 2)
   const radios = words.map((w, i) => { const r = a.el('input', { type: 'radio', name: 'ap20', checked: i === mode ? 'checked' : false, onchange: () => { mode = i; } }); return a.el('label', { style: at20(rects[i]) + ';display:flex;align-items:center;gap:4px' }, r, raw('span', w)); });
   const num = raw('span', String(secs0), { class: 'dt20', style: at20([164, 13, 180, 34]) });
   const sl = a.el('input', { type: 'range', min: 0, max: 15, value: secs0, style: at20([164, 104, 180, 234]), 'aria-label': 'Seconds', oninput: (e) => { num.textContent = e.target.value; } });
   a.modal('', dlog20(314, 241, txt20('Auto Play:', [13, 13, 29, 88]), ...radios, txt20('Under auto play, event messages disappear after:', [121, 13, 153, 245]), num, txt20('Seconds', [164, 39, 180, 95]), sl,
     ok20('OK', [205, 235, 225, 293], () => {
-      P.autoSecs = +sl.value; a.savePrefs(); a.closeModal(); if (mode && a.me().auto) { a.me().auto = false; a.save(); }
-      if (mode < 2) a.runAutoPlay({ turns: Infinity, computer: mode === 0, won: false, lost: false, news: false, every: P.autoSecs });
+      P.autoSecs = +sl.value; a.savePrefs(); a.closeModal(); if (mode === 2) a.setAutoState(1);
+      else a.runAutoPlay({ turns: Infinity, computer: mode === 0, won: false, lost: false, news: false, every: P.autoSecs });
     })), { cls: 'mac12 dl20w', label: 'Auto Play' });
   return true;
 }
@@ -2607,13 +2607,13 @@ function prefs301() {
 function autoPlay301(mode0) {
   const a = A(), el = a.el, P = a.Prefs, secs0 = P.autoSecs != null ? P.autoSecs : 2;
   const opts = [['Have computer play for me.', [39, 12, 57, 236]], ['Just mark me done every turn.', [65, 12, 82, 275]], ['I’ll play my own turns, thank you.', [90, 12, 109, 300]]];
-  let mode = mode0 != null ? mode0 : a.me().auto ? 0 : a.me().done301 ? 1 : 2; // (what the saved game has: state 3 or 2, js/ho3-save.js)
+  let mode = mode0 != null ? mode0 : 3 - a.autoState();
   const radios = opts.map(([w, r], i) => el('label', { style: at20(r) + ';display:flex;align-items:center;gap:4px;white-space:nowrap' },
     el('input', { type: 'radio', name: 'ap301', checked: i === mode ? 'checked' : false, onchange: () => { mode = i; dimCfg(); } }), raw('span', w)));
   const num = raw('span', String(secs0), { class: 'dt20', style: at20([164, 13, 180, 34]) });
   const sb = sbar405([164, 104, 180, 234], { min: 0, max: 15 }, secs0);
   sb.cv.setAttribute('aria-label', 'Seconds'); sb.onset = () => { num.textContent = String(sb.v); };
-  const ok = () => { P.autoSecs = sb.v; a.savePrefs(); a.closeModal(); const p = a.me(); if (p.done301 || (mode && p.auto)) { delete p.done301; if (mode) p.auto = false; a.save(); } if (mode < 2) a.runAutoPlay({ turns: Infinity, computer: mode === 0, every: P.autoSecs }); };
+  const ok = () => { P.autoSecs = sb.v; a.savePrefs(); a.closeModal(); if (mode === 2) a.setAutoState(1); else a.runAutoPlay({ turns: Infinity, computer: mode === 0, every: P.autoSecs }); };
   const cfg = H().rules(G()).autoPlaySettings ? ok20('Config…', [38, 259, 58, 324], () => { P.autoSecs = sb.v; a.savePrefs(); const w = cfg.closest('.win'), r = w.getBoundingClientRect(); w.remove(); a.closeModal(); config301(() => autoPlay301(mode)); under20(w, r, true); }) : null;
   function dimCfg() { if (cfg) cfg.disabled = mode !== 0; }
   dimCfg();
@@ -5207,7 +5207,7 @@ function battleWindow(b, k) {
     if (stop) return;
     for (const r of b.rounds) for (const ev of r) apply(ev); // (skipped: every shot counted)
     pop = fPop;
-    done = true;
+    done = true; a.battleOver();
     [0, 1].forEach(ci => { if (!hidden[ci]) cols[ci].forEach(gr => drawGroup(gr)); });
     // DrawX over a side with nothing left
     [0, 1].forEach(ci => {

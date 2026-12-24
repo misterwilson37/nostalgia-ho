@@ -2961,7 +2961,7 @@ function doEndTurn(confirmed) {
   if (!G || (G.over && !HO.playOn(G))) return; // (a game saved at its win by an earlier version of the page goes on)
   if (turnLock('endTurn')) return; // (Windows 4.0.5's End Turn again: FUN_0046e5f5)
   if (UI.route) finishRoute();
-  if (confirmed !== true && confirmed !== 'progress' && HO.feature(G, 'buildQueue') && G.opts.underfundWarnings !== false) { // (off: the Mac 1.0 skin's Spending Warnings, its manual p. 38)
+  if (confirmed !== true && confirmed !== 'progress' && !(keepsAuto() && autoState() === 3) /* (GiveSpendingWarning @10299c: nothing to say while the computer plays) */ && HO.feature(G, 'buildQueue') && G.opts.underfundWarnings !== false) { // (off: the Mac 1.0 skin's Spending Warnings, its manual p. 38)
     const rs = HO.rules(G), starved = rs.underfunded ? rs.underfunded(G, me()) : HO.colonies(G, ME).filter(s => s.id !== me().homeStar && !(me().budget.col[s.id] > 0));
     // 1.2's ALRT 5060 (GiveSpendingWarning @102498): one question for all of them, its own words and buttons
     const aw = starved.length ? alertWords('spend') : null;
@@ -2995,7 +2995,7 @@ function doEndTurn(confirmed) {
   recordHall(); aiHallRecord(); HO.playOn(G);
   if (!(T.quietTurnEnd && T.quietTurnEnd())) Sound.play(11111); // (T.quietTurnEnd(): a program whose turn ends in silence, DOS 2.0's)
   for (const p of HO.humans(G)) addTurnNotes(p);
-  if (hotSeat()) { const first = seatOrder()[0] || me(); G.cur = first.id; save(true); handOver(first); return; }
+  if (hotSeat() && (seatOrder().length || !keepsAuto())) { const first = seatOrder()[0] || me(); G.cur = first.id; save(true); handOver(first); return; }
   save(true);
   openPlayer();
   // keep selection valid
@@ -3036,7 +3036,7 @@ function addTurnNotes(p) {
 function hotSeatPending() { if (!hotSeat()) return false; const done = (G.done || []).concat([ME]); return seatOrder().some(p => !done.includes(p.id)); }
 function hotSeat() { return !!G && !G.online && HO.humans(G).length > 1; }
 function seatOrder() {
-  return HO.humans(G).filter(p => (p.alive && !p.auto) || (!p.alive && !p.sawEnd && (p.inbox || []).length));
+  return HO.humans(G).filter(p => (p.alive && !p.auto && !p.autoMark) || (!p.alive && !p.sawEnd && (p.inbox || []).length));
 }
 // ---------- the turn time limit (rs.timeLimit, G.opts.timeLimit) ----------
 // 4.0.5's and 5.0.5's: the player's time this turn (p.timeUsed) and bank
@@ -4192,7 +4192,7 @@ function openBattlePanel(b, live) {
   const step = () => {
     if (bview(b).stop) return;
     if (r >= b.rounds.length) {
-      over = true; drawAll();
+      over = true; battleOver(); drawAll();
       status.textContent = rs.battleFaces ? '' : battleOver(b, b.sides);
       return;
     }
@@ -5046,7 +5046,7 @@ function playOneTurn(own) {
   // online: the computers' code plays this player's turn here, as their orders (recorded), and End Turn sends them
   if (G.online) { if (ONL.sent || !onlineCanMove()) return false; HO.aiOf(G).turn(G, me()); renderPanel(); draw(); doEndTurn(true); return true; }
   const ao = HO.rules(G).autoPlayOwn;
-  if (own === true || !(ao && ao.turn)) { me().auto = true; doEndTurn(); me().auto = false; return true; }
+  if (own === true || !(ao && ao.turn)) { const p = me(), was = p.auto; p.auto = true; doEndTurn(); p.auto = !!was; return true; }
   if (plannedNow()) { if (T.onePlanned) T.onePlanned(); return false; }
   const m = PLANNED.get(G) || {}; m[G.players.indexOf(me())] = G.year; PLANNED.set(G, m);
   if (T.calculating) T.calculating();
@@ -5233,7 +5233,42 @@ function openAutoPlayCompare(back) {
   }
   modal('How the versions differ', el('div', null, list, el('div', { class: 'btns right' }, el('button', { type: 'button', onclick: () => { closeModal(); if (back) back(); } }, back ? 'Back' : 'OK'))), { cls: 'mid' });
 }
+// ---------- Auto Play as 2.0 and 3.0.1 keep it (rs.autoStates) ----------
+// A player's state is kept in the game (Mac 2.0.1 ChangeAutoPlay @1014f2, the header's +0x282; DOS, Windows, the Amiga and 3.0.1 the same): 3 "Have
+// computer play for me" (p.auto), 2 "Just mark me done every turn" (p.autoMark), 1 his own turns. With it on, the game goes on by itself, from the moment it
+// is open: every Polling Time (PollNextTurn @100eaa: never in 2000) the turn ends if every message has been read or Show Event Messages is off, and each
+// message turns by itself after the window's seconds (IdleTheHo @150c3a). An open window holds it up, and it goes on after it; a battle's window closes itself
+// after the same seconds (DoOneBattle @d07d0). It stops when "I'll play my own turns, thank you." is chosen.
+const keepsAuto = () => !!G && !G.online && (HO.rules(G).autoStates || []).includes(HO.rules(G).id);
+function autoState(p) { p = p || (G && me()); return !p || !p.human || !p.alive || p.surrendered ? 1 : p.auto ? 3 : p.autoMark ? 2 : 1; }
+function setAutoState(n) {
+  const p = me(); p.auto = n === 3; if (n === 2) p.autoMark = true; else delete p.autoMark;
+  AUTO.msg = null; save();
+}
+const AUTO = { poll: Date.now(), msg: null, at: 0, turn: null, sent: 0 };
+// the battle window on the screen has shown its last shot (each skin's own says so)
+function battleOver() { UI.battleEnd = { win: UI.modal, at: Date.now() }; }
+function autoIdle() {
+  const now = Date.now(), secs = (Prefs.autoSecs != null ? Prefs.autoSecs : 2) * 1000, due = now - AUTO.poll >= (Prefs.poll != null ? Prefs.poll : ((HO.rules(G).options || {}).poll || {}).def || 8) * 1000;
+  if (due) AUTO.poll = now;
+  if (autoState() === 1 || looking() || (G.over && !HO.playOn(G))) return;
+  if (UI.modal) { const e = UI.battleEnd; if (e && e.win === UI.modal && now - e.at >= secs) closeModal(); return; }
+  if (document.querySelector('.scrim, #handover:not([hidden]), #titlescreen:not([hidden])')) return;
+  if (UI.inbox && UI.msgIdx < UI.inbox.length) {
+    const m = UI.inbox[UI.msgIdx];
+    if (AUTO.msg !== m) { AUTO.msg = m; AUTO.at = now; if (secs) return; }
+    if (now - AUTO.at >= secs) { AUTO.msg = null; UI.msgIdx++; renderMsg(); draw(); }
+    return;
+  }
+  if (!due || G.year === 2000 || (AUTO.turn === G.turn && now - AUTO.sent < 10000)) return; // (a turn already sent: its status window is still up)
+  AUTO.turn = G.turn; AUTO.sent = now; doEndTurn(true);
+}
+setInterval(() => { if (keepsAuto() && me()) autoIdle(); }, 200);
 function runAutoPlay(o) {
+  if (keepsAuto()) {
+    if (!o.stopButton && o.turns > 1000 && !o.won && !o.lost && !o.news) { if (o.every != null) Prefs.autoSecs = o.every; setAutoState(o.computer ? 3 : 2); return; }
+    if (autoState() !== 1) setAutoState(1); // (another version's way, from the picker)
+  }
   let n = 0;
   // the STOP button (iOS), over the map while auto play runs
   const stopBtn = o.stopButton ? el('button', { id: 'autostop', class: 'clock', onclick: () => { o.stopped = true; stopBtn.remove(); } }, 'STOP') : null;
@@ -8423,7 +8458,7 @@ window.addEventListener('DOMContentLoaded', () => {
     // (and the windows tools/ui-lang-audit.js opens in every skin and language)
     openPrefs, openAccount, openHall, hasHall, openMasterList, openRanks, openPoints, awardEditionPoints, recordHall, aiHallRecord, openAIHall, to405, to505, profile, rankOf, renamePlayer, renameChoice, leftoverGate, autoPlayOwn, openAutoPlayPicker, gameCenterRec, // (profile, rankOf: the rank window a skin draws itself)
     arrivesText, markedLine, hallTables, playAgain, openTemperature, compareWords, tl, CMP_EN, CMP_ICONS, openSkillsList: () => openSkills(), hasCloud: () => !!CLOUD, cloudHall: (kind, order, rules) => CLOUD.hallTop(rules || G.rules, kind, order), hallRulesets, hallLocal, hallDate, hallOf, hallEdition, cloudError: (e) => CLOUD.errorText(e), cloudUser: () => cloudUser(), // (what the iOS skin's own fleet list, Hall and Master Point List need)
-    openGameCenter, switchPlayers, openFleetList, openStarList, exploredText, exploredData, openGive, openChat, winWords, others, menuDim, chatLimitToast, openNameStar, findRoute, autoRoute, runAutoPlay, autoPlaySliders, autoPlayWhere, openAutoPlaySettings, // (what a skin's own Give, Message, Dip and Surrender windows need)
+    openGameCenter, switchPlayers, autoState, setAutoState, battleOver, openFleetList, openStarList, exploredText, exploredData, openGive, openChat, winWords, others, menuDim, chatLimitToast, openNameStar, findRoute, autoRoute, runAutoPlay, autoPlaySliders, autoPlayWhere, openAutoPlaySettings, // (what a skin's own Give, Message, Dip and Surrender windows need)
     toggleArmageddon, openSkin, openSounds, openLanguage, openAutoPlay, openDip, openSurrender, openSavedGames, closeScreen, openPatchNotes, openSwitchRules,
     shiftItem, translationNotice, translationUrl, sendChatLine,
     classic(name, fn, ...a) { skipSkinWin = name; try { return fn(...a); } finally { skipSkinWin = null; } },

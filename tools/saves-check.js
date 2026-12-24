@@ -73,6 +73,13 @@ async function run(name, G, win) {
     const { G: B } = await open(o.bytes, 'x', G.order20 ? G.order20[0] : undefined), by = (n) => B.players.find(p => p.name === n) || {}; if (by('Rover').pw !== 'secret' || by('Rover').auto || !by('Kit').auto) errs.push('read back: ' + [by('Rover').pw, by('Rover').auto, by('Kit').auto]);
     if (errs.length) bad++; console.log(errs.length ? 'BAD ' : 'ok  ', `${rules}: a password and Auto Play`); errs.forEach(e => console.log('     ' + e));
   }
+  // "Just mark me done every turn" (state 2), and the game's own -1 in 2000, which makes the originals ask before the first year ends (CreateGalaxy @e0004; 0 from then on): 24 Dec 2026, from two Macs in one game
+  for (const rules of ['12', 'mac20', 'dos']) if (!only || only === rules) {
+    const G = HO.newGame({ seed: 6, rules, computers: 1, size: 'small', humans: [{ name: 'Rover' }, { name: 'Kit' }] }), errs = [], waits = async () => (await require('./save-compare-20.js').open(new Uint8Array((await WR.write(G)).bytes))).records.GMS1.readInt16LE(0xc);
+    if (await waits() !== -1) errs.push('2000: not marked as waiting to start'); HO.endTurn(G); if (await waits() !== 0) errs.push('2010: still marked as waiting'); G.players[1].autoMark = true; const o = await WR.write(G);
+    const { G: B } = await open(o.bytes, 'x', G.order20 ? G.order20[0] : undefined), by = (n) => B.players.find(p => p.name === n) || {}; if (!by('Kit').autoMark || by('Kit').auto || by('Rover').autoMark) errs.push('read back: ' + [by('Kit').autoMark, by('Kit').auto, by('Rover').autoMark]);
+    if (errs.length) bad++; console.log(errs.length ? 'BAD ' : 'ok  ', `${rules}: marked done every turn, and a game not begun`); errs.forEach(e => console.log('     ' + e));
+  }
   // Mac 4.0.1's kind of the file (js/ho4-save.js moved401), which this tool's games are never saved as: found on a disk and as a bare fork, read, handed back as it was, and still 4.0.1's after a turn
   if (!only || only === 'mac405') {
     const HO4 = require('../js/ho4-save.js'), errs = [], G = HO.newGame({ seed: 4, rules: 'mac405', size: 'medium', computers: 3, iq: 'average', humans: [{ name: 'Ann' }] }); for (let i = 0; i < 6; i++) HO.endTurn(G);

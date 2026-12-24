@@ -2383,6 +2383,10 @@ E.registerRules('dos', Object.assign({}, O, {
   // the auto play commands of 2.0 (DOS and Windows: Options > Auto Play…; Mac 2.0.1: doAutoPlayDialog @12243c), kept by 2.0.1, 3.0.1 and
   // 4.0.5, which are made from these rules: Auto Play, and no Play One Turn (none of their menus has it)
   autoPlayOwn: { auto: true, turn: false },
+  // Auto Play kept in the game as the player's state, going on by itself (js/skins/classic/ui.js autoIdle): the rulesets named here and no other, however they
+  // inherit. 3.0.1's PollNextTurn @12112c, ChangeAutoPlay @1217ea and IdleTheHo @18107c are 2.0.1's; 1.0 and 1.2 have no Auto Play; 4.0.5 has its own
+  // (CheckOnAutoplay @14114a, "until something interesting happens") and keeps the remake's
+  autoStates: ['dos', 'mac20', 'amiga', '301'],
   // CONFIRMED (DOS: the budget window's drawing FUN_9000_0cd5 and click
   // FUN_9000_1554, which switches the scale, the setup's +0x2a 0 by default
   // FUN_3000_b405; Mac 2.0.1 InitHLogBarAmts

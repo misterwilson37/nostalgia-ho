@@ -155,8 +155,8 @@ function convert(M, opts = {}) {
       surrenderTo: w(0x5a) < 0 ? null : w(0x5a) === nP ? -1 : to(w(0x5a)), armageddon: w(0x1964) !== 0, allies: mask(l(0x1960)).filter(q => q !== id), flags: {}, designs: [], inbox: [], reportLog: [], hist: [], news: [], auto: false }); delete p.told301;
     if (!p.alive) p.outYear = status(i) >= 2000 ? status(i) : year;
     if (human) p.pw = pstr(F.head, 0x160 + 9 * i, 9); // (the password: rs.login)
-    p.auto = human && status(i) === 3; // (Auto Play, ChangeAutoPlay @1217ea: EndTurn @a0374 has a computer take the turn; 2, "Just mark me done every turn.": PollNextTurn @12112c)
-    if (human && status(i) === 2) p.done301 = true;
+    if (human && status(i) === 2) p.autoMark = true; // ("Just mark me done every turn.": PollNextTurn @12112c)
+    p.auto = human && status(i) === 3; // (Auto Play, ChangeAutoPlay @1217ea: EndTurn @a0374 has a computer take the turn)
     FLAGS.forEach((k, b) => { if (w(0x5c) >> b & 1) p.flags[k] = true; }); TECHS.forEach((t, k) => { p.tech[t] = w(0x34 + 2 * k); p.tprog[t] = w(0x40 + 2 * k); p.talloc[t] = w(0x4c + 2 * k); });
     for (let k = 0; k < Math.min(20, w(0x60)); k++) { const o = 0x62 + SHIP * k; p.designs.push({ id: did(i, k), type: TYPES[w(o)] || 'scout', R: w(o + 2), V: w(o + 4), W: w(o + 6), S: w(o + 8), M: w(o + 10), built: w(o + 0x1c), name: pstr(R, o + 0x28, 16), free: l(o + 12) === l(o + 16), scrap301: w(o + 0x26) !== 0, scrapped: false }); }
     // the budget's rows: Ships (-2), Tech (-1), the colonies, the newest first (ColonizeStar @a566a)
@@ -286,7 +286,7 @@ function build(G, kept) {
   let arm = 0; for (const p of P) if (G.armMask301 && G.armMask301[p.id]) arm |= 1 << N[p.id]; S.l(0x28c, arm);
   for (const i of SEATS) {
     const p = seat[i]; if (!p) { if (fresh) S.w(0x290 + 2 * i, 1990).w(0x2b8 + 2 * i, 1).b(0x2f4 + i, i).b(0x31c + i, 255); continue; }
-    S.s(0x10 + 16 * i, 16, p.name).w(0x214 + 2 * i, p.female ? 500 : 0).l(0x23c + 4 * i, out(p) ? 0 : bitsOf((G.pactPrev || {})[p.id]) | 1 << i).w(0x290 + 2 * i, p.human && (G.done || []).includes(p.id) ? year : year - 10).w(0x2b8 + 2 * i, !out(p) ? (p.human && p.auto ? 3 : p.human && p.done301 ? 2 : on ? 1 : 0) /* (3 and 2 are Auto Play's) */ : (p.outYear || year) === year ? 5 : p.outYear).b(0x2f4 + i, p.face || 0).b(0x308 + i, Math.max(0, SKILLS.indexOf(p.skill || p.start)));
+    S.s(0x10 + 16 * i, 16, p.name).w(0x214 + 2 * i, p.female ? 500 : 0).l(0x23c + 4 * i, out(p) ? 0 : bitsOf((G.pactPrev || {})[p.id]) | 1 << i).w(0x290 + 2 * i, p.human && (G.done || []).includes(p.id) ? year : year - 10).w(0x2b8 + 2 * i, !out(p) ? (p.human && p.auto ? 3 : p.human && p.autoMark ? 2 : on ? 1 : 0) /* (Auto Play: 3 played by the computer, 2 only marked done) */ : (p.outYear || year) === year ? 5 : p.outYear).b(0x2f4 + i, p.face || 0).b(0x308 + i, Math.max(0, SKILLS.indexOf(p.skill || p.start)));
     if (p.human) S.s(0x160 + 9 * i, 9, p.pw || ''); else if (fresh) S.b(0x160 + 9 * i, 0);
     if (fresh) S.b(0x2e0 + i, 0).b(0x31c + i, p.human ? 255 : nC).w(0x330 + 2 * i, p.human ? 900 : 300 + (Math.imul(G.opts.seed | 0, i + 7) >>> 0) % 1501); // (+0x330: how long a computer seems to think, drawn again each turn)
     const v = (G.cmp || {})[p.id]; for (let k = 0; k < 9; k++) S.l(0x358 + 4 * (20 * k + i), v ? v[k] : 0);

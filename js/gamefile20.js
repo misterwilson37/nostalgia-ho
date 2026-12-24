@@ -339,6 +339,7 @@ function toGame(HO, buf, opts) {
     p.alive = st < 4; p.dying = st === 5;
     // (3: "the computer plays for me": the turn plays for that person, the 2.0's FUN_00119f18 @11a166 calling FUN_0011302c)
     if (st === 3 && p.human) p.auto = true;
+    if (st === 2 && p.human) p.autoMark = true; // ("Just mark me done every turn": js/skins/classic/ui.js setAutoState)
     p.start = p.skill = STARTS[F.gms.start[i]] || 'normal';
     p.homeStar = F.glx.homes[i];
     if (!P) return;
@@ -566,7 +567,7 @@ function fromRemake(HO, G, le) {
     gms.iconSet[i] = keep.iconSet ? keep.iconSet[i] || 0 : 0;
     // +0x2aa: set when the player enters the year (@1099ba), cleared by the turn (FUN_0011b044 @11b122): kept in the same year
     gms.w2aa[i] = keep.w2aa && keep.year === G.year ? keep.w2aa[i] || 0 : 0;
-    gms.status[i] = p.alive && !p.surrendered ? (p.dying ? 5 : p.human && p.auto ? 3 : 1) : 4;
+    gms.status[i] = p.alive && !p.surrendered ? (p.dying ? 5 : p.human && p.auto ? 3 : p.human && p.autoMark ? 2 : 1) : 4;
     // the year each player last ended: as read in the same year; after turns, at least the year of the last turn played, as the
     // original's turn raises each one (FUN_0011b044 @11b0f8, done = max(done, year); its own file after the 2030 turn held 2030 for the computers, 23 Dec 2026)
     gms.doneYear[i] = keep.doneYear && keep.year === G.year ? keep.doneYear[i] : Math.max(keep.doneYear ? keep.doneYear[i] : 0, G.year - 10);

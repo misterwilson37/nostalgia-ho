@@ -117,7 +117,8 @@ the computer plays for: 106 turns more, 272 in all, every one exact now. What th
 - **A big colony in debt** loses nearly everybody (274,000 people became 15,776): a product that overflows 32 bits. Every 2.0 has it and 1.2F too, so the rules have it now, and the patch mends it (`starve32`, `docs/fixes.md`).
 - **"… destroyed your colony", after a meteor,** named somebody where 2.0.1 names nobody, in a game's first turn after its file was opened: the reports of the year in the file were counted into the list, and then the next turn's from the wrong place (`js/ho2-save.js`; the
   same line in `js/switch-rules.js`).
-- **Auto Play is in the file** (state 3 in the header at +0x282, and in DOS and Windows): the remake neither read nor wrote it, and played such a person as one who gives no orders. It does both now, and the Auto Play window opens with it picked and takes it off. The remake waits for
-  End Turn, where the original goes on by itself as soon as the file is open.
+- **Auto Play is in the file** (state 3 in the header at +0x282, and in DOS and Windows): the remake neither read nor wrote it, and played such a person as one who gives no orders. It does both now, and the Auto Play window opens with it picked and takes it off. ~~The remake waits for
+  End Turn, where the original goes on by itself as soon as the file is open.~~ Since 24 Dec 2026 it goes on by itself too, in every version of 2.0 and in 3.0.1 (`docs/autoplay-versions.md`, "Auto Play is a state of the game").
+- **Two Macs in one game** (24 Dec 2026): `docs/game-file-20.md`, "Two machines in one game".
 - **The passwords were written with each two letters swapped** (1.2 and 2.0.1; read so too, so the remake never noticed): 2.0.1 refused its owner. Mended both ways (`js/ho-mac-save.js`).
 - **"Please Identify Yourself"** seen in the running 2.0.1: all as its code says (`docs/game-file-20.md`, "Who is playing"). The remake's box had a wider edge and its words 2 pixels lower; it is the running one's to the pixel now but for a few at the buttons' corners.

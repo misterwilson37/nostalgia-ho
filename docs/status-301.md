@@ -73,7 +73,7 @@ Not the same, by choice or left:
   says there is something to save, sorts the list, and `CheckEndGame` @12085a sets the flag again when it has news (someone just out, a winner, everyone left allied); every order sets it too; without it
   the turn is played from the file's own list. `openPlayer`, `noteOrders`, `turnFrom` in `js/rules-301.js`; the patch's `keptSort` always uses the list as shown. All 261 turns match with no help.
 - ~~the Auto Play window doesn't show that a saved game has it on~~ done 24 Dec 2026: doAutoPlayDialog @143f70 opens on the player's state in the file, 3 "Have computer play for me." or 2 "Just mark me done every turn." (`p.auto`,
-  `p.done301`; the second was not read or written before). `node tools/autoplay-check.js`. The original goes straight on playing such a game as it opens; the remake waits for OK in the window.
+  `p.autoMark`; the second was not read or written before). `node tools/autoplay-check.js`. The original goes straight on playing such a game as it opens; so does the remake (24 Dec 2026, `node tools/autoplay-run.js`).
 
 **(a2) Done but for the items below (21 Dec 2026):** 3.0.1's other dialogs set against their captures for that pixel. Fixed, each checked by a black-pixel diff
 at 1x against the capture (`js/skins/mac12/panel.css`, `ui.js`):

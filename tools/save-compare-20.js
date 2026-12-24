@@ -4,6 +4,7 @@
 // The saves are the program's own (a disk image, MacBinary ..., a PC's .HO!), from a copy whose RND(a, b) always gives a + (b - a + 1) * F / 32768 but in a battle's own shots (the
 // private repo's emulators/system75/ho12-pinned/). The remake opens the first, its dice pinned the same, each battle's seed taken from the program's own record of it, plays
 // the turn with no orders, writes the save, and every field is set against the second file's. HOOK=<file>: a function (G, HO, i) called before each turn.
+// --pairs: the files go by twos, a turn's start and its end (a start kept again once people had given their orders isn't the turn before's end).
 // Not compared: bytes nothing reads (a spare fleet, slot or ship type row; passwords); a view's +0x2e, the ships drawn
 // on the map (CalcFleetsAtAllStars counts them again as a player opens the turn); a player's +0x40 (the end has been told: the remake tells it in the turn); a battle's
 // planet Weapons where no planet fought (never set).
@@ -43,7 +44,7 @@ function fields(c) {
 module.exports = { fields, open, HO };
 if (require.main === module) (async () => {
   const opt = (k, d) => (process.argv.find(a => a.startsWith(`--${k}=`)) || `--${k}=${d}`).slice(k.length + 3), files = process.argv.slice(3).filter(a => !a.startsWith('--')), only = opt('only', ''), max = +opt('max', 60), tally = {}; let all = 0, off = 0, exact = 0;
-  for (let i = 0; i + 1 < files.length; i++) {
+  for (let i = 0; i + 1 < files.length; i += process.argv.includes('--pairs') ? 2 : 1) {
     const a = await open(files[i]), b = await open(files[i + 1]), want = fields(b.records), { G } = HO2.convert(a.game), N = G.order20, rows = want.B.slice(), miss = [];
     await W.keep(G, a.file, {});
     global.SEED = (G, sid, A, D) => { const x = rows.findIndex(r => !r.used && r.star === sid && ((r.A === N[A] && r.D === N[D]) || (r.A === N[D] && r.D === N[A]))); if (x < 0) { miss.push(`${G.stars[sid].name} ${G.players[A].name} v ${G.players[D].name}`); return 12345; } rows[x].used = true; return PC(a.file) ? rows[x].seed & 0xffff : rows[x].seed; }; // (a PC seeds srand with the low half)

@@ -6,7 +6,7 @@
 'use strict';
 const { chromium } = require('playwright'), { spawn } = require('child_process'), path = require('path'), O = process.argv[2], PORT = 8779; let bad = 0;
 const HO = require('../js/engine.js'); Object.assign(HO.DATA, require('../js/data.js')); const H3 = require('../js/ho3-save.js'), H4 = require('../js/ho4-save.js');
-const made = (rules, state) => { const G = HO.newGame({ rules, computers: 3, humans: [{ name: 'Ann' }], seed: 7, size: 'small' }); HO.endTurn(G); const p = G.players.find(q => q.human); p.auto = state === 0; if (state === 1) p.done301 = true;
+const made = (rules, state) => { const G = HO.newGame({ rules, computers: 3, humans: [{ name: 'Ann' }], seed: 7, size: 'small' }); HO.endTurn(G); const p = G.players.find(q => q.human); p.auto = state === 0; if (state === 1) p.autoMark = true;
   const B = Uint8Array.from((rules === '301' ? H3 : H4).compose(G, null).data); return HO.save((rules === '301' ? H3.convert({ name: 'x', sh3: B }) : H4.convert({ name: 'x', sh4: B, rules })).G); };
 (async () => {
   const sv = spawn('python3', ['-m', 'http.server', String(PORT), '--bind', '127.0.0.1'], { cwd: path.join(__dirname, '..'), stdio: 'ignore' }); await new Promise(r => setTimeout(r, 900)); const b = await chromium.launch();
@@ -19,7 +19,7 @@ const made = (rules, state) => { const G = HO.newGame({ rules, computers: 3, hum
       await p.evaluate(() => HOAPI.continueChecked()); await p.waitForTimeout(1500); await p.evaluate(() => { HOAPI.closeModal(); HOAPI.openAutoPlay(); }); await p.waitForTimeout(400);
       const got = await picked(); if (got !== want) said.push(`state ${state}: ${got} is chosen, not ${want}`); if (O) await p.screenshot({ path: `${O}/auto-${skin}-${rules}-${state}.png` });
       await p.evaluate((i) => { const r = document.querySelectorAll('.scrim input[type=radio]')[i]; r.click(); [...document.querySelectorAll('.scrim button')].filter(x => x.innerText.trim() === 'OK').pop().click(); }, n - 1); await p.waitForTimeout(300);
-      const after = await p.evaluate(() => { const q = HOAPI.me(), s = HO.load(localStorage.getItem('ho5.save')).players.find(x => x.human); return [q.auto, q.done301, s.auto, s.done301].some(Boolean); }); if (after) said.push(`state ${state}: still on`);
+      const after = await p.evaluate(() => { const q = HOAPI.me(), s = HO.load(localStorage.getItem('ho5.save')).players.find(x => x.human); return [q.auto, q.autoMark, s.auto, s.autoMark].some(Boolean); }); if (after) said.push(`state ${state}: still on`);
       await p.evaluate(() => HOAPI.openAutoPlay()); await p.waitForTimeout(300); if (await picked() !== n - 1) said.push(`state ${state}: opened again, not off`);
     }
     if (errs.length) said.push(errs.join('; ')); bad += said.length; console.log(said.length ? 'FAIL' : 'ok  ', skin, rules, said.join(' / '));
