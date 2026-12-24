@@ -20,7 +20,7 @@ Module._extensions['.js'] = (m, f) => {
 const HO = require(REPO + '/js/engine.js'); for (const f of fs.readdirSync(REPO + '/js')) if (/^(rules|ai)-.*\.js$/.test(f)) require(REPO + '/js/' + f);
 const HO2 = require(REPO + '/js/ho2-save.js'), W = require(REPO + '/js/ho2-write.js'), MAC = require(REPO + '/js/ho-mac-save.js'), GF = require(REPO + '/js/gamefile20.js');
 const PC = (u) => u.length > 48 && Buffer.from(u.subarray(0, 18)).toString('latin1') === 'Spaceward Ho! v2.0';
-const open = async (f) => { const u = new Uint8Array(fs.readFileSync(f)); if (PC(u)) return { game: u, file: u, records: HO2.chunks(HO2.Bytes.from ? HO2.Bytes.from(u) : u) }; const { games, problem } = await MAC.find(u, path.basename(f)); if (!games.length) throw Error(f + ': ' + problem); return Object.assign(games[0], { records: games[0].game.records || games[0].game }); };
+const open = async (f) => { const u = typeof f === 'string' ? new Uint8Array(fs.readFileSync(f)) : f; if (PC(u)) return { game: u, file: u, records: HO2.chunks(HO2.Bytes.from ? HO2.Bytes.from(u) : u) }; const { games, problem } = await MAC.find(u, typeof f === 'string' ? path.basename(f) : 'Game'); if (!games.length) throw Error((typeof f === 'string' ? f : 'the file') + ': ' + problem); return Object.assign(games[0], { records: games[0].game.records || games[0].game }); };
 const TE = ['range', 'speed', 'weapons', 'shields', 'mini'], CMP = 9;
 function fields(c) {
   const S = GF.readGMS(c.GMS1, true), X = GF.readGLX(c.GLX1, true), n = S.players, o = { year: S.year }, set = (k, v) => { o[k] = v; }, pn = i => S.names[i] || String(i), sn = i => i >= 0 && X.stars[i] ? X.stars[i].name : i === -1 ? '*tech' : i === -2 ? '*sav' : String(i);

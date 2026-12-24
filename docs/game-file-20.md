@@ -466,7 +466,7 @@ with the dice at 3000, 8192, 16384, 24576 and 30000: five games of one person an
 the person wipes out three computers in one turn and plays on, and the person is worn down and out. All of them on Auto Play. The two faults it showed, and one in the writer: `docs/mac201-findings.md`, "Found by playing the same saves in both".
 
 
-**To run them all again** (no emulator; 152 turns, with one more edited game of 2): `node tools/save-turns.js 12`. 2.0.1, DOS 2.0, Windows 2.0 and the Amiga have not been compared: they get the same corrections because their code reads the same (`docs/12-findings.md`, "Played back and forth"), not because their turns were compared.
+**To run them all again** (no emulator; 176 turns, with one more edited game of 2 and four begun by other versions' rules, `js/switch-rules.js`): `node tools/save-turns.js 12`. 2.0.1, DOS 2.0 and Windows 2.0 have since been compared the same way (24 Dec 2026). The Amiga has not: it gets the same corrections because its code reads the same (`docs/12-findings.md`, "Played back and forth"), not because its turns were compared.
 
 **Mac 3.0.1, done 23 Dec 2026.** A copy of 3.0.1 patched so that `RND(a, b)` always gives `a + (b - a + 1) * F / 32768`, but in a battle's own shots, which run from the seed in the
 battle's record (private repo, `emulators/system75/ho-save/pinned/`). `node tools/save-compare.js <F> <save> <the next year's save> ...` opens the first in the remake with its dice pinned

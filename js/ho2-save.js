@@ -168,7 +168,8 @@ function make(M, c, opts) {
   const pname = i => text(S, 0x16 + 16 * i, 16), human = i => i >= nC || i === me; // (0x16: names; +6: how many are computers: EndTurn, FUN_1040_0038)
   for (const i of order) if (human(i)) persons.push({ name: pname(i) || opts.name || 'Player', female: S.readInt16LE(0x20a + 2 * i) === 500 });
   if (nP - persons.length < 1 && persons.length < 2) throw new Error('a game of one player');
-  const G = HO.newGame({ seed: 1, rules: M ? M.rules : 'dos', size: nS < 26 ? 'small' : nS < 40 ? 'medium' : nS < 58 ? 'large' : 'xl', shape: 'random', computers: nP - persons.length, humans: persons, iq: 'average' });
+  const G = HO.newGame({ seed: 1, rules: M ? M.rules : 'dos', size: nS < 26 ? 'small' : nS < 40 ? 'medium' : nS < 58 ? 'large' : 'xl', shape: 'random', fromFile: true, computers: nP - persons.length, humans: persons, iq: 'average' });
+  delete G.opts.fromFile; // (only for newGame: rules-12 fixOptions)
   G.opts.galaxy = M ? M.name : c.GNM1 ? text(c.GNM1, 0, c.GNM1.length) : ''; G.year = year; G.turn = turn; G.fleets = []; G.battles = []; G.nextId = 1; G.W = G.H = X.readInt16LE(4) / 2;
   // the stars (33 bytes each from 0x3a): temperature, gravity, owner, metal, place, ..., name at +24
   G.stars = [...Array(nS).keys()].map(id => {
