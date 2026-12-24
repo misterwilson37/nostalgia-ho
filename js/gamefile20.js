@@ -252,14 +252,16 @@ function battles20(HO, G, F, warn) {
 const TEXT8 = new Set([16, 17, 19, 23, 24, 25]);
 function reportBytes(raw, le) {
   const out = new Uint8Array(49), b = Uint8Array.from(raw);
-  if (le) { out.set(b.subarray(0, 49)); return out; }
+  // (the 2.1 words report 10's year from the long at +4 in a PC's file too, which DOS leaves 0: "The game has been updated to the year
+  // 0.", DOS's MILKYWAY as the remake writes it, on the English 2.1, 24 Dec 2026)
+  if (le) { out.set(b.subarray(0, 49)); const lv = new DataView(out.buffer); if (V21() === true && lv.getInt16(0, true) === 1010) lv.setInt16(2, lv.getInt32(4, true), true); return out; }
   const dv = new DataView(b.buffer), ov = new DataView(out.buffer), code = dv.getInt16(0, false);
   out.set(b.subarray(0, 49));
   ov.setInt16(0, code + 1000, true); ov.setInt16(2, dv.getInt16(2, false), true);
   ov.setInt32(4, dv.getInt32(4, false), true);
   // (report 10's year: the English 2.1 reads the long at +4 (FUN_0010ecd8) and writes the word at +2 as well; the German 2.0 reads and
   // writes only the word (FUN_0010dc66, case 10 with 2-6: its DEMARS.HO!, 23 Dec 2026). js/ho2-save.js reads a PC's word at +2)
-  if (code === 10) ov.setInt16(2, dv.getInt32(4, false) || dv.getInt16(2, false), true);
+  if (code === 10) ov.setInt16(2, V21() === true ? dv.getInt32(4, false) : V21() === false ? dv.getInt16(2, false) : dv.getInt32(4, false) || dv.getInt16(2, false), true); // (each program its own: V21)
   if (!TEXT8.has(code)) for (const o of [8, 10, 12]) ov.setInt16(o, dv.getInt16(o, false), true);
   return out;
 }
@@ -282,7 +284,7 @@ function reports20(HO, G, F, byBtl, warn) {
     // (report 10's year: a word at +2 on a PC, as DOS 2.0 writes it; the long at +4 on the Amiga, which FUN_0010ecd8 reads)
     // (each Amiga program reads its own: the 2.0 the word at +2, FUN_0010e95a; the 2.1 the long at +4, FUN_0010fa1c, which a file the
     // 2.0 saved holds as 0, so the 2.1 opens one with none of the year's reports and no year card, as the emulator shows, 24 Dec 2026)
-    const y10 = (x) => F.le ? x.w2 : V21() === true ? x.l4 : V21() === false ? x.w2 : (x.l4 || x.w2);
+    const y10 = (x) => V21() === true ? x.l4 : F.le || V21() === false ? x.w2 : (x.l4 || x.w2); // (a PC's +4 too in the 2.1: FUN_0010afe4 swaps it, 0 from DOS)
     let now = n; for (let k = 0; k < n; k++) if (R[k].code === 10 && y10(R[k]) === F.gms.year) { now = k; break; }
     // (the 2.1, finding none, leaves its Reports list's range as it was, two rows, so it shows the first two reports: FUN_0010f9b0 sets
     // it only for a year it finds; the German 2.1 opened DEMARS 2030 so with its credits alone and nothing to scroll, 24 Dec 2026)
