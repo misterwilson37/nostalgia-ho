@@ -333,6 +333,8 @@ html.amiga .am-techbars .bval, html.amiga .am-techbars .grid { display: none; }
    over it), left 243-257 x 229-237 and right 607-622; between them the black frame (rows 8 / 255-257) and the dither, grey where X + Y is
    even; the knob white, a black pixel at each end, over rows 27-233 / X 259-605 at most (syncMapBars) */
 html.amiga #mapwrap { position: absolute; left: calc(241 * var(--u)); top: 0; width: calc(399 * var(--u)); height: 100%; overflow: hidden; background: #000; border-left: calc(2 * var(--u)) solid #fff; box-sizing: border-box; }
+/* (the map window's frame is one column wide on the screen's last two rows: x 242 rows 254-255 black, the 2.0's and the 2.1's on the emulator, 24 Dec 2026) */
+html.amiga #main::after { content: ''; position: absolute; left: calc(242 * var(--u)); bottom: 0; width: var(--u); height: calc(2 * var(--v)); background: #000; pointer-events: none; }
 html.amiga #mapview { position: absolute; left: 0; top: 0; width: calc(379 * var(--u)); height: calc(229 * var(--v)); overflow: hidden; }
 html.amiga #map { display: block; }
 html.amiga #mapwrap > .am-pv { position: absolute; right: calc(2 * var(--u)); top: 0; width: calc(16 * var(--u)); height: calc(229 * var(--v)); display: block; background: #000; }

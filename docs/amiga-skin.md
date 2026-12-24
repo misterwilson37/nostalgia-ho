@@ -748,7 +748,8 @@ the title screen. The same file was then opened in the English 2.1.
     edge over the window's grey where the 2.1's showed white, its text a row higher and "--mehr--" a pixel right and a row lower.
     Shot whole with Nachrichten closed (`emu/d30-card.png`, kept as `audit/game-files-20/demars-2030-german-2.0-raw-card.png`): the
     card and the whole map side then agree in every pixel but two, x 242 rows 254-255, where the 2.0's window frame is one column wide
-    on the screen's last two rows (not built). The map bar's frame foot (row 236), hidden under Nachrichten before, now drawn too.
+    on the screen's last two rows (~~not built~~ built 24 Dec 2026: the 2.1 has it too; `#main::after` in `js/skins/amiga/style.css`, the
+    corner now 0 pixels off in D31's 2.1 opening and 2.0 after its turn). The map bar's frame foot (row 236), hidden under Nachrichten before, now drawn too.
   - ~~The 2.0 with Nachrichten closed (24 Dec 2026, measured, not built): Technik Ausgaben is then drawn active (the cyan title and frame);
     the remake leaves it grey. Who activates it is not read yet~~ **Built 24 Dec 2026.** The program calls no ActivateWindow: its three
     `jsr -0x1c2` go through Exec's base (address 4), where that is CloseDevice. So Intuition chooses; seen once, so built for that case
