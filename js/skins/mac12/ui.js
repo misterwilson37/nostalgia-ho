@@ -73,6 +73,7 @@ const G = () => A() && A().G;
 const H = () => window.HO;
 // the selected star and fleet
 const selStar = () => { const a = A(); return a && a.UI.sel != null && G() ? G().stars[a.UI.sel] : null; };
+let scrapItem = 'Scrap Current Fleet'; // (with no fleet selected the Ships menu's item is dimmed and keeps its last words: SetMenuItems @e29aa)
 const selFleet = () => { const a = A(); const f = a && a.curFleet ? a.curFleet() : null; return f && f.owner === a.ME ? f : null; };
 const mine = () => { const s = selStar(); return !!(s && s.owner === A().ME); };
 const lastBattle = () => { const s = selStar(); if (!s) return null; const bs = A().lastBattles(s.id); return bs.length ? bs[bs.length - 1] : null; };
@@ -342,7 +343,7 @@ function menuLayout12() {
       it(() => (mine() ? `Build Ships at ${selStar().name}…` : 'Can’t Build Ships Here…'), () => { if (mine()) A().openBuild(selStar().id); },
         { ghost: () => noGame() || !mine(), key: 'B' }),
       // (1010.9 / .10)
-      it(() => (selFleet() && selFleet().scrap301 ? 'Don’t Scrap Current Fleet' : 'Scrap Current Fleet'), () => { const f = selFleet(); if (f) A().toggleScrapFleet(f); },
+      it(() => (selFleet() ? (scrapItem = selFleet().scrap301 ? 'Don’t Scrap Current Fleet' : 'Scrap Current Fleet') : scrapItem), () => { const f = selFleet(); if (f) A().toggleScrapFleet(f); },
         { ghost: () => noGame() || !selFleet() }),
       '-',
       // (1010.5 / .6: a battle seen at the selected star)
@@ -434,7 +435,9 @@ function shipTypes(selId) {
     // the chosen type
     const bq = qdCanvas(243, 76, cur.name); bq.c.style.cssText = at20([3, 149, 79, 392]); putPic(bq, cur, 0, 0, 243, 76);
     const c = H().designCost(g, cur), R = R6000;
-    pane.append(lq.c, lb, bq.c, T('Nom du modèle:', R.name[0]), T(cur.name, R.name[1]), T('Classe:', R.cls[0]), T(cls(cur.type), R.cls[1]),
+    // (the name breaks inside its rectangle, as TextBox breaks it, and only the first line shows: a 15-letter name loses its end. The running 1.2F, 23 Dec 2026)
+    const nameT = (t) => { const n = txt20(t, R.name[1]); n.style.whiteSpace = 'normal'; n.style.overflowWrap = 'anywhere'; n.style.lineHeight = '16px'; return n; };
+    pane.append(lq.c, lb, bq.c, T('Nom du modèle:', R.name[0]), nameT(cur.name), T('Classe:', R.cls[0]), T(cls(cur.type), R.cls[1]),
       ...[['Coût de développement:', '$' + nice(c.protoTotal != null ? c.protoTotal : c.money + (c.proto || 0))], ['Coût de production:', '$' + nice(c.money)], ['Coût en métal:', nice(c.metal)]].flatMap(([l, v], i) => [T(l, R.costs[i][0]), T(v, R.costs[i][1])]),
       ...[['Distance', cur.R], ['Vitesse', cur.V], ['Armes', cur.W], ['Boucliers', cur.S], ['Mini', cur.M]].flatMap(([l, v], i) => [T(l, R.lv[i][0]), T(v, R.lv[i][1])]),
       T('Construits:', R.built[0]), T(nice(cur.built || 0), R.built[1]), T('En service:', R.exist[0]), T(nice(shipCount(cur.id)), R.exist[1]),
@@ -488,15 +491,16 @@ const put20 = (n, r) => { n.setAttribute('style', (n.getAttribute('style') || ''
 function renameType(d, back) {
   const a = A(), el = a.el, fr = lang() === 'fr';
   const W = fr ? ['Entrez le nouveau nom du vaisseau ou cliquez sur Idée:', 'Idée', 'Annuler', 'OK'] : ['Type your new ship name or click on “Name It” for a suggestion:', 'Name It', 'Cancel', 'OK'];
-  const close = (ok) => { if (ok) { const n = inp.value.trim(); if (n) { d.name = n.slice(0, 15); a.save(); a.renderPanel(); } } scr.remove(); if (back) back(); };
-  const inp = el('input', { type: 'text', maxlength: 15, value: d.name, 'aria-label': W[0], style: at20([65, 13, 91, 224]),
+  // (OK takes what the field holds, blank too: pStrCopy at the end of doRenameTypeDialog; a nameless "Croiseur (9/8)" in the running 1.2F, 23 Dec 2026)
+  const close = (ok) => { if (ok) { d.name = inp.value.slice(0, 15); a.save(); a.renderPanel(); } scr.remove(); if (back) back(); };
+  const inp = el('input', { type: 'text', maxlength: 15, value: d.name, 'aria-label': W[0], style: at20([65, 13, 91, 224]) + ';padding-bottom:6px',
     onkeydown: (e) => { if (e.key === 'Enter') { e.preventDefault(); close(true); } else if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); close(false); } else if (e.key.length === 1 && inp.value.length >= 15 && inp.selectionStart === inp.selectionEnd && a.beep) a.beep(); } });
   inp.setAttribute('translate', 'no');
   const B = (t, r, fn, def) => put20(el('button', { type: 'button', class: 'ok20' + (def ? ' def20' : ''), onclick: fn }, raw('span', t)), r);
   const txt = txt20(W[0], [13, 13, 61, 224]); txt.style.whiteSpace = 'normal';
   const scr = el('div', { class: 'scrim' }, el('div', { class: 'win small notitle mac12 dl20w dlg6010 ct6010', role: 'dialog', 'aria-modal': 'true', 'aria-label': W[0] },
-    dlog20(236, 143, txt, inp, B(W[1], [104, 13, 124, 71], () => { inp.value = H().designName(G(), a.me(), d.type); inp.focus(); }), B(W[2], [104, 91, 124, 149], () => close(false)), B(W[3], [104, 156, 124, 214], () => close(true), true))));
-  document.body.append(scr); inp.focus(); inp.select();
+    dlog20(236, 143, txt, inp, B(W[1], [104, 13, 124, 71], () => { inp.value = H().designName(G(), a.me(), d.type); inp.focus(); inp.select(); allSel405(inp); }), B(W[2], [104, 91, 124, 149], () => close(false)), B(W[3], [104, 156, 124, 214], () => close(true), true))));
+  document.body.append(scr); inp.focus(); inp.select(); allSel405(inp);
 }
 
 // DLOG 6030 "List All Fleets…" (ListAllFleets @1120dc, InitFleetsList @1123a0): every fleet of yours but satellites, one line each
@@ -513,7 +517,7 @@ function stuck(f) {
 }
 function fleetsStatus() {
   const a = A(), W = FLEET_LINES[lang()], g = G();
-  const fs = g.fleets.filter(f => f.owner === a.ME && !f.sat);
+  const fs = a.fleetOrder(g.fleets.filter(f => f.owner === a.ME && !f.sat));
   const order = fs.filter(f => !stuck(f)).concat(fs.filter(stuck));
   const turns = (f) => Math.ceil((f.dist - (f.prog || 0)) / H().fleetSpeed(g, f) - 1e-9);
   const line = (f) => {
@@ -540,7 +544,7 @@ function fleetsStatus() {
   // returns, and the program's write of r lands two bytes before the star table (not reproduced: what it hits is not known); the map is
   // re-centred on the star already chosen. The patch ('goToFleet') goes to the row's fleet, as 1.2 does.
   function go201() {
-    const r = order.indexOf(cur), all = g.fleets.filter(f => f.owner === a.ME), away = (f) => f.to != null || f.star == null;
+    const r = order.indexOf(cur), all = a.fleetOrder(g.fleets.filter(f => f.owner === a.ME)), away = (f) => f.to != null || f.star == null;
     a.closeModal();
     const fr = all[r], t = fs[r];
     if (!fr || away(fr)) { alertBox([W.hyper]); return; }
@@ -1277,7 +1281,7 @@ function createType() {
   };
   const B = (t, r, fn, def) => put20(el('button', { type: 'button', class: 'ok20' + (def ? ' def20' : ''), onclick: fn }, raw('span', t)), r);
   const box = dlog20(458, 270, txt20(Wd.title, D.title), name, picBox, ...parts, txt20(Wd.cls, [pp[0] + 1, pp[1], pp[2], pp[1] + D.popW]), sel, ...[],
-    B(Wd.name, D.name, () => { st.name = H().designName(g, p, st.type); name.value = st.name; named = true; }),
+    B(Wd.name, D.name, () => { st.name = H().designName(g, p, st.type); name.value = st.name; named = true; name.focus(); name.select(); allSel405(name); }), // (selected: CreateShipType's SelIText)
     B(Wd.cancel, D.cancel, () => a.closeModal()), B(Wd.ok, D.ok, create, true));
   box.classList.add('ct6010');
   show();
@@ -1413,7 +1417,7 @@ function organize(f0) {
   // organizer, whose piles are a design in a fleet, does it
   if (Object.keys(f0.ships).length > 1 && A().organizeStyle && A().organizeStyle()) { A().openOrganize(f0.star); return; }
   const a = A(), el = a.el, g = G(), did = +Object.keys(f0.ships)[0], d = H().getDesign(g, a.ME, did);
-  const fleets = g.fleets.filter(f => f.owner === a.ME && f.star === f0.star && f.to == null && Object.keys(f.ships).length === 1 && +Object.keys(f.ships)[0] === did);
+  const fleets = a.fleetOrder(g.fleets.filter(f => f.owner === a.ME && f.star === f0.star && f.to == null && Object.keys(f.ships).length === 1 && +Object.keys(f.ships)[0] === did));
   const piles = fleets.map(f => ({ f, n: f.ships[did] }));
   let sel = null; // { pile, all }
   // OrganizeFleets @113896 / DRAWORGFLEETS @113ea8, DrawOneOrgFleet @113f10 (Jake's captures organize-*): each pile one cell, the small picture
@@ -1539,7 +1543,6 @@ document.addEventListener('keydown', (e) => {
 // (DrawAnnounceBubble: the report picture 3110, the line, "Suite…" while slots are left to look at); a click on the bubble, or ⌘F
 // again, takes the next step; when none is left the bubble goes and the End Turn button is back
 const FIX = { cur: null, n: 0 };
-let LASTB = 0;
 function fixStep() {
   const a = A(), g = G(), FS = H().rules(g).fixSpending;
   if (!FS) return;
@@ -1549,10 +1552,13 @@ function fixStep() {
   if (r.text == null || !box) { FIX.cur = null; a.renderMsg(); return; }
   const el = a.el, im = a.IMG[(window.HOTHEME && HOTHEME.prefix || 'dos:') + 'i3110'] || a.IMG['m9024'];
   const slots = 2 + H().colonies(g, a.ME).length, more = FIX.cur < slots - 1;
+  // (the End Turn button stays on the map while the bubble is up, and still ends the turn: the running 1.2F, 23 Dec 2026)
+  const clk = own() && box.querySelector('.clock');
+  if (clk && box.parentElement) { const h = el('div', { class: 'fixclk12' }); h.append(clk); box.parentElement.append(h); }
   box.innerHTML = '';
   const card = el('div', { class: 'card', tabindex: 0, role: 'button', onclick: fixStep });
   card.append(im ? el('img', { src: im.src, alt: '', class: 'micon' }) : el('span'), el('div', { class: 'mtext' }, raw('p', r.text.indexOf('{') >= 0 ? H().trSuffixes(r.text) : r.text), more ? raw('div', H().rules(g).bubbleMore[lang()] || '', { class: 'count' }) : null));
-  box.append(card);
+  box.append(card); bubble12(box);
 }
 
 // ---------- Mac 2.0.1's own dialogs (the DLOGs it added; read in audit/mac-2.0.1 of the private repo) ----------
@@ -2451,7 +2457,7 @@ function dip405() {
   return true;
 }
 // a field whose whole text is selected shows black to its right edge, as TextEdit's in the program's dialog (panel.css .all405), until a key or a click
-function allSel405(f) { f.classList.add('all405'); const off = () => f.classList.remove('all405'); f.addEventListener('keydown', off, { once: true }); f.addEventListener('pointerdown', off, { once: true }); f.addEventListener('blur', off, { once: true }); }
+function allSel405(f) { if (!f.value) { f.classList.remove('all405'); return; } f.classList.add('all405'); const off = () => f.classList.remove('all405'); f.addEventListener('keydown', off, { once: true }); f.addEventListener('pointerdown', off, { once: true }); f.addEventListener('blur', off, { once: true }); }
 // a dialog's scroll bar as 4.0.5 sets them (Preferences' CNTL 4040 and 4060, Auto Play's 4020): System 7.5's in colour (drawBar75), a click on an
 // arrow a step, on the grey to that place, the keyboard's arrows; r [top, left, bottom, right], c { min, max }, v0 the value; o.onset after each change
 function sbar405(r, c0, v0) {
@@ -3574,7 +3580,10 @@ const TECH_NAMES12 = { fr: ['Distance', 'Vitesse', 'Armes', 'Boucliers', 'Mini']
 // "Radical" is the word of every version that has it, French included; the bar is one more of the same vertical bars, and the box a little
 // same size, the bars 14 wide with 8 before them (not 18 and 9) so the six fit where the five did; the levels are the five's, Radical has none)
 function techBox12() {
-  const a = A(), g = G(), p = a.me(), W = BAR_WORDS[lang()], names0 = TECH_NAMES12[lang()];
+  const a = A(), g = G(), p = a.me(), W = BAR_WORDS[lang()];
+  // (1.2F's own French reads "Bouclier" here, not STR# 1001.4's "Boucliers": LoadMiscStrings @1502c6 keeps the five names in slots of 9 bytes, a length and 8 letters, so the next
+  // name's length falls on the 9th letter. Seen in the running program, 23 Dec 2026. The dialogs' words are DITL text, and whole.)
+  const names0 = TECH_NAMES12[lang()].map(n => !V2 && lang() === 'fr' ? n.slice(0, 8) : n);
   const rad = !H().feature(g, 'noRadical') && H().TECHS.includes('radical');
   const keys = rad ? TECH12.concat('radical') : TECH12, names = rad ? names0.concat('Radical') : names0;
   const bw = 228, x0 = 80, geo = rad ? { b: 14, g: 8 } : null;
@@ -3604,7 +3613,7 @@ function reportsBox12() {
   const old = rs.reportHistory ? (p.reportLog || []) : [], ms = old.concat(p.inbox || []);
   const list = el('ul', { class: 'reports rep12', 'aria-label': 'Report Window' });
   ms.forEach((m, i) => {
-    const li = el('li', { class: 'click', tabindex: 0, 'data-now': i === old.length ? '1' : null, onclick: () => a.reportAction(m) }, a.msgIconEl(m));
+    const li = el('li', { class: 'click', tabindex: 0, 'data-now': i === old.length ? '1' : null, onclick: () => a.reportAction(m) }, own() ? rawIcon12(a.msgIconEl(m)) : a.msgIconEl(m));
     const t = el('span', { class: 'rt' }); t.append(a.degText(H().say(g, m.text))); li.append(t);
     list.append(li);
   });
@@ -3668,7 +3677,7 @@ function reportsBox12() {
 //   DoHBarClick @c1002: a drag on a bar sets its share (rs.dragShare), a click above the bars switches the scale; a click on a colony's name
 //     selects it (FollowStarNameClick); the bars' arrows scroll a row.
 // The remake's own, for a later ruleset: a ring round an ally's icon (double for a best buddy), and a click on the players opens the Players window.
-const LOW12 = { pTop: 0, bTop: 0 };
+const LOW12 = { pTop: 0, bTop: 0, g: null, sel: null };
 function lowBox12(B) {
   const a = A(), g = G(), p = a.me(), rs = H().rules(g), Wd = BAR_WORDS[lang()], later = rs.id !== (V2 ? 'mac20' : '12');
   const HT = 167, q = qdCanvas(226, HT, ''), x = q.x, FOOT = HT - 1;
@@ -3704,7 +3713,12 @@ function lowBox12(B) {
   const cols = ents.filter(e => e.star != null), ord = p.colOrder || [], home = p.homeStar;
   if (ord.length) cols.sort((e1, e2) => { const i1 = ord.indexOf(e1.star), i2 = ord.indexOf(e2.star); return (i1 < 0 ? 1e9 : i1) - (i2 < 0 ? 1e9 : i2); });
   const first = cols.filter(e => e.star !== home), last = cols.filter(e => e.star === home);
-  const slots = first.concat(ents.filter(e => e.key === 'savings'), ents.filter(e => e.key === 'tech'), last);
+  const own20 = rs.budgetSlots && rs.budgetSlots(g, p), entOf = (k) => ents.find(e => k === 'sav' ? e.key === 'savings' : k === 'tech' ? e.key === 'tech' : e.star === k);
+  const slots = own20 ? own20.map(entOf).filter(Boolean) : first.concat(ents.filter(e => e.key === 'savings'), ents.filter(e => e.key === 'tech'), last);
+  // CenterOnStarBar @c5c26, from SelectNewStar: a star newly chosen whose row is out of sight is scrolled to the top (or as far as the bar goes); a
+  // game just opened starts at the first row
+  if (LOW12.g !== g) { LOW12.g = g; LOW12.bTop = 0; LOW12.sel = a.UI.sel; }
+  else if (LOW12.sel !== a.UI.sel) { LOW12.sel = a.UI.sel; const i = slots.findIndex(e => e.star != null && e.star === a.UI.sel); if (i >= 0 && (i < LOW12.bTop || i >= LOW12.bTop + brow)) LOW12.bTop = i; }
   LOW12.bTop = Math.max(0, Math.min(LOW12.bTop, slots.length - brow));
   const low = new Set((rs.underfunded ? rs.underfunded(g, p) : []).map(st => st.id));
   const lenOf = (pm) => pm < 1 ? 0 : log ? hPercBar(pm) : Math.trunc((pm * 77 + 999) / 1000);
@@ -3712,9 +3726,13 @@ function lowBox12(B) {
   slots.slice(LOW12.bTop, LOW12.bTop + brow).forEach((e) => {
     const pm = Math.round(e.get() * 1000), len = Math.min(77, lenOf(pm)), st = e.star != null ? g.stars[e.star] : null;
     const losing = !!(st && (st.oInc != null ? st.oInc : H().planetIncome(g, p, st)) < 0); // (the slot's +0x3c1, set from the income the last turn left)
+    // (the fill's grey is the slot's class, +0x12 (1 or 2: @c0c26), which a turn sets; the smallest share's line is its income, @c0c98: a game saved
+    // with the two apart shows them apart, the running 1.2F, 23 Dec 2026)
+    const cls = st && st.cls20 != null ? st.cls20 : losing ? 1 : 0;
     q.vline(123, y, y + 14);
-    x.fillStyle = losing ? orPat(x, GRAY, '#000') : '#000'; x.fillRect(x0, y + 5, len, 9);
-    if (losing) { const mn = rs.minShare ? rs.minShare(g, p, st.id) : 0; const tx = mn > 1000 ? 202 : x0 + Math.min(78, lenOf(mn)); q.vline(tx, y + 3, y + 15); }
+    x.fillStyle = cls ? orPat(x, GRAY, '#000') : '#000'; x.fillRect(x0, y + 5, len, 9);
+    if (losing) { const mn = rs.minShare ? rs.minShare(g, p, st.id) : 0; const loss = -(st.oInc != null ? st.oInc : H().planetIncome(g, p, st)), M = Math.round(p.savings), tx = !M || loss > M ? 202 : x0 + Math.min(78, lenOf(mn)); // (no money, or less than the loss: at the far end, @c0cd4)
+      q.vline(tx, y + 3, y + 15); }
     const name = e.key === 'savings' ? Wd.sav : e.key === 'tech' ? Wd.tech : st.name;
     tb.push({ x: x0, y: y + 3, w: 77, h: 12, vert: false, frac: len / 77, label: name });
     const font = st && low.has(st.id) ? 'italic ' + G9 : G9;
@@ -3726,6 +3744,7 @@ function lowBox12(B) {
   drawBar(x, 214, 16, true, HT - 16, 12, { on: true, value: LOW12.bTop, max: Math.max(0, slots.length - brow) });
   q.c.dataset.bars = JSON.stringify(tb); q.c.dataset.w = '226'; q.c.dataset.h = String(HT);
   q.c.setAttribute('aria-label', (W => W)(lang() === 'fr' ? 'Joueurs et budget' : 'Players and budget'));
+  q.c.classList.add('low12');
   // the clicks
   q.c.style.touchAction = 'none';
   const scroll = (k, d) => { LOW12[k] += d; a.renderPanel(); };
@@ -3737,7 +3756,26 @@ function lowBox12(B) {
     if (pt.h < 79) return;
     if (v < 16) { if (pt.h >= 123 && a.flipBarScale) a.flipBarScale(); return; }
     const e = slots[LOW12.bTop + Math.floor((v - 16) / 14)]; if (!e) return;
-    if (pt.h < 123) { if (e.star != null) { a.UI.sel = e.star; if (a.centerOn) a.centerOn(e.star); a.renderPanel(); a.draw(); } return; }
+    if (pt.h < 123) {
+      // a name held down drags its row's outline up and down (FollowStarNameClick @c2388: DragGrayRgn, upright only), and let go it takes the place under it
+      const at = slots.indexOf(e), v0 = v, c0 = q.c, can = own20 && own20.length === slots.length; let cv = c0, out = null;
+      if (e.star != null) { a.UI.sel = e.star; if (a.centerOn) a.centerOn(e.star); a.renderPanel(); a.draw(); cv = box.isConnected ? box.querySelector('canvas') || c0 : document.querySelector('#panel canvas.low12') || c0; }
+      if (!can || (a.turnLock && a.turnLock('budget'))) return;
+      ev.preventDefault();
+      const top = 16 + 14 * (at - LOW12.bTop), vOf = (e2) => { const b = cv.getBoundingClientRect(); return (e2.clientY - b.top) * HT / b.height; };
+      const move = (e2) => {
+        const b = cv.getBoundingClientRect(), k = b.height / HT, y = Math.max(16, Math.min(HT - 14, top + vOf(e2) - v0));
+        if (!out) { out = document.createElement('div'); out.className = 'rowdrag12'; document.body.append(out); }
+        Object.assign(out.style, { left: b.left + 80 * k + 'px', top: b.top + y * k + 'px', width: 42 * k + 'px', height: 14 * k + 'px' });
+      };
+      const up = (e2) => {
+        window.removeEventListener('pointermove', move); window.removeEventListener('pointerup', up); window.removeEventListener('pointercancel', up);
+        if (!out) return; out.remove(); if (e2.type === 'pointercancel') return;
+        if (rs.moveSlot(g, p, at, LOW12.bTop + Math.floor((vOf(e2) - 16) / 14))) { a.save(); a.renderPanel(); }
+      };
+      window.addEventListener('pointermove', move); window.addEventListener('pointerup', up); window.addEventListener('pointercancel', up);
+      return;
+    }
     ev.preventDefault();
     if ((A().turnLock && A().turnLock('budget'))) return; // (online, after End Turn: rs.turnEnded, DoHBarClick's GiveTurnEndedWarning)
     const lk = rs.barLocked ? rs.barLocked(g, p, e.key) : null; if (lk) { a.beep(); return; }
@@ -4655,11 +4693,15 @@ function special301(t) {
   const g = G(), L = STR301(1000);
   if (!RE301 || RE301.L !== L) {
     const esc = (x) => x.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
-    RE301 = L.map((x, i) => ({ i, re: new RegExp('^' + String(x).split(/(%(?:\.\*|\d*\.?\d*)?[sdP]|%%)/).map((y, j) => j % 2 ? (y === '%%' ? '%' : '(.*?)') : esc(y)).join('') + '$'), len: String(x).length }))
+    RE301 = L.map((x, i) => ({ i, re: new RegExp('^' + String(x).trim().split(/(%(?:\.\*|\d*\.?\d*)?[sdP]|%%)/).map((y, j) => j % 2 ? (y === '%%' ? '%' : '(.*?)') : esc(y)).join('') + '$'), len: String(x).length }))
       .filter(o => (o.i >= 34 && o.i <= 82)).sort((a2, b) => b.len - a2.len);
     RE301.L = L;
   }
-  const hit = RE301.find(o => o.re.test(t)); if (!hit) return null;
+  const hit = RE301.find(o => o.re.test(t));
+  if (!hit) { // (4.0.5's own alliance and best buddy reports, 0x43d-0x448, which 3.0.1's list lacks: GetIconID @151682)
+    const pl = V4 && /\b(ally|allies|alliance|buddy|buddies)\b/.test(t) && g.players.find(p0 => p0.id !== A().ME && t.includes(p0.name));
+    return pl ? 'dos:s' + (2000 + (pl.face || 0) + (pl.female ? 500 : 0)) : null;
+  }
   const k = 1000 + hit.i;
   if (k === 1065 || k === 1066) return 'cross';
   if ((k >= 1034 && k <= 1061) || (k >= 1077 && k <= 1082)) {
@@ -5815,6 +5857,17 @@ function afterMsg301(box, info) {
   const sp = m && ic ? special301(String(m.text || '')) : null;
   if (sp) { const w = a.el('span', { class: 'ric301' }); ic.replaceWith(w); w.append(ic); if (sp === 'cross') w.append(a.el('span', { class: 'x301' })); else { const im = a.IMG[sp]; if (im && im.src) w.append(a.el('img', { class: 'sp301', src: im.src, alt: '' })); } }
 }
+// The reports draw their icon with no mask (LoadDrawBWIcon @12932, called with 0 by DrawAnnounceBubble and DrawMessage; 2.0.1 the same), so the planets
+// and the faces keep the black their ICN# data have round them. The colour icons (icl8) have white there: nothing to see on the bubble.
+function rawIcon12(im) { if (im && /\/mac(12|2)\/sprites\/i(1[05]\d\d|2[05]\d\d|3000)\.png/.test(im.src || '')) im.style.background = '#000'; return im; }
+function bubble12(box) {
+  box.classList.toggle('et301', !!box.querySelector('.clock'));
+  const card = box.querySelector('.card:not(.end):not(.waiting)'); if (!card || !own()) return;
+  card.classList.add('bub12');
+  const bg = A().IMG['dos:p5530']; if (bg && bg.src) card.style.backgroundImage = `url("${bg.src}")`;
+  const c = card.querySelector('.count'); if (c) card.append(c);
+  rawIcon12(card.querySelector('img'));
+}
 function menuName12(name) {
   if (name !== 'Edit') return name;
   const sp = document.createElement('span'), set = () => { sp.textContent = window.HOUI && HOUI.t ? HOUI.t('Edit') : 'Edit'; };
@@ -5850,19 +5903,6 @@ function menus12(M, ho) {
   const tagged = (x) => { const f = x[1], y = x.slice(); y[1] = (...a) => { const r = f(...a); tagRemakeWindows(); return r; }; return y; };
   for (let i = 0; i < ho.length; i++) if (ho[i][0] !== '-' && typeof ho[i][1] === 'function') ho[i] = tagged(ho[i]);
   if (extra.length) ho.push(['-'], ...extra.filter(x => !(typeof x[0] === 'function' && (V3 ? /scrap|organize|organi|switch players|surrender|armageddon/i : /scrap|organize|organi|switch players/i).test(String(x[0]())))).map(tagged));
-}
-// (DoBattleStage: with Review Event Battles on, the battles you were in are shown during the update, before the reports: 1.2, 2.0.1 and 3.0.1)
-function afterTurn12(go) {
-  const a = A(), g = G();
-  if (!own() || !a.prefReview()) return go();
-  const list = g.battles.slice(LASTB).filter(b => b.sides.includes(a.ME));
-  for (const m of a.me().inbox || []) if (m.battle && list.some(b => b.id === m.battle)) m._reviewed = true;
-  const next = () => {
-    const b = list.shift(); if (!b) return go();
-    a.openBattle(b.id);
-    const wait = setInterval(() => { if (!document.querySelector('.scrim')) { clearInterval(wait); next(); } }, 200);
-  };
-  next();
 }
 // 4.0.5's dialogs where System 7 puts them (every DLOG's position word is 0x300A, alertPositionMainScreen): the window with its 8-pixel frame
 // centred across the screen, a fifth of the height left under the menu bar above it, both rounded down; shots 033 (89, 48), 163 (top 56),
@@ -5916,7 +5956,7 @@ if (V3) {
     chartFont: G9,
     // (3.0.1 works the battles out during the update without showing them: DoBattleStage passes 0 to DoOneBattle; each is shown as its
     // report is announced, GoToNextAnnouncement @161bc8 -> DoMessageAction @161e44 -> ReviewBattle, with Review Event Battles on (Stup
-    // +0x46, default 1). Jake, 18 Nov: "Year XXXX", then the battle as its card comes up. 1.2 and 2.0.1 keep afterTurn12.)
+    // +0x46, default 1). Jake, 18 Nov: "Year XXXX", then the battle as its card comes up. 1.2 and 2.0.1 the same.)
     // (Object.assign copies these onto the theme: functions, so they ask at the time)
     battleBeforeCard: () => own(),
     // (OpenPlayer @1206be, 4.0.5 @e000c: with the Preferences' Automatically Sort Planet List on, the player's slots are sorted as the turn
@@ -5951,7 +5991,6 @@ if (V3) {
       return true;
     },
     turnProgress(g, go) {
-      LASTB = g.battles.length;
       if (!own()) return go();
       if (g.year === 2000 && !g.alone301 && g.players.filter(p => p.human).length < 2 && H().rules(g).id === '301') return playAlone301(g, () => turnProgress(g, go));
       turnProgress(g, go);
@@ -6036,8 +6075,8 @@ window.HOMAC12 = {
   // the map window's scroll bars and the whole-cell scrolling they give (above); dragging the map with a mouse and the wheel are modern conveniences
   mapInset: () => (barsOn() ? [BAR12 * MACS.s, BAR12 * MACS.s] : [0, 0]),
   mapPixel: macPixel,
-  // no fleet markers on the map, as 1.2 and 2.0.1 draw none (Jake's captures: fleets at Gemini, nothing beside it; the remake's markers boxed the
-  // selected fleet's ship in yellow): the selected fleet is picked up from its star by an unseen handle, as FollowPathDrag does (3.0.1's markerAt)
+  // the page's own fleet markers are not drawn (they boxed the selected fleet's ship in yellow): the selected fleet is picked up from its star by an
+  // unseen handle, as FollowPathDrag does (3.0.1's markerAt); the program's one sign for "fleets of yours here" is starSigns', below
   // (getters: under a later version's rules this skin keeps the remake's markers)
   get marker() { return own() ? () => 'none' : undefined; },
   get markerAt() { return own() ? (f, i) => { if (!i.mine) return null; const a = A(), here = a.fleetOrder(a.G.fleets.filter(x => x.owner === a.ME && x.star === i.s.id && x.to == null)), cur = here.find(x => x.id === a.UI.selFleet) || here[0]; if (!cur || f.id !== cur.id) return null; const u = i.view.s / 2, d = u >= 17 ? 32 * Math.max(1, u / 17) : u < 7 ? u + 4 : 16; return { x: i.x - d / 2, y: i.y - d / 2, w: d, hidden: true }; } : undefined; },
@@ -6063,19 +6102,46 @@ window.HOMAC12 = {
     const col = !V2 || window.HOMAC2_COLOUR ? 1 : 0;
     alertById20(String((kind === 'won' ? 5040 : 5050) + col), [Y.text], Y.ok, done); return true;
   },
-  mapNameStyle(cx, s) { cx.letterSpacing = own() && zoomIdx(s) === 1 ? '-1px' : '0px'; },
+  // the map is plain black with white names (MapWinProc; the running 1.2F, 23 Dec 2026; Jake's 2.0.1 captures)
+  mapBg: '#000', bgStars: false,
+  mapNameStyle(cx, s) { cx.letterSpacing = own() && zoomIdx(s) === 1 ? '-1px' : '0px'; if (own()) cx.fillStyle = '#fff'; },
+  // the signs on a star's picture (DrawOneBWStarSubProc @c38ce, DrawOneColorStarSubProc @c33a6; what is there: CalcFleetsAtAllStars @11030a, your own
+  // fleets only). Satellites: a white circle one pixel wide on the picture's edge. Any other fleet: in black and white a 5 x 5 square of the grey
+  // pattern at the picture's top right corner (outside it at the largest zoom, over it at the two in the middle); in colour the ship, icon 3114, 16 x 16
+  get starSigns() {
+    return own() ? (cx, i) => {
+      const big = i.view.s >= ZOOMS[3], n = big ? 32 : 16, k = i.ps / n, u = Math.max(1, Math.round(k)), r = Math.round(i.x + i.ps / 2), t = Math.round(i.y - i.ps / 2);
+      if (i.fleets.some(f => !f.sat)) {
+        const im = V2 && window.HOMAC2_COLOUR && A().IMG['dos:i3114'];
+        if (im && im.width) cx.drawImage(im, r - Math.round((big ? 5 : 9) * k), t - Math.round((big ? 10 : 8) * k), Math.round(16 * k), Math.round(16 * k));
+        else {
+          const x0 = big ? r : r - 3 * u, y0 = t - (big ? 5 : 2) * u;
+          cx.fillStyle = '#000'; cx.fillRect(x0, y0, 5 * u, 5 * u); cx.fillStyle = '#fff';
+          for (let a = 0; a < 5; a++) for (let b = 0; b < 5; b++) if ((a + b) % 2 === 0) cx.fillRect(x0 + a * u, y0 + b * u, u, u);
+        }
+      }
+      if (i.fleets.some(f => f.sat)) { cx.strokeStyle = '#fff'; cx.lineWidth = 1; cx.beginPath(); cx.arc(i.x, i.y, i.ps / 2 - 0.5, 0, Math.PI * 2); cx.stroke(); }
+    } : undefined;
+  },
   drawStar(cx, i) { if (!own() || zoomIdx(i.view.s) > 0) return false; cx.fillStyle = '#fff'; cx.beginPath(); cx.arc(i.x, i.y, 2.5, 0, Math.PI * 2); cx.fill(); return 'all'; },
   lettersPickStars: true,
   // (the planet box without the remake's own additions: classic ui planetBox)
   ownPanel: true,
-  turnProgress(g, go) { LASTB = g.battles.length; if (!own()) return go(); turnProgress(g, go); },
-  // (DoBattleStage @d0004: with Voir batailles on, the battles you were in are shown during the update, before the reports)
-  afterTurn: (go) => afterTurn12(go),
+  turnProgress(g, go) { if (!own()) return go(); turnProgress(g, go); },
+  // (DoBattleStage @d0004 works the battles out without showing them; with Voir batailles on each is shown as its report comes up, before the star
+  // is selected and the bubble drawn: GoToNextAnnouncement @131406 -> DoMessageAction @1315f0 -> ReviewBattle; 2.0.1 @13135e the same; seen in the
+  // running 1.2F, 23 Dec 2026)
+  battleBeforeCard: () => own(),
   panel(panel, B) { if (own()) panel12(panel, B || {}); requestAnimationFrame(measureMac); },
   // End Turn at the map's top left (as the 3.0.1 skins: html.macfam #msg.et301)
-  afterMsg: (box) => { box.classList.toggle('et301', !!box.querySelector('.clock')); },
+  // (DrawAnnounceBubble, 1.2F @131134, 2.0.1 @13109c: PICT 5530, 185 x 79, at the map's bottom left; the icon 18 in, the sentence wrapped beside it
+  // from 58 to the right edge less 10, "Suite…" / "more…" under the sentence, 5 above the foot; seen in the running 1.2F, 23 Dec 2026)
+  afterMsg: (box) => { document.querySelectorAll('.fixclk12').forEach(e => e.remove()); bubble12(box); },
   // the program's own windows, in English and French (another language keeps the remake's)
   confirm: (text, yes, labels) => ask12(text, yes, labels),
+  // the abandon warning at End Turn (ALRT 5060, a question with a kind; until 23 Dec 2026 it came in the plain question box, where Return cancelled: in the
+  // program Return is "Qu'elles meurent!"); Full Hoedown's jokes there (theirs) keep the plain box
+  alert: (kind, text, yes, theirs) => kind === 'underfunded' && !theirs && own() && own12Rules() && ask12alert(V2 ? ALERTS20[5060][2].find(x => x[0] === 't')[2] : text, yes),
   window(name, ...x) {
     if (G() && name === 'players') return playersWindow();
     if (G() && name === 'ranks') return ranksWindow();

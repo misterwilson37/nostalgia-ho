@@ -1,5 +1,5 @@
 // A game of the remake as a saved game the original program opens: DOS and Windows 3.1's 2.0 (NAME.HO!), Mac 1.2 and 2.0.1 (js/ho-mac-save.js puts the
-// records in the Mac's shape), and Mac 3.0.1 (js/ho3-save.js writes its file; this keeps the original's and lays the disk). The way back from js/ho2-save.js, whose fields these are; docs/game-file-20.md, "There and back".
+// records in the Mac's shape), and Mac 3.0.1 and 4.0.5 (js/ho3-save.js and js/ho4-save.js write theirs; this keeps the original's and lays the disk). The way back from js/ho2-save.js, whose fields these are; docs/game-file-20.md, "There and back".
 //
 // Nothing the file holds may be lost on the way. A game read from an original's file keeps that file with it (G.file20, packed). To write it again the file is read
 // again as it was, the game then and the game now are both put into records, and every field that is the same in the two keeps what the file had: what
@@ -7,12 +7,12 @@
 // written from the game. A row (a ship type, a fleet, a colony, a report) is matched with its own old row, wherever it has moved. A game not touched
 // since is the file itself again, byte for byte.
 (function (root, make) {
-  if (typeof module === 'object' && module.exports) module.exports = make(require('./engine.js'), require('./ho2-save.js'), require('./ho-mac-save.js'), require('./ho3-save.js'));
-  else root.HO2WRITE = make(root.HO, root.HO2SAVE, root.HOMACSAVE, root.HO3SAVE);
-})(typeof window !== 'undefined' ? window : globalThis, function (HO, HO2, MAC, HO3) {
+  if (typeof module === 'object' && module.exports) module.exports = make(require('./engine.js'), require('./ho2-save.js'), require('./ho-mac-save.js'), require('./ho3-save.js'), require('./ho4-save.js'));
+  else root.HO2WRITE = make(root.HO, root.HO2SAVE, root.HOMACSAVE, root.HO3SAVE, root.HO4SAVE);
+})(typeof window !== 'undefined' ? window : globalThis, function (HO, HO2, MAC, HO3, HO4) {
 'use strict';
 const { TECHS, TYPES } = HO2, trunc = Math.trunc, D = () => HO.RULESETS.dos;
-const KINDS = { dos: 'dos', 12: 'mac12', mac20: 'mac20', 301: 'mac301' }; // the rulesets whose program's file this writes
+const KINDS = { dos: 'dos', 12: 'mac12', mac20: 'mac20', 301: 'mac301', mac405: 'mac405', 405: 'win405' }; // the rulesets whose program's file this writes
 const STARTS = ['novice', 'beginner', 'normal', 'advanced', 'expert'], SHAPES = ['circle', 'random', 'ring', 'spiral', 'grid'], SIZES = ['small', 'medium', 'large', 'xl', 'huge'];
 
 // ---------- letters ----------
@@ -56,7 +56,7 @@ function recordOf(G, p, m, N, bid) {
   if (/ has just become a profitable colony\.$/.test(t)) return [1028, st, 0, null];
   if (/^It’s a baby boom!/.test(t)) return [1029, st, 0, null];
   if (/ population growth rate has slowed\.$/.test(t)) return [1030, st, 0, null];
-  if ((r = /^You have explored .*\. Gravity: (\d+)\.(\d\d)G\. Temp: (-?)(\d+)\.(\d)°F\. Metal: (.*)\.$/.exec(t))) return [1031, st, 0, [+r[1] * 100 + +r[2], (r[3] ? -1 : 1) * (+r[4] * 10 + +r[5]), digits(r[6])]];
+  if ((r = /^You have explored .*\. Gravity: (\d+)\.(\d\d)G\. Temp: (-?)(\d+)\.(\d)°F\. Metal: (.*)\.$/.exec(t))) { const T = (r[3] ? -1 : 1) * (+r[4] * 10 + +r[5]); return [1031, st, 0, [+r[1] * 100 + +r[2], rs.id === '12' ? Math.trunc((T - 324) * 5 / 9) : T, digits(r[6])]]; } // (1.2F's in °C)
   if (/^You have colonized /.test(t)) return [1032, st, 0, null];
   if ((r = /^You (won|lost) a battle at .*\. You lost (\d+) of your ships\. (.*) lost (\d+)\.$/.exec(t))) return [r[1] === 'won' ? 1033 : 1034, st, who(r[3]), [+r[2], +r[4], battle || 0]];
   if ((r = / successfully defended itself against an enemy attack from (.*)\.$/.exec(t))) return [1035, st, battle || 0, [who(r[1])]];
@@ -83,7 +83,7 @@ function build(G, kind, R0, keptYear) {
   // the program's players: a file's own places; else the computers first (New Game; the last places are the people's)
   const order = G.order20 && G.order20.length === nP ? G.order20.map((n, i) => [n, i]).sort((a, b) => a[0] - b[0]).map(x => x[1]) : G.players.filter(p => !p.human).concat(G.players.filter(p => p.human)).map(p => p.id);
   const N = {}; order.forEach((id, i) => { N[id] = i; }); const num = (id) => id == null || id < 0 || N[id] == null ? -1 : N[id];
-  const P = order.map(id => G.players[id]), nC = P.filter(p => !p.human).length, live = (p) => p.designs.filter(d => !d.scrapped).slice(0, 20), att = (d) => HO.designCost(G, d).att;
+  const P = order.map(id => G.players[id]), nC = P.filter(p => !p.human).length, live = (p) => p.designs.filter(d => !d.scrapped).slice(0, 20), att = (d) => HO.rules(G).shipPower(G, d); // (its own rating, 32 bits on the Mac: 23 Dec 2026)
 
   // the battles, numbered as the program numbers them: a file's keep their numbers
   const duels = (G.oldDuels || []).concat(G.battles).filter(r => r.sides && r.sides.length === 2), nums = new Map(); let next = mac ? 200 : 1;
@@ -104,13 +104,13 @@ function build(G, kind, R0, keptYear) {
   function design(o, at, d, now, home) {
     const x = HO.designCost(G, d);
     [Math.max(0, TYPES.indexOf(d.type)), d.R, d.V, d.W, d.S, d.M].forEach((v, k) => o.w(at + 2 * k, v));
-    o.l(at + 12, x.protoTotal); o.l(at + 16, x.money); o.l(at + 20, x.metal); o.l(at + 24, x.att); o.w(at + 28, d.built || 0); o.w(at + 30, now); o.w(at + 32, home); o.l(at + 34, x.hp); o.w(at + 38, d.scrap301 ? 1 : 0); o.s(at + 40, 16, d.name);
+    o.l(at + 12, x.protoTotal); o.l(at + 16, x.money); o.l(at + 20, x.metal); o.l(at + 24, att(d)); o.w(at + 28, d.built || 0); o.w(at + 30, now); o.w(at + 32, home); o.l(at + 34, x.hp); o.w(at + 38, d.scrap301 ? 1 : 0); o.s(at + 40, 16, d.name);
   }
 
   // the header
   const S = new Out(0x61a, mac), done = (p) => p.human && G.done && G.done.includes(p.id), T = rs.compare ? HO.compareTable(G) : G.players.map(p => p.alive && !p.surrendered && !p.dying ? D().compare.values(G, p) : Array(9).fill(-1)); // (1.2 keeps the figures too, though it has no window for them)
   S.w(0, nP); S.w(2, 20 - nC); S.w(4, nP - nC); S.w(6, nC); S.l(8, G.year); S.w(0xc, 0);
-  const won = G.wonFile != null ? G.wonFile : G.over && G.winner != null ? G.winner : -1; S.w(0xe, num(won)); S.l(0x10, G.over && won >= 0 ? G.winYear != null ? G.winYear : G.year : -1);
+  const won = G.wonFile != null ? G.wonFile : G.over && G.winner != null ? G.winner : -1; S.w(0xe, num(won)); S.l(0x10, won >= 0 ? G.winYear != null ? G.winYear : G.year : -1);
   for (let i = 0; i < 20; i++) {
     const p = P[i]; S.l(0x232 + 4 * i, 1990); S.w(0x282 + 2 * i, 1); S.w(0x2d2 + 2 * i, i); if (!p) continue;
     S.s(0x16 + 16 * i, 16, p.name); S.w(0x20a + 2 * i, p.female ? 500 : 0); S.l(0x232 + 4 * i, done(p) ? G.year : G.year - 10);
@@ -156,7 +156,7 @@ function build(G, kind, R0, keptYear) {
     o.w(0x20, slots.length); o.w(0x22, sr); o.w(0x24, F.length); o.w(0x26, fr); o.w(0x28, Math.round(p.homeT * 10)); o.w(0x2a, Math.round(p.homeG * 100));
     const tot = TECHS.reduce((x, k) => x + (p.talloc[k] || 0), 0); TECHS.forEach((k, j) => { o.w(0x2c + 2 * j, Math.round(p.tprog[k])); o.w(0x36 + 2 * j, tot > 0 ? Math.round((p.talloc[k] || 0) * (tot > 2 ? 1 : 1000)) : 0); });
     o.w(0x40, p.human && !start ? 1 : 0); // (1: who is out and who has won has been told, CheckEndGame @100702; the remake tells it in the turn)
-    o.w(0x42, L.length); L.forEach((d, k) => design(o, 0x44 + 56 * k, d, G.fleets.reduce((x, f) => x + (f.owner === p.id && f.ships[d.id] || 0), 0), homes[i]));
+    o.w(0x42, L.length); L.forEach((d, k) => design(o, 0x44 + 56 * k, d, G.fleets.reduce((x, f) => x + (f.owner === p.id && f.ships[d.id] || 0), 0), d.w20 != null ? d.w20 : homes[i]));
     // the computer's character, which the program draws for people too (SetCompAttrs @e20f6)
     const A = a || character(G, i), tw = A.tw; o.w(0x4a4, A.rebuild); o.w(0x4a6, A.upfront); o.w(0x4a8, A.addl); o.l(0x4aa, A.reqInc);
     [A.colDef, A.metalDef, tw.range, tw.speed, tw.weapons, tw.shields, tw.mini, A.attDom, A.defDom, A.aggr, A.style, A.metalF, A.saving, A.satShield].forEach((v, k) => o.w(0x4ae + 2 * k, v));
@@ -253,12 +253,14 @@ const pipe = async (u, T) => new Uint8Array(await new Response(new Blob([u]).str
 async function keep(G, file, opts) {
   const mac = !(file instanceof Uint8Array), u = mac ? MAC.toMacBinary(file) : file;
   G.file20 = { kind: mac ? KINDS[G.rules] : 'dos', name: mac ? file.name : null, as: G.order20[0], who: opts && opts.name || null, z: b64(await pipe(u, new CompressionStream('deflate-raw'))) };
+  if (mac && file.mate) G.file20.mate = { name: file.mate.name, z: b64(await pipe(MAC.toMacBinary(file.mate), new CompressionStream('deflate-raw'))) }; // (4.0.5's History)
   return G;
 }
 async function kept(G) {
   const k = G.file20; if (!k || k.kind !== KINDS[G.rules]) return null;
-  const u = await pipe(un64(k.z), new DecompressionStream('deflate-raw')), f = k.kind === 'dos' ? null : (await MAC.files(u, k.name))[0], M = f && (k.kind === 'mac301' ? { sh3: f.data, name: f.name } : MAC.records(f));
-  const c = M && M.sh3 ? null : M ? M.records : HO2.chunks(u); // (read twice: the reader may not change what is kept)
+  const out = (z) => pipe(un64(z), new DecompressionStream('deflate-raw')), u = await out(k.z), f = k.kind === 'dos' ? null : (await MAC.files(u, k.name))[0]; if (k.mate) f.mate = (await MAC.files(await out(k.mate.z), k.mate.name))[0];
+  const M = f && (k.kind === 'mac405' || k.kind === 'win405' ? { sh4: f.data, history: f.mate ? f.mate.data : null, name: f.name } : k.kind === 'mac301' ? { sh3: f.data, name: f.name } : MAC.records(f));
+  const c = M && (M.sh3 || M.sh4) ? null : M ? M.records : HO2.chunks(u); // (read twice: the reader may not change what is kept)
   return { u, f, c, G: HO2.convert(M || u, { as: k.as, name: k.who }).G };
 }
 // ---------- a PC's file (FUN_0010a990's cipher as DOS has it: the last whole long word plain when the record's length divides by four) ----------
@@ -280,12 +282,31 @@ function pcFile(c, name, win) {
   const out = new Uint8Array(parts.reduce((a, p) => a + p.length, 0)); let o = 0; for (const p of parts) { out.set(p, o); o += p.length; } return out;
 }
 
+// files as a zip, nothing packed: [[name, bytes]]
+function zip(L) {
+  const crc = (u) => { let c = -1; for (const x of u) { c ^= x; for (let k = 0; k < 8; k++) c = c >>> 1 ^ (c & 1 ? 0xedb88320 : 0); } return ~c >>> 0; }, parts = [], dir = []; let at = 0;
+  const rec = (sig, name, u, sum, o) => { const c = o != null, b = new Uint8Array((c ? 46 : 30) + name.length), d = new DataView(b.buffer), s = c ? 6 : 4; d.setUint32(0, sig, true); if (c) d.setUint16(4, 20, true); d.setUint16(s, 20, true); d.setUint16(s + 2, 0x800, true); d.setUint16(s + 8, 0x21, true); d.setUint32(s + 10, sum, true); d.setUint32(s + 14, u.length, true); d.setUint32(s + 18, u.length, true); d.setUint16(s + 22, name.length, true); if (c) d.setUint32(42, o, true); b.set(name, c ? 46 : 30); return b; };
+  for (const [n, u] of L) { const name = new TextEncoder().encode(n), sum = crc(u), h = rec(0x04034b50, name, u, sum); dir.push(rec(0x02014b50, name, u, sum, at)); parts.push(h, u); at += h.length + u.length; }
+  const size = dir.reduce((a, b) => a + b.length, 0), end = new Uint8Array(22), e = new DataView(end.buffer); e.setUint32(0, 0x06054b50, true); e.setUint16(8, L.length, true); e.setUint16(10, L.length, true); e.setUint32(12, size, true); e.setUint32(16, at, true);
+  const out = new Uint8Array(at + size + 22); let o = 0; for (const p of parts.concat(dir, [end])) { out.set(p, o); o += p.length; } return out;
+}
+
 // a game -> { kind, name, bytes, warn, same }: a PC's NAME.HO!, or a Mac's as a disk image (opts.bin: MacBinary; opts.win: a .HO! for Windows, when the game wasn't one's already)
 async function write(G, opts = {}) {
   const kind = KINDS[G.rules]; if (!kind) throw new Error('no original file for these rules');
   if (kind === 'mac301') { // (js/ho3-save.js: one data fork)
     const K = await kept(G), r = HO3.compose(G, K && { sh3: K.f.data, G: K.G }), base = String(G.opts.galaxy || 'Milky Way').replace(/[\\/:*?"<>|]+/g, '-'), f = { name: K ? K.f.name : base.slice(0, 31), type: HO3.TYPE, creator: HO3.CREATOR, data: r.data, rsrc: K ? K.f.rsrc : new Uint8Array(0) };
     return { kind, name: base + (opts.bin ? '.bin' : '.dsk'), bytes: opts.bin ? MAC.toMacBinary(f) : MAC.disk(f, base), file: f, warn: r.warn };
+  }
+  if (kind === 'win405') { // (the same two files, NAME.Ho! and "NAME History", side by side in a zip)
+    const K = await kept(G), r = HO4.compose(G, K && { sh4: K.f.data, history: K.f.mate ? K.f.mate.data : null, G: K.G }), base = String(K ? K.f.name : G.opts.galaxy || 'Milky Way').replace(/[\\/:*?"<>|]+/g, '-'), none = new Uint8Array(0);
+    const mate = r.history && { name: K && K.f.mate ? K.f.mate.name : base + ' History', type: '', creator: '', data: r.history, rsrc: none }, f = { name: base, type: '', creator: '', data: r.data, rsrc: none, mate };
+    return { kind, name: base + '.zip', bytes: zip([[base + '.Ho!', r.data]].concat(mate ? [[mate.name, r.history]] : [])), file: f, warn: r.warn };
+  }
+  if (kind === 'mac405') { // (js/ho4-save.js: two files, the game and its History, which the program looks for in its own folder under the galaxy's name: CreateAndOrOpenHistoryFile @1408dc; not finding it, it begins an empty one)
+    const K = await kept(G), r = HO4.compose(G, K && { sh4: K.f.data, history: K.f.mate ? K.f.mate.data : null, G: K.G }), base = String(G.opts.galaxy || 'Milky Way').replace(/[\\/:*?"<>|]+/g, '-'), old = K && K.f.mate, none = new Uint8Array(0);
+    const f = { name: K ? K.f.name : base.slice(0, 31), type: HO4.TYPE, creator: HO4.CREATOR, data: r.data, rsrc: K ? K.f.rsrc : none }, mate = r.history && { name: old ? old.name : (String(G.opts.galaxy || 'Galaxy').slice(0, 31) + ' History').replace(/:/g, '-').slice(0, 31), type: HO4.HISTORY, creator: HO4.CREATOR, data: r.history, rsrc: old ? old.rsrc : none }; f.mate = mate;
+    return { kind, name: base + (opts.bin ? '.bin' : '.dsk'), bytes: opts.bin ? MAC.toMacBinary(f) : MAC.disk(mate ? [f, mate] : f, base), file: f, warn: r.warn };
   }
   const K = await kept(G), A = build(G, kind, K && K.c, K && K.G.year), c = A.c, warn = A.warn; let f, u;
   const B = K && build(K.G, kind, K.c, K.G.year), eq = (x, y) => x && y && x.length === y.length && x.every((v, i) => v === y[i]);

@@ -505,12 +505,26 @@ function techWindow(B) {
 // Report Messages (dialog 351, drawn by the program; shots 008, 087, 090): the kept reports (rs.reportHistory, 80: the past years' then
 // this turn's), 32 pixels a row, the picture then the words, on white with the list's scroll bar, scrolled to this year's "Year %d."
 // (FUN_004713a9, FUN_004714c7); a click on a row acts on its report (the remake's reportAction: a battle's replay, a star shown).
+// Over a row's picture (FUN_0046f8cc's second number, drawn by FUN_0046eaf6): for a message, sent or got, and the alliance reports the
+// other player's small face (9000 + face, 9500 a woman; 8402 for Everyone, 9000 for a group) 16 x 16 in the middle; for the two
+// eliminations a cross. The message bubble hasn't it (the announce window draws the picture alone).
+function reportOver(t) {
+  const a = A(), P = a.G.players, q = (x) => P.filter(p => x.startsWith(p.name)).sort((x1, y) => y.name.length - x1.name.length)[0];
+  if (/just been eliminated from the game/.test(t)) return 'cross';
+  let m, who = null;
+  if ((m = /^You told (.*)$/.exec(t) || /^You said "[^"]*" to (.*)$/.exec(t))) { if (m[1].startsWith('Everyone')) return 8402; who = q(m[1]); if (!who) return 9000; }
+  else if (/ says ?,? "/.test(t)) who = q(t);
+  else if (/\b(ally|allies|alliance|buddy|buddies)\b/.test(t)) who = P.find(p => p.id !== a.ME && t.includes(p.name));
+  return who ? (who.id === a.ME ? (who.female ? 8905 : 8405) : (who.female ? 9500 : 9000) + (who.face || 0) % 20) : 0;
+}
 function reportWindow() {
   const a = A(), w = toolWin('report', TL('Report Messages')), body = w.querySelector('.tbody'), list = document.createElement('ul');
   list.className = 'rl'; list.setAttribute('role', 'list');
   const old = (H().rules(a.G).reportHistory && a.me().reportLog) || [];
   old.concat(a.me().inbox || []).forEach((m) => {
-    const li = document.createElement('li'); li.append(a.msgIconEl(m), span('rt', H().say ? H().say(a.G, m.text) : m.text));
+    const li = document.createElement('li'); const ic = span('ri', ''), ov = reportOver(String(m.text || '')), im = ov > 0 && a.IMG['w95:b' + ov]; ic.append(a.msgIconEl(m));
+    if (ov === 'cross') ic.classList.add('gone'); else if (im && im.src) { const f = document.createElement('i'); f.style.backgroundImage = `url("${im.src}")`; ic.append(f); }
+    li.append(ic, span('rt', H().say ? H().say(a.G, m.text) : m.text));
     li.addEventListener('click', () => a.reportAction(m)); list.append(li);
   });
   body.innerHTML = ''; body.append(list);

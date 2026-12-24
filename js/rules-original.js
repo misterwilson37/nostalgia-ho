@@ -1167,8 +1167,8 @@ function refuel(G) {
         let eaten = 0;
         while (f.fuel < max && popU(s) >= n * 200 + 100) { f.fuel++; setPopU(s, popU(s) - n * 200); eaten += n * 200; }
         if (eaten) {
-          msg(G, p.id, `Your fleet of ${fleetLabel(G, f)} has eaten ${num(G, eaten * 1000)} people while refueling at ${s.name}.`, { icon: 'm9026', sound: 7013, star: s.id });
-          if (s.owner !== p.id) msg(G, s.owner, `${p.name}’s fleet of biologicals has eaten ${num(G, eaten * 1000)} people while refueling at ${s.name}.`, { icon: 'm9026', sound: 7013, star: s.id });
+          msg(G, p.id, `Your fleet of ${fleetLabel(G, f)} has eaten ${num(G, eaten)} people while refueling at ${s.name}.`, { icon: 'm9026', sound: 7013, star: s.id });
+          if (s.owner !== p.id) msg(G, s.owner, `${p.name}’s fleet of biologicals has eaten ${num(G, eaten)} people while refueling at ${s.name}.`, { icon: 'm9026', sound: 7013, star: s.id });
         }
       }
     }
@@ -1360,8 +1360,8 @@ function meteors(G, p) {
       f.colonists = (f.colonists || 0) + x; kill -= x; saved += x;
     }
     setPopU(s, popU(s) - kill);
-    msg(G, p.id, `Oh no! ${num(G, kill * 1000)} people were killed when a heavy meteor shower hit ${s.name}.`, { icon: 'm9021', sound: 8000, star: s.id });
-    if (saved) msg(G, p.id, `${num(G, saved * 1000)} people managed to escape the meteor shower at ${s.name} by fleeing to the orbiting colony ship(s).`, { icon: 'm9021', star: s.id });
+    msg(G, p.id, `Oh no! ${num(G, kill)} people were killed when a heavy meteor shower hit ${s.name}.`, { icon: 'm9021', sound: 8000, star: s.id });
+    if (saved) msg(G, p.id, `${num(G, saved)} people managed to escape the meteor shower at ${s.name} by fleeing to the orbiting colony ship(s).`, { icon: 'm9021', star: s.id });
     if (popU(s) <= 0) { msg(G, p.id, `The meteor shower destroyed your colony at ${s.name}.`, { icon: 'm9036', star: s.id }); s.owner = -1; s.pop = 0; }
   }
 }
@@ -1426,7 +1426,7 @@ function randomEvents(G) {
     const p = G.players[s.owner], m = thrown[sid];
     const kill = Math.min(popU(s), m * RI(G, 40, 60));
     setPopU(s, popU(s) - kill);
-    msg(G, p.id, `The shock wave from the supernova threw ${num(G, m)} metal at ${s.name}, killing ${num(G, kill * 1000)} people.`, { icon: 'm9036', star: s.id });
+    msg(G, p.id, `The shock wave from the supernova threw ${num(G, m)} metal at ${s.name}, killing ${num(G, kill)} people.`, { icon: 'm9036', star: s.id });
     if (popU(s) <= 0) { s.owner = -1; s.pop = 0; msg(G, p.id, `The meteor shower destroyed your colony at ${s.name}.`, { icon: 'm9036', star: s.id }); }
     else { p.metal += m; s.metal = Math.max(0, s.metal - m); }
   }
@@ -1941,7 +1941,7 @@ function react505(G, p) {
     const m = G.thrown505[sid]; if (!m) continue;
     const s = G.stars[sid], kill = Math.min(popU(s), m * RI(G, 40, 60));
     setPopU(s, popU(s) - kill);
-    rep(G, p, 0x43c, [num(G, m), s.name, num(G, kill * 1000)], { icon: 'm9036', star: sid });
+    rep(G, p, 0x43c, [num(G, m), s.name, num(G, kill)], { icon: 'm9036', star: sid });
     if (popU(s) === 0) { rep(G, p, 0x438, [s.name], { icon: 'm9036', star: sid }); decolonize505(G, p, sid); }
     else { p.metal += m; s.metal -= m; }
   }
@@ -1982,8 +1982,8 @@ function income505(G, p) {
         const x = Math.min(c * 10 - (f.colonists || 0), kill);
         if (x > 0) { kill -= x; saved += x; f.colonists = (f.colonists || 0) + x; }
       }
-      rep(G, p, 0x431, [num(G, kill * 1000), s.name], { icon: 'm9021', sound: 3003, star: sid });
-      if (saved > 0) rep(G, p, 0x482, [num(G, saved * 1000), s.name], { icon: 'm9021', star: sid });
+      rep(G, p, 0x431, [num(G, kill), s.name], { icon: 'm9021', sound: 3003, star: sid });
+      if (saved > 0) rep(G, p, 0x482, [num(G, saved), s.name], { icon: 'm9021', star: sid });
       if (popU(s) < 1) { rep(G, p, 0x438, [s.name], { icon: 'm9036', star: sid }); decolonize505(G, p, sid); continue; }
     }
     const before = s.oInc == null ? -7501 : s.oInc, h = hab(p, s);
@@ -2077,8 +2077,8 @@ function colonizeExplore505(G, p) {
       let eaten = 0;
       while (f.fuel < max && popU(s) >= n * 200 + 100) { f.fuel++; setPopU(s, popU(s) - n * 200); eaten += n * 200; }
       if (eaten) {
-        rep(G, p, 0x402, [fleetWords505(G, f, true), num(G, eaten * 1000), s.name], { icon: 'm9026', sound: 7013, star: s.id });
-        if (owner !== p.id) rep(G, G.players[owner], 0x403, [p.name, num(G, eaten * 1000), s.name], { icon: 'm9026', sound: 7013, star: s.id });
+        rep(G, p, 0x402, [fleetWords505(G, f, true), num(G, eaten), s.name], { icon: 'm9026', sound: 7013, star: s.id });
+        if (owner !== p.id) rep(G, G.players[owner], 0x403, [p.name, num(G, eaten), s.name], { icon: 'm9026', sound: 7013, star: s.id });
       }
     }
   }
@@ -2164,7 +2164,7 @@ function allyArrivals505(G, p) {
   }
 }
 // a record's year: when the star was last looked at (record +0)
-const recYear505 = (k) => k && k.explored && k.seen >= 0 ? 2010 + 10 * k.seen : 0;
+const recYear505 = (k) => k && k.explored && k.seen >= 0 ? 2000 + 10 * k.seen : 0;
 // CONFIRMED (FUN_10078390): for each star the player explored this turn, or
 // saw a battle at this turn, each best buddy whose record is older explores it
 // too (FUN_10078c80 with the player as the finder: "%s has explored %s. ...",
@@ -2367,8 +2367,8 @@ function sortColonies505(G, p) {
 // winner, or "Your ally %s has just won the game." (0x435) among the winners;
 // otherwise "Your alliance will win the game next turn if it holds!" (0x469).
 // A pair not allied clears the warning. (No human winner: the humans are told
-// nothing; the remake's game ends there. With nobody left in, 5.0.5 never
-// ends; the remake ends with no winner.)
+// nothing. With nobody left in there is no winner. Either way the turns go on:
+// js/engine.js playOn.)
 function checkElimination505(G) {
   const Y = G.year + 10;
   if (Y <= 2000 || G.players.length < 2) return;
@@ -2383,7 +2383,7 @@ function checkElimination505(G) {
   const alive = G.players.filter(p => p.alive), aliveH = alive.filter(p => p.human);
   let allAllied = true;
   for (const a of alive) for (const b of alive) if (!isAllied(G, a.id, b.id)) { allAllied = false; G.allyWarn505 = false; }
-  if (G.over) return;
+  if (G.over || G.wonFile != null) return; // (won once: the winners, +0x1bc, are set only while there are none)
   if (!alive.length) { G.over = true; G.winner = -1; return; }
   if (!(aliveH.length === 0 || allAllied)) return;
   if (aliveH.length < 2 || G.allyWarn505 || alive.length < 2) {
@@ -2689,7 +2689,7 @@ function aftermath505(G, sid, B) {
       k.owner = owner;
       if (x.pop > 0) {
         if (AI.note) AI.note(G, p, { code: 0x3f3, by: one });
-        msg(G, p.id, `${eName} destroyed your colony at ${s.name}. You ${myAllies}lost ${lost} of your ships. ${eName} lost ${theirs}. You lost ${num(G, x.pop * 1000)} people.`, { icon: 'm9036', sound: 2001, star: sid, battle: rec.id, won: false });
+        msg(G, p.id, `${eName} destroyed your colony at ${s.name}. You ${myAllies}lost ${lost} of your ships. ${eName} lost ${theirs}. You lost ${num(G, x.pop)} people.`, { icon: 'm9036', sound: 2001, star: sid, battle: rec.id, won: false });
         est.e16 = strOf(x.o, -1) + 1;
         est.e1a = RI(G, 1, 3) === 1 ? 0 : strOf(x.o, -1);
         est.e1e = 0; est.e22 = strOf(x.o, -1);
@@ -2708,7 +2708,7 @@ function aftermath505(G, sid, B) {
       else {
         if (AI.note && !(x.pop > 0)) AI.note(G, p, { code: 0x40c, other: one, theirLoss: theirs });
         if (!(x.pop > 0)) msg(G, p.id, `You ${myAllies}won a battle at ${s.name}. You ${myAllies}lost ${lost} of your ships. ${eName} lost ${theirs}.`, { icon: 'm9036', star: sid, battle: rec.id, won: true });
-        else msg(G, p.id, `${s.name} survived an attack from ${eName}. You ${myAllies}lost ${lost} of your ships; ${eName} lost ${theirs}. You lost ${num(G, (x.pop - popLeft) * 1000)} people.`, { icon: 'm9036', star: sid, battle: rec.id, won: true });
+        else msg(G, p.id, `${s.name} survived an attack from ${eName}. You ${myAllies}lost ${lost} of your ships; ${eName} lost ${theirs}. You lost ${num(G, x.pop - popLeft)} people.`, { icon: 'm9036', star: sid, battle: rec.id, won: true });
       }
       if (debris) {
         if (x.pop > 0 && popLeft > 0) {
@@ -3179,8 +3179,10 @@ Object.defineProperties(E.RULESETS.original, Object.fromEntries(Object.entries({
   // win gives opens it as the report comes up (FUN_1009bbc0 runs the report's
   // action, FUN_10060580) and again when it is clicked in the list
   // (FUN_100b9250), js/skins/classic/ui.js openWinWindows), and a new rank's
-  // window comes after it (rs.rankAfterWin). OK is at the right (138, 242).
-  youWon: { text: 'Congratulations! You have conquered the galaxy!', ok: 'OK', title: '', align: 'right' }, rankAfterWin: true,
+  // window comes after it (js/skins/classic/ui.js openWinWindows). OK is at the right (138, 242).
+  youWon: { text: 'Congratulations! You have conquered the galaxy!', ok: 'OK', title: '', align: 'right' },
+  // CONFIRMED (FUN_1007acf0): in every later year a winner still in whose window hasn't been shown (player +0xa3) gets the report again
+  winAgain: 'report',
   // CONFIRMED (FUN_10060580 on report 0x433, "You have just been eliminated
   // from the game.", sent once, when the player goes out: checkElimination505;
   // a surrender ends there too): FUN_100967c0(0x97), the You Lost window, PPob

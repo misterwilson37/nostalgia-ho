@@ -28,6 +28,7 @@
     const Rules = {
         label: 'Gemini (rebuilt from the manual)',
         ai: 'gemini',
+        playsOn: false, // (its own rule: the game ends when somebody wins)
         // Claude's patch (added by Claude, 20 Dec 2026, at Jake's request; Gemini's game with the patch off is unchanged).
         // Both fixes are in js/ai-gemini.js (manageDesigns, manageFleets).
         patchVersion: 'Claude',

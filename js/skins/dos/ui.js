@@ -53,7 +53,7 @@ const ICONS301 = [
 function look301(m, t) {
   for (const [re, n] of ICONS301) if (re.test(t)) return n;
   if (/^You have just surrendered|^You have abandoned|has revolted|people have revolted|sociologists|spies have stolen|alliance will win/.test(t)) return 'own';
-  if (m.chat) return 3161;
+  if (m.chat || (m.quiet && /^You (told|said ) ?/.test(t))) return 3161; // (GetIconID @161216: its default, the messages got and sent)
   return null;
 }
 // 4.0.5's, for reports 3.0.1 has no picture for (js/skins/mac4/ui.js
@@ -181,7 +181,7 @@ window.HOTHEME = {
     if (!frameOn()) return undefined;
     return (f, o) => {
       const a = window.HOAPI, g = a.G; if (!o.mine || f.sat) return null;
-      const here = g.fleets.filter(q => q.owner === a.ME && q.star === o.s.id && q.to == null && !q.sat), sel = here.find(q => q.id === a.UI.selFleet), rep = sel || here[0];
+      const here = a.fleetOrder(g.fleets.filter(q => q.owner === a.ME && q.star === o.s.id && q.to == null && !q.sat)), sel = here.find(q => q.id === a.UI.selFleet), rep = sel || here[0];
       if (!rep || rep.id !== f.id) return null;
       if (!winOn()) { const b = dosStarBox(o.x, o.y, o.view.s / 2); return b.dot ? { x: b.x, y: b.y, w: 6, hidden: true } : { x: b.x + (b.big ? Math.round(27 * b.k) : 7), y: b.y - (b.big ? Math.round(10 * b.k) : 8), w: Math.round(16 * b.k) }; } // (at 6 the fleet is still picked up from its star: the remake's)
       // (where the 6 x 6 drawing starts, from the star's centre: +17, -18 with the large picture (the 17-pixel cell, shot 4; the closer modern zooms in proportion),
@@ -265,6 +265,11 @@ window.HOTHEME = {
   ghostPress: () => { if (/\bos-dos\b/.test(document.documentElement.className)) pcSpeakerBeep(); },
   messageLook(m, cur, ctx) {
     const r = (this && this.messageLook0 ? this : window.HOTHEME.base).messageLook0(m, cur, ctx), k = window.HO.report20Kind && HO.report20Kind(m.text);
+    // the picture by the report's kind (WINHO.EXE FUN_10c0_0b3b; Mac 1.2F GetIconID @130db0, 2.0.1's the same; 1020 is 1.2's own): the calendar, the
+    // caution sign, the recycled metal, the ships, a mined-out planet. An explored star, the face of another player and your own planet are messageLook0's
+    const pic = k == null || !r ? null : k === 1010 ? 3111 : [1011, 1013, 1018, 1021, 1022, 1058].includes(k) ? 3112 : [1016, 1017, 1051, 1052].includes(k) ? 3113
+      : [1019, 1020, 1023, 1024, 1025].includes(k) ? 3114 : k === 1027 ? 1006 : null;
+    if (pic) r.icon = P + 'i' + pic;
     // (the report the bubble opens with plays nothing in the DOS program: recorded 20 Dec 2026 in DOSBox-X, on opening a game and after
     // a turn, its "updated to the year" report silent though its kind is 2000's, while the reports stepped to with --more-- play the
     // table's sounds; the private repo's emulators/dosbox/sound-test/README.md. The Windows look keeps the table: its program wasn't recorded.)
@@ -1838,7 +1843,7 @@ function fleetList() {
 }
 function fleetsDos() {
   const a = window.HOAPI, g = a.G, F = fleetList(), W = { hyper: F.hyper }, stuck = F.stuck, line = F.line;
-  const fs = g.fleets.filter(f => f.owner === a.ME && !f.sat), order = fs.filter(f => !stuck(f)).concat(fs.filter(stuck));
+  const fs = a.fleetOrder(g.fleets.filter(f => f.owner === a.ME && !f.sat)), order = fs.filter(f => !stuck(f)).concat(fs.filter(stuck));
   let cur = order[0] || null;
   function go() {
     if (!cur) return;
@@ -2575,7 +2580,7 @@ function organizeDos(sid) {
   const a = window.HOAPI, H = window.HO, g = a.G, f0 = (a.curFleet && a.curFleet()) || g.fleets.find(f => f.owner === a.ME && f.star === sid && f.to == null && !f.sat);
   if (!f0 || f0.star !== sid || Object.keys(f0.ships).length !== 1) return false;
   const did = +Object.keys(f0.ships)[0], d = H.getDesign(g, a.ME, did);
-  const fleets = g.fleets.filter(f => f.owner === a.ME && f.star === sid && f.to == null && Object.keys(f.ships).length === 1 && +Object.keys(f.ships)[0] === did);
+  const fleets = a.fleetOrder(g.fleets.filter(f => f.owner === a.ME && f.star === sid && f.to == null && Object.keys(f.ships).length === 1 && +Object.keys(f.ships)[0] === did));
   // (piles 0-11 are the places; a fleet past the eleventh is a pile of its own with n 0, its ships counted in place 11, so OK can take them from it)
   const piles = Array.from({ length: 12 }, () => ({ f: null, n: 0 })); let sel = null, dlg = null;
   fleets.forEach((f, k) => { if (k < 11) piles[k] = { f, n: f.ships[did] }; else { if (!piles[11].f) piles[11].f = f; else piles.push({ f, n: 0 }); piles[11].n += f.ships[did]; } });

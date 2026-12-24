@@ -1041,7 +1041,7 @@ const route = (C, f, to) => determinePath(C, f.star, to, maxR(C.G, f) - usedFuel
 // beyond the fuel left; a star within it is DeterminePath's straight hop.
 function mapRoute(G, f, to) {
   if (f.star == null || f.sat) return null;
-  const C = { G, p: G.players[f.owner], thisYear: (k) => !!(k && k.explored && k.seen >= 0 && 2010 + 10 * k.seen === G.year) };
+  const C = { G, p: G.players[f.owner], thisYear: (k) => !!(k && k.explored && k.seen >= 0 && 2000 + 10 * k.seen === G.year) };
   const r = route(C, f, to);
   return r && r.length ? r : null;
 }

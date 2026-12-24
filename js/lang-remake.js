@@ -215,6 +215,10 @@ fr: {
     'You said "!$@*$&@!" to %s.': ['Je crois bien que vous avez dit “!$@*$&@!” à %s...', 'You said “#!$@*$&@•™!” to %s.'],
   },
   own: {
+    // (4.0.5: a message about the player who reads it says "you", GetReportString @1507d4, code 0x410; 23 Dec 2026)
+    '%s says, “I like you.”': '%s envoie un message montrant une belle affection pour vous.',
+    '%s says, “I hate you.”': '%s envoie un message plein de détestation pour vous.',
+    '%s has just surrendered to you.': '%s vient juste de vous rendre les armes.',
     // the 'turn ended' alert of online play (Windows 4.0.5 string 525, its typo and double space; Mac 4.0.5 STR# 6180 #25)
     'Sorry, but you have already ended you turn.  Although you can look at information, no changes can be made until next turn.': 'Désolé, mais vous avez déjà terminé votre tour. Vous pouvez consulter les informations, mais aucun changement n\u2019est possible avant le prochain tour.',
     'Sorry, but you have already ended your turn. Although you can look at information, no changes can be made until next turn.': 'Désolé, mais vous avez déjà terminé votre tour. Vous pouvez consulter les informations, mais aucun changement n\u2019est possible avant le prochain tour.',
@@ -978,6 +982,10 @@ tr: {
     'You sent a message to %s saying you own %s.': ['Sen %sye mesaj gönderip dedin ki,  %s senin malındır.', 'You told %s that you own %s.'],
   },
   own: {
+    // (4.0.5: a message about the player who reads it says "you", GetReportString @1507d4, code 0x410; 23 Dec 2026)
+    '%s says, “I like you.”': '%s, “senden hoşlanıyorum” diyor.',
+    '%s says, “I hate you.”': '%s, “senden nefret ediyorum” diyor.',
+    '%s has just surrendered to you.': '%s az önce sana teslim oldu.',
     // the 'turn ended' alert of online play (Windows 4.0.5 string 525, its typo and double space; Mac 4.0.5 STR# 6180 #25)
     'Sorry, but you have already ended you turn.  Although you can look at information, no changes can be made until next turn.': 'Üzgünüm, ama sıranı zaten bitirdin. Bilgilere bakabilirsin, ama bir sonraki tura kadar hiçbir değişiklik yapılamaz.',
     'Sorry, but you have already ended your turn. Although you can look at information, no changes can be made until next turn.': 'Üzgünüm, ama sıranı zaten bitirdin. Bilgilere bakabilirsin, ama bir sonraki tura kadar hiçbir değişiklik yapılamaz.',
@@ -1148,6 +1156,10 @@ de: {
     'Your message to %s: %s': ['Sie senden einen Funkspruch an %s: %s', 'You sent a message to %s saying you like %s.'],
   },
   own: {
+    // (4.0.5: a message about the player who reads it says "you", GetReportString @1507d4, code 0x410; 23 Dec 2026)
+    '%s says, “I like you.”': '%s sendet einen Funkspruch: „Ich mag Sie.“',
+    '%s says, “I hate you.”': '%s sendet einen Funkspruch: „Ich hasse Sie.“',
+    '%s has just surrendered to you.': '%s kapituliert vor Ihnen.',
     // the 'turn ended' alert of online play (Windows 4.0.5 string 525, its typo and double space; Mac 4.0.5 STR# 6180 #25)
     'Sorry, but you have already ended you turn.  Although you can look at information, no changes can be made until next turn.': 'Tut mir leid, aber Sie haben Ihren Zug bereits beendet. Sie können sich Informationen ansehen, aber bis zum nächsten Zug sind keine Änderungen möglich.',
     'Sorry, but you have already ended your turn. Although you can look at information, no changes can be made until next turn.': 'Tut mir leid, aber Sie haben Ihren Zug bereits beendet. Sie können sich Informationen ansehen, aber bis zum nächsten Zug sind keine Änderungen möglich.',
@@ -1507,6 +1519,10 @@ de: {
 // =====================================================================
 es: {
   own: {
+    // (4.0.5: a message about the player who reads it says "you", GetReportString @1507d4, code 0x410; 23 Dec 2026)
+    '%s says, “I like you.”': '%s dice: “Me caes bien.”',
+    '%s says, “I hate you.”': '%s dice: “Te odio.”',
+    '%s has just surrendered to you.': '%s acaba de rendirse ante ti.',
     // the 'turn ended' alert of online play (Windows 4.0.5 string 525, its typo and double space; Mac 4.0.5 STR# 6180 #25)
     'Sorry, but you have already ended you turn.  Although you can look at information, no changes can be made until next turn.': 'Lo siento, pero ya has terminado tu turno. Puedes consultar la información, pero no se pueden hacer cambios hasta el próximo turno.',
     'Sorry, but you have already ended your turn. Although you can look at information, no changes can be made until next turn.': 'Lo siento, pero ya has terminado tu turno. Puedes consultar la información, pero no se pueden hacer cambios hasta el próximo turno.',

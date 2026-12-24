@@ -101,7 +101,7 @@ function fleetUnits(G, fs) { const u = []; for (const f of fs) for (const k in f
 // what we expect at an enemy star
 function expectedDefense(G, p, sid, o) {
   const k = know(G, p, sid);
-  const age = Math.max(0, G.turn - (k.seen < 0 ? 0 : k.seen));
+  const age = Math.max(0, E.nowTurn(G) - (k.seen < 0 ? 0 : k.seen));
   const t = enemyTech(G, p, o);
   const ships = (k.enemyShips || 0) * (1 + age / 12) + (k.battleOnly ? 6 : 0) + Math.min(10, age / 4);
   const pop = (k.pop || 0) + age * 5;
@@ -329,10 +329,10 @@ function scouts(G, p, ai, ctx) {
     for (const s of G.stars) {
       const k = know(G, p, s.id);
       if (s.id === f.star || targeted.has(s.id) || (k.nova >= 10)) continue;
-      if (k.explored && G.turn - k.seen < 35 && !(ai.recheck && ai.recheck[s.id] && G.turn - k.seen > 8)) continue;
+      if (k.explored && E.nowTurn(G) - k.seen < 35 && !(ai.recheck && ai.recheck[s.id] && E.nowTurn(G) - k.seen > 8)) continue;
       if (ai.lostAt[s.id] && G.turn - ai.lostAt[s.id] < 40) continue;
-      if (k.owner >= 0 && k.owner !== p.id && !isAllied(G, k.owner, p.id) && G.turn - k.seen < 60) continue; // war fleets can look there
-      if ((k.battleOnly || k.battle) && G.turn - k.seen < 60) continue;
+      if (k.owner >= 0 && k.owner !== p.id && !isAllied(G, k.owner, p.id) && E.nowTurn(G) - k.seen < 60) continue; // war fleets can look there
+      if ((k.battleOnly || k.battle) && E.nowTurn(G) - k.seen < 60) continue;
       const d = starDist(G, f.star, s.id);
       if (d > f.fuel + 1e-9) continue;
       const [, back] = nearestOwn(G, p, s.id);
@@ -378,7 +378,7 @@ function colonize(G, p, ai, ctx) {
     if (k.owner >= 0 && k.owner !== p.id) continue; // someone lives there (as far as we know)
     if (ai.lostAt[s.id] && G.turn - ai.lostAt[s.id] < 25) continue;
     // an old map is a dangerous map: if enemies live nearby, look again before sending settlers
-    const age = G.turn - k.seen;
+    const age = E.nowTurn(G) - k.seen;
     let enemyNear = false; for (const o in ctx.known) if (!isAllied(G, +o, p.id)) for (const sid of ctx.known[o]) if (starDist(G, sid, s.id) < p.tech.range + 1) enemyNear = true;
     if (enemyNear && age > 8) { ai.recheck = ai.recheck || {}; ai.recheck[s.id] = G.turn; continue; }
     const v = potential(G, p, s);
@@ -501,7 +501,7 @@ function war(G, p, ai, ctx) {
     const f = idle(G, p, f => kindOf(G, f) === 'war' && port(G, p, f.star)).sort((a, b) => fleetCount(b) - fleetCount(a))[0];
     if (f) {
       let best = null, bs = -1;
-      for (const s of G.stars) { const k = know(G, p, s.id); if (s.owner === p.id || (k.nova >= 10)) continue; const d = starDist(G, f.star, s.id); if (d > f.fuel / 2 + 1e-9) continue; const age = G.turn - (k.seen < 0 ? -200 : k.seen); if (age > bs) { bs = age; best = s.id; } }
+      for (const s of G.stars) { const k = know(G, p, s.id); if (s.owner === p.id || (k.nova >= 10)) continue; const d = starDist(G, f.star, s.id); if (d > f.fuel / 2 + 1e-9) continue; const age = E.nowTurn(G) - (k.seen < 0 ? -200 : k.seen); if (age > bs) { bs = age; best = s.id; } }
       if (best != null) orderMove(G, f, best);
     }
   }

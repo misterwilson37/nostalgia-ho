@@ -370,7 +370,9 @@ const MENU12 = { 129: [[0, 0], [1, 1], [2, 2], [3, 3], [4, 4], [5, 5], [6, 6], [
   133: [[0, 0], [2, 1], [4, 2], [5, 3], [6, 4], [7, 5], [8, 6]] };
 let WINDOWS12 = null;
 // (the About item says 2.0 in the English Mac 2.0.1 and 1.2 in 1.2F's French: each version keeps its own number)
-function windows12() { return WINDOWS12 || (WINDOWS12 = windowPairs(E20W, F12W, MENU12).map(([en, fr]) => (/\b1\.2\b/.test(fr) ? [en.replace(/\b2\.0\b/g, '1.2'), fr] : [en, fr]))); }
+// (Scrap Current Fleet: MENU 132's own "Recycler flotte..." is only what the item says before a fleet has been selected; SetMenuItems @e29aa then writes
+// STR# 1010.9 / .10 and leaves them there. Seen in 1.2F, 23 Dec 2026)
+function windows12() { return WINDOWS12 || (WINDOWS12 = windowPairs(E20W, F12W, MENU12).map(([en, fr]) => en === 'Scrap Current Fleet' ? [en, FR('1010', 8)] : (/\b1\.2\b/.test(fr) ? [en.replace(/\b2\.0\b/g, '1.2'), fr] : [en, fr]))); }
 // 2.0's French windows: 1.2F's, then 3.0.1F's for the English only 3.0.1 has (Mac 2.0's windows that
 // 1.2 hadn't: the same English in 3.0.1, rule 4)
 let WINDOWS20 = null;
@@ -1278,6 +1280,9 @@ if (PALM) {
 // too), its hints (rs.hintTexts) and first messages (rs.welcome) apart
 const TECH5 = (f) => ['Range', 'Speed', 'Weapons', 'Shield', 'Miniaturization'].map(f);
 const TEXT405 = [
+  '%s says "I hate you."',
+  '%s says, "I like you."',
+  '%s has just surrendered to you.',
   '%s says "I hate %s."',
   '%s says , "#!$*@%$&!"',
   '%s says, "I like %s."',
@@ -1649,7 +1654,7 @@ const W405 = E.RULESETS['405'], M405 = E.RULESETS.mac405;
 function welcomeLines(rs) { return [].concat(rs.welcome({ opts: {} }), rs.welcome({ opts: { hints: false } })).map(x => x[0]); }
 if (W405) {
   const lines = (rs, mac) => () => TEXT405.concat(engineLines(), welcomeLines(rs), [rs.colorMonitorBW ? rs.colorMonitorBW.text : null].filter(Boolean),
-    mac ? (E.DATA.reports || []).slice(39, 69) : [], ['Spaceward Ho! Version 4.0.5 by Peter Commons.', 'Spaceward Ho! Version 4.0.3 by Peter Commons.']);
+    mac ? ['%s says, “I like you.”', '%s says, “I hate you.”'].concat((E.DATA.reports || []).slice(39, 69)) : [], ['Spaceward Ho! Version 4.0.5 by Peter Commons.', 'Spaceward Ho! Version 4.0.3 by Peter Commons.']);
 
   const make = (lang, rs, mac) => lazyLang(() => {
     // (fleet: the fleet descriptions, "one Intrépide (1/1) Scout", in the language's words, as 3.0.1's: rs.fleetDesc writes them in English)

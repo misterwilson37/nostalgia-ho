@@ -59,7 +59,7 @@ differences:
   new colony's share taken from the others; the turn run for out players; the computers
   planning in the new year (see "The turn, read in 1.2's code").
 
-## What is left (inventory, 7 Dec 2026; checked against the code that day; keep it current, and `docs/STATUS.md`'s line with it)
+## What is left (inventory, 7 Dec 2026; gone over again 23 Dec 2026: nothing left that we can do; keep it current, and `docs/STATUS.md`'s line with it)
 
 The rules are read and implemented (`docs/coverage-12.md`), the display audit is finished (`node tools/display-audit.js 12`: 548
 routines, 0 gaps), and the skin's screens were compared with Jake's captures ("Rebuilt against Jake's captures", below). Open:
@@ -92,6 +92,57 @@ routines, 0 gaps), and the skin's screens were compared with Jake's captures ("R
 4. **Files not in hand:** 1.2F's colour pictures file (`docs/roadmap.md`, "Waiting on others").
 5. **Not built by choice:** DLOG 6100 (no menu item opens it); the grow box (kept difference).
 6. **Questions only Delta Tao can answer:** `docs/open-questions.md`, the 1.2 entries (how each was settled: `docs/research-log.md`, "Mac 1.2").
+
+## Played back and forth, 23 December 2026
+
+One game went between 1.2F (Basilisk II, System 7.5.3, black and white) and the remake as saved games: begun in 1.2F, played by turns to 2030, moved on to
+2250 by an edit (13 colonies in every state, ten ship types, queues, fleets on their way, a war), then played on both sides from the same file to 2290.
+Private repo, `audit/mac-1.2F/captures-basilisk-2026-12-23/`. At 2260 the 25 reports are the same, in the same order, with the same star chosen at each; the figures agree
+but for what is drawn by lot. List Ship Types, Fleet Status, Organize, Build with a queue, Create, Explored Planets, the menus, Correction dépenses,
+scrapping a fleet and abandoning a colony were looked at side by side.
+
+What differed, each read in the code and put right (most of them in 2.0.1, DOS and Windows 2.0 too, whose code is the same):
+
+- **The computer's character in an opened game.** It was kept only if its five research shares added up to 1000; a computer that has moved them (halves of
+  whole numbers) has 998 or less, so a late game's computer got a new character on opening. Now known by a field that never changes. `rem2260` played on to 2290: 1.2F's
+  computer attacked in all four runs, the remake's in half of 60 before the fix and in 10 of 10 after it. `tools/saves-check.js` compares the characters now.
+- **The order of things.** A player's fleet list has the newest fleet first and the satellites last (`NewFleet @110004`), and the panel, the lists, the computer's
+  plan and the turn's movement follow it (`MoveShips @a20ee`); the budget's rows keep the program's order, and a name dragged up or down moves its row (`FollowStarNameClick @c2388`); battles go
+  star by star in the galaxy's order (`DoBattleStage @d0004`).
+- **Dates.** What a turn sees is dated with the year it leads to ("Date info: 2260" in 2260), as the program moves the year on first (`EndTurn @a0004`); a battle lost leaves the date as it was.
+- **Battles are shown as their reports come up** (`GoToNextAnnouncement @131406`, `ReviewBattle`), not all before the first report, as this file said until today.
+- **An abandoned colony** is nobody's in your own record too (`DecolonizeStar @a3fd4`): "Contrôle: Néant, Pop: Inhabitée". The remake kept your name there.
+- **The abandon warning** is its own box again (ALRT 5060, the cowboy, Return for "Qu'elles meurent!"): it was built, but End Turn asked with the plain question box, where Return cancelled. 2.0.1's too.
+- **Scrapped metal** is cut off to whole units (`@a0ec2`), and a turn's metal change counts it.
+- **A game saved in 2000** has its computers named and the faces dealt at its first End Turn (`DoGameSolidificationStuff @a49d6`).
+- **Looks:** the report bubble is PICT 5530, and its planets and faces have the black square of an icon drawn without its mask; the calendar, caution sign, metal and ship
+  icons go by the report's kind (`GetIconID @130db0`); the budget bars' greys go by the slot's class; the signs on the map for your fleets and satellites; the End Turn button stays up during Correction dépenses (still
+  invisible in the System 6 look, unpatched); the thousands in the change lines have the French space; the Tech Spending heading reads "Bouclier" (`LoadMiscStrings @1502c6`).
+
+### The rest of it, later the same day
+
+Tried on both sides after that: Rename, Review Battle from the menu, a meteor shower, a battle lost, a colony wiped out, and Correction dépenses on a Mac Plus with System 6
+(the End Turn button isn't drawn there with it on or off, as below; the command itself works). Then turns were compared exactly: 1.2F with its dice pinned against the
+remake with its dice pinned the same, every field of the saved game and every report (`tools/save-compare-20.js`; the method and the runs are in `docs/game-file-20.md`, "Comparing games
+exactly"). The first run had 382 differences in 14 turns; the 150 turns listed there now have none. What it found, all in the code 2.0 shares:
+
+- **Research shares are taken as they stand** (`SpendTechMoney @a1a58`), not rescaled to add up to 1,000.
+- **A computer's fighters away from the colony that sends them** fly for as long as the way from *that colony* takes (`GoAttack @9252c` hands `GiveFleetPath` the source colony's distance): the original's slip, kept.
+- **The way through your colonies** for a fleet sent too far for its fuel (`DeterminePath @1105ae`): of two ways as long, the one with fewer stops, else the one found first, going through the
+  colonies in the budget's order. The remake's own search found ways as short, but not always the same one.
+- **Prices** are worked out from a 32-bit float (`CalcShipCosts @114746`; Windows, 2.0.1 and the Amiga too), so one that should come out even can be a dollar short: a prototype of 12,160 costs 12,159.
+- **What a battle leaves alone**: the star's record (its date, owner, metal), which only the exploring after it brings up to date (`ExploreStar @a3b4c`); a holder whose colony then dies keeps the old one.
+- **A battle's record of what the defender had left** (+0x1e) leaves out the fighters.
+- **Saved games:** a game won in an earlier year keeps that year when written again, a meteor's blank report is read, and an underfunded colony's no-growth flag stays clear.
+- **A type's attack rating in a written saved game** was cut to 16 bits, as only Windows does; 1.2F's computer then misjudged the fleets in a late game the remake had written.
+- **Reports:** people killed by meteors were given a thousand times over ("111 750 000"; 1.2F at Hamal: "111 750 personnes"), here and in 3.0.1, 4.0.5, 5.0.5 and the apps (their other counts of people too);
+  a fleet that stops for fuel names where it is going in the end, not the next stop; "Vous venez d'explorer" comes among the colonizing, star by star (`ColonizeAndExplore @a3556`), and
+  comes for a star first seen by winning a battle there (`ExploreStar @a3b4c`); ships scrapped in hyperspace have no report of their own.
+- **Words and boxes:** the Ships menu's item reads "Recycler flotte sélectionnée" (STR# 1010.9; "Recycler flotte..." is only the MENU's, before `SetMenuItems @e29aa` has run with a fleet selected);
+  a type may be renamed to nothing, and the box opens with the name selected.
+
+The money after dragging a share, 1% apart earlier that day, wasn't replayed by itself; money agrees to the dollar in every pinned turn, so what is left of it is the lot and the drag's steps.
+Two notes on the original: it goes on after a win, turn after turn, where the remake's game ends (as in every version here; the turns after it were compared by letting it go on). With four people in one game 1.2F ran out of memory in 2050 at its usual 750K (error −108); the later turns of that game were played with more.
 
 ## How it differs from 3.0.1
 
@@ -163,7 +214,7 @@ All as DOS 2.0:
 | Random events | none, as DOS 2.0. The text of a revolt (STR# 1000.13, DITL 3090), a volcano (1000.16), metal found (DITL 3110), a lost fleet (DITL 3120), a nova (1000.9, DITL 3130), stolen tech (DITL 3160) and a forfeit (DITL 3150) is there, but nothing shows it | CONFIRMED (every caller of `AddNewMessage`) |
 | "You have entered the year N." | every player's turn opens with it (STR# 1000.11, worded in English as DOS 2.0's line 682, "The game has been updated to the year N.") | CONFIRMED (`EndTurn` @a025e); added in `economy` |
 | A fleet arriving at your colony | no message to the colony's owner (DOS 2.0's ruleset turns the remake's `arrivalNotices` on; 1.2 has no text for it) | CONFIRMED (`MoveShips`, STR# 1000) |
-| A meteor shower wiping out a colony | 1.2 sends report 1059, which has no template in STR# 1000 (it has 59 lines), so the report is a blank line; the remake shows it blank, with your own planet's picture | CONFIRMED (`ComputeIncomeAndPopulation`, `GetReportString @130746`) |
+| A meteor shower wiping out a colony | 1.2 sends report 1059, which has no template in STR# 1000 (it has 59 lines), so the report is a blank line; the remake shows it blank, with your own planet's picture | CONFIRMED (`ComputeIncomeAndPopulation`, `GetReportString @130746`; seen in the running program 23 Dec 2026) |
 | Exploration | "You have explored …" shows gravity relative to home and the temperature in **°C** to a tenth: (T − home + 720 − 324) × 5/9 in tenths, so a planet at home's temperature shows 22.0 °C. The ruleset sets `celsius: true` so a skin can turn its Celsius preference on | CONFIRMED (`ExploreStar @a3b4c`) |
 | Ship names | a new design gets a random name from STR# 2001 + class that no current design has (up to 100 tries; then the last one tried) | CONFIRMED (`GiveTypeCoolName @9457e`) |
 
@@ -200,7 +251,7 @@ puts more of its metal into defence: at least 70 % after a loss and at least 40 
 |---|---|---|
 | Losing your last colony | at the end of each turn a player with no colonies is marked as dying, colony ships or not, and everyone is told "X has just been eliminated from the game." (STR# 1000.55–56) | CONFIRMED (`DoGameEndStuff @a4406`, `CheckEndGame @100702`) |
 | Out for good | still no colonies at the end of the next turn; a colony founded in between brings the player back | CONFIRMED (`DoGameEndStuff`) |
-| The winner | from 2010 on, with more than one player, the only player who is neither out nor dying: "Congratulations! You have just won the game." / "X has just won the game." (1000.57–58) | CONFIRMED (`CheckForWinner @a4948`, `CheckEndGame`) |
+| The winner | from 2010 on, with more than one player, the only player who is neither out nor dying: "Congratulations! You have just won the game." / "X has just won the game." (1000.57–58). Told once; the game goes on (the remake too, since 24 Dec 2026: `docs/open-questions.md`, "After a win") | CONFIRMED (`CheckForWinner @a4948`, `CheckEndGame`) |
 | You Lost | the dying player's own "Vous venez juste d'être éliminé du jeu." (report 0x41f) opens `Alert(5050)`, or 5051 on fewer than 16 colours, 1.2F's ALRT "You lost...": no title, "Il est regrettable que vous ayez été éliminé…" over PICT 3040 and "Bon, ça va…" (5051: "..." and PICT 3540). It comes when the player is marked as dying, so before a colony founded in time brings them back. Built: `rs.youLost` (the French its own words; in English Mac 2.0.1's ALRT 5050, "Unfortunately, you have been eliminated from the game…" and "Oh, well…") | CONFIRMED (`DoMessageAction @1315f0`, @131700) |
 | The fleets of a player out for good | nothing removes them. They still fight whoever comes (no battle routine checks who is out), and a computer keeps giving them orders: `EndTurn` runs `DoComputerTurn` for every computer slot whatever its state. A colony ship of theirs that lands brings the player back into the game: `DoGameEndStuff` sets an out player with a colony back to playing. Once someone has won, that stands. | CONFIRMED (`EndTurn @a0004`, `DoGameEndStuff @a4406`, `CheckForWinner @a4948`) |
 
@@ -754,8 +805,8 @@ symbolic trace and compared with the remake in French and English. Found and fix
   window's boxes at the program's rects (unpacked from the %A5Init segment's A5 world: planet, fleets, totals, players beside the
   budget bars), the vertical bars of `DrawVBarControl` with a finished part's empty bar that beeps and the queue in their place once
   terraforming and mining are done, the Tech Spending and Report windows under the map window, route lines as `StarLine` and
-  `MakeArrowRegion` make them, the names condensed at the second zoom, the turn's status window, the battles shown before the
-  reports (`DoBattleStage`), Correction dépenses in the bubble, DLOG 4040 / 4050 / 6040 laid out as their DITLs, a report clicked
+  `MakeArrowRegion` make them, the names condensed at the second zoom, the turn's status window, ~~the battles shown before the
+  reports (`DoBattleStage`)~~ (each as its report comes up, 23 Dec 2026), Correction dépenses in the bubble, DLOG 4040 / 4050 / 6040 laid out as their DITLs, a report clicked
   inverted for 5 ticks. A marked fleet keeps its fuel, speed and scrap lines (`DrawSelectedFleetInfo @c5024`).
 
 Every row is settled: none `open`, none with `"gap": true` (`node tools/display-audit.js 12`). Two differences are kept, each with

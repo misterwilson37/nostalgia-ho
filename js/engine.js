@@ -959,15 +959,15 @@ function fleetKind(G, f) {
 }
 function addShipsToStar(G, pid, sid, d, n) {
   const sat = d.type === 'satellite', rs = rules(G);
-  let f;
+  let f, made = false;
   if (rs.fleetFor) f = rs.fleetFor(G, pid, sid, d); // the ruleset picks the fleet new ships join (null: a new one)
   else if (sat) f = G.fleets.find(x => x.owner === pid && x.star === sid && x.sat);
   else if (d.type === 'scout') f = null; // scouts get their own fleet
   else if (feature(G, 'singleTypeFleets')) // DOS 2.0: new ships join a fleet of the same type at the star
     f = G.fleets.find(x => x.owner === pid && x.star === sid && !x.sat && x.to == null && x.dest == null && fleetDesigns(G, x).every(e => e.type === d.type));
   else f = G.fleets.find(x => x.owner === pid && x.star === sid && !x.sat && x.to == null && x.newThisTurn && !fleetHas(G, x, 'scout'));
-  if (!f) f = newFleet(G, pid, sid, sat);
-  f.ships[d.id] = (f.ships[d.id] || 0) + n;
+  if (!f) { f = newFleet(G, pid, sid, sat); made = true; }
+  f.ships[d.id] = (f.ships[d.id] || 0) + n; if (made && rs.placeFleet) rs.placeFleet(G, f); // (its place in the player's list: 4.0.5)
   if (d.type === 'colony' && !rules(G).colonyShipUsedUp) f.colonists = (f.colonists || 0) + 10 * n;
   if (!sat) f.fuel = fleetMaxRange(G, f);
   if (!f.name) f.name = d.name;
@@ -1052,6 +1052,7 @@ function splitFleet(G, f, take) { // take: {did:count}
   }
   if (fleetCount(nf) === 0) { G.fleets.splice(G.fleets.indexOf(nf), 1); return null; }
   if (fleetCount(f) === 0) G.fleets.splice(G.fleets.indexOf(f), 1);
+  if (rules(G).placeFleet) rules(G).placeFleet(G, nf);
   if (rules(G).organized) rules(G).organized(G, f, null, nf);
   return nf;
 }
@@ -1094,9 +1095,14 @@ function know(G, p, sid) {
   if (!k) k = p.know[sid] = { explored: false, owner: -1, pop: 0, metal: 0, g: 0, t: 0, seen: -1, battle: false, enemyShips: 0 };
   return k;
 }
+// A star's record (know[].seen) holds the turn it is up to date for. The originals move the year on first and then play the turn (EndTurn, 1.2F
+// @a0004: the galaxy's year += 10 before the first player), so what a turn sees is dated with the year it leads to; the remake counts G.turn at the
+// turn's end, so while one is played (endTurn) the date is the next turn's. The running 1.2F: "Date info: 2260" for a star reached in the turn to 2260.
+let playing = null;
+const nowTurn = (G) => G.turn + (playing === G ? 1 : 0);
 function observe(G, p, sid) {
   const s = G.stars[sid], k = know(G, p, sid);
-  k.explored = true; k.owner = s.owner; k.pop = s.pop; k.metal = s.metal; k.g = s.g; k.t = s.t; k.seen = G.turn; k.battle = false; k.nova = s.nova;
+  k.explored = true; k.owner = s.owner; k.pop = s.pop; k.metal = s.metal; k.g = s.g; k.t = s.t; k.seen = nowTurn(G); k.battle = false; k.nova = s.nova;
   let es = 0;
   for (const f of G.fleets) if (f.star === sid && f.to == null && !isFriend(G, f.owner, p.id)) es += fleetCount(f);
   k.enemyShips = es;
@@ -1143,6 +1149,9 @@ function upgradeSave(G) {
   if (G.rules == null) G.rules = 'claude';
   if (G.inbox) { if (G.players[0] && !G.players[0].inbox) G.players[0].inbox = G.inbox; delete G.inbox; }
   if (G.cur == null) G.cur = 0;
+  // a save from before 23 Dec 2026 dated what a turn saw with the year the turn began (nowTurn, below); a game brought in from an original's file mixes
+  // both, its file's dates being right already, and is left as it is
+  if (!G.seenNext) { G.seenNext = true; if (!G.file20) for (const p of G.players) for (const k of Object.values(p.know || {})) if (k.explored && k.seen >= 0 && k.seen < G.turn) k.seen++; }
   return G;
 }
 function fmt(n) { return Math.round(n).toLocaleString('en-US'); }
@@ -1332,7 +1341,7 @@ function deliverCanned(G, r, order) {
   if (!C || !q) return;
   for (const p of order || G.players) for (const m of p.outbox || []) {
     if (cannedFor(G, m, r)) {
-      msg(G, r, C.said(G, m), { icon: p.human ? 'm9024' : 'bad' + p.face + '_' + (p.female ? 1 : 0), chat: true });
+      msg(G, r, C.said(G, m, r), { icon: p.human ? 'm9024' : 'bad' + p.face + '_' + (p.female ? 1 : 0), chat: true });
       (q.news = q.news || []).push(Object.assign({ type: 'chat', from: m.from, text: m.text || '' }, C.news ? C.news(G, m) : {}));
       if (C.effect) C.effect(G, m, q);
     }
@@ -1349,9 +1358,9 @@ function cannedSteps(o) {
   const said = o.said || ['I want %s.', 'You take %s.', 'I like %p.', 'I hate %p.', 'I own %s.', 'I need money.', 'I need metal.', 'Let’s attack %s.', 'Thank You!', 'Sorry!', '#!$@*$&@•™!', 'I like planets that are %g.', 'I saw %p at %s!', 'Look at %s.'].map(t => `%n says, “${t}”`);
   const told = o.told || ['You told %t that you want %s.', 'You told %t that you don’t want %s.', 'You told %t that you like %p.', 'You told %t that you hate %p.', 'You told %t that you own %s.', 'You told %t that you need money.', 'You told %t that you need metal.', 'You told %t, “Let’s attack %s.”', 'You told %t, “Thank You!”', 'You told %t, “Sorry!”', 'You said “#!$@*$&@•™!” to %t.', 'You told %t what gravity and temperature you prefer.', 'You told %t you saw %p at %s.', 'You told %t all about %s.'];
   const base = o.base || 0x40a, groups = o.groups || [['all', 'Everyone']];
-  const fill = (G, t, m) => t.replace(/%[sptgnx]/g, (k) => k === '%n' ? who(G, m.from) : k === '%x' ? m.text : k === '%s' ? star(G, m.code - base === 12 ? m.b : m.a)
-    : k === '%p' ? who(G, m.a) : k === '%t' ? (groups.find(g => g[0] === m.to) || [0, who(G, m.to)])[1]
-    : `${Math.trunc(m.g / 100)}.${String(m.g % 100).padStart(2, '0')}G and ${tempToken(m.t)}`);
+  const fill = (G, t, m, x = m, r = null) => t.replace(/%[sptgnx]/g, (k) => k === '%n' ? who(G, m.from) : k === '%x' ? m.text : k === '%s' ? star(G, m.code - base === 12 ? m.b : m.a)
+    : k === '%p' ? (o.you && m.a === r && m.code - base !== 12 ? 'you' : who(G, m.a)) : k === '%t' ? (groups.find(g => g[0] === m.to) || [0, who(G, m.to)])[1]
+    : `${Math.trunc(x.g / 100)}.${String(x.g % 100).padStart(2, '0')}G and ${tempToken(x.t)}`); // (x: the figures as the reader's own home reads them, o.seen: 4.0.5)
   const S = (label, parts) => ({ label, parts: parts || [] });
   const actions = o.actions || [S('I Want', [['Which Star?', 'nearby']]), S('You Take', [['Which Star?', 'nearby']]), S('I Like', [['Who?', 'players']]), S('I Don’t Like', [['Who?', 'players']]),
     S('I Own', [['Which Star?', 'owned']]), S('I Need Money'), S('I Need Metal'), S('Let’s Attack', [['Which Star?', 'nearby']]), S('Thank You'), S('Sorry'), S('#!$@*$&@•™!'), S('My Stats'),
@@ -1367,7 +1376,7 @@ function cannedSteps(o) {
       if (i === 11) { const p = G.players[from]; m.g = Math.max(1, Math.round(p.homeG * 100)); m.t = Math.round(p.homeT * 10); }
       return m;
     },
-    said: (G, m) => fill(G, said[m.code - base], m),
+    said: (G, m, r) => fill(G, said[m.code - base], m, o.seen && m.g != null && r != null ? o.seen(G, m, r) : m, r),
     told: (G, m) => fill(G, told[m.code - base], m),
     // the computers read the code and its parts (js/ai-301.js chatCode)
     news: (G, m) => ({ code: m.code, subject: m.a, star: m.a, g: m.g, t: m.t }),
@@ -1535,7 +1544,7 @@ function namesFileAdd(rs, kept, kind, name, type) {
 function newGame(opts) {
   const G = {
     v: 1, rules: rulesById(opts.rules).id, // every new game names its rules
-    rs: (opts.seed >>> 0) || ((Date.now() ^ 0x5eed) >>> 0), year: 2000, turn: 0, nextId: 1,
+    rs: (opts.seed >>> 0) || ((Date.now() ^ 0x5eed) >>> 0), year: 2000, turn: 0, nextId: 1, seenNext: true,
     opts, stat: { battles: 0, captures: 0, colonized: 0 }, stars: [], players: [], fleets: [], battles: [], cur: 0, over: false, winner: -1, log: [],
   };
   // the game's language (rs.languages): none for the version's own, or one it doesn't have
@@ -1727,18 +1736,48 @@ function chooseHomes(G, k) {
 function during(what, fn) {
   try { return fn(); } catch (e) { if (e && typeof e === 'object' && !e.hoWhere) e.hoWhere = what; throw e; }
 }
+// A saved game of the originals' still in 2000 (js/ho2-save.js, G.unnamed20): its computers are "Comp 0", "Comp 1" ... and its players' faces not dealt yet; the first
+// End Turn does both (EndTurn @a0004 calls DoGameSolidificationStuff @a49d6 in 2000, Mac 1.2F; the 2.0s the same): each computer a name from the version's list that nobody has, then,
+// for each player, his face swapped with a random player's.
+function solidify20(G) {
+  const mine = ownRules(G), P = (G.order20 || G.players.map(p => p.id)).map((_, n) => G.players[G.order20 ? G.order20.indexOf(n) : n]).filter(Boolean), used = new Set(G.players.filter(p => p.human).map(p => p.name));
+  for (const kind of ['men', 'women']) for (const p of P) if (!p.human && !!p.female === (kind === 'women')) {
+    const list = namesFile(G, p.female ? (mine.femaleNames || DATA.femaleNames) : (mine.maleNames || DATA.maleNames), kind); let name;
+    do name = pick(G, list); while ((used.has(name) || used.has(gameName(G, name, kind))) && list.some(n => !used.has(n) && !used.has(gameName(G, n, kind))));
+    used.add(name); p.name = gameName(G, name, kind); used.add(p.name);
+  }
+  for (const p of P) { const q = pick(G, P); [p.face, q.face] = [q.face, p.face]; }
+  delete G.unnamed20;
+}
+// A won game goes on. CONFIRMED in every original read (docs/open-questions.md, "After a win"): the winners and the year are stored once
+// (2.0.1 CheckForWinner @a404a, 3.0.1 @a731a, 4.0.5 FUN_0043bf98, 5.0.5 FUN_1007acf0, Palm FUN_000586fc, iOS 0x10002dca8) and nothing
+// stops the next turn. G.over is set only while the turn that ended the game is being told; playOn turns it into "won earlier":
+// G.wonFile (the winners, as the saved-game readers set it: it is never told again), G.winYear, and G.wonHere (won in the remake, so
+// its windows may still be due). The AI rules' own games (rs.playsOn false) and online games end at the win.
+function playsOn(G) { return rules(G).playsOn !== false && !G.online; }
+function playOn(G) {
+  if (!G.over || !playsOn(G)) return false;
+  const won = G.winners || (G.winner >= 0 ? G.winner : null);
+  if (won != null) { G.wonFile = won; G.wonHere = true; if (G.winYear == null) G.winYear = G.year; } else G.outOver = true; // (every human is out: the computers play on)
+  G.over = false; G.winner = -1; delete G.winners;
+  return true;
+}
+// whether this player has won, this turn or earlier
+function hasWon(G, id) { return [].concat(G.over ? G.winners || G.winner : G.wonFile != null ? G.wonFile : []).includes(id); }
 function endTurn(G) {
-  if (G.over) return;
+  if (G.over && !playOn(G)) return;
+  if (G.unnamed20) solidify20(G);
   // a version whose report window keeps the past reports (rs.reportHistory: 1.2's AddNewMessage @131052 holds 50, and when it is full
   // drops the oldest 10 before it adds one), p.reportLog: what the turn that is ending told each human, to scroll back through
   if (rules(G).reportHistory) for (const p of G.players) if (p.human) { const h = p.reportLog || (p.reportLog = []); for (const m of p.inbox || []) { if (h.length >= rules(G).reportHistory) h.splice(0, 10); h.push(m); } }
-  for (const p of G.players) p.inbox = [];
+  for (const p of G.players) { p.inbox = []; delete p.scrapGot; }
   const yearBefore = G.year;
   // "Years per turn" (Original rules): one End Turn runs several 10-year
   // turns; the computers only plan on the first and the winner is only
   // checked on the last (FUN_100728d0)
   const steps = feature(G, 'yearsPerTurn') ? Math.max(1, Math.round((G.opts.yearsPerTurn || 10) / 10)) : 1;
-  for (let i = 0; i < steps && !G.over; i++) turnStep(G, i === 0, i === steps - 1);
+  playing = G;
+  try { for (let i = 0; i < steps && (!G.over || playsOn(G)); i++) turnStep(G, i === 0, i === steps - 1); } finally { playing = null; }
   // The colour-monitor joke as Mac 3.0.1 and 4.0.5 sent it (rs.colorMonitorBW,
   // AddEasterEggs): in the player's joke year, when the screen is set to black
   // and white and could show colour. The page says whether its skin is a
@@ -1777,8 +1816,9 @@ function turnStep(G, first, last) {
   if (rs.changes) for (const p of G.players) p.c0 = rs.changes.read(G, p);
   // rs.economyForAll: the turn's first pass runs for out players too (DOS 2.0)
   for (const p of G.players) if ((p.alive || rs.economyForAll) && !p.surrendered) rs.economy(G, p);
-  departures(G);
-  movement(G);
+  // (rs.fleetsNewestFirst: a turn goes through a player's fleets in the fleet list's order, one at a time, as 2.0's does: MoveShips, 1.2F @a20ee)
+  if (rules(G).fleetsNewestFirst) for (const f of G.fleets.slice().reverse()) { departures(G, [f]); movement(G, [f]); }
+  else { departures(G); movement(G); }
   resolveStars(G);
   rs.refuel(G);
   if (rs.afterMovement) for (const p of G.players) if (p.alive) rs.afterMovement(G, p);
@@ -1803,13 +1843,14 @@ function turnStep(G, first, last) {
     const yr = G.year + rs.yearsPerTurn;
     if (rs.compare.stored) { G.cmp = {}; for (const p of G.players) G.cmp[p.id] = p.alive ? rs.compare.values(G, p) : Array(9).fill(-1); }
     for (const p of G.players) if (!p.alive && p.outYear == null) p.outYear = yr;
-    if (G.over && G.winYear == null) G.winYear = yr;
   }
+  if (G.over && G.winYear == null && (G.winners || G.winner >= 0)) G.winYear = G.year + rs.yearsPerTurn;
   G.turn++; G.year += rs.yearsPerTurn;
 }
 
 function colonies(G, pid) { return G.stars.filter(s => s.owner === pid); }
 function projected(G, p) { return rules(G).projected(G, p); }
+// (p.scrapGot: the metal scrapping brought in since the turn began, for 2.0's record of a turn: js/rules-dos.js economy20)
 // The change since last turn beside a total, as the version writes it: [the template, the figure] ("(up $%s)", "7K"),
 // or null where the version has none (rs.changes: js/rules-dos.js, rules-301.js, rules-405.js, rules-original.js).
 // which: 'metal', 'money' (Total Money, 1.2 to 2.0.1) or 'income'. A game that has not had its first turn, and a save from before
@@ -1835,7 +1876,7 @@ function compareInfo(G, me) {
   const c = rules(G).compare, p = G.players[me];
   const info = { year: G.year, n: G.players.filter(q => q.alive && !q.surrendered).length, scores: null };
   if (G.year === 2000) { info.kind = 'none'; return info; }
-  if (c.won && G.over && G.winner === me) { info.kind = 'won'; info.year = G.winYear != null ? G.winYear : G.year; return info; }
+  if (c.won && hasWon(G, me)) { info.kind = 'won'; info.year = G.winYear != null ? G.winYear : G.year; return info; }
   if (!p.alive || p.surrendered) { info.kind = 'out'; info.year = p.outYear != null ? p.outYear : G.year; return info; }
   const t = compareTable(G);
   info.kind = 'ranks';
@@ -1849,15 +1890,15 @@ function shipStrength(G, p) {
   return n;
 }
 
-function departures(G) {
+function departures(G, fs = G.fleets) {
   const rs = rules(G);
-  for (const f of G.fleets.slice()) {
+  for (const f of fs.slice()) {
     if (f.dest == null && f.path && f.path.length && f.star != null) f.dest = f.path.shift(); // next leg of a multi-star path
     if (f.dest == null || f.star == null || f.sat) continue;
     // rs.departs(G, f): a ruleset's own test of whether a fleet with orders
     // leaves now; false keeps it waiting with its orders, saying nothing (5.0.5)
     if (rs.departs && !rs.departs(G, f)) continue;
-    const d = starDist(G, f.star, f.dest);
+    const d = rs.legDist ? rs.legDist(G, f) : starDist(G, f.star, f.dest); // (rs.legDist: the 2.0 family's computers' fighters, js/rules-dos.js)
     if (d > f.fuel + 1e-9) {
       if (f.path) { msg(G, f.owner, `Your fleet of ${fleetLabel(G, f)} is waiting to refuel before it can continue on to ${G.stars[f.dest].name}.`, { icon: 'm9038', star: f.star, quiet: true }); continue; }
       f.dest = null; continue;
@@ -1866,15 +1907,15 @@ function departures(G) {
     if (f.path && !f.path.length) f.path = null;
   }
 }
-function movement(G) {
-  for (const f of G.fleets) {
+function movement(G, fs = G.fleets) {
+  for (const f of fs) {
     if (f.to == null) continue;
     const v = fleetSpeed(G, f);
     f.prog += v;
     if (f.prog >= f.dist - 1e-9) { f.star = f.to; f.arrivedFrom = f.from; f.to = null; f.from = null; f.arrived = true; }
   }
   const rs = rules(G);
-  if (rs.fleetArrives) for (const f of G.fleets.slice()) if (f.arrived && !rs.fleetArrives(G, f)) G.fleets.splice(G.fleets.indexOf(f), 1);
+  if (rs.fleetArrives) for (const f of fs.slice()) if (f.arrived && !rs.fleetArrives(G, f)) G.fleets.splice(G.fleets.indexOf(f), 1);
 }
 
 // ---------- star resolution: battles, exploration, colonization ----------
@@ -1882,7 +1923,9 @@ function resolveStars(G) {
   const arrivedAt = new Set();
   for (const f of G.fleets) if (f.arrived) arrivedAt.add(f.star);
   if (rules(G).battleEverywhere) for (const f of G.fleets) if (f.star != null && f.to == null) arrivedAt.add(f.star);
-  for (const sid of arrivedAt) {
+  // (every star is gone through in its order in the galaxy: DoBattleStage, 1.2F @d0004, 2.0.1 @d0004, 3.0.1 @e0004, 4.0.5 @6000c, iOS 0x100020734)
+  const sids = rules(G).battleEverywhere ? [...arrivedAt].sort((x, y) => x - y) : arrivedAt;
+  for (const sid of sids) {
     const s = G.stars[sid];
     const present = G.fleets.filter(f => f.star === sid && f.to == null);
     const owners = new Set(present.map(f => f.owner));
@@ -1963,8 +2006,10 @@ function battleNews(G, sid, b) {
     const mine = survivors[o] || 0;
     const anyEnemyAlive = Object.keys(survivors).some(x => !isAllied(G, +x, o) && survivors[x] > 0);
     const won = mine > 0 && !anyEnemyAlive || (o === planetOwner && !planetDied && !anyEnemyAlive);
-    if (mine > 0 || (o === s.owner)) observe(G, p, sid);
-    else { k.battle = true; k.explored = k.explored; if (!k.explored) k.battleOnly = true; k.owner = Object.keys(survivors).map(Number).find(x => x !== o && survivors[x] > 0) ?? k.owner; k.seen = G.turn; k.enemyShips = Object.keys(survivors).filter(x => +x !== o).reduce((a, x) => a + survivors[x], 0); }
+    // (a battle lost is no look at the star: the originals date it in a field of its own, x12.by, x301.by, by505, and leave the record's year; a game
+    // played on in 1.2F, 23 Dec 2026)
+    if (mine > 0 || (o === s.owner)) { if (!rules(G).exploresAfterBattle) observe(G, p, sid); }
+    else { k.battle = true; k.explored = k.explored; if (!k.explored) k.battleOnly = true; k.owner = Object.keys(survivors).map(Number).find(x => x !== o && survivors[x] > 0) ?? k.owner; if (!rules(G).battleEverywhere) k.seen = nowTurn(G); k.enemyShips = Object.keys(survivors).filter(x => +x !== o).reduce((a, x) => a + survivors[x], 0); }
     if (!p.human) { if (p.ai && AI.noteBattle) AI.noteBattle(G, p, rec, won); continue; }
     if (b.reported) continue; // the ruleset wrote its own reports (Mac 1.2: one pair a duel)
     const enemies = ownerIds.filter(x => x !== o).map(x => G.players[x].name).join(' and ');
@@ -2001,9 +2046,10 @@ function scrapFleet(G, f) {
   const rate = rules(G).scrapReturn(G, p);
   let metal = 0;
   for (const k in f.ships) { const d = getDesign(G, f.owner, +k); metal += designCost(G, d).metal * f.ships[k] * rate; }
+  if (rules(G).scrapWhole) metal = Math.floor(metal); // (ships x metal x 3 / 4 in whole numbers: ScrapFleetsAndTypes, 1.2F @a0ec2)
   if (f.star != null) {
     const s = G.stars[f.star];
-    if (s.owner === f.owner) p.metal += metal; else if (rules(G).scrapAt) rules(G).scrapAt(G, f.owner, s, metal); else s.metal += metal;
+    if (s.owner === f.owner) { p.metal += metal; p.scrapGot = (p.scrapGot || 0) + metal; } else if (rules(G).scrapAt) rules(G).scrapAt(G, f.owner, s, metal); else s.metal += metal;
   } else if (rules(G).scrapInSpace) rules(G).scrapInSpace(G, f, metal);
   G.fleets.splice(G.fleets.indexOf(f), 1);
   return metal;
@@ -2024,7 +2070,7 @@ function scrapDesign(G, pid, did) {
     const c = f.ships[did]; n += c;
     const m = Math.floor(unit * c * rate), own = f.star != null && G.stars[f.star].owner === pid;
     if (own || !ownOnly) metal += m;
-    if (f.star != null) { const s = G.stars[f.star]; if (s.owner === pid) p.metal += m; else if (rules(G).scrapAt) rules(G).scrapAt(G, pid, s, m); else s.metal += m; }
+    if (f.star != null) { const s = G.stars[f.star]; if (s.owner === pid) { p.metal += m; p.scrapGot = (p.scrapGot || 0) + m; } else if (rules(G).scrapAt) rules(G).scrapAt(G, pid, s, m); else s.metal += m; }
     else if (rules(G).scrapInSpace) rules(G).scrapInSpace(G, { owner: pid, to: f.to, ships: { [did]: c } }, m);
     delete f.ships[did];
     if (!fleetCount(f)) G.fleets.splice(G.fleets.indexOf(f), 1);
@@ -2249,7 +2295,7 @@ const API = {
   DATA, SHIP_TYPES, TYPES: SHIP_TYPES, TECHS,
   BAR_SCALES, barScale, battleGroups, makeBattlePanel,
   registerRules, registerAI, rules, rulesById, rulesIn, aiOf, LANGUAGES, languages, ownLanguage, languageName, languageChoices,
- ownRules, gameName, ownName, setLanguage, colonistsWrap, frPatchText, dePatchText, windowWords, say, saysIn, trSuffixes, feature, RULESETS, fixes, fixed, TRANSLATIONS_FIX, IOS_FILLINGS_FIX, hoedown, hoedownAll, setHoedown, setHoedownAll, say0, celsiusOf, panelFormat, panelTemp, panelTempT, panelC, gravText, gravRatio, gravToken, tempToken, tokenTenths, exploreNums, reportTemp, unitPref, c12Text, tempStatic, patchVersion,
+ playsOn, playOn, hasWon, ownRules, gameName, ownName, setLanguage, colonistsWrap, frPatchText, dePatchText, windowWords, say, saysIn, trSuffixes, feature, RULESETS, fixes, fixed, TRANSLATIONS_FIX, IOS_FILLINGS_FIX, hoedown, hoedownAll, setHoedown, setHoedownAll, say0, celsiusOf, panelFormat, panelTemp, panelTempT, panelC, gravText, gravRatio, gravToken, tempToken, tokenTenths, exploreNums, reportTemp, unitPref, c12Text, tempStatic, patchVersion,
   // [id, name] for the New Game window: the original games' rules by year of
   // release, then version ("2.0 (DOS and Windows 3.1, 1993)"); rulesets that
   // aren't an original game's (the remake's own) come last, by their label
@@ -2267,7 +2313,7 @@ const API = {
   newGame, endTurn, buildShips, yardLeft, unbuildShip, designLimits, designMin, designCost, shipCostNow, canBuildType, findOrCreateDesign, getDesign,
   fleetCount, fleetDesigns, fleetSpeed, fleetMaxRange, fleetHas, fleetKind, fleetLabel, fleetText, fleetWordsText, orderMove, orderPath, cancelMove, canReach, canMerge, queueShips, unqueueShip,
   newFleet, addShipsToStar, mergeFleets, splitFleet, scrapFleet, evacuate, colonies, seenG, seenT, maxPop, planetClass, planetIncome,
-  scrapDesign, liveDesigns, maxHumans, maxPlayers, outfits, isFriend, isAllied, isBuddy, hasColonyAt, designName, namesFile, namesFileAdd, report, setPact, give, surrender, sendChat, sendCanned, deliverCanned, clearCanned, cannedList, cannedSteps, setArmageddon, hostileAt, know, observe, msg, msgAll, humans, starDist, dist, projected, totalChange, compareTable, compareInfo, shipStrength, techSum, score, save, load, borrowLimit, fmt, num, niceNum, niceNumSp, num505, money505, niceShort, moneyNice, moneyNiceSp, changeNice, change505, moneyPalmFull, plainNum, arrivalYear, popNum, currency, euroAfter, sumText, prefs: PREFS,
+  nowTurn, scrapDesign, liveDesigns, maxHumans, maxPlayers, outfits, isFriend, isAllied, isBuddy, hasColonyAt, designName, namesFile, namesFileAdd, report, setPact, give, surrender, sendChat, sendCanned, deliverCanned, clearCanned, cannedList, cannedSteps, setArmageddon, hostileAt, know, observe, msg, msgAll, humans, starDist, dist, projected, totalChange, compareTable, compareInfo, shipStrength, techSum, score, save, load, borrowLimit, fmt, num, niceNum, niceNumSp, num505, money505, niceShort, moneyNice, moneyNiceSp, changeNice, change505, moneyPalmFull, plainNum, arrivalYear, popNum, currency, euroAfter, sumText, prefs: PREFS,
 };
 if (typeof module !== 'undefined') {
   module.exports = API;

@@ -257,7 +257,9 @@ const wpn = (x) => WPNRAT[clamp(x, 0, 50)];
 function designCost(G, d) {
   const M = Math.max(0, d.M | 0), R = d.R | 0, V = d.V | 0, W = d.W | 0, S = d.S | 0;
   const mm = (M + 1) / 2 + 0.5;
-  const B = d.type === 'satellite' ? (W + 13) * (S + 13) * 4.445 : (R + 10) * (V + 15) * (W + 13) * (S + 13) / 30.6;
+  // (kept as a 32-bit float by every one of these programs, so a price can come a dollar short: CalcShipCosts, 1.2F @114746, Windows @10f0:06a8, the Amiga's
+  // @11823c; seen in 1.2F, 23 Dec 2026: a prototype of exactly 12,160 costs 12,159)
+  const B = Math.fround(d.type === 'satellite' ? (W + 13) * (S + 13) * 4.445 : (R + 10) * (V + 15) * (W + 13) * (S + 13) / 30.6);
   let money, protoTotal, metal, hp;
   if (d.type === 'colony') {
     money = trunc(mm * B + 45000); protoTotal = trunc(2 * mm * (mm * B + 45000));
@@ -320,39 +322,47 @@ const paysPrototype = (G, p) => !!p.human;
 // ---------- fleets ----------
 // CONFIRMED (FUN_1040_1a2f): new Fighters and Satellites join an idle fleet
 // of the same ship type at the star; Scouts and Colony Ships get a fleet of their own.
+// CONFIRMED (NewFleet, 1.2F @110004, Windows FUN_1068_0000): a player's fleet list has the newest fleet first, and the satellites after all the
+// others, the newest of them first. G.fleets has the oldest first (js/ho2-save.js, js/ho2-write.js turn it round). The fleet panel, the lists, Next
+// Fleet, the ships' fleet they join and the turn (MoveShips) go through the list from its start.
+function fleetList20(G, p) {
+  const L = G.fleets.filter(f => f.owner === p.id).reverse();
+  return L.filter(f => !f.sat).concat(L.filter(f => f.sat));
+}
 function fleetFor(G, pid, sid, d) {
   if (d.type !== 'fighter' && d.type !== 'satellite') return null;
-  return G.fleets.find(x => x.owner === pid && x.star === sid && x.to == null && x.dest == null && !x.path && Object.keys(x.ships).every(k => +k === d.id)) || null;
+  return fleetList20(G, G.players[pid]).find(x => x.star === sid && x.to == null && x.dest == null && !x.path && Object.keys(x.ships).every(k => +k === d.id)) || null;
 }
-// CONFIRMED (FUN_1040_25ce -> FUN_1068_03a9): a fleet sent too far for its fuel
+// CONFIRMED (FUN_1040_25ce -> FUN_1068_03a9; DeterminePath, 1.2F @1105ae): a fleet sent too far for its fuel
 // is routed through your own colonies, each hop within its Range, at most
 // 42/Range hops, the shortest such way if it is under three times the direct
 // distance. (Planned again at every stop: replan20, for 2.0 and 1.2.)
+// The search goes deep first, through the colonies in the budget's order; a colony within Range of the target always goes straight there; a way
+// is only gone into while it is 2 light-years or more under the best so far; of two as long the one with fewer stops wins, else the one
+// found first. (Seen in 1.2F, 23 Dec 2026: two ways of 20 light-years, and the budget's order decided.)
 function route(G, f, tgt) {
   const R = fleetMaxRange(G, f);
   if (!(R > 0) || f.star == null) return null;
   const direct = starDist(G, f.star, tgt);
   if (direct <= f.fuel + 1e-9) return [tgt];
-  const nodes = colonies(G, f.owner).map(s => s.id).filter(i => i !== f.star && i !== tgt).concat([tgt]);
-  const maxHops = Math.max(1, trunc(42 / R));
-  let layer = new Map([[f.star, { d: 0, path: [] }]]), best = null;
-  const seen = new Map([[f.star, 0]]);
-  for (let h = 0; h < maxHops && layer.size; h++) {
-    const next = new Map();
-    for (const [u, cu] of layer) {
-      const reach = u === f.star ? f.fuel : R;
-      for (const v of nodes) {
-        const d = starDist(G, u, v);
-        if (v === u || d > reach + 1e-9) continue;
-        const nd = cu.d + d, path = cu.path.concat([v]);
-        if (v === tgt) { if (!best || nd < best.d) best = { d: nd, path }; continue; }
-        if (seen.has(v) && seen.get(v) <= nd) continue;
-        seen.set(v, nd); next.set(v, { d: nd, path });
-      }
+  const n = [f.star].concat(colIds20(G, G.players[f.owner]).filter(i => i !== f.star && i !== tgt)), N = n.length;
+  const toT = n.map((v, i) => { const d = i ? starDist(G, v, tgt) : 0; return d > R ? 0 : d; }), used = n.map((v, i) => i === 0);
+  const maxHops = trunc(42 / R), at = [0, 1], leg = [0], lim = [f.fuel + 1e-9], cap = 3 * direct;
+  let d = 1, sum = 0, best = cap, hops = 0, way = null;
+  const on = () => { do at[d]++; while (at[d] < N && used[at[d]]); };
+  while (at[1] < N) {
+    if (at[d] >= N && d > 1) { d--; sum -= leg[d]; used[at[d]] = false; on(); continue; }
+    leg[d] = starDist(G, n[at[d - 1]], n[at[d]]);
+    if (leg[d] <= lim[d - 1] && sum + leg[d] + 2 < best) {
+      lim[d] = R;
+      if (toT[at[d]]) {
+        const t = sum + leg[d] + toT[at[d]];
+        if (t < best || (t === best && d < hops)) { best = t; hops = d + 1; way = at.slice(1, d + 1).map(i => n[i]).concat([tgt]); }
+      } else if (d < maxHops) { used[at[d]] = true; sum += leg[d]; d++; at[d] = 0; }
     }
-    layer = next;
+    on();
   }
-  return best && best.d < 3 * direct ? best.path : null;
+  return best < cap ? way : null;
 }
 
 // ---------- the money pool ----------
@@ -549,14 +559,16 @@ function giveShare(G, p, sid, want) {
 // CONFIRMED (FUN_1040_0fca + FUN_1040_27ee): the only meteor showers are
 // ships scrapped in hyperspace: their metal falls on the star they were
 // heading to next and kills 50 people (units) per unit of metal. No escape
-// into colony ships. (The remake shows people x1000, as everywhere.)
+// into colony ships. The report's number is the people as they are (@1040:27ee
+// hands it over as counted; the running 1.2F's Hamal: 2,235 metal, "111 750
+// personnes", 23 Dec 2026).
 function meteors(G, p) {
   if (!G.meteors) return;
   for (const s of colonies(G, p.id)) {
     const m = G.meteors[s.id]; if (!m) continue;
     const kill = Math.min(popU(s), m * 50);
     setPopU(s, popU(s) - kill);
-    msg(G, p.id, `Oh no! ${num(G, kill * 1000)} people were killed when a heavy meteor shower hit ${s.name}.`, { icon: 'm9021', star: s.id });
+    msg(G, p.id, `Oh no! ${num(G, kill)} people were killed when a heavy meteor shower hit ${s.name}.`, { icon: 'm9021', star: s.id });
     if (popU(s) <= 0) { msg(G, p.id, `A meteor shower destroyed your colony at ${s.name}.`, { icon: 'm9036', sound: 2001, star: s.id }); removeColony(G, p, s); }
   }
 }
@@ -968,7 +980,7 @@ function checkElimination(G) {
       }
     }
   }
-  // GUESS (the remake's): every human is out, so the game ends for them
+  // every human is out: the original plays on, and so does the remake (js/engine.js playOn); an online game or the AI rules' ends here
   if (!G.over && !G.players.some(p => p.human && p.alive)) { G.over = true; G.winner = -2; }
   for (const q of humans) { sync20(G, q); flushExplores20(G, q); } // the turn's last reports (log20)
 }
@@ -1059,6 +1071,15 @@ function slots20(G, p) {
   }
   for (const s of colonies(G, p.id)) if (!p.slots20.includes(s.id)) p.slots20.unshift(s.id);
   return p.slots20;
+}
+// the budget's rows, as the program keeps them ('sav', 'tech' or a star), and a row dragged by its name to another's place (FollowStarNameClick,
+// 1.2F @c2388, 2.0.1 @c23f0): the rows between move up or down one, and the turn goes through them in the new order
+const budgetSlots20 = (G, p) => slots20(G, p).filter(k => typeof k !== 'number' || G.stars[k].owner === p.id);
+function moveSlot20(G, p, from, to) {
+  const L = budgetSlots20(G, p); to = Math.max(0, Math.min(L.length - 1, to));
+  if (from === to || !(from >= 0 && from < L.length)) return false;
+  L.splice(to, 0, L.splice(from, 1)[0]); p.slots20 = L; p.colOrder = L.filter(k => typeof k === 'number');
+  return true;
 }
 const colIds20 = (G, p) => slots20(G, p).filter(k => typeof k === 'number' && G.stars[k].owner === p.id);
 const colOrder20 = (G, p) => colIds20(G, p);
@@ -1179,10 +1200,13 @@ const cls20 = (p, s) => s.cls20 != null ? s.cls20 : (s.oInc || 0) >= 0 ? 0 : hab
 function economy20(G, p) {
   // CONFIRMED (FUN_1040_0038 @1040:02af): report 1010 to every player
   if (p.human) msg(G, p.id, `The game has been updated to the year ${G.year + 10}.`, { icon: 'm9024', sound: 2000, quiet: true });
+  // (EndTurn, 1.2F @a02bc-a02d8: the record's figures are kept after the computer has planned and before ScrapFleetsAndTypes; the remake's computer has
+  // scrapped by now, so its metal comes off the figure kept, and is counted as this turn's gain, +0x14)
+  if (p.c0 && p.scrapGot) p.c0.metal -= p.scrapGot;
   scrapMarked20(G, p); // FUN_1040_0fca: the ship types marked last turn
   sync20(G, p); flushScraps20(G, p); // report-list bookkeeping (log20), for the meteor report's name
   const share = shareOf20(G, p);
-  p.oRefund = 0; p.gain20 = 0;
+  p.oRefund = 0; p.gain20 = p.scrapGot || 0; delete p.scrapGot;
   // CONFIRMED (FUN_1040_0925 @1040:0925-0ae9): a losing colony whose share
   // won't cover its loss loses people, pop x share / loss - 100; with none
   // left it is abandoned (FUN_1040_38c0). The "no growth" flag is cleared.
@@ -1194,7 +1218,7 @@ function economy20(G, p) {
     const u = Math.max(0, trunc(popU(s) * sh / -inc) - 100);
     setPopU(s, u);
     if (u === 0) { msg(G, p.id, `You have abandoned ${s.name}.`, { icon: 'm9036', star: s.id }); removeColony20(G, p, s); }
-    else { s.oStarve = true; msg(G, p.id, `Your colony at ${s.name} is not receiving sufficient funds to support itself.`, { icon: 'm9020', sound: 3002, star: s.id }); }
+    else { msg(G, p.id, `Your colony at ${s.name} is not receiving sufficient funds to support itself.`, { icon: 'm9020', sound: 3002, star: s.id }); }
   }
   for (const sid of colIds20(G, p)) terraMine20(G, p, G.stars[sid], colonyMoney20(G, p, G.stars[sid], share));
   // CONFIRMED (FUN_1040_1479 @1040:15db-164a): the Ship bar's share of the colony's money
@@ -1280,9 +1304,9 @@ function restoreBars20(G, p, s) {
 // per mille before (dragTechV's sc)
 function research20(G, p, T) {
   let tot = 0; for (const k of TECH5) tot += p.talloc[k] || 0;
-  const sc = tot > 2 ? 1 : 1000;
   for (const k of TECH5) {
-    const pm = Math.round((p.talloc[k] || 0) * sc);
+    // (each share is taken as it stands, whether or not the five make 1,000: SpendTechMoney @a1af0-a1b3c, 23 Dec 2026; shares of 1 are the remake's own older games')
+    const pm = tot > 2 ? (p.talloc[k] || 0) : Math.round((p.talloc[k] || 0) * 1000);
     const X = share20(T, pm);
     let pts = trunc(isqrt(trunc(X / DIV[k])) * RI(G, 60, 140) / 100);
     while (pts > 0) {
@@ -1338,11 +1362,19 @@ function replan20(G, p) {
 // Nothing in the turn or the computers reads the fuel of a fleet in flight, so
 // only what a fleet in flight shows as its fuel changes.
 function departs20(G, f) {
-  const d = starDist(G, f.star, f.dest);
+  const d = legDist20(G, f);
   if (d <= f.fuel + 1e-9) { f.fuel += d; f.legFuel = d; } // within its fuel: it leaves (the engine takes d back)
   return true;
 }
-function legFuelArrives(f) { if (f.legFuel != null) { f.fuel -= f.legFuel; delete f.legFuel; } }
+// CONFIRMED (GoAttack @9252c, the Mac's 2.0.1 the same, the Amiga's @114fd4; GiveFleetPath @110d56; seen in the running 1.2F, 23 Dec 2026): a computer
+// player's fighters go by the route worked out from the colony the attack was planned from, wherever they are. A route of one leg is flown as it stands,
+// with that colony's distance (time and fuel), so f.leg20 = { to, d } (js/ai-12.js goAttack) says what it is; one with stops is planned again from the
+// fleet's own star as it leaves (CheckFleetDestination @a23d2), as orderMove plans it.
+function legDist20(G, f) {
+  if (f.leg20 && f.leg20.to === f.dest) return f.leg20.d;
+  return starDist(G, f.star, f.dest);
+}
+function legFuelArrives(f) { delete f.leg20; if (f.legFuel != null) { f.fuel -= f.legFuel; delete f.legFuel; } }
 // CONFIRMED (FUN_1040_23ed @1040:24a5-25a2): the messages are written as the
 // fleet moves (pass 1, before any battle), from the player's own record of
 // the star: at a stop on a route "… has stopped at %s on the way to %s."
@@ -1354,7 +1386,7 @@ function fleetArrives20(G, f) {
   const p = G.players[f.owner];
   if (!p || !p.human || f.star == null) return true;
   const s = G.stars[f.star], k = E.know(G, p, s.id), label = E.fleetLabel(G, f);
-  if (f.path && f.path.length) msg(G, p.id, E.report(25, label, s.name, G.stars[f.path[0]].name), { icon: 'm9038', star: s.id, quiet: true });
+  if (f.path && f.path.length) msg(G, p.id, E.report(25, label, s.name, G.stars[f.path[f.path.length - 1]].name), { icon: 'm9038', star: s.id, quiet: true });
   else if (k.explored) {
     const owner = k.owner == null ? -1 : k.owner;
     if (owner === p.id || (owner < 0 && !fleetDesigns(G, f).some(d => d.type === 'colony')))
@@ -1429,9 +1461,9 @@ function battle20(G, sid) {
         k.e16 = 0; k.e1a = 0; k.e22 = 0;
         if (pop0 < 1) k.e1e = 0;
         else {
-          const all = power(army, Df), r = RI(G, 1, 5);
-          if (r < 3 && rounds > 1) k.e1e = all - power(army, Df, 'fighter');
-          else if (r < 5) k.e1e = trunc(all / 10);
+          const e = power(army, Df) - power(army, Df, 'fighter'), r = RI(G, 1, 5); // (what is left but the fighters; 23 Dec 2026)
+          if (r < 3 && rounds > 1) k.e1e = e;
+          else if (r < 5) k.e1e = trunc(e / 10);
         }
       } else {
         if (x.nD === 0) msg(G, Df, `${name(A)} destroyed your colony at ${s.name}.`, { icon: 'm9036', sound: 2001, star: sid, battle: x.bid, won: false });
@@ -1713,8 +1745,9 @@ function canned20() {
 // $999,999,999. 2.0 runs it for every player, out or not.
 function pass2_20(G) {
   for (const p of G.players) {
+    const told = holdExplores20(G, p);
     income20(G, p);
-    colonize20(G, p);
+    colonize20(G, p, told);
     p.savings = clamp(p.savings, 0, MONEY_MAX);
     E.deliverCanned(G, p.id); // the messages (Send Message, above)
   }
@@ -1744,7 +1777,7 @@ function income20(G, p) {
     if (m > 0) {
       const kill = Math.min(popU(s), m * 50);
       setPopU(s, popU(s) - kill);
-      msg(G, p.id, `Oh no! ${num(G, kill * 1000)} people were killed when a heavy meteor shower hit ${s.name}.`, { icon: 'm9021', star: s.id });
+      msg(G, p.id, `Oh no! ${num(G, kill)} people were killed when a heavy meteor shower hit ${s.name}.`, { icon: 'm9021', star: s.id });
       if (popU(s) <= 0) {
         // report 1009, "%s destroyed your colony at %s.", with no player
         // given: the name is the one left in the record (log20, above)
@@ -1793,7 +1826,22 @@ function income20(G, p) {
 // player's and the fleet has colonists, founds a colony (FUN_1040_3645);
 // a fleet with a destination has its route checked (FUN_1040_25ce); then
 // every colony is explored again.
-function colonize20(G, p) {
+// (ExploreStar's "You have explored %s ..." is written here, after the income's reports and among "You have colonized", star by star as the fleets are gone through:
+// ColonizeAndExplore @a3556, seen in 1.2F, 23 Dec 2026. The engine writes it as a fleet arrives, so holdExplores20 takes it out and tellExplored20 puts it back.)
+function holdExplores20(G, p) {
+  if (!p.human) return [];
+  const box = p.inbox || [], L = log20On(G) ? log20(p) : null, held = [], seen = L && L.t === G.turn ? L.i : 0;
+  for (let i = 0; i < box.length; i++) if (box[i].explore != null && box[i].star != null) held.push({ m: box[i], counted: i < seen });
+  if (held.length) { p.inbox = box.filter(m => !held.some(h => h.m === m)); if (seen) L.i = seen - held.filter(h => h.counted).length; }
+  return held;
+}
+function tellExplored20(G, p, held, sid) {
+  for (const h of held.filter(x => sid == null || x.m.star === sid)) {
+    held.splice(held.indexOf(h), 1); sync20(G, p, true); p.inbox.push(h.m);
+    if (h.counted) { flushExplores20(G, p, h.m.star); if (log20On(G)) log20(p).i = p.inbox.length; } else sync20(G, p);
+  }
+}
+function colonize20(G, p, told = []) {
   const mine = () => G.fleets.filter(f => f.owner === p.id && f.star != null && f.to == null);
   for (const f of mine()) {
     if (G.stars[f.star].owner !== p.id) continue;
@@ -1805,7 +1853,7 @@ function colonize20(G, p) {
     if (!G.fleets.includes(f)) continue;
     if (fleetCount(f) === 0) { G.fleets.splice(G.fleets.indexOf(f), 1); continue; }
     const s = G.stars[f.star];
-    sync20(G, p, true); flushExplores20(G, p, s.id); // 2.0 reports 1031 here (FUN_1040_34e9)
+    tellExplored20(G, p, told, s.id); sync20(G, p, true); flushExplores20(G, p, s.id); // 2.0 reports 1031 here (FUN_1040_34e9)
     observe(G, p, s.id);
     if (s.owner !== p.id && s.owner < 0 && (f.colonists || 0) > 0 && fleetDesigns(G, f).some(d => d.type === 'colony')) {
       G.stat.colonized++;
@@ -1813,7 +1861,7 @@ function colonize20(G, p) {
       observe(G, p, s.id);
     }
   }
-  sync20(G, p, true); flushExplores20(G, p);
+  tellExplored20(G, p, told); sync20(G, p, true); flushExplores20(G, p);
   replan20(G, p);
   for (const sid of colIds20(G, p)) observe(G, p, sid);
   sync20(G, p);
@@ -1974,7 +2022,7 @@ function dragShareAmiga(G, p, key, pm) {
 // CONFIRMED (FUN_1040_38c0 @1040:38c0-3a2a; 1.2's DecolonizeStar @a3fd4):
 // a colony given up: the player's fleets of Colony Ships at the star are
 // loaded with colonists, the colony's share goes to the Savings slot, the
-// slot is taken out, and the star is nobody's.
+// slot is taken out, and the star is nobody's, to the player too.
 function removeColony20(G, p, s) {
   for (const f of G.fleets) {
     if (f.owner !== p.id || f.star !== s.id || f.to != null) continue;
@@ -1984,6 +2032,9 @@ function removeColony20(G, p, s) {
   const L = slots20(G, p), i = L.indexOf(s.id);
   if (p.budget.col[s.id] != null) { p.budget.savings = (keyPm(p, 'sav') + keyPm(p, s.id)) / 1000; delete p.budget.col[s.id]; }
   if (i >= 0) L.splice(i, 1);
+  // (and in the player's own record of the star, where it is still the player's: 1.2's @a3fd4, 2.0.1's @a36d6 and Windows 2.0's all clear +0x26; so the
+  // panel says nobody's, uninhabited. Until 23 Dec 2026 it kept the player's name)
+  const k = p.know && p.know[s.id]; if (k && k.owner === p.id) { k.owner = -1; k.pop = 0; }
   if (s.owner === p.id) { s.owner = -1; s.pop = 0; }
   if (s.owner < 0) { s.queue = []; s.yard = 0; s.yardMetal = 0; delete s.bars; delete s._bsig; delete s.cls20; }
 }
@@ -2320,7 +2371,7 @@ E.registerRules('dos', Object.assign({}, O, {
   // (+8, the profitable colonies' income, plus +0x1c, the interest) in +4, +0x18 and +0xc; when the second pass has done with the player
   // (the money kept within $0 and $999,999,999) each is replaced by the figure now less the kept one. Start: all three 0, so the first
   // year reads "(up $0)", "(up $0)" and "(up 0)" (CreatePlayer @1030:1299 clears +4, +0x18; +0xc, +0x1c start 0).
-  changes: { money: true, read: (G, p) => ({ metal: p.metal, money: p.savings, income: (p.oInc || 0) + (p.oInterest || 0) }), line: (G, which, v) => E.changeNice(which, v) },
+  changes: { money: true, read: (G, p) => ({ metal: p.metal, money: p.savings, income: (p.oInc || 0) + (p.oInterest || 0) }), line: (G, which, v) => E.changeNice(which, v, (n) => G ? E.num(G, n) : E.niceNum(n)) }, // (1.2F's separator is a space here too: the running program, 23 Dec 2026)
   // CONFIRMED (WINHO.EXE COMPAREPLAYERSDLGPROC @1070:0745 and the dialog 10 of its resources; Mac 2.0.1 ComparePlayers @1208d4, DLOG/DITL 6050): the
   // Compare Players window, from 2010 (Galaxy menu, Ctrl+Y). Its nine rows are Income (the Total Income, +8 and the interest +0x1c), Metal (+0x10),
   // Planets (the colonies), Ships (CalcShipPower: the strength of every fleet) and the five technologies (the progress / 100); the table is saved
@@ -2350,6 +2401,9 @@ E.registerRules('dos', Object.assign({}, O, {
   amigaBars: { give: giveShareAmiga, drag: dragShareAmiga }, // the Amiga's (js/rules-amiga.js)
   // the Galaxy menu's Fix Spending (above): its lines, and whether the need is rounded to single precision (the Mac's SANE)
   fixSpending: { lines: FIX_LINES20, single: false, next: fixSpending20 },
+  // ships scrapped in hyperspace: only the shower (meteors, above); no report of their own but a marked fleet's 1016 ("was dismantled while in
+  // hyperspace" is 5.0.x's: the 2.0 programs haven't the string, and the running 1.2F sent nothing, 23 Dec 2026)
+  scrapInSpace: (G, f, metal) => { G.meteors = G.meteors || {}; G.meteors[f.to] = (G.meteors[f.to] || 0) + trunc(metal); },
   scrapped: scrapped20,                   // the report list (log20): 2.0 reports scrapping next turn
   flagScrapDesign: flagScrapDesign20,     // Ship Types' "Scrap This Type" marks the type for the turn (above)
   flagScrap: flagScrap20,                 // Scrap Current Fleet marks the fleet for the turn (above)
@@ -2480,9 +2534,12 @@ E.registerRules('dos', Object.assign({}, O, {
   economy: economy20, economyForAll: true, afterMovement: null, refuel: pass2_20,
   disposable, projected: projected20, underfunded: underfunded20, minShare: minShare20, keyPm, settle, battle: battle20, randomEvents,
   fleetArrives: fleetArrives20, arrivalSays: () => false, // the arrival messages are fleetArrives20's
-  departs: departs20, legFuelArrives,     // a leg's fuel spent on arrival (above)
+  // a battle leaves the star's record alone but for its own fields; ExploreStar (@a3b4c) brings it up to date in pass 2 for every colony and fleet still there, and
+  // reports a star it had no year for, a battle just won there or not. A holder whose colony dies between the two keeps the old year (seen in 1.2F, 23 Dec 2026)
+  exploresAfterBattle: true,
+  departs: departs20, legDist: legDist20, legFuelArrives,     // a leg's fuel spent on arrival (above)
   planetIncome, incomeU, research, yardProgress, yardRefund: yardRefund20,
-  canMerge: canMerge20, organized: organized20,
+  canMerge: canMerge20, organized: organized20, fleetList: fleetList20, budgetSlots: budgetSlots20, moveSlot: moveSlot20, fleetsNewestFirst: true, scrapWhole: true,
   canColonize: () => false, exploreQuality, planetClass, checkElimination,
   observe: null,                          // 2.0 keeps no 5.0.5-style enemy strength (x12 instead)
   outComputersPlay: true,                 // CONFIRMED (FUN_1040_0038 @1040:02bb): out computers still play

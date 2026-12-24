@@ -195,4 +195,4 @@ html .win a { color: #000; text-decoration: underline; }
 
 
 /* 1.2F's End Turn button in the System 6 look: drawn as nothing, still clickable where it is (T.endTurnUnseenOn) */
-#msg .clock.pic.unseen img { visibility: hidden; }
+#msg .clock.pic.unseen img, .fixclk12 .clock.pic.unseen img { visibility: hidden; }

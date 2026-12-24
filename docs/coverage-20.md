@@ -295,7 +295,7 @@ calls (`GETDC`, `LOADSTRING` …); they are imports, not code of the program.
 | `FUN_1020_2387` @1020:2387 | `SupportColony` @922fc | computer player: 1.2's SupportColony @922fc | RULE, implemented | js/ai-12.js |
 | `FUN_1020_23e6` @1020:23e6 | `FinishShips` @92346 | computer player: 1.2's FinishShips @92346 | RULE, implemented | js/ai-12.js |
 | `FUN_1020_2445` @1020:2445 | `GoExplore` @9238e | computer player: 1.2's GoExplore @9238e | RULE, implemented | js/ai-12.js |
-| `FUN_1020_25e7` @1020:25e7 | `GoAttack` @9252c | computer player: 1.2's GoAttack @9252c | RULE, implemented (corrected 13 Dec 2026: builds and pays for (need + 1)/attack + 1 fighters) | js/ai-12.js |
+| `FUN_1020_25e7` @1020:25e7 | `GoAttack` @9252c | computer player: 1.2's GoAttack @9252c | RULE, implemented (corrected 13 Dec 2026: builds and pays for (need + 1)/attack + 1 fighters; 23 Dec 2026: a fleet elsewhere flies by the source colony's distance, read in the Mac 1.2, 2.0.1 and the Amiga, Windows' arguments not recovered) | js/ai-12.js |
 | `FUN_1020_283d` @1020:283d | `GoColonize` @92766 | computer player: 1.2's GoColonize @92766 | RULE, implemented | js/ai-12.js |
 | `FUN_1020_2a80` @1020:2a80 | `BuildAFleet` @9297e | computer player: 1.2's BuildAFleet @9297e | RULE, implemented | js/ai-12.js |
 | `FUN_1020_2ec3` @1020:2ec3 | `AddShipToQueue` @92c66 | computer player: 1.2's AddShipToQueue @92c66 | RULE, implemented | js/ai-12.js |

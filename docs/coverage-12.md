@@ -309,7 +309,7 @@ routines, so "Not a rule" here is no longer "unread" there.
 | `SupportColony` @922fc | computer player step, ported | RULE, implemented | js/ai-12.js |
 | `FinishShips` @92346 | computer player step, ported | RULE, implemented | js/ai-12.js |
 | `GoExplore` @9238e | computer player step, ported | RULE, implemented | js/ai-12.js |
-| `GoAttack` @9252c | computer player step, ported | RULE, implemented (corrected 13 Dec 2026: (need + 1)/attack + 1 fighters, @926dc-92748) | js/ai-12.js |
+| `GoAttack` @9252c | computer player step, ported | RULE, implemented (corrected 13 Dec 2026: (need + 1)/attack + 1 fighters, @926dc-92748; 23 Dec 2026: a fleet elsewhere flies by the source colony's distance) | js/ai-12.js |
 | `GoColonize` @92766 | computer player step, ported | RULE, implemented | js/ai-12.js |
 | `BuildAFleet` @9297e | computer player step, ported | RULE, implemented | js/ai-12.js |
 | `AddShipToQueue` @92c66 | computer player step, ported | RULE, implemented | js/ai-12.js |

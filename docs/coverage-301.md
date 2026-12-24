@@ -584,7 +584,7 @@ dragging a fleet): the remake has its own windows for them, and the rule behind 
 | `PerformEndTurn` @1216e8 | run EndTurn once per 10 years of the turn | RULE, implemented | js/engine.js endTurn (yearsPerTurn steps) |
 | `ChangeAutoPlay` @1217ea | switch a player to or from auto play (state 3) | RULE, implemented | js/engine.js auto play (p.auto) |
 | `MarkAllPlayersDone` @12190e | Force End Turn: every player counted as done | NOT A RULE | network play |
-| `MarkEndGameDone` @121a34 | note that the game-over news was shown (a 16-bit field: from player 16 up the bit is never set, so the original names a star again every turn after a win) | NOT A RULE | interface; not reproduced, the remake's game ends at the win (docs/301-findings.md) |
+| `MarkEndGameDone` @121a34 | note that the game-over news was shown (a 16-bit field: from player 16 up the bit is never set, so the original names a star again every turn after a win) | NOT A RULE | interface; reproduced 24 Dec 2026 (`rs.winEveryTurn`; the patch's `starOnce` sets the bit; docs/301-findings.md) |
 | `CheckDirtySave` @121b52 | ask to save | NOT A RULE | interface |
 | `RegisterOrCreatePlayer` @121c20 | join with name and password | RULE, implemented | js/engine.js newGame humans (hot seat; passwords not kept) |
 | `DoPasswordDlg` @121cdc | password box | NOT A RULE | interface |

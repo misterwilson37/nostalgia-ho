@@ -115,7 +115,8 @@ function recordOf(G, p, m, N, bid) {
   }
   return null;
 }
-let table = null; const code8 = (c) => { if (!table) { table = new Map(); for (let i = 128; i < 256; i++) table.set(roman.decode(new Uint8Array([i])), i); } const n = c.codePointAt(0); return n < 128 ? n : table.get(c) || 63; };
+let table = null, ansi = null; const letters = (win) => { ansi = win ? new TextDecoder('windows-1252') : null; table = null; }; // (Windows 4.0.5's files: js/ho4-save.js)
+const code8 = (c) => { if (!table) { table = new Map(); for (let i = 128; i < 256; i++) table.set((ansi || roman).decode(new Uint8Array([i])), i); } const n = c.codePointAt(0); return n < 128 ? n : table.get(c) || 63; };
 function putS(b, o, n, t, keep) { const s = [...String(t || '')].slice(0, n - 1); if (!keep) b.fill(0, o, o + n); b[o] = s.length; s.forEach((c, i) => { b[o + 1 + i] = code8(c); }); }
 
 // ---------- a file as a game ----------
@@ -175,7 +176,7 @@ function convert(M, opts = {}) {
     const V = view(Q.view); p.know = {};
     for (let q = 0; q < nS; q++) {
       const o = VIEW * q, y = V.getInt16(o), seen = y >= 2000, owner = to(V.getInt16(o + 0x22)), by = V.getInt16(o + 14);
-      p.know[q] = { explored: seen, owner, pop: owner === id ? G.stars[q].pop : 0, metal: seen ? V.getInt32(o + 6) : 0, g: seen ? V.getInt16(o + 2) / 100 : 0, t: seen ? V.getInt16(o + 4) / 10 : 0, seen: seen ? Math.max(0, (y - 2000) / 10 - 1) : -1, battle: by >= 2000 && by > y, enemyShips: 0, nova: G.stars[q].nova,
+      p.know[q] = { explored: seen, owner, pop: owner === id ? G.stars[q].pop : 0, metal: seen ? V.getInt32(o + 6) : 0, g: seen ? V.getInt16(o + 2) / 100 : 0, t: seen ? V.getInt16(o + 4) / 10 : 0, seen: seen ? (y - 2000) / 10 : -1, battle: by >= 2000 && by > y, enemyShips: 0, nova: G.stars[q].nova,
         x301: { by, e16: V.getInt32(o + 0x12), e1a: V.getInt32(o + 0x16), e1e: V.getInt32(o + 0x1a), e22: V.getInt32(o + 0x1e), pop: V.getInt32(o + 0x26) } }; if (!seen && by >= 2000) p.know[q].battleOnly = true;
     }
     // a computer's character, and the one Auto Play uses for a person (SetCompAttrs @f32ec)
@@ -191,7 +192,10 @@ function convert(M, opts = {}) {
   });
   G.nextId = 90000; if (order[G.cur = Math.max(0, to(me))] == null) G.cur = 0;
   // a game won (+8 the winners, +0xc the year, CheckForWinner @a731a): this turn, over; earlier, the player has played on, and it isn't told again (js/rules-301.js)
-  const won = mask(S.getInt32(8)), wonNow = won.length > 0 && S.getInt16(0xc) === year; if (wonNow) Object.assign(G, { over: true, winners: won, winner: won.find(q => G.players[q].human) ?? won[0], winYear: year }); else if (won.length) G.wonFile = won;
+  const won = mask(S.getInt32(8)), wonAt = S.getInt16(0xc), wonNow = won.length > 0 && wonAt <= year && year - Math.max(10, G.opts.yearsPerTurn || 10) < wonAt; if (wonNow) Object.assign(G, { over: true, winners: won, winner: won.find(q => G.players[q].human) ?? won[0], winYear: wonAt }); else if (won.length) { G.wonFile = won; G.winYear = wonAt; }
+  // (+0xe: a bit a player number, his You Won window and star done, MarkEndGameDone @121a34; a winner without it gets them yet, CheckEndGame @12085a)
+  const told = S.getInt16(0xe), seen = {}, due = won.filter(q => G.players[q].human && !(told & 1 << order[q])); if (told) G.told301 = told & 0xffff;
+  won.forEach(q => { if (G.players[q].human && !due.includes(q)) seen[q] = 1; }); if (Object.keys(seen).length) { G.conqueredSeen = seen; G.starNamed = Object.assign({}, seen); } if (won.length && !wonNow && due.length) G.wonHere = true;
   const done = seats.filter(i => inGame(i) && played(i)).map(to); if (done.length && !done.includes(G.cur)) G.done = done;
   const by = battlesOf(G, F, to, warn), X2 = { G, nP, to, battle: (n) => by[n] }, bad = new Set();
   order.forEach((i, id) => {
@@ -265,7 +269,8 @@ function build(G, kept) {
   const out = (p) => !p.alive || p.surrendered, bitsOf = (L) => (L || []).reduce((a, id) => a | (N[id] == null ? 0 : 1 << N[id]), 0), nC = nP - people.length, n = (id) => id == null || id < 0 || N[id] == null ? -1 : N[id];
   // ----- the header
   S.b(0, nP).b(1, 20 - nC).b(2, people.length).b(3, nC).w(4, year).b(7, G.allyWarn ? 1 : 0);
-  const won = G.wonFile || (G.over && (G.winners || (G.winner >= 0 ? [G.winner] : [])).length ? G.winners || [G.winner] : []); S.l(8, bitsOf(won)).w(0xc, !won.length ? -1 : G.wonFile ? 0 : G.winYear || year); if (fresh) S.b(6, 0).w(0xe, 0);
+  const won = G.wonFile || (G.over && (G.winners || (G.winner >= 0 ? [G.winner] : [])).length ? G.winners || [G.winner] : []); S.l(8, bitsOf(won)).w(0xc, !won.length ? -1 : G.winYear || year); if (fresh) S.b(6, 0);
+  const seen = (p) => G.conqueredSeen === true || !!(G.conqueredSeen && G.conqueredSeen[p.id]); S.w(0xe, people.reduce((a, p) => a | (won.includes(p.id) && seen(p) && N[p.id] < 16 ? 1 << N[p.id] : 0), G.told301 | 0));
   let arm = 0; for (const p of P) if (G.armMask301 && G.armMask301[p.id]) arm |= 1 << N[p.id]; S.l(0x28c, arm);
   for (const i of SEATS) {
     const p = seat[i]; if (!p) { if (fresh) S.w(0x290 + 2 * i, 1990).w(0x2b8 + 2 * i, 1).b(0x2f4 + i, i).b(0x31c + i, 255); continue; }
@@ -328,7 +333,7 @@ function build(G, kept) {
     w(0x28, rows.length).w(0x2c, fleets.length);
     // what the player knows of each star (SetPlanetTypesForStar @a4c0e: the class and the picture)
     const V = G.stars.map(s => {
-      const k = (p.know || {})[s.id] || {}, x = k.x301 || {}, own = s.owner === p.id && !gone, seen = own || k.seen >= 0 && k.explored, R = fought[p.id + ' ' + s.id], y = !seen ? 0 : year === 2000 ? 2000 : own && !(k.seen >= 0) ? year : Math.min(year, 2010 + 10 * k.seen), by = x.by || 0, ow = own ? p.id : k.owner != null ? k.owner : -1;
+      const k = (p.know || {})[s.id] || {}, x = k.x301 || {}, own = s.owner === p.id && !gone, seen = own || k.seen >= 0 && k.explored, R = fought[p.id + ' ' + s.id], y = !seen ? 0 : year === 2000 ? 2000 : own && !(k.seen >= 0) ? year : Math.min(year, 2000 + 10 * k.seen), by = x.by || 0, ow = own ? p.id : k.owner != null ? k.owner : -1;
       const g = own ? s.g : k.g, T = own ? s.t : k.t, metal = own ? s.metal : k.metal || 0, [cls, icon] = look(G, p, s, { seen, own, ow, g, metal, by }), r = new Rec();
       r.w(0, y); if (seen || fresh) r.w(2, seen ? Math.round(g * 100) : 0).w(4, seen ? Math.round(T * 10) : 0).l(6, seen ? metal : 0); // (unseen: whatever was there)
       r.w(10, cls).w(12, icon).w(14, by).w(16, R ? n(R.re ? R.re.win : -1) : -1).l(18, x.e16 || 0).l(22, x.e1a || 0).l(26, x.e1e || 0).l(30, x.e22 || 0).w(34, n(ow)).w(36, R ? num.get(R.id) : 0).l(38, own ? 0 : x.pop || 0); if (fresh) r.w(42, 0).w(44, -1); return r;
@@ -338,7 +343,7 @@ function build(G, kept) {
   // the reports: the file's own, then the new ones; at eighty the oldest ten go (AddReport @160d46). A computer's: the ones it will answer (MsgReactDetermineAllies @9537e)
   function reports(p, raw) {
     const L = raw ? raw.slice() : [], add = (r) => { if (L.length >= LOG) L.splice(0, 10); L.push(r); }, lost = new Set();
-    if (p.human) for (const m of (p.reportLog || []).concat(p.inbox || [])) { if (m.r20 != null) continue; const r = recordOf(G, p, m, N, (b) => num.get(b)); if (r) add(r); else lost.add(m.text); }
+    if (p.human) for (const m of (p.reportLog || []).concat(p.inbox || [])) { if (m.r20 >= 0 || m.r20 === -1 && kept && kept.year === year) continue; const r = recordOf(G, p, m, N, (b) => num.get(b)); if (r) add(r); else lost.add(m.text); }
     else if (on) { const r = new Uint8Array(REPORT); view(r).setInt16(0, 1011); view(r).setInt16(2, year); add(r); for (const e of ((p.ai || {}).ev || []).concat(p.news || [])) { const r = reportFor(e, N); if (r) add(r); } }
     if (lost.size) warn.push(`${p.name}: reports 3.0.1 has no words for: ${[...lost].slice(0, 5).join(' | ')}`); return L;
   }
@@ -395,5 +400,5 @@ function compose(G, K) {
   return { data: a, warn: A.warn };
 }
 HO2.sh3 = convert; // (js/ho2-save.js convert hands it what js/ho-mac-save.js finds)
-return { convert, compose, pieces, cipher, TYPE, CREATOR, _: { build, bytesOf, recordOf, reportOf, Rec } };
+return { convert, compose, pieces, cipher, TYPE, CREATOR, _: { build, bytesOf, recordOf, reportOf, Rec, putS, letters } };
 });

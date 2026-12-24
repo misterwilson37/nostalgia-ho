@@ -1035,6 +1035,7 @@ function observeHook(G, p, s, k) {
 // ===================================================================
 E.registerRules('claude', {
   label: 'Claude (rebuilt from the manual)',
+  playsOn: false, // (its own rule: the game ends when somebody wins)
   ai: 'claude',
   yearsPerTurn: YEARS_PER_TURN,
   galaxySizes: SIZES,

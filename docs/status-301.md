@@ -284,7 +284,7 @@ Window).
         DoOneBattle); `GoToNextAnnouncement` @161bc8 calls `DoMessageAction(report, 0)` @161e44 for each report as it is announced,
         before it selects the star and draws the bubble, and for a battle report (0x407 / 0x408) with Review Event Battles on (Stup
         +0x46) that is `ReviewBattle` @e2d36. The 3.0.1 skins no longer play every battle before the reports (`afterTurn12`, kept for
-        1.2 and 2.0.1); `T.battleBeforeCard` has the report card open the battle first, the previous bubble left under it, then draw
+        1.2 and 2.0.1 until 23 Dec 2026: theirs show a battle at its report too); `T.battleBeforeCard` has the report card open the battle first, the previous bubble left under it, then draw
         its own card. Checked with a staged battle at the home star: "Year 2010:" card, the battle, its report, the metal report.
      2. ~~Battle drawing~~: done. rules-301's `shoot` wrote no sound, damage or people on its shots, so a ship destroyed never got
         DrawExplosion's ovals, the planet's people changed only at a round's end, and every burst fell at the cell's corner. Now it

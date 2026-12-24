@@ -74,15 +74,27 @@ html.mac301 #msg .card.bub301 .mtext { position: absolute; left: 58px; top: 8px;
 html.mac301 #msg .card.bub301 .mtext p { margin: 0; font: 9px/11px Geneva, Verdana, sans-serif; color: #000; }
 html.mac301 #msg .card.bub301 .mbtns { display: none; }
 html.mac301 #msg .card.bub301 .count { position: absolute; left: 18px; bottom: 3px; margin: 0; font: 9px/1 Geneva, Verdana, sans-serif; color: #000; opacity: 1; }
+/* a budget row's outline while its name is dragged (js/skins/mac12/ui.js lowBox12) */
+.rowdrag12 { position: fixed; z-index: 50; box-sizing: border-box; border: 1px dotted #000; outline: 1px dotted #fff; pointer-events: none; }
+/* 1.2's and 2.0.1's bubble (DrawAnnounceBubble; js/skins/mac12/ui.js afterMsg) */
+html.macfam #msg:has(.bub12) { left: 3px; bottom: 3px; max-width: none; }
+html.macfam.bars12 #msg:has(.bub12) { bottom: 19px; }
+#msg .card.bub12 { position: relative; width: 185px; height: 79px; box-sizing: border-box; padding: 0; margin: 0; border: 0; outline: 0; box-shadow: none; border-radius: 0; background: #fff 0 0 / 185px 79px no-repeat; color: #000; display: block; image-rendering: pixelated; }
+#msg .card.bub12 > img { position: absolute; left: 18px; top: 15px; width: 32px; height: 32px; margin: 0; }
+#msg .card.bub12 .mtext { position: absolute; left: 58px; top: 10px; right: 10px; bottom: 4px; overflow: hidden; margin: 0; padding: 0; }
+#msg .card.bub12 .mtext p { margin: 0; font: 12px/10px 'Mac Geneva 9', Geneva, Verdana, sans-serif; color: #000; }
+#msg .card.bub12 .mbtns { display: none; }
+#msg .card.bub12 .count { position: absolute; left: 58px; bottom: 3px; margin: 0; font: 12px/10px 'Mac Geneva 9', Geneva, Verdana, sans-serif; color: #000; opacity: 1; }
 /* End Turn at the map's top left, 52 x 33 of the Mac's pixels, hard-edged, in 1.2, 2.0.1 and 3.0.1 alike (GrowMapWin: the map's left + 3, its top
    + 2, to + 55, + 35; DrawGalaxyMap draws PICT 5500 there: 1.2F's @c31d6, 2.0.1's and 3.0.1's the same) */
-html.macfam #msg.et301 { top: 2px; left: 3px; bottom: auto; }
-html.macfam #msg .clock.pic { padding: 0; border: 0; background: none; box-shadow: none; min-width: 0; }
-html.macfam #msg .clock.pic img { width: 52px; height: 33px; image-rendering: pixelated; }
+html.macfam #msg.et301, .fixclk12 { top: 2px; left: 3px; bottom: auto; }
+.fixclk12 { position: absolute; z-index: 5; }
+html.macfam :is(#msg, .fixclk12) .clock.pic { padding: 0; border: 0; background: none; box-shadow: none; min-width: 0; }
+html.macfam :is(#msg, .fixclk12) .clock.pic img { width: 52px; height: 33px; image-rendering: pixelated; }
 /* The Mac's screen made big (js/skins/mac12/ui.js setMacScale): the panel the Mac's 226 pixels and its padding, the panel, menu bar, windows,
    report bubble and the map's scroll bars zoomed by --mac; the map draws itself at that scale (T.mapPixel) */
 html.macscale #main { grid-template-columns: calc((226px + 16px + 2px) * var(--mac)) 1fr; }
-html.macscale #panel, html.macscale #menubar, html.macscale #msg, html.macscale .mapbar12, html.macscale .mapcorner12,
+html.macscale #panel, html.macscale #menubar, html.macscale #msg, html.macscale .fixclk12, html.macscale .mapbar12, html.macscale .mapcorner12,
 html.macscale .scrim > .win, html.macscale .tcard, html.macscale .starmenu, html.macscale .toast, html.macscale .tip { zoom: var(--mac); }
 /* (a zoomed window still fits the page: its limits divided by the zoom, which multiplies them back) */
 html.macscale .scrim > .win { max-width: calc((100vw - 24px) / var(--mac)); max-height: calc((100vh - 34px) / var(--mac)); }
@@ -219,7 +231,7 @@ html.macscale.mac301 .win .bw12w button.bw12b.done { outline-width: 3px; outline
 .win.dlg6010 .dl20 { margin: 8px; }
 .ct6010 .dbar12 { cursor: default; touch-action: none; }
 .ct6010 .dbar12 canvas { display: block; }
-.ct6010 input[type=text] { box-sizing: border-box; font: inherit; padding: 0 3px; border: 1px solid #000; border-radius: 0; background: #fff; color: #000; outline: none; }
+.ct6010 input[type=text] { box-sizing: border-box; font: inherit; padding: 2px; text-indent: 1px; border: 1px solid #000; border-radius: 0; background: #fff; color: #000; outline: none; }
 .ct6010 select.pop12 { appearance: none; -webkit-appearance: none; box-sizing: border-box; border: 1px solid #000; border-radius: 0; box-shadow: 1px 1px 0 #000; padding: 0 22px 0 14px;
   font: 15px/1 'Mac Chicago 12', Chicago, Charcoal, Geneva, sans-serif; letter-spacing: 0; color: #000; cursor: default;
   background: #fff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='11' height='6' shape-rendering='crispEdges'%3E%3Cpath d='M0 0h11L5.5 6z'/%3E%3C/svg%3E") no-repeat right 6px center; }
@@ -246,6 +258,8 @@ html:not(.mac301lay) :is(#panel, .p301x) .rep12box .rbar12 canvas { display: blo
 html:not(.mac301lay) :is(#panel, .p301x) .rep12box canvas.grow12 { position: absolute; right: 0; bottom: 0; width: 16px; height: 16px; image-rendering: pixelated; }
 /* a dialog's edit text: the selection inverted, as TextEdit draws it in black and white (Jake's rename capture) */
 .ct6010 input[type=text]::selection { background: #000; color: #fff; }
+/* (all of it selected as the dialog opens or after "Idée": black to the field's right edge, 1.2F on System 6 and 7) */
+.ct6010 input[type=text].all405 { background: #000 content-box; color: #fff; }
 /* Organize Ships' piles (organize: DRAWORGFLEETS): the count at the cell's left, the picture, the chosen pile inverted, the dotted outline of a drag */
 .org12 .opile { display: flex; align-items: flex-end; gap: 0; cursor: default; touch-action: none; user-select: none; }
 .org12 .opile .ocount { width: 14px; padding-left: 0; margin-left: -12px; font: 15px/1 'Mac Chicago 12', Chicago, sans-serif; text-align: left; }
