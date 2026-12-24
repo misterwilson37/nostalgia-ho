@@ -2134,6 +2134,9 @@ function organized20(G, f, merged, nf, orders) {
 const GROUPS21 = { id: 'groups21', title: 'A colony defended by all 20 designs is fought for',
   text: 'A battle held 20 groups of ships, and the colony counted as one, so a colony defended by ships of all 20 of its owner’s designs made 21: the program then gave that side up, and it lost its ships and the colony without a shot being fired. The patch gives the colony a place of its own, so the battle is fought.' };
 const FIXES20 = [
+  // (Jake, 24 Dec 2026, for every version whose saved game goes on by itself: PollNextTurn, 2.0.1's @100eaa; js/skins/classic/ui.js resumeAuto. 3.0.1 and the Mac's 4.0.5 have the same fix in lists of their own)
+  { id: 'autoOpens', title: 'A game saved on Auto Play waits for you',
+    text: 'A game saved while Auto Play was on started playing again as soon as you opened it, once its reports had gone by. The patch opens the Auto Play window first, as you left it: OK plays on, or you can choose to play your own turns.' },
   { id: 'meteorReport', title: 'The meteor report names the meteor shower',
     text: 'A colony wiped out by a meteor shower was reported as “… destroyed your colony”, naming whoever a report ten messages earlier happened to leave behind (where 2.0 itself could crash). The patch reports “A meteor shower destroyed your colony at …”.' },
   { id: 'orgFuelCount', title: 'Organize Ships averages the fuel over every fleet',

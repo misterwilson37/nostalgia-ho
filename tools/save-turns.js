@@ -64,8 +64,8 @@ const SETS = {
   // (5.0.5's games going on by 4.0.5's rules. Alf5's first turn: a fleet refuelled from a Tanker fleet wiped out that turn)
   '405s': { what: 'Mac 4.0.5, games from 5.0.5', pack: 'audit/mac-4.0.5/switched-2026-12-24/saves.tar.xz', tool: 'save-compare-405.js', turns: 22,
     games: (d) => Object.entries(byYear(d, /^(\w+)-(\d{4})(o?)$/)).map(([name, g]) => Object.assign(g, { name, F: 16384 })) },
-  win405s: { what: 'Windows 95 4.0.5, games from 5.0.5', pack: 'audit/win-4.0.5/switched-2026-12-24/saves.tar.xz', tool: 'save-compare-405.js', turns: 22,
-    games: (d) => Object.entries(byYear(path.join(d, 'pinned'), /^(\w+)-(\d{4})(o?)$/)).map(([name, g]) => Object.assign(g, { name, F: 16384 })) },
+  win405s: { what: 'Windows 95 4.0.5, games from 5.0.5 and the Palm', pack: 'audit/win-4.0.5/switched-2026-12-24/saves.tar.xz', tool: 'save-compare-405.js', turns: 49,
+    games: (d) => Object.entries(byYear(path.join(d, 'pinned'), /^(\w+)-(\d{4})(o?)$/)).map(([name, g]) => Object.assign(g, { name, F: 16384, opts: { LimW: ['--at=Dash'], KilW: ['--at=Spot'] }[name] })) },
   505: { what: 'Mac 5.0.5', pack: 'audit/mac-5.0.5/turns-2026-12-24/saves.tar.xz', tool: 'save-compare-505.js', turns: 185, games: (d) => Object.entries(byYear(d, /^(\w+)-(\d{4})()$/)).map(([name, g]) => Object.assign(g, { name, F: 0 })) }, // (nothing pinned: its dice are in the file)
   '505o': { what: 'Mac 5.0.5, a person’s orders', pack: 'audit/mac-5.0.5/orders-2026-12-24/saves.tar.xz', tool: 'save-compare-505.js', turns: 103,
     games: (d) => Object.entries(byYear(d, /^(\w+)-(\d{4})(o?)$/)).map(([name, g]) => Object.assign(g, { name, F: 0, step: name === 'Juliet' ? 30 : 10 })) }, // (Juliet: 30 years a turn)

@@ -6209,7 +6209,7 @@ window.HOMAC12 = {
     if (G() && name === 'forceend' && V2 && H().rules(G()).id === 'mac20') return forceEnd20(x[0], x[1]);
     if (G() && name === 'chat') return V2 && H().rules(G()).cannedChat && H().rules(G()).cannedChat.style === 'steps' ? chat20() : chat12();
     if (G() && name === 'radical') return radical12();
-    if (G() && name === 'autoplay') return V2 ? autoPlay20() : autoplay12();
+    if (G() && name === 'autoplay') return V2 || A().keepsAuto() || H().rules(G()).autoOpens ? autoPlay20() : autoplay12(); // (a version that keeps it in the game has 2.0's three choices, in the 1.x looks too)
     if (G() && name === 'dip') return dip12();
     if (G() && name === 'surrender') return surrender12();
     if (!G() || !own()) return false;

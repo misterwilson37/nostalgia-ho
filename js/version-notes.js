@@ -156,6 +156,7 @@ root.HOVERSIONS = {
     ],
     previous: '1.2',
     quirks: [
+      { text: 'A game saved while Auto Play was on plays on by itself as soon as you open it.', fix: 'autoOpens' },
       { text: 'Organize Ships gives every fleet of the design at the star the average fuel used, but counts at most 11 fleets, so with 12 or more fleets the average comes out too high.', fix: 'orgFuelCount' },
       { text: 'The last name of every list the computers draw from never comes up: no Walter or Anne, and no ship called Enterprise, Nightmare, Hardy or Berry.', fix: 'lastName' },
       { text: 'The Windows version misreads the end of a file saved by the DOS version: a player can lose their home world on opening it.', fix: 'dosFile' },
@@ -324,6 +325,7 @@ root.HOVERSIONS = {
     ],
     previous: '1.2',
     quirks: [
+      { text: 'A game saved while Auto Play was on plays on by itself as soon as you open it.', fix: 'autoOpens' },
       'Organize Ships gives every fleet of the design at the star the least fuel used among them, and leaves their orders alone (as 1.2).',
       'A new fleet made in Organize Ships is loaded with colonists, so splitting an empty colony fleet away from your colonies refills part of it.',
       'Players who are out still play their turn: their money still earns interest and their research goes on.',
@@ -370,6 +372,7 @@ root.HOVERSIONS = {
     ],
     previous: '1.2',
     quirks: [
+      { text: 'A game saved while Auto Play was on plays on by itself as soon as you open it.', fix: 'autoOpens' },
       { text: 'Organize Ships gives every fleet of the design at the star the average fuel used, but counts at most 7 fleets (the window has eight piles), so with 8 or more fleets the average comes out too high.', fix: 'orgFuelCount' },
       'Organize Ships clears the orders of every fleet of that design at the star, even one you left alone.',
       'A new fleet made in Organize Ships is loaded with colonists, so splitting an empty colony fleet away from your colonies refills part of it.',
