@@ -330,12 +330,14 @@ function toGame(HO, buf, opts) {
     p.face = F.gms.face[i];
     const st = F.gms.status[i];
     p.alive = st < 4; p.dying = st === 5;
+    // (3: "the computer plays for me": the turn plays for that person, the 2.0's FUN_00119f18 @11a166 calling FUN_0011302c)
+    if (st === 3 && p.human) p.auto = true;
     p.start = p.skill = STARTS[F.gms.start[i]] || 'normal';
     p.homeStar = F.glx.homes[i];
     if (!P) return;
     p.savings = P.money; p.metal = P.metal; p.oInc = P.income; p.oInterest = P.interest; p.lastGross = P.income; p.lastInterest = P.interest;
     // the panel's changes since last year (+4 money, +0xc income, +0x14 metal: ComputeIncomeAndPopulation, as js/ho2-save.js reads a PC's)
-    p.chg = { money: P.moneyKept, income: P.incomeKept, metal: P.l14 };
+    p.chg = { money: P.moneyKept, income: P.incomeKept, metal: P.l14 }; p.gain20 = P.l14;
     p.female = F.gms.iconSet[i] === 20; // (the Amiga's 20, a PC's 500: js/ho2-save.js)
     if (!p.alive) p.outYear = st >= 2000 ? st : G.year;
     p.homeT = P.homeT / 10; p.homeG = P.homeG / 100;
@@ -468,12 +470,13 @@ function fromRemake(HO, G, le) {
     gms.iconSet[i] = keep.iconSet ? keep.iconSet[i] || 0 : 0;
     // +0x2aa: set when the player enters the year (@1099ba), cleared by the turn (FUN_0011b044 @11b122): kept in the same year
     gms.w2aa[i] = keep.w2aa && keep.year === G.year ? keep.w2aa[i] || 0 : 0;
-    gms.status[i] = p.alive && !p.surrendered ? (p.dying ? 5 : 1) : 4;
+    gms.status[i] = p.alive && !p.surrendered ? (p.dying ? 5 : p.human && p.auto ? 3 : 1) : 4;
     // the year each player last ended: as read in the same year; after turns, at least the year of the last turn played, as the
     // original's turn raises each one (FUN_0011b044 @11b0f8, done = max(done, year); its own file after the 2030 turn held 2030 for the computers, 23 Dec 2026)
     gms.doneYear[i] = keep.doneYear && keep.year === G.year ? keep.doneYear[i] : Math.max(keep.doneYear ? keep.doneYear[i] : 0, G.year - 10);
     gms.start[i] = Math.max(0, STARTS.indexOf(p.start || p.skill || 'normal'));
-    if (!same && table && G.year > 2000) gms.cmp[i] = table[p.id].map(v => Math.round(v));
+    // (figure 2, the planets, is the record's budget rows, +0x20, Savings and Technology among them: FUN_00119f18's turn, the 2.0 @11a... (all.c 9731))
+    if (!same && table && G.year > 2000) gms.cmp[i] = table[p.id].map((v, k) => Math.round(v) + (k === 2 && v >= 0 ? 2 : 0));
   });
   const S = Math.round((G.W || 17.5) * 2);
   const glx = { version: 0x200, S, shape: keep.shape || 2, density: keep.density || 1, size: keep.size || 1, iq: keep.iq || 2,
@@ -526,7 +529,8 @@ function fromRemake(HO, G, le) {
         // leg's turns: with 0 the original counts on past it and the fleet never arrives. A fleet read from a file keeps its own figures
         // while its orders are those it was read with.
         const V = Math.max(1, d.V || 1), turnsOf = (L) => Math.trunc((L + V - 1) / V), dist = (a, b) => Math.round(HO.starDist(G, a, b));
-        const kept = f.flt20 && f.flt20.star === rec.star && f.flt20.next === (f.to != null ? f.to : f.dest) && f.flt20.dest === fin ? f.flt20 : null;
+        // (only while the game is in the file's year: a fleet under way matches its old record after a turn too, and its turns have gone down)
+        const kept = same && f.flt20 && f.flt20.star === rec.star && f.flt20.next === (f.to != null ? f.to : f.dest) && f.flt20.dest === fin ? f.flt20 : null;
         if (f.to != null) {
           const v = Math.max(1, HO.fleetSpeed ? HO.fleetSpeed(G, f) : d.V), after = [f.to].concat(f.path || []);
           const rest = after.slice(1).map((x, k) => dist(after[k], x));
@@ -544,7 +548,9 @@ function fromRemake(HO, G, le) {
     const P = {
       // (+4, +0xc, +0x18, the panel's "(+ ...)": kept as read while the game is in the file's year; else the remake's last change)
       money: Math.round(p.savings), moneyKept: kept(0, 'money'), income: Math.round(p.oInc || 0), incomeKept: kept(1, 'income'),
-      metal: Math.round(p.metal), l14: kp.l14 || 0, metalKept: kept(2, 'metal'), interest: Math.round(p.oInterest || 0),
+      // (+0x14: the metal the turn brought in, mined and recovered, cleared as the turn begins (the 2.0's FUN_00119f18 @11a192, added
+      // @11a9f2 and @11ab04): rules-dos gain20)
+      metal: Math.round(p.metal), l14: same && kp.l14 != null ? kp.l14 : Math.round(p.gain20 || 0), metalKept: kept(2, 'metal'), interest: Math.round(p.oInterest || 0),
       // room for slots and fleets: an Amiga file's own (its New Game leaves spare room), else just what is in use. The Amiga 2.1 refused
       // a converted DOS game whose second player had room for 7 slots and 6 in use, and took the same game with room for 6 (FS-UAE, 23 Dec 2026)
       nSlots: slots.length, slotRoom: Math.max(slots.length, sameKind ? kp.slotRoom || 0 : 0, 1),
@@ -589,6 +595,20 @@ function fromRemake(HO, G, le) {
     planetType(gms, glx, pl.plr, pl.flt, v, j, i);
     if (G.year === 2000 && v.pic === 14) v.pic = 15; // New Game's picture of an unexplored star (the English 2.1's file), until the first End Turn
   }));
+  // each star's strongest player this turn, after a turn (NoteShipPowers, the 2.0's FUN_0011c928, called for each player in turn by the
+  // turn, all.c 9723, after every star is cleared to -1, 0, 0 @9620): the last player in the file's order with power there above 0;
+  // +0x10 its Scouts' and Fighters' attack, +0x14 all its ships' and, at its own colony, the planet's ((people + 49) / 50 x (Weapons + 1)^2
+  // / 125). CalcShipPower (FUN_00118446) counts the fleets whose star (+0xa) is this one, and a fleet of Satellites only with +0x18 0.
+  if (!same && G.year > 2000) glx.stars.forEach((st, j) => {
+    st.tOwner = -1; st.tPow = 0; st.tPow2 = 0;
+    players.forEach((pl, i) => {
+      let a = 0, b = 0;
+      for (const f of pl.flt) { const d = pl.plr.designs[f.design]; if (f.star !== j || !d || (d.cls === 3 && f.w18)) continue; const x = f.count * d.att; b += x; if (d.cls <= 1) a += x; }
+      const sl = st.owner === i ? pl.plr.slots.find(q => q.star === j) : null;
+      if (sl) b += Math.trunc(Math.trunc((sl.pop + 49) / 50) * Math.pow(Math.trunc(pl.plr.tech[2] / 100) + 1, 2) / 125);
+      if (b > 0) { st.tOwner = i; st.tPow = a; st.tPow2 = b; }
+    });
+  });
   return { le: false, name: G.galaxyName || 'Galaxy', gms, glx, players, battles: [] };
 }
 // the decoded records -> bytes (the Amiga's layout; le: a PC's)

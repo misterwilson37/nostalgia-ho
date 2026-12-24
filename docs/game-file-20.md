@@ -461,6 +461,43 @@ person's reports with the original's next file.
 
 In the new game of seed 11 the years 2120 to 2140 are left out: one of its files was copied while the program was writing it. A won game goes on in the remake as in the program.
 
+**The Amiga's German 2.0, begun 24 Dec 2026** (job 4 of `docs/briefs/saved-games.md`). The same method. The program on the disk is crunched, so the
+private repo's `emulators/amiga/pinned/make.py` rebuilds it as a plain hunk executable (the relocations found by running the decruncher at
+two sets of addresses) and points RND's two thunks (0x110f30, 0x11d5ec, every draw of the engine) at a routine added to the code, and the
+five draws of MakeResultMessages after a battle (0x11f700 to 0x11fdba) at the thunk. A battle's own draws stay the program's, from the seed
+in its record (the clock: @11db2e, @11dca6); the remake fights each duel from that seed with `amigaRnd`. The rebuilt program with no change
+opened DEMARS.HO! the same as the original to the pixel. Then
+
+`node tools/save-compare-amiga.js <F> <save of year T> <save of year T+10> [more …]`
+
+(job 3's `fields()`, read big-endian; both patches of the remake made in memory, as `save-compare-20.js` makes them). The saves are kept
+in the private repo, `audit/game-files-20/pinned-16384/`.
+
+| Amiga 2.0, begun from | F | Turns | Fields compared | Differ |
+|---|---|---|---|---|
+| its own DEMARS.HO! of 2010 (the person and one computer), no orders, 2010 to 2040 | 16384 | 3 | 3,232 | 0, with the income below taken as the program has it |
+
+What the turns found (24 Dec 2026):
+
+- **The income.** The 2.0 (and the English 2.1, @11d0ec) takes the logarithm in a colony's income as a whole number: ComputeIncomeAndPopulation
+  @11bf54-11bf80 converts ln(isqrt(people)) back to an integer (0x129b3a, a truncation) before it multiplies, so the income is
+  `max(1, trunc(ln(isqrt(u)))) × u / 76 − …` where rules-dos's `incomeU` keeps the fraction. That is the money gap of $3,915 seen before:
+  in DEMARS's first turn the remake paid Pilot $7,548 more and André $2,397 more. `incomeU` is in `js/rules-dos.js` (job 3's), and
+  `pass2_20` calls it directly, so the Amiga can't change it from its own ruleset: given to Jake for job 3. With it truncated (in memory,
+  for trying), every field of the three turns agrees.
+- **The writer** (`js/gamefile20.js`, fixed): after a turn, PLR +0x14 is the metal the turn brought in (cleared as the turn begins, the 2.0's
+  FUN_00119f18 @11a192, added by the mining @11a9f2 and the scrapping @11ab04: rules-dos `gain20`), not the figure read from the old file;
+  Compare Players' figure 2 counts the budget rows with Savings and Technology (+0x20, as `ho2-write.js` writes it); each star's
+  strongest player is worked out again (NoteShipPowers, FUN_0011c928: every star cleared to −1 first, the last player in the file's order
+  with power there kept; CalcShipPower counts a fleet of Satellites only with +0x18 0); a fleet under way no longer keeps the leg's turns of
+  the file it was read from after a turn; the header's status 3 ("the computer plays for me", the turn's FUN_0011302c @11a176) is read as
+  the remake's Auto Play and written back.
+- **After a battle** (2040 to 2050, André's Scout at Gedi): the remake writes no battle record and no view's battle (+0x14, +0x28) of its own
+  yet (step 3 of job 4). The losers' estimates (+0x16 to +0x22) take their draws from MakeResultMessages, which the first patch left on the
+  battle's stream; now pinned (the years from 2050 are being played again). And MakeResultMessages raises the defender's metal defence
+  (+0x4b0: to 70 if it lost, then at least 40, then plus 10 up to +0x4ae) whenever the colony had people, a person's too; rules-dos's
+  `battle20` does it for a computer only (`q.ai.v12`): given to Jake for job 3.
+
 **Mac 2.0.1, done 24 Dec 2026**, the same way and with the same tool (private repo, `emulators/system75/ho20-pinned/`; the saves, `audit/mac-2.0.1/pinned-2026-12-24/`). 142 turns, about 450,000 fields, all exact in every field compared,
 with the dice at 3000, 8192, 16384, 24576 and 30000: five games of one person and one to five computers, small to large, from 2000 to 2700; three people and two computers; and the 2460 game edited so that nobody has metal or money,
 the person wipes out three computers in one turn and plays on, and the person is worn down and out. All of them on Auto Play. The two faults it showed, and one in the writer: `docs/mac201-findings.md`, "Found by playing the same saves in both".
@@ -541,5 +578,5 @@ time, in about 40 seconds, and says which field of which turn differs. A new ver
 - Written out after the remake has played a turn: the file keeps the reports and battles it was read with. A remake report holds
   only its text, so writing the remake's own would mean reading each text back into the program's code; and its battles were fought
   with the remake's draws, which the original's review can't repeat.
-- The money gap of $3,915 in one turn and the shields level (above), if they aren't only the draws: not compared with fixed dice;
-  the faults found in 1.2F's turns on 23 Dec 2026 (research shares among them) may be what it was (the other session's note).
+- ~~The money gap of $3,915 in one turn~~ found 24 Dec 2026 with fixed dice: the Amiga truncates the logarithm in the income ("Comparing
+  games exactly", the Amiga); the fix is in rules-dos's `incomeU`, given to Jake for job 3. The shields level: not seen yet in the fixed-dice turns.
