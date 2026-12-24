@@ -73,7 +73,7 @@ Every routine in SPACEHO.EXE, the Windows 95 program of Spaceward Ho! 4.0.5 (Del
 | `FUN_00433977` @433977 | `MaintainKillStars` @c1040 | MaintainKillStars | Rule, implemented | js/rules-405.js maintainKillStars |
 | `FUN_00433c52` @433c52 | `TerraformMineStars` @c11fa | TerraformMineStars | Rule, implemented | js/rules-405.js terraformMineStars |
 | `FUN_0043427a` @43427a | `SurrenderIfDesired` @c177a | SurrenderIfDesired | Rule, implemented | js/rules-405.js processSurrenders |
-| `FUN_00434534` @434534 | `ScrapFleetsAndTypes` @c1920 | ScrapFleetsAndTypes | Rule, implemented | js/rules-405.js scrapFleetsAndTypes |
+| `FUN_00434534` @434534 | `ScrapFleetsAndTypes` @c1920 | ScrapFleetsAndTypes | Rule, implemented | js/rules-405.js scrapFleetsAndTypes, autoScrapTypes (past 15 types, 24 Dec 2026) |
 | `FUN_00434dad` @434dad | `SpendTechMoney` @c1d74 | SpendTechMoney (research, tech reports) | Rule, implemented | js/rules-405.js spendTechMoney, research |
 | `FUN_004357fc` @4357fc | `MoveShips` @c272e | MoveShips; a leg's fuel (+0x14) added to the fuel used (+6) on arrival | Rule, implemented | js/rules-405.js moveShips, departs, engine movement, rules-301 fleetArrives |
 | `FUN_00435dc3` @435dc3 | `CheckFleetDestination` @c2a58 | CheckFleetDestination | Rule, implemented | js/rules-405.js replanFleet |
@@ -91,7 +91,7 @@ Every routine in SPACEHO.EXE, the Windows 95 program of Spaceward Ho! 4.0.5 (Del
 | `FUN_00438a0f` @438a0f | `DetectBigBattles` @c4942 | DetectBigBattles | Rule, implemented | js/rules-405.js detectBigBattles |
 | `FUN_00438b77` @438b77 | `SetPlanetDisplayValues` @d000c | SetPlanetDisplayValues | Rule, implemented | js/rules-405.js setPlanetDisplayValues |
 | `FUN_00438e90` @438e90 | `SetPlanetTypesForMap` @d01a2 | Map refresh after the turn | Interface | display |
-| `FUN_00438f47` @438f47 | `SetPlanetTypesForStar` @d020a | SetPlanetTypesForStar (the Mac's name): the picture a star shows on the map, by owner, gravity, temperature, profit and nova; jokes: a Christmas picture on 25 December, and pictures 0xc2b / 0xc2c for a colony making $30,000 or more of a player named Peter or Howard. (It had been read as birthday jokes.) | Interface | map pictures; the Christmas picture (w95, mac4) and Windows' Peter and Howard pictures (w95) are built; the Mac's are Hoedown's |
+| `FUN_00438f47` @438f47 | `SetPlanetTypesForStar` @d020a | SetPlanetTypesForStar (the Mac's name): the picture a star shows on the map, by owner, gravity, temperature, profit and nova; jokes: a Christmas picture on 25 December, and pictures 0xc2b / 0xc2c for a colony making $30,000 or more of a player named Peter or Howard. (It had been read as birthday jokes.) | Interface | map pictures; the Christmas picture (w95, mac4) and Windows' Peter and Howard pictures (w95) are built; the Mac's too, in colour (24 Dec 2026: its C leaves out the depth test @d0344); in black and white they are Hoedown's |
 | `FUN_00439558` @439558 | `ExploreStar` @d05c6 | ExploreStar (963/964) | Rule, implemented | js/rules-405.js exploreStar |
 | `FUN_004397ba` @4397ba | `ColonizeStar` @d0720 | ColonizeStar | Rule, implemented | js/rules-405.js settle |
 | `FUN_00439bf7` @439bf7 | `DecolonizeStar` @d0a70 | DecolonizeStar | Rule, implemented | js/rules-405.js decolonize |
@@ -101,7 +101,7 @@ Every routine in SPACEHO.EXE, the Windows 95 program of Spaceward Ho! 4.0.5 (Del
 | `FUN_0043adac` @43adac | `DetermineNextFourRadChoices` @d13de | Deals the radical hand (weights 0x59cf10) | Rule, implemented | js/rules-405.js dealHand |
 | `FUN_0043b08a` @43b08a | `NoteShipPowers` @d15ac | NoteShipPowers (written, never read) | Not a rule | nothing reads it |
 | `FUN_0043b243` @43b243 | `CheckPlateaux` @d1706 | Population milestones | Rule, implemented | js/rules-405.js milestones |
-| `FUN_0043b47f` @43b47f | `SaveGraphInfo` @d1852 | History graph data | Interface | the remake's history graph |
+| `FUN_0043b47f` @43b47f | `SaveGraphInfo` @d1852 | History graph data | Interface | the remake's history graph; the technologies' standing as the program's (`rs.graphStanding`), 372 of 372 years as its History file (24 Dec 2026) |
 | `FUN_0043bd5f` @43bd5f | `DoGameEndStuff` @d1ef0 | DoGameEndStuff | Rule, implemented | js/rules-405.js doGameEndStuff |
 | `FUN_0043bf98` @43bf98 | `CheckForWinner` @d2022 | CheckForWinner | Rule, implemented | js/rules-405.js checkElimination |
 | `FUN_0043c1ec` @43c1ec | `CalcCurGameRating` @d21c2 | Win difficulty rating (-1 after cheating) | Rule, implemented | js/rules-405.js winDifficulty |

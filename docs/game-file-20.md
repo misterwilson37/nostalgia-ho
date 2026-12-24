@@ -50,7 +50,7 @@ without the originals' files. The originals' saves used below are in the private
 - **Found with it, for every `.HO!` too:** who is out and who has won is told when the player opens the turn, not at End Turn (`CheckEndGame @100702`, the record's +0x40; DOS the same): the remake now adds those reports.
   A game won in an earlier year goes on, as the originals let it (`G.wonFile`).
 - ~~Open: writing one, for the original to open~~ done 23 Dec 2026, next section.
-- ~~3.0.1's (`SH3¶`) files~~ read and written since 23 Dec 2026 ("Mac 3.0.1", below). **Open:** 4.0.5's (`SH4¶`), told apart and refused; the remake's own games end at the win, where the originals can be played on.
+- ~~3.0.1's (`SH3¶`) files~~ read and written since 23 Dec 2026 ("Mac 3.0.1", below). 4.0.5's (`SH4§`) since 24 Dec 2026 ("Mac 4.0.5", below). **Open:** 4.0.1's and 5.x's, told apart and refused; the remake's own games end at the win, where the originals can be played on.
 
 ## There and back: Mac 1.2 and 2.0.1, DOS and Windows 2.0 (23 Dec 2026, `js/ho2-write.js`)
 
@@ -83,7 +83,7 @@ Jake: "you should be able to start a game in 1.2 and move it to the remake and t
 
   Metal is the same to the unit after a turn in each; money and income are the same or a few dollars apart, as a colony's growth is drawn at random (two copies in the remake differ as much).
 - **Checked without the originals** by `node tools/saves-check.js [turns] [files]`: games under each of the three rulesets, played with orders, queues and messages, written, read back, compared and played on.
-- ~~Mac 3.0.1's (`SH3¶`) saved games~~ done 23 Dec 2026, next section. **Open:** 4.0.5's (`SH4¶`), neither read nor written; none is in hand, one has to be made in the emulator.
+- ~~Mac 3.0.1's (`SH3¶`) saved games~~ done 23 Dec 2026, next section; ~~4.0.5's~~ done 24 Dec 2026, "Mac 4.0.5" below.
 
 ## Mac 3.0.1 (23 Dec 2026, `js/ho3-save.js`)
 
@@ -239,3 +239,24 @@ It is still open in `docs/STATUS.md`.
 - The colony room that the Amiga refused (2 above): why.
 - Reports into the remake's inbox; multi-star paths written out; what is known of other players.
 - The money gap of $3,915 in one turn and the shields level (above), if they aren't only the draws.
+
+## Mac 4.0.5 (24 Dec 2026, `js/ho4-save.js`)
+
+The same promise as 3.0.1's: either way and back, and a game nobody touched comes out the same file, byte for byte.
+
+- **The file** (type `SH4§`, creator `SH4Æ`; the layout, field by field, is at the top of `js/ho4-save.js`): one data fork, big-endian, its players' records, fleets and views packed.
+- **The History file** (type `SH4h`, "<galaxy> History"): the battles and the Graph History are not in the game but in a second file, which 4.0.5 keeps **in its own folder** (`CreateAndOrOpenHistoryFile`
+  @1408dc) and knows by the galaxy's number (+0x1b6 of the game's file, the History's first long). The remake reads it when it is on the same disk or in the same zip, and writes both on the disk it exports: put the
+  History in the program's folder first. Without it the game opens all the same, with no battles to review and an empty graph.
+- **Battles** are the two sides and a seed, fought again to be reviewed (`refight405`). All 89 battles of four games played with the program's real dice end as its records say (rounds, winner, ships and people left,
+  metal), and the 73 of a game with pinned dice.
+- **Checked:** 192 of 4.0.5's own files read and written back, byte for byte; five History files the same; four games begun in the remake opened and played on in the running 4.0.5 (Basilisk II, System 7.5.3); Open, "Its own
+  look" and Export in the browser, the exported disk's two files the same as those put in. `node tools/saves-check.js --only=mac405`.
+- **Not covered:** a game with passwords or several people at the keyboard was not made in 4.0.5; Windows 4.0.5's files and Mac 4.0.1's are not read.
+
+### Comparing 4.0.5's games exactly
+
+`tools/save-compare-405.js`, as `tools/save-compare.js` for 3.0.1: a copy of 4.0.5 whose dice always give the same share of their range (`emulators/system75/ho-save/pinned-405/` in the private repo) saves every
+year, Auto Play giving the human's orders; the remake opens each save, plays the turn with its dice pinned the same, and every field of the two files is compared (2,800 to 11,700 a turn), the reports too. **373 turns of
+five games (2000 to 2700 or 2930, 4 to 7 players, dice at 0, 1/4, 1/2, 3/4 and the top) are all exact**, and so are 372 players' years of technology standings in the graph. The comment at the top of the tool lists the few bytes not
+compared. What it found is in `docs/status-mac405.md`, "Found by playing the same saves in both".

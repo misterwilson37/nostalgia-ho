@@ -1926,6 +1926,7 @@ function pass2(G) {
     milestones(G, p);
     doGameEndStuff(G, p);
     if (!p.out405) pactNews405(G, p);
+    p.stand301 = E.graphStanding(G, p); // (SaveGraphInfo @d1852 ends the player's second pass, as 3.0.1's; engine recordHistory)
     for (const sid of colSlots(G, p)) restoreStarsBars(G, p, G.stars[sid]);
     setPlanetDisplayValues(G, p);
   }
@@ -2189,6 +2190,9 @@ function canned405(words) {
   const P = w.prompts || ['Send Message\nTo Whom?', 'Saying What?', 'Which Star?', 'When?', 'Who?', 'Where?'];
   const star = [[P[2], 'nearby']], who = [[P[4], 'players']];
   return E.cannedSteps({
+    // CONFIRMED (GetReportString @1507d4, FUN_0046ec5a): "I like you" to the one named (STR# 6170.19, its string 0x533.18), and My Stats told
+    // against the reader's own home, as every planet's gravity and temperature is
+    you: 'you', fromHome: true,
     base: 0x40e, order: order405, explore: (G, q, sid) => exploreStar(G, q, sid),
     // (My Stats, 0x419: Mac DoOneTurn @c0142 puts the sender's home gravity and temperature in the receiver's header (+0x77c, +0x7a4): a human's
     // players list then shows them under the sender's name, as for a best buddy)
@@ -2748,7 +2752,7 @@ E.registerRules('405', Object.assign({}, D, {
   // the turn: pass 1 for every player (economy, which runs it all on its
   // first call of a step), the moves, the battles, then the novas and pass 2
   // (pass2, run in the refuel slot)
-  economy, planInPass1: true, pactsHeld, pacts405, holdPacts, economyForAll: true, surrenderInPass1: true, afterMovement: null, refuel: pass2, randomEvents: (G) => { if (G.meteors) G.meteors = {}; },
+  economy, graphStanding: true, planInPass1: true, pactsHeld, pacts405, holdPacts, economyForAll: true, surrenderInPass1: true, afterMovement: null, refuel: pass2, randomEvents: (G) => { if (G.meteors) G.meteors = {}; },
   disposable: O.disposable, projected, underfunded: undefined, battle, battleEverywhere: true,
   // CONFIRMED (FUN_004357fc): arrivals as 3.0.1's (js/rules-301.js)
   fleetArrives: (G, f) => R301().fleetArrives(G, f), arrivalSays: () => false, exploresInPass2: true, joinKeepsFuel: true, comingFinal: 'live', battlesByStar: true, fleetsInOrder: (G) => order405(G).flatMap(p => fleetList(G, p)), canColonize: () => false, colonyShipUsedUp: false,

@@ -127,13 +127,14 @@ function reportOf(X, p, r) {
     const o = off(c), w = d.getInt16(o); if (k === 'W') return String(w); if (k === 'L') return String(d.getInt32(o)); if (k === 'N') return num(d.getInt32(o)); if (k === 'M') return num(w); if (k === 'H') return num(w * 32768 + d.getInt16(o + 2)); if (k === 'T') return pstr(r, o, REPORT - o);
     if (k === 'G') return HO.gravToken(code === 1049 ? trunc(w * 100 / Math.round(p.homeG * 100)) : w); if (k === 'C') return HO.tempToken(w + 720 - (code === 1049 ? Math.round(p.homeT * 10) : d.getInt16(o + 2)));
     if (k === 'K') return RS().techName(TECHS[code - 1003], w) || ''; if (k === 'J') return TJ[w] || '';
-    if (k === 'P') { const q = who(o); if (!q) bad = true; return q ? q.name : ''; }
+    if (k === 'P') { if (o === 2 && YOU.has(code) && X.to(w) === p.id) return 'you'; const q = who(o); if (!q) bad = true; return q ? q.name : ''; }
     const s = G.stars[w]; if (s && !star) star = s; if (!s && code !== 1018) bad = true; return s ? s.name : 'hyperspace';
   }); if (bad) return null;
   const o = typeof e[2] === 'function' ? e[2]({ G, p, star, who, d, battle: (o) => X.battle(o === 4 ? d.getInt32(4) : d.getInt16(o)) }) : e[2], opt = Object.assign({}, star ? { star: star.id } : null, o); for (const k in opt) if (opt[k] === undefined) delete opt[k];
   return [text, opt];
 }
 const RE = REPORTS.map(e => { const t = []; return { e, t, re: new RegExp('^' + e[1].replace(/[.*+?^$()|[\]\\]/g, '\\$&').replace(TOKEN, (_, k, c) => { t.push([k, off(c)]); return { S: '(.+?)', P: '(.+?)', K: '(.+?)', J: '(.+?)', W: '(-?\\d+)', L: '(-?\\d+)', N: '(-?[\\d,]+K?)', M: '(-?[\\d,]+K?)', H: '(-?[\\d,]+K?)', T: '(.*?)', G: '(-?\\d+\\.\\d\\dG)', C: '(-?\\d+\\.\\d°F)' }[k]; }) + '$') }; });
+const YOU = new Set([0x410, 0x411, 0x420, 0x421, 0x44f]); // (GetReportString @151256: the reader himself is "you", STR# 6170.19)
 const digits = (t) => (+String(t).replace(/[^\d]/g, '') || 0) * (/K$/.test(t) ? 1000 : 1) * (/^-/.test(t) ? -1 : 1);
 // a report of the remake's back in the program's 48 bytes, or null (N: the remake's player -> the program's; bid: a replay's id -> its number)
 function recordOf(G, p, m, N, bid) {
@@ -145,9 +146,9 @@ function recordOf(G, p, m, N, bid) {
     t.forEach(([k, o], i) => {
       const v = x[i + 1], n = digits(v);
       if (k === 'S') { const s = m.star != null && G.stars[m.star] && G.stars[m.star].name === v ? G.stars[m.star] : G.stars.find(s => s.name === v); if (s) d.setInt16(o, s.id); else if (v === 'hyperspace') d.setInt16(o, -1); else ok = false; }
-      else if (k === 'P') { const g = ['Everyone', 'Your Allies', 'Your Buddies'].indexOf(v), q = g >= 0 ? G.players.length + g : N[(G.players.find(q => q.name === v) || {}).id]; if (q == null) ok = false; else if (o === 4) d.setInt32(4, q); else d.setInt16(o, q); }
+      else if (k === 'P') { const g = ['Everyone', 'Your Allies', 'Your Buddies'].indexOf(v), q = o === 2 && v === 'you' && YOU.has(e[0]) ? N[p.id] : g >= 0 ? G.players.length + g : N[(G.players.find(q => q.name === v) || {}).id]; if (q == null) ok = false; else if (o === 4) d.setInt32(4, q); else d.setInt16(o, q); }
       else if (k === 'N' || k === 'L') d.setInt32(o, n); else if (k === 'H') { d.setInt16(o, trunc(n / 32768)); d.setInt16(o + 2, n % 32768); } else if (k === 'T') putS(r, o, REPORT - o, v, true); else if (k === 'K') return; else if (k === 'J') { const j = TJ.indexOf(v); if (j < 0) ok = false; d.setInt16(o, j); }
-      else if (k === 'G') d.setInt16(o, e[0] === 1049 ? Math.round(n * p.homeG) : n); else if (k === 'C') { const h = Math.round(p.homeT * 10); d.setInt16(o, n - 720 + h); if (e[0] !== 1049) d.setInt16(o + 2, h); } else d.setInt16(o, n);
+      else if (k === 'G') d.setInt16(o, e[0] === 1049 ? Math.ceil(n * Math.round(p.homeG * 100) / 100) : n); else if (k === 'C') { const h = Math.round(p.homeT * 10); d.setInt16(o, n - 720 + h); if (e[0] !== 1049) d.setInt16(o + 2, h); } else d.setInt16(o, n);
     }); if (!ok) continue;
     if (m.battle != null && /^10(11|3[567])$/.test(e[0])) { const b = bid(m.battle); if (e[0] === 1035 || e[0] === 1036) d.setInt16(12, b == null ? -1 : b); else d.setInt32(4, b == null ? -1 : b); }
     if (e[0] === 1074) d.setInt16(2, N[p.id]); // ("You have just been eliminated": the player's number, which the words don't show)
