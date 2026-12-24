@@ -39,7 +39,7 @@ put('battle',floodwhite(sheet.crop((158,102,198,142))))
 for k in range(7):
     a=np.array(sheet.crop((20+82*k,528,60+82*k,568)).convert('L'));o=np.zeros((40,40,4),np.uint8);o[...,3]=np.where(a<128,255,0)
     put(f'pmask{k}',Image.fromarray(o))
-put('icecap',sheet.crop((116,60,156,100)))
+put('icecap',keywhite(sheet.crop((116,60,156,100)),255))  # (its white is left out: transparent mode, FUN_10090170; seen in the running 5.0.5)
 put('hot',sheet.crop((116,18,156,58)))
 for k in range(5): put(f'metal{k}',keywhite(sheet.crop((6+42*k,335,46+42*k,375))))
 def nomag(im):  # (and the sheet's purple divider, 148,64,191, at the right edge)

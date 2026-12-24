@@ -138,6 +138,8 @@ const infoOff = () => de.classList.contains('m5noinfo');
 const setInfo = (on) => { de.classList.toggle('m5noinfo', !on); const a = A(); if (a && a.G) { a.resize(); a.draw(); } };
 const boxOff = () => de.classList.contains('m5nobox');
 const setBox = (on) => { de.classList.toggle('m5nobox', !on); const a = A(); if (a && a.G) a.draw(); };
+// a game opens on the budget's first colony, the newest (FUN_1005c650, asked for star -1; seen in the running 5.0.5 in four games, 24 Dec 2026)
+T.openingSel = (G, me) => { const p = G.players[me], rs = H().rules(G), L = rs.slots301 ? rs.slots301(G, p).filter(k => typeof k === 'number') : []; return L.length ? L[0] : G.stars[p.homeStar].owner === me ? p.homeStar : (H().colonies(G, me)[0] || G.stars[p.homeStar]).id; };
 T.menuLayout = {
   // (the Apple menu: MENU 128; the page's Ho! button stands in its place, its own items after these two)
   File: [[lab('New Local Game…'), 'Game/New game…', null, null, null], [lab('Open Local Game…'), () => A().importGame(), null, null, null, 'O'], [lab('Connect To Server...'), () => {}, null, null, dim], '-',
@@ -293,7 +295,7 @@ function barShades(c16) {
   if (mx > mn) { const d = mx - mn; h = mx === r ? (g - b) / d : mx === g ? 2 + (b - r) / d : 4 + (r - g) / d; h = ((h / 6) % 1 + 1) % 1; }
   const rgb = (hh, ss, vv) => { const i = Math.floor(hh * 6), f = hh * 6 - i, p = vv * (1 - ss), q = vv * (1 - ss * f), t = vv * (1 - ss * (1 - f));
     return [[vv, t, p], [q, vv, p], [p, vv, t], [p, q, vv], [t, p, vv], [vv, p, q]][i % 6]; };
-  const w = 50000 / 65535, css = (c) => `rgb(${c.map(x => Math.round((x * 65535 * w + 65535 * (1 - w)) / 257)).join(',')})`;
+  const w = 50000 / 65535, css = (c) => `rgba(${c.map(x => Math.round(x * 255)).join(',')},${w})`;
   return { bf: css(rgb(h, s0, v)), bl: css(rgb(h, s0 / 2, v)), bd: css(rgb(h, s0, v / 2)) };
 }
 const setShades = (r, c16) => { const x = barShades(c16); r.style.setProperty('--bf', x.bf); r.style.setProperty('--bl', x.bl); r.style.setProperty('--bd', x.bd); };
@@ -301,11 +303,9 @@ const setShades = (r, c16) => { const x = barShades(c16); r.style.setProperty('-
 const hueRGB = (h16) => { const h = h16 / 65536, i = Math.floor(h * 6), f = h * 6 - i;
   return [[1, f, 0], [1 - f, 1, 0], [0, 1, f], [0, 1 - f, 1], [f, 0, 1], [1, 0, 1 - f]][i % 6].map(x => Math.round(x * 65535)); };
 const per1000 = (x) => Math.max(0, Math.min(1000, Math.round((x || 0) * 1000)));
-// 'TBAR' is drawn on PICT 10000's blue, so there the blend (OpColor 50000) is the fill's opacity over what is under it (style.css): the
-// shades are set unblended. A hue's light shade halves its saturation, its dark halves its value, as barShades.
+// (the blend, OpColor 50000, is the shades' own opacity: over the white, and over PICT 10000's blue in 'TBAR'.) A hue's light shade halves its saturation, its dark halves its value, as barShades.
 function setShadesOver(r, h16) {
-  const c = hueRGB(h16).map(v => v / 65535), css = (x) => `rgb(${x.map(y => Math.round(y * 255)).join(',')})`;
-  r.style.setProperty('--bf', css(c)); r.style.setProperty('--bl', css(c.map(y => 1 - (1 - y) / 2))); r.style.setProperty('--bd', css(c.map(y => y / 2)));
+  setShades(r, hueRGB(h16));
 }
 const TECH_NAMES = ['Range', 'Speed', 'Weapons', 'Shields', 'Mini', 'Radical'];
 function techBars(B) {
@@ -317,10 +317,11 @@ function techBars(B) {
     r.classList.add('m5row'); r.style.top = U(5 + 14 * i);
     const k = tents[i] ? tents[i].key : HO.TECHS[i];
     setShadesOver(r, 65535 - 15 * per1000(ta[k]));
-    const l = r.querySelector('.blabel'); if (l) { const n = TECH_NAMES[i] || l.textContent; l.textContent = TL(n); if (i < 5 && levels[i] != null) { const lv = document.createElement('span'); lv.setAttribute('translate', 'no'); lv.textContent = ' (' + Math.floor(levels[i]) + ')'; l.append(lv); } }
+    const l = r.querySelector('.blabel'); if (l) { const n = TECH_NAMES[i] || l.textContent; l.textContent = TL(n); if (i === 5) l.style.paddingRight = U(3); /* (a space after it) */ if (i < 5 && levels[i] != null) { const lv = document.createElement('span'); lv.setAttribute('translate', 'no'); lv.textContent = ' (' + Math.floor(levels[i]) + ')'; l.append(lv); } }
     box.append(r);
   });
-  box.append(ticks(133, 64, 5 + 14 * 6 - 7, 'tech'));
+  wholeBars(box, 133, 'tech');
+  box.append(ticks(133, 64, 87, 'tech')); // (cut by the view's foot)
   return box;
 }
 // the ten ticks: FUN_1008aff0 draws them at the bar's left + FUN_100896a0(100, 200 ... 1,000), the last pixel whose entry in the
@@ -328,11 +329,13 @@ function techBars(B) {
 // is not above the value. Matched to the pixel in the OS 9 run (private audit/mac-5.0.5/claude-check/mac505-os9-03-main.png, 9 Dec
 // 2026): budget 33, 52, 66 ... 115 from the left, technology 38, 61, 77 ... 133. (They had been read from the classic panel's grid,
 // which the budget box no longer found once its rows had moved, so its lines were evenly spaced.)
+// a share's length in whole pixels on that same table (FUN_100896a0), for a bar's fill as the panel draws it and as it is dragged
+function pixelOf(width, kind) { const sc = H().barScale(A().G, kind), at = (i) => i >= width ? 1000 : sc.toValue(i / width); return (v) => { let i = 1; for (; i <= width; i++) if (v < at(i)) return i - 1; return width; }; }
+function wholeBars(box, width, kind) { const px = pixelOf(width, kind); box.querySelectorAll('.barrow .fill').forEach(f => { f._px = (v) => { const n = Math.round(v * 1000); return U(n < 1 ? 0 : px(n)); }; const t = f.closest('.track'); if (t && t._v != null) f.style.width = f._px(t._v); }); }
 function ticks(width, left, bottom, kind) {
   const tk = document.createElement('div'); tk.className = 'm5ticks'; tk.setAttribute('aria-hidden', 'true'); tk.style.left = U(left); tk.style.width = U(width); if (bottom) tk.style.height = U(bottom); else tk.style.bottom = '0';
-  const g = A().G, sc = H().barScale(g, kind), gr = H().rules(g).barGrid, n = (gr && gr.n) || 10;
-  const at = (i) => i >= width ? 1000 : sc.toValue(i / width);
-  const pixel = (v) => { let i = 1; for (; i <= width; i++) if (v < at(i)) return i - 1; return width; };
+  const g = A().G, gr = H().rules(g).barGrid, n = (gr && gr.n) || 10;
+  const pixel = pixelOf(width, kind);
   for (let k = 1; k <= n; k++) { const t = document.createElement('i'); t.style.left = U(pixel(Math.round(1000 * k / n))); tk.append(t); }
   return tk;
 }
@@ -372,10 +375,12 @@ function budgetBars(B) {
     else if (tf && mf) { r.classList.add('txt'); const tr = r.querySelector('.track'); if (tr) tr.dataset.evac = A().money(inc); }
     cols.push(r);
   });
+  // (the colonies in the order of the program's own record, the newest first: seen in the running 5.0.5 in four games, 24 Dec 2026)
+  { const rs = H().rules(g), O = rs.slots301 ? rs.slots301(g, p) : null; if (O) { const at = (r) => { const i = O.indexOf(+(ents[rows.indexOf(r)] || {}).star); return i < 0 ? 999 : i; }; cols.sort((x, y) => at(x) - at(y)); } }
   // Savings and Tech stay put above the line; the colonies scroll below it, with Platinum's bar at the right from 2 below the line to
   // the foot (shot 143: the bar's black line at the column's 181, from the line + 2 down, both arrows at the foot, the thumb with its grip)
   const inner = document.createElement('div'); inner.className = 'm5binner';
-  inner.append(ticks(115, 63, 0, 'budget'));
+  inner.append(ticks(115, 63, cols.length ? 41 + 14 * cols.length : 0, 'budget')); // (the axis and the grid stop 7 below the last bar's own 7: FUN_1008aff4)
   top.forEach((r, i) => { r.style.top = U(5 + 14 * i); inner.append(r); });
   const line = document.createElement('i'); line.className = 'm5sep'; line.style.top = U(5 + 14 * 2); inner.append(line);
   const scr = document.createElement('div'); scr.className = 'm5bscr'; scr.style.top = U(5 + 14 * 2 + 1);
@@ -385,6 +390,7 @@ function budgetBars(B) {
   bar.innerHTML = '<i class="tr"><i class="th"></i></i><i class="ar a0"></i><i class="ar a1"></i>'; bar.style.top = U(5 + 14 * 2 + 1);
   barFor(scr, bar, () => 14 * (M5.s || 1));
   inner.append(scr, bar);
+  wholeBars(inner, 115, 'budget');
   box.append(inner);
   return box;
 }
@@ -397,7 +403,8 @@ function playersList() {
   const box = document.createElement('section'); box.className = 'm5players';
   const list = document.createElement('div'); list.className = 'm5plist';
   const rs = H().rules(g), pacts = !!(rs.alliances !== false && g.opts && g.opts.alliances !== false), buddies = !!(H().isBuddy);
-  for (const p of g.players) {
+  const START = ['Outpost', 'Barren', 'Backward', 'Normal', 'Advanced', 'Thriving', 'Abundant'], mine = a.me(), has = (q, k, x) => (q[k] || []).includes(x);
+  for (const p of (rs.playerOrder || H().RULESETS.original.playerOrder)(g)) {
     const out = !p.alive && !p.surrendered; // (an eliminated player stays in the list, the X over its icon: FUN_100a59f4, player +0x34)
     const row = document.createElement('div'); row.className = 'm5prow' + (out ? ' out' : '');
     // the tick (FUN_100a59f4): every computer; a human once out of the game (+0x34) or done with his turn (his bit of +0x204 clear)
@@ -420,20 +427,25 @@ function playersList() {
     const pf = document.createElement('span'); pf.className = 'm5pact' + (face ? ' ' + face : ''); pf.setAttribute('aria-hidden', 'true');
     const nm = document.createElement('span'); nm.className = 'nm'; nm.textContent = p.name;
     const pop = document.createElement('select'); pop.className = 'm5pop'; pop.setAttribute('aria-label', TL('Relation with') + ' ' + p.name);
-    if (p.id === a.ME) { pop.append(new Option(TL('Myself'), 'me')); pop.disabled = true; }
-    else {
-      pop.append(new Option(TL('Enemy'), 'enemy'));
-      if (pacts) pop.append(new Option(TL('Ally'), 'ally'));
-      if (pacts && buddies) pop.append(new Option(TL('Best Buddy'), 'buddy'));
-      pop.value = H().isBuddy && H().isBuddy(g, a.ME, p.id) ? 'buddy' : (me.allies || []).includes(p.id) ? 'ally' : 'enemy';
+    // the items (FUN_100a5fa4; seen in the running 5.0.5, 24 Dec 2026): by the pact that holds this turn, "!" where he has asked; the one showing is what you
+    // have asked for. Below, in grey: "Start: %s", a computer's "IQ: %d", and your own or a best buddy's home, its gravity and temperature against yours
+    const bud = p.id !== a.ME && pacts && buddies && H().isBuddy(g, a.ME, p.id), ally = p.id !== a.ME && pacts && H().isAllied(g, a.ME, p.id);
+    const items = p.id === a.ME ? ['Myself'] : bud ? ['Buddies', 'Only Ally'] : ally ? [...(buddies ? [has(p, 'buddies', a.ME) ? 'Buddy!' : 'Buddy?'] : []), 'Allies', 'Declare War'] : [...(pacts ? [has(p, 'allies', a.ME) ? 'Ally!' : 'Ally?'] : []), 'Enemy'];
+    const shows = () => (p.id === a.ME ? 'Myself' : has(mine, 'buddies', p.id) && (bud || ally && buddies) ? items[0] : bud ? 'Only Ally' : has(mine, 'allies', p.id) ? (ally ? 'Allies' : pacts ? items[0] : 'Enemy') : items[items.length - 1]);
+    for (const t of items) pop.append(new Option(TL(t), t));
+    const grey = (t) => { const o = new Option(t, ''); o.disabled = true; pop.append(o); }, line = () => pop.append(document.createElement('hr'));
+    const rank = p.startRank || (p.start ? ['outpost', 'barren', 'backward', 'normal', 'advanced', 'thriving', 'abundant'].indexOf(p.start) + 1 : 0);
+    if (rank || !p.human) line(); if (rank) grey(TL('Start:') + ' ' + TL(START[rank - 1])); if (!p.human && g.opts && g.opts.iqNum) grey(TL('IQ:') + ' ' + g.opts.iqNum);
+    if ((p.id === a.ME || bud) && p.homeG && mine.homeG) { const gr = Math.trunc(Math.round(p.homeG * 100) * 100 / Math.round(mine.homeG * 100)); line(); grey(`${Math.trunc(gr / 100)}.${String(gr % 100).padStart(2, '0')}G, ${a.degF(72 + (p.homeT - mine.homeT))}`); }
+    pop.value = shows();
+    if (p.id !== a.ME) {
       if (!pacts || over()) pop.disabled = true;
       pop.addEventListener('change', () => {
         const v = pop.value;
-        if (a.turnLock && a.turnLock('alliances')) { pop.value = H().isBuddy && H().isBuddy(g, a.ME, p.id) ? 'buddy' : (me.allies || []).includes(p.id) ? 'ally' : 'enemy'; return; } // (FUN_100a5530: a beep, player byte +4 set)
-        try {
-          H().setPact(g, a.ME, p.id, 'ally', v === 'ally' || v === 'buddy');
-          H().setPact(g, a.ME, p.id, 'buddy', v === 'buddy');
-        } catch (e) {}
+        if (a.turnLock && a.turnLock('alliances')) { pop.value = shows(); return; } // (FUN_100a5530: a beep, player byte +4 set)
+        // (FUN_100a5530: each item sets or clears one mark; "Allies" takes back a best-buddy mark first, and "Declare War" leaves one standing)
+        const set = (k, on) => { const l = (mine[k] || []).filter(x => x !== p.id); if (on) l.push(p.id); mine[k] = l; };
+        if (/^Budd/.test(v)) set('buddies', true); else if (v === 'Only Ally') set('buddies', false); else if (v === 'Allies') { if (has(mine, 'buddies', p.id)) set('buddies', false); else set('allies', true); } else if (/^Ally/.test(v)) set('allies', true); else set('allies', false);
         a.save(); a.renderPanel(); a.draw();
       });
     }
@@ -495,11 +507,12 @@ function drawGraph(cv, W, H, big) {
   const mx = GRAPH.max[set];
   for (let i = 0; i < 5; i++) hist.forEach((r, n) => { if (n === 4) return; const v = valueOf(r, i) || 0; while (GRAPH_STEP[i] > 0 && mx[i] < v) mx[i] += GRAPH_STEP[i]; });
   const on = GRAPH.on[set], inRange = (r) => r.y >= y0 && r.y <= y1;
-  const line = (i, colour, dx) => { x.strokeStyle = colour; x.lineWidth = 1; x.beginPath(); let first = true;
+  // (whole pixels, as QuickDraw's pen: no smoothing)
+  const seg = (xa, ya, xb, yb) => { const dx = Math.abs(xb - xa), dy = Math.abs(yb - ya), n = Math.max(dx, dy); for (let q = 0; q <= n; q++) x.fillRect(Math.round(xa + (xb - xa) * q / (n || 1)), Math.round(ya + (yb - ya) * q / (n || 1)), 1, 1); };
+  const line = (i, colour, dx) => { x.fillStyle = colour; let last = null;
     for (const r of hist) { if (!inRange(r)) continue; const v = valueOf(r, i); if (v == null) continue;
       const yy = i < 5 ? B - Math.trunc(v * hh / mx[i]) : B - Math.trunc(v * hh / 100);
-      if (first) { x.moveTo(X(r.y) + dx + 0.5, yy + dx + 0.5); first = false; } else x.lineTo(X(r.y) + dx + 0.5, yy + dx + 0.5); }
-    x.stroke(); };
+      const at = [X(r.y) + dx, yy + dx]; if (last) seg(last[0], last[1], at[0], at[1]); last = at; } };
   for (let i = 0; i < 10; i++) {
     if (!on.includes(i)) continue;
     if (big && i < 4) { x.fillStyle = GRAPH_RGB[i]; const t = (i === 0 || i === 2 ? '$' : '') + Number(mx[i]).toLocaleString('en-US'); x.textAlign = 'right'; x.fillText(t, L - 5, T0 + 10 + 12 * i); x.textAlign = 'left'; }
@@ -603,7 +616,9 @@ const CELLS = [4, 8, 10, 13, 16, 20, 24], FIRST = 24;
 const cellOf = (sc) => sc / 2;
 const near = (sc) => { let b = 0; CELLS.forEach((c, i) => { if (Math.abs(c - cellOf(sc)) < Math.abs(CELLS[b] - cellOf(sc))) b = i; }); return b; };
 const mapOn = () => M5ON();
-T.mapBg = '#000';
+T.mapBg = '#040404'; // (the running 5.0.5's black, 24 Dec 2026)
+// the program's whole pixels: a star's place on the map is its tenths of a light year x the cell / 10, cut short (FUN_10091e30)
+T.mapSnap = (o, v) => { if (!M5ON()) return o + v; const u = M5.s || 1; return u * (Math.round(o / u) + Math.floor(v / u + 1e-6)); };
 Object.defineProperty(T, 'bgStars', { configurable: true, get: () => !mapOn() }); // (5.0.5's map is plain black: shots 008, 034)
 const prevZoom = T.zoomTo, prevFit = T.fitView, prevClamp = T.clampView;
 T.zoomTo = (s0, f) => {
@@ -700,6 +715,42 @@ function ringsAt(cx, a, s, x, y, cell, front) {
 }
 const prevDrawStar2 = T.drawStar;
 T.drawStar = (cx, i) => { if (mapOn() && cellOf(i.view.s) > 8) ringsAt(cx, A(), i.s, i.x, i.y, cellOf(i.view.s), false); return prevDrawStar2 ? prevDrawStar2(cx, i) : false; };
+// The hats (24 Dec 2026), from PICT 10000 in transparent mode, at the star's 40 x 40 picture. Another player's (FUN_1008fbe0): 50 x 50 from
+// (216, 14), 102 right for each eight faces, 51 down a face, 51 right for a woman (+0x28 is 0), 5 left and 11 up; and for a mutual pact its halo, 46 x 17
+// from (168, 378), a best buddy's 19 lower, stretched to 50 x 17 at the hat's top. Your own colony's (FUN_1008fe00): 50 x 50 to 48 x 50, 4
+// left and 9 up, by the star's rating (FUN_100720d0), not by its income: 16 or more (793, 233), else 52 lower, under 6 another 52, and under
+// 2 with no income (the slot's +8 under 1) the torn one; 52 right for a woman; black at OpColor +0x24 over it while it is being evacuated. At 16
+// or more a holiday has its own hat, (741, 84 + 51 n) (FUN_10093f80, by the clock's date): Thanksgiving, 22 September, 9 July, 15 November,
+// Christmas, Halloween, St Patrick's Day, and Easter and Hanukkah of the years it was given, 2002 to 2005.
+function holiday505(d) {
+  const y = d.getFullYear(), m = d.getMonth() + 1, day = d.getDate(), on = (L) => L.some(([a, b, c]) => a === m && b === day && c === y);
+  if (m === 11 && day >= 22 && day <= 28 && d.getDay() === 4) return -1;
+  if (m === 9 && day === 22) return 6; if (m === 7 && day === 9) return 7; if (m === 11 && day === 15) return 5;
+  if (m === 12 && day === 25) return 1; if (m === 10 && day === 31) return 0; if (m === 3 && day === 17) return 3;
+  if (on([[3, 31, 2002], [4, 20, 2003], [4, 11, 2004], [3, 27, 2005]])) return 2;
+  return on([[11, 30, 2002], [12, 20, 2003], [12, 8, 2004], [12, 26, 2005]]) ? 4 : null;
+}
+let HATCV = null;
+T.drawHat = (cx, { s, x, y, look, view, G, ME }) => {
+  if (!mapOn() || cellOf(view.s) < 9 || !SHEET.complete || !SHEET.width) return false;
+  const X = Math.round(x) - 20, Y = Math.round(y) - 20, p = G.players[ME];
+  if (s.owner !== ME) {
+    const m = /^bad(\d+)_(\d)$/.exec(look.hat || ''); if (!m) return false;
+    cx.drawImage(SHEET, 216 + 102 * (m[1] >> 3) + (+m[2] ? 51 : 0), 14 + 51 * (m[1] & 7), 50, 50, X - 5, Y - 11, 50, 50);
+    const k = H().know(G, p, s.id), o = k.owner >= 0 ? k.owner : s.owner;
+    if (H().feature(G, 'alliances') && o >= 0 && H().isAllied(G, ME, o)) cx.drawImage(SHEET, 168, H().isBuddy(G, ME, o) ? 397 : 378, 46, 17, X - 5, Y - 11, 50, 17);
+    return true;
+  }
+  const Q = (H().rules(G).exploredList || {}).quality, r = Q ? Q(p, s) : /^white(\d)/.exec(look.hat)[1] === '0' ? 16 : 8, inc = s.oInc != null ? s.oInc : H().planetIncome(G, p, s);
+  const day = r > 15 ? holiday505(new Date()) : null, row = r > 15 ? 0 : r > 5 ? 1 : r > 1 || inc > 0 ? 2 : 3;
+  const from = day != null ? [741, 84 + 51 * day] : [793 + (p.female ? 52 : 0), 233 + 52 * row];
+  if (!s.abandon301) { cx.drawImage(SHEET, from[0], from[1], 50, 50, X - 4, Y - 9, 48, 50); return true; }
+  const c = HATCV || (HATCV = document.createElement('canvas')); c.width = 48; c.height = 50; const d = c.getContext('2d'); d.imageSmoothingEnabled = false;
+  d.drawImage(SHEET, from[0], from[1], 50, 50, 0, 0, 48, 50); d.globalCompositeOperation = 'source-atop'; d.fillStyle = 'rgba(0,0,0,0.488)'; d.fillRect(0, 0, 48, 50);
+  cx.drawImage(c, X - 4, Y - 9); return true;
+};
+const prevAllyAt = T.allyAt;
+T.allyAt = (o) => (mapOn() ? null : prevAllyAt ? prevAllyAt(o) : ((ps) => ({ x: o.x - ps * 0.85, y: o.y - ps * 0.85, w: ps * 1.7, h: ps * 1.7, small: ps < 24 }))(T.planetPx(o.view.s))); // (the hat's, above)
 // A star going nova at the near zooms (FUN_1008f470, a cell of 9 or more): while its nova count (star +0x14) runs, a 64 x 64 picture from
 // PICT 10000, centred, in transparent mode: (609, 84), then 65 right once the count passes 70 and 65 lower once it passes 90 (the red star
 // swelling); gone supernova (FUN_1008c180), a dot of the cell's size in palette entry 0, black. The explosion (FUN_10092f10 starts it, at a
@@ -740,8 +791,16 @@ T.beforeCard = (m, again) => {
   if (mapOn() && /has just gone supernova|caused half of the stars to supernova/.test(String(m.text || ''))) { const g = A().G; if (g.stars.some(s => s.nova === g.year)) novaGo(g.year); }
   return prevBeforeCard ? prevBeforeCard(m, again) : false;
 };
+// (FUN_1008efc0's order: the stars, the paths, the names and then the fleets, over them all: the page's call only measures, into a canvas of
+// its own, and T.fleetPaths draws them after the names)
+const FLEETQ = { list: [], cx: null };
 T.drawFleets = (cx, info) => {
   if (!mapOn()) return null;
+  if (!T.fleetPaths) return fleets505(cx, info);
+  FLEETQ.list.push(info); if (!FLEETQ.cx) { const c = document.createElement('canvas'); c.width = c.height = 1; FLEETQ.cx = c.getContext('2d'); }
+  return fleets505(FLEETQ.cx, info);
+};
+function fleets505(cx, info) {
   const a = A(), g = a.G, cell = cellOf(info.view.s), boxes = [];
   if (cell <= 8) return boxes; // (FUN_10090d00: no fleets at the far zooms)
   const X = Math.round(info.x), Y = Math.round(info.y), me = g.players[info.ME], all = fleetsHere(a, info.s);
@@ -763,7 +822,7 @@ T.drawFleets = (cx, info) => {
       ids.forEach((k, j) => {
         const d = H().getDesign(g, f.owner, +k), cnt = f.ships[k], T0 = d && H().TYPES[d.type]; if (!T0) return;
         let sy = (cnt > 1 ? 13 : 0) + (cnt > 10 ? 13 : 0) + (cnt > 30 ? 13 : 0);
-        if (mine) { sy += 1; if (f.dest != null || (d.type === 'colony' && !(f.colonists > 0))) sy += 60; if ((d.W || 0) + 3 < ((me.tech || {}).weapons || 0)) sy += 120; } else sy += 448;
+        if (mine) { sy += 1; if (H().fleetMaxRange(g, f) - f.fuel >= 1 || (d.type === 'colony' && !(f.colonists > 0))) sy += 60; /* (+0x7a, the light years flown since it was last filled, not its orders) */ if ((d.W || 0) + 3 < ((me.tech || {}).weapons || 0)) sy += 120; } else sy += 448;
         const dx = side ? right - 12 - 13 * j : left + 1 + 13 * j;
         if (SHEET.complete && SHEET.width) cx.drawImage(SHEET, 802 + 13 * T0.dot, sy, 11, 11, dx, top + 1, 11, 11);
       });
@@ -778,7 +837,7 @@ T.drawFleets = (cx, info) => {
     if (more) { cx.fillStyle = 'rgb(31,183,212)'; const t = Y - cell + 14 * 3, x0 = side ? X - cell - 9 : X + cell + 2; for (let m = 0; m < 3; m++) cx.fillRect(x0 + 3 * m, t, 2, 2); }
   }
   return boxes;
-};
+}
 // The fleets' paths (FUN_100918e0, drawn after the stars, the ring and the fleets, before the names: FUN_1008efc0): each of your fleets
 // with ships, orders (+0x7c legs) and no dismantle mark (+0x72), in PenMode 8 (patCopy) with a 2 x 2 pen, ForeColor cyanColor (2, 171,
 // 234) or, when it holds colony ships (FUN_1007ced0 kind 4), greenColor (0, 128, 17). It starts at the fleet's row beside its star: the
@@ -794,10 +853,17 @@ function gray505(cx, rgb) { // (gray: rows 0xAA and 0x55; copy mode, so the 0 bi
   if (!GRAY505[rgb]) { const t = document.createElement('canvas'); t.width = t.height = 2; const c = t.getContext('2d'); c.fillStyle = '#000'; c.fillRect(0, 0, 2, 2); c.fillStyle = rgb; c.fillRect(0, 0, 1, 1); c.fillRect(1, 1, 1, 1); GRAY505[rgb] = t; }
   return cx.createPattern(GRAY505[rgb], 'repeat');
 }
-// (LineTo with a 2 x 2 pen: the pen's top left walks the line's pixels)
+// (LineTo with a 2 x 2 pen, as QuickDraw draws it: from the top row down, the slope a 16.16 fraction cut short, each row's edge half a row
+// on; seen pixel by pixel in the running 5.0.5's map, 24 Dec 2026)
 function pen505(cx, h1, v1, h2, v2) {
-  const dh = h2 - h1, dv = v2 - v1, n = Math.max(Math.abs(dh), Math.abs(dv));
-  for (let k = 0; k <= n; k++) cx.rect(n ? h1 + Math.round(dh * k / n) : h1, n ? v1 + Math.round(dv * k / n) : v1, 2, 2);
+  if (v2 < v1) [h1, v1, h2, v2] = [h2, v2, h1, v1];
+  const dv = v2 - v1; if (!dv) { cx.rect(Math.min(h1, h2), v1, Math.abs(h2 - h1) + 2, 2); return; }
+  const m = Math.trunc((h2 - h1) / dv * 65536) / 65536, lo = Math.min(h1, h2), hi = Math.max(h1, h2), X = (t) => Math.max(lo, Math.min(hi, Math.floor(h1 + 0.5 + m * t)));
+  for (let k = 0; k <= dv; k++) {
+    if (Math.abs(m) <= 1) { cx.rect(X(k + 0.5), v1 + k, 2, 2); continue; }
+    const a = k ? X(k - 0.5) : h1, b = k < dv ? X(k + 0.5) : h2, l = m < 0 ? b : a, r = m < 0 ? a : b;
+    cx.rect(l + (m < 0 && k < dv ? 1 : 0), v1 + k, Math.max(1, r - l) + (m < 0 && !k ? 0 : 1), 2);
+  }
 }
 function leg505(cx, A0, B0, turns, left, solid, rgb) {
   if (left < 0) left = turns;
@@ -910,6 +976,7 @@ T.fleetPaths = (cx, i) => {
   // then the names (FUN_10090a00), over the paths
   const a = A(), cell = cellOf(i.view.s), W = cx.canvas.width, Hh = cx.canvas.height;
   if (cell > 4) for (const s of i.G.stars) { const x = i.sx(s.x), y = i.sy(s.y); if (x < -80 || y < -40 || x > W + 80 || y > Hh + 40) continue; name505(cx, s, x, y, cell, a.UI.sel === s.id, i.G, i.ME); }
+  for (const q of FLEETQ.list.splice(0)) fleets505(cx, q);
 };
 // the selection ring (FUN_1008f300): frame n of the eight 82 x 82 rings at (84 n, 590) in PICT 10000 (assets/skins/mac5/ring.png),
 // drawn in transparent mode 23 pixels outside the 40-pixel picture; n is the view's +0x1e8, which the map's idle routine (FUN_10093d00)
@@ -925,6 +992,7 @@ RING_IMG.onload = () => {
 const SEL = { n: 0, timer: null };
 const prevUnder = T.mapUnder;
 T.mapUnder = (cx, i) => {
+  FLEETQ.list.length = 0;
   if (prevUnder) prevUnder(cx, i);
   if (!mapOn()) return;
   const a = A(), sid = a.UI.sel; if (sid == null || cellOf(i.view.s) < 9 || !RING.complete || !RING.width) return;
@@ -962,7 +1030,8 @@ T.afterDraw = () => {
   const rsG = H().rules(g), bG = mine && rsG.bars ? rsG.bars(st) : null;
   const gauge = mine && (bG ? bG[0] >= 0 && bG[1] >= 0 : !(Math.abs(H().seenT(p, st) - 72) <= 0.5) && st.metal > 0);
   const v = a.UI.view, z = M5.s || 1, x = v.ox + st.x * v.s, y = v.oy + st.y * v.s;
-  const w = gauge ? 120 : 101, left = Math.round(x - (gauge ? 60 : 50)), top = Math.round(y + 20 + 1);
+  const over = fleetsHere(a, st).filter(f => !f.sat).length > 3 ? cellOf(v.s) - 52 - (gauge ? 9 : 0) : 0; // (more than three fleets beside the star: the box goes left, clear of them)
+  const w = gauge ? 120 : 101, left = Math.round(x) - (gauge ? 61 : 51) + over, top = Math.round(y + 20 + 1);
   b.hidden = false; b.className = gauge ? 'wide' : '';
   b.style.left = (left * z) + 'px'; b.style.top = (top * z) + 'px'; b.style.width = (w * z) + 'px';
   const rows = [];
@@ -970,19 +1039,19 @@ T.afterDraw = () => {
   const nm = (o) => (o >= 0 && g.players[o] ? g.players[o].name : TL('No One'));
   const t10 = Math.round(10 * H().seenT(p, mine ? st : (k || st))), gr = Math.trunc(100 * (mine ? st : k).g / Math.max(0.01, p.homeG));
   if (!mine && !(k && k.explored)) { b.innerHTML = ''; b.append(line('nm', st.name), line('none', TL('No Information'))); return; }
-  if (mine) rows.push([TL('Income:'), a.money(Math.round(H().planetIncome(g, p, st)))], [TL('Pop:'), H().niceNum(H().popNum(g, st.pop))]);
+  if (mine) rows.push([TL('Income:'), a.money(st.oInc != null && rsG.sensedOwner ? st.oInc : Math.round(H().planetIncome(g, p, st)))], [TL('Pop:'), H().niceNum(H().popNum(g, st.pop))]);
   else if (k.owner >= 0 && k.seen === g.turn && k.pop > 0) rows.push([TL('Owner:'), nm(k.owner)], [TL('Pop:'), H().niceNum(H().popNum(g, k.pop))]);
   else rows.push([TL('Info:'), String(yr(k.seen))], [TL('Owner:'), nm(k.owner)]);
   rows.push([TL('Temp:'), (a.degF ? a.degF(t10 / 10) : (t10 / 10).toFixed(1) + '°F')], [TL('Grav:'), Math.trunc(gr / 100) + '.' + String(gr % 100).padStart(2, '0') + 'G'], [TL('Metal:'), H().niceNum(Math.round((mine ? st : k).metal))]);
-  b.innerHTML = ''; b.append(line('nm', st.name));
-  rows.forEach(([l, val], i) => { const r = line('row', ''); r.style.top = U(25 + 10 * i - 9); r.append(span2('lb', l), span2('vl', val)); b.append(r); });
+  b.innerHTML = ''; b.append(line('nm' + (mine && st.abandon301 ? ' gone' : ''), st.name));
+  rows.forEach(([l, val], i) => { const r = line('row', ''); r.style.top = U(25 + 10 * i - 8); r.append(span2('lb', l), span2('vl', val)); b.append(r); });
   if (gauge) b.append(gaugeOf(st));
 };
 // ---------- the map's scroll bars ----------
 // The scrolling view 'Mscr' (PPob 136) keeps a Mac OS 9 scroll bar, 16 wide, at the map's right and foot: Platinum's proportional thumb
 // (lavender, shots 008 and 034: (153, 153, 248) with its lighter left and darker right edge) and both arrows together at the end, as
 // Appearance's "smart scrolling" draws them (shot 008: the horizontal bar's arrows at 975 and 990, the vertical's at 700 and 720).
-const BAR = 16;
+const BAR = 15; // (its black line and 14)
 T.mapInset = () => (de.classList.contains('m5win') ? [BAR * (M5.s || 1), BAR * (M5.s || 1)] : [0, 0]);
 const SB = { h: null, v: null };
 const mapBox = () => { const a = A(), m = a && a.map && a.map(); return m ? [m.w, m.h] : [0, 0]; };
@@ -1416,6 +1485,9 @@ function lvBar(list) {
   b.innerHTML = '<i class="tr"><i class="th"></i></i><i class="ar a0"></i><i class="ar a1"></i>';
   return barFor(list, b);
 }
+// The order (24 Dec 2026: FUN_100bc9e0 and FUN_100c6da0, and the running 5.0.5): every column but the picture sorts, by its number or, for words, by
+// the program's own comparison of names (rs.listKey: the first letter, then how long). Each sort keeps the order before it among equals, a falling
+// list is the rising one turned over, a column keeps its direction while the window is open (Quality and Metal begin falling), and both windows open as last left.
 function listWindow(title, cols, rows, opt) {
   const a = A(), W = opt.W || 640, H0 = 360;
   const body = elx('div', 'm5build m5list'); body.style.width = U(W); body.style.height = U(H0);
@@ -1424,20 +1496,24 @@ function listWindow(title, cols, rows, opt) {
   // (opt.keep: the sort kept in the preferences, as 5.0.5 keeps a Data Browser's property and order, FUN_100bba70 for Explored Stars)
   if (opt.keep) { try { const k = JSON.parse(localStorage.getItem(opt.keep) || 'null'); if (k && cols[k[0]]) { sortBy = k[0]; desc = !!k[1]; } } catch (e) { /* none kept */ } }
   const keep = () => { if (opt.keep) try { localStorage.setItem(opt.keep, JSON.stringify([sortBy, desc])); } catch (e) { /* not kept */ } };
-  const head = elx('div', 'm5lvh'), list = elx('div', 'm5lvb');
+  const head = elx('div', 'm5lvh'), list = elx('div', 'm5lvb'), dirs = cols.map(c => !!c.desc); let order = rows.slice(); dirs[sortBy] = desc;
+  const rsL = H().rules(a.G), word = (t) => (rsL.listKey ? rsL.listKey(a.G, String(t)) : [String(t).toLowerCase()]);
+  const cmpK = (p, q) => { for (let i = 0; i < p.length; i++) { const v = typeof p[i] === 'number' ? p[i] - q[i] : p[i] < q[i] ? -1 : p[i] > q[i] ? 1 : 0; if (v) return v; } return 0; };
   const draw = () => {
-    head.innerHTML = ''; list.innerHTML = '';
-    cols.forEach((c, i) => { const h = elx('button', 'm5lvc' + (i === sortBy ? ' on' : '') + (c.left ? ' l' : ''), TL(c.t)); if (c.left) h.style.setProperty('--lvl', U(7)); h.type = 'button'; h.style.width = U(c.w); /* (a flush-left column's heading flush left too: shot 017's Orders) */ h.addEventListener('click', () => { if (sortBy === i) desc = !desc; else { sortBy = i; desc = !!cols[i].desc; } keep(); draw(); }); head.append(h); });
+    const was = list.scrollTop; head.innerHTML = ''; list.innerHTML = '';
+    cols.forEach((c, i) => { const h = elx('button', 'm5lvc' + (i === sortBy ? ' on' : '') + (c.left ? ' l' : ''), TL(c.t)); if (c.left) h.style.setProperty('--lvl', U(7)); h.type = 'button'; h.style.width = U(c.w); /* (a flush-left column's heading flush left too: shot 017's Orders) */ if (!c.nosort) h.addEventListener('click', () => { if (sortBy === i) desc = !desc; else { sortBy = i; desc = dirs[i]; } dirs[i] = desc; keep(); draw(); }); head.append(h); });
     head.append(lvCorner(desc));
     { const l = cols.slice(0, sortBy).reduce((n, c) => n + c.w, 0); list.style.setProperty('--lvon-l', U(l)); list.style.setProperty('--lvon-r', U(l + cols[sortBy].w)); } // (the sorted column's shade runs to the list's foot: shots 017, 022)
     const key = cols[sortBy].key || ((r) => r.cells[sortBy]);
-    const rs = rows.slice().sort((x, y) => { const p = key(x), q = key(y); const v = typeof p === 'number' && typeof q === 'number' ? p - q : String(p).localeCompare(String(q)); return desc ? -v : v; });
+    const K = new Map(order.map(r => { const k = key(r); return [r, typeof k === 'number' ? [k] : word(k)]; })); order = order.slice().sort((x, y) => cmpK(K.get(x), K.get(y)));
+    const rs = desc ? order.slice().reverse() : order;
     rs.forEach(r => {
       const row = elx('div', 'm5lvr'); if (r.tall) row.classList.add('tall');
       r.cells.forEach((c, i) => { const td = elx('div', 'm5lvd' + (i === sortBy ? ' on' : '') + (cols[i].left ? ' l' : '')); td.style.width = U(cols[i].w); if (c instanceof Element) td.append(c); else td.textContent = c; row.append(td); });
       if (r.go) { row.addEventListener('dblclick', () => { a.closeModal(); r.go(); }); row.addEventListener('click', () => { list.querySelectorAll('.m5lvr.sel').forEach(x => x.classList.remove('sel')); row.classList.add('sel'); }); }
       list.append(row);
     });
+    list.scrollTop = was;
   };
   box.append(head, list, lvBar(list)); draw();
   const pic = at(elx('div', 'm5pic4900'), opt.px || 551, opt.py || 8, 85, 214);
@@ -1458,20 +1534,20 @@ function fleetsWindow() {
   const a = A(), g = a.G, me = a.ME; if (!g) return false;
   const nm = (sid) => (sid != null && g.stars[sid] ? g.stars[sid].name : '');
   const rows = g.fleets.filter(f => f.owner === me).map(f => {
-    const fuel = f.sat ? TL('n/a') : `${Math.floor(f.fuel)}/${H().fleetMaxRange(g, f)}`;
+    const max = f.sat ? 0 : H().fleetMaxRange(g, f), left = f.sat ? 0 : Math.floor(f.fuel), fuel = `${left}/${max}`; // (a satellite's 0/0: seen in 5.0.5)
     const cap = Object.keys(f.ships || {}).reduce((n, k) => { const d = H().getDesign(g, me, +k); return n + (d && d.type === 'colony' ? 10 * f.ships[k] : 0); }, 0);
     const people = cap ? `${f.colonists || 0}/${cap}` : TL('n/a');
-    const via = f.path && f.path.length ? nm(f.path[f.path.length - 1]) : null;
+    const last = f.path && f.path.length ? nm(f.path[f.path.length - 1]) : null; // (the last stop, "via" the first: FUN_100c7020)
     // (the program's own templates, filled in the game's language: a.tl(template, ...))
     const T5 = (t, ...v) => (a.tl ? a.tl(t, ...v) : v.reduce((x, y) => x.replace('%s', y), t));
-    let where = nm(f.star), orders;
-    if (f.to != null) { where = ''; orders = via ? T5('On the way to %s via %s', nm(f.to), via) : T5('On the way to %s', nm(f.to)); }
-    else if (f.dest != null) orders = via ? T5('Departing %s for %s via %s', nm(f.star), nm(f.dest), via) : T5('Departing %s for %s', nm(f.star), nm(f.dest));
+    let where = nm(f.star), orders; // (in flight: STR# 6001.53)
+    if (f.to != null) { where = TL('Hyperspace'); orders = last ? T5('On the way to %s via %s', last, nm(f.to)) : T5('On the way to %s', nm(f.to)); }
+    else if (f.dest != null) orders = last ? T5('Departing %s for %s via %s', nm(f.star), last, nm(f.dest)) : T5('Departing %s for %s', nm(f.star), nm(f.dest));
     else orders = T5('Stationed at %s', nm(f.star));
-    return { cells: [desc505(g, f), fuel, people, where, orders], go: () => { a.UI.selFleet = f.id; a.UI.sel = f.star != null ? f.star : f.to; a.renderPanel(); a.draw(); } };
+    return { cells: [desc505(g, f), fuel, people, where, orders], fuel: left, ppl: f.colonists || 0, go: () => { a.UI.selFleet = f.id; a.UI.sel = f.star != null ? f.star : f.to; a.renderPanel(); a.draw(); } };
   });
-  return listWindow('List All Fleets', [{ t: 'Description', w: 175 }, { t: 'Fuel', w: 60 }, { t: 'People', w: 60 }, { t: 'Where', w: 85 }, { t: 'Orders', w: 140, left: true }], rows,
-    { note: 'Double-click a fleet to select it in the map view.' });
+  return listWindow('List All Fleets', [{ t: 'Description', w: 175 }, { t: 'Fuel', w: 60, key: (r) => r.fuel }, { t: 'People', w: 60, key: (r) => r.ppl }, { t: 'Where', w: 85 }, { t: 'Orders', w: 140, left: true }], rows,
+    { note: 'Double-click a fleet to select it in the map view.', keep: 'ho5.m5sort.fleets' });
 }
 function starsWindow() {
   const a = A(), g = a.G; if (!g || !a.exploredData || !H().rules(g).exploredList) return false; // (a ruleset without 5.0.5's list: the page's own window)
@@ -1488,9 +1564,9 @@ function starsWindow() {
     const date = k.seen === g.turn || s.owner === a.ME ? TL('Current') : String(g.year - (g.turn - k.seen) * yrs);
     // (Quality: the star's rating (FUN_100720d0) times a constant from the program's data, "%2.1f": shot 022's 10.0 for a home (rating 20)
     // and 9.0 for Kamino (18) make it a half)
-    return { tall: true, cells: [im, s.name, (q * 0.5).toFixed(1), c ? c.t : '', c ? c.g : '', c ? c.m : '', date], q, go: () => { a.UI.sel = s.id; a.renderPanel(); a.draw(); } };
+    return { tall: true, cells: [im, s.name, (q * 0.5).toFixed(1), c ? c.t : '', c ? c.g : '', c ? c.m : '', date], q, t: s.owner === a.ME ? s.t : k.t || 0, g: s.owner === a.ME ? s.g : k.g || 0, m: s.owner === a.ME ? s.metal : k.metal || 0, seen: s.owner === a.ME ? g.turn : k.seen || 0, go: () => { a.UI.sel = s.id; a.renderPanel(); a.draw(); } };
   });
-  const cols = [{ t: 'Star', w: 60 }, { t: 'Name', w: 100 }, { t: 'Quality', w: 60, key: (r) => r.q, desc: true }, { t: 'Temp', w: 80 }, { t: 'Gravity', w: 65 }, { t: 'Metal', w: 65 }, { t: 'Info Date', w: 74 }];
+  const cols = [{ t: 'Star', w: 60, nosort: true }, { t: 'Name', w: 100 }, { t: 'Quality', w: 60, key: (r) => r.q, desc: true }, { t: 'Temp', w: 80, key: (r) => r.t }, { t: 'Gravity', w: 65, key: (r) => r.g }, { t: 'Metal', w: 65, key: (r) => r.m, desc: true }, { t: 'Info Date', w: 74, key: (r) => r.seen }];
   return listWindow('Explored Stars', cols, rows, { x: 13, y: 12, w: 524, h: 334, px: 548, py: 13, okx: 557, sort: 2, desc: true, keep: 'ho5.m5sort.explored' }); // (prefs +0x2c0 / +0x2c4: 0x2712, Quality, and 2, decreasing, at first)
 }
 // ---------- Group Fleets (PPob 140, LOrganizeFleetsDialog) ----------

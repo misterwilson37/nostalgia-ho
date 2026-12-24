@@ -502,6 +502,7 @@ root.HOUI.add([
 ['Home System:', 'Système d’origine :', 'Heimatsystem:', 'Ana Sistem:', 'Sistema de origen:'],
 ['Bad Guys:', 'Méchants :', 'Bösewichte:', 'Kötü Adamlar:', 'Malos:'],
 ['IQ:', 'QI :', 'IQ:', 'IQ:', 'CI:'],
+['Start:', 'Départ :', 'Start:', 'Başlangıç:', 'Inicio:'],
 ['Shape:', 'Forme :', 'Form:', 'Biçim:', 'Forma:'],
 ['Size:', 'Taille :', 'Größe:', 'Boyut:', 'Tamaño:'],
 ['Density:', 'Densité :', 'Dichte:', 'Yoğunluk:', 'Densidad:'],

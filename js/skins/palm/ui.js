@@ -49,8 +49,8 @@ window.HOTHEME = {
   starLook(look, { p, s, k }) {
     const b = look.base;
     if (/^nova/.test(b)) { const n = +b.slice(4); return { base: B(n <= 2 ? 2712 : n === 3 ? 2713 : 2714) }; }
-    if (b === 'unknown') return { base: B(3000) };
-    if (b === 'soon') return { base: B(2706) };
+    if (b === 'unknown') return { base: B(3000), hat: look.hat }; // (known to be someone's though never explored: his hat all the same, FUN_000128e8)
+    if (b === 'soon') return { base: B(2706), hat: look.hat };
     if (b === 'battle') return { base: B(2708) };
     const src = look.hat && s.owner === p.id ? s : k;
     if (!src || src.g == null) return look;

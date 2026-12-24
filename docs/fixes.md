@@ -824,7 +824,7 @@ running out). **Obvious, with nothing in the remake to fix**: the cheating mark
    already uses, but the comparison (`FUN_10055760`; the Palm's `FUN_0002a4b4`) steps to neither string's next letter, so two
    names with the same first letter and the same length are "the same": with a Weasel in the fleet no Fighter is ever Wraith.
    It moves the dice too, as each refused name is another draw. Found by playing 5.0.5's own saves on in both. *Fix:* the whole
-   names (`nameKey505`, `rs.nameByFirst`). iOS steps through the letters (`0x10003d40c`): no fault, no fix; Android goes by iOS here, its own comparison not read.
+   names (`nameKey505`, `rs.nameByFirst`), and List All Fleets and Explored Stars sorted by them (`listKey505`). iOS steps through the letters (`0x10003d40c`): no fault, no fix; Android goes by iOS here, its own comparison not read.
 14. **`groupNames`: a message to a group says to whom (24 Dec 2026).** The report of a message you sent looks the name up by the
    player's number (`FUN_1009c240`), but Everyone, Allies and Best Buddies are the numbers after the last player's, so it reads
    past the list and prints nothing: "You told , “Thank You!””. Seen in the running 5.0.5 (SheepShaver) with a game the

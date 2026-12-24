@@ -181,7 +181,7 @@ The rules are done (`coverage-505.md`), the display audit is finished (`node too
     counts from the next End Turn (`pactsHeld505`); names compared by first letter and length (`nameByFirst`; not iOS or Android; patch `wholeNames`); a leg's fuel is spent on arrival (`legFuel`); a battle's second pass draws for a side already
     wiped out (`battle505`); an emptied fleet still has its leak draw (`colonizeExplore505`); the computers judge the richest and the poorest by the money as it stands, those out or just surrendered counting with 0; and a player's record of a
     planet of their own that is lost holds no people. **Open:** 5.0.5's own lists sorted by name use the same first-letter comparison (`FUN_100bca68`, `FUN_100bcb98`, `FUN_100546e0`, `FUN_100bf780`, `FUN_100c6da0`), and the mac5 and Palm
-    skins sort by whole names: to be looked at in the running program.
+    skins sort by whole names: ~~to be looked at in the running program~~ settled the same day, item 29.
     Left: writing them; turns with computers still playing; 5.0.4's files; a new game doesn't use 5.0.5's own dice.
 22. **Its saved games written too, and what that showed (24 Dec 2026).** A game goes from the remake to 5.0.5 and back (`docs/game-file-20.md`, "Mac 5.0.5"; Export). Compared since: Alpha's 83 turns, Bravo's 90 (spiral, IQ 100, 2000 to
     2900) and 12 of Delta, a game begun in the remake: 185 of 185 exact, and Alpha and Bravo played on end from the year 2000 alone, 830 and 900 years, without a field going astray. Fixed by it (5.0.5; the Palm, iOS and Android
@@ -212,6 +212,19 @@ The rules are done (`coverage-505.md`), the display audit is finished (`node too
 28. **The points a win may bring go in the file (24 Dec 2026).** Player +0x2a: the limit noted when the game is joined (item 10). The remake wrote 0 there, so a game begun in the remake and won in 5.0.5 earned nothing; it now writes the limit and reads it back
     (`G.joinPoints`). Tried: a game won in the running program, "8,173 master points" for difficulty 112, as the remake's formula has it. **The difficulty rating** beside four of its New Game windows: 45, 56, 41, 63, all the same; the turn time limit's
     term (`FUN_10054be0`: a point off for each step past 30 seconds) was missing and is in. That the New Game window shows it with the limit already taken off isn't checked.
+29. **One saved game open in both, pixel by pixel (24 Dec 2026).** Jake's rule (the running original decides looks), with the India game of 2140 open in the running 5.0.5 (SheepShaver, Mac OS 9.0.4, 1024 x 768; the shot: private repo,
+    `audit/mac-5.0.5/sheepshaver-24dec/`) and in the mac5 skin. Now the same pixels but for the stand-in fonts' edges and a few at the ends of the fleets' paths:
+    - *The window:* its frame, title bar and boxes, the scroll bars, the grow box, the buttons of the graph, the budget and technology bars and their shades, the pop-ups; the map's black (4, 4, 4).
+    - *The map:* every star on the program's whole pixel; the hats (`FUN_1008fbe0`, `FUN_1008fe00`), **your own colony's by the planet's rating, not by whether it makes money**; the halo of an ally; the nine holiday hats (`FUN_10093f80`), which
+      were missing; the ice caps' white, which the program leaves out; the paths' lines as QuickDraw draws them, the names over them and the fleets over the names; a fleet's marker is the paler one when it has used fuel (+0x7a), not when it has
+      orders; the info box: its place (left, clear of more than three fleets), its glass (50000 of 65535), the income as the record has it (($7,501) for a new colony, where the remake worked out ($7,500)).
+    - *The lists:* the players in the program's order, their pop-ups' words, the budget's rows newest first and the first of them open at the start; List All Fleets and Explored Stars sorted by first letter and length, as `nameByFirst`
+      (the patch's `wholeNames` sorts them by the whole name; the Palm's lists do already, SysQSort).
+    - *A star known only from a battle* shows its owner's hat on the "?" or "!" (`rs.sensedOwner`), and the "!" stands on the star a fleet ends at, not on its stops (`rs.comingFinal`): the Palm and iOS too.
+    - *The reader:* an opened game's map had a stand-in size (46 units); it is the file's own now (+0x212), so the map scrolls as far as the program's.
+    - The Palm's colony hats never had their rating (always the torn hat but for the income), and its unexplored stars dropped their owner's hat: both mended, seen in the page only.
+    Not seen in the running program: the holiday hats, the halo and a colony being evacuated (from the code; the hats' pictures looked at in PICT 10000). **Open:** the same comparison zoomed out, with a dialog open (5.0.5 hides its floating
+    windows meanwhile; not checked in the remake), and with the history window open; Explored Stars lists only stars with a record of a year, where the remake may add one whose owner alone is known.
 
 
 ## Where it stood (26 Nov 2026; history: `mac5` has been built since, see the units)

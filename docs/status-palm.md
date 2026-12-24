@@ -518,3 +518,6 @@ words at +15 and a 13-high one 1 lower, the Creation's blank name ("Peter", the 
 list as the Palm's own ("No one", then "Don't Surrender" while surrendering: FUN_00074e1a), and Play One Turn For Me plans only (as
 5.0.5 and iOS; asked again, the alert). Not captured: Congratulation! (a win; the emulator's game, with the computer playing for me,
 didn't grow), and the smaller parts docs/missing-screenshots.md lists.
+
+**24 Dec 2026, read beside 5.0.5's:** the players stand in the program's order (`rs.playerOrder`, `FUN_00076f96`), your own colonies' hats go by the planet's rating (`FUN_00033ece`, `FUN_00013580`; the rating had never reached the skin, so
+every colony showed the third or the torn hat), and a star never explored but known to be someone's has his hat (`FUN_000128e8`). Looked at in the page with a 5.0.5 game open in the Palm's look; not beside the emulator.

@@ -344,6 +344,19 @@ function clockRI(G, a, b) {
 // next letter, so two names are the same when they begin with the same letter and are as long as each other: no "Wraith" beside a "Weasel". iOS (0x10003d40c)
 // steps (rs.nameByFirst false), and so does the patch ('wholeNames').
 const nameKey505 = (G, n) => { n = n.toLowerCase(); return E.rules(G).nameByFirst && !E.fixed(G, 'wholeNames') && n ? n[0] + n.length : n; };
+// CONFIRMED (FUN_100a5fa4 @100a5fa4-100a6160; the Palm's FUN_00076f96 the same; seen in the running 5.0.5, 24 Dec 2026): the players' list is in
+// order of income (+0x38), the most first ("The first person in the player list is winning."), those out of the game below them, the last out first
+// (+0x34), by exchanging any two that stand wrong. The figure is the last End Turn's.
+function playerOrder505(G) {
+  const L = G.players.slice(), inc = (p) => p.tm ?? p.lastGross ?? 0, out = (p) => (p.outYear505 || (p.alive && !p.surrendered ? 0 : p.outYear || 1));
+  for (let i = 0; i < L.length - 1; i++) for (let j = i + 1; j < L.length; j++) {
+    const a = out(L[i]), b = out(L[j]);
+    if (a === 0 ? b === 0 && inc(L[i]) < inc(L[j]) : b === 0 || a < b) [L[i], L[j]] = [L[j], L[i]];
+  }
+  return L;
+}
+// the same comparison puts a list's words in order (FUN_100bc9e0, FUN_100c6da0): the first letter, then the length
+const listKey505 = (G, n) => { n = n.toLowerCase(); return E.rules(G).nameByFirst && !E.fixed(G, 'wholeNames') ? [n.charCodeAt(0) || 0, n.length] : [n]; };
 function shipName505(G, p, type, set) {
   const L = DATA.shipNames[type === 'decoy' ? 'fighter' : type] || [];
   const n = set ? 15 : L.length;
@@ -3292,7 +3305,7 @@ Object.defineProperties(E.RULESETS.original, Object.fromEntries(Object.entries({
   // the novas and pass 2 in `refuel`, the winner in checkElimination (on the
   // last step only); surrenders, pact news, best buddies' maps in the passes
   economyForAll: true, processSurrenders: () => {}, processHandovers: () => {}, pactNews: () => {}, shareMaps: () => {},
-  checkElimination: checkElimination505, arrivalSays: () => false, exploresInPass2: true, exploresAfterBattle: true, nameByFirst: true, departs: leaves505, planInPass1: true, pactsHeld: pactsHeld505,
+  checkElimination: checkElimination505, arrivalSays: () => false, exploresInPass2: true, exploresAfterBattle: true, nameByFirst: true, listKey: listKey505, playerOrder: playerOrder505, comingFinal: true, sensedOwner: true, /* (FUN_1008e8b0's star, the Palm's FUN_000128e8, iOS 0x10001af5c) */ departs: leaves505, planInPass1: true, pactsHeld: pactsHeld505,
   // CONFIRMED (FUN_10066000, from FUN_100659ec as the turn after 2000's arrives: the year less the years a turn, game +0x62, is 2000):
   // every player, human or computer, with a name, not yet among the past players of that sex (the Preferences' +0x2fc men, +0x310
   // women; FUN_10055760, letter case aside) and not found in STR# 6280 / 6281 (Munger over the resource: the name's letters anywhere

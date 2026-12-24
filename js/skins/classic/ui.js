@@ -442,10 +442,12 @@ function ourStarLook(sid) {
   if (nv) return { base: nv };
   if (s.owner === ME) return { base: planetSprite(p, s, s.metal), pic: planetPic(p, s, s.metal), hat: hatFor(p, s) };
   if (!k.explored) {
-    if (k.battleOnly) return { base: 'battle' };
+    // rs.sensedOwner (5.0.5, the Palm and iOS): a star known only from a battle has the battle's picture while nobody is known to own it, else the "?" or "!" with its owner's hat
+    const sensed = HO.rules(G).sensedOwner, foe = sensed && k.owner >= 0 && k.owner !== ME && G.players[k.owner];
+    if (sensed ? k.by505 && !(k.owner >= 0) : k.battleOnly) return { base: 'battle' };
     // rs.comingFinal: the picture is on the star a fleet is bound for in the end, not on the stops on its way (SetPlanetTypesForStar, fleet +0x14: Mac 3.0.1 @a4fbc, Mac 4.0.5 @d020a, where one marked for scrapping doesn't count)
     const fin = HO.rules(G).comingFinal, coming = G.fleets.some(f => f.owner === ME && (fin && f.path && f.path.length ? f.path[f.path.length - 1] === sid : f.to === sid || f.dest === sid) && !(fin === 'live' && f.scrap301));
-    return { base: coming ? 'soon' : 'unknown' };
+    return Object.assign({ base: coming ? 'soon' : 'unknown' }, foe ? { hat: 'bad' + foe.face + '_' + (foe.female ? 1 : 0) } : null);
   }
   const look = { base: planetSprite(p, k, k.metal), pic: planetPic(p, k, k.metal) };
   if (k.owner >= 0 && k.owner !== ME && G.players[k.owner]) { const o = G.players[k.owner]; look.hat = 'bad' + o.face + '_' + (o.female ? 1 : 0); }
@@ -735,8 +737,9 @@ function zoomAt(px, py, f, opt) {
   };
   ZG.raf = requestAnimationFrame(step);
 }
-const sx = (x) => UI.view.ox + x * UI.view.s;
-const sy = (y) => UI.view.oy + y * UI.view.s;
+// (T.mapSnap(offset, distance): a skin whose program keeps its map in whole pixels rounds as it did)
+const sx = (x) => T.mapSnap ? T.mapSnap(UI.view.ox, x * UI.view.s) : UI.view.ox + x * UI.view.s;
+const sy = (y) => T.mapSnap ? T.mapSnap(UI.view.oy, y * UI.view.s) : UI.view.oy + y * UI.view.s;
 function planetPx() { return T.planetPx ? T.planetPx(UI.view.s) : Math.max(18, Math.min(52, UI.view.s * 0.9)); }
 function starAt(px, py) {
   if (T.mapClickOff && T.mapClickOff()) return null; // (T.mapClickOff(): the map takes no clicks now; Mac 3.0.1's 2000 view)
@@ -836,7 +839,8 @@ function draw0() {
       cx.strokeStyle = T.satRing || (sats.some(f => f.owner === ME) ? 'rgba(120,230,255,0.9)' : 'rgba(255,120,200,0.9)');
       cx.lineWidth = 1.5; cx.beginPath(); cx.ellipse(x, y, ps * 0.62, ps * 0.62, 0, 0, Math.PI * 2); cx.stroke();
     }
-    if (own !== 'all' && look.hat && IMG[look.hat]) { const h = ps * 1.18; if (look.hatTint) cx.filter = `brightness(${look.hatTint / 255})`; cx.drawImage(IMG[look.hat], x - h / 2, y - h * 0.62, h, h * (IMG[look.hat].height / IMG[look.hat].width)); if (look.hatTint) cx.filter = 'none'; } // (look.hatTint: a skin's own, the hat's colour as a share of white)
+    if (own !== 'all' && look.hat && T.drawHat && T.drawHat(cx, { s, x, y, look, view: UI.view, G, ME })) { /* a skin's own hat, its halo with it */ }
+    else if (own !== 'all' && look.hat && IMG[look.hat]) { const h = ps * 1.18; if (look.hatTint) cx.filter = `brightness(${look.hatTint / 255})`; cx.drawImage(IMG[look.hat], x - h / 2, y - h * 0.62, h, h * (IMG[look.hat].height / IMG[look.hat].width)); if (look.hatTint) cx.filter = 'none'; } // (look.hatTint: a skin's own, the hat's colour as a share of white)
     ovals(true);
     // (T.starSigns(cx, info): a skin's own signs for your fleets and satellites at a star, on its picture, ps wide; it draws no ring of the page's)
     if (T.starSigns && own !== 'all') T.starSigns(cx, { s, x, y, ps: ps * (look.scale || 1), view: UI.view, fleets: G.fleets.filter(f => f.star === s.id && f.to == null && f.owner === ME) });

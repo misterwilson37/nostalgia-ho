@@ -1328,7 +1328,7 @@ function sprite(n) {
 // table, 0x18 a colony) is above 0. +6 is the colony's income as the turn's end left it (FUN_00054d94: what it earns less its upkeep,
 // added to the player's totals; read 16 Dec 2026), the engine's s.oInc (-7501 for a colony not yet through a turn)
 function palmHat(G, p, s) {
-  const H = window.HO, R = H.rules(G), r = R.starRating ? R.starRating(p, s) : 0;
+  const H = window.HO, Q = (H.rules(G).exploredList || {}).quality, r = Q ? Q(p, s) : 0;
   const k = r > 15 ? 0 : r > 5 ? 1 : r > 1 ? 2 : (s.oInc != null ? s.oInc : H.planetIncome(G, p, s)) > 0 ? 2 : 3;
   return 2901 + k + (p.female ? 4 : 0);
 }
@@ -1667,7 +1667,7 @@ function congratsCool() {
   if (n) H.keep(n); pdClose();
 }
 // Enemies and Allies (tFRM 3100; captures 087-090; 0x7606e-0x778ba): a block of 37 a player, 3 to a page (the scroll bar 3101), the
-// living by score, then the dead, the last out first. Each (window y = 25 + 37 k, so 27 + 37 k here): the 25 x 25 picture at x 10 (you
+// living by income, then the dead, the last out first. Each (window y = 25 + 37 k, so 27 + 37 k here): the 25 x 25 picture at x 10 (you
 // 2901, 2905 a woman; another 2918 + hat, + 9 a woman; Tbmp 3300 over a dead one); the name bold at 40 (11 characters at most, cut to
 // 52, or 32 beside a smile or frown, with an ellipsis); the popup at 92 (its items by the pact below, its label the picked one); the
 // second line at 12 (39 for a computer), 20 down (10 for best buddies): "Start: %s" (the start level: the code's own names), then
@@ -1677,9 +1677,7 @@ function congratsCool() {
 const EA_START = ['Outpost', 'Barren', 'Backwards', 'Normal', 'Advanced', 'Thriving', 'Abundant'];
 const EA_KEY = ['outpost', 'barren', 'backward', 'normal', 'advanced', 'thriving', 'abundant'];
 function eaRows(a) {
-  const G = a.G, H = window.HO, live = G.players.filter(p => p.alive && !p.surrendered).sort((x, y) => H.score(G, y) - H.score(G, x));
-  const dead = G.players.filter(p => !(p.alive && !p.surrendered)).sort((x, y) => (y.outYear || 0) - (x.outYear || 0));
-  return [...live, ...dead];
+  return (window.HO.rules(a.G).playerOrder || window.HO.RULESETS.palm.playerOrder)(a.G); // (FUN_00076f96)
 }
 function eaState(a, p) {
   const G = a.G, H = window.HO, me = G.players[a.ME], wA = (x, y) => (x.allies || []).includes(y.id), wB = (x, y) => (x.buddies || []).includes(y.id);

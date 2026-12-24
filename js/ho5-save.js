@@ -128,7 +128,7 @@ function convert(M, opts = {}) {
   Object.assign(G.opts, { galaxy: cstr(F.options, 4, 0x30), seed: O.getInt32(0) >>> 0, shape: SHAPES[O1(0x56) - 1] || 'random', size: O1(0x57), density: O1(0x58), iqNum: O1(0x59), cstart: levels(O1(0x5a)), start: LEVELS[P5[seats[0]].c(0x29) - 1] || 'normal',
     alliances: bit(flags, 0), novas: bit(flags, 1), luck: bit(flags, 2), buddies: bit(flags, 5), yearsPerTurn: Math.max(10, O1(0x62)), computers: nP - F.people, humans: persons, hints: true });
   if (O.getInt16(0x44) > 0 && now !== 'palm') /* (the Palm's 7,200 counts nothing) */ G.opts.timeLimit = O.getInt16(0x44); else delete G.opts.timeLimit;
-  Object.assign(G, { year, turn, fleets: [], battles: [], nextId: 90000, armageddons: seen(0x216), allyWarn505: F.game[g(0x1be)] === 1, step505: turn - 1, no505: seen(0x20e), die5: S.getUint32(0x56) % 5000, order20: seats.concat([...Array(nP).keys()].slice(F.people)) });
+  Object.assign(G, { year, turn, fleets: [], battles: [], nextId: 90000, armageddons: seen(0x216), allyWarn505: F.game[g(0x1be)] === 1, step505: turn - 1, no505: seen(0x20e), ...(seen(0x212) > 0 ? { x212: seen(0x212), W: seen(0x212) / 2, H: seen(0x212) / 2 } : null), /* (the galaxy's size, light years across: the map's extent) */ die5: S.getUint32(0x56) % 5000, order20: seats.concat([...Array(nP).keys()].slice(F.people)) });
   G.joinPoints = { cap: P5[seats[0]].w(0x2a) & 0xffff };
   // the stars (+0x244): name, temperature +0xc, gravity +0xe, owner +0x10, a big battle's glow +0x12, the nova +0x14, metal +0x18, the place +0x1c
   G.stars = [...Array(nS).keys()].map(id => {
