@@ -66,6 +66,17 @@ async function run(name, G, win) {
   for (const [rules, win] of Object.keys(WR.KINDS).map(k => [k]).concat([['dos', true]])) for (const seed of [3, 77]) if (!only || only === rules) { const G = HO.newGame({ seed, rules, computers: 3, humans: [{ name: 'Rover' }], size: 'medium', iq: 'smart' }); G.opts.galaxy = 'Test Way';
     if (seed === 77) for (const p of G.players) if (!p.human) Object.assign(p.tprog, { range: 1001, speed: 501 }), Object.assign(p.tech, { range: 10, speed: 5 }); // (late technology: a computer then moves its research shares, whose sum leaves 1000)
     await run(`${rules}${win ? ' (Windows)' : ''} seed ${seed}`, G, win); }
+  // Mac 4.0.1's kind of the file (js/ho4-save.js moved401), which this tool's games are never saved as: found on a disk and as a bare fork, read, handed back as it was, and still 4.0.1's after a turn
+  if (!only || only === 'mac405') {
+    const HO4 = require('../js/ho4-save.js'), errs = [], G = HO.newGame({ seed: 4, rules: 'mac405', size: 'medium', computers: 3, iq: 'average', humans: [{ name: 'Ann' }] }); for (let i = 0; i < 6; i++) HO.endTurn(G);
+    const f = (await WR.write(G)).file, old = HO4.moved401(f.data, false), disk = MAC.disk({ name: 'Old', type: f.type, creator: f.creator, data: old, rsrc: new Uint8Array(0) }, 'Old');
+    for (const [how, u] of [['a disk', disk], ['a bare fork', old]]) try {
+      const x = (await MAC.find(u, 'Old')).games[0]; if (!x || !x.game.v401 || x.game.rules !== 'mac405' || x.year !== G.year) { errs.push(`${how}: not found as 4.0.1's of ${G.year}`); continue; }
+      const { G: g } = HO2.convert(x.game); await WR.keep(g, x.file); if (!same((await WR.write(g)).file.data, old)) errs.push(`${how}: not the same bytes`);
+      HO.endTurn(g); const w = await WR.write(g), y = (await MAC.find(w.bytes, w.name)).games[0]; if (!y || !y.game.v401 || y.year !== G.year + 10) errs.push(`${how}: after a turn, not 4.0.1's any more`);
+    } catch (e) { errs.push(`${how}: ${e.message}`); }
+    if (errs.length) bad++; console.log(errs.length ? 'BAD ' : 'ok  ', "mac405: Mac 4.0.1's kind of the file"); errs.forEach(e => console.log('     ' + e));
+  }
   // the two 4.0.5s open each other's games: the History left behind as the program does, or kept (the patch's crossHistory), and back again
   for (const rules of ['405', 'mac405']) if (!only || only === rules) {
     const G = HO.newGame({ seed: 3, rules, computers: 3, humans: [{ name: 'Rover' }], size: 'medium', iq: 'smart' }); G.opts.galaxy = 'Test Way'; for (let t = 0; t < 20; t++) { orders(G, t); HO.endTurn(G); }

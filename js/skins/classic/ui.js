@@ -6291,6 +6291,7 @@ const withFile = (g, file) => window.HO2WRITE ? window.HO2WRITE.keep(g, file, { 
 // patch's crossHistory, with them kept; the patch box of New Game (ho5.patch) decides which comes first (Jake, 24 Dec 2026). go(the game to open, whether its own look was chosen)
 function crossing(x, go) {
   const me = window.HOSKINS && window.HOSKINS.current, win = x.game.rules === '405', here = win ? 'mac405' : 'win405'; if (!x.game.sh4 || !FROM20[here][3].includes(me)) return go(x);
+  if (x.game.v401) return go(x, true); // (Mac 4.0.1's: no 4.0.5 opens it, so there is nothing to choose)
   const lost = !!x.game.history && x.year > 2000, patch = lsGet('ho5.patch') === '1', b = (words, cls, f) => el('button', { type: 'button', class: cls, onclick: () => { closeModal(); f(); } }, words), over = (keep) => () => go(window.HOMACSAVE.cross(x, keep));
   const own = b('Its own look', 'quiet', () => go(x, true)), was = b(lost ? 'As the original did' : 'Open it here', lost && patch ? 'quiet' : '', over(false)), keep = lost && b('Keep them (patch)', patch ? '' : 'quiet', over(true)), from = FROM20[win ? 'win405' : 'mac405'][0];
   modal('Open…', el('div', null, el('p', null, `This game was last played in Spaceward Ho! ${from}. The 4.0.5 you have here opens it too.`),

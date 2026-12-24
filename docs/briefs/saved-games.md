@@ -18,7 +18,7 @@ every field is compared, until the remake is as close to the originals in as man
 | Mac 3.0.1 | yes | yes | **261, all the same** |
 | Mac 4.0.5 | yes, with the History | yes | **373, all the same** |
 | Windows 4.0.5 | yes, with the History | yes | **289, all the same** (24 Dec 2026) |
-| Mac 4.0.1 | read and written (24 Dec 2026, `js/ho4-save.js`), but the Open window still refuses it: `js/ho-mac-save.js`, job 3's | yes | **240, all the same** (24 Dec 2026) |
+| Mac 4.0.1 | yes (24 Dec 2026: `js/ho4-save.js`; the Open window lets it in, `js/ho-mac-save.js`) | yes | **240, all the same** (24 Dec 2026) |
 | Mac 5.0.5 | opens (24 Dec 2026, `js/ho5-save.js`); not written yet | its own file, played on there | **84, the same** (no pinning needed: its dice are in the file; `docs/status-505.md` item 21); other shapes, higher IQ to come |
 | Mac 5.0.4 | not tried | | |
 | Palm, iOS, Android | not looked at | | no |
@@ -33,7 +33,7 @@ Each session keeps to its own version and files. In order of what they are worth
    Still missing from `main`, in files that aren't job 1's: iOS and Palm Build under older rules offers nothing without savings; the iOS fleet list loses its scroll; the Mac 3 skin's interest row under 4.0.5's rules; `tools/real-play.js`'s fixes (not compared line by line). (A fleet sent by finger from its star is on `main` in another form, `fingerStar`.)
 2. **Windows 4.0.5, then Mac 4.0.1** ("3.x saved games work", which built the 4.0.5 comparison).
    - ~~First: one command that unpacks the kept 3.0.1 and 4.0.5 saves and plays all 634 turns (about 20 seconds, four at a time), so that every session can run it.~~ done 24 Dec 2026: `node tools/save-turns.js`. Another version's kept saves are a line in its `SETS`.
-   - ~~Then Windows 4.0.5's own turns~~ done 24 Dec 2026: 289, `node tools/save-turns.js win405`; ~~whether Windows has the Mac's Peter, Howard and 25 December pictures~~ (it has: `FUN_00438f47`, the names spelled exactly so; written since 24 Dec 2026); ~~4.0.1's files~~ done 24 Dec 2026, 240 turns (`mac401`), with 4.0.1's own few rules (`docs/405-findings.md`, "Mac 4.0.1 differs"), all but the door: `js/ho-mac-save.js` (job 3's file) turns the type `SH4§` away unless its first word is 0x195, and must let 0x191 in; next: 3.0.1 and 4.0.5 with several people and with passwords; 4.0.5's alert box planet picture.
+   - ~~Then Windows 4.0.5's own turns~~ done 24 Dec 2026: 289, `node tools/save-turns.js win405`; ~~whether Windows has the Mac's Peter, Howard and 25 December pictures~~ (it has: `FUN_00438f47`, the names spelled exactly so; written since 24 Dec 2026); ~~4.0.1's files~~ done 24 Dec 2026, 240 turns (`mac401`), with 4.0.1's own few rules (`docs/405-findings.md`, "Mac 4.0.1 differs"), ~~all but the door: `js/ho-mac-save.js` (job 3's file) turns the type `SH4§` away unless its first word is 0x195, and must let 0x191 in~~ (job 3 let it in, 24 Dec 2026); next: 3.0.1 and 4.0.5 with several people and with passwords; 4.0.5's alert box planet picture.
    - Owns `js/rules-405.js`, `js/rules-mac405.js`, `js/rules-301.js`, `js/ai-405.js`, `js/ai-301.js`, `js/ho3-save.js`, `js/ho4-save.js`.
 3. **Mac 2.0.1, then DOS 2.0 and Windows 2.0** ("1.2 save game testing": the same emulator, file format and tool as 1.2F).
    - ~~First: put 1.2F's yearly files in the private repo, so that its turns can be rerun.~~ Done 24 Dec 2026: `node tools/save-turns.js 12`.

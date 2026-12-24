@@ -180,6 +180,8 @@ dollar off, by the order the sums are done in (`ppcCosts`). **And a game with fo
 - **The first word** is 0x191 (4.0.5: 0x195). The header has a word less before +0x66, no long at +0x164 (who is out) and no 20 bytes at +0x3be, so it is 0x3b8 long, not 0x3d2.
 - **The galaxy's record** is 0x32c long, not 0x35c: 4 bytes less at +8, 22 names from +0xc (4.0.5: 23 from +0x10, the last Your Buddies) and no list of who is a computer: the computers are the first ones, as many as its third byte says.
 - **The reports' numbers** from 1002 on are one lower: 4.0.5 put a line for its demo among them (STR# 6040, 2).
+- **The Open window** takes it since 24 Dec 2026 (`js/ho-mac-save.js`, `find`): first word 0x191 as well as 0x195, looked at in 4.0.5's shape for the year and the History's number, and handed on as it is. No 4.0.5 opens it, so the
+  Windows look isn't offered it as its own: it opens in the Mac's. All 485 kept files (one with its History) found on a disk, in MacBinary and as a bare fork, read, and handed back byte for byte (`node tools/saves-check.js --only=mac405` keeps a check of it).
 - **The checksum** of a player's record adds fewer of its words (`docs/405-findings.md`, "Mac 4.0.1 differs"). With another program's sum in it, 4.0.1 tells everybody that the player "is cheating".
 - **Tried:** 4.0.1 opened four games the remake had begun and turned into its kind (names, planets, money and reports right), and two of its own that the remake had played for a turn (at 2910; private repo, `audit/mac-4.0.1/pinned-2026-12-24/`). All 484 kept files come
   back the same, byte for byte, when nothing is done to them. Its own first game (2010) reads right.
