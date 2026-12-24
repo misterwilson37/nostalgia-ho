@@ -1860,7 +1860,7 @@ function identify405(f) {
 function identifyMac(o, z) {
   const a = A(), el = a.el;
   const name = el('input', { type: 'text', value: o.name, maxlength: o.nameMax, 'aria-label': 'Player Name', autocomplete: 'off', spellcheck: 'false', style: at20([65, 13, 81, 160]) });
-  const pw = el('input', { type: 'password', maxlength: o.pwMax, autocomplete: 'off', 'aria-label': 'Player Password', style: at20([117, 13, 133, 160]) });
+  const pw = el('input', { type: 'text', spellcheck: 'false', maxlength: o.pwMax, autocomplete: 'off', /* (the letters show: seen in 4.0.1, 24 Dec 2026; DoPasswordDlg hides nothing in 3.0.1 and 4.0.5 either) */ 'aria-label': 'Player Password', style: at20([117, 13, 133, 160]) });
   const ok = () => { if (o.ok(name.value, pw.value)) { L.close(); return; } pw.value = ''; allSel405(name); }, no = () => { L.close(); o.cancel(); };
   const L = layer405(dlog20(201, 197, txt20('Please Identify Yourself:', [13, 13, 29, 193]), txt20('Player Name:', [39, 13, 55, 109]), name,
     txt20('Player Password:', [91, 13, 108, 133]), pw, ok20('Cancel', [160, 39, 180, 97], no),
@@ -2247,7 +2247,7 @@ function give301() {
 // Preferences' "Your Password:": the player's own, kept with the game at OK (rs.login; dimmed in a game by rules that have none, and in an online game)
 function pass301(r) {
   const a = A(), L = G().online ? null : a.loginRules(), p = a.me();
-  const i = a.el('input', { type: 'password', 'aria-label': 'Your Password', autocomplete: 'off', maxlength: L ? L.password : 8, value: (L && p.pw) || '', disabled: L ? false : 'disabled', style: at20(r) });
+  const i = a.el('input', { type: 'text', spellcheck: 'false', 'aria-label': 'Your Password', autocomplete: 'off', maxlength: L ? L.password : 8, value: (L && p.pw) || '', disabled: L ? false : 'disabled', style: at20(r) });
   i.keep = () => { if (L && i.value !== (p.pw || '')) { p.pw = i.value; a.save(); } }; return i;
 }
 function prefs405() {
@@ -3110,7 +3110,10 @@ function alertById301std(id, D) { std301(D.filter(x => x[0] === 'text').map(x =>
 const alertById301 = (id) => alert301(id);
 // the login's own alerts (T.programAlert; rs.login): 3.0.1's 3060 and 3180, 4.0.5's 3080, at their DITLs' places
 const LOGIN301 = { 3060: [301, 206, [[162, 207, 182, 265], [13, 13, 80, 290], [120, 17, 194, 91], [92, 13, 112, 284]]], 3180: [240, 131, [[96, 172, 116, 230], [16, 8, 87, 230]]], 3080: [300, 101, [[60, 116, 80, 195], [60, 216, 80, 274], [8, 12, 46, 292]]] };
-function loginAlert301(id, acts) { return LOGIN301[id] ? alert301(id, acts, null, LOGIN301[id], HOLANG[V4 ? 'mac405En' : 'mac301En'].DITL[String(id)]) : null; }
+function loginAlert301(id, acts) {
+  const g = G(), D = HOLANG[V4 ? 'mac405En' : 'mac301En'].DITL[String(id)]; if (V4 && id === 3080 && g && g.v401) { const [w, h, [n, o, t]] = LOGIN301[id]; return alert301(id, [acts && acts[1], acts && acts[0]], null, [w, h, [o, n, t]], [D[1], D[0], D[2]]); } // (4.0.1 has OK first, so OK is its default: seen 24 Dec 2026)
+  return LOGIN301[id] ? alert301(id, acts, null, LOGIN301[id], D) : null;
+}
 // DoGalaxyMenu @f3ece-f4110, 3.0.1's Abandon Planet: turning the mark on asks by the star's name and the colony's income (the slot's +6,
 // s.oInc): "Hope" ALRT 3020, "Ship" 3030, an income of 0 or more 3410, between -$7,500 and 0 3420, else nothing; item 1 goes on. Turning it
 // off asks nothing. (A new colony starts at -$7,501, so it goes without a question: SheepShaver, 6 Dec, 301c-alert3410 and 3420.) Mac 4.0.5's
@@ -5961,7 +5964,7 @@ if (V3) {
   try { if (document.fonts) { document.fonts.load(SYS3); document.fonts.load(GEN93); if (V4) { document.fonts.load("12px 'Mac Geneva 9 Bold'"); document.fonts.load("12px 'Mac Geneva 9'").then(() => { const a = A(); if (a && a.G) a.renderPanel(); }); } } } catch (e) { /* (an old browser draws with the fallbacks) */ }
   window.HOMAC301 = {
     identify: (o) => { if (!G()) return false; identifyMac(o, 50); return true; }, // (over the blank page, under the alerts)
-    programAlert: (id, acts) => (G() ? loginAlert301(id, acts) : null),
+    programAlert: (id, acts) => (G() && id ? loginAlert301(id, acts) : null),
     ...(V4 ? { youWonLayout: (kind, Y, done) => (own() && G() ? youWon405(kind, Y, done) : false), nameStarLayout, confirm: (text, yes, labels) => (own() && /armageddon|losing big time|sissy way|ultimate feeling|laughing matter|really late|not launching/.test(String(text)) ? armAsk405(text, yes, labels) : false) } : {}),
     // (3.0.1: the Armageddon alerts and Name a Star are 4.0.5's (ALRT 3240-3255, DLOG 4050: the same items and sizes, audit dialogs-301.tsv);
     // You Won and You Lost 2.0.1's ALRT 5040 / 5050 and their colour twins (Jake's shots 149-195))

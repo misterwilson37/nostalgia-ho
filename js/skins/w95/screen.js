@@ -1019,7 +1019,7 @@ function prefsDialog() {
   const bs = sl(1103, O.battleSpeed, 'battleSpeed'), po = sl(1104, O.poll, 'poll'), pv = dl.by[1099];
   const showPoll = () => { if (pv) pv.textContent = String(po.value); }; po.addEventListener('input', showPoll); showPoll();
   const sync = () => { imp.disabled = rev.disabled = !show.checked; }; show.addEventListener('change', sync); sync();
-  const pw = dl.by[1102], LR = !a.G.online && a.loginRules(); if (pw) { pw.type = 'password'; pw.autocomplete = 'off'; pw.disabled = !LR; if (LR) { pw.maxLength = LR.password; pw.value = a.me().pw || ''; } }
+  const pw = dl.by[1102], LR = !a.G.online && a.loginRules(); if (pw) { pw.type = 'text'; pw.spellcheck = false; pw.setAttribute('aria-label', 'Your Password'); /* (its letters show: no ES_PASSWORD on 1102) */ pw.autocomplete = 'off'; pw.disabled = !LR; if (LR) { pw.maxLength = LR.password; pw.value = a.me().pw || ''; } }
   dl.by[2].addEventListener('click', () => a.closeModal());
   // the remake's own options (Modern conveniences, the tips, temperatures, sounds...): the classic page's window, as the iOS skin's
   // "Remake options…" (the class is the one the test tools know that button by)
@@ -2040,7 +2040,8 @@ function identifyDlg(o) {
   const a = A(), dl = W95DLG(317); if (!dl) return null;
   const name = dl.by[1052], pw = dl.by[1053];
   name.type = 'text'; name.maxLength = o.nameMax; name.value = o.name; name.setAttribute('aria-label', TL('Player Name:'));
-  pw.type = 'password'; pw.maxLength = o.pwMax; pw.autocomplete = 'off'; pw.setAttribute('aria-label', TL('Player Password:'));
+  pw.type = 'text'; pw.spellcheck = false; pw.maxLength = o.pwMax; // (the letters show, as in the program: seen 24 Dec 2026)
+  pw.autocomplete = 'off'; pw.setAttribute('aria-label', TL('Player Password:'));
   const im = a.IMG['w95:b3520'], pic = dl.by[1159]; if (pic && im && im.src) pic.style.background = `url("${edgeURL(im)}") center / contain no-repeat`;
   const ok = () => { if (o.ok(name.value, pw.value, () => L.close())) L.close(); else pw.value = ''; }, no = () => { L.close(); o.cancel(); };
   dl.by[1].addEventListener('click', ok); dl.by[2].addEventListener('click', no);
@@ -2049,6 +2050,20 @@ function identifyDlg(o) {
   setTimeout(() => { name.focus(); name.select(); }, 0);
   return L;
 }
+// the login's own alerts (T.programAlert; seen in the running program, 24 Dec 2026): the message box for no name, dialog 390 for a name nobody has, else a
+// line of the program's in dialog 360, with its picture and OK alone (FUN_004183b9, FUN_0041c248 hides Cancel)
+T.programAlert = (id, acts, r) => {
+  if (!W95ON() || !r) return null;
+  if (r.empty) {
+    const box = document.createElement('div'); box.className = 'w95msg'; box.innerHTML = '<div class="mcap"><span>V4.0.5</span><i class="x"></i></div><div class="mbody"><i class="stop"></i><p></p></div><div class="mbtns"><button type="button">OK</button></div>';
+    box.querySelector('p').textContent = TL(r.say[0]); const L = layer95(box, 'V4.0.5', 'w95msgwin'); box.querySelector('.x').addEventListener('click', L.close); const b = box.querySelector('button'); b.addEventListener('click', L.close); b.focus(); return L.el;
+  }
+  const dl = W95DLG(r.ask ? 390 : 360); if (!dl) return null; const words = r.ask ? [...dl.el.querySelectorAll('*')].find(n => !n.children.length && /already started/.test(n.textContent)) : dl.by[1106], L = layer95(dl.el, TL(r.ask || r.say[0]), dlgCls(dl) + (r.ask ? ' w95own390' : ''));
+  if (words) { words.textContent = TL(r.ask || r.say[0]); words.classList.add('ml'); }
+  if (!r.ask) { dl.by[2].remove(); const im = A().IMG['w95:b3520']; if (im && im.src && dl.by[1138]) dl.by[1138].style.background = `url("${edgeURL(im)}") left top / 80px 74px no-repeat`; }
+  else { dl.by[2].textContent = TL(r.no); dl.by[2].addEventListener('click', L.close); }
+  dl.by[1].addEventListener('click', () => { L.close(); if (r.ask && acts && acts[1]) acts[1](); }); dl.by[1].focus(); return L.el;
+};
 T.identify = (o) => (de.classList.contains('w95win') ? !!identifyDlg(o) : false);
 function identify95(f) {
   const a = A(), nm = f.querySelector('[name="name"]'), R = a.loginRules('405');
@@ -2056,7 +2071,7 @@ function identify95(f) {
   // (a new name for a player with points: Keep / Switch / Reset, as the Palm's Creation asks; the program's message box, js/skins/classic/ui.js renameChoice)
   const L = identifyDlg({ name: nm ? nm.value : '', nameMax: 31, pwMax: R.password, cancel() {},
     ok(name, pw, close) {
-      const v = name.trim(); if (!v) { a.alertOver([R.empty]); return false; }
+      const v = name.trim(); if (!v) { T.programAlert(null, null, { say: [R.empty], empty: true }); return false; }
       a.joinPassword(pw); const go = () => proceed(v, close);
       if (a.renameChoice) a.renameChoice(v, (words, labels, pick) => ask95(words, labels, pick), go); else go();
       return false;

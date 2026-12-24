@@ -2741,8 +2741,8 @@ E.registerRules('405', Object.assign({}, D, {
   // @1443a8, FUN_00478362: IsSomeoneConnected).
   login: {
     ask: (G, people) => people > 1, name: 11, password: 7, fold: false,
-    wrong: 'Sorry, but that is not the correct password for %s.', // (Windows' string 501)
-    empty: 'Please enter your name and an optional password in the spaces provided.',
+    wrong: 'Sorry, but that is not the correct password for %s.\nPlease try again.', // (string 501; both seen in the running program, 24 Dec 2026)
+    empty: 'Please enter your name and an optional password in the spaces provided',
     unknown: () => ({ alert: 3080, ask: 'The game has already started. Would you like to take over for a computer player?', no: 'No, thanks.', say: ['Sorry, but another human player must be connected to the game to allow a takeover.'] }),
   },
   // CONFIRMED (AddNewMessage FUN_004702e1, Mac 4.0.5 @151e56: the player's +0x7cc count, 0x30-byte reports; at 80 the oldest 10 go, never

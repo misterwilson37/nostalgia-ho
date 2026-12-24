@@ -268,7 +268,7 @@ To compare: serve the repo (`python3 -m http.server 8765 --bind 127.0.0.1` from 
 pictures (FUN_00422339; `b.lk`), the rivals' home line in the players list (FUN_00489232, shot 321), and the About box's cowboy, which
 animates as on the splash (FUN_004203d1 runs FUN_0041f840's sequence and sounds from the About box's timer; it was a still).
 Then (0c3def40) the start-up windows that had been left out: after Create, Please Identify Yourself (dialog 317, `identify95`, beside
-shot 004; the password box off, as the remake keeps none) and Waiting For Other Players (SERVRWIN.CPP, `wait95`, beside shot 006: the
+shot 004; the password box off, as the remake kept none; since 24 Dec 2026 it asks, and its alerts are those seen in the running program: dialog 360 with the planet, 390, a message box for no name) and Waiting For Other Players (SERVRWIN.CPP, `wait95`, beside shot 006: the
 four lines one tmHeight apart in Arial with a 14-pixel cell, about 10.5 px here by the shot's widths; I'm Playing Alone starts the game).
 The count: 8,703 routines, 502 matched, 18 fixed, 72 not shown (network play, files, printing, the save question), 8,111 internal, no gaps.
 

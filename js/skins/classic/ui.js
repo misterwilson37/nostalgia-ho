@@ -3100,7 +3100,7 @@ const loginSame = (L, a, b) => { const f = (s) => { s = String(s == null ? '' : 
 // -> { p } who it is, or { say: paragraphs } what the program answers, or { ask, say }: a question first, then the answer to its OK
 function identify(name, pw) {
   const L = loginRules(), cut = (s) => String(s).slice(0, L.name), P = G.players.filter(p => loginSame(L, name, p.name) || loginSame(L, name, cut(p.name))), H = P.filter(p => p.human);
-  if (!name) return { say: [L.empty] };
+  if (!name) return { say: [L.empty], empty: true };
   if (!P.length) return L.unknown(G);
   const p = H.find(p => p.pw != null && loginSame(L, pw, p.pw)) || H.find(p => p.pw == null);
   if (!p) return { say: [tl(L.wrong, name)] };
@@ -3117,7 +3117,7 @@ function askWho(then) {
     // true: the box closes
     ok(name, pw) {
       name = String(name).trim(); const r = identify(name, String(pw || ''));
-      if (!r.p) { if (r.ask) loginAsk(r); else if (!(r.alert && T.programAlert && T.programAlert(r.alert))) alertOver(r.say); return false; }
+      if (!r.p) { if (r.ask) loginAsk(r); else if (!(T.programAlert && T.programAlert(r.alert, null, r))) alertOver(r.say); return false; }
       try { localStorage.setItem('ho5.login', name); } catch (e) {}
       const go = () => { cover.hidden = true; save(); (then || ((p) => takeSeat(p.id)))(r.p); };
       const j = r.joined && L.joined && L.joined(G, r.p); // (3.0.1's password "Joshua")
@@ -3130,15 +3130,16 @@ function askWho(then) {
 }
 // 4.0.5's "Would you like to take over for a computer player?": its two buttons, then the answer on one computer
 function loginAsk(r) {
-  if (T.programAlert && T.programAlert(r.alert, [null, () => alertOver(r.say)])) return;
-  const done = () => back.remove(), no = el('button', { class: 'quiet', onclick: done }, r.no), ok = el('button', { onclick: () => { done(); alertOver(r.say); } }, 'OK');
+  const say = () => { if (!(T.programAlert && T.programAlert(null, null, { say: r.say }))) alertOver(r.say); };
+  if (T.programAlert && T.programAlert(r.alert, [null, say], r)) return;
+  const done = () => back.remove(), no = el('button', { class: 'quiet', onclick: done }, r.no), ok = el('button', { onclick: () => { done(); say(); } }, 'OK');
   const back = el('div', { class: 'scrim', onkeydown: (e) => { if (e.key === 'Escape') { e.stopPropagation(); done(); } } },
     el('div', { class: 'win small alert notitle', role: 'alertdialog', 'aria-modal': 'true', 'aria-label': r.ask }, el('div', { class: 'wtitle' }), el('div', { class: 'wbody' }, el('p', null, r.ask), el('div', { class: 'btns right' }, no, ok))));
   document.body.append(back); ok.focus();
 }
 // the box in a skin without the program's own (T.identify)
 function identifyBox(o) {
-  const name = el('input', { type: 'text', value: o.name, maxlength: o.nameMax, 'aria-label': 'Player Name:', spellcheck: 'false', autocomplete: 'off', translate: 'no' }), pw = el('input', { type: 'password', maxlength: o.pwMax, 'aria-label': 'Player Password:', autocomplete: 'off' });
+  const name = el('input', { type: 'text', value: o.name, maxlength: o.nameMax, 'aria-label': 'Player Name:', spellcheck: 'false', autocomplete: 'off', translate: 'no' }), pw = el('input', { type: 'text', spellcheck: 'false', maxlength: o.pwMax, 'aria-label': 'Player Password:', autocomplete: 'off' });
   const ok = () => { if (o.ok(name.value, pw.value)) back.remove(); else pw.value = ''; };
   const back = el('div', { class: 'scrim loginbox', onkeydown: (e) => { if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); back.remove(); o.cancel(); } if (e.key === 'Enter' && e.target.tagName === 'INPUT') { e.preventDefault(); ok(); } } },
     el('div', { class: 'win small alert notitle', role: 'dialog', 'aria-modal': 'true', 'aria-label': 'Please Identify Yourself:' }, el('div', { class: 'wtitle' }),

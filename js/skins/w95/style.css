@@ -318,6 +318,7 @@ html.w95win .w95msg .mcap .x { width: 16px; height: 14px; box-sizing: border-box
 html.w95win .w95msg .mbody { display: flex; align-items: flex-start; gap: 16px; padding: 12px 18px 6px 12px; font: 11px/13px "MS Sans Serif", "Microsoft Sans Serif", Arial, sans-serif; color: #000; }
 html.w95win .w95msg .mbody p { margin: 8px 0 0; max-width: 300px; }
 html.w95win .w95msg .warn { flex: none; width: 32px; height: 32px; background: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='32' height='32'><path d='M16 2 31 29H1z' fill='%23ffff00' stroke='%23000' stroke-width='1.5'/><path d='M14.5 10h3l-.6 11h-1.8zM14.5 23h3v3h-3z'/></svg>") no-repeat; }
+html.w95win .w95msg .stop { flex: none; width: 32px; height: 32px; background: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='32' height='32'><circle cx='17' cy='17' r='14.5' fill='%23808080'/><circle cx='15.5' cy='15.5' r='14.5' fill='%23ff0000' stroke='%23800000'/><path d='M10 10 21 21M21 10 10 21' stroke='%23fff' stroke-width='4'/></svg>") no-repeat; }
 html.w95win .w95msg .mbtns { display: flex; justify-content: center; gap: 6px; padding: 6px 12px 10px; }
 html.w95win .w95msg .mbtns button { width: 75px; height: 23px; min-width: 0 !important; }
 /* Surrender To (screen.js surrenderDialog; shot 084): the faces in rows inside the group box, the name under each */
@@ -504,6 +505,7 @@ html.w95win .scrim > .win.w95dlgwin:not(.w95msgwin):not(.w95helpwin):not(.w95bus
 html.w95win .scrim > .win.w95dlgwin:not(.w95busy):not(.bw95m) > .wbody { position: relative; }
 html.w95win .scrim > .win.w95dlgwin:not(.w95busy):not(.bw95m) > .wbody::before { content: ''; position: absolute; left: 0; top: 0; right: -1px; bottom: -1px; pointer-events: none;
   box-shadow: inset 0 0 0 1px #000, inset 0 0 0 2px #828282, inset 0 0 0 3px #fff, inset 0 0 0 4px #828282, inset 0 0 0 5px #000; clip-path: inset(0 1px 1px 0); }
+html.w95win .scrim > .win.w95dlgwin.w95own390 > .wbody::before { content: none !important; } /* (dialog 390 is a plain one, without those lines: the running program, 24 Dec 2026) */
 html.w95win .scrim > .win.w95dlgwin.w95mf:not(.w95msgwin):not(.w95helpwin):not(.w95busy) { border: 0; padding: 3px; background: #c0c0c0;
   box-shadow: inset 1px 1px 0 #c0c0c0, inset -1px -1px 0 #000, inset 2px 2px 0 #fff, inset -2px -2px 0 #808080; }
 html.w95win .scrim > .win.w95dlgwin.w95nf:not(.w95msgwin):not(.w95helpwin):not(.w95busy) { border: 0; }
