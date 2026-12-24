@@ -54,7 +54,12 @@ if (require.main === module) {
     global.SEEDA = (G, sid, a, d) => { const x = rows.findIndex(r => !r.used && r.star === sid && ((r.A === a && r.D === d) || (r.A === d && r.D === a))); if (x < 0) { miss.push(`${G.stars[sid].name} ${G.players[a].name} v ${G.players[d].name}`); return 12345; } rows[x].used = true; return rows[x].seed; };
     if (process.env.HOOK) require(path.resolve(process.env.HOOK))(G, HO, i);
     global.PIN = PIN; HO.endTurn(G); global.PIN = null; global.SEEDA = null;
-    const got = fields(recs(GF.fromGame(HO, G)));
+    const out = GF.fromGame(HO, G), got = fields(recs(out));
+    // the people's report records as written (the remake's own reports since 24 Dec 2026), each: code, +2, +4, then the text or the words
+    const recList = (buf) => { const F = GF.decode(buf), o = {}; for (let q = F.gms.computers; q < F.gms.players; q++) { const P = F.players[q].plr; P.reports.slice(0, P.nReports).forEach((r, k) => {
+      const tx = [0x10, 0x11, 0x13, 0x17, 0x18, 0x19].includes(r.code) ? JSON.stringify(String.fromCharCode(...r.raw.slice(8, 8 + 0x2a)).replace(/\0[\s\S]*$/, '')) : r.words.slice(0, 3).join(',');
+      o[`[${F.gms.names[q]}] report ${k}`] = `${r.code} ${r.w2} ${r.l4} ${tx}`; }); o[`[${F.gms.names[q]}] nReports`] = P.nReports; } return o; };
+    Object.assign(want, recList(Bf)); Object.assign(got, recList(out));
     const WG = GF.toGame(HO, Bf, { lang }), txt = g => (g.players[nC] || g.players[0]).inbox.map(m => lang === 'en' ? m.text : HO.say(g, m.text)), ta = txt(WG), tb = txt(G), left = ta.slice(), extra = tb.filter(t => { const x = left.indexOf(t); if (x >= 0) { left.splice(x, 1); return false; } return true; });
     const same = String(ta) === String(tb); want.reports = left.join(' / ') || (same ? 'ok' : 'ORDER ' + ta.join(' / ')); got.reports = extra.join(' / ') || (same ? 'ok' : left.length ? '-' : 'ORDER ' + tb.join(' / '));
     const keys = [...new Set(Object.keys(want).concat(Object.keys(got)))], bad = keys.filter(k => want[k] !== got[k]); all += keys.length; off += bad.length; if (!bad.length) exact++;

@@ -501,8 +501,8 @@ in the private repo, `audit/game-files-20/pinned-16384/`.
 
 | Amiga 2.0, begun from | F | Turns | Fields compared | Differ |
 |---|---|---|---|---|
-| its own DEMARS.HO! of 2010 (the person and one computer), no orders, 2010 to 2100 (a battle at Gedi in 2050) | 16384 | 9 | 9,891 | 0 (24 Dec 2026; until then 1, the person's metal defence, below) |
-| the same, Pilot on Auto Play (state 3: the computer plays both sides), 2010 to 2090 (a battle at Flaff in 2090, André left dying, Pilot the winner) | 16384 | 8 | 9,237 | 2: the class word in a Built report, below (with `--lang=de`) |
+| its own DEMARS.HO! of 2010 (the person and one computer), no orders, 2010 to 2100 (a battle at Gedi in 2050) | 16384 | 9 | 10,060 | 0 (24 Dec 2026; until then 1, the person's metal defence, below; the report records counted since) |
+| the same, Pilot on Auto Play (state 3: the computer plays both sides), 2010 to 2090 (a battle at Flaff in 2090, André left dying, Pilot the winner) | 16384 | 8 | 9,419 | 2: the class word in a Built report as the remake shows it, below (with `--lang=de`) |
 
 What the turns found (24 Dec 2026):
 
@@ -631,8 +631,16 @@ time, in about a minute, and says which field of which turn differs. A new versi
   Either rule gives a file the 2.1 opens; the writer keeps its own.
 - ~~Reports into the remake's inbox~~ read, and the battles, 23 Dec 2026 (above). ~~Multi-star paths written out; what is known of
   other players~~: both settled 23 Dec 2026 ("Not carried yet" and 6 above).
-- Written out after the remake has played a turn: the file keeps the reports it was read with. A remake report holds only its text, so
-  writing the remake's own would mean reading each text back into the program's code. ~~Its battles~~ written 24 Dec 2026 for a duel
+- ~~Written out after the remake has played a turn: the file keeps the reports it was read with. A remake report holds only its text, so
+  writing the remake's own would mean reading each text back into the program's code.~~ **Done 24 Dec 2026** (`js/gamefile20.js`
+  `reportsAfter`): a person's list is the file's reports as they were, then the turn's, each read back from its text into the Amiga's
+  record (as `js/ho2-write.js` recordOf does a PC's, the codes less 1000) and added as AddReport adds it (the 2.0's FUN_0010e2d8: at 50
+  the last 40 move down; 0x2a bytes to +8, else the bytes already there). A fleet's words are the Amiga's own (FUN_00117ac4: "Ein"/"One",
+  the class word singular), the year report's long at +4 only in English (the 2.1's; the 2.0 writes the word alone), and report 35 the
+  three words MakeResultMessages leaves on its stack (the attacker, 0, the battle). With dice pinned every report record of DEMARS's 9
+  turns and AUTO's 8 agrees with the original's (`tools/save-compare-amiga.js` compares them). Not tried: the English 2.1's lists
+  (no pinned saves of it). Open: a computer's list stays as the file had it: the original adds reports to the computers' records too
+  (André's grows each year), but the remake sends computers none (`js/engine.js` msg). ~~Its battles~~ written 24 Dec 2026 for a duel
   fought from a seed with the Amiga's generator ("Comparing games exactly", the Amiga); ~~in play that waits on `duelSeed: 'amiga'` in `js/rules-amiga.js` (rules-dos can do it since 24 Dec 2026)~~ set 24 Dec 2026.
 - ~~The money gap of $3,915 in one turn~~ found 24 Dec 2026 with fixed dice: the Amiga truncates the logarithm in the income ("Comparing
   games exactly", the Amiga); the fix is in rules-dos's `incomeU`, given to Jake for job 3. The shields level: not seen yet in the fixed-dice turns.

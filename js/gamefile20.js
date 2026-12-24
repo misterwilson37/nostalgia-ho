@@ -284,7 +284,7 @@ function reports20(HO, G, F, byBtl, warn) {
     let now = n; for (let k = 0; k < n; k++) if (R[k].code === 10 && y10(R[k]) === F.gms.year) { now = k; break; }
     for (let k = 0; k < n; k++) {
       const m = H2.reportOf(G, p.id, leBytes(reportBytes(R[k].raw, F.le)), 0, ref, bad); if (!m) continue;
-      HO.msg(G, p.id, m[0], m[1]); if (k < now) p.reportLog.push(p.inbox.pop());
+      HO.msg(G, p.id, m[0], Object.assign({}, m[1], { r20: k })); if (k < now) p.reportLog.push(p.inbox.pop()); // (r20: read from the file, for the writer)
     }
     // the first words of the text of the places the next reports go to (rules-dos log20: what a meteor's report 1009 names), as
     // js/ho2-save.js keeps a PC's; the Amiga reads the word big-endian, as the reader does
@@ -449,6 +449,84 @@ function planetType(gm, glx, P, flts, v, j, me) {
 }
 // a remake game -> the file's records, decoded (the same shape decode gives). Fields the remake doesn't keep come from the file the
 // game was read from (G.fromFile.keep), else from what the program's New Game writes (CreateGalaxy, CreatePlayer).
+// ---------- the remake's own reports, written as the Amiga writes them ----------
+// The Amiga's MakeFleetDescription (FUN_00117ac4, the 2.0's; the English 2.1's the same): "%s (%d/%d) %s" for no ships, "Ein %s (%d/%d) %s"
+// (the 2.1: string 838, "One %s (%d/%d) %s") for one, "%d %s (%d/%d) %s" for more, the class word from strings 81-84 for any number (both
+// tables, data 0x2047bf and 0x2047fb, are filled from the same string), the result cut at 40 (@117b2c)
+const CLASS_AM = { de: ['Späher', 'Kampfschiff', 'Kolonieschiff', 'Satellit'], en: ['Scout', 'Fighter', 'Colonyship', 'Satellite'] };
+function fleetTextA(d, n, de) {
+  const cls = CLASS_AM[de ? 'de' : 'en'][Math.max(0, CLASSES.indexOf(d.type))], ws = `(${d.W}/${d.S})`;
+  const t = n < 1 ? `${d.name} ${ws} ${cls}` : n === 1 ? `${de ? 'Ein' : 'One'} ${d.name} ${ws} ${cls}` : `${n} ${d.name} ${ws} ${cls}`;
+  return t.slice(0, 40);
+}
+// A remake report back into the Amiga's record (code, +2, +4 and, from +8, words or a text): the remake writes each report in the DOS
+// 2.0's English (rules-dos), so this reads those texts as js/ho2-write.js recordOf does a PC's, with the Amiga's codes (a PC's less 1000)
+// and the Amiga's own fleet words. -> [code, w2, l4, words or text] or null
+const digitsA = (t) => { const k = /K$/.test(t) ? 1000 : 1; return (+String(t).replace(/[^\d]/g, '') || 0) * k; };
+function recordA(HO, G, p, m, own, bnum, de) {
+  const t = String(m.text || ''), rs = HO.rules(G), st = m.star != null ? m.star : -1; let r;
+  const who = (x) => { let q = null; for (const y of G.players) if (x.startsWith(y.name) && (!q || y.name.length > q.name.length)) q = y; return q ? own(q.id) : 0; };
+  const star = (x) => { const s = G.stars.find(y => y.name === x); return s ? s.id : st; };
+  const label = (x) => { const n = /^one /.test(x) ? 1 : parseInt(x, 10) || 0; for (const d of p.designs) if (rs.shipsDesc(G, d, n) === x) return fleetTextA(d, n, de); return x; };
+  const battle = m.battle != null ? bnum(m.battle) : 0;
+  const TECH = ['Range', 'Speed', 'Weapons', 'Shield', 'Miniaturization'];
+  if ((r = /^Your (\w+) Technology has reached level (\d+)\.$/.exec(t)) && TECH.includes(r[1])) return [2 + TECH.indexOf(r[1]), +r[2], 0, null];
+  if ((r = /^The game has been updated to the year (\d+)\.$/.exec(t))) return [10, +r[1], de ? 0 : +r[1], null];
+  if (/^You have abandoned /.test(t)) return [7, st, 0, null];
+  if ((r = /^(.*) destroyed your colony at /.exec(t))) return [9, st, battle, [who(r[1])]];
+  if (/ is not receiving sufficient funds to support itself\.$/.test(t)) return [11, st, 0, null];
+  if (/^Warning: you are terraforming /.test(t)) return [13, st, 0, null];
+  if (/^You have completely terraformed /.test(t)) return [14, st, 0, null];
+  if ((r = /^Your fleet of (.*) at .* has been scrapped for (.*) metal\.$/.exec(t))) return [16, st, digitsA(r[2]), label(r[1])];
+  if ((r = /^Your [“`"](.*)[”'’"] ship type has been scrapped\. (\d+) .* for (.*) metal\.$/.exec(t))) return [17, +r[2], digitsA(r[3]), r[1]];
+  if (/^You have ships queued at .* but have no money/.test(t)) return [18, st, 0, null];
+  if ((r = /^Built (.*) at ([^ ]+)\.$/.exec(t)) || (r = /^Built (.*) at (.*)\.$/.exec(t))) return [19, st, 0, label(r[1])];
+  if (/^You are spending money on shipbuilding at .* no ships queued\.$/.test(t)) return [21, st, 0, null];
+  if (/^You are spending money on shipbuilding at .* no metal available\.$/.test(t)) return [22, st, 0, null];
+  if ((r = /^Your (.*) can no longer reach (.*)\.$/.exec(t))) return [23, star(r[2]), 0, label(r[1])];
+  if ((r = /^Your fleet of (.*) has arrived at (.*)\.$/.exec(t))) return [24, st, 0, label(r[1])];
+  for (const a of G.stars) if (m.star === a.id && (r = new RegExp('^Your fleet of (.*) has stopped at ' + a.name.replace(/[^\w ]/g, '.') + ' on (?:the|its) way to (.*)\\.$').exec(t))) return [25, 0, (a.id << 16) | (star(r[2]) & 0xffff), label(r[1])];
+  if (/ has run out of metal\.$/.test(t)) return [26, st, 0, null];
+  if (/ has run out of metal\. You should probably abandon it\.$/.test(t)) return [27, st, 0, null];
+  if (/ has just become a profitable colony\.$/.test(t)) return [28, st, 0, null];
+  if (/^It’s a baby boom!/.test(t)) return [29, st, 0, null];
+  if (/ population growth rate has slowed\.$/.test(t)) return [30, st, 0, null];
+  if ((r = /^You have explored .*\. Gravity: (\d+)\.(\d\d)G\. Temp: (-?)(\d+)\.(\d)°F\. Metal: (.*)\.$/.exec(t))) { const T = (r[3] ? -1 : 1) * (+r[4] * 10 + +r[5]); return [31, st, 0, [+r[1] * 100 + +r[2], T, digitsA(r[6])]]; }
+  if (/^You have colonized /.test(t)) return [32, st, 0, null];
+  if ((r = /^You (won|lost) a battle at .*\. You lost (\d+) of your ships\. (.*) lost (\d+)\.$/.exec(t))) return [r[1] === 'won' ? 33 : 34, st, who(r[3]), [+r[2], +r[4], battle]];
+  // (35: MakeResultMessages, the 2.0's FUN_0011f53e, copies its three words from the stack: the attacker, then what the attacker's own
+  // report (0x22) left there, the defender's ships lost (0: this report goes only to a defender with no ships) and the battle's number;
+  // where the attacker got no report the two are left from before, which nothing can know: AUTO 2040 to 2050 has 0 and 2)
+  if ((r = / successfully defended itself against an enemy attack from (.*)\.$/.exec(t))) return [35, st, battle, [who(r[1]), 0, battle]];
+  if ((r = /^You have recovered (.*) metal from the battle at /.exec(t))) return [51, st, digitsA(r[1]), null];
+  if ((r = /^(.*) metal has fallen onto .* from your recent battle\.$/.exec(t))) return [52, st, digitsA(r[1]), null];
+  if ((r = /^Oh no! (.*) people were killed when a heavy meteor shower /.exec(t))) return [53, st, digitsA(r[1]), null];
+  if (t === 'You have just been eliminated from the game.') return [55, own(p.id), 0, null];
+  if ((r = /^(.*) has just been eliminated from the game\.$/.exec(t))) return [54, who(r[1]), 0, null];
+  if (/^Congratulations! You have just won the game\.$/.test(t)) return [57, own(p.id), 0, null];
+  if ((r = /^(.*) has just won the game\.$/.exec(t))) return [56, who(r[1]), 0, null];
+  if (/^You are not spending any money on technology research\.$/.test(t)) return [58, 0, 0, null];
+  return null;
+}
+// The person's list after a turn here: the reports the file had (read back from it, m.r20) as they were, then the turn's, each added as
+// AddReport adds it (the 2.0's FUN_0010e2d8: at 50 the last 40 move down; a text or words copied to +8, 0x2a bytes, else the bytes that
+// were in the place kept)
+function reportsAfter(HO, G, p, P, own, bnum) {
+  const de = !!(G.opts && G.opts.lang === 'de'), list = (P.reports || []).slice(0, P.nReports).map(r => ({ code: r.code, w2: r.w2, l4: r.l4, words: r.words.slice(), raw: r.raw.slice(0, 0x32) }));
+  const kept = list.length;
+  for (const m of (p.reportLog || []).concat(p.inbox || [])) {
+    if (m.r20 != null && kept) continue;
+    const x = recordA(HO, G, p, m, own, bnum, de); if (!x) continue;
+    if (list.length === 50) list.splice(0, 10);
+    const at = list.length, raw = at < 50 && P.reports && P.reports[at] ? P.reports[at].raw.slice(0, 0x32) : Array(0x32).fill(0);
+    const e = { code: x[0], w2: x[1], l4: x[2], words: Array(8).fill(0), raw };
+    for (let k = 0; k < 8; k++) e.words[k] = ((raw[8 + 2 * k] << 8) | raw[9 + 2 * k]) << 16 >> 16;
+    if (typeof x[3] === 'string') { for (let k = 0; k < 0x2a; k++) raw[8 + k] = 0; for (let k = 0; k < Math.min(0x29, x[3].length); k++) raw[8 + k] = x[3].charCodeAt(k) & 0xff; }
+    else if (x[3]) x[3].forEach((v, k) => { e.words[k] = v; });
+    list.push(e);
+  }
+  P.reports = list; P.nReports = list.length; P.repLE = false;
+}
 function fromRemake(HO, G, le) {
   const keep = (G.fromFile && G.fromFile.keep) || {}, sameKind = keep.le != null && !!keep.le === !!le;
   const same = keep.year === G.year && keep.turnAt && keep.turnAt.length === G.stars.length; // (still the turn the file holds)
@@ -628,13 +706,13 @@ function fromRemake(HO, G, le) {
   // at +0xae (the 2.0's +0xae from the clock, @11db2e). Each side's view of the star (MakeResultMessages @11f53e) gets the year, the
   // winner (+0x14) and the record's number (+0x28). A remake duel fought otherwise (no seed: the remake's own draws) gets no record,
   // as the original's review couldn't fight it again.
-  const battles = [];
+  const battles = [], nums = new Map();
   if (!le && G.year > 2000) {
     const used = new Set(((keep.battles || []).map(b => b.ver))), kept = !!keep.le === !!le;
     if (!kept) used.clear();
     const duels = G.battles.filter(r => r.year === G.year && r.n20 == null && r.sides && r.sides.length === 2 && r.re && r.re.seed != null && r.re.gen === 'amiga');
     const lost = duels.map(r => r.re.ships.map((q, k) => q.map(([id, m], j) => [id, m - (r.re.left ? r.re.left[k][j] : 0)])));
-    let no = 1; const nums = new Map();
+    let no = 1;
     duels.forEach((r, x) => {
       const X = r.re, n = X.ships[0].length + X.ships[1].length; if (n > 40 || X.ships.some((q, k) => q.some(([id]) => !G.players[r.sides[k]].designs.find(d => d.id === id)))) return;
       while (used.has(no)) no++;
@@ -675,6 +753,8 @@ function fromRemake(HO, G, le) {
       for (const q of r.sides) { const v = players[own(q)] && players[own(q)].vue[r.star]; if (v) { v.battleYear = r.year; v.battleWinner = own(win); v.battleNo = nums.get(r) || 0; } }
     }
   }
+  // the people's reports after a turn played here: the file's as they were, then the turn's (js/gamefile20.js reportsAfter)
+  if (!le && !same && G.year > 2000) order.forEach((p, i) => { if (p.human) reportsAfter(HO, G, p, players[i].plr, own, (id) => { const r = G.battles.find(b => b.id === id); return r ? nums.get(r) || r.n20 || 0 : 0; }); });
   return { le: false, name: G.galaxyName || 'Galaxy', gms, glx, players, battles };
 }
 // the decoded records -> bytes (the Amiga's layout; le: a PC's)
