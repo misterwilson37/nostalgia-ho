@@ -57,9 +57,9 @@ const SETS = {
     games: (d) => Object.entries(byYear(path.join(d, 'pinned'), /^(\w+)-(\d{4})(o?)$/)).map(([name, g]) => Object.assign(g, { name, F: 0, opts: [name === 'r3a' ? '--at=Abe' : '--at=Kit'] })) },
   win405n: { what: 'Windows 95 4.0.5, on a network', pack: 'audit/win-4.0.5/network-2026-12-24/saves.tar.xz', tool: 'save-compare-405.js', turns: 54,
     games: (d) => Object.entries(byYear(path.join(d, 'pinned'), /^(\w+)-(\d{4})(o?)$/)).map(([name, g]) => Object.assign(g, { name, F: 24576, opts: { rna: ['--at=Abe'], rnb: ['--at=Abe+Kit'], lan: ['--at=Kit'], mix: ['--at=Kit', '--rules=mac405'], mixb: ['--at=Zoe+Abe+Kit', '--rules=mac405'] }[name] })) },
-  // (5.0.5's games going on by 4.0.5's rules. Alf5's first turn is left out: 4.0.5 refuels a fleet from a Tanker fleet wiped out that turn, which js/rules-405.js doesn't yet; docs/briefs/saved-games.md)
-  '405s': { what: 'Mac 4.0.5, games from 5.0.5', pack: 'audit/mac-4.0.5/switched-2026-12-24/saves.tar.xz', tool: 'save-compare-405.js', turns: 21,
-    games: (d) => Object.entries(byYear(d, /^(?!Alf5-2570)(\w+)-(\d{4})(o?)$/)).map(([name, g]) => Object.assign(g, { name, F: 16384 })) },
+  // (5.0.5's games going on by 4.0.5's rules. Alf5's first turn: a fleet refuelled from a Tanker fleet wiped out that turn)
+  '405s': { what: 'Mac 4.0.5, games from 5.0.5', pack: 'audit/mac-4.0.5/switched-2026-12-24/saves.tar.xz', tool: 'save-compare-405.js', turns: 22,
+    games: (d) => Object.entries(byYear(d, /^(\w+)-(\d{4})(o?)$/)).map(([name, g]) => Object.assign(g, { name, F: 16384 })) },
   505: { what: 'Mac 5.0.5', pack: 'audit/mac-5.0.5/turns-2026-12-24/saves.tar.xz', tool: 'save-compare-505.js', turns: 185, games: (d) => Object.entries(byYear(d, /^(\w+)-(\d{4})()$/)).map(([name, g]) => Object.assign(g, { name, F: 0 })) }, // (nothing pinned: its dice are in the file)
   '505o': { what: 'Mac 5.0.5, a person’s orders', pack: 'audit/mac-5.0.5/orders-2026-12-24/saves.tar.xz', tool: 'save-compare-505.js', turns: 103,
     games: (d) => Object.entries(byYear(d, /^(\w+)-(\d{4})(o?)$/)).map(([name, g]) => Object.assign(g, { name, F: 0, step: name === 'Juliet' ? 30 : 10 })) }, // (Juliet: 30 years a turn)

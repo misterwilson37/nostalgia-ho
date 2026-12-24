@@ -209,6 +209,32 @@ function recordOf(G, p, m, N, bid) {
   return null;
 }
 
+// A game that went on from 5.0.5's rules (or the Palm's, iOS's or Android's; js/switch-rules.js): what was said before is in 5.0.5's words, whose list is 4.0.5's with some more (STR# 6020, js/data.js). The words of the same report in
+// 4.0.5's, or null: 4.0.5 has no report of a revolt, a volcano, a fleet scrapped in hyperspace, one waiting for fuel or short of tankers, a ring program or a battle several players fought together. (js/ho5-save.js said405 is the way back)
+const FIVE = ['original', 'palm', 'ios', 'android'], ONLY5 = [1001, 1014, 1017, 1019, 1022, 1033, 1034, 1050, 1053, 1069, 1078, 1121, 1122, 1123, 1140], RE5 = {}; // (1033, 1034, 1050: below; 1078: a win, with the master points 4.0.5 hasn't)
+const to405 = (c) => c > 1150 || ONLY5.includes(c) ? null : c < 1020 ? c : c < 1077 ? c - 1 : c < 1124 ? c - 2 : c - 5; // (1077, an ally's win: 4.0.5 says the same of everybody's)
+const words5 = (id) => RE5[id] || (RE5[id] = [...Array(152).keys()].map(i => i + 1000).filter(c => to405(c) != null && HO.report(c - 999)).map(c => {
+  const as = HO.RULESETS[id], T = HO.report(c - 999, ...Array(7).fill('7\u0001')), t = as.msgText ? as.msgText({ rules: id, opts: { rules: id } }, T) : T; // (a number starts with a figure: the Palm leaves the $ out before one)
+  return { c, n: t.replace(/7\u0001/g, '').length, re: new RegExp('^' + t.replace(/[.*+?^${}()|[\]\\]/g, '\\$&').replace(/7\u0001/g, '(.*?)') + '$', 's') };
+}).sort((a, b) => b.n - a.n)); // (the longest first: "Your ally ... has just won the game." has the words of "... has just won the game." too)
+function said505(G, p, m) {
+  const text = String(m.text || ''), side = WIN ? 'pc' : 'mac'; let x;
+  if ((x = /^(.*) has explored (.*)\. (Gravity: \S+\.) (Temp: \S+\.) (Metal: .*)$/s.exec(text))) return `${x[1]} has explored ${x[2]}. ${x[3]}  ${x[4]}  ${x[5]}`;
+  if ((x = /^(.*) says, [“"]I like planets that are (\S+) and (\S+)\.[”"]$/s.exec(text))) return (WIN ? SAYW : SAY.map(t => `{P4} says, “${t}”`))[11].replace('{P4}', () => x[1]).replace('{G2}', x[2]).replace('{R8}', x[3]);
+  for (const id of new Set((G.rulesWere || []).map(w => w[1]))) if (FIVE.includes(id)) for (const { c, re } of words5(id)) {
+    if (!(x = re.exec(text))) continue; if (c === 1000 || c === 1002) return first(G)[c === 1000 ? 1 : 2][0]; let v = x.slice(1);
+    const us = { 1011: [2], 1036: [0, 2], 1037: [0, 2], 1038: [2] }[c]; if (us) { if (us.some(i => v[i])) return null; v = v.filter((_, i) => !us.includes(i)); } // ("and your allies")
+    for (const e of REPORTS) {
+      if (e[0] !== to405(c) || (e[4] && e[4] !== side)) continue; let i = 0;
+      const t = e[1].replace(TOKEN, (_, k) => { const w = v[i++] ?? ''; if (k === 'P' && !w && c >= 1055 && c <= 1070) return (m.own && SEATNAMES[m.own[0]]) || ''; // (5.0.5 leaves a group's name out)
+        return k === 'P' ? (c >= 1055 && c <= 1070 && { Allies: SEATNAMES[1], 'Best Buddies': SEATNAMES[2] }[w]) || w : k === 'Y' && w === 'You' ? 'you' : 'NMHLW'.includes(k) ? w.replace(/^\$/, '').replace(/^(-?\d+)\.(\d{3})M$/, '$1$2K') : w; });
+      if (i === v.length) return t;
+    }
+  }
+  return null;
+}
+const recordFrom = (G, p, m, N, bid) => { const r = recordOf(G, p, m, N, bid); if (r !== null || !(G.rulesWere || []).some(w => FIVE.includes(w[1]))) return r; const t = said505(G, p, m); return t == null || t === m.text ? null : recordOf(G, p, Object.assign({}, m, { text: t, own: null }), N, bid); };
+
 // ---------- the files as a game ----------
 // M: { name, sh4: the game's bytes, history: its History's (or none) }. opts.as: whose seat to take (else the first person still in who hasn't ended the turn); opts.name: a name for a person the file leaves without one
 let convert = function (M, opts = {}) {
@@ -239,7 +265,7 @@ let convert = function (M, opts = {}) {
     if (human) p.pw = pstr(F.box, 0x1de + 24 * i + 12, 8); // (the password: rs.login)
     Object.assign(p, { name: human ? persons[id].name : pname(i), female: woman(i), face: g8[0x318 + i], alive: inGame(i), surrendered: false, out405: status(i), homeT: w(0x30) / 10, homeG: w(0x32) / 100, homeStar: X(0x24 + 2 * i), start: skill(i), skill: skill(i),
       tm: l(0), oInc: l(4), lastGross: l(4), net301: l(8), lastNet: l(8), lastIncome: l(8) - l(0x14), savings: l(0x10), oInterest: l(0x14), lastInterest: l(0x14), lim405: l(0x18), metal: l(0x1c), oRefund: l(0x20), chg: { metal: l(0x24), money: 0, income: l(0xc) },
-      surrenderTo: w(0x5a) < 0 ? null : w(0x5a) >= nP ? -1 : to(w(0x5a)), armageddon: w(0x18ca) !== 0, allies: mask(l(0x18c2)).filter(q => q !== id), buddies: mask(l(0x18c6)).filter(q => q !== id), flags: {}, designs: [], inbox: [], reportLog: [], hist: [], news: [], spentThisTurn: [], auto: human && (B.getInt32(0x60) >> i & 1) === 1, // (Auto Play, CheckOnAutoplay @14114a)
+      surrenderTo: w(0x5a) < 0 ? null : w(0x5a) >= nP ? -1 : to(w(0x5a)), armageddon: w(0x18ca) !== 0, allies: mask(l(0x18c2)).filter(q => q !== id), buddies: mask(l(0x18c6)).filter(q => q !== id), flags: {}, designs: [], inbox: [], reportLog: [], hist: [], news: [], spentThisTurn: [], auto: human && (!WIN || !!opts.auto) && (B.getInt32(0x60) >> i & 1) === 1, // (Auto Play, CheckOnAutoplay @14114a: the Mac's JoinCurrentGame @143b32 turns it on by the player's bit; Windows' FUN_0047537d doesn't, and FUN_00476f1e takes the bit away. opts.auto: tools/save-compare-405.js, whose people were on it)
 
       colorJoke: w(0x5e), timeBank405: l(0x60), popMiles: w(0x18cc), hand405: l(0x18ce), st405: { g: l(0x18d6), k: l(0x18da), ek: l(0x18de), b: l(0x18e2), d: l(0x18e6), ed: l(0x18ea) } });
     delete p.told301; // (the new game's own first messages)
@@ -449,9 +475,9 @@ function build(G, kept) {
   // the reports: the file's own, then the new ones; at eighty the oldest ten go (AddNewMessage @151e56). A computer's the same (rs.tellComputer)
   function reports(p, raw) {
     const L = raw ? raw.slice() : [], add = (r) => { if (L.length >= LOG) L.splice(0, 10); L.push(r); }, lost = new Set();
-    if (p.human) for (const m of (p.reportLog || []).concat(p.inbox || [])) { if (m.r20 >= 0 || m.r20 === -1 && kept && kept.year === year) continue; const r = recordOf(G, p, m, N, (id) => num.get(id)); if (r) add(r.slice()); else if (r === null) lost.add(m.text); }
+    if (p.human) for (const m of (p.reportLog || []).concat(p.inbox || [])) { if (m.r20 >= 0 || m.r20 === -1 && kept && kept.year === year) continue; const r = recordFrom(G, p, m, N, (id) => num.get(id)); if (r) add(r.slice()); else if (r === null) lost.add(m.text); }
     else if (on && !p.told301) { const r = new Uint8Array(REPORT); view(r).setInt16(0, 1012); view(r).setInt16(2, year); add(r); for (const e of ((p.ai || {}).ev || []).concat(p.news || [])) for (const r of reportsFor(e, N)) add(r); } // (a game the remake kept before 24 Dec 2026, its turn played without them: the ones it will answer)
-    else for (const [text, star, battle, own] of p.told301 || []) { const r = recordOf(G, p, { text, star, battle, own }, N, (id) => num.get(id)); if (r) add(r.slice()); else if (r === null) lost.add(text); }
+    else for (const [text, star, battle, own] of p.told301 || []) { const r = recordFrom(G, p, { text, star, battle, own }, N, (id) => num.get(id)); if (r) add(r.slice()); else if (r === null) lost.add(text); }
     if (lost.size) warn.push(`${p.name}: reports 4.0.5 has no words for: ${[...lost].slice(0, 5).join(' | ')}`); return L;
   }
   return { S, B, stars, players, battles, last, nP, nS, warn, name, big, year };

@@ -1043,6 +1043,7 @@ function prefsDialog() {
 const AP = { mode: 3, every: 2 };
 function autoPlayDialog() {
   const a = A(), dl = W95DLG(379); if (!dl) { a.openAutoPlay(); return; }
+  const key = a.G && a.G.opts && a.G.opts.seed; if (AP.game !== key) { AP.game = key; AP.mode = 3; } if (a.me().auto) AP.mode = 0; // (FUN_0047537d: each game opened begins with it off, whatever the file has. The Mac's turns it on by the file, js/skins/mac12/ui.js autoPlay405: p.auto then)
   const R = [1163, 1164, 1165, 1166].map(id => dl.by[id] && dl.by[id].querySelector('input'));
   R.forEach((r, i) => { if (r) { r.name = 'w95ap'; r.checked = i === AP.mode; } });
   // (Config... only for the computer's play: dimmed otherwise, shot 292)
@@ -1052,7 +1053,7 @@ function autoPlayDialog() {
   dl.by[1168].addEventListener('click', () => { const under = keepUnder(); a.closeModal(); if (configDialog(() => autoPlayDialog(), under)) return; if (a.openAutoPlaySettings) a.openAutoPlaySettings(() => autoPlayDialog()); });
   dl.by[1].addEventListener('click', () => {
     AP.mode = Math.max(0, R.findIndex(r => r && r.checked)); AP.every = +bar.value;
-    a.closeModal();
+    a.closeModal(); if (AP.mode && a.me().auto) { a.me().auto = false; a.save(); }
     if (AP.mode === 3 || !a.G || a.G.over) return;
     const stop = AP.mode === 2;
     a.runAutoPlay({ turns: Infinity, computer: AP.mode === 0, won: stop, lost: stop, news: stop, every: AP.every, stopButton: true });
