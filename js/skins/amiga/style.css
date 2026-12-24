@@ -96,6 +96,7 @@ html.amiga #menubar { position: absolute; left: 0; top: 0; width: 100%; height: 
 html.amiga #title { display: block; position: absolute; left: calc(5 * var(--u)); top: calc(0 * var(--v)); right: calc(30 * var(--u)); margin: 0; color: #fff; line-height: calc(15 * var(--v)); text-align: left; overflow: hidden; white-space: nowrap; cursor: default; }
 html.amiga #menubar .menu { display: none; position: relative; }
 html.amiga #menubar.am-menus .menu, html.amiga #menubar:has(.dropdown.open) .menu, html.amiga #menubar:focus-within .menu { display: block; }
+html.amiga.am-old #title { top: calc(-1 * var(--v)); } /* (the German 2.0's title a row higher: DEMARS 2030 on the emulator, 24 Dec 2026) */
 html.amiga #menubar.am-menus #title, html.amiga #menubar:has(.dropdown.open) #title, html.amiga #menubar:focus-within #title { visibility: hidden; }
 /* a mouse: the menus show while it is on the bar (a finger taps the bar for them) */
 @media (hover: hover) {
@@ -216,6 +217,7 @@ html.amiga .am-td { position: absolute; right: calc(1 * var(--u)); }
 html.amiga:lang(en) .am-tk { right: calc(151 * var(--u)); }
 html.amiga:lang(en) .am-tv { left: calc(90 * var(--u)); }
 html.amiga:lang(en) .am-td { right: calc(5 * var(--u)); } /* (the emulator, 23 Dec 2026: 5, where Jake's captures showed 8) */
+html.amiga.am-old .am-td { right: calc(5 * var(--u)); } /* (the German 2.0 the same: ")" at x 233, DEMARS 2030 on the emulator, 24 Dec 2026) */
 /* players and spending */
 html.amiga .am-players, html.amiga .am-spendwin { position: absolute; top: 0; height: 100%; box-sizing: border-box; background: var(--am-grey); border-left: calc(2 * var(--u)) solid #fff; border-bottom: calc(1 * var(--v)) solid #000; }
 html.amiga .am-players { left: 0; width: calc(93 * var(--u)); }
@@ -346,6 +348,23 @@ html.amiga #mapwrap > .am-ph .am-track { left: calc(15 * var(--u)); right: calc(
 html.amiga #mapwrap > .am-prop .am-knob { border: 0; background: #fff; }
 html.amiga #mapwrap > .am-pv .am-knob { left: 0; right: 0; width: auto; box-shadow: 0 calc(-1 * var(--v)) #000, 0 calc(1 * var(--v)) #000; }
 html.amiga #mapwrap > .am-ph .am-knob { top: 0; bottom: 0; height: auto; box-shadow: calc(-1 * var(--u)) 0 #000, calc(1 * var(--u)) 0 #000; }
+/* the German 2.0's old-look bars (FS-UAE, DEMARS 2030, 24 Dec 2026): a white frame (a row at top and foot, two columns at each side)
+   round a black track, the knob plain white; up and down: the frame x 623-638 from row 25, the knob two columns in at its sides;
+   across: the frame rows 246-254 from x 257, the knob a row in at top and foot (its place: syncMapBars) */
+html.amiga.am-old #mapwrap > .am-prop .am-track { background: #000; box-shadow: inset 0 var(--v) 0 #fff, inset 0 calc(-1 * var(--v)) 0 #fff, inset calc(2 * var(--u)) 0 0 #fff, inset calc(-2 * var(--u)) 0 0 #fff; }
+html.amiga.am-old #mapview { width: calc(380 * var(--u)); } /* (the old look's map to x 622) */
+html.amiga.am-old #mapwrap > .am-pv { right: calc(1 * var(--u)); background: none; } /* (x 623-638: the map shows at 622) */
+html.amiga.am-old #mapwrap > .am-pv .am-arrow { left: 0; }
+html.amiga.am-old #mapwrap > .am-pv .am-track { left: 0; width: calc(16 * var(--u)); top: calc(8 * var(--v)); bottom: calc(9 * var(--v)); } /* (the frame rows 25-236) */
+html.amiga.am-old #mapwrap > .am-ph .am-track { left: calc(14 * var(--u)); top: 0; height: calc(9 * var(--v)); }
+html.amiga.am-old #mapwrap > .am-pv .am-knob { left: calc(4 * var(--u)); right: calc(4 * var(--u)); box-shadow: none; }
+html.amiga.am-old #mapwrap > .am-ph .am-knob { top: calc(2 * var(--v)); bottom: calc(2 * var(--v)); box-shadow: none; }
+/* the old look's list bars (Nachrichten: the frame x 623-638, rows 161-236; the fleet list: x 224-239, rows 114-117 of its 113-117) */
+html.amiga.am-old #am-news .am-track, html.amiga.am-old .am-fwrap > .am-prop .am-track { background: #000 !important; box-shadow: inset 0 var(--v) 0 #fff, inset 0 calc(-1 * var(--v)) 0 #fff, inset calc(2 * var(--u)) 0 0 #fff, inset calc(-2 * var(--u)) 0 0 #fff !important; }
+html.amiga.am-old #am-news .am-nwrap > .am-prop .am-track { left: calc(1 * var(--u)); width: calc(16 * var(--u)); top: calc(9 * var(--v)); bottom: calc(9 * var(--v)); } /* (the frame where the new look's black line was: x 623-638, rows 161-236) */
+html.amiga.am-old #panel .am-fwrap > .am-prop .am-track { margin: 0; width: calc(100% + 1 * var(--u)); } /* (x 224-239) */ 
+html.amiga.am-old .am-fwrap > .am-prop .am-track { box-shadow: inset 0 var(--v) 0 #000, inset 0 calc(2 * var(--v)) 0 #fff, inset 0 calc(-1 * var(--v)) 0 #fff, inset calc(2 * var(--u)) 0 0 #fff, inset calc(-2 * var(--u)) 0 0 #fff !important; --am-it: 2; }
+html.amiga.am-old #am-news .am-knob, html.amiga.am-old .am-fwrap > .am-prop .am-knob { left: calc(4 * var(--u)) !important; right: calc(4 * var(--u)) !important; width: auto; min-height: 0; border: 0 !important; box-shadow: none !important; background: #fff !important; }
 html.amiga .am-corner { position: absolute; right: calc(2 * var(--u)); bottom: calc(1 * var(--v)); width: calc(15 * var(--u)); height: calc(9 * var(--v)); background: var(--am-grey); }
 /* a prop gadget: a dithered track (the map's) or a plain one, a white knob, two arrows */
 html.amiga .am-prop { display: flex; flex-direction: column; background: #000; box-sizing: border-box; }

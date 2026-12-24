@@ -350,6 +350,8 @@ function layout() {
   // (the windows are drawn in the Amiga's screen, 640 of its pixels: under 760 of the page's, as at a phone's landscape size, the page's two-column
   // windows stack as the classic page's do in a narrow browser; the Build window's designer had covered the ship list's + buttons: 29 Nov 2026)
   root.classList.toggle('am-narrow', 640 * dx < 760);
+  // (the German 2.0, the skin's own program, draws its prop gadgets in the old look; the English 2.1 in the new: docs/amiga-skin.md, 24 Dec 2026)
+  root.classList.toggle('am-old', de());
   // (a modern convenience, Jake 22 Nov 2026: the Amiga game had its own 640 x 256 screen and no way to make it bigger; with the conveniences
   // on, in a game, the screen takes the whole window at the same scale, the panel the program's 241 pixels and the map window all the rest)
   const a = api(), ts = document.getElementById('titlescreen'), grow = !phone && !!(a && a.G && a.modern && a.modern()) && !!(ts && ts.hidden);
@@ -453,6 +455,16 @@ function scroller(box, vertical) {
     const over = tot > vis + 1, f = over && tot > 0 ? Math.min(1, vis / tot) : 1, o = over ? at / tot : 0;
     // (in the program's windows the knob moves inside the track's black line: the emulator, 22 Dec 2026)
     const inWin = vertical && bar.closest('.am-win:not(.am-wasl), #am-news'); // (Reports' knob runs the same way: the emulator, 23 Dec 2026)
+    // (the old look, the German 2.0's, in Nachrichten and the fleet list: by rows as the program counts them (0x10ca9c), inside the white
+    // frame (--am-it, --am-ib: its rows at top and foot), the knob a row short of the foot; size rounded up, place to the nearest)
+    if (vertical && document.documentElement.classList.contains('am-old') && bar.closest('#am-news, .am-fwrap')) {
+      const items = [...box.children].filter(c => !c.classList.contains('am-nspace')), V = amUnits(track).V || 1, rowH = items.length ? items[0].offsetHeight : 0;
+      const cs = getComputedStyle(track), t0 = +cs.getPropertyValue('--am-it') || 1, b0 = +cs.getPropertyValue('--am-ib') || 1;
+      const range = Math.max(1, Math.round(track.clientHeight / V) - t0 - b0 - 1), N = items.length, vis = rowH ? Math.floor(box.clientHeight / rowH + 1e-6) : N;
+      const top = rowH ? Math.round(box.scrollTop / rowH) : 0, hid = N - vis;
+      const len = hid > 0 ? Math.max(1, Math.ceil((vis - 1) / (N - 1) * range - 1e-9)) : range, pos = hid > 0 ? Math.round(Math.min(top, hid) / hid * (range - len)) : 0;
+      knob.style.top = `calc(${t0 + pos} * var(--v))`; knob.style.height = `calc(${len} * var(--v))`; return;
+    }
     if (inWin) { knob.style.top = `calc(var(--v) + ${o} * (100% - 2 * var(--v)))`; knob.style.height = `calc(${f} * (100% - 2 * var(--v)))`; }
     else { knob.style[vertical ? 'top' : 'left'] = o * 100 + '%'; knob.style[vertical ? 'height' : 'width'] = f * 100 + '%'; }
   };
@@ -964,16 +976,23 @@ function syncMapBars() {
   const vb = document.querySelector('#mapwrap > .am-pv .am-knob'), hb = document.querySelector('#mapwrap > .am-ph .am-knob');
   if (!vb || !hb) return;
   const U = amUnits(vb.parentElement), vt = vb.parentElement.getBoundingClientRect(), ht = hb.parentElement.getBoundingClientRect();
-  const rv = Math.max(1, Math.round(vt.height / (U.V || 1)) - 3), rh = Math.max(1, Math.round(ht.width / (U.U || 1)) - 2);
+  // (the old look, the German 2.0's: the knob within the white frame, a row in from its foot; across, a row in at top and foot and two
+  // columns in from the frame at each end: the emulator, 24 Dec 2026)
+  const old = document.documentElement.classList.contains('am-old');
+  const rv = Math.max(1, Math.round(vt.height / (U.V || 1)) - 3), rh = Math.max(1, Math.round(ht.width / (U.U || 1)) - (old ? 8 : 2)), h0 = old ? 4 : 1;
   const knob = (A, range, min) => {
     if (!A || A.max <= 0) return [0, range];
-    const len = Math.max(min, Math.trunc((A.vis - 1) / (A.N - 1) * range)), at = Math.min(A.max, Math.max(0, A.pos));
-    return [Math.trunc(at / A.max * (range - len)), len];
+    // (the old look: the size rounded up, the place to the nearest: the German 2.0's 13 rows of 28 gave a knob of 93 at row 62 of 209,
+    // 92.9 and 61.9; Nachrichten's 1 of 7 in 73 rows, 11 for 10.4 (so up, not nearest); the place rounded up would fit as well, not yet
+    // told apart; the English 2.1's, cut, not yet seen where they differ)
+    const cut = old ? Math.round : Math.trunc;
+    const len = Math.max(min, (old ? Math.ceil : Math.trunc)((A.vis - 1) / (A.N - 1) * range - (old ? 1e-9 : 0))), at = Math.min(A.max, Math.max(0, A.pos));
+    return [cut(at / A.max * (range - len)), len];
   };
   const P = G && m.w ? mapProps(G, v, m) : null;
   const [vo, vl] = knob(P && P.y, rv, 4), [ho, hl] = knob(P && P.x, rh, 6);
   vb.style.top = `calc(${1 + vo} * var(--v))`; vb.style.height = `calc(${vl} * var(--v))`;
-  hb.style.left = `calc(${1 + ho} * var(--u))`; hb.style.width = `calc(${hl} * var(--u))`;
+  hb.style.left = `calc(${h0 + ho} * var(--u))`; hb.style.width = `calc(${hl} * var(--u))`;
 }
 function mapBars(wrap) {
   const mk = (vertical) => {

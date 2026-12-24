@@ -681,7 +681,19 @@ the title screen. The same file was then opened in the English 2.1.
     ends (the fleet list's: frame row 114, knob row 115), a horizontal one stands a row in from the frame at top and foot and two columns
     from its left end (the map's: frame rows 246 and 254, knob rows 248-252 from x 261). The knob's size and place are the program's
     (0x10ca9c, FUN_00120d3a's): size (visible − 1) × 0xFFFF / (total − 1), place top × 0xFFFF / (total − visible); Nachrichten's 11 of
-    its 74 rows for 8 reports and 2 visible. Not built yet: the skin still draws the 2.1's.
+    its 74 rows for 8 reports and 2 visible. ~~Not built yet: the skin still draws the 2.1's.~~ **Built 24 Dec 2026** for the map's two
+    bars, Nachrichten's and the fleet list's (`html.am-old`, set for German: the skin's own program; `js/skins/amiga/style.css`, the
+    map's knobs in syncMapBars, the lists' in scroller() by rows). Measured whole with Nachrichten and the card closed
+    (`emu/d30-c.png`): the map's vertical frame rows 25-236, its knob 88-180; across, the frame x 257-606, the knob 261-526. Intuition
+    rounds the knob's size up (Nachrichten's 10.4 drawn 11) and its place to the nearest or up (61.9 drawn 62: not yet told apart).
+    The old look's map is a column wider, to x 622. Against the 2.0's opening shot, the map with both bars and Nachrichten agree in
+    every pixel; the fleet list's bar but 5 (column 239, which the panel clips, and x 224 row 113). Also matched in that shot: the
+    German title a row higher, and the totals' change column ending at x 233 (5 from the panel's right, as in English). Not built:
+    the 2.0's other bars (the dialogs', Technik Ausgaben's lists, the players'), not measured; the English 2.1's knob is still cut,
+    not rounded (not yet seen where they differ).
+  - The 2.0's report card (24 Dec 2026, measured, not built): rows 164-242 from x 244 (the remake's 166-244 from 243), a grey outer
+    frame (two columns at the left, a row at the top) and a white row before its cyan and blue lines, where the 2.1's has two white
+    columns and rows; its right edge is under Nachrichten in every shot so far.
   - ~~Nachrichten held only the turn's reports~~ **done 24 Dec 2026**: the 2.0 keeps the whole list (the credits, reports 0 and 1,
     above the years' reports: its arrows scrolled DEMARS 2030 back to "Spaceward Ho! Amiga Version 2.0 von Stefan Bebbo Franke."),
     by whole reports (FUN_001208a4: visible = the list's box height / 50, rounded down; FUN_0012092e: the first shown at most total −
