@@ -1540,23 +1540,27 @@ function shareMaps(G) {
 // of computer names (kind 'men', 'women') or of a class's design names
 // (kind 'ships', type) with the names humans added in earlier games, which
 // the skin keeps (opts.namesKept); none kept, the version's own list
+// (rs.namesFile.pc: the PC's 2.0 own way, for the ruleset of that id alone: rulesets copy one another. Its draws leave out the
+// version's last name, and a name can be in the file that is in the list too: js/rules-dos.js)
+const namesPC = (rs) => rs.namesFile && rs.namesFile.pc && rs.namesFile.pc.id === rs.id ? rs.namesFile.pc : null;
 function namesFile(G, list, kind, type) {
   const K = rules(G).namesFile && G.opts && G.opts.namesKept;
   const add = K ? (kind === 'ships' ? (K.ships || {})[type] : K[kind]) : null;
+  if (namesPC(rules(G))) return list.slice(0, -1).concat((Array.isArray(add) ? add : []).filter(n => typeof n === 'string' && n));
   return Array.isArray(add) && add.length ? list.concat(add.filter(n => typeof n === 'string' && n && !list.includes(n))) : list;
 }
 // a name added to the names file (kept: { men, women, ships: { type } }):
 // not when Munger finds it in the list (a name inside another counts,
 // letter case too), nor once the list holds rs.namesFile.max names
 function namesFileAdd(rs, kept, kind, name, type) {
-  const NF = rs.namesFile; name = String(name || '').trim();
+  const NF = namesPC(rs) || rs.namesFile; name = String(name || '').trim();
   if (!NF || !name) return false;
   // (NF.own(kind, type): the version's lists a name is checked against, when not the ones it draws from; NF.listed(name, list):
   // its own test, when not Munger's; the Amiga's, js/rules-amiga.js)
   const own = NF.own ? NF.own(kind, type) || [] : kind === 'ships' ? ((rs.shipNames || DATA.shipNames)[type] || []) : kind === 'women' ? (rs.femaleNames || DATA.femaleNames) : (rs.maleNames || DATA.maleNames);
   if (kind === 'ships') { kept.ships = kept.ships || {}; kept.ships[type] = kept.ships[type] || []; } else kept[kind] = kept[kind] || [];
   const add = kind === 'ships' ? kept.ships[type] : kept[kind], all = own.concat(add);
-  if (all.length >= NF.max || (NF.listed ? NF.listed(name, all) : all.some(n => String(n).includes(name)))) return false;
+  if ((NF.full ? NF.full(kind, add.length) : all.length >= NF.max) || (NF.listed ? NF.listed(name, all) : all.some(n => String(n).includes(name)))) return false;
   add.push(name);
   return true;
 }

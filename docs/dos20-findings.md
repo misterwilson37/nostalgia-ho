@@ -448,3 +448,16 @@ what no capture had shown. **Now the DOS panel differs by one or two pixels of a
 - ~~`--neg`~~ (6 Dec's note above): no window of these two looks uses it.
 
 ~~Seen and left: `tools/bar-drag.js --skin=dos` times out, `tools/real-play.js --skin=dos --os=win31` queues nothing~~: both tools fixed 23 Dec 2026, and both looks pass them.
+
+## Found by playing the same saves in both (24 Dec 2026)
+
+DOS 2.0 in DOSBox, its dice pinned, against the remake with the same dice: 192 turns of ten games, 2010 to 2750, every field compared the same (`node tools/save-turns.js dos`; private repo, `audit/dos-2.0.1/pinned-2026-12-24/`,
+`emulators/dosbox/pinned/`). People passing, on Auto Play, three at once, broke, winning and wiped out. All 210 files are handed back byte for byte. Three faults of the remake's, put right the same day:
+
+- **The last name of every list is never drawn** by the PC's 2.0 (DOS and Windows): it draws up to one less than there are, so no computer is a Walter or an Anne and no computer's ship an Enterprise, Nightmare, Hardy or Berry.
+  The names people add are drawn. What counts as "already there" is the PC's own too (`js/rules-dos.js`, `namesFile.pc`, for the ruleset `dos` alone: Mac 1.2F, 2.0.1, 3.0.1 and the 4.0.5s count to the end, and their turns are exact so).
+- **Three or more players at one star:** they are listed by their numbers, shuffled, and come at the holder from the end of the list. The remake listed them by their fleets and began at the front: the same odds, another order. The same in Mac 1.2F,
+  2.0.1 and the Amiga (its code read); the older rulesets all have it now. It showed in one of 2.0.1's turns once every person's reports were compared, not only the first's.
+- **A view of the last star could be read wrong** (`js/ho2-save.js`): whether a record's last word is ciphered was told by its look; it goes by the length.
+
+Not tried: a person's own orders in DOS; a person's name that differs from a computer's in capitals only, which the PC takes for the same and the remake doesn't.

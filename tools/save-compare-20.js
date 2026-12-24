@@ -1,7 +1,7 @@
 #!/usr/bin/env node
-// Turns in Mac 1.2F (or 2.0.1) against the same turns in the remake, every field (docs/game-file-20.md, "Comparing games exactly").
+// Turns in Mac 1.2F, Mac 2.0.1 or DOS and Windows 2.0 against the same turns in the remake, every field (docs/game-file-20.md, "Comparing games exactly").
 //   node tools/save-compare-20.js <F> <save of year T> <save of year T+10> [more saves in a row ...] [--only=<regexp>] [--max=<lines>]
-// The saves are the program's own (a disk image, MacBinary ...), from a copy whose RND(a, b) always gives a + (b - a + 1) * F / 32768 but in a battle's own shots (the
+// The saves are the program's own (a disk image, MacBinary ..., a PC's .HO!), from a copy whose RND(a, b) always gives a + (b - a + 1) * F / 32768 but in a battle's own shots (the
 // private repo's emulators/system75/ho12-pinned/). The remake opens the first, its dice pinned the same, each battle's seed taken from the program's own record of it, plays
 // the turn with no orders, writes the save, and every field is set against the second file's. HOOK=<file>: a function (G, HO, i) called before each turn.
 // Not compared: bytes nothing reads (a spare fleet, slot or ship type row; passwords); a view's +0x2e, the ships drawn
@@ -19,7 +19,8 @@ Module._extensions['.js'] = (m, f) => {
 };
 const HO = require(REPO + '/js/engine.js'); for (const f of fs.readdirSync(REPO + '/js')) if (/^(rules|ai)-.*\.js$/.test(f)) require(REPO + '/js/' + f);
 const HO2 = require(REPO + '/js/ho2-save.js'), W = require(REPO + '/js/ho2-write.js'), MAC = require(REPO + '/js/ho-mac-save.js'), GF = require(REPO + '/js/gamefile20.js');
-const open = async (f) => { const { games, problem } = await MAC.find(new Uint8Array(fs.readFileSync(f)), path.basename(f)); if (!games.length) throw Error(f + ': ' + problem); return games[0]; };
+const PC = (u) => u.length > 48 && Buffer.from(u.subarray(0, 18)).toString('latin1') === 'Spaceward Ho! v2.0';
+const open = async (f) => { const u = new Uint8Array(fs.readFileSync(f)); if (PC(u)) return { game: u, file: u, records: HO2.chunks(HO2.Bytes.from ? HO2.Bytes.from(u) : u) }; const { games, problem } = await MAC.find(u, path.basename(f)); if (!games.length) throw Error(f + ': ' + problem); return Object.assign(games[0], { records: games[0].game.records || games[0].game }); };
 const TE = ['range', 'speed', 'weapons', 'shields', 'mini'], CMP = 9;
 function fields(c) {
   const S = GF.readGMS(c.GMS1, true), X = GF.readGLX(c.GLX1, true), n = S.players, o = { year: S.year }, set = (k, v) => { o[k] = v; }, pn = i => S.names[i] || String(i), sn = i => i >= 0 && X.stars[i] ? X.stars[i].name : i === -1 ? '*tech' : i === -2 ? '*sav' : String(i);
@@ -43,15 +44,19 @@ module.exports = { fields, open, HO };
 if (require.main === module) (async () => {
   const opt = (k, d) => (process.argv.find(a => a.startsWith(`--${k}=`)) || `--${k}=${d}`).slice(k.length + 3), files = process.argv.slice(3).filter(a => !a.startsWith('--')), only = opt('only', ''), max = +opt('max', 60), tally = {}; let all = 0, off = 0, exact = 0;
   for (let i = 0; i + 1 < files.length; i++) {
-    const a = await open(files[i]), b = await open(files[i + 1]), want = fields(b.game.records || b.game), { G } = HO2.convert(a.game), N = G.order20, rows = want.B.slice(), miss = [];
+    const a = await open(files[i]), b = await open(files[i + 1]), want = fields(b.records), { G } = HO2.convert(a.game), N = G.order20, rows = want.B.slice(), miss = [];
     await W.keep(G, a.file, {});
-    global.SEED = (G, sid, A, D) => { const x = rows.findIndex(r => !r.used && r.star === sid && ((r.A === N[A] && r.D === N[D]) || (r.A === N[D] && r.D === N[A]))); if (x < 0) { miss.push(`${G.stars[sid].name} ${G.players[A].name} v ${G.players[D].name}`); return 12345; } rows[x].used = true; return rows[x].seed; };
-    for (let k = a.game.records.GMS1.readInt16LE(6); k < N.length; k++) if (a.game.records.GMS1.readInt16LE(0x282 + 2 * k) === 3) G.players[N.indexOf(k)].auto = true; // (3: the computer plays for that person)
+    global.SEED = (G, sid, A, D) => { const x = rows.findIndex(r => !r.used && r.star === sid && ((r.A === N[A] && r.D === N[D]) || (r.A === N[D] && r.D === N[A]))); if (x < 0) { miss.push(`${G.stars[sid].name} ${G.players[A].name} v ${G.players[D].name}`); return 12345; } rows[x].used = true; return PC(a.file) ? rows[x].seed & 0xffff : rows[x].seed; }; // (a PC seeds srand with the low half)
+    for (let k = a.records.GMS1.readInt16LE(6); k < N.length; k++) if (a.records.GMS1.readInt16LE(0x282 + 2 * k) === 3) G.players[N.indexOf(k)].auto = true; // (3: the computer plays for that person)
     if (process.env.HOOK) require(path.resolve(process.env.HOOK))(G, HO, i);
     global.PIN = PIN; HO.endTurn(G); global.PIN = null; global.SEED = null;
-    const out = await W.write(G), got = fields(MAC.records(out.file).records || MAC.records(out.file));
-    const WG = HO2.convert(b.game).G, txt = g => g.players[0].inbox.map(m => m.text), ta = txt(WG), tb = txt(G), left = ta.slice(), extra = tb.filter(t => { const x = left.indexOf(t); if (x >= 0) { left.splice(x, 1); return false; } return true; });
-    const same = String(ta) === String(tb); want.reports = left.join(' / ') || (same ? 'ok' : 'ORDER ' + ta.join(' / ')); got.reports = extra.join(' / ') || (same ? 'ok' : left.length ? '-' : 'ORDER ' + tb.join(' / '));
+    const out = await W.write(G), got = fields(PC(a.file) ? HO2.chunks(out.bytes) : MAC.records(out.file).records || MAC.records(out.file));
+    // each person's own reports: what one side has and the other hasn't, or the two lists when only their order differs
+    const WG = HO2.convert(b.game).G, reports = (g, n) => g.players[g.order20.indexOf(n)].inbox.map(m => m.text);
+    for (let n = a.records.GMS1.readInt16LE(6); n < N.length; n++) {
+      const ta = reports(WG, n), tb = reports(G, n), left = ta.slice(), extra = tb.filter(t => { const x = left.indexOf(t); if (x >= 0) { left.splice(x, 1); return false; } return true; }), same = String(ta) === String(tb), k = `[${G.players[N.indexOf(n)].name}] reports`;
+      want[k] = left.join(' / ') || (same ? 'ok' : extra.length ? '-' : 'ORDER ' + ta.join(' / ')); got[k] = extra.join(' / ') || (same ? 'ok' : left.length ? '-' : 'ORDER ' + tb.join(' / '));
+    }
     const keys = [...new Set(Object.keys(want).concat(Object.keys(got)))], bad = keys.filter(k => want[k] !== got[k]); all += keys.length; off += bad.length; if (!bad.length) exact++;
     console.log(`\n== ${path.basename(files[i])} -> ${want.year}: ${keys.length} fields, ${bad.length} differ` + (miss.length ? `; battles only here: ${miss.join(', ')}` : '') + (rows.some(r => !r.used) ? `; battles only there: ${rows.filter(r => !r.used).map(r => `star ${r.star} ${r.A} v ${r.D}`).join(', ')}` : ''));
     for (const k of bad) { const c = k.replace(/\[[^\]]*\]/, '[p]').replace(/(star|view|row|fleet|home|status|cmp\d|battle) .*?(\.\w+)?$/, '$1$2').replace(/type\d+/, 'type'); tally[c] = (tally[c] || 0) + 1; }

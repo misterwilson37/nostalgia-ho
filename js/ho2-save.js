@@ -42,8 +42,9 @@ function chunks(b) {
       const d = b.slice(o + 28, o + size), key = (0x29bd5e3a - (id >= 1000 ? id - 1000 : 0) * 0x3d2) >>> 0;
       if (tag !== 'BTL' && tag !== 'GNM') {
         const flip = i => d.writeUInt32LE((d.readUInt32LE(i) ^ key) >>> 0, i), end = d.length - d.length % 4; for (let i = 0; i + 4 < end; i += 4) flip(i);
-        // (the last whole word of a length that is a multiple of four is left plain, any other's is ciphered. High half of the key: 0x29bd less a little, which no record ends on)
-        if (end >= 4 && Math.abs(d.readUInt16LE(end - 2) - (key >>> 16)) < 0x100 && tag !== 'GLX') flip(end - 4);
+        // (the last whole word of a length that is a multiple of four is left plain, any other's is ciphered; Windows' blocks are all multiples of 32, so the same rule. It had been told by its look, which failed
+        // when a view's last word held a fleet at the last star: DOS 2.0's own turns, 24 Dec 2026. A galaxy isn't rounded up by Windows, so its last letters tell)
+        if (end >= 4 && tag !== 'GLX') { if (d.length % 4) flip(end - 4); }
         else if (end >= 4 && tag === 'GLX' && d.subarray(end - 4, end).some(x => x > 0 && x < 32 || x > 126)) flip(end - 4);
       }
       out[tag + id] = d;

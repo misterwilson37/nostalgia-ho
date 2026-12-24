@@ -784,10 +784,13 @@ function battle(G, sid, hooks) {
     return up(side[1]) ? D : up(side[0]) ? A : -1;
   };
   if (RF) { G.rs = RF.rs; fight(RF.A, RF.D); return lastRec; }
-  const order = ownerIds.filter(o => o !== planetOwner);
+  // CONFIRMED (Windows @1018:0032, Mac 1.2F and 2.0.1 DoBattleStage @d0004): the players there but the star's owner, in the order of their numbers, are
+  // shuffled; the last holds a star that has no owner there, and the others come at the holder from the end of the list back. (Until 24 Dec 2026 they were
+  // listed as their fleets came and sent from the front: the same odds, another battle with the same dice. Found by 2.0.1's own turns.)
+  const order = ownerIds.filter(o => o !== planetOwner).sort((a, b) => num20(G, G.players[a]) - num20(G, G.players[b]));
   for (let i = 0; i < order.length; i++) { const j = RI(G, 0, order.length - 1); [order[i], order[j]] = [order[j], order[i]]; }
   let holder = planetOwner >= 0 ? planetOwner : order.pop();
-  for (const a of order) {
+  for (const a of order.reverse()) {
     if (holder < 0 || !standing(holder)) { holder = a; continue; } // both sides died: the next one takes over
     if (isAllied(G, a, holder) || !hasShips(a)) continue;
     const ships = (o) => army[o].reduce((x, e) => x + e.n, 0);
@@ -2499,7 +2502,19 @@ E.registerRules('dos', Object.assign({}, O, {
   // computers draw their names and design names from these lists. The
   // remake's names file: the skin's localStorage, opts.namesKept
   // (engine namesFile, namesFileAdd).
-  namesFile: { max: 255 },
+  // The PC programs' own way, DOS's and Windows' alike (24 Dec 2026, from their machine code and DOS 2.0's own turns; rs.namesFile.pc, taken by the
+  // ruleset 'dos' alone: Mac 1.2F, 2.0.1, 3.0.1 and the 4.0.5s keep the Macs' above, and the Amiga has its own):
+  // - the draw is RND(1, the version's names + the file's - 1) (Windows @1040:4148, @1040:4520 and in FUN_1020_4711; DOS overlay 9 @46ef), so the last of the
+  //   version's own names is never drawn: Walter, Anne, Enterprise, Nightmare, Hardy, Berry;
+  // - a name is "there already" when it is a whole name, letter case apart (ANSIUPPER and LSTRCMP), of the file or of the strings looked at, which begin
+  //   one too early: 111-130 and 223-242, so not Walter or Anne; and for a design, whatever its class, the scouts' (335 + class on, as many as the class has:
+  //   @10e8:1060). So a person's fighter "Killer" goes into the file, and comes up twice as often;
+  // - the file holds 236 people's names a list (0xec), 256 designs' a class (0x100).
+  namesFile: { max: 255, pc: { id: 'dos',
+    own: (kind, type) => { const at = ['scout', 'fighter', 'colony', 'satellite'].indexOf(type);
+      return kind === 'ships' ? SHIP_NAMES.scout.slice(Math.max(0, at - 1), Math.max(0, at - 1 + (at ? SHIP_NAMES[type].length : 13))) : (kind === 'women' ? FEMALE_NAMES : MALE_NAMES).slice(0, -1); },
+    listed: (name, list) => list.some(n => String(n).toUpperCase() === name.toUpperCase()),
+    full: (kind, n) => n >= (kind === 'ships' ? 256 : 236) } },
   // CONFIRMED (WINHO.EXE's Options menu, items 304-307; dialogs 8 BATTLESPEED
   // and 26 POLLSPEED; Mac 2.0.1's DITL 4040 and 4060, CNTL 4040 (10 to 60
   // ticks a shot) and 4060 (1 to 15 seconds), Stup 1000's defaults: 30
