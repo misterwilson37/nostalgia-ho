@@ -284,6 +284,9 @@ function reports20(HO, G, F, byBtl, warn) {
     // 2.0 saved holds as 0, so the 2.1 opens one with none of the year's reports and no year card, as the emulator shows, 24 Dec 2026)
     const y10 = (x) => F.le ? x.w2 : V21() === true ? x.l4 : V21() === false ? x.w2 : (x.l4 || x.w2);
     let now = n; for (let k = 0; k < n; k++) if (R[k].code === 10 && y10(R[k]) === F.gms.year) { now = k; break; }
+    // (the 2.1, finding none, leaves its Reports list's range as it was, two rows, so it shows the first two reports: FUN_0010f9b0 sets
+    // it only for a year it finds; the German 2.1 opened DEMARS 2030 so with its credits alone and nothing to scroll, 24 Dec 2026)
+    if (now === n && V21() === true) p.noYear21 = F.gms.year; else delete p.noYear21;
     for (let k = 0; k < n; k++) {
       const m = H2.reportOf(G, p.id, leBytes(reportBytes(R[k].raw, F.le)), 0, ref, bad); if (!m) continue;
       HO.msg(G, p.id, m[0], Object.assign({}, m[1], { r20: k })); if (k < now) p.reportLog.push(p.inbox.pop()); // (r20: read from the file, for the writer)

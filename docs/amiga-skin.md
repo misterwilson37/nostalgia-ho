@@ -713,9 +713,14 @@ the title screen. The same file was then opened in the English 2.1.
     the year's reports and no card, in every language, and one the 2.1 saved opens in either with its card. `js/gamefile20.js` now
     reads and writes by the version (`V21()`: the skin `amiga21` or `amiga`; the headless tools as before: either field read, the
     year written but in German), and the skin puts the Amiga's End Turn picture in when the page drew its clock face first (no card
-    to show while the pictures load): the box matches the emulator's 2.1 pixel for pixel. **Open:** the 2.1's Nachrichten then holds
-    the two credit lines ("Spaceward Ho! Amiga Version 2.1 von Stefan Bebbo Franke.", "Grafiken von Howard Vives."), which the
-    remake doesn't show (where they come from, in the code, not read); a PC file in the 2.1 (its +4 after the byte swap) not read;
+    to show while the pictures load): the box matches the emulator's 2.1 pixel for pixel. ~~The 2.1's Nachrichten then~~ **built 24 Dec 2026**: it
+    holds the player's first two reports alone, the credits (reports 0 and 1, strings 0x239 + code), with nothing to scroll (six
+    clicks on its arrow, private repo `audit/game-files-20/d31-german-2.1-1.05-news-scrolled.png`, 947cc33b): `FUN_0010f9b0` sets the
+    list's range and place only for a year `FUN_0010fa1c` finds, so the list keeps the two rows it had. The reader marks such a
+    player (`noYear21`) and the skin lists `reportLog`'s first two, its text a row higher (`.am-de`) and the first a row lower than
+    the second (`.am-tx0`), as both 2.1s draw them: Nachrichten 1 pixel off the German and the English 2.1, the whole screen 114 and
+    126 (the pointer and the map's scroll position). So all three programs set report text a row higher at a game's opening; the
+    English 2.1's lower rows are from Jake's captures in play, a state the 2.0 hasn't been seen in (open). A PC file in the 2.1 (its +4 after the byte swap) not read;
     the 2.1's bookkeeping changes (a dying player's status 4 in the file, the
     token's range; not shown in play) not in the ruleset; the 2.1's clock box at opening.
   - ~~The 2.0's report card~~ **built 24 Dec 2026**: x 244-428, rows 164-242 (the remake had 243 and 166-244), its picture's clear

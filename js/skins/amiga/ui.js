@@ -1158,7 +1158,9 @@ function afterMsg(box, ctx) {
   // (2.1, Jake's captures: the Reports window, when open, lists the turn's reports from the start, in front of the card, which still
   // steps through them with its "--more--" (ks204 shot 161: the card's corner under the window); closed, the card alone (shot 162))
   const listing = !!card && !card.classList.contains('end') && !card.classList.contains('waiting');
-  renderNews(clock || listing ? ctx.inbox : null);
+  // (the 2.1 with a file whose year it doesn't find: its list's first two reports alone, js/gamefile20.js noYear21)
+  const me = api().me && api().me(), ny = clock && !v20() && me && me.noYear21 === ctx.G.year && !ctx.inbox.length && (me.reportLog || []).length ? me.reportLog.slice(0, 2) : null;
+  renderNews(ny || (clock || listing ? ctx.inbox : null), !!ny);
 }
 function newsIcon(m) {
   const a = api(), G = a.G;
@@ -1167,7 +1169,7 @@ function newsIcon(m) {
   if (T.messageLook) { const t = T.messageLook(m, { icon, sound: m.sound }, { G, ME: a.ME, starLook: a.starLook }); if (t) icon = t.icon; }
   return icon && a.A.img[icon] ? icon : P + 'i' + (a.me().female ? 1500 : 1000);
 }
-function renderNews(inbox) {
+function renderNews(inbox, alone) {
   const wrap = document.getElementById('mapwrap'); if (!wrap) return;
   let win = document.getElementById('am-news');
   const show = !!(inbox && inbox.length && newsOpen() && game());
@@ -1177,10 +1179,12 @@ function renderNews(inbox) {
   // (the whole list, the past years' reports first, as both programs keep it (the rules' reportHistory, the file's own on opening), scrolled
   // to the year's first: the German 2.0 opened DEMARS 2030 with its credits, reports 0 and 1, above "Sie befinden sich nun im Jahre 2030."
   // and its knob at the track's end, on the emulator 24 Dec 2026; FUN_0010e95a for where it starts)
-  const old = HO.rules(G).reportHistory && a.me() ? (a.me().reportLog || []) : [], keep = win && win.querySelector('.am-nlist') ? win.querySelector('.am-nlist').scrollTop : null;
+  const old = !alone && HO.rules(G).reportHistory && a.me() ? (a.me().reportLog || []) : [], keep = win && win.querySelector('.am-nlist') ? win.querySelector('.am-nlist').scrollTop : null;
   // (the German 2.0 sets each report's text a row higher in its row than the English 2.1: 159 and 209 for rows 50 apart, the pictures in
   // the same place, DEMARS 2030 on the emulator 24 Dec 2026: .am-de)
-  const list = el('div', { class: 'am-nlist' + (v20() ? ' am-de' : '') });
+  // (and the 2.1's list of a file whose year it didn't find, German and English alike, D31 on the emulator 24 Dec 2026: all three seen
+  // so at a game's opening; the English 2.1's lower rows are Jake's captures in play, which the 2.0 hasn't been seen in)
+  const list = el('div', { class: 'am-nlist' + (v20() || alone ? ' am-de' : '') });
   list.addEventListener('scroll', () => { if (list._own) { list._own = false; return; } if (newsFresh) { newsFresh = false; const r = list.querySelector('.am-tx0'); if (r) r.classList.remove('am-tx0'); } }, { passive: true });
   for (const m of old.concat(inbox)) {
     // (until the list is drawn again, scrolled, sized or zoomed, the window's first report is placed by the window's own font's baseline,

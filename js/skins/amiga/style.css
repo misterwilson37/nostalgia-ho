@@ -436,6 +436,7 @@ html.amiga .am-nrow p { position: relative; top: calc(-2 * var(--v)); }
    window opens is placed by the window's own font, a row lower: the emulator, 23 Dec 2026) */
 html.amiga .am-nrow.am-tx0 p { top: calc(-1 * var(--v)); }
 html.amiga .am-nlist.am-de .am-nrow:not(.am-tx0) p { top: calc(-3 * var(--v)); } /* (the German 2.0's: renderNews; its fresh window at report 0 not seen) */
+html.amiga .am-nlist.am-de .am-nrow.am-tx0 p { top: calc(-2 * var(--v)); } /* (the fresh window's first a row lower than the rest: the 2.1's at report 0, German and English, D31 on the emulator, 24 Dec 2026) */
 html.amiga .am-nrow p { margin: 0; line-height: calc(11 * var(--v)); white-space: pre; } /* (newsWrap: the program's own lines, FUN_0011056a) */
 html.amiga #msg .card .mtext p.am-wrapped { white-space: pre; }
 html.amiga .am-nicon { width: calc(32 * var(--u)); height: calc(32 * var(--v)); flex: none; }
