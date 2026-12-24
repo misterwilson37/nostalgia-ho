@@ -5994,15 +5994,21 @@ function openSwitchRules() {
   const X = G && window.HO.switching ? HO.switching.switchable(G) : []; if (!X.length) return;
   const words = (w) => tl(w[0], ...w.slice(1)), first = X.find(x => !x.why);
   const rows = X.map(x => el('label', { class: 'chk', style: 'flex:1 0 100%;grid-column:1/-1' }, el('input', { type: 'radio', name: 'rules', value: x.id, disabled: x.why ? 'disabled' : false, checked: x === first ? 'checked' : false }), el('span', null, HO.RULESETS[x.id].label, x.why ? el('small', null, ' – ', words(x.why)) : null)));
-  const f = el('form', { class: 'newgame', onsubmit: (e) => {
-    e.preventDefault(); const id = new FormData(f).get('rules'); if (!id) return; closeModal();
-    HO.switching.switchRules(G, id); save(); renderPanel(); draw(); toast(tl('From here on this game is played by the rules of %s.', HO.RULESETS[id].label));
+  // (up from 4.0.5 to 5.0.5: how the ships are to fight there, which 4.0.5 has no word for; down from it: what is put aside)
+  const kept = HO.switching.remembers(G), stances = [...(kept ? [['kept', 'As they were in 5.0.5']] : []), ['normal', 'Normal'], ['offensive', 'Offensive'], ['defensive', 'Defensive'], ['random', 'At random, each type of ship in each fleet by itself']];
+  const up = el('fieldset', { class: 'opts' }, el('legend', null, 'Battle Attitude'), el('p', { class: 'note', style: 'flex:1 0 100%;grid-column:1/-1' }, 'In 5.0.5 ships can fight offensively (Weapons +1, Shields −2) or defensively (Weapons −2, Shields +1). How should all the ships of the people playing begin? Each can be changed later in Group Fleets.'),
+    ...stances.map(([v, t], i) => el('label', { class: 'chk', style: v === 'random' || v === 'kept' ? 'flex:1 0 100%;grid-column:1/-1' : '' }, el('input', { type: 'radio', name: 'stance', value: v, checked: i ? false : 'checked' }), el('span', null, t))));
+  const wide = { style: 'grid-column:1/-1' }, down = el('p', { class: 'note warn', ...wide }, el('b', null, 'Warning:'), ' ', 'Mac and Windows 4.0.5 have no Battle Attitude and no Delayed Arrival, and a fleet there holds one type of ship. Every ship will fight as normal, none will arrive late, and fleets of several types will be divided. The game remembers what you had set and brings it back with 5.0.5’s rules, but a file saved for the original 4.0.5 can’t hold it.');
+  const show = () => { const c = new FormData(f).get('rules'), x = X.find(v => v.id === c) || {}; up.hidden = x.across !== 'up'; down.hidden = x.across !== 'down'; };
+  const f = el('form', { class: 'newgame', onchange: () => show(), onsubmit: (e) => {
+    e.preventDefault(); const d = new FormData(f), id = d.get('rules'); if (!id) return; closeModal();
+    HO.switching.switchRules(G, id, { stance: d.get('stance') }); save(); renderPanel(); draw(); toast(tl('From here on this game is played by the rules of %s.', HO.RULESETS[id].label));
   } },
-    el('p', null, tl('This game is played by the rules of %s. It can go on by those of another version with the same ships and features:', HO.ownRules(G).label)),
-    el('fieldset', { class: 'opts' }, el('legend', null, 'Go on by the rules of'), ...rows),
-    el('p', { class: 'note' }, 'Everything stays as it is: planets, ships, money and orders. The new rules count from this turn on, and the game can go back at any time. The skin doesn’t change.', X.concat({ id: G.rules }).some(x => x.id === 'dos') ? [' ', tl('Windows 2.0 plays by the rules of DOS 2.0.')] : null),
+    el('p', wide, tl('This game is played by the rules of %s. It can go on by those of another version with the same ships and features:', HO.ownRules(G).label)),
+    el('fieldset', { class: 'opts' }, el('legend', null, 'Go on by the rules of'), ...rows), up, down,
+    el('p', { class: 'note', ...wide }, 'Everything stays as it is: planets, ships, money and orders. The new rules count from this turn on, and the game can go back at any time. The skin doesn’t change.', X.concat({ id: G.rules }).some(x => x.id === 'dos') ? [' ', tl('Windows 2.0 plays by the rules of DOS 2.0.')] : null),
     el('div', { class: 'btns right' }, el('button', { type: 'button', class: 'quiet', onclick: closeModal }, 'Cancel'), el('button', { type: 'submit', disabled: first ? false : 'disabled' }, 'OK')));
-  modal('Another version’s rules', f, { cls: 'mid' });
+  show(); modal('Another version’s rules', f, { cls: 'mid' });
 }
 function openPatchNotes() {
   if (!patchOn()) return;
@@ -8399,7 +8405,7 @@ window.addEventListener('DOMContentLoaded', () => {
     openPrefs, openAccount, openHall, hasHall, openMasterList, openRanks, openPoints, awardEditionPoints, recordHall, aiHallRecord, openAIHall, to405, to505, profile, rankOf, renamePlayer, renameChoice, leftoverGate, autoPlayOwn, openAutoPlayPicker, gameCenterRec, // (profile, rankOf: the rank window a skin draws itself)
     arrivesText, markedLine, hallTables, playAgain, openTemperature, compareWords, tl, CMP_EN, CMP_ICONS, openSkillsList: () => openSkills(), hasCloud: () => !!CLOUD, cloudHall: (kind, order, rules) => CLOUD.hallTop(rules || G.rules, kind, order), hallRulesets, hallLocal, hallDate, hallOf, hallEdition, cloudError: (e) => CLOUD.errorText(e), cloudUser: () => cloudUser(), // (what the iOS skin's own fleet list, Hall and Master Point List need)
     openGameCenter, switchPlayers, openFleetList, openStarList, exploredText, exploredData, openGive, openChat, winWords, others, menuDim, chatLimitToast, openNameStar, findRoute, autoRoute, runAutoPlay, autoPlaySliders, autoPlayWhere, openAutoPlaySettings, // (what a skin's own Give, Message, Dip and Surrender windows need)
-    toggleArmageddon, openSkin, openSounds, openLanguage, openAutoPlay, openDip, openSurrender, openSavedGames, closeScreen, openPatchNotes,
+    toggleArmageddon, openSkin, openSounds, openLanguage, openAutoPlay, openDip, openSurrender, openSavedGames, closeScreen, openPatchNotes, openSwitchRules,
     shiftItem, translationNotice, translationUrl,
     classic(name, fn, ...a) { skipSkinWin = name; try { return fn(...a); } finally { skipSkinWin = null; } },
   };
