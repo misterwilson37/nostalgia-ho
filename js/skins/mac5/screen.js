@@ -1273,7 +1273,7 @@ function history(inbox) {
     sb.innerHTML = '<i class="tr"><i class="th"></i></i><i class="ln"></i><i class="ar a0"></i><i class="ln"></i><i class="ar a1"></i><i class="ln"></i><i class="gr"></i>';
     body.append(list, sb); const grow = document.createElement('i'); grow.className = 'm5grow'; grow.setAttribute('aria-hidden', 'true');
     w.append(bar, body, grow); document.getElementById('main').append(w);
-    barFor(list, sb); growBy(grow, w); midTitle(bar); w.addEventListener('pointerdown', () => toFront5(w), true);
+    barFor(list, sb); growBy(grow, w, 46); midTitle(bar); w.addEventListener('pointerdown', () => toFront5(w), true);
     if (A().winDrag) A().winDrag(w, bar, 'mac5.0.5.history'); else dragBy(bar, w);
   }
   const list = w.querySelector('.m5hlist'); list.innerHTML = '';
@@ -1287,12 +1287,13 @@ function history(inbox) {
 }
 const HIST = {};
 // (its size box: the window grows from its top left, no smaller than WIND 143's min [222, 100] of contents, 8 and 23 of frame round them)
-function growBy(box, w) {
+// (Message History's by whole reports, 46 pixels each, cut short: the running 5.0.5, 24 Dec 2026)
+function growBy(box, w, row) {
   box.addEventListener('pointerdown', (e) => {
     e.preventDefault(); e.stopPropagation();
     const r = w.getBoundingClientRect(), p = w.offsetParent ? w.offsetParent.getBoundingClientRect() : { left: 0, top: 0 }, z = M5.s || 1, x0 = e.clientX, y0 = e.clientY; // (no offsetParent: moved, position: fixed)
     if (getComputedStyle(w).position !== 'fixed') { w.style.right = 'auto'; w.style.bottom = 'auto'; w.style.left = (r.left - p.left) + 'px'; w.style.top = (r.top - p.top) + 'px'; } w.style.maxHeight = 'none';
-    const mv = (ev) => { w.style.width = Math.max(230 * z, r.width + ev.clientX - x0) + 'px'; w.style.height = Math.max(123 * z, r.height + ev.clientY - y0) + 'px'; };
+    const mv = (ev) => { w.style.width = Math.max(230 * z, r.width + ev.clientX - x0) + 'px'; let d = ev.clientY - y0; if (row && !de.classList.contains('os-macosx')) { d = Math.floor(d / (row * z)) * row * z; while (r.height + d < 123 * z) d += row * z; } w.style.height = Math.max(123 * z, r.height + d) + 'px'; };
     const up = () => { window.removeEventListener('pointermove', mv); window.removeEventListener('pointerup', up); };
     window.addEventListener('pointermove', mv); window.addEventListener('pointerup', up);
   });
@@ -1359,15 +1360,19 @@ function listFrame(list, x, y, w, h) {
 // (a scroll bar's working parts: the arrows step a row, the track a page, the thumb drags; 'off' while the list fits)
 function barFor(list, b, rowPx) {
   const tr = b.querySelector('.tr'), th = b.querySelector('.th');
+  const rows = () => b.classList.contains('m5hsb') && !de.classList.contains('os-macosx');
   const upd = () => { const H0 = list.scrollHeight, V = list.clientHeight, max = H0 - V; b.classList.toggle('off', max <= 1);
     let z = Math.max(0.06, Math.min(1, V / Math.max(1, H0))); if (b.classList.contains('m5lsb')) { const t = tr.clientHeight / (M5.s || 1); if (t > 0) z = Math.floor(z * t) / t; } // (whole pixels, cut short: Scrap Ship Types in the running 5.0.5)
+    // (Message History's bar counts whole reports: its length is the track's, lines and all, times the rows it shows, the cut one too, over one more than there are, cut short;
+    // right for four games and three heights in the running 5.0.5, 24 Dec 2026: 56, 42, 42, 40, 88, 22 and 17 pixels)
+    if (rows()) { const t = Math.round(tr.clientHeight / (M5.s || 1)), n = list.children.length, L = Math.floor((t + 2) * (Math.floor(V / rowH()) + 1) / (n + 1)); if (t > 0) z = Math.max(8, L - 2) / t; }
     th.style.setProperty('--z', String(z)); th.style.setProperty('--f', String(max > 0 ? list.scrollTop / max : 0)); };
   const rowH = () => { if (rowPx) return rowPx(); const r = list.firstElementChild; return r ? r.getBoundingClientRect().height : 20; };
-  const step = (d, page) => { list.scrollTop += d * (page ? list.clientHeight : rowH()); upd(); };
+  const step = (d, page) => { list.scrollTop += d * (page ? rows() ? Math.max(1, Math.floor(list.clientHeight / rowH()) - 1) * rowH() : list.clientHeight : rowH()); upd(); }; // (a page of Message History is its whole rows less one)
   for (const [sel, d] of [['.a0', -1], ['.a1', 1]]) b.querySelector(sel).addEventListener('pointerdown', (e) => { e.preventDefault(); if (b.classList.contains('off')) return; step(d); const t = setInterval(() => step(d), 80); const up = () => { clearInterval(t); window.removeEventListener('pointerup', up); }; window.addEventListener('pointerup', up); });
   tr.addEventListener('pointerdown', (e) => { if (e.target !== tr || b.classList.contains('off')) return; e.preventDefault(); const r = th.getBoundingClientRect(); step(e.clientY < r.top ? -1 : 1, true); });
   th.addEventListener('pointerdown', (e) => { e.preventDefault(); e.stopPropagation(); const R = tr.getBoundingClientRect(), T0 = th.getBoundingClientRect(), span0 = (R.height - T0.height) || 1, p0 = e.clientY, s0 = list.scrollTop;
-    const mv = (ev) => { list.scrollTop = s0 + (ev.clientY - p0) / span0 * (list.scrollHeight - list.clientHeight); upd(); };
+    const mv = (ev) => { const y = s0 + (ev.clientY - p0) / span0 * (list.scrollHeight - list.clientHeight); list.scrollTop = rows() ? Math.round(y / rowH()) * rowH() : y; upd(); };
     const up = () => { window.removeEventListener('pointermove', mv); window.removeEventListener('pointerup', up); }; window.addEventListener('pointermove', mv); window.addEventListener('pointerup', up); });
   list.addEventListener('scroll', upd);
   if (window.ResizeObserver) new ResizeObserver(upd).observe(list);

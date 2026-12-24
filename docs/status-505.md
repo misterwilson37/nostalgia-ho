@@ -180,9 +180,9 @@ The rules are done (`coverage-505.md`), the display audit is finished (`node too
     (private repo, `audit/mac-5.0.5/turns/`). Fixed by it, in 5.0.5, the Palm, iOS and Android alike unless it says otherwise: each computer plans at the start of its own first pass, not all before anyone's (`planInPass1`), and a choice of ally
     counts from the next End Turn (`pactsHeld505`); names compared by first letter and length (`nameByFirst`; not iOS or Android; patch `wholeNames`); a leg's fuel is spent on arrival (`legFuel`); a battle's second pass draws for a side already
     wiped out (`battle505`); an emptied fleet still has its leak draw (`colonizeExplore505`); the computers judge the richest and the poorest by the money as it stands, those out or just surrendered counting with 0; and a player's record of a
-    planet of their own that is lost holds no people. **Open:** 5.0.5's own lists sorted by name use the same first-letter comparison (`FUN_100bca68`, `FUN_100bcb98`, `FUN_100546e0`, `FUN_100bf780`, `FUN_100c6da0`), and the mac5 and Palm
+    planet of their own that is lost holds no people. ~~Open:~~ 5.0.5's own lists sorted by name use the same first-letter comparison (`FUN_100bca68`, `FUN_100bcb98`, `FUN_100546e0`, `FUN_100bf780`, `FUN_100c6da0`), and the mac5 and Palm
     skins sort by whole names: ~~to be looked at in the running program~~ settled the same day, item 29.
-    Left: writing them; turns with computers still playing; 5.0.4's files; a new game doesn't use 5.0.5's own dice.
+    Left: ~~writing them~~ (item 22); ~~turns with computers still playing~~ (done, items 22 to 26); a file 5.0.4 itself wrote; ~~a new game doesn't use 5.0.5's own dice~~ (it does since: item 27).
 22. **Its saved games written too, and what that showed (24 Dec 2026).** A game goes from the remake to 5.0.5 and back (`docs/game-file-20.md`, "Mac 5.0.5"; Export). Compared since: Alpha's 83 turns, Bravo's 90 (spiral, IQ 100, 2000 to
     2900) and 12 of Delta, a game begun in the remake: 185 of 185 exact, and Alpha and Bravo played on end from the year 2000 alone, 830 and 900 years, without a field going astray. Fixed by it (5.0.5; the Palm, iOS and Android
     where they share the code): the computers' messages are handed out in the turn's pass 2b, sender by sender, not when they are thought of (`said505`); a big battle's year is in the star record the computers read (`est.by`), so
@@ -242,7 +242,7 @@ The rules are done (`coverage-505.md`), the display audit is finished (`node too
     - *The graph window:* a lighter grey (221), its axes a pixel in from the top and left, the maximums and years with a white shadow a pixel down and right.
     - *Kept, as 5.0.5's preferences keep them:* whether each of the two windows is open, and where, over a quit and into the next game (tried in the running program with both). The graph window is drawn anew when a turn ends (the remake's
       stayed at the year it was opened), and a window pressed comes before the other.
-    - *Open:* the history's scroll thumb is 2 pixels shorter than the original's (42; how Mac OS 9 works it out was not found); a few pixels of the level figures and of the graph's slanted lines. The Mac OS X look keeps its own frames (looked at, no capture).
+    - *Open:* ~~the history's scroll thumb is 2 pixels shorter than the original's~~ (done 24 Dec 2026: item 37); a few pixels of the level figures and of the graph's slanted lines. The Mac OS X look keeps its own frames (looked at, no capture).
 32. **The dialogs beside the running program's (24 Dec 2026, begun).** New Game and eleven dialogs photographed over the Echo game of 2240 (`audit/mac-5.0.5/sheepshaver-24dec/dialog-*.png`, `menu-*.png`).
     - *Done: the design lists of Build Ships and Scrap Ship Types.* From the last design to the first (`FUN_100c24f0`; the remake had them the other way about); each picture at half its stored size and the row by it (`FUN_100c2990`,
       `FUN_100c2bc0`: a Dreadnought's is twice a Scout's); a design marked to be scrapped in italics, unless its name is condensed; Scrap's words in plain Geneva 13 (a look-alike where the visitor has none).
@@ -292,8 +292,13 @@ The rules are done (`coverage-505.md`), the display audit is finished (`node too
 36. **Three more of the program's own games on screen (24 Dec 2026).** Golf of 2160, Carol of 2230 and Lima of 2160 (three people) opened in both (private repo, the same folder: `golf-2160.png`, `carol-2230.png`,
     `lima-2160-three-people.png`). Golf and Carol: the same but for the clock, the stand-in font of the menus and pop-ups and what was selected (my click in the original had cleared it). Lima: with several people the
     remake chose your home after "Pass the computer to…", where the program chooses the budget's first colony, as it does in the remake with one person; mended (`takeSeat`, and an online turn's opening, in `js/skins/classic/ui.js`).
-    **Open, Jake's choice:** the strip under the map in a game of several people (PPob 136, `Sdvw`; shown and hidden by `FUN_100670e0`): a scrolling chat, "Send To:" with Everyone or a player, and a line to type
+    **Open, Jake's choice (asked 24 Dec 2026):** the strip under the map in a game of several people (PPob 136, `Sdvw`; shown and hidden by `FUN_100670e0`): a scrolling chat, "Send To:" with Everyone or a player, and a line to type
     in (191 letters). The remake hasn't it: online its people have Send Message's ready-made sentences only.
+37. **Message History counts whole reports (24 Dec 2026).** Four games' histories in the running 5.0.5 (Echo or Tango, Golf, Carol, Lima), paged from end to top, and the window at three heights (private repo, the same folder:
+    `*-history*.png`). The lists were already the same, report for report. Mended: the scroll thumb's length, which comes from rows (46 pixels each): the track with both its lines, times the rows shown and one, over the reports and one, cut
+    short (56, 42, 42, 40, 88, 22, 17: all right, here too); a page is the whole rows shown less one; the thumb stops on whole rows; the window's height changes by whole rows. The Mac OS X look keeps its own.
+    Also settled from the code that day: a Tanker fleet beaten in 5.0.5 gives no fuel afterwards (`FUN_100816e0` sets its ships to 0 before `FUN_10077aa0` counts them), as here; the Palm's Send Message lists the other players only
+    (`FUN_00075266`), so its reports never have to name "Everyone"; its budget goes by the program's order (`colSlots`).
 
 
 ## Where it stood (26 Nov 2026; history: `mac5` has been built since, see the units)

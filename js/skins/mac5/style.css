@@ -933,7 +933,7 @@ html.m5win:not(.os-macosx) #m5hist .m5hsb { border-left-color: #000; }
 html.m5win:not(.os-macosx) #m5hist .m5hsb:not(.off) .tr { background: linear-gradient(90deg, #777 0 var(--u), #aaa var(--u) calc(100% - 1 * var(--u)), #ccc calc(100% - 1 * var(--u))); box-shadow: none; }
 html.m5win:not(.os-macosx) #m5hist .m5hsb:not(.off) .tr::before { content: ''; position: absolute; left: 0; right: var(--u); top: 0; height: var(--u); background: #777; }
 html.m5win:not(.os-macosx) #m5hist .m5hsb:not(.off) .ln { background: #000; }
-html.m5win:not(.os-macosx) #m5hist .m5hsb .th { border: 0; height: calc(var(--z) * 100% + var(--u)); top: calc(var(--f) * (100% - var(--z) * 100%)); z-index: 1;
+html.m5win:not(.os-macosx) #m5hist .m5hsb .th { border: 0; height: calc(var(--z) * 100% + 2 * var(--u)); top: calc(var(--f) * (100% - var(--z) * 100%) - var(--u)); z-index: 1;
   background: linear-gradient(#000, #000) 0 0 / 100% var(--u) no-repeat, linear-gradient(#000, #000) 0 100% / 100% var(--u) no-repeat, linear-gradient(#eee, #eee) 0 var(--u) / var(--u) var(--u) no-repeat, linear-gradient(#99f, #99f) 100% var(--u) / var(--u) var(--u) no-repeat,
     linear-gradient(#ccf, #ccf) 0 var(--u) / 100% var(--u) no-repeat, linear-gradient(#99f, #99f) 0 calc(100% - 1 * var(--u)) / var(--u) var(--u) no-repeat, linear-gradient(#66c, #66c) 0 calc(100% - 1 * var(--u)) / 100% var(--u) no-repeat, linear-gradient(90deg, #ccf 0 var(--u), #99f var(--u) calc(100% - 1 * var(--u)), #66c calc(100% - 1 * var(--u))); }
 html.m5win:not(.os-macosx) #m5hist .m5hsb .th::after { left: calc(2 * var(--u)); right: calc(2 * var(--u)); top: calc(50% - 2 * var(--u)); height: calc(4 * var(--u));
