@@ -146,6 +146,22 @@ The same promise again: a game begun in the Mac's 4.0.5 or in the remake goes ei
 - **And in the page:** opening a 4.0.5 game in the Windows look put "Welcome back." in place of the year's reports, so a later Export lost them. It opens at the year's reports now, as the program does (`FUN_004714c7`; seen in DOSBox-X).
 - **Checked without it** by `node tools/saves-check.js [turns] --only=405`, 24 more games of all sizes, and the page's Open and Export.
 
+## The two 4.0.5s open each other's games (24 Dec 2026)
+
+Jake asked for it to be tried. In both running programs (Basilisk II with System 7.5.3, Windows 95 in DOSBox-X; captures in the private repo, `audit/saves-there-and-back/`, `4.0.5-across-*`), on games each had saved itself:
+
+- **The galaxy file: yes, both ways, as it is.** Windows' "Winborn" at 2570 opened on the Mac and was played to 2590; the Mac's "Remake Way" at 2280 opened in Windows and was played to 2300 and saved. Only the version is checked (405; `OpenMailboxFile`,
+  Windows `FUN_00474f41`). A Mac file needs its type and creator (`SH4§`, `SH4∆`), a Windows one its ending. A galaxy keeps the marks of the program it was begun in (the +0x354 length, the packets' room).
+- **The History: no, neither way.** The program compares its first long with the galaxy's number in its own byte order (`CreateAndOrOpenHistoryFile` @1408dc, `FUN_00484a42`); the other's never matches, so an empty one is begun **over it**. The earlier
+  battles are gone ("It isn't in your game history file.", seen on the Mac) and Graph History starts again. The new History numbers its battles from 0, and `ReviewBattle` @6273e goes by the number alone, so an old report can bring up a new battle.
+- **A game whose +0x5a is behind its galaxy** ("range", closed while it waited) hangs in Windows at its title picture.
+- **In the remake:** the History's byte order tells which program had the game last (`orderOf`), whichever began it. Opened in the other 4.0.5's look, a window says what the original did and asks: as the original did, kept (the patch's `crossHistory`,
+  `docs/fixes.md`; New Game's last choice of the patch comes first), or its own look (`crossing` in `js/skins/classic/ui.js`, `cross` in `js/ho-mac-save.js`). Choosing "kept" keeps only the History; the patch's other fixes are not switched on.
+- **The History turned round by the patch, tried in the running programs:** the Mac replayed Windows' battle at Gorby (2570, round 4) from its report, and Windows drew the Mac game's graphs from 2010.
+- **Found by it:** a won or lost battle's report took the other side's face from the battle, so with the battle gone it showed your own; the report has the player itself. Fixed.
+- **Checked without the programs** by `node tools/saves-check.js [turns] --only=405` (or `mac405`), its "opened by" lines.
+- **Left:** the original's alert box, with the planet in its hat beside the words, is drawn as the skin's plain alert.
+
 ## The format, from the code
 
 Read from the Amiga 2.1 English 1.05 (`decompiled/amiga-2.1-en-1.05`):
@@ -412,7 +428,7 @@ It has been done with 1.2F only; 2.0.1, DOS, Windows and the Amiga get the same 
   writes the file's. Nothing reads them.
 
 - ~~Windows 95 4.0.5's saved games: neither read nor written~~ done 24 Dec 2026 ("Windows 95 4.0.5", above).
-- Whether the Mac's and Windows' 4.0.5 open each other's galaxy files (the format is one, the Histories' byte order isn't): not tried.
+- ~~Whether the Mac's and Windows' 4.0.5 open each other's galaxy files~~ tried 24 Dec 2026: yes, without their Histories ("The two 4.0.5s open each other's games", above).
 - ~~A PC file the remake writes, tried in DOS 2.0 (DOSBox)~~ done 23 Dec 2026 with `js/ho2-write.js` ("There and back", above), which writes the PC's files now; this module's own PC file is still untried. DOS's own file written back as a PC file still differs:
   - leftover memory in the empty colony slots, unexplored views and unused player entries;
   - one view's icon (1500 against 1010).

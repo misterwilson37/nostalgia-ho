@@ -66,6 +66,16 @@ async function run(name, G, win) {
   for (const [rules, win] of Object.keys(WR.KINDS).map(k => [k]).concat([['dos', true]])) for (const seed of [3, 77]) if (!only || only === rules) { const G = HO.newGame({ seed, rules, computers: 3, humans: [{ name: 'Rover' }], size: 'medium', iq: 'smart' }); G.opts.galaxy = 'Test Way';
     if (seed === 77) for (const p of G.players) if (!p.human) Object.assign(p.tprog, { range: 1001, speed: 501 }), Object.assign(p.tech, { range: 10, speed: 5 }); // (late technology: a computer then moves its research shares, whose sum leaves 1000)
     await run(`${rules}${win ? ' (Windows)' : ''} seed ${seed}`, G, win); }
+  // the two 4.0.5s open each other's games: the History left behind as the program does, or kept (the patch's crossHistory), and back again
+  for (const rules of ['405', 'mac405']) if (!only || only === rules) {
+    const G = HO.newGame({ seed: 3, rules, computers: 3, humans: [{ name: 'Rover' }], size: 'medium', iq: 'smart' }); G.opts.galaxy = 'Test Way'; for (let t = 0; t < 20; t++) { orders(G, t); HO.endTurn(G); }
+    const w = await WR.write(G), x = (await MAC.find(w.bytes, w.name)).games[0], other = rules === '405' ? 'mac405' : '405', errs = [], read = async (x) => { const r = HO2.convert(x.game, {}); await WR.keep(r.G, x.file); return r.G; };
+    const A = await read(x), K = await read(MAC.cross(x, true)), D = await read(MAC.cross(x, false)), hist = (g) => g.players[0].hist.length, rounds = (g) => String(g.battles.map(b => [b.year, b.star, b.rounds.length]));
+    if (K.rules !== other || D.rules !== other) errs.push('the rules'); if (!A.battles.length || rounds(K) !== rounds(A) || hist(K) !== hist(A)) errs.push(`kept: battles ${A.battles.length} -> ${K.battles.length}, graph ${hist(A)} -> ${hist(K)}`);
+    if (D.battles.length || hist(D)) errs.push('left behind: some of it came along');
+    for (const g of [K, D]) { HO.endTurn(g); const v = await WR.write(g), y = (await MAC.find(v.bytes, v.name)).games[0]; if (y.game.rules !== other) errs.push('written, it reads as the other program\'s'); errs.push(...differ(g, await read(y))); const z = await read(MAC.cross(y, true)); if (z.rules !== rules || rounds(z) !== rounds(await read(y))) errs.push('back again'); }
+    if (errs.length) bad++; console.log(`${errs.length ? 'FAIL' : 'ok  '} ${rules} opened by ${other}: ${A.battles.length} battles`); for (const e of errs.slice(0, 6)) console.log('     ' + e.slice(0, 400));
+  }
   for (const f of files) await run(path.basename(f), (await open(new Uint8Array(fs.readFileSync(f)), path.basename(f))).G);
   if (bad) { console.error(`${bad} game(s) did not come back as they went`); process.exit(1); }
 })();

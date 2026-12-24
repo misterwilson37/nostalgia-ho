@@ -108,7 +108,7 @@ window.HOTHEME = {
       // (FUN_0046fe1b: SHUCKS for 0x3f3, no sound for 0x40b-0x40d)
       if (/destroyed your colony/.test(t)) return { icon: P + own, sound: 'shucks' };
       if (/survived an enemy attack/.test(t)) return { icon: P + own, sound: null };
-      const b = G.battles.find(x => x.id === m.battle), o = b && b.sides.find(x => x !== ME && G.players[x]);
+      const b = G.battles.find(x => x.id === m.battle), o = m.foe != null ? m.foe : b && b.sides.find(x => x !== ME && G.players[x]);
       return { icon: face(o != null && G.players[o]), sound: null };
     }
     if (m.chat) return { icon: P + 'b3161', sound: /thank/i.test(t) ? 'thanks' : /sorry/i.test(t) ? 'sorry' : 'click' };

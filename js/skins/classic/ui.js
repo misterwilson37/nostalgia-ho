@@ -3868,7 +3868,8 @@ function pileShots(round, e, VB) {
 // plays that; the others keep the remake's own scheme
 function shotSnd(ev, dflt) { return HO.rules(G).battleSounds && ev.snd ? ev.snd : dflt; }
 function openBattle(bid, live) { // (live: announced in the turn's reports, not reviewed from a menu; a skin's own window may draw the two apart)
-  let b = G.battles.find(x => x.id === bid);
+  const rs = HO.rules(G), gone = rs.battleGone; let b = G.battles.find(x => x.id === bid) || (bid < 0 && rs.battleNumbered ? rs.battleNumbered(G, -1 - bid) : null);
+  if (!b && gone) { alertOver([gone]); return; }
   if (!b) { const aw = alertWords('battleGone'); if (aw) alertOver(aw, (G.opts && G.opts.lang) || HO.ownLanguage(HO.ownRules(G))); else toast('The record of that battle is no longer available.'); return; }
   if (HO.rules(G).battleShown) HO.rules(G).battleShown(G); // (the Amiga: a shown battle sets its group limit, rules-amiga battleGroups)
   if (HO.rules(G).reviewBattle) b = HO.rules(G).reviewBattle(G, b); // (the Amiga: the review fights the duel again, rules-amiga)
@@ -6283,9 +6284,19 @@ const MACWHY = {
 };
 // a game read from an original's file keeps that file with it, so that it can be written back with nothing lost (js/ho2-write.js); a browser that can't pack it goes on without
 const withFile = (g, file) => window.HO2WRITE ? window.HO2WRITE.keep(g, file, { name: lsGet('ho5.name') || '' }).catch((e) => { console.warn(e); return g; }) : Promise.resolve(g);
+// a 4.0.5 game kept last by the other system's program than the look in use (js/ho4-save.js): that program opened it, but began its History anew, so the battles and graphs were lost. As the program did it, or, by the
+// patch's crossHistory, with them kept; the patch box of New Game (ho5.patch) decides which comes first (Jake, 24 Dec 2026). go(the game to open, whether its own look was chosen)
+function crossing(x, go) {
+  const me = window.HOSKINS && window.HOSKINS.current, win = x.game.rules === '405', here = win ? 'mac405' : 'win405'; if (!x.game.sh4 || !FROM20[here][3].includes(me)) return go(x);
+  const lost = !!x.game.history && x.year > 2000, patch = lsGet('ho5.patch') === '1', b = (words, cls, f) => el('button', { type: 'button', class: cls, onclick: () => { closeModal(); f(); } }, words), over = (keep) => () => go(window.HOMACSAVE.cross(x, keep));
+  const own = b('Its own look', 'quiet', () => go(x, true)), was = b(lost ? 'As the original did' : 'Open it here', lost && patch ? 'quiet' : '', over(false)), keep = lost && b('Keep them (patch)', patch ? '' : 'quiet', over(true)), from = FROM20[win ? 'win405' : 'mac405'][0];
+  modal('Open…', el('div', null, el('p', null, `This game was last played in Spaceward Ho! ${from}. The 4.0.5 you have here opens it too.`),
+    lost ? el('p', null, 'But the original couldn’t read the other system’s History file and began an empty one: the earlier battles can’t be reviewed, and Graph History starts again. The unofficial patch keeps them.') : null,
+    el('div', { class: 'btns right' }, own, ...(patch ? [was, keep] : [keep, was]))), { cls: 'mid' });
+}
 function macFile(u, name, next, more) { // next(null): not a Mac's (or Windows 4.0.5's); more: the files chosen with it, [{ name, data }]
   window.HOMACSAVE.find(u, name, more).then(({ games, problem }) => {
-    const open = (x) => { let g; try { g = window.HO2SAVE.convert(x.game, { name: lsGet('ho5.name') || '' }).G; } catch (e) { console.warn(e); toast(e.empty ? 'Nobody has joined the game in that file yet. Join it in the original first.' : 'That file isn’t a saved game this remake can read.'); return; } withFile(g, x.file).then(() => next(HO.save(g), x.game.rules === '12' ? 'mac12' : x.game.rules === '301' ? 'mac301' : x.game.rules === 'mac405' ? 'mac405' : x.game.rules === '405' ? 'win405' : 'mac20')); if (x.game.sh4 && !x.game.history && x.year > 2000) toast(x.game.rules === '405' ? 'The game’s battles and graphs weren’t found: they are in its History file. Choose both files together, or a zip of the two.' : 'The game’s battles and graphs weren’t found: they are in its History file. Open the disk both files are on, or a zip of the two.'); };
+    const open = (x) => crossing(x, (x2, own) => { UI.ownLook = !!own; opened(x2, x2 !== x); }), opened = (x, crossed) => { let g; try { g = window.HO2SAVE.convert(x.game, { name: lsGet('ho5.name') || '' }).G; } catch (e) { console.warn(e); toast(e.empty ? 'Nobody has joined the game in that file yet. Join it in the original first.' : 'That file isn’t a saved game this remake can read.'); return; } withFile(g, x.file).then(() => next(HO.save(g), x.game.rules === '12' ? 'mac12' : x.game.rules === '301' ? 'mac301' : x.game.rules === 'mac405' ? 'mac405' : x.game.rules === '405' ? 'win405' : 'mac20')); if (x.game.sh4 && !x.game.history && x.year > 2000 && !crossed) toast(x.game.rules === '405' ? 'The game’s battles and graphs weren’t found: they are in its History file. Choose both files together, or a zip of the two.' : 'The game’s battles and graphs weren’t found: they are in its History file. Open the disk both files are on, or a zip of the two.'); };
     if (problem) return toast(MACWHY[problem]);
     if (!games.length) return next(null);
     if (games.length === 1) return open(games[0]);
@@ -6678,7 +6689,8 @@ function importPlain(t, old) { // (old: the original program it was saved by, a 
   const go = () => {
     if (G && G.online) leaveOnlineView();
     // a file of another version's than the look in use: offered its own (Jake, 23 Dec 2026)
-    const F = FROM20[old], H = window.HOSKINS;
+    const F = FROM20[old], H = window.HOSKINS, ownLook = UI.ownLook; UI.ownLook = false;
+    if (F && H && ownLook) return own(F); // (chosen already: crossing)
     if (F && H && H.list.some(s => s.id === F[1]) && (F[3] ? !F[3].includes(H.current) : H.current !== F[1] || H.os !== F[2])) return askLook(F);
     open();
   };

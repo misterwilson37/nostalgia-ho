@@ -21,8 +21,9 @@ abandoned), so don't write them into docs; give the commit instead.
 - **A won game goes on (24 Dec 2026)**, as in every original, and so does one where you are out; the remake's own "You conquered the
   galaxy" card is gone from them. Per version: `docs/open-questions.md`, "After a win". Left by choice: online games and the AI rules' end at
   the win. The online tests that need the Firebase emulators were not run for this change (`tools/online-sim.js` was).
-- **4.0.5's fleet order and message pictures (24 Dec 2026):** a new satellite fleet's place in the list, in each edition's own way, and the scroll beside "You told ..." (`docs/405-findings.md`, "Found with the saved games"). Left: the Mac's
-  small picture for a message to Everyone; whether the two 4.0.5s open each other's files.
+- **4.0.5's fleet order and message pictures (24 Dec 2026):** a new satellite fleet's place in the list, in each edition's own way, and the scroll beside "You told ..." (`docs/405-findings.md`, "Found with the saved games"). ~~Left: whether
+  the two 4.0.5s open each other's files~~: they do, but each begins the other's History anew; the remake does the same, and asks (the patch keeps it), 24 Dec 2026 (`docs/game-file-20.md`, "The two 4.0.5s open each other's games").
+  Left: the planet picture in 4.0.5's alert box.
 
 ## How each version's rules were read (inventory, 9 Dec 2026)
 
