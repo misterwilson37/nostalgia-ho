@@ -675,6 +675,27 @@ the title screen. The same file was then opened in the English 2.1.
     pixels from raw-start.png, the pointer and the 11 before). The stars now sit where the German 2.0 put them.
   - The 2.0 draws its prop gadgets in the old look: a white knob with a black outline over a black track (the map's bars, the fleet
     list's, Nachrichten's), where the 2.1 has a plain white knob over the dithered track. Seen on the emulator; not built yet.
+    **Measured 24 Dec 2026** (DEMARS 2030 in the German 2.0, FS-UAE's exact shot `emu/d30-main2.png` of the kit): every bar has a white
+    frame, a row at its top and foot and two columns at each side (the map's vertical one x 623-624 and 637-638 from row 25); the track
+    inside it black; the knob plain white, two black columns in from the frame at its sides; a vertical knob reaches the frame at its
+    ends (the fleet list's: frame row 114, knob row 115), a horizontal one stands a row in from the frame at top and foot and two columns
+    from its left end (the map's: frame rows 246 and 254, knob rows 248-252 from x 261). The knob's size and place are the program's
+    (0x10ca9c, FUN_00120d3a's): size (visible − 1) × 0xFFFF / (total − 1), place top × 0xFFFF / (total − visible); Nachrichten's 11 of
+    its 74 rows for 8 reports and 2 visible. Not built yet: the skin still draws the 2.1's.
+  - ~~Nachrichten held only the turn's reports~~ **done 24 Dec 2026**: the 2.0 keeps the whole list (the credits, reports 0 and 1,
+    above the years' reports: its arrows scrolled DEMARS 2030 back to "Spaceward Ho! Amiga Version 2.0 von Stefan Bebbo Franke."),
+    by whole reports (FUN_001208a4: visible = the list's box height / 50, rounded down; FUN_0012092e: the first shown at most total −
+    visible), opened at the year's first. `js/skins/amiga/ui.js` renderNews lists the history (the rules' reportHistory, the file's
+    own reports on opening) and goes as far as the program does; a window opened further down has no fresh-window offset. In German
+    each report's text stands a row higher in its row than the 2.1's (159 and 209, the pictures where the remake had them). DEMARS
+    2030's Nachrichten now agrees with the 2.0's in every pixel but one (its corner, x 401 row 255). Not seen: the German 2.0's fresh
+    window at report 0 (the remake keeps the 2.1's offset there); the remake's arrows still step half a window, the program's (not
+    read) by reports.
+  - The fleet list (24 Dec 2026, read): the 2.0 lists the star's fleets in the order of the fleet table (FUN_00106294) from the list's
+    top, the fleet in the star's +0x30 marked (FUN_00105d5a); opening (FUN_00108d5e) runs FUN_001172ee and FUN_00118d1e, which
+    put the star's first fleet in +0x30 when it holds −1 and scroll to it. Yet the 2.0 opened DEMARS 2030 (Gedi's +0x30 −1) with
+    nothing marked and the list at its end (Betrachter, Mutter); its up arrow then showed Betrachter, Betrachter with the first marked.
+    Why opening differs from the code read is still open; the remake marks the first, as the 2.1 does.
   - ~~The 2.0 wraps "Sie befinden sich nun im / Jahre 2010." in Nachrichten where the remake wraps after "Jahre". The 2.1's wrap
     matched in English (23 Dec); the 2.0's wrap width not read yet.~~ **Done 24 Dec 2026.** Not the width: the program's strings join
     some words with a no-break space (0xa0, `texte.pff`), and the wrap (FUN_0010f49e in the 2.0, the 2.1's FUN_0011056a) ends a word

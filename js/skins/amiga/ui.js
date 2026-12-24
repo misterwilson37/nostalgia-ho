@@ -1103,9 +1103,15 @@ function renderNews(inbox) {
   if (!show) { if (win) win.remove(); return; }
   const a = api(), G = a.G;
   if (!win) newsFresh = true;
-  const list = el('div', { class: 'am-nlist' });
-  list.addEventListener('scroll', () => { if (newsFresh) { newsFresh = false; const r = list.querySelector('.am-tx0'); if (r) r.classList.remove('am-tx0'); } }, { passive: true });
-  for (const m of inbox) {
+  // (the whole list, the past years' reports first, as both programs keep it (the rules' reportHistory, the file's own on opening), scrolled
+  // to the year's first: the German 2.0 opened DEMARS 2030 with its credits, reports 0 and 1, above "Sie befinden sich nun im Jahre 2030."
+  // and its knob at the track's end, on the emulator 24 Dec 2026; FUN_0010e95a for where it starts)
+  const old = HO.rules(G).reportHistory && a.me() ? (a.me().reportLog || []) : [], keep = win && win.querySelector('.am-nlist') ? win.querySelector('.am-nlist').scrollTop : null;
+  // (the German 2.0 sets each report's text a row higher in its row than the English 2.1: 159 and 209 for rows 50 apart, the pictures in
+  // the same place, DEMARS 2030 on the emulator 24 Dec 2026: .am-de)
+  const list = el('div', { class: 'am-nlist' + (de() ? ' am-de' : '') });
+  list.addEventListener('scroll', () => { if (list._own) { list._own = false; return; } if (newsFresh) { newsFresh = false; const r = list.querySelector('.am-tx0'); if (r) r.classList.remove('am-tx0'); } }, { passive: true });
+  for (const m of old.concat(inbox)) {
     // (until the list is drawn again, scrolled, sized or zoomed, the window's first report is placed by the window's own font's baseline,
     // a row lower: .am-tx0 in the style)
     list.append(el('div', { class: 'am-nrow' + (newsFresh && m === inbox[0] ? ' am-tx0' : ''), role: 'button', tabindex: 0, onclick: () => {
@@ -1123,6 +1129,20 @@ function renderNews(inbox) {
   if (win && win.classList.contains('zoomed')) nw.classList.add('zoomed');
   if (win) win.replaceWith(nw); else wrap.append(nw);
   newsWrap(nw);
+  // The program's list goes by whole reports (FUN_001208a4: the visible count is the list's box height / 50, rounded down; FUN_0012092e
+  // puts the first shown at most total - visible): so it can stop with the last reports above the window's foot, and opens at the year's
+  // first (FUN_0010e95a) as far as that allows. A spacer under the last row lets the remake's list go as far.
+  const sc = () => {
+    const V = amUnits(list).V || 1, rowH = 50 * V, rows = old.length + inbox.length, vis = Math.max(1, Math.floor(list.clientHeight / V / 50 + 1e-6));
+    let sp = list.querySelector('.am-nspace'); if (!sp) { sp = el('div', { class: 'am-nspace', 'aria-hidden': 'true' }); list.append(sp); }
+    sp.style.height = rows > vis ? Math.max(0, list.clientHeight - vis * rowH) + 'px' : '0px';
+    const to = keep != null ? keep : Math.min(old.length, Math.max(0, rows - vis)) * rowH;
+    // (a window opened further down is drawn there again, which ends the fresh window's first-row offset, .am-tx0: the 2.0 opened DEMARS
+    // 2030 at its report 6, each report's text a row above its picture, the first as the rest, on the emulator 24 Dec 2026)
+    if (keep == null && to > 0) { newsFresh = false; for (const r of list.querySelectorAll('.am-tx0')) r.classList.remove('am-tx0'); }
+    if (Math.abs(list.scrollTop - to) >= 1) { list._own = true; list.scrollTop = to; } // (the skin's own scroll keeps the fresh window's first row: _own)
+  };
+  sc(); requestAnimationFrame(sc);
 }
 // Each row's report wrapped as the program wraps it (FUN_0010ec18 -> FUN_0011056a): the row is the window's inside, from BorderLeft + 1
 // to Width - BorderRight - 2 (FUN_0010ea46), the text from 38 pixels into it; the borders 4 and 18 (the sizing gadget's), measured on
