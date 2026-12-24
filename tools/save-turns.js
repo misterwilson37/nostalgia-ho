@@ -8,7 +8,7 @@ const fs = require('fs'), os = require('os'), path = require('path'), { spawn, e
 const SOURCES = path.resolve(process.env.SOURCES || path.join(__dirname, '..', '..', 'nostalgia-ho-sources'));
 // pack: the archive; tool: what compares; turns: how many there are (fewer found is a fault too); games(dir): [{ name, F, files: year -> file, orders: year -> the file with that year's orders given, or none }]
 const byYear = (dir, re) => { const G = {}; for (const f of fs.readdirSync(dir)) { const m = re.exec(f); if (m) { const g = G[m[1]] = G[m[1]] || { files: {}, orders: null }; if (m[3]) (g.orders = g.orders || {})[m[2]] = path.join(dir, f); else g.files[m[2]] = path.join(dir, f); } } return G; };
-const of20 = (d) => Object.entries(byYear(d, /^(\w+-F\d+)-(\d{4})(o?)\.\w+$/)).map(([name, g]) => Object.assign(g, { name, F: +name.split('-F')[1] })); // (<game>-F<dice>-<year>.<ending>; an o after the year: with that year's orders given)
+const of20 = (d) => Object.entries(byYear(d, /^(\w+-F\d+)-(\d{4})(o?)\.[\w!]+$/)).map(([name, g]) => Object.assign(g, { name, F: +name.split('-F')[1] })); // (<game>-F<dice>-<year>.<ending>; an o after the year: with that year's orders given)
 const SETS = {
   12: { what: 'Mac 1.2F', pack: 'audit/mac-1.2F/pinned-2026-12-23/saves.tar.xz', tool: 'save-compare-20.js', turns: 178, games: of20 },
   mac20: { what: 'Mac 2.0.1', pack: 'audit/mac-2.0.1/pinned-2026-12-24/saves.tar.xz', tool: 'save-compare-20.js', turns: 272, games: of20 },
@@ -41,6 +41,9 @@ const SETS = {
   mac20n: { what: 'Mac 2.0.1, on a network', pack: 'audit/mac-2.0.1/network-2026-12-24/saves.tar.xz', tool: 'save-compare-20.js', turns: 63, games: of20 },
   dosn: { what: 'DOS 2.0, on a network', pack: 'audit/dos-2.0.1/network-2026-12-24/saves.tar.xz', tool: 'save-compare-20.js', turns: 23, games: of20 },
   win20n: { what: 'Windows 2.0, on a network', pack: 'audit/win-2.0/network-2026-12-24/saves.tar.xz', tool: 'save-compare-20.js', turns: 23, games: of20 },
+  // the German Amiga 2.0 (audit/game-files-20/README.md; loose files), and two people in one game on two Amigas
+  amiga: { what: 'Amiga 2.0', pack: 'audit/game-files-20/pinned-16384', tool: 'save-compare-amiga.js', turns: 17, games: (d) => Object.entries(byYear(d, /^(\w+)-(\d{4})()\.HO!$/)).map(([name, g]) => Object.assign(g, { name, F: 16384, opts: ['--lang=de'] })) },
+  amigan: { what: 'Amiga 2.0, on a network', pack: 'audit/amiga-2.0/network-2026-12-24/saves.tar.xz', tool: 'save-compare-amiga.js', turns: 24, games: (d) => of20(d).map(g => Object.assign(g, { opts: ['--lang=de'] })) },
   '301n': { what: 'Mac 3.0.1, on a network', pack: 'audit/mac-3.0.1/network-2026-12-24/saves.tar.xz', tool: 'save-compare.js', turns: 15,
     games: (d) => Object.entries(byYear(path.join(d, 'pinned'), /^(\w+)-(\d{4})()$/)).map(([name, g]) => Object.assign(g, { name, F: 8192 })) },
   '405n': { what: 'Mac 4.0.5, on a network', pack: 'audit/mac-4.0.5/network-2026-12-24/saves.tar.xz', tool: 'save-compare-405.js', turns: 32,
@@ -85,8 +88,8 @@ const run = (tool, F, files, pairs, opts) => new Promise((done) => {
   const t0 = Date.now(), tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'ho-turns-')); process.on('exit', () => fs.rmSync(tmp, { recursive: true, force: true })); process.on('SIGINT', () => process.exit(2));
   const jobs = [], sets = (ids.length ? ids : Object.keys(SETS)).map(id => Object.assign({ id, n: 0, exact: 0, bad: [] }, SETS[id]));
   for (const s of sets) {
-    const pack = path.join(SOURCES, s.pack), dir = path.join(tmp, s.id); if (!fs.existsSync(pack)) { console.error(`${pack} isn't there: the private repo is needed beside this one, or SOURCES=<its folder>`); process.exit(2); }
-    fs.mkdirSync(dir); execFileSync('tar', ['-xJf', pack, '-C', dir]);
+    const pack = path.join(SOURCES, s.pack), loose = fs.existsSync(pack) && fs.statSync(pack).isDirectory(), dir = loose ? pack : path.join(tmp, s.id); if (!fs.existsSync(pack)) { console.error(`${pack} isn't there: the private repo is needed beside this one, or SOURCES=<its folder>`); process.exit(2); }
+    if (!loose) { fs.mkdirSync(dir); execFileSync('tar', ['-xJf', pack, '-C', dir]); }
     for (const g of s.games(dir)) {
       if (g.F == null) { console.error(`${s.what}: no dice known for the game "${g.name}"`); process.exit(2); } if (only && !new RegExp(only).test(g.name)) continue;
       const step = g.step || 10, from = g.orders || g.files, Y = Object.keys(from).map(Number).filter(y => g.files[y + step]).sort((a, b) => a - b);

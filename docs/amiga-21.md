@@ -349,7 +349,7 @@ What follows from them:
   the DOS 2.0 file's, byte-swapped. **Done 23 Dec 2026:** the remake opens both and writes
   Amiga files that the 2.1 opens and plays on (`docs/game-file-20.md`).
 - Not worth doing: the Envoy/BFS notes, the changelog's network items (the remake has no
-  Amiga network).
+  Amiga network; the 2.0's own was run on two emulated Amigas, 24 Dec 2026: `docs/game-file-20.md`).
 
 ## The Amiga English in the remake
 
