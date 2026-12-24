@@ -1043,7 +1043,7 @@ function prefsDialog() {
 const AP = { mode: 3, every: 2 };
 function autoPlayDialog() {
   const a = A(), dl = W95DLG(379); if (!dl) { a.openAutoPlay(); return; }
-  const key = a.G && a.G.opts && a.G.opts.seed; if (AP.game !== key) { AP.game = key; AP.mode = 3; } if (a.me().auto) AP.mode = 0; // (FUN_0047537d: each game opened begins with it off, whatever the file has. The Mac's turns it on by the file, js/skins/mac12/ui.js autoPlay405: p.auto then)
+  const key = a.G && a.G.opts && a.G.opts.seed; if (AP.game !== key) { AP.game = key; AP.mode = 3; } { const now = a.autoNow(); if (now) AP.mode = { computer: 0, done: 1, until: 2 }[now]; } // (FUN_0047537d: each game opened begins with it off, whatever the file has. The Mac's turns it on by the file, js/skins/mac12/ui.js autoPlay405: p.auto then)
   const R = [1163, 1164, 1165, 1166].map(id => dl.by[id] && dl.by[id].querySelector('input'));
   R.forEach((r, i) => { if (r) { r.name = 'w95ap'; r.checked = i === AP.mode; } });
   // (Config... only for the computer's play: dimmed otherwise, shot 292)
@@ -1630,7 +1630,7 @@ function radicalDialog() {
   const paint = () => rows.forEach((r, i) => { if (!r.p || !r.t) return; r.p.style.background = r.c ? pic(i === pick ? 4023 : 3105) : ''; r.p.style.width = r.p.style.height = '32px';
     r.t.textContent = r.c ? H().say(g, r.c.text) : ''; r.t.classList.toggle('w95cut', i === pick); });
   rows.forEach((r, i) => { if (!r.c) return; [r.p, r.t].forEach(e => { if (!e) return; e.style.cursor = 'pointer'; e.setAttribute('role', 'button'); e.addEventListener('click', () => { pick = pick === i ? -1 : i; paint(); }); }); });
-  paint();
+  paint(); dl.by[1].dataset.timed = 1;
   dl.by[1].addEventListener('click', () => { if (pick >= 0 && cards[pick]) { RH.discard(g, a.me(), cards[pick].id); a.save(); } a.closeModal(); });
   showDlg(dl, TL('You can cancel one research program:'));
   return true;
@@ -1800,7 +1800,7 @@ function battleWindow95(b, k) {
   const finish = () => {
     if (stop) return;
     for (const r of b.rounds) for (const ev of r) apply(ev);
-    pop = fPop; done = true;
+    pop = fPop; done = true; btn.dataset.timed = 1;
     [0, 1].forEach(ci => { if (!hidden[ci]) cols[ci].forEach(gr => drawGroup(gr)); });
     [0, 1].forEach(ci => {
       const o = owners[ci]; if (o == null) return;

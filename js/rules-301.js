@@ -2270,6 +2270,9 @@ E.registerRules('301', Object.assign({}, D, {
     // (Jake, 23 Dec 2026: OpenPlayer's sort, above)
     { id: 'keptSort', title: 'The planet list you see is the one the turn uses',
       text: 'With Automatically Sort Planet List on, the list was sorted as your turn opened, but the sorted list was saved only if you gave an order that turn. If you gave none, the turn (and Auto Play) went by the old, unsorted list. The patch always uses the list as it is shown.' },
+    // (Jake, 24 Dec 2026: PollNextTurn @12112c; js/skins/classic/ui.js resumeAuto)
+    { id: 'autoOpens', title: 'A game saved on Auto Play waits for you',
+      text: 'A game saved while Auto Play was on started playing again as soon as you opened it, once its reports had gone by. The patch opens the Auto Play window first, as you left it: OK plays on, or you can choose to play your own turns.' },
     { id: 'skip2010', title: 'The computers play their first turn on Spiral and Cluster maps',
       text: 'On Spiral and Cluster maps the computers did nothing in 2010: a mark set so the map would be laid out in 2010 was never cleared. The patch lets them plan from the first turn, as 4.0.5 does.' },
     { id: 'refuelCheck', title: 'Stranded fighters ask for a colony only when they are stranded',
@@ -2453,6 +2456,10 @@ E.registerRules('301', Object.assign({}, D, {
   autoPlayRange: { aggr: [0, 10], digRight: true, title: 'Configure Computer’s Auto Play Style:' },
   // fleets, routes and colonies
   fleetFor, route, path301, givePath, settle, colOrder, abandon, evacuate: evacuate301, dragShare, fixSpending: { lines: FIX_LINES301, next: fixSpending301 }, flagScrap, flagScrapDesign, newDesign, fleetList,
+  autoTimed: true, // (Auto Play waits for a window, and answers a battle's result itself: js/skins/classic/ui.js runAutoPlay)
+  // a saved game's Auto Play goes on as it opens (PollNextTurn @12112c: the player's state 3 or 2 in the file; in 2000 only after an End Turn of the person's own,
+  // autoAfter2000; both seen in Basilisk II, 24 Dec 2026)
+  autoAfter2000: true, autoOpens: (G, p) => p.auto ? 'computer' : p.done301 ? 'done' : null,
   terraLeft: (G, p, s) => bars(s)[0] !== -1, bars, setBars, slots301, sortSlots301, openPlayer, noteOrders, turnFrom, share20, keyPm, setKeyPm,
   // diplomacy and the end of the game (engine hooks)
   processSurrenders, processHandovers: () => {}, pactNews, checkElimination, checkEveryStep: true,

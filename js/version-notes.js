@@ -205,6 +205,7 @@ root.HOVERSIONS = {
     ],
     previous: '2.0',
     quirks: [
+      { text: 'A game saved while Auto Play was on plays on by itself as soon as you open it.', fix: 'autoOpens' },
       { text: 'In 2010, on Spiral and Cluster maps, the computers skip their first turn.', fix: 'skip2010' },
       { text: 'The sorted planet list is saved only when you give an order: a turn without one is played from the old order.', fix: 'keptSort' },
       { text: 'A slip in how the computers scrap old ships has no effect on play.', fix: 'scrapRange' },
@@ -414,6 +415,7 @@ root.HOVERSIONS = {
     ],
     previous: '3.0.1',
     quirks: [
+      { text: 'A game saved while Auto Play was on plays on by itself as soon as you open it.', fix: 'autoOpens' },
       'Whether stars ever turn red depends on a setting the New Game code never sets; the remake lets them.',
       'A colony can build no more ships a turn than it has people (in thousands).',
       'A Radical discovery before the first hand is dealt (2010), or with an empty hand, may go wrong in the original; the remake makes it from a random card or loses it.',

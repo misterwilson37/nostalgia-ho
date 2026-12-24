@@ -1097,8 +1097,9 @@ function radical12() {
   if (W.keep) items.push(null, { id: 'keep', label: W.keep });
   let timer = null;
   const list = list12(items, { value: W.keep ? 'keep' : null, label: W.prompt || 'Radical Research', onpick: () => a.Sound.play(7001) });
+  const timed = (b) => { b.dataset.timed = 1; return b; }; // (Auto Play answers it: js/skins/classic/ui.js runAutoPlay)
   const done = () => { clearTimeout(timer); const v = list.get(); a.closeModal(); if (v == null || v === 'keep') return; RH.discard(g, p, cards[+v].id); a.save(); a.Sound.play(7002); };
-  rwin(W.title || '', el('div', { class: 'rad12' }, W.prompt ? el('p', null, W.prompt) : null, list.el, el('div', { class: 'btns right' }, btn(W.ok || 'OK', done))), 'rad12w', { onClose: () => clearTimeout(timer) });
+  rwin(W.title || '', el('div', { class: 'rad12' }, W.prompt ? el('p', null, W.prompt) : null, list.el, el('div', { class: 'btns right' }, timed(btn(W.ok || 'OK', done)))), 'rad12w', { onClose: () => clearTimeout(timer) });
   if (RH.timeout) timer = setTimeout(() => { if (a.UI.modal && a.UI.modal.contains(list.el)) done(); }, RH.timeout * 1000);
   return true;
 }
@@ -2521,7 +2522,7 @@ function sbar405(r, c0, v0) {
 function autoPlay405(mode0) {
   const a = A(), el = a.el, P = a.Prefs, secs0 = P.autoSecs != null ? P.autoSecs : 2;
   const opts = [['Have computer play for me.', [35, 12, 53, 236]], ['Just mark me done every turn.', [61, 12, 79, 275]], ['Mark me done until something interesting happens.', [88, 12, 106, 377]], ['I’ll play my own turns, thank you.', [116, 12, 134, 300]]];
-  let mode = mode0 != null ? mode0 : a.me().auto ? 0 : 3; // (JoinCurrentGame @143b32, every game opened: the player's bit in the file, +0x60, turns "Have computer play for me" on; the other two are not in the file)
+  let mode = mode0 != null ? mode0 : { computer: 0, done: 1, until: 2 }[a.autoNow()] ?? 3; // (JoinCurrentGame @143b32, every game opened: the player's bit in the file, +0x60, turns "Have computer play for me" on; the other two are not in the file)
   const radios = opts.map(([w, r], i) => { const b = el('input', { type: 'radio', name: 'ap405', checked: i === mode ? 'checked' : false, onchange: () => { mode = i; dimCfg(); } });
     return el('label', { style: at20(r) + ';display:flex;align-items:center;gap:4px;white-space:nowrap' }, b, raw('span', w)); });
   const num = raw('span', String(secs0), { class: 'dt20', style: at20([172, 12, 188, 33]) });
@@ -2607,7 +2608,7 @@ function prefs301() {
 function autoPlay301(mode0) {
   const a = A(), el = a.el, P = a.Prefs, secs0 = P.autoSecs != null ? P.autoSecs : 2;
   const opts = [['Have computer play for me.', [39, 12, 57, 236]], ['Just mark me done every turn.', [65, 12, 82, 275]], ['I’ll play my own turns, thank you.', [90, 12, 109, 300]]];
-  let mode = mode0 != null ? mode0 : a.me().auto ? 0 : a.me().done301 ? 1 : 2; // (what the saved game has: state 3 or 2, js/ho3-save.js)
+  let mode = mode0 != null ? mode0 : { computer: 0, done: 1 }[a.autoNow()] ?? 2; // (what the saved game has: state 3 or 2, js/ho3-save.js)
   const radios = opts.map(([w, r], i) => el('label', { style: at20(r) + ';display:flex;align-items:center;gap:4px;white-space:nowrap' },
     el('input', { type: 'radio', name: 'ap301', checked: i === mode ? 'checked' : false, onchange: () => { mode = i; dimCfg(); } }), raw('span', w)));
   const num = raw('span', String(secs0), { class: 'dt20', style: at20([164, 13, 180, 34]) });
@@ -5218,7 +5219,7 @@ function battleWindow(b, k) {
     const P = (rs.battlePanel || RS12().battlePanel)(rs.battlePanel ? g : langView(g), b, { alive, hurt, pop, over: true, won }, ME);
     (P.end || []).forEach((t, i) => text(t, 155, i ? 150 : 135));
     const im = pic(won ? 'p3500' : 'p3510'); if (im) x.drawImage(im, 180, 175, 74, 64);
-    setBtn(fr ? 'Bien' : 'OK'); btn.classList.add('done');
+    setBtn(fr ? 'Bien' : 'OK'); btn.classList.add('done'); btn.dataset.timed = 1;
   };
   // 3.0.1's HaveGroupShoot @e1cc2 (4.0.5's @618fa the same): the deadline D is now + T (the battle speed) as a group starts to fire. For each shot:
   // T more for a ship or the planet destroyed when Fully Animated and (shooting apart, or the volley's last shot); then, shooting apart, every shot

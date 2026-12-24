@@ -2934,6 +2934,7 @@ E.registerRules('405', Object.assign({}, D, {
   // fleets, routes and colonies
   fleetFor, shipsAdded, builtAt, yardRoom, route, path301: path405, path405, givePath, settle, colOrder, abandon, evacuate: evacuate405, dragShare, flagScrap, flagScrapDesign, newDesign, fleetList, placeFleet,
   terraLeft: (G, p, s) => bars(s)[0] !== -1, bars, setBars, slots301: slots, sortSlots301, openPlayer: (...a) => R301().openPlayer(...a), noteOrders: (...a) => R301().noteOrders(...a), turnFrom: (...a) => R301().turnFrom(...a),
+  autoTimed: true, // (Auto Play waits for a window, and answers a battle's result and the radical cards itself: js/skins/classic/ui.js runAutoPlay)
   keepsSort: (G, p) => !!p.auto || G.opts.timeLimit > 0, // (FUN_0047f76e: the player is written, the sorted planet list too; js/rules-301.js openPlayer)
   colSlots, share20, keyPm, setKeyPm, giveBarPercent,
   // diplomacy and the end of the game (engine hooks): surrenders before pass 1,
