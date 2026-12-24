@@ -720,7 +720,12 @@ the title screen. The same file was then opened in the English 2.1.
     player (`noYear21`) and the skin lists `reportLog`'s first two, its text a row higher (`.am-de`) and the first a row lower than
     the second (`.am-tx0`), as both 2.1s draw them: Nachrichten 1 pixel off the German and the English 2.1, the whole screen 114 and
     126 (the pointer and the map's scroll position). So all three programs set report text a row higher at a game's opening; the
-    English 2.1's lower rows are from Jake's captures in play, a state the 2.0 hasn't been seen in (open). A PC file in the 2.1 (its +4 after the byte swap) not read;
+    English 2.1's lower rows are from Jake's captures in play, a state the 2.0 hasn't been seen in (open). ~~A PC file in the 2.1~~ **read and seen 24 Dec 2026**: its conversion (`FUN_0010afe4`) swaps report 10's +4, which
+    DOS writes 0, so the 2.1 finds no year there either and words the report "The game has been updated to the year 0." (DOS's
+    MILKYWAY as the remake writes it, with a name, on the English 2.1; DOS's own file it refuses: the human's name is blank, "too
+    late to enter your name"; private repo 9df2a248). `js/gamefile20.js` reads a PC file so for the 2.1, but the page opens a PC file
+    with `js/ho2-save.js` (job 3's), which takes the year from the word, so the page still opens one in the 2.1 with its card
+    (open: the DOS reader or the page's choice of reader would have to know the version: for Jake);
     the 2.1's bookkeeping changes (a dying player's status 4 in the file, the
     token's range; not shown in play) not in the ruleset; the 2.1's clock box at opening.
   - ~~The 2.0's report card~~ **built 24 Dec 2026**: x 244-428, rows 164-242 (the remake had 243 and 166-244), its picture's clear
