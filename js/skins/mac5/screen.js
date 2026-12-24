@@ -1517,6 +1517,9 @@ function shipRow(row, d, scrap) {
   im.addEventListener('load', size); size();
 }
 const SHIP_ROW = 130;
+// (a text field with all its words selected is lit from edge to edge, as TextEdit has it: New Game's name, 24 Dec 2026)
+document.addEventListener('selectionchange', () => { const e = document.activeElement; if (!e || e.tagName !== 'INPUT' || !document.documentElement.classList.contains('m5win')) return;
+  let all = false; try { all = !!e.value && e.selectionStart === 0 && e.selectionEnd === e.value.length; } catch (x) { return; } e.classList.toggle('m5fall', all); });
 // ---------- Scrap Ship Types (PPob 165, FUN_100601e0) ----------
 // A modal window, 359 x 354: at the left the design list (150 x 334), each "Name (W/S) Type", "Number In Existence: n" and its picture;
 // the chosen ones on lavender (a click chooses or unchooses: the list takes several); at the right its two lines (Txtr 200, the
@@ -1903,13 +1906,13 @@ function dress(name) {
     const bud = f.querySelector('input[name=buddies]'); if (bud) { const l = bud.closest('label'); l.classList.add('m5f-buddies'); l.dataset.m5b = TL('Best Buddies'); }
     const rt = f.querySelector('.rating'); if (rt) { rt.classList.add('m5f-rating'); rt.dataset.m5 = TL('Game Difficulty Rating:'); }
     const deco = elx('div', 'm5ngdeco'); deco.setAttribute('aria-hidden', 'true');
-    [['Player Information', 12, 28, 112, 37, 320], ['Computer Players', 12, 74, 106, 83, 326], ['Galaxy', 12, 150, 51, 159, 381], ['Details', 12, 293, 51, 302, 381]].forEach(([t, x, y, lx, ly, lw]) => {
+    [['Player Information', 13, 27, 118, 38, 313], ['Computer Players', 13, 73, 112, 84, 319], ['Galaxy', 13, 149, 52, 160, 379], ['Details', 13, 292, 52, 303, 379]].forEach(([t, x, y, lx, ly, lw]) => {
       deco.append(at(elx('span', 'm5t b', TL(t)), x, y, null, 14), at(elx('i', 'm5sepl'), lx, ly, lw, 3)); });
     deco.append(at(elx('i', 'm5ngmap'), 57, 171, 120, 120));
-    [['Small', 261 - 15, 222], ['Large', 375, 222], ['Dense', 248, 271], ['Sparse', 374, 271]].forEach(([t, x, y]) => deco.append(at(elx('span', 'm5t b', TL(t)), x, y, 50, 14)));
+    [['Small', 256, 221], ['Large', 385, 221], ['Dense', 258, 270], ['Sparse', 381, 270]].forEach(([t, x, y]) => deco.append(at(elx('span', 'm5t b', TL(t)), x, y, 50, 14)));
     // (IQ's ends, Txtr 133 centred: "50" at (310, 114) and the highest IQ, 'mxIQ', at (383, 114); the sliders Platinum's with ticks, shot 002)
     const iq = f.querySelector('input[name=o_iq]');
-    if (iq) { const lo = at(elx('span', 'm5t b m5c', iq.min || '50'), 310, 114, 25, 14), hi = at(elx('span', 'm5t b m5c', iq.max || '100'), 383, 114, 30, 14); deco.append(lo, hi);
+    if (iq) { const lo = at(elx('span', 'm5t b m5c', iq.min || '50'), 310, 113, 26, 14), hi = at(elx('span', 'm5t b m5c', iq.max || '100'), 383, 113, 31, 14); deco.append(lo, hi);
       const upd = () => { lo.textContent = iq.min || '50'; hi.textContent = iq.max || '100'; }; iq.addEventListener('input', upd); f.addEventListener('change', () => setTimeout(upd)); }
     ['o_iq', 'o_size', 'o_density'].forEach(n => { const c = f.querySelector(`input[name=${n}]`); if (c) c.classList.add('m5slid', 'pt', 'm5tk'); });
     const cancel = at(elx('button', 'm5btn m5ngcancel', TL('Cancel')), 272, 362, 69, 20); cancel.type = 'button'; cancel.addEventListener('click', () => A().closeModal());
