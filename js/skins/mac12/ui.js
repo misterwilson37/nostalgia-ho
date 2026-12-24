@@ -2248,7 +2248,7 @@ function give301() {
 function pass301(r) {
   const a = A(), L = G().online ? null : a.loginRules(), p = a.me();
   const i = a.el('input', { type: 'text', spellcheck: 'false', 'aria-label': 'Your Password', autocomplete: 'off', maxlength: L ? L.password : 8, value: (L && p.pw) || '', disabled: L ? false : 'disabled', style: at20(r) });
-  i.keep = () => { if (L && i.value !== (p.pw || '')) { p.pw = i.value; a.save(); } }; return i;
+  i.keep = () => { if (L && (!L.keeps || L.keeps(G())) && i.value !== (p.pw || '')) { p.pw = i.value; a.save(); } }; return i;
 }
 function prefs405() {
   const a = A(), el = a.el, P = a.Prefs, O = (a.verOpts && a.verOpts()) || {};
@@ -3055,7 +3055,7 @@ function chat301() {
 // (6 Dec: 301c-alert3280, 3330, 3410, 3420); every picture item is PICT 3020 in black and white, in colour too. Mac 4.0.5's eight are the same
 // resources, byte for byte, and take this too (SheepShaver, 6 Dec: 405c-abandon-saiph, 405c-hope, the Hope joke on a star of that name).
 const ALERTS301 = {"3020":[250,144,[[108,168,128,226],[108,92,128,150],[16,8,55,222],[60,8,134,82]]],"3030":[273,166,[[132,180,152,256],[132,92,152,168],[16,8,66,233],[80,8,154,82]]],"3280":[329,258,[[208,182,228,240],[182,26,256,100],[13,26,49,320],[52,26,119,320],[130,26,178,325]]],"3330":[240,200,[[171,156,191,214],[119,13,193,87],[13,13,61,234],[67,13,117,234]]],"3410":[236,149,[[104,164,124,222],[104,92,124,150],[11,10,85,84],[11,92,71,223]]],"3420":[236,149,[[104,164,124,222],[104,92,124,150],[11,10,85,84],[11,92,92,228]]]};
-const NOTSEEN301 = new Set([3010, 3180, 5000]); // (3030, the Ship joke, seen 21 Dec 2026 in Basilisk II)
+const NOTSEEN301 = new Set([3010, 5000]); // (3030, the Ship joke, seen 21 Dec 2026 in Basilisk II; 3180, Joshua's greeting, 24 Dec)
 let FUEL301 = false;
 const BW3020 = () => 'assets/skins/' + (V4 ? 'mac4' : 'mac3') + '/sprites/p3020.png'; // (4.0.5: shot 167 and 405c-hope)
 // (acts: what each button does besides closing, in DITL order; item 1 is the default, Return; Escape is the second button when there is one)
@@ -3096,7 +3096,7 @@ function alert301(id, acts = [], done, own, words) {
   const close = (i) => { back.remove(); if (acts[i]) acts[i](); if (done) done(); };
   const kids = D.map((it, n) => {
     if (it[0] === 'pict') return el('img', { src: BW3020(), alt: '', style: at20(R[n]) + ';image-rendering:pixelated' });
-    if (it[0] === 'text') return raw('span', it[1], { class: 'dt20', style: at20(R[n]) + ';white-space:pre-line;line-height:16px' }); // (TextEdit's line for the system font, 16: 3420's four lines in 301c-alert3420)
+    if (it[0] === 'text') return raw('span', it[1], { class: 'dt20', style: at20(R[n]) + ';white-space:pre-wrap;line-height:16px' }); // (TextEdit's line for the system font, 16: 3420's four lines in 301c-alert3420)
     const i = btns.length, b = el('button', { type: 'button', class: 'ok20' + (i ? '' : ' def20'), style: at20(R[n]) + ';min-width:0;padding:0', onclick: () => close(i) }, raw('span', it[1]));
     btns.push(b); return b;
   });

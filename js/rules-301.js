@@ -2284,6 +2284,8 @@ E.registerRules('301', Object.assign({}, D, {
     // (MarkEndGameDone @121a34: the mark has 16 bits, galaxy +0xe, and the computers' numbers come first)
     { id: 'starOnce', title: 'You name a star once after a win, in the biggest games too',
       text: 'With 16 or more computer players, the mark that you had seen your win could not be set, so every turn you played on after it showed the win again, asked for another star’s name and added another entry to the Hall of Fame. The patch sets it, as in smaller games.' },
+    { id: 'prefsPassword', title: 'A new password in Preferences is kept',
+      text: 'You could type a new password under “Your Password” in Preferences, but OK never stored it, so the old one stayed. The patch keeps the new one, as 4.0.5 does.' },
     { id: 'frFleetRows', title: 'The French list of other players’ ships at a star is filled in',
       text: 'The French 3.0.1 builds the rows that list other players’ ships at a star (“Zorg’s ships”, “Zorg’s 3 Scouts …”) from two lines of a resource list, STR# 4000.43 and .44, which the French program does not have. The program then prints nothing, so a French game shows blank rows where the English shows the names and ships. The patch writes them in French: the owner, then the fleet as the battle window words it.' },
   ].concat(E.TRANSLATIONS_FIX, E.IOS_FILLINGS_FIX),
@@ -2319,7 +2321,7 @@ E.registerRules('301', Object.assign({}, D, {
   // the game: ALRT 3060 from 2001 on (CreateNewPlayer @121fee); before, the program lets one more person join, which the remake can't (its people are New
   // Game's). A new player whose password is "Joshua" gets ALRT 3180.
   login: {
-    ask: (G, people) => G.year < 2001 || people > 1, name: 12, password: 8, fold: true,
+    ask: (G, people) => G.year < 2001 || people > 1, name: 12, password: 8, fold: true, keeps: (G) => E.fixed(G, 'prefsPassword'), /* (Preferences: doPreferencesDialog @1443f6 reads Your Password only to cut it to 8 letters, and OK never stores it: seen, 24 Dec 2026) */
     wrong: 'Sorry, but that is not the correct password for “%s”. Please try again.', empty: 'Please enter your name and an optional password in the spaces provided.',
     unknown: (G) => G.year > 2000 ? { alert: 3060, say: ['Sorry, but the name you just typed in doesn’t match any of those in this game. Since the game has progressed past the year 2000, it’s too late to join.', 'Maybe you typed your name in wrong?'] }
       : { say: ['Nobody in this game has that name. (In the original one more person could join now; here the people are chosen in the New Game window.)'] },

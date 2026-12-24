@@ -520,6 +520,9 @@ that first entry it changes nothing.)
    began to go on here as there). `MarkEndGameDone @121a34` marks a player as told in a 16-bit field (galaxy +0xe), and the
    computers' numbers come first, so player number 16 and up is never marked and `CheckEndGame @12085a` gives him the window, the
    star and a new Hall entry at every turn. *Fix:* the mark is kept, so it comes once (`rs.winEveryTurn`, js/rules-301.js).
+10. **`prefsPassword`: a new password typed in Preferences is thrown away** (24 Dec 2026, seen in the running program).
+   `doPreferencesDialog @1443f6` fills Your Password from the game and cuts what is typed to 8 letters, but its OK keeps every other
+   setting and never this one; 4.0.5's (@1045fe) stores it. *Fix:* OK keeps it (`rs.login.keeps`, js/rules-301.js).
 
 ### Quirk or design (left as released)
 

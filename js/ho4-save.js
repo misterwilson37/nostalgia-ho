@@ -360,7 +360,7 @@ function build(G, kept) {
   const ends = (o, i, p) => { S.s(o, 12, p.name); B.s(0x1de + 24 * i, 12, p.name); if (fresh) S.b(o + 12, 0); };
   for (const i of SEATS) {
     const p = seat[i], a = 0x10 + 24 * i; if (!p) { if (fresh) { if (i < nP + 3) S.s(a, 13, SEATNAMES[i - nP]); S.l(0x238 + 4 * i, 1 << i).l(0x288 + 4 * i, 1 << i).b(0x318 + i, i).b(0x32c + i, 255); } continue; }
-    const k = Math.max(0, SKILLS.indexOf(p.skill || p.start)), c = cur[p.id] || {}; ends(a, i, p); if (p.human) B.s(0x1de + 24 * i + 12, 8, p.pw || ''); S.w(a + 0x14, p.female ? 500 : 0).w(a + 0x16, k); B.w(0x1de + 24 * i + 0x14, p.female ? 500 : 0).w(0x1de + 24 * i + 0x16, k).b(0x3be + i, p.human ? 0 : 1);
+    const k = Math.max(0, SKILLS.indexOf(p.skill || p.start)), c = cur[p.id] || {}; ends(a, i, p); if (p.human) { B.s(0x1de + 24 * i + 12, 8, p.pw || ''); S.s(a + 12, 8, p.pw || ''); } /* (kept twice: the login reads the first, Preferences shows the second and at OK writes it over the first; a game of 4.0.5's own, 24 Dec 2026) */ S.w(a + 0x14, p.female ? 500 : 0).w(a + 0x16, k); B.w(0x1de + 24 * i + 0x14, p.female ? 500 : 0).w(0x1de + 24 * i + 0x16, k).b(0x3be + i, p.human ? 0 : 1);
     S.l(0x238 + 4 * i, p.out405 ? 0 : bitsOf(c.allies) | 1 << i).l(0x288 + 4 * i, bitsOf(c.buddies) | 1 << i).w(0x2dc + 2 * i, !out(p) ? 0 : p.out405 || p.outYear || 1).b(0x318 + i, p.face || 0).b(0x340 + i, p.human ? 0 : 1); if (fresh) S.b(0x304 + i, p.human ? 1 : 0).b(0x32c + i, p.human ? 255 : nC);
     B.w(0x84 + 10 * i, p.human && !out(p) && (G.done || []).includes(p.id) ? year + 1 : year).w(0x88 + 10 * i, 0).l(0x8a + 10 * i, 0);
   }

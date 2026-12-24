@@ -1027,7 +1027,7 @@ function prefsDialog() {
   more.setAttribute('style', 'position:absolute;left:12px;top:' + (198 * 1.625) + 'px;width:auto;padding:0 8px;height:23px'); dl.el.append(more);
   more.addEventListener('click', () => { a.closeModal(); a.openPrefs(); });
   dl.by[1].addEventListener('click', () => {
-    if (pw && LR && pw.value !== (a.me().pw || '')) { a.me().pw = pw.value; a.save(); }
+    if (pw && LR && (!LR.keeps || LR.keeps(a.G)) && pw.value !== (a.me().pw || '')) { a.me().pw = pw.value; a.save(); }
     P.sortPlanets = sort.checked; P.showMsgs = show.checked; P.important = imp.checked; P.review = rev.checked; P.hints = hint.checked;
     P.fullAnim = full.checked; P.groupsTogether = grp.checked; P.fleetPaths = paths.checked;
     const bsv = +bs.value, pov = +po.value; P.battleSpeed = O.battleSpeed && bsv === O.battleSpeed.def ? null : bsv; P.poll = O.poll && pov === O.poll.def ? null : pov;
