@@ -451,7 +451,7 @@ const plain = (t) => String(t || '').normalize('NFD').replace(/[\u0300-\u036f]/g
 function look(G, p, s, { been, own, ow, g, t, metal, by }) { // (4.0.5's pictures go by the gravity itself, light to heavy, then hot or cold for the middle ones, no metal for the others)
   const h = t10(G.players[G.cur] && G.players[G.cur].human ? G.players[G.cur] : p) /* (by the home of the player at the screen, whoever's list this is) */, r = been ? trunc(Math.round(g * 100) * 100 / g100(p)) : 0, D = 1000 + [0x27, 0x3c, 0x55, 0x78, 0xaf, 0x101].filter(x => r >= x).length, mid = D >= 1002 && D <= 1004, cold = h - Math.round((t || 0) * 10) >= 1000, hot = Math.round((t || 0) * 10) - h >= 1000, w = p.female ? 500 : 0; let c, i;
   if (own) { if ((s.oInc || 0) >= 0) { c = 0; i = ((s.oInc || 0) < 30000 ? 1406 : 1405) + w;
-    if (!WIN) { const now = new Date(), who = plain(p.name); if (now.getMonth() === 11 && now.getDate() === 25) i = 1404; else if (s.oInc >= 30000 && (who === 'peter' || who === 'howard')) i += (who === 'peter' ? 3115 : 3116) - 1405; } } // (the Mac's; Windows' not looked for)
+    { const now = new Date(), who = WIN ? { Peter: 'peter', Howard: 'howard' }[p.name] : plain(p.name); if (now.getMonth() === 11 && now.getDate() === 25) i = 1404; else if (s.oInc >= 30000 && (who === 'peter' || who === 'howard')) i += (who === 'peter' ? 3115 : 3116) - 1405; } } // (Windows, FUN_00438f47: the name spelled exactly so)
   else { c = mid ? 2 : 4; i = D + 50 + (mid ? cold ? 50 : hot ? 100 : 0 : metal < 250 ? 100 : 0); } }
   else if (ow != null && ow >= 0) { const q = G.players[ow]; c = 7; i = 2000 + (q.female ? 500 : 0) + (q.face || 0); }
   else if (been) { c = 6; i = D + (mid ? cold ? 200 : hot ? 250 : 0 : metal < 250 ? 100 : 0); }

@@ -31,7 +31,7 @@ Each session keeps to its own version and files. In order of what they are worth
    Also: an old branch, `claude/ccr-069e3c8b-h3ba25` (8 Dec 2026, 15 commits, mostly the mac5 skin), never reached `main`. Check whether later work covers it; take what is missing, if anything.
 2. **Windows 4.0.5, then Mac 4.0.1** ("3.x saved games work", which built the 4.0.5 comparison).
    - ~~First: one command that unpacks the kept 3.0.1 and 4.0.5 saves and plays all 634 turns (about 20 seconds, four at a time), so that every session can run it.~~ done 24 Dec 2026: `node tools/save-turns.js`. Another version's kept saves are a line in its `SETS`.
-   - Then Windows 4.0.5's own turns; whether Windows has the Mac's Peter, Howard and 25 December pictures (`look` in `js/ho4-save.js` gives them to the Mac only); 4.0.1's files; 3.0.1 and 4.0.5 with several people and with passwords; 4.0.5's alert box planet picture.
+   - Then Windows 4.0.5's own turns; ~~whether Windows has the Mac's Peter, Howard and 25 December pictures~~ (it has: `FUN_00438f47`, the names spelled exactly so; written since 24 Dec 2026); 4.0.1's files; 3.0.1 and 4.0.5 with several people and with passwords; 4.0.5's alert box planet picture.
    - Owns `js/rules-405.js`, `js/rules-mac405.js`, `js/rules-301.js`, `js/ai-405.js`, `js/ai-301.js`, `js/ho3-save.js`, `js/ho4-save.js`.
 3. **Mac 2.0.1, then DOS 2.0 and Windows 2.0** ("1.2 save game testing": the same emulator, file format and tool as 1.2F).
    - ~~First: put 1.2F's yearly files in the private repo, so that its turns can be rerun.~~ Done 24 Dec 2026: `node tools/save-turns.js 12`.

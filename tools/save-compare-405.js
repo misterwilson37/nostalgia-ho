@@ -9,6 +9,7 @@
 'use strict';
 const fs = require('fs'), path = require('path'), Module = require('module');
 const REPO = process.env.REPO || path.join(__dirname, '..'), F = +process.argv[2]; const PIN = F / 32768;
+{ const D = Date; global.Date = class extends D { constructor(...a) { if (a.length) super(...a); else super(2026, 11, 24, 12); } }; } // (the day the kept saves were made: on 25 December every colony has another picture, in the program and here)
 const js = Module._extensions['.js'];
 Module._extensions['.js'] = (m, f) => {
   const b = path.basename(f); if (b !== 'engine.js' && b !== 'rules-405.js') return js(m, f); let s = fs.readFileSync(f, 'utf8'); const put = (o, n) => { if (s.split(o).length !== 2) throw Error(o); s = s.replace(o, () => n); };
