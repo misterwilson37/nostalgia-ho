@@ -1325,7 +1325,8 @@ function listFrame(list, x, y, w, h) {
   b.innerHTML = '<i class="tr"><i class="th"></i></i><i class="ar a0"></i><i class="ar a1"></i>';
   at(b, x + w - 18, y + 3, 15, h - 6);
   barFor(list, b);
-  const cond = () => list.querySelectorAll('.m5brow .nm').forEach(n => { n.classList.remove('cond'); if (n.scrollWidth > n.parentElement.clientWidth) n.classList.add('cond'); });
+  const cond = () => list.querySelectorAll('.m5brow .nm').forEach(n => { n.classList.remove('cond'); const sr = n.parentElement.classList.contains('m5sr'); if (sr) { n.style.left = '0px'; n.style.right = 'auto'; } if ((sr ? n.offsetWidth : n.scrollWidth) > n.parentElement.clientWidth) n.classList.add('cond');
+    if (sr) { const z = M5.s || 1; n.style.left = Math.trunc((n.parentElement.clientWidth - n.offsetWidth) / z / 2) * z + 'px'; } });
   new MutationObserver(cond).observe(list, { childList: true }); setTimeout(cond);
   list.after(b); // (placed once the list is in its window: see the callers)
   list.m5bar = b;
@@ -1459,10 +1460,10 @@ function buildWindow(sid) {
     });
     // the list, the chosen design on lavender
     list.innerHTML = '';
-    live().forEach(dd => {
+    live().reverse().forEach(dd => { // (from the last design to the first: FUN_100c24f0; the running 5.0.5, 24 Dec 2026)
       const row = elx('button', 'm5brow' + (d && dd.id === d.id ? ' on' : '')); row.type = 'button';
       row.append(elx('span', 'nm', `${dd.name} (${dd.W}/${dd.S}) ${TL(H().TYPES[dd.type].name)}`));
-      if (a.shipImgEl) row.append(a.shipImgEl(dd, 24));
+      shipRow(row, dd, false);
       row.addEventListener('click', () => { pick(dd); st.n = Math.min(Math.max(1, st.n), 999); figures(); });
       list.append(row);
     });
@@ -1504,6 +1505,18 @@ function buildWindow(sid) {
   figures();
   return true;
 }
+// A row of the design list (LShipTypesDataBrowser): its height half the picture's and 20 more, 32 with "Number In Existence" (FUN_100c2990);
+// the picture at half its size, 3 under the row's middle, 6 more with the number (FUN_100c2bc0), odd sizes made even; the name in italics once the
+// design is marked to be scrapped. (The Dreadnought's picture is 100 high in the program; the remake's is cut to its 96.)
+function shipRow(row, d, scrap) {
+  const nm = row.querySelector('.nm'); if (d.scrap301) nm.classList.add('it');
+  row.classList.add('m5sr'); const im = A().shipImgEl && A().shipImgEl(d, 24); if (!im) return; row.append(im);
+  const size = () => { const w = im.naturalWidth || im.width, h = im.naturalHeight || im.height; if (!w || !h) return; const H1 = d.type === 'dread' ? Math.max(100, h) : h, e = (n) => n + (n & 1), rh = Math.trunc(H1 / 2) + (scrap ? 32 : 20);
+    row.style.height = U(rh + 1); im.style.setProperty('height', U(e(h) / 2), 'important'); im.style.width = U(e(w) / 2);
+    im.style.left = U(Math.trunc(SHIP_ROW / 2) - Math.trunc(e(w) / 4)); im.style.top = U(Math.trunc(rh / 2) - Math.trunc(e(H1) / 4) + 3 + (scrap ? 6 : 0) + Math.trunc((H1 - h) / 4)); if (row.parentElement) row.parentElement.dispatchEvent(new Event('scroll')); }; // (its bar measured again)
+  im.addEventListener('load', size); size();
+}
+const SHIP_ROW = 130;
 // ---------- Scrap Ship Types (PPob 165, FUN_100601e0) ----------
 // A modal window, 359 x 354: at the left the design list (150 x 334), each "Name (W/S) Type", "Number In Existence: n" and its picture;
 // the chosen ones on lavender (a click chooses or unchooses: the list takes several); at the right its two lines (Txtr 200, the
@@ -1515,10 +1528,10 @@ function scrapWindow() {
   const chosen = new Set(live.filter(d => d.scrap301).map(d => d.id));
   const body = elx('div', 'm5build m5scrap');
   const list = elx('div', 'm5blist m5slist');
-  live.forEach(d => {
+  live.slice().reverse().forEach(d => { // (from the last design to the first: FUN_100c24f0)
     const row = elx('button', 'm5brow'); row.type = 'button'; row.setAttribute('aria-pressed', String(chosen.has(d.id)));
     row.append(elx('span', 'nm', `${d.name} (${d.W}/${d.S}) ${TL(H().TYPES[d.type].name)}`), elx('span', 'nm', TL('Number In Existence:') + ' ' + inService(g, a.ME, d.id)));
-    if (a.shipImgEl) row.append(a.shipImgEl(d, 24));
+    shipRow(row, d, true);
     const paint = () => { row.classList.toggle('on', chosen.has(d.id)); row.setAttribute('aria-pressed', String(chosen.has(d.id))); };
     row.addEventListener('click', () => { if (chosen.has(d.id)) chosen.delete(d.id); else chosen.add(d.id); paint(); });
     paint(); list.append(row);

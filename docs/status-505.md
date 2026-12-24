@@ -243,6 +243,13 @@ The rules are done (`coverage-505.md`), the display audit is finished (`node too
     - *Kept, as 5.0.5's preferences keep them:* whether each of the two windows is open, and where, over a quit and into the next game (tried in the running program with both). The graph window is drawn anew when a turn ends (the remake's
       stayed at the year it was opened), and a window pressed comes before the other.
     - *Open:* the history's scroll thumb is 2 pixels shorter than the original's (42; how Mac OS 9 works it out was not found); a few pixels of the level figures and of the graph's slanted lines. The Mac OS X look keeps its own frames (looked at, no capture).
+32. **The dialogs beside the running program's (24 Dec 2026, begun).** New Game and eleven dialogs photographed over the Echo game of 2240 (`audit/mac-5.0.5/sheepshaver-24dec/dialog-*.png`, `menu-*.png`).
+    - *Done: the design lists of Build Ships and Scrap Ship Types.* From the last design to the first (`FUN_100c24f0`; the remake had them the other way about); each picture at half its stored size and the row by it (`FUN_100c2990`,
+      `FUN_100c2bc0`: a Dreadnought's is twice a Scout's); a design marked to be scrapped in italics, unless its name is condensed; Scrap's words in plain Geneva 13 (a look-alike where the visitor has none).
+    - *Open, seen and not mended:* New Game's parts up to 7 pixels off, and the pop-up buttons, sliders and text fields' frames in every dialog (measured from the captures); a floating window behind a dialog is dimmed, without its
+      title's boxes; Auto Play's spacing and its dimmed parts while it is off; the Sound group's own check box and "Fast" in Preferences; List All Fleets' line under the list is plain; List All Fleets and Explored Stars opened sorted by
+      Orders and Info Date (whether the program keeps the last sort isn't known); the size box of the windows that have one.
+    - *Open in the saves:* a computer player's new reports are written only as far as its play answers to them (`js/ho5-save.js`, `logOf`): the original keeps them all (`FUN_10071180`).
 
 
 ## Where it stood (26 Nov 2026; history: `mac5` has been built since, see the units)
