@@ -696,9 +696,12 @@ the title screen. The same file was then opened in the English 2.1.
     Shot whole with Nachrichten closed (`emu/d30-card.png`, kept as `audit/game-files-20/demars-2030-german-2.0-raw-card.png`): the
     card and the whole map side then agree in every pixel but two, x 242 rows 254-255, where the 2.0's window frame is one column wide
     on the screen's last two rows (not built). The map bar's frame foot (row 236), hidden under Nachrichten before, now drawn too.
-  - The 2.0 with Nachrichten closed (24 Dec 2026, measured, not built): Technik Ausgaben is then drawn active (the cyan title and frame);
-    the remake leaves it grey. Who activates it is not read yet: the decompile's calls at offset -0x1c2 go through a library base it
-    does not resolve.
+  - ~~The 2.0 with Nachrichten closed (24 Dec 2026, measured, not built): Technik Ausgaben is then drawn active (the cyan title and frame);
+    the remake leaves it grey. Who activates it is not read yet~~ **Built 24 Dec 2026.** The program calls no ActivateWindow: its three
+    `jsr -0x1c2` go through Exec's base (address 4), where that is CloseDevice. So Intuition chooses; seen once, so built for that case
+    only: Nachrichten's close gadget leaves Technik Ausgaben active when it is open (`renderNews` in `js/skins/amiga/ui.js`, German).
+    The whole screen then agrees with the 2.0's shot but 11 pixels (the title 1, the star panel 1, the fleet bar 5, Technik Ausgaben 2,
+    the window frame's corner 2). Not seen: Technik Ausgaben closed at the time, other windows closed, the English 2.1.
   - ~~Nachrichten held only the turn's reports~~ **done 24 Dec 2026**: the 2.0 keeps the whole list (the credits, reports 0 and 1,
     above the years' reports: its arrows scrolled DEMARS 2030 back to "Spaceward Ho! Amiga Version 2.0 von Stefan Bebbo Franke."),
     by whole reports (FUN_001208a4: visible = the list's box height / 50, rounded down; FUN_0012092e: the first shown at most total −

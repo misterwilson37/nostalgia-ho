@@ -396,11 +396,13 @@ function screenWin(id, title, gads, body) {
 }
 // The active window (Jake's captures: Nachrichten once clicked): its title bar cyan, the inactive ones grey
 let activeWin = null;
-document.addEventListener('pointerdown', (e) => {
-  const sw = e.target.closest && e.target.closest('.am-swin'), id = sw ? sw.id : null;
-  if (id === activeWin) return;
+function setActiveWin(id) {
   activeWin = id;
   for (const n of document.querySelectorAll('.am-swin')) n.classList.toggle('am-active', n.id === activeWin);
+}
+document.addEventListener('pointerdown', (e) => {
+  const sw = e.target.closest && e.target.closest('.am-swin'), id = sw ? sw.id : null;
+  if (id !== activeWin) setActiveWin(id);
 }, true);
 // a window moved by its title bar: set(x, y) in Amiga pixels on the screen
 function dragWin(sec, bar, set) {
@@ -1172,7 +1174,10 @@ function renderNews(inbox) {
   const body = el('div', { class: 'am-nwrap' }, list, scroller(list, true));
   const nw = screenWin('am-news', w('news'), {
     size: { get: () => newsSize, set: (wh) => { newsSize = wh; newsFresh = false; for (const r of document.querySelectorAll('#am-news .am-tx0')) r.classList.remove('am-tx0'); } },
-    close: () => { LS.set(NEWSKEY, '0'); renderNews(null); },
+    // (closing it, the German 2.0 leaves Technik Ausgaben active: Intuition's choice, the program calls no ActivateWindow (its
+    // three jsr -0x1c2 are Exec's CloseDevice). Seen once, DEMARS 2030 on the emulator, 24 Dec 2026, Technik Ausgaben open; not
+    // seen with it closed, nor in the English 2.1)
+    close: () => { LS.set(NEWSKEY, '0'); renderNews(null); if (de() && activeWin === 'am-news') setActiveWin(document.getElementById('am-tech') ? 'am-tech' : null); },
     zoom: () => { const n = document.getElementById('am-news'); if (n) { newsFresh = false; for (const r of n.querySelectorAll('.am-tx0')) r.classList.remove('am-tx0'); n.classList.toggle('zoomed'); newsWrap(n); } },
     depth: () => { LS.set(NEWSKEY, '0'); renderNews(null); },
   }, body);
