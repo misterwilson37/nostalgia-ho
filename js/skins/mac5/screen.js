@@ -1675,7 +1675,7 @@ function fleetsWindow() {
 function starsWindow() {
   const a = A(), g = a.G; if (!g || !a.exploredData || !H().rules(g).exploredList) return false; // (a ruleset without 5.0.5's list: the page's own window)
   const X = a.exploredData(), yrs = (g.opts && +g.opts.yearsPerTurn) || 10;
-  const rows = X.seen.map(s => {
+  const rows = X.seen.filter(s => X.rec(s).explored).map(s => { // (only a star with a record from 2000 on, FUN_100bbf50: not one whose owner or battle alone is known)
     const k = X.rec(s), c = X.climate(s), q = X.q(s);
     const lk = a.starLook ? a.starLook(s.id) : null, im = elx('img', 'm5lvpic'); im.alt = ''; const src = lk && (lk.pic || (a.IMG[lk.base]));
     // the cell (FUN_100bc5b0) draws the planet (FUN_10090170) 10 under the row's top and over it the owner's hat, another's (FUN_1008fbe0) or yours
