@@ -41,6 +41,22 @@ const SETS = {
     games: (d) => Object.entries(byYear(path.join(d, 'pinned'), /^(\w+)-(\d{4})()$/)).map(([name, g]) => Object.assign(g, { name, F: 8192 })) },
   '405n': { what: 'Mac 4.0.5, on a network', pack: 'audit/mac-4.0.5/network-2026-12-24/saves.tar.xz', tool: 'save-compare-405.js', turns: 32,
     games: (d) => Object.entries(byYear(path.join(d, 'pinned'), /^(\w+)-(\d{4})(o?)$/)).map(([name, g]) => Object.assign(g, { name, F: 8192, opts: ['--at=Zoe+Abe'] })) },
+  // files the remake wrote (the computers' reports in them), opened in the originals and played on; 3.0.1's `Cross` is the turn that tells its two orders of alliances apart
+  '301w': { what: 'Mac 3.0.1, from the remake’s files', pack: 'audit/mac-3.0.1/written-2026-12-24/saves.tar.xz', tool: 'save-compare.js', turns: 12,
+    games: (d) => Object.entries(byYear(path.join(d, 'pinned'), /^(\w+)-(\d{4})(o?)$/)).map(([name, g]) => Object.assign(g, { name, F: 30000 })) },
+  '405w': { what: 'Mac 4.0.5, from the remake’s files', pack: 'audit/mac-4.0.5/written-2026-12-24/saves.tar.xz', tool: 'save-compare-405.js', turns: 6,
+    games: (d) => Object.entries(byYear(path.join(d, 'pinned'), /^(\w+)-(\d{4})(o?)$/)).map(([name, g]) => Object.assign(g, { name, F: 16384 })) },
+  mac401w: { what: 'Mac 4.0.1, from the remake’s files', pack: 'audit/mac-4.0.1/written-2026-12-24/saves.tar.xz', tool: 'save-compare-405.js', turns: 6,
+    games: (d) => Object.entries(byYear(path.join(d, 'pinned'), /^(\w+)-(\d{4})(o?)$/)).map(([name, g]) => Object.assign(g, { name, F: 0, opts: ['--bw'] })) },
+  win405w: { what: 'Windows 95 4.0.5, from the remake’s files', pack: 'audit/win-4.0.5/written-2026-12-24/saves.tar.xz', tool: 'save-compare-405.js', turns: 6,
+    games: (d) => Object.entries(byYear(path.join(d, 'pinned'), /^(\w+)-(\d{4})(o?)$/)).map(([name, g]) => Object.assign(g, { name, F: 16384 })) },
+  win405o: { what: 'Windows 95 4.0.5, its own game', pack: 'audit/win-4.0.5/own-2026-12-24/saves.tar.xz', tool: 'save-compare-405.js', turns: 50,
+    games: (d) => Object.entries(byYear(path.join(d, 'pinned'), /^(\w+)-(\d{4})(o?)$/)).map(([name, g]) => Object.assign(g, { name, F: 8192 })) },
+  // (three people; r3a: the turns Abe was last to end. The network: several copies on one PC, two PCs, and two PCs with a Mac, whose rules the three turns it worked out go by)
+  win405q: { what: 'Windows 95 4.0.5, three people', pack: 'audit/win-4.0.5/people3-2026-12-24/saves.tar.xz', tool: 'save-compare-405.js', turns: 36,
+    games: (d) => Object.entries(byYear(path.join(d, 'pinned'), /^(\w+)-(\d{4})(o?)$/)).map(([name, g]) => Object.assign(g, { name, F: 0, opts: [name === 'r3a' ? '--at=Abe' : '--at=Kit'] })) },
+  win405n: { what: 'Windows 95 4.0.5, on a network', pack: 'audit/win-4.0.5/network-2026-12-24/saves.tar.xz', tool: 'save-compare-405.js', turns: 54,
+    games: (d) => Object.entries(byYear(path.join(d, 'pinned'), /^(\w+)-(\d{4})(o?)$/)).map(([name, g]) => Object.assign(g, { name, F: 24576, opts: { rna: ['--at=Abe'], rnb: ['--at=Abe+Kit'], lan: ['--at=Kit'], mix: ['--at=Kit', '--rules=mac405'], mixb: ['--at=Zoe+Abe+Kit', '--rules=mac405'] }[name] })) },
   505: { what: 'Mac 5.0.5', pack: 'audit/mac-5.0.5/turns-2026-12-24/saves.tar.xz', tool: 'save-compare-505.js', turns: 185, games: (d) => Object.entries(byYear(d, /^(\w+)-(\d{4})()$/)).map(([name, g]) => Object.assign(g, { name, F: 0 })) }, // (nothing pinned: its dice are in the file)
   '505o': { what: 'Mac 5.0.5, a person’s orders', pack: 'audit/mac-5.0.5/orders-2026-12-24/saves.tar.xz', tool: 'save-compare-505.js', turns: 103,
     games: (d) => Object.entries(byYear(d, /^(\w+)-(\d{4})(o?)$/)).map(([name, g]) => Object.assign(g, { name, F: 0, step: name === 'Juliet' ? 30 : 10 })) }, // (Juliet: 30 years a turn)

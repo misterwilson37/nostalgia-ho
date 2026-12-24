@@ -5,6 +5,7 @@
 // the program's generator: the four radical cards (dealt until they differ) and the seed of each battle. The remake opens the first save, its dice pinned the same and those two drawn from the generator at the
 // saved galaxy's seed, plays the turn, writes the save, and every field is set against the second file's, the generator's seed too.
 // --at=<name>: who was at the screen as the turn was played (of several people; the planet pictures go by their home). --at=<name>+<name>: these at Macs of their own on a network: each one's pictures by their own home, the computers' by the home of whichever of them played the turn (the file doesn't say who).
+// --rules=mac405 or 405: which program worked out the turn, when the file can't say (Macs and Windows PCs in one network game: the machine that does the update plays it by its own rules).
 // --bw: the program ran in black and white, where a colony of Peter's or Howard's has the usual picture.
 // HOOK=<file>: a function (G, HO, i) called before each turn. Not compared, as the harness can't know them or the program never reads them again: a fleet's byte 8, a type's +0x20, a budget row's colour, the metal recovered this turn (+0x20), a computer's reports it never answers, the reports of a
 // computer that is out, and the length in turns a fleet with nowhere to go keeps from its last route.
@@ -62,9 +63,9 @@ function BARE(r, c) { if (c === 1035 || c === 1036) r.fill(0, 12, 14); if (c ===
 function HEX(r, o) { return Buffer.from(r.subarray(o, o + 46)).toString('hex').replace(/(00)+$/, '').replace(/(....)/g, '$1 ').trim(); }
 module.exports = { parse, HO, HO4 };
 if (require.main === module) {
-  const files = process.argv.slice(3).filter(a => !a.startsWith('--')), only = (process.argv.find(a => a.startsWith('--only=')) || '').slice(7), max = +((process.argv.find(a => a.startsWith('--max=')) || '--max=60').slice(6)), quiet = process.argv.includes('--quiet'), AT = (process.argv.find(a => a.startsWith('--at=')) || '').slice(5), BW = process.argv.includes('--bw'); const tally = {}; let turns = 0, exact = 0;
+  const files = process.argv.slice(3).filter(a => !a.startsWith('--')), only = (process.argv.find(a => a.startsWith('--only=')) || '').slice(7), max = +((process.argv.find(a => a.startsWith('--max=')) || '--max=60').slice(6)), quiet = process.argv.includes('--quiet'), AT = (process.argv.find(a => a.startsWith('--at=')) || '').slice(5), BW = process.argv.includes('--bw'), RULES = (process.argv.find(a => a.startsWith('--rules=')) || '').slice(8); const tally = {}; let turns = 0, exact = 0;
   for (let i = 0; i + 1 < files.length; i += process.argv.includes('--pairs') ? 2 : 1) {
-    const a = new Uint8Array(fs.readFileSync(files[i])), b = new Uint8Array(fs.readFileSync(files[i + 1])), want = parse(b), { G } = HO4.convert({ sh4: a, name: 'X' }), K = HO4.convert({ sh4: a, name: 'X' }).G;
+    const a = new Uint8Array(fs.readFileSync(files[i])), b = new Uint8Array(fs.readFileSync(files[i + 1])), want = parse(b), { G } = HO4.convert(Object.assign({ sh4: a, name: 'X' }, RULES && { rules: RULES })), K = HO4.convert(Object.assign({ sh4: a, name: 'X' }, RULES && { rules: RULES })).G;
     for (const p of G.players) if (p.human && HO.rules(G).openPlayer) HO.rules(G).openPlayer(G, p, true); // (OpenPlayer's own)
     if (process.env.HOOK) require(path.resolve(process.env.HOOK))(G, HO, i); if (G.over) { G.over = false; G.wonFile = G.winners; } // (the remake ends the game at the win; the program lets you play on)
     { const h = V(split(a).head); for (const p of G.players) if (p.human && h.getInt16(0x84 + 10 * G.order20[p.id]) > G.year) p.auto = false; } // (Auto Play has given its orders: the file was kept after them)
