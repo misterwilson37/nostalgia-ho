@@ -224,7 +224,7 @@ The rules are done (`coverage-505.md`), the display audit is finished (`node too
     - *The reader:* an opened game's map had a stand-in size (46 units); it is the file's own now (+0x212), so the map scrolls as far as the program's.
     - The Palm's colony hats never had their rating (always the torn hat but for the income), and its unexplored stars dropped their owner's hat: both mended, seen in the page only.
     Not seen in the running program: the holiday hats, the halo and a colony being evacuated (from the code; the hats' pictures looked at in PICT 10000). ~~Open: zoomed out~~ (done: item 30). **Open:** the same comparison with a dialog open (5.0.5 hides its floating
-    windows meanwhile; not checked in the remake), and with the history window open; Explored Stars lists only stars with a record of a year, where the remake may add one whose owner alone is known.
+    windows meanwhile; not checked in the remake), and with the history window open; ~~Explored Stars lists only stars with a record of a year, where the remake may add one whose owner alone is known~~ (done 24 Dec 2026).
 30. **The map at every zoom, and what brings a planet to the middle (24 Dec 2026).** The Echo game of 2240 open in both, zoomed out six times, back in, and two planets chosen in the budget: at each step the same pixels but for the ring's
     and globe's moment, the menu bar's and pop-ups' stand-in fonts and a few pixels at letters' and hats' edges. The captures: `audit/mac-5.0.5/sheepshaver-24dec/echo-2240-*.png`. Mended:
     - *A hot planet's colour:* the heat was blended in twice over (0.44 x 0.44), so every hot planet looked too cool (`js/skins/classic/ui.js`; every skin that draws its planets from 5.0.5's pictures).
@@ -273,7 +273,9 @@ The rules are done (`coverage-505.md`), the display audit is finished (`node too
       (`tellComputer`, `p.told301`; Palm, iOS and Android too) and the file has it. `tools/save-compare-505.js` sets every computer's whole list beside the original's, each report's code, words and two numbers and where the year's first one is:
       all 321 turns of 5.0.5 and the Palm's 61 are exact. Not compared: which hint it is (the program draws it with the system's own random numbers; the remake's is made from the year), the words of a report's record nothing reads, and a person's
       reports beyond their words. iOS and Android: from the code alone, as their files are.
-      Games played on to 140 turns under each of the four and written every 7 (14 games) found one report that couldn't be written, a person's too: the Palm's money reports, whose words have no $ (fixed).
+      Games played on to 140 turns under each of the four and written every 7 (14 games) found one report that couldn't be written, a person's too: the Palm's money reports, whose words have no $ (fixed). A game that went on by another
+      version's rules (`js/switch-rules.js`) lost up to 8 reports in its file, those said in the first version's words; the writer now looks in those too (every two of the four, 24 games of 70 turns: all written but the Palm's credit line,
+      1159, which only the Palm has). A hint keeps its number, so opened again it is the other version's hint of that number.
 
 
 ## Where it stood (26 Nov 2026; history: `mac5` has been built since, see the units)
