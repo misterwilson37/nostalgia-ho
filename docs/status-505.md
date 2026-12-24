@@ -267,7 +267,8 @@ The rules are done (`coverage-505.md`), the display audit is finished (`node too
       has no rust there; the remake's has.)
     - *Done: Build Ships* (beside `dialog-build.png`): every label, slider, box and field to the pixel, the chosen ship at its own size (it was a fifth too big). In the emulator this window's figures are the layout's sample ones, then rubbish from
       memory; on Jake's Mac (shot 015) they are right, so that is the emulator's Mac OS and isn't copied.
-    - *Open:* the menus (`menu-*.png`) are photographed, not yet compared.
+    - *Done: the five menus* (beside `menu-*.png`): as wide as the program's (they were a fifth wider), rows of 16 and lines of 6, the frame, the chosen item's blue with its light and dark ends, greyed words 119, the clover of Mac OS 9's Charcoal,
+      Review Battle's missing ⌘R. Kept different: the Ho! button in the Apple's place, Connect To Server greyed, Save always on (the program greys it until something changes), a straight apostrophe in "Can't Undo".
     - *Open in the saves:* a computer player's new reports are written only as far as its play answers to them (`js/ho5-save.js`, `logOf`): the original keeps them all (`FUN_10071180`).
 
 

@@ -154,7 +154,7 @@ T.menuLayout = {
     [lab('List All Fleets…'), 'Ships/List all fleets…'], [lab('Group Fleets…'), 'Ships/#4'], [lab('Dismantle Fleet'), 'Ships/#3'],
     [lab('Cancel Fleet Trip'), () => cancelTrip(), null, null, () => !tripOf()], '-',
     [lab('Scrap Ship Types…'), 'Ships/Scrap ship types…'], '-',
-    [lab('Review Battle…'), () => reviewHere(), null, null, () => noGame() || !battleHere()]],
+    [lab('Review Battle…'), () => reviewHere(), null, null, () => noGame() || !battleHere(), 'R']],
   Galaxy: [[lab('List All Explored Stars…'), 'Galaxy/List explored stars…'],
     [() => TL(sel() && sel().abandon301 ? "Don't Evacuate Planet" : 'Evacuate Planet'), () => { const a = A(); if (a.UI.sel != null && a.evacuateClick) a.evacuateClick(a.UI.sel); }, null, null, () => noGame() || over() || !mineSel(), 'E'], '-',
     [lab('Dip Into Savings…'), 'Galaxy/Dip into savings…'], '-',
