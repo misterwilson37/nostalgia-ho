@@ -319,7 +319,7 @@ Read from the Amiga 2.1 English 1.05 (`decompiled/amiga-2.1-en-1.05`):
     Report 10's year is the long at +4 there (the 2.1 writes the word at +2 too). **The German 2.0 reads and writes only the word at
     +2** (its `FUN_0010dc66`, case 10 beside 2-6; its own DEMARS.HO! has 0 in the long), so the remake takes the long when it is set
     and the word otherwise, and writes both to an Amiga file (23 Dec 2026; before that a 2.0 file's reports of this year all went to
-    the Reports window, and its inbox was empty). Each is put in a PC's byte order and worded by `js/ho2-save.js`'s `reportOf`, the DOS
+    the Reports window, and its inbox was empty). Since 24 Dec 2026 the page reads and writes by the Amiga version in use: the 2.0 (skin `amiga`) only the word, writing 0 in the long, and the 2.1 (`amiga21`) only the long (`FUN_0010fa1c`), so a 2.0 file opens in the 2.1 with no year card, as the 2.1 opens it (`docs/amiga-skin.md`); the headless tools as before. Each is put in a PC's byte order and worded by `js/ho2-save.js`'s `reportOf`, the DOS
     session's, so the remake has one wording of them (the Amiga skin rewords it as the Amiga does). Opening goes to this year's,
     from "updated to the year" on; the earlier ones are in the Reports window. The spare words go to `p.log20`, as for a PC file.
   - **Battles:** every BTL record, read as `js/ho2-save.js` reads a PC's, fought again from its seed and linked from the reports.
