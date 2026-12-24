@@ -48,6 +48,8 @@ if (require.main === module) (async () => {
     await W.keep(G, a.file, {});
     global.SEED = (G, sid, A, D) => { const x = rows.findIndex(r => !r.used && r.star === sid && ((r.A === N[A] && r.D === N[D]) || (r.A === N[D] && r.D === N[A]))); if (x < 0) { miss.push(`${G.stars[sid].name} ${G.players[A].name} v ${G.players[D].name}`); return 12345; } rows[x].used = true; return PC(a.file) ? rows[x].seed & 0xffff : rows[x].seed; }; // (a PC seeds srand with the low half)
     for (let k = a.records.GMS1.readInt16LE(6); k < N.length; k++) if (a.records.GMS1.readInt16LE(0x282 + 2 * k) === 3) G.players[N.indexOf(k)].auto = true; // (3: the computer plays for that person)
+    // the names file the program had as the turn was played (<game>-F<dice>.names.json beside the save: { ships: { fighter: [...] } }), when a person had named a type in it
+    const kept = files[i].replace(/-\d{4}\.\w+$/, '.names.json'); if (kept !== files[i] && fs.existsSync(kept)) (G.opts = G.opts || {}).namesKept = JSON.parse(fs.readFileSync(kept, 'utf8'));
     if (process.env.HOOK) require(path.resolve(process.env.HOOK))(G, HO, i);
     global.PIN = PIN; HO.endTurn(G); global.PIN = null; global.SEED = null;
     const out = await W.write(G), got = fields(PC(a.file) ? HO2.chunks(out.bytes) : MAC.records(out.file).records || MAC.records(out.file));

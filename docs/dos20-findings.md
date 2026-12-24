@@ -451,7 +451,7 @@ what no capture had shown. **Now the DOS panel differs by one or two pixels of a
 
 ## Found by playing the same saves in both (24 Dec 2026)
 
-DOS 2.0 in DOSBox, its dice pinned, against the remake with the same dice: 220 turns of fourteen games, 2010 to 2750, every field compared the same (`node tools/save-turns.js dos`; private repo, `audit/dos-2.0.1/pinned-2026-12-24/`,
+DOS 2.0 in DOSBox, its dice pinned, against the remake with the same dice: 225 turns of fifteen games, 2010 to 2750, every field compared the same (`node tools/save-turns.js dos`; private repo, `audit/dos-2.0.1/pinned-2026-12-24/`,
 `emulators/dosbox/pinned/`). People passing, on Auto Play, three at once, broke, winning and wiped out, and four games begun by the rules of 1.0, 1.2, 2.0.1 and the Amiga. All of DOS's own 210 files are handed back byte for byte. Three faults of the remake's, put right the same day:
 
 - **The last name of every list is never drawn** by the PC's 2.0 (DOS and Windows): it draws up to one less than there are, so no computer is a Walter or an Anne and no computer's ship an Enterprise, Nightmare, Hardy or Berry.
@@ -460,7 +460,7 @@ DOS 2.0 in DOSBox, its dice pinned, against the remake with the same dice: 220 t
   2.0.1 and the Amiga (its code read); the older rulesets all have it now. It showed in one of 2.0.1's turns once every person's reports were compared, not only the first's.
 - **A view of the last star could be read wrong** (`js/ho2-save.js`): whether a record's last word is ciphered was told by its look; it goes by the length.
 
-**Windows 2.0 the same day** (`emulators/dosbox-win31`, its `RND` pinned in memory): 216 turns of thirteen games, 2010 to 2500, all exact, so its rules are DOS's (`node tools/save-turns.js win20`; private repo, `audit/win-2.0/pinned-2026-12-24/`).
+**Windows 2.0 the same day** (`emulators/dosbox-win31`, its `RND` pinned in memory): 230 turns of sixteen games, 2010 to 2500, all exact, so its rules are DOS's (`node tools/save-turns.js win20`; private repo, `audit/win-2.0/pinned-2026-12-24/`).
 One thing of the original's: **Windows misreads the end of a DOS file's records** (`FUN_1050_26e4`). It works out how much is ciphered from its own lengths, rounded up to 32 bytes, so a record's last two or four bytes come out wrong when it fills its room. What that hits, seen in real Windows (24 Dec 2026):
 
 - **A player whose budget list is exactly full, with an odd number of rows, loses the last colony, which is the home world.** The row's star reads as 21223 or the like; the row takes part in one turn and is then dropped. The galaxy goes on showing the star as theirs (`ghost20` in the remake), but it earns nothing, isn't counted, and has no power. Six players in three games.
@@ -471,4 +471,9 @@ The remake does the same when a DOS file is opened in the Windows 3.1 look "As t
 
 The other way there is no fault: the remake writes Windows' own form when it is played in the Windows look, also for a game that came from DOS. Two DOS games opened in the remake, played a turn, saved so and played on in real Windows: 9 turns, all exact.
 
-Not tried: a person's own orders in DOS or Windows; a person's name that differs from a computer's in capitals only, which the PC takes for the same and the remake doesn't.
+**A person's own orders, 24 Dec 2026:** a game played by hand in each program, 2160 to 2210, 5 turns each, all exact (`hand`, `handw` in the packs): budget and Tech bars, a planet's bars, a new type, a building queue (DOS), a colony ship that lands, a fighter sent to an enemy's star, a fleet scrapped (DOS). Learnt from it:
+
+- **Save Game can leave out a fleet's order just given.** Three times (twice in DOS, once in Windows) the file written by Ctrl+S after the order had no destination for the fleet, though the panel said "Departing to". Closing the game and answering Yes wrote it. The remake saves the order either way.
+- **A type a person names goes into the program's names file at once**, and changes the names the computers draw in that very game. The person's fighter "Sword" made a computer's next one a Lance. The remake does the same (`G.opts.namesKept`); `tools/save-compare-20.js` takes the file's names from `<game>-F<dice>.names.json` beside the saves.
+
+Not tried: gifts, messages and alliances by hand, a building queue in Windows, several people giving orders; a person's name that differs from a computer's in capitals only, which the PC takes for the same and the remake doesn't.
