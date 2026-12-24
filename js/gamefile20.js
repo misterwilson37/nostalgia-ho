@@ -544,9 +544,9 @@ function fromRemake(HO, G, le) {
       nSlots: slots.length, slotRoom: Math.max(slots.length, sameKind ? kp.slotRoom || 0 : 0, 1),
       nFleets: flts.length, fleetRoom: Math.max(flts.length, sameKind ? kp.fleetRoom || 0 : 0, 1),
       homeT: Math.round(p.homeT * 10), homeG: Math.round(p.homeG * 100),
-      tech: T.map(k => Math.round(p.tprog[k] || 0)), talloc: (() => { // per mille, as the rules read the shares (rules-dos.js, the research step); the panel keeps fractions of 1
-        const tot = T.reduce((a, k) => a + (p.talloc[k] || 0), 0);
-        return T.map(k => tot === 1000 ? Math.round(p.talloc[k] || 0) : tot > 0 ? Math.round((p.talloc[k] || 0) * 1000 / tot) : 0); })(), w40: kp.w40 || 0, nDesigns: live.length, designs,
+      tech: T.map(k => Math.round(p.tprog[k] || 0)), talloc: (() => { // per mille as they stand, as the rules read the shares (rules-dos.js, research20); the panel keeps fractions of 1
+        const tot = T.reduce((a, k) => a + (p.talloc[k] || 0), 0), sc = tot > 2 ? 1 : 1000;
+        return T.map(k => Math.round((p.talloc[k] || 0) * sc)); })(), w40: kp.w40 || 0, nDesigns: live.length, designs,
       ai: null, nReports: kp.nReports || 2, reports: kp.reports || null, repLE: kp.reports ? !!keep.le : null, e98: kp.e98 || Array(42).fill(0), eec: kp.eec || Array(6).fill(0), slots,
     };
     // the computer attributes (SetCompAttrs, player +0x4a4), which the program gives people too (for "Computer plays for me"):

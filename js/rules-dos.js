@@ -1271,11 +1271,18 @@ function restoreBars20(G, p, s) {
   setBars20(s, T, X, S);
 }
 // CONFIRMED (FUN_1040_1b11): as research() but each technology's money is
-// its per-mille share of the Technology money
+// its per-mille share of the Technology money, the share as it stands
+// (player +0x36..+0x3e x T / 1000, or T / 1000 x the share from $2,000,000):
+// no sum and no rescaling, so the computers' shares, which their research
+// shift (ai-12.js) can leave at 999 or 998 in all, spend just that. (The
+// remake rescaled them to 1,000 until 24 Dec 2026, as 3.0.1's rules once
+// did.) The panel keeps the shares as fractions of 1 once a bar is dragged,
+// per mille before (dragTechV's sc)
 function research20(G, p, T) {
   let tot = 0; for (const k of TECH5) tot += p.talloc[k] || 0;
+  const sc = tot > 2 ? 1 : 1000;
   for (const k of TECH5) {
-    const pm = tot === 1000 ? (p.talloc[k] || 0) : tot > 0 ? Math.round((p.talloc[k] || 0) * 1000 / tot) : 0;
+    const pm = Math.round((p.talloc[k] || 0) * sc);
     const X = share20(T, pm);
     let pts = trunc(isqrt(trunc(X / DIV[k])) * RI(G, 60, 140) / 100);
     while (pts > 0) {
