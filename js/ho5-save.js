@@ -265,7 +265,13 @@ const checksum = (raw, rows) => { const d = view(raw), l = (o) => d.getUint32(o 
 const TOK = { S: 'a', s: 'b', h: 'b', P: 'a', p: 'b', Q: 'c', G: 'a', B: 'c', N: 'b', A: 'a', W: 'a', L: 'b', D: 'c', T: 't' }; let RE = null, REof = null; // (REof: whose wording they were made for)
 const figure = (t) => { const k = /K$|\.\d{3}M$/.test(t) ? 1000 : 1; return (+String(t).replace(/[^\d]/g, '') || 0) * k * (/^-/.test(t) ? -1 : 1); };
 const shape = (t) => new RegExp('^' + t.replace(/[.*+?^${}()|[\]\\]/g, '\\$&').replace(/\u0001/g, '(.*?)') + '$', 's');
+// (a game that went on by another version's rules, js/switch-rules.js: what was said before is in that one's words. 0x487, the Palm's own line, is in none of the others)
 function recordOf(X, p, m) {
+  const r = recordIn(X, p, m), at = now; if (r) return r;
+  try { for (const id of new Set((X.G.rulesWere || []).map(w => w[1]))) if (id !== at && /^(original|palm|ios|android)$/.test(id)) { now = id; const q = recordIn(X, p, m); if (q && view(q).getInt16(0) !== 0x487) return q; } } finally { now = at; }
+  return null;
+}
+function recordIn(X, p, m) {
   const t = String(m.text || ''), G = X.G, r = new Uint8Array(REPORT), d = view(r), star = (n, on) => { const i = (on ? [m.star2, m.star] : [m.star, m.star2]).find(i => i != null && G.stars[i] && G.stars[i].name === n); return i ?? G.stars.findIndex(s => s.name === n); }, /* (two stars may have one name) */ who = (n) => G.players.findIndex(q => q.name === n), bno = m.battle != null ? X.bno(m.battle) : null;
   const good = () => { const q = reportOf(X, p, r); return q && q[0] === t; }, put = (code, a, b, c) => { r.fill(0); d.setInt16(0, code); d.setInt16(2, a); d.setInt32(4, b | 0); if (typeof c === 'string') r.set(str8(c, 0x28), 8); else (c || []).forEach((v, k) => d.setInt16(8 + 2 * k, v)); return good() ? r : null; };
   const cut = (n) => [n >> 15, n & 0x7fff]; let k, q; // (a quantity in the record's words: 32768s and the rest)
