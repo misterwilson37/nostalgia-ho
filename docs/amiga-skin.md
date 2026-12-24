@@ -728,7 +728,9 @@ the title screen. The same file was then opened in the English 2.1.
     DOS or Windows save is opened in the 2.1's look (`pcInAmiga21`, as Jake chose: unpatched as the original, the patch's
     `pcYear` and `pcName`, or its own look), and opens it with the Amiga's reader by the Amiga's rules; tried on the page
     with both files in English and German (the unpatched DOSNAME as the English 2.1 shows it; the patch's with its year
-    card; the refusal in the 2.1's words);
+    card; the refusal in the 2.1's words). Later (24 Dec 2026): Windows 3.1's own save (MILKYWAY 2460) through the box (the patch:
+    its year card at 2460; its own look: Windows 3.1's), and the box seen in French, Turkish and Spanish; `test.js --digest` the same
+    as before 48c8736 for all fourteen rulesets;
     the 2.1's bookkeeping changes (a dying player's status 4 in the file, the
     token's range; not shown in play) not in the ruleset; the 2.1's clock box at opening.
   - ~~The 2.0's report card~~ **built 24 Dec 2026**: x 244-428, rows 164-242 (the remake had 243 and 166-244), its picture's clear
