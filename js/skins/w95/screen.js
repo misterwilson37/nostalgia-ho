@@ -1019,7 +1019,7 @@ function prefsDialog() {
   const bs = sl(1103, O.battleSpeed, 'battleSpeed'), po = sl(1104, O.poll, 'poll'), pv = dl.by[1099];
   const showPoll = () => { if (pv) pv.textContent = String(po.value); }; po.addEventListener('input', showPoll); showPoll();
   const sync = () => { imp.disabled = rev.disabled = !show.checked; }; show.addEventListener('change', sync); sync();
-  const pw = dl.by[1102], LR = !a.G.online && a.loginRules(); if (pw) { pw.type = 'text'; pw.spellcheck = false; pw.setAttribute('aria-label', 'Your Password'); /* (its letters show: no ES_PASSWORD on 1102) */ pw.autocomplete = 'off'; pw.disabled = !LR; if (LR) { pw.maxLength = LR.password; pw.value = a.me().pw || ''; } }
+  const pw = dl.by[1102], LR = !a.G.online && a.loginRules(); if (pw) { pw.type = 'text'; pw.spellcheck = false; pw.setAttribute('aria-label', 'Your Password'); /* (its letters show: no ES_PASSWORD on 1102) */ pw.autocomplete = 'off'; pw.disabled = !LR; if (LR) { pw.maxLength = LR.prefs ? LR.prefs(a.G) : LR.password; pw.value = a.me().pw || ''; } }
   dl.by[2].addEventListener('click', () => a.closeModal());
   // the remake's own options (Modern conveniences, the tips, temperatures, sounds...): the classic page's window, as the iOS skin's
   // "Remake options…" (the class is the one the test tools know that button by)

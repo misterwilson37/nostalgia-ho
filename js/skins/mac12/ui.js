@@ -2247,7 +2247,7 @@ function give301() {
 // Preferences' "Your Password:": the player's own, kept with the game at OK (rs.login; dimmed in a game by rules that have none, and in an online game)
 function pass301(r) {
   const a = A(), L = G().online ? null : a.loginRules(), p = a.me();
-  const i = a.el('input', { type: 'text', spellcheck: 'false', 'aria-label': 'Your Password', autocomplete: 'off', maxlength: L ? L.password : 8, value: (L && p.pw) || '', disabled: L ? false : 'disabled', style: at20(r) });
+  const i = a.el('input', { type: 'text', spellcheck: 'false', 'aria-label': 'Your Password', autocomplete: 'off', maxlength: L ? (L.prefs ? L.prefs(G()) : L.password) : 8, value: (L && p.pw) || '', disabled: L ? false : 'disabled', style: at20(r) });
   i.keep = () => { if (L && (!L.keeps || L.keeps(G())) && i.value !== (p.pw || '')) { p.pw = i.value; a.save(); } }; return i;
 }
 function prefs405() {

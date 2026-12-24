@@ -451,7 +451,7 @@ what no capture had shown. **Now the DOS panel differs by one or two pixels of a
 
 ## Found by playing the same saves in both (24 Dec 2026)
 
-DOS 2.0 in DOSBox, its dice pinned, against the remake with the same dice: 225 turns of fifteen games, 2010 to 2750, every field compared the same (`node tools/save-turns.js dos`; private repo, `audit/dos-2.0.1/pinned-2026-12-24/`,
+DOS 2.0 in DOSBox, its dice pinned, against the remake with the same dice: 234 turns of sixteen games, 2010 to 2750, every field compared the same (`node tools/save-turns.js dos`; private repo, `audit/dos-2.0.1/pinned-2026-12-24/`,
 `emulators/dosbox/pinned/`). People passing, on Auto Play, three at once, broke, winning and wiped out, and four games begun by the rules of 1.0, 1.2, 2.0.1 and the Amiga. All of DOS's own 210 files are handed back byte for byte. Three faults of the remake's, put right the same day:
 
 - **The last name of every list is never drawn** by the PC's 2.0 (DOS and Windows): it draws up to one less than there are, so no computer is a Walter or an Anne and no computer's ship an Enterprise, Nightmare, Hardy or Berry.
@@ -460,7 +460,7 @@ DOS 2.0 in DOSBox, its dice pinned, against the remake with the same dice: 225 t
   2.0.1 and the Amiga (its code read); the older rulesets all have it now. It showed in one of 2.0.1's turns once every person's reports were compared, not only the first's.
 - **A view of the last star could be read wrong** (`js/ho2-save.js`): whether a record's last word is ciphered was told by its look; it goes by the length.
 
-**Windows 2.0 the same day** (`emulators/dosbox-win31`, its `RND` pinned in memory): 230 turns of sixteen games, 2010 to 2500, all exact, so its rules are DOS's (`node tools/save-turns.js win20`; private repo, `audit/win-2.0/pinned-2026-12-24/`).
+**Windows 2.0 the same day** (`emulators/dosbox-win31`, its `RND` pinned in memory): 235 turns of eighteen games, 2010 to 2500, all exact, so its rules are DOS's (`node tools/save-turns.js win20`; private repo, `audit/win-2.0/pinned-2026-12-24/`).
 One thing of the original's: **Windows misreads the end of a DOS file's records** (`FUN_1050_26e4`). It works out how much is ciphered from its own lengths, rounded up to 32 bytes, so a record's last two or four bytes come out wrong when it fills its room. What that hits, seen in real Windows (24 Dec 2026):
 
 - **A player whose budget list is exactly full, with an odd number of rows, loses the last colony, which is the home world.** The row's star reads as 21223 or the like; the row takes part in one turn and is then dropped. The galaxy goes on showing the star as theirs (`ghost20` in the remake), but it earns nothing, isn't counted, and has no power. Six players in three games.
@@ -476,4 +476,13 @@ The other way there is no fault: the remake writes Windows' own form when it is 
 - **Save Game can leave out a fleet's order just given.** Three times (twice in DOS, once in Windows) the file written by Ctrl+S after the order had no destination for the fleet, though the panel said "Departing to". Closing the game and answering Yes wrote it. The remake saves the order either way.
 - **A type a person names goes into the program's names file at once**, and changes the names the computers draw in that very game. The person's fighter "Sword" made a computer's next one a Lance. The remake does the same (`G.opts.namesKept`); `tools/save-compare-20.js` takes the file's names from `<game>-F<dice>.names.json` beside the saves.
 
-Not tried: gifts, messages and alliances by hand, a building queue in Windows, several people giving orders; a person's name that differs from a computer's in capitals only, which the PC takes for the same and the remake doesn't.
+**Two people at one machine, 24 Dec 2026:** two games of two people and two computers, played by hand in each program (`two` in DOS, 2140 to 2230, 9 turns; `twow` and `twox` in Windows, 2140 to 2190, 5 turns; all exact): each gives orders and hands over, sends messages to the other and to the computers (ten in one turn in `twox`), attacks the other's worlds, and in Windows builds from a queue of two types. Learnt from it:
+
+- **Messages are told in the program's order of players**, each reader's own sent ones among them. The remake told them in the order people sit in an opened game (now `E.deliverCanned`'s order in `js/rules-dos.js`).
+- **Computers don't answer or heed messages:** their turns are the same after nine of them.
+- **There are no gifts and no alliances in 2.0:** neither program has the words or the menu items. Send Message is all: I Like, I Don't Like and I Own, of a planet or a player.
+- **DOS 2.0 hangs when an eleventh message is begun** (its bug, not copied): "Sorry, you can only send ten messages per turn." comes up, and after OK the program answers no key or mouse (seen 4 times; the window's setup, `FUN_a000_f10f`, closes itself while it is still being made). Windows says the same and goes on. So does the remake.
+- **A computer isn't given a person's name even in other capitals** (`FUN_1040_4028` @1040:4028 puts both in capitals before it compares): "MARY" keeps a computer from being Mary. The remake compared letter for letter until now (`nameIn` in `js/engine.js`, the PC's 2.0 only). From the code; not tried in the running program.
+- **A person's metal for defence rises after a battle at a colony of theirs**, as a computer's does (`FUN_1018_260b`; found by the Amiga's turns, `docs/game-file-20.md`). It counts only once the computer plays for them.
+
+Not tried: two people in the same game on two machines (the originals' network play).

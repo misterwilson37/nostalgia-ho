@@ -271,7 +271,7 @@ function reword(G, text, lang) {
 
 // Mac 4.0.5 plays 4.0.5's game (js/rules-405.js), with the differences above
 E.registerRules('mac405', Object.assign({}, W, {
-  login: Object.assign({}, W.login, { fold: true, wrong: 'Sorry, but that is not the correct password for “%s”. Please try again.', empty: 'Please enter your name and an optional password in the spaces provided.' }), // (CheckPassword @1440d4: EqualString, capitals and accents the same)
+  login: Object.assign({}, W.login, { fold: true, prefs: null, wrong: 'Sorry, but that is not the correct password for “%s”. Please try again.', empty: 'Please enter your name and an optional password in the spaces provided.' }), // (CheckPassword @1440d4: EqualString, capitals and accents the same)
   reword,
   boxBeforeReport: true, // GoToNextAnnouncement @152184: DoMessageAction, then the bubble and its sound
   // CONFIRMED (InitStarsList and the preferences' 'Stup' 1000, +0x8e = 2): the Mac keeps the Sort By choice; Windows' new game sets it back
