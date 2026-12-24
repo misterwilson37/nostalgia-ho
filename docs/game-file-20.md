@@ -622,6 +622,21 @@ without one gets a plain one). Check: `node tools/login-check.js`. The Amiga has
 
 **2.0's** (24 Dec 2026): the name takes 15 letters (Windows' field what fits in it, 28 of the alphabet; the remake's 15), the password 8. The box opens empty and comes back empty after an alert, which stands alone, the box gone behind it. DOS and Windows dim OK until a name is typed and have Info…, which shows Game Info and puts the name picked there in the field (DOS opens with the first person picked, Windows with nobody); Mac 2.0.1's OK without a name is Cancel, and its Join window opens with the skill and sex last chosen. The passwords are at +0x156 + 9i of the header in all four, read and written; a file the remake wrote with a password was opened in the running DOS 2.0 and Windows 2.0: a wrong password refused, the right one, in small letters, let in (captures: private repo, `audit/dos-2.0.1/login-2026-12-24/`, `audit/win-2.0/login-2026-12-24/`). Mac 2.0.1 from its code and Jake's shots 007 and 008 of its two windows; its login was not run. **Kept different:** in the year 2000 one more person could join from the box, and here the people are New Game's; behind the Windows box the remake's screen is black, not the empty main window.
 
+**The computers' reports (24 Dec 2026).** `AddNewMessage` (Mac 2.0.1 @130fba, 1.2 @131052, the Amiga's `FUN_0010e2d8`) takes any player's record, so a computer's list grows as a person's does. The remake
+sent computers none, and its files left their lists as they were when opened; the comparisons looked at the people's words only, so "exact in every field" was said without those lists. Now a ruleset with `computerReports`
+(1.0, 1.2, 2.0.1, DOS and Windows, the Amiga) keeps them for every player (nothing shows a computer's), the readers and writers take them, and `tools/save-compare-20.js` and `tools/save-compare-amiga.js` compare **every
+record of every player's list**: its code, its two numbers, and the text or the first three words after them, those left over from an older report included. All 811 turns of 1.2F, 2.0.1, DOS and Windows 2.0 are exact, and the Amiga's
+17 too. A battle's number is compared as which fight it was, since the Mac draws it at random; who is out and who has won are left out where the original hadn't told the person yet (it does as the
+turn is opened). It found, in the remake:
+- reports 1009 and 1035 (a colony destroyed, an attack held off) lacked two words of their record, the ships lost and the battle (`MakeResultMessages` @d285e), and a meteor's 1009 was given a word where the program leaves what was there;
+- on the Mac, what an older report left behind a new one was written in the wrong shape (a Pascal text read as words);
+- 1.2, 2.0.1, DOS, the Amiga: a computer's fleet sent by a colony's route that it can't fly itself stays with report 1023, "can no longer reach", which wasn't there; and that report now stands among the arrivals in the order the fleets move, for people too;
+- ships in a changed file at a star their player hasn't explored: the report that they explored it (`ExploreStar` @a32d8);
+- a computer's fleets marked for scrapping in a changed file went after its ship types, not before;
+- 2.0.1: the name a meteor's report gives was looked up by the remake's number of a player, not the file's.
+
+Not tried: the written files opened in the originals again since the change (the records have the form the people's already had there).
+
 **Run them all again after any change to the rules, the engine or the save readers: `node tools/save-turns.js`** (24 Dec 2026; `12`, `mac20`, `301`, `405`, `win405`, `mac401`, `301p`, `405p`, `mac401p`, `win405p`, `301o`, `405o`, `301n`, `405n`, `dos`, `win20`, `505`, `505o`, `505p` or `palm` for one of them; the p's are those of several people, the o's the originals' own games, the n's a network's, 505o a person's orders, 505p several people's). It unpacks the kept saves and plays all 2,664 turns, four games at a
 time, in about a minute, and says which field of which turn differs. A new version's saves are a line in its `SETS`. The originals' files are in the private repo (`audit/mac-1.2F/pinned-2026-12-23/saves.tar.xz`, `audit/mac-2.0.1/pinned-2026-12-24/saves.tar.xz`, `audit/mac-3.0.1/pinned-2026-12-23/saves.tar.xz`, `audit/mac-4.0.5/pinned-2026-12-24/saves.tar.xz`).
 
@@ -664,8 +679,8 @@ time, in about a minute, and says which field of which turn differs. A new versi
   the class word singular), the year report's long at +4 only in English (the 2.1's; the 2.0 writes the word alone), and report 35 the
   three words MakeResultMessages leaves on its stack (the attacker, 0, the battle). With dice pinned every report record of DEMARS's 9
   turns and AUTO's 8 agrees with the original's (`tools/save-compare-amiga.js` compares them). Not tried: the English 2.1's lists
-  (no pinned saves of it). Open: a computer's list stays as the file had it: the original adds reports to the computers' records too
-  (André's grows each year), but the remake sends computers none (`js/engine.js` msg). ~~Its battles~~ written 24 Dec 2026 for a duel
+  (no pinned saves of it). ~~Open: a computer's list stays as the file had it~~ done 24 Dec 2026: every player's list, below
+  ("The computers' reports"). ~~Its battles~~ written 24 Dec 2026 for a duel
   fought from a seed with the Amiga's generator ("Comparing games exactly", the Amiga); ~~in play that waits on `duelSeed: 'amiga'` in `js/rules-amiga.js` (rules-dos can do it since 24 Dec 2026)~~ set 24 Dec 2026.
 - ~~The money gap of $3,915 in one turn~~ found 24 Dec 2026 with fixed dice: the Amiga truncates the logarithm in the income ("Comparing
   games exactly", the Amiga); the fix is in rules-dos's `incomeU`, given to Jake for job 3. The shields level: not seen yet in the fixed-dice turns.

@@ -487,6 +487,17 @@ missing, rather than claim it. Mac 1.0 (`10`) is 1.2's ruleset copied (js/rules-
 | ios | `scrapWhole` | the engine's `scrapFleet` keeps a fraction of the metal | unused: the engine's `scrapFleet` isn't reached (see `scrapAt`) |
 | android | `scrapTypeReport` | 5.0.5's words (STR# 6020 #21) | verified: as iOS |
 | android | `fleetsNewestFirst` | the fleets leave and arrive in the order they were made, all players' together | not checked: the hook is 2.0's (`MoveShips`, 1.2F @a20ee, goes through each player's list, the newest fleet first; 23 Dec 2026), and it changes only the order of the travel reports |
+| 301 | `computerReports` | the engine keeps no list for a computer | verified: it keeps them itself (`tellComputer`, `js/rules-301.js`), for its saved file (24 Dec 2026) |
+| 405 | `computerReports` | a computer player is sent no reports | verified: its writer (`js/ho4-save.js`) keeps the file's list and adds the reports a computer answers (`MsgReactDetermineAllies`); the rest are nowhere shown (24 Dec 2026) |
+| mac405 | `computerReports` | a computer player is sent no reports | verified: its writer (`js/ho4-save.js`) keeps the file's list and adds the reports a computer answers (`MsgReactDetermineAllies`); the rest are nowhere shown (24 Dec 2026) |
+| original | `computerReports` | a computer player is sent no reports | not checked: the hook is the 2.0 family's, for its saved files; it changes nothing in play (24 Dec 2026) |
+| palm | `computerReports` | a computer player is sent no reports | not checked: the hook is the 2.0 family's, for its saved files; it changes nothing in play (24 Dec 2026) |
+| ios | `computerReports` | a computer player is sent no reports | not checked: the hook is the 2.0 family's, for its saved files; it changes nothing in play (24 Dec 2026) |
+| android | `computerReports` | a computer player is sent no reports | not checked: the hook is the 2.0 family's, for its saved files; it changes nothing in play (24 Dec 2026) |
+| original | `leaving` | nothing is looked at as one fleet leaves | unused: only asked with `fleetsNewestFirst` |
+| palm | `leaving` | nothing is looked at as one fleet leaves | unused: only asked with `fleetsNewestFirst` |
+| ios | `leaving` | nothing is looked at as one fleet leaves | unused: only asked with `fleetsNewestFirst` |
+| android | `leaving` | nothing is looked at as one fleet leaves | unused: only asked with `fleetsNewestFirst` |
 | android | `scrapWhole` | the engine's `scrapFleet` keeps a fraction of the metal | unused: the engine's `scrapFleet` isn't reached (see `scrapAt`) |
 | 10 | `battleText` | the engine's battle report wording | unused: as 1.2, its battles write their own reports |
 | 10 | `checkEveryStep` | the winner on the last step | unused: one step a turn (as 1.2) |

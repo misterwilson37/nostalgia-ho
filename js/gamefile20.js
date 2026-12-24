@@ -273,7 +273,7 @@ function reports20(HO, G, F, byBtl, warn) {
   const H2 = (typeof window !== 'undefined' && window.HO2SAVE) || (typeof require === 'function' ? require('./ho2-save.js') : null);
   if (!H2 || !H2.reportOf) { warn.push('the reports: js/ho2-save.js is not loaded'); return; }
   const bad = new Set(), ref = { player: (q) => G.players[q], battle: (q) => byBtl[q] && byBtl[q].id };
-  for (let i = F.gms.computers; i < F.gms.players; i++) {
+  for (let i = 0; i < F.gms.players; i++) { // (the computers' lists too: rs.computerReports)
     const P = F.players[i].plr, p = G.players[i]; if (!P || !p) continue;
     const n = Math.max(0, Math.min(50, P.nReports)), R = P.reports;
     p.inbox = []; p.reportLog = [];
@@ -469,11 +469,11 @@ function recordA(HO, G, p, m, own, bnum, de) {
   const star = (x) => { const s = G.stars.find(y => y.name === x); return s ? s.id : st; };
   const label = (x) => { const n = /^one /i.test(x) ? 1 : parseInt(x, 10) || 0; for (const d of p.designs) if (rs.shipsDesc(G, d, n) === x) return fleetTextA(d, n, de); return x; };
   const battle = m.battle != null ? bnum(m.battle) : 0;
-  const TECH = ['Range', 'Speed', 'Weapons', 'Shield', 'Miniaturization'];
+  const TECH = ['Range', 'Speed', 'Weapons', 'Shield', 'Miniaturization'], wi = rs.welcome.findIndex(w => w[0] === t); if (wi >= 0 && wi < 2) return [wi, 0, 0, null]; // (the two credits every list begins with)
   if ((r = /^Your (\w+) Technology has reached level (\d+)\.$/.exec(t)) && TECH.includes(r[1])) return [2 + TECH.indexOf(r[1]), +r[2], 0, null];
   if ((r = /^The game has been updated to the year (\d+)\.$/.exec(t))) return [10, +r[1], de ? 0 : +r[1], null];
   if (/^You have abandoned /.test(t)) return [7, st, 0, null];
-  if ((r = /^(.*) destroyed your colony at /.exec(t))) return [9, st, battle, [who(r[1])]];
+  if ((r = /^(.*) destroyed your colony at /.exec(t))) return [9, st, battle, battle ? [who(r[1]), 0, battle] : null]; // (a meteor's gives no words: the ones that were there name someone)
   if (/ is not receiving sufficient funds to support itself\.$/.test(t)) return [11, st, 0, null];
   if (/^Warning: you are terraforming /.test(t)) return [13, st, 0, null];
   if (/^You have completely terraformed /.test(t)) return [14, st, 0, null];
@@ -497,7 +497,7 @@ function recordA(HO, G, p, m, own, bnum, de) {
   // (35: MakeResultMessages, the 2.0's FUN_0011f53e, copies its three words from the stack: the attacker, then what the attacker's own
   // report (0x22) left there, the defender's ships lost (0: this report goes only to a defender with no ships) and the battle's number;
   // where the attacker got no report the two are left from before, which nothing can know: AUTO 2040 to 2050 has 0 and 2)
-  if ((r = / successfully defended itself against an enemy attack from (.*)\.$/.exec(t))) return [35, st, battle, [who(r[1]), 0, battle]];
+  if ((r = / successfully defended itself against an enemy attack from (.*)\.$/.exec(t))) return [35, st, battle, [who(r[1]), m.lost || 0, battle]];
   if ((r = /^You have recovered (.*) metal from the battle at /.exec(t))) return [51, st, digitsA(r[1]), null];
   if ((r = /^(.*) metal has fallen onto .* from your recent battle\.$/.exec(t))) return [52, st, digitsA(r[1]), null];
   if ((r = /^Oh no! (.*) people were killed when a heavy meteor shower /.exec(t))) return [53, st, digitsA(r[1]), null];
@@ -754,7 +754,7 @@ function fromRemake(HO, G, le) {
     }
   }
   // the people's reports after a turn played here: the file's as they were, then the turn's (js/gamefile20.js reportsAfter)
-  if (!le && !same && G.year > 2000) order.forEach((p, i) => { if (p.human) reportsAfter(HO, G, p, players[i].plr, own, (id) => { const r = G.battles.find(b => b.id === id); return r ? nums.get(r) || r.n20 || 0 : 0; }); });
+  if (!le && !same && G.year > 2000) order.forEach((p, i) => { if (p.human || (p.reportLog || []).concat(p.inbox || []).length) reportsAfter(HO, G, p, players[i].plr, own, (id) => { const r = G.battles.find(b => b.id === id); return r ? nums.get(r) || r.n20 || 0 : 0; }); });
   return { le: false, name: G.galaxyName || 'Galaxy', gms, glx, players, battles };
 }
 // the decoded records -> bytes (the Amiga's layout; le: a PC's)
