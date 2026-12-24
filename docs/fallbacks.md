@@ -79,18 +79,24 @@ business; the DOS 2.0 "Inherited rules audit" covers them for 2.0.
 
 | Ruleset | Hook | Engine default | Status |
 |---|---|---|---|
+| 12 | `placeFleet` | no list of places is stored; the order is the ruleset's `fleetList`, or the order the fleets were made | not a rule of its own: the hook only stores a list for 4.0.5, whose satellites stand apart (`FUN_00415db0`, Mac `NewFleet` @f000c); nothing about this version's order was changed or re-read for it (24 Dec 2026) |
 | 12 | `playsOn` | a won game goes on, and so does one where every human is out | verified: `CheckForWinner @a4948`, `CheckEndGame @100702`: the winner and the year are stored once and nothing stops the next turn (24 Dec 2026) |
 | 12 | `battleText` | the engine's battle report wording | unused: 1.2's battles (2.0's `battle20`) write their own reports (`reported: true`) |
+| dos | `placeFleet` | no list of places is stored; the order is the ruleset's `fleetList`, or the order the fleets were made | not a rule of its own: the hook only stores a list for 4.0.5, whose satellites stand apart (`FUN_00415db0`, Mac `NewFleet` @f000c); nothing about this version's order was changed or re-read for it (24 Dec 2026) |
 | dos | `playsOn` | a won game goes on, and so does one where every human is out | verified: `FUN_1040_3fa6`, `FUN_1050_09e3`: the winner and the year are stored once and nothing stops the next turn (24 Dec 2026) |
 | dos | `battleText` | the engine's battle report wording | unused: `battle20` writes 2.0's reports (`reported: true`) |
+| 301 | `placeFleet` | no list of places is stored; the order is the ruleset's `fleetList`, or the order the fleets were made | verified: `NewFleet` @130004 stops at the first fleet of its class or a later one, with no exception for satellites, which js/rules-301.js `fleetList` gives by class, the newest first |
 | 301 | `playsOn` | a won game goes on, and so does one where every human is out | verified: `CheckForWinner @a731a`, `CheckEndGame @12085a`: the winner and the year are stored once and nothing stops the next turn (24 Dec 2026) |
 | 301 | `battleText` | the engine's battle report wording | unused: 3.0.1's `battle` writes its own (`reported: true`) |
 | 405 | `playsOn` | a won game goes on, and so does one where every human is out | verified: `FUN_0043bf98`, `FUN_0047fd97`: the winner and the year are stored once and nothing stops the next turn (24 Dec 2026) |
 | 405 | `battleText` | the engine's battle report wording | unused: 4.0.5's `battle` writes its own (`reported: true`) |
+| original | `placeFleet` | no list of places is stored; the order is the ruleset's `fleetList`, or the order the fleets were made | not a rule of its own: the hook only stores a list for 4.0.5, whose satellites stand apart (`FUN_00415db0`, Mac `NewFleet` @f000c); nothing about this version's order was changed or re-read for it (24 Dec 2026) |
 | original | `playsOn` | a won game goes on, and so does one where every human is out | verified: `FUN_1007acf0`: the winner and the year are stored once and nothing stops the next turn (24 Dec 2026) |
 | original | `battleText` | the engine's battle report wording | unused: `battle505` fights and reports every battle itself and returns nothing |
+| palm | `placeFleet` | no list of places is stored; the order is the ruleset's `fleetList`, or the order the fleets were made | not a rule of its own: the hook only stores a list for 4.0.5, whose satellites stand apart (`FUN_00415db0`, Mac `NewFleet` @f000c); nothing about this version's order was changed or re-read for it (24 Dec 2026) |
 | palm | `playsOn` | a won game goes on, and so does one where every human is out | verified: `FUN_000586fc`: the winner and the year are stored once and nothing stops the next turn (24 Dec 2026) |
 | palm | `battleText` | the engine's battle report wording | unused: 5.0.5's `battle505` (same code) |
+| mac20 | `placeFleet` | no list of places is stored; the order is the ruleset's `fleetList`, or the order the fleets were made | not a rule of its own: the hook only stores a list for 4.0.5, whose satellites stand apart (`FUN_00415db0`, Mac `NewFleet` @f000c); nothing about this version's order was changed or re-read for it (24 Dec 2026) |
 | mac20 | `playsOn` | a won game goes on, and so does one where every human is out | verified: `CheckForWinner @a404a`, `CheckEndGame @10070c`: the winner and the year are stored once and nothing stops the next turn (24 Dec 2026) |
 | mac20 | `battleText` | the engine's battle report wording | unused: 2.0's `battle20` (rules-dos), which the Mac code is (`DoBattleStage` @d0004 … `ResolveVictorFleetsAtStar` @d39c6, dos-findings) |
 | mac405 | `playsOn` | a won game goes on, and so does one where every human is out | verified: `CheckForWinner @d2022`, `CheckEndGame @e0280`: the winner and the year are stored once and nothing stops the next turn (24 Dec 2026) |
@@ -107,6 +113,7 @@ business; the DOS 2.0 "Inherited rules audit" covers them for 2.0.
 | 405 | `msgText` | every message as the rules wrote it | verified: each ruleset writes its version's own wording (4.0.5's, rules-405); only the iOS game reworded the same texts (`rs.msgText`, iOS below) |
 | mac405 | `msgText` | every message as the rules wrote it | verified: each ruleset writes its version's own wording (4.0.5's, rules-405); only the iOS game reworded the same texts (`rs.msgText`, iOS below) |
 | original | `msgText` | every message as the rules wrote it | verified: each ruleset writes its version's own wording (STR# 6020 through `js/data.js`); only the iOS game reworded the same texts (`rs.msgText`, iOS below) |
+| 10 | `placeFleet` | no list of places is stored; the order is the ruleset's `fleetList`, or the order the fleets were made | not a rule of its own: the hook only stores a list for 4.0.5, whose satellites stand apart (`FUN_00415db0`, Mac `NewFleet` @f000c); nothing about this version's order was changed or re-read for it (24 Dec 2026) |
 | 10 | `playsOn` | a won game goes on, and so does one where every human is out | as 1.2, and the manual leaves the winning to the player (24 Dec 2026) |
 | 10 | `pickStarNames` | the star names (the version's list and the kept names) shuffled, each star taking the next | as 1.2, verified in kind below (no 1.0 program survives to read; 22 Dec 2026) |
 | 12 | `pickStarNames` | the star names (the version's list and the kept names) shuffled, each star taking the next | verified in kind (22 Dec 2026): 1.2F's `GiveStarsValues` @e14ae draws RND(1, 190 + kept) again while that number is taken; 1 to 190 are STR# 1003's names, above that the kept names, STR# 2005 from its first; cut to 7 letters. Every name can be dealt, each star an unused one: a shuffle deals alike |
@@ -117,8 +124,10 @@ business; the DOS 2.0 "Inherited rules audit" covers them for 2.0.
 | mac405 | `pickStarNames` | the star names (the version's list and the kept names) shuffled, each star taking the next | verified in kind: as 405 |
 | original | `pickStarNames` | the star names (the version's list and the kept names) shuffled, each star taking the next | verified in kind (22 Dec 2026): `FUN_1006f280` puts the kept names first, draws each other star's name RND(0, count - 1) again while an earlier star has it, then swaps each place with a random one; the engine's `put` path does the same in kind (js/engine.js) |
 | palm | `pickStarNames` | the star names (the version's list and the kept names) shuffled, each star taking the next | verified in kind: `FUN_00025f4a` as 5.0.5 (palm-findings) |
+| ios | `placeFleet` | no list of places is stored; the order is the ruleset's `fleetList`, or the order the fleets were made | not a rule of its own: the hook only stores a list for 4.0.5, whose satellites stand apart (`FUN_00415db0`, Mac `NewFleet` @f000c); nothing about this version's order was changed or re-read for it (24 Dec 2026) |
 | ios | `playsOn` | a won game goes on, and so does one where every human is out | verified: `FUN_10002dca8`: the winner and the year are stored once and nothing stops the next turn (24 Dec 2026) |
 | ios | `pickStarNames` | the star names (the version's list and the kept names) shuffled, each star taking the next | verified in kind: as 5.0.5, rand(0, count - 1) again while taken, then shuffled, kept names first (ios-findings, "Star names") |
+| android | `placeFleet` | no list of places is stored; the order is the ruleset's `fleetList`, or the order the fleets were made | not a rule of its own: the hook only stores a list for 4.0.5, whose satellites stand apart (`FUN_00415db0`, Mac `NewFleet` @f000c); nothing about this version's order was changed or re-read for it (24 Dec 2026) |
 | android | `playsOn` | a won game goes on, and so does one where every human is out | same as iOS (the rule core is the same source) (24 Dec 2026) |
 | android | `pickStarNames` | the star names (the version's list and the kept names) shuffled, each star taking the next | verified in kind: as ios |
 
@@ -298,6 +307,7 @@ Windows program's routine for routine (`docs/coverage-amiga20.md`), so its defau
 
 | Ruleset | Hook | Engine default | Status |
 |---|---|---|---|
+| amiga | `placeFleet` | no list of places is stored; the order is the ruleset's `fleetList`, or the order the fleets were made | not a rule of its own: the hook only stores a list for 4.0.5, whose satellites stand apart (`FUN_00415db0`, Mac `NewFleet` @f000c); nothing about this version's order was changed or re-read for it (24 Dec 2026) |
 | amiga | `playsOn` | a won game goes on, and so does one where every human is out | as dos (the Amiga routine is Windows' namesake) (24 Dec 2026) |
 | amiga | `battleText` | the engine's battle report wording | as dos (the Amiga routine is Windows' namesake, compared: `docs/coverage-amiga20.md`): unused: `battle20` writes 2.0's reports (`reported: true`) |
 | amiga | `buildFailed` | a purchase that fails for metal or money ends the order and leaves nothing behind | as dos (the Amiga routine is Windows' namesake, compared: `docs/coverage-amiga20.md`): not read: whether this version's failed purchase uses anything up (5.0.5's, the Palm's and iOS's still take a building place: js/rules-original.js buildFailed505, 9 Dec 2026) |

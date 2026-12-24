@@ -272,6 +272,7 @@ E.registerRules('mac405', Object.assign({}, W, {
   reword,
   boxBeforeReport: true, // GoToNextAnnouncement @152184: DoMessageAction, then the bubble and its sound
   // CONFIRMED (InitStarsList and the preferences' 'Stup' 1000, +0x8e = 2): the Mac keeps the Sort By choice; Windows' new game sets it back
+  satellitesLast: true, // (NewFleet @f000c: js/rules-405.js fleetList)
   exploredList: Object.assign({}, W.exploredList, { sortReset: false }),
   // CONFIRMED (GiveTurnEndedWarning @171f80 and its callers): the Mac beeps at the first two refusals and shows STR# 6180.25 at
   // the third (StandardAlert), the count starting again; it checks the budget bars (DoHBarClick @514e2), the research window

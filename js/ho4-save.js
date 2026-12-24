@@ -238,7 +238,7 @@ let convert = function (M, opts = {}) {
       const beyond = () => next === fin || fin < 0 ? null : rs.path301(G, id, next, fin, d.R, d.R) || [fin];
       if (g.star == null) { const leg = f(0x10); Object.assign(g, { from: f(12), to: next, dist: leg, legFuel: leg, prog: Math.max(0, (Math.ceil(leg / Math.max(1, d.V)) - f(0x12)) * d.V), path: beyond(), routeTo: fin >= 0 ? fin : next }); }
       else if (fin >= 0) { g.dest = next >= 0 ? next : null; g.path = next >= 0 ? beyond() : [fin]; g.routeTo = fin; }
-      G.fleets.push(g);
+      G.fleets.push(g); (p.fleetOrder = p.fleetOrder || []).unshift(g.id);
     }
     // the ships built this turn (a row's count, BuildAShip @f2ac6): what each cost, so that they can be taken back
     for (const [sid, n] of built) { let k = 0; for (const [d, c] of fresh[sid] || []) for (let j = 0; j < c && k < n; j++, k++) { const o = KIND + SHIP * p.designs.indexOf(d); p.spentThisTurn.push({ did: d.id, sid, money: l(o + (d.built <= c && j === 0 ? 12 : 16)), metal: l(o + 20) }); } while (k++ < n) p.spentThisTurn.push({ did: null, sid, money: 0, metal: 0 }); }
@@ -391,11 +391,8 @@ function build(G, kept) {
     });
     // the fleets: by class, the newest first, one type each
     const fleets = []; for (const f of G.fleets) if (f.owner === p.id) for (const k in f.ships) { const d = designOf(p, k), t = ks.indexOf(d); if (d && t >= 0 && f.ships[k] > 0) fleets.push({ f, d, t, key: f.id + ' ' + k }); }
-    // the list's order: the file's own fleets as they stood (read with the last first: their numbers fall), then each new one in front of the first of its class or a later one (NewFleet @f000c); Windows' passes over satellites
-    // there (FUN_00415db0), so its list isn't always in the order of the classes
-    const at0 = 5000 + 1000 * N[p.id], old = (e) => kept && e.f.id >= at0 && e.f.id < at0 + 1000, L = fleets.filter(old).sort((a, b) => b.f.id - a.f.id);
-    for (const e of fleets.filter(e => !old(e)).sort((a, b) => a.f.id - b.f.id)) { const c = kindNo(e.d), i = L.findIndex(x => kindNo(x.d) >= c && !(WIN && x.d.type === 'satellite')); L.splice(i < 0 ? L.length : i, 0, e); }
-    fleets.splice(0, fleets.length, ...L);
+    // the list's order (rs.fleetList: NewFleet @f000c, FUN_00415db0)
+    { const at = new Map(rs.fleetList(G, p).map((f, i) => [f.id, i])); fleets.sort((a, b) => at.get(a.f.id) - at.get(b.f.id)); }
     for (const e of fleets) {
       const { f, d, t } = e, fly = f.to != null, fin = fly ? (f.routeTo != null ? f.routeTo : f.path && f.path.length ? f.path[f.path.length - 1] : f.to) : f.routeTo != null && (f.path || f.dest != null) ? f.routeTo : f.dest != null ? f.dest : -1, next = fly ? f.to : f.dest != null ? f.dest : fin >= 0 && f.path && f.path.length ? f.path[0] : fin, V = Math.max(1, d.V);
       const legs = fin < 0 ? [] : [next].concat(f.path || []).filter((q, j, L) => q != null && L.indexOf(q) === j), far = (a, b) => HO.starDist(G, a, b); let at = fly ? f.from : f.star, dist = 0, turns = 0, leg = 0, left = 0;

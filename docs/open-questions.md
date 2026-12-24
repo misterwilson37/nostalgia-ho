@@ -110,7 +110,7 @@ Where a browser can't do what the original did, or the remake had to pick.
   - Mac 3.0.1, Mac and Windows 4.0.5: a winner who ended the turn without his You Won window and star gets them when the next turn opens
     (`@12085a`, `@e0280`, `FUN_0047fd97`).
   - Mac 5.0.5, Palm, iOS and Android: he gets the win's report again every year until its window has been shown (`FUN_1007acf0`,
-    `FUN_000586fc`, `FUN_10002dca8`; Android as iOS, whose rule core it shares: not read again for this).
+    `FUN_000586fc`, `FUN_10002dca8`; Android's own, read 24 Dec 2026: `FUN_001cc904`, the flag +0xa7, and no gate in `-[SimpleServer endTurn]` 0x1e7b88).
   - The turn time limit stops counting for good (4.0.5 `@111944`, `FUN_00415220`; 5.0.5 `FUN_10066260`).
   - When every human is out the computers play on too, in every version (nothing in these routines ends the game). The Mac 1.0 rules
     follow 1.2's.

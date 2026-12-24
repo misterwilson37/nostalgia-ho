@@ -89,6 +89,10 @@ window.HOTHEME = {
     if (/^Spaceward Ho! by/.test(t)) return R('b3115', 'click');
     if (m.hint) return R('b3170', 'click'); // a help message, report 24 (FUN_0046f8cc: 3170)
     if (/^Click here/.test(t)) return R('b3116', 'click');
+    // GetIconID @151682, FUN_0046f8cc: the messages you sent have the scroll as the ones you got do ("You told ...", 0x41e-0x42b); one
+    // in words of your own, either way ("... says: ...", "Your message to ...", 0x41d, 0x42d), your own world
+    if (/^Your message to /.test(t) || (m.chat && / says: /.test(t))) return R(own, 'click');
+    if (m.quiet && /^You (told|said ["“]) ?/.test(t)) return R('b3161', 'click');
     if (tech >= 0) return R('b' + (3100 + tech), 'burst');
     if (/radical|scientists|discover/i.test(t)) return R('b3105', 'burst');
     if (/^Year \d+|updated to the year/.test(t)) return R('b3111', 'click');

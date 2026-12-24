@@ -106,6 +106,10 @@ window.HOMAC4 = {
     if (/^Artwork by/.test(t)) return R('i3116', 7001); // (shot 008)
     if (m.hint) return R('i3170', 7001); // a help message, report 24 (GetIconID @151682: 3170)
     if (/^Click here/.test(t)) return R('i3116', 7001);
+    // GetIconID @151682, FUN_0046f8cc: the messages you sent have the scroll as the ones you got do ("You told ...", 0x41e-0x42b); one
+    // in words of your own, either way ("... says: ...", "Your message to ...", 0x41d, 0x42d), your own world
+    if (/^Your message to /.test(t) || (m.chat && / says: /.test(t))) return R(own, 7001);
+    if (m.quiet && /^You (told|said ["“]) ?/.test(t)) return R('i3161', 7001);
     if (tech >= 0) return R('i' + (3100 + tech), 2000);
     if (/radical|scientists|discover/i.test(t)) return R('i3105', 2000);
     if (/^Year \d+|updated to the year/.test(t)) return R('i3111', 7001);

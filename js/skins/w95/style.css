@@ -234,6 +234,9 @@ html.w95win #w95report .rl { list-style: none; margin: 0; padding: 0; height: 10
   border: 1px solid; border-color: #808080 #fff #fff #808080; }
 html.w95win #w95report .rl li { display: flex; align-items: flex-start; gap: 3px; min-height: 32px; cursor: default; }
 html.w95win #w95report .rl li img { width: 32px; height: 32px; flex: none; image-rendering: pixelated; }
+html.w95win #w95report .rl li .ri { position: relative; width: 32px; height: 32px; flex: none; }
+html.w95win #w95report .rl li .ri i { position: absolute; left: 8px; top: 8px; width: 16px; height: 16px; background: center / 16px 16px no-repeat; image-rendering: pixelated; }
+html.w95win #w95report .rl li .ri.gone::after { content: ''; position: absolute; inset: 0; background: linear-gradient(45deg, transparent calc(50% - 1px), #000 calc(50% - 1px) calc(50% + 1px), transparent calc(50% + 1px)), linear-gradient(-45deg, transparent calc(50% - 1px), #000 calc(50% - 1px) calc(50% + 1px), transparent calc(50% + 1px)); }
 html.w95win #w95report .rl li .rt { padding-top: 1px; }
 /* unit 6: the menus (shots 032-050): the key equivalents in a column at the right; Hide Information takes the column away */
 html.w95win #menubar .dropdown button { display: flex; align-items: baseline; gap: 0; }

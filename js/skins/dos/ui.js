@@ -53,7 +53,7 @@ const ICONS301 = [
 function look301(m, t) {
   for (const [re, n] of ICONS301) if (re.test(t)) return n;
   if (/^You have just surrendered|^You have abandoned|has revolted|people have revolted|sociologists|spies have stolen|alliance will win/.test(t)) return 'own';
-  if (m.chat) return 3161;
+  if (m.chat || (m.quiet && /^You (told|said ) ?/.test(t))) return 3161; // (GetIconID @161216: its default, the messages got and sent)
   return null;
 }
 // 4.0.5's, for reports 3.0.1 has no picture for (js/skins/mac4/ui.js

@@ -404,15 +404,24 @@ function shuffleHomes(G, k) {
 // players in that order; the remake numbers humans first, so the turn's own
 // loops go computers first, then humans.
 const order405 = (G) => G.players.filter(p => !p.human).concat(G.players.filter(p => p.human));
-// CONFIRMED (FUN_00415db0): a player's fleet list is kept by class (Scouts,
-// Dreadnoughts, Fighters, Tankers, Colony Ships, Satellites, Biologicals), a
-// new fleet going in front of the others of its class. (4.0.5 passes over
-// satellite fleets when it looks for the place, so a satellite fleet can stay
-// behind a later class; the remake keeps the class order.)
+// CONFIRMED (FUN_00415db0; Mac NewFleet @f000c): a player's fleet list is kept
+// by class (Scouts, Dreadnoughts, Fighters, Tankers, Colony Ships, Satellites,
+// Biologicals), a new fleet going in front of the first of its class or a later
+// one. Windows passes over the satellite fleets as it looks for the place, so
+// one can stand in front of an earlier class; the Mac tests the new fleet's
+// class instead, so a new satellite fleet goes to the very end, behind the
+// Biologicals (rs.satellitesLast). p.fleetOrder is the list, as fleet numbers.
 function fleetClass(G, f) { const ds = fleetDesigns(G, f); return ds.length ? Math.min(...ds.map(d => CLASS[d.type] ?? 2)) : 0; }
 function fleetList(G, p) {
-  return G.fleets.filter(f => f.owner === p.id).sort((a, b) => fleetClass(G, a) - fleetClass(G, b) || b.id - a.id);
+  const own = new Map(G.fleets.filter(f => f.owner === p.id).map(f => [f.id, f])), last = E.rules(G).satellitesLast, L = [];
+  for (const id of p.fleetOrder || []) if (own.has(id)) { L.push(own.get(id)); own.delete(id); }
+  for (const f of [...own.values()].sort((a, b) => a.id - b.id)) { // (new ones, and all of a game begun before 24 Dec 2026)
+    const c = fleetClass(G, f), i = last && c === CLASS.satellite ? -1 : L.findIndex(x => { const k = fleetClass(G, x); return k >= c && (last || k !== CLASS.satellite); });
+    L.splice(i < 0 ? L.length : i, 0, f);
+  }
+  return L;
 }
+function placeFleet(G, f) { const p = G.players[f.owner]; p.fleetOrder = fleetList(G, p).map(x => x.id); }
 
 // ---------- the budget slots and the colony bars (as Mac 3.0.1) ----------
 // CONFIRMED (FUN_00433c52, FUN_00434dad, FUN_00437592): a share of an amount
@@ -2813,7 +2822,7 @@ E.registerRules('405', Object.assign({}, D, {
     slots: (G, put) => keptNames405(G, put),
     taken: 'Sorry, there’s already a star named “%s.”  Please pick another name.' },
   // fleets, routes and colonies
-  fleetFor, shipsAdded, builtAt, yardRoom, route, path301: path405, path405, givePath, settle, colOrder, abandon, evacuate: evacuate405, dragShare, flagScrap, flagScrapDesign, newDesign, fleetList,
+  fleetFor, shipsAdded, builtAt, yardRoom, route, path301: path405, path405, givePath, settle, colOrder, abandon, evacuate: evacuate405, dragShare, flagScrap, flagScrapDesign, newDesign, fleetList, placeFleet,
   terraLeft: (G, p, s) => bars(s)[0] !== -1, bars, setBars, slots301: slots, sortSlots301, colSlots, share20, keyPm, setKeyPm, giveBarPercent,
   // diplomacy and the end of the game (engine hooks): surrenders before pass 1,
   // the rest in pass 2

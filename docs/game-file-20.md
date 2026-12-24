@@ -132,7 +132,7 @@ The same promise again: a game begun in the Mac's 4.0.5 or in the remake goes ei
   for 0x61aa bytes (the record with 190 colonies, fleets and stars, unpacked).
 - **The History is as a PC has it**, low byte first, all through. A battle always takes 3,886 bytes (60 ship types), and a ship type's name is a C string.
 - **The words are Windows' own:** its messages (`js/rules-405.js`, `canned405`), and its technology names, one level on (its own bug).
-- **The fleets' order:** a new fleet goes in front of the first of its class or a later one, but Windows passes over satellites (`FUN_00415db0`), so its list isn't always in the order of the classes. The files are read and written that way.
+- **The fleets' order:** a new fleet goes in front of the first of its class or a later one, but Windows passes over satellites (`FUN_00415db0`), so its list isn't always in the order of the classes, and the Mac puts a new satellite fleet at the very end (`NewFleet @f000c`; until 24 Dec 2026 the Mac file was written as if by class). The files are read and written that way, and the rules keep the same list.
 - **Tried in the running program** (Windows 95 in DOSBox-X; private repo, `audit/saves-there-and-back/`):
   - a game begun in the remake, at 2300: metal, savings and income as here, reports, Compare Players and Graph History; three turns there carried out a fleet's orders and a gift of metal; read back at 2330;
   - a game begun in the program, at 2520 (11 battles, all ending here as recorded), three turns here, then there at 2550: the same figures, and a battle fought here replayed from its report (Alban, round 4, won); two turns there, read back

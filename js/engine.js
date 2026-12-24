@@ -959,15 +959,15 @@ function fleetKind(G, f) {
 }
 function addShipsToStar(G, pid, sid, d, n) {
   const sat = d.type === 'satellite', rs = rules(G);
-  let f;
+  let f, made = false;
   if (rs.fleetFor) f = rs.fleetFor(G, pid, sid, d); // the ruleset picks the fleet new ships join (null: a new one)
   else if (sat) f = G.fleets.find(x => x.owner === pid && x.star === sid && x.sat);
   else if (d.type === 'scout') f = null; // scouts get their own fleet
   else if (feature(G, 'singleTypeFleets')) // DOS 2.0: new ships join a fleet of the same type at the star
     f = G.fleets.find(x => x.owner === pid && x.star === sid && !x.sat && x.to == null && x.dest == null && fleetDesigns(G, x).every(e => e.type === d.type));
   else f = G.fleets.find(x => x.owner === pid && x.star === sid && !x.sat && x.to == null && x.newThisTurn && !fleetHas(G, x, 'scout'));
-  if (!f) f = newFleet(G, pid, sid, sat);
-  f.ships[d.id] = (f.ships[d.id] || 0) + n;
+  if (!f) { f = newFleet(G, pid, sid, sat); made = true; }
+  f.ships[d.id] = (f.ships[d.id] || 0) + n; if (made && rs.placeFleet) rs.placeFleet(G, f); // (its place in the player's list: 4.0.5)
   if (d.type === 'colony' && !rules(G).colonyShipUsedUp) f.colonists = (f.colonists || 0) + 10 * n;
   if (!sat) f.fuel = fleetMaxRange(G, f);
   if (!f.name) f.name = d.name;
@@ -1052,6 +1052,7 @@ function splitFleet(G, f, take) { // take: {did:count}
   }
   if (fleetCount(nf) === 0) { G.fleets.splice(G.fleets.indexOf(nf), 1); return null; }
   if (fleetCount(f) === 0) G.fleets.splice(G.fleets.indexOf(f), 1);
+  if (rules(G).placeFleet) rules(G).placeFleet(G, nf);
   if (rules(G).organized) rules(G).organized(G, f, null, nf);
   return nf;
 }
