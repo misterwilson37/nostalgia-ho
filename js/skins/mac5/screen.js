@@ -1933,8 +1933,14 @@ function dress(name) {
     const part = kids.slice(0, upto); pr.insertBefore(box, pr.firstChild);
     const fs = part.filter(e => e.matches('fieldset')), chks = part.filter(e => e.matches('label.chk'));
     const sp = part.find(e => e.matches('.speedrow')), sx = part.find(e => e.matches('.sexrow')), bt = part.find(e => e.matches('.btns'));
-    const put = (e, x, y, wd, h) => { if (!e) return; box.append(e); at(e, x, y, wd, h); e.classList.add('m5abs'); };
-    put(fs[0], 10, 13, 238, 116); put(sp, 267, 19, 150, 60); put(sx, 267, 110, 150, 44); put(chks[0], 19, 143, 219, 16); put(chks[1], 19, 165, 219, 16); put(fs[1], 10, 192, 238, 48); put(bt, 255, 260, 160, 22);
+    const put = (e, x, y, wd, h, c) => { if (!e) return; at(e, x, y, wd, h); e.classList.add('m5abs'); if (c) e.classList.add(c); };
+    const bx = (x, y, wd, h) => { const e = elx('div', 'm5gbox'); box.append(e); put(e, x, y, wd, h); }, group = (f, x, y) => { box.append(f); f.style.display = 'contents'; const [cap, ...ck] = f.querySelectorAll('label.chk');
+      f.querySelector('legend').style.display = 'contents'; put(cap, x + 7, y + 1, null, 16, 'm5cap'); ck.forEach((e, k) => put(e, x + 10, y + 24 + 20 * k, null, 16)); };
+    bx(9, 20, 237, 108); bx(9, 199, 237, 40); group(fs[0], 10, 13); group(fs[1], 10, 192);
+    [sp, sx].forEach(e => { box.append(e); e.style.display = 'contents'; }); const sl = sp.querySelector('.slider'), r = sl.querySelector('input'), ends = sl.querySelectorAll('span'); sl.style.display = 'contents'; r.classList.add('m5slid', 'pt');
+    put(sp.querySelector(':scope > span'), 267, 19, null, 12); put(r, 288, 36, 100, 20); put(ends[0], 282, 61, null, 12); put(ends[1], 375, 61, null, 12);
+    put(sx.querySelector('span'), 267, 110, null, 12); put(sx.querySelector('select'), 288, 134, 100, 16); chks.slice(0, 2).forEach((e, k) => { box.append(e); put(e, 20, 143 + 22 * k, null, 16); });
+    box.append(bt); put(bt, 254, 260, 155, 20);
     part.forEach(e => { if (!box.contains(e)) box.append(e); });
   }
 }

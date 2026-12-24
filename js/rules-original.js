@@ -3236,6 +3236,8 @@ E.registerRules('original', {
       text: 'After a battle the game took 10 colonists from a fleet for each Colony Ship it lost, without looking at how many were aboard. A fleet that had just landed its colonists, or had fewer than 10 a ship, was left with a count below 0, which the game reads as about 65,000, so at the next star it founded a colony of some 65 million people. The patch stops the count at 0, as the iPhone and iPad version does.' },
     { id: 'hudOverNames', title: 'The iOS and Android look’s panels hide the star names under them',
       text: 'In the iOS and Android look the star information, the graphs and the Fleets dialog are translucent, so the names of the stars under them showed through, large. The patch cuts the names where a panel is.' },
+    { id: 'speedDrift', only: 'original', title: 'The battle speed stays where you set it',
+      text: 'The Preferences window showed the Battle Review Speed as 30 less the program’s number, but kept it as 31 less the slider, so every OK, even with nothing changed, made battles a step slower. The patch keeps the speed the slider shows.' },
     { id: 'manualLinks', title: 'The help book’s dead links are repaired',
       text: 'The help book that came with 5.0.5 points three of its links to Preferences (two in Common Problems, and an invisible one in The Computer Players, beside the link that works) at a page that was never in the book, and its contents page’s stylesheet at a file on a Delta Tao machine’s own disk: both were broken as shipped. In a game with the patch on, Help opens the book with those links leading to Preferences and the contents page using the book’s own stylesheet. It matters only for Help.' },
   ].concat(E.TRANSLATIONS_FIX, E.IOS_FILLINGS_FIX),
@@ -3390,12 +3392,14 @@ Object.defineProperties(E.RULESETS.original, Object.fromEntries(Object.entries({
   // 300, Cancel and OK): the check box group "Show Event Messages" over "But
   // Only The Most Important Ones" (greyed when the group is off), "Review
   // Battles", "Give Helpful Game Play Hints", "Tell You About Stars Best
-  // Buddies Explore"; "Battle Review Speed:" (slider 0-30, 15; Slow, Fast);
+  // Buddies Explore"; "Battle Review Speed:" (slider 0-30; Slow, Fast);
   // "Player Sex:" (MENU 203, Male and Female); "Temperatures in Celsius (not
   // \u00b0F)"; "AutoSave Each Turn"; the group "Sound" over "Vocalize Chat
   // Keywords". Cancel leaves everything as it was; OK keeps it. The remake's
   // own options are below a line (js/skins/classic/ui.js prefs505).
-  prefsWindow: { title: 'Preferences', show: 'Show Event Messages', important: 'But Only The Most Important Ones', review: 'Review Battles', hints: 'Give Helpful Game Play Hints', buddies: 'Tell You About Stars Best Buddies Explore', speed: 'Battle Review Speed:', slow: 'Slow', fast: 'Fast', range: [0, 30], def: 15, sex: 'Player Sex:', sexes: ['Male', 'Female'], celsius: 'Temperatures in Celsius (not \u00b0F)', autosave: 'AutoSave Each Turn', sound: 'Sound', vocal: 'Vocalize Chat Keywords', cancel: 'Cancel', ok: 'OK',
+  prefsWindow: { title: 'Preferences', show: 'Show Event Messages', important: 'But Only The Most Important Ones', review: 'Review Battles', hints: 'Give Helpful Game Play Hints', buddies: 'Tell You About Stars Best Buddies Explore', speed: 'Battle Review Speed:', slow: 'Slow', fast: 'Fast', range: [0, 30], def: 10, // (+0x218 starts at 20, shown as 30 - 20: FUN_10072490, FUN_10068f20; the layout's own 15 is never seen)
+    drift: true, // (OK keeps 31 - the slider: a step slower each time; seen in the running 5.0.5, 24 Dec 2026; the patch, 'speedDrift')
+     sex: 'Player Sex:', sexes: ['Male', 'Female'], celsius: 'Temperatures in Celsius (not \u00b0F)', autosave: 'AutoSave Each Turn', sound: 'Sound', vocal: 'Vocalize Chat Keywords', cancel: 'Cancel', ok: 'OK',
     // CONFIRMED (FUN_10072490, the preferences' first values): Show Event Messages +0x208 = 1, But Only The Most Important Ones +0x209 = 0,
     // Review Battles +0x20a = 1, Hints +0x20b = 1, Celsius +0x20d = 0
     defaults: { review: true } },

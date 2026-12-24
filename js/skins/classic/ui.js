@@ -255,7 +255,7 @@ const optVal = (O, k) => { const v = Prefs[k]; return v != null && v >= O.min &&
 // battles (off: each pile shoots as a group, no explosions)
 function verBattle() {
   const BS = (verOpts() || {}).battleSpeed, PW = G && HO.rules(G).prefsWindow;
-  // 5.0.5's Battle Review Speed (0 Slow to 30 Fast, 15 the remake's pace):
+  // 5.0.5's Battle Review Speed (0 Slow to 30 Fast, the version's first setting the remake's pace):
   // each step is a quarter of an octave
   if (PW && PW.range && !BS) { const v = Prefs.reviewSpeed != null ? Prefs.reviewSpeed : PW.def; return { f: Math.pow(2, (PW.def - v) / 7.5), full: true }; }
   return BS ? { f: optVal(BS, 'battleSpeed') / BS.def, full: Prefs.fullAnim !== false } : { f: 1, full: true };
@@ -5667,15 +5667,15 @@ function openPrefs() {
 // the reports wait in the Report window), Only The Most Important Ones, Review
 // Battles, hints, Battle Review Speed (the battle's pace), Player Sex (your
 // hat), Celsius. Kept as chosen with nothing yet to act on: Best Buddies
-// explore (no such report), Vocalize Chat Keywords (no keyword sounds); and
+// explore (no such report), Sound (the remake's sound switch), Vocalize Chat Keywords (no keyword sounds); and
 // AutoSave Each Turn, always on (the browser keeps the game after every move).
 function prefs505(W) {
   const celsius0 = ownCelsius();
-  const D = { showMsgs: Prefs.showMsgs !== false, important: !!Prefs.important, review: !!Prefs.review, hints: !!Prefs.hints, buddyStars: Prefs.buddyStars !== false,
+  const D = { showMsgs: Prefs.showMsgs !== false, important: !!Prefs.important, review: prefReview(), hints: !!Prefs.hints, buddyStars: Prefs.buddyStars !== false, sound: !!Sound.on,
     speed: Prefs.reviewSpeed != null ? Prefs.reviewSpeed : W.def, female: !!me().female, celsius: ownCelsius(), vocal: Prefs.vocal !== false };
-  const chk = (k, label, extra) => el('label', { class: 'chk' }, el('input', { type: 'checkbox', checked: D[k] ? 'checked' : false, ...(extra || {}), onchange: (e) => { D[k] = e.target.checked; if (k === 'showMsgs') sync(); } }), el('span', null, label));
-  const imp = chk('important', W.important), rev = chk('review', W.review), hnt = chk('hints', W.hints), bud = chk('buddyStars', W.buddies);
-  const sync = () => { for (const l of [imp, rev, hnt, bud]) l.querySelector('input').disabled = !D.showMsgs; };
+  const chk = (k, label, extra) => el('label', { class: 'chk' }, el('input', { type: 'checkbox', checked: D[k] ? 'checked' : false, ...(extra || {}), onchange: (e) => { D[k] = e.target.checked; if (k === 'showMsgs' || k === 'sound') sync(); } }), el('span', null, label));
+  const vcl = chk('vocal', W.vocal), imp = chk('important', W.important), rev = chk('review', W.review), hnt = chk('hints', W.hints), bud = chk('buddyStars', W.buddies);
+  const sync = () => { for (const l of [imp, rev, hnt, bud]) l.querySelector('input').disabled = !D.showMsgs; vcl.querySelector('input').disabled = !D.sound; };
   const speed = el('input', { type: 'range', min: W.range[0], max: W.range[1], step: 1, value: D.speed, 'aria-label': W.speed.replace(/:$/, ''), oninput: (e) => { D.speed = +e.target.value; } });
   const sex = el('select', { 'aria-label': W.sex.replace(/:$/, ''), onchange: (e) => { D.female = e.target.value === '1'; } },
     ...W.sexes.map((t, i) => el('option', { value: String(i), selected: (i === 1) === D.female ? 'selected' : false }, t)));
@@ -5683,12 +5683,12 @@ function prefs505(W) {
   sync();
   const ok = () => {
     Prefs.showMsgs = D.showMsgs; Prefs.important = D.important; Prefs.review = D.review; Prefs.hints = D.hints; Prefs.buddyStars = D.buddyStars;
-    Prefs.reviewSpeed = D.speed === W.def ? null : D.speed; setOwnCelsius(D.celsius, celsius0); Prefs.vocal = D.vocal;
+    if (W.drift && !HO.fixed(G, 'speedDrift')) D.speed = Math.max(-1, D.speed - 1); // (the program's slip: a step slower with every OK)
+    Prefs.reviewSpeed = D.speed === W.def ? null : D.speed; setOwnCelsius(D.celsius, celsius0); Prefs.vocal = D.vocal; Sound.on = D.sound;
     if (me().female !== D.female) { me().female = D.female; save(); }
     savePrefs(); closeModal(); renderPanel(); draw();
   };
   const remake = [
-    el('label', { class: 'chk' }, el('input', { type: 'checkbox', checked: Sound.on ? 'checked' : false, onchange: (e) => { Sound.on = e.target.checked; savePrefs(); } }), el('span', null, 'Sound effects')),
     el('label', { class: 'chk' }, el('input', { type: 'checkbox', checked: modern() ? 'checked' : false, onchange: (e) => setModern(e.target.checked) }), el('span', null, 'Modern conveniences in this game (automatic routes, the map follows the news and written reports)')),
     sizeChoice(), // (Interface size: the iOS and Android skins, with modern conveniences on)
     lookOptions('prefs'),
@@ -5701,7 +5701,7 @@ function prefs505(W) {
     el('label', { class: 'sexrow' }, el('span', null, W.sex), ' ', sex),
     chk('celsius', W.celsius),
     el('label', { class: 'chk' }, el('input', { type: 'checkbox', checked: 'checked', disabled: true }), el('span', null, W.autosave)),
-    el('fieldset', { class: 'opts prefs5' }, el('legend', null, W.sound), chk('vocal', W.vocal)),
+    el('fieldset', { class: 'opts prefs5' }, el('legend', null, chk('sound', W.sound)), vcl),
     el('div', { class: 'btns right' }, el('button', { type: 'button', class: 'quiet', onclick: closeModal }, W.cancel), el('button', { type: 'button', onclick: ok }, W.ok)),
     el('hr', { class: 'ngline' }),
     el('fieldset', { class: 'opts' }, el('legend', null, 'Remake options'), ...remake)), { cls: 'small' });

@@ -250,8 +250,12 @@ The rules are done (`coverage-505.md`), the display audit is finished (`node too
       pointer, the last grey pixels of Cancel, Create and the rating's figures, and the two galaxy sliders and the sample map, set to other values). Its name is lit from edge to edge while all of it is selected; Best Buddies greyed while locked.
     - *Done: Auto Play* (beside `dialog-auto.png`, off, and `dialog-auto-on.png`): each part in its place; it opens unticked with all under it dimmed, as the box says whether auto play is running (`FUN_1005ec40`, preferences +4), and the
       other choices are kept; "Just End My Turns" no longer dims the sliders (the program switches an empty view, 1007). The Palm's own form is as it was. Open: the lettering of "Battles, colonizations…" is a little different.
+    - *Done: Preferences* (beside `dialog-prefs.png`): each part in its place (the letters' places all 0 off), Slow and Fast on one line, the Sound group's own check box (the remake's sound switch, which stood among the remake's options),
+      the pop-up in plain Geneva. Two first values put right by `FUN_10072490`: Review Battles was shown unticked until chosen, though battles were reviewed; the speed starts at 10 of 30, not the layout's 15 (battles are drawn at the
+      same pace as before there). And a slip of the program's, seen in it: the window shows 30 less its number and keeps 31 less the slider (`FUN_10068f24`), so every OK is a step slower; as it was, and mended by the patch (`speedDrift`).
+      AutoSave stays ticked and dimmed: the browser always keeps the game. With Sound off, Vocalize is dimmed (`dialog-prefs-sound.png`).
     - *Open, seen and not mended:* a floating window behind a dialog is dimmed, without its
-      title's boxes; the Sound group's own check box and "Fast" in Preferences; List All Fleets' line under the list is plain; List All Fleets and Explored Stars opened sorted by
+      title's boxes; List All Fleets' line under the list is plain; List All Fleets and Explored Stars opened sorted by
       Orders and Info Date (whether the program keeps the last sort isn't known); the size box of the windows that have one.
     - *Open in the saves:* a computer player's new reports are written only as far as its play answers to them (`js/ho5-save.js`, `logOf`): the original keeps them all (`FUN_10071180`).
 
