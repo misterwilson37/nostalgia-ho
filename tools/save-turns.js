@@ -10,10 +10,10 @@ const SOURCES = path.resolve(process.env.SOURCES || path.join(__dirname, '..', '
 const byYear = (dir, re) => { const G = {}; for (const f of fs.readdirSync(dir)) { const m = re.exec(f); if (m) { const g = G[m[1]] = G[m[1]] || { files: {}, orders: null }; if (m[3]) (g.orders = g.orders || {})[m[2]] = path.join(dir, f); else g.files[m[2]] = path.join(dir, f); } } return G; };
 const of20 = (d) => Object.entries(byYear(d, /^(\w+-F\d+)-(\d{4})()\.\w+$/)).map(([name, g]) => Object.assign(g, { name, F: +name.split('-F')[1] })); // (<game>-F<dice>-<year>.<ending>)
 const SETS = {
-  12: { what: 'Mac 1.2F', pack: 'audit/mac-1.2F/pinned-2026-12-23/saves.tar.xz', tool: 'save-compare-20.js', turns: 176, games: of20 },
-  mac20: { what: 'Mac 2.0.1', pack: 'audit/mac-2.0.1/pinned-2026-12-24/saves.tar.xz', tool: 'save-compare-20.js', turns: 166, games: of20 },
+  12: { what: 'Mac 1.2F', pack: 'audit/mac-1.2F/pinned-2026-12-23/saves.tar.xz', tool: 'save-compare-20.js', turns: 178, games: of20 },
+  mac20: { what: 'Mac 2.0.1', pack: 'audit/mac-2.0.1/pinned-2026-12-24/saves.tar.xz', tool: 'save-compare-20.js', turns: 272, games: of20 },
   dos: { what: 'DOS 2.0', pack: 'audit/dos-2.0.1/pinned-2026-12-24/saves.tar.xz', tool: 'save-compare-20.js', turns: 234, games: of20 },
-  win20: { what: 'Windows 2.0', pack: 'audit/win-2.0/pinned-2026-12-24/saves.tar.xz', tool: 'save-compare-20.js', turns: 235, games: of20 },
+  win20: { what: 'Windows 2.0', pack: 'audit/win-2.0/pinned-2026-12-24/saves.tar.xz', tool: 'save-compare-20.js', turns: 236, games: of20 },
   301: { what: 'Mac 3.0.1', pack: 'audit/mac-3.0.1/pinned-2026-12-23/saves.tar.xz', tool: 'save-compare.js', turns: 261,
     games: (d) => fs.readdirSync(path.join(d, 'pk')).flatMap(F => Object.entries(byYear(path.join(d, 'pk', F), /^(\w+)-(\d{4})()$/)).map(([name, g]) => Object.assign(g, { name, F: +F.slice(1) }))) },
   405: { what: 'Mac 4.0.5', pack: 'audit/mac-4.0.5/pinned-2026-12-24/saves.tar.xz', tool: 'save-compare-405.js', turns: 373,

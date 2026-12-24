@@ -159,7 +159,7 @@ function make(M, c, opts) {
   const nP = S.readInt16LE(0), nC = S.readInt16LE(6), year = S.readInt32LE(8), nS = X.readInt16LE(2), turn = (year - 2000) / 10;
   // +0x282 a player's status: under 4 in the game, 5 or a year when out (FUN_1040_3bd4); +0x232 the last year each has played
   // (5: lost everything this turn, out at the next unless a colony comes: rules-dos checkElimination)
-  const dying = i => S.readInt16LE(0x282 + 2 * i) === 5, inGame = i => S.readInt16LE(0x282 + 2 * i) < 4, played = i => S.readInt32LE(0x232 + 4 * i) >= year, seats = [...Array(nP).keys()].filter(i => i >= nC);
+  const dying = i => S.readInt16LE(0x282 + 2 * i) === 5, inGame = i => S.readInt16LE(0x282 + 2 * i) < 4, onAuto = i => S.readInt16LE(0x282 + 2 * i) === 3 /* (Auto Play, ChangeAutoPlay, Mac 2.0.1 @1014f2: EndTurn has a computer take the turn; its last year is written 9990) */, played = i => !onAuto(i) && S.readInt32LE(0x232 + 4 * i) >= year, seats = [...Array(nP).keys()].filter(i => i >= nC);
   let me = opts.as; if (me == null) me = [seats.find(i => inGame(i) && !played(i)), seats.find(inGame), seats[0]].find(i => i != null);
   if (opts.as == null && !seats.length) throw Object.assign(new Error('nobody has joined this game yet'), { empty: true }); // (the program saves a new galaxy before its Player Entry window)
   const persons = [];
@@ -186,7 +186,7 @@ function make(M, c, opts) {
     const w = o => P.readInt16LE(o), l = o => P.readInt32LE(o);
     // ComputeIncomeAndPopulation (1040:27ee): +0 money, +4 its change, +8 income, +0xc its change, +0x10 metal, +0x14 what was mined or recovered this turn, +0x18 its change (DrawIncomeRect, 1.2F @c3f70), +0x1c interest
     Object.assign(p, { name: persons[to(i)] ? persons[to(i)].name : pname(i), female: S.readInt16LE(0x20a + 2 * i) === 500, face: S.readInt16LE(0x2d2 + 2 * i), savings: l(0), metal: l(0x10), oInc: l(8), lastGross: l(8), lastInterest: l(0x1c), oInterest: l(0x1c), oRefund: 0, oKept: 0,
-      homeT: w(0x28) / 10, homeG: w(0x2a) / 100, chg: { money: l(4), income: l(0xc), metal: l(0x18) }, gain20: l(0x14), inbox: [], reportLog: [], hist: [], profitNoted: {}, lastTechMsg: {}, alive: inGame(i) || dying(i), dying: dying(i), auto: false });
+      homeT: w(0x28) / 10, homeG: w(0x2a) / 100, chg: { money: l(4), income: l(0xc), metal: l(0x18) }, gain20: l(0x14), inbox: [], reportLog: [], hist: [], profitNoted: {}, lastTechMsg: {}, alive: inGame(i) || dying(i), dying: dying(i), auto: human(i) && onAuto(i) });
     if (!p.alive || dying(i)) { const y = S.readInt16LE(0x282 + 2 * i); p.outYear = y >= 2000 ? y : year; }
     TECHS.forEach((t, k) => { p.tprog[t] = w(0x2c + 2 * k); p.tech[t] = Math.trunc(p.tprog[t] / 100); p.talloc[t] = w(0x36 + 2 * k); });
     // the ship types: 56 bytes each from 0x44; Scrap This Type's mark at +0x26
@@ -272,7 +272,7 @@ function make(M, c, opts) {
       if (wonNow) tell(won === i ? 1057 : 1056, won);
     }
     // the spare bytes of the places the next reports go to (rules-dos log20: what a meteor's 1009 will name)
-    const L = p.log20 = { n: n - 2, w: Array(10).fill(0), t: G.turn, i: p.inbox.length, defer: [], pend: [] };
+    const L = p.log20 = { n: n - 2, w: Array(10).fill(0), t: G.turn - 1 /* (this year's are counted, and the next turn counts its own from the first) */, i: p.inbox.length, defer: [], pend: [] };
     if (n >= 50 || (n && w(0, 0) !== 1000)) { L.n = n >= 50 ? 48 : n + 8; for (let k = 40; k < 50; k++) L.w[(k - 31) % 10] = w(k, 8) & 0xffff; }
     else { L.pre = {}; for (let k = Math.max(1, L.n + 1); k <= 48; k++) L.pre[k] = w(k + 1, 8) & 0xffff; for (let k = Math.max(1, L.n - 9); k <= L.n; k++) L.w[k % 10] = w(k + 1, 8) & 0xffff; }
   }

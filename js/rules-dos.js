@@ -1224,7 +1224,9 @@ function economy20(G, p) {
     s.oStarve = false;
     const inc = s.oInc || 0, sh = share(sid);
     if (inc >= 0 || sh + inc >= 0) continue;
-    const u = Math.max(0, trunc(popU(s) * sh / -inc) - 100);
+    // (the product is 32 bits in every program, so a big colony far in debt wraps round: KillUnsupportedStars, 1.2F @a0960 and 2.0.1 @a0954, DOS a000:4d33, Windows 1040:0925, the Amiga's before FUN_0011b886. Played in 2.0.1, 24 Dec 2026:
+    // 274,000 people, $52,378 for a loss of $92,379 left 15,776. 1.0 has no program to say, and is left without it. 3.0.1 and 4.0.5 have turns of their own.)
+    const all = popU(s) * sh, u = Math.max(0, trunc((E.fixed(G, 'starve32') || E.rules(G).id === '10' ? all : all | 0) / -inc) - 100);
     setPopU(s, u);
     if (u === 0) { msg(G, p.id, `You have abandoned ${s.name}.`, { icon: 'm9036', star: s.id }); removeColony20(G, p, s); }
     else { msg(G, p.id, `Your colony at ${s.name} is not receiving sufficient funds to support itself.`, { icon: 'm9020', sound: 3002, star: s.id }); }
@@ -2140,6 +2142,8 @@ const FIXES20 = [
     text: 'The computers worked out a design’s strength in 16 bits, so from about Weapons 4 the sum wrapped round and they misjudged their own warships. The patch works it out in 32 bits, as 1.2 and 3.0.1 do.' },
   { id: 'colonyBars32', title: 'The computers’ colony bars no longer overflow',
     text: 'When a computer gave a colony more than $2,147,483 for one part, the sum overflowed and the colony’s bars came out wrong. The patch works them out without overflowing.' },
+  { id: 'starve32', title: 'A big colony in debt keeps the people it can pay for',
+    text: 'A colony that got only part of the money it was losing should have kept that part of its people. The program multiplied the people by the money in 32 bits, so with many people and much money the sum overflowed and the colony could lose far too many, or be abandoned. The patch works it out without overflowing.' },
   GROUPS21,
   { id: 'lastName', only: 'dos', title: 'The last name of every list comes up too',
     text: 'The computers draw their names, and their ships’ names, from lists, but the DOS and Windows programs count one too few, so the last of each never comes up: no Walter, no Anne, and no Enterprise, Nightmare, Hardy or Berry. The patch draws from the whole list, as the Mac versions do.' },

@@ -10,10 +10,10 @@ every field is compared, until the remake is as close to the originals in as man
 | Version | Opens and exports | Tried in the running original | Turns compared field by field, dice pinned |
 |---|---|---|---|
 | Mac 1.0 | no program exists | | |
-| Mac 1.2F | yes | yes | **176, all the same** |
-| Mac 2.0.1 | yes | yes | **166, all the same** |
+| Mac 1.2F | yes | yes | **178, all the same** |
+| Mac 2.0.1 | yes | yes | **272, all the same** |
 | DOS 2.0 | yes | yes | **220, all the same** (24 Dec 2026) |
-| Windows 2.0 | yes | yes | **216, all the same** (24 Dec 2026) |
+| Windows 2.0 | yes | yes | **236, all the same** (24 Dec 2026) |
 | Amiga 2.0, 2.1 | yes, but the remake's own reports and battles aren't written | yes | no |
 | Mac 3.0.1 | yes | yes | **261, all the same** |
 | Mac 4.0.5 | yes, with the History | yes | **373, all the same** |
@@ -39,9 +39,9 @@ Each session keeps to its own version and files. In order of what they are worth
    - Owns `js/rules-405.js`, `js/rules-mac405.js`, `js/rules-301.js`, `js/ai-405.js`, `js/ai-301.js`, `js/ho3-save.js`, `js/ho4-save.js`.
 3. **Mac 2.0.1, then DOS 2.0 and Windows 2.0** ("1.2 save game testing": the same emulator, file format and tool as 1.2F).
    - ~~First: put 1.2F's yearly files in the private repo, so that its turns can be rerun.~~ Done 24 Dec 2026: `node tools/save-turns.js 12`.
-   - ~~Mac 2.0.1~~ done 24 Dec 2026: 166 turns, `node tools/save-turns.js mac20`; what it found, `docs/mac201-findings.md`, "Found by playing the same saves in both".
+   - ~~Mac 2.0.1~~ done 24 Dec 2026: 272 turns, `node tools/save-turns.js mac20`; what it found, `docs/mac201-findings.md`, "Found by playing the same saves in both".
    - ~~DOS 2.0~~ done 24 Dec 2026: 234 turns, `node tools/save-turns.js dos`; what it found, `docs/dos20-findings.md`, the section of the same name.
-   - ~~Windows 2.0~~ done 24 Dec 2026: 235 turns, `node tools/save-turns.js win20`; no difference from DOS's rules. ~~Switching rules~~ built for the 2.0 group (below).
+   - ~~Windows 2.0~~ done 24 Dec 2026: 236 turns, `node tools/save-turns.js win20`; no difference from DOS's rules. ~~Switching rules~~ built for the 2.0 group (below).
    - ~~Left: ask for the name and password where 1.2, 2.0.1, DOS and Windows 2.0 ask (a `login` in the ruleset, as `js/rules-301.js` has, and `p.pw` read and written; `docs/game-file-20.md`, "Who is playing"). `js/ho2-save.js` still warns that the remake has no passwords.~~ Done 24 Dec 2026 (1.2 asks no password and never on opening, so it has none; same section). Nothing is left in this job.
    - ~~The computers' own lists of reports weren't kept or compared, though the turns were called exact in every field~~ done 24 Dec 2026, for this group and the Amiga (job 4), Jake's word: `docs/game-file-20.md`, "The computers' reports".
    - Owns `js/rules-12.js`, `js/rules-mac20.js`, `js/rules-dos.js`, `js/ai-12.js`, `js/ho2-save.js`, `js/ho2-write.js`, `js/ho-mac-save.js`, `tools/save-compare-20.js`.
@@ -60,7 +60,7 @@ Each session keeps to its own version and files. In order of what they are worth
 - **Shared files** (`js/engine.js`, `js/skins/classic/ui.js`, `tools/saves-check.js`, `docs/game-file-20.md`, `docs/STATUS.md`): small commits, pushed the same day. A new setting in `rules-dos.js` reaches every ruleset built on it: say what 3.0.1 and 4.0.5 do with it in
   the same commit (one such leak was found and fixed on 24 Dec 2026).
 - **Keep the originals' saves** in the private repo, year by year, so that a comparison can be rerun without the emulator.
-- **After any change to the rules, the engine or a save reader:** 1.2F's 176 turns, 2.0.1's 166, DOS 2.0's 234, Windows 2.0's 235, 3.0.1's 261, 4.0.5's 373 (Mac) and 289 (Windows) 4.0.1's 240, several people's 85 (3.0.1), 57 (Mac 4.0.5), 50 (4.0.1) and 23 (Windows 4.0.5), the originals' own games' 23 (3.0.1) and 23 (4.0.5), and one game on two Macs over a network, 15 (3.0.1) and 32 (4.0.5), 5.0.5's 185, 103 (`505o`) and 33 of several people (`505p`), and the Palm's 61 still exact (`node tools/save-turns.js`; `docs/game-file-20.md`, "Comparing games exactly"), `node tools/saves-check.js`, and `node tools/online-sim.js <ruleset>`.
+- **After any change to the rules, the engine or a save reader:** 1.2F's 178 turns, 2.0.1's 272, DOS 2.0's 234, Windows 2.0's 236, 3.0.1's 261, 4.0.5's 373 (Mac) and 289 (Windows) 4.0.1's 240, several people's 85 (3.0.1), 57 (Mac 4.0.5), 50 (4.0.1) and 23 (Windows 4.0.5), the originals' own games' 23 (3.0.1) and 23 (4.0.5), and one game on two Macs over a network, 15 (3.0.1) and 32 (4.0.5), 5.0.5's 185, 103 (`505o`) and 33 of several people (`505p`), and the Palm's 61 still exact (`node tools/save-turns.js`; `docs/game-file-20.md`, "Comparing games exactly"), `node tools/saves-check.js`, and `node tools/online-sim.js <ruleset>`.
   The last found a fault that 634 exact turns had not.
 - `node tools/test.js <ruleset> --digest` before and after: the rulesets you didn't mean to change must give the same digests.
 

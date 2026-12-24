@@ -570,10 +570,10 @@ What the turns found (24 Dec 2026):
 
 **Mac 2.0.1, done 24 Dec 2026**, the same way and with the same tool (private repo, `emulators/system75/ho20-pinned/`; the saves, `audit/mac-2.0.1/pinned-2026-12-24/`). 142 turns, about 450,000 fields, all exact in every field compared,
 with the dice at 3000, 8192, 16384, 24576 and 30000: five games of one person and one to five computers, small to large, from 2000 to 2700; three people and two computers; and the 2460 game edited so that nobody has metal or money,
-the person wipes out three computers in one turn and plays on, and the person is worn down and out. All of them on Auto Play. The two faults it showed, and one in the writer: `docs/mac201-findings.md`, "Found by playing the same saves in both".
+the person wipes out three computers in one turn and plays on, and the person is worn down and out. All of them on Auto Play. **Since then** 106 turns more, a person's own orders, a huge galaxy and ten players among them, and all 272 exact. The two faults it showed, and one in the writer: `docs/mac201-findings.md`, "Found by playing the same saves in both".
 
 
-**To run them all again** (no emulator; 176 turns, with one more edited game of 2 and four begun by other versions' rules, `js/switch-rules.js`): `node tools/save-turns.js 12`. 2.0.1, DOS 2.0 and Windows 2.0 have since been compared the same way (24 Dec 2026). The Amiga has not: it gets the same corrections because its code reads the same (`docs/12-findings.md`, "Played back and forth"), not because its turns were compared.
+**To run them all again** (no emulator; 178 turns, with one more edited game of 2 and four begun by other versions' rules, `js/switch-rules.js`): `node tools/save-turns.js 12`. 2.0.1, DOS 2.0 and Windows 2.0 have since been compared the same way (24 Dec 2026). The Amiga has not: it gets the same corrections because its code reads the same (`docs/12-findings.md`, "Played back and forth"), not because its turns were compared.
 
 **Mac 3.0.1, done 23 Dec 2026.** A copy of 3.0.1 patched so that `RND(a, b)` always gives `a + (b - a + 1) * F / 32768`, but in a battle's own shots, which run from the seed in the
 battle's record (private repo, `emulators/system75/ho-save/pinned/`). `node tools/save-compare.js <F> <save> <the next year's save> ...` opens the first in the remake with its dice pinned
@@ -581,7 +581,7 @@ the same, plays the turn, writes it, and sets every field (about 3,400: money, m
 beside the program's. Three values of F, games from 2010 to 2900, and saves edited for the rare cases (supernovas, deep debt, armageddon, alliances with gifts and messages, surrender, orders): 261 turns, all exact in every field compared. **The computers' reports** were not compared until later on 24 Dec 2026: the program gives a computer every report it gives a person (all but who is out and who has won, which `CheckEndGame` tells a person who opens the turn), and the remake wrote only those a computer answers. Now they are kept in play (`p.told301`, `rs.tellComputer`) and written, and the comparison sets each computer's whole list beside the original's, code and every word its text is made of: all 384 turns of 3.0.1's exact.
 The faults it showed: `docs/status-301.md`, "Found by playing the same saves in both". Mac 4.0.5's comparison is below. Two more things of the file: a star's supernova figure 110 is the year it blew up; the graphs' values are signed bytes.
 
-**DOS 2.0, done 24 Dec 2026**, with the same tool, which reads a PC's file too (private repo, `emulators/dosbox/pinned/`): 234 turns, all exact, and Windows 2.0's 235. A duel's seed is the low 16 bits of the record's +0xae. What it found: `docs/dos20-findings.md`, "Found by playing the same saves in both".
+**DOS 2.0, done 24 Dec 2026**, with the same tool, which reads a PC's file too (private repo, `emulators/dosbox/pinned/`): 234 turns, all exact, and Windows 2.0's 236. A duel's seed is the low 16 bits of the record's +0xae. What it found: `docs/dos20-findings.md`, "Found by playing the same saves in both".
 
 **Mac 4.0.5, done 24 Dec 2026.** `tools/save-compare-405.js`, as `tools/save-compare.js` for 3.0.1: a copy of 4.0.5 whose dice always give the same share of their range (`emulators/system75/ho-save/pinned-405/` in the private repo) saves every
 year, Auto Play giving the human's orders; the remake opens each save, plays the turn with its dice pinned the same, and every field of the two files is compared (2,800 to 11,700 a turn), the reports too. **373 turns of
@@ -633,6 +633,9 @@ without one gets a plain one). Check: `node tools/login-check.js`. The Amiga has
 
 **2.0's** (24 Dec 2026): the name takes 15 letters (Windows' field what fits in it, 28 of the alphabet; the remake's 15), the password 8. The box opens empty and comes back empty after an alert, which stands alone, the box gone behind it. DOS and Windows dim OK until a name is typed and have Info…, which shows Game Info and puts the name picked there in the field (DOS opens with the first person picked, Windows with nobody); Mac 2.0.1's OK without a name is Cancel, and its Join window opens with the skill and sex last chosen. The passwords are at +0x156 + 9i of the header in all four, read and written; a file the remake wrote with a password was opened in the running DOS 2.0 and Windows 2.0: a wrong password refused, the right one, in small letters, let in (captures: private repo, `audit/dos-2.0.1/login-2026-12-24/`, `audit/win-2.0/login-2026-12-24/`). Mac 2.0.1 from its code and Jake's shots 007 and 008 of its two windows; its login was not run. **Kept different:** in the year 2000 one more person could join from the box, and here the people are New Game's; behind the Windows box the remake's screen is black, not the empty main window.
 
+**Seen in the running 2.0.1** (24 Dec 2026, `audit/mac-2.0.1/login-2026-12-24/`): each row of its line above. A computer's name gets the wrong password's words; OK without a name goes back to the desktop, the program still open; "ROVER" and "SECRET" let in Rover, whose password is
+"secret"; the letters show as they are typed; the box comes back empty; the name takes 15 letters, the password 8.
+
 **The computers' reports (24 Dec 2026).** `AddNewMessage` (Mac 2.0.1 @130fba, 1.2 @131052, the Amiga's `FUN_0010e2d8`) takes any player's record, so a computer's list grows as a person's does. The remake
 sent computers none, and its files left their lists as they were when opened; the comparisons looked at the people's words only, so "exact in every field" was said without those lists. Now a ruleset with `computerReports`
 (1.0, 1.2, 2.0.1, DOS and Windows, the Amiga) keeps them for every player (nothing shows a computer's), the readers and writers take them, and `tools/save-compare-20.js` and `tools/save-compare-amiga.js` compare **every
@@ -645,6 +648,8 @@ turn is opened). It found, in the remake:
 - ships in a changed file at a star their player hasn't explored: the report that they explored it (`ExploreStar` @a32d8);
 - a computer's fleets marked for scrapping in a changed file went after its ship types, not before;
 - 2.0.1: the name a meteor's report gives was looked up by the remake's number of a player, not the file's.
+**Written by the remake and opened in the programs** (24 Dec 2026): files with those reports in them, a big colony in debt too, open and play on in 1.2F (2 turns), 2.0.1 (as above) and Windows 2.0 (1), all exact; in DOS 2.0 (2 turns, exact but for "You are spending money on shipbuilding
+at …", which was turned off in that DOS, a setting that isn't in the game's file); and in the Amiga's 2.1 (1 turn, its dice free: the colony comes out at 16,182 people, the remake's at 16,181).
 
 Not tried: the written files opened in the originals again since the change (the records have the form the people's already had there).
 

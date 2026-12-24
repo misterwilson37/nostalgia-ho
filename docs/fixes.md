@@ -145,6 +145,9 @@ language update in the patch, never the default. So the patch carries them, in t
    place as 2.0's (`engine.js` `newGame`; `js/rules-12.js` `femaleComputers`). The humans keep New Game's Cowboy
    or Cowgirl hat (Jake, 14 Dec 2026; `fixOptions`): 1.2 never asks, its only window asking a name
    (`DoPasswordDlg`), so the hat is the remake's question.
+7. **`starve32`: a big colony in debt loses nearly everybody** (24 Dec 2026). `KillUnsupportedStars @a0960`. The people an underfunded colony can still keep are its people times the money it was
+   given, over what it needs; the product is taken in 32 bits, so past 2,147,483,647 it wraps and the colony is left with a few thousand, or none, where it could have kept most.
+   Seen in the running 1.2F, 2.0.1, DOS 2.0, Windows 2.0 and Amiga 2.1 (274,000 people left as about 15,700). *Fix:* the product isn't cut (`js/rules-dos.js` `economy20`). 1.0 is left without the fault: there is no program of it to say.
 
 ### Quirk or design (left as released)
 
@@ -290,6 +293,9 @@ The program's own credits read "Version 2.0.1" (string 672), so its patch is 2.0
    3.0.1 and 4.0.5 have lists of their own). The programs draw up to one less than there are: no Walter, Anne, Enterprise, Nightmare, Hardy or Berry. *Fix:* `namesFile` (`js/engine.js`) draws from the whole list.
 16. **`dosFile`: Windows misreads the end of a DOS file** (added 24 Dec 2026, at Jake's ask). The Windows look only; what it loses is in `docs/dos20-findings.md`. *Fix:* the file is read as DOS wrote it. Opening a DOS file
    that loses something there asks each time: as the original did, read right, or in DOS's own look (`dosInWindows` in `js/skins/classic/ui.js`, `asWindows` and `dosLoses` in `js/ho2-write.js`); New Game's patch box decides which comes first.
+17. **`starve32`: a big colony in debt loses nearly everybody** (24 Dec 2026). As 1.2's (the turn's economy). The people an underfunded colony can still keep are its people times the money it was
+   given, over what it needs; the product is taken in 32 bits, so past 2,147,483,647 it wraps and the colony is left with a few thousand, or none, where it could have kept most.
+   Seen in the running 1.2F, 2.0.1, DOS 2.0, Windows 2.0 and Amiga 2.1 (274,000 people left as about 15,700). *Fix:* the product isn't cut (`js/rules-dos.js` `economy20`). 1.0 is left without the fault: there is no program of it to say.
 
 ### Quirk or design (left as released)
 
@@ -361,6 +367,9 @@ Organize Fleets takes the least fuel used, `OrganizeFleets` @1137e6) and `attack
    never start and that side loses every ship, the defender its colony too (with at most 20 designs, only a colony
    defended by ships of all 20 makes 21). *Fix (added 14 Dec 2026, Jake: "an edge case that would break the game"):*
    the colony has a place of its own, so the battle is fought (`js/rules-dos.js` `battle`, `tooMany`, `GROUPS21`).
+9. **`starve32`: a big colony in debt loses nearly everybody** (24 Dec 2026). `KillUnsupportedStars`, as 1.2's. The people an underfunded colony can still keep are its people times the money it was
+   given, over what it needs; the product is taken in 32 bits, so past 2,147,483,647 it wraps and the colony is left with a few thousand, or none, where it could have kept most.
+   Seen in the running 1.2F, 2.0.1, DOS 2.0, Windows 2.0 and Amiga 2.1 (274,000 people left as about 15,700). *Fix:* the product isn't cut (`js/rules-dos.js` `economy20`). 1.0 is left without the fault: there is no program of it to say.
 
 ### Quirk or design (left as released)
 
@@ -439,6 +448,9 @@ that first entry it changes nothing.)
    never start and that side loses every ship, the defender its colony too (with at most 20 designs, only a colony
    defended by ships of all 20 makes 21). *Fix (added 14 Dec 2026, Jake: "an edge case that would break the game"):*
    the colony has a place of its own, so the battle is fought (`js/rules-dos.js` `battle`, `tooMany`, `GROUPS21`).
+14. **`starve32`: a big colony in debt loses nearly everybody** (24 Dec 2026). The turn's economy, as 1.2's. The people an underfunded colony can still keep are its people times the money it was
+   given, over what it needs; the product is taken in 32 bits, so past 2,147,483,647 it wraps and the colony is left with a few thousand, or none, where it could have kept most.
+   Seen in the running 1.2F, 2.0.1, DOS 2.0, Windows 2.0 and Amiga 2.1 (274,000 people left as about 15,700). *Fix:* the product isn't cut (`js/rules-dos.js` `economy20`). 1.0 is left without the fault: there is no program of it to say.
 
 ### Quirk or design (left as released)
 

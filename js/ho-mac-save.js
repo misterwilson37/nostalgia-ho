@@ -136,7 +136,7 @@ function isGame(data) {
 // one record in the PC's shape. The layout: w a word, l a long word, a number a string of that room (Pascal's, to a C one), xN bytes as they are; (…)N again
 const times = (n, s) => Array(n).fill(s).join(' ');
 const DESIGN = 'w w w w w w l l l l w w w l w 16', L = {
-  head: ['w w w w l w w l w', times(20, '16'), 'x180', times(20, 'w'), times(20, 'l'), times(100, 'w'), times(180, 'l')].join(' '),
+  head: ['w w w w l w w l w', times(20, '16'), times(20, '9'), times(20, 'w'), times(20, 'l'), times(100, 'w'), times(180, 'l')].join(' '),
   galaxy: times(27, 'w') + ' l', star: 'w w w l w w w l l 10',
   player: [times(8, 'l'), times(18, 'w'), times(20, DESIGN), 'w w w l', times(19, 'w')].join(' '),
   after: times(45, 'w'), slot: 'w w w w l l w w l l l ' + times(8, 'w'),
@@ -322,5 +322,5 @@ function disk(f, volume) {
   }));
   d.setUint16(o + 510 - 2 * (2 + L.length), r - o); return b;
 }
-return { find, cross, files, isGame, records, L, fromRecords, toMacBinary, disk };
+return { find, cross, files, isGame, records, plain, L, fromRecords, toMacBinary, disk };
 });

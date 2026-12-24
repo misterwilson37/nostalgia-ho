@@ -101,7 +101,7 @@ So `checkElimination` in `js/rules-dos.js` (reviving a player with `!p.alive` wh
 
 ## Found by playing the same saves in both (24 Dec 2026)
 
-2.0.1 with its dice pinned against the remake with the same dice (`docs/game-file-20.md`, "Comparing games exactly"). 142 turns are exact now; these were not:
+2.0.1 with its dice pinned against the remake with the same dice (`docs/game-file-20.md`, "Comparing games exactly"). 142 turns were exact then (272 since, below); these had not been:
 
 - **Out in Compare Players a turn too late.** A player who has just lost the last colony (state 5) is already out in that window: `EndTurn` @a0004 writes figures only for a state under 4, else -1 in all nine, `ComparePlayers` @1208d4 counts only those
   still in, and says "You were elminated in ..." with this year. The remake waited for the turn after. Fixed in `js/engine.js` (`compareTable`, `compareInfo`, `G.cmp`) for every ruleset whose players can be `p.dying`: 1.0 to 2.0 and the Amiga (its own test, at 6865 and 10215 of its `all.c`,
@@ -109,4 +109,15 @@ So `checkElimination` in `js/rules-dos.js` (reviving a player with `!p.alive` wh
 - **Whose star it is, after a lost battle.** The loser of a duel notes the other side as the star's owner, also when only a colony with no ships stood there, or nobody when both died in a duel of more than one round (`MakeResultMessages`: 1.2F @d2828, 2.0.1 @d285e, Windows @1018:260b, the Amiga's
   the same). The remake noted it only when ships were left. Fixed in `js/rules-dos.js` (`battle20`), so in 1.0, 1.2, 2.0.1, DOS, Windows 2.0 and the Amiga; the computers see more, so their games go otherwise (new digests for these five rulesets, none for the others).
 - **The writer left out battles.** The Mac numbers a battle's record at random (`UniqueID`); once a file held a number near 32,767, the remake's writer had none left and dropped the new battles. It takes the first free number now (`js/ho2-write.js`).
-- Not compared: the few things `tools/save-compare-20.js` lists at its top. Not tried: people giving their own orders (all on Auto Play), a galaxy above large, more than six players.
+- Not compared: the few things `tools/save-compare-20.js` lists at its top.
+
+**The rest of it, tried 24 Dec 2026.** A person's own orders, drawn at random every year (what to build, the bars, the budget, the research, fleets sent and scrapped: 11 games), a huge galaxy with ten players, an extra large one with eight, and a rich person whom
+the computer plays for: 106 turns more, 272 in all, every one exact now. What they showed:
+
+- **A big colony in debt** loses nearly everybody (274,000 people became 15,776): a product that overflows 32 bits. Every 2.0 has it and 1.2F too, so the rules have it now, and the patch mends it (`starve32`, `docs/fixes.md`).
+- **"… destroyed your colony", after a meteor,** named somebody where 2.0.1 names nobody, in a game's first turn after its file was opened: the reports of the year in the file were counted into the list, and then the next turn's from the wrong place (`js/ho2-save.js`; the
+  same line in `js/switch-rules.js`).
+- **Auto Play is in the file** (state 3 in the header at +0x282, and in DOS and Windows): the remake neither read nor wrote it, and played such a person as one who gives no orders. It does both now, and the Auto Play window opens with it picked and takes it off. The remake waits for
+  End Turn, where the original goes on by itself as soon as the file is open.
+- **The passwords were written with each two letters swapped** (1.2 and 2.0.1; read so too, so the remake never noticed): 2.0.1 refused its owner. Mended both ways (`js/ho-mac-save.js`).
+- **"Please Identify Yourself"** seen in the running 2.0.1: all as its code says (`docs/game-file-20.md`, "Who is playing"). The remake's box had a wider edge and its words 2 pixels lower; it is the running one's to the pixel now but for a few at the buttons' corners.

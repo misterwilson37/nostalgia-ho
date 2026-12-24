@@ -1610,13 +1610,13 @@ function pollingTime20() {
 function autoPlay20() {
   const a = A(), P = a.Prefs, secs0 = P.autoSecs != null ? P.autoSecs : 2;
   const words = ['Have computer play for me.', 'Just mark me done every turn.', 'I’ll play my own turns, thank you.'], rects = [[39, 12, 57, 236], [65, 12, 82, 275], [90, 12, 109, 300]];
-  let mode = 2;
-  const radios = words.map((w, i) => { const r = a.el('input', { type: 'radio', name: 'ap20', checked: i === 2 ? 'checked' : false, onchange: () => { mode = i; } }); return a.el('label', { style: at20(rects[i]) + ';display:flex;align-items:center;gap:4px' }, r, raw('span', w)); });
+  let mode = a.me().auto ? 0 : 2; // (on already: a saved game of the originals' whose player had it on, js/ho2-save.js)
+  const radios = words.map((w, i) => { const r = a.el('input', { type: 'radio', name: 'ap20', checked: i === mode ? 'checked' : false, onchange: () => { mode = i; } }); return a.el('label', { style: at20(rects[i]) + ';display:flex;align-items:center;gap:4px' }, r, raw('span', w)); });
   const num = raw('span', String(secs0), { class: 'dt20', style: at20([164, 13, 180, 34]) });
   const sl = a.el('input', { type: 'range', min: 0, max: 15, value: secs0, style: at20([164, 104, 180, 234]), 'aria-label': 'Seconds', oninput: (e) => { num.textContent = e.target.value; } });
   a.modal('', dlog20(314, 241, txt20('Auto Play:', [13, 13, 29, 88]), ...radios, txt20('Under auto play, event messages disappear after:', [121, 13, 153, 245]), num, txt20('Seconds', [164, 39, 180, 95]), sl,
     ok20('OK', [205, 235, 225, 293], () => {
-      P.autoSecs = +sl.value; a.savePrefs(); a.closeModal();
+      P.autoSecs = +sl.value; a.savePrefs(); a.closeModal(); if (mode && a.me().auto) { a.me().auto = false; a.save(); }
       if (mode < 2) a.runAutoPlay({ turns: Infinity, computer: mode === 0, won: false, lost: false, news: false, every: P.autoSecs });
     })), { cls: 'mac12 dl20w', label: 'Auto Play' });
   return true;
@@ -1893,7 +1893,7 @@ function identifyMac(o, z) {
     txt20('Player Password:', [91, 13, 108, 133]), pw, ok20('Cancel', [160, 39, 180, 97], no),
     el('button', { type: 'button', class: 'ok20 def20', style: at20([160, 117, 180, 175]) + ';min-width:0;padding:0', onclick: ok }, raw('span', 'OK'))), 'Please Identify Yourself', z);
   for (const i of [name, pw]) i.addEventListener('keydown', (e) => { if (e.key === 'Enter') { e.preventDefault(); ok(); } if (e.key === 'Escape') { e.preventDefault(); no(); } });
-  if (V2) { const w = L.el.querySelector('.win'); w.style.border = '1px solid #000'; w.style.outline = '0'; w.style.boxShadow = '2px 2px 0 #000'; w.style.padding = '0'; [[name, [62, 10, 84, 163]], [pw, [114, 10, 136, 163]]].forEach(([i, r]) => i.setAttribute('style', at20(r) + ';border:1px solid #000;border-radius:0;outline:0;box-shadow:none;padding:0 3px;box-sizing:border-box')); } // (2.0.1's is the plain window with a shadow, a field's frame 3 pixels outside it: Jake's shot 007)
+  if (V2) { const w = L.el.querySelector('.win'); w.style.border = '1px solid #000'; w.style.outline = '0'; w.style.boxShadow = '2px 2px 0 #000'; w.style.padding = '0'; w.style.borderImage = 'none'; const D = L.el.querySelector('.dl20'); D.style.margin = '0'; D.querySelectorAll('.dt20').forEach(t => { t.style.translate = '1px -2px'; t.style.overflow = 'visible'; }); L.el.querySelectorAll('.ok20').forEach(b => { b.style.setProperty('border', '1px solid #000', 'important'); b.style.setProperty('padding', '0 1px 1px 0', 'important'); }); [[name, [62, 10, 84, 163]], [pw, [114, 10, 136, 163]]].forEach(([i, r]) => i.setAttribute('style', at20(r) + ';border:1px solid #000;border-radius:0;outline:0;box-shadow:none;padding:0 3px;box-sizing:border-box')); } // (2.0.1's is the plain window with a shadow, a field's frame 3 pixels outside it: Jake's shot 007)
   setTimeout(() => { name.focus(); name.select(); allSel405(name); }, 0);
 }
 // DLOG / DITL 4010, the Join window (DoNewPlayerDlg @144696: 360 x 223; Jake's captures 006, 191): "Your Name:" (8, 4) and the name (116, 4),

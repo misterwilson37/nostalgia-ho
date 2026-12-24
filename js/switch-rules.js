@@ -27,7 +27,7 @@
     const logs = (id) => id !== '10' && id !== '12';
     for (const p of G.players) {
       if (!logs(to)) delete p.log20;
-      else if (!logs(from)) p.log20 = { n: Math.min(48, (p.reportLog || []).length + (p.inbox || []).length), w: Array(10).fill(0), t: G.turn, i: (p.inbox || []).length, defer: [], pend: [] };
+      else if (!logs(from)) p.log20 = { n: Math.min(48, (p.reportLog || []).length + (p.inbox || []).length), w: Array(10).fill(0), t: G.turn - 1, i: (p.inbox || []).length, defer: [], pend: [] };
     }
     if (to === '10') { G.opts.fast10 = !!G.opts.fast10; if (G.opts.scouts10 == null) G.opts.scouts10 = true; } // (1.0's two options of its own, as its New Game window has them)
   }
