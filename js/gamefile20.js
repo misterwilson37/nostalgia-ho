@@ -302,7 +302,8 @@ function toGame(HO, buf, opts) {
   const humans = [];
   for (let i = nComp; i < nPl; i++) humans.push({ name: F.gms.names[i] || 'Player ' + (i + 1), female: false });
   const iq = ['dumb', 'dumb', 'average', 'smart'][F.glx.iq] || 'average';
-  const G = HO.newGame({ seed: o.seed || 1, rules, size: 'small', shape: 'random', computers: nComp, humans, iq, alliances: true, novas: true });
+  // o.lang: the language to open it in (the page's: the player's choice, as New Game takes it); the file holds none
+  const G = HO.newGame({ seed: o.seed || 1, rules, size: 'small', shape: 'random', computers: nComp, humans, iq, alliances: true, novas: true, lang: o.lang });
   const rs = HO.rules(G);
   // the file numbers the computers first (the header's computer count, +6; the names loop of FUN_0011dffa); the remake's New Game
   // puts the people first, so its players are put in the file's order

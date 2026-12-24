@@ -640,6 +640,37 @@ the main loop, a list's scroll, Schiffsbau's types redrawn); each has its own ro
 
 The English 2.1's display changes are `docs/amiga-21.md`'s. The tools are `audit/amiga-2.0/tools` in the private repo.
 
+## The German 2.0 against the remake in German, 24 Dec 2026
+
+Jake (24 Dec 2026): "remember that the Amiga 2.0 needs the tests, too. It's the original - the 2.1 was only released online to
+provide English … So we have to make sure the 2.0 runs the same deal - which probably means testing our German on it."
+
+FS-UAE from the private repo's kit (`emulators/amiga/cloud/`, `run20.fs-uae`), the German 2.0 opening its own save DEMARS.HO! at 2010
+(the private repo's `audit/game-files-20/DEMARS-2010-german-2.0.HO!`), against the remake importing the same file with German chosen on
+the title screen. The same file was then opened in the English 2.1.
+
+- **The same to the pixel:** the title bar, the star panel (Gedi), Tech Spending.
+- **Fixed:**
+  - The totals' change in money rounds: "(+ $ 30K)" for 29.786, where the remake cut it to 29K. Both programs round (the 2.0's
+    FUN_0010ec04, the 2.1's code at 0x10fcda: millions as (n + 500.000) / 1.000.000, else thousands as (rest + 500) / 1.000, else the
+    rest); the 2.1 showed "(+ $ 30K)" for the same file.
+  - Opening a file goes to that year's reports, as DOS 2.0 does: the year's report on the map's card with "--mehr--", the reports in
+    Nachrichten. The remake had put its own "Welcome back" in their place for the Amiga rules. Each program looks for report 10 with
+    the year (the 2.0 the word at +2, FUN_0010e95a in the private repo's `decompiled/amiga-2.0-de`; the
+    2.1's FUN_0010fa1c the long at +4) and, finding none, starts at the first report: that is why the 2.1 opened the 2.0's file at
+    the two credits ("…version 2.1 by Stefan Bebbo Franke.", "Graphics by Howard Vives."), a difference between the versions' files,
+    not the remake's to copy.
+  - An imported game file opens in the player's chosen language, as New Game does (the file holds none). Before, a German player got
+    the reports in English.
+- **Open, from this comparison:**
+  - The 2.0's fleet list showed "Ein Betrachter (1/1) Späher" and "Ein Mutter (2/2) Kolonieschiff" with no row selected, where the
+    file holds two scouts and the colony ship; the 2.1 with the same file listed "One Betrachter (1/1) Scout" twice, the first
+    selected, as the remake does. Not read yet in the 2.0's code.
+  - Both programs opened the file with the map scrolled (Dope, Ain, Gotham, Quark… in view), where the remake opens at (0, 0). What
+    the program scrolls to on opening a save isn't read yet.
+  - The 2.0 wraps "Sie befinden sich nun im / Jahre 2010." in Nachrichten where the remake wraps after "Jahre". The 2.1's wrap
+    matched in English (23 Dec); the 2.0's wrap width not read yet.
+
 ## Matched to the emulator, 23 Dec 2026
 
 Jake's rule of 23 Dec (item 3): the emulator decides. The main screen of a newly opened MEGALOMARS game (Pilot, the file

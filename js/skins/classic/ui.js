@@ -6263,7 +6263,8 @@ function gameFile(f, next) {
     const u = new Uint8Array(b), O = window.HO2SAVE, A = window.HOGameFile20;
     // an Amiga 2.0 or 2.1 game file (its text line ends LF where a PC's has CR LF): js/gamefile20.js, which writes them too
     if (A && u.length > 0x30 && u[0x1c] === 0x0a && O && O.is(u)) {
-      let g; try { g = A.toGame(HO, u, {}); } catch (x) { console.warn(x); toast('That game file couldn’t be read.'); return; }
+      // in the player's language, as New Game opens one (the file says none)
+      let g; try { g = A.toGame(HO, u, { lang: titleLang() }); } catch (x) { console.warn(x); toast('That game file couldn’t be read.'); return; }
       return next(HO.save(g), 'amiga');
     }
     if (!O || !O.is(u)) {
@@ -7716,7 +7717,8 @@ function continueGame(resumed) {
     hideTitle(); UI.sel = openingSel(); UI.fitted = false; fit(); renderPanel(); draw();
     // 2.0 opens a game at this year's reports, from its "updated to the year" on (WINHO FUN_1050_08cf, FUN_10c0_0eca, FUN_10c0_14bd; seen in DOSBox, 23 Dec 2026),
     // the Macs' 1.2 and 2.0.1 too (InitAnnouncements @1310dc and @131044; seen in 2.0.1 in Basilisk II, 23 Dec 2026), and shows none in a year without one, the first
-    if (['dos', '12', 'mac20'].includes(HO.rules(G).id)) { showMessages(); if (!me().inbox.some(m => /updated to the year/.test(m.text))) { UI.msgIdx = UI.inbox.length; renderMsg(); } if (T.gameLoaded) T.gameLoaded(resumed === true); return; }
+    // the Amiga's 2.0 and 2.1 the same (seen in FS-UAE, the German 2.0 opening DEMARS at 2010, 24 Dec 2026)
+    if (['dos', 'amiga', '12', 'mac20'].includes(HO.rules(G).id)) { showMessages(); if (!me().inbox.some(m => /updated to the year/.test(m.text))) { UI.msgIdx = UI.inbox.length; renderMsg(); } if (T.gameLoaded) T.gameLoaded(resumed === true); return; }
     // Mac 3.0.1 and 4.0.5 from this year's "Year %d:" on, in 2000 from the first (InitAnnouncements @161828 with FindDateMessageNumber @162308; 4.0.5's @151efa, @152974;
     // seen in 3.0.1 in Basilisk II, 23 Dec 2026)
     const mac3 = ['301', 'mac405'].includes(HO.rules(G).id) && me().inbox.length;

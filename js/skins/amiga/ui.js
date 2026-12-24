@@ -249,12 +249,14 @@ const num = (n) => {
   return sg + u;
 };
 const cash = (n) => '$ ' + num(n);
-// "(+ $ 22K)", "(- 889)": strings 90-93
+// "(+ $ 22K)", "(- 889)": strings 90-93. Money rounds (FUN_0010ec04 in the German 2.0, 0x10fcda in the English 2.1):
+// millions (a + 500.000) / 1.000.000; if none, thousands (the rest + 500) / 1.000; if none, the rest. 29.786 is "30K"
+// (the German 2.0, DEMARS 2010, 24 Dec 2026)
 const signed = (n, money) => {
   const a = Math.abs(Math.trunc(n)), s = n < 0 ? '-' : '+';
   if (!money) return `(${s} ${num(a)})`;
-  const m = Math.trunc(a / 1e6), k = Math.trunc((a % 1e6) / 1000);
-  return `(${s} $ ${m ? m + 'M' : k ? k + 'K' : a})`;
+  const m = Math.trunc((a + 500000) / 1e6), r = a - m * 1e6, k = Math.trunc((r + 500) / 1000);
+  return `(${s} $ ${m ? m + 'M' : k ? k + 'K' : r - k * 1000})`;
 };
 // a bar's colour goes with its height (FUN_001110fc): of 50 pixels, the
 // colour table at data+0x21bc, pens 4, 11, 7 and 8 for a quarter each
