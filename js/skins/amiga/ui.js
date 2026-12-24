@@ -471,12 +471,18 @@ function scroller(box, vertical) {
     const inWin = vertical && bar.closest('.am-win:not(.am-wasl), #am-news'); // (Reports' knob runs the same way: the emulator, 23 Dec 2026)
     // (the old look, the German 2.0's, in Nachrichten and the fleet list: by rows as the program counts them (0x10ca9c), inside the white
     // frame (--am-it, --am-ib: its rows at top and foot), the knob a row short of the foot; size rounded up, place to the nearest)
-    if (vertical && document.documentElement.classList.contains('am-old') && bar.closest('#am-news, .am-fwrap')) {
+    // (the English 2.1's Reports too, which has the same routine (FUN_00121b80: the shown count (bottom - top) / 50, so 1 in a box of 100
+    // rows): its knob 7 rows over 10 reports after D31's turn, on the emulator 24 Dec 2026, where a share of the box gave 14)
+    if (vertical && (document.documentElement.classList.contains('am-old') ? bar.closest('#am-news, .am-fwrap') : bar.closest('#am-news'))) {
       const items = [...box.children].filter(c => !c.classList.contains('am-nspace')), V = amUnits(track).V || 1, rowH = items.length ? items[0].offsetHeight : 0;
       const cs = getComputedStyle(track), t0 = +cs.getPropertyValue('--am-it') || 1, b0 = +cs.getPropertyValue('--am-ib') || 1;
       const range = Math.max(1, Math.round(track.clientHeight / V) - t0 - b0 - 1), N = items.length, vis = rowH ? Math.floor(box.clientHeight / rowH + 1e-6) : N;
       const top = rowH ? Math.round(box.scrollTop / rowH) : 0, hid = N - vis;
-      const len = hid > 0 ? Math.max(1, Math.ceil((vis - 1) / (N - 1) * range - 1e-9)) : range, pos = hid > 0 ? Math.round(Math.min(top, hid) / hid * (range - len)) : 0;
+      let len = hid > 0 ? Math.max(1, Math.ceil((vis - 1) / (N - 1) * range - 1e-9)) : range, pos = hid > 0 ? Math.round(Math.min(top, hid) / hid * (range - len)) : 0;
+      // (the 2.1's: the track to the row above its foot, and Intuition's knob, the shown count over the total of the track, rounded down:
+      // 1 of 10 over 74 rows, 7, at the track's foot when the list is at its end, D31 after its turn on the emulator 24 Dec 2026)
+      if (!document.documentElement.classList.contains('am-old')) { const r2 = range + 1, shown = Math.max(1, vis - 1); // (the program's count: a row less than fit, as the 2.0's above; its rectangle is smaller than the window's inside)
+        len = hid > 0 ? Math.max(1, Math.floor(shown / N * r2 + 1e-9)) : r2; pos = hid > 0 ? Math.round(Math.min(top, hid) / hid * (r2 - len)) : 0; }
       knob.style.top = `calc(${t0 + pos} * var(--v))`; knob.style.height = `calc(${len} * var(--v))`; return;
     }
     if (inWin) { knob.style.top = `calc(var(--v) + ${o} * (100% - 2 * var(--v)))`; knob.style.height = `calc(${f} * (100% - 2 * var(--v)))`; }

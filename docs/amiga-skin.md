@@ -723,8 +723,10 @@ the title screen. The same file was then opened in the English 2.1.
     D31 to 2040 on the emulator, private repo fe6ba3bd):** the 2.0 and the 2.1 both set the list to the new year's first report (the
     remake kept the old scroll: now it starts again at each new year), and the English 2.1's text then stands a row higher too (the
     remake's rows matched pixel for pixel a row up; now `newsHigh`); the 2.0's window matches but 8 pixels, the 2.1's but 63, all in
-    its knob: 8 rows in the original, 14 in the remake, with 10 reports in each (`FUN_0010f9b0` sets the range 0 to count - 1, step
-    50; open). Still open: Jake's capture in play (ks204 shot 161) has the lower rows, and a new game's opening (MEGALOMARS 2000)
+    its knob: 7 rows in the original, 14 in the remake, with 10 reports in each. ~~Open~~ done 24 Dec 2026: the 2.1's list routine is
+    the 2.0's (`FUN_00121b80`: the shown count is its box's bottom less top over 50, a row less than fit), and Intuition's knob is that
+    share of the track, rounded down, down to the row above the track's foot; the 2.1's Reports window now matches after the turn in
+    every pixel, and still does at D31's and MEGALOMARS's openings. Still open: Jake's capture in play (ks204 shot 161) has the lower rows, and a new game's opening (MEGALOMARS 2000)
     matched them on the emulator, so what decides the row isn't settled. ~~A PC file in the 2.1~~ **read and seen 24 Dec 2026**: its conversion (`FUN_0010afe4`) swaps report 10's +4, which
     DOS writes 0, so the 2.1 finds no year there either and words the report "The game has been updated to the year 0." (DOS's
     MILKYWAY as the remake writes it, with a name, on the English 2.1; DOS's own file it refuses: the human's name is blank, "too
