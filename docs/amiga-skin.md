@@ -399,8 +399,11 @@ and the skin changed to match (the last block of `js/skins/amiga/style.css`; `si
   box's right end, and the glyph 3 pixels before it. So it is 36 pixels from the end in most menus and 38 in Project, whose W
   is 11 wide.
 
-Not changed: the vertical place of the box and its items, which the remake has from Jake's captures (the emulator's screen bar
-is 17 rows, Jake's 15: item 3 of "What is still guessed" below, before this section's list). One oddity seen and not followed:
+~~Not changed: the vertical place of the box and its items, which the remake has from Jake's captures (the emulator's screen bar
+is 17 rows, Jake's 15: item 3 of "What is still guessed" below, before this section's list).~~ **Done 24 Dec 2026** (the emulator decides,
+item 3): the box keeps its top edge on row 14 and has a blank row inside its top and bottom edges, so the items are a row lower
+and the box a row taller at each end; each of the five boxes' edges now on the emulator's rows and columns (Ships narrower, as
+above). What still differs inside them is which items are ghosted, as the captures had no galaxy open. One oddity seen and not followed:
 with no galaxy open, the emulator drew Close's key letter as a lower-case "w"; Jake's shot 636 (a galaxy open) has "W", as the
 table does.
 
@@ -669,8 +672,8 @@ window, active or not, and the map with Reports closed, in every pixel.
   the emulator; the skin does the same until the list is scrolled, sized or zoomed.
 - **Seen and not changed:** (a) after Reports was closed, Intuition made Tech Spending the active window (seen once; the skin leaves
   it inactive); (b) the last fleet row's descender, which the emulator draws black where the next row starts (6 pixels); (c) one
-  black pixel each at the map frame's top-left corner, Tech's top-left and the map's bottom-left; (d) the menus and the dialogs'
-  places were not compared again under the 17-row bar.
+  black pixel each at the map frame's top-left corner, Tech's top-left and the map's bottom-left; (d) the menus, done 24 Dec 2026
+  ("The menus on the emulator"); the dialogs' places not compared again under the 17-row bar.
 
 ## Lined up with the emulator, 22 Dec 2026
 

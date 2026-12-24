@@ -1171,7 +1171,7 @@ html.amiga.am-narrow .build { grid-template-columns: 1fr; }
 }
 html.amiga #menubar { padding-left: calc(1 * var(--u)); }
 html.amiga #menubar .mbtn { padding: 0 calc(6 * var(--u)) 0 calc(4 * var(--u)); }
-html.amiga .dropdown { border-left-width: calc(2 * var(--u)); border-right-width: calc(2 * var(--u)); padding: 0 calc(2 * var(--u)); }
+html.amiga .dropdown { border-left-width: calc(2 * var(--u)); border-right-width: calc(2 * var(--u)); padding: calc(1 * var(--v)) calc(2 * var(--u)); } /* (a blank row inside the top and bottom edges: the emulator under its 17-row bar, menus-22dec, 24 Dec 2026) */
 html.amiga .dropdown button.check.on::before { left: calc(2 * var(--u)); top: 0; width: calc(15 * var(--u)); height: calc(8 * var(--v)); background-image: var(--am-mcheck3); }
 html.amiga .dropdown button.check.on:hover::before, html.amiga .dropdown button.check.on:focus-visible::before { background-image: var(--am-mcheck3hi); }
 /* each item's Width (FUN_00102d98, set by ui.js sizeMenus as --am-mw): the box is the widest item's; the key's glyph,
