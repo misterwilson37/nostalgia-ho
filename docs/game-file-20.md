@@ -174,7 +174,11 @@ begun in the remake uses them too since 24 Dec 2026 (5.0.5, iOS, Android), its p
 keeps it (`G.file20`), and every byte that nothing changed is the file's own: 175 of 5.0.5's own files come back byte for byte, through the page too. Packed as `FUN_100c02a0` packs (875 player records, the same bytes).
 Tried in the running 5.0.5 (SheepShaver, 24 Dec 2026): a game begun and played to 2120 in the remake opened there and went on to 2240, all 12 turns as in the remake. `tools/saves-check.js --only=original` writes, reads
 and plays on four games begun here (circle, spiral, ring with two people, cluster), 1,110 years each when asked. What a file written from nothing doesn't have as the program would: memory the program never set (the ends of
-names, unused report words), two random numbers it never reads (star +0x11, player +0x90), and statistics it keeps but never shows. **Not tried:** a passworded or network game, more than two people, 5.0.4's files.
+names, unused report words), two random numbers it never reads (star +0x11, player +0x90), and statistics it keeps but never shows. **Not tried:** a passworded or network game, more than two people, a file written by 5.0.4.
+
+**5.0.4** (24 Dec 2026): its program was set against 5.0.5's routine by routine (both PEFs' decompiles). Every routine that reads, writes, packs or sums a save is the same, so its files are 5.0.5's and open as such; so are the turn, the battles and
+the computers, but for three guards 5.0.5 added: best buddies share a planet's owner only when it has one (`FUN_10078390`), the "Look at" message clears its scratch record first (`FUN_10078c80`), and a computer's handicap of -1 isn't taken for a limit
+when the winner's report is made (`FUN_1007acf0`). The remake plays them by 5.0.5's rules, with the guards.
 
 **Which report it opens at.** Player +0x154 is the report on the screen when the game was saved, and the program opens there, or at none when all had been read; the page does the same (`at505`).
 

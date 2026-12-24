@@ -196,7 +196,9 @@ The rules are done (`coverage-505.md`), the display audit is finished (`node too
 24. **A person's orders, compared, and rules switching (24 Dec 2026).** Carol, a spiral galaxy begun in the remake, was opened in the running 5.0.5 at 2000 and given orders there by hand (a scout sent, two bars moved, an alliance offered, ships built,
     one of them the "(0/514)" design that the program makes when Build is pressed before a design is picked); then each turn's orders were given by the remake, written into the file, and played by the program (gifts, alliances and best buddies offered
     and taken back, messages, shares, fleets split and scrapped, designs scrapped). One fault found and mended: a gift arrives in the receiver's own second pass (`FUN_10072a10`), so it counts in the year's change of metal and in the Graph History; the
-    remake brought it after both (the Palm, iOS and Android share the routine). A game may now go on by the Palm's, iOS's and Android's rules and back (`js/switch-rules.js`, group 5).
+    remake brought it after both (the Palm, iOS and Android share the routine). A second, from Echo (a ring): a star is explored, and "You have explored ..." told, in the second pass after the income (`FUN_10078c80` from `FUN_10077aa0`), not on arrival, so the
+    reports stood in another order; the "weird weather" program tells of each star it finds too. **A difference left:** opened at the year 2000, a game has its person's first shares replaced by the program's preferences (`FUN_1006579c`: the shares of the
+    last game's first turn); the remake keeps no such preferences and opens the shares the file has. A game may now go on by the Palm's, iOS's and Android's rules and back (`js/switch-rules.js`, group 5).
 
 
 ## Where it stood (26 Nov 2026; history: `mac5` has been built since, see the units)

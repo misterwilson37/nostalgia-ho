@@ -248,7 +248,7 @@ function radical(G, p) {
       let n = RI(G, 6, 9), i2 = RI(G, 0, G.stars.length - 1);
       for (let c = 0; n > 0 && c < G.stars.length; c++) {
         const s = G.stars[i2];
-        if (!s.nova && (old505 ? recYear505(know(G, p, s.id)) < G.year + 10 - 100 : !know(G, p, s.id).explored)) { observe(G, p, s.id); n--; }
+        if (!s.nova && (old505 ? recYear505(know(G, p, s.id)) < G.year + 10 - 100 : !know(G, p, s.id).explored)) { if (old505) explore505(G, p, s.id); else observe(G, p, s.id); n--; } // (and "You have explored ..." for one never seen)
         i2 = (i2 + RI(G, 1, 3)) % G.stars.length;
       }
       if (!old505) say('Weird weather patterns have allowed astronomers to explore certain far away stars.', 'm9018');
@@ -2072,12 +2072,12 @@ function income505(G, p) {
 }
 // CONFIRMED (FUN_10078c80, ExploreStar): the player's record of the star is
 // made from the star as it is now; it returns whether the star was explored
-// for the first time (record year below 2000). The remake's engine explores on
-// arrival (and sends the explore report); this keeps the record of every star
-// with a fleet or a colony of the player up to date, as 5.0.5 does each turn.
+// for the first time (record year below 2000), and says "You have explored ..."
+// (0x409) then. So a star is explored in pass 2a, after the income (until 24 Dec
+// 2026 the engine did it on arrival, before it: rs.exploresInPass2).
 function explore505(G, p, sid) {
   const was = know(G, p, sid).explored;
-  observe(G, p, sid);
+  observe(G, p, sid); if (!was) E.exploreMsg(G, p, G.stars[sid]);
   return !was;
 }
 // CONFIRMED (FUN_10077aa0): first each star's tanker fuel: 200 a Tanker of
@@ -2142,8 +2142,7 @@ function colonizeExplore505(G, p) {
     if (fleetCount(f) === 0) { G.fleets.splice(G.fleets.indexOf(f), 1); continue; }
     const sid = f.star, s = G.stars[sid];
     (G.visit505[sid] || (G.visit505[sid] = new Set())).add(p.id);
-    const newly = explore505(G, p, sid) || !!f.new505;
-    f.new505 = false;
+    const newly = explore505(G, p, sid);
     let colonized = false;
     if (s.owner !== p.id && (f.colonists || 0) > 0 && (s.owner < 0 || !isAllied(G, p.id, s.owner))) {
       colonized = settle505(G, p, s, f.colonists); f.colonists = 0;
@@ -3009,7 +3008,7 @@ function fleetArrives505(G, f) {
   const s = G.stars[f.star], p = G.players[f.owner], label = fleetWords505(G, f, true);
   if (s.nova >= 210) { rep(G, p, 0x3fd, [label], { icon: 'm9036', star: s.id }); return false; }
   const k = know(G, p, s.id);
-  f.arrived505 = true; f.new505 = !k.explored;
+  f.arrived505 = true;
   if (!(f.path && f.path.length)) {
     const allColony = fleetDesigns(G, f).every(d => d.type === 'colony');
     if (k.explored && (k.owner >= 0 || !allColony)) rep(G, p, 0x3ff, [label, s.name], { icon: 'm9038', star: s.id, quiet: true });
@@ -3254,7 +3253,7 @@ Object.defineProperties(E.RULESETS.original, Object.fromEntries(Object.entries({
   // the novas and pass 2 in `refuel`, the winner in checkElimination (on the
   // last step only); surrenders, pact news, best buddies' maps in the passes
   economyForAll: true, processSurrenders: () => {}, processHandovers: () => {}, pactNews: () => {}, shareMaps: () => {},
-  checkElimination: checkElimination505, arrivalSays: () => false, nameByFirst: true, departs: leaves505, planInPass1: true, pactsHeld: pactsHeld505,
+  checkElimination: checkElimination505, arrivalSays: () => false, exploresInPass2: true, exploresAfterBattle: true, nameByFirst: true, departs: leaves505, planInPass1: true, pactsHeld: pactsHeld505,
   // CONFIRMED (FUN_10066000, from FUN_100659ec as the turn after 2000's arrives: the year less the years a turn, game +0x62, is 2000):
   // every player, human or computer, with a name, not yet among the past players of that sex (the Preferences' +0x2fc men, +0x310
   // women; FUN_10055760, letter case aside) and not found in STR# 6280 / 6281 (Munger over the resource: the name's letters anywhere

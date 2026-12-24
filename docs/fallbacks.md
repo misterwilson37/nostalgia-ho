@@ -410,13 +410,9 @@ missing, rather than claim it. Mac 1.0 (`10`) is 1.2's ruleset copied (js/rules-
 | palm | `colorMonitorBW` | no colour-monitor joke | verified: only 3.0.1 and the Mac 4.0.5 send it (`docs/hoedown.md`, the colour-monitor row; 405-findings, `AddEasterEggs` @b000c, Mac only); the others only with "Every version's jokes" |
 | 10 | `colorMonitorBW` | no colour-monitor joke | as 1.2 (no joke) (as 1.2: rules-10 is 1.2's rules but for what the manuals say; no 1.0 program survives; decided 18 Dec 2026 under Jake's ruling that 1.0's calls are the remake's own) |
 | original | `legDist` | a leg is as long as the stars are apart | verified: 5.0.5’s Go attack (`FUN_10084860`) takes no distance from its caller; every flight is a route plotted from the fleet’s own star (`FUN_1007d260`, given by `FUN_1007c3a0`); 23 Dec 2026 |
-| original | `exploresAfterBattle` | a battle brings the winner’s and the holder’s record of the star up to date | not read: whether 5.0.5’s record waits for the exploring after the battles (`explore505`), as 1.2’s does; it shows only for a holder whose colony dies between the two (the “explored” report is right either way: `f.new505`, noted before the battles) |
 | palm | `legDist` | a leg is as long as the stars are apart | as 5.0.5 (the same rule core; its own routine not read again for this) |
-| palm | `exploresAfterBattle` | a battle brings the winner’s and the holder’s record of the star up to date | not read: as 5.0.5 |
 | ios | `legDist` | a leg is as long as the stars are apart | as 5.0.5 (the same rule core; its own routine not read again for this) |
-| ios | `exploresAfterBattle` | a battle brings the winner’s and the holder’s record of the star up to date | not read: as 5.0.5 |
 | android | `legDist` | a leg is as long as the stars are apart | as 5.0.5 (the same rule core; its own routine not read again for this) |
-| android | `exploresAfterBattle` | a battle brings the winner’s and the holder’s record of the star up to date | not read: as 5.0.5 |
 | original | `compare` | no Compare Players table | unused: 5.0.5 has no Compare Players (its menus, `docs/505-windows.md`, MENU 132-136) |
 | palm | `compare` | no Compare Players table | unused: no Compare Players among the Palm's forms (`docs/palm-windows.md`) |
 | ios | `compare` | no Compare Players table | unused: no Compare Players in the app (`docs/ios-findings.md`, the remake-only controls: "what the apps never had") |
@@ -532,25 +528,21 @@ missing, rather than claim it. Mac 1.0 (`10`) is 1.2's ruleset copied (js/rules-
 | amiga | `turnFrom` | the turn is played from the planet list as it is shown | the version never sorts the list by itself (no `SortPlayerStars` in the Macs’ 1.2 and 2.0.1, whose code it shares) |
 | amiga | `pactsHeld` | a choice of ally counts from the moment it is made | the version has no alliances and no surrender |
 | amiga | `planInPass1` | every computer plans before anyone's first pass | not read: found in Mac 4.0.5 (`docs/status-mac405.md`, 23 Dec 2026), not yet looked for in this version |
-| original | `exploresInPass2` | the engine explores the stars the fleets reached before the version's second pass | not read: found in Mac 3.0.1 (`docs/status-301.md`, 23 Dec 2026), not yet looked for in this version |
 | original | `battlesByStar` | the battles go in the order the fleets reached their stars | not read: found in Mac 3.0.1 (`docs/status-301.md`, 23 Dec 2026), not yet looked for in this version |
 | original | `fleetsInOrder` | the fleets arrive in the order they were made | not read: found in Mac 3.0.1 (`docs/status-301.md`, 23 Dec 2026), not yet looked for in this version |
 | original | `joinKeepsFuel` | a ship that joins a fleet fills the whole fleet's fuel | not read: found in Mac 3.0.1 (`docs/status-301.md`, 23 Dec 2026), not yet looked for in this version |
 | original | `surrenderInPass1` | a player who has just surrendered gets no first pass (no research, no scrapping of its own) | not read: found in Mac 3.0.1 (`docs/status-301.md`, 23 Dec 2026), not yet looked for in this version |
 | original | `turnFrom` | the turn is played from the planet list as it is shown | not read: found in 3.0.1 and 4.0.5 (`docs/status-301.md`, 23 Dec 2026), not yet looked for in this version |
-| palm | `exploresInPass2` | the engine explores the stars the fleets reached before the version's second pass | not read: found in Mac 3.0.1 (`docs/status-301.md`, 23 Dec 2026), not yet looked for in this version |
 | palm | `battlesByStar` | the battles go in the order the fleets reached their stars | not read: found in Mac 3.0.1 (`docs/status-301.md`, 23 Dec 2026), not yet looked for in this version |
 | palm | `fleetsInOrder` | the fleets arrive in the order they were made | not read: found in Mac 3.0.1 (`docs/status-301.md`, 23 Dec 2026), not yet looked for in this version |
 | palm | `joinKeepsFuel` | a ship that joins a fleet fills the whole fleet's fuel | not read: found in Mac 3.0.1 (`docs/status-301.md`, 23 Dec 2026), not yet looked for in this version |
 | palm | `surrenderInPass1` | a player who has just surrendered gets no first pass (no research, no scrapping of its own) | not read: found in Mac 3.0.1 (`docs/status-301.md`, 23 Dec 2026), not yet looked for in this version |
 | palm | `turnFrom` | the turn is played from the planet list as it is shown | not read: found in 3.0.1 and 4.0.5 (`docs/status-301.md`, 23 Dec 2026), not yet looked for in this version |
-| ios | `exploresInPass2` | the engine explores the stars the fleets reached before the version's second pass | not read: found in Mac 3.0.1 (`docs/status-301.md`, 23 Dec 2026), not yet looked for in this version |
 | ios | `battlesByStar` | the battles go in the order the fleets reached their stars | not read: found in Mac 3.0.1 (`docs/status-301.md`, 23 Dec 2026), not yet looked for in this version |
 | ios | `fleetsInOrder` | the fleets arrive in the order they were made | not read: found in Mac 3.0.1 (`docs/status-301.md`, 23 Dec 2026), not yet looked for in this version |
 | ios | `joinKeepsFuel` | a ship that joins a fleet fills the whole fleet's fuel | not read: found in Mac 3.0.1 (`docs/status-301.md`, 23 Dec 2026), not yet looked for in this version |
 | ios | `surrenderInPass1` | a player who has just surrendered gets no first pass (no research, no scrapping of its own) | not read: found in Mac 3.0.1 (`docs/status-301.md`, 23 Dec 2026), not yet looked for in this version |
 | ios | `turnFrom` | the turn is played from the planet list as it is shown | not read: found in 3.0.1 and 4.0.5 (`docs/status-301.md`, 23 Dec 2026), not yet looked for in this version |
-| android | `exploresInPass2` | the engine explores the stars the fleets reached before the version's second pass | not read: found in Mac 3.0.1 (`docs/status-301.md`, 23 Dec 2026), not yet looked for in this version |
 | android | `battlesByStar` | the battles go in the order the fleets reached their stars | not read: found in Mac 3.0.1 (`docs/status-301.md`, 23 Dec 2026), not yet looked for in this version |
 | android | `fleetsInOrder` | the fleets arrive in the order they were made | not read: found in Mac 3.0.1 (`docs/status-301.md`, 23 Dec 2026), not yet looked for in this version |
 | android | `joinKeepsFuel` | a ship that joins a fleet fills the whole fleet's fuel | not read: found in Mac 3.0.1 (`docs/status-301.md`, 23 Dec 2026), not yet looked for in this version |

@@ -20,7 +20,7 @@ every field is compared, until the remake is as close to the originals in as man
 | Windows 4.0.5 | yes, with the History | yes | **289, all the same** (24 Dec 2026) |
 | Mac 4.0.1 | yes (24 Dec 2026: `js/ho4-save.js`; the Open window lets it in, `js/ho-mac-save.js`) | yes | **240, all the same** (24 Dec 2026) |
 | Mac 5.0.5 | there and back (24 Dec 2026, `js/ho5-save.js`) | its own file, played on there; one begun in the remake too, 2120 to 2240 | **185, the same** (no pinning needed: its dice are in the file; `docs/status-505.md` items 21 and 22); a person's own orders, ring and cluster, several years a turn to come |
-| Mac 5.0.4 | not tried | | |
+| Mac 5.0.4 | yes, as 5.0.5's (by its code: the same routines read and write it; no file of its own tried) | | |
 | Palm, iOS, Android | not looked at | | no |
 
 ## The four jobs
