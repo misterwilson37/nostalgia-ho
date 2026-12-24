@@ -43,7 +43,7 @@ for (const k of Object.getOwnPropertyNames(O)) if (k !== 'id') base[k] = O[k];
 // in 5.0.5 but kept between 19 and 90 stars (5.0.5: 19 to 220). The layouts are
 // 5.0.5's and are built from the capped count.
 const MAX_STARS = 90;
-const makeGalaxy = (G, opts, nPlayers) => O.makeGalaxy(G, opts, nPlayers, MAX_STARS);
+const makeGalaxy = (G, opts, nPlayers) => O.makeGalaxy(G, opts, nPlayers, MAX_STARS, true);
 
 // CONFIRMED (FUN_000395a6, the New Game Wizard's Create; FUN_0002b274, the
 // preferences' defaults): the player creating the game gets the research and
@@ -179,7 +179,8 @@ const HINTS = [
 // after the first and 0.95 for each human who surrendered to another human
 // (game +0x1a9, counted by FUN_00051b2c), adds one for each human winner after
 // the first, takes one off for each human who didn't win, and takes off a term
-// for the turn time limit (none in the remake). o.humans (the hot seat list),
+// for the turn time limit (O.limitCost). The Palm's New Game has no such choice, but its preferences begin with 7,200 (two minutes: +0x4e, all.c
+// 12208), which every game keeps and nothing counts, so each rating is 4 lower (five New Game windows read 38 to 41, 24 Dec 2026). o.humans (the hot seat list),
 // o.humanWinners and o.humanSurrenders are used when given; otherwise one
 // human, who won if o.won.
 const START_ORDER = ['outpost', 'barren', 'backward', 'normal', 'advanced', 'thriving', 'abundant'];
@@ -215,6 +216,7 @@ function difficulty(o) {
   const y = o.year || 0;
   if (y >= 2000 && y <= 3000) sc += 1;
   if (y >= 5000) sc -= trunc(y / 5000);
+  sc -= O.limitCost(o.timeLimit > 0 ? o.timeLimit : 7200);
   return trunc(Math.max(30, Math.min(140, sc)));
 }
 

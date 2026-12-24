@@ -399,6 +399,7 @@ const rs = Object.assign(base, { ppcCosts: false, nameByFirst: false, // (its su
   // 5.0.5's names)
   radicalHand: Object.assign({}, O.radicalHand, { words: { title: 'Radical Research', keep: 'Don\'t Cancel Any Programs', ok: 'OK', pic: 'm9010' } }),
   // (its other windows are its own: not 5.0.5's words, You Won window or rank after it)
+  amountFirst: true, // (a new galaxy's dice: js/rules-original.js, setupDice505 and the Random shape)
   windowWords: null, winAgain: 'report', // CONFIRMED (FUN_10002dca8: the win's report again each year until the player's +0xab is set)
   // CONFIRMED (FUN_10003b028 0x10003b028, the message list of each player, player +0x15e count and +0x160 the 0x30 byte records): the list holds 80 reports
   // and, when it is full, drops the oldest 10 before it adds one; the news screen (MessageHistoryNode) lists them all (engine.js p.reportLog)

@@ -127,8 +127,9 @@ function convert(M, opts = {}) {
   const G = HO.newGame({ seed: 1, rules: now, size: 'medium', shape: 'random', computers: Math.max(nP - F.people, persons.length < 2 ? 1 : 0), humans: persons }); G.players.length = nP;
   Object.assign(G.opts, { galaxy: cstr(F.options, 4, 0x30), seed: O.getInt32(0) >>> 0, shape: SHAPES[O1(0x56) - 1] || 'random', size: O1(0x57), density: O1(0x58), iqNum: O1(0x59), cstart: levels(O1(0x5a)), start: LEVELS[P5[seats[0]].c(0x29) - 1] || 'normal',
     alliances: bit(flags, 0), novas: bit(flags, 1), luck: bit(flags, 2), buddies: bit(flags, 5), yearsPerTurn: Math.max(10, O1(0x62)), computers: nP - F.people, humans: persons, hints: true });
-  if (O.getInt16(0x44) > 0) G.opts.timeLimit = O.getInt16(0x44); else delete G.opts.timeLimit;
+  if (O.getInt16(0x44) > 0 && now !== 'palm') /* (the Palm's 7,200 counts nothing) */ G.opts.timeLimit = O.getInt16(0x44); else delete G.opts.timeLimit;
   Object.assign(G, { year, turn, fleets: [], battles: [], nextId: 90000, armageddons: seen(0x216), allyWarn505: F.game[g(0x1be)] === 1, step505: turn - 1, no505: seen(0x20e), die5: S.getUint32(0x56) % 5000, order20: seats.concat([...Array(nP).keys()].slice(F.people)) });
+  G.joinPoints = { cap: P5[seats[0]].w(0x2a) & 0xffff };
   // the stars (+0x244): name, temperature +0xc, gravity +0xe, owner +0x10, a big battle's glow +0x12, the nova +0x14, metal +0x18, the place +0x1c
   G.stars = [...Array(nS).keys()].map(id => {
     const o = 0x86 + STAR * id, w = (x) => S.getInt16(o + x), x = w(0x1c), y = w(0x1e);
@@ -271,16 +272,16 @@ function recordOf(X, p, m) {
   if (now === 'palm' && /^Palm OS version by/.test(t)) return put(0x487, 0, 0);
   k = hints().findIndex(h => inWords(G, h) === t); if (k >= 0) return put(500, k + 1, 0); if (m.hint) return null;
   for (const c of [1000, 1002]) if (t === inWords(G, HO.report(c - 999))) return put(c, 0, 0);
-  if ((q = /^Your (\w+) technology just jumped to (\d+)\.$/.exec(t))) return put(0x43d, ['Range', 'Speed', 'Weapons', 'Shields', 'Miniaturization'].indexOf(q[1]), +q[2]);
-  if (m.tech && TECHS.includes(m.tech) && TECHS.indexOf(m.tech) < 5) { k = 0x3eb + TECHS.indexOf(m.tech); for (let a = 1; a < 21; a++) if (put(k, a, 0)) return r; return (q = /(\d+)\.$/.exec(t)) ? put(k, +q[1], 0) : null; }
-  if ((q = /^(?:You have|(.*) has) explored (.*)\. Gravity: (\d+)\.(\d\d)G\. Temp: (-?)(\d+)\.(\d)\u00b0F\. Metal: (.*)\.$/.exec(t))) { const h = Math.round(p.homeT * 10); return put(q[1] ? 0x40a : 0x409, star(q[2]), q[1] ? who(q[1]) : 0, [+q[3] * 100 + +q[4], (q[5] ? -1 : 1) * (+q[6] * 10 + +q[7]) - 720 + h, h, ...cut(figure(q[8]))]); }
+  if ((q = /^Your (\w+) technology just jumped to (\d+)\.$/s.exec(t))) return put(0x43d, ['Range', 'Speed', 'Weapons', 'Shields', 'Miniaturization'].indexOf(q[1]), +q[2]);
+  if (m.tech && TECHS.includes(m.tech) && TECHS.indexOf(m.tech) < 5) { k = 0x3eb + TECHS.indexOf(m.tech); for (let a = 1; a < 21; a++) if (put(k, a, 0)) return r; return (q = /(\d+)\.$/s.exec(t)) ? put(k, +q[1], 0) : null; }
+  if ((q = /^(?:You have|(.*) has) explored (.*)\. Gravity: (\d+)\.(\d\d)G\. Temp: (-?)(\d+)\.(\d)\u00b0F\. Metal: (.*)\.$/s.exec(t))) { const h = Math.round(p.homeT * 10); return put(q[1] ? 0x40a : 0x409, star(q[2]), q[1] ? who(q[1]) : 0, [+q[3] * 100 + +q[4], (q[5] ? -1 : 1) * (+q[6] * 10 + +q[7]) - 720 + h, h, ...cut(figure(q[8]))]); }
   if (m.star != null && (m.battle != null || /lost \d+ of your ships|fight a battle/.test(t))) {
     const c = [0x3f3, 0x40e, 0x40c, 0x40d, 0x47f], n = bno || 0, us = [0, 1, 2]; if (put(0x47f, m.star, n)) return r;
     for (const x of c.slice(0, 2)) { const e = shape(inWords(G, HO.report(x - 999, '\u0001', '\u0001', '\u0001', '\u0001', '\u0001', '\u0001', '\u0001'))).exec(t); if (e) for (const s of [1, 2]) if (put(x, m.star, n, [who(x === 0x3f3 ? e[1] : e[2]), +e[4], +e[6], ...cut(figure(e[7])), s])) return r; }
     for (const x of c.slice(2, 4)) { const e = shape(inWords(G, HO.report(x - 999, '\u0001', '\u0001', '\u0001', '\u0001', '\u0001', '\u0001'))).exec(t); if (e) for (const s of [1, 2]) if (put(x, m.star, who(e[5]), [+e[4], +e[6], n, s])) return r; }
     return null;
   }
-  if ((q = /^(.*) says, [“"]I like planets that are (\d+)\.(\d\d)G and (-?)(\d+)\.(\d)/.exec(t))) { const f = who(q[1]), o = G.players[f]; if (o) for (const g of [Math.round(o.homeG * 100), trunc((+q[2] * 100 + +q[3]) * Math.round(p.homeG * 100) / 100)]) for (const x of [0, 1, -1]) if (put(0x41a, g + x, f, [(q[4] ? -1 : 1) * (+q[5] * 10 + +q[6]) - 720 + Math.round(p.homeT * 10)])) return r; return null; }
+  if ((q = /^(.*) says, [“"]I like planets that are (\d+)\.(\d\d)G and (-?)(\d+)\.(\d)/s.exec(t))) { const f = who(q[1]), o = G.players[f]; if (o) for (const g of [Math.round(o.homeG * 100), trunc((+q[2] * 100 + +q[3]) * Math.round(p.homeG * 100) / 100)]) for (const x of [0, 1, -1]) if (put(0x41a, g + x, f, [(q[4] ? -1 : 1) * (+q[5] * 10 + +q[6]) - 720 + Math.round(p.homeT * 10)])) return r; return null; }
   if (!RE || REof !== inWords(G, '“•')) RE = Object.entries(R).concat(Object.entries(SAID).map(([c, k]) => [c, [k, {}]])).map(([c, e]) => ({ c: +c, k: [...e[0]], icon: e[1].icon, re: shape(inWords(G, HO.report(+c - 999, ...[...e[0]].map(() => '\u0001')))) })), REof = inWords(G, '“•');
   const fit = RE.filter(e => (e.icon === m.icon || SAID[e.c]) && e.re.test(t)).concat(RE.filter(e => e.icon !== m.icon && !SAID[e.c] && e.re.test(t)));
   for (const e of fit) {
@@ -303,6 +304,8 @@ function eventRec(e) {
 }
 
 const there = (G, d) => G.fleets.reduce((n, f) => n + (f.ships[d.id] || 0), 0); // (how many of a type there are)
+// the master points a win may still bring, noted when the game is joined (+0x2a; FUN_10063a40, js/rules-original.js addMasterPoints505): 0 there and a win brings none. G.joinPoints: the points at the start, or { cap } from a file
+const pointsLeft = (G) => { const j = G.joinPoints, C = HO.RULESETS.original.mpCap505; return j && j.cap != null ? j.cap : C(typeof j === 'number' ? j : 0); };
 const kindRec = (G, d) => { const c = d.c505 || RS().designCost(G, d), money = c.money, all = d.free ? money : c.protoTotal; return new Rec().b(0, TYPES.indexOf(d.type === 'decoy' ? 'fighter' : d.type)).w(2, d.R).w(4, d.V).w(6, d.W).w(8, d.S).w(0xa, d.M).b(0xc, d.scrap301 ? 1 : 0).l(0x10, all).l(0x14, money).l(0x18, c.metal).l(0x1c, c.att).w(0x20, d.built || 0).w(0x22, there(G, d)).w(0x24, -1).l(0x28, c.hp).s(0x2c, 16, d.name); };
 // gravity against yours, the larger way round, in hundredths (row +0x15, FUN_10077200), and as it is (a star's picture, FUN_1007ba90)
 const g100 = (g) => Math.round(g * 100), gRatio = (p, g) => { const a = g100(g), h = g100(p.homeG); return a < h ? trunc(h * 100 / a) : trunc(a * 100 / h); };
@@ -319,7 +322,7 @@ function build(G) {
   // the battles, each by its number; last: at a star in a year, for each who was in it, the last one's number and who was left
   const battles = (G.oldDuels || []).concat(G.battles).filter(b => b.re).map(b => ({ no: b.no, id: b.id, b })), last = {}; for (const { no, b } of battles) for (const q of b.sides) last[`${b.star} ${b.year} ${q}`] = [no, b.survivors ? leftIn(b) : 0];
   const iq = { dumb: 1, average: 2, smart: 3, diabolical: 4 }, players = G.players.map((p, i) => {
-    const A = p.ai || {}, T = live(p), r = new Rec().s(8, 0x20, p.name).b(0x28, p.female ? 0 : 1).b(0x29, p.startRank || LEVELS.indexOf(p.start) + 1).l(0x34, p.alive ? 0 : p.outYear505 || 1).l(0x38, p.tm || 0).l(0x3c, p.oInc || 0).l(0x40, p.net505 || 0).l(0x44, (p.chg || {}).income || 0).l(0x48, Math.round(p.savings)).l(0x4c, p.oInterest || 0).l(0x50, p.lim505 || 0).w(0x54, p.dip || 0).l(0x58, Math.round(p.metal)).l(0x60, (p.chg || {}).metal || 0)
+    const A = p.ai || {}, T = live(p), r = new Rec().s(8, 0x20, p.name).b(0x28, p.female ? 0 : 1).b(0x29, p.startRank || LEVELS.indexOf(p.start) + 1).w(0x2a, p.human ? pointsLeft(G) : null).l(0x34, p.alive ? 0 : p.outYear505 || 1).l(0x38, p.tm || 0).l(0x3c, p.oInc || 0).l(0x40, p.net505 || 0).l(0x44, (p.chg || {}).income || 0).l(0x48, Math.round(p.savings)).l(0x4c, p.oInterest || 0).l(0x50, p.lim505 || 0).w(0x54, p.dip || 0).l(0x58, Math.round(p.metal)).l(0x60, (p.chg || {}).metal || 0)
       .w(0x64, n10(p.homeT, 10)).w(0x66, n10(p.homeG, 100)).b(0x8c, p.surrenderTo == null ? -1 : p.surrenderTo < 0 ? nP : p.surrenderTo).b(0x8d, p.face || 0).w(0x8e, FLAGS.reduce((a, k, b) => a | (p.flags[k] ? 1 << b : 0), 0)).w(0x110c, mask((p.allies || []).concat(i))).w(0x110e, mask((p.buddies || []).concat(i))).b(0x1110, p.armageddon ? 1 : 0).w(0x1114, Object.keys(p.mile505 || {}).reduce((a, k) => a | +k, 0)).l(0x1118, mask(p.deck));
     const pm = TECHS.reduce((a, t) => a + (p.talloc[t] || 0), 0) <= 2 ? 1000 : 1; // (the page keeps a person's shares as fractions of 1)
     TECHS.forEach((t, k) => r.w(0x68 + 2 * k, p.tech[t]).w(0x74 + 2 * k, p.tprog[t]).w(0x80 + 2 * k, Math.round((p.talloc[t] || 0) * pm)));
@@ -402,7 +405,7 @@ const FRESH = {
   options: (G) => {
     const u = new Uint8Array(0x48), d = view(u), o = G.opts, n = (v, k) => Math.max(0, Math.min(255, Math.round(v == null ? k : v))), people = G.players.filter(p => p.human).length;
     d.setUint32(0, (o.seed != null ? o.seed : G.rs) >>> 0); u.set(str8(o.galaxy || HO.galaxyName && HO.galaxyName(G) || 'Galaxy', 0x1f), 4); u[0x34] = G.players.length - people; u[0x35] = people > 8 ? 0 : people; u[0x36] = Math.max(0, SHAPES.indexOf(o.shape)) + 1; const num = (v, k) => typeof v === 'number' ? v : k; u[0x37] = n(num(o.size, { small: 25, medium: 50, large: 75, huge: 100 }[o.size] ?? 50)); u[0x38] = n(num(o.density, { dense: 0, normal: 25, sparse: 60 }[o.density] ?? 25)); u[0x39] = n(num(o.iqNum, { dumb: 50, average: 80, smart: 110, diabolical: 140 }[o.iq] ?? 100));
-    u[0x3a] = o.cstart === 'iq' || !LEVELS.includes(o.cstart) ? 9 : LEVELS.indexOf(o.cstart) + 1; u[0x3b] = 9; d.setInt32(0x3c, (o.alliances ? 1 : 0) | (o.novas !== false ? 2 : 0) | (o.luck ? 4 : 0) | (o.buddies ? 32 : 0)); u[0x41] = 1; u[0x42] = n(o.yearsPerTurn, 10); d.setInt16(0x44, o.timeLimit > 0 ? o.timeLimit : 0); d.setInt16(0x46, o.timeLimit > 0 ? o.timeLimit * 2 : 0); return u;
+    u[0x3a] = o.cstart === 'iq' || !LEVELS.includes(o.cstart) ? 9 : LEVELS.indexOf(o.cstart) + 1; u[0x3b] = 9; d.setInt32(0x3c, (o.alliances ? 1 : 0) | (o.novas !== false ? 2 : 0) | (o.luck ? 4 : 0) | (o.buddies ? 32 : 0)); u[0x41] = 1; u[0x42] = n(o.yearsPerTurn, 10); d.setInt16(0x44, o.timeLimit > 0 ? o.timeLimit : G.rules === 'palm' ? 7200 : 0); /* (the Palm's: js/rules-palm.js difficulty) */ d.setInt16(0x46, o.timeLimit > 0 ? o.timeLimit * 2 : 0); return u;
   },
   comps: (G) => { const u = new Uint8Array(0x148); G.players.filter(p => !p.human).slice(0, 8).forEach((p, k) => { u.set(str8(p.name, 0x1f), 0x20 * k); u[0x100 + k] = p.female ? 0 : 1; }); return u; },
 };

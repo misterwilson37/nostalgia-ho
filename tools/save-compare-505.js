@@ -31,7 +31,7 @@ function fields(G, played) {
   for (const b of G.battles) if (b.year === G.year) set(`battle at ${G.stars[b.star].name} ${b.duel || 0}`, [b.re.seed, b.re.rounds, b.sides, b.re.sides.map(q => [q.luck, q.ally, q.pop, q.W, q.S, q.n, q.t.map(t => t.slice(1, 5))])]);
   return out;
 }
-module.exports = { fields };
+module.exports = { open, fields };
 if (require.main === module) (async () => {
   let turns = 0, exact = 0, shown = 0;
   for (let i = 0; i + 1 < files.length; i += args.includes('--pairs') ? 2 : 1) {

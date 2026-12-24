@@ -417,6 +417,7 @@ The optional ruleset flags the skins read (`rs.evacuateCommand`, `rs.barScale`, 
 - `tools/login-check.js`: "Please Identify Yourself" in a browser, asked where the original asks it, with the wrong and right answers (`docs/game-file-20.md`, "Who is playing")
 - `tools/save-compare.js`: the same for Mac 3.0.1, from saves its dice-pinned copy wrote
 - `tools/save-compare-505.js`: turns of Mac 5.0.5 against the remake's, field by field, from its own saves as they are, and of the Palm's
+- `tools/galaxy-505.js`: a new game of Mac 5.0.5 or the Palm against the remake's of the same galaxy number, every field (nine in the private repo; run it after a change to the galaxy or the players' set-up)
 - `tools/save-compare-405.js`: the same for Mac 4.0.5
 - `tools/gamefile-check.js`: the Amiga's game file (`js/gamefile20.js`: Import opens an Amiga `NAME.HO!`, and Export saves
   one the Amiga's 2.1 opens): games begun in the remake written, read back and written again the same (`docs/game-file-20.md`)

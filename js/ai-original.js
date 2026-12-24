@@ -22,7 +22,7 @@ const trunc = Math.trunc;
 // The same fields as the hidden Debug > Computer Attrs dialog. Player record
 // offsets in brackets; the random draws are made in 5.0.5's order.
 const sliderDensity = (v) => typeof v === 'number' ? v : ({ dense: 0, normal: 25, sparse: 60 }[v] ?? 25);
-function makeAI(G, p, iqName, autoplay) {
+function makeAI(G, p, iqName, autoplay, count) {
   const iq = { dumb: 1, average: 2, smart: 3, diabolical: 4 }[iqName] || 2;
   const ai = { v505: true, iq, auto: !!autoplay, ev: [], att: {}, told: {}, prefG: {}, prefT: {}, colOrder: [], budPrev: [] };
   ai.upfront = RI(G, 35, 45);       // [+0xa4] % of income to research first
@@ -58,7 +58,8 @@ function makeAI(G, p, iqName, autoplay) {
   } else {
     ai.upfront = RI(G, 40, 60); ai.aggr = 10; ai.minFleet = RI(G, 10, 15);
     // Diabolical computers dislike the humans and like the other computers
-    for (let i = 0; i < seats; i++) ai.att[i] = i < nHum ? RI(G, -50, 0) : RI(G, 350, 450);
+    // (only the players there are: FUN_100704d0; count: how many there will be, while a game is being set up)
+    for (let i = 0; i < (E.rules(G).diceSetup ? count || G.players.length : seats); i++) ai.att[i] = i < nHum ? RI(G, -50, 0) : RI(G, 350, 450);
   }
   // two special personalities for Smart and Diabolical computers, by the
   // computer's number among the computers (FUN_10057de0) mod 4: the 4th, 8th,
@@ -1343,8 +1344,8 @@ function techEvent(G, p, k) {
 function note(G, p, e) { if (p.ai && p.ai.v505) (p.ai.ev = p.ai.ev || []).push(e); }
 
 E.registerAI('original', {
-  make: (G, p, iq) => makeAI(G, p, iq, false),
-  person: (G, p) => makeAI(G, p, 'smart', true), // (a person's too, for Auto Play: FUN_1006f640 gives everyone a character, a person's IQ (+0xa6) 3)
+  make: (G, p, iq, n) => makeAI(G, p, iq, false, n),
+  person: (G, p, n) => makeAI(G, p, 'smart', true, n), // (a person's too, for Auto Play: FUN_1006f640 gives everyone a character, a person's IQ (+0xa6) 3)
   turn: aiTurn, planInPass1: true, // (js/rules-original.js economy505)
   techEvent,
   noteBattle: () => {},

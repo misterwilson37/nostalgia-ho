@@ -1585,6 +1585,9 @@ function newGame(opts) {
   const nHum = H.length;
   const nComp = clamp(opts.computers | 0, nHum > 1 ? 0 : 1, maxPlayers(rs, !!opts.patch) - nHum); // 4.0.5: up to 20 players
   const nPlayers = nComp + nHum;
+  // rs.diceSetup (5.0.5): the galaxy is made with the program's own dice from the place its number gives, everything drawn in the program's order, so a galaxy's number
+  // makes the galaxy it made there (FUN_1006c4d0: game +0x208 = the number, +0x20, modulo 5,000; tools/galaxy-505.js, 24 Dec 2026)
+  if (rs.diceSetup) { G.seed5 = G.rs >>> 0; G.die5 = G.seed5 % 5000; }
   // a ruleset may lay out the galaxy itself (and pick the home stars)
   const gal = rs.makeGalaxy ? rs.makeGalaxy(G, opts, nPlayers) : null;
   let pts;
@@ -1604,7 +1607,7 @@ function newGame(opts) {
   const base = ownRules(G).starNames || DATA.starNames; // the version's own list (in the game's language below)
   const pool = NS && NS.use === 'pool' ? kept.filter(n => !base.includes(n)) : [];
   // rs.pickStarNames(G, base, pool, n): a version that draws its names its own way gives the n stars' names itself (the Amiga's)
-  let names = rs.pickStarNames ? rs.pickStarNames(G, base, pool, pts.length) : shuffle(G, base.slice().concat(pool));
+  let names = rs.pickStarNames ? rs.pickStarNames(G, base, pool, pts.length, kept) : shuffle(G, base.slice().concat(pool));
   // 'put' as the versions' own galaxy set-ups do (4.0.5 FUN_00442374 and Mac
   // GiveStarsValues @81a0a, Palm FUN_00025f4a, 5.0.5 FUN_1006f280, iOS
   // 0x10002a38c): the names put in take the first places of the list, the
@@ -1615,7 +1618,7 @@ function newGame(opts) {
   // other random numbers: here from the game's seed, not drawn from the
   // game's); else the last NS.put. NS.slots(G, names) gives what the set-up
   // makes of them (4.0.5's slip). (Without kept names nothing here changes.)
-  if (NS && NS.use === 'put' && kept.length) {
+  if (NS && NS.use === 'put' && kept.length && !rs.diceSetup) {
     const n = NS.put || kept.length, at = NS.pick === 'run' && kept.length > n ? ((opts.seed >>> 0) || 0) % (kept.length - n + 1) : Math.max(0, kept.length - n);
     let put = kept.slice(at, at + n);
     if (NS.slots) put = NS.slots(G, put);
@@ -1642,7 +1645,8 @@ function newGame(opts) {
   const ownAll = outfits(rs, false);
   const own = rs.outfitsOfSlots ? ownAll : Math.min(16, ownAll), nOut = Math.max(own, outfits(rs, !!opts.patch));
   let faces0;
-  if (rs.outfitsOfSlots) {
+  if (rs.diceSetup) faces0 = [...Array(Math.max(16, own)).keys()]; // (mixed after the players are set up, below)
+  else if (rs.outfitsOfSlots) {
     faces0 = [...Array(Math.max(16, own)).keys()];
     const m = Math.min(nPlayers, own);
     for (let i = 0; i < m; i++) { const j = RI(G, 0, m - 1); [faces0[i], faces0[j]] = [faces0[j], faces0[i]]; }
@@ -1686,13 +1690,18 @@ function newGame(opts) {
       hist: [], ai: null, profitNoted: {}, lastTechMsg: {}, iq: opts.iq || 'average',
     };
     G.players.push(p);
-    rs.setupPlayer(G, p, home, start);
+    rs.setupPlayer(G, p, home, start, homes);
     for (const s of G.stars) know(G, p, s.id);
     observe(G, p, home.id);
-    if (!human) p.ai = AI.make(G, p, cs ? cs.iq : (opts.iq || 'average'));
+    if (!human) p.ai = AI.make(G, p, cs ? cs.iq : (opts.iq || 'average'), nPlayers);
+    else if (rs.diceSetup && AI.person) p.ai = AI.person(G, p, nPlayers); // (a person has a character too, drawn here)
     rs.defaultDesigns(G, p);
   }
   rs.afterSetup(G);
+  if (rs.diceSetup) { // (the outfits come last: FUN_1006c4d0's end; then the dice go back to the galaxy's place, where the first turn begins)
+    const m = Math.min(nPlayers, own); for (let i = 0; i < m; i++) { const j = RI(G, 0, m - 1); [faces[i], faces[j]] = [faces[j], faces[i]]; }
+    G.players.forEach((p, i) => { p.face = faces[i % faces.length]; }); G.die5 = G.seed5 % 5000;
+  }
   hoNamesOn(G); // Full Hoedown's extra names (after every draw of the game's)
   G.fleets.forEach(f => f.newThisTurn = false);
   for (const p of G.players) p.inbox = [];

@@ -443,6 +443,12 @@ gift's giver told at the end of the turn (`giftNewsAtEnd`). What is left for the
   for a Scout (class 0) or Tanker (class 3) count above 9, as `FUN_1005cf40` does; any
   answer but OK sets the count to 0.
 
+## A new galaxy, and the rating (24 Dec 2026)
+
+`FUN_000232e6` makes the galaxy as 5.0.5 does (`docs/status-505.md`, item 27), from the same dice, but with x by the sine and y by the cosine, where 5.0.5 has them the other way: five games made on the emulator (`audit/palm-5/new-galaxies-2026-12-24/` in the
+private repo) are the remake's to the last field (`node tools/galaxy-505.js`). The preferences begin with a turn time limit of 7,200 (+0x4e: two minutes), which no window shows and nothing counts, and `FUN_0002a96c` takes its 4 points off every
+rating: the Creation window's 39, 41, 38 and 41 are now the remake's. The remake had been 4 too high, and so gave more master points for a win than the Palm.
+
 ## Its saved games (24 Dec 2026, `js/ho-palm-save.js`)
 
 The file format is in `docs/game-file-20.md`, "The Palm". Games of its own (CloudPilot, the registered program) were opened in the remake and each turn played in both, a person's orders given with the program's own

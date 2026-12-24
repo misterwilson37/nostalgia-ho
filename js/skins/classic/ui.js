@@ -7759,7 +7759,7 @@ function newGameDialog() {
     f.querySelector('input[name=novas]').closest('label').hidden = w95 || mac3; // 4.0.5 and 3.0.1 always have novas
     f.querySelector('input[name=luck]').closest('label').hidden = mac3; // 3.0.1 always has battle luck
     for (const o of f.querySelectorAll('.slider output')) { const inp = o.previousElementSibling; if (!o.querySelector('small')) o.textContent = inp.value; }
-    rating.textContent = orig ? String(rater(d.rules, 'original').difficulty(origOpts(d)))
+    rating.textContent = orig ? String(rater(d.rules, 'original').difficulty(Object.assign(origOpts(d), TLr ? { timeLimit: +d.timelimit } : {})))
       : w95 ? String(rater(d.rules, '405').difficulty({ computers: d.computers === 'any' ? 4 : +d.computers, iq: d.w_iq, start: d.w_skill, shape: d.w_shape, size: d.w_size, density: d.w_density, timeLimit: +d.timelimit || 0 }))
       : mac3 ? String(rater(d.rules, '301').difficulty({ computers: d.computers === 'any' ? 4 : +d.computers, iq: d.m_iq, start: d.m_skill, shape: d.m_shape, size: d.m_size, density: d.m_density }))
       : `Not rated with ${dos ? '2.0' : mac12 ? '1.2' : 'Claude'} rules`;
@@ -7836,7 +7836,7 @@ function newGameDialog() {
     if (k === 'original') {
       localStorage.setItem('ho5.iq', d.o_iq);
       const o = origOpts(d);
-      return { d, o: Object.assign(common, o, { difficulty: rater(d.rules, 'original').difficulty(o) }) };
+      return { d, o: Object.assign(common, o, { difficulty: rater(d.rules, 'original').difficulty(Object.assign({}, o, { timeLimit: common.timeLimit })) }) };
     } else if (k === '405') {
       return { d, o: Object.assign(common, { start: d.w_skill, iq: d.w_iq, shape: d.w_shape, size: d.w_size, density: d.w_density, yearsPerTurn: +d.w_years, novas: true }) };
     } else if (k === '301') {

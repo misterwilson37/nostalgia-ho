@@ -91,6 +91,7 @@ function newStar(G) {
   const t = RI(G, -2000, 4000) / 10;
   const k = RI(G, 0, 3);
   const g = RI(G, 25 * (1 << k), 25 * (1 << (k + 1))) / 100;
+  if (E.rules(G).diceSetup) RI(G, 0, 223); // (star +0x11, which nothing reads)
   const metal = RI(G, 1, 5) < 4 ? RI(G, 0, 8000) : RI(G, 8000, 30000);
   return { g, t, metal };
 }
@@ -586,7 +587,9 @@ function starCount(G, shape, size) {
   return clamp(n, 19, 220);
 }
 // maxStars: a lower cap on the star count for other rulesets (Palm OS: 90); 5.0.5 caps at 220
-function makeGalaxy(G, opts, nPlayers, maxStars) {
+// sineFirst: x goes by the sine and y by the cosine (the Palm: FUN_0002472c's first call, +0x20, is the sine there; a real galaxy's stars, 24 Dec 2026)
+function makeGalaxy(G, opts, nPlayers, maxStars, sineFirst) {
+  const CX = sineFirst ? SIN : COS, CY = sineFirst ? COS : SIN;
   const shape = SHAPES.includes(opts.shape) ? opts.shape : 'random';
   const size = sliderSize(opts.size), dens = sliderDensity(opts.density);
   const n = Math.min(starCount(G, shape, size), maxStars || 220);
@@ -607,8 +610,8 @@ function makeGalaxy(G, opts, nPlayers, maxStars) {
       if (rem < trunc(360 / as)) as = trunc(360 / rem);
       for (let a = 0; a < 360 && idx < n; a += as) {
         for (let t = 0; t < 20; t++) {
-          P[idx].x10 = (S >> 1) * 10 + trunc(r * COS[a] / 10) + RI(G, -10, 10);
-          P[idx].y10 = (S >> 1) * 10 + trunc(r * SIN[a] / 10) + RI(G, -10, 10);
+          P[idx].x10 = (S >> 1) * 10 + trunc(r * CX[a] / 10) + RI(G, -10, 10);
+          P[idx].y10 = (S >> 1) * 10 + trunc(r * CY[a] / 10) + RI(G, -10, 10);
           if (okFwd(idx)) { idx++; break; }
         }
       }
@@ -625,11 +628,11 @@ function makeGalaxy(G, opts, nPlayers, maxStars) {
     S = up3(trunc(Math.sqrt(25 * n) * (70 + dens) / 63));
     const h = trunc(S / 2), a = h - 2, b = S % 2 === 1 ? h - 2 : h - 3;
     // (5.0.5 draws the b range first, FUN_1006d280 @1006d3a8; iOS and Android
-    // the a range first, 0x10002a38c @0x10002ad84, CreateGalaxy @0x2ab804: the
-    // same in play, as the remake draws from its own random numbers)
+    // the a range first, 0x10002a38c @0x10002ad84, CreateGalaxy @0x2ab804: rs.amountFirst)
+    const [m1, m2] = E.rules(G).amountFirst ? [a, b] : [b, a];
     for (let i = 0, guard = 0; i < n;) {
-      P[i].x10 = RI(G, 0, b * 10) + RI(G, 0, a * 10) + 20;
-      P[i].y10 = RI(G, 0, b * 10) + RI(G, 0, a * 10) + 20;
+      P[i].x10 = RI(G, 0, m1 * 10) + RI(G, 0, m2 * 10) + 20;
+      P[i].y10 = RI(G, 0, m1 * 10) + RI(G, 0, m2 * 10) + 20;
       if (okFwd(i) || ++guard > 20000) { i++; guard = 0; }
     }
     homes = [...Array(nPlayers).keys()];
@@ -660,8 +663,8 @@ function makeGalaxy(G, opts, nPlayers, maxStars) {
     for (; idx >= 0 && r < coreI; r += step) {
       for (let a = 0; a < 360 && idx >= 0; a += trunc(360 / (trunc(acc / cap) + 1))) {
         for (let t = 0; t < 20; t++) {
-          P[idx].x10 = (S >> 1) * 10 + trunc(r * COS[a] / 10) + RI(G, -10, 10);
-          P[idx].y10 = (S >> 1) * 10 + trunc(r * SIN[a] / 10) + RI(G, -10, 10);
+          P[idx].x10 = (S >> 1) * 10 + trunc(r * CX[a] / 10) + RI(G, -10, 10);
+          P[idx].y10 = (S >> 1) * 10 + trunc(r * CY[a] / 10) + RI(G, -10, 10);
           if (okBack(idx)) { idx--; break; }
         }
       }
@@ -673,7 +676,7 @@ function makeGalaxy(G, opts, nPlayers, maxStars) {
       twist = (twist + 6) % 360;
       for (let j = 0; j < as * arms && idx >= 0; j += as) {
         const ang = (j + twist) % 360;
-        const cx = (S >> 1) * 10 + trunc(r * COS[ang] / 10), cy = (S >> 1) * 10 + trunc(r * SIN[ang] / 10);
+        const cx = (S >> 1) * 10 + trunc(r * CX[ang] / 10), cy = (S >> 1) * 10 + trunc(r * CY[ang] / 10);
         let ok = false;
         for (let t = 0; t < 20 && !ok; t++) {
           P[idx].x10 = cx + RI(G, -10, 10); P[idx].y10 = cy + RI(G, -10, 10);
@@ -705,7 +708,7 @@ function makeGalaxy(G, opts, nPlayers, maxStars) {
     let w = h * 10, hw = h;
     for (let i = 0; i < n; i++) {
       const ang = as * order[i % nPlayers];
-      let cx = (trunc(Rr * COS[ang] / 100) - hw) * 10, cy = (trunc(Rr * SIN[ang] / 100) - hw) * 10;
+      let cx = (trunc(Rr * CX[ang] / 100) - hw) * 10, cy = (trunc(Rr * CY[ang] / 100) - hw) * 10;
       for (let t = 0; ; ) {
         P[i].x10 = cx + RI(G, 0, w) + RI(G, 0, w); P[i].y10 = cy + RI(G, 0, w) + RI(G, 0, w);
         if (++t > 50) { t = 0; w += 20; hw += 2; cx -= 20; cy -= 20; }
@@ -760,6 +763,8 @@ function computerSetup(G, opts, k, nComp) {
 // window and used for master points when you win. o: computers, iqNum,
 // start, cstart ('iq' = based on IQ), shape, size, density, buddies,
 // armageddons, won (did you win), year (the year you won; 0 for the preview).
+// a turn time limit takes off its step less one (FUN_10054be0, the Palm's FUN_00029a66; the limit in 60ths of a second): 30 seconds is step 1, 45 is 2, 1 minute 3, 90 seconds 4, 2 minutes 5, 4 minutes 6, any other 3
+const limitCost = (t) => t > 0 ? ({ 1800: 1, 2700: 2, 5400: 4, 7200: 5, 14400: 6 }[t] || 3) - 1 : 0;
 const START_ORDER = ['outpost', 'barren', 'backward', 'normal', 'advanced', 'thriving', 'abundant'];
 function difficulty(o) {
   const nComp = o.computers | 0;
@@ -784,6 +789,7 @@ function difficulty(o) {
   const y = o.year || 0;
   if (y >= 2000 && y <= 3000) sc += 1;
   if (y >= 5000) sc -= trunc(y / 5000);
+  sc -= limitCost(o.timeLimit);
   return trunc(clamp(sc, 30, 140));
 }
 const RANK_LIMITS = [[4, 4, 4, 10, 100, 4, 0], [4, 4, 4, 10, 100, 5, 0], [4, 4, 4, 10, 125, 5, 0], [3, 4, 4, 10, 125, 5, 0], [3, 4, 4, 20, 125, 5, 0],
@@ -800,22 +806,52 @@ function rankLimits505(rank) {
 const masterPoints = (d) => d < 10 ? 0 : Math.min(10000000, trunc(3 ** ((Math.max(30, d) - 30) / 10)));
 
 // ---------- setup ----------
-function setupPlayer(G, p, home, start) {
-  const st = START[start] || START.normal;
+// the stars' names with the program's dice (FUN_1006f280): the names put in first (rs.nameAStar), then distinct ones of the list, then each place swapped with any
+function pickStarNames505(G, base, pool, n, kept) {
+  const NS = E.rules(G).nameAStar, m = NS && kept.length ? Math.min(NS.put || kept.length, kept.length, n) : 0, at = m && NS.pick === 'run' && kept.length > m ? G.seed5 % (kept.length - m + 1) : Math.max(0, kept.length - m);
+  const L = kept.slice(at, at + m), used = new Set();
+  while (L.length < n) { let j; do j = RI(G, 0, base.length - 1); while (used.has(j) && used.size < base.length); used.add(j); L.push(base[j]); }
+  for (let i = 0; i < n; i++) { const j = RI(G, 0, n - 1); [L[i], L[j]] = [L[j], L[i]]; }
+  return L;
+}
+// a player's set-up with the program's dice, in its order (FUN_1006f640, FUN_1006f870): the income, the six sciences, player +0x90 (which nothing reads), the home, an Outpost's hostile home, an Abundant player's second star;
+// then the character (js/ai-original.js) and the five ship types' names (defaultDesigns)
+function setupDice505(G, p, home, st, homes) {
+  p.savings = st.sav; p.metal = st.metal; p.oInc = st.inc + RI(G, 1, 100); p.tprog = {};
+  p.tech = { range: 6, speed: 2, weapons: 2, shields: 2, mini: 0, radical: 0 }; for (const t of TECHS) p.tprog[t] = p.tech[t] * 100 + RI(G, 0, t === 'radical' ? 80 : 40);
+  RI(G, 20, 50);
+  home.t = RI(G, 0, 2000) / 10; const k = RI(G, 1, 2); home.g = RI(G, 25 * (1 << k), 25 * (1 << (k + 1))) / 100; home.metal = 10000; p.homeG = home.g; p.homeT = home.t; home.owner = p.id;
+  // an amount and its sign: 5.0.5 and the Palm draw the sign first, iOS and Android the amount (0x10002a38c, CreateGalaxy; rs.amountFirst)
+  const signed = (a, b) => { if (E.rules(G).amountFirst) { const n = RI(G, a, b); return RI(G, 1, 2) === 1 ? n : -n; } const s = RI(G, 1, 2) === 1 ? 1 : -1; return RI(G, a, b) * s; };
+  if (st.rank === 1) { // (his ideal was taken from the star before it was made hostile)
+    const pct = signed(10, 20), g = g100(home.g); home.g = (g + trunc(g * pct / 100)) / 100;
+    home.t = (t10i(home.t) + signed(350, 500)) / 10;
+  }
+  if (st.rank === 7) { // (the nearest star that is nobody's and no one's home to be, FUN_1006f110)
+    let near = null, d = Infinity; for (const s of G.stars) if (s.owner < 0 && !homes.includes(s.id)) { const e = dist10(home, s); if (e < d) { d = e; near = s; } }
+    if (near) { near.t = (t10i(p.homeT) + signed(500, 1000)) / 10; const g = g100(p.homeG); near.g = (g + trunc(g * signed(20, 50) / 100)) / 100; near.metal = 2500; near.owner = p.id; p.second505 = near.id; }
+  }
+}
+function setupPlayer(G, p, home, start, homes) {
+  const st = START[start] || START.normal, dice = E.rules(G).diceSetup;
+  if (dice) setupDice505(G, p, home, st, homes); else {
   // home world (FUN_1006f640): 0..200 F, 0.5..2.0 G, 10,000 metal
   home.t = RI(G, 0, 2000) / 10;
   const k = RI(G, 1, 2);
   home.g = RI(G, 25 * (1 << k), 25 * (1 << (k + 1))) / 100;
   home.metal = 10000;
   p.homeG = home.g; p.homeT = home.t;
+  }
   home.owner = p.id; setPopU(home, st.pop); home.everProfit = true;
   home.oInc = st.pinc; home.oSink = 5000; home.terra = 0;
-  p.savings = st.sav; p.metal = st.metal;
-  p.oInc = st.inc + RI(G, 1, 100); p.oInterest = 0; p.oRefund = 0; p.oD = 0;
+  if (!dice) { p.savings = st.sav; p.metal = st.metal; p.oInc = st.inc + RI(G, 1, 100); }
+  p.oInterest = 0; p.oRefund = 0; p.oD = 0;
   p.lastGross = p.oInc; p.lastIncome = p.oInc; p.lastNet = p.oInc;
+  if (!dice) {
   p.tech = { range: 6, speed: 2, weapons: 2, shields: 2, mini: 0, radical: 0 };
   p.tprog = {};
   for (const t of TECHS) p.tprog[t] = p.tech[t] * 100 + RI(G, 0, t === 'radical' ? 80 : 40);
+  }
   p.talloc = { range: 167, speed: 167, weapons: 167, shields: 167, mini: 166, radical: 166 };
   p.budget = { tech: 0.25, savings: 0.65, col: { [home.id]: 0.10 } };
   p.flags = {};          // one-time radical bonuses
@@ -835,7 +871,7 @@ function defaultDesigns(G, p) {
 }
 function afterSetup(G) {
   // the dice from here on are the program's own, the place in them from the galaxy's seed (engine.js next5; iOS and Android have the same table, and the Palm: its resource RAND 1000)
-  if (['original', 'palm', 'ios', 'android'].includes(G.rules)) G.die5 = (G.rs >>> 0) % 5000;
+  if (['original', 'palm', 'ios', 'android'].includes(G.rules)) { if (!E.rules(G).diceSetup) G.die5 = (G.rs >>> 0) % 5000; }
   // "Best Buddies" in the New Game window: the computers start as best
   // buddies with each other, liking each other 1,000 points more (FUN_1006c4d0)
   if (G.opts.buddies) {
@@ -848,16 +884,18 @@ function afterSetup(G) {
     }
   }
   for (const p of G.players) {
+    if (E.rules(G).diceSetup) p.talloc = { range: 167, speed: 167, weapons: 167, shields: 167, mini: 166, radical: 166 }; // (a computer turns to its own shares in its first turn)
     if (!is505(G)) refillDeck(G, p); // 5.0.5 deals the radical hand in 2010 (pass 2b)
     const home = G.stars[p.homeStar];
     let second = null;
     if (p.startRank === 7) { // Abundant: a second colony next door
-      const near = G.stars.filter(s => s.owner < 0).sort((a, b) => distance(G, a, home) - distance(G, b, home))[0];
+      const done = p.second505 != null; // (its place and climate drawn with the player: setupDice505)
+      const near = done ? G.stars[p.second505] : G.stars.filter(s => s.owner < 0).sort((a, b) => distance(G, a, home) - distance(G, b, home))[0];
       if (near) {
-        second = near;
+        second = near; delete p.second505;
         near.owner = p.id; setPopU(near, 5000); near.metal = 2500;
-        near.t = p.homeT + RI(G, 500, 1000) / 10 * (RI(G, 1, 2) === 1 ? 1 : -1);
-        if (is505(G)) {
+        if (!done) near.t = p.homeT + RI(G, 500, 1000) / 10 * (RI(G, 1, 2) === 1 ? 1 : -1);
+        if (done) ; else if (is505(G)) {
           // CONFIRMED (FUN_1006f640 @ the second colony; iOS 0x10002a38c the same, 13 Dec 2026):
           // the change is g x pct / 100 in hundredths, cut toward zero, not rounded
           const g = g100(p.homeG), pct = RI(G, 20, 50) * (RI(G, 1, 2) === 1 ? 1 : -1);
@@ -884,7 +922,7 @@ function afterSetup(G) {
     const byType = (t) => p.designs.find(d => d.type === t);
     startShips505 = true; // (the set-up's ships leave the interest alone: shipsAdded505)
     try {
-    if (p.startRank > 5) { const d = byType('colony'); const f = addShipsToStar(G, p.id, (second || home).id, d, 1); d.built++; d.free = true; f.colonists = 10; }
+    if (p.startRank > 5) { const d = byType('colony'); const f = addShipsToStar(G, p.id, (second || home).id, d, 1); d.built++; if (!E.rules(G).diceSetup) d.free = true; f.colonists = 10; }
     if (p.startRank > 4) {
       const d = byType('scout');
       addShipsToStar(G, p.id, home.id, d, 1); addShipsToStar(G, p.id, (second || home).id, d, 1); d.built += 2;
@@ -3085,7 +3123,7 @@ function mpCap505(total) {
   return Math.min(0xffff, Math.max(0, next - total));
 }
 function addMasterPoints505(total, pts, joined) {
-  const cap = mpCap505(typeof joined === 'number' ? joined : total);
+  const cap = joined && joined.cap != null ? joined.cap : mpCap505(typeof joined === 'number' ? joined : total); // (joined.cap: a game opened from the program's own file, which has the limit)
   return total + (cap === 0xffff ? pts : Math.min(pts, cap));
 }
 // the budget panel: this turn's money (player +0x38) with the interest and
@@ -3109,7 +3147,7 @@ function projected505(G, p) {
 // 200; this turn's money the income + rand(1, 100); the borrowing limit
 // trunc(-money / 2) x 10. The radical hand is dealt in 2010 (pass 2b).
 function setup505(G, p, home, st) {
-  if (st.rank === 1) {
+  if (st.rank === 1 && !E.rules(G).diceSetup) {
     const sg = RI(G, 1, 2) === 1 ? 1 : -1, pct = RI(G, 10, 20), g = g100(home.g);
     home.g = (g + trunc(g * pct * sg / 100)) / 100;
     const st2 = RI(G, 1, 2) === 1 ? 1 : -1;
@@ -3206,7 +3244,7 @@ E.registerRules('original', {
   HIT, hit, hab, popU, setPopU, maxPopU, incomeU, interestOn, mineMoney, mineMetal, terraCost, terraStep, aiSpec,
   fleetStrength, planetStrength, techLevelCost, disposable, START, research, techMsg, shotsPerShip,
   distance,
-  newStar, setupPlayer, afterSetup, defaultDesigns, makeGalaxy, computerSetup, SHAPES, difficulty, masterPoints,
+  newStar, setupPlayer, afterSetup, defaultDesigns, makeGalaxy, computerSetup, SHAPES, difficulty, limitCost, masterPoints, mpCap505,
   // CONFIRMED (FUN_10054ba0; the running 5.0.5's slider at 41 saves 20): the galaxy's size, in the game, its file and the difficulty, from New Game's Size slider.
   // The Palm works the same out and doesn't use it (@383a2), iOS has none (updateCreationInfo 0x100015fa0): theirs is the slider's own figure
   gameSize: (v) => v < 50 ? trunc(v / 2) : v < 75 ? v - 25 : (v - 75) * 2 + 50,
@@ -3364,6 +3402,7 @@ Object.defineProperties(E.RULESETS.original, Object.fromEntries(Object.entries({
   },
   // the computers' sexes and names, the ship type names, the first messages
   // (FUN_10059570, FUN_1006d0c0, FUN_1007dcf0, FUN_1006f870; above)
+  diceSetup: true, pickStarNames: pickStarNames505, // the whole set-up with the program's dice, in its order
   computerIdentity: computerIdentity505, designName: designName505, newDesign505, shipName505, welcome: welcome505,
   // CONFIRMED (FUN_10055050, called by the report formatter FUN_1009c240 with
   // no currency and by the income view FUN_10098650, the budget bars
