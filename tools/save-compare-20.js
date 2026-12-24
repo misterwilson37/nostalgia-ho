@@ -1,6 +1,8 @@
 #!/usr/bin/env node
 // Turns in Mac 1.2F (or 2.0.1) against the same turns in the remake, every field (docs/game-file-20.md, "Comparing games exactly").
 //   node tools/save-compare-20.js <F> <save of year T> <save of year T+10> [more saves in a row ...] [--only=<regexp>] [--max=<lines>]
+//   node tools/save-compare-20.js --all <saves.tar.xz, or its folder unpacked> ...   every run kept in the private repo (audit/<version>/pinned-<date>/saves.tar.xz; its runs.txt lists them:
+//     a name, F and the saves in their order, "a-3..14" for several), four at a time; it fails if a turn isn't exact
 // The saves are the program's own (a disk image, MacBinary ...), from a copy whose RND(a, b) always gives a + (b - a + 1) * F / 32768 but in a battle's own shots (the
 // private repo's emulators/system75/ho12-pinned/). The remake opens the first, its dice pinned the same, each battle's seed taken from the program's own record of it, plays
 // the turn with no orders, writes the save, and every field is set against the second file's. HOOK=<file>: a function (G, HO, i) called before each turn.
@@ -9,6 +11,7 @@
 // planet Weapons where no planet fought (never set).
 'use strict';
 const fs = require('fs'), path = require('path'), Module = require('module');
+if (require.main === module && process.argv[2] === '--all') return all(process.argv.slice(3));
 const REPO = process.env.REPO || path.join(__dirname, '..'), PIN = +process.argv[2] / 32768, js = Module._extensions['.js'];
 Module._extensions['.js'] = (m, f) => {
   const b = path.basename(f); if (b !== 'engine.js' && b !== 'rules-dos.js') return js(m, f); let s = fs.readFileSync(f, 'utf8');
@@ -59,3 +62,21 @@ if (require.main === module) (async () => {
   }
   console.log(`\n${files.length - 1} turns, ${exact} exact, ${all} fields, ${off} differ\nby field: ` + Object.entries(tally).sort((a, b) => b[1] - a[1]).map(([k, v]) => k + ' ' + v).join(', '));
 })().catch(e => { console.error(e); process.exit(1); });
+function all(from) {
+  const cp = require('child_process'), os = require('os'), jobs = [], tmp = []; let bad = 0, turns = 0, fields = 0, on = 0;
+  for (const f of from) {
+    let dir = path.resolve(f); if (!fs.statSync(dir).isDirectory()) { dir = fs.mkdtempSync(path.join(os.tmpdir(), 'ho-saves-')); tmp.push(dir); cp.execFileSync('tar', ['xf', path.resolve(f), '-C', dir]); }
+    for (const l of fs.readFileSync(path.join(dir, 'runs.txt'), 'utf8').split('\n')) {
+      const [name, F, ...L] = l.replace(/#.*/, '').trim().split(/\s+/); if (!name) continue;
+      jobs.push({ name, F, files: L.flatMap(x => { const m = /^(.*?)(\d+)\.\.(\d+)(.*)$/.exec(x); return m ? Array.from({ length: m[3] - m[2] + 1 }, (_, i) => m[1] + (+m[2] + i) + m[4]) : [x]; }).map(x => path.join(dir, x)) });
+    }
+  }
+  const next = () => {
+    const j = jobs.shift(); if (!j) { if (!on) { for (const d of tmp) fs.rmSync(d, { recursive: true }); console.log(`${bad ? 'FAIL' : 'ok'}: ${turns} turns, ${fields} fields${bad ? `, ${bad} run(s) not exact` : ', all exact'}`); process.exitCode = bad ? 1 : 0; } return; }
+    on++; cp.execFile(process.execPath, [__filename, j.F, ...j.files, '--max=8'], { maxBuffer: 1 << 28 }, (e, out, err) => {
+      const m = /(\d+) turns, (\d+) exact, (\d+) fields, (\d+) differ/.exec(out), ok = m && m[1] === m[2]; if (m) { turns += +m[1]; fields += +m[3]; } if (!ok) bad++;
+      console.log(`${ok ? 'ok  ' : 'FAIL'} ${j.name} (F ${j.F}): ${m ? m[0] : err}`); if (!ok && m) console.log(out.split('\n').filter(l => /^  /.test(l) || (/^==/.test(l) && !/ 0 differ$/.test(l))).slice(0, 24).join('\n')); on--; next();
+    });
+  };
+  for (let k = Math.min(4, jobs.length); k; k--) next();
+}

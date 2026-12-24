@@ -10,7 +10,7 @@ every field is compared, until the remake is as close to the originals in as man
 | Version | Opens and exports | Tried in the running original | Turns compared field by field, dice pinned |
 |---|---|---|---|
 | Mac 1.0 | no program exists | | |
-| Mac 1.2F | yes | yes | **150, all the same** (the yearly files weren't kept) |
+| Mac 1.2F | yes | yes | **152, all the same** |
 | Mac 2.0.1 | yes | yes | no |
 | DOS 2.0 | yes | yes | no |
 | Windows 2.0 | yes | yes | no |
@@ -34,7 +34,7 @@ Each session keeps to its own version and files. In order of what they are worth
    - Then Windows 4.0.5's own turns; whether Windows has the Mac's Peter, Howard and 25 December pictures (`look` in `js/ho4-save.js` gives them to the Mac only); 4.0.1's files; 3.0.1 and 4.0.5 with several people and with passwords; 4.0.5's alert box planet picture.
    - Owns `js/rules-405.js`, `js/rules-mac405.js`, `js/rules-301.js`, `js/ai-405.js`, `js/ai-301.js`, `js/ho3-save.js`, `js/ho4-save.js`.
 3. **Mac 2.0.1, then DOS 2.0 and Windows 2.0** ("1.2 save game testing": the same emulator, file format and tool as 1.2F).
-   - First: put 1.2F's yearly files in the private repo, or make them again, so that its 150 turns can be rerun as 3.0.1's and 4.0.5's can.
+   - ~~First: put 1.2F's yearly files in the private repo, so that its turns can be rerun.~~ Done 24 Dec 2026: `node tools/save-compare-20.js --all ../nostalgia-ho-sources/audit/mac-1.2F/pinned-2026-12-23/saves.tar.xz` (two seconds).
    - Owns `js/rules-12.js`, `js/rules-mac20.js`, `js/rules-dos.js`, `js/ai-12.js`, `js/ho2-save.js`, `js/ho2-write.js`, `js/ho-mac-save.js`, `tools/save-compare-20.js`.
 4. **The Amiga** ("1.0 & Amiga Work").
    - The two set-up faults first (`boot.sh`'s fix untried, the screenshot key), then pinned dice and turns compared. That should also settle the $3,915 and the shields level; then the colony room of 7, and the remake's own reports and battles written out.

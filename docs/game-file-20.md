@@ -421,9 +421,9 @@ person's reports with the original's next file.
 | 2250 edited: the computer wiped out, the person wins, one turn more | 16384 | 2 | 3,280 | 0 |
 | 2250 edited: the person worn down and out, the computer left alone | 16384 | 16 | 25,774 | 0 |
 
-In the new game of seed 11 the years 2120 to 2140 are left out: one of its files was copied while the program was writing it. In the two games with a win, the remake is told to go on after it.
+In the new game of seed 11 the years 2120 to 2140 are left out: one of its files was copied while the program was writing it. A won game goes on in the remake as in the program.
 
-1.2F's year-by-year files were not kept, so the table can't be run again without the emulator. 2.0.1, DOS 2.0, Windows 2.0 and the Amiga have not been compared: they get the same corrections because their code reads the same (`docs/12-findings.md`, "Played back and forth"), not because their turns were compared.
+**To run them all again** (two seconds, no emulator; 152 turns with one more edited game of 2): `node tools/save-compare-20.js --all ../nostalgia-ho-sources/audit/mac-1.2F/pinned-2026-12-23/saves.tar.xz`. 2.0.1, DOS 2.0, Windows 2.0 and the Amiga have not been compared: they get the same corrections because their code reads the same (`docs/12-findings.md`, "Played back and forth"), not because their turns were compared.
 
 **Mac 3.0.1, done 23 Dec 2026.** A copy of 3.0.1 patched so that `RND(a, b)` always gives `a + (b - a + 1) * F / 32768`, but in a battle's own shots, which run from the seed in the
 battle's record (private repo, `emulators/system75/ho-save/pinned/`). `node tools/save-compare.js <F> <save> <the next year's save> ...` opens the first in the remake with its dice pinned
@@ -436,7 +436,7 @@ year, Auto Play giving the human's orders; the remake opens each save, plays the
 five games (2000 to 2700 or 2930, 4 to 7 players, dice at 0, 1/4, 1/2, 3/4 and the top) are all exact**, and so are 372 players' years of technology standings in the graph. The comment at the top of the tool lists the few bytes not
 compared. What it found is in `docs/status-mac405.md`, "Found by playing the same saves in both".
 
-**Run both again after any change to the rules, the engine or the save readers:** the originals' files are in the private repo (`audit/mac-3.0.1/pinned-2026-12-23/saves.tar.xz`, `audit/mac-4.0.5/pinned-2026-12-24/saves.tar.xz`).
+**Run all three again after any change to the rules, the engine or the save readers:** the originals' files are in the private repo (`audit/mac-1.2F/pinned-2026-12-23/saves.tar.xz`, `audit/mac-3.0.1/pinned-2026-12-23/saves.tar.xz`, `audit/mac-4.0.5/pinned-2026-12-24/saves.tar.xz`).
 
 ## Open
 
