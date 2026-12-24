@@ -235,7 +235,7 @@ function battlesOf(G, F, did, warn) {
 function eventOf(r) {
   const d = view(r), c = d.getInt16(0), a = d.getInt16(2), b = d.getInt32(4), x = (k) => d.getInt16(8 + 2 * k);
   if (c >= 0x3eb && c <= 0x3ef) return { code: c, level: a }; if (c === 0x3f3) return { code: c, by: x(0) }; if (c === 0x40c) return { code: c, other: b, theirLoss: x(1) };
-  if (c === 0x41a) return { type: 'chat', from: b, code: c, g: a, t: x(0) }; if (c >= 0x40f && c <= 0x419) return { type: 'chat', from: b, code: c };
+  if (c === 0x41a) return { type: 'chat', from: b, code: c, g: a, t: x(0) }; if (c >= 0x40f && c <= 0x419) return Object.assign({ type: 'chat', from: b, code: c }, c === 0x411 || c === 0x412 ? { subject: a } : [0x40f, 0x410, 0x413, 0x416].includes(c) ? { star: a } : null); // (whom or which star it is about: 5.0.5's computers don't look, 4.0.5's do: js/switch-rules.js)
   if (c === 0x443 || c === 0x444) return { type: c === 0x443 ? 'allied' : 'broken', with: a }; if (c === 0x44c) return { type: 'gift', from: a, money: b }; if (c === 0x44d) return { type: 'gift', from: a, metal: b };
   return null;
 }
@@ -321,7 +321,7 @@ function recordIn(X, p, m) {
 // what a computer answers, back into its report (eventOf)
 function eventRec(e) {
   const r = new Uint8Array(REPORT), d = view(r), put = (c, a, b, x) => { d.setInt16(0, c); d.setInt16(2, a); d.setInt32(4, b | 0); (x || []).forEach((v, k) => d.setInt16(8 + 2 * k, v)); return r; };
-  if (e.type === 'chat') return e.code ? put(e.code, e.g || 0, e.from, [e.t || 0]) : null; if (e.type === 'allied' || e.type === 'broken') return put(e.type === 'allied' ? 0x443 : 0x444, e.with, 0);
+  if (e.type === 'chat') return e.code ? put(e.code, e.g || e.subject || e.star || 0, e.from, [e.t || 0]) : null; if (e.type === 'allied' || e.type === 'broken') return put(e.type === 'allied' ? 0x443 : 0x444, e.with, 0);
   if (e.type === 'gift') return e.money ? put(0x44c, e.from, e.money) : put(0x44d, e.from, e.metal);
   return e.code === 0x3f3 ? put(e.code, 0, 0, [e.by]) : e.code === 0x40c ? put(e.code, 0, e.other, [0, e.theirLoss]) : e.level != null ? put(e.code, e.level, 0) : null;
 }
