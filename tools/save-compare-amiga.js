@@ -15,11 +15,8 @@ Module._extensions['.js'] = (m, f) => {
   const b = path.basename(f); if (b !== 'engine.js' && b !== 'rules-dos.js') return js(m, f); let s = fs.readFileSync(f, 'utf8');
   const swap = (o, n) => { if (!s.includes(o)) throw Error('not found: ' + o); s = s.replace(o, () => n); };
   if (b === 'engine.js') swap('function rngNext(G) {', 'function rngNext(G) { if (global.PIN != null) return global.PIN;');
-  else { // (each duel fought as an Amiga duelSeed would fight it: from the original's seed, with amigaRnd, its start, seed, rounds and survivors kept)
-    swap('const seeded = perDuel && !RF && E.rules(G).duelSeed;', "const seeded = perDuel && !RF && (global.SEEDA ? 'amiga' : E.rules(G).duelSeed);");
-    swap('const seed = seeded ? (RI(G, 0, 65535)', "const seed = seeded === 'amiga' ? global.SEEDA(G, sid, A, D) : seeded ? (RI(G, 0, 65535)");
-    swap("RND = (seeded === 'mac' ? macRand : borland)(seed)", "RND = (seeded === 'amiga' ? amigaRnd : seeded === 'mac' ? macRand : borland)(seed)");
-    swap("{ seed, mac: seeded === 'mac' }", "{ seed, mac: seeded === 'mac', ...(seeded === 'amiga' ? { gen: 'amiga' } : {}) }");
+  else { // (each duel fought from the original's seed: the Amiga's duelSeed, rules-amiga, draws one; the original's comes from its record)
+    swap('const seed = seeded ? (RI(G, 0, 65535)', "const seed = seeded === 'amiga' && global.SEEDA ? global.SEEDA(G, sid, A, D) : seeded ? (RI(G, 0, 65535)");
   }
   m._compile(s, f);
 };
