@@ -3302,6 +3302,9 @@ E.registerRules('original', {
   // FUN_10072100 x 0.5, "%2.1f"), Temp, Gravity (FUN_1009d520 and "%d.%2.2dG", the panel's), Metal and Info Date (the year of your
   // record, or Current); a heading sorts by its column; there is no Go To Star, only OK. Which column it opens sorted by, and the
   // direction, is the Preferences' (+0x2c0, +0x2c4), whose first value was not found: Quality, best first (LIKELY).
+  // whose fleets a player sees at a star (FUN_1007c530, FUN_1007c6f0; iOS 0x100035dd4, 0x100035fa8; Palm FUN_0004baaa, FUN_0004bc80): their own, and
+  // those of a player allied both ways who is a best buddy both ways, anywhere, or else at a star whose record is of this year. Nobody else's
+  seesFleet: (G, me, f) => f.owner === me || (E.isAllied(G, me, f.owner) && (E.isBuddy(G, me, f.owner) || (E.know(G, G.players[me], f.star) || {}).seen === E.nowTurn(G))),
   exploredList: { layout: '505', title: 'Explored Stars', go: '', noClimate: '', own: '', free: '', enemy: '', quality: (p, k) => starRating(p, k) },
   // CONFIRMED (FUN_1007e4a0, buying a ship: +0x48 less the price under +0x50 fails; the Build window FUN_1009ab50: +0x48 less +0x50
   // with the borrow box on; the computers' FUN_100852d0 the same; iOS FUN_1000375b0 and determineCapacity at +0x50 / +0x58): the 5.0.5

@@ -288,7 +288,7 @@ The rules are done (`coverage-505.md`), the display audit is finished (`node too
       and Scrap of the twelve captured dialogs), Help always (it was greyed). 5.0.5 doesn't hide its floating windows, as this list said: Graph History stays, greyed, in the captures.
     - *Mended, where a dialog opens:* one pixel to the left for all, and one up for half of them: whole pixels, cut short after one is taken off (right for ten captured dialogs and the question; Preferences is taller here,
       for the remake's own options); a button's words start on a whole pixel.
-    Not seen in the running program: the other eight holidays' hats (the same line of code and row of pictures), a best buddy's lower halo (its planet wasn't known), the OK-only box's words (the two-button one's were a pixel off).
+    Not seen in the running program: ~~the other eight holidays' hats, a best buddy's lower halo~~ (seen: item 40), the OK-only box's words (the two-button one's were a pixel off).
 36. **Three more of the program's own games on screen (24 Dec 2026).** Golf of 2160, Carol of 2230 and Lima of 2160 (three people) opened in both (private repo, the same folder: `golf-2160.png`, `carol-2230.png`,
     `lima-2160-three-people.png`). Golf and Carol: the same but for the clock, the stand-in font of the menus and pop-ups and what was selected (my click in the original had cleared it). Lima: with several people the
     remake chose your home after "Pass the computer to…", where the program chooses the budget's first colony, as it does in the remake with one person; mended (`takeSeat`, and an online turn's opening, in `js/skins/classic/ui.js`).
@@ -322,6 +322,13 @@ The rules are done (`coverage-505.md`), the display audit is finished (`node too
     - **Supernovas.** A destroyed star's record only has its year set to -1: what was known of it stays, and whose it was. The remake forgot the owner. Three games with stars set to blow, played in 5.0.5: 13 turns exact (`505n`). The reports' second number
       (0x43b, 0x485, 0x486) is the year; the file has it now.
     Not tried: the demo's own two windows at a win or a loss (PPob 167, 168; the full program shows its own over a demo's game too, `FUN_10060580`), and a Palm demo's file.
+40. **The holidays' hats, an ally's fleets, the selection ring (24 Dec 2026).** The Tango game in the running 5.0.5 with ten dates, and in the mac5 skin with the same (private repo, `audit/mac-5.0.5/holidays-2026-12-24/`).
+    - *Right already:* which hat on which day, a best buddy's halo. The hats and the halo are now the same to the pixel: *mended,* a hat's 50 columns squeezed into 48 as QuickDraw does it, two pairs averaged, white ground and all (its grey specks).
+    - ***Mended, whose fleets you see at a star*** (`FUN_1007c530`, `FUN_1007c6f0`; iOS 0x100035fa8, Palm `FUN_0004baaa`, `FUN_0004bc80`): your allies', at any star when you are best buddies, else at a star you have seen this year; nobody else's.
+      The remake showed anyone's where you had a colony or a fleet, and no best buddy's elsewhere. In the rules (`seesFleet`), for 5.0.5, iOS, Android and the Palm: the map, the lists, the Palm's strip ("Nancy's one Pinta ..."). Seen in the original on the Mac only.
+    - *Mended, the selection ring:* it pulses only on Mac OS X (Gestalt 'sysv' above 0xfff, `FUN_10093d00`); on Mac OS 9 it stays at its brightest, as here now. It was 2 pixels low and right, and its soft glow was cut away.
+    - *Mended:* the map scrolled to its right end stood a pixel off; a coloured circle round a star with satellites, which the program doesn't draw.
+    Not seen: an ally who isn't a best buddy at a star seen this year (read from the code). Not built: the Palm's Group Fleets counts allies' fleets too before it says there are none (`FUN_00034854`); the remake counts yours.
 ## Where it stood (26 Nov 2026; history: `mac5` has been built since, see the units)
 
 The rules are done (`js/rules-original.js`: 185 of 190 rule routines, `coverage-505.md`). **The look is not.** No 5.0.5 skin

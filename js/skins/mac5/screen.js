@@ -668,7 +668,7 @@ T.zoomTo = (s0, f) => {
 // smaller than the view, else kept inside it
 function limits(v, g, w, h) {
   const cell = cellOf(v.s), W = g.W * v.s, H = g.H * v.s, half = Math.floor(cell / 2), mid = (len, view) => Math.floor((Math.floor(view) - Math.floor(len)) / 2) + half; // (whole pixels, cut short: FUN_100935c0; the view is a pixel narrower than the black shown)
-  const x = W <= w ? [mid(W, w - 1), mid(W, w - 1)] : [w - W + half, half];
+  const x = W < w ? [mid(W, w - 1), mid(W, w - 1)] : [w - 1 - W + half, half];
   const y = H <= h ? [mid(H, h), mid(H, h)] : [h - H + half, half];
   return { x, y };
 }
@@ -771,8 +771,8 @@ T.drawStar = (cx, i) => {
 const SHEET = new Image(); SHEET.src = 'assets/skins/mac5/sheet10000.png';
 SHEET.onload = () => { const a = A(); if (a && a.G && mapOn()) try { a.draw(); } catch (e) {} };
 function fleetsHere(a, s) {
-  const g = a.G, ME = a.ME, vis = a.visibleTo ? a.visibleTo(s.id) : false;
-  const L = g.fleets.filter(f => f.star === s.id && f.to == null && Object.values(f.ships || {}).some(n => n > 0) && (f.owner === ME || vis));
+  const g = a.G, ME = a.ME;
+  const L = g.fleets.filter(f => f.star === s.id && f.to == null && Object.values(f.ships || {}).some(n => n > 0) && (f.owner === ME || (a.seesFleet && a.seesFleet(f))));
   return L.filter(f => f.owner === ME).concat(L.filter(f => f.owner !== ME).sort((p1, p2) => p1.owner - p2.owner));
 }
 function ringsAt(cx, a, s, x, y, cell, front) {
@@ -798,6 +798,27 @@ function holiday505(d) {
   return on([[11, 30, 2002], [12, 20, 2003], [12, 8, 2004], [12, 26, 2005]]) ? 4 : null;
 }
 let HATCV = null;
+// your own colony's hat, 50 columns drawn in 48 as QuickDraw draws them: columns 11 and 12 averaged into one, and 36 and 37, the picture's white
+// ground too (half white over black: the grey specks), and white left out after (the running 5.0.5, 24 Dec 2026, nine holidays' hats and the red one)
+const SQZ = {};
+function squeezed(x, y) {
+  const k = x + ',' + y; if (SQZ[k]) return SQZ[k];
+  const c = document.createElement('canvas'); c.width = 48; c.height = 50; const d = c.getContext('2d'); d.imageSmoothingEnabled = false;
+  const w = document.createElement('canvas'); w.width = w.height = 50; const e = w.getContext('2d', { willReadFrequently: true }); e.drawImage(SHEET, x, y, 50, 50, 0, 0, 50, 50);
+  d.drawImage(w, 0, 0, 11, 50, 0, 0, 11, 50); d.drawImage(w, 13, 0, 23, 50, 12, 0, 23, 50); d.drawImage(w, 38, 0, 12, 50, 36, 0, 12, 50);
+  try {
+    for (const [from, to] of [[11, 11], [36, 35]]) {
+      const a = e.getImageData(from, 0, 2, 50).data, out = d.createImageData(1, 50);
+      for (let r = 0; r < 50; r++) {
+        const p = r * 8, q = p + 4; if (!a[p + 3] && !a[q + 3]) continue;
+        for (let i = 0; i < 3; i++) out.data[r * 4 + i] = ((a[p + 3] ? a[p + i] : 255) + (a[q + 3] ? a[q + i] : 255) + 1) >> 1;
+        out.data[r * 4 + 3] = 255;
+      }
+      d.putImageData(out, to, 0);
+    }
+  } catch (err) { d.drawImage(w, 11, 0, 1, 50, 11, 0, 1, 50); d.drawImage(w, 36, 0, 1, 50, 35, 0, 1, 50); } // (a page opened from a file may not read a picture back)
+  return SQZ[k] = c;
+}
 // (InsetRect by (cell - 40) / 2, cut short, FUN_1008f470: with the odd cell, 13, the picture is a pixel right of and below its star's middle)
 T.picOff = (v) => (mapOn() && cellOf(v.s) >= 9 && Math.round(cellOf(v.s)) % 2 ? 1 : 0);
 T.drawHat = (cx, { s, x, y, look, view, G, ME }) => {
@@ -817,9 +838,10 @@ function hat505(cx, s, X, Y, look, G, ME) { // (the planet's 40 x 40 at X, Y: on
   const Q = (H().rules(G).exploredList || {}).quality, r = Q ? Q(p, s) : /^white(\d)/.exec(look.hat)[1] === '0' ? 16 : 8, inc = s.oInc != null ? s.oInc : H().planetIncome(G, p, s);
   const day = r > 15 ? holiday505(new Date()) : null, row = r > 15 ? 0 : r > 5 ? 1 : r > 1 || inc > 0 ? 2 : 3;
   const from = day != null ? [741, 84 + 51 * day] : [793 + (p.female ? 52 : 0), 233 + 52 * row];
-  if (!s.abandon301) { cx.drawImage(SHEET, from[0], from[1], 50, 50, X - 4, Y - 9, 48, 50); return true; }
+  const pic = squeezed(from[0], from[1]);
+  if (!s.abandon301) { cx.drawImage(pic, X - 4, Y - 9); return true; }
   const c = HATCV || (HATCV = document.createElement('canvas')); c.width = 48; c.height = 50; const d = c.getContext('2d'); d.imageSmoothingEnabled = false;
-  d.drawImage(SHEET, from[0], from[1], 50, 50, 0, 0, 48, 50); d.globalCompositeOperation = 'source-atop'; d.fillStyle = 'rgba(0,0,0,0.488)'; d.fillRect(0, 0, 48, 50);
+  d.drawImage(pic, 0, 0); d.globalCompositeOperation = 'source-atop'; d.fillStyle = 'rgba(0,0,0,0.488)'; d.fillRect(0, 0, 48, 50);
   cx.drawImage(c, X - 4, Y - 9); return true;
 }
 const prevAllyAt = T.allyAt;
@@ -873,6 +895,7 @@ T.drawFleets = (cx, info) => {
   FLEETQ.list.push(info); if (!FLEETQ.cx) { const c = document.createElement('canvas'); c.width = c.height = 1; FLEETQ.cx = c.getContext('2d'); }
   return fleets505(FLEETQ.cx, info);
 };
+{ const was = T.satRing; Object.defineProperty(T, 'satRing', { configurable: true, get: () => (mapOn() ? 'transparent' : was) }); } // (no circle round a star with satellites: only the program's rings, ringsAt)
 function fleets505(cx, info) {
   const a = A(), g = a.G, cell = cellOf(info.view.s), boxes = [];
   if (cell <= 8) return boxes; // (FUN_10090d00: no fleets at the far zooms)
@@ -1052,14 +1075,13 @@ T.fleetPaths = (cx, i) => {
   for (const q of FLEETQ.list.splice(0)) fleets505(cx, q);
 };
 // the selection ring (FUN_1008f300): frame n of the eight 82 x 82 rings at (84 n, 590) in PICT 10000 (assets/skins/mac5/ring.png),
-// drawn in transparent mode 23 pixels outside the 40-pixel picture; n is the view's +0x1e8, which the map's idle routine (FUN_10093d00)
-// sets every 6 ticks from its count mod 14: 0 to 7, then back 6 to 1.
+// drawn 23 pixels outside the 40-pixel picture, its near-black with it (the soft glow; transparent mode leaves out white only); n is the view's
+// +0x1e8: 7, the brightest, and on Mac OS 9 it stays so. Only on Mac OS X (Gestalt 'sysv' above 0xfff) does the map's idle routine
+// (FUN_10093d00) set it every 6 ticks from its count mod 14: 0 to 7, then back 6 to 1 (seen steady in the running 5.0.5, 24 Dec 2026).
 const RING_IMG = new Image(); RING_IMG.src = 'assets/skins/mac5/ring.png';
-// (transparent mode leaves the sheet's black out: the frames' near-black is made see-through, each pixel's alpha its brightest channel)
 let RING = { complete: false, width: 0 };
 RING_IMG.onload = () => {
   const c = document.createElement('canvas'); c.width = RING_IMG.width; c.height = RING_IMG.height; const x = c.getContext('2d'); x.drawImage(RING_IMG, 0, 0);
-  try { const d = x.getImageData(0, 0, c.width, c.height), q = d.data; for (let i = 0; i < q.length; i += 4) { const m = Math.max(q[i], q[i + 1], q[i + 2]); if (m < 40) q[i + 3] = 0; } x.putImageData(d, 0, 0); } catch (e) {}
   c.complete = true; RING = c; const a = A(); if (a && a.G && mapOn()) a.draw();
 };
 const SEL = { n: 0, timer: null };
@@ -1071,10 +1093,10 @@ T.mapUnder = (cx, i) => {
   const a = A(), sid = a.UI.sel; if (sid == null || cellOf(i.view.s) < 9 || !RING.complete || !RING.width) return;
   const st = i.G.stars[sid], x = Math.round(i.sx(st.x)), y = Math.round(i.sy(st.y));
   cx.save(); cx.imageSmoothingEnabled = false;
-  const fr = SEL.n % 14 < 8 ? SEL.n % 14 : 14 - SEL.n % 14; // (FUN_10093d00: the count mod 14, 0-7 then back 6-1)
-  cx.drawImage(RING, fr * 82, 0, 82, 82, x - 20 - 23 + 2, y - 20 - 23 + 2, 82, 82);
+  const osx = de.classList.contains('os-macosx'), fr = !osx ? 7 : SEL.n % 14 < 8 ? SEL.n % 14 : 14 - SEL.n % 14; // (FUN_10093d00: the count mod 14, 0-7 then back 6-1)
+  cx.drawImage(RING, fr * 82, 0, 82, 82, x - 20 - 23, y - 20 - 23, 82, 82);
   cx.restore();
-  if (!SEL.timer) SEL.timer = setInterval(() => { if (!mapOn() || document.hidden) return; SEL.n = (SEL.n + 1) % 14; A().draw(); }, 100); // (every 6 ticks)
+  if (osx && !SEL.timer) SEL.timer = setInterval(() => { if (!mapOn() || document.hidden || !de.classList.contains('os-macosx')) return; SEL.n = (SEL.n + 1) % 14; A().draw(); }, 100); // (every 6 ticks)
 };
 // The Planet Info Box (FUN_10092300; Window > Hide Planet Info Box, ⌘I): with a cell over 8, under the selected star's picture, 101 x 75
 // (120 x 75 for a colony of yours with its terraform / mine gauge), its backdrop PICT 10000 (109, 246)-(210, 321) or (473, 163)-(593, 238)

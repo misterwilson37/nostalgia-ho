@@ -831,7 +831,7 @@ function draw0() {
       g.addColorStop(0, 'rgba(255,240,170,0.75)'); g.addColorStop(1, 'rgba(255,200,80,0)');
       cx.fillStyle = g; cx.beginPath(); cx.arc(x, y, ps * 0.95, 0, Math.PI * 2); cx.fill();
     }
-    const sats = G.fleets.filter(f => f.star === s.id && f.sat && (f.owner === ME || visibleTo(s.id)));
+    const sats = G.fleets.filter(f => f.star === s.id && f.sat && seesFleet(f));
     // T.satOvals: the app's ovals, pair i for the star's satellite row i (three at most): the back one behind the planet, the front one over its hat
     const ovN = T.satOvals && own !== 'all' ? Math.min(3, sats.length) : 0, ovals = (front) => { const t = markUnit(); for (let i = 0; i < ovN; i++) { const o = IMG['satOval' + (front ? '' : 'Back') + i]; if (!o) continue; const w = o.width / 2 * T.satOvals.scale * t, h = o.height / 2 * T.satOvals.scale * t; cx.drawImage(o, x + T.satOvals.x * t - w / 2, y - h / 2, w, h); } };
     ovals(false);
@@ -1001,6 +1001,8 @@ function visibleTo(sid) {
   if (G.stars[sid].owner === ME) return true;
   return G.fleets.some(f => f.owner === ME && f.star === sid && f.to == null);
 }
+// (rs.seesFleet(G, me, f): a version's own rule for whose fleets at a star show)
+function seesFleet(f) { const own = HO.rules(G).seesFleet; return f.owner === ME || (own ? own(G, ME, f) : visibleTo(f.star)); }
 // Fleet markers (FUN_10091640): one small square per design in the fleet,
 // side by side; the picture's column is the ship type and its row the
 // number of ships (1, 2-10, 11-30, 31+). Your own markers come in four
@@ -1039,7 +1041,7 @@ function drawMarkers(f, dx, dy, w, dir) {
   return { x: left, w: span };
 }
 function drawDots(s, x, y, ps) {
-  const here = G.fleets.filter(f => f.star === s.id && f.to == null && (f.owner === ME || visibleTo(s.id)));
+  const here = G.fleets.filter(f => f.star === s.id && f.to == null && seesFleet(f));
   if (!here.length) return;
   // (T.drawFleets(cx, info): a skin draws the fleets at a star itself, labels and all, and returns their hit boxes ({ x, y, w, h, f, star, mine, sat }):
   // 5.0.5's FUN_10090f40 in the mac5 skin; null: the page draws them)
@@ -1980,7 +1982,7 @@ function planetBox(sid) {
   // (T.ownPanel with rs.planetInfo, 1.2's RecalcFleetsAtNewStar @c6550: the box lists your own fleets at the star only, and the first is
   // the selected one when the selection is elsewhere)
   const own12 = !!(PI && T.ownPanel);
-  const here = G.fleets.filter(f => f.star === sid && f.to == null && (f.owner === ME || (!own12 && visibleTo(sid))));
+  const here = G.fleets.filter(f => f.star === sid && f.to == null && (f.owner === ME || (!own12 && seesFleet(f))));
   const inbound = own12 ? [] : G.fleets.filter(f => f.owner === ME && f.to === sid);
   // (not after Mac 2.0.1's Go To Fleet has made a fleet from elsewhere the star's: UI.away201, js/skins/mac12/ui.js fleetsStatus)
   const away201 = UI.away201 && UI.away201.star === sid && UI.away201.fleet === UI.selFleet;
@@ -8532,7 +8534,7 @@ window.addEventListener('DOMContentLoaded', () => {
     openRadicalHand, showRank, openWinWindows, openYouWon, openYouLost, // (the originals' own windows, for the tests)
     appFleetPaths: (c) => { if (G && UI.view) appFleetPaths(c); },
     quitToTitle, evacuateClick, evacuateHere, evacuateLabel, evacuateShown, // (the iOS skin's evacuate button beside the selected colony's bar)
-    newGameDialog, saveCopy, titleScreen, hideTitle, continueChecked, importGame, exportGame, amigaSplit, amigaJoin, visibleTo, doEndTurn, flipBarScale, marksScrap, scrapWords, toggleScrapFleet,
+    newGameDialog, saveCopy, titleScreen, hideTitle, continueChecked, importGame, exportGame, amigaSplit, amigaJoin, visibleTo, seesFleet, doEndTurn, flipBarScale, marksScrap, scrapWords, toggleScrapFleet,
     verOpts, modern, wheelRows, wheelList, wheelBox, hotSeat, openGameText, Prefs, savePrefs, switchPlayers, forceEndTurn, openBattleList, openFixSpending, lastBattles, playOneTurn, showMessages,
     // (and the windows tools/ui-lang-audit.js opens in every skin and language)
     openPrefs, openAccount, openHall, hasHall, openMasterList, openRanks, openPoints, awardEditionPoints, recordHall, aiHallRecord, openAIHall, to405, to505, profile, rankOf, renamePlayer, renameChoice, leftoverGate, autoPlayOwn, openAutoPlayPicker, gameCenterRec, // (profile, rankOf: the rank window a skin draws itself)

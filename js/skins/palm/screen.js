@@ -232,6 +232,8 @@ const autoOn = () => !!document.getElementById('autostop');
 const btnLabel = (id, l) => (id === 1403 && API() && API().G && window.HO.currency(API().G) === '€' ? '€' : id === 1406 && autoOn() ? 'A' : l);
 
 const fleetsHere = (G, ME, sid, sat) => { const a = API(); const fl = G.fleets.filter(f => f.owner === ME && f.star === sid && f.to == null && !!f.sat === !!sat); return a.fleetOrder ? a.fleetOrder(fl) : fl; };
+// (FUN_0004baaa, FUN_0004bc80: the strips and the map list yours, then those of your allies you see, rs.seesFleet, player by player)
+const fleetsSeen = (G, ME, sid, sat) => { const a = API(); return fleetsHere(G, ME, sid, sat).concat(G.fleets.filter(f => f.owner !== ME && f.star === sid && f.to == null && !!f.sat === !!sat && a.seesFleet(f)).sort((p, q) => p.owner - q.owner)); };
 // FUN_0004b30c / FUN_0004b70c: a fleet's words
 function fleetWords(G, f) {
   const H = window.HO, ds = [];
@@ -299,7 +301,7 @@ function stripPlanet(G, ME, sid) {
 function lineAlone(s) { const w = width(s, true); text(s, 4 + Math.max(0, Math.floor((MW() - w) / 2)), 141 + DY, BLACK, true); }
 function stripFleets(G, ME, sid, sat) {
   if (sid == null) return lineAlone(TL('No Planet Selected'));
-  const UI = API().UI, fl = fleetsHere(G, ME, sid, sat).slice(0, 10);
+  const UI = API().UI, fl = fleetsSeen(G, ME, sid, sat).slice(0, 10);
   if (!fl.length) return lineAlone(TL(sat ? 'No Satellites' : 'No Ships'));
   fl.forEach((f, n) => {
     const x = 4 + 12 * n, col = playerColour(f.owner), on = f.id === UI.selFleet;
@@ -311,7 +313,7 @@ function stripFleets(G, ME, sid, sat) {
     // corner of its dot's box, both ends inclusive, so the X runs one pixel past the box at the right-hand ends)
     if (f.scrap301) { const bx = on ? x + 1 : x, by = (on ? 138 : 137) + DY, w = on ? 7 : 9; invLine(bx, by, w, 1); invLine(bx + w, by, w, -1); }
     if (on) {
-      const words = fleetWords(G, f);
+      const words = (f.owner === ME ? '' : G.players[f.owner].name + "'s ") + fleetWords(G, f); // (0x3c4c6)
       text(sat ? words : stripCut(words, MW() - 4), 4, 147 + DY, BLACK, false, MW() - 4, true);
     }
   });
@@ -1974,7 +1976,7 @@ function buildScreen() {
   hit.addEventListener('click', (e) => {
     const a = API(); if (!a || !a.G || !PS.strip || PS.mode === 'planet') return;
     const r = hit.getBoundingClientRect(), x = (e.clientX - r.left) / PS.s, y = (e.clientY - r.top) / PS.s + 135;
-    const fl = fleetsHere(a.G, a.ME, a.UI.sel, PS.mode === 'sats').slice(0, 10);
+    const fl = fleetsSeen(a.G, a.ME, a.UI.sel, PS.mode === 'sats').slice(0, 10);
     const n = Math.floor((x - 4) / 12);
     if (y >= 136 && y <= 147 && n >= 0 && n < fl.length && x - 4 - 12 * n < 10) { a.UI.selFleet = fl[n].id; PS.last.fleet = fl[n].id; a.renderPanel(); a.draw(); }
   });
@@ -2075,7 +2077,7 @@ function drawFleetsPalm(cx, o) {
   const { s, x, y, here, ME, sel, selFleet, view } = o, z = zoomOf(view), a = API(), G = a.G, H = window.HO;
   if (z < 5) return [];
   const p = G.players[ME], k = H.know(G, p, s.id), inset = gravInset(G, p, k), bx = Math.round(x) - 10, by = Math.round(y) - 10;
-  const mineF = here.filter(f => f.owner === ME), ordered = a.fleetOrder ? a.fleetOrder(mineF) : mineF;
+  const mineF = here.filter(f => f.owner === ME), ordered = (a.fleetOrder ? a.fleetOrder(mineF) : mineF).concat(here.filter(f => f.owner !== ME).sort((p, q) => p.owner - q.owner));
   const ships = ordered.filter(f => !f.sat), sats = ordered.filter(f => f.sat), boxes = [];
   const marker = (f, X, Y, satRow) => {
     const own = f.owner === ME, col = playerColour(f.owner), owner = G.players[f.owner];

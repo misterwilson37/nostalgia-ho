@@ -84,8 +84,9 @@ but the map is one 160 x 160 picture drawn pixel by pixel (no smoothing); the ma
 - The income is the colony's +6, last turn's, stored by the turn (FUN_00054d94: trunc(pop x mult / 76) - trunc(7500 + pop x (100 + H /
   40) / 10000)): the 5.0.5 turn's s.oInc, which the Palm's turn is (the projection only for a colony without one).
 - Traced: others' fleets. The record +9 is a byte in the viewer's own map-view record (FUN_0002cfa2); set, every player's fleets at the
-  star are listed (FUN_0003c004, FUN_0003ba76), but nothing sets it (only cleared, FUN_00044d76, and saved and loaded): only your own
-  are listed, as here.
+  star are listed (FUN_0003c004, FUN_0003ba76), but nothing sets it (only cleared, FUN_00044d76, and saved and loaded). Corrected 24 Dec
+  2026: the count and the pick (FUN_0004baaa, FUN_0004bc80) take your allies' fleets in with yours, so those are listed, "Nancy's " before
+  the words, as here now (`docs/status-505.md` item 40).
 
 ### 2. The map's stars
 

@@ -1329,8 +1329,8 @@ function fleetItems(box) {
   for (const r of [...box.querySelectorAll('.frow')]) {
     const f = G.fleets.find(x => String(x.id) === r.getAttribute('data-fleet'));
     if (!f || f.sat || r.getAttribute('data-inbound')) { r.remove(); continue; } // (the app's list is the fleets at the star; satellites have their own menu)
-    // FUN_100035dd4 / FUN_100035fa8: your own fleets, then those of a player who is allied with you both ways (FUN_10003a0ec) and is also your best buddy both ways (FUN_10003a148) or whose fleet is at one of your colonies
-    if (f.owner !== a.ME && !(HO.isAllied(G, a.ME, f.owner) && (HO.isBuddy(G, a.ME, f.owner) || (G.stars[f.star] && G.stars[f.star].owner === a.ME)))) { r.remove(); continue; }
+    // FUN_100035dd4 / FUN_100035fa8: your own fleets, then those of a player who is allied with you both ways (FUN_10003a0ec) and is also your best buddy both ways (FUN_10003a148) or whose fleet is at a star you saw this year (the record's year, +0, against CGame +0x28): rs.seesFleet
+    if (!a.seesFleet(f)) { r.remove(); continue; }
     const it = fleetItem(G, f, a); if (!it) continue;
     for (const c of [...r.children]) if (!c.classList.contains('facts')) c.remove();
     r.prepend(it); r.classList.add('ios-frow');
