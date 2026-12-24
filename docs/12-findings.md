@@ -161,7 +161,7 @@ galaxy styles (no Cluster) and DOS 2.0's star placement and distance. See
 
 | What | 1.2F | Status |
 |---|---|---|
-| New Game | no options window. `NewGame` asks only for the galaxy file's name ("Nom de la nouvelle galaxie:", STR# 1002.3); then players join one at a time with a name and a password (DITL 4001 "Your nom de guerre, please:") | CONFIRMED (`NewGame @100004`, `RegisterOrCreatePlayer @1016c2`) |
+| New Game | no options window. `NewGame` asks only for the galaxy file's name ("Nom de la nouvelle galaxie:", STR# 1002.3); then the player joins with a name of up to 15 letters (DITL 4001 "Your nom de guerre, please:"); ~~and a password~~ the password is always empty, nobody is asked when a game is opened, and an empty name only beeps (`DoPasswordDlg @101778`, read again 24 Dec 2026), so the remake doesn't ask either (`rs.login`: none) | CONFIRMED (`NewGame @100004`, `RegisterOrCreatePlayer @1016c2`) |
 | Galaxy settings | `CreateGalaxy` copies style, density, size, computer skill and number of computers from the preferences (`Stup 1000`) and then overwrites them all: style 1 (Circle), density 1 (Dense), size 1 (Small, 21–32 stars), computer skill 2 (Average), 1 computer. The generator itself still has all five DOS 2.0 styles and sizes, and both densities | CONFIRMED (`CreateGalaxy @e0004` @e0166–e01b8) |
 | Your skill | always 2 (Normal): $30,000, 5,000 metal, 500,000 people, the four starting designs and no free ships. The table for the other four skill levels is DOS 2.0's and is still in `CreatePlayer` | CONFIRMED (`CreateNewPlayer @101972` @101a48, `CreatePlayer @e16a4`) |
 | Computer | one, Average ("Moyen"); it starts at 4 − 2 × (skill − 1) = Normal, like DOS 2.0's Average | CONFIRMED (`CreateNewPlayer` @101a50, `CreateGalaxy`) |

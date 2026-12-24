@@ -107,7 +107,7 @@ function fleetInfo12(G, f) {
 const FIXED = { shape: 'circle', size: 'small', density: 'dense', iq: 'average', computers: 1, start: 'normal',
   female: false, novas: false, alliances: false, luck: false, yearsPerTurn: 10 };
 // The patch (womenComputers, below) keeps the humans' own choice, New Game's Cowboy or Cowgirl hat
-// (Jake, 14 Dec 2026): 1.2 never asks (its only window is the name and password, DoPasswordDlg), so
+// (Jake, 14 Dec 2026): 1.2 never asks (its only window asks a name, DoPasswordDlg), so
 // the hat is the remake's question, and a woman's icons are 2.0's (+500), as for the computers.
 function fixOptions(opts) {
   const keep = !!opts.patch, female = opts.female, n = opts.fromFile && opts.computers; delete opts.fromFile;

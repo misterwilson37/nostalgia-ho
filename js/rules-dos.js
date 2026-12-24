@@ -2353,6 +2353,12 @@ function battlePanel20(opt) {
 }
 const BATTLE_PANEL_DOS = battlePanel20({ name: 15, cls: 11, dots: '...', cols: 'mac', shade: true }), BATTLE_PANEL_MAC = battlePanel20({ dots: '…', cols: 'mac', shade: true }), BATTLE_PANEL_WIN = battlePanel20({ dots: '...', cols: 'mac', shade: true });
 
+const LOGIN20 = {
+  ask: (G, people) => G.year < 2001 || people > 1, name: 15, password: 8, fold: 'case', blank: true,
+  wrong: 'Sorry, but that is not the correct password for %s.\nPlease try again.', empty: 'Please enter your name and an optional password in the spaces provided.', // (empty: only a skin whose OK isn't dimmed says it)
+  unknown: (G) => ({ say: [G.year > 2000 ? 'Sorry, but the name you just typed in doesn’t match any of those in the game.  And since the game has progressed past the year 2000, it’s too late to join...\nMaybe you typed your name in wrong?'
+    : 'Nobody in this game has that name. (In the original one more person could join now; here the people are chosen in the New Game window.)'] }),
+};
 E.registerRules('dos', Object.assign({}, O, {
   // the step to a report of the end (won, eliminated) opens its boxes first, over the report before, then draws the bubble and plays its sound: WINHO FUN_10c0_116b
   // (FUN_10c0_12de before FUN_10c0_0f08, FUN_10c0_0c50), Amiga 0x10f736, GoToNextAnnouncement of Mac 1.2F @131406, 2.0.1 @13135e, 3.0.1 @161bc8, 4.0.5 @152184 (seen in 1.2F, 20 Dec 2026)
@@ -2465,6 +2471,11 @@ E.registerRules('dos', Object.assign({}, O, {
   // CONFIRMED: "Sorry, you can only send ten messages per turn." (string 160); each
   // player's outgoing messages are kept in ten 8-byte entries (0x50 bytes, FUN_1040_0038 @1040:039d)
   chatLimit: 10,
+  // "Please Identify Yourself:" (RegisterOrCreatePlayer, Windows FUN_1050_1d08, DOS the same; tried in both programs, 24 Dec 2026): asked when a galaxy is made, and when one
+  // is opened in the year 2000 or with more than one person in it. 15 letters of a name, 8 of a password (FUN_b000_53a0; Windows' name field takes what fits in it). Capitals
+  // don't count, accents do (ANSIUPPER, FUN_1050_1dde); a computer's name is refused as a wrong password is. A name not in the game: from 2001 on it is too late
+  // (FUN_1050_1ec9); before, one more person joins, which the remake can't (its people are New Game's). OK is dim without a name, and after an alert both fields are empty.
+  // (only 'dos' has it: LOGIN20, below, is put on it apart, so that a ruleset built on this one doesn't ask before it says so for itself)
   cannedChat: canned20(),                 // the Send Message window (below)
   plainTechMessages: true,                // "Your Range Technology has reached level N."
   battleEverywhere: true,                 // CONFIRMED (FUN_1040_23ed, 0aea): every fleet and colony marks its star
@@ -2602,4 +2613,6 @@ E.registerRules('dos', Object.assign({}, O, {
   fixes: FIXES20,
   patchVersion: '2.0.1.1', // the program calls itself 2.0.1 in its credits, so the patch is 2.0.1.1
 }));
+// (not enumerable: the rulesets made from a copy of this one, 1.2, 1.0, 2.0.1 and the Amiga, don't get it; 3.0.1 and 4.0.5 have their own)
+Object.defineProperty(E.RULESETS.dos, 'login', { value: LOGIN20, enumerable: false });
 })(this);

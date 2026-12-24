@@ -97,6 +97,12 @@ const FIXES = D.fixes.filter(f => f.id !== 'orgFuelCount' && f.id !== 'attack16'
 const FLEET201 = D.fleetDesc20At({}); // (MakeFleetDescription @110e28: the name and class whole, Pascal strings; the result cut at 40)
 E.registerRules('mac20', Object.assign({}, D, {
   duelSeed: 'mac', // (as 1.2's: rules-dos battle)
+  // "Please Identify Yourself:" (RegisterOrCreatePlayer @101916): asked when a galaxy is made, and when one is opened in the year 2000 or with more than one person.
+  // DoPasswordDlg @1019da: both fields begin empty, 15 letters of a name and 8 of a password (one more plays the click and goes); OK without a name is Cancel.
+  // CheckPassword @101bb8 compares with EqualString, capitals and accents the same. ALRT 3010 for a wrong password or a computer's name, 3060 for a name not in the game
+  login: { ask: (G, people) => G.year < 2001 || people > 1, name: 15, password: 8, fold: true, blank: true, emptyCancels: true, wrong: 'Sorry, but that is not the correct password for “%s”. Please try again.', empty: '',
+    unknown: (G) => ({ say: G.year > 2000 ? ['Sorry, but the name you just typed in doesn’t match any of those in this game. And since the game has  progressed past the year 2000, it’s too late to join…', 'Maybe you typed your name in wrong?']
+      : ['Nobody in this game has that name. (In the original one more person could join now; here the people are chosen in the New Game window.)'] }) },
   // CONFIRMED (DoVBarClick @c0446): a drag on a colony's or a research bar goes round while the button is down, moved or not
   // (WaitMouseUp), each time a step from where the last left the bars (rs.dragColonyBar, js/rules-dos.js vbarDrag)
   vbarPoll: true,

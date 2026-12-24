@@ -552,8 +552,8 @@ routines, so "Not a rule" here is no longer "unread" there.
 | `PerformEndTurn` @101422 | run EndTurn | NOT A RULE | turn hand-over |
 | `MarkStarNamed` @1014e8 | mark a star name used (asm only) | NOT A RULE | names file |
 | `CheckDirtySave` @1015f4 | ask to save | NOT A RULE | files |
-| `RegisterOrCreatePlayer` @1016c2 | join with name and password, only in 2000 | RULE, implemented | js/engine.js newGame humans (hot seat; passwords not kept) |
-| `DoPasswordDlg` @101778 | password box | NOT A RULE | interface |
+| `RegisterOrCreatePlayer` @1016c2 | join with a name (the password stays empty), only while nobody has joined | RULE, implemented | js/engine.js newGame humans |
+| `DoPasswordDlg` @101778 | the name box (it asks no password) | NOT A RULE | interface |
 | `CheckPassword` @1018c8 | password check | NOT A RULE | interface |
 | `CreateNewPlayer` @101972 | a new human or computer: skill 2, gender 0 (asm only) | RULE, implemented | js/rules-12.js fixOptions, femaleComputers |
 | `SaveCurrentPlayer` @101c7c | write the player (asm only) | NOT A RULE | files |

@@ -49,15 +49,20 @@ D.battleSpeed = function () {
 // the human players' names (list 101), OK. The sentence and names: js/skins/dos/ui.js gameInfo (T.gameInfo).
 D.gameInfo = function () {
   const a = root.HOAPI, T = root.HOTHEME; if (!a.G || !T || !T.gameInfo) return false;
-  const I = T.gameInfo(true), img = a.IMG['dos:d3520'];
-  W.open(13, {
+  W.open(13, gameInfoSpec((_, dlg) => dlg.close()));
+};
+// (from Player Entry's Info..., over it: js/skins/dos/ui.js identifyDos)
+W.gameInfoBox = (ok) => W.build(13, Object.assign(gameInfoSpec(ok), { close: ok }));
+function gameInfoSpec(ok) {
+  const a = root.HOAPI, I = root.HOTHEME.gameInfo(true), img = a.IMG['dos:d3520'];
+  return {
     title: 'GameInfo', label: 'GameInfo',
     text: { 100: I.text, '#3': 'Human Players:', 1: 'OK' },
     lists: { 101: { items: I.names, sel: -1 } },
     pics: { 999: (x, w, h) => { x.fillStyle = '#fff'; x.fillRect(0, 0, w, h); if (img && img.width) x.drawImage(img, 17, 23); } },
-    on: { 1: (_, dlg) => dlg.close() },
-  });
-};
+    on: { 1: ok },
+  };
+}
 // #12 FILEOPEN (File, Open Game…; the Startup window's Open Game): the program's file window (FUN_1058_017e: "File name of galaxy to open:", the filter "*.HO!"
 // selected in the edit field, "Directory:" and the folder, the Files and Directories lists, OK and Cancel; captured, win20-orig-vga16-fileopen*.png). A file
 // chosen in the list goes into the field; OK or a double click opens it. THE REMAKE'S: the files are the remake's saved games (the page's slots for the ruleset,
@@ -160,8 +165,8 @@ W.licenceFirst = function (next) {
 // #25 PLAYERENTRY: "Please Identify Yourself:", Player Name (an edit field: the combo box is CBS_SIMPLE, as tall as its field), Player Password (not a password
 // field in the program: the letters show), Cancel, OK (dimmed until a name is typed, captured), Info... (dimmed in a new game, captured).
 // #21 NEWPLAYER: "Your Name:" and the name, "Password:" and the password, Skill Level (Novice ... Expert; it opens on Novice), Sex (Male, Female), the picture
-// 3520, Cancel, Join. Join starts the game with those choices (the form's name, d_skill and female). THE REMAKE'S: the password is not kept (the remake has
-// none); the New game window's other choices (the ruleset, the look ...) stay under "Remake options…", as in the DOS look.
+// 3520, Cancel, Join. Join starts the game with those choices (the form's name, d_skill and female). The password goes with the player (rs.login). THE REMAKE'S:
+// the New game window's other choices (the ruleset, the look ...) stay under "Remake options…", as in the DOS look.
 const CG = [
   { sel: 'd_density', ids: [100, 101], icons: [3050, 3051], names: ['Dense', 'Sparse'] },
   { sel: 'd_shape', ids: [200, 201, 202, 203, 204], icons: [3020, 3021, 3022, 3023, 3024], names: ['Circle', 'Random', 'Ring', 'Spiral', 'Grid'] },
@@ -230,7 +235,7 @@ W.newGame = function (f) {
     const sk = field('d_skill'), fem = field('female'), skills = ['novice', 'beginner', 'normal', 'advanced', 'expert'], img = a.IMG['dos:d3520'];
     let skill = sk && skills.includes(sk.value) ? sk.value : 'novice', female = !!fem && fem.value === '1';
     const radios = (d) => { skills.forEach((k, i) => { const r = d.get(String(200 + i)); if (r && r.w31) r.w31.set(k === skill); }); [300, 301].forEach((id, i) => { const r = d.get(String(id)); if (r && r.w31) r.w31.set(i === (female ? 1 : 0)); }); };
-    const on = { 2: () => a.closeModal(), 1: () => { if (sk) { sk.value = skill; fire(sk); } if (fem) { fem.value = female ? '1' : '0'; fire(fem); } f.requestSubmit(); } };
+    const on = { 2: () => a.closeModal(), 1: () => { if (sk) { sk.value = skill; fire(sk); } if (fem) { fem.value = female ? '1' : '0'; fire(fem); } a.joinPassword(pw); f.requestSubmit(); } };
     skills.forEach((k, i) => { on[200 + i] = (_, d) => { skill = k; radios(d); }; });
     on[300] = (_, d) => { female = false; radios(d); }; on[301] = (_, d) => { female = true; radios(d); };
     const dlg = W.build(21, {
