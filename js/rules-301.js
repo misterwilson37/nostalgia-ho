@@ -1928,13 +1928,16 @@ function doSurrenders(G, p) {
 // and, unless Armageddon has just gone off, of every other player's
 // Armageddon switch turned on or off ("%s's armageddon device has just been
 // turned on!" / "Whew! %s's armageddon device was just turned off.", .113-.114)
+// Both loops go through the others by the galaxy's +0x2f4, the order dealt once a game: the k-th is the one whose number is there.
+function dealt301(G) { const O = order301(G), L = O.map(q => O[q.face]); return L.every((q, i) => q && L.indexOf(q) === i) ? L : O; }
 function pactNews(G) {
   const prev = G.pactPrev || {}, cur = {};
   for (const p of G.players) cur[p.id] = (p.allies || []).slice();
   const had = (snap, a, b) => !!(snap[a] && snap[a].includes(b));
   const live = (p) => p.alive && !p.surrendered;
   const armPrev = G.armPrev301 || {}, armCur = G.armMask301 || {};
-  for (const p of G.players) for (const q of G.players) {
+  const dealt = dealt301(G);
+  for (const p of G.players) for (const q of dealt) {
     if (p.id === q.id || !live(p) || !live(q)) continue;
     const say = (n) => msg(G, p.id, E.report(n, q.name), { icon: 'm9024', quiet: n !== 88 });
     if (!had(prev, p.id, q.id) && had(cur, p.id, q.id)) say(90);
@@ -1946,7 +1949,7 @@ function pactNews(G) {
     if (was && !is) { say(93); (p.news = p.news || []).push({ type: 'broken', with: q.id }); }
   }
   // (then, for everyone in turn, the armageddon switches: ConformPlayerAlliances' second loop)
-  if (!G.armFired301) for (const p of order301(G)) for (const q of G.players) {
+  if (!G.armFired301) for (const p of order301(G)) for (const q of dealt) {
     if (p.id === q.id || !live(p) || !live(q)) continue;
     if (!armPrev[q.id] && armCur[q.id]) msg(G, p.id, `${q.name}’s armageddon device has just been turned on!`, { icon: 'm9036' });
     if (armPrev[q.id] && !armCur[q.id]) msg(G, p.id, `Whew! ${q.name}’s armageddon device was just turned off.`, { icon: 'm9036' });
@@ -2419,7 +2422,7 @@ E.registerRules('301', Object.assign({}, D, {
   mineMetal, mineMoney, terraCost, terraStep, incomeU, idleTech,
   planetIncome: (G, p, s) => incomeU(popU(s), hab(p, s).H),
   exploreQuality: O.exploreQuality, planetClass: O.planetClass, observe: null, outComputersPlay: false,
-  // a computer gets the reports a person does (AddReport @160d46 asks nobody who he is; the file has them, js/ho3-save.js): kept for the file alone, [what it says, the star, the replay], the newest 90 at least
+  // a computer gets the reports a person does (AddNewMessage @161796 has no question of who it is; the file has them, js/ho3-save.js): kept for the file alone, [what it says, the star, the replay], the newest 90 at least
   tellComputer(G, p, text, o) { const L = p.told301 || (p.told301 = []); if (L.length >= 100) L.splice(0, 10); L.push(o && o.battle != null ? [text, o.star ?? null, o.battle] : o && o.star != null ? [text, o.star] : [text]); },
   scrapReturn: (G, p) => p.human ? 3 / 4 : 1, scrapInSpace: O.scrapInSpace,
   scrapAt: (G, pid, s, metal) => { s.metal += metal; const so = G.scrapOver301 || (G.scrapOver301 = {}); so[s.id] = Math.min(32767, (so[s.id] || 0) + trunc(metal)); },
