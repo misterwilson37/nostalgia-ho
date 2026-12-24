@@ -104,6 +104,8 @@ difference left. Those marked W are Windows 4.0.5's too (`js/rules-405.js`), fro
 - **The Mac alone:** costs in 80-bit numbers (a dollar or a metal now and then); the population milestones count a colony at the first star (`CheckPlateaux` @d1706; Windows leaves it out); some reports' own words.
 - **The Mac alone: Peter's and Howard's planets.** The colour program does show PICTs 3115 and 3116 for a rich colony of a man of that name (the depth test @d0344, which the decompiled C leaves out; seen on the running program's
   screen and in its files). The colour skin now always shows them; Full Hoedown adds them in black and white.
+- **New ships joined a fleet that was on its way** (found by Windows 4.0.5's turns, 24 Dec 2026; both 4.0.5s). A fleet waiting at a star with a route was joined by a ship of its design bought there, and the two flew on together. The programs join only a
+  fleet without a route (fleet +0x12 on the Mac, +0x16 in Windows; `BuildAFleet` @722c8, `BuildAShip` @f2ac6, `FUN_00462105`, `FUN_004691c4`). 3.0.1's rule had it right.
 
 ## How the skin is built
 

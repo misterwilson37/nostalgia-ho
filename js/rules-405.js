@@ -1027,13 +1027,13 @@ function replanFleet(G, p, f) {
 
 // ---------- fleets and buying ----------
 // CONFIRMED: new ships of a design other than Scouts and Colony Ships join a
-// fleet of that design at the star that isn't moving: a human's (FUN_004691c4)
+// fleet of that design at the star that isn't on its way anywhere (+0x16, the Mac's +0x12, its route's length, is 0): a human's (FUN_004691c4)
 // only one built this turn (fleet +0xd), a computer's (FUN_00462105) any.
 // Scouts and Colony Ships are fleets of their own.
 function fleetFor(G, pid, sid, d) {
   if (d.type === 'scout' || d.type === 'colony') return null;
   const P = G.players[pid], human = P.human && !P.auto;
-  return fleetList(G, P).find(x => x.star === sid && x.to == null && Object.keys(x.ships).every(k => +k === d.id) && (!human || x.newThisTurn)) || null;
+  return fleetList(G, P).find(x => x.star === sid && x.to == null && x.dest == null && !x.path && Object.keys(x.ships).every(k => +k === d.id) && (!human || x.newThisTurn)) || null;
 }
 // CONFIRMED (FUN_0044eecd, FUN_004691c4, FUN_00462105): a colony can build
 // only while it has more people (units, slot +0xa) than ships built there this
