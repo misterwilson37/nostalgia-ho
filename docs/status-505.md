@@ -223,8 +223,18 @@ The rules are done (`coverage-505.md`), the display audit is finished (`node too
     - *A star known only from a battle* shows its owner's hat on the "?" or "!" (`rs.sensedOwner`), and the "!" stands on the star a fleet ends at, not on its stops (`rs.comingFinal`): the Palm and iOS too.
     - *The reader:* an opened game's map had a stand-in size (46 units); it is the file's own now (+0x212), so the map scrolls as far as the program's.
     - The Palm's colony hats never had their rating (always the torn hat but for the income), and its unexplored stars dropped their owner's hat: both mended, seen in the page only.
-    Not seen in the running program: the holiday hats, the halo and a colony being evacuated (from the code; the hats' pictures looked at in PICT 10000). **Open:** the same comparison zoomed out, with a dialog open (5.0.5 hides its floating
+    Not seen in the running program: the holiday hats, the halo and a colony being evacuated (from the code; the hats' pictures looked at in PICT 10000). ~~Open: zoomed out~~ (done: item 30). **Open:** the same comparison with a dialog open (5.0.5 hides its floating
     windows meanwhile; not checked in the remake), and with the history window open; Explored Stars lists only stars with a record of a year, where the remake may add one whose owner alone is known.
+30. **The map at every zoom, and what brings a planet to the middle (24 Dec 2026).** The Echo game of 2240 open in both, zoomed out six times, back in, and two planets chosen in the budget: at each step the same pixels but for the ring's
+    and globe's moment, the menu bar's and pop-ups' stand-in fonts and a few pixels at letters' and hats' edges. The captures: `audit/mac-5.0.5/sheepshaver-24dec/echo-2240-*.png`. Mended:
+    - *A hot planet's colour:* the heat was blended in twice over (0.44 x 0.44), so every hot planet looked too cool (`js/skins/classic/ui.js`; every skin that draws its planets from 5.0.5's pictures).
+    - *Zoom In and Zoom Out* keep the map's scroll in pixels, then bring the selected planet to the middle when it is more than 5 cells off (`FUN_1008ed60`); the remake zoomed about the view's middle. A star or fleet chosen in a
+      list goes by the same rule; a fleet on its way, chosen in List All Fleets, does nothing (`FUN_1005ffa0`).
+    - *A click on a planet's name in the budget* selects it and brings it to the middle (`FUN_1008a7a0`, `FUN_1008c0e0`); in the mac5 skin it did nothing.
+    - *The dots of the two furthest zooms* show what you know (`FUN_1007ba90`): blue your colony that makes money, green one that loses it, red one that loses it with a gravity under 60% or from 175% of your home's, orange someone
+      else's, olive an empty one. The 27 Nov reading (grey, fixed as the game is made) was wrong: it had missed this routine. The red dot is from the code only.
+    - *Whole pixels:* the map begins a row lower, under a black line; its middles are cut short; the cell of 13 draws its pictures a pixel right and down; the scroll bars go in steps of 16, rounded up; at 1.5 and 2 times the size the
+      stars stood on every second pixel only. The selected star's name at the far zoom is slanted by hand, a few pixels inside the letters off.
 
 
 ## Where it stood (26 Nov 2026; history: `mac5` has been built since, see the units)

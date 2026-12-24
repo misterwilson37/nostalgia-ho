@@ -477,7 +477,7 @@ function planetPic(p, s, metal) {
   const masked = (fn) => { // draw through the planet-shaped mask
     const t = document.createElement('canvas'); t.width = t.height = 40;
     const tx = t.getContext('2d'); fn(tx);
-    tx.globalCompositeOperation = 'destination-in'; tx.drawImage(IMG['pmask' + row], 0, 0);
+    tx.globalAlpha = 1; tx.globalCompositeOperation = 'destination-in'; tx.drawImage(IMG['pmask' + row], 0, 0);
     x.drawImage(t, 0, 0);
   };
   if (heat) masked(tx => { tx.globalAlpha = heat / 100; tx.drawImage(IMG.hot, 0, 0); });
@@ -716,6 +716,8 @@ function zoomAt(px, py, f, opt) {
   const ns = T.zoomTo ? T.zoomTo(base.s, f) : Math.max(12, Math.min(140, base.s * f));
   let wx = (px - base.ox) / base.s, wy = (py - base.oy) / base.s;
   const to = { s: ns, ox: px - wx * ns, oy: py - wy * ns };
+  // (T.zoomView(to, ctx): where a skin's program leaves the map after a zoom)
+  if (T.zoomView) { T.zoomView(to, { from: base, G, mapW, mapH, sel: UI.sel, menu: px === mapW / 2 && py === mapH / 2 }); wx = (px - to.ox) / to.s; wy = (py - to.oy) / to.s; }
   const tell = () => { if (T.zoomed) T.zoomed({ px, py, mapW, mapH, sel: UI.sel, menu: px === mapW / 2 && py === mapH / 2 }); };
   if (!glideOn()) { stopGlide(); Object.assign(v, to); tell(); draw(); return; }
   // (a skin that settles the view its own way, T.syncView (the Mac skins' whole cells, Zoom In's centring on the selected star): the glide
@@ -833,7 +835,7 @@ function draw0() {
     const ovN = T.satOvals && own !== 'all' ? Math.min(3, sats.length) : 0, ovals = (front) => { const t = markUnit(); for (let i = 0; i < ovN; i++) { const o = IMG['satOval' + (front ? '' : 'Back') + i]; if (!o) continue; const w = o.width / 2 * T.satOvals.scale * t, h = o.height / 2 * T.satOvals.scale * t; cx.drawImage(o, x + T.satOvals.x * t - w / 2, y - h / 2, w, h); } };
     ovals(false);
     const im = !own && (look.pic || IMG[look.base]);
-    if (im) { const z = ps * (look.scale || 1); cx.drawImage(im, x - z / 2, y - z / 2, z, z); }
+    if (im) { const z = ps * (look.scale || 1), o = T.picOff ? T.picOff(UI.view) : 0; cx.drawImage(im, x - z / 2 + o, y - z / 2 + o, z, z); } // (T.picOff: a skin whose picture isn't quite centred)
     // satellites ring
     if (sats.length && own !== 'all' && !T.satOvals && !T.starSigns && !(own && T.ownRings)) { // (T.ownRings: drawStar drew them)
       cx.strokeStyle = T.satRing || (sats.some(f => f.owner === ME) ? 'rgba(120,230,255,0.9)' : 'rgba(255,120,200,0.9)');

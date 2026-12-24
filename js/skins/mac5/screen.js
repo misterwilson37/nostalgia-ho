@@ -356,6 +356,9 @@ function budgetBars(B) {
     }
     if (e.key === 'tech') { r.classList.add('tech'); top.push(r); setShades(r, hueRGB(65535 - 20 * per1000(p.budget && p.budget.tech))); return; }
     const st = g.stars[e.star]; if (!st) return;
+    // (a click on the name, left of the bar, selects the planet and brings it to the middle: FUN_1008a7a0's 0x1771, FUN_1008c0e0; seen in the
+    // running 5.0.5, 24 Dec 2026)
+    r.addEventListener('click', (ev) => { if (ev.clientX >= r.getBoundingClientRect().left + 62 * (M5.s || 1) || (ev.target.closest && ev.target.closest('.track'))) return; const a = A(); if (a.UI.sel !== st.id) { a.UI.sel = st.id; a.UI.selFleet = null; } a.centerOn(st.id); a.renderPanel(); a.draw(); });
     const inc = Math.round(H().planetIncome(g, p, st));
     if (inc < 0) r.classList.add('losing');
     const tf = Math.abs(H().seenT(p, st) - 72) <= 0.5, mf = !(st.metal > 0);
@@ -618,7 +621,7 @@ const near = (sc) => { let b = 0; CELLS.forEach((c, i) => { if (Math.abs(c - cel
 const mapOn = () => M5ON();
 T.mapBg = '#040404'; // (the running 5.0.5's black, 24 Dec 2026)
 // the program's whole pixels: a star's place on the map is its tenths of a light year x the cell / 10, cut short (FUN_10091e30)
-T.mapSnap = (o, v) => { if (!M5ON()) return o + v; const u = M5.s || 1; return u * (Math.round(o / u) + Math.floor(v / u + 1e-6)); };
+T.mapSnap = (o, v) => { if (!M5ON()) return o + v; return Math.round(o) + Math.floor(v + 1e-6); }; // (the map's units are Mac pixels already: T.mapPixel)
 Object.defineProperty(T, 'bgStars', { configurable: true, get: () => !mapOn() }); // (5.0.5's map is plain black: shots 008, 034)
 const prevZoom = T.zoomTo, prevFit = T.fitView, prevClamp = T.clampView;
 T.zoomTo = (s0, f) => {
@@ -629,20 +632,42 @@ T.zoomTo = (s0, f) => {
 // the limits of the view's offset: the galaxy's picture (cell x size, from half a cell before the first star's centre) centred when
 // smaller than the view, else kept inside it
 function limits(v, g, w, h) {
-  const cell = cellOf(v.s), W = g.W * v.s, H = g.H * v.s, half = cell / 2;
-  const x = W <= w ? [(w - W) / 2 + half, (w - W) / 2 + half] : [w - W + half, half];
-  const y = H <= h ? [(h - H) / 2 + half, (h - H) / 2 + half] : [h - H + half, half];
+  const cell = cellOf(v.s), W = g.W * v.s, H = g.H * v.s, half = Math.floor(cell / 2), mid = (len, view) => Math.floor((Math.floor(view) - Math.floor(len)) / 2) + half; // (whole pixels, cut short: FUN_100935c0; the view is a pixel narrower than the black shown)
+  const x = W <= w ? [mid(W, w - 1), mid(W, w - 1)] : [w - W + half, half];
+  const y = H <= h ? [mid(H, h), mid(H, h)] : [h - H + half, half];
   return { x, y };
 }
 const clampTo = (v, g, w, h) => { const L = limits(v, g, w, h); v.ox = Math.max(L.x[0], Math.min(L.x[1], v.ox)); v.oy = Math.max(L.y[0], Math.min(L.y[1], v.oy)); };
+// a star more than `cells` cells from the view's middle, across or down, comes to the middle, within the limits (FUN_1008ed60: 5; from Zoom In
+// and Out, a star or fleet chosen in a list, a bar clicked in the budget)
+const toMiddle = (v, st, c, cells) => {
+  const dx = Math.floor((c.mapW - 1) / 2) - T.mapSnap(v.ox, st.x * v.s), dy = Math.floor(c.mapH / 2) - T.mapSnap(v.oy, st.y * v.s), far = cells * cellOf(v.s);
+  if (Math.abs(dx) > far || Math.abs(dy) > far) { v.ox = Math.round(v.ox) + dx; v.oy = Math.round(v.oy) + dy; }
+  clampTo(v, c.G, c.mapW, c.mapH);
+};
+const prevCentre = T.centerOnStar;
+T.centerOnStar = (v, sid, c) => { if (!mapOn()) return prevCentre ? prevCentre(v, sid, c) : false; toMiddle(v, c.G.stars[sid], c, 5); return true; };
 T.fitView = (v, c) => {
   if (!mapOn()) { if (prevFit) prevFit(v, c); return; }
   v.s = 2 * FIRST;
   const st = c.G.stars[c.sel != null ? c.sel : c.G.players[c.ME].homeStar];
-  if (st) { v.ox = c.mapW / 2 - st.x * v.s; v.oy = c.mapH / 2 - st.y * v.s; }
-  clampTo(v, c.G, c.mapW, c.mapH);
+  clampTo(v, c.G, c.mapW, c.mapH); if (st) toMiddle(v, st, c, 0);
 };
 T.clampView = (v, c) => { if (!mapOn()) { if (prevClamp) prevClamp(v, c); return; } clampTo(v, c.G, c.mapW, c.mapH); };
+// Zoom In and Out keep the map scrolled by the same pixels, within its new limits; then the selected star, when it is more than 5 cells from
+// the view's middle across or down, comes to the middle (FUN_1008ed60; the case blocks from 0x10060dec; seen in the running 5.0.5 at every
+// zoom, 24 Dec 2026). A zoom at the pointer (the wheel, a pinch: the remake's own) keeps its point, within the limits.
+T.zoomView = (to, c) => {
+  if (!mapOn()) return;
+  if (c.menu) {
+    const d = (cellOf(to.s) >> 1) - (cellOf(c.from.s) >> 1), st = c.sel != null && c.G.stars[c.sel];
+    const fit = (len, view) => len * c.from.s <= view; // (it was centred, scrolled by nothing)
+    to.ox = fit(c.G.W, c.mapW) ? cellOf(to.s) >> 1 : c.from.ox + d; to.oy = fit(c.G.H, c.mapH) ? cellOf(to.s) >> 1 : c.from.oy + d;
+    clampTo(to, c.G, c.mapW, c.mapH);
+    if (st) toMiddle(to, st, c, 5);
+  }
+  clampTo(to, c.G, c.mapW, c.mapH);
+};
 // (the map in Mac pixels: one is --m5 CSS pixels)
 const prevPixel = T.mapPixel;
 T.mapPixel = () => (de.classList.contains('m5win') && M5.s > 1 ? [M5.s, M5.s] : prevPixel ? prevPixel() : null); // (by the layout alone: the canvas is sized before a game is on)
@@ -661,10 +686,14 @@ function name505(cx, s, x, y, cell, sel, G, ME) {
   if (cell <= 4 || (s.nova || 0) > 209) return;
   if (sel && cell >= 9 && !boxOff()) return;
   const half = cell >= 9 ? 20 : cell / 2, bottom = Math.round(y + half);
-  cx.save(); cx.font = (sel ? 'italic bold ' : '') + NAME_FONT; cx.textAlign = 'left'; cx.textBaseline = 'alphabetic';
+  cx.save(); cx.font = (sel ? 'bold ' : '') + NAME_FONT; cx.textAlign = 'left'; cx.textBaseline = 'alphabetic';
   const w = Math.round(cx.measureText(s.name).width), x0 = Math.round(x) - Math.trunc(w / 2) - 3;
   if (cell > 8) { cx.fillStyle = 'rgba(0,0,0,' + (45000 / 65535).toFixed(3) + ')'; cx.beginPath(); cx.roundRect(x0, bottom - 2, w + 6, 11, 5); cx.fill(); }
-  cx.fillStyle = '#ffffff'; cx.fillText(s.name, x0 + 3, bottom + 7);
+  cx.fillStyle = '#ffffff';
+  // (QuickDraw's slant of a small bitmap face: a pixel right from four rows above the line's foot, one left under it. A few pixels inside
+  // the letters differ from the running 5.0.5's, 24 Dec 2026)
+  if (sel) for (const [top, h, dx] of [[-12, 8, 1], [-4, 4, 0], [0, 6, -1]]) { cx.save(); cx.beginPath(); cx.rect(x0 - 8, bottom + 7 + top, w + 24, h); cx.clip(); cx.fillText(s.name, x0 + 3 + dx, bottom + 7); cx.restore(); }
+  else cx.fillText(s.name, x0 + 3, bottom + 7);
   if (s.owner === ME && s.abandon301) cx.fillRect(x0 + 2, bottom + 4, w + 3, 1);
   cx.restore();
 }
@@ -677,17 +706,20 @@ Object.defineProperty(T, 'select', { configurable: true, get: () => { const a = 
 // - entry 2 (red, 221 / 8 / 6) for one turning red (+0x14 not 0);
 // - cyanColor, old-style QuickDraw's (2, 171, 234), for the star selected;
 // - white for a star the player has never explored (the record's year, +0, before 2000);
-// - else the palette entry the player's record of it holds (+0x28): set only as a game is made (FUN_1006f640 and its copies, the players' set-up):
-//   16 (31 / 183 / 212) for the player's home, 3 (31 / 183 / 20) for the second star of a home system of kind 7, 9 (127 / 128 / 127)
-//   for every other star. So the far map shows no owners' colours: jake2 shot 010, the home Colma blue, the selected star cyan, the
-//   unexplored white. The palette: data section 0x23788 (TOC _DAT_100ef770; the unpacked PEF data, base 0x100ee630), 6 bytes an entry.
-const PAL505 = { 0: '#000000', 2: 'rgb(221,8,6)', 3: 'rgb(31,183,20)', 9: 'rgb(127,128,127)', 16: 'rgb(31,183,212)' };
+// - else the palette entry the player's record of it holds (+0x28), worked out as the turn's records are (FUN_1007ba90; js/ho5-save.js writes the
+//   same byte): your own colony 16 (31 / 183 / 212) with an income of 0 or more, else 3 (31 / 183 / 20), or 2 (red) with a gravity under
+//   60% or from 175% of your home's; a planet someone else owns 17 (255 / 133 / 18); an empty one 14 (124 / 115 / 0). The palette: data
+//   section 0x23788 (TOC _DAT_100ef770; the unpacked PEF data, base 0x100ee630), 6 bytes an entry. Seen in the running 5.0.5, 24 Dec 2026.
+const PAL505 = { 0: '#000000', 2: 'rgb(221,8,6)', 3: 'rgb(31,183,20)', 9: 'rgb(127,128,127)', 14: 'rgb(124,115,0)', 16: 'rgb(31,183,212)', 17: 'rgb(255,133,18)' };
+// (QuickDraw's ovals of 8 and 4: the first pixel of each row, from the top)
+const OVAL = { 8: [2, 1, 0, 0, 0, 0, 1, 2], 4: [1, 0, 0, 1] };
 const prevDrawStar = T.drawStar;
 T.drawStar = (cx, i) => {
   if (!mapOn() || cellOf(i.view.s) >= 9) return prevDrawStar ? prevDrawStar(cx, i) : false;
   const p = i.G.players[i.ME], k = H().know(i.G, p, i.s.id), cell = cellOf(i.view.s), nova = i.s.nova || 0;
-  cx.fillStyle = nova > 209 ? PAL505[0] : nova ? PAL505[2] : i.sel ? '#02abea' : !(k && k.explored) && i.s.owner !== i.ME ? '#ffffff' : PAL505[i.s.id === p.homeStar ? 16 : 9];
-  cx.beginPath(); cx.ellipse(i.x, i.y, cell / 2, cell / 2, 0, 0, Math.PI * 2); cx.fill();
+  cx.fillStyle = nova > 209 ? PAL505[0] : nova ? PAL505[2] : i.sel ? '#02abea' : !(k && k.explored) && i.s.owner !== i.ME ? '#ffffff' : PAL505[window.HO5SAVE.face(i.G, p, i.s, k || {}, 0)];
+  if (OVAL[cell]) OVAL[cell].forEach((a, r) => cx.fillRect(Math.round(i.x) - cell / 2 + a, Math.round(i.y) - cell / 2 + r, cell - 2 * a, 1));
+  else { cx.beginPath(); cx.ellipse(i.x, i.y, cell / 2, cell / 2, 0, 0, Math.PI * 2); cx.fill(); }
   // (the name: after the fleets' paths, T.fleetPaths)
   return 'all';
 };
@@ -731,9 +763,11 @@ function holiday505(d) {
   return on([[11, 30, 2002], [12, 20, 2003], [12, 8, 2004], [12, 26, 2005]]) ? 4 : null;
 }
 let HATCV = null;
+// (InsetRect by (cell - 40) / 2, cut short, FUN_1008f470: with the odd cell, 13, the picture is a pixel right of and below its star's middle)
+T.picOff = (v) => (mapOn() && cellOf(v.s) >= 9 && Math.round(cellOf(v.s)) % 2 ? 1 : 0);
 T.drawHat = (cx, { s, x, y, look, view, G, ME }) => {
   if (!mapOn() || cellOf(view.s) < 9 || !SHEET.complete || !SHEET.width) return false;
-  const X = Math.round(x) - 20, Y = Math.round(y) - 20, p = G.players[ME];
+  const X = Math.round(x) - 20 + T.picOff(view), Y = Math.round(y) - 20 + T.picOff(view), p = G.players[ME];
   if (s.owner !== ME) {
     const m = /^bad(\d+)_(\d)$/.exec(look.hat || ''); if (!m) return false;
     cx.drawImage(SHEET, 216 + 102 * (m[1] >> 3) + (+m[2] ? 51 : 0), 14 + 51 * (m[1] & 7), 50, 50, X - 5, Y - 11, 50, 50);
@@ -1029,30 +1063,36 @@ T.afterDraw = () => {
   // (FUN_100931e0: the gauge only where neither bar is -1, read from the ruleset's bars where it keeps them)
   const rsG = H().rules(g), bG = mine && rsG.bars ? rsG.bars(st) : null;
   const gauge = mine && (bG ? bG[0] >= 0 && bG[1] >= 0 : !(Math.abs(H().seenT(p, st) - 72) <= 0.5) && st.metal > 0);
-  const v = a.UI.view, z = M5.s || 1, x = v.ox + st.x * v.s, y = v.oy + st.y * v.s;
+  const v = a.UI.view, z = M5.s || 1, x = T.mapSnap(v.ox, st.x * v.s), y = T.mapSnap(v.oy, st.y * v.s);
   const over = fleetsHere(a, st).filter(f => !f.sat).length > 3 ? cellOf(v.s) - 52 - (gauge ? 9 : 0) : 0; // (more than three fleets beside the star: the box goes left, clear of them)
-  const w = gauge ? 120 : 101, left = Math.round(x) - (gauge ? 61 : 51) + over, top = Math.round(y + 20 + 1);
+  const w = gauge ? 120 : 101, left = Math.round(x) - (gauge ? 60 : 50) + over, top = Math.round(y + 20 + 1);
   b.hidden = false; b.className = gauge ? 'wide' : '';
   b.style.left = (left * z) + 'px'; b.style.top = (top * z) + 'px'; b.style.width = (w * z) + 'px';
   const rows = [];
   const yr = (seen) => (g.year != null && g.turn != null ? g.year - (g.turn - seen) * ((g.opts && +g.opts.yearsPerTurn) || 10) : '');
   const nm = (o) => (o >= 0 && g.players[o] ? g.players[o].name : TL('No One'));
   const t10 = Math.round(10 * H().seenT(p, mine ? st : (k || st))), gr = Math.trunc(100 * (mine ? st : k).g / Math.max(0.01, p.homeG));
-  if (!mine && !(k && k.explored)) { b.innerHTML = ''; b.append(line('nm', st.name), line('none', TL('No Information'))); return; }
+  if (!mine && !(k && k.explored)) { b.innerHTML = ''; b.append(line('nm', st.name), line('none', TL('No Information'))); mid505(b, w); return; }
   if (mine) rows.push([TL('Income:'), a.money(st.oInc != null && rsG.sensedOwner ? st.oInc : Math.round(H().planetIncome(g, p, st)))], [TL('Pop:'), H().niceNum(H().popNum(g, st.pop))]);
   else if (k.owner >= 0 && k.seen === g.turn && k.pop > 0) rows.push([TL('Owner:'), nm(k.owner)], [TL('Pop:'), H().niceNum(H().popNum(g, k.pop))]);
   else rows.push([TL('Info:'), String(yr(k.seen))], [TL('Owner:'), nm(k.owner)]);
   rows.push([TL('Temp:'), (a.degF ? a.degF(t10 / 10) : (t10 / 10).toFixed(1) + '°F')], [TL('Grav:'), Math.trunc(gr / 100) + '.' + String(gr % 100).padStart(2, '0') + 'G'], [TL('Metal:'), H().niceNum(Math.round((mine ? st : k).metal))]);
   b.innerHTML = ''; b.append(line('nm' + (mine && st.abandon301 ? ' gone' : ''), st.name));
   rows.forEach(([l, val], i) => { const r = line('row', ''); r.style.top = U(25 + 10 * i - 8); r.append(span2('lb', l), span2('vl', val)); b.append(r); });
-  if (gauge) b.append(gaugeOf(st));
+  if (gauge) { const q = gaugeOf(st); if (over) q.style.marginLeft = U(9); b.append(q); } // (the gauge doesn't take the box's last 9 to the left)
+  mid505(b, w);
 };
+// (the box's centred lines begin on a whole pixel, cut short, as QuickDraw's do)
+const MIDCV = document.createElement('canvas').getContext('2d');
+function mid505(b, w) {
+  b.querySelectorAll('.nm, .none').forEach(e => { MIDCV.font = (e.classList.contains('nm') ? 'bold ' : '') + NAME_FONT; const tw = Math.round(MIDCV.measureText(e.textContent).width); e.style.textAlign = 'left'; e.style.right = 'auto'; e.style.whiteSpace = 'nowrap'; e.style.left = U(Math.floor((w - tw) / 2)); });
+}
 // ---------- the map's scroll bars ----------
 // The scrolling view 'Mscr' (PPob 136) keeps a Mac OS 9 scroll bar, 16 wide, at the map's right and foot: Platinum's proportional thumb
 // (lavender, shots 008 and 034: (153, 153, 248) with its lighter left and darker right edge) and both arrows together at the end, as
 // Appearance's "smart scrolling" draws them (shot 008: the horizontal bar's arrows at 975 and 990, the vertical's at 700 and 720).
 const BAR = 15; // (its black line and 14)
-T.mapInset = () => (de.classList.contains('m5win') ? [BAR * (M5.s || 1), BAR * (M5.s || 1)] : [0, 0]);
+T.mapInset = () => (de.classList.contains('m5win') ? [BAR * (M5.s || 1), (BAR + 1) * (M5.s || 1)] : [0, 0]); // (and a black row above the map, #mapwrap's border)
 const SB = { h: null, v: null };
 const mapBox = () => { const a = A(), m = a && a.map && a.map(); return m ? [m.w, m.h] : [0, 0]; };
 function scrollBar(vertical) {
@@ -1091,9 +1131,10 @@ T.afterDraw = () => {
   if (!mapOn()) { wrap.querySelectorAll('.m5sb, .m5corner').forEach(x => x.remove()); SB.h = SB.v = null; return; }
   if (!SB.h || !SB.h.isConnected) { SB.h = scrollBar(false); SB.v = scrollBar(true); const c = document.createElement('i'); c.className = 'm5corner'; wrap.append(SB.h, SB.v, c); }
   const a = A(), v = a.UI.view, [w, h] = mapBox(), L = limits(v, a.G, w, h);
-  const put = (bar, lim, o, vis, tot) => { const th = bar.querySelector('.th'), f = lim[1] > lim[0] ? (lim[1] - o) / (lim[1] - lim[0]) : 0;
+  // (the view scrolls in steps of 16: a bar's range is the hidden part in whole steps, and its place the scroll in whole steps, both rounded up; the running 5.0.5's thumbs at four zooms, 24 Dec 2026)
+  const put = (bar, lim, o, vis, len) => { const tot = vis + 16 * Math.ceil(Math.max(0, len - vis) / 16 - 1e-6); const th = bar.querySelector('.th'), up = (n) => Math.ceil(n / 16 - 1e-6), f = lim[1] > lim[0] ? up(lim[1] - o) / up(len - vis) : 0;
     bar.classList.toggle('off', !(lim[1] > lim[0])); th.style.setProperty('--f', String(Math.max(0, Math.min(1, f)))); th.style.setProperty('--z', String(Math.max(0.06, Math.min(1, vis / tot)))); };
-  put(SB.h, L.x, v.ox, w, a.G.W * v.s); put(SB.v, L.y, v.oy, h, a.G.H * v.s);
+  put(SB.h, L.x, v.ox, w - 1, a.G.W * v.s); put(SB.v, L.y, v.oy, h, a.G.H * v.s);
 };
 
 // ---------- End Turn (unit 5) ----------
@@ -1544,7 +1585,7 @@ function fleetsWindow() {
     if (f.to != null) { where = TL('Hyperspace'); orders = last ? T5('On the way to %s via %s', last, nm(f.to)) : T5('On the way to %s', nm(f.to)); }
     else if (f.dest != null) orders = last ? T5('Departing %s for %s via %s', nm(f.star), last, nm(f.dest)) : T5('Departing %s for %s', nm(f.star), nm(f.dest));
     else orders = T5('Stationed at %s', nm(f.star));
-    return { cells: [desc505(g, f), fuel, people, where, orders], fuel: left, ppl: f.colonists || 0, go: () => { a.UI.selFleet = f.id; a.UI.sel = f.star != null ? f.star : f.to; a.renderPanel(); a.draw(); } };
+    return { cells: [desc505(g, f), fuel, people, where, orders], fuel: left, ppl: f.colonists || 0, go: () => { if (f.star == null) return; /* (one on its way: nothing, FUN_1005ffa0) */ a.UI.selFleet = f.id; a.UI.sel = f.star; a.centerOn(f.star); a.renderPanel(); a.draw(); } };
   });
   return listWindow('List All Fleets', [{ t: 'Description', w: 175 }, { t: 'Fuel', w: 60, key: (r) => r.fuel }, { t: 'People', w: 60, key: (r) => r.ppl }, { t: 'Where', w: 85 }, { t: 'Orders', w: 140, left: true }], rows,
     { note: 'Double-click a fleet to select it in the map view.', keep: 'ho5.m5sort.fleets' });
@@ -1564,7 +1605,7 @@ function starsWindow() {
     const date = k.seen === g.turn || s.owner === a.ME ? TL('Current') : String(g.year - (g.turn - k.seen) * yrs);
     // (Quality: the star's rating (FUN_100720d0) times a constant from the program's data, "%2.1f": shot 022's 10.0 for a home (rating 20)
     // and 9.0 for Kamino (18) make it a half)
-    return { tall: true, cells: [im, s.name, (q * 0.5).toFixed(1), c ? c.t : '', c ? c.g : '', c ? c.m : '', date], q, t: s.owner === a.ME ? s.t : k.t || 0, g: s.owner === a.ME ? s.g : k.g || 0, m: s.owner === a.ME ? s.metal : k.metal || 0, seen: s.owner === a.ME ? g.turn : k.seen || 0, go: () => { a.UI.sel = s.id; a.renderPanel(); a.draw(); } };
+    return { tall: true, cells: [im, s.name, (q * 0.5).toFixed(1), c ? c.t : '', c ? c.g : '', c ? c.m : '', date], q, t: s.owner === a.ME ? s.t : k.t || 0, g: s.owner === a.ME ? s.g : k.g || 0, m: s.owner === a.ME ? s.metal : k.metal || 0, seen: s.owner === a.ME ? g.turn : k.seen || 0, go: () => { if (a.UI.sel === s.id) return; a.UI.sel = s.id; a.centerOn(s.id); a.renderPanel(); a.draw(); } };
   });
   const cols = [{ t: 'Star', w: 60, nosort: true }, { t: 'Name', w: 100 }, { t: 'Quality', w: 60, key: (r) => r.q, desc: true }, { t: 'Temp', w: 80, key: (r) => r.t }, { t: 'Gravity', w: 65, key: (r) => r.g }, { t: 'Metal', w: 65, key: (r) => r.m, desc: true }, { t: 'Info Date', w: 74, key: (r) => r.seen }];
   return listWindow('Explored Stars', cols, rows, { x: 13, y: 12, w: 524, h: 334, px: 548, py: 13, okx: 557, sort: 2, desc: true, keep: 'ho5.m5sort.explored' }); // (prefs +0x2c0 / +0x2c4: 0x2712, Quality, and 2, decreasing, at first)

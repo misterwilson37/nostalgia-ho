@@ -431,5 +431,5 @@ async function write(G, MAC) {
   return { name: base + (big ? '.bin' : '.dsk'), bytes, file: f, warn: r.warn, big };
 }
 const wordy = (code) => !!(R[code] && R[code][0].includes('T')); // (a report whose 40 bytes are words, not numbers)
-return { convert, compose, find, wordy, pieces, is, expand, pack, checksum, reportOf, eventOf, keep, kept, write, b64, un64, pipe, TYPE, CREATOR };
+return { convert, compose, find, face, wordy, pieces, is, expand, pack, checksum, reportOf, eventOf, keep, kept, write, b64, un64, pipe, TYPE, CREATOR };
 });

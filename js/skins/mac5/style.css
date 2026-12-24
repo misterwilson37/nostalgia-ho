@@ -64,7 +64,7 @@ html.m5win #main::after { content: ''; position: absolute; left: var(--u); right
 html.m5win #panel { position: relative; flex: none; width: calc(197 * var(--u)); height: 100%; overflow: hidden; padding: 0; margin: 0; background: #fff;
   border: 0; display: flex; flex-direction: column; font: calc(9 * var(--u)) / 1 "M5 Geneva 9", Geneva, "Lucida Grande", Verdana, sans-serif; }
 html.m5noinfo.m5win #panel { display: none; }
-html.m5win #mapwrap { flex: 1; position: relative; border-left: var(--u) solid #000; }
+html.m5win #mapwrap { flex: 1; position: relative; border: solid #000; border-width: var(--u) 0 0 var(--u); }
 html.m5win #panel .m5hidden { display: none; }
 /* LHoIncomeView: 197 x 40 on its backdrop */
 html.m5win .m5inc { position: relative; flex: none; height: calc(40 * var(--u)); background: url("../../../assets/skins/mac5/incbg.png") 0 0 / 100% 100%; image-rendering: pixelated; color: #7e7e84; }
@@ -162,8 +162,8 @@ html.m5win #m5cap #title { position: static !important; inset: auto !important; 
 #m5info { display: none; }
 html.m5win #m5info:not([hidden]) { display: block; position: absolute; z-index: 3; height: calc(75 * var(--u)); pointer-events: none; border-radius: calc(6 * var(--u)); overflow: hidden;
   color: #0db817; font: calc(9 * var(--u)) / 1 "M5 Geneva 9", Geneva, "Lucida Grande", Verdana, sans-serif; }
-/* (the backdrop alone is blended: OpColor 50000 / 65535, TOC -0x6730; the round rect's last column is outside its region) */
-html.m5win #m5info::before { content: ''; position: absolute; inset: 0; background: url("../../../assets/skins/mac5/infobox.png") 0 0 / 100% 100%; image-rendering: pixelated; opacity: .763; clip-path: inset(0 var(--u) 0 0 round calc(6 * var(--u))); }
+/* (the backdrop alone is blended: OpColor 50000 / 65535, TOC -0x6730) */
+html.m5win #m5info::before { content: ''; position: absolute; inset: 0; background: url("../../../assets/skins/mac5/infobox.png") 0 0 / 100% 100%; image-rendering: pixelated; opacity: .763; border-radius: calc(6 * var(--u)); }
 html.m5win #m5info.wide::before { background-image: url("../../../assets/skins/mac5/infobox2.png"); }
 html.m5win #m5info .nm { position: absolute; left: 0; right: 0; top: calc(4 * var(--u)); text-align: center; font-weight: bold; }
 html.m5win #m5info .none { position: absolute; left: 0; right: 0; top: calc(22 * var(--u)); text-align: center; }
@@ -249,7 +249,7 @@ html.m5win #m5hist .m5hlist::-webkit-scrollbar { display: none; }
 /* the map's scroll bars (Mac OS 9 Platinum) */
 html.m5win .m5sb { position: absolute; z-index: 4; display: flex; background: #eeeeee; }
 html.m5win .m5sb.h { left: 0; right: calc(15 * var(--u)); bottom: 0; height: calc(15 * var(--u)); flex-direction: row; border-top: var(--u) solid #000; box-sizing: border-box; }
-html.m5win .m5sb.v { top: 0; bottom: calc(15 * var(--u)); right: 0; width: calc(15 * var(--u)); flex-direction: column; border-left: var(--u) solid #000; box-sizing: border-box; }
+html.m5win .m5sb.v { top: calc(-1 * var(--u)); bottom: calc(15 * var(--u)); right: 0; width: calc(15 * var(--u)); flex-direction: column; border-left: var(--u) solid #000; box-sizing: border-box; }
 html.m5win .m5sb .tr { position: relative; flex: 1 1 auto; background: #dddddd; box-shadow: inset var(--u) var(--u) 0 #b0b0b0; }
 html.m5win .m5sb.off .th { display: none; }
 html.m5win .m5sb .th { position: absolute; display: block; box-sizing: border-box; border: var(--u) solid #2d2d39; background: linear-gradient(90deg, #acacdf 0 var(--u), #9999ff var(--u) calc(100% - 2 * var(--u)), #6060b9 calc(100% - 2 * var(--u))); }
@@ -704,7 +704,7 @@ html.m5win .m5hmsl::-webkit-slider-thumb { -webkit-appearance: none; width: calc
 html.m5win .m5hmsl::-moz-range-thumb { width: calc(11 * var(--u)); height: calc(16 * var(--u)); background: #ccf; border: var(--u) solid #000; border-radius: 0; clip-path: polygon(0 0, 100% 0, 100% 65%, 50% 100%, 0 65%); }
 html.m5win .m5field::selection, html.m5win input::selection { background: #ccccff; color: #000; } /* (Mac OS 9's highlight colour in the captures: lavender) */
 /* the gauge as the program copies it (FUN_100933f0): its picture and its marker, no border */
-html.m5win #m5info .gauge { left: calc(18 * var(--u)) !important; top: calc(7 * var(--u)) !important; width: calc(10 * var(--u)) !important; height: calc(61 * var(--u)) !important; border: 0 !important; background: url("../../../assets/skins/mac5/gauge.png") 0 0 / 100% 100% !important; image-rendering: pixelated; }
+html.m5win #m5info .gauge { left: calc(9 * var(--u)) !important; top: calc(7 * var(--u)) !important; width: calc(10 * var(--u)) !important; height: calc(61 * var(--u)) !important; border: 0 !important; background: url("../../../assets/skins/mac5/gauge.png") 0 0 / 100% 100% !important; image-rendering: pixelated; }
 html.m5win #m5info .gauge::before, html.m5win #m5info .gauge::after { content: none !important; display: none !important; }
 html.m5win #m5info .gauge .ghit { position: absolute; left: calc(-6 * var(--u)); top: calc(4 * var(--u)); width: calc(22 * var(--u)); height: calc(59 * var(--u)); pointer-events: auto; touch-action: none; cursor: ns-resize; }
 html.m5win #m5info .gauge .gmark { position: absolute; left: 0; width: calc(10 * var(--u)); height: calc(4 * var(--u)); background: url("../../../assets/skins/mac5/gaugemark.png") 0 0 / 100% 100%; image-rendering: pixelated; }
