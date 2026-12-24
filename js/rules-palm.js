@@ -403,7 +403,7 @@ const rs = Object.assign(base, { ppcCosts: false, // (its sums, FUN_0004ce40, ro
     to: (G, pid) => G.players.filter(q => q.id !== pid && q.alive && !q.surrendered).map(q => [q.id, q.name, false]) }),
   // tSTL 6021.4-43, one a turn at random (FUN_000500d4); the skin shows hints
   // from rs.hintTexts when it has them
-  hintTexts: HINTS,
+  hintTexts: HINTS, tellComputer: O.tellComputer, // (a computer's reports, for the saved file)
   // CONFIRMED (tFRM 2900, FUN_000692c4): at a new rank you may name a star
   // for later games, and up to five of the names are put in each new galaxy.
   // CONFIRMED (FUN_000692c4): the New Game window takes up to five of the kept

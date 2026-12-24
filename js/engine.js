@@ -1139,7 +1139,7 @@ function report(n, ...args) {
 }
 // Every human player has their own messages (p.inbox). A computer gets them only where the version keeps a list for every player and its
 // file holds them (rs.computerReports: 1.0 to 2.0.1, DOS, Windows 2.0, the Amiga); nothing here shows or reads a computer's.
-// 3.0.1 keeps its computers' apart, for its own file (rs.tellComputer).
+// 3.0.1, 4.0.5 and the 5 group keep their computers' apart, for their own files (rs.tellComputer).
 const told = (G, p) => p.human || !!rules(G).computerReports;
 // opt.won (a battle report: true when the player won, false when they
 // lost) is kept on the message for the skin (auto play stops on battles won
@@ -2027,8 +2027,8 @@ function colonize(G, p, f, s) {
   observe(G, p, s.id);
   msg(G, p.id, `You have colonized ${s.name}.`, { icon: 'm9031', sound: 7018, star: s.id });
 }
-function exploreMsg(G, p, s) {
-  if (!told(G, p)) return;
+function exploreMsg(G, p, s, all) { // (all: a computer is told too, where the version keeps its reports, rs.tellComputer)
+  if (!told(G, p) && !(all && rules(G).tellComputer)) return;
   const gs = seenG(p, s), ts = seenT(p, s);
   const quality = rules(G).exploreQuality(G, p, s);
   const snd = quality === 'good' ? 6000 : quality === 'mediocre' ? 6002 : 6001;

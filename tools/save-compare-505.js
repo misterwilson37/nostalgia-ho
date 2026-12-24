@@ -31,11 +31,19 @@ function fields(G, played) {
   for (const b of G.battles) if (b.year === G.year) set(`battle at ${G.stars[b.star].name} ${b.duel || 0}`, [b.re.seed, b.re.rounds, b.sides, b.re.sides.map(q => [q.luck, q.ally, q.pop, q.W, q.S, q.n, q.t.map(t => t.slice(1, 5))])]);
   return out;
 }
+// a computer's reports: its whole list in the file, record by record, by what each says and its two numbers (+2, +4; a hint only as a hint), and where the last "Year" is (+0x154); wrote: the turn's file as the remake writes it over the one it came from
+const HP = require('../js/ho-palm-save.js'), bytes = (f) => new Uint8Array(fs.readFileSync(f)), mac = async (f) => { const b = bytes(f); return b[0] === 0x50 && b[1] === 0x4b ? HP.toMac(HP.find(await require('../js/ho-mac-save.js').files(b, f)).games[0].game.palm) : b; };
+function told(G, data) {
+  const out = {}, X = { G, nP: G.players.length, to: (n) => n, battle: (n) => n };
+  H5.pieces(data).P.forEach((q, i) => { const p = G.players[i]; if (p.human) return; const d = new DataView(q.raw.buffer, q.raw.byteOffset, q.raw.length), n = d.getInt16(0x14e); out[p.name] = [`at ${d.getInt16(0x14c)}`].concat([...Array(n).keys()].map(k => { const r = q.raw.subarray(0x150 + 48 * k, 0x180 + 48 * k), c = d.getInt16(0x150 + 48 * k), w = c === 500 ? null : H5.reportOf(X, p, r); return c + ' ' + (c === 500 ? 'hint' : w ? w[0] + ` (${d.getInt16(0x152 + 48 * k)}, ${d.getInt32(0x154 + 48 * k)})` : '?'); })); });
+  return out;
+}
 module.exports = { open, fields };
 if (require.main === module) (async () => {
   let turns = 0, exact = 0, shown = 0;
   for (let i = 0; i + 1 < files.length; i += args.includes('--pairs') ? 2 : 1) {
-    const a = await open(files[i]), b = await open(files[i + 1]), y = a.G.year; HO.endTurn(a.G); const A = fields(a.G, true), B = fields(b.G), D = [...new Set(Object.keys(A).concat(Object.keys(B)))].filter(k => A[k] !== B[k] && !(a.G.rules === 'palm' && / graph$/.test(k))); turns++;
+    const a = await open(files[i]), b = await open(files[i + 1]), y = a.G.year, was = await mac(files[i]), K = { data: was, G: (await open(files[i])).G }; HO.endTurn(a.G); const A = fields(a.G, true), B = fields(b.G); { const o = H5.compose(a.G, K), x = told(a.G, o.data), z = told(b.G, await mac(files[i + 1])); for (const w of o.warn) console.log(`${files[i]} played: ${w}`); for (const n in z) { A[`[${n}] told`] = JSON.stringify(x[n]); B[`[${n}] told`] = JSON.stringify(z[n]); } }
+    const D = [...new Set(Object.keys(A).concat(Object.keys(B)))].filter(k => A[k] !== B[k] && !(a.G.rules === 'palm' && / graph$/.test(k))); turns++;
     for (const w of b.warn) console.log(`${files[i + 1]}: ${w}`); if (!D.length) exact++; if (!quiet || D.length) console.log(`== ${files[i].split('/').pop()}, ${y} to ${b.G.year}: ${Object.keys(B).length} fields, ${D.length} differ`);
     for (const k of D) if (shown++ < max) { let x = A[k] ?? '-', z = B[k] ?? '-', n = 0; while (n < x.length && x[n] === z[n]) n++; n = Math.max(0, n - 30); console.log(`  ${k}: remake ${x.slice(n, n + 160)} | original ${z.slice(n, n + 160)}`); }
   }

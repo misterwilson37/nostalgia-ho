@@ -98,7 +98,7 @@ function wordsOf(X, p, r) {
   const e = SAID[code] ? [SAID[code]] : R[code]; if (!e) return null; let bad = false, first = at && /S/.test(e[0]) ? at : null;
   const args = [...e[0]].map(k => {
     const sid = k === 'S' ? a : k === 's' ? b & 0xffff : k === 'h' ? b >>> 16 : null; if (sid != null) { const q = star(sid); if (!q) bad = true; else if (!first) first = { star: q.id }; return q ? q.name : ''; }
-    if ('PpQ'.includes(k)) { const q = who(k === 'P' ? a : k === 'p' ? b : c(0)) || (k === 'p' && code >= 0x41f && code <= 0x42e && b >= X.nP && b < X.nP + 3 ? { name: now !== 'original' || HO.fixed(G, 'groupNames') ? GROUPS[b - X.nP] : '' } : null); if (!q) bad = true; return q ? q.name : ''; }
+    if ('PpQ'.includes(k)) { const q = who(k === 'P' ? a : k === 'p' ? b : c(0)) || (k === 'p' && code >= 0x41f && code <= 0x42e && b >= X.nP && b < X.nP + 3 ? { name: now !== 'original' || HO.fixed(G, 'groupNames') ? GROUPS[b - X.nP] : '' } : k === 'p' && code === 0x429 && b === -1 ? { name: '' } : null); if (!q) bad = true; return q ? q.name : ''; }
     if (k === 'G') { if (a === X.nP) return 'You'; if (a === -1) return 'No One'; const q = who(a); if (!q) bad = true; return q ? q.name : ''; } if (k === 'B') { const q = star(c(0)); if (!q) bad = true; return q ? q.name : ''; }
     return k === 'N' ? num(b) : k === 'A' ? num(a) : k === 'W' ? String(a) : k === 'L' ? String(b) : k === 'D' ? num(c(0)) : k === 'T' ? cstr(r, 8, 0x28) : '';
   });
@@ -140,7 +140,7 @@ function convert(M, opts = {}) {
   const did = (i, k) => 100 * (i + 1) + k;
   P5.forEach((R, i) => {
     const p = G.players[i], { w, l, c } = R, human = i < F.people, out = l(0x34);
-    Object.assign(p, { name: human ? persons[i].name : name(i), female: c(0x28) === 0, /* (1 a man: FUN_1006d0c0) */ face: c(0x8d), alive: out === 0, surrendered: false, homeT: w(0x64) / 10, homeG: w(0x66) / 100, start: LEVELS[c(0x29) - 1] || 'normal', startRank: c(0x29), flags: {}, bonus: {}, designs: [], hist: [], inbox: [], news: [], reportLog: [], spentThisTurn: [],
+    Object.assign(p, { name: human ? persons[i].name : name(i), female: c(0x28) === 0, /* (1 a man: FUN_1006d0c0) */ face: c(0x8d), alive: out === 0, surrendered: false, homeT: w(0x64) / 10, homeG: w(0x66) / 100, start: LEVELS[c(0x29) - 1] || 'normal', startRank: c(0x29), flags: {}, bonus: {}, designs: [], hist: [], inbox: [], news: [], reportLog: [], spentThisTurn: [], told301: undefined,
       tm: l(0x38), oInc: l(0x3c), lastGross: l(0x3c), net505: l(0x40), lastNet: l(0x40), lastIncome: l(0x40) - l(0x4c), savings: l(0x48), oInterest: l(0x4c), lastInterest: l(0x4c), lim505: l(0x50), dip: w(0x54), metal: l(0x58), chg: { metal: l(0x60), money: 0, income: l(0x44) },
       surrenderTo: R.s(0x8c) < 0 ? null : R.s(0x8c) >= nP ? -1 : R.s(0x8c), armageddon: c(0x1110) !== 0, allies: set(w(0x110c)).filter(q => q !== i), buddies: set(w(0x110e)).filter(q => q !== i), hand505: year >= 2010 || l(0x1118) !== 0, deck: [], mile505: {}, refund505: 0 });
     if (out) { p.outNoted505 = out !== 1; p.outYear505 = out; }
@@ -266,7 +266,7 @@ const TOK = { S: 'a', s: 'b', h: 'b', P: 'a', p: 'b', Q: 'c', G: 'a', B: 'c', N:
 const figure = (t) => { const k = /K$|\.\d{3}M$/.test(t) ? 1000 : 1; return (+String(t).replace(/[^\d]/g, '') || 0) * k * (/^-/.test(t) ? -1 : 1); };
 const shape = (t) => new RegExp('^' + t.replace(/[.*+?^${}()|[\]\\]/g, '\\$&').replace(/\u0001/g, '(.*?)') + '$', 's');
 function recordOf(X, p, m) {
-  const t = String(m.text || ''), G = X.G, r = new Uint8Array(REPORT), d = view(r), star = (n) => G.stars.findIndex(s => s.name === n), who = (n) => G.players.findIndex(q => q.name === n), bno = m.battle != null ? X.bno(m.battle) : null;
+  const t = String(m.text || ''), G = X.G, r = new Uint8Array(REPORT), d = view(r), star = (n, on) => { const i = (on ? [m.star2, m.star] : [m.star, m.star2]).find(i => i != null && G.stars[i] && G.stars[i].name === n); return i ?? G.stars.findIndex(s => s.name === n); }, /* (two stars may have one name) */ who = (n) => G.players.findIndex(q => q.name === n), bno = m.battle != null ? X.bno(m.battle) : null;
   const good = () => { const q = reportOf(X, p, r); return q && q[0] === t; }, put = (code, a, b, c) => { r.fill(0); d.setInt16(0, code); d.setInt16(2, a); d.setInt32(4, b | 0); if (typeof c === 'string') r.set(str8(c, 0x28), 8); else (c || []).forEach((v, k) => d.setInt16(8 + 2 * k, v)); return good() ? r : null; };
   const cut = (n) => [n >> 15, n & 0x7fff]; let k, q; // (a quantity in the record's words: 32768s and the rest)
   if (now === 'palm' && /^Palm OS version by/.test(t)) return put(0x487, 0, 0);
@@ -282,15 +282,15 @@ function recordOf(X, p, m) {
     return null;
   }
   if ((q = /^(.*) says, [“"]I like planets that are (\d+)\.(\d\d)G and (-?)(\d+)\.(\d)/s.exec(t))) { const f = who(q[1]), o = G.players[f]; if (o) for (const g of [Math.round(o.homeG * 100), trunc((+q[2] * 100 + +q[3]) * Math.round(p.homeG * 100) / 100)]) for (const x of [0, 1, -1]) if (put(0x41a, g + x, f, [(q[4] ? -1 : 1) * (+q[5] * 10 + +q[6]) - 720 + Math.round(p.homeT * 10)])) return r; return null; }
-  if (!RE || REof !== inWords(G, '“•')) RE = Object.entries(R).concat(Object.entries(SAID).map(([c, k]) => [c, [k, {}]])).map(([c, e]) => ({ c: +c, k: [...e[0]], icon: e[1].icon, re: shape(inWords(G, HO.report(+c - 999, ...[...e[0]].map(() => '\u0001')))) })), REof = inWords(G, '“•');
+  if (!RE || REof !== inWords(G, '“•')) RE = Object.entries(R).concat(Object.entries(SAID).map(([c, k]) => [c, [k, {}]])).map(([c, e]) => ({ c: +c, k: [...e[0]], icon: e[1].icon, re: shape(inWords(G, HO.report(+c - 999, ...[...e[0]].map(k => k === 'N' ? '7\u0001' : '\u0001'))).replace(/7\u0001/g, '\u0001')) /* (a number starts with a figure: the Palm leaves the $ out before one) */ })), REof = inWords(G, '“•');
   const fit = RE.filter(e => (e.icon === m.icon || SAID[e.c]) && e.re.test(t)).concat(RE.filter(e => e.icon !== m.icon && !SAID[e.c] && e.re.test(t)));
   for (const e of fit) {
     const g = e.re.exec(t).slice(1), v = { a: 0, b: 0, c: [] }; let bad = false; // (the words come in the report's order, which is the arguments')
     e.k.forEach((k, i) => {
-      const x = g[i]; let n = 'SshB'.includes(k) ? star(x) : 'PpQ'.includes(k) ? who(x) : k === 'G' ? (x === 'You' ? X.nP : x === 'No One' ? -1 : who(x)) : k === 'T' ? x : figure(x); if (n === -1 && k === 'p' && e.c >= 0x41f && e.c <= 0x42e && (!x || GROUPS.includes(x))) n = X.nP + (x ? GROUPS.indexOf(x) : m.own ? m.own[0] : 0); if (n === -1 && k !== 'G') bad = true;
+      const x = g[i]; let n = 'SshB'.includes(k) ? star(x, k === 's' || e.c === 0x3fe || e.c === 0x484) : 'PpQ'.includes(k) ? who(x) : k === 'G' ? (x === 'You' ? X.nP : x === 'No One' ? -1 : who(x)) : k === 'T' ? x : figure(x); if (n === -1 && k === 'p' && e.c >= 0x41f && e.c <= 0x42e && (!x || GROUPS.includes(x)) && !(m.own && m.own[0] === -1 && (v.b = -1))) n = X.nP + (x ? GROUPS.indexOf(x) : m.own ? m.own[0] : 0); if (n === -1 && k !== 'G' && v.b !== -1) bad = true;
       if (k === 's') v.b |= n; else if (k === 'h') v.b |= n << 16; else if (TOK[k] === 't') v.c = n; else if (TOK[k] === 'c') v.c = [n]; else v[TOK[k]] = n;
     });
-    if (e.c === 0x44b) v.b = -8; if (e.c === 0x3f0) v.a = p.tech.radical || 0; // (what the words don't show)
+    if (e.c === 0x44b) v.b = -8; if (e.c === 0x3f0) v.a = p.tech.radical || 0; if (m.own && m.own[1] != null) v.a = m.own[1]; if (m.own && m.own[2] != null) v.c = [m.own[2]]; if (e.c === 0x3fb) v.a = -1; if (e.c === 0x433) v.a = G.players.indexOf(p); if (e.c === 0x46f && m.year) v.a = m.year; // (what the words don't show)
     if (!bad && put(e.c, v.a, v.b, v.c)) return r;
   }
   return null;
@@ -362,15 +362,19 @@ function battleRec(G, r) {
   });
   return u;
 }
+const hintRec = (n) => { const r = new Uint8Array(REPORT); view(r).setInt16(0, 500); view(r).setInt16(2, n); return r; };
 // the reports of player i: the file's own as far as they are still there, then what has come since, 10 going whenever 80 are full (FUN_10071180)
 const past = (p) => p.reportLog || [];
 function logOf(A, B, F, i, X, warn) {
   const p = A.players[i].p, q = B && B.players[i].p, raw = F && F.P[i].raw, had = raw ? Math.max(0, Math.min(LOG, view(raw).getInt16(0x14e))) : 0, old = [...Array(had).keys()].map(k => raw.subarray(0x150 + REPORT * k, 0x180 + REPORT * k)); let L, from = -1;
-  const words = (p) => past(p).concat(p.inbox).map(m => m.text).join('\n'), evs = (p) => JSON.stringify([(p.ai || {}).ev, p.news]);
+  const words = (p) => past(p).concat(p.inbox).map(m => m.text).join('\n'), evs = (p) => JSON.stringify([(p.ai || {}).ev, p.news, p.told301]);
   if (q && A.G.year === B.G.year && (p.human ? words(p) === words(q) : evs(p) === evs(q))) return null; // (as it was)
   const marker = () => { const r = new Uint8Array(REPORT), d = view(r); d.setInt16(0, 0x3f4); d.setInt32(4, A.G.year); return r; };
   if (p.human) { let lost = 0; const all = past(p).concat(p.inbox); let at = 0; const kept = old.map(r => reportOf(X, p, r)); // (a report the file already had keeps its own bytes)
     L = all.map((m, k) => { let j = at; while (j < old.length && !(kept[j] && kept[j][0] === m.text)) j++; if (j < old.length) { at = j + 1; return old[j]; } const r = recordOf(X, p, m); if (!r) lost++; else if (k === past(p).length) from = 0; return r; }); from = L.slice(0, past(p).length).filter(Boolean).length; L = L.filter(Boolean); if (lost) warn.push(`${p.name}: ${lost} report(s) the original has no words for`); }
+  else if (p.told301) { let lost = 0; L = old.slice(); from = raw ? view(raw).getInt16(0x14c) : -1; // (a computer's: rs.tellComputer. +0x154 is where the turn's first "Year" is, FUN_10072a10)
+    let year = 0, at = null; for (const [text, star, battle, own, icon, tech, star2] of p.told301) { const r = typeof text === 'number' ? hintRec(text) : recordOf(X, p, { text, star, battle, own, icon, tech, star2, year }); if (!r) { lost++; continue; } if (L.length >= LOG) { L.splice(0, 10); from = Math.max(0, from - 10); } if (view(r).getInt16(0) === 0x3f4) { year = view(r).getInt32(4); if (at == null || at <= A.G.year - A.G.opts.yearsPerTurn) { at = year; from = L.length; } } L.push(r.slice()); }
+    if (lost) warn.push(`${p.name}: ${lost} report(s) the original has no words for`); return { L, from }; }
   else { L = old.slice(); if (!q || A.G.year !== B.G.year) { from = L.length; L.push(marker()); } for (const e of ((p.ai || {}).ev || []).concat(p.news || [])) { const r = eventRec(e); if (r) L.push(r); } }
   while (L.length > LOG) { L.splice(0, 10); from = Math.max(0, from - 10); } return { L, from };
 }

@@ -446,7 +446,7 @@ const rs = Object.assign(base, { ppcCosts: false, nameByFirst: false, // (its su
   // the hints (above): one a turn, drawn by the interface's numbers
   hintTexts: HINTS,
   // a hint is report 500 whenever it is sent, so it has the first messages' picture (report_icon-49, IMG_0007); the remake had the envelope until 16 Dec 2026
-  hintIcon: 'm9049',
+  hintIcon: 'm9049', tellComputer: O.tellComputer, // (a computer's reports, for the saved file)
   // CONFIRMED (-[RankLevelDialogLayer initDialog] 0x1000b8b78, doClose:
   // 0x1000b90ec): at a new rank (or later, above) "Congratulations!" and "You
   // may name a star for use in future games: " (Misc Strings 73, 74), with the

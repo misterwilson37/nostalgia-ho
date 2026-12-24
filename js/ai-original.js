@@ -652,7 +652,7 @@ function say(C, to, code, arg) {
     text = E.report(code - 999, p.name, trunc(hg / 100), String(hg % 100).padStart(2, '0'), `${Math.round(ht / 10)}°`);
     extra = { g: hg, t: ht };
   } else text = E.report(code - 999, p.name, arg);
-  (p.said505 = p.said505 || []).push({ to: targets, text, icon: 'bad' + p.face + '_' + (p.female ? 1 : 0), news: Object.assign({ type: 'chat', from: p.id, code, text }, extra) });
+  (p.said505 = p.said505 || []).push({ to: targets, text, code, arg, all: to === 'all', icon: 'bad' + p.face + '_' + (p.female ? 1 : 0), news: Object.assign({ type: 'chat', from: p.id, code, text }, extra) });
 }
 function reactAndAlly(C) {
   const { G, p, ai } = C;
