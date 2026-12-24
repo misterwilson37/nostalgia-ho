@@ -51,7 +51,7 @@ their entries are below so the list is complete, but their rulesets list no fixe
 | Mac 2.0.1 | 8 | 5 | 2 |
 | Amiga 2.0 | 15 (2.0's without `attack16` and `yesNoKeys`, + `battleGroups`, `fleetText40`; with `amigaSkipBattle`, below 10; `manualTypos` too, its Help being the DOS manual) | 5 | 1 |
 | Mac 3.0.1 | 6 | 6 | 3 |
-| 4.0.5 | 12 fixed (+ 3 the remake already plays fixed, + 3 with nothing in the remake to fix) | 4 | 6 |
+| 4.0.5 | 13 fixed (+ 3 the remake already plays fixed, + 3 with nothing in the remake to fix) | 4 | 6 |
 | Mac 4.0.5 | 8 fixed (+ 3 the remake already plays fixed, + 1 with nothing in the remake to fix) | 4 | 6 |
 | 5.0.5 | 13 (12 + the help book's dead links in Help) | 7 | 7 |
 | Palm | 2 (+ 5.0.5's 6) | 5 (+ 5.0.5's) | 2 (+ 5.0.5's) |
@@ -613,6 +613,8 @@ that first entry it changes nothing.)
    298), each kept name moves one place on, and the last one named is never used (with
    one kept name, none is). *Fix:* every kept name in (`keptNames405` in
    `js/rules-405.js`).
+12. **`longPassword`: Preferences takes a password nobody can log in with** (24 Dec 2026, seen in the running program).
+   Your Password takes 8 letters, Please Identify Yourself 7 (the Mac's takes 7 in both). *Fix:* Preferences takes 7 (`rs.login.prefs`, js/rules-405.js).
 
 The Hall of Fame, Hall of Shame and Master Point List are kept across games; the three
 hall fixes apply while the game being played has the patch on.

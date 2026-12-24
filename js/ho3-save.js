@@ -260,7 +260,9 @@ class Rec {
   w(o, v) { this.f.set(o, ['w', Math.max(-32768, Math.min(65535, Math.round(v) || 0))]); return this; }
   l(o, v) { this.f.set(o, ['l', Math.max(-2147483648, Math.min(4294967295, Math.round(v) || 0))]); return this; }
   b(o, v) { this.f.set(o, ['b', (Math.round(v) || 0) & 255]); return this; }
-  s(o, n, t) { const u = new Uint8Array(n); putS(u, 0, n, t); return this.u(o, u.subarray(0, u[0] + 1)); } // (Pascal's: what follows it in the file is the program's leavings)
+  // whole: a password of Windows' Preferences, which may fill the field
+  s(o, n, t, whole) { if (ansi) { const c = [...String(t || '')].slice(0, whole ? n : n - 1).map(code8); if (c.length && !(c[0] >= 48 && c[0] < 128 && c.length < n)) return this.u(o, Uint8Array.from(c.length < n ? c.concat(0) : c)); } // (Windows 4.0.5 puts the length first only for these, FUN_0042fc82; the others stay as it has them, ended by a 0)
+    const u = new Uint8Array(n); putS(u, 0, n, t); return this.u(o, u.subarray(0, u[0] + 1)); } // (Pascal's: what follows it in the file is the program's leavings)
   u(o, u) { this.f.set(o, ['u', u]); return this; }
   into(b, was) { const d = view(b); for (const [o, [k, v]] of this.f) { const q = was && was.f.get(o); if (q && String(q[1]) === String(v) && !this.now) continue; if (k === 'w') d.setInt16(o, v); else if (k === 'l') d.setInt32(o, v); else if (k === 'b') b[o] = v; else b.set(v, o); } return b; }
 }
