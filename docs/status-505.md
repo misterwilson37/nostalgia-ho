@@ -240,8 +240,9 @@ The rules are done (`coverage-505.md`), the display audit is finished (`node too
     - *The lettering:* Mac OS 9.0.4 draws Geneva 9 with its own l, g, y, comma and more, not System 7.5's. The skin's Geneva 9 is now that bitmap (`tools/extract/mac9fonts.py`, `assets/skins/mac5/fonts/`), everywhere the skin uses it;
       the floating windows' titles are its Geneva 10 bold; a technology's level over its report's picture is Geneva 16 bold (`lev16.png`).
     - *The graph window:* a lighter grey (221), its axes a pixel in from the top and left, the maximums and years with a white shadow a pixel down and right.
-    - *Open:* the history's scroll thumb is 2 pixels shorter than the original's (42; how Mac OS 9 works it out was not found); a few pixels of the level figures and of the graph's slanted lines. The original didn't show the history
-      when these games were opened, the remake does: it may be a preference of that copy, not settled. The Mac OS X look keeps its own frames (looked at, no capture).
+    - *Kept, as 5.0.5's preferences keep them:* whether each of the two windows is open, and where, over a quit and into the next game (tried in the running program with both). The graph window is drawn anew when a turn ends (the remake's
+      stayed at the year it was opened), and a window pressed comes before the other.
+    - *Open:* the history's scroll thumb is 2 pixels shorter than the original's (42; how Mac OS 9 works it out was not found); a few pixels of the level figures and of the graph's slanted lines. The Mac OS X look keeps its own frames (looked at, no capture).
 
 
 ## Where it stood (26 Nov 2026; history: `mac5` has been built since, see the units)

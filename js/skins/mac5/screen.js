@@ -577,20 +577,35 @@ function graphView() {
   return box;
 }
 // Graph History (PPob 138: a floating window 600 x 320; Window > Graph History, ⌘2)
+// (whether each floating window is open is kept in the program's preferences, over a quit and into the next game, as its place is: the
+// running 5.0.5, 24 Dec 2026. A new copy of it opened with the Message History showing.)
+const OPEN5 = { hist: true, graph: false };
+try { Object.assign(OPEN5, JSON.parse(localStorage.getItem('ho5.m5open') || 'null') || {}); } catch (e) {}
+const keepOpen = (k, v) => { OPEN5[k] = v; try { localStorage.setItem('ho5.m5open', JSON.stringify(OPEN5)); } catch (e) {} };
+// (the floating window pressed, or just opened, comes before the other)
+const toFront5 = (w) => { for (const id of ['m5hist', 'm5graphwin']) { const o = document.getElementById(id); if (o) o.classList.toggle('m5front', o === w); } };
+// the panel drawn anew (a game opened, a turn ended): the window with it, open if it was left open
+function graphFollow() {
+  const a = A(), w = document.getElementById('m5graphwin'), now = a.G ? [a.G.gameId, a.G.year].join() : null;
+  if (!OPEN5.graph || !now) { if (w) w.hidden = true; return; }
+  if (!w || w.hidden) graphWindow(); else if (w._at !== now) w.redraw();
+  const g = document.getElementById('m5graphwin'); if (g) g._at = now;
+}
 function graphWindow() {
   const wrap = document.getElementById('main'); if (!wrap) return;
   let w = document.getElementById('m5graphwin');
-  if (w && !w.hidden) { w.hidden = true; return; }
+  if (w && !w.hidden) { w.hidden = true; keepOpen('graph', false); return; }
+  keepOpen('graph', true);
   if (!w) {
     w = document.createElement('section'); w.id = 'm5graphwin'; w.dataset.rpClose = '.m5close';
     const bar = document.createElement('div'); bar.className = 'm5wtitle'; bar.innerHTML = '<i class="m5close"></i><span></span><i class="m5zbox"></i><i class="m5wbox"></i>'; bar.querySelector('span').textContent = TL('Graph History');
-    bar.querySelector('.m5close').addEventListener('click', () => { w.hidden = true; });
+    bar.querySelector('.m5close').addEventListener('click', () => { w.hidden = true; keepOpen('graph', false); });
     const cv = document.createElement('canvas'); cv.className = 'm5gcvbig';
     w.redraw = () => { drawGraph(cv, 600, 320, true); toggles(w, 'win'); };
     const grow = document.createElement("i"); grow.className = "m5grow"; grow.setAttribute("aria-hidden", "true"); w.append(bar, cv, graphButtons(true, () => { w.redraw(); }), grow);
-    wrap.append(w); midTitle(bar); if (A().winDrag) A().winDrag(w, bar, 'mac5.0.5.graph'); else dragBy(bar, w);
+    wrap.append(w); midTitle(bar); w.addEventListener('pointerdown', () => toFront5(w), true); if (A().winDrag) A().winDrag(w, bar, 'mac5.0.5.graph'); else dragBy(bar, w);
   }
-  w.hidden = false; w.redraw();
+  w.hidden = false; w.redraw(); toFront5(w);
   // (first opened centred on the screen below the menu bar, as shot 032 shows; where it is dragged it stays)
   if (!w.dataset.placed) { w.dataset.placed = '1'; const p = w.offsetParent ? w.offsetParent.getBoundingClientRect() : { left: 0, top: 0 }, mb = document.getElementById('menubar'), top = mb ? mb.getBoundingClientRect().bottom : 0;
     w.style.left = Math.round((innerWidth - w.offsetWidth) / 2 - p.left) + 'px'; w.style.top = Math.round(top + (innerHeight - top - w.offsetHeight) / 2 - p.top) + 'px'; }
@@ -1227,26 +1242,26 @@ function history(inbox) {
     w = document.createElement('section'); w.id = 'm5hist'; w.setAttribute('aria-label', TL('Message History')); w.dataset.rpClose = '.m5close'; // (tools/real-play.js closes it, as a person would, when it covers a star it needs)
     const bar = document.createElement('div'); bar.className = 'm5wtitle'; bar.innerHTML = '<i class="m5close"></i><span></span><i class="m5wbox"></i>';
     bar.querySelector('span').textContent = TL('Message History');
-    bar.querySelector('.m5close').addEventListener('click', () => { HIST.shown = false; w.hidden = true; });
+    bar.querySelector('.m5close').addEventListener('click', () => { keepOpen('hist', false); w.hidden = true; });
     const list = document.createElement('div'); list.className = 'm5hlist';
     const body = document.createElement('div'); body.className = 'm5hbody';
     const sb = document.createElement('div'); sb.className = 'm5hsb off'; sb.setAttribute('aria-hidden', 'true');
     sb.innerHTML = '<i class="tr"><i class="th"></i></i><i class="ln"></i><i class="ar a0"></i><i class="ln"></i><i class="ar a1"></i><i class="ln"></i><i class="gr"></i>';
     body.append(list, sb); const grow = document.createElement('i'); grow.className = 'm5grow'; grow.setAttribute('aria-hidden', 'true');
     w.append(bar, body, grow); document.getElementById('main').append(w);
-    barFor(list, sb); growBy(grow, w); midTitle(bar);
+    barFor(list, sb); growBy(grow, w); midTitle(bar); w.addEventListener('pointerdown', () => toFront5(w), true);
     if (A().winDrag) A().winDrag(w, bar, 'mac5.0.5.history'); else dragBy(bar, w);
   }
   const list = w.querySelector('.m5hlist'); list.innerHTML = '';
   // (a report clicked, FUN_100b9254: inverted while the button is down, then its action: its battle, its star, the big battle's sentence ...)
   inbox.forEach((m) => { const e = entry(m, false); e.addEventListener('pointerdown', () => e.classList.add('m5inv')); e.addEventListener('pointerleave', () => e.classList.remove('m5inv'));
     e.addEventListener('click', () => { e.classList.remove('m5inv'); const a = A(); if (a.reportAction) a.reportAction(m); }); list.append(e); });
-  w.hidden = !(HIST.shown && mapOn());
+  w.hidden = !(OPEN5.hist && mapOn());
   // (a game opened or a turn ended: at the newest, as seen in SheepShaver, 24 Dec 2026; a click on the bubble leaves it where it is)
   const now = [A().G && A().G.gameId, A().G && A().G.year, inbox.length].join(); if (HIST.at !== now) { HIST.at = now; const end = () => { list.scrollTop = list.scrollHeight; }; end(); requestAnimationFrame(end); }
   return w;
 }
-const HIST = { shown: true };
+const HIST = {};
 // (its size box: the window grows from its top left, no smaller than WIND 143's min [222, 100] of contents, 8 and 23 of frame round them)
 function growBy(box, w) {
   box.addEventListener('pointerdown', (e) => {
@@ -1274,13 +1289,14 @@ function dragBy(bar, w) {
     window.addEventListener('pointermove', mv); window.addEventListener('pointerup', up);
   });
 }
-T.m5history = (on) => { HIST.shown = on == null ? !HIST.shown : !!on; const w = document.getElementById('m5hist'); if (w) w.hidden = !(HIST.shown && mapOn()); };
+T.m5history = (on) => { keepOpen('hist', on == null ? !OPEN5.hist : !!on); const w = document.getElementById('m5hist'); if (w) { w.hidden = !(OPEN5.hist && mapOn()); if (!w.hidden) toFront5(w); } };
 const prevAfterMsg = T.afterMsg;
 T.afterMsg = (box, info) => {
   if (prevAfterMsg) prevAfterMsg(box, info);
   // (rs.reportHistory: 5.0.5 keeps the past years' reports in it too, AddNewMessage FUN_10071180)
   { const a = A(), me = a && a.me && a.me(); history(((a && a.G && H().rules(a.G).reportHistory && me && me.reportLog) || []).concat(info.inbox || [])); }
   if (!mapOn()) return;
+  graphFollow();
   // the bubble: the current report in 5.0.5's drawing, over the page's card (which keeps its click: the next report)
   const card = box.querySelector('.card'); if (!card) return;
   const m = (info.inbox || [])[info.idx]; if (!m) return;

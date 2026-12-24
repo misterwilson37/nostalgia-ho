@@ -859,6 +859,7 @@ html.m5win.os-macosx .m5btn:active:not(:disabled), html.m5win.os-macosx .win.m5d
   padding: calc(1 * var(--u, 1px)) calc(4 * var(--u, 1px)); white-space: nowrap; }
 .m5tag[hidden] { display: none; }
 html.m5win #m5info .nm.gone { text-decoration: line-through; }
+html.m5win :is(#m5hist, #m5graphwin).m5front { z-index: 16 !important; }
 /* The floating window's frame, pixel by pixel from the running 5.0.5 (Mac OS 9.0.4 in SheepShaver, 24 Dec 2026): black, white and grey (153)
    edges, 14 of title with its dots (3 x 3: white, and a grey 119 below and right of it), the contents in their black frame; the 10 x 10
    boxes and the 12 x 12 grow box drawn from the same pixels. The title is Geneva 10 bold. */
