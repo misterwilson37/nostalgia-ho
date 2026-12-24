@@ -26,13 +26,23 @@ const SETS = {
     games: (d) => Object.entries(byYear(path.join(d, 'pinned'), /^(\w+)-(\d{4})()$/)).map(([name, g]) => Object.assign(g, { name, F: { l1: 16384, l2: 8192, w: 16384, g: 16384 }[name] })) },
   '405p': { what: 'Mac 4.0.5, several people', pack: 'audit/mac-4.0.5/people-2026-12-24/saves.tar.xz', tool: 'save-compare-405.js', turns: 57,
     games: (d) => Object.entries(byYear(path.join(d, 'pinned'), /^(\w+)-(\d{4})(o?)$/)).map(([name, g]) => Object.assign(g, { name, F: { n1: 16384, n2: 24576, w: 16384, g: 16384 }[name] })) },
+  // the originals' own games of two people, begun in them with real dice and played on with pinned ones
+  '301o': { what: 'Mac 3.0.1, its own game', pack: 'audit/mac-3.0.1/own-2026-12-24/saves.tar.xz', tool: 'save-compare.js', turns: 23,
+    games: (d) => Object.entries(byYear(path.join(d, 'pinned'), /^(\w+)-(\d{4})()$/)).map(([name, g]) => Object.assign(g, { name, F: { own: 8192 }[name] })) },
+  '405o': { what: 'Mac 4.0.5, its own game', pack: 'audit/mac-4.0.5/own-2026-12-24/saves.tar.xz', tool: 'save-compare-405.js', turns: 23,
+    games: (d) => Object.entries(byYear(path.join(d, 'pinned'), /^(\w+)-(\d{4})(o?)$/)).map(([name, g]) => Object.assign(g, { name, F: { own: 8192 }[name] })) },
+  // (opts: save-compare-405.js's: who was at the screen when the turn was played, a program without its colour pictures)
+  mac401p: { what: 'Mac 4.0.1, several people', pack: 'audit/mac-4.0.1/people-2026-12-24/saves.tar.xz', tool: 'save-compare-405.js', turns: 50,
+    games: (d) => Object.entries(byYear(path.join(d, 'pinned'), /^(\w+)-(\d{4})(o?)$/)).map(([name, g]) => Object.assign(g, { name, F: { a: 16384, b: 8192 }[name], opts: ['--bw'] })) },
+  win405p: { what: 'Windows 95 4.0.5, several people', pack: 'audit/win-4.0.5/people-2026-12-24/saves.tar.xz', tool: 'save-compare-405.js', turns: 23,
+    games: (d) => Object.entries(byYear(path.join(d, 'pinned'), /^(\w+)-(\d{4})(o?)$/)).map(([name, g]) => Object.assign(g, { name, F: { q1: 16384, q2: 8192 }[name], opts: [{ q1: '--at=Kit', q2: '--at=Abe' }[name]] })) },
   505: { what: 'Mac 5.0.5', pack: 'audit/mac-5.0.5/turns-2026-12-24/saves.tar.xz', tool: 'save-compare-505.js', turns: 83, games: (d) => Object.entries(byYear(d, /^(\w+)-(\d{4})()$/)).map(([name, g]) => Object.assign(g, { name, F: 0 })) }, // (nothing pinned: its dice are in the file)
 };
 const args = process.argv.slice(2), opt = (k, d) => { const a = args.find(a => a.startsWith(`--${k}=`)); return a ? a.slice(k.length + 3) : d; };
 const ids = args.filter(a => !a.startsWith('--')), jobsAtOnce = Math.max(1, +opt('jobs', 4)), show = +opt('show', 40), only = opt('only', '');
 for (const id of ids) if (!SETS[id]) { console.error(`no kept saves for "${id}" (there are: ${Object.keys(SETS).join(', ')})`); process.exit(2); }
-const run = (tool, F, files, pairs) => new Promise((done) => {
-  const p = spawn(process.execPath, [path.join(__dirname, tool), String(F), ...files, '--max=16', ...(pairs ? ['--pairs'] : [])]); let out = '';
+const run = (tool, F, files, pairs, opts) => new Promise((done) => {
+  const p = spawn(process.execPath, [path.join(__dirname, tool), String(F), ...files, '--max=16', ...(pairs ? ['--pairs'] : []), ...(opts || [])]); let out = '';
   p.stdout.on('data', x => { out += x; }); p.stderr.on('data', x => { out += x; }); p.on('close', (code) => done({ code, out }));
 });
 (async () => {
@@ -52,7 +62,7 @@ const run = (tool, F, files, pairs) => new Promise((done) => {
     for (let j; (j = todo.shift());) {
       const { s, g, Y } = j, turns = g.orders ? [Y] : Y.reduce((a, y) => { const l = a[a.length - 1]; if (l && l[l.length - 1] === y - 10) l.push(y); else a.push([y]); return a; }, []); // (without orders' files, a run of years in a row)
       for (const part of turns) {
-        const r = await run(s.tool, g.F, g.orders ? part.flatMap(y => [g.orders[y], g.files[y + 10]]) : part.concat(part[part.length - 1] + 10).map(y => g.files[y]), !!g.orders);
+        const r = await run(s.tool, g.F, g.orders ? part.flatMap(y => [g.orders[y], g.files[y + 10]]) : part.concat(part[part.length - 1] + 10).map(y => g.files[y]), !!g.orders, g.opts);
         const L = r.out.split('\n'); let bad = false, seen = 0;
         for (const l of L) { const m = /^== .*, (\d+) differ/.exec(l); if (m) { seen++; bad = l.replace(/^.*?, 0 differ$/, '') !== ''; if (!bad) s.exact++; } if (bad && l) s.bad.push(m ? `${s.what}, dice ${g.F}, ${l.slice(3)}` : l); }
         s.n += part.length; if (r.code || seen !== part.length) s.bad.push(`${s.what}, dice ${g.F}, ${g.name} ${part[0]}-${part[part.length - 1]}: ${part.length - seen} turn(s) not played (exit ${r.code})\n${r.out.trim().split('\n').filter(l => !l.startsWith('==')).slice(-6).join('\n')}`);
