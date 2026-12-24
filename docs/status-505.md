@@ -289,6 +289,11 @@ The rules are done (`coverage-505.md`), the display audit is finished (`node too
     - *Mended, where a dialog opens:* one pixel to the left for all, and one up for half of them: whole pixels, cut short after one is taken off (right for ten captured dialogs and the question; Preferences is taller here,
       for the remake's own options); a button's words start on a whole pixel.
     Not seen in the running program: the other eight holidays' hats (the same line of code and row of pictures), a best buddy's lower halo (its planet wasn't known), the OK-only box's words (the two-button one's were a pixel off).
+36. **Three more of the program's own games on screen (24 Dec 2026).** Golf of 2160, Carol of 2230 and Lima of 2160 (three people) opened in both (private repo, the same folder: `golf-2160.png`, `carol-2230.png`,
+    `lima-2160-three-people.png`). Golf and Carol: the same but for the clock, the stand-in font of the menus and pop-ups and what was selected (my click in the original had cleared it). Lima: with several people the
+    remake chose your home after "Pass the computer to…", where the program chooses the budget's first colony, as it does in the remake with one person; mended (`takeSeat`, and an online turn's opening, in `js/skins/classic/ui.js`).
+    **Open, Jake's choice:** the strip under the map in a game of several people (PPob 136, `Sdvw`; shown and hidden by `FUN_100670e0`): a scrolling chat, "Send To:" with Everyone or a player, and a line to type
+    in (191 letters). The remake hasn't it: online its people have Send Message's ready-made sentences only.
 
 
 ## Where it stood (26 Nov 2026; history: `mac5` has been built since, see the units)
@@ -306,7 +311,7 @@ Whole screen at 1024 x 768, `?skin=classic&rules=original` beside shot 011 (firs
 | Map | black, the stars' pictures and names; the selected star's green ring; hovering a star shows the floating info box (name, Income, Pop, Temp, Grav, Metal, a gauge) | black with a star field; the star's facts in the sidebar box |
 | End Turn | `LHoEndTurnView`, the glass globe with the turn clock (0:00), at the map's bottom left | the clock in the report card |
 | Reports | the floating **Message History** window (PPob 143) with face icons; the bubble `LHoMessageView` | a card at the foot of the map |
-| Chat strip | `Sdvw` under the map (network play; hidden in a local game: shot 008 has none) | none (correct for a local game) |
+| Chat strip | `Sdvw` under the map (network play; hidden in a local game: shot 008 has none) | none (correct for one person; for several it is missing: item 36) |
 
 So 5.0.5 is where 4.0.5 was on 19 Nov: the screen has to be built from its own layout and routines, then each window.
 
