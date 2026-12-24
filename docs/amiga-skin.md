@@ -673,7 +673,9 @@ window, active or not, and the map with Reports closed, in every pixel.
 - **Seen and not changed:** (a) after Reports was closed, Intuition made Tech Spending the active window (seen once; the skin leaves
   it inactive); (b) the last fleet row's descender, which the emulator draws black where the next row starts (6 pixels); (c) one
   black pixel each at the map frame's top-left corner, Tech's top-left and the map's bottom-left; (d) the menus, done 24 Dec 2026
-  ("The menus on the emulator"); the dialogs' places not compared again under the 17-row bar.
+  ("The menus on the emulator"); the dialogs: the program centres its windows on the screen (About at 88, 32 for 464 × 191 on
+  the emulator), as the skin does, so the bar does not move them; the ASL requester, placed by the main window's top, moved to the
+  emulator's place on 24 Dec 2026.
 
 ## Lined up with the emulator, 22 Dec 2026
 
@@ -766,6 +768,9 @@ What changed (each from the emulator unless a routine is named):
   at asl's X 25. The skin's bar is 2 rows shorter, so its main window's top is 14, and the window opens at X 25, Y 14, 228 rows high.
   asl gives the 4 extra rows to the file list, and everything below the list keeps its place from the bottom (the list frame
   Y 20-135 in the window, the fields from 145, 164 and 183, the buttons at 202).
+  **24 Dec 2026** (the emulator decides, item 3): now as the emulator has it, X 25, Y 16, 224 rows (its top edge on the bar's white
+  line), the list 4 rows shorter and everything under it 4 rows higher; every pixel below the list matches `full-22dec/asl-open.png`
+  but the letters' shapes. (The buttons' top had two rules, the later one winning; one is left.)
 - ~~**The main screen** (panels, map frame) not yet compared since this change of rule.~~ **Compared 23 Dec 2026** with the private
   repo's `audit/amiga-2.1/captures-ks204-emu/raw-normal.png` (the skin's MEGALOMARS at the same 640 × 512, 1:1), panel by panel at
   the best offset, and with Jake's `captures-ks204/amiga21-ks204-shot162.png` where it shows the same panel. **Fixed:** the fleet panel's
