@@ -60,11 +60,13 @@ new MutationObserver(() => {
 // Where a dialog opens: the WINDs say "alert position on the main screen" (0x300a; most of the others carry no position, and the program
 // places them the same way): centred across, a fifth of the space under the menu bar above it (shot 160: the OK / Cancel box's top at 133 of
 // 768, the Armageddon device's at 112 in shot 158). The window is placed again whenever its size changes (dressed after it opens).
+// Build Ships (WIND 137) and Group Fleets (WIND 140) say "centre on the main screen" instead (0x280a, read from the resource file 8 Dec 2026):
+// centred under the menu bar (shot 015: Build's window from 172 to 614, its middle at 393 of the 20-768 below the menu bar).
 function placeAlert(w) {
   if (w.dataset.m5pos) return; w.dataset.m5pos = '1';
   // (not once it has been moved)
   const go = () => { if (!w.isConnected || !de.classList.contains('m5win') || w.style.position === 'fixed') return; const mb = document.getElementById('menubar'), top = mb ? mb.getBoundingClientRect().bottom : 0;
-    const h = w.getBoundingClientRect().height, free = Math.max(0, window.innerHeight - top - h); w.style.marginTop = Math.round(top + free / 5) + 'px';
+    const h = w.getBoundingClientRect().height, free = Math.max(0, window.innerHeight - top - h); w.style.marginTop = Math.round(top + free / (w.classList.contains('m5buildwin') || w.classList.contains('m5groupwin') ? 2 : 5)) + 'px';
     // (a window taller than the room under the menu bar, the remake's own text windows at 4k: it stops at the screen's bottom and its body scrolls)
     if (w.classList.contains('m5tall') || h > window.innerHeight - top - 4) { w.classList.add('m5tall'); w.style.maxHeight = Math.max(100, window.innerHeight - top - 4) + 'px'; } };
   go(); if (window.ResizeObserver) new ResizeObserver(go).observe(w);
@@ -1269,6 +1271,10 @@ function buildWindow(sid) {
   const nsl = at(elx('input', 'm5slid pt'), 94, 24 - 8, 85, 20); nsl.type = 'range'; nsl.min = 0; nsl.setAttribute('aria-label', TL('Number To Build:'));
   const zero = at(elx('span', 'm5t b', '0'), 79, 25 - 1, 10, 14), maxn = at(elx('span', 'm5t b', ''), 185, 25 - 1, 40, 14);
   const debtL = at(elx('label', 'm5chk'), 96, 51 - 1, 120, 16); const debt = elx('input'); debt.type = 'checkbox'; debtL.append(debt, elx('span', '', TL('Allow Debt')));
+  // Allow Debt is 5.0.5's choice (FUN_1009ab50; iOS and the Palm keep it: rs.allowDebt). Every other ruleset buys down to the borrowing
+  // limit whatever the window (the engine's buildShips; 3.0.1's BuildAShip), so under those the box stays ticked and dimmed: a 3.0.1
+  // game starts with no savings, and Build had offered nothing on its first turn (real-play, 8 Dec 2026)
+  { const R = H().rules(g); if (!(R.turn505 || R.allowDebt)) { st.debt = true; debt.checked = true; debt.disabled = true; debtL.classList.add('dim'); } else if (R.allowDebt && R.allowDebt.on) { st.debt = debt.checked = true; } }
   const mon = at(elx('span', 'm5t b', ''), 132, 78 - 1, 100, 14), met = at(elx('span', 'm5t b', ''), 132, 98 - 1, 100, 14);
   nb.append(n2, nsl, zero, maxn, debtL, at(elx('span', 'm5t r b', TL('Money:')), 86 - 44, 78 - 1, 82, 14), mon, at(elx('span', 'm5t b', TL('Cost:')), 20, 88 - 1, 38, 14), at(elx('span', 'm5t r b', TL('Metal:')), 86 - 44, 98 - 1, 82, 14), met);
   const bcapL = at(elx('span', 'm5t b', TL('Ship Build Capacity Left:')), 355, 335, 141, 15), bcap = at(elx('span', 'm5t b', ''), 500, 335, 92, 14);
@@ -1394,10 +1400,19 @@ function scrapWindow() {
 // %s", "Departing %s for %s", "On the way to %s", each also "... via %s"); "Double-click a fleet to select it in the map view." under it.
 // Explored Stars (LExplStarsDataBrowser): Star (its picture), Name, Quality ("%2.1f", sorted first), Temp, Gravity, Metal, Info Date
 // ("Current" while it is this turn's, else the year it was seen). The words are the program's own strings.
+// The list views' right edge (shots 013, 017, 022): the scroll bar, 15 wide with its line, under the heading row, grey and thumbless
+// while the rows fit, both arrows at the foot (Build's, listFrame); above it, in the heading row, the sort order's triangle (▲ rising,
+// ▼ falling: shot 022's Quality). The columns are the Data Browser's, the last one taking what the scroll bar leaves (FUN_100c65b0).
+function lvCorner(down) { const k = elx('i', 'm5lvk' + (down ? ' dn' : '')); k.setAttribute('aria-hidden', 'true'); return k; }
+function lvBar(list) {
+  const b = document.createElement('div'); b.className = 'm5sb v m5lsb m5lvsb off'; b.setAttribute('aria-hidden', 'true');
+  b.innerHTML = '<i class="tr"><i class="th"></i></i><i class="ar a0"></i><i class="ar a1"></i>';
+  return barFor(list, b);
+}
 function listWindow(title, cols, rows, opt) {
   const a = A(), W = opt.W || 640, H0 = 360;
   const body = elx('div', 'm5build m5list'); body.style.width = U(W); body.style.height = U(H0);
-  const box = at(elx('div', 'm5lv'), opt.x || 8, opt.y || 8, opt.w || 540, opt.h || 320);
+  const box = at(elx('div', 'm5lv'), (opt.x || 8) + 2, (opt.y || 8) + 2, (opt.w || 540) - 4, (opt.h || 320) - 4); // (the frame 2 inside the pane, its focus ring in between: shots 017, 022)
   let sortBy = opt.sort || 0, desc = !!opt.desc;
   // (opt.keep: the sort kept in the preferences, as 5.0.5 keeps a Data Browser's property and order, FUN_100bba70 for Explored Stars)
   if (opt.keep) { try { const k = JSON.parse(localStorage.getItem(opt.keep) || 'null'); if (k && cols[k[0]]) { sortBy = k[0]; desc = !!k[1]; } } catch (e) { /* none kept */ } }
@@ -1405,7 +1420,9 @@ function listWindow(title, cols, rows, opt) {
   const head = elx('div', 'm5lvh'), list = elx('div', 'm5lvb');
   const draw = () => {
     head.innerHTML = ''; list.innerHTML = '';
-    cols.forEach((c, i) => { const h = elx('button', 'm5lvc' + (i === sortBy ? ' on' : ''), TL(c.t)); h.type = 'button'; h.style.width = U(c.w); h.addEventListener('click', () => { if (sortBy === i) desc = !desc; else { sortBy = i; desc = !!cols[i].desc; } keep(); draw(); }); head.append(h); });
+    cols.forEach((c, i) => { const h = elx('button', 'm5lvc' + (i === sortBy ? ' on' : '') + (c.left ? ' l' : ''), TL(c.t)); if (c.left) h.style.setProperty('--lvl', U(7)); h.type = 'button'; h.style.width = U(c.w); /* (a flush-left column's heading flush left too: shot 017's Orders) */ h.addEventListener('click', () => { if (sortBy === i) desc = !desc; else { sortBy = i; desc = !!cols[i].desc; } keep(); draw(); }); head.append(h); });
+    head.append(lvCorner(desc));
+    { const l = cols.slice(0, sortBy).reduce((n, c) => n + c.w, 0); list.style.setProperty('--lvon-l', U(l)); list.style.setProperty('--lvon-r', U(l + cols[sortBy].w)); } // (the sorted column's shade runs to the list's foot: shots 017, 022)
     const key = cols[sortBy].key || ((r) => r.cells[sortBy]);
     const rs = rows.slice().sort((x, y) => { const p = key(x), q = key(y); const v = typeof p === 'number' && typeof q === 'number' ? p - q : String(p).localeCompare(String(q)); return desc ? -v : v; });
     rs.forEach(r => {
@@ -1415,7 +1432,7 @@ function listWindow(title, cols, rows, opt) {
       list.append(row);
     });
   };
-  box.append(head, list); draw();
+  box.append(head, list, lvBar(list)); draw();
   const pic = at(elx('div', 'm5pic4900'), opt.px || 551, opt.py || 8, 85, 214);
   const ok = at(elx('button', 'm5btn def', TL('OK')), opt.okx || 562, 307, 69, 20); ok.type = 'button'; ok.addEventListener('click', () => a.closeModal());
   body.append(box, pic, ok);
@@ -1446,7 +1463,7 @@ function fleetsWindow() {
     else orders = T5('Stationed at %s', nm(f.star));
     return { cells: [desc505(g, f), fuel, people, where, orders], go: () => { a.UI.selFleet = f.id; a.UI.sel = f.star != null ? f.star : f.to; a.renderPanel(); a.draw(); } };
   });
-  return listWindow('List All Fleets', [{ t: 'Description', w: 175 }, { t: 'Fuel', w: 60 }, { t: 'People', w: 60 }, { t: 'Where', w: 85 }, { t: 'Orders', w: 145, left: true }], rows,
+  return listWindow('List All Fleets', [{ t: 'Description', w: 175 }, { t: 'Fuel', w: 60 }, { t: 'People', w: 60 }, { t: 'Where', w: 85 }, { t: 'Orders', w: 140, left: true }], rows,
     { note: 'Double-click a fleet to select it in the map view.' });
 }
 function starsWindow() {
@@ -1454,13 +1471,19 @@ function starsWindow() {
   const X = a.exploredData(), yrs = (g.opts && +g.opts.yearsPerTurn) || 10;
   const rows = X.seen.map(s => {
     const k = X.rec(s), c = X.climate(s), q = X.q(s);
-    const lk = a.starLook ? a.starLook(s.id) : null, im = elx('img', 'm5lvpic'); im.alt = ''; const src = lk && (lk.pic || (a.IMG[lk.base])); if (src && src.src) im.src = src.src; else if (src && src.toDataURL) im.src = src.toDataURL();
+    const lk = a.starLook ? a.starLook(s.id) : null, im = elx('img', 'm5lvpic'); im.alt = ''; const src = lk && (lk.pic || (a.IMG[lk.base]));
+    // the cell (FUN_100bc534, and its twin FUN_100bc5b4) draws the planet (FUN_10090170) and over it the owner's hat: another's (FUN_1008fbe0)
+    // or yours (FUN_1008fe00, once seen), in the planet's rect, as the map does (shot 022): the map's own layout, the planet 40 across
+    const hat = lk && lk.hat && a.IMG[lk.hat];
+    if (src && hat) { const cv = document.createElement('canvas'); cv.width = 48; cv.height = 50; const cx = cv.getContext('2d'), x = 24, y = 29, h = 40 * 1.18;
+      cx.drawImage(src, x - 20, y - 20, 40, 40); cx.drawImage(hat, x - h / 2, y - h * 0.62, h, h * hat.height / hat.width); im.src = cv.toDataURL(); im.classList.add('hat'); }
+    else if (src && src.src) im.src = src.src; else if (src && src.toDataURL) im.src = src.toDataURL();
     const date = k.seen === g.turn || s.owner === a.ME ? TL('Current') : String(g.year - (g.turn - k.seen) * yrs);
     // (Quality: the star's rating (FUN_100720d0) times a constant from the program's data, "%2.1f": shot 022's 10.0 for a home (rating 20)
     // and 9.0 for Kamino (18) make it a half)
     return { tall: true, cells: [im, s.name, (q * 0.5).toFixed(1), c ? c.t : '', c ? c.g : '', c ? c.m : '', date], q, go: () => { a.UI.sel = s.id; a.renderPanel(); a.draw(); } };
   });
-  const cols = [{ t: 'Star', w: 62 }, { t: 'Name', w: 100 }, { t: 'Quality', w: 60, key: (r) => r.q, desc: true }, { t: 'Temp', w: 80 }, { t: 'Gravity', w: 65 }, { t: 'Metal', w: 65 }, { t: 'Info Date', w: 75 }];
+  const cols = [{ t: 'Star', w: 60 }, { t: 'Name', w: 100 }, { t: 'Quality', w: 60, key: (r) => r.q, desc: true }, { t: 'Temp', w: 80 }, { t: 'Gravity', w: 65 }, { t: 'Metal', w: 65 }, { t: 'Info Date', w: 74 }];
   return listWindow('Explored Stars', cols, rows, { x: 13, y: 12, w: 524, h: 334, px: 548, py: 13, okx: 557, sort: 2, desc: true, keep: 'ho5.m5sort.explored' }); // (prefs +0x2c0 / +0x2c4: 0x2712, Quality, and 2, decreasing, at first)
 }
 // ---------- Group Fleets (PPob 140, LOrganizeFleetsDialog) ----------
@@ -1623,13 +1646,20 @@ function rankWindow() {
   const next = R[cur + 1] ? R[cur + 1][1] - pr.points : 0;
   body.append(at(elx('div', 'm5pic4900'), 418, 8, 85, 214), t(TL('Network Master Points:'), 8, 12, 172), t('0', 190, 12, 150), t(TL('Total Master Points:'), 8, 32, 171), t(H().niceNum(pr.points), 190, 32, 150),
     t(TL('MPs Needed to Advance:'), 8, 52, 171), t(H().niceNum(Math.max(0, next)), 190, 52, 150));
-  const box = at(elx('div', 'm5lv'), 8, 80, 401, 260), head = elx('div', 'm5lvh'), list = elx('div', 'm5lvb');
-  [['Rank', 150], ['Achieved', 249]].forEach(([n, w], i) => { const h = elx('button', 'm5lvc' + (i === 1 ? ' on' : ''), TL(n)); h.type = 'button'; h.style.width = U(w); head.append(h); });
-  for (let i = cur; i >= 0; i--) { const r = elx('div', 'm5lvr'); const c1 = elx('div', 'm5lvd l', '◆ ' + TL(R[i][0])), c2 = elx('div', 'm5lvd on l', new Date(dates[i]).toLocaleDateString(lang, { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' })); c1.style.width = U(150); c2.style.width = U(249); r.append(c1, c2); list.append(r); }
-  box.append(head, list);
+  const box = at(elx('div', 'm5lv'), 10, 82, 397, 256), head = elx('div', 'm5lvh'), list = elx('div', 'm5lvb'); // (mpdB (8, 80, 401 x 260), the frame 2 inside)
+  // (no column shaded as sorted; the headings left, over the cells' words: "Rank" 29 in, "Achieved" 7; the rank's icon 8 in, its name 28: shot 013.
+  // The icon: suite 1001 + the rank (FUN_100c61f0 -> FUN_10053c80, GetIconSuite(row - 28999), rows 30000 + the rank), its 'ics8' with the
+  // 'ics#' mask: assets/skins/mac5/ranks.png, tools/extract/mac5_ranks.py; shot 013's brown diamond is City Slicker's, 1001)
+  [['Rank', 150, 29], ['Achieved', 231, 7]].forEach(([n, w, l]) => { const h = elx('button', 'm5lvc l', TL(n)); h.style.setProperty('--lvl', U(l));
+    h.type = 'button'; h.style.width = U(w); head.append(h); });
+  for (let i = cur; i >= 0; i--) { const r = elx('div', 'm5lvr'); const c1 = elx('div', 'm5lvd l m5rk'); const ic = elx('i', 'm5dia'); ic.style.backgroundPositionX = U(-16 * i); c1.append(ic, document.createTextNode(TL(R[i][0]))); const c2 = elx('div', 'm5lvd l', new Date(dates[i]).toLocaleDateString(lang, { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' })); c1.style.width = U(150); c2.style.width = U(231); r.append(c1, c2); list.append(r); }
+  head.append(lvCorner(false)); box.append(head, list, lvBar(list));
   const ok = at(elx('button', 'm5btn def', TL('OK')), 429, 316, 69, 20); ok.type = 'button'; ok.addEventListener('click', () => a.closeModal());
   body.append(box, ok);
-  a.modal(a.me ? TL('Rank History') : TL('Rank History'), body, { cls: 'm5dlg m5rankwin' });
+  // the title: STR# 6001 #19 "%s’s Rank History" filled with the preferences' name (prefs +0x1a0, the name New Game gives the player:
+  // FUN_100696c0, shot 013's "Peter’s Rank History"); here the licence name, as About's
+  const g = a.G, nm = (a.cloudUser && a.cloudUser() && a.cloudUser().displayName) || (g && a.me() && a.me().name) || (() => { try { return localStorage.getItem('ho5.name') || ''; } catch (e) { return ''; } })();
+  a.modal(nm ? TL('%s’s Rank History').replace('%s', nm) : TL('Rank History'), body, { cls: 'm5dlg m5rankwin' });
   return true;
 }
 // the page's own 5.0.5 windows, dressed as the program's (Dip 157, Surrender 147: PICT 4902 at its left, Send Message 160: "Send", Give 154)

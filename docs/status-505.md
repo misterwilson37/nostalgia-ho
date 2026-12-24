@@ -170,6 +170,10 @@ The rules are done (`coverage-505.md`), the display audit is finished (`node too
    eight colours) were sampled, and taken out of P3 they fall on the Windows game's 6-step palette (00 30 65 9a cf ff), so they are
    now that; the iOS skin's come from the app's code and sprites, and the dos, amiga and mac12 skins' from the programs' palettes and
    code (each found in the profiled shots only as its P3 conversion, and as drawn in the unprofiled ones). Nothing left.
+19. **What an unmerged branch held (24 Dec 2026).** `ccr-069e3c8b-h3ba25` (7-8 Dec 2026) had 5.0.5 screen work that never reached `main`; brought over: the list windows (Explored Stars, List All Fleets, Rank History) with
+    their frame, headings, sorted column, sort triangle and Platinum scroll bar; the owner's hat in Explored Stars (`FUN_100bc534`); the ranks' own icons and "%s's Rank History"; Build Ships and Group Fleets opening centred; Build's
+    Allow Debt ticked and dimmed under the rulesets without it. Not brought: its window frame (redone 22 Dec in `0b3271d7`) and New Game's "Peter". Checked on screen in English, Rank History and Explored Stars beside 5.0.5
+    running in SheepShaver; Build under 3.0.1's rules looked at too; Group Fleets not.
 
 ## Where it stood (26 Nov 2026; history: `mac5` has been built since, see the units)
 

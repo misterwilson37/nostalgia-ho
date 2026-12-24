@@ -149,6 +149,21 @@ The same promise again: a game begun in the Mac's 4.0.5 or in the remake goes ei
 - **And in the page:** opening a 4.0.5 game in the Windows look put "Welcome back." in place of the year's reports, so a later Export lost them. It opens at the year's reports now, as the program does (`FUN_004714c7`; seen in DOSBox-X).
 - **Checked without it** by `node tools/saves-check.js [turns] --only=405`, 24 more games of all sizes, and the page's Open and Export.
 
+## Mac 5.0.5: the file's layout (24 Dec 2026; not read by the remake yet)
+
+From 5.0.5's code and one real game, Jake's of the year 3190 (private repo, `audit/mac-5.0.5/saves/`), which the program opens in SheepShaver, plays a turn of and saves again. One file, type `Ho5D`, creator `Ho5c`, big-endian
+(`tools/extract/ho5save.py` unpacks it). Written by `FUN_100b7974` (the header) and `FUN_1006bde0` (the rest); read by `FUN_100b7bb0` and `FUN_1006c170`.
+
+- **The header, to 0x2800:** 800 (0x310 to 800 is taken), the year (long), how many people, how many players, each player's name record (0x2c, the player's +8), the galaxy's settings (0x48, the game's +0x20; the galaxy's name is among them), and the computers' names and sexes (0x148, the game's +0x68). The rest is 0.
+- **At 0x2800, each piece after its length (long):** the game's block, how many players (long), a block for each, then how many battles (long), each a 12-byte header (its number from 1001, the year, its length) and its record.
+- **The game's block** (`FUN_10058640`): the year (long), how many stars (word), the game's +0x1b8 to +0x207 (the alliances in force and offered, the Armageddon switches), its +0x208 to +0x237 (the seed, shape, options, years a turn), then
+  the stars, 0x24 bytes each (name, temperature +0xc, gravity +0xe, metal, the place +0x1c and +0x1e; what the rest is, not all settled). Two bytes more than it fills.
+- **A player's block** (`FUN_10071ac0`, `FUN_10071f00`): a 0x1e-byte header (-1, the year with bit 0 for the player's +4, 0, the packed and unpacked lengths, five counts), then LZW, 9 to 14 bits a code (`FUN_100c02a0`, `FUN_100c05c0`): the player's
+  +8 to +0x33, +0x34 to +0x1137 (the 80 reports of 0x30 bytes from +0x158 among them), the colonies (0x1c each), the stars as known (0x2c), the fleets (0x96), the ship types (0x3c) and the years of the graph (0x2c). They are the program's own records in
+  memory, so the offsets `js/rules-original.js` and `js/ai-original.js` cite are the file's.
+
+The type isn't the `SH5` that `js/ho-mac-save.js` looks for, so a 5.0.5 file isn't told apart yet. (That file is job 3's: `docs/briefs/saved-games.md`.)
+
 ## The two 4.0.5s open each other's games (24 Dec 2026)
 
 Jake asked for it to be tried. In both running programs (Basilisk II with System 7.5.3, Windows 95 in DOSBox-X; captures in the private repo, `audit/saves-there-and-back/`, `4.0.5-across-*`), on games each had saved itself:
