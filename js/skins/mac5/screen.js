@@ -39,10 +39,18 @@ function setM5Scale() {
   if (s0 !== M5.s && a && a.G) { a.UI.fitted = false; a.resize(); a.renderPanel(); }
 }
 setM5Scale(); window.addEventListener('resize', setM5Scale);
+// Edit is lit under a dialog only while it has something to do: a field that holds something is being typed in, or Scrap's list, which takes
+// Select All (the running 5.0.5's twelve dialogs, 24 Dec 2026: New Game and Scrap lit; Build, Send and the rest, and the questions, not).
+function edit505() {
+  const f = document.activeElement, t = f && f.closest('.scrim') && (f.tagName === 'TEXTAREA' || (f.tagName === 'INPUT' && /^(text|password|number|search|email)$/.test(f.type))) && f.value;
+  de.classList.toggle('m5edit', !!(t || document.querySelector('.scrim .m5scrapwin')));
+}
+['focusin', 'focusout', 'input'].forEach(e => document.addEventListener(e, () => { if (de.classList.contains('m5modal')) setTimeout(edit505); }));
 // Under a modal window the map window is inactive, as Mac OS 9 draws it (shots 015, 019): its title bar plain, the menus the window
-// doesn't take greyed (Edit and Help stay), the players' pop-ups and Message History's title greyed.
+// doesn't take greyed (Help stays, and Edit where the dialog has words to type in), the players' pop-ups and Message History's title greyed.
 new MutationObserver(() => {
   de.classList.toggle('m5modal', !!document.querySelector('.scrim'));
+  edit505();
   // (windows the page opens without asking the skin first: known by their contents, then dressed)
   const w = document.querySelector('.scrim .win'); if (w && M5ON() && !w.classList.contains('m5dlg') && w.querySelector('.wbody > .prefs')) dress('prefs');
   if (w && M5ON() && !w.classList.contains('m5dlg') && w.querySelector('form.autoplay505')) dress('auto');
@@ -52,6 +60,7 @@ new MutationObserver(() => {
   // 179 wide, PICT 3030 / 3040 at (38, 73), OK at (138, 242)
   if (w && M5ON() && !w.classList.contains('m5end') && w.querySelector('.wbody > .conquered')) w.classList.add('m5dlg', 'm5end');
   if (de.classList.contains('m5win')) document.querySelectorAll('.scrim > .win').forEach(placeAlert);
+  if (de.classList.contains('m5win')) requestAnimationFrame(() => document.querySelectorAll('.scrim .m5btn').forEach(btnSnap));
   // (a dialog with a title bar moves by it: every titled WIND of 5.0.5's is a movable kind, proc 5 (movable modal), 0, 4 or 8, the floating
   // windows' 1987 and 1991; the untitled ones, proc 1, don't. Kept where it was put, a dialog's own place: classic ui.js winDrag)
   if (de.classList.contains('m5win') && A() && A().winDrag) document.querySelectorAll('.scrim > .win:not(.notitle)').forEach((w) => { const b = w.querySelector(':scope > .wtitle'); if (!b) return;
@@ -62,11 +71,21 @@ new MutationObserver(() => {
 // 768, the Armageddon device's at 112 in shot 158). The window is placed again whenever its size changes (dressed after it opens).
 // Build Ships (WIND 137) and Group Fleets (WIND 140) say "centre on the main screen" instead (0x280a, read from the resource file 8 Dec 2026):
 // centred under the menu bar (shot 015: Build's window from 172 to 614, its middle at 393 of the 20-768 below the menu bar).
+// A button's words start on a whole pixel, the half cut off (the running 5.0.5's Cancel and OK, 24 Dec 2026).
+function btnSnap(b) {
+  if (b.dataset.m5snap === b.textContent || !b.firstChild || de.classList.contains('os-macosx')) return; b.dataset.m5snap = b.textContent; b.style.textIndent = '';
+  const r = document.createRange(); r.selectNodeContents(b); const w = r.getBoundingClientRect(), at = (w.left - b.getBoundingClientRect().left) / (M5.s || 1), f = at - Math.floor(at + 0.01);
+  if (w.width && f > 0.02) b.style.textIndent = `calc(${(-2 * f).toFixed(3)} * var(--u))`;
+}
 function placeAlert(w) {
   if (w.dataset.m5pos) return; w.dataset.m5pos = '1';
   // (not once it has been moved)
   const go = () => { if (!w.isConnected || !de.classList.contains('m5win') || w.style.position === 'fixed') return; const mb = document.getElementById('menubar'), top = mb ? mb.getBoundingClientRect().bottom : 0;
-    const h = w.getBoundingClientRect().height, free = Math.max(0, window.innerHeight - top - h); w.style.marginTop = Math.round(top + free / (w.classList.contains('m5buildwin') || w.classList.contains('m5groupwin') ? 2 : 5)) + 'px';
+    const h = w.getBoundingClientRect().height, free = Math.max(0, window.innerHeight - top - h), u = M5.s || 1;
+    // (whole pixels of the program's, cut short after one is taken off for the frame's: right for all eleven dialogs and a question in the running 5.0.5, 24 Dec 2026)
+    const cut = (room, k) => Math.max(0, Math.floor((Math.round(room / u) - 1) / k)) * u, bw = w.getBoundingClientRect().width;
+    w.style.marginTop = Math.round(top + cut(free, w.classList.contains('m5buildwin') || w.classList.contains('m5groupwin') ? 2 : 5)) + 'px';
+    if (w.parentElement && window.innerWidth - bw > 26) { w.style.justifySelf = 'start'; w.style.marginLeft = Math.round(cut(window.innerWidth - bw, 2) - (parseFloat(getComputedStyle(w.parentElement).paddingLeft) || 0)) + 'px'; }
     // (a window taller than the room under the menu bar, the remake's own text windows at 4k: it stops at the screen's bottom and its body scrolls)
     if (w.classList.contains('m5tall') || h > window.innerHeight - top - 4) { w.classList.add('m5tall'); w.style.maxHeight = Math.max(100, window.innerHeight - top - 4) + 'px'; } };
   go(); if (window.ResizeObserver) new ResizeObserver(go).observe(w);
@@ -270,8 +289,8 @@ function incomeView(B) {
 // with 7 between; the label right-aligned 2 before the bars, its baseline 7 down; a black line down the bars' left edge; at each
 // tenth of the scale a 3-pixel black tick at the top and a light line (pen mode addOver) down to the last row. A bar is painted in
 // its colour blended (OpColor 50000) with what is under it, two lines of its light shade above it, two of its dark below and at its
-// right. In 'PBAR' a black line separates Savings and Tech from the colonies, and a colony being evacuated shows "Evacuating" in
-// place of its bar (the text at left + 3).
+// right. In 'PBAR' a black line separates Savings and Tech from the colonies, and a colony being evacuated shows "Evacuating"
+// over its bar, which stays without its light and dark lines (the text at left + 3; seen in the running 5.0.5).
 // The colours (FUN_10089750, CONFIRMED 13 Dec 2026): the table _DAT_100ef770 points to (PEF data 0x23788) holds, 6 bytes an entry,
 // red +0xc (0xdd6b, 0x08c2, 0x06a2), green +0x12 (0x1f21, 0xb793, 0x1431), blue +0x18 (0, 0, 0xd400), and Savings' two oranges
 // +0x66 (0xffff, 0x85a6, 0x12ca) and +0x6c (0xffff, 0x557a, 0x0001). A colony's kind (its record's +0x15, set each turn by
@@ -372,7 +391,7 @@ function budgetBars(B) {
     const base = gR < 257 ? BAR_RGB.green : BAR_RGB.red;
     setShades(r, T === -1 ? BAR_RGB.blue : M === -1 ? base
       : BAR_RGB.blue.map((v, k) => Math.trunc((v * Math.max(0, M) + base[k] * Math.max(0, T)) / 1000)));
-    if (st.abandon301 || st.abandon) { r.classList.add('evac'); const tr = r.querySelector('.track'); if (tr) tr.dataset.evac = TL('Evacuating'); }
+    if (st.abandon301 || st.abandon) { r.classList.add('evac'); if (tf && mf) r.classList.add('done'); const tr = r.querySelector('.track'); if (tr) tr.dataset.evac = TL('Evacuating'); }
     // a colony with nothing left to terraform or mine: its income in place of the bar, at left + 3, blue, or red while it loses money
     // (FUN_1008aff4's second pass: the row's text in the row's colour; shot 090: "Kamino $27,414", "Alhafera ($5,697)")
     else if (tf && mf) { r.classList.add('txt'); const tr = r.querySelector('.track'); if (tr) tr.dataset.evac = A().money(inc); }
@@ -1098,6 +1117,7 @@ T.afterDraw = () => {
   else rows.push([TL('Info:'), String(yr(k.seen))], [TL('Owner:'), nm(k.owner)]);
   rows.push([TL('Temp:'), (a.degF ? a.degF(t10 / 10) : (t10 / 10).toFixed(1) + '°F')], [TL('Grav:'), Math.trunc(gr / 100) + '.' + String(gr % 100).padStart(2, '0') + 'G'], [TL('Metal:'), H().niceNum(Math.round((mine ? st : k).metal))]);
   b.innerHTML = ''; b.append(line('nm' + (mine && st.abandon301 ? ' gone' : ''), st.name));
+  if (mine && st.abandon301) { const nm = b.lastChild, w = document.createElement('span'); w.append(...nm.childNodes); nm.append(w); } // (struck out as wide as the name)
   rows.forEach(([l, val], i) => { const r = line('row', ''); r.style.top = U(25 + 10 * i - 8); r.append(span2('lb', l), span2('vl', val)); b.append(r); });
   if (gauge) { const q = gaugeOf(st); if (over) q.style.marginLeft = U(9); b.append(q); } // (the gauge doesn't take the box's last 9 to the left)
   mid505(b, w);
@@ -2113,7 +2133,7 @@ function dressBattle(w) {
 function m5box(text, ok, cancel, labels) {
   const a = A(), two = !!cancel, W = two ? 403 : 411, Hh = two ? 156 : 158;
   const body = elx('div', 'm5build m5box'); body.style.width = U(W); body.style.height = U(Hh);
-  const msg = at(elx('div', 'm5t m5boxtxt'), two ? 88 : 94, 16, 300, 72); if (text && text.nodeType) msg.append(text); else msg.textContent = text;
+  const msg = at(elx('div', 'm5t m5boxtxt'), two ? 89 : 94, 16, 300, 72); if (text && text.nodeType) msg.append(text); else msg.textContent = text;
   body.append(at(elx('div', 'm5p4902'), 16, 16, 64, 64), msg);
   const win = elx('div', 'win m5dlg m5boxwin notitle'); win.setAttribute('role', 'alertdialog'); win.setAttribute('aria-modal', 'true');
   const wb = elx('div', 'wbody'); wb.append(body); win.append(elx('div', 'wtitle'), wb);
