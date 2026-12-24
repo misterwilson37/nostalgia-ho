@@ -29,7 +29,7 @@ leaves white), the inactive title in black and the frame black, and the map no l
 title bar's black row, which stay black in shots 008 and 3.0.1's 012; the menu bar's balloon and application icon in black and white
 match too). What is still open:
 
-- ~~**The picture beside "You told ..."**~~ done 24 Dec 2026, but for the small picture of a message to Everyone, which needs a look at the running program (docs/405-findings.md, "Found with the saved games").
+- ~~**The picture beside "You told ..."**~~ done 24 Dec 2026, the small picture of a message to Everyone too, from the running program (docs/405-findings.md, "Found with the saved games").
 - ~~Its saved games read and written~~ (24 Dec 2026: `js/ho4-save.js`, docs/game-file-20.md, "Mac 4.0.5").
 
 **Shared with 3.0.1** (the skin draws them with the same code; docs/status-301.md, "What is left"): the Preferences' choices all work

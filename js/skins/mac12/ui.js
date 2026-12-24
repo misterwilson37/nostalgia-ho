@@ -4668,6 +4668,9 @@ function special301(t) {
   if (k === 1065 || k === 1066) return 'cross';
   if ((k >= 1034 && k <= 1061) || (k >= 1077 && k <= 1082)) {
     const caps = hit.re.exec(t).slice(1), pl = g.players.find(p0 => caps.includes(p0.name));
+    // (a message to Everyone: the face kept in the first place after the players', then Your Allies' and Your Buddies' in the next two. A place's face is its
+    // own number until the players' own are shuffled among themselves (galaxy +0x318, 3.0.1 +0x2f4); seen in the running 4.0.5, 24 Dec 2026)
+    const gr = pl ? -1 : ['Everyone', 'Your Allies', 'Your Buddies'].findIndex(x => caps.includes(x)); if (gr >= 0) return 'dos:s' + (2000 + g.players.length + gr);
     if (pl) return 'dos:s' + ((pl.id === A().ME ? (V4 ? 1406 : 1000) : 2000 + (pl.face || 0)) + (pl.female ? 500 : 0));
   }
   return null;
