@@ -234,7 +234,7 @@ let convert = function (M, opts = {}) {
   G.pactCur405 = pacts(); if (rs.pacts405) G.pact405 = pacts(); G.armMask301 = set(mask(S.getInt32(0x2d8))); G.armPrev301 = {};
   const did = (i, k) => 100 * (i + 1) + k;
   order.forEach((i, id) => {
-    const Q = F.P[i], p = G.players[id]; if (!Q) throw new Error(`the file has no record of player ${i}`);
+    const Q = F.P[i], p = G.players[id]; if (!Q) throw Object.assign(new Error('this game has not begun: its players have not all joined'), { empty: true }); // (somebody still at the box that names them: the program gives them their record as it next opens the game)
     const R = Q.rec, P = view(R), w = (o) => P.getInt16(o), l = (o) => P.getInt32(o), human = seats.includes(i);
     if (human) p.pw = pstr(F.box, 0x1de + 24 * i + 12, 8); // (the password: rs.login)
     Object.assign(p, { name: human ? persons[id].name : pname(i), female: woman(i), face: g8[0x318 + i], alive: inGame(i), surrendered: false, out405: status(i), homeT: w(0x30) / 10, homeG: w(0x32) / 100, homeStar: X(0x24 + 2 * i), start: skill(i), skill: skill(i),
@@ -439,7 +439,7 @@ function build(G, kept) {
     // what the player knows of each star (SetPlanetTypesForStar @d020a: the class and the picture)
     const V = G.stars.map(s => {
       const k = (p.know || {})[s.id] || {}, x = k.x301 || {}, own = s.owner === p.id && !gone, been = own || k.seen >= 0 && k.explored, R = fought[p.id + ' ' + s.id], y = !own && s.nova > 1000 && !k.all405 ? -1 : !been ? 0 : year === 2000 ? 2000 : own && !(k.seen >= 0) ? year : Math.min(year, 2000 + 10 * k.seen), by = x.by || 0, ow = own ? p.id : k.owner != null ? k.owner : -1;
-      const g = own ? s.g : k.g, t = own ? s.t : k.t, metal = own ? s.metal : k.metal || 0, [cls, icon] = look(G, p, s, { been, own, ow, g, t, metal, by }), r = new Rec();
+      const its = own && !(k.explored && k.g != null), g = its ? s.g : k.g, t = its ? s.t : k.t, metal = its ? s.metal : k.metal || 0, /* (their own star too by their record of it: somebody who joined as the game began has the home they asked for there, not the star they got, until a turn is played) */ [cls, icon] = look(G, p, s, { been, own, ow, g, t, metal, by }), r = new Rec();
       r.w(0, y); if (been || fresh) r.w(2, been ? Math.round(g * 100) : 0).w(4, been ? Math.round(t * 10) : 0).l(6, been ? metal : 0); // (unseen: whatever was there)
       r.w(14, by).l(18, x.e16 || 0).l(22, x.e1a || 0).l(26, x.e1e || 0).l(30, x.e22 || 0).w(34, n(ow)).w(36, R && R.year >= by ? num.get(R.id) : x.no || (by ? -8 : 0)).l(38, x.pop || 0); if (R || fresh) r.w(16, R && R.re ? n(R.re.win) : -1); /* (who won there stays known when the battle's record is gone) */ if (fresh) r.w(42, 0).w(44, -1);
       r.pic = new Rec().w(10, cls).w(12, icon); r.pic.now = on; /* (the program draws them all again each turn) */ return r;

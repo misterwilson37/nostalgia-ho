@@ -347,7 +347,7 @@ function build(G, kept) {
     // what the player knows of each star (SetPlanetTypesForStar @a4c0e: the class and the picture)
     const V = G.stars.map(s => {
       const k = (p.know || {})[s.id] || {}, x = k.x301 || {}, own = s.owner === p.id && !gone, seen = own || k.seen >= 0 && k.explored, R = fought[p.id + ' ' + s.id], y = !own && s.nova > 1000 ? -1 : !seen ? 0 : year === 2000 ? 2000 : own && !(k.seen >= 0) ? year : Math.min(year, 2000 + 10 * k.seen), by = x.by || 0, ow = own ? p.id : k.owner != null ? k.owner : -1;
-      const g = own ? s.g : k.g, T = own ? s.t : k.t, metal = own ? s.metal : k.metal || 0, [cls, icon] = look(G, p, s, { seen, own, ow, g, metal, by }), r = new Rec();
+      const its = own && !(k.explored && k.g != null), g = its ? s.g : k.g, T = its ? s.t : k.t, metal = its ? s.metal : k.metal || 0, /* (their own star too by their record of it) */ [cls, icon] = look(G, p, s, { seen, own, ow, g, metal, by }), r = new Rec();
       r.w(0, y); if (seen || fresh) r.w(2, seen ? Math.round(g * 100) : 0).w(4, seen ? Math.round(T * 10) : 0).l(6, seen ? metal : 0); // (unseen: whatever was there)
       r.w(10, cls).w(12, icon).w(14, by).l(18, x.e16 || 0).l(22, x.e1a || 0).l(26, x.e1e || 0).l(30, x.e22 || 0).w(34, n(ow)).w(36, R ? num.get(R.id) : 0).l(38, x.pop || 0); if (R || fresh) r.w(16, R && R.re ? n(R.re.win) : -1); /* (who won there stays known when the battle's record is gone) */ if (fresh) r.w(42, 0).w(44, -1); return r;
     });
