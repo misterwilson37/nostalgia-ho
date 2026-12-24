@@ -1149,6 +1149,10 @@ function afterMsg(box, ctx) {
     const im = clock.querySelector('img');
     const want = TH().endTurnPic;
     if (im && api().A.img[want]) im.src = api().A.img[want];
+    // (drawn before the pictures have loaded, as when a game opens with no card, the 2.1's way with a file the 2.0 saved: the page's own
+    // clock face, so the Amiga's picture is put in once it has come)
+    if (!im) { let n = 0; const put = () => { if (!clock.isConnected) return; const s = api().A.img[TH().endTurnPic]; if (!s) { if (++n < 50) setTimeout(put, 100); return; }
+      clock.classList.add('pic'); clock.textContent = ''; clock.append(el('img', { src: s, alt: '' })); }; put(); }
     clock.setAttribute('aria-label', w('endTurn'));
   }
   // (2.1, Jake's captures: the Reports window, when open, lists the turn's reports from the start, in front of the card, which still

@@ -280,7 +280,9 @@ function reports20(HO, G, F, byBtl, warn) {
     // opening a game goes to this year's reports, from its "updated to the year" on (Windows FUN_10c0_0eca, FUN_10c0_14bd); the rest
     // are the Reports window's
     // (report 10's year: a word at +2 on a PC, as DOS 2.0 writes it; the long at +4 on the Amiga, which FUN_0010ecd8 reads)
-    const y10 = (x) => F.le ? x.w2 : (x.l4 || x.w2); // (the Amiga 2.1's long at +4, the 2.0's word at +2: reportBytes)
+    // (each Amiga program reads its own: the 2.0 the word at +2, FUN_0010e95a; the 2.1 the long at +4, FUN_0010fa1c, which a file the
+    // 2.0 saved holds as 0, so the 2.1 opens one with none of the year's reports and no year card, as the emulator shows, 24 Dec 2026)
+    const y10 = (x) => F.le ? x.w2 : V21() === true ? x.l4 : V21() === false ? x.w2 : (x.l4 || x.w2);
     let now = n; for (let k = 0; k < n; k++) if (R[k].code === 10 && y10(R[k]) === F.gms.year) { now = k; break; }
     for (let k = 0; k < n; k++) {
       const m = H2.reportOf(G, p.id, leBytes(reportBytes(R[k].raw, F.le)), 0, ref, bad); if (!m) continue;
@@ -466,6 +468,9 @@ function fleetTextA(d, n, de) {
 // A remake report back into the Amiga's record (code, +2, +4 and, from +8, words or a text): the remake writes each report in the DOS
 // 2.0's English (rules-dos), so this reads those texts as js/ho2-write.js recordOf does a PC's, with the Amiga's codes (a PC's less 1000)
 // and the Amiga's own fleet words. -> [code, w2, l4, words or text] or null
+// Which Amiga program the page is (js/skins/amiga21 sets HOAMIGA21): true the 2.1, false the 2.0, null with no Amiga skin (the headless
+// tools: the reader takes either field, the writer the 2.0's in German and the 2.1's otherwise, as before 24 Dec 2026)
+const V21 = () => { const w = typeof window !== 'undefined' ? window : null, s = w && w.HOSKINS && w.HOSKINS.current; return s === 'amiga21' ? true : s === 'amiga' ? false : null; };
 const digitsA = (t) => { const k = /K$/.test(t) ? 1000 : 1; return (+String(t).replace(/[^\d]/g, '') || 0) * k; };
 function recordA(HO, G, p, m, own, bnum, de) {
   const t = String(m.text || ''), rs = HO.rules(G), st = m.star != null ? m.star : -1; let r;
@@ -475,7 +480,7 @@ function recordA(HO, G, p, m, own, bnum, de) {
   const battle = m.battle != null ? bnum(m.battle) : 0;
   const TECH = ['Range', 'Speed', 'Weapons', 'Shield', 'Miniaturization'], wi = rs.welcome.findIndex(w => w[0] === t); if (wi >= 0 && wi < 2) return [wi, 0, 0, null]; // (the two credits every list begins with)
   if ((r = /^Your (\w+) Technology has reached level (\d+)\.$/.exec(t)) && TECH.includes(r[1])) return [2 + TECH.indexOf(r[1]), +r[2], 0, null];
-  if ((r = /^The game has been updated to the year (\d+)\.$/.exec(t))) return [10, +r[1], de ? 0 : +r[1], null];
+  if ((r = /^The game has been updated to the year (\d+)\.$/.exec(t))) return [10, +r[1], (V21() == null ? !de : V21()) ? +r[1] : 0, null]; // (the 2.0 writes 0 at +4, the 2.1 the year too: @0010e2d8's and @0010f364's callers)
   if (/^You have abandoned /.test(t)) return [7, st, 0, null];
   if ((r = /^(.*) destroyed your colony at /.exec(t))) return [9, st, battle, battle ? [who(r[1]), 0, battle] : null]; // (a meteor's gives no words: the ones that were there name someone)
   if (/ is not receiving sufficient funds to support itself\.$/.test(t)) return [11, st, 0, null];

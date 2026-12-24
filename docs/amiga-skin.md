@@ -706,9 +706,17 @@ the title screen. The same file was then opened in the English 2.1.
     1.05 with the 2001 disc's German text, private repo `audit/game-files-20/d31-german-2.1-1.05-open.png`, fb3f4524): the title
     "Spaceward Ho! V2.1 - Pilot in DEMARS im Jahre 2030", "Version 2.1" on the screen, the startup and the credit, the new-look
     gadgets, "Ein Betrachter (1/1) Späher"; the remake's `amiga21` in German matches its left side (panel, fleet list, totals,
-    Technik Ausgaben) within 19 pixels. **Open:** the 2.1 opens `D31.HO!` with its clock box and Nachrichten holding only the two
-    credit lines, in German as in English, where the 2.0 (and the remake in both versions) shows the year card and the year's
-    reports: why, from the 1.05's code, before building it; the 2.1's bookkeeping changes (a dying player's status 4 in the file, the
+    Technik Ausgaben) within 19 pixels. ~~Why the 2.1 opens `D31.HO!` with its clock box and no year card~~ **found and
+    built 24 Dec 2026**: opening a game goes to this year's reports from its "updated to the year" (report 10). The 2.0 finds it by
+    the year as a word at +2 (`FUN_0010e95a`) and posts it with +4 = 0 (callers of `FUN_0010e2d8`); the 2.1 finds it by the long at
+    +4 (`FUN_0010fa1c`) and posts the year in both (callers of `FUN_0010f364`). So a file the 2.0 saved opens in the 2.1 with none of
+    the year's reports and no card, in every language, and one the 2.1 saved opens in either with its card. `js/gamefile20.js` now
+    reads and writes by the version (`V21()`: the skin `amiga21` or `amiga`; the headless tools as before: either field read, the
+    year written but in German), and the skin puts the Amiga's End Turn picture in when the page drew its clock face first (no card
+    to show while the pictures load): the box matches the emulator's 2.1 pixel for pixel. **Open:** the 2.1's Nachrichten then holds
+    the two credit lines ("Spaceward Ho! Amiga Version 2.1 von Stefan Bebbo Franke.", "Grafiken von Howard Vives."), which the
+    remake doesn't show (where they come from, in the code, not read); a PC file in the 2.1 (its +4 after the byte swap) not read;
+    the 2.1's bookkeeping changes (a dying player's status 4 in the file, the
     token's range; not shown in play) not in the ruleset; the 2.1's clock box at opening.
   - ~~The 2.0's report card~~ **built 24 Dec 2026**: x 244-428, rows 164-242 (the remake had 243 and 166-244), its picture's clear
     edge over the window's grey where the 2.1's showed white, its text a row higher and "--mehr--" a pixel right and a row lower.
