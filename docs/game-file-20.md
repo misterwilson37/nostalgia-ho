@@ -199,6 +199,28 @@ files, or the files themselves chosen together (the first alone will do: the rep
 So `js/ho-palm-save.js` turns the databases into a file of 5.0.5's and back, and `js/ho5-save.js` does the rest. All of the program's own files at hand come back byte for byte. A file written from nothing was installed in the real program (CloudPilot):
 it opened and played on, each turn as in the remake.
 
+## iOS and Android (24 Dec 2026, `js/ho-ios-save.js`)
+
+**Made from the code: no file of either app's own has been seen yet.** Each game is one file of the app's Documents, `<number>.game` (the number is the second the galaxy was made in), written by `+[SavedGameData saveGame:]` (`FUN_10003c1cc`, `FUN_10003a85c`,
+`FUN_100039fc8`, `FUN_10003b960`) and read by `FUN_10003c2c8` and `FUN_10003aa24`. Android's (`CPlayer::GetPlayerBlock` and the rest) is the same record, and the file doesn't say which app wrote it: the page opens it under Android's rules in the Android look, else iOS's.
+
+The records are 5.0.5's (above), with these differences:
+
+- the low byte first in every number, and nothing is packed;
+- **the front**: 1 (word), the year (long), people, players (words); a name for each player (0x30: 5.0.5's 0x2c, then the player's number, a long); the settings (0x48); the computers' names (8 of 0x20) and sexes (0x148 in all). No padding to 0x2800;
+- then the galaxy (its length, a long, then 0x86 + 0x24 for each star + 2 spare bytes); the number of players, and for each a length and the player; the number of battles, and for each its number, year and length (longs) and the battle;
+- **a player**: 5.0.5's 0x1e bytes (both lengths the unpacked one), his record, 2 spare bytes. The record has his number (a long) after his name, at +0x2c, so everything after it is 4 further on and the fixed part is 0x1134;
+- **a ship type** (the player's, and in a battle) has its class in 4 bytes, so the five levels, "scrapped" and the byte after it are 2 further on; from +0x10 it is 5.0.5's.
+
+So `js/ho-ios-save.js` turns the file into one of 5.0.5's and back, and `js/ho5-save.js` does the rest. **How it was checked:** the width of every number in every record (612 in a player's, 314 in the others) against the reads of the reader that was
+proved on 5.0.5's own files; every place in the lists against the offsets both apps' decompiles use; 130 of 5.0.5's own files put into this form and back (only the bytes 5.0.5 leaves unset in a ship type differ); and three games begun in the remake under the apps' rules, written, read and
+played on 46 times with every field the same (`node tools/saves-check.js 45 --only=ios`, `--only=android`). In the browser: opened in both looks and in the Mac's, saved again untouched, byte for byte. **Not checked:** a real file, and a real app opening ours.
+
+**Getting a real one (iPhone or iPad).** On the title screen tap the name, "Ho!": a mail opens with every saved game attached, up to 50 (`-[WelcomeScene email]`; it needs Mail set up). It is addressed to the game's makers, so change the address to your own. In the Saved Games
+list, holding "Ho!" for 3 seconds adds "Email game" for one game. The Android app has no such tap. Neither app has a way to bring a file in: it goes in the app's Documents folder with a backup tool.
+
+**Opening one** shows the report that was on the screen, or none when all were read (player +0x15c, `-[TurnMessageLayer updateMessageState]` 0x10001cde0), as 5.0.5; the remake does so in both apps' rules now, where it had put "Welcome back" over the year's reports.
+
 ## Mac 4.0.1 (24 Dec 2026, `js/ho4-save.js`)
 
 4.0.5's file with an older number, which each program insists on (`OpenMailboxFile`, 4.0.1 @143490). `moved401` turns one into the other's shape and back; from there it is 4.0.5's reader and writer. A game that came from 4.0.1 goes back to it.

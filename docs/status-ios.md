@@ -72,7 +72,7 @@ screenshot beside the crop. Zoom on each part. `HOVIEW()` gives the map's number
 
 This file was written 29-30 Nov and lost in the 3 Dec history squash; it came back on 7 Dec (`docs/STATUS.md`). The display audit is
 finished (`node tools/display-audit.js ios`: 5,044 routines, 0 open, 0 gaps). 9 Dec 2026: Android's windows compared with the Fire shots and
-New Game's rows settled (both above), Scrap's order, the start star and the opening income (below). Open: the items under "Open" below (the Fire's type among them; its gear list's size found and fixed 20 Dec 2026). Not captured at all: the Hall of Fame, Master Points, Help (the iPhone layout was captured and compared 16 Dec 2026, above). Jake's Android issues A1 (the panel's lines drawn
+New Game's rows settled (both above), Scrap's order, the start star and the opening income (below). **24 Dec 2026:** the apps' saved games open and are written (`js/ho-ios-save.js`), and a game opens at the report it was saved on. Open: a real `.game` file to check that with (`docs/game-file-20.md`, "iOS and Android", says how to get one); the items under "Open" below (the Fire's type among them; its gear list's size found and fixed 20 Dec 2026). Not captured at all: the Hall of Fame, Master Points, Help (the iPhone layout was captured and compared 16 Dec 2026, above). Jake's Android issues A1 (the panel's lines drawn
 over windows: the port's bug, kept as released 9 Dec, patch `windowsOnTop`), A2 (battle windows taller than the screen) and A5 (settled 9 Dec: the reports list and the battle planet's line are the game as made) are in `docs/issues-505-android.md`.
 
 ## Open (found, not changed)

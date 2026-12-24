@@ -69,8 +69,12 @@ for (const c in SAID) R[+c + 0x10] = [SAID[c], m('m9024', 0, quiet)];
 R[0x42a] = ['p', m('m9024', 0, quiet)];
 // one report's 48 bytes as [words, options], or null for one this doesn't know. X: { G, to (the program's player as the remake's) }
 const PALM3 = ['Click the G button to see the Galaxy, click the $ button to see the Spendingscreen and click the H button to see these messages.', 'Fleets appear as icons next to your planets. To send a fleet to another planet, select it and then drag it to the new planet.', 'Play with the spending bars. Conquer the galaxy. Gain ranks to unlock more game options. Enjoy.'];
-const hints = () => now === 'palm' ? PALM3.concat(RS().hintTexts) : HO.DATA.hints || []; // (report 500's words by their number: the Palm has its own, tSTL 6021)
-function reportOf(X, p, r) {
+const IOS3 = ['Tap here to make this message go away. Tap on the End Turn button to complete the turn.', 'Fleets appear as dots next to your planets. To move a fleet, select a star. Drag the ship to send it to another star.', 'Play with the spending bars. Conquer the galaxy. Gain ranks to brag to your friends. Enjoy.'];
+const hints = () => now === 'palm' ? PALM3.concat(RS().hintTexts) : /^(ios|android)$/.test(now) ? IOS3.concat(RS().hintTexts) : HO.DATA.hints || []; // (report 500's words by their number: the Palm has its own, tSTL 6021)
+// (iOS and Android put every report's words through their own: straight quotes, their "™" and "•", their millions; rs.msgText)
+const inWords = (G, t) => RS().msgText ? RS().msgText(G, t) : t;
+function reportOf(X, p, r) { const q = wordsOf(X, p, r); return q && [inWords(X.G, q[0]), q[1]]; }
+function wordsOf(X, p, r) {
   const d = view(r), G = X.G, code = d.getInt16(0), a = d.getInt16(2), b = d.getInt32(4), num = (n) => HO.num505(n), who = (n) => G.players[X.to(n)], star = (n) => G.stars[n], c = (k) => d.getInt16(8 + 2 * k), metal = (k) => num(c(k) * 32768 + c(k + 1));
   if (code === 500) return hints()[a - 1] ? [hints()[a - 1], { icon: 'm9049', quiet: true, hint: true }] : null; if (code === 1000 || code === 1002) return [HO.report(code - 999), { icon: code === 1000 ? 'm9031' : 'm9032', sound: 7001 }];
   if (code === 0x43d) { const k = TECHS[a]; return k ? [`Your ${{ range: 'Range', speed: 'Speed', weapons: 'Weapons', shields: 'Shields', mini: 'Miniaturization' }[k]} technology just jumped to ${b}.`, { icon: 'm900' + [5, 6, 7, 8, 3][a], sound: 7007, tech: k }] : null; }
@@ -94,7 +98,7 @@ function reportOf(X, p, r) {
   const e = SAID[code] ? [SAID[code]] : R[code]; if (!e) return null; let bad = false, first = at && /S/.test(e[0]) ? at : null;
   const args = [...e[0]].map(k => {
     const sid = k === 'S' ? a : k === 's' ? b & 0xffff : k === 'h' ? b >>> 16 : null; if (sid != null) { const q = star(sid); if (!q) bad = true; else if (!first) first = { star: q.id }; return q ? q.name : ''; }
-    if ('PpQ'.includes(k)) { const q = who(k === 'P' ? a : k === 'p' ? b : c(0)) || (k === 'p' && code >= 0x41f && code <= 0x42e && b >= X.nP && b < X.nP + 3 ? { name: HO.fixed(G, 'groupNames') ? GROUPS[b - X.nP] : '' } : null); if (!q) bad = true; return q ? q.name : ''; }
+    if ('PpQ'.includes(k)) { const q = who(k === 'P' ? a : k === 'p' ? b : c(0)) || (k === 'p' && code >= 0x41f && code <= 0x42e && b >= X.nP && b < X.nP + 3 ? { name: now !== 'original' || HO.fixed(G, 'groupNames') ? GROUPS[b - X.nP] : '' } : null); if (!q) bad = true; return q ? q.name : ''; }
     if (k === 'G') { if (a === X.nP) return 'You'; if (a === -1) return 'No One'; const q = who(a); if (!q) bad = true; return q ? q.name : ''; } if (k === 'B') { const q = star(c(0)); if (!q) bad = true; return q ? q.name : ''; }
     return k === 'N' ? num(b) : k === 'A' ? num(a) : k === 'W' ? String(a) : k === 'L' ? String(b) : k === 'D' ? num(c(0)) : k === 'T' ? cstr(r, 8, 0x28) : '';
   });
@@ -257,27 +261,27 @@ function pack(b) {
 const checksum = (raw, rows) => { const d = view(raw), l = (o) => d.getUint32(o - 8); let v = l(0x38) + l(0x3c) + l(0x48) + l(0x58) + d.getUint16(0x8e - 8); for (let k = 0; k < 5; k++) v += d.getInt16(0x60 + 2 * k); for (let i = 0; i < rows; i++) v += d.getUint32(REC + ROW * i + 8) + d.getUint32(REC + ROW * i + 0xc); return v | 0; }; // (+0x111c, FUN_1007b410)
 
 // a report back into its 48 bytes: the words are looked for among the reports' own (R), then read again as a check. X as reportOf's, with bno(the remake's battle) its number in the file
-const TOK = { S: 'a', s: 'b', h: 'b', P: 'a', p: 'b', Q: 'c', G: 'a', B: 'c', N: 'b', A: 'a', W: 'a', L: 'b', D: 'c', T: 't' }; let RE = null;
-const figure = (t) => { const k = /K$/.test(t) ? 1000 : 1; return (+String(t).replace(/[^\d]/g, '') || 0) * k * (/^-/.test(t) ? -1 : 1); };
+const TOK = { S: 'a', s: 'b', h: 'b', P: 'a', p: 'b', Q: 'c', G: 'a', B: 'c', N: 'b', A: 'a', W: 'a', L: 'b', D: 'c', T: 't' }; let RE = null, REof = null; // (REof: whose wording they were made for)
+const figure = (t) => { const k = /K$|\.\d{3}M$/.test(t) ? 1000 : 1; return (+String(t).replace(/[^\d]/g, '') || 0) * k * (/^-/.test(t) ? -1 : 1); };
 const shape = (t) => new RegExp('^' + t.replace(/[.*+?^${}()|[\]\\]/g, '\\$&').replace(/\u0001/g, '(.*?)') + '$', 's');
 function recordOf(X, p, m) {
   const t = String(m.text || ''), G = X.G, r = new Uint8Array(REPORT), d = view(r), star = (n) => G.stars.findIndex(s => s.name === n), who = (n) => G.players.findIndex(q => q.name === n), bno = m.battle != null ? X.bno(m.battle) : null;
   const good = () => { const q = reportOf(X, p, r); return q && q[0] === t; }, put = (code, a, b, c) => { r.fill(0); d.setInt16(0, code); d.setInt16(2, a); d.setInt32(4, b | 0); if (typeof c === 'string') r.set(str8(c, 0x28), 8); else (c || []).forEach((v, k) => d.setInt16(8 + 2 * k, v)); return good() ? r : null; };
   const cut = (n) => [n >> 15, n & 0x7fff]; let k, q; // (a quantity in the record's words: 32768s and the rest)
   if (now === 'palm' && /^Palm OS version by/.test(t)) return put(0x487, 0, 0);
-  k = hints().indexOf(t); if (k >= 0) return put(500, k + 1, 0); if (m.hint) return null;
-  for (const c of [1000, 1002]) if (t === HO.report(c - 999)) return put(c, 0, 0);
+  k = hints().findIndex(h => inWords(G, h) === t); if (k >= 0) return put(500, k + 1, 0); if (m.hint) return null;
+  for (const c of [1000, 1002]) if (t === inWords(G, HO.report(c - 999))) return put(c, 0, 0);
   if ((q = /^Your (\w+) technology just jumped to (\d+)\.$/.exec(t))) return put(0x43d, ['Range', 'Speed', 'Weapons', 'Shields', 'Miniaturization'].indexOf(q[1]), +q[2]);
   if (m.tech && TECHS.includes(m.tech) && TECHS.indexOf(m.tech) < 5) { k = 0x3eb + TECHS.indexOf(m.tech); for (let a = 1; a < 21; a++) if (put(k, a, 0)) return r; return (q = /(\d+)\.$/.exec(t)) ? put(k, +q[1], 0) : null; }
   if ((q = /^(?:You have|(.*) has) explored (.*)\. Gravity: (\d+)\.(\d\d)G\. Temp: (-?)(\d+)\.(\d)\u00b0F\. Metal: (.*)\.$/.exec(t))) { const h = Math.round(p.homeT * 10); return put(q[1] ? 0x40a : 0x409, star(q[2]), q[1] ? who(q[1]) : 0, [+q[3] * 100 + +q[4], (q[5] ? -1 : 1) * (+q[6] * 10 + +q[7]) - 720 + h, h, ...cut(figure(q[8]))]); }
   if (m.star != null && (m.battle != null || /lost \d+ of your ships|fight a battle/.test(t))) {
     const c = [0x3f3, 0x40e, 0x40c, 0x40d, 0x47f], n = bno || 0, us = [0, 1, 2]; if (put(0x47f, m.star, n)) return r;
-    for (const x of c.slice(0, 2)) { const e = shape(x === 0x3f3 ? HO.report(x - 999, '\u0001', '\u0001', '\u0001', '\u0001', '\u0001', '\u0001', '\u0001') : HO.report(x - 999, '\u0001', '\u0001', '\u0001', '\u0001', '\u0001', '\u0001', '\u0001')).exec(t); if (e) for (const s of [1, 2]) if (put(x, m.star, n, [who(x === 0x3f3 ? e[1] : e[2]), +e[4], +e[6], ...cut(figure(e[7])), s])) return r; }
-    for (const x of c.slice(2, 4)) { const e = shape(HO.report(x - 999, '\u0001', '\u0001', '\u0001', '\u0001', '\u0001', '\u0001')).exec(t); if (e) for (const s of [1, 2]) if (put(x, m.star, who(e[5]), [+e[4], +e[6], n, s])) return r; }
+    for (const x of c.slice(0, 2)) { const e = shape(inWords(G, HO.report(x - 999, '\u0001', '\u0001', '\u0001', '\u0001', '\u0001', '\u0001', '\u0001'))).exec(t); if (e) for (const s of [1, 2]) if (put(x, m.star, n, [who(x === 0x3f3 ? e[1] : e[2]), +e[4], +e[6], ...cut(figure(e[7])), s])) return r; }
+    for (const x of c.slice(2, 4)) { const e = shape(inWords(G, HO.report(x - 999, '\u0001', '\u0001', '\u0001', '\u0001', '\u0001', '\u0001'))).exec(t); if (e) for (const s of [1, 2]) if (put(x, m.star, who(e[5]), [+e[4], +e[6], n, s])) return r; }
     return null;
   }
-  if ((q = /^(.*) says, “I like planets that are (\d+)\.(\d\d)G and (-?)(\d+)\.(\d)/.exec(t))) { const f = who(q[1]), o = G.players[f]; if (o) for (const g of [Math.round(o.homeG * 100), trunc((+q[2] * 100 + +q[3]) * Math.round(p.homeG * 100) / 100)]) for (const x of [0, 1, -1]) if (put(0x41a, g + x, f, [(q[4] ? -1 : 1) * (+q[5] * 10 + +q[6]) - 720 + Math.round(p.homeT * 10)])) return r; return null; }
-  if (!RE) RE = Object.entries(R).concat(Object.entries(SAID).map(([c, k]) => [c, [k, {}]])).map(([c, e]) => ({ c: +c, k: [...e[0]], icon: e[1].icon, re: shape(HO.report(+c - 999, ...[...e[0]].map(() => '\u0001'))) }));
+  if ((q = /^(.*) says, [“"]I like planets that are (\d+)\.(\d\d)G and (-?)(\d+)\.(\d)/.exec(t))) { const f = who(q[1]), o = G.players[f]; if (o) for (const g of [Math.round(o.homeG * 100), trunc((+q[2] * 100 + +q[3]) * Math.round(p.homeG * 100) / 100)]) for (const x of [0, 1, -1]) if (put(0x41a, g + x, f, [(q[4] ? -1 : 1) * (+q[5] * 10 + +q[6]) - 720 + Math.round(p.homeT * 10)])) return r; return null; }
+  if (!RE || REof !== inWords(G, '“•')) RE = Object.entries(R).concat(Object.entries(SAID).map(([c, k]) => [c, [k, {}]])).map(([c, e]) => ({ c: +c, k: [...e[0]], icon: e[1].icon, re: shape(inWords(G, HO.report(+c - 999, ...[...e[0]].map(() => '\u0001')))) })), REof = inWords(G, '“•');
   const fit = RE.filter(e => (e.icon === m.icon || SAID[e.c]) && e.re.test(t)).concat(RE.filter(e => e.icon !== m.icon && !SAID[e.c] && e.re.test(t)));
   for (const e of fit) {
     const g = e.re.exec(t).slice(1), v = { a: 0, b: 0, c: [] }; let bad = false; // (the words come in the report's order, which is the arguments')
@@ -423,5 +427,6 @@ async function write(G, MAC) {
   let bytes, big = false; try { bytes = MAC.disk(f, base); } catch (e) { big = true; bytes = MAC.toMacBinary(f); }
   return { name: base + (big ? '.bin' : '.dsk'), bytes, file: f, warn: r.warn, big };
 }
-return { convert, compose, find, pieces, is, expand, pack, checksum, reportOf, eventOf, keep, kept, write, b64, un64, pipe, TYPE, CREATOR };
+const wordy = (code) => !!(R[code] && R[code][0].includes('T')); // (a report whose 40 bytes are words, not numbers)
+return { convert, compose, find, wordy, pieces, is, expand, pack, checksum, reportOf, eventOf, keep, kept, write, b64, un64, pipe, TYPE, CREATOR };
 });

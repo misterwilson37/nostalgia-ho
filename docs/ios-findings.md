@@ -119,7 +119,7 @@ alliance, luck and nova rules. What iOS changes is the interface and what comes 
 | Auto play | the Auto button | a window: Computer Play For Me / Just End My Turns Only / Play One Turn, stop when something interesting happens, click through messages every n seconds; the computer's turn as 5.0.5's Auto (aggressiveness = Friendly-Aggressive / 10, colonies defended = Dig In-No Defense) | CONFIRMED | `-[SimpleServer computerPlayMyTurn]` 0x100090628, `AutoPlayLayer` |
 | Sound 7006 (ship built) | a sound | "Ship Building.wav", 268 bytes, all but silent | CONFIRMED | the bundle |
 | The interface's random numbers | the clock's (`FUN_10054d40`) | `rand() >> 4` (`0x10003cb08`) | CONFIRMED | CMiscUtilsPhone slot +0x30 |
-| Saved games | one file | several (`<creation time>.game` folders: meta.bin, galaxy.bin, player%d.bin, battle%d.bin), e-mailed as attachments | CONFIRMED | `SavedGameData`, `sub_100098b1c` |
+| Saved games | one file | several, each one file, `<creation time>.game` (`FUN_10003c1cc`; the folders with meta.bin, galaxy.bin, player%d.bin and battle%d.bin are only `saveGameServer:`'s, corrected 24 Dec 2026), e-mailed as attachments; laid out in `docs/game-file-20.md`, "iOS and Android" | CONFIRMED | `SavedGameData`, `sub_100098b1c` |
 
 Nothing else that changes play was found. In particular these were checked and are
 **the same as 5.0.5** (CONFIRMED unless marked):
