@@ -1933,9 +1933,9 @@ function pass2_505(G) {
     for (const q of G.players) {
       E.deliverCanned(G, p.id, [q]);
       for (const m of q.said505 || []) if (q !== p && m.to.includes(p.id)) {
-        if (p.human) E.msg(G, p.id, m.text, { icon: m.icon, quiet: true, chat: true });
+        E.msg(G, p.id, m.text, Object.assign({ icon: m.icon, quiet: true, chat: true }, p.human ? null : { own: ownOf505(p, q, m) }));
         (p.news = p.news || []).push(Object.assign({}, m.news));
-      }
+      } else if (q === p) E.msg(G, p.id, toldOf505(G, m), { icon: 'm9024', quiet: true, own: ownOf505(p, q, m) }); // (the sender is told of each too, its code + 0x10)
     }
     gifts505(G, p);
     // CONFIRMED (@10073190-10073220): "Warning! After supporting your
@@ -1994,6 +1994,10 @@ function gifts505(G, p) {
 // “Thank You!”"). The window offers none of the messages that do something
 // when they arrive ("I own", "Look at", "I like planets ..."): only the
 // computers send those (js/ai-original.js say).
+// what a computer is told of its own message (FUN_10072a10 @10073298 on): to everyone, the name as cannedChat's told has it
+const toldOf505 = (G, m) => E.report(m.code + 0x10 - 999, m.all ? (G.rules === 'original' && !E.fixed(G, 'groupNames') ? '' : 'Everyone') : (G.players[m.to[0]] || { name: '' }).name, m.arg); // (to nobody, -1: a colony several players destroyed, FUN_10087530 @0x3f3; nobody gets it, the list notes it)
+// (what the words don't show, for the saved file: whom it went to when to everyone, then the message's own two numbers, FUN_100880f0's callers: who asks, whom it is to, or the gravity and temperature)
+const ownOf505 = (p, q, m) => m.code === 0x41a ? [0, m.news.g, m.news.t] : m.code === 0x414 || m.code === 0x415 ? [0, q.id] : m.code >= 0x417 && m.code <= 0x419 ? [m.to[0] < 0 ? -1 : 0, m.to[0]] : m.all ? [0] : undefined;
 function canned505(o) {
   o = o || {};
   const groups = o.groups || [['all', 'Everyone'], ['allies', 'Allies'], ['buddies', 'Best Buddies']];
@@ -2129,7 +2133,7 @@ function income505(G, p) {
 // 2026 the engine did it on arrival, before it: rs.exploresInPass2).
 function explore505(G, p, sid) {
   const was = know(G, p, sid).explored;
-  observe(G, p, sid); if (!was) E.exploreMsg(G, p, G.stars[sid]);
+  observe(G, p, sid); if (!was) E.exploreMsg(G, p, G.stars[sid], true);
   return !was;
 }
 // CONFIRMED (FUN_10077aa0): first each star's tanker fuel: 200 a Tanker of
@@ -2204,10 +2208,10 @@ function colonizeExplore505(G, p) {
     const label = fleetWords505(G, f, true), next = G.stars[stops[0]], fin = G.stars[stops[stops.length - 1]];
     if (!departs505(G, f)) {
       if (short[sid]) rep(G, p, 0x480, [label, s.name], { icon: 'm9038', star: sid, quiet: true });
-      else if (f.fuel >= fleetMaxRange(G, f) && fleetMaxRange(G, f) < distance(G, s, next)) rep(G, p, 0x484, [label, next.name], { icon: 'm9038', star: sid });
-      else rep(G, p, 0x3fe, [label, next.name], { icon: 'm9038', star: sid, quiet: true });
+      else if (f.fuel >= fleetMaxRange(G, f) && fleetMaxRange(G, f) < distance(G, s, next)) rep(G, p, 0x484, [label, next.name], { icon: 'm9038', star: sid, star2: next.id });
+      else rep(G, p, 0x3fe, [label, next.name], { icon: 'm9038', star: sid, star2: next.id, quiet: true });
     } else if (!colonized && !newly && !(know(G, p, sid).by505 === Y)) {
-      rep(G, p, f.arrived505 ? 0x400 : 0x481, [label, s.name, fin.name], { icon: 'm9038', star: sid, quiet: true });
+      rep(G, p, f.arrived505 ? 0x400 : 0x481, [label, s.name, fin.name], { icon: 'm9038', star: sid, star2: fin.id, quiet: true });
     }
   }
   for (const sid of colSlots505(G, p)) explore505(G, p, sid);
@@ -3510,4 +3514,13 @@ Object.defineProperty(E.RULESETS.original, 'hintTexts', { enumerable: false, con
 // report 500's picture, 9049 (FUN_1009d670, as for the first messages' hints: welcome505); the remake had the envelope (9024) until 16 Dec 2026. Not enumerable, as hintTexts.
 Object.defineProperty(E.RULESETS.original, 'hintAfterYear', { enumerable: false, configurable: true, value: true });
 Object.defineProperty(E.RULESETS.original, 'hintIcon', { enumerable: false, configurable: true, value: 'm9049' });
+// A computer gets the reports a person does (FUN_10071180 is called for every player; its record in the file has them, js/ho5-save.js): kept for the
+// file alone, [what it says, the star, the battle, whom a message's words are about, the picture, the technology, a second star], the newest 90 at least. The hint
+// after "Year" goes to every player too (above); the program draws it with the system's own random numbers, so which one it is here is only a
+// number that stays the same (the hint's number stands in place of the words). Not enumerable, as hintTexts; js/rules-palm.js and js/rules-ios.js take it.
+Object.defineProperty(E.RULESETS.original, 'tellComputer', { enumerable: false, configurable: true, value(G, p, text, o) {
+  const L = p.told301 || (p.told301 = []), rs = E.rules(G), add = (r) => { while (r.length > 1 && r[r.length - 1] == null) r.pop(); if (L.length >= 100) L.splice(0, 10); L.push(r); }; o = o || {};
+  add([rs.msgText ? rs.msgText(G, text) : text, o.star ?? null, o.battle ?? null, o.own || null, o.icon || null, o.tech || null, o.star2 ?? null]);
+  const y = /^Year (\d+):$/.exec(text); if (y && G.opts.hints !== false) add([4 + (y[1] / 10 * 7 + p.id * 13) % rs.hintTexts.length]);
+} });
 })(this);

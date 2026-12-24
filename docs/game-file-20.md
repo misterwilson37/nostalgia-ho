@@ -588,6 +588,8 @@ year, Auto Play giving the human's orders; the remake opens each save, plays the
 five games (2000 to 2700 or 2930, 4 to 7 players, dice at 0, 1/4, 1/2, 3/4 and the top) are all exact**, and so are 372 players' years of technology standings in the graph. The comment at the top of the tool lists the few bytes not
 compared. What it found is in `docs/status-mac405.md`, "Found by playing the same saves in both".
 
+**(5.0.5's, the Palm's, iOS's and Android's computers' reports: kept and written too since 24 Dec 2026, `docs/status-505.md`, item 32.)**
+
 **4.0.5's and 4.0.1's computers' reports, later on 24 Dec 2026.** The comparison looked only at those a computer answers, and so hid that the remake wrote no others; the programs give a computer all a person gets, as 3.0.1 does. They are kept
 (`p.told301`, `rs.tellComputer`), written and compared whole now, in order, in all eight sets of the 4.0 games (1,087 turns, all exact: `node tools/save-turns.js 405 win405 mac401 405p win405p mac401p 405o 405n`). Two faults came out, which a person's list had too:
 
