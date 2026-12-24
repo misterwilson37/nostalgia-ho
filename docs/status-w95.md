@@ -43,6 +43,9 @@ All twelve units are done, the display audit is finished (`node tools/display-au
      were a pixel out and "more..." two, now at the capture's rows (12, 7, 56). 302 of its 14,615 pixels still differ, all in the letters.
    - The Report window: not changed. The program opens it unless the player closed it (`reportVisible`, default 1, read at start with
      `techVisible`), and crops 007 and 008 show it at the first turn with the report bubble behind it. Asked Jake what he saw.
+5. ~~**Its saved games** read and written~~ done 24 Dec 2026 (`js/ho4-save.js`; `docs/game-file-20.md`, "Windows 95 4.0.5"). **Open, found with them:** the program passes over satellites when it places a new fleet in its list
+   (`FUN_00415db0`), so a satellite fleet can stand behind a later class; the files keep that order, but the remake's turn and fleet lists go by class (`fleetList`, `js/rules-405.js`).
+
 Not shown by choice: the Open Game file window, Chat and the take-over windows (network play only), "Save changes?" (the remake
 keeps the game as it goes). **22 Dec 2026 (DOSBox-X):** the Open Game file window and New Game's Save As captured (private repo `audit/win-4.0.5/dosbox-x-22dec/`); "Save changes?" not seen in a solo game (see below).
 

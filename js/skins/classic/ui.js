@@ -6247,9 +6247,9 @@ const MACWHY = {
 };
 // a game read from an original's file keeps that file with it, so that it can be written back with nothing lost (js/ho2-write.js); a browser that can't pack it goes on without
 const withFile = (g, file) => window.HO2WRITE ? window.HO2WRITE.keep(g, file, { name: lsGet('ho5.name') || '' }).catch((e) => { console.warn(e); return g; }) : Promise.resolve(g);
-function macFile(u, name, next) { // next(null): not a Mac's
-  window.HOMACSAVE.find(u, name).then(({ games, problem }) => {
-    const open = (x) => { let g; try { g = window.HO2SAVE.convert(x.game, { name: lsGet('ho5.name') || '' }).G; } catch (e) { console.warn(e); toast(e.empty ? 'Nobody has joined the game in that file yet. Join it in the original first.' : 'That file isn’t a saved game this remake can read.'); return; } withFile(g, x.file).then(() => next(HO.save(g), x.game.rules === '12' ? 'mac12' : x.game.rules === '301' ? 'mac301' : x.game.rules === 'mac405' ? 'mac405' : 'mac20')); if (x.game.sh4 && !x.game.history && x.year > 2000) toast('The game’s battles and graphs weren’t found: they are in its History file. Open the disk both files are on, or a zip of the two.'); };
+function macFile(u, name, next, more) { // next(null): not a Mac's (or Windows 4.0.5's); more: the files chosen with it, [{ name, data }]
+  window.HOMACSAVE.find(u, name, more).then(({ games, problem }) => {
+    const open = (x) => { let g; try { g = window.HO2SAVE.convert(x.game, { name: lsGet('ho5.name') || '' }).G; } catch (e) { console.warn(e); toast(e.empty ? 'Nobody has joined the game in that file yet. Join it in the original first.' : 'That file isn’t a saved game this remake can read.'); return; } withFile(g, x.file).then(() => next(HO.save(g), x.game.rules === '12' ? 'mac12' : x.game.rules === '301' ? 'mac301' : x.game.rules === 'mac405' ? 'mac405' : x.game.rules === '405' ? 'win405' : 'mac20')); if (x.game.sh4 && !x.game.history && x.year > 2000) toast(x.game.rules === '405' ? 'The game’s battles and graphs weren’t found: they are in its History file. Choose both files together, or a zip of the two.' : 'The game’s battles and graphs weren’t found: they are in its History file. Open the disk both files are on, or a zip of the two.'); };
     if (problem) return toast(MACWHY[problem]);
     if (!games.length) return next(null);
     if (games.length === 1) return open(games[0]);
@@ -6257,9 +6257,12 @@ function macFile(u, name, next) { // next(null): not a Mac's
       el('ul', { style: 'list-style: none; margin: 10px 0 0; padding: 0;' }, ...games.map(x => el('li', { class: 'sgame', style: 'margin: 0 0 8px;' }, el('button', { type: 'button', class: 'sopen', translate: 'no', onclick: () => { closeModal(); open(x); } }, el('b', null, document.createTextNode(x.name)), ' ', el('span', null, String(x.year))))))), { cls: 'small' });
   }).catch((e) => { console.warn(e); toast('That file isn’t a saved game this remake can read.'); });
 }
+// (f: a file, or the list chosen: 4.0.5's game and its History are two)
 function gameFile(f, next) {
-  f.arrayBuffer().then((b) => {
-    const u = new Uint8Array(b), O = window.HO2SAVE, A = window.HOGameFile20;
+  const L = f instanceof File ? [f] : [...f];
+  Promise.all(L.map(f => f.arrayBuffer())).then((B) => {
+    const all = L.map((f, i) => ({ name: f.name || '', data: new Uint8Array(B[i]) })), is = (x) => x.data.length > 0x1c00 && x.data[0] === 1 && x.data[1] === 0x95, at = Math.max(0, all.findIndex(is)), more = all.filter((x, i) => i !== at), f = L[at];
+    const u = all[at].data, O = window.HO2SAVE, A = window.HOGameFile20;
     // an Amiga 2.0 or 2.1 game file (its text line ends LF where a PC's has CR LF): js/gamefile20.js, which writes them too
     if (A && u.length > 0x30 && u[0x1c] === 0x0a && O && O.is(u)) {
       let g; try { g = A.toGame(HO, u, {}); } catch (x) { console.warn(x); toast('That game file couldn’t be read.'); return; }
@@ -6267,7 +6270,7 @@ function gameFile(f, next) {
     }
     if (!O || !O.is(u)) {
       const text = () => u.subarray(0, 4096).includes(0) ? toast('That file isn’t a saved game this remake can read.') : next(new TextDecoder().decode(u), false);
-      return window.HOMACSAVE ? macFile(u, f.name || '', (t, old) => t == null ? text() : next(t, old)) : text();
+      return window.HOMACSAVE ? macFile(u, f.name || '', (t, old) => t == null ? text() : next(t, old), more) : text();
     }
     let g; try { g = O.convert(u, { name: lsGet('ho5.name') || '' }).G; } catch (x) { console.warn(x); toast(x.empty ? 'Nobody has joined the game in that file yet. Join it in the original first.' : 'That file isn’t a saved game this remake can read.'); return; }
     withFile(g, u).then(() => next(HO.save(g), O.from(u)));
@@ -6276,8 +6279,8 @@ function gameFile(f, next) {
 function openSavedGames(id) {
   id = id || rulesId();
   const S = screensOf(id) || {}, L = savedGames(id);
-  const fileIn = el('input', { type: 'file', hidden: true, onchange: (e) => {
-    const f = e.target.files[0]; if (!f) return;
+  const fileIn = el('input', { type: 'file', multiple: true, hidden: true, onchange: (e) => {
+    const f = [...e.target.files]; if (!f.length) return;
     gameFile(f, (t, old) => { if (old) return importPlain(t, old); withUnlocked(t, (t) => { try { HO.load(t); } catch (x) { toast('That file isn’t a saved game this remake can read.'); return; } localStorage.setItem('ho5.save', t); closeScreen(); continueGame(); }); });
   } });
   const open = (g) => { if (G) save(); localStorage.setItem('ho5.save', g.data); closeScreen(); continueGame(); };
@@ -6582,21 +6585,21 @@ function exportGame() {
       closeModal(); downloadBytes(bytes, galaxy.toUpperCase() + '.HO!');
       toast('Saved as an Amiga game file: the Amiga’s Spaceward Ho! 2.1 opens it.');
     } }, 'Save as an Amiga game file (.HO!)')) : null,
-    // the game as a saved game of the program itself: Mac 1.2, 2.0.1, 3.0.1 and 4.0.5's on a disk image, DOS and Windows 2.0's NAME.HO! (js/ho2-write.js, docs/game-file-20.md)
+    // the game as a saved game of the program itself: Mac 1.2, 2.0.1, 3.0.1 and 4.0.5's on a disk image, DOS and Windows 2.0's NAME.HO!, Windows 4.0.5's two files in a zip (js/ho2-write.js, docs/game-file-20.md)
     window.HO2WRITE && window.HO2WRITE.KINDS[G.rules] ? el('p', { class: 'note' }, el('button', { type: 'button', class: 'quiet', onclick: () => {
       const pc = G.rules === 'dos';
       window.HO2WRITE.write(G, { win: document.documentElement.dataset.os === 'win31' }).then((o) => {
         closeModal(); downloadBytes(o.bytes, o.name);
-        toast(o.warn.length ? 'Saved for the original, but it has no words for some of your reports, so they were left out.' : pc ? 'Saved for the original: Spaceward Ho! 2.0 for DOS and Windows opens it.' : G.rules === 'mac405' ? 'Saved for the original: open the disk in a Mac emulator, copy both files into the folder of Spaceward Ho! 4.0.5, then open the game there.' : G.rules === '301' ? 'Saved for the original: open the disk in a Mac emulator, then the game with Spaceward Ho! 3.0.1.' : G.rules === '12' ? 'Saved for the original: open the disk in a Mac emulator, then the game with Spaceward Ho! 1.2.' : 'Saved for the original: open the disk in a Mac emulator, then the game with Spaceward Ho! 2.0.1.');
+        toast(o.warn.length ? 'Saved for the original, but it has no words for some of your reports, so they were left out.' : pc ? 'Saved for the original: Spaceward Ho! 2.0 for DOS and Windows opens it.' : G.rules === '405' ? 'Saved for the original: unzip both files into the folder of Spaceward Ho! 4.0.5, then open the game there.' : G.rules === 'mac405' ? 'Saved for the original: open the disk in a Mac emulator, copy both files into the folder of Spaceward Ho! 4.0.5, then open the game there.' : G.rules === '301' ? 'Saved for the original: open the disk in a Mac emulator, then the game with Spaceward Ho! 3.0.1.' : G.rules === '12' ? 'Saved for the original: open the disk in a Mac emulator, then the game with Spaceward Ho! 1.2.' : 'Saved for the original: open the disk in a Mac emulator, then the game with Spaceward Ho! 2.0.1.');
       }, (e) => { console.warn(e); toast('This game couldn’t be written as the original’s saved game.'); });
-    } }, G.rules === 'dos' ? 'Save for the original DOS or Windows game (.HO!)' : 'Save for the original Mac game (a disk image)')) : null,
+    } }, G.rules === 'dos' ? 'Save for the original DOS or Windows game (.HO!)' : G.rules === '405' ? 'Save for the original Windows game (a zip of its two files)' : 'Save for the original Mac game (a disk image)')) : null,
     el('div', { class: 'btns right' }, el('button', { type: 'button', class: 'quiet', onclick: closeModal }, 'Cancel'), el('button', { type: 'submit' }, 'Export')));
   modal('Export this game', f, { cls: 'mid' });
 }
 function importGame() {
-  const fileIn = el('input', { type: 'file', hidden: true, onchange: () => {
-    const f = fileIn.files[0]; fileIn.remove();
-    if (f) gameFile(f, (t, old) => old ? importPlain(t, old) : importText(t));
+  const fileIn = el('input', { type: 'file', multiple: true, hidden: true, onchange: () => {
+    const f = [...fileIn.files]; fileIn.remove();
+    if (f.length) gameFile(f, (t, old) => old ? importPlain(t, old) : importText(t));
   } });
   document.body.append(fileIn); fileIn.click();
 }
@@ -6606,7 +6609,7 @@ const FROM20 = { dos: ['2.0 (DOS)', 'dos', 'dos'], win31: ['2.0 (Windows 3.1)', 
   // (a Mac's: any system's look, and 2.0.1's black and white one, is its own)
   mac12: ['1.2 (Mac)', 'mac12', 'system6', ['mac12']], mac20: ['2.0.1 (Mac)', 'mac2c', 'system7', ['mac2c', 'mac2']],
   mac301: ['3.0.1 (Mac)', 'mac3c', 'system7', ['mac3c', 'mac3']],
-  mac405: ['4.0.5 (Mac)', 'mac4c', 'system75', ['mac4c', 'mac4']] };
+  mac405: ['4.0.5 (Mac)', 'mac4c', 'system75', ['mac4c', 'mac4']], win405: ['4.0.5 (Windows)', 'w95', 'win95', ['w95']] };
 function importPlain(t, old) { // (old: the original program it was saved by, a key of FROM20)
   let g;
   try { g = HO.load(t); } catch (x) { g = null; }
@@ -7696,8 +7699,8 @@ function continueGame(resumed) {
     // the Macs' 1.2 and 2.0.1 too (InitAnnouncements @1310dc and @131044; seen in 2.0.1 in Basilisk II, 23 Dec 2026), and shows none in a year without one, the first
     if (['dos', '12', 'mac20'].includes(HO.rules(G).id)) { showMessages(); if (!me().inbox.some(m => /updated to the year/.test(m.text))) { UI.msgIdx = UI.inbox.length; renderMsg(); } if (T.gameLoaded) T.gameLoaded(resumed === true); return; }
     // Mac 3.0.1 and 4.0.5 from this year's "Year %d:" on, in 2000 from the first (InitAnnouncements @161828 with FindDateMessageNumber @162308; 4.0.5's @151efa, @152974;
-    // seen in 3.0.1 in Basilisk II, 23 Dec 2026)
-    const mac3 = ['301', 'mac405'].includes(HO.rules(G).id) && me().inbox.length;
+    // seen in 3.0.1 in Basilisk II, 23 Dec 2026), and Windows' 4.0.5 (FUN_004714c7; seen in DOSBox-X, 24 Dec 2026)
+    const mac3 = ['301', 'mac405', '405'].includes(HO.rules(G).id) && me().inbox.length;
     if (!mac3 && (resumed !== true || !me().inbox.length)) me().inbox = [{ text: `Welcome back. It’s the year ${G.year}.`, icon: 'm9024' }];
     showMessages();
     if (T.gameLoaded) T.gameLoaded(resumed === true); // (a skin's start-up over the loaded game: the Palm's splash)

@@ -105,7 +105,7 @@ The same promise: a game begun in 3.0.1 or in the remake goes either way and bac
 
 ## Mac 4.0.5 (24 Dec 2026, `js/ho4-save.js`)
 
-The same promise again: a game begun in the Mac's 4.0.5 or in the remake goes either way and back, and one nobody touched comes out the same, byte for byte. **Windows 95's 4.0.5 writes a file of its own, not read yet** ("Open", below).
+The same promise again: a game begun in the Mac's 4.0.5 or in the remake goes either way and back, and one nobody touched comes out the same, byte for byte. Windows 95's 4.0.5 writes nearly the same two files: "Windows 95 4.0.5", below.
 
 - **A game is two files.** The galaxy (type `SH4§`, creator `SH4∆`, data fork only) and its History (`SH4h`): the battles and the graphs. **The program looks for "<galaxy> History" in the folder the program itself is in**
   (`CreateAndOrOpenHistoryFile @1408dc`) and, without it, quietly begins an empty one: the game plays, with no battles to review and no graph. So Export writes a disk with both files and says to copy both beside the program; Open
@@ -124,6 +124,23 @@ The same promise again: a game begun in the Mac's 4.0.5 or in the remake goes ei
 - **Not carried exactly:** AutoPlay's settings are kept in the file but the remake doesn't take them up. In a game begun in the remake, a few working figures are written plainly, not as the program would have left them.
 - **Checked without it** by `node tools/saves-check.js [turns] --only=mac405`, 32 games of all sizes, shapes and one or two people to 2610, and the page's Open and Export.
 - **Faults of the remake's 4.0.5 that the files showed, fixed the same day:** `docs/405-findings.md`, "Found with the saved games".
+
+## Windows 95 4.0.5 (24 Dec 2026, `js/ho4-save.js`)
+
+- **The files:** `<name>.Ho!` and `<name> History`, side by side in one folder. Open takes both, chosen together, or a zip of the two; Export writes the zip. They are paired by the galaxy's number, and Open says so when the History is missing.
+- **The galaxy file is the Mac's, byte order and all.** Two differences: the galaxy's own length at its +0x354 is 0 (the box's +0x80 has it), which is how the remake tells the two programs' files apart, and every player's packet has room
+  for 0x61aa bytes (the record with 190 colonies, fleets and stars, unpacked).
+- **The History is as a PC has it**, low byte first, all through. A battle always takes 3,886 bytes (60 ship types), and a ship type's name is a C string.
+- **The words are Windows' own:** its messages (`js/rules-405.js`, `canned405`), and its technology names, one level on (its own bug).
+- **The fleets' order:** a new fleet goes in front of the first of its class or a later one, but Windows passes over satellites (`FUN_00415db0`), so its list isn't always in the order of the classes. The files are read and written that way.
+- **Tried in the running program** (Windows 95 in DOSBox-X; private repo, `audit/saves-there-and-back/`):
+  - a game begun in the remake, at 2300: metal, savings and income as here, reports, Compare Players and Graph History; three turns there carried out a fleet's orders and a gift of metal; read back at 2330;
+  - a game begun in the program, at 2520 (11 battles, all ending here as recorded), three turns here, then there at 2550: the same figures, and a battle fought here replayed from its report (Alban, round 4, won); two turns there, read back
+    at 2570 with the figures on its screen. An untouched file comes out byte for byte.
+- **Found by it, in the Mac's 4.0.5 files too:** a battle's report carries the battle's number in the History (the word at 12 of reports 1035 and 1036, the long at 4 of 1011 and 1037: `FUN_00425a2f`). The remake wrote 0, so the original opened
+  the first battle of all. Written right now, and read, instead of matching the year and the losses. The Mac's was corrected from its own files, which have the number in the same place; not tried again in the running Mac.
+- **And in the page:** opening a 4.0.5 game in the Windows look put "Welcome back." in place of the year's reports, so a later Export lost them. It opens at the year's reports now, as the program does (`FUN_004714c7`; seen in DOSBox-X).
+- **Checked without it** by `node tools/saves-check.js [turns] --only=405`, 24 more games of all sizes, and the page's Open and Export.
 
 ## The format, from the code
 
@@ -244,7 +261,8 @@ It is still open in `docs/STATUS.md`.
 
 ## Open
 
-- **Windows 95 4.0.5's saved games:** neither read nor written (24 Dec 2026).
+- ~~Windows 95 4.0.5's saved games: neither read nor written~~ done 24 Dec 2026 ("Windows 95 4.0.5", above).
+- Whether the Mac's and Windows' 4.0.5 open each other's galaxy files (the format is one, the Histories' byte order isn't): not tried.
 - ~~A PC file the remake writes, tried in DOS 2.0 (DOSBox)~~ done 23 Dec 2026 with `js/ho2-write.js` ("There and back", above), which writes the PC's files now; this module's own PC file is still untried. DOS's own file written back as a PC file still differs:
   - leftover memory in the empty colony slots, unexplored views and unused player entries;
   - one view's icon (1500 against 1010).

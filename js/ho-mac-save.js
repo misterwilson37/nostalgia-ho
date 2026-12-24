@@ -188,14 +188,23 @@ function records(f) {
 }
 // what was picked -> { games: [{ name, year, game }], problem }: problem (when there is no game): 'fork' the file's players were left behind on the Mac, 'later' a later version's, 'plus'
 // a disk format this doesn't read, null: nothing of Spaceward Ho!'s
-async function find(buf, name) {
+async function find(buf, name, more) { // (more: other files chosen with it, [{ name, data }]: 4.0.5's History beside its game)
   let F; try { F = await files(buf, name || ''); } catch (e) { if (e.plus) return { games: [], problem: 'plus' }; throw e; }
+  for (const x of more || []) try { F.push(...await files(x.data, x.name)); } catch (e) { console.warn(e); }
   const games = []; let problem = null;
   for (const f of F) {
     if (/^SH3\xb6/.test(f.type)) { games.push({ name: f.name, year: (view(f.data).getUint32(4) ^ 0x29bd5e3a) >> 16, game: { sh3: f.data, name: f.name, rules: '301' }, file: Object.assign(f, { creator: 'SH3\xc6' }) }); continue; } // (3.0.1's: js/ho3-save.js)
+    // Windows 4.0.5's NAME.Ho! and "NAME History", bare (js/ho4-save.js): the Mac's file but for the length at the galaxy's +0x354, 0 here; the History starts with the galaxy's number, a PC's way round
+    if (f.type !== 'SH4\xa4' && f.data.length > 0x1c00 && view(f.data).getInt32(0) === 0x01950002) {
+      const d = view(f.data), go = d.getInt32(0x178), pc = go >= 0x1c00 && go + 0x35c <= f.data.length && d.getInt32(go + 0x354) === 0; if (!pc) f.type = 'SH4\xa4';
+      else {
+        const name = f.name.replace(/\.ho!$/i, ''), mine = F.filter(h => h !== f && h.data.length >= 0x96c && view(h.data).getUint32(0, true) === d.getUint32(0x1b6)), mate = mine.find(h => h.name.toLowerCase() === name.toLowerCase() + ' history') || mine[0] || null;
+        games.push({ name, year: d.getInt16(0x7e), game: { sh4: f.data, history: mate && mate.data, name, rules: '405' }, file: Object.assign(f, { name, mate }) }); continue;
+      }
+    }
     // 4.0.5's (js/ho4-save.js): its battles and graphs are in a second file beside it, "<name> History", whose first long is the galaxy's own number
     if (f.type === 'SH4\xa4' && f.data.length > 0x1c00) {
-      const d = view(f.data), id = d.getUint32(0x1b6), mine = F.filter(h => h.type === 'SH4h' && h.data.length >= 0x96c && view(h.data).getUint32(0) === id), mate = mine.find(h => h.name === f.name + ' History') || mine[0] || null; for (const h of [f, mate]) if (h) h.creator = 'SH4\xc6';
+      const d = view(f.data), id = d.getUint32(0x1b6), mine = F.filter(h => h !== f && (h.type === 'SH4h' || !h.type) && h.data.length >= 0x96c && view(h.data).getUint32(0) === id), mate = mine.find(h => h.name === f.name + ' History') || mine[0] || null; for (const h of [f, mate]) if (h) h.creator = 'SH4\xc6';
       games.push({ name: f.name, year: d.getInt16(0x7e), game: { sh4: f.data, history: mate && mate.data, name: f.name, rules: 'mac405' }, file: Object.assign(f, { mate }) }); continue;
     }
     if (!isGame(f.data)) { if (/^SH[45]\xb6/.test(f.type)) problem = problem || 'later'; continue; }

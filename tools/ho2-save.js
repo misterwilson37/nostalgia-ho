@@ -1,4 +1,4 @@
-// A saved game of the original DOS or Windows 3.1 Spaceward Ho! 2.0 (NAME.HO!), or of the Mac 1.2, 2.0.1, 3.0.1 or 4.0.5 (js/ho-mac-save.js, js/ho3-save.js, js/ho4-save.js: a disk image, MacBinary …), as the same game in the remake, to compare screens with the running
+// A saved game of the original DOS or Windows 3.1 Spaceward Ho! 2.0 (NAME.HO!), of Windows 4.0.5, or of the Mac 1.2, 2.0.1, 3.0.1 or 4.0.5 (js/ho-mac-save.js, js/ho3-save.js, js/ho4-save.js: a disk image, MacBinary …), as the same game in the remake, to compare screens with the running
 // original (the game's own File > Open takes the same file; js/ho2-save.js does the work and says what the file holds):
 //   node tools/ho2-save.js <NAME.HO! or a Mac's file> [out.hogame] [--as=<player number>] [--name=<your name>] [--game=<which, of a disk with several>]
 // and back (js/ho2-write.js): a game of the remake's, or the original's own, as a saved game the original opens (NAME.HO!, a Mac's on a disk image, or with --bin MacBinary; --win: a .HO! as Windows ciphers it)

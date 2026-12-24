@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// The originals' saved games written by the remake (js/ho2-write.js: Mac 1.2, Mac 2.0.1, Mac 3.0.1, Mac 4.0.5, DOS and Windows 2.0; docs/game-file-20.md, "There and back"), without the
+// The originals' saved games written by the remake (js/ho2-write.js: Mac 1.2, Mac 2.0.1, Mac 3.0.1, Mac and Windows 4.0.5, DOS and Windows 2.0; docs/game-file-20.md, "There and back"), without the
 // originals' files: games begun here are played, given orders, a build queue and messages, written, read back and compared, the read copy played on in the game's
 // place, and an untouched one must come out byte for byte. A file of an original's can be named to go the same way.
 //   node tools/saves-check.js [turns] [--only=<ruleset, or none for the files alone>] [files …]
@@ -25,19 +25,19 @@ function differ(G, B) {
     const f = (x) => [x.name, R(x.savings), R(x.metal), R(x.oInc), R(x.oInterest), !!x.alive && !x.surrendered, Object.values(x.tprog).slice(0, 5).map(v => R(v)), HO.TECHS.map((k, i, L) => R(x.talloc[k] / (L.reduce((a, k) => a + x.talloc[k], 0) || 1), 1000)), x.alive && !x.surrendered ? [R(x.budget.savings, 1000), R(x.budget.tech, 1000), HO.colonies(x === p ? G : B, x.id).map(s => R(x.budget.col[s.id], 1000))] : 0, Object.values(x.chg || { a: 0, b: 0, c: 0 }).map(v => R(v)).sort()]; no('player', f(p), f(q));
     no('ship types', ...D.map(L => L.map(d => [d.name, d.type, d.R, d.V, d.W, d.S, d.M])));
     no('fleets', ...[[G, p, D[0]], [B, q, D[1]]].map(([g, x, L]) => g.fleets.filter(f => f.owner === x.id && HO.fleetCount(f) > 0).map(f => { const st = (f.to != null ? [f.to] : f.dest != null ? [f.dest] : []).concat(f.path || []), k = Object.keys(f.ships)[0]; return [f.star, L.findIndex(d => d.id === +k), f.ships[k], R(f.fuel), st[0], st[st.length - 1], f.colonists > 0].join(); }).sort()));
-    no('messages', ...[[p, id], [q, x => x]].map(([x, m]) => (x.outbox || []).map(o => [m(o.from), typeof o.to === 'number' ? m(o.to) : o.to, (x === p ? G : B).rules === 'mac405' ? o.code === 0x410 || o.code === 0x411 || o.code === 0x41a ? m(o.a) : o.a : o.code >= 0x40e && o.code <= 0x40f ? m(o.a) : o.a, o.code])));
+    no('messages', ...[[p, id], [q, x => x]].map(([x, m]) => (x.outbox || []).map(o => [m(o.from), typeof o.to === 'number' ? m(o.to) : o.to, /405/.test(G.rules) ? o.code === 0x410 || o.code === 0x411 || o.code === 0x41a ? m(o.a) : o.a : o.code >= 0x40e && o.code <= 0x40f ? m(o.a) : o.a, o.code])));
     no('gifts', ...[[G, p, id], [B, q, x => x]].map(([g, x, m]) => (g.gifts || []).filter(e => e.from === x.id).map(e => [m(e.to), R(e.money), R(e.metal)])));
     no('friends', ...[[p, id], [q, x => x]].map(([x, m]) => [(x.allies || []).map(m).sort(), (x.buddies || []).map(m).sort()]));
     no('stars known', ...[[p, id], [q, x => x]].map(([x, m]) => G.stars.map(s => { const k = x.know[s.id] || {}; return k.explored ? [m(k.owner), R(k.metal), R(k.g, 100), R(k.t, 10), k.seen] : 0; })));
-    if (p.human) { const L = [p, q].map(x => (x.reportLog || []).concat(x.inbox).map(m => m.text));
-      const n = Math.min(G.rules === 'mac405' ? 68 : 38, L[0].length, L[1].length); no('reports', ...L.map(x => x.slice(-n))); if (L[0].length < (G.rules === 'mac405' ? 80 : 40)) no('reports', L[0].length, L[1].length); }
+    if (p.human) { const L = [[G, p], [B, q]].map(([g, x]) => (x.reportLog || []).concat(x.inbox).map(m => { const b = /405|301/.test(G.rules) && m.battle != null && g.battles.find(b => b.id === m.battle); return m.text + (b ? ` [the battle at ${g.stars[b.star].name}, ${b.year}, ${b.rounds.length} rounds]` : ''); }));
+      const n = Math.min(/405/.test(G.rules) ? 68 : 38, L[0].length, L[1].length); no('reports', ...L.map(x => x.slice(-n))); if (L[0].length < (/405/.test(G.rules) ? 80 : 40)) no('reports', L[0].length, L[1].length); }
   }
   for (const b of G.battles.filter(b => b.sides && b.sides.length === 2 && b.year >= G.year - 500)) { const c = B.battles.find(c => c.star === b.star && c.year === b.year && c.duel === b.duel && String(c.sides) === String(b.sides.map(id))); no(`battle ${b.year} at ${G.stars[b.star].name}`, b.sides.map(z => b.survivors[z] || 0).concat(b.rounds.length), c && c.sides.map(z => c.survivors[z] || 0).concat(c.rounds.length)); }
   return out;
 }
 function orders(G, t) { // what a person does: up to three kinds queued, a message, a far fleet
   const p = G.players[0], L = p.designs.filter(d => !d.scrapped); if (!p.alive || !L.length) return;
-  const v4 = G.rules === 'mac405', v3 = v4 || G.rules === '301'; // (no build queues, and its messages' codes start at 0x40a; 4.0.5's at 0x40e, and they go to a group too, and gifts with them)
+  const v4 = /405/.test(G.rules), v3 = v4 || G.rules === '301'; // (no build queues, and its messages' codes start at 0x40a; 4.0.5's at 0x40e, and they go to a group too, and gifts with them)
   if (v4 && G.players.length > 1 && t % 8 === 4) { (G.gifts = G.gifts || []).push({ from: 0, to: 1, money: 0, metal: 7 }); p.metal -= 7; p.giftsThisTurn = 1; }
   if (v3) { const sum = HO.TECHS.reduce((a, k) => a + p.talloc[k], 0); for (const k of HO.TECHS) p.talloc[k] /= sum; } // (as the page keeps them)
   if (!v3) HO.colonies(G, 0).forEach((s, i) => { s.queue = [0, 1, 2].slice(0, 1 + i % 3).map(k => ({ did: L[(i + k) % L.length].id, n: 1 + k })); s.yardDid = s.queue[0].did; });

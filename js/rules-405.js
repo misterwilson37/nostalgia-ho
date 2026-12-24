@@ -2154,6 +2154,7 @@ function canned405(words) {
   });
 }
 Object.defineProperty(E, 'canned405', { value: canned405, configurable: true });
+Object.defineProperty(E, 'techName405', { value: techName, configurable: true }); // (js/ho4-save.js: a level's name as this program gives it)
 // CONFIRMED (FUN_00438718 DoSurrenders, pass 2): every other player hears "%s
 // has just surrendered" (1033, no full stop) or "%s has just surrendered to
 // %s." (1034); the winner hears "%s surrenders to you, giving you $%s." and

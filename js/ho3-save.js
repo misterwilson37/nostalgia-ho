@@ -115,7 +115,8 @@ function recordOf(G, p, m, N, bid) {
   }
   return null;
 }
-let table = null; const code8 = (c) => { if (!table) { table = new Map(); for (let i = 128; i < 256; i++) table.set(roman.decode(new Uint8Array([i])), i); } const n = c.codePointAt(0); return n < 128 ? n : table.get(c) || 63; };
+let table = null, ansi = null; const letters = (win) => { ansi = win ? new TextDecoder('windows-1252') : null; table = null; }; // (Windows 4.0.5's files: js/ho4-save.js)
+const code8 = (c) => { if (!table) { table = new Map(); for (let i = 128; i < 256; i++) table.set((ansi || roman).decode(new Uint8Array([i])), i); } const n = c.codePointAt(0); return n < 128 ? n : table.get(c) || 63; };
 function putS(b, o, n, t, keep) { const s = [...String(t || '')].slice(0, n - 1); if (!keep) b.fill(0, o, o + n); b[o] = s.length; s.forEach((c, i) => { b[o + 1 + i] = code8(c); }); }
 
 // ---------- a file as a game ----------
@@ -395,5 +396,5 @@ function compose(G, K) {
   return { data: a, warn: A.warn };
 }
 HO2.sh3 = convert; // (js/ho2-save.js convert hands it what js/ho-mac-save.js finds)
-return { convert, compose, pieces, cipher, TYPE, CREATOR, _: { build, bytesOf, recordOf, reportOf, Rec, putS } };
+return { convert, compose, pieces, cipher, TYPE, CREATOR, _: { build, bytesOf, recordOf, reportOf, Rec, putS, letters } };
 });

@@ -675,4 +675,5 @@ A real Mac 4.0.5 game (Basilisk II, System 7.5.3, 2000 to 2450) set beside the r
 - **When the Mac looks for a winner:** on a step where the year less 2010 divides by the years a turn takes (`CheckForWinner @d2150`); Windows takes 2000 from it. The rules had 2000 for both (`winFrom`). A game already won in its file goes on, as in the original (`G.wonFile`).
 - **An unexplored star whose owner you know shows the owner's face**, not the battle's or the unexplored picture (`SetPlanetTypesForStar @d020a`, Windows `FUN_00438f47`, 3.0.1's `@a4fbc`; seen in the running Mac 4.0.5):
   fixed in all three skins.
+- **A battle's report names its battle by number** (`ReviewBattle @6273e`, `FUN_00425a2f`), and the Windows program opens a game at the year's reports, as the Mac's does (`docs/game-file-20.md`, "Windows 95 4.0.5").
 - **Open: "You told Iris that you want Taurus."** has the scroll (picture 3161) with the player's face on it in the running 4.0.5 (the world for Everyone); the remake shows the face alone. `DrawMessage @150616` didn't decompile.
