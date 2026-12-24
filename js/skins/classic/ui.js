@@ -2530,7 +2530,7 @@ function awardMasterPoints(byComputer) {
   // looks at Auto Play. Until then the remake gave none when the computer played your last turn; byComputer now only keeps the rank window from opening over Auto Play.
   if (!won) return;
   const RS = HO.rules(G);
-  const d = RS.difficulty(Object.assign({}, G.opts, { armageddons: G.armageddons || 0, won: true, year: G.year }));
+  const d = RS.ratingOf ? RS.ratingOf(G) : RS.difficulty(Object.assign({}, G.opts, { armageddons: G.armageddons || 0, won: true, year: G.year }));
   const pr = profile(), before = rankOf(pr.points);
   // rs.addMasterPoints: a ruleset that caps what one win may add (5.0.5)
   const was = pr.points;

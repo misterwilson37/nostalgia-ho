@@ -35,7 +35,7 @@ function fields(G, played) {
 const HP = require('../js/ho-palm-save.js'), bytes = (f) => new Uint8Array(fs.readFileSync(f)), mac = async (f) => { const b = bytes(f); return b[0] === 0x50 && b[1] === 0x4b ? HP.toMac(HP.find(await require('../js/ho-mac-save.js').files(b, f)).games[0].game.palm) : b; };
 function told(G, data) {
   const out = {}, X = { G, nP: G.players.length, to: (n) => n, battle: (n) => n };
-  H5.pieces(data).P.forEach((q, i) => { const p = G.players[i]; if (p.human) return; const d = new DataView(q.raw.buffer, q.raw.byteOffset, q.raw.length), n = d.getInt16(0x14e); out[p.name] = [`at ${d.getInt16(0x14c)}`].concat([...Array(n).keys()].map(k => { const r = q.raw.subarray(0x150 + 48 * k, 0x180 + 48 * k), c = d.getInt16(0x150 + 48 * k), w = c === 500 ? null : H5.reportOf(X, p, r); return c + ' ' + (c === 500 ? 'hint' : w ? w[0] + ` (${d.getInt16(0x152 + 48 * k)}, ${d.getInt32(0x154 + 48 * k)})` : '?'); })); });
+  H5.pieces(data).P.forEach((q, i) => { const p = G.players[i]; if (p.human) return; const d = new DataView(q.raw.buffer, q.raw.byteOffset, q.raw.length), n = d.getInt16(0x14e); out[p.name] = [`at ${d.getInt16(0x14c)}`].concat([...Array(n).keys()].map(k => { const r = q.raw.subarray(0x150 + 48 * k, 0x180 + 48 * k), c = d.getInt16(0x150 + 48 * k), w = c === 500 ? null : H5.reportOf(X, p, r); return c + ' ' + (c === 500 ? 'hint' : (w ? w[0] : '?') + ` (${d.getInt16(0x152 + 48 * k)}, ${d.getInt32(0x154 + 48 * k)})`); })); });
   return out;
 }
 module.exports = { open, fields };

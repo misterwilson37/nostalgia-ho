@@ -128,7 +128,7 @@ function convert(M, opts = {}) {
   Object.assign(G.opts, { galaxy: cstr(F.options, 4, 0x30), seed: O.getInt32(0) >>> 0, shape: SHAPES[O1(0x56) - 1] || 'random', size: O1(0x57), density: O1(0x58), iqNum: O1(0x59), cstart: levels(O1(0x5a)), start: LEVELS[P5[seats[0]].c(0x29) - 1] || 'normal',
     alliances: bit(flags, 0), novas: bit(flags, 1), luck: bit(flags, 2), buddies: bit(flags, 5), yearsPerTurn: Math.max(10, O1(0x62)), computers: nP - F.people, humans: persons, hints: true });
   if (O.getInt16(0x44) > 0 && now !== 'palm') /* (the Palm's 7,200 counts nothing) */ G.opts.timeLimit = O.getInt16(0x44); else delete G.opts.timeLimit;
-  Object.assign(G, { year, turn, fleets: [], battles: [], nextId: 90000, armageddons: seen(0x216), allyWarn505: F.game[g(0x1be)] === 1, step505: turn - 1, no505: seen(0x20e), ...(seen(0x212) > 0 ? { x212: seen(0x212), W: seen(0x212) / 2, H: seen(0x212) / 2 } : null), /* (the galaxy's size, light years across: the map's extent) */ die5: S.getUint32(0x56) % 5000, order20: seats.concat([...Array(nP).keys()].slice(F.people)) });
+  Object.assign(G, { year, turn, fleets: [], battles: [], nextId: 90000, armageddons: seen(0x216), allyWarn505: F.game[g(0x1be)] === 1, ...(F.game[g(0x1bf)] ? { gaveUp505: F.game[g(0x1bf)] } : null), step505: turn - 1, no505: seen(0x20e), ...(seen(0x212) > 0 ? { x212: seen(0x212), W: seen(0x212) / 2, H: seen(0x212) / 2 } : null), /* (the galaxy's size, light years across: the map's extent) */ die5: S.getUint32(0x56) % 5000, order20: seats.concat([...Array(nP).keys()].slice(F.people)) });
   G.joinPoints = { cap: P5[seats[0]].w(0x2a) & 0xffff };
   // the stars (+0x244): name, temperature +0xc, gravity +0xe, owner +0x10, a big battle's glow +0x12, the nova +0x14, metal +0x18, the place +0x1c
   G.stars = [...Array(nS).keys()].map(id => {
@@ -139,7 +139,7 @@ function convert(M, opts = {}) {
   G.pactCur505 = pacts; G.pactPrev505 = JSON.parse(JSON.stringify(pacts)); G.armMask505 = {}; for (const i of set(seen(0x200))) G.armMask505[i] = true; G.armPrev505 = {};
   const did = (i, k) => 100 * (i + 1) + k;
   P5.forEach((R, i) => {
-    const p = G.players[i], { w, l, c } = R, human = i < F.people, out = l(0x34);
+    const p = G.players[i], { w, l, c } = R, human = i < F.people, out = l(0x34); if (!human && w(0x2a)) p.cap505 = w(0x2a) & 0xffff; else delete p.cap505;
     Object.assign(p, { name: human ? persons[i].name : name(i), female: c(0x28) === 0, /* (1 a man: FUN_1006d0c0) */ face: c(0x8d), alive: out === 0, surrendered: false, homeT: w(0x64) / 10, homeG: w(0x66) / 100, start: LEVELS[c(0x29) - 1] || 'normal', startRank: c(0x29), flags: {}, bonus: {}, designs: [], hist: [], inbox: [], news: [], reportLog: [], spentThisTurn: [], told301: undefined,
       tm: l(0x38), oInc: l(0x3c), lastGross: l(0x3c), net505: l(0x40), lastNet: l(0x40), lastIncome: l(0x40) - l(0x4c), savings: l(0x48), oInterest: l(0x4c), lastInterest: l(0x4c), lim505: l(0x50), dip: w(0x54), metal: l(0x58), chg: { metal: l(0x60), money: 0, income: l(0x44) },
       surrenderTo: R.s(0x8c) < 0 ? null : R.s(0x8c) >= nP ? -1 : R.s(0x8c), armageddon: c(0x1110) !== 0, allies: set(w(0x110c)).filter(q => q !== i), buddies: set(w(0x110e)).filter(q => q !== i), hand505: year >= 2010 || l(0x1118) !== 0, deck: [], mile505: {}, refund505: 0 });
@@ -266,9 +266,25 @@ const TOK = { S: 'a', s: 'b', h: 'b', P: 'a', p: 'b', Q: 'c', G: 'a', B: 'c', N:
 const figure = (t) => { const k = /K$|\.\d{3}M$/.test(t) ? 1000 : 1; return (+String(t).replace(/[^\d]/g, '') || 0) * k * (/^-/.test(t) ? -1 : 1); };
 const shape = (t) => new RegExp('^' + t.replace(/[.*+?^${}()|[\]\\]/g, '\\$&').replace(/\u0001/g, '(.*?)') + '$', 's');
 // (a game that went on by another version's rules, js/switch-rules.js: what was said before is in that one's words. 0x487, the Palm's own line, is in none of the others)
+// (a game that went on from 4.0.5's: what was said before, in 5.0.5's words for the same report. What it has none for, a fleet's stop out of reach and 4.0.5's own hints, stays out)
+const KEYS405 = ['Range', 'Speed', 'Weapons', 'Shield', 'Miniaturization'].map((w, i) => [new RegExp(`^You now have .* ${w} Technology \\((\\d+)\\)\\.$`), TECHS[i], i]);
+function said405(text, group) {
+  let t = String(text || '').replace(/ {2,}/g, ' ').replace(/ says ?,? ["“](.*)["”]$/s, ' says, “$1”').replace(/^(You (?:told|said) ?)(.*)$/s, (_, a, b) => a + b.replace(/ "(.*)"/s, ', “$1”').replace(/^"(.*?)" to/, '“$1” to')).replace(/“[#!][^”a-zA-Z]*!”/, () => '“#!$@*$&@•™!”').replace(/(says, “I (?:like|hate) )you\./, '$1You.'), q;
+  for (const [re, k, i] of KEYS405) if ((q = re.exec(t))) { const a = +q[1]; return a < 21 ? HO.report(0x476 + i - 999, (HO.DATA.techNames[k] || [])[a - 1] || String(a), String(a)) : HO.report(0x3eb + i - 999, String(a)); }
+  t = t.replace(/^Year (\d+)\.$/, 'Year $1:').replace(/^Your "(.*)" ship type has been scrapped\./, 'Your “$1” ship type has been dismantled.').replace(/^(Your fleet of .* at .*) has been scrapped for/, '$1 has been dismantled for')
+    .replace(/^You have abandoned /, 'You have evacuated ').replace(/probably abandon it\.$/, 'probably evacuate it.').replace(/^Warning! Ship money is/, 'Warning! Savings is').replace(/ borrow more ship money to/, ' borrow more to').replace(/^Your radical researchers are/, 'Your Radical researchers are')
+    .replace(/^(.*) survived an enemy attack from (.*)\. (You .*?lost \d+ of your ships)\. /, '$1 survived an attack from $2. $3; ').replace(/^(You have found a wealth .* savings by )\$?([\d,]+)\.$/, '$1$$$2').replace(/( has just surrendered)$/, '$1.')
+    .replace(/ caused half of the stars to supernova$/, '$&!').replace(/Global warming is taking place\.$/, 'Global warming is taking place!').replace(/enough mass in the galaxy to get it to work\.$/, 'enough mass in the galaxy to get it to work…').replace('The armageddon device was activated', 'The armadeddon device was activated')
+    .replace(/^Spaceward Ho! Version .* by Peter Commons\.$/, 'Spaceward Ho! by Peter Commons.').replace('Bob Van de Walle.', 'Bob Van de walle.');
+  if (/^Your ship technicians have designed a decoy ship\./.test(t)) return HO.report(0x457 - 999);
+  if (group) t = t.replace(group, '');
+  return t.replace(/^It's a/, 'It’s a').replace(/^It's |(\w)'s? (?=population growth|fleet of|armageddon device)/g, (x) => x.replace("'", '’')).replace(/(Oh No! It)'s/, '$1’s').replace(/(don|can)'t(?= have enough| be maintained)/, '$1’t').replace("You're neglecting", 'You’re neglecting');
+}
 function recordOf(X, p, m) {
   const r = recordIn(X, p, m), at = now; if (r) return r;
   try { for (const id of new Set((X.G.rulesWere || []).map(w => w[1]))) if (id !== at && /^(original|palm|ios|android)$/.test(id)) { now = id; const q = recordIn(X, p, m); if (q && view(q).getInt16(0) !== 0x487) return q; } } finally { now = at; }
+  if ((X.G.rulesWere || []).some(w => /405$/.test(w[1]))) { const q = /^You (?:told|said .* to) (Everyone|Allies|Best Buddies)\b/.exec(m.text), t = said405(m.text, q && q[1]), k = KEYS405.find(([re]) => re.test(m.text)); // (5.0.5 leaves the name of a group out: reportOf)
+    if (t !== m.text || k) return recordIn(X, p, Object.assign({}, m, { text: t }, k ? { tech: k[1] } : null, q ? { own: [GROUPS.indexOf(q[1])] } : null)); }
   return null;
 }
 function recordIn(X, p, m) {
@@ -278,6 +294,7 @@ function recordIn(X, p, m) {
   if (now === 'palm' && /^Palm OS version by/.test(t)) return put(0x487, 0, 0);
   k = hints().findIndex(h => inWords(G, h) === t); if (k >= 0) return put(500, k + 1, 0); if (m.hint) return null;
   for (const c of [1000, 1002]) if (t === inWords(G, HO.report(c - 999))) return put(c, 0, 0);
+  if ((q = /^Congratulations! You won a (\d+) difficulty game and have earned (.*) master points\.$/.exec(t))) { d.setInt16(0, 0x436); d.setInt16(2, +q[1]); d.setInt32(4, figure(q[2])); return r; } // (a computer's: a person's is the skin's own)
   if ((q = /^Your (\w+) technology just jumped to (\d+)\.$/s.exec(t))) return put(0x43d, ['Range', 'Speed', 'Weapons', 'Shields', 'Miniaturization'].indexOf(q[1]), +q[2]);
   if (m.tech && TECHS.includes(m.tech) && TECHS.indexOf(m.tech) < 5) { k = 0x3eb + TECHS.indexOf(m.tech); for (let a = 1; a < 21; a++) if (put(k, a, 0)) return r; return (q = /(\d+)\.$/s.exec(t)) ? put(k, +q[1], 0) : null; }
   if ((q = /^(?:You have|(.*) has) explored (.*)\. Gravity: (\d+)\.(\d\d)G\. Temp: (-?)(\d+)\.(\d)\u00b0F\. Metal: (.*)\.$/s.exec(t))) { const h = Math.round(p.homeT * 10); return put(q[1] ? 0x40a : 0x409, star(q[2]), q[1] ? who(q[1]) : 0, [+q[3] * 100 + +q[4], (q[5] ? -1 : 1) * (+q[6] * 10 + +q[7]) - 720 + h, h, ...cut(figure(q[8]))]); }
@@ -320,7 +337,7 @@ const face = (G, p, s, k, by) => { const own = k.owner ?? -1; if (k.explored && 
 function build(G) {
   const rs = RS(), nP = G.players.length, nS = G.stars.length, mask = (L) => (L || []).reduce((a, i) => a | 1 << i, 0), n10 = (v, k) => Math.round((v || 0) * k), o = G.opts, warn = [];
   const live = (p) => p.designs.filter(d => !d.scrapped), GR = (x) => 6 + x - 0x1b8, GT = (x) => 0x56 + x - 0x208, pacts = G.pactCur505 || {};
-  const won = G.over && G.winners ? G.winners : G.wonFile || [], S = new Rec().l(0, G.year).w(4, nS).l(GR(0x1b8), won.length ? G.winYear || G.year : -1).w(GR(0x1bc), mask(won)).b(GR(0x1be), G.allyWarn505 ? 1 : 0).w(GR(0x200), mask(Object.keys(G.armMask505 || {}).filter(k => G.armMask505[k]).map(Number)))
+  const won = G.over && G.winners ? G.winners : G.wonFile || [], S = new Rec().l(0, G.year).w(4, nS).l(GR(0x1b8), won.length ? G.winYear || G.year : -1).w(GR(0x1bc), mask(won)).b(GR(0x1be), G.allyWarn505 ? 1 : 0).b(GR(0x1bf), G.gaveUp505 || 0).w(GR(0x200), mask(Object.keys(G.armMask505 || {}).filter(k => G.armMask505[k]).map(Number)))
     .l(0x56, G.die5 != null ? G.die5 : (o.seed >>> 0) % 5000).w(GT(0x20e), G.no505 || 1).w(GT(0x216), G.armageddons || 0); S.w(GR(0x204), -1).b(GT(0x20c), nP).w(GT(0x210), nS).w(GT(0x212), G.x212 || trunc((Math.max(...G.stars.map(s => Math.max(s.x10, s.y10))) + 9) / 10) + 9); G.players.forEach((p, i) => S.w(GT(0x218 + 2 * i), p.homeStar || 0));
   for (let i = 0; i < 16; i++) S.w(GR(0x1c0 + 2 * i), mask(((pacts[i] || {}).allies || []).concat(i))).w(GR(0x1e0 + 2 * i), mask(((pacts[i] || {}).buddies || []).concat(i)));
   const at = {}; for (const f of G.fleets) if (f.to == null && HO.fleetCount(f) > 0) at[f.star] = at[f.star] | 1 << f.owner; // (star +0x20: whose fleets are there)

@@ -798,12 +798,20 @@ function difficulty(o) {
   const low = Math.min(a, c, b, d, e, f);
   let sc = (10 * low + 2 * a + c + b + d + e + f) * 0.5 + 25;
   sc *= 0.9 ** (o.armageddons || 0);
-  if (o.won != null) sc -= o.won ? 0 : 1; // humans who did not win
+  // with several people playing (o.people): x 0.95 for each who surrendered to another person (game +0x1bf), x 0.97 for each after the first; one more for each who won after the first, one less for each who didn't
+  const n = o.people || 1, w = o.humanWinners ?? (o.won ? 1 : 0); for (let i = 0; i < (o.humanSurrenders || 0); i++) sc *= 0.95; for (let i = 1; i < n; i++) sc *= 0.97;
+  if (o.won != null) sc += Math.max(0, w - 1) - (n - w);
   const y = o.year || 0;
   if (y >= 2000 && y <= 3000) sc += 1;
   if (y >= 5000) sc -= trunc(y / 5000);
   sc -= limitCost(o.timeLimit);
   return trunc(clamp(sc, 30, 140));
+}
+// a won game's rating (FUN_1007b2c0): the best start of the people's (1 at least), the winners (G.winners, or G.wonFile once told) and the year they won
+function ratingOf505(G, year) {
+  const hs = G.players.filter(p => p.human), W = G.winners || G.wonFile || [], o = G.opts, best = Math.max(1, ...hs.map(p => START_ORDER.indexOf(p.start) + 1));
+  return E.rules(G).difficulty(Object.assign({}, o, { computers: G.players.length - hs.length, start: START_ORDER[best - 1], iqNum: o.iqNum ?? { dumb: 50, average: 80, smart: 110, diabolical: 140 }[o.iq], armageddons: G.armageddons || 0,
+    people: hs.length, humanWinners: hs.filter(p => W.includes(p.id)).length, humanSurrenders: G.gaveUp505 || 0, won: true, year: year ?? G.winYear ?? G.year }));
 }
 const RANK_LIMITS = [[4, 4, 4, 10, 100, 4, 0], [4, 4, 4, 10, 100, 5, 0], [4, 4, 4, 10, 125, 5, 0], [3, 4, 4, 10, 125, 5, 0], [3, 4, 4, 20, 125, 5, 0],
   [3, 4, 5, 20, 125, 5, 0], [3, 4, 5, 20, 150, 5, 0], [2, 4, 5, 20, 150, 5, 0], [2, 5, 5, 20, 150, 5, 0], [2, 5, 5, 30, 150, 5, 0],
@@ -1631,7 +1639,7 @@ function surrender505(G, p) {
   for (const sid of colSlots505(G, p).slice()) { h.stars.push(sid); decolonize505(G, p, sid); }
   p.tm = 0; p.net505 = 0; p.oInterest = 0; p.savings = 0; p.metal = 0;
   p.surrendered = true; if (p.c0) p.c0.income = 0; // (the panel's difference counts from the 0, FUN_10077200)
-  G.surr505[p.id] = h;
+  G.surr505[p.id] = h; if (p.human && to >= 0 && G.players[to] && G.players[to].human) G.gaveUp505 = (G.gaveUp505 || 0) + 1; // (game +0x1bf, FUN_100742b0: ratingOf505)
   if (to >= 0 && G.players[to]) rep(G, p, 0x453, [G.players[to].name], { icon: 'p3040', sound: 2001 });
   else rep(G, p, 0x452, [], { icon: 'p3040', sound: 2001 });
 }
@@ -2514,7 +2522,12 @@ function checkElimination505(G) {
   const alive = G.players.filter(p => p.alive), aliveH = alive.filter(p => p.human);
   let allAllied = true;
   for (const a of alive) for (const b of alive) if (!isAllied(G, a.id, b.id)) { allAllied = false; G.allyWarn505 = false; }
-  if (G.over || G.wonFile != null) return; // (won once: the winners, +0x1bc, are set only while there are none)
+  // (the points report, 0x436, a person's is the skin's: a computer that wins has it too, with no more points than its limit, player +0x2a, 0; and in every later year with all of them)
+  const points = (q, d, max) => { if (!q.human) rep(G, q, 0x436, [String(d), num(G, Math.min(max, masterPoints(d)))]); };
+  if (G.over || G.wonFile != null) { // (won once: the winners, +0x1bc, are set only while there are none)
+    if (G.winYear < Y && (G.winners || G.wonFile || []).length && alive.some(p => !p.human)) { const d = ratingOf505(G); for (const p of alive) points(p, d, Infinity); }
+    return;
+  }
   if (!alive.length) { G.over = true; G.winner = -1; return; }
   if (!(aliveH.length === 0 || allAllied)) return;
   if (aliveH.length < 2 || G.allyWarn505 || alive.length < 2) {
@@ -2522,8 +2535,9 @@ function checkElimination505(G) {
     const hw = aliveH[0];
     G.winner = hw ? hw.id : alive[0].id;
     if (!hw) G.winner = -2;
+    const d = ratingOf505(G, Y);
     for (const q of G.players) for (const w of alive) {
-      if (q === w) continue;
+      if (q === w) { points(q, d, q.cap505 === 0xffff ? Infinity : q.cap505 ?? 0); continue; }
       if (!alive.includes(q)) { if (w.human) rep(G, q, 0x434, [w.name], { icon: 'p3040', sound: 2001, big: 'p3040' }); }
       else rep(G, q, 0x435, [w.name], { icon: 'p3030', sound: 7021 });
     }
@@ -3263,7 +3277,7 @@ E.registerRules('original', {
   HIT, hit, hab, popU, setPopU, maxPopU, incomeU, interestOn, mineMoney, mineMetal, terraCost, terraStep, aiSpec,
   fleetStrength, planetStrength, techLevelCost, disposable, START, research, techMsg, shotsPerShip,
   distance,
-  newStar, setupPlayer, afterSetup, defaultDesigns, makeGalaxy, computerSetup, SHAPES, difficulty, limitCost, masterPoints, mpCap505,
+  newStar, setupPlayer, afterSetup, defaultDesigns, makeGalaxy, computerSetup, SHAPES, difficulty, ratingOf: ratingOf505, limitCost, masterPoints, mpCap505,
   // CONFIRMED (FUN_10054ba0; the running 5.0.5's slider at 41 saves 20): the galaxy's size, in the game, its file and the difficulty, from New Game's Size slider.
   // The Palm works the same out and doesn't use it (@383a2), iOS has none (updateCreationInfo 0x100015fa0): theirs is the slider's own figure
   gameSize: (v) => v < 50 ? trunc(v / 2) : v < 75 ? v - 25 : (v - 75) * 2 + 50,
