@@ -1,0 +1,58 @@
+# Brief: every original's saved games, there and back, and its turns played the same
+
+> **Open since 24 Dec 2026.** Four jobs, one a session. When yours is done, strike it through here with the date and the commit, and change the version's line in `docs/STATUS.md`. When all four are, this file goes to `docs/archive/`.
+
+**What Jake wants (24 Dec 2026):** the remake opens any saved game in the rules it was made for; from there the two games play the same; saves go back and forth between the running original and the remake, and
+every field is compared, until the remake is as close to the originals in as many places as possible.
+
+## Where each version stands
+
+| Version | Opens and exports | Tried in the running original | Turns compared field by field, dice pinned |
+|---|---|---|---|
+| Mac 1.0 | no program exists | | |
+| Mac 1.2F | yes | yes | **150, all the same** (the yearly files weren't kept) |
+| Mac 2.0.1 | yes | yes | no |
+| DOS 2.0 | yes | yes | no |
+| Windows 2.0 | yes | yes | no |
+| Amiga 2.0, 2.1 | yes, but the remake's own reports and battles aren't written | yes | no |
+| Mac 3.0.1 | yes | yes | **261, all the same** |
+| Mac 4.0.5 | yes, with the History | yes | **373, all the same** |
+| Windows 4.0.5 | yes, with the History | yes | no |
+| Mac 4.0.1 | no: told apart and refused | | |
+| Mac 5.x | no: told apart and refused (its layout and packing are known) | | no |
+| Palm, iOS, Android | not looked at | | no |
+
+## The four jobs
+
+Each session keeps to its own version and files. In order of what they are worth:
+
+1. **Mac 5.x** ("Saved Game Work", which has already worked out the layout and the packing). A new reader beside `js/ho4-save.js`: read, then write, then pin the dice and compare turns. 5.0.5 is the remake's default game and has never been compared this way.
+   Owns `js/rules-original.js`, `js/ai-original.js`, `js/skins/mac5/`. The emulator is SheepShaver with Mac OS 9 (private repo, `emulators/macos9/`); if it won't run in the cloud, Jake makes the saves on his Mac: ask early.
+   Also: an old branch, `claude/ccr-069e3c8b-h3ba25` (8 Dec 2026, 15 commits, mostly the mac5 skin), never reached `main`. Check whether later work covers it; take what is missing, if anything.
+2. **Windows 4.0.5, then Mac 4.0.1** ("3.x saved games work", which built the 4.0.5 comparison).
+   - First: one command that unpacks the kept 3.0.1 and 4.0.5 saves and plays all 634 turns (about 20 seconds, four at a time), so that every session can run it.
+   - Then Windows 4.0.5's own turns; whether Windows has the Mac's Peter, Howard and 25 December pictures (`look` in `js/ho4-save.js` gives them to the Mac only); 4.0.1's files; 3.0.1 and 4.0.5 with several people and with passwords; 4.0.5's alert box planet picture.
+   - Owns `js/rules-405.js`, `js/rules-mac405.js`, `js/rules-301.js`, `js/ai-405.js`, `js/ai-301.js`, `js/ho3-save.js`, `js/ho4-save.js`.
+3. **Mac 2.0.1, then DOS 2.0 and Windows 2.0** ("1.2 save game testing": the same emulator, file format and tool as 1.2F).
+   - First: put 1.2F's yearly files in the private repo, or make them again, so that its 150 turns can be rerun as 3.0.1's and 4.0.5's can.
+   - Owns `js/rules-12.js`, `js/rules-mac20.js`, `js/rules-dos.js`, `js/ai-12.js`, `js/ho2-save.js`, `js/ho2-write.js`, `js/ho-mac-save.js`, `tools/save-compare-20.js`.
+4. **The Amiga** ("1.0 & Amiga Work").
+   - The two set-up faults first (`boot.sh`'s fix untried, the screenshot key), then pinned dice and turns compared. That should also settle the $3,915 and the shields level; then the colony room of 7, and the remake's own reports and battles written out.
+   - The German 2.0's looks after that: the fleet list's rows, the old scroll bars, the Nachrichten wrap, the menus and dialogs not yet tried.
+   - Owns `js/rules-amiga.js`, `js/skins/amiga/`, `js/gamefile20.js`, `tools/amiga-captures.js`, `tools/gamefile-check.js`. A fault in the shared 2.0 rules (`js/rules-dos.js`) goes to job 3.
+
+Later, if Jake wants it: the Palm (its emulator is set up), then iOS and Android.
+
+## So that the work doesn't overlap again
+
+- **Push to `main` at least once a day, and pull before starting.** Three branches a day or two old took a session to join: two of them had each written a Mac 4.0.5 reader.
+- **Shared files** (`js/engine.js`, `js/skins/classic/ui.js`, `tools/saves-check.js`, `docs/game-file-20.md`, `docs/STATUS.md`): small commits, pushed the same day. A new setting in `rules-dos.js` reaches every ruleset built on it: say what 3.0.1 and 4.0.5 do with it in
+  the same commit (one such leak was found and fixed on 24 Dec 2026).
+- **Keep the originals' saves** in the private repo, year by year, so that a comparison can be rerun without the emulator.
+- **After any change to the rules, the engine or a save reader:** 3.0.1's 261 turns and 4.0.5's 373 still exact (`docs/game-file-20.md`, "Comparing games exactly"), `node tools/saves-check.js`, and `node tools/online-sim.js <ruleset>`.
+  The last found a fault that 634 exact turns had not.
+- `node tools/test.js <ruleset> --digest` before and after: the rulesets you didn't mean to change must give the same digests.
+
+## For Jake to decide
+
+- Whether a game from one version may be carried on under another's rules. Suggested: no. It isn't what he asked for above, and the remake would have to make up what the file doesn't have (`docs/game-file-20.md`, "Not done: another version's rules").

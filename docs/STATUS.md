@@ -25,6 +25,10 @@ abandoned), so don't write them into docs; give the commit instead.
   the two 4.0.5s open each other's files~~: they do, but each begins the other's History anew; the remake does the same, and asks (the patch keeps it), 24 Dec 2026 (`docs/game-file-20.md`, "The two 4.0.5s open each other's games").
   Left: the planet picture in 4.0.5's alert box.
 
+- **The work under way (24 Dec 2026): saved games.** Every original's files there and back, and its turns played the same with pinned dice. Where each version stands and which session does what: `docs/briefs/saved-games.md`. The four
+  sessions' work up to then is joined on `main`: 3.0.1's 261 turns and 4.0.5's 373 run again on the joined code, all exact; 1.0, 1.2, 2.0.1, DOS, the Amiga, 5.0.5, the Palm, iOS and Android play as before (the same digests). Not run: the online tests that need the
+  Firebase emulators.
+
 ## How each version's rules were read (inventory, 9 Dec 2026)
 
 Two different things have both been called an "audit". **The display audit** (`tools/display-audit.js`, the "Audit n/n" figures

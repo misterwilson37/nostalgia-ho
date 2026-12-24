@@ -68,7 +68,7 @@ their routine lists.
 
 ## 5. Briefs: jobs written for another session
 
-`briefs/`: the jobs still open: none since 18 Dec 2026 (`briefs-for-other-claudes.md`'s last job, release months, was closed by Jake and the file moved to `archive/`). A new brief goes here, with a banner saying what is open. When one is finished,
+`briefs/`: the jobs still open: `saved-games.md` (24 Dec 2026: every original's saved games there and back and its turns compared, four jobs, who does which). Before it none since 18 Dec 2026 (`briefs-for-other-claudes.md`'s last job, release months, was closed by Jake and the file moved to `archive/`). A new brief goes here, with a banner saying what is open. When one is finished,
 move it to `archive/`, fix the links (`grep -rn brief-<name>`), and update `STATUS.md`.
 
 ## 6. Hand-back packages (one session's work, integrated)
