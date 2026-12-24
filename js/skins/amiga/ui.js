@@ -212,6 +212,11 @@ const LIDX = { de: 0, en: 1, fr: 2, tr: 3, es: 4 };
 if (window.HOUI) for (const l in LIDX) if (l !== 'en') HOUI.own(l, [].concat(...Object.values(WORDS).map(e => [e[LIDX[l]]]), ...ABOUT.map(e => [e[LIDX[l]]])));
 const lang = () => (window.HOUI ? HOUI.lang : (game() && game().opts && game().opts.lang) || 'en');
 const de = () => lang() === 'de';
+// Which Amiga program the screen is: the German 2.0 (1994) or the English 2.1 (1995). Their looks differ (the prop gadgets, the
+// report card, the fleet list's scroll, Nachrichten's rows, the info window's version), and every version should play in every
+// language (Jake, 24 Dec 2026), so the look asks this and not the language. Until the two are separate choices in the version list
+// (rs.amigaVersion), a German game is the 2.0 and the rest the 2.1, as before.
+const v20 = () => { const G = game(), rs = G && window.HO && HO.rules ? HO.rules(G) : null; return rs && rs.amigaVersion ? rs.amigaVersion === '2.0' : de(); };
 // (with the patch on in German, the spelling, quotation marks and slips of the Amiga's own German put right: HO.dePatchText)
 const pick = (e) => {
   const x = e ? (e[LIDX[lang()]] != null ? e[LIDX[lang()]] : e[1]) : '';
@@ -351,7 +356,7 @@ function layout() {
   // windows stack as the classic page's do in a narrow browser; the Build window's designer had covered the ship list's + buttons: 29 Nov 2026)
   root.classList.toggle('am-narrow', 640 * dx < 760);
   // (the German 2.0, the skin's own program, draws its prop gadgets in the old look; the English 2.1 in the new: docs/amiga-skin.md, 24 Dec 2026)
-  root.classList.toggle('am-old', de());
+  root.classList.toggle('am-old', v20());
   // (a modern convenience, Jake 22 Nov 2026: the Amiga game had its own 640 x 256 screen and no way to make it bigger; with the conveniences
   // on, in a game, the screen takes the whole window at the same scale, the panel the program's 241 pixels and the map window all the rest)
   const a = api(), ts = document.getElementById('titlescreen'), grow = !phone && !!(a && a.G && a.modern && a.modern()) && !!(ts && ts.hidden);
@@ -713,7 +718,7 @@ function fleetPanel() {
   // mark out of sight); the file edited to mark the second, rows 1-2 with the second marked. The English 2.1 counts right: the
   // same edited file opens at rows 2-3 with the second marked in the top row (the emulator, 24 Dec 2026), so there the list scrolls
   // to the marked row (and a first fleet at the top). Both scroll by whole rows and draw no row scrolled out.
-  const old = true, off = de() ? 1 : 0, starNow = sid == null ? null : sid, selNow = UI.selFleet;
+  const old = true, off = v20() ? 1 : 0, starNow = sid == null ? null : sid, selNow = UI.selFleet;
   const newStar = (!FSCROLL || FSCROLL.game !== G || FSCROLL.star !== starNow);
   // (the 2.0 draws only the rows from the scroll's top (FUN_00106294): a row scrolled out shows nothing, not even the foot of its
   // letters, which the remake's rows let run a row past their own)
@@ -1164,7 +1169,7 @@ function renderNews(inbox) {
   const old = HO.rules(G).reportHistory && a.me() ? (a.me().reportLog || []) : [], keep = win && win.querySelector('.am-nlist') ? win.querySelector('.am-nlist').scrollTop : null;
   // (the German 2.0 sets each report's text a row higher in its row than the English 2.1: 159 and 209 for rows 50 apart, the pictures in
   // the same place, DEMARS 2030 on the emulator 24 Dec 2026: .am-de)
-  const list = el('div', { class: 'am-nlist' + (de() ? ' am-de' : '') });
+  const list = el('div', { class: 'am-nlist' + (v20() ? ' am-de' : '') });
   list.addEventListener('scroll', () => { if (list._own) { list._own = false; return; } if (newsFresh) { newsFresh = false; const r = list.querySelector('.am-tx0'); if (r) r.classList.remove('am-tx0'); } }, { passive: true });
   for (const m of old.concat(inbox)) {
     // (until the list is drawn again, scrolled, sized or zoomed, the window's first report is placed by the window's own font's baseline,
@@ -1986,7 +1991,7 @@ function page(doc) {
   // the title screen
   const ts = doc.getElementById('titlescreen'), card = ts.querySelector('.tcard');
   const frameC = doc.getElementById('tframe');
-  const info = frame('am-sinfo', el('p', { class: 'am-s1' }, lang() === 'en' ? 'Spaceward Ho! Amiga Version 2.1' : 'Spaceward Ho! Amiga Version 2.0') /* (the English 2.1 says 2.1: ks204 shot 008) */, el('p', null, 'Copyright 1992-94 New World Computing Inc.'),
+  const info = frame('am-sinfo', el('p', { class: 'am-s1' }, v20() ? 'Spaceward Ho! Amiga Version 2.0' : 'Spaceward Ho! Amiga Version 2.1') /* (the English 2.1 says 2.1: ks204 shot 008) */, el('p', null, 'Copyright 1992-94 New World Computing Inc.'),
     el('p', { class: 'am-slic' }, W('licence'), el('span', null, 'Marc & Christoph')), el('p', { class: 'am-slic2' }, 'Airospace'));
   const startup = el('div', { class: 'win am-win am-wstartup', role: 'dialog', 'aria-label': w('startup') },
     el('div', { class: 'wtitle' }, W('startup')),
