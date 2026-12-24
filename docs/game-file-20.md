@@ -476,6 +476,7 @@ in the private repo, `audit/game-files-20/pinned-16384/`.
 | Amiga 2.0, begun from | F | Turns | Fields compared | Differ |
 |---|---|---|---|---|
 | its own DEMARS.HO! of 2010 (the person and one computer), no orders, 2010 to 2100 (a battle at Gedi in 2050) | 16384 | 9 | 9,891 | 1: the defender's metal defence, below |
+| the same, Pilot on Auto Play (state 3: the computer plays both sides), 2010 to 2090 (a battle at Flaff in 2090, André left dying, Pilot the winner) | 16384 | 8 | 9,237 | 2: the class word in a Built report, below (with `--lang=de`) |
 
 What the turns found (24 Dec 2026):
 
@@ -502,6 +503,19 @@ What the turns found (24 Dec 2026):
   tool fights the duels so, in memory. And MakeResultMessages raises the defender's metal defence
   (+0x4b0: to 70 if it lost, then at least 40, then plus 10 up to +0x4ae) whenever the colony had people, a person's too; rules-dos's
   `battle20` does it for a computer only (`q.ai.v12`): given to Jake for job 3.
+- **Auto Play** (24 Dec 2026). SetCompAttrs (FUN_00110d2a, called @1109cc as each player is made) gives a human a computer's record
+  too, with five research shares of 200, and Auto Play plays from that record (the turn's start @11a16a calls FUN_0011302c with the
+  level 0). The remake made a new one (ai-12 `makeAI`), so its upfront research was 20 where Pilot's is 17; the reader (`js/gamefile20.js`) now
+  keeps a human's record from the file, as `js/ho2-save.js` keeps a PC's. And the German 2.0 sends no report when a player goes or someone
+  wins: FUN_0011ca36 and FUN_0011cd7a set the state and the winner silently, and its AddReport (FUN_0010e2d8) is never called with codes
+  0x36-0x39, though its report window still words them (strings 623-626; 0x37 and 0x39 in a requester, FUN_0010e7f6 @10e82c). The English
+  2.1 sends all four (FUN_0010f364). `js/rules-amiga.js` (`checkEliminationA`) holds them back in German. The compare tool takes
+  `--lang=de` (the game opened in German, the reports compared as shown).
+- **Open: the class word.** Both Amiga versions name a fleet (FUN_00117ac4) with the class word in the singular for any number: the
+  tables for one ship and for more (the 2.0's data 0x2047bf and 0x2047fb) are both filled from string 81 on ("Späher", "Kampfschiff";
+  the 2.1's "Scout", "Fighter", "Colonyship", "Satellite"), and the 2.1's one ship is "One %s (%d/%d) %s" (string 838). The file says
+  "10 Feuer (3/3) Kampfschiff auf Gedi gebaut." where the remake says "Kampfschiffe"; the battle window is the same ("3 Feuer (3/3)
+  Kampfschiff" in the emulator). The German words are in `js/languages.js` (BATTLE_DE, the Amiga's block), which no job owns: asked of Jake.
 
 **Mac 2.0.1, done 24 Dec 2026**, the same way and with the same tool (private repo, `emulators/system75/ho20-pinned/`; the saves, `audit/mac-2.0.1/pinned-2026-12-24/`). 142 turns, about 450,000 fields, all exact in every field compared,
 with the dice at 3000, 8192, 16384, 24576 and 30000: five games of one person and one to five computers, small to large, from 2000 to 2700; three people and two computers; and the 2460 game edited so that nobody has metal or money,

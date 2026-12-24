@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 // Turns in the Amiga's Spaceward Ho! 2.0 (German) against the same turns in the remake, every field (docs/game-file-20.md, "Comparing games
 // exactly"; the saved-games brief, job 4).
-//   node tools/save-compare-amiga.js <F> <save of year T> <save of year T+10> [more saves in a row ...] [--only=<regexp>] [--max=<lines>]
+//   node tools/save-compare-amiga.js <F> <save of year T> <save of year T+10> [more saves in a row ...] [--only=<regexp>] [--max=<lines>] [--lang=de]
 // The saves are the program's own, from a copy whose RND(a, b) always gives a + (b - a + 1) * F / 32768 (the private repo's
 // emulators/amiga/pinned/make.py: the engine's every draw, through RND's two thunks); a battle draws from its record's seed, the clock,
 // with the program's generator. The remake opens the first file (js/gamefile20.js), its dice pinned the same and each duel fought with
@@ -48,17 +48,17 @@ function fields(c) {
 
 module.exports = { fields, recs, HO };
 if (require.main === module) {
-  const opt = (k, d) => (process.argv.find(a => a.startsWith(`--${k}=`)) || `--${k}=${d}`).slice(k.length + 3), files = process.argv.slice(3).filter(a => !a.startsWith('--')), only = opt('only', ''), max = +opt('max', 60);
+  const opt = (k, d) => (process.argv.find(a => a.startsWith(`--${k}=`)) || `--${k}=${d}`).slice(k.length + 3), files = process.argv.slice(3).filter(a => !a.startsWith('--')), only = opt('only', ''), max = +opt('max', 60), lang = opt('lang', 'en');
   let all = 0, off = 0, exact = 0; const tally = {};
   for (let i = 0; i + 1 < files.length; i++) {
     const A = fs.readFileSync(files[i]), Bf = fs.readFileSync(files[i + 1]), want = fields(recs(Bf)), rows = want.B.slice(), miss = [];
-    const G = GF.toGame(HO, A, {}), nC = GF.decode(A).gms.computers;
+    const G = GF.toGame(HO, A, { lang }), nC = GF.decode(A).gms.computers;
     // (the file's player numbers are the remake's: toGame puts the players in the file's order)
     global.SEEDA = (G, sid, a, d) => { const x = rows.findIndex(r => !r.used && r.star === sid && ((r.A === a && r.D === d) || (r.A === d && r.D === a))); if (x < 0) { miss.push(`${G.stars[sid].name} ${G.players[a].name} v ${G.players[d].name}`); return 12345; } rows[x].used = true; return rows[x].seed; };
     if (process.env.HOOK) require(path.resolve(process.env.HOOK))(G, HO, i);
     global.PIN = PIN; HO.endTurn(G); global.PIN = null; global.SEEDA = null;
     const got = fields(recs(GF.fromGame(HO, G)));
-    const WG = GF.toGame(HO, Bf, {}), txt = g => (g.players[nC] || g.players[0]).inbox.map(m => m.text), ta = txt(WG), tb = txt(G), left = ta.slice(), extra = tb.filter(t => { const x = left.indexOf(t); if (x >= 0) { left.splice(x, 1); return false; } return true; });
+    const WG = GF.toGame(HO, Bf, { lang }), txt = g => (g.players[nC] || g.players[0]).inbox.map(m => lang === 'en' ? m.text : HO.say(g, m.text)), ta = txt(WG), tb = txt(G), left = ta.slice(), extra = tb.filter(t => { const x = left.indexOf(t); if (x >= 0) { left.splice(x, 1); return false; } return true; });
     const same = String(ta) === String(tb); want.reports = left.join(' / ') || (same ? 'ok' : 'ORDER ' + ta.join(' / ')); got.reports = extra.join(' / ') || (same ? 'ok' : left.length ? '-' : 'ORDER ' + tb.join(' / '));
     const keys = [...new Set(Object.keys(want).concat(Object.keys(got)))], bad = keys.filter(k => want[k] !== got[k]); all += keys.length; off += bad.length; if (!bad.length) exact++;
     console.log(`\n== ${path.basename(files[i])} -> ${want.year}: ${keys.length} fields, ${bad.length} differ` + (miss.length ? `; battles only here: ${miss.join(', ')}` : '') + (rows.some(r => !r.used) ? `; battles only in the original: ${rows.filter(r => !r.used).length}` : ''));
