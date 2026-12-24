@@ -479,10 +479,14 @@ function scroller(box, vertical) {
       const range = Math.max(1, Math.round(track.clientHeight / V) - t0 - b0 - 1), N = items.length, vis = rowH ? Math.floor(box.clientHeight / rowH + 1e-6) : N;
       const top = rowH ? Math.round(box.scrollTop / rowH) : 0, hid = N - vis;
       let len = hid > 0 ? Math.max(1, Math.ceil((vis - 1) / (N - 1) * range - 1e-9)) : range, pos = hid > 0 ? Math.round(Math.min(top, hid) / hid * (range - len)) : 0;
-      // (the 2.1's: the track to the row above its foot, and Intuition's knob, the shown count over the total of the track, rounded down:
-      // 1 of 10 over 74 rows, 7, at the track's foot when the list is at its end, D31 after its turn on the emulator 24 Dec 2026)
+      // (the 2.1's: the track to the row above its foot, and the knob the shown count's share, rounded down, at the track's foot when the
+      // list is at its end)
       if (!document.documentElement.classList.contains('am-old')) { const r2 = range + 1, shown = Math.max(1, vis - 1); // (the program's count: a row less than fit, as the 2.0's above; its rectangle is smaller than the window's inside)
-        len = hid > 0 ? Math.max(1, Math.floor(shown / N * r2 + 1e-9)) : r2; pos = hid > 0 ? Math.round(Math.min(top, hid) / hid * (r2 - len)) : 0; }
+        // (as Intuition sizes a knob: a body of 0xFFFF x shown / (reports - 1), as the 2.0's count, times the knob's run, >> 16; the run 2 rows
+        // short of the track (72 here), from its foot: D31 after its turn 7 rows of 10 reports, MEGALOMARS after its 23 of 4, on the emulator
+        // 24 Dec 2026, which allow a run of 70 or 71 and no other)
+        const c = r2 - 2, body = Math.floor(0xffff * shown / Math.max(1, N - 1));
+        len = hid > 0 ? Math.max(1, Math.floor(body * c / 65536)) : r2; pos = hid > 0 ? (r2 - c) + Math.round(Math.min(top, hid) / hid * (c - len)) : 0; }
       knob.style.top = `calc(${t0 + pos} * var(--v))`; knob.style.height = `calc(${len} * var(--v))`; return;
     }
     if (inWin) { knob.style.top = `calc(var(--v) + ${o} * (100% - 2 * var(--v)))`; knob.style.height = `calc(${f} * (100% - 2 * var(--v)))`; }
