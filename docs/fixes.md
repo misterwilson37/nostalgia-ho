@@ -47,9 +47,9 @@ their entries are below so the list is complete, but their rulesets list no fixe
 | Version | Obvious bug | Quirk or design | Unclear |
 |---|---|---|---|
 | Mac 1.2 | 6 | 8 | 2 |
-| 2.0 | 16 (10 + the Amiga skin's three + the DOS skin's Yes/No keys + the German "von einem" + the printed manual's two typos in Help) | 5 | 3 |
-| Mac 2.0.1 | 8 | 5 | 2 |
-| Amiga 2.0 | 17 (2.0's without `attack16` and `yesNoKeys`, + `battleGroups`, `fleetText40`, `pcYear`, `pcName`; with `amigaSkipBattle`, below 10; `manualTypos` too, its Help being the DOS manual) | 5 | 1 |
+| 2.0 | 17 (11 + the Amiga skin's three + the DOS skin's Yes/No keys + the German "von einem" + the printed manual's two typos in Help) | 5 | 3 |
+| Mac 2.0.1 | 9 | 5 | 2 |
+| Amiga 2.0 | 18 (2.0's without `attack16` and `yesNoKeys`, + `battleGroups`, `fleetText40`, `pcYear`, `pcName`; with `amigaSkipBattle`, below 10; `manualTypos` too, its Help being the DOS manual) | 5 | 1 |
 | Mac 3.0.1 | 6 | 6 | 3 |
 | 4.0.5 | 13 fixed (+ 3 the remake already plays fixed, + 3 with nothing in the remake to fix) | 4 | 6 |
 | Mac 4.0.5 | 8 fixed (+ 3 the remake already plays fixed, + 1 with nothing in the remake to fix) | 4 | 6 |
@@ -192,6 +192,8 @@ The program's own credits read "Version 2.0.1" (string 672), so its patch is 2.0
 
 ### Obvious bug (fixed in 2.0.1.1)
 
+0. **`autoOpens`: a game saved on Auto Play waits for you** (Jake, 24 Dec 2026: "make that universal"; first made for 3.0.1). The player's state is in the saved game, and the program goes on from it as soon as the game is open (seen in DOS 2.0 and Windows 2.0). *Fix:* the Auto Play window opens first, showing the choice; OK plays on; closed without an answer,
+   nothing plays by itself (`resumeAuto` in `js/skins/classic/ui.js`; `node tools/autoplay-ask.js`, every look).
 1. **`meteorReport`: the stale name in the meteor report.** `FUN_1040_27ee`
    (@1040:2ab3-2acd) sends report 1009, "%s destroyed your colony at %s.", with nothing
    for the first %s; the formatter (`FUN_10c0_0784` @10c0:09b9) prints the name of
@@ -332,6 +334,8 @@ with its own names. Its list is 2.0's without the Windows build's own slips.
 
 ### Obvious bug (fixed in 2.0.1.1)
 
+0. **`autoOpens`: a game saved on Auto Play waits for you** (Jake, 24 Dec 2026: "make that universal"; first made for 3.0.1). As 2.0's (`PollNextTurn` @100eaa; seen in the program). *Fix:* the Auto Play window opens first, showing the choice; OK plays on; closed without an answer,
+   nothing plays by itself (`resumeAuto` in `js/skins/classic/ui.js`; `node tools/autoplay-ask.js`, every look).
 1. **`meteorReport`** (`GetReportString` @130adc, `AddNewMessage` @130fba): as 2.0's 1;
    for a number outside 0-19 the Mac prints whatever lies outside the game's header
    instead of faulting. *Fix:* "A meteor shower destroyed your colony at S."
@@ -394,6 +398,8 @@ Its list is 2.0's without `attack16` (the Amiga works the rating out in 32 bits)
 
 ### Obvious bug (fixed in 2.0.1)
 
+0. **`autoOpens`: a game saved on Auto Play waits for you** (Jake, 24 Dec 2026: "make that universal"; first made for 3.0.1). As 2.0's. *Fix:* the Auto Play window opens first, showing the choice; OK plays on; closed without an answer,
+   nothing plays by itself (`resumeAuto` in `js/skins/classic/ui.js`; `node tools/autoplay-ask.js`, every look).
 1. **`meteorReport`**: as 2.0's 1, read in the Amiga 13 Dec 2026 (`ComputeIncomeAndPopulation`
    @11bd96-11bda8, report 9; `FUN_0010dc66` case 9): the same stale word, read as the Mac reads it
    (signed, no 64K wrap; 0 to 19 a player's name, else bytes past the names, where the remake

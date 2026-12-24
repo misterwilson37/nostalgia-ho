@@ -1859,6 +1859,7 @@ function skinWindow(name, ...args) {
   if (name === 'fleets') return openFleetListAm();
   if (name === 'stars') return openStarListAm();
   if (name === 'fixspending') return fixSpendingAm();
+  if (name === 'autoplay') { openComputerPlayerAm(); return true; }
   return false;
 }
 // "Ausgaben anpassen" (rs.fixSpending.all, js/rules-amiga.js: FixNextSpendingBar FUN_00112656): the command fixes every

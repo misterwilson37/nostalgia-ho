@@ -1,5 +1,6 @@
 // Auto Play as 2.0 (DOS, Windows, Mac 2.0.1, the Amiga) and 3.0.1 keep it: a state of the player, in the saved game (js/skins/classic/ui.js autoState, autoIdle), in a browser:
 //   node tools/autoplay-run.js [--only=<regexp of skin>] [--shots=<folder>]
+// (With the patch on: tools/autoplay-ask.js)
 // A game on Auto Play (state 3) or "Just mark me done every turn." (2) goes on by itself as soon as it is open; one of own turns (1) doesn't, nor one in 2000; an open window holds it; turned off, it stops. 1.2 has none.
 'use strict';
 const { chromium } = require('playwright'), { spawn } = require('child_process'), path = require('path'), PORT = 8780;

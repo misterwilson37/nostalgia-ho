@@ -5057,6 +5057,7 @@ function playOneTurn(own) {
 // Auto Play: keep ending turns until something interesting happens
 function openAutoPlay() {
   if (AUTORUN) { AUTOWAS = AUTORUN; AUTORUN.stopped = true; autoOver(AUTORUN); setTimeout(() => { AUTOWAS = null; }, 0); } // (the window takes over from the run it was opened in, and shows it: autoNow)
+  if (keepsAuto() || HO.rules(G).autoOpens) { if (!skinWindow('autoplay')) openAutoPlayKept(); return; }
   if (skinWindow('auto') || skinWindow('autoplay')) return; // (a skin's own: the iOS skin's 'auto', the 1.2 skin's 'autoplay')
   if (HO.rules(G).autoPlayWindow === 'ios') return openAutoPlayIOS();
   if (HO.rules(G).autoPlayWindow === '505') return openAutoPlay505();
@@ -5109,6 +5110,21 @@ function openAutoPlayIOS() {
       // Play One Turn: the computer plans this turn for you (playOneTurn: in the versions that had it, it does not end the turn)
       el('button', { type: 'button', class: 'quiet', onclick: () => { if (sl) sl.apply(); closeModal(); playOneTurn(); } }, 'Play One Turn'),
       el('button', { type: 'submit' }, 'Start')));
+  modal('Auto Play', f, { cls: 'mid' });
+}
+// a version that keeps the choice in the saved game (2.0, 3.0.1, the Mac's 4.0.5), in a look with no such window of its own: their three choices, in 2.0's words
+function openAutoPlayKept() {
+  const now = autoNow() || 'own', secs = el('b', null, String(Prefs.autoSecs != null ? Prefs.autoSecs : 2));
+  const radio = (value, text) => el('label', { class: 'chk' }, el('input', { type: 'radio', name: 'mode', value, checked: value === now ? 'checked' : false }), el('span', null, text));
+  const f = el('form', { class: 'newgame', onsubmit: (e) => {
+    e.preventDefault(); const d = Object.fromEntries(new FormData(f).entries());
+    Prefs.autoSecs = +d.every; savePrefs(); closeModal();
+    if (d.mode === 'computer' || d.mode === 'done') runAutoPlay({ turns: Infinity, computer: d.mode === 'computer', won: false, lost: false, news: false, every: +d.every }); else setAutoState(1);
+  } });
+  f.append(el('fieldset', { class: 'opts' }, radio('computer', 'Have computer play for me.'), radio('done', 'Just mark me done every turn.'), radio('own', "I'll play my own turns, thank you.")),
+    el('label', null, el('span', null, 'Under auto play, event messages disappear after:'),
+      el('span', { class: 'slider' }, el('input', { type: 'range', name: 'every', min: 0, max: 15, value: +secs.textContent, 'aria-label': 'Seconds', oninput: (e) => { secs.textContent = e.target.value; } }), el('output', null, secs, ' ', 'Seconds'))),
+    el('div', { class: 'btns right' }, autoPlayWhere() === 'config' ? el('button', { type: 'button', class: 'quiet', onclick: () => { closeModal(); openAutoPlaySettings(openAutoPlay); } }, 'Config…') : null, el('button', { type: 'submit' }, 'OK')));
   modal('Auto Play', f, { cls: 'mid' });
 }
 // 5.0.5's Auto Play window (rs.autoPlayWindow '505'; FUN_1005ec40, PPob 159,
@@ -5253,7 +5269,7 @@ function battleDone() { UI.battleEnd = { win: UI.modal, at: Date.now() }; }
 function autoIdle() {
   const now = Date.now(), secs = (Prefs.autoSecs != null ? Prefs.autoSecs : 2) * 1000, due = now - AUTO.poll >= (Prefs.poll != null ? Prefs.poll : ((HO.rules(G).options || {}).poll || {}).def || 8) * 1000;
   if (due) AUTO.poll = now;
-  if (autoState() === 1 || looking() || (G.over && !HO.playOn(G))) return;
+  if (AUTO.ask || autoState() === 1 || looking() || (G.over && !HO.playOn(G))) return;
   if (UI.modal) { const e = UI.battleEnd; if (e && e.win === UI.modal && now - e.at >= secs) closeModal(); return; }
   if (document.querySelector('.scrim, #handover:not([hidden]), #titlescreen:not([hidden])')) return;
   if (UI.inbox && UI.msgIdx < UI.inbox.length) {
@@ -5327,9 +5343,15 @@ function runAutoPlay(o) {
   if (o.resume) clickThrough(step); else step();
 }
 // A game opened with Auto Play on in it: 2.0's and 3.0.1's go on by themselves (autoIdle, above), and the Mac's 4.0.5 pages its reports and plays on (seen in 3.0.1 and
-// 4.0.5, 24 Dec 2026). The patch (fix 'autoOpens': 3.0.1, Mac 4.0.5) asks first, with the version's own window: nothing goes on while it is open
+// 4.0.5, 24 Dec 2026). The patch (fix 'autoOpens': 2.0 on every system, 3.0.1, Mac 4.0.5) asks first, with the version's own window: nothing goes on while it is open
 function resumeAuto() {
-  if (keepsAuto()) { if (autoState() !== 1 && HO.fixed(G, 'autoOpens') && !looking() && !G.over) openAutoPlay(); return; }
+  if (keepsAuto()) {
+    if (autoState() === 1 || !HO.fixed(G, 'autoOpens') || looking() || G.over) return;
+    // (the window has the choice; until it is answered, and if it is closed without an answer, nothing plays by itself: as the Mac's 4.0.5, below)
+    const game = G, ask = () => { if (G !== game) { AUTO.ask = false; return; } if (document.querySelector('#handover:not([hidden])')) { setTimeout(ask, 200); return; } AUTO.ask = false; if (autoState() === 1) return;
+      openAutoPlay(); const p = me(); p.auto = false; delete p.autoMark; const kept = () => { if (G !== game || autoState() !== 1) return; if (UI.modal) setTimeout(kept, 200); else save(); }; kept(); };
+    AUTO.ask = true; ask(); return;
+  }
   if (G.over || G.online || hotSeat() || looking() || !me().alive || !HO.rules(G).autoOpens || !HO.rules(G).autoOpens(G, me())) return;
   if (HO.fixed(G, 'autoOpens')) {
     openAutoPlay(); me().auto = false;
@@ -8033,7 +8055,7 @@ function continueGame(resumed) {
   const one = !hotSeat(), LR = loginRules(), asks = LR && (one && resumed === true ? me().pw == null && LR.ask(G, 1) : asksWho()); // (the same game in another skin: the same person goes on)
   useSounds(soundsWanted(), () => {
     if (asks) { hideTitle(); fit(); draw(); askWho(one ? opened : null); return; }
-    if (hotSeat()) { hideTitle(); fit(); draw(); handOver(me()); return; }
+    if (hotSeat()) { hideTitle(); fit(); draw(); handOver(me()); if (keepsAuto()) resumeAuto(); return; } // (everybody on Auto Play: seatOrder)
     opened();
   });
   function opened() {
@@ -8042,7 +8064,7 @@ function continueGame(resumed) {
     // 2.0 opens a game at this year's reports, from its "updated to the year" on (WINHO FUN_1050_08cf, FUN_10c0_0eca, FUN_10c0_14bd; seen in DOSBox, 23 Dec 2026),
     // the Macs' 1.2 and 2.0.1 too (InitAnnouncements @1310dc and @131044; seen in 2.0.1 in Basilisk II, 23 Dec 2026), and shows none in a year without one, the first
     // the Amiga's 2.0 and 2.1 the same (seen in FS-UAE, the German 2.0 opening DEMARS at 2010, 24 Dec 2026)
-    if (['dos', 'amiga', '12', 'mac20'].includes(HO.rules(G).id)) { showMessages(); if (!me().inbox.some(m => /updated to the year/.test(m.text))) { UI.msgIdx = UI.inbox.length; renderMsg(); } if (T.gameLoaded) T.gameLoaded(resumed === true); return; }
+    if (['dos', 'amiga', '12', 'mac20'].includes(HO.rules(G).id)) { showMessages(); if (!me().inbox.some(m => /updated to the year/.test(m.text))) { UI.msgIdx = UI.inbox.length; renderMsg(); } resumeAuto(); if (T.gameLoaded) T.gameLoaded(resumed === true); return; }
     // 5.0.5 at the report that was on the screen when the game was saved, or at none when all had been read (player +0x154, which FUN_1009be80 draws; seen opening three games in SheepShaver, 24 Dec 2026);
     // iOS and Android the same (player +0x15c, -[TurnMessageLayer updateMessageState] 0x10001cde0, by the code)
     if (['original', 'ios', 'android'].includes(HO.rules(G).id) && me().inbox.length) { showMessages(); if (me().at505) { UI.msgIdx = Math.max(UI.msgIdx, Math.min(me().at505, UI.inbox.length)); renderMsg(); } if (T.gameLoaded) T.gameLoaded(resumed === true); return; }
