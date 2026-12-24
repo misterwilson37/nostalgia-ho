@@ -112,6 +112,8 @@ difference left. Those marked W are Windows 4.0.5's too (`js/rules-405.js`), fro
   computers' own reports now say so too, and the surrendering player's change in income is 0.
 - W, the same: **"... has just been eliminated"** comes when the turn opens, after all the turn's own reports (`CheckEndGame` @e0276), not among them. And with nobody left in, a dead star on the shown map carries the year too (`ExploreEverything`).
 
+**Later on 24 Dec 2026, from the computers' reports** (not compared before; `docs/game-file-20.md`, "4.0.5's and 4.0.1's computers' reports"): a computer gets every report a person does, and the file keeps them; the alliances' reports and the armageddon switches' come in the order dealt at the start (+0x318), Mac and Windows; Windows' "can no longer reach" is read and written as its file has it. All fixed.
+
 ## How the skin is built
 
 `js/skins/mac4/ui.js` sets `window.HOMAC4V` and loads `js/skins/mac12/ui.js`, which runs as version 4.0.5: the 3.0.1 path (`V3`) with

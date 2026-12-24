@@ -519,7 +519,7 @@ const holdPacts = (G, p) => { pacts405(G)[p.id] = pactOf(p); };
 const pactsHeld = (G, a, key = 'allies') => (G.pact405 && G.pact405[a] && G.pact405[a][key]) || G.players[a][key] || [];
 function pass1(G, p) {
   // CONFIRMED: report 1012 "Year %d." opens every player's reports
-  if (p.human) msg(G, p.id, `Year ${G.year + 10}.`, { icon: 'm9024', quiet: true });
+  msg(G, p.id, `Year ${G.year + 10}.`, { icon: 'm9024', quiet: true });
   // CONFIRMED (DoOneTurn @c039e, FUN_004320f8; the running Mac 4.0.5, 23 Dec 2026): a computer, or a person's
   // Auto Play, plans here, when those before it have already paid their interest and their colonies
   if (G.plan && p.alive && (!p.human || p.auto)) { G.plan(p); if (p.c0) p.c0 = E.rules(G).changes.read(G, p); G.pactCur405[p.id] = pactOf(p); }
@@ -633,14 +633,14 @@ function scrapFleetsAndTypes(G, p) {
     if (!f.scrap301 && !ofDead && !out) continue;
     const at = f.star != null && f.to == null ? f.star : null, label = E.fleetLabel(G, f), n = fleetCount(f), dids = Object.keys(f.ships);
     const r = scrap405(G, f);
-    if (f.scrap301) { if (p.human && at != null) msg(G, p.id, `Your fleet of ${label} at ${G.stars[at].name} has been scrapped for ${num(G, r.own ? r.metal : 0)} metal.`, { icon: 'm9014', quiet: true }); }
+    if (f.scrap301) { if (at != null) msg(G, p.id, `Your fleet of ${label} at ${G.stars[at].name} has been scrapped for ${num(G, r.own ? r.metal : 0)} metal.`, { icon: 'm9014', quiet: true }); }
     else for (const k of dids) { const d = getDesign(G, p.id, +k); const t = tally.get(d) || { n: 0, m: 0 }; t.n += n; if (r.own) t.m += r.metal; tally.set(d, t); }
   }
   for (const d of dead) {
     const t = tally.get(d) || { n: 0, m: 0 };
     const live = p.designs.filter(x => !x.scrapped); if (live.length) (p.oldNames = p.oldNames || []).unshift(live[live.length - 1].name); // (newDesign)
     d.scrapped = true; d.scrap301 = false;
-    if (p.human) msg(G, p.id, `Your "${d.name}" ship type has been scrapped. ${t.n} of this type scrapped for ${num(G, t.m)} metal.`, { icon: 'm9014', quiet: true });
+    msg(G, p.id, `Your "${d.name}" ship type has been scrapped. ${t.n} of this type scrapped for ${num(G, t.m)} metal.`, { icon: 'm9014', quiet: true });
   }
 }
 // CONFIRMED (FUN_00433977): as 3.0.1's MaintainKillStars: colonies marked to
@@ -726,7 +726,7 @@ const TECH_ORDER = ['range', 'speed', 'weapons', 'shields', 'mini', 'radical'];
 function techLevelCost(k, L) { return k === 'range' ? trunc(trunc(L * L * L) / 9) : (L + ADD[k]) * (L + ADD[k]); }
 function spendTechMoney(G, p) {
   const T = share20(p.tm || 0, keyPm(p, 'tech'));
-  if (T === 0 && p.human) msg(G, p.id, 'You are not spending any money on technology research.', { icon: 'm9011', quiet: true });
+  if (T === 0) msg(G, p.id, 'You are not spending any money on technology research.', { icon: 'm9011', quiet: true });
   research(G, p, T);
 }
 function research(G, p, T) {
@@ -1030,7 +1030,7 @@ function replanFleet(G, p, f) {
   if (!stops.length || f.dest === fin || fin !== f.routeTo) return; // (one just come to a stop has no next one yet (-1): its last leg is planned again too, the Mac's @c2a58 the same)
   const r = path405(G, p.id, f.star, fin, f.fuel, fleetMaxRange(G, f));
   if (r == null) {
-    if (p.human) msg(G, p.id, `Your ${E.fleetLabel(G, f)} can no longer reach ${G.stars[fin].name}.`, { icon: 'm9038', star: f.star });
+    msg(G, p.id, `Your ${E.fleetLabel(G, f)} can no longer reach ${G.stars[fin].name}.`, { icon: 'm9038', star: f.star });
     keepLeft(G, f); f.dest = null; f.path = null; f.routeTo = null;
   } else { f.dest = null; f.path = r.length ? r : null; }
 }
@@ -1438,7 +1438,7 @@ function makeResultMessages(G, sid, x) {
   const mark = (o) => { const k = x301(G, G.players[o], sid); k.by = yr; delete k.no; return k; };
   const fallOnto = (P, o) => {
     if (debris === 0) return;
-    if (P.human) msg(G, o, `${num(G, debris)} metal has fallen onto ${s.name} from your recent battle.`, { icon: 'm9046', star: sid, quiet: true });
+    msg(G, o, `${num(G, debris)} metal has fallen onto ${s.name} from your recent battle.`, { icon: 'm9046', star: sid, quiet: true });
     s.metal += debris;
     const so = G.scrapOver301 || (G.scrapOver301 = {});
     so[sid] = Math.min(32767, (so[sid] || 0) + debris);
@@ -1451,14 +1451,14 @@ function makeResultMessages(G, sid, x) {
     feel(A, Dh, nD === 1 ? RI(G, -30, -10) : RI(G, -200, -100));
     if (winner === A) {
       resolveVictor(G, sid, A, x.survId);
-      if (P.human) msg(G, A, `You won a battle at ${s.name}.  You lost ${nA - survN} of your ships.  ${name(Dh)} lost ${nD}.`, { icon: 'p3000', star: sid, battle: x.bid, won: true });
+      msg(G, A, `You won a battle at ${s.name}.  You lost ${nA - survN} of your ships.  ${name(Dh)} lost ${nD}.`, { icon: 'p3000', star: sid, battle: x.bid, won: true });
       fallOnto(P, A);
       k.e16 = 0; k.e1a = 0; k.e1e = 0; k.e22 = 0; k.pop = 0;
       if (AI.note) AI.note(G, P, { code: 0x40b, other: Dh, otherLost: nD });
     } else {
       zeroFleets(G, sid, A);
       know(G, P, sid).owner = winner === -1 && rounds > 1 ? -1 : Dh;
-      if (P.human) msg(G, A, `You lost a battle at ${s.name}.  You lost ${nA} of your ships.  ${name(Dh)} lost ${nD - (winner === Dh ? survN : 0)}.`, { icon: 'm9025', star: sid, battle: x.bid, won: false });
+      msg(G, A, `You lost a battle at ${s.name}.  You lost ${nA} of your ships.  ${name(Dh)} lost ${nD - (winner === Dh ? survN : 0)}.`, { icon: 'm9025', star: sid, battle: x.bid, won: false });
       k.pop = pop;
       k.e16 = pP + power() + 1;
       if (RI(G, 1, 2) === 1 && pop > 0) k.e16 -= power(WAR) - 1;
@@ -1480,13 +1480,13 @@ function makeResultMessages(G, sid, x) {
     k.pop = 0;
     if (winner === Dh) {
       resolveVictor(G, sid, Dh, x.survId);
-      if (pop === 0) { if (P.human) msg(G, Dh, `You won a battle at ${s.name}.  You lost ${nD - survN} of your ships.  ${name(A)} lost ${nA}.`, { icon: 'p3000', star: sid, battle: x.bid, won: true }); if (AI.note) AI.note(G, P, { code: 0x40b, other: A, otherLost: nA }); }
-      else if (P.human) msg(G, Dh, `${s.name} survived an enemy attack from ${name(A)}.  You lost ${nD - survN} of your ships.  ${name(A)} lost ${nA}.  You lost ${num(G, pop - planetLeft)} people.`, { icon: 'p3000', star: sid, battle: x.bid, won: true });
+      if (pop === 0) { msg(G, Dh, `You won a battle at ${s.name}.  You lost ${nD - survN} of your ships.  ${name(A)} lost ${nA}.`, { icon: 'p3000', star: sid, battle: x.bid, won: true }); if (AI.note) AI.note(G, P, { code: 0x40b, other: A, otherLost: nA }); }
+      else msg(G, Dh, `${s.name} survived an enemy attack from ${name(A)}.  You lost ${nD - survN} of your ships.  ${name(A)} lost ${nA}.  You lost ${num(G, pop - planetLeft)} people.`, { icon: 'p3000', star: sid, battle: x.bid, won: true });
       if (!own) fallOnto(P, Dh);
       else {
         setPopU(s, planetLeft);
         if (P.flags.recycle) debris = trunc(debris * 5 / 4);
-        if (P.human) msg(G, Dh, `You recovered ${num(G, debris)} metal from the battle at ${s.name}.`, { icon: 'm9046', star: sid, quiet: true });
+        msg(G, Dh, `You recovered ${num(G, debris)} metal from the battle at ${s.name}.`, { icon: 'm9046', star: sid, quiet: true });
         P.metal += debris; debris = 0;
       }
       k.e16 = 0; k.e1a = 0; k.e22 = 0;
@@ -1500,9 +1500,9 @@ function makeResultMessages(G, sid, x) {
       zeroFleets(G, sid, Dh);
       know(G, P, sid).owner = winner === -1 && rounds > 1 ? -1 : A;
       if (own) setPopU(s, 0);
-      if (pop === 0) { if (P.human) msg(G, Dh, `You lost a battle at ${s.name}.  You lost ${nD} of your ships.  ${name(A)} lost ${nA - (winner === A ? survN : 0)}.`, { icon: 'm9025', star: sid, battle: x.bid, won: false }); }
+      if (pop === 0) { msg(G, Dh, `You lost a battle at ${s.name}.  You lost ${nD} of your ships.  ${name(A)} lost ${nA - (winner === A ? survN : 0)}.`, { icon: 'm9025', star: sid, battle: x.bid, won: false }); }
       else {
-        if (P.human) msg(G, Dh, `${name(A)} destroyed your colony at ${s.name}.  You lost ${nD} of your ships. ${name(A)} lost ${nA - (winner === A ? survN : 0)}.  You lost ${num(G, pop)} people.`, { icon: 'm9036', sound: 2001, star: sid, battle: x.bid, won: false });
+        msg(G, Dh, `${name(A)} destroyed your colony at ${s.name}.  You lost ${nD} of your ships. ${name(A)} lost ${nA - (winner === A ? survN : 0)}.  You lost ${num(G, pop)} people.`, { icon: 'm9036', sound: 2001, star: sid, battle: x.bid, won: false });
         if (AI.note) AI.note(G, P, { code: 0x3f3, by: A });
       }
       if (pop < 1) {
@@ -1715,7 +1715,7 @@ function settle(G, p, s, f) {
   const L = slots(G, p);
   if (L.includes(s.id)) return;
   const n = f && f.colonists ? f.colonists : 10;
-  if (p.human) msg(G, p.id, `You have colonized ${s.name}.`, { icon: 'm9031', sound: 7018, star: s.id });
+  msg(G, p.id, `You have colonized ${s.name}.`, { icon: 'm9031', sound: 7018, star: s.id });
   L.splice(firstCol(L), 0, s.id);
   (p.colOrder || (p.colOrder = [])).unshift(s.id);
   s.owner = p.id; setPopU(s, n); s.everProfit = false; s._warned = false; if (p.st405) p.st405.g += n;
@@ -1879,9 +1879,9 @@ function checkForSupernova(G) {
 function reactToSupernova(G, p, armFired, thrown) {
   if (armFired) p.armageddon = false;
   for (const s of G.stars) {
-    if (s.nova >= 110 && s.nova < 210) { if (p.human) msg(G, p.id, `Uh-oh!  ${s.name} has started growing and is turning bright red in hue!`, { icon: 'm9036', star: s.id, quiet: true }); know(G, p, s.id).nova = s.nova; continue; }
+    if (s.nova >= 110 && s.nova < 210) { msg(G, p.id, `Uh-oh!  ${s.name} has started growing and is turning bright red in hue!`, { icon: 'm9036', star: s.id, quiet: true }); know(G, p, s.id).nova = s.nova; continue; }
     if (!(G.novaNow301 || []).includes(s.id)) continue;
-    if (!armFired && p.human) msg(G, p.id, `${s.name} has just gone supernova.  The planet has been obliterated.`, { icon: 'm9036', sound: 7020, star: s.id });
+    if (!armFired) msg(G, p.id, `${s.name} has just gone supernova.  The planet has been obliterated.`, { icon: 'm9036', sound: 7020, star: s.id });
     for (const f of G.fleets.slice()) if (f.owner === p.id && f.star === s.id && f.to == null) G.fleets.splice(G.fleets.indexOf(f), 1);
     const k = know(G, p, s.id); k.explored = false; k.nova = s.nova;
     if (s.owner === p.id) decolonize(G, p, s.id);
@@ -1891,8 +1891,8 @@ function reactToSupernova(G, p, armFired, thrown) {
     if (!m) continue;
     const kill = Math.min(popU(s), Math.imul(m, RI(G, 40, 60)));
     setPopU(s, popU(s) - kill); if (p.st405) p.st405.k += kill;
-    if (p.human) msg(G, p.id, `The shock wave from the supernova threw ${num(G, m)} metal at ${s.name}, killing ${num(G, kill)} people.`, { icon: 'm9036', sound: 8000, star: sid });
-    if (popU(s) === 0) { if (p.human) msg(G, p.id, `The meteor shower destroyed your colony at ${s.name}.`, { icon: 'm9036', sound: 8000, star: sid }); decolonize(G, p, sid); }
+    msg(G, p.id, `The shock wave from the supernova threw ${num(G, m)} metal at ${s.name}, killing ${num(G, kill)} people.`, { icon: 'm9036', sound: 8000, star: sid });
+    if (popU(s) === 0) { msg(G, p.id, `The meteor shower destroyed your colony at ${s.name}.`, { icon: 'm9036', sound: 8000, star: sid }); decolonize(G, p, sid); }
     else { p.metal += m; s.metal -= m; }
   }
 }
@@ -1912,8 +1912,8 @@ function pass2(G) {
     // "The armageddon device has caused half of the stars to supernova" (1061)
     // or "Hmm!  The armageddon device was activated, but there wasn't enough
     // mass in the galaxy to get it to work." (1060)
-    if (arm.fired && p.human) { msg(G, p.id, 'Oh No!  It\'s armageddon!', { icon: 'm9036', sound: 7020 }); msg(G, p.id, 'The armageddon device has caused half of the stars to supernova', { icon: 'm9036', sound: 7020 }); }
-    if (arm.fizzled && p.human) msg(G, p.id, 'Hmm!  The armageddon device was activated, but there wasn\'t enough mass in the galaxy to get it to work.', { icon: 'm9036' });
+    if (arm.fired) { msg(G, p.id, 'Oh No!  It\'s armageddon!', { icon: 'm9036', sound: 7020 }); msg(G, p.id, 'The armageddon device has caused half of the stars to supernova', { icon: 'm9036', sound: 7020 }); }
+    if (arm.fizzled) msg(G, p.id, 'Hmm!  The armageddon device was activated, but there wasn\'t enough mass in the galaxy to get it to work.', { icon: 'm9036' });
     reactToSupernova(G, p, arm.fired, shock);
     getOtherScrapMetal(G, p);
     income(G, p);
@@ -1930,13 +1930,13 @@ function pass2(G) {
     // and paying your interest, you have no money to spend!" (1054) when the
     // net is below 0, which is then 0; the net at most $1,000,000,000, Total
     // Money within 0..$1,000,000,000, Ship Savings within +-$1,000,000,000
-    if ((p.net301 || 0) < 0) { if (p.human) msg(G, p.id, 'Warning!  After supporting your planets and paying your interest, you have no money to spend!', { icon: 'm9020', sound: 5002 }); p.net301 = 0; }
+    if ((p.net301 || 0) < 0) { msg(G, p.id, 'Warning!  After supporting your planets and paying your interest, you have no money to spend!', { icon: 'm9020', sound: 5002 }); p.net301 = 0; }
     p.net301 = Math.min(1e9, p.net301 || 0);
     p.tm = clamp(p.tm || 0, 0, 1e9);
     p.savings = clamp(p.savings, -1e9, 1e9);
     // CONFIRMED (@004331d6): in 2010 a player with an empty hand is dealt
     // one, "Your radical researchers are hard at work on another discovery!"
-    if (G.year + 10 === 2010 && !p.hand405) { dealHand(G, p); if (p.human) msg(G, p.id, 'Your radical researchers are hard at work on another discovery!', { icon: 'm9010', quiet: true }); }
+    if (G.year + 10 === 2010 && !p.hand405) { dealHand(G, p); msg(G, p.id, 'Your radical researchers are hard at work on another discovery!', { icon: 'm9010', quiet: true }); }
     milestones(G, p);
     doGameEndStuff(G, p);
     if (!p.out405) pactNews405(G, p);
@@ -1957,7 +1957,7 @@ function getOtherScrapMetal(G, p) {
     const s = G.stars[sid], m = so[sid];
     if (!m || !(popU(s) > 0)) continue;
     p.metal += m; s.metal -= m; so[sid] = 0;
-    if (p.human) msg(G, p.id, `You just received ${num(G, m)} metal from someone scrapping a fleet or from a battle over ${s.name}.`, { icon: 'm9046', sound: 2000, star: sid });
+    msg(G, p.id, `You just received ${num(G, m)} metal from someone scrapping a fleet or from a battle over ${s.name}.`, { icon: 'm9046', sound: 2000, star: sid });
   }
 }
 // CONFIRMED (FUN_00437592 ComputeIncomeAndPopulation): the Savings slot's
@@ -1994,8 +1994,8 @@ function income(G, p) {
     if (m > 0) {
       const kill = Math.min(popU(s), m * 50);
       setPopU(s, popU(s) - kill); if (p.st405) p.st405.k += kill;
-      if (p.human) msg(G, p.id, `Oh no!  ${num(G, kill)} people were killed when a heavy meteor shower hit ${s.name}.`, { icon: 'm9021', sound: 8000, star: sid });
-      if (popU(s) === 0) { if (p.human) msg(G, p.id, `The meteor shower destroyed your colony at ${s.name}.`, { icon: 'm9036', sound: 8000, star: sid }); decolonize(G, p, sid); continue; }
+      msg(G, p.id, `Oh no!  ${num(G, kill)} people were killed when a heavy meteor shower hit ${s.name}.`, { icon: 'm9021', sound: 8000, star: sid });
+      if (popU(s) === 0) { msg(G, p.id, `The meteor shower destroyed your colony at ${s.name}.`, { icon: 'm9036', sound: 8000, star: sid }); decolonize(G, p, sid); continue; }
     }
     const before = s.oInc == null ? -7501 : s.oInc;
     const h = hab(p, s), mx = O.maxPopU(p, s);
@@ -2007,7 +2007,7 @@ function income(G, p) {
         else {
           const r = RI(G, 0, 5), b = RI(G, 0, trunc(mx / 100));
           add = b + trunc(mx / 20) < r + 2 * u ? RI(G, 0, trunc(mx / 100)) + trunc(mx / 20) : RI(G, 0, 5) + 2 * u;
-          if (u + add >= mx && p.human) msg(G, p.id, `${s.name}'s population growth rate has slowed.`, { icon: 'm9030', star: sid, quiet: true });
+          if (u + add >= mx) msg(G, p.id, `${s.name}'s population growth rate has slowed.`, { icon: 'm9030', star: sid, quiet: true });
         }
       } else add = RI(G, 0, trunc(mx / 10000)) + trunc(mx / 1000);
       u += add; setPopU(s, u); if (p.st405) p.st405.g += add;
@@ -2016,8 +2016,8 @@ function income(G, p) {
     s.oInc = inc;
     if (inc > 0) { p.tm += inc; gross += inc; }
     net += inc;
-    if (before < 0 && inc >= 0) { s.everProfit = true; if (p.human) msg(G, p.id, `${s.name} has just become a profitable colony.`, { icon: 'm9000', sound: 2000, star: sid }); }
-    if (before < -7499 && inc > -7500 && p.human) msg(G, p.id, `It's a baby boom! The population at ${s.name} has started growing quickly.`, { icon: 'm9023', star: sid });
+    if (before < 0 && inc >= 0) { s.everProfit = true; msg(G, p.id, `${s.name} has just become a profitable colony.`, { icon: 'm9000', sound: 2000, star: sid }); }
+    if (before < -7499 && inc > -7500) msg(G, p.id, `It's a baby boom! The population at ${s.name} has started growing quickly.`, { icon: 'm9023', star: sid });
   }
   p.oInc = gross; p.net301 = net; p.lim405 = gross * -5;
   p.lastGross = gross; p.lastIncome = net - I; p.lastInterest = I; p.lastNet = net;
@@ -2052,8 +2052,8 @@ function colonizeAndExplore(G, p) {
       let eaten = 0;
       while (f.fuel < R && popU(s) >= n * 200 + 100) { f.fuel = Math.min(R, f.fuel + 1); setPopU(s, popU(s) - n * 200); eaten += n * 200; }
       if (eaten) {
-        if (p.human) msg(G, p.id, `Your fleet of ${E.fleetLabel(G, f)} has eaten ${num(G, eaten)} people while refueling at ${s.name}.`, { icon: 'm9021', star: s.id });
-        if (o !== p.id && G.players[o].human) msg(G, o, `${p.name}'s fleet of biologicals has eaten ${num(G, eaten)} people while refueling at ${s.name}.`, { icon: 'm9021', star: s.id });
+        msg(G, p.id, `Your fleet of ${E.fleetLabel(G, f)} has eaten ${num(G, eaten)} people while refueling at ${s.name}.`, { icon: 'm9021', star: s.id });
+        if (o !== p.id) msg(G, o, `${p.name}'s fleet of biologicals has eaten ${num(G, eaten)} people while refueling at ${s.name}.`, { icon: 'm9021', star: s.id });
       }
       continue;
     }
@@ -2065,7 +2065,7 @@ function colonizeAndExplore(G, p) {
       const t = fl.find(x => x.star === f.star && E.fleetHas(G, x, 'tanker'));
       if (t) {
         const d = fleetDesigns(G, t).find(x => x.type === 'tanker');
-        if ((RI(G, 1, 100) === 1 || E.hoedown(G)) && d && d.name === 'Valdez' && p.human) msg(G, p.id, `Oh no!  The Valdez has sprung a leak!  The ecology on ${s.name} is in shambles!  The citizens are suing you for negligence for twice your net worth!`, { icon: 'm9036', star: s.id });
+        if ((RI(G, 1, 100) === 1 || E.hoedown(G)) && d && d.name === 'Valdez') msg(G, p.id, `Oh no!  The Valdez has sprung a leak!  The ecology on ${s.name} is in shambles!  The citizens are suing you for negligence for twice your net worth!`, { icon: 'm9036', star: s.id });
         f.fuel = R;
       }
     }
@@ -2099,7 +2099,7 @@ function exploreStar(G, p, sid, from) {
   if (k.seen === E.nowTurn(G) && k.explored) return;
   const first = !k.explored;
   observe(G, p, sid);
-  if (first && p.human) {
+  if (first) {
     const s = G.stars[sid], q = O.exploreQuality(G, p, s), N = E.exploreNums(p, s), g = E.gravToken(N.r), t = E.tempToken(N.T);
     const text = from == null ? `You have explored ${s.name}. Gravity: ${g}. Temp: ${t}. Metal: ${num(G, s.metal)}.`
       : `${G.players[from].name} has explored ${s.name}. Gravity: ${g}.  Temp: ${t}.  Metal: ${num(G, s.metal)}.`;
@@ -2115,7 +2115,7 @@ function allyArrivals(G, p) {
   for (const a of G.arr301 || []) {
     if (a.o === p.id || !isAllied(G, a.o, p.id)) continue;
     if (G.stars[a.sid].owner === p.id || (pres[a.sid] && pres[a.sid].has(p.id)))
-      if (p.human) msg(G, p.id, `${G.players[a.o].name}'s fleet of ${a.label} has arrived at ${G.stars[a.sid].name}.`, { icon: 'm9038', star: a.sid });
+      msg(G, p.id, `${G.players[a.o].name}'s fleet of ${a.label} has arrived at ${G.stars[a.sid].name}.`, { icon: 'm9038', star: a.sid });
   }
 }
 // CONFIRMED (FUN_0043853c = Mac 4.0.5 BestBuddiesExplore @c4636): each star a
@@ -2155,7 +2155,7 @@ function detectBigBattles(G, p) {
     const k = know(G, p, +sid), x = x301(G, p, +sid), yr = G.year + 10;
     const seenYr = k.explored ? 2000 + 10 * k.seen : 0;
     if (!(seenYr < yr - 10 && x.by < yr - 10)) continue;
-    if (p.human) msg(G, p.id, `The amount of energy emanating from ${G.stars[sid].name} suggests a big battle just took place.`, { icon: 'm9025', star: +sid, quiet: true });
+    msg(G, p.id, `The amount of energy emanating from ${G.stars[sid].name} suggests a big battle just took place.`, { icon: 'm9025', star: +sid, quiet: true });
     x.by = yr; x.no = -8; k.battle = true;
   }
 }
@@ -2179,7 +2179,7 @@ function surrenderIfDesired(G, p) {
     for (const sid of stars) decolonize(G, p, sid);
     const h = { from: p.id, to, money: Math.max(0, (p.tm || 0) + p.savings), metal: p.metal, stars };
     p.net301 = 0; p.tm = 0; p.oInterest = 0; p.savings = 0; p.metal = 0; p.surrendered = true; if (p.c0) p.c0.income = 0; // (the change in income is against the net as it is when pass 2 begins, 0 now: ComputeIncomeAndPopulation @c3900)
-    if (p.human) msg(G, p.id, to >= 0 ? `You have just surrendered to ${G.players[to].name}.` : 'You have just surrendered.', { icon: 'p3040', sound: 2001 });
+    msg(G, p.id, to >= 0 ? `You have just surrendered to ${G.players[to].name}.` : 'You have just surrendered.', { icon: 'p3040', sound: 2001 });
     G.handovers.push(h);
   }
 }
@@ -2243,17 +2243,17 @@ function doSurrenders(G, p) {
   for (const h of G.handovers || []) {
     if (h.from === p.id) continue;
     const from = G.players[h.from].name;
-    if (p.human) msg(G, p.id, h.to >= 0 ? `${from} has just surrendered to ${h.to === p.id ? 'you' : G.players[h.to].name}.` : `${from} has just surrendered`, { icon: 'm9036', sound: 2000 });
+    msg(G, p.id, h.to >= 0 ? `${from} has just surrendered to ${h.to === p.id ? 'you' : G.players[h.to].name}.` : `${from} has just surrendered`, { icon: 'm9036', sound: 2000 });
     const AI = E.aiOf(G); if (AI.note) AI.note(G, p, h.to >= 0 ? { code: 0x44f, to: h.to, from: h.from } : { code: 0x44e, from: h.from });
     if (h.to !== p.id) continue;
-    if (p.human) { msg(G, p.id, `${from} surrenders to you, giving you $${num(G, h.money)}.`, { icon: 'm9048' }); msg(G, p.id, `${from} surrenders to you, giving you ${num(G, h.metal)} metal.`, { icon: 'm9046' }); }
+    { msg(G, p.id, `${from} surrenders to you, giving you $${num(G, h.money)}.`, { icon: 'm9048' }); msg(G, p.id, `${from} surrenders to you, giving you ${num(G, h.metal)} metal.`, { icon: 'm9046' }); }
     p.savings += h.money; p.metal += h.metal;
     for (const sid of h.stars) {
       const s = G.stars[sid], pres = (G.present301 || {})[sid];
       let blocked = false;
       for (const q of G.players) if (q.id !== p.id && q.id !== h.from && !isAllied(G, h.from, q.id) && pres && pres.has(q.id)) blocked = true;
       if (blocked || !(s.owner === -1 || s.owner === h.from)) continue;
-      if (p.human) msg(G, p.id, `${from} surrenders to you, giving you the planet ${s.name}.`, { icon: 'm9031', star: sid });
+      msg(G, p.id, `${from} surrenders to you, giving you the planet ${s.name}.`, { icon: 'm9031', star: sid });
       exploreStar(G, p, sid);
       settle(G, p, s, { colonists: 10 });
     }
@@ -2267,11 +2267,11 @@ function doSurrenders(G, p) {
 function giftNews(G, p) {
   for (const g of G.gifts || []) {
     if (g.to === p.id) {
-      if (g.money > 0) { if (p.human) msg(G, p.id, `${G.players[g.from].name} has just given you $${num(G, g.money)}.`, { icon: 'm9048' }); p.savings += g.money; }
-      if (g.metal > 0) { if (p.human) msg(G, p.id, `${G.players[g.from].name} has just given you ${num(G, g.metal)} metal.`, { icon: 'm9046' }); p.metal += g.metal; }
+      if (g.money > 0) { msg(G, p.id, `${G.players[g.from].name} has just given you $${num(G, g.money)}.`, { icon: 'm9048' }); p.savings += g.money; }
+      if (g.metal > 0) { msg(G, p.id, `${G.players[g.from].name} has just given you ${num(G, g.metal)} metal.`, { icon: 'm9046' }); p.metal += g.metal; }
       (p.news = p.news || []).push({ type: 'gift', from: g.from, money: g.money, metal: g.metal });
     }
-    if (g.from === p.id && p.human) {
+    if (g.from === p.id) {
       if (g.money > 0) msg(G, p.id, `You just gave ${G.players[g.to].name} $${num(G, g.money)}.`, { icon: 'm9048', quiet: true });
       if (g.metal > 0) msg(G, p.id, `You just gave ${G.players[g.to].name} ${num(G, g.metal)} metal.`, { icon: 'm9046', quiet: true });
     }
@@ -2293,7 +2293,7 @@ function milestones(G, p) {
   // (the Mac's CheckPlateaux @d1706 has no such slip: rs.milesAll)
   let pop = 0; for (const sid of colSlots(G, p)) if ((sid > 0 || all || E.rules(G).milesAll) && G.stars[sid].owner === p.id) pop += popU(G.stars[sid]);
   p.popMiles = p.popMiles || 0;
-  const say = (i) => { p.popMiles |= 1 << i; if (p.human) msg(G, p.id, `Congratulations, ${p.name}!   Your population now exceeds ${num405(MILESTONES[i])}!`, { icon: 'm9035', sound: 7021 }); };
+  const say = (i) => { p.popMiles |= 1 << i; msg(G, p.id, `Congratulations, ${p.name}!   Your population now exceeds ${num405(MILESTONES[i])}!`, { icon: 'm9035', sound: 7021 }); };
   for (const chain of [[0, 1], [2, 3, 4]]) {
     const i = chain.find(j => pop > MILESTONES[j] && !(p.popMiles & (1 << j)));
     if (i != null) say(i);
@@ -2342,11 +2342,13 @@ function tellOut(G) {
 // player's device turned on or off since the last step: "%s's armageddon
 // device has just been turned on!" (1062) / "Whew!  %s's armageddon device
 // was just turned off." (1063).
+// (ConformPlayerAlliances goes through the players by the galaxy's +0x318, the order dealt once a game: the k-th is the one whose number is there; Windows the same)
+function dealt405(G) { const O = order405(G), L = O.map(q => O[q.face]); return L.every((q, i) => q && L.indexOf(q) === i) ? L : O; }
 function pactNews405(G, p) {
   const prev = G.pactPrev405 || {}, cur = G.pactCur405 || {};
   const has = (snap, a, b, key) => !!(snap[a] && snap[a][key].includes(b));
-  const say = (t, sound) => { if (p.human) msg(G, p.id, t, { icon: 'm9024', sound, quiet: !sound }); };
-  for (const q of order405(G)) {
+  const say = (t, sound) => { msg(G, p.id, t, { icon: 'm9024', sound, quiet: !sound }); };
+  for (const q of dealt405(G)) {
     if (q.id === p.id || q.out405) continue;
     const n = q.name;
     const myB0 = has(prev, p.id, q.id, 'buddies'), myB1 = has(cur, p.id, q.id, 'buddies'), myA0 = has(prev, p.id, q.id, 'allies'), myA1 = has(cur, p.id, q.id, 'allies');
@@ -2368,9 +2370,9 @@ function pactNews405(G, p) {
     if (tA0 && myA0 && !(tA1 && myA1)) { say(`You alliance with ${n} is gone.`, 2001); (p.news = p.news || []).push({ type: 'broken', with: q.id }); }
     else if (tB0 && myB0 && !(tB1 && myB1)) say(`You best buddy relationship with ${n} is gone.  You're only allies now.`, 2001);
   }
-  if (!G.armFired301 && p.human) {
+  if (!G.armFired301) {
     const armPrev = G.armPrev301 || {}, armCur = G.armMask301 || {};
-    for (const q of order405(G)) {
+    for (const q of dealt405(G)) {
       if (q.out405 || q.id === p.id) continue;
       if (!armPrev[q.id] && armCur[q.id]) msg(G, p.id, `${q.name}'s armageddon device has just been turned on!`, { icon: 'm9036', sound: 7020 });
       if (armPrev[q.id] && !armCur[q.id]) msg(G, p.id, `Whew!  ${q.name}'s armageddon device was just turned off.`, { icon: 'm9036' });
@@ -2733,6 +2735,8 @@ E.registerRules('405', Object.assign({}, D, {
   turnEnded: { how: 'alert3', text: 'Sorry, but you have already ended you turn.  Although you can look at information, no changes can be made until next turn.',
     acts: ['budget', 'gauge', 'organize', 'scrap', 'dip', 'evacuate', 'alliances', 'give', 'surrender', 'message', 'armageddon', 'endTurn'] },
   barLocked: barLocked405, battlePanel: D.battlePanelWin,
+  // a computer gets the reports a person does (its record in the file has them, js/ho4-save.js): kept for the file alone, [what it says, the star, the replay, whom a message's words are about (recordOf's m.own)], the newest 90 at least; as 3.0.1's
+  tellComputer(G, p, text, o) { const L = p.told301 || (p.told301 = []); if (L.length >= 100) L.splice(0, 10); L.push(o && o.own ? [text, o.star ?? null, o.battle ?? null, o.own] : o && o.battle != null ? [text, o.star ?? null, o.battle] : o && o.star != null ? [text, o.star] : [text]); },
   hints: true,             // CONFIRMED (FUN_004320f8): a hint every step (above)
   hintTexts: HINTS405,
   maxPlayers: 20,          // CONFIRMED (FUN_00448856): 0-19 computers, 20 players

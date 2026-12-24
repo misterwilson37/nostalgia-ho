@@ -1517,6 +1517,9 @@ function shipRow(row, d, scrap) {
   im.addEventListener('load', size); size();
 }
 const SHIP_ROW = 130;
+// (a text field with all its words selected is lit from edge to edge, as TextEdit has it: New Game's name, 24 Dec 2026)
+document.addEventListener('selectionchange', () => { const e = document.activeElement; if (!e || e.tagName !== 'INPUT' || !document.documentElement.classList.contains('m5win')) return;
+  let all = false; try { all = !!e.value && e.selectionStart === 0 && e.selectionEnd === e.value.length; } catch (x) { return; } e.classList.toggle('m5fall', all); });
 // ---------- Scrap Ship Types (PPob 165, FUN_100601e0) ----------
 // A modal window, 359 x 354: at the left the design list (150 x 334), each "Name (W/S) Type", "Number In Existence: n" and its picture;
 // the chosen ones on lavender (a click chooses or unchooses: the list takes several); at the right its two lines (Txtr 200, the
@@ -1879,16 +1882,19 @@ function dress(name) {
   // the line, the "Turn Off When Something Interesting Happens" group, the message speed slider with "Seconds", 0 and 10 under it.
   if (name === 'auto') {
     const f = w.querySelector('form.autoplay505'); if (!f || f.classList.contains('m5auto')) return;
-    f.classList.add('m5auto'); f.style.width = U(452); f.style.height = U(365);
-    const fs = f.querySelector('fieldset'), put = (e, x, y, wd, h) => { if (!e) return; at(e, x, y, wd, h); e.classList.add('m5abs'); };
-    put(fs, 46, 6, 397, 304);
-    const modes = [...fs.querySelectorAll(':scope > label.chk')];
-    put(modes[0], 17, 31, 239, 18); put(fs.querySelector('.apsettings'), 40, 63, 300, 44); put(modes[1], 12, 111, 239, 18);
-    put(fs.querySelector(':scope > hr'), 25, 145, 350, 3);
-    const gb = elx('div', 'm5gbox'); fs.append(gb); put(gb, 14, 158, 360, 74);
-    put(modes[2], 22, 152, 330, 18); put(fs.querySelector(':scope > p.note'), 34, 186, 313, 28);
+    f.classList.add('m5auto'); f.style.left = U(-1); f.style.width = U(452); f.style.height = U(365);
+    const fs = f.querySelector('fieldset'), put = (e, x, y, wd, h, c) => { if (!e) return null; at(e, x, y, wd, h); e.classList.add('m5abs'); if (c) e.classList.add(...c.split(' ')); return e; };
+    put(fs, 46, 6, 397, 304); const bx = (x, y, wd, h) => { const e = elx('div', 'm5gbox'); fs.prepend(e); put(e, x, y, wd, h); };
+    bx(14, 171, 360, 61); bx(0, 13, 396, 290);
+    put(fs.querySelector('legend label'), 8, 2, null, 18, 'm5cap');
+    const modes = [...fs.querySelectorAll(':scope > label.chk')], ap = [...fs.querySelectorAll('.apslider')], W9 = (e, x, y, wd, c) => put(e, x, y, wd, 12, 'm5w9' + (c || ''));
+    put(modes[0], 19, 31, null, 18); put(modes[1], 14, 111, null, 18); put(modes[2], 22, 160, null, 18, 'm5cap');
+    ap.forEach((e, k) => { const r = e.querySelector('input'), t = [...e.querySelectorAll('span')], x = 40 + 183 * k; r.classList.add('m5slid', 'pt'); put(r, x, 58, 115, 26); W9(t[0], x - 23, 87, 75); W9(t[1], x + 65, 87, 75); });
+    put(fs.querySelector(':scope > hr'), 25, 146, 350, 3); W9(fs.querySelector(':scope > p.note'), 36, 188, 313, ' l m5wn');
     const ct = [...fs.querySelectorAll(':scope > label')].find(l => l.querySelector('input[name=every]'));
-    if (ct) { put(ct, 14, 249, 380, 44); const z = elx('span', 'm5z0', '0'), t = elx('span', 'm5z10', '10'); ct.append(z, t); } // (the page's figure already says "4 Seconds")
+    if (ct) { const r = ct.querySelector('input'), o = ct.querySelector('output'), fig = o.querySelector('b'); ct.style.display = 'contents'; r.classList.add('m5slid', 'pt'); put(r, 143, 249, 115, 26); // (the figure and "Seconds" apart, as the layout has them)
+      put(ct.querySelector(':scope > span'), 14, 249, 116, 28, 'm5w9 r'); o.style.display = 'contents'; [...o.childNodes].forEach(n => { if (n !== fig) n.remove(); });
+      const z = elx('span', null, '0'), t = elx('span', null, '10'), sc = elx('span', null, TL('Seconds')); fs.append(z, t, sc); W9(fig, 278, 254, 20); W9(sc, 302, 254, 75, ' l'); W9(z, 146, 277, 20); W9(t, 238, 277, 20); }
     put(f.querySelector(':scope > .btns'), 276, 323, 155, 22);
   }
   // New Single Player Game (PPob 233, shots 002-004): while the edition is 5.0.5's, its fields at the layout's places in the window's 449 x 406,
@@ -1903,13 +1909,13 @@ function dress(name) {
     const bud = f.querySelector('input[name=buddies]'); if (bud) { const l = bud.closest('label'); l.classList.add('m5f-buddies'); l.dataset.m5b = TL('Best Buddies'); }
     const rt = f.querySelector('.rating'); if (rt) { rt.classList.add('m5f-rating'); rt.dataset.m5 = TL('Game Difficulty Rating:'); }
     const deco = elx('div', 'm5ngdeco'); deco.setAttribute('aria-hidden', 'true');
-    [['Player Information', 12, 28, 112, 37, 320], ['Computer Players', 12, 74, 106, 83, 326], ['Galaxy', 12, 150, 51, 159, 381], ['Details', 12, 293, 51, 302, 381]].forEach(([t, x, y, lx, ly, lw]) => {
+    [['Player Information', 13, 27, 118, 38, 313], ['Computer Players', 13, 73, 112, 84, 319], ['Galaxy', 13, 149, 52, 160, 379], ['Details', 13, 292, 52, 303, 379]].forEach(([t, x, y, lx, ly, lw]) => {
       deco.append(at(elx('span', 'm5t b', TL(t)), x, y, null, 14), at(elx('i', 'm5sepl'), lx, ly, lw, 3)); });
     deco.append(at(elx('i', 'm5ngmap'), 57, 171, 120, 120));
-    [['Small', 261 - 15, 222], ['Large', 375, 222], ['Dense', 248, 271], ['Sparse', 374, 271]].forEach(([t, x, y]) => deco.append(at(elx('span', 'm5t b', TL(t)), x, y, 50, 14)));
+    [['Small', 256, 221], ['Large', 385, 221], ['Dense', 258, 270], ['Sparse', 381, 270]].forEach(([t, x, y]) => deco.append(at(elx('span', 'm5t b', TL(t)), x, y, 50, 14)));
     // (IQ's ends, Txtr 133 centred: "50" at (310, 114) and the highest IQ, 'mxIQ', at (383, 114); the sliders Platinum's with ticks, shot 002)
     const iq = f.querySelector('input[name=o_iq]');
-    if (iq) { const lo = at(elx('span', 'm5t b m5c', iq.min || '50'), 310, 114, 25, 14), hi = at(elx('span', 'm5t b m5c', iq.max || '100'), 383, 114, 30, 14); deco.append(lo, hi);
+    if (iq) { const lo = at(elx('span', 'm5t b m5c', iq.min || '50'), 310, 113, 26, 14), hi = at(elx('span', 'm5t b m5c', iq.max || '100'), 383, 113, 31, 14); deco.append(lo, hi);
       const upd = () => { lo.textContent = iq.min || '50'; hi.textContent = iq.max || '100'; }; iq.addEventListener('input', upd); f.addEventListener('change', () => setTimeout(upd)); }
     ['o_iq', 'o_size', 'o_density'].forEach(n => { const c = f.querySelector(`input[name=${n}]`); if (c) c.classList.add('m5slid', 'pt', 'm5tk'); });
     const cancel = at(elx('button', 'm5btn m5ngcancel', TL('Cancel')), 272, 362, 69, 20); cancel.type = 'button'; cancel.addEventListener('click', () => A().closeModal());
@@ -1927,8 +1933,14 @@ function dress(name) {
     const part = kids.slice(0, upto); pr.insertBefore(box, pr.firstChild);
     const fs = part.filter(e => e.matches('fieldset')), chks = part.filter(e => e.matches('label.chk'));
     const sp = part.find(e => e.matches('.speedrow')), sx = part.find(e => e.matches('.sexrow')), bt = part.find(e => e.matches('.btns'));
-    const put = (e, x, y, wd, h) => { if (!e) return; box.append(e); at(e, x, y, wd, h); e.classList.add('m5abs'); };
-    put(fs[0], 10, 13, 238, 116); put(sp, 267, 19, 150, 60); put(sx, 267, 110, 150, 44); put(chks[0], 19, 143, 219, 16); put(chks[1], 19, 165, 219, 16); put(fs[1], 10, 192, 238, 48); put(bt, 255, 260, 160, 22);
+    const put = (e, x, y, wd, h, c) => { if (!e) return; at(e, x, y, wd, h); e.classList.add('m5abs'); if (c) e.classList.add(c); };
+    const bx = (x, y, wd, h) => { const e = elx('div', 'm5gbox'); box.append(e); put(e, x, y, wd, h); }, group = (f, x, y) => { box.append(f); f.style.display = 'contents'; const [cap, ...ck] = f.querySelectorAll('label.chk');
+      f.querySelector('legend').style.display = 'contents'; put(cap, x + 7, y + 1, null, 16, 'm5cap'); ck.forEach((e, k) => put(e, x + 10, y + 24 + 20 * k, null, 16)); };
+    bx(9, 20, 237, 108); bx(9, 199, 237, 40); group(fs[0], 10, 13); group(fs[1], 10, 192);
+    [sp, sx].forEach(e => { box.append(e); e.style.display = 'contents'; }); const sl = sp.querySelector('.slider'), r = sl.querySelector('input'), ends = sl.querySelectorAll('span'); sl.style.display = 'contents'; r.classList.add('m5slid', 'pt');
+    put(sp.querySelector(':scope > span'), 267, 19, null, 12); put(r, 288, 36, 100, 20); put(ends[0], 282, 61, null, 12); put(ends[1], 375, 61, null, 12);
+    put(sx.querySelector('span'), 267, 110, null, 12); put(sx.querySelector('select'), 288, 134, 100, 16); chks.slice(0, 2).forEach((e, k) => { box.append(e); put(e, 20, 143 + 22 * k, null, 16); });
+    box.append(bt); put(bt, 254, 260, 155, 20);
     part.forEach(e => { if (!box.contains(e)) box.append(e); });
   }
 }

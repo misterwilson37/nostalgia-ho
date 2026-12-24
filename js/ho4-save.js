@@ -156,7 +156,14 @@ const first = (G) => RS().welcome(Object.assign(Object.create(Object.getPrototyp
 const hintOf = (G, n) => { const W = first(G); return n < 4 ? W[[0, 0, 3, 4][n]] : (RS().hintTexts[n - 4] == null ? null : [RS().hintTexts[n - 4], { icon: RS().hintIcon || 'm9049', quiet: true, hint: true }]); };
 const techText = (G, k, L) => `You now have ${HO.techName405(G, TECHS[k], L)} ${TL[k]} Technology (${L}).`;
 // one of a player's reports (r: its 48 bytes; X: { G, nP, to (the program's player -> the remake's), battle(player, record) -> the replay's id }) -> [text, options], or null
+// Windows turns a report's words for the file but has left 0x3fd ("can no longer reach") out of its list of those that have any (FUN_00486803), so that one's go in as they lie in its memory, a C string, the first 16 letters
+// swapped two by two as numbers are. (in: from the file's to the others' kind)
+function lost1021(r, inn) {
+  const u = r.slice(), swap = () => { for (let o = 8; o < 24; o += 2) [u[o], u[o + 1]] = [u[o + 1], u[o]]; }, b = inn ? (swap(), u.slice(8)) : u.slice(9, 9 + u[8]), n = inn ? (b.indexOf(0) < 0 ? 40 : b.indexOf(0)) : b.length;
+  u.fill(0, 8); if (inn) { u[8] = Math.min(39, n); u.set(b.subarray(0, u[8]), 9); } else { u.set(b, 8); swap(); } return u;
+}
 function reportOf(X, p, r) {
+  if (WIN && view(r).getInt16(0) === 1021) r = lost1021(r, true);
   const d = view(r), G = X.G, code = d.getInt16(0), a = d.getInt16(2); if (code === 1000) return first(G)[1]; if (code === 1002) return first(G)[2]; if (code === 24) return hintOf(G, a);
   if (code >= 1003 && code <= 1007 && a > 0 && a < 21) return [techText(G, code - 1003, a), own(TI[code - 1003], { sound: 2000, tech: TECHS[code - 1003] })];
   if (code >= 1137 && code <= 1141) return [techText(G, code - 1137, a), own(TI[code - 1137], { sound: 2000, tech: TECHS[code - 1137] })];
@@ -195,6 +202,7 @@ function recordOf(G, p, m, N, bid) {
     if ([1011, 1035, 1036, 1037].includes(e[0])) { const b = m.battle == null ? -8 : m.battle < 0 ? -1 - m.battle : bid(m.battle) ?? -8; if (byWord(e[0])) d.setInt16(12, b); else d.setInt32(4, b); }
     if (m.own) { const [a, b] = m.own; d.setInt16(2, N[a]); if (b != null) d.setInt16(8, N[b]); }
     if (e[0] === 1074) d.setInt16(2, N[p.id]); // ("You have just been eliminated": the player's number, which the words don't show)
+    if (WIN && e[0] === 1021) return lost1021(r);
     if (e[0] === 1097) d.setInt32(4, -8); // (DetectBigBattles @c49a4: always this number, which nothing shows)
     return r;
   }
@@ -234,6 +242,7 @@ let convert = function (M, opts = {}) {
       surrenderTo: w(0x5a) < 0 ? null : w(0x5a) >= nP ? -1 : to(w(0x5a)), armageddon: w(0x18ca) !== 0, allies: mask(l(0x18c2)).filter(q => q !== id), buddies: mask(l(0x18c6)).filter(q => q !== id), flags: {}, designs: [], inbox: [], reportLog: [], hist: [], news: [], spentThisTurn: [], auto: human && (B.getInt32(0x60) >> i & 1) === 1, // (Auto Play, CheckOnAutoplay @14114a)
 
       colorJoke: w(0x5e), timeBank405: l(0x60), popMiles: w(0x18cc), hand405: l(0x18ce), st405: { g: l(0x18d6), k: l(0x18da), ek: l(0x18de), b: l(0x18e2), d: l(0x18e6), ed: l(0x18ea) } });
+    delete p.told301; // (the new game's own first messages)
     if (!p.alive) p.outYear = status(i) >= 2000 ? status(i) : year; else delete p.outYear;
     FLAGS.forEach((k, b) => { if (w(0x5c) >> b & 1) p.flags[k] = true; }); TECHS.forEach((t, k) => { p.tech[t] = w(0x34 + 2 * k); p.tprog[t] = w(0x40 + 2 * k); p.talloc[t] = w(0x4c + 2 * k); });
     for (let k = 0; k < Math.min(30, w(0x6a)); k++) { const o = KIND + SHIP * k, d = { id: did(i, k), type: typeOf(w(o), w(o + 10), l(o + 0x22)), R: w(o + 2), V: w(o + 4), W: w(o + 6), S: w(o + 8), M: w(o + 10), built: w(o + 0x1c), name: pstr(R, o + 0x28, 16), free: l(o + 12) === l(o + 16), scrap301: w(o + 0x26) !== 0, scrapped: false }; p.designs.push(d); if (d.type === 'decoy') { p.hasDecoy = true; d.M = -1; } if (d.type === 'bio') p.hasBio = true; }
@@ -437,11 +446,12 @@ function build(G, kept) {
     });
     return { p, T, types: ks.map(d => ({ key: d.id, r: kindRec(G, p, d) })), rows, fleets, V, log: (raw) => reports(p, raw), graph: (raw) => graph(G, p, raw, kept ? kept.year : null) };
   });
-  // the reports: the file's own, then the new ones; at eighty the oldest ten go (AddNewMessage @151e56). A computer's: the ones it will answer (MsgReactDetermineAllies)
+  // the reports: the file's own, then the new ones; at eighty the oldest ten go (AddNewMessage @151e56). A computer's the same (rs.tellComputer)
   function reports(p, raw) {
     const L = raw ? raw.slice() : [], add = (r) => { if (L.length >= LOG) L.splice(0, 10); L.push(r); }, lost = new Set();
     if (p.human) for (const m of (p.reportLog || []).concat(p.inbox || [])) { if (m.r20 >= 0 || m.r20 === -1 && kept && kept.year === year) continue; const r = recordOf(G, p, m, N, (id) => num.get(id)); if (r) add(r.slice()); else if (r === null) lost.add(m.text); }
-    else if (on) { const r = new Uint8Array(REPORT); view(r).setInt16(0, 1012); view(r).setInt16(2, year); add(r); for (const e of ((p.ai || {}).ev || []).concat(p.news || [])) for (const r of reportsFor(e, N)) add(r); }
+    else if (on && !p.told301) { const r = new Uint8Array(REPORT); view(r).setInt16(0, 1012); view(r).setInt16(2, year); add(r); for (const e of ((p.ai || {}).ev || []).concat(p.news || [])) for (const r of reportsFor(e, N)) add(r); } // (a game the remake kept before 24 Dec 2026, its turn played without them: the ones it will answer)
+    else for (const [text, star, battle, own] of p.told301 || []) { const r = recordOf(G, p, { text, star, battle, own }, N, (id) => num.get(id)); if (r) add(r.slice()); else if (r === null) lost.add(text); }
     if (lost.size) warn.push(`${p.name}: reports 4.0.5 has no words for: ${[...lost].slice(0, 5).join(' | ')}`); return L;
   }
   return { S, B, stars, players, battles, last, nP, nS, warn, name, big, year };

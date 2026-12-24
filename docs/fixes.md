@@ -53,7 +53,7 @@ their entries are below so the list is complete, but their rulesets list no fixe
 | Mac 3.0.1 | 6 | 6 | 3 |
 | 4.0.5 | 13 fixed (+ 3 the remake already plays fixed, + 3 with nothing in the remake to fix) | 4 | 6 |
 | Mac 4.0.5 | 8 fixed (+ 3 the remake already plays fixed, + 1 with nothing in the remake to fix) | 4 | 6 |
-| 5.0.5 | 13 (12 + the help book's dead links in Help) | 7 | 7 |
+| 5.0.5 | 15 (14 + the help book's dead links in Help) | 7 | 7 |
 | Palm | 2 (+ 5.0.5's 6) | 5 (+ 5.0.5's) | 2 (+ 5.0.5's) |
 | Android 1.2.8 | 1 (+ iOS 1.2.9's) | iOS 1.2.9's | iOS 1.2.9's |
 | Gemini's rules (an AI homage) | 2 ("Claude's patch", 20 Dec 2026) | its own design, kept (below) | |
@@ -829,6 +829,10 @@ running out). **Obvious, with nothing in the remake to fix**: the cheating mark
    player's number (`FUN_1009c240`), but Everyone, Allies and Best Buddies are the numbers after the last player's, so it reads
    past the list and prints nothing: "You told , “Thank You!””. Seen in the running 5.0.5 (SheepShaver) with a game the
    remake wrote. *Fix:* the group's name (`canned505`). Palm, iOS and Android are named as before: theirs weren't seen.
+15. **`speedDrift`: the battle speed stays where you set it (24 Dec 2026).** Preferences shows the Battle Review Speed as 30 less
+   the number it keeps (+0x218), but OK keeps 31 less the slider (`FUN_10068f24`), so each OK is a step slower, with nothing
+   changed. Seen in the running 5.0.5 (SheepShaver): OK four times, the thumb a step further left each time. *Fix:* the slider's
+   own number. Palm, iOS and Android have Preferences of their own and don't list it: theirs weren't tried.
 12. **`manualLinks`: the help book's dead links in Help** (added 14 Dec 2026, Jake's decision 2 in
    `docs/translations-notes/HANDOFF.md`; a fix to Help, not to the rules). The help book in the 5.0.5 application
    (`Spaceward Ho!.app/Contents/Resources/Spaceward Ho Help Book/`, February 2003) points two "See Preferences" links in

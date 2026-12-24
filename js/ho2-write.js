@@ -37,7 +37,7 @@ function recordOf(G, p, m, N, bid) {
   if ((r = / Technology has reached level (\d+)\.$/.exec(t)) && m.tech) return [1002 + TECHS.indexOf(m.tech), +r[1], 0, null];
   if ((r = /^The game has been updated to the year (\d+)\.$/.exec(t))) return [1010, +r[1], 0, null];
   if (/^You have abandoned /.test(t)) return [1007, st, 0, null];
-  if ((r = /^(.*) destroyed your colony at /.exec(t))) return [1009, st, battle || 0, [who(r[1])]];
+  if ((r = /^(.*) destroyed your colony at /.exec(t))) return [1009, st, battle || 0, battle == null ? null : [who(r[1]), 0, battle]]; // (a meteor's gives no words: the ones that were there name someone)
   if (t === '' && m.star != null) return [1059, st, 0, null]; // (1.2's meteor report, rules-12.js)
   if (/ is not receiving sufficient funds to support itself\.$/.test(t)) return [1011, st, 0, null];
   if (/^Warning: you are terraforming /.test(t)) return [1013, st, 0, null];
@@ -59,7 +59,7 @@ function recordOf(G, p, m, N, bid) {
   if ((r = /^You have explored .*\. Gravity: (\d+)\.(\d\d)G\. Temp: (-?)(\d+)\.(\d)°F\. Metal: (.*)\.$/.exec(t))) { const T = (r[3] ? -1 : 1) * (+r[4] * 10 + +r[5]); return [1031, st, 0, [+r[1] * 100 + +r[2], rs.id === '12' ? Math.trunc((T - 324) * 5 / 9) : T, digits(r[6])]]; } // (1.2F's in °C)
   if (/^You have colonized /.test(t)) return [1032, st, 0, null];
   if ((r = /^You (won|lost) a battle at .*\. You lost (\d+) of your ships\. (.*) lost (\d+)\.$/.exec(t))) return [r[1] === 'won' ? 1033 : 1034, st, who(r[3]), [+r[2], +r[4], battle || 0]];
-  if ((r = / successfully defended itself against an enemy attack from (.*)\.$/.exec(t))) return [1035, st, battle || 0, [who(r[1])]];
+  if ((r = / successfully defended itself against an enemy attack from (.*)\.$/.exec(t))) return [1035, st, battle || 0, [who(r[1]), m.lost || 0, battle || 0]]; // (MakeResultMessages, Mac 2.0.1 @d285e, hands over the attacker and what the attacker's own report left after it: your ships lost, the battle)
   if ((r = /^You have recovered (.*) metal from the battle at /.exec(t))) return [1051, st, digits(r[1]), null];
   if ((r = /^(.*) metal has fallen onto .* from your recent battle\.$/.exec(t))) return [1052, st, digits(r[1]), null];
   if ((r = /^Oh no! (.*) people were killed when a heavy meteor shower /.exec(t))) return [1053, st, digits(r[1]), null];
@@ -196,17 +196,18 @@ function build(G, kind, R0, keptYear) {
 
   // the list of reports: at 50 the last 40 move down and the new ones go after them, a report with no words of its own keeping the bytes that were there (AddNewMessage @131052)
   function reports(o, p) {
-    const i = N[p.id], old = R0 && R0['PLR' + (1000 + i)], at = 0x4d4, sz = 49, same = keptYear === G.year; let n = 0;
-    if (!p.human) { if (old) o.b.set(old.subarray(0x4d2, 0x4d4 + 50 * sz), 0x4d2); else { o.w(0x4d2, 2); o.w(at, 1000); o.w(at + sz, 1001); } return; }
+    const i = N[p.id], old = R0 && R0['PLR' + (1000 + i)], at = 0x4d4, sz = 49, same = keptYear === G.year, body = Array.from({ length: 50 }, (_, k) => old ? k : null); let n = 0; // (body: whose words each place still has, for the Mac's shape: a place in the file, or 'text' or 'words' written here)
+    if (!p.human && !old && !(p.reportLog || []).concat(p.inbox || []).length) { o.w(0x4d2, 2); o.w(at, 1000); o.w(at + sz, 1001); return; } // (a computer of a game saved before 24 Dec 2026, which kept it none)
     if (old) { n = old.readInt16LE(0x4d2); o.b.set(old.subarray(at, at + 50 * sz), at); }
     for (const m of (p.reportLog || []).concat(p.inbox || [])) {
       if (m.r20 >= 0 && old) continue; if (m.r20 === -1 && old && same) continue; // (the file has it, or will tell it itself)
       const r = recordOf(G, p, m, N, (id) => nums.get(id)); if (!r) { warn.push(m.text); continue; }
-      if (n === 50) { o.b.copyWithin(at, at + 10 * sz, at + 50 * sz); n = 40; }
+      if (n === 50) { o.b.copyWithin(at, at + 10 * sz, at + 50 * sz); body.copyWithin(0, 10); n = 40; }
+      if (r[3]) body[n] = typeof r[3] === 'string' ? 'text' : 'words';
       const q = at + sz * n++; o.w(q, r[0]); o.w(q + 2, r[1]); o.l(q + 4, r[2]);
       if (typeof r[3] === 'string') o.s(q + 8, 41, r[3]); else if (r[3]) r[3].forEach((v, k) => o.w(q + 8 + 2 * k, v));
     }
-    o.w(0x4d2, n);
+    o.w(0x4d2, n); o.b.body20 = body;
   }
   return { c, rows, warn, start, name: G.opts.galaxy || G.galaxyName || 'Milky Way' };
 }

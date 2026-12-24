@@ -990,7 +990,7 @@ function checkElimination(G) {
   }
   // every human is out: the original plays on, and so does the remake (js/engine.js playOn); an online game or the AI rules' ends here
   if (!G.over && !G.players.some(p => p.human && p.alive)) { G.over = true; G.winner = -2; }
-  for (const q of humans) { sync20(G, q); flushExplores20(G, q); } // the turn's last reports (log20)
+  for (const q of G.players) { sync20(G, q); flushExplores20(G, q); } // the turn's last reports (log20)
 }
 
 // ---------- colony order (FUN_1040_3645) ----------
@@ -1207,7 +1207,8 @@ const cls20 = (p, s) => s.cls20 != null ? s.cls20 : (s.oInc || 0) >= 0 ? 0 : hab
 // (economyForAll).
 function economy20(G, p) {
   // CONFIRMED (FUN_1040_0038 @1040:02af): report 1010 to every player
-  if (p.human) msg(G, p.id, `The game has been updated to the year ${G.year + 10}.`, { icon: 'm9024', sound: 2000, quiet: true });
+  msg(G, p.id, `The game has been updated to the year ${G.year + 10}.`, { icon: 'm9024', sound: 2000, quiet: true });
+  if (!p.human && told20(G, p) && p.inbox.length > 1) p.inbox.unshift(p.inbox.pop()); // (the remake's computers have scrapped as they planned, js/ai-12.js: those reports come after it)
   // (EndTurn, 1.2F @a02bc-a02d8: the record's figures are kept after the computer has planned and before ScrapFleetsAndTypes; the remake's computer has
   // scrapped by now, so its metal comes off the figure kept, and is counted as this turn's gain, +0x14)
   if (p.c0 && p.scrapGot) p.c0.metal -= p.scrapGot;
@@ -1238,7 +1239,6 @@ function economy20(G, p) {
   const T = share('tech');
   if (T <= 0) msg(G, p.id, 'You are not spending any money on technology research.', { icon: 'm9011', quiet: true }); // every turn
   research20(G, p, T);
-  replan20(G, p); // FUN_1040_23ed -> FUN_1040_25ce, before the fleets leave
   for (const sid of colIds20(G, p)) restoreBars20(G, p, G.stars[sid]);
 }
 // CONFIRMED (FUN_1040_0aea @1040:0aea-0fc9; 1.2's TerraformMineStars @a0a9e
@@ -1345,8 +1345,15 @@ function route20(G, f, tgt) {
   if (r && r.length) f.routeTo = tgt;
   return r;
 }
-function replan20(G, p) {
-  for (const f of G.fleets) {
+// (Before the moves each fleet's is looked at as its own turn to leave comes, so report 1023 stands among the others' arrivals: rs.leaving, js/engine.js
+// turnStep, asked only with fleetsNewestFirst, which 3.0.1 and 4.0.5 don't have. f.lost20: a computer's fleet sent by a colony's route it can't fly, js/ai-12.js.)
+function leaving20(G, f) {
+  const p = G.players[f.owner]; if (!p) return;
+  if (f.lost20 != null) { const to = f.lost20; delete f.lost20; if (f.star != null && f.dest == null) msg(G, p.id, `Your ${E.fleetLabel(G, f)} can no longer reach ${G.stars[to].name}.`, { icon: 'm9038', star: f.star }); }
+  replan20(G, p, [f]);
+}
+function replan20(G, p, which) {
+  for (const f of which || G.fleets) {
     if (f.owner !== p.id || f.star == null || f.to != null || f.routeTo == null) continue;
     const stops = (f.dest != null ? [f.dest] : []).concat(f.path || []);
     const fin = stops[stops.length - 1];
@@ -1392,7 +1399,7 @@ function legFuelArrives(f) { delete f.leg20; if (f.legFuel != null) { f.fuel -= 
 function fleetArrives20(G, f) {
   legFuelArrives(f);
   const p = G.players[f.owner];
-  if (!p || !p.human || f.star == null) return true;
+  if (!p || !told20(G, p) || f.star == null) return true;
   const s = G.stars[f.star], k = E.know(G, p, s.id), label = E.fleetLabel(G, f);
   if (f.path && f.path.length) msg(G, p.id, E.report(25, label, s.name, G.stars[f.path[f.path.length - 1]].name), { icon: 'm9038', star: s.id, quiet: true });
   else if (k.explored) {
@@ -1463,7 +1470,7 @@ function battle20(G, sid) {
       k.pop = 0;
       const colony = s.owner === Df;
       if (w === Df) {
-        if (surv(Df) < 1) msg(G, Df, `${s.name} successfully defended itself against an enemy attack from ${name(A)}.`, { star: sid, battle: x.bid, won: true });
+        if (surv(Df) < 1) msg(G, Df, `${s.name} successfully defended itself against an enemy attack from ${name(A)}.`, { star: sid, battle: x.bid, won: true, lost: x.nD }); // (lost: the satellites, a word of the report's record nothing prints)
         else msg(G, Df, `You won a battle at ${s.name}. You lost ${x.nD - surv(Df)} of your ships. ${name(A)} lost ${x.nA}.`, { icon: 'p3000', star: sid, battle: x.bid, won: true });
         if (colony) { q.metal += debris; q.gain20 = (q.gain20 || 0) + debris; msg(G, Df, `You have recovered ${num(G, debris)} metal from the battle at ${s.name}.`, { icon: 'm9046', star: sid, quiet: true }); debris = 0; }
         else if (debris) { msg(G, Df, `${num(G, debris)} metal has fallen onto ${s.name} from your recent battle.`, { icon: 'm9046', star: sid, quiet: true }); s.metal += debris; debris = 0; }
@@ -1533,6 +1540,8 @@ function battle20(G, sid) {
 // with a General Protection Fault; the remake then prints no name.
 // (Mac 2.0.1, js/rules-mac20.js, keeps the same list: AddNewMessage @130fba)
 const log20On = (G) => E.rules(G).id === 'dos' || E.rules(G).id === 'mac20' || E.rules(G).id === 'amiga'; // 1.2 prints a blank report instead (rules-12.js)
+// who has a list of reports: AddNewMessage (Mac 2.0.1 @130fba, 1.2 @131052) takes any player's record, and the computers' lists in the programs' files grow as a person's do
+const told20 = (G, p) => p.human || !!E.rules(G).computerReports;
 function log20(p) { return p.log20 || (p.log20 = { n: 0, w: [0, 0, 0, 0, 0, 0, 0, 0, 0, 0], t: null, i: 0, defer: [], pend: [] }); }
 // a report goes into the list; spare: its first spare word, or null for none.
 // Returns the word the record held before (what a report with none shows).
@@ -1577,7 +1586,7 @@ function spare20(G, p, m) {
 // reports wait for 2.0's pass 2 when defer is set (the remake sends them as
 // the fleets arrive)
 function sync20(G, p, defer) {
-  if (!p.human || !log20On(G)) return;
+  if (!told20(G, p) || !log20On(G)) return;
   const L = log20(p), box = p.inbox || [];
   if (L.t !== G.turn) { L.t = G.turn; L.i = 0; }
   for (; L.i < box.length; L.i++) {
@@ -1588,7 +1597,7 @@ function sync20(G, p, defer) {
   }
 }
 function flushExplores20(G, p, sid) {
-  if (!p.human || !log20On(G)) return;
+  if (!told20(G, p) || !log20On(G)) return;
   const L = log20(p);
   L.defer = L.defer.filter(x => { if (sid != null && x.star !== sid) return true; addLog20(L, x.w); return false; });
 }
@@ -1600,7 +1609,7 @@ function flushExplores20(G, p, sid) {
 // out at that point of the turn (scrapMarked20). The reports are kept in
 // this list until then.
 function scrapped20(G, p, f, d) {
-  if (!p || !p.human || !log20On(G)) return;
+  if (!p || !told20(G, p) || !log20On(G)) return;
   const L = log20(p);
   if (f) L.pend.push({ f: f.id, w: labelWord20(fleetCount(f), (fleetDesigns(G, f)[0] || {}).name) });
   else if (d) L.pend.push({ d: p.designs.indexOf(d), w: word2(d.name) });
@@ -1652,16 +1661,18 @@ function flagScrapDesign20(G, p, d, how) {
 // owner being you). In hyperspace the fleet's star is -1, and 2.0 reads
 // "star -1", the 0x21 bytes before the star list (limbo20, below).
 function scrapMarked20(G, p) {
-  const rs = E.rules(G);
-  for (const f of G.fleets.filter(x => x.owner === p.id && x.scrap301).reverse()) {
-    const at = f.star != null && f.to == null ? f.star : null, label = E.fleetLabel(G, f);
-    // the patch (fix 'scrapLimbo'): "hyperspace" (3.0.1's word), no metal back
-    const L = at != null ? { name: G.stars[at].name, own: G.stars[at].owner === p.id }
-      : E.fixed(G, 'scrapLimbo') ? { name: 'hyperspace', own: false } : (rs.limbo || limbo20)(G, p);
-    const m = E.scrapFleet(G, f);
-    if (p.human) msg(G, p.id, `Your fleet of ${label} at ${L.name} has been scrapped for ${num(G, L.own ? Math.floor(m) : 0)} metal.`, { icon: 'm9014', star: at, quiet: true });
-  }
+  for (const f of G.fleets.filter(x => x.owner === p.id && x.scrap301).reverse()) scrapTold20(G, p, f);
   for (const d of p.designs) if (d.scrap301 && !d.scrapped) { E.scrapDesign(G, p.id, d.id); d.scrap301 = false; }
+}
+// one fleet scrapped, and its report 1016
+function scrapTold20(G, p, f) {
+  const rs = E.rules(G);
+  const at = f.star != null && f.to == null ? f.star : null, label = E.fleetLabel(G, f);
+  // the patch (fix 'scrapLimbo'): "hyperspace" (3.0.1's word), no metal back
+  const L = at != null ? { name: G.stars[at].name, own: G.stars[at].owner === p.id }
+    : E.fixed(G, 'scrapLimbo') ? { name: 'hyperspace', own: false } : (rs.limbo || limbo20)(G, p);
+  const m = E.scrapFleet(G, f);
+  msg(G, p.id, `Your fleet of ${label} at ${L.name} has been scrapped for ${num(G, L.own ? Math.floor(m) : 0)} metal.`, { icon: 'm9014', star: at, quiet: true });
 }
 // CONFIRMED (FUN_1040_0fca @1040:117b-11bb, the report @10c0:0784 case 0x3f8;
 // DOSHO.EXE the same): a fleet in hyperspace has star -1 (fleet +0xa), and
@@ -1708,7 +1719,7 @@ function limboAmiga20(G, p) {
   return { name: '', own: homeSlot20(G, 7) === num20(G, p) };
 }
 function flushScraps20(G, p) {
-  if (!p.human || !log20On(G)) return;
+  if (!told20(G, p) || !log20On(G)) return;
   const L = log20(p), fs = L.pend.filter(x => x.f != null).sort((a, b) => b.f - a.f), ds = L.pend.filter(x => x.d != null).sort((a, b) => a.d - b.d);
   for (const x of fs.concat(ds)) addLog20(L, x.w);
   L.pend = [];
@@ -1798,11 +1809,11 @@ function income20(G, p) {
         // report 1009, "%s destroyed your colony at %s.", with no player
         // given: the name is the one left in the record (log20, above)
         let who = '';
-        if (p.human && log20On(G)) { sync20(G, p, true); who = (E.rules(G).staleName || staleName20)(G, addLog20(log20(p), null)); }
+        if (told20(G, p) && log20On(G)) { sync20(G, p, true); who = (E.rules(G).staleName || staleName20)(G, addLog20(log20(p), null)); }
         // the patch (fix 'meteorReport'): the report names the meteor shower
         if (E.fixed(G, 'meteorReport')) who = 'A meteor shower';
         msg(G, p.id, `${who} destroyed your colony at ${s.name}.`, { icon: 'm9036', sound: 2001, star: s.id });
-        if (p.human && log20On(G)) log20(p).i = p.inbox.length;
+        if (told20(G, p) && log20On(G)) log20(p).i = p.inbox.length;
         removeColony20(G, p, s); continue;
       }
     }
@@ -1845,7 +1856,7 @@ function income20(G, p) {
 // (ExploreStar's "You have explored %s ..." is written here, after the income's reports and among "You have colonized", star by star as the fleets are gone through:
 // ColonizeAndExplore @a3556, seen in 1.2F, 23 Dec 2026. The engine writes it as a fleet arrives, so holdExplores20 takes it out and tellExplored20 puts it back.)
 function holdExplores20(G, p) {
-  if (!p.human) return [];
+  if (!told20(G, p)) return [];
   const box = p.inbox || [], L = log20On(G) ? log20(p) : null, held = [], seen = L && L.t === G.turn ? L.i : 0;
   for (let i = 0; i < box.length; i++) if (box[i].explore != null && box[i].star != null) held.push({ m: box[i], counted: i < seen });
   if (held.length) { p.inbox = box.filter(m => !held.some(h => h.m === m)); if (seen) L.i = seen - held.filter(h => h.counted).length; }
@@ -1869,7 +1880,9 @@ function colonize20(G, p, told = []) {
     if (!G.fleets.includes(f)) continue;
     if (fleetCount(f) === 0) { G.fleets.splice(G.fleets.indexOf(f), 1); continue; }
     const s = G.stars[f.star];
-    tellExplored20(G, p, told, s.id); sync20(G, p, true); flushExplores20(G, p, s.id); // 2.0 reports 1031 here (FUN_1040_34e9)
+    tellExplored20(G, p, told, s.id);
+    if (!E.know(G, p, s.id).explored) E.exploreMsg(G, p, s); // (ExploreStar, Mac 2.0.1 @a32d8, tells of any star not looked at before: ships put there in a changed file)
+    sync20(G, p, true); flushExplores20(G, p, s.id); // 2.0 reports 1031 here (FUN_1040_34e9)
     observe(G, p, s.id);
     if (s.owner !== p.id && s.owner < 0 && (f.colonists || 0) > 0 && fleetDesigns(G, f).some(d => d.type === 'colony')) {
       G.stat.colonized++;
@@ -2582,7 +2595,7 @@ E.registerRules('dos', Object.assign({}, O, {
   exploresAfterBattle: true,
   departs: departs20, legDist: legDist20, legFuelArrives,     // a leg's fuel spent on arrival (above)
   planetIncome, incomeU, research, yardProgress, yardRefund: yardRefund20,
-  canMerge: canMerge20, organized: organized20, fleetList: fleetList20, budgetSlots: budgetSlots20, moveSlot: moveSlot20, fleetsNewestFirst: true, scrapWhole: true,
+  canMerge: canMerge20, organized: organized20, fleetList: fleetList20, budgetSlots: budgetSlots20, moveSlot: moveSlot20, fleetsNewestFirst: true, leaving: leaving20, scrapWhole: true,
   canColonize: () => false, exploreQuality, planetClass, checkElimination,
   observe: null,                          // 2.0 keeps no 5.0.5-style enemy strength (x12 instead)
   outComputersPlay: true,                 // CONFIRMED (FUN_1040_0038 @1040:02bb): out computers still play
@@ -2600,7 +2613,7 @@ E.registerRules('dos', Object.assign({}, O, {
   // CONFIRMED (FUN_1040_0038 @1040:01a8): the year is moved on before the computers plan
   aiYear: (G) => G.year + 10,
   // internals, for the Mac 1.2 ruleset built on this one (js/rules-12.js)
-  shareOf, colonyMoney, shipyard, removeColony, isqrt, wpn, battleOnly: battle, base12, bars20, setBars20,
+  scrapTold20, shareOf, colonyMoney, shipyard, removeColony, isqrt, wpn, battleOnly: battle, base12, bars20, setBars20,
   // the battle window in another language (js/languages.js)
   battlePanel20, describe20, fleetDesc20At, refightDuel, metalDef20, macRand, findRoute: route,
   duelSeed: 'pc', // (battle, above; each ruleset built on this one says for itself)
@@ -2615,4 +2628,7 @@ E.registerRules('dos', Object.assign({}, O, {
 }));
 // (not enumerable: the rulesets made from a copy of this one, 1.2, 1.0, 2.0.1 and the Amiga, don't get it; 3.0.1 and 4.0.5 have their own)
 Object.defineProperty(E.RULESETS.dos, 'login', { value: LOGIN20, enumerable: false });
+// the computers' reports are kept too, for the saved file (told20, above). 1.2 (and 1.0 from it), 2.0.1 and the Amiga say so themselves; 3.0.1 and 4.0.5 don't
+// have it: their writers put the reports a computer answers into its list (js/ho3-save.js, js/ho4-save.js)
+Object.defineProperty(E.RULESETS.dos, 'computerReports', { value: true, enumerable: false });
 })(this);

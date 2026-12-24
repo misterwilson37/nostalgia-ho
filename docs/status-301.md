@@ -50,6 +50,7 @@ captures (8-bit) show the slate as `#666699`, its nearest in the 256-colour pale
 
 **Found by playing the same saves in both, turn by turn (23 Dec 2026, later), all fixed** (`node tools/save-compare.js`; how, and the count: `docs/game-file-20.md`,
 "Comparing games exactly"). About 3,400 fields a turn, with the dice pinned the same in both:
+- **the computers' reports** (24 Dec 2026): a computer gets every report a person does, and the file keeps them; the remake wrote only those it answers. The alliances' and the armageddon switches' reports go through the others in the order dealt at the start (`ConformPlayerAlliances` @a2f76, galaxy +0x2f4), not by number (from the code; no kept turn told the two orders apart);
 - **alliances** count from a player's own next pass 1 (`AreAllies` @e09d2, `EndTurn` @a0416): a computer plans knowing the new choices of those before it in the order only;
 - **ties** (the poorest, the richest, the one a computer likes best) go to the first in the program's order, the computers before the humans;
 - **battles** are fought star by star in the galaxy's order, and each player's fleets move in his own list's order;

@@ -478,6 +478,7 @@ root.HOVERSIONS = {
       { text: 'A slip in how the computers send obsolete ships and Tankers home to be scrapped (a list place passed as the Range).', fix: 'scrapRange' },
       { text: 'A slip in how a Diabolical computer picks a second stop for a fleet (measured from where the fleet set out).', fix: 'secondStop' },
       { text: 'A Colony Ship lost in battle takes 10 colonists from its fleet even when fewer are aboard: the count drops below 0, which the game reads as about 65,000, and the fleet’s next colony starts with some 65 million people.', fix: 'colonistFloor' },
+      { text: 'Every OK in Preferences moves the Battle Review Speed a step towards Slow, even if you change nothing: the program reads it by one sum and keeps it by another.', fix: 'speedDrift' },
       'Budget bars are used as they stand, even when they add up to more than 100% (bars that can’t move keep their shares when you drag another), so more than your money can be spent.',
       'Dipping into savings counts as income, so it raises how far you may borrow.',
       'A ship you order but can’t pay for still uses up one of the colony’s building places for the turn.',
