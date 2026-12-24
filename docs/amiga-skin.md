@@ -691,9 +691,14 @@ the title screen. The same file was then opened in the English 2.1.
     German title a row higher, and the totals' change column ending at x 233 (5 from the panel's right, as in English). Not built:
     the 2.0's other bars (the dialogs', Technik Ausgaben's lists, the players'), not measured; the English 2.1's knob is still cut,
     not rounded (not yet seen where they differ).
-  - The 2.0's report card (24 Dec 2026, measured, not built): rows 164-242 from x 244 (the remake's 166-244 from 243), a grey outer
-    frame (two columns at the left, a row at the top) and a white row before its cyan and blue lines, where the 2.1's has two white
-    columns and rows; its right edge is under Nachrichten in every shot so far.
+  - ~~The 2.0's report card~~ **built 24 Dec 2026**: x 244-428, rows 164-242 (the remake had 243 and 166-244), its picture's clear
+    edge over the window's grey where the 2.1's showed white, its text a row higher and "--mehr--" a pixel right and a row lower.
+    Shot whole with Nachrichten closed (`emu/d30-card.png`, kept as `audit/game-files-20/demars-2030-german-2.0-raw-card.png`): the
+    card and the whole map side then agree in every pixel but two, x 242 rows 254-255, where the 2.0's window frame is one column wide
+    on the screen's last two rows (not built). The map bar's frame foot (row 236), hidden under Nachrichten before, now drawn too.
+  - The 2.0 with Nachrichten closed (24 Dec 2026, measured, not built): Technik Ausgaben is then drawn active (the cyan title and frame);
+    the remake leaves it grey. Who activates it is not read yet: the decompile's calls at offset -0x1c2 go through a library base it
+    does not resolve.
   - ~~Nachrichten held only the turn's reports~~ **done 24 Dec 2026**: the 2.0 keeps the whole list (the credits, reports 0 and 1,
     above the years' reports: its arrows scrolled DEMARS 2030 back to "Spaceward Ho! Amiga Version 2.0 von Stefan Bebbo Franke."),
     by whole reports (FUN_001208a4: visible = the list's box height / 50, rounded down; FUN_0012092e: the first shown at most total −

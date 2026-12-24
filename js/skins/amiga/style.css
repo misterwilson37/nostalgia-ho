@@ -355,7 +355,7 @@ html.amiga.am-old #mapwrap > .am-prop .am-track { background: #000; box-shadow: 
 html.amiga.am-old #mapview { width: calc(380 * var(--u)); } /* (the old look's map to x 622) */
 html.amiga.am-old #mapwrap > .am-pv { right: calc(1 * var(--u)); background: none; } /* (x 623-638: the map shows at 622) */
 html.amiga.am-old #mapwrap > .am-pv .am-arrow { left: 0; }
-html.amiga.am-old #mapwrap > .am-pv .am-track { left: 0; width: calc(16 * var(--u)); top: calc(8 * var(--v)); bottom: calc(9 * var(--v)); } /* (the frame rows 25-236) */
+html.amiga.am-old #mapwrap > .am-pv .am-track { left: 0; width: calc(16 * var(--u)); top: calc(8 * var(--v)); bottom: calc(9 * var(--v)); z-index: 1; } /* (the frame rows 25-236) */
 html.amiga.am-old #mapwrap > .am-ph .am-track { left: calc(14 * var(--u)); top: 0; height: calc(9 * var(--v)); }
 html.amiga.am-old #mapwrap > .am-pv .am-knob { left: calc(4 * var(--u)); right: calc(4 * var(--u)); box-shadow: none; }
 html.amiga.am-old #mapwrap > .am-ph .am-knob { top: calc(2 * var(--v)); bottom: calc(2 * var(--v)); box-shadow: none; }
@@ -397,6 +397,13 @@ html.amiga #msg.am-clockbox { top: calc(1 * var(--v)); left: calc(1 * var(--u));
 html.amiga #msg .card { display: flex; gap: 0; align-items: flex-start; width: calc(185 * var(--u)); min-height: calc(79 * var(--v)); padding: calc(10 * var(--v)) calc(10 * var(--u)) calc(14 * var(--v)) calc(14 * var(--u)); box-sizing: border-box;
   background: #fff; border: 0; border-radius: 0; box-shadow: none; color: #000; cursor: pointer;
   border-image: url("../../../assets/skins/amiga/sprites/d5030.png") 4 4 4 4 fill / calc(4 * var(--v)) calc(4 * var(--u)); image-rendering: pixelated; }
+/* (the German 2.0's card: the picture's clear edge over the window's grey, where the 2.1's showed white, and the card a column right and
+   two rows up, x 244-428, rows 164-242: DEMARS 2030 on the emulator, 24 Dec 2026) */
+html.amiga.am-old #msg:not(.am-clockbox) { left: calc(1 * var(--u)); bottom: calc(13 * var(--v)); }
+html.amiga.am-old #msg .card { background-color: var(--am-grey); }
+html.amiga.am-old #msg .card { padding-top: calc(9 * var(--v)); } /* (its text a row higher, its icon where the 2.1's is) */
+html.amiga.am-old #msg .card .icon { margin-top: calc(6 * var(--v)); }
+html.amiga.am-old #msg .am-more { left: calc(8 * var(--u)); bottom: calc(6 * var(--v)); }
 html.amiga #msg .card:focus-visible { outline: calc(1 * var(--u)) dotted var(--am-red); outline-offset: 0; }
 html.amiga #msg .card .icon { width: calc(32 * var(--u)); height: calc(32 * var(--v)); margin: calc(5 * var(--v)) calc(9 * var(--u)) 0 0; } /* (FUN_0010f44c: the icon at 14, Height / 2 - 24 = 15 of the 185 x 78 window, the text from Height / 2 + 16 = 55; ks204 shot 162 the same, 23 Dec 2026. It had been at 18, 22 and the text at 64) */
 html.amiga #msg .card .bigicon, html.amiga #msg .card .jpg { width: calc(80 * var(--u)); height: auto; margin-right: calc(6 * var(--u)); }
