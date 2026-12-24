@@ -3192,7 +3192,7 @@ function takeSeat(id) {
   if (!p.alive) p.sawEnd = true;
   $('#handover').hidden = true;
   openPlayer();
-  UI.sel = firstColony(p);
+  UI.sel = openingSel();
   UI.selFleet = null; UI.route = null; UI.fitted = false; fit();
   addTurnNotes(p);
   save(); renderPanel(); draw(); showMessages();
@@ -7258,7 +7258,7 @@ function enterTurn(json, turn, prev, opening) {
     hideTitle(); closeScreen(); if (UI.modal && !UI.bug) closeModal();
     if ($('#handover')) $('#handover').hidden = true;
     const p = me();
-    UI.sel = firstColony(p);
+    UI.sel = opening ? openingSel() : firstColony(p);
     if (opening) { UI.selFleet = null; UI.fitted = false; fit(); }
     if (UI.selFleet != null && !G.fleets.some(f => f.id === UI.selFleet)) UI.selFleet = null;
     if (!opening) { awardMasterPoints(); awardEditionPoints(); awardGameCenter(); recordHall(); aiHallRecord(); }

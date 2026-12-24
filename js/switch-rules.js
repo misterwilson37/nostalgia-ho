@@ -72,6 +72,23 @@
   // o.stance: how the people's own ships are to fight from here on: 'normal', 'offensive', 'defensive', or 'random', each type in each fleet by itself (o.rnd: a number from 0 up to 1; never the game's dice). The computers' stay
   // normal, as 5.0.5's own leave them. Nobody's arrive late
   // 'kept': as they were when the game was last played by 5.0.5's rules (f.was5, which the way down leaves on each fleet: 4.0.5's rules never look at it; Jake, 24 Dec 2026), and normal for the ships it says nothing of
+  // what the computers still have to answer (their last reports): 5.0.5's number for a message is 4.0.5's and one more (0x40e to 0x41d; docs/405-findings.md, js/ho5-save.js SAID), and so is a battle won's. The rest of a computer's old reports
+  // nobody sees or reads again: without them (p.told301) each version's file gets these alone (js/ho4-save.js reportsFor, js/ho5-save.js eventRec)
+  function events(G, d) {
+    for (const p of G.players) {
+      if (p.human) continue; delete p.told301;
+      if (p.ai && p.ai.ev) p.ai.ev = p.ai.ev.filter(e => e && (e.level != null || e.code === 0x3f3 || e.code === (d > 0 ? 0x40b : 0x40c))).map(e => e.level != null || e.code === 0x3f3 ? e : d > 0 ? { code: 0x40c, other: e.other, theirLoss: e.otherLost } : { code: 0x40b, other: e.other, otherLost: e.theirLoss });
+      if (p.news) p.news = p.news.map(n => {
+        if (n.type !== 'chat' || !n.code) return n; if (d > 0) return Object.assign({}, n, { code: n.code + 1 });
+        const from = G.players[n.from], x = Object.assign({}, n, { code: n.code - 1 }), says = (a) => E.report(n.code - 999, from.name, a);
+        // (whom it likes or hates, the star; and the number 4.0.5's own computers put in the others)
+        if (n.code === 0x411 || n.code === 0x412) { const q = n.subject == null ? G.players.find(q => says(q.name) === n.text) : n.subject === G.players.length ? p : G.players[n.subject]; if (!q) return null; x.subject = q.id; }
+        if ([0x40f, 0x410, 0x413, 0x416].includes(n.code) && n.star == null) { const s = G.stars.find(s => says(s.name) === n.text); if (!s) return null; x.star = s.id; }
+        if (!from.human && [0x414, 0x415].includes(n.code)) x.subject = x.b = n.from; if (!from.human && n.code === 0x417) x.subject = p.id; if (!from.human && (n.code === 0x418 || n.code === 0x419)) x.subject = x.b = p.id;
+        return x;
+      }).filter(Boolean);
+    }
+  }
   const STANCES = { normal: 0, defensive: 2, offensive: 4 };
   const bitsOf = (f, id) => f.dstance && f.dstance[id] != null ? f.dstance[id] : (f.delayed ? 1 : 0) | (f.stance === 'defensive' ? 2 : f.stance === 'offensive' ? 4 : 0);
   const remembers = (G) => G.fleets.some(f => f.was5 && f.was5.st != null && G.players[f.owner].human);
@@ -87,8 +104,10 @@
       if (f.was5.st != null) a.was5.st = Object.assign({}, a.was5.st, f.was5.st); G.fleets.splice(G.fleets.indexOf(f), 1);
     }
   }
+  const nextOf = (f) => f.to != null ? f.to : f.dest != null ? f.dest : (f.path || [])[0], finOf = (f) => f.routeTo != null ? f.routeTo : (f.path || []).slice(-1)[0];
   function up(G, from, to, o) {
-    leave(G, 4, 5);
+    leave(G, 4, 5); events(G, 1);
+    for (const s of G.stars) if (s.at5) { if (Math.round(s.at5[0] / 10) * 10 === s.x10 && Math.round(s.at5[1] / 10) * 10 === s.y10) Object.assign(s, { x10: s.at5[0], y10: s.at5[1], x: s.at5[0] / 20, y: s.at5[1] / 20 }); delete s.at5; }
     if (from === 'mac405' && G.v401) { delete G.v401; G.was401 = true; }
     G.pactCur505 = G.pactCur405 || pacts(G); G.pactPrev505 = JSON.parse(JSON.stringify(G.pactCur505)); G.armMask505 = G.armMask301 || {}; G.armPrev505 = {}; G.allyWarn505 = !!G.allyWarn; G.step505 = G.turn - 1;
     drop(G, ['step405', 'bw301', 'big301', 'arr301', 'present301', 'armPrev301', 'armMask301', 'armFired301', 'novaNow301', 'scrapOver301', 'outNow405', 'pactPrev405', 'pactCur405', 'pact405', 'allyWarn', 'no405']);
@@ -103,6 +122,7 @@
       for (const id in p.know) { const k = p.know[id], x = k.x301; if (!x) continue; k.est = { by: x.by, e16: x.e16, e1a: x.e1a, e1e: x.e1e, e22: x.e22 }; if (x.by >= 2000) { if (k.by5 !== x.by) k.big505 = x.by; k.by505 = x.by; } delete k.by5; if (k.owner >= 0 && k.owner !== p.id) k.pop = (x.pop || 0) / 1000; delete k.x301; } // (big505: a battle with no number in the file)
     }
     G.die5 = dice;
+    for (const f of G.fleets) { const w = f.was5 && f.was5.way; if (w && w[0] === nextOf(f) && w[1][w[1].length - 1] === finOf(f)) f.path = w[1].slice(); }
     rejoin(G);
     for (const f of G.fleets) {
       delete f.left301; const was = (f.was5 && f.was5.st) || {}, own = G.players[f.owner].human, how = (o && o.stance) || (remembers(G) ? 'kept' : 'normal');
@@ -111,7 +131,9 @@
     for (const f of G.fleets) delete f.was5;
   }
   function down(G, from, to) {
-    leave(G, 5, 4);
+    leave(G, 5, 4); events(G, -1);
+    // (5.0.5 puts a star to a tenth of a light year, 4.0.5 to a whole one, in its file as in its distances: the tenths wait for the way back)
+    for (const s of G.stars) if (s.x10 % 10 || s.y10 % 10) { s.at5 = [s.x10, s.y10]; s.x10 = Math.round(s.x10 / 10) * 10; s.y10 = Math.round(s.y10 / 10) * 10; s.x = s.x10 / 20; s.y = s.y10 / 20; }
     if (to === 'mac405' && G.was401) { delete G.was401; G.v401 = true; }
     const held = G.pactCur505 || pacts(G); G.pactCur405 = held; G.pact405 = JSON.parse(JSON.stringify(held)); G.armMask301 = G.armMask505 || {}; G.armPrev301 = {}; G.allyWarn = !!G.allyWarn505; if (G.die5 != null) G.die5Was = G.die5;
     drop(G, ['die5', 'seed5', 'rsClock', 'step505', 'no505', 'scrapOver505', 'big505', 'battleAt505', 'arrivals505', 'visit505', 'surr505', 'armFired505', 'armFizzled505', 'miracle505', 'thrown505', 'armPrev505', 'armMask505', 'pactPrev505', 'pactCur505', 'allyWarn505', 'bstage505', 'dust505']);
@@ -146,6 +168,12 @@
       });
     }
     G.fleets = L;
+    // a way of several stars: 4.0.5's measure and its fuel find another (its file keeps only the next star and the last: js/ho4-save.js beyond). 5.0.5's waits for the way back
+    for (const f of L) {
+      const next = nextOf(f), fin = finOf(f); if (next == null || fin == null || next === fin || !(f.path || []).length) continue;
+      const R = Math.max(...Object.keys(f.ships).map(id => E.getDesign(G, f.owner, +id).R)), way = E.RULESETS[to].path301(G, f.owner, next, fin, R, R) || [fin], old = f.path; if (String(way) === String(old)) continue;
+      f.was5 = Object.assign(f.was5 || {}, { way: [next, old] }); f.path = way;
+    }
   }
 
   const groupOf = (id) => GROUPS.find(g => g.rules.includes(id)) || null;
