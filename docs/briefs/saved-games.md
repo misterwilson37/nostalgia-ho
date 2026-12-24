@@ -38,7 +38,7 @@ Each session keeps to its own version and files. In order of what they are worth
    - ~~First: put 1.2F's yearly files in the private repo, so that its turns can be rerun.~~ Done 24 Dec 2026: `node tools/save-turns.js 12`.
    - Owns `js/rules-12.js`, `js/rules-mac20.js`, `js/rules-dos.js`, `js/ai-12.js`, `js/ho2-save.js`, `js/ho2-write.js`, `js/ho-mac-save.js`, `tools/save-compare-20.js`.
 4. **The Amiga** ("1.0 & Amiga Work").
-   - The two set-up faults first (`boot.sh`'s fix untried, the screenshot key), then pinned dice and turns compared. That should also settle the $3,915 and the shields level; then the colony room of 7, and the remake's own reports and battles written out.
+   - ~~The two set-up faults first (`boot.sh`'s fix untried, the screenshot key)~~ done 25 Dec 2026 (private repo 22ab3c9e: `boot.sh` tried with a bad overlay left in place; the program's quit was the licence's ghosted Ok, now `licence.sh`; `cap.sh` holds the keys and retries; boot, licence, open and eight shots in a row all worked). Then pinned dice and turns compared. That should also settle the $3,915 and the shields level; then the colony room of 7, and the remake's own reports and battles written out.
    - The German 2.0's looks after that: the fleet list's rows, the old scroll bars, the Nachrichten wrap, the menus and dialogs not yet tried.
    - Owns `js/rules-amiga.js`, `js/skins/amiga/`, `js/gamefile20.js`, `tools/amiga-captures.js`, `tools/gamefile-check.js`. A fault in the shared 2.0 rules (`js/rules-dos.js`) goes to job 3.
 
