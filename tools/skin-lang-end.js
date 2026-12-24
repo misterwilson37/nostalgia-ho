@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// The end of a game in each language: the win and lose windows, the end card and the windows of its "You won…" and "Tell us how it went" buttons (the situation staged as
+// The end of a game in each language: the win and lose windows, and, for the AI rules, the end card and its buttons' windows (every original plays on, with no card; the situation staged as
 // tools/skin-endgame.js does), and what is still the same as English. Reports, does not fail (see tools/skin-lang-screens.js for how the result is judged).
 //   NODE_PATH=$(npm root -g) [PATCH=1] [LANGS=en,fr,de,tr,es] node tools/skin-lang-end.js [rulesets, 301,405,original]
 const { chromium } = require('playwright'); const { spawn } = require('child_process'); const sleep = ms => new Promise(r => setTimeout(r, ms));

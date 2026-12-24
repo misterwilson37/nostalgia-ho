@@ -36,6 +36,10 @@
 //      1,000,000; the Hall of Fame's dates are month/day/year with the whole
 //      year (doHallOfFameDlg @105020: Secs2Date, "%d/%d/%d"); the Hall of
 //      Shame's summary says "Loser:" (DITL 4110).
+//  12. a game is won on a step where (year - 2010) divides by the years per turn
+//      (CheckForWinner @d2150), Windows' where (year - 2000) does (winFrom);
+//  11. 48 reports have other words on the Mac (STR# 6040): MAC_WORDS, in English
+//      (js/ho4-save.js needs the stored text as Windows has it).
 // Interface only (not built here; docs/405-findings.md, "Mac-only
 // interface"): the New Game window with Luck in Battles, "Automatically end
 // turn for unconnected players" and a time limit; the menus; the colour-
@@ -202,10 +206,73 @@ const FIXES = W.fixes.filter(f => MAC_SLIPS.includes(f.id)).concat([
     text: 'The first report of a game said “Spaceward Ho! Version 4.0.3”: the string was never updated for 4.0.5. The patch says 4.0.5.' },
 ]);
 
+// ---------- 11. the reports' own words (GetReportString @1507d4, STR# 6040) ----------
+// CONFIRMED: Windows and the Mac each have their table (SPACEHO.EXE strings 931-1076, STR# 6040.1-.146: the same reports in the same order), and
+// these read differently: curly quotes, one space after a full stop, and each one's slips. The game keeps the report in Windows' words, as js/rules-405.js
+// writes it (what the translations and js/ho4-save.js know it by), and shows it in the Mac's (engine.js reword), in English. The technology that
+// "just jumped" has the short name of the Technology window's list (DAT_00efd64a, 9 bytes each, STR# 6100.5-.9).
+const MAC_WORDS = [
+  ['%s destroyed your colony at %s.  You lost %d of your ships. %s lost %d.  You lost %s people.', '%s destroyed your colony at %s. You lost %d of your ships. %s lost %d. You lost %s people.'],
+  ['Year %d.', 'Year %d:'],
+  ['You are not supporting %s enough.  The people revolted and now belong to %s', 'You are not supporting %s enough. The people have revolted and now belong to %s'],
+  ['A volcanic eruption at %s has drastically warmed the temperature to %s.', 'A volcanic eruption at %s has drastically warmed the temperature to %s!'],
+  ['Your "%s" ship type has been scrapped. %d of this type scrapped for %s metal.', 'Your “%s” ship type has been scrapped. %d of this type scrapped for %s metal.'],
+  ['%s\'s fleet of %s has arrived at %s.', '%s’s fleet of %s has arrived at %s.'],
+  ['%s\'s fleet of biologicals has eaten %s people while refueling at %s.', '%s’s fleet of biologicals has eaten %s people while refueling at %s.'],
+  ['It\'s a baby boom! The population at %s has started growing quickly.', 'It’s a baby boom! The population at %s has started growing quickly.'],
+  ['%s\'s population growth rate has slowed.', '%s’s population growth rate has slowed.'],
+  ['%s has explored %s. Gravity: %d.%2.2dG.  Temp: %s.  Metal: %s.', '%s has explored %s. Gravity: %d.%2.2dG. Temp: %s. Metal: %s.'],
+  ['You won a battle at %s.  You lost %d of your ships.  %s lost %d.', 'You won a battle at %s. You lost %d of your ships. %s lost %d.'],
+  ['You lost a battle at %s.  You lost %d of your ships.  %s lost %d.', 'You lost a battle at %s. You lost %d of your ships. %s lost %d.'],
+  ['%s survived an enemy attack from %s.  You lost %d of your ships.  %s lost %d.  You lost %s people.', '%s survived an enemy attack from %s. You lost %d of your ships. %s lost %d. You lost %s people.'],
+  ['Wow! You seem to be doing really well!  Congratulations!', 'Wow! You seem to be doing really well! Congratulations!'],
+  ['Oh no!  %s people were killed when a heavy meteor shower hit %s.', 'Oh no! %s people were killed when a heavy meteor shower hit %s.'],
+  ['Congratulations!  You won the game.  Game difficulty rating was %d.', 'Congratulations! You won the game. Game difficulty rating was %d.'],
+  ['Oh, no!  All the metal on %s has suddenly disappeared.', 'Oh, no! All the metal on %s has suddenly disappeared.'],
+  ['Uh-oh!  %s has started growing and is turning bright red in hue!', 'Uh-oh! %s has started growing and is turning bright red in hue!'],
+  ['%s has just gone supernova.  The planet has been obliterated.', '%s has just gone supernova. The planet has been obliterated.'],
+  ['Eeek!  A nasty computer bug has broken into your game and started wreaking havok!', 'Eeek! A nasty computer bug has broken into your game and started wreaking havoc!'],
+  ['You alliance with %s is gone.', 'Your alliance with %s is gone.'],
+  ['%s no longer wants to be your best buddy.  He just wants to be allies.', '%s no longer wants to be your best buddy. He just wants to be allies.'],
+  ['You no longer want to be best buddies with %s.  You just want to be allies.', 'You no longer want to be best buddies with with %s. You just want to be allies.'],
+  ['You best buddy relationship with %s is gone.  You\'re only allies now.', 'Your best buddy relationship with %s is gone. You\'re only allies now.'],
+  ['%s has just surrendered', '%s has just surrendered.'],
+  ['Your ship technicians have designed a set of new ship types with no development cost.', 'Your ship technicians have designed a set of new ships with no development cost.'],
+  ['Your ship technicians have designed a decoy ship.  It\'s really weak, but it looks menacing and can help keep your allies in line!', 'Your ship technicians have designed a decoy ship. It\'s really weak, but it looks menacing and can help keep your allies in line!'],
+  ['Your mad scientists have created a space monster ship!  It\'s not too powerful, but it doesn\'t cost any metal!', 'Your mad scientists have created a space monster ship! It\'s not too powerful, but it doesn\'t cost any metal!'],
+  ['Your scientists apologize, but they seem to be having "hardware problems."', 'Your scientists apologize, but they seem to be having “hardware problems.”'],
+  ['Your scientists realize you already are running in color shrug, and go back off to work.', 'Your scientists realize you already are running in color, shrug, and go back off to work.'],
+  ['Your archaeologists have found ancient scientific documents from a lost civilization.  you can now mine more efficiently.', 'Your archaeologists have found ancient scientific documents from a lost civilization. You can now mine more efficiently.'],
+  ['Your sociologists have discovered how to safely increase the maximum population of your planets.', 'Your sociologists have discovered how to safely increase the maximum population of your planets!'],
+  ['Your military training program has improved.  Your generals are now smarter.', 'Your military training program has improved. Your generals are now smarter.'],
+  ['You have improved your recycling program.  You can now get more metal from scrapped ships.', 'You have improved your recycling program. You can now get more metal from scrapped ships.'],
+  ['You have found a wealth of precious metals and have increased your savings by %s.', 'You have found a wealth of precious metals and have increased your savings by $%s'],
+  ['Warning!  Ship money is being used to support %s.', 'Warning! Ship money is being used to support %s.'],
+  ['Warning!  After supporting your planets and paying your interest, you have no money to spend!', 'Warning! After supporting your planets and paying your interest, you have no money to spend!'],
+  ['Uh-oh!  Having to borrow more ship money to pay all your interest!', 'Uh-oh! Having to borrow more ship money to pay all your interest!'],
+  ['You don\'t have enough money!  You\'re neglecting your planets!  Global  warming is taking place.', 'You don’t have enough money! You’re neglecting your planets! Global warming is taking place!'],
+  ['Due to a lack of funds, one of your fleets can\'t be maintained.  It is being scrapped.', 'Due to a lack of funds, one of your fleets can’t be maintained. It is being scrapped.'],
+  ['Oh No!  It\'s armageddon!', 'Oh No! It’s armageddon!'],
+  ['Hmm!  The armageddon device was activated, but there wasn\'t enough mass in the galaxy to get it to work.', 'Hmm! The armadeddon device was activated, but there wasn\'t enough mass in the galaxy to get it to work…'],
+  ['The armageddon device has caused half of the stars to supernova', 'The armageddon device has caused half of the stars to supernova!'],
+  ['%s\'s armageddon device has just been turned on!', '%s’s armageddon device has just been turned on!'],
+  ['Whew!  %s\'s armageddon device was just turned off.', 'Whew! %s’s armageddon device was just turned off.'],
+  ['Congratulations, %s!   Your population now exceeds %s!', 'Congratulations, %s! Your population now exceeds %s!'],
+  ['Oh no!  The Valdez has sprung a leak!  The ecology on %s is in shambles!  The citizens are suing you for negligence for twice your net worth!', 'Oh no! The Valdez has sprung a leak! The ecology on %s is in shambles! The citizens are suing you for negligence for twice your net worth!'],
+  ['Your Miniaturization technology just jumped to %d.', 'Your Mini technology just jumped to %d.'],
+].map(([a, b]) => [new RegExp('^' + a.replace(/[.*+?^$()|[\]\\]/g, '\\$&').replace(/%d\\\.%2\\\.2d|%[sd]/g, '(.+?)') + '$'), b.replace(/%d\.%2\.2d|%[sd]/g, '\0')]);
+function reword(G, text, lang) {
+  if (lang !== 'en' || typeof text !== 'string') return null;
+  for (const [re, to] of MAC_WORDS) { const m = re.exec(text); if (m) { let i = 1; return to.replace(/\0/g, () => m[i++]); } }
+  return null;
+}
+
 // Mac 4.0.5 plays 4.0.5's game (js/rules-405.js), with the differences above
 E.registerRules('mac405', Object.assign({}, W, {
+  reword,
   boxBeforeReport: true, // GoToNextAnnouncement @152184: DoMessageAction, then the bubble and its sound
   // CONFIRMED (InitStarsList and the preferences' 'Stup' 1000, +0x8e = 2): the Mac keeps the Sort By choice; Windows' new game sets it back
+  satellitesLast: true, // (NewFleet @f000c: js/rules-405.js fleetList)
   exploredList: Object.assign({}, W.exploredList, { sortReset: false }),
   // CONFIRMED (GiveTurnEndedWarning @171f80 and its callers): the Mac beeps at the first two refusals and shows STR# 6180.25 at
   // the third (StandardAlert), the count starting again; it checks the budget bars (DoHBarClick @514e2), the research window
@@ -275,7 +342,7 @@ E.registerRules('mac405', Object.assign({}, W, {
   tankerTarget: true,
   techName,
   shipNames: SHIP_NAMES, designName,
-  welcome: WELCOME, hintTexts: HINTS_MAC,
+  welcome: WELCOME, hintTexts: HINTS_MAC, winFrom: 2010,
   // CONFIRMED (NameAStar @10244c): 2 to 7 letters (a shorter name is not
   // kept), taken when it is found anywhere in the kept names (the
   // Preferences' STR# 2000) or the star names (STR# 6060), by Munger: a name

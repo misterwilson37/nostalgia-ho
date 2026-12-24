@@ -4693,11 +4693,15 @@ function special301(t) {
   const g = G(), L = STR301(1000);
   if (!RE301 || RE301.L !== L) {
     const esc = (x) => x.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
-    RE301 = L.map((x, i) => ({ i, re: new RegExp('^' + String(x).split(/(%(?:\.\*|\d*\.?\d*)?[sdP]|%%)/).map((y, j) => j % 2 ? (y === '%%' ? '%' : '(.*?)') : esc(y)).join('') + '$'), len: String(x).length }))
+    RE301 = L.map((x, i) => ({ i, re: new RegExp('^' + String(x).trim().split(/(%(?:\.\*|\d*\.?\d*)?[sdP]|%%)/).map((y, j) => j % 2 ? (y === '%%' ? '%' : '(.*?)') : esc(y)).join('') + '$'), len: String(x).length }))
       .filter(o => (o.i >= 34 && o.i <= 82)).sort((a2, b) => b.len - a2.len);
     RE301.L = L;
   }
-  const hit = RE301.find(o => o.re.test(t)); if (!hit) return null;
+  const hit = RE301.find(o => o.re.test(t));
+  if (!hit) { // (4.0.5's own alliance and best buddy reports, 0x43d-0x448, which 3.0.1's list lacks: GetIconID @151682)
+    const pl = V4 && /\b(ally|allies|alliance|buddy|buddies)\b/.test(t) && g.players.find(p0 => p0.id !== A().ME && t.includes(p0.name));
+    return pl ? 'dos:s' + (2000 + (pl.face || 0) + (pl.female ? 500 : 0)) : null;
+  }
   const k = 1000 + hit.i;
   if (k === 1065 || k === 1066) return 'cross';
   if ((k >= 1034 && k <= 1061) || (k >= 1077 && k <= 1082)) {

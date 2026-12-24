@@ -55,6 +55,10 @@ window.HOMAC4 = {
   starLook(look, { G, p, s, k }) {
     const L = (n) => ({ base: I(n), scale: 1.3 });
     const b = look.base;
+    // a star you haven't explored but know the owner of (a message, a battle) shows the owner's face, before the battle and unexplored
+    // pictures (SetPlanetTypesForStar @d020a)
+    const o = k && !k.explored && k.owner != null && k.owner !== p.id && !/^nova/.test(b) && G.players[k.owner];
+    if (o) return L((o.female ? 2500 : 2000) + (o.face || 0) % 20);
     if (b === 'unknown') return L(1400);
     if (b === 'soon') return L(1401);
     if (b === 'battle') return L(1402);
@@ -102,6 +106,10 @@ window.HOMAC4 = {
     if (/^Artwork by/.test(t)) return R('i3116', 7001); // (shot 008)
     if (m.hint) return R('i3170', 7001); // a help message, report 24 (GetIconID @151682: 3170)
     if (/^Click here/.test(t)) return R('i3116', 7001);
+    // GetIconID @151682, FUN_0046f8cc: the messages you sent have the scroll as the ones you got do ("You told ...", 0x41e-0x42b); one
+    // in words of your own, either way ("... says: ...", "Your message to ...", 0x41d, 0x42d), your own world
+    if (/^Your message to /.test(t) || (m.chat && / says: /.test(t))) return R(own, 7001);
+    if (m.quiet && /^You (told|said ["“]) ?/.test(t)) return R('i3161', 7001);
     if (tech >= 0) return R('i' + (3100 + tech), 2000);
     if (/radical|scientists|discover/i.test(t)) return R('i3105', 2000);
     if (/^Year \d+|updated to the year/.test(t)) return R('i3111', 7001);

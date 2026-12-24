@@ -210,6 +210,7 @@ root.HOVERSIONS = {
       'An abandoned colony with a colony ship there is colonized again in the same turn.',
       'Organize Ships gives every fleet of the design at the star the most fuel used among them.',
       { text: 'The computer’s colony bars go wrong when it gives a colony more than $2,147,483 for one part.', fix: 'colonyBars32' },
+      { text: 'After a win in a game with 16 or more computer players, playing on shows the win and asks you to name a star again every turn.', fix: 'starOnce' },
       'The power of the ships at every star is worked out each turn and never used.',
       'Fix Spending only cuts overspending colonies, sharing the difference between Savings and Technology by whole per cents, so a per mille or two can vanish; a colony being abandoned or finished is cut to 1 per mille.',
     ],

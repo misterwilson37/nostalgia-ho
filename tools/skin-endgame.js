@@ -3,15 +3,15 @@
 //   NODE_PATH=$(npm root -g) node tools/skin-endgame.js [rulesets] [modes: conquer,lose] [skin, mac12]
 //   e.g.  node tools/skin-endgame.js 12,301,405,original conquer,lose mac12
 // The situation is SET UP in the game's state (a game that ends by itself takes far too long), and the engine's own end-of-game rules and the skin's own
-// windows then run: the eliminations, "Congratulations! You have conquered the galaxy!", the name-a-star window, the rank and Hall windows, the end card, and
-// "New game" from it. What it sets up, and why (learned the hard way: each ruleset keeps its own idea of who is out):
+// windows then run: the eliminations, "Congratulations! You have conquered the galaxy!", the name-a-star window, the rank and Hall windows; then the turns after it (every original
+// plays on after a win, and after every human is out: js/engine.js playOn), or for the AI rules the end card and "New game" from it. What it sets up, and why (learned the hard way: each ruleset keeps its own idea of who is out):
 //   conquer: every computer player loses its planets and fleets and `alive` is cleared (5.0.5's own code relies on `alive`); 4.0.5 caches a player's
 //            colony slots in `slots301`, which would still count as colonies, so it is deleted (then the ruleset marks the player out and sends its reports)
 //   lose:    the same for the human
 // Not staged: an alliance win. It needs the computer players to agree to ally (they answer "I hate Jake"), and 5.0.5 gives a warning a turn first;
 // forcing it would bypass the engine's own rule, so it is not done here.
-// Checks (a problem is reported for): a page error; a window left open that will not close (OK, Escape, its close box); no end card where the game is over;
-// a game that is not over where the version ends it (4.0.5 after a loss plays on, as it did: the clock must still work); "New game" from the end card not
+// Checks (a problem is reported for): a page error; a window left open that will not close (OK, Escape, its close box); an original whose turns stop, or that
+// shows an end card, or tells the win again; no end card where an AI rules' game is over; "New game" from the end card not
 // giving a fresh game (turn 0, panel drawn, menu bar). Found with it: the name-a-star window could not be closed without naming a star (docs/mac12-remake-controls/FINDINGS.md).
 const { chromium } = require('playwright'); const { spawn } = require('child_process');
 const sleep = ms => new Promise(r => setTimeout(r, ms));
@@ -36,7 +36,7 @@ const submitForm = async (form) => { const b = form.locator('button[type=submit]
       { const sk = form.locator('select[name=skin]'); if (await sk.count()) await sk.selectOption(SKIN, { force: true }); }
       await form.locator('select[name=computers]').selectOption('2', { force: true }).catch(() => {});
       await (async (l) => { if (await l.locator('button[type=submit]:visible').count()) await l.locator('button[type=submit]:visible').first().click(); else await l.evaluate(f => f.requestSubmit()); })(form); await page.waitForFunction(() => window.HOAPI && HOAPI.G, null, { timeout: 15000 }); await sleep(600);
-      const drain = async () => { for (let n = 0; n < 40 && await page.locator('.card:not(.end):not(.waiting)').count(); n++) { if (await page.locator('.scrim').count()) { await page.keyboard.press('Escape'); await sleep(60); continue; } if (await page.evaluate(() => { const g = [...document.querySelectorAll('.ios-gscrim .ios-gdlg')].pop(); const b = g && [...g.querySelectorAll('.ios-bcheck, .ios-gx')].find(x => x.offsetParent); if (b) b.click(); return !!b; })) { await sleep(150); continue; } /* (an app dialog of the iOS and Android skins, e.g. Radical Research as its report comes up: its check) */ await page.locator('.card').first().click().catch(() => {}); await sleep(40); } };
+      const drain = async () => { for (let n = 0; n < 40 && await page.locator('.card:not(.end):not(.waiting)').count(); n++) { if (await page.locator('.scrim').count()) { await page.keyboard.press('Escape'); await sleep(60); continue; } if (await page.evaluate(() => { const g = [...document.querySelectorAll('.ios-gscrim .ios-gdlg')].pop(); const b = g && [...g.querySelectorAll('.ios-bcheck, .ios-gx')].find(x => x.offsetParent); if (b) b.click(); return !!b; })) { await sleep(150); continue; } /* (an app dialog of the iOS and Android skins, e.g. Radical Research as its report comes up: its check) */ await page.locator('.card').first().dispatchEvent('click').catch(() => {}); await sleep(40); } };
       const endTurn = async () => { await page.evaluate(() => { const c = document.querySelector('#msg .clock'); if (c) c.click(); }); await sleep(1500); };
       await drain(); await endTurn(); await drain(); await page.evaluate(() => document.querySelectorAll('.scrim').forEach(x => x.remove())); // one real turn: a first-year dimming is over
       await page.evaluate((mode) => {
@@ -58,17 +58,19 @@ const submitForm = async (form) => { const b = form.locator('button[type=submit]
           if (st.kind === 'nothing') { await sleep(400); if (step > 6) return false; continue; }
           if (st.kind === 'app') { const ok = await page.evaluate(() => { const g = [...document.querySelectorAll('.ios-gscrim .ios-gdlg')].pop(); const b = g && [...g.querySelectorAll('.ios-bcheck, .ios-gx, button')].find(x => x.offsetParent && getComputedStyle(x).visibility !== 'hidden'); if (b) { b.click(); return true; } return false; }); if (!ok) await page.keyboard.press('Escape'); await sleep(300); continue; } // (its check, as a person answers it; else Escape, the Back key)
           if (st.kind === 'window') { await page.evaluate(() => { const bs = [...document.querySelectorAll('.scrim .win button')].filter(x => !x.classList.contains('close') && !x.disabled); const x = bs.find(y => /^Not now/i.test(y.textContent.trim())) || [...bs].reverse().find(y => /^(OK|Yes|Oui|Continue|Name|Done|Close)/i.test(y.textContent.trim())) || bs[0]; if (x) x.click(); else document.querySelector('.scrim').remove(); }); await sleep(500); }
-          else { await page.locator('#msg .card').first().click().catch(() => {}); await sleep(250); }
+          else { await page.locator('#msg .card').first().dispatchEvent('click').catch(() => {}); await sleep(250); }
         }
         return false;
       };
-      const reachedEnd = await run();
+      let reachedEnd = await run(); if (await page.locator('.scrim').count()) reachedEnd = await run() || reachedEnd; // (the Hall's offer waits for a quiet moment)
       const over = await page.evaluate(() => !!HOAPI.G.over);
-      const playsOn = (rules === '405' || rules === 'mac405') && mode === 'lose'; // 4.0.5: an eliminated player is not "game over": the game goes on
+      const playsOn = !['claude', 'gemini'].includes(rules), won = await page.evaluate(() => HO.hasWon(HOAPI.G, HOAPI.ME));
+      if (playsOn && (over || reachedEnd)) note('the game ended, and this version plays on');
+      if (playsOn && mode === 'conquer' && !won) note('the win was not kept');
       if (await page.locator('.scrim').count()) note('a window is left open that the script could not close: ' + await page.evaluate(() => (document.querySelector('.scrim .win') || {}).textContent.replace(/\s+/g, ' ').slice(0, 80)));
       else if (playsOn) {
-        const t0 = await page.evaluate(() => HOAPI.G.turn); for (let k = 0; k < 3; k++) { await endTurn(); await drain(); await page.evaluate(() => { const x = [...document.querySelectorAll('.scrim .win button')].find(y => /^Not now|^OK/i.test(y.textContent.trim())); x && x.click(); }); await sleep(250); }
-        if ((await page.evaluate(() => HOAPI.G.turn)) <= t0) note('an eliminated player cannot end turns (the game plays on in this version)');
+        const t0 = await page.evaluate(() => HOAPI.G.turn); for (let k = 0; k < 3; k++) { await endTurn(); if (await page.evaluate(() => HOAPI.UI.inbox.some(m => m.big === 'p3030' || m.won))) note('the win is told again'); await drain(); await page.evaluate(() => { const x = [...document.querySelectorAll('.scrim .win button')].find(y => /^Not now|^OK/i.test(y.textContent.trim())); x && x.click(); }); await sleep(250); }
+        if ((await page.evaluate(() => HOAPI.G.turn)) <= t0) note('the player cannot end turns (the game plays on in this version)');
       } else if (!over) note('the game is not over');
       else if (!reachedEnd) note('the game is over but there is no end card');
       else {

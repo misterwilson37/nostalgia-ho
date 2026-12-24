@@ -180,7 +180,7 @@ full hand: built (`rs.radicalHand`; the skin's Radical projects… button on tha
 | Costs | mm = (Mini + 1) / 2 + 0.5; B = (V+15)(S+17)(W+13)(R+10) / 38.75, a Satellite's (S+26)(W+13) x 2.381 x 2; price mm B, metal B / 3mm, hit points B / 3, prototype 4 mm^2 B; Colony Ship +$45,000 / +3,000 metal / +1,000 hp, Tanker +$22,500 / +1,500 / +500 (prototype 2 mm price); Biological 8 B, no metal, prototype 40 B; Dreadnought metal and hp x 25, price x 40, prototype 2 x price; a decoy / 20, metal / 40, 1 hp. Worked out in float32. The attack rating max(W^2 trunc(hp/50), trunc((5W+20) W^2 hit(W) / 300)), not divided by 50 (the old ruleset divided it) | CONFIRMED (`FUN_0041a9b4`, 0x57abe0-0x57ac40) |
 | Design window | Range 4 to your tech (Scout +2, Satellite 0), Speed 1 to yours (Satellite fixed), Weapons and Shields to yours (Scout -1), Mini 0 to yours; Dreadnoughts open from the start | CONFIRMED (`FUN_0044e51a`, `FUN_0044eb83`) |
 | Names | a new design's name from its class's list: the computers' (and the starting and discovered designs) from a random one of the first 15 places, a human's from the whole list, then the next name not in use | CONFIRMED (`FUN_0046472b`, tables 0x59e028/48) |
-| Fleets | one design each, kept by class (`FUN_00415db0`); only fleets of one design can be put together (Organize; the group number, fleet +0x1e, is never set to another fleet, and neither edition has a group command); a new Biological fleet starts with its fuel used up, a Colony Ship fleet loaded | CONFIRMED |
+| Fleets | one design each, kept by class (`FUN_00415db0`; the satellites apart, "The fleets' order" below); only fleets of one design can be put together (Organize; the group number, fleet +0x1e, is never set to another fleet, and neither edition has a group command); a new Biological fleet starts with its fuel used up, a Colony Ship fleet loaded | CONFIRMED |
 | Routes | 3.0.1's search through your colonies **and your best buddies'**, on whole distances | CONFIRMED (`FUN_004164b0`, `FUN_004221d7`) |
 | Moves | satellites of a design at a star merged; every other fleet's route checked again ("Your %s can no longer reach %s."); arrivals as 3.0.1's (wormhole at a star that exploded); a leg's fuel spent on arrival (its length, fleet +0x14, added to the fuel used, +6) | CONFIRMED (`FUN_004357fc`, `FUN_00435dc3`; Mac `MoveShips` @c272e) |
 | Organize Ships | 3.0.1's | CONFIRMED (`FUN_0042b278`) |
@@ -217,6 +217,7 @@ hears each device "was just turned off", and next step "turned on".
 | Surrender | 3.0.1's; money (Total Money + savings, not below 0) and metal reported to the winner (1073, 1074), and each planet nobody else watches given (1075) | CONFIRMED (`FUN_0043427a`, `FUN_00438718`) |
 | Out | no colonies and no Colony Ship fleet (but those flying to an exploded star); offers of alliance withdrawn (best buddy ones kept); money, savings, metal to 0; back in with a colony again | CONFIRMED (`FUN_0043bd5f`) |
 | Winning | from 2010, every player still in allied with every other: a lone player or computers alone at once, an alliance after a warning on an earlier step, and only on a step that ends a turn; "Congratulations!  You won the game.  Game difficulty rating was %d." | CONFIRMED (`FUN_0043bf98`, `FUN_0047fd97`, `FUN_0043c1ec`) |
+| After a win | the winners (+0xc) and the year (+6) are stored once and the turns go on; a winner who hasn't had his windows gets them when the next turn opens; the turn's clock stops for good (Mac `EndTurnButtonShowing @111944`, Windows `FUN_00415220`) | CONFIRMED (`FUN_0043bf98`, `FUN_0047fd97`; `CheckEndGame @e0280`); built 24 Dec 2026 |
 | Every human out | the whole map is shown to them and the computers play on | CONFIRMED (`FUN_0047fb7b`) |
 | Milestones | "Congratulations, %s!   Your population now exceeds %s!" at 1, 2.5, 5, 10, 20 million units, leaving out a colony at star 0 | CONFIRMED (`FUN_0043b243`) |
 
@@ -652,3 +653,33 @@ report reads "Gravity: 1.23G. Temp: 72.5°F" or, in °C, as the panel. `docs/dos
 ## The Explored Stars list (October 2026)
 
 Windows: dialog 356 "List of All Explored Stars:" with "Sort By:" (combo box 1132) and "Go To Star"; `FUN_004540a8` collects the stars with a record from 2000 on, sorts them by name and by the box's four sorts (0 metal, 1 quality, 2 gravity, 3 owner), `FUN_0045470f` makes the row record (the same five fields as the Mac's: 100, 75, 75, 75 and 75, "No Climate Info." 150 + 35 + 40). Mac: `ListExploredStars`, `InitStarsList @1001a2`, `MakeOneListedStar`, the popup's value kept in the preferences (+0x8e). The Windows row's draw routine, the list box's owner draw `FUN_004054be` (read 16 Dec 2026), draws each field at the widths before it: a text field with `TextOut` at the row's top + 1, left-aligned (CONFIRMED); the first field, when its kind is not 0, the star's small picture, bitmap 7000 + the star's +0x14, at (2, top + 2). The selected row is black with white text, no frame (a null pen). The five fields are the star's picture (20 wide), the name (100), then the temperature, gravity and metal (75 each), or "No Climate Info." (string 750, 150 wide) and two empty ones (35, 40); no Own / Explored / Enemy column, as the Mac 4.0.5's `MakeOneListedStar @1005d0` and 3.0.1's. The classic page's 4.0.5 list had that column and no picture: fixed (`rules-405.js` `icon`, `status: false`); the Windows look's own window (`js/skins/w95/screen.js` `starsDialog`) left the climate blank for a star never explored, where the original writes "No Climate Info.": fixed, and its Sort By is now the saved choice the classic page keeps (all 16 Dec 2026). `docs/dos-findings.md`, "The explored-stars lists".
+
+## Found with the saved games (23 Dec 2026)
+
+A real Mac 4.0.5 game (Basilisk II, System 7.5.3, 2000 to 2450) set beside the rules, as 3.0.1's had been. What was wrong, and is right now:
+
+- **People in the reports were 1,000 times too many** in six of them: a planet that held or fell in a battle, the supernova's shock wave, the meteor shower
+  and the two biological attacks. The program's own unit is the person; the rules had multiplied by a thousand as if it were thousands.
+- **Battles are fought with the record's own generator.** `DoBattleStage` (@60602) keeps a seed in each battle's record (+0x100) and `DoOneBattle` (@6094e)
+  draws from it: x = (x + 1) × 69069, `RND(a, b)` = a + (x >> 12) mod (b - a + 1) (`GetRandomNumber` @171098, `RND` @1710d0). The remake keeps the seed too
+  (`fight405`, `refight405`). All 61 battles of the real game, fought again here from their records, end as the records say: the ships left, the
+  rounds, the metal and the winner. (Few of them had a colony in the fight.)
+- **The battle window draws a row for each group** (`DrawAllGroups`), not one for each ship type.
+- **My Stats, sent by another player**, gives gravity and temperature against the *reader's* home, as every other figure he sees.
+- **The computers' messages** use the program's own words for each (reports 0x40e to 0x41b), not a general "says".
+- **The Mac's wording differs from Windows' in 48 reports** (STR# 6040 beside the Windows strings, whose id is the Mac's code less 69). The rules had Windows'
+  for both; `js/rules-mac405.js` (`MAC_WORDS`, item 11) puts the Mac's in English. The savings report has "$" on the Mac and none on Windows: each as its program.
+
+24 Dec 2026, with the remake's own games opened in the running program:
+
+- **"You" in the messages:** "I like %p.", "I hate %p." and "%p has just surrendered to %p." say "you" to the player they are about (`GetReportString @1507d4`); the rules gave the name.
+- **When the Mac looks for a winner:** on a step where the year less 2010 divides by the years a turn takes (`CheckForWinner @d2150`); Windows takes 2000 from it. The rules had 2000 for both (`winFrom`). A game already won in its file goes on, as in the original (`G.wonFile`).
+- **An unexplored star whose owner you know shows the owner's face**, not the battle's or the unexplored picture (`SetPlanetTypesForStar @d020a`, Windows `FUN_00438f47`, 3.0.1's `@a4fbc`; seen in the running Mac 4.0.5):
+  fixed in all three skins.
+- **A battle's report names its battle by number** (`ReviewBattle @6273e`, `FUN_00425a2f`), and the Windows program opens a game at the year's reports, as the Mac's does (`docs/game-file-20.md`, "Windows 95 4.0.5").
+- ~~**Open: "You told … that you want Taurus."** has the scroll (picture 3161) with the player's face on it in the running 4.0.5; the remake shows the face alone.~~ **Done 24 Dec 2026** (`GetIconID @151682`, `FUN_0046f8cc`):
+  the messages you sent (0x41e-0x42b) have the scroll as the ones you got do, in both editions; one in words of your own (0x41d, 0x42d) your own world. The other player's small face lies over it on the Mac in the bubble and the
+  Report Window (`DrawMessage @150616`, read in the disassembly, `DrawSpecial`), on Windows in Report Messages only (`FUN_0046eaf6`); a cross over the two eliminations. 3.0.1 has the scroll too (`@161216`).
+  **Open:** the Mac's small picture for a message to Everyone (its code reads past the players; the running program showed a world, which one wasn't noted). Windows' is 8402.
+- **The fleets' order** (24 Dec 2026): Windows passes over the satellite fleets as it looks for a new fleet's place (`FUN_00415db0`), so one can stand in front of an earlier class. The Mac tests the new fleet's class instead (`NewFleet @f000c`,
+  +0xf4), so a new satellite fleet goes to the very end, behind the Biologicals. The rules, the lists and the saved games follow each (`fleetList`, `p.fleetOrder`, `rs.satellitesLast`).

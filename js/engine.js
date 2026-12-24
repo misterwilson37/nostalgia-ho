@@ -959,15 +959,15 @@ function fleetKind(G, f) {
 }
 function addShipsToStar(G, pid, sid, d, n) {
   const sat = d.type === 'satellite', rs = rules(G);
-  let f;
+  let f, made = false;
   if (rs.fleetFor) f = rs.fleetFor(G, pid, sid, d); // the ruleset picks the fleet new ships join (null: a new one)
   else if (sat) f = G.fleets.find(x => x.owner === pid && x.star === sid && x.sat);
   else if (d.type === 'scout') f = null; // scouts get their own fleet
   else if (feature(G, 'singleTypeFleets')) // DOS 2.0: new ships join a fleet of the same type at the star
     f = G.fleets.find(x => x.owner === pid && x.star === sid && !x.sat && x.to == null && x.dest == null && fleetDesigns(G, x).every(e => e.type === d.type));
   else f = G.fleets.find(x => x.owner === pid && x.star === sid && !x.sat && x.to == null && x.newThisTurn && !fleetHas(G, x, 'scout'));
-  if (!f) f = newFleet(G, pid, sid, sat);
-  f.ships[d.id] = (f.ships[d.id] || 0) + n;
+  if (!f) { f = newFleet(G, pid, sid, sat); made = true; }
+  f.ships[d.id] = (f.ships[d.id] || 0) + n; if (made && rs.placeFleet) rs.placeFleet(G, f); // (its place in the player's list: 4.0.5)
   if (d.type === 'colony' && !rules(G).colonyShipUsedUp) f.colonists = (f.colonists || 0) + 10 * n;
   if (!sat) f.fuel = fleetMaxRange(G, f);
   if (!f.name) f.name = d.name;
@@ -1052,6 +1052,7 @@ function splitFleet(G, f, take) { // take: {did:count}
   }
   if (fleetCount(nf) === 0) { G.fleets.splice(G.fleets.indexOf(nf), 1); return null; }
   if (fleetCount(f) === 0) G.fleets.splice(G.fleets.indexOf(f), 1);
+  if (rules(G).placeFleet) rules(G).placeFleet(G, nf);
   if (rules(G).organized) rules(G).organized(G, f, null, nf);
   return nf;
 }
@@ -1340,7 +1341,7 @@ function deliverCanned(G, r, order) {
   if (!C || !q) return;
   for (const p of order || G.players) for (const m of p.outbox || []) {
     if (cannedFor(G, m, r)) {
-      msg(G, r, C.said(G, m), { icon: p.human ? 'm9024' : 'bad' + p.face + '_' + (p.female ? 1 : 0), chat: true });
+      msg(G, r, C.said(G, m, r), { icon: p.human ? 'm9024' : 'bad' + p.face + '_' + (p.female ? 1 : 0), chat: true });
       (q.news = q.news || []).push(Object.assign({ type: 'chat', from: m.from, text: m.text || '' }, C.news ? C.news(G, m) : {}));
       if (C.effect) C.effect(G, m, q);
     }
@@ -1357,9 +1358,9 @@ function cannedSteps(o) {
   const said = o.said || ['I want %s.', 'You take %s.', 'I like %p.', 'I hate %p.', 'I own %s.', 'I need money.', 'I need metal.', 'Let’s attack %s.', 'Thank You!', 'Sorry!', '#!$@*$&@•™!', 'I like planets that are %g.', 'I saw %p at %s!', 'Look at %s.'].map(t => `%n says, “${t}”`);
   const told = o.told || ['You told %t that you want %s.', 'You told %t that you don’t want %s.', 'You told %t that you like %p.', 'You told %t that you hate %p.', 'You told %t that you own %s.', 'You told %t that you need money.', 'You told %t that you need metal.', 'You told %t, “Let’s attack %s.”', 'You told %t, “Thank You!”', 'You told %t, “Sorry!”', 'You said “#!$@*$&@•™!” to %t.', 'You told %t what gravity and temperature you prefer.', 'You told %t you saw %p at %s.', 'You told %t all about %s.'];
   const base = o.base || 0x40a, groups = o.groups || [['all', 'Everyone']];
-  const fill = (G, t, m) => t.replace(/%[sptgnx]/g, (k) => k === '%n' ? who(G, m.from) : k === '%x' ? m.text : k === '%s' ? star(G, m.code - base === 12 ? m.b : m.a)
-    : k === '%p' ? who(G, m.a) : k === '%t' ? (groups.find(g => g[0] === m.to) || [0, who(G, m.to)])[1]
-    : `${Math.trunc(m.g / 100)}.${String(m.g % 100).padStart(2, '0')}G and ${tempToken(m.t)}`);
+  const fill = (G, t, m, x = m, r = null) => t.replace(/%[sptgnx]/g, (k) => k === '%n' ? who(G, m.from) : k === '%x' ? m.text : k === '%s' ? star(G, m.code - base === 12 ? m.b : m.a)
+    : k === '%p' ? (o.you && m.a === r && m.code - base !== 12 ? 'you' : who(G, m.a)) : k === '%t' ? (groups.find(g => g[0] === m.to) || [0, who(G, m.to)])[1]
+    : `${Math.trunc(x.g / 100)}.${String(x.g % 100).padStart(2, '0')}G and ${tempToken(x.t)}`); // (x: the figures as the reader's own home reads them, o.seen: 4.0.5)
   const S = (label, parts) => ({ label, parts: parts || [] });
   const actions = o.actions || [S('I Want', [['Which Star?', 'nearby']]), S('You Take', [['Which Star?', 'nearby']]), S('I Like', [['Who?', 'players']]), S('I Don’t Like', [['Who?', 'players']]),
     S('I Own', [['Which Star?', 'owned']]), S('I Need Money'), S('I Need Metal'), S('Let’s Attack', [['Which Star?', 'nearby']]), S('Thank You'), S('Sorry'), S('#!$@*$&@•™!'), S('My Stats'),
@@ -1375,7 +1376,7 @@ function cannedSteps(o) {
       if (i === 11) { const p = G.players[from]; m.g = Math.max(1, Math.round(p.homeG * 100)); m.t = Math.round(p.homeT * 10); }
       return m;
     },
-    said: (G, m) => fill(G, said[m.code - base], m),
+    said: (G, m, r) => fill(G, said[m.code - base], m, o.seen && m.g != null && r != null ? o.seen(G, m, r) : m, r),
     told: (G, m) => fill(G, told[m.code - base], m),
     // the computers read the code and its parts (js/ai-301.js chatCode)
     news: (G, m) => ({ code: m.code, subject: m.a, star: m.a, g: m.g, t: m.t }),
@@ -1748,8 +1749,23 @@ function solidify20(G) {
   for (const p of P) { const q = pick(G, P); [p.face, q.face] = [q.face, p.face]; }
   delete G.unnamed20;
 }
+// A won game goes on. CONFIRMED in every original read (docs/open-questions.md, "After a win"): the winners and the year are stored once
+// (2.0.1 CheckForWinner @a404a, 3.0.1 @a731a, 4.0.5 FUN_0043bf98, 5.0.5 FUN_1007acf0, Palm FUN_000586fc, iOS 0x10002dca8) and nothing
+// stops the next turn. G.over is set only while the turn that ended the game is being told; playOn turns it into "won earlier":
+// G.wonFile (the winners, as the saved-game readers set it: it is never told again), G.winYear, and G.wonHere (won in the remake, so
+// its windows may still be due). The AI rules' own games (rs.playsOn false) and online games end at the win.
+function playsOn(G) { return rules(G).playsOn !== false && !G.online; }
+function playOn(G) {
+  if (!G.over || !playsOn(G)) return false;
+  const won = G.winners || (G.winner >= 0 ? G.winner : null);
+  if (won != null) { G.wonFile = won; G.wonHere = true; if (G.winYear == null) G.winYear = G.year; } else G.outOver = true; // (every human is out: the computers play on)
+  G.over = false; G.winner = -1; delete G.winners;
+  return true;
+}
+// whether this player has won, this turn or earlier
+function hasWon(G, id) { return [].concat(G.over ? G.winners || G.winner : G.wonFile != null ? G.wonFile : []).includes(id); }
 function endTurn(G) {
-  if (G.over) return;
+  if (G.over && !playOn(G)) return;
   if (G.unnamed20) solidify20(G);
   // a version whose report window keeps the past reports (rs.reportHistory: 1.2's AddNewMessage @131052 holds 50, and when it is full
   // drops the oldest 10 before it adds one), p.reportLog: what the turn that is ending told each human, to scroll back through
@@ -1761,7 +1777,7 @@ function endTurn(G) {
   // checked on the last (FUN_100728d0)
   const steps = feature(G, 'yearsPerTurn') ? Math.max(1, Math.round((G.opts.yearsPerTurn || 10) / 10)) : 1;
   playing = G;
-  try { for (let i = 0; i < steps && !G.over; i++) turnStep(G, i === 0, i === steps - 1); } finally { playing = null; }
+  try { for (let i = 0; i < steps && (!G.over || playsOn(G)); i++) turnStep(G, i === 0, i === steps - 1); } finally { playing = null; }
   // The colour-monitor joke as Mac 3.0.1 and 4.0.5 sent it (rs.colorMonitorBW,
   // AddEasterEggs): in the player's joke year, when the screen is set to black
   // and white and could show colour. The page says whether its skin is a
@@ -1827,8 +1843,8 @@ function turnStep(G, first, last) {
     const yr = G.year + rs.yearsPerTurn;
     if (rs.compare.stored) { G.cmp = {}; for (const p of G.players) G.cmp[p.id] = p.alive ? rs.compare.values(G, p) : Array(9).fill(-1); }
     for (const p of G.players) if (!p.alive && p.outYear == null) p.outYear = yr;
-    if (G.over && G.winYear == null) G.winYear = yr;
   }
+  if (G.over && G.winYear == null && (G.winners || G.winner >= 0)) G.winYear = G.year + rs.yearsPerTurn;
   G.turn++; G.year += rs.yearsPerTurn;
 }
 
@@ -1860,7 +1876,7 @@ function compareInfo(G, me) {
   const c = rules(G).compare, p = G.players[me];
   const info = { year: G.year, n: G.players.filter(q => q.alive && !q.surrendered).length, scores: null };
   if (G.year === 2000) { info.kind = 'none'; return info; }
-  if (c.won && G.over && G.winner === me) { info.kind = 'won'; info.year = G.winYear != null ? G.winYear : G.year; return info; }
+  if (c.won && hasWon(G, me)) { info.kind = 'won'; info.year = G.winYear != null ? G.winYear : G.year; return info; }
   if (!p.alive || p.surrendered) { info.kind = 'out'; info.year = p.outYear != null ? p.outYear : G.year; return info; }
   const t = compareTable(G);
   info.kind = 'ranks';
@@ -2279,7 +2295,7 @@ const API = {
   DATA, SHIP_TYPES, TYPES: SHIP_TYPES, TECHS,
   BAR_SCALES, barScale, battleGroups, makeBattlePanel,
   registerRules, registerAI, rules, rulesById, rulesIn, aiOf, LANGUAGES, languages, ownLanguage, languageName, languageChoices,
- ownRules, gameName, ownName, setLanguage, colonistsWrap, frPatchText, dePatchText, windowWords, say, saysIn, trSuffixes, feature, RULESETS, fixes, fixed, TRANSLATIONS_FIX, IOS_FILLINGS_FIX, hoedown, hoedownAll, setHoedown, setHoedownAll, say0, celsiusOf, panelFormat, panelTemp, panelTempT, panelC, gravText, gravRatio, gravToken, tempToken, tokenTenths, exploreNums, reportTemp, unitPref, c12Text, tempStatic, patchVersion,
+ playsOn, playOn, hasWon, ownRules, gameName, ownName, setLanguage, colonistsWrap, frPatchText, dePatchText, windowWords, say, saysIn, trSuffixes, feature, RULESETS, fixes, fixed, TRANSLATIONS_FIX, IOS_FILLINGS_FIX, hoedown, hoedownAll, setHoedown, setHoedownAll, say0, celsiusOf, panelFormat, panelTemp, panelTempT, panelC, gravText, gravRatio, gravToken, tempToken, tokenTenths, exploreNums, reportTemp, unitPref, c12Text, tempStatic, patchVersion,
   // [id, name] for the New Game window: the original games' rules by year of
   // release, then version ("2.0 (DOS and Windows 3.1, 1993)"); rulesets that
   // aren't an original game's (the remake's own) come last, by their label

@@ -2186,6 +2186,8 @@ function originalLook(m) {
   return { id, icon: icon && A.img[icon] ? icon : m.icon, sound: snd };
 }
 function showMessages() {
+  // 3.0.1 and 4.0.5 (rs.winAgain 'window', CheckEndGame): a turn after the win, a winner who hasn't had the windows gets them before the reports
+  if (G.wonHere && G.year > G.winYear && HO.rules(G).winAgain === 'window' && !UI.modal && UI.winWindows !== G && winPending()) { openWinWindows(showMessages); return; }
   UI.inbox = me().inbox.slice(); UI.msgIdx = 0;
   // Show Event Messages off (rs.options): the reports are only in the Report Window
   const O = verOpts(), PW = G && HO.rules(G).prefsWindow;
@@ -2222,6 +2224,9 @@ function renderMsg0() {
   if (m0 && m0.colorJoke && !m0._offered) { m0._offered = true; colorOffer(m0); }
   if (m0 && T.beforeCard && !m0._acted) { m0._acted = true; if (T.beforeCard(m0, () => { if (G && UI.inbox[UI.msgIdx] === m0) renderMsg(); })) return; }
   box.innerHTML = '';
+  // the reports are read and the win's windows haven't come (hot seat, where 5.0.5's report isn't sent): now
+  if (UI.msgIdx >= UI.inbox.length && G.wonHere && !UI.modal && UI.winWindows !== G && winPending()) openWinWindows(renderMsg);
+  // (only a game that ends at its win: online, and the AI rules'; every original plays on: js/engine.js playOn)
   if (G.over && UI.msgIdx >= UI.inbox.length) {
     box.append(el('div', { class: 'card end' }, el('img', { src: A.img[G.winner === ME ? 'p3030' : 'p3040'], alt: '' }),
       el('div', null, el('p', null, G.winner === ME ? 'You conquered the galaxy.' : 'The game is over.'),
@@ -2504,6 +2509,8 @@ function rankOf(points) { const R = HO.DATA.ranks || []; let i = 0; while (i + 1
 // rs.hall below). Original (5.0.5) and Palm OS 5 (the same code); 1.2, 2.0,
 // 3.0.1 and the Claude rules have no ranks.
 const hasRanks = (g) => { const rs = HO.rules(g); return !!(rs.masterPoints && rs.difficulty && !rs.RANKS); };
+// the Palm OS names a star at a new rank (rs.nameAStar.when 'rank', tFRM 2900)
+const afterRank = (RS) => { const NS = RS.nameAStar; return NS && NS.when === 'rank' && !NS.inRank ? (then) => openNameStar(then) : null; };
 function awardMasterPoints(byComputer) {
   if (!G || !G.over || G.mpDone || !hasRanks(G) || hotSeat()) return;
   G.mpDone = true;
@@ -2521,13 +2528,13 @@ function awardMasterPoints(byComputer) {
   const pts = pr.points - was;
   pr.games.push({ date: new Date().toISOString().slice(0, 10), year: G.year, difficulty: d, points: pts, rules: G.rules });
   try { localStorage.setItem('ho5.profile', JSON.stringify(pr)); } catch (e) {}
-  me().inbox.push({ text: HO.report(79, d, fmt(pts)), icon: 'm9035' });
+  const rep = { text: HO.report(79, d, fmt(pts)), icon: 'm9035', won: true }; // (0x436: its action opens the You Won window, FUN_10060580; the Palm's FUN_00041604)
+  me().inbox.push(rep); G.wonReport = rep;
   const after = rankOf(pr.points);
-  // the Palm OS names a star at a new rank (rs.nameAStar.when 'rank', tFRM 2900)
-  const NS = RS.nameAStar, named = NS && NS.when === 'rank' && !NS.inRank ? () => openNameStar() : null;
-  // rs.rankAfterWin (5.0.5, FUN_10060580): the rank window comes after the
-  // You Won window, which the winner's report opens (openWinWindows)
-  if (after > before && RS.rankAfterWin && youWonWords() && !G.conqueredSeen && !byComputer) { G.rankAfter = after; return; }
+  const named = afterRank(RS);
+  // the rank window comes after the You Won window (5.0.5, FUN_10060580;
+  // the Palm's Game Over form), which the winner's report opens (openWinWindows)
+  if (after > before && youWonWords() && !G.conqueredSeen && !byComputer) { G.rankAfter = after; return; }
   if (after > before) setTimeout(() => showRank(after, named), 300);
 }
 // Points for every edition (Jake, 3 Dec 2026: "credit for playing any version … how many points they've earned in each game and at
@@ -2637,7 +2644,7 @@ function awardGameCenter() {
   // (the report is 0x436: in iOS its action is +[EndGameLayer youWon] 0x10009cd18, the You Won dialog, as it comes up (Jake's iOS shot 341: the dialog over
   // the map, this report in the bar); so it is the win report here (big: the You Won picture), and the rank window waits for it: youWon, then doUpdateMPs)
   const winRep = won && youWonWords() && !G.conqueredSeen;
-  if (r.points) me().inbox.push(Object.assign({ text: HO.report(79, d, fmt(r.points)), icon: 'm9035' }, winRep ? { big: 'p3030' } : {}));
+  if (r.points) { const rep = Object.assign({ text: HO.report(79, d, fmt(r.points)), icon: 'm9035' }, winRep ? { big: 'p3030' } : {}); me().inbox.push(rep); if (won) G.wonReport = rep; }
   const decline = () => { const rec = gameCenterRec(GC) || GC.blank(); rec.starsDeclined = true; try { localStorage.setItem(GC.key, JSON.stringify(rec)); } catch (e) {} };
   // (rs.nameAStar.inRank, iOS: the rank window asks for the name itself, after a new rank and, with none, while fewer stars are named than the rank
   // (-[EndGameLayer doUpdateMPs] 0x10009ce54, RankLevelDialogLayer); no Name a Star window follows it. Its cross is not yet kept as the decline (+0x373))
@@ -2741,10 +2748,12 @@ function recordHall() {
   const H = HO.rules(G).hall, done = G.hallDone = G.hallDone || {};
   // (online: this computer's player only; each player's computer keeps its own)
   for (const p of G.online ? [me()] : HO.humans(G)) {
-    if (done[p.id]) continue;
-    const won = !!G.over && (G.winners || [G.winner]).includes(p.id);
+    // (again: 3.0.1's player number 16 and up, entered again every turn after the win, rs.winEveryTurn)
+    const again = p === me() && G.hallAgain, won = (!!G.over || again) && HO.hasWon(G, p.id); if (p === me()) delete G.hallAgain;
+    if (done[p.id] && !again) continue;
     if (!won && !H.out(G, p)) continue;
     const e = H.entry(G, p, won);
+    if (again) e.year = G.winYear; // (AddToHall @144796 writes the win's year, +0xc)
     e.time = Math.floor(Date.now() / 1000);
     e.rules = G.rules; e.skin = (window.HOSKINS && HOSKINS.current) || null; // (the edition and skin it was played in; the shared Hall keeps the skin too, js/cloud.js postHall)
     // (a copy: hall.record keeps the entry it is given)
@@ -2761,7 +2770,7 @@ function recordHall() {
     }
     done[p.id] = 1;
     // the shared Hall too, when signed in (else the offer, once the game's own windows are done)
-    cloudHall({ rules: G.rules, edition: editionLabel(G.rules), kind: won ? 'fame' : 'shame', entry: shared, name: p.name });
+    if (!again) cloudHall({ rules: G.rules, edition: editionLabel(G.rules), kind: won ? 'fame' : 'shame', entry: shared, name: p.name });
   }
 }
 // a list box: rows of cells laid out on the window's tab stops (--cols),
@@ -2938,7 +2947,7 @@ function openMasterList() {
   modal('Master Point List', body, { cls: 'mid hallwin' });
 }
 function doEndTurn(confirmed) {
-  if (!G || G.over) return;
+  if (!G || (G.over && !HO.playOn(G))) return; // (a game saved at its win by an earlier version of the page goes on)
   if (turnLock('endTurn')) return; // (Windows 4.0.5's End Turn again: FUN_0046e5f5)
   if (UI.route) finishRoute();
   if (confirmed !== true && confirmed !== 'progress' && HO.feature(G, 'buildQueue') && G.opts.underfundWarnings !== false) { // (off: the Mac 1.0 skin's Spending Warnings, its manual p. 38)
@@ -2971,8 +2980,8 @@ function doEndTurn(confirmed) {
     G.done = [];
   }
   if (!playTurn('End Turn', before)) return;
-  awardMasterPoints(); awardEditionPoints(); awardGameCenter();
-  recordHall(); aiHallRecord();
+  wonEarlier(); awardMasterPoints(); awardEditionPoints(); awardGameCenter();
+  recordHall(); aiHallRecord(); HO.playOn(G);
   if (!(T.quietTurnEnd && T.quietTurnEnd())) Sound.play(11111); // (T.quietTurnEnd(): a program whose turn ends in silence, DOS 2.0's)
   for (const p of HO.humans(G)) addTurnNotes(p);
   if (hotSeat()) { const first = seatOrder()[0] || me(); G.cur = first.id; save(true); handOver(first); return; }
@@ -2982,6 +2991,16 @@ function doEndTurn(confirmed) {
   renderPanel(); draw();
   // T.afterTurn(go): a skin's own steps between the turn and its reports (3.0.1: the planets sorted), then go
   if (T.afterTurn) T.afterTurn(() => showMessages()); else showMessages();
+}
+// The turns after a win (rs.winAgain): 3.0.1 and 4.0.5 open the windows a winner hasn't had (showMessages); 5.0.5, the Palm and iOS tell him
+// again with the win's report, whose action opens them; the 2.0 family says no more. 3.0.1 never marks player number 16 and up as
+// done, so he is asked, and entered in the Hall, every turn (rs.winEveryTurn; the patch's starOnce).
+function wonEarlier() {
+  if (!G.wonHere || G.over) return;
+  const rs = HO.rules(G), p = me();
+  if (!rs.winAgain) { G.wonHere = false; return; }
+  if (rs.winEveryTurn && HO.hasWon(G, ME) && rs.winEveryTurn(G, p)) { delete G.conqueredSeen; delete G.starNamed; G.hallAgain = true; }
+  if (rs.winAgain === 'report' && p.alive && G.wonReport && winPending()) p.inbox.push(Object.assign({}, G.wonReport));
 }
 function addTurnNotes(p) {
   p.inbox = p.inbox || [];
@@ -3023,7 +3042,8 @@ function timeLeftText(T, p) {
   const s = Math.max(0, Math.ceil(T.left(T, p.timeUsed || 0, p.timeBank || 0) * T.unit)), h = Math.floor(s / 3600), m = Math.floor(s / 60) % 60;
   return h ? `${h}:${pad2(m)}:${pad2(s % 60)}` : `${m}:${pad2(s % 60)}`;
 }
-const timeCounting = () => !!G && !G.over && me() && me().human && me().alive && !(G.done || []).includes(ME) && !(G.online && (ONL.sent || !onlineCanMove())) && !($('#handover') && !$('#handover').hidden) && !$('#titlescreen:not([hidden])');
+// (and it stops for good once somebody has won: 4.0.5 EndTurnButtonShowing @111944 and Windows FUN_00415220, 5.0.5 FUN_10066260)
+const timeCounting = () => !!G && !G.over && G.wonFile == null && me() && me().human && me().alive && !(G.done || []).includes(ME) && !(G.online && (ONL.sent || !onlineCanMove())) && !($('#handover') && !$('#handover').hidden) && !$('#titlescreen:not([hidden])');
 let timeLast = 0, timeSaved = 0;
 function timeTick() {
   const now = Date.now(), dt = Math.min(60, Math.max(0, (now - (timeLast || now)) / 1000)); timeLast = now;
@@ -5139,11 +5159,12 @@ function runAutoPlay(o) {
     const before = HO.save(G);
     me().auto = o.computer && !plannedNow(); // (a turn Play One Turn For Me already planned is not planned again: the Palm's +0x6c)
     if (!playTurn('Auto play', before)) { finish(); return; }
-    me().auto = false; awardMasterPoints(o.computer); awardEditionPoints(o.computer); awardGameCenter(); recordHall(); aiHallRecord(); save();
+    me().auto = false; const ended = G.over && !(G.outOver && !G.winners && G.winner < 0); // (every human out stops it once)
+    wonEarlier(); awardMasterPoints(o.computer); awardEditionPoints(o.computer); awardGameCenter(); recordHall(); aiHallRecord(); HO.playOn(G); save();
     renderPanel(); draw();
     const stop = me().inbox.some(m => (o.won && isBattleNews(m) && wonBattle(m)) || (o.lost && isBattleNews(m) && !wonBattle(m)) || (o.news && !m.quiet && !isBattleNews(m) && !m.chat));
     $('#title').textContent = `${me().name} in ${G.opts.galaxy || 'Milky Way'} in ${G.year}${titleTag()} (auto play)`;
-    if (stop || G.over) { finish(); showMessages(); return; }
+    if (stop || ended) { finish(); showMessages(); return; }
     if (o.every > 0) { clickThrough(step); return; }
     setTimeout(step, 120);
   };
@@ -5238,7 +5259,7 @@ function openRadicalHand() {
 }
 // Winning (rs.youWon, rs.nameAStar): clicking the winner's report opens
 // the "Congratulations! You have conquered the galaxy!" window with the won
-// picture (4.0.5; 5.0.5, with the rank window after it: rs.rankAfterWin)
+// picture (4.0.5; 5.0.5, with the rank window after it)
 // (dialog 377), then Name a Star (dialog 378; 2.0's NAMESTARDLGPROC, 1.2's
 // and 3.0.1's NameAStar). The Palm OS names a star at a new rank (tFRM 2900).
 // The names are kept in this browser for the version (localStorage
@@ -5337,19 +5358,25 @@ function sharedStars(id, NS, kept) {
     have.add(lc(n)); return true;
   });
 }
-const iWon = () => !!G && G.over && (G.winners || [G.winner]).includes(ME);
-const winReport = (m) => m && m.big === 'p3030' && iWon();
-const winPending = () => { const rs = HO.rules(G); return iWon() && ((youWonWords() && !G.conqueredSeen) || (rs.nameAStar && rs.nameAStar.when === 'win' && !G.starNamed)); };
+// (G.wonHere: the win's turn is told and the game goes on, HO.playOn; false for a win an original's file brought, or once nothing is due)
+const iWon = () => !!G && (G.over || !!G.wonHere) && HO.hasWon(G, ME);
+const winReport = (m) => m && (m.big === 'p3030' || m.won) && iWon();
+// what this player has had of the win's windows (at one computer, each winner his own)
+const winSeen = (k) => G[k] === true || !!(G[k] && G[k][ME]);
+const seeWin = (k) => { G[k] = hotSeat() || (G[k] && G[k] !== true) ? Object.assign({}, G[k] === true ? null : G[k], { [ME]: 1 }) : true; };
+const winPending = () => { const rs = HO.rules(G); return iWon() && ((youWonWords() && !winSeen('conqueredSeen')) || (rs.nameAStar && rs.nameAStar.when === 'win' && !winSeen('starNamed'))); };
 function openWinWindows(done) {
   const rs = HO.rules(G);
-  if (youWonWords() && !G.conqueredSeen) {
-    G.conqueredSeen = true; save();
+  UI.winWindows = G; // (open: renderMsg doesn't open them again)
+  if (youWonWords() && !winSeen('conqueredSeen')) {
+    seeWin('conqueredSeen'); save();
     openYouWon(() => openWinWindows(done));
     return;
   }
-  // a new rank's window, kept for after the You Won window (rs.rankAfterWin)
-  if (G.rankAfter != null) { const r = G.rankAfter; delete G.rankAfter; save(); showRank(r, () => openWinWindows(done)); return; }
-  if (rs.nameAStar && rs.nameAStar.when === 'win' && !G.starNamed) { openNameStar(() => { G.starNamed = true; save(); if (done) done(); }); return; }
+  // a new rank's window, kept for after the You Won window
+  if (G.rankAfter != null) { const r = G.rankAfter; delete G.rankAfter; save(); const go = () => openWinWindows(done), star = afterRank(rs); showRank(r, star ? () => star(go) : go); return; }
+  if (rs.nameAStar && rs.nameAStar.when === 'win' && !winSeen('starNamed')) { openNameStar(() => { seeWin('starNamed'); save(); UI.winWindows = null; if (done) done(); }); return; }
+  UI.winWindows = null;
   if (done) done();
 }
 // Losing (rs.youLost): the player's own "You have just been eliminated from
@@ -6247,7 +6274,7 @@ function closeScreen() { if (UI.screen) { UI.screen.remove(); UI.screen = null; 
 // Escape (Android's Back) leaves a screen, before anything else hears it
 window.addEventListener('keydown', (e) => { if (e.key === 'Escape' && UI.screen && !document.querySelector('.scrim')) { e.preventDefault(); e.stopImmediatePropagation(); const b = UI.screen.querySelector('.sback'); if (b) b.click(); } }, true);
 // A file the player picked: the remake's own (text), or a saved game of the original DOS or Windows 3.1 program, NAME.HO!, which its Open opened (js/ho2-save.js),
-// of the Amiga's (js/gamefile20.js), or of the Mac 1.2, 2.0.1 or 3.0.1 on a disk image, in a zip … (js/ho-mac-save.js). A Mac's file has no ending to its name, so the picker takes any
+// of the Amiga's (js/gamefile20.js), or of the Mac 1.2, 2.0.1, 3.0.1 or 4.0.5 on a disk image, in a zip … (js/ho-mac-save.js). A Mac's file has no ending to its name, so the picker takes any
 const MACWHY = {
   fork: 'That is only half of a Mac saved game: its players are in the resource fork, which this copy has lost. Open the disk image it is on, or a zip of it made on a Mac.',
   later: 'That saved game is from a later Mac version, which this remake can’t read yet.',
@@ -6255,9 +6282,9 @@ const MACWHY = {
 };
 // a game read from an original's file keeps that file with it, so that it can be written back with nothing lost (js/ho2-write.js); a browser that can't pack it goes on without
 const withFile = (g, file) => window.HO2WRITE ? window.HO2WRITE.keep(g, file, { name: lsGet('ho5.name') || '' }).catch((e) => { console.warn(e); return g; }) : Promise.resolve(g);
-function macFile(u, name, next) { // next(null): not a Mac's
-  window.HOMACSAVE.find(u, name).then(({ games, problem }) => {
-    const open = (x) => { let g; try { g = window.HO2SAVE.convert(x.game, { name: lsGet('ho5.name') || '' }).G; } catch (e) { console.warn(e); toast(e.empty ? 'Nobody has joined the game in that file yet. Join it in the original first.' : 'That file isn’t a saved game this remake can read.'); return; } withFile(g, x.file).then(() => next(HO.save(g), x.game.rules === '12' ? 'mac12' : x.game.rules === '301' ? 'mac301' : 'mac20')); };
+function macFile(u, name, next, more) { // next(null): not a Mac's (or Windows 4.0.5's); more: the files chosen with it, [{ name, data }]
+  window.HOMACSAVE.find(u, name, more).then(({ games, problem }) => {
+    const open = (x) => { let g; try { g = window.HO2SAVE.convert(x.game, { name: lsGet('ho5.name') || '' }).G; } catch (e) { console.warn(e); toast(e.empty ? 'Nobody has joined the game in that file yet. Join it in the original first.' : 'That file isn’t a saved game this remake can read.'); return; } withFile(g, x.file).then(() => next(HO.save(g), x.game.rules === '12' ? 'mac12' : x.game.rules === '301' ? 'mac301' : x.game.rules === 'mac405' ? 'mac405' : x.game.rules === '405' ? 'win405' : 'mac20')); if (x.game.sh4 && !x.game.history && x.year > 2000) toast(x.game.rules === '405' ? 'The game’s battles and graphs weren’t found: they are in its History file. Choose both files together, or a zip of the two.' : 'The game’s battles and graphs weren’t found: they are in its History file. Open the disk both files are on, or a zip of the two.'); };
     if (problem) return toast(MACWHY[problem]);
     if (!games.length) return next(null);
     if (games.length === 1) return open(games[0]);
@@ -6265,9 +6292,12 @@ function macFile(u, name, next) { // next(null): not a Mac's
       el('ul', { style: 'list-style: none; margin: 10px 0 0; padding: 0;' }, ...games.map(x => el('li', { class: 'sgame', style: 'margin: 0 0 8px;' }, el('button', { type: 'button', class: 'sopen', translate: 'no', onclick: () => { closeModal(); open(x); } }, el('b', null, document.createTextNode(x.name)), ' ', el('span', null, String(x.year))))))), { cls: 'small' });
   }).catch((e) => { console.warn(e); toast('That file isn’t a saved game this remake can read.'); });
 }
+// (f: a file, or the list chosen: 4.0.5's game and its History are two)
 function gameFile(f, next) {
-  f.arrayBuffer().then((b) => {
-    const u = new Uint8Array(b), O = window.HO2SAVE, A = window.HOGameFile20;
+  const L = f instanceof File ? [f] : [...f];
+  Promise.all(L.map(f => f.arrayBuffer())).then((B) => {
+    const all = L.map((f, i) => ({ name: f.name || '', data: new Uint8Array(B[i]) })), is = (x) => x.data.length > 0x1c00 && x.data[0] === 1 && x.data[1] === 0x95, at = Math.max(0, all.findIndex(is)), more = all.filter((x, i) => i !== at), f = L[at];
+    const u = all[at].data, O = window.HO2SAVE, A = window.HOGameFile20;
     // an Amiga 2.0 or 2.1 game file (its text line ends LF where a PC's has CR LF): js/gamefile20.js, which writes them too
     if (A && u.length > 0x30 && u[0x1c] === 0x0a && O && O.is(u)) {
       let g; try { g = A.toGame(HO, u, {}); } catch (x) { console.warn(x); toast('That game file couldn’t be read.'); return; }
@@ -6275,7 +6305,7 @@ function gameFile(f, next) {
     }
     if (!O || !O.is(u)) {
       const text = () => u.subarray(0, 4096).includes(0) ? toast('That file isn’t a saved game this remake can read.') : next(new TextDecoder().decode(u), false);
-      return window.HOMACSAVE ? macFile(u, f.name || '', (t, old) => t == null ? text() : next(t, old)) : text();
+      return window.HOMACSAVE ? macFile(u, f.name || '', (t, old) => t == null ? text() : next(t, old), more) : text();
     }
     let g; try { g = O.convert(u, { name: lsGet('ho5.name') || '' }).G; } catch (x) { console.warn(x); toast(x.empty ? 'Nobody has joined the game in that file yet. Join it in the original first.' : 'That file isn’t a saved game this remake can read.'); return; }
     withFile(g, u).then(() => next(HO.save(g), O.from(u)));
@@ -6284,8 +6314,8 @@ function gameFile(f, next) {
 function openSavedGames(id) {
   id = id || rulesId();
   const S = screensOf(id) || {}, L = savedGames(id);
-  const fileIn = el('input', { type: 'file', hidden: true, onchange: (e) => {
-    const f = e.target.files[0]; if (!f) return;
+  const fileIn = el('input', { type: 'file', multiple: true, hidden: true, onchange: (e) => {
+    const f = [...e.target.files]; if (!f.length) return;
     gameFile(f, (t, old) => { if (old) return importPlain(t, old); withUnlocked(t, (t) => { try { HO.load(t); } catch (x) { toast('That file isn’t a saved game this remake can read.'); return; } localStorage.setItem('ho5.save', t); closeScreen(); continueGame(); }); });
   } });
   const open = (g) => { if (G) save(); localStorage.setItem('ho5.save', g.data); closeScreen(); continueGame(); };
@@ -6590,21 +6620,21 @@ function exportGame() {
       closeModal(); downloadBytes(bytes, galaxy.toUpperCase() + '.HO!');
       toast('Saved as an Amiga game file: the Amiga’s Spaceward Ho! 2.1 opens it.');
     } }, 'Save as an Amiga game file (.HO!)')) : null,
-    // the game as a saved game of the program itself: Mac 1.2, 2.0.1 and 3.0.1's on a disk image, DOS and Windows 2.0's NAME.HO! (js/ho2-write.js, docs/game-file-20.md)
+    // the game as a saved game of the program itself: Mac 1.2, 2.0.1, 3.0.1 and 4.0.5's on a disk image, DOS and Windows 2.0's NAME.HO!, Windows 4.0.5's two files in a zip (js/ho2-write.js, docs/game-file-20.md)
     window.HO2WRITE && window.HO2WRITE.KINDS[G.rules] ? el('p', { class: 'note' }, el('button', { type: 'button', class: 'quiet', onclick: () => {
       const pc = G.rules === 'dos';
       window.HO2WRITE.write(G, { win: document.documentElement.dataset.os === 'win31' }).then((o) => {
         closeModal(); downloadBytes(o.bytes, o.name);
-        toast(o.warn.length ? 'Saved for the original, but it has no words for some of your reports, so they were left out.' : pc ? 'Saved for the original: Spaceward Ho! 2.0 for DOS and Windows opens it.' : G.rules === '301' ? 'Saved for the original: open the disk in a Mac emulator, then the game with Spaceward Ho! 3.0.1.' : G.rules === '12' ? 'Saved for the original: open the disk in a Mac emulator, then the game with Spaceward Ho! 1.2.' : 'Saved for the original: open the disk in a Mac emulator, then the game with Spaceward Ho! 2.0.1.');
+        toast(o.warn.length ? 'Saved for the original, but it has no words for some of your reports, so they were left out.' : pc ? 'Saved for the original: Spaceward Ho! 2.0 for DOS and Windows opens it.' : G.rules === '405' ? 'Saved for the original: unzip both files into the folder of Spaceward Ho! 4.0.5, then open the game there.' : G.rules === 'mac405' ? 'Saved for the original: open the disk in a Mac emulator, copy both files into the folder of Spaceward Ho! 4.0.5, then open the game there.' : G.rules === '301' ? 'Saved for the original: open the disk in a Mac emulator, then the game with Spaceward Ho! 3.0.1.' : G.rules === '12' ? 'Saved for the original: open the disk in a Mac emulator, then the game with Spaceward Ho! 1.2.' : 'Saved for the original: open the disk in a Mac emulator, then the game with Spaceward Ho! 2.0.1.');
       }, (e) => { console.warn(e); toast('This game couldn’t be written as the original’s saved game.'); });
-    } }, G.rules === 'dos' ? 'Save for the original DOS or Windows game (.HO!)' : 'Save for the original Mac game (a disk image)')) : null,
+    } }, G.rules === 'dos' ? 'Save for the original DOS or Windows game (.HO!)' : G.rules === '405' ? 'Save for the original Windows game (a zip of its two files)' : 'Save for the original Mac game (a disk image)')) : null,
     el('div', { class: 'btns right' }, el('button', { type: 'button', class: 'quiet', onclick: closeModal }, 'Cancel'), el('button', { type: 'submit' }, 'Export')));
   modal('Export this game', f, { cls: 'mid' });
 }
 function importGame() {
-  const fileIn = el('input', { type: 'file', hidden: true, onchange: () => {
-    const f = fileIn.files[0]; fileIn.remove();
-    if (f) gameFile(f, (t, old) => old ? importPlain(t, old) : importText(t));
+  const fileIn = el('input', { type: 'file', multiple: true, hidden: true, onchange: () => {
+    const f = [...fileIn.files]; fileIn.remove();
+    if (f.length) gameFile(f, (t, old) => old ? importPlain(t, old) : importText(t));
   } });
   document.body.append(fileIn); fileIn.click();
 }
@@ -6613,7 +6643,8 @@ const importText = (t) => withUnlocked(t, importPlain);
 const FROM20 = { dos: ['2.0 (DOS)', 'dos', 'dos'], win31: ['2.0 (Windows 3.1)', 'dos', 'win31'], amiga: ['2.x (Amiga)', 'amiga', 'workbench'],
   // (a Mac's: any system's look, and 2.0.1's black and white one, is its own)
   mac12: ['1.2 (Mac)', 'mac12', 'system6', ['mac12']], mac20: ['2.0.1 (Mac)', 'mac2c', 'system7', ['mac2c', 'mac2']],
-  mac301: ['3.0.1 (Mac)', 'mac3c', 'system7', ['mac3c', 'mac3']] };
+  mac301: ['3.0.1 (Mac)', 'mac3c', 'system7', ['mac3c', 'mac3']],
+  mac405: ['4.0.5 (Mac)', 'mac4c', 'system75', ['mac4c', 'mac4']], win405: ['4.0.5 (Windows)', 'w95', 'win95', ['w95']] };
 function importPlain(t, old) { // (old: the original program it was saved by, a key of FROM20)
   let g;
   try { g = HO.load(t); } catch (x) { g = null; }
@@ -7693,6 +7724,7 @@ function continueGame(resumed) {
   }
   // an online game: this browser's copy is a cache; the game is opened from Firestore
   if (G.online && G.online.id && CLOUD) { const g = G; G = null; if (resumed === true) titleScreen(); openOnlineGame(g.online.id, g); return; }
+  HO.playOn(G); // (saved, by an original or an earlier version of the page, on the turn it was won: it goes on)
   ME = G.cur || 0;
   useOS(G.opts && G.opts.os); // the game's own OS look
   // the game's sounds first, so its first message plays its own sound
@@ -7703,8 +7735,8 @@ function continueGame(resumed) {
     // the Macs' 1.2 and 2.0.1 too (InitAnnouncements @1310dc and @131044; seen in 2.0.1 in Basilisk II, 23 Dec 2026), and shows none in a year without one, the first
     if (['dos', '12', 'mac20'].includes(HO.rules(G).id)) { showMessages(); if (!me().inbox.some(m => /updated to the year/.test(m.text))) { UI.msgIdx = UI.inbox.length; renderMsg(); } if (T.gameLoaded) T.gameLoaded(resumed === true); return; }
     // Mac 3.0.1 and 4.0.5 from this year's "Year %d:" on, in 2000 from the first (InitAnnouncements @161828 with FindDateMessageNumber @162308; 4.0.5's @151efa, @152974;
-    // seen in 3.0.1 in Basilisk II, 23 Dec 2026)
-    const mac3 = ['301', 'mac405'].includes(HO.rules(G).id) && me().inbox.length;
+    // seen in 3.0.1 in Basilisk II, 23 Dec 2026), and Windows' 4.0.5 (FUN_004714c7; seen in DOSBox-X, 24 Dec 2026)
+    const mac3 = ['301', 'mac405', '405'].includes(HO.rules(G).id) && me().inbox.length;
     if (!mac3 && (resumed !== true || !me().inbox.length)) me().inbox = [{ text: `Welcome back. It’s the year ${G.year}.`, icon: 'm9024' }];
     showMessages();
     if (T.gameLoaded) T.gameLoaded(resumed === true); // (a skin's start-up over the loaded game: the Palm's splash)

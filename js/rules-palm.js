@@ -444,10 +444,10 @@ const rs = Object.assign(base, {
   radicalHand: Object.assign({}, O.radicalHand, { words: { title: 'Radical Research', keep: 'Don\'t Cancel Any Programs', ok: 'OK', pic: 'm9010' } }),
   // its forms with 5.0.5's words: Dip Into Savings (tFRM 2000), Surrender
   // (tFRM 2700), Scrap Ship Types (tFRM 2400); its List All (tFRM 3600) and
-  // Game Over (tFRM 3400) are its own, so not 5.0.5's List All Fleets line,
-  // You Won window or rank after it
+  // Game Over (tFRM 3400) are its own, so not 5.0.5's List All Fleets line
+  // or You Won window (the rank window follows it as 5.0.5's: FUN_00041604, then FUN_00041348)
   windowWords: { dip: O.windowWords.dip, surrender: O.windowWords.surrender, scrapTypes: O.windowWords.scrapTypes },
-  rankAfterWin: false,
+  winAgain: 'report', // CONFIRMED (FUN_000586fc: the report again each year until the player's +0xa1 is set)
   // CONFIRMED (FUN_00041604 on report 0x436; the Game Over form, tFRM 3400,
   // FUN_00071e06): tSTL 1001's first line, "Congratulations! You have
   // conquered the galaxy!" (the demo's third adds "That's no small feat in
