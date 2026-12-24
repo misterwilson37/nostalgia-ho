@@ -218,6 +218,11 @@ const FIX_TEXT = {
 const FIXES = D.fixes.filter(f => f.id !== 'attack16' && f.id !== 'yesNoKeys').map(f => FIX_TEXT[f.id] ? Object.assign({}, f, { text: FIX_TEXT[f.id] }) : f)
   .concat([{ id: 'battleGroups', title: 'Battles are fought in groups from the first one',
     text: 'The program limited a battle’s groups by the screen’s height (4 on a 256-line screen), but set that limit only when a battle was shown, so until a battle was reviewed every design fought as one group, and a reviewed battle could be fought differently from the real one. The patch uses the screen’s 4 from the start.' },
+    // (the page asks how to open a PC's file in the 2.1's look and reads it so: pcInAmiga21, js/skins/classic/ui.js; js/gamefile20.js pcYear, name)
+    { id: 'pcYear', title: 'The 2.1 finds the year in a DOS game',
+    text: 'The Amiga’s 2.1 opens a game saved by DOS or Windows 2.0, but looks for the year in the place its own files keep it, which the PC versions leave empty. So it opens the game with no year card, and its Reports window shows only the file’s first two reports, which read “updated to the year 0.” in a game old enough. The patch reads the year where the PC versions wrote it. (The remake asks how to open such a game each time.)' },
+    { id: 'pcName', title: 'A DOS game nobody has joined can be entered',
+    text: 'The DOS version writes a player’s name only when they join, so a game saved before then has nobody named in it, and the Amiga’s 2.1 let nobody in: “too late to enter your name”. The patch lets you in under your own name.' },
     { id: 'fleetText40', title: 'Fleets in the reports are named in full',
     text: 'The program cut the words for a fleet in a report at 40 letters, so a fleet of a design with a long name lost the end of its class, or more. The patch writes them whole.' }]);
 

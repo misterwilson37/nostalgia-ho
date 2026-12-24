@@ -6469,6 +6469,25 @@ function dosInWindows(u, go) {
     el('div', { class: 'btns right' }, own, ...(patch ? [was, right] : [right, was]))), { cls: 'mid' });
   (patch ? right : was).focus();
 }
+// a DOS or Windows 2.0 game opened in the Amiga 2.1's look: the 2.1 opens a PC's file (its own reader, js/gamefile20.js, by the Amiga's
+// rules) but finds no year in it (report 10's long at +4, which DOS leaves 0): no year card, and Reports shows the file's first two
+// reports alone; and a file whose people have no names yet it lets nobody into (DOSNAME and MILKYWAY on the English 2.1, 24 Dec 2026,
+// private repo audit/game-files-20/). As the program did it, or by the patch (pcYear, pcName: js/rules-amiga.js), asked each time as
+// dosInWindows asks; the patch box of New Game (ho5.patch) decides which comes first (Jake, 24 Dec 2026). go(the game's text) opens it
+function pcInAmiga21(u, from, go, other) {
+  const A = window.HOGameFile20; if (!A || !window.HOSKINS || window.HOSKINS.current !== 'amiga21') return other();
+  const patch = lsGet('ho5.patch') === '1', b = (words, cls, f) => el('button', { type: 'button', class: cls, onclick: () => { closeModal(); f(); } }, words);
+  let blank = false; try { blank = A.noNames(u); } catch (x) { return other(); }
+  const read = (fix) => { let g; try { g = A.toGame(HO, u, Object.assign({ rules: 'amiga', lang: titleLang() }, fix ? { pcYear: true, name: lsGet('ho5.name') || '' } : {})); } catch (x) { console.warn(x); toast('That game file couldn’t be read.'); return; } go(HO.save(g)); };
+  const refuse = () => modal('Open', el('div', null, el('p', { style: 'white-space: pre-line' }, 'Sorry! But it is too late to enter your name\nThe game has already passed year 2000.\nSo you can`t enter anymore\nOtherwise: Too many fingers on keyboard error?'),
+    el('p', null, 'The unofficial patch lets you in under your own name.'), el('div', { class: 'btns right' }, b('Ok, ok', '', () => {}))), { cls: 'mid alert' });
+  const own = b('Its own look', 'quiet', () => { UI.ownLook = true; other(); }), was = b('As the original did', patch ? 'quiet' : '', () => blank ? refuse() : read(false)), right = b('Find the year (patch)', patch ? '' : 'quiet', () => read(true));
+  modal('Open', el('div', null, el('p', null, `This game was saved by Spaceward Ho! ${(FROM20[from] || FROM20.dos)[0]}. The Amiga’s 2.1 opens it too, but the original couldn’t find the year in it: there is no year card, and the Reports window shows only the file’s first two reports.`),
+    blank ? el('p', null, 'Nobody in it has a name yet (the DOS version writes one when its player joins), so the original let nobody in: “too late to enter your name”.') : null,
+    el('p', null, blank ? 'The unofficial patch finds the year and lets you in under your own name.' : 'The unofficial patch finds the year.'),
+    el('div', { class: 'btns right' }, own, ...(patch ? [was, right] : [right, was]))), { cls: 'mid' });
+  (patch ? right : was).focus();
+}
 // (f: a file, or the list chosen: 4.0.5's game and its History are two)
 function gameFile(f, next) {
   const L = f instanceof File ? [f] : [...f];
@@ -6485,10 +6504,11 @@ function gameFile(f, next) {
       const text = () => u.subarray(0, 4096).includes(0) ? toast('That file isn’t a saved game this remake can read.') : next(new TextDecoder().decode(u), false);
       return window.HOMACSAVE ? macFile(u, f.name || '', (t, old) => t == null ? text() : next(t, old), more) : text();
     }
-    dosInWindows(u, (u) => {
+    // (in the Amiga 2.1's look, it is asked how first: pcInAmiga21; its 'amiga' is the program that opened it, so the look isn't asked again)
+    pcInAmiga21(u, O.from(u), (t) => next(t, 'amiga'), () => dosInWindows(u, (u) => {
       let g; try { g = O.convert(u, { name: lsGet('ho5.name') || '' }).G; } catch (x) { console.warn(x); toast(x.empty ? 'Nobody has joined the game in that file yet. Join it in the original first.' : 'That file isn’t a saved game this remake can read.'); return; }
       withFile(g, u).then(() => next(HO.save(g), O.from(u)));
-    });
+    }));
   }, () => toast('That file couldn’t be read.'));
 }
 function openSavedGames(id) {
