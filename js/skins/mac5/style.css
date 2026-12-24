@@ -10,6 +10,7 @@
    not shipped) after Charcoal. A visitor's own Geneva / Charcoal are not used for these: the bitmap is the size the program drew. */
 @font-face { font-family: "M5 Geneva 9"; src: url("../../../assets/skins/mac5/fonts/os9-geneva9.ttf") format("truetype"); font-weight: 400; size-adjust: 133.334%; font-display: block; }
 @font-face { font-family: "M5 Geneva 9"; src: url("../../../assets/skins/mac5/fonts/os9-geneva9bold.ttf") format("truetype"); font-weight: 700; size-adjust: 133.334%; font-display: block; }
+@font-face { font-family: "M5 Geneva 9"; src: url("../../../assets/skins/mac5/fonts/os9-geneva9italic.ttf") format("truetype"); font-weight: 400; font-style: italic; size-adjust: 133.334%; font-display: block; } /* (a design marked to be scrapped) */
 @font-face { font-family: "M5 Geneva 10"; src: url("../../../assets/skins/mac5/fonts/os9-geneva10bold.ttf") format("truetype"); font-weight: 700; size-adjust: 133.334%; font-display: block; } /* (the floating windows' titles) */
 @font-face { font-family: "M5 Geneva 9"; src: url("../../../assets/skins/dos/fonts/turkish-geneva9.ttf") format("truetype"); font-weight: 400; size-adjust: 133.334%; unicode-range: U+011E-011F, U+0130-0131, U+015E-015F; font-display: block; }
 @font-face { font-family: "M5 Geneva 9"; src: url("../../../assets/skins/dos/fonts/turkish-geneva9bold.ttf") format("truetype"); font-weight: 700; size-adjust: 133.334%; unicode-range: U+011E-011F, U+0130-0131, U+015E-015F; font-display: block; }
@@ -344,7 +345,12 @@ html.m5win .m5brow.on { background: #ccccff !important; }
 /* (a name too wide for the list is drawn condensed, a pixel less a letter: shot 015's "Santa Maria (2/2) Colony Ship") */
 html.m5win .m5brow .nm { white-space: nowrap; font-weight: normal; }
 html.m5win .m5brow .nm.cond { letter-spacing: calc(-1 * var(--u)); }
-html.m5win .m5brow .shippic { height: calc(24 * var(--u)) !important; }
+/* a row's height and picture by the program's arithmetic (FUN_100c2990, FUN_100c2bc0; screen.js shipRow) */
+html.m5win .m5brow.m5sr { position: relative; display: block; min-height: 0; padding: 0; box-sizing: border-box; overflow: hidden; }
+html.m5win .m5sr .nm { position: absolute; left: 0; right: 0; top: 0; text-align: center; line-height: calc(12 * var(--u)); }
+html.m5win .m5sr .nm + .nm { top: calc(12 * var(--u)); }
+html.m5win .m5sr .nm.it:not(.cond) { font-style: italic; } /* (TextFace: condensed takes italic's place) */
+html.m5win .m5sr .shippic { position: absolute; margin: 0; max-width: none; max-height: none; }
 html.m5win .m5shipv { display: flex; align-items: center; justify-content: center; }
 html.m5win .m5shipv .m5ship { height: calc(48 * var(--u)) !important; }
 html.m5win .m5name, html.m5win .m5n2 { border: var(--u) solid #555; box-shadow: inset var(--u) var(--u) 0 #aaa; background: #fff; font: calc(12 * var(--u)) / 1 Charcoal, "Charcoal Stand-in", Chicago, "Lucida Grande", Geneva, sans-serif; padding: 0 calc(4 * var(--u)); border-radius: 0; }
@@ -425,6 +431,7 @@ html.m5win .m5lvd.on { background: #ddd; }
 html.m5win .m5lvpic { width: calc(40 * var(--u)); height: calc(40 * var(--u)); object-fit: contain; }
 html.m5win .m5lvpic.hat { width: calc(48 * var(--u)); height: calc(50 * var(--u)); }
 html.m5win .m5pic4900 { background: url("../../../assets/skins/mac5/p4900.png") 0 0 / 100% 100%; }
+html.m5win .m5scrap .m5big { font: calc(13 * var(--u)) / calc(17 * var(--u)) Geneva, "Lucida Grande", Verdana, "Bitstream Vera Sans", sans-serif; } /* (plain Geneva 13: the running 5.0.5) */
 html.m5win .m5list .m5big { font-size: calc(12 * var(--u)); }
 /* Group Fleets (PPob 140) */
 html.m5win .m5glist { background: #eeeeee; }
