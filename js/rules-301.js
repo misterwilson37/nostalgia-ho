@@ -330,11 +330,14 @@ function sortSlots301(G, p) {
 // Automatically Sort Planet List is on, and then CheckEndGame sets the flag again if it has anything to tell (someone just out, a winner, everyone left
 // allied). Every order sets it too. End Turn writes the player only with the flag set: so the turn of a player who did nothing is played from the list
 // as the file has it, unsorted, which Auto Play and Technology's leftovers can feel. Checked in the running 3.0.1, 23 Dec 2026 (tools/save-compare.js).
+// Choosing Auto Play is no order (ChangeAutoPlay @1217ea writes the file's header only; its Config... is one, @144344).
+// 4.0.5 differs (rs.keepsSort): Windows' End Turn (FUN_0047f76e) sets the flag itself when the computer has played the turn or there is a time limit, the
+// Mac's (@e0920; 4.0.1's the same) always, just before SaveCurrentPlayer (24 Dec 2026).
 // The unofficial patch (fix 'keptSort') plays every turn from the list as it is shown.
 // p.open301 = { slots: the list as it was, sig: the orders as they were }, there only while the sorted list isn't one the program would have written.
 // (the page turns a file's research shares, in thousandths, into parts of one as it draws them: no order)
 const perMille = (o) => { const v = Object.values(o || {}), t = v.reduce((a, b) => a + b, 0); return v.map(x => Math.round(t <= 2 ? x * 1000 : x)); };
-const ordersOf = (G, p) => JSON.stringify([p.budget, perMille(p.talloc), p.slots301, p.designs, p.allies, p.buddies, p.surrenderTo, !!p.armageddon, p.auto, p.autoCfg, p.savings, p.metal, p.outbox, p.name,
+const ordersOf = (G, p) => JSON.stringify([p.budget, perMille(p.talloc), p.slots301, p.designs, p.allies, p.buddies, p.surrenderTo, !!p.armageddon, p.autoCfg, p.savings, p.metal, p.outbox, p.name,
   (G.gifts || []).filter(g => g.from === p.id), G.fleets.filter(f => f.owner === p.id), G.stars.filter(s => s.owner === p.id)]);
 function noteOrders(G, p) { if (p.open301 && p.open301.sig !== ordersOf(G, p)) delete p.open301; }
 function openPlayer(G, p, sort) {
@@ -348,7 +351,7 @@ function openPlayer(G, p, sort) {
   if (!told) p.open301 = { slots: was, sig: ordersOf(G, p) };
 }
 // (as End Turn begins)
-function turnFrom(G) { for (const p of G.players) if (p.open301) { noteOrders(G, p); if (p.open301 && !E.fixed(G, 'keptSort')) p.slots301 = p.open301.slots; delete p.open301; } }
+function turnFrom(G) { for (const p of G.players) if (p.open301) { noteOrders(G, p); if (p.open301 && !E.fixed(G, 'keptSort') && !(RULES(G).keepsSort && RULES(G).keepsSort(G, p))) p.slots301 = p.open301.slots; delete p.open301; } }
 const RULES = (G) => E.rules(G);
 
 // ---------- money ----------

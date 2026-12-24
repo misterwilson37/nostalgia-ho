@@ -197,7 +197,7 @@ const hall = Object.assign({}, W.hall, { rank, date, loser: () => 'Loser:' });
 // 4.0.5's list without the Windows build's own slips: the Ship Types
 // window's refund, the rank past 1,000,000 points, the Hall of Fame's year,
 // the missing colon and the technology names are right on the Mac (above).
-const MAC_SLIPS = ['keptSort', 'poorestOut', 'designs30', 'refuelCheck', 'scrapRange', 'star0', 'keptStarNames', 'translations', 'iosFillings'];
+const MAC_SLIPS = ['poorestOut', 'designs30', 'refuelCheck', 'scrapRange', 'star0', 'keptStarNames', 'translations', 'iosFillings'];
 const FIXES = W.fixes.filter(f => MAC_SLIPS.includes(f.id)).concat([
     { id: 'crossHistory', title: 'A game from the other system keeps its battles and graphs',
       text: 'The Mac’s 4.0.5 opened a game saved by Windows’ 4.0.5, but not its History file, which has its numbers the other way round, so it began an empty one: the earlier battles couldn’t be reviewed, or a later battle came up in their place, and Graph History started again. The patch reads the History file too.' },
@@ -376,6 +376,7 @@ E.registerRules('mac405', Object.assign({}, W, {
   giveWindow: Object.assign({}, W.giveWindow, { cell: 45 }),
   computerIdentity,
   setupPlayer,
+  keepsSort: () => true, // (EndTurnMenuCall @e0920, 4.0.1's the same: every End Turn writes the player, the sorted planet list too; js/rules-301.js openPlayer)
   autoPlaySettings,
   scrapTypeRefundOne: false,
   RANKS, hall,

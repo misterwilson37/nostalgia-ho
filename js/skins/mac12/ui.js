@@ -2521,14 +2521,14 @@ function sbar405(r, c0, v0) {
 function autoPlay405(mode0) {
   const a = A(), el = a.el, P = a.Prefs, secs0 = P.autoSecs != null ? P.autoSecs : 2;
   const opts = [['Have computer play for me.', [35, 12, 53, 236]], ['Just mark me done every turn.', [61, 12, 79, 275]], ['Mark me done until something interesting happens.', [88, 12, 106, 377]], ['I’ll play my own turns, thank you.', [116, 12, 134, 300]]];
-  let mode = mode0 != null ? mode0 : 3;
+  let mode = mode0 != null ? mode0 : a.me().auto ? 0 : 3; // (JoinCurrentGame @143b32, every game opened: the player's bit in the file, +0x60, turns "Have computer play for me" on; the other two are not in the file)
   const radios = opts.map(([w, r], i) => { const b = el('input', { type: 'radio', name: 'ap405', checked: i === mode ? 'checked' : false, onchange: () => { mode = i; dimCfg(); } });
     return el('label', { style: at20(r) + ';display:flex;align-items:center;gap:4px;white-space:nowrap' }, b, raw('span', w)); });
   const num = raw('span', String(secs0), { class: 'dt20', style: at20([172, 12, 188, 33]) });
   const sb = sbar405([172, 103, 188, 233], { min: 0, max: 15 }, secs0), sl = { get value() { return sb.v; } }; // (CNTL 4020: the System 7.5 scroll bar, Jake's System 7 capture 10)
   sb.cv.setAttribute('aria-label', 'Seconds'); sb.onset = () => { num.textContent = String(sb.v); };
   const ok = () => {
-    P.autoSecs = +sl.value; a.savePrefs(); a.closeModal();
+    P.autoSecs = +sl.value; a.savePrefs(); a.closeModal(); if (mode && a.me().auto) { a.me().auto = false; a.save(); }
     if (mode < 3) a.runAutoPlay({ turns: Infinity, computer: mode === 0, won: mode === 2, lost: mode === 2, news: mode === 2, every: P.autoSecs });
   };
   const cfg = H().rules(G()).autoPlaySettings ? ok20('Config…', [34, 292, 54, 357], () => { P.autoSecs = +sl.value; a.savePrefs(); const w = cfg.closest('.win'), r = w.getBoundingClientRect(); w.remove(); a.closeModal(); config405(() => autoPlay405(mode)); under20(w, r); }) : null;
@@ -2607,13 +2607,13 @@ function prefs301() {
 function autoPlay301(mode0) {
   const a = A(), el = a.el, P = a.Prefs, secs0 = P.autoSecs != null ? P.autoSecs : 2;
   const opts = [['Have computer play for me.', [39, 12, 57, 236]], ['Just mark me done every turn.', [65, 12, 82, 275]], ['I’ll play my own turns, thank you.', [90, 12, 109, 300]]];
-  let mode = mode0 != null ? mode0 : 2;
+  let mode = mode0 != null ? mode0 : a.me().auto ? 0 : a.me().done301 ? 1 : 2; // (what the saved game has: state 3 or 2, js/ho3-save.js)
   const radios = opts.map(([w, r], i) => el('label', { style: at20(r) + ';display:flex;align-items:center;gap:4px;white-space:nowrap' },
     el('input', { type: 'radio', name: 'ap301', checked: i === mode ? 'checked' : false, onchange: () => { mode = i; dimCfg(); } }), raw('span', w)));
   const num = raw('span', String(secs0), { class: 'dt20', style: at20([164, 13, 180, 34]) });
   const sb = sbar405([164, 104, 180, 234], { min: 0, max: 15 }, secs0);
   sb.cv.setAttribute('aria-label', 'Seconds'); sb.onset = () => { num.textContent = String(sb.v); };
-  const ok = () => { P.autoSecs = sb.v; a.savePrefs(); a.closeModal(); if (mode < 2) a.runAutoPlay({ turns: Infinity, computer: mode === 0, every: P.autoSecs }); };
+  const ok = () => { P.autoSecs = sb.v; a.savePrefs(); a.closeModal(); const p = a.me(); if (p.done301 || (mode && p.auto)) { delete p.done301; if (mode) p.auto = false; a.save(); } if (mode < 2) a.runAutoPlay({ turns: Infinity, computer: mode === 0, every: P.autoSecs }); };
   const cfg = H().rules(G()).autoPlaySettings ? ok20('Config…', [38, 259, 58, 324], () => { P.autoSecs = sb.v; a.savePrefs(); const w = cfg.closest('.win'), r = w.getBoundingClientRect(); w.remove(); a.closeModal(); config301(() => autoPlay301(mode)); under20(w, r, true); }) : null;
   function dimCfg() { if (cfg) cfg.disabled = mode !== 0; }
   dimCfg();
