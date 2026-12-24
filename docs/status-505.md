@@ -200,7 +200,9 @@ The rules are done (`coverage-505.md`), the display audit is finished (`node too
     reports stood in another order; the "weird weather" program tells of each star it finds too. **A difference left:** opened at the year 2000, a game has its person's first shares replaced by the program's preferences (`FUN_1006579c`: the shares of the
     last game's first turn); the remake keeps no such preferences and opens the shares the file has. (It is a memory of the program's, not of the file: left so.) A game may now go on by the Palm's, iOS's and Android's rules and back (`js/switch-rules.js`, group 5).
 25. **The rest of the orders (24 Dec 2026).** Seven games with a person's orders, 103 turns, all the same (`node tools/save-turns.js 505o`): Carol, Echo, Foxtrot, Golf, Hotel, India, and Juliet at 30 years a turn. Mended on the way: how much money the
-    Radical windfall brings, and **the sex byte (+0x28), which is 1 for a man** (`FUN_1006d0c0`): the reader had it backwards, so an opened game's players wore the other sex's hats. Left: several people; a file 5.0.4 itself wrote.
+    Radical windfall brings, and **the sex byte (+0x28), which is 1 for a man** (`FUN_1006d0c0`): the reader had it backwards, so an opened game's players wore the other sex's hats. Left: ~~several people~~ (item 26); a file 5.0.4 itself wrote.
+26. **Several people (24 Dec 2026).** Two games of two and three people and three computers, every person with orders each turn, played on in 5.0.5: 33 turns, all the same (`node tools/save-turns.js 505p`). In the running 5.0.5 a local game seats the first person,
+    whatever the name in its preferences, and End Turn doesn't wait for the others, whose empires go on by the orders they have: several people play 5.0.5 only over a network. The remake's taking turns at one computer stands in for that.
 
 
 ## Where it stood (26 Nov 2026; history: `mac5` has been built since, see the units)
