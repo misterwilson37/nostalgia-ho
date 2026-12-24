@@ -411,6 +411,10 @@ PS.tab = 'planets'; PS.mscroll = 0;
 const colFit = () => Math.max(1, Math.floor((PS.H - 4 - 99 + 3) / 13));
 const nearestPal = (c) => { let best = 0, bd = 1e9; for (let i = 0; i < 231; i++) { const q = PAL[i], d = (q[0] - c[0]) ** 2 + (q[1] - c[1]) ** 2 + (q[2] - c[2]) ** 2; if (d < bd) { bd = d; best = i; } } return PAL[best]; };
 const pm = (f) => Math.max(0, Math.min(1000, Math.round((f || 0) * 1000)));
+// The bars' room (FUN_0004884a): the list's 135 wide less the names' 50 and one, so 84 pixels, and a share's place in it (FUN_00049e32's table, FUN_00049db4: the first pixel worth
+// more than the share, less one). Jake's captures and CloudPilot have the ten lines at 76, 90, 100, 108, 114, 120, 124, 129, 132 and 136 (it was 90 wide here until 24 Dec 2026)
+const MBW = () => 84 + DX;
+const barAt = (w) => (share) => { for (let i = 1; i <= w; i++) if (share < (i === w ? 1000 : Math.trunc((Math.exp(77 * i / w / 32.11 + 2.302) - 10) * 10))) return i - 1; return w; };
 function moneyRows(a, G, ME) {
   const H = window.HO, p = G.players[ME], rows = [];
   if (PS.tab === 'tech') {
@@ -424,7 +428,7 @@ function moneyRows(a, G, ME) {
   const b = p.budget;
   rows.push({ key: 'savings', y: 70, label: TL('Savings'), share: b.savings, col: PAL[(0x74 + 6 * Math.trunc(pm(b.savings) / 166)) & 0xff] });
   rows.push({ key: 'tech', y: 83, label: TL('Tech'), share: b.tech, col: PAL[(5 + 6 * Math.trunc(pm(b.tech) / 66)) & 0xff] });
-  const cols = H.colonies(G, ME);
+  const RS = H.rules(G), own = H.colonies(G, ME), cl = RS.colSlots ? RS.colSlots(G, p).map(id => own.find(s => s.id === id)).filter(Boolean) : [], cols = cl.concat(own.filter(s => !cl.includes(s))); // (the player's own list: T.colonyList)
   PS.mscroll = Math.max(0, Math.min(PS.mscroll, cols.length - colFit()));
   cols.forEach((s, i) => {
     if (i < PS.mscroll) return;
@@ -456,8 +460,8 @@ function paintMoney(a, G, ME) {
   const rows = moneyRows(a, G, ME), sc = H.barScale(G, PS.tab === 'tech' ? 'tech' : 'budget', PS.tab === 'tech' ? undefined : a.budgetScale().id);
   const bottom = Math.min(PS.H - 5, Math.max(...rows.map(r => r.y + 10)));
   fill(51, 70, 1, PS.H - 5 - 70, BLACK);
-  const BW = 90 + DX;
-  if (PS.tab === 'planets') fill(51, 96, BW + 1, 1, BLACK);
+  const BW = MBW(), at = sc.id === 'log' ? barAt(BW) : (v) => Math.round(sc.toX(v) * BW);
+  if (PS.tab === 'planets') fill(51, 96, BW + 2, 1, BLACK);
   // (FUN_00048e7a draws one row past the page, into the bars' window, which ends at y 155: the row under the last whole one shows cut
   // off, seen on the emulator 16 Dec 2026. A row's words, its name and a locked bar's, in FUN_0004a948's colour: Tech's rows and Savings
   // and Tech black (entry 0), Savings red (entry 4) while dipping; a colony being evacuated grey (entry 3), one whose last turn's income
@@ -472,10 +476,10 @@ function paintMoney(a, G, ME) {
     if (sel) fill(2, r.y + 10, Math.min(48, width(r.label)), 1, ink);
     const lock = rs.barLocked && !r.tech ? rs.barLocked(G, p, r.key) : null;
     if (lock) { if (lock.text) words.push([cutPlain(lock.text, BW - 11, false), r.y, ink]); continue; }
-    const w = Math.round(sc.toX(pm(r.share)) * BW);
+    const w = at(pm(r.share));
     fill(52, r.y, w, 10, r.col);
   }
-  if (rs.barGrid) for (let k = 1; k <= 10; k++) { const x = 52 + Math.round(sc.toX(100 * k) * BW); for (let y = 70; y < bottom; y++) if (!(PS.tab === 'planets' && y === 96)) px(x, y, entry(3)); }
+  if (rs.barGrid) for (let k = 1; k <= 10; k++) { const x = 52 + at(100 * k); for (let y = 70; y < bottom; y++) px(x, y, entry(3)); }
   // (the locked bars' words last, over the grid, each on its white cell: WinPaintChars in the paint mode, its last loop; the emulator's
   // grid lines stop round "$25,472")
   for (const [t, y, ink] of words) { fill(52 + 11, y, width(t), fontOf(false).height, WHITE); text(t, 52 + 11, y, ink); }
@@ -562,7 +566,8 @@ function keepHistory(a) {
   const G = a.G; if (!G) return; const p = G.players[a.ME];
   if (G.palmHistTurn === G.turn) return;
   // (FUN_000479e8: one record a message in "ho-messages"; with 80 kept, the 10 oldest go before the next is added)
-  const H0 = (G.palmHist || []).slice();
+  // (a game opened from the Palm's own file, or begun in another look, brings its past reports in the rules' record: H shows them too, as the Palm does; seen in CloudPilot, 24 Dec 2026)
+  const H0 = (G.palmHist || (p.reportLog || []).slice(-80)).map(m => ({ text: m.text, icon: m.icon, star: m.star, battle: m.battle }));
   for (const m of p.inbox || []) { if (H0.length >= 80) H0.splice(0, 10); H0.push({ text: m.text, icon: m.icon, star: m.star, battle: m.battle }); }
   G.palmHist = H0;
   G.palmHistTurn = G.turn;
@@ -2382,6 +2387,7 @@ T.newGame = (f, ctx) => { if (prevNewGame) prevNewGame(f, ctx); if (ON() && !pal
 // the start-up (FUN_0007a8ae): the splash, once a page load; its OK goes to the loaded game's Galaxy, or with no saved game to Creation
 let splashDone = false;
 function palmSplash(then) { if (splashDone || !ON() || PD.on) return false; splashDone = true; return pdOpen(Object.assign({}, PDF.about, { after: then || null })); }
+T.colonyList = true; // (the $ screen lists the colonies in the player's own list, FUN_00048e7a: Acamar before Akworld in a game where they are stars 25 and 2; seen in CloudPilot, 24 Dec 2026)
 const prevLoaded = T.gameLoaded;
 T.gameLoaded = (resumed) => { if (prevLoaded) prevLoaded(resumed); if (!resumed) palmSplash(); };
 // The page's bar controls, unseen, over the $ form's drawn bars (so a drag is the page's, with the Palm's rules)
@@ -2391,7 +2397,7 @@ T.panel = (panel, B) => {
   if (!ON() || PS.form !== '$') return;
   const a = API(); if (!a || !a.G) return;
   B.budget.classList.add('palmbars', 'palmbudget'); B.tech.classList.add('palmbars', 'palmtechbars');
-  const rows = moneyRows(a, a.G, a.ME), BW = 90 + DX;
+  const rows = moneyRows(a, a.G, a.ME), BW = MBW();
   const place = (box, ents) => [...box.querySelectorAll('.barrow')].forEach((row, i) => {
     const r = rows.find(q => ents[i] && q.key === ents[i].key);
     if (!r || r.y + 10 > PS.H - 4) { row.style.display = 'none'; return; }

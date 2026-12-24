@@ -376,7 +376,7 @@ const rs = Object.assign(base, { ppcCosts: false, // (its sums, FUN_0004ce40, ro
   // iOS; the patch's fix palmHotSeat lets the remake's hot seat seat up to 8 (Jake,
   // 7 Dec 2026), sharing the 9 slots; since 12 Dec 2026 (Jake) up to 20 people and 20 players, the 10th to 20th in new
   // colours of the Palm's 9 outfits (HO.maxHumans, HO.maxPlayers, HO.outfits).
-  maxPlayers: 9, maxHumans: 1, outfits: 9, // (outfits: 2918 + face, 9 a sex)
+  scrapDivFirst: true, seats505: 9, maxPlayers: 9, maxHumans: 1, outfits: 9, // (outfits: 2918 + face, 9 a sex)
   // CONFIRMED (RANK 1000: 25 records of 114 bytes, the name, then from +0x2a what the rank allows in the Creation form): +0x2a the
   // lowest home system you may start as (1 Outpost ... 7 Abundant; FUN_000392ee lists from it up to Abundant), +0x2b the most
   // computers (FUN_00038e72: 1 to it), +0x2c how many home systems the computers may be given, from Outpost up (FUN_00038f5e;

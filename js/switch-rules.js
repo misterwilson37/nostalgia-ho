@@ -41,14 +41,13 @@
   }
 
   // 5.0.5, Palm, iOS, Android: one program, and one record of the game (js/rules-original.js, which the others are built on). The Palm's galaxies stop at
-  // 90 stars (rs.maxStars). Only the Palm hasn't the 5,000 fixed dice: the place in them is put by for the way back, and a game from the Palm begins them as a new game does
+  // 90 stars (rs.maxStars). All four read the same 5,000 fixed dice (the Palm's are its resource RAND 1000); a Palm game begun in the remake before 24 Dec 2026 has no place in them, and gets one as a new game does
   function stop5(G, to) {
     const n = E.RULESETS[to].maxStars;
     return n && G.stars.length > n ? ['It takes %d stars at most.', n] : null;
   }
   function adopt5(G, from, to) {
-    if (to === 'palm') { if (G.die5 != null) { G.die5Was = G.die5; delete G.die5; } }
-    else if (G.die5 == null) { G.die5 = G.die5Was != null ? G.die5Was : (G.rs >>> 0) % 5000; delete G.die5Was; }
+    if (G.die5 == null) { G.die5 = G.die5Was != null ? G.die5Was : (G.rs >>> 0) % 5000; delete G.die5Was; }
   }
 
   const groupOf = (id) => GROUPS.find(g => g.rules.includes(id)) || null;

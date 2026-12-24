@@ -1110,6 +1110,8 @@ function sidebar(box, parts) {
     let val = '', change = chg ? chg.textContent : '';
     if (b) { const c = b.cloneNode(true); const cc = c.querySelector('.chg'); if (cc) cc.remove(); val = c.textContent.trim(); }
     const m = /^(.*?)\s*(\(Int: .*\))$/.exec(val); if (m) { val = m[1]; change = m[2]; } // the savings line carries the interest ("(Int: $11K)")
+    // (a ruleset that keeps the interest on a line of its own: the app's box has three lines, so it goes where the app has it, not over the metal)
+    if (kv.getAttribute('data-help') === 'interest' && rows[0]) { const sh = HO.RULESETS.ios.interestShort, n = parseInt(val.replace(/[^\d-]/g, ''), 10); rows[0].lastChild.textContent = /Int: /.test(val) ? val : `(Int: $${sh && !isNaN(n) ? sh(n) : val})`; continue; }
     rows.push(UIEl('div', 'ios-inrow' + (kv.classList.contains('neg') ? ' neg' : ''), { 'data-help': kv.getAttribute('data-help') }, UIEl('span', 'l', null, lab), UIEl('span', 'v', null, val), UIEl('span', 'c', null, change)));
   }
   const income = UIEl('section', 'ios-income', null, ...rows);

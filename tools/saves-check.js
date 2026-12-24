@@ -6,7 +6,7 @@
 'use strict';
 const fs = require('fs'), path = require('path');
 const HO = require('../js/engine.js'); Object.assign(HO.DATA, require('../js/data.js'));
-const HO2 = require('../js/ho2-save.js'), MAC = require('../js/ho-mac-save.js'), WR = require('../js/ho2-write.js'), H5 = require('../js/ho5-save.js'), { fields } = require('./save-compare-505.js');
+const HO2 = require('../js/ho2-save.js'), MAC = require('../js/ho-mac-save.js'), WR = require('../js/ho2-write.js'), H5 = require('../js/ho5-save.js'), HP = require('../js/ho-palm-save.js'), { fields } = require('./save-compare-505.js');
 const turns = +process.argv[2] || 24, A = process.argv.slice(3), files = A.filter(x => !x.startsWith('--')), only = (A.find(x => x.startsWith('--only=')) || '').slice(7), just = +(A.find(x => x.startsWith('--seed=')) || '').slice(7), EVERY = 4; let bad = 0;
 const same = (a, b) => a.length === b.length && a.every((v, i) => v === b[i]);
 
@@ -40,11 +40,11 @@ function differ(G, B) {
 }
 function orders(G, t) { // what a person does: up to three kinds queued, a message, a far fleet
   const p = G.players[0], L = p.designs.filter(d => !d.scrapped); if (!p.alive || !L.length) return;
-  const v5 = G.rules === 'original', v4 = v5 || /405/.test(G.rules), v3 = v4 || G.rules === '301'; // (no build queues, and its messages' codes start at 0x40a; 4.0.5's at 0x40e, and they go to a group too, and gifts with them)
+  const v5 = /^(original|palm|ios|android)$/.test(G.rules), v4 = v5 || /405/.test(G.rules), v3 = v4 || G.rules === '301'; // (no build queues, and its messages' codes start at 0x40a; 4.0.5's at 0x40e, and they go to a group too, and gifts with them)
   if (v4 && G.players.length > 1 && t % 8 === 4) { (G.gifts = G.gifts || []).push({ from: 0, to: 1, money: 0, metal: 7 }); p.metal -= 7; p.giftsThisTurn = 1; }
   if (v3) { const sum = HO.TECHS.reduce((a, k) => a + p.talloc[k], 0); for (const k of HO.TECHS) p.talloc[k] /= sum; } // (as the page keeps them)
   if (!v3) HO.colonies(G, 0).forEach((s, i) => { s.queue = [0, 1, 2].slice(0, 1 + i % 3).map(k => ({ did: L[(i + k) % L.length].id, n: 1 + k })); s.yardDid = s.queue[0].did; });
-  if (!p.outbox) for (let k = 0; k <= t % 3; k++) HO.sendCanned(G, 0, { to: v4 && k === 2 ? 'all' : 1 + k % (G.players.length - 1), a: k ? 1 : 3, code: v5 ? 0x417 + k : (v4 ? 0x40e : v3 ? 0x40a : 0x40c) + (k ? 2 : 0) });
+  if (!p.outbox) for (let k = 0; k <= t % 3; k++) HO.sendCanned(G, 0, { to: v4 && k === 2 && G.rules !== 'palm' ? 'all' : 1 + k % (G.players.length - 1), a: k ? 1 : 3, code: v5 ? 0x417 + k : (v4 ? 0x40e : v3 ? 0x40a : 0x40c) + (k ? 2 : 0) });
   let far = null; for (const f of G.fleets) if (f.owner === 0 && f.star != null && f.dest == null && !f.sat) for (const s of G.stars) { const r = HO.RULESETS.dos.findRoute(G, f, s.id); if (r && r.length > 1 && (!far || r.length > far.r.length)) far = { f, s, r }; }
   if (far) HO.orderMove(G, far.f, far.s.id);
 }
@@ -84,19 +84,21 @@ async function run(name, G, win) {
     if (!okay) bad++; console.log(`${okay ? 'ok  ' : 'BAD '} ${rules}: who is out is told once (${told(G)} in the game, ${told(g)} from its file)`);
   }
   // Mac 5.0.5 (js/ho5-save.js): written from nothing, then over the file each time, read back, and a turn played in both: every field the same (tools/save-compare-505.js), the dice too
-  for (const [seed, shape, humans] of [[3, 'circle', 1], [77, 'spiral', 1], [12, 'ring', 2], [40, 'cluster', 1]]) if ((!only || only === 'original') && (!just || just === seed)) {
-    let G = HO.newGame({ seed, rules: 'original', computers: 5 - humans, humans: [{ name: 'Rover' }, { name: 'Spot', female: true }].slice(0, humans), size: 25, density: 10, shape, iqNum: 100, cstart: 'iq', start: 'normal', luck: true, alliances: true, novas: true }), K = null, n = 0, size = 0; const errs = []; G.opts.galaxy = 'Test Way';
-    const read = (data) => H5.convert({ name: 'x', ho5: data }), blank = (v) => v == null || /^(-|0|null|false|\{\}|\[\]|\{"metal":0,"money":0,"income":0\})$/.test(v), diff = (A, B, what) => { const a = fields(A), b = fields(B); a.no505 = a.no505 === '-' ? '1' : a.no505; for (const k of new Set(Object.keys(a).concat(Object.keys(b)))) if (a[k] !== b[k] && !(blank(a[k]) && blank(b[k]))) errs.push(`${A.year} ${what}${k}: ${a[k]} | ${b[k]}`); };
+  // the Palm's three databases the same way (js/ho-palm-save.js), which keep no graph
+  for (const [seed, shape, humans, rules = 'original'] of [[3, 'circle', 1], [77, 'spiral', 1], [12, 'ring', 2], [40, 'cluster', 1], [3, 'circle', 1, 'palm'], [78, 'spiral', 1, 'palm'], [40, 'cluster', 1, 'palm']]) if ((!only || only === rules) && (!just || just === seed)) {
+    let G = HO.newGame({ seed, rules, computers: 5 - humans, humans: [{ name: 'Rover' }, { name: 'Spot', female: true }].slice(0, humans), size: 25, density: 10, shape, iqNum: 100, cstart: 'iq', start: 'normal', luck: true, alliances: true, novas: true }), K = null, n = 0, size = 0; const errs = []; G.opts.galaxy = 'Test Way';
+    const palm = rules === 'palm', write = (G, K) => { const o = palm ? HP.compose(G, K) : H5.compose(G, K); return palm ? { data: HP.box(o.set), warn: o.warn, same: o.same } : o; }, read = (data) => palm ? HP.convert({ name: 'x', palm: HP.unbox(data) }) : H5.convert({ name: 'x', ho5: data }), was = (data) => palm ? { set: HP.unbox(data), data: HP.toMac(HP.unbox(data)), G: read(data).G } : { data, G: read(data).G }, blank = (v) => v == null || /^(-|0|null|false|\{\}|\[\]|\{"metal":0,"money":0,"income":0\})$/.test(v), diff = (A, B, what) => { const a = fields(A), b = fields(B); a.no505 = a.no505 === '-' ? '1' : a.no505; for (const k of new Set(Object.keys(a).concat(Object.keys(b)))) if (a[k] !== b[k] && !(palm && / graph$/.test(k)) && !(blank(a[k]) && blank(b[k]))) errs.push(`${A.year} ${what}${k}: ${a[k]} | ${b[k]}`); };
     for (let t = 0; t <= turns; t++) {
       if (t && !G.over) orders(G, t);
-      const o = H5.compose(G, K), { G: B, warn } = read(o.data); n++; size = o.data.length; for (const w of o.warn.concat(warn)) errs.push(`${G.year} ${w}`); diff(G, B, ''); if (G.over) break;
-      if (!H5.compose(read(o.data).G, { data: o.data, G: read(o.data).G }).same) errs.push(`${G.year} not the same file when nothing was touched`);
+      const o = write(G, K), { G: B, warn } = read(o.data); n++; size = o.data.length; for (const w of o.warn.concat(warn)) errs.push(`${G.year} ${w}`); diff(G, B, ''); if (G.over) break;
+      if (!write(read(o.data).G, was(o.data)).same) errs.push(`${G.year} not the same file when nothing was touched`);
       const auto = t % 5 !== 2, play = (g) => { for (const p of HO.humans(g)) p.auto = auto; HO.endTurn(g); for (const p of HO.humans(g)) p.auto = false; }; play(B); play(G); diff(G, B, 'played on: ');
-      if (t % 3 === 1) { G = B; K = { data: o.data, G: read(o.data).G }; } else if (t % 3 === 2) K = null;
+      if (t % 3 === 1) { G = B; K = was(o.data); } else if (t % 3 === 2) K = null;
     }
-    { const w = await H5.write(G, MAC), x = (await H5.find(w.bytes, w.name, MAC.files)).games[0], g = x && await H5.keep(read(x.game.ho5).G, x.file), v = g && (await H5.write(HO.load(HO.save(g)), MAC)); 
+    if (palm) { const w = await HP.write(G), x = HP.find(await MAC.files(w.bytes, w.name)).games[0], g = x && await HP.keep(HP.convert(x.game).G, x.file), v = g && (await HP.write(HO.load(HO.save(g)))); if (!v || !same(v.bytes, w.bytes)) errs.push('by way of the page: not the same file'); }
+    else { const w = await H5.write(G, MAC), x = (await H5.find(w.bytes, w.name, MAC.files)).games[0], g = x && await H5.keep(read(x.game.ho5).G, x.file), v = g && (await H5.write(HO.load(HO.save(g)), MAC)); 
 if (!v || !same(x.file.data, w.file.data) || !same(v.file.data, w.file.data)) errs.push('by way of the page: not the same file'); } // (on its disk, found there, opened, saved in the browser and written again)
-    if (errs.length) bad++; console.log(`${errs.length ? 'FAIL' : 'ok  '} original seed ${seed}, ${shape}, ${humans} playing: written, read and played on ${n} times to ${G.year}, ${size} bytes`); for (const e of errs.slice(0, 6)) console.log('     ' + e.slice(0, 400));
+    if (errs.length) bad++; console.log(`${errs.length ? 'FAIL' : 'ok  '} ${rules} seed ${seed}, ${shape}, ${humans} playing: written, read and played on ${n} times to ${G.year}, ${size} bytes`); for (const e of errs.slice(0, 6)) console.log('     ' + e.slice(0, 400));
   }
   // the two 4.0.5s open each other's games: the History left behind as the program does, or kept (the patch's crossHistory), and back again
   for (const rules of ['405', 'mac405']) if (!only || only === rules) {

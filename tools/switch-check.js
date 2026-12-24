@@ -15,7 +15,7 @@ const differ = (a, b, at = '') => { if (JSON.stringify(sorted(a)) === JSON.strin
 const game = (rules, o, seed = 9) => { const G = HO.newGame(Object.assign({ seed, rules, size: 'medium', computers: 4, iq: 'smart', humans: [{ name: 'Ann' }, { name: 'Bob' }].slice(0, S.groupOf(rules) && S.groupOf(rules).id === '5' ? 1 : 2) }, S.groupOf(rules) && S.groupOf(rules).id === '5' ? { size: 'small' } : {}, o)); // (the Palm, iOS and Android take one person, the Palm 90 stars)
   for (const p of G.players) p.auto = p.human; for (let i = 0; i < before && !G.over; i++) HO.endTurn(G); return G.over ? game(rules, o, seed + 1) : G; }; // (one that is still going)
 // (what a version keeps and another doesn't, gone after the way there and back: Compare Players' figures and the reports' places, 1.0 and 1.2)
-const LOST = { cmp: 1, log20: 1, die5: 1, die5Was: 1 }; // (die5: the place in the fixed dice, which a game begun on the Palm hasn't)
+const LOST = { cmp: 1, log20: 1 };
 (async () => {
 for (const g of S.GROUPS) for (const from of g.rules) {
   const G0 = game(from);
@@ -30,7 +30,7 @@ for (const g of S.GROUPS) for (const from of g.rules) {
       if (sum(C) !== sum(A) || H4.ofWindows(Uint8Array.from(o.data)) !== (to === '405')) no(`${at}, saved and opened: ${sum(A).slice(0, 200)} -> ${sum(C).slice(0, 200)}`); saved++; } catch (e) { no(`${at}, saved and opened: ${e.message}`); }
     if (g.id === '5' && to === 'original') try { const o = H5.compose(copy(A), null), C = H5.convert({ name: 'x', ho5: Uint8Array.from(o.data) }).G, sum = (G) => JSON.stringify([G.rules, G.year, G.die5, G.stars.length, G.players.map(p => [p.name, p.savings, p.metal])]);
       if (sum(C) !== sum(A)) no(`${at}, saved and opened: ${sum(A).slice(0, 200)} -> ${sum(C).slice(0, 200)}`); saved++; } catch (e) { no(`${at}, saved and opened: ${e.message}`); }
-    if (g.id === '5' && (A.die5 == null) !== (to === 'palm')) no(at + ': the wrong dice');
+    if (g.id === '5' && A.die5 == null) no(at + ': the wrong dice');
     if (A.rules !== to || HO.rules(A).id !== to) no(at + ': still the old rules');
     try { const T = HO.compareTable && HO.rules(A).compare ? HO.compareTable(A) : null; if (T && T.some((r, i) => A.players[i].alive && r.some(v => !Number.isFinite(v)))) no(at + ': Compare Players has no figures');
       const y = A.year; for (let i = 0; i < after && !A.over; i++) HO.endTurn(A); if (!A.over && A.year !== y + 10 * after) no(`${at}: stopped at ${A.year}`);

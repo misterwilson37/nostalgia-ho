@@ -198,7 +198,9 @@ The rules are done (`coverage-505.md`), the display audit is finished (`node too
     and taken back, messages, shares, fleets split and scrapped, designs scrapped). One fault found and mended: a gift arrives in the receiver's own second pass (`FUN_10072a10`), so it counts in the year's change of metal and in the Graph History; the
     remake brought it after both (the Palm, iOS and Android share the routine). A second, from Echo (a ring): a star is explored, and "You have explored ..." told, in the second pass after the income (`FUN_10078c80` from `FUN_10077aa0`), not on arrival, so the
     reports stood in another order; the "weird weather" program tells of each star it finds too. **A difference left:** opened at the year 2000, a game has its person's first shares replaced by the program's preferences (`FUN_1006579c`: the shares of the
-    last game's first turn); the remake keeps no such preferences and opens the shares the file has. A game may now go on by the Palm's, iOS's and Android's rules and back (`js/switch-rules.js`, group 5).
+    last game's first turn); the remake keeps no such preferences and opens the shares the file has. (It is a memory of the program's, not of the file: left so.) A game may now go on by the Palm's, iOS's and Android's rules and back (`js/switch-rules.js`, group 5).
+25. **The rest of the orders (24 Dec 2026).** Seven games with a person's orders, 103 turns, all the same (`node tools/save-turns.js 505o`): Carol, Echo, Foxtrot, Golf, Hotel, India, and Juliet at 30 years a turn. Mended on the way: how much money the
+    Radical windfall brings, and **the sex byte (+0x28), which is 1 for a man** (`FUN_1006d0c0`): the reader had it backwards, so an opened game's players wore the other sex's hats. Left: several people; a file 5.0.4 itself wrote.
 
 
 ## Where it stood (26 Nov 2026; history: `mac5` has been built since, see the units)

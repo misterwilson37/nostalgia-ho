@@ -39,8 +39,8 @@ function makeAI(G, p, iqName, autoplay) {
   ai.metalF = RI(G, 25, 75);        // [+0xc4] importance of metal when choosing colonies
   ai.saveGoal = RI(G, 2, 4);        // [+0xc6] savings goal (x income)
   ai.minFleet = RI(G, 3, 6);        // [+0xca] minimum attack fleet
-  // [+0xcc] starting attitude toward each of the 16 player slots
-  for (let i = 0; i < 16; i++) ai.att[i] = RI(G, 250, 350);
+  // [+0xcc] starting attitude toward each of the 16 player slots (the Palm has 9, FUN_0002746e: rs.seats505; the patch's games of more take 16)
+  const seats = G.players.length > ((E.rules(G) || {}).seats505 || 16) ? 16 : (E.rules(G) || {}).seats505 || 16; for (let i = 0; i < seats; i++) ai.att[i] = RI(G, 250, 350);
   // [+0xec] retire a ship at this obsolescence; [+0xf8] design a new type at this one
   ai.retire = { scout: 60, dread: 120, fighter: 60, tanker: 120, colony: 120, satellite: 100, bio: 0 };
   ai.redesign = { scout: 30, dread: 60, fighter: 30, tanker: 60, colony: 60, satellite: 20, bio: 0 };
@@ -58,7 +58,7 @@ function makeAI(G, p, iqName, autoplay) {
   } else {
     ai.upfront = RI(G, 40, 60); ai.aggr = 10; ai.minFleet = RI(G, 10, 15);
     // Diabolical computers dislike the humans and like the other computers
-    for (let i = 0; i < 16; i++) ai.att[i] = i < nHum ? RI(G, -50, 0) : RI(G, 350, 450);
+    for (let i = 0; i < seats; i++) ai.att[i] = i < nHum ? RI(G, -50, 0) : RI(G, 350, 450);
   }
   // two special personalities for Smart and Diabolical computers, by the
   // computer's number among the computers (FUN_10057de0) mod 4: the 4th, 8th,

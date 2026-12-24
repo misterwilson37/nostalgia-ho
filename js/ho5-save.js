@@ -10,7 +10,8 @@ const SHAPES = ['circle', 'spiral', 'cluster', 'ring', 'grid', 'random', 'hex'],
 const FLAGS = ['mining', 'pop', 'terra', 'generals', 'recycle', 'research', 'save', 'borrow']; // (+0x8e)
 const TYPE = 'Ho5D', CREATOR = 'Ho5c', TOP = 0x2800; // (the header's room)
 const ROW = 0x1c, VIEW = 0x2c, FLEET = 0x96, KIND = 0x3c, YEAR = 0x2c, REPORT = 0x30, LOG = 80, STAR = 0x24, REC = 0x1130, SIDE = 0x67c; // (REC: a player's record before its lists)
-const RS = () => HO.RULESETS.original, view = (u) => new DataView(u.buffer, u.byteOffset, u.byteLength);
+let now = 'original'; // (whose rules the file in hand is played by: the Palm's game is the same record, js/ho-palm-save.js)
+const RS = () => HO.RULESETS[now], view = (u) => new DataView(u.buffer, u.byteOffset, u.byteLength);
 const mac = typeof TextDecoder !== 'undefined' ? new TextDecoder('macintosh') : null;
 const cstr = (b, o, n) => { let k = 0; while (k < n && b[o + k]) k++; return mac.decode(b.subarray(o, o + k)); };
 const is = (b) => { if (!b || b.length < TOP + 8) return false; const v = view(b).getUint16(0) & 0xfff0; return v >= 0x310 && v <= 0x320 && view(b).getUint16(8) <= 16 && view(b).getInt32(2) >= 2000; };
@@ -67,9 +68,11 @@ const SAID = { 0x40f: 'pS', 0x410: 'pS', 0x411: 'pG', 0x412: 'pG', 0x413: 'pS', 
 for (const c in SAID) R[+c + 0x10] = [SAID[c], m('m9024', 0, quiet)];
 R[0x42a] = ['p', m('m9024', 0, quiet)];
 // one report's 48 bytes as [words, options], or null for one this doesn't know. X: { G, to (the program's player as the remake's) }
+const PALM3 = ['Click the G button to see the Galaxy, click the $ button to see the Spendingscreen and click the H button to see these messages.', 'Fleets appear as icons next to your planets. To send a fleet to another planet, select it and then drag it to the new planet.', 'Play with the spending bars. Conquer the galaxy. Gain ranks to unlock more game options. Enjoy.'];
+const hints = () => now === 'palm' ? PALM3.concat(RS().hintTexts) : HO.DATA.hints || []; // (report 500's words by their number: the Palm has its own, tSTL 6021)
 function reportOf(X, p, r) {
   const d = view(r), G = X.G, code = d.getInt16(0), a = d.getInt16(2), b = d.getInt32(4), num = (n) => HO.num505(n), who = (n) => G.players[X.to(n)], star = (n) => G.stars[n], c = (k) => d.getInt16(8 + 2 * k), metal = (k) => num(c(k) * 32768 + c(k + 1));
-  if (code === 500) return (HO.DATA.hints || [])[a - 1] ? [HO.DATA.hints[a - 1], { icon: 'm9049', quiet: true, hint: true }] : null; if (code === 1000 || code === 1002) return [HO.report(code - 999), { icon: code === 1000 ? 'm9031' : 'm9032', sound: 7001 }];
+  if (code === 500) return hints()[a - 1] ? [hints()[a - 1], { icon: 'm9049', quiet: true, hint: true }] : null; if (code === 1000 || code === 1002) return [HO.report(code - 999), { icon: code === 1000 ? 'm9031' : 'm9032', sound: 7001 }];
   if (code === 0x43d) { const k = TECHS[a]; return k ? [`Your ${{ range: 'Range', speed: 'Speed', weapons: 'Weapons', shields: 'Shields', mini: 'Miniaturization' }[k]} technology just jumped to ${b}.`, { icon: 'm900' + [5, 6, 7, 8, 3][a], sound: 7007, tech: k }] : null; }
   if (code >= 0x3eb && code <= 0x3ef && a < 21) return [HO.report(code - 0x3eb + 0x476 - 999, (HO.DATA.techNames[TECHS[code - 0x3eb]] || [])[a - 1] || String(a), String(a)), { icon: 'm900' + [5, 6, 7, 8, 3][code - 0x3eb], tech: TECHS[code - 0x3eb] }];
   if (code >= 0x3eb && code <= 0x3ef) return [HO.report(code - 999, String(a)), { icon: 'm900' + [5, 6, 7, 8, 3][code - 0x3eb], tech: TECHS[code - 0x3eb] }];
@@ -87,6 +90,7 @@ function reportOf(X, p, r) {
     return [HO.report(code - 999, us, s.name, us, lost, e, theirs), Object.assign(code === 0x40d ? { icon: face, won: false } : { icon: 'm9036', won: true }, at)];
   }
   if (code === 0x41a) { const q = who(b); return q ? [HO.report(code - 999, q.name, ...HO.gravToken(trunc(a * 100 / Math.max(1, Math.round(p.homeG * 100)))).replace('G', '').split('.'), HO.tempToken(c(0) + 720 - Math.round(p.homeT * 10))), said(q)] : null; }
+  if (code === 0x487 && now === 'palm') return ['Palm OS version by Christopher Cotton and Steve Orens of Mobilefreon (tm)', { icon: 'm9051' }]; // (STR 6020.160, the Palm's own)
   const e = SAID[code] ? [SAID[code]] : R[code]; if (!e) return null; let bad = false, first = at && /S/.test(e[0]) ? at : null;
   const args = [...e[0]].map(k => {
     const sid = k === 'S' ? a : k === 's' ? b & 0xffff : k === 'h' ? b >>> 16 : null; if (sid != null) { const q = star(sid); if (!q) bad = true; else if (!first) first = { star: q.id }; return q ? q.name : ''; }
@@ -103,20 +107,20 @@ const said = (q) => ({ icon: q.human ? 'white0_' + (q.female ? 1 : 0) : 'bad' + 
 function typeOf(b) {
   const d = view(b), D = { type: TYPES[b[0]], R: d.getInt16(2), V: d.getInt16(4), W: d.getInt16(6), S: d.getInt16(8), M: d.getInt16(0xa), built: d.getInt16(0x20), name: cstr(b, 0x2c, 16), free: d.getInt32(0x10) === d.getInt32(0x14) }; if (b[0] === 2 && D.M === -1) D.type = 'decoy';
   // (what it costs and can take is worked out from its figures; a program's own slip can leave others: kept)
-  const kept = { money: d.getInt32(0x14), metal: d.getInt32(0x18), proto: Math.max(0, d.getInt32(0x10) - d.getInt32(0x14)), protoTotal: d.getInt32(0x10), hp: d.getInt32(0x28), att: d.getInt32(0x1c) }, w505 = RS().designCost({ rules: 'original' }, D);
+  const kept = { money: d.getInt32(0x14), metal: d.getInt32(0x18), proto: Math.max(0, d.getInt32(0x10) - d.getInt32(0x14)), protoTotal: d.getInt32(0x10), hp: d.getInt32(0x28), att: d.getInt32(0x1c) }, w505 = RS().designCost({ rules: now }, D);
   if (D.free) Object.assign(w505, { proto: 0, protoTotal: w505.money });
   if (Object.keys(kept).some(c => kept[c] !== w505[c])) D.c505 = kept; return D;
 }
 // ---------- the file as a game ----------
 // M: { name, ho5: the file's bytes }. opts.as: whose seat to take (else the first person still in); opts.name: a name for a person the file leaves without one
 function convert(M, opts = {}) {
-  const F = pieces(M.ho5), warn = [], rs = RS(), S = view(F.game), O = view(F.options), nP = F.P.length, nS = S.getUint16(4), year = S.getInt32(0), turn = (year - 2000) / 10, seats = [...Array(nP).keys()].slice(0, F.people);
+  now = M.rules || 'original'; const F = pieces(M.ho5), warn = [], rs = RS(), S = view(F.game), O = view(F.options), nP = F.P.length, nS = S.getUint16(4), year = S.getInt32(0), turn = (year - 2000) / 10, seats = [...Array(nP).keys()].slice(0, F.people);
   if (!seats.length) throw Object.assign(new Error('nobody has joined this game yet'), { empty: true });
   const g = (o) => 6 + o - 0x1b8, seen = (o) => o < 0x208 ? S.getInt16(g(o)) : S.getInt16(0x56 + o - 0x208), bit = (v, i) => (v >> i & 1) === 1, set = (v) => { const L = []; for (let i = 0; i < nP; i++) if (bit(v, i)) L.push(i); return L; };
   const P5 = F.P.map(q => { const R = view(q.raw), at = (o) => o < 0x34 ? o - 8 : o - 8; return { q, b: q.raw, w: (o) => R.getInt16(at(o)), l: (o) => R.getInt32(at(o)), c: (o) => q.raw[at(o)], s: (o) => R.getInt8(at(o)) }; });
-  const name = (i) => cstr(P5[i].b, 0, 0x20), flags = O.getInt32(0x3c), O1 = (o) => F.options[o - 0x20], persons = seats.map(i => ({ name: name(i) || opts.name || 'Player', female: P5[i].c(0x28) === 1 }));
+  const name = (i) => cstr(P5[i].b, 0, 0x20), flags = O.getInt32(0x3c), O1 = (o) => F.options[o - 0x20], persons = seats.map(i => ({ name: name(i) || opts.name || 'Player', female: P5[i].c(0x28) === 0 }));
   const levels = (n) => n === 9 ? 'iq' : LEVELS[n - 1];
-  const G = HO.newGame({ seed: 1, rules: 'original', size: 'medium', shape: 'random', computers: Math.max(nP - F.people, persons.length < 2 ? 1 : 0), humans: persons }); G.players.length = nP;
+  const G = HO.newGame({ seed: 1, rules: now, size: 'medium', shape: 'random', computers: Math.max(nP - F.people, persons.length < 2 ? 1 : 0), humans: persons }); G.players.length = nP;
   Object.assign(G.opts, { galaxy: cstr(F.options, 4, 0x30), seed: O.getInt32(0) >>> 0, shape: SHAPES[O1(0x56) - 1] || 'random', size: O1(0x57), density: O1(0x58), iqNum: O1(0x59), cstart: levels(O1(0x5a)), start: LEVELS[P5[seats[0]].c(0x29) - 1] || 'normal',
     alliances: bit(flags, 0), novas: bit(flags, 1), luck: bit(flags, 2), buddies: bit(flags, 5), yearsPerTurn: Math.max(10, O1(0x62)), computers: nP - F.people, humans: persons, hints: true });
   if (O.getInt16(0x44) > 0) G.opts.timeLimit = O.getInt16(0x44); else delete G.opts.timeLimit;
@@ -131,7 +135,7 @@ function convert(M, opts = {}) {
   const did = (i, k) => 100 * (i + 1) + k;
   P5.forEach((R, i) => {
     const p = G.players[i], { w, l, c } = R, human = i < F.people, out = l(0x34);
-    Object.assign(p, { name: human ? persons[i].name : name(i), female: c(0x28) === 1, face: c(0x8d), alive: out === 0, surrendered: false, homeT: w(0x64) / 10, homeG: w(0x66) / 100, start: LEVELS[c(0x29) - 1] || 'normal', startRank: c(0x29), flags: {}, bonus: {}, designs: [], hist: [], inbox: [], news: [], reportLog: [], spentThisTurn: [],
+    Object.assign(p, { name: human ? persons[i].name : name(i), female: c(0x28) === 0, /* (1 a man: FUN_1006d0c0) */ face: c(0x8d), alive: out === 0, surrendered: false, homeT: w(0x64) / 10, homeG: w(0x66) / 100, start: LEVELS[c(0x29) - 1] || 'normal', startRank: c(0x29), flags: {}, bonus: {}, designs: [], hist: [], inbox: [], news: [], reportLog: [], spentThisTurn: [],
       tm: l(0x38), oInc: l(0x3c), lastGross: l(0x3c), net505: l(0x40), lastNet: l(0x40), lastIncome: l(0x40) - l(0x4c), savings: l(0x48), oInterest: l(0x4c), lastInterest: l(0x4c), lim505: l(0x50), dip: w(0x54), metal: l(0x58), chg: { metal: l(0x60), money: 0, income: l(0x44) },
       surrenderTo: R.s(0x8c) < 0 ? null : R.s(0x8c) >= nP ? -1 : R.s(0x8c), armageddon: c(0x1110) !== 0, allies: set(w(0x110c)).filter(q => q !== i), buddies: set(w(0x110e)).filter(q => q !== i), hand505: year >= 2010 || l(0x1118) !== 0, deck: [], mile505: {}, refund505: 0 });
     if (out) { p.outNoted505 = out !== 1; p.outYear505 = out; }
@@ -171,7 +175,7 @@ function convert(M, opts = {}) {
     // a computer's character (FUN_100704d0), and the one Auto Play uses for a person
     const A = p.ai = { v505: true, iq: w(0xa6), auto: human, ev: [], upfront: w(0xa4), reqInc: l(0xa8), colDef: w(0xac), metalDef: w(0xae), tw: {}, attDom: w(0xbc), defDom: w(0xbe), aggr: w(0xc0), style: w(0xc2), metalF: w(0xc4), saveGoal: w(0xc6), minFleet: w(0xca), att: {}, told: {}, prefG: {}, prefT: {}, retire: {}, redesign: {}, colOrder: [], budPrev: [] };
     TECHS.forEach((t, k) => { A.tw[t] = w(0xb0 + 2 * k); }); TYPES.slice(0, 6).forEach((t, k) => { A.retire[t] = w(0xec + 2 * k); A.redesign[t] = w(0xf8 + 2 * k); }); A.retire.bio = A.redesign.bio = 0; if (!human) p.iq = IQS[w(0xa6) - 1] || 'average';
-    for (let q = 0; q < 16; q++) { A.att[q] = w(0xcc + 2 * q); if (c(0x104 + q)) A.told[q] = c(0x104 + q); if (w(0x114 + 2 * q) !== -1) A.prefG[q] = w(0x114 + 2 * q); if (w(0x134 + 2 * q) !== -1) A.prefT[q] = w(0x134 + 2 * q); }
+    for (let q = 0; q < (RS().seats505 || 16); q++) { A.att[q] = w(0xcc + 2 * q); if (c(0x104 + q)) A.told[q] = c(0x104 + q); if (w(0x114 + 2 * q) !== -1) A.prefG[q] = w(0x114 + 2 * q); if (w(0x134 + 2 * q) !== -1) A.prefT[q] = w(0x134 + 2 * q); }
     A.budPrev = p.buddies.filter(q => q < nP && bit(P5[q].w(0x110e), i));
     // the messages (+0x1058, 0x30 each) and gifts (+0x10e8, 12 each) waiting for End Turn
     for (let k = 0; k < Math.min(3, w(0x10e4)); k++) { const o = 0x10e8 + 12 * k; (G.gifts = G.gifts || []).push({ from: i, to: w(o + 2), metal: l(o + 4), money: l(o + 8) }); p.giftsThisTurn = k + 1; }
@@ -260,7 +264,8 @@ function recordOf(X, p, m) {
   const t = String(m.text || ''), G = X.G, r = new Uint8Array(REPORT), d = view(r), star = (n) => G.stars.findIndex(s => s.name === n), who = (n) => G.players.findIndex(q => q.name === n), bno = m.battle != null ? X.bno(m.battle) : null;
   const good = () => { const q = reportOf(X, p, r); return q && q[0] === t; }, put = (code, a, b, c) => { r.fill(0); d.setInt16(0, code); d.setInt16(2, a); d.setInt32(4, b | 0); if (typeof c === 'string') r.set(str8(c, 0x28), 8); else (c || []).forEach((v, k) => d.setInt16(8 + 2 * k, v)); return good() ? r : null; };
   const cut = (n) => [n >> 15, n & 0x7fff]; let k, q; // (a quantity in the record's words: 32768s and the rest)
-  k = (HO.DATA.hints || []).indexOf(t); if (k >= 0) return put(500, k + 1, 0); if (m.hint) return null;
+  if (now === 'palm' && /^Palm OS version by/.test(t)) return put(0x487, 0, 0);
+  k = hints().indexOf(t); if (k >= 0) return put(500, k + 1, 0); if (m.hint) return null;
   for (const c of [1000, 1002]) if (t === HO.report(c - 999)) return put(c, 0, 0);
   if ((q = /^Your (\w+) technology just jumped to (\d+)\.$/.exec(t))) return put(0x43d, ['Range', 'Speed', 'Weapons', 'Shields', 'Miniaturization'].indexOf(q[1]), +q[2]);
   if (m.tech && TECHS.includes(m.tech) && TECHS.indexOf(m.tech) < 5) { k = 0x3eb + TECHS.indexOf(m.tech); for (let a = 1; a < 21; a++) if (put(k, a, 0)) return r; return (q = /(\d+)\.$/.exec(t)) ? put(k, +q[1], 0) : null; }
@@ -310,7 +315,7 @@ function build(G) {
   // the battles, each by its number; last: at a star in a year, for each who was in it, the last one's number and who was left
   const battles = (G.oldDuels || []).concat(G.battles).filter(b => b.re).map(b => ({ no: b.no, id: b.id, b })), last = {}; for (const { no, b } of battles) for (const q of b.sides) last[`${b.star} ${b.year} ${q}`] = [no, b.survivors ? leftIn(b) : 0];
   const iq = { dumb: 1, average: 2, smart: 3, diabolical: 4 }, players = G.players.map((p, i) => {
-    const A = p.ai || {}, T = live(p), r = new Rec().s(8, 0x20, p.name).b(0x28, p.female ? 1 : 0).b(0x29, p.startRank || LEVELS.indexOf(p.start) + 1).l(0x34, p.alive ? 0 : p.outYear505 || 1).l(0x38, p.tm || 0).l(0x3c, p.oInc || 0).l(0x40, p.net505 || 0).l(0x44, (p.chg || {}).income || 0).l(0x48, Math.round(p.savings)).l(0x4c, p.oInterest || 0).l(0x50, p.lim505 || 0).w(0x54, p.dip || 0).l(0x58, Math.round(p.metal)).l(0x60, (p.chg || {}).metal || 0)
+    const A = p.ai || {}, T = live(p), r = new Rec().s(8, 0x20, p.name).b(0x28, p.female ? 0 : 1).b(0x29, p.startRank || LEVELS.indexOf(p.start) + 1).l(0x34, p.alive ? 0 : p.outYear505 || 1).l(0x38, p.tm || 0).l(0x3c, p.oInc || 0).l(0x40, p.net505 || 0).l(0x44, (p.chg || {}).income || 0).l(0x48, Math.round(p.savings)).l(0x4c, p.oInterest || 0).l(0x50, p.lim505 || 0).w(0x54, p.dip || 0).l(0x58, Math.round(p.metal)).l(0x60, (p.chg || {}).metal || 0)
       .w(0x64, n10(p.homeT, 10)).w(0x66, n10(p.homeG, 100)).b(0x8c, p.surrenderTo == null ? -1 : p.surrenderTo < 0 ? nP : p.surrenderTo).b(0x8d, p.face || 0).w(0x8e, FLAGS.reduce((a, k, b) => a | (p.flags[k] ? 1 << b : 0), 0)).w(0x110c, mask((p.allies || []).concat(i))).w(0x110e, mask((p.buddies || []).concat(i))).b(0x1110, p.armageddon ? 1 : 0).w(0x1114, Object.keys(p.mile505 || {}).reduce((a, k) => a | +k, 0)).l(0x1118, mask(p.deck));
     const pm = TECHS.reduce((a, t) => a + (p.talloc[t] || 0), 0) <= 2 ? 1000 : 1; // (the page keeps a person's shares as fractions of 1)
     TECHS.forEach((t, k) => r.w(0x68 + 2 * k, p.tech[t]).w(0x74 + 2 * k, p.tprog[t]).w(0x80 + 2 * k, Math.round((p.talloc[t] || 0) * pm)));
@@ -364,6 +369,7 @@ function logOf(A, B, F, i, X, warn) {
 }
 // G: the game; K: { data: the file it came from, G: that file read again }, or nothing -> { data, warn, same }
 function compose(G, K) {
+  now = G.rules;
   const A = build(G), F = K && pieces(K.data), B = K && build(K.G), warn = A.warn, parts = [], moved = !!K && G.year !== K.G.year, eq = (a, b) => a.length === b.length && a.every((v, i) => v === b[i]);
   const long = (v) => { const u = new Uint8Array(4); view(u).setInt32(0, v); return u; }, piece = (u) => { parts.push(long(u.length), u); }, bno = new Map(A.battles.map(b => [b.id, b.no]));
   const game = new Uint8Array(0x88 + STAR * A.nS); if (F) game.set(F.game.subarray(0, game.length)); game.set(lay(0x86, A.S, B && B.S, F && F.game)); A.stars.forEach((r, k) => { const o = 0x86 + STAR * k; game.set(lay(STAR, r, B && B.stars[k], F && F.game.subarray(o, o + STAR)), o); });
@@ -394,7 +400,7 @@ const FRESH = {
     d.setUint32(0, (o.seed != null ? o.seed : G.rs) >>> 0); u.set(str8(o.galaxy || HO.galaxyName && HO.galaxyName(G) || 'Galaxy', 0x1f), 4); u[0x34] = G.players.length - people; u[0x35] = people > 8 ? 0 : people; u[0x36] = Math.max(0, SHAPES.indexOf(o.shape)) + 1; const num = (v, k) => typeof v === 'number' ? v : k; u[0x37] = n(num(o.size, { small: 25, medium: 50, large: 75, huge: 100 }[o.size] ?? 50)); u[0x38] = n(num(o.density, { dense: 0, normal: 25, sparse: 60 }[o.density] ?? 25)); u[0x39] = n(num(o.iqNum, { dumb: 50, average: 80, smart: 110, diabolical: 140 }[o.iq] ?? 100));
     u[0x3a] = o.cstart === 'iq' || !LEVELS.includes(o.cstart) ? 9 : LEVELS.indexOf(o.cstart) + 1; u[0x3b] = 9; d.setInt32(0x3c, (o.alliances ? 1 : 0) | (o.novas !== false ? 2 : 0) | (o.luck ? 4 : 0) | (o.buddies ? 32 : 0)); u[0x41] = 1; u[0x42] = n(o.yearsPerTurn, 10); d.setInt16(0x44, o.timeLimit > 0 ? o.timeLimit : 0); d.setInt16(0x46, o.timeLimit > 0 ? o.timeLimit * 2 : 0); return u;
   },
-  comps: (G) => { const u = new Uint8Array(0x148); G.players.filter(p => !p.human).slice(0, 8).forEach((p, k) => { u.set(str8(p.name, 0x1f), 0x20 * k); u[0x100 + k] = p.female ? 1 : 0; }); return u; },
+  comps: (G) => { const u = new Uint8Array(0x148); G.players.filter(p => !p.human).slice(0, 8).forEach((p, k) => { u.set(str8(p.name, 0x1f), 0x20 * k); u[0x100 + k] = p.female ? 0 : 1; }); return u; },
 };
 
 // what was picked -> { games: [{ name, year, game, file }] }, as js/ho-mac-save.js find gives them. unpack: that file's files, which opens a disk image, a zip and the like (5.0.5 keeps a game in the data fork alone, so a
@@ -417,5 +423,5 @@ async function write(G, MAC) {
   let bytes, big = false; try { bytes = MAC.disk(f, base); } catch (e) { big = true; bytes = MAC.toMacBinary(f); }
   return { name: base + (big ? '.bin' : '.dsk'), bytes, file: f, warn: r.warn, big };
 }
-return { convert, compose, find, pieces, is, expand, pack, checksum, reportOf, eventOf, keep, kept, write, TYPE, CREATOR };
+return { convert, compose, find, pieces, is, expand, pack, checksum, reportOf, eventOf, keep, kept, write, b64, un64, pipe, TYPE, CREATOR };
 });

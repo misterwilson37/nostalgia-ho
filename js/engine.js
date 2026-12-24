@@ -22,7 +22,7 @@ const R = (G) => rngNext(G);
 let DICE5 = null;
 function next5(G) {
   if (!DICE5) { let x = 943002601; const r = () => { x = (Math.imul(x, 1103515245) + 12345) >>> 0; return x >>> 16 & 0x7fff; }; DICE5 = Array.from({ length: 5000 }, () => r() * 65536 + r()); }
-  const v = DICE5[G.die5]; G.die5 = (G.die5 + 1) % 5000; return v;
+  const v = DICE5[G.die5]; if (++G.die5 >= 5000) G.die5 = G.rules === 'palm' ? 1 : 0; return v; // (the Palm goes back to the second number, not the first: FUN_0002c34a; seen in its saves, 24 Dec 2026)
 }
 const RI = (G, a, b) => G.die5 == null ? a + Math.floor(rngNext(G) * (b - a + 1)) : a === b ? a : a + next5(G) % (b - a + 1);
 const pick = (G, arr) => arr[Math.floor(rngNext(G) * arr.length)];

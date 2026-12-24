@@ -6385,9 +6385,9 @@ function crossing(x, go) {
     el('div', { class: 'btns right' }, own, ...(patch ? [was, keep] : [keep, was]))), { cls: 'mid' });
 }
 function macFile(u, name, next, more) { // next(null): not a Mac's (or Windows 4.0.5's); more: the files chosen with it, [{ name, data }]
-  // (5.0.5's: js/ho5-save.js)
-  window.HO5SAVE.find(u, name, window.HOMACSAVE.files).then(r => r.games.length ? r : window.HOMACSAVE.find(u, name, more)).then(({ games, problem }) => {
-    const open = (x) => crossing(x, (x2, own) => { UI.ownLook = !!own; opened(x2, x2 !== x); }), opened = (x, crossed) => { let g; try { g = (x.game.ho5 ? window.HO5SAVE : window.HO2SAVE).convert(x.game, { name: lsGet('ho5.name') || '' }).G; } catch (e) { console.warn(e); toast(e.empty ? 'Nobody has joined the game in that file yet. Join it in the original first.' : 'That file isn’t a saved game this remake can read.'); return; } (x.game.ho5 ? window.HO5SAVE.keep(g, x.file, { name: lsGet('ho5.name') || '' }).catch((e) => console.warn(e)) : withFile(g, x.file)).then(() => next(HO.save(g), x.game.ho5 ? 'mac50' : x.game.rules === '12' ? 'mac12' : x.game.rules === '301' ? 'mac301' : x.game.rules === 'mac405' ? 'mac405' : x.game.rules === '405' ? 'win405' : 'mac20')); if (x.game.sh4 && !x.game.history && x.year > 2000 && !crossed) toast(x.game.rules === '405' ? 'The game’s battles and graphs weren’t found: they are in its History file. Choose both files together, or a zip of the two.' : 'The game’s battles and graphs weren’t found: they are in its History file. Open the disk both files are on, or a zip of the two.'); };
+  // (the Palm's three databases, chosen together or in a backup's zip: js/ho-palm-save.js; 5.0.5's: js/ho5-save.js)
+  Promise.all([{ name, data: u }].concat(more || []).map(f => window.HOMACSAVE.files(f.data, f.name).catch(() => []))).then(L => window.HOPALMSAVE.find([].concat(...L))).then(r => r.games.length ? r : window.HO5SAVE.find(u, name, window.HOMACSAVE.files)).then(r => r.games.length ? r : window.HOMACSAVE.find(u, name, more)).then(({ games, problem }) => {
+    const open = (x) => crossing(x, (x2, own) => { UI.ownLook = !!own; opened(x2, x2 !== x); }), opened = (x, crossed) => { const S5 = x.game.palm ? window.HOPALMSAVE : x.game.ho5 ? window.HO5SAVE : null; let g; try { g = (S5 || window.HO2SAVE).convert(x.game, { name: lsGet('ho5.name') || '' }).G; } catch (e) { console.warn(e); toast(e.empty ? 'Nobody has joined the game in that file yet. Join it in the original first.' : 'That file isn’t a saved game this remake can read.'); return; } (S5 ? S5.keep(g, x.file, { name: lsGet('ho5.name') || '' }).catch((e) => console.warn(e)) : withFile(g, x.file)).then(() => next(HO.save(g), x.game.palm ? 'palm' : x.game.ho5 ? 'mac50' : x.game.rules === '12' ? 'mac12' : x.game.rules === '301' ? 'mac301' : x.game.rules === 'mac405' ? 'mac405' : x.game.rules === '405' ? 'win405' : 'mac20')); if (x.alone && x.year > 2000) toast('The game’s reports and battles weren’t found: they are in the Palm’s other two databases, ho-messages and ho-battle-records. Choose all three together, or a zip of them.'); if (x.game.sh4 && !x.game.history && x.year > 2000 && !crossed) toast(x.game.rules === '405' ? 'The game’s battles and graphs weren’t found: they are in its History file. Choose both files together, or a zip of the two.' : 'The game’s battles and graphs weren’t found: they are in its History file. Open the disk both files are on, or a zip of the two.'); };
     if (problem) return toast(MACWHY[problem]);
     if (!games.length) return next(null);
     if (games.length === 1) return open(games[0]);
@@ -6745,6 +6745,12 @@ function exportGame() {
         toast(o.warn.length ? 'Saved for the original, but it has no words for some of your reports, so they were left out.' : o.big ? 'Saved for the original as a MacBinary file, as the game is too large for a floppy disk: unpack it in a Mac emulator, then open the game with Spaceward Ho! 5.0.5.' : 'Saved for the original: open the disk in a Mac emulator, then the game with Spaceward Ho! 5.0.5.');
       }, (e) => { console.warn(e); toast('This game couldn’t be written as the original’s saved game.'); });
     } }, 'Save for the original Mac game (a disk image)')) : null,
+    G.rules === 'palm' ? el('p', { class: 'note' }, el('button', { type: 'button', class: 'quiet', onclick: () => {
+      window.HOPALMSAVE.write(G).then((o) => {
+        closeModal(); downloadBytes(o.bytes, o.name);
+        toast(o.warn.length ? 'Saved for the original, but it has no words for some of your reports, so they were left out.' : 'Saved for the original: unzip it and install the three databases on the Palm. They replace the game it has.');
+      }, (e) => { console.warn(e); toast('This game couldn’t be written as the original’s saved game.'); });
+    } }, 'Save for the original Palm game (a zip of its databases)')) : null,
     window.HO2WRITE && window.HO2WRITE.KINDS[G.rules] ? el('p', { class: 'note' }, el('button', { type: 'button', class: 'quiet', onclick: () => {
       const pc = G.rules === 'dos';
       window.HO2WRITE.write(G, { win: document.documentElement.dataset.os === 'win31' }).then((o) => {
@@ -7898,7 +7904,8 @@ function continueGame(resumed) {
     if (HO.rules(G).id === 'original' && me().inbox.length) { showMessages(); if (me().at505) { UI.msgIdx = Math.max(UI.msgIdx, Math.min(me().at505, UI.inbox.length)); renderMsg(); } if (T.gameLoaded) T.gameLoaded(resumed === true); return; }
     // Mac 3.0.1 and 4.0.5 from this year's "Year %d:" on, in 2000 from the first (InitAnnouncements @161828 with FindDateMessageNumber @162308; 4.0.5's @151efa, @152974;
     // seen in 3.0.1 in Basilisk II, 23 Dec 2026), and Windows' 4.0.5 (FUN_004714c7; seen in DOSBox-X, 24 Dec 2026)
-    const mac3 = ['301', 'mac405', '405'].includes(HO.rules(G).id) && me().inbox.length;
+    // the Palm opens on the map, with the reports it was saved with in H (seen in CloudPilot, 24 Dec 2026)
+    const mac3 = ['301', 'mac405', '405', 'palm'].includes(HO.rules(G).id) && me().inbox.length;
     if (!mac3 && (resumed !== true || !me().inbox.length)) me().inbox = [{ text: `Welcome back. It’s the year ${G.year}.`, icon: 'm9024' }];
     showMessages();
     if (T.gameLoaded) T.gameLoaded(resumed === true); // (a skin's start-up over the loaded game: the Palm's splash)

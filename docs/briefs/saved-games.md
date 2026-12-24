@@ -19,9 +19,10 @@ every field is compared, until the remake is as close to the originals in as man
 | Mac 4.0.5 | yes, with the History | yes | **373, all the same** |
 | Windows 4.0.5 | yes, with the History | yes | **289, all the same** (24 Dec 2026) |
 | Mac 4.0.1 | yes (24 Dec 2026: `js/ho4-save.js`; the Open window lets it in, `js/ho-mac-save.js`) | yes | **240, all the same** (24 Dec 2026) |
-| Mac 5.0.5 | there and back (24 Dec 2026, `js/ho5-save.js`) | its own file, played on there; one begun in the remake too, 2120 to 2240 | **185, the same** (no pinning needed: its dice are in the file; `docs/status-505.md` items 21 and 22); a person's own orders, ring and cluster, several years a turn to come |
+| Mac 5.0.5 | there and back (24 Dec 2026, `js/ho5-save.js`) | its own file, played on there; one begun in the remake too, 2120 to 2240 | **288, the same** (no pinning needed: its dice are in the file; `docs/status-505.md` items 21 to 25): 185 with the computers playing, 103 with a person's orders, one game at 30 years a turn. Left: several people |
 | Mac 5.0.4 | yes, as 5.0.5's (by its code: the same routines read and write it; no file of its own tried) | | |
-| Palm, iOS, Android | not looked at | | no |
+| Palm | there and back (24 Dec 2026, `js/ho-palm-save.js`: its three databases, a zip or one by one) | its own games, played on there; one begun in the remake too, 2080 on | **61, the same** (its dice are in the file too; `docs/palm-findings.md`, "Its saved games") |
+| iOS, Android | not begun; the code is read: one file, `<number>.game`, laid out as 5.0.5's, little-endian and not packed (`FUN_10003c1cc`, `FUN_10003a85c`); no file of its own to try it on yet | | no |
 
 ## The four jobs
 
@@ -48,7 +49,7 @@ Each session keeps to its own version and files. In order of what they are worth
    - Left: the Amiga's name and password window (`showEntry`) drops what is typed; the same `login` is ready for it.
    - Owns `js/rules-amiga.js`, `js/skins/amiga/`, `js/gamefile20.js`, `tools/amiga-captures.js`, `tools/gamefile-check.js`. A fault in the shared 2.0 rules (`js/rules-dos.js`) goes to job 3.
 
-Later, if Jake wants it: the Palm (its emulator is set up), then iOS and Android.
+~~Later, if Jake wants it: the Palm (its emulator is set up)~~ done 24 Dec 2026; then iOS and Android (no saved game of theirs is at hand, and neither runs here).
 
 ## So that the work doesn't overlap again
 
@@ -56,7 +57,7 @@ Later, if Jake wants it: the Palm (its emulator is set up), then iOS and Android
 - **Shared files** (`js/engine.js`, `js/skins/classic/ui.js`, `tools/saves-check.js`, `docs/game-file-20.md`, `docs/STATUS.md`): small commits, pushed the same day. A new setting in `rules-dos.js` reaches every ruleset built on it: say what 3.0.1 and 4.0.5 do with it in
   the same commit (one such leak was found and fixed on 24 Dec 2026).
 - **Keep the originals' saves** in the private repo, year by year, so that a comparison can be rerun without the emulator.
-- **After any change to the rules, the engine or a save reader:** 1.2F's 176 turns, 2.0.1's 166, DOS 2.0's 234, Windows 2.0's 235, 3.0.1's 261, 4.0.5's 373 (Mac) and 289 (Windows) 4.0.1's 240, several people's 85 (3.0.1), 57 (Mac 4.0.5), 50 (4.0.1) and 23 (Windows 4.0.5), and the originals' own games' 23 (3.0.1) and 23 (4.0.5) still exact (`node tools/save-turns.js`; `docs/game-file-20.md`, "Comparing games exactly"), `node tools/saves-check.js`, and `node tools/online-sim.js <ruleset>`.
+- **After any change to the rules, the engine or a save reader:** 1.2F's 176 turns, 2.0.1's 166, DOS 2.0's 234, Windows 2.0's 235, 3.0.1's 261, 4.0.5's 373 (Mac) and 289 (Windows) 4.0.1's 240, several people's 85 (3.0.1), 57 (Mac 4.0.5), 50 (4.0.1) and 23 (Windows 4.0.5), the originals' own games' 23 (3.0.1) and 23 (4.0.5), 5.0.5's 185 and 103 and the Palm's 61 still exact (`node tools/save-turns.js`; `docs/game-file-20.md`, "Comparing games exactly"), `node tools/saves-check.js`, and `node tools/online-sim.js <ruleset>`.
   The last found a fault that 634 exact turns had not.
 - `node tools/test.js <ruleset> --digest` before and after: the rulesets you didn't mean to change must give the same digests.
 
@@ -83,7 +84,7 @@ Switching is the remake's own, so it goes under the modern conveniences, its wor
 3. `node tools/switch-check.js`: every two versions, there and back with nothing changed, and played on for 25 turns.
 4. Best: switch a game, save it for the original and play it there with the dice pinned. Done for the 2.0 group into 1.2F, 2.0.1, DOS and Windows, a game from each of the others' rules, played to 2340 and switched: 100 turns in the originals, all exact. It found one fault: 1.2F begins every game with one computer, and the remake couldn't open its file again when it held more (1.2F could; mended 24 Dec 2026). The Amiga's own program (2.1 in FS-UAE, 24 Dec 2026) opens a game begun by DOS's rules and switched, and plays it on; its dice can't be pinned, so only what doesn't hang on them was compared. That found a fault in the Amiga's rules, whatever the game's origin: **the Amiga cuts the logarithm in a colony's income to a whole number** (with that set, the person's money of the first turn less the colonies' income is $62,601 in the Amiga and in all 400 of the remake's turns with other dice, so what is left between them is only the dice of the population's growth) (`ComputeIncomeAndPopulation`, 2.0 @11bf58-11bf7c), so its colonies earn less than DOS's (8 of 8 colonies in its file are so, none as the remake has it). `js/rules-dos.js` has the setting, `rs.wholeLn`; **open, for job 4: `wholeLn: true` in `js/rules-amiga.js`.**
 
-**The 5 group joined, 24 Dec 2026** (job 1): 5.0.5, the Palm, iOS and Android, one program and one record of the game. In the way: more than one person (the last three) and more than 90 stars or 9 players (the Palm). The Palm hasn't the
-5,000 fixed dice, so the place in them is put by for the way back. 4.0.5 has the same ships but no stances, and stays apart until Jake says otherwise.
+**The 5 group joined, 24 Dec 2026** (job 1): 5.0.5, the Palm, iOS and Android, one program and one record of the game. In the way: more than one person (the last three) and more than 90 stars or 9 players (the Palm). All four draw from
+the same 5,000 fixed dice, so the place in them goes along (the Palm's too, read 24 Dec 2026). 4.0.5 has the same ships but no stances, and stays apart until Jake says otherwise.
 
 The language stays, the skin stays, and `G.rulesWere` keeps what a game was played by and until when. A build queue longer than the other version's (1.0 holds 20 lines, the others 3) has to be cut by its player first. 'dos' is Windows 2.0's ruleset as well.

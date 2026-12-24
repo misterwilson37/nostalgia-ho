@@ -253,7 +253,7 @@ function radical(G, p) {
       }
       if (!old505) say('Weird weather patterns have allowed astronomers to explore certain far away stars.', 'm9018');
     } else if (k === 'money') {
-      const m = trunc((p.oInc || 0) * RI(G, 20, 120) / 10); p.savings += m;
+      const m = trunc((is505(G) ? p.tm : p.oInc || 0) * RI(G, 20, 120) / 10); p.savings += m; // (5.0.5: the player's +0x38, FUN_100797c4; the Palm's +0x3a, FUN_0005730c; iOS +0x40)
       say(`You have found a wealth of precious metals and have increased your savings by $${num(G, m)}`, 'm9048');
     } else if (FLAG_OF[k]) {
       p.flags[FLAG_OF[k]] = true;
@@ -834,8 +834,8 @@ function defaultDesigns(G, p) {
   }
 }
 function afterSetup(G) {
-  // the dice from here on are the program's own, the place in them from the galaxy's seed (engine.js next5; iOS and Android have the same table, the Palm's hasn't been read)
-  if (['original', 'ios', 'android'].includes(G.rules)) G.die5 = (G.rs >>> 0) % 5000;
+  // the dice from here on are the program's own, the place in them from the galaxy's seed (engine.js next5; iOS and Android have the same table, and the Palm: its resource RAND 1000)
+  if (['original', 'palm', 'ios', 'android'].includes(G.rules)) G.die5 = (G.rs >>> 0) % 5000;
   // "Best Buddies" in the New Game window: the computers start as best
   // buddies with each other, liking each other 1,000 points more (FUN_1006c4d0)
   if (G.opts.buddies) {
@@ -1296,7 +1296,8 @@ function dismantle505(G, p) {
       if (!d || n <= 0) continue;
       if (!f.scrap301 && !d.scrap301 && !out) { kept++; continue; }
       let m = n * designCost(G, d).metal;
-      if (p.human) m = trunc(m * (p.flags && p.flags.recycle ? 7 : 3) / (p.flags && p.flags.recycle ? 8 : 4));
+      // (5.0.5, iOS and Android multiply first; the Palm divides first, FUN_00051dd0: 3,666 gives 2,748, not 2,749; seen in a turn of its own, 24 Dec 2026)
+      if (p.human) { const [a, b] = p.flags && p.flags.recycle ? [7, 8] : [3, 4]; m = E.rules(G).scrapDivFirst ? trunc(m / b) * a : trunc(m * a / b); }
       let own = false;
       if (f.star == null || f.to != null) {
         G.meteors = G.meteors || {};

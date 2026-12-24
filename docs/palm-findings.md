@@ -217,7 +217,7 @@ Each CONFIRMED the same as `js/rules-original.js`, so the Palm ruleset uses it:
 
 | What | Palm 1.0.4 | Status |
 |---|---|---|
-| Random numbers | `Random(lo, hi)` = lo + next() mod (hi − lo + 1), next() the next of 5,000 long words of resource `RAND 1000`; a new game starts at (seed mod 5000); the position is saved with the game | CONFIRMED (`FUN_00029abc`); the remake keeps its own |
+| Random numbers | `Random(lo, hi)` = lo + next() mod (hi − lo + 1), next() the next of 5,000 long words of resource `RAND 1000`; a new game starts at (seed mod 5000); the position is saved with the game | CONFIRMED (`FUN_00029abc`); the remake draws from the same 5,000 since 24 Dec 2026: they are 5.0.5's, number for number, but **after the last the Palm goes back to the second** (`FUN_0002c34a`), 5.0.5, iOS and Android to the first |
 | SysRandom | the hints and the Message History's Evacuate jokes | CONFIRMED (`FUN_00029b08`) |
 
 ## Computer players (`js/ai-palm.js`)
@@ -442,6 +442,21 @@ gift's giver told at the end of the turn (`giftNewsAtEnd`). What is left for the
   asks tSTL 6004.36 / .37 ("Are you sure you want to build that many scout ships / tankers?")
   for a Scout (class 0) or Tanker (class 3) count above 9, as `FUN_1005cf40` does; any
   answer but OK sets the count to 0.
+
+## Its saved games (24 Dec 2026, `js/ho-palm-save.js`)
+
+The file format is in `docs/game-file-20.md`, "The Palm". Games of its own (CloudPilot, the registered program) were opened in the remake and each turn played in both, a person's orders given with the program's own
+"Play One Turn For Me": 61 turns, every field the same, the place in the dice too (`node tools/save-turns.js palm`; the saves: private repo, `audit/palm-5/turns-2026-12-24/`). One of the two games was begun and played to 2080 in the
+remake, and opened and played on by the real program. What it showed, all mended:
+
+- **The dice**: 5.0.5's table, with its own way round at the end (see "Randomness").
+- **Scrapping divides first** (`FUN_00051dd0`): a person gets trunc(metal / 4) × 3 back, or trunc(metal / 8) × 7 with the recycling discovery; 5.0.5, iOS and Android multiply first. `rs.scrapDivFirst`.
+- `makeAI` (`FUN_0002746e`) deals a computer 9 likings, one a seat; the others 16.
+- **The $ screen** (`FUN_00048e7a`): the colonies stand in the player's own list's order, not by star number; the bars have 84 pixels (`FUN_0004884a`: 135 less 50 and one), not 90, their lengths from the program's own table (`FUN_00049e32`,
+  `FUN_00049db4`), and the grid crosses the dividing line. Its ten lines stand where Jake's six captures of the screen have them.
+- An opened game's Message History holds the file's earlier reports ("10 of 75").
+
+Not tried: several people (the program has one), a game won or lost in the file.
 
 ## Built later (October 2026)
 

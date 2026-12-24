@@ -168,7 +168,7 @@ From 5.0.5's code and one real game, Jake's of the year 3190 (private repo, `aud
 
 **Its dice are in the file.** 5.0.5 draws from 5,000 fixed numbers (@100df0d8; `FUN_10054b30`), and the place it has come to is saved with the galaxy (+0x208), so a saved game's next turn is settled: the same file always gives the same turn. The
 numbers are two results each of the standard C `rand()`, from one starting state (all 5,000 checked), so the remake makes them (`js/engine.js` `next5`) and draws from the same place. iOS and Android have the same table. A game
-begun in the remake uses them too since 24 Dec 2026 (5.0.5, iOS, Android), its place in them drawn from its seed; the Palm's table hasn't been read.
+begun in the remake uses them too since 24 Dec 2026 (5.0.5, iOS, Android), its place in them drawn from its seed. The Palm's table is the same (read 24 Dec 2026; "The Palm", below).
 
 **Written by `js/ho5-save.js`** (`compose`, `write`; Export > Save for the original Mac game): a disk image with the game on it, or for one too large for a floppy the file in MacBinary. A game that came from a file
 keeps it (`G.file20`), and every byte that nothing changed is the file's own: 175 of 5.0.5's own files come back byte for byte, through the page too. Packed as `FUN_100c02a0` packs (875 player records, the same bytes).
@@ -184,6 +184,20 @@ when the winner's report is made (`FUN_1007acf0`). The remake plays them by 5.0.
 
 **Turns compared:** `node tools/save-compare-505.js <year T> <year T+10>`. Jake's game from 3190 to 3200, as SheepShaver played it: 651 fields, all the same, the place in the dice too. (Its computers are all out.) It showed three faults, fixed: a player already out kept a turn's income and interest; the Graph History's record (5.x's own rank and shares, ship power, net income and thinning: `history505`); and a ship type's cost could be a
 dollar off, by the order the sums are done in (`ppcCosts`). **And a game with four computers playing, 2000 to 2830: 83 turns, all the same** (`node tools/save-turns.js 505`; what it showed: `docs/status-505.md` item 21).
+
+## The Palm (24 Dec 2026, `js/ho-palm-save.js`)
+
+Its game is in **three databases** of creator `PaHo`: `ho-saved-games` (type `SAVD`), `ho-messages` (`MESS`) and `ho-battle-records` (`BATL`). It writes them at each End Turn and on leaving for the launcher. The page opens a zip of the three `.pdb`
+files, or the files themselves chosen together (the first alone will do: the reports and battles are then missing, and it says so), and Export > Save for the original Palm game gives such a zip.
+
+- **ho-saved-games**: a record for the game (number 1) and one for each player (2 on). Each: number (long), length (long), the data, two bytes of leftovers. The game's: version 0x320, the year, a byte, the numbers of people and players, their names
+  (0x30 each), the settings (0x48), the computers' names (8 of 0x20) and sexes (8 bytes, 1 = a man), 16 bytes of what the map showed, the game's length and the game (5.0.5's fixed part cut to 0x5c, a star 0x22), and the number of players again.
+- **A player's**: 5.0.5's head of 0x1e bytes, **the seat's number first** (the real program crashes on a file with a wrong one: found by trying it), then the record (0x1fa), budget rows (0x18), views of stars (0x2a), fleets (0x96) and ship types
+  (0x38), not packed. The fields are 5.0.5's in the same order, closer together: a word may start at any even place, and there are 9 seats where the Mac has 16. No Graph History.
+- **ho-messages**: a report each (5.0.5's 0x30 bytes); the low four bits of the record's attributes are the player; at most 80 a player. **ho-battle-records**: number, year, length, then the battle as 5.0.5's, a side 0x61c bytes.
+
+So `js/ho-palm-save.js` turns the databases into a file of 5.0.5's and back, and `js/ho5-save.js` does the rest. All of the program's own files at hand come back byte for byte. A file written from nothing was installed in the real program (CloudPilot):
+it opened and played on, each turn as in the remake.
 
 ## Mac 4.0.1 (24 Dec 2026, `js/ho4-save.js`)
 
@@ -578,7 +592,7 @@ No name: "Please enter your name and an optional password…" (Windows: a messag
 change is kept. **Preferences** (tried in the running programs, 24 Dec 2026): Mac 4.0.5 changes the password, 7 letters at most; Windows 4.0.5 changes it too, but takes 8 letters where its login takes 7, so a password of 8 locks its owner out of the game (seen; the patch's Preferences takes 7, fix `longPassword`); 3.0.1 shows it and lets a new one be typed, 8 letters at most, but OK never stores it (`doPreferencesDialog` @1443f6; the patch does, fix `prefsPassword`). The passwords are read from the originals' files and written to them (3.0.1 header +0x160 + 9i; 4.0.5 name + 12, **twice**: in the mailbox header at +0x1de + 24i, which the login reads, and in the galaxy's header at +0x10 + 24i, which Preferences shows and at OK writes over the first. Until 24 Dec 2026 the remake wrote only the first, so Preferences in the original showed an empty password and OK wiped it). `rs.login` holds the rule; `askWho` in `js/skins/classic/ui.js` asks; the skins draw the box (`identifyMac`, `identifyDlg`; a skin
 without one gets a plain one). Check: `node tools/login-check.js`. 1.2, 2.0.1, DOS, Windows 2.0 and the Amiga have no `login` yet (jobs 3 and 4): 2.0.1 @101916 and Windows 2.0 `FUN_1050_1d08` ask until 2000 or with several people, 1.2F @1016c2 only while nobody has joined.
 
-**Run them all again after any change to the rules, the engine or the save readers: `node tools/save-turns.js`** (24 Dec 2026; `12`, `mac20`, `301`, `405`, `win405`, `mac401`, `301p`, `405p`, `mac401p`, `win405p`, `301o`, `405o`, `dos`, `win20` or `505` for one of them; the p's are those of several people, the o's the originals' own games). It unpacks the kept saves and plays all 2,285 turns, four games at a
+**Run them all again after any change to the rules, the engine or the save readers: `node tools/save-turns.js`** (24 Dec 2026; `12`, `mac20`, `301`, `405`, `win405`, `mac401`, `301p`, `405p`, `mac401p`, `win405p`, `301o`, `405o`, `dos`, `win20`, `505`, `505o` or `palm` for one of them; the p's are those of several people, the o's the originals' own games, 505o a person's orders). It unpacks the kept saves and plays all 2,584 turns, four games at a
 time, in about a minute, and says which field of which turn differs. A new version's saves are a line in its `SETS`. The originals' files are in the private repo (`audit/mac-1.2F/pinned-2026-12-23/saves.tar.xz`, `audit/mac-2.0.1/pinned-2026-12-24/saves.tar.xz`, `audit/mac-3.0.1/pinned-2026-12-23/saves.tar.xz`, `audit/mac-4.0.5/pinned-2026-12-24/saves.tar.xz`).
 
 ## Open
