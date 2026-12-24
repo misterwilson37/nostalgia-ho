@@ -248,8 +248,10 @@ The rules are done (`coverage-505.md`), the display audit is finished (`node too
       `FUN_100c2bc0`: a Dreadnought's is twice a Scout's); a design marked to be scrapped in italics, unless its name is condensed; Scrap's words in plain Geneva 13 (a look-alike where the visitor has none).
     - *Done: the pop-up buttons, sliders and text fields of Mac OS 9's look,* pixel by pixel in every dialog; *New Game's parts* each where the program has them (the letters' places all 0 off; beside `dialog-newgame.png` what differs is the
       pointer, the last grey pixels of Cancel, Create and the rating's figures, and the two galaxy sliders and the sample map, set to other values). Its name is lit from edge to edge while all of it is selected; Best Buddies greyed while locked.
+    - *Done: Auto Play* (beside `dialog-auto.png`, off, and `dialog-auto-on.png`): each part in its place; it opens unticked with all under it dimmed, as the box says whether auto play is running (`FUN_1005ec40`, preferences +4), and the
+      other choices are kept; "Just End My Turns" no longer dims the sliders (the program switches an empty view, 1007). The Palm's own form is as it was. Open: the lettering of "Battles, colonizations…" is a little different.
     - *Open, seen and not mended:* a floating window behind a dialog is dimmed, without its
-      title's boxes; Auto Play's spacing and its dimmed parts while it is off; the Sound group's own check box and "Fast" in Preferences; List All Fleets' line under the list is plain; List All Fleets and Explored Stars opened sorted by
+      title's boxes; the Sound group's own check box and "Fast" in Preferences; List All Fleets' line under the list is plain; List All Fleets and Explored Stars opened sorted by
       Orders and Info Date (whether the program keeps the last sort isn't known); the size box of the windows that have one.
     - *Open in the saves:* a computer player's new reports are written only as far as its play answers to them (`js/ho5-save.js`, `logOf`): the original keeps them all (`FUN_10071180`).
 

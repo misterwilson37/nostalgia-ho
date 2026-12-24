@@ -5124,6 +5124,7 @@ function openAutoPlay505() {
   const radio = (value, text) => el('label', { class: 'chk' }, el('input', { type: 'radio', name: 'mode', value, checked: (value === 'computer') === !!D.computer ? 'checked' : false }), el('span', null, text));
   const f = el('form', { class: 'origwin autoplay505', onsubmit: (e) => {
     e.preventDefault();
+    for (const i of f.querySelectorAll('input:disabled')) i.disabled = false; // (a dimmed choice is kept all the same)
     const d = Object.fromEntries(new FormData(f).entries());
     const o = { on: !!d.on, computer: d.mode === 'computer', stop: !!d.stop, every: +d.every || 0 };
     Prefs.auto505 = o; savePrefs();
@@ -5131,8 +5132,13 @@ function openAutoPlay505() {
     closeModal();
     if (o.on) runAutoPlay({ turns: Infinity, computer: o.computer, won: o.stop, lost: o.stop, news: o.stop, every: o.every, stopButton: true });
   } });
-  const sync = () => { const c = f.querySelector('input[name=mode]:checked'); for (const i of sl.box.querySelectorAll('input')) i.disabled = !c || c.value !== 'computer'; };
-  f.append(el('fieldset', { class: 'opts' }, el('legend', null, el('label', { class: 'chk' }, el('input', { type: 'checkbox', name: 'on', checked: D.on ? 'checked' : false }), el('span', null, 'Auto Play'))),
+  // the box over the group dims all of it (a check box group); "Just End My Turns" leaves the sliders as they are: what FUN_1005ec40 switches with it is an
+  // empty view, 1007 (the running 5.0.5, 24 Dec 2026). The box is ticked only while auto play runs (preferences +4), and this window isn't open then.
+  const palm = G.rules === 'palm' || !!document.querySelector('html.palmscr'); // (the Palm's own form is worked through this one, as it was)
+  const sync = () => { const on = f.querySelector('input[name=on]').checked, c = f.querySelector('input[name=mode]:checked');
+    if (palm) { for (const i of sl.box.querySelectorAll('input')) i.disabled = !c || c.value !== 'computer'; return; }
+    f.classList.toggle('apoff', !on); for (const i of f.querySelectorAll('fieldset input:not([name=on])')) i.disabled = !on; };
+  f.append(el('fieldset', { class: 'opts' }, el('legend', null, el('label', { class: 'chk' }, el('input', { type: 'checkbox', name: 'on', checked: palm && D.on ? 'checked' : false }), el('span', null, 'Auto Play'))),
     radio('computer', 'Have Computer Play For Me'), sl.box, radio('end', 'Just End My Turns'), el('hr'),
     el('label', { class: 'chk' }, el('input', { type: 'checkbox', name: 'stop', checked: D.stop !== false ? 'checked' : false }), el('span', null, 'Turn Off When Something Interesting Happens')),
     el('p', { class: 'note' }, 'Battles, colonizations, tech level changes, etc.'),

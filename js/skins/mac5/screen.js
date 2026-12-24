@@ -1882,16 +1882,19 @@ function dress(name) {
   // the line, the "Turn Off When Something Interesting Happens" group, the message speed slider with "Seconds", 0 and 10 under it.
   if (name === 'auto') {
     const f = w.querySelector('form.autoplay505'); if (!f || f.classList.contains('m5auto')) return;
-    f.classList.add('m5auto'); f.style.width = U(452); f.style.height = U(365);
-    const fs = f.querySelector('fieldset'), put = (e, x, y, wd, h) => { if (!e) return; at(e, x, y, wd, h); e.classList.add('m5abs'); };
-    put(fs, 46, 6, 397, 304);
-    const modes = [...fs.querySelectorAll(':scope > label.chk')];
-    put(modes[0], 17, 31, 239, 18); put(fs.querySelector('.apsettings'), 40, 63, 300, 44); put(modes[1], 12, 111, 239, 18);
-    put(fs.querySelector(':scope > hr'), 25, 145, 350, 3);
-    const gb = elx('div', 'm5gbox'); fs.append(gb); put(gb, 14, 158, 360, 74);
-    put(modes[2], 22, 152, 330, 18); put(fs.querySelector(':scope > p.note'), 34, 186, 313, 28);
+    f.classList.add('m5auto'); f.style.left = U(-1); f.style.width = U(452); f.style.height = U(365);
+    const fs = f.querySelector('fieldset'), put = (e, x, y, wd, h, c) => { if (!e) return null; at(e, x, y, wd, h); e.classList.add('m5abs'); if (c) e.classList.add(...c.split(' ')); return e; };
+    put(fs, 46, 6, 397, 304); const bx = (x, y, wd, h) => { const e = elx('div', 'm5gbox'); fs.prepend(e); put(e, x, y, wd, h); };
+    bx(14, 171, 360, 61); bx(0, 13, 396, 290);
+    put(fs.querySelector('legend label'), 8, 2, null, 18, 'm5cap');
+    const modes = [...fs.querySelectorAll(':scope > label.chk')], ap = [...fs.querySelectorAll('.apslider')], W9 = (e, x, y, wd, c) => put(e, x, y, wd, 12, 'm5w9' + (c || ''));
+    put(modes[0], 19, 31, null, 18); put(modes[1], 14, 111, null, 18); put(modes[2], 22, 160, null, 18, 'm5cap');
+    ap.forEach((e, k) => { const r = e.querySelector('input'), t = [...e.querySelectorAll('span')], x = 40 + 183 * k; r.classList.add('m5slid', 'pt'); put(r, x, 58, 115, 26); W9(t[0], x - 23, 87, 75); W9(t[1], x + 65, 87, 75); });
+    put(fs.querySelector(':scope > hr'), 25, 146, 350, 3); W9(fs.querySelector(':scope > p.note'), 36, 188, 313, ' l m5wn');
     const ct = [...fs.querySelectorAll(':scope > label')].find(l => l.querySelector('input[name=every]'));
-    if (ct) { put(ct, 14, 249, 380, 44); const z = elx('span', 'm5z0', '0'), t = elx('span', 'm5z10', '10'); ct.append(z, t); } // (the page's figure already says "4 Seconds")
+    if (ct) { const r = ct.querySelector('input'), o = ct.querySelector('output'), fig = o.querySelector('b'); ct.style.display = 'contents'; r.classList.add('m5slid', 'pt'); put(r, 143, 249, 115, 26); // (the figure and "Seconds" apart, as the layout has them)
+      put(ct.querySelector(':scope > span'), 14, 249, 116, 28, 'm5w9 r'); o.style.display = 'contents'; [...o.childNodes].forEach(n => { if (n !== fig) n.remove(); });
+      const z = elx('span', null, '0'), t = elx('span', null, '10'), sc = elx('span', null, TL('Seconds')); fs.append(z, t, sc); W9(fig, 278, 254, 20); W9(sc, 302, 254, 75, ' l'); W9(z, 146, 277, 20); W9(t, 238, 277, 20); }
     put(f.querySelector(':scope > .btns'), 276, 323, 155, 22);
   }
   // New Single Player Game (PPob 233, shots 002-004): while the edition is 5.0.5's, its fields at the layout's places in the window's 449 x 406,
