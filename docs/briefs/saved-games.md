@@ -53,6 +53,17 @@ Later, if Jake wants it: the Palm (its emulator is set up), then iOS and Android
   The last found a fault that 634 exact turns had not.
 - `node tools/test.js <ruleset> --digest` before and after: the rulesets you didn't mean to change must give the same digests.
 
-## For Jake to decide
+## Playing a saved game under another version's rules (Jake, 24 Dec 2026)
 
-- Whether a game from one version may be carried on under another's rules. Suggested: no. It isn't what he asked for above, and the remake would have to make up what the file doesn't have (`docs/game-file-20.md`, "Not done: another version's rules").
+Jake: "Rulesets that share assets should be interchangable, but I'm not sure how a game with a tanker could be played in a game without a tanker." So: a saved game always opens in its own rules, and may be switched
+only to rules that have the same things in them (ship types, technologies, alliances, novas and the like). The groups, from the rulesets' own features and ship lists:
+
+| Group | Rules | Why they go together |
+|---|---|---|
+| 2.0 | 1.0, 1.2, 2.0.1, DOS 2.0, Windows 2.0, Amiga | the same four ship types, no Radical research, no alliances, gifts or novas |
+| 3.0.1 | alone | those four ship types, but with Radical research, alliances, gifts, novas and Armageddon |
+| 4.0.5 | Mac, Windows | Dreadnoughts, Tankers and Biologicals as well |
+| 5 | 5.0.5, Palm, iOS, Android | 4.0.5's ships, and stances for fleets |
+
+A game that breaks the other version's limits (more players than it takes: 10 in 1.0, 9 on the Palm) isn't offered that version. 4.0.5 and 5.0.5 have the same ships but are kept apart, as only 5.0.5's fleets have stances: ask Jake before joining them.
+Switching is the remake's own, so it goes under the modern conveniences, its words in all five languages. Job 3 builds it, for the 2.0 group, once its comparisons are done; jobs 1 and 2 then add their own groups. Not started.

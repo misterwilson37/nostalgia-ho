@@ -33,7 +33,7 @@ without the originals' files. The originals' saves used below are in the private
   since 23 Dec 2026** (`js/ho-mac-save.js`).
 - **In the remake:** a file opened in another version's look asks "This game was saved by Spaceward Ho! 2.0 (Windows 3.1). Play it in that version's own look?" (`askLook`, `js/skins/classic/ui.js`). Its own look
   switches the skin and goes on with the game; This look, or closing the box, opens it where you are. The rules are the file's own either way (`dos` or `amiga`).
-- **Not done: another version's rules** (a 2.0 game carried on by 5.0.5's, say). The file has no such thing as Radical research or a nova, so the remake would have to make them up. Jake's to decide.
+- **Not done: another version's rules** (a 2.0 game carried on by 5.0.5's, say). The file has no such thing as Radical research or a nova, so the remake would have to make them up. **Decided 24 Dec 2026 (Jake):** only between rules that have the same things in them; the groups are in `docs/briefs/saved-games.md`. Not built yet.
 
 ## The Mac 1.2F's and 2.0.1's saved games (23 Dec 2026, `js/ho-mac-save.js`)
 
