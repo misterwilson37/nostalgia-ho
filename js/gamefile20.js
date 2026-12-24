@@ -382,8 +382,8 @@ function toGame(HO, buf, opts) {
     // the fleets (NewFleet, MoveShips, GiveFleetPath): one design and a count each. The file holds the player's list, newest first, as
     // the program shows it (the English 2.1 and the German 2.0 list DEMARS 2010's fleets in the file's order, 24 Dec 2026); G.fleets is
     // the oldest first (rs.fleetList turns it round, rules-dos fleetList20), so they go in from the end, as js/ho2-save.js does a PC's
-    const mine0 = G.fleets.length;
-    for (const fl of FL.slice(0, P.nFleets)) {
+    const mine0 = G.fleets.length, byIx = {};
+    for (const [ix, fl] of FL.slice(0, P.nFleets).entries()) {
       const d = p.designs[fl.design]; if (!d || fl.count <= 0) continue;
       const f = { id: G.nextId++, owner: p.id, star: fl.star >= 0 ? fl.star : null, from: null, to: null, dist: 0, prog: 0, ships: { [d.id]: fl.count },
         fuel: Math.max(0, d.R - fl.used), sat: d.type === 'satellite', newThisTurn: false, name: d.name, delayed: false, dest: null, path: null };
@@ -403,9 +403,13 @@ function toGame(HO, buf, opts) {
       // the file keeps the next stop and the destination only; the stops between are planned again at each star, as the original does
       // (CheckFleetDestination; rules-dos replan20, which needs routeTo)
       if (fl.dest >= 0 && f.path) f.routeTo = fl.dest;
-      G.fleets.push(f);
+      G.fleets.push(f); byIx[ix] = f.id;
     }
     G.fleets.push(...G.fleets.splice(mine0).reverse());
+    // the fleet marked at each star (view +0x30, the fleet's number in the list: FUN_00118d1e keeps it while that fleet is there, and
+    // the German 2.0's skin opens the star's list on it, js/skins/amiga/ui.js fleetPanel); -1 for none. Not written back yet: a
+    // remake game writes -1, which the program takes as the star's first fleet
+    V.forEach((v, j) => { if (v.sel >= 0 && byIx[v.sel] != null && p.know[j]) p.know[j].x12.sel = byIx[v.sel]; });
     p.inbox = [];
   });
   // the battles and the reports (23 Dec 2026: until then neither came in)

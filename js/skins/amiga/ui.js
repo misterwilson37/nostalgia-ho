@@ -658,6 +658,9 @@ function scrapValue(G, f) {
   let m = 0; for (const k in f.ships) { const d = HO.getDesign(G, f.owner, +k); if (d) m += HO.designCost(G, d).metal * f.ships[k]; }
   return Math.floor(m * rate + 1e-9);
 }
+let FMARK = { game: null, at: {} }; // (the German 2.0's marked fleet at each star, this game's)
+function markFleet(G, sid, x) { if (sid == null || x.owner !== api().ME) return; if (FMARK.game !== G) FMARK = { game: G, at: {} }; FMARK.at[sid] = x.id; }
+let FSCROLL = null; // (the German 2.0's fleet list: the star it was scrolled for, the marked fleet, the scroll)
 function fleetPanel() {
   const a = api(), G = a.G, ME = a.ME, UI = a.UI, sid = UI.sel;
   const box = el('section', { class: 'am-fleet' });
@@ -668,6 +671,12 @@ function fleetPanel() {
   if (!f && UI.selFleet != null) { const g = G.fleets.find(x => x.id === UI.selFleet && x.owner === ME); if (g) f = g; }
   // (with none chosen, the program has the first of your fleets here selected: its Fuel / Speed / Scrap line and its row lit,
   // Jake's capture 060)
+  // (the German 2.0 keeps a marked fleet for each star, view +0x30, while that fleet stays there: FUN_00118d1e; FUN_00118f68 marks
+  // one as you pick it; a file's marks come in with js/gamefile20.js)
+  if (!f && UI.selFleet == null && de() && sid != null) {
+    const km = (G.players[ME].know || {})[sid], id = (FMARK.game === G && FMARK.at[sid] != null) ? FMARK.at[sid] : km && km.x12 && km.x12.sel;
+    const g = id != null && list.find(x => x.id === id && x.owner === ME && x.to == null); if (g) { f = g; UI.selFleet = g.id; }
+  }
   if (!f && UI.selFleet == null) { const first = list.find(x => x.owner === ME && x.to == null); if (first) { f = first; UI.selFleet = first.id; } }
   const head = el('div', { class: 'am-fhead' });
   if (f && f.owner === ME) {
@@ -687,15 +696,37 @@ function fleetPanel() {
     const moving = mine && (x.to != null || x.dest != null);
     const fit = fits(t, moving ? 'HoBold11' : 'HoFont11', 216) ? '' : ' f9';
     const r = el('div', { class: 'frow am-frow' + (x.id === UI.selFleet ? ' sel' : '') + (mine ? '' : ' enemy') + (moving ? ' moving' : '') + fit, 'data-fleet': x.id, 'data-inbound': inb ? '1' : null,
-      onclick: () => { UI.selFleet = x.id; a.renderPanel(); a.draw(); } }, t);
+      onclick: () => { UI.selFleet = x.id; markFleet(G, sid, x); a.renderPanel(); a.draw(); } }, t);
     r.addEventListener('dblclick', () => { if (mine && !inb && !x.sat && !G.over) a.openSplit(x); });
     r.addEventListener('contextmenu', (e) => { e.preventDefault(); UI.selFleet = x.id; a.renderPanel(); a.draw(); popup(commands(), e.clientX, e.clientY); });
     rows.append(r);
   }
   const wrap = el('div', { class: 'am-fwrap' }, rows, scroller(rows, true));
   box.append(head, wrap);
-  // keep the selected row in view
-  requestAnimationFrame(() => { const s = rows.querySelector('.sel'); if (s) { const o = s.offsetTop - rows.offsetTop; if (o < rows.scrollTop || o + s.offsetHeight > rows.scrollTop + rows.clientHeight) rows.scrollTop = o; } });
+  // keep the selected row in view; in the German 2.0, where the star changes (and on opening a game: FUN_00118cac and FUN_00108d5e,
+  // both by FUN_00118d1e), the list scrolled to the row FUN_00118e38 gives, which counts the fleets here before the marked one from
+  // -1: one row above the marked fleet, and for the first fleet -1, which the program shows at the list's end. CONFIRMED (24 Dec 2026)
+  // on the emulator with DEMARS 2030's three fleets at Gedi: none marked in the file, the first marked and the list at rows 2-3 (the
+  // mark out of sight); the file edited to mark the second, rows 1-2 with the second marked. Not read in the English 2.1.
+  const old = de(), starNow = sid == null ? null : sid, selNow = UI.selFleet;
+  const newStar = old && (!FSCROLL || FSCROLL.game !== G || FSCROLL.star !== starNow);
+  // (the 2.0 draws only the rows from the scroll's top (FUN_00106294): a row scrolled out shows nothing, not even the foot of its
+  // letters, which the remake's rows let run a row past their own)
+  const hideAbove = () => { if (old) for (const r of rows.children) r.style.visibility = r.offsetTop + r.offsetHeight <= rows.scrollTop ? 'hidden' : ''; };
+  rows.addEventListener('scroll', () => { hideAbove(); if (FSCROLL && FSCROLL.star === starNow) FSCROLL.top = rows.scrollTop; });
+  requestAnimationFrame(() => {
+    const s = rows.querySelector('.sel'), rh = rows.firstElementChild ? rows.firstElementChild.offsetHeight : 0;
+    const n = rows.children.length, vis = rh ? Math.floor(rows.clientHeight / rh + 1e-6) : 0;
+    // (the 2.0 scrolls by whole rows: room after the last for the list's end, as Nachrichten has)
+    if (old && rh && n > vis) rows.append(el('div', { class: 'am-nspace', 'aria-hidden': 'true', style: `height:${rows.clientHeight - vis * rh}px` }));
+    if (newStar && s && rh) {
+      const i = [...rows.children].indexOf(s), end = Math.max(0, n - vis);
+      rows.scrollTop = (i - 1 < 0 ? end : Math.min(i - 1, end)) * rh;
+    } else if (old && FSCROLL && FSCROLL.star === starNow && FSCROLL.sel === selNow) rows.scrollTop = FSCROLL.top;
+    else if (s) { const o = s.offsetTop - rows.offsetTop; if (o < rows.scrollTop || o + s.offsetHeight > rows.scrollTop + rows.clientHeight) rows.scrollTop = o; }
+    hideAbove();
+    if (old) FSCROLL = { game: G, star: starNow, sel: selNow, top: rows.scrollTop };
+  });
   return box;
 }
 // where the selected fleet is (FUN_00105e9a, strings 544-547): marked for
