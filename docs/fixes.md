@@ -825,6 +825,10 @@ running out). **Obvious, with nothing in the remake to fix**: the cheating mark
    names with the same first letter and the same length are "the same": with a Weasel in the fleet no Fighter is ever Wraith.
    It moves the dice too, as each refused name is another draw. Found by playing 5.0.5's own saves on in both. *Fix:* the whole
    names (`nameKey505`, `rs.nameByFirst`). iOS steps through the letters (`0x10003d40c`): no fault, no fix; Android goes by iOS here, its own comparison not read.
+14. **`groupNames`: a message to a group says to whom (24 Dec 2026).** The report of a message you sent looks the name up by the
+   player's number (`FUN_1009c240`), but Everyone, Allies and Best Buddies are the numbers after the last player's, so it reads
+   past the list and prints nothing: "You told , “Thank You!””. Seen in the running 5.0.5 (SheepShaver) with a game the
+   remake wrote. *Fix:* the group's name (`canned505`). Palm, iOS and Android are named as before: theirs weren't seen.
 12. **`manualLinks`: the help book's dead links in Help** (added 14 Dec 2026, Jake's decision 2 in
    `docs/translations-notes/HANDOFF.md`; a fix to Help, not to the rules). The help book in the 5.0.5 application
    (`Spaceward Ho!.app/Contents/Resources/Spaceward Ho Help Book/`, February 2003) points two "See Preferences" links in

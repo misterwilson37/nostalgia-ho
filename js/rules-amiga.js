@@ -271,8 +271,26 @@ function reword(G, t, lang) {
   return null;
 }
 
+// ---------- who is out, and who has won (rules-dos checkElimination) ----------
+// CONFIRMED (24 Dec 2026): the German 2.0 marks a player dying (state 5), then out, and names the winner as DOS does
+// (FUN_0011ca36, FUN_0011cd7a), but sends nobody a report of either: its AddReport (FUN_0010e2d8) is never called with
+// the codes 0x36-0x39, though its report window still has their words (strings 623-626) and shows 0x37 and 0x39 in a
+// requester (FUN_0010e7f6 @10e82c, @10e832). The English 2.1 sends all four (FUN_0010f364 with 0x36, 0x37, 0x38, 0x39).
+// DEMARS on Auto Play, 2080 to 2090 in the German 2.0 with dice pinned: André left dying, Pilot the winner, no report of
+// it. So in German (the 2.0's words) the four lines are not sent; in English (the 2.1's) and the remake's languages they are.
+const END_LINES = /^(You have just been eliminated from the game\.|.+ has just been eliminated from the game\.|Congratulations! You have just won the game\.|.+ has just won the game\.)$/;
+function checkEliminationA(G) {
+  if (!(G.opts && G.opts.lang === 'de')) return D.checkElimination(G);
+  const boxes = G.players.filter(p => p.human).map(p => p.inbox || (p.inbox = []));
+  for (const b of boxes) b.push = function (m) { return m && END_LINES.test(m.text) ? this.length : Array.prototype.push.apply(this, arguments); };
+  try { D.checkElimination(G); } finally { for (const b of boxes) delete b.push; }
+}
+
 E.registerRules('amiga', Object.assign({}, D, {
-  duelSeed: null, // (its own way: battleRefight)
+  checkElimination: checkEliminationA,
+  // each duel fought from a seed with the Amiga's generator (rules-dos duelSeed 'amiga': DoOneBattle seeds RND from the record's +0xae,
+  // the clock, @11db2e, @11dca6), so the review is the same fight and js/gamefile20.js can write the battle's record
+  duelSeed: 'amiga',
   label: 'Amiga 2.0 (1994)',
   family: '2.0', edition: { version: '2.0', name: 'Amiga', platform: 'Amiga', year: 1994 }, skins: ['amiga'],
   version: '2.0', platform: 'Amiga', year: 1994,

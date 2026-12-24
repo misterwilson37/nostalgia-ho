@@ -513,7 +513,8 @@ const sayCache = new WeakMap();
 function sayList(list) {
   const esc = (t) => t.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
   return (list || []).map(([from, to]) => ({ to, len: from.length, from: String(from),
-    re: new RegExp('^' + String(from).split(SAY_ARG).map((x, j) => j % 2 ? (x === '%%' ? '%' : /[du]$/.test(x) ? '(-?[\\d,.]+)' : '([\\s\\S]*?)') : esc(x).replace(/([.!?:]) +/g, '$1 +')).join('') + '$') }))
+    // (the curse's two characters as iOS shows them, or as its patch does)
+    re: new RegExp('^' + String(from).split(SAY_ARG).map((x, j) => j % 2 ? (x === '%%' ? '%' : /[du]$/.test(x) ? '(-?[\\d,.]+)' : '([\\s\\S]*?)') : esc(x).replace(/([.!?:]) +/g, '$1 +').replace(/[¥•][ª™]/g, '[¥•][ª™]')).join('') + '$') }))
     // (a sentence's end is one space or more: 4.0.5's buddy report, string 964, has two where the line it says has one)
     .sort((a, b) => b.len - a.len);
 }
@@ -1669,7 +1670,7 @@ function newGame(opts) {
       // does with its own names; in the version's own language both are one)
       const mine = ownRules(G), kind = female ? 'women' : 'men';
       const list = namesFile(G, female ? (mine.femaleNames || DATA.femaleNames) : (mine.maleNames || DATA.maleNames), kind);
-      do { name = pick(G, list) || ('Computer ' + i); } while ((usedNames.has(name) || usedNames.has(gameName(G, name, kind))) && usedNames.size < 40);
+      do { name = pick(G, list) || ('Computer ' + i); } while ((nameIn(G, usedNames, name) || nameIn(G, usedNames, gameName(G, name, kind))) && usedNames.size < 40);
       usedNames.add(name); name = gameName(G, name, kind);
     }
     usedNames.add(name);
@@ -1765,11 +1766,13 @@ function during(what, fn) {
 // A saved game of the originals' still in 2000 (js/ho2-save.js, G.unnamed20): its computers are "Comp 0", "Comp 1" ... and its players' faces not dealt yet; the first
 // End Turn does both (EndTurn @a0004 calls DoGameSolidificationStuff @a49d6 in 2000, Mac 1.2F; the 2.0s the same): each computer a name from the version's list that nobody has, then,
 // for each player, his face swapped with a random player's.
+// a name that a player has already: letter case apart in the PC's 2.0 (Windows @1040:4148: ANSIUPPER and LSTRCMP), letter for letter elsewhere
+const nameIn = (G, used, n) => used.has(n) || (!!namesPC(rules(G)) && [...used].some(u => u.toUpperCase() === n.toUpperCase()));
 function solidify20(G) {
   const mine = ownRules(G), P = (G.order20 || G.players.map(p => p.id)).map((_, n) => G.players[G.order20 ? G.order20.indexOf(n) : n]).filter(Boolean), used = new Set(G.players.filter(p => p.human).map(p => p.name));
   for (const kind of ['men', 'women']) for (const p of P) if (!p.human && !!p.female === (kind === 'women')) {
     const list = namesFile(G, p.female ? (mine.femaleNames || DATA.femaleNames) : (mine.maleNames || DATA.maleNames), kind); let name;
-    do name = pick(G, list); while ((used.has(name) || used.has(gameName(G, name, kind))) && list.some(n => !used.has(n) && !used.has(gameName(G, n, kind))));
+    do name = pick(G, list); while ((nameIn(G, used, name) || nameIn(G, used, gameName(G, name, kind))) && list.some(n => !nameIn(G, used, n) && !nameIn(G, used, gameName(G, n, kind))));
     used.add(name); p.name = gameName(G, name, kind); used.add(p.name);
   }
   for (const p of P) { const q = pick(G, P); [p.face, q.face] = [q.face, p.face]; }
@@ -1796,7 +1799,7 @@ function endTurn(G) {
   // a version whose report window keeps the past reports (rs.reportHistory: 1.2's AddNewMessage @131052 holds 50, and when it is full
   // drops the oldest 10 before it adds one), p.reportLog: what the turn that is ending told each human, to scroll back through
   if (rules(G).reportHistory) for (const p of G.players) if (p.human) { const h = p.reportLog || (p.reportLog = []); for (const m of p.inbox || []) { if (h.length >= rules(G).reportHistory) h.splice(0, 10); h.push(m); } }
-  for (const p of G.players) { p.inbox = []; delete p.scrapGot; }
+  for (const p of G.players) { p.inbox = []; delete p.scrapGot; delete p.at505; }
   const yearBefore = G.year;
   // "Years per turn" (Original rules): one End Turn runs several 10-year
   // turns; the computers only plan on the first and the winner is only
@@ -2362,7 +2365,7 @@ const API = {
   newGame, endTurn, buildShips, yardLeft, unbuildShip, designLimits, designMin, designCost, shipCostNow, canBuildType, findOrCreateDesign, getDesign,
   fleetCount, fleetDesigns, fleetSpeed, fleetMaxRange, fleetHas, fleetKind, fleetLabel, fleetText, fleetWordsText, orderMove, orderPath, cancelMove, canReach, canMerge, queueShips, unqueueShip,
   newFleet, addShipsToStar, mergeFleets, splitFleet, scrapFleet, evacuate, colonies, seenG, seenT, maxPop, planetClass, planetIncome,
-  nowTurn, scrapDesign, liveDesigns, maxHumans, maxPlayers, outfits, isFriend, isAllied, isBuddy, hasColonyAt, designName, namesFile, namesFileAdd, report, setPact, give, surrender, sendChat, sendCanned, graphStanding, deliverCanned, clearCanned, cannedList, cannedSteps, setArmageddon, hostileAt, know, observe, msg, msgAll, humans, starDist, dist, projected, totalChange, compareTable, compareInfo, shipStrength, techSum, score, save, load, borrowLimit, fmt, num, niceNum, niceNumSp, num505, money505, niceShort, moneyNice, moneyNiceSp, changeNice, change505, moneyPalmFull, plainNum, arrivalYear, popNum, currency, euroAfter, sumText, prefs: PREFS,
+  nowTurn, exploreMsg, scrapDesign, liveDesigns, maxHumans, maxPlayers, outfits, isFriend, isAllied, isBuddy, hasColonyAt, designName, namesFile, namesFileAdd, report, setPact, give, surrender, sendChat, sendCanned, graphStanding, deliverCanned, clearCanned, cannedList, cannedSteps, setArmageddon, hostileAt, know, observe, msg, msgAll, humans, starDist, dist, projected, totalChange, compareTable, compareInfo, shipStrength, techSum, score, save, load, borrowLimit, fmt, num, niceNum, niceNumSp, num505, money505, niceShort, moneyNice, moneyNiceSp, changeNice, change505, moneyPalmFull, plainNum, arrivalYear, popNum, currency, euroAfter, sumText, prefs: PREFS,
 };
 if (typeof module !== 'undefined') {
   module.exports = API;

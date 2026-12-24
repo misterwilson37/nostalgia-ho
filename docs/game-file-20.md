@@ -149,7 +149,7 @@ The same promise again: a game begun in the Mac's 4.0.5 or in the remake goes ei
 - **And in the page:** opening a 4.0.5 game in the Windows look put "Welcome back." in place of the year's reports, so a later Export lost them. It opens at the year's reports now, as the program does (`FUN_004714c7`; seen in DOSBox-X).
 - **Checked without it** by `node tools/saves-check.js [turns] --only=405`, 24 more games of all sizes, and the page's Open and Export.
 
-## Mac 5.0.5: the file's layout (24 Dec 2026; read since the same day, not written yet)
+## Mac 5.0.5: the file's layout (24 Dec 2026; read and written since the same day)
 
 From 5.0.5's code and one real game, Jake's of the year 3190 (private repo, `audit/mac-5.0.5/saves/`), which the program opens in SheepShaver, plays a turn of and saves again. One file, type `Ho5D`, creator `Ho5c`, big-endian
 (`tools/extract/ho5save.py` unpacks it). Written by `FUN_100b7974` (the header) and `FUN_1006bde0` (the rest); read by `FUN_100b7bb0` and `FUN_1006c170`.
@@ -164,11 +164,23 @@ From 5.0.5's code and one real game, Jake's of the year 3190 (private repo, `aud
 
 **Read by `js/ho5-save.js`** (File > Open or Import: the file itself, a zip or a disk image; every field's offset is in its comments). The type isn't the `SH5` that `js/ho-mac-save.js` looks for (job 3's file, left as it is), so the page asks
 `js/ho5-save.js` first, which knows a game by its header. Each battle is fought again from its seed: all 187 in Jake's file end as it says (rounds, ships left, people left). The words of the reports are filled in as the program's writer does it
-(`FUN_1009c240`). Two of the file's figures aren't kept by the remake: a player's time bank and the messages written but not sent (the reader says so).
+(`FUN_1009c240`). A player's time bank isn't kept by the remake (the file it came from keeps it); the messages written but not sent are (`p.outbox`).
 
 **Its dice are in the file.** 5.0.5 draws from 5,000 fixed numbers (@100df0d8; `FUN_10054b30`), and the place it has come to is saved with the galaxy (+0x208), so a saved game's next turn is settled: the same file always gives the same turn. The
-numbers are two results each of the standard C `rand()`, from one starting state (all 5,000 checked), so the remake makes them (`js/engine.js` `next5`) and draws from the same place. iOS and Android have the same table. A game begun in the remake
-still has the remake's own dice.
+numbers are two results each of the standard C `rand()`, from one starting state (all 5,000 checked), so the remake makes them (`js/engine.js` `next5`) and draws from the same place. iOS and Android have the same table. A game
+begun in the remake uses them too since 24 Dec 2026 (5.0.5, iOS, Android), its place in them drawn from its seed; the Palm's table hasn't been read.
+
+**Written by `js/ho5-save.js`** (`compose`, `write`; Export > Save for the original Mac game): a disk image with the game on it, or for one too large for a floppy the file in MacBinary. A game that came from a file
+keeps it (`G.file20`), and every byte that nothing changed is the file's own: 175 of 5.0.5's own files come back byte for byte, through the page too. Packed as `FUN_100c02a0` packs (875 player records, the same bytes).
+Tried in the running 5.0.5 (SheepShaver, 24 Dec 2026): a game begun and played to 2120 in the remake opened there and went on to 2240, all 12 turns as in the remake. `tools/saves-check.js --only=original` writes, reads
+and plays on four games begun here (circle, spiral, ring with two people, cluster), 1,110 years each when asked. What a file written from nothing doesn't have as the program would: memory the program never set (the ends of
+names, unused report words), two random numbers it never reads (star +0x11, player +0x90), and statistics it keeps but never shows. **Not tried:** a passworded or network game, more than two people, a file written by 5.0.4.
+
+**5.0.4** (24 Dec 2026): its program was set against 5.0.5's routine by routine (both PEFs' decompiles). Every routine that reads, writes, packs or sums a save is the same, so its files are 5.0.5's and open as such; so are the turn, the battles and
+the computers, but for three guards 5.0.5 added: best buddies share a planet's owner only when it has one (`FUN_10078390`), the "Look at" message clears its scratch record first (`FUN_10078c80`), and a computer's handicap of -1 isn't taken for a limit
+when the winner's report is made (`FUN_1007acf0`). The remake plays them by 5.0.5's rules, with the guards.
+
+**Which report it opens at.** Player +0x154 is the report on the screen when the game was saved, and the program opens there, or at none when all had been read; the page does the same (`at505`).
 
 **Turns compared:** `node tools/save-compare-505.js <year T> <year T+10>`. Jake's game from 3190 to 3200, as SheepShaver played it: 651 fields, all the same, the place in the dice too. (Its computers are all out.) It showed three faults, fixed: a player already out kept a turn's income and interest; the Graph History's record (5.x's own rank and shares, ship power, net income and thinning: `history505`); and a ship type's cost could be a
 dollar off, by the order the sums are done in (`ppcCosts`). **And a game with four computers playing, 2000 to 2830: 83 turns, all the same** (`node tools/save-turns.js 505`; what it showed: `docs/status-505.md` item 21).
@@ -475,7 +487,8 @@ in the private repo, `audit/game-files-20/pinned-16384/`.
 
 | Amiga 2.0, begun from | F | Turns | Fields compared | Differ |
 |---|---|---|---|---|
-| its own DEMARS.HO! of 2010 (the person and one computer), no orders, 2010 to 2100 (a battle at Gedi in 2050) | 16384 | 9 | 9,891 | 1: the defender's metal defence, below |
+| its own DEMARS.HO! of 2010 (the person and one computer), no orders, 2010 to 2100 (a battle at Gedi in 2050) | 16384 | 9 | 9,891 | 0 (24 Dec 2026; until then 1, the person's metal defence, below) |
+| the same, Pilot on Auto Play (state 3: the computer plays both sides), 2010 to 2090 (a battle at Flaff in 2090, André left dying, Pilot the winner) | 16384 | 8 | 9,237 | 2: the class word in a Built report, below (with `--lang=de`) |
 
 What the turns found (24 Dec 2026):
 
@@ -498,10 +511,23 @@ What the turns found (24 Dec 2026):
   every number in use), each side's view of the star given the year, winner and number (kept until the next battle there, as the program keeps them: DEMARS's views of Gedi still held 2050's winner in 2070); DEMARS's record of 2050 comes out the same as the
   original's byte for byte, the numbers DoBattleStage leaves past the list included. The records the file had are kept after their year,
   as the program keeps them (DEMARS's of 2050 was still there in 2080). But in play the remake fights an Amiga duel with its own draws, so
-  it has no seed to write: an Amiga `duelSeed` (rules-dos's switch has 'pc' and 'mac') is needed, job 3's file: given to Jake. The compare
+  it has no seed to write: an Amiga `duelSeed` was needed: rules-dos has it since 24 Dec 2026 (`duelSeed: 'amiga'`: 228 duels, 228 records written, every one the same when fought again), and `js/rules-amiga.js` has still to ask for it (it says null). The compare
   tool fights the duels so, in memory. And MakeResultMessages raises the defender's metal defence
   (+0x4b0: to 70 if it lost, then at least 40, then plus 10 up to +0x4ae) whenever the colony had people, a person's too; rules-dos's
-  `battle20` does it for a computer only (`q.ai.v12`): given to Jake for job 3.
+  `battle20` did it for a computer only; since 24 Dec 2026 a person's battles are kept (`p.def20`) and `rs.metalDef20(ai, lost)` applies them, in `js/ai-12.js` and `js/ho2-write.js`. ~~`js/gamefile20.js` has still to do so as it writes a person's (`aiWords`): until then this one field stays off.~~ Done 24 Dec 2026: the reader keeps a person's record from the file (Auto Play, below), so `battle20` raises it, and the writer applies `p.def20` to a person with none; DEMARS's 2050 agrees. `js/rules-amiga.js` sets `duelSeed: 'amiga'` (24 Dec 2026), so the battles fought in the remake are written out.
+- **Auto Play** (24 Dec 2026). SetCompAttrs (FUN_00110d2a, called @1109cc as each player is made) gives a human a computer's record
+  too, with five research shares of 200, and Auto Play plays from that record (the turn's start @11a16a calls FUN_0011302c with the
+  level 0). The remake made a new one (ai-12 `makeAI`), so its upfront research was 20 where Pilot's is 17; the reader (`js/gamefile20.js`) now
+  keeps a human's record from the file, as `js/ho2-save.js` keeps a PC's. And the German 2.0 sends no report when a player goes or someone
+  wins: FUN_0011ca36 and FUN_0011cd7a set the state and the winner silently, and its AddReport (FUN_0010e2d8) is never called with codes
+  0x36-0x39, though its report window still words them (strings 623-626; 0x37 and 0x39 in a requester, FUN_0010e7f6 @10e82c). The English
+  2.1 sends all four (FUN_0010f364). `js/rules-amiga.js` (`checkEliminationA`) holds them back in German. The compare tool takes
+  `--lang=de` (the game opened in German, the reports compared as shown).
+- **Open: the class word.** Both Amiga versions name a fleet (FUN_00117ac4) with the class word in the singular for any number: the
+  tables for one ship and for more (the 2.0's data 0x2047bf and 0x2047fb) are both filled from string 81 on ("Späher", "Kampfschiff";
+  the 2.1's "Scout", "Fighter", "Colonyship", "Satellite"), and the 2.1's one ship is "One %s (%d/%d) %s" (string 838). The file says
+  "10 Feuer (3/3) Kampfschiff auf Gedi gebaut." where the remake says "Kampfschiffe"; the battle window is the same ("3 Feuer (3/3)
+  Kampfschiff" in the emulator). The German words are in `js/languages.js` (BATTLE_DE, the Amiga's block), which no job owns: asked of Jake.
 
 **Mac 2.0.1, done 24 Dec 2026**, the same way and with the same tool (private repo, `emulators/system75/ho20-pinned/`; the saves, `audit/mac-2.0.1/pinned-2026-12-24/`). 142 turns, about 450,000 fields, all exact in every field compared,
 with the dice at 3000, 8192, 16384, 24576 and 30000: five games of one person and one to five computers, small to large, from 2000 to 2700; three people and two computers; and the 2460 game edited so that nobody has metal or money,
@@ -516,7 +542,7 @@ the same, plays the turn, writes it, and sets every field (about 3,400: money, m
 beside the program's. Three values of F, games from 2010 to 2900, and saves edited for the rare cases (supernovas, deep debt, armageddon, alliances with gifts and messages, surrender, orders): 261 turns, all exact in every field compared.
 The faults it showed: `docs/status-301.md`, "Found by playing the same saves in both". Mac 4.0.5's comparison is below. Two more things of the file: a star's supernova figure 110 is the year it blew up; the graphs' values are signed bytes.
 
-**DOS 2.0, done 24 Dec 2026**, with the same tool, which reads a PC's file too (private repo, `emulators/dosbox/pinned/`): 225 turns, all exact, and Windows 2.0's 230. A duel's seed is the low 16 bits of the record's +0xae. What it found: `docs/dos20-findings.md`, "Found by playing the same saves in both".
+**DOS 2.0, done 24 Dec 2026**, with the same tool, which reads a PC's file too (private repo, `emulators/dosbox/pinned/`): 234 turns, all exact, and Windows 2.0's 235. A duel's seed is the low 16 bits of the record's +0xae. What it found: `docs/dos20-findings.md`, "Found by playing the same saves in both".
 
 **Mac 4.0.5, done 24 Dec 2026.** `tools/save-compare-405.js`, as `tools/save-compare.js` for 3.0.1: a copy of 4.0.5 whose dice always give the same share of their range (`emulators/system75/ho-save/pinned-405/` in the private repo) saves every
 year, Auto Play giving the human's orders; the remake opens each save, plays the turn with its dice pinned the same, and every field of the two files is compared (2,800 to 11,700 a turn), the reports too. **373 turns of
@@ -552,7 +578,7 @@ No name: "Please enter your name and an optional password…" (Windows: a messag
 change is kept. **Preferences** (tried in the running programs, 24 Dec 2026): Mac 4.0.5 changes the password, 7 letters at most; Windows 4.0.5 changes it too, but takes 8 letters where its login takes 7, so a password of 8 locks its owner out of the game (seen; the patch's Preferences takes 7, fix `longPassword`); 3.0.1 shows it and lets a new one be typed, 8 letters at most, but OK never stores it (`doPreferencesDialog` @1443f6; the patch does, fix `prefsPassword`). The passwords are read from the originals' files and written to them (3.0.1 header +0x160 + 9i; 4.0.5 name + 12, **twice**: in the mailbox header at +0x1de + 24i, which the login reads, and in the galaxy's header at +0x10 + 24i, which Preferences shows and at OK writes over the first. Until 24 Dec 2026 the remake wrote only the first, so Preferences in the original showed an empty password and OK wiped it). `rs.login` holds the rule; `askWho` in `js/skins/classic/ui.js` asks; the skins draw the box (`identifyMac`, `identifyDlg`; a skin
 without one gets a plain one). Check: `node tools/login-check.js`. 1.2, 2.0.1, DOS, Windows 2.0 and the Amiga have no `login` yet (jobs 3 and 4): 2.0.1 @101916 and Windows 2.0 `FUN_1050_1d08` ask until 2000 or with several people, 1.2F @1016c2 only while nobody has joined.
 
-**Run them all again after any change to the rules, the engine or the save readers: `node tools/save-turns.js`** (24 Dec 2026; `12`, `mac20`, `301`, `405`, `win405`, `mac401`, `301p`, `405p`, `mac401p`, `win405p`, `301o`, `405o`, `301n`, `405n`, `dos`, `win20` or `505` for one of them; the p's are those of several people, the o's the originals' own games, the n's a network's). It unpacks the kept saves and plays all 2,332 turns, four games at a
+**Run them all again after any change to the rules, the engine or the save readers: `node tools/save-turns.js`** (24 Dec 2026; `12`, `mac20`, `301`, `405`, `win405`, `mac401`, `301p`, `405p`, `mac401p`, `win405p`, `301o`, `405o`, `301n`, `405n`, `dos`, `win20` or `505` for one of them; the p's are those of several people, the o's the originals' own games, the n's a network's). It unpacks the kept saves and plays all 2,467 turns, four games at a
 time, in about a minute, and says which field of which turn differs. A new version's saves are a line in its `SETS`. The originals' files are in the private repo (`audit/mac-1.2F/pinned-2026-12-23/saves.tar.xz`, `audit/mac-2.0.1/pinned-2026-12-24/saves.tar.xz`, `audit/mac-3.0.1/pinned-2026-12-23/saves.tar.xz`, `audit/mac-4.0.5/pinned-2026-12-24/saves.tar.xz`).
 
 ## Open
@@ -572,17 +598,22 @@ time, in about a minute, and says which field of which turn differs. A new versi
   over a marked fleet. Nothing reads it across turns, so a file holds the last plan's leftovers (1 on some fleets at a star). The
   remake keeps it as read for the round trip; its computers use their own mark (`C.used` in `js/ai-12.js`, built the same way).
 - The joined file (4 above) tried in the original.
-- The colony room that the Amiga refused (2 above): why. **Narrowed 24 Dec 2026** from the English 2.1's code: the loader reads
+- ~~The colony room that the Amiga refused (2 above): why.~~ A room above the count opens (24 Dec 2026, below). **Narrowed 24 Dec 2026** from the English 2.1's code: the loader reads
   a player record as one block of the length its header gives (`FUN_0010a7d0` → `FUN_0010b9e4`) and deciphers it by that length
   (`FUN_0010a990`); nothing compares the colony count with the room. The room is used only when the program converts a PC record
   itself (`FUN_0010b46c` → `FUN_0010b35a`, which walks that many slots from +0xef2). So the count of 7 can't be what was refused;
   what DOS left in its unused seventh slot (leftover memory, as in its other empty slots) is the likely cause, not proved. The rule
-  in use (the room as the count unless the file is from the same platform) stands; a file with room 7 and a cleared seventh slot,
-  tried on the emulator, would settle it.
+  in use (the room as the count unless the file is from the same platform) stands. **Tried 24 Dec 2026** (FS-UAE, the English 2.1):
+  MilkyWay at 2460 with player 2's room made 7 for 6 colonies, the seventh slot all zeros (private repo
+  `audit/game-files-20/MWA7.HO!`), opened as "Player 2 in MilkyWay at 2460" and ran Do Turn to 2470; the program saved it with room 7
+  and 7 colonies, the new one in the spare slot (`MWA7-2470-played-by-the-2.1.HO!`, `mwa7-2470-on-the-2.1.png`). So a room above
+  the count is no fault. DOS's own seventh slot is all zeros too, and the writer fills unused room with zeros, so the file refused on
+  23 Dec most likely had the same; it was not kept (the kept `MWA1.HO!` has room 6), and what made the 2.1 refuse it is not known.
+  Either rule gives a file the 2.1 opens; the writer keeps its own.
 - ~~Reports into the remake's inbox~~ read, and the battles, 23 Dec 2026 (above). ~~Multi-star paths written out; what is known of
   other players~~: both settled 23 Dec 2026 ("Not carried yet" and 6 above).
 - Written out after the remake has played a turn: the file keeps the reports it was read with. A remake report holds only its text, so
   writing the remake's own would mean reading each text back into the program's code. ~~Its battles~~ written 24 Dec 2026 for a duel
-  fought from a seed with the Amiga's generator ("Comparing games exactly", the Amiga); in play that waits on an Amiga `duelSeed` in rules-dos.
+  fought from a seed with the Amiga's generator ("Comparing games exactly", the Amiga); ~~in play that waits on `duelSeed: 'amiga'` in `js/rules-amiga.js` (rules-dos can do it since 24 Dec 2026)~~ set 24 Dec 2026.
 - ~~The money gap of $3,915 in one turn~~ found 24 Dec 2026 with fixed dice: the Amiga truncates the logarithm in the income ("Comparing
   games exactly", the Amiga); the fix is in rules-dos's `incomeU`, given to Jake for job 3. The shields level: not seen yet in the fixed-dice turns.

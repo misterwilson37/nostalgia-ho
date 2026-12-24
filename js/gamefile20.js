@@ -369,6 +369,10 @@ function toGame(HO, buf, opts) {
         battle: v.battleYear === G.year, enemyShips: 0, x12: { by: v.battleYear, bw: v.battleWinner, bn: v.battleNo, bwy: v.battleYear, e16: v.e16, e1a: v.e1a, e1e: v.e1e, e22: v.e22, pop: v.pop } };
     });
     // the computers' attributes (SetCompAttrs, player +0x4a4: the names ai-12.js gives them)
+    // a human's too: SetCompAttrs (FUN_00110d2a, called @1109cc as each player is made, FUN_00110780) gives a human the five research
+    // shares of 200, and Auto Play (status 3: the turn's start @11a16a calls the computers' turn FUN_0011302c with the level 0) plays from
+    // that record, never a new one (DEMARS on Auto Play, 2010 to 2020, keeps Pilot's +0x4a6 17, 24 Dec 2026), as js/ho2-save.js does a PC's
+    if (p.human && P.ai.rebuild >= 1 && P.ai.reqInc >= 33000 && P.ai.reqInc <= 37000) p.ai = { v12: true, iq: 0 };
     if (p.ai && p.ai.v12) {
       const w = P.ai.words, at = (off) => w[(off - 0x4ae) / 2];
       Object.assign(p.ai, { rebuild: P.ai.rebuild, upfront: P.ai.upfront, addl: P.ai.addl, reqInc: P.ai.reqInc, colDef: at(0x4ae), metalDef: at(0x4b0),
@@ -578,6 +582,13 @@ function fromRemake(HO, G, le) {
       put(0x4ae, rnd(30, 70)); put(0x4b0, rnd(30, 70)); put(0x4be, rnd(150, 250)); put(0x4bc, rnd(150, 250)); put(0x4c0, rnd(3, 7)); put(0x4c2, 1);
       put(0x4c4, rnd(25, 75)); put(0x4c6, 50); put(0x4c8, rnd(11, 13));
       [0x4b2, 0x4b4, 0x4b6, 0x4b8, 0x4ba].forEach(o => put(o, 200));
+    }
+    // a person with no record in the remake: the battles at its colonies raise its metal for defence as MakeResultMessages does
+    // (@11f53e, rules-dos battle20 keeps them in p.def20), as js/ho2-write.js applies them
+    if (!a && p.def20 && p.def20.length && HO.rules(G).metalDef20) {
+      const t = { metalDef: words[1], colDef: words[0] };
+      for (const lost of p.def20) HO.rules(G).metalDef20(t, !!lost);
+      put(0x4b0, t.metalDef);
     }
     P.ai = { rebuild: head.rebuild, upfront: head.upfront, addl: head.addl, reqInc: head.reqInc, words };
     // the view

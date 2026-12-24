@@ -2175,8 +2175,10 @@ function originalLook(m) {
       .filter(o => o.look && o.len > 8).sort((a, b) => b.len - a.len);
   }
   const t = String(m.text || '').replace(/(\S) {2,}/g, '$1 '); // (4.0.5 puts three spaces after a sentence: "Congratulations, Jake!   Your population …")
-  const hit = LOOKS.find(o => o.re.test(t)) || meaning20(t);
+  let hit = LOOKS.find(o => o.re.test(t)) || meaning20(t);
   if (!hit) return null;
+  // ("You now have ... Technology (3).", 1142 to 1146, is only how 1003 to 1007 are worded: the report's number, so its picture and sound, are theirs, FUN_1009c240)
+  if (hit.i >= 142 && hit.i <= 146) hit = { i: hit.i - 139, look: (HO.DATA.reportLook || [])[hit.i - 139] || hit.look };
   let [pic, snd] = hit.look;
   const id = 1000 + hit.i;
   if (snd === 'explore') snd = m.explore === 'good' ? 6000 : m.explore === 'mediocre' ? 6002 : 6001;
@@ -3013,7 +3015,8 @@ function addTurnNotes(p) {
   const ownHints = HO.rules(G).hintTexts;
   // one a 10-year step (report 500, sent on every step of the turn: 20, 30 or 50 years a turn give 2, 3 or 5)
   const steps = HO.feature(G, 'yearsPerTurn') ? Math.max(1, Math.round((G.opts.yearsPerTurn || 10) / 10)) : 1;
-  if (Prefs.hints && ownHints && ownHints.length) for (let i = 0; i < steps; i++) p.inbox.push({ text: ownHints[Math.floor(Math.random() * ownHints.length)], icon: HO.rules(G).hintIcon || 'm9024', quiet: true, hint: true }); // (rs.hintIcon: report 500's own picture where it was read)
+  const years = HO.rules(G).hintAfterYear ? p.inbox.map((m, i) => /^Year \d+:$/.test(m.text) ? i + 1 : 0).filter(Boolean).slice(-steps) : []; // (5.0.5: each step's right after its "Year", FUN_10072a10)
+  if (Prefs.hints && ownHints && ownHints.length) for (let i = steps - 1; i >= 0; i--) p.inbox.splice(years[i] || p.inbox.length, 0, { text: ownHints[Math.floor(Math.random() * ownHints.length)], icon: HO.rules(G).hintIcon || 'm9024', quiet: true, hint: true }); // (rs.hintIcon: report 500's own picture where it was read)
   else if (Prefs.hints && HO.rules(G).hints !== false && G.turn % 7 === 3 && (HO.DATA.hints || []).length) { const h = HO.DATA.hints; p.inbox.push({ text: h[G.turn % Math.min(h.length, 40)], icon: 'm9024', quiet: true }); }
   if (!p.inbox.length) p.inbox.push({ text: `Year ${G.year}. Nothing much happened.`, icon: 'm9024', quiet: true });
 }
@@ -6384,7 +6387,7 @@ function crossing(x, go) {
 function macFile(u, name, next, more) { // next(null): not a Mac's (or Windows 4.0.5's); more: the files chosen with it, [{ name, data }]
   // (5.0.5's: js/ho5-save.js)
   window.HO5SAVE.find(u, name, window.HOMACSAVE.files).then(r => r.games.length ? r : window.HOMACSAVE.find(u, name, more)).then(({ games, problem }) => {
-    const open = (x) => crossing(x, (x2, own) => { UI.ownLook = !!own; opened(x2, x2 !== x); }), opened = (x, crossed) => { let g; try { g = (x.game.ho5 ? window.HO5SAVE : window.HO2SAVE).convert(x.game, { name: lsGet('ho5.name') || '' }).G; } catch (e) { console.warn(e); toast(e.empty ? 'Nobody has joined the game in that file yet. Join it in the original first.' : 'That file isn’t a saved game this remake can read.'); return; } (x.game.ho5 ? Promise.resolve() : withFile(g, x.file)).then(() => next(HO.save(g), x.game.ho5 ? 'mac50' : x.game.rules === '12' ? 'mac12' : x.game.rules === '301' ? 'mac301' : x.game.rules === 'mac405' ? 'mac405' : x.game.rules === '405' ? 'win405' : 'mac20')); if (x.game.sh4 && !x.game.history && x.year > 2000 && !crossed) toast(x.game.rules === '405' ? 'The game’s battles and graphs weren’t found: they are in its History file. Choose both files together, or a zip of the two.' : 'The game’s battles and graphs weren’t found: they are in its History file. Open the disk both files are on, or a zip of the two.'); };
+    const open = (x) => crossing(x, (x2, own) => { UI.ownLook = !!own; opened(x2, x2 !== x); }), opened = (x, crossed) => { let g; try { g = (x.game.ho5 ? window.HO5SAVE : window.HO2SAVE).convert(x.game, { name: lsGet('ho5.name') || '' }).G; } catch (e) { console.warn(e); toast(e.empty ? 'Nobody has joined the game in that file yet. Join it in the original first.' : 'That file isn’t a saved game this remake can read.'); return; } (x.game.ho5 ? window.HO5SAVE.keep(g, x.file, { name: lsGet('ho5.name') || '' }).catch((e) => console.warn(e)) : withFile(g, x.file)).then(() => next(HO.save(g), x.game.ho5 ? 'mac50' : x.game.rules === '12' ? 'mac12' : x.game.rules === '301' ? 'mac301' : x.game.rules === 'mac405' ? 'mac405' : x.game.rules === '405' ? 'win405' : 'mac20')); if (x.game.sh4 && !x.game.history && x.year > 2000 && !crossed) toast(x.game.rules === '405' ? 'The game’s battles and graphs weren’t found: they are in its History file. Choose both files together, or a zip of the two.' : 'The game’s battles and graphs weren’t found: they are in its History file. Open the disk both files are on, or a zip of the two.'); };
     if (problem) return toast(MACWHY[problem]);
     if (!games.length) return next(null);
     if (games.length === 1) return open(games[0]);
@@ -6701,7 +6704,7 @@ function pwManual() {
 // copy, and an imported one opens as a local game.
 function exportGame() {
   if (!G) { toast('Start or continue a game first, then export it.'); return; }
-  if (!G.gameId) G.gameId = Date.now();
+  if (!G.gameId) G.gameId = Date.now(); noteReport505();
   const text = HO.save(G), name = gameFileName({ galaxy: (G.opts && G.opts.galaxy) || 'Milky Way', year: G.year });
   const done = (out, locked) => {
     closeModal(); downloadText(out, name);
@@ -6735,7 +6738,13 @@ function exportGame() {
       closeModal(); downloadBytes(bytes, galaxy.toUpperCase() + '.HO!');
       toast('Saved as an Amiga game file: the Amiga’s Spaceward Ho! 2.1 opens it.');
     } }, 'Save as an Amiga game file (.HO!)')) : null,
-    // the game as a saved game of the program itself: Mac 1.2, 2.0.1, 3.0.1 and 4.0.5's on a disk image, DOS and Windows 2.0's NAME.HO!, Windows 4.0.5's two files in a zip (js/ho2-write.js, docs/game-file-20.md)
+    // the game as a saved game of the program itself: Mac 1.2, 2.0.1, 3.0.1, 4.0.5 and 5.0.5's (js/ho5-save.js) on a disk image, DOS and Windows 2.0's NAME.HO!, Windows 4.0.5's two files in a zip (js/ho2-write.js, docs/game-file-20.md)
+    G.rules === 'original' ? el('p', { class: 'note' }, el('button', { type: 'button', class: 'quiet', onclick: () => {
+      window.HO5SAVE.write(G, window.HOMACSAVE).then((o) => {
+        closeModal(); downloadBytes(o.bytes, o.name);
+        toast(o.warn.length ? 'Saved for the original, but it has no words for some of your reports, so they were left out.' : o.big ? 'Saved for the original as a MacBinary file, as the game is too large for a floppy disk: unpack it in a Mac emulator, then open the game with Spaceward Ho! 5.0.5.' : 'Saved for the original: open the disk in a Mac emulator, then the game with Spaceward Ho! 5.0.5.');
+      }, (e) => { console.warn(e); toast('This game couldn’t be written as the original’s saved game.'); });
+    } }, 'Save for the original Mac game (a disk image)')) : null,
     window.HO2WRITE && window.HO2WRITE.KINDS[G.rules] ? el('p', { class: 'note' }, el('button', { type: 'button', class: 'quiet', onclick: () => {
       const pc = G.rules === 'dos';
       window.HO2WRITE.write(G, { win: document.documentElement.dataset.os === 'win31' }).then((o) => {
@@ -7643,7 +7652,7 @@ function newGameDialog() {
   const kindOf = (id) => KIND[id] || FAM_KIND[famKey(familyOf(id))] || null;
   // the rating: the edition's own difficulty, else its version's
   const rater = (id, k) => (HO.RULESETS[id] && HO.RULESETS[id].difficulty) ? HO.RULESETS[id] : HO.RULESETS[k];
-  const origOpts = (d) => ({ computers: d.computers === 'any' ? 4 : +d.computers, iqNum: +d.o_iq, start: d.start, cstart: d.o_cstart, shape: d.o_shape, size: +d.o_size, density: +d.o_density, buddies: !!d.buddies, yearsPerTurn: +d.o_years });
+  const origOpts = (d) => ({ computers: d.computers === 'any' ? 4 : +d.computers, iqNum: +d.o_iq, start: d.start, cstart: d.o_cstart, shape: d.o_shape, size: ((r) => r && r.gameSize ? r.gameSize(+d.o_size) : +d.o_size)(HO.RULESETS[d.rules]), density: +d.o_density, buddies: !!d.buddies, yearsPerTurn: +d.o_years });
   let humansLimit = null;
   // choosing more people than the edition allows: the program's own refusal (CreateNewPlayer @1220e0, ALRT 3370), and the choice goes back
   for (const ev of ['input', 'change']) f.querySelector('select[name=humans]').addEventListener(ev, (e) => {
@@ -7885,6 +7894,8 @@ function continueGame(resumed) {
     // the Macs' 1.2 and 2.0.1 too (InitAnnouncements @1310dc and @131044; seen in 2.0.1 in Basilisk II, 23 Dec 2026), and shows none in a year without one, the first
     // the Amiga's 2.0 and 2.1 the same (seen in FS-UAE, the German 2.0 opening DEMARS at 2010, 24 Dec 2026)
     if (['dos', 'amiga', '12', 'mac20'].includes(HO.rules(G).id)) { showMessages(); if (!me().inbox.some(m => /updated to the year/.test(m.text))) { UI.msgIdx = UI.inbox.length; renderMsg(); } if (T.gameLoaded) T.gameLoaded(resumed === true); return; }
+    // 5.0.5 at the report that was on the screen when the game was saved, or at none when all had been read (player +0x154, which FUN_1009be80 draws; seen opening three games in SheepShaver, 24 Dec 2026)
+    if (HO.rules(G).id === 'original' && me().inbox.length) { showMessages(); if (me().at505) { UI.msgIdx = Math.max(UI.msgIdx, Math.min(me().at505, UI.inbox.length)); renderMsg(); } if (T.gameLoaded) T.gameLoaded(resumed === true); return; }
     // Mac 3.0.1 and 4.0.5 from this year's "Year %d:" on, in 2000 from the first (InitAnnouncements @161828 with FindDateMessageNumber @162308; 4.0.5's @151efa, @152974;
     // seen in 3.0.1 in Basilisk II, 23 Dec 2026), and Windows' 4.0.5 (FUN_004714c7; seen in DOSBox-X, 24 Dec 2026)
     const mac3 = ['301', 'mac405', '405'].includes(HO.rules(G).id) && me().inbox.length;
@@ -7896,10 +7907,13 @@ function continueGame(resumed) {
 // Opening a player (3.0.1's and 4.0.5's OpenPlayer: a new turn, a saved game, a seat taken): the planet list is sorted when the Preferences' Automatically
 // Sort Planet List is on (rs.openPlayer, js/rules-301.js). Not in an online game, whose turn is played from everyone's orders.
 function openPlayer() { const rs = G && HO.rules(G); if (rs && rs.openPlayer && !G.online && !G.over) rs.openPlayer(G, me(), Prefs.sortPlanets !== false); }
+// 5.0.5 saves which report is on the screen (player +0x154)
+function noteReport505() { const p = G && !G.online && HO.rules(G).id === 'original' && me(); if (p && UI.inbox && UI.inbox.length === p.inbox.length && UI.inbox[0] === p.inbox[0]) { if (UI.msgIdx) p.at505 = UI.msgIdx; else delete p.at505; } }
 // urgent (End Turn): the account's copy goes now, not within the minute
 function save(urgent) {
   if (!G || looking()) return; // (a turn already ended: nothing done since is kept)
   if (!G.online && me() && HO.rules(G).noteOrders) HO.rules(G).noteOrders(G, me());
+  noteReport505();
   // T.onSave(): a skin shows its saving panel when the turn's copy goes (the Amiga's "Neuer Spielstand wird gespeichert")
   if (urgent === true && T.onSave) try { T.onSave(); } catch (e) { /* (a skin's panel never stops a save) */ }
   // every game has an id (its creation time), which names its slot in Saved

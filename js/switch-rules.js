@@ -18,6 +18,7 @@
   const GROUPS = [
     { id: '2.0', rules: ['10', '12', 'mac20', 'dos', 'amiga'], stop: null, adopt: adopt20 }, // ('dos' is Windows 2.0's rules too; 3.0.1 has Radical, alliances, gifts and novas, so it stays by itself)
     { id: '4.0.5', rules: ['mac405', '405'], stop: null, adopt: adopt405 },
+    { id: '5', rules: ['original', 'palm', 'ios', 'android'], stop: stop5, adopt: adopt5 }, // (4.0.5 has the same ships, but no stances for fleets, so it is kept apart)
   ];
 
   // 1.0, 1.2, 2.0.1, DOS and Windows 2.0, Amiga 2.0: one record of the game in all of them (js/rules-dos.js, which the others are built on)
@@ -37,6 +38,17 @@
   function adopt405(G, from, to) {
     if (to === '405' && G.v401) { delete G.v401; G.was401 = true; }
     if (to === 'mac405' && G.was401) { delete G.was401; G.v401 = true; }
+  }
+
+  // 5.0.5, Palm, iOS, Android: one program, and one record of the game (js/rules-original.js, which the others are built on). The Palm's galaxies stop at
+  // 90 stars (rs.maxStars). Only the Palm hasn't the 5,000 fixed dice: the place in them is put by for the way back, and a game from the Palm begins them as a new game does
+  function stop5(G, to) {
+    const n = E.RULESETS[to].maxStars;
+    return n && G.stars.length > n ? ['It takes %d stars at most.', n] : null;
+  }
+  function adopt5(G, from, to) {
+    if (to === 'palm') { if (G.die5 != null) { G.die5Was = G.die5; delete G.die5; } }
+    else if (G.die5 == null) { G.die5 = G.die5Was != null ? G.die5Was : (G.rs >>> 0) % 5000; delete G.die5Was; }
   }
 
   const groupOf = (id) => GROUPS.find(g => g.rules.includes(id)) || null;

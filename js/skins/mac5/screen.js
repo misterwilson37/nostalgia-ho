@@ -1095,12 +1095,17 @@ const REP_MASKED = new Set(['m9000', 'm9001', 'm9002', 'm9003', 'm9004', 'm9006'
 const yearOf = (m) => { const t = String(m.text || ''); const y = m.icon === 'm9024' && m.quiet && t.match(/\b(\d{4})\b/); return y ? y[1] : null; };
 function entry(m, more) {
   const a = A(), e = document.createElement('div'); e.className = 'm5rep';
-  const ic = a.msgIconEl ? a.msgIconEl(m) : null;
-  if (ic) { ic.classList.add('m5ric'); const k = ic.tagName === 'IMG' && (ic.getAttribute('src') || '').match(/sprites\/(m9\d{3})\.png$/); if (k && REP_MASKED.has(k[1])) ic.src = `assets/skins/mac5/rep/${k[1]}.png`; e.append(ic); }
-  const y = yearOf(m);
+  const y = yearOf(m), ic = a.msgIconEl && !y ? a.msgIconEl(m) : null; // (a year is its digits alone, FUN_100b9530; seen in SheepShaver, 24 Dec 2026)
+  if (ic) { ic.classList.add('m5ric'); const face = !/\/m9\d{3}\.png/.test(ic.getAttribute('src') || '');
+    // each picture at its own size (FUN_100b9530); a hat in a square of 50, 2 left and 3 up (FUN_1008fbe0)
+    if (face) ic.classList.add('m5rface');
+    else { const size = () => { if (ic.naturalWidth) { ic.style.width = `calc(${ic.naturalWidth} * var(--u))`; ic.style.height = `calc(${ic.naturalHeight} * var(--u))`; } }; ic.addEventListener('load', size); size(); }
+    const k = ic.tagName === 'IMG' && (ic.getAttribute('src') || '').match(/sprites\/(m9\d{3})\.png$/); if (k && REP_MASKED.has(k[1])) ic.src = `assets/skins/mac5/rep/${k[1]}.png`; e.append(ic); }
   if (y) { const d = document.createElement('div'); d.className = 'm5year'; d.setAttribute('aria-label', y);
     for (const ch of y) { const i = document.createElement('i'); i.style.backgroundPosition = `calc(${-24 * +ch} * var(--u)) 0`; d.append(i); } e.append(d); }
   else { const t = document.createElement('div'); t.className = 'm5rtext'; { const w = H().say(a.G, m.text); t.textContent = a.degText ? a.degText(w) : w; } e.append(t); }
+  // (a technology's new level over its picture: Geneva 16 bold, black and then red a pixel up and left)
+  { const n = !y && m.tech && (/^You now have .*\((\d+)\)\.$/.exec(m.text) || /^Your .* Technology has reached level (\d+)\.$/.exec(m.text)); if (n) { const l = document.createElement('div'); l.className = 'm5rlev'; l.textContent = n[1]; e.append(l); } }
   if (more) { const mo = document.createElement('div'); mo.className = 'm5more'; mo.textContent = TL('more...'); e.append(mo); }
   return e;
 }
@@ -1126,6 +1131,8 @@ function history(inbox) {
   inbox.forEach((m) => { const e = entry(m, false); e.addEventListener('pointerdown', () => e.classList.add('m5inv')); e.addEventListener('pointerleave', () => e.classList.remove('m5inv'));
     e.addEventListener('click', () => { e.classList.remove('m5inv'); const a = A(); if (a.reportAction) a.reportAction(m); }); list.append(e); });
   w.hidden = !(HIST.shown && mapOn());
+  // (a game opened or a turn ended: at the newest, as seen in SheepShaver, 24 Dec 2026; a click on the bubble leaves it where it is)
+  const now = [A().G && A().G.gameId, A().G && A().G.year, inbox.length].join(); if (HIST.at !== now) { HIST.at = now; const end = () => { list.scrollTop = list.scrollHeight; }; end(); requestAnimationFrame(end); }
   return w;
 }
 const HIST = { shown: true };
@@ -1154,7 +1161,7 @@ T.m5history = (on) => { HIST.shown = on == null ? !HIST.shown : !!on; const w = 
 const prevAfterMsg = T.afterMsg;
 T.afterMsg = (box, info) => {
   if (prevAfterMsg) prevAfterMsg(box, info);
-  // (rs.reportHistory: 5.0.5 keeps the past years' reports in it too, AddNewMessage FUN_10071180; where it scrolls the list isn't read)
+  // (rs.reportHistory: 5.0.5 keeps the past years' reports in it too, AddNewMessage FUN_10071180)
   { const a = A(), me = a && a.me && a.me(); history(((a && a.G && H().rules(a.G).reportHistory && me && me.reportLog) || []).concat(info.inbox || [])); }
   if (!mapOn()) return;
   // the bubble: the current report in 5.0.5's drawing, over the page's card (which keeps its click: the next report)

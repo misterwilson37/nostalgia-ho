@@ -515,7 +515,7 @@ rs.patchVersion = '1.0.4.1'; // the Palm program's own version is 1.0.4
 // the unofficial 1.0.4.1 patch (docs/fixes.md, "Palm"): 5.0.5's fixes where the
 // Palm code is the same (interest FUN_00050ed4; the computers are 5.0.5's), and
 // its own: the missing ship pictures (the Palm skin draws them)
-rs.fixes = O.fixes.filter(f => f.id !== 'twentyPlayers' && f.id !== 'manualLinks').concat([ // (the Palm's own palmHotSeat lifts its limits; manualLinks: 5.0.5's help book, not the Palm's)
+rs.fixes = O.fixes.filter(f => f.id !== 'twentyPlayers' && f.id !== 'groupNames' && f.id !== 'manualLinks').concat([ // (the Palm's own palmHotSeat lifts its limits; manualLinks: 5.0.5's help book, not the Palm's)
   { id: 'palmMessages', title: 'No more than three messages a turn',
     text: 'The game keeps room for three messages a turn, and the computers never send more, but nothing stopped you sending a fourth: it was written over your gifts for the turn and past the space the End Turn keeps for each player. The patch stops at three, as the Mac game did.' },
   { id: 'palmHotSeat', title: 'Several people can play on one device', maxHumans: 20, maxPlayers: 20, outfits: 20,
