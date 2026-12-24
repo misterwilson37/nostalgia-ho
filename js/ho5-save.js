@@ -61,7 +61,7 @@ const R = {
   0x3f0: ['', m('m9010')], 0x454: ['A', m('m9046', 7007)], 0x455: ['', m('m9018', 7007)], 0x456: ['', m('m9047', 7007)], 0x457: ['', m('m9049', 7007)], 0x458: ['', m('m9026', 7007)], 0x45c: ['', m('m9046', 7007)], 0x45d: ['', m('m9044', 7007)], 0x45e: ['', m('m9045', 7007)],
   0x45f: ['', m('m9041', 7007)], 0x460: ['', m('m9014', 7007)], 0x461: ['', m('m9039', 7007)], 0x462: ['', m('m9048', 7007)], 0x463: ['', m('m9047', 7007)], 0x464: ['P', m('m9040', 7007)], 0x465: ['N', m('m9048', 7007)],
   0x466: ['', m('m9010', 0, quiet)], 0x467: ['S', m('m9020', 0, quiet)], 0x468: ['', m('m9020', 7020)], 0x469: ['', m('p3030', 2000)], 0x46a: ['', m('m9020', 7020)], 0x46b: ['', m('m9020', 2001)], 0x46c: ['', m('m9014')], 0x46d: ['', m('m9036', 8000)], 0x46e: ['', m('m9036')], 0x46f: ['', m('m9036', 2001)],
-  0x470: ['P', m('m9036')], 0x471: ['P', m('m9036')], 0x472: ['NS', m('m9014')], 0x473: ['PN', m('m9030', 7019)], 0x475: ['pT', m('m9024')], 0x47b: ['PN', m('m9048', 7015)], 0x47c: ['PN', m('m9046', 7015)], 0x47d: ['pS', m('m9031', 7015)], 0x47e: ['S', m('m9038')], 0x480: ['TS', m('m9038', 0, quiet)], 0x481: ['Ths', m('m9038', 0, quiet)], 0x482: ['NS', m('m9021')], 0x484: ['TS', m('m9038')], 0x485: ['S', m('m9010')], 0x486: ['S', m('m9010', 0, quiet)],
+  0x470: ['P', m('m9036')], 0x471: ['P', m('m9036')], 0x472: ['NS', m('m9014')], 0x473: ['PN', m('m9030', 7019)], 0x474: ['K', m('m9034', 7020)], 0x475: ['pT', m('m9024')], 0x47b: ['PN', m('m9048', 7015)], 0x47c: ['PN', m('m9046', 7015)], 0x47d: ['pS', m('m9031', 7015)], 0x47e: ['S', m('m9038')], 0x480: ['TS', m('m9038', 0, quiet)], 0x481: ['Ths', m('m9038', 0, quiet)], 0x482: ['NS', m('m9021')], 0x484: ['TS', m('m9038')], 0x485: ['S', m('m9010')], 0x486: ['S', m('m9010', 0, quiet)],
 };
 // the messages (0x40f to 0x41c) and what the sender is told of each (0x10 more)
 const SAID = { 0x40f: 'pS', 0x410: 'pS', 0x411: 'pG', 0x412: 'pG', 0x413: 'pS', 0x414: 'p', 0x415: 'p', 0x416: 'pS', 0x417: 'p', 0x418: 'p', 0x419: 'p', 0x41b: 'pPB', 0x41c: 'pS', 0x41e: 'pT' };
@@ -74,10 +74,11 @@ const hints = () => now === 'palm' ? PALM3.concat(RS().hintTexts) : /^(ios|andro
 // (iOS and Android put every report's words through their own: straight quotes, their "™" and "•", their millions; rs.msgText)
 const inWords = (G, t) => RS().msgText ? RS().msgText(G, t) : t;
 function reportOf(X, p, r) { const q = wordsOf(X, p, r); return q && [inWords(X.G, q[0]), q[1]]; }
+const KINDS = ['Range', 'Speed', 'Weapons', 'Shields', 'Mini', 'Radical']; // (STR# 6001, 4 to 9: the demo's 0x474)
 function wordsOf(X, p, r) {
   const d = view(r), G = X.G, code = d.getInt16(0), a = d.getInt16(2), b = d.getInt32(4), num = (n) => HO.num505(n), who = (n) => G.players[X.to(n)], star = (n) => G.stars[n], c = (k) => d.getInt16(8 + 2 * k), metal = (k) => num(c(k) * 32768 + c(k + 1));
-  if (code === 500) return hints()[a - 1] ? [hints()[a - 1], { icon: 'm9049', quiet: true, hint: true }] : null; if (code === 1000 || code === 1002) return [HO.report(code - 999), { icon: code === 1000 ? 'm9031' : 'm9032', sound: 7001 }];
-  if (code === 0x43d) { const k = TECHS[a]; return k ? [`Your ${{ range: 'Range', speed: 'Speed', weapons: 'Weapons', shields: 'Shields', mini: 'Miniaturization' }[k]} technology just jumped to ${b}.`, { icon: 'm900' + [5, 6, 7, 8, 3][a], sound: 7007, tech: k }] : null; }
+  if (code === 500) return hints()[a - 1] ? [hints()[a - 1], { icon: 'm9049', quiet: true, hint: true }] : null; if (code >= 1000 && code <= 1002) return [HO.report(code - 999), { icon: ['m9031', 'm9033', 'm9032'][code - 1000], sound: 7001 }]; // (1001: the demo's credit, FUN_1009d670)
+  if (code === 0x43d) { const k = TECHS[a]; return k ? [`Your ${KINDS[a]} technology just jumped to ${b}.`, { icon: 'm900' + [5, 6, 7, 8, 3][a], sound: 7007, tech: k }] : null; }
   if (code >= 0x3eb && code <= 0x3ef && a < 21) return [HO.report(code - 0x3eb + 0x476 - 999, (HO.DATA.techNames[TECHS[code - 0x3eb]] || [])[a - 1] || String(a), String(a)), { icon: 'm900' + [5, 6, 7, 8, 3][code - 0x3eb], tech: TECHS[code - 0x3eb] }];
   if (code >= 0x3eb && code <= 0x3ef) return [HO.report(code - 999, String(a)), { icon: 'm900' + [5, 6, 7, 8, 3][code - 0x3eb], tech: TECHS[code - 0x3eb] }];
   const s = star(a), at = s ? { star: s.id } : null;
@@ -100,7 +101,7 @@ function wordsOf(X, p, r) {
     const sid = k === 'S' ? a : k === 's' ? b & 0xffff : k === 'h' ? b >>> 16 : null; if (sid != null) { const q = star(sid); if (!q) bad = true; else if (!first) first = { star: q.id }; return q ? q.name : ''; }
     if ('PpQ'.includes(k)) { const q = who(k === 'P' ? a : k === 'p' ? b : c(0)) || (k === 'p' && code >= 0x41f && code <= 0x42e && b >= X.nP && b < X.nP + 3 ? { name: now !== 'original' || HO.fixed(G, 'groupNames') ? GROUPS[b - X.nP] : '' } : k === 'p' && code === 0x429 && b === -1 ? { name: '' } : null); if (!q) bad = true; return q ? q.name : ''; }
     if (k === 'G') { if (a === X.nP) return 'You'; if (a === -1) return 'No One'; const q = who(a); if (!q) bad = true; return q ? q.name : ''; } if (k === 'B') { const q = star(c(0)); if (!q) bad = true; return q ? q.name : ''; }
-    return k === 'N' ? num(b) : k === 'A' ? num(a) : k === 'W' ? String(a) : k === 'L' ? String(b) : k === 'D' ? num(c(0)) : k === 'T' ? cstr(r, 8, 0x28) : '';
+    return k === 'N' ? num(b) : k === 'A' ? num(a) : k === 'W' ? String(a) : k === 'L' ? String(b) : k === 'D' ? num(c(0)) : k === 'K' ? KINDS[a] || '' : k === 'T' ? cstr(r, 8, 0x28) : '';
   });
   // (a ready-made message sent to a group: which one, 0 everyone, 1 allies, 2 best buddies; the words leave it out, 4.0.5's file wants it: SEATNAMES, js/ho4-save.js)
   const group = !SAID[code] && code >= 0x41f && code <= 0x42e && b >= X.nP && b < X.nP + 3 ? { own: [b - X.nP] } : null;
@@ -127,6 +128,7 @@ function convert(M, opts = {}) {
   const name = (i) => cstr(P5[i].b, 0, 0x20), flags = O.getInt32(0x3c), O1 = (o) => F.options[o - 0x20], persons = seats.map(i => ({ name: name(i) || opts.name || 'Player', female: P5[i].c(0x28) === 0 }));
   const levels = (n) => n === 9 ? 'iq' : LEVELS[n - 1];
   const G = HO.newGame({ seed: 1, rules: now, size: 'medium', shape: 'random', computers: Math.max(nP - F.people, persons.length < 2 ? 1 : 0), humans: persons }); G.players.length = nP;
+  if (O1(0x60)) G.demo505 = true; // (the demo made it: FUN_100b0bc0; its caps, js/rules-original.js research505)
   Object.assign(G.opts, { galaxy: cstr(F.options, 4, 0x30), seed: O.getInt32(0) >>> 0, shape: SHAPES[O1(0x56) - 1] || 'random', size: O1(0x57), density: O1(0x58), iqNum: O1(0x59), cstart: levels(O1(0x5a)), start: LEVELS[P5[seats[0]].c(0x29) - 1] || 'normal',
     alliances: bit(flags, 0), novas: bit(flags, 1), luck: bit(flags, 2), buddies: bit(flags, 5), yearsPerTurn: Math.max(10, O1(0x62)), computers: nP - F.people, humans: persons, hints: true });
   if (O.getInt16(0x44) > 0 && now !== 'palm') /* (the Palm's 7,200 counts nothing) */ G.opts.timeLimit = O.getInt16(0x44); else delete G.opts.timeLimit;
@@ -175,9 +177,9 @@ function convert(M, opts = {}) {
     // what the player knows of each star: seen +0, metal +4, gravity +8, temperature +0xa, a battle +0xc and its number +0x12, people +0x14, what a computer reckons there +0x18 to +0x24, its owner +0x29
     p.know = {};
     R.q.stars.forEach((b, q) => {
-      const d = view(b), y = d.getInt32(0), been = y >= 2000, owner = d.getInt8(0x29), by = d.getInt32(0xc);
-      p.know[q] = { explored: been, owner, pop: d.getInt32(0x14) / 1000, metal: been ? d.getInt32(4) : 0, g: been ? d.getInt16(8) / 100 : 0, t: been ? d.getInt16(0xa) / 10 : 0, seen: been ? (y - 2000) / 10 : -1, battle: by >= 2000 && by > y, enemyShips: 0, nova: G.stars[q].nova, est: { by, e16: d.getInt32(0x18), e1a: d.getInt32(0x1c), e1e: d.getInt32(0x20), e22: d.getInt32(0x24) } };
-      if (by) p.know[q].by505 = by; if (owner === i && G.stars[q]) p.know[q].pop = G.stars[q].pop;
+      const d = view(b), y = d.getInt32(0), been = y >= 2000, held = been || y === -1, owner = d.getInt8(0x29), by = d.getInt32(0xc);
+      p.know[q] = { explored: been, owner, pop: d.getInt32(0x14) / 1000, metal: held ? d.getInt32(4) : 0, g: held ? d.getInt16(8) / 100 : 0, t: held ? d.getInt16(0xa) / 10 : 0, seen: been ? (y - 2000) / 10 : -1, battle: by >= 2000 && by > y, enemyShips: 0, nova: G.stars[q].nova, est: { by, e16: d.getInt32(0x18), e1a: d.getInt32(0x1c), e1e: d.getInt32(0x20), e22: d.getInt32(0x24) } };
+      if (y === -1) p.know[q].gone505 = true; if (by) p.know[q].by505 = by; if (owner === i && G.stars[q]) p.know[q].pop = G.stars[q].pop;
     });
     // a computer's character (FUN_100704d0), and the one Auto Play uses for a person
     const A = p.ai = { v505: true, iq: w(0xa6), auto: human, ev: [], upfront: w(0xa4), reqInc: l(0xa8), colDef: w(0xac), metalDef: w(0xae), tw: {}, attDom: w(0xbc), defDom: w(0xbe), aggr: w(0xc0), style: w(0xc2), metalF: w(0xc4), saveGoal: w(0xc6), minFleet: w(0xca), att: {}, told: {}, prefG: {}, prefT: {}, retire: {}, redesign: {}, colOrder: [], budPrev: [] };
@@ -264,7 +266,8 @@ function pack(b) {
 const checksum = (raw, rows) => { const d = view(raw), l = (o) => d.getUint32(o - 8); let v = l(0x38) + l(0x3c) + l(0x48) + l(0x58) + d.getUint16(0x8e - 8); for (let k = 0; k < 5; k++) v += d.getInt16(0x60 + 2 * k); for (let i = 0; i < rows; i++) v += d.getUint32(REC + ROW * i + 8) + d.getUint32(REC + ROW * i + 0xc); return v | 0; }; // (+0x111c, FUN_1007b410)
 
 // a report back into its 48 bytes: the words are looked for among the reports' own (R), then read again as a check. X as reportOf's, with bno(the remake's battle) its number in the file
-const TOK = { S: 'a', s: 'b', h: 'b', P: 'a', p: 'b', Q: 'c', G: 'a', B: 'c', N: 'b', A: 'a', W: 'a', L: 'b', D: 'c', T: 't' }; let RE = null, REof = null; // (REof: whose wording they were made for)
+const TOK = { S: 'a', s: 'b', h: 'b', P: 'a', p: 'b', Q: 'c', G: 'a', B: 'c', N: 'b', A: 'a', W: 'a', L: 'b', D: 'c', T: 't', K: 'a' }; let RE = null, REof = null; // (REof: whose wording they were made for)
+const DATED = [0x43b, 0x485, 0x486]; // (a supernova's, or a star saved from one: the year is its second number, which the words leave out)
 const figure = (t) => { const k = /K$|\.\d{3}M$/.test(t) ? 1000 : 1; return (+String(t).replace(/[^\d]/g, '') || 0) * k * (/^-/.test(t) ? -1 : 1); };
 const shape = (t) => new RegExp('^' + t.replace(/[.*+?^${}()|[\]\\]/g, '\\$&').replace(/\u0001/g, '(.*?)') + '$', 's');
 // (a game that went on by another version's rules, js/switch-rules.js: what was said before is in that one's words. 0x487, the Palm's own line, is in none of the others)
@@ -295,9 +298,9 @@ function recordIn(X, p, m) {
   const cut = (n) => [n >> 15, n & 0x7fff]; let k, q; // (a quantity in the record's words: 32768s and the rest)
   if (now === 'palm' && /^Palm OS version by/.test(t)) return put(0x487, 0, 0);
   k = hints().findIndex(h => inWords(G, h) === t); if (k >= 0) return put(500, k + 1, 0); if (m.hint) return null;
-  for (const c of [1000, 1002]) if (t === inWords(G, HO.report(c - 999))) return put(c, 0, 0);
+  for (const c of [1000, 1001, 1002]) if (t === inWords(G, HO.report(c - 999))) return put(c, 0, 0);
   if ((q = /^Congratulations! You won a (\d+) difficulty game and have earned (.*) master points\.$/.exec(t))) { d.setInt16(0, 0x436); d.setInt16(2, +q[1]); d.setInt32(4, figure(q[2])); return r; } // (a computer's: a person's is the skin's own)
-  if ((q = /^Your (\w+) technology just jumped to (\d+)\.$/s.exec(t))) return put(0x43d, ['Range', 'Speed', 'Weapons', 'Shields', 'Miniaturization'].indexOf(q[1]), +q[2]);
+  if ((q = /^Your (\w+) technology just jumped to (\d+)\.$/s.exec(t))) return put(0x43d, q[1] === 'Miniaturization' ? 4 : KINDS.indexOf(q[1]), +q[2]);
   if (m.tech && TECHS.includes(m.tech) && TECHS.indexOf(m.tech) < 5) { k = 0x3eb + TECHS.indexOf(m.tech); for (let a = 1; a < 21; a++) if (put(k, a, 0)) return r; return (q = /(\d+)\.$/s.exec(t)) ? put(k, +q[1], 0) : null; }
   if ((q = /^(?:You have|(.*) has) explored (.*)\. Gravity: (\d+)\.(\d\d)G\. Temp: (-?)(\d+)\.(\d)\u00b0F\. Metal: (.*)\.$/s.exec(t))) { const h = Math.round(p.homeT * 10); return put(q[1] ? 0x40a : 0x409, star(q[2]), q[1] ? who(q[1]) : 0, [+q[3] * 100 + +q[4], (q[5] ? -1 : 1) * (+q[6] * 10 + +q[7]) - 720 + h, h, ...cut(figure(q[8]))]); }
   if (m.star != null && (m.battle != null || /lost \d+ of your ships|fight a battle/.test(t))) {
@@ -312,10 +315,10 @@ function recordIn(X, p, m) {
   for (const e of fit) {
     const g = e.re.exec(t).slice(1), v = { a: 0, b: 0, c: [] }; let bad = false; // (the words come in the report's order, which is the arguments')
     e.k.forEach((k, i) => {
-      const x = g[i]; let n = 'SshB'.includes(k) ? star(x, k === 's' || e.c === 0x3fe || e.c === 0x484) : 'PpQ'.includes(k) ? who(x) : k === 'G' ? (x === 'You' ? X.nP : x === 'No One' ? -1 : who(x)) : k === 'T' ? x : figure(x); if (n === -1 && k === 'p' && e.c >= 0x41f && e.c <= 0x42e && (!x || GROUPS.includes(x)) && !(m.own && m.own[0] === -1 && (v.b = -1))) n = X.nP + (x ? GROUPS.indexOf(x) : m.own ? m.own[0] : 0); if (n === -1 && k !== 'G' && v.b !== -1) bad = true;
+      const x = g[i]; let n = 'SshB'.includes(k) ? star(x, k === 's' || e.c === 0x3fe || e.c === 0x484) : 'PpQ'.includes(k) ? who(x) : k === 'G' ? (x === 'You' ? X.nP : x === 'No One' ? -1 : who(x)) : k === 'T' ? x : k === 'K' ? KINDS.findIndex(w => inWords(G, w) === x || w === x) : figure(x); if (n === -1 && k === 'p' && e.c >= 0x41f && e.c <= 0x42e && (!x || GROUPS.includes(x)) && !(m.own && m.own[0] === -1 && (v.b = -1))) n = X.nP + (x ? GROUPS.indexOf(x) : m.own ? m.own[0] : 0); if (n === -1 && k !== 'G' && v.b !== -1) bad = true;
       if (k === 's') v.b |= n; else if (k === 'h') v.b |= n << 16; else if (TOK[k] === 't') v.c = n; else if (TOK[k] === 'c') v.c = [n]; else v[TOK[k]] = n;
     });
-    if (e.c === 0x44b) v.b = -8; if (e.c === 0x3f0) v.a = p.tech.radical || 0; if (m.own && m.own[1] != null) v.a = m.own[1]; if (m.own && m.own[2] != null) v.c = [m.own[2]]; if (e.c === 0x3fb) v.a = -1; if (e.c === 0x433) v.a = G.players.indexOf(p); if (e.c === 0x46f && m.year) v.a = m.year; // (what the words don't show)
+    if (e.c === 0x44b) v.b = -8; if (e.c === 0x3f0) v.a = p.tech.radical || 0; if (m.own && m.own[1] != null) v.a = m.own[1]; if (m.own && m.own[2] != null) v.c = [m.own[2]]; if (e.c === 0x3fb) v.a = -1; if (e.c === 0x433) v.a = G.players.indexOf(p); if (e.c === 0x46f && m.year) v.a = m.year; if (DATED.includes(e.c) && m.year) v.b = m.year; // (what the words don't show)
     if (!bad && put(e.c, v.a, v.b, v.c)) return r;
   }
   return null;
@@ -372,7 +375,7 @@ function build(G) {
       // (this leg, all of them, and the turns each takes)
       return { key: f.id, r: q.w(0x8e, legs[0] || 0).w(0x90, sum(legs)).w(0x92, turns[0] || 0).w(0x94, all) };
     });
-    const V = G.stars.map((s, q) => { const k = p.know[q] || {}, e = k.est || {}, been = !!k.explored, own = k.owner ?? -1; const b = k.by505 && last[q + ' ' + k.by505 + ' ' + i], v = new Rec(); if (b) v.w(0x10, b[1]).w(0x12, b[0]); else if (k.big505 && k.big505 === k.by505) v.w(0x12, -8);  return v.l(0, been ? 2000 + 10 * k.seen : 0).l(4, been ? Math.round(k.metal || 0) : 0).w(8, been ? n10(k.g, 100) : 0).w(0xa, been ? n10(k.t, 10) : 0).l(0xc, k.by505 || e.by || 0).l(0x14, own === i ? 0 : n10(k.pop, 1000)).l(0x18, e.e16 || 0).l(0x1c, e.e1a || 0).l(0x20, e.e1e || 0).l(0x24, e.e22 || 0).B(0x28, face(G, p, s, k, k.by505 || e.by || 0)).b(0x29, own); });
+    const V = G.stars.map((s, q) => { const k = p.know[q] || {}, e = k.est || {}, been = !!k.explored, own = k.owner ?? -1; const b = k.by505 && last[q + ' ' + k.by505 + ' ' + i], v = new Rec(); if (b) v.w(0x10, b[1]).w(0x12, b[0]); else if (k.big505 && k.big505 === k.by505) v.w(0x12, -8);  const held = been || k.gone505; return v.l(0, been ? 2000 + 10 * k.seen : k.gone505 ? -1 : 0).l(4, held ? Math.round(k.metal || 0) : 0).w(8, held ? n10(k.g, 100) : 0).w(0xa, held ? n10(k.t, 10) : 0).l(0xc, k.by505 || e.by || 0).l(0x14, own === i ? 0 : n10(k.pop, 1000)).l(0x18, e.e16 || 0).l(0x1c, e.e1a || 0).l(0x20, e.e1e || 0).l(0x24, e.e22 || 0).B(0x28, face(G, p, s, k, k.by505 || e.by || 0)).b(0x29, own); });
     return { p, r, rows, fleets, V, kinds: T.map(d => ({ key: d.id, r: kindRec(G, d) })), years: p.hist.filter(h => h.hx).map(h => { const q = new Rec(), x = h.hx; [h.y, x.net, x.met, x.sav, x.pw, x.rk, ...x.tr].forEach((v, k) => q.l(4 * k, v)); return { key: h.y, r: q }; }) };
   });
   return { G, S, stars, players, battles, nP, nS, warn };
@@ -395,8 +398,8 @@ function logOf(A, B, F, i, X, warn) {
   const words = (p) => past(p).concat(p.inbox).map(m => m.text).join('\n'), evs = (p) => JSON.stringify([(p.ai || {}).ev, p.news, p.told301]);
   if (q && A.G.year === B.G.year && (p.human ? words(p) === words(q) : evs(p) === evs(q))) return null; // (as it was)
   const marker = () => { const r = new Uint8Array(REPORT), d = view(r); d.setInt16(0, 0x3f4); d.setInt32(4, A.G.year); return r; };
-  if (p.human) { let lost = 0; const all = past(p).concat(p.inbox); let at = 0; const kept = old.map(r => reportOf(X, p, r)); // (a report the file already had keeps its own bytes)
-    L = all.map((m, k) => { let j = at; while (j < old.length && !(kept[j] && kept[j][0] === m.text)) j++; if (j < old.length) { at = j + 1; return old[j]; } const r = recordOf(X, p, m); if (!r) lost++; else if (k === past(p).length) from = 0; return r; }); from = L.slice(0, past(p).length).filter(Boolean).length; L = L.filter(Boolean); if (lost) warn.push(`${p.name}: ${lost} report(s) the original has no words for`); }
+  if (p.human) { let lost = 0, yr = 0; const dated = (r) => { if (r && view(r).getInt16(0) === 0x3f4) yr = view(r).getInt32(4); return r; }, all = past(p).concat(p.inbox); let at = 0; const kept = old.map(r => reportOf(X, p, r)); // (a report the file already had keeps its own bytes)
+    L = all.map((m, k) => { let j = at; while (j < old.length && !(kept[j] && kept[j][0] === m.text)) j++; if (j < old.length) { at = j + 1; return dated(old[j]); } const r = dated(recordOf(X, p, yr && m.year == null ? Object.assign({}, m, { year: yr }) : m)); if (!r) lost++; else if (k === past(p).length) from = 0; return r; }); from = L.slice(0, past(p).length).filter(Boolean).length; L = L.filter(Boolean); if (lost) warn.push(`${p.name}: ${lost} report(s) the original has no words for`); }
   else if (p.told301) { let lost = 0; L = old.slice(); from = raw ? view(raw).getInt16(0x14c) : -1; // (a computer's: rs.tellComputer. +0x154 is where the turn's first "Year" is, FUN_10072a10)
     let year = 0, at = null; for (const [text, star, battle, own, icon, tech, star2] of p.told301) { const r = typeof text === 'number' ? hintRec(text) : recordOf(X, p, { text, star, battle, own, icon, tech, star2, year }); if (!r) { lost++; continue; } if (L.length >= LOG) { L.splice(0, 10); from = Math.max(0, from - 10); } if (view(r).getInt16(0) === 0x3f4) { year = view(r).getInt32(4); if (at == null || at <= A.G.year - A.G.opts.yearsPerTurn) { at = year; from = L.length; } } L.push(r.slice()); }
     if (lost) warn.push(`${p.name}: ${lost} report(s) the original has no words for`); return { L, from }; }
@@ -434,7 +437,7 @@ const FRESH = {
   options: (G) => {
     const u = new Uint8Array(0x48), d = view(u), o = G.opts, n = (v, k) => Math.max(0, Math.min(255, Math.round(v == null ? k : v))), people = G.players.filter(p => p.human).length;
     d.setUint32(0, (o.seed != null ? o.seed : G.rs) >>> 0); u.set(str8(o.galaxy || HO.galaxyName && HO.galaxyName(G) || 'Galaxy', 0x1f), 4); u[0x34] = G.players.length - people; u[0x35] = people > 8 ? 0 : people; u[0x36] = Math.max(0, SHAPES.indexOf(o.shape)) + 1; const num = (v, k) => typeof v === 'number' ? v : k; u[0x37] = n(num(o.size, { small: 25, medium: 50, large: 75, huge: 100 }[o.size] ?? 50)); u[0x38] = n(num(o.density, { dense: 0, normal: 25, sparse: 60 }[o.density] ?? 25)); u[0x39] = n(num(o.iqNum, { dumb: 50, average: 80, smart: 110, diabolical: 140 }[o.iq] ?? 100));
-    u[0x3a] = o.cstart === 'iq' || !LEVELS.includes(o.cstart) ? 9 : LEVELS.indexOf(o.cstart) + 1; u[0x3b] = 9; d.setInt32(0x3c, (o.alliances ? 1 : 0) | (o.novas !== false ? 2 : 0) | (o.luck ? 4 : 0) | (o.buddies ? 32 : 0)); u[0x41] = 1; u[0x42] = n(o.yearsPerTurn, 10); d.setInt16(0x44, o.timeLimit > 0 ? o.timeLimit : G.rules === 'palm' ? 7200 : 0); /* (the Palm's: js/rules-palm.js difficulty) */ d.setInt16(0x46, o.timeLimit > 0 ? o.timeLimit * 2 : 0); return u;
+    u[0x3a] = o.cstart === 'iq' || !LEVELS.includes(o.cstart) ? 9 : LEVELS.indexOf(o.cstart) + 1; u[0x3b] = 9; d.setInt32(0x3c, (o.alliances ? 1 : 0) | (o.novas !== false ? 2 : 0) | (o.luck ? 4 : 0) | (o.buddies ? 32 : 0)); u[0x40] = G.demo505 ? 1 : 0; u[0x41] = 1; u[0x42] = n(o.yearsPerTurn, 10); d.setInt16(0x44, o.timeLimit > 0 ? o.timeLimit : G.rules === 'palm' ? 7200 : 0); /* (the Palm's: js/rules-palm.js difficulty) */ d.setInt16(0x46, o.timeLimit > 0 ? o.timeLimit * 2 : 0); return u;
   },
   comps: (G) => { const u = new Uint8Array(0x148); G.players.filter(p => !p.human).slice(0, 8).forEach((p, k) => { u.set(str8(p.name, 0x1f), 0x20 * k); u[0x100 + k] = p.female ? 0 : 1; }); return u; },
 };

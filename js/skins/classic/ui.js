@@ -3019,11 +3019,11 @@ function addTurnNotes(p) {
   p.inbox = p.inbox || [];
   // rs.hintTexts: a version's own hints, one every turn picked by the system's
   // random numbers, not the game's (Palm OS: tSTL 6021.4-43, FUN_000500d4)
-  const ownHints = HO.rules(G).hintTexts;
+  const demo = G.demo505 && HO.rules(G).demoHints, ownHints = demo || HO.rules(G).hintTexts; // (5.0.5's demo has its own, always on)
   // one a 10-year step (report 500, sent on every step of the turn: 20, 30 or 50 years a turn give 2, 3 or 5)
   const steps = HO.feature(G, 'yearsPerTurn') ? Math.max(1, Math.round((G.opts.yearsPerTurn || 10) / 10)) : 1;
   const years = HO.rules(G).hintAfterYear ? p.inbox.map((m, i) => /^Year \d+:$/.test(m.text) ? i + 1 : 0).filter(Boolean).slice(-steps) : []; // (5.0.5: each step's right after its "Year", FUN_10072a10)
-  if (Prefs.hints && ownHints && ownHints.length) for (let i = steps - 1; i >= 0; i--) p.inbox.splice(years[i] || p.inbox.length, 0, { text: ownHints[Math.floor(Math.random() * ownHints.length)], icon: HO.rules(G).hintIcon || 'm9024', quiet: true, hint: true }); // (rs.hintIcon: report 500's own picture where it was read)
+  if ((Prefs.hints || demo) && ownHints && ownHints.length) for (let i = steps - 1; i >= 0; i--) p.inbox.splice(years[i] || p.inbox.length, 0, { text: ownHints[Math.floor(Math.random() * ownHints.length)], icon: HO.rules(G).hintIcon || 'm9024', quiet: true, hint: true }); // (rs.hintIcon: report 500's own picture where it was read)
   else if (Prefs.hints && HO.rules(G).hints !== false && G.turn % 7 === 3 && (HO.DATA.hints || []).length) { const h = HO.DATA.hints; p.inbox.push({ text: h[G.turn % Math.min(h.length, 40)], icon: 'm9024', quiet: true }); }
   if (!p.inbox.length) p.inbox.push({ text: `Year ${G.year}. Nothing much happened.`, icon: 'm9024', quiet: true });
 }

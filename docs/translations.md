@@ -358,7 +358,7 @@ it (`docs/ios-findings.md`, "Languages": the fillings given their places, the Fr
 temperatures in °C). The names are iOS's lists (5.0.5's computers, ships and stars are
 the same English lists; only the Turkish changes two stars, Sol → Güneş and Hope →
 Ümidini, and Hope is in 5.0.5's list only as a named star). Tech names and the classes
-are iOS's words; "Your %s technology just jumped" gets the techs' own names from iOS's
+are iOS's words (24 Dec 2026: 5.0.5 and iOS fill the next with "Mini" and "Radical" as their own lists have them, so "Miniaturisation" is 4.0.5's); "Your %s technology just jumped" gets the techs' own names from iOS's
 lines (French Misc Strings 3-6 and report 7's "Miniaturisation"; Turkish reports
 142-146's, its Misc Strings 3 "Dizi" being another sense of "Range"). The battle window is
 iOS's words (sprintf Templates 9-14). Name a Star is iOS's (Misc Strings 74, Alert

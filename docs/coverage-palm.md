@@ -138,7 +138,7 @@ The 44 routines Ghidra could not decompile were read in the disassembly (a full 
 | `FUN_00051dd0` | Dismantling marked fleets and types; types over 17 retired | `FUN_10074580` | Rule, implemented | js/rules-original.js dismantle505 |
 | `FUN_0005249e` | Obsolete-design flag (rusty ships) | `FUN_10074c10` | Interface | display |
 | `FUN_0005253a` | Design list order | `FUN_10074cd0` | Rule, implemented | js/rules-original.js sortDesigns505 |
-| `FUN_00052832` | Research (demo: capped levels, report 0x474) | `FUN_10074f90` | Rule, implemented | js/rules-original.js research505 (the demo cap not: nothing to register) |
+| `FUN_00052832` | Research (demo: capped levels, report 0x474) | `FUN_10074f90` | Rule, implemented | js/rules-original.js research505 (the demo's caps for a game from a demo's file, 24 Dec 2026) |
 | `FUN_00053702` | Moving: arrivals, wormholes (0x3fd), arrival reports (0x3ff), the allies' list | `FUN_10075b80` | Rule, implemented | js/rules-original.js fleetArrives505, engine movement |
 | `FUN_00053ac0` | Departure: waits when the next hop is past the fuel, empty colony ships wait at a colony not being evacuated (decompile failed; read in the disassembly) | `FUN_10075f10` | Rule, implemented | js/rules-original.js departs505 |
 | `FUN_00053c48` | RestoreStarsBars | `FUN_10076070` | Rule, implemented | js/rules-original.js restoreBars505 |

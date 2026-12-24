@@ -915,7 +915,7 @@ none, "Vouset vos alliés"), and nine Radical discoveries ("Diminution des taux"
   always made, so the typography always goes on. iOS's and Android's French and Turkish fill
   "Your %s technology just jumped to %d." with the English kind ("Votre niveau en Speed …",
   "Senin Speed teknolojin …"), as the remake always has: which language the app filled in is not
-  known, so the default keeps it, and the patch's words put it in the language (`fr.patchWords`,
+  known (known since 24 Dec 2026: its own, Misc Strings 3 to 8, `0x1000378dc`; so the default is "Dizi" now), so the default keeps it, and the patch's words put it in the language (`fr.patchWords`,
   `tr.patchWords`: Vitesse, Hız). (An earlier draft of this chunk changed the default; undone.)
 - `js/ui-lang.js`: with the patch on in French, `frPatchText` over the interface's French (a word
   both languages share, "Tanker", "Auto Play", included), and `fr.patchWindows` over 3.0.1F's window

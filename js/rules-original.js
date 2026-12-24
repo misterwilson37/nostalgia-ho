@@ -287,7 +287,8 @@ function radical(G, p) {
       for (let j = 0; j < 5 && !got; j++) {
         const t = order[(s0 + j) % 5];
         let best = null; for (const q of G.players) if (q.alive && !q.surrendered && q.tech[t] > p.tech[t]) best = q;
-        if (best) { p.tech[t] = best.tech[t]; got = true; say(`Your spies have stolen some technological secrets from ${best.name}!`, 'm9040'); techMsg(G, p, t); }
+        const lvl = best ? Math.min(best.tech[t], p.human ? cap505(G, t) : 1e9) : 0; // (the demo's cap, FUN_10079a7c, people only)
+        if (best && lvl > p.tech[t]) { p.tech[t] = lvl; got = true; say(`Your spies have stolen some technological secrets from ${best.name}!`, 'm9040'); techMsg(G, p, t); }
       }
       if (!got) continue;
     } else if (k === 'protos') {
@@ -299,8 +300,8 @@ function radical(G, p) {
       }
       say('Your ship technicians have designed a set of new ships with no development cost.', 'm9047');
     } else { // a tech jumps two levels (research has to catch up before it rises again)
-      p.tech[k] = Math.min(50, p.tech[k] + 2);
-      msg(G, p.id, `Your ${{ range: 'Range', speed: 'Speed', weapons: 'Weapons', shields: 'Shields', mini: 'Miniaturization' }[k]} technology just jumped to ${p.tech[k]}.`, { icon: TECHICON[k], sound: 7007, tech: k });
+      p.tech[k] = Math.min(50, p.tech[k] + 2, cap505(G, k)); // (the demo's cap, FUN_1007a0a8: the computers' too)
+      msg(G, p.id, `Your ${{ range: 'Range', speed: 'Speed', weapons: 'Weapons', shields: 'Shields', mini: is505(G) ? 'Mini' : 'Miniaturization' }[k]} technology just jumped to ${p.tech[k]}.`, { icon: TECHICON[k], sound: 7007, tech: k });
     }
     break;
   }
@@ -1784,6 +1785,12 @@ function terraMine505(G, p) {
 // 0-80). Then each tech whose progress passed its level, below 50, is set to
 // it (above 6,000 points it is cut to 6,000) and reported, "You now have ...
 // Technology" (0x3eb + tech); a Radical level makes a discovery (FUN_10079360).
+// In a game the demo made (G.demo505: game +0x60, which its file keeps, options +0x40; js/ho5-save.js) a person's level
+// can't pass CAPS505 (the six longs at code 0xe4a64; the same in 5.0.4, 0xe4564): it and its progress go back to the
+// cap with report 0x474, and no Radical discovery comes of it (24 Dec 2026: 5.0.4's own demo, Weapons and Shields in
+// 2430). A game begun here is never the demo's.
+const CAPS505 = [12, 6, 6, 6, 6, 2], TECHWORDS = ['Range', 'Speed', 'Weapons', 'Shields', 'Mini', 'Radical']; // (STR# 6001, 4 to 9)
+const cap505 = (G, k) => G.demo505 && is505(G) ? CAPS505[TECHS.indexOf(k)] : 1e9;
 function research505(G, p) {
   let T = share505(p.tm || 0, keyPm(p, 'tech'));
   if (p.flags.research) T += trunc(T / 10);
@@ -1812,6 +1819,7 @@ function research505(G, p) {
     if (!(old[k] < lvl && p.tech[k] < 50)) continue;
     p.tech[k] = lvl;
     if (p.tprog[k] > 6000) p.tprog[k] = 6000;
+    if (p.human && lvl > cap505(G, k)) { p.tech[k] = cap505(G, k); p.tprog[k] = p.tech[k] * 100; rep(G, p, 0x474, [TECHWORDS[TECHS.indexOf(k)]], { icon: 'm9034', sound: 7020 }); continue; }
     if (k === 'radical') { radical(G, p); continue; } // 0x3f0 "Your Radical researchers have just made another wild discovery!" is radical()'s
     techMsg(G, p, k);
     const AI = E.aiOf(G); if (p.ai && AI.techEvent) AI.techEvent(G, p, k);
@@ -2030,7 +2038,7 @@ Object.defineProperty(E, 'canned505', { value: canned505, configurable: true });
 // to every player; one that exploded this turn gives "%s has just gone
 // supernova. The planet has been obliterated." (0x43b; not after an
 // Armageddon), the player's fleets there are lost, its record of the star is
-// cleared (never explored), and a colony of its there is given up; the star
+// marked as never explored (its year -1; the rest stays), and a colony of its there is given up; the star
 // saved this turn gives "It's a miracle! Your scientists have figured out to
 // prevent %s from going supernova." (0x485) to its owner and "Wow, that's
 // weird! %s is no longer red ..." (0x486) to everyone else. Then each colony
@@ -2048,7 +2056,7 @@ function react505(G, p) {
           if (!G.armFired505) rep(G, p, 0x43b, [s.name], { icon: 'm9036', sound: 7020, star: s.id });
           G.fleets = G.fleets.filter(f => !(f.owner === p.id && f.star === s.id && f.to == null));
           const k = know(G, p, s.id);
-          Object.assign(k, { explored: false, seen: -1, owner: -1, pop: 0, nova: s.nova });
+          Object.assign(k, { explored: false, seen: -1, gone505: true, nova: s.nova }); // (gone505: the record's year is -1 and the rest of it stays, whose it was too: seen in 5.0.5, 24 Dec 2026)
           if (s.owner === p.id) decolonize505(G, p, s.id);
         }
       } else rep(G, p, 0x43a, [s.name], { icon: 'm9036', star: s.id });
@@ -3525,6 +3533,8 @@ Object.defineProperties(E.RULESETS.original, Object.fromEntries(Object.entries({
 // give their own.
 Object.defineProperty(E.RULESETS.original, 'hintTexts', { enumerable: false, configurable: true,
   get: () => (DATA.hints || []).slice(3, 43) });
+// a game of the demo's (G.demo505): its nine more, 44-52, and whatever the preference (FUN_10072a10)
+Object.defineProperty(E.RULESETS.original, 'demoHints', { enumerable: false, configurable: true, get: () => (DATA.hints || []).slice(3, 52) });
 // report 500's picture, 9049 (FUN_1009d670, as for the first messages' hints: welcome505); the remake had the envelope (9024) until 16 Dec 2026. Not enumerable, as hintTexts.
 Object.defineProperty(E.RULESETS.original, 'hintAfterYear', { enumerable: false, configurable: true, value: true });
 Object.defineProperty(E.RULESETS.original, 'hintIcon', { enumerable: false, configurable: true, value: 'm9049' });

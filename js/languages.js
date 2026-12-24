@@ -670,10 +670,9 @@ function iosLang(lang, rs) {
   // the Evacuate question for a star named Hope (Misc Strings 123; Kansas's is Alert Strings 37, above)
   reports.push([M[123], MT[123]]);
   for (const i of [29, 38, 39]) words[M[i]] = MT[i];
-  // the tech kinds in "Your %s technology just jumped to %d." (report 85): the remake fills in
-  // the English kind, as it always has (which language the app filled in is not known); the
-  // patch's words put it in the language (HOLANG_REMAKE[lang].patchWords)
-  for (const k of ['Range', 'Speed', 'Weapons', 'Shields', 'Miniaturization']) words[k] = k;
+  // the tech kinds in "Your %s technology just jumped to %d." (report 85) and the demo's report 140: Misc
+  // Strings 3 to 8 (0x1000378dc, codes 0x43d and 0x474: the kind + 3), so in the app's language ("Dizi")
+  for (let i = 3; i < 9; i++) words[M[i]] = MT[i];
   const one = MT[0]; // "un", "bir"
   const args = [['one %s', one + ' %s']];
   CLASS_KEYS.forEach((k, i) => args.push(['%d ' + SC[i + 7], '%d ' + SCT[i + 7]]));
@@ -958,6 +957,7 @@ function iosWords(lang, techs, patched) {
   // the patch's Turkish, its tech names (docs/glossary-tr.md)
   const TL = { fr: ['Distance', 'Vitesse', 'Armes', 'Boucliers', 'Miniaturisation'], tr: sing ? TR_TECHS_PATCHED : ['Uzaklık', 'Hız', 'Silah', 'Zırh', 'Minyatürleme'] }[lang];
   if (TL) ['Range', 'Speed', 'Weapons', 'Shields', 'Miniaturization'].forEach((k, i) => { words[k] = TL[i]; });
+  for (const i of [7, 8]) words[M[i]] = MT[i]; // ("Mini", "Radical", as 5.0.5 has them: STR# 6001)
   Object.assign(words, (RMK[lang] || {}).words || {}, patched ? (RMK[lang] || {}).patchWords || {} : {});
 
   const args = [['one %s', MT[0] + ' %s']];
@@ -1141,7 +1141,7 @@ const O505 = E.RULESETS.original;
 const SHOWN_ALERTS = [1, 2, 3, 4, 5, 6, 7, 8, 9, 15, 16, 17, 28, 29, 35, 36, 37];
 function lines505(rs, extra, lang) {
   const D = E.DATA, alerts = (D.alerts || []).filter((t, i) => !DICT(lang) || SHOWN_ALERTS.includes(i));
-  return [].concat(D.reports || [], alerts, (D.hints || []).slice(0, 43), RADICAL505, extra || []);
+  return [].concat(D.reports || [], alerts, D.hints || [], RADICAL505, extra || []);
 }
 // the Radical Research window's programs (rules-original RADICAL_TEXT: 5.0.5's
 // STR# 6260, the same as iOS's Radical Tech Strings and the Palm's tSTL 6260)

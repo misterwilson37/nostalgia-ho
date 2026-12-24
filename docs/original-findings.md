@@ -1318,7 +1318,7 @@ rank window's words as missing, and said the web app had one human player).
   with it. The remake has its own ways to play together instead: the hot seat (several people on one computer, up to
   8) and its own online play (`docs/online.md`). The network game's **turn time limit** is built and offered for the
   hot seat (`js/rules-original.js` `TIME_LIMIT_505`: `FUN_10054c60`, `FUN_10066260`, `FUN_10058360`).
-- **Registration and the demo limits**: NOT IMPLEMENTED; there is nothing to register, so the game is never the demo.
+- **Registration and the demo limits**: there is nothing to register, so a game begun here is never the demo's. One opened from a file the demo wrote keeps the demo's caps and hints, as in the full 5.0.5 (24 Dec 2026, `docs/status-505.md` item 39).
 - **Locking options by rank**: NOT IMPLEMENTED on purpose (section 13; the version note "Nothing is locked by rank").
 - **Hidden debug menu** (God View, "Computer Do Turn", the Computer Attrs and Terraform test windows): NOT
   IMPLEMENTED. These are developer tools.

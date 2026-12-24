@@ -17,7 +17,7 @@ function fields(G, played) {
   for (const k of ['year', 'die5', 'no505', 'armageddons', 'wonFile', 'over', 'winYear', 'allyWarn505', 'armMask505']) set(k, G[k]);
   for (const p of G.players) { const m = (G.pactCur505 || {})[p.id] || {}; set(`[${p.name}] pacts`, [m.allies, m.buddies].map(l => (l || []).slice().sort((a, b) => a - b))); }
   for (const p of G.players) {
-    const N = `[${p.name}] `; for (const k of ['alive', 'female', 'outYear505', 'savings', 'metal', 'tm', 'oInc', 'net505', 'lim505', 'oInterest', 'dip', 'tech', 'tprog', 'slots301', 'flags', 'chg', 'mile505', 'armageddon', 'surrenderTo']) set(N + k, p[k]);
+    const N = `[${p.name}] `; for (const k of ['alive', 'female', 'outYear505', 'savings', 'metal', 'tm', 'oInc', 'net505', 'lim505', 'oInterest', 'dip', 'tech', 'tprog', 'slots301', 'flags', 'chg', 'mile505', 'armageddon', 'surrenderTo']) set(N + k, k === 'flags' ? Object.keys(p.flags || {}).filter(f => p.flags[f]).sort() : p[k]); // (the discoveries by name, not in the order they came)
     const pm = Object.values(p.talloc).reduce((a, b) => a + b, 0) <= 2 ? 1000 : 1; set(N + 'shares', Object.values(p.talloc).map(v => Math.round(v * pm))); set(N + 'budget', [p.budget.savings, p.budget.tech].concat(p.slots301.filter(s => typeof s === 'number').map(s => p.budget.col[s])).map(v => Math.round((v || 0) * 1000)));
     set(N + 'hand', p.deck.slice().sort((a, b) => a - b)); for (const k of ['allies', 'buddies']) set(N + k, (p[k] || []).slice().sort((a, b) => a - b));
     live(p).forEach((d, i) => { set(`${N}type ${i}`, [d.name, d.type, d.R, d.V, d.W, d.S, d.M, d.built, !!d.scrap301, cost(G, d)]); }); set(N + 'types', live(p).length);

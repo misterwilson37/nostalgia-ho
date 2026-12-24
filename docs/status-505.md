@@ -182,7 +182,7 @@ The rules are done (`coverage-505.md`), the display audit is finished (`node too
     wiped out (`battle505`); an emptied fleet still has its leak draw (`colonizeExplore505`); the computers judge the richest and the poorest by the money as it stands, those out or just surrendered counting with 0; and a player's record of a
     planet of their own that is lost holds no people. ~~Open:~~ 5.0.5's own lists sorted by name use the same first-letter comparison (`FUN_100bca68`, `FUN_100bcb98`, `FUN_100546e0`, `FUN_100bf780`, `FUN_100c6da0`), and the mac5 and Palm
     skins sort by whole names: ~~to be looked at in the running program~~ settled the same day, item 29.
-    Left: ~~writing them~~ (item 22); ~~turns with computers still playing~~ (done, items 22 to 26); a file 5.0.4 itself wrote; ~~a new game doesn't use 5.0.5's own dice~~ (it does since: item 27).
+    Left: ~~writing them~~ (item 22); ~~turns with computers still playing~~ (done, items 22 to 26); ~~a file 5.0.4 itself wrote~~ (item 39); ~~a new game doesn't use 5.0.5's own dice~~ (it does since: item 27).
 22. **Its saved games written too, and what that showed (24 Dec 2026).** A game goes from the remake to 5.0.5 and back (`docs/game-file-20.md`, "Mac 5.0.5"; Export). Compared since: Alpha's 83 turns, Bravo's 90 (spiral, IQ 100, 2000 to
     2900) and 12 of Delta, a game begun in the remake: 185 of 185 exact, and Alpha and Bravo played on end from the year 2000 alone, 830 and 900 years, without a field going astray. Fixed by it (5.0.5; the Palm, iOS and Android
     where they share the code): the computers' messages are handed out in the turn's pass 2b, sender by sender, not when they are thought of (`said505`); a big battle's year is in the star record the computers read (`est.by`), so
@@ -200,7 +200,7 @@ The rules are done (`coverage-505.md`), the display audit is finished (`node too
     reports stood in another order; the "weird weather" program tells of each star it finds too. **A difference left:** opened at the year 2000, a game has its person's first shares replaced by the program's preferences (`FUN_1006579c`: the shares of the
     last game's first turn); the remake keeps such preferences for its new games only (`rs.sharesToKeep`) and opens the shares the file has. (It is a memory of the program's, not of the file: left so.) A game may now go on by the Palm's, iOS's and Android's rules and back (`js/switch-rules.js`, group 5).
 25. **The rest of the orders (24 Dec 2026).** Seven games with a person's orders, 103 turns, all the same (`node tools/save-turns.js 505o`): Carol, Echo, Foxtrot, Golf, Hotel, India, and Juliet at 30 years a turn. Mended on the way: how much money the
-    Radical windfall brings, and **the sex byte (+0x28), which is 1 for a man** (`FUN_1006d0c0`): the reader had it backwards, so an opened game's players wore the other sex's hats. Left: ~~several people~~ (item 26); a file 5.0.4 itself wrote.
+    Radical windfall brings, and **the sex byte (+0x28), which is 1 for a man** (`FUN_1006d0c0`): the reader had it backwards, so an opened game's players wore the other sex's hats. Left: ~~several people~~ (item 26); ~~a file 5.0.4 itself wrote~~ (item 39).
 26. **Several people (24 Dec 2026).** Two games of two and three people and three computers, every person with orders each turn, played on in 5.0.5: 33 turns, all the same (`node tools/save-turns.js 505p`). In the running 5.0.5 a local game seats the first person,
     whatever the name in its preferences, and End Turn doesn't wait for the others, whose empires go on by the orders they have: several people play 5.0.5 only over a network. The remake's taking turns at one computer stands in for that.
 27. **A new galaxy is the one the original makes (24 Dec 2026, `rs.diceSetup`).** A galaxy's number (in its save; the clock's seconds) sets the place in the 5,000 fixed dice, the number modulo 5,000, and `FUN_1006c4d0` draws everything from there:
@@ -312,6 +312,16 @@ The rules are done (`coverage-505.md`), the display audit is finished (`node too
     `tools/chat-check.js` plays it with three browsers under the real rules; the sounds were checked by number, not heard.
 
 
+39. **5.0.4's own saved game, and the demo (24 Dec 2026).** 5.0.4 as it shipped, unregistered, runs in SheepShaver as its demo: it begins a game and saves it, and won't open one (File, Open Local Game is grey). One game kept from 2000 to 3070,
+    its last 83 turns with Play One Turn For Me: **103 turns, all exact** (`node tools/save-turns.js 504`; left out: 2290 to 2330, where two of my runs pressed keys at once). It opens in 5.0.5 (five turns more, exact) and in the remake, and every
+    file goes back byte for byte. What it settled:
+    - **The demo's caps are the game's, not the program's.** The file keeps the demo's flag (options +0x40, game +0x60; `FUN_100b0bc0`), so a demo's game stays capped in the full 5.0.5. A person's research and stolen technology stop at Range 12, Speed,
+      Weapons, Shields and Mini 6, Radical 2 (`FUN_10074f90`, `FUN_10079a7c`; the numbers at code 0xe4a64, iOS 0x1000cfd84) with "Your %s tech would have just gone up ..." (0x474); a Radical jump is capped for the computers too (`FUN_1007a0a8`: read, not
+      seen happen, nor the stolen kind, nor the caps of Range, Mini and Radical). The remake keeps the flag (`G.demo505`) and does the same; the demo has nine hints more, always on, now in all five languages. A game begun in the remake is never the demo's.
+    - **"Your Mini technology just jumped to 9."**, seen in 5.0.5: the remake had "Miniaturization". The names are STR# 6001's, and iOS's its Misc Strings 3 to 8, so its French and Turkish have them in their own words ("Dizi").
+    - **Supernovas.** A destroyed star's record only has its year set to -1: what was known of it stays, and whose it was. The remake forgot the owner. Three games with stars set to blow, played in 5.0.5: 13 turns exact (`505n`). The reports' second number
+      (0x43b, 0x485, 0x486) is the year; the file has it now.
+    Not tried: the demo's own two windows at a win or a loss (PPob 167, 168; the full program shows its own over a demo's game too, `FUN_10060580`), and a Palm demo's file.
 ## Where it stood (26 Nov 2026; history: `mac5` has been built since, see the units)
 
 The rules are done (`js/rules-original.js`: 185 of 190 rule routines, `coverage-505.md`). **The look is not.** No 5.0.5 skin

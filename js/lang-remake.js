@@ -215,6 +215,13 @@ fr: {
     'You said "!$@*$&@!" to %s.': ['Je crois bien que vous avez dit “!$@*$&@!” à %s...', 'You said “#!$@*$&@•™!” to %s.'],
   },
   own: {
+    // the demo's hints of 5.0.4 and 5.0.5 (STR# 6021, 44 to 52)
+    'Order the real version of Spaceward Ho! from Delta Tao at www.spacewardho.net!': 'Commandez la vraie version de Spaceward Ho! chez Delta Tao sur www.spacewardho.net !',
+    'The real version of Spaceward Ho! will let you ally with other players.': 'La vraie version de Spaceward Ho! vous permet de vous allier à d\'autres joueurs.',
+    'Your Technology levels are limited only in the demo version.': 'Vos niveaux technologiques ne sont limités que dans la version de démonstration.',
+    'Don\'t spend money on a Technology if you\'ve reached its limits for the Demo version.': 'Ne dépensez pas d\'argent pour une technologie qui a atteint sa limite dans la version de démonstration.',
+    'The real version of Spaceward Ho! doesn\'t have Technology limits.': 'La vraie version de Spaceward Ho! n\'a pas de limites technologiques.',
+    'The real version of Spaceward Ho! has configurable galaxies and opponents.': 'La vraie version de Spaceward Ho! a des galaxies et des adversaires configurables.',
     // (4.0.5: a message about the player who reads it says "you", GetReportString @1507d4, code 0x410; 23 Dec 2026)
     '%s says, “I like you.”': '%s envoie un message montrant une belle affection pour vous.',
     '%s says, “I hate you.”': '%s envoie un message plein de détestation pour vous.',
@@ -982,6 +989,13 @@ tr: {
     'You sent a message to %s saying you own %s.': ['Sen %sye mesaj gönderip dedin ki,  %s senin malındır.', 'You told %s that you own %s.'],
   },
   own: {
+    // the demo's hints of 5.0.4 and 5.0.5 (STR# 6021, 44 to 52)
+    'Order the real version of Spaceward Ho! from Delta Tao at www.spacewardho.net!': 'Spaceward Ho!’nun gerçek sürümünü www.spacewardho.net adresinden, Delta Tao’dan sipariş et!',
+    'The real version of Spaceward Ho! will let you ally with other players.': 'Spaceward Ho!’nun gerçek sürümünde başka oyuncularla müttefik olabilirsin.',
+    'Your Technology levels are limited only in the demo version.': 'Teknoloji seviyelerin yalnızca demo sürümünde sınırlıdır.',
+    'Don\'t spend money on a Technology if you\'ve reached its limits for the Demo version.': 'Demo sürümündeki sınırına ulaşmış bir teknolojiye para harcama.',
+    'The real version of Spaceward Ho! doesn\'t have Technology limits.': 'Spaceward Ho!’nun gerçek sürümünde teknoloji sınırı yoktur.',
+    'The real version of Spaceward Ho! has configurable galaxies and opponents.': 'Spaceward Ho!’nun gerçek sürümünde galaksiler ve rakipler ayarlanabilir.',
     // (4.0.5: a message about the player who reads it says "you", GetReportString @1507d4, code 0x410; 23 Dec 2026)
     '%s says, “I like you.”': '%s, “senden hoşlanıyorum” diyor.',
     '%s says, “I hate you.”': '%s, “senden nefret ediyorum” diyor.',
@@ -1156,6 +1170,13 @@ de: {
     'Your message to %s: %s': ['Sie senden einen Funkspruch an %s: %s', 'You sent a message to %s saying you like %s.'],
   },
   own: {
+    // the demo's hints of 5.0.4 and 5.0.5 (STR# 6021, 44 to 52)
+    'Order the real version of Spaceward Ho! from Delta Tao at www.spacewardho.net!': 'Bestellen Sie die echte Version von Spaceward Ho! bei Delta Tao unter www.spacewardho.net!',
+    'The real version of Spaceward Ho! will let you ally with other players.': 'In der echten Version von Spaceward Ho! können Sie sich mit anderen Spielern verbünden.',
+    'Your Technology levels are limited only in the demo version.': 'Ihre Technologiestufen sind nur in der Demoversion begrenzt.',
+    'Don\'t spend money on a Technology if you\'ve reached its limits for the Demo version.': 'Geben Sie kein Geld für eine Technologie aus, die ihre Grenze in der Demoversion erreicht hat.',
+    'The real version of Spaceward Ho! doesn\'t have Technology limits.': 'Die echte Version von Spaceward Ho! hat keine Technologiegrenzen.',
+    'The real version of Spaceward Ho! has configurable galaxies and opponents.': 'In der echten Version von Spaceward Ho! lassen sich Galaxien und Gegner einstellen.',
     // (4.0.5: a message about the player who reads it says "you", GetReportString @1507d4, code 0x410; 23 Dec 2026)
     '%s says, “I like you.”': '%s sendet einen Funkspruch: „Ich mag Sie.“',
     '%s says, “I hate you.”': '%s sendet einen Funkspruch: „Ich hasse Sie.“',
@@ -1503,6 +1524,7 @@ de: {
     'Spaceward Ho! Version 4.0.5 by Peter Commons.': 'Spaceward Ho! Version 4.0.5 von Peter Commons.',
   },
   words: {
+    Radical: 'Radikal', // (the demo's report 0x474)
     // 3.0.1's and 4.0.5's Send Message groups
     Everyone: 'Alle', 'Your Allies': 'Ihre Verbündeten', 'Your Buddies': 'Ihre besten Kumpel',
   },
@@ -1519,6 +1541,13 @@ de: {
 // =====================================================================
 es: {
   own: {
+    // the demo's hints of 5.0.4 and 5.0.5 (STR# 6021, 44 to 52)
+    'Order the real version of Spaceward Ho! from Delta Tao at www.spacewardho.net!': '¡Pide la versión completa de Spaceward Ho! a Delta Tao en www.spacewardho.net!',
+    'The real version of Spaceward Ho! will let you ally with other players.': 'La versión completa de Spaceward Ho! te permite aliarte con otros jugadores.',
+    'Your Technology levels are limited only in the demo version.': 'Tus niveles de tecnología solo están limitados en la versión de demostración.',
+    'Don\'t spend money on a Technology if you\'ve reached its limits for the Demo version.': 'No gastes dinero en una tecnología que ya haya llegado a su límite en la versión de demostración.',
+    'The real version of Spaceward Ho! doesn\'t have Technology limits.': 'La versión completa de Spaceward Ho! no tiene límites de tecnología.',
+    'The real version of Spaceward Ho! has configurable galaxies and opponents.': 'La versión completa de Spaceward Ho! tiene galaxias y rivales configurables.',
     // (4.0.5: a message about the player who reads it says "you", GetReportString @1507d4, code 0x410; 23 Dec 2026)
     '%s says, “I like you.”': '%s dice: “Me caes bien.”',
     '%s says, “I hate you.”': '%s dice: “Te odio.”',
