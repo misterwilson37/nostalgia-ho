@@ -725,8 +725,12 @@ the title screen. The same file was then opened in the English 2.1.
     remake's rows matched pixel for pixel a row up; now `newsHigh`); the 2.0's window matches but 8 pixels, the 2.1's but 63, all in
     its knob: 7 rows in the original, 14 in the remake, with 10 reports in each. ~~Open~~ done 24 Dec 2026: the 2.1's list routine is
     the 2.0's (`FUN_00121b80`: the shown count is its box's bottom less top over 50, a row less than fit), and Intuition's knob is that
-    share of the track, rounded down, down to the row above the track's foot; the 2.1's Reports window now matches after the turn in
-    every pixel, and still does at D31's and MEGALOMARS's openings. Still open: Jake's capture in play (ks204 shot 161) has the lower rows, and a new game's opening (MEGALOMARS 2000)
+    share of the track (as Intuition does it: a body of 0xFFFF x shown / (reports - 1), times the knob's run, >> 16), down to the row
+    above the track's foot. Two data points, D31 after its turn (7 rows, 10 reports) and MEGALOMARS after its (23 rows, 4 reports; private
+    repo 6122d71b), allow a run of 70 or 71 rows of the page's 72; the remake takes 70. The 2.1's Reports window now matches after both
+    turns in every pixel, and still does at D31's and MEGALOMARS's openings. MEGALOMARS after its turn also sets the text a row higher, so
+    the rule so far: lower at a new game's opening, higher after a turn and at the opening of a file the 2.1 finds no year in (its first
+    row aside); Jake's shot 161 (lower, in play) is still unexplained. Still open: Jake's capture in play (ks204 shot 161) has the lower rows, and a new game's opening (MEGALOMARS 2000)
     matched them on the emulator, so what decides the row isn't settled. ~~A PC file in the 2.1~~ **read and seen 24 Dec 2026**: its conversion (`FUN_0010afe4`) swaps report 10's +4, which
     DOS writes 0, so the 2.1 finds no year there either and words the report "The game has been updated to the year 0." (DOS's
     MILKYWAY as the remake writes it, with a name, on the English 2.1; DOS's own file it refuses: the human's name is blank, "too
