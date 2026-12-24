@@ -6324,6 +6324,18 @@ function macFile(u, name, next, more) { // next(null): not a Mac's (or Windows 4
       el('ul', { style: 'list-style: none; margin: 10px 0 0; padding: 0;' }, ...games.map(x => el('li', { class: 'sgame', style: 'margin: 0 0 8px;' }, el('button', { type: 'button', class: 'sopen', translate: 'no', onclick: () => { closeModal(); open(x); } }, el('b', null, document.createTextNode(x.name)), ' ', el('span', null, String(x.year))))))), { cls: 'small' });
   }).catch((e) => { console.warn(e); toast('That file isn’t a saved game this remake can read.'); });
 }
+// a DOS 2.0 game opened in the Windows 3.1 look: Windows misread the end of the file (js/ho2-write.js asWindows). As the program did it, or read right (the patch's dosFile), asked each time; the patch box of New Game
+// (ho5.patch) decides which comes first (Jake, 24 Dec 2026). go(the file's bytes to open); closing the window opens nothing
+function dosInWindows(u, go) {
+  const W = window.HO2WRITE, L = W && document.documentElement.dataset.os === 'win31' && window.HOSKINS && window.HOSKINS.current === 'dos' ? W.dosLoses(u) : null; if (!L) return go(u);
+  const patch = lsGet('ho5.patch') === '1', b = (words, cls, f) => el('button', { type: 'button', class: cls, onclick: () => { closeModal(); f(); } }, words);
+  const own = b('Its own look', 'quiet', () => { UI.ownLook = true; go(u); }), was = b('As the original did', patch ? 'quiet' : '', () => go(W.asWindows(u))), right = b('Read it right (patch)', patch ? '' : 'quiet', () => go(W.asWindows(u, true)));
+  modal('Open', el('div', null, el('p', null, 'This game was saved by Spaceward Ho! 2.0 for DOS. Windows 2.0 opens it too, but the original misread the end of a DOS file:'),
+    el('ul', null, L.homes ? el('li', null, `Home worlds lost: ${L.homes}.`) : null, L.sats ? el('li', null, `Satellites missing from Ship Power: ${L.sats}.`) : null, L.star ? el('li', null, `A star’s name that ends in odd signs: ${L.star}.`) : null),
+    el('p', null, 'The unofficial patch reads the file as DOS wrote it.'),
+    el('div', { class: 'btns right' }, own, ...(patch ? [was, right] : [right, was]))), { cls: 'mid' });
+  (patch ? right : was).focus();
+}
 // (f: a file, or the list chosen: 4.0.5's game and its History are two)
 function gameFile(f, next) {
   const L = f instanceof File ? [f] : [...f];
@@ -6340,8 +6352,10 @@ function gameFile(f, next) {
       const text = () => u.subarray(0, 4096).includes(0) ? toast('That file isn’t a saved game this remake can read.') : next(new TextDecoder().decode(u), false);
       return window.HOMACSAVE ? macFile(u, f.name || '', (t, old) => t == null ? text() : next(t, old), more) : text();
     }
-    let g; try { g = O.convert(u, { name: lsGet('ho5.name') || '' }).G; } catch (x) { console.warn(x); toast(x.empty ? 'Nobody has joined the game in that file yet. Join it in the original first.' : 'That file isn’t a saved game this remake can read.'); return; }
-    withFile(g, u).then(() => next(HO.save(g), O.from(u)));
+    dosInWindows(u, (u) => {
+      let g; try { g = O.convert(u, { name: lsGet('ho5.name') || '' }).G; } catch (x) { console.warn(x); toast(x.empty ? 'Nobody has joined the game in that file yet. Join it in the original first.' : 'That file isn’t a saved game this remake can read.'); return; }
+      withFile(g, u).then(() => next(HO.save(g), O.from(u)));
+    });
   }, () => toast('That file couldn’t be read.'));
 }
 function openSavedGames(id) {

@@ -47,7 +47,7 @@ their entries are below so the list is complete, but their rulesets list no fixe
 | Version | Obvious bug | Quirk or design | Unclear |
 |---|---|---|---|
 | Mac 1.2 | 6 | 8 | 2 |
-| 2.0 | 14 (8 + the Amiga skin's three + the DOS skin's Yes/No keys + the German "von einem" + the printed manual's two typos in Help) | 5 | 3 |
+| 2.0 | 16 (10 + the Amiga skin's three + the DOS skin's Yes/No keys + the German "von einem" + the printed manual's two typos in Help) | 5 | 3 |
 | Mac 2.0.1 | 8 | 5 | 2 |
 | Amiga 2.0 | 15 (2.0's without `attack16` and `yesNoKeys`, + `battleGroups`, `fleetText40`; with `amigaSkipBattle`, below 10; `manualTypos` too, its Help being the DOS manual) | 5 | 1 |
 | Mac 3.0.1 | 6 | 6 | 3 |
@@ -286,6 +286,10 @@ The program's own credits read "Version 2.0.1" (string 672), so its patch is 2.0
    never start and that side loses every ship, the defender its colony too (with at most 20 designs, only a colony
    defended by ships of all 20 makes 21). *Fix (added 14 Dec 2026, Jake: "an edge case that would break the game"):*
    the colony has a place of its own, so the battle is fought (`js/rules-dos.js` `battle`, `tooMany`, `GROUPS21`).
+15. **`lastName`: the last name of every list never comes up** (added 24 Dec 2026, Jake: "Patch may as well fix the name bug"). DOS and Windows only (`only: 'dos'`: Mac 2.0.1 and the Amiga copy this list without it;
+   3.0.1 and 4.0.5 have lists of their own). The programs draw up to one less than there are: no Walter, Anne, Enterprise, Nightmare, Hardy or Berry. *Fix:* `namesFile` (`js/engine.js`) draws from the whole list.
+16. **`dosFile`: Windows misreads the end of a DOS file** (added 24 Dec 2026, at Jake's ask). The Windows look only; what it loses is in `docs/dos20-findings.md`. *Fix:* the file is read as DOS wrote it. Opening a DOS file
+   that loses something there asks each time: as the original did, read right, or in DOS's own look (`dosInWindows` in `js/skins/classic/ui.js`, `asWindows` and `dosLoses` in `js/ho2-write.js`); New Game's patch box decides which comes first.
 
 ### Quirk or design (left as released)
 
