@@ -40,6 +40,39 @@ FONTS = [('HoFont13', 'HoFont', 13), ('HoFont11', 'HoFont', 11), ('HoFont9', 'Ho
          ('HoBold11', 'HoBold', 11), ('HoCond9', 'HoCond', 9)]
 
 
+# The six Turkish letters, which the Amiga's Latin-1 fonts lack (Jake, 24 Dec 2026: redraw them). Not the game's: drawn here from
+# its own letters. The cedilla is each font's own (its c-cedilla's and C-cedilla's), dotless i is its i without the dot, and the
+# capitals with a mark above are made lower to fit it, as the fonts' own A-circumflex and I-acute are. Rows from the top;
+# 'like' gives the letter whose place and advance it takes.
+def turkish(fam, glyphs):
+    ced = {'HoFont13': (['..#.', '..#.', '.##.'], ['...#..', '...#..', '.##...'], 10), 'HoFont11': (['..#.', '.##.'], ['..#..', '.##..'], 9),
+           'HoFont9': (['.#.', '##.'], ['..#..', '.##..'], 7), 'HoBold11': (['..##.', '.###.'], ['..##..', '.###..'], 9), 'HoCond9': (['.#.', '##.'], ['..#.', '.##.'], 7)}[fam]
+    breve = {'HoFont13': ['#...#', '.###.'], 'HoFont11': ['#...#', '.###.'], 'HoFont9': ['#..#', '.##.'], 'HoBold11': ['##..##', '.####.'], 'HoCond9': ['#.#', '.#.']}[fam]
+    G = {'HoFont13': ['..#...#', '...###.', '.......', '..####.', '.#....#', '#......', '#...###', '#.....#', '.#....#', '..####.'],
+         'HoFont11': ['.#..#.', '..##..', '......', '.####.', '#....#', '#.....', '#...##', '#....#', '.####.'],
+         'HoFont9': ['.#.#.', '..#..', '.....', '.###.', '#....', '#..##', '.####'],
+         'HoBold11': ['.##.##.', '..###..', '.......', '.#####.', '##...##', '##.....', '##..###', '##...##', '.#####.'],
+         'HoCond9': ['#..#', '.##.', '....', '.##.', '#...', '#.##', '.###']}[fam]
+    bits = lambda L: [[c == '#' for c in x] for x in L]
+    copy = lambda c: (glyphs[ord(c)][0], glyphs[ord(c)][1], [list(x) for x in glyphs[ord(c)][2]])
+
+    def put(like, rows, at):
+        k, sp, body = copy(like)
+        assert all(len(x) == len(body[0]) for x in rows), (fam, like)
+        body[at:at + len(rows)] = bits(rows)
+        return (k, sp, body)
+    glyphs[0x15f], glyphs[0x15e] = put('s', ced[0], ced[2]), put('S', ced[1], ced[2])
+    glyphs[0x11f] = put('g', breve, 0)
+    k, sp, body = copy('G')
+    glyphs[0x11e] = (k, sp, bits(G) + [[False] * len(body[0])] * (len(body) - len(G)))
+    k, sp, body = copy('i')
+    body[0] = body[1] = [False] * len(body[0])
+    glyphs[0x131] = (k, sp, body)
+    k, sp, body = copy('I')
+    body[0], body[1] = body[1], body[0]  # the stem's top pixel goes up a row: the dot; the gap is the row it left
+    glyphs[0x130] = (k, sp, body)
+
+
 def read_diskfont(path):
     """The glyphs of one diskfont size file: {code: (kern, space, rows)} and the baseline."""
     f = open(path, 'rb').read()
@@ -96,7 +129,7 @@ def build(glyphs, base, fam, xunit):
         outlines[gname] = pen.glyph()
         widths[gname] = (max(0, kern + space) * xunit, left or 0)
         order.append(gname)
-        cmap[code] = gname  # the Amiga's character set is ISO 8859-1
+        cmap[code] = gname  # the Amiga's character set is ISO 8859-1 (and the six Turkish letters above)
     fb = FontBuilder(EM, isTTF=True)
     fb.setupGlyphOrder(order)
     fb.setupCharacterMap(cmap)
@@ -125,5 +158,6 @@ if __name__ == '__main__':
         sys.exit(__doc__)
     for fam, folder, size in FONTS:
         glyphs, base = read_diskfont(os.path.join(sys.argv[1], folder, str(size)))
+        turkish(fam, glyphs)
         build(glyphs, base, fam, UNIT)
         build(glyphs, base, fam + 'Tall', UNIT // 2)

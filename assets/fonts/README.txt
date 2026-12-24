@@ -13,7 +13,9 @@ Ho*.woff2              the Amiga skin's bitmap fonts: the Amiga game's own HoFon
                        Computing / SOFTGOLD, 1994, disk 1, HO!1:fonts), redrawn by
                        tools/amiga-font.py (HoFont13.woff2 square pixels, HoFont13Tall.woff2
                        tall ones, and so on). They come with the game, like its art and
-                       sounds in assets/skins/amiga/.
+                       sounds in assets/skins/amiga/. Six letters are ours, not the game's: the Turkish
+                       G-breve, S-cedilla (large and small), dotted I and dotless i, drawn from the fonts'
+                       own letters and marks (24 Dec 2026); the same six in Topaz and TopazTall.
 
 In assets/skins/dos/fonts/ (the DOS skin):
 ibmvga9x16.woff        IBM VGA 9x16 (code page 437), "Web437_IBM_VGA_9x16" from the Ultimate Oldschool PC Font Pack v2.2

@@ -110,8 +110,9 @@ const FIXED = { shape: 'circle', size: 'small', density: 'dense', iq: 'average',
 // (Jake, 14 Dec 2026): 1.2 never asks (its only window is the name and password, DoPasswordDlg), so
 // the hat is the remake's question, and a woman's icons are 2.0's (+500), as for the computers.
 function fixOptions(opts) {
-  const keep = !!opts.patch, female = opts.female;
+  const keep = !!opts.patch, female = opts.female, n = opts.fromFile && opts.computers; delete opts.fromFile;
   Object.assign(opts, FIXED);
+  if (n != null && n !== false) opts.computers = n; // (a file's own count, js/ho2-save.js: 1.2F begins with one computer, but plays a file with more, tried in it 24 Dec 2026)
   if (keep) { opts.female = female; return; }
   if (Array.isArray(opts.humans)) opts.humans = opts.humans.map(h => Object.assign({}, h, { female: false }));
 }
