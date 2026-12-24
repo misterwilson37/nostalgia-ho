@@ -116,6 +116,7 @@ the screenshots' text pixel for pixel) and writes each as two web fonts, each pi
 art and sounds (`assets/fonts/README.txt`). Which font draws what, from the SetFont before
 each Text:
 
+  (The fonts are Latin-1. The six Turkish letters they lack, Ğ ğ İ ı Ş ş, are ours, 24 Dec 2026: drawn by the same tool from each font's own letters and marks, in Topaz too, `tools/amiga-topaz.py`; no letter of the game's changed.)
 - HoFont 13: the screen's title bar and menus, every window's title, texts and gadgets, the
   star panel's name;
 - HoFont 11: the left column (star figures, fleets, totals' changes, players, spending,

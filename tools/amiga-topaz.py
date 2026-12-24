@@ -114,8 +114,18 @@ FONT8X8 = {
 }
 
 RAW = open(sys.argv[1], 'rb').read() if len(sys.argv) > 1 else None
-CODES = list(range(33, 127)) + (list(range(161, 256)) if RAW else [])
+# the six Turkish letters, which Topaz lacks (Jake, 24 Dec 2026): drawn here from its own s, S, g, G, i and I, the capitals made lower under their marks, as its I-acute is
+TURKISH = {
+    0x15f: ['........', '........', '..####..', '.##.....', '..####..', '.....##.', '.#####..', '...##...'],
+    0x15e: ['..####..', '.##..##.', '.###....', '..####..', '....###.', '.##..##.', '..####..', '...##...'],
+    0x11f: ['..#..#..', '...##...', '..#####.', '.##..##.', '.##..##.', '..#####.', '.....##.', '..####..'],
+    0x11e: ['..#..#..', '...##...', '........', '..#####.', '.##.....', '.##..##.', '..#####.', '........'],
+    0x131: ['........', '........', '...##...', '...##...', '...##...', '...##...', '....##..', '........'],
+    0x130: ['...##...', '........', '..####..', '...##...', '...##...', '...##...', '..####..', '........'],
+}
+CODES = list(range(33, 127)) + (list(range(161, 256)) + sorted(TURKISH) if RAW else [])
 def rows(code):
+    if code in TURKISH: return [[c == '#' for c in x] for x in TURKISH[code]]
     if RAW:  # the pack's raw file: 256 glyphs of 16 rows (each of the 8 rows twice), the leftmost pixel the top bit
         g = RAW[code * 16:code * 16 + 16:2]
         return [[(by >> (7 - x)) & 1 for x in range(8)] for by in g] if any(g) else None
