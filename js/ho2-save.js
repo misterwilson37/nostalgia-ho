@@ -207,6 +207,7 @@ function make(M, c, opts) {
       if (queue.length) s.yardDid = queue[0].did; s._bsig = s.terra + '|' + s.ship;
       if (s.cls20 === 0 && (p.homeStar0 == null || s.pop > G.stars[p.homeStar0].pop)) p.homeStar0 = st;
     }
+    for (const s of G.stars) if (s.owner === to(i) && !p.colOrder.includes(s.id)) s.ghost20 = to(i); // (the galaxy says theirs, and no row does: Windows' misreading of a DOS file, js/ho2-write.js asWindows)
     if (p.homeStar0 != null) p.homeStar = p.homeStar0; delete p.homeStar0; // (the file has no home star that was found: the largest paying colony)
     // the stars on the way: the file holds the next one and the last; the program works the rest out again at each stop (CheckFleetDestination, 1.2F @a23d2)
     const ROUTE = HO.RULESETS.dos.findRoute, route = (next, fin, d) => next === fin || next < 0 ? [fin] : [next].concat(ROUTE(G, { owner: to(i), star: next, to: null, fuel: d.R, ships: { [d.id]: 1 } }, fin) || [fin]);
@@ -214,7 +215,7 @@ function make(M, c, opts) {
     // (the newest first, NewFleet, 1.2F @110004: the remake's list has it last)
     for (let k = w(0x24) - 1; F && k >= 0; k--) {
       const r = [...Array(13).keys()].map(q => F.readInt16LE(26 * k + 2 * q)), d = p.designs[r[0]]; if (!d) { warn.push(`player ${i}: a fleet of type ${r[0]}`); continue; }
-      const f = { id: 5000 + 200 * i + w(0x24) - 1 - k, owner: to(i), star: r[5] < 0 ? null : r[5], from: null, to: null, dist: 0, prog: 0, ships: { [d.id]: r[1] }, fuel: d.R - r[2] /* (a leg's own is taken as it arrives: MoveShips) */, sat: d.type === 'satellite', scrap301: r[4] === 1, newThisTurn: false, name: d.name, delayed: false, dest: null, path: null };
+      const f = { id: 5000 + 200 * i + w(0x24) - 1 - k, owner: to(i), star: r[5] < 0 ? null : r[5], from: null, to: null, dist: 0, prog: 0, ships: { [d.id]: r[1] }, fuel: d.R - r[2] /* (a leg's own is taken as it arrives: MoveShips) */, sat: d.type === 'satellite', scrap301: r[4] === 1, ...(r[12] && d.type === 'satellite' ? { lost20: r[12] } : {}), newThisTurn: false, name: d.name, delayed: false, dest: null, path: null };
       if (r[5] >= 0 && r[9] >= 0) { f.path = route(r[6], r[9], d); f.dest = f.path.shift(); if (f.path.length) f.routeTo = r[9]; else f.path = null; } // (ordered, not yet left)
       if (r[5] < 0) {
         const near = G.stars.filter(s => s.id !== r[6] && HO.RULESETS.dos.distance(G, s, G.stars[r[6]]) === r[7]).sort((x, y) => (y.owner === to(i)) - (x.owner === to(i)));

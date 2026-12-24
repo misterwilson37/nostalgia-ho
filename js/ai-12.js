@@ -126,7 +126,7 @@ function aiTurn(G, p) {
   maintainShipTypes(C);
   computeStatus(C);
   fillInStarStatus(C);
-  for (const f of G.fleets) if (f.owner === p.id && (f.star == null || finalDest(f) != null)) C.used.add(f); // MarkUsedFleets @9548a
+  for (const f of G.fleets) if (f.owner === p.id) { delete f.lost20; if (f.star == null || finalDest(f) != null) C.used.add(f); } // MarkUsedFleets @9548a (it writes every fleet's mark, +0x18 on the PC, so one misread there is put right: js/ho2-write.js asWindows)
   scrapOldSats(C);
   scrapOldFighters(C);
   addAction(C, 3, 90, -1, ai.upfront);   // research, up front

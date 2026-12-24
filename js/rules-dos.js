@@ -492,15 +492,18 @@ function research(G, p, T) {
 
 // ---------- pass 2: savings, interest, meteors, growth, income (FUN_1040_27ee) ----------
 // CONFIRMED (FUN_1040_27ee): ln of the integer square root
-function incomeU(u, H, div = 76) {
-  const r = isqrt(u), mult = r > 0 ? Math.max(1, Math.log(r)) : 1;
+function incomeU(u, H, div = 76, whole = false) {
+  const r = isqrt(u), ln = r > 0 ? Math.log(r) : 1, mult = Math.max(1, whole ? trunc(ln) : ln);
   return trunc(mult * u / div) - trunc((H / 40 + 100) * u / 10000 + 7500);
 }
 // a ruleset built on this one may change the 76 (rs.incomeDiv(G): the Mac 1.0 reconstruction, js/rules-10.js) and with it the gravity ratio
 // past which a colony can never pay (rs.grLimit(G); 2.0's 2.56); every ruleset that doesn't set them plays as before
 const IDIV = (G) => { const r = E.rules(G); return r.incomeDiv ? r.incomeDiv(G) : 76; };
+// rs.wholeLn: the logarithm cut to a whole number, as the Amiga's programs do (ComputeIncomeAndPopulation, 2.0 @11bf58-11bf7c: made an int before the "at least 1", which compares ints; seen in
+// FS-UAE 24 Dec 2026: 8 of 8 colonies). Unset, the income is as before: nothing sets it yet (js/rules-amiga.js should). 3.0.1 and 4.0.5 have incomeU of their own and don't read it
+const WLN = (G) => !!E.rules(G).wholeLn;
 const GRL = (G) => { const r = E.rules(G); return r.grLimit ? r.grLimit(G) : 256; };
-function planetIncome(G, p, s) { return incomeU(popU(s), hab(p, s).H, IDIV(G)); }
+function planetIncome(G, p, s) { return incomeU(popU(s), hab(p, s).H, IDIV(G), WLN(G)); }
 // (No longer used: 2.0 and Mac 1.2 both use pass2_20 below.)
 function afterMovement(G, p) {
   // CONFIRMED (1040:284f-2995): kept money plus refunds earns 10 x isqrt of itself; no borrowing
@@ -525,7 +528,7 @@ function afterMovement(G, p) {
       if (u + add >= mx) msg(G, p.id, `${s.name}’s population growth rate has slowed.`, { icon: 'm9030', star: s.id, quiet: true });
     }
     u += add; setPopU(s, u);
-    const inc = incomeU(u, hab(p, s).H, IDIV(G));
+    const inc = incomeU(u, hab(p, s).H, IDIV(G), WLN(G));
     s.oInc = inc;
     if (inc > 0) { M += inc; gross += inc; } // a losing colony is paid from its own share
     net += inc;
@@ -1815,7 +1818,7 @@ function income20(G, p) {
       if (u + add >= mx) msg(G, p.id, `${s.name}’s population growth rate has slowed.`, { icon: 'm9030', star: s.id, quiet: true });
     }
     u += add; setPopU(s, u);
-    const h = hab(p, s), inc = incomeU(u, h.H, IDIV(G));
+    const h = hab(p, s), inc = incomeU(u, h.H, IDIV(G), WLN(G));
     s.oInc = inc;
     if (inc > 0) { M += inc; gross += inc; }
     net += inc;
@@ -2120,6 +2123,10 @@ const FIXES20 = [
   { id: 'colonyBars32', title: 'The computers’ colony bars no longer overflow',
     text: 'When a computer gave a colony more than $2,147,483 for one part, the sum overflowed and the colony’s bars came out wrong. The patch works them out without overflowing.' },
   GROUPS21,
+  { id: 'lastName', only: 'dos', title: 'The last name of every list comes up too',
+    text: 'The computers draw their names, and their ships’ names, from lists, but the DOS and Windows programs count one too few, so the last of each never comes up: no Walter, no Anne, and no Enterprise, Nightmare, Hardy or Berry. The patch draws from the whole list, as the Mac versions do.' },
+  { id: 'dosFile', only: 'dos', title: 'Windows reads a DOS file right to its end',
+    text: 'Windows 2.0 opens a game saved by DOS 2.0, but unscrambles each record a little too far, so its last bytes come out wrong: a player whose budget list is exactly full can lose their home world, satellites can go missing from Ship Power, and the last star’s name can end in odd signs. The patch reads the file as DOS wrote it. It matters only when a DOS game is opened in the Windows 3.1 look, which asks which way you want it.' }, // (js/ho2-write.js asWindows)
   { id: 'scrapRange', title: 'Old fighters sent home are routed with their own Range',
     text: 'When the computers sent old fighters home, the program passed the fleet’s place in a list where the route finder wants its Range. It made no difference to play (the colony is always within reach), and the remake already routes these fleets by their own Range; it is listed so the patch covers every slip found.' },
   { id: 'scrapLimbo', title: 'A fleet scrapped in hyperspace is reported in hyperspace',

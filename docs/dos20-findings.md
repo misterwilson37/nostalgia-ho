@@ -461,8 +461,14 @@ DOS 2.0 in DOSBox, its dice pinned, against the remake with the same dice: 220 t
 - **A view of the last star could be read wrong** (`js/ho2-save.js`): whether a record's last word is ciphered was told by its look; it goes by the length.
 
 **Windows 2.0 the same day** (`emulators/dosbox-win31`, its `RND` pinned in memory): 216 turns of thirteen games, 2010 to 2500, all exact, so its rules are DOS's (`node tools/save-turns.js win20`; private repo, `audit/win-2.0/pinned-2026-12-24/`).
-One thing of the original's: **Windows misreads the end of a DOS file's records.** It works out how much is ciphered from its own rounded-up lengths, so the last fleet's last word (+0x18) comes in as 21188 or the like instead of 0,
-and a satellite fleet with anything there isn't counted in Ship Power, in Compare Players and at its star (`FUN_10f0_085e` @10f0:08bd). It keeps it in the file from then on. A file in Windows' own form hasn't the fault, so
-the remake writes that form when it is played in the Windows 3.1 look, also for a game that came from DOS.
+One thing of the original's: **Windows misreads the end of a DOS file's records** (`FUN_1050_26e4`). It works out how much is ciphered from its own lengths, rounded up to 32 bytes, so a record's last two or four bytes come out wrong when it fills its room. What that hits, seen in real Windows (24 Dec 2026):
+
+- **A player whose budget list is exactly full, with an odd number of rows, loses the last colony, which is the home world.** The row's star reads as 21223 or the like; the row takes part in one turn and is then dropped. The galaxy goes on showing the star as theirs (`ghost20` in the remake), but it earns nothing, isn't counted, and has no power. Six players in three games.
+- **A satellite fleet at the end of a full fleet list isn't counted** in Ship Power, in Compare Players and at its star (`FUN_10f0_085e` @10f0:08bd: its +0x18 isn't 0). A computer writes that mark anew as it plans, so only a person's stay uncounted.
+- The last star's name can end in odd signs.
+
+The remake does the same when a DOS file is opened in the Windows 3.1 look "As the original did"; the patch reads it right (`dosFile`, `docs/fixes.md`). Compared with real Windows: in two of the games every turn after the first is exact (8 of 8), and all of the satellites' (1 of 1). **The turn in which the home is lost is not exact, and can't be**: the program then uses a star number far past the galaxy's end and reads whatever is in memory there (one of the players gained $51,436 so, another nothing). The remake drops the row at the start of that turn.
+
+The other way there is no fault: the remake writes Windows' own form when it is played in the Windows look, also for a game that came from DOS. Two DOS games opened in the remake, played a turn, saved so and played on in real Windows: 9 turns, all exact.
 
 Not tried: a person's own orders in DOS or Windows; a person's name that differs from a computer's in capitals only, which the PC takes for the same and the remake doesn't.

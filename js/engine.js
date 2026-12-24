@@ -798,7 +798,8 @@ function feature(G, name) { return !!(rules(G).features || {})[name]; }
 // fixed(G, id), true only when the patch is on and this ruleset lists that
 // fix. A saved game without G.opts.patch plays the version as released.
 // (A ruleset built with Object.assign over another must set its own fixes.)
-function fixes(rs) { return (rs && rs.fixes) || []; }
+// (only: a fix of that ruleset alone, which the rulesets copying its list don't have)
+function fixes(rs) { return ((rs && rs.fixes) || []).filter(f => !f.only || f.only === rs.id); }
 // the most people a version lets play, with the patch on or off (rs.maxHumans; null or left out: the remake's hot seat, up to 8; 1.2 19, 2.0, 3.0.1 and 4.0.5 20).
 // A patch fix may lift it (a fix's own maxHumans: the Palm's palmHotSeat); 3.0.1F's two-human limit and its fix are the French
 // release's own rules (rs.lang.fr.releaseRules, fix frTwoHumans), already laid over rs by inLanguage
@@ -1546,7 +1547,7 @@ const namesPC = (rs) => rs.namesFile && rs.namesFile.pc && rs.namesFile.pc.id ==
 function namesFile(G, list, kind, type) {
   const K = rules(G).namesFile && G.opts && G.opts.namesKept;
   const add = K ? (kind === 'ships' ? (K.ships || {})[type] : K[kind]) : null;
-  if (namesPC(rules(G))) return list.slice(0, -1).concat((Array.isArray(add) ? add : []).filter(n => typeof n === 'string' && n));
+  if (namesPC(rules(G))) return (fixed(G, 'lastName') ? list : list.slice(0, -1)).concat((Array.isArray(add) ? add : []).filter(n => typeof n === 'string' && n));
   return Array.isArray(add) && add.length ? list.concat(add.filter(n => typeof n === 'string' && n && !list.includes(n))) : list;
 }
 // a name added to the names file (kept: { men, women, ships: { type } }):
@@ -1881,7 +1882,8 @@ function turnStep(G, first, last) {
   G.turn++; G.year += rs.yearsPerTurn;
 }
 
-function colonies(G, pid) { return G.stars.filter(s => s.owner === pid); }
+// (s.ghost20: a star the galaxy has as a player's though no colony of theirs is there, as Windows 2.0 leaves one of a DOS file's: js/ho2-write.js asWindows)
+function colonies(G, pid) { return G.stars.filter(s => s.owner === pid && s.ghost20 !== pid); }
 function projected(G, p) { return rules(G).projected(G, p); }
 // (p.scrapGot: the metal scrapping brought in since the turn began, for 2.0's record of a turn: js/rules-dos.js economy20)
 // The change since last turn beside a total, as the version writes it: [the template, the figure] ("(up $%s)", "7K"),
@@ -1919,7 +1921,7 @@ function compareInfo(G, me) {
 // the strength of a player's ships: each fleet's ships times their design's rating (rs.shipPower), as CalcShipPower sums them
 function shipStrength(G, p) {
   const rs = rules(G); let n = 0;
-  for (const f of G.fleets) if (f.owner === p.id) for (const k in f.ships) { const d = getDesign(G, p.id, +k); if (d) n += f.ships[k] * rs.shipPower(G, d); }
+  for (const f of G.fleets) if (f.owner === p.id && !(f.lost20 && f.sat)) for (const k in f.ships) { const d = getDesign(G, p.id, +k); if (d) n += f.ships[k] * rs.shipPower(G, d); }
   return n;
 }
 

@@ -122,7 +122,7 @@ function build(G, kind, R0, keptYear) {
   c.GMS1 = S.b;
 
   // the galaxy; each star's strongest-by-number player as the turn left it (NoteShipPowers, 1.2F @a4254)
-  const X = new Out(0x3a + 33 * nS, mac), at = (p, s) => G.fleets.filter(f => f.owner === p.id && f.star === s.id && f.to == null);
+  const X = new Out(0x3a + 33 * nS, mac), at = (p, s) => G.fleets.filter(f => f.owner === p.id && f.star === s.id && f.to == null && !(f.lost20 && f.sat)); // (lost20: FUN_10f0_085e leaves out satellites with anything in +0x18)
   const power = (p, s, types) => at(p, s).reduce((a, f) => a + HO.fleetDesigns(G, f).reduce((b, d) => b + (!types || types.includes(d.type) ? f.ships[d.id] * att(d) : 0), 0), 0);
   X.w(0, kind === 'mac12' ? 0x120 : 0x200); X.w(2, nS); X.w(4, Math.round(G.W * 2)); X.w(6, kind === 'mac12' ? 1 : SHAPES.indexOf(G.opts.shape) + 1 || 2); X.w(8, G.opts.density === 'sparse' ? 2 : 1); X.w(10, kind === 'mac12' ? 1 : SIZES.indexOf(G.opts.size) + 1 || 2);
   X.w(12, { dumb: 1, average: 2, smart: 3 }[G.opts.iq || (P[0] && P[0].iq)] || 2); X.l(0x36, 0x3a + (mac ? 34 : 33) * nS);
@@ -130,7 +130,7 @@ function build(G, kind, R0, keptYear) {
   (G.order20 && G.homes20 ? G.homes20 : homes).forEach((h, i) => X.w(0xe + 2 * i, h));
   G.stars.forEach((s, i) => {
     const o = 0x3a + 33 * i; let own = -1, a = 0, b = 0;
-    if (!start) P.forEach((p, k) => { const all = power(p, s) + (s.owner === p.id ? D().planetPower(D().popU(s), p.tech.weapons) : 0); if (all > 0) { own = k; a = power(p, s, ['fighter', 'scout']); b = all; } });
+    if (!start) P.forEach((p, k) => { const all = power(p, s) + (s.owner === p.id && s.ghost20 !== p.id ? D().planetPower(D().popU(s), p.tech.weapons) : 0); if (all > 0) { own = k; a = power(p, s, ['fighter', 'scout']); b = all; } });
     X.w(o, Math.round(s.t * 10)); X.w(o + 2, Math.round(s.g * 100)); X.w(o + 4, num(s.owner)); X.l(o + 6, Math.round(s.metal)); X.w(o + 10, Math.round(s.x10 != null ? s.x10 / 10 : s.x * 2)); X.w(o + 12, Math.round(s.y10 != null ? s.y10 / 10 : s.y * 2));
     X.w(o + 14, start ? 0 : own); X.l(o + 16, a); X.l(o + 20, b); X.s(o + 24, mac ? 10 : 9, s.name);
   });
@@ -321,5 +321,24 @@ async function write(G, opts = {}) {
   if (kind === 'dos') return { kind, name: ((base.normalize('NFD').replace(/[^A-Za-z0-9]/g, '').toUpperCase().slice(0, 8)) || 'GALAXY') + '.HO!', bytes: u, warn };
   return { kind, name: base + (opts.bin ? '.bin' : '.dsk'), bytes: opts.bin ? MAC.toMacBinary(f) : MAC.disk(f, base /* (two disks of one name, made in the same second, the Finder takes for one) */), file: f, warn };
 }
-return { KINDS, keep, kept, write, build };
+// A DOS file as Windows 2.0 has it once it has opened it: a file in Windows' own form, misread as Windows misreads it. DOS ciphers a record by its length, all but the last whole word of a length that is a multiple of four;
+// Windows deciphers all but the last whole word of the memory block it is in (FUN_1050_26e4: GLOBALSIZE, 32 bytes at a time), so what DOS left plain at the end is scrambled: a player's last budget row (+0x2c, its star),
+// when the rows are full and odd; their last fleet (+0x16, +0x18), when the list is full; the last star's view and the end of its name. clean: the same file with nothing scrambled (js/rules-dos.js FIXES20 dosFile)
+function asWindows(u, clean) {
+  if (!HO2.is(u) || HO2.from(u) !== 'dos') return u; const c = HO2.chunks(u);
+  if (!clean) for (const k in c) { const m = /^(GLX|PLR|FLT|VUE)(\d+)$/.exec(k); if (!m) continue;
+    const d = c[k], id = +m[2], key = (0x29bd5e3a - (id >= 1000 ? id - 1000 : 0) * 0x3d2) >>> 0, p = d.length % 4 ? d.length - d.length % 4 : d.length - 4, room = d.length + 31 & ~31;
+    if (p >= 0 && p < room - 4) for (let i = p; i < d.length; i++) d[i] ^= key >>> 8 * (i - p) & 255;
+    if (m[1] === 'PLR') { const n = d.readInt16LE(0x20), st = d.readInt16LE(0xec0 + 48 * (n - 1) + 44); if (n > 0 && (st < -2 || st >= c.GLX1.readInt16LE(2))) d.dv.setInt16(0x20, n - 1, true); } } // (a row for no star: gone with the first turn)
+  const g = c.GNM1, n = g ? g.indexOf(0) : 0; return pcFile(c, g ? g.str(0, n < 0 ? g.length : n) : '', true);
+}
+// what Windows loses of a DOS file: { homes: planets (the last row is the home's), sats: people's satellites not counted, star: the last star's name as it reads it }, or null
+function dosLoses(u) {
+  if (!HO2.is(u) || HO2.from(u) !== 'dos') return null; const a = HO2.chunks(u), b = HO2.chunks(asWindows(u)); let homes = 0, sats = 0, rows = 0;
+  for (let i = 1000; a['PLR' + i]; i++) { const P = a['PLR' + i], Q = b['PLR' + i], n = P.readInt16LE(0x20), o = 0xec0 + 48 * (n - 1) + 44, F = a['FLT' + i], E = b['FLT' + i]; if (n > 0 && Q.readInt16LE(0x20) < n) { rows++; if (P.readInt16LE(o) >= 0) homes++; }
+    for (let k = 0; F && i - 1000 >= a.GMS1.readInt16LE(6) /* (a computer writes the mark anew as it plans) */ && k < P.readInt16LE(0x24); k++) if (P.readInt16LE(0x44 + 56 * F.readInt16LE(26 * k)) === 3 && F.readInt16LE(26 * k + 24) !== E.readInt16LE(26 * k + 24)) sats += F.readInt16LE(26 * k + 2); }
+  const o = 0x3a + 33 * (a.GLX1.readInt16LE(2) - 1) + 24, name = (c) => { const x = c.GLX1, e = x.indexOf(0, o); return x.str(o, e < 0 || e > o + 9 ? o + 9 : e); }, star = name(a) !== name(b) ? name(b) : null;
+  return rows || sats || star ? { homes, sats, star, rows } : null;
+}
+return { KINDS, keep, kept, write, build, asWindows, dosLoses };
 });
