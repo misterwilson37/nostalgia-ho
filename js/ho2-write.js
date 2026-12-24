@@ -160,7 +160,7 @@ function build(G, kind, R0, keptYear) {
     o.w(0x40, p.human && !start ? 1 : 0); // (1: who is out and who has won has been told, CheckEndGame @100702; the remake tells it in the turn)
     o.w(0x42, L.length); L.forEach((d, k) => design(o, 0x44 + 56 * k, d, G.fleets.reduce((x, f) => x + (f.owner === p.id && f.ships[d.id] || 0), 0), d.w20 != null ? d.w20 : homes[i]));
     // the computer's character, which the program draws for people too (SetCompAttrs @e20f6)
-    const A = a || character(G, i), tw = A.tw; o.w(0x4a4, A.rebuild); o.w(0x4a6, A.upfront); o.w(0x4a8, A.addl); o.l(0x4aa, A.reqInc);
+    const A = a || character(G, i), tw = A.tw; if (!a && p.def20) for (const lost of p.def20) HO.rules(G).metalDef20(A, !!lost); o.w(0x4a4, A.rebuild); o.w(0x4a6, A.upfront); o.w(0x4a8, A.addl); o.l(0x4aa, A.reqInc);
     [A.colDef, A.metalDef, tw.range, tw.speed, tw.weapons, tw.shields, tw.mini, A.attDom, A.defDom, A.aggr, A.style, A.metalF, A.saving, A.satShield].forEach((v, k) => o.w(0x4ae + 2 * k, v));
     reports(o, p);
     const box = (p.outbox || []).filter(m => m.code >= 0x40c && m.code <= 0x410).slice(0, 10); o.w(0xe6e, box.length);

@@ -2707,6 +2707,8 @@ E.registerRules('405', Object.assign({}, D, {
       text: 'The Hall of Shame’s summary labelled you “Loser”, without the colon every other label has. The patch adds it.' },
     { id: 'techNames', title: 'A new technology level is reported by its own name',
       text: 'The report of a new technology level printed the next level’s name: Range 7 was “Fusion Pile” instead of “Topping off the Tanks”, and Miniaturization 20 was the program’s credits line. The patch prints the level’s own name, as the Mac 4.0.5 does.' },
+    { id: 'longPassword', title: 'A password typed in Preferences is never too long to log in with',
+      text: 'Preferences let you type a password of eight letters, but Please Identify Yourself takes seven, so a password of eight locked you out of your own game. With the patch Preferences takes seven, as the Mac 4.0.5’s does.' },
   ].concat(E.TRANSLATIONS_FIX, E.IOS_FILLINGS_FIX),
   // STR# / string 528 (Mac STR# 6004's, with one space): StandardAlert when the History hasn't the battle
   battleNumbered, battleGone: 'Sorry, but the battle information for that battle is no longer available.  It isn\'t in your game history file.',
@@ -2741,6 +2743,7 @@ E.registerRules('405', Object.assign({}, D, {
   // @1443a8, FUN_00478362: IsSomeoneConnected).
   login: {
     ask: (G, people) => people > 1, name: 11, password: 7, fold: false,
+    prefs: (G) => E.fixed(G, 'longPassword') ? 7 : 8, // (Preferences takes 8, and nobody can type the eighth here again: seen, 24 Dec 2026)
     wrong: 'Sorry, but that is not the correct password for %s.\nPlease try again.', // (string 501; both seen in the running program, 24 Dec 2026)
     empty: 'Please enter your name and an optional password in the spaces provided',
     unknown: () => ({ alert: 3080, ask: 'The game has already started. Would you like to take over for a computer player?', no: 'No, thanks.', say: ['Sorry, but another human player must be connected to the game to allow a takeover.'] }),

@@ -654,7 +654,7 @@ function battle(G, sid, hooks) {
   const RF = hooks && hooks.refight; // (a duel fought again for its review: refightDuel, below)
   // (a duel from an original's saved game, js/ho2-save.js: its shots are drawn with the program's own generator, from the seed in the file)
   let RND = RF && RF.seed != null ? (RF.gen === 'amiga' ? amigaRnd : RF.mac ? macRand : borland)(RF.seed) : (a, b) => RI(G, a, b), exact = !!(RF && RF.seed != null);
-  // rs.duelSeed ('pc', 'mac'): each duel draws a seed and is fought with the program's own generator from it, as DoOneBattle does (the Mac's seed is the clock,
+  // rs.duelSeed ('pc', 'mac', 'amiga'): each duel draws a seed and is fought with the program's own generator from it, as DoOneBattle does (the Mac's seed is the clock,
   // Ticks, DoBattleStage @d0004; a PC's 16 bits, below), so its review, and the original's of a game saved for it (js/ho2-write.js), is the same fight
   const seeded = perDuel && !RF && E.rules(G).duelSeed;
   const LIM = RF ? RF.lim : E.rules(G).battleGroups ? E.rules(G).battleGroups(G) : 5;
@@ -691,8 +691,9 @@ function battle(G, sid, hooks) {
     const g = Math.max(groupSize(A, false), groupSize(D, true));
     const bad = [tooMany(A, g, false), tooMany(D, g, true)];
     const side = [units(A, g, false), units(D, g, true)];
-    const seed = seeded ? (RI(G, 0, 65535) + (seeded === 'mac' ? RI(G, 0, 32767) * 65536 : 0)) : null, d00 = debris;
+    const seed = seeded ? (RI(G, 0, 65535) + (seeded === 'mac' || seeded === 'amiga' ? RI(G, 0, 32767) * 65536 : 0)) : null, d00 = debris;
     if (seeded) { RND = (seeded === 'mac' ? macRand : borland)(seed); exact = true; }
+    if (seeded === 'amiga') RND = amigaRnd(seed); // (its seed is the clock, all 32 bits: @11db2e, @11dca6)
     // the duel's own replay: its ships numbered afresh (map: star-wide number -> the duel's)
     let R = rec, map = null;
     if (perDuel) {
@@ -703,6 +704,7 @@ function battle(G, sid, hooks) {
       R.n0 = { [A]: R.start.filter(u => u.o === A).length, [D]: R.start.filter(u => u.o === D).length };
       // the random state the duel starts from (the Amiga's record seed, +0xae), its ships by design, the planet and its weapons, the limit
       if (keepStart || seeded) R.re = { ...(seeded ? { seed, mac: seeded === 'mac' } : { rs: G.rs }), A, D, lim: LIM, ships: [A, D].map(o => army[o].filter(e => e.n > 0).map(e => [e.d.id, e.n])), php: po >= 0 ? planet.hp : 0, pW: po >= 0 ? planet.W : 0 };
+      if (seeded === 'amiga') R.re.gen = 'amiga'; // (refightDuel, js/gamefile20.js)
     }
     const id = (i) => map && i >= 0 ? map.get(i) : i;
     // (grp, display only: each side's groups as the fight cut them, a group's ship numbers or -1 for the colony; the Mac 1.2 skin's
@@ -1456,11 +1458,8 @@ function battle20(G, sid) {
     }
     { // the defender
       const q = G.players[Df], k = x12(G, q, sid); k.by = year;
-      if (pop0 > 0 && q.ai && q.ai.v12) {
-        if (w !== Df && q.ai.metalDef < 70) q.ai.metalDef = 70;
-        if (q.ai.metalDef < 40) q.ai.metalDef = 40;
-        q.ai.metalDef = Math.min(q.ai.metalDef + 10, q.ai.colDef);
-      }
+      // (FUN_1018_260b, the Amiga's @11f53e: a person's too, whose character counts once the computer plays for them; one not drawn yet, js/ai-12.js makeAI, gets it then)
+      if (pop0 > 0) { if (q.ai && q.ai.v12) metalDef20(q.ai, w !== Df); else if (q.human) (q.def20 = q.def20 || []).push(w !== Df ? 1 : 0); }
       k.pop = 0;
       const colony = s.owner === Df;
       if (w === Df) {
@@ -1547,6 +1546,12 @@ const word2 = (t) => { t = String(t || ''); return (t.charCodeAt(0) & 0xff) | ((
 const labelWord20 = (n, name) => word2(n === 1 ? 'one' : n < 1 ? name : String(n) + ' ');
 const countOf = (t) => t === 'one' ? 1 : parseInt(t, 10);
 // (a player's number in the program: a game from an original's file, js/ho2-save.js, may have the people in other places)
+// the metal kept for defence (+0x4b0) after a battle at a colony: 70 at least if it was lost, 40 at least, then 10 more up to +0x4ae
+function metalDef20(ai, lost) {
+  if (lost && ai.metalDef < 70) ai.metalDef = 70;
+  if (ai.metalDef < 40) ai.metalDef = 40;
+  ai.metalDef = Math.min(ai.metalDef + 10, ai.colDef);
+}
 const num20 = (G, p) => G.order20 ? G.order20[p.id] : p.id, numbered20 = (G, i) => G.players[G.order20 ? G.order20.indexOf(i) : i];
 const playerNamed = (G, t) => { let q = null; for (const x of G.players) if (t.startsWith(x.name) && (!q || x.name.length > q.name.length)) q = x; return q; };
 // which of 2.0's reports a message of the remake is, and its first spare
@@ -1760,7 +1765,7 @@ function pass2_20(G) {
     income20(G, p);
     colonize20(G, p, told);
     p.savings = clamp(p.savings, 0, MONEY_MAX);
-    E.deliverCanned(G, p.id); // the messages (Send Message, above)
+    E.deliverCanned(G, p.id, G.players.map((_, i) => numbered20(G, i))); // the messages (Send Message, above), the senders in the program's order of players (an opened game's, G.order20): DOS 2.0's own turn, 24 Dec 2026
   }
   E.clearCanned(G);
 }
@@ -2586,7 +2591,7 @@ E.registerRules('dos', Object.assign({}, O, {
   // internals, for the Mac 1.2 ruleset built on this one (js/rules-12.js)
   shareOf, colonyMoney, shipyard, removeColony, isqrt, wpn, battleOnly: battle, base12, bars20, setBars20,
   // the battle window in another language (js/languages.js)
-  battlePanel20, describe20, fleetDesc20At, refightDuel, macRand, findRoute: route,
+  battlePanel20, describe20, fleetDesc20At, refightDuel, metalDef20, macRand, findRoute: route,
   duelSeed: 'pc', // (battle, above; each ruleset built on this one says for itself)
   // the fleets' words in the reports and rows (MakeFleetDescription, above)
   fleetDesc: FLEET20.fleetDesc, shipsDesc: FLEET20.shipsDesc,

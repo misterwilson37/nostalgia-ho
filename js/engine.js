@@ -1669,7 +1669,7 @@ function newGame(opts) {
       // does with its own names; in the version's own language both are one)
       const mine = ownRules(G), kind = female ? 'women' : 'men';
       const list = namesFile(G, female ? (mine.femaleNames || DATA.femaleNames) : (mine.maleNames || DATA.maleNames), kind);
-      do { name = pick(G, list) || ('Computer ' + i); } while ((usedNames.has(name) || usedNames.has(gameName(G, name, kind))) && usedNames.size < 40);
+      do { name = pick(G, list) || ('Computer ' + i); } while ((nameIn(G, usedNames, name) || nameIn(G, usedNames, gameName(G, name, kind))) && usedNames.size < 40);
       usedNames.add(name); name = gameName(G, name, kind);
     }
     usedNames.add(name);
@@ -1765,11 +1765,13 @@ function during(what, fn) {
 // A saved game of the originals' still in 2000 (js/ho2-save.js, G.unnamed20): its computers are "Comp 0", "Comp 1" ... and its players' faces not dealt yet; the first
 // End Turn does both (EndTurn @a0004 calls DoGameSolidificationStuff @a49d6 in 2000, Mac 1.2F; the 2.0s the same): each computer a name from the version's list that nobody has, then,
 // for each player, his face swapped with a random player's.
+// a name that a player has already: letter case apart in the PC's 2.0 (Windows @1040:4148: ANSIUPPER and LSTRCMP), letter for letter elsewhere
+const nameIn = (G, used, n) => used.has(n) || (!!namesPC(rules(G)) && [...used].some(u => u.toUpperCase() === n.toUpperCase()));
 function solidify20(G) {
   const mine = ownRules(G), P = (G.order20 || G.players.map(p => p.id)).map((_, n) => G.players[G.order20 ? G.order20.indexOf(n) : n]).filter(Boolean), used = new Set(G.players.filter(p => p.human).map(p => p.name));
   for (const kind of ['men', 'women']) for (const p of P) if (!p.human && !!p.female === (kind === 'women')) {
     const list = namesFile(G, p.female ? (mine.femaleNames || DATA.femaleNames) : (mine.maleNames || DATA.maleNames), kind); let name;
-    do name = pick(G, list); while ((used.has(name) || used.has(gameName(G, name, kind))) && list.some(n => !used.has(n) && !used.has(gameName(G, n, kind))));
+    do name = pick(G, list); while ((nameIn(G, used, name) || nameIn(G, used, gameName(G, name, kind))) && list.some(n => !nameIn(G, used, n) && !nameIn(G, used, gameName(G, n, kind))));
     used.add(name); p.name = gameName(G, name, kind); used.add(p.name);
   }
   for (const p of P) { const q = pick(G, P); [p.face, q.face] = [q.face, p.face]; }

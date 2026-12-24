@@ -64,6 +64,7 @@ function makeAI(G, p, iqName, autoplay) {
   } else Object.assign(tw, { range: 200, speed: 200, weapons: 200, shields: 200, mini: 200 });
   ai.tw = tw;
   if (!autoplay) p.talloc = Object.assign({}, tw);
+  else if (p.def20) { for (const lost of p.def20) E.rules(G).metalDef20(ai, !!lost); delete p.def20; } // (a person's battles before: js/rules-dos.js battle20)
   return ai;
 }
 

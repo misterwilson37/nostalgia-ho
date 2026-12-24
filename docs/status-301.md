@@ -270,7 +270,7 @@ Window).
    Abandon Planet" (`abandon301`). The fuel alert 3330 comes once a session (`outOfRangeAlert`); 3280 at a 21st ship type; the surrender
    question (3380 / 3390) comes over Surrender To, which stays behind it, and Cancel closes both. Every ALRT's picture is PICT 3020 in black
    and white, in colour too (`alert301`, `BW3020`). Play a Game 3180 comes after Please Identify Yourself when the Player Password is
-   "Joshua" (the remake keeps no password, so it never asks); Save Before Closing 5000 has the system's caution icon (the remake saves by
+   "Joshua" (seen 24 Dec 2026, and the remake asks and greets the same); Save Before Closing 5000 has the system's caution icon (the remake saves by
    itself). Still uncaptured: ~~the Hall Of Fame's Details (4100)~~, Quick Help 3010 (no caller found), and ~~the Ship joke 3030~~ (both
    captured 21 Dec 2026 in Basilisk II, item (a) above). The Hope joke 3020
    was captured in Mac 4.0.5, whose Abandon code and alert resources are the same. The standard alert (DLOG 6140 / 6141, `std301`) is
