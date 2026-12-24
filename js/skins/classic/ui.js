@@ -7094,6 +7094,24 @@ function withAccount(fn) {
 }
 function stopOrders() { for (const u of ONL.unsubO.splice(0)) { try { u(); } catch (e) {} } clearTimeout(ONL.timer); }
 function stopWatching() { stopOrders(); for (const u of ONL.unsub.splice(0)) { try { u(); } catch (e) {} } }
+// The chat strip (5.0.5's, js/skins/mac5/screen.js draws it: T.chat(lines, first)): the lines written for this player, kept with the game in
+// Firestore (js/cloud.js watchChat). Only a skin that has a strip asks for them. A line of one's own is taken away after CHAT_TURNS turns.
+const CHAT_TURNS = 20;
+function watchChat(id) {
+  if (!T.chat) return;
+  let first = true;
+  ONL.unsub.push(CLOUD.games.watchChat(id, (lines) => {
+    if (ONL.id !== id) return;
+    const now = ONL.card ? ONL.card.turn : 0, old = first ? lines.filter(l => l.mine && l.turn < now - CHAT_TURNS).map(l => l.id) : [];
+    if (old.length) CLOUD.games.dropChat(id, old).catch(() => null);
+    T.chat(lines, first); first = false;
+  }));
+}
+// to: -4 everyone, -3 allies, -2 best buddies, or a player's number; pids: who it is for
+function sendChatLine(to, pids, text) {
+  const c = ONL.card, id = ONL.id; if (!c || !G || !G.online) return Promise.resolve(false);
+  return CLOUD.games.sendChat(id, { seat: ONL.seat, to, uids: pids.map(p => c.seats[p]).filter(Boolean), text, turn: Math.min(ONL.turn, c.turn) }).then(() => true, (e) => { toast(CLOUD.errorText(e)); return false; });
+}
 function leaveOnlineView() { stopWatching(); if (OL() && OL().recording) OL().stop(); ONL.id = null; ONL.card = null; ONL.start = null; ONL.turn = -1; ONL.sent = false; }
 
 // ----- the lobby -----
@@ -7231,6 +7249,7 @@ function openOnlineGame(id, cached) {
         Object.assign(ONL, { id, card: c, seat, done: {}, sent: false });
         enterTurn(st.json, c.turn, cached && cached.online && cached.online.id === id ? cached : G && G.online && G.online.id === id ? G : null, true);
         ONL.unsub.push(CLOUD.games.watch(id, onCard));
+        watchChat(id);
         watchTurnOrders();
       });
     }).catch((e) => toast(CLOUD.errorText(e)));
@@ -8406,7 +8425,7 @@ window.addEventListener('DOMContentLoaded', () => {
     arrivesText, markedLine, hallTables, playAgain, openTemperature, compareWords, tl, CMP_EN, CMP_ICONS, openSkillsList: () => openSkills(), hasCloud: () => !!CLOUD, cloudHall: (kind, order, rules) => CLOUD.hallTop(rules || G.rules, kind, order), hallRulesets, hallLocal, hallDate, hallOf, hallEdition, cloudError: (e) => CLOUD.errorText(e), cloudUser: () => cloudUser(), // (what the iOS skin's own fleet list, Hall and Master Point List need)
     openGameCenter, switchPlayers, openFleetList, openStarList, exploredText, exploredData, openGive, openChat, winWords, others, menuDim, chatLimitToast, openNameStar, findRoute, autoRoute, runAutoPlay, autoPlaySliders, autoPlayWhere, openAutoPlaySettings, // (what a skin's own Give, Message, Dip and Surrender windows need)
     toggleArmageddon, openSkin, openSounds, openLanguage, openAutoPlay, openDip, openSurrender, openSavedGames, closeScreen, openPatchNotes, openSwitchRules,
-    shiftItem, translationNotice, translationUrl,
+    shiftItem, translationNotice, translationUrl, sendChatLine,
     classic(name, fn, ...a) { skipSkinWin = name; try { return fn(...a); } finally { skipSkinWin = null; } },
   };
   window.HOAPI = T.api; // (the test tools: tools/ui-lang-audit.js)

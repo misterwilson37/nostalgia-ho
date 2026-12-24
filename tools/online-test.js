@@ -466,7 +466,7 @@ async function signInEmail(page, email, pw, create) {
 
   // 14. online play: a 2-player and a 3-player game, each player in their
   // own browser; several turns with battles, every browser's state the same
-  if (!only || only === 'play') await onlinePlay(browser);
+  if (!only || /^play[1-4]?$/.test(only)) await onlinePlay(browser, +(only || '').slice(4)); // (--only=play1 … play4: one of its four games, to run them side by side)
 
   if (A) await A.ctx.close();
   if (B) await B.ctx.close();
@@ -662,19 +662,19 @@ async function onlineGame(browser, o) {
   await host.keyboard.press('Escape');
   for (const x of P) await x.ctx.close();
 }
-async function onlinePlay(browser) {
+async function onlinePlay(browser, one) {
   // 2 players, 4.0.5, a small galaxy with two computers
-  await onlineGame(browser, { label: '2 players (4.0.5)', seats: 2, version: '4.0', rules: '405', turns: 14, reloadAt: 3,
+  if (!one || one === 1) await onlineGame(browser, { label: '2 players (4.0.5)', seats: 2, version: '4.0', rules: '405', turns: 14, reloadAt: 3,
     setup: async (pg) => { await pg.selectOption('.ngwin select[name=w_size]', 'small'); await pg.selectOption('.ngwin select[name=computers]', '2'); } });
   // 3 players, 5.0.5: one sits a turn out (End turn for…), one resigns
-  await onlineGame(browser, { label: '3 players (5.0.5)', seats: 3, version: '5', rules: 'original', turns: 12, skipAt: 4, resignAt: 8,
+  if (!one || one === 2) await onlineGame(browser, { label: '3 players (5.0.5)', seats: 3, version: '5', rules: 'original', turns: 12, skipAt: 4, resignAt: 8,
     setup: async (pg) => { await pg.selectOption('.ngwin select[name=computers]', '2'); await pg.$eval('.ngwin input[name=o_size]', (e) => { e.value = '0'; e.dispatchEvent(new Event('input', { bubbles: true })); }); } });
   // 2 players, 5.0.5, each in a skin of their own (Jake, 12 Dec 2026: one ruleset, any skins): the host in the classic skin, the
   // other in the iOS skin, whose page shows the game in its own look
-  await onlineGame(browser, { label: '2 players, two skins (5.0.5)', seats: 2, version: '5', rules: 'original', turns: 12, skins: ['ios'],
+  if (!one || one === 3) await onlineGame(browser, { label: '2 players, two skins (5.0.5)', seats: 2, version: '5', rules: 'original', turns: 12, skins: ['ios'],
     setup: async (pg) => { await pg.selectOption('.ngwin select[name=computers]', '2'); await pg.$eval('.ngwin input[name=o_size]', (e) => { e.value = '0'; e.dispatchEvent(new Event('input', { bubbles: true })); }); },
     after: async (P) => { check(await P[1].page.evaluate(() => document.documentElement.className.includes('ios') || !!document.querySelector('[class*=ios-]')), '2 players, two skins (5.0.5): the second page plays in the iOS skin'); } });
   // 10 players, 2.0: more than the 8 seats online play had before 12 Dec 2026 (2.0, 3.0.1 and 4.0.5 take 20)
-  await onlineGame(browser, { label: '10 players (2.0)', seats: 10, version: '2.0', rules: 'dos', turns: 3,
+  if (!one || one === 4) await onlineGame(browser, { label: '10 players (2.0)', seats: 10, version: '2.0', rules: 'dos', turns: 3,
     setup: async (pg) => { await pg.selectOption('.ngwin select[name=d_size]', 'small'); await pg.selectOption('.ngwin select[name=computers]', '1'); } });
 }

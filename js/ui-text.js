@@ -1731,6 +1731,14 @@ root.HOUI.add([
 ['Tech Spending', 'Dépenses de technologie', 'Technik Ausgaben', 'Teknoloji harcaması', 'Gasto en tecnología', { de: 'Amiga' }],
 ['Report', 'Rapport', 'Bericht', 'Rapor', 'Informe'],
 ['Chat', 'Discussion', 'Chat', 'Sohbet', 'Chat'],
+// (5.0.5's chat strip under the map, several people playing: "You (to everyone): Hello"; in Turkish "to whom", so a name needs no ending)
+['Send To:', 'À :', 'An:', 'Kime:', 'Para:'], // (48 pixels)
+['to %s', 'à %s', 'an %s', 'kime: %s', 'a %s'],
+['everyone', 'tout le monde', 'alle', 'herkes', 'todos'],
+['allies', 'alliés', 'Verbündete', 'müttefikler', 'aliados'],
+['best buddies', 'meilleurs copains', 'beste Kumpel', 'en iyi arkadaşlar', 'mejores amigos'],
+['Message', 'Message', 'Nachricht', 'Mesaj', 'Mensaje'],
+['That line couldn’t be sent: the game’s server doesn’t take chat yet.', 'Cette ligne n’a pas pu être envoyée : le serveur du jeu n’accepte pas encore la discussion.', 'Diese Zeile konnte nicht gesendet werden: Der Server des Spiels nimmt noch keinen Chat an.', 'Bu satır gönderilemedi: oyunun sunucusu henüz sohbeti kabul etmiyor.', 'No se pudo enviar esa línea: el servidor del juego aún no acepta el chat.'],
 ['No messages yet.', 'Pas encore de messages.', 'Noch keine Nachrichten.', 'Henüz mesaj yok.', 'Aún no hay mensajes.'],
 // optional passwords on exported games (the quotes are the manuals' own, assets/manuals/*/multiple-players.html)
 ["Export this game", "Exporter cette partie", "Dieses Spiel exportieren", "Bu oyunu dışa aktar", "Exportar esta partida"],

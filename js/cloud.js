@@ -628,8 +628,27 @@ const G0 = {
   })),
   // a player hands their empire to the computer from the next turn (Resign)
   resign: (id) => withSdk(F => F.updateDoc(gameRef(id), { resigned: F.arrayUnion(needUser().uid), updated: F.serverTimestamp() })),
-  // a player leaves a game for good (resigned too, if it is still being played): it leaves their list
-  leave: (id, playing) => withSdk((F) => { const uid = needUser().uid; return F.updateDoc(gameRef(id), Object.assign({ members: F.arrayRemove(uid), updated: F.serverTimestamp() }, playing ? { resigned: F.arrayUnion(uid) } : {})); }),
+  // The chat (5.0.5's strip under the map): lines as they come, oldest first, fn([{ id, mine, seat, to, text, turn, at }]). Only the
+  // lines written for this account are asked for (firestore.rules gives no others). onErr: the console may still have the rules from before.
+  watchChat: (id, fn, onErr) => {
+    const F = root.HOFB, u = S.auth && S.auth.currentUser; if (!F || !S.db || !u) return () => {};
+    return F.onSnapshot(F.query(F.collection(S.db, 'games', id, 'chat'), F.where('for', 'array-contains', u.uid)), q => fn(q.docs.map((d) => {
+      const x = d.data({ serverTimestamps: 'estimate' }), t = x.createdAt;
+      return { id: d.id, mine: x.uid === u.uid, seat: x.seat, to: x.to, text: String(x.text || ''), turn: x.turn, at: t && t.toMillis ? t.toMillis() : Date.now() };
+    }).sort((a, b) => a.at - b.at || (a.id < b.id ? -1 : 1))), e => { if (onErr) onErr(e); });
+  },
+  // o: { seat, to, uids (who it is for, this account among them), text, turn }
+  sendChat: (id, o) => withSdk(F => F.addDoc(F.collection(S.db, 'games', id, 'chat'), { uid: needUser().uid, seat: o.seat | 0, to: o.to | 0, for: [...new Set(o.uids)], text: String(o.text).slice(0, 191), turn: o.turn | 0, createdAt: F.serverTimestamp() })
+    .catch((e) => { if (e && e.code === 'permission-denied') throw fail('That line couldn’t be sent: the game’s server doesn’t take chat yet.'); throw e; })),
+  // this account's own lines, taken away: those named (ids), or all it wrote in the game (nothing to do under rules that have no chat)
+  dropChat: (id, ids) => withSdk((F) => {
+    const at = (k) => F.doc(S.db, 'games', id, 'chat', k);
+    if (ids) return Promise.all(ids.map(k => F.deleteDoc(at(k))));
+    return F.getDocs(F.query(F.collection(S.db, 'games', id, 'chat'), F.where('uid', '==', needUser().uid))).then(q => Promise.all(q.docs.map(d => F.deleteDoc(d.ref))),
+      (e) => { if (e && e.code === 'permission-denied') return null; throw e; });
+  }),
+  // a player leaves a game for good (resigned too, if it is still being played): it leaves their list, and the lines they typed go
+  leave: (id, playing) => withSdk(async (F) => { const uid = needUser().uid; await G0.dropChat(id); return F.updateDoc(gameRef(id), Object.assign({ members: F.arrayRemove(uid), updated: F.serverTimestamp() }, playing ? { resigned: F.arrayUnion(uid) } : {})); }),
   // the host ends the turn for players who haven't (uids): played as if they sent no orders
   skip: (id, uids) => withSdk(F => F.updateDoc(gameRef(id), { skip: F.arrayUnion(...uids), updated: F.serverTimestamp() })),
   // the games this account is in (no order in the query, so no index to make): newest first

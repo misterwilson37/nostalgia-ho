@@ -29,6 +29,9 @@ rules_version = '2';
 //     member only with the card's move to that turn, never changed.
 //   - turns/{turn}/orders/{uid}: each player's orders, written once by that
 //     player, for the turn the card is on.
+//   - chat/{id}: a line typed to the other players (5.0.5's chat strip), written by
+//     a seated player as themselves with the players it is for, and read only by
+//     those players and its writer. Never changed; its writer may delete it.
 // - codes/{code}: which game a join code opens: read by a signed-in player
 //   who has the code (never listed), made by the game's host with the game.
 // - admins/{uid}: who the admins are. No client may read or write it (it is
@@ -293,6 +296,25 @@ service cloud.firestore {
         allow update: if false;
         // tidying: a turn already played
         allow delete: if inGame() && int(t) < card().turn;
+      }
+
+      match /chat/{line} {
+        function validLine() {
+          let d = request.resource.data;
+          let c = card();
+          return d.keys().hasOnly(['uid', 'seat', 'to', 'for', 'text', 'turn', 'createdAt'])
+            && d.keys().hasAll(['uid', 'seat', 'to', 'for', 'text', 'turn', 'createdAt'])
+            && d.uid == request.auth.uid && d.uid in c.members && c.status in ['playing', 'over']
+            && whole(d.seat, 0, 19) && c.seats[d.seat] == d.uid
+            // to: -4 everyone, -3 allies, -2 best buddies, or a player's number (a computer's too: 5.0.5 lists them)
+            && whole(d.to, -4, 63) && d.to != -1
+            && d['for'] is list && d['for'].size() <= 20 && d.uid in d['for'] && c.seats.hasAll(d['for'])
+            && str(d.text, 1, 191) && whole(d.turn, 0, c.turn) && d.createdAt == request.time;
+        }
+        allow read: if signedIn() && (request.auth.uid in resource.data['for'] || request.auth.uid == resource.data.uid);
+        allow create: if signedIn() && validLine();
+        allow update: if false;
+        allow delete: if signedIn() && request.auth.uid == resource.data.uid;
       }
     }
 

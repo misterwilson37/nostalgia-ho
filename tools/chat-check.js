@@ -1,0 +1,81 @@
+#!/usr/bin/env node
+// 5.0.5's chat strip (js/skins/mac5/screen.js, "the chat strip") in an online game of three people, each in a browser of their own, against the
+// Firebase emulators and so under firestore.rules (docs/online.md, "Testing", says how to start them):
+//   NODE_PATH=$(npm root -g) node tools/chat-check.js [--url=http://127.0.0.1:8801/] [--emulator=8811,8810] [--shots=<dir>]
+// Checks: a line for everyone; one for a single player, and that the third gets nothing of it; allies (greyed with none; with a pact, only they see
+// it); the masked oath; Return with an empty field; the typed letter that takes the keyboard; the lines after a reload; that chat
+// changes no game (every browser's digest the same); the host's "End turn for…"; and that a player who leaves takes their lines away. Prints "chat ok" or each failure.
+const { chromium } = require('playwright');
+const arg = (k, d) => { const a = process.argv.find(x => x.startsWith(`--${k}=`)); return a ? a.slice(k.length + 3) : d; };
+const URL0 = arg('url', 'http://127.0.0.1:8801/'), EM = arg('emulator', '8811,8810'), SHOTS = arg('shots', '');
+const sleep = (ms) => new Promise(r => setTimeout(r, ms));
+const until = async (fn, ms = 15000) => { const t0 = Date.now(); while (Date.now() - t0 < ms) { const r = await fn(); if (r) return r; await sleep(150); } return null; };
+let n = 0; const fails = [], errs = [];
+const check = (ok, what, more) => { n++; if (!ok) fails.push(what + (more === undefined ? '' : ': ' + JSON.stringify(more))); };
+(async () => {
+  const b = await chromium.launch(), P = [];
+  const at = (q) => `${URL0}?emulator=${EM}&skin=mac5${q || ''}`;
+  await Promise.all(['Ann', 'Bert', 'Cleo'].map(async (name, i) => {
+    const ctx = await b.newContext({ viewport: { width: 1024, height: 768 } }), pg = await ctx.newPage(); pg.setDefaultTimeout(20000);
+    pg.on('pageerror', e => errs.push(name + ' ' + e.message));
+    P[i] = { name, pg };
+    await pg.goto(at()); await pg.waitForSelector('#tnew', { state: 'visible' }); await pg.click('#tacct'); await pg.waitForSelector('.cloudform');
+    await pg.click('.cloudform button:text-is("Play as a guest")'); await sleep(1500); await pg.keyboard.press('Escape');
+  }));
+  const [A, B, C] = P.map(p => p.pg);
+  await A.click('#tnew'); const f = A.locator('form.newgame'); await f.waitFor({ state: 'attached' });
+  await f.locator('select[name=rules]').selectOption('original', { force: true }); await f.locator('input[name=name]').fill('Ann');
+  await f.locator('select[name=computers]').selectOption('1', { force: true }).catch(() => {});
+  await f.locator('select[name=humans]').selectOption('3', { force: true });
+  await A.click('form.newgame button:text-is("Play online…")'); await A.waitForSelector('.lobby .lobbycode .code');
+  const code = (await A.textContent('.lobby .lobbycode .code')).trim();
+  for (const p of P.slice(1)) {
+    await p.pg.goto(at('&join=' + code)); await p.pg.waitForSelector('form.newgame input[name=code]'); await p.pg.fill('form.newgame input[name=name]', p.name);
+    await p.pg.click('form.newgame button:text-is("Join")'); await p.pg.waitForSelector('.lobby .lobbylist');
+  }
+  await until(async () => (await A.$$('.lobby .lobbylist li:not(.sub)')).length === 3);
+  await A.click('.lobby button:text-is("Start the game")');
+  const lines = (pg) => pg.evaluate(() => [...document.querySelectorAll('#m5chat .m5cpane > div:not(.end)')].map(d => d.textContent));
+  const last = (pg, t) => until(async () => (await lines(pg)).slice(-1)[0] === t);
+  const say = async (pg, to, text) => { await pg.selectOption('#m5cto', to); await pg.fill('#m5chat .m5cin', text); await pg.press('#m5chat .m5cin', 'Enter'); };
+  for (const p of P) check(await p.pg.waitForSelector('#m5chat').catch(() => null), p.name + ' has the strip');
+  for (const p of P) await p.pg.evaluate(() => { window.SND = []; const s = HOAPI.Sound, o = s.play.bind(s); s.play = (k) => { window.SND.push(+k); return o(k); }; });
+  const names = await A.evaluate(() => HOAPI.G.players.map(p => p.name)), seat = (x) => String(names.indexOf(x));
+  const menu = () => A.evaluate(() => [...document.querySelectorAll('#m5cto option')].map(o => (o.disabled ? '-' : '') + o.text));
+  check(JSON.stringify(await menu()) === JSON.stringify(['Everyone', '-Allies', '-Best Buddies', ...names.map(x => (x === 'Ann' ? '-' : '') + x)]), 'the pop-up', await menu());
+  // everyone, begun by a letter typed at the map
+  await A.evaluate(() => document.activeElement && document.activeElement.blur()); await A.keyboard.type('howdy, partners'); await A.keyboard.press('Enter');
+  check(await last(A, 'You (to everyone): howdy, partners'), 'Ann reads her own line', await lines(A));
+  for (const pg of [B, C]) check(await last(pg, 'Ann (to everyone): howdy, partners'), 'the others read it', await lines(pg));
+  await A.press('#m5chat .m5cin', 'Enter'); await say(B, '-4', 'Damn, sorry');
+  check(await last(A, 'Bert (to everyone): &*%!, sorry'), 'an oath is written over, an empty line isn’t sent', await lines(A));
+  check((await A.evaluate(() => window.SND.slice(-2))).join() === '5000,5001', 'the sounds: a message, an oath', await A.evaluate(() => window.SND));
+  // one player, then something for everyone, so that the third has had time to get it
+  await say(A, seat('Bert'), 'between us'); check(await last(B, 'Ann (to Bert): between us'), 'Bert reads a line for him alone', await lines(B));
+  await say(A, '-4', 'thanks'); check(await last(C, 'Ann (to everyone): thanks'), 'Cleo reads the next', await lines(C));
+  check(!(await lines(C)).some(l => /between us/.test(l)), 'Cleo doesn’t get the private line', await lines(C));
+  // allies: a pact in every page's game, as a played turn leaves it
+  for (const p of P) await p.pg.evaluate(([x, y]) => { const G = HOAPI.G; G.players[x].allies = [y]; G.players[y].allies = [x]; HOAPI.draw(); }, [+seat('Ann'), +seat('Cleo')]);
+  check((await menu())[1] === 'Allies', 'Allies is lit with a pact', await menu());
+  await say(A, '-3', 'psst'); check(await last(C, 'Ann (to allies): psst'), 'the ally reads it', await lines(C));
+  await say(A, '-4', 'done'); await last(B, 'Ann (to everyone): done'); check(!(await lines(B)).some(l => /psst/.test(l)), 'the other doesn’t', await lines(B));
+  const d = await Promise.all(P.map(p => p.pg.evaluate(() => HOONLINE_VIEW().digest))); check(d[0] && d.every(x => x === d[0]), 'the same game in every browser', d);
+  if (SHOTS) for (const p of P) await p.pg.screenshot({ path: `${SHOTS}/chat-${p.name}.png` });
+  // a reload: the lines are there again
+  const before = await lines(C); await C.evaluate(() => HOAPI.save()); await C.reload(); await C.waitForSelector('#tnew', { state: 'attached' }); await sleep(1500); await C.evaluate(() => HOAPI.continueChecked()); // (the skin's own Open…)
+  check(await until(async () => JSON.stringify(await lines(C)) === JSON.stringify(before)), 'the lines after a reload', [before, await lines(C)]);
+  // the waiting card's button can be clicked (it lay under the map's scroll bar until 24 Dec 2026)
+  for (const pg of [A, B]) {
+    await pg.evaluate(() => document.activeElement && document.activeElement.blur());
+    for (let k = 0; k < 40 && !(await pg.$('#msg .clock')); k++) { await pg.keyboard.press('Space'); await sleep(100); }
+    await pg.evaluate(() => HOAPI.doEndTurn(true)); await sleep(1200);
+  }
+  for (let k = 0; k < 15 && !(await A.$('#msg .card.waiting')); k++) { await A.keyboard.press('Space'); await sleep(100); }
+  check(await A.click('#msg .card.waiting button:text-is("End turn for…")', { timeout: 4000, trial: true }).then(() => 1, () => 0), 'the host can click "End turn for…"');
+  // Bert leaves: his lines go
+  await B.evaluate(() => HOCLOUD.games.leave(HOONLINE_VIEW().id, true));
+  check(await until(async () => !(await lines(A)).some(l => /^Bert/.test(l))), 'Bert leaves and his lines go', await lines(A));
+  check(!errs.length, 'no page errors', errs);
+  await b.close();
+  console.log(fails.length ? fails.join('\n') + `\n${fails.length} of ${n} failed` : `chat ok: ${n} checks`); process.exit(fails.length ? 1 : 0);
+})().catch((e) => { console.log(fails.join('\n')); console.log(e.message, errs); process.exit(1); });

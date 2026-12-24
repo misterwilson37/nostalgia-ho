@@ -235,8 +235,36 @@ await allow('a player resigns', updateDoc(gref(B), { resigned: arrayUnion(b.uid)
 await deny('and resigns again', updateDoc(gref(B), { resigned: [b.uid, b.uid], updated: serverTimestamp() }));
 await deny('a member tidies the state the game is on', deleteDoc(doc(A.db, 'games', 'g1', 'states', '1')));
 await allow('a member tidies a played turn’s orders', deleteDoc(oref(A, 0, b)));
+// the chat (5.0.5's strip): a line is written by a seated player as themselves, for players of the game, and read by those it is for
+const chat = (x) => collection(x.db, 'games', 'g1', 'chat');
+const line = (u, seat, o) => Object.assign({ uid: u.uid, seat, to: -4, for: [a.uid, b.uid], text: 'Howdy', turn: 1, createdAt: serverTimestamp() }, o);
+const linesFor = (x, u) => getDocs(query(chat(x), where('for', 'array-contains', u.uid)));
+await allow('a player types a line for everyone', setDoc(doc(chat(A), 'l1'), line(a, 0)));
+await allow('and one of 191 characters for himself alone', setDoc(doc(chat(A), 'l2'), line(a, 0, { to: 5, for: [a.uid], text: 'x'.repeat(191) })));
+await deny('a line of 192 characters', setDoc(doc(chat(A), 'l3'), line(a, 0, { text: 'x'.repeat(192) })));
+await deny('an empty line', setDoc(doc(chat(A), 'l3'), line(a, 0, { text: '' })));
+await deny('a line as another player', setDoc(doc(chat(A), 'l3'), line(b, 1)));
+await deny('a line from another’s seat', setDoc(doc(chat(A), 'l3'), line(a, 1)));
+await deny('a line from a seat that isn’t there', setDoc(doc(chat(A), 'l3'), line(a, 7)));
+await deny('a line for someone not in the game', setDoc(doc(chat(A), 'l3'), line(a, 0, { for: [a.uid, c.uid] })));
+await deny('a line its writer isn’t among the readers of', setDoc(doc(chat(A), 'l3'), line(a, 0, { for: [b.uid] })));
+await deny('a line to no one the pop-up has', setDoc(doc(chat(A), 'l3'), line(a, 0, { to: -5 })));
+await deny('a line of a turn to come', setDoc(doc(chat(A), 'l3'), line(a, 0, { turn: 99 })));
+await deny('a line with a time of its own', setDoc(doc(chat(A), 'l3'), line(a, 0, { createdAt: new Date(0) })));
+await deny('a line with something more in it', setDoc(doc(chat(A), 'l3'), line(a, 0, { html: 'x' })));
+await deny('a player not in the game types a line', setDoc(doc(chat(C), 'l3'), line(c, 0, { for: [a.uid, c.uid] })));
+await deny('someone not signed in types a line', setDoc(doc(chat(N), 'l3'), line(a, 0)));
+await allow('a player reads the lines for them', linesFor(B, b).then((q) => { if (q.docs.map(d => d.id).join() !== 'l1') throw new Error('got ' + q.docs.map(d => d.id)); }));
+await deny('a player reads all the lines', getDocs(chat(B)));
+await deny('a player reads a line for others', getDoc(doc(chat(B), 'l2')));
+await deny('a player not in the game asks for another’s lines', linesFor(C, a));
+await deny('a player changes a line', updateDoc(doc(chat(A), 'l1'), { text: 'y' }));
+await deny('a player deletes another’s line', deleteDoc(doc(chat(B), 'l1')));
+await allow('a player lists their own lines', getDocs(query(chat(A), where('uid', '==', a.uid))));
+await allow('and deletes them', deleteDoc(doc(chat(A), 'l1')));
 await allow('a player leaves the game', updateDoc(gref(B), { members: arrayRemove(b.uid), updated: serverTimestamp() }));
 await deny('and can’t read it any more', getDoc(gref(B)));
+await deny('nor type a line', setDoc(doc(chat(B), 'l4'), line(b, 1)));
 await deny('a player not in it deletes the game', deleteDoc(gref(C)));
 await allow('the host deletes the game', deleteDoc(gref(A)));
 

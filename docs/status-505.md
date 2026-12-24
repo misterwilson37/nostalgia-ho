@@ -292,13 +292,24 @@ The rules are done (`coverage-505.md`), the display audit is finished (`node too
 36. **Three more of the program's own games on screen (24 Dec 2026).** Golf of 2160, Carol of 2230 and Lima of 2160 (three people) opened in both (private repo, the same folder: `golf-2160.png`, `carol-2230.png`,
     `lima-2160-three-people.png`). Golf and Carol: the same but for the clock, the stand-in font of the menus and pop-ups and what was selected (my click in the original had cleared it). Lima: with several people the
     remake chose your home after "Pass the computer to…", where the program chooses the budget's first colony, as it does in the remake with one person; mended (`takeSeat`, and an online turn's opening, in `js/skins/classic/ui.js`).
-    **Open, Jake's choice (asked 24 Dec 2026):** the strip under the map in a game of several people (PPob 136, `Sdvw`; shown and hidden by `FUN_100670e0`): a scrolling chat, "Send To:" with Everyone or a player, and a line to type
-    in (191 letters). The remake hasn't it: online its people have Send Message's ready-made sentences only.
+    ~~Open, Jake's choice: the strip under the map in a game of several people.~~ Built, item 38.
 37. **Message History counts whole reports (24 Dec 2026).** Four games' histories in the running 5.0.5 (Echo or Tango, Golf, Carol, Lima), paged from end to top, and the window at three heights (private repo, the same folder:
     `*-history*.png`). The lists were already the same, report for report. Mended: the scroll thumb's length, which comes from rows (46 pixels each): the track with both its lines, times the rows shown and one, over the reports and one, cut
     short (56, 42, 42, 40, 88, 22, 17: all right, here too); a page is the whole rows shown less one; the thumb stops on whole rows; the window's height changes by whole rows. The Mac OS X look keeps its own.
     Also settled from the code that day: a Tanker fleet beaten in 5.0.5 gives no fuel afterwards (`FUN_100816e0` sets its ships to 0 before `FUN_10077aa0` counts them), as here; the Palm's Send Message lists the other players only
     (`FUN_00075266`), so its reports never have to name "Everyone"; its budget goes by the program's order (`colSlots`).
+38. **The chat strip (24 Dec 2026; Jake asked for it).** Under the map whenever more than one person plays, in a network game or one opened from a file (`FUN_100670e0`, by the people `FUN_10057de0` counts): the lines, "Send To:"
+    (Everyone, Allies, Best Buddies, then every player, computers too; grey: yourself, the beaten, and the two groups with nobody in them) and the entry field, 191 characters. In the code and seen typed into the running 5.0.5 with
+    Lima's three people (private repo, `audit/mac-5.0.5/sheepshaver-24dec/chat-*.png`): "You (to everyone): …", "You (to Spot): …"; with "Vocalize Chat Keywords" on, three oaths are written over and a line's words choose its sound
+    (oaths 5001, thanks 5002, sorry 5003, "you're welcome" 7027, hurry 7005, lol 7025, hehe 7026, any other 5000); a private line is shown to the two, an allies' line where the pact holds both ways; the lines and the choice stay from
+    turn to turn and are in no saved game. Built in `js/skins/mac5/screen.js` ("the chat strip"), the lines of an online game through Firestore (`docs/online.md`, "Chat"). The pane, the button and the field are the capture's own pixels at 1024 x 768 but for
+    the pop-up's stand-in Charcoal and the caret.
+    *Differs:* on one computer each person sees, in their own turn, what their own program would have shown them (the original's one program shows its one player); Shift and a letter stay the menus' while "Shift + key runs commands" is on, so a
+    line begun at the map with a capital needs a click in the field first; the pane's resizer isn't here; Message History opens above the strip.
+    *Open:* the strip is this skin's window, so an online player in another skin, or on a screen under 760 x 540 (a phone), doesn't see the lines or have a field (they are kept, and show when the game is opened in this one). The lobby's "Chat Room" (PPob 135) isn't built.
+    *Found and mended on the way, both older than the strip:* the host's "End turn for…" lay under the map's scroll bar and couldn't be clicked (the waiting card now grows up from the report's bottom line); and the play clock
+    (`played505`) went into the shared online game, so each turn's self check said the orders didn't give the page's game, and one player's clock took the place of another's (now a page's own, `LOCAL` in `js/online.js`).
+    `tools/chat-check.js` plays it with three browsers under the real rules; the sounds were checked by number, not heard.
 
 
 ## Where it stood (26 Nov 2026; history: `mac5` has been built since, see the units)
@@ -316,7 +327,7 @@ Whole screen at 1024 x 768, `?skin=classic&rules=original` beside shot 011 (firs
 | Map | black, the stars' pictures and names; the selected star's green ring; hovering a star shows the floating info box (name, Income, Pop, Temp, Grav, Metal, a gauge) | black with a star field; the star's facts in the sidebar box |
 | End Turn | `LHoEndTurnView`, the glass globe with the turn clock (0:00), at the map's bottom left | the clock in the report card |
 | Reports | the floating **Message History** window (PPob 143) with face icons; the bubble `LHoMessageView` | a card at the foot of the map |
-| Chat strip | `Sdvw` under the map (network play; hidden in a local game: shot 008 has none) | none (correct for one person; for several it is missing: item 36) |
+| Chat strip | `Sdvw` under the map (network play; hidden in a local game: shot 008 has none) | the same, when several people play (item 38, 24 Dec 2026) |
 
 So 5.0.5 is where 4.0.5 was on 19 Nov: the screen has to be built from its own layout and routines, then each window.
 

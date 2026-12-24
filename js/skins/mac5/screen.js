@@ -1132,7 +1132,7 @@ function mid505(b, w) {
 // (lavender, shots 008 and 034: (153, 153, 248) with its lighter left and darker right edge) and both arrows together at the end, as
 // Appearance's "smart scrolling" draws them (shot 008: the horizontal bar's arrows at 975 and 990, the vertical's at 700 and 720).
 const BAR = 15; // (its black line and 14)
-T.mapInset = () => (de.classList.contains('m5win') ? [BAR * (M5.s || 1), (BAR + 1) * (M5.s || 1)] : [0, 0]); // (and a black row above the map, #mapwrap's border)
+T.mapInset = () => (de.classList.contains('m5win') ? [BAR * (M5.s || 1), (BAR + 1 + (chatOn() ? CHATH : 0)) * (M5.s || 1)] : [0, 0]); // (and a black row above the map, #mapwrap's border)
 const SB = { h: null, v: null };
 const mapBox = () => { const a = A(), m = a && a.map && a.map(); return m ? [m.w, m.h] : [0, 0]; };
 function scrollBar(vertical) {
@@ -1176,6 +1176,109 @@ T.afterDraw = () => {
     bar.classList.toggle('off', !(lim[1] > lim[0])); th.style.setProperty('--f', String(Math.max(0, Math.min(1, f)))); th.style.setProperty('--z', String(Math.max(0.06, Math.min(1, vis / tot)))); };
   put(SB.h, L.x, v.ox, w - 1, a.G.W * v.s); put(SB.v, L.y, v.oy, h, a.G.H * v.s);
 };
+
+// ---------- the chat strip ----------
+// PPob 136's 'Sdvw' (447 x 58) under a resizer, 59 rows of the map's own, shown when more than one person plays (FUN_100670e0, called with
+// the people counted by FUN_10057de0: all players less the computers), whether the game is a network one or was opened from a file: a white
+// pane 'chat' that keeps the lines, "Send To:" (the pop-up 'STpp', MENU 201: Everyone, Allies, Best Buddies, a line, then every player by
+// number, computers too), and the entry field 'entr' (191 characters); Return sends. Seen in the running 5.0.5 with three people, 24 Dec 2026
+// (private repo audit/mac-5.0.5/sheepshaver-24dec/chat-*.png).
+// A line goes to everyone's program, which shows it (FUN_10050fd0, "%s (to %s): %s") if it wrote it, is the one named, or it is for everyone,
+// for allies and the two have a pact, or for best buddies and they are; the writer reads "You". "Allies" and "Best Buddies" are grey with none,
+// your own name and a beaten player's always (FUN_1005c880); a choice that goes grey becomes Everyone. The lines and the choice stay from
+// turn to turn; they are not in the saved game.
+// Here: online the lines go through Firestore to the players they are for (T.chat, js/skins/classic/ui.js watchChat); on one computer each
+// person sees, in their own turn, the lines their program would have shown. The pane's resizer isn't here (nor are the window's others).
+const CHATH = 59, CHAT = { game: null, me: null, lines: [], to: -4, tos: {}, sent: 0 }; // (tos: each person's own choice, on one computer)
+const people = (g) => g.players.filter(p => p.human).length;
+const chatOn = () => { const a = A(); return !!(a && a.G && de.classList.contains('m5win') && people(a.G) > 1); };
+const chatGame = (g) => (g.online ? 'o' + g.online.id : 'l' + (g.gameId || g.seed));
+const alliesOf = (g, me, k) => g.players.filter(p => p.id !== me && (k === -3 ? H().isAllied(g, me, p.id) : H().isBuddy(g, me, p.id)));
+const chatFor = (g, me, to) => [me, ...g.players.filter(p => p.human && p.id !== me && (to === -4 || p.id === to || to < -1 && alliesOf(g, me, to).includes(p))).map(p => p.id)];
+// The words a line is searched for, in capitals or not, names and all (FUN_10064e38), with "Vocalize Chat Keywords" on: the first of three oaths
+// found is written over wherever it stands and the oath's sound played; else thanks (but not "no thank..."), and so on; any other line 5000.
+const OATHS = [['fuck', '#&*!'], ['shit', '%#$!'], ['damn', '&*%!']];
+const CHATWORDS = [[['much obliged'], 5002], [['you\'re welcome'], 7027], [['sorry', 'excuse me', 'scuse me'], 5003], [['hurry'], 7005], [['lol', 'rofl'], 7025], [['hehe'], 7026]];
+function chatLine(text) {
+  if (A().Prefs.vocal === false) return [text, 5000];
+  for (const [w, x] of OATHS) if (text.toLowerCase().includes(w)) return [text.replace(new RegExp(w, 'gi'), () => x), 5001];
+  const t = text.toLowerCase(), has1 = (l) => l.some(w => t.includes(w));
+  if (t.includes('thank') && !has1(['no thank', 'no, thank'])) return [text, 5002];
+  const k = CHATWORDS.find(([l]) => has1(l));
+  return [text, k ? k[1] : 5000];
+}
+function chatText(l) {
+  const g = A().G, nm = (i) => (g.players[i] ? g.players[i].name : '?');
+  const to = l.to === -4 ? TL('everyone') : l.to === -3 ? TL('allies') : l.to === -2 ? TL('best buddies') : nm(l.to);
+  return `${l.seat === A().ME ? TL('You') : nm(l.seat)} (${TL('to %s').replace('%s', () => to)}): ${l.text.slice(0, 192)}`;
+}
+function chatShow(bottom) {
+  const box = document.getElementById('m5chat'); if (!box) return;
+  const pane = box.querySelector('.m5cpane'), me = A().ME, L = CHAT.lines.filter(l => l.who.includes(me));
+  const key = me + '|' + A().Prefs.vocal + '|' + TL('You') + '|' + L.map(l => l.id).join(); if (pane.dataset.key === key) return;
+  pane.dataset.key = key;
+  pane.replaceChildren(...L.map((l) => { const d = document.createElement('div'); d.textContent = chatLine(chatText(l))[0]; return d; }), Object.assign(document.createElement('div'), { className: 'end' }));
+  if (bottom !== false) pane.scrollTop = pane.scrollHeight;
+}
+function chatPopup(sel) {
+  const a = A(), g = a.G, items = [[-4, TL('Everyone'), true], [-3, TL('Allies'), alliesOf(g, a.ME, -3).length > 0], [-2, TL('Best Buddies'), alliesOf(g, a.ME, -2).length > 0], ...g.players.map(p => [p.id, p.name, p.id !== a.ME && p.alive !== false])];
+  if (!(items.find(i => i[0] === CHAT.to) || [])[2]) CHAT.to = -4;
+  const key = JSON.stringify(items); if (sel.dataset.key !== key) {
+    sel.dataset.key = key; sel.replaceChildren();
+    items.forEach(([v, t, on], i) => { if (i === 3) sel.append(document.createElement('hr')); const o = new Option(t, v); o.disabled = !on; sel.append(o); });
+  }
+  if (sel.value !== String(CHAT.to)) sel.value = String(CHAT.to);
+  // (a translation longer than the program's words is written smaller, to fit the 78 pixels before the arrows; a player's name is cut, as there)
+  MIDCV.font = 'bold 12px Charcoal, "Charcoal Stand-in", Chicago, "Lucida Grande", Geneva, sans-serif'; const w = CHAT.to < 0 ? MIDCV.measureText(sel.options[sel.selectedIndex].text).width : 0;
+  sel.style.fontSize = w > 78 ? U(Math.max(8, Math.floor(12 * 78 / w))) : '';
+}
+function chatSend(inp) {
+  const a = A(), g = a.G, text = inp.value.slice(0, 191); if (!text) return; // (an empty field sends nothing)
+  const to = CHAT.to, who = chatFor(g, a.ME, to); inp.value = '';
+  if (g.online) { a.sendChatLine(to, who, text).then((ok) => { if (!ok && !inp.value) inp.value = text; }); return; }
+  const l = { id: 's' + ++CHAT.sent, seat: a.ME, to, text, who };
+  CHAT.lines.push(l); a.Sound.play(chatLine(chatText(l))[1]); chatShow();
+}
+// the online game's lines, all of them each time (js/skins/classic/ui.js watchChat); first: those already there when the game was opened, with no sound
+T.chat = (lines, first) => {
+  const a = A(); if (!a || !a.G || !a.G.online) return;
+  const had = new Set(CHAT.game === chatGame(a.G) ? CHAT.lines.map(l => l.id) : []);
+  if (CHAT.game !== chatGame(a.G)) { CHAT.game = chatGame(a.G); CHAT.me = a.ME; CHAT.to = -4; CHAT.tos = {}; }
+  CHAT.lines = lines.map(l => Object.assign({ who: [a.ME] }, l));
+  if (!first && chatOn()) CHAT.lines.filter(l => !had.has(l.id)).forEach(l => a.Sound.play(chatLine(chatText(l))[1]));
+  chatShow();
+};
+function chatStrip() {
+  const wrap = document.getElementById('mapwrap'), on = mapOn() && chatOn(); let box = document.getElementById('m5chat');
+  if (de.classList.contains('m5chat') !== on) { de.classList.toggle('m5chat', on); setTimeout(() => A().resize()); } // (the map gives up its rows, or has them back)
+  if (!on) { if (box) box.remove(); return; }
+  const a = A(), k = chatGame(a.G); if (CHAT.game !== k) { CHAT.game = k; CHAT.lines = []; CHAT.to = -4; CHAT.tos = {}; CHAT.me = a.ME; }
+  if (CHAT.me !== a.ME) { CHAT.tos[CHAT.me] = CHAT.to; CHAT.me = a.ME; CHAT.to = CHAT.tos[a.ME] != null ? CHAT.tos[a.ME] : -4; if (box) box.querySelector('.m5cin').value = ''; } // (another person's turn: nothing of the last one's shows)
+  if (!box) {
+    box = elx('div'); box.id = 'm5chat'; box.setAttribute('role', 'group');
+    const pane = elx('div', 'm5cpane'); pane.setAttribute('role', 'log'); pane.setAttribute('translate', 'no'); pane.tabIndex = 0;
+    const bar = elx('div', 'm5sb v m5csb off'); bar.setAttribute('aria-hidden', 'true'); bar.innerHTML = '<i class="tr"><i class="th"></i></i><i class="ar a0"></i><i class="ar a1"></i>';
+    const lab = elx('label', 'm5csend'), sel = elx('select', 'm5cto'), well = elx('span', 'm5cwell'), inp = elx('input', 'm5cin');
+    lab.htmlFor = sel.id = 'm5cto'; sel.setAttribute('translate', 'no'); inp.type = 'text'; inp.maxLength = 191; inp.autocomplete = 'off'; inp.spellcheck = false; inp.enterKeyHint = 'send';
+    sel.addEventListener('change', () => { CHAT.to = +sel.value; });
+    inp.addEventListener('keydown', (e) => { e.stopPropagation(); if (e.key === 'Enter' && !e.isComposing) { e.preventDefault(); chatSend(inp); } else if (e.key === 'Escape') inp.blur(); });
+    well.append(inp); box.append(pane, bar, lab, sel, well, elx('i', 'm5ccross')); wrap.append(box);
+    barFor(pane, bar, () => 12 * (M5.s || 1));
+  }
+  box.setAttribute('aria-label', TL('Chat')); { const l = box.querySelector('.m5csend'); l.textContent = TL('Send To:'); l.classList.toggle('own', l.textContent === 'Send To:'); } box.querySelector('.m5cin').setAttribute('aria-label', TL('Message'));
+  chatPopup(box.querySelector('.m5cto')); chatShow();
+}
+const prevAfterDrawChat = T.afterDraw;
+T.afterDraw = () => { if (prevAfterDrawChat) prevAfterDrawChat(); chatStrip(); };
+// What is typed with the window in front goes to the entry field (FUN_10062950), but Return, Enter and Space while a report waits to be read.
+// (Shift + a letter stays the menus' while "Shift + key runs commands" is on: the remake's own, for browsers that keep the Command keys.)
+window.addEventListener('keydown', (e) => {
+  if (e.defaultPrevented || e.ctrlKey || e.metaKey || e.altKey || e.isComposing || !e.key || e.key.length !== 1 || !de.classList.contains('m5chat') || document.querySelector('.scrim')) return;
+  const a = A(), t = e.target, inp = document.querySelector('#m5chat .m5cin'); if (!inp || t && (t.isContentEditable || /^(INPUT|SELECT|TEXTAREA)$/.test(t.tagName))) return;
+  if (e.key === ' ' && (a.UI.msgIdx < a.UI.inbox.length || t && t !== document.body && t.closest && t.closest('button, a, [role=button], [tabindex]'))) return;
+  if (e.shiftKey && a.shiftItem(e)) return;
+  inp.focus(); // (the letter goes to the field that has the keyboard now)
+}, true);
 
 // ---------- End Turn (unit 5) ----------
 // LHoEndTurnView (FUN_100a6f64; PPob 136 'Hend', 83 x 83): the glass globe, PICT 10000 (0, 423)-(83, 506), or (85, 423)-(168, 506) while
