@@ -102,7 +102,9 @@ function wordsOf(X, p, r) {
     if (k === 'G') { if (a === X.nP) return 'You'; if (a === -1) return 'No One'; const q = who(a); if (!q) bad = true; return q ? q.name : ''; } if (k === 'B') { const q = star(c(0)); if (!q) bad = true; return q ? q.name : ''; }
     return k === 'N' ? num(b) : k === 'A' ? num(a) : k === 'W' ? String(a) : k === 'L' ? String(b) : k === 'D' ? num(c(0)) : k === 'T' ? cstr(r, 8, 0x28) : '';
   });
-  return bad ? null : [HO.report(code - 999, ...args), SAID[code] ? said(who(b)) : Object.assign({}, e[1], first)];
+  // (a ready-made message sent to a group: which one, 0 everyone, 1 allies, 2 best buddies; the words leave it out, 4.0.5's file wants it: SEATNAMES, js/ho4-save.js)
+  const group = !SAID[code] && code >= 0x41f && code <= 0x42e && b >= X.nP && b < X.nP + 3 ? { own: [b - X.nP] } : null;
+  return bad ? null : [HO.report(code - 999, ...args), SAID[code] ? said(who(b)) : Object.assign({}, e[1], first, group)];
 }
 const GROUPS = ['Everyone', 'Allies', 'Best Buddies']; // (a message to more than one: the number after the players')
 const said = (q) => ({ icon: q.human ? 'white0_' + (q.female ? 1 : 0) : 'bad' + q.face + '_' + (q.female ? 1 : 0), quiet: true, chat: true });
