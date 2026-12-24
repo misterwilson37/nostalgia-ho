@@ -177,6 +177,7 @@ function refillDeck(G, p) {
     while (r >= RADICAL_WEIGHT[i]) { r -= RADICAL_WEIGHT[i]; i++; }
     if (!p.deck.includes(i) && radicalAllowed(G, p, i)) p.deck.push(i);
   }
+  if (is505(G)) p.deck.sort((a, b) => a - b); // (a bit each in +0x1118: shown and drawn from in the list's order)
 }
 // CONFIRMED (FUN_1005f280, dialog 0x99 = PPob 153 "Radical Tech Choice";
 // Palm FUN_00041aa4, FUN_00075ff0, tFRM 3000): the Radical Research window,
@@ -833,6 +834,8 @@ function defaultDesigns(G, p) {
   }
 }
 function afterSetup(G) {
+  // the dice from here on are the program's own, the place in them from the galaxy's seed (engine.js next5; iOS and Android have the same table, the Palm's hasn't been read)
+  if (['original', 'ios', 'android'].includes(G.rules)) G.die5 = (G.rs >>> 0) % 5000;
   // "Best Buddies" in the New Game window: the computers start as best
   // buddies with each other, liking each other 1,000 points more (FUN_1006c4d0)
   if (G.opts.buddies) {
@@ -893,6 +896,7 @@ function afterSetup(G) {
     if (is505(G)) sortDesigns505(G, p);
   }
   if (is505(G)) creatorShares505(G);
+  { const AI = E.aiOf(G); if (is505(G) && AI && AI.person) for (const p of G.players) if (p.human && !p.ai) p.ai = AI.person(G, p); }
 }
 // CONFIRMED (FUN_1006579c, the New Game window's OK, in the year 2000 (game
 // +0x18)): the player who creates the game gets the shares kept in the
@@ -1530,6 +1534,7 @@ function economy505(G) {
   // the stars marked for battles, meteors, the scrap over stars, the shock
   // wave, the big battles, a nova saved
   G.meteors = {}; G.scrapOver505 = {}; G.big505 = {}; G.battleAt505 = {}; G.arrivals505 = []; G.visit505 = {};
+  for (const f of G.fleets) f.arrived505 = false; // (fleet +0x75, set again for those that arrive this turn, FUN_10075b80, and kept till the next)
   G.surr505 = {}; G.armFired505 = false; G.armFizzled505 = false; G.miracle505 = -1; G.thrown505 = {};
   // the Armageddon mask as it was (FUN_10072a10 @10072b34, the news compare
   // it with the new one) and the alliance offers as they were (pact news)
@@ -1543,6 +1548,8 @@ function economy505(G) {
     // done their first pass (js/ai-original.js planInPass1); who is allied is asked of the galaxy's masks (+0x1c0, +0x1e0; FUN_100587a0), and each
     // player's own choices (+0x110c, +0x110e) are put there right after, so a choice counts from the next End Turn on, as in 4.0.5 (iOS 0x10002dca8 the same)
     if (G.plan && p.alive && (!p.human || p.auto)) { G.plan(p); if (p.c0) p.c0 = E.rules(G).changes.read(G, p); }
+    // (what the last turn told someone who plays for themselves is of no use to their Auto Play later: only the likes stay, +0x114 and +0x134)
+    else if (p.human && p.ai && p.ai.v505) { for (const n of p.news || []) if (n.g != null) { p.ai.prefG[n.from] = n.g; p.ai.prefT[n.from] = n.t; } p.ai.ev = []; p.news = []; }
     G.pactCur505[p.id] = pactOf505(p);
     if (!p.alive) p.armageddon = true;
     if (p.armageddon) G.armMask505[p.id] = true;
@@ -1571,7 +1578,7 @@ function surrender505(G, p) {
   for (const f of G.fleets) if (f.owner === p.id) f.scrap301 = true;
   for (const sid of colSlots505(G, p).slice()) { h.stars.push(sid); decolonize505(G, p, sid); }
   p.tm = 0; p.net505 = 0; p.oInterest = 0; p.savings = 0; p.metal = 0;
-  p.surrendered = true;
+  p.surrendered = true; if (p.c0) p.c0.income = 0; // (the panel's difference counts from the 0, FUN_10077200)
   G.surr505[p.id] = h;
   if (to >= 0 && G.players[to]) rep(G, p, 0x453, [G.players[to].name], { icon: 'p3040', sound: 2001 });
   else rep(G, p, 0x452, [], { icon: 'p3040', sound: 2001 });
@@ -1828,7 +1835,7 @@ function novas505(G) {
     if (s.owner < 0 || RI(G, 1, 100) < 94) {
       s.nova += 10;
       if (s.nova > 209) {
-        s.nova = Y;
+        s.nova = Y; s.glow505 = 20;
         for (const o of G.stars) {
           if (o === s) continue;
           const d = distance(G, s, o);
@@ -1870,7 +1877,14 @@ function pass2_505(G) {
     buddyMaps505(G, p);
     surrenders505(G, p);
     bigBattles505(G, p);
-    E.deliverCanned(G, p.id); // the messages (Send Message, above)
+    // the messages, sender by sender: a person's (Send Message, above), a computer's (js/ai-original.js say)
+    for (const q of G.players) {
+      E.deliverCanned(G, p.id, [q]);
+      for (const m of q.said505 || []) if (q !== p && m.to.includes(p.id)) {
+        if (p.human) E.msg(G, p.id, m.text, { icon: m.icon, quiet: true, chat: true });
+        (p.news = p.news || []).push(Object.assign({}, m.news));
+      }
+    }
     // CONFIRMED (@10073190-10073220): "Warning! After supporting your
     // planets and paying your interest, you have no money to spend!" (0x468)
     // when the net is below 0 (it is then 0); the net at most $1,000,000,000,
@@ -1894,7 +1908,7 @@ function pass2_505(G) {
     history505(G, p);
   }
   G.surr505 = {};
-  E.clearCanned(G);
+  E.clearCanned(G); for (const p of G.players) delete p.said505;
 }
 // ---------- Send Message (FUN_1005d940; FUN_10072a10 pass 2b) ----------
 // CONFIRMED: two popups. "To Whom:" every player, yourself and those out
@@ -1919,10 +1933,12 @@ function canned505(o) {
     style: 'popup', title: 'Send Message', prompts: ['To Whom:', 'Say What:'], buttons: o.buttons || ['Cancel', 'OK'],
     lines: o.lines || ['Thank You', 'Sorry', '%$*^&%!'], remember: o.remember !== false,
     to: (G, pid) => o.to ? o.to(G, pid) : G.players.map(q => [q.id, q.name, q.id === pid || out(q)]).concat(groups.map(g => [g[0], g[1], false])),
-    make: (G, from, to, i) => ({ to, code: 0x417 + i }),
+    make: (G, from, to, i) => Object.assign({ to, code: 0x417 + i }, typeof to === 'number' ? {} : { a: groups.findIndex(g => g[0] === to) }),
+    own: (m) => typeof m.to !== 'number' && typeof m.a === 'number', // (which group, for the saved game: the words don't show it)
     said: (G, m) => E.report(m.code - 999, G.players[m.from].name),
-    // the remake's: a message to Everyone, Allies or Best Buddies names them
-    told: (G, m) => E.report(m.code + 0x10 - 999, typeof m.to === 'number' ? G.players[m.to].name : (groups.find(g => g[0] === m.to) || [0, ''])[1]),
+    // CONFIRMED (FUN_1009c240 looks the name up by the number, which for Everyone, Allies and Best Buddies is past the last player's; seen in the
+    // running 5.0.5, 24 Dec 2026: "You said “#!$@*$&@•™!” to ."): 5.0.5 names nobody, the patch's groupNames does. Palm, iOS and Android: not seen, named
+    told: (G, m) => E.report(m.code + 0x10 - 999, typeof m.to === 'number' ? G.players[m.to].name : G.rules === 'original' && !E.fixed(G, 'groupNames') ? '' : (groups.find(g => g[0] === m.to) || [0, ''])[1]),
     news: (G, m) => ({ code: m.code }),
   };
 }
@@ -2032,6 +2048,7 @@ function income505(G, p) {
     net += inc;
     if (before < 0 && inc >= 0) { s.everProfit = true; rep(G, p, 0x406, [s.name], { icon: 'm9000', sound: 2000, star: sid }); }
     if (before < -7499 && inc > -7500) rep(G, p, 0x407, [s.name], { icon: 'm9023', star: sid });
+    { const [T, X] = bars505(s); s.face505 = T === -1 ? 4 : X === -1 ? h.gR <= 256 ? 3 : 2 : 0x10; } // (the slot's +0x15, for js/ho5-save.js)
   }
   p.oInc = gross; p.lastGross = gross; p.lastNet = net; p.lastIncome = net - p.oInterest; p.lastInterest = p.oInterest;
   p.net505 = net; p.lim505 = -5 * gross;
@@ -2124,7 +2141,6 @@ function colonizeExplore505(G, p) {
     } else if (!colonized && !newly && !(know(G, p, sid).by505 === Y)) {
       rep(G, p, f.arrived505 ? 0x400 : 0x481, [label, s.name, fin.name], { icon: 'm9038', star: sid, quiet: true });
     }
-    f.arrived505 = false;
   }
   for (const sid of colSlots505(G, p)) explore505(G, p, sid);
   if (!p.human && G.opts.shape === 'spiral' && Y < 2100) for (let i = 0; i < G.players.length && i < G.stars.length; i++) explore505(G, p, i);
@@ -2149,7 +2165,8 @@ function settle505(G, p, s, n) {
   let T, X;
   if (hab(p, s).gR <= 256) { T = 900; X = 100; } else { T = 0; X = 1000; }
   if (t10i(s.t) === t10i(p.homeT)) { s.oSink = 5000; T = -1; X = 1000; }
-  if (Math.floor(s.metal) === 0) X = -1;
+  s.face505 = T === -1 ? 4 : 0x10;
+  if (Math.floor(s.metal) === 0) { X = -1; s.face505 = hab(p, s).gR <= 256 ? 3 : 2; }
   setBars505(s, T, X);
   know(G, p, s.id).owner = p.id;
   p.budget.col[s.id] = 0;
@@ -2252,9 +2269,11 @@ function surrenders505(G, p) {
 // battle is then counted as seen this year.
 function bigBattles505(G, p) {
   const Y = G.year + 10;
+  // (star +0x12, FUN_10078840 with the first player: 20 turns from a nova or a big battle, one less each turn; kept for the saved game, no rule asks it)
+  if (p.id === 0) for (const s of G.stars) { if (s.glow505 > 0) s.glow505--; if (G.big505[s.id]) s.glow505 = Math.max(20, s.glow505 || 0); if (!s.glow505) delete s.glow505; }
   for (const sid in G.big505) {
     const k = know(G, p, +sid);
-    if (recYear505(k) < Y - 10 && !((k.by505 || 0) >= Y - 10)) { rep(G, p, 1099, [G.stars[sid].name], { icon: 'm9036', star: +sid, quiet: true }); k.by505 = Y; }
+    if (recYear505(k) < Y - 10 && !((k.by505 || 0) >= Y - 10)) { rep(G, p, 1099, [G.stars[sid].name], { icon: 'm9036', star: +sid, quiet: true }); k.by505 = k.big505 = Y; (k.est = k.est || { by: 0, e16: 0, e1a: 0, e1e: 0, e22: 0 }).by = Y; } // (row +0x10's year, which the computers read as well: FUN_10082150)
   }
 }
 // CONFIRMED (FUN_1007a3f0): "Congratulations, %s! Your population now exceeds
@@ -2499,6 +2518,7 @@ function fight505(G, B) {
   // the battle window's panel (battlePanel505) shows each side's luck and the
   // groups' stances: kept in the record (luck, start[i].st)
   const rec = { id: B.id, star: B.star, year: B.year, sides: sides.map(x => x.o), rounds: [], start: [], planetOwner: -1, pop0: B.pop0, popR: [], luck: Object.fromEntries(sides.map(x => [x.o, x.luck])) };
+  const hits = Object.fromEntries(sides.map(x => [x.o, [0, 0]])); Object.defineProperty(rec, 'hits', { value: hits }); // (ships destroyed and people killed by each side, for js/ho5-save.js; not kept in the game)
   const groups = [];
   let planet = null, debris = 0, dreadIn = false;
   for (const x of ordered) {
@@ -2556,7 +2576,7 @@ function fight505(G, B) {
           const roll = RI(G, 0, 20), base = hit(g.W - t.S) * (roll + g.W * 5 + 10), si = g.planet ? -1 : g.units[i % g.units.length];
           if (t.planet) {
             let dmg = base * 4; if (carry > 0) { dmg += carry; carry = 0; }
-            dmg = Math.min(dmg, t.hp); t.hp -= dmg;
+            dmg = Math.min(dmg, t.hp); t.hp -= dmg; hits[g.owner][1] += dmg;
             if (t.hp <= 0) { t.hp = 0; t.n = 0; }
             // (sn: display only, the Sounds item the iOS app plays: CBattleStage::HaveGroupShoot 0x228970 plays one sound per volley, after its last shot or when the group is gone: 5 when
             // the group is gone, else 4 at a colony)
@@ -2566,7 +2586,7 @@ function fight505(G, B) {
             let dmg = Math.max(1, trunc(base / 6)); if (carry > 0) { dmg += carry; carry = 0; }
             t.dmg += dmg; cum += dmg;
             let killed = 0; const ti = t.units[t.start - t.n] != null ? t.units[t.start - t.n] : t.units[0];
-            if (t.hp <= t.dmg) { carry = t.dmg - t.hp; t.dmg = 0; t.n--; debris += t.debris; killed = 1; }
+            if (t.hp <= t.dmg) { carry = t.dmg - t.hp; t.dmg = 0; t.n--; debris += t.debris; killed = 1; hits[g.owner][0]++; }
             // (sn: the app's sound, see above: 5 when a ship died or the group is gone, else by the volley's damage x 10 over a ship's hit points: over 4 hard (4), 2 to 4 medium (3), under 2 soft (2))
             const last = i === g.n0 - 1 && j === g.shots - 1, q = trunc(cum * 10 / t.hp), sn = killed || t.n === 0 ? 5 : q > 4 ? 4 : q < 2 ? 2 : 3;
             if (ev.length < 80) ev.push({ a: g.owner, si, t: t.owner, k: killed, ti, hf: killed ? 0 : t.dmg / t.hp, ...(last || t.n === 0 ? { sn } : {}) }); // (hf: display only, the target's damage as a fraction of its hit points after the shot: the iOS battle screen's damage bar)
@@ -2585,7 +2605,7 @@ function fight505(G, B) {
   for (const x of sides) { rec.survivors[x.o] = left(x); rec.lost[x.o] = x.ships - left(x); }
   rec.end = rec.start.map((_, i) => alive.has(i) ? 1 : 0); rec.planetDied = !!planet && planet.hp <= 0; rec.pop1 = planet ? planet.hp / 1000 : B.pop0;
   // (what a saved game keeps of it, and a review needs)
-  rec.re = { seed: B.seed, debris, rounds, dread: dreadIn, left: planet ? planet.hp : -1, sides: sides.map(x => ({ o: x.o, luck: x.luck, ally: x.ally, pop: x.pop, W: x.W, S: x.S, n: x.n, t: x.ds.map(d => [d.id, x.cnt[d.id].off, x.cnt[d.id].nor, x.cnt[d.id].def, x.surv[d.id] || 0, x.ds0 ? x.ds0.indexOf(d) : 0]) })) };
+  rec.re = { seed: B.seed, debris, rounds, dread: dreadIn, left: planet ? planet.hp : -1, sides: sides.map(x => ({ o: x.o, luck: x.luck, ally: x.ally, pop: x.pop, W: x.W, S: x.S, n: x.n, ...(x.ds0 ? { d0: x.ds0.map(d => d.id) } : {}), t: x.ds.map(d => [d.id, x.cnt[d.id].off, x.cnt[d.id].nor, x.cnt[d.id].def, x.surv[d.id] || 0, x.ds0 ? x.ds0.indexOf(d) : 0]) })) };
   return { rec, planet, debris, dreadIn, rounds, left };
 }
 // a battle fought again from what was kept of it (r: { id, star, year, pop0?, re }): the record a review plays
@@ -3142,6 +3162,8 @@ E.registerRules('original', {
       text: 'One time in 250, a fleet that refuels at a star was meant to spring a leak if it was the Valdez, but the game looked at the fleet’s own name, and nothing in the game ever names a fleet, so the joke never came. The patch looks at its ships instead, as 4.0.5 did: a fleet with a Tanker type named Valdez (one of the game’s own Tanker names) can spring the leak. It costs nothing.' },
     { id: 'wholeNames', title: 'Ship names are compared whole',
       text: 'When the game names a new ship type, it skips the names the player already uses. But its comparison never went past the first letter, so any name with the same first letter and the same length counted as used: with a Weasel in the fleet, no Fighter was named Wraith. The patch compares the whole names, as the iPhone and iPad version does.' },
+    { id: 'groupNames', title: 'A message to a group says to whom',
+      text: 'When you send a message to Everyone, Allies or Best Buddies, next turn’s report of it left the name out: “You told , “Thank You!””. The patch puts in the group you sent it to.' },
     { id: 'colonistFloor', title: 'A Colony Ship lost in battle can’t leave fewer than no colonists',
       text: 'After a battle the game took 10 colonists from a fleet for each Colony Ship it lost, without looking at how many were aboard. A fleet that had just landed its colonists, or had fewer than 10 a ship, was left with a count below 0, which the game reads as about 65,000, so at the next star it founded a colony of some 65 million people. The patch stops the count at 0, as the iPhone and iPad version does.' },
     { id: 'hudOverNames', title: 'The iOS and Android look’s panels hide the star names under them',
@@ -3168,6 +3190,9 @@ E.registerRules('original', {
   fleetStrength, planetStrength, techLevelCost, disposable, START, research, techMsg, shotsPerShip,
   distance,
   newStar, setupPlayer, afterSetup, defaultDesigns, makeGalaxy, computerSetup, SHAPES, difficulty, masterPoints,
+  // CONFIRMED (FUN_10054ba0; the running 5.0.5's slider at 41 saves 20): the galaxy's size, in the game, its file and the difficulty, from New Game's Size slider.
+  // The Palm works the same out and doesn't use it (@383a2), iOS has none (updateCreationInfo 0x100015fa0): theirs is the slider's own figure
+  gameSize: (v) => v < 50 ? trunc(v / 2) : v < 75 ? v - 25 : (v - 75) * 2 + 50,
   maxPop: (G, p, s) => maxPopU(p, s) / 1000,
   planetClass, planetIncome,
   designLimits, designCost, ppcCosts: true,
@@ -3410,5 +3435,6 @@ Object.defineProperties(E.RULESETS.original, Object.fromEntries(Object.entries({
 Object.defineProperty(E.RULESETS.original, 'hintTexts', { enumerable: false, configurable: true,
   get: () => (DATA.hints || []).slice(3, 43) });
 // report 500's picture, 9049 (FUN_1009d670, as for the first messages' hints: welcome505); the remake had the envelope (9024) until 16 Dec 2026. Not enumerable, as hintTexts.
+Object.defineProperty(E.RULESETS.original, 'hintAfterYear', { enumerable: false, configurable: true, value: true });
 Object.defineProperty(E.RULESETS.original, 'hintIcon', { enumerable: false, configurable: true, value: 'm9049' });
 })(this);

@@ -1796,7 +1796,7 @@ function endTurn(G) {
   // a version whose report window keeps the past reports (rs.reportHistory: 1.2's AddNewMessage @131052 holds 50, and when it is full
   // drops the oldest 10 before it adds one), p.reportLog: what the turn that is ending told each human, to scroll back through
   if (rules(G).reportHistory) for (const p of G.players) if (p.human) { const h = p.reportLog || (p.reportLog = []); for (const m of p.inbox || []) { if (h.length >= rules(G).reportHistory) h.splice(0, 10); h.push(m); } }
-  for (const p of G.players) { p.inbox = []; delete p.scrapGot; }
+  for (const p of G.players) { p.inbox = []; delete p.scrapGot; delete p.at505; }
   const yearBefore = G.year;
   // "Years per turn" (Original rules): one End Turn runs several 10-year
   // turns; the computers only plan on the first and the winner is only

@@ -637,7 +637,8 @@ function modify(G, p, to, delta) {
   for (const q of G.players) if (q.id !== to && q.id !== p.id) ai.att[q.id] = clamp((ai.att[q.id] || 0) - x, -30000, 30000);
 }
 // FUN_100880f0: a canned message into the outbox, at most 3 a turn, none on
-// auto play; FUN_10072a10 hands them out (to = 'all': everyone else).
+// auto play; FUN_10072a10 hands them out in its last pass, after the players' reactions to the turn
+// (js/rules-original.js pass2_505, from p.said505; to = 'all': everyone else).
 // Report n of STR# 6020 is message 999 + n.
 function say(C, to, code, arg) {
   const { G, p } = C;
@@ -650,11 +651,7 @@ function say(C, to, code, arg) {
     text = E.report(code - 999, p.name, trunc(hg / 100), String(hg % 100).padStart(2, '0'), `${Math.round(ht / 10)}°`);
     extra = { g: hg, t: ht };
   } else text = E.report(code - 999, p.name, arg);
-  for (const t of targets) {
-    const q = G.players[t]; if (!q || t === p.id) continue;
-    if (q.human) E.msg(G, t, text, { icon: 'bad' + p.face + '_' + (p.female ? 1 : 0), quiet: true, chat: true });
-    (q.news = q.news || []).push(Object.assign({ type: 'chat', from: p.id, code, text }, extra));
-  }
+  (p.said505 = p.said505 || []).push({ to: targets, text, icon: 'bad' + p.face + '_' + (p.female ? 1 : 0), news: Object.assign({ type: 'chat', from: p.id, code, text }, extra) });
 }
 function reactAndAlly(C) {
   const { G, p, ai } = C;
@@ -1347,6 +1344,7 @@ function note(G, p, e) { if (p.ai && p.ai.v505) (p.ai.ev = p.ai.ev || []).push(e
 
 E.registerAI('original', {
   make: (G, p, iq) => makeAI(G, p, iq, false),
+  person: (G, p) => makeAI(G, p, 'smart', true), // (a person's too, for Auto Play: FUN_1006f640 gives everyone a character, a person's IQ (+0xa6) 3)
   turn: aiTurn, planInPass1: true, // (js/rules-original.js economy505)
   techEvent,
   noteBattle: () => {},

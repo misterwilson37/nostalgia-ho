@@ -149,7 +149,7 @@ The same promise again: a game begun in the Mac's 4.0.5 or in the remake goes ei
 - **And in the page:** opening a 4.0.5 game in the Windows look put "Welcome back." in place of the year's reports, so a later Export lost them. It opens at the year's reports now, as the program does (`FUN_004714c7`; seen in DOSBox-X).
 - **Checked without it** by `node tools/saves-check.js [turns] --only=405`, 24 more games of all sizes, and the page's Open and Export.
 
-## Mac 5.0.5: the file's layout (24 Dec 2026; read since the same day, not written yet)
+## Mac 5.0.5: the file's layout (24 Dec 2026; read and written since the same day)
 
 From 5.0.5's code and one real game, Jake's of the year 3190 (private repo, `audit/mac-5.0.5/saves/`), which the program opens in SheepShaver, plays a turn of and saves again. One file, type `Ho5D`, creator `Ho5c`, big-endian
 (`tools/extract/ho5save.py` unpacks it). Written by `FUN_100b7974` (the header) and `FUN_1006bde0` (the rest); read by `FUN_100b7bb0` and `FUN_1006c170`.
@@ -164,11 +164,19 @@ From 5.0.5's code and one real game, Jake's of the year 3190 (private repo, `aud
 
 **Read by `js/ho5-save.js`** (File > Open or Import: the file itself, a zip or a disk image; every field's offset is in its comments). The type isn't the `SH5` that `js/ho-mac-save.js` looks for (job 3's file, left as it is), so the page asks
 `js/ho5-save.js` first, which knows a game by its header. Each battle is fought again from its seed: all 187 in Jake's file end as it says (rounds, ships left, people left). The words of the reports are filled in as the program's writer does it
-(`FUN_1009c240`). Two of the file's figures aren't kept by the remake: a player's time bank and the messages written but not sent (the reader says so).
+(`FUN_1009c240`). A player's time bank isn't kept by the remake (the file it came from keeps it); the messages written but not sent are (`p.outbox`).
 
 **Its dice are in the file.** 5.0.5 draws from 5,000 fixed numbers (@100df0d8; `FUN_10054b30`), and the place it has come to is saved with the galaxy (+0x208), so a saved game's next turn is settled: the same file always gives the same turn. The
-numbers are two results each of the standard C `rand()`, from one starting state (all 5,000 checked), so the remake makes them (`js/engine.js` `next5`) and draws from the same place. iOS and Android have the same table. A game begun in the remake
-still has the remake's own dice.
+numbers are two results each of the standard C `rand()`, from one starting state (all 5,000 checked), so the remake makes them (`js/engine.js` `next5`) and draws from the same place. iOS and Android have the same table. A game
+begun in the remake uses them too since 24 Dec 2026 (5.0.5, iOS, Android), its place in them drawn from its seed; the Palm's table hasn't been read.
+
+**Written by `js/ho5-save.js`** (`compose`, `write`; Export > Save for the original Mac game): a disk image with the game on it, or for one too large for a floppy the file in MacBinary. A game that came from a file
+keeps it (`G.file20`), and every byte that nothing changed is the file's own: 175 of 5.0.5's own files come back byte for byte, through the page too. Packed as `FUN_100c02a0` packs (875 player records, the same bytes).
+Tried in the running 5.0.5 (SheepShaver, 24 Dec 2026): a game begun and played to 2120 in the remake opened there and went on to 2240, all 12 turns as in the remake. `tools/saves-check.js --only=original` writes, reads
+and plays on four games begun here (circle, spiral, ring with two people, cluster), 1,110 years each when asked. What a file written from nothing doesn't have as the program would: memory the program never set (the ends of
+names, unused report words), two random numbers it never reads (star +0x11, player +0x90), and statistics it keeps but never shows. **Not tried:** a passworded or network game, more than two people, 5.0.4's files.
+
+**Which report it opens at.** Player +0x154 is the report on the screen when the game was saved, and the program opens there, or at none when all had been read; the page does the same (`at505`).
 
 **Turns compared:** `node tools/save-compare-505.js <year T> <year T+10>`. Jake's game from 3190 to 3200, as SheepShaver played it: 651 fields, all the same, the place in the dice too. (Its computers are all out.) It showed three faults, fixed: a player already out kept a turn's income and interest; the Graph History's record (5.x's own rank and shares, ship power, net income and thinning: `history505`); and a ship type's cost could be a
 dollar off, by the order the sums are done in (`ppcCosts`). **And a game with four computers playing, 2000 to 2830: 83 turns, all the same** (`node tools/save-turns.js 505`; what it showed: `docs/status-505.md` item 21).

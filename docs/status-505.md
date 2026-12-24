@@ -183,6 +183,14 @@ The rules are done (`coverage-505.md`), the display audit is finished (`node too
     planet of their own that is lost holds no people. **Open:** 5.0.5's own lists sorted by name use the same first-letter comparison (`FUN_100bca68`, `FUN_100bcb98`, `FUN_100546e0`, `FUN_100bf780`, `FUN_100c6da0`), and the mac5 and Palm
     skins sort by whole names: to be looked at in the running program.
     Left: writing them; turns with computers still playing; 5.0.4's files; a new game doesn't use 5.0.5's own dice.
+22. **Its saved games written too, and what that showed (24 Dec 2026).** A game goes from the remake to 5.0.5 and back (`docs/game-file-20.md`, "Mac 5.0.5"; Export). Compared since: Alpha's 83 turns, Bravo's 90 (spiral, IQ 100, 2000 to
+    2900) and 12 of Delta, a game begun in the remake: 185 of 185 exact, and Alpha and Bravo played on end from the year 2000 alone, 830 and 900 years, without a field going astray. Fixed by it (5.0.5; the Palm, iOS and Android
+    where they share the code): the computers' messages are handed out in the turn's pass 2b, sender by sender, not when they are thought of (`said505`); a big battle's year is in the star record the computers read (`est.by`), so
+    they knew too little of where fleets had met; the hand of Radical programs is a set, drawn from in the list's order; a player who surrenders shows no change of income; the New Game window's Size slider is bent (`gameSize`,
+    `FUN_10054ba0`: 41 on the slider is 20, and the remake's galaxies were too large; not the Palm, which works it out and throws it away, nor iOS); a hint comes right after each "Year"; a game opens at the report it was saved at,
+    not with "Welcome back". A message to Everyone, Allies or Best Buddies names nobody in its report, as in the program (patch `groupNames`). Online games pass the place in the dice with each player's orders (`js/online.js`).
+    **Not tested:** a person's own orders inside 5.0.5 (its person only ended turns), several years a turn, alliances and best buddies between people, ring and cluster galaxies in the program itself.
+
 
 ## Where it stood (26 Nov 2026; history: `mac5` has been built since, see the units)
 

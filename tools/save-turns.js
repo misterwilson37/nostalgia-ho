@@ -26,7 +26,7 @@ const SETS = {
     games: (d) => Object.entries(byYear(path.join(d, 'pinned'), /^(\w+)-(\d{4})()$/)).map(([name, g]) => Object.assign(g, { name, F: { l1: 16384, l2: 8192, w: 16384, g: 16384 }[name] })) },
   '405p': { what: 'Mac 4.0.5, several people', pack: 'audit/mac-4.0.5/people-2026-12-24/saves.tar.xz', tool: 'save-compare-405.js', turns: 57,
     games: (d) => Object.entries(byYear(path.join(d, 'pinned'), /^(\w+)-(\d{4})(o?)$/)).map(([name, g]) => Object.assign(g, { name, F: { n1: 16384, n2: 24576, w: 16384, g: 16384 }[name] })) },
-  505: { what: 'Mac 5.0.5', pack: 'audit/mac-5.0.5/turns-2026-12-24/saves.tar.xz', tool: 'save-compare-505.js', turns: 83, games: (d) => Object.entries(byYear(d, /^(\w+)-(\d{4})()$/)).map(([name, g]) => Object.assign(g, { name, F: 0 })) }, // (nothing pinned: its dice are in the file)
+  505: { what: 'Mac 5.0.5', pack: 'audit/mac-5.0.5/turns-2026-12-24/saves.tar.xz', tool: 'save-compare-505.js', turns: 185, games: (d) => Object.entries(byYear(d, /^(\w+)-(\d{4})()$/)).map(([name, g]) => Object.assign(g, { name, F: 0 })) }, // (nothing pinned: its dice are in the file)
 };
 const args = process.argv.slice(2), opt = (k, d) => { const a = args.find(a => a.startsWith(`--${k}=`)); return a ? a.slice(k.length + 3) : d; };
 const ids = args.filter(a => !a.startsWith('--')), jobsAtOnce = Math.max(1, +opt('jobs', 4)), show = +opt('show', 40), only = opt('only', '');

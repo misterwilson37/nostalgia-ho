@@ -211,28 +211,28 @@ function install() {
       try { return orig.apply(this, a); } finally {
         REC.depth--;
         if (enc) REC.log.push(['c', name, enc]);
-        REC.snap = owned(REC.G, REC.pid, starIds(REC.snap)); REC.ids = REC.G.nextId; REC.rs = REC.G.rs;
+        REC.snap = owned(REC.G, REC.pid, starIds(REC.snap)); REC.ids = REC.G.nextId; REC.rs = REC.G.rs; REC.die5 = REC.G.die5;
         if (REC.onChange) try { REC.onChange(); } catch (e) {}
       }
     };
   }
 }
 // what the page changed by itself since the last command: ['s', ops, nextId,
-// rs], with the game's next id and random number state as the page has them
+// rs, die5 (where the rules use 5.0.5's own dice)], with the game's next id and random number state as the page has them
 // (a ruleset's own window, or the computers' code playing a turn for the
 // player, may make a fleet or draw a number outside any command: the next
 // command then makes the same ids and draws wherever it is played)
 function flushSets() {
   if (!REC.on) return;
   const G = REC.G, now = owned(G, REC.pid, starIds(REC.snap)), ops = diff(REC.snap, now);
-  if (ops.length || G.nextId !== REC.ids || G.rs !== REC.rs) REC.log.push(['s', ops, G.nextId, G.rs]);
-  REC.snap = now; REC.ids = G.nextId; REC.rs = G.rs;
+  if (ops.length || G.nextId !== REC.ids || G.rs !== REC.rs || G.die5 !== REC.die5) REC.log.push(['s', ops, G.nextId, G.rs].concat(G.die5 != null ? [G.die5] : []));
+  REC.snap = now; REC.ids = G.nextId; REC.rs = G.rs; REC.die5 = G.die5;
 }
 // start recording seat pid's turn on G (the page's copy, prepared); log: a
 // turn already begun (the page was reloaded) goes on from it
 function record(G, pid, log) {
   install();
-  Object.assign(REC, { on: true, G, pid, log: log ? log.slice() : [], snap: owned(G, pid), depth: 0, ids: G.nextId, rs: G.rs });
+  Object.assign(REC, { on: true, G, pid, log: log ? log.slice() : [], snap: owned(G, pid), depth: 0, ids: G.nextId, rs: G.rs, die5: G.die5 });
 }
 // the turn's orders so far (the last changes written down)
 function orders() { if (REC.on) flushSets(); return REC.log.slice(); }
@@ -247,7 +247,7 @@ function replay(G, pid, log) {
       applyOps(G, pid, e[1] || []);
       // the ids and random numbers as the player's page had them, within the seat's block
       if (Number.isInteger(e[2]) && e[2] >= lo && e[2] < lo + BLOCK) G.nextId = e[2];
-      if (Number.isInteger(e[3])) G.rs = e[3];
+      if (Number.isInteger(e[3])) G.rs = e[3]; if (Number.isInteger(e[4]) && G.die5 != null) G.die5 = (e[4] % 5000 + 5000) % 5000;
       continue;
     }
     if (e[0] !== 'c' || !COMMANDS.includes(e[1])) continue;
@@ -267,7 +267,7 @@ function replay(G, pid, log) {
 // computers' code plays their empire, as Auto Play does) from this turn on.
 function play(json, inputs) {
   inputs = inputs || {};
-  const G = HO.load(json), base = G.nextId, rs0 = G.rs, notes = [];
+  const G = HO.load(json), base = G.nextId, rs0 = G.rs, die0 = G.die5, notes = [];
   const hum = seats(G);
   // what one seat's commands tell another (a message sent, the armageddon
   // device switched on): kept for them, ahead of the turn's own reports (the
@@ -276,7 +276,7 @@ function play(json, inputs) {
   const carry = {}, len = () => Object.fromEntries(hum.map(q => [q, (G.players[q].inbox || []).length]));
   for (const pid of hum) {
     const o = (inputs.orders || {})[pid], p = G.players[pid];
-    prepare(G, pid, base); G.rs = rs0;
+    prepare(G, pid, base); G.rs = rs0; if (die0 != null) G.die5 = die0;
     if (o && o.log && p.alive && !p.resigned) {
       const n0 = len();
       const sk = replay(G, pid, o.log);
@@ -285,7 +285,7 @@ function play(json, inputs) {
     }
     if (G.nextId >= base + (pid + 1) * BLOCK) notes.push(`seat ${pid}: ran out of ids`);
   }
-  G.nextId = base + hum.length * BLOCK; G.rs = rs0;
+  G.nextId = base + hum.length * BLOCK; G.rs = rs0; if (die0 != null) G.die5 = die0;
   const quit = (inputs.resigned || []).map(Number).filter(pid => G.players[pid] && G.players[pid].human && !G.players[pid].resigned);
   for (const pid of quit) { const p = G.players[pid]; p.resigned = true; p.auto = true; }
   const bw = HO.screenBW;
