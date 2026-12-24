@@ -32,7 +32,10 @@ The display audit is finished (`node tools/display-audit.js amiga20`: 861 functi
    268 lines tall (its windows run to row 255), where Jake's is 256 (windows to 248). So this container's FS-UAE and Jake's Mac don't
    show the same machine, though the configuration is the same. Switching the skin would move every window and the screen's height
    from a layout the remake matches in Jake's 634 shots; left as is and put to Jake (18 Dec 2026). **Closed 20 Dec 2026** (Jake:
-   "Keep the Amiga skin as my captures show it").
+   "Keep the Amiga skin as my captures show it"). **Reversed 23 Dec 2026** (Jake: "match everything to your vanilla emulator … your
+   captures would be like a brand new Amiga whereas I clearly did something to mess with that original concept. Go with yours as it's
+   easily reproducible"): the emulator (FS-UAE, Kickstart 2.04, the English 2.1) now decides the Amiga's looks, its 17-row bar included
+   ("Matched to the emulator, 23 Dec 2026" below).
 4. **The rules (13 Dec 2026, `docs/coverage-amiga20.md`):** every routine inventoried; five differences from the DOS 2.0 ruleset
    (the budget bars trade with Savings alone, growth's third case, the computers' attack rating in 32 bits, Organize Ships counts
    at most 7 fleets, the star names). **Built 13 Dec 2026** at Jake's ask: the `amiga` ruleset (`js/rules-amiga.js`), which
@@ -633,6 +636,41 @@ the main loop, a list's scroll, Schiffsbau's types redrawn); each has its own ro
   the name picked. Captured on the emulator 17 Dec 2026 and matched to it ("On the emulator, Kickstart 2.04").
 
 The English 2.1's display changes are `docs/amiga-21.md`'s. The tools are `audit/amiga-2.0/tools` in the private repo.
+
+## Matched to the emulator, 23 Dec 2026
+
+Jake's rule of 23 Dec (item 3): the emulator decides. The main screen of a newly opened MEGALOMARS game (Pilot, the file
+`audit/game-files-20/MEGALOMARS-original-newgame-17dec.HO!` in the private repo) compared pixel by pixel at 640 × 512 with the private
+repo's `audit/amiga-2.1/captures-ks204-emu/raw-start.png` (the screen just after Enter Game, no click), `raw-reports-active.png`
+(Reports clicked) and `raw-noreports.png` (Reports closed). Left at the end: the emulator's pointer and 11 single pixels; the Reports
+window, active or not, and the map with Reports closed, in every pixel.
+- **The screen:** the bar 17 rows (blue 0-15, the white line on 16, two black pixels at its right end); the main window from row 17,
+  239 rows; the screen's depth gadget 23 × 16. Every title-bar gadget had been drawn 24 wide (a general button rule's padding): close
+  is 18 with its divider, depth 23, and the arrows 15 or 16.
+- **The panels:** the star panel 66 rows, the fleet panel 45 from row 66, the totals 35 from 111, Tech Spending from 139, 100 rows.
+  The fleet list's rows (font height − 1) apart on a screen under 257 rows (`@104054`), its selection band and arrows as drawn there;
+  the panels' corners as Intuition draws them (not mitred). The totals' change column ends 5 pixels from the panel's right in English (Jake's captures showed 8).
+- **Income** is the colony slot's +8, the income as the last turn left it (`FUN_001053a4` through `FUN_0010fbf0`): $51.000 at home in
+  the new game, where the remake had printed this year's $51.748. The skin prints the stored figure where the ruleset keeps one.
+- **The map** (`FUN_0010493a`, `FUN_00104b42`): the rect from X 241 to the window's right less its border; the view opens scrolled to
+  (0, 0) (opening a game calls `FUN_00121b80`, which sets the range, not the position; `FUN_00106924` scrolls a star into view only
+  after a zoom), so the skin opens there too, and centres the home star only under the modern conveniences. A star's picture at zoom
+  17 sits at X × 17 + x0 − 7 (32 × 32; −3 at 9 and 12, 16 × 16). On screen they are 2 pixels right of the code's figure; the cause was
+  not found, and the emulator's place is used. The "Zug Ende" card 48 × 32 at the map's (1, 1).
+- **The map's scroll bars** by the program's own sums (`FUN_00121b80`, `FUN_0010db0e`): N = the galaxy's size + 1, the visible part
+  = the rect's length / zoom, body = (vis − 1) × 0xFFFF / (N − 1), pot = pos × 0xFFFF / (N − vis); at zoom 17 the knobs are 280 pixels
+  and 95 rows, as the emulator draws them. Their frames, arrows, dither and corner as drawn there.
+- **Reports** (x 400-639, rows 136-255): it opens inactive (the program's NewWindow has no ACTIVATE flag and it never calls
+  ActivateWindow), as the skin had it. Its right border 18 wide (the arrow boxes 16 × 9, the knob grey while inactive and white
+  while active); the frame without the inner edge there; the sizing gadget's inactive picture taken from `raw-start.png` and its
+  active one (`raw-size-normal.png`, 17 Dec) now used for an active window. Each report 50 rows (`FUN_0010ea46`: 0x32 apart from the
+  window's BorderTop), its icon at the row's top + 8 and its text at left + 38 (`FUN_0010ec18`). That routine reads the rastport's
+  baseline before it sets the report font, so the first report drawn after the window opens sits a row lower than the rest, as on
+  the emulator; the skin does the same until the list is scrolled, sized or zoomed.
+- **Seen and not changed:** (a) after Reports was closed, Intuition made Tech Spending the active window (seen once; the skin leaves
+  it inactive); (b) the last fleet row's descender, which the emulator draws black where the next row starts (6 pixels); (c) one
+  black pixel each at the map frame's top-left corner, Tech's top-left and the map's bottom-left; (d) the menus and the dialogs'
+  places were not compared again under the 17-row bar.
 
 ## Lined up with the emulator, 22 Dec 2026
 

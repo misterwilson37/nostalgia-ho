@@ -71,7 +71,7 @@ const WORDS = {
   profit: ['Profit:', 'Income:', 'Revenu :', 'Kâr:', 'Beneficio:'], pop: ['Bev:', 'Pop:', 'Pop :', 'Nüfus:', 'Pob.:'], temp: ['Temp:', 'Temp:', 'Temp :', 'Isı:', 'Temp.:'], grav: ['Gravit:', 'Gravit:', 'Gravité :', 'Yerçekimi:', 'Gravedad:'], metal: ['Metall:', 'Metal:', 'Métal :', 'Metâl:', 'Metal:'],
   owner: ['Besitzer:', 'Owner:', 'Proprio :', 'Sahip:', 'Dueño:'], nobody: ['Niemand', 'Nobody', 'Personne', 'Hiç kimse', 'Nadie'], empty: ['Unbewohnt', 'Uninhabited', 'Inhabitée', 'Issız', 'Deshabitado'], seen: ['Info Datum:', 'Info date:', 'Date info :', 'Bilgi tarihi:', 'Fecha info:'],
   orders: ['Aufträge:', 'Shipbuilding Queue:', 'Commandes :', 'Siparişler:', 'Encargos:'], none: ['Keine.', 'Nothing.', 'Aucune.', 'Yok.', 'Ninguno.'], unexplored: ['Unerforscht.', 'Unexplored.', 'Inexplorée.', 'Keşfedilmemiş.', 'Sin explorar.'], battleSeen: ['Ein Kampf wurde hier gesehen.', 'A battle was seen here.', 'Une bataille a été vue ici.', 'Burada bir savaş görüldü.', 'Aquí se vio una batalla.'],
-  terra: ['Terra.', 'Terra.', 'Terra.', 'Terra.', 'Terra.'], met: ['Met.', 'Met.', 'Mine', 'Maden', 'Minas'], schf: ['Schf.', 'Constr.', 'Prod', 'Gemi', 'Naves'],
+  terra: ['Terra', 'Terra', 'Terra.', 'Terra.', 'Terra.'], /* (string 102: "Terra" in the English 2.1 and the German 2.0 alike) */ met: ['Met.', 'Met.', 'Mine', 'Maden', 'Minas'], schf: ['Schf.', 'Constr.', 'Prod', 'Gemi', 'Naves'],
   at: ['Stationiert auf: %1', 'Stationed at: %1', 'En orbite à : %1', 'Konum: %1', 'En órbita en: %1'], dest: ['Zielort: %1 (Entf. %2; Dauer %3)', 'Departing to: %1 (Dist. %2; Time %3)', 'Départ pour : %1 (dist. %2 ; %3 tours)', 'Hedef: %1 (uzaklık %2; %3 sıra)', 'Destino: %1 (dist. %2; %3 turnos)'],
   via: ['Unterwegs nach %1 (E %2; D %3) via %4', 'Travelling to %1 (E %2; D %3) via %4', 'Allant à %1 (D %2 ; T %3) via %4', '%1 yolunda (u %2; s %3), %4 üzerinden', 'Rumbo a %1 (d %2; t %3) por %4'], scrapFleet: ['Flotte zum Verschrotten.', 'Fleet to Scrap', 'En recyclage.', 'Hurdaya çıkacak filo.', 'Flota para desguazar.'],
   noFleets: ['Keine Flotten auf diesem Planeten', 'No Fleet Here', 'Pas de vaisseau sur cette planète', 'Bu gezegende filo yok', 'No hay flotas en este planeta'], tank: ['Tank:', 'Fuel:', 'Fuel :', 'Yakıt:', 'Combustible:'], speed: ['Tempo:', 'Speed:', 'Vitesse :', 'Hız:', 'Velocidad:'],
@@ -450,7 +450,7 @@ function scroller(box, vertical) {
     // (a pixel over is no more to show: seven rows 20 apart make a list 140 high in a gadget of 139, and the program's knob is full)
     const over = tot > vis + 1, f = over && tot > 0 ? Math.min(1, vis / tot) : 1, o = over ? at / tot : 0;
     // (in the program's windows the knob moves inside the track's black line: the emulator, 22 Dec 2026)
-    const inWin = vertical && bar.closest('.am-win:not(.am-wasl)');
+    const inWin = vertical && bar.closest('.am-win:not(.am-wasl), #am-news'); // (Reports' knob runs the same way: the emulator, 23 Dec 2026)
     if (inWin) { knob.style.top = `calc(var(--v) + ${o} * (100% - 2 * var(--v)))`; knob.style.height = `calc(${f} * (100% - 2 * var(--v)))`; }
     else { knob.style[vertical ? 'top' : 'left'] = o * 100 + '%'; knob.style[vertical ? 'height' : 'width'] = f * 100 + '%'; }
   };
@@ -553,12 +553,14 @@ function dragColonyBar(G, s, bars, i, v) {
   if (t + x > 0) s.terra = t / (t + x);
   return out;
 }
+// a bar's rows on the star's chart: trunc(share × 50 / 1000) (FUN_0011222c, mode 1 @1123de)
+const chartRows = (v) => `calc(${Math.trunc(Math.max(0, v) * 50 / 1000)} * var(--v))`;
 function starChart(G, p, s) {
   const bars = colonyBars(G, p, s);
   const names = [w('terra'), w('met'), w('schf')].slice(0, bars.length);
   const cols = bars.map((v, i) => {
     const fill = el('div', { class: 'am-cfill' });
-    fill.style.height = Math.max(0, v) / 10 + '%'; fill.style.background = barPen(Math.floor(Math.max(0, v) * 50 / 1000));
+    fill.style.height = chartRows(v); fill.style.background = barPen(Math.floor(Math.max(0, v) * 50 / 1000));
     return el('div', { class: 'am-ccol' + (v < 0 ? ' done' : ''), role: 'slider', tabindex: 0, 'aria-label': names[i], 'aria-valuenow': Math.max(0, Math.round(v / 10)), 'data-i': i }, fill);
   });
   const area = el('div', { class: 'am-carea' }, el('i', { class: 'am-axis' }), ...cols);
@@ -570,7 +572,7 @@ function starChart(G, p, s) {
     // (the ruleset's own sharing where it has one, 2.0's: rs.dragColonyBar, FUN_001126a0; each move from the bars as the last left them)
     const rs = HO.rules(G);
     cur = rs.dragColonyBar ? rs.dragColonyBar(G, p, s, i, v) : dragColonyBar(G, s, cur || bars, i, v);
-    cols.forEach((c, j) => { c.firstChild.style.height = Math.max(0, cur[j]) / 10 + '%'; c.firstChild.style.background = barPen(Math.floor(Math.max(0, cur[j]) * 50 / 1000)); });
+    cols.forEach((c, j) => { c.firstChild.style.height = chartRows(cur[j]); c.firstChild.style.background = barPen(Math.floor(Math.max(0, cur[j]) * 50 / 1000)); });
   };
   cols.forEach((col, i) => {
     col.addEventListener('pointerdown', (e) => {
@@ -587,6 +589,10 @@ function starChart(G, p, s) {
       const rs = HO.rules(G), v = Math.max(0, Math.min(1000, bars[i] + d)); if (rs.dragColonyBar) rs.dragColonyBar(G, p, s, i, v); else dragColonyBar(G, s, bars, i, v); api().save(); api().renderPanel();
     });
   });
+  // each label centred on its bar in whole pixels: the bar's X + (18 − TextLength) / 2, towards 0 (FUN_0011222c @1124da)
+  const place = () => { if (!labs.isConnected) return; const pr = el('i', { style: 'position:absolute;width:calc(100 * var(--u))' }); labs.append(pr); const U = pr.getBoundingClientRect().width / 100; pr.remove(); if (!U) return;
+    [...labs.children].forEach((l, i) => { const n = Math.round(l.getBoundingClientRect().width / U); l.style.left = `calc(${11 + 27 * i + Math.trunc((18 - n) / 2)} * var(--u))`; }); };
+  requestAnimationFrame(place); if (document.fonts) document.fonts.ready.then(place);
   return el('div', { class: 'am-chart', 'data-help': 'terraMine' }, area, labs);
 }
 function kv(k, v) { return el('div', { class: 'am-kv' }, el('span', { class: 'am-k' }, k), el('span', { class: 'am-v' }, v)); }
@@ -595,11 +601,14 @@ function starPanel() {
   const box = el('section', { class: 'am-star' });
   if (sid == null) return box;
   const s = G.stars[sid], k = HO.know(G, p, sid);
-  box.append(el('div', { class: 'am-sname' }, s.name));
+  // the name centred in the 96 pixels from the panel's left, (96 − TextLength) >> 1, in whole pixels (FUN_001053a4 with FUN_00112080's mode 1)
+  box.append(el('div', { class: 'am-sname', style: `left: calc(${(96 - textLen(s.name, 'HoFont13')) >> 1} * var(--u))` }, s.name));
   const rows = el('div', { class: 'am-rows' });
   box.append(rows);
   if (s.owner === ME) {
-    const inc = HO.planetIncome(G, p, s);
+    // (FUN_001053a4 prints the colony slot's +8, its income as the last turn left it: $51.000 at home in a new MEGALOMARS game on the
+    // emulator, 23 Dec 2026, where this year's would be $51.748; this year's for a ruleset that keeps no such figure)
+    const inc = s.oInc != null ? s.oInc : HO.planetIncome(G, p, s);
     rows.append(kv(w('profit'), cash(inc)), kv(w('pop'), num(s.pop * 1000)), kv(w('temp'), temp(72 + (s.t - p.homeT))),
       kv(w('grav'), HO.gravText(G, s.g, p.homeG, false)), kv(w('metal'), num(s.metal)));
     const bars = colonyBars(G, p, s);
@@ -693,6 +702,12 @@ function fits(t, fam, width) {
   MEASURE = MEASURE || document.createElement('canvas').getContext('2d');
   MEASURE.font = `16px ${fam}, sans-serif`;
   return MEASURE.measureText(t).width <= width;
+}
+// a text's TextLength in Amiga pixels in one of the fonts
+function textLen(t, fam) {
+  MEASURE = MEASURE || document.createElement('canvas').getContext('2d');
+  MEASURE.font = `16px ${fam}, sans-serif`;
+  return Math.round(MEASURE.measureText(t).width);
 }
 // a ship's caption: HoFont 11, else 9, else HoCond 9, whichever fits (FUN_001214e2)
 const capFont = (t, width) => (fits(t, 'HoFont11', width) ? 'f11' : fits(t, 'HoFont9', width) ? 'f9' : 'fc9');
@@ -922,18 +937,41 @@ function markerAt(f, { x, y, view, mine }) {
   const big = z >= 17, n = big ? 32 : 16;
   return { x: X - n / 2 + (big ? 28 : 12), y: Y - n / 2 - 6, w: 16 };
 }
+// The map's two prop gadgets as the program sets them (FUN_00121b80 -> FUN_0010db0e, NewModifyProp): N = the galaxy's size in light years
+// (the file's +4) + 1 steps, the visible count the map's width (241 to 621, so the skin's map + 1) or height (rows 0-228, the skin's - 1)
+// over the zoom, whole; the scroll from 0 to N - visible; the body (visible - 1) x 0xFFFF / (N - 1) and the pot scroll x 0xFFFF /
+// (N - visible), or a full knob when everything shows. The knob's white is that share of its range (rows 27-233, X 259-605: the track
+// less 3 rows, or less 2 pixels; 95 rows and 280 pixels on the emulator at zoom 17, as 12/26 x 207 and 21/26 x 347 give), at least
+// Intuition's 4 rows or 6 pixels. The scroll's 0 puts the galaxy's corner at the program's point, a picture's middle 9 past it at zoom 17,
+// 5 at 9 and 12 (the 16 x 16 picture 3 before it) and 0 at 6 (the circle on it): the view's ox and oy (fitView).
+const pointOff = (view) => { const z = zoomOf(view); return z >= 17 ? 9 : z > 6 ? 5 : 0; };
+function mapProps(G, v, m) {
+  const z = v.s / LY, N = Math.round(G.W * 2) + 1, c = pointOff(v);
+  const axis = (o0, o, len) => { const vis = Math.max(1, Math.floor(len / z)), max = Math.max(0, N - vis); return { o0, vis, max, pos: (o0 - o) / z, z, N }; };
+  return { x: axis(1 + c, v.ox, m.w + 1), y: axis(c, v.oy, m.h - 1) };
+}
+// (the program's scroll never passes 0 or N - visible: T.clampView)
+function clampMap(v, { G, mapW, mapH }) {
+  const P = mapProps(G, v, { w: mapW, h: mapH }), cl = (A, o) => Math.min(A.o0, Math.max(A.o0 - A.max * A.z, o));
+  v.ox = cl(P.x, v.ox); v.oy = cl(P.y, v.oy);
+}
 // the scroll bars follow the view (T.afterDraw)
 function syncMapBars() {
   const a = api(); if (!a) return;
   const G = a.G, v = a.UI.view, m = a.map();
   const vb = document.querySelector('#mapwrap > .am-pv .am-knob'), hb = document.querySelector('#mapwrap > .am-ph .am-knob');
   if (!vb || !hb) return;
-  if (!G || !m.w) { vb.style.top = hb.style.left = '0'; vb.style.height = hb.style.width = '100%'; return; }
-  const ext = (lo, hi, a0, a1) => { const t0 = Math.min(lo, a0), t1 = Math.max(hi, a1); return [(a0 - t0) / (t1 - t0), (a1 - a0) / (t1 - t0)]; };
-  const vx0 = -v.ox / v.s, vx1 = (m.w - v.ox) / v.s, vy0 = -v.oy / v.s, vy1 = (m.h - v.oy) / v.s;
-  const [hx, hw] = ext(-1, G.W + 1, vx0, vx1), [vy, vh] = ext(-1, G.H + 1, vy0, vy1);
-  hb.style.left = hx * 100 + '%'; hb.style.width = hw * 100 + '%';
-  vb.style.top = vy * 100 + '%'; vb.style.height = vh * 100 + '%';
+  const U = amUnits(vb.parentElement), vt = vb.parentElement.getBoundingClientRect(), ht = hb.parentElement.getBoundingClientRect();
+  const rv = Math.max(1, Math.round(vt.height / (U.V || 1)) - 3), rh = Math.max(1, Math.round(ht.width / (U.U || 1)) - 2);
+  const knob = (A, range, min) => {
+    if (!A || A.max <= 0) return [0, range];
+    const len = Math.max(min, Math.trunc((A.vis - 1) / (A.N - 1) * range)), at = Math.min(A.max, Math.max(0, A.pos));
+    return [Math.trunc(at / A.max * (range - len)), len];
+  };
+  const P = G && m.w ? mapProps(G, v, m) : null;
+  const [vo, vl] = knob(P && P.y, rv, 4), [ho, hl] = knob(P && P.x, rh, 6);
+  vb.style.top = `calc(${1 + vo} * var(--v))`; vb.style.height = `calc(${vl} * var(--v))`;
+  hb.style.left = `calc(${1 + ho} * var(--u))`; hb.style.width = `calc(${hl} * var(--u))`;
 }
 function mapBars(wrap) {
   const mk = (vertical) => {
@@ -949,9 +987,11 @@ function mapBars(wrap) {
     knob.addEventListener('pointermove', (e) => {
       if (drag == null) return;
       const a = api(), G = a.G; if (!G) return;
-      const r = track.getBoundingClientRect(), now = vertical ? e.clientY : e.clientX, len = vertical ? r.height : r.width;
-      const m = a.map(), v = a.UI.view, span = vertical ? Math.max(G.H + 2, m.h / v.s) : Math.max(G.W + 2, m.w / v.s);
-      const d = (now - drag) / Math.max(1, len) * span * v.s; drag = now;
+      // (the knob's free run, its range less its length, is the whole scroll, 0 to N - visible light years: mapProps)
+      const r = track.getBoundingClientRect(), k = knob.getBoundingClientRect(), now = vertical ? e.clientY : e.clientX;
+      const U = amUnits(track), free = vertical ? r.height - 3 * U.V - k.height : r.width - 2 * U.U - k.width;
+      const A = mapProps(G, a.UI.view, a.map())[vertical ? 'y' : 'x'];
+      const d = A.max > 0 && free > 0 ? (now - drag) / free * A.max * A.z : 0; drag = now;
       pan(d);
     });
     knob.addEventListener('pointerup', () => { drag = null; });
@@ -960,17 +1000,24 @@ function mapBars(wrap) {
   };
   wrap.append(mk(true), mk(false), el('div', { class: 'am-corner', 'aria-hidden': 'true' }));
 }
-// the first view: the Amiga's starting zoom, 17 pixels to the light year,
-// on your home star (or the selected one)
+// the first view: the Amiga's starting zoom, 17 pixels to the light year (a new player's, +0x26 of the window settings), with the map's
+// two prop gadgets at 0 (opening a game sets their ranges, FUN_00121b80, not their places; only a zoom or a jump to a star moves them,
+// FUN_00106924, and only far enough to show it). At zoom 17 a star's 32 x 32 picture is at 242 - 7 + 17 x (X - scroll X) across and
+// -7 + 17 x (Y - scroll Y) down the main window (FUN_0010493a, FUN_00104b42), X and Y in light years. On the screen (the English 2.1 on
+// the emulator, 23 Dec 2026: the galaxy's corner in the map's top left, the knobs at the bars' starts) the pictures are 2 pixels right of
+// that, their middles at 244 + 9 + 17 X and 9 + 17 Y (where the 2 comes from is not found in the code); the skin's map starts at 243
+// across and the main window's row 0, so the scroll's 0 is ox 10, oy 9. With modern conveniences, the
+// remake's own first view: your home star (or the selected one) in the middle.
 function fitView(v, { G, ME, mapW, mapH, sel }) {
-  const st = G.stars[sel != null ? sel : G.players[ME].homeStar];
   v.s = ZOOMS[3];
-  if (st) { v.ox = mapW / 2 - st.x * v.s; v.oy = mapH / 2 - st.y * v.s; }
+  const st = G.opts && G.opts.modern ? G.stars[sel != null ? sel : G.players[ME].homeStar] : null;
+  if (st) { v.ox = mapW / 2 - st.x * v.s; v.oy = mapH / 2 - st.y * v.s; clampMap(v, { G, mapW, mapH }); } else { v.ox = 10; v.oy = 9; }
 }
 
 // ---------- the reports: the card, and the Nachrichten window ----------
 const NEWSKEY = 'ho5.amiga.news';
 let newsSize = null; // (the size the window was dragged to, for this page)
+let newsFresh = false; // (the Reports window not drawn again since it opened: FUN_0010ec18's first report a row lower)
 // (open unless closed; on a phone, where it would hide the small map, closed unless opened)
 const newsOpen = () => { const v = LS.get(NEWSKEY); return v == null ? !PX.phone : v !== '0'; };
 // The first two reports credit the version: the Amiga's own (texte.pff,
@@ -1037,18 +1084,22 @@ function renderNews(inbox) {
   const show = !!(inbox && inbox.length && newsOpen() && game());
   if (!show) { if (win) win.remove(); return; }
   const a = api(), G = a.G;
+  if (!win) newsFresh = true;
   const list = el('div', { class: 'am-nlist' });
+  list.addEventListener('scroll', () => { if (newsFresh) { newsFresh = false; const r = list.querySelector('.am-tx0'); if (r) r.classList.remove('am-tx0'); } }, { passive: true });
   for (const m of inbox) {
-    list.append(el('div', { class: 'am-nrow', role: 'button', tabindex: 0, onclick: () => {
+    // (until the list is drawn again, scrolled, sized or zoomed, the window's first report is placed by the window's own font's baseline,
+    // a row lower: .am-tx0 in the style)
+    list.append(el('div', { class: 'am-nrow' + (newsFresh && m === inbox[0] ? ' am-tx0' : ''), role: 'button', tabindex: 0, onclick: () => {
       if (m.battle) { a.openBattle(m.battle); return; }
       if (m.star != null) { a.UI.sel = m.star; a.centerOn(m.star); a.renderPanel(); a.draw(); }
     } }, img(newsIcon(m), 'am-nicon'), el('p', null, amigaSay(G, m))));
   }
   const body = el('div', { class: 'am-nwrap' }, list, scroller(list, true));
   const nw = screenWin('am-news', w('news'), {
-    size: { get: () => newsSize, set: (wh) => { newsSize = wh; } },
+    size: { get: () => newsSize, set: (wh) => { newsSize = wh; newsFresh = false; for (const r of document.querySelectorAll('#am-news .am-tx0')) r.classList.remove('am-tx0'); } },
     close: () => { LS.set(NEWSKEY, '0'); renderNews(null); },
-    zoom: () => { const n = document.getElementById('am-news'); if (n) { n.classList.toggle('zoomed'); newsWrap(n); } },
+    zoom: () => { const n = document.getElementById('am-news'); if (n) { newsFresh = false; for (const r of n.querySelectorAll('.am-tx0')) r.classList.remove('am-tx0'); n.classList.toggle('zoomed'); newsWrap(n); } },
     depth: () => { LS.set(NEWSKEY, '0'); renderNews(null); },
   }, body);
   if (win && win.classList.contains('zoomed')) nw.classList.add('zoomed');
@@ -2587,7 +2638,7 @@ window.HOTHEME_OVER = {
   mapPixel: () => [PX.x, PX.y],
   mapFont: () => '16px HoFont11, sans-serif',
   planetPx: (s) => [9, 16, 16, 32, 32, 32, 32][zoomIdx(s)],
-  drawStar, markerAt, allyAt, ownRings: true, zoomTo, compareMenu: false, afterDraw: syncMapBars, fitView,
+  drawStar, markerAt, allyAt, ownRings: true, zoomTo, compareMenu: false, afterDraw: syncMapBars, fitView, clampView: clampMap,
   techBars: 'vertical', barGrid: false,
   panel, afterMsg, window: skinWindow, newGame, menus, lookOptions, page, title,
   // (the DOS skin's file loads after this one on the Amiga page, for its report looks, and its theme comes in under this one: its own menu bar,
