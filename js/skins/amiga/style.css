@@ -1203,6 +1203,21 @@ html.amiga .am-battle .am-btn { left: calc(190 * var(--u)); top: calc(211 * var(
 /* the game won (ks204 shot 840): the alert, larger, with the 149 x 151 portrait; one button under the text panel */
 html.amiga .win.am-walert.am-walertbig { width: calc(465 * var(--u)); height: calc(185 * var(--v)); }
 html.amiga .am-walertbig .am-apic { left: calc(11 * var(--u)); top: calc(10 * var(--v)); width: calc(149 * var(--u)); height: calc(151 * var(--v)); background: #000; }
+/* (its frames recessed, as the program draws them, and the picture inside its frame; the places are set by ui.js bigAlertLayout) */
+html.amiga .am-walertbig .am-apic { display: block; box-shadow: inset calc(-2 * var(--u)) calc(-1 * var(--v)) 0 #fff; }
+html.amiga .am-walertbig .am-apic img { position: absolute; left: calc(2 * var(--u)); top: calc(1 * var(--v)); width: calc(149 * var(--u)); height: calc(151 * var(--v)); }
+html.amiga .am-walertbig .am-alert { background-position: calc(1 * var(--u)) 0; box-shadow: inset calc(2 * var(--u)) calc(1 * var(--v)) 0 #000, inset calc(-2 * var(--u)) calc(-1 * var(--v)) 0 #fff; } /* (the dithered body framed as the program frames it, FUN_001029c0 at (4, 16), its checker as the capture's) */
+html.amiga .am-walertbig .am-atext { box-sizing: border-box; padding: calc(10 * var(--v)) 0 0 calc(10 * var(--u)); box-shadow: inset calc(2 * var(--u)) calc(1 * var(--v)) 0 #000, inset calc(-2 * var(--u)) calc(-1 * var(--v)) 0 #fff; }
+/* (the frames' corners as the Amiga draws them, as the three-button alert's picture: the right edge's outer column and the left edge's inner one
+   give way at the top and at the bottom; seen pixel for pixel on won21-told.png) */
+html.amiga .am-walertbig .am-atext::before, html.amiga .am-walertbig .am-atext::after, html.amiga .am-walertbig .am-alert::before, html.amiga .am-walertbig .am-alert::after { content: ''; position: absolute; width: calc(1 * var(--u)); height: calc(1 * var(--v)); background: #fff; }
+html.amiga .am-walertbig .am-atext::before, html.amiga .am-walertbig .am-alert::before { right: 0; top: 0; }
+html.amiga .am-walertbig .am-atext::after, html.amiga .am-walertbig .am-alert::after { left: calc(1 * var(--u)); bottom: 0; }
+html.amiga .am-walertbig .am-apic::before, html.amiga .am-walertbig .am-apic::after { content: ''; position: absolute; width: calc(1 * var(--u)); height: calc(1 * var(--v)); background: #000; }
+html.amiga .am-walertbig .am-apic::before { right: calc(1 * var(--u)); top: 0; }
+html.amiga .am-walertbig .am-apic::after { left: 0; bottom: 0; }
+html.amiga .am-walertbig .am-gad.am-depth { background-image: var(--am-depth-a) !important; } /* (the active window's, the back square filled, as the capture has it) */
+html.amiga .am-walertbig .am-btn { padding-top: calc(2 * var(--v)) !important; } /* (its word a row lower than the browser's middle, as both captures have it; across, ui.js bigAlertLayout) */
 html.amiga .am-walertbig .am-atext { left: calc(175 * var(--u)); top: calc(11 * var(--v)); width: calc(272 * var(--u)); height: calc(120 * var(--v)); }
 html.amiga .am-abtn1 { position: absolute; left: calc(94 * var(--u)); top: calc(76 * var(--v)); width: calc(296 * var(--u)); height: calc(22 * var(--v)); }
 html.amiga .am-walertbig .am-abtn1 { left: calc(175 * var(--u)); top: calc(140 * var(--v)); width: calc(272 * var(--u)); }

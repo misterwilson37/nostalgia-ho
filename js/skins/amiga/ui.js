@@ -2502,7 +2502,36 @@ function alertWindow(text, buttons, o) {
   // (Return takes the default button: Abbruch, as the capture has it)
   win.addEventListener('keydown', (e) => { if (e.key === 'Enter') { e.preventDefault(); const d = buttons.find(b => b[2]); if (d) d[1](); } });
   const d = win.querySelector('.am-default'); if (d) d.focus();
+  if (o.cls && o.cls.includes('am-walertbig')) requestAnimationFrame(() => bigAlertLayout(win));
   return win;
+}
+// The big alert (the game won or lost, a picture beside the words), laid out as the program lays it out (FUN_001079f8 in the 2.0, the
+// 2.1 the same): sized from its words, not fixed. With the picture P (149 x 151 here), the words' longest line T and their n lines, the
+// buttons' longest word B and their number k, the window font 13 high and the screen's 16-row title bar and 4, 4, 2 borders: the inner
+// width is max(T, k(B + 45)) + P.w + 54, the window that plus 8 wide and max(P.h + 2, 13n + 49) + 38 high, centred on the screen; the
+// picture's frame at (14, 26), P.w + 4 by P.h + 2; the words' box from x 177 to the inner width - 6, y 26 to the window's height - 41, the
+// words 12 in; each button B + 30 wide and 19 high at y height - 31, one centred under the box. Both frames recessed: black at the left
+// (2) and top (1), white at the right (2) and bottom (1). Measured against the originals (25 Dec 2026, private
+// audit/amiga-2.1/windows-25dec/won21-told.png and audit/amiga-2.0/windows-25dec/won-told-2090.png): their windows 468 and 471 wide
+// from words 257 and 260 wide in this font, at 86 and 84, 32 down, and their buttons at 280 and 292, as these sums give.
+function bigAlertLayout(win) {
+  if (!win || !win.isConnected) return;
+  const U = amUnits(win); if (!U.U || !U.V) return;
+  const body = win.querySelector('.wbody') || win, wr = win.getBoundingClientRect(), br = body.getBoundingClientRect();
+  const ox = (br.left - wr.left) / U.U, oy = (br.top - wr.top) / U.V;
+  const width = (n) => { const r = document.createRange(); r.selectNodeContents(n); return Math.round(r.getBoundingClientRect().width / U.U); };
+  const ps = [...win.querySelectorAll('.am-atext p')], bs = [...win.querySelectorAll('.am-abtn1 .am-btn, .am-abtn2 .am-btn')];
+  const T = Math.max(0, ...ps.map(width)), B = Math.max(0, ...bs.map(width)), k = bs.length, PW = 149, PH = 151;
+  const tw = k ? Math.max(T, k * (B + 45)) : T, inner = tw + PW + 54, Wd = inner + 8, Ht = Math.max(PH + 2, 13 * Math.max(1, ps.length) + 49) + 38;
+  const u = (x) => `calc(${x} * var(--u))`, v = (y) => `calc(${y} * var(--v))`;
+  const put = (n, x, y, w, h) => { if (!n) return; Object.assign(n.style, { left: u(x - ox), top: v(y - oy), width: u(w), height: v(h) }); };
+  // (the page centres it; the program rounds the half pixel down, (screen - size) >> 1: a margin of -1 on an odd side moves the centred window
+  // half a pixel back, on whole pixels, as the three-button alert's margin-top; a transform of half a pixel had blurred the dither)
+  Object.assign(win.style, { width: u(Wd), height: v(Ht), marginLeft: Wd % 2 ? u(-1) : '', marginTop: Ht % 2 ? v(-1) : '' });
+  const pic = win.querySelector('.am-apic'); put(pic, 14, 26, PW + 4, PH + 2);
+  put(win.querySelector('.am-atext'), 177, 26, inner - 6 - 177 + 1, Ht - 41 - 26 + 1);
+  const bw = B + 30, row = win.querySelector('.am-abtn1, .am-abtn2'); put(row, 177, Ht - 31, inner - 6 - 177 + 1, 19);
+  bs.forEach((b, i) => { const x = k < 2 ? (inner - 177 + 4 - bw - 10) >> 1 : i * (bw + ((inner - 177 + 4 - k * bw - 10) / (k - 1) | 0)); Object.assign(b.style, { left: u(x), top: '0', width: u(bw), height: v(19), transform: 'none', textAlign: 'left', paddingLeft: u(Math.floor((bw - width(b)) / 2)), paddingRight: '0' }); b.dataset.amPinned = '1'; }); // (its word at (width - length) / 2, rounded down, as pinLabels does: it had pinned it for the old width)
 }
 // "Name a Star" (the English program's table at 202e3e, 216 x 128; German "Sterntaufe"; Jake's ks204 shot 841): "Please name a new
 // star:", the name's field, Ok (dotted until a name is typed) and Cancel. Laid out in the classic page's own form (T.nameStarLayout),
