@@ -1056,13 +1056,17 @@ function syncMapBars() {
   const old = document.documentElement.classList.contains('am-old');
   // (and the vertical knob a row in from the frame at its top as well: CLSF of 2000, the knob at the top, rows 27-116 under the frame's row 25;
   // the knob's run 4 rows short of the track's, which still gives DEMARS 2030's 88-180: the emulator, 25 Dec 2026)
+  // (the English 2.1's track across a column shorter than it was drawn, black before the right arrow: at the scroll's end, 21 of 28 steps
+  // in 346 then give the knob of 259 from x 346: CLSF 2010 on the emulator with Reports closed, 25 Dec 2026; a place between the ends
+  // not yet seen)
   const rv = Math.max(1, Math.round(vt.height / (U.V || 1)) - (old ? 4 : 3)), rh = Math.max(1, Math.round(ht.width / (U.U || 1)) - (old ? 8 : 2)), h0 = old ? 4 : 1;
   const knob = (A, range, min) => {
     if (!A || A.max <= 0) return [0, range];
     // (the old look: the size rounded up, the place to the nearest: the German 2.0's 13 rows of 28 gave a knob of 93 at row 62 of 209,
     // 92.9 and 61.9; Nachrichten's 1 of 7 in 73 rows, 11 for 10.4 (so up, not nearest); the place rounded up would fit as well, not yet
-    // told apart; the English 2.1's, cut, not yet seen where they differ)
-    const cut = old ? Math.round : Math.trunc;
+    // told apart; the English 2.1's length cut (13 rows of 29 in 207: 88 for 88.7) and its place to the nearest as well (59.5 gave 60,
+    // rows 87-174: CLSF 2010 after its turn, Reports closed, on the emulator 25 Dec 2026))
+    const cut = Math.round;
     const len = Math.max(min, (old ? Math.ceil : Math.trunc)((A.vis - 1) / (A.N - 1) * range - (old ? 1e-9 : 0))), at = Math.min(A.max, Math.max(0, A.pos));
     return [cut(at / A.max * (range - len)), len];
   };
@@ -1120,14 +1124,56 @@ function fitView(v, { G, ME, mapW, mapH, sel }) {
   v.ox = 10; v.oy = 9;
   const cs = G.stars[sel != null ? sel : G.players[ME].homeStar];
   if (!cs || !mapW) return;
-  const P = mapProps(G, v, { w: mapW, h: mapH });
+  bringIn(v, G, { w: mapW, h: mapH }, Math.round(cs.x * LY), Math.round(cs.y * LY));
+}
+// FUN_00106924 (the 2.0's FUN_00106838): the point (X, Y), in the galaxy's steps, brought into view by just enough (fitView's note)
+function bringIn(v, G, m, X, Y) {
+  const P = mapProps(G, v, m);
   const into = (A, c) => {
     let lo = Math.round(A.pos); const hi = Math.min(lo + A.vis - 1, A.N - 1);
     if (lo < c) { if (hi <= c) lo += c - hi + 1; } else lo = c - 1;
     lo = Math.max(0, Math.min(A.N - A.vis, lo));
     return A.o0 - lo * A.z;
   };
-  v.ox = into(P.x, Math.round(cs.x * LY)); v.oy = into(P.y, Math.round(cs.y * LY));
+  v.ox = into(P.x, X); v.oy = into(P.y, Y);
+}
+// a player's budget slots as the program holds them, each its star (Savings -2, Technology -1): the order js/gamefile20.js writes
+function slotStars(G, p) {
+  const order = p.slots20 && p.slots20.length ? p.slots20 : (p.colOrder || []).slice(0, -1).concat(['sav', 'tech']).concat((p.colOrder || []).slice(-1));
+  return order.map(k => k === 'sav' ? -2 : k === 'tech' ? -1 : G.stars[k] && G.stars[k].owner === p.id ? k : null).filter(k => k != null);
+}
+// Opening a game file (FUN_00108b12, after FUN_0010901a has selected the first slot's colony and brought it in) brings one more star into
+// view, the slot the version names (both read the slots in memory, from +0xef2, 0x30 bytes each, the star at +0x2c):
+// - the German 2.0 slot 2's (+0xf7e @108a16), the first colony's, so nothing moves;
+// - the English 2.1 the slot numbered by the selected STAR (@108c28: the star at +0x38 times 0x30), a slip that reads Savings (-2) when
+//   the colony is star 0 and Technology (-1) when it is star 1; FUN_00106924 then takes star -2's coordinates from the galaxy's words 0
+//   and 2 (its version, 0x200, and its number of stars) and star -1's from words 0x22 and 0x24 (the 11th and 12th home stars). Seen on
+//   the emulator, 25 Dec 2026: CLSF's Rover (Alderan, star 0) opened with the map at its far corner on both axes, every pixel as here;
+//   DEMARS 2010's Pilot (Gedi, star 1) at Gedi, (10, 11) being in view already. A star number past the slots in use reads what lies
+//   beyond them, which isn't known: nothing more is moved then.
+// The turn opens the file again by FUN_00108df2 alone, so after a turn only the selected star is brought in (T.afterTurn).
+function openedJump() {
+  const a = api(); if (!a || !a.G) return;
+  const G = a.G, p = G.players[a.ME != null ? a.ME : G.cur || 0], v = a.UI.view, m = a.map();
+  if (!p || (G.opts && G.opts.modern) || !m.w) return;
+  const sl = slotStars(G, p), k = v20() ? 2 : a.UI.sel;
+  if (k == null || k < 0 || k >= sl.length) return;
+  const t = sl[k];
+  let X, Y;
+  if (t >= 0) { X = Math.round(G.stars[t].x * LY); Y = Math.round(G.stars[t].y * LY); }
+  else if (t === -2) { X = 0x200; Y = G.stars.length; }
+  else {
+    const homes = (i) => G.homes20 && G.homes20[i] != null ? G.homes20[i] : G.players[i] ? G.players[i].homeStar : i; // (as js/gamefile20.js writes them)
+    X = homes(10); Y = homes(11);
+  }
+  bringIn(v, G, m, X, Y); a.draw();
+}
+function afterTurnJump(go) {
+  const a = api();
+  if (a && a.G && !(a.G.opts && a.G.opts.modern) && a.UI.sel != null && a.G.stars[a.UI.sel] && a.map().w) {
+    const s = a.G.stars[a.UI.sel]; bringIn(a.UI.view, a.G, a.map(), Math.round(s.x * LY), Math.round(s.y * LY)); a.draw();
+  }
+  go();
 }
 
 // ---------- the reports: the card, and the Nachrichten window ----------
@@ -2975,7 +3021,7 @@ window.HOTHEME_OVER = {
   mapPixel: () => [PX.x, PX.y],
   mapFont: () => '16px HoFont11, sans-serif',
   planetPx: (s) => [9, 16, 16, 32, 32, 32, 32][zoomIdx(s)],
-  drawStar, markerAt, allyAt, ownRings: true, zoomTo, compareMenu: false, afterDraw: syncMapBars, fitView, clampView: clampMap,
+  drawStar, markerAt, allyAt, ownRings: true, zoomTo, compareMenu: false, afterDraw: syncMapBars, fitView, clampView: clampMap, gameLoaded: openedJump, afterTurn: afterTurnJump,
   techBars: 'vertical', barGrid: false,
   panel, afterMsg, window: skinWindow, newGame, menus, lookOptions, page, title,
   // (the DOS skin's file loads after this one on the Amiga page, for its report looks, and its theme comes in under this one: its own menu bar,

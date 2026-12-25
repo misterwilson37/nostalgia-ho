@@ -184,17 +184,34 @@ The German 2.0 (FS-UAE, Kickstart 2.04) with `CLSF-written-by-the-remake.HO!` op
   the ships' strength (CalcShipPower, `HO.compareInfo`), not their count: Rover's 3 Storms (582) over the computer's 7 one-ship fleets
   (91), the file's own figures (`CLSF-2010-by-the-original.HO!`). The 2.1's Compare Players of 2010 is the same in every pixel too
   (`audit/amiga-2.1/windows-25dec/compare21-2010.png`).
-- **Open (25 Dec 2026): where the 2.1 puts the map.** With the same file the 2.1 opened with its map away from the galaxy's corner
-  (`open21.png`: Phact, Mizar, Torino, Barsoom) and after the turn moved it to show Alderan (`main21-2010.png`); the 2.0 kept the corner
-  both times, as the remake does for both. The skin's `fitView` comment (the English 2.1 of 23 Dec: the corner on opening, only a zoom
-  or a jump to a star moving it) doesn't cover this; the 2.1's code is to be read.
+- ~~Open: where the 2.1 puts the map~~ **read and built 25 Dec 2026.** With the same file the 2.1 opened with its map at the far
+  corner (`open21.png`) and after the turn moved it to show Alderan (`main21-2010.png`), where the 2.0 kept the corner. Opening a file
+  (`FUN_00108b12`) brings two stars into view by `FUN_00106924` (the 2.0's `FUN_00106838`): the selected one (`FUN_0010901a` has just
+  selected the first colony slot's star), then the star of a colony slot (slots in memory from +0xef2, 0x30 bytes each, the star at
+  +0x2c). The German 2.0 takes slot 2's (+0xf7e @108a16), the first colony's after Savings and Technology, so nothing more moves. The
+  English 2.1 takes the slot numbered by the selected *star* (@108c28), a slip: CLSF's Rover has Alderan, star 0, so it reads slot 0,
+  Savings (−2), and `FUN_00106924` takes star −2's coordinates from the galaxy's first two words, its version (0x200) and its number of
+  stars, which sends the map to its far end on both axes; with star 1 it reads Technology (−1), whose coordinates are the galaxy's words
+  0x22 and 0x24, the 11th and 12th home stars (DEMARS 2010's Pilot: (10, 11), already in view by then, so Gedi as before). A turn opens
+  the file again by `FUN_00108df2` alone, which brings in only the selected star: from the far corner, Alderan. Built in
+  `js/skins/amiga/ui.js` (`openedJump` on `T.gameLoaded`, `afterTurnJump` on `T.afterTurn`); a star number past the slots in use reads
+  memory not known, and then nothing more is moved. Both 2.1 screens now match in every pixel but the pointer and, after the turn, the
+  dice's figures (income, money). Not with modern conveniences, which keep the remake's own view.
+- **The English 2.1's report card** (25 Dec 2026): it is the German 2.0's, a column right and two rows up with grey under its corner,
+  in all three exact 2.1 captures with a card (MEGALOMARS 2010, D31 2040, CLSF 2010); the remake had drawn it lower with a white edge,
+  read from Jake's resampled ks204 shots. Now the 2.0's rules for both; the card matches in every pixel. Its win and waiting cards keep
+  the old place (not seen on the emulator).
+- **The English 2.1's map knobs** (25 Dec 2026, `knob21.png`: Reports closed after the turn): the vertical knob rows 87-174, its length
+  cut (88 for 88.7) but its place to the nearest (60 for 59.5), as the 2.0's place; the remake had cut both. Across, the track ends a
+  column short of the right arrow, black between (x 606), so the knob at the scroll's end is 259 from x 346, where the remake drew 260.
+  Both built; a place between the ends across not yet seen.
   The original's 2010 differs from the remake's in its dice only (population +532 against +520 at a full home; this copy's dice
   aren't pinned).
 - **The map at its foot** (`mapfoot.png`): the knob dragged to the
   bar's foot, Nachrichten closed to show it all. The knob was already right; the map wasn't: the remake's arrows panned the view past the
   galaxy's edge while the knob stopped, leaving an empty map, where the original stops with its knob. The arrows and the knob now keep
-  to the scroll's range (`T.clampView`), and the map's half of the screen is the same in every pixel. **Open:** after Nachrichten closes
-  the original shows Technik Ausgaben active (its title blue); what activates it isn't read in the code yet.
+  to the scroll's range (`T.clampView`), and the map's half of the screen is the same in every pixel. (The capture's Technik Ausgaben active after
+  Nachrichten closed is built, 24 Dec; the test script's close skipped the click that activates Nachrichten first.)
 
 ## Aufteilen der Schiffe on the emulator (25 Dec 2026)
 
