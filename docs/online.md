@@ -485,12 +485,12 @@ python3 -m http.server 8801                    # another terminal
 node tools/firebase/rules-test.mjs             # "rules ok"
 NODE_PATH=$(npm root -g) node tools/online-test.js   # "online ok" (Playwright, Chromium)
 #   (--only=play1 … play4 runs one of its four online games, to run them side by side)
-NODE_PATH=$(npm root -g) node tools/chat-check.js    # "chat ok": the chat strip, three browsers
+NODE_PATH=$(npm root -g) node tools/chat-check.js    # "chat ok": the chat strip, three browsers (--mixed: three looks; --four: a 4.0.5 game)
 node tools/online-sim.js                       # "online sim ok" (no emulators needed)
 node tools/decency-test.js                     # "decency ok"
 ```
 
-25 Dec 2026 (the chat): "rules ok: 173 cases", "chat ok: 20 checks", and `--mixed` "chat ok: 17 checks". Last run of the whole, 12 Dec 2026: "online ok: 133 checks" (Google sign-in skipped in the cloud sandbox), "rules ok: 141 cases", "online sim ok: 3488 checks"; one intermittent 4.0.5 failure is open (`docs/STATUS.md`). In a cloud session start the emulators and the server in the same background job as the test: a background job is stopped after its time limit, and the test then fails partway.
+25 Dec 2026 (the chat): "rules ok: 173 cases", "chat ok: 20 checks", `--mixed` "chat ok: 17 checks" and `--four` "chat ok: 13 checks". Last run of the whole, 12 Dec 2026: "online ok: 133 checks" (Google sign-in skipped in the cloud sandbox), "rules ok: 141 cases", "online sim ok: 3488 checks"; one intermittent 4.0.5 failure is open (`docs/STATUS.md`). In a cloud session start the emulators and the server in the same background job as the test: a background job is stopped after its time limit, and the test then fails partway.
 
 The emulators' ports are in `firebase.json` (Auth 8811, Firestore 8810). The page uses
 the emulators when served from localhost with `?emulator=1` (their usual ports, 9099 and

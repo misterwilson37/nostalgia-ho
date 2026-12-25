@@ -246,6 +246,7 @@ function menuLayout301() {
     Window: [
       it('Tech Spending Window', () => { const t = document.querySelector('#panel .tech301'); if (t) t.scrollIntoView({ block: 'nearest' }); }, { ghost: noGame, key: '1', checked: () => true }),
       it('Report Window', () => { const r = document.querySelector('#panel .rep12box'); if (r) r.scrollIntoView({ block: 'nearest' }); else A().openReports(); }, { ghost: noGame, key: '2', checked: () => true }),
+      ...(V4 ? [] : [it('Chat Window', () => chatToggle(!chatShut()), { shown: chatOn75, key: '3', checked: () => !chatShut() })]), // (not 3.0.1's: only where the game's rules have chat)
       '-',
       it('Zoom In', () => { const m = A().map(); A().zoomAt(m.w / 2, m.h / 2, 1.3); }, { ghost: () => noGame() || atZoom(-1), key: '=' }),
       it('Zoom Out', () => { const m = A().map(); A().zoomAt(m.w / 2, m.h / 2, 1 / 1.3); }, { ghost: () => noGame() || atZoom(0), key: '-' }),
@@ -280,7 +281,7 @@ function menuLayout405(M, o) {
       p('Galaxy', 'Dip Into Savings…'), M.Galaxy.find(x => x !== '-' && x[5] === 'A'), '-',
       p('Galaxy', 'Alliances…'), p('Galaxy', 'Give Money/Metal…'), p('Galaxy', 'Surrender To…'), p('Galaxy', 'Send Message…'), '-', p('Galaxy', 'Armageddon')],
     Window: [
-      p('Window', 'Tech Spending Window'), p('Window', 'Report Window'), it('Chat Window', () => {}, { ghost: () => true, key: '3' }), '-',
+      p('Window', 'Tech Spending Window'), p('Window', 'Report Window'), it('Chat Window', () => chatToggle(!chatShut()), { ghost: () => !chatOn75(), key: '3', checked: () => chatOn75() && !chatShut() }), '-',
       p('Window', 'Zoom In'), p('Window', 'Zoom Out'), M.Window.find(x => x !== '-' && x[5] === 'I'), '-', p('Window', 'Clean Up Windows')],
   };
 }
@@ -3799,6 +3800,35 @@ function techBox12() {
   if (a.winDrag) a.winDrag(box, tb, WINKEY12 + 'tech'); // (a windoid: its title bar moves it, HandleMouseDown's inDrag; classic ui.js winDrag)
   return box;
 }
+// a windoid's own scroll bar and grow box beside a list, row pixels a line (len(): the window's height, where the list isn't all of it): the Report Window's, the Chat Window's
+function windoidBar(list, row, len) {
+  const a = A(), el = a.el;
+  const bc = el('canvas', { class: 'cv12' }), bar = el('div', { class: 'rbar12', role: 'scrollbar', 'aria-orientation': 'vertical', tabindex: 0 }, bc), bb = { c: bc };
+  const grow = qdCanvas(16, 16, ''); grow.c.classList.add('grow12'); grow.c.setAttribute('aria-hidden', 'true');
+  grow.rect(0, 0, 16, 16, '#000'); grow.rect(1, 1, 15, 15, '#fff'); grow.x.strokeStyle = '#000'; grow.x.strokeRect(3.5, 3.5, 6, 6); grow.x.strokeRect(5.5, 5.5, 7, 7); grow.rect(6, 6, 12, 12, '#fff'); grow.x.strokeRect(5.5, 5.5, 7, 7);
+  const vals = () => { const max = Math.max(0, Math.ceil((list.scrollHeight - list.clientHeight) / row)); return { v: Math.min(max, Math.round(list.scrollTop / row)), max }; };
+  let press = null, ghost = null, timer = 0, drag = null;
+  const L = () => Math.max(34, Math.round(len ? len() : list.clientHeight) - 15 + (BAR75() ? 2 : 0)); // (System 7.5's: from the title bar's black row to the grow box's, html.mac75)
+  if (BAR75()) { const x = grow.x; x.setTransform(grow.x.getTransform()); drawGrow75(x); }
+  const paint = () => { const o = vals(); bar.setAttribute('aria-valuenow', o.v); bar.setAttribute('aria-valuemax', o.max); paintBar(bb, true, L(), { on: true, value: o.v, max: o.max, press, ghost }); };
+  const go = (d) => { list.scrollTop = Math.max(0, list.scrollTop + d); paint(); };
+  bar.addEventListener('pointerdown', (e) => {
+    const o = vals(); if (!o.max) return; e.preventDefault();
+    try { bar.setPointerCapture(e.pointerId); } catch (x) {}
+    const r = bc.getBoundingClientRect(), p0 = (e.clientY - r.top) / r.height * L(), t = 15 + Math.round((L() - 46) * o.v / o.max);
+    if (p0 >= t && p0 < t + 16 && p0 >= 16 && p0 < L() - 16) { drag = { p0, t0: t, r }; ghost = t; paint(); return; }
+    const page = Math.max(row, list.clientHeight - row), d = p0 < 16 ? -row : p0 >= L() - 16 ? row : p0 < t ? -page : page;
+    press = p0 < 16 ? 'lo' : p0 >= L() - 16 ? 'hi' : null;
+    const tick = () => { go(d); timer = setTimeout(tick, 100); }; tick();
+  });
+  bar.addEventListener('pointermove', (e) => { if (drag) { ghost = Math.max(15, Math.min(L() - 31, drag.t0 + (e.clientY - drag.r.top) / drag.r.height * L() - drag.p0)); paint(); } });
+  const up = () => { clearTimeout(timer); press = null; if (drag) { const o = vals(), T = L() - 46; list.scrollTop = Math.round(Math.max(0, Math.min(1, T > 0 ? (ghost - 15) / T : 0)) * o.max) * row; drag = null; ghost = null; } paint(); };
+  bar.addEventListener('pointerup', up); bar.addEventListener('pointercancel', up);
+  bar.addEventListener('keydown', (e) => { const d = { ArrowUp: -row, ArrowDown: row, PageUp: -2 * row, PageDown: 2 * row }[e.key]; if (d) { e.preventDefault(); go(d); } });
+  wheel12(list, (n) => go(row * n), () => vals().max > 0); // (the wheel, a report a row: modern conveniences only)
+  list.addEventListener('wheel', (e) => { const a2 = A(); if (a2 && a2.modern && !a2.modern()) e.preventDefault(); }, { passive: false }); // (the browser would scroll this list itself: not without the conveniences, as the program)
+  return { bar, grow, paint };
+}
 // the Report Window (CreateReportWin @1300b8: 250 x 96 under the map window, Stup +0x12, beside the Tech Spending window;
 // UpdateReportWin @130370, DrawMessage @130652): the last 50 reports, 32 a row, each its icon (GetIconID) at the row's left and its
 // sentence in a text box from 35, wrapped; opened at the current year's first (ScrollReportToCurrentDate); a click on one is
@@ -3822,30 +3852,7 @@ function reportsBox12() {
   // its scroll bar (16 wide, the window's right edge, above the grow box: shot010) over the list's rows of 32 pixels (InitDelta: an arrow a row,
   // the grey a window less a row), and the grow box (16 x 16, its two squares); the browser's own scroll bar never shows
   list.classList.add('nosb12');
-  const bc = el('canvas', { class: 'cv12' }), bar = el('div', { class: 'rbar12', role: 'scrollbar', 'aria-orientation': 'vertical', 'aria-controls': 'reports', tabindex: 0 }, bc), bb = { c: bc };
-  const grow = qdCanvas(16, 16, ''); grow.c.classList.add('grow12'); grow.c.setAttribute('aria-hidden', 'true');
-  grow.rect(0, 0, 16, 16, '#000'); grow.rect(1, 1, 15, 15, '#fff'); grow.x.strokeStyle = '#000'; grow.x.strokeRect(3.5, 3.5, 6, 6); grow.x.strokeRect(5.5, 5.5, 7, 7); grow.rect(6, 6, 12, 12, '#fff'); grow.x.strokeRect(5.5, 5.5, 7, 7);
-  const vals = () => { const max = Math.max(0, Math.ceil((list.scrollHeight - list.clientHeight) / 32)); return { v: Math.min(max, Math.round(list.scrollTop / 32)), max }; };
-  let press = null, ghost = null, timer = 0, drag = null;
-  const L = () => Math.max(34, Math.round(list.clientHeight) - 15 + (BAR75() ? 2 : 0)); // (System 7.5's: from the title bar's black row to the grow box's, html.mac75)
-  if (BAR75()) { const x = grow.x; x.setTransform(grow.x.getTransform()); drawGrow75(x); }
-  const paint = () => { const o = vals(); bar.setAttribute('aria-valuenow', o.v); bar.setAttribute('aria-valuemax', o.max); paintBar(bb, true, L(), { on: true, value: o.v, max: o.max, press, ghost }); };
-  const go = (d) => { list.scrollTop = Math.max(0, list.scrollTop + d); paint(); };
-  bar.addEventListener('pointerdown', (e) => {
-    const o = vals(); if (!o.max) return; e.preventDefault();
-    try { bar.setPointerCapture(e.pointerId); } catch (x) {}
-    const r = bc.getBoundingClientRect(), p0 = (e.clientY - r.top) / r.height * L(), t = 15 + Math.round((L() - 46) * o.v / o.max);
-    if (p0 >= t && p0 < t + 16 && p0 >= 16 && p0 < L() - 16) { drag = { p0, t0: t, r }; ghost = t; paint(); return; }
-    const page = Math.max(32, list.clientHeight - 32), d = p0 < 16 ? -32 : p0 >= L() - 16 ? 32 : p0 < t ? -page : page;
-    press = p0 < 16 ? 'lo' : p0 >= L() - 16 ? 'hi' : null;
-    const tick = () => { go(d); timer = setTimeout(tick, 100); }; tick();
-  });
-  bar.addEventListener('pointermove', (e) => { if (drag) { ghost = Math.max(15, Math.min(L() - 31, drag.t0 + (e.clientY - drag.r.top) / drag.r.height * L() - drag.p0)); paint(); } });
-  const up = () => { clearTimeout(timer); press = null; if (drag) { const o = vals(), T = L() - 46; list.scrollTop = Math.round(Math.max(0, Math.min(1, T > 0 ? (ghost - 15) / T : 0)) * o.max) * 32; drag = null; ghost = null; } paint(); };
-  bar.addEventListener('pointerup', up); bar.addEventListener('pointercancel', up);
-  bar.addEventListener('keydown', (e) => { const d = { ArrowUp: -32, ArrowDown: 32, PageUp: -64, PageDown: 64 }[e.key]; if (d) { e.preventDefault(); go(d); } });
-  wheel12(list, (n) => go(32 * n), () => vals().max > 0); // (the wheel, a report a row: modern conveniences only)
-  list.addEventListener('wheel', (e) => { const a2 = A(); if (a2 && a2.modern && !a2.modern()) e.preventDefault(); }, { passive: false }); // (the browser would scroll this list itself: not without the conveniences, as the program)
+  const { bar, grow, paint } = windoidBar(list, 32);
   const body = el('div', { class: 'rep12body' }, list, bar, grow.c);
   const tb12 = V3 ? null : titleBar12(226), box = V3 ? el('section', { class: 'box rep12box' }, body) : el('section', { class: 'box rep12box' }, tb12, body); // (3.0.1, 4.0.5: the windoid's title bar is frame75's)
   if (tb12 && a.winDrag) a.winDrag(box, tb12, WINKEY12 + 'rep');
@@ -4945,6 +4952,71 @@ function panel301(panel, B) {
     panel.append(planetBox301(), fleetBox301(), incomeBox301(), low, tech, rep);
   }  frame75();
 }
+// ---------- the Chat Window (4.0.5's; docs/405-chat.md) ----------
+// CreateMessageWin @130176, GrowMessageWin @1302f4, UpdateMessageWin @130682, KeyInMessageWindow @130762, KeyTheHo @1a1384; the running 4.0.5, 25 Dec 2026 (private repo
+// audit/mac-4.0.5/chat-2026-12-25): a windoid 250 x 96 in the middle of the screen's foot (ResetWindows @8477a), over Tech Spending and the Report Window where there isn't room between.
+// Geneva 9, 12 a row: the lines (five rows, whole ones only), a rule 28 above the foot, the field of two rows, the scroll bar and the grow box (which does nothing here, as the Report
+// Window's). What is typed goes to it while it shows. The menu's Chat Window hides and shows it; a line from somebody shows it again. Whether it shows is kept, as in the program's setup.
+// 3.0.1 had no chat: under 4.0.5's or 5.0.5's rules its look has this same window (its own windoids are the same), and 5.0.5's rules' "Send To:" takes a row of it in either look.
+const CHAT75 = { who: null, key: 'ho5.chatwin.' + WINKEY12 + 'shut' };
+const chatRules = () => !!(G() && window.HOCHAT && HOCHAT.on());
+const chatOn75 = () => V3 && document.documentElement.classList.contains('mac75') && own() && chatRules();
+const chatShut = () => { try { return localStorage.getItem(CHAT75.key) === '1'; } catch (e) { return CHAT75.shut; } };
+function chatToggle(shut) { CHAT75.shut = shut; try { localStorage.setItem(CHAT75.key, shut ? '1' : '0'); } catch (e) {} chatWin75(true); }
+const reportsWait = () => { const u = A().UI; return !!(u.inbox && u.msgIdx < u.inbox.length); };
+function nextReport75() { const c = document.querySelector('#msg .card'); if (c) c.click(); }
+function chatSend75(f) {
+  const t = f.value; if (!t && !HOCHAT.rule().empty) return;
+  f.value = ''; HOCHAT.send(t, (x) => { if (!f.value) f.value = x; if (A().beep) A().beep(); }); // (a line that couldn't be sent: SysBeep, and it stays)
+}
+function chatWin75(bottom) {
+  const main = document.getElementById('main'), on = !!main && chatOn75() && !chatShut(); let w = document.getElementById('chat301');
+  if (!on) { if (w) w.remove(); return; }
+  const a = A(), el = a.el, HC = window.HOCHAT, g = G(), who = (g.online ? 'o' + g.online.id : g.gameId || g.seed) + '|' + a.ME;
+  if (!w) {
+    const c = el('canvas', { class: 'wd75', 'aria-hidden': 'true' }), log = el('div', { class: 'clog', role: 'log', tabindex: 0, translate: 'no' }), f = el('textarea', { class: 'cin', rows: 2, spellcheck: 'false', autocomplete: 'off', enterkeyhint: 'send', translate: 'no' });
+    const to = el('select', { class: 'cto', translate: 'no', onchange: () => HC.setTo(to.value) }), tl = el('label', { class: 'ctol' }, el('span'), to), b = windoidBar(log, 12, () => 96), body = el('div', { class: 'cbody' }, log, tl, el('i', { class: 'crule' }), f, b.bar, b.grow.c);
+    w = el('section', { id: 'chat301', class: 'p301x', role: 'group' }, c, body); w._bar = b; main.append(w); bottom = true;
+    drawWd75(c, 250);
+    c.addEventListener('click', (e) => { const r = c.getBoundingClientRect(), h = (e.clientX - r.left) * 250 / r.width; if (h >= 6 && h < 15) chatToggle(true); }); // (its close box)
+    if (a.winDrag) a.winDrag(w, c, WINKEY12 + 'chat');
+    log.addEventListener('scroll', () => b.paint());
+    f.addEventListener('keydown', (e) => {
+      e.stopPropagation(); if (e.isComposing) return;
+      const empty = !f.value, k = e.key;
+      if (k === 'Tab') { if (!e.shiftKey) { e.preventDefault(); a.nextFleet(); } return; }
+      if (k === 'Escape') { f.blur(); return; }
+      if ((k === 'Enter' || k === ' ') && empty && reportsWait()) { e.preventDefault(); nextReport75(); return; }
+      if (k === ' ' && empty) { e.preventDefault(); return; }
+      if (k !== 'Enter') return;
+      e.preventDefault(); chatSend75(f);
+    });
+    f.addEventListener('input', () => { const n = HC.field(); if (/\n/.test(f.value)) f.value = f.value.replace(/\n/g, ' '); if (f.value.length > n) { f.value = f.value.slice(0, n); if (a.beep) a.beep(); } });
+    f.addEventListener('scroll', () => { if (still75()) f.scrollTop = 0; });
+  }
+  const f = w.querySelector('.cin'), log = w.querySelector('.clog'), sel = w.querySelector('.cto'), items = HC.choices(), L = HC.lines();
+  if (CHAT75.who !== who) { CHAT75.who = who; f.value = ''; bottom = true; } // (another person's turn: nothing the last one typed shows)
+  w.setAttribute('aria-label', a.tl('Chat Window')); f.setAttribute('aria-label', a.tl('Message'));
+  w.classList.toggle('sendto', items.length > 0);
+  const ik = JSON.stringify([items, a.tl('Send To:')]);
+  if (sel.dataset.key !== ik) { sel.dataset.key = ik; sel.previousSibling.textContent = a.tl('Send To:'); sel.replaceChildren(...items.map(([v, t, ok]) => { const o = new Option(t, v); o.disabled = !ok; return o; })); }
+  if (items.length && sel.value !== String(HC.to())) sel.value = String(HC.to());
+  const key = who + '|' + a.Prefs.vocal + '|' + a.tl('You') + '|' + L.map(l => l.id).join();
+  if (log.dataset.key !== key) { log.dataset.key = key; const low = bottom !== false || log.scrollHeight - log.scrollTop - log.clientHeight < 12; log.replaceChildren(...L.map(l => el('div', null, HC.shown(l) || ' '))); if (low) log.scrollTop = log.scrollHeight; }
+  w._bar.paint();
+}
+// (the program's field doesn't follow what is typed past its two rows: seen; the patch's does, and so does it under other rules)
+const still75 = () => { const g = G(); return !!g && H().rules(g).id === 'mac405' && !H().fixed(g, 'chatField'); };
+// (KeyTheHo: every key typed while it shows is the Chat Window's, but Shift + a command's key, the remake's own; Return and Space bring the next report while one waits)
+if (V3) window.addEventListener('keydown', (e) => {
+  if (e.defaultPrevented || e.ctrlKey || e.metaKey || e.altKey || e.isComposing || !e.key || (e.key.length !== 1 && e.key !== 'Enter') || document.querySelector('.scrim, #handover:not([hidden])')) return;
+  const f = document.querySelector('#chat301 .cin'), t = e.target, a = A(); if (!f || !a || a.UI.modal || t && (t.isContentEditable || /^(INPUT|SELECT|TEXTAREA)$/.test(t.tagName))) return;
+  if ((e.key === ' ' || e.key === 'Enter') && (reportsWait() || t && t !== document.body && t.closest && t.closest('button, a, [role=button], [tabindex]'))) return;
+  if (e.shiftKey && a.shiftItem && a.shiftItem(e)) return;
+  f.focus({ preventScroll: true }); if (e.key === 'Enter') { e.preventDefault(); e.stopPropagation(); chatSend75(f); return; } if (e.key === ' ' && !f.value) { e.preventDefault(); e.stopPropagation(); return; } // (the letter goes to the field that has the keyboard now)
+}, true);
+// (a click brings a windoid to the front of the others: WMSelectWindow)
+if (V3) document.addEventListener('pointerdown', (e) => { const w = e.target.closest && e.target.closest('#tech301, #rep301, #chat301'); if (w && document.getElementById('chat301')) for (const o of document.querySelectorAll('#tech301, #rep301, #chat301')) o.classList.toggle('front75', o === w); }, true);
 // ---------- the System 7.5 screen (html.mac75; js/skins/mac12/panel.css): 3.0.1's and 4.0.5's windows as Jake's shots show them ----------
 // The map window's title bar and the windoids' (Tech Spending, Report Window) are System 7.5's window definition, read pixel by pixel in Jake's
 // 4.0.5 shot 008 (3.0.1's shot 012 the same): colour, interior rows of the title bar: a #ccccff row, #eeeeee with a #ccccff left column and a
@@ -5016,6 +5088,7 @@ function frame75() {
   });
   const cn = document.querySelector('#mapwrap .mapcorner12');
   if (cn && BAR75() && !cn.querySelector('canvas')) { const c = A().el('canvas', { width: 64, height: 64, 'aria-hidden': 'true' }); const x = c.getContext('2d'); x.setTransform(4, 0, 0, 4, 0, 0); drawGrow75(x); cn.append(c); }
+  chatWin75(false);
   if (V4) clock405();
   menuClock75();
   watchInact75();
@@ -6211,6 +6284,8 @@ if (V3) {
     mapInset: () => (barsOn() ? [BAR12 * MACS.s, BAR12 * MACS.s] : [0, 0]),
     mapPixel: macPixel,
     modernPan: () => barsOn(),
+    ownChat: () => chatOn75(),
+    onChat: (bottom) => { if (bottom && chatOn75() && chatShut() && CHAT75.n != null && HOCHAT.lines().length > CHAT75.n) chatToggle(false); CHAT75.n = chatRules() ? HOCHAT.lines().length : null; chatWin75(bottom); },
     syncView: syncMapView, afterDraw: updateBars, centerOnStar: centerOnStar12,
     zoomed: (i) => { if (barsOn() && i.menu) MB.centerSel = true; },
     fitView(v, c) { if (!own()) return; const st = c.G.stars[c.sel != null ? c.sel : c.G.players[c.ME].homeStar]; v.s = zooms()[3]; if (st) { barMetrics(v.s, c.mapW, c.mapH, c.G); const [h0, v0] = centerCells(st, c.G); putCell(v, h0, v0); } },

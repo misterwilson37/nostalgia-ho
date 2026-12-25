@@ -217,6 +217,22 @@ html.w95win #w95tech .vn { position: absolute; left: 87px; top: 60px; right: 0; 
 html.w95win #w95tech .vn span { position: absolute; transform: translateX(-50%); white-space: nowrap; }
 html.w95win #w95tech .vn .hi { top: 0; } html.w95win #w95tech .vn .lo { top: 12px; }
 html.w95scale .w95tool { zoom: var(--w95); }
+/* the Chat window (screen.js chatWindow): 260 x 145, the lines on grey, the field on white, both sunken, with their scroll bars always there */
+html.w95win #w95chat { width: 260px; height: 145px; z-index: 31; }
+html.w95win #w95chat:focus-within .tcap { background: #000080; color: #fff; }
+html.w95win #w95chat .clog, html.w95win #w95chat .cin { position: absolute; left: 3px; right: 3px; box-sizing: border-box; margin: 0; padding: 1px 2px; border: 2px solid; border-color: #808080 #fff #fff #808080; border-radius: 0; box-shadow: inset 1px 1px 0 #000, inset -1px -1px 0 #dfdfdf;
+  overflow-x: hidden; overflow-y: scroll; overflow-wrap: anywhere; white-space: pre-wrap; font: 11px/13px "MS Sans Serif", "Microsoft Sans Serif", Arial, sans-serif; color: #000; outline: 0; }
+html.w95win #w95chat .clog { top: 4px; height: 59px; background: #c0c0c0; user-select: text; -webkit-user-select: text; }
+html.w95win #w95chat .clog > div { min-height: 13px; }
+html.w95win #w95chat .cin { top: 64px; height: 59px; background: #fff; resize: none; }
+html.w95win #w95chat .ctol { display: none; }
+html.w95win #w95chat.sendto .clog { height: 46px; }
+html.w95win #w95chat.sendto .ctol { position: absolute; left: 3px; right: 3px; top: 51px; height: 18px; display: flex; align-items: center; gap: 4px; white-space: nowrap; }
+html.w95win #w95chat.sendto .cto { flex: 1 1 auto; min-width: 0; height: 18px; padding-top: 0; padding-bottom: 0; font: inherit; }
+html.w95win #w95chat.sendto .cin { top: 71px; height: 52px; }
+html.w95win .w95tool .idle::-webkit-scrollbar-button:vertical:decrement { background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='8' height='5'%3E%3Cpath fill='%23fff' transform='translate(1 1)' d='M3 0h1v1h1v1h1v1h1v1H0V3h1V2h1V1h1z'/%3E%3Cpath fill='%23808080' d='M3 0h1v1h1v1h1v1h1v1H0V3h1V2h1V1h1z'/%3E%3C/svg%3E") !important; }
+html.w95win .w95tool .idle::-webkit-scrollbar-button:vertical:increment { background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='8' height='5'%3E%3Cpath fill='%23fff' transform='translate(1 1)' d='M0 0h7v1H6v1H5v1H4v1H3V3H2V2H1V1H0z'/%3E%3Cpath fill='%23808080' d='M0 0h7v1H6v1H5v1H4v1H3V3H2V2H1V1H0z'/%3E%3C/svg%3E") !important; }
+html.w95win .w95tool .idle::-webkit-scrollbar-thumb { display: none; }
 /* the report bubble (screen.js T.afterMsg): bitmap 345 at the map's bottom left; inside it the picture at (12, 12), the words' first line
    at 7 and "more..." at 56 from its top (measured on shot 010, 18 Dec 2026: the picture and the words were a pixel out, "more..." two) */
 html.w95win #msg.w95bub { left: 3px; top: auto; bottom: 31px; max-width: none; }

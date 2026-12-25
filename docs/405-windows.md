@@ -2235,7 +2235,7 @@ the program's own) calling `NewCWindow` with the rectangle kept in the setup rec
   (`ScrollReportToCurrentDate`), a click on a row acts on it (`ClickInReportWindow`).
   Chat ("Message Window"): a text field along the bottom 15 pixels under a rule
   (`UpdateMessageWin`); Return sends what was typed (`KeyInMessageWindow`, up to 240
-  characters); with the field empty, Return, Space and Tab step to the next announcement.
+  characters); with the field empty, Return, Space and Tab step to the next announcement. All of it, and the running program: `docs/405-chat.md`.
 
 ### What the remake does (`js/skins/mac4/ui.js`, `style.css`; the bars' look in `js/os/system7.css` and `macos8.css`)
 
@@ -2244,7 +2244,7 @@ the OS look's thin title bar (System 7's: 11 pixels, fine stripes, a small close
 ridged) and no title text, as the original's. The contents are the classic page's: the
 Technology box (its bars standing up, as 4.0.5's), the turn's reports and the chat lines
 (this session's last twelve turns), with "Send a message…" opening the version's Send Message
-window (4.0.5's `cannedChat`, in place of a typed line). Drag by the bar, close with the box;
+window (4.0.5's `cannedChat`, in place of a typed line; **since 25 Dec 2026** the Chat Window is the program's own, with its line to type in: `docs/405-chat.md`). Drag by the bar, close with the box;
 the growable two have a grow box. Positions, sizes and open flags are kept for each skin in
 localStorage (`ho5.win.mac4`, `ho5.win.mac4c`) and, unlike the original's, kept from game to
 game. Defaults and Clean Up: the original's row (Tech left, Chat in the middle, Report right,

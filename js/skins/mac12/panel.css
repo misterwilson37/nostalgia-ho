@@ -337,6 +337,24 @@ html.mac301lay.mac75 #rep301 ul.rep12 li .rt { padding-top: 0; }
 html.mac301lay.mac75 #rep301 .rep12box .rbar12 { position: absolute; right: -1px; top: -1px; width: 16px; line-height: 0; touch-action: none; }
 html.mac301lay.mac75 #rep301 .rep12box .rbar12 canvas { display: block; }
 html.mac301lay.mac75 #rep301 .rep12box canvas.grow12 { position: absolute; right: -1px; bottom: -1px; width: 16px; height: 16px; image-rendering: pixelated; }
+/* the Chat Window (ui.js chatWin75): 250 x 96, in the middle of the screen's foot; its lines and its field Geneva 9, 12 a row */
+html.mac301lay.mac75 #chat301 { position: absolute; bottom: 1px; left: calc(50% - 126px); width: 252px; height: 108px; box-sizing: border-box; border: 1px solid #000; box-shadow: 1px 1px 0 #000; padding: 0; overflow: hidden; background: #fff; color: #000; z-index: 9; }
+html.macscale #chat301 { zoom: var(--mac); }
+html.mac75 #tech301.front75, html.mac75 #rep301.front75, html.mac75 #chat301.front75 { z-index: 16 !important; }
+html.mac75 #chat301 .cbody { position: absolute; left: 0; top: 10px; width: 250px; height: 96px; font: 12px/12px 'Mac Geneva 9', Geneva, sans-serif; }
+html.mac75 #chat301 .clog { position: absolute; left: 0; top: 2px; width: 235px; height: 60px; box-sizing: border-box; padding: 0 2px; overflow-y: scroll; scrollbar-width: none; overflow-wrap: anywhere; white-space: pre-wrap; user-select: text; -webkit-user-select: text; outline: 0; }
+html.mac75 #chat301 .clog::-webkit-scrollbar { display: none; }
+html.mac75 #chat301 .clog > div { min-height: 12px; }
+html.mac75 #chat301 .crule { position: absolute; left: 0; top: 68px; width: 235px; height: 1px; background: #000; }
+html.mac75 #chat301 .cin { position: absolute; left: 0; top: 70px; width: 235px; height: 24px; box-sizing: border-box; margin: 0; padding: 0 2px; border: 0; border-radius: 0; outline: 0; resize: none; overflow: hidden; background: #fff; color: #000; font: inherit; box-shadow: none; }
+html.mac75 #chat301 .rbar12 { position: absolute; right: -1px; top: -1px; width: 16px; line-height: 0; touch-action: none; }
+html.mac75 #chat301 .rbar12 canvas { display: block; }
+html.mac75 #chat301 canvas.grow12 { position: absolute; right: -1px; bottom: -1px; width: 16px; height: 16px; image-rendering: pixelated; }
+/* (5.0.5's rules: whom the line goes to, a row over the rule, the lines' fifth row and a half given up) */
+html.mac75 #chat301 .ctol { display: none; }
+html.mac75 #chat301.sendto .ctol { position: absolute; left: 0; top: 50px; width: 235px; height: 18px; display: flex; align-items: center; gap: 4px; margin: 0; padding: 0 2px; box-sizing: border-box; border-top: 1px solid #000; font: inherit; white-space: nowrap; }
+html.mac75 #chat301.sendto .clog { height: 48px; }
+html.mac75 #chat301 .cto { flex: 1 1 auto; min-width: 0; height: 14px; margin: 0; padding: 0 16px 0 4px; border: 0; box-shadow: none; font: inherit; line-height: 14px; background-color: #fff; background-position: right 4px center; }
 /* (3.0.1's End Turn at the map's (3, 2): the map's box starts a column and a row sooner on the System 7.5 screen) */
 html.mac75.macfam #msg.et301 { top: 3px; left: 4px; }
 /* 4.0.5's List All Explored Stars (stars405): 20-pixel rows, the fields placed by MakeOneListedStar; the chosen row inverted (InvertRect) */

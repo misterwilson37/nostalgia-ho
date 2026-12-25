@@ -68,7 +68,7 @@ T.menuLayout = {
   // (shot 050: no ticks; Chat Window is dimmed out of a network game; Zoom In dimmed at the closest zoom)
   Window: [[lab('Tech Spending Window'), () => setWin('tech', !winOpen('tech')), null, null, noGame, '1'],
     [lab('Report Window'), () => setWin('report', !winOpen('report')), null, null, noGame, '2'],
-    [lab('Chat Window'), () => {}, null, null, dim, '3'], '-',
+    [lab('Chat Window'), () => setWin('chat', !winOpen('chat')), null, null, () => !chatOn95(), '3'], '-',
     [null, 'View/#0'], [null, 'View/#1'], // (by place: T.menus has renamed them; the remake's Fit Galaxy is no 4.0.5 item: in the Ho! menu)
     [() => (infoOff() ? 'Show Information' : 'Hide Information'), () => setInfo(infoOff()), null, null, noGame, 'Alt+I'], '-',
     [lab('Clean Up Windows'), () => cleanUp(), null, null, noGame]],
@@ -443,7 +443,8 @@ function budgetPane(B) {
 // Tool windows over the whole screen, as the captures show them (shots 008, 010, 051): a grey (inactive) caption 18 high with the
 // Windows flag, the title in bold and a close box; Clean Up's places along the screen's foot: Tech Spending at (87, 349), the Report
 // window at (338, 349). Dragged by the caption; where each is and whether it is open is kept ("ho5.win.w95").
-const WIN_KEY = 'ho5.win.w95', WIN_HOME = { tech: [87, 349], report: [338, 349] };
+const WIN_KEY = 'ho5.win.w95', WIN_HOME = { tech: [87, 349], report: [338, 349],
+  get chat() { const z = W95.s || 1; return [Math.min(588, Math.round(window.innerWidth / z) - 260), Math.min(349, Math.round(window.innerHeight / z) - 145)]; } }; // (FUN_0040b1e5: 250 right of the Report window, or at the screen's right edge; its foot kept on the page)
 const WS = (() => { try { return JSON.parse(localStorage.getItem(WIN_KEY)) || {}; } catch (e) { return {}; } })();
 const saveWS = () => { try { localStorage.setItem(WIN_KEY, JSON.stringify(WS)); } catch (e) {} };
 const winOpen = (k) => !(WS[k] && WS[k].closed);
@@ -470,7 +471,7 @@ function toolWin(k, title) {
 function placeWin(w, k) {
   const at = (WS[k] && WS[k].at) || WIN_HOME[k], z = W95.s || 1;
   const x = Math.max(0, Math.min(at[0], window.innerWidth / z - 40)), y = Math.max(0, Math.min(at[1], window.innerHeight / z - 20));
-  w.style.left = x + 'px'; w.style.top = y + 'px'; w.hidden = !(W95ON() && winOpen(k));
+  w.style.left = x + 'px'; w.style.top = y + 'px'; w.hidden = !(W95ON() && winOpen(k) && (k !== 'chat' || chatOn95()));
 }
 function setWin(k, on) { WS[k] = Object.assign(WS[k] || {}, { closed: !on }); saveWS(); const w = document.getElementById('w95' + k); if (w) placeWin(w, k); if (on && A()) A().renderPanel(); }
 function cleanUp() { for (const k in WIN_HOME) { WS[k] = Object.assign(WS[k] || {}, { at: null }); delete WS[k].at; } saveWS(); for (const k in WIN_HOME) { const w = document.getElementById('w95' + k); if (w) placeWin(w, k); } }
@@ -542,6 +543,45 @@ T.panel = (panel, B) => {
   listBar('fleets', list, 16, 13); { const pl = low.querySelector('.w95players'), bc = low.querySelector('.bcols'); if (pl) listBar('players', pl, 12, 24); if (bc) listBar('budget', bc, 12, 13); }
   techWindow(B);
   reportWindow();
+  chatWindow(false);
+};
+// The Chat window (dialog 389, FUN_0046d88e; docs/405-chat.md): 260 x 145, the lines above on grey (control 1200, read only, FUN_0046d7ee keeps its end in view), the field below on
+// white (1199: 255 characters, of which 239 are sent), each with its scroll bar, 3 in from the sides (FUN_0046da49). Return sends, a space in an empty field does nothing (FUN_0046d776);
+// a line that comes shows the window again (FUN_00484e01). The running program, 25 Dec 2026 (private repo audit/win-4.0.5/chat-2026-12-25). Under 5.0.5's rules "Send To:" has a row of it.
+const CHAT95 = { who: null, n: null };
+const chatOn95 = () => !!(W95ON() && A() && A().G && window.HOCHAT && HOCHAT.on());
+function chatWindow(bottom) {
+  let w = document.getElementById('w95chat'); if (!chatOn95()) { if (w) w.hidden = true; return; }
+  const a = A(), g = a.G, HC = window.HOCHAT, fresh = !w; w = toolWin('chat', TL('Chat'));
+  const body = w.querySelector('.tbody');
+  if (fresh) {
+    body.innerHTML = '<div class="clog" role="log" tabindex="0" translate="no"></div><label class="ctol"><span></span><select class="cto" translate="no"></select></label><textarea class="cin" spellcheck="false" autocomplete="off" enterkeyhint="send" translate="no"></textarea>';
+    const f0 = body.querySelector('.cin'), s0 = body.querySelector('.cto'); s0.addEventListener('change', () => HC.setTo(s0.value));
+    const idle = () => { for (const e of body.querySelectorAll('.clog, .cin')) e.classList.toggle('idle', e.scrollHeight <= e.clientHeight); }; w._idle = idle;
+    f0.addEventListener('input', () => { if (/\n/.test(f0.value)) f0.value = f0.value.replace(/\n/g, ' '); idle(); });
+    f0.addEventListener('keydown', (e) => {
+      e.stopPropagation(); if (e.isComposing) return;
+      if (e.key === ' ' && !f0.value) e.preventDefault();
+      if (e.key === 'Escape') f0.blur();
+      if (e.key !== 'Enter') return;
+      e.preventDefault(); const t = f0.value; if (!t && !HC.rule().empty) return;
+      f0.value = ''; idle(); HC.send(t, (x) => { if (!f0.value) f0.value = x; idle(); });
+    });
+  }
+  const f = body.querySelector('.cin'), log = body.querySelector('.clog'), sel = body.querySelector('.cto'), items = HC.choices(), L = HC.lines(), who = (g.online ? 'o' + g.online.id : g.gameId || g.seed) + '|' + a.ME;
+  if (CHAT95.who !== who) { CHAT95.who = who; f.value = ''; bottom = true; } // (another person's turn: nothing the last one typed shows)
+  f.maxLength = HC.field(); f.setAttribute('aria-label', TL('Message')); w.classList.toggle('sendto', items.length > 0);
+  const ik = JSON.stringify([items, TL('Send To:')]);
+  if (sel.dataset.key !== ik) { sel.dataset.key = ik; sel.previousSibling.textContent = TL('Send To:'); sel.replaceChildren(...items.map(([v, t, ok]) => { const o = new Option(t, v); o.disabled = !ok; return o; })); }
+  if (items.length && sel.value !== String(HC.to())) sel.value = String(HC.to());
+  const key = who + '|' + a.Prefs.vocal + '|' + TL('You') + '|' + L.map(l => l.id).join();
+  if (log.dataset.key !== key) { log.dataset.key = key; const low = bottom !== false || log.scrollHeight - log.scrollTop - log.clientHeight < 13; log.replaceChildren(...L.map(l => { const d = document.createElement('div'); d.textContent = HC.shown(l) || ' '; return d; })); if (low) log.scrollTop = log.scrollHeight; }
+  w._idle();
+}
+T.ownChat = chatOn95;
+T.onChat = (bottom) => {
+  const n = chatOn95() ? HOCHAT.lines().length : null; if (bottom && n != null && CHAT95.n != null && n > CHAT95.n && !winOpen('chat')) setWin('chat', true); CHAT95.n = n;
+  chatWindow(bottom);
 };
 
 

@@ -1,7 +1,8 @@
 // Typed chat in every look (js/chat.js), two people on one computer:
 //   node tools/chat-looks-check.js [skin,...] [--shots=<dir>] [--phone]
 // In a 5.0.5 game each look has the chat, its own or the plain panel: it opens, a line for one player is read by them and not by the third, a line for everyone by all, an oath is
-// masked, Escape shuts it, and no window covers its button. A game of a version without typed chat has none; nor has a game with one person in it.
+// masked, Escape shuts it, and no window covers its button. The Chat Window of mac4, mac4c, mac3, mac3c and w95 (docs/405-chat.md): it takes the keys (w95: once clicked), the choices of a
+// 5.0.5 game work, its close box shuts it and a line opens it again. A 4.0.5 game (Windows', the Mac's) has chat in every look: no choices, 239 or 240 characters sent, empty lines too. A game of a version without typed chat has none; nor has a game with one person in it.
 'use strict';
 const { chromium } = require('playwright'), { spawn } = require('child_process'), path = require('path'), PORT = 8790;
 const arg = (k) => { const a = process.argv.find(x => x.startsWith(`--${k}=`)); return a ? a.slice(k.length + 3) : ''; }, SHOTS = arg('shots'), PHONE = process.argv.includes('--phone');
@@ -33,6 +34,26 @@ const want = process.argv.slice(2).find(a => !a.startsWith('--')), LIST = want ?
       // what the others would read (the model's own word: whose turn it is, is the page's)
       const reads = await p.evaluate((ids) => HOCHAT.lines().map(l => ids.filter(i => l.who.includes(i)).length), ids); if (reads.join() !== '2,1') said.push('who reads them: ' + reads);
       await p.locator('#hochat input').press('Escape'); if (await p.evaluate(() => document.querySelector('#hochat').classList.contains('open'))) said.push('Escape leaves it open'); void me;
+    }
+    const WIN = skin === 'w95' ? '#w95chat' : '#chat301', win = async (rules) => {
+      const f = p.locator(WIN + ' .cin'); if (!await f.count()) { if (/^(mac[34]c?|w95)$/.test(skin) && !PHONE) said.push(rules + ': no Chat Window'); return; }
+      const shown = () => p.evaluate((q) => { const w = document.querySelector(q); return !!w && !w.hidden && w.getClientRects().length > 0; }, WIN), L = () => p.evaluate((q) => [...document.querySelectorAll(q + ' .clog > div')].map(d => d.textContent), WIN);
+      const r = await p.evaluate((q) => { const b = document.querySelector(q).getBoundingClientRect(); return b.left >= 0 && b.top >= 0 && b.right <= innerWidth + 2 && b.bottom <= innerHeight + 2; }, WIN); if (!r) said.push(rules + ': the window is not whole on the page');
+      if (skin === 'w95') await f.click(); await p.keyboard.type('Howdy'); if (await f.inputValue() !== 'Howdy') said.push(rules + ': the typed letters went elsewhere: ' + await f.inputValue());
+      await p.keyboard.press('Enter'); const four = rules !== 'original', me = four ? 'You: ' : 'You (to everyone): ', l1 = await L(); if (l1.join('|') !== me + 'Howdy') said.push(rules + ': the line: ' + l1);
+      if (four) { await f.fill(''); for (let i = 0; i < 9 && (await L()).length < 2; i++) { await f.focus(); await p.keyboard.press('Enter'); await p.waitForTimeout(60); } if (!/^You:\s+$/.test((await L())[1])) said.push(rules + ': no empty line sent'); }
+      await f.fill('x'.repeat(300)); await f.focus(); await p.keyboard.press('Enter'); const n = (await p.evaluate(() => HOCHAT.lines().pop().text)).length, max = { original: 191, 405: 239, mac405: 240 }[rules]; if (n > max || four && n !== max) said.push(`${rules}: ${n} characters sent, not ${max}`);
+      const ch = p.locator(WIN + ' .cto'); if (await ch.isVisible() === four) said.push(rules + ': "Send To:" ' + (four ? 'shows' : 'is missing'));
+      if (!four) { const id = await p.evaluate(() => HOAPI.G.players.find(x => x.human && x.id !== HOAPI.ME).id); await ch.selectOption(String(id)); await f.fill('only you'); await f.focus(); await p.keyboard.press('Enter'); const w = await p.evaluate(() => HOCHAT.lines().pop().who.length); if (w !== 2) said.push('a private line read by ' + w); }
+      if (SHOTS) await p.screenshot({ path: `${SHOTS}/chat-${skin}-${rules}.png` });
+      if (skin === 'w95') await p.click(WIN + ' .x'); else { const c = await p.locator(WIN + ' canvas.wd75').boundingBox(); await p.mouse.click(c.x + c.width * 10 / 250, c.y + c.height / 2); }
+      if (await shown()) said.push(rules + ': its close box leaves it open'); await p.evaluate(() => HOCHAT.send('back')); await p.waitForTimeout(80); if (!await shown()) said.push(rules + ': a line does not open it again');
+    };
+    await win('original');
+    for (const rules of ['405', 'mac405']) {
+      await start(rules, ['Ann', 'Bert', 'Cleo']); if (!await has()) { said.push('no chat in a ' + rules + ' game'); continue; }
+      if (await own()) { await win(rules); continue; }
+      await p.evaluate(() => { HOCHAT.setTo(1); HOCHAT.send('y'.repeat(300)); }); const l = await p.evaluate(() => { const x = HOCHAT.lines().pop(); return [HOCHAT.choices().length, x.who.length, x.text.length, HOCHAT.shown(x).slice(0, 6)].join(); }); if (l !== `0,3,${rules === '405' ? 239 : 240},You: y`) said.push(rules + ': ' + l);
     }
     await start('original', ['Ann']); if (await has()) said.push('chat with one person');
     await start('301', ['Ann', 'Bert']); if (await has()) said.push('chat in a 3.0.1 game');

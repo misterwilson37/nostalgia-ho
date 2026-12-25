@@ -22,7 +22,7 @@ add its line here (`node tools/docs-check.js` fails until you do).
 | Version | Findings (rules) | Coverage (one row per routine) | Windows and strings |
 |---|---|---|---|
 | Mac 5.0.5 | `original-findings.md` | `coverage-505.md` | `505-windows.md` |
-| Windows 95 / Mac 4.0.5 | `405-findings.md` | `coverage-405.md` | `405-windows.md` |
+| Windows 95 / Mac 4.0.5 | `405-findings.md` | `coverage-405.md` | `405-windows.md`, `405-chat.md` (the Chat Window) |
 | Mac 3.0.1 (and the French 3.0.1F) | `301-findings.md`, `301fr-findings.md` | `coverage-301.md` | (in `status-301.md`) |
 | DOS / Windows 3.1 / Mac 2.0.1 | `dos-findings.md` | `coverage-20.md`; Mac 2.0.1's own routines `coverage-mac201.md` | (in `dos20-findings.md`) |
 | Mac 1.2F | `12-findings.md` | `coverage-12.md` | (in `12-findings.md`) |

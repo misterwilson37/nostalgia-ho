@@ -592,6 +592,8 @@ that first entry it changes nothing.)
 
 ### Obvious bug (fixed in 4.0.5.1)
 
+0. **`chatLol`: the Chat window laughs at "L0L"** (25 Dec 2026), with a zero, where the Mac's laughs at "LOL" and "ROFL" (`FUN_00446312` compares 0x4c, 0x30, 0x4c;
+   Mac `ReceiveMessage` @1308ae); and its field takes 255 characters (`FUN_0046d9cd`) where `FUN_00446290` sends the first 239 (seen). *Fix:* both words laugh too, and the field stops at 239 (`docs/405-chat.md`).
 0. **`crossHistory`: the other system's History isn't read** (24 Dec 2026). Windows' and the Mac's
    4.0.5 open each other's galaxy files, but the History's first long is compared with the galaxy's number
    in the machine's own byte order (`FUN_00484a42`; Mac `CreateAndOrOpenHistoryFile` @1408dc), so the other's
@@ -718,6 +720,8 @@ Mac 4.0.5"). Its list is 4.0.5's without the Windows build's own slips.
 
 ### Obvious bug (fixed in 4.0.5.1)
 
+0. **`chatField`: the Chat Window's field doesn't follow what is typed** (25 Dec 2026): past its second row it goes on out of sight, up to 240 characters (`KeyInMessageWindow` @130762; seen).
+   *Fix:* it follows, as Windows' does (`docs/405-chat.md`).
 0. **`autoOpens`: a game saved on Auto Play waits for you** (Jake, 24 Dec 2026). `JoinCurrentGame` @143b32 turns it on from the player's bit in the file and
    `CheckOnAutoplay` @14114a plays on (seen in the program). *Fix:* as 3.0.1's. Windows' 4.0.5 opens every game with it off, so its patch hasn't this.
 0. **`crossHistory`**: Windows' History isn't read, as 4.0.5's 0 (`CreateAndOrOpenHistoryFile` @1408dc).

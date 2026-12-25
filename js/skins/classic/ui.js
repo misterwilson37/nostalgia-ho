@@ -162,6 +162,7 @@ function loadImages(done) {
 const Sound = {
   on: true, music: false, cache: {}, theme: null, set: undefined,
   play(id) {
+    if (Array.isArray(id)) id = id.find(k => A.snd[k]); // (a list, 4.0.5's chat: the first the set has)
     if (!this.on || id == null || !A.snd[id]) return;
     try {
       let a = this.cache[id];
@@ -8568,7 +8569,7 @@ window.addEventListener('DOMContentLoaded', () => {
     afterAlert, joinPassword: (pw) => { UI.joinPw = pw; }, loginRules: (id) => (id ? HO.RULESETS[id] || {} : G ? HO.rules(G) : {}).login || null, // (a skin's own Please Identify Yourself in its New Game, and its Preferences' password)
     toast, programNote, modal, closeModal, winDrag, winPlace, confirmBox, markYesNo, alertOver, turnLock, renderPanel, prefReview, budgetScale: () => HO.barScale(G, 'budget', barPick()), flipBarScale, renderMsg, draw, save, Sound, beep, guard,
     shipPic, shipImgEl, starLook, fleetOrder, reportAction, msgIconEl, msgReportNo: (m) => { const l = originalLook(m); return l ? l.id : null; }, curFleet, centerOn, zoomAt, markInferred, resize, map: () => ({ w: mapW, h: mapH, ready: !!cv }),
-    fit() { UI.fitted = false; fit(); draw(); }, clampView,
+    fit() { UI.fitted = false; fit(); draw(); }, clampView, nextFleet: guard(() => nextFleet()),
     openBuild, openSplit, openOrganize, organizeStyle, openPlayers, openCompare, openSkills, openScrapTypes, openBattle, bview, lastBattles, battleName, openReports, openAbout, openHelp, openWinHelp,
     openRadicalHand, showRank, openWinWindows, openYouWon, openYouLost, // (the originals' own windows, for the tests)
     appFleetPaths: (c) => { if (G && UI.view) appFleetPaths(c); },

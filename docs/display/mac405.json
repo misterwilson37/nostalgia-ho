@@ -5713,18 +5713,26 @@
    "a": "130058",
    "seg": "MessageWinProc",
    "size": 286,
-   "status": "notShown",
-   "shows": "The Message window: a network game's chat between players.",
-   "reason": "AppleTalk play and the shared mailbox file (a game kept on a server volume, its players joining over the network, the server's window) are not in the remake."
+   "status": "matched",
+   "shows": "The Chat Window: its lines, field, scroll bar and sounds.",
+   "remake": [
+    "js/skins/mac12/ui.js:chatWin75",
+    "js/rules-405.js:chat405"
+   ],
+   "how": "docs/405-chat.md: built from this routine and set beside the running program (audit/mac-4.0.5/chat-2026-12-25 in the private repo)."
   },
   {
    "r": "CreateMessageWin",
    "a": "130176",
    "seg": "MessageWinProc",
    "size": 382,
-   "status": "notShown",
-   "shows": "The Message window: a network game's chat between players.",
-   "reason": "AppleTalk play and the shared mailbox file (a game kept on a server volume, its players joining over the network, the server's window) are not in the remake."
+   "status": "matched",
+   "shows": "The Chat Window: its lines, field, scroll bar and sounds.",
+   "remake": [
+    "js/skins/mac12/ui.js:chatWin75",
+    "js/rules-405.js:chat405"
+   ],
+   "how": "docs/405-chat.md: built from this routine and set beside the running program (audit/mac-4.0.5/chat-2026-12-25 in the private repo)."
   },
   {
    "r": "GrowMessageWin",
@@ -5732,8 +5740,8 @@
    "seg": "MessageWinProc",
    "size": 612,
    "status": "notShown",
-   "shows": "The Message window: a network game's chat between players.",
-   "reason": "AppleTalk play and the shared mailbox file (a game kept on a server volume, its players joining over the network, the server's window) are not in the remake."
+   "shows": "The Chat Window resized by its grow box.",
+   "reason": "The remake's floating windows keep their size, the Report Window's too (docs/405-chat.md)."
   },
   {
    "r": "AdjustViewRect",
@@ -5749,18 +5757,26 @@
    "a": "1305b0",
    "seg": "MessageWinProc",
    "size": 210,
-   "status": "notShown",
-   "shows": "The Message window: a network game's chat between players.",
-   "reason": "AppleTalk play and the shared mailbox file (a game kept on a server volume, its players joining over the network, the server's window) are not in the remake."
+   "status": "matched",
+   "shows": "The Chat Window: its lines, field, scroll bar and sounds.",
+   "remake": [
+    "js/skins/mac12/ui.js:chatWin75",
+    "js/rules-405.js:chat405"
+   ],
+   "how": "docs/405-chat.md: built from this routine and set beside the running program (audit/mac-4.0.5/chat-2026-12-25 in the private repo)."
   },
   {
    "r": "UpdateMessageWin",
    "a": "130682",
    "seg": "MessageWinProc",
    "size": 118,
-   "status": "notShown",
-   "shows": "The Message window: a network game's chat between players.",
-   "reason": "AppleTalk play and the shared mailbox file (a game kept on a server volume, its players joining over the network, the server's window) are not in the remake."
+   "status": "matched",
+   "shows": "The Chat Window: its lines, field, scroll bar and sounds.",
+   "remake": [
+    "js/skins/mac12/ui.js:chatWin75",
+    "js/rules-405.js:chat405"
+   ],
+   "how": "docs/405-chat.md: built from this routine and set beside the running program (audit/mac-4.0.5/chat-2026-12-25 in the private repo)."
   },
   {
    "r": "ClickInMessageWindow",
@@ -5776,18 +5792,26 @@
    "a": "130762",
    "seg": "MessageWinProc",
    "size": 332,
-   "status": "notShown",
-   "shows": "The Message window: a network game's chat between players.",
-   "reason": "AppleTalk play and the shared mailbox file (a game kept on a server volume, its players joining over the network, the server's window) are not in the remake."
+   "status": "matched",
+   "shows": "The Chat Window: its lines, field, scroll bar and sounds.",
+   "remake": [
+    "js/skins/mac12/ui.js:chatWin75",
+    "js/rules-405.js:chat405"
+   ],
+   "how": "docs/405-chat.md: built from this routine and set beside the running program (audit/mac-4.0.5/chat-2026-12-25 in the private repo)."
   },
   {
    "r": "ReceiveMessage",
    "a": "1308ae",
    "seg": "MessageWinProc",
    "size": 752,
-   "status": "notShown",
-   "shows": "The Message window: a network game's chat between players.",
-   "reason": "AppleTalk play and the shared mailbox file (a game kept on a server volume, its players joining over the network, the server's window) are not in the remake."
+   "status": "matched",
+   "shows": "The Chat Window: its lines, field, scroll bar and sounds.",
+   "remake": [
+    "js/skins/mac12/ui.js:chatWin75",
+    "js/rules-405.js:chat405"
+   ],
+   "how": "docs/405-chat.md: built from this routine and set beside the running program (audit/mac-4.0.5/chat-2026-12-25 in the private repo)."
   },
   {
    "r": "InitDelta",
@@ -5803,9 +5827,13 @@
    "a": "130c62",
    "seg": "MessageWinProc",
    "size": 94,
-   "status": "notShown",
-   "shows": "The Message window: a network game's chat between players.",
-   "reason": "AppleTalk play and the shared mailbox file (a game kept on a server volume, its players joining over the network, the server's window) are not in the remake."
+   "status": "matched",
+   "shows": "The Chat Window: its lines, field, scroll bar and sounds.",
+   "remake": [
+    "js/skins/mac12/ui.js:chatWin75",
+    "js/rules-405.js:chat405"
+   ],
+   "how": "docs/405-chat.md: built from this routine and set beside the running program (audit/mac-4.0.5/chat-2026-12-25 in the private repo)."
   },
   {
    "r": "ThumbMessageWindow",
@@ -5830,9 +5858,13 @@
    "a": "130d6e",
    "seg": "MessageWinProc",
    "size": 130,
-   "status": "notShown",
-   "shows": "The Message window: a network game's chat between players.",
-   "reason": "AppleTalk play and the shared mailbox file (a game kept on a server volume, its players joining over the network, the server's window) are not in the remake."
+   "status": "matched",
+   "shows": "The Chat Window: its lines, field, scroll bar and sounds.",
+   "remake": [
+    "js/skins/mac12/ui.js:chatWin75",
+    "js/rules-405.js:chat405"
+   ],
+   "how": "docs/405-chat.md: built from this routine and set beside the running program (audit/mac-4.0.5/chat-2026-12-25 in the private repo)."
   },
   {
    "r": "SendMessageToServer",

@@ -1,15 +1,19 @@
 // Typed chat between the people of a game (docs/briefs/chat.md): what is shared by every look.
 // The RULESET says whether its game has it, and how: rs.typedChat (4.0 brought it, 5.0.5 has it; nothing older, nor the Palm, iOS or Android):
-//   { max,            the longest line (5.0.5's field: 191; 4.0.5's: 240)
+//   { max,            the longest line (5.0.5's field: 191; 4.0.5's: the Mac's 240, Windows' 239)
+//     field,          what the field takes, where that is more than is sent (Windows 4.0.5's: 255); HOCHAT.field()
+//     empty,          true: Return with nothing typed sends an empty line (4.0.5)
 //     groups,         true: "Send To:" everyone, allies, best buddies or one player (5.0.5); false: a line goes to everyone and there is no choice (4.0.5)
-//     netOnly,        true: only in an online game (4.0.5's Chat Window); false: people sharing one computer too (5.0.5)
-//     say(text, vocal) → [the text as shown, the sound's number],   text: the whole line, as line() made it; vocal: "Vocalize Chat Keywords"
+//     netOnly,        true: only in an online game; false: people sharing one computer too (5.0.5, 4.0.5)
+//     say(text, vocal, l, G) → [the text as shown, the sound's number],   text: the whole line, as line() made it; vocal: "Vocalize Chat Keywords"; l: the line itself
+//                     (the sound may be a list: the look's own sound set plays the first it has)
 //     line(l, { me, name, tl }) → the whole line }                  name(seat): a player's name; tl: the page's language
 // The SKIN draws it. One with a chat of its own says so while it shows it, T.ownChat() → true, and draws from HOCHAT below, in T.onChat(bottom)
 // (the lines changed) and its T.afterDraw (the game, the player or the pacts did); js/skins/mac5/screen.js, "the chat strip", is the example.
 // Every other look, and that one where it has no room for its own (a phone), has the plain panel at the end of this file (#hochat).
 //   HOCHAT.on()          this game has it, and more than one person plays
 //   HOCHAT.rule()        its rs.typedChat
+//   HOCHAT.field()       how many characters its field takes
 //   HOCHAT.lines()       the lines the player at the screen may read, oldest first: { id, seat, to, text }
 //   HOCHAT.shown(l)      a line's words as shown
 //   HOCHAT.choices()     [[to, words, may be chosen], ...]: -4 everyone, -3 allies, -2 best buddies, then every player by number; [] where there is no choice
@@ -38,7 +42,8 @@ function settle() {
 const alliesOf = (g, me, k) => g.players.filter(p => p.id !== me && (k === -3 ? H().isAllied(g, me, p.id) : H().isBuddy(g, me, p.id)));
 const readers = (g, me, to) => [me, ...g.players.filter(p => p.human && p.id !== me && (to === -4 || p.id === to || to < -1 && alliesOf(g, me, to).includes(p))).map(p => p.id)];
 const lines = () => { settle(); const me = A().ME; return C.lines.filter(l => l.who.includes(me)); };
-const say = (l) => { const a = A(), g = a.G, r = rule(); return r.say(r.line(l, { me: a.ME, name: (i) => (g.players[i] ? g.players[i].name : '?'), tl: TL }), a.Prefs.vocal !== false); };
+const say = (l) => { const a = A(), g = a.G, r = rule(); return r.say(r.line(l, { me: a.ME, name: (i) => (g.players[i] ? g.players[i].name : '?'), tl: TL }), a.Prefs.vocal !== false, l, g); };
+const field = () => { const r = rule(); return r.field && !H().fixed(G0(), 'chatLol') ? r.field : r.max; };
 const shown = (l) => say(l)[0];
 // "Allies" and "Best Buddies" can't be chosen with none, nor can oneself or a beaten player; a choice that goes becomes Everyone
 function choices() {
@@ -50,7 +55,7 @@ function choices() {
 const changed = (bottom) => { const T = SK(); if (T.onChat) T.onChat(bottom); panel(bottom); };
 function send(text, back) {
   if (!on()) return; choices();
-  const a = A(), g = a.G, to = C.to, t = String(text).slice(0, rule().max), who = readers(g, a.ME, to); if (!t) return; // (an empty field sends nothing)
+  const a = A(), g = a.G, to = C.to, t = String(text).slice(0, rule().max) || (rule().empty ? ' ' : ''), who = readers(g, a.ME, to); if (!t) return; // (an empty field sends nothing, but 4.0.5's: as a space, since the server takes no empty text)
   if (g.online) { a.sendChatLine(to, who, t).then((ok) => { if (!ok && back) back(t); }); return; }
   const l = { id: 's' + ++C.sent, seat: a.ME, to, text: t, who };
   C.lines.push(l); a.Sound.play(say(l)[1]); changed(true);
@@ -105,7 +110,7 @@ function build() {
   lab.append(el('span'), sel); inp.type = 'text'; inp.autocomplete = 'off'; inp.spellcheck = false; inp.enterKeyHint = 'send'; go.type = 'submit'; row.append(lab, inp, go);
   box.append(head, log, row); P.box = box; root.document.body.append(box);
   sel.addEventListener('change', () => { C.to = +sel.value; });
-  row.addEventListener('submit', (e) => { e.preventDefault(); const t = inp.value; if (!t) return; inp.value = ''; send(t, (x) => { if (!inp.value) inp.value = x; }); });
+  row.addEventListener('submit', (e) => { e.preventDefault(); const t = inp.value; if (!t && !(rule() || {}).empty) return; inp.value = ''; send(t, (x) => { if (!inp.value) inp.value = x; }); });
   // (what is typed here is no shortcut of the game's)
   for (const k of ['keydown', 'keyup', 'keypress']) box.addEventListener(k, (e) => { if (k === 'keydown' && e.key === 'Escape') { set(false); head.focus(); } e.stopPropagation(); });
   let d = null, moved = false;
@@ -151,12 +156,12 @@ function panel(bottom) {
     log.replaceChildren(...L.map(l => el('div', null, shown(l)))); if (!L.length) log.append(el('div', 'hc-none', TL('No messages yet.')));
     const lab = $('.hc-to'), sel = $('select'); lab.hidden = !items.length; lab.firstChild.textContent = words[1];
     sel.replaceChildren(...items.map(([v, t, ok]) => { const o = new root.Option(t, v); o.disabled = !ok; return o; })); if (items.length) sel.value = String(C.to);
-    const i = $('input'); i.maxLength = rule().max; i.setAttribute('aria-label', words[3]); i.placeholder = words[3]; $('.hc-send').textContent = words[2];
+    const i = $('input'); i.maxLength = field(); i.setAttribute('aria-label', words[3]); i.placeholder = words[3]; $('.hc-send').textContent = words[2];
     if (low) log.scrollTop = log.scrollHeight;
   }
   place();
 }
-root.HOCHAT = { on, rule, lines, shown, choices, to: () => C.to, setTo: (k) => { C.to = +k; }, send, receive, sync: () => { if (G0()) settle(); panel(); }, open: () => set(true), close: () => { const was = !!P.box && P.open; if (was) set(false); return was; } };
+root.HOCHAT = { on, rule, field, lines, shown, choices, to: () => C.to, setTo: (k) => { C.to = +k; }, send, receive, sync: () => { if (G0()) settle(); panel(); }, open: () => set(true), close: () => { const was = !!P.box && P.open; if (was) set(false); return was; } };
 if (de) {
   { const st = el('style', null, CSS); st.id = 'hochat-style'; (root.document.head || de).append(st); }
   root.addEventListener('resize', place); if (root.visualViewport) { root.visualViewport.addEventListener('resize', place); root.visualViewport.addEventListener('scroll', place); }

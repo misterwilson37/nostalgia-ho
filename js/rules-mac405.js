@@ -207,6 +207,9 @@ const FIXES = W.fixes.filter(f => MAC_SLIPS.includes(f.id)).concat([
   // (Jake, 24 Dec 2026: JoinCurrentGame @143b32, CheckOnAutoplay @14114a; Windows' 4.0.5 opens every game with it off)
   { id: 'autoOpens', title: 'A game saved on Auto Play waits for you',
     text: 'A game saved while Auto Play was on started playing again as soon as you opened it, once its reports had gone by. The patch opens the Auto Play window first, as you left it: OK plays on, or you can choose to play your own turns.' },
+  // (KeyInMessageWindow @130762: TEKey with no scrolling; seen in the running 4.0.5, 25 Dec 2026)
+  { id: 'chatField', title: 'The Chat Window shows all that you type',
+    text: 'The Chat Window’s field has two rows, and what was typed past them went on out of sight below, up to 240 characters. The patch keeps the row you’re typing in view.' },
   { id: 'welcomeVersion', title: 'The welcome report gives the right version',
     text: 'The first report of a game said “Spaceward Ho! Version 4.0.3”: the string was never updated for 4.0.5. The patch says 4.0.5.' },
 ]);
@@ -333,6 +336,7 @@ E.registerRules('mac405', Object.assign({}, W, {
   battlePanel: W.battlePanelMac,
   // CONFIRMED (STR# 6220, 6240, 6170.31/.37/.38, 6040.39-70): the Send
   // Message window (js/rules-405.js canned405) in the Mac's words
+  typedChat: E.chat405([['ROFL', 0], ['LOL', 0], [':)', 1], [':-)', 1], [';)', 2], [';-)', 2]], { max: 240 }),
   cannedChat: E.canned405({
     actions: ['I Want', 'You Take', 'I Like', 'I Don’t Like', 'I Own', 'I Need Money', 'I Need Metal', 'Let’s Attack', 'Thank You', 'Sorry', '#!$@*$&@•™!', 'My Stats', 'I Saw', 'Star Stats', 'Text Msg.'],
     prompts: ['Send Message To Who?', 'Saying What?', 'Which Star?', 'When?', 'Who?', 'Where?'],

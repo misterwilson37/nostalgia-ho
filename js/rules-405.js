@@ -45,6 +45,20 @@ const ARMAGEDDON_ASK = [[
 ]];
 const { RI, clamp, msg, fmt, num, colonies, know, observe, getDesign, addShipsToStar, fleetCount, fleetDesigns, fleetMaxRange, isAllied, TECHS } = E;
 const O = E.RULESETS.original, D = E.RULESETS.dos;
+// Typed chat, new in 4.0 (js/chat.js): the Chat Window, a line to everyone, whenever more than one person is in the game, at one computer too (the lines are in the game's file: somebody who
+// opens it later reads the last twenty). CONFIRMED in the code and in both running programs, 25 Dec 2026 (docs/405-chat.md): "<name>: <text>", "You: <text>"; Return with nothing typed
+// sends an empty line; no sound but for a few words, looked for from the start of the line, capitals as written, the first one found:
+// Mac (ReceiveMessage @1308ae, sent by KeyInMessageWindow @130762): 240 characters; ROFL and LOL play 7006, :) and :-) 7007, ;) and ;-) 7010.
+// Windows (FUN_00446312, sent by FUN_00446290): 239 characters, though its field takes 255 (FUN_0046d9cd); "L0L" with a zero plays GOODMMM, :) VERYGOOD, ;) HYAHH.
+// (the sounds are the look's own: the Mac 4.0.5's, Windows', and 5.0.5's laugh; a look with none of them is silent)
+const CHAT_SOUNDS = [['m7006', 'goodmmm', 7025], ['m7007', 'verygood'], ['m7010', 'hyahh']];
+function chat405(words, o) {
+  const find = (text, W) => { for (let i = 0; i < text.length; i++) { const w = W.find(([k]) => text.startsWith(k, i)); if (w) return CHAT_SOUNDS[w[1]]; } return null; };
+  return Object.assign({ groups: false, netOnly: false, empty: true,
+    say: (text, vocal, l, G) => [text, find(l ? l.text : text, G && E.fixed(G, 'chatLol') ? words.concat([['ROFL', 0], ['LOL', 0]]) : words)],
+    line: (l, c) => `${l.seat === c.me ? c.tl('You') : c.name(l.seat)}: ${l.text}` }, o);
+}
+Object.defineProperty(E, 'chat405', { value: chat405, configurable: true });
 const R301 = () => E.RULESETS['301'];
 const { popU, setPopU, hab } = O;
 const trunc = Math.trunc;
@@ -2690,6 +2704,8 @@ E.registerRules('405', Object.assign({}, D, {
   // the unofficial 4.0.5.1 patch (engine.js fixed; docs/fixes.md, "4.0.5");
   // its own list, so 2.0's isn't inherited
   fixes: [
+    { id: 'chatLol', title: 'The Chat Window laughs at LOL, and sends all you typed',
+      text: 'Windows 4.0.5 laughs when somebody types “L0L” in the Chat Window, with a zero in the middle, where the Mac’s laughs at “LOL” and “ROFL”. Its field also takes 255 characters, but only the first 239 are sent. The patch laughs at “LOL” and “ROFL” too, and the field stops at what can be sent.' },
     { id: 'crossHistory', title: 'A game from the other system keeps its battles and graphs',
       text: 'Windows 4.0.5 opened a game saved by the Mac’s 4.0.5, but not its History file, which has its numbers the other way round, so it began an empty one: the earlier battles couldn’t be reviewed, or a later battle came up in their place, and Graph History started again. The patch reads the History file too.' },
     { id: 'keptStarNames', title: 'Every star a winner named is in the next galaxies',
@@ -2765,6 +2781,7 @@ E.registerRules('405', Object.assign({}, D, {
   chatLimit: 10,           // CONFIRMED (string 755): ten messages a turn
   // the Send Message window (FUN_0049a8e1, FUN_0049b2d0), below
   cannedChat: canned405(),
+  typedChat: chat405([['L0L', 0], [':-)', 1], [':)', 1], [';-)', 2], [';)', 2]], { max: 239, field: 255 }),
   bigDuels: true,          // CONFIRMED (FUN_00425c9a, FUN_00438a0f): the big-battle rumour after big duels only
   plainTechMessages: false, // CONFIRMED (FUN_0046ec5a): "You now have <name> ... Technology (L)." to level 20
   queueSlots: undefined, queueMergeAny: undefined, yardProgress: undefined, yardRefund: undefined,
