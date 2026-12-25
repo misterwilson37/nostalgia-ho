@@ -2574,7 +2574,7 @@ function saveGame() {
 // asks again. (Two humans or more are asked string 38 instead: the remake's hot seat has its own hand-over, as the DOS look's.) In the
 // Amiga ruleset only (the question is the program's); the answer kept with the game, as js/skins/dos/ui.js playAloneWin's.
 function playAloneAsk(g, go) {
-  const a = api(); if (!g || g.year !== 2000 || g.alone20 || g.players.length >= 20 || HO.rules(g).id !== 'amiga') return false;
+  const a = api(); if (!g || g.year !== 2000 || g.alone20 || g.players.length >= 20 || !/^amiga(21)?$/.test(HO.rules(g).id)) return false;
   if (g.players.filter(p => p.human).length >= 2 || !a.me || !a.me()) return false;
   askSize(alertWindow(w('aloneAsk'), [[w('yes'), () => { g.alone20 = true; a.closeModal(); go(); }], [w('no'), () => a.closeModal(), true]], { pic: 'a539', cls: 'am-wask3 am-wask2' }));
   return true;
@@ -2922,7 +2922,7 @@ function menus(M, ho) {
   const fleetHere = () => { const A2 = a(), G = A2.G; return !!G && (!!A2.curFleet() || (A2.UI.sel != null && G.fleets.some(x => x.owner === A2.ME && x.star === A2.UI.sel && x.to == null && !x.sat))); };
   const zoomIdxNow = () => { const v = a().UI.view; return v ? zoomIdx(v.s) : 3; };
   const alive = () => { const G = G0(); return !!G && !G.over; };
-  const pbmHost = () => { const G = G0(), me = me0(), h = G ? G.players.filter(p => p.human) : []; return !!window.HOGameFile20 && G && G.rules === 'amiga' && h.length >= 2 && me && me.id === h[0].id; };
+  const pbmHost = () => { const G = G0(), me = me0(), h = G ? G.players.filter(p => p.human) : []; return !!window.HOGameFile20 && G && /^amiga(21)?$/.test(G.rules) && h.length >= 2 && me && me.id === h[0].id; };
   const fe = (en) => classicFn('Galaxy', en) || classicFn('Game', en) || classicFn('Ships', en);
   const ITEMS = {
     mFile: [

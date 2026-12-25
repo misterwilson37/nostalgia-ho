@@ -2001,4 +2001,7 @@ if (O505 && AI_TXT) for (const id of ['claude', 'gemini']) {
   rs.languages = ['en', 'fr', 'tr', 'de', 'es'];
   rs.lang = Object.assign({}, rs.lang, Object.fromEntries(['fr', 'tr', 'de', 'es'].map(l => [l, lazyLang(() => aiLang(l, id), ['remake', 'say'])])));
 }
+// the Amiga 2.1 (js/rules-amiga.js 'amiga21', the 2.0's rules but for the end of the game): the same languages and words as the 2.0's,
+// set above on 'amiga' after the two were registered (25 Dec 2026)
+if (AMIGA && E.RULESETS.amiga21) Object.assign(E.RULESETS.amiga21, { languages: AMIGA.languages, lang: AMIGA.lang });
 })(this);

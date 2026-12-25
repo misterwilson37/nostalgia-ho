@@ -7,7 +7,7 @@ const HO = require('../js/engine.js'); Object.assign(HO.DATA, require('../js/dat
 const GF = require('../js/gamefile20.js');
 const turns = +process.argv[2] || 15;
 let bad = 0;
-for (const rules of ['amiga', 'dos']) for (const seed of [3, 77]) {
+for (const rules of ['amiga', 'amiga21', 'dos']) for (const seed of [3, 77]) {
   const G = HO.newGame({ seed, rules, computers: 2, humans: [{ name: 'Rover' }], size: 'small' });
   for (let i = 0; i < turns; i++) { for (const p of HO.humans(G)) p.auto = true; HO.endTurn(G); }
   for (const p of HO.humans(G)) p.auto = false;

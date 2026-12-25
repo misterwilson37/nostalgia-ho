@@ -157,10 +157,11 @@ root.HOMANUALS = {
 // the Windows 2.0 program's own help (HOHELP.HLP, converted from HOHELP.HLP, docs/manuals/README.md; in all five languages, 14 Dec 2026): what Help on Ho! and F1 open in the Windows look (js/skins/dos/ui.js)
 root.HOMANUALS.win20 = { en: ['assets/manuals/2.0-windows/index.html', 'Spaceward Ho! 2.0 help (Windows)'], fr: ['assets/manuals/2.0-windows-fr/index.html', 'Spaceward Ho! 2.0 help (Windows)'], de: ['assets/manuals/2.0-windows-de/index.html', 'Spaceward Ho! 2.0 help (Windows)'], es: ['assets/manuals/2.0-windows-es/index.html', 'Spaceward Ho! 2.0 help (Windows)'], tr: ['assets/manuals/2.0-windows-tr/index.html', 'Spaceward Ho! 2.0 help (Windows)'] };
 root.HOMANUALS.android = root.HOMANUALS.ios;
-root.HOMANUALS.amiga = root.HOMANUALS.dos; // (no Amiga manual in the archive: the DOS 2.0 one, the same version)
+root.HOMANUALS.amiga = root.HOMANUALS.amiga21 = root.HOMANUALS.dos; // (no Amiga manual in the archive: the DOS 2.0 one, the same version)
 // the Mac editions' hover help: the same version's other edition's texts. Mac 2.0.1's are the DOS 2.0
 // manual's (its tips were written from that one), so its tips name that manual (manual: the HOMANUALS id)
 root.HOHELP_RULES.mac20 = root.HOHELP_RULES.mac20 || Object.defineProperty(Object.assign({}, root.HOHELP_RULES.dos), 'manual', { value: 'dos' });
 root.HOHELP_RULES.amiga = root.HOHELP_RULES.amiga || Object.defineProperty(Object.assign({}, root.HOHELP_RULES.dos), 'manual', { value: 'dos' });
+root.HOHELP_RULES.amiga21 = root.HOHELP_RULES.amiga21 || root.HOHELP_RULES.amiga;
 root.HOHELP_RULES.mac405 = root.HOHELP_RULES.mac405 || root.HOHELP_RULES['405'];
 })(this);

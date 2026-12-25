@@ -208,16 +208,16 @@ The German 2.0 (FS-UAE, Kickstart 2.04) with `CLSF-written-by-the-remake.HO!` op
   knob dragged so the map is 51 pixels from its left end): the knob 259 from x 296 in both, and the map and everything left of it
   the same in every pixel; the rest differed only by which window was active (the emulator's map, after the drag; the remake's
   Tech Spending, the remake's scroll having been set by script).
-- **Open for Jake: the 2.1's end of the game** (25 Dec 2026). The two versions end a game differently, and the remake decides it by
-  the language (`checkEliminationA` in `js/rules-amiga.js` asks `G.opts.lang === 'de'`), not by the version, against his rule of
-  24 Dec ("the same different in every language"). The German 2.0 sends no report when a player goes out or wins, and tells the
-  person their win in its requester at the next Zug Ende (`audit/amiga-2.0/windows-25dec/won-told-2090.png`: its own AUTO-2090 file,
-  winner Pilot). The English 2.1 sends the four lines (codes 0x36-0x39, `FUN_0010f364`) and tells a win as it happens (Jake's ks204
-  shots 840-842); a file the 2.0 won it plays on and never tells (`audit/amiga-2.1/windows-25dec/won20-opened-2120.png`, 2120 to
-  2320 seen). The 2.1's German text (the author's 2001 disc) runs the same code. The remake, on that file: the 2.0 skin in German
-  and the 2.1 skin in German give the requester; the 2.0 in English and the 2.1 in English don't. To make it the version's, the
-  ruleset would need to know the version: a second ruleset for the 2.1 (a new entry among the versions) or the skin telling it,
-  which a ruleset may not hear. Not changed; his call.
+- ~~**Open for Jake: the 2.1's end of the game**~~ **done 25 Dec 2026** (Jake: "the remake should follow the version, not the
+  language"). The German 2.0 sends no report when a player goes out or wins, and tells the person their win in its requester at the
+  next Zug Ende (`audit/amiga-2.0/windows-25dec/won-told-2090.png`: its own AUTO-2090 file, winner Pilot). The English 2.1 sends the
+  four lines (codes 0x36-0x39, `FUN_0010f364`) and tells a win as it happens (Jake's ks204 shots 840-842); a file the 2.0 won it plays
+  on and never tells (`audit/amiga-2.1/windows-25dec/won20-opened-2120.png`, 2120 to 2320 seen). The 2.1's German text (the author's
+  2001 disc) runs the same code. The remake had decided it by the language (`G.opts.lang === 'de'`); now the 2.1 is a ruleset of its
+  own, `amiga21` in `js/rules-amiga.js` (the 2.0's rules but `checkElimination`, its own version notes in `js/version-notes.js`), the
+  2.1's look plays it, and `js/gamefile20.js` reads and writes by the ruleset (`V21`: report 10's year, an out player's 4), not the
+  look. Tried on AUTO-2080 (the remake, 25 Dec 2026): the 2.0 in German and in English, no report lines, the requester after the
+  battle; the 2.1 in English and in German, the two lines and the requester. Not seen: an out player's line in the 2.1 by the remake.
 - **The 2.1's win, seen** (25 Dec 2026, `audit/amiga-2.1/windows-25dec/won21-*.png`: the 2.0's AUTO-2080 opened as Pilot in the English
   2.1, Auto Play on, dice not pinned, the same battle at Flaff in 2090). The 2.1 shows the battle as it is fought, then "Congratulations!
   You have just won the game." with the portrait and "Ok, ok", then "Name a Star"; after Cancel, Auto Play went on to 2110 with the usual
