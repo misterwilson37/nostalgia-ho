@@ -442,8 +442,9 @@ jump tables of `PlayAnnounceSound` read from the bytes, 1.2F's and 2.0.1's; all 
   report (`ClickInReportWindow @1304f8`), and the new year's report in that window; a credit there opens About (`DoMessageAction @1315f0`).
 
 Never sent, so not tested: 1008, 1012, 1015; and 1020, whose test (a star whose metal is -100 or -1000, `MoveShips @a20ee`) nothing in 1.2 makes true.
-**Open:** on your own planet the planet pane is the bars' whole, not only the bars: `DoVBarClick @c0446` takes a click on the words as the first bar's, and one between two bars as the
-left one's, and the Tech window's names likewise. By the code; not yet seen in the running program. The remake takes only a click on a bar.
+**Clicks beside a bar, built 25 Dec 2026** (1.2 and 2.0.1; the DOS look had it): on your own planet the whole planet pane is the bars', and the Tech window from 80, 15 on: `DoVBarClick
+@c0446` takes (h - left - 4) / 27, held to the first and last bar. Seen in the running 1.2F (private repo, `audit/mac-1.2F/captures-basilisk-2026-12-25/`): between Mine and Prod, Mine takes the
+height; between Distance and Vitesse, Distance; on the name "Vitesse", its share goes to 0; right of the bars, Prod; on the words, nothing (Terra is finished there, so it beeps; the emulator's sound was off).
 
 The default is the system beep in 1.2 (SysBeep, `rs.sysBeep`) and the click 1000 in 2.0; the 1.2 skin
 has no sound 1000, so the beep plays, as in 1.2. (Mac 2.0.1 drops 1020 to the beep, as its own table.)

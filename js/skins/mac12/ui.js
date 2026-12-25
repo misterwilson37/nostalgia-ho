@@ -3703,7 +3703,11 @@ function spread(vals, i, nv) {
 function dragBars(q, x0, y0, getVals, kind, set, fromPix, geo, step) {
   q.c.style.touchAction = 'none';
   q.c.addEventListener('pointerdown', (ev) => {
-    const i = vbarHit(x0, y0, getVals().length, q.at(ev), geo); if (i < 0) return;
+    // 1.2 and 2.0.1: every place in the window from the bars' corner on is some bar's (the whole planet pane; the Tech window from 80, 15): (h - x0 - 4) / 27, held to the first and the
+    // last (DoVBarClick @c0446; seen in the running 1.2F, 25 Dec 2026: between two bars the left one, on a technology's name 0, right of them the last)
+    const pt0 = q.at(ev), whole = !V3 && !window.HOMAC10 && !geo;
+    if (whole && kind === 2 && (pt0.h < x0 || pt0.v < y0)) return; // (ClickInTechWin: the beep, below)
+    const i = whole ? Math.max(0, Math.min(getVals().length - 1, Math.trunc((pt0.h - x0 - 4) / 27))) : vbarHit(x0, y0, getVals().length, pt0, geo); if (i < 0) return;
     ev.preventDefault();
     if (getVals()[i] < 0) { A().beep(); return; } // (a finished part: PlaySound(-1))
     if (A().turnLock && A().turnLock(kind === 2 ? 'tech' : 'gauge')) return; // (online, after End Turn: rs.turnEnded)
