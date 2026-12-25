@@ -146,9 +146,18 @@ organize.png`, MEGALOMARS 2000) against the remake opening the same new game:
   marked at the home star: `CLSF`, `CLSS`, `CLSC` in `audit/amiga-2.0/split-25dec/`) and the Satellite: each ship box exact, the
   window but the pointer (106-108 pixels). The 2.0 has no other class (`CLASSES` in `js/gamefile20.js`), so `smallShip`'s fallback
   for a Tanker, Dreadnought or Biological ship (a later version's game in this skin) is the remake's: half the big picture.
-- **Open: Schiffsbau** (`build-fighter.png` there): the 2.0 lists the types newest first (Storm, Crescendo, Nina at the top of a
-  new game's list with Storm added) and draws them from the small parts too; the remake lists them oldest first, from the big
-  picture (9,998 pixels differ). Not fixed yet: the order needs reading in the code (or a scroll on the emulator) first.
+- ~~**Open: Schiffsbau**~~ done 25 Dec 2026 (`build-fighter.png` there, file `CLSF`): the types **newest first** (`FUN_0012144c`: row
+  *i* is design count - scroll - *i* - 1; the 2.1's `full-22dec/build.png` the same: Dragon, Root, Washington), each **from the small
+  parts** as Aufteilen draws them (`FUN_001214e2` calls the parts routine `FUN_001184d4` at size 1: the plain parts, engine left, not
+  the mirrored ones from 1000 up that Aufteilen's routine takes first), every ship box exact. The 2.0's **list bar** is its old one,
+  as Nachrichten's (the list routine `FUN_001209d4`; the knob's size in `FUN_0010ca9c`: (shown - overlap) / (types - overlap), here
+  (3 - 1) / (5 - 1), half the track): exact. A **caption** too wide for HoFont 11 is in HoFont 9, centred, a row higher; the remake had
+  put it in HoCond 9, because its measure named the square faces, which the page never loaded on a tall-pixel screen (canvas measured
+  sans-serif): they are loaded now (`js/skins/amiga/ui.js`, by `fits`; the main screen came out the same to the pixel, HoFont 13
+  being loaded already). Each caption's band (10 rows from the box's foot, x0 to x1) covers the box's inner right column, and so
+  does the empty second slot; the top type's (Storm's) and the first slot's keep it, which something drawn later must do: not
+  found, so the top type's column (10 pixels) still differs. The window differs from the emulator by the pointer and those 10
+  pixels (126 in all).
 - **A two-person game in the remake's skin** (`TWO-2040-after-zugende.HO!`, Rover done): it opens on Vega's turn; Vega's Zug Ende
   runs the turn to 2050 and hands over to Rover; no errors. The hand-over screen is the remake's shared one: the original has none
   (after one person's Zug Ende it waits, and the next opens the file under their own name, the Spieleintrag), so it isn't drawn as
