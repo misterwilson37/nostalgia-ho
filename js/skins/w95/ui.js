@@ -29,7 +29,7 @@ window.HOTHEME = {
   }, faces()),
   // the selection ring: frame 0 of bitmap 175 (FUN_00493baa)
   select: P + 'selbig', selectSmall: P + 'selsmall',
-  satRing: '#ffffff', // your satellites: a white circle (FUN_0048dea0)
+  satRing: '#ffffff', satOwn: true, // your satellites, nobody else's: a white circle (FUN_0048dea0, your record's +0x32)
   // fleets sitting at a star: icon 10114 (FUN_0048e55e); nothing for satellites
   marker: (f, mine) => (f.sat && (mine || !document.documentElement.classList.contains('w95win')) ? null : B(10114)), // (another player's satellites have the mark: screen.js markerAt95)
   // the End Turn clock (FUN_004903ea draws picture 0x170 - !param_3): 367 is the face every capture shows (010, 054...); 368, darker, when pressed

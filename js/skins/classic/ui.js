@@ -837,7 +837,7 @@ function draw0() {
       g.addColorStop(0, 'rgba(255,240,170,0.75)'); g.addColorStop(1, 'rgba(255,200,80,0)');
       cx.fillStyle = g; cx.beginPath(); cx.arc(x, y, ps * 0.95, 0, Math.PI * 2); cx.fill();
     }
-    const sats = G.fleets.filter(f => f.star === s.id && f.sat && seesFleet(f));
+    const sats = G.fleets.filter(f => f.star === s.id && f.sat && (T.satOwn ? f.owner === ME : seesFleet(f))); // (T.satOwn: the program rings a planet for your own satellites alone)
     // T.satOvals: the app's ovals, pair i for the star's satellite row i (three at most): the back one behind the planet, the front one over its hat
     const ovN = T.satOvals && own !== 'all' ? Math.min(3, sats.length) : 0, ovals = (front) => { const t = markUnit(); for (let i = 0; i < ovN; i++) { const o = IMG['satOval' + (front ? '' : 'Back') + i]; if (!o) continue; const w = o.width / 2 * T.satOvals.scale * t, h = o.height / 2 * T.satOvals.scale * t; cx.drawImage(o, x + T.satOvals.x * t - w / 2, y - h / 2, w, h); } };
     ovals(false);

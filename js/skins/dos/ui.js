@@ -165,7 +165,7 @@ window.HOTHEME = {
   // The selected planet gets the green ring, DIB 500 with big icons and
   // 501 with small ones (FUN_1088_0fb5).
   select: P + 'd500', selectSmall: P + 'd501',
-  satRing: '#ffffff', // a planet with your satellites gets a white circle
+  satRing: '#ffffff', satOwn: true, // a planet with your satellites gets a white circle (Windows 2.0's FUN_1088_0fb5, counted from your own fleets in FUN_1068_0288)
   // Fleets (FUN_1068_0288): only your own fleets sitting at a star are
   // marked, all with the same little icon 3114; satellites only get the
   // ring. (The game draws nothing for fleets in flight; this remake keeps
