@@ -111,6 +111,8 @@ html.amiga #menubar .mbtn.logo { margin-left: calc(2 * var(--u)); font-weight: 4
 html.amiga #menubar .mbtn:hover, html.amiga #menubar .mbtn[aria-expanded=true], html.amiga #menubar .mbtn:focus-visible { background: #003399; color: #000; outline: none; }
 /* (the screen's depth gadget the bar's 16 rows, its picture 23 x 16 unstretched; under it, at 638-639, row 16 is the main window's black
    edge, not the bar's white line: the emulator, 23 Dec 2026) */
+/* (the panel's black right edge starts on the bar's last row: x 240 row 16 black, the 2.0 and the 2.1 on the emulator, 24 Dec 2026) */
+html.amiga #menubar::before { content: ''; position: absolute; left: calc(240 * var(--u)); bottom: calc(-1 * var(--v)); width: calc(1 * var(--u)); height: calc(1 * var(--v)); background: #000; }
 html.amiga #menubar::after { content: ''; position: absolute; right: 0; bottom: calc(-1 * var(--v)); width: calc(2 * var(--u)); height: calc(1 * var(--v)); background: #000; }
 html.amiga .am-sdepth { position: absolute; right: 0; top: 0; width: calc(23 * var(--u)); height: calc(16 * var(--v)); background: var(--am-grey) var(--am-sdepth) no-repeat 0 0 / 100% 100%; }
 /* menus (Intuition's, old look: FUN_00102d98 builds plain MenuItems, no GadTools): the box filled with
@@ -150,7 +152,8 @@ html.amiga #panel > section + section, html.amiga #panel > div + section { borde
 /* (the panels' corners as Intuition draws them, not mitred: on the bottom row the white column first, then black; on the top row the white
    to the last column but one, the last black; the emulator, 23 Dec 2026) */
 html.amiga #panel > section { border-image: url("data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20viewBox='0%200%205%203'%20width='5'%20height='3'%20shape-rendering='crispEdges'%3E%3Crect%20x='0'%20y='0'%20width='1'%20height='1'%20fill='%23fff'/%3E%3Crect%20x='1'%20y='0'%20width='1'%20height='1'%20fill='%23fff'/%3E%3Crect%20x='2'%20y='0'%20width='1'%20height='1'%20fill='%23fff'/%3E%3Crect%20x='3'%20y='0'%20width='1'%20height='1'%20fill='%23fff'/%3E%3Crect%20x='4'%20y='0'%20width='1'%20height='1'%20fill='%23000'/%3E%3Crect%20x='0'%20y='1'%20width='1'%20height='1'%20fill='%23fff'/%3E%3Crect%20x='1'%20y='1'%20width='1'%20height='1'%20fill='%23fff'/%3E%3Crect%20x='2'%20y='1'%20width='1'%20height='1'%20fill='%23fff'/%3E%3Crect%20x='3'%20y='1'%20width='1'%20height='1'%20fill='%23000'/%3E%3Crect%20x='4'%20y='1'%20width='1'%20height='1'%20fill='%23000'/%3E%3Crect%20x='0'%20y='2'%20width='1'%20height='1'%20fill='%23fff'/%3E%3Crect%20x='1'%20y='2'%20width='1'%20height='1'%20fill='%23000'/%3E%3Crect%20x='2'%20y='2'%20width='1'%20height='1'%20fill='%23000'/%3E%3Crect%20x='3'%20y='2'%20width='1'%20height='1'%20fill='%23000'/%3E%3Crect%20x='4'%20y='2'%20width='1'%20height='1'%20fill='%23000'/%3E%3C/svg%3E") 1 2 1 2 / calc(1 * var(--v)) calc(2 * var(--u)) calc(1 * var(--v)) calc(2 * var(--u)) stretch; }
-html.amiga #panel > section.am-star { border-image: none; } /* (no top edge, and its bottom corners already as the emulator's) */
+html.amiga #panel > section.am-star { border-image-width: 0 calc(2 * var(--u)) calc(1 * var(--v)) calc(2 * var(--u)); } /* (no top edge; its bottom-left
+   corner was mitred, x 1 row 82 half black: the 2.0 and the 2.1 on the emulator, 24 Dec 2026) */
 /* (the emulator, 23 Dec 2026: the star panel's black edge on the window's row 65, the fleet panel's on 110, the totals' on 145) */
 html.amiga .am-star { top: 0; height: calc(66 * var(--v)); border-top: 0 !important; }
 html.amiga .am-fleet { top: calc(66 * var(--v)); height: calc(45 * var(--v)); }
@@ -199,11 +202,18 @@ html.amiga .am-fwrap { position: absolute; left: 0; top: calc(22 * var(--v)); wi
 html.amiga .am-flist { position: absolute; left: 0; top: 0; width: calc(222 * var(--u)); height: 100%; overflow: hidden; margin: 0; padding: 0; }
 html.amiga .am-frow { height: calc(10 * var(--v)); padding: 0 0 0 calc(3 * var(--u)); white-space: nowrap; overflow-x: clip; overflow-y: visible; cursor: pointer; border: 0; border-radius: 0; background: none; display: block; }
 html.amiga .am-frow.sel { background: linear-gradient(transparent 0 calc(1 * var(--v)), var(--am-red) 0 calc(10 * var(--v)), transparent 0); color: #fff; }
+/* (the letters' feet below the bar black, white only on the bar: the row's text drawn black and the bar's part made white, it seems;
+   the English 2.1 on the emulator, MEGALOMARS and D31, 24 Dec 2026. The box two rows taller, the list not moved, so the feet are painted) */
+html.amiga .am-frow.sel { box-sizing: border-box; height: calc(12 * var(--v)); padding-bottom: calc(2 * var(--v)); margin-bottom: calc(-2 * var(--v)); color: transparent;
+  background: linear-gradient(#fff 0 calc(10 * var(--v)), #000 0) text, linear-gradient(transparent 0 calc(1 * var(--v)), var(--am-red) 0 calc(10 * var(--v)), transparent 0); }
 html.amiga .am-flist { border: 0; } /* (the rows from the list's top, with no line over them, in the German 2.0 and the English 2.1 alike: the first's text from row 107, the second's red from 117; DEMARS 2030 on the emulator, 24 Dec 2026) */
 html.amiga .am-frow.enemy { color: #000; font-style: italic; }
 html.amiga .am-fwrap > .am-prop { position: absolute; right: 0; top: calc(-1 * var(--v)); width: calc(15 * var(--u)); height: calc(22 * var(--v)); background: #000; }
 html.amiga .am-fwrap > .am-prop .am-track { flex: none; height: calc(5 * var(--v)); }
 html.amiga .am-fwrap > .am-prop .am-knob { left: 0; right: 0; }
+/* (the up arrow's white edge a row longer, x 224 row 113: every 2.1 shot and the 2.0's on the emulator, 24 Dec 2026) */
+html.amiga .am-fwrap > .am-prop .am-up { position: relative; overflow: visible; }
+html.amiga .am-fwrap > .am-prop .am-up::after { content: ''; position: absolute; left: 0; bottom: calc(-1 * var(--v)); width: calc(1 * var(--u)); height: calc(1 * var(--v)); background: #fff; z-index: 1; }
 html.amiga .am-fwrap > .am-prop .am-knob { background: #000; border: 0; } /* (the track all black: the emulator, with three fleets in the list's two rows, 23 Dec 2026) */
 html.amiga .am-fwrap > .am-prop .am-arrow { width: calc(15 * var(--u)) !important; min-width: 0 !important; padding: 0 !important; }
 html.amiga .am-fwrap > .am-prop .am-up { height: calc(8 * var(--v)); background: url("data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20width='15'%20height='8'%20shape-rendering='crispEdges'%3E%3Crect%20x='0'%20y='0'%20width='15'%20height='8'%20fill='%23bbb'/%3E%3Crect%20x='0'%20y='0'%20width='15'%20height='1'%20fill='%23fff'/%3E%3Crect%20x='0'%20y='0'%20width='2'%20height='8'%20fill='%23fff'/%3E%3Crect%20x='14'%20y='1'%20width='1'%20height='7'%20fill='%23000'/%3E%3Crect%20x='7'%20y='3'%20width='2'%20height='1'%20fill='%23000'/%3E%3Crect%20x='6'%20y='4'%20width='4'%20height='1'%20fill='%23000'/%3E%3Crect%20x='5'%20y='5'%20width='6'%20height='1'%20fill='%23000'/%3E%3Crect%20x='4'%20y='6'%20width='3'%20height='1'%20fill='%23000'/%3E%3Crect%20x='9'%20y='6'%20width='3'%20height='1'%20fill='%23000'/%3E%3C/svg%3E") 0 0 / 100% 100% no-repeat !important; box-shadow: none !important; }
@@ -267,6 +277,8 @@ html.amiga .am-gad:active { box-shadow: inset calc(1 * var(--u)) calc(1 * var(--
    right border after the depth gadget (the Reports window's is off the screen, as its body's is) */
 html.amiga .am-wbar { border-right: calc(1 * var(--u)) solid #000; }
 html.amiga #am-news .am-wbar { border-right: 0; }
+/* (the bar's top-right corner black, not mitred: Technik Ausgaben's x 240 row 156, the 2.0 and the 2.1 on the emulator, 24 Dec 2026) */
+html.amiga #panel .am-swin .am-wbar::after { content: ''; position: absolute; right: calc(-1 * var(--u)); top: calc(-1 * var(--v)); width: calc(1 * var(--u)); height: calc(1 * var(--v)); background: #000; pointer-events: none; }
 html.amiga .am-wbar .am-wname { border-right: calc(1 * var(--u)) solid #000; }
 html.amiga .am-wbar .am-close + .am-wname { border-left: calc(1 * var(--u)) solid #fff; }
 html.amiga .am-wbar .am-gad { border: 0 !important; box-shadow: inset calc(1 * var(--u)) 0 0 #fff, inset calc(-1 * var(--u)) 0 0 #000 !important; }
@@ -297,7 +309,8 @@ html.amiga #am-tech .am-sbody { height: calc(84 * var(--v)); } /* (the window's 
 html.amiga .am-swin { --am-sfill: var(--am-grey); }
 html.amiga .am-swin.am-active { --am-sfill: var(--am-cyan); }
 html.amiga .am-sbody::after { content: ''; position: absolute; left: calc(-2 * var(--u)); right: 0; top: 0; bottom: calc(-1 * var(--v)); z-index: 6; pointer-events: none;
-  background: linear-gradient(#fff 0 0) 0 0 / calc(1 * var(--u)) 100% no-repeat,
+  background: linear-gradient(#000 0 0) calc(1 * var(--u)) 100% / calc(1 * var(--u)) calc(1 * var(--v)) no-repeat, /* (x 1 of the last row black, not mitred: 24 Dec 2026) */
+    linear-gradient(#fff 0 0) 0 0 / calc(1 * var(--u)) 100% no-repeat,
     linear-gradient(#000 0 0) calc(3 * var(--u)) 0 / calc(1 * var(--u)) calc(100% - 1 * var(--v)) no-repeat,
     linear-gradient(#fff 0 0) left calc(4 * var(--u)) bottom calc(1 * var(--v)) / calc(100% - 6 * var(--u)) calc(1 * var(--v)) no-repeat,
     linear-gradient(#fff 0 0) right calc(2 * var(--u)) top 0 / calc(1 * var(--u)) calc(100% - 1 * var(--v)) no-repeat,
@@ -327,17 +340,18 @@ html.amiga .am-techbars .barrow:nth-of-type(even) .blabel { top: calc(63 * var(-
 html.amiga .am-techbars .bval, html.amiga .am-techbars .grid { display: none; }
 
 /* ---------- the map window ---------- */
-/* the map window (the English 2.1 on the emulator, 23 Dec 2026): the main window's white left edge at 241-242, the map from 243 to 621
-   and rows 0-228; its right border 622-639, the vertical bar's black line at 622, the gadgets 623-637, the window's black edge 638-639; the
+/* the map window (the English 2.1 on the emulator, 23 Dec 2026): the main window's white left edge at 241-242, the map from 243 to 622
+   and rows 0-228 (to 622, in the 2.1 as in the 2.0: what looked like the bar's black line there is the map's black, its stars drawn in
+   it, 24 Dec 2026); its right border 623-639, the gadgets 623-637, the window's black edge 638-639; the
    bottom border rows 229-237, the window's black edge row 238. The arrows: up 623-637 x 0-7 and down 623-637 x 219-228 (with the black row
    over it), left 243-257 x 229-237 and right 607-622; between them the black frame (rows 8 / 255-257) and the dither, grey where X + Y is
    even; the knob white, a black pixel at each end, over rows 27-233 / X 259-605 at most (syncMapBars) */
 html.amiga #mapwrap { position: absolute; left: calc(241 * var(--u)); top: 0; width: calc(399 * var(--u)); height: 100%; overflow: hidden; background: #000; border-left: calc(2 * var(--u)) solid #fff; box-sizing: border-box; }
 /* (the map window's frame is one column wide on the screen's last two rows: x 242 rows 254-255 black, the 2.0's and the 2.1's on the emulator, 24 Dec 2026) */
 html.amiga #main::after { content: ''; position: absolute; left: calc(242 * var(--u)); bottom: 0; width: var(--u); height: calc(2 * var(--v)); background: #000; pointer-events: none; }
-html.amiga #mapview { position: absolute; left: 0; top: 0; width: calc(379 * var(--u)); height: calc(229 * var(--v)); overflow: hidden; }
+html.amiga #mapview { position: absolute; left: 0; top: 0; width: calc(380 * var(--u)); height: calc(229 * var(--v)); overflow: hidden; }
 html.amiga #map { display: block; }
-html.amiga #mapwrap > .am-pv { position: absolute; right: calc(2 * var(--u)); top: 0; width: calc(16 * var(--u)); height: calc(229 * var(--v)); display: block; background: #000; }
+html.amiga #mapwrap > .am-pv { position: absolute; right: calc(2 * var(--u)); top: 0; width: calc(16 * var(--u)); height: calc(229 * var(--v)); display: block; background: linear-gradient(#000 0 0) calc(1 * var(--u)) 0 / calc(100% - 1 * var(--u)) 100% no-repeat; }
 html.amiga #mapwrap > .am-ph { position: absolute; left: 0; bottom: calc(1 * var(--v)); width: calc(380 * var(--u)); height: calc(9 * var(--v)); display: block; background: #000; }
 html.amiga #mapwrap > .am-prop .am-arrow { position: absolute; margin: 0; padding: 0 !important; min-width: 0 !important; box-shadow: none !important; }
 html.amiga #mapwrap > .am-pv .am-up { left: calc(1 * var(--u)); top: 0; width: calc(15 * var(--u)); height: calc(8 * var(--v)); background: url("data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20viewBox='0%200%2015%208'%20width='15'%20height='8'%20preserveAspectRatio='none'%20shape-rendering='crispEdges'%3E%3Crect%20x='0'%20y='0'%20width='15'%20height='8'%20fill='%23bbb'/%3E%3Crect%20x='0'%20y='0'%20width='2'%20height='7'%20fill='%23fff'/%3E%3Crect%20x='0'%20y='7'%20width='1'%20height='1'%20fill='%23fff'/%3E%3Crect%20x='1'%20y='7'%20width='14'%20height='1'%20fill='%23000'/%3E%3Crect%20x='14'%20y='0'%20width='1'%20height='7'%20fill='%23000'/%3E%3Crect%20x='7'%20y='2'%20width='2'%20height='1'%20fill='%23000'/%3E%3Crect%20x='6'%20y='3'%20width='4'%20height='1'%20fill='%23000'/%3E%3Crect%20x='5'%20y='4'%20width='6'%20height='1'%20fill='%23000'/%3E%3Crect%20x='4'%20y='5'%20width='3'%20height='1'%20fill='%23000'/%3E%3Crect%20x='9'%20y='5'%20width='3'%20height='1'%20fill='%23000'/%3E%3C/svg%3E") 0 0 / 100% 100% no-repeat !important; }
@@ -354,7 +368,6 @@ html.amiga #mapwrap > .am-ph .am-knob { top: 0; bottom: 0; height: auto; box-sha
    round a black track, the knob plain white; up and down: the frame x 623-638 from row 25, the knob two columns in at its sides;
    across: the frame rows 246-254 from x 257, the knob a row in at top and foot (its place: syncMapBars) */
 html.amiga.am-old #mapwrap > .am-prop .am-track { background: #000; box-shadow: inset 0 var(--v) 0 #fff, inset 0 calc(-1 * var(--v)) 0 #fff, inset calc(2 * var(--u)) 0 0 #fff, inset calc(-2 * var(--u)) 0 0 #fff; }
-html.amiga.am-old #mapview { width: calc(380 * var(--u)); } /* (the old look's map to x 622) */
 html.amiga.am-old #mapwrap > .am-pv { right: calc(1 * var(--u)); background: none; } /* (x 623-638: the map shows at 622) */
 html.amiga.am-old #mapwrap > .am-pv .am-arrow { left: 0; }
 html.amiga.am-old #mapwrap > .am-pv .am-track { left: 0; width: calc(16 * var(--u)); top: calc(8 * var(--v)); bottom: calc(9 * var(--v)); z-index: 1; } /* (the frame rows 25-236) */
@@ -364,7 +377,8 @@ html.amiga.am-old #mapwrap > .am-ph .am-knob { top: calc(2 * var(--v)); bottom: 
 /* the old look's list bars (Nachrichten: the frame x 623-638, rows 161-236; the fleet list: x 224-239, rows 114-117 of its 113-117) */
 html.amiga.am-old #am-news .am-track, html.amiga.am-old .am-fwrap > .am-prop .am-track { background: #000 !important; box-shadow: inset 0 var(--v) 0 #fff, inset 0 calc(-1 * var(--v)) 0 #fff, inset calc(2 * var(--u)) 0 0 #fff, inset calc(-2 * var(--u)) 0 0 #fff !important; }
 html.amiga.am-old #am-news .am-nwrap > .am-prop .am-track { left: calc(1 * var(--u)); width: calc(16 * var(--u)); top: calc(9 * var(--v)); bottom: calc(9 * var(--v)); } /* (the frame where the new look's black line was: x 623-638, rows 161-236) */
-html.amiga.am-old #panel .am-fwrap > .am-prop .am-track { margin: 0; width: calc(100% + 1 * var(--u)); } /* (x 224-239) */ 
+html.amiga.am-old #panel .am-fwrap > .am-prop .am-track { margin: 0; width: calc(100% + 1 * var(--u)); } /* (x 224-239) */
+html.amiga.am-old #panel > section.am-fleet { overflow: clip; overflow-clip-margin: border-box; } /* (so it shows at 239, over the panel's black edge: 24 Dec 2026) */ 
 html.amiga.am-old .am-fwrap > .am-prop .am-track { box-shadow: inset 0 var(--v) 0 #000, inset 0 calc(2 * var(--v)) 0 #fff, inset 0 calc(-1 * var(--v)) 0 #fff, inset calc(2 * var(--u)) 0 0 #fff, inset calc(-2 * var(--u)) 0 0 #fff !important; --am-it: 2; }
 html.amiga.am-old #am-news .am-knob, html.amiga.am-old .am-fwrap > .am-prop .am-knob { left: calc(4 * var(--u)) !important; right: calc(4 * var(--u)) !important; width: auto; min-height: 0; border: 0 !important; box-shadow: none !important; background: #fff !important; }
 html.amiga .am-corner { position: absolute; right: calc(2 * var(--u)); bottom: calc(1 * var(--v)); width: calc(15 * var(--u)); height: calc(9 * var(--v)); background: var(--am-grey); }
@@ -868,7 +882,8 @@ html.amiga #am-news .am-nwrap > .am-prop { height: calc(100% - 9 * var(--v)); }
 /* (its frame has no inner edge on the right, where the gadgets' border is, and the white line along the bottom stops at 621, where the
    sizing gadget starts: the emulator, 23 Dec 2026) */
 html.amiga #am-news .am-sbody::after {
-  background: linear-gradient(#fff 0 0) 0 0 / calc(1 * var(--u)) 100% no-repeat,
+  background: linear-gradient(#000 0 0) calc(1 * var(--u)) 100% / calc(1 * var(--u)) calc(1 * var(--v)) no-repeat,
+    linear-gradient(#fff 0 0) 0 0 / calc(1 * var(--u)) 100% no-repeat,
     linear-gradient(#000 0 0) calc(3 * var(--u)) 0 / calc(1 * var(--u)) calc(100% - 1 * var(--v)) no-repeat,
     linear-gradient(#fff 0 0) left calc(4 * var(--u)) bottom calc(1 * var(--v)) / calc(100% - 22 * var(--u)) calc(1 * var(--v)) no-repeat,
     linear-gradient(var(--am-sfill) 0 0) calc(1 * var(--u)) 0 / calc(2 * var(--u)) calc(100% - 1 * var(--v)) no-repeat; }

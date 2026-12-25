@@ -687,7 +687,7 @@ the title screen. The same file was then opened in the English 2.1.
     (`emu/d30-c.png`): the map's vertical frame rows 25-236, its knob 88-180; across, the frame x 257-606, the knob 261-526. Intuition
     rounds the knob's size up (Nachrichten's 10.4 drawn 11) and its place to the nearest or up (61.9 drawn 62: not yet told apart).
     The old look's map is a column wider, to x 622. Against the 2.0's opening shot, the map with both bars and Nachrichten agree in
-    every pixel; the fleet list's bar but 5 (column 239, which the panel clips, and x 224 row 113). Also matched in that shot: the
+    every pixel; the fleet list's bar but 5 (column 239, which the panel clips, and x 224 row 113; ~~open~~ built 24 Dec 2026, below). Also matched in that shot: the
     German title a row higher, and the totals' change column ending at x 233 (5 from the panel's right, as in English). Not built:
     the 2.0's other bars (the dialogs', Technik Ausgaben's lists, the players'), not measured; the English 2.1's knob is still cut,
     not rounded (not yet seen where they differ).
@@ -781,7 +781,7 @@ the title screen. The same file was then opened in the English 2.1.
     +0x30; not written back: a remake game writes −1), the list scrolled by the 2.0's rule and by whole rows, a scrolled-out row not
     drawn, and the list's stray grey line (a 1-pixel border) and half-row drop gone. Against the 2.0, the panel agrees in every pixel
     but the bar's five (above) and, with the second marked, three more: a marked row's letters run a row past its red, black in the
-    2.0 and white in the remake (not built). Not tried: the edited file marking the third (the remake: rows 2-3, Mutter marked); the
+    2.0 and white in the remake (~~not built~~ built 24 Dec 2026, below). Not tried: the edited file marking the third (the remake: rows 2-3, Mutter marked); the
     ~~English 2.1 (its code laid out otherwise, not read; the remake keeps the old behaviour there, and its list keeps the grey line)~~.
     **The English 2.1, 24 Dec 2026, on the emulator** with the same edited file (`audit/game-files-20/demars-2030-english-2.1-edited-mark2-*.png`):
     it counts right, opening at rows 2-3 with the second fleet marked in the top row; no grey line, its rows where the 2.0's are.
@@ -830,11 +830,22 @@ window, active or not, and the map with Reports closed, in every pixel.
   baseline before it sets the report font, so the first report drawn after the window opens sits a row lower than the rest, as on
   the emulator; the skin does the same until the list is scrolled, sized or zoomed.
 - **Seen and not changed:** (a) after Reports was closed, Intuition made Tech Spending the active window (seen once; the skin leaves
-  it inactive); (b) the last fleet row's descender, which the emulator draws black where the next row starts (6 pixels); (c) one
-  black pixel each at the map frame's top-left corner, Tech's top-left and the map's bottom-left; (d) the menus, done 24 Dec 2026
+  it inactive); ~~(b) the last fleet row's descender, which the emulator draws black where the next row starts (6 pixels); (c) one
+  black pixel each at the map frame's top-left corner, Tech's top-left and the map's bottom-left~~ (b) and (c) built 24 Dec 2026, below; (d) the menus, done 24 Dec 2026
   ("The menus on the emulator"); the dialogs: the program centres its windows on the screen (About at 88, 32 for 464 × 191 on
   the emulator), as the skin does, so the bar does not move them; the ASL requester, placed by the main window's top, moved to the
   emulator's place on 24 Dec 2026.
+
+- **Corners, feet and x 622 (24 Dec 2026),** each seen alike in the English 2.1 (D31 and MEGALOMARS openings) and the German 2.0 (DEMARS
+  2030 edited, the second fleet marked), all in `js/skins/amiga/style.css`: Intuition's corners are not mitred, so the browser's diagonal
+  corners came out half grey; x 1 of the bottom row is black under the star panel and both windows' bodies, x 240 row 16 (the panel's
+  black edge starts on the bar's last row), Technik Ausgaben's bar black at its top-right (x 240 row 156), and the map window's frame one
+  column wide on rows 254-255 (x 242). A marked fleet row's letters are white on the red bar only: their feet below it are black (the box
+  two rows taller, the list not moved, the text painted white above and black below). The fleet bar's up arrow keeps its white edge a row
+  lower (x 224 row 113), and the 2.0's track frame shows at x 239 (the fleet section now clipped at its border's outside). The map reaches
+  x 622 in the 2.1 as in the 2.0: the bar's "black line" there was the map's black, its stars drawn in it. After these, D31's and
+  MEGALOMARS's 2.1 openings agree with the emulator in every pixel but its mouse pointer, and the 2.0's fleet panel in every pixel; the
+  2.0's whole-screen shots still differ elsewhere (map, windows' state), the old style against the new 13 pixels, each one meant.
 
 ## Lined up with the emulator, 22 Dec 2026
 
