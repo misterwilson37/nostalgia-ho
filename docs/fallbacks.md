@@ -502,7 +502,6 @@ missing, rather than claim it. Mac 1.0 (`10`) is 1.2's ruleset copied (js/rules-
 | palm | `leftNames` | a scrapped type's name isn't kept behind the list | not checked: whether 5's programs leave the name behind too wasn't read (25 Dec 2026) |
 | ios | `leftNames` | a scrapped type's name isn't kept behind the list | not checked: whether 5's programs leave the name behind too wasn't read (25 Dec 2026) |
 | android | `leftNames` | a scrapped type's name isn't kept behind the list | not checked: whether 5's programs leave the name behind too wasn't read (25 Dec 2026) |
-| amiga | `leftNames` | a scrapped type's name isn't kept behind the list | **to do**: its programs do it (`docs/STATUS.md`, for the Amiga session) (25 Dec 2026) |
 | original | `leaving` | nothing is looked at as one fleet leaves | unused: only asked with `fleetsNewestFirst` |
 | palm | `leaving` | nothing is looked at as one fleet leaves | unused: only asked with `fleetsNewestFirst` |
 | ios | `leaving` | nothing is looked at as one fleet leaves | unused: only asked with `fleetsNewestFirst` |
