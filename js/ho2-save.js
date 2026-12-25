@@ -195,6 +195,7 @@ function make(M, c, opts) {
     p.designs = [...Array(w(0x42)).keys()].map(k => {
       const o = 0x44 + 56 * k; return { id: did(i, k), type: TYPES[w(o)], R: w(o + 2), V: w(o + 4), W: w(o + 6), S: w(o + 8), M: w(o + 10), built: w(o + 28), name: text(P, o + 40, 16), free: false, scrapped: false, scrap301: w(o + 38) === 1, cost2: { proto: l(o + 12), money: l(o + 16), metal: l(o + 20) } };
     });
+    p.oldNames = []; for (let k = p.designs.length; k < 20; k++) p.oldNames.push(text(P, 0x44 + 56 * k + 40, 16)); while (p.oldNames.length && !p.oldNames[p.oldNames.length - 1]) p.oldNames.pop(); // (the names scrapped types left behind: js/engine.js leaveName)
     // the budget's rows: 48 bytes each from 0xec0, how many at +0x20; the star at +0x2c (-2 Savings, -1 Technology)
     p.budget = { tech: 0, savings: 0, col: {} }; p.slots20 = []; p.colOrder = [];
     for (let k = 0; k < w(0x20); k++) {

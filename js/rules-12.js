@@ -429,6 +429,7 @@ E.registerRules('12', Object.assign({}, D, {
   label: 'Mac 1.2 (1992)',
   fleetDesc: fleetDesc12, shipsDesc: shipsDesc12, shipsText: shipsText12, fileText: shipsFile12, fromFileText: shipsFrom12, fleetInfo: fleetInfo12, fleetListNoSatellites: true,
   // CONFIRMED (AddNewMessage @131052: 50 records of 50 bytes at +0x4d4; at 50 it moves the last 40 down by 10): the report window keeps 50 reports
+  leftNames: true, // (a scrapped type's name counts for the next new one: js/engine.js leaveName)
   reportHistory: 50, computerReports: true, // (every player's list: rules-dos told20)
   okAfter: { secs: 300 }, // CONFIRMED: a battle's result takes OK by itself after 18000 ticks (DoOneBattle @0d07d0, TIMEDOKMODALFILTER @0f03ce)
   sysBeep: true, // (PlayAnnounceSound's default: SysBeep; the classic skin's beep())

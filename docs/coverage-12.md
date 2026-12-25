@@ -322,7 +322,7 @@ routines, so "Not a rule" here is no longer "unread" there.
 | `MaintainShipTypes` @93cdc | computer player step, ported | RULE, implemented | js/ai-12.js |
 | `ScrapOldSats` @94220 | computer player step, ported | RULE, implemented | js/ai-12.js |
 | `ScrapOldFighters` @9432e | computer player step, ported | RULE, implemented | js/ai-12.js |
-| `GiveTypeCoolName` @9457e | random name for a new design from STR# 2001+class, 100 tries | RULE, implemented | js/rules-dos.js designName with js/rules-12.js SHIP_NAMES |
+| `GiveTypeCoolName` @9457e | random name for a new design from STR# 2001+class, 100 tries; the name a scrapped type left in the new one's place counts as had, and costs another roll (25 Dec 2026: `docs/game-file-20.md`, "The names scrapped types leave") | RULE, implemented | js/rules-dos.js designName with js/rules-12.js SHIP_NAMES |
 | `AddActionToList` @94662 | computer player step, ported | RULE, implemented | js/ai-12.js |
 | `CountActions` @94748 | computer player step, ported | RULE, implemented | js/ai-12.js |
 | `FillInStarStatus` @94878 | computer player step, ported | RULE, implemented | js/ai-12.js |

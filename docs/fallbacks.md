@@ -495,6 +495,14 @@ missing, rather than claim it. Mac 1.0 (`10`) is 1.2's ruleset copied (js/rules-
 | palm | `computerReports` | a computer player is sent no reports | not checked: the hook is the 2.0 family's, for its saved files; it changes nothing in play (24 Dec 2026) |
 | ios | `computerReports` | a computer player is sent no reports | not checked: the hook is the 2.0 family's, for its saved files; it changes nothing in play (24 Dec 2026) |
 | android | `computerReports` | a computer player is sent no reports | not checked: the hook is the 2.0 family's, for its saved files; it changes nothing in play (24 Dec 2026) |
+| 301 | `leftNames` | a scrapped type's name isn't kept behind the list | verified: it keeps `p.oldNames` itself (`newDesign` and its scrapping, `js/rules-301.js`) (25 Dec 2026) |
+| 405 | `leftNames` | a scrapped type's name isn't kept behind the list | verified: it keeps `p.oldNames` itself (`newDesign` and its scrapping, `js/rules-405.js`) (25 Dec 2026) |
+| mac405 | `leftNames` | a scrapped type's name isn't kept behind the list | verified: 4.0.5's own, `js/rules-405.js` (25 Dec 2026) |
+| original | `leftNames` | a scrapped type's name isn't kept behind the list | not checked: whether 5's programs leave the name behind too wasn't read (25 Dec 2026) |
+| palm | `leftNames` | a scrapped type's name isn't kept behind the list | not checked: whether 5's programs leave the name behind too wasn't read (25 Dec 2026) |
+| ios | `leftNames` | a scrapped type's name isn't kept behind the list | not checked: whether 5's programs leave the name behind too wasn't read (25 Dec 2026) |
+| android | `leftNames` | a scrapped type's name isn't kept behind the list | not checked: whether 5's programs leave the name behind too wasn't read (25 Dec 2026) |
+| amiga | `leftNames` | a scrapped type's name isn't kept behind the list | **to do**: its programs do it (`docs/STATUS.md`, for the Amiga session) (25 Dec 2026) |
 | original | `leaving` | nothing is looked at as one fleet leaves | unused: only asked with `fleetsNewestFirst` |
 | palm | `leaving` | nothing is looked at as one fleet leaves | unused: only asked with `fleetsNewestFirst` |
 | ios | `leaving` | nothing is looked at as one fleet leaves | unused: only asked with `fleetsNewestFirst` |

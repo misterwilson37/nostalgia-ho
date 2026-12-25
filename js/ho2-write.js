@@ -18,6 +18,7 @@ const STARTS = ['novice', 'beginner', 'normal', 'advanced', 'expert'], SHAPES = 
 // ---------- letters ----------
 let table = null;
 const macCode = (c) => { if (!table) { const d = new TextDecoder('macintosh'); table = new Map(); for (let i = 128; i < 256; i++) table.set(d.decode(new Uint8Array([i])), i); } const n = c.codePointAt(0); return n < 128 ? n : table.get(c) || 63; };
+const leftNames = (p, L) => (p.oldNames || []).slice(0, 20 - L.length);
 class Out { // a record, as the PC keeps it
   constructor(n, mac) { this.b = new HO2.Bytes(n); this.d = this.b.dv; this.mac = mac; }
   w(o, v) { this.d.setInt16(o, v | 0, true); } l(o, v) { this.d.setInt32(o, v | 0, true); }
@@ -159,6 +160,7 @@ function build(G, kind, R0, keptYear) {
     const tot = TECHS.reduce((x, k) => x + (p.talloc[k] || 0), 0); TECHS.forEach((k, j) => { o.w(0x2c + 2 * j, Math.round(p.tprog[k])); o.w(0x36 + 2 * j, tot > 0 ? Math.round((p.talloc[k] || 0) * (tot > 2 ? 1 : 1000)) : 0); });
     o.w(0x40, p.human && !start ? 1 : 0); // (1: who is out and who has won has been told, CheckEndGame @100702; the remake tells it in the turn)
     o.w(0x42, L.length); L.forEach((d, k) => design(o, 0x44 + 56 * k, d, G.fleets.reduce((x, f) => x + (f.owner === p.id && f.ships[d.id] || 0), 0), d.w20 != null ? d.w20 : homes[i]));
+    leftNames(p, L).forEach((n, k) => o.s(0x44 + 56 * (L.length + k) + 40, 16, n)); // (the names scrapped types left behind: js/engine.js leaveName)
     // the computer's character, which the program draws for people too (SetCompAttrs @e20f6)
     const A = a || character(G, i), tw = A.tw; if (!a && p.def20) for (const lost of p.def20) HO.rules(G).metalDef20(A, !!lost); o.w(0x4a4, A.rebuild); o.w(0x4a6, A.upfront); o.w(0x4a8, A.addl); o.l(0x4aa, A.reqInc);
     [A.colDef, A.metalDef, tw.range, tw.speed, tw.weapons, tw.shields, tw.mini, A.attDom, A.defDom, A.aggr, A.style, A.metalF, A.saving, A.satShield].forEach((v, k) => o.w(0x4ae + 2 * k, v));
@@ -244,7 +246,8 @@ function merge(A, B, raw) { // A the game now, B the game as it was read, raw th
     apart(x, y, 0x40, 2); // (the end is told already: the reader does what CheckEndGame does on opening, so the file's 0 would tell it twice)
     keepField(x, 0, y, 0, z, 0, range(0, 0x44)); each(n.designs, w.designs, 0x44, 56, L.design); keepField(x, 0x4a4, y, 0x4a4, z, 0x4a4, range(0x4a4, 0x4d2)); keepField(x, 0xe66, y, 0xe66, z, 0xe66, L.after); each(n.slots, w.slots, 0xec0, 48, L.slot);
     for (const [arr, was, base, step, X, Z] of [[n.designs, w.designs, 0x44, 56, x, z], [n.slots, w.slots, 0xec0, 48, x, z], [n.fleets, w.fleets, 0, 26, a['FLT' + id], raw['FLT' + id]]]) // (the spare rows after the last)
-      if (Z && arr.length === was.length) { const o = base + step * arr.length, end = step === 56 ? 0x4a4 : Math.min(X.length, Z.length); if (end > o) X.set(Z.subarray(o, end), o); }
+      if (Z && arr.length === was.length) { const o = base + step * arr.length, end = step === 56 ? 0x4a4 : Math.min(X.length, Z.length), left = step === 56 ? X.slice() : null; if (end > o) X.set(Z.subarray(o, end), o);
+        if (left) for (let q = o + 40; q < end; q += 56) { const s = (b) => { const e = b.indexOf(0, q); return String(b.subarray(q, e < 0 || e > q + 16 ? q + 16 : e)); }; if (s(left) !== s(X)) X.set(left.subarray(q, q + 16), q); } } // (the names behind the list as they are now)
     if (raw['FLT' + id]) each(n.fleets, w.fleets, 0, 26, L.fleet, a['FLT' + id], b['FLT' + id], raw['FLT' + id]);
     if (raw['VUE' + id]) for (let s = 0; s < S; s++) { const x = a['VUE' + id], y = b['VUE' + id]; if (x.readInt32LE(50 * s) && !y.readInt32LE(50 * s)) apart(x, y, 50 * s + 4, 8); keepField(a['VUE' + id], 50 * s, b['VUE' + id], 50 * s, raw['VUE' + id], 50 * s, L.view); }
   }

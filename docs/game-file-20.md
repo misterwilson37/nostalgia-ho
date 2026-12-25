@@ -772,3 +772,15 @@ time, in about a minute, and says which field of which turn differs. A new versi
   fought from a seed with the Amiga's generator ("Comparing games exactly", the Amiga); ~~in play that waits on `duelSeed: 'amiga'` in `js/rules-amiga.js` (rules-dos can do it since 24 Dec 2026)~~ set 24 Dec 2026.
 - ~~The money gap of $3,915 in one turn~~ found 24 Dec 2026 with fixed dice: the Amiga truncates the logarithm in the income ("Comparing
   games exactly", the Amiga); the fix is in rules-dos's `incomeU`, given to Jake for job 3. The shields level: not seen yet in the fixed-dice turns.
+
+## The names scrapped types leave (25 Dec 2026)
+
+`ScrapFleetsAndTypes` closes the list of types up over a scrapped one, so the last record stays behind the list, name and all. `MaintainShipTypes` counts a new type before it names it, and
+`GiveTypeCoolName` looks through as many names as are counted: the one its own place still holds counts as taken, and costs another roll. So a computer's new ship can't get that name, and every roll after it in the turn shifts.
+Read in Mac 1.2F (@93cdc, @9457e, the block move @a1386) and 2.0.1 (the same, @a137a), Windows 2.0 (`FUN_1020_4019`, `FUN_1020_4711`), DOS 2.0 (the count goes up before `FUN_9000_ca68`, its namer) and the Amiga. A person's own type is named before it is counted, so it doesn't look there.
+
+In the remake: `leaveName` (`js/engine.js`), `maintainShipTypes` (`js/ai-12.js`), `rs.leftNames`; 1.0, 1.2, 2.0.1, DOS and Windows 2.0 have it. 3.0.1 and 4.0.5 don't get the flag (they keep their own, `js/rules-301.js` and `js/rules-405.js`); their digests are
+unchanged. The names are read from the file and written back.
+
+**Checked:** in the 920 kept turns of 1.2F, 2.0.1, DOS and Windows 2.0, every player's names behind the list after the turn are the original's (510 lists that changed in the turn, 2,095 that stayed, none different). **Not seen running:** the extra roll itself. Those games have
+their dice pinned to one number, so a second roll gives the same name; that half is from the code alone. In 36 games of the remake's own, about 7 new types in 10 had a name behind them, so it matters. A type of the same make as a live one never came up there (0 of 2,334).

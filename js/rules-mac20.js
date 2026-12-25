@@ -97,6 +97,7 @@ const FIXES = D.fixes.filter(f => f.id !== 'orgFuelCount' && f.id !== 'attack16'
 const FLEET201 = D.fleetDesc20At({}); // (MakeFleetDescription @110e28: the name and class whole, Pascal strings; the result cut at 40)
 E.registerRules('mac20', Object.assign({}, D, {
   duelSeed: 'mac', // (as 1.2's: rules-dos battle)
+  leftNames: true, // (a scrapped type's name counts for the next new one: js/engine.js leaveName)
   computerReports: true, // (every player's list: rules-dos told20)
   okAfter: { secs: 300 }, // CONFIRMED: a battle's result takes OK by itself after 18000 ticks (DoOneBattle @0d07d0, TIMEDOKMODALFILTER @0f0446)
   // "Please Identify Yourself:" (RegisterOrCreatePlayer @101916): asked when a galaxy is made, and when one is opened in the year 2000 or with more than one person.

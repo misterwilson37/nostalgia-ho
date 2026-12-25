@@ -1034,10 +1034,10 @@ const SHIP_NAMES = {
 // (In a game in another language, rs.languages, the draw is from the
 // version's own list and its names, E.ownName; the name is then put in the
 // game's language, so the game plays the same.)
-function designName(G, p, type) {
+function designName(G, p, type, left) { // (left: the name behind the list of types, js/ai-12.js maintainShipTypes)
   // (with the names humans gave this class in earlier games: the names file, rs.namesFile)
   const names = E.namesFile(G, (E.ownRules(G).shipNames || SHIP_NAMES)[type] || ['Ship'], 'ships', type);
-  const used = new Set(p.designs.filter(d => !d.scrapped).map(d => E.ownName(G, d.name, 'ships')));
+  const used = new Set(p.designs.filter(d => !d.scrapped).map(d => E.ownName(G, d.name, 'ships'))); if (left) used.add(E.ownName(G, left, 'ships'));
   let n = names[0];
   for (let i = 0; i < 100; i++) { n = names[RI(G, 1, names.length) - 1]; if (!used.has(n)) break; }
   return E.gameName(G, n, 'ships');
@@ -2652,4 +2652,7 @@ Object.defineProperty(E.RULESETS.dos, 'login', { value: LOGIN20, enumerable: fal
 // the computers' reports are kept too, for the saved file (told20, above). 1.2 (and 1.0 from it), 2.0.1 and the Amiga say so themselves; 3.0.1 and 4.0.5 don't
 // have it: their writers put the reports a computer answers into its list (js/ho3-save.js, js/ho4-save.js)
 Object.defineProperty(E.RULESETS.dos, 'computerReports', { value: true, enumerable: false });
+// a scrapped type's name left behind the list (js/engine.js leaveName): the same, each ruleset says so itself. 3.0.1 and 4.0.5 don't get it: they keep p.oldNames in their own
+// newDesign and scrapping (js/rules-301.js, js/rules-405.js). The Amiga's programs do the same (FUN_0011aa10, FUN_00116724), but its ruleset doesn't say so yet
+Object.defineProperty(E.RULESETS.dos, 'leftNames', { value: true, enumerable: false });
 })(this);

@@ -148,7 +148,7 @@ function aiTurn(G, p) {
   // (the reports 1016 and 1017 go into the computer's own list, in the order ScrapFleetsAndTypes has: the fleets newest first, then the types)
   const told = E.rules(G).computerReports;
   if (told) for (const f of G.fleets.filter(f => C.scrapF.has(f) || (f.scrap301 && f.owner === p.id)).reverse()) E.RULESETS.dos.scrapTold20(G, p, f); else for (const f of C.scrapF) if (G.fleets.includes(f)) scrapFleet(G, f);
-  for (const d of p.designs.filter(d => C.scrapD.has(d))) { if (told ? !d.scrapped : inService(G, p, d)) scrapDesign(G, p.id, d.id); else d.scrapped = true; }
+  for (const d of p.designs.filter(d => C.scrapD.has(d))) { if (told ? !d.scrapped : inService(G, p, d)) scrapDesign(G, p.id, d.id); else { E.leaveName(G, p); d.scrapped = true; } }
 }
 
 // ---------- designs (MaintainShipTypes @93cdc) ----------
@@ -191,6 +191,9 @@ function maintainShipTypes(C) {
       if (type === 'satellite' && ai.satShield < spec.S) spec.S = 1;
       if (type === 'colony' && spec.M > 1) spec.M = trunc(spec.M / 3);
       spec.W = Math.max(1, spec.W); spec.S = Math.max(1, spec.S);
+      // the new record is counted (+0x42) before GiveTypeCoolName @9457e looks through the names, so the one its place still holds from a type scrapped
+      // earlier (the block move of ScrapFleetsAndTypes @a137a, 1.2 @a1386) is taken too, and costs another roll; Windows FUN_1020_4019, DOS and the Amiga the same
+      if (E.rules(G).leftNames) spec.name = E.designName(G, p, type, (p.oldNames || [])[0]);
       const d = findOrCreateDesign(G, p, spec);
       if (d && d.w20 == null && !d.built) d.w20 = -1; // (+0x20 of its record in the saved game: MaintainShipTypes @93cdc; nothing reads it)
       if (!live.includes(d)) nTypes++;

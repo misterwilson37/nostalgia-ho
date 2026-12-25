@@ -308,7 +308,7 @@ calls (`GETDC`, `LOADSTRING` …); they are imports, not code of the program.
 | `FUN_1020_4019` @1020:4019 | `MaintainShipTypes` @93cdc | computer player: 1.2's MaintainShipTypes @93cdc | RULE, implemented | js/ai-12.js |
 | `FUN_1020_44d5` @1020:44d5 | `ScrapOldSats` @94220 | computer player: 1.2's ScrapOldSats @94220 | RULE, implemented | js/ai-12.js |
 | `FUN_1020_4582` @1020:4582 | `ScrapOldFighters` @9432e | computer player: 1.2's ScrapOldFighters @9432e | RULE, implemented | js/ai-12.js |
-| `FUN_1020_4711` @1020:4711 | `GiveTypeCoolName` @9457e | computer player: 1.2's GiveTypeCoolName @9457e: a random unused name from the class's list, 100 tries | RULE, implemented | js/rules-dos.js designName |
+| `FUN_1020_4711` @1020:4711 | `GiveTypeCoolName` @9457e | computer player: 1.2's GiveTypeCoolName @9457e: a random unused name from the class's list, 100 tries; the name a scrapped type left in the new one's place counts as used (25 Dec 2026: `docs/game-file-20.md`, "The names scrapped types leave") | RULE, implemented | js/rules-dos.js designName |
 | `FUN_1020_48aa` @1020:48aa | `AddActionToList` @94662 | computer player: 1.2's AddActionToList @94662 | RULE, implemented | js/ai-12.js |
 | `FUN_1020_4967` @1020:4967 | `CountActions` @94748 | computer player: 1.2's CountActions @94748 | RULE, implemented | js/ai-12.js |
 | `FUN_1020_4a3d` @1020:4a3d | `FillInStarStatus` @94878 | computer player: 1.2's FillInStarStatus @94878 (the year is the new one) | RULE, implemented | js/ai-12.js with rs.aiYear |

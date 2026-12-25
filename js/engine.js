@@ -859,13 +859,13 @@ function designLimits(G, p, type) { return rules(G).designLimits(G, p, type); }
 function designMin(G, k, type) { const rs = rules(G); return rs.designMin ? rs.designMin(G, k, type) : 1; }
 function designCost(G, d) { return rules(G).designCost(G, d); }
 function canBuildType(G, p, type) { return rules(G).canBuild(G, p, type); }
-function designName(G, p, type) {
-  const n = designName0(G, p, type);
+function designName(G, p, type, left) { // (left: a name that counts as taken too, leftName below)
+  const n = designName0(G, p, type, left);
   return hoExtras(G) ? hoName(G, 'ships', n, `d${p.id}.${p.designs.length}.${G.turn}`, type) : n;
 }
-function designName0(G, p, type) {
+function designName0(G, p, type, left) {
   // a ruleset may pick the name itself (rs.designName), or name ships from its own lists (rs.shipNames, by type)
-  if (rules(G).designName) return rules(G).designName(G, p, type);
+  if (rules(G).designName) return rules(G).designName(G, p, type, left);
   // (drawn in the version's own language, then put in the game's: rs.languages)
   const names = (ownRules(G).shipNames || DATA.shipNames)[type] || DATA.shipNames[type] || ['Ship'];
   const used = new Set(p.designs.map(d => d.name));
@@ -875,6 +875,12 @@ function designName0(G, p, type) {
     if (!used.has(n)) return n;
   }
   return 'Ship ' + p.designs.length;
+}
+// rs.leftNames (1.0 to 2.0.1, DOS, Windows 2.0): the list of types closes up over a scrapped one and its last record stays behind it, name and all;
+// p.oldNames, the names behind the last type. Called before the type is marked scrapped. (3.0.1 and 4.0.5 keep theirs in their own scrapping, and don't have the flag.)
+function leaveName(G, p) {
+  if (!rules(G).leftNames) return;
+  const live = p.designs.filter(d => !d.scrapped); if (live.length) { (p.oldNames = p.oldNames || []).unshift(live[live.length - 1].name); p.oldNames.length = Math.min(p.oldNames.length, 21 - live.length); }
 }
 function findOrCreateDesign(G, p, spec) {
   const d = p.designs.find(x => !x.scrapped && x.type === spec.type && x.R === spec.R && x.V === spec.V && x.W === spec.W && x.S === spec.S && x.M === spec.M);
@@ -2134,6 +2140,7 @@ function scrapDesign(G, pid, did) {
     delete f.ships[did];
     if (!fleetCount(f)) G.fleets.splice(G.fleets.indexOf(f), 1);
   }
+  if (!d.scrapped) leaveName(G, p);
   d.scrapped = true;
   // (rs.scrapTypeReport: a version's own words, 1.2's STR# 1000.18 / Mac 2.0.1's "…has been scrapped…")
   const STR = rules(G).scrapTypeReport;
@@ -2379,7 +2386,7 @@ const API = {
   newGame, endTurn, buildShips, yardLeft, unbuildShip, designLimits, designMin, designCost, shipCostNow, canBuildType, findOrCreateDesign, getDesign,
   fleetCount, fleetDesigns, fleetSpeed, fleetMaxRange, fleetHas, fleetKind, fleetLabel, fleetText, fleetWordsText, orderMove, orderPath, cancelMove, canReach, canMerge, queueShips, unqueueShip,
   newFleet, addShipsToStar, mergeFleets, splitFleet, scrapFleet, evacuate, colonies, seenG, seenT, maxPop, planetClass, planetIncome,
-  nowTurn, exploreMsg, scrapDesign, liveDesigns, maxHumans, maxPlayers, outfits, isFriend, isAllied, isBuddy, hasColonyAt, designName, namesFile, namesFileAdd, report, setPact, give, surrender, sendChat, sendCanned, graphStanding, deliverCanned, clearCanned, cannedList, cannedSteps, setArmageddon, hostileAt, know, observe, msg, msgAll, humans, starDist, dist, projected, totalChange, compareTable, compareInfo, shipStrength, techSum, score, save, load, borrowLimit, fmt, num, niceNum, niceNumSp, num505, money505, niceShort, moneyNice, moneyNiceSp, changeNice, change505, moneyPalmFull, plainNum, arrivalYear, popNum, currency, euroAfter, sumText, prefs: PREFS,
+  nowTurn, exploreMsg, scrapDesign, leaveName, liveDesigns, maxHumans, maxPlayers, outfits, isFriend, isAllied, isBuddy, hasColonyAt, designName, namesFile, namesFileAdd, report, setPact, give, surrender, sendChat, sendCanned, graphStanding, deliverCanned, clearCanned, cannedList, cannedSteps, setArmageddon, hostileAt, know, observe, msg, msgAll, humans, starDist, dist, projected, totalChange, compareTable, compareInfo, shipStrength, techSum, score, save, load, borrowLimit, fmt, num, niceNum, niceNumSp, num505, money505, niceShort, moneyNice, moneyNiceSp, changeNice, change505, moneyPalmFull, plainNum, arrivalYear, popNum, currency, euroAfter, sumText, prefs: PREFS,
 };
 if (typeof module !== 'undefined') {
   module.exports = API;
