@@ -33,6 +33,7 @@ async function chat() {
       const c = await p.locator('#chat301 canvas.wd75').boundingBox(); await p.mouse.click(c.x + c.width * 10 / 250, c.y + c.height / 2); await p.waitForTimeout(200); must(!await p.locator('#chat301').count(), 'the window stays open');
     }
     for (let i = 0; i < 8; i++) { if (!(await p.evaluate(() => { const c = document.querySelector('#msg .card'); if (c) c.click(); return !!c; }))) break; await p.waitForTimeout(250); }
+    if (skin === 'w95') { await p.click('#w95chat .clog'); const c = await st(); await p.keyboard.press('Shift+T'); await p.waitForTimeout(700); must(await st() === c, 'Shift+T acts with the Chat window active'); await p.evaluate(() => document.activeElement.blur()); }
     const b = await st(); await p.keyboard.press('Shift+T'); await p.waitForTimeout(1200); must(await st() !== b, 'Shift+T does not end the turn: ' + b);
     console.log(fails.length ? 'FAIL' : 'ok  ', skin + '/' + rules, takes ? '(note)' : '', fails.join(' | ')); bad += fails.length; await ctx.close();
   }

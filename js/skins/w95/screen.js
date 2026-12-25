@@ -604,6 +604,7 @@ function chatWindow(bottom) {
   w._idle();
 }
 T.ownChat = chatOn95;
+T.typesToChat = () => { const w = document.getElementById('w95chat'); return !!w && !w.hidden && w.contains(document.activeElement); }; // (while the Chat window is the active one, its lines clicked as well as its field, Shift + a key runs no command: Jake, 25 Dec 2026)
 T.onChat = (bottom) => {
   const n = chatOn95() ? HOCHAT.lines().length : null; if (bottom && n != null && CHAT95.n != null && n > CHAT95.n && !winOpen('chat')) setWin('chat', true); CHAT95.n = n;
   chatWindow(bottom);
@@ -657,7 +658,7 @@ T.mapNames = (sc) => (W95ON() ? zoomIdx(sc) > 0 : sc > 18);
 function markerAt95(f, { s, x, y, ps, mine, view }) {
   const a = A(), g = a && a.G; if (!g) return null;
   const z = view.s / LY, top = y - ps / 2;
-  const here = g.fleets.filter(q => q.star === s.id && q.to == null && !q.sat && (mine ? q.owner === a.ME : q.owner !== a.ME));
+  const here = g.fleets.filter(q => q.star === s.id && q.to == null && (mine ? q.owner === a.ME && !q.sat : q.owner !== a.ME && a.seesFleet(q))); // (another player's satellites count: the mark is for who is there, +0x26)
   const sel = mine && here.find(q => q.id === a.UI.selFleet), pick = sel || here[0];
   if (f !== pick) return null;
   if (z <= 6) return { x: Math.round(x - 4), y: Math.round(y - 3), w: 9, hidden: true };

@@ -4174,7 +4174,7 @@ function incomeBox301() {
   const ch = (which) => { const c = (p.chg && p.chg[which]) || 0, up = c >= 0, n = Math.abs(Math.round(c));
     return which === 'metal' ? fmt(S[up ? 6 : 7] || (up ? '(up %s)' : '(down %s)'), H().niceNum(n)) : fmt(S[up ? 4 : 5] || (up ? '(up $%s)' : '(down $%s)'), H().niceShort(n)); };
   R(ch('metal'), 10);
-  R(rs.interestRow ? rs.interestRow(Math.round(p.oInterest || 0)) : '', 20);
+  R(rs.interestRow ? rs.interestRow(Math.round(p.oInterest || 0), H().currency(g)) : '', 20);
   R(ch('income'), 30);
   q.hline(0, 227, 32); q.vline(225, 0, 33);
   return a.el('section', { class: 'box info12 info301' }, q.c);
@@ -6050,7 +6050,7 @@ function drawStar301(cx, i) {
   if (u < 7 && i.sel) { cx.strokeStyle = '#fff'; cx.lineWidth = 1; cx.strokeRect(r[0] - 2 + 0.5, r[1] - 2 + 0.5, r[2] - r[0] + 3, r[3] - r[1] + 3); }
   if (u > 6) {
     const here = g.fleets.filter(f => f.star === s.id && f.to == null), mine = here.filter(f => f.owner === ME);
-    const sats = mine.filter(f => f.sat).length, others = here.some(f => f.owner !== ME);
+    const sats = mine.filter(f => f.sat).length, others = here.some(f => f.owner !== ME && !f.newThisTurn); // (not one made this year: rs.seesFleet, js/rules-405.js)
     const ship = IMG['dos:s3114'], dy = u < 13 ? 8 : 10, dr = u < 13 ? 9 : 5;
     // (black and white: no picture but a 5 x 5 square painted in qd.gray, at the same two corners: DrawOneBWStarSubProc @1539b0, 4.0.5 @112b46, and the running 3.0.1, 23 Dec 2026)
     const spot = (x0, y0) => { cx.fillStyle = orPat(cx, GRAY, '#fff'); cx.fillRect(Math.round(x0), Math.round(y0), 5, 5); };
