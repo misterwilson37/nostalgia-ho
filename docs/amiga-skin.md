@@ -208,6 +208,16 @@ The German 2.0 (FS-UAE, Kickstart 2.04) with `CLSF-written-by-the-remake.HO!` op
   knob dragged so the map is 51 pixels from its left end): the knob 259 from x 296 in both, and the map and everything left of it
   the same in every pixel; the rest differed only by which window was active (the emulator's map, after the drag; the remake's
   Tech Spending, the remake's scroll having been set by script).
+- **Open for Jake: the 2.1's end of the game** (25 Dec 2026). The two versions end a game differently, and the remake decides it by
+  the language (`checkEliminationA` in `js/rules-amiga.js` asks `G.opts.lang === 'de'`), not by the version, against his rule of
+  24 Dec ("the same different in every language"). The German 2.0 sends no report when a player goes out or wins, and tells the
+  person their win in its requester at the next Zug Ende (`audit/amiga-2.0/windows-25dec/won-told-2090.png`: its own AUTO-2090 file,
+  winner Pilot). The English 2.1 sends the four lines (codes 0x36-0x39, `FUN_0010f364`) and tells a win as it happens (Jake's ks204
+  shots 840-842); a file the 2.0 won it plays on and never tells (`audit/amiga-2.1/windows-25dec/won20-opened-2120.png`, 2120 to
+  2320 seen). The 2.1's German text (the author's 2001 disc) runs the same code. The remake, on that file: the 2.0 skin in German
+  and the 2.1 skin in German give the requester; the 2.0 in English and the 2.1 in English don't. To make it the version's, the
+  ruleset would need to know the version: a second ruleset for the 2.1 (a new entry among the versions) or the skin telling it,
+  which a ruleset may not hear. Not changed; his call.
   The original's 2010 differs from the remake's in its dice only (population +532 against +520 at a full home; this copy's dice
   aren't pinned).
 - **The map at its foot** (`mapfoot.png`): the knob dragged to the
@@ -905,7 +915,7 @@ the title screen. The same file was then opened in the English 2.1.
     the lines that name the version: the info window, the screen title, the credit, and the title bar, "Spaceward Ho! - …" in the
     2.0 and "Spaceward Ho! V2.1 - …" in the 2.1 (the English 1.05's strings; the German 1.05's 24, 117, 569 and 839 on the author's
     2001 disc say the same, `docs/amiga-21.md`, "The author's own discs"). Both play the ruleset `amiga` (the 2.1 changed no rule a
-    game shows). The totals column's changes end at x 233 in both (the 2.0 and the English 2.1 on the emulator), so now in every
+    game shows; ~~not so~~, 25 Dec 2026: the end of the game, "Open for Jake: the 2.1's end of the game", below). The totals column's changes end at x 233 in both (the 2.0 and the English 2.1 on the emulator), so now in every
     language. Checked 24 Dec 2026: the 2.0 in German against the 2.0 on the emulator 11 pixels off as before, the 2.1 in English
     against the 2.1 7 in the panel side as before; the 2.0 and the 2.1 differ by 18,428 to 18,722 pixels in German, English and
     French alike; `tools/ui-lang-audit.js amiga amiga21` ok in all five; `test.js amiga` en, de, fr. ~~The 2.1 in German on the emulator~~ **seen 24 Dec 2026** (the
