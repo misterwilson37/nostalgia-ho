@@ -176,12 +176,18 @@ The German 2.0 (FS-UAE, Kickstart 2.04) with `CLSF-written-by-the-remake.HO!` op
   Close question's with two buttons, sized from its text (`FUN_001079f8`; `askSize`): the window the widest line and 113 by 100 and 13
   for each line more, the text box the line and 21, every button the widest label and 30, centred on the screen rounded down. The same
   in every pixel but 3 (two of the frame's corners and one of Nein's ring, at this window's odd x 187; the Close question sits at an even
-  x). The 2.1's two-line question is sized by the same rule and **not yet seen** on the emulator.
+  x). The 2.1's two-line question, sized by the same rule, is the same too but for the same 3 corner pixels (private
+  `audit/amiga-2.1/windows-25dec/alone21.png`, the same day).
 - **Spielervergleich in 2010** (`compare2010.png`, after Ja): the same in every pixel. Fixed: the axes a column right and a row lower
   (x 86, row 176 of the screen), the ticks across them, the rank words a column off their tick, the names a row under the ticks on whole
   pixels (each at its tick less 1 and half its width rounded up), the face's row rounded down (a tie of two 46 rows down); and Schiffe is
   the ships' strength (CalcShipPower, `HO.compareInfo`), not their count: Rover's 3 Storms (582) over the computer's 7 one-ship fleets
-  (91), the file's own figures (`CLSF-2010-by-the-original.HO!`). The 2.1's chart is drawn by the same rules, not seen with years.
+  (91), the file's own figures (`CLSF-2010-by-the-original.HO!`). The 2.1's Compare Players of 2010 is the same in every pixel too
+  (`audit/amiga-2.1/windows-25dec/compare21-2010.png`).
+- **Open (25 Dec 2026): where the 2.1 puts the map.** With the same file the 2.1 opened with its map away from the galaxy's corner
+  (`open21.png`: Phact, Mizar, Torino, Barsoom) and after the turn moved it to show Alderan (`main21-2010.png`); the 2.0 kept the corner
+  both times, as the remake does for both. The skin's `fitView` comment (the English 2.1 of 23 Dec: the corner on opening, only a zoom
+  or a jump to a star moving it) doesn't cover this; the 2.1's code is to be read.
   The original's 2010 differs from the remake's in its dice only (population +532 against +520 at a full home; this copy's dice
   aren't pinned).
 - **The map at its foot** (`mapfoot.png`): the knob dragged to the
