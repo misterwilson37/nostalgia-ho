@@ -172,6 +172,8 @@ over windows: the port's bug, kept as released 9 Dec, patch `windowsOnTop`), A2 
   checked on a device):** where the sidebar has nothing that takes touches (the totals box, its empty background), the app passes a touch on to
   what is under it (a planet button or satellite there, or the map); the remake's sidebar takes every touch in its box. Checked: the add button
   dragged under the open sidebar draws under it, and a tap there reaches the bars box.
+- **Fixed 25 Dec 2026 (crossover 19):** "Your points…" with another version's rules, and the Auto Play window of 2.0's and 3.0.1's rules, opened as the classic page's windows. Both are dressed in the app's look now (`dress` in
+  `js/skins/ios/ui.js`; Android loads the same file). `tools/skin-rules-check.js` passes: iOS at `phone` with the rules of 1.2, DOS, 3.0.1, 4.0.5, 5.0.5 and the Palm, at `pad` with 1.2, DOS and 5.0.5; Android at `phone` with 1.2, DOS and 3.0.1. The other rulesets weren't run again.
 - **Fixed 30 Nov:** `tools/skin-remake-ios.js` and `tools/skin-endgame.js` set the New Game through the page's hidden form, as real-play does, and the end test answers the app's dialogs; both pass with the iOS and Android skins.
 - ~~**(was) `tools/skin-remake-ios.js` is out of date:**~~ (fixed 30 Nov, the item above) it waits for the page's New Game form, which the iOS skin no longer shows (it fails the same way
   on `main` before these changes).

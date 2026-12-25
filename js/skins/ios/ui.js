@@ -3943,8 +3943,8 @@ window.HOTHEME = {
     const map = { 3110: 'icon0-selected', 3162: 'icon1-selected', 3150: 'planet_0', 4011: 'icon3-selected', 3100: 'icon5-selected', 3101: 'icon6-selected', 3102: 'icon7-selected', 3103: 'icon8-selected', 3104: 'icon9-selected' }, im = IMG[P + map[m[1]]];
     return im && im.complete && im.naturalWidth ? im : null;
   },
-  // (the remake's own online windows are dressed too, in every ruleset: the account has no screen in the app)
-  dress(win, title) { const own = /^(Account|Account saves)$/.test(title || ''); if (!dressNext && !own) return; win.classList.add('ios-remake'); win.setAttribute('data-remake', 'dressed:' + (dressNext || String(title).toLowerCase().replace(/\s+/g, ''))); dressNext = null; },
+  // (windows the app has no screen for are dressed too, in every ruleset: the account's, the points', 2.0's and 3.0.1's Auto Play)
+  dress(win, title) { const own = /^(Account|Account saves|Your points|Auto Play)$/.test(title || ''); if (!dressNext && !own) return; win.classList.add('ios-remake'); win.setAttribute('data-remake', 'dressed:' + (dressNext || String(title).toLowerCase().replace(/\s+/g, ''))); dressNext = null; },
   // the remake's own plain "Are you sure?" box for a ruleset the app has no question for: the app's message box with the check and the cross (the button words of a ruleset's own alert are not shown)
   confirm(text, yes, labels) {
     const a = A(); if (!a || !a.G || /^(ios|android)$/.test(a.G.rules || '') || typeof text !== 'string') return false;
