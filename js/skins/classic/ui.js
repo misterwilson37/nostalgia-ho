@@ -2276,6 +2276,9 @@ function renderMsg0() {
     const sysBeep = HO.rules(G).sysBeep || !!(T.sysBeep && T.sysBeep(G)); // (a skin may be the program's: Mac 2.0.1's PlayAnnounceSound beeps, its skins say so)
     const wl = HO.rules(G).welcome, credit = sysBeep && Array.isArray(wl) && wl.some(w => w[0] === m.text);
     const lostColony = sysBeep && HO.report20Kind && HO.report20Kind(m.text) === 1009; // (a colony destroyed, a battle too, is 2001, the bad news, in both tables)
+    // (T.soundAfterBox, 5.0.5: the report's action runs before its sound, so a win's or a loss's is heard when its box has closed)
+    const late = T.soundAfterBox && !hush && sound && !UI.modal && (winReport(m) && winPending() || lostReport(m) && !m.lostSeen) ? sound : 0;
+    if (late) hush = true;
     if (hush || credit || (sysBeep && !lostColony && (m.battle || m.won != null))) { /* silent */ }
     else if (sysBeep && !(sound && A.snd[sound])) beep();
     else if (sound) Sound.play(sound);
@@ -2317,9 +2320,9 @@ function renderMsg0() {
     box.append(card);
     card.focus({ preventScroll: true });
     // the winner's report opens the version's You Won window as it comes up, then the rank window and Name a Star (rs.youWon)
-    if (winReport(m) && winPending() && !UI.modal) openWinWindows(() => { if (card.isConnected) card.focus({ preventScroll: true }); });
+    if (winReport(m) && winPending() && !UI.modal) openWinWindows(() => { if (late) Sound.play(late); if (card.isConnected) card.focus({ preventScroll: true }); });
     // the eliminated player's report opens the version's You Lost window as it comes up (rs.youLost)
-    if (lostReport(m) && !m.lostSeen && !UI.modal) { m.lostSeen = true; save(); openYouLost(() => { if (card.isConnected) card.focus({ preventScroll: true }); }); }
+    if (lostReport(m) && !m.lostSeen && !UI.modal) { m.lostSeen = true; save(); openYouLost(() => { if (late) Sound.play(late); if (card.isConnected) card.focus({ preventScroll: true }); }); }
     return;
   }
   // online: once this player's orders are in (or they have no turn), who the turn waits for
@@ -6012,12 +6015,13 @@ function msgIconEl(m) {
 }
 // what a report does when it is picked from the list (1.2's ClickInReportWindow: its star selected and centred, DoMessageAction)
 function reportAction(m) {
-  if (T.reportTap) { const lk = originalLook(m); T.reportTap(m, lk ? lk.id : null, lk); }
+  const tap = () => { if (T.reportTap) { const lk = originalLook(m); T.reportTap(m, lk ? lk.id : null, lk); } }, after = T.soundAfterBox && (winReport(m) && (winPending() || youWonWords()) || lostReport(m)) ? tap : null;
+  if (!after) tap();
   // (T.reportSelects, -[MessageNode doReportAction:game:] 0x1000137cc: a report with a star selects and shows it first, a battle's too)
   if (T.reportSelects && m.star != null && G.stars[m.star]) { UI.sel = m.star; UI.selFleet = null; centerOn(m.star); renderPanel(); draw(); }
-  if (winReport(m) && winPending()) { openWinWindows(() => renderMsg()); return; }
-  if (winReport(m) && youWonWords()) { openYouWon(); return; }
-  if (lostReport(m)) { openYouLost(); return; }
+  if (winReport(m) && winPending()) { openWinWindows(() => { renderMsg(); if (after) after(); }); return; }
+  if (winReport(m) && youWonWords()) { openYouWon(after); return; }
+  if (lostReport(m)) { openYouLost(after); return; }
   if (m.battle) { openBattle(m.battle); return; }
   // (5.0.5's FUN_10060580, report 1099 "The amount of energy emanating from %s suggests a big battle just took place.": clicked, it says
   // STR# 6004 #29, "Sorry, but you have no detailed information about the battle. All you know was that it was big.")

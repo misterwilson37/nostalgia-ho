@@ -1405,7 +1405,7 @@ function closeUp(w) { if (w.hidden) return; for (const t of w.querySelectorAll('
 // The sounds, from the program (25 Dec 2026). A report's plays as the bubble turns to it (FUN_1009bbc4, FUN_1009cff0), with no click for the one put away; the report the bubble opens with, after a
 // turn or in an opened game, is silent (FUN_1009c0d0 only draws it); a report clicked in the Message History plays its own (FUN_100b9254).
 T.quietNext = true;
-T.wonQuiet = true; // (FUN_100967c0, the You Won box, makes no sound: the report's 7021 is the one)
+T.soundAfterBox = true; T.wonQuiet = true; // (FUN_100967c0, the You Won box, makes no sound: the report's 7021 is the one)
 { const was = T.messageLook; T.messageLook = (m, l, ctx) => { const t = Object.assign({}, l, (was && was(m, l, ctx)) || {}); if (ctx && ctx.moved === false) t.silent = true; return t; }; }
 { const was = T.reportTap; T.reportTap = (m, id, look) => { if (was) was(m, id, look); const s = look ? look.sound : /^Year \d+:/.test(m.text || '') ? 7001 : m.sound; if (s) A().Sound.play(s); }; }
 // The turn's end (FUN_100659ec): 7000 while Auto Play is on, or with two people or more when the turn took over a second (61 ticks); a person alone hears nothing. Auto Play stopped by something

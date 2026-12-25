@@ -51,7 +51,14 @@ const SKIPS = '3f7 3f8 3fe 3ff 400 401 402 404 405 406 407 408 437 43a 473 480 4
     // the win: the report turned to, its You Won window with it, and one sound
     const won = await p.evaluate(async () => { const A = HOAPI, G = A.G, wait = (ms) => new Promise(r => setTimeout(r, ms)); const g0 = HO.save(G); A.closeModal(); G.over = true; G.winner = A.ME; G.winners = [A.ME]; G.winYear = G.year; G.conqueredSeen = false;
       const m = { text: 'Congratulations! You won a 12 difficulty game and have earned 12 master points.', big: 'p3030', won: true, icon: 'm9035' }; A.UI.inbox = [{ text: 'Year 2010:', icon: 'm9024' }, m]; A.UI.msgIdx = 0; A.renderMsg(); window.__pl.length = 0; document.querySelector('#msg .card').click(); await wait(700);
-      const r = { pl: window.__pl.slice(), up: !!document.querySelector('.scrim, .ios-gscrim, .modal') }; return r; });
+      const r = { up: !!document.querySelector('.scrim, .ios-gscrim, .modal'), early: window.__pl.slice() }; for (let k = 0; k < 9 && document.querySelector('.scrim'); k++) { A.closeModal(); await wait(60); } r.pl = window.__pl.slice(); return r; });
+    if (mac) line('  while its window is up', [], won.early);
+    // the loss, turned to and picked from the list: its sound once, after its box in 5.0.5
+    const lost = await p.evaluate(async () => { const A = HOAPI, G = A.G, wait = (ms) => new Promise(r => setTimeout(r, ms)), R = {}; G.over = false; G.winner = -1; G.winners = null; const mk = () => ({ text: 'You have just been eliminated from the game.', big: 'p3040', icon: 'm9036' });
+      const shut = async () => { for (let k = 0; k < 9 && document.querySelector('.scrim, .ios-gscrim'); k++) { A.closeModal(); await wait(60); } };
+      await shut(); A.UI.inbox = [{ text: 'Year 2010:', icon: 'm9024' }, mk()]; A.UI.msgIdx = 0; A.renderMsg(); window.__pl.length = 0; document.querySelector('#msg .card').click(); await wait(400); R.up = !!document.querySelector('.scrim, .ios-gscrim'); R.early = window.__pl.slice(); await shut(); R.pl = window.__pl.slice();
+      window.__pl.length = 0; A.reportAction(mk()); await wait(200); R.early2 = window.__pl.slice(); await shut(); R.pl2 = window.__pl.slice(); return R; });
+    line('You Lost, turned to', [2001], lost.pl); line('You Lost, picked from the list', [2001], lost.pl2); if (!lost.up) out.push('no You Lost window came up'); if (mac) line('You Lost, while its window is up', [[], []], [lost.early, lost.early2]);
     line('You Won, the report and its window', [7021], won.pl); if (!won.up) out.push('no You Won window came up');
     const run = async (kind, f, ms) => { const q = await open(skin, rules, kind === 'two' ? 2 : 1, out); const r = await q.evaluate(f); await q.close(); return r; };
     // Auto Play for three turns with nothing to stop it: 7000 at each turn's end; then stopped by something interesting: 7007, no 7000
