@@ -30,7 +30,7 @@ const [skin, rules] = process.argv.slice(2).filter(a => !a.startsWith('--')), op
           if (document.querySelector('.scrim, .ios-gscrim')) await clear(); }
           if (stuck) break; R.n += k; R.ms += performance.now() - t; await wait(5); await clear();
           const y = A.G.year; A.G.players[A.ME].auto = true; t = performance.now(); const e = document.querySelector('#msg .clock') || document.querySelector('#msg button'); if (e) e.click(); else A.doEndTurn();
-          for (let w = 0; w < 400 && A.G.year === y; w++) { await wait(5); if (w === 100 && A.G.year === y) { await clear(); A.doEndTurn(); } } await new Promise(q => requestAnimationFrame(q)); T.push(performance.now() - t); A.G.players[A.ME].auto = false;
+          for (let w = 0; w < 1200 && A.G.year === y; w++) { await wait(5); if (w < 600) { const q = [...document.querySelectorAll('.scrim button')].find(x => x.textContent.trim() === 'Continue'); if (q) q.click(); } /* (3.0.1's "do you want to play alone") */ if (w === 600 && A.G.year === y) { await clear(); A.doEndTurn(); } } await new Promise(q => requestAnimationFrame(q)); T.push(performance.now() - t); A.G.players[A.ME].auto = false;
           if (A.G.year === y) { stuck = y + ': ' + document.querySelector('#msg').textContent.slice(0, 100) + ' | ' + [...document.querySelectorAll('.win, .ios-gdlg')].map(x => x.textContent.slice(0, 100)).join(' | '); break; }
         }
         T.sort((a, b) => a - b); if (window.gc) window.gc(); let store = 0; for (let i = 0; i < localStorage.length; i++) store += localStorage.key(i).length + localStorage.getItem(localStorage.key(i)).length; const G = A.G;
