@@ -996,6 +996,24 @@ html.amiga .am-abtn2 { left: calc(94 * var(--u)); top: calc(76 * var(--v)); widt
 html.amiga .am-abtn2 .am-btn { top: 0; }
 html.amiga .am-abtn2 .am-btn:nth-child(1) { left: 0; width: calc(80 * var(--u)); }
 html.amiga .am-abtn2 .am-btn:nth-child(2) { right: 0; width: calc(80 * var(--u)); }
+/* the requester of kind 1 (FUN_001080ca: the question mark, image 539, and Ja, Nein, Abbruch; Schließen with something changed,
+   the emulator's q-17, 25 Dec 2026): the picture at its own 51 x 51 in a recessed frame, the text panel, three buttons 110 apart */
+html.amiga .win.am-walert.am-wask3 { width: calc(392 * var(--u)); height: calc(126 * var(--v)); }
+html.amiga .am-wask3 .am-apic { left: calc(10 * var(--u)); top: calc(10 * var(--v)); width: calc(55 * var(--u)); height: calc(53 * var(--v)); box-sizing: border-box; padding: calc(1 * var(--v)) calc(2 * var(--u)); background: transparent; box-shadow: inset calc(2 * var(--u)) calc(1 * var(--v)) 0 #000, inset calc(-2 * var(--u)) calc(-1 * var(--v)) 0 #fff; }
+html.amiga .am-wask3 .am-atext { left: calc(75 * var(--u)); top: calc(10 * var(--v)); width: calc(300 * var(--u)); height: calc(60 * var(--v)); }
+html.amiga .am-wask3 .am-abtn2 { left: calc(75 * var(--u)); top: calc(79 * var(--v)); width: calc(298 * var(--u)); }
+html.amiga .am-wask3 .am-abtn2 .am-btn { width: calc(78 * var(--u)); right: auto; }
+html.amiga .am-wask3 .am-abtn2 .am-btn:nth-child(2) { left: calc(110 * var(--u)); }
+html.amiga .am-wask3 .am-abtn2 .am-btn:nth-child(3) { left: calc(220 * var(--u)); }
+html.amiga .am-wask3 .am-abtn2 .am-btn { height: calc(19 * var(--v)); }
+html.amiga.os-workbench .win.am-wask3 > .wbody { border-right-width: calc(3 * var(--u)); border-bottom-width: calc(2 * var(--v)); }
+html.amiga .am-wask3 .am-atext p { position: relative; left: calc(4 * var(--u)); top: calc(5 * var(--v)); }
+html.amiga .am-wask3 .am-alert { background-position: calc(1 * var(--u)) 0; box-shadow: inset calc(2 * var(--u)) calc(1 * var(--v)) 0 #000; }
+html.amiga.os-workbench .win.am-wask3 > .wtitle::after { right: 0; }
+html.amiga .am-wask3 .am-apic::before, html.amiga .am-wask3 .am-apic::after { content: ''; position: absolute; width: calc(1 * var(--u)); height: calc(1 * var(--v)); background: #fff; }
+html.amiga .am-wask3 .am-apic::before { right: 0; top: 0; }
+html.amiga .am-wask3 .am-apic::after { left: calc(1 * var(--u)); bottom: 0; }
+html.amiga .am-wask3 .am-gad.am-depth { background-image: var(--am-depth-a) !important; }
 /* the saving panel over the star panel (capture 31): "Neuer Spielstand wird gespeichert", "Speichern der Galaxis", a red bar and its percentage */
 html.amiga .am-saving { position: absolute; left: 0; top: calc(15 * var(--v)); width: calc(241 * var(--u)); height: calc(98 * var(--v)); box-sizing: border-box; background: var(--am-grey); z-index: 40; pointer-events: none; border-bottom: calc(1 * var(--v)) solid #000; }
 html.amiga .am-sttl { height: calc(14 * var(--v)); padding: 0 calc(3 * var(--u)); white-space: nowrap; border-bottom: calc(1 * var(--v)) solid #000; }
