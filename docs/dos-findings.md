@@ -399,8 +399,8 @@ log scale. Which list is on the left: Mac 2.0.1 (`DoOneBattle @d07d0`, `DrawOneG
 
 See `docs/open-questions.md` (2.0 section). Not implemented, by choice or not yet:
 
-- Several human players: 2.0 joins humans one at a time with passwords; the remake's hot
-  seat takes turns on one computer instead.
+- ~~Several human players: 2.0 joins humans one at a time with passwords; the remake's hot
+  seat takes turns on one computer instead.~~ (Name and password are asked as in the original since 24 Dec 2026: `docs/game-file-20.md`, "Who is playing"; people still join in New Game.)
 - ~~2.0's Send Message window (`SENDMESSAGEDLGPROC`)~~ (built since: js/rules-dos.js `canned20`, `chatLimit: 10`; js/skins/dos/ui.js `chatDos`; 7 Dec audit). (Built since: the Explored Planets list,
   `LISTSTARSDLGPROC`/`FUN_1070_0033`, dialog 17, as `rs.exploredList`, and the Options
   menu's polling time, battle speed, Show Event Messages and Review Announced Battles,
@@ -801,7 +801,7 @@ no picture for is drawn with the classic art; that covers:
 - most message pictures.
 
 The rows below say what 2.0 itself does (from `WINHO.EXE`). Where that differs from what
-the skin currently draws, the row says so; the skin hasn't been changed to match yet.
+the skin drew at the time, the row says so. (History: the skin has been rebuilt since, `docs/dos20-findings.md` and `docs/status-win31.md`, both audits 0 gaps.)
 
 ### Planets and faces
 

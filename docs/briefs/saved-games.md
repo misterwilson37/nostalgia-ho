@@ -11,8 +11,8 @@ every field is compared, until the remake is as close to the originals in as man
 |---|---|---|---|
 | Mac 1.0 | no program exists | | |
 | Mac 1.2F | yes | yes | **178, all the same** |
-| Mac 2.0.1 | yes | yes | **272, all the same** |
-| DOS 2.0 | yes | yes | **220, all the same** (24 Dec 2026) |
+| Mac 2.0.1 | yes | yes | **272, all the same**; 63 more on a network |
+| DOS 2.0 | yes | yes | **234, all the same** (24 Dec 2026) |
 | Windows 2.0 | yes | yes | **236, all the same** (24 Dec 2026) |
 | Amiga 2.0, 2.1 | yes, but the remake's own reports and battles aren't written | yes | no |
 | Mac 3.0.1 | yes | yes | **261, all the same** |
