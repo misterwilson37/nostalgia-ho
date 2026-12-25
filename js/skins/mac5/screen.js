@@ -212,6 +212,7 @@ T.menus = (menus, ho) => {
     ho.unshift([lab('About Spaceward Ho!…'), () => aboutWindow()], own('Rank History…', 'Rank history…'), own('Preferences…', 'Preferences…', ','), ['-'], os('Services', '▸'), ['-'], os('Hide Spaceward Ho!', 'H'), os('Hide Others', '⌥⌘H'), os('Show All'), ['-'],
       own('Quit Spaceward Ho!', 'Quit to title', 'Q'), ['-']);
   }
+  if (ho) { const i = ho.findIndex(x => x[0] === 'Help tips'), it = ['Chat line', chatLineTick, chatMayHide, () => A().Prefs.chatLine !== false]; if (i < 0) ho.push(it); else ho.splice(i, 0, it); }
   for (const m in menus) for (const it of menus[m]) {
     if (typeof it[0] !== 'string') continue;
     if (KEYS[it[0]]) it[5] = KEYS[it[0]];
@@ -1171,7 +1172,7 @@ function mid505(b, w) {
 // (lavender, shots 008 and 034: (153, 153, 248) with its lighter left and darker right edge) and both arrows together at the end, as
 // Appearance's "smart scrolling" draws them (shot 008: the horizontal bar's arrows at 975 and 990, the vertical's at 700 and 720).
 const BAR = 15; // (its black line and 14)
-T.mapInset = () => (de.classList.contains('m5win') ? [BAR * (M5.s || 1), (BAR + 1 + (chatOn() ? CHATH : 0)) * (M5.s || 1)] : [0, 0]); // (and a black row above the map, #mapwrap's border)
+T.mapInset = () => (de.classList.contains('m5win') ? [BAR * (M5.s || 1), (BAR + 1 + (chatShown() ? CHATH : 0)) * (M5.s || 1)] : [0, 0]); // (and a black row above the map, #mapwrap's border)
 const SB = { h: null, v: null };
 const mapBox = () => { const a = A(), m = a && a.map && a.map(); return m ? [m.w, m.h] : [0, 0]; };
 function scrollBar(vertical) {
@@ -1232,9 +1233,13 @@ T.afterDraw = () => {
 const CHATH = 59, HC = () => window.HOCHAT;
 const chatOn = () => { const a = A(); return !!(a && a.G && de.classList.contains('m5win') && HC() && HC().on()); };
 T.ownChat = chatOn;
+// (people who share one computer may put the strip away, for the map's rows and the Shift shortcuts: "Chat line" in the Ho! menu, a modern convenience; Jake, 25 Dec 2026. Online it always shows)
+const chatMayHide = () => { const a = A(); return chatOn() && mapOn() && !a.G.online && !!(a.G.opts && a.G.opts.modern); };
+const chatShown = () => chatOn() && !(chatMayHide() && A().Prefs.chatLine === false);
+function chatLineTick() { const a = A(); a.Prefs.chatLine = a.Prefs.chatLine === false; a.savePrefs(); chatStrip(); a.renderPanel(); }
 // (whatever is typed goes to the strip, so a capital that begins a line runs no command: the Shift shortcuts are off in a game with it, and the page says so once: Jake, 25 Dec 2026)
-T.typesToChat = () => chatOn() && de.classList.contains('m5chat');
-T.chatNoteWords = ['Shift shortcuts are off in a game with chat', 'Whatever you type goes to the chat line, capitals too. With the Shift shortcuts on, the T that begins a message would end your turn.', 'Use the menus, or ⌘ or Ctrl + the key.'];
+T.typesToChat = () => chatShown() && de.classList.contains('m5chat');
+Object.defineProperty(T, 'chatNoteWords', { configurable: true, get: () => ['Shift shortcuts are off in a game with chat', 'Whatever you type goes to the chat line, capitals too. With the Shift shortcuts on, the T that begins a message would end your turn.', 'Use the menus, or ⌘ or Ctrl + the key.', ...(chatMayHide() ? ['If you share this computer and don’t need the chat, untick Chat line in the Ho! menu: the Shift shortcuts come back.'] : [])] });
 function chatShow(bottom) {
   const box = document.getElementById('m5chat'); if (!box) return;
   const pane = box.querySelector('.m5cpane'), L = HC().lines();
@@ -1258,7 +1263,7 @@ function chatPopup(sel) {
 function chatSend(inp) { const t = inp.value; if (!t) return; inp.value = ''; HC().send(t, (x) => { if (!inp.value) inp.value = x; }); }
 let chatWho = null; // (whose turn the field was last drawn in)
 function chatStrip() {
-  const wrap = document.getElementById('mapwrap'), on = mapOn() && chatOn(); let box = document.getElementById('m5chat');
+  const wrap = document.getElementById('mapwrap'), on = mapOn() && chatShown(); let box = document.getElementById('m5chat');
   if (de.classList.contains('m5chat') !== on) { de.classList.toggle('m5chat', on); setTimeout(() => A().resize()); } // (the map gives up its rows, or has them back)
   if (!on) { if (box) box.remove(); return; }
   const a = A(), who = (a.G.gameId || a.G.seed) + '|' + a.ME; if (chatWho !== who) { chatWho = who; if (box) box.querySelector('.m5cin').value = ''; } // (another person's turn: nothing of the last one's shows)

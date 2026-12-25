@@ -200,6 +200,7 @@ const Prefs = { celsius: false, temp: null, important: false, review: null, hint
   shortcutNote: true,
   // "Shift shortcuts are off while the Chat Window is open", once a visit; false = "Don't show this again"
   chatShiftNote: true,
+  chatLine: true, // (5.0.5's chat strip, where people share one computer: js/skins/mac5/screen.js)
   // Shift + a command's key runs the command (the Ho! menu's "Shift + key runs commands"); off, a Shifted letter only picks a star where letters do
   shiftKeys: true };
 try { const s = JSON.parse(localStorage.getItem('ho5.prefs') || '{}'); if (s.sound === false) Sound.on = false; if (s.music) Sound.music = true; for (const k in Prefs) if (s[k] != null) Prefs[k] = s[k];
@@ -6036,7 +6037,7 @@ const menuDim = (k) => { const D = G && HO.rules(G).menuDimmed; return !!(D && G
 // ----- the Ho menu: this version, skin, sounds, modern conveniences -----
 // Each version plays as it was released; the conveniences a player may add
 // are choices here, and can be changed in the middle of a game.
-const MODERN_TEXT = 'Modern conveniences: automatic routes, fleet route lines kept on the map after you let go, the map follows the news, written battle reports, Game Info in the DOS and Windows 3.1 Window menu, answering a question by typing yes or no, playing a game on by another version’s rules, the page darkened behind a window, no name or password asked for when a game is opened or passed on, smooth zoom (the map glides between its zoom steps, and a trackpad or a pinch zooms freely), the iOS and Android fleets list scrolled by the mouse wheel or a trackpad, a New type… button in the Amiga’s Ship Building window, and in the games with map scroll bars dragging the map with the mouse and the wheel zoom (not in the original games)';
+const MODERN_TEXT = 'Modern conveniences: automatic routes, fleet route lines kept on the map after you let go, the map follows the news, written battle reports, Game Info in the DOS and Windows 3.1 Window menu, answering a question by typing yes or no, playing a game on by another version’s rules, the page darkened behind a window, no name or password asked for when a game is opened or passed on, smooth zoom (the map glides between its zoom steps, and a trackpad or a pinch zooms freely), the iOS and Android fleets list scrolled by the mouse wheel or a trackpad, a New type… button in the Amiga’s Ship Building window, a Chat line tick in the Ho! menu that puts 5.0.5’s chat line away when people share one computer, and in the games with map scroll bars dragging the map with the mouse and the wheel zoom (not in the original games)';
 function setModern(on) { if (!G) return; G.opts.modern = !!on; save(); renderPanel(); draw(); dimPops(); }
 // Full Hoedown (G.opts.hoedown, js/hoedown.js): Delta Tao's own jokes at
 // their most, never the play; chosen at New Game ("ho5.hoedown") and in the
