@@ -1539,11 +1539,12 @@ const typed = { s: '', t: 0 };
 document.addEventListener('keydown', (e) => {
   const a = A(), g = G();
   if (V3 || !a || !g || !own() || a.UI.modal || document.querySelector('.scrim') || e.metaKey || e.ctrlKey || e.altKey || /^(INPUT|SELECT|TEXTAREA)$/.test(e.target.tagName) || (e.shiftKey && a.shiftItem && a.shiftItem(e))) return; // (Shift + a command's key runs the command)
-  if (e.key === 'Tab') {
+  if (e.key === 'Tab') { // (the page's own from a bar or button the keyboard is on, with Shift, and where there is no other fleet to go to: tabPage)
+    if (tabPage(e)) { if (e.target === document.body) e.stopImmediatePropagation(); return; }
     const s = selStar(); if (!s) return;
-    e.preventDefault(); e.stopImmediatePropagation();
     const fs = a.fleetOrder(g.fleets.filter(f => f.owner === a.ME && f.star === s.id && f.to == null));
-    if (!fs.length) return;
+    e.stopImmediatePropagation(); if (!fs.length || (fs.length === 1 && fs[0].id === a.UI.selFleet)) return;
+    e.preventDefault();
     const i = fs.findIndex(f => f.id === a.UI.selFleet);
     a.UI.selFleet = fs[(i + 1) % fs.length].id; a.renderPanel(); a.draw();
     return;
@@ -3686,6 +3687,41 @@ function vbars(q, x0, y0, vals, kind, names, toPix, geo) {
   });
   q.hline(d4, d4 + GP, d5 + 1);
 }
+// The bars without a mouse (the remake's own, as keyBars301 below and 1.0's keys10; nothing to see but the ring round the one that has the keyboard; 25 Dec 2026, Crossover 37): a slider over
+// each bar in L ({ x, y, w, h, vert, frac, label }, null: a finished part, none), which a screen reader speaks. An arrow presses the bar a twentieth of its length further on and lets go
+// there, so the pane's own click code moves it by the version's rule, and the bar keeps the keyboard. page(d): Page Up and Down, where more bars than show.
+function keys12(c, id, W, H1, L, page) {
+  const a = A(), wrap = a.el('div', { class: 'kw12' }, c);
+  const back = (i) => { const all = document.querySelectorAll(`[data-kbar12^="${id}:"]`), n = document.querySelector(`[data-kbar12="${id}:${i}"]`) || all[all.length - 1]; if (n) n.focus({ preventScroll: true }); };
+  L.forEach((b, i) => {
+    if (!b) return;
+    const pct = Math.round(b.frac * 100), n = a.el('div', { class: 'kbar12', role: 'slider', tabindex: 0, 'data-kbar12': id + ':' + i, 'aria-label': b.label, 'aria-valuemin': 0, 'aria-valuemax': 100, 'aria-valuenow': pct, 'aria-valuetext': pct + '%', 'aria-orientation': b.vert ? 'vertical' : 'horizontal',
+      style: `left:${100 * (b.x - 2) / W}%;top:${100 * (b.y - 2) / H1}%;width:${100 * (b.w + 4) / W}%;height:${100 * (b.h + 4) / H1}%` });
+    n.addEventListener('keydown', (e) => {
+      if (e.ctrlKey || e.metaKey || e.altKey) return;
+      const d = { ArrowRight: 0.05, ArrowUp: 0.05, ArrowLeft: -0.05, ArrowDown: -0.05 }[e.key], pg = { PageDown: 1, PageUp: -1 }[e.key];
+      if (pg && page) { e.preventDefault(); e.stopPropagation(); page(pg); back(i); return; }
+      if (d == null) return;
+      e.preventDefault(); e.stopPropagation();
+      const f = Math.max(0, Math.min(1, b.frac + d)), r = c.getBoundingClientRect();
+      const h = b.vert ? b.x + b.w / 2 : b.x + f * b.w, v = b.vert ? b.y + b.h * (1 - f) + 0.01 : b.y + b.h / 2; // (the upright bars measure from the top, floored)
+      const at = { clientX: r.left + h * r.width / W, clientY: r.top + v * r.height / H1, bubbles: true, button: 0, buttons: 1, isPrimary: true, pointerId: 1, pointerType: 'mouse' };
+      c.dispatchEvent(new PointerEvent('pointerdown', at)); window.dispatchEvent(new PointerEvent('pointerup', Object.assign({}, at, { buttons: 0 })));
+      back(i);
+    });
+    wrap.append(n);
+  });
+  return wrap;
+}
+// Tab is the program's next fleet, and the page's own while the keyboard is on something of the page's (a button or a bar reached by keys, not one left lit by a click): KEYON
+const KEYON = { key: false, on: false };
+document.addEventListener('pointerdown', (e) => { if (e.isTrusted) { KEYON.key = false; KEYON.on = false; } }, true);
+document.addEventListener('keydown', (e) => { if (e.isTrusted) KEYON.key = true; }, true);
+document.addEventListener('focusin', () => { KEYON.on = KEYON.key; }, true);
+const tabPage = (e) => { const t = e.target, on = KEYON.on && t !== document.body && !(t.closest && t.closest('#msg .card')), c = on && getSelection();
+  // (Firefox's Tab goes on from the page's caret, which a panel drawn afresh leaves at its top: from the second bar it went back to the first, round and round. So the caret is put where the keyboard is)
+  if (c && c.isCollapsed) c.collapse(t, 0);
+  return e.shiftKey || on; };
 // which bar a point is on, and its value from the height (DoVBarClick)
 function vbarHit(x0, y0, n, pt, geo) { const BW = (geo && geo.b) || 18, GP = (geo && geo.g) || 9, i = Math.floor((pt.h - x0 - GP) / (GP + BW)), off = (pt.h - x0 - GP) - (GP + BW) * i; return i >= 0 && i < n && off >= 0 && off < BW && pt.v >= y0 - 2 && pt.v <= y0 + 52 ? i : -1; }
 // the share set on one bar, the rest spread over the others that are not finished, in proportion (equally when they are all 0)
@@ -3735,7 +3771,7 @@ function beepOn(q, when) { if (!V3 && !window.HOMAC10) q.c.addEventListener('poi
 function planetBox12(old) {
   const a = A(), g = G(), p = a.me(), s = a.UI.sel != null ? g.stars[a.UI.sel] : null, rs = H().rules(g), W = planetWords(g);
   const q = qdCanvas(226, 68, s ? s.name : '');
-  const box = a.el('section', { class: 'box planet12' }, q.c);
+  const box = a.el('section', { class: 'box planet12' }, q.c); let kb = null;
   beepOn(q, () => !!s && s.owner !== a.ME); // (yours: DoVBarClick)
   if (s) {
     q.text(s.name, 0, 11, SYS12, { center: 43 });
@@ -3757,7 +3793,7 @@ function planetBox12(old) {
         const vals = colonyBars(s, p);
         if (vals[0] >= 0 || vals[1] >= 0) {
           const draw = () => { q.rect(90, 0, 225, 66, '#fff'); vbars(q, 100, 2, colonyBars(s, p), 1, [W.terra || 'Terra', W.mine || 'Mine', W.prod || 'Prod']); };
-          draw();
+          draw(); kb = vals.map((v, i) => v < 0 ? null : { x: 109 + 27 * i, y: 2, w: 18, h: 50, vert: true, frac: Math.trunc(50 * v / 1000) / 50, label: [W.terra || 'Terra', W.mine || 'Mine', W.prod || 'Prod'][i] });
           dragBars(q, 100, 2, () => colonyBars(s, p), 1, (v, end) => { if (v) { if (!rs.dragColonyBar) setColonyBars(s, v); draw(); } if (end) { a.save(); a.renderPanel(); } }, null, null, rs.dragColonyBar ? (i, v) => rs.dragColonyBar(g, p, s, i, v) : null);
         } else { // (both parts finished: the queue in place of the bars, "En cours:" and up to three MakeFleetDescription lines, or "Néant.")
           q.text(W.queued || 'En cours:', 100, 10);
@@ -3772,6 +3808,7 @@ function planetBox12(old) {
   q.hline(0, 226, 65); q.hline(0, 226, 67); q.vline(225, 0, 68);
   // (a double click on your colony opens Build Ships, as on the map: ClickInPlanetRect)
   if (s && s.owner === a.ME) q.c.addEventListener('dblclick', () => a.openBuild(s.id));
+  if (kb) box.append(keys12(q.c, 'colony', 226, 68, kb));
   return box;
 }
 // the fleets box (DrawFleetRect @c4c6c, DrawSelectedFleetInfo @c4f7e, DrawOneFleet @c4e3a): 226 x 62; the selected fleet's two
@@ -3872,7 +3909,7 @@ function techBox12() {
   dragBars(q, x0, 15, vals, 2, (v, end) => { if (v) draw(); if (end) { a.save(); a.renderPanel(); } }, fromPix, geo, (i, v) => { H().rules(g).dragTech(g, p, keys[i], v); return vals(); }); // (DoVBarClick kind 2: rs.dragTech)
   beepOn(q, (pt) => pt.h < 80 || pt.v < 15);
   if (rad) q.c.classList.add('remake12');
-  const tb = titleBar12(bw), box = a.el('section', { class: 'box tech12', 'aria-label': W.head }, tb, q.c);
+  const tb = titleBar12(bw), box = a.el('section', { class: 'box tech12', 'aria-label': W.head }, tb, keys12(q.c, 'tech', bw, 96, vals().map((v, i) => ({ x: x0 + (rad ? 8 + 22 * i : 9 + 27 * i), y: 15, w: rad ? 14 : 18, h: 50, vert: true, frac: (v <= 0 ? 0 : toPix(v)) / 50, label: names[i] }))));
   if (a.winDrag) a.winDrag(box, tb, WINKEY12 + 'tech'); // (a windoid: its title bar moves it, HandleMouseDown's inDrag; classic ui.js winDrag)
   return box;
 }
@@ -4086,7 +4123,7 @@ function lowBox12(B) {
     window.addEventListener('pointermove', later2); window.addEventListener('pointerup', up); set(ev);
   });
   wheel12(q.c, (n, ev) => { const pt = q.at(ev); scroll(pt.h < 79 ? 'pTop' : 'bTop', n); });
-  let box = a.el('section', { class: 'box low12c' }, q.c);
+  let box = a.el('section', { class: 'box low12c' }, keys12(q.c, 'budget', 226, HT, tb, (d) => scroll('bTop', d * brow)));
   return box;
 }
 

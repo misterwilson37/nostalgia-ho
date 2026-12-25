@@ -138,3 +138,5 @@ the computer plays for: 106 turns more, 272 in all, every one exact now. What th
 - **Two Macs in one game** (24 Dec 2026): `docs/game-file-20.md`, "Two machines in one game".
 - **The passwords were written with each two letters swapped** (1.2 and 2.0.1; read so too, so the remake never noticed): 2.0.1 refused its owner. Mended both ways (`js/ho-mac-save.js`).
 - **"Please Identify Yourself"** seen in the running 2.0.1: all as its code says (`docs/game-file-20.md`, "Who is playing"). The remake's box had a wider edge and its words 2 pixels lower; it is the running one's to the pixel now but for a few at the buttons' corners.
+
+- **The bars by keys alone, 25 Dec 2026:** as 1.2's look (`12-findings.md`, "The bars by keys alone").

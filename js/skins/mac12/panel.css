@@ -458,3 +458,7 @@ html.mac301:is(.os-system7, .os-system75) .dl20 label:has(> input[type=radio]:fi
 .box.kbars301 { position: relative; }
 .kbar301 { position: absolute; pointer-events: none; outline: none; background: none; }
 .kbar301:focus-visible { outline: 2px solid #06f; outline-offset: 0; }
+/* (the bars' sliders for the keyboard and a screen reader, keys12: nothing to see but the ring; the pointer goes through to the canvas) */
+.kw12 { position: relative; width: auto; }
+.kbar12 { position: absolute; pointer-events: none; outline: none; background: none; }
+.kbar12:focus-visible { outline: 2px solid #06f; outline-offset: 0; }

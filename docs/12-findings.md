@@ -442,6 +442,12 @@ jump tables of `PlayAnnounceSound` read from the bytes, 1.2F's and 2.0.1's; all 
   report (`ClickInReportWindow @1304f8`), and the new year's report in that window; a credit there opens About (`DoMessageAction @1315f0`).
 
 Never sent, so not tested: 1008, 1012, 1015; and 1020, whose test (a star whose metal is -100 or -1000, `MoveShips @a20ee`) nothing in 1.2 makes true.
+**The bars by keys alone, 25 Dec 2026** (the remake's own; mac12, mac2, mac2c, dos and the Windows look; Crossover 37): a slider lies over each bar (`keys12` in `js/skins/mac12/ui.js` and
+`js/skins/dos/ui.js`), nothing to see but the ring round the one that has the keyboard. An arrow presses the bar a twentieth further on, so the version's own rule moves it; Page Up and Down scroll
+the budget. Tab from the map is the program's next fleet as before, after a click too; once the keyboard is on a button or a bar, or with Shift, or with no other fleet to go to, it is the page's
+(`tabPage`). `tools/bar-keys-check.js`, Chromium and Firefox: every bar come to and moved, 1.0's too. In Firefox Tab went round the first two bars only, its caret being left at the panel's top by
+a redraw; the caret is now put where the keyboard is.
+
 **Clicks beside a bar, built 25 Dec 2026** (1.2 and 2.0.1; the DOS look had it): on your own planet the whole planet pane is the bars', and the Tech window from 80, 15 on: `DoVBarClick
 @c0446` takes (h - left - 4) / 27, held to the first and last bar. Seen in the running 1.2F (private repo, `audit/mac-1.2F/captures-basilisk-2026-12-25/`): between Mine and Prod, Mine takes the
 height; between Distance and Vitesse, Distance; on the name "Vitesse", its share goes to 0; right of the bars, Prod; on the words, nothing (Terra is finished there, so it beeps; the emulator's sound was off).

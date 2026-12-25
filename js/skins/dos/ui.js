@@ -680,9 +680,10 @@ function winKeys() {
     if (!frameOn() || !g || a.UI.modal || document.querySelector('.scrim') || e.metaKey || e.ctrlKey || e.altKey || /^(INPUT|SELECT|TEXTAREA)$/.test(e.target.tagName) || (e.shiftKey && a.shiftItem && a.shiftItem(e))) return; // (Shift + a command's key runs the command)
     if (document.querySelector('#menubar .dropdown.open')) return;
     if (e.key === 'Tab') {
+      if (tabPage(e)) { if (e.target === document.body) e.stopImmediatePropagation(); return; } // (the page's own from a bar or button the keyboard is on, with Shift, and where there is no other fleet)
       const s = a.UI.sel != null && g.stars[a.UI.sel]; if (!s) return;
-      e.preventDefault(); e.stopImmediatePropagation();
-      const fs = a.fleetOrder(g.fleets.filter(f => f.owner === a.ME && f.star === s.id && f.to == null)); if (!fs.length) return;
+      const fs = a.fleetOrder(g.fleets.filter(f => f.owner === a.ME && f.star === s.id && f.to == null)); e.stopImmediatePropagation(); if (!fs.length || (fs.length === 1 && fs[0].id === a.UI.selFleet)) return;
+      e.preventDefault();
       const i = fs.findIndex(f => f.id === a.UI.selFleet); a.UI.selFleet = fs[(i + 1) % fs.length].id; a.renderPanel(); a.draw(); return;
     }
     if (!/^[A-Za-z]$/.test(e.key)) return;
@@ -755,18 +756,21 @@ function pictures16() {
   const a = window.HOAPI, de = document.documentElement; if (!a || !a.IMG) return;
   const on = winOn() && !de.classList.contains('w31-256');
   let changed = false;
+  // (the new picture takes the old one's place in the table when it has loaded: given to the old one, a draw meanwhile found nothing there, and the map came up without its planets for a moment)
+  const swap = (key, im, src, was) => { const n = new Image(), end = () => { im._swap = false; if (--pics16.pending === 0) redraw16(); }; im._swap = true; pics16.pending++; if (was) n._src256 = was;
+    n.onload = () => { if (a.IMG[key] === im) a.IMG[key] = n; end(); }; n.onerror = end; n.src = src; changed = true; };
   for (const [key, im] of Object.entries(a.IMG)) {
     const small = /^dos:d12[6-9]\d\d$/.test(key); // (a small ship part's own black is clear: HOWIN31.shipPic)
-    if (!im || !im.src || typeof im.src !== 'string') continue;
+    if (!im || !im.src || typeof im.src !== 'string' || im._swap) continue;
     if (on && !im._src256) {
       if (!im.complete || !im.naturalWidth) continue; // (looked at again when it has loaded)
       try {
         const c = document.createElement('canvas'); c.width = im.naturalWidth; c.height = im.naturalHeight; const x = c.getContext('2d'); x.drawImage(im, 0, 0);
         const d = x.getImageData(0, 0, c.width, c.height), p = d.data;
         for (let k = 0; k < p.length; k += 4) { if (!p[k + 3]) continue; if (small && !(p[k] | p[k + 1] | p[k + 2])) { p[k + 3] = 0; continue; } const q = vga16(p[k], p[k + 1], p[k + 2]); p[k] = q[0]; p[k + 1] = q[1]; p[k + 2] = q[2]; }
-        x.putImageData(d, 0, 0); im._src256 = im.src; pics16.pending++; im.addEventListener('load', () => { if (--pics16.pending === 0) redraw16(); }, { once: true }); im.src = c.toDataURL(); changed = true;
+        x.putImageData(d, 0, 0); swap(key, im, c.toDataURL(), im.src);
       } catch (e) { /* (a picture the page may not read stays as it is) */ }
-    } else if (!on && im._src256) { pics16.pending++; im.addEventListener('load', () => { if (--pics16.pending === 0) redraw16(); }, { once: true }); im.src = im._src256; delete im._src256; changed = true; }
+    } else if (!on && im._src256) swap(key, im, im._src256);
   }
   pics16.on = on;
   return changed;
@@ -1296,6 +1300,41 @@ function vbars(q, x0, y0, vals, kind, names, toPix, geo) {
   });
   q.hline(d4, d4 + GP + 1, d5 + 1);
 }
+// The bars without a mouse (the remake's own, as keys12 in js/skins/mac12/ui.js; nothing to see but the ring round the one that has the keyboard; 25 Dec 2026, Crossover 37): a slider over
+// each bar in L ({ x, y, w, h, vert, frac, label }, null: a finished part, none), which a screen reader speaks. An arrow presses the bar a twentieth of its length further on and lets go
+// there, so the pane's own click code moves it by the version's rule, and the bar keeps the keyboard. page(d): Page Up and Down, where more bars than show.
+function keys12(c, id, W, H1, L, page) {
+  const a = window.HOAPI, wrap = a.el('div', { class: 'kw12' }, c);
+  const back = (i) => { const all = document.querySelectorAll(`[data-kbar12^="${id}:"]`), n = document.querySelector(`[data-kbar12="${id}:${i}"]`) || all[all.length - 1]; if (n) n.focus({ preventScroll: true }); };
+  L.forEach((b, i) => {
+    if (!b) return;
+    const pct = Math.round(b.frac * 100), n = a.el('div', { class: 'kbar12', role: 'slider', tabindex: 0, 'data-kbar12': id + ':' + i, 'aria-label': b.label, 'aria-valuemin': 0, 'aria-valuemax': 100, 'aria-valuenow': pct, 'aria-valuetext': pct + '%', 'aria-orientation': b.vert ? 'vertical' : 'horizontal',
+      style: `left:${100 * (b.x - 2) / W}%;top:${100 * (b.y - 2) / H1}%;width:${100 * (b.w + 4) / W}%;height:${100 * (b.h + 4) / H1}%` });
+    n.addEventListener('keydown', (e) => {
+      if (e.ctrlKey || e.metaKey || e.altKey) return;
+      const d = { ArrowRight: 0.05, ArrowUp: 0.05, ArrowLeft: -0.05, ArrowDown: -0.05 }[e.key], pg = { PageDown: 1, PageUp: -1 }[e.key];
+      if (pg && page) { e.preventDefault(); e.stopPropagation(); page(pg); back(i); return; }
+      if (d == null) return;
+      e.preventDefault(); e.stopPropagation();
+      const f = Math.max(0, Math.min(1, b.frac + d)), r = c.getBoundingClientRect();
+      const h = b.vert ? b.x + b.w / 2 : b.x + f * b.w, v = b.vert ? b.y + b.h * (1 - f) + 0.01 : b.y + b.h / 2; // (the upright bars measure from the top, floored)
+      const at = { clientX: r.left + h * r.width / W, clientY: r.top + v * r.height / H1, bubbles: true, button: 0, buttons: 1, isPrimary: true, pointerId: 1, pointerType: 'mouse' };
+      c.dispatchEvent(new PointerEvent('pointerdown', at)); window.dispatchEvent(new PointerEvent('pointerup', Object.assign({}, at, { buttons: 0 })));
+      back(i);
+    });
+    wrap.append(n);
+  });
+  return wrap;
+}
+// Tab is the program's next fleet, and the page's own while the keyboard is on something of the page's (a button or a bar reached by keys, not one left lit by a click): KEYON
+const KEYON = { key: false, on: false };
+document.addEventListener('pointerdown', (e) => { if (e.isTrusted) { KEYON.key = false; KEYON.on = false; } }, true);
+document.addEventListener('keydown', (e) => { if (e.isTrusted) KEYON.key = true; }, true);
+document.addEventListener('focusin', () => { KEYON.on = KEYON.key; }, true);
+const tabPage = (e) => { const t = e.target, on = KEYON.on && t !== document.body && !(t.closest && t.closest('#msg .card')), c = on && getSelection();
+  // (Firefox's Tab goes on from the page's caret, which a panel drawn afresh leaves at its top: from the second bar it went back to the first, round and round. So the caret is put where the keyboard is)
+  if (c && c.isCollapsed) c.collapse(t, 0);
+  return e.shiftKey || on; };
 function vbarHit(x0, y0, n, pt, geo) { const BW = (geo && geo.b) || 18, GP = (geo && geo.g) || 9, i = Math.floor((pt.h - x0 - GP) / (GP + BW)), off = (pt.h - x0 - GP) - (GP + BW) * i; return i >= 0 && i < n && off >= 0 && off < BW && pt.v >= y0 - 2 && pt.v <= y0 + 52 ? i : -1; }
 function spread(vals, i, nv) {
   const out = vals.slice(); out[i] = Math.max(0, Math.min(1000, Math.round(nv)));
@@ -1337,7 +1376,7 @@ const PGEO = { dos: { h: 74, cx: 49, lr: 40, y: [27, 37, 47, 57, 67], oy: 26, py
 const shipRow = (g, rs, d, n) => { const r12 = RS12(); return wl() === 'de' ? deRow(d, n) : rs.shipsText ? rs.shipsText(g, d, n) : r12 ? r12.shipsText(enView(g), d, n) : n + ' ' + d.name; };
 function planetBoxDos(old) {
   const a = window.HOAPI, H = window.HO, g = a.G, p = a.me(), s = a.UI.sel != null ? g.stars[a.UI.sel] : null, W = PWORDS(), G = PGEO[winOn() ? 'win' : 'dos'];
-  const q = dq(240, G.h, s ? s.name : '');
+  const q = dq(240, G.h, s ? s.name : ''); let kb = null;
   if (s) {
     q.text(s.name, 0, G.ny, C12, { center: G.cx });
     // (another's planet, the ruleset having no rows of its own for it: who has it, the year it was seen, its people, as DrawPlanetRect prints them)
@@ -1359,6 +1398,7 @@ function planetBoxDos(old) {
         const vals = colonyBars(s, p), names = [W.terra || 'Terra', W.mine || 'Mine', W.prod || 'Ship'];
         if (vals[0] >= 0 || vals[1] >= 0) {
           const draw = () => { q.rect(90, 0, 238, G.rule[0] - 1, '#fff'); vbars(q, 100, 2, colonyBars(s, p), 1, names, null); };
+          kb = vals.map((v, i) => v < 0 ? null : { x: 109 + 27 * i, y: 2, w: 18, h: 50, vert: true, frac: Math.trunc(50 * v / 1000) / 50, label: names[i] });
           const rsC = H.rules(g); draw(); dragBars(q, 100, 2, () => colonyBars(s, p), 1, (v, end) => { if (v) { if (!rsC.dragColonyBar) setColonyBars(s, v); draw(); } if (end) { a.save(); a.renderPanel(); } }, null, null, { step: rsC.dragColonyBar ? (i, v) => rsC.dragColonyBar(g, p, s, i, v) : null });
         } else {
           q.text(W.queued || 'Ships Queued:', 100, G.q[0]);
@@ -1371,7 +1411,7 @@ function planetBoxDos(old) {
   }
   q.hline(0, 240, G.rule[0]); q.hline(0, 240, G.rule[1]); if (winOn()) q.vline(239, 0, G.rule[0]);
   if (s && s.owner === a.ME) q.c.addEventListener('dblclick', () => a.openBuild(s.id));
-  return q.c;
+  return kb ? keys12(q.c, 'colony', 240, G.h, kb) : q.c;
 }
 // DrawFleetRect: 240 x 79. The Windows program's: 240 x 90, the list of four rows 14 apart from 28 (the chosen one 15 high), Windows' scroll bar at 223,
 // the double rule at 87 and 89 (measured)
@@ -1449,7 +1489,7 @@ function techBoxDos() {
   };
   draw();
   dragBars(q, 80, y0, vals, 2, (v, end) => { if (v) draw(); if (end) { a.save(); a.renderPanel(); } }, fromPix, rad ? { b: 14, g: 8 } : null, { outsideClick: true, step: (i, v) => { H.rules(g).dragTech(g, p, keys[i], v); return vals(); } }); // (FUN_1010_060a: rs.dragTech)
-  return q.c;
+  return keys12(q.c, 'tech', TW, TH, vals().map((v, i) => ({ x: 80 + (rad ? 8 + 22 * i : 9 + 27 * i), y: y0, w: rad ? 14 : 18, h: 50, vert: true, frac: (v <= 0 ? 0 : toPix(v)) / 50, label: names[i] })));
 }
 function rosterDos() {
   const a = window.HOAPI, g = a.G, box = a.el('div', { class: 'dosroster' });

@@ -507,3 +507,5 @@ With Auto Play off, a battle's result waits only so long, then takes OK by itsel
 | Amiga 2.0 and 2.1 | 1500 fiftieths of a second: 2.0 @11e558, 2.1 @11f7ee, the clock @10ea04 (DateStamp) | 30 |
 
 **With the unofficial patch all of them wait 300** (`okFive`, `rs.okAfter.patched`; Jake, 25 Dec 2026).
+
+- **The bars by keys alone, 25 Dec 2026** (both looks): `12-findings.md`, "The bars by keys alone". And in the Windows look's 16 colours the map could come up without its unexplored planets for a moment, while the pictures were being recoloured: each now takes its place when it has loaded (`pictures16`).
