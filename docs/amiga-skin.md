@@ -424,8 +424,9 @@ Read in `FUN_00104ade` (one star), `FUN_001048de` (the stars in view), `FUN_0012
   the picture; at 9 and 12 picture 242 (DOS 501) 5 left and 5 up; at 6 the green ellipse.
   It is drawn first, under the star.
 - **Fleets and satellites**: your fleets at a star get picture 531 (DOS 3114) 28 pixels right
-  of the picture and 6 up (12 at the middle zooms), one for the star; satellites a white circle
-  (pen 14, radius 16 or 8) round the picture's middle. At zoom 6 neither is drawn (the skin
+  of the picture and 6 up (12 at the middle zooms), one for the star; your own satellites a white circle
+  (pen 14, radius 16 or 8) round the picture's middle (`FUN_001172ee` counts them from your own fleet list alone; another
+  player's satellites are not ringed: fixed 25 Dec 2026, CROSSOVER 34). At zoom 6 neither is drawn (the skin
   keeps the fleets there pickable for a drag). The classic skin's `T.markerAt` and `T.ownRings`
   hooks let the skin place them so.
 
