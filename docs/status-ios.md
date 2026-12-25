@@ -183,3 +183,5 @@ over windows: the port's bug, kept as released 9 Dec, patch `windowsOnTop`), A2 
 - **Fixed 30 Nov:** `tools/skin-remake-ios.js` and `tools/skin-endgame.js` set the New Game through the page's hidden form, as real-play does, and the end test answers the app's dialogs; both pass with the iOS and Android skins.
 - ~~**(was) `tools/skin-remake-ios.js` is out of date:**~~ (fixed 30 Nov, the item above) it waits for the page's New Game form, which the iOS skin no longer shows (it fails the same way
   on `main` before these changes).
+
+**25 Dec 2026, the star box's terraform / mine slider by the keyboard** (iOS and Android; the remake's own): it lost the keyboard after one press of an arrow, the box being made afresh around it. `node tools/gauge-keys-check.js`, Chromium and Firefox, an iPad-sized window; the iPhone's strip shares the code and wasn't tried.

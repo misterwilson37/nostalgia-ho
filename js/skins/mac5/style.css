@@ -717,6 +717,8 @@ html.m5win .m5field::selection, html.m5win input::selection { background: #ccccf
 html.m5win #m5info .gauge { left: calc(9 * var(--u)) !important; top: calc(7 * var(--u)) !important; width: calc(10 * var(--u)) !important; height: calc(61 * var(--u)) !important; border: 0 !important; background: url("../../../assets/skins/mac5/gauge.png") 0 0 / 100% 100% !important; image-rendering: pixelated; }
 html.m5win #m5info .gauge::before, html.m5win #m5info .gauge::after { content: none !important; display: none !important; }
 html.m5win #m5info .gauge .ghit { position: absolute; left: calc(-6 * var(--u)); top: calc(4 * var(--u)); width: calc(22 * var(--u)); height: calc(59 * var(--u)); pointer-events: auto; touch-action: none; cursor: ns-resize; }
+html.m5win #m5info .gauge .ghit { outline: 0; }
+html.m5win #m5info .gauge .ghit:focus-visible { outline: calc(1 * var(--u)) dotted #fff; }
 html.m5win #m5info .gauge .gmark { position: absolute; left: 0; width: calc(10 * var(--u)); height: calc(4 * var(--u)); background: url("../../../assets/skins/mac5/gaugemark.png") 0 0 / 100% 100%; image-rendering: pixelated; }
 /* the pact faces (the players strip's last row: the smile at (0, 378), the frown at (21, 378)) at the row's x 66 (the list's right - 114), and
    the grey veil over a finished human's icon (QuickDraw's gray pattern in white over it) */

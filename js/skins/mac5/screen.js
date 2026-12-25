@@ -2470,6 +2470,16 @@ function gaugeOf(st) {
   const place = () => { m.style.top = U(10 + Math.trunc(gaugeMine(st) * 37 / 1000)); };
   place();
   const hit = document.createElement('b'); hit.className = 'ghit'; hit.setAttribute('role', 'slider'); hit.setAttribute('aria-label', TL('Terraform') + ' / ' + TL('Mine')); g.append(hit);
+  // (by the keyboard, the remake's own: a step of the arrows 5% of the split)
+  const said = () => hit.setAttribute('aria-valuenow', String(Math.round(gaugeMine(st) / 10)));
+  hit.setAttribute('aria-orientation', 'vertical'); hit.setAttribute('aria-valuemin', '0'); hit.setAttribute('aria-valuemax', '100'); said(); if (A() && st.owner === A().ME) hit.tabIndex = 0;
+  hit.addEventListener('keydown', (e) => {
+    const a = A(), d = { ArrowDown: 50, ArrowRight: 50, ArrowUp: -50, ArrowLeft: -50 }[e.key]; if (!d || !a || st.owner !== a.ME || e.ctrlKey || e.metaKey || e.altKey) return;
+    e.preventDefault(); e.stopPropagation(); if (a.turnLock && a.turnLock('gauge')) return;
+    const rs = H().rules(a.G), v = Math.max(0, Math.min(1000, gaugeMine(st) + d)); if (rs.setBars) rs.setBars(st, 1000 - v, v); else st.terra = (1000 - v) / 1000;
+    a.save(); a.renderPanel(); const n = document.querySelector('#m5info .ghit'), mk = document.querySelector('#m5info .gmark'); // (the box is not always made afresh)
+    if (mk) mk.style.top = U(10 + Math.trunc(gaugeMine(st) * 37 / 1000)); if (n) { n.setAttribute('aria-valuenow', String(Math.round(gaugeMine(st) / 10))); n.focus({ preventScroll: true }); }
+  });
   // (the window follows the pointer: drawing the budget again draws the star box afresh, this gauge with it; the gauge's place as pressed)
   hit.addEventListener('pointerdown', (e) => {
     const a = A(); if (!a || st.owner !== a.ME) return;
@@ -2479,7 +2489,7 @@ function gaugeOf(st) {
     const set = (ev) => {
       const rs = H().rules(a.G), y = Math.floor((ev.clientY - r.top) / k), v = Math.max(0, Math.min(1000, Math.trunc((y - 10) * 1000 / 47)));
       if (rs.setBars) rs.setBars(st, 1000 - v, v); else st.terra = (1000 - v) / 1000;
-      a.renderPanel(); const mk = document.querySelector('#m5info .gmark'); if (mk) mk.style.top = U(10 + Math.trunc(gaugeMine(st) * 37 / 1000));
+      a.renderPanel(); const mk = document.querySelector('#m5info .gmark'); if (mk) mk.style.top = U(10 + Math.trunc(gaugeMine(st) * 37 / 1000)); said();
     };
     // (the drag's own loop takes the button's release, TrackMouseLocation: the click that follows is not the map's)
     const eat = (ev) => { ev.stopPropagation(); ev.preventDefault(); };

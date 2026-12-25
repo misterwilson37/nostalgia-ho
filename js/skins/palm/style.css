@@ -29,6 +29,9 @@ html.palmscr #palmchrome { display: block; position: absolute; left: 0; top: 0; 
 html.palmscr .palmbtn { display: block; position: absolute; z-index: 4; margin: 0; padding: 0; border: 0 none !important; border-radius: 0; background: transparent !important; outline: none; box-shadow: none !important; color: transparent; cursor: pointer; }
 html.palmscr .palmbtn:focus-visible { outline: 2px dotted #000; outline-offset: -2px; }
 html.palmscr .palmstrip { display: block; position: absolute; z-index: 4; left: 0; top: calc((135 + var(--pdy, 0)) * var(--pp) * 1px); width: calc((143 + var(--pdx, 0)) * var(--pp) * 1px); height: calc(24px * var(--pp)); }
+html.palmscr .palmprod { position: absolute; left: calc(2px * var(--pp)); top: 0; width: calc(11px * var(--pp)); height: calc(24px * var(--pp)); pointer-events: none; outline: none; }
+html.palmscr .palmprod[hidden] { display: none; }
+html.palmscr .palmprod:focus-visible { outline: 2px dotted #000; outline-offset: -1px; }
 /* the Palm has its E button: the page's End Turn clock is not shown */
 html.palmscr #msg .clock { display: none; }
 /* $ until the money form (tFRM 1600) is built: the page's own panel in the screen's left part */
