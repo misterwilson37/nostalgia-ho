@@ -934,7 +934,13 @@ the title screen. The same file was then opened in the English 2.1.
     turns in every pixel, and still does at D31's and MEGALOMARS's openings. MEGALOMARS after its turn also sets the text a row higher, so
     the rule so far: lower at a new game's opening, higher after a turn and at the opening of a file the 2.1 finds no year in (its first
     row aside); Jake's shot 161 (lower, in play) is still unexplained. Still open: Jake's capture in play (ks204 shot 161) has the lower rows, and a new game's opening (MEGALOMARS 2000)
-    matched them on the emulator, so what decides the row isn't settled. ~~A PC file in the 2.1~~ **read and seen 24 Dec 2026**: its conversion (`FUN_0010afe4`) swaps report 10's +4, which
+    matched them on the emulator, so what decides the row isn't settled. Read further 25 Dec 2026 (the English 2.1): a row's text is put at the window's
+    `TxBaseline` (rastport +0x3e) + the row's top + 6 (`FUN_0010ec18` @10ec3a) before it calls `SetFont` (@10ec86) with the one report
+    font, opened at start (+0x4316, @1009c8, never changed); the wrap (`FUN_0011056a`: TextLength, Move, Text) and the icon
+    (`FUN_00106a1a`) set no font. So by this code only a fresh window's first row can differ, which explains `.am-tx0` but not the
+    whole list a row higher after a turn; the cause lies elsewhere (another drawing in that window, or the window opened anew), not found.
+    CLSF on the emulator (`audit/amiga-2.1/windows-25dec/`) fits the rule as built: its opening (no year found: higher, the first row
+    aside) and after its turn (higher) both match in every pixel. ~~A PC file in the 2.1~~ **read and seen 24 Dec 2026**: its conversion (`FUN_0010afe4`) swaps report 10's +4, which
     DOS writes 0, so the 2.1 finds no year there either and words the report "The game has been updated to the year 0." (DOS's
     MILKYWAY as the remake writes it, with a name, on the English 2.1; DOS's own file it refuses: the human's name is blank, "too
     late to enter your name"; private repo 9df2a248). Later the same day: a real DOS save with a name (made in DOSBox) opens with no year card and the first two
