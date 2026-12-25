@@ -278,10 +278,10 @@ html.macscale .win .bw12w button.bw12b { font-size: 15px !important; }
 html.macscale .win .bw12w button.bw12b.done { outline-width: 3px; outline-offset: 1px; }
 /* the menu bar and menus in the Mac's own bitmap Chicago 12 (the DOS program's copy, as the dialogs and panes), in the Mac skins' System 6 and
    System 7 looks: the same pixels as the game's windows, as on the Mac itself (Jake, 19 Nov); the bitmap is Chicago's own weight, so no bold */
-html.macfam:is(.os-system6, .os-system7) :is(#menubar, #menubar .logo, #menubar #title, .mbtn, .dropdown button) { font: 15px/1 'Mac Chicago 12', Chicago, Charcoal, Geneva, sans-serif; font-weight: normal; font-synthesis: none; letter-spacing: 0; -webkit-font-smoothing: none; }
+html.macfam:is(.os-system6, .os-system7) :is(#menubar, #menubar .logo, #menubar #title, .mbtn, .dropdown button), html.macfam.os-system75 :is(#menubar .logo, #menubar .mbtn) { font: 15px/1 'Mac Chicago 12', Chicago, Charcoal, Geneva, sans-serif; font-weight: normal; font-synthesis: none; letter-spacing: 0; -webkit-font-smoothing: none; }
 /* (the menu titles' text 15 pixels apart, the System's spacing: 3.0.1's shot 012, File 43-63, Edit from 79) */
-html.macfam:is(.os-system6, .os-system7) #menubar { gap: 1px; }
-html.macfam:is(.os-system6, .os-system7) #menubar .mbtn { padding-left: 6px; padding-right: 6px; }
+html.macfam:is(.os-system6, .os-system7, .os-system75) #menubar { gap: 1px; }
+html.macfam:is(.os-system6, .os-system7, .os-system75) #menubar .mbtn { padding-left: 6px; padding-right: 6px; }
 html.macfam:is(.os-system6, .os-system7) .dropdown { width: max-content; min-width: 0; max-width: none; }
 html.macfam:is(.os-system6, .os-system7) .dropdown button { white-space: nowrap; }
 /* 3.0.1 and 4.0.5 as the original's 640 x 480 System 7.5 screen (html.mac75: js/skins/mac12/ui.js frame75), measured in Jake's 4.0.5 shot 008
