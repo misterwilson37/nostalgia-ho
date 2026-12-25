@@ -53,8 +53,18 @@ The display audit is finished (`node tools/display-audit.js amiga20`: 861 functi
    The original opened and joined the remake's files and the remake's split matches its own (`docs/game-file-20.md`, "Play by mail").
 6. ~~**Datei > Speichern and Zurücksetzen** (25 Dec 2026): the German 2.0 ghosts both while nothing has changed since the file was
    opened or saved (the flag at 0x204640); the remake keeps Speichern on.~~ **Done 25 Dec 2026** ("The German 2.0's menus with a
-   game open", below). Still open: the question the program asks at Zug Ende and Schließen when the flag is set (strings 34 and
-   35, `FUN_00109a6e`), which the remake doesn't ask; to be seen on the emulator before it is built.
+   game open", below). ~~Open: the question at Schließen when the flag is set~~ **done 25 Dec 2026**: the German 2.0 on the
+   emulator (the private repo's `audit/amiga-2.0/close-ask-25dec/`) asks string 35 in the requester of kind 1 (`FUN_001080ca`:
+   the question mark, image 539, and strings 0, 1, 3: Ja, Nein, Abbruch, Abbruch the default); Abbruch stays, Ja writes the file
+   and closes (seen); Nein clears the flag and closes without writing (read in `FUN_00109a6e`, not seen: the emulator wouldn't
+   reopen the file from the program's empty screen). The skin's `closeAsk` (`js/skins/amiga/ui.js`) asks it the same way, only
+   when `changed()`; its window (`.am-wask3`) matches the emulator's to 5 pixels of 49,392, all corner pixels (the window's
+   top-right and bottom-left corners, two diagonal corners of the frame, the corner of Abbruch's dotted frame). The English 2.1's
+   code is the same (`FUN_00109eb8`, image 0x21b); its words are its own ("Yep", "Nope", "Cancel", `strings-en.json`), its window
+   not seen. **Still open: Zug Ende.** It asks nothing in a one-person game (the emulator, 25 Dec 2026). In the code
+   (`FUN_0010913c`, the Datei menu's items 7 and 8) it asks string 34 with Ja and Nein (kind 0) only when the turn has not run
+   because other people still have to move (the game's word at +0xC isn't -1, `FUN_0010993c`); to be seen on the emulator with a
+   game of several people before it is built.
 
 
 The project's rule is that answers come from the version's own code, so the skin follows the

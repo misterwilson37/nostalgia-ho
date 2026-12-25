@@ -33,7 +33,7 @@ function fields(G, played) {
   return out;
 }
 // a computer's reports: its whole list in the file, record by record, by what each says and its two numbers (+2, +4; a hint only as a hint), and where the last "Year" is (+0x154); wrote: the turn's file as the remake writes it over the one it came from
-const HP = require('../js/ho-palm-save.js'), bytes = (f) => new Uint8Array(fs.readFileSync(f)), mac = async (f) => { const b = bytes(f); return b[0] === 0x50 && b[1] === 0x4b ? HP.toMac(HP.find(await require('../js/ho-mac-save.js').files(b, f)).games[0].game.palm) : b; };
+const HP = require('../js/ho-palm-save.js'), bytes = (f) => new Uint8Array(fs.readFileSync(f)), mac = async (f) => { const b = bytes(f); if (/\.game$/i.test(f)) return require('../js/ho-ios-save.js').toMac(b); return b[0] === 0x50 && b[1] === 0x4b ? HP.toMac(HP.find(await require('../js/ho-mac-save.js').files(b, f)).games[0].game.palm) : b; };
 function told(G, data) {
   const out = {}, X = { G, nP: G.players.length, to: (n) => n, battle: (n) => n };
   H5.pieces(data).P.forEach((q, i) => { const p = G.players[i]; if (p.human) return; const d = new DataView(q.raw.buffer, q.raw.byteOffset, q.raw.length), n = d.getInt16(0x14e); out[p.name] = [`at ${d.getInt16(0x14c)}`].concat([...Array(n).keys()].map(k => { const r = q.raw.subarray(0x150 + 48 * k, 0x180 + 48 * k), c = d.getInt16(0x150 + 48 * k), w = c === 500 ? null : H5.reportOf(X, p, r); return c + ' ' + (c === 500 ? 'hint' : (w ? w[0] : '?') + ` (${d.getInt16(0x152 + 48 * k)}, ${d.getInt32(0x154 + 48 * k)})`); })); });

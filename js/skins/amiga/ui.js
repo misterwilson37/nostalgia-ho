@@ -84,6 +84,9 @@ const WORDS = {
   endTurn: ['Zug Ende', 'Do Turn', 'Fin Tour', 'Sıran Bitti', 'Fin del turno'],
   title: ['Spaceward Ho! - %1 in %2 im Jahre %3', 'Spaceward Ho! V2.1 - %1 in %2 at %3', 'Spaceward Ho! - %1 dans %2 en %3', 'Spaceward Ho! - %1, %2, %3', 'Spaceward Ho! - %1 en %2 en %3'], screen: ['Spaceward Ho! Amiga Version 2.0', 'Spaceward Ho! Amiga Version 2.1', 'Spaceward Ho! Amiga Version 2.0', 'Spaceward Ho! Amiga Sürüm 2.0', 'Spaceward Ho! Amiga Versión 2.0'],
   ok: ['Ok', 'Ok, ok', 'OK', 'Tamam', 'Aceptar'], cancel: ['Abbruch', 'Cancel', 'Annuler', 'İptal', 'Cancelar'],
+  yes: ['Ja', 'Yep', 'Oui', 'Evet', 'Sí'], no: ['Nein', 'Nope', 'Non', 'Hayır', 'No'], // (strings 0 and 1)
+  // (string 35: Schließen with something changed, FUN_00109a6e)
+  closeAsk: ['Wollen Sie die durchgeführten\nÄnderungen abspeichern,\nbevor Sie das Spiel beenden?', 'Would you like to save the changes\nbefore leaving game?', 'Voulez-vous enregistrer les modifications\navant de quitter la partie ?', 'Oyundan çıkmadan önce\ndeğişiklikleri kaydetmek ister misin?', '¿Quieres guardar los cambios\nantes de salir de la partida?'],
   build: ['Schiffsbau', 'Ship Building', 'Construction', 'Gemi yapımı', 'Astillero'], queueAt: ['Auftragsliste bei %1', 'Ship Building Queue at %1', 'Commandes à %1', '%1 sipariş listesi', 'Encargos en %1'], types: ['Vorhandene Typen', 'Typs available', 'Types existants', 'Var olan tipler', 'Tipos existentes'], waiting: ['Auf Warteliste:', 'Ship Building Queue:', 'En attente :', 'Sırada:', 'En espera:'],
   done: ['%1% fertig', '%1% ready', '%1 % fini', '%%1 bitti', '%1 % hecho'], newType: ['Neuer Typ…', 'New type…', 'Nouveau type…', 'Yeni tip…', 'Tipo nuevo…'], noShip: ['Keine Schiffsbaugelder: Schf. im Sternfenster.', 'No shipbuilding money: Ship bar in the star panel.', 'Pas d’argent pour la construction : barre Prod dans la fenêtre de l’étoile.', 'Gemi yapımına para yok: yıldız panelinde Gemi çubuğu.', 'No hay dinero para construir: barra Naves en el panel de la estrella.'],
   typeMgr: ['Spaceward Ho! Typen Manager', 'Spaceward Ho! Type Manager', 'Spaceward Ho! Gestion des types', 'Spaceward Ho! Gemi Tipleri', 'Spaceward Ho! Gestor de tipos'], name: ['Name:', 'Name:', 'Nom :', 'Ad:', 'Nombre:'], cls: ['Klasse:', 'Class:', 'Classe :', 'Sınıf:', 'Clase:'], devCost: ['Entw.kosten:', 'Res.cost:', 'Coût dév. :', 'Tasarım bedeli:', 'Coste diseño:'],
@@ -2415,6 +2418,14 @@ function saveGame() {
   noteClean(true);
   savingPanel();
 }
+// Schließen with something changed asks first (FUN_00109a6e with string 35, the requester of kind 1: the question mark, image 539,
+// and Ja, Nein, Abbruch, Abbruch the default; the emulator, 25 Dec 2026): Ja saves, then closes; Nein closes without saving;
+// Abbruch stays. (Zug Ende asks nothing: the emulator, the same day, a one-person game with Speichern on.)
+function closeAsk(go) {
+  if (!game() || !changed()) return go();
+  const a = api();
+  alertWindow(w('closeAsk'), [[w('yes'), () => { a.closeModal(); saveGame(); go(); }], [w('no'), () => { a.closeModal(); go(); }], [w('cancel'), () => a.closeModal(), true]], { pic: 'a539', cls: 'am-wask3' });
+}
 // (back to the file as it was opened or last saved: the clean state, or Speichern's copy from before a reload)
 function revertGame() {
   const a = api(), t = clean.text && clean.key === cleanKey(a.G || {}) ? clean.text : savedSnapshot(); if (!a.G || !t) return;
@@ -2736,7 +2747,7 @@ function menus(M, ho) {
       [() => w('mOpen'), () => openAslLoad(), null, null, null, 'O'],
       [() => w('mSave'), () => saveGame(), null, null, () => !G0() || !changed(), 'S'],
       [() => w('mRevert'), () => revertGame(), null, null, () => !G0() || !changed()],
-      [() => w('mClose'), () => classicFn('Game', 'Quit to title')(), null, null, () => !G0(), 'W'],
+      [() => w('mClose'), () => closeAsk(() => classicFn('Game', 'Quit to title')()), null, null, () => !G0(), 'W'],
       // Aufteilen and Vereinen (the English 1.05's FUN_00127760, FUN_00127b7c; the German 2.0's FUN_00126464, FUN_0012682a) split the game file into a file for each person and join them again, play
       // by mail (Briefspiel.dok). The menu offers them (FUN_00107198; the German FUN_0010708c) with a game open, two or more people, and the first person's
       // turn (the player numbered as the computers' count, GMS +6): ghosted for the others, as the original showed (23 Dec 2026)
