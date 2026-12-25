@@ -1368,7 +1368,7 @@ function entry(m, more) {
     const k = ic.tagName === 'IMG' && (ic.getAttribute('src') || '').match(/sprites\/(m9\d{3})\.png$/); if (k && REP_MASKED.has(k[1])) ic.src = `assets/skins/mac5/rep/${k[1]}.png`; e.append(ic); }
   if (y) { const d = document.createElement('div'); d.className = 'm5year'; d.setAttribute('aria-label', y);
     for (const ch of y) { const i = document.createElement('i'); i.style.backgroundPosition = `calc(${-24 * +ch} * var(--u)) 0`; d.append(i); } e.append(d); }
-  else { const t = document.createElement('div'); t.className = 'm5rtext'; { const w = H().say(a.G, m.text); t.textContent = a.degText ? a.degText(w) : w; } e.append(t); }
+  else { const t = document.createElement('div'); t.className = 'm5rtext'; { const w = H().say(a.G, m.text); t.textContent = a.degText ? a.degText(w) : w; if (w !== m.text) t.dataset.said = ''; } e.append(t); }
   // (a technology's new level over its picture: Geneva 16 bold, black and then red a pixel up and left)
   { const n = !y && m.tech && (/^You now have .*\((\d+)\)\.$/.exec(m.text) || /^Your .* Technology has reached level (\d+)\.$/.exec(m.text)); if (n) { const l = document.createElement('div'); l.className = 'm5rlev'; l.setAttribute('aria-label', n[1]); for (const ch of n[1]) { const i = document.createElement('i'); i.style.backgroundPosition = `calc(${-14 * +ch} * var(--u)) 0`; l.append(i); } e.append(l); } }
   if (more) { const mo = document.createElement('div'); mo.className = 'm5more'; mo.textContent = TL('more...'); e.append(mo); }
@@ -1395,11 +1395,13 @@ function history(inbox) {
   // (a report clicked, FUN_100b9254: inverted while the button is down, then its action: its battle, its star, the big battle's sentence ...)
   inbox.forEach((m) => { const e = entry(m, false); e.addEventListener('pointerdown', () => e.classList.add('m5inv')); e.addEventListener('pointerleave', () => e.classList.remove('m5inv'));
     e.addEventListener('click', () => { e.classList.remove('m5inv'); const a = A(); if (a.reportAction) a.reportAction(m); }); list.append(e); });
-  w.hidden = !(OPEN5.hist && mapOn());
+  w.hidden = !(OPEN5.hist && mapOn()); closeUp(w);
   // (a game opened or a turn ended: at the newest, as seen in SheepShaver, 24 Dec 2026; a click on the bubble leaves it where it is)
   const now = [A().G && A().G.gameId, A().G && A().G.year, inbox.length].join(); if (HIST.at !== now) { HIST.at = now; const end = () => { list.scrollTop = list.scrollHeight; }; end(); requestAnimationFrame(end); }
   return w;
 }
+// (the row is 46 pixels, four lines and a bit, and the English fits; a translation that needs five or six has its lines closed up, so that none is lost)
+function closeUp(w) { if (w.hidden) return; for (const t of w.querySelectorAll('.m5rtext[data-said]')) { t.classList.remove('m5t5', 'm5t6'); for (const c of ['m5t5', 'm5t6']) if (t.scrollHeight > t.clientHeight + 1) { t.classList.remove('m5t5'); t.classList.add(c); } } }
 const HIST = {};
 // (its size box: the window grows from its top left, no smaller than WIND 143's min [222, 100] of contents, 8 and 23 of frame round them)
 // (Message History's by whole reports, 46 pixels each, cut short: the running 5.0.5, 24 Dec 2026)
@@ -1429,7 +1431,7 @@ function dragBy(bar, w) {
     window.addEventListener('pointermove', mv); window.addEventListener('pointerup', up);
   });
 }
-T.m5history = (on) => { keepOpen('hist', on == null ? !OPEN5.hist : !!on); const w = document.getElementById('m5hist'); if (w) { w.hidden = !(OPEN5.hist && mapOn()); if (!w.hidden) toFront5(w); } };
+T.m5history = (on) => { keepOpen('hist', on == null ? !OPEN5.hist : !!on); const w = document.getElementById('m5hist'); if (w) { w.hidden = !(OPEN5.hist && mapOn()); if (!w.hidden) { toFront5(w); closeUp(w); } } };
 const prevAfterMsg = T.afterMsg;
 T.afterMsg = (box, info) => {
   if (prevAfterMsg) prevAfterMsg(box, info);
