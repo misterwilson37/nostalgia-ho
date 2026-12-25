@@ -16,6 +16,8 @@ Sources (private repo `nostalgia-ho-sources`):
 
 **25 Dec 2026, Compare Players and Show Skills in black and white:** in the plain double-lined box now, as Auto Play: DLOG 6050 and 6100 are procID 1 in the program's resources. They had a thin line and a shadow.
 
+**25 Dec 2026, the reports' sounds:** each report plays the sound the program's own table gives it (PlayAnnounceSound @16156e); the look had the DOS game's, and most reports were silent. The report the bubble opens with is silent (InitAnnouncements @161828). In the Report Window a click plays no report's sound, the credits open About, and the new year's report and the space below the last beep (ClickInReportWindow @16049c, DoMessageAction @161e44). From the code, checked in Chromium by `tools/sounds-check-34.js` (every report, by its number); not heard in the running program.
+
 ## What is left (inventory, 7 Dec 2026; each item checked against the code that day; keep it current)
 
 Done 25 Dec 2026: in colour the chosen picture in Surrender, Give and Send Message keeps its colours (LDEF 1001); the hidden designs come at weapons and shields 10 (range 10 up) and 13 (13 up) (`DrawShipPicture` @1346ea), not at 1.2's 12 and 15; the ship lists and Organize were right already (capture 065 to the pixel).

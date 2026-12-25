@@ -99,7 +99,15 @@ window.HOMAC4 = {
   },
   // Report pictures and sounds: the Windows 4.0.5's choices (js/skins/w95)
   // with the Mac's icons and sounds, which have the same numbers and names
-  messageLook(m, cur, { G, ME, starLook }) {
+  // The sound by the report's number (PlayAnnounceSound @151b6c; js/ho4-save.js soundOf), else by its words, below. The report the bubble opens with has none:
+  // InitAnnouncements @151efa only puts the bubble at the year's report; PlayAnnounceSound is called going on to the next, and by a click in the Report Window (reportSound, js/skins/mac12/ui.js). 25 Dec 2026
+  messageLook(m, cur, ctx) {
+    const look = this.reportLook(m, cur, ctx), S = window.HO4SAVE, code = S && /405$/.test(window.HO.rules(ctx.G).id) ? S.codeOf(ctx.G, m) : null;
+    if (code != null) { let s = S.soundOf(code); if (s === 'explore') s = m.explore === 'good' ? 6000 : m.explore === 'mediocre' ? 6002 : 6001; look.sound = s && M(s); if (s === null) look.silent = true; }
+    if (ctx.first) { look.sound = null; look.silent = true; }
+    return look;
+  },
+  reportLook(m, cur, { G, ME, starLook }) {
     const t = String(m.text || ''), me = G.players[ME];
     const own = 'i' + (me.female ? 1905 : 1405);
     const R = (icon, sound) => ({ icon: icon && P + icon, sound: sound && M(sound) });

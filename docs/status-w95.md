@@ -55,6 +55,8 @@ this skin, now sorts the list as each turn opens (FUN_00480291, FUN_0042f29d).
 **24 Dec 2026:** a saved game whose player was on Auto Play opens with it off (FUN_0047537d never turns it on, FUN_00476f1e takes the player's bit away); the remake had left it on without saying so, and the computer gave the
 orders at End Turn. The Mac's 4.0.5 turns it on. Under Auto Play the radical cards (FUN_00471587) and a battle's result (FUN_00422339) take OK by themselves after the Auto Play seconds; before, they stopped it.
 
+**25 Dec 2026, the reports' sounds:** by the program's table (FUN_0046fe1b); the report the bubble opens with is silent (FUN_004703da). A click in Report Messages plays the report's sound, the credits open About and an alliance's report opens Alliances (thunk_FUN_0046e660, FUN_00470dec). From the code, checked in Chromium by `tools/sounds-check-34.js` (every report, by its number); not heard in the running program.
+
 **25 Dec 2026, the main window's keys:** Tab and the down arrow go to the next of your fleets at the planet, Shift+Tab and the up arrow to the one before (FUN_00413aaf), Return and Space turn the reports, and a full stop marks the fleet for scrap (FUN_0040c1b7, FUN_0040d40e). No planet by its name: none of the program's eight WM_CHAR handlers does it. From the code, not tried in the running program. A bar moved by the arrows keeps the keyboard now. `tools/keys-check.js`.
 
 **25 Dec 2026:** Auto Play plays on after a win (FUN_00470dec, case 0x434; FUN_0047d52b) and is switched off by You Lost (case 0x432); the remake had stopped at a win and played on after a loss (`rs.autoEnds`, `tools/autoplay-end.js`). From the code; not seen in the running program.

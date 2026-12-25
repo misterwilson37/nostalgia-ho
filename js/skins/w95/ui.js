@@ -2,6 +2,8 @@
 //
 // The art, sounds and look of Spaceward Ho! 4.0.5 for Windows 95 (New World
 // Computing, 1996) on top of the classic skin's page: this file says which
+// the Mac's sound numbers by Windows' names (the strings FUN_0046fe1b names, 0x59e29c to 0x59e34a)
+const SOUNDS405 = { 2000: 'burst', 2001: 'shucks', 3002: 'hit', 3003: 'explode', 5001: 'sonofa', 5002: 'thanks', 5003: 'sorry', 6000: 'goodmmm', 6001: 'bad', 6002: 'medex', 7001: 'click', 7013: 'biochomp', 7014: 'whew', 7015: 'hereyago', 7016: 'nocheat', 7017: 'buddy', 7018: 'colony', 7019: 'verygood', 7020: 'awww', 7021: 'wow', 8000: 'scream' };
 // of the 4.0.5 pictures and sounds go where (window.HOTHEME, read by
 // js/skins/classic/ui.js), then loads the classic skin. The pictures and
 // sounds come from SPACEHO.EXE (tools/extract/win95.py); where each is used
@@ -79,7 +81,15 @@ window.HOTHEME = {
   },
   // Report pictures and sounds (FUN_0046f8cc, FUN_0046fe1b), matched here
   // by the report's text
-  messageLook(m, cur, { G, ME, starLook }) {
+  // The sound by the report's number (FUN_0046fe1b; js/ho4-save.js soundOf), else by its words, below. The report the bubble opens with has none:
+  // FUN_004703da only puts the bubble at the year's report; FUN_0046fe1b is called going on to the next, and by a click in Report Messages (js/skins/w95/screen.js). 25 Dec 2026
+  messageLook(m, cur, ctx) {
+    const look = this.reportLook(m, cur, ctx), S = window.HO4SAVE, code = S && /405$/.test(window.HO.rules(ctx.G).id) ? S.codeOf(ctx.G, m) : null;
+    if (code != null) { let s = S.soundOf(code); if (s === 'explore') s = m.explore === 'good' ? 6000 : m.explore === 'mediocre' ? 6002 : 6001; look.sound = s && SOUNDS405[s]; if (s === null) look.silent = true; }
+    if (ctx.first) { look.sound = null; look.silent = true; }
+    return look;
+  },
+  reportLook(m, cur, { G, ME, starLook }) {
     const t = String(m.text || ''), me = G.players[ME];
     const own = 'b' + (me.female ? 1905 : 1405);
     const R = (icon, sound) => ({ icon: icon && P + icon, sound });

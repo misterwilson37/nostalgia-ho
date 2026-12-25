@@ -3906,6 +3906,16 @@ function windoidBar(list, row, len) {
 // sentence in a text box from 35, wrapped; opened at the current year's first (ScrollReportToCurrentDate); a click on one is
 // ClickInReportWindow's (inverted 5 ticks, then its star and DoMessageAction). Here under the Tech Spending window.
 const REP12 = { key: null, top: null };
+// A click on a report in 3.0.1 (ClickInReportWindow @16049c, DoMessageAction @161e44 with 1): the credits open About, the new year's beeps, and no report plays its sound. In 4.0.5
+// (@150498, @1523c2): the credits open About, a report of an alliance (1085 to 1096) opens Alliances, and every one plays its sound (PlayAnnounceSound). True: done here (25 Dec 2026)
+function tap301(m) {
+  const a = A(), g = G(), S3 = window.HO3SAVE, S4 = window.HO4SAVE, code = V4 ? S4 && S4.codeOf(g, m) : S3 && S3.codeOf(m.text), T = window.HOTHEME;
+  const look = V4 && T.messageLook ? T.messageLook(m, {}, { G: g, ME: a.ME, starLook: a.starLook }) : null, play = () => { if (look && look.sound) a.Sound.play(look.sound); };
+  if (code === 1000 || code === (V4 ? 1002 : 1001)) { aboutBox(); play(); return true; }
+  if (!V4 && code === 1011) { a.beep(); return true; }
+  if (V4 && code >= 1085 && code <= 1096) { alliances405(); play(); return true; }
+  play(); return false;
+}
 function reportsBox12() {
   const a = A(), el = a.el, g = G(), p = a.me(), rs = H().rules(g);
   const old = rs.reportHistory ? (p.reportLog || []) : [], ms = old.concat(p.inbox || []);
@@ -3914,8 +3924,9 @@ function reportsBox12() {
   const old12 = !V3 && !window.HOMAC10, tap = (m) => {
     if (old12 && Array.isArray(rs.welcome) && rs.welcome.some(w => w[0] === m.text)) { aboutBox(); return; }
     if (old12 && H().report20Kind && H().report20Kind(m.text) === 1010) a.beep();
+    if (V3 && own() && tap301(m)) return;
     a.reportAction(m); };
-  if (old12) list.addEventListener('click', (e) => { if (e.target === list) a.beep(); });
+  if (old12 || (V3 && own())) list.addEventListener('click', (e) => { if (e.target === list) a.beep(); });
   ms.forEach((m, i) => {
     const li = el('li', { class: 'click', tabindex: 0, 'data-now': i === old.length ? '1' : null, onclick: () => tap(m) }, own() ? rawIcon12(a.msgIconEl(m)) : a.msgIconEl(m));
     const t = el('span', { class: 'rt' }); t.append(a.degText(H().say(g, m.text))); li.append(t);
