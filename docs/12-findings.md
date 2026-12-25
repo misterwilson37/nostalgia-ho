@@ -846,6 +846,8 @@ routine and resources and checked pixel by pixel against `captures/` (640 x 480)
   95% of pixels agree with shot078 at 1:1, the rest being the two games' different planets.
 - **List Ship Types, Rename, Organize Ships** (DLOG 6000, 6090, 6060) from Jake's second set of System 6 captures
   (`captures-system6-jake2/`): picture cells in the list, Rename over it, one picture and its count a pile in Organize.
+- **The same windows' small pictures (25 Dec 2026)**: List Ship Types, Build's types and queue slots and Organize's piles draw the 40 x 40 parts (PICT 2600 on), not the big ones made smaller; Organize has the program's twelve places, four to a
+  column, and a kept fleet keeps its destination. Set beside the 1.2F's `01`, `05` and `06-2250` (private repo, `audit/mac-1.2F/captures-basilisk-2026-12-23/`): the pictures, words and frames on the same pixels.
 - **The battle window**: a plain black box, no title bar, the bitmap Chicago and Geneva (shots 037-074).
 - **The alerts**: `ALERTS12`, every ALRT of 1.2F's resource fork (size, rectangles, French words, pictures), drawn for the 1.2 skin
   in French: the abandon question (5060, "Qu'elles meurent!" answers yes), "Merci de baptiser…" (3040), eliminated and won as

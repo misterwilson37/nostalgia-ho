@@ -6,6 +6,10 @@ since). The End Turn button in French, German, Turkish and Spanish is done (the 
 Join (4000, 4010: a game file shared between machines)~~ (built 24 Dec 2026 with the password: `docs/game-file-20.md`, "Who is playing"). Not shown by choice: Revert To Saved (the remake saves as it goes). The progress line just below
 is from 16 Nov; read it as history.
 
+**Done (25 Dec 2026): the small ship pictures.** List Ship Types had words alone in its list; it has the pictures, the scroll bar and OK's ring (DLOG 6000; Jake's captures 022 and System 6's 029: every picture pixel for pixel).
+Build Ships' types and queue slots and Organize Fleets' piles had the big picture made smaller; they have the 40 x 40 parts `DrawShipPicture` @113f9e draws (`smallShip`, `js/skins/mac12/ui.js`). Organize Fleets has the program's twelve
+places, four to a column and 45 apart, and Divide All shares over twelve (`OrganizeFleets` @1137e6); a fleet that keeps its place keeps its destination (moving a ship into it could lose it). Build's and Organize's windows were not set beside a 2.0.1 capture: 1.2F's were.
+
 **Done (25 Dec 2026): the start screens, colour and black and white** (Jake saw it: 2.0.1's colour look opened with a grey picture).
 - The start-up picture was in colour all along (PICT 1002 of the colour file, to the pixel); a style rule for later versions' windows greyed every picture in the 2.0.1 looks. The colour look is let off it.
 - The start-up window has 14 pixels at each side of its buttons (the remake has four, wider than the program's 304-pixel window; 3.0.1's too), and Open Game and New Game have the round corners every button there has.

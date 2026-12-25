@@ -401,6 +401,7 @@ const btn = (t, fn, o) => A().el('button', Object.assign({ onclick: fn }, o || {
 // small picture over "Classe Nom (A/B)", the chosen one inverted, with the list's scroll bar; the chosen type's big picture (149, 3, 243 x 76);
 // "Nom du modèle:", "Classe:", the three costs, the five levels in two columns, "Construits:" and "En service:", the check box "Modèle à
 // recycler", Renommer (253, 271) and OK. English has no 1.2: 2.0.1's English window (shipTypes20).
+const whole = (c, w) => Math.floor(c - Math.round(w) / 2) + w / 2; // (the centre that puts words w wide on a whole pixel, rounded down as the Mac's integers do: 1.2F's 01 and 06-2250)
 const R6000 = { name: [[87, 148, 102, 261], [87, 311, 103, 419]], cls: [[107, 148, 123, 203], [105, 311, 120, 419]],
   costs: [[[132, 148, 148, 309], [132, 311, 148, 415]], [[150, 148, 166, 296], [150, 311, 166, 415]], [[167, 148, 183, 276], [167, 311, 183, 415]]],
   lv: [[[196, 151, 211, 236], [195, 258, 211, 278]], [[215, 151, 231, 206], [215, 258, 231, 279]], [[235, 151, 251, 217], [235, 258, 251, 280]], [[196, 311, 212, 375], [196, 388, 212, 412]], [[215, 311, 231, 365], [215, 388, 231, 414]]],
@@ -425,8 +426,8 @@ function shipTypes(selId) {
     const lq = qdCanvas(LW, LH, 'Modèles'); lq.c.style.cssText = at20([3, 3, 3 + LH, 3 + LW]); lq.x.strokeStyle = '#000'; lq.x.strokeRect(0.5, 0.5, LW - 1, LH - 1);
     const lb = el('div', { role: 'listbox', 'aria-label': 'Modèles existants', style: at20([4, 4, 2 + LH, 3 + LW - 16]) });
     ds.slice(L6000.top, L6000.top + rows).forEach((d, i) => {
-      const t = 1 + 53 * i; putPic(lq, d, 1, t + 2, LW - 18, 40);
-      const lab = desc0(d); lq.text(lab, 0, t + 50, G9, { center: (LW - 16) / 2, cond: lq.width(lab, G9) > LW - 18 });
+      const t = 1 + 53 * i; lq.x.drawImage(smallShip(d), 1, t, 120, 40);
+      const lab = desc0(d); { const cond = lq.width(lab, G9) > LW - 18; lq.text(lab, 0, t + 50, G9, { center: whole(61, cond ? 0 : lq.width(lab, G9)), cond }); }
       if (d === cur) { lq.x.globalCompositeOperation = 'difference'; lq.rect(1, t, LW - 16, t + 53, '#fff'); lq.x.globalCompositeOperation = 'source-over'; }
       lb.append(el('div', { class: 'li', role: 'option', tabindex: 0, 'aria-selected': d === cur ? 'true' : 'false', 'aria-label': lab, style: `position:absolute;left:0;right:0;top:${53 * i}px;height:53px;cursor:default`, onclick: () => { cur = d; show(); } }));
     });
@@ -442,7 +443,7 @@ function shipTypes(selId) {
       ...[['Coût de développement:', '$' + nice(c.protoTotal != null ? c.protoTotal : c.money + (c.proto || 0))], ['Coût de production:', '$' + nice(c.money)], ['Coût en métal:', nice(c.metal)]].flatMap(([l, v], i) => [T(l, R.costs[i][0]), T(v, R.costs[i][1])]),
       ...[['Distance', cur.R], ['Vitesse', cur.V], ['Armes', cur.W], ['Boucliers', cur.S], ['Mini', cur.M]].flatMap(([l, v], i) => [T(l, R.lv[i][0]), T(v, R.lv[i][1])]),
       T('Construits:', R.built[0]), T(nice(cur.built || 0), R.built[1]), T('En service:', R.exist[0]), T(nice(shipCount(cur.id)), R.exist[1]),
-      put20(el('label', { class: 'chk', style: 'display:flex;align-items:center;gap:6px' }, el('input', { type: 'checkbox', checked: cur.scrap301 ? 'checked' : false, onchange: (e) => {
+      put20(el('label', { class: 'chk', style: 'display:flex;align-items:center;gap:1px;padding-left:2px;translate:0 2px' }, el('input', { type: 'checkbox', checked: cur.scrap301 ? 'checked' : false, onchange: (e) => {
         if (rs.flagScrapDesign) { rs.flagScrapDesign(g, p, cur, 'command'); a.save(); show(); return; }
         e.target.checked = false; } }), raw('span', 'Modèle à recycler')), R.chk));
   };
@@ -454,16 +455,33 @@ function shipTypes(selId) {
 // DLOG 6000 "List Ship Types" (ListShipTypes @111b0c; 430 x 301, DITL 6000): the list of types at (3, 3, 137 x 214), the ship picture at (3, 149, 243 x 76), then the lines at their rectangles: Name (87), Class (107),
 // Development / Production / Metal Cost (127, 147, 167) with their values at x 279, Range, Speed, Weapons (195, 215, 235; x 188 and 258) and Shields, Mini (195, 215; x 298 and 358), # Built and #Existing
 // (226, 246; x 14 and 94), the Scrap This Type check box (90, 272), Rename (253, 271) and OK (343, 271).
+// DrawShipPicture @113f9e (1.2F's the same) with its small size: the 40 x 40 parts PICT 2600 on (in colour 12600 on), which are white on black, not the big ones made smaller. In the lists,
+// the queue's slots and the Organize piles the ground is white: black and white change places (notSrcCopy, MYBITSPROC's mode 4; in colour InvertRect in hilite mode); the picked row is the plain picture on black.
+// Jake's captures of 2.0.1 (022, System 6's 029) and the 1.2F's three windows (01, 05 and 06-2250). 25 Dec 2026. on: the picked one's
+function smallShip(d, on) {
+  const c = A().el('canvas', { width: 120, height: 40, style: 'display:block;margin:0 auto;width:120px;height:40px;image-rendering:pixelated' }), x = c.getContext('2d'), IMG = A().IMG, clamp = (v, a, b) => Math.max(a, Math.min(b, v)), sp = d.type !== 'colony' && d.type !== 'satellite';
+  const parts = d.type === 'satellite' ? [null, 'p' + (2901 + clamp(d.W - 1, 0, 25)), null] : sp && d.W === 12 && d.S === 12 && d.R >= 9 && d.R <= 11 ? ['p2751', 'p2752', 'p2753'] : sp && d.W === 15 && d.S === 15 && d.R >= 12 && d.R <= 14 ? ['p2754', 'p2755', 'p2756']
+    : ['p' + (2600 + clamp(d.R + d.V - 8, 0, 23)), 'p' + (d.type === 'colony' ? 2750 : 2699 + clamp(d.S - 1, 0, 25)), 'p' + (2850 + clamp(d.W - 1, 0, 29))];
+  x.fillStyle = '#000'; x.fillRect(0, 0, 120, 40); x.imageSmoothingEnabled = false;
+  parts.forEach((n, i) => { const im = n && IMG['dos:' + n]; if (im && im.complete && im.naturalWidth) x.drawImage(im, 40 * i, 0, 40, 40); });
+  if (!on) swapBW30(c); return c;
+}
 function shipTypes20(selId) {
   const a = A(), el = a.el, p = a.me(), rs = H().rules(G());
   const ds = p.designs.filter(d => !d.scrapped);
   if (!ds.length) return true;
   let cur = ds.find(d => d.id === selId) || ds[ds.length - 1];
-  const list = el('div', { class: 'lb', role: 'listbox', style: at20([3, 3, 217, 140]) + ';overflow-y:auto;border:1px solid #000;box-sizing:border-box' }), pane = el('div', { style: 'position:absolute;left:0;top:0;width:430px;height:301px' });
+  // (the list: 53-pixel cells, each the small picture over its words in Geneva 9, the picked one inverted, and the scroll bar: Jake's captures 022 and System 6's 029; it had been
+  // words alone. 25 Dec 2026)
+  const list = el('div', { class: 'types301 types20', role: 'listbox', 'aria-label': 'Ship types', style: at20([4, 4, 216, 124]) });
+  const pane = el('div', { style: 'position:absolute;left:0;top:0;width:430px;height:301px' });
   const T = (t, r, right) => raw('span', String(t), { class: 'dt20', style: at20(r) + (right ? ';text-align:right' : '') });
   const show = () => {
-    list.innerHTML = '';
-    for (const d of ds.slice().reverse()) list.append(raw('div', desc0(d), { class: 'li' + (d === cur ? ' sel' : ''), role: 'option', onclick: () => { cur = d; show(); } }));
+    const at = list.scrollTop; list.textContent = '';
+    for (const d of ds.slice().reverse()) list.append(el('div', { class: 'tr301' + (d === cur ? ' sel' : ''), role: 'option', tabindex: 0, 'aria-selected': d === cur ? 'true' : 'false', onclick: () => { cur = d; show(); } }, smallShip(d, d === cur), raw('div', desc0(d), { class: 'tl301' })));
+    list.scrollTop = at;
+    requestAnimationFrame(() => { const z = list.getBoundingClientRect().width / list.offsetWidth || 1, R = document.createRange(); // (condensed when too wide, a pixel closer; the words from a whole pixel)
+      for (const t of list.querySelectorAll('.tl301')) { if (t.scrollWidth > t.clientWidth) t.style.letterSpacing = '-1px'; R.selectNodeContents(t); t.style.textAlign = 'left'; t.style.paddingLeft = Math.max(0, Math.floor((120 - Math.round(R.getBoundingClientRect().width / z)) / 2)) + 'px'; } });
     const c = H().designCost(G(), cur);
     pane.innerHTML = '';
     const pic = a.shipImgEl(cur, 76); pic.setAttribute('style', (pic.getAttribute('style') || '') + ';height:76px;width:auto;max-width:100%;display:block');
@@ -479,9 +497,10 @@ function shipTypes20(selId) {
   const CHK = el('label', { class: 'chk' }, el('input', { type: 'checkbox', checked: cur.scrap301 ? 'checked' : false, onchange: (e) => { if (rs.flagScrapDesign) { rs.flagScrapDesign(G(), p, cur, 'command'); a.save(); show(); return; }
           // (a ruleset that marks nothing, Gemini: scrapped at once, after the question the classic window asks)
           e.target.checked = false; const n = shipCount(cur.id); a.confirmBox(`Scrap this ship type and all ${n} existing ship${n === 1 ? '' : 's'} of it?`, () => { const m = H().scrapDesign(G(), a.ME, cur.id); a.Sound.play(7003); a.toast(`Scrapped 1 type for ${a.fmt(m)} metal.`); a.renderPanel(); a.draw(); a.save(); show(); }); } }), el('span', null, 'Scrap This Type'));
+  CHK.classList.add('chk6000');
   show();
-  a.modal('', dlog20(430, 301, list, pane, put20(el('button', { type: 'button', class: 'ok20', onclick: () => renameType(cur, show) }, raw('span', 'Rename')), [271, 253, 291, 311]),
-    put20(el('button', { type: 'button', class: 'ok20', onclick: () => a.closeModal() }, raw('span', 'OK')), [271, 343, 291, 401])), { cls: 'mac12 dl20w', label: 'List Ship Types' });
+  a.modal('', dlog20(430, 301, el('div', { style: at20([3, 3, 217, 140]) + ';border:1px solid #000;box-sizing:border-box' }), list, listBar20(list, [3, 124, 217, 140], 53), pane, put20(el('button', { type: 'button', class: 'ok20', onclick: () => renameType(cur, show) }, raw('span', 'Rename')), [271, 253, 291, 311]),
+    put20(el('button', { type: 'button', class: 'ok20 def20', onclick: () => a.closeModal() }, raw('span', 'OK')), [271, 343, 291, 401])), { cls: 'mac12 dl20w', label: 'List Ship Types' });
   return true;
 }
 const put20 = (n, r) => { n.setAttribute('style', (n.getAttribute('style') || '') + ';' + at20(r) + ';min-width:0;padding:0'); return n; };
@@ -675,6 +694,7 @@ function stars405() {
 // Mac 2.0.1's alerts (ALRT size and DITL: text, picture and button rectangles, from the resource fork; made by audit/mac-2.0.1 of the private repo): an alert is drawn at those rectangles,
 // the words being the paragraphs the page gives (the same lines) in the order of the DITL's text items
 if (V2) document.documentElement.classList.add('mac201'); // (2.0.1's dialogs: panel.css)
+else if (!V3) document.documentElement.classList.add('mac12f'); // (1.2's and 1.0's)
 if (window.HOMAC2_COLOUR || (V3 && COLOUR3)) document.documentElement.classList.add('col20'); // (the colour Mac's bevelled dialog frame: panel.css, html.col20; 3.0.1's too, Jake's captures 015, 018)
 const ALERTS20 = {"128":[432,160,[["b",[123,312,143,402],"OK"],["t",[13,84,45,406],"Sorry ^0 requires the follow things to be able to run:"],["t",[58,110,74,380],"• ^1 CPU or better"],["t",[74,110,90,380],"• System Software ^2 or later"],["t",[90,110,106,380],"• ^3"]]],"2000":[230,172,[["b",[143,91,163,220],"Return To Finder"],["t",[26,26,128,224],"Sorry, but this is a development version of Spaceward Ho! 2.0 that's past it's prime. To get a newer copy, call Delta Tao Software, Inc. at (408) 730-9336."]]],"2010":[282,200,[["b",[169,156,189,253],"Play in B/W"],["p",[117,26,191,100],3010],["t",[13,13,48,279],"Sorry, but Spaceward Ho! 2.0 requires 32-bit Color Quickdraw to run in color."],["t",[52,13,106,278],"You can obtain Color Quickdraw from any Apple dealer for a nominal charge."]]],"3000":[240,228,[["b",[195,169,215,227],"OK"],["t",[39,26,71,227],"^0"],["t",[117,26,149,226],"File: ^1"],["t",[78,26,110,227],"Error Type: ^2"],["t",[156,26,172,225],"Error Code: ^3"],["t",[13,91,29,166],"File Error"]]],"3001":[237,210,[["b",[182,169,202,227],"OK"],["t",[39,26,71,227],"^0"],["t",[78,26,110,227],"Error Type: ^2"],["t",[117,26,133,225],"Error Code: ^3"],["t",[13,78,30,200],"Memory Error"],["t",[143,26,175,226],"Please quit Spaceward Ho! and start again."]]],"3010":[235,159,[["b",[130,169,150,227],"OK"],["p",[78,13,152,87],3020],["t",[13,13,65,229],"Sorry, but that is not the correct password for “^0”. Please try again."]]],"3020":[240,149,[["b",[117,169,137,227],"OK"],["t",[13,13,48,236],"Sorry, but this galaxy is already full. No more players can join."],["p",[65,13,139,87],3020]]],"3030":[232,180,[["b",[143,156,163,214],"OK"],["p",[91,26,165,100],3010],["t",[13,26,77,223],"Sorry, but Spaceward Ho! 2.0 can't read galaxy files created with versions 1.0 - 1.1.2."]]],"3040":[218,150,[["b",[110,150,130,208],"OK"],["t",[10,10,49,212],"Please name your new ship type."],["p",[60,10,134,84],3020]]],"3050":[218,150,[["b",[110,150,130,208],"OK"],["t",[10,10,49,212],"Please set your new ship type’s tech levels."],["p",[60,10,134,84],3020]]],"3060":[301,206,[["b",[162,207,182,265],"OK"],["t",[13,13,80,290],"Sorry, but the name you just typed in doesn’t match any of those in this game. And since the game has  progressed past the year 2000, it’s too late to join…"],["p",[120,17,194,91],3020],["t",[92,13,112,284],"Maybe you typed your name in wrong?"]]],"3070":[335,210,[["b",[143,223,163,292],"Continue"],["b",[143,117,163,186],"Wait"],["p",[117,13,191,87],3020],["t",[13,13,46,327],"^0, all of the ^1 currently registered players have finished their first turn. "],["t",[52,13,92,328],"Should we continue with the game, or wait for more human players to join?"]]],"3080":[240,200,[["b",[156,169,176,227],"OK"],["p",[104,26,178,100],3020],["t",[13,26,98,232],"All currently registered players have ended their first turn. We’re waiting for the game administrator to give his okay to continue…"]]],"3090":[236,132,[["t",[10,14,74,223],"^0’s Star System “^1” has had a revolution, and is now under your control."],["b",[100,157,120,215],"OK"]]],"3100":[236,132,[["t",[10,14,74,223],"^0 has offerred ^1 units of metal for ^2 dollars."],["b",[100,157,120,215],"OK"]]],"3110":[236,132,[["t",[10,14,74,223],"You have found an additional ^0 units of metal on ^0."],["b",[100,157,120,215],"OK"]]],"3120":[236,132,[["t",[10,14,74,223],"Your fleet of ^0 ^1 unexpectedly disappeared in hyperspace on their way to ^2."],["b",[100,157,120,215],"OK"]]],"3130":[236,132,[["t",[10,14,74,223],"^0 has gone nova.  Everything there has been destroyed."],["b",[100,157,120,215],"OK"]]],"3140":[236,132,[["t",[10,14,74,223],"Your Terraforming Technology has reached level ^0."],["b",[100,157,120,215],"OK"]]],"3150":[236,132,[["t",[10,14,74,223],"^0 has turned all his planets over to your control.  "],["b",[100,157,120,215],"OK"]]],"3160":[236,132,[["t",[10,14,74,223],"You have destroyed the Star System ^0, previously owned by ^1."],["b",[100,157,120,215],"OK"]]],"3170":[236,132,[["t",[10,14,74,223],"You have stolen ^0 Technology from ^1.  Your Tech level is now ^2."],["b",[100,157,120,215],"OK"]]],"3180":[233,177,[["b",[143,143,163,210],"OK"],["t",[13,13,84,224],"Sorry, your turn can’t be saved. Although you are in the year ^0, the game has already been updated to ^1…"],["p",[91,13,165,87],3020]]],"3190":[237,161,[["b",[104,156,124,214],"OK"],["p",[65,26,139,100],3020],["t",[13,26,66,224],"The game has been updated to the year ^0. Click “OK” to go to the next turn…"]]],"3200":[234,185,[["b",[143,156,163,214],"OK"],["t",[13,13,93,232],"Sorry, but the file was busy and your new auto play setting was not changed. Please try again shortly."],["p",[104,13,178,87],3020]]],"3210":[335,210,[["b",[143,222,163,299],"Force End"],["b",[143,117,163,194],"Wait"],["p",[117,13,191,87],3020],["t",[13,13,46,327],"^0, ^1 of the ^2 players haven’t finished their turn yet. "],["t",[52,13,92,328],"Do you really want to force an end of turn, or do you want to wait for them to finish?"]]],"3220":[238,201,[["b",[154,156,174,214],"OK"],["p",[102,26,176,100],3020],["t",[13,26,84,230],"Sorry, but the file way busy and the turn could not be marked “done”. Please try again in a moment."]]],"3230":[286,190,[["b",[145,188,165,257],"Continue"],["b",[145,110,165,168],"Wait"],["p",[99,13,173,87],3020],["t",[13,13,52,268],"^0, do you want to play alone, or wait for more humans to join?"],["t",[64,13,84,264],"(Computer Opponents: ^1)"]]],"3240":[230,182,[["b",[125,156,145,214],"OK"],["t",[13,13,80,220],"Auto play has been turned off, but your current turn has already been marked “done.” Update may occur at any time."],["p",[86,13,160,87],3020]]],"3250":[216,137,[["b",[78,143,98,201],"OK"],["t",[13,26,45,211],"Please unlock this disk and try again."],["p",[52,26,126,100],3020]]],"3260":[228,159,[["b",[117,156,137,214],"OK"],["t",[13,13,65,222],"Please enter both your name and a company name or address."],["p",[65,13,139,87],3020]]],"3270":[227,184,[["b",[156,156,176,214],"OK"],["t",[13,13,102,223],"The game has been updated to the next turn. You made some changes since ending your turn that you didn’t save. These changes have now been lost."],["p",[104,13,178,87],3020]]],"3280":[329,258,[["b",[208,182,228,240],"OK"],["p",[182,26,256,100],3020],["t",[13,26,49,320],"Sorry, but Spaceward Ho! allows you to have only 20 ship types at one time. "],["t",[52,26,119,320],"If you would like to create another ship type, scrap an old type by checking the “Scrap” box for it in the “List Ship Types…” Dialog."],["t",[130,26,178,325],"The ship will be scrapped during the turn update and you can create a new type next turn…"]]],"3290":[231,174,[["b",[143,156,163,214],"OK"],["t",[13,13,81,227],"Sorry, but that fleet is currently in hyperspace and can’t be contacted until it arrives at its next location."],["p",[91,13,165,87],3020]]],"3300":[240,200,[["b",[156,156,176,214],"OK"],["t",[13,13,46,223],"There are no colonists aboard that colony ship."],["p",[117,26,191,100],3020],["t",[56,14,106,223],"To refill it, you must either wait one turn or abandon the colony."]]],"3310":[259,249,[["b",[192,156,212,214],"OK"],["t",[14,13,68,252],"Sorry, but the battle information on that battle is no longer available."],["p",[140,13,214,87],3020],["t",[70,13,134,251],"Battle reports that are more that 500 years old are automatically deleted to keep the game file size small."]]],"3320":[235,192,[["b",[156,156,176,214],"OK"],["t",[13,13,98,224],"Sorry, but the game file was busy, and the battle information could not be read for this battle. Please try again in a moment."],["p",[104,13,178,87],3020]]],"3330":[240,200,[["b",[171,156,191,214],"OK"],["p",[119,13,193,87],3020],["t",[13,13,61,234],"Sorry, but that fleet doesn’t have enough fuel to reach the selected destination. "],["t",[67,13,117,234],"You can tell this because there are no arrows on either end of the dragged line."]]],"3340":[240,200,[["b",[156,169,176,227],"OK"],["p",[104,26,178,100],3020],["t",[13,26,82,228],"Sorry, there’s already a star named  “^0.” Please pick another name."]]],"5000":[325,140,[["b",[104,247,124,305],"Save"],["b",[104,26,124,98],"Don't Save"],["b",[104,156,124,214],"Cancel"],["t",[13,78,86,306],"^0, do you want to save the changes you've made before closing the current game?"]]],"5010":[240,200,[["b",[156,156,176,214],"OK"],["p",[117,13,191,87],3020],["t",[13,13,107,230],"^0^1^2^3"]]],"5020":[325,140,[["b",[104,247,124,305],"Save"],["b",[104,78,124,150],"Don't Save"],["b",[200,200,220,258],"Cancel"],["t",[13,78,86,306],"^0, do you want to save the changes you've made before updating the turn?"]]],"5030":[305,234,[["b",[195,234,215,292],"OK"],["t",[13,13,99,297],"Oops! Something kinda funny has happened in TheHo 2.0. Please write down the following problem with as much information as you can on what you think led up to it. Then let us know. Thanks."],["t",[104,13,185,295],"^0^1^2^3"]]],"5040":[227,249,[["b",[216,91,236,149],"OK"],["t",[13,13,49,215],"Congratulations! You have conquered the galaxy!"],["p",[52,39,203,188],3030]]],"5041":[227,249,[["b",[216,91,236,149],"OK"],["t",[13,13,49,215],"Congratulations! You have conquered the galaxy!"],["p",[52,39,203,188],3530]]],"5050":[235,244,[["b",[212,78,232,149],"Oh, well…"],["p",[52,39,203,188],3040],["t",[13,13,47,222],"Unfortunately, you have been eliminated from the game…"]]],"5051":[235,244,[["b",[212,78,232,149],"Oh, well…"],["p",[52,39,204,188],3540],["t",[13,13,47,222],"Unfortunately, you have been eliminated from the game…"]]],"5060":[282,177,[["b",[143,193,163,272],"Let ’em Die"],["b",[143,104,163,181],"Cancel"],["p",[91,13,165,87],3020],["t",[13,13,83,263],"Warning! You are not spending enough money to support some of your colonies. Do you really want to abandon them?"]]],"5070":[232,153,[["b",[104,156,124,214],"OK"],["t",[13,13,64,224],"Sorry, but the file was busy. Please try again in a few seconds."],["p",[65,13,139,87],3020]]],"5080":[262,153,[["b",[104,182,124,240],"Revert"],["b",[104,117,124,175],"Cancel"],["p",[65,13,139,87],3020],["t",[13,13,62,254],"Do you really want to revert to the saved version of the game? All changes will be lost…"]]],"5090":[228,191,[["b",[143,143,163,201],"OK"],["p",[104,13,178,87],3020],["t",[13,13,72,219],"Sorry, but this game was created with a newer version of Spaceward Ho! "]]]};
 // 1.2F's own alerts (ALRT and DITL from its resource fork: size, items' rectangles, French words, pictures), for the 1.2 skin in French: the
@@ -759,7 +779,7 @@ function build6020(sid, before) {
   let pick = null; // (none chosen when it opens: shot035)
   const picOf = (d) => (a.shipPic ? a.shipPic(d, a.ME) : null);
   const putPic = (q, d, l, t, w, h) => { const im = picOf(d); if (!im || !im.width) return; const k = Math.min(w / im.width, h / im.height), pw = Math.round(im.width * k), ph = Math.round(im.height * k); q.x.imageSmoothingEnabled = false; q.x.drawImage(im, l + Math.round((w - pw) / 2), t + Math.round((h - ph) / 2), pw, ph); };
-  const centre = (q, t, w, v) => { const cond = q.width(t, G9) > w - 2; q.text(t, 0, v, G9, { center: w / 2, cond }); };
+  const centre = (q, t, w, v) => { const cond = q.width(t, G9) > Math.min(w - 2, 120); q.text(t, 0, v, G9, { center: whole(Math.ceil(w / 2), cond ? 0 : q.width(t, G9)), cond }); };
   const box = el('div', { style: 'position:absolute;left:0;top:0;width:476px;height:304px' });
   const draw = () => {
     box.innerHTML = '';
@@ -786,7 +806,7 @@ function build6020(sid, before) {
     D.slots.forEach((r, i) => {
       const w = r[3] - r[1], h = r[2] - r[0], qs = qdCanvas(w, h, ''), it = Q[i], d = it ? H().getDesign(g, a.ME, it.did) : null;
       qs.c.style.cssText = at20(r) + ';cursor:default'; qs.x.strokeStyle = '#000'; qs.x.strokeRect(0.5, 0.5, w - 1, h - 1);
-      if (d) { putPic(qs, d, 2, 2, w - 4, 40); centre(qs, descN(d, it.n), w, h - 4); qs.c.setAttribute('aria-label', descN(d, it.n)); }
+      if (d) { qs.x.drawImage(smallShip(d), 2, 2, 120, 40); centre(qs, descN(d, it.n), w, h - 5); qs.c.setAttribute('aria-label', descN(d, it.n)); }
       qs.c.addEventListener('click', () => { if (!d) return; qs.x.globalCompositeOperation = 'difference'; qs.rect(0, 0, w, h, '#fff'); qs.x.globalCompositeOperation = 'source-over';
         setTimeout(() => { H().unqueueShip(g, a.ME, sid, i); draw(); }, 120); });
       box.append(qs.c);
@@ -796,8 +816,8 @@ function build6020(sid, before) {
     B6020.top = Math.max(0, Math.min(B6020.top, maxTop));
     const lq = qdCanvas(lw, lh, Wd.avail); lq.c.style.cssText = at20(L); lq.x.strokeStyle = '#000'; lq.x.strokeRect(0.5, 0.5, lw - 1, lh - 1);
     ds.slice(B6020.top, B6020.top + rows).forEach((d, i) => {
-      const t = 1 + 53 * i; putPic(lq, d, 1, t + 2, lw - 18, 40); centre(lq, desc0(d), lw - 16, t + 50);
-      if (d === pick) { lq.x.globalCompositeOperation = 'difference'; lq.rect(1, t, lw - 16, t + 53, '#fff'); lq.x.globalCompositeOperation = 'source-over'; }
+      const t = 1 + 53 * i; lq.x.drawImage(smallShip(d), 1, t, 120, 40); centre(lq, desc0(d), lw - 16, t + 50);
+      if (d === pick) { lq.x.globalCompositeOperation = 'difference'; lq.rect(1, t, lw - 16, t + 53, '#fff'); lq.x.globalCompositeOperation = 'source-over'; if (window.HOMAC2_COLOUR) lq.x.drawImage(smallShip(d, true), 1, t, 120, 40); } // (in colour the hilite swaps only black and white: capture 022's list)
     });
     drawBar(lq.x, lw - 16, 0, true, lh, 16, { on: true, value: B6020.top, max: maxTop });
     lq.c.addEventListener('click', (ev) => {
@@ -1427,59 +1447,47 @@ function organize(f0) {
   if (Object.keys(f0.ships).length > 1 && A().organizeStyle && A().organizeStyle()) { A().openOrganize(f0.star); return; }
   const a = A(), el = a.el, g = G(), did = +Object.keys(f0.ships)[0], d = H().getDesign(g, a.ME, did);
   const fleets = a.fleetOrder(g.fleets.filter(f => f.owner === a.ME && f.star === f0.star && f.to == null && Object.keys(f.ships).length === 1 && +Object.keys(f.ships)[0] === did));
-  const piles = fleets.map(f => ({ f, n: f.ships[did] }));
-  let sel = null; // { pile, all }
-  // OrganizeFleets @113896 / DRAWORGFLEETS @113ea8, DrawOneOrgFleet @113f10 (Jake's captures organize-*): each pile one cell, the small picture
-  // (120 x 40) with its count at the left, the piles down the box 50 pixels apart (3 to a column, the next column 135 to the right); the chosen
-  // pile inverted; a drag carries a dotted outline of the cell, and dropping it on a pile moves one ship there (Shift: the whole pile), below
-  // the piles makes a new one. A click alone chooses the pile.
+  // OrganizeFleets @113896 / DRAWORGFLEETS @113ea8, DrawOneOrgFleet @113f10 (2.0.1's @1137e6 on, the same code; the 1.2F's 05-2250-organize and Jake's organize-*): twelve places, four to a column,
+  // each 135 x 40, 45 apart; a fleet each in the order of the records, from the twelfth on all in the last. The small picture 15 in, the count ending where it starts, its baseline 6 above the
+  // bottom; the pile held down is inverted, its picture only. A drag carries the outline and moves one ship (Shift: the pile) to the place the pointer is let go over; an empty place beeps.
+  // (25 Dec 2026: it had been three to a column, 50 apart, with a pile for every fleet and ship, and OK went through merges that could lose a kept fleet's destination)
+  const piles = new Array(12).fill(0); fleets.forEach((f, i) => { piles[Math.min(i, 11)] += f.ships[did]; });
   const box = el('div', { class: 'org12', style: 'position:relative;overflow:hidden;background:#fff' });
-  const cellAt = (i) => [16 + 135 * Math.floor(i / 3), 1 + 50 * (i % 3)];
-  const shown = () => piles.map((p, i) => ({ p, i })).filter(o => o.p.n || o.p.f);
+  let drag = null;
   const show = () => {
-    box.innerHTML = '';
-    shown().forEach(({ p, i }, k) => {
-      if (!p.n) return;
-      const [x, y] = cellAt(k), on = sel && sel.pile === i;
-      const cell = el('div', { class: 'opile' + (on ? ' sel' : ''), 'data-pile': i, role: 'button', tabindex: 0, 'aria-label': `${p.n} × ${d.name}`, style: `position:absolute;left:${x}px;top:${y}px;width:128px;height:43px` },
-        raw('span', String(p.n), { class: 'ocount' }), a.shipImgEl(d, 40));
-      box.append(cell);
+    box.textContent = '';
+    piles.forEach((n, i) => {
+      if (!(n > 0)) return;
+      const pic = smallShip(d, !!drag && drag.i === i); pic.style.cssText += ';position:absolute;left:15px;top:0;margin:0';
+      box.append(el('div', { class: 'opile', 'data-pile': i, 'aria-label': `${n} × ${d.name}`, style: `position:absolute;left:${Math.floor(i / 4) * 135}px;top:${(i % 4) * 45}px;width:135px;height:40px` }, pic, raw('span', nice(n), { class: 'ocount' })));
     });
   };
   // the drag: pointer events (a mouse and a finger alike), the outline following the pointer
-  let drag = null;
+  const at = (e) => { const r = box.getBoundingClientRect(), z = r.width / box.offsetWidth || 1, x = (e.clientX - r.left) / z - 1, y = (e.clientY - r.top) / z - 1; return { x, y, k: x < 0 || y < 0 || x >= 405 || y >= 180 ? -1 : Math.floor(x / 135) * 4 + Math.floor(y / 45) }; };
   box.addEventListener('pointerdown', (e) => {
-    const cell = e.target.closest('.opile'); if (!cell) return;
-    e.preventDefault(); const i = +cell.dataset.pile, r = box.getBoundingClientRect(), z = r.width / box.offsetWidth || 1;
-    sel = { pile: i, all: e.shiftKey }; show();
-    const ghost = el('div', { class: 'oghost', style: `position:absolute;width:128px;height:43px;left:${cell.offsetLeft}px;top:${cell.offsetTop}px` });
-    drag = { i, ghost, dx: (e.clientX - r.left) / z - cell.offsetLeft, dy: (e.clientY - r.top) / z - cell.offsetTop, moved: false, z };
-    try { box.setPointerCapture(e.pointerId); } catch (x) {}
+    e.preventDefault(); const p = at(e); if (p.k < 0) return; if (!piles[p.k]) { if (a.beep) a.beep(); return; }
+    drag = { i: p.k, x: p.x, y: p.y, all: e.shiftKey, ghost: el('div', { class: 'oghost', style: `position:absolute;width:135px;height:40px;left:${Math.floor(p.k / 4) * 135}px;top:${(p.k % 4) * 45}px` }) };
+    show(); box.append(drag.ghost); try { box.setPointerCapture(e.pointerId); } catch (x) {}
   });
-  box.addEventListener('pointermove', (e) => {
-    if (!drag) return; const r = box.getBoundingClientRect(), x = (e.clientX - r.left) / drag.z - drag.dx, y = (e.clientY - r.top) / drag.z - drag.dy;
-    if (!drag.moved && Math.hypot(x - drag.ghost.offsetLeft, y - drag.ghost.offsetTop) > 3) { drag.moved = true; box.append(drag.ghost); }
-    drag.ghost.style.left = x + 'px'; drag.ghost.style.top = y + 'px';
-  });
+  box.addEventListener('pointermove', (e) => { if (!drag) return; const p = at(e); drag.ghost.style.translate = `${Math.round(p.x - drag.x)}px ${Math.round(p.y - drag.y)}px`; });
   const drop = (e) => {
-    if (!drag) return; const g0 = drag; drag = null; g0.ghost.remove(); if (!g0.moved || e.type === 'pointercancel') return;
-    const r = box.getBoundingClientRect(), x = (e.clientX - r.left) / g0.z, y = (e.clientY - r.top) / g0.z;
-    const hit = shown().filter(o => o.p.n).map(({ i }, k) => ({ i, at: cellAt(k) })).find(o => x >= o.at[0] && x < o.at[0] + 128 && y >= o.at[1] && y < o.at[1] + 43);
-    moveTo(hit ? hit.i : -1);
+    if (!drag) return; const { i, all } = drag, k = e.type === 'pointercancel' ? -1 : at(e).k; drag = null;
+    if (k >= 0 && k !== i) { const n = all || e.shiftKey ? piles[i] : 1; piles[i] -= n; piles[k] += n; }
+    show();
   };
   box.addEventListener('pointerup', drop); box.addEventListener('pointercancel', drop);
-  const moveTo = (i) => {
-    if (!sel) return;
-    const from = piles[sel.pile], n = sel.all ? from.n : 1;
-    if (i === -1) { piles.push({ f: null, n: 0 }); i = piles.length - 1; }
-    if (i === sel.pile) { sel = null; show(); return; }
-    from.n -= n; piles[i].n += n; sel = null; show();
-  };
   show();
-  const apply = () => {
+  const total = () => piles.reduce((x, y) => x + y, 0);
+  const grp = () => { const t = total(); piles.fill(0); piles[0] = t; show(); };
+  const dvd = () => { let t = total(); const per = Math.max(1, Math.floor(t / 12)); for (let k = 0; k < 11; k++) { piles[k] = Math.min(per, t); t -= piles[k]; } piles[11] = Math.max(0, t); show(); };
+  // OK: the first fleets keep their records (orders, colonists aboard or not) and take the piles; one whose place is empty, or past the twelfth, is removed; each place past the fleets is a new fleet
+  // (NewFleet @110004: Colony Ships loaded); every one gets the least fuel used among them
+  // (another version's rules played in this look: its own rs.organized, through the engine's split and merge)
+  const engine = () => {
+    const P = fleets.map((f, i) => ({ f, n: i < 12 ? piles[i] : 0 })).concat(piles.slice(fleets.length).map(n => ({ f: null, n })));
     // the piles that stay with a fleet, the ships to hand out, then the new piles
     const temps = [];
-    for (const p of piles) if (p.f && p.n < p.f.ships[did]) {
+    for (const p of P) if (p.f && p.n < p.f.ships[did]) {
       if (p.n === 0) temps.push(p.f); else { const t = H().splitFleet(g, p.f, { [did]: p.f.ships[did] - p.n }); if (t) temps.push(t); }
     }
     const take = (need) => { // a fleet of exactly `need` ships from the temps
@@ -1492,33 +1500,36 @@ function organize(f0) {
       }
       return got;
     };
-    for (const p of piles) if (p.f && p.n > (p.f.ships[did] || 0)) { const t = take(p.n - p.f.ships[did]); if (t) H().mergeFleets(g, p.f, t); }
-    for (const p of piles) if (!p.f && p.n > 0) take(p.n);
+    for (const p of P) if (p.f && p.n > (p.f.ships[did] || 0)) { const t = take(p.n - p.f.ships[did]); if (t) H().mergeFleets(g, p.f, t); }
+    for (const p of P) if (!p.f && p.n > 0) take(p.n);
+    a.closeModal(); a.save(); a.renderPanel(); a.draw();
+  };
+  const apply = () => {
+    if (H().rules(g).organized !== H().RULESETS['12'].organized) { engine(); return; }
+    const fuel = Math.max(...fleets.map(f => f.fuel || 0)), fresh = fleets.every(f => !!f.newThisTurn), col = d.type === 'colony';
+    fleets.forEach((f, i) => {
+      if (i < 12 && piles[i] > 0) { f.ships[did] = piles[i]; f.fuel = fuel; if (col) f.colonists = (f.colonists || 0) > 0 ? 10 * piles[i] : 0; }
+      else { g.fleets.splice(g.fleets.indexOf(f), 1); if (a.UI.selFleet === f.id) a.UI.selFleet = null; }
+    });
+    for (let k = fleets.length; k < 12; k++) if (piles[k] > 0) { const nf = H().newFleet(g, a.ME, f0.star, false); nf.ships[did] = piles[k]; nf.fuel = fuel; nf.newThisTurn = fresh; if (col) nf.colonists = 10 * piles[k]; if (H().rules(g).placeFleet) H().rules(g).placeFleet(g, nf); }
+    if (a.UI.selFleet == null) { const f = a.fleetOrder(g.fleets.filter(x => x.owner === a.ME && x.star === f0.star && x.to == null))[0]; if (f) a.UI.selFleet = f.id; }
     a.closeModal(); a.save(); a.renderPanel(); a.draw();
   };
   if (!V2 && lang() === 'fr') { // 1.2F's DITL 6060 (439 x 285): the heading (13, 5), the two lines (16, 21) and (16, 35), the piles (12, 56, 405 x 180), Tout regrouper (11, 249), Tout diviser (126, 249), Annuler (263, 249), OK (340, 249)
     const b2 = (t, fn, r, def) => put20(el('button', { type: 'button', class: 'ok20' + (def ? ' def20' : ''), onclick: fn }, raw('span', t)), r);
-    const grp = () => { const t = piles.reduce((x, p) => x + p.n, 0); piles.forEach((p, i) => { p.n = i ? 0 : t; }); sel = null; show(); };
-    const dvd = () => { const t = piles.reduce((x, p) => x + p.n, 0); piles.forEach(p => { p.n = 0; }); for (let k = 0; k < t; k++) { if (k < piles.length) piles[k].n = 1; else piles.push({ f: null, n: 1 }); } sel = null; show(); };
     box.style.border = '1px solid #000'; box.style.boxSizing = 'border-box';
     const T = (t, r) => { const n = txt20(t, r); n.style.whiteSpace = 'nowrap'; n.style.overflow = 'visible'; return n; };
     a.modal('', dlog20(439, 285, T('Pour organiser les flottes:', [5, 13, 20, 207]), T('•\u00a0Cliquer et tirer chaque vaisseau vers le groupe final.', [21, 16, 37, 427]), T('•\u00a0Shift-Clic sélectionne un groupe de vaisseaux.', [35, 16, 51, 362]),
-      put20(box, [56, 12, 236, 417]), b2('Tout regrouper', grp, [249, 11, 271, 117]), b2('Tout diviser', dvd, [249, 126, 271, 214]), b2('Annuler', () => a.closeModal(), [249, 263, 271, 328]), b2('OK', apply, [249, 340, 269, 412], true)), { cls: 'mac12 dl20w dlg6010', label: 'Pour organiser les flottes' });
+      put20(box, [55, 11, 237, 418]), b2('Tout regrouper', grp, [249, 11, 271, 117]), b2('Tout diviser', dvd, [249, 126, 271, 214]), b2('Annuler', () => a.closeModal(), [249, 263, 271, 328]), b2('OK', apply, [249, 340, 269, 412], true)), { cls: 'mac12 dl20w dlg6010', label: 'Pour organiser les flottes' });
     return;
   }
   if (V2 || lang() !== 'fr') { // DLOG 6060 (439 x 285, DITL 6060): the heading (0, 13), the two lines (18, 16) and (35, 16), the piles (56, 12, 405 x 180), the buttons at y 249: Group All (45), Divide All (131), Cancel (232), OK (340)
     box.style.border = '1px solid #000'; box.style.boxSizing = 'border-box';
-    const b2 = (t, fn, r) => put20(el('button', { type: 'button', class: 'ok20', onclick: fn }, raw('span', t)), r);
-    const grp = () => { const t = piles.reduce((x, p) => x + p.n, 0); piles.forEach((p, i) => { p.n = i ? 0 : t; }); sel = null; show(); };
-    const dvd = () => { const t = piles.reduce((x, p) => x + p.n, 0); piles.forEach(p => { p.n = 0; }); for (let k = 0; k < t; k++) { if (k < piles.length) piles[k].n = 1; else piles.push({ f: null, n: 1 }); } sel = null; show(); };
+    const b2 = (t, fn, r, def) => put20(el('button', { type: 'button', class: 'ok20' + (def ? ' def20' : ''), onclick: fn }, raw('span', t)), r);
     a.modal('', dlog20(439, 285, txt20('To Organize Fleets:', [0, 13, 16, 142]), txt20('• Click and drag fleets into desired number of piles', [18, 16, 35, 363]), txt20('• Shift-Click selects an entire pile', [35, 16, 51, 362]),
-      put20(box, [56, 12, 236, 417]), b2('Group All', grp, [249, 45, 269, 110]), b2('Divide All', dvd, [249, 131, 269, 196]), b2('Cancel', () => a.closeModal(), [249, 232, 269, 297]), b2('OK', apply, [249, 340, 269, 412])), { cls: 'mac12 dl20w', label: 'Organize Fleets' });
+      put20(box, [55, 11, 237, 418]), b2('Group All', grp, [249, 45, 269, 110]), b2('Divide All', dvd, [249, 131, 269, 196]), b2('Cancel', () => a.closeModal(), [249, 232, 269, 297]), b2('OK', apply, [249, 340, 269, 412], true)), { cls: 'mac12 dl20w', label: 'Organize Fleets' });
     return;
   }
-  win(el('div', null, el('p', null, 'To Organize Fleets:'), el('p', { class: 'sub' }, '• Click and drag fleets into desired number of piles'), el('p', { class: 'sub' }, '• Shift-Click selects an entire pile'), box,
-    el('div', { class: 'btns' }, btn('Group All', () => { const t = piles.reduce((x, p) => x + p.n, 0); piles.forEach((p, i) => { p.n = i ? 0 : t; }); sel = null; show(); }, { class: 'quiet' }),
-      btn('Divide All', () => { const t = piles.reduce((x, p) => x + p.n, 0); piles.forEach(p => { p.n = 0; }); for (let k = 0; k < t; k++) { if (k < piles.length) piles[k].n = 1; else piles.push({ f: null, n: 1 }); } sel = null; show(); }, { class: 'quiet' }),
-      btn('Cancel', () => a.closeModal(), { class: 'quiet' }), btn('OK', apply))));
 }
 
 // keys on the map (KeyTheHo): letters pick a star by the first letters of its name (KeyPlanet @c6252: what was typed within a second, six
@@ -1678,7 +1689,7 @@ const pre20 = (t, r) => { const s = txt20(t, r); s.style.whiteSpace = 'pre-wrap'
 // shot 016, the plain one in black and white): r = [top, left, bottom, right] in the window, the list's place in it; arrows a row, the grey a page
 function listBar20(listEl, r, rowH) {
   const L = r[2] - r[0], c = A().el('canvas', { width: 32, height: 2 * L, 'aria-hidden': 'true', style: at20(r) + ';image-rendering:pixelated;touch-action:none' });
-  const draw = () => { const x = c.getContext('2d'); x.setTransform(2, 0, 0, 2, 0, 0); x.imageSmoothingEnabled = false; const max = Math.max(0, listEl.scrollHeight - listEl.clientHeight), o = { on: true, value: max ? listEl.scrollTop : 0, max }; if (COLOUR3) drawBar75(x, 0, 0, true, L, o); else drawBar(x, 0, 0, true, L, 16, o); };
+  const draw = () => { const x = c.getContext('2d'); x.setTransform(2, 0, 0, 2, 0, 0); x.imageSmoothingEnabled = false; const max = Math.max(0, listEl.scrollHeight - listEl.clientHeight), o = { on: true, value: max ? listEl.scrollTop : 0, max }; if (COLOUR3 || window.HOMAC2_COLOUR) drawBar75(x, 0, 0, true, L, o); else drawBar(x, 0, 0, true, L, 16, o); };
   listEl.classList.add('nosb12'); listEl.addEventListener('scroll', draw);
   c.addEventListener('pointerdown', (e) => { const b = c.getBoundingClientRect(), v = (e.clientY - b.top) * L / b.height; listEl.scrollTop += v < 16 ? -rowH : v >= L - 16 ? rowH : v < L / 2 ? -listEl.clientHeight : listEl.clientHeight; draw(); });
   new MutationObserver(draw).observe(listEl, { childList: true }); requestAnimationFrame(draw);
