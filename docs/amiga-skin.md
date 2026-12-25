@@ -1001,7 +1001,7 @@ the title screen. The same file was then opened in the English 2.1.
     whole list a row higher after a turn; the cause lies elsewhere (another drawing in that window, or the window opened anew), not found. A lead, read 25 Dec 2026 and not
     tested: after a turn `FUN_0010e8ac` sizes the window by SizeWindow to its borders + 50 x the reports shown + 2 (when its height
     differs) and resets the list's box from the borders (`FUN_00121b80`, box +0x204a26); the only routines that touch the window
-    (+0x4332) are its opening `FUN_0010e6a2`, its closing `FUN_0010e646`, this, `FUN_0010ea46` and a few that read its place.
+    (+0x4332) are its opening `FUN_0010e6a2`, its closing `FUN_0010e646`, this, `FUN_0010ea46` and a few that read its place. **Tested 25 Dec 2026, 23:00 UTC** (English 2.1, FS-UAE, the private repo's `audit/game-files-20/edited/NOTHOR-2180-played-by-the-english-2.1.HO!`, exact captures): after a turn, after the zoom gadget made the window full height, and after it was zoomed back, the rows stand where they stood after the turn (each text 6 rows above its icon's top). So resizing and redrawing the window doesn't move them: this lead doesn't explain shot 161 either, and it stays open.
     CLSF on the emulator (`audit/amiga-2.1/windows-25dec/`) fits the rule as built: its opening (no year found: higher, the first row
     aside) and after its turn (higher) both match in every pixel. ~~A PC file in the 2.1~~ **read and seen 24 Dec 2026**: its conversion (`FUN_0010afe4`) swaps report 10's +4, which
     DOS writes 0, so the 2.1 finds no year there either and words the report "The game has been updated to the year 0." (DOS's
