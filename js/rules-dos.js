@@ -1552,7 +1552,7 @@ function battle20(G, sid) {
 // into the rest of the header, or past its end, where 2.0 itself would stop
 // with a General Protection Fault; the remake then prints no name.
 // (Mac 2.0.1, js/rules-mac20.js, keeps the same list: AddNewMessage @130fba)
-const log20On = (G) => E.rules(G).id === 'dos' || E.rules(G).id === 'mac20' || E.rules(G).id === 'amiga'; // 1.2 prints a blank report instead (rules-12.js)
+const log20On = (G) => E.rules(G).id === 'dos' || E.rules(G).id === 'mac20' || E.rules(G).id === 'amiga' || E.rules(G).id === 'amiga21'; // 1.2 prints a blank report instead (rules-12.js)
 // who has a list of reports: AddNewMessage (Mac 2.0.1 @130fba, 1.2 @131052) takes any player's record, and the computers' lists in the programs' files grow as a person's do
 const told20 = (G, p) => p.human || !!E.rules(G).computerReports;
 function log20(p) { return p.log20 || (p.log20 = { n: 0, w: [0, 0, 0, 0, 0, 0, 0, 0, 0, 0], t: null, i: 0, defer: [], pend: [] }); }

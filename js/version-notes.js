@@ -392,6 +392,7 @@ root.HOVERSIONS = {
       { text: 'With Auto Play off, a battle’s result takes OK by itself after 30 seconds, where every other version waits about five minutes.', fix: 'okFive' },
       { text: 'The 2.1 opens a game saved by DOS or Windows 2.0 without its year: no year card, and only the file’s first two reports.', fix: 'pcYear' },
       { text: 'The 2.1 lets nobody into a DOS game whose players have no names yet (“too late to enter your name”).', fix: 'pcName' },
+      'Nobody is told when a player is knocked out or someone wins: no report says so, and the winner is told only at their next End Turn.',
     ],
     differs: [
       POINTS_ALL,
@@ -696,4 +697,15 @@ root.HOVERSIONS = {
     changes: [],
   },
 };
+// the Amiga 2.1 (js/rules-amiga.js 'amiga21', 25 Dec 2026): the 2.0's notes but its intro, the 2.0's quirk of the end of the game, and
+// what it changed
+{
+  const A = root.HOVERSIONS.amiga, Q20 = "Nobody is told when a player is knocked out or someone wins: no report says so, and the winner is told only at their next End Turn.";
+  root.HOVERSIONS.amiga21 = Object.assign({}, A, {
+    intro: "The Amiga edition of 2.1 (its author’s own build 2.1ge1.05 of 6 June 1995, in English; the same program with German text came later): the 2.0’s rules, with one difference a game shows: it tells everyone when a player is knocked out or someone wins.",
+    previous: '2.0',
+    quirks: A.quirks.filter(q => q !== Q20),
+    changes: ["Unlike the Amiga 2.0, everyone is told when a player is knocked out or someone wins, and a win is told as it happens. A game the 2.0 had already won plays on, and its win is never told."],
+  });
+}
 })(this);

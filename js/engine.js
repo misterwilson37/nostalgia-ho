@@ -650,12 +650,12 @@ function say(G, text) { return sumText(G, tempText(G, text, reportTemps(G, rewor
 // - every other version rounds (iOS's French, the remake's).
 const c12Tenths = (f) => Math.trunc((Math.round(f * 10) - 324) * 5 / 9);
 const c12Text = (f, comma) => { const t = c12Tenths(f); return Math.trunc(t / 10) + (comma ? ',' : '.') + Math.abs(t % 10); };
-const isTwo = (rs) => !!rs && (rs.id === 'dos' || rs.id === 'mac20' || rs.id === 'amiga');
+const isTwo = (rs) => !!rs && (rs.id === 'dos' || rs.id === 'mac20' || rs.id === 'amiga' || rs.id === 'amiga21');
 const isThree = (rs) => !!rs && (rs.id === '301' || rs.id === '405' || rs.id === 'mac405');
 // which of those formulas the version and language of G use
 function cFormula(G) {
   const rs = G && ownRules(G), lang = rs ? (G.opts && G.opts.lang) || ownLanguage(rs) : null;
-  if (rs && rs.id === 'amiga') return 'slip'; // (the Amiga's °C in every language, as both its own write it: panelFormat)
+  if (rs && (rs.id === 'amiga' || rs.id === 'amiga21')) return 'slip'; // (the Amiga's °C in every language, as both its own write it: panelFormat)
   if (rs && (rs.celsius || ((isTwo(rs) || isThree(rs)) && lang === 'fr'))) return 'real';
   if (isTwo(rs) && lang === 'de') return 'slip';
   return 'whole';
@@ -690,7 +690,7 @@ function panelFormat(G) {
   // exploring report 600): °C from whole degrees, truncated, the "tenths" digit the whole degrees' last digit again, "%d.%1.1d%cC", and
   // the gravity "%d.%2.2dG", a point in both. In every skin and every language, the remake's own French, Turkish and Spanish too
   // (Jake, 22 Dec 2026: "Show °C everywhere"); the patch, amigaTenths, writes the real tenths (js/skins/amiga/ui.js amigaC).
-  if (rs.id === 'amiga') return { c: true, comma: false, gcomma: false, rcomma: false, whole: false, deg: '\u00b0', k: 320, slip: !fixed(G, 'amigaTenths'), amigaFix: fixed(G, 'amigaTenths') };
+  if (rs.id === 'amiga' || rs.id === 'amiga21') return { c: true, comma: false, gcomma: false, rcomma: false, whole: false, deg: '\u00b0', k: 320, slip: !fixed(G, 'amigaTenths'), amigaFix: fixed(G, 'amigaTenths') };
   return {
     c: !!(rs.celsius || ((two || three) && fr) || (two && de) || es), // the unit as released: °C
     comma: de || frComma, gcomma: de || frComma || es, // the decimal sign of the temperature, and of the gravity
