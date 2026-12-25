@@ -397,3 +397,63 @@ html.dosframe:not(.os-win31) .dosroster .rdone { left: calc(1 * var(--du)); top:
 /* the heading stays while the rows scroll, and the rows stop on whole rows */
 html.dosframe #panel .dosbudget h3.dosstrip { position: sticky; top: 0; z-index: 2; background: #fff; order: -9; }
 html.dosframe:not(.os-win31) #panel .dosbudget { padding-bottom: calc(2 * var(--du)); }
+
+/* ---- typed chat in a 4.0.5 or 5.0.5 game (js/chat.js's panel, #hochat; docs/briefs/chat.md): neither 2.0 had it. In the DOS program's look as its Reports window
+   is (v20dos-orig-reports.png): the 5-pixel frame, the teal bar with the box of three lines, Geneva 9, the 8-pixel scroll bar; its fields and buttons as Player Entry's
+   (v20dos-orig-playerentry-name.png: grey, no frame). --hu: one pixel of the 640 x 476 screen (on a phone at least 4/3, so the field's letters are 16 pixels). ---- */
+html #hochat { --hu: calc(1px * var(--u, 1)); -webkit-font-smoothing: none; font-synthesis: none; }
+html.os-dos #hochat { --hc-line: #000; --hc-title: #aaa; --hc-titleink: #000; background: #fff; color: #000; border: 0; border-radius: 0; box-shadow: none; font: calc(12 * var(--hu))/calc(12 * var(--hu)) "DOS Geneva 9", sans-serif; }
+html.os-dos #hochat.open { width: min(calc(328 * var(--hu)), calc(100vw - 8px)); padding: 0 calc(5 * var(--hu)) calc(5 * var(--hu)); }
+html.os-dos #hochat.open::before { content: ""; position: absolute; inset: 0; border: calc(5 * var(--hu)) solid transparent; border-image: url("data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAsAAAALCAYAAACprHcmAAAATUlEQVR4nJWRSwoAMQhDn2XO6CHjIWcWA6WlP5udkOgjGvCS1AMg6Wh0998MEBHHQMkiVIxW7QVJ3bzabDcY04YGjF0zW+YsxlTGxQc/EWISHVFeWAgAAAAASUVORK5CYII=") 5; image-rendering: pixelated; pointer-events: none; z-index: 3; }
+html.os-dos #hochat .hc-head { min-height: 0; height: calc(24 * var(--hu)); min-width: calc(64 * var(--hu)); padding: 0 calc(8 * var(--hu)); gap: calc(8 * var(--hu)); font: calc(14 * var(--hu))/calc(14 * var(--hu)) "DOS Bios", monospace; color: #000; background: #aaa; border: calc(1 * var(--hu)) solid #000; box-shadow: inset calc(1 * var(--hu)) calc(1 * var(--hu)) 0 #fff, inset calc(-2 * var(--hu)) calc(-2 * var(--hu)) 0 #555; }
+html.os-dos #hochat .hc-head:active { box-shadow: inset calc(1 * var(--hu)) calc(1 * var(--hu)) 0 #555; }
+html.os-dos #hochat .hc-head:focus-visible { outline: 1px dotted #000; outline-offset: -4px; }
+html.os-dos #hochat .hc-new { min-width: 0; padding: 0; border-radius: 0; background: none; color: #aa0000; font: inherit; }
+html.os-dos #hochat.open .hc-head { position: relative; z-index: 4; height: calc(14 * var(--hu)); margin: 0 calc(3 * var(--hu)); padding: calc(1 * var(--hu)) 0 0; border: 0; box-shadow: none; background: #009a9a; }
+html.os-dos #hochat.open .hc-new { display: none; }
+html.os-dos #hochat.open .hc-x { position: absolute; left: calc(4 * var(--hu)); top: 0; margin: 0; width: calc(13 * var(--hu)); height: calc(13 * var(--hu)); background: linear-gradient(#000 0 0) calc(3 * var(--hu)) calc(3 * var(--hu)) / calc(7 * var(--hu)) calc(1 * var(--hu)) no-repeat, linear-gradient(#000 0 0) calc(3 * var(--hu)) calc(6 * var(--hu)) / calc(7 * var(--hu)) calc(1 * var(--hu)) no-repeat, linear-gradient(#000 0 0) calc(3 * var(--hu)) calc(9 * var(--hu)) / calc(7 * var(--hu)) calc(1 * var(--hu)) no-repeat; }
+html.os-dos #hochat .hc-log { height: min(calc(101 * var(--hu)), 30vh); padding: calc(3 * var(--hu)) calc(4 * var(--hu)); line-height: calc(14 * var(--hu)); background: #fff; color: #000; overflow-y: scroll; }
+html.os-dos #hochat .hc-log > div { min-height: calc(14 * var(--hu)); }
+html.os-dos #hochat .hc-none { opacity: 1; }
+html.os-dos #hochat .hc-row { gap: calc(8 * var(--hu)); padding: calc(6 * var(--hu)); border-top: calc(1 * var(--hu)) solid #000; }
+html.os-dos #hochat .hc-to { gap: calc(8 * var(--hu)); font: calc(14 * var(--hu))/calc(14 * var(--hu)) "DOS Bios", monospace; }
+html.os-dos #hochat .hc-to select { flex: 0 1 auto; max-width: calc(180 * var(--hu)); min-height: 0; height: calc(16 * var(--hu)); padding: 0 calc(16 * var(--hu)) 0 0; font: calc(14 * var(--hu))/calc(14 * var(--hu)) "DOS Bios", monospace; color: #000; border: 0; border-radius: 0; box-shadow: none; appearance: none; -webkit-appearance: none;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='7' height='14' shape-rendering='crispEdges'%3E%3Cpath fill='%23555' d='M0 0h7v14H0z'/%3E%3Cpath fill='%23fff' d='M0 0h7v1H0zM0 0h1v14H0z'/%3E%3Cpath fill='%23aaa' d='M1 1h5v12H1z'/%3E%3Cpath d='M2 3h2v8H2zM1 8h4v2H1z'/%3E%3C/svg%3E") right 0 top calc(1 * var(--hu)) / calc(7 * var(--hu)) calc(14 * var(--hu)) no-repeat, #aaa; }
+html.os-dos #hochat .hc-row input { min-height: 0; height: calc(14 * var(--hu)); padding: 0; font: calc(14 * var(--hu))/calc(14 * var(--hu)) "DOS Bios", monospace; color: #000; background: #aaa; border: 0; border-radius: 0; box-shadow: none; outline: 0; caret-color: #a00000; }
+html.os-dos #hochat .hc-row input::placeholder { opacity: 0; } /* (no field of the program's has words of its own) */
+html.os-dos #hochat .hc-send { min-width: calc(64 * var(--hu)); min-height: 0; height: calc(24 * var(--hu)); padding: 0 calc(8 * var(--hu)); font: calc(14 * var(--hu))/calc(14 * var(--hu)) "DOS Bios", monospace; color: #000; background: #aaa; border: calc(1 * var(--hu)) solid #000; border-radius: 0; box-shadow: inset calc(1 * var(--hu)) calc(1 * var(--hu)) 0 #fff, inset calc(-2 * var(--hu)) calc(-2 * var(--hu)) 0 #555; text-shadow: none; }
+html.os-dos #hochat .hc-send:active { box-shadow: inset calc(1 * var(--hu)) calc(1 * var(--hu)) 0 #555; }
+html.os-dos #hochat .hc-log::-webkit-scrollbar { width: calc(9 * var(--hu)); }
+html.os-dos #hochat .hc-log::-webkit-scrollbar-track { background: #aaa; border: solid #000; border-width: 0 calc(1 * var(--hu)); box-shadow: none; }
+html.os-dos #hochat .hc-log::-webkit-scrollbar-thumb { min-height: calc(13 * var(--hu)); background: #aaa; border: solid #000; border-width: 0 calc(1 * var(--hu)); box-shadow: inset calc(1 * var(--hu)) calc(1 * var(--hu)) 0 #fff, inset calc(-1 * var(--hu)) calc(-1 * var(--hu)) 0 #555; }
+html.os-dos #hochat .hc-log::-webkit-scrollbar-button:single-button { display: block; width: calc(9 * var(--hu)); height: calc(14 * var(--hu)); border: solid #000; border-width: 0 calc(1 * var(--hu)); box-shadow: none; }
+html.os-dos #hochat .hc-log::-webkit-scrollbar-button:single-button:vertical:decrement { background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='7' height='14' shape-rendering='crispEdges'%3E%3Cpath fill='%23555' d='M0 0h7v14H0z'/%3E%3Cpath fill='%23fff' d='M0 0h7v1H0zM0 0h1v14H0z'/%3E%3Cpath fill='%23aaa' d='M1 1h5v12H1z'/%3E%3Cpath d='M2 3h2v8H2zM1 4h4v2H1z'/%3E%3C/svg%3E") 0 0 / calc(7 * var(--hu)) calc(14 * var(--hu)) no-repeat; }
+html.os-dos #hochat .hc-log::-webkit-scrollbar-button:single-button:vertical:increment { background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='7' height='14' shape-rendering='crispEdges'%3E%3Cpath fill='%23555' d='M0 0h7v14H0z'/%3E%3Cpath fill='%23fff' d='M0 0h7v1H0zM0 0h1v14H0z'/%3E%3Cpath fill='%23aaa' d='M1 1h5v12H1z'/%3E%3Cpath d='M2 3h2v8H2zM1 8h4v2H1z'/%3E%3C/svg%3E") 0 0 / calc(7 * var(--hu)) calc(14 * var(--hu)) no-repeat; }
+/* (Windows 3.1: a window of its own, as the remake's others are there: the caption with its control-menu box, MS Sans Serif 8, its buttons and scroll bar the OS look's) */
+html.os-win31 #hochat { --hc-paper: #fff; --hc-paperink: #000; background: var(--w31cap); color: #000; border: calc(1 * var(--hu)) solid #000; border-radius: 0; box-shadow: none; font: calc(11 * var(--hu))/calc(13 * var(--hu)) "MS Sans Serif", "Microsoft Sans Serif", Arial, sans-serif; }
+html.os-win31 #hochat.open { width: min(calc(328 * var(--hu)), calc(100vw - 8px)); padding: calc(3 * var(--hu)); }
+html.os-win31 #hochat .hc-head { min-height: 0; height: calc(24 * var(--hu)); min-width: calc(64 * var(--hu)); padding: 0 calc(8 * var(--hu)); gap: calc(6 * var(--hu)); font: bold calc(11 * var(--hu))/calc(13 * var(--hu)) "MS Sans Serif", "Microsoft Sans Serif", Arial, sans-serif; color: #000; background: #c0c0c0; box-shadow: inset calc(1 * var(--hu)) calc(1 * var(--hu)) 0 #fff, inset calc(-1 * var(--hu)) calc(-1 * var(--hu)) 0 #808080, inset calc(-2 * var(--hu)) calc(-2 * var(--hu)) 0 #808080; }
+html.os-win31 #hochat .hc-new { min-width: 0; padding: 0; border-radius: 0; background: none; color: inherit; font: inherit; }
+html.os-win31 #hochat .hc-new::before { content: '('; } html.os-win31 #hochat .hc-new::after { content: ')'; }
+html.os-win31 #hochat.open .hc-head { position: relative; height: calc(20 * var(--hu)); padding: 0 0 0 calc(19 * var(--hu)); border: calc(1 * var(--hu)) solid #000; box-shadow: none; color: var(--w31captext); background: var(--w31cap); }
+html.os-win31 #hochat.open .hc-new { display: none; }
+html.os-win31 #hochat.open .hc-x { position: absolute; left: 0; top: 0; margin: 0; width: calc(19 * var(--hu)); height: calc(18 * var(--hu)); border-right: calc(1 * var(--hu)) solid #000; background: linear-gradient(#fff, #fff) center / calc(11 * var(--hu)) calc(1 * var(--hu)) no-repeat, linear-gradient(#000, #000) center / calc(13 * var(--hu)) calc(3 * var(--hu)) no-repeat, linear-gradient(#808080, #808080) calc(4 * var(--hu)) calc(9 * var(--hu)) / calc(13 * var(--hu)) calc(3 * var(--hu)) no-repeat, #c0c0c0; }
+html.os-win31 #hochat .hc-log { height: min(calc(94 * var(--hu)), 30vh); padding: calc(3 * var(--hu)) calc(4 * var(--hu)); background: #fff; color: #000; overflow-y: scroll; border: solid #000; border-width: 0 calc(1 * var(--hu)); }
+html.os-win31 #hochat .hc-none { opacity: 1; }
+html.os-win31 #hochat .hc-row { gap: calc(6 * var(--hu)); padding: calc(6 * var(--hu)); background: #fff; border: calc(1 * var(--hu)) solid #000; }
+html.os-win31 #hochat .hc-to { gap: calc(6 * var(--hu)); }
+html.os-win31 #hochat .hc-to select { flex: 0 1 auto; max-width: calc(180 * var(--hu)); min-height: 0; height: calc(20 * var(--hu)); padding: 0 calc(22 * var(--hu)) 0 calc(3 * var(--hu)); font: calc(11 * var(--hu))/calc(13 * var(--hu)) "MS Sans Serif", "Microsoft Sans Serif", Arial, sans-serif; color: #000; border: calc(1 * var(--hu)) solid #000; border-radius: 0; box-shadow: none; appearance: none; -webkit-appearance: none;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='17' height='18' shape-rendering='crispEdges'%3E%3Cpath fill='%23808080' d='M1 0h16v18H1z'/%3E%3Cpath fill='%23fff' d='M1 0h15v1H1zM1 0h1v17H1z'/%3E%3Cpath fill='%23c0c0c0' d='M2 1h14v16H2z'/%3E%3Cpath d='M0 0h1v18H0zM8 4h3v4H8zM6 8h7v1H6zM7 9h5v1H7zM8 10h3v1H8zM9 11h1v1H9zM6 13h7v1H6z'/%3E%3C/svg%3E") right 0 center / calc(17 * var(--hu)) calc(18 * var(--hu)) no-repeat, #fff; }
+html.os-win31 #hochat .hc-row input { min-height: 0; height: calc(20 * var(--hu)); padding: 0 calc(3 * var(--hu)); font: calc(11 * var(--hu))/calc(13 * var(--hu)) "MS Sans Serif", "Microsoft Sans Serif", Arial, sans-serif; color: #000; background: #fff; border: calc(1 * var(--hu)) solid #000; border-radius: 0; box-shadow: none; outline: 0; }
+html.os-win31 #hochat .hc-row input::placeholder { opacity: 0; }
+html.os-win31 #hochat .hc-send { min-width: calc(58 * var(--hu)); min-height: 0; height: calc(24 * var(--hu)); padding: 0 calc(8 * var(--hu)); font: bold calc(11 * var(--hu))/calc(13 * var(--hu)) "MS Sans Serif", "Microsoft Sans Serif", Arial, sans-serif; color: #000; background: #c0c0c0; border: calc(1 * var(--hu)) solid #000; border-radius: calc(3 * var(--hu)); box-shadow: inset calc(1 * var(--hu)) calc(1 * var(--hu)) 0 #fff, inset calc(-1 * var(--hu)) calc(-1 * var(--hu)) 0 #808080, inset calc(-2 * var(--hu)) calc(-2 * var(--hu)) 0 #808080; }
+html.os-win31 #hochat .hc-send:active { box-shadow: inset calc(1 * var(--hu)) calc(1 * var(--hu)) 0 #808080; }
+html #hochat .hc-send:focus-visible, html #hochat .hc-to select:focus-visible { outline: 1px dotted #000; outline-offset: -4px; }
+@media (pointer: coarse) {
+  html #hochat { --hu: max(1.3334px, calc(1px * var(--u, 1))); }
+  html.os-win31 #hochat { --hu: max(1.4546px, calc(1px * var(--u, 1))); }
+  html #hochat:not(.open) .hc-head.hc-head { height: calc(30 * var(--hu)); }
+  html #hochat.open .hc-head::after { content: ""; position: absolute; inset: calc(-14 * var(--hu)) 0 calc(-6 * var(--hu)); }
+  html #hochat .hc-row.hc-row :is(select, input, button) { height: calc(26 * var(--hu)); }
+  html.os-dos #hochat .hc-to select { background-position: right 0 center, 0 0; }
+}
