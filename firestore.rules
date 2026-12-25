@@ -309,7 +309,7 @@ service cloud.firestore {
             // to: -4 everyone, -3 allies, -2 best buddies, or a player's number (a computer's too: 5.0.5 lists them)
             && whole(d.to, -4, 63) && d.to != -1
             && d['for'] is list && d['for'].size() <= 20 && d.uid in d['for'] && c.seats.hasAll(d['for'])
-            && str(d.text, 1, 191) && whole(d.turn, 0, c.turn) && d.createdAt == request.time;
+            && str(d.text, 1, 240) && whole(d.turn, 0, c.turn) && d.createdAt == request.time;
         }
         allow read: if signedIn() && (request.auth.uid in resource.data['for'] || request.auth.uid == resource.data.uid);
         allow create: if signedIn() && validLine();
