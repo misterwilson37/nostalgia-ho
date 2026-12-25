@@ -945,8 +945,10 @@ the title screen. The same file was then opened in the English 2.1.
     card; the refusal in the 2.1's words). Later (24 Dec 2026): Windows 3.1's own save (MILKYWAY 2460) through the box (the patch:
     its year card at 2460; its own look: Windows 3.1's), and the box seen in French, Turkish and Spanish; `test.js --digest` the same
     as before 48c8736 for all fourteen rulesets;
-    the 2.1's bookkeeping changes (a dying player's status 4 in the file, the
-    token's range; not shown in play) not in the ruleset; the 2.1's clock box at opening.
+    ~~the 2.1's bookkeeping changes (a dying player's status 4 in the file, the
+    token's range; not shown in play) not in the ruleset~~ settled 25 Dec 2026 (`docs/amiga-21.md`, the two rows): an out player's word is
+    now written as the file had it, else the 2.0's way (the year, `p.outYear`, as DOS); the token changes no play and stays as kept;
+    the 2.1's clock box at opening.
   - ~~The 2.0's report card~~ **built 24 Dec 2026**: x 244-428, rows 164-242 (the remake had 243 and 166-244), its picture's clear
     edge over the window's grey where the 2.1's showed white, its text a row higher and "--mehr--" a pixel right and a row lower.
     Shot whole with Nachrichten closed (`emu/d30-card.png`, kept as `audit/game-files-20/demars-2030-german-2.0-raw-card.png`): the
