@@ -951,7 +951,10 @@ the title screen. The same file was then opened in the English 2.1.
     `TxBaseline` (rastport +0x3e) + the row's top + 6 (`FUN_0010ec18` @10ec3a) before it calls `SetFont` (@10ec86) with the one report
     font, opened at start (+0x4316, @1009c8, never changed); the wrap (`FUN_0011056a`: TextLength, Move, Text) and the icon
     (`FUN_00106a1a`) set no font. So by this code only a fresh window's first row can differ, which explains `.am-tx0` but not the
-    whole list a row higher after a turn; the cause lies elsewhere (another drawing in that window, or the window opened anew), not found.
+    whole list a row higher after a turn; the cause lies elsewhere (another drawing in that window, or the window opened anew), not found. A lead, read 25 Dec 2026 and not
+    tested: after a turn `FUN_0010e8ac` sizes the window by SizeWindow to its borders + 50 x the reports shown + 2 (when its height
+    differs) and resets the list's box from the borders (`FUN_00121b80`, box +0x204a26); the only routines that touch the window
+    (+0x4332) are its opening `FUN_0010e6a2`, its closing `FUN_0010e646`, this, `FUN_0010ea46` and a few that read its place.
     CLSF on the emulator (`audit/amiga-2.1/windows-25dec/`) fits the rule as built: its opening (no year found: higher, the first row
     aside) and after its turn (higher) both match in every pixel. ~~A PC file in the 2.1~~ **read and seen 24 Dec 2026**: its conversion (`FUN_0010afe4`) swaps report 10's +4, which
     DOS writes 0, so the 2.1 finds no year there either and words the report "The game has been updated to the year 0." (DOS's
