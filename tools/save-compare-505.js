@@ -8,7 +8,8 @@
 const fs = require('fs'), HO = require('../js/engine.js'); Object.assign(HO.DATA, require('../js/data.js'));
 const H5 = require('../js/ho5-save.js'), args = process.argv.slice(2), files = args.filter(a => !a.startsWith('--') && !/^-?\d+$/.test(a)), quiet = args.includes('--quiet'), max = +((args.find(a => a.startsWith('--max=')) || '--max=60').slice(6));
 const open = async (f) => { // (a zip: the Palm's three databases)
-  const b = new Uint8Array(fs.readFileSync(f)); if (b[0] !== 0x50 || b[1] !== 0x4b) return H5.convert({ name: 'x', ho5: b });
+  const b = new Uint8Array(fs.readFileSync(f)); if (/\.game$/i.test(f)) { const HI = require('../js/ho-ios-save.js'); return HI.convert(HI.find([{ name: f.split('/').pop(), data: b }]).games[0].game); } // (the iPhone's, iPad's and Android's)
+  if (b[0] !== 0x50 || b[1] !== 0x4b) return H5.convert({ name: 'x', ho5: b });
   const HP = require('../js/ho-palm-save.js'); return HP.convert(HP.find(await require('../js/ho-mac-save.js').files(b, f)).games[0].game);
 };
 const cost = (G, d) => { const c = HO.rules(G).designCost(G, d); return d.free ? Object.assign({}, c, { proto: 0, protoTotal: c.money }) : c; };

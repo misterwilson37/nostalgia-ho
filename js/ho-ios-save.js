@@ -1,5 +1,5 @@
 // A saved game of Spaceward Ho! for iOS (1.2.9) or Android (1.2.8) as the same game in the remake, and back. The app keeps each game in one file of its Documents, <number>.game (the number is the galaxy's own, the
-// second it was made in), and iOS sends all of them by mail when the title screen's "Ho!" is tapped (-[WelcomeScene email]). Written by +[SavedGameData saveGame:] (FUN_10003c1cc, FUN_10003a85c, FUN_100039fc8, FUN_10003b960;
+// second it was made in, from 1 January 2001). Tried on three real files of iOS's (docs/game-file-20.md, "iOS and Android"). Written by +[SavedGameData saveGame:] (FUN_10003c1cc, FUN_10003a85c, FUN_100039fc8, FUN_10003b960;
 // Android's CPlayer::GetPlayerBlock and the rest are the same), read by FUN_10003c2c8 and FUN_10003aa24.
 // The records are 5.0.5's own, the low byte first, nothing packed, and with two differences (every offset set against both decompiles, 24 Dec 2026): a player's own number stands after his name (4 bytes at +0x2c), and a ship type's
 // class is a number of 4 bytes (what follows is 2 further on). So they are turned into the Mac's file here and js/ho5-save.js does the rest. docs/game-file-20.md, "iOS and Android", has the layout.

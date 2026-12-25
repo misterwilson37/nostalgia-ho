@@ -201,7 +201,7 @@ it opened and played on, each turn as in the remake.
 
 ## iOS and Android (24 Dec 2026, `js/ho-ios-save.js`)
 
-**Made from the code: no file of either app's own has been seen yet.** Each game is one file of the app's Documents, `<number>.game` (the number is the second the galaxy was made in), written by `+[SavedGameData saveGame:]` (`FUN_10003c1cc`, `FUN_10003a85c`,
+**Made from the code, then tried on three real files of iOS 1.2.9's (24 Dec 2026, below); none of Android's has been seen.** Each game is one file of the app's Documents, `<number>.game` (the number is the second the galaxy was made in, counted from 1 January 2001), written by `+[SavedGameData saveGame:]` (`FUN_10003c1cc`, `FUN_10003a85c`,
 `FUN_100039fc8`, `FUN_10003b960`) and read by `FUN_10003c2c8` and `FUN_10003aa24`. Android's (`CPlayer::GetPlayerBlock` and the rest) is the same record, and the file doesn't say which app wrote it: the page opens it under Android's rules in the Android look, else iOS's.
 
 The records are 5.0.5's (above), with these differences:
@@ -214,7 +214,11 @@ The records are 5.0.5's (above), with these differences:
 
 So `js/ho-ios-save.js` turns the file into one of 5.0.5's and back, and `js/ho5-save.js` does the rest. **How it was checked:** the width of every number in every record (612 in a player's, 314 in the others) against the reads of the reader that was
 proved on 5.0.5's own files; every place in the lists against the offsets both apps' decompiles use; 130 of 5.0.5's own files put into this form and back (only the bytes 5.0.5 leaves unset in a ship type differ); and three games begun in the remake under the apps' rules, written, read and
-played on 46 times with every field the same (`node tools/saves-check.js 45 --only=ios`, `--only=android`). In the browser: opened in both looks and in the Mac's, saved again untouched, byte for byte. **Not checked:** a real file, and a real app opening ours.
+played on 46 times with every field the same (`node tools/saves-check.js 45 --only=ios`, `--only=android`). In the browser: opened in both looks and in the Mac's, saved again untouched, byte for byte. **Not checked:** a turn of the app's own against the remake's, a real Android file, and a real app opening ours.
+
+**Three real files (24 Dec 2026, Jake's iPad app on his Mac; private repo `audit/ios-1.2.9/games-2026-12-24/`):** years 2040, 2090 and 2770 of three galaxies (64, 19 and 19 stars, one person and four computers).
+All three open; each comes back byte for byte untouched, and with $1,000 more in savings only the savings' own bytes change (4 of them, in two places). A new galaxy begun in the remake with each file's number and settings has the same stars, places, gravities, homes and faces as the app's
+(temperatures too, but where colonists have changed them, and in the 2770 game on 9 stars nobody holds any more). The page opens the 2090 and 2770 ones and plays a turn on. One report was unknown, and is read now: the win's points (0x436); the app's was "a 49 difficulty game" and 8 points, and the remake's rules make the same of that game (49, before its Armageddon; 8).
 
 **Getting a real one (iPhone or iPad).** Continue opens the Saved Games list; there hold the sideways "Spaceward Ho!" name for more than 3 seconds and let go: each game shows "Email", and a tap mails that one (`-[SavedGameScene ccTouchEnded:withEvent:]`, `emailGame:`; it needs Mail set up, and doesn't check).
 It is addressed to the game's makers, so change the address to your own. (~~On the title, a tap on the name mails them all~~: `-[WelcomeScene email]` is there, but 1.2.9's title never registers for touches, as `-[SavedGameScene onEnter]` does, so nothing happens: Jake tried it, 24 Dec 2026.) The Android app has no such tap. Neither app has a way to bring a file in: it goes in the app's Documents folder with a backup tool.

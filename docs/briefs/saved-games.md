@@ -22,7 +22,7 @@ every field is compared, until the remake is as close to the originals in as man
 | Mac 5.0.5 | there and back (24 Dec 2026, `js/ho5-save.js`) | its own file, played on there; one begun in the remake too, 2120 to 2240 | **288, the same** (no pinning needed: its dice are in the file; `docs/status-505.md` items 21 to 25): 185 with the computers playing, 103 with a person's orders, one game at 30 years a turn; and 33 more of two and three people, the same (24 Dec 2026). A new galaxy too: four made by 5.0.5 and five by the Palm, the remake's from the same number the same in every field (`tools/galaxy-505.js`, item 27) |
 | Mac 5.0.4 | yes, as 5.0.5's (the same routines read and write it; its demo's own files, 103 turns exact, 24 Dec 2026: `docs/status-505.md` item 39) | | |
 | Palm | there and back (24 Dec 2026, `js/ho-palm-save.js`: its three databases, a zip or one by one) | its own games, played on there; one begun in the remake too, 2080 on | **61, the same** (its dice are in the file too; `docs/palm-findings.md`, "Its saved games") |
-| iOS, Android | there and back, **from the code alone** (24 Dec 2026, `js/ho-ios-save.js`: one file, `<number>.game`, the same in both apps) | not tried: no file of the apps' own is at hand | no: wants one real file, better two a turn apart (`docs/game-file-20.md`, "iOS and Android", says how to get them out of the app) |
+| iOS, Android | there and back, **from the code alone** (24 Dec 2026, `js/ho-ios-save.js`: one file, `<number>.game`, the same in both apps) | not tried | iOS: three real files open and go back byte for byte (24 Dec 2026); **open: the same game a turn apart, to compare a turn**. Android: no real file (`docs/game-file-20.md`, "iOS and Android") |
 
 ## The four jobs
 
@@ -53,7 +53,7 @@ Each session keeps to its own version and files. In order of what they are worth
    - Left: the Amiga's name and password window (`showEntry`) drops what is typed; the same `login` is ready for it.
    - Owns `js/rules-amiga.js`, `js/skins/amiga/`, `js/gamefile20.js`, `tools/amiga-captures.js`, `tools/gamefile-check.js`. A fault in the shared 2.0 rules (`js/rules-dos.js`) goes to job 3.
 
-~~Later, if Jake wants it: the Palm (its emulator is set up)~~ done 24 Dec 2026; ~~then iOS and Android~~ written 24 Dec 2026 from the code (no saved game of theirs is at hand, and neither runs here, so a real file is still wanted).
+~~Later, if Jake wants it: the Palm (its emulator is set up)~~ done 24 Dec 2026; ~~then iOS and Android~~ written 24 Dec 2026 from the code (three real iOS files came the same day and open; two a turn apart are still wanted, and any of Android's).
 
 ## So that the work doesn't overlap again
 

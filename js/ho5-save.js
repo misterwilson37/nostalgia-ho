@@ -95,6 +95,7 @@ function wordsOf(X, p, r) {
     return [HO.report(code - 999, us, s.name, us, lost, e, theirs), Object.assign(code === 0x40d ? { icon: face, won: false } : { icon: 'm9036', won: true }, at)];
   }
   if (code === 0x41a) { const q = who(b); return q ? [HO.report(code - 999, q.name, ...HO.gravToken(trunc(a * 100 / Math.max(1, Math.round(p.homeG * 100)))).replace('G', '').split('.'), HO.tempToken(c(0) + 720 - Math.round(p.homeT * 10))), said(q)] : null; }
+  if (code === 0x436) return [HO.report(79, a, num(b)), { icon: 'm9035', won: true }]; // (the win's points; the page's own is awardMasterPoints')
   if (code === 0x487 && now === 'palm') return ['Palm OS version by Christopher Cotton and Steve Orens of Mobilefreon (tm)', { icon: 'm9051' }]; // (STR 6020.160, the Palm's own)
   const e = SAID[code] ? [SAID[code]] : R[code]; if (!e) return null; let bad = false, first = at && /S/.test(e[0]) ? at : null;
   const args = [...e[0]].map(k => {
