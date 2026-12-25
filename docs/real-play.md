@@ -204,3 +204,12 @@ drawing routine that follows it). In 3.0.1 the "please wait" window takes the se
 - Checked: all 19 looks, dos also as Windows 3.1 and ios also with 3.0.1's rules, in Chromium (960 and 640 pixels high, the Palm at 960 only); Firefox: w95, mac3c, classic, mac5, dos, win31, palm, ios, amiga; WebKit: w95, mac4c. The words of the
   map: Chromium only, in mac10, mac12, mac2c, dos, win31, amiga, mac3c, w95, mac5, palm, ios, classic, gemini. `chat-check` was not run (it needs the Firebase emulators).
 - Not reachable by keys: the spending bars of mac10, mac12, mac2, mac2c and the Palm, and the Palm's licence window (OK).
+
+## A picture that doesn't load, and a route's star beside a marker (25 Dec 2026, Crossover 33 and 29)
+
+- **A broken picture stopped the whole map** at every draw (`drawImage` throws on it): made to happen in 9 of 12 looks (classic, cozy, 1.2, 2.0.1, DOS, Amiga, w95, 5.0.5, iOS) by refusing one picture
+  at a time. `loadImages` (`js/skins/classic/ui.js`) now puts a clear pixel in its place, so every look draws the rest. `tools/broken-picture-check.js`: 14 looks in Chromium, 4 to 6 pictures each,
+  and classic, 1.2 and w95 in Firefox, 2 each. Pictures a skin loads itself (5.0.5's sheet, 1.0's) are not covered by it.
+- **Plan route added no stop** when the star pressed lay under or beside a waiting fleet's marker: the marker took the press, by finger and by mouse, in every look with markers; and in 3.0.1's and
+  4.0.5's own rules (mac3c tried; it has no Plan route button there, so a person could not meet it), whose fleets are dragged from their star, the mouse added none of the stars tried. While a route is planned, a press on a star is now for its stop (`onDown`,
+  `fingerDot`); a marker with no star under the press works as before, and with no route nothing changed. `tools/route-tap-check.js`: 13 looks, finger and mouse, Chromium. Not tried: the Palm.
