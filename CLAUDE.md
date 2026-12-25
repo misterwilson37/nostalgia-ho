@@ -20,7 +20,7 @@ code before acting on it, and then fix whichever is wrong.
 
 Several sessions work at once, each on its own versions. **A fault outside your files goes in the private repo's `CROSSOVER.md`, not to Jake and not
 fixed by you** (Jake, 25 Dec 2026). Read it when you start and at every check-in, take what is yours, delete what is done. Who has which version,
-and how to write a line, is at its top. Only a question that is truly Jake's to decide goes under its "For Jake"; carry on with other work meanwhile.
+and how to write a line, is at its top. The files no version owns are the **shared** session's (Jake, the same day; `docs/briefs/saved-games.md`, "Shared files"). Only a question that is truly Jake's to decide goes under its "For Jake"; carry on with other work meanwhile.
 
 ## The private repo: take the slim copy
 

@@ -2661,6 +2661,6 @@ Object.defineProperty(E.RULESETS.dos, 'login', { value: LOGIN20, enumerable: fal
 // have it: their writers put the reports a computer answers into its list (js/ho3-save.js, js/ho4-save.js)
 Object.defineProperty(E.RULESETS.dos, 'computerReports', { value: true, enumerable: false });
 // a scrapped type's name left behind the list (js/engine.js leaveName): the same, each ruleset says so itself. 3.0.1 and 4.0.5 don't get it: they keep p.oldNames in their own
-// newDesign and scrapping (js/rules-301.js, js/rules-405.js). The Amiga's programs do the same (FUN_0011aa10, FUN_00116724), but its ruleset doesn't say so yet
+// newDesign and scrapping (js/rules-301.js, js/rules-405.js). The Amiga's programs do the same (FUN_0011aa10, FUN_00116724): js/rules-amiga.js has it too
 Object.defineProperty(E.RULESETS.dos, 'leftNames', { value: true, enumerable: false });
 })(this);
