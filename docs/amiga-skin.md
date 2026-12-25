@@ -260,7 +260,14 @@ person, 19 computers), the huge galaxy (102 stars), made by the remake and opene
 new year, the cards and battles not counted). The heap rose and fell (17 to 45 MB, no steady climb); the DOM's nodes went up and down
 with the windows open. The battles kept stay at 60 (the remake's limit). The saved game grows about 4,000 characters a turn after the
 first 25 (the reports and the computers' records); how near that comes to the browser's store limit, and what happens when it is
-full, is shared's (CROSSOVER 20). Not tested: Firefox; a person who plays (here the reports list stayed short); a slower machine.
+full, is shared's (CROSSOVER 20).
+
+**In Firefox** (the same day, conda-forge's Firefox through `tools/other-browser.js`, as `docs/real-play.md` gets it; the file handed to
+the page's own Open window; no heap figure there, and the page's elements counted instead of Chromium's nodes): the same 250 turns, none
+stuck, no page error, the median turn 584 ms and the slowest 2,520 ms, 562 to 691 elements. The game was the same one: at every 25th turn
+the fleets, the players in and the saved game's size were Chromium's to the character, and the last screen the same (Geld total $3,733).
+
+Not tested: a person who plays (here the reports list stayed short); a slower machine.
 The $1 of Geld total after AUTO-2080-noauto's turn in the page (What is left, the end of the game) is not a fault: the page plays with
 its own dice; the same turn with the dice pinned as the emulator's were is exact (`tools/save-compare-amiga.js`, 1,226 fields).
 
