@@ -214,7 +214,10 @@ The records are 5.0.5's (above), with these differences:
 
 So `js/ho-ios-save.js` turns the file into one of 5.0.5's and back, and `js/ho5-save.js` does the rest. **How it was checked:** the width of every number in every record (612 in a player's, 314 in the others) against the reads of the reader that was
 proved on 5.0.5's own files; every place in the lists against the offsets both apps' decompiles use; 130 of 5.0.5's own files put into this form and back (only the bytes 5.0.5 leaves unset in a ship type differ); and three games begun in the remake under the apps' rules, written, read and
-played on 46 times with every field the same (`node tools/saves-check.js 45 --only=ios`, `--only=android`). In the browser: opened in both looks and in the Mac's, saved again untouched, byte for byte. **Not checked:** a turn of the app's own against the remake's, a real Android file, and a real app opening ours.
+played on 46 times with every field the same (`node tools/saves-check.js 45 --only=ios`, `--only=android`). In the browser: opened in both looks and in the Mac's, saved again untouched, byte for byte. **Not checked:** a real Android file, and a real app opening ours.
+
+**Turns of the app's own (25 Dec 2026; private repo `audit/ios-1.2.9/turns-2026-12-25/`):** the 2090 game again at 2150, 2160, 2170 and 2180. Played on in the remake, all three turns are exact in every field, the place in the dice, the battles and the computers' reports too (`node tools/save-turns.js ios`).
+2160's as it stands; 2150's and 2170's once the orders given after the copy was made were put in, which were read from the next year's file (a fleet sent; a new Satellite, three built).
 
 **Three real files (24 Dec 2026, Jake's iPad app on his Mac; private repo `audit/ios-1.2.9/games-2026-12-24/`):** years 2040, 2090 and 2770 of three galaxies (64, 19 and 19 stars, one person and four computers).
 All three open; each comes back byte for byte untouched, and with $1,000 more in savings only the savings' own bytes change (4 of them, in two places). A new galaxy begun in the remake with each file's number and settings has the same stars, places, gravities, homes and faces as the app's
