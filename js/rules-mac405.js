@@ -280,6 +280,11 @@ E.registerRules('mac405', Object.assign({}, W, {
   // CONFIRMED (InitStarsList and the preferences' 'Stup' 1000, +0x8e = 2): the Mac keeps the Sort By choice; Windows' new game sets it back
   satellitesLast: true, // (NewFleet @f000c: js/rules-405.js fleetList)
   exploredList: Object.assign({}, W.exploredList, { sortReset: false }),
+  // Armageddon's own buttons, [item 1, item 2] of ALRT 3240-3244 and 3250-3255 (the DITLs of 4.0.1's and 4.0.5's resource forks, the same as 3.0.1's, byte for byte; it had
+  // been OK and Cancel at the second question too: 25 Dec 2026. Windows 4.0.5 answers both with OK: js/rules-405.js armageddonAsk)
+  armageddonButtons: [
+    [['OK', 'Cancel'], ['OK', 'Cancel'], ['OK', 'Cancel'], ['OK', 'Cancel'], ['OK', 'Cancel']],
+    [['Party Pooper', 'Abort'], ['Not Unsure?', 'Unsure?'], ['Power', 'Cancel'], ['Yeah', 'Abort'], ['Go For It!', 'Maybe Not'], ['That’s It!', 'Never mind']]],
   // CONFIRMED (GiveTurnEndedWarning @171f80 and its callers): the Mac beeps at the first two refusals and shows STR# 6180.25 at
   // the third (StandardAlert), the count starting again; it checks the budget bars (DoHBarClick @514e2), the research window
   // (ClickInTechWin @18025a), the planet's gauge (ClickVSliderControl @110180), a fleet's path (FollowPathDrag @110dca), Organize

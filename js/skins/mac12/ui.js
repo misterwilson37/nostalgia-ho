@@ -652,7 +652,7 @@ function stars405() {
       if (k.explored) {
         const gr = Math.trunc(100 * k.g / Math.max(0.01, p.homeG));
         kids.push(cell(temp405(Math.round(10 * (k.t - p.homeT))), 121, 74), cell(cfmt('%d.%2.2dG', Math.trunc(gr / 100), gr % 100), 196, 74), cell(H().niceNum(Math.max(0, Math.round(k.metal || 0))), 271, 74));
-      } else kids.push(cell(L.noClimate || 'No Climate Info.', 121, 149));
+      } else kids.push(cell(say301(L.noClimate || 'No Climate Info.'), 121, 149));
       box.append(el('div', { class: 'li405' + (i === pick ? ' sel' : ''), role: 'option', 'aria-selected': i === pick ? 'true' : 'false', 'aria-label': s.name,
         onclick: () => { pick = i; show(); }, ondblclick: () => { pick = i; go(); } }, ...kids));
     });
@@ -1575,7 +1575,94 @@ function fixStep() {
 function wheel12(el, step, can) { const a = A(); if (a && a.wheelList) a.wheelList(el, step, can); return el; }
 // a dialog's item at its DITL rectangle (top, left, bottom, right), in the DLOG's pixels
 const at20 = (r) => `position:absolute;left:${r[1]}px;top:${r[0]}px;width:${r[3] - r[1]}px;height:${r[2] - r[0]}px`;
-const dlog20 = (w, h, ...items) => A().el('div', { class: 'dl20', style: `position:relative;width:${w}px;height:${h}px` }, ...items);
+const dlog20 = (w, h, ...items) => { const d = A().el('div', { class: 'dl20', style: `position:relative;width:${w}px;height:${h}px` }, ...items); if (V3) french301(d, w, h); return d; };
+// The French 3.0.1's windows (3.0.1F: read from its DLOG, ALRT and DITL resources beside the English program's, 25 Dec 2026). They have the English ones' sizes and items; the words are French
+// (HOLANG.mac301Fr) and some items stand elsewhere, or are wider, to hold them. id: [width, height, DITL, { item from 0: [the English place, the French one] }], [top, left, bottom, right]; the
+// default button's ring goes with its button. A French game's window is drawn from the English one: each item found by its words (or, a field, a list or a pop-up, by its place), given the French
+// words and moved by as much as 3.0.1F moved it, so the pixels settled against the captures stay settled. 4.0.5 was never French: its windows that are 3.0.1's own take this too.
+const PLACES301F = {4000:[201,197,4000,{6:[[13,13,29,193],[13,13,29,176]],7:[[39,13,55,109],[38,14,53,162]],8:[[91,13,108,133],[91,13,109,162]]}],4010:[360,223,4010,{0:[[180,284,200,342],[180,252,200,337]],1:[[180,208,200,266],[180,176,200,234]],2:[[4,116,22,315],[4,129,22,328]],3:[[24,116,41,264],[24,129,41,277]],13:[[4,8,19,104],[4,8,19,112]],14:[[24,8,40,83],[24,8,39,103]]}],4020:[347,244,4020,{2:[[39,12,57,236],[39,12,57,226]],7:[[38,259,58,324],[37,232,57,335]],9:[[164,39,180,95],[164,39,179,103]],10:[[13,13,29,88],[13,13,29,204]]}],4021:[345,162,4021,{8:[[70,250,86,325],[70,250,100,327]],9:[[70,10,86,85],[70,10,104,97]]}],4040:[317,220,4040,{3:[[32,8,50,114],[32,8,50,145]],4:[[56,8,74,132],[56,8,74,152]],6:[[32,152,50,258],[32,164,50,270]],7:[[56,152,74,258],[56,164,74,270]],8:[[144,8,162,70],[144,8,162,107]],9:[[144,88,162,205],[144,166,162,305]]}],4050:[281,217,4050,{6:[[119,95,135,206],[119,95,135,274]]}],4060:[334,239,4060,{}],4070:[226,178,4070,{3:[[13,13,77,222],[7,10,86,219]],4:[[91,13,107,112],[104,12,120,111]]}],4080:[344,247,4080,{5:[[8,16,24,128],[8,16,24,155]]}],4090:[344,247,4090,{}],4100:[410,272,4100,{18:[[24,105,39,159],[25,96,40,157]],19:[[44,121,60,159],[44,120,60,158]],21:[[84,86,100,159],[84,38,101,156]],22:[[104,66,120,159],[104,24,120,156]],23:[[144,4,160,159],[144,24,160,157]],24:[[184,70,200,159],[184,102,200,157]],25:[[124,101,140,159],[124,115,140,157]],26:[[164,80,180,159],[164,120,180,157]],27:[[224,49,240,159],[224,97,240,157]],28:[[204,77,221,159],[204,105,222,157]]}],4110:[420,265,4110,{5:[[184,244,200,319],[184,243,200,318]],18:[[24,115,39,159],[24,99,39,157]],21:[[84,86,100,159],[84,40,100,158]],22:[[104,66,120,159],[104,25,120,158]],23:[[144,4,160,159],[144,23,160,156]],24:[[184,70,200,159],[184,101,200,157]],25:[[124,101,140,159],[124,103,140,161]],26:[[164,80,180,159],[164,119,180,158]],27:[[224,49,240,159],[224,102,240,155]],28:[[204,77,221,159],[204,104,221,156]],29:[[244,60,260,158],[244,59,260,157]]}],4120:[293,228,4120,{}],6000:[492,285,6000,{6:[[247,224,267,300],[248,222,268,328]],10:[[112,144,132,358],[112,146,132,360]],30:[[249,96,265,171],[253,8,269,83]],31:[[249,15,265,93],[234,8,250,128]],35:[[136,309,152,356],[136,309,151,368]],36:[[156,309,172,356],[156,309,172,361]],38:[[196,309,212,364],[196,309,212,372]],40:[[196,144,212,216],[196,144,211,218]],43:[[4,144,20,234],[4,144,20,228]]}],6030:[486,296,6030,{0:[[264,364,284,446],[263,386,283,468]],2:[[264,260,284,342],[264,248,284,367]],4:[[265,13,285,213],[265,14,285,214]],5:[[2,13,22,145],[4,13,24,145]]}],6040:[424,303,6040,{0:[[264,321,284,403],[265,351,285,414]],2:[[264,229,284,311],[265,219,285,342]],4:[[264,20,284,234],[265,15,285,215]],5:[[2,13,23,191],[4,13,21,285]]}],6050:[478,292,6050,{0:[[260,400,280,458],[264,364,284,446]],3:[[260,290,280,377],[264,243,284,330]]}],6055:[492,304,6055,{}],6056:[492,304,6056,{}],6060:[427,283,6060,{0:[[249,340,269,412],[249,357,269,416]],2:[[249,264,269,329],[249,285,269,350]],4:[[249,107,269,172],[249,100,269,190]],5:[[249,187,269,252],[249,193,269,280]],6:[[249,27,269,92],[249,12,269,87]],7:[[0,13,16,142],[1,14,17,207]],8:[[18,16,35,363],[18,16,35,395]]}],6070:[392,261,6070,{8:[[47,44,63,74],[47,52,62,70]],9:[[85,15,101,74],[85,7,101,70]]}],6080:[456,263,6080,{3:[[40,170,87,442],[40,175,87,447]],9:[[188,220,208,343],[179,221,199,344]],10:[[190,348,206,380],[181,349,197,381]],12:[[0,143,19,284],[0,122,19,335]],13:[[20,170,38,262],[20,175,38,314]],14:[[20,10,38,119],[20,10,38,153]],16:[[180,10,198,211],[180,10,198,219]],17:[[100,220,117,342],[100,220,117,371]]}],6100:[377,294,6100,{3:[[260,169,280,266],[261,92,278,189]],4:[[2,13,22,299],[5,13,23,250]],5:[[260,13,279,168],[261,13,280,93]]}],6110:[443,300,6110,{9:[[88,8,137,42],[80,8,128,47]],10:[[171,7,239,43],[163,7,242,42]],11:[[5,7,38,428],[5,7,38,436]]}],6120:[463,214,6120,{6:[[20,260,36,423],[20,260,35,417]],7:[[80,260,95,422],[80,260,95,440]]}],6130:[357,211,6130,{}],6140:[240,200,6140,{0:[[160,160,180,218],[173,160,193,218]],1:[[10,10,97,230],[5,10,124,231]],3:[[110,10,184,84],[123,10,197,84]]}],6141:[240,200,6141,{0:[[160,160,180,218],[172,159,192,217]],1:[[10,10,97,230],[4,10,119,228]],3:[[110,10,184,84],[122,9,196,83]]}],6150:[466,292,6150,{1:[[256,300,276,358],[256,319,276,377]],7:[[116,272,132,411],[99,269,115,408]],9:[[172,16,188,192],[170,301,186,454]],10:[[172,200,188,392],[151,301,167,401]],11:[[228,160,244,290],[221,157,237,287]],12:[[228,336,244,356],[221,304,237,324]],14:[[92,256,108,392],[77,258,93,394]],16:[[152,116,168,150],[171,156,187,211]],17:[[152,292,168,335],[171,244,187,287]],18:[[228,24,244,114],[221,18,237,95]],19:[[228,120,244,153],[241,158,256,212]],20:[[228,296,244,331],[241,245,257,287]],21:[[228,360,244,435],[221,328,237,403]],25:[[208,8,224,402],[201,9,217,403]]}],7000:[237,67,7000,{0:[[15,11,31,220],[15,12,31,221]]}],7010:[445,310,7010,{}],7011:[445,300,7011,{}],3000:[240,228,3000,{5:[[13,91,29,166],[13,77,28,175]]}],3001:[237,210,3001,{}],3010:[361,258,3010,{1:[[10,10,27,237],[10,10,27,323]]}],3020:[250,144,3020,{2:[[16,8,55,222],[5,7,52,244]]}],3030:[273,166,3030,{2:[[16,8,66,233],[5,8,74,266]]}],3060:[301,206,3060,{}],3070:[335,210,3070,{3:[[13,13,66,327],[14,13,47,327]],4:[[72,12,112,327],[52,13,92,328]]}],3090:[236,132,3090,{0:[[10,14,74,223],[9,14,73,223]]}],3100:[236,132,3100,{}],3110:[236,132,3110,{}],3120:[236,132,3120,{0:[[10,14,74,223],[9,13,73,222]]}],3130:[236,132,3130,{}],3140:[236,132,3140,{}],3150:[236,132,3150,{}],3160:[236,132,3170,{}],3170:[236,132,3160,{}],3180:[240,131,3180,{1:[[16,8,87,230],[2,8,86,230]]}],3210:[335,210,3210,{3:[[13,13,65,326],[13,13,46,327]],4:[[72,12,112,327],[52,13,92,328]]}],3230:[286,190,3230,{1:[[145,110,165,168],[145,110,165,174]],3:[[13,13,63,278],[12,13,64,269]]}],3240:[291,194,3240,{2:[[16,12,72,273],[17,12,96,273]]}],3241:[291,194,3241,{2:[[16,12,72,273],[16,12,98,273]]}],3242:[291,194,3242,{2:[[16,12,87,275],[16,12,106,281]]}],3243:[291,194,3243,{2:[[16,12,72,273],[16,12,101,273]]}],3244:[291,194,3244,{2:[[16,12,72,273],[16,12,97,273]]}],3250:[291,194,3250,{2:[[16,12,72,273],[16,12,83,273]]}],3251:[291,194,3251,{0:[[160,180,180,275],[160,181,181,282]],1:[[160,100,180,164],[160,94,181,171]],2:[[10,10,66,271],[10,10,78,271]]}],3252:[291,194,3252,{0:[[160,212,180,270],[160,184,180,287]],1:[[160,140,180,198],[160,109,180,167]]}],3253:[291,194,3253,{0:[[160,212,180,270],[160,202,180,279]],1:[[160,140,180,198],[160,122,180,180]],2:[[16,12,72,273],[16,12,89,274]]}],3254:[291,194,3254,{1:[[160,120,180,200],[160,98,180,203]]}],3255:[291,194,3255,{0:[[160,212,180,282],[159,139,179,234]],1:[[160,116,180,199],[131,90,151,289]],2:[[16,12,72,273],[16,12,88,274]]}],3280:[329,258,3280,{2:[[13,26,49,320],[13,26,61,320]],3:[[52,26,119,320],[64,26,117,318]]}],3330:[240,200,3330,{3:[[67,13,117,234],[61,14,122,233]]}],3350:[240,178,3350,{}],3370:[240,200,3370,{1:[[13,13,63,229],[13,15,63,231]],2:[[78,13,113,229],[70,14,156,230]]}],3380:[277,162,3380,{0:[[120,210,140,268],[120,198,140,268]],2:[[10,20,49,232],[10,20,49,260]]}],3390:[277,162,3390,{0:[[120,210,140,268],[119,202,140,269]],2:[[10,20,49,232],[10,20,68,262]]}],3410:[236,149,3410,{3:[[11,92,71,223],[11,92,81,223]]}],3420:[236,149,3420,{}],5000:[325,140,5000,{0:[[104,247,124,305],[104,226,124,315]],1:[[104,26,124,98],[105,10,124,143]],2:[[104,156,124,214],[105,156,124,214]]}],5010:[240,200,5010,{2:[[8,12,116,236],[13,13,107,230]]}],5020:[325,140,5020,{0:[[104,247,124,305],[104,216,124,311]],1:[[104,78,124,150],[104,78,124,208]]}],5030:[305,234,5030,{}],5040:[227,249,5040,{1:[[13,13,49,215],[13,39,49,204]]}],5041:[227,249,5041,{1:[[13,13,49,215],[12,39,49,189]]}],5050:[235,244,5050,{0:[[212,78,232,149],[212,72,232,163]],2:[[13,13,47,222],[12,23,46,205]]}],5051:[235,244,5051,{0:[[212,78,232,149],[212,67,232,158]],2:[[13,13,47,222],[13,25,45,209]]}],5060:[282,177,5060,{0:[[143,193,163,272],[142,158,163,279]],1:[[143,104,163,181],[143,89,162,150]]}],5070:[232,153,5070,{}],5080:[262,153,5080,{0:[[110,190,130,248],[103,171,124,245]],1:[[110,120,130,178],[104,98,124,156]],3:[[13,13,62,254],[5,13,67,257]]}]};
+const french3 = () => (window.HOUI && HOUI.lang ? HOUI.lang : lang()) === 'fr'; // (the title's windows have no game to ask: lang())
+const rectOf20 = (n) => { const q = (k) => parseFloat(n.style[k]); return n.style.left && n.style.width ? [q('top'), q('left'), q('top') + q('height'), q('left') + q('width')] : null; };
+const wordOf20 = (n) => (n.matches('.dt20, p, span, .cmptitle') ? n : n.matches('button, label') ? n.querySelector('span') || (n.matches('button') ? n : null) : null);
+// Mac 4.0.5's own windows in a French game (25 Dec 2026). There was no French 4.0.5, so these are the remake's: 3.0.1F's words wherever 4.0.5's window says the same thing in the same English (french301 puts
+// those in first), and words made in its manner (its « Joueurs de Silicium », no space before a colon) for what only 4.0.5 has. Each window by its size: { English: [French, its place where the English one is too
+// narrow, or a list of places where the word comes more than once] }, and "at": what else moves to make room, [from, to].
+const WORDS405F = {
+  '437,305': { 'Create New Galaxy': ["Création d'une nouvelle Galaxie", [0, 112, 16, 330]], 'Galaxy Style:': ['Forme de la Galaxie:', [20, 160, 38, 320]], 'Galaxy Density:': ['Densité de la Galaxie:', [20, 8, 38, 158]], 'Computer Intelligence:': ['Intelligence du Silicium:'], 'Galaxy Size:': ['Taille de la Galaxie:', [96, 204, 113, 370]],
+    'Number of Computer Players:': ['Nombre de Joueurs Silicium:'], 'Luck in Battles': ['Hasard en bataille', [220, 8, 238, 170]], 'Automatically end turn for unconnected players': ['Fin de tour automatique pour les Joueurs déconnectés'],
+    'Turn Time Limit:': ['Durée du tour:'], 'Years Per Turn:': ['Ans par tour:'], 'Base Difficulty Rating:': ['Difficulté de base:'], Create: ['Créer'], Cancel: ['Annuler'] },
+  '409,231': { 'Auto Play Options:': ['Options du Jeu automatique:', [8, 12, 24, 230]], 'Have computer play for me.': ["L'ordinateur joue pour moi."], 'Just mark me done every turn.': ['Signalez-moi la fin de chaque tour.', [61, 12, 79, 300]], 'Mark me done until something interesting happens.': ["Finissez mes tours jusqu'à un fait intéressant.", [88, 12, 106, 390]],
+    'I’ll play my own turns, thank you.': ["C'est moi qui joue désormais, merci."], 'Config…': ['Configurer…', [34, 292, 54, 380]], 'Under auto play, event messages disappear after:': ['En jeu automatique, les messages disparaissent après:', [152, 12, 168, 400]], Seconds: ['secondes', [172, 38, 188, 100]] },
+  '500,318': { 'Dev. Cost:': ['Dévelop.:'], 'Pro. Cost:': ['Product.:'], 'Metal Cost:': ['Métal:'], Range: ['Distance', [166, 146, 182, 213]], Speed: ['Vitesse', [186, 146, 202, 213]], Weapons: ['Armes', [206, 146, 222, 213]], Shields: ['Boucliers', [226, 146, 242, 214]], Mini: ['Mini', [246, 146, 262, 213]],
+    'Savings:': ['Placements:', [6, 344, 23, 432]], 'Metal:': ['Métal:'], 'Built:': ['Construits:', [132, 348, 148, 422]], 'In Service:': ['En service:'], '# To Build:': ['Construire:'], 'Build & Continue': ['Produire et continuer', [252, 338, 272, 490]], 'Max Out': ['Au maximum', [284, 228, 304, 322]], Cancel: ['Annuler', [284, 344, 304, 402]],
+    at: [[[132, 388, 148, 427], [132, 424, 148, 463]], [[284, 108, 304, 188], [284, 102, 304, 214]]] },
+  '531,303': { 'Select an icon to see recent recorded history:': ["Cliquez sur une icône pour voir l'historique récent:"] },
+  '487,284': { 'To Organize Fleets:': ['Pour organiser les flottes:', [0, 13, 16, 220]], '• Click and drag fleets into desired number of piles': ['•  Cliquer et tirer chaque vaisseau vers le groupe final.', [18, 16, 35, 420]], '• Shift-Click selects an entire pile': ['•  Shift-Clic sélectionne un groupe de vaisseaux.', [35, 16, 51, 420]],
+    'Next Type': ['Autre type', [248, 5, 268, 81]], 'Group All': ['Tout grouper', [248, 84, 268, 173]], 'Divide All': ['Tout diviser', [248, 176, 268, 260]], 'Split All': ['Tout séparer', [248, 263, 268, 351]], Cancel: ['Annuler', [248, 354, 268, 410]] },
+  '472,302': { 'Click on a player’s icon to move it horizontally to specify whether you would or would not like to ally with that player.': ["Cliquez sur l'icône d'un Joueur pour la déplacer horizontalement afin de signaler si vous voulez ou non établir une alliance.", [4, 4, 37, 464]], 'Their icon represents what their current opinion of you is.': ["Leur icône montre ce qu'ils pensent de vous en ce moment."],
+    'I Really Like Them': ['Je les adore', [60, 36, 75, 137]], 'I Like Them': ['Je les aime', [60, 198, 75, 290]], 'I Don’t Like Them': ['Je les déteste', [60, 344, 75, 458]], Cancel: ['Annuler'] },
+  '482,297': { Preferences: ['Préférences'], 'After Every Turn Update:': ['Après chaque fin de tour:'], 'On The Star Map:': ['Sur la carte galactique:', [24, 282, 40, 478]], 'Automatically Sort Planet List': ['Trier la liste des planètes'], 'Show Event Messages': ['Afficher les messages'], 'But Only The Most Important Ones': ['Seulement les plus importants', [84, 28, 100, 276]],
+    'Review Event Battles': ['Revoir les batailles'], 'Give Helpful Game Play Hints': ['Donner des conseils utiles'], 'Show Fleets Paths': ['Afficher les trajectoires'], 'Temp. in Celsius (not °F)': ['Temp. en Celsius (pas °F)', [64, 290, 80, 480]], 'Your Password:': ['Votre mot de passe:', [92, 282, 108, 440]],
+    'When Reviewing Battles:': ['En revoyant les batailles:', [154, 8, 169, 200]], 'Battle Speed:': ['Vitesse:'], Fast: ['Rapide', [[174, 108, 190, 156], [238, 108, 254, 156]]], Slow: ['Lente', [[174, 292, 190, 340], [238, 294, 254, 333]]], 'Fully Animated Battles': ['Animation complète'], 'Groups Shoot Together': ['Tirs groupés'],
+    'When Checking To See If All Players Have Ended Their Turn:': ['Lors du test de la Fin du tour des Joueurs:'], 'Polling Time:': ['Périodicité:', [238, 22, 254, 106]], Seconds: ['Secondes'], Cancel: ['Annuler'] },
+  '359,236': { 'Cumulative Statistics:': ['Statistiques cumulées:'], 'Total Population Gained:': ['Population totale gagnée:', [44, 16, 60, 203]], 'Total Population Killed:': ['Population totale tuée:'], 'Enemy Population Killed:': ['Population ennemie tuée:'], 'Total # of Ships Built:': ['Total vaisseaux construits:', [116, 16, 132, 203]],
+    'Total # of Ships Destroyed:': ['Total vaisseaux détruits:', [140, 16, 156, 203]], 'Total # of Enemy Ships Destroyed:': ['Total vaisseaux ennemis détruits:'] },
+  '451,220': { 'Master Points:': ['Points de maître:', [8, 16, 24, 180]], Name: ['Nom'], Points: ['Points'], Rank: ['Rang'] },
+  '396,204': { 'Planet Info For:': ['Infos planète:'], 'Population:': ['Population:'], 'Temperature:': ['Température:'], 'Gravity:': ['Gravité:'], 'Metal:': ['Métal:'], 'Owner:': ['Contrôle:'], 'Info Date:': ['Date info:'], 'Battle Date:': ['Bataille:'], 'Income:': ['Revenu:'], 'Ships Built This Turn:': ['Construits ce tour:'], Cancel: ['Annuler'],
+    'Never Explored.': ['Inexplorée'], unknown: ['inconnu'], 'No battles.': ['Aucune'], 'n/a': ['n/d'] },
+};
+function french405(kids, D) {
+  const n = {}, put = (k, q) => Object.assign(k.n.style, { top: q[0] + 'px', left: q[1] + 'px', height: q[2] - q[0] + 'px', width: q[3] - q[1] + 'px' }), L = new Map(Object.entries(D).filter(([e]) => e !== 'at').map(([e, v]) => [flat301(e), v]));
+  for (const k of kids) {
+    const at = (D.at || []).find(([e]) => e.every((v, i) => v === k.r[i])); if (at) { put(k, at[1]); if (!k.n.matches('button')) continue; }
+    const t = k.t && flat301(k.t.textContent), v = t && L.get(t);
+    if (!v) { if (k.n.matches('button')) { const w = say301(k.t.textContent); if (w !== k.t.textContent) { k.t.textContent = w; k.t.lang = 'fr'; } } continue; }
+    k.t.textContent = v[0]; k.t.lang = 'fr'; if (!v[1]) continue;
+    const q = Array.isArray(v[1][0]) ? v[1][n[t] = t in n ? n[t] + 1 : 0] : v[1]; if (q) put(k, q);
+  }
+}
+// "^0" in a DITL's words is filled in: the English one's as a pattern
+const pat301 = (t) => new RegExp('^' + flat301(t).replace(/[.*+?$()[\]{}|\\]/g, '\\$&').replace(/\^(\d)/g, '(?<p$1>.*?)') + '$');
+function french301(box, w, h) {
+  const HL = window.HOLANG; if (!HL || !HL.mac301En || !HL.mac301Fr || !french3() || box.dataset.fr301) return;
+  box.dataset.fr301 = '1'; // (once: a second time would move it all again)
+  const was = [...box.children].map(n => { const t = wordOf20(n); return [n, n.style.cssText, t, t && t.textContent]; });
+  box.unfrench = () => { for (const [n, css, t, w0] of was) { n.style.cssText = css; if (t && t.lang === 'fr') { t.textContent = w0; t.removeAttribute('lang'); } } delete box.dataset.fr301; }; // (New Game's, when its Language menu is turned)
+  const kids = [...box.children].map(n => ({ n, r: rectOf20(n), t: wordOf20(n) })).filter(k => k.r);
+  if (V4 && WORDS405F[w + ',' + h]) { french405(kids, WORDS405F[w + ',' + h]); return; }
+  const find = ([, , di, ch]) => {
+    const Ed = HL.mac301En.DITL[di] || [], Fd = HL.mac301Fr.DITL[di] || [], used = new Set(), hits = [];
+    for (const k of kids) {
+      const t = k.t && flat301(k.t.textContent); if (!t) continue; let best = null;
+      Ed.forEach((it, i) => {
+        if (used.has(i) || !['text', 'button', 'check', 'radio'].includes(it[0]) || !/[A-Za-z]{2}/.test(it[1] || '')) return;
+        const m = /\^\d/.test(it[1]) ? pat301(it[1]).exec(t) : flat301(it[1]) === t || flat301((Fd[i] || [])[1] || '') === t || flat301(tr12(it[1])) === t; if (!m) return; // (English, or French already: the rules' own words, or the interface's)
+        const e = ch[i] && ch[i][0], far = (e ? Math.abs(e[0] - k.r[0]) + Math.abs(e[1] - k.r[1]) : 1000) + (m === true && flat301(it[1]) !== t ? 5000 : 0); // (the English first: « Date: » is the French of "Game Date:")
+         if (!best || far < best.far) best = { i, m, far };
+      });
+      if (best) { used.add(best.i); hits.push([k, best.i, best.m]); }
+    }
+    return hits;
+  };
+  let P = null, H0 = [], n0 = 0;
+  for (const id in PLACES301F) { const Q = PLACES301F[id]; if (Q[0] !== w || Q[1] !== h) continue; const x = find(Q), n = x.reduce((z, [k]) => { const t = flat301(k.t.textContent); return z + (t === 'OK' ? 0 : t.length); }, 0); if (n > n0) { P = Q; H0 = x; n0 = n; } }
+  if (!P) return;
+  const Fd = HL.mac301Fr.DITL[P[2]] || [], ch = P[3], move = (k, [e, f]) => { const q = k.r.map((v, j) => v + f[j] - e[j]); Object.assign(k.n.style, { top: q[0] + 'px', left: q[1] + 'px', height: q[2] - q[0] + 'px', width: q[3] - q[1] + 'px' }); };
+  const done = new Set();
+  for (const [k, i, m] of H0) {
+    done.add(k); const f = Fd[i] && Fd[i][1];
+    if (f) { k.t.textContent = m && m.groups ? f.replace(/\^(\d)/g, (x, d) => m.groups['p' + d] ?? x) : f; if (/^\s|\n/.test(f)) k.t.style.whiteSpace = 'pre-wrap'; k.t.setAttribute('lang', 'fr'); }
+    if (ch[i]) move(k, ch[i]);
+  }
+  const words = new Set(H0.map(x => String(x[1])));
+  for (const k of kids) {
+    if (done.has(k)) continue;
+    let best = null; for (const i in ch) { if (words.has(i)) continue; const e = ch[i][0]; if (k.r[0] >= e[0] - 3 && k.r[1] >= e[1] - 3 && k.r[2] <= e[2] + 3 && k.r[3] <= e[3] + 3) { const z = (e[2] - e[0]) * (e[3] - e[1]); if (!best || z < best.z) best = { i, z }; } }
+    if (best) { const [e, f] = ch[best.i], dy = f[0] - e[0], dx = f[1] - e[1]; move(k, k.n.matches('canvas') || (k.t && !k.n.matches('button')) ? [[0, 0, 0, 0], [dy, dx, dy, dx]] : [e, f]); } // (a drawn bar and a pop-up's title keep their size)
+    // (a pop-up's title, or a button of the remake's: never a value, which can be a player's or a star's name)
+    if (k.t && (k.n.matches('button, label') || /:$/.test(k.t.textContent))) { const t = say301(k.t.textContent); if (t !== k.t.textContent) { k.t.textContent = t; k.t.lang = 'fr'; } }
+  }
+}
 // A dialog drawn at its own size inside a window that can be narrower (a phone): zoomed down to fit the window's width, the remake's own (fit20; the New Game windows'
 // Create New Galaxy, which sit over the remake's form). The dialog's margins (up to 7 on each side, panel.css) are counted in.
 const fit20 = (holder, box) => {
@@ -1779,6 +1866,11 @@ function join201(f, name, pass) {
 // LDEF 1001's 45 x 45 cells, as 2.0.1's), "Number of Computer Players:" with its number (200, 10) and slider (CNTL 6080 at 200, 36),
 // "Years Per Turn…" (188, 220) and the years (190, 348), "Alliances" (230, 10), Cancel (228, 301) and Create (228, 379), the default ring
 // (user item 3). Jake's captures 005, 006, 165. The remake's own choices (version, skin, language, the rest) in the Ho! menu's "New game options…" (cgDress).
+// (New Game's Language menu turned: the window in French, or back in the English program's words)
+function frenchTurns(box, w, h, names) {
+  let lg = french3();
+  if (window.HOUI && HOUI.onChange) HOUI.onChange(() => { if (!box.isConnected || french3() === lg) return; lg = french3(); if (lg) french301(box, w, h); else if (box.unfrench) box.unfrench(); names.forEach(fn => fn()); snapTitles301(box); });
+}
 function createGalaxy301(f) {
   const a = A(), el = a.el, win = f.closest('.win'); if (!win) return;
   const field = (n) => f.querySelector(`[name="${n}"]`), fire = (n) => n.dispatchEvent(new Event('change', { bubbles: true }));
@@ -1787,14 +1879,16 @@ function createGalaxy301(f) {
     { sel: 'm_density', rect: [40, 10, 87, 102], icons: [3050, 3051], names: ['Dense', 'Sparse'], label: ['Galaxy Density:', [20, 10, 38, 119]] },
     { sel: 'm_iq', rect: [120, 10, 167, 192], icons: [3030, 3031, 3032, 3033], names: ['Dumb', 'Average', 'Smart', 'Diabolical'], label: ['Computer Intelligence:', [100, 10, 118, 190]] },
     { sel: 'm_size', rect: [120, 220, 167, 447], icons: [3040, 3041, 3042, 3043, 3044], names: ['Small', 'Medium', 'Large', 'Extra Large', 'Humongous'], label: ['Galaxy Size:', [100, 220, 117, 342]] }];
-  const comp = field('computers'), years = field('m_years'), all = field('alliances'), parts = [];
+  const comp = field('computers'), years = field('m_years'), all = field('alliances'), parts = [], names = [];
   // (the list's own rectangle framed, as 4.0.5's: capture 165; it had been a pixel outside. 21 Dec 2026)
   const frame = (r) => el('div', { style: at20(r) + ';border:1px solid #000;box-sizing:border-box' });
   for (const L of LISTS) {
     const sel = field(L.sel); if (!sel) continue;
     const vals = [...sel.options].map(o => o.value);
-    const w = cells20(L.icons.length, 1, L.icons.map((n, i) => ({ icon: 'dos:i' + n, name: L.names[i], id: vals[i] })), { sel: Math.max(0, vals.indexOf(sel.value)), pick: (c) => { sel.value = c.id; fire(sel); } });
+    const cells = () => L.icons.map((n, i) => ({ icon: 'dos:i' + n, name: french3() ? say301(L.names[i]) : L.names[i], id: vals[i] }));
+    const w = cells20(L.icons.length, 1, cells(), { sel: Math.max(0, vals.indexOf(sel.value)), pick: (c) => { sel.value = c.id; fire(sel); } });
     w.el.setAttribute('style', w.el.getAttribute('style') + ';' + at20([L.rect[0] + 1, L.rect[1] + 1, L.rect[2] - 1, L.rect[3] - 1]));
+    names.push(() => w.set(cells(), Math.max(0, vals.indexOf(sel.value))));
     parts.push(frame(L.rect), txt20(L.label[0], L.label[1]), w.el);
   }
   const nums = comp ? [...comp.options].map(o => +o.value).filter(n => !isNaN(n)) : [0, 9];
@@ -1813,6 +1907,7 @@ function createGalaxy301(f) {
   const holder = el('div', { class: 'cg20' }, box);
   f.prepend(holder); fit20(holder, box); sb.draw();
   cgDress(f, holder, box, () => { const rs = field('rules'); return !rs || /^301/.test(rs.value); });
+  frenchTurns(box, 456, 263, names);
 }
 // 4.0.5's Create New Galaxy (doCreateGalaxyDlg @10f5e; DLOG / DITL 6080, 437 x 305, Jake's captures 002, 003, 188): the four lists at their
 // user items (Density 3050-3051 at (8, 40), Style 3020-3025 with Cluster at (160, 40), Intelligence 3030-3033 with Diabolical at (8, 116), Size
@@ -1831,14 +1926,16 @@ function createGalaxy405(f) {
     { sel: 'w_shape', rect: [40, 160, 87, 432], icons: [3020, 3021, 3022, 3023, 3024, 3025], names: ['Circle', 'Random', 'Ring', 'Spiral', 'Grid', 'Cluster'] },
     { sel: 'w_iq', rect: [116, 8, 163, 190], icons: [3030, 3031, 3032, 3033], names: ['Dumb', 'Average', 'Smart', 'Diabolical'] },
     { sel: 'w_size', rect: [116, 204, 163, 431], icons: [3040, 3041, 3042, 3043, 3044], names: ['Small', 'Medium', 'Large', 'Extra Large', 'Humongous'] }];
-  const parts = [];
+  const parts = [], names = [];
   // (the list's own rectangle framed, the cells just inside it: shot 002; it had been drawn a pixel outside, a white line between. 21 Dec 2026)
   const frame = (r) => el('div', { style: at20(r) + ';border:1px solid #000;box-sizing:border-box' });
   for (const L of LISTS) {
     const sel = field(L.sel); if (!sel) continue;
     const vals = [...sel.options].map(o => o.value);
-    const w = cells20(L.icons.length, 1, L.icons.map((n, i) => ({ icon: 'dos:i' + n, name: L.names[i], id: vals[i] })), { sel: Math.max(0, vals.indexOf(sel.value)), pick: (c) => { sel.value = c.id; fire(sel); } });
+    const cells = () => L.icons.map((n, i) => ({ icon: 'dos:i' + n, name: french3() ? say301(L.names[i]) : L.names[i], id: vals[i] }));
+    const w = cells20(L.icons.length, 1, cells(), { sel: Math.max(0, vals.indexOf(sel.value)), pick: (c) => { sel.value = c.id; fire(sel); } });
     w.el.setAttribute('style', w.el.getAttribute('style') + ';' + at20([L.rect[0] + 1, L.rect[1] + 1, L.rect[2] - 1, L.rect[3] - 1]));
+    names.push(() => w.set(cells(), Math.max(0, vals.indexOf(sel.value))));
     parts.push(frame(L.rect), w.el);
   }
   const comp = field('computers'), num = raw('span', '', { class: 'dt20', style: at20([172, 212, 187, 231]) });
@@ -1865,6 +1962,7 @@ function createGalaxy405(f) {
   const holder = el('div', { class: 'cg20' }, box);
   f.prepend(holder); fit20(holder, box);
   cgDress(f, holder, box, () => { const rs = field('rules'); return !rs || rs.value === '405' || rs.value === 'mac405'; });
+  frenchTurns(box, 437, 305, names);
   sb.draw();
 }
 // a 4.0.5 dialog over the New Game window (itself a modal): a layer of its own, placed as the program's (place405); close() takes it away
@@ -1937,13 +2035,13 @@ function wait405(f) {
   const t = (s0, top) => raw('span', s0, { style: `position:absolute;left:100px;top:${top}px;white-space:nowrap;font:12px/10px 'Mac Geneva 9', Geneva, sans-serif` });
   const icons = ['w_shape', 'w_size', 'w_density', 'w_iq'].flatMap((n, i) => { const val = v(n), im = a.IMG['dos:i' + ICON[n][val]], x0 = 100 + 50 * i;
     return [im ? el('img', { src: im.src, alt: '', style: `position:absolute;left:${x0}px;top:55px;width:32px;height:32px;image-rendering:pixelated` }) : null,
-      raw('span', NAME[val] || opt(n), { style: `position:absolute;left:${x0 - 9}px;top:92px;width:50px;text-align:center;font:12px/10px 'Mac Geneva 9', Geneva, sans-serif` })]; });
-  const pic = a.IMG['dos:p3020'];
+      raw('span', french3() ? say301(NAME[val] || val.replace(/^./, c => c.toUpperCase())) : NAME[val] || opt(n), { style: `position:absolute;left:${x0 - 9}px;top:92px;width:50px;text-align:center;font:12px/10px 'Mac Geneva 9', Geneva, sans-serif` })]; });
+  const pic = a.IMG['dos:p3020'], F = (e, f) => (french3() ? f : e); // (4.0.5's window; the French is the remake's: WORDS405F)
   const humans = +v('humans') || 1, comps = v('computers') === 'any' ? '?' : v('computers');
   const go = () => { L.close(); f.requestSubmit(); };
   const L = layer405(dlog20(300, 136, pic ? el('img', { src: pic.src, alt: '', style: 'position:absolute;left:15px;top:8px;width:74px;height:74px;image-rendering:pixelated' }) : null,
-    t('Current Game: ' + v('galaxy'), 19), t('Current Player: ' + v('name'), 29), t('The game is waiting to start. Humans: ' + humans, 39), t('Computer Players: ' + comps, 49), ...icons,
-    el('button', { type: 'button', class: 'ok20', style: at20([106, 195, 122, 292]) + ";min-width:0;padding:0;font:12px 'Mac Geneva 9', Geneva, sans-serif !important", onclick: go }, raw('span', 'I’m Playing Alone'))), 'Waiting to start');
+    t(F('Current Game: ', 'Jeu actuel: ') + v('galaxy'), 19), t(F('Current Player: ', 'Joueur actuel: ') + v('name'), 29), t(F('The game is waiting to start. Humans: ', 'Le Jeu attend de commencer. Humains: ') + humans, 39), t(F('Computer Players: ', 'Joueurs de Silicium: ') + comps, 49), ...icons,
+    el('button', { type: 'button', class: 'ok20', style: at20([106, 195, 122, 292]) + ";min-width:0;padding:0;font:12px 'Mac Geneva 9', Geneva, sans-serif !important", onclick: go }, raw('span', F('I’m Playing Alone', 'Je joue seul')))), 'Waiting to start');
   const w = L.el.querySelector('.win'); if (w) w.style.borderTop = '9px solid transparent', w.style.borderImage = 'repeating-linear-gradient(#000 0 1px, #fff 1px 2px) 9 0 0 0';
   setTimeout(() => { const b = L.el.querySelector('button'); if (b) b.focus(); }, 0);
 }
@@ -2052,7 +2150,7 @@ function build301(sid) {
     K.forEach((k, i) => { T['l' + k].textContent = `${spec[k]}/${Math.max(H().designMin(g, k, spec.type), L[k] || 0)}`; const lo = H().designMin(g, k, spec.type); bars[i].min = lo; bars[i].max = Math.max(lo, L[k] || lo); bars[i].value = spec[k]; bars[i].disabled = bars[i].max == lo; });
     numIn.value = String(sel ? counts[sel.id] || 0 : 0); nameIn.value = spec.name; clsSel.value = spec.type;
     plus.disabled = !mine || !!(sel && sel.scrap301); minus.disabled = !sel || !(counts[sel.id] > 0);
-    scrapB.disabled = !sel; scrapB.firstChild.textContent = sel && sel.scrap301 ? 'Don’t Scrap' : 'Scrap All';
+    scrapB.disabled = !sel; scrapB.firstChild.textContent = say301(sel && sel.scrap301 ? 'Don’t Scrap' : 'Scrap All');
     drawBars(); drawList();
   };
   const pick = (d) => { sel = d; BUILD301 = d.id; Object.assign(spec, { type: d.type, R: d.R, V: d.V, W: d.W, S: d.S, M: d.M, name: d.name }); refresh(); };
@@ -2195,7 +2293,7 @@ function build405(sid) {
     pile(coins, sv < 0 ? 'dos:p4053' : 'dos:p4051', Math.trunc(Math.abs(sv) / Math.trunc((scale + 35) / 36)) + 1); pile(mbars, 'dos:p4061', Math.trunc(Math.max(0, mt) / 2778) + 1);
     T.built.textContent = d ? String(d.built || 0) : '0'; T.serv.textContent = d ? String(inService(d.id)) : '0';
     numIn.value = String(want); minus.disabled = want <= 0;
-    scrapB.disabled = !d; scrapB.firstChild.textContent = d && d.scrap301 ? 'Don’t Scrap' : 'Scrap All';
+    scrapB.disabled = !d; scrapB.firstChild.textContent = say301(d && d.scrap301 ? 'Don’t Scrap' : 'Scrap All');
     drawList();
   }
   clsSel.addEventListener('change', () => { fresh(clsSel.value); want = 0; refresh(); });
@@ -2392,7 +2490,7 @@ function hall405(kind) {
   const details = () => { if (L[cur]) summary405(L[cur], shame, () => hall405(kind)); };
   const det = ok20('Details', shame ? [212, 104, 232, 162] : [212, 20, 232, 78], details); if (!L.length) det.disabled = true;
   // (the remake's every-edition window, always offered (Jake, 21 Nov), opening on this game's edition each time)
-  const more = ok20('', [212, 168, 232, 260], () => { a.closeModal(); a.UI.hallRules = null; a.classic('hall', a.openHall, kind); }); more.textContent = ''; more.append(el('span', null, 'All editions…'));
+  const more = ok20('', [212, 168, 232, 260], () => { a.closeModal(); a.UI.hallRules = null; a.classic('hall', a.openHall, kind); }); more.textContent = ''; more.append(el('span', null, french3() ? 'Éditions…' : 'All editions…'));
   show();
   a.modal('', dlog20(344, 247, el('button', { type: 'button', class: 'ok20 def20', style: at20([212, 268, 232, 326]) + ';min-width:0;padding:0', onclick: () => a.closeModal() }, raw('span', 'OK')), /* (first: the window's focus, the default button) */ txt20(shame ? 'Hall Of Shame' : 'Hall Of Fame', [8, 16, 24, 128]), txt20('Name', [32, 16, 46, 66]), txt20('When', [32, 116, 47, 176]), txt20('Difficulty', [32, 216, 48, 316]),
     el('div', { style: at20([48, 16, 200, 333]) + ';border:1px solid #000;box-sizing:border-box;background:#fff' }), box, listBar20(box, [48, 317, 200, 333], 15),
@@ -2405,7 +2503,7 @@ function hall405(kind) {
 // 159, the values from 164: the name, the date ("%d/%d/%d"), the difficulty, the humans, the computers, the allies, the computers'
 // intelligence, the game's year, the galaxy's size, density and style (164, 244, 324), the player's skill, the Armageddons; OK.
 function summary405(e, shame, back) {
-  const a = A(), el = a.el, g = G(), Hh = H().rules(g).hall, N = (Hh && Hh.names) || {}, nm = (k, i) => (N[k] && N[k][i]) || '';
+  const a = A(), el = a.el, g = G(), Hh = H().rules(g).hall, N = (Hh && Hh.names) || {}, nm = (k, i) => (N[k] && N[k][i] && say301(N[k][i])) || '';
   const R = (l, t, r, b) => [t, l, b, r]; // (the DITL's left, top, right, bottom)
   const lab = (t, r) => raw('span', t, { class: 'dt20', style: at20(r) + ';text-align:right' });
   const pic = a.IMG['dos:p' + (shame ? 3510 : 3500)];
@@ -2466,7 +2564,7 @@ function surrender405() {
   const a = A(), el = a.el, g = G(), me = a.me(), ME = a.ME;
   const hat = (q) => 'dos:i' + ((q.female ? 2500 : 2000) + ((q.face || 0) % 20));
   const ps = g.players.filter(q => q.id !== ME && q.alive && !q.surrendered);
-  const cells = ps.map((q, i) => ({ icon: hat(q), name: q.name, id: i })).concat([{ icon: 'dos:i1402', name: (STR405(6170)[29] || 'No One'), id: ps.length }]);
+  const cells = ps.map((q, i) => ({ icon: hat(q), name: q.name, id: i })).concat([{ icon: 'dos:i1402', name: STR405(6170)[29] || 'No One', id: ps.length }]);
   const cur = me.surrenderTo, at0 = cur == null ? null : cur === -1 ? ps.length : ps.findIndex(q => q.id === cur);
   let pick = at0 != null && at0 >= 0 ? at0 : null;
   const cl = cells20(5, 4, cells, { sel: pick, pick: (c) => { pick = c.id; } });
@@ -2707,7 +2805,7 @@ function hall301(kind) {
   const det = ok20('Details', shame ? [212, 104, 232, 162] : [212, 100, 232, 158], details);
   const again = ok20('Play Again', [212, 176, 232, 250], () => { const e = L[cur], o = e && Hh.again && Hh.again(e); if (o) { a.closeModal(); a.playAgain(o); } });
   if (!L.length) det.disabled = again.disabled = true;
-  const more = ok20('', [212, 8, 232, shame ? 98 : 94], () => { a.closeModal(); a.UI.hallRules = null; a.classic('hall', a.openHall, kind); }); more.textContent = ''; more.append(el('span', null, 'All editions…'));
+  const more = ok20('', [212, 4, 232, shame ? 98 : 94], () => { a.closeModal(); a.UI.hallRules = null; a.classic('hall', a.openHall, kind); }); more.textContent = ''; more.append(el('span', null, french3() ? 'Éditions…' : 'All editions…')); // (3.0.1F's three buttons leave no room for « Toutes les éditions… »)
   show();
   a.modal('', dlog20(344, 247, el('button', { type: 'button', class: 'ok20 def20', style: at20([212, 268, 232, 326]) + ';min-width:0;padding:0', onclick: () => a.closeModal() }, raw('span', 'OK')),
     el('div', { style: at20([48, 16, 200, 333]) + ';border:1px solid #000;box-sizing:border-box;background:#fff' }), box, listBar20(box, [48, 317, 200, 333], 15),
@@ -2726,7 +2824,7 @@ function details301(e, shame, back) {
   const a = A(), el = a.el, g = G(), Hh = H().rules(g).hall, S = Hh && Hh.summary ? Hh.summary(g, e, shame) : [];
   // (each label a static text drawn from its rect's left, as the Dialog Manager draws one; the rects end where the words do: Basilisk II and Mac OS 9, 21 Dec 2026)
   const lab = (t, r) => raw('span', t, { class: 'dt20', style: at20(r) + ';white-space:nowrap' });
-  const v = (k) => (S[k] || []).slice(1).map(String);
+  const v = (k) => (S[k] || []).slice(1).map(t => (k === 6 || k === 8 || k === 9 ? say301(String(t)) : String(t))); // (intelligence, galaxy, skill: words)
   // [label's rect, the values' rects] for each row of hall.summary, in its order
   const L = [[shame ? [24, 115, 39, 159] : [24, 105, 39, 159], [[24, 164, 41, shame ? 363 : 354]]], [[44, 121, 60, 159], [[44, 164, 60, 269]]], [[64, shame ? 90 : 89, 80, 159], [[64, 164, 80, 239]]],
     [[84, 86, 100, 159], [[84, 164, 100, 239]]], [[104, 66, 120, 159], [[104, 164, 120, 239]]], [[124, 101, 140, 159], [[124, 164, 140, 239]]], [[144, 4, 160, 159], [[144, 164, 160, 239]]],
@@ -2846,13 +2944,17 @@ function youWon405(kind, Y, done) {
 }
 // 4.0.5's Armageddon question (ALRT 3240-3244, one at random: 291 x 194; the line (12, 16, 273, 72: left, top, right, bottom), PICT 3020 (16, 112), Cancel (140, 160), OK
 // (212, 160, default); shot 167). The ruleset's line is the Windows program's ("?  It'll"): the Mac's has one space and its own apostrophe.
+// 3.0.1's ALRTs 3240-3244 and 3250-3255 (4.0.1's and 4.0.5's are the same, byte for byte): 291 x 194, OK (160, 212, 180, 270), Cancel (160, 140, 180, 198), the words (16, 12, 72, 273), but
+// in these, whose buttons have longer words (the resources, 25 Dec 2026: 3255 is Jake's capture 153). A French game's are 3.0.1F's (french301).
+const ARM301 = { 3242: [,, [16, 12, 87, 275]], 3250: [[160, 188, 180, 282], [160, 100, 180, 176]], 3251: [[160, 180, 180, 275], [160, 100, 180, 164], [10, 10, 66, 271]], 3254: [[160, 212, 180, 282], [160, 120, 180, 200]], 3255: [[160, 212, 180, 282], [160, 116, 180, 199]] };
+const armId301 = (t) => { const L = window.HOLANG && [HOLANG.mac301En, HOLANG.mac301Fr], f = flat301(t); return L && L[0] && [3240, 3241, 3242, 3243, 3244, 3250, 3251, 3252, 3253, 3254, 3255].find(id => L.some(D => D && flat301(D.DITL[id][2][1]) === f)); };
 function armAsk405(text, yes, labels) {
-  const a = A(), el = a.el, im = { src: 'assets/skins/mac4/sprites/p3020.png' }, t = String(text).replace(/\?\s+/, '? ').replace(/'/g, '’'), close = () => back.remove(); // (the alert's PICT 3020 is the black and white one, in colour too: shot 167)
+  const a = A(), el = a.el, im = { src: 'assets/skins/mac4/sprites/p3020.png' }, t = String(text).replace(/\?\s+/, '? ').replace(/'/g, '’'), R = ARM301[armId301(t)] || [], close = () => back.remove(); // (the alert's PICT 3020 is the black and white one, in colour too: shot 167)
   const back = el('div', { class: 'scrim', onkeydown: (e) => { if (e.key === 'Escape') { e.stopPropagation(); close(); } } },
     el('div', { class: 'win small alert notitle mac12 dl20w', role: 'alertdialog', 'aria-modal': 'true', 'aria-label': t },
       // (the second question's alerts, 3250-3255, have their own words: "That’s It!" and "Never mind", item 1 and item 2: rs.armageddonButtons)
-      dlog20(291, 194, el('button', { type: 'button', class: 'ok20 def20', style: at20([160, 212, 180, 270]) + ';min-width:0;padding:0', onclick: () => { close(); yes(); } }, raw('span', labels && labels[0] ? labels[0] : 'OK')),
-        ok20(labels && labels[1] ? labels[1] : 'Cancel', [160, 140, 180, 198], close), txt20(t, [16, 12, 72, 273]),
+      dlog20(291, 194, el('button', { type: 'button', class: 'ok20 def20', style: at20(R[0] || [160, 212, 180, 270]) + ';min-width:0;padding:0', onclick: () => { close(); yes(); } }, raw('span', labels && labels[0] ? labels[0] : 'OK')),
+        ok20(labels && labels[1] ? labels[1] : 'Cancel', R[1] || [160, 140, 180, 198], close), txt20(t, R[2] || [16, 12, 72, 273]),
         im ? el('img', { src: im.src, alt: '', style: at20([112, 16, 186, 90]) + ';image-rendering:pixelated' }) : null)));
   document.body.append(back); back.querySelector('button').focus();
   const q = back.querySelector('.dt20'); if (q) q.style.font = "15px/16px 'Mac Chicago 12', Chicago, sans-serif";
@@ -2894,8 +2996,9 @@ function graph405() {
   const W = 484, Hh = 223, K = 2, cv = el('canvas', { width: W * K, height: Hh * K, style: at20([20, 4, 243, 488]), 'aria-label': 'History graph', role: 'img' });
   const icons = GRAPH405.pics.map((pic, i) => {
     const im = a.IMG['dos:i' + pic];
-    const c = el('div', { role: 'button', tabindex: 0, 'aria-label': GRAPH405.names[i], style: `position:absolute;left:${4 + 45 * i}px;top:248px;width:45px;height:46px;cursor:pointer;text-align:center;font:12px 'Mac Geneva 9',Geneva,sans-serif;line-height:10px;overflow:hidden` },
-      im ? el('img', { src: im.src, alt: '', style: 'display:block;margin:1px auto 0;width:32px;height:32px;image-rendering:pixelated' }) : null, raw('span', GRAPH405.names[i], { style: 'display:inline-block;white-space:nowrap;transform-origin:center' }));
+    const nm = french3() ? { 'Net Income': 'Revenus' }[GRAPH405.names[i]] || say301(GRAPH405.names[i]) : GRAPH405.names[i]; // (3.0.1F's words for its own graph and columns)
+    const c = el('div', { role: 'button', tabindex: 0, 'aria-label': nm, style: `position:absolute;left:${4 + 45 * i}px;top:248px;width:45px;height:46px;cursor:pointer;text-align:center;font:12px 'Mac Geneva 9',Geneva,sans-serif;line-height:10px;overflow:hidden` },
+      im ? el('img', { src: im.src, alt: '', style: 'display:block;margin:1px auto 0;width:32px;height:32px;image-rendering:pixelated' }) : null, raw('span', nm, { style: 'display:inline-block;white-space:nowrap;transform-origin:center' }));
     const flip = () => { GRAPH405.mask = GRAPH405.mask ^ (1 << i); paint(); };
     c.addEventListener('click', flip); c.addEventListener('keydown', (e) => { if (e.key === ' ' || e.key === 'Enter') { e.preventDefault(); flip(); } });
     return c;
@@ -3044,7 +3147,7 @@ function chat301() {
     // (4.0.5's groups: Everyone ICON 1402, Your Allies and Your Buddies 4018, matched pixel for pixel in Jake's shot 022)
     // (3.0.1's Everyone: SendMessage @140fa2's case 0 gives its cell icon 0x3f1, ICN# / icl8 1009, the grey ball with the red cross; its 459 pixels match Jake's shot 075)
     const GI4 = { all: 'dos:i1402', allies: 'dos:i4018', buddies: 'dos:i4018' };
-    if (k === 0) return tos.map(o => ({ id: String(o[0]), name: o[1], icon: pl(o[0]) && !isNaN(+o[0]) ? hat(pl(o[0])) : V4 ? GI4[o[0]] || null : o[0] === 'all' ? 'dos:i1009' : null, off: !!o[2] }));
+    if (k === 0) return tos.map(o => ({ id: String(o[0]), name: pl(o[0]) && !isNaN(+o[0]) ? o[1] : say301(o[1]), icon: pl(o[0]) && !isNaN(+o[0]) ? hat(pl(o[0])) : V4 ? GI4[o[0]] || null : o[0] === 'all' ? 'dos:i1009' : null, off: !!o[2] }));
     if (k === 1) return C.actions.map((x, i) => ({ id: i, i, name: x.label, icon: 'dos:i' + (3000 + i) }));
     const part = act().parts[k - 2], kind = part[1];
     return C.list(g, ME, kind, a.UI.sel).map(o => ({ id: String(o[0]), name: o[1], icon: kind === 'players' && pl(o[0]) ? hat(pl(o[0])) : null, off: !!o[2] }));
@@ -3094,16 +3197,24 @@ const ALERTS301F = {"3020":[250,144,[[108,168,128,226],[108,92,128,150],[5,7,52,
 const flat301 = (t) => String(t).replace(/\s+/g, ' ').replace(/[’‘]/g, "'").trim();
 let FR301 = null;
 function say301(t) {
-  if (lang() === 'en') return t;
-  if (lang() === 'fr') {
+  const l = window.HOUI && HOUI.lang ? HOUI.lang : lang(); if (l === 'en') return t;
+  if (l === 'fr') {
     if (!FR301 && window.HOLANG && HOLANG.mac301En && HOLANG.mac301Fr) {
-      FR301 = new Map(); const E = HOLANG.mac301En, F = HOLANG.mac301Fr, add = (e, f) => { if (typeof e === 'string' && typeof f === 'string' && f) FR301.set(flat301(e), f); };
+      FR301 = new Map(); const E = HOLANG.mac301En, F = HOLANG.mac301Fr, add = (e, f) => { if (typeof e === 'string' && typeof f === 'string' && f && !FR301.has(flat301(e))) FR301.set(flat301(e), f); };
       E['4001'].forEach((e, i) => add(e, F['4001'][i]));
       for (const id of [3020, 3030, 3060, 3180, 3280, 3330, 3410, 3420]) (E.DITL[id] || []).forEach((it, i) => { if (it[0] === 'text' && F.DITL[id] && F.DITL[id][i]) add(it[1], F.DITL[id][i][1]); });
+      // (then the rest of its windows' words but the makers' debug windows', 500 and 502, left in English; the pop-ups' titles and its lists, where the same English comes again the first one's)
+      for (const id in E.DITL) if (id !== '500' && id !== '502' && F.DITL[id] && F.DITL[id].length === E.DITL[id].length) E.DITL[id].forEach((it, i) => { if (['text', 'button', 'check', 'radio'].includes(it[0]) && /[A-Za-z]{2}/.test(it[1] || '') && !/\^\d/.test(it[1])) add(it[1], F.DITL[id][i][1]); });
+      // (the New Game window's lists, and Details': the names of the icons themselves, ICN# 3020 to 3051 in each program)
+      [['Circle', 'Cercle'], ['Random', 'Aléatoire'], ['Ring', 'Anneau'], ['Spiral', 'Spirale'], ['Grid', 'Grille'], ['Cluster', 'Amas'], ['Dumb', 'Stupide'], ['Average', 'Moyen'], ['Smart', 'Brillant'], ['Diabolical', 'Diabolique'],
+        ['Small', 'Petite'], ['Medium', 'Moyenne'], ['Large', 'Grande'], ['Extra Large', 'Géante'], ['Humongous', 'Monstre'], ['Dense', 'Forte'], ['Sparse', 'Faible']].forEach(([e, f]) => add(e, f));
+      add(E['1020'][0], F['1020'][0]); add('Scrap All', F['1020'][21]); // (No Climate Info.; Build's button, whose two words end 3.0.1F's list)
+      for (const id in E.CNTL || {}) add(E.CNTL[id], (F.CNTL || {})[id]);
+      for (const id of ['1007', '1008', '1009', '1010', '1011', '4000']) (E[id] || []).forEach((e, i) => { if (typeof e === 'string' && !/%/.test(e)) add(e, (F[id] || [])[i]); });
     }
     const f = FR301 && FR301.get(flat301(t)); if (f) return f;
   }
-  return tr12(t);
+  const w = tr12(t); return w !== t ? w : tr12(t.replace(/\s+/g, ' ').trim()); // (the resources' own spaces and line ends)
 }
 const NOTSEEN301 = new Set([3010, 5000]); // (3030, the Ship joke, seen 21 Dec 2026 in Basilisk II; 3180, Joshua's greeting, 24 Dec)
 let FUEL301 = false;
@@ -3131,6 +3242,7 @@ function snapTitles301(root) {
     const d = window.devicePixelRatio || 1, x = r.getBoundingClientRect().left * d, f = x - Math.floor(x + 0.001);
     if (f > 0.01) b.style.setProperty('padding-right', `${+(2 * f / d).toFixed(3)}px`, 'important');
   });
+  root.querySelectorAll('.origdlg').forEach(d => french301(d, Math.round(parseFloat(d.style.width)), Math.round(parseFloat(d.style.height)))); // (the page's own windows in this dress: Compare Players, the skills)
   root.querySelectorAll('.origdlg.skills').forEach(skBar301);
   requestAnimationFrame(() => requestAnimationFrame(() => { go(); bare(); }));
 }
@@ -3406,6 +3518,7 @@ function nameStarLayout(f, o) {
     f.querySelectorAll('p, span').forEach(q => { q.style.font = "15px/16px 'Mac Chicago 12', Chicago, sans-serif"; });
     o.inp.setAttribute('style', at(94, 141, 96, 22) + ";box-sizing:border-box;padding:0 3px;border:1px solid #000;border-radius:0;background:#fff;color:#000;font:15px/16px 'Mac Chicago 12', Chicago, sans-serif;outline:none");
   }
+  if (V3) french301(f, 281, 217); // (4.0.5's window is the same)
   return V4 || V3 ? 'mac12 dl20w' : true; // (4.0.5 and 3.0.1: the dialog frame and place of every 4.0.5 dialog)
 }
 
@@ -3973,7 +4086,11 @@ const cfmt = (t, ...v) => { let i = 0; return t.replace(/%(\.\*)?(\d*)(?:\.(\d+)
 // and .8, in full), the interest (+0x14, the program's own "(Int: %s)", LongToNiceShortString) and Total Money's change ((+0xc) "(up $%s)" /
 // "(down $%s)", 1005.5 and .6, short). A line along the bottom less 2, and one down the right edge less 1.
 // 4.0.5's words (HOLANG.mac405En: its STR# lists by number; English only, as the program is)
-const STR405 = (id) => { const L = window.HOLANG && HOLANG.mac405En; return (L && L[String(id)]) || []; };
+const STR405 = (id) => { const L = window.HOLANG && HOLANG.mac405En, S = (L && L[String(id)]) || []; return S.length && french3() ? STRS405F[id] || (STRS405F[id] = S.map(t => LINES405F[t] || (/%/.test(t) ? t : say301(t)))) : S; };
+// (the panes' lines in a French game: 3.0.1F's STR# 1005, 4000 and 4001 where the English is the same or says the same of the same thing; « Revenu net: » is ours)
+const STRS405F = {}, LINES405F = { 'Savings:': 'Placements:', 'Net Income:': 'Revenu net:', '(up $%s)': '(+ $%s)', '(down $%s)': '(- $%s)', '(up %s)': '(+ %s)', '(down %s)': '(- %s)', '(Int: $%s)': '(intérêt $%s)', 'No One': 'Personne', 'Gravity:': 'Gravité:', Uninhabited: 'Inhabitée', Unknown: 'Inconnue', 'You have no information about this planet.': "Pas d'information sur cette planète.",
+  '%s (Dist %d; Time %d)': '%s (Dist %d; Temps %d)', 'Going to %s (D %d; T %d) via %s': 'Allant à %s (D %d; T %d) via %s', 'Speed: %d': 'Vitesse: %d', 'Scrap: %s': 'Recycl.: %s', '%.*s stationed at %s.': '%.*s en orbite à %s.', '%.*s leaving %s for %s to arrive in %d.': '%.*s quittant %s pour %s. Prévision: %d.',
+  '%.*s to arrive at %s in %d.': '%.*s arrivant à %s en %d.', '%.*s marooned at %s.': '%.*s en panne sèche à %s.', '%s dead': '%s morts', 'You’re allied with %s.': 'Vous êtes allié avec %s.' };
 // Mac 4.0.5's DrawIncomeRect @113340, the same three rows as 3.0.1's in its own words and look: Geneva (TextFont 3) bold, on a colour
 // screen (depth 4 or more) the pane painted grey first (RGBForeColor, #cccccc in Jake's shot 012) and on a 1-bit one erased; every
 // string drawn twice, white (ForeColor 30) one pixel down and right, then black (33) on it. Left, right-aligned at 87: "Metal:",
@@ -4170,7 +4287,7 @@ function planetBox405() {
       at(temp405(Math.round(10 * (src.t - p.homeT))), 42); // (CreateTempString: °F, or °C with the Preferences' box)
       at(cfmt(S7[4] || '%d.%2.2dG', Math.trunc(gr / 100), gr % 100), 52);
       at(H().niceNum(Math.round(src.metal)), 62);
-      if (yours) { T(S[11] || 'Income:', 5, 22); at(fill(S[8] || '$%s', H().niceNum(Math.round(H().planetIncome(g, p, s)))), 22); at(H().niceNum(H().popNum(g, s.pop)), 32); }
+      if (yours) { T(S[11] || 'Income:', french3() ? 0 : 5, 22, french3() ? { right: 40 } : null); at(fill(S[8] || '$%s', H().niceNum(Math.round(H().planetIncome(g, p, s)))), 22); at(H().niceNum(H().popNum(g, s.pop)), 32); }
       else { L(S7[5] || 'Owner:', 22); at(k.owner >= 0 ? g.players[k.owner].name : (S7[29] || 'No One'), 22); at(k.owner >= 0 ? (S[21] || 'Unknown') : (S[20] || 'Uninhabited'), 32); }
       q.rect(108, 0, 226, 65, '#000');
       q.c.dataset.planet = String(s.id); gratuitous301(q.x, s, false); if (!GRAT.timer) GRAT.timer = setInterval(gratuitousTick, 1000 / 6);
@@ -4937,7 +5054,9 @@ function menuClock75() {
     mb.append(A().el('img', { id: 'mbapp75', src: `assets/skins/${V4 ? 'mac4' : 'mac3'}${COLOUR3 ? 'c' : ''}/sprites/app16.png`, alt: '', style: `position:absolute;left:auto;right:16px;top:${V4 ? 1 : 2}px;width:16px;height:16px;image-rendering:pixelated;pointer-events:none` }));
     const D = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
     const tick = () => { const c = document.getElementById('mbclock75'); if (!c) return; const d = new Date(), h = d.getHours() % 12 || 12;
-      c.textContent = `${D[d.getDay()]} ${h}:${String(d.getMinutes()).padStart(2, '0')}:${String(d.getSeconds()).padStart(2, '0')} ${d.getHours() < 12 ? 'AM' : 'PM'}`; setTimeout(tick, 1000 - d.getMilliseconds()); };
+      c.textContent = `${D[d.getDay()]} ${h}:${String(d.getMinutes()).padStart(2, '0')}:${String(d.getSeconds()).padStart(2, '0')} ${d.getHours() < 12 ? 'AM' : 'PM'}`; clear(c); setTimeout(tick, 1000 - d.getMilliseconds()); };
+    // (never over a menu's name: in French 4.0.5's six reach it on a small screen, and it leaves them the room)
+    const clear = (c) => { const r = c.getBoundingClientRect(); c.style.visibility = [...mb.querySelectorAll('button, .mi, .menu')].some(m => { const q = m.getBoundingClientRect(); return q.width && q.height && q.top < r.bottom && q.bottom > r.top && q.right > r.left && q.left < r.right; }) ? 'hidden' : ''; };
     tick();
   }
 }

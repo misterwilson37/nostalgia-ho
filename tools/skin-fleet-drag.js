@@ -5,7 +5,8 @@
 // onto a star in reach and dropped; the fleet must have the star as its destination and arrive by End Turn. Exit 1 on a problem.
 const { chromium } = require('playwright'); const { spawn } = require('child_process'); const fs = require('fs'); const sleep = ms => new Promise(r => setTimeout(r, ms));
 const RULES = (process.argv[2] || 'original,ios,android,405,12').split(','), SKIN = process.argv[3] || 'ios', SHOTS = process.argv[4] || '';
-const SIZES = { pad: { width: 1600, height: 1000, touch: false }, phone: { width: 844, height: 390, touch: true } };
+// `under`: the same with the home star put in the window's top right corner, so its fleets' box lies under the open Graphs panel: the app gives the box the touch (js/skins/ios/ui.js, the graph's pointerdown). A random galaxy does it now and then: found 25 Dec 2026
+const SIZES = { pad: { width: 1600, height: 1000, touch: false }, under: { width: 1600, height: 1000, touch: false, corner: true }, underTouch: { width: 1600, height: 1000, touch: true, corner: true }, phone: { width: 844, height: 390, touch: true } };
 (async () => {
   const srv = spawn('python3', ['-m', 'http.server', '8000'], { cwd: process.env.REPO || process.cwd(), stdio: 'ignore' }); await sleep(800);
   const b = await chromium.launch(); const problems = []; if (SHOTS) fs.mkdirSync(SHOTS, { recursive: true });
@@ -25,7 +26,9 @@ const SIZES = { pad: { width: 1600, height: 1000, touch: false }, phone: { width
       const home = await page.evaluate(() => { const a = HOAPI, G = a.G, me = a.me(); const h = G.stars.find(x => x.owner === a.ME); const sc = me.designs.find(d => d.type === 'scout');
         HO.addShipsToStar(G, a.ME, h.id, sc, 2); for (const s of G.stars) HO.observe(G, me, s.id); G.fleets.forEach(f => { f.newThisTurn = false; }); a.UI.sel = h.id; a.renderPanel(); a.draw(); return h.id; });
       await sleep(700);
-      if (S.touch) { await page.locator('.ios-pb-move').click({ force: true }); await sleep(300); }
+      if (S.corner) { await page.evaluate((id) => { const a = HOAPI, G = a.G, h = G.stars[id], v = HOVIEW().view, R = document.getElementById('map').getBoundingClientRect(), up = (window.HOTHEME || {}).mapUp, o = G.stars.find(s => s.id !== id && s.owner !== a.ME);
+        h.x = (1400 - R.left - v.ox) / v.s; h.y = (70 - R.top - v.oy) / v.s; if (up) h.y = G.H - h.y; o.x = h.x - 1.5; o.y = h.y + (up ? -2.5 : 2.5); for (const s of [h, o]) { s.x10 = Math.round(s.x * 10); s.y10 = Math.round(s.y * 10); } a.renderPanel(); a.draw(); }, home); await sleep(300); }
+      if (S.touch && !S.corner) { await page.locator('.ios-pb-move').click({ force: true }); await sleep(300); }
       const row = await page.evaluate(() => { const r = document.querySelector('.ios-fdl .frow'); if (!r) return null; const b = r.getBoundingClientRect(); return { id: +r.dataset.fleet, x: b.x + b.width / 2, y: b.y + b.height / 2 }; });
       if (!row) { fail('no fleet row in the dialog'); await page.context().close(); continue; }
       const tgt = await page.evaluate((h) => { const G = HOAPI.G, v = HOVIEW().view, c = document.getElementById('map').getBoundingClientRect(), fd = document.querySelector('.ios-fd').getBoundingClientRect(), f = G.fleets.find(f => f.owner === HOAPI.ME && f.star === h);
