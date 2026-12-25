@@ -713,6 +713,7 @@ html.amiga .am-btn.am-dotted { outline: none !important; }
 html.amiga .am-btn.am-dotted::before { content: ''; position: absolute; top: calc(-1 * var(--v)); bottom: calc(-1 * var(--v)); left: calc(-2 * var(--u)); right: calc(-2 * var(--u)); padding: var(--v) calc(2 * var(--u)); box-sizing: border-box; pointer-events: none;
   background: conic-gradient(#fff 25%, var(--am-red) 0 50%, #fff 0 75%, var(--am-red) 0) 0 0 / calc(2 * var(--u)) calc(2 * var(--v));
   -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0); -webkit-mask-composite: xor; mask-composite: exclude; }
+html.amiga .am-btn.am-dotted.am-dot-even::before { background-position: calc(1 * var(--u)) 0; } /* (dotPhase: the checker counted from the window) */
 /* the classic windows' insides, in the Amiga's type (guessed: none of them is in the screenshots) */
 html.amiga.os-workbench .win:not(.am-win) .wbody img { image-rendering: pixelated; }
 html.amiga .wbody table { border-collapse: collapse; }
@@ -1015,6 +1016,13 @@ html.amiga .am-wask3 .am-apic::before, html.amiga .am-wask3 .am-apic::after { co
 html.amiga .am-wask3 .am-apic::before { right: 0; top: 0; }
 html.amiga .am-wask3 .am-apic::after { left: calc(1 * var(--u)); bottom: 0; }
 html.amiga .am-wask3 .am-gad.am-depth { background-image: var(--am-depth-a) !important; }
+/* the English 2.1's (the emulator, 25 Dec 2026): 24 narrower and 13 lower, the buttons 70 wide a 102 apart */
+html.amiga:not(.am-old) .win.am-walert.am-wask3 { width: calc(368 * var(--u)); height: calc(113 * var(--v)); margin-top: calc(-1 * var(--v)); } /* (at row 71: (256 - 113) / 2 rounded down, where the grid's centring puts it on 71.5) */
+html.amiga:not(.am-old) .am-wask3 .am-atext { width: calc(276 * var(--u)); height: calc(47 * var(--v)); }
+html.amiga:not(.am-old) .am-wask3 .am-abtn2 { top: calc(66 * var(--v)); width: calc(274 * var(--u)); }
+html.amiga:not(.am-old) .am-wask3 .am-abtn2 .am-btn { width: calc(70 * var(--u)); }
+html.amiga:not(.am-old) .am-wask3 .am-abtn2 .am-btn:nth-child(2) { left: calc(102 * var(--u)); }
+html.amiga:not(.am-old) .am-wask3 .am-abtn2 .am-btn:nth-child(3) { left: calc(204 * var(--u)); }
 /* the saving panel over the star panel (capture 31): "Neuer Spielstand wird gespeichert", "Speichern der Galaxis", a red bar and its percentage */
 html.amiga .am-saving { position: absolute; left: 0; top: calc(15 * var(--v)); width: calc(241 * var(--u)); height: calc(98 * var(--v)); box-sizing: border-box; background: var(--am-grey); z-index: 40; pointer-events: none; border-bottom: calc(1 * var(--v)) solid #000; }
 html.amiga .am-sttl { height: calc(14 * var(--v)); padding: 0 calc(3 * var(--u)); white-space: nowrap; border-bottom: calc(1 * var(--v)) solid #000; }

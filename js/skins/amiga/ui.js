@@ -1273,8 +1273,21 @@ function toggleNews() {
 function amWin(title, body, cls, opts) {
   const a = api();
   const win = a.modal(title, body, Object.assign({ cls: 'am-win ' + cls }, opts || {}));
-  requestAnimationFrame(() => pinLabels(win));
+  requestAnimationFrame(() => { pinLabels(win); dotPhase(win); });
   return win;
+}
+// The dotted ring's checker is the window's: red where the ring's corner, counted from the window's, has x + y odd (the 2.0's
+// Schließen question at 297,94 and the 2.1's About at 239,158 red there; the 2.1's Close question at 281,81 white: the emulator,
+// 22 and 25 Dec 2026), so a ring at an even place starts a cell over.
+function dotPhase(win) {
+  const box = win && win.isConnected && (win.classList.contains('win') ? win : win.closest('.win'));
+  if (!box) return;
+  const U = amUnits(box); if (!U.U || !U.V) return;
+  const o = box.getBoundingClientRect();
+  for (const b of box.querySelectorAll('.am-btn.am-dotted')) {
+    const r = b.getBoundingClientRect(), x = Math.round((r.left - o.left) / U.U) - 2, y = Math.round((r.top - o.top) / U.V) - 1;
+    b.classList.toggle('am-dot-even', (x + y) % 2 === 0);
+  }
 }
 // A button's words on whole pixels: Intuition puts a gadget's text at (width - its length) / 2, rounded down, where the
 // browser's centring puts an odd difference on a half pixel and blurs it (the 2.1's Group Ships on the emulator, 22 Dec 2026:

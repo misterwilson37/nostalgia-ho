@@ -56,12 +56,16 @@ The display audit is finished (`node tools/display-audit.js amiga20`: 861 functi
    game open", below). ~~Open: the question at Schließen when the flag is set~~ **done 25 Dec 2026**: the German 2.0 on the
    emulator (the private repo's `audit/amiga-2.0/close-ask-25dec/`) asks string 35 in the requester of kind 1 (`FUN_001080ca`:
    the question mark, image 539, and strings 0, 1, 3: Ja, Nein, Abbruch, Abbruch the default); Abbruch stays, Ja writes the file
-   and closes (seen); Nein clears the flag and closes without writing (read in `FUN_00109a6e`, not seen: the emulator wouldn't
-   reopen the file from the program's empty screen). The skin's `closeAsk` (`js/skins/amiga/ui.js`) asks it the same way, only
+   and closes (seen); Nein clears the flag and closes without writing (read in `FUN_00109a6e`; **seen 25 Dec 2026**: the
+   file's md5 unchanged, the program at its empty screen; files are opened again by Datei > Öffnen, not by the Startup window). The skin's `closeAsk` (`js/skins/amiga/ui.js`) asks it the same way, only
    when `changed()`; its window (`.am-wask3`) matches the emulator's to 5 pixels of 49,392, all corner pixels (the window's
    top-right and bottom-left corners, two diagonal corners of the frame, the corner of Abbruch's dotted frame). The English 2.1's
-   code is the same (`FUN_00109eb8`, image 0x21b); its words are its own ("Yep", "Nope", "Cancel", `strings-en.json`), its window
-   not seen. ~~Still open: Zug Ende~~ **closed the same day: it never asks.** On the emulator, with Speichern on, Zug Ende asked nothing in a
+   code is the same (`FUN_00109eb8`, image 0x21b); its words are its own ("Yep", "Nope", "Cancel", `strings-en.json`). **Its window, seen 25 Dec
+   2026** (the private repo's `audit/amiga-2.1/close-ask-25dec/`), is the 2.0's 24 pixels narrower (368) and 13 rows shorter (113:
+   the text box and the buttons come up 13), buttons 70 wide 102 apart, at row 71 ((256 − 113) / 2 rounded down, where a browser's
+   centring gave 71.5); and the default's dotted ring starts white, where the 2.0's starts red: the checker is counted from the
+   window's corner (red where x + y is odd: the 2.0's question, the 2.1's About and this, `dotPhase`). The remake's now matches to 4
+   corner pixels; Nope closes without writing there too (seen). ~~Still open: Zug Ende~~ **closed the same day: it never asks.** On the emulator, with Speichern on, Zug Ende asked nothing in a
    game of one person (M3.HO!, MULTI.HO!: the turn ran) or of two (TWO.HO!, Rover first: his turn written, the game waiting for
    Vega), and Speichern was ghosted afterwards. The code says why: Zug Ende saves first whenever the flag is set (`FUN_0010913c`,
    `FUN_00109fe2(1,0)`, which clears it), so string 34's question in `FUN_0010993c` finds the flag clear. The remake already does
@@ -138,6 +142,17 @@ organize.png`, MEGALOMARS 2000) against the remake opening the same new game:
   Ship Types and Compare captures each come 118 pixels closer with it, and none of the windows checked got worse (the Schließen
   requester still 5 corner pixels).
 - What is left in both: only the mouse pointer the captures show (2.0: 106 pixels, 2.1: 114).
+- **Every class the 2.0 has, seen the same day**: Fighter, Scout and Colony ship (files written by the remake with one fleet of each
+  marked at the home star: `CLSF`, `CLSS`, `CLSC` in `audit/amiga-2.0/split-25dec/`) and the Satellite: each ship box exact, the
+  window but the pointer (106-108 pixels). The 2.0 has no other class (`CLASSES` in `js/gamefile20.js`), so `smallShip`'s fallback
+  for a Tanker, Dreadnought or Biological ship (a later version's game in this skin) is the remake's: half the big picture.
+- **Open: Schiffsbau** (`build-fighter.png` there): the 2.0 lists the types newest first (Storm, Crescendo, Nina at the top of a
+  new game's list with Storm added) and draws them from the small parts too; the remake lists them oldest first, from the big
+  picture (9,998 pixels differ). Not fixed yet: the order needs reading in the code (or a scroll on the emulator) first.
+- **A two-person game in the remake's skin** (`TWO-2040-after-zugende.HO!`, Rover done): it opens on Vega's turn; Vega's Zug Ende
+  runs the turn to 2050 and hands over to Rover; no errors. The hand-over screen is the remake's shared one: the original has none
+  (after one person's Zug Ende it waits, and the next opens the file under their own name, the Spieleintrag), so it isn't drawn as
+  an Amiga window.
 
 ## The type
 
