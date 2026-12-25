@@ -52,7 +52,7 @@ const O = E.RULESETS.original, D = E.RULESETS.dos;
 // Windows (FUN_00446312, sent by FUN_00446290): 239 characters, though its field takes 255 (FUN_0046d9cd); "L0L" with a zero plays GOODMMM, :) VERYGOOD, ;) HYAHH.
 // Before the game begins a line is "Player #2: <text>" (who joined second; Windows: "Player 2"), to its writer too, and stays so afterwards (its seat is 100 and more: HandleSendMessageEvent @1431dc, Windows' FUN_00473854).
 // Windows takes a line's length for a signed number (FUN_0042fc82), so one of 128 characters or more keeps it as a first character, a box or a letter with an accent, for everybody (seen). Nothing ends such a line
-// either, so what the program's memory held behind it follows, up to the first 0: LEFT, from a line of 128 characters on, as the running program had it on 25 Dec 2026 (three runs: all the same but for a few bytes, window handles; a line from a
+// either, so what the program's memory held behind it follows, up to the first 0: LEFT, from a line of 128 characters on, as the running program had it on 25 Dec 2026 (three runs, RUNS: all the same but for four bytes, window handles mostly; which of them a line here gets: js/chat.js behind; a line from a
 // program's own file keeps its own, l.tail). 134 characters have a box behind them, 143 two, 157 "`\u25ae\u00ae", 137 and 160 nothing (seen). The patch's `chatLong`: neither.
 // (a line that begins with an accented letter is spared both: its first byte is taken for a negative number too, so it goes through as it is)
 // Mac 4.0.1 (G.v401) gives a line its name only with the galaxy in memory (FUN_00130808), and reads the file's lines before that: those are "Anonymous" (seen, 25 Dec 2026); 4.0.5 asks otherwise and names them.
@@ -61,7 +61,8 @@ const CHAT_SOUNDS = [['m7006', 'goodmmm', 7025], ['m7007', 'verygood'], ['m7010'
 const noShape = (n) => n < 32 || (n > 126 && n < 160 && n !== 145 && n !== 146); // (Windows 95's MS Sans Serif draws these as a thin solid box: each of 127 to 159 seen, 25 Dec 2026)
 const lengthChar = (n) => n === 13 ? '' : noShape(n) ? '\u25ae' : new TextDecoder('windows-1252').decode(new Uint8Array([n]));
 const LEFT = '53d0010000000100000d00000001001c080000000000000000000000006001ae0054f7b3001cf8b30067af4e00ffffffffe0f7b30001b54e00cc0cb600cc010000000400000000000000000000e8f7b3005688000032f8b300cc0cb60000f8b3006336f7bfcc0100000004000000000000000000003f2630883f01000014f8'.match(/../g).map(x => parseInt(x, 16));
-const leftOver = (n) => { const L = n < 128 ? [] : LEFT.slice(n - 128), e = L.indexOf(0); return e < 0 ? L : L.slice(0, e); };
+const RUNS = [[208, 204, 204, 63], [208, 204, 204, 55], [200, 196, 196, 15]].map(v => LEFT.map((x, i) => { const k = [1, 61, 101, 117].indexOf(i); return k < 0 ? x : v[k]; })); // (the three runs: they differ in these bytes)
+const leftOver = (n, run) => { const L = n < 128 ? [] : RUNS[(run || 0) % RUNS.length].slice(n - 128), e = L.indexOf(0); return e < 0 ? L : L.slice(0, e); };
 function chat405(words, o) {
   const find = (text, W) => { for (let i = 0; i < text.length; i++) { const w = W.find(([k]) => text.startsWith(k, i)); if (w) return CHAT_SOUNDS[w[1]]; } return null; };
   return Object.assign({ groups: false, netOnly: false, empty: true, keep: 20, lobby: true, leftOver,

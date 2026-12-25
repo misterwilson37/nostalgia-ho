@@ -21,7 +21,7 @@ The remake's: `rs.typedChat` (`js/rules-405.js` `chat405`, `js/rules-mac405.js`)
 | Longest line | 240; what is typed or pasted past it is cut, with the beep (seen) | the field takes 255, but only the **first 239** are sent (seen) |
 
 **What follows a long Windows line** is `FUN_00446290`'s own uncleared memory, sent and filed with the line. Three runs of the program had the same bytes there but for a few (window handles: "SÐ▮" behind 128 characters in two, "SÈ▮" in one). 134 characters have a box behind
-them, 143 two, 157 "`▮®", 161 "T÷³"; 137 and 160 nothing (seen). The remake has the bytes of one run (`js/rules-405.js` `LEFT`); a line in a program's own file keeps the ones it has.
+them, 143 two, 157 "`▮®", 161 "T÷³"; 137 and 160 nothing (seen). The remake has all three runs (`js/rules-405.js` `RUNS`): a page keeps to one of them, drawn when it opens, and online it goes by the game and the writer, so that everybody reads the same. The box is the font's own glyph for 7F. A line in a program's own file keeps the ones it has.
 
 **Mac 4.0.1** shows the lines that were in the file as it was opened as "Anonymous: ...", and new ones with their names (seen): it names a line only with the galaxy in memory (`FUN_00130808`), which comes after. 4.0.5 asks something else.
 The remake does the same in a game from 4.0.1's file.
