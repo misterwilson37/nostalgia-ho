@@ -260,7 +260,7 @@ function barLockedPalm(G, p, slot) {
 // viewer's side on the left), scrolled; each group one ship picture (no
 // pile), shaded by its damage, its owner's hat, and over it the owner's name,
 // "+name" when the side has good luck and "-name" bad luck; under it the
-// words, with the class's name (tSTL 6002, the singular: the call passes 0)
+// words, with the first three letters of the class's name (tSTL 6002, the singular: the call passes 0)
 // and no design name: "N Class (W/S)", "1 Class (W/S)", "n/N Class (W/S)s"
 // (6003.14 "%ld/%ld %ss"), "one dead Class (W/S)" / "N dead Class (W/S)"
 // (6003.10-11, LIKELY: the call's string number is lost in the decompile);
@@ -273,8 +273,9 @@ function barLockedPalm(G, p, slot) {
 // tSTL 6001 item 2, "Decoy"; the strip doesn't, so there a decoy is its class, a Fighter. A fleet's own name (+0) is set only by the
 // player, which the remake's Palm has no way to do. (report: the reports' flag)
 const fleetWordsPalm = O.fleetWords; // (the same as 5.0.5's: js/rules-original.js fleetWords505)
-function shipDescPalm(d, n, mine) {
-  const cls = d.type === 'decoy' && !mine ? 'Fighter' : (E.TYPES[d.type] || { name: '' }).name, ws = `(${d.W}/${d.S})`;
+// (FUN_0004b864 ends the class's name after its third letter, 0x4b88e: "6 Sco (5/6)", as the emulator shows; a decoy is a Fighter, by the type byte; 25 Dec 2026. whole: for a translation, which cuts its own)
+function shipDescPalm(d, n, whole) {
+  const cls = (d.type === 'decoy' ? 'Fighter' : (E.TYPES[d.type] || { name: '' }).name).slice(0, whole ? undefined : 3), ws = `(${d.W}/${d.S})`;
   return n < 1 ? `${cls} ${ws}` : n === 1 ? `1 ${cls} ${ws}` : `${n} ${cls} ${ws}`;
 }
 const popPalm = (G, pop) => E.fmt(E.popNum(G, pop));
@@ -283,8 +284,8 @@ const popPalm = (G, pop) => E.fmt(E.popNum(G, pop));
 const battlePanelPalmIn = (tr) => E.makeBattlePanel({
   cols: 'viewer', byStance: true, owner: 'luck', pics: (n) => Math.min(n, 1),
   head: (G, b) => [tr ? tr.head(G.stars[b.star].name, b.year) : `Review Battle at ${G.stars[b.star].name} in ${b.year}`],
-  ship: (G, d, n, n0, mine) => (tr ? tr.text : (t) => t)(n === 0 ? `${n0} dead ${shipDescPalm(d, 0, mine)}` // FUN_00030a80, an all-dead group: always 6003.11 "%ld dead %s" ("1 dead Fighter (5/4)"; 6003.10 "one dead %s" is never loaded there)
-    : n !== n0 ? `${n}/${n0} ${shipDescPalm(d, 0, mine)}s` : shipDescPalm(d, n, mine)),
+  ship: (G, d, n, n0) => (tr ? tr.text : (t) => t)(n === 0 ? `${n0} dead ${shipDescPalm(d, 0, !!tr)}` // FUN_00030a80, an all-dead group: always 6003.11 "%ld dead %s" ("1 dead Fighter (5/4)"; 6003.10 "one dead %s" is never loaded there)
+    : n !== n0 ? `${n}/${n0} ${shipDescPalm(d, 0, !!tr)}s` : shipDescPalm(d, n, !!tr)),
   planet: (G, pop, pop0) => (tr ? tr.text : (t) => t)(pop <= 0.0005 ? `${popPalm(G, pop0)} People killed` : Math.abs(pop - pop0) < 0.0005 ? `${popPalm(G, pop)} People` : `${popPalm(G, pop)} of ${popPalm(G, pop0)} People survived`),
 });
 const battlePanelPalm = battlePanelPalmIn(null);
@@ -304,17 +305,18 @@ const battlePanelPalm = battlePanelPalmIn(null);
 function pileMove(G, f, did, to, count) {
   const all = f.ships[did] || 0, n = count == null ? all : count, d = E.getDesign(G, f.owner, did);
   if (!n || n > all || !d || to === f) return null;
+  const used = E.fleetMaxRange(G, f) - f.fuel, toUsed = to ? E.fleetMaxRange(G, to) - to.fuel : 0; // (the fuel used is what the program keeps, js/rules-original.js organized505)
   const bits = f.dstance && f.dstance[did] != null ? f.dstance[did] : (f.delayed ? 1 : 0) | (f.stance === 'defensive' ? 2 : f.stance === 'offensive' ? 4 : 0);
   if (!to) {
     to = E.newFleet(G, f.owner, f.star, false);
     to.newThisTurn = false; to.name = d.name;
     to.ships[did] = n;
     to.fuel = d.type === 'bio' ? 0 : E.fleetMaxRange(G, to);
-  } else to.ships[did] = (to.ships[did] || 0) + n;
+  } else { to.ships[did] = (to.ships[did] || 0) + n; to.fuel = E.fleetMaxRange(G, to) - toUsed; }
   (to.dstance = to.dstance || {})[did] = bits;
   if (n < all) f.ships[did] = all - n; else delete f.ships[did];
   if (d.type === 'colony') { const moved = Math.min(f.colonists || 0, n * 10); f.colonists = (f.colonists || 0) - moved; to.colonists = moved; }
-  if (E.fleetCount(f) === 0) G.fleets.splice(G.fleets.indexOf(f), 1);
+  if (E.fleetCount(f) === 0) G.fleets.splice(G.fleets.indexOf(f), 1); else f.fuel = E.fleetMaxRange(G, f) - used;
   return to;
 }
 const rs = Object.assign(base, { ppcCosts: false, // (its sums, FUN_0004ce40, round at every step)
@@ -334,6 +336,8 @@ const rs = Object.assign(base, { ppcCosts: false, // (its sums, FUN_0004ce40, ro
   // 3-pixel tick and a faint line); the budget and technology bars alike
   // (the same control, kind +0x28 2 or 1).
   barGrid: { n: 10, tick: 0, line: true, color: '#666666', tech: true },
+  // CONFIRMED (FUN_00042774: Speed, Weapons and Shields are the line picked + 1, Range and Miniaturization the line itself; the emulator, 25 Dec 2026)
+  designMin: (G, k) => (k === 'M' || k === 'R' ? 0 : 1),
   barLocked: barLockedPalm, battlePanel: battlePanelPalm, battlePanelIn: battlePanelPalmIn, fleetWords: fleetWordsPalm,
 
   // CONFIRMED (FUN_0002c510, the CMiscUtilsPalm method +0x68 the report

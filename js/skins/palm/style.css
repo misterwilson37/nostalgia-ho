@@ -33,6 +33,7 @@ html.palmscr .palmstrip { display: block; position: absolute; z-index: 4; left: 
 html.palmscr #msg .clock { display: none; }
 /* $ until the money form (tFRM 1600) is built: the page's own panel in the screen's left part */
 /* $ (tFRM 1600): the form is drawn in the screen's picture; the page's panel lies over it unseen, only its bar controls placed (T.panel) */
+html.palmscr.palmnostrip #mapwrap { height: calc((160 + var(--pdy, 0)) * var(--pp) * 1px); } /* (the I button off: the map to the foot of the screen; the emulator, 25 Dec 2026) */
 html.palmscr.palmmoney #mapwrap { visibility: hidden; }
 html.palmscr.palmmoney #panel { display: block; position: absolute; left: 0; top: 0; width: calc((143 + var(--pdx, 0)) * var(--pp) * 1px); height: calc(var(--ph, 160) * var(--pp) * 1px); z-index: 5; overflow: hidden; padding: 0; border: 0; background: transparent; opacity: 0; }
 html.palmscr.palmmoney #panel > * { display: none; }

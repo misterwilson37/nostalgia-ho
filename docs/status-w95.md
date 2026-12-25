@@ -65,6 +65,7 @@ orders at End Turn. The Mac's 4.0.5 turns it on. Under Auto Play the radical car
 - The program that ended itself at 2510 (`audit/win-4.0.5/own-2026-12-24/`) was the test patch's doing: it ends the turn without waiting for the reports to be read, which the program's own Auto Play does (FUN_0048448e), so it can do it from inside
   another box. The plain program went on past 2510 with the same game in three runs.
 - A battle report whose battle isn't in the History file stops Auto Play with "Sorry, but the battle information for that battle is no longer available"; the box is up for a moment before its words are. It isn't the empty alert of a network game: that one is a disk error with no words of its own (string 3000 is missing), and a present-day Samba set it off (25 Dec 2026, `docs/game-file-20.md`, "Windows 4.0.5 on a network").
+- A network game saved too early, which hangs in the original, is explained when it is opened, and the patch gets it going (25 Dec 2026: `earlySave`, `docs/fixes.md`; `node tools/saves-check.js 8 --only=405`).
 
 ## How a session runs
 

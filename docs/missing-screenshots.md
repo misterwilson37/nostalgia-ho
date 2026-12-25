@@ -18,7 +18,7 @@ the mark out, and move the row to its version's "captured" notes.
 
 | Id | Version (skin) | Screen | How to reach it | Who |
 |---|---|---|---|---|
-| `mac505-aqua` | Mac 5.0.5 (mac5, Mac OS X look) | The whole window under Aqua: menu bar, title bars, scroll bars, pop-ups, push buttons (the program's own drawing as on OS 9) | Run 5.0.5 on Mac OS X 10.1-10.4 (PowerPC) or 10.4-10.6 (Rosetta) | Jake or Claude (an emulator for PowerPC Mac OS X, e.g. QEMU) |
+| `mac505-aqua` | Mac 5.0.5 (mac5, Mac OS X look) | The whole window under Aqua: menu bar, title bars, scroll bars, pop-ups, push buttons (the program's own drawing as on OS 9) | **Captured 25 Dec 2026** (Jake, Tiger): private repo, `audit/mac-5.0.5/tiger-2026-12-25/`; the mark stays until the differences in its README are put right | Claude (the skin); still no picture of the Help menu or the yellow Help Tag |
 | `mac505-name-a-star` | Mac 5.0.5 (mac5) | Congratulations! / Name a Star (PPob 156): a win that brings a new rank | Win a game at a rank you haven't reached | Jake |
 | `mac505-timed-clock` | Mac 5.0.5 (mac5) | The End Turn globe in a timed game: the bank as minutes:seconds, the wedge the share of the turn's limit used (FUN_100a6f64) | New Game with a Turn Time Limit (a network game in the original) | Jake |
 | `ios-ipad-battle` | iOS 1.2.9 (ios, on an iPad-sized screen) | The battle screen's iPad layout (BattleStageLayer's iPad branch) | Any battle on an iPad | Jake (an iPad) |
@@ -55,15 +55,13 @@ The rule: what the original shows, the remake shows; a capture missing is no rea
   battle window's luck pictures, the rivals' home line in the players list, the About box's animation, and the start-up windows (Please
   Identify Yourself, Waiting For Other Players). No gaps. "Save changes?" is settled: it shows on New, Open or Exit when a one-human game
   has changed; the remake keeps the game as it goes, so it has nothing to ask.
-- **Palm OS 5 1.0.4:** marked above: Congratulation! (the emulator's game wouldn't reach a win: 22 Dec 2026). **Captured on the
+- **Palm OS 5 1.0.4:** ~~Congratulation!~~ captured 24 Dec 2026 (private repo `audit/palm-5/won-2026-12-24/`). **Captured on the
   emulator, 22 Dec 2026** (CloudPilot, exact 160 x 160 frames, private repo `audit/palm-5/captures-emu-22dec/`), and now matching the
   remake pixel for pixel but for the game's own state: Send Message and its Say What list, Surrender and its list, Armageddon off and on
   and its alert, About, Processing Turn and Calculating Turn, the four menus and Creation's (MBAR 1300), Auto Play, Rank History,
-  Preferences, Quit Current Game, the Creation form and "The computer has already calculated your move for this turn.". Smaller parts
-  no capture shows yet: the $ form's scroll bar (five or more colonies), the Creation form's Best Buddies box (rank 22 and up),
-  Organize Fleets' Delayed Arrival ticked and its lists past three piles, the zoom-3 map's nova and gone stars, an evacuating colony's
-  red line, a fleet's route dashes past its fuel, the battle's scroll arrows (four rows or more), another player's hat in List All.
-  From the display audit (docs/display/palm5.json, docs/status-palm.md 8), which found these last three.
+  Preferences, Quit Current Game, the Creation form and "The computer has already calculated your move for this turn.". ~~Smaller parts
+  no capture shows yet~~ captured and matched 25 Dec 2026 (private repo `audit/palm-5/small-parts-2026-12-25/`; `docs/status-palm.md` 9), all
+  but the Creation form's Best Buddies box (rank 22 and up), which is drawn from the code.
 
 ## DOS 2.0 (DOSHO.EXE)
 

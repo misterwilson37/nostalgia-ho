@@ -502,3 +502,5 @@ With Auto Play off, a battle's result waits only so long, then takes OK by itsel
 | Windows 2.0 | 18000 of Windows' milliseconds / 16: `FUN_1018_0976` | 288 |
 | DOS 2.0 | the same sum (`FUN_9000_0cd5` and the battle windows after it); its clock (2e9e:000d) goes up 55 a timer tick | 288 |
 | Amiga 2.0 and 2.1 | 1500 fiftieths of a second: 2.0 @11e558, 2.1 @11f7ee, the clock @10ea04 (DateStamp) | 30 |
+
+**With the unofficial patch all of them wait 300** (`okFive`, `rs.okAfter.patched`; Jake, 25 Dec 2026).

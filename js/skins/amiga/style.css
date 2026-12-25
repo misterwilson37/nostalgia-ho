@@ -374,13 +374,15 @@ html.amiga.am-old #mapwrap > .am-pv .am-track { left: 0; width: calc(16 * var(--
 html.amiga.am-old #mapwrap > .am-ph .am-track { left: calc(14 * var(--u)); top: 0; height: calc(9 * var(--v)); }
 html.amiga.am-old #mapwrap > .am-pv .am-knob { left: calc(4 * var(--u)); right: calc(4 * var(--u)); box-shadow: none; }
 html.amiga.am-old #mapwrap > .am-ph .am-knob { top: calc(2 * var(--v)); bottom: calc(2 * var(--v)); box-shadow: none; }
-/* the old look's list bars (Nachrichten: the frame x 623-638, rows 161-236; the fleet list: x 224-239, rows 114-117 of its 113-117) */
-html.amiga.am-old #am-news .am-track, html.amiga.am-old .am-fwrap > .am-prop .am-track { background: #000 !important; box-shadow: inset 0 var(--v) 0 #fff, inset 0 calc(-1 * var(--v)) 0 #fff, inset calc(2 * var(--u)) 0 0 #fff, inset calc(-2 * var(--u)) 0 0 #fff !important; }
+/* the old look's list bars (Nachrichten: the frame x 623-638, rows 161-236; the fleet list: x 224-239, rows 114-117 of its 113-117; Schiffsbau's
+   types: x 548-563, rows 49-194, the emulator 25 Dec 2026) */
+html.amiga.am-old #am-news .am-track, html.amiga.am-old .am-fwrap > .am-prop .am-track, html.amiga.am-old .am-wyard .am-ylist > .am-prop .am-track { background: #000 !important; box-shadow: inset 0 var(--v) 0 #fff, inset 0 calc(-1 * var(--v)) 0 #fff, inset calc(2 * var(--u)) 0 0 #fff, inset calc(-2 * var(--u)) 0 0 #fff !important; }
 html.amiga.am-old #am-news .am-nwrap > .am-prop .am-track { left: calc(1 * var(--u)); width: calc(16 * var(--u)); top: calc(9 * var(--v)); bottom: calc(9 * var(--v)); } /* (the frame where the new look's black line was: x 623-638, rows 161-236) */
 html.amiga.am-old #panel .am-fwrap > .am-prop .am-track { margin: 0; width: calc(100% + 1 * var(--u)); } /* (x 224-239) */
 html.amiga.am-old #panel > section.am-fleet { overflow: clip; overflow-clip-margin: border-box; } /* (so it shows at 239, over the panel's black edge: 24 Dec 2026) */ 
 html.amiga.am-old .am-fwrap > .am-prop .am-track { box-shadow: inset 0 var(--v) 0 #000, inset 0 calc(2 * var(--v)) 0 #fff, inset 0 calc(-1 * var(--v)) 0 #fff, inset calc(2 * var(--u)) 0 0 #fff, inset calc(-2 * var(--u)) 0 0 #fff !important; --am-it: 2; }
-html.amiga.am-old #am-news .am-knob, html.amiga.am-old .am-fwrap > .am-prop .am-knob { left: calc(4 * var(--u)) !important; right: calc(4 * var(--u)) !important; width: auto; min-height: 0; border: 0 !important; box-shadow: none !important; background: #fff !important; }
+html.amiga.am-old .am-wyard .am-ylist > .am-prop .am-track { --am-it: 2; } /* (the white row, then a black one over the knob) */
+html.amiga.am-old #am-news .am-knob, html.amiga.am-old .am-fwrap > .am-prop .am-knob, html.amiga.am-old .am-wyard .am-ylist > .am-prop .am-knob { left: calc(4 * var(--u)) !important; right: calc(4 * var(--u)) !important; width: auto; min-height: 0; border: 0 !important; box-shadow: none !important; background: #fff !important; }
 html.amiga .am-corner { position: absolute; right: calc(2 * var(--u)); bottom: calc(1 * var(--v)); width: calc(15 * var(--u)); height: calc(9 * var(--v)); background: var(--am-grey); }
 /* a prop gadget: a dithered track (the map's) or a plain one, a white knob, two arrows */
 html.amiga .am-prop { display: flex; flex-direction: column; background: #000; box-sizing: border-box; }
@@ -614,6 +616,7 @@ html.amiga .am-ywait { inset: 0; }
 html.amiga .am-ywl { position: absolute; right: calc(360 * var(--u)); top: calc(131 * var(--v)); white-space: nowrap; }
 html.amiga .am-yslot { position: absolute; left: calc(170 * var(--u)); width: calc(124 * var(--u)); height: calc(54 * var(--v)); background: var(--am-grey); box-shadow: inset calc(1 * var(--u)) 0 0 #fff, inset calc(-1 * var(--u)) 0 0 #000, inset 0 calc(1 * var(--v)) 0 #fff, inset 0 calc(-1 * var(--v)) 0 #000, inset calc(2 * var(--u)) 0 0 #fff, inset calc(-2 * var(--u)) 0 0 #000; cursor: pointer; overflow: hidden; }
 html.amiga .am-yslot:nth-child(1) { top: calc(126 * var(--v)); } html.amiga .am-yslot:nth-child(2) { top: calc(181 * var(--v)); } html.amiga .am-yslot:nth-child(n+3) { display: none; }
+html.amiga .am-yslot:nth-child(2):empty::after { content: ''; position: absolute; right: calc(1 * var(--u)); width: calc(1 * var(--u)); top: calc(1 * var(--v)); height: calc(52 * var(--v)); background: var(--am-grey); } /* (the second slot, empty, has lost its inner right column, x 352 rows 198-249, as every type but the top one has beside its caption: the emulator 25 Dec 2026; the first slot keeps it) */
 html.amiga .am-yslot .am-ship, html.amiga .am-ytype .am-ship { position: absolute; left: calc(2 * var(--u)); top: calc(1 * var(--v)); width: calc(121 * var(--u)); height: calc(40 * var(--v)); background: #000; }
 html.amiga .am-ycap { position: absolute; left: 0; right: 0; top: calc(41 * var(--v)); height: calc(12 * var(--v)); text-align: center; white-space: nowrap; overflow: hidden; font: 400 calc(16 * var(--v)) / calc(12 * var(--v)) var(--amfs), sans-serif; }
 html.amiga .am-ynote { left: calc(4 * var(--u)); top: calc(126 * var(--v)); width: calc(150 * var(--u)); margin: 0 !important; font-family: var(--amfs), sans-serif !important; }
@@ -642,6 +645,9 @@ html.amiga .am-tcount div { position: relative; white-space: nowrap; } html.amig
 html.amiga .am-tscrap { left: calc(16 * var(--u)); top: calc(158 * var(--v)); width: calc(140 * var(--u)); height: calc(20 * var(--v)); display: flex; align-items: center; gap: 0; padding-left: calc(2 * var(--u)); box-sizing: border-box; } /* (the gadget 16,158 140 x 20, flags 0x200: its words centred right of the toggle, as Animated Battle's) */
 html.amiga .am-tscrap input { margin: 0 !important; }
 html.amiga .am-tscrap > span { flex: 1; text-align: center; position: relative; top: calc(-1 * var(--v)); }
+/* (the 2.1: "# Built:" and "# Exist:" a row higher in their frame, and Scrap Type's radio a row higher than its label: full-22dec/types.png, 25 Dec 2026; the 2.0 not seen) */
+html.amiga:not(.am-old) .am-tcount { padding-top: calc(1 * var(--v)); }
+html.amiga:not(.am-old) .am-tscrap input { position: relative; top: calc(-1 * var(--v)); }
 html.amiga .am-tbig { left: calc(228 * var(--u)); top: calc(7 * var(--v)); width: calc(247 * var(--u)); height: calc(78 * var(--v)); background: #fff; box-shadow: inset calc(2 * var(--u)) calc(1 * var(--v)) 0 #000, inset calc(-2 * var(--u)) calc(-1 * var(--v)) 0 #000; }
 html.amiga .am-tbig .am-ship { position: absolute; left: calc(2 * var(--u)); top: calc(1 * var(--v)); }
 html.amiga .am-tfigs { left: calc(200 * var(--u)); top: calc(88 * var(--v)); width: calc(304 * var(--u)); height: calc(64 * var(--v)); display: grid; grid-template-columns: calc(100 * var(--u)) calc(100 * var(--u)) calc(50 * var(--u)) calc(35 * var(--u)); grid-auto-rows: calc(12 * var(--v)); padding: calc(3 * var(--v)) 0 0 calc(6 * var(--u)); white-space: nowrap; box-sizing: border-box; }
@@ -803,6 +809,9 @@ html.amiga .am-scell { position: absolute; left: calc(var(--c) * 145 * var(--u))
 html.amiga .am-scell .am-sn { position: absolute; left: 0; bottom: calc(2 * var(--v)); } /* (the count at x 16, rows 84-91 of the window in both versions' emulator captures) */
 html.amiga .am-scell .am-sbox { position: absolute; left: calc(24 * var(--u)); top: 0; width: calc(120 * var(--u)); height: calc(40 * var(--v)); background: #000; overflow: hidden; }
 html.amiga .am-scell .am-sbox .am-ship { position: absolute; image-rendering: pixelated; }
+html.amiga .am-ytype .am-sbox { position: absolute; left: calc(2 * var(--u)); top: calc(1 * var(--v)); width: calc(120 * var(--u)); height: calc(40 * var(--v)); background: #000; overflow: hidden; }
+html.amiga .am-ytype .am-sbox .am-ship { position: absolute; image-rendering: pixelated; }
+html.amiga .am-wyard .am-ytype.sel .am-sbox { filter: invert(1); }
 html.amiga .am-scell.am-sfrom, html.amiga .am-scell.am-sto { outline: calc(1 * var(--u)) dashed #000; outline-offset: calc(-1 * var(--u)); }
 html.amiga .am-sall .am-scell.am-sfrom { outline-style: solid; }
 html.amiga .am-spbtns .am-btn:nth-child(1) { left: calc(70 * var(--u)); } html.amiga .am-spbtns .am-btn:nth-child(2) { left: calc(190 * var(--u)); }
@@ -978,6 +987,13 @@ html.amiga .am-picbtn:active span, html.amiga .am-picbtn.am-held span { color: #
 /* (the selected type in Schiffsbau: still the old invert, not yet seen on the emulator) */
 html.amiga .am-wyard .am-ytype.sel .am-ship { filter: invert(1); }
 html.amiga .am-wyard .am-ytype.sel { outline: 0; box-shadow: inset calc(1 * var(--u)) 0 0 #fff, inset calc(-1 * var(--u)) 0 0 #000, inset 0 calc(1 * var(--v)) 0 #fff, inset 0 calc(-1 * var(--v)) 0 #000, inset calc(2 * var(--u)) 0 0 #fff, inset calc(-2 * var(--u)) 0 0 #000; }
+/* (a caption: FUN_001214e2 fills its band from the box's foot up a fixed height (data+0x4e5c), 10 rows, from the box's left x to its
+   right x, so over the box's inner right column too: Nina's (HoFont 11) rows 193-202 and Crescendo's (HoFont 9) rows 138-147, to x
+   542, the emulator 25 Dec 2026; the top row's, Storm's, keeps the column there, which something drawn later must do: not found. A
+   caption in the smaller font stands a row higher than the remake's line box puts it) */
+html.amiga .am-ytype .am-ycap.f9, html.amiga .am-ytype .am-ycap.fc9 { top: calc(40 * var(--v)); height: calc(13 * var(--v)); }
+html.amiga .am-wyard .am-ytype .am-ycap::after { content: ''; position: absolute; right: calc(1 * var(--u)); width: calc(1 * var(--u)); top: calc(2 * var(--v)); height: calc(10 * var(--v)); background: var(--am-grey); }
+html.amiga .am-wyard .am-ytype .am-ycap.f9::after, html.amiga .am-wyard .am-ytype .am-ycap.fc9::after { top: calc(3 * var(--v)); height: calc(10 * var(--v)); }
 html.amiga .am-wyard .am-ytype.sel .am-ycap { background: var(--am-red); color: #fff; }
 /* a ticked toggle shows a large X corner to corner; the whole gadget gets the dark-red frame under the pointer */
 html.amiga .am-tscrap input:checked { background-image: var(--am-radioon) !important; } /* (ticked: the on radio, recessed and filled with pen 6: the emulator, 22 Dec 2026) */

@@ -147,8 +147,8 @@ function place() {
   const vv = root.visualViewport, W = root.innerWidth, top = vv ? vv.offsetTop : 0, bot = vv ? vv.offsetTop + vv.height : root.innerHeight, m = root.document.getElementById('mapwrap'), q = m && m.getBoundingClientRect();
   const w = b.offsetWidth, h = b.offsetHeight, at = P.at && P.at.x >= 0 && P.at.y >= 0 ? P.at : null;
   const cx = at ? at.x * W : q && q.width > 40 ? (q.left + q.right) / 2 : W / 2; let foot = at ? at.y * root.innerHeight + (P.open ? 0 : h / 2) : q && q.height > 40 ? q.bottom - 6 : root.innerHeight - 6;
-  // (not dragged: over a report at the map's foot, not on it)
-  if (!at) for (const e of root.document.querySelectorAll('#msg, .ios-turn')) { const r = e.getBoundingClientRect(); if (r.width > 20 && r.height > 10 && r.top > bot * 0.4 && r.left < cx + w / 2 + 4 && r.right > cx - w / 2 - 4 && r.top < foot && r.bottom > foot - h) foot = r.top - 6; }
+  // (not dragged: over a report at the map's foot, not on it; the report itself, as the DOS look's #msg is as big as the map)
+  if (!at) for (const e of root.document.querySelectorAll('#msg > *, .ios-turn')) { const r = e.getBoundingClientRect(); if (r.width > 20 && r.height > 10 && r.top > bot * 0.4 && r.left < cx + w / 2 + 4 && r.right > cx - w / 2 - 4 && r.top < foot && r.bottom > foot - h) foot = r.top - 6; }
   b.style.left = Math.round(Math.max(4, Math.min(W - w - 4, cx - w / 2))) + 'px';
   b.style.top = Math.round(Math.max(top + 4, Math.min(bot - h - 4, foot - h))) + 'px';
 }

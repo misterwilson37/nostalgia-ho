@@ -211,6 +211,7 @@ const FIX_LINES_A_DE = ['Ihre Ausgaben sind in Ordnung!', 'Sie gaben auf %s zu v
   'Sie gaben auf %s zu wenig aus.\nDieses Problem ist nun behoben!', 'Sie verlassen %s.'];
 
 const FIX_TEXT = {
+  okFive: 'With Auto Play off, a battle’s result takes OK by itself: after five minutes in every other version, but after 30 seconds on the Amiga, whose count is 1500 where five minutes on its clock would be 15000. The patch waits five minutes.',
   meteorReport: 'A colony wiped out by a meteor shower was reported as “… destroyed your colony”, naming whoever a report ten messages earlier happened to leave behind, or reading a name out of whatever memory lay past the game’s own data. The patch reports “A meteor shower destroyed your colony at …”.',
   orgFuelCount: 'Organize Ships gives every fleet of the design the average fuel used, but counted at most 7 fleets (the window’s eight piles less one), so with 8 or more the average came out too high. The patch divides by the real number of fleets.',
   scrapLimbo: 'A fleet marked for scrapping while it was in hyperspace was reported “at” the star before the first one, which is part of the galaxy’s header: an empty name, and no metal unless the 8th home slot’s star number happened to be yours. The patch reports it “at hyperspace” with no metal, as 3.0.1 does.',
@@ -315,7 +316,7 @@ function checkEliminationA(G) {
 E.registerRules('amiga', Object.assign({}, D, {
   checkElimination: checkEliminationA,
   computerReports: true, // (every player's list: rules-dos told20)
-  okAfter: { secs: 30 }, // CONFIRMED: a battle's result takes OK by itself after 1500 fiftieths of a second (2.0 @11e558, 2.1 @11f7ee; the clock 10ea04 is DateStamp's, in fiftieths)
+  okAfter: { secs: 30, patched: 300 }, // CONFIRMED: a battle's result takes OK by itself after 1500 fiftieths of a second (2.0 @11e558, 2.1 @11f7ee; the clock 10ea04 is DateStamp's, in fiftieths)
   // each duel fought from a seed with the Amiga's generator (rules-dos duelSeed 'amiga': DoOneBattle seeds RND from the record's +0xae,
   // the clock, @11db2e, @11dca6), so the review is the same fight and js/gamefile20.js can write the battle's record
   duelSeed: 'amiga',

@@ -97,8 +97,8 @@ letters for the selected star, centred 25 below the box; at zoom 3 the 7 x 7 dot
 selected one in a round 11 x 11 frame), FUN_000137ac / FUN_00013a08 / FUN_00013c26 / FUN_00013e00 (the markers: ships from the box's right
 less the planet's inset plus zoom / 2, 2 above, 8 apart, four at most but at the selected star, "..." past that; satellites from the left,
 three; an icon a design, 9 apart, in the owner's colour), and the icons FUN_00014a5c ... FUN_00015aee, read by interpreting their 68k code
-(Ghidra's C dropped the fill and centre-pixel calls): pointing right for yours, outline only for a rusty design (Weapons 3 below), no
-centre pixel for a fleet under orders or an empty colony ship. The Palm's inversion is the palette index XOR 0xFF (capture 109's cross).
+(Ghidra's C dropped the fill and centre-pixel calls): pointing right for yours, outline only for a rusty design (more than 3 behind in
+both Weapons and Shields, from the first turn's end on), the centre pixel by the fuel used (25 Dec 2026, section 9) and none for an empty colony ship. The Palm's inversion is the palette index XOR 0xFF (capture 109's cross).
 Calibrated on capture 012 (Hadar's box at 66, 75 from its name; the colony-ship marker and, on 016, its white selection frame exactly).
 The page's dot hit test now prefers a dot right under the pointer before its slop (the markers are 8 apart; a finger's 8 took the next).
 Traced and done (FUN_000128e8, FUN_0003c51c, FUN_0003ad58):
@@ -241,8 +241,8 @@ the list is player +0x23c in the order made (FUN_0002b636 appends; nothing sorts
 2300, objects 2 lower, measured on captures 019 and 071 (every pixel the same but the game's own numbers and names): two fleet popups
 (your fleets at the star, then "Empty Fleet"; each fleet by its first pile), each over its list of piles ("1 Col (2/2)": the count,
 the class's first three letters, Weapons / Shields; the selected one navy); the arrow between them, pointing away from the selected
-pile's side, moves the whole pile to the other side's fleet or a new one (rs.pileMove, FUN_0004af48); for the selected pile R and S
-(its type's range and speed), F (the fleet's fuel), C (colonists), Delayed Arrival and Battle Attitude (Normal, Offensive, Defensive:
+pile's side, moves the whole pile to the other side's fleet or a new one (rs.pileMove, FUN_0004af48); for the selected pile's fleet R and S
+(its shortest range and slowest speed: 25 Dec 2026) and F (its fuel); the pile's C (colonists), Delayed Arrival and Battle Attitude (Normal, Offensive, Defensive:
 the pile's stance bits); for its fleet ETA, Scrap (the metal scrapping would give, the ruleset's scrapReturn), To and Final ("n/a"
 with no orders); Split and Group All (5.0.5's, FUN_00079ea8 and FUN_00079a18, as the page's window does them); Done (Escape too).
 Measured: the popup triggers' labels are 1 left of Creation's (x + 15, not 16); the check box is 8 x 8 at (149, 85).
@@ -498,6 +498,25 @@ it found and what was built:
   fleetWordsPalm), and put in each language's order and class words (js/languages.js sayFleet).
 - **The screen's place** (a modern convenience): the scale leaves 4 Palm pixels below the screen as well as above, and the screen sits
   midway in the room under the menu bar (Jake, 3 Dec 2026: the setup's buttons touched the window's bottom).
+
+### 9. The small parts no capture showed (25 Dec 2026)
+
+A game made for it (every small part in one save, written by the remake as the Palm's own file) was opened on the running Palm (CloudPilot, the demo) and in the page, and the two screens compared
+pixel by pixel; the saves, both sets of shots and the scripts are in the private repo, `audit/palm-5/small-parts-2026-12-25/`. The same now, not a pixel apart, but for names drawn by chance:
+
+- **The map at zoom 3 and 6:** the owners' colours, the unexplored stars', novas, stars gone, colonies being evacuated, a fleet's middle dot (by the fuel it has used), the ring's colour, the selected
+  star's place, the view kept inside the galaxy, and what lies under the figures when I is off (a white band there before).
+- **Routes:** the dashes past the fuel, in three directions, and each leg's label. **List All:** another player's hat, and the ratings beside it; ~~the order of equal ratings~~ is Palm OS's own `SysQSort`, not in
+  the program, so ties can stand in another order than on the Palm (not matched).
+- **Organize Fleets:** the lists past three piles, Delayed Arrival, Split and Group All, both sides empty, the attitudes' order. **The $ form's** scroll bar.
+- **The battle:** the pictures' offsets, the class in three letters, the scroll arrows, the same battle fought by both.
+- **Build Ships:** the lists of values run upwards, from 0 for Range (a type of Range 0 can be made: `rs.designMin`), fourteen at a time with the system's arrows, and open where they were left; the reserves count
+  the credit when Allow Debt is ticked; "Build capacity left" is the colony's people less the ships built there this turn, not 9999 at most; a new type isn't "rusty" before the year ends; a type a Radical
+  discovery gave costs no development; long names end in "..."; the form opens on the type built last. In French, German and Spanish Cancel and Build grow to hold their words (the original is English only).
+
+From the code only: the Creation form's Best Buddies box (rank 22 and up; FUN_000390fa, control 0x4c3). Not compared: a Palm with a larger screen, the map while it is dragged, the info button of the smaller
+windows. The program comes back to the map as it was left when it is opened again; the page begins at home at zoom 12.
+Found on the way, in the rules and the saved game: `docs/status-505.md`, item 45.
 
 ## Next
 
