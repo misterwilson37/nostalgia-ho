@@ -506,7 +506,7 @@ window.HOMAC10_BUILD = (K) => {
       roundEl.textContent = rounds.length ? `Round ${rounds.length}` : '';
       paint();
       say(lost && !blind ? 'Your ships were destroyed before they could send in a final report. ' + summary() : blind ? line.textContent : summary());
-      skipB.disabled = true;
+      skipB.disabled = true; a.battleOver(); // (rs.okAfter's clock starts: js/skins/classic/ui.js)
     })();
     return true;
   }

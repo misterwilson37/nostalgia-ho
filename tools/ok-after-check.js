@@ -1,7 +1,7 @@
-// The windows that take OK by themselves after five minutes (rs.okAfter: 3.0.1, 4.0.x), in a browser, with its clock wound on:
-//   node tools/ok-after-check.js [folder for screenshots]
-// With Auto Play off, a battle's result, and in 4.0.x the radical cards, You Won and You Lost, are still up after 4 min 50 s and gone after 5 min 10 s; the 5.0.5's and 1.2's battle stays
-// (their code has no such limit).
+// The windows that take OK by themselves (rs.okAfter), in a browser, with its clock wound on:
+//   node tools/ok-after-check.js [folder for screenshots]  (ONLY=<ruleset>: that one)
+// With Auto Play off, a battle's result, and in 4.0.x the radical cards, You Won and You Lost, are still up 14 seconds before the ruleset's limit and gone 10 after it (300 seconds; 288 in DOS and Windows 2.0,
+// 30 on the Amiga); the 5.0.5's battle stays (its code has no such limit).
 'use strict';
 const { chromium } = require('playwright'), { spawn } = require('child_process'), path = require('path'), O = process.argv[2], PORT = 8783; let bad = 0;
 (async () => {
@@ -18,12 +18,13 @@ const { chromium } = require('playwright'), { spawn } = require('child_process')
       await shut(); await p.evaluate(f); await p.waitForTimeout(300); if (!await up()) { said.push(k + ': did not open'); continue; }
       if (k === 'battle') { await p.waitForFunction(() => HOAPI.UI.battleEnd && HOAPI.UI.battleEnd.win === HOAPI.UI.modal, null, { timeout: 90000 }); }
       if (O) await p.screenshot({ path: `${O}/ok-${skin}-${rules}-${k}.png` });
-      await p.clock.fastForward(286000); await p.waitForTimeout(900); const a = await up(); await p.clock.fastForward(24000); await p.waitForTimeout(900); const z = await up();
-      if (!a) said.push(k + ': gone before five minutes'); if (z === takes) said.push(k + (takes ? ': still up after five minutes' : ': gone after five minutes'));
+      await p.clock.fastForward(((takes || 300) - 14) * 1000); await p.waitForTimeout(900); const a = await up(); await p.clock.fastForward(24000); await p.waitForTimeout(900); const z = await up();
+      if (!a) said.push(k + ': gone before its time'); if (z === !!takes) said.push(k + (takes ? ': still up after its time' : ': gone after five minutes'));
     }
     bad += said.length; console.log(said.length ? 'FAIL' : 'ok  ', skin, rules, Object.keys(kinds).join(' '), said.join(' / ')); await p.close();
   };
-  const all = [['mac3', '301', true], ['mac3c', '301', true], ['mac4c', 'mac405', true], ['w95', '405', true], ['w95', 'mac405', true], ['classic', '405', true], ['classic', '301', true], ['classic', 'original', false], ['mac12', '12', false]];
+  const all = [['mac3', '301', 300], ['mac3c', '301', 300], ['mac4c', 'mac405', 300], ['w95', '405', 300], ['w95', 'mac405', 300], ['classic', '405', 300], ['classic', '301', 300], ['classic', 'original', false], ['mac12', '12', 300], ['mac2', 'mac20', 300], ['dos', 'dos', 288], ['amiga', 'amiga', 30], ['mac10', '10', 300], ['classic', 'dos', 288]];
+  if (process.env.ONLY) all.splice(0, all.length, ...all.filter(x => x[1] === process.env.ONLY));
   await Promise.all([0, 1, 2].map(async (k) => { for (let i = k; i < all.length; i += 3) await one(all[i]).catch(e => { bad++; console.log('FAIL', all[i].join(' '), e.message.split('\n')[0]); }); }));
   await b.close(); sv.kill(); process.exit(bad ? 1 : 0);
 })();
