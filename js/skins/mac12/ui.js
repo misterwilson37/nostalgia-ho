@@ -1534,7 +1534,7 @@ function organize(f0) {
 
 // keys on the map (KeyTheHo): letters pick a star by the first letters of its name (KeyPlanet @c6252: what was typed within a second, six
 // letters at most, a beep past them), Tab the next fleet of yours at the selected star (TabThroughFleets @c68c2); End Turn is ⌘T
-// (3.0.1's KeyTheHo, KeyPlanet and TabThroughFleets differ from 2.0.1's: not in the 3.0.1 skins until read)
+// (3.0.1's and 4.0.5's differ: keys301, below)
 const typed = { s: '', t: 0 };
 document.addEventListener('keydown', (e) => {
   const a = A(), g = G();
@@ -1557,6 +1557,43 @@ document.addEventListener('keydown', (e) => {
   typed.s += e.key.toLowerCase();
   const st = g.stars.find(x => x.name.toLowerCase().startsWith(typed.s));
   if (st) { a.UI.sel = st.id; a.centerOn(st.id); a.renderPanel(); a.draw(); }
+}, true);
+// CONFIRMED (3.0.1 KeyTheHo @180fcc, KeyPlanet @1504a0, TabThroughFleets @15102e; 4.0.5 @1a1384, @111a1c, @110c6e, the same but where said; read 25 Dec 2026):
+// - letters pick a planet by the start of its name: seven at most, started again after two seconds without one (120 ticks), a beep past the seventh. The planet
+//   selected stays while it fits; else the first that does. A name shorter than what was typed fits too. (3.0.1: not in 2000 while a galaxy with a shape is being drawn up)
+// - Tab and the down arrow: the next of your fleets at the planet, the up arrow the one before, round and round, the list scrolled to it, with a click (7001). With fewer than
+//   two there is nothing to go through, and Tab is the page's. Shift+Tab too: the way out to the page's buttons without a mouse (the Mac's Shift+Tab was a Tab)
+// - Return, Enter and Space: the next report, wherever the pointer last clicked, and the next step of Fix Spending (3.0.1's program; in 4.0.5's only a click on the bubble took it)
+const tabFleets301 = (up) => {
+  const a = A(), g = G(), s = selStar(), fs = s ? a.fleetOrder(g.fleets.filter(f => f.owner === a.ME && f.star === s.id && f.to == null)) : []; if (fs.length < 2) return false;
+  const i = (Math.max(0, fs.findIndex(f => f.id === a.UI.selFleet)) + (up ? fs.length - 1 : 1)) % fs.length, rows = 4 + (paneP301() - 129) / 10;
+  a.UI.selFleet = fs[i].id; if (i < FLT301.top) FLT301.top = i; else if (i >= FLT301.top + rows) FLT301.top = i - rows + 1;
+  if (a.Sound) a.Sound.play(7001); a.renderPanel(); a.draw(); return true;
+};
+if (V3) document.addEventListener('keydown', (e) => {
+  const a = A(), g = G(), t = e.target;
+  if (!a || !g || !own() || e.defaultPrevented || a.UI.modal || document.querySelector('.scrim, .dropdown.open, #handover:not([hidden]), #titlescreen:not([hidden])') || e.metaKey || e.ctrlKey || e.altKey || e.isComposing) return;
+  if (t && (t.isContentEditable || /^(INPUT|SELECT|TEXTAREA)$/.test(t.tagName))) return;
+  const page = !t || t === document.body || !!(t.closest && t.closest('#msg .card')), take = () => { e.preventDefault(); e.stopImmediatePropagation(); };
+  if (e.key === 'Tab' || e.key === 'ArrowDown' || e.key === 'ArrowUp') { // (a button or a bar that has the keyboard keeps its arrows, and Tab goes on from it)
+    if (!page) return;
+    if (e.key === 'Tab' && e.shiftKey) { e.stopImmediatePropagation(); return; }
+    if (tabFleets301(e.key === 'ArrowUp')) take(); else e.stopImmediatePropagation();
+    return;
+  }
+  if (e.key === 'Enter' || e.key === ' ') {
+    if (t && t !== document.body) return;
+    const c = document.querySelector('#msg .card:not(.waiting):not(.end)'); if (c) { take(); c.click(); }
+    return;
+  }
+  if (!/^[A-Za-z]$/.test(e.key) || (chatOn75() && !chatShut()) || (e.shiftKey && a.shiftItem && a.shiftItem(e)) || in2000(g)) return; // (the Chat Window takes what is typed; Shift + a command's key runs it)
+  take();
+  const now = Date.now(); if (now - typed.t > 2000) typed.s = '';
+  if (typed.s.length >= 7) { if (a.beep) a.beep(); return; }
+  typed.s += e.key.toLowerCase(); typed.t = now;
+  const fits = (x) => { const n = x.name.toLowerCase(), k = Math.min(n.length, typed.s.length); return n.slice(0, k) === typed.s.slice(0, k); }, cur = selStar();
+  if (cur && fits(cur)) return;
+  const st = g.stars.find(fits); if (st) { a.UI.sel = st.id; a.UI.selFleet = null; a.centerOn(st.id); a.renderPanel(); a.draw(); }
 }, true);
 
 // Correction dépenses ⌘F (FixSpendingBars @c1fb0, FixNextSpendingBar @c1b48): one step at a time, its line in the announcement bubble
@@ -3688,10 +3725,14 @@ function setColonyBars(s, v) {
   if (terra + mine > 0) s.terra = terra / (terra + mine);
 }
 const kvText = (box, key) => { const r = box && box.querySelector(`.kv[data-help="${key}"]`); if (!r) return null; const b = r.querySelector('b'); return { label: r.querySelector('span').textContent, value: b ? Array.from(b.childNodes).filter(n => !(n.classList && n.classList.contains('chg'))).map(n => n.textContent).join('').trim() : '', chg: (b && b.querySelector('.chg') || {}).textContent || '' }; };
+// a click on nothing beeps (PlaySound(-1)): the money pane, and the planet pane when the star isn't yours (ClickInMapWindow @c5da4: no rect of its own); in the Tech Spending
+// window the words, left of 80 or above 15 (ClickInTechWin @1401fe). 2.0.1's three routines are the same. (The players' pane is silent, ClickInIconRect being empty.)
+function beepOn(q, when) { if (!V3 && !window.HOMAC10) q.c.addEventListener('pointerdown', (ev) => { if (!ev.button && when(q.at(ev))) A().beep(); }); }
 function planetBox12(old) {
   const a = A(), g = G(), p = a.me(), s = a.UI.sel != null ? g.stars[a.UI.sel] : null, rs = H().rules(g), W = planetWords(g);
   const q = qdCanvas(226, 68, s ? s.name : '');
   const box = a.el('section', { class: 'box planet12' }, q.c);
+  beepOn(q, () => !!s && s.owner !== a.ME); // (yours: DoVBarClick)
   if (s) {
     q.text(s.name, 0, 11, SYS12, { center: 43 });
     const R = (k) => kvText(old, k);
@@ -3789,6 +3830,7 @@ function incomeBox12(old) {
     q.text(t.label, 0, v, G9B, { right: 87 }); q.text(t.value, 90, v, G9B); if (t.chg) q.text(t.chg, 0, v, G9, { right: 225 });
   });
   q.vline(225, 0, 32);
+  beepOn(q, () => true);
   return a.el('section', { class: 'box info12' }, q.c);
 }
 // The small windows' title bar (Tech Spending, the Report Window: Jake's shot010, rows 371-381): 11 rows, the frame, then four rows dotted on
@@ -3824,6 +3866,7 @@ function techBox12() {
   };
   draw();
   dragBars(q, x0, 15, vals, 2, (v, end) => { if (v) draw(); if (end) { a.save(); a.renderPanel(); } }, fromPix, geo, (i, v) => { H().rules(g).dragTech(g, p, keys[i], v); return vals(); }); // (DoVBarClick kind 2: rs.dragTech)
+  beepOn(q, (pt) => pt.h < 80 || pt.v < 15);
   if (rad) q.c.classList.add('remake12');
   const tb = titleBar12(bw), box = a.el('section', { class: 'box tech12', 'aria-label': W.head }, tb, q.c);
   if (a.winDrag) a.winDrag(box, tb, WINKEY12 + 'tech'); // (a windoid: its title bar moves it, HandleMouseDown's inDrag; classic ui.js winDrag)
@@ -3867,8 +3910,14 @@ function reportsBox12() {
   const a = A(), el = a.el, g = G(), p = a.me(), rs = H().rules(g);
   const old = rs.reportHistory ? (p.reportLog || []) : [], ms = old.concat(p.inbox || []);
   const list = el('ul', { class: 'reports rep12', 'aria-label': 'Report Window' });
+  // (ClickInReportWindow @1304f8, DoMessageAction @1315f0 with 1; 2.0.1's the same: a credit opens About, MenuProc(0x800001); the new year's report beeps; so does a click below the last)
+  const old12 = !V3 && !window.HOMAC10, tap = (m) => {
+    if (old12 && Array.isArray(rs.welcome) && rs.welcome.some(w => w[0] === m.text)) { aboutBox(); return; }
+    if (old12 && H().report20Kind && H().report20Kind(m.text) === 1010) a.beep();
+    a.reportAction(m); };
+  if (old12) list.addEventListener('click', (e) => { if (e.target === list) a.beep(); });
   ms.forEach((m, i) => {
-    const li = el('li', { class: 'click', tabindex: 0, 'data-now': i === old.length ? '1' : null, onclick: () => a.reportAction(m) }, own() ? rawIcon12(a.msgIconEl(m)) : a.msgIconEl(m));
+    const li = el('li', { class: 'click', tabindex: 0, 'data-now': i === old.length ? '1' : null, onclick: () => tap(m) }, own() ? rawIcon12(a.msgIconEl(m)) : a.msgIconEl(m));
     const t = el('span', { class: 'rt' }); t.append(a.degText(H().say(g, m.text))); li.append(t);
     list.append(li);
   });
@@ -4053,6 +4102,28 @@ function panel12(panel, B) {
 // and white), with two lines up its left and along its top at half saturation and two down its right at half value, the slot above it erased;
 // its name (STR# 1001.1-6) centred under it at 75, every other one at 85; a last base line 7 long. DoVBarClick: a drag sets the share, the others
 // spread in proportion over the rest.
+// The bars without a mouse (the remake's own, nothing to see but the ring round the one that has the keyboard; 25 Dec 2026): a slider laid over each bar of a canvas
+// (its data-bars), which a screen reader speaks. The arrows move it a twentieth of its length, as the other looks' bars, by the program's own rule for a drag. put(i, f): bar i
+// set to f of its length, false when it wasn't; then the game is saved and drawn afresh, and the bar keeps the keyboard. page(d): Page Up and Page Down, where more bars than show.
+function keyBars301(box, q, id, put, o) {
+  const a = A(), W = +q.c.dataset.w, H1 = +q.c.dataset.h, L = JSON.parse(q.c.dataset.bars || '[]'); box.classList.add('kbars301');
+  const back = (i) => { const all = document.querySelectorAll(`[data-kbar^="${id}:"]`), n = document.querySelector(`[data-kbar="${id}:${i}"]`) || all[all.length - 1]; if (n) n.focus({ preventScroll: true }); };
+  L.forEach((b, i) => {
+    const pct = Math.round(o.share(i) * 100), n = a.el('div', { class: 'kbar301', role: 'slider', tabindex: 0, 'data-kbar': id + ':' + i, 'aria-label': b.label, 'aria-valuemin': 0, 'aria-valuemax': 100, 'aria-valuenow': pct, 'aria-valuetext': pct + '%', 'aria-orientation': b.vert ? 'vertical' : 'horizontal',
+      style: `left:${100 * (b.x - 2) / W}%;top:${100 * (b.y - 2) / H1}%;width:${100 * (b.w + 4) / W}%;height:${100 * (b.h + 4) / H1}%` });
+    n.addEventListener('keydown', (e) => {
+      if (e.ctrlKey || e.metaKey || e.altKey) return;
+      const d = { ArrowRight: 0.05, ArrowUp: 0.05, ArrowLeft: -0.05, ArrowDown: -0.05 }[e.key], pg = { PageDown: 1, PageUp: -1 }[e.key];
+      if (pg && o.page) { e.preventDefault(); e.stopPropagation(); o.page(pg); a.renderPanel(); back(i); return; }
+      if (d == null) return;
+      e.preventDefault(); e.stopPropagation();
+      if (put(i, Math.max(0, Math.min(1, b.frac + d))) === false) return;
+      a.save(); a.renderPanel(); back(i);
+    });
+    box.append(n);
+  });
+  return box;
+}
 const VLOG = Array.from({ length: 51 }, (_, x) => x === 50 ? 1000 : Math.trunc(10 * (Math.exp(2.302 + x / 20.85) - 10)));
 const vPercBar = (pm) => { for (let x = 0; x < 51; x++) if (VLOG[x] >= pm) return Math.max(0, x - 1); return 50; };
 function techBox301() {
@@ -4099,7 +4170,10 @@ function techBox301() {
     const up = (e) => { window.removeEventListener('pointermove', move); window.removeEventListener('pointerup', up); move(e); a.save(); a.renderPanel(); };
     window.addEventListener('pointermove', move); window.addEventListener('pointerup', up); move(ev);
   });
-  return a.el('section', { class: 'box tech12 tech301', 'aria-label': W.head }, q.c);
+  return keyBars301(a.el('section', { class: 'box tech12 tech301', 'aria-label': W.head }, q.c), q, 'tech', (i, f) => {
+    if (a.turnLock && a.turnLock('tech')) return false; const v0 = vals()[i];
+    H().rules(G()).dragTech(G(), p, keys[i], Math.trunc(H().barScale(G(), 'tech').toValue(Math.round(f * 50) / 50))); return v0 !== vals()[i];
+  }, { share: (i) => vals()[i] / 1000 });
 }
 // 3.0.1's words: its STR# lists (English 3.0.1; in French 3.0.1F's), js/lang-data.js
 const STR301 = (id) => { const L = window.HOLANG && (lang() === 'fr' ? HOLANG.mac301Fr : HOLANG.mac301En); return (L && L[String(id)]) || []; };
@@ -4872,6 +4946,11 @@ function lowBox301(B) {
   q.c.dataset.bars = JSON.stringify(tb); q.c.dataset.w = '226'; q.c.dataset.h = String(FT - 166);
   if (V4) scrollBar301(q, x, 214, sepY, Y(FT), Math.max(0, slots.length - 2 - (brow - 2)), LOW301.bTop);
   else scrollBar301(q, x, 214, Y(181), Y(FT), Math.max(0, slots.length - brow), LOW301.bTop);
+  // a bar set to f of its length (0 to 1), from the shares as they stand
+  const put = (e, f) => { const pm = log ? sc.toValue(f) : Math.round(f * 1000);
+      if (rs.dragShare) { const b = p.budget; const r = rs.dragShare(g, p, e.key, Math.max(0, Math.min(1000, Math.round(pm)))); if (r) { if (r.tech != null) b.tech = r.tech / 1000; if (r.savings != null) b.savings = r.savings / 1000; for (const k in r.col || {}) b.col[k] = r.col[k] / 1000; } }
+      else e.set(pm / 1000);
+  };
   // DoHBarClick: a drag on a bar, a click on the heading; the scroll bars; a click on a colony's name selects it (FollowStarNameClick)
   q.c.style.touchAction = 'none';
   q.c.addEventListener('pointerdown', (ev) => {
@@ -4905,10 +4984,7 @@ function lowBox301(B) {
     if ((A().turnLock && A().turnLock('budget'))) return; // (online, after End Turn: rs.turnEnded, DoHBarClick's GiveTurnEndedWarning)
     const lk = rs.barLocked ? rs.barLocked(g, p, e.key) : null; if (lk) { a.beep(); return; }
     // (each move from the shares as the last move left them, as every original's drag loop does: DoHBarClick, FUN_1008a7a0, docs/fallbacks.md)
-    const set = (e2) => { const h = q.at(e2).h, f = Math.max(0, Math.min(1, (h - x0) / 77)), pm = log ? sc.toValue(f) : Math.round(f * 1000);
-      if (rs.dragShare) { const b = p.budget; const r = rs.dragShare(g, p, e.key, Math.max(0, Math.min(1000, Math.round(pm)))); if (r) { if (r.tech != null) b.tech = r.tech / 1000; if (r.savings != null) b.savings = r.savings / 1000; for (const k in r.col || {}) b.col[k] = r.col[k] / 1000; } }
-      else e.set(pm / 1000);
-      const c = lowBox301(B); box.replaceWith(c); };
+    const set = (e2) => { put(e, Math.max(0, Math.min(1, (q.at(e2).h - x0) / 77))); const c = lowBox301(B); box.replaceWith(c); };
     // (a move redraws the whole pane: at most once a frame, the last position, so a drag keeps up with the pointer, Jake's report, Firefox, 18 Nov)
     let pend = null, raf = 0;
     const later = (e2) => { pend = e2; if (!raf) raf = requestAnimationFrame(() => { raf = 0; if (pend) { const e3 = pend; pend = null; set(e3); } }); };
@@ -4917,6 +4993,8 @@ function lowBox301(B) {
   });
   wheel12(q.c, (n, ev) => { const pt = q.at(ev); if (pt.h < BL) LOW301.pTop += n; else LOW301.bTop += n; a.renderPanel(); });
   const box = a.el('section', { class: 'box low301' }, q.c);
+  keyBars301(box, q, 'low', (i, f) => { const e = shown[i]; if (!e || (a.turnLock && a.turnLock('budget'))) return false; if (rs.barLocked && rs.barLocked(g, p, e.key)) { a.beep(); return false; } put(e, f); },
+    { share: (i) => shown[i].get(), page: (d) => { LOW301.bTop += d * Math.max(1, brow - (V4 ? 3 : 1)); } });
   return box;
 }
 // The Report Window (CreateReportWin, the same code as 2.0.1's: 250 x 96 under the map window; UpdateReportWin @1603aa: a row every 32 pixels from
@@ -6407,10 +6485,13 @@ window.HOMAC12 = {
     const B = window.HOTHEME && HOTHEME.base && HOTHEME.base.messageLook, look = B && ctx ? B.call(window.HOTHEME, m, cur, ctx) : null;
     // (1.2's own PlayAnnounceSound @130f08 is DOS 2.0's table, which the DOS skin's messageLook gives, but for 1020, a fleet lost in a wormhole: 2001, the bad news,
     // where 2.0 has the default; and its default is the system beep, not 2.0's click 1000, which this skin's sounds lack, so rs.sysBeep's beep plays: docs/12-findings.md)
+    // (the report the bubble opens with plays nothing in 1.2 and 2.0.1: InitAnnouncements @1310dc (2.0.1's the same) only puts the bubble at the year's report, and
+    // PlayAnnounceSound's one caller is GoToNextAnnouncement @131406, a click, a key or Auto Play going on; 25 Dec 2026)
+    if (!V3 && ctx && ctx.first) return { icon: look ? look.icon : cur.icon, sound: null, silent: true };
     if (!V2) return look && H().report20Kind && H().report20Kind(m.text) === 1020 ? Object.assign({}, look, { sound: 2001 }) : look;
     if (!G() || H().rules(G()).id !== 'mac20') return look;
     const code = (H().report20Kind && H().report20Kind(m.text)) || 9999;
-    const snd = [1002, 1003, 1004, 1005, 1006, 1010, 1028, 1032, 1054, 1057].includes(code) ? 2000 : [1009, 1055, 1056].includes(code) ? 2001 : code === 1011 ? 3002 : null;
+    const snd = [1002, 1003, 1004, 1005, 1006, 1010, 1028, 1032, 1054, 1057].includes(code) ? 2000 : [1009, 1055, 1056].includes(code) ? 2001 : code === 1011 ? 3002 : code === 1031 && look ? look.sound : null; // (1031, an explored star: 6000, 6001 or 6002 by its quality, as 1.2's: it beeped until 25 Dec 2026)
     return { icon: look ? look.icon : cur.icon, sound: snd };
   },
   // (the New Game window, for 2.0.1's own rules: its Create New Galaxy dialog over the form)

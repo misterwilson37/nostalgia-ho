@@ -400,6 +400,8 @@ const rs = Object.assign(base, { ppcCosts: false, // (its sums, FUN_0004ce40, ro
   // send as many as you like; the 1.0.4.1 patch keeps to 3 (fix 'palmMessages').
   chatLimit: (G) => E.fixed(G, 'palmMessages') ? 3 : 0,
   okAfter: null, autoTimed: false, // (5.0.5's windows that shut by themselves: no such clock found in the Palm's program, docs/status-505.md item 44)
+  // CONFIRMED (FUN_000476d8, FUN_0002d68a): these switch Auto Play off with the box ticked or not
+  autoStops: (G, m, box) => O.autoStops(G, m, box) || O.reportIs(m, [0x433, 0x434, 0x435, 0x436, 0x452, 0x453, 0x469]),
   autoEnds: null, // CONFIRMED: the win's report and the loss's (0x436, 0x433) switch Auto Play off (FUN_000476d8 sets the flag, FUN_0002d68a clears prefs +4); 5.0.5 plays on
   typedChat: null, // (5.0.5's typed chat isn't in the Palm's program: docs/archive/brief-chat.md)
   // CONFIRMED (tFRM 2600 "Send Message", FUN_00075266, FUN_000754b6): "To
