@@ -2001,6 +2001,16 @@ function buildScreen() {
   main.append(fh);
   // (a Palm form is a dialog: its name for screen readers and the tests; Escape cancels it, as its Cancel or Quit)
   document.addEventListener('keydown', (e) => { if (e.key !== 'Escape' || PS.alert || PM.open) return; if (FS.on) { e.preventDefault(); closeFind(); } else if (PD.on) { e.preventDefault(); if (PD.pop) { PD.pop = null; paint(); } else pdCancel(); } else if (PS.form === 'build') { e.preventDefault(); closeBuild(); } else if (PS.form === 'organize') { e.preventDefault(); closeOrganize(); } else if (PS.form === 'prefs') { e.preventDefault(); const C = pfControls(); if (C && C[3214]) C[3214].click(); closePrefs(); } else if (PS.form === 'autoplay') { e.preventDefault(); closeAutoPlay(); } else if (PS.form === 'battle') { e.preventDefault(); if (!BT.over) battleDown(0, 0); else closeBattle(false); } else if (PS.form === 'creation' && CR.f) { e.preventDefault(); const a = API(); closeCreation(); a.closeModal(); } });
+  // (the remake's own, 25 Dec 2026: the handheld has no keyboard) Return in a form: its field's own Return, else its one button, else its OK, else the one that isn't the form's `default` (which is what Palm OS presses to put a form away: Cancel)
+  document.addEventListener('keydown', (e) => { if (e.key !== 'Enter' || !ON() || !PD.on || PS.alert || PM.open || FS.on || e.target === PD.inp) return;
+    e.preventDefault(); e.stopPropagation(); if (e.repeat) return; if (PD.pop) { const P = PD.pop; PD.pop = null; if (P.items[P.chosen]) P.pick(P.items[P.chosen]); return pdAfter(); }
+    const D = PD.def; if (D.enter) { D.enter(); return pdAfter(); }
+    const B = pdF().objects.filter(o => o.type === 'control' && o.kind === 'button' && o.frame && !pdHidden(o)), o = B.length === 1 ? B[0] : B.find(o => /^ok$/i.test(String(o.text || '').trim())) || B.find(o => o.id !== pdF().default); if (!o) return;
+    if (D.press) D.press(o.id); else { const c = D.ctl && D.ctl(o.id); if (c) c.click(); } pdAfter(); }, true);
+  // On $ there is no map, so Tab with nothing holding the keyboard goes to the first bar, not to the next fleet, and Tab from the Tech button on to the bars under it
+  document.addEventListener('keydown', (e) => { if (e.key !== 'Tab' || e.shiftKey || e.ctrlKey || e.altKey || e.metaKey || !ON() || PS.form !== '$' || PS.alert || PD.on || PM.open || FS.on || (API() && API().UI.modal)) return;
+    const tabs = [...document.querySelectorAll('.palmtab')], n = [...document.querySelectorAll('#panel .palmbars [role=slider]')].filter(x => x.tabIndex >= 0 && x.getClientRects().length).sort((p, q) => p.getBoundingClientRect().top - q.getBoundingClientRect().top)[0]; if (!n || (e.target !== document.body && e.target !== tabs[tabs.length - 1])) return;
+    e.preventDefault(); e.stopPropagation(); n.focus({ preventScroll: true }); }, true);
   const mh = document.createElement('div'); mh.className = 'palmmoneyhit';
   mh.addEventListener('click', (e) => { const r = main.getBoundingClientRect(); moneyTap(Math.floor((e.clientX - r.left) / PS.s), Math.floor((e.clientY - r.top) / PS.s)); });
   main.append(mh);

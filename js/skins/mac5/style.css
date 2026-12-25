@@ -37,16 +37,17 @@ html.m5win #menubar .dropdown, html.m5win .m5ctx { top: calc(20 * var(--u)); min
   padding: calc(2 * var(--u)) 0; font: bold calc(12 * var(--u)) / 1 var(--m5sys); }
 html.m5win #menubar .dropdown button[role=menuitem], html.m5win .m5ctx button[role=menuitem] { display: flex; justify-content: space-between; gap: calc(24 * var(--u)); width: 100%; height: calc(16 * var(--u)); padding: 0 calc(14 * var(--u)) 0 calc(20 * var(--u));
   background: none; border: 0; text-align: left; font: inherit; color: #000; white-space: nowrap; }
-html.m5win #menubar .dropdown button[role=menuitem]:hover:not(:disabled), html.m5win .m5ctx button[role=menuitem]:hover:not(:disabled) { background: #3d3dd0; color: #fff; }
+html.m5win #menubar .dropdown button[role=menuitem]:is(:hover, :focus-visible):not(:disabled), html.m5win .m5ctx button[role=menuitem]:hover:not(:disabled) { background: #3d3dd0; color: #fff; }
 html.m5win #menubar .dropdown button[role=menuitem]:disabled, html.m5win .m5ctx button[role=menuitem]:disabled { color: #8c8c8c; }
 html.m5win #menubar .dropdown button.check::before, html.m5win .m5ctx button.check::before { content: '✓'; position: absolute; width: auto; margin-left: calc(-14 * var(--u)); }
 html.m5win #menubar .dropdown hr, html.m5win .m5ctx hr { margin: calc(3 * var(--u)) 0; border: 0; border-top: var(--u) solid #999; box-shadow: 0 var(--u) 0 #fff; }
 html.m5win #menubar .mkey { font: inherit; display: inline-block; width: calc(30 * var(--u)); text-align: left; }
 /* Platinum's menus, to the pixel of the running 5.0.5 (File to Window, 24 Dec 2026): as wide as their words, rows of 16, a line 6 high, the chosen one #339 with its light and dark ends */
+html.m5win #menubar .dropdown button[role=menuitem]:focus-visible { outline: 0; } /* (the command the keyboard is on is lit as the one under the mouse) */
 html.m5win:not(.os-macosx) #menubar .dropdown, html.m5win:not(.os-macosx) .m5ctx { min-width: 0; padding: 0; border-color: #000; box-shadow: inset var(--u) var(--u) 0 #fff, inset calc(-1 * var(--u)) calc(-1 * var(--u)) 0 #999, var(--u) var(--u) 0 #222; }
 html.m5win:not(.os-macosx) #menubar .dropdown button[role=menuitem], html.m5win:not(.os-macosx) .m5ctx button[role=menuitem] { position: relative; gap: calc(9 * var(--u)); padding: calc(2 * var(--u)) calc(14 * var(--u)) 0 calc(20 * var(--u)); }
 html.m5win:not(.os-macosx) #menubar .dropdown button[role=menuitem]:disabled, html.m5win:not(.os-macosx) .m5ctx button[role=menuitem]:disabled { color: #777; opacity: 1; }
-html.m5win:not(.os-macosx) #menubar .dropdown button[role=menuitem]:hover:not(:disabled), html.m5win:not(.os-macosx) .m5ctx button[role=menuitem]:hover:not(:disabled) { background: #339; box-shadow: inset var(--u) 0 0 #66c, inset calc(-1 * var(--u)) 0 0 #008; }
+html.m5win:not(.os-macosx) #menubar .dropdown button[role=menuitem]:is(:hover, :focus-visible):not(:disabled), html.m5win:not(.os-macosx) .m5ctx button[role=menuitem]:hover:not(:disabled) { background: #339; box-shadow: inset var(--u) 0 0 #66c, inset calc(-1 * var(--u)) 0 0 #008; }
 html.m5win:not(.os-macosx) #menubar .dropdown hr, html.m5win:not(.os-macosx) .m5ctx hr { margin: calc(2 * var(--u)) 0; height: calc(2 * var(--u)); border: 0; box-shadow: none; background: linear-gradient(#888 50%, #fff 50%); }
 html.m5win:not(.os-macosx) #menubar .mkey { width: calc(34 * var(--u)); margin: 0 calc(-14 * var(--u)) 0 0; font-family: "M5 Clover", var(--m5sys); }
 html.m5win:not(.os-macosx) #menubar .dropdown { top: calc(19 * var(--u)); }
@@ -806,7 +807,7 @@ html.m5win.os-macosx #menubar .m5mbr .m5tm { padding-right: calc(14 * var(--u));
 html.m5win.os-macosx #menubar .dropdown, html.m5win.os-macosx .m5ctx { background: rgba(250, 250, 250, .96); border: var(--u) solid rgba(0, 0, 0, .25); border-top: 0;
   border-radius: 0 0 calc(5 * var(--u)) calc(5 * var(--u)); box-shadow: 0 calc(5 * var(--u)) calc(14 * var(--u)) rgba(0, 0, 0, .35); padding: calc(4 * var(--u)) 0; font: calc(14 * var(--u)) / 1 var(--aqf); }
 html.m5win.os-macosx #menubar .dropdown button[role=menuitem], html.m5win.os-macosx .m5ctx button[role=menuitem] { height: calc(19 * var(--u)); font: calc(14 * var(--u)) / 1 var(--aqf); }
-html.m5win.os-macosx #menubar .dropdown button[role=menuitem]:hover:not(:disabled), html.m5win.os-macosx .m5ctx button[role=menuitem]:hover:not(:disabled) { background: linear-gradient(#5a99f0, #2a69d6); }
+html.m5win.os-macosx #menubar .dropdown button[role=menuitem]:is(:hover, :focus-visible):not(:disabled), html.m5win.os-macosx .m5ctx button[role=menuitem]:hover:not(:disabled) { background: linear-gradient(#5a99f0, #2a69d6); }
 html.m5win.os-macosx #menubar .dropdown hr, html.m5win.os-macosx .m5ctx hr { border-top-color: #dadada; box-shadow: none; }
 /* title bars: pinstriped silver, the title in Lucida Grande 13, the three lights at the left (close red, minimise yellow, zoom green) */
 html.m5win.os-macosx #m5cap, html.m5win.os-macosx .win.m5dlg > .wtitle, html.m5win.os-macosx #m5hist .m5wtitle, html.m5win.os-macosx #m5graphwin .m5wtitle {
@@ -1110,7 +1111,7 @@ html.m5win.os-macosx {
   --aqblueh: linear-gradient(90deg, #6595d7, #92bceb 32%, #458be0 40%, #76b6ff 60%, #a4edff); }
 /* (the menu bar 22 high; the menus square, striped, 12 for a line between items, the keys ranged right) */
 html.m5win.os-macosx #menubar { height: calc(22 * var(--u)); border-bottom: 0; background: linear-gradient(#ffffff 0 9%, #f5f5f5 20%, #f1f1f1 48%, #e6e6e6 50%, #ffffff 86%, #ffffff 95%, #b8b8b8 96%); }
-html.m5win.os-macosx #menubar .mbtn[aria-expanded="true"], html.m5win.os-macosx #menubar .dropdown button[role=menuitem]:hover:not(:disabled), html.m5win.os-macosx .m5ctx button[role=menuitem]:hover:not(:disabled) { background: linear-gradient(#247ee8, #015dda); }
+html.m5win.os-macosx #menubar .mbtn[aria-expanded="true"], html.m5win.os-macosx #menubar .dropdown button[role=menuitem]:is(:hover, :focus-visible):not(:disabled), html.m5win.os-macosx .m5ctx button[role=menuitem]:hover:not(:disabled) { background: linear-gradient(#247ee8, #015dda); }
 html.m5win.os-macosx #menubar .dropdown, html.m5win.os-macosx .m5ctx { border: 0; border-radius: 0; background: repeating-linear-gradient(rgba(240, 240, 240, .96) 0 calc(2 * var(--u)), rgba(235, 235, 235, .96) calc(2 * var(--u)) calc(4 * var(--u))); }
 html.m5win.os-macosx #menubar .dropdown hr, html.m5win.os-macosx .m5ctx hr { margin: calc(5 * var(--u)) 0 calc(6 * var(--u)); border-top-color: #d0d0d0; }
 html.m5win.os-macosx #menubar .dropdown button[role=menuitem]:disabled, html.m5win.os-macosx .m5ctx button[role=menuitem]:disabled { color: #858585; opacity: 1; }

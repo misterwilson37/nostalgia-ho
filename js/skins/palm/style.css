@@ -39,6 +39,11 @@ html.palmscr.palmmoney #panel { display: block; position: absolute; left: 0; top
 html.palmscr.palmmoney #panel > * { display: none; }
 html.palmscr.palmmoney:not(.palmtech) #panel > .palmbudget, html.palmscr.palmmoney.palmtech #panel > .palmtechbars { display: block; position: absolute; inset: 0; margin: 0; padding: 0; border: 0; }
 html.palmscr.palmmoney #panel .palmbars > :not(.barrow) { display: none; }
+/* the bar that has the keyboard, marked as the buttons are (the remake's own): the page's controls, unseen over the drawn bars, show their outline and nothing else */
+html.palmscr.palmmoney #panel:has([role=slider]:focus-visible) { opacity: 1; }
+html.palmscr.palmmoney #panel .barrow > :not(.track), html.palmscr.palmmoney #panel .track > * { opacity: 0; }
+html.palmscr.palmmoney #panel, html.palmscr.palmmoney #panel .palmbars, html.palmscr.palmmoney #panel .barrow, html.palmscr.palmmoney #panel .track { background: none !important; border-color: transparent !important; box-shadow: none !important; }
+html.palmscr.palmmoney #panel .track:focus-visible { outline: 3px dotted #000; outline-offset: 1px; }
 html.palmscr #msg { z-index: 6; }
 /* (beside the screen a card is narrow: its own buttons kept a finger's width from its "click to continue" line, which a tap near them would press) */
 html.palmscr #msg .mbtns { margin-bottom: 16px; }

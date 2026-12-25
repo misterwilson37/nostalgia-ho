@@ -550,3 +550,6 @@ every colony showed the third or the torn hat), and a star never explored but kn
 
 **25 Dec 2026, a quick second tap on E:** it ended another turn while " Processing Turn…" was up, and the first turn's reports were never shown (four clicks, four turns). The program is in its loop for those 2 seconds and answers nothing
 (`FUN_0002d286`), so the look now takes no taps until the box goes (`BUSY` in `js/skins/palm/screen.js`); Auto Play's "A" still stops a run. Not settled: whether Palm OS hands the program a tap that waited (the program never empties the queue); not tried on the emulator.
+
+**25 Dec 2026, by the keyboard alone** (the remake's own: the handheld has none; crossover 39): Return presses a form's one button, else its OK (the start-up's "This copy is registered to" could only be clicked away). On $, where there is
+no map, Tab with nothing chosen goes to the first bar, not the next fleet, and from the Tech button on to the bars under it; the bar that has the keyboard is marked with the buttons' dotted line. `node tools/menu-keys-check.js --only=palm`, Chromium and Firefox.

@@ -383,6 +383,7 @@ The rules are done (`coverage-505.md`), the display audit is finished (`node too
 
     5.0.5's grows by 5,000 to 7,000 characters a turn (every player's history, and every battle, as its own file keeps them), so a browser that holds about 5 million is full near turn 750, reckoned, not played; the page then says so and
     offers the game as a file. The fleet, star, report, player, battle and ship type lists open in under 0.2 s (5.0.5, iOS, Android). Not tested: the Palm's lists (the tool doesn't see its forms), Compare Players, a phone.
+53. **The menu command the keyboard is on (25 Dec 2026; crossover 39)** is lit as the one under the mouse, on Mac OS 9 and Mac OS X (F2 and the arrows are the remake's own; it had an outline from the shared stylesheet). Both looked at, with `tools/menu-keys-check.js`.
 
 ## Where it stood (26 Nov 2026; history: `mac5` has been built since, see the units)
 
