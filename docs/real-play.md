@@ -169,3 +169,6 @@ NODE_PATH=$(npm root -g) OTHER=firefox GECKO=/tmp/ff/env/bin/geckodriver FIREFOX
 
 **Again the same evening, at `ce6b15f7`** (after the Shift note, the pictures' colours and whose fleets show), in both: `shift-keys` and `shift-keys --chat`, `chat-looks-check` (mac3, mac3c, mac4, mac4c, w95, mac5, dos), `alert-box-check`, `french-windows-check`,
 `real-play` at desktop size (mac3c, mac4c and w95, each under 3.0.1's and both 4.0.5s' rules), `notes-check`, `lang-test`, `save-turns` 3433 of 3433, and `test.js --digest` for 301, 405 and mac405, the same as Node's. No failures. Two checks can't run `shift-keys` at once: it has one port.
+
+**Mac 3.0.1, Mac 4.0.5 and Windows 4.0.5, the full pass (25 Dec 2026, `CROSSOVER.md` item 18):** each look (mac3, mac3c, mac4, mac4c, w95) with its own rules. In Chromium `real-play` at `desktop` and `phone-l`, and `skin-endgame` (a win and a loss); in Firefox `skin-endgame`, `autoplay-end` and `keys-check`
+(`real-play` had run there the same day). All passed but one run: w95 at `phone-l`, "clicking stars while planning a route added no stops", once in five; the galaxies differ from run to run, and in that one the nearest stars were a few pixels from a fleet's marker (item 27 there).

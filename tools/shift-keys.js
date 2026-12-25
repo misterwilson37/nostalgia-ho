@@ -5,7 +5,7 @@
 //   says that the Shift shortcuts are off while it is open, a capital goes to the message and ends no turn, Ctrl + the key still works, and with the window shut Shift+T ends the turn; the other
 //   looks have no note and Shift+T ends the turn (outside the field).
 const { chromium } = require('playwright'), http = require('http'), fs = require('fs'), path = require('path');
-const ROOT = path.join(__dirname, '..'), PORT = 8798;
+const ROOT = path.join(__dirname, '..'), PORT = +(process.env.PORT || 8798);
 const MIME = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.json': 'application/json', '.png': 'image/png', '.svg': 'image/svg+xml', '.woff2': 'font/woff2' };
 const srv = http.createServer((q, r) => { let f = path.join(ROOT, decodeURIComponent(q.url.split('?')[0])); if (f.endsWith('/')) f += 'index.html'; fs.readFile(f, (e, d) => { if (e) { r.writeHead(404); r.end(); } else { r.writeHead(200, { 'content-type': MIME[path.extname(f)] || 'application/octet-stream' }); r.end(d); } }); }).listen(PORT);
 const ALL = 'mac10:10,mac12:12,mac2:mac20,mac3:301,mac4:405,mac5:original,dos:dos,w95:405,amiga:dos,palm:palm,ios:ios,classic:claude';
