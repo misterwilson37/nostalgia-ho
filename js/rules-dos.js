@@ -792,9 +792,11 @@ function battle(G, sid, hooks) {
   // CONFIRMED (Windows @1018:0032, Mac 1.2F and 2.0.1 DoBattleStage @d0004): the players there but the star's owner, in the order of their numbers, are
   // shuffled; the last holds a star that has no owner there, and the others come at the holder from the end of the list back. (Until 24 Dec 2026 they were
   // listed as their fleets came and sent from the front: the same odds, another battle with the same dice. Found by 2.0.1's own turns.)
-  const order = ownerIds.filter(o => o !== planetOwner).sort((a, b) => num20(G, G.players[a]) - num20(G, G.players[b]));
+  // (s.ghost20: Windows' misreading of a DOS file took their colony and not the galaxy's word that the star is theirs, and that word says who defends, FUN_1018_0032: seen in a game of a DOS and a Windows PC, 25 Dec 2026)
+  const keeper = planetOwner < 0 && s.owner >= 0 && s.ghost20 === s.owner && ownerIds.includes(s.owner) ? s.owner : planetOwner;
+  const order = ownerIds.filter(o => o !== keeper).sort((a, b) => num20(G, G.players[a]) - num20(G, G.players[b]));
   for (let i = 0; i < order.length; i++) { const j = RI(G, 0, order.length - 1); [order[i], order[j]] = [order[j], order[i]]; }
-  let holder = planetOwner >= 0 ? planetOwner : order.pop();
+  let holder = keeper >= 0 ? keeper : order.pop();
   for (const a of order.reverse()) {
     if (holder < 0 || !standing(holder)) { holder = a; continue; } // both sides died: the next one takes over
     if (isAllied(G, a, holder) || !hasShips(a)) continue;
@@ -1351,7 +1353,8 @@ function route20(G, f, tgt) {
 // turnStep, asked only with fleetsNewestFirst, which 3.0.1 and 4.0.5 don't have. f.lost20: a computer's fleet sent by a colony's route it can't fly, js/ai-12.js.)
 function leaving20(G, f) {
   const p = G.players[f.owner]; if (!p) return;
-  if (f.lost20 != null) { const to = f.lost20; delete f.lost20; if (f.star != null && f.dest == null) msg(G, p.id, `Your ${E.fleetLabel(G, f)} can no longer reach ${G.stars[to].name}.`, { icon: 'm9038', star: f.star }); }
+  if (f.lost20 != null && !f.sat) { const to = f.lost20; // (on a satellite it is Windows' scrambled mark from a DOS file, js/ho2-save.js, not a star, and stays)
+    delete f.lost20; if (f.star != null && f.dest == null) msg(G, p.id, `Your ${E.fleetLabel(G, f)} can no longer reach ${G.stars[to].name}.`, { icon: 'm9038', star: f.star }); }
   replan20(G, p, [f]);
 }
 function replan20(G, p, which) {
@@ -1470,7 +1473,7 @@ function battle20(G, sid) {
       // (FUN_1018_260b, the Amiga's @11f53e: a person's too, whose character counts once the computer plays for them; one not drawn yet, js/ai-12.js makeAI, gets it then)
       if (pop0 > 0) { if (q.ai && q.ai.v12) metalDef20(q.ai, w !== Df); else if (q.human) (q.def20 = q.def20 || []).push(w !== Df ? 1 : 0); }
       k.pop = 0;
-      const colony = s.owner === Df;
+      const colony = s.owner === Df && s.ghost20 !== Df;
       if (w === Df) {
         if (surv(Df) < 1) msg(G, Df, `${s.name} successfully defended itself against an enemy attack from ${name(A)}.`, { star: sid, battle: x.bid, won: true, lost: x.nD }); // (lost: the satellites, a word of the report's record nothing prints)
         else msg(G, Df, `You won a battle at ${s.name}. You lost ${x.nD - surv(Df)} of your ships. ${name(A)} lost ${x.nA}.`, { icon: 'p3000', star: sid, battle: x.bid, won: true });
@@ -1487,6 +1490,7 @@ function battle20(G, sid) {
         if (x.nD === 0) msg(G, Df, `${name(A)} destroyed your colony at ${s.name}.`, { icon: 'm9036', sound: 2001, star: sid, battle: x.bid, won: false });
         else msg(G, Df, `You lost a battle at ${s.name}. You lost ${x.nD} of your ships. ${name(A)} lost ${x.nA - (w === A ? surv(A) : 0)}.`, { icon: 'm9025', star: sid, battle: x.bid, won: false });
         whose(Df, A);
+        if (s.owner >= 0 && s.ghost20 === s.owner) { s.owner = -1; delete s.ghost20; } // (@1018:309c: whoever defended and lost, the galaxy says nobody's)
         const ws = w === A ? A : -1, all = ws < 0 ? 0 : power(army, ws);
         k.e16 = all + 1;
         if (pop0 < 1) {

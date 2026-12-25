@@ -5,6 +5,8 @@
 // private repo's emulators/system75/ho12-pinned/). The remake opens the first, its dice pinned the same, each battle's seed taken from the program's own record of it, plays
 // the turn with no orders, writes the save, and every field is set against the second file's. HOOK=<file>: a function (G, HO, i) called before each turn.
 // --pairs: the files go by twos, a turn's start and its end (a start kept again once people had given their orders isn't the turn before's end).
+// --win=<name> --windows=<year,year>: one game on a DOS and a Windows PC (25 Dec 2026): who sat at the Windows PC, and the years whose turn Windows worked out (DOS the others). Windows
+// misreads what DOS wrote (js/ho2-write.js misread): every record as it works the turn out, its own person's as it opens the year.
 // Not compared: bytes nothing reads (a spare fleet, slot or ship type row; passwords); a view's +0x2e, the ships drawn
 // on the map (CalcFleetsAtAllStars counts them again as a player opens the turn); a player's +0x40 (the end has been told: the remake tells it in the turn); a battle's
 // planet Weapons where no planet fought (never set).
@@ -35,7 +37,7 @@ function fields(c) {
     for (const k of ['rebuild', 'upfront', 'addl', 'reqInc']) set(`${N} ai.${k}`, p.ai[k]); p.ai.words.slice(0, 14).forEach((v, k) => set(`${N} ai.w${k}`, v));
     const T = p.designs.slice(0, p.nDesigns), dn = (d) => `${['Sc', 'Fi', 'Co', 'Sa'][d.cls]} ${d.name} ${[d.R, d.V, d.W, d.S, d.M].join('/')}`; T.forEach((d, k) => { set(`${N} type${k}`, dn(d)); for (const x of ['c0c', 'c10', 'c14', 'att', 'built', 'w1e', 'w20', 'l22', 'scrap']) set(`${N} type${k}.${x}`, d[x]); });
     p.slots.slice(0, p.nSlots).forEach((s, k) => { const K = `${N} row ${sn(s.star)}`; set(K + '.at', k); for (const x of ['share', 'T', 'X', 'S', 'income', 'pop', 'w10', 'pic', 'sink', 'paid', 'paidMetal']) if (s.star >= 0 || x === 'share') set(`${K}.${x}`, s[x]); if (s.star >= 0) [0, 1, 2].forEach(j => { set(`${K}.q${j}`, s.qd[j] >= 0 ? `${s.qn[j]} ${T[s.qd[j]] ? dn(T[s.qd[j]]) : s.qd[j]}` : ''); }); });
-    const seen = {}; fl.forEach((f, at) => { let K = `${N} fleet ${T[f.design] ? dn(T[f.design]) : f.design} ${f.star >= 0 ? '@' + sn(f.star) : ''}${f.next >= 0 ? '->' + sn(f.next) : ''}`; seen[K] = (seen[K] || 0) + 1; if (seen[K] > 1) K += ' #' + seen[K]; set(K + '.at', at); for (const x of ['count', 'used', 'colonists', 'w8', 'leg', 'legTurns', 'dest', 'stops', 'turns']) if (f.next >= 0 || !/leg|dest|stops|turns/.test(x)) set(`${K}.${x}`, f[x]); });
+    const seen = {}; fl.forEach((f, at) => { let K = `${N} fleet ${T[f.design] ? dn(T[f.design]) : f.design} ${f.star >= 0 ? '@' + sn(f.star) : ''}${f.next >= 0 ? '->' + sn(f.next) : ''}`; seen[K] = (seen[K] || 0) + 1; if (seen[K] > 1) K += ' #' + seen[K]; set(K + '.at', at); for (const x of ['count', 'used', 'colonists', 'w8', 'leg', 'legTurns', 'dest', 'stops', 'turns', 'w18']) if (x === 'w18' ? f.w18 && i >= S.computers && T[f.design] && T[f.design].cls === 3 : f.next >= 0 || !/leg|dest|stops|turns/.test(x)) set(`${K}.${x}`, f[x]); });
     vu.slice(0, X.stars.length).forEach((v, k) => { for (const x of ['explored', 'grav', 'temp', 'metal', 'pic', 'icon', 'battleYear', 'battleWinner', 'e16', 'e1a', 'e1e', 'e22', 'owner', 'pop']) if (v.explored || !/grav|temp|metal/.test(x)) set(`${N} view ${sn(k)}.${x}`, v[x]); });
   }
   const B = []; for (const k of Object.keys(c)) if (k.startsWith('BTL')) { const b = c[k], w = q => b.readInt16LE(q), l = q => b.readInt32LE(q); if (l(0xb4) !== S.year) continue; const r = { star: w(0xb2), A: w(0), D: w(2), seed: l(0xae), no: +k.slice(3) }; B.push(r); set(`battle ${pn(r.A)} at ${sn(r.star)} v ${pn(r.D)}`, `ships ${w(4)}:${w(6)} people ${l(0xa8)}>${l(0x10e)}${l(0xa8) > 0 ? ' W ' + w(0xac) : ''} debris ${l(0xb8)} won ${w(0xbc)} rounds ${w(0x112)} left ${Array.from({ length: Math.min(40, w(0x116)) }, (_, i) => w(0xbe + 2 * i)).join()}`); }
@@ -45,7 +47,9 @@ module.exports = { fields, open, HO };
 if (require.main === module) (async () => {
   const opt = (k, d) => (process.argv.find(a => a.startsWith(`--${k}=`)) || `--${k}=${d}`).slice(k.length + 3), files = process.argv.slice(3).filter(a => !a.startsWith('--')), only = opt('only', ''), max = +opt('max', 60), tally = {}; let all = 0, off = 0, exact = 0;
   for (let i = 0; i + 1 < files.length; i += process.argv.includes('--pairs') ? 2 : 1) {
-    const a = await open(files[i]), b = await open(files[i + 1]), want = fields(b.records), { G } = HO2.convert(a.game), N = G.order20, rows = want.B.slice(), miss = [];
+    let a = await open(files[i]); const at = opt('win', ''), b = await open(files[i + 1]), want = fields(b.records);
+    if (at) { const S = GF.readGMS(a.records.GMS1, true); a = await open(W.misread(a.file, opt('windows', '').split(',').includes(String(S.year)) ? null : [S.names.indexOf(at)])); }
+    const { G } = HO2.convert(a.game), N = G.order20, rows = want.B.slice(), miss = [];
     await W.keep(G, a.file, {});
     global.SEED = (G, sid, A, D) => { const x = rows.findIndex(r => !r.used && r.star === sid && ((r.A === N[A] && r.D === N[D]) || (r.A === N[D] && r.D === N[A]))); if (x < 0) { miss.push(`${G.stars[sid].name} ${G.players[A].name} v ${G.players[D].name}`); return 12345; } rows[x].used = true; return PC(a.file) ? rows[x].seed & 0xffff : rows[x].seed; }; // (a PC seeds srand with the low half)
     for (let k = a.records.GMS1.readInt16LE(6); k < N.length; k++) if (a.records.GMS1.readInt16LE(0x282 + 2 * k) === 3) G.players[N.indexOf(k)].auto = true; // (3: the computer plays for that person)

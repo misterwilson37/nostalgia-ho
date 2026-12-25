@@ -140,4 +140,4 @@ Everything they settle, each compared beside the remake:
    the Amiga's fleet marker, Ho! menu and Build window, the older Mac skins' Build window and Mac 1.0's layout on an upright phone): `docs/real-play.md`,
    "Bugs found" and "Bar drags, 29 Nov". New tool: `tools/bar-drag.js`. Each change in another skin's file has a dated comment saying why.
 8. ~~Not captured, so not checked: Organize Ships with more than four piles, Page Setup~~ (both captured 28 Nov: shots 14-28 and 11;
-   the five-pile "i" still to come off, "What is left" item 1), ~~the Printing box~~ (captured 17 Dec 2026, "What is left" item 2).
+   ~~the five-pile "i" still to come off~~ off since 7 Dec, "What is left" item 1), ~~the Printing box~~ (captured 17 Dec 2026, "What is left" item 2).
