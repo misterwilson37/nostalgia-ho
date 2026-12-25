@@ -3247,6 +3247,19 @@ const TIME_LIMIT_505 = {
   timeUp: (T, used, bank) => used >= T.limit && bank <= 0,
   bankAtEnd: (T, used, bank) => T.limit - used > 0 ? Math.min(bank + Math.min(T.limit - used, Math.trunc(T.limit / 2)), 2 * T.limit) : bank,
 };
+// "Turn Off When Something Interesting Happens": the reports that mark their player (+0xa2 | 1; the Palm +0xa0, iOS +0xaa), read at every call of the
+// report routine in the three programs (FUN_10071180, thunk_FUN_000330d8, 0x10003b028): one list, 25 Dec 2026. Not a technology level reached, whatever the window
+// says; every Radical discovery (0x3f0) and battle is. FUN_100659ec looks at the mark after the turn.
+const MARKED = [0x3f0, 0x3f1, 0x3f3, 0x3f5, 0x3f7, 0x405, 0x40b, 0x40c, 0x40d, 0x40e, 0x431, 0x432, 0x433, 0x434, 0x435, 0x436, 0x438, 0x43b, 0x43d, 0x444, 0x44a,
+  0x450, 0x451, 0x452, 0x453, 0x467, 0x469, 0x46a, 0x46b, 0x46c, 0x46d, 0x46f, 0x47f, 0x482];
+const plainQuotes = (s) => String(s).replace(/[\u2018\u2019]/g, "'").replace(/[\u201c\u201d]/g, '"');
+let CODES = null; // (a message keeps its words, not its number)
+function reportIs(m, codes) {
+  if (!CODES) CODES = new Map(E.DATA.reports.map((t, i) => [i + 1000, new RegExp('^' + plainQuotes(t).split(/%(?:\.\*|\d*\.?\d*)?[sd]/).map(x => x.replace(/%%/g, '%').replace(/[.*+?^${}()|[\]\\]/g, '\\$&')).join('.*') + '$', 's')]));
+  const t = plainQuotes(m.text || ''); return codes.some(c => CODES.has(c) && CODES.get(c).test(t));
+}
+const autoStops = (G, m, box) => box && !m.chat && (m.battle != null || m.won != null || reportIs(m, MARKED));
+
 E.registerRules('original', {
   label: 'Original (decompiled from 5.0.5)',
   // which auto play commands the original had (js/skins/classic/ui.js autoPlayOwn; Jake, 5 Dec 2026: only the versions that had it): 5.0.5's
@@ -3523,6 +3536,10 @@ Object.defineProperties(E.RULESETS.original, Object.fromEntries(Object.entries({
   // CONFIRMED (0x1005cf10, FUN_10024ad0, FUN_10024d10; docs/status-505.md, item 44): Build Ships, Organize Fleets, the Radical cards, a battle, You Won and You Lost shut
   // by themselves 600 seconds after they open, or after Auto Play's seconds; and Auto Play waits while a window is open (the count at 0x100ef750, FUN_10066260)
   okAfter: { secs: 600, ends: true, opened: true, windows: ['build', 'organize'] }, autoTimed: true,
+  // CONFIRMED (seen running, 25 Dec 2026: private repo audit/mac-5.0.5/autoplay-ends-2026-12-25): Auto Play plays on after a win and after a loss; only its own window, and
+  // "Turn Off When Something Interesting Happens", write the switch (prefs +4: FUN_1005ec40, FUN_100659ec), not the reports' actions (FUN_10060580)
+  autoEnds: { win: 'plays', lost: 'plays' },
+  autoStops, reportIs,
   // CONFIRMED (docs/status-505.md, item 38): what people type to each other (js/chat.js; the strip, js/skins/mac5/screen.js). A line as each program
   // shows it (FUN_10050fd0, "%s (to %s): %s"; the writer reads "You"), 191 characters.
   typedChat: { max: 191, groups: true, netOnly: false, say: vocal505,

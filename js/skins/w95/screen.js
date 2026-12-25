@@ -318,6 +318,28 @@ function fleetRow(g, f) {
   const d = ds[0], T = H().TYPES[d.type]; if (!T) return H().fleetText(g, f);
   return n === 1 ? `one ${d.name} (${d.W}/${d.S}) ${T.name}` : `${n} ${d.name} (${d.W}/${d.S}) ${T.name}s`;
 }
+// The main window's keys (FUN_0040c1b7, FUN_0040d40e; FUN_00413aaf goes through the list box): Tab and the down arrow the next of your fleets at the planet, Shift+Tab and the
+// up arrow the one before, round and round, with a click; Return and Space the next report (FUN_004709ca); the full stop (WM_CHAR 0x2e, not the Delete key) marks
+// the fleet for scrap, or takes the mark off, as Ships > Scrap Current Fleet (FUN_00419a52). No letters: none of the program's eight WM_CHAR handlers picks a planet. (With fewer than two fleets Tab is the page's.) Read 25 Dec 2026
+document.addEventListener('keydown', (e) => {
+  const t = e.target; if (!W95ON() || e.defaultPrevented || e.ctrlKey || e.metaKey || e.altKey || !['Tab', 'ArrowDown', 'ArrowUp', 'Enter', ' ', '.'].includes(e.key)) return;
+  const a = A(), g = a.G; if (a.UI.modal || document.querySelector('.scrim, .dropdown.open, #handover:not([hidden]), #titlescreen:not([hidden])')) return;
+  const onCard = !!(t && t.closest && t.closest('#msg .card')); if (t && t !== document.body && !onCard) return; // (a field or a button that has the keyboard keeps it)
+  const take = () => { e.preventDefault(); e.stopImmediatePropagation(); };
+  if (e.key === 'Enter' || e.key === ' ') { if (onCard) return; const c = document.querySelector('#msg .card:not(.waiting):not(.end)'); if (c) { take(); c.click(); } return; }
+  if (e.key === '.') { const f = a.curFleet(); if (f && f.star != null && f.to == null && !g.over) { take(); a.toggleScrapFleet(f); } return; }
+  const fs = a.UI.sel != null ? a.fleetOrder(g.fleets.filter(f => f.owner === a.ME && f.star === a.UI.sel && f.to == null)) : [];
+  if (fs.length < 2) { e.stopImmediatePropagation(); return; }
+  const back = e.key === 'ArrowUp' || (e.key === 'Tab' && e.shiftKey), i = Math.max(0, fs.findIndex(f => f.id === a.UI.selFleet));
+  take(); a.UI.selFleet = fs[(i + (back ? fs.length - 1 : 1)) % fs.length].id; a.Sound.play(7001); a.renderPanel(); a.draw();
+  const L = document.querySelector('.w95flist'), r = L && L.querySelector('.row.sel'); if (r) { const R = r.getBoundingClientRect(), B = L.getBoundingClientRect(); if (R.top < B.top || R.bottom > B.bottom) r.scrollIntoView({ block: 'nearest' }); }
+}, true);
+// (a bar moved by the arrows keeps the keyboard: the shared bar's redraw takes it away, js/skins/classic/ui.js)
+document.addEventListener('keydown', (e) => {
+  const t = e.target; if (!W95ON() || !/^Arrow/.test(e.key) || !t || !t.getAttribute || t.getAttribute('role') !== 'slider' || (t.closest && t.closest('.scrim'))) return;
+  const name = t.getAttribute('aria-label'), again = () => { if (t.isConnected || document.activeElement !== document.body) return; const n = [...document.querySelectorAll('[role=slider]')].find(x => x.getAttribute('aria-label') === name && !x.closest('.scrim')); if (n) n.focus({ preventScroll: true }); };
+  setTimeout(again, 0); setTimeout(again, 50);
+}, true);
 function fleetPanes() {
   const a = A(), g = a.G, sid = a.UI.sel, s = sid != null ? g.stars[sid] : null;
   const here = s ? a.fleetOrder(g.fleets.filter(f => f.star === s.id && f.to == null && f.owner === a.ME)) : [];

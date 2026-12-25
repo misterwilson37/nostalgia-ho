@@ -454,3 +454,7 @@ html.mac301 .dl20 input[type=radio] { appearance: none; -webkit-appearance: none
   outline: none; box-shadow: none; background: transparent url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' shape-rendering='crispEdges'%3E%3Cpath d='M4 0h4v1H4zM2 1h2v1H2zM8 1h2v1H8zM1 2h1v2H1zM10 2h1v2h-1zM0 4h1v4H0zM11 4h1v4h-1zM1 8h1v2H1zM10 8h1v2h-1zM2 10h2v1H2zM8 10h2v1H8zM4 11h4v1H4z'/%3E%3C/svg%3E") no-repeat 0 0; }
 html.mac301 .dl20 input[type=radio]:checked { background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' shape-rendering='crispEdges'%3E%3Cpath d='M4 0h4v1H4zM2 1h2v1H2zM8 1h2v1H8zM1 2h1v2H1zM10 2h1v2h-1zM0 4h1v4H0zM11 4h1v4h-1zM1 8h1v2H1zM10 8h1v2h-1zM2 10h2v1H2zM8 10h2v1H8zM4 11h4v1H4zM4 3h4v1H4zM3 4h6v4H3zM4 8h4v1H4z'/%3E%3C/svg%3E"); }
 html.mac301:is(.os-system7, .os-system75) .dl20 label:has(> input[type=radio]:first-child) { padding-left: 2px; }
+/* (the bars' sliders for the keyboard and a screen reader, keyBars301: nothing to see but the ring; the pointer goes through to the canvas) */
+.box.kbars301 { position: relative; }
+.kbar301 { position: absolute; pointer-events: none; outline: none; background: none; }
+.kbar301:focus-visible { outline: 2px solid #06f; outline-offset: 0; }

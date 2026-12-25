@@ -12,6 +12,8 @@ Sources (private repo `nostalgia-ho-sources`):
 - Decompile: `decompiled/mac-3.0.1/` (`all.c`, `c/<segment>/<address>-<routine>.c`, `asm/`, `index.tsv`; remade 16 Nov 2026).
   Mac 2.0.1's is `decompiled/mac-2.0.1/`, for side-by-side reading of a routine that changed.
 
+**25 Dec 2026, the keys on the map:** typing a planet's name picks it (KeyPlanet @1504a0: seven letters, a new start after two seconds), Tab and the arrows go through your fleets there (TabThroughFleets @15102e), Return and Space turn the reports (KeyTheHo @180fcc). Read in the code, not tried in the running program; the remake had only 2.0.1's, and none here. The remake's own: the spending bars can be reached and moved from the keyboard. `tools/keys-check.js`.
+
 ## What is left (inventory, 7 Dec 2026; each item checked against the code that day; keep it current)
 
 Done 25 Dec 2026: in colour the chosen picture in Surrender, Give and Send Message keeps its colours (LDEF 1001); the hidden designs come at weapons and shields 10 (range 10 up) and 13 (13 up) (`DrawShipPicture` @1346ea), not at 1.2's 12 and 15; the ship lists and Organize were right already (capture 065 to the pixel).
