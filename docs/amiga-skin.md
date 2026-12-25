@@ -583,7 +583,8 @@ own pens:
   File fields, OK, Volumes, Parent and Cancel (asl.doc; AROS `asl/filereqhooks.c` has the same
   gadgets), in English, as 2.0's asl had no locale. Spiel öffnen and Datei → Öffnen... open
   it; its file is the galaxy this browser keeps, and Volumes stands for the disks (the
-  browser's file picker).
+  browser's file picker). Its close gadget closes it (until 25 Dec 2026 the title lay over the gadget and a press went to the title: found by
+  `real-play`, which shared made answer the Amiga's questions in 0db57957).
 
 Sources: the program (above); the AmigaOS 2.0/3.x include files and the RKRM Libraries' rules
 as reimplemented and commented in AROS (`compiler/include/intuition/screens.h`,
