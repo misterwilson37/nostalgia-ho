@@ -2545,8 +2545,9 @@ function nameStarAmiga(f, { inp }) {
   const sync = () => { okB.disabled = !inp.value.trim(); }; inp.addEventListener('input', sync); sync();
   f.classList.add('am-nstar');
   f.append(frame('am-nsframe'), el('span', { class: 'am-nslabel' }, w('nameStarAsk')), inp, okB, cancel);
-  // (the window's title: the classic page opens it without one when a skin lays it out)
-  requestAnimationFrame(() => { const t = f.closest('.win') && f.closest('.win').querySelector('.wtitle'); if (t && !t.textContent.trim()) t.prepend(document.createTextNode(w('nameStarTitle'))); setTimeout(() => inp.focus(), 30); });
+  // (the window's title: the classic page opens it without one when a skin lays it out; put in the title's own span, placed as every
+  // window's title is: loose, it sat a row high, won21-name-star.png, 25 Dec 2026)
+  requestAnimationFrame(() => { const t = f.closest('.win') && f.closest('.win').querySelector('.wtitle'); if (t && !t.textContent.trim()) { const sp = t.querySelector(':scope > span'); if (sp) { sp.textContent = w('nameStarTitle'); t.parentNode.classList.remove('notitle'); } else t.prepend(document.createTextNode(w('nameStarTitle'))); } const W = f.closest('.win'); if (W) { pinLabels(W); dotPhase(W); } setTimeout(() => inp.focus(), 30); });
   return 'am-win am-wnstar';
 }
 // "Neuer Spielstand wird gespeichert" over the star panel, with "Speichern der Galaxis" and a red bar with its

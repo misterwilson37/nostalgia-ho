@@ -1227,8 +1227,11 @@ html.amiga .win.am-wnstar { width: calc(224 * var(--u)); height: calc(146 * var(
 html.amiga form.am-nstar { position: absolute; inset: 0; margin: 0; padding: 0; }
 html.amiga form.am-nstar > * { position: absolute; margin: 0; }
 html.amiga .am-nsframe { left: calc(16 * var(--u)); top: calc(8 * var(--v)); width: calc(184 * var(--u)); height: calc(112 * var(--v)); }
-html.amiga .am-nslabel { left: calc(38 * var(--u)); top: calc(18 * var(--v)); white-space: nowrap; }
-html.amiga form.am-nstar .am-nsfield { left: calc(61 * var(--u)); top: calc(42 * var(--v)); width: calc(90 * var(--u)) !important; height: calc(16 * var(--v)); }
+html.amiga .am-nslabel { left: calc(38 * var(--u)); top: calc(19 * var(--v)); white-space: nowrap; }
+/* (the field 87 x 19 at (62, 43), framed as the program's string gadgets, white then black at the left and top, the other way at the right and
+   bottom, the cursor 5 in; the prompt a row lower: the English 2.1 on the emulator, won21-name-star.png, 25 Dec 2026) */
+html.amiga form.am-nstar .am-nsfield { left: calc(62 * var(--u)); top: calc(43 * var(--v)); width: calc(87 * var(--u)) !important; }
+html.amiga.os-workbench .am-win.am-wnstar .wbody form.am-nstar > input.am-nsfield.am-field { height: calc(19 * var(--v)) !important; line-height: calc(13 * var(--v)) !important; min-height: 0 !important; box-sizing: border-box !important; padding: calc(3 * var(--v)) 0 0 calc(5 * var(--u)) !important; border: 0 !important; background: var(--am-grey) !important; box-shadow: inset calc(2 * var(--u)) 0 0 #fff, inset 0 calc(1 * var(--v)) 0 #fff, inset calc(-2 * var(--u)) 0 0 #000, inset 0 calc(-1 * var(--v)) 0 #000, inset calc(4 * var(--u)) 0 0 #000, inset 0 calc(2 * var(--v)) 0 #000, inset calc(-4 * var(--u)) 0 0 #fff, inset 0 calc(-2 * var(--v)) 0 #fff !important; }
 html.amiga form.am-nstar .am-btn { top: calc(88 * var(--v)); width: calc(70 * var(--u)); height: calc(20 * var(--v)); }
 html.amiga form.am-nstar .am-nsok { left: calc(32 * var(--u)); } html.amiga form.am-nstar .am-nscancel { left: calc(114 * var(--u)); }
 
