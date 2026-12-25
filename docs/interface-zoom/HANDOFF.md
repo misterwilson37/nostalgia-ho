@@ -112,7 +112,7 @@ colours: yours blue; not fully fuelled a navy line over a dull lower part; old p
 1. **Planet-size patch: DONE (the patch fix `planetUnits`).** See the section below.
 2. **Build limit: DONE (a modern convenience).** See below.
 3. **Vector dots: DONE as a patch fix, `vectorDots`.** See the section below.
-4. **The Fleets box's cut-off text: DONE as a patch fix, `fleetsBoxFits`** (`docs/fixes.md` item 6, `fleetNode` in `js/skins/ios/ui.js`, translations in the four
+4. **The Fleets box's cut-off text: DONE as a patch fix, `fleetsBoxFits`** (taken out 25 Dec 2026: the app doesn't cut it, `docs/fixes.md`) (`docs/fixes.md` item 6, `fleetNode` in `js/skins/ios/ui.js`, translations in the four
    `js/ui-text-notes-*.js`). Reproduced on the original (one fleet: the list's content 156 px, 95 visible). Patched, the box is as tall as the whole list (title strip,
    content, bottom gap; measured by letting the list take its content's height), up to the app's 250 pt, and scrolls only past that. Unpatched is unchanged: I could
    not check from the code how much cutting the app itself did. The name's big type is the app's design (fitted to the item's 100 pt); Interface size shrinks the box.

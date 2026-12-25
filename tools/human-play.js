@@ -105,7 +105,7 @@ function pageHelpers() {
       const G = load(), cv = document.querySelector('#map'), r = cv.getBoundingClientRect();
       // (the skin's own view, as its fit() left it: HOVIEW; it fits the stars' extent since 20 Nov 2026, no longer the galaxy's rectangle)
       const v = window.HOVIEW().view, s = v.s, ox = v.ox, oy = v.oy;
-      const st = G.stars[sid], x = ox + st.x * s, y = oy + st.y * s;
+      const st = G.stars[sid], x = ox + st.x * s, y = oy + ((window.HOTHEME || {}).mapUp ? G.H - st.y : st.y) * s;
       const out = { x: r.left + x, y: r.top + y };
       if (fid != null) {
         const ps = Math.max(18, Math.min(52, s * 0.9)), w = Math.max(13, Math.min(18, ps * 0.36));

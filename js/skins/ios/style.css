@@ -442,7 +442,8 @@ html.skin-ios .ios-fd.ios-fdnode { right: auto; transform: none; }
 html.skin-ios .ios-fd.ios-fdnode .ios-fdt, html.skin-ios .ios-fd.ios-fdnode .ios-fdx { display: none; }
 html.skin-ios .ios-fd.ios-fdnode .ios-fdl { top: calc(var(--gap) * var(--pt)); }
 /* no line over the list: FleetMovementDialog and FleetMovementMenu draw none (the page's star box's border, kept for the star box itself) */
-html.skin-ios .ios-fd .fleets { border-top: 0; }
+html.skin-ios .ios-fd .fleets { border-top: 0; margin-top: 0; } /* (the page's own 8 pixels over a list pushed the last fleet's Fuel line out of the box; beside the running app, 24 Dec 2026) */
+html.skin-ios .ios-fd .frow.ios-frow:last-child { margin-bottom: 0; } /* (the rows are 8 points apart: none after the last) */
 
 /* the iPad's star information (starInfo in ui.js: -[StarInfoLayer init] 0x1000188c0): units are the layer's points, --sk pixels each */
 html.skin-ios .ios-si { position: fixed; z-index: 3; /* (in .ios-mapui, under the sidebar (4): the star information is the map's child (MapLayer init 0x10000d50c), and the map is under the containers (MainGameScene init 0x10000c734 adds it first); until 9 Dec 2026 it sat in .ios-ui, whose own z 6 put it over the sidebar all the same) */ pointer-events: none; font-family: var(--appfont, Arial, Helvetica, sans-serif); color: #00ff00; }
