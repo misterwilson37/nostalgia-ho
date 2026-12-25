@@ -143,7 +143,7 @@ function build(G, kind, R0, keptYear) {
     const mine = G.fleets.filter(f => f.owner === p.id && HO.fleetCount(f) > 0).reverse(), F = [], fk = []; // (newest first; satellites after the rest, NewFleet @110004)
     for (const f of mine.filter(f => !f.sat).concat(mine.filter(f => f.sat))) for (const did in f.ships) { // (one design a fleet)
       const d = L.find(x => x.id === +did), n = f.ships[did]; if (!d || !(n > 0)) continue;
-      const stops = (f.to != null ? [f.to] : f.dest != null ? [f.dest] : []).concat(f.path || []), r = [L.indexOf(d), n, Math.max(0, Math.round(d.R - f.fuel)), d.type === 'colony' && f.colonists > 0 ? 1 : 0, f.scrap301 ? 1 : 0, f.to != null ? -1 : f.star, -1, 0, 0, -1, 0, 0, 0];
+      const stops = (f.to != null ? [f.to] : f.dest != null ? [f.dest] : []).concat(f.path || []), r = [L.indexOf(d), n, Math.max(0, Math.round(d.R - f.fuel)), d.type === 'colony' && f.colonists > 0 ? 1 : 0, f.scrap301 ? 1 : 0, f.to != null ? -1 : f.star, -1, 0, 0, -1, 0, 0, f.sat && f.lost20 || 0];
       if (stops.length) { // (GiveFleetPath @110d56: the next star, this leg, its turns, the last star, the whole way and its turns)
         const turns = (x) => Math.ceil(x / d.V - 1e-9), leg = f.to != null ? Math.round(f.dist) : HO.starDist(G, f.star, stops[0]); let way = leg, tt = f.to != null ? Math.max(1, turns(f.dist - f.prog)) : turns(leg); r[8] = tt;
         for (let k = 1; k < stops.length; k++) { const x = HO.starDist(G, stops[k - 1], stops[k]); way += x; tt += turns(x); }
@@ -329,8 +329,17 @@ async function write(G, opts = {}) {
 // Windows deciphers all but the last whole word of the memory block it is in (FUN_1050_26e4: GLOBALSIZE, 32 bytes at a time), so what DOS left plain at the end is scrambled: a player's last budget row (+0x2c, its star),
 // when the rows are full and odd; their last fleet (+0x16, +0x18), when the list is full; the last star's view and the end of its name. clean: the same file with nothing scrambled (js/rules-dos.js FIXES20 dosFile)
 function asWindows(u, clean) {
-  if (!HO2.is(u) || HO2.from(u) !== 'dos') return u; const c = HO2.chunks(u);
-  if (!clean) for (const k in c) { const m = /^(GLX|PLR|FLT|VUE)(\d+)$/.exec(k); if (!m) continue;
+  return !byDos(u) ? u : misread(u, clean ? [] : null);
+}
+// the same for a file both programs have written in (a network of DOS and Windows PCs, 25 Dec 2026): each record by its own length, Windows' being whole blocks already; who: only these players' records (their numbers in the file), as
+// the Windows PC reads its own person's before DOS works the turn out; nobody given, all of it
+// has DOS written any of it? (Windows' records are whole blocks of 32 bytes)
+function byDos(u) {
+  const f = HO2.from(u); if (f !== 'win31') return f === 'dos'; const c = HO2.chunks(u); return Object.keys(c).some(k => /^(PLR|FLT|VUE)/.test(k) && c[k].length % 32);
+}
+function misread(u, who) {
+  const c = HO2.chunks(u);
+  for (const k in c) { const m = /^(GLX|PLR|FLT|VUE)(\d+)$/.exec(k); if (!m || (who && !who.includes(m[2] - 1000)) || (m[1] === 'GLX' && c.glxWin)) continue;
     const d = c[k], id = +m[2], key = (0x29bd5e3a - (id >= 1000 ? id - 1000 : 0) * 0x3d2) >>> 0, p = d.length % 4 ? d.length - d.length % 4 : d.length - 4, room = d.length + 31 & ~31;
     if (p >= 0 && p < room - 4) for (let i = p; i < d.length; i++) d[i] ^= key >>> 8 * (i - p) & 255;
     if (m[1] === 'PLR') { const n = d.readInt16LE(0x20), st = d.readInt16LE(0xec0 + 48 * (n - 1) + 44); if (n > 0 && (st < -2 || st >= c.GLX1.readInt16LE(2))) d.dv.setInt16(0x20, n - 1, true); } } // (a row for no star: gone with the first turn)
@@ -338,11 +347,11 @@ function asWindows(u, clean) {
 }
 // what Windows loses of a DOS file: { homes: planets (the last row is the home's), sats: people's satellites not counted, star: the last star's name as it reads it }, or null
 function dosLoses(u) {
-  if (!HO2.is(u) || HO2.from(u) !== 'dos') return null; const a = HO2.chunks(u), b = HO2.chunks(asWindows(u)); let homes = 0, sats = 0, rows = 0;
+  if (!byDos(u)) return null; const a = HO2.chunks(u), b = HO2.chunks(asWindows(u)); let homes = 0, sats = 0, rows = 0;
   for (let i = 1000; a['PLR' + i]; i++) { const P = a['PLR' + i], Q = b['PLR' + i], n = P.readInt16LE(0x20), o = 0xec0 + 48 * (n - 1) + 44, F = a['FLT' + i], E = b['FLT' + i]; if (n > 0 && Q.readInt16LE(0x20) < n) { rows++; if (P.readInt16LE(o) >= 0) homes++; }
     for (let k = 0; F && i - 1000 >= a.GMS1.readInt16LE(6) /* (a computer writes the mark anew as it plans) */ && k < P.readInt16LE(0x24); k++) if (P.readInt16LE(0x44 + 56 * F.readInt16LE(26 * k)) === 3 && F.readInt16LE(26 * k + 24) !== E.readInt16LE(26 * k + 24)) sats += F.readInt16LE(26 * k + 2); }
   const o = 0x3a + 33 * (a.GLX1.readInt16LE(2) - 1) + 24, name = (c) => { const x = c.GLX1, e = x.indexOf(0, o); return x.str(o, e < 0 || e > o + 9 ? o + 9 : e); }, star = name(a) !== name(b) ? name(b) : null;
   return rows || sats || star ? { homes, sats, star, rows } : null;
 }
-return { KINDS, keep, kept, write, build, asWindows, dosLoses };
+return { KINDS, keep, kept, write, build, asWindows, misread, dosLoses };
 });

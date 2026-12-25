@@ -26,7 +26,7 @@ the calls and the Mac 2.0.1 namesake of `docs/coverage-20.md` with its mac201 st
 ## Which skin shows it
 
 The remake has one 2.0 skin for DOS and Windows 3.1: `dos` (`js/skins/dos`), with the OS looks `dos` and `win31` (`js/os/win31.css`). It is built from the DOS program's pictures and screens; the
-Windows build's own windows (its DIALOG templates: `resources/dialogs.txt`) were not rebuilt. So today the Windows look is the DOS skin's screens in a Windows 3.1 frame: every open row is a window or
+Windows build's own windows (its DIALOG templates: `resources/dialogs.txt`) were not rebuilt then. (History: they have been since, `js/skins/dos/win31/`, 24 of the 27 screens: `docs/status-win31.md`.) So at the time the Windows look was the DOS skin's screens in a Windows 3.1 frame: every open row was a window or
 control to read from the dialog template and the decompile and build.
 
 ## The Windows dialogs (WINHO.EXE, 33 DIALOG templates; width x height in dialog units)
@@ -355,10 +355,10 @@ the capture with band positions: faces and ships at the capture's pixel, title, 
 **18 MODELESS** is the Tech Spending window (FUN_10f8_01f0: CreateDialog "MODELESS", "Error creating tech window", called at start with the Reports window's FUN_10c0_0344): the main window's
 Tech Spending pane `frame.js` has drawn since chunk 1; compared again with the capture (`cmp-modeless.png`): the same.
 
-**27 PRTDLG, not built.** The File menu of the Windows program has Page Setup… and Print Map… (Ctrl+P); the remake's win31 File menu has neither (the DOS look has no printing; the remake prints
+**27 PRTDLG, not built** (the box was captured 17 Dec 2026, and Page Setup… and Print Map… are in the remake's win31 File menu since, with the program's no-printer alert: `docs/status-win31.md` item 2; the rest is as it was then). The File menu of the Windows program has Page Setup… and Print Map… (Ctrl+P); the remake's win31 File menu has neither (the DOS look has no printing; the remake prints
 nothing). With no printer installed the program shows a message box, "Unable to create printer device context" (`win20-orig-vga16-print-noprinter`); with a printer driver put in (HPPCL.DRV and
 UNIDRV.DLL expanded from the install disks, a LaserJet on LPT1) the Print Manager says the printer is offline; the "Printing" box itself did not show in either, so it is not captured. The tree was
-put back as it was. **3 ALERT_CPIC, 5 ALERT_NOPIC, 2 ALERTBOX:** need a won or lost game or an event message in the emulator: not captured, not built.
+put back as it was. **3 ALERT_CPIC, 5 ALERT_NOPIC, 2 ALERTBOX:** need a won or lost game or an event message in the emulator: not captured, not built (then; the first and the third have been built since, the second is never raised: `docs/status-win31.md`).
 
 ### The chunk plan (the other 31, about five a session)
 

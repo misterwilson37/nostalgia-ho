@@ -691,7 +691,8 @@ Built since: the saved games (several, by creation time; Download for the e-mail
   the small graph opens the History Graph window. CONFIRMED.
 - **The welcome screen** (`-[WelcomeScene ccTouchEnded:withEvent:]` `0x10001e534`): a
   tap on the "Spaceward Ho!" name opens an e-mail (`email`). CONFIRMED (what the
-  e-mail holds wasn't read).
+  e-mail holds wasn't read). **Corrected 24 Dec 2026:** the title never
+  registers for touches (`-[WelcomeScene onEnter]`), so in 1.2.9 the tap does nothing (Jake tried it); only the Saved Games list's hold works.
 - **The saved games screen** (`0x10009ba08`, `0x10009ba60`): holding the "Spaceward Ho!"
   name for more than 3 s calls `showEmail` (a hidden support e-mail; not read).
   CONFIRMED.

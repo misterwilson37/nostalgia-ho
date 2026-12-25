@@ -95,7 +95,7 @@ computers** (`v20dos-orig-skills-dumb.png`: the computer reads Novice, as built;
 
 | Screen | Why it matters | Who |
 |---|---|---|
-| **Event alert without a picture** (template 5, ALERT_NOPIC) | Not built; no capture shows one | Claude or Jake: any game with event messages on |
+| **Event alert without a picture** (template 5, ALERT_NOPIC) | Not built: the program never raises one (no code segment holds any of the alerts 3090-3170: `docs/status-win31.md`) | Nothing |
 | Alert template 2 (ALERTBOX) | Seen: it is Print Map's alert (shot 67), opened by FUN_1008_043f | Done |
 | The **Printing** box (template 27) and **Page Setup** | Captured 17 Dec 2026 in DOSBox with a DeskJet driver (docs/status-win31.md, "What is left" item 2) | Done |
 | The unbuilt part of a build bar in **256 colours** | **Captured 22 Dec 2026** (`win20-orig-256-build-39pct.png`): every second pixel white, the rest in their colours; built, no pixel's white differs | Done |

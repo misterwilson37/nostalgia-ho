@@ -2,8 +2,8 @@
 
 **What is left (inventory, 7 Dec 2026; checked against the code that day; keep it current, and `docs/STATUS.md`'s line with it).**
 The display audit is finished (`node tools/display-audit.js mac201`: 564 routines, 0 gaps; the "7 gaps" further down were closed
-since). The End Turn button in French, German, Turkish and Spanish is done (the Mac's lettering, `p5500-de/fr/tr/es`; found built and checked 9 Dec 2026: this line had said open). Not shown by choice: Identify and
-Join (4000, 4010: a game file shared between machines), Revert To Saved (the remake saves as it goes). The progress line just below
+since). The End Turn button in French, German, Turkish and Spanish is done (the Mac's lettering, `p5500-de/fr/tr/es`; found built and checked 9 Dec 2026: this line had said open). ~~Not shown by choice: Identify and
+Join (4000, 4010: a game file shared between machines)~~ (built 24 Dec 2026 with the password: `docs/game-file-20.md`, "Who is playing"). Not shown by choice: Revert To Saved (the remake saves as it goes). The progress line just below
 is from 16 Nov; read it as history.
 
 **Done (13 Dec 2026): List All Fleets' Go To Fleet.** The original goes to the row's position among your fleets, not to the fleet in
@@ -18,7 +18,7 @@ scans with tesseract and checked against them, the 24 figures cut from them) and
 7.5 MB: text pages 1-bit at 200 dpi, figure pages grey at 150 dpi, covers in colour). It is English only (`HOMANUALS.mac20` in
 `js/help.js`; before, Help opened the DOS 2.0 manual). The hover tips are still the DOS 2.0 manual's texts and now name that manual.
 
-**Progress (comparison with Jake's two real games): 1 fleet arrows done; 2 battle animation done (colour); 3 menus and windows partly done (see below), 4 elimination checked in the code: the original too brings an out player back, nothing to fix. 5 (16 Nov, later) touch drag of a fleet fixed in the Mac skins (it only ran under the DOS frame); alerts and dialogs have the colour Mac's frame (K, L M D bevel, K), the default button's 3-pixel ring and the skin's Chicago 12; the status window (DLOG 7000) matches lost005; the planet's bolt hue is the star owner's weapons tech / 100 (DoBattleStage @d0004, psVar1[0x56] from player + 0x30), as guessed. Not built: the Identify and Join dialogs (Player Entry) and the personalise box (the remake takes names from the account).**
+**Progress (history, 16 Nov; what it calls partly done or not built has been since, the personalise box aside: names come from the account) (comparison with Jake's two real games): 1 fleet arrows done; 2 battle animation done (colour); 3 menus and windows partly done (see below), 4 elimination checked in the code: the original too brings an out player back, nothing to fix. 5 (16 Nov, later) touch drag of a fleet fixed in the Mac skins (it only ran under the DOS frame); alerts and dialogs have the colour Mac's frame (K, L M D bevel, K), the default button's 3-pixel ring and the skin's Chicago 12; the status window (DLOG 7000) matches lost005; the planet's bolt hue is the star owner's weapons tech / 100 (DoBattleStage @d0004, psVar1[0x56] from player + 0x30), as guessed. Not built: the Identify and Join dialogs (Player Entry) and the personalise box (the remake takes names from the account).**
 
 **Provided by PC Games Vault (pcgamesvault.com) and digitized by Britt Dodd.** (Jake, November 2026: credit for everything that came, or could have come, from the Mac 2.0.1 disks, including copies of the same files from elsewhere.)
 

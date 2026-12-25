@@ -33,7 +33,7 @@ without the originals' files. The originals' saves used below are in the private
   since 23 Dec 2026** (`js/ho-mac-save.js`).
 - **In the remake:** a file opened in another version's look asks "This game was saved by Spaceward Ho! 2.0 (Windows 3.1). Play it in that version's own look?" (`askLook`, `js/skins/classic/ui.js`). Its own look
   switches the skin and goes on with the game; This look, or closing the box, opens it where you are. The rules are the file's own either way (`dos` or `amiga`).
-- **Not done: another version's rules** (a 2.0 game carried on by 5.0.5's, say). The file has no such thing as Radical research or a nova, so the remake would have to make them up. **Decided 24 Dec 2026 (Jake):** only between rules that have the same things in them; the groups are in `docs/briefs/saved-games.md`. Not built yet.
+- **Not done: another version's rules** (a 2.0 game carried on by 5.0.5's, say). The file has no such thing as Radical research or a nova, so the remake would have to make them up. **Decided 24 Dec 2026 (Jake):** only between rules that have the same things in them; the groups are in `docs/briefs/saved-games.md`. ~~Not built yet.~~ Built the same day (`js/switch-rules.js`, `node tools/switch-check.js`).
 
 ## The Mac 1.2F's and 2.0.1's saved games (23 Dec 2026, `js/ho-mac-save.js`)
 
@@ -50,7 +50,7 @@ without the originals' files. The originals' saves used below are in the private
 - **Found with it, for every `.HO!` too:** who is out and who has won is told when the player opens the turn, not at End Turn (`CheckEndGame @100702`, the record's +0x40; DOS the same): the remake now adds those reports.
   A game won in an earlier year goes on, as the originals let it (`G.wonFile`).
 - ~~Open: writing one, for the original to open~~ done 23 Dec 2026, next section.
-- ~~3.0.1's (`SH3¶`) files~~ read and written since 23 Dec 2026 ("Mac 3.0.1", below). ~~4.0.5's (`SH4§`)~~ read and written since 24 Dec 2026 ("Mac 4.0.5", below). ~~Open: the remake's own games end at the win~~ they go on since 24 Dec 2026, as the originals' do (`playOn`, `js/engine.js`). **Open:** ~~4.0.1's and~~ (read and written since 24 Dec 2026, "Mac 4.0.1", below) 5.x's written.
+- ~~3.0.1's (`SH3¶`) files~~ read and written since 23 Dec 2026 ("Mac 3.0.1", below). ~~4.0.5's (`SH4§`)~~ read and written since 24 Dec 2026 ("Mac 4.0.5", below). ~~Open: the remake's own games end at the win~~ they go on since 24 Dec 2026, as the originals' do (`playOn`, `js/engine.js`). **Open:** ~~4.0.1's and~~ (read and written since 24 Dec 2026, "Mac 4.0.1", below) ~~5.x's written~~ (written too since 24 Dec 2026, "Mac 5.0.5", below).
 
 ## There and back: Mac 1.2 and 2.0.1, DOS and Windows 2.0 (23 Dec 2026, `js/ho2-write.js`)
 
@@ -216,8 +216,8 @@ So `js/ho-ios-save.js` turns the file into one of 5.0.5's and back, and `js/ho5-
 proved on 5.0.5's own files; every place in the lists against the offsets both apps' decompiles use; 130 of 5.0.5's own files put into this form and back (only the bytes 5.0.5 leaves unset in a ship type differ); and three games begun in the remake under the apps' rules, written, read and
 played on 46 times with every field the same (`node tools/saves-check.js 45 --only=ios`, `--only=android`). In the browser: opened in both looks and in the Mac's, saved again untouched, byte for byte. **Not checked:** a real file, and a real app opening ours.
 
-**Getting a real one (iPhone or iPad).** On the title screen tap the name, "Ho!": a mail opens with every saved game attached, up to 50 (`-[WelcomeScene email]`; it needs Mail set up). It is addressed to the game's makers, so change the address to your own. In the Saved Games
-list, holding "Ho!" for 3 seconds adds "Email game" for one game. The Android app has no such tap. Neither app has a way to bring a file in: it goes in the app's Documents folder with a backup tool.
+**Getting a real one (iPhone or iPad).** Continue opens the Saved Games list; there hold the sideways "Spaceward Ho!" name for more than 3 seconds and let go: each game shows "Email", and a tap mails that one (`-[SavedGameScene ccTouchEnded:withEvent:]`, `emailGame:`; it needs Mail set up, and doesn't check).
+It is addressed to the game's makers, so change the address to your own. (~~On the title, a tap on the name mails them all~~: `-[WelcomeScene email]` is there, but 1.2.9's title never registers for touches, as `-[SavedGameScene onEnter]` does, so nothing happens: Jake tried it, 24 Dec 2026.) The Android app has no such tap. Neither app has a way to bring a file in: it goes in the app's Documents folder with a backup tool.
 
 **Opening one** shows the report that was on the screen, or none when all were read (player +0x15c, `-[TurnMessageLayer updateMessageState]` 0x10001cde0), as 5.0.5; the remake does so in both apps' rules now, where it had put "Welcome back" over the year's reports.
 
@@ -575,7 +575,7 @@ the person wipes out three computers in one turn and plays on, and the person is
 
 ### Two machines in one game (24 Dec 2026)
 
-2.0's network play is a file on a shared disk that every copy looks at. Two emulated machines, each with its own copy of the program and its dice pinned, had one folder between them. The last to end the turn plays it, and the other opens the new year by itself.
+2.0's network play is a file on a shared disk that every copy looks at. Two emulated machines, each with its own copy of the program and its dice pinned, had one folder between them. ~~The last to end the turn plays it~~ Whichever copy first finds everybody done plays the turn: the last to end it, or any copy as it looks at the file at its polling time (`PollNextTurn` @100eaa, Windows `FUN_1050_1216`; read and seen 25 Dec 2026). The other opens the new year by itself.
 `node tools/save-turns.js mac20n dosn win20n amigan` plays them again in the remake: **134 turns, every field exact** (133 until 25 Dec 2026, when the Amiga's game of 2000 came in).
 
 | Program | Game | Turns |
@@ -600,7 +600,18 @@ What it settled:
   holds "Comp 0" too) and the writer puts 0 at +0xc once a game read in 2000 has played on; `anet2` 2000 moved out of `left-out/` (private repo 4f5147bb), 25 of 25 exact
   (24 of 25 with the old reader).
 
-Three starts of the third game are kept but not counted (`left-out/`): a person's orders weren't in the file yet when it was copied, or the game was stopped before that year's end. **Not tried:** the Amiga 2.1's network, a Mac with a PC, a real network's delays (the emulators needed a file server's rule: who writes the file has it alone), and more than two machines.
+Three starts of the third game are kept but not counted (`left-out/`): a person's orders weren't in the file yet when it was copied, or the game was stopped before that year's end. **Not tried:** the Amiga 2.1's network, ~~a Mac with a PC~~ (tried 25 Dec 2026: below), a real network's delays (the emulators needed a file server's rule: who writes the file has it alone), and more than two machines.
+
+**A Mac and a PC in one 2.0 game: the originals can't** (25 Dec 2026, tried in the running programs; pictures in the private repo, `audit/win-2.0/network-dos-2026-12-25/`).
+- The Mac keeps the galaxy in the file's data fork and the players in its resource fork (`ReadGalaxyInfo` @1003d4, `OpenPlayer` @1005aa); a PC keeps everything as chunks in one file, the other byte order round.
+- DOS and Windows 2.0, given a Mac 2.0.1 game: "The Selected File Is Not A Spaceward Ho! Game File."
+- Mac 2.0.1, given a PC's game with a Mac game's type and creator: "Sorry, but this game was created with a newer version of Spaceward Ho!" (it reads the PC's heading as a galaxy). Without the type the Open window doesn't list it.
+- The first Ho! of ours that can is 4.0.5, whose Mac and Windows files are one format: a game on two PCs and a Mac, below ("Windows 4.0.5 on a network").
+
+**DOS and Windows 2.0 in one game** (25 Dec 2026; `node tools/save-turns.js pc20n`). One game file, Rider on one PC and Scout on the other, 37 turns, every field exact. It works in the originals, with one catch, their own:
+- **Windows' misreading of a DOS file (`docs/dos20-findings.md`) strikes in the middle of the game, and it is luck whom it hits.** Each copy writes its records its own way, so when Windows works a turn out after DOS wrote, a player whose budget list is full loses the home world. `mxtwo` 2140: Windows got there first, and the computer Laura lost Calvin. `mxtoo`, the same game from 2160 on with the seats changed: DOS did every turn, and she kept it.
+- What it showed in the remake, all fixed: a DOS file misread with a person's satellites in it **stopped at End Turn** (the scrambled mark was taken for a star's number, since 24 Dec 2026); a star that is a player's only by the galaxy's word is still theirs to defend, so they are the defender in a fight there, and lose that word with the fight (`FUN_1018_0032`, `FUN_1018_260b`; `ghost20` in `js/rules-dos.js`);
+  the scrambled mark is written back; and the question asked when a DOS file is opened in the Windows look is asked for a file both programs have written in, too.
 
 **To run them all again** (no emulator; 178 turns, with one more edited game of 2 and four begun by other versions' rules, `js/switch-rules.js`): `node tools/save-turns.js 12`. 2.0.1, DOS 2.0 and Windows 2.0 have since been compared the same way (24 Dec 2026). The Amiga has not: it gets the same corrections because its code reads the same (`docs/12-findings.md`, "Played back and forth"), not because its turns were compared.
 
