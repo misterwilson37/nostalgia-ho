@@ -152,7 +152,10 @@ function loadImages(done) {
   imgPending = keys.length;
   for (const k of keys) {
     const im = new Image();
-    im.onload = im.onerror = () => { if (--imgPending === 0) done(); };
+    im.onload = () => { if (--imgPending === 0) done(); };
+    // One that doesn't come (a dropped connection) gets a clear pixel in its place: drawImage throws on a broken picture, and the whole map stopped there at every draw.
+    // A canvas, so what asks "complete && naturalWidth" still takes its own way round (tools/broken-picture-check.js; 25 Dec 2026)
+    im.onerror = () => { const c = document.createElement('canvas'); c.width = c.height = 1; IMG[k] = c; if (--imgPending === 0) done(); };
     im.src = A.img[k];
     IMG[k] = im;
   }
@@ -528,6 +531,7 @@ function setupMap() {
   const fingerStar = (e) => { if (!G || G.over || !T.starDrag || !T.starFleet || document.documentElement.classList.contains('skin-ios') || Touch.pts.size || UI.route) return false;
     const s = starAt(ox(e), oy(e)); return s != null && T.starFleet(s) != null; };
   const fingerDot = (e) => { if (!G || G.over || document.documentElement.classList.contains('skin-ios') || Touch.pts.size) return false; const px = ox(e), py = oy(e);
+    if (UI.route && pickStar(px, py) != null) return false; // (planning a route, the star is the next stop: see onDown)
     return (UI.dots || []).some(d => d.mine && !d.sat && !d.transit && px >= d.x - 8 && px <= d.x + d.w + 8 && py >= d.y - 8 && py <= d.y + d.h + 8); };
   cv.addEventListener('pointerdown', guard((e) => { endGlide(); if (T.mouseAsTouch && e.pointerType === 'mouse' && e.button !== 0) return; if (isTouch(e) && (fingerDot(e) || fingerStar(e))) { fingerFleet.set(e.pointerId, fingerDot(e) ? 'dot' : 'star'); onDown(e, 8); return; } isTouch(e) ? Touch.mapDown(e) : onDown(e); })); // guard(): an exception shows the bug report window
   cv.addEventListener('pointermove', guard((e) => fingerFleet.has(e.pointerId) ? onMove(e) : isTouch(e) ? Touch.mapMove(e) : onMove(e)));
@@ -1188,6 +1192,9 @@ function onDown(e, slop) {
   if (!G || (T.mapClickOff && T.mapClickOff())) return;
   cv.setPointerCapture(e.pointerId);
   const px = ox(e), py = oy(e);
+  // While a route is planned (Plan route…) a press on a star is for its next stop, whatever fleet's marker lies over it or beside it, and whatever drag a skin starts from a star: they took
+  // the press, and no stop was added (tools/route-tap-check.js; 25 Dec 2026)
+  if (UI.route && starAt(px, py) != null) { UI.drag = { pan: true, x: px, y: py, sx: px, sy: py, ox: UI.view.ox, oy: UI.view.oy, moved: false }; return; }
   const dot = dotAt(px, py, slop);
   if (dot && dot.mine && !dot.sat && !dot.transit && !G.over) {
     UI.drag = { fleet: dot.f, x: px, y: py, sx: px, sy: py, moved: false, t: performance.now() };

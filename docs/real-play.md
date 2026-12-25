@@ -195,3 +195,12 @@ Firefox: all played to the end, none stuck, no page error, the game the same aft
 
 The lists open in under 0.05 s. Not tested: the black-and-white looks, a phone. A double-click on Windows 4.0.5's clock ends two turns here as in the program: its map window ends the turn at any mouse-up on the clock (FUN_0048b4b8 and the
 drawing routine that follows it). In 3.0.1 the "please wait" window takes the second click.
+
+## A picture that doesn't load, and a route's star beside a marker (25 Dec 2026, Crossover 33 and 29)
+
+- **A broken picture stopped the whole map** at every draw (`drawImage` throws on it): made to happen in 9 of 12 looks (classic, cozy, 1.2, 2.0.1, DOS, Amiga, w95, 5.0.5, iOS) by refusing one picture
+  at a time. `loadImages` (`js/skins/classic/ui.js`) now puts a clear pixel in its place, so every look draws the rest. `tools/broken-picture-check.js`: 14 looks in Chromium, 4 to 6 pictures each,
+  and classic, 1.2 and w95 in Firefox, 2 each. Pictures a skin loads itself (5.0.5's sheet, 1.0's) are not covered by it.
+- **Plan route added no stop** when the star pressed lay under or beside a waiting fleet's marker: the marker took the press, by finger and by mouse, in every look with markers; and in 3.0.1's and
+  4.0.5's own rules (mac3c tried), whose fleets are dragged from their star, the mouse added none of the stars tried. While a route is planned, a press on a star is now for its stop (`onDown`,
+  `fingerDot`); a marker with no star under the press works as before, and with no route nothing changed. `tools/route-tap-check.js`: 13 looks, finger and mouse, Chromium. Not tried: the Palm.
