@@ -638,7 +638,7 @@ const G0 = {
     }).sort((a, b) => a.at - b.at || (a.id < b.id ? -1 : 1))), e => { if (onErr) onErr(e); });
   },
   // o: { seat, to, uids (who it is for, this account among them), text, turn }
-  sendChat: (id, o) => withSdk(F => F.addDoc(F.collection(S.db, 'games', id, 'chat'), { uid: needUser().uid, seat: o.seat | 0, to: o.to | 0, for: [...new Set(o.uids)], text: String(o.text).slice(0, 191), turn: o.turn | 0, createdAt: F.serverTimestamp() })
+  sendChat: (id, o) => withSdk(F => F.addDoc(F.collection(S.db, 'games', id, 'chat'), { uid: needUser().uid, seat: o.seat | 0, to: o.to | 0, for: [...new Set(o.uids)], text: String(o.text).slice(0, 240), turn: o.turn | 0, createdAt: F.serverTimestamp() })
     .catch((e) => { if (e && e.code === 'permission-denied') throw fail('That line couldn’t be sent: the game’s server doesn’t take chat yet.'); throw e; })),
   // this account's own lines, taken away: those named (ids), or all it wrote in the game (nothing to do under rules that have no chat)
   dropChat: (id, ids) => withSdk((F) => {

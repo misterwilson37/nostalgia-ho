@@ -360,7 +360,7 @@ it says so on every page; Leave takes it off the list.
   (a seat), for the turn the card is on; never changed; deleted only once the turn is
   played.
 - `games/{id}/chat/{id}`: read only by the players in its `for`, and its writer; created by a
-  player with a seat as themselves, for players of the game, 1 to 191 characters, the time the server's; never
+  player with a seat as themselves, for players of the game, 1 to 240 characters (4.0.5's line; 5.0.5's own field stops at 191), the time the server's; never
   changed; deleted by its writer.
 - `games/{id}/joins/{uid}`: the player's own, with the card's code, while in the lobby;
   read by the player and the members.
