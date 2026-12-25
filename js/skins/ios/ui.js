@@ -1114,7 +1114,9 @@ function sidebar(box, parts) {
     if (b) { const c = b.cloneNode(true); const cc = c.querySelector('.chg'); if (cc) cc.remove(); val = c.textContent.trim(); }
     const m = /^(.*?)\s*(\(Int: .*\))$/.exec(val); if (m) { val = m[1]; change = m[2]; } // the savings line carries the interest ("(Int: $11K)")
     // (a ruleset that keeps the interest on a line of its own: the app's box has three lines, so it goes where the app has it, not over the metal)
-    if (kv.getAttribute('data-help') === 'interest' && rows[0]) { const sh = HO.RULESETS.ios.interestShort, n = parseInt(val.replace(/[^\d-]/g, ''), 10); rows[0].lastChild.textContent = /Int: /.test(val) ? val : `(Int: $${sh && !isNaN(n) ? sh(n) : val})`; continue; }
+    const sav = rows.find(r => r.getAttribute('data-help') === 'savings') || rows[0]; // (1.2 and 2.0 have the metal first)
+    if (kv.getAttribute('data-help') === 'interest' && m) { if (sav) sav.lastChild.textContent = change; continue; } // (3.0.1's and Mac 4.0.5's line is the whole "(Int: $4K)")
+    if (kv.getAttribute('data-help') === 'interest' && sav) { const sh = HO.RULESETS.ios.interestShort, n = parseInt(val.replace(/[^\d-]/g, ''), 10); sav.lastChild.textContent = /Int: /.test(val) ? val : `(Int: $${sh && !isNaN(n) ? sh(n) : val})`; continue; }
     rows.push(UIEl('div', 'ios-inrow' + (kv.classList.contains('neg') ? ' neg' : ''), { 'data-help': kv.getAttribute('data-help') }, UIEl('span', 'l', null, lab), UIEl('span', 'v', null, val), UIEl('span', 'c', null, change)));
   }
   const income = UIEl('section', 'ios-income', null, ...rows);
@@ -3218,6 +3220,9 @@ function openSingleShip(flow, cls, index) {
   const debtLab = bLabel(miscS(158), gd.f, 20, Y[4], 0, 0.5, '#fff'); dlg.append(debtLab);
   const debt = sliderArray({ width: 60, arrows: false, words: [miscS(159), miscS(160)], change: () => { updateDebt(); } }); debt.min = 0; debt.max = 1; debt.setValue(0);
   dlg.append(put(debt.el, W / 2 - 10, Y[4], 1, 0.5));
+  // (Allow Debt is 5.0.5's, the Palm's and the apps' choice: rs.turn505, rs.allowDebt. Every other ruleset buys down to the borrowing limit, whatever the window, so there the row is
+  // left out and the debt counted: a 3.0.1 game starts with no savings, and Build offered nothing on its first turn)
+  if (!queueMode && !(HO.rules(G).turn505 || HO.rules(G).allowDebt)) { debt.setValue(1); debtLab.style.display = debt.el.style.display = 'none'; }
   if (queueMode) { debtLab.style.display = debt.el.style.display = 'none'; L.dlg.classList.add('ios-remake'); L.dlg.setAttribute('data-remake', 'queue'); } // (a queued ship is paid for over the turns: nothing to borrow now)
   const nl = bLabel(miscS(157), gd.f, 20, Y[5], 0, 0.5, '#fff'); dlg.append(nl);
   const bs = sliderArray({ width: (W - 40) / 2 * 0.5 * 1.25, change: () => updateCosts() });
