@@ -80,6 +80,13 @@ Not the same, by choice or left:
   The private repo's `audit/mac-3.0.1/autoplay-2026-12-24/`; `node tools/autoplay-check.js`.
 - ~~a saved game written afresh, without the original's file beside it, lost the person's reports~~ done 24 Dec 2026 (4.0.5's too); and the first End Turn's "play alone, or wait for more humans" (header +6) goes
   into the file and comes back (`tools/saves-check.js`).
+- ~~an alert whose words don't fit the program's box comes up in the page's plain window~~ done 25 Dec 2026 (`node tools/alert-box-check.js`). None of 3.0.1's or 4.0.5's own lines is too long for it; only French, and 1.2's words in these looks, were:
+  - **3.0.1F has its own places** (DLOG 6140 and 6141, ALRT 3020, 3030, 3180, 3280, 3330, 3410, 5040 to 5051): the same windows with taller texts, the picture and OK lower. A French game now takes them, with 3.0.1F's words, and so do words too long for
+    the English box. (From the resources; 3.0.1F has not been run.)
+  - since 24 Dec the program's box had shown these alerts in English in every language; they are in the game's language again where the remake has the words.
+  - **You Won and You Lost had no picture in black and white** (2.0.1's and 4.0.5's looks too): the odd ids are the ones for fewer than 16 colours (@161f7c, @161faa), and the remake had them the other way round.
+  - **Open:** the other windows 3.0.1F lays out anew (22 DLOGs, Preferences and Build a Ship among them) still have the English places in a French game; and fourteen of 3.0.1's alerts, with 4.0.5's "already ended your turn", have no German, Turkish or Spanish words
+    yet (they show in English): `docs/301fr-findings.md`, "The windows' places".
 
 **(a2) Done but for the items below (21 Dec 2026):** 3.0.1's other dialogs set against their captures for that pixel. Fixed, each checked by a black-pixel diff
 at 1x against the capture (`js/skins/mac12/panel.css`, `ui.js`):

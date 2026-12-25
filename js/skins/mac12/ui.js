@@ -679,14 +679,17 @@ const ALERTS20 = {"128":[432,160,[["b",[123,312,143,402],"OK"],["t",[13,84,45,40
 // abandon question (5060 "Qu'elles meurent!"), "Merci de baptiser…" (3040), eliminated (5050), as Jake's captures 025, 081 and 165 show them.
 // English, which 1.2 never had, takes 2.0.1's (ALERTS20).
 const ALERTS12 = {"128":[432,160,[["b",[123,312,143,402],"OK"],["t",[13,84,45,406],"Désolé, ^0 requiert les éléments suivants:"],["t",[58,110,74,380],"• ^1 CPU ou davantage"],["t",[74,110,90,380],"• System ^2 ou plus"],["t",[90,110,106,380],"• ^3"]]],"2000":[230,172,[["b",[143,91,163,220],"Return To Finder"],["t",[26,26,128,224],"Sorry, but this is a development version of Spaceward Ho! 2.0 that's past it's prime. To get a newer copy, call Delta Tao Software, Inc. at (408) 730-9336."]]],"3000":[240,228,[["b",[195,169,215,227],"OK"],["t",[39,26,71,227],"^0"],["t",[117,26,149,226],"Fichier: ^1"],["t",[78,26,110,227],"Type erreur: ^2"],["t",[156,26,172,225],"Code erreur: ^3"],["t",[13,77,28,175],"Erreur Fichier"]]],"3001":[237,210,[["b",[182,169,202,227],"OK"],["t",[39,26,71,227],"^0"],["t",[78,26,110,227],"Type erreur: ^2"],["t",[117,26,133,225],"Code erreur: ^3"],["t",[13,78,30,200],"Erreur mémoire"],["t",[143,26,175,226],"Merci de quitter Spaceward Ho! et de recommencer."]]],"3010":[235,159,[["b",[130,169,150,227],"OK"],["p",[78,13,152,87],3020],["t",[12,12,64,228],"Désolé, mais ce n'est pas le bon mot de passe pour “^0”. Merci de réessayer."]]],"3020":[240,149,[["b",[117,169,137,227],"OK"],["t",[13,13,67,237],"Désolée mais cette Galaxie est complète. Aucun Joueur supplémentaire n'est admis."],["p",[65,13,139,87],3020]]],"3030":[232,180,[["b",[143,156,163,214],"OK"],["p",[91,26,165,100],3010],["t",[13,26,77,223],"Désolé, mais Spaceward Ho! 2.0 ne peut lire les fichiers créés avec les versions 1.0 - 1.1.2."]]],"3040":[218,150,[["b",[110,150,130,208],"OK"],["t",[10,10,49,212],"Merci de baptiser votre nouveau modèle de vaisseau."],["p",[60,10,134,84],3020]]],"3050":[218,150,[["b",[110,150,130,208],"OK"],["t",[10,10,59,212],"Merci d'affecter un minimum technologique à votre nouveau modèle."],["p",[60,10,134,84],3020]]],"3060":[301,206,[["b",[162,207,182,265],"OK"],["t",[13,13,80,290],"Désolé, mais le nom que vous venez de taper ne correspond pas à ceux qui sont prévus pour ce jeu. Il est désormais trop tard pour y participer."],["p",[120,17,194,91],3020],["t",[92,13,112,284],"Aviez-vous fait une fraute de fappe?"]]],"3070":[335,210,[["b",[143,223,163,292],"Continuer"],["b",[143,117,163,186],"Attendre"],["p",[117,13,191,87],3020],["t",[14,13,47,327],"^0, tous les Joueurs enregistrés (^1) ont fini leur premier tour. "],["t",[52,13,92,328],"Devons nous continuer le jeu, ou attendre l'arrivée d'autres Joueurs humains?"]]],"3080":[240,200,[["b",[156,169,176,227],"OK"],["p",[104,26,178,100],3020],["t",[13,26,98,232],"Psst! Tous mes Joueurs enregistrés ont fini leur premier tour. J'attends l'accord de l'administrateur du Jeu pour continuer."]]],"3090":[236,132,[["t",[9,14,73,223],"Le système  “^1” de ^0 vient de se révolter et se trouve maintenant sous votre contrôle."],["b",[100,157,120,215],"OK"]]],"3100":[236,132,[["t",[10,14,74,223],"^0 a proposé ^1 unités de métal pour ^2 dollars galactiques."],["b",[100,157,120,215],"OK"]]],"3110":[236,132,[["t",[10,14,74,223],"Vous avez trouvé ^0 unités de métal supplémentaires sur ^0."],["b",[100,157,120,215],"OK"]]],"3120":[236,132,[["t",[9,13,73,222],"Votre flotte ^0 ^1 a bizarrement disparu dans l'hyperespace sur la route de ^2."],["b",[100,157,120,215],"OK"]]],"3130":[236,132,[["t",[10,14,74,223],"^0 s'est transformée en nova.  Tout y a été détruit."],["b",[100,157,120,215],"OK"]]],"3140":[236,132,[["t",[10,14,74,223],"Votre technologie de terraformatage a atteint le niveau ^0."],["b",[100,157,120,215],"OK"]]],"3150":[236,132,[["t",[10,14,74,223],"^0 a placé l'ensemble de ses planètes sous votre contrôle.  "],["b",[100,157,120,215],"OK"]]],"3160":[236,132,[["t",[10,14,74,223],"Vous avez détruit le système ^0, jusqu'à présent contrôlé par ^1."],["b",[100,157,120,215],"OK"]]],"3170":[236,132,[["t",[10,14,74,223],"Vous avez volé la technologie ^0 de ^1.  Votre niveau de technologie est maintenant de ^2."],["b",[100,157,120,215],"OK"]]],"3180":[233,177,[["b",[143,143,163,210],"OK"],["t",[13,13,84,224],"Désolé, votre tour ne peut être sauvé. Bien que vous soyez en année ^0, le Jeu a déjà été mis à jour vers l'année ^1…"],["p",[91,13,165,87],3020]]],"3190":[237,161,[["b",[104,156,124,214],"OK"],["p",[65,26,139,100],3020],["t",[13,26,66,224],"Le jeu a été mis à jour vers l'année ^0. Cliquez sur “OK” pour le prochain tour…"]]],"3200":[234,185,[["b",[143,156,163,214],"OK"],["t",[13,13,93,232],"Désolé, mais le fichier était en service et votre nouveau réglage de jeu automatique n'a pas été pris en compte. Réessayez sous peu."],["p",[104,13,178,87],3020]]],"3210":[335,210,[["b",[143,222,163,299],"Fin du tour"],["b",[143,117,163,194],"Attendre"],["p",[117,13,191,87],3020],["t",[13,13,46,327],"^0,  des Joueurs (^1 sur ^2) n'ont pas encore fini leur tour. "],["t",[52,13,92,328],"Voulez-vous vraiment forcer la fin du tour, ou voulez-vous attendre qu'ils aient fini?"]]],"3220":[238,201,[["b",[154,156,174,214],"OK"],["p",[102,26,176,100],3020],["t",[13,26,84,230],"Désolé, le fichier était en service et le tour n'a pu être marqué \"fini\". Merci de réessayer dans un instant."]]],"3230":[286,190,[["b",[145,188,165,257],"Continuer"],["b",[145,110,165,174],"Attendre"],["p",[99,13,173,87],3020],["t",[12,13,64,269],"^0, voulez-vous jouer seul, ou attendre que d'autres Humains arrivent?"],["t",[64,13,84,264],"(Joueurs de Silicium: ^1)"]]],"3240":[230,182,[["b",[125,156,145,214],"OK"],["t",[4,13,88,218],"Le jeu automatique est arrêté mais votre tour a déjà été marqué \"fini\". La mise à jour va se produire n'importe quand."],["p",[86,13,160,87],3020]]],"3250":[216,137,[["b",[78,143,98,201],"OK"],["t",[13,26,45,211],"Merci de déverrouiller ce disque et de recommencer."],["p",[52,26,126,100],3020]]],"3260":[228,159,[["b",[117,156,137,214],"OK"],["t",[13,13,65,222],"Merci d'entrer non seulement votre nom mais aussi votre adresse."],["p",[65,13,139,87],3020]]],"3270":[227,184,[["b",[156,156,176,214],"OK"],["t",[13,13,102,223],"Le jeu a été mis à jour vers le nouveau tour. Depuis la fin de votre tour vous avez fait des modifications. Elles n'ont pas été sauvées."],["p",[104,13,178,87],3020]]],"3280":[329,258,[["b",[208,182,228,240],"OK"],["p",[182,26,256,100],3020],["t",[13,26,61,320],"Désolé, mais Spaceward Ho! vous autorise seulement 20 modèles de vaisseaux simultanés. "],["t",[64,26,117,318],"Pour créer ce nouveau modèle, recyclez-en d'abord un ancien en cochant la case correspondante de la boîte de dialogue."],["t",[130,26,178,325],"Ce modèle sera détruit lors de la mise à jour du tour, et vous pourrez en créer un autre au prochain tour."]]],"3290":[231,174,[["b",[143,156,163,214],"OK"],["t",[13,13,81,227],"Désolé, mais cette flotte est actuellement en hyperespace et ne pourra être contactée qu'arrivée à destination."],["p",[91,13,165,87],3020]]],"3300":[240,200,[["b",[156,156,176,214],"OK"],["t",[9,13,42,223],"Il n'y a pas de colons sur ce Transport.\r"],["p",[117,26,191,100],3020],["t",[41,13,120,222],"Si vous confirmez votre départ, ceux qui ont débarqué seront récupérés et vous abandonnerez cette planète.\rOu alors attendez un tour..."]]],"3310":[259,249,[["b",[192,156,212,214],"OK"],["t",[14,13,68,252],"Désolé mais il n'y a plus d'informations disponibles sur cette bataille."],["p",[140,13,214,87],3020],["t",[70,13,134,251],"Les rapports de batailles de plus de 500 ans ne sont pas conservés."]]],"3320":[235,192,[["b",[156,156,176,214],"OK"],["t",[13,13,98,224],"Désolé, mais j'étais occupé, et je n'ai pu vous fournir cette information. Soyez assez aimable pour me redemander ça dans un instant."],["p",[104,13,178,87],3020]]],"3330":[240,200,[["b",[171,156,191,214],"OK"],["p",[119,13,193,87],3020],["t",[13,13,61,234],"Désolé, mais cette flotte ne dispose pas d'assez de carburant pour atteindre cette destination."],["t",[61,14,122,233],"Soit dit en passant, il suffisait d'observer l'absence de flèche aux extrémités du trajet..."]]],"3340":[240,200,[["b",[156,169,176,227],"OK"],["p",[104,26,178,100],3020],["t",[13,26,82,228],"Désolé, il y a déjà une Etoile nommée “^0.” Soyons créatifs!"]]],"3350":[240,178,[["b",[143,169,163,227],"OK"],["b",[143,91,163,149],"Annuler"],["t",[13,13,84,231],"Le Jeu que vous venez d'ouvrir a été créé par une version antérieure de Spaceward Ho! Voulez-vous le mettre à niveau?"],["p",[91,13,165,87],3020]]],"3370":[240,200,[["b",[156,169,176,227],"OK"],["t",[13,13,63,229],"Sorry, but this version of Spaceward Ho! is for up to two human players."],["t",[78,13,113,229],"Contact us to get the upgraded 20 player version, if you’d like."]]],"5000":[325,140,[["b",[104,226,124,315],"Enregistrer"],["b",[105,10,124,143],"Ne pas enregistrer"],["b",[105,156,124,214],"Annuler"],["t",[13,78,86,306],"^0, voulez-vous enregistrer les changements effectués avant de clore cette partie?"]]],"5010":[240,200,[["b",[156,156,176,214],"OK"],["p",[117,13,191,87],3020],["t",[13,13,107,230],"^0^1^2^3"]]],"5020":[325,140,[["b",[104,216,124,311],"Enregistrer"],["b",[104,78,124,208],"Ne pas enregistrer"],["b",[200,200,220,258],"Cancel"],["t",[13,78,86,306],"^0, voulez-vous enregistrer les changements effectués avant de mettre à jour le tour?"]]],"5030":[305,234,[["b",[195,234,215,292],"OK"],["t",[13,13,99,297],"Oops! Quelque d'imprévu vient de se produire dans The Ho 2.0. Merci de nous décrire le problème en nous fournissant le maximum d'information sur les circonstances de l'accident."],["t",[104,13,185,295],"^0^1^2^3"]]],"5040":[227,249,[["b",[216,91,236,149],"OK"],["t",[13,13,49,215],"Bravo, vous venez de conquérir la Galaxie!"],["p",[52,39,203,188],3030]]],"5041":[227,249,[["b",[216,91,236,149],"OK"],["t",[13,13,49,215],"Bravo, vous venez de conquérir la galaxie!"],["p",[52,39,203,188],3530]]],"5050":[235,244,[["b",[212,72,232,163],"Bon, ça va…"],["p",[52,39,203,188],3040],["t",[13,13,47,222],"Il est regrettable que vous ayez été éliminé…"]]],"5051":[235,244,[["b",[212,67,232,158],"Bon, ça va..."],["p",[52,39,204,188],3540],["t",[13,13,47,222],"Il est regrettable que vous ayez été éliminé..."]]],"5060":[282,177,[["b",[142,158,163,279],"Qu'elles meurent!"],["b",[143,89,162,150],"Annuler"],["p",[91,13,165,87],3020],["t",[13,13,83,263],"Attention, vous n'investissez pas assez pour soutenir vos colonies. Voulez-vous vraiment les abandonner?"]]],"5070":[232,153,[["b",[104,156,124,214],"OK"],["t",[13,13,64,224],"Désolé, le fichier était en service. Merci de recommencer dans un instant."],["p",[65,13,139,87],3020]]],"5080":[262,153,[["b",[103,171,124,245],"Retourner"],["b",[104,98,124,156],"Annuler"],["p",[65,13,139,87],3020],["t",[5,13,67,257],"Voulez-vous vraiment retourner à une version antérieure du jeu? Toutes les modifications seront perdues."]]],"5090":[228,191,[["b",[143,143,163,201],"OK"],["p",[104,13,178,87],3020],["t",[13,13,83,221],"Désolé, mais ce jeu a été créé avec une version de Spaceward HO que je ne connais pas encore."]]]};
+// 3.0.1F's You Won and You Lost (ALRT 5040 / 5041, 5050 / 5051), its own words and places
+const ALERTS301FEND = {"5040":[227,249,[["b",[216,91,236,149],"OK"],["t",[13,39,49,204],"Bravo, vous venez de conquérir la Galaxie!"],["p",[52,39,203,188],3030]]],"5041":[227,249,[["b",[216,91,236,149],"OK"],["t",[12,39,49,189],"Bravo, vous venez de conquérir la galaxie!"],["p",[52,39,203,188],3530]]],
+  "5050":[235,244,[["b",[212,72,232,163],"Bon, ça va…"],["p",[52,39,203,188],3040],["t",[12,23,46,205],"Il est regrettable que vous ayez été éliminé…"]]],"5051":[235,244,[["b",[212,67,232,158],"Bon, ça va..."],["p",[52,39,204,188],3540],["t",[13,25,45,209],"Il est regrettable que vous ayez été éliminé..."]]]};
 const alertTables = () => (!V2 && lang() === 'fr' ? [ALERTS12, ALERTS20] : [ALERTS20]);
 // (a box of ALERTS20 by its id, with its own words: the won and lost boxes, ALRT 5040 / 5041 and 5050 / 5051, in the captures `shot103`-`105`, `lost027`)
-function alertById20(id, paras, ok, done) {
-  const [w, h, items] = alertTables().map(T => T[id]).find(Boolean), a = A(), el = a.el; let ti = 0;
+function alertById20(id, paras, ok, done, own) {
+  const [w, h, items] = own || alertTables().map(T => T[id]).find(Boolean), a = A(), el = a.el; let ti = 0;
   const close = () => { back.remove(); if (done) done(); };
   const kids = items.map(it => {
     if (it[0] === 't') return raw('span', paras[ti++], { class: 'dt20', style: at20(it[1]) + ';white-space:pre-line' });
-    if (it[0] === 'p') { const im = a.IMG['dos:p' + it[2]]; return im ? el('img', { src: it[2] === 3020 ? PIC3020(im) : im.src, alt: '', style: at20(it[1]) + ';image-rendering:pixelated' }) : null; }
+    if (it[0] === 'p') { const im = a.IMG['dos:p' + it[2]] || a.IMG['dos:p' + ({ 3030: 3530, 3040: 3540 })[it[2]]]; /* (a colour skin keeps its 3030 and 3040 under the black and white ones' numbers) */ return im ? el('img', { src: it[2] === 3020 ? PIC3020(im) : im.src, alt: '', style: at20(it[1]) + ';image-rendering:pixelated' }) : null; }
     return el('button', { type: 'button', class: 'ok20' + (it === items.find(x => x[0] === 'b') ? ' def20' : ''), style: at20(it[1]) + ';min-width:0;padding:0', onclick: close }, raw('span', ok || it[2]));
   });
   const back = el('div', { class: 'scrim', onkeydown: (e) => { if (e.key === 'Escape' || e.key === 'Enter') { e.stopPropagation(); close(); } } },
@@ -2827,17 +2830,17 @@ function graph301() {
   requestAnimationFrame(fit); if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => requestAnimationFrame(fit));
   return true;
 }
-// 4.0.5's end of the game (DLOG 5041 / 5051 in colour, 5040 / 5050 in black and white, 226 x 262; shot 163): "Congratulations! You have conquered
+// 4.0.5's end of the game (SimpleOKDialog @17209e: DLOG 5040 / 5050 in colour, 5041 / 5051 in black and white, 226 x 262; shot 163; from 25 Dec 2026: until then 3.0.1's box stood in its place): "Congratulations! You have conquered
 // the galaxy!" (13, 13, 215, 49), PICT 3530 (39, 52), OK (92, 220); "Unfortunately, you have been eliminated from the game…" (13, 13, 222, 47),
-// PICT 3540 (39, 52), "Oh, well…" (80, 220). The pictures 3030 / 3040 in black and white.
+// PICT 3540 (39, 52), "Oh, well…" (80, 220). The colour screen's are 3030 / 3040, kept under the black and white ones' numbers.
 function youWon405(kind, Y, done) {
-  const a = A(), el = a.el, won = kind === 'won', col = COLOUR3, im = a.IMG['dos:p' + (won ? (col ? 3530 : 3030) : (col ? 3540 : 3040))] || a.IMG['dos:p' + (won ? 3530 : 3540)];
+  const a = A(), el = a.el, won = kind === 'won', im = a.IMG['dos:p' + (won ? 3530 : 3540)];
   const close = () => { back.remove(); if (done) done(); };
   const back = el('div', { class: 'scrim', onkeydown: (e) => { if (e.key === 'Escape' || e.key === 'Enter') { e.stopPropagation(); close(); } } },
     el('div', { class: 'win small alert notitle mac12 dl20w', role: 'alertdialog', 'aria-modal': 'true', 'aria-label': Y.text },
-      dlog20(226, 262, el('button', { type: 'button', 'data-ends': 1, class: 'ok20 def20', style: at20(won ? [220, 92, 240, 150] : [220, 80, 240, 151]) + ';min-width:0;padding:0', onclick: close }, raw('span', won ? 'OK' : 'Oh, well…')),
-        txt20(won ? 'Congratulations! You have conquered the galaxy!' : 'Unfortunately, you have been eliminated from the game…', won ? [13, 13, 49, 215] : [13, 13, 47, 222]),
-        im ? el('img', { src: im.src, alt: '', style: at20(won ? [52, 39, 203, 188] : [52, 39, 204, 188]) + ';image-rendering:pixelated' }) : null)));
+      dlog20(226, 262, el('button', { type: 'button', 'data-ends': 1, class: 'ok20 def20', style: at20(won ? [220, 92, 240, 150] : [220, 80, 240, 151]) + ';min-width:0;padding:0', onclick: close }, raw('span', won ? 'OK' : tr12('Oh, well…'))),
+        txt20(tr12(won ? 'Congratulations! You have conquered the galaxy!' : 'Unfortunately, you have been eliminated from the game…'), won ? [13, 13, 49, 215] : [13, 13, 47, 222]),
+        im ? el('img', { src: im.src, alt: '', style: at20(won || COLOUR3 ? [52, 39, 203, 188] : [52, 39, 204, 188]) + ';image-rendering:pixelated' }) : null)));
   document.body.append(back); back.querySelector('button').focus();
   return true;
 }
@@ -3084,6 +3087,24 @@ function chat301() {
 // (6 Dec: 301c-alert3280, 3330, 3410, 3420); every picture item is PICT 3020 in black and white, in colour too. Mac 4.0.5's eight are the same
 // resources, byte for byte, and take this too (SheepShaver, 6 Dec: 405c-abandon-saiph, 405c-hope, the Hope joke on a star of that name).
 const ALERTS301 = {"3020":[250,144,[[108,168,128,226],[108,92,128,150],[16,8,55,222],[60,8,134,82]]],"3030":[273,166,[[132,180,152,256],[132,92,152,168],[16,8,66,233],[80,8,154,82]]],"3280":[329,258,[[208,182,228,240],[182,26,256,100],[13,26,49,320],[52,26,119,320],[130,26,178,325]]],"3330":[240,200,[[171,156,191,214],[119,13,193,87],[13,13,61,234],[67,13,117,234]]],"3410":[236,149,[[104,164,124,222],[104,92,124,150],[11,10,85,84],[11,92,71,223]]],"3420":[236,149,[[104,164,124,222],[104,92,124,150],[11,10,85,84],[11,92,92,228]]]};
+// 3.0.1F's own places for the items of those alerts (its ALRT and DITL resources, 25 Dec 2026): the same windows, the texts' rectangles larger for the French words
+const ALERTS301F = {"3020":[250,144,[[108,168,128,226],[108,92,128,150],[5,7,52,244],[60,8,134,82]]],"3030":[273,166,[[132,180,152,256],[132,92,152,168],[5,8,74,266],[80,8,154,82]]],"3180":[240,131,[[96,172,116,230],[2,8,86,230]]],"3280":[329,258,[[208,182,228,240],[182,26,256,100],[13,26,61,320],[64,26,117,318],[130,26,178,325]]],"3330":[240,200,[[171,156,191,214],[119,13,193,87],[13,13,61,234],[61,14,122,233]]],"3410":[236,149,[[104,164,124,222],[104,92,124,150],[11,10,85,84],[11,92,81,223]]]};
+// an alert's words in the game's language: 3.0.1F's own (STR# 4001 and the alerts' DITLs beside the English 3.0.1's, item for item), else the interface's (js/ui-text.js),
+// else the program's English
+const flat301 = (t) => String(t).replace(/\s+/g, ' ').replace(/[’‘]/g, "'").trim();
+let FR301 = null;
+function say301(t) {
+  if (lang() === 'en') return t;
+  if (lang() === 'fr') {
+    if (!FR301 && window.HOLANG && HOLANG.mac301En && HOLANG.mac301Fr) {
+      FR301 = new Map(); const E = HOLANG.mac301En, F = HOLANG.mac301Fr, add = (e, f) => { if (typeof e === 'string' && typeof f === 'string' && f) FR301.set(flat301(e), f); };
+      E['4001'].forEach((e, i) => add(e, F['4001'][i]));
+      for (const id of [3020, 3030, 3060, 3180, 3280, 3330, 3410, 3420]) (E.DITL[id] || []).forEach((it, i) => { if (it[0] === 'text' && F.DITL[id] && F.DITL[id][i]) add(it[1], F.DITL[id][i][1]); });
+    }
+    const f = FR301 && FR301.get(flat301(t)); if (f) return f;
+  }
+  return tr12(t);
+}
 const NOTSEEN301 = new Set([3010, 5000]); // (3030, the Ship joke, seen 21 Dec 2026 in Basilisk II; 3180, Joshua's greeting, 24 Dec)
 let FUEL301 = false;
 const BW3020 = () => 'assets/skins/' + (V4 ? 'mac4' : 'mac3') + '/sprites/p3020.png'; // (4.0.5: shot 167 and 405c-hope)
@@ -3119,7 +3140,9 @@ new MutationObserver((ms) => {
   for (const m of ms) for (const n of m.addedNodes) if (n.nodeType === 1 && n.classList && (n.classList.contains('scrim') || n.classList.contains('win')) && (n.matches('.win.dl20w, .win:has(.origdlg)') || n.querySelector('.win.dl20w, .origdlg'))) snapTitles301(n);
 }).observe(document.documentElement, { childList: true, subtree: true });
 function alert301(id, acts = [], done, own, words) {
-  const G3 = own || ALERTS301[id], D = words || (window.HOLANG && HOLANG.mac301En.DITL[String(id)]) || [];
+  const G3 = (lang() === 'fr' && ALERTS301F[id]) || own || ALERTS301[id], F3 = lang() === 'fr' && window.HOLANG && HOLANG.mac301Fr.DITL[String(id)], D0 = words || (window.HOLANG && HOLANG.mac301En.DITL[String(id)]) || [];
+  // (3.0.1F's buttons are by place, "Dehors" and "Rester"; the others' words one by one)
+  const D = lang() === 'en' ? D0 : D0.map((it, i) => (it[0] === 'pict' ? it : [it[0], F3 && F3[i] && F3[i][0] === it[0] ? F3[i][1] : say301(it[1]), ...it.slice(2)]));
   if (!G3) return alertById301std(id, D);
   const a = A(), el = a.el, [w, h, R] = G3, btns = [];
   const close = (i) => { back.remove(); if (acts[i]) acts[i](); if (done) done(); };
@@ -3131,7 +3154,10 @@ function alert301(id, acts = [], done, own, words) {
   });
   const back = el('div', { class: 'scrim', onkeydown: (e) => { if (e.key === 'Enter') { e.stopPropagation(); close(0); } else if (e.key === 'Escape') { e.stopPropagation(); close(btns.length > 1 ? 1 : 0); } } },
     el('div', { class: 'win small alert notitle mac12 dl20w tx301', role: 'alertdialog', 'aria-modal': 'true', 'aria-label': (D.find(x => x[0] === 'text') || [0, ''])[1] }, dlog20(w, h, ...kids)));
-  document.body.append(back); btns[0].focus(); snapTitles301(back);
+  document.body.append(back); btns[0].focus();
+  // (a translation too long for the English places takes 3.0.1F's: Joshua's greeting in German and Spanish)
+  if (ALERTS301F[id] && tooLong301(back)) [...back.querySelector('.dl20').children].forEach((n, i) => { const q = ALERTS301F[id][2][i]; if (q) Object.assign(n.style, { top: q[0] + 'px', left: q[1] + 'px', height: q[2] - q[0] + 'px', width: q[3] - q[1] + 'px' }); });
+  snapTitles301(back);
   if (NOTSEEN301.has(+id) && a.markInferred) a.markInferred(back.querySelector('.win'), 'mac301-alerts-not-seen'); // (Hope and Ship: the i)
   return back;
 }
@@ -3240,14 +3266,19 @@ function organize301(sid) {
 // (160, 160) with the default ring, PICT 3020 at (110, 10)); the system beep. On a colour screen DLOG 6141 draws the colour guy (4.0.5 in
 // SheepShaver on Mac OS 9, 6 Dec: 405c-stdalert), unlike the ALRTs, which draw the black-and-white PICT 3020. 3.0.1 the same: StandardAlert
 // asks DLOG 6140 + (depth > 4) (@13040-1304c), the resources 4.0.5's byte for byte; the skin's p3020 is the screen's (b&w on mac3 / mac4)
+// 3.0.1F has the same windows with a taller text, the picture and OK lower: DLOG 6140 (5, 10, 124, 231), 6141 in colour (4, 10, 119, 228). A French game takes them, and so do words the
+// English box can't hold (none of 3.0.1's or 4.0.5's own: 1.2's words in this skin, or a translation), 25 Dec 2026
+const STD301 = [[10, 10, 97, 230], [110, 10, 184, 84], [160, 160, 180, 218]], STD301F = COLOUR3 ? [[4, 10, 119, 228], [122, 9, 196, 83], [172, 159, 192, 217]] : [[5, 10, 124, 231], [123, 10, 197, 84], [173, 160, 193, 218]];
+const tooLong301 = (b) => { const t = b.querySelector('.dt20'); return !!t && t.scrollHeight > t.clientHeight + 1; };
 function std301(text, done, inferred) { // (inferred: the screen's id on the master list of uncaptured screens, docs/missing-screenshots.md: the "i")
-  const a = A(), el = a.el, im = a.IMG['dos:p3020'];
+  text = say301(text);
+  const a = A(), el = a.el, im = a.IMG['dos:p3020'], place = (R) => [...back.querySelectorAll('.dt20, .dl20 img, .ok20')].forEach((n, i) => { const [t, l, b, r] = R[n.matches('.dt20') ? 0 : n.matches('img') ? 1 : 2]; Object.assign(n.style, { top: t + 'px', left: l + 'px', height: b - t + 'px', width: r - l + 'px' }); });
   const back = el('div', { class: 'scrim', onkeydown: (e) => { if (e.key === 'Escape' || e.key === 'Enter') { e.stopPropagation(); close(); } } },
     el('div', { class: 'win small alert notitle mac12 dl20w', role: 'alertdialog', 'aria-modal': 'true', 'aria-label': text },
-      dlog20(240, 200, txt20(text, [10, 10, 97, 230]), im ? el('img', { src: im.src, alt: '', style: at20([110, 10, 184, 84]) + ';image-rendering:pixelated' }) : null,
-        el('button', { type: 'button', class: 'ok20 def20', style: at20([160, 160, 180, 218]) + ';min-width:0;padding:0', onclick: () => close() }, raw('span', 'OK')))));
+      dlog20(240, 200, txt20(text, STD301[0]), im ? el('img', { src: im.src, alt: '', style: at20(STD301[1]) + ';image-rendering:pixelated' }) : null,
+        el('button', { type: 'button', class: 'ok20 def20', style: at20(STD301[2]) + ';min-width:0;padding:0', onclick: () => close() }, raw('span', 'OK')))));
   const close = () => { back.remove(); if (done) done(); };
-  document.body.append(back); back.querySelector('button').focus();
+  document.body.append(back); if (lang() === 'fr' || tooLong301(back)) place(STD301F); back.querySelector('button').focus();
   if (inferred && a.markInferred) a.markInferred(back.querySelector('.win'), inferred);
   if (a.beep) a.beep();
   return back;
@@ -5997,9 +6028,10 @@ if (V3) {
     ...(V4 ? { youWonLayout: (kind, Y, done) => (own() && G() ? youWon405(kind, Y, done) : false), nameStarLayout, confirm: (text, yes, labels) => (own() && /armageddon|losing big time|sissy way|ultimate feeling|laughing matter|really late|not launching/.test(String(text)) ? armAsk405(text, yes, labels) : false) } : {}),
     // (3.0.1: the Armageddon alerts and Name a Star are 4.0.5's (ALRT 3240-3255, DLOG 4050: the same items and sizes, audit dialogs-301.tsv);
     // You Won and You Lost 2.0.1's ALRT 5040 / 5050 and their colour twins (Jake's shots 149-195))
-    ...(V3 ? { nameStarLayout, youWonLayout: (kind, Y, done) => { if (!own() || !G()) return false; alertById20(String((kind === 'won' ? 5040 : 5050) + (COLOUR3 ? 1 : 0)), [Y.text], Y.ok, done).querySelector('button').dataset.ends = 1; return true; },
-      // the page's own alerts (a battle whose record is gone, a turn already ended) are the program's StandardAlert, picture and all; words that don't fit its text keep the plain window
-      alertBox: (paras) => { if (!G()) return null; const b = std301(paras.join('\n')), t = b.querySelector('.dt20'); if (t && t.scrollHeight > t.clientHeight + 1) { b.remove(); return null; } b.setAttribute('translate', 'no'); return b; },
+    ...(V3 && !V4 ? { youWonLayout: (kind, Y, done) => { if (!own() || !G()) return false; const id = String((kind === 'won' ? 5040 : 5050) + (COLOUR3 ? 0 : 1)) /* (3.0.1 @161f7c, @161faa: one more on a screen of fewer than 16 colours) */, F = lang() === 'fr' && ALERTS301FEND[id]; alertById20(id, [F ? F[2].find(x => x[0] === 't')[2] : tr12(Y.text)], F ? F[2][0][2] : tr12(Y.ok), done, F).querySelector('button').dataset.ends = 1; return true; } } : {}),
+    ...(V3 ? { nameStarLayout,
+      // the page's own alerts (a battle whose record is gone, a turn already ended) are the program's StandardAlert, picture and all; in the game's language; words too long for its text take 3.0.1F's taller one (std301), and only what that can't hold keeps the plain window
+      alertBox: (paras) => { if (!G()) return null; const b = std301(paras.join('\n')); if (tooLong301(b)) { b.remove(); return null; } b.setAttribute('translate', 'no'); return b; },
       // (3.0.1's FollowPathDrag, before @151aa0: ALRT 3330 the first time in a session a fleet is dragged out of its reach, the flag DAT_00eff3c8; after that the
       // line with no arrows says it. 301c-alert3330. Mac 4.0.5's FollowPathDrag has the same, its flag DAT_00efd680)
       outOfRangeAlert: () => { if (!G() || !['301', 'mac405'].includes(H().rules(G()).id)) return false; if (!FUEL301) { FUEL301 = true; alert301(3330); } return true; },
@@ -6155,12 +6187,12 @@ window.HOMAC12 = {
   routeLine(cx, d) { if (!own()) return false; return starLine(cx, { x1: d.x1, y1: d.y1, x2: d.x2, y2: d.y2, ok: true, round: d.round, turns: d.turns, dist: d.dist }); },
   nameStarLayout,
   // (ALRT 5040 / 5041: "Congratulations! You have conquered the galaxy!" with PICT 3030 / 3530 and OK; ALRT 5050 / 5051: "Unfortunately, you have been
-  // eliminated from the game…" with PICT 3040 / 3540 and "Oh, well…": the colour ones are the odd ids)
+  // eliminated from the game…" with PICT 3040 / 3540 and "Oh, well…": the odd ids are the black and white ones, 3530 and 3540 being in the program and 3030 and 3040 in its colour pictures' file; the other way round here until 25 Dec 2026)
   youWonLayout(kind, Y, done) {
     if (!own() || !G() || !own12Rules()) return false;
     // (1.2F: 5040 / 5050 name PICT 3030 / 3040 of its lost colour pictures' file; 5041 / 5051 name 3530 / 3540, which its own file has: Jake's System 6 shot168)
-    const col = !V2 || window.HOMAC2_COLOUR ? 1 : 0;
-    alertById20(String((kind === 'won' ? 5040 : 5050) + col), [Y.text], Y.ok, done); return true;
+    const bw = window.HOMAC2_COLOUR ? 0 : 1;
+    alertById20(String((kind === 'won' ? 5040 : 5050) + bw), [Y.text], Y.ok, done); return true;
   },
   // the map is plain black with white names (MapWinProc; the running 1.2F, 23 Dec 2026; Jake's 2.0.1 captures)
   mapBg: '#000', bgStars: false,
