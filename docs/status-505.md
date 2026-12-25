@@ -373,6 +373,17 @@ The rules are done (`coverage-505.md`), the display audit is finished (`node too
     more when it took over a second, and 7007 when Auto Play stops itself: the remake played 11111, "New Turn", which is in the program's file and nothing in it plays. **"But Only The Most Important Ones"** passes over the program's
     own eighteen reports (`FUN_1009bbc4`; `rs.unimportant`): the remake hid some it shows (a fleet dismantled) and showed some it passes over (a baby boom). A difference left: the program's win sound comes after its You Won box closes, the
     remake's with it. Not tested: the running program's sounds (all from its code); an online turn's end; the best-buddy sound of a player's elimination.
+52. **A long game through the page (25 Dec 2026; crossover 24).** `node tools/long-game.js <skin> <rules>`: the biggest galaxy, 250 turns ended with the page's End Turn, every report clicked, the person's side planned by the computer.
+    5.0.5 (16 players, 210 stars), the Palm (9, 90) and iOS (9, 210) in Chromium and Firefox, Android in Chromium: none stuck, no page error, the game the same after a reload. At turn 250:
+
+    | | a turn, ms (median) | a report, ms | heap, MB | the saved game, characters |
+    |---|---|---|---|---|
+    | 5.0.5 | 230-245 | 50 | 26 | 2.3 million |
+    | iOS, Android | 200-220 | 24-29 | 26 | 1.4 million (kept twice, 3.0: its Saved Games list too) |
+    | Palm | about 100 | 3 | 23 | 1.0 million |
+
+    5.0.5's grows by 5,000 to 7,000 characters a turn (every player's history, and every battle, as its own file keeps them), so a browser that holds about 5 million is full near turn 750, reckoned, not played; the page then says so and
+    offers the game as a file. The fleet, star, report, player, battle and ship type lists open in under 0.2 s (5.0.5, iOS, Android). Not tested: the Palm's lists (the tool doesn't see its forms), Compare Players, a phone.
 
 ## Where it stood (26 Nov 2026; history: `mac5` has been built since, see the units)
 
