@@ -332,10 +332,13 @@ The rules are done (`coverage-505.md`), the display audit is finished (`node too
 41. **One game's win scores once (24 Dec 2026).** `FUN_1005e2b0` and `FUN_100b24c0` keep the numbers (the seed) of the last ten games won; won again from an earlier save, a game says its points and adds none, and no rank window opens. A demo's game adds none.
     The remake had added them each time. `rs.scoredOnce`; tried in the page with the mac5 and Palm looks; seen on the Palm, not in the running 5.0.5.
 42. **The one-button box (24 Dec 2026).** Seen in the running 5.0.5 (alert 7; private repo, `audit/mac-5.0.5/boxes-2026-12-24/`): the page's is the same in place, size, picture and button, its words moved a pixel right to match; only the words' smoothed edges differ.
-    The program says all of these in it (`FUN_100966c0`), where the remake showed a passing note, or a line in the window: 3 gifts a turn, no one alive to give or send to, no longer surrendering, the assembly lines full, too little fuel, a star's name taken (the window stays under it). Tried in
-    the page: the gifts, no one alive and the star's name; the others go the same way but weren't opened. The Palm's look shows its own alert for them (`FUN_0002c438`).
+    The program says all of these in it (`FUN_100966c0`), where the remake showed a passing note, or a line in the window: 3 gifts a turn, no one alive to give or send to, no longer surrendering, the assembly lines full, too little fuel, a star's name taken (the window stays under it). All six
+    opened in the page (24 Dec 2026): the 25th ship type, a fleet dragged too far (the box once, then nothing, as `FUN_1008c5f0`) and Cancel while surrendering too. The Palm's look shows its own alert for them (`FUN_0002c438`).
     **A game may have no name for its galaxy:** "Peter in  in 2000"; the remake wrote in Milky Way. Only 5.0.5 was tried, so only its rules allow it.
     Not reachable: the rank window (PPob 156), as this copy counts as the demo when it awards a rank.
+43. **Auto Play when a game is reopened: off, nothing to change (24 Dec 2026).** In the running 5.0.5 (quit while it played, and also closed and opened without quitting) and on the running Palm 1.0.4 the
+    switch comes back off, 5.0.5's other settings in that window kept. iOS and Android read, not run: `applicationWillResignActive:` puts 0 in it. The remake does the same under all four rulesets (a run
+    stopped by reloading the page stays at its year). So the patch's `autoOpens` isn't for this group. Private repo, `audit/mac-5.0.5/autoplay-reopen-2026-12-24/`.
 ## Where it stood (26 Nov 2026; history: `mac5` has been built since, see the units)
 
 The rules are done (`js/rules-original.js`: 185 of 190 rule routines, `coverage-505.md`). **The look is not.** No 5.0.5 skin
