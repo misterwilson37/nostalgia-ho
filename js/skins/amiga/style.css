@@ -645,6 +645,9 @@ html.amiga .am-tcount div { position: relative; white-space: nowrap; } html.amig
 html.amiga .am-tscrap { left: calc(16 * var(--u)); top: calc(158 * var(--v)); width: calc(140 * var(--u)); height: calc(20 * var(--v)); display: flex; align-items: center; gap: 0; padding-left: calc(2 * var(--u)); box-sizing: border-box; } /* (the gadget 16,158 140 x 20, flags 0x200: its words centred right of the toggle, as Animated Battle's) */
 html.amiga .am-tscrap input { margin: 0 !important; }
 html.amiga .am-tscrap > span { flex: 1; text-align: center; position: relative; top: calc(-1 * var(--v)); }
+/* (the 2.1: "# Built:" and "# Exist:" a row higher in their frame, and Scrap Type's radio a row higher than its label: full-22dec/types.png, 25 Dec 2026; the 2.0 not seen) */
+html.amiga:not(.am-old) .am-tcount { padding-top: calc(1 * var(--v)); }
+html.amiga:not(.am-old) .am-tscrap input { position: relative; top: calc(-1 * var(--v)); }
 html.amiga .am-tbig { left: calc(228 * var(--u)); top: calc(7 * var(--v)); width: calc(247 * var(--u)); height: calc(78 * var(--v)); background: #fff; box-shadow: inset calc(2 * var(--u)) calc(1 * var(--v)) 0 #000, inset calc(-2 * var(--u)) calc(-1 * var(--v)) 0 #000; }
 html.amiga .am-tbig .am-ship { position: absolute; left: calc(2 * var(--u)); top: calc(1 * var(--v)); }
 html.amiga .am-tfigs { left: calc(200 * var(--u)); top: calc(88 * var(--v)); width: calc(304 * var(--u)); height: calc(64 * var(--v)); display: grid; grid-template-columns: calc(100 * var(--u)) calc(100 * var(--u)) calc(50 * var(--u)) calc(35 * var(--u)); grid-auto-rows: calc(12 * var(--v)); padding: calc(3 * var(--v)) 0 0 calc(6 * var(--u)); white-space: nowrap; box-sizing: border-box; }

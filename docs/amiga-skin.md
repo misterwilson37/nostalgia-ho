@@ -983,10 +983,11 @@ content (other ships, stars, players) accounts for most of what is left:
 | Control Time, Battle Speed, Computer Player | 5011 and more | 300-400 | single pixels outside the window; the capture's focus ring on a radio |
 | Construction | 5447 | 420 | the ship picture's other frame, the caret (a complemented cell, drawn by the skin: 23 Dec 2026) |
 | About | 11955 | 775 | the depth gadget |
-| Type Manager | 12706 | ~7600 | content only (other ships) |
+| Type Manager | 12706 | ~7600; 3350 on 25 Dec | 25 Dec 2026: the types newest first from the small parts, as Schiffsbau's (`FUN_0012255c` lists them with the same `FUN_0012144c`; the top one chosen), the counts' text and Scrap Type's radio a row higher (the 2.1 only; the 2.0's not seen); left: the game's own names (the capture's game is another new MEGALOMARS than the private repo's file), the main screen behind |
 | Ship Building | 6999 | ~4200 | content; the second queue slot's right edge is one pixel wide in the program |
 | ScreenMode | 7995 | ~1300 | the list's content (the game disk has no monitor drivers) |
 | Players, Star List, Roster, Compare, Group Ships, Rename | 1700-7000 | 600-3100 | content; the capture's focus ring under a button |
+| Compare (25 Dec 2026, again) | | 1352 | inside the window only the pointer (24): the rest is the main screen behind it |
 
 What changed (each from the emulator unless a routine is named):
 
