@@ -427,8 +427,8 @@ function toGame1(HO, buf, o) {
     }
     G.fleets.push(...G.fleets.splice(mine0).reverse());
     // the fleet marked at each star (view +0x30, the fleet's number in the list: FUN_00118d1e keeps it while that fleet is there, and
-    // the German 2.0's skin opens the star's list on it, js/skins/amiga/ui.js fleetPanel); -1 for none. Not written back yet: a
-    // remake game writes -1, which the program takes as the star's first fleet
+    // the German 2.0's skin opens the star's list on it, js/skins/amiga/ui.js fleetPanel); -1 for none. Written back by fromRemake
+    // (the player's fmark20, which the skin's marks keep, else this sel: 25 Dec 2026)
     V.forEach((v, j) => { if (v.sel >= 0 && byIx[v.sel] != null && p.know[j]) p.know[j].x12.sel = byIx[v.sel]; });
     p.inbox = [];
   });
@@ -624,7 +624,7 @@ function fromRemake(HO, G, le) {
     }).filter(Boolean);
     // the fleets: one design each (a remake fleet of several designs is written as one fleet a design)
     // (in the list's order, newest first: rs.fleetList, as the reader takes them)
-    const flts = [], fOrder = HO.rules(G).fleetList ? HO.rules(G).fleetList(G, p) : G.fleets.filter(f => f.owner === p.id).reverse();
+    const flts = [], first = {}, fOrder = HO.rules(G).fleetList ? HO.rules(G).fleetList(G, p) : G.fleets.filter(f => f.owner === p.id).reverse();
     for (const f of fOrder) {
       if (f.owner !== p.id) continue;
       for (const k in f.ships) {
@@ -653,6 +653,7 @@ function fromRemake(HO, G, le) {
           rec.stops = legs.reduce((a, x) => a + x, 0); rec.turns = legs.reduce((a, x) => a + turnsOf(x), 0);
         }
         if (kept) Object.assign(rec, { leg: kept.leg, legTurns: kept.legTurns, stops: kept.stops, turns: kept.turns });
+        if (first[f.id] == null) first[f.id] = flts.length; // (a fleet of several designs is a record each: the first stands for it)
         flts.push(rec);
       }
     }
@@ -703,7 +704,9 @@ function fromRemake(HO, G, le) {
       const k = p.know[j] || {}, x = k.x12 || {};
       const v = { explored: k.explored ? 2000 + 10 * Math.max(0, k.seen) : 0, grav: k.explored ? Math.round(k.g * 100) : 0, temp: k.explored ? Math.round(k.t * 10) : 0,
         metal: k.explored ? Math.round(k.metal) : 0, pic: 14, icon: 398, battleYear: x.by || 0, battleWinner: x.bw != null && (same || x.bwy === x.by) ? (x.bw >= 0 ? own(x.bw) : x.bw) : -1, e16: x.e16 || 0, e1a: x.e1a || 0, e1e: x.e1e || 0, e22: x.e22 || 0,
-        owner: own(k.owner), battleNo: x.bn != null && (same || x.bwy === x.by) ? x.bn : 0, pop: x.pop || 0, ships: 0, sel: -1 };
+        owner: own(k.owner), battleNo: x.bn != null && (same || x.bwy === x.by) ? x.bn : 0, pop: x.pop || 0, ships: 0,
+        // the star's marked fleet, its number in the file's list while it is still at the star (FUN_00118d1e); else -1, the first
+        sel: (m => m != null && first[m] != null && flts[first[m]].star === j ? first[m] : -1)(p.fmark20 && p.fmark20[j] != null ? p.fmark20[j] : x.sel) };
       if (s.owner === p.id) { v.explored = Math.max(v.explored, 2000); v.owner = i; v.grav = Math.round(s.g * 100); v.temp = Math.round(s.t * 10); v.metal = Math.round(s.metal); }
       return v;
     });
