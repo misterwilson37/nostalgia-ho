@@ -434,7 +434,7 @@ html.skin-ios #titlescreen.ios-wel[hidden] { display: none; }
 html.skin-ios .ios-slide-r { animation: ios-slide-r .5s cubic-bezier(.33, .66, .66, 1); }
 html.skin-ios .ios-slide-l { animation: ios-slide-l .5s cubic-bezier(.33, .66, .66, 1); }
 /* the saved games' and the Fleets dialog's lists slide by finger (the classic page's List) */
-html.skin-ios .ios-sgl, html.skin-ios .ios-fdl { touch-action: none; }
+html.skin-ios .ios-sgl, html.skin-ios .ios-fdl, html.skin-ios .ios-gnode { touch-action: none; }
 /* an iPad's fleets list: the map's FleetMovementPlanetNode, beside the selected star (fleetNode in ui.js) */
 html.skin-ios .ios-fd.ios-fdnode { right: auto; transform: none; }
 /* the iPad's map box (FleetMovementPlanetNode) answers includeClose NO (0x1000cb2e8): -[FleetMovementDialog init] 0x1000c2f5c then makes no title ("Fleets") and no X, and

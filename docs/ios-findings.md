@@ -1377,6 +1377,9 @@ Behaviour: a tap loads the game (Delete mode: removes it with no question; the l
   the global at init; a touch inside their boundary), `FleetMovementMenu` (a `CCInertialMenu`); `FleetMovementDialog`, `DialogLayerSprite` at
   −127 (the dialog's whole rectangle); `StarInfoLayer`, the selected `StarNode`, `GraphNode` at 0. The map (`CCLayerPanZoom
   registerWithTouchDispatcher` 0x10009eaa0) registers at the global too, targeted or standard by its mode. `OpaqueLayer` is never made.
+- **The open Graphs panel over a fleets' box or a round button (built 25 Dec 2026):** drawn over them, but asked last (`-[GraphNode makeVisible]` 0x1000b86d0: 0), so the row
+  or the button under it takes the touch, and the graph only what is left. The remake's graph took it all until then (`gnEl`'s pointerdown in `js/skins/ios/ui.js`). Found by
+  `tools/skin-fleet-drag.js` failing now and then: a random galaxy with the home star in the top right corner. The tool puts it there itself now (`under`, `underTouch`).
 - **Equal priorities.** `-[CCTouchDispatcher forceAddHandler:array:]` inserts a handler after those of lower priority only, so among equals
   the one registered last is asked first.
 - So at the sidebar's edge: over the bars box, the box takes the touch; over a scrolling list, the list or a planet button there, whichever
