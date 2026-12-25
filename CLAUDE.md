@@ -16,6 +16,12 @@ decompiles are in the private repo, `misterwilson37/nostalgia-ho-sources`.
 Don't trust a doc's "next" or "left" list that `STATUS.md` doesn't repeat: it may be out of date. Check it against the
 code before acting on it, and then fix whichever is wrong.
 
+## Other sessions' files: the crossover list
+
+Several sessions work at once, each on its own versions. **A fault outside your files goes in the private repo's `CROSSOVER.md`, not to Jake and not
+fixed by you** (Jake, 25 Dec 2026). Read it when you start and at every check-in, take what is yours, delete what is done. Who has which version,
+and how to write a line, is at its top. Only a question that is truly Jake's to decide goes under its "For Jake"; carry on with other work meanwhile.
+
 ## The private repo: take the slim copy
 
 Its history is about 11 GB, most of it full-screen screenshots in `audit/`. A slim copy leaves
