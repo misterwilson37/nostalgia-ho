@@ -3725,10 +3725,14 @@ function setColonyBars(s, v) {
   if (terra + mine > 0) s.terra = terra / (terra + mine);
 }
 const kvText = (box, key) => { const r = box && box.querySelector(`.kv[data-help="${key}"]`); if (!r) return null; const b = r.querySelector('b'); return { label: r.querySelector('span').textContent, value: b ? Array.from(b.childNodes).filter(n => !(n.classList && n.classList.contains('chg'))).map(n => n.textContent).join('').trim() : '', chg: (b && b.querySelector('.chg') || {}).textContent || '' }; };
+// a click on nothing beeps (PlaySound(-1)): the money pane, and the planet pane when the star isn't yours (ClickInMapWindow @c5da4: no rect of its own); in the Tech Spending
+// window the words, left of 80 or above 15 (ClickInTechWin @1401fe). 2.0.1's three routines are the same. (The players' pane is silent, ClickInIconRect being empty.)
+function beepOn(q, when) { if (!V3 && !window.HOMAC10) q.c.addEventListener('pointerdown', (ev) => { if (!ev.button && when(q.at(ev))) A().beep(); }); }
 function planetBox12(old) {
   const a = A(), g = G(), p = a.me(), s = a.UI.sel != null ? g.stars[a.UI.sel] : null, rs = H().rules(g), W = planetWords(g);
   const q = qdCanvas(226, 68, s ? s.name : '');
   const box = a.el('section', { class: 'box planet12' }, q.c);
+  beepOn(q, () => !!s && s.owner !== a.ME); // (yours: DoVBarClick)
   if (s) {
     q.text(s.name, 0, 11, SYS12, { center: 43 });
     const R = (k) => kvText(old, k);
@@ -3826,6 +3830,7 @@ function incomeBox12(old) {
     q.text(t.label, 0, v, G9B, { right: 87 }); q.text(t.value, 90, v, G9B); if (t.chg) q.text(t.chg, 0, v, G9, { right: 225 });
   });
   q.vline(225, 0, 32);
+  beepOn(q, () => true);
   return a.el('section', { class: 'box info12' }, q.c);
 }
 // The small windows' title bar (Tech Spending, the Report Window: Jake's shot010, rows 371-381): 11 rows, the frame, then four rows dotted on
@@ -3861,6 +3866,7 @@ function techBox12() {
   };
   draw();
   dragBars(q, x0, 15, vals, 2, (v, end) => { if (v) draw(); if (end) { a.save(); a.renderPanel(); } }, fromPix, geo, (i, v) => { H().rules(g).dragTech(g, p, keys[i], v); return vals(); }); // (DoVBarClick kind 2: rs.dragTech)
+  beepOn(q, (pt) => pt.h < 80 || pt.v < 15);
   if (rad) q.c.classList.add('remake12');
   const tb = titleBar12(bw), box = a.el('section', { class: 'box tech12', 'aria-label': W.head }, tb, q.c);
   if (a.winDrag) a.winDrag(box, tb, WINKEY12 + 'tech'); // (a windoid: its title bar moves it, HandleMouseDown's inDrag; classic ui.js winDrag)
@@ -3904,8 +3910,14 @@ function reportsBox12() {
   const a = A(), el = a.el, g = G(), p = a.me(), rs = H().rules(g);
   const old = rs.reportHistory ? (p.reportLog || []) : [], ms = old.concat(p.inbox || []);
   const list = el('ul', { class: 'reports rep12', 'aria-label': 'Report Window' });
+  // (ClickInReportWindow @1304f8, DoMessageAction @1315f0 with 1; 2.0.1's the same: a credit opens About, MenuProc(0x800001); the new year's report beeps; so does a click below the last)
+  const old12 = !V3 && !window.HOMAC10, tap = (m) => {
+    if (old12 && Array.isArray(rs.welcome) && rs.welcome.some(w => w[0] === m.text)) { aboutBox(); return; }
+    if (old12 && H().report20Kind && H().report20Kind(m.text) === 1010) a.beep();
+    a.reportAction(m); };
+  if (old12) list.addEventListener('click', (e) => { if (e.target === list) a.beep(); });
   ms.forEach((m, i) => {
-    const li = el('li', { class: 'click', tabindex: 0, 'data-now': i === old.length ? '1' : null, onclick: () => a.reportAction(m) }, own() ? rawIcon12(a.msgIconEl(m)) : a.msgIconEl(m));
+    const li = el('li', { class: 'click', tabindex: 0, 'data-now': i === old.length ? '1' : null, onclick: () => tap(m) }, own() ? rawIcon12(a.msgIconEl(m)) : a.msgIconEl(m));
     const t = el('span', { class: 'rt' }); t.append(a.degText(H().say(g, m.text))); li.append(t);
     list.append(li);
   });
@@ -6473,10 +6485,13 @@ window.HOMAC12 = {
     const B = window.HOTHEME && HOTHEME.base && HOTHEME.base.messageLook, look = B && ctx ? B.call(window.HOTHEME, m, cur, ctx) : null;
     // (1.2's own PlayAnnounceSound @130f08 is DOS 2.0's table, which the DOS skin's messageLook gives, but for 1020, a fleet lost in a wormhole: 2001, the bad news,
     // where 2.0 has the default; and its default is the system beep, not 2.0's click 1000, which this skin's sounds lack, so rs.sysBeep's beep plays: docs/12-findings.md)
+    // (the report the bubble opens with plays nothing in 1.2 and 2.0.1: InitAnnouncements @1310dc (2.0.1's the same) only puts the bubble at the year's report, and
+    // PlayAnnounceSound's one caller is GoToNextAnnouncement @131406, a click, a key or Auto Play going on; 25 Dec 2026)
+    if (!V3 && ctx && ctx.first) return { icon: look ? look.icon : cur.icon, sound: null, silent: true };
     if (!V2) return look && H().report20Kind && H().report20Kind(m.text) === 1020 ? Object.assign({}, look, { sound: 2001 }) : look;
     if (!G() || H().rules(G()).id !== 'mac20') return look;
     const code = (H().report20Kind && H().report20Kind(m.text)) || 9999;
-    const snd = [1002, 1003, 1004, 1005, 1006, 1010, 1028, 1032, 1054, 1057].includes(code) ? 2000 : [1009, 1055, 1056].includes(code) ? 2001 : code === 1011 ? 3002 : null;
+    const snd = [1002, 1003, 1004, 1005, 1006, 1010, 1028, 1032, 1054, 1057].includes(code) ? 2000 : [1009, 1055, 1056].includes(code) ? 2001 : code === 1011 ? 3002 : code === 1031 && look ? look.sound : null; // (1031, an explored star: 6000, 6001 or 6002 by its quality, as 1.2's: it beeped until 25 Dec 2026)
     return { icon: look ? look.icon : cur.icon, sound: snd };
   },
   // (the New Game window, for 2.0.1's own rules: its Create New Galaxy dialog over the form)

@@ -430,6 +430,21 @@ sound on battle reports, which carry `won: true / false` for auto play instead.
 Checked again 6 Dec 2026 against the remake: the mac12 skin takes DOS 2.0's table (the DOS skin's
 `messageLook`), which differs from 1.2's in two places. 1020 (a fleet lost in a wormhole, .21) is 2001
 in 1.2 and the default in 2.0: the mac12 skin now gives it 2001 (js/skins/mac12/ui.js `messageLook`).
+
+**Every sound checked against the program, 25 Dec 2026** (`node tools/sounds-check.js`: each report number made, shown, and what the page really plays recorded; the
+jump tables of `PlayAnnounceSound` read from the bytes, 1.2F's and 2.0.1's; all of `PlaySound`'s callers listed from the disassembly). Wrong until then, now as the program:
+- **The report the bubble opens with is silent.** `PlayAnnounceSound` is called only by `GoToNextAnnouncement @131406` (a click, Return, or Auto Play's wait in `IdleTheHo @150bb8`);
+  `InitAnnouncements @1310dc` only puts the bubble at the year's report. So a turn plays 7000 and no more. 2.0.1 and Windows 2.0 the same (`FUN_10c0_116b` is the one caller of
+  `FUN_10c0_0c50`), as DOS was recorded.
+- **A colony destroyed in battle (1009)** plays 2001; it was silent, taken for a battle's result.
+- **A blank report 1059 read from an original's file** plays 2001; it beeped.
+- **Clicks on nothing beep:** the money pane, the planet pane when the star isn't yours (`ClickInMapWindow @c5da4`), the Tech window's words (`ClickInTechWin @1401fe`), below the last
+  report (`ClickInReportWindow @1304f8`), and the new year's report in that window; a credit there opens About (`DoMessageAction @1315f0`).
+
+Never sent, so not tested: 1008, 1012, 1015; and 1020, whose test (a star whose metal is -100 or -1000, `MoveShips @a20ee`) nothing in 1.2 makes true.
+**Open:** on your own planet the planet pane is the bars' whole, not only the bars: `DoVBarClick @c0446` takes a click on the words as the first bar's, and one between two bars as the
+left one's, and the Tech window's names likewise. By the code; not yet seen in the running program. The remake takes only a click on a bar.
+
 The default is the system beep in 1.2 (SysBeep, `rs.sysBeep`) and the click 1000 in 2.0; the 1.2 skin
 has no sound 1000, so the beep plays, as in 1.2. (Mac 2.0.1 drops 1020 to the beep, as its own table.)
 

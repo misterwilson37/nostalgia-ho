@@ -221,8 +221,9 @@ The German 2.0 (FS-UAE, Kickstart 2.04) with `CLSF-written-by-the-remake.HO!` op
   held back in the turn and added after its last reports; `js/gamefile20.js`: left out of a file it writes, +0x40 written as 0 after a
   turn, and added on opening a file whose +0x40 is 0). Tried in the remake: the 2.0's file of 2090 opens with "André has just been
   eliminated" and the won line last; 2080 played by hand gives the battle, the reports, the requester and Sterntaufe in 2090. The 2.1
-  stays a ruleset of its own (`amiga21`) for its file's two differences (`V21`: report 10's year, an out player's 4). Open: the remake's
-  Geld total after that turn was $201.735 where the 2.0 showed $201.736 (Auto Play off; with Auto Play the same turn is exact).
+  stays a ruleset of its own (`amiga21`) for its file's two differences (`V21`: report 10's year, an out player's 4). The remake's Geld
+  total after that turn was $201.735 where the 2.0 showed $201.736: not a fault, the page's dice aren't pinned ("A long game through
+  the page", below).
 - **The 2.1's win, seen** (25 Dec 2026, `audit/amiga-2.1/windows-25dec/won21-*.png`: the 2.0's AUTO-2080 opened as Pilot in the English
   2.1, Auto Play on, dice not pinned, the same battle at Flaff in 2090). The 2.1 shows the battle as it is fought, then "Congratulations!
   You have just won the game." with the portrait and "Ok, ok", then "Name a Star"; after Cancel, Auto Play went on to 2110 with the usual
@@ -238,6 +239,30 @@ The German 2.0 (FS-UAE, Kickstart 2.04) with `CLSF-written-by-the-remake.HO!` op
   galaxy's edge while the knob stopped, leaving an empty map, where the original stops with its knob. The arrows and the knob now keep
   to the scroll's range (`T.clampView`), and the map's half of the screen is the same in every pixel. (The capture's Technik Ausgaben active after
   Nachrichten closed is built, 24 Dec; the test script's close skipped the click that activates Nachrichten first.)
+
+## A long game through the page (25 Dec 2026)
+
+CROSSOVER 24 (the private repo): games of hundreds of turns had only been played without a page. Played here in Chromium (the
+pre-installed Playwright), 640 x 512, the 2.0's look in German, by a script that does what a person does: reads every report card,
+presses Zug Ende, answers "Wollen Sie alleine spielen?" with Ja, skips each battle and cancels Sterntaufe. The game: 20 players (one
+person, 19 computers), the huge galaxy (102 stars), made by the remake and opened as the Amiga file it writes. The person gave no orders.
+
+| turn | year | ms that turn | JS heap MB | DOM nodes | fleets | battles kept | saved game, characters | players in |
+|---|---|---|---|---|---|---|---|---|
+| 0 | 2010 | 544 | 17 | 4,209 | 124 | 0 | 642,117 | 20 |
+| 50 | 2510 | 1,005 | 23 | 12,730 | 88 | 60 | 1,097,532 | 19 |
+| 100 | 3010 | 1,066 | 27 | 7,185 | 80 | 60 | 1,243,439 | 16 |
+| 150 | 3510 | 544 | 22 | 3,654 | 60 | 60 | 1,397,052 | 9 |
+| 200 | 4010 | 465 | 42 | 7,469 | 53 | 60 | 1,520,520 | 9 |
+| 249 | 4500 | 487 | 45 | 14,587 | 44 | 60 | 1,660,515 | 9 |
+
+250 turns, 2000 to 4500: none stuck, no page error, the median turn 746 ms and the slowest 3,139 ms (the click on Zug Ende to the
+new year, the cards and battles not counted). The heap rose and fell (17 to 45 MB, no steady climb); the DOM's nodes went up and down
+with the windows open. The battles kept stay at 60 (the remake's limit). The saved game grows about 4,000 characters a turn after the
+first 25 (the reports and the computers' records); how near that comes to the browser's store limit, and what happens when it is
+full, is shared's (CROSSOVER 20). Not tested: Firefox; a person who plays (here the reports list stayed short); a slower machine.
+The $1 of Geld total after AUTO-2080-noauto's turn in the page (What is left, the end of the game) is not a fault: the page plays with
+its own dice; the same turn with the dice pinned as the emulator's were is exact (`tools/save-compare-amiga.js`, 1,226 fields).
 
 ## Aufteilen der Schiffe on the emulator (25 Dec 2026)
 
