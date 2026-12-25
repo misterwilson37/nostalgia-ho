@@ -3285,7 +3285,7 @@ E.registerRules('original', {
   HIT, hit, hab, popU, setPopU, maxPopU, incomeU, interestOn, mineMoney, mineMetal, terraCost, terraStep, aiSpec,
   fleetStrength, planetStrength, techLevelCost, disposable, START, research, techMsg, shotsPerShip,
   distance,
-  newStar, setupPlayer, afterSetup, defaultDesigns, makeGalaxy, computerSetup, SHAPES, difficulty, ratingOf: ratingOf505, limitCost, masterPoints, mpCap505,
+  newStar, setupPlayer, afterSetup, defaultDesigns, makeGalaxy, computerSetup, SHAPES, difficulty, ratingOf: ratingOf505, limitCost, masterPoints, scoredOnce: 10, mpCap505,
   // CONFIRMED (FUN_10054ba0; the running 5.0.5's slider at 41 saves 20): the galaxy's size, in the game, its file and the difficulty, from New Game's Size slider.
   // The Palm works the same out and doesn't use it (@383a2), iOS has none (updateCreationInfo 0x100015fa0): theirs is the slider's own figure
   gameSize: (v) => v < 50 ? trunc(v / 2) : v < 75 ? v - 25 : (v - 75) * 2 + 50,
