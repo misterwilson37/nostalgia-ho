@@ -331,8 +331,8 @@ function sortSlots301(G, p) {
 // allied). Every order sets it too. End Turn writes the player only with the flag set: so the turn of a player who did nothing is played from the list
 // as the file has it, unsorted, which Auto Play and Technology's leftovers can feel. Checked in the running 3.0.1, 23 Dec 2026 (tools/save-compare.js).
 // Choosing Auto Play is no order (ChangeAutoPlay @1217ea writes the file's header only; its Config... is one, @144344).
-// 4.0.5 differs (rs.keepsSort): Windows' End Turn (FUN_0047f76e) sets the flag itself when the computer has played the turn or there is a time limit, the
-// Mac's (@e0920; 4.0.1's the same) always, just before SaveCurrentPlayer (24 Dec 2026).
+// 4.0.x differs (rs.keepsSort): every End Turn writes the player, orders or none. The Mac's (@e0920; 4.0.1's the same) sets the flag just before SaveCurrentPlayer;
+// Windows' (FUN_0047f76e) hands the whole player over whatever the flag says (FUN_00486c0c, FUN_00473550), as the running program does (25 Dec 2026).
 // The unofficial patch (fix 'keptSort') plays every turn from the list as it is shown.
 // p.open301 = { slots: the list as it was, sig: the orders as they were }, there only while the sorted list isn't one the program would have written.
 // (the page turns a file's research shares, in thousandths, into parts of one as it draws them: no order)
@@ -2456,6 +2456,7 @@ E.registerRules('301', Object.assign({}, D, {
   autoPlayRange: { aggr: [0, 10], digRight: true, title: 'Configure Computer’s Auto Play Style:' },
   // fleets, routes and colonies
   fleetFor, route, path301, givePath, settle, colOrder, abandon, evacuate: evacuate301, dragShare, fixSpending: { lines: FIX_LINES301, next: fixSpending301 }, flagScrap, flagScrapDesign, newDesign, fleetList,
+  okAfter: { secs: 300 }, // (a battle's result takes OK by itself: js/skins/classic/ui.js)
   autoTimed: true, // (Auto Play waits for a window, and answers a battle's result itself: js/skins/classic/ui.js runAutoPlay)
   terraLeft: (G, p, s) => bars(s)[0] !== -1, bars, setBars, slots301, sortSlots301, openPlayer, noteOrders, turnFrom, share20, keyPm, setKeyPm,
   // diplomacy and the end of the game (engine hooks)

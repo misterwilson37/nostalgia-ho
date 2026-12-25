@@ -53,8 +53,19 @@ keeps the game as it goes). **22 Dec 2026 (DOSBox-X):** the Open Game file windo
 this skin, now sorts the list as each turn opens (FUN_00480291, FUN_0042f29d).
 
 **24 Dec 2026:** a saved game whose player was on Auto Play opens with it off (FUN_0047537d never turns it on, FUN_00476f1e takes the player's bit away); the remake had left it on without saying so, and the computer gave the
-orders at End Turn. The Mac's 4.0.5 turns it on. The sorted planet list is kept when the computer plays the turn or there is a time limit too, not only after an order (FUN_0047f76e, `rs.keepsSort`; from the code, none of the kept turns has the case).
-Under Auto Play the radical cards (FUN_00471587) and a battle's result (FUN_00422339) take OK by themselves after the Auto Play seconds; before, they stopped it. From the code; not watched in Windows.
+orders at End Turn. The Mac's 4.0.5 turns it on. Under Auto Play the radical cards (FUN_00471587) and a battle's result (FUN_00422339) take OK by themselves after the Auto Play seconds; before, they stopped it.
+
+**25 Dec 2026, in the plain, unpatched program (DOSBox-X; private repo `audit/win-4.0.5/autoplay-2026-12-25/`):**
+- A game whose file has the player on Auto Play opens with "I'll play my own turns" chosen and waits. With "Have Computer play for me" chosen by hand, a battle's "Done" and the four radical cards go by themselves, as in the remake.
+- **The sorted planet list is saved at every End Turn, orders or none** (a list turned round by hand, then: the computer's turn, "Just mark me done", and Ctrl-T with nothing else touched: sorted in the file each time). FUN_0047f76e hands
+  the whole player over whatever its flag says (FUN_00486c0c, stored by FUN_00473550). The remake had played a turn without orders from the old list, as 3.0.1 does; fixed (`rs.keepsSort`), and the patch's `keptSort` and its version note are out of
+  4.0.5. Looked at in the file, not replayed as a kept turn: the program's copy of the next year wasn't taken.
+- With Auto Play off, a battle's result, the cards, You Won and You Lost take OK by themselves after five minutes (18000 ticks: FUN_00422339, FUN_00471587, FUN_00470dec), in the Mac's 4.0.x too (SimpleOKDialog @17209e). From the code; the remake's by
+  `node tools/ok-after-check.js` (`rs.okAfter`).
+- The program that ended itself at 2510 (`audit/win-4.0.5/own-2026-12-24/`) was the test patch's doing: it ends the turn without waiting for the reports to be read, which the program's own Auto Play does (FUN_0048448e), so it can do it from inside
+  another box. The plain program went on past 2510 with the same game in three runs.
+- A battle report whose battle isn't in the History file stops Auto Play with "Sorry, but the battle information for that battle is no longer available"; the box is up for a moment before its words are. That may be the "empty alert" of two PCs in
+  one game: not looked at again.
 
 ## How a session runs
 
