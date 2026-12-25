@@ -202,5 +202,5 @@ drawing routine that follows it). In 3.0.1 the "please wait" window takes the se
   at a time. `loadImages` (`js/skins/classic/ui.js`) now puts a clear pixel in its place, so every look draws the rest. `tools/broken-picture-check.js`: 14 looks in Chromium, 4 to 6 pictures each,
   and classic, 1.2 and w95 in Firefox, 2 each. Pictures a skin loads itself (5.0.5's sheet, 1.0's) are not covered by it.
 - **Plan route added no stop** when the star pressed lay under or beside a waiting fleet's marker: the marker took the press, by finger and by mouse, in every look with markers; and in 3.0.1's and
-  4.0.5's own rules (mac3c tried), whose fleets are dragged from their star, the mouse added none of the stars tried. While a route is planned, a press on a star is now for its stop (`onDown`,
+  4.0.5's own rules (mac3c tried; it has no Plan route button there, so a person could not meet it), whose fleets are dragged from their star, the mouse added none of the stars tried. While a route is planned, a press on a star is now for its stop (`onDown`,
   `fingerDot`); a marker with no star under the press works as before, and with no route nothing changed. `tools/route-tap-check.js`: 13 looks, finger and mouse, Chromium. Not tried: the Palm.
