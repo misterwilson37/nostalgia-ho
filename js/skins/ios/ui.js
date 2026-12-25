@@ -542,7 +542,7 @@ function placeButtons() {
   if (!s || !cv || a.G.over || v.path || !v.view) { if (satEl) satEl.hidden = true; pbEl.hidden = true; pbShown = false; if (fdEl) fdEl.hidden = true; return; }
   const own = s.owner === a.ME && a.G.players[a.ME].alive !== false;
   const ships = a.G.fleets.some(f => f.owner === a.ME && f.star === sel && f.to == null);
-  const r = cv.getBoundingClientRect(), x = r.left + v.view.ox + s.x * v.view.s, y = r.top + v.view.oy + s.y * v.view.s;
+  const r = cv.getBoundingClientRect(), x = r.left + v.view.ox + s.x * v.view.s, y = r.top + v.view.oy + (a.G.H - s.y) * v.view.s;
   // -[MapLayer setScale:] 0x10000e590: the box's scale is the planet scale times the map's, i.e. the planets' on-screen scale (HOVIEW().target:
   // 2.0 iPhone / 3.0 iPad zoomed in, a line from 0.2 / 0.6 below), the box 46 points a side about the star (map points are CSS pixels here)
   const k = (v.target || 1) / SCREEN.u, pad = SCREEN.pad;
@@ -571,11 +571,6 @@ function fleetNode(x, y, target, unit) {
   fdEl.hidden = false; fdEl.style.setProperty('--pt', nz + 'px'); fdEl.style.left = (x + 40 * nko) + 'px'; fdEl.style.top = (y - 20 * nko) + 'px';
   const menuH = fl ? fl.getBoundingClientRect().height / nz : 0;
   fdEl.style.width = (Math.min(100 + 2 * gap, 120) * nz) + 'px'; fdEl.style.height = (Math.min(menuH + 2 * gap, 250) * nz) + 'px';
-  { const a = A(), G = a && a.G; // the patch (rs.fixes 'fleetsBoxFits'; always with a ruleset that is not iOS's or Android's): the box is as tall as the whole list and the gaps over and under it (the map's box has no title strip: includeClose NO)
-    if (G && (!/^(ios|android)$/.test(G.rules || '') || HO.fixed(G, 'fleetsBoxFits'))) {
-      const kept = fdList.style.bottom; fdList.style.bottom = 'auto'; const content = fdList.offsetHeight / nz; fdList.style.bottom = kept; // (the list let to take the height of its content, then put back)
-      fdEl.style.height = (Math.min(gap + content + gap, 250) * nz) + 'px';
-    } }
   return true;
 }
 // The gear (-[TurnMessageLayer init]'s additionalMenu, AdditionalMenu 0x100093824): a navy bordered list of CCMenuItemFonts (Arial 24 on an iPhone, 28 on an iPad, white),
@@ -715,7 +710,7 @@ function starInfo() {
   const d = a && a.G && SCREEN.pad && !a.G.over && window.HOVIEW ? starInfoData(a) : null, vw = d && window.HOVIEW();
   if (!d || !vw || !vw.view || vw.path) { siEl.hidden = true; tmStar = SCREEN.pad ? null : tmStar; return; }
   const cv = document.getElementById('map'), sel = a.UI.sel, st = a.G.stars[sel]; if (!cv) { siEl.hidden = true; return; }
-  const r = cv.getBoundingClientRect(), x = r.left + vw.view.ox + st.x * vw.view.s, y = r.top + vw.view.oy + st.y * vw.view.s;
+  const r = cv.getBoundingClientRect(), x = r.left + vw.view.ox + st.x * vw.view.s, y = r.top + vw.view.oy + (a.G.H - st.y) * vw.view.s;
   const u = Math.min(vw.target || 1, 2 * SCREEN.u0) * (SCREEN.u / SCREEN.u0); // (the planets' scale, at most 2 of the unzoomed point, then the Interface size)
   const seen = a.G.fleets.some(f => f.star === sel && f.to == null && !f.sat && (f.owner === a.ME || st.owner === a.ME || a.G.fleets.some(g => g.owner === a.ME && g.star === sel && g.to == null)));
   const W = d.tm != null ? SI.tm[0] : SI.plain[0], H = SI.tm[1], ax = seen ? 0.8 : 0.5;
@@ -4034,6 +4029,9 @@ window.HOTHEME = {
   // (StarNode handleSingleTap, the map's clickedAtPoint, a bar's pressed) or a report with a star (doReportAction) selects one. So an Abundant game opens on the second
   // colony, the first in its list, unselected. (Jake's shot 005, six seconds after Start, has it selected: a tap; no code path selects it.)
   openingSel: () => null, colonyList: true,
+  // The galaxy's 0 is at the bottom: a star is at (4 x its x, 4 x its y) of a map whose y goes up (+[StarNode point:] 0x10001a4b0, Android 0x22f2fc; cocos2d's).
+  // Seen beside the running app on one file, 24 Dec 2026: until then the remake's map was the app's upside down
+  mapUp: true,
   // revealRect:duration: 0x1000a1a80 stops the layer's move action and runs a CCMoveTo of the given duration (0.2 s): the view slides from where it stands (the scale is set at once).
   // Settled (ninth pass). The layer's position when onEnter runs: -[MapLayer init] 0x10000d50c sets the anchor (0.5, 0.5) and the position winSize / 2, so the galaxy's middle is at the window's middle (the start here).
   // -[MapLayer zoomTo:withDuration:] 0x10000e0dc, read from the instructions (fcmp / fccmp chain 0x10000e29c-0x10000e2c0): X = (star.x - anchor.x x contentSize.w) x scale, Y likewise, the star's offset from the galaxy's middle in pixels; the move is SKIPPED when
@@ -4042,9 +4040,9 @@ window.HOTHEME = {
     const p = G.players[ME], R = HO.rules(G), L = p ? (R.colSlots ? R.colSlots(G, p) : []).concat(HO.colonies(G, ME).map(s => s.id)).filter(k => G.stars[k] && G.stars[k].owner === ME) : [], id = sel != null ? sel : L.length ? L[0] : null, st = id != null ? G.stars[id] : null; // myPlayerState's star, else the colony list's first
     v.s = 80 * SCREEN.u0 * (SCREEN.pad ? 0.7 : 0.5);
     const r = panRect(mapW, mapH), from = { s: v.s, ox: (mapW - G.W * v.s) / 2, oy: (mapH - G.H * v.s) / 2 }; HOTHEME.clampView(from, { G, mapW, mapH });
-    const to = { s: from.s, ox: st ? (r.x0 + r.x1) / 2 - st.x * from.s : 0, oy: st ? (r.y0 + r.y1) / 2 - st.y * from.s : 0 };
+    const to = { s: from.s, ox: st ? (r.x0 + r.x1) / 2 - st.x * from.s : 0, oy: st ? (r.y0 + r.y1) / 2 - (G.H - st.y) * from.s : 0 };
     HOTHEME.clampView(to, { G, mapW, mapH });
-    const sx = st ? from.ox + st.x * from.s : 0, sy = st ? from.oy + st.y * from.s : 0, showing = st && sx >= r.x0 && sx <= r.x1 && sy >= r.y0 && sy <= r.y1; // the star's place in the view as it starts
+    const sx = st ? from.ox + st.x * from.s : 0, sy = st ? from.oy + (G.H - st.y) * from.s : 0, showing = st && sx >= r.x0 && sx <= r.x1 && sy >= r.y0 && sy <= r.y1; // the star's place in the view as it starts
     v.s = from.s;
     if (!st || showing) { Object.assign(v, from); return; }
     if (!redraw) { Object.assign(v, to); return; }

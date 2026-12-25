@@ -742,7 +742,8 @@ function zoomAt(px, py, f, opt) {
 }
 // (T.mapSnap(offset, distance): a skin whose program keeps its map in whole pixels rounds as it did)
 const sx = (x) => T.mapSnap ? T.mapSnap(UI.view.ox, x * UI.view.s) : UI.view.ox + x * UI.view.s;
-const sy = (y) => T.mapSnap ? T.mapSnap(UI.view.oy, y * UI.view.s) : UI.view.oy + y * UI.view.s;
+// T.mapUp: the skin's map has its galaxy's 0 at the bottom (the iOS and Android apps')
+const sy = (v) => { const y = T.mapUp && G ? G.H - v : v; return T.mapSnap ? T.mapSnap(UI.view.oy, y * UI.view.s) : UI.view.oy + y * UI.view.s; };
 function planetPx() { return T.planetPx ? T.planetPx(UI.view.s) : Math.max(18, Math.min(52, UI.view.s * 0.9)); }
 function starAt(px, py) {
   if (T.mapClickOff && T.mapClickOff()) return null; // (T.mapClickOff(): the map takes no clicks now; Mac 3.0.1's 2000 view)

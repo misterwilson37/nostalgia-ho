@@ -294,7 +294,7 @@ async function playRun(browser, job, outDir, idx) {
     });
 
     // ============ 2. select the colony on the map ============
-    const starPoint = async (id) => G(async (id) => { document.getElementById('map').scrollIntoView({ block: 'center', inline: 'nearest' }); const v = HOVIEW(), c = document.getElementById('map').getBoundingClientRect(), s = HOAPI.G.stars[id], kx = c.width / v.mapW, ky = c.height / v.mapH; return { x: c.left + (v.view.ox + s.x * v.view.s) * kx, y: c.top + (v.view.oy + s.y * v.view.s) * ky }; }, id);
+    const starPoint = async (id) => G(async (id) => { document.getElementById('map').scrollIntoView({ block: 'center', inline: 'nearest' }); const v = HOVIEW(), c = document.getElementById('map').getBoundingClientRect(), s = HOAPI.G.stars[id], kx = c.width / v.mapW, ky = c.height / v.mapH; return { x: c.left + (v.view.ox + s.x * v.view.s) * kx, y: c.top + (v.view.oy + ((window.HOTHEME || {}).mapUp ? HOAPI.G.H - s.y : s.y) * v.view.s) * ky }; }, id);
     // is a map point reachable: inside the window, and the map canvas is what is there
     const mapHit = (x, y) => G(([x, y]) => { if (x < 2 || y < 2 || x > innerWidth - 2 || y > innerHeight - 2) return 'off-screen'; let h = document.elementFromPoint(x, y);
       // (a floating window over the star, as 5.0.5's Message History: a person closes it by its close box, which the window names in data-rp-close)

@@ -82,7 +82,7 @@ const SETS = {
   // (4.0.5's games going on by 5.0.5's rules, js/switch-rules.js: the file the remake wrote, played on in 5.0.5. Sierra's computers win on the way)
   '505s': { what: 'Mac 5.0.5, games from 4.0.5', pack: 'audit/mac-5.0.5/switched-2026-12-24/saves.tar.xz', tool: 'save-compare-505.js', turns: 32, games: (d) => Object.entries(byYear(d, /^(\w+)-(\d{4})(o?)$/)).map(([name, g]) => Object.assign(g, { name, F: 0 })) },
   palm: { what: 'Palm', pack: 'audit/palm-5/turns-2026-12-24/saves.tar.xz', tool: 'save-compare-505.js', turns: 61, games: (d) => Object.entries(byYear(d, /^(\w+)-(\d{4})(o?)\.zip$/)).map(([name, g]) => Object.assign(g, { name, F: 0 })) },
-  ios: { what: 'iOS 1.2.9', pack: 'audit/ios-1.2.9/turns-2026-12-25/saves.tar.xz', tool: 'save-compare-505.js', turns: 3, games: (d) => Object.entries(byYear(d, /^(\w+)-(\d{4})(o?)\.game$/)).map(([name, g]) => Object.assign(g, { name, F: 0 })) }, // (the o files are the remake's: Jake's orders, given after his copy was made, put in from what the next year's file shows)
+  ios: { what: 'iOS 1.2.9', pack: 'audit/ios-1.2.9/turns-2026-12-25/saves.tar.xz', tool: 'save-compare-505.js', turns: 4, games: (d) => Object.entries(byYear(d, /^(\w+)-(\d{4})(o?)\.game$/)).map(([name, g]) => Object.assign(g, { name, F: 0 })) }, // (the o files are the remake's: Jake's orders, given after his copy was made, put in from what the next year's file shows; Ours: a game begun in the remake, opened and played on by the app)
 };
 const args = process.argv.slice(2), opt = (k, d) => { const a = args.find(a => a.startsWith(`--${k}=`)); return a ? a.slice(k.length + 3) : d; };
 const ids = args.filter(a => !a.startsWith('--')), jobsAtOnce = Math.max(1, +opt('jobs', 4)), show = +opt('show', 40), only = opt('only', '');

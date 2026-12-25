@@ -805,15 +805,10 @@ running out). **Obvious, with nothing in the remake to fix**: the cheating mark
    (`markUnit()`), for their places, and for the rings' and dots' pictures, a dot never smaller than its own 22
    pixels. The buttons' and boxes' *sizes* stay the interface's (Interface size zooms them). With any ruleset
    other than iOS and Android it is always on: they have no app original to match.
-6. **`fleetsBoxFits`: the Fleets box beside a star cuts off its last fleet (the iOS and Android look only).**
-   `-[FleetMovementDialog updateData]` `0x1000cb2fc` sizes the dialog min(the menu's height + 2 a80, 250) high and
-   puts its menu in a rectangle that is shorter than the dialog by the close button's height and 4
-   (`setContentSize:` `0x1000c3618`); the remake measured the first child of the list for the menu's height, which is
-   about 12 points less than the list's own (the picture and the two lines), and put the list under the title, so
-   with one fleet "1 Col (2/2)" and its Fuel line were cut at the bottom (Jake's screenshot, November 2026; `fleetNode`
-   in `js/skins/ios/ui.js`). The unpatched game keeps that size, which I could not check against the app's own numbers beyond the code above; the
-   patch sizes the box to the whole list (the title strip, the content, the bottom gap), at most 250 points, and the
-   list scrolls only past that. With any ruleset other than iOS and Android it is always on.
+6. ~~**`fleetsBoxFits`: the Fleets box beside a star cuts off its last fleet (the iOS and Android look only).**~~ **Taken out 25 Dec 2026: the app doesn't cut it.**
+   The running 1.2.9 on Jake's Mac shows "1 Col (2/2)" and "Fuel: 6" whole (one saved game beside the remake's), in a box of the size the remake already gave it
+   (about 77 points high for one fleet). The remake's list sat 8 pixels low by a margin of the page's own (`.fleets` in the classic style sheet), which is gone
+   in this look, patched or not.
 7. **`vectorDots`: the fleets' dots are blocky pictures (the iOS and Android look only).** The app draws a fleet's
    dot as one of 112 pictures of 22 by 22 pixels (`fleet_dots_<set>_<class>_<size>`: yours, not fully fuelled, old,
    others' x 7 classes x 4 fleet sizes), which a large window shows as blocks (Jake, November 2026: "the orbiting
