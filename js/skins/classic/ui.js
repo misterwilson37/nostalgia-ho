@@ -5298,7 +5298,21 @@ let AUTORUN = null, AUTOWAS = null;
 const autoKept = (o) => G && !G.online && !hotSeat() && o.turns === Infinity && HO.rules(G).autoOpens ? HO.rules(G).autoOpens : null;
 // what the Auto Play window opens on: 'computer', 'done', 'until' (4.0.5's third) or null, one's own turns
 const autoNow = () => { const o = AUTOWAS || AUTORUN; return o ? (o.computer ? 'computer' : o.won ? 'until' : 'done') : { 3: 'computer', 2: 'done' }[autoState()] || null; };
-function autoOver(o) { if (AUTORUN !== o) return; AUTORUN = null; if (o.kept && G) save(); }
+function autoOver(o) { if (AUTORUN !== o) return; AUTORUN = null; if (G && !o.stopped) AUTO.last = { game: G, turn: G.turn, secs: o.every }; if (o.kept && G) save(); }
+// Windows that take OK by themselves (rs.okAfter: 3.0.1, 4.0.x). TIMEDOKMODALFILTER (3.0.1 @1104fa, 4.0.5 @a05fa) presses OK 18000 ticks, five minutes, after a battle's
+// result is shown (3.0.1 @e0aee, 4.0.5 @6094e, Windows FUN_00422339), whatever is clicked meanwhile; in 4.0.x also the radical cards ([data-timed]; @1529e2, FUN_00471587) and
+// You Won / You Lost ([data-ends]; SimpleOKDialog @17209e, FUN_00470dec). With Auto Play on it is the Auto Play seconds instead: autoIdle and runAutoPlay do the first two.
+let OKWAIT = null;
+setInterval(() => {
+  const w = G && HO.rules(G).okAfter, e = UI.battleEnd, end = w && w.ends && document.querySelector('.scrim [data-ends]');
+  const what = !w ? null : end || document.querySelector('.scrim [data-timed]') || (e && UI.modal && e.win === UI.modal ? e : null);
+  if (!what) { OKWAIT = null; return; }
+  if (!OKWAIT || OKWAIT.what !== what) OKWAIT = { what, at: what === e ? e.at : Date.now() };
+  const L = AUTO.last, on = AUTORUN || autoState() !== 1; if (on && !end) return;
+  const secs = on ? (Prefs.autoSecs != null ? Prefs.autoSecs : 2) : end && L && L.game === G && L.turn === G.turn ? L.secs : w.secs;
+  if (Date.now() - OKWAIT.at < secs * 1000) return;
+  OKWAIT = null; if (what === e) closeModal(); else if (what.tagName === 'FORM') what.requestSubmit(); else what.click();
+}, 500);
 function runAutoPlay(o) {
   if (keepsAuto()) {
     if (!o.stopButton && o.turns > 1000 && !o.won && !o.lost && !o.news) { if (o.every != null) Prefs.autoSecs = o.every; setAutoState(o.computer ? 3 : 2); return; }
@@ -5627,7 +5641,7 @@ function openYouWon(done) {
   // (T.youWonLayout('won' | 'lost', Y, done): a skin draws the window as its program's box; true: shown, done runs when it closes)
   if (T.youWonLayout && T.youWonLayout('won', Y, done)) { Sound.play(7021); return; }
   const pic = A.img[Y.pic || 'p3030'], okPic = Y.okPic && A.img[(T.prefix || '') + Y.okPic];
-  const ok = el('button', { class: okPic ? 'picbtn' : null, 'aria-label': okPic ? (Y.ok || 'OK') : null, onclick: () => closeModal() },
+  const ok = el('button', { 'data-ends': 1, class: okPic ? 'picbtn' : null, 'aria-label': okPic ? (Y.ok || 'OK') : null, onclick: () => closeModal() },
     okPic ? el('img', { src: okPic, alt: '' }) : (Y.ok || 'OK'));
   const body = el('div', { class: 'conquered youlost' }, el('p', null, Y.text), pic ? el('img', { src: pic, alt: '' }) : null,
     el('div', { class: 'btns ' + (Y.align || 'right') }, ok));
@@ -5639,7 +5653,7 @@ function openYouLost(done) {
   if (!Y) { if (done) done(); return; }
   if (T.youWonLayout && T.youWonLayout('lost', Y, done)) return;
   const pic = A.img[Y.pic || 'p3040'], okPic = Y.okPic && A.img[(T.prefix || '') + Y.okPic];
-  const ok = el('button', { class: okPic ? 'picbtn' : null, 'aria-label': okPic ? (Y.ok || 'OK') : null, onclick: () => closeModal() },
+  const ok = el('button', { 'data-ends': 1, class: okPic ? 'picbtn' : null, 'aria-label': okPic ? (Y.ok || 'OK') : null, onclick: () => closeModal() },
     okPic ? el('img', { src: okPic, alt: '' }) : (Y.ok || 'OK'));
   const body = el('div', { class: 'conquered youlost' }, el('p', null, Y.text), pic ? el('img', { src: pic, alt: '' }) : null,
     el('div', { class: 'btns ' + (Y.align || 'right') }, ok));
