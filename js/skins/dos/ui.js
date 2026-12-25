@@ -270,10 +270,10 @@ window.HOTHEME = {
     const pic = k == null || !r ? null : k === 1010 ? 3111 : [1011, 1013, 1018, 1021, 1022, 1058].includes(k) ? 3112 : [1016, 1017, 1051, 1052].includes(k) ? 3113
       : [1019, 1020, 1023, 1024, 1025].includes(k) ? 3114 : k === 1027 ? 1006 : null;
     if (pic) r.icon = P + 'i' + pic;
-    // (the report the bubble opens with plays nothing in the DOS program: recorded 20 Dec 2026 in DOSBox-X, on opening a game and after
-    // a turn, its "updated to the year" report silent though its kind is 2000's, while the reports stepped to with --more-- play the
-    // table's sounds; the private repo's emulators/dosbox/sound-test/README.md. The Windows look keeps the table: its program wasn't recorded.)
-    if (r && ctx && ctx.first && /\bos-dos\b/.test(document.documentElement.className)) return Object.assign({}, r, { sound: null });
+    // (the report the bubble opens with plays nothing: the DOS program recorded 20 Dec 2026 in DOSBox-X, on opening a game and after a turn; the
+    // private repo's emulators/dosbox/sound-test/README.md. The Windows program the same, read 25 Dec 2026: FUN_10c0_0eca only puts the bubble at the
+    // year's report, and the sounds' FUN_10c0_0c50 is called only by FUN_10c0_116b, which goes on to the next.)
+    if (r && ctx && ctx.first && /\bos-(dos|win31)\b/.test(document.documentElement.className)) return Object.assign({}, r, { sound: null, silent: true });
     if (!r || k == null || k === 1031) return r;
     const snd = [1000, 1001, 1033, 1034, 1035].includes(k) ? null : [1002, 1003, 1004, 1005, 1006, 1010, 1028, 1032, 1054, 1057].includes(k) ? 2000
       : [1009, 1055, 1056].includes(k) ? 2001 : k === 1011 ? 3002 : 1000;
@@ -2411,16 +2411,18 @@ function pcSpeakerBeep() {
 }
 // A click on a row of the Reports window (FUN_b000_7742, then FUN_b000_78d9; read 3 Dec 2026): the row is inverted and held so at least 5 timer
 // ticks (about 0.27 s), put back, and the report's star selected (FUN_b000_87fb, FUN_2000_8f73); a win's or a loss's report then opens its box
-// (FUN_b000_88b3). The window stays up, and a battle's report opens no replay (that is Ships > Review Battle). The Windows program's Reports window
+// (FUN_b000_88b3, which also opens a battle's replay for 1009 and 1033 to 1035, and About for the two credits, 1000 and 1001: read from the bytes 25 Dec 2026,
+// Ghidra had failed on it; the Windows program's FUN_10c0_12de the same). The window stays up. The Windows program's Reports window
 // does the same (REPORTWNDDLGPROC 10c0:0042, its WM_LBUTTONDOWN at 10c0:04e9 and WM_LBUTTONUP at 10c0:05d4: InvertRect, 5 ticks, FUN_10c0_1222's
 // star selected, FUN_10c0_12de; a click below the rows the click sound).
 function repClickDos(row, m) {
   const a = window.HOAPI; if (row.classList.contains('dd-inv')) return;
   row.classList.add('dd-inv');
-  // (then FUN_b000_88b3 with its second argument 1: the new year's report, kind 1010, plays -1, the click; read 20 Dec 2026, not heard)
-  setTimeout(() => { row.classList.remove('dd-inv'); if (!a.G) return;
-    if (/\bos-dos\b/.test(document.documentElement.className) && window.HO.report20Kind && HO.report20Kind(m.text) === 1010 && a.Sound) a.Sound.play(1000);
-    a.reportAction(Object.assign({}, m, { battle: null })); }, 275);
+  // (the new year's report, kind 1010, plays -1, the click, in both programs: FUN_b000_88b3 and FUN_10c0_12de with their second argument 1)
+  setTimeout(() => { row.classList.remove('dd-inv'); if (!a.G) return; const w = window.HO.rules(a.G).welcome;
+    if (Array.isArray(w) && w.some(x => x[0] === m.text)) { if (frameOn()) aboutDos(); else a.openAbout(); return; }
+    if (window.HO.report20Kind && HO.report20Kind(m.text) === 1010 && a.Sound) a.Sound.play(1000);
+    a.reportAction(m); }, 275);
 }
 // Window, Reports: the program's report window (ReportBox, its template: 41 x 9 cells, 328 x 126; read 6 Dec 2026 and as captured, v20dos-orig-reports.png): the teal
 // title bar over the frame's top, 8 in from each side and 14 high, the reports below it to the scroll bar (each its picture and its sentence, 32 high), the scroll
