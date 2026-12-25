@@ -1059,7 +1059,7 @@ function mergeFleets(G, a, b) { // b into a
   if (rules(G).organized) rules(G).organized(G, a, b, null, orders); // a ruleset's own fuel, colonist and order rules
 }
 function splitFleet(G, f, take) { // take: {did:count}
-  const nf = newFleet(G, f.owner, f.star, false); nf.newThisTurn = f.newThisTurn;
+  const nf = newFleet(G, f.owner, f.star, f.sat); nf.newThisTurn = f.newThisTurn; // (satellites split off are a satellite fleet too: Organize Ships in the 2.0s, tools/split-check.js)
   for (const k in take) {
     const n = Math.min(take[k], f.ships[k] || 0);
     if (n > 0) { nf.ships[k] = n; f.ships[k] -= n; if (!f.ships[k]) delete f.ships[k]; }
