@@ -1402,6 +1402,15 @@ function history(inbox) {
 }
 // (the row is 46 pixels, four lines and a bit, and the English fits; a translation that needs five or six has its lines closed up, so that none is lost)
 function closeUp(w) { if (w.hidden) return; for (const t of w.querySelectorAll('.m5rtext[data-said]')) { t.classList.remove('m5t5', 'm5t6'); for (const c of ['m5t5', 'm5t6']) if (t.scrollHeight > t.clientHeight + 1) { t.classList.remove('m5t5'); t.classList.add(c); } } }
+// The sounds, from the program (25 Dec 2026). A report's plays as the bubble turns to it (FUN_1009bbc4, FUN_1009cff0), with no click for the one put away; the report the bubble opens with, after a
+// turn or in an opened game, is silent (FUN_1009c0d0 only draws it); a report clicked in the Message History plays its own (FUN_100b9254).
+T.quietNext = true;
+T.wonQuiet = true; // (FUN_100967c0, the You Won box, makes no sound: the report's 7021 is the one)
+{ const was = T.messageLook; T.messageLook = (m, l, ctx) => { const t = Object.assign({}, l, (was && was(m, l, ctx)) || {}); if (ctx && ctx.moved === false) t.silent = true; return t; }; }
+{ const was = T.reportTap; T.reportTap = (m, id, look) => { if (was) was(m, id, look); const s = look ? look.sound : /^Year \d+:/.test(m.text || '') ? 7001 : m.sound; if (s) A().Sound.play(s); }; }
+// The turn's end (FUN_100659ec): 7000 while Auto Play is on, or with two people or more when the turn took over a second (61 ticks); a person alone hears nothing. Auto Play stopped by something
+// interesting: 7007. (11111, "New Turn", is in the file and nothing plays it.)
+T.turnSound = (kind, o) => (kind === 'stopped' ? 7007 : kind === 'end' && (o.auto || (o.people > 1 && o.late)) ? 7000 : 0);
 const HIST = {};
 // (its size box: the window grows from its top left, no smaller than WIND 143's min [222, 100] of contents, 8 and 23 of frame round them)
 // (Message History's by whole reports, 46 pixels each, cut short: the running 5.0.5, 24 Dec 2026)

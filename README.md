@@ -421,6 +421,7 @@ The optional ruleset flags the skins read (`rs.evacuateCommand`, `rs.barScale`, 
 - `tools/french-windows-check.js`: 3.0.1's windows in a French game, 3.0.1F's words and places, and 4.0.5's: no English left, nothing cut, New Game to French and back
 - `tools/alert-box-check.js`: 3.0.1's and 4.0.5's one-button alerts, every line in the program's own box and none cut off, 3.0.1F's words and places in French; the pictures of You Won and You Lost (2.0.1's too)
 - `tools/sounds-check-34.js`: every report's sound in 3.0.1's and both 4.0.5s' looks, against the programs' tables
+- `tools/sounds-check-5.js`: every report's sound in 5.0.5's, iOS's and Android's looks, a turn's end, Auto Play's, and what "only the most important" passes over
 - `tools/keys-check.js`: the originals' own keys on the map in 3.0.1's and both 4.0.5s' looks, and a turn without the mouse
 - `tools/autoplay-end.js`: what a win or a loss does to Auto Play in both 4.0.5s, in a browser (5.0.5 as the control)
 - `tools/autoplay-run.js`: a game on Auto Play goes on by itself, stops when it should, in a browser (2.0's five looks, 3.0.1)

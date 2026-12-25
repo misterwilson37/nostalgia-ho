@@ -2783,6 +2783,7 @@ const TAP_TABLE = (() => {
   set(0x20, 0x435, 0x436); set(0x1c, 0x443, 0x449); set(0x1a, 0x44c, 0x44d, 0x44e, 0x44f, 0x47b, 0x47c, 0x47d); set(0x27, 0x46d, 0x470); set(0x19, 0x471, 0x482, 0x485, 0x486); set(0x1e, 0x473);
   return t;
 })();
+let shownLast = null; const YEAR_REPORT = /^Year \d+:/;
 function tapItem(id, m, a) {
   if (id in TAP_TABLE) return TAP_TABLE[id];
   if (id === 0x409 || id === 0x40a) { // FUN_10003befc: the star's quality for the player
@@ -3843,7 +3844,10 @@ window.HOTHEME = {
   battlePlanet: P + 'ship-planet',
   battleBg: null,
   endTurnKey: null,
-  quietNext: true, // -[TurnMessageLayer clickMessage] plays no sound: a dismissed report is silent here
+  // +[SimpleServer endTurn] 0x10008ff3c: Sounds item 15 (7000) only while Auto Play is on, item 22 (7007) when it stops itself; a turn of your own ends in silence. (The app has no hot seat and no online play: there the page's own)
+  turnSound: (kind, o) => (kind === 'stopped' ? 7007 : o.auto ? 7000 : o.people > 1 ? 11111 : 0),
+  wonQuiet: true, // (+[EndGameLayer youWon] 0x10009cd18 plays none: the report's own is the one)
+  quietNext: true, // -[TurnMessageLayer clickMessage] plays no sound of its own: the next report's is the one heard
   // Stars (-[StarNode updateFor:withStar:withGame:] 0x10001af5c): an
   // unexplored star is planet-question, or planet-x when no owner is known
   // and a battle was seen there, or planet-exclamation when it is the end of
@@ -3926,7 +3930,11 @@ window.HOTHEME = {
   // reports 1036-1038 and 1151 (0x40c-0x40e, 0x47f) are silent; the explored reports (0x409, 0x40a) by the star's quality (0 bad, under 15 mediocre, else good); 0x432 (a player eliminated) by whether he
   // was your best buddy. A number the table doesn't name plays item 16 "Next Message"
   radicalByReport(G) { return /^(ios|android)$/.test((G && G.rules) || ''); }, // (radicalAction: the report opens Radical Research itself)
+  // The bubble runs the same action for every report it shows, the one it opens with too (-[TurnMessageLayer updateMessageState] 0x10001cde0, Android 0x2bc370, 25 Dec 2026): so each sounds, once. "Year 2010:" (0x3f4) is
+  // too short for the page's matcher to number: item 16, as every report the table doesn't name
+  messageLook: (m, l, ctx) => { const again = ctx && ctx.moved === false && shownLast === m; if (ctx && 'moved' in ctx) shownLast = m; return { icon: l.icon, sound: YEAR_REPORT.test(m.text || '') ? 7001 : l.sound, silent: again }; },
   reportTap(m, id, ctx) {
+    if (id == null && YEAR_REPORT.test(m.text || '')) id = 0x3f4;
     const a = A(); if (!a || !a.G || !/^(ios|android)$/.test(a.G.rules || '') || id == null) return;
     novaRelease(a, m); // (the reports list's tap runs the report's action too)
     radicalAction(a, m, id, false);

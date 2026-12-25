@@ -3252,6 +3252,9 @@ const TIME_LIMIT_505 = {
 // says; every Radical discovery (0x3f0) and battle is. FUN_100659ec looks at the mark after the turn.
 const MARKED = [0x3f0, 0x3f1, 0x3f3, 0x3f5, 0x3f7, 0x405, 0x40b, 0x40c, 0x40d, 0x40e, 0x431, 0x432, 0x433, 0x434, 0x435, 0x436, 0x438, 0x43b, 0x43d, 0x444, 0x44a,
   0x450, 0x451, 0x452, 0x453, 0x467, 0x469, 0x46a, 0x46b, 0x46c, 0x46d, 0x46f, 0x47f, 0x482];
+// "But Only The Most Important Ones" (+0x209, iOS's "Only Important" +0x211): the reports the bubble passes over as it goes on, FUN_1009bbc4 and -[TurnMessageLayer clickMessage:]
+// 0x10001d2dc, the same eighteen in both, 25 Dec 2026. The first, the year's, is never asked about; mail and the metal of a battle are shown. (The Palm has no such setting)
+const UNIMPORTANT = [0x3f7, 0x3f8, 0x3fe, 0x3ff, 0x400, 0x401, 0x402, 0x404, 0x405, 0x406, 0x407, 0x408, 0x437, 0x43a, 0x473, 0x480, 0x481, 0x484];
 const plainQuotes = (s) => String(s).replace(/[\u2018\u2019]/g, "'").replace(/[\u201c\u201d]/g, '"');
 let CODES = null; // (a message keeps its words, not its number)
 function reportIs(m, codes) {
@@ -3540,6 +3543,7 @@ Object.defineProperties(E.RULESETS.original, Object.fromEntries(Object.entries({
   // "Turn Off When Something Interesting Happens", write the switch (prefs +4: FUN_1005ec40, FUN_100659ec), not the reports' actions (FUN_10060580)
   autoEnds: { win: 'plays', lost: 'plays' },
   autoStops, reportIs,
+  unimportant: (G, m) => m.battle == null && !m.chat && reportIs(m, UNIMPORTANT),
   // CONFIRMED (docs/status-505.md, item 38): what people type to each other (js/chat.js; the strip, js/skins/mac5/screen.js). A line as each program
   // shows it (FUN_10050fd0, "%s (to %s): %s"; the writer reads "You"), 191 characters.
   typedChat: { max: 191, groups: true, netOnly: false, say: vocal505,
