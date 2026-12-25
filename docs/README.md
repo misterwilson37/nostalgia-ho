@@ -49,7 +49,7 @@ their routine lists.
 | `remake-controls.md` | The remake's own controls in the iOS and Android skins. |
 | `fonts.md` | The fonts in the looks (the long history is `archive/brief-bitmap-fonts.md`). |
 | `online.md` | Accounts, saves, the shared Hall, online play, `firestore.rules`, the console steps. |
-| `real-play.md` | `tools/real-play.js`, playing through the page as a person would. (`tools/sounds-check.js`, what each report and a turn play: `12-findings.md`, "Every sound checked".) |
+| `real-play.md` | `tools/real-play.js`, playing through the page as a person would. (`tools/sounds-check.js`, what each report and a turn play: `12-findings.md`, "Every sound checked"; 5.0.5, iOS and Android: `tools/sounds-check-5.js`, `status-505.md` item 51.) |
 | `translations.md` | The languages: what is official, what is the remake's, the rules for each. `glossary-fr.md`, `glossary-tr.md` are the glossaries. |
 | `notes-and-manuals-integration.md` | How the translated notes and manuals were wired in (done; kept for the steps). |
 | `issues-505-android.md` | Jake's play-test issues for 5.0.5 and Android, each with its state. |

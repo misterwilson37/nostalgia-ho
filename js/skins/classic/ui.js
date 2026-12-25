@@ -2214,6 +2214,12 @@ function showMessages() {
   if (((O && O.showMessages) || (PW && PW.show) || T.showMsgsPref) && Prefs.showMsgs === false) UI.msgIdx = UI.inbox.length;
   renderMsg();
 }
+// T.turnSound(kind, { auto, people, late }): the sound a turn's end makes in a version whose rule for it is known: a number, or 0 for none. kind: 'pass' (hot seat, to the next person), 'sent' (online, the
+// orders gone), 'end' (the turn played), 'stopped' (Auto Play switched itself off); late: more than a second since End Turn. Else the page's own: 11111 at the first three
+function turnSound(kind, auto) {
+  const s = T.turnSound ? T.turnSound(kind, { auto: !!auto, people: G ? G.players.filter(p => p.human).length : 1, late: UI.endAt == null || Date.now() - UI.endAt > 1000 }) : kind === 'stopped' || auto ? 0 : 11111;
+  if (s) Sound.play(s);
+}
 // T.afterMsg(box, ctx): a skin dresses the report card or the End Turn
 // button after they are drawn (the Amiga's "--mehr--")
 function renderMsg() {
@@ -2258,10 +2264,13 @@ function renderMsg0() {
   }
   if (UI.msgIdx < UI.inbox.length) {
     const m = UI.inbox[UI.msgIdx];
-    if (Prefs.important && m.quiet && !m.battle && UI.msgIdx < UI.inbox.length - 1) { UI.msgIdx++; return renderMsg(); }
+    // (rs.unimportant(G, m): the reports "only the most important" passes over, in a version whose list is known; the first is always shown, and the last may be passed over too)
+    const UN = HO.rules(G).unimportant;
+    if (Prefs.important && (UN ? UI.msgIdx > 0 && UN(G, m) : m.quiet && !m.battle && UI.msgIdx < UI.inbox.length - 1)) { UI.msgIdx++; return renderMsg(); }
     const look = originalLook(m);
     let sound = look ? look.sound : m.sound, icon = look ? look.icon : m.icon, hush = false; // (hush, a look's `silent`: no sound and no beep, the first report's in 1.2 and 2.0)
-    if (T.messageLook) { const t = T.messageLook(m, { icon, sound }, { G, ME, starLook, first: UI.msgIdx === 0 }); if (t) { icon = t.icon; if (ownSounds()) { sound = t.sound; hush = !!t.silent; } } } // (first: the report the bubble opens with)
+    if (T.messageLook) { const t = T.messageLook(m, { icon, sound }, { G, ME, starLook, first: UI.msgIdx === 0, moved: !!UI.msgMoved }); if (t) { icon = t.icon; if (ownSounds()) { sound = t.sound; hush = !!t.silent; } } } // (first: the report the bubble opens with; moved: it was turned to from the one before, not opened or drawn again)
+    UI.msgMoved = false;
     // (rs.sysBeep: 1.2's PlayAnnounceSound @130f08 beeps (SysBeep) for every report without a sound of its own, but the credits and
     // the battle results, which are silent)
     const sysBeep = HO.rules(G).sysBeep || !!(T.sysBeep && T.sysBeep(G)); // (a skin may be the program's: Mac 2.0.1's PlayAnnounceSound beeps, its skins say so)
@@ -2292,7 +2301,7 @@ function renderMsg0() {
     if (bm) { const c = el('div', { class: 'count' }); if (UI.msgIdx + 1 < UI.inbox.length) { c.append(document.createTextNode(bm)); c.setAttribute('translate', 'no'); } body.append(extra, c); }
     else body.append(extra, el('div', { class: 'count' }, `${UI.msgIdx + 1} of ${UI.inbox.length} · click to continue`));
     card.append(body);
-    const next0 = () => { if (m.star != null) { UI.sel = m.star; renderPanel(); } UI.msgIdx++; if (!(typeof T.quietNext === 'function' ? T.quietNext() : T.quietNext)) Sound.play(7001); renderMsg(); draw(); };
+    const next0 = () => { if (m.star != null) { UI.sel = m.star; renderPanel(); } UI.msgIdx++; UI.msgMoved = true; if (!(typeof T.quietNext === 'function' ? T.quietNext() : T.quietNext)) Sound.play(7001); renderMsg(); draw(); };
     // the winner's report has opened the version's win windows as it came up (below); a Next that finds them still pending opens them
     // (rs.boxBeforeReport: 1.2 to the Mac 4.0.5 open the win windows, and the You Lost one, as the step leaves the report before, over that
     // report's bubble, and show the winner's or the loser's report once they close)
@@ -2987,6 +2996,7 @@ function doEndTurn(confirmed) {
     if (starved.length) { confirmBox(`You aren’t spending any money on ${starved.map(s => s.name).join(', ')}. Ending the turn will abandon ${starved.length === 1 ? 'it' : 'them'}. Go ahead?`, () => doEndTurn(true), 'underfunded'); return; }
   }
   keepShares(); // (the first turn's shares, for the next game's New Game: rs.sharesToKeep)
+  UI.endAt = Date.now();
   // the turn time limit: this turn's time banked or taken from the bank
   timeAtEnd(me());
   // online: the orders go; the turn is played when everyone's are in (online play, below)
@@ -3000,14 +3010,14 @@ function doEndTurn(confirmed) {
     G.done = G.done || [];
     if (!G.done.includes(ME)) G.done.push(ME);
     const next = seatOrder().find(p => !G.done.includes(p.id));
-    Sound.play(11111);
+    if (next || !T.turnSound) turnSound('pass');
     if (next) { G.cur = next.id; save(true); handOver(next); return; }
     G.done = [];
   }
   if (!playTurn('End Turn', before)) return;
   wonEarlier(); awardMasterPoints(); awardEditionPoints(); awardGameCenter();
   recordHall(); aiHallRecord(); HO.playOn(G);
-  if (!(T.quietTurnEnd && T.quietTurnEnd())) Sound.play(11111); // (T.quietTurnEnd(): a program whose turn ends in silence, DOS 2.0's)
+  if (!(T.quietTurnEnd && T.quietTurnEnd())) turnSound('end'); // (T.quietTurnEnd(): a program whose turn ends in silence, DOS 2.0's)
   for (const p of HO.humans(G)) addTurnNotes(p);
   if (hotSeat() && (seatOrder().length || !keepsAuto())) { const first = seatOrder()[0] || me(); G.cur = first.id; save(true); handOver(first); return; }
   save(true);
@@ -5370,7 +5380,7 @@ function runAutoPlay(o) {
       if (o.stopped || G !== game || UI.modal) { finish(); return; }
       if (UI.msgIdx >= UI.inbox.length) { next(); return; }
       if (waits()) { setTimeout(tick, 100); return; }
-      UI.msgIdx++; renderMsg(); draw();
+      UI.msgIdx++; UI.msgMoved = true; renderMsg(); draw();
       setTimeout(tick, o.every * 1000);
     };
     setTimeout(tick, o.every * 1000);
@@ -5389,6 +5399,7 @@ function runAutoPlay(o) {
     const AS = HO.rules(G).autoStops && (o.news === o.won && o.news === o.lost) ? HO.rules(G).autoStops : null;
     const stop = me().inbox.some(m => AS ? AS(G, m, o.news) : (o.won && isBattleNews(m) && wonBattle(m)) || (o.lost && isBattleNews(m) && !wonBattle(m)) || (o.news && !m.quiet && !isBattleNews(m) && !m.chat));
     $('#title').textContent = `${me().name} in ${galaxyIn()} in ${G.year}${titleTag()} (auto play)`;
+    if (AS && stop) turnSound('stopped'); else turnSound('end', true);
     // (4.0.5's game isn't over at the person's own end: the report that tells it is what switches the run off, FUN_00470dec)
     const lost = !!ends && me().inbox.some(lostReport), goesOn = ends && (ended || lost) && !o.news && !G.over && (!lost || ends.lost === 'plays');
     if (stop || ((ended || lost) && !goesOn)) { finish(); showMessages(); return; }
@@ -5671,13 +5682,13 @@ function openYouWon(done) {
   const Y = youWonWords();
   if (!Y) { if (done) done(); return; }
   // (T.youWonLayout('won' | 'lost', Y, done): a skin draws the window as its program's box; true: shown, done runs when it closes)
-  if (T.youWonLayout && T.youWonLayout('won', Y, done)) { Sound.play(7021); return; }
+  if (T.youWonLayout && T.youWonLayout('won', Y, done)) { if (!T.wonQuiet) Sound.play(7021); return; }
   const pic = A.img[Y.pic || 'p3030'], okPic = Y.okPic && A.img[(T.prefix || '') + Y.okPic];
   const ok = el('button', { 'data-ends': 1, class: okPic ? 'picbtn' : null, 'aria-label': okPic ? (Y.ok || 'OK') : null, onclick: () => closeModal() },
     okPic ? el('img', { src: okPic, alt: '' }) : (Y.ok || 'OK'));
   const body = el('div', { class: 'conquered youlost' }, el('p', null, Y.text), pic ? el('img', { src: pic, alt: '' }) : null,
     el('div', { class: 'btns ' + (Y.align || 'right') }, ok));
-  Sound.play(7021);
+  if (!T.wonQuiet) Sound.play(7021); // (T.wonQuiet: the window has no sound of its own, only the report that opens it)
   modal(Y.title != null ? Y.title : 'You won', body, { cls: 'small', sticky: true, label: 'You won', onClose: done });
 }
 function openYouLost(done) {
@@ -6001,7 +6012,7 @@ function msgIconEl(m) {
 }
 // what a report does when it is picked from the list (1.2's ClickInReportWindow: its star selected and centred, DoMessageAction)
 function reportAction(m) {
-  if (T.reportTap) { const lk = originalLook(m); T.reportTap(m, lk ? lk.id : null); }
+  if (T.reportTap) { const lk = originalLook(m); T.reportTap(m, lk ? lk.id : null, lk); }
   // (T.reportSelects, -[MessageNode doReportAction:game:] 0x1000137cc: a report with a star selects and shows it first, a battle's too)
   if (T.reportSelects && m.star != null && G.stars[m.star]) { UI.sel = m.star; UI.selFleet = null; centerOn(m.star); renderPanel(); draw(); }
   if (winReport(m) && winPending()) { openWinWindows(() => renderMsg()); return; }
@@ -7565,7 +7576,7 @@ function newTurnArrived(c, prevTurn) {
       try { localStorage.removeItem(turnKey(id)); } catch (e) {}
       enterTurn(st.json, c.turn, prev, false);
       watchTurnOrders();
-      Sound.play(11111);
+      turnSound('end');
       toast(G.over ? 'The game is over.' : `It’s ${G.year}: everyone has moved, and the turn has been played.`);
     };
     // this page played it: its own digest is the check
@@ -7594,7 +7605,7 @@ function onlineEndTurn() {
   try { localStorage.setItem(turnKey(id), JSON.stringify({ turn, log, sent: true })); } catch (e) {}
   renderMsg();
   CLOUD.games.submit(id, turn, ONL.seat, log).then(() => {
-    Sound.play(11111);
+    turnSound('sent');
     ONL.done[cloudUser().uid] = true;
     renderWaiting(); maybePlayTurn();
   }, (e) => {

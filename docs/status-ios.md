@@ -172,6 +172,9 @@ over windows: the port's bug, kept as released 9 Dec, patch `windowsOnTop`), A2 
   checked on a device):** where the sidebar has nothing that takes touches (the totals box, its empty background), the app passes a touch on to
   what is under it (a planet button or satellite there, or the map); the remake's sidebar takes every touch in its box. Checked: the add button
   dragged under the open sidebar draws under it, and a tap there reaches the bars box.
+- **The sounds, 25 Dec 2026 (crossover 22; `node tools/sounds-check-5.js`, Chromium and Firefox, iOS and Android):** the bubble plays the sound of every report it shows, the Year report it opens with too (it was silent); that report
+  sounds in the list too; You Won sounded twice; a turn of your own ends in silence and 7000 is Auto Play's alone, 7007 when it stops itself (`+[SimpleServer endTurn]` 0x10008ff3c, Android 0x1e7b88). "Only Important" passes over the same
+  eighteen reports as 5.0.5 (0x10001d2dc, Android 0x2bc9d4). With two people or online, which the app has not, the page's own New Turn stays. Not tested: the apps' sounds as they run.
 - **Fixed 25 Dec 2026 (crossover 19):** "Your points…" with another version's rules, and the Auto Play window of 2.0's and 3.0.1's rules, opened as the classic page's windows. Both are dressed in the app's look now (`dress` in
   `js/skins/ios/ui.js`; Android loads the same file). `tools/skin-rules-check.js` passes: iOS at `phone` with the rules of 1.2, DOS, 3.0.1, 4.0.5, 5.0.5 and the Palm, at `pad` with 1.2, DOS and 5.0.5; Android at `phone` with 1.2, DOS and 3.0.1. The other rulesets weren't run again.
 - **Fixed 30 Nov:** `tools/skin-remake-ios.js` and `tools/skin-endgame.js` set the New Game through the page's hidden form, as real-play does, and the end test answers the app's dialogs; both pass with the iOS and Android skins.
