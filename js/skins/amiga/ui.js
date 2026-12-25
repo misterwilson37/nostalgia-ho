@@ -1074,7 +1074,9 @@ function syncMapBars() {
 function mapBars(wrap) {
   const mk = (vertical) => {
     const knob = el('div', { class: 'am-knob' }), track = el('div', { class: 'am-track' }, knob);
-    const pan = (d) => { const a = api(); if (!a.G) return; const v = a.UI.view; if (vertical) v.oy -= d; else v.ox -= d; a.draw(); };
+    // (held to the scroll's range, as the page's own drags are: the arrows had carried the view past the galaxy's edge, the knob stopping at
+    // its foot over an empty map, where the German 2.0 stops with the knob: the emulator, 25 Dec 2026)
+    const pan = (d) => { const a = api(); if (!a.G) return; const v = a.UI.view; if (vertical) v.oy -= d; else v.ox -= d; if (a.clampView) a.clampView(); a.draw(); };
     const step = (dir) => { const m = api().map(); pan(dir * (vertical ? m.h : m.w) / 4); };
     const bar = el('div', { class: 'am-prop ' + (vertical ? 'am-pv' : 'am-ph') },
       el('button', { type: 'button', class: 'am-arrow am-up', 'aria-label': vertical ? 'Scroll the map up' : 'Scroll the map left', tabindex: -1, onclick: () => step(-1) }),

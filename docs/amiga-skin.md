@@ -184,6 +184,11 @@ The German 2.0 (FS-UAE, Kickstart 2.04) with `CLSF-written-by-the-remake.HO!` op
   (91), the file's own figures (`CLSF-2010-by-the-original.HO!`). The 2.1's chart is drawn by the same rules, not seen with years.
   The original's 2010 differs from the remake's in its dice only (population +532 against +520 at a full home; this copy's dice
   aren't pinned).
+- **The map at its foot** (`mapfoot2.png` in `$AMIGAHO/emu`, not kept: the same as the remake's but the pointer): the knob dragged to the
+  bar's foot, Nachrichten closed to show it all. The knob was already right; the map wasn't: the remake's arrows panned the view past the
+  galaxy's edge while the knob stopped, leaving an empty map, where the original stops with its knob. The arrows and the knob now keep
+  to the scroll's range (`T.clampView`), and the map's half of the screen is the same in every pixel. **Open:** after Nachrichten closes
+  the original shows Technik Ausgaben active (its title blue); what activates it isn't read in the code yet.
 
 ## Aufteilen der Schiffe on the emulator (25 Dec 2026)
 
