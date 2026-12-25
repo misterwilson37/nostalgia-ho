@@ -683,7 +683,10 @@ function scrapValue(G, f) {
   return Math.floor(m * rate + 1e-9);
 }
 let FMARK = { game: null, at: {} }; // (the German 2.0's marked fleet at each star, this game's)
-function markFleet(G, sid, x) { if (sid == null || x.owner !== api().ME) return; if (FMARK.game !== G) FMARK = { game: G, at: {} }; FMARK.at[sid] = x.id; }
+function markFleet(G, sid, x) { if (sid == null || x.owner !== api().ME) return; if (FMARK.game !== G) FMARK = { game: G, at: {} }; FMARK.at[sid] = x.id;
+  // (kept with the player too, as the program keeps it in the star's +0x30, so a saved game and an Amiga file carry it: 25 Dec 2026;
+  // not in know's x12, which the rules make with their own fields when it is missing)
+  const p = G.players[api().ME]; (p.fmark20 = p.fmark20 || {})[sid] = x.id; }
 let FSCROLL = null; // (the German 2.0's fleet list: the star it was scrolled for, the marked fleet, the scroll)
 function fleetPanel() {
   const a = api(), G = a.G, ME = a.ME, UI = a.UI, sid = UI.sel;
@@ -699,7 +702,7 @@ function fleetPanel() {
   // FUN_00118f68 marks one as you pick it; a file's marks come in with js/gamefile20.js. The English 2.1 opens on the file's mark too:
   // the emulator, 24 Dec 2026)
   if (!f && UI.selFleet == null && sid != null) {
-    const km = (G.players[ME].know || {})[sid], id = (FMARK.game === G && FMARK.at[sid] != null) ? FMARK.at[sid] : km && km.x12 && km.x12.sel;
+    const km = (G.players[ME].know || {})[sid], fm = G.players[ME].fmark20, id = (FMARK.game === G && FMARK.at[sid] != null) ? FMARK.at[sid] : fm && fm[sid] != null ? fm[sid] : km && km.x12 && km.x12.sel;
     const g = id != null && list.find(x => x.id === id && x.owner === ME && x.to == null); if (g) { f = g; UI.selFleet = g.id; }
   }
   if (!f && UI.selFleet == null) { const first = list.find(x => x.owner === ME && x.to == null); if (first) { f = first; UI.selFleet = first.id; } }
