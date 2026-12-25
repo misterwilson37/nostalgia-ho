@@ -1032,6 +1032,11 @@ apply to it, at the iOS addresses in `docs/coverage-ios.md`.
   took the English template's fillings, 38, has no stray word). Only in a Turkish game.
   *Fix:* **the remake's own wording**: 38's phrase for the same clause, "Sen
   %sgemilerinin %d tanesini kaybettin" (the word is the translation's own "kaybettin").
+- **`autoAway`: Auto Play goes on while you're away (Jake, 25 Dec 2026: "match the real apps, but let the patch provide the option of
+  continuing play").** `-[AppDelegate applicationWillResignActive:]` (0x100006ef0; Android 1.2.8 0x1dab38) saves the game, puts 0 in the Auto Play
+  switch and writes the preferences, so leaving the app for anything stops it. More the port's design than a slip; here by Jake's word.
+  Unpatched, the iOS and Android rules stop the run when the page is hidden, in every look (`rs.autoAway`, `js/skins/classic/ui.js`). *Fix:* it isn't stopped.
+  A browser slows a hidden page's timers, and a phone may pause the page until you come back. `node tools/autoplay-away.js`.
 
 ### Quirk or design (left as released)
 

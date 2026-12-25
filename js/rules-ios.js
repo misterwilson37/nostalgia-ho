@@ -489,6 +489,9 @@ Object.defineProperty(rs, 'starNames', { enumerable: true, configurable: true,
   } });
 // the program's own version is 1.2.9, so its patch is 1.2.9.1
 rs.patchVersion = '1.2.9.1';
+// leaving the app switches Auto Play off: -[AppDelegate applicationWillResignActive:] 0x100006ef0 saves the game, puts 0 in the switch (prefs +8) and
+// writes the preferences; Android 1.2.8's the same (0x1dab38, prefs +4). The page hidden is the same moment (js/skins/classic/ui.js). The patch: autoAway
+rs.autoAway = true;
 // the unofficial 1.2.9.1 patch (docs/fixes.md, "iOS"): 5.0.5's fixes, where
 // the iOS code is the same (interest 0x10003cb84 keeps the sign slip; the
 // computers are 5.0.5's code), and its own
@@ -501,6 +504,9 @@ rs.fixes = O.fixes.filter(f => f.id !== 'iosFillings' && f.id !== 'colonistFloor
     text: 'In the Turkish version the report of stolen technological secrets is a copy of the line-of-credit report. The patch writes it out in Turkish (the remake’s wording); it matters only when the game is played in Turkish.' },
   { id: 'trLostWord', title: 'The Turkish colony-destroyed report translates “lost”',
     text: 'In the Turkish version the report of a colony destroyed in battle left the word “lost” in English, glued to the number of ships. The patch words that sentence as the Turkish battle report does (the remake’s wording); it matters only when the game is played in Turkish.' },
+  // (Jake, 25 Dec 2026: "match the real apps, but let the patch provide the option of continuing play")
+  { id: 'autoAway', title: 'Auto Play goes on while you’re away',
+    text: 'The game switched Auto Play off whenever you left it, even to look at another app or tab, so you came back to a game that had stopped. The patch leaves it on: it plays on in the background as far as your browser or phone allows (they slow a hidden page down, and a phone may pause it), and goes on when you come back.' },
 ]);
 E.registerRules('ios', rs);
 })(this);

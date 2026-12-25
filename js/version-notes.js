@@ -591,6 +591,7 @@ root.HOVERSIONS = {
       { text: 'A slip in how the computers send obsolete ships and Tankers home to be scrapped (a list place passed as the Range).', fix: 'scrapRange' },
       { text: 'A slip in how a Diabolical computer picks a second stop for a fleet (measured from where the fleet set out).', fix: 'secondStop' },
       { text: 'The game’s Mac characters are read the iPhone’s way: the tech names show “PowerPCª” and “Speedy Gonzalezª”, and the curse reads “#!$@*$&@¥ª!”.', fix: 'iosCharacters' },
+      { text: 'Leaving the game, even for a moment to look at another app, switches Auto Play off.', fix: 'autoAway' },
       'Budget bars are used as they stand, even when they add up to more than 100% (bars that can’t move keep their shares when you drag another), so more than your money can be spent.',
       'Dipping into savings counts as income, so it raises how far you may borrow.',
       'A ship you order but can’t pay for still uses up one of the colony’s building places for the turn.',

@@ -338,7 +338,7 @@ The rules are done (`coverage-505.md`), the display audit is finished (`node too
     Not reachable: the rank window (PPob 156), as this copy counts as the demo when it awards a rank.
 43. **Auto Play when a game is reopened: off, nothing to change (24 Dec 2026).** In the running 5.0.5 (quit while it played, and also closed and opened without quitting) and on the running Palm 1.0.4 the
     switch comes back off, 5.0.5's other settings in that window kept. iOS and Android read, not run: `applicationWillResignActive:` puts 0 in it. The remake does the same under all four rulesets (a run
-    stopped by reloading the page stays at its year). So the patch's `autoOpens` isn't for this group. Private repo, `audit/mac-5.0.5/autoplay-reopen-2026-12-24/`.
+    stopped by reloading the page stays at its year). So the patch's `autoOpens` isn't for this group. **25 Dec 2026:** the iOS and Android rules now also stop it when the page is hidden, as the apps do on leaving; the patch's `autoAway` plays on (`docs/fixes.md`, "iOS"). Private repo, `audit/mac-5.0.5/autoplay-reopen-2026-12-24/`.
 ## Where it stood (26 Nov 2026; history: `mac5` has been built since, see the units)
 
 The rules are done (`js/rules-original.js`: 185 of 190 rule routines, `coverage-505.md`). **The look is not.** No 5.0.5 skin

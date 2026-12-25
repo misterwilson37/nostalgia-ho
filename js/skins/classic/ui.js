@@ -5319,6 +5319,7 @@ function runAutoPlay(o) {
   // the STOP button (iOS), over the map while auto play runs
   const stopBtn = o.stopButton ? el('button', { id: 'autostop', class: 'clock', onclick: () => { o.stopped = true; stopBtn.remove(); } }, 'STOP') : null;
   if (stopBtn) $('#mapwrap').append(stopBtn);
+  o.halt = () => { o.stopped = true; if (stopBtn) stopBtn.remove(); }; // (as the STOP button)
   const finish = () => { if (stopBtn) stopBtn.remove(); autoOver(o); };
   // click through this turn's messages, one every o.every seconds, then go on
   const clickThrough = (next) => {
@@ -5352,6 +5353,8 @@ function runAutoPlay(o) {
   };
   if (o.resume) clickThrough(step); else step();
 }
+// rs.autoAway (iOS, Android): leaving the app switches Auto Play off; the patch (fix 'autoAway') leaves it on
+document.addEventListener('visibilitychange', () => { if (document.hidden && AUTORUN && AUTORUN.halt && G && HO.rules(G).autoAway && !HO.fixed(G, 'autoAway')) AUTORUN.halt(); });
 // A game opened with Auto Play on in it: 2.0's and 3.0.1's go on by themselves (autoIdle, above), and the Mac's 4.0.5 pages its reports and plays on (seen in 3.0.1 and
 // 4.0.5, 24 Dec 2026). The patch (fix 'autoOpens': 2.0 on every system, 3.0.1, Mac 4.0.5) asks first, with the version's own window: nothing goes on while it is open
 function resumeAuto() {
