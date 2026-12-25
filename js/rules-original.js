@@ -3523,6 +3523,9 @@ Object.defineProperties(E.RULESETS.original, Object.fromEntries(Object.entries({
   // CONFIRMED (0x1005cf10, FUN_10024ad0, FUN_10024d10; docs/status-505.md, item 44): Build Ships, Organize Fleets, the Radical cards, a battle, You Won and You Lost shut
   // by themselves 600 seconds after they open, or after Auto Play's seconds; and Auto Play waits while a window is open (the count at 0x100ef750, FUN_10066260)
   okAfter: { secs: 600, ends: true, opened: true, windows: ['build', 'organize'] }, autoTimed: true,
+  // CONFIRMED (seen running, 25 Dec 2026: private repo audit/mac-5.0.5/autoplay-ends-2026-12-25): Auto Play plays on after a win and after a loss; only its own window, and
+  // "Turn Off When Something Interesting Happens", write the switch (prefs +4: FUN_1005ec40, FUN_100659ec), not the reports' actions (FUN_10060580)
+  autoEnds: { win: 'plays', lost: 'plays' },
   // CONFIRMED (docs/status-505.md, item 38): what people type to each other (js/chat.js; the strip, js/skins/mac5/screen.js). A line as each program
   // shows it (FUN_10050fd0, "%s (to %s): %s"; the writer reads "You"), 191 characters.
   typedChat: { max: 191, groups: true, netOnly: false, say: vocal505,

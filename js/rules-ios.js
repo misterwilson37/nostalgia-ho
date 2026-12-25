@@ -457,6 +457,7 @@ const rs = Object.assign(base, { ppcCosts: false, nameByFirst: false, // (its su
   // new galaxy (fixOptions above).
   // inRank: the field is the rank dialog's own (-[RankLevelDialogLayer initDialog] 0x1000b8b78: the rank's sentence, Misc 74, the text field), so no
   // second Name a Star window follows it (30 Nov 2026: one did, in every skin; tools/skin-endgame.js could not close it)
+  autoEnds: null, // CONFIRMED: the win's report and the loss's switch Auto Play off (-[MessageNode doReportAction:game:] 0x1000137cc)
   okAfter: null, autoTimed: false, // (5.0.5's windows that shut by themselves: the apps have no such clock, docs/status-505.md item 44)
   typedChat: null, // (5.0.5's typed chat isn't in the apps: docs/archive/brief-chat.md)
   nameAStar: { when: 'rank', inRank: true, text: 'Congratulations! You may name a star for use in future games:', keep: 0, use: 'put', put: 5, max: 11,
