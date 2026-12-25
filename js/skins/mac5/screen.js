@@ -1232,6 +1232,9 @@ T.afterDraw = () => {
 const CHATH = 59, HC = () => window.HOCHAT;
 const chatOn = () => { const a = A(); return !!(a && a.G && de.classList.contains('m5win') && HC() && HC().on()); };
 T.ownChat = chatOn;
+// (whatever is typed goes to the strip, so a capital that begins a line runs no command: the Shift shortcuts are off in a game with it, and the page says so once: Jake, 25 Dec 2026)
+T.typesToChat = () => chatOn() && de.classList.contains('m5chat');
+T.chatNoteWords = ['Shift shortcuts are off in a game with chat', 'Whatever you type goes to the chat line, capitals too. With the Shift shortcuts on, the T that begins a message would end your turn.', 'Use the menus, or ⌘ or Ctrl + the key.'];
 function chatShow(bottom) {
   const box = document.getElementById('m5chat'); if (!box) return;
   const pane = box.querySelector('.m5cpane'), L = HC().lines();
@@ -1271,17 +1274,16 @@ function chatStrip() {
     barFor(pane, bar, () => 12 * (M5.s || 1));
   }
   box.setAttribute('aria-label', TL('Chat')); { const l = box.querySelector('.m5csend'); l.textContent = TL('Send To:'); l.classList.toggle('own', l.textContent === 'Send To:'); } box.querySelector('.m5cin').setAttribute('aria-label', TL('Message'));
-  box.querySelector('.m5cin').maxLength = HC().rule().max; chatPopup(box.querySelector('.m5cto')); chatShow();
+  box.querySelector('.m5cin').maxLength = HC().rule().max; chatPopup(box.querySelector('.m5cto')); chatShow(); if (a.chatShiftNote) a.chatShiftNote();
 }
 const prevAfterDrawChat = T.afterDraw;
 T.afterDraw = () => { if (prevAfterDrawChat) prevAfterDrawChat(); chatStrip(); };
 // What is typed with the window in front goes to the entry field (FUN_10062950), but Return, Enter and Space while a report waits to be read.
-// (Shift + a letter stays the menus' while "Shift + key runs commands" is on: the remake's own, for browsers that keep the Command keys.)
+// (Capitals too: the remake's own Shift + a letter is off meanwhile, T.typesToChat above.)
 window.addEventListener('keydown', (e) => {
   if (e.defaultPrevented || e.ctrlKey || e.metaKey || e.altKey || e.isComposing || !e.key || e.key.length !== 1 || !de.classList.contains('m5chat') || document.querySelector('.scrim')) return;
   const a = A(), t = e.target, inp = document.querySelector('#m5chat .m5cin'); if (!inp || t && (t.isContentEditable || /^(INPUT|SELECT|TEXTAREA)$/.test(t.tagName))) return;
   if (e.key === ' ' && (a.UI.msgIdx < a.UI.inbox.length || t && t !== document.body && t.closest && t.closest('button, a, [role=button], [tabindex]'))) return;
-  if (e.shiftKey && a.shiftItem(e)) return;
   inp.focus(); // (the letter goes to the field that has the keyboard now)
 }, true);
 

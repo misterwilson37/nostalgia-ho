@@ -8472,6 +8472,7 @@ function chatShiftNote(asked) {
   if (chatNoted || chatNoteWaits || !(asked || Prefs.chatShiftNote) || !Prefs.shiftKeys || !G || !T.typesToChat || !T.typesToChat()) return;
   if (UI.modal || UI.screen || document.querySelector('.scrim, .shellnote, .dropdown.open, #handover:not([hidden]), #titlescreen:not([hidden])')) { chatNoteWaits = setTimeout(() => { chatNoteWaits = 0; chatShiftNote(asked); }, 700); return; }
   chatNoted = true;
+  if (T.chatNoteWords) { pageNote(T.chatNoteWords[0], T.chatNoteWords.slice(1), 'chatShiftNote'); return; } // (5.0.5's strip can't be closed: words of its own, js/skins/mac5/screen.js)
   pageNote('Shift shortcuts are off while the Chat Window is open', [
     'The Chat Window takes everything you type, capitals too. With the Shift shortcuts on, the T that begins a message would end your turn.',
     'They come back when you close the Chat Window. Until then, use the menus, or ⌘ or Ctrl + the key.'], 'chatShiftNote');
