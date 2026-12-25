@@ -216,3 +216,8 @@ drawing routine that follows it). In 3.0.1 the "please wait" window takes the se
 - **Plan route added no stop** when the star pressed lay under or beside a waiting fleet's marker: the marker took the press, by finger and by mouse, in every look with markers; and in 3.0.1's and
   4.0.5's own rules (mac3c tried; it has no Plan route button there, so a person could not meet it), whose fleets are dragged from their star, the mouse added none of the stars tried. While a route is planned, a press on a star is now for its stop (`onDown`,
   `fingerDot`); a marker with no star under the press works as before, and with no route nothing changed. `tools/route-tap-check.js`: 13 looks, finger and mouse, Chromium. Not tried: the Palm.
+
+**A long game in the 1.2 and 2.0 looks (25 Dec 2026, `CROSSOVER.md` item 24):** `tools/long-game.js`, 250 turns, in Chromium and Firefox: mac2c (2.0.1's rules), dos and its Windows look (`--os=win31`) with
+20 players and 102 stars; mac12 with the only new game 1.2 makes, 2 players and 21 stars. None stuck, no page error, no save refused, each game the same after loading it again. A turn takes no longer at 250 than at
+50 (median 0.06 to 0.07 s in the DOS look; 0.32, 1.9 and 1.9 s in mac12, mac2c and the Windows look, nearly all of it the program's own progress window); memory level at 20 to 25 MB (Chromium only: Firefox
+doesn't say); the saved game 1.4 million characters at the end (1.2's 0.2 million); every list opened in under 20 ms. Not tried: mac2 (black and white, the same code as mac2c), and 1.2 with a file of more players.
