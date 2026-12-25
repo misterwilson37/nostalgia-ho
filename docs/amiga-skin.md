@@ -781,8 +781,8 @@ the title screen. The same file was then opened in the English 2.1.
     +0x30; ~~not written back: a remake game writes −1~~ written back 25 Dec 2026: the skin keeps each mark with the player
     (`fmark20`, not in the view's `x12`, which the rules make with their own fields), and `fromRemake` writes the fleet's number in the
     file's list while it is still at the star, else −1; tried headless with the edited DEMARS files (read and written again: 1 and 2 kept;
-    another fleet marked: its number; moved away: −1) and on the page (a click records it, the remake's save keeps it); not yet opened in
-    the 2.0 after the remake wrote it), the list scrolled by the 2.0's rule and by whole rows, a scrolled-out row not
+    another fleet marked: its number; moved away: −1) and on the page (a click records it, the remake's save keeps it); and in the 2.0: the remake's
+    file with Mutter marked opens on Mutter, the same screen in every pixel as the hand-edited one, private repo d73cfd5c), the list scrolled by the 2.0's rule and by whole rows, a scrolled-out row not
     drawn, and the list's stray grey line (a 1-pixel border) and half-row drop gone. Against the 2.0, the panel agrees in every pixel
     but the bar's five (above) and, with the second marked, three more: a marked row's letters run a row past its red, black in the
     2.0 and white in the remake (~~not built~~ built 24 Dec 2026, below). ~~Not tried: the edited file marking the third (the remake: rows 2-3, Mutter marked)~~ **tried 25 Dec 2026**: the 2.0 opens it
