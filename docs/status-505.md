@@ -51,7 +51,8 @@ The rules are done (`coverage-505.md`), the display audit is finished (`node too
    ~~the report pictures' white edges on the bubble (5)~~ (done 16 Dec 2026: the PICTs' mask regions, `tools/extract/repmasks.py`); Connect To Server and Balloon Help dimmed (6, by choice); ~~the name field's rules
    for an existing design and Arriving In from the engine's arrival (7)~~ (done 12 Dec 2026); ~~the dressed windows' last pixels (8)~~ (done 16 Dec 2026: Send Message, Dip, Give and Surrender at their PPob places, beside shots 025-028); ~~the pause between a
    battle's rounds, not found in the code (10)~~ (none: settled 12 Dec 2026).
-3. **The Mac OS X (Aqua) look** carries the "i" (`mac505-aqua`) until Jake has a capture of 5.0.5 on Mac OS X (`docs/roadmap.md`).
+3. **The Mac OS X (Aqua) look** carries the "i" (`mac505-aqua`). Jake captured 5.0.5 on Mac OS X on 25 Dec 2026: **what is left is to put the look right by it**,
+   from the numbered list in the private repo's `audit/mac-5.0.5/tiger-2026-12-25/README.md` (menus, label font, pop-ups, sliders, scroll bars and more).
 4. **Jake's play-test issues** (`docs/issues-505-android.md`): M1, M3 and M5 settled or done; M2 answered by the code (Build
    opens on the design chosen last this game, else the newest: FUN_10099420, unit 7, as the remake does); M4 (the nameless design)
    traced in the code 30 Nov (Build with no design selected, `FUN_1005cf40`, the window's unfilled record), waiting on Jake's
