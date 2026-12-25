@@ -464,6 +464,12 @@ html.fleetdrag #panel .planet > .btns, html.fleetdrag.fleetdrag-pad #panel .plan
 .lobby label { display: flex; gap: 8px; align-items: center; margin: 6px 0; }
 .lobbylist { list-style: none; margin: 4px 0 8px; padding: 6px 8px; border: 1px solid var(--edge); }
 .lobbylist li.sub { color: var(--sub); }
+/* (4.0.5's chat before the game begins: js/chat.js waiting) */
+.lobbychat .lc-log { height: 84px; overflow-y: auto; margin: 2px 0 4px; padding: 4px 8px; border: 1px solid var(--edge); overflow-wrap: anywhere; user-select: text; -webkit-user-select: text; }
+.lobbychat .lc-log > div { min-height: 1.2em; }
+.lobbychat .lc-none { color: var(--sub); }
+.lobbychat .lc-row { display: flex; gap: 6px; margin: 0 0 8px; }
+.lobbychat .lc-row input { flex: 1; min-width: 0; }
 #msg .card.waiting { cursor: default; }
 #msg .card.waiting .sub { color: var(--sub); font-size: .9em; margin: 4px 0 0; }
 /* the originals' own windows, from their layouts (docs/505-windows.md) */

@@ -114,7 +114,7 @@ The same promise again: a game begun in the Mac's 4.0.5 or in the remake goes ei
   (`CreateAndOrOpenHistoryFile @1408dc`) and, without it, quietly begins an empty one: the game plays, with no battles to review and no graph. So Export writes a disk with both files and says to copy both beside the program; Open
   takes a disk, or a zip of the two, pairs them by the galaxy's number, and says so when the History is missing.
 - **The galaxy file** opens with a box of 0x1c00 bytes: the version (405), the year begun (+0x5a) and whether a turn is under way (+0x5c), a row of 10 bytes a player at +0x84 (turn, packet's size, connected, checksum), and where the galaxy
-  is (+0x178). With +0x5a behind the galaxy's own turn, the program waits for the other players for ever (`CheckIfWaitingToJoin @141db6`): it is written level. Each player is one packet, LZW packed (9 to 13 bits): the record (0x18ee bytes and 0x18 a
+  is (+0x178). The last twenty chat lines are in it too (numbers from +0x06, texts from 0x600: `docs/405-chat.md`). With +0x5a behind the galaxy's own turn, the program waits for the other players for ever (`CheckIfWaitingToJoin @141db6`): it is written level. Each player is one packet, LZW packed (9 to 13 bits): the record (0x18ee bytes and 0x18 a
   colony), the fleets (0x1c each), the view of the stars (0x2e each) and the reports (0x30 each, 80 at most). The galaxy is a header, then 0x2e a star. The offsets are in `js/ho4-save.js`'s comments.
 - **The History** has a directory of 200 pieces and the pieces from 0x96c: kind 4 a battle, kind 5 a player's graph (0x414 bytes). A file cut short (a disk taken from an emulator before the Mac was shut down) opens without the pieces that are cut off,
   says which, and gives them back as they were.

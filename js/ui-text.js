@@ -1760,6 +1760,9 @@ root.HOUI.add([
 ['best buddies', 'meilleurs copains', 'beste Kumpel', 'en iyi arkadaşlar', 'mejores amigos'],
 ['Message', 'Message', 'Nachricht', 'Mesaj', 'Mensaje'],
 ['That line couldn’t be sent: the game’s server doesn’t take chat yet.', 'Cette ligne n’a pas pu être envoyée : le serveur du jeu n’accepte pas encore la discussion.', 'Diese Zeile konnte nicht gesendet werden: Der Server des Spiels nimmt noch keinen Chat an.', 'Bu satır gönderilemedi: oyunun sunucusu henüz sohbeti kabul etmiyor.', 'No se pudo enviar esa línea: el servidor del juego aún no acepta el chat.'],
+['Player #%s', 'Joueur n° %s', 'Spieler Nr. %s', 'Oyuncu No. %s', 'Jugador n.º %s'], // (4.0.5's, STR# 6030: a line typed before the game begins)
+['Player %s', 'Joueur %s', 'Spieler %s', 'Oyuncu %s', 'Jugador %s'], // (Windows')
+['Anonymous', 'Anonyme', 'Anonym', 'Anonim', 'Anónimo'],
 ['No messages yet.', 'Pas encore de messages.', 'Noch keine Nachrichten.', 'Henüz mesaj yok.', 'Aún no hay mensajes.'],
 // optional passwords on exported games (the quotes are the manuals' own, assets/manuals/*/multiple-players.html)
 ["Export this game", "Exporter cette partie", "Dieses Spiel exportieren", "Bu oyunu dışa aktar", "Exportar esta partida"],

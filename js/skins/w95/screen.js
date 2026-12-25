@@ -444,8 +444,9 @@ function budgetPane(B) {
 // Windows flag, the title in bold and a close box; Clean Up's places along the screen's foot: Tech Spending at (87, 349), the Report
 // window at (338, 349). Dragged by the caption; where each is and whether it is open is kept ("ho5.win.w95").
 const WIN_KEY = 'ho5.win.w95', WIN_HOME = { tech: [87, 349], report: [338, 349],
-  get chat() { const z = W95.s || 1; return [Math.min(588, Math.round(window.innerWidth / z) - 260), Math.min(349, Math.round(window.innerHeight / z) - 145)]; } }; // (FUN_0040b1e5: 250 right of the Report window, or at the screen's right edge; its foot kept on the page)
+  get chat() { const z = W95.s || 1, [w, h] = chatSize95(); return [Math.min(588, Math.round(window.innerWidth / z) - w), Math.min(349, Math.round(window.innerHeight / z) - h)]; } }; // (FUN_0040b1e5: 250 right of the Report window, or at the screen's right edge; its foot kept on the page)
 const WS = (() => { try { return JSON.parse(localStorage.getItem(WIN_KEY)) || {}; } catch (e) { return {}; } })();
+const chatSize95 = () => (WS.chat && WS.chat.size) || [260, 145];
 const saveWS = () => { try { localStorage.setItem(WIN_KEY, JSON.stringify(WS)); } catch (e) {} };
 const winOpen = (k) => !(WS[k] && WS[k].closed);
 function toolWin(k, title) {
@@ -548,6 +549,30 @@ T.panel = (panel, B) => {
 // The Chat window (dialog 389, FUN_0046d88e; docs/405-chat.md): 260 x 145, the lines above on grey (control 1200, read only, FUN_0046d7ee keeps its end in view), the field below on
 // white (1199: 255 characters, of which 239 are sent), each with its scroll bar, 3 in from the sides (FUN_0046da49). Return sends, a space in an empty field does nothing (FUN_0046d776);
 // a line that comes shows the window again (FUN_00484e01). The running program, 25 Dec 2026 (private repo audit/win-4.0.5/chat-2026-12-25). Under 5.0.5's rules "Send To:" has a row of it.
+// Its frame can be dragged (the template's sizing border), to 112 x 27 at least (Windows' own); the fields then stand as FUN_0046da49 puts them: 4 from the top and the foot, half the height each less 4 (seen). The size is kept, and
+// Clean Up Windows gives it its place back but not its size (FUN_0040b1e5).
+function fit95(w) {
+  const s = WS.chat && WS.chat.size, q = (c) => w.querySelector(c).style, H = s ? s[1] - 27 : 0, h2 = Math.floor(H / 2), row = w.classList.contains('sendto') ? 20 : 0, px = (n) => Math.max(0, n) + 'px';
+  w.style.width = s ? s[0] + 'px' : ''; w.style.height = s ? s[1] + 'px' : ''; w.classList.toggle('sized', !!s);
+  const put = (c, top, h) => { q(c).top = s ? top + 'px' : ''; if (h != null) { q(c).height = s ? px(h) : ''; q(c).visibility = s && h < 6 ? 'hidden' : ''; } }; put('.clog', 8, h2 - 8 - row); put('.ctol', h2 - 18); put('.cin', h2 + 8, H - h2 - 8);
+  q('.ctol').visibility = s && h2 < 34 ? 'hidden' : ''; if (w._idle) w._idle();
+}
+function sizer95(w) {
+  for (const d of ['n', 's', 'w', 'e', 'nw', 'ne', 'sw', 'se']) {
+    const e0 = document.createElement('i'); e0.className = 'szr ' + d; e0.setAttribute('aria-hidden', 'true'); w.append(e0);
+    e0.addEventListener('pointerdown', (e) => {
+      if (e.button) return; e.preventDefault(); e.stopPropagation(); try { e0.setPointerCapture(e.pointerId); } catch (x) {}
+      const z = W95.s || 1, [W, H] = chatSize95(), at = [parseFloat(w.style.left), parseFloat(w.style.top)], x0 = e.clientX, y0 = e.clientY, log = w.querySelector('.clog'); let moved = false;
+      const mv = (ev) => {
+        const dx = (ev.clientX - x0) / z, dy = (ev.clientY - y0) / z; if (!moved && !dx && !dy) return; moved = true;
+        const nw = Math.round(Math.max(112, W + (/e/.test(d) ? dx : /w/.test(d) ? -dx : 0))), nh = Math.round(Math.max(27, H + (/s/.test(d) ? dy : /n/.test(d) ? -dy : 0)));
+        WS.chat = Object.assign(WS.chat || {}, { size: [nw, nh], at: [at[0] + (/w/.test(d) ? W - nw : 0), at[1] + (/n/.test(d) ? H - nh : 0)] }); const low = log.scrollHeight - log.scrollTop - log.clientHeight < 13; fit95(w); placeWin(w, 'chat'); if (low) log.scrollTop = log.scrollHeight;
+      };
+      const up = () => { e0.removeEventListener('pointermove', mv); e0.removeEventListener('pointerup', up); e0.removeEventListener('pointercancel', up); if (moved) saveWS(); };
+      e0.addEventListener('pointermove', mv); e0.addEventListener('pointerup', up); e0.addEventListener('pointercancel', up);
+    });
+  }
+}
 const CHAT95 = { who: null, n: null };
 const chatOn95 = () => !!(W95ON() && A() && A().G && window.HOCHAT && HOCHAT.on());
 function chatWindow(bottom) {
@@ -570,7 +595,7 @@ function chatWindow(bottom) {
   }
   const f = body.querySelector('.cin'), log = body.querySelector('.clog'), sel = body.querySelector('.cto'), items = HC.choices(), L = HC.lines(), who = (g.online ? 'o' + g.online.id : g.gameId || g.seed) + '|' + a.ME;
   if (CHAT95.who !== who) { CHAT95.who = who; f.value = ''; bottom = true; } // (another person's turn: nothing the last one typed shows)
-  f.maxLength = HC.field(); f.setAttribute('aria-label', TL('Message')); w.classList.toggle('sendto', items.length > 0);
+  f.maxLength = HC.field(); f.setAttribute('aria-label', TL('Message')); w.classList.toggle('sendto', items.length > 0); if (fresh) sizer95(w); fit95(w);
   const ik = JSON.stringify([items, TL('Send To:')]);
   if (sel.dataset.key !== ik) { sel.dataset.key = ik; sel.previousSibling.textContent = TL('Send To:'); sel.replaceChildren(...items.map(([v, t, ok]) => { const o = new Option(t, v); o.disabled = !ok; return o; })); }
   if (items.length && sel.value !== String(HC.to())) sel.value = String(HC.to());

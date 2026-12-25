@@ -125,6 +125,15 @@ if (!v || !same(x.file.data, w.file.data) || !same(v.file.data, w.file.data)) er
     for (const g of [K, D]) { HO.endTurn(g); const v = await WR.write(g), y = (await MAC.find(v.bytes, v.name)).games[0]; if (y.game.rules !== other) errs.push('written, it reads as the other program\'s'); errs.push(...differ(g, await read(y))); const z = await read(MAC.cross(y, true)); if (z.rules !== rules || rounds(z) !== rounds(await read(y))) errs.push('back again'); }
     if (errs.length) bad++; console.log(`${errs.length ? 'FAIL' : 'ok  '} ${rules} opened by ${other}: ${A.battles.length} battles`); for (const e of errs.slice(0, 6)) console.log('     ' + e.slice(0, 400));
   }
+  // what was typed (4.0.5's Chat Window: docs/405-chat.md): the last twenty lines are in the file, the oldest line's place taken by the next; an empty one, accents, 240 characters, one typed before the game began; Mac 4.0.1's kind of the file too
+  for (const rules of ['405', 'mac405']) if (!only || only === rules) {
+    const H = require('../js/ho4-save.js'), G = HO.newGame({ seed: 9, rules, computers: 2, humans: [{ name: 'Ann' }, { name: 'Bert' }], size: 'small' }), errs = [], T = ['from the lobby', 'howdy', ' ', 'été', 'x'.repeat(rules === '405' ? 239 : 240), 'é' + 'y'.repeat(150), 'LOL :-)'], text = (g) => (g.chat405 || []).map(l => l.seat + ':' + l.text).join('|');
+    const back = async (g) => { const w = await WR.write(g), x = (await MAC.find(w.bytes, w.name)).games[0], r = HO2.convert(x.game, {}).G; await WR.keep(r, x.file); return r; }, add = (g, L) => { for (const t of L) { const l = (g.chat405 || []).slice(-1)[0]; g.chat405 = (g.chat405 || []).concat([{ n: l ? l.n + 1 : 1, seat: t === T[0] ? 101 : (l ? l.n : 0) % 2, text: t }]).slice(-20); } };
+    add(G, T); let g = await back(G); if (text(g) !== text(G)) errs.push('a new file: ' + text(g)); const w0 = await WR.write(g), w1 = await WR.write(HO.load(HO.save(g))); if (!same(w0.bytes, w1.bytes)) errs.push('nothing said since, and not the same file');
+    add(g, [...Array(17).keys()].map(i => 'more ' + i)); HO.endTurn(g); const h = await back(g); if (text(h) !== text(g) || h.chat405.length !== 20) errs.push('seventeen more, over a turn: ' + text(h)); add(h, ['one more']); const k = await back(h); if (text(k) !== text(h)) errs.push('and one: ' + text(k));
+    if (rules === 'mac405') { const u = H.compose(k, null).data, r = HO2.convert({ name: 'Old', sh4: H.moved401(u, false), rules }, {}).G; if (text(r) !== text(k)) errs.push('Mac 4.0.1: ' + text(r)); }
+    if (errs.length) bad++; console.log(`${errs.length ? 'FAIL' : 'ok  '} ${rules}: the lines typed`); for (const e of errs) console.log('     ' + e.slice(0, 300));
+  }
   // the passwords of 2.0's files (header +0x156 + 9i): written, read back, one changed alone, and a game that doesn't know them (saved before the remake read them) leaves the file's
   for (const [rules, win] of [['dos', false], ['dos', true], ['mac20', false]]) if (!only || only === rules) {
     const G = HO.newGame({ seed: 5, rules, computers: 2, humans: [{ name: 'Ann' }, { name: 'Bénard' }], size: 'small' }), errs = []; G.players[0].pw = 'Secret12'; G.players[1].pw = 'été';

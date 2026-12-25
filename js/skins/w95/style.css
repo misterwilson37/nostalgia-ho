@@ -226,6 +226,20 @@ html.w95win #w95chat .clog { top: 4px; height: 59px; background: #c0c0c0; user-s
 html.w95win #w95chat .clog > div { min-height: 13px; }
 html.w95win #w95chat .cin { top: 64px; height: 59px; background: #fff; resize: none; }
 html.w95win #w95chat .ctol { display: none; }
+html.w95win #w95chat .szr { position: absolute; touch-action: none; }
+html.w95win #w95chat .szr.n, html.w95win #w95chat .szr.s { left: 12px; right: 12px; height: 4px; cursor: ns-resize; }
+html.w95win #w95chat .szr.w, html.w95win #w95chat .szr.e { top: 12px; bottom: 12px; width: 4px; cursor: ew-resize; }
+html.w95win #w95chat .szr.nw, html.w95win #w95chat .szr.se { width: 12px; height: 12px; cursor: nwse-resize; }
+html.w95win #w95chat .szr.ne, html.w95win #w95chat .szr.sw { width: 12px; height: 12px; cursor: nesw-resize; }
+html.w95win #w95chat .szr.n, html.w95win #w95chat .szr.nw, html.w95win #w95chat .szr.ne { top: -1px; }
+html.w95win #w95chat .szr.s, html.w95win #w95chat .szr.sw, html.w95win #w95chat .szr.se { bottom: -1px; }
+html.w95win #w95chat .szr.w, html.w95win #w95chat .szr.nw, html.w95win #w95chat .szr.sw { left: -1px; }
+html.w95win #w95chat .szr.e, html.w95win #w95chat .szr.ne, html.w95win #w95chat .szr.se { right: -1px; }
+html.w95win #w95chat .szr.nw { clip-path: polygon(0 0, 100% 0, 100% 4px, 4px 4px, 4px 100%, 0 100%); }
+html.w95win #w95chat .szr.ne { clip-path: polygon(0 0, 100% 0, 100% 100%, calc(100% - 4px) 100%, calc(100% - 4px) 4px, 0 4px); }
+html.w95win #w95chat .szr.sw { clip-path: polygon(0 0, 4px 0, 4px calc(100% - 4px), 100% calc(100% - 4px), 100% 100%, 0 100%); }
+html.w95win #w95chat .szr.se { clip-path: polygon(100% 0, calc(100% - 4px) 0, calc(100% - 4px) calc(100% - 4px), 0 calc(100% - 4px), 0 100%, 100% 100%); }
+@media (pointer: coarse) { html.w95win #w95chat .szr.se { width: 28px; height: 28px; right: -12px; bottom: -12px; clip-path: none; } }
 html.w95win #w95chat.sendto .clog { height: 46px; }
 html.w95win #w95chat.sendto .ctol { position: absolute; left: 3px; right: 3px; top: 51px; height: 18px; display: flex; align-items: center; gap: 4px; white-space: nowrap; }
 html.w95win #w95chat.sendto .cto { flex: 1 1 auto; min-width: 0; height: 18px; padding-top: 0; padding-bottom: 0; font: inherit; }

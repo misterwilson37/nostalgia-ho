@@ -416,5 +416,5 @@ function compose(G, K) {
   return { data: a, warn: A.warn };
 }
 HO2.sh3 = convert; // (js/ho2-save.js convert hands it what js/ho-mac-save.js finds)
-return { convert, compose, pieces, cipher, TYPE, CREATOR, _: { build, bytesOf, recordOf, reportOf, Rec, putS, letters, said } };
+return { convert, compose, pieces, cipher, TYPE, CREATOR, _: { build, bytesOf, recordOf, reportOf, Rec, putS, code8, letters, said } };
 });

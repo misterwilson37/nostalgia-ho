@@ -252,7 +252,7 @@ function menuLayout301() {
       it('Zoom Out', () => { const m = A().map(); A().zoomAt(m.w / 2, m.h / 2, 1 / 1.3); }, { ghost: () => noGame() || atZoom(0), key: '-' }),
       it(() => (INFO301 ? S(11) : S(12)), hideInfo, { ghost: noGame, key: 'I' }),
       '-',
-      it('Clean Up Windows', () => {}, { ghost: noGame })],
+      it('Clean Up Windows', () => { if (V3 && document.documentElement.classList.contains('mac75')) cleanUp75(); }, { ghost: noGame })],
   };
   return V4 ? menuLayout405(M, { pick: (L, name) => L.find(x => x !== '-' && x[0] === name), cmd, out, gone }) : M;
 }
@@ -4955,13 +4955,39 @@ function panel301(panel, B) {
 // ---------- the Chat Window (4.0.5's; docs/405-chat.md) ----------
 // CreateMessageWin @130176, GrowMessageWin @1302f4, UpdateMessageWin @130682, KeyInMessageWindow @130762, KeyTheHo @1a1384; the running 4.0.5, 25 Dec 2026 (private repo
 // audit/mac-4.0.5/chat-2026-12-25): a windoid 250 x 96 in the middle of the screen's foot (ResetWindows @8477a), over Tech Spending and the Report Window where there isn't room between.
-// Geneva 9, 12 a row: the lines (five rows, whole ones only), a rule 28 above the foot, the field of two rows, the scroll bar and the grow box (which does nothing here, as the Report
-// Window's). What is typed goes to it while it shows. The menu's Chat Window hides and shows it; a line from somebody shows it again. Whether it shows is kept, as in the program's setup.
+// Geneva 9, 12 a row: the lines (five rows, whole ones only), a rule 28 above the foot, the field of two rows, the scroll bar and the grow box: 250 x 80 at least, a whole number of
+// rows high (32 and 12 a row); its size is kept, and Clean Up Windows gives back the first (the Report Window's grow box does nothing here). What is typed goes to it while it shows. The menu's Chat Window hides and shows it; a line from somebody shows it again. Whether it shows is kept, as in the program's setup.
 // 3.0.1 had no chat: under 4.0.5's or 5.0.5's rules its look has this same window (its own windoids are the same), and 5.0.5's rules' "Send To:" takes a row of it in either look.
 const CHAT75 = { who: null, key: 'ho5.chatwin.' + WINKEY12 + 'shut' };
 const chatRules = () => !!(G() && window.HOCHAT && HOCHAT.on());
 const chatOn75 = () => V3 && document.documentElement.classList.contains('mac75') && own() && chatRules();
 const chatShut = () => { try { return localStorage.getItem(CHAT75.key) === '1'; } catch (e) { return CHAT75.shut; } };
+const HOME75 = [250, 96], sizeKey75 = 'ho5.chatwin.' + WINKEY12 + 'size';
+const chatSize = () => { if (!CHAT75.size) { let s = null; try { s = JSON.parse(localStorage.getItem(sizeKey75)); } catch (e) {} CHAT75.size = Array.isArray(s) && s[0] >= 250 && s[1] >= 80 ? s : HOME75; } return CHAT75.size; };
+const chatSave = () => { try { localStorage.setItem(sizeKey75, JSON.stringify(CHAT75.size)); } catch (e) {} };
+// GrowMessageWin: the lines from 2 to 32 above the foot, whole rows; the field's two rows; what was in view at the foot stays there
+function chatFit(w) {
+  const [W, h] = chatSize(), log = w.querySelector('.clog'), foot = log.scrollTop + log.clientHeight, drawn = log.clientHeight > 0; for (const [k, v] of [['--cw', W], ['--ch', h], ['--cl', Math.floor((h - 32) / 12) * 12], ['--cs', Math.floor((h - 48) / 12) * 12]]) w.style.setProperty(k, v + 'px');
+  drawWd75(w.firstChild, W); if (drawn) log.scrollTop = Math.max(0, foot - log.clientHeight); w._bar.paint();
+}
+function chatGrow(w, g) {
+  g.style.cursor = 'nwse-resize'; g.style.touchAction = 'none';
+  g.addEventListener('pointerdown', (e) => {
+    if (e.button) return; e.preventDefault(); const r = w.getBoundingClientRect(), [W, h] = chatSize(), k = r.width / (W + 2), x0 = e.clientX, y0 = e.clientY; let moved = false; try { g.setPointerCapture(e.pointerId); } catch (x) {}
+    const mv = (ev) => {
+      if (!moved) { if (Math.hypot(ev.clientX - x0, ev.clientY - y0) < 3) return; moved = true; A().winKeep(w, WINKEY12 + 'chat'); w.style.width = ''; }
+      const most = [Math.floor((innerWidth - r.left) / k) - 2, Math.floor((innerHeight - r.top) / k) - 12];
+      CHAT75.size = [Math.max(250, Math.min(most[0], Math.round(W + (ev.clientX - x0) / k))), 32 + 12 * Math.max(4, Math.floor((Math.min(most[1], h + (ev.clientY - y0) / k) - 32) / 12))]; chatFit(w);
+    };
+    const up = () => { for (const n of ['pointermove', 'pointerup', 'pointercancel']) g.removeEventListener(n, n === 'pointermove' ? mv : up); if (moved) chatSave(); };
+    g.addEventListener('pointermove', mv); g.addEventListener('pointerup', up); g.addEventListener('pointercancel', up);
+  });
+}
+// ResetWindows @8477a: the windoids where they first stood, the Chat Window its first size
+function cleanUp75() {
+  CHAT75.size = HOME75; chatSave(); for (const [id, k] of [['tech301', 'tech'], ['rep301', 'rep'], ['chat301', 'chat']]) A().winHome(document.getElementById(id), WINKEY12 + k);
+  const w = document.getElementById('chat301'); if (w) chatFit(w);
+}
 function chatToggle(shut) { CHAT75.shut = shut; try { localStorage.setItem(CHAT75.key, shut ? '1' : '0'); } catch (e) {} chatWin75(true); }
 const reportsWait = () => { const u = A().UI; return !!(u.inbox && u.msgIdx < u.inbox.length); };
 function nextReport75() { const c = document.querySelector('#msg .card'); if (c) c.click(); }
@@ -4975,10 +5001,10 @@ function chatWin75(bottom) {
   const a = A(), el = a.el, HC = window.HOCHAT, g = G(), who = (g.online ? 'o' + g.online.id : g.gameId || g.seed) + '|' + a.ME;
   if (!w) {
     const c = el('canvas', { class: 'wd75', 'aria-hidden': 'true' }), log = el('div', { class: 'clog', role: 'log', tabindex: 0, translate: 'no' }), f = el('textarea', { class: 'cin', rows: 2, spellcheck: 'false', autocomplete: 'off', enterkeyhint: 'send', translate: 'no' });
-    const to = el('select', { class: 'cto', translate: 'no', onchange: () => HC.setTo(to.value) }), tl = el('label', { class: 'ctol' }, el('span'), to), b = windoidBar(log, 12, () => 96), body = el('div', { class: 'cbody' }, log, tl, el('i', { class: 'crule' }), f, b.bar, b.grow.c);
+    const to = el('select', { class: 'cto', translate: 'no', onchange: () => HC.setTo(to.value) }), tl = el('label', { class: 'ctol' }, el('span'), to), b = windoidBar(log, 12, () => chatSize()[1]), body = el('div', { class: 'cbody' }, log, tl, el('i', { class: 'crule' }), f, b.bar, b.grow.c);
     w = el('section', { id: 'chat301', class: 'p301x', role: 'group' }, c, body); w._bar = b; main.append(w); bottom = true;
-    drawWd75(c, 250);
-    c.addEventListener('click', (e) => { const r = c.getBoundingClientRect(), h = (e.clientX - r.left) * 250 / r.width; if (h >= 6 && h < 15) chatToggle(true); }); // (its close box)
+    chatFit(w); chatGrow(w, b.grow.c);
+    c.addEventListener('click', (e) => { const r = c.getBoundingClientRect(), h = (e.clientX - r.left) * chatSize()[0] / r.width; if (h >= 6 && h < 15) chatToggle(true); }); // (its close box)
     if (a.winDrag) a.winDrag(w, c, WINKEY12 + 'chat');
     log.addEventListener('scroll', () => b.paint());
     f.addEventListener('keydown', (e) => {

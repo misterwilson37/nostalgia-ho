@@ -197,6 +197,22 @@ await deny('a member adds someone else', updateDoc(gref(B), { members: arrayUnio
 { const bt = writeBatch(B.db); bt.update(gref(B), { members: arrayRemove(b.uid), ['names.' + b.uid]: deleteField(), updated: serverTimestamp() }); bt.delete(doc(B.db, 'games', 'g1', 'joins', b.uid));
   await allow('a player leaves the lobby', bt.commit()); }
 await allow('and joins again', joinBatch(B, b, 'ABC234', 'Bob'));
+// the lobby's chat (4.0.5's): a line from one's place among those who joined (100 the first), for whoever is in the game ('*'), so those who join later read it too
+{ const lc = (x) => collection(x.db, 'games', 'g1', 'chat'), ll = (u, seat, o) => Object.assign({ uid: u.uid, seat, to: -4, for: ['*'], text: 'howdy', turn: 0, createdAt: serverTimestamp() }, o), all = (x) => getDocs(query(lc(x), where('for', 'array-contains', '*')));
+  await allow('a player types a line in the lobby', setDoc(doc(lc(B), 'w1'), ll(b, 101)));
+  await allow('and the host, one of 240 characters', setDoc(doc(lc(A), 'w2'), ll(a, 100, { text: 'x'.repeat(240) })));
+  await deny('a lobby line of 241 characters', setDoc(doc(lc(A), 'w3'), ll(a, 100, { text: 'x'.repeat(241) })));
+  await deny('a lobby line from another’s place', setDoc(doc(lc(B), 'w3'), ll(b, 100)));
+  await deny('a lobby line from a place nobody has', setDoc(doc(lc(B), 'w3'), ll(b, 102)));
+  await deny('a lobby line from a seat of a game that hasn’t begun', setDoc(doc(lc(B), 'w3'), ll(b, 1)));
+  await deny('a lobby line as another player', setDoc(doc(lc(B), 'w3'), ll(a, 100)));
+  await deny('a lobby line for one player', setDoc(doc(lc(B), 'w3'), ll(b, 101, { for: [b.uid] })));
+  await deny('a player not in the lobby types a line', setDoc(doc(lc(C), 'w3'), ll(c, 102)));
+  await allow('a player reads the lobby’s lines', all(A).then((q) => { if (q.size !== 2) throw new Error('got ' + q.size); }));
+  await deny('a player not in the game reads them', all(C));
+  await deny('someone not signed in reads them', all(N));
+  await deny('a player deletes another’s lobby line', deleteDoc(doc(lc(B), 'w2')));
+  await allow('and their own', deleteDoc(doc(lc(B), 'w1'))); }
 const st = (turn, x, o) => Object.assign({ turn, year: 2000 + turn * 10, hash: 'h' + turn, by: x, resigned: [], createdAt: serverTimestamp(), client: 'web 5.1 Alpha', data: bytes(20), enc: 'gzip', size: 20, raw: 200 }, o);
 const startBatch = (x, u, withState) => { const bt = writeBatch(x.db); if (withState) bt.set(doc(x.db, 'games', 'g1', 'states', '0'), st(0, u.uid));
   bt.update(gref(x), { status: 'playing', seats: [a.uid, b.uid], turn: 0, year: 2000, hash: 'h0', opts: '{}', updated: serverTimestamp() }); bt.delete(doc(x.db, 'codes', 'ABC234')); return bt.commit(); };
@@ -255,6 +271,8 @@ await deny('a line with something more in it', setDoc(doc(chat(A), 'l3'), line(a
 await deny('a player not in the game types a line', setDoc(doc(chat(C), 'l3'), line(c, 0, { for: [a.uid, c.uid] })));
 await deny('someone not signed in types a line', setDoc(doc(chat(N), 'l3'), line(a, 0)));
 await allow('a player reads the lines for them', linesFor(B, b).then((q) => { if (q.docs.map(d => d.id).join() !== 'l1') throw new Error('got ' + q.docs.map(d => d.id)); }));
+await allow('a player reads the lobby’s lines once the game has begun', getDocs(query(chat(B), where('for', 'array-contains', '*'))).then((q) => { if (q.docs.map(d => d.id).join() !== 'w2') throw new Error('got ' + q.docs.map(d => d.id)); }));
+await deny('a lobby line once the game has begun', setDoc(doc(chat(A), 'l3'), line(a, 100, { for: ['*'] })));
 await deny('a player reads all the lines', getDocs(chat(B)));
 await deny('a player reads a line for others', getDoc(doc(chat(B), 'l2')));
 await deny('a player not in the game asks for another’s lines', linesFor(C, a));

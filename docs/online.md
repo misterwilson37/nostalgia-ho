@@ -298,7 +298,8 @@ about 2n + 3 writes; every page reads the new state and the turn's orders (n + 1
 **Chat** (24 Dec 2026; in every look since 25 Dec: `js/chat.js`). 5.0.5's strip under the map (`docs/status-505.md`, item 38), a plain panel in the other looks; only in a game whose version had typed chat (`rs.typedChat`). A line is `games/{id}/chat/{id}`: `uid`,
 `seat`, `to` (-4 everyone, -3 allies, -2 best buddies, or a player's number), `for` (the uids it is for, the writer among
 them, worked out from the pacts on the writer's page), `text`, `turn`, `createdAt`. Unlike the game's state it is really private: the
-rules give a line only to those in `for`. The page asks for its own lines alone and keeps listening (`watchChat`; only in a game
+rules give a line only to those in `for`. Under 4.0.5's rules the lobby has chat too: a line there has `seat` 100 and up (who joined when), `for` `['*']` (every member, whenever they joined) and is taken only while the game waits to begin;
+and somebody who opens the game sees the last twenty lines (`docs/405-chat.md`). The page asks for its own lines alone and keeps listening (`watchChat`; only in a game
 whose version had typed chat does); each costs one write and a read a reader, and all of them are read again when the game is opened. A
 player's lines go after 20 turns (when they next open the game), when they leave it, and with Delete my account and data. The words aren't put through the decency filter:
 the players joined by a code, and 5.0.5's own masking of three oaths is kept.
@@ -485,12 +486,12 @@ python3 -m http.server 8801                    # another terminal
 node tools/firebase/rules-test.mjs             # "rules ok"
 NODE_PATH=$(npm root -g) node tools/online-test.js   # "online ok" (Playwright, Chromium)
 #   (--only=play1 … play4 runs one of its four online games, to run them side by side)
-NODE_PATH=$(npm root -g) node tools/chat-check.js    # "chat ok": the chat strip, three browsers (--mixed: three looks; --four: a 4.0.5 game)
+NODE_PATH=$(npm root -g) node tools/chat-check.js    # "chat ok": the chat strip, three browsers (--mixed: three looks; --four: a 4.0.5 game and its lobby; --old-rules: under rules without the lobby's chat)
 node tools/online-sim.js                       # "online sim ok" (no emulators needed)
 node tools/decency-test.js                     # "decency ok"
 ```
 
-25 Dec 2026 (the chat): "rules ok: 173 cases", "chat ok: 20 checks", `--mixed` "chat ok: 17 checks" and `--four` "chat ok: 13 checks". Last run of the whole, 12 Dec 2026: "online ok: 133 checks" (Google sign-in skipped in the cloud sandbox), "rules ok: 141 cases", "online sim ok: 3488 checks"; one intermittent 4.0.5 failure is open (`docs/STATUS.md`). In a cloud session start the emulators and the server in the same background job as the test: a background job is stopped after its time limit, and the test then fails partway.
+25 Dec 2026 (the chat, with the lobby's): "rules ok: 189 cases", `--four` "chat ok: 24 checks", and under the rules from before `--four --old-rules` 18 and `--mixed` 18. Last run of the whole, 12 Dec 2026: "online ok: 133 checks" (Google sign-in skipped in the cloud sandbox), "rules ok: 141 cases", "online sim ok: 3488 checks"; one intermittent 4.0.5 failure is open (`docs/STATUS.md`). In a cloud session start the emulators and the server in the same background job as the test: a background job is stopped after its time limit, and the test then fails partway.
 
 The emulators' ports are in `firebase.json` (Auth 8811, Firestore 8810). The page uses
 the emulators when served from localhost with `?emulator=1` (their usual ports, 9099 and

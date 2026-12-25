@@ -8,7 +8,8 @@
 // --mixed: instead, each in a look of their own (5.0.5's, the iOS app's, the classic page on a phone: js/chat.js's plain panel in the last two): lines both ways, the private one, the
 // unread count, a reload, and that no game is changed.
 // --four: instead, a Mac 4.0.5 game in the Mac 4.0.5's, Windows 4.0.5's and 5.0.5's looks, each with its own chat: a line to everyone, 240 characters, an empty line, each look's sound for
-// "LOL", a shut window opened by a line, and the lines, with no sound, after a reload.
+// "LOL", a shut window opened by a line, and the lines, with no sound, after a reload; the lobby's chat before it, and the last twenty lines alone for somebody who opens the game later.
+// (--old-rules: the emulator has firestore.rules from before the lobby's chat: the lobby's line can't be sent, and the rest works)
 const { chromium } = require('playwright');
 const arg = (k, d) => { const a = process.argv.find(x => x.startsWith(`--${k}=`)); return a ? a.slice(k.length + 3) : d; };
 const URL0 = arg('url', 'http://127.0.0.1:8801/'), EM = arg('emulator', '8811,8810'), SHOTS = arg('shots', '');
@@ -34,23 +35,37 @@ const check = (ok, what, more) => { n++; if (!ok) fails.push(what + (more === un
   await f.locator('select[name=humans]').selectOption('3', { force: true });
   await A.click('form.newgame button:text-is("Play online…")'); await A.waitForSelector('.lobby .lobbycode .code');
   const code = (await A.textContent('.lobby .lobbycode .code')).trim();
+  // the lobby's chat (4.0.5's alone): Ann's first line is there for those who join after it, and each line says who joined when
+  const LC = '.lobbychat', OLD = process.argv.includes('--old-rules'), lread = (pg) => pg.evaluate(() => [...document.querySelectorAll('.lobbychat .lc-log > div:not(.lc-none)')].map(d => d.textContent)), lsay = async (pg, t) => { await pg.fill(LC + ' input', t); await pg.press(LC + ' input', 'Enter'); };
+  check(!!await A.$(LC) === FOUR, 'chat in the lobby, or none'); if (FOUR) { await lsay(A, 'anybody there?'); if (OLD) { await sleep(1200); check(await A.inputValue(LC + ' input') === 'anybody there?', 'under the rules from before, the line stays in the field'); await A.fill(LC + ' input', ''); } }
   for (const p of P.slice(1)) {
     await p.pg.goto(at('&join=' + code, P.indexOf(p))); await p.pg.waitForSelector('form.newgame input[name=code]'); await p.pg.fill('form.newgame input[name=name]', p.name);
     await p.pg.click('form.newgame button:text-is("Join")'); await p.pg.waitForSelector('.lobby .lobbylist');
   }
   await until(async () => (await A.$$('.lobby .lobbylist li:not(.sub)')).length === 3);
+  if (FOUR && !OLD) {
+    await lsay(C, 'ready'); await until(async () => (await lread(B)).length === 2); await C.fill(LC + ' input', 'half ty'); await lsay(B, 'LOL'); const all = 'Player #1: anybody there?|Player #3: ready|Player #2: LOL';
+    for (const p of P) check(await until(async () => (await lread(p.pg)).join('|') === all), p.name + ' reads the lobby’s lines', await lread(p.pg)); check(await C.inputValue(LC + ' input') === 'half ty', 'what is being typed stays');
+    if (SHOTS) await C.screenshot({ path: SHOTS + '/lobby.png' });
+  }
+  const PRE = FOUR && !OLD ? 3 : 0;
   await A.click('.lobby button:text-is("Start the game")');
   if (FOUR) {
     const F = ['#m5chat .m5cin', '#chat301 .cin', '#w95chat .cin'], LG = ['#m5chat .m5cpane > div:not(.end)', '#chat301 .clog > div', '#w95chat .clog > div'], PG = [A, B, C];
     for (const i of [0, 1, 2]) { check(await PG[i].waitForSelector(F[i]).catch(() => null) && !await PG[i].$('#hochat'), P[i].name + ' has their look’s own chat alone'); await PG[i].evaluate(() => { window.SND = []; const s = HOAPI.Sound, o = s.play.bind(s); s.play = (k) => { if (Array.isArray(k)) window.SND.push(k.find(x => HOAPI.A.snd[x])); return o(k); }; }); }
     const read = (i) => PG[i].evaluate((q) => [...document.querySelectorAll(q)].map(d => d.textContent), LG[i]), gets = (i, t) => until(async () => (await read(i)).slice(-1)[0] === t), say = async (i, t) => { await PG[i].fill(F[i], t); await PG[i].press(F[i], 'Enter'); };
+    if (PRE) for (const i of [0, 1, 2]) check(await until(async () => (await read(i)).join('|') === 'Player #1: anybody there?|Player #3: ready|Player #2: LOL'), P[i].name + ' still has the lobby’s lines in the game', await read(i));
     await say(0, 'Howdy LOL'); check(await gets(0, 'You: Howdy LOL'), 'Ann reads her own', await read(0)); for (const i of [1, 2]) check(await gets(i, 'Ann: Howdy LOL'), P[i].name + ' reads it', await read(i));
     const snd = await Promise.all(PG.map(pg => pg.evaluate(() => window.SND.join()))); check(snd.join('|') === '7025|m7006|goodmmm', 'each look’s own laugh', snd);
     await C.click('#w95chat .x'); check(!await C.isVisible('#w95chat'), 'Cleo’s window is shut'); await say(1, 'z'.repeat(240)); check(await gets(0, 'Bert: ' + 'z'.repeat(240)), '240 characters', await read(0)); check(await until(() => C.isVisible('#w95chat')), 'a line opens it again');
-    for (let k = 0; k < 40 && (await read(1)).length < 3; k++) { await B.focus(F[1]); await B.keyboard.press('Enter'); await sleep(250); } check(await until(async () => /^Bert:\s+$/.test((await read(0)).slice(-1)[0])), 'an empty line', await read(0));
+    for (let k = 0; k < 40 && (await read(1)).length < PRE + 3; k++) { await B.focus(F[1]); await B.keyboard.press('Enter'); await sleep(250); } check(await until(async () => /^Bert:\s+$/.test((await read(0)).slice(-1)[0])), 'an empty line', await read(0));
     if (SHOTS) for (const p of P) await p.pg.screenshot({ path: `${SHOTS}/four-${p.name}.png` });
     const d = await Promise.all(PG.map(pg => pg.evaluate(() => HOONLINE_VIEW().digest))); check(d[0] && d.every(x => x === d[0]), 'the same game in every browser', d);
     const was = (await read(1)).length; await B.evaluate(() => HOAPI.save()); await B.reload(); await B.waitForSelector('#tnew', { state: 'attached' }); await sleep(1500); await B.evaluate(() => HOAPI.continueChecked()); check(await until(async () => (await read(1)).length === was), 'the lines after a reload', await read(1));
+    // only the last twenty for somebody who opens the game now; those who were there keep them all
+    for (let k = 0; k < 20; k++) { await A.evaluate((k) => HOCHAT.send('n' + k), k); if (k % 5 === 4) await sleep(150); } check(await until(async () => (await read(2)).length === was + 20), 'every line for those who are there', (await read(2)).length);
+    await A.reload(); await A.waitForSelector('#tnew', { state: 'attached' }); await sleep(1500); await A.evaluate(() => HOAPI.continueChecked()); check(await until(async () => { const L = await read(0); return L.length === 20 && L[0] === 'You: n0'; }), 'the last twenty after a reload', await read(0));
+    const f = await C.evaluate(() => HOCHAT.forFile().length + ' ' + ('chat405' in HOAPI.G)); check(f === '20 false', 'a file would have the last twenty, the online game itself none', f);
     for (const e of errs) fails.push('page error: ' + e); console.log(fails.length ? fails.join('\n') : `chat ok: ${n} checks`); await b.close(); process.exit(fails.length ? 1 : 0);
   }
   if (MIXED) {

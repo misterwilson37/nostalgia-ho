@@ -594,6 +594,8 @@ that first entry it changes nothing.)
 
 0. **`chatLol`: the Chat window laughs at "L0L"** (25 Dec 2026), with a zero, where the Mac's laughs at "LOL" and "ROFL" (`FUN_00446312` compares 0x4c, 0x30, 0x4c;
    Mac `ReceiveMessage` @1308ae); and its field takes 255 characters (`FUN_0046d9cd`) where `FUN_00446290` sends the first 239 (seen). *Fix:* both words laugh too, and the field stops at 239 (`docs/405-chat.md`).
+0. **`chatLong`: a long chat line has a stray character before it** (25 Dec 2026). Over 127 characters, the line's length is taken for a negative number (`FUN_0042fc82`), and the length itself
+   shows as a box or a letter before the text (seen). *Fix:* the text alone, as the Mac's (`docs/405-chat.md`).
 0. **`crossHistory`: the other system's History isn't read** (24 Dec 2026). Windows' and the Mac's
    4.0.5 open each other's galaxy files, but the History's first long is compared with the galaxy's number
    in the machine's own byte order (`FUN_00484a42`; Mac `CreateAndOrOpenHistoryFile` @1408dc), so the other's

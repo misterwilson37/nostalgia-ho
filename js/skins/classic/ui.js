@@ -3259,6 +3259,9 @@ function winPlace(w, xy) {
   w.style.left = (r0.left * -1 + x) / kx + 'px'; w.style.top = (r0.top * -1 + y) / ky + 'px';
   return [x, y];
 }
+// a window that changes size stays where it is: from its first place too, which may hang from another edge (winKeep), and back there (winHome)
+function winKeep(w, key) { const r = w.getBoundingClientRect(); keepSort(winPosKey(key), winPlace(w, [r.left, r.top]).map(Math.round)); }
+function winHome(w, key) { try { localStorage.removeItem(winPosKey(key)); } catch (e) { /* not kept */ } if (w) for (const k of ['position', 'left', 'top', 'right', 'bottom', 'margin', 'width', 'zIndex']) w.style[k] = ''; }
 function winDrag(w, bar, key) {
   if (!w || !bar || bar._wdOn) return w; // (a window whose bar is drawn anew, 4.0.5's windoids, binds the new one)
   bar._wdOn = true; w._wdBar = bar; bar.style.touchAction = 'none';
@@ -6886,7 +6889,9 @@ function pwManual() {
 function exportGame() {
   if (!G) { toast('Start or continue a game first, then export it.'); return; }
   if (!G.gameId) G.gameId = Date.now(); noteReport505();
-  const text = HO.save(G), name = gameFileName({ galaxy: (G.opts && G.opts.galaxy) || 'Milky Way', year: G.year });
+  // (4.0.5's file keeps what was said; an online game's lines are with the server: js/chat.js)
+  const said = G.online && window.HOCHAT && HOCHAT.forFile(), G1 = said && said.length ? Object.assign(Object.create(Object.getPrototypeOf(G)), G, { chat405: said }) : G;
+  const text = HO.save(G1), name = gameFileName({ galaxy: (G.opts && G.opts.galaxy) || 'Milky Way', year: G.year });
   const done = (out, locked) => {
     closeModal(); downloadText(out, name);
     if (G.online) toast('Exported a snapshot of this online game as it stands on this computer. Imported, it opens as a local game, not online.');
@@ -6940,7 +6945,7 @@ function exportGame() {
     } }, 'Save for the original app (a .game file)')) : null,
     window.HO2WRITE && window.HO2WRITE.KINDS[G.rules] ? el('p', { class: 'note' }, el('button', { type: 'button', class: 'quiet', onclick: () => {
       const pc = G.rules === 'dos';
-      window.HO2WRITE.write(G, { win: document.documentElement.dataset.os === 'win31' }).then((o) => {
+      window.HO2WRITE.write(G1, { win: document.documentElement.dataset.os === 'win31' }).then((o) => {
         closeModal(); downloadBytes(o.bytes, o.name);
         toast(o.warn.length ? 'Saved for the original, but it has no words for some of your reports, so they were left out.' : pc ? 'Saved for the original: Spaceward Ho! 2.0 for DOS and Windows opens it.' : G.rules === '405' ? 'Saved for the original: unzip both files into the folder of Spaceward Ho! 4.0.5, then open the game there.' : G.rules === 'mac405' ? 'Saved for the original: open the disk in a Mac emulator, copy both files into the folder of Spaceward Ho! 4.0.5, then open the game there.' : G.rules === '301' ? 'Saved for the original: open the disk in a Mac emulator, then the game with Spaceward Ho! 3.0.1.' : G.rules === '12' ? 'Saved for the original: open the disk in a Mac emulator, then the game with Spaceward Ho! 1.2.' : 'Saved for the original: open the disk in a Mac emulator, then the game with Spaceward Ho! 2.0.1.');
       }, (e) => { console.warn(e); toast('This game couldn’t be written as the original’s saved game.'); });
@@ -7253,18 +7258,29 @@ function stopWatching() { stopOrders(); for (const u of ONL.unsub.splice(0)) { t
 const CHAT_TURNS = 20;
 function watchChat(id) {
   if (!window.HOCHAT || !HOCHAT.rule()) return;
-  let first = true;
+  let first = true; const { keep, lobby } = HOCHAT.rule();
   ONL.unsub.push(CLOUD.games.watchChat(id, (lines) => {
     if (ONL.id !== id) return;
-    const now = ONL.card ? ONL.card.turn : 0, old = first ? lines.filter(l => l.mine && l.turn < now - CHAT_TURNS).map(l => l.id) : [];
+    const now = ONL.card ? ONL.card.turn : 0, old = first ? (keep ? lines.slice(0, -keep).filter(l => l.mine) : lines.filter(l => l.mine && l.turn < now - CHAT_TURNS)).map(l => l.id) : []; // (4.0.5's: once twenty more have been said, as its file)
     if (old.length) CLOUD.games.dropChat(id, old).catch(() => null);
     HOCHAT.receive(lines, first); first = false;
-  }));
+  }, null, lobby));
 }
 // to: -4 everyone, -3 allies, -2 best buddies, or a player's number; pids: who it is for
 function sendChatLine(to, pids, text) {
   const c = ONL.card, id = ONL.id; if (!c || !G || !G.online) return Promise.resolve(false);
   return CLOUD.games.sendChat(id, { seat: ONL.seat, to, uids: pids.map(p => c.seats[p]).filter(Boolean), text, turn: Math.min(ONL.turn, c.turn) }).then(() => true, (e) => { toast(CLOUD.errorText(e)); return false; });
+}
+// Chat in the lobby (rs.typedChat.lobby: 4.0.5's): a line there is "Player #2: ..." by who joined when, and for whoever is in the game, those who join later too
+// (firestore.rules: until they are published with this in them, the box says the line couldn't be sent)
+function lobbyChat(id, c) {
+  const rs = window.HOCHAT && HO.RULESETS[c.rules] ? HO.rulesIn(c.rules, null, !!(c.opts && c.opts.patch)) : {}, uid = cloudUser() && cloudUser().uid; if (!rs.typedChat || !rs.typedChat.lobby) return null;
+  const W = HOCHAT.waiting({ rs, rules: c.rules, opts: c.opts, send: (text) => {
+    const k = ONL.card && ONL.id === id ? ONL.card.members.indexOf(uid) : -1; if (k < 0) return Promise.resolve(false);
+    return CLOUD.games.sendChat(id, { seat: 100 + k, to: -4, uids: ['*'], text, turn: 0 }).then(() => true, (e) => { toast(CLOUD.errorText(e)); return false; });
+  } });
+  let first = true; ONL.unsub.push(CLOUD.games.watchChat(id, (lines) => { if (ONL.id !== id || (ONL.card && ONL.card.status !== 'lobby')) return; W.receive(lines, first); first = false; }, null, 'only'));
+  return W;
 }
 function leaveOnlineView() { stopWatching(); if (OL() && OL().recording) OL().stop(); ONL.id = null; ONL.card = null; ONL.start = null; ONL.turn = -1; ONL.sent = false; }
 
@@ -7292,12 +7308,13 @@ function openLobby(id) {
   ONL.id = id;
   const body = el('div', { class: 'lobby' }, el('p', { class: 'sub' }, 'Connecting…'));
   modal('Online game', body, { cls: 'small', sticky: true, onClose: () => { if (ONL.id === id && (!ONL.card || ONL.card.status === 'lobby')) leaveOnlineView(); } });
-  const uid = cloudUser() && cloudUser().uid;
+  const uid = cloudUser() && cloudUser().uid; let talk;
   const draw0 = (c) => {
     if (!body.isConnected) return;
-    if (!c) { body.innerHTML = ''; put(body, el('p', null, 'This game is gone: its host cancelled it, or you are no longer in it.'), el('div', { class: 'btns right' }, el('button', { onclick: closeModal }, 'OK'))); leaveOnlineView(); return; }
+    if (!c) { if (talk) CLOUD.games.dropChat(id).catch(() => null); body.innerHTML = ''; put(body, el('p', null, 'This game is gone: its host cancelled it, or you are no longer in it.'), el('div', { class: 'btns right' }, el('button', { onclick: closeModal }, 'OK'))); leaveOnlineView(); return; }
     ONL.card = c;
     if (c.status !== 'lobby') { closeModal(); openOnlineGame(id); return; }
+    if (talk === undefined) talk = lobbyChat(id, c); // (made once: the window is drawn again at every change, and the field keeps what is being typed)
     const host = c.host === uid, link = `${location.origin}${location.pathname}?join=${c.code}`;
     const rs = HO.RULESETS[c.rules] ? HO.rulesIn(c.rules, (c.opts && c.opts.lang) || null, !!(c.opts && c.opts.patch)) : {}, maxSeats = Math.min(20, HO.maxHumans(rs, !!(c.opts && c.opts.patch)) || 8);
     const seatSel = el('select', { 'aria-label': 'Seats', disabled: host ? false : 'disabled', onchange: (e) => CLOUD.games.settle(id, { nSeats: +e.target.value }).catch(er => toast(CLOUD.errorText(er))) },
@@ -7311,7 +7328,7 @@ function openLobby(id) {
       el('p', { class: 'sub' }, 'Others join with this code (New Game, Play online…, Join), or this link: ', el('a', { href: link, class: 'joinlink' }, link), ' ',
         el('button', { type: 'button', class: 'quiet', onclick: () => { try { navigator.clipboard.writeText(link).then(() => toast('The link is copied.'), () => toast(link)); } catch (e) { toast(link); } } }, 'Copy link')),
       el('label', null, el('span', null, 'Seats (people)'), seatSel),
-      el('ul', { class: 'lobbylist' }, ...names),
+      el('ul', { class: 'lobbylist' }, ...names), talk && talk.el,
       el('p', { class: 'sub' }, 'Players must be signed in (a guest account will do). Each plays their own turn on their own computer; the year moves on when everyone has ended theirs.'),
       el('div', { class: 'btns right' },
         host ? el('button', { type: 'button', class: 'quiet', onclick: () => confirmBox('Cancel this game? Those who joined are told it is gone.', () => CLOUD.games.cancel(id, c.code).then(() => { leaveOnlineView(); toast('The game is cancelled.'); }, e => toast(CLOUD.errorText(e)))) }, 'Cancel game')
@@ -8567,7 +8584,7 @@ window.addEventListener('DOMContentLoaded', () => {
   T.api = {
     get G() { return G; }, get ME() { return ME; }, UI, IMG, A, el, $, me, money, fmt, degF, gravF, toC, degText, panelFig,
     afterAlert, joinPassword: (pw) => { UI.joinPw = pw; }, loginRules: (id) => (id ? HO.RULESETS[id] || {} : G ? HO.rules(G) : {}).login || null, // (a skin's own Please Identify Yourself in its New Game, and its Preferences' password)
-    toast, programNote, modal, closeModal, winDrag, winPlace, confirmBox, markYesNo, alertOver, turnLock, renderPanel, prefReview, budgetScale: () => HO.barScale(G, 'budget', barPick()), flipBarScale, renderMsg, draw, save, Sound, beep, guard,
+    toast, programNote, modal, closeModal, winDrag, winPlace, winKeep, winHome, confirmBox, markYesNo, alertOver, turnLock, renderPanel, prefReview, budgetScale: () => HO.barScale(G, 'budget', barPick()), flipBarScale, renderMsg, draw, save, Sound, beep, guard,
     shipPic, shipImgEl, starLook, fleetOrder, reportAction, msgIconEl, msgReportNo: (m) => { const l = originalLook(m); return l ? l.id : null; }, curFleet, centerOn, zoomAt, markInferred, resize, map: () => ({ w: mapW, h: mapH, ready: !!cv }),
     fit() { UI.fitted = false; fit(); draw(); }, clampView, nextFleet: guard(() => nextFleet()),
     openBuild, openSplit, openOrganize, organizeStyle, openPlayers, openCompare, openSkills, openScrapTypes, openBattle, bview, lastBattles, battleName, openReports, openAbout, openHelp, openWinHelp,

@@ -581,10 +581,10 @@ const G0 = {
     const u = needUser(), b = F.writeBatch(S.db);
     b.update(gameRef(id), { members: F.arrayRemove(u.uid), ['names.' + u.uid]: F.deleteField(), updated: F.serverTimestamp() });
     b.delete(F.doc(S.db, 'games', id, 'joins', u.uid));
-    return b.commit();
+    return G0.dropChat(id).catch(() => null).then(() => b.commit());
   }),
   // the host cancels a game in the lobby: its code and card go
-  cancel: (id, code) => withSdk((F) => { const b = F.writeBatch(S.db); if (code) b.delete(F.doc(S.db, 'codes', code)); b.delete(gameRef(id)); return b.commit(); }),
+  cancel: (id, code) => withSdk((F) => { const b = F.writeBatch(S.db); if (code) b.delete(F.doc(S.db, 'codes', code)); b.delete(gameRef(id)); return G0.dropChat(id).catch(() => null).then(() => b.commit()); }), // (each person's own lines go; the others' pages take theirs away when the game is gone)
   // the host starts it: the first state (turn 0), the seats fixed, the code deleted
   start: (id, code, json, hash, year, seats, opts) => withSdk(F => pack(json, 'The game').then((pk) => {
     const u = needUser(), b = F.writeBatch(S.db);
@@ -630,12 +630,17 @@ const G0 = {
   resign: (id) => withSdk(F => F.updateDoc(gameRef(id), { resigned: F.arrayUnion(needUser().uid), updated: F.serverTimestamp() })),
   // The chat (5.0.5's strip under the map): lines as they come, oldest first, fn([{ id, mine, seat, to, text, turn, at }]). Only the
   // lines written for this account are asked for (firestore.rules gives no others). onErr: the console may still have the rules from before.
-  watchChat: (id, fn, onErr) => {
+  // lobby: 4.0.5's lines from before the game began too, which are for whoever is in it ('*'); 'only': those alone (the lobby itself). Each is asked for by itself, so that
+  // rules without the lobby's lines still give the others; fn waits for both, or for the refusal.
+  watchChat: (id, fn, onErr, lobby) => {
     const F = root.HOFB, u = S.auth && S.auth.currentUser; if (!F || !S.db || !u) return () => {};
-    return F.onSnapshot(F.query(F.collection(S.db, 'games', id, 'chat'), F.where('for', 'array-contains', u.uid)), q => fn(q.docs.map((d) => {
+    const L = {}, want = lobby === 'only' ? ['*'] : lobby ? [u.uid, '*'] : [u.uid]; let done = false;
+    const give = () => { if (!done && want.every(k => L[k])) fn(want.flatMap(k => L[k]).sort((a, b) => a.at - b.at || (a.id < b.id ? -1 : 1))); };
+    const off = want.map(k => F.onSnapshot(F.query(F.collection(S.db, 'games', id, 'chat'), F.where('for', 'array-contains', k)), (q) => { L[k] = q.docs.map((d) => {
       const x = d.data({ serverTimestamps: 'estimate' }), t = x.createdAt;
       return { id: d.id, mine: x.uid === u.uid, seat: x.seat, to: x.to, text: String(x.text || ''), turn: x.turn, at: t && t.toMillis ? t.toMillis() : Date.now() };
-    }).sort((a, b) => a.at - b.at || (a.id < b.id ? -1 : 1))), e => { if (onErr) onErr(e); });
+    }); give(); }, (e) => { if (k === '*') { L[k] = []; give(); } else if (onErr) onErr(e); }));
+    return () => { done = true; for (const f of off) f(); };
   },
   // o: { seat, to, uids (who it is for, this account among them), text, turn }
   sendChat: (id, o) => withSdk(F => F.addDoc(F.collection(S.db, 'games', id, 'chat'), { uid: needUser().uid, seat: o.seat | 0, to: o.to | 0, for: [...new Set(o.uids)], text: String(o.text).slice(0, 240), turn: o.turn | 0, createdAt: F.serverTimestamp() })

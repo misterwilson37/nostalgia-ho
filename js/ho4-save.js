@@ -70,6 +70,29 @@ function compress(u) {
   put(s); if (next === lim) w++; put(256); put(0); put(0); put(0); return Uint8Array.from(o);
 }
 
+// ---------- what people typed (docs/405-chat.md) ----------
+// The mail box keeps the last 20 lines (HandleSendMessageEvent @1431dc, Windows' FUN_00473854): at +6 the next line's number, at +0xa the number in each of 20 places (0: none yet), and from where +0x16c says (0x600) the places, 0x102 bytes each: who
+// wrote it (a word: the player, or 100 and more, before the game began, for who joined first and so on) and the text (Pascal's). Seen in files of both programs, 25 Dec 2026. Windows turns a line into Pascal's kind but for one whose first letter has an
+// accent, which stays as it has it, ended by a 0 (FUN_0042fc82). An empty line is a space here (js/chat.js). G.chat405: [{ n, seat, text }], by number
+const PLACES = 20, PLACE = 0x102;
+function chatOut(box, to) {
+  const d = view(box), at = d.getInt32(0x16c), L = []; if (at < 0x60 || at + PLACES * PLACE > box.length) return L;
+  for (let k = 0; k < PLACES; k++) {
+    const n = d.getInt32(0xa + 4 * k), o = at + PLACE * k, t = o + 2, len = box[t]; if (n <= 0) continue; let end = t; while (end < o + PLACE && box[end]) end++;
+    const s = d.getInt16(o), whole = WIN && len > 127 && end - t <= len; L.push({ n, seat: s >= 0 && s < 99 ? to(s) : s, text: (WIN ? ansi : roman).decode(whole ? box.slice(t, end) : box.slice(t + 1, t + 1 + Math.min(len, PLACE - 3))) || ' ' });
+  }
+  return L.sort((a, b) => a.n - b.n);
+}
+// the lines the box hasn't, each put where the program would: the first empty place, else the oldest line's
+function chatIn(box, L) {
+  const d = view(box), at = d.getInt32(0x16c); let next = d.getInt32(6); const first = next; if (at < 0x60 || at + PLACES * PLACE > box.length) return;
+  for (const l of L) {
+    if (l.n < first) continue; let k = 0; for (let i = 0; i < PLACES; i++) { const n = d.getInt32(0xa + 4 * i); if (!n) { k = i; break; } if (n < d.getInt32(0xa + 4 * k)) k = i; }
+    const o = at + PLACE * k, c = [...(l.text === ' ' ? '' : l.text)].slice(0, 240).map(HO3._.code8); box.fill(0, o, o + PLACE); d.setInt16(o, l.seat); box.set(WIN && c[0] > 127 ? c : [c.length, ...c], o + 2);
+    d.setInt32(0xa + 4 * k, next++); d.setInt32(6, next);
+  }
+}
+
 // ---------- the files in their pieces ----------
 // -> { box, gal, tail, slot, P: [{ rec, fleets, view, raw }], last, battles: Map(number -> bytes), graphs: { player: bytes }, order: [[kind, number]], hist: whether the History was there, cut }
 function pieces(b, hist) {
@@ -337,6 +360,7 @@ let convert = function (M, opts = {}) {
     }
   });
   if (unknown.size) warn.push('reports the program has no words for: ' + [...unknown].join(', '));
+  { const L = chatOut(F.box, to); if (L.length) G.chat405 = L; }
   return { G: HO.load(HO.save(G)), warn };
 }
 // a report as what js/ai-405.js answers: { code … } among p.ai.ev, { type … } among p.news
@@ -480,7 +504,8 @@ function build(G, kept) {
     else for (const [text, star, battle, own] of p.told301 || []) { const r = recordFrom(G, p, { text, star, battle, own }, N, (id) => num.get(id)); if (r) add(r.slice()); else if (r === null) lost.add(text); }
     if (lost.size) warn.push(`${p.name}: reports 4.0.5 has no words for: ${[...lost].slice(0, 5).join(' | ')}`); return L;
   }
-  return { S, B, stars, players, battles, last, nP, nS, warn, name, big, year };
+  const chat = (G.chat405 || []).map(l => ({ n: l.n, seat: l.seat >= 0 && l.seat < 99 ? N[l.seat] ?? 99 : l.seat, text: String(l.text) }));
+  return { S, B, stars, players, battles, last, nP, nS, warn, name, big, year, chat };
 }
 // a ship type (56 bytes): what it costs and can take is worked out as the program does (js/rules-405.js designCost)
 function kindRec(G, p, d) {
@@ -521,7 +546,7 @@ function checksum(rec) { const d = view(rec); let a = d.getInt32(0x1c) + d.getIn
 // the records as the two files. B: the kept game's own records, F: the kept files' pieces: what is the same in the two keeps F's bytes
 function bytesOf(A, B, F) {
   const from = (raw, n) => { const b = new Uint8Array(n); if (raw) b.set(raw.subarray(0, n)); return b; }, gal = A.S.into(from(F && F.gal, STARS + STAR * A.nS), B && B.S), box = A.B.into(from(F && F.box, BOX), B && B.B), h = view(box);
-  A.stars.forEach((r, i) => r.into(gal.subarray(STARS + STAR * i, STARS + STAR * (i + 1)), B && B.stars[i])); const was = (L, k) => L ? L.findIndex(e => e.key === k) : -1;
+  chatIn(box, A.chat); A.stars.forEach((r, i) => r.into(gal.subarray(STARS + STAR * i, STARS + STAR * (i + 1)), B && B.stars[i])); const was = (L, k) => L ? L.findIndex(e => e.key === k) : -1;
   // rows laid out afresh: each keeps the bytes of its own old row
   const rows = (L, W, raw, at, size, to, dst) => L.forEach((e, i) => { const k = raw ? was(W, e.key) : -1, b = dst.subarray(to + size * i, to + size * (i + 1)); b.fill(0); if (k >= 0) b.set(raw.subarray(at + size * k, at + size * (k + 1))); e.r.into(b, k >= 0 ? W[k].r : null); });
   const packets = A.players.map((q, i) => {

@@ -5739,9 +5739,12 @@
    "a": "1302f4",
    "seg": "MessageWinProc",
    "size": 612,
-   "status": "notShown",
+   "status": "matched",
    "shows": "The Chat Window resized by its grow box.",
-   "reason": "The remake's floating windows keep their size, the Report Window's too (docs/405-chat.md)."
+   "remake": [
+    "js/skins/mac12/ui.js:chatGrow"
+   ],
+   "how": "docs/405-chat.md: built from this routine and set beside the running program (audit/mac-4.0.5/chat-files-2026-12-25 in the private repo)."
   },
   {
    "r": "AdjustViewRect",

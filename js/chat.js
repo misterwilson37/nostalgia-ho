@@ -5,6 +5,9 @@
 //     empty,          true: Return with nothing typed sends an empty line (4.0.5)
 //     groups,         true: "Send To:" everyone, allies, best buddies or one player (5.0.5); false: a line goes to everyone and there is no choice (4.0.5)
 //     netOnly,        true: only in an online game; false: people sharing one computer too (5.0.5, 4.0.5)
+//     keep,           how many lines the game's own file keeps (4.0.5's: 20): somebody who opens the game reads those alone, and a saved game has them (G.chat405, js/ho4-save.js); without it
+//                     everything said is there for as long as the server has it, and nothing is in a saved game (5.0.5)
+//     lobby,          true: people chat before the game begins too (4.0.5; the online lobby: HOCHAT.waiting)
 //     say(text, vocal, l, G) → [the text as shown, the sound's number],   text: the whole line, as line() made it; vocal: "Vocalize Chat Keywords"; l: the line itself
 //                     (the sound may be a list: the look's own sound set plays the first it has)
 //     line(l, { me, name, tl }) → the whole line }                  name(seat): a player's name; tl: the page's language
@@ -21,22 +24,32 @@
 //   HOCHAT.send(text, back)   back(text): called if the line couldn't be sent, to put it back in the field
 //   HOCHAT.close()                the plain panel shut; true if it was open (Android's Back)
 //   HOCHAT.receive(lines, first)   an online game's lines, all of them each time (js/skins/classic/ui.js watchChat)
-// On one computer each person sees, in their own turn, the lines their own program would have shown. Nothing here is in a saved game.
+//   HOCHAT.waiting(o)              the lobby's chat (js/skins/classic/ui.js openLobby): { el, receive(lines, first) }
+//   HOCHAT.forFile()               the lines an exported original's file keeps
+// On one computer each person sees, in their own turn, the lines their own program would have shown.
 (function (root) {
 'use strict';
 const A = () => root.HOAPI, H = () => root.HO, SK = () => root.HOTHEME || {};
-const C = { game: null, me: null, lines: [], to: -4, tos: {}, sent: 0 }; // (tos: each person's own choice, on one computer)
+const C = { game: null, kept: null, past: new Set(), me: null, lines: [], to: -4, tos: {}, sent: 0 }; // (tos: each person's own choice, on one computer)
 const G0 = () => { const a = A(); return a && a.G || null; };
 const TL = (s) => { const a = A(); try { return a && a.tl ? a.tl(s) : s; } catch (e) { return s; } };
 // (Claude's and Gemini's own rules, which are nobody's program, chat as 5.0.5's do)
 const rule = () => { const g = G0(); if (!g) return null; const R = H().RULESETS, rs = H().rules(g); return (rs === R.claude || rs === R.gemini ? R.original : rs).typedChat || null; };
 const people = (g) => g.players.filter(p => p.human).length;
 const on = () => { const g = G0(), r = rule(); return !!(r && people(g) > 1 && (g.online || !r.netOnly)); };
+// The last lines, kept with the game (4.0.5's file has room for 20: slots of 0x102 bytes, HandleSendMessageEvent @1431dc, CheckForNewMessages @143302). A game on one computer has them itself,
+// g.chat405 [{ n, seat, text }]; an online one's stay with the server, or each player's copy of the game would differ, and are put with it only when it's exported (forFile)
+const everyone = (g) => g.players.filter(p => p.human).map(p => p.id);
+const fromGame = (g) => (g.chat405 || []).map(l => ({ id: 'n' + l.n, n: l.n, seat: l.seat, to: -4, text: l.text, who: everyone(g) }));
+const last = (L) => (L.length ? L[L.length - 1].n : null);
+const toGame = (g, l, keep) => { const L = g.chat405 || [], n = (last(L) || 0) + 1; g.chat405 = L.concat([{ n, seat: l.seat, text: l.text }]).slice(-keep); C.kept = g.chat405; return n; };
+const forFile = () => { const g = G0(), r = rule(); if (!g || !r || !r.keep) return null; return g.online ? C.lines.slice(-r.keep).map((l, i) => ({ n: i + 1, seat: l.seat, text: l.text })) : g.chat405 || null; };
 const gameKey = (g) => (g.online ? 'o' + g.online.id : 'l' + (g.gameId || g.seed));
 // the game or the person at the screen changed: another game's lines go; another person has their own choice of whom to write to
 function settle() {
   const a = A(), g = G0(); if (!g) return;
-  const k = gameKey(g); if (C.game !== k) { C.game = k; C.lines = []; C.to = -4; C.tos = {}; C.me = a.ME; }
+  const k = gameKey(g); if (C.game !== k) { C.game = k; C.lines = []; C.kept = null; C.past = new Set(); C.to = -4; C.tos = {}; C.me = a.ME; }
+  if (!g.online && (rule() || {}).keep && C.kept !== g.chat405) { if (last(g.chat405 || []) !== last(C.lines)) C.lines = fromGame(g); C.kept = g.chat405; } // (the game opened, or gone back to an earlier copy)
   if (C.me !== a.ME) { C.tos[C.me] = C.to; C.me = a.ME; C.to = C.tos[a.ME] != null ? C.tos[a.ME] : -4; }
 }
 const alliesOf = (g, me, k) => g.players.filter(p => p.id !== me && (k === -3 ? H().isAllied(g, me, p.id) : H().isBuddy(g, me, p.id)));
@@ -58,13 +71,15 @@ function send(text, back) {
   const a = A(), g = a.G, to = C.to, t = String(text).slice(0, rule().max) || (rule().empty ? ' ' : ''), who = readers(g, a.ME, to); if (!t) return; // (an empty field sends nothing, but 4.0.5's: as a space, since the server takes no empty text)
   if (g.online) { a.sendChatLine(to, who, t).then((ok) => { if (!ok && back) back(t); }); return; }
   const l = { id: 's' + ++C.sent, seat: a.ME, to, text: t, who };
-  C.lines.push(l); a.Sound.play(say(l)[1]); changed(true);
+  if (rule().keep) { l.n = toGame(g, l, rule().keep); l.id = 'n' + l.n; }
+  C.lines.push(l); if (rule().keep && a.save) a.save(); a.Sound.play(say(l)[1]); changed(true);
 }
 // first: the lines already there when the game was opened, with no sound
 function receive(all, first) {
   const a = A(), g = G0(); if (!g || !g.online) return;
   const had = new Set(C.game === gameKey(g) ? C.lines.map(l => l.id) : []); settle();
-  C.lines = all.map(l => Object.assign({ who: [a.ME] }, l));
+  if (first) C.past = new Set(rule() && rule().keep ? all.slice(0, -rule().keep).map(l => l.id) : []); // (4.0.5: only the last twenty, for somebody who opens the game now)
+  C.lines = all.filter(l => !C.past.has(l.id)).map(l => Object.assign({ who: [a.ME] }, l));
   if (!first && on()) C.lines.filter(l => !had.has(l.id)).forEach(l => a.Sound.play(say(l)[1]));
   if (first) P.seen = C.lines.length;
   changed(true);
@@ -137,6 +152,22 @@ function place() {
   b.style.left = Math.round(Math.max(4, Math.min(W - w - 4, cx - w / 2))) + 'px';
   b.style.top = Math.round(Math.max(top + 4, Math.min(bot - h - 4, foot - h))) + 'px';
 }
+// The lobby's chat, before the game begins (4.0.5's Chat Window is there from the start: AdjustFloatingWindows @84aa8). There is no game yet, so no skin draws it: a plain box in the lobby's
+// window. o: { rs its rules, opts the game's options, send(text) → a promise of true when it went }
+function waiting(o) {
+  const r = o.rs.typedChat, g = { rules: o.rules, opts: o.opts || {}, players: [] }, a = A(); let had = new Set(), past = new Set();
+  const say1 = (l) => r.say(r.line(l, { me: -1, name: () => '?', tl: TL }), a.Prefs.vocal !== false, l, g), max = r.field && !H().fixed(g, 'chatLol') ? r.field : r.max;
+  const box = el('section', 'lobbychat'), log = el('div', 'lc-log'), row = el('form', 'lc-row'), inp = el('input'), go = el('button', 'quiet', TL('Send')); box.setAttribute('translate', 'no'); box.setAttribute('aria-label', TL('Chat'));
+  log.setAttribute('role', 'log'); log.tabIndex = 0; inp.type = 'text'; inp.name = 'chat'; inp.autocomplete = 'off'; inp.spellcheck = false; inp.enterKeyHint = 'send'; inp.maxLength = max; inp.placeholder = TL('Message'); inp.setAttribute('aria-label', TL('Message')); go.type = 'submit';
+  log.append(el('div', 'lc-none', TL('No messages yet.'))); row.append(inp, go); box.append(el('b', null, TL('Chat')), log, row);
+  row.addEventListener('submit', (e) => { e.preventDefault(); const t = inp.value.slice(0, r.max); inp.value = ''; o.send(t || ' ').then((ok) => { if (!ok && !inp.value) inp.value = t; }); });
+  for (const k of ['keydown', 'keyup', 'keypress']) inp.addEventListener(k, (e) => { if (e.key !== 'Escape') e.stopPropagation(); });
+  return { el: box, receive(all, first) {
+    if (first) past = new Set(r.keep ? all.slice(0, -r.keep).map(l => l.id) : []);
+    const L = all.filter(l => !past.has(l.id)), low = log.scrollHeight - log.scrollTop - log.clientHeight < 8; if (!first) L.filter(l => !had.has(l.id)).forEach(l => a.Sound.play(say1(l)[1])); had = new Set(L.map(l => l.id));
+    if (L.length) log.replaceChildren(...L.map(l => el('div', null, say1(l)[0]))); if (low || first) log.scrollTop = log.scrollHeight;
+  } };
+}
 function panel(bottom) {
   const a = A(); if (!de || !a) return;
   if (!mine()) { if (P.box) { P.box.remove(); P.box = null; P.key = ''; } return; }
@@ -161,7 +192,7 @@ function panel(bottom) {
   }
   place();
 }
-root.HOCHAT = { on, rule, field, lines, shown, choices, to: () => C.to, setTo: (k) => { C.to = +k; }, send, receive, sync: () => { if (G0()) settle(); panel(); }, open: () => set(true), close: () => { const was = !!P.box && P.open; if (was) set(false); return was; } };
+root.HOCHAT = { on, rule, field, lines, shown, choices, to: () => C.to, setTo: (k) => { C.to = +k; }, send, receive, waiting, forFile, sync: () => { if (G0()) settle(); panel(); }, open: () => set(true), close: () => { const was = !!P.box && P.open; if (was) set(false); return was; } };
 if (de) {
   { const st = el('style', null, CSS); st.id = 'hochat-style'; (root.document.head || de).append(st); }
   root.addEventListener('resize', place); if (root.visualViewport) { root.visualViewport.addEventListener('resize', place); root.visualViewport.addEventListener('scroll', place); }
