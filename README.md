@@ -416,7 +416,7 @@ The optional ruleset flags the skins read (`rs.evacuateCommand`, `rs.barScale`, 
 - `tools/save-turns.js`: all the originals' kept turns (3,359, from the private repo beside this one) played again and compared, in one go: run it after a change to the rules, the engine or a save reader
 - `tools/autoplay-check.js`: a saved game with Auto Play on, opened in a browser (3.0.1, both 4.0.5s): unpatched it plays on, patched it asks first
 - `tools/ok-after-check.js`: the windows that take OK by themselves after five minutes with Auto Play off (3.0.1, 4.0.x), in a browser with its clock wound on
-- `tools/french-windows-check.js`: 3.0.1's windows in a French game, 3.0.1F's words and places: no English left, nothing cut, New Game to French and back
+- `tools/french-windows-check.js`: 3.0.1's windows in a French game, 3.0.1F's words and places, and 4.0.5's: no English left, nothing cut, New Game to French and back
 - `tools/alert-box-check.js`: 3.0.1's and 4.0.5's one-button alerts, every line in the program's own box and none cut off, 3.0.1F's words and places in French; the pictures of You Won and You Lost (2.0.1's too)
 - `tools/autoplay-run.js`: a game on Auto Play goes on by itself, stops when it should, in a browser (2.0's five looks, 3.0.1)
 - `tools/login-check.js`: "Please Identify Yourself" in a browser, asked where the original asks it, with the wrong and right answers (`docs/game-file-20.md`, "Who is playing")

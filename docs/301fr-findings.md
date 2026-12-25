@@ -269,7 +269,9 @@ date keeps the English form in French, as the program prints it; the fleet repor
 window's items by their words, gives them 3.0.1F's and moves them by as much as 3.0.1F did). New Game's lists have the names of 3.0.1F's icons (ICN# 3020 to 3051: "Forte", "Géante", "Monstre"). Checked with
 `node tools/french-windows-check.js` (34 windows, colour and black and white: no English word left, none cut, no button too narrow; the English windows as before, pixel for pixel, but for the Armageddon boxes and the Hall's
 "All editions…", the remake's button, 4 pixels wider). From the resources: 3.0.1F was not run beside it. Not in it: DLOG 4030 (the licence) and 4040, which this skin doesn't draw. 4.0.5 had no French: its windows that are 3.0.1's
-take these too, and its own (New Game, Preferences, Organize Fleets with Split All, Build) stay as they were.
+take these too. Its own (New Game, Preferences, Organize Fleets with Split All, Build, Auto Play, the graph, Alliances, Statistics,
+Master Points, Planet Info, the waiting window) and its main window's panes have been in French since later on 25 Dec 2026: 4.0.5 never had a French version, so
+the words are 3.0.1F's where its program says the same thing, and otherwise ours, as the places are (`WORDS405F`, `STRS405F` in `js/skins/mac12/ui.js`).
 In German, Turkish and Spanish, 3.0.1's alerts all have their words since 25 Dec 2026 (`js/ui-text.js`), but for the ones a page never shows (files, disks, networks); `tools/alert-box-check.js` fails on a new one without.
 
 **Seen, not changed.** STR# 1020.12 and .16 are "%ème" and "%ème ex-aequo": a `%` followed by `è`, no `d`; what the program's

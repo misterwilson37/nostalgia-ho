@@ -1584,6 +1584,43 @@ const PLACES301F = {4000:[201,197,4000,{6:[[13,13,29,193],[13,13,29,176]],7:[[39
 const french3 = () => (window.HOUI && HOUI.lang ? HOUI.lang : lang()) === 'fr'; // (the title's windows have no game to ask: lang())
 const rectOf20 = (n) => { const q = (k) => parseFloat(n.style[k]); return n.style.left && n.style.width ? [q('top'), q('left'), q('top') + q('height'), q('left') + q('width')] : null; };
 const wordOf20 = (n) => (n.matches('.dt20, p, span, .cmptitle') ? n : n.matches('button, label') ? n.querySelector('span') || (n.matches('button') ? n : null) : null);
+// Mac 4.0.5's own windows in a French game (25 Dec 2026). There was no French 4.0.5, so these are the remake's: 3.0.1F's words wherever 4.0.5's window says the same thing in the same English (french301 puts
+// those in first), and words made in its manner (its « Joueurs de Silicium », no space before a colon) for what only 4.0.5 has. Each window by its size: { English: [French, its place where the English one is too
+// narrow, or a list of places where the word comes more than once] }, and "at": what else moves to make room, [from, to].
+const WORDS405F = {
+  '437,305': { 'Create New Galaxy': ["Création d'une nouvelle Galaxie", [0, 112, 16, 330]], 'Galaxy Style:': ['Forme de la Galaxie:', [20, 160, 38, 320]], 'Galaxy Density:': ['Densité de la Galaxie:', [20, 8, 38, 158]], 'Computer Intelligence:': ['Intelligence du Silicium:'], 'Galaxy Size:': ['Taille de la Galaxie:', [96, 204, 113, 370]],
+    'Number of Computer Players:': ['Nombre de Joueurs Silicium:'], 'Luck in Battles': ['Hasard en bataille', [220, 8, 238, 170]], 'Automatically end turn for unconnected players': ['Fin de tour automatique pour les Joueurs déconnectés'],
+    'Turn Time Limit:': ['Durée du tour:'], 'Years Per Turn:': ['Ans par tour:'], 'Base Difficulty Rating:': ['Difficulté de base:'], Create: ['Créer'], Cancel: ['Annuler'] },
+  '409,231': { 'Auto Play Options:': ['Options du Jeu automatique:', [8, 12, 24, 230]], 'Have computer play for me.': ["L'ordinateur joue pour moi."], 'Just mark me done every turn.': ['Signalez-moi la fin de chaque tour.', [61, 12, 79, 300]], 'Mark me done until something interesting happens.': ["Finissez mes tours jusqu'à un fait intéressant.", [88, 12, 106, 390]],
+    'I’ll play my own turns, thank you.': ["C'est moi qui joue désormais, merci."], 'Config…': ['Configurer…', [34, 292, 54, 380]], 'Under auto play, event messages disappear after:': ['En jeu automatique, les messages disparaissent après:', [152, 12, 168, 400]], Seconds: ['secondes', [172, 38, 188, 100]] },
+  '500,318': { 'Dev. Cost:': ['Dévelop.:'], 'Pro. Cost:': ['Product.:'], 'Metal Cost:': ['Métal:'], Range: ['Distance', [166, 146, 182, 213]], Speed: ['Vitesse', [186, 146, 202, 213]], Weapons: ['Armes', [206, 146, 222, 213]], Shields: ['Boucliers', [226, 146, 242, 214]], Mini: ['Mini', [246, 146, 262, 213]],
+    'Savings:': ['Placements:', [6, 344, 23, 432]], 'Metal:': ['Métal:'], 'Built:': ['Construits:', [132, 348, 148, 422]], 'In Service:': ['En service:'], '# To Build:': ['Construire:'], 'Build & Continue': ['Produire et continuer', [252, 338, 272, 490]], 'Max Out': ['Au maximum', [284, 228, 304, 322]], Cancel: ['Annuler', [284, 344, 304, 402]],
+    at: [[[132, 388, 148, 427], [132, 424, 148, 463]], [[284, 108, 304, 188], [284, 102, 304, 214]]] },
+  '531,303': { 'Select an icon to see recent recorded history:': ["Cliquez sur une icône pour voir l'historique récent:"] },
+  '487,284': { 'To Organize Fleets:': ['Pour organiser les flottes:', [0, 13, 16, 220]], '• Click and drag fleets into desired number of piles': ['•  Cliquer et tirer chaque vaisseau vers le groupe final.', [18, 16, 35, 420]], '• Shift-Click selects an entire pile': ['•  Shift-Clic sélectionne un groupe de vaisseaux.', [35, 16, 51, 420]],
+    'Next Type': ['Autre type', [248, 5, 268, 81]], 'Group All': ['Tout grouper', [248, 84, 268, 173]], 'Divide All': ['Tout diviser', [248, 176, 268, 260]], 'Split All': ['Tout séparer', [248, 263, 268, 351]], Cancel: ['Annuler', [248, 354, 268, 410]] },
+  '472,302': { 'Click on a player’s icon to move it horizontally to specify whether you would or would not like to ally with that player.': ["Cliquez sur l'icône d'un Joueur pour la déplacer horizontalement afin de signaler si vous voulez ou non établir une alliance.", [4, 4, 37, 464]], 'Their icon represents what their current opinion of you is.': ["Leur icône montre ce qu'ils pensent de vous en ce moment."],
+    'I Really Like Them': ['Je les adore', [60, 36, 75, 137]], 'I Like Them': ['Je les aime', [60, 198, 75, 290]], 'I Don’t Like Them': ['Je les déteste', [60, 344, 75, 458]], Cancel: ['Annuler'] },
+  '482,297': { Preferences: ['Préférences'], 'After Every Turn Update:': ['Après chaque fin de tour:'], 'On The Star Map:': ['Sur la carte galactique:', [24, 282, 40, 478]], 'Automatically Sort Planet List': ['Trier la liste des planètes'], 'Show Event Messages': ['Afficher les messages'], 'But Only The Most Important Ones': ['Seulement les plus importants', [84, 28, 100, 276]],
+    'Review Event Battles': ['Revoir les batailles'], 'Give Helpful Game Play Hints': ['Donner des conseils utiles'], 'Show Fleets Paths': ['Afficher les trajectoires'], 'Temp. in Celsius (not °F)': ['Temp. en Celsius (pas °F)', [64, 290, 80, 480]], 'Your Password:': ['Votre mot de passe:', [92, 282, 108, 440]],
+    'When Reviewing Battles:': ['En revoyant les batailles:', [154, 8, 169, 200]], 'Battle Speed:': ['Vitesse:'], Fast: ['Rapide', [[174, 108, 190, 156], [238, 108, 254, 156]]], Slow: ['Lente', [[174, 292, 190, 340], [238, 294, 254, 333]]], 'Fully Animated Battles': ['Animation complète'], 'Groups Shoot Together': ['Tirs groupés'],
+    'When Checking To See If All Players Have Ended Their Turn:': ['Lors du test de la Fin du tour des Joueurs:'], 'Polling Time:': ['Périodicité:', [238, 22, 254, 106]], Seconds: ['Secondes'], Cancel: ['Annuler'] },
+  '359,236': { 'Cumulative Statistics:': ['Statistiques cumulées:'], 'Total Population Gained:': ['Population totale gagnée:', [44, 16, 60, 203]], 'Total Population Killed:': ['Population totale tuée:'], 'Enemy Population Killed:': ['Population ennemie tuée:'], 'Total # of Ships Built:': ['Total vaisseaux construits:', [116, 16, 132, 203]],
+    'Total # of Ships Destroyed:': ['Total vaisseaux détruits:', [140, 16, 156, 203]], 'Total # of Enemy Ships Destroyed:': ['Total vaisseaux ennemis détruits:'] },
+  '451,220': { 'Master Points:': ['Points de maître:', [8, 16, 24, 180]], Name: ['Nom'], Points: ['Points'], Rank: ['Rang'] },
+  '396,204': { 'Planet Info For:': ['Infos planète:'], 'Population:': ['Population:'], 'Temperature:': ['Température:'], 'Gravity:': ['Gravité:'], 'Metal:': ['Métal:'], 'Owner:': ['Contrôle:'], 'Info Date:': ['Date info:'], 'Battle Date:': ['Bataille:'], 'Income:': ['Revenu:'], 'Ships Built This Turn:': ['Construits ce tour:'], Cancel: ['Annuler'],
+    'Never Explored.': ['Inexplorée'], unknown: ['inconnu'], 'No battles.': ['Aucune'], 'n/a': ['n/d'] },
+};
+function french405(kids, D) {
+  const n = {}, put = (k, q) => Object.assign(k.n.style, { top: q[0] + 'px', left: q[1] + 'px', height: q[2] - q[0] + 'px', width: q[3] - q[1] + 'px' }), L = new Map(Object.entries(D).filter(([e]) => e !== 'at').map(([e, v]) => [flat301(e), v]));
+  for (const k of kids) {
+    const at = (D.at || []).find(([e]) => e.every((v, i) => v === k.r[i])); if (at) { put(k, at[1]); if (!k.n.matches('button')) continue; }
+    const t = k.t && flat301(k.t.textContent), v = t && L.get(t);
+    if (!v) { if (k.n.matches('button')) { const w = say301(k.t.textContent); if (w !== k.t.textContent) { k.t.textContent = w; k.t.lang = 'fr'; } } continue; }
+    k.t.textContent = v[0]; k.t.lang = 'fr'; if (!v[1]) continue;
+    const q = Array.isArray(v[1][0]) ? v[1][n[t] = t in n ? n[t] + 1 : 0] : v[1]; if (q) put(k, q);
+  }
+}
 // "^0" in a DITL's words is filled in: the English one's as a pattern
 const pat301 = (t) => new RegExp('^' + flat301(t).replace(/[.*+?$()[\]{}|\\]/g, '\\$&').replace(/\^(\d)/g, '(?<p$1>.*?)') + '$');
 function french301(box, w, h) {
@@ -1592,6 +1629,7 @@ function french301(box, w, h) {
   const was = [...box.children].map(n => { const t = wordOf20(n); return [n, n.style.cssText, t, t && t.textContent]; });
   box.unfrench = () => { for (const [n, css, t, w0] of was) { n.style.cssText = css; if (t && t.lang === 'fr') { t.textContent = w0; t.removeAttribute('lang'); } } delete box.dataset.fr301; }; // (New Game's, when its Language menu is turned)
   const kids = [...box.children].map(n => ({ n, r: rectOf20(n), t: wordOf20(n) })).filter(k => k.r);
+  if (V4 && WORDS405F[w + ',' + h]) { french405(kids, WORDS405F[w + ',' + h]); return; }
   const find = ([, , di, ch]) => {
     const Ed = HL.mac301En.DITL[di] || [], Fd = HL.mac301Fr.DITL[di] || [], used = new Set(), hits = [];
     for (const k of kids) {
@@ -1828,6 +1866,11 @@ function join201(f, name, pass) {
 // LDEF 1001's 45 x 45 cells, as 2.0.1's), "Number of Computer Players:" with its number (200, 10) and slider (CNTL 6080 at 200, 36),
 // "Years Per Turn…" (188, 220) and the years (190, 348), "Alliances" (230, 10), Cancel (228, 301) and Create (228, 379), the default ring
 // (user item 3). Jake's captures 005, 006, 165. The remake's own choices (version, skin, language, the rest) in the Ho! menu's "New game options…" (cgDress).
+// (New Game's Language menu turned: the window in French, or back in the English program's words)
+function frenchTurns(box, w, h, names) {
+  let lg = french3();
+  if (window.HOUI && HOUI.onChange) HOUI.onChange(() => { if (!box.isConnected || french3() === lg) return; lg = french3(); if (lg) french301(box, w, h); else if (box.unfrench) box.unfrench(); names.forEach(fn => fn()); snapTitles301(box); });
+}
 function createGalaxy301(f) {
   const a = A(), el = a.el, win = f.closest('.win'); if (!win) return;
   const field = (n) => f.querySelector(`[name="${n}"]`), fire = (n) => n.dispatchEvent(new Event('change', { bubbles: true }));
@@ -1864,9 +1907,7 @@ function createGalaxy301(f) {
   const holder = el('div', { class: 'cg20' }, box);
   f.prepend(holder); fit20(holder, box); sb.draw();
   cgDress(f, holder, box, () => { const rs = field('rules'); return !rs || /^301/.test(rs.value); });
-  // (its Language menu turned: the window in 3.0.1F's words, or back in the English program's)
-  let lg = french3();
-  if (window.HOUI && HOUI.onChange) HOUI.onChange(() => { if (!box.isConnected || french3() === lg) return; lg = french3(); if (lg) french301(box, 456, 263); else if (box.unfrench) box.unfrench(); names.forEach(fn => fn()); snapTitles301(box); });
+  frenchTurns(box, 456, 263, names);
 }
 // 4.0.5's Create New Galaxy (doCreateGalaxyDlg @10f5e; DLOG / DITL 6080, 437 x 305, Jake's captures 002, 003, 188): the four lists at their
 // user items (Density 3050-3051 at (8, 40), Style 3020-3025 with Cluster at (160, 40), Intelligence 3030-3033 with Diabolical at (8, 116), Size
@@ -1885,14 +1926,16 @@ function createGalaxy405(f) {
     { sel: 'w_shape', rect: [40, 160, 87, 432], icons: [3020, 3021, 3022, 3023, 3024, 3025], names: ['Circle', 'Random', 'Ring', 'Spiral', 'Grid', 'Cluster'] },
     { sel: 'w_iq', rect: [116, 8, 163, 190], icons: [3030, 3031, 3032, 3033], names: ['Dumb', 'Average', 'Smart', 'Diabolical'] },
     { sel: 'w_size', rect: [116, 204, 163, 431], icons: [3040, 3041, 3042, 3043, 3044], names: ['Small', 'Medium', 'Large', 'Extra Large', 'Humongous'] }];
-  const parts = [];
+  const parts = [], names = [];
   // (the list's own rectangle framed, the cells just inside it: shot 002; it had been drawn a pixel outside, a white line between. 21 Dec 2026)
   const frame = (r) => el('div', { style: at20(r) + ';border:1px solid #000;box-sizing:border-box' });
   for (const L of LISTS) {
     const sel = field(L.sel); if (!sel) continue;
     const vals = [...sel.options].map(o => o.value);
-    const w = cells20(L.icons.length, 1, L.icons.map((n, i) => ({ icon: 'dos:i' + n, name: L.names[i], id: vals[i] })), { sel: Math.max(0, vals.indexOf(sel.value)), pick: (c) => { sel.value = c.id; fire(sel); } });
+    const cells = () => L.icons.map((n, i) => ({ icon: 'dos:i' + n, name: french3() ? say301(L.names[i]) : L.names[i], id: vals[i] }));
+    const w = cells20(L.icons.length, 1, cells(), { sel: Math.max(0, vals.indexOf(sel.value)), pick: (c) => { sel.value = c.id; fire(sel); } });
     w.el.setAttribute('style', w.el.getAttribute('style') + ';' + at20([L.rect[0] + 1, L.rect[1] + 1, L.rect[2] - 1, L.rect[3] - 1]));
+    names.push(() => w.set(cells(), Math.max(0, vals.indexOf(sel.value))));
     parts.push(frame(L.rect), w.el);
   }
   const comp = field('computers'), num = raw('span', '', { class: 'dt20', style: at20([172, 212, 187, 231]) });
@@ -1919,6 +1962,7 @@ function createGalaxy405(f) {
   const holder = el('div', { class: 'cg20' }, box);
   f.prepend(holder); fit20(holder, box);
   cgDress(f, holder, box, () => { const rs = field('rules'); return !rs || rs.value === '405' || rs.value === 'mac405'; });
+  frenchTurns(box, 437, 305, names);
   sb.draw();
 }
 // a 4.0.5 dialog over the New Game window (itself a modal): a layer of its own, placed as the program's (place405); close() takes it away
@@ -1991,13 +2035,13 @@ function wait405(f) {
   const t = (s0, top) => raw('span', s0, { style: `position:absolute;left:100px;top:${top}px;white-space:nowrap;font:12px/10px 'Mac Geneva 9', Geneva, sans-serif` });
   const icons = ['w_shape', 'w_size', 'w_density', 'w_iq'].flatMap((n, i) => { const val = v(n), im = a.IMG['dos:i' + ICON[n][val]], x0 = 100 + 50 * i;
     return [im ? el('img', { src: im.src, alt: '', style: `position:absolute;left:${x0}px;top:55px;width:32px;height:32px;image-rendering:pixelated` }) : null,
-      raw('span', NAME[val] || opt(n), { style: `position:absolute;left:${x0 - 9}px;top:92px;width:50px;text-align:center;font:12px/10px 'Mac Geneva 9', Geneva, sans-serif` })]; });
-  const pic = a.IMG['dos:p3020'];
+      raw('span', french3() ? say301(NAME[val] || val.replace(/^./, c => c.toUpperCase())) : NAME[val] || opt(n), { style: `position:absolute;left:${x0 - 9}px;top:92px;width:50px;text-align:center;font:12px/10px 'Mac Geneva 9', Geneva, sans-serif` })]; });
+  const pic = a.IMG['dos:p3020'], F = (e, f) => (french3() ? f : e); // (4.0.5's window; the French is the remake's: WORDS405F)
   const humans = +v('humans') || 1, comps = v('computers') === 'any' ? '?' : v('computers');
   const go = () => { L.close(); f.requestSubmit(); };
   const L = layer405(dlog20(300, 136, pic ? el('img', { src: pic.src, alt: '', style: 'position:absolute;left:15px;top:8px;width:74px;height:74px;image-rendering:pixelated' }) : null,
-    t('Current Game: ' + v('galaxy'), 19), t('Current Player: ' + v('name'), 29), t('The game is waiting to start. Humans: ' + humans, 39), t('Computer Players: ' + comps, 49), ...icons,
-    el('button', { type: 'button', class: 'ok20', style: at20([106, 195, 122, 292]) + ";min-width:0;padding:0;font:12px 'Mac Geneva 9', Geneva, sans-serif !important", onclick: go }, raw('span', 'I’m Playing Alone'))), 'Waiting to start');
+    t(F('Current Game: ', 'Jeu actuel: ') + v('galaxy'), 19), t(F('Current Player: ', 'Joueur actuel: ') + v('name'), 29), t(F('The game is waiting to start. Humans: ', 'Le Jeu attend de commencer. Humains: ') + humans, 39), t(F('Computer Players: ', 'Joueurs de Silicium: ') + comps, 49), ...icons,
+    el('button', { type: 'button', class: 'ok20', style: at20([106, 195, 122, 292]) + ";min-width:0;padding:0;font:12px 'Mac Geneva 9', Geneva, sans-serif !important", onclick: go }, raw('span', F('I’m Playing Alone', 'Je joue seul')))), 'Waiting to start');
   const w = L.el.querySelector('.win'); if (w) w.style.borderTop = '9px solid transparent', w.style.borderImage = 'repeating-linear-gradient(#000 0 1px, #fff 1px 2px) 9 0 0 0';
   setTimeout(() => { const b = L.el.querySelector('button'); if (b) b.focus(); }, 0);
 }
@@ -2249,7 +2293,7 @@ function build405(sid) {
     pile(coins, sv < 0 ? 'dos:p4053' : 'dos:p4051', Math.trunc(Math.abs(sv) / Math.trunc((scale + 35) / 36)) + 1); pile(mbars, 'dos:p4061', Math.trunc(Math.max(0, mt) / 2778) + 1);
     T.built.textContent = d ? String(d.built || 0) : '0'; T.serv.textContent = d ? String(inService(d.id)) : '0';
     numIn.value = String(want); minus.disabled = want <= 0;
-    scrapB.disabled = !d; scrapB.firstChild.textContent = d && d.scrap301 ? 'Don’t Scrap' : 'Scrap All';
+    scrapB.disabled = !d; scrapB.firstChild.textContent = say301(d && d.scrap301 ? 'Don’t Scrap' : 'Scrap All');
     drawList();
   }
   clsSel.addEventListener('change', () => { fresh(clsSel.value); want = 0; refresh(); });
@@ -2446,7 +2490,7 @@ function hall405(kind) {
   const details = () => { if (L[cur]) summary405(L[cur], shame, () => hall405(kind)); };
   const det = ok20('Details', shame ? [212, 104, 232, 162] : [212, 20, 232, 78], details); if (!L.length) det.disabled = true;
   // (the remake's every-edition window, always offered (Jake, 21 Nov), opening on this game's edition each time)
-  const more = ok20('', [212, 168, 232, 260], () => { a.closeModal(); a.UI.hallRules = null; a.classic('hall', a.openHall, kind); }); more.textContent = ''; more.append(el('span', null, 'All editions…'));
+  const more = ok20('', [212, 168, 232, 260], () => { a.closeModal(); a.UI.hallRules = null; a.classic('hall', a.openHall, kind); }); more.textContent = ''; more.append(el('span', null, french3() ? 'Éditions…' : 'All editions…'));
   show();
   a.modal('', dlog20(344, 247, el('button', { type: 'button', class: 'ok20 def20', style: at20([212, 268, 232, 326]) + ';min-width:0;padding:0', onclick: () => a.closeModal() }, raw('span', 'OK')), /* (first: the window's focus, the default button) */ txt20(shame ? 'Hall Of Shame' : 'Hall Of Fame', [8, 16, 24, 128]), txt20('Name', [32, 16, 46, 66]), txt20('When', [32, 116, 47, 176]), txt20('Difficulty', [32, 216, 48, 316]),
     el('div', { style: at20([48, 16, 200, 333]) + ';border:1px solid #000;box-sizing:border-box;background:#fff' }), box, listBar20(box, [48, 317, 200, 333], 15),
@@ -2459,7 +2503,7 @@ function hall405(kind) {
 // 159, the values from 164: the name, the date ("%d/%d/%d"), the difficulty, the humans, the computers, the allies, the computers'
 // intelligence, the game's year, the galaxy's size, density and style (164, 244, 324), the player's skill, the Armageddons; OK.
 function summary405(e, shame, back) {
-  const a = A(), el = a.el, g = G(), Hh = H().rules(g).hall, N = (Hh && Hh.names) || {}, nm = (k, i) => (N[k] && N[k][i]) || '';
+  const a = A(), el = a.el, g = G(), Hh = H().rules(g).hall, N = (Hh && Hh.names) || {}, nm = (k, i) => (N[k] && N[k][i] && say301(N[k][i])) || '';
   const R = (l, t, r, b) => [t, l, b, r]; // (the DITL's left, top, right, bottom)
   const lab = (t, r) => raw('span', t, { class: 'dt20', style: at20(r) + ';text-align:right' });
   const pic = a.IMG['dos:p' + (shame ? 3510 : 3500)];
@@ -2520,7 +2564,7 @@ function surrender405() {
   const a = A(), el = a.el, g = G(), me = a.me(), ME = a.ME;
   const hat = (q) => 'dos:i' + ((q.female ? 2500 : 2000) + ((q.face || 0) % 20));
   const ps = g.players.filter(q => q.id !== ME && q.alive && !q.surrendered);
-  const cells = ps.map((q, i) => ({ icon: hat(q), name: q.name, id: i })).concat([{ icon: 'dos:i1402', name: (STR405(6170)[29] || 'No One'), id: ps.length }]);
+  const cells = ps.map((q, i) => ({ icon: hat(q), name: q.name, id: i })).concat([{ icon: 'dos:i1402', name: STR405(6170)[29] || 'No One', id: ps.length }]);
   const cur = me.surrenderTo, at0 = cur == null ? null : cur === -1 ? ps.length : ps.findIndex(q => q.id === cur);
   let pick = at0 != null && at0 >= 0 ? at0 : null;
   const cl = cells20(5, 4, cells, { sel: pick, pick: (c) => { pick = c.id; } });
@@ -2952,8 +2996,9 @@ function graph405() {
   const W = 484, Hh = 223, K = 2, cv = el('canvas', { width: W * K, height: Hh * K, style: at20([20, 4, 243, 488]), 'aria-label': 'History graph', role: 'img' });
   const icons = GRAPH405.pics.map((pic, i) => {
     const im = a.IMG['dos:i' + pic];
-    const c = el('div', { role: 'button', tabindex: 0, 'aria-label': GRAPH405.names[i], style: `position:absolute;left:${4 + 45 * i}px;top:248px;width:45px;height:46px;cursor:pointer;text-align:center;font:12px 'Mac Geneva 9',Geneva,sans-serif;line-height:10px;overflow:hidden` },
-      im ? el('img', { src: im.src, alt: '', style: 'display:block;margin:1px auto 0;width:32px;height:32px;image-rendering:pixelated' }) : null, raw('span', GRAPH405.names[i], { style: 'display:inline-block;white-space:nowrap;transform-origin:center' }));
+    const nm = french3() ? { 'Net Income': 'Revenus' }[GRAPH405.names[i]] || say301(GRAPH405.names[i]) : GRAPH405.names[i]; // (3.0.1F's words for its own graph and columns)
+    const c = el('div', { role: 'button', tabindex: 0, 'aria-label': nm, style: `position:absolute;left:${4 + 45 * i}px;top:248px;width:45px;height:46px;cursor:pointer;text-align:center;font:12px 'Mac Geneva 9',Geneva,sans-serif;line-height:10px;overflow:hidden` },
+      im ? el('img', { src: im.src, alt: '', style: 'display:block;margin:1px auto 0;width:32px;height:32px;image-rendering:pixelated' }) : null, raw('span', nm, { style: 'display:inline-block;white-space:nowrap;transform-origin:center' }));
     const flip = () => { GRAPH405.mask = GRAPH405.mask ^ (1 << i); paint(); };
     c.addEventListener('click', flip); c.addEventListener('keydown', (e) => { if (e.key === ' ' || e.key === 'Enter') { e.preventDefault(); flip(); } });
     return c;
@@ -3158,8 +3203,8 @@ function say301(t) {
       FR301 = new Map(); const E = HOLANG.mac301En, F = HOLANG.mac301Fr, add = (e, f) => { if (typeof e === 'string' && typeof f === 'string' && f && !FR301.has(flat301(e))) FR301.set(flat301(e), f); };
       E['4001'].forEach((e, i) => add(e, F['4001'][i]));
       for (const id of [3020, 3030, 3060, 3180, 3280, 3330, 3410, 3420]) (E.DITL[id] || []).forEach((it, i) => { if (it[0] === 'text' && F.DITL[id] && F.DITL[id][i]) add(it[1], F.DITL[id][i][1]); });
-      // (then the rest of its windows' words, the pop-ups' titles and its lists, where the same English comes again the first one's)
-      for (const id in E.DITL) if (F.DITL[id] && F.DITL[id].length === E.DITL[id].length) E.DITL[id].forEach((it, i) => { if (['text', 'button', 'check', 'radio'].includes(it[0]) && /[A-Za-z]{2}/.test(it[1] || '') && !/\^\d/.test(it[1])) add(it[1], F.DITL[id][i][1]); });
+      // (then the rest of its windows' words but the makers' debug windows', 500 and 502, left in English; the pop-ups' titles and its lists, where the same English comes again the first one's)
+      for (const id in E.DITL) if (id !== '500' && id !== '502' && F.DITL[id] && F.DITL[id].length === E.DITL[id].length) E.DITL[id].forEach((it, i) => { if (['text', 'button', 'check', 'radio'].includes(it[0]) && /[A-Za-z]{2}/.test(it[1] || '') && !/\^\d/.test(it[1])) add(it[1], F.DITL[id][i][1]); });
       // (the New Game window's lists, and Details': the names of the icons themselves, ICN# 3020 to 3051 in each program)
       [['Circle', 'Cercle'], ['Random', 'Aléatoire'], ['Ring', 'Anneau'], ['Spiral', 'Spirale'], ['Grid', 'Grille'], ['Cluster', 'Amas'], ['Dumb', 'Stupide'], ['Average', 'Moyen'], ['Smart', 'Brillant'], ['Diabolical', 'Diabolique'],
         ['Small', 'Petite'], ['Medium', 'Moyenne'], ['Large', 'Grande'], ['Extra Large', 'Géante'], ['Humongous', 'Monstre'], ['Dense', 'Forte'], ['Sparse', 'Faible']].forEach(([e, f]) => add(e, f));
@@ -4041,7 +4086,11 @@ const cfmt = (t, ...v) => { let i = 0; return t.replace(/%(\.\*)?(\d*)(?:\.(\d+)
 // and .8, in full), the interest (+0x14, the program's own "(Int: %s)", LongToNiceShortString) and Total Money's change ((+0xc) "(up $%s)" /
 // "(down $%s)", 1005.5 and .6, short). A line along the bottom less 2, and one down the right edge less 1.
 // 4.0.5's words (HOLANG.mac405En: its STR# lists by number; English only, as the program is)
-const STR405 = (id) => { const L = window.HOLANG && HOLANG.mac405En; return (L && L[String(id)]) || []; };
+const STR405 = (id) => { const L = window.HOLANG && HOLANG.mac405En, S = (L && L[String(id)]) || []; return S.length && french3() ? STRS405F[id] || (STRS405F[id] = S.map(t => LINES405F[t] || (/%/.test(t) ? t : say301(t)))) : S; };
+// (the panes' lines in a French game: 3.0.1F's STR# 1005, 4000 and 4001 where the English is the same or says the same of the same thing; « Revenu net: » is ours)
+const STRS405F = {}, LINES405F = { 'Savings:': 'Placements:', 'Net Income:': 'Revenu net:', '(up $%s)': '(+ $%s)', '(down $%s)': '(- $%s)', '(up %s)': '(+ %s)', '(down %s)': '(- %s)', '(Int: $%s)': '(intérêt $%s)', 'No One': 'Personne', 'Gravity:': 'Gravité:', Uninhabited: 'Inhabitée', Unknown: 'Inconnue', 'You have no information about this planet.': "Pas d'information sur cette planète.",
+  '%s (Dist %d; Time %d)': '%s (Dist %d; Temps %d)', 'Going to %s (D %d; T %d) via %s': 'Allant à %s (D %d; T %d) via %s', 'Speed: %d': 'Vitesse: %d', 'Scrap: %s': 'Recycl.: %s', '%.*s stationed at %s.': '%.*s en orbite à %s.', '%.*s leaving %s for %s to arrive in %d.': '%.*s quittant %s pour %s. Prévision: %d.',
+  '%.*s to arrive at %s in %d.': '%.*s arrivant à %s en %d.', '%.*s marooned at %s.': '%.*s en panne sèche à %s.', '%s dead': '%s morts', 'You’re allied with %s.': 'Vous êtes allié avec %s.' };
 // Mac 4.0.5's DrawIncomeRect @113340, the same three rows as 3.0.1's in its own words and look: Geneva (TextFont 3) bold, on a colour
 // screen (depth 4 or more) the pane painted grey first (RGBForeColor, #cccccc in Jake's shot 012) and on a 1-bit one erased; every
 // string drawn twice, white (ForeColor 30) one pixel down and right, then black (33) on it. Left, right-aligned at 87: "Metal:",
@@ -4238,7 +4287,7 @@ function planetBox405() {
       at(temp405(Math.round(10 * (src.t - p.homeT))), 42); // (CreateTempString: °F, or °C with the Preferences' box)
       at(cfmt(S7[4] || '%d.%2.2dG', Math.trunc(gr / 100), gr % 100), 52);
       at(H().niceNum(Math.round(src.metal)), 62);
-      if (yours) { T(S[11] || 'Income:', 5, 22); at(fill(S[8] || '$%s', H().niceNum(Math.round(H().planetIncome(g, p, s)))), 22); at(H().niceNum(H().popNum(g, s.pop)), 32); }
+      if (yours) { T(S[11] || 'Income:', french3() ? 0 : 5, 22, french3() ? { right: 40 } : null); at(fill(S[8] || '$%s', H().niceNum(Math.round(H().planetIncome(g, p, s)))), 22); at(H().niceNum(H().popNum(g, s.pop)), 32); }
       else { L(S7[5] || 'Owner:', 22); at(k.owner >= 0 ? g.players[k.owner].name : (S7[29] || 'No One'), 22); at(k.owner >= 0 ? (S[21] || 'Unknown') : (S[20] || 'Uninhabited'), 32); }
       q.rect(108, 0, 226, 65, '#000');
       q.c.dataset.planet = String(s.id); gratuitous301(q.x, s, false); if (!GRAT.timer) GRAT.timer = setInterval(gratuitousTick, 1000 / 6);
@@ -5005,7 +5054,9 @@ function menuClock75() {
     mb.append(A().el('img', { id: 'mbapp75', src: `assets/skins/${V4 ? 'mac4' : 'mac3'}${COLOUR3 ? 'c' : ''}/sprites/app16.png`, alt: '', style: `position:absolute;left:auto;right:16px;top:${V4 ? 1 : 2}px;width:16px;height:16px;image-rendering:pixelated;pointer-events:none` }));
     const D = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
     const tick = () => { const c = document.getElementById('mbclock75'); if (!c) return; const d = new Date(), h = d.getHours() % 12 || 12;
-      c.textContent = `${D[d.getDay()]} ${h}:${String(d.getMinutes()).padStart(2, '0')}:${String(d.getSeconds()).padStart(2, '0')} ${d.getHours() < 12 ? 'AM' : 'PM'}`; setTimeout(tick, 1000 - d.getMilliseconds()); };
+      c.textContent = `${D[d.getDay()]} ${h}:${String(d.getMinutes()).padStart(2, '0')}:${String(d.getSeconds()).padStart(2, '0')} ${d.getHours() < 12 ? 'AM' : 'PM'}`; clear(c); setTimeout(tick, 1000 - d.getMilliseconds()); };
+    // (never over a menu's name: in French 4.0.5's six reach it on a small screen, and it leaves them the room)
+    const clear = (c) => { const r = c.getBoundingClientRect(); c.style.visibility = [...mb.querySelectorAll('button, .mi, .menu')].some(m => { const q = m.getBoundingClientRect(); return q.width && q.height && q.top < r.bottom && q.bottom > r.top && q.right > r.left && q.left < r.right; }) ? 'hidden' : ''; };
     tick();
   }
 }
