@@ -182,6 +182,8 @@ NODE_PATH=$(npm root -g) OTHER=firefox GECKO=/tmp/ff/env/bin/geckodriver FIREFOX
 `chat-looks-check` (mac5); in Firefox's own engine `save-turns` 505, palm and ios, 250 of 250 exact, and `test.js --digest` for the four, the same as Node's. In Node `save-turns` for the group 539 of 539, `saves-check` for the four, `online-sim original`. **Found and fixed:** in the Palm look a quick second tap on E ended another turn before the
 first one's reports were shown (`docs/status-palm.md`, end). `skin-endgame` waits for the Palm's " Processing Turn…" now: it had taken the winning year's reports for a second win.
 
+**Mac 1.0 and the Amiga 2.0 and 2.1, both browsers (25 Dec 2026, `CROSSOVER.md` item 18).** mac10 with 1.0's rules, amiga with `amiga`, amiga21 with `amiga21`: `real-play` at `desktop` in Firefox, at `desktop` and `phone-l` in Chromium; `skin-endgame` (a win and a loss) in Chromium. All passed, after shared made both tools answer the Amiga's play-alone question and use 1.0's File > End Turn (`0db57957`). Found: the Amiga file requester's close gadget did nothing (the title lay over it), fixed in `9eeba50a`. Warnings left: a few labels a few pixels wider than their boxes; in the Amiga's two-row fleet pane the fleet asked for was scrolled out of view, so the click took the row shown. Not tested: `skin-endgame` in Firefox.
+
 **A long game in the 3 and 4 looks (25 Dec 2026, `CROSSOVER.md` item 24):** `tools/long-game.js`, 250 turns of the biggest galaxy (20 players, 102 stars) in mac3c (3.0.1's rules), mac4c (Mac 4.0.5's) and w95 (Windows 4.0.5's), in Chromium and
 Firefox: all played to the end, none stuck, no page error, the game the same after a reload. At turn 250:
 
