@@ -430,6 +430,7 @@ E.registerRules('12', Object.assign({}, D, {
   fleetDesc: fleetDesc12, shipsDesc: shipsDesc12, shipsText: shipsText12, fileText: shipsFile12, fromFileText: shipsFrom12, fleetInfo: fleetInfo12, fleetListNoSatellites: true,
   // CONFIRMED (AddNewMessage @131052: 50 records of 50 bytes at +0x4d4; at 50 it moves the last 40 down by 10): the report window keeps 50 reports
   reportHistory: 50, computerReports: true, // (every player's list: rules-dos told20)
+  okAfter: { secs: 300 }, // CONFIRMED: a battle's result takes OK by itself after 18000 ticks (DoOneBattle @0d07d0, TIMEDOKMODALFILTER @0f03ce)
   sysBeep: true, // (PlayAnnounceSound's default: SysBeep; the classic skin's beep())
   // CONFIRMED (ScrapFleetsAndTypes: STR# 1000.18; Mac 2.0.1's English "Your “%.*s” ship type has been scrapped. %d of this type scrapped for %s metal.")
   scrapTypeReport: (name, n, m) => `Your “${name}” ship type has been scrapped. ${n} of this type scrapped for ${m} metal.`,

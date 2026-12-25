@@ -491,3 +491,14 @@ The other way there is no fault: the remake writes Windows' own form when it is 
   poor colony (under 100 metal) die still put a few dollars there. Mended in `js/ai-12.js`, for every ruleset that plays by it (1.0, 1.2, 2.0, the Amiga).
 
 ~~Not tried: two people in the same game on two machines (the originals' network play).~~ Done 24 Dec 2026: `docs/game-file-20.md`, "Two machines in one game".
+
+## A battle's result takes OK by itself (25 Dec 2026)
+
+With Auto Play off, a battle's result waits only so long, then takes OK by itself. Read from each program's code, not timed in the running ones; the remake's by `node tools/ok-after-check.js` (`rs.okAfter`):
+
+| Version | In the code | Seconds |
+| --- | --- | --- |
+| Mac 1.2F, Mac 2.0.1 (and the remake's 1.0, made from 1.2) | 18000 ticks: `DoOneBattle` @0d07d0, `TIMEDOKMODALFILTER` @0f03ce, @0f0446 | 300 |
+| Windows 2.0 | 18000 of Windows' milliseconds / 16: `FUN_1018_0976` | 288 |
+| DOS 2.0 | the same sum (`FUN_9000_0cd5` and the battle windows after it); its clock (2e9e:000d) goes up 55 a timer tick | 288 |
+| Amiga 2.0 and 2.1 | 1500 fiftieths of a second: 2.0 @11e558, 2.1 @11f7ee, the clock @10ea04 (DateStamp) | 30 |

@@ -61,10 +61,11 @@ The display audit is finished (`node tools/display-audit.js amiga20`: 861 functi
    when `changed()`; its window (`.am-wask3`) matches the emulator's to 5 pixels of 49,392, all corner pixels (the window's
    top-right and bottom-left corners, two diagonal corners of the frame, the corner of Abbruch's dotted frame). The English 2.1's
    code is the same (`FUN_00109eb8`, image 0x21b); its words are its own ("Yep", "Nope", "Cancel", `strings-en.json`), its window
-   not seen. **Still open: Zug Ende.** It asks nothing in a one-person game (the emulator, 25 Dec 2026). In the code
-   (`FUN_0010913c`, the Datei menu's items 7 and 8) it asks string 34 with Ja and Nein (kind 0) only when the turn has not run
-   because other people still have to move (the game's word at +0xC isn't -1, `FUN_0010993c`); to be seen on the emulator with a
-   game of several people before it is built.
+   not seen. ~~Still open: Zug Ende~~ **closed the same day: it never asks.** On the emulator, with Speichern on, Zug Ende asked nothing in a
+   game of one person (M3.HO!, MULTI.HO!: the turn ran) or of two (TWO.HO!, Rover first: his turn written, the game waiting for
+   Vega), and Speichern was ghosted afterwards. The code says why: Zug Ende saves first whenever the flag is set (`FUN_0010913c`,
+   `FUN_00109fe2(1,0)`, which clears it), so string 34's question in `FUN_0010993c` finds the flag clear. The remake already does
+   the same (its clean mark moves on with the year or the player).
 
 
 The project's rule is that answers come from the version's own code, so the skin follows the

@@ -264,5 +264,10 @@ window's group lines (3.0.1F's formats and "un") with the names over the columns
 Force Turn Update item and the colour fallback are not differences the remake can show (their rows say why). The Details window's
 date keeps the English form in French, as the program prints it; the fleet reports and rows are the French descriptions (the `MakeFleetDescription` row).
 
+**The windows' places (25 Dec 2026).** 3.0.1F's DLOGs and ALRTs are the English ones' sizes, but 54 of them move or widen items for the French words. In the remake: the alerts (`STD301F`, `ALERTS301F`, `ALERTS301FEND` in
+`js/skins/mac12/ui.js`). Not yet, by the number of items that differ: DLOG 4000 (3), 4010 (7), 4020 (4), 4021 (2), 4030 (2), 4040 (6), 4050 (1), 4070 (2), 4080 (1), 4100 (10), 4110 (11), 6000 (9), 6030 (5), 6040 (5), 6050 (3), 6060 (8), 6070 (2),
+6080 (8), 6100 (3), 6110 (3), 6120 (2), 6150 (14), and the Armageddon questions (ALRT 3240 to 3255), whether they look wrong for it not looked at.
+Alerts with no German, Turkish or Spanish words: STR# 4001's satellites, ship name, hyperspace, colonists, metal and debt lines and 3.0.1's "battle information", and ALRT 3020, 3030, 3060, 3280, 3330, 3410 and 3420.
+
 **Seen, not changed.** STR# 1020.12 and .16 are "%ème" and "%ème ex-aequo": a `%` followed by `è`, no `d`; what the program's
 `_doprnt` prints for it was not read, so the remake's French rank ("4ème") is left as it is. (The fleet descriptions of the reports and rows, seen here before, are done: the `MakeFleetDescription` row.)

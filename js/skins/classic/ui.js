@@ -5300,7 +5300,7 @@ const autoKept = (o) => G && !G.online && !hotSeat() && o.turns === Infinity && 
 // what the Auto Play window opens on: 'computer', 'done', 'until' (4.0.5's third) or null, one's own turns
 const autoNow = () => { const o = AUTOWAS || AUTORUN; return o ? (o.computer ? 'computer' : o.won ? 'until' : 'done') : { 3: 'computer', 2: 'done' }[autoState()] || null; };
 function autoOver(o) { if (AUTORUN !== o) return; AUTORUN = null; if (G && !o.stopped) AUTO.last = { game: G, turn: G.turn, secs: o.every }; if (o.kept && G) save(); }
-// Windows that take OK by themselves (rs.okAfter: 3.0.1, 4.0.x). TIMEDOKMODALFILTER (3.0.1 @1104fa, 4.0.5 @a05fa) presses OK 18000 ticks, five minutes, after a battle's
+// Windows that take OK by themselves (rs.okAfter: 1.2 to 4.0.x; DOS and Windows 2.0 288 seconds, the Amiga 30: their rulesets). TIMEDOKMODALFILTER (3.0.1 @1104fa, 4.0.5 @a05fa) presses OK 18000 ticks, five minutes, after a battle's
 // result is shown (3.0.1 @e0aee, 4.0.5 @6094e, Windows FUN_00422339), whatever is clicked meanwhile; in 4.0.x also the radical cards ([data-timed]; @1529e2, FUN_00471587) and
 // You Won / You Lost ([data-ends]; SimpleOKDialog @17209e, FUN_00470dec). With Auto Play on it is the Auto Play seconds instead: autoIdle and runAutoPlay do the first two.
 let OKWAIT = null;
