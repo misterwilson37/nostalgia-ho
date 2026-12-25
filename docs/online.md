@@ -298,8 +298,8 @@ about 2n + 3 writes; every page reads the new state and the turn's orders (n + 1
 **Chat** (24 Dec 2026; in every look since 25 Dec: `js/chat.js`). 5.0.5's strip under the map (`docs/status-505.md`, item 38), a plain panel in the other looks; only in a game whose version had typed chat (`rs.typedChat`). A line is `games/{id}/chat/{id}`: `uid`,
 `seat`, `to` (-4 everyone, -3 allies, -2 best buddies, or a player's number), `for` (the uids it is for, the writer among
 them, worked out from the pacts on the writer's page), `text`, `turn`, `createdAt`. Unlike the game's state it is really private: the
-rules give a line only to those in `for`. The page asks for its own lines alone and keeps listening (`watchChat`; only a skin
-with a strip does); each costs one write and a read a reader, and all of them are read again when the game is opened. A
+rules give a line only to those in `for`. The page asks for its own lines alone and keeps listening (`watchChat`; only in a game
+whose version had typed chat does); each costs one write and a read a reader, and all of them are read again when the game is opened. A
 player's lines go after 20 turns (when they next open the game), when they leave it, and with Delete my account and data. The words aren't put through the decency filter:
 the players joined by a code, and 5.0.5's own masking of three oaths is kept.
 

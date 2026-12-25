@@ -5055,7 +5055,7 @@ function menuClock75() {
     const D = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
     const tick = () => { const c = document.getElementById('mbclock75'); if (!c) return; const d = new Date(), h = d.getHours() % 12 || 12;
       c.textContent = `${D[d.getDay()]} ${h}:${String(d.getMinutes()).padStart(2, '0')}:${String(d.getSeconds()).padStart(2, '0')} ${d.getHours() < 12 ? 'AM' : 'PM'}`; clear(c); setTimeout(tick, 1000 - d.getMilliseconds()); };
-    // (never over a menu's name: in French 4.0.5's six reach it on a small screen, and it leaves them the room)
+    // (System 7.5's own clock goes when the menus reach it: seen in the running 7.5.3 with longer and longer menu names, 25 Dec 2026: there while the last name's letters end 7 pixels before it, gone at 3; the title's 6 pixels of room and this test give the same)
     const clear = (c) => { const r = c.getBoundingClientRect(); c.style.visibility = [...mb.querySelectorAll('button, .mi, .menu')].some(m => { const q = m.getBoundingClientRect(); return q.width && q.height && q.top < r.bottom && q.bottom > r.top && q.right > r.left && q.left < r.right; }) ? 'hidden' : ''; };
     tick();
   }
