@@ -14,6 +14,8 @@ Sources (private repo `nostalgia-ho-sources`):
 
 ## What is left (inventory, 7 Dec 2026; each item checked against the code that day; keep it current)
 
+Done 25 Dec 2026: in colour the chosen picture in Surrender, Give and Send Message keeps its colours (LDEF 1001); the hidden designs come at weapons and shields 10 (range 10 up) and 13 (13 up) (`DrawShipPicture` @1346ea), not at 1.2's 12 and 15; the ship lists and Organize were right already (capture 065 to the pixel).
+
 Every window and alert of 3.0.1 is built and, but for Quick Help 3010 (below), checked against a capture. What is still open:
 
 25 Dec 2026: the name a scrapped type leaves behind the list counts as taken for the next new type, and each refusal is another roll (`ScrapFleetsAndTypes` @a1e52, `MaintainShipTypes` @94794, `GiveTypeCoolName` @95296); the remake

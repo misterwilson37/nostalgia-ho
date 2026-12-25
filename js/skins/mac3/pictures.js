@@ -123,8 +123,10 @@ window.HOTHEME_OVER = {
       parts = [part(clamp(d.R + d.V - 8, 0, 23)), body, part(250 + clamp(d.W - 1, 0, 29))];
     } else if (d.type === 'satellite') parts = [part(301 + clamp(d.W - 1, 0, 25))];
     else if (d.type === 'scout' || d.type === 'fighter' || d.type === 'decoy' || d.type === 'colony') { // a Decoy looks like a Fighter
-      if (d.type !== 'colony' && d.W === 12 && d.S === 12 && d.R > 8 && d.R < 12) parts = [part(151), part(152), part(153)];
-      else if (d.type !== 'colony' && d.W === 15 && d.S === 15 && d.R > 11 && d.R < 15) parts = [part(154), part(155), part(156)];
+      // (the hidden designs: 1.2's and 2.0.1's at weapons and shields 12 with range 9-11, and 15 with 12-14; 3.0.1's DrawShipPicture @1346ea at 10 with range 10 up, and 13 with 13 up: 25 Dec 2026)
+      const hid = (n, lo, hi) => d.type !== 'colony' && d.W === n && d.S === n && d.R >= lo && d.R <= hi;
+      if (big ? hid(12, 9, 11) : hid(10, 10, Infinity)) parts = [part(151), part(152), part(153)];
+      else if (big ? hid(15, 12, 14) : hid(13, 13, Infinity)) parts = [part(154), part(155), part(156)];
       else parts = [part(clamp(d.R + d.V - 8, 0, 23)), d.type === 'colony' ? part(150) : part(99 + clamp(d.S - 1, 0, 25)), part(250 + clamp(d.W - 1, 0, 29))];
     } else return null;
     if (parts.some(im => !im || !im.width)) return null;

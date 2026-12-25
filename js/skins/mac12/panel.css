@@ -422,7 +422,7 @@ html.mac301 .origdlg.skills .skillrow span:first-child { flex: 0 0 150px; }
 /* (3.0.1 too, 2 Dec 2026: the cells' names in the Geneva 9 bitmap font, as captures 074 and 208 show them) */
 html.mac301 .cl20 .c20, html.mac301 .cl20 .n20 { font: 12px 'Mac Geneva 9', Geneva, Verdana, sans-serif; letter-spacing: 0; }
 /* (3.0.1 in colour the same: capture 165, 21 Dec 2026; in black and white the whole cell inverted, as capture 005 and the LDEF's InvertRect) */
-html.mac301.col20 .cg20 .cl20 .c20.sel img, html.col20:not(.mac301) .cl20 .c20.sel img { filter: none; } /* (2.0.1 in colour in every such list: hiliteSrc20 in ui.js; 25 Dec 2026) */
+html.col20 .cl20 .c20.sel img { filter: none; } /* (in colour in every such list, 2.0.1, 3.0.1 and 4.0.5: hiliteSrc20 in ui.js; 25 Dec 2026) */
 html.mac405 .cg20 .cl20 .c20 img, html.mac301.col20 .cg20 .cl20 .c20 img { background: #000011; }
 /* (and black and white 3.0.1's: Sparse black behind its stars, as capture 005) */
 html.mac301:not(.col20):not(.mac405) .cg20 .cl20 .c20 img { background: #000; }

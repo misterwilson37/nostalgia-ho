@@ -22,7 +22,7 @@ const check = (ok, what, more) => { n++; if (!ok) fails.push(what + (more === un
   const FOUR = process.argv.includes('--four'), MIXED = process.argv.includes('--mixed'), LOOKS = FOUR ? ['mac5', 'mac4c', 'w95'] : MIXED ? ['mac5', 'ios', 'classic'] : ['mac5', 'mac5', 'mac5'];
   const at = (q, i) => `${URL0}?emulator=${EM}&skin=${LOOKS[i || 0]}${q || ''}`;
   await Promise.all(['Ann', 'Bert', 'Cleo'].map(async (name, i) => {
-    const ctx = await b.newContext(MIXED && i === 2 ? { viewport: { width: 390, height: 760 }, hasTouch: true, isMobile: true } : { viewport: { width: 1024, height: 768 } }), pg = await ctx.newPage(); pg.setDefaultTimeout(20000);
+    const ctx = await b.newContext(MIXED && i === 2 ? { viewport: { width: 390, height: 760 }, hasTouch: true, isMobile: true } : { viewport: { width: 1024, height: 768 } }), pg = await ctx.newPage(); pg.setDefaultTimeout(20000); await ctx.addInitScript(() => { try { if (!localStorage.getItem('ho5.prefs')) localStorage.setItem('ho5.prefs', '{"chatShiftNote":false}'); } catch (e) {} }); // (the Macs' note about the Shift shortcuts: tools/shift-keys.js --chat)
     pg.on('pageerror', e => errs.push(name + ' ' + e.message));
     P[i] = { name, pg };
     await pg.goto(at('', i)); await pg.waitForSelector('#tnew', { state: 'visible' }); await pg.click('#tacct'); await pg.waitForSelector('.cloudform');

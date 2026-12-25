@@ -1732,7 +1732,8 @@ function autoPlay20() {
 // icon 32 x 32 (ICN#, at the cell's centre less (16, 21)) with its name under it (a 13 pixel strip, Geneva 9, centred, condensed when too wide), the picked cell inverted;
 // no scroll bars. cells: [{ icon: 'dos:i3000', name, id, off }]
 // (in colour the picked cell is hilited, not inverted: LDEF 1001 clears HiliteMode's bit before its InvertRect, which then swaps only the white and the highlight colour,
-// black in Jake's captures; the picture keeps its colours. 25 Dec 2026)
+// black in Jake's captures; the picture keeps its colours. 3.0.1's and 4.0.5's LDEF 1001 the same: Give's chosen Alexis in 4.0.5's shot 021 beside the same
+// face not chosen in 022, every pixel by this rule. 25 Dec 2026)
 function hiliteSrc20(im) {
   if (im.hil20) return im.hil20;
   try {
@@ -1751,7 +1752,7 @@ function cells20(cols, rows, cells, o) {
     cells.forEach((c, i) => {
       const x = (i % cols) * W, y = Math.floor(i / cols) * W, im = c.icon && a.IMG[c.icon];
       const d = el('div', { class: 'c20' + (sel === i ? ' sel' : '') + (c.off ? ' off' : ''), role: 'option', 'aria-selected': sel === i ? 'true' : 'false', tabindex: c.off ? -1 : 0, style: `position:absolute;left:${x}px;top:${y}px;width:${W}px;height:${W}px`, onclick: () => { if (c.off || !o || !o.pick) return; sel = i; draw(); o.pick(c, i); } },
-        im ? el('img', { src: window.HOMAC2_COLOUR && sel === i ? hiliteSrc20(im) : im.src, alt: '', style: `position:absolute;left:${Math.floor(W / 2) - 16}px;top:${Math.floor(W / 2) - 21}px;width:32px;height:32px;image-rendering:pixelated` }) : null,
+        im ? el('img', { src: (window.HOMAC2_COLOUR || (V3 && COLOUR3)) && sel === i ? hiliteSrc20(im) : im.src, alt: '', style: `position:absolute;left:${Math.floor(W / 2) - 16}px;top:${Math.floor(W / 2) - 21}px;width:32px;height:32px;image-rendering:pixelated` }) : null,
         raw('span', c.name, { class: 'n20', style: 'position:absolute;left:0;right:0;top:33px;height:13px;line-height:13px;text-align:center;white-space:nowrap;overflow:hidden' }));
       box.append(d);
     });
@@ -5024,6 +5025,7 @@ function chatSend75(f) {
 function chatWin75(bottom) {
   const main = document.getElementById('main'), on = !!main && chatOn75() && !chatShut(); let w = document.getElementById('chat301');
   if (!on) { if (w) w.remove(); return; }
+  if (A().chatShiftNote) A().chatShiftNote();
   const a = A(), el = a.el, HC = window.HOCHAT, g = G(), who = (g.online ? 'o' + g.online.id : g.gameId || g.seed) + '|' + a.ME;
   if (!w) {
     const c = el('canvas', { class: 'wd75', 'aria-hidden': 'true' }), log = el('div', { class: 'clog', role: 'log', tabindex: 0, translate: 'no' }), f = el('textarea', { class: 'cin', rows: 2, spellcheck: 'false', autocomplete: 'off', enterkeyhint: 'send', translate: 'no' });
@@ -5064,7 +5066,7 @@ if (V3) window.addEventListener('keydown', (e) => {
   if (e.defaultPrevented || e.ctrlKey || e.metaKey || e.altKey || e.isComposing || !e.key || (e.key.length !== 1 && e.key !== 'Enter') || document.querySelector('.scrim, #handover:not([hidden])')) return;
   const f = document.querySelector('#chat301 .cin'), t = e.target, a = A(); if (!f || !a || a.UI.modal || t && (t.isContentEditable || /^(INPUT|SELECT|TEXTAREA)$/.test(t.tagName))) return;
   if ((e.key === ' ' || e.key === 'Enter') && (reportsWait() || t && t !== document.body && t.closest && t.closest('button, a, [role=button], [tabindex]'))) return;
-  if (e.shiftKey && a.shiftItem && a.shiftItem(e)) return;
+  // (Shift + a command's key is the chat's too while the window shows: T.typesToChat, js/skins/classic/ui.js shiftItem)
   f.focus({ preventScroll: true }); if (e.key === 'Enter') { e.preventDefault(); e.stopPropagation(); chatSend75(f); return; } if (e.key === ' ' && !f.value) { e.preventDefault(); e.stopPropagation(); return; } // (the letter goes to the field that has the keyboard now)
 }, true);
 // (a click brings a windoid to the front of the others: WMSelectWindow)
@@ -5359,16 +5361,16 @@ function battleWindow(b, k) {
       const d = H().getDesign(g, gr.o, b.start[gr.units[0]].did) || { type: b.start[gr.units[0]].t, R: 1, V: 1, W: 1, S: 1 };
       // (4.0.5's DrawShipPicture @f40b4: whole 120 x 40 pictures for the Dreadnought, 2263, in colour its frames 12263-12277 (DF), the
       // Biological, 2261, the basic Scout (weapons and shields 1), 2260, and a Scout with weapons or shields over 7, 2262; the tanker's
-      // middle 2758; its hidden designs at weapons and shields 10 (range 10 up) and 13 (13 up))
+      // middle 2758; its hidden designs at weapons and shields 10 (range 10 up) and 13 (13 up), 3.0.1's too (@1346ea), not 1.2's and 2.0.1's 12 and 15)
       if (V4 && d.type === 'dread') parts.push(['p' + (2263 + (COLOUR3 ? DF : 0))]);
       else if (V4 && d.type === 'bio') parts.push(['p2261']);
       else if (d.type === 'satellite') parts.push(null, 'p' + (2901 + clamp(d.W - 1, 0, 25)), null);
-      else if (V4 && d.type !== 'colony' && d.W === 10 && d.S === 10 && d.R >= 10) parts.push('p2751', 'p2752', 'p2753');
-      else if (V4 && d.type !== 'colony' && d.W === 13 && d.S === 13 && d.R >= 13) parts.push('p2754', 'p2755', 'p2756');
+      else if (V3 && d.type !== 'colony' && d.W === 10 && d.S === 10 && d.R >= 10) parts.push('p2751', 'p2752', 'p2753');
+      else if (V3 && d.type !== 'colony' && d.W === 13 && d.S === 13 && d.R >= 13) parts.push('p2754', 'p2755', 'p2756');
       else if (V4 && d.type === 'scout' && d.W === 1 && d.S === 1) parts.push(['p2260']);
       else if (V4 && d.type === 'scout' && (d.W > 7 || d.S > 7)) parts.push(['p2262']);
-      else if (!V4 && d.type !== 'colony' && d.W === 12 && d.S === 12 && d.R >= 9 && d.R <= 11) parts.push('p2751', 'p2752', 'p2753');
-      else if (!V4 && d.type !== 'colony' && d.W === 15 && d.S === 15 && d.R >= 12 && d.R <= 14) parts.push('p2754', 'p2755', 'p2756');
+      else if (!V3 && d.type !== 'colony' && d.W === 12 && d.S === 12 && d.R >= 9 && d.R <= 11) parts.push('p2751', 'p2752', 'p2753');
+      else if (!V3 && d.type !== 'colony' && d.W === 15 && d.S === 15 && d.R >= 12 && d.R <= 14) parts.push('p2754', 'p2755', 'p2756');
       else parts.push('p' + (2600 + clamp(d.R + d.V - 8, 0, 23)), 'p' + (d.type === 'colony' ? 2750 : V4 && d.type === 'tanker' ? 2758 : 2699 + clamp(d.S - 1, 0, 25)), 'p' + (2850 + clamp(d.W - 1, 0, 29)));
     }
     // (in colour the other side's ships face left: DrawShipPicture with its last flag 1, which DrawOneGroup passes for the right-hand column, copies
@@ -6338,6 +6340,7 @@ if (V3) {
     mapPixel: macPixel,
     modernPan: () => barsOn(),
     ownChat: () => chatOn75(),
+    typesToChat: () => chatOn75() && !chatShut(), // (what is typed goes to the Chat Window: the Shift shortcuts are off meanwhile, and the page says so once)
     onChat: (bottom) => { if (bottom && chatOn75() && chatShut() && CHAT75.n != null && HOCHAT.lines().length > CHAT75.n) chatToggle(false); CHAT75.n = chatRules() ? HOCHAT.lines().length : null; chatWin75(bottom); },
     syncView: syncMapView, afterDraw: updateBars, centerOnStar: centerOnStar12,
     zoomed: (i) => { if (barsOn() && i.menu) MB.centerSel = true; },

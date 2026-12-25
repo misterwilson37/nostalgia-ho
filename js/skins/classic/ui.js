@@ -198,6 +198,8 @@ const Prefs = { celsius: false, temp: null, important: false, review: null, hint
   autoSecs: null, euroSign: null, jumpHistory: true, autoZoom: false, autoOff: false,
   // the note about the browser's own shortcuts (shellNote, below): off once the player ticks "Don't show this again"
   shortcutNote: true,
+  // "Shift shortcuts are off while the Chat Window is open", once a visit; false = "Don't show this again"
+  chatShiftNote: true,
   // Shift + a command's key runs the command (the Ho! menu's "Shift + key runs commands"); off, a Shifted letter only picks a star where letters do
   shiftKeys: true };
 try { const s = JSON.parse(localStorage.getItem('ho5.prefs') || '{}'); if (s.sound === false) Sound.on = false; if (s.music) Sound.music = true; for (const k in Prefs) if (s[k] != null) Prefs[k] = s[k];
@@ -8219,7 +8221,7 @@ function setupMenus(again) {
     // (the remake's own players window, in the Ho! menu in every look, modern conveniences or not: Jake, 6 Dec 2026; each version's own players and
     // compare windows stay in its look's menus)
     ['Players and history', () => G && openPlayers(), () => !!G], ['-'],
-    ['Skin and OS look…', openSkin], ['Shift + key runs commands', () => { Prefs.shiftKeys = !Prefs.shiftKeys; savePrefs(); }, () => !!G, () => Prefs.shiftKeys], ['Sounds…', () => openSounds()], ['Language…', openLanguage, () => !!(G && !G.online && HO.languages(HO.ownRules(G)).length)], ['Temperatures…', openTemperature],
+    ['Skin and OS look…', openSkin], ['Shift + key runs commands', () => { Prefs.shiftKeys = !Prefs.shiftKeys; savePrefs(); if (Prefs.shiftKeys) chatShiftNote(true); }, () => !!G, () => Prefs.shiftKeys], ['Sounds…', () => openSounds()], ['Language…', openLanguage, () => !!(G && !G.online && HO.languages(HO.ownRules(G)).length)], ['Temperatures…', openTemperature],
     [MODERN_TEXT.replace(/:.*/, ''), () => { if (G) setModern(!modern()); else toast('Modern conveniences are chosen for each game: start or continue one first.'); }, null, () => modern()],
     // (any version's auto play for this game, the only one for a version that had none: modern conveniences; Jake, 5 Dec 2026)
     ['Auto play, any version…', () => openAutoPlayPicker(), () => !!(G && !G.over && modern())],
@@ -8258,7 +8260,7 @@ function setupMenus(again) {
         // (role menuitem: every skin styles its menus' items by that role)
         // ghosted(): a skin's item that shows but can't be chosen now (the Amiga's dotted ones)
         const off = ghosted ? !!ghosted() : false;
-        const shiftTip = shiftKeyOf(key); // (the Shift key beside the original's, in a tooltip)
+        const shiftTip = shiftOff() ? null : shiftKeyOf(key); // (the Shift key beside the original's, in a tooltip)
         dd.append(el('button', { role: 'menuitem', title: shiftTip ? tl('In this page, Shift+%s does it too', shiftTip) : null, 'aria-label': checked ? `${text}: ${on ? 'on' : 'off'}` : null, class: checked ? 'check' + (on ? ' on' : '') : null, disabled: off ? 'disabled' : false,
           onclick: () => { dd.classList.remove('open'); btn.setAttribute('aria-expanded', 'false'); fn(); } }, text, key ? el('span', { class: 'mkey', 'aria-hidden': 'true', translate: 'no' }, T.keyName ? T.keyName(key) : '⌘' + key) : null));
       }
@@ -8400,9 +8402,10 @@ function shiftKeyOf(key) {
   if (s.alt && SHIFT_MENUS.some(it => it[5] && !shiftCode(T.keyName ? T.keyName(it[5]) : '⌘' + it[5]).alt && shiftCode(T.keyName ? T.keyName(it[5]) : '⌘' + it[5]).code === s.code)) return null;
   return s.code.replace(/^(Key|Digit)/, '').replace('Equal', '=').replace('Minus', '-');
 }
+const shiftOff = () => !Prefs.shiftKeys || !!(T.typesToChat && T.typesToChat()); // (or a chat window is open that takes whatever is typed: chatShiftNote below)
 function shiftItem(e) {
   // Shift + the key, or Ctrl / ⌘ + the key (where the browser lets the page have it: not ⌘T, ⌘W, ⌘N, ⌘Q in most); Ctrl or ⌘, whichever the player's fingers know
-  if (!G || e.altKey || e.repeat || (e.shiftKey && !Prefs.shiftKeys) || !(e.shiftKey ? !e.ctrlKey && !e.metaKey : e.ctrlKey !== e.metaKey)) return null;
+  if (!G || e.altKey || e.repeat || (e.shiftKey && shiftOff()) || !(e.shiftKey ? !e.ctrlKey && !e.metaKey : e.ctrlKey !== e.metaKey)) return null;
   const t = e.target; if (t && (t.isContentEditable || /^(INPUT|SELECT|TEXTAREA)$/.test(t.tagName))) return null;
   if (UI.modal || UI.screen || document.querySelector('.scrim, .ios-gscrim')) return null;
   let alt = null;
@@ -8438,21 +8441,38 @@ document.addEventListener('keydown', guard((e) => {
 // same in the game. It is a guess (Ctrl+Tab looks the same), hence "if". It belongs to the page that holds the game, not to any version: the same plain
 // window in every skin (class .shellnote, not .scrim / .win, which the skins dress), in every version, with the conveniences on or off (Jake, 9 Dec 2026).
 const SHELL = { mod: 0, solo: false, pending: false, shown: false };
-function shellNote() {
-  if (SHELL.shown || !Prefs.shortcutNote || !G || document.querySelector('.shellnote')) return;
-  SHELL.shown = true;
+// (a plain note of the page's own; `pref`: its "Don't show this again")
+function pageNote(title, paras, pref) {
   const back = el('div', { class: 'shellnote', role: 'dialog', 'aria-modal': 'true', 'aria-labelledby': 'shellnote-t' });
   const close = () => { if (!back.isConnected) return; back.remove(); document.removeEventListener('keydown', key, true); };
   const key = (e) => { if (e.key === 'Escape' || e.key === 'Enter') { e.preventDefault(); e.stopPropagation(); close(); } };
-  const off = el('input', { type: 'checkbox', onchange: (e) => { Prefs.shortcutNote = !e.target.checked; savePrefs(); } });
+  const off = el('input', { type: 'checkbox', onchange: (e) => { Prefs[pref] = !e.target.checked; savePrefs(); } }); off.checked = !Prefs[pref];
   back.append(el('div', { class: 'shellnote-box' },
-    el('h2', { id: 'shellnote-t' }, tl('Did a keyboard shortcut take you away?')),
-    el('p', null, tl('If you pressed ⌘ or Ctrl with a key and your browser opened a tab or a window, or closed one, that was the browser’s own shortcut, not the game’s. A browser keeps a few of the old keys for itself, such as ⌘T and Ctrl+T.')),
-    el('p', null, tl('In the game, Shift + the key, Ctrl + the key or ⌘ + the key all do what the old shortcut did. Shift always works: Shift+T ends the turn.')),
+    el('h2', { id: 'shellnote-t' }, tl(title)), ...paras.map(t => el('p', null, tl(t))),
     el('label', { class: 'shellnote-chk' }, off, el('span', null, tl('Don’t show this again'))),
     el('div', { class: 'shellnote-ok', role: 'button', tabindex: '0', onclick: close, onkeydown: (e) => { if (e.key === ' ') { e.preventDefault(); close(); } } }, tl('OK')))); // (not a <button>: the skins dress those)
   document.body.append(back); document.addEventListener('keydown', key, true);
   back.querySelector('.shellnote-ok').focus();
+}
+function shellNote() {
+  if (SHELL.shown || !Prefs.shortcutNote || !G || document.querySelector('.shellnote')) return;
+  SHELL.shown = true;
+  pageNote('Did a keyboard shortcut take you away?', [
+    'If you pressed ⌘ or Ctrl with a key and your browser opened a tab or a window, or closed one, that was the browser’s own shortcut, not the game’s. A browser keeps a few of the old keys for itself, such as ⌘T and Ctrl+T.',
+    'In the game, Shift + the key, Ctrl + the key or ⌘ + the key all do what the old shortcut did. Shift always works: Shift+T ends the turn.'], 'shortcutNote');
+}
+// The Macs' Chat Window takes whatever is typed, with no click (docs/405-chat.md), so a capital that begins a line would have run a command: while it is open the Shift
+// shortcuts are off, and this says so (Jake, 25 Dec 2026). A look with such a window says so with T.typesToChat() and calls this as it draws it. Once a visit; again when the
+// player turns the shortcuts on with the window open (`asked`). It waits for another window, or the hand-over, to go.
+let chatNoted = false, chatNoteWaits = 0;
+function chatShiftNote(asked) {
+  if (asked) chatNoted = false;
+  if (chatNoted || chatNoteWaits || !(asked || Prefs.chatShiftNote) || !Prefs.shiftKeys || !G || !T.typesToChat || !T.typesToChat()) return;
+  if (UI.modal || UI.screen || document.querySelector('.scrim, .shellnote, .dropdown.open, #handover:not([hidden]), #titlescreen:not([hidden])')) { chatNoteWaits = setTimeout(() => { chatNoteWaits = 0; chatShiftNote(asked); }, 700); return; }
+  chatNoted = true;
+  pageNote('Shift shortcuts are off while the Chat Window is open', [
+    'The Chat Window takes everything you type, capitals too. With the Shift shortcuts on, the T that begins a message would end your turn.',
+    'They come back when you close the Chat Window. Until then, use the menus, or ⌘ or Ctrl + the key.'], 'chatShiftNote');
 }
 document.addEventListener('keydown', (e) => {
   if (e.key === 'Control' || e.key === 'Meta') { if (!e.repeat) { SHELL.mod = Date.now(); SHELL.solo = true; } } else if (e.key !== 'Shift') SHELL.solo = false; // (a letter reached the page: the game has it)
@@ -8610,7 +8630,7 @@ window.addEventListener('DOMContentLoaded', () => {
     arrivesText, markedLine, hallTables, playAgain, openTemperature, compareWords, tl, CMP_EN, CMP_ICONS, openSkillsList: () => openSkills(), hasCloud: () => !!CLOUD, cloudHall: (kind, order, rules) => CLOUD.hallTop(rules || G.rules, kind, order), hallRulesets, hallLocal, hallDate, hallOf, hallEdition, cloudError: (e) => CLOUD.errorText(e), cloudUser: () => cloudUser(), // (what the iOS skin's own fleet list, Hall and Master Point List need)
     openGameCenter, switchPlayers, autoState, setAutoState, battleOver: battleDone, keepsAuto, openFleetList, openStarList, exploredText, exploredData, openGive, openChat, winWords, others, menuDim, chatLimitToast, openNameStar, findRoute, autoRoute, autoNow, runAutoPlay, autoPlaySliders, autoPlayWhere, openAutoPlaySettings, // (what a skin's own Give, Message, Dip and Surrender windows need)
     toggleArmageddon, openSkin, openSounds, openLanguage, openAutoPlay, openDip, openSurrender, openSavedGames, closeScreen, openPatchNotes, openSwitchRules,
-    shiftItem, translationNotice, translationUrl, sendChatLine,
+    shiftItem, chatShiftNote, translationNotice, translationUrl, sendChatLine,
     classic(name, fn, ...a) { skipSkinWin = name; try { return fn(...a); } finally { skipSkinWin = null; } },
   };
   window.HOAPI = T.api; // (the test tools: tools/ui-lang-audit.js)

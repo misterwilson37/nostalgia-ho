@@ -15,7 +15,7 @@ const want = process.argv.slice(2).find(a => !a.startsWith('--')), LIST = want ?
     p.setDefaultTimeout(12000); p.on('pageerror', e => said.push('error: ' + e.message));
     const start = async (rules, names) => {
       await p.goto(`http://127.0.0.1:${PORT}/?skin=${skin}`); await p.waitForFunction(() => window.HOAPI);
-      await p.evaluate(([rules, names]) => { const G = HO.newGame({ rules, computers: 2, humans: names.map(name => ({ name })), seed: 7, size: 'small' }); localStorage.setItem('ho5.save', HO.save(G)); }, [rules, names]);
+      await p.evaluate(([rules, names]) => { const G = HO.newGame({ rules, computers: 2, humans: names.map(name => ({ name })), seed: 7, size: 'small' }); localStorage.setItem('ho5.save', HO.save(G)); localStorage.setItem('ho5.prefs', JSON.stringify(Object.assign(JSON.parse(localStorage.getItem('ho5.prefs') || '{}'), { chatShiftNote: false }))); }, [rules, names]); // (the note about the Shift shortcuts: tools/shift-keys.js --chat)
       await p.reload(); await p.waitForFunction(() => window.HOAPI && !document.querySelector('#titlescreen').classList.contains('loading')); await p.evaluate(() => HOAPI.continueChecked()); await p.waitForFunction(() => HOAPI.G); await p.waitForTimeout(900);
       await p.evaluate(() => { const h = document.querySelector('#handover:not([hidden]) button'); if (h) h.click(); HOAPI.closeModal(); document.querySelectorAll('.scrim').forEach(x => x.remove()); }); await p.waitForTimeout(700);
     };

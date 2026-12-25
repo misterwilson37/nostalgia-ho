@@ -16,7 +16,7 @@ places, four to a column and 45 apart, and Divide All shares over twelve (`Organ
 - Create New Galaxy against captures `mac20-jake-shot006` (colour) and `mac20-sys6-jake-shot005` (black and white), private repo, `audit/mac-2.0.1/`: the lists' frames, Geneva 9 names, the words' place, the number at the left, and the
   scroll bar with its arrows (it was a plain slider; Polling Time's and Auto Play's the same). What differs is the smoothing of the buttons' corners and the phase of the scroll bar's grey.
 - **The chosen cell:** LDEF 1001 clears HiliteMode's bit before its InvertRect, so in colour only white and black change places and the picture keeps its colours; in black and white the whole cell inverts. 4.0.5's black-and-white look had it uninverted
-  (`mac405-s753bw-02` shows it inverted): fixed. 3.0.1 and 4.0.5 have the same LDEF, so their other lists of pictures in colour (Surrender, Give, Send Message) should keep their colours too: **open, for the 3.0.1 and 4.0.5 session** (`hiliteSrc20` in `js/skins/mac12/ui.js` does it for 2.0.1).
+  (`mac405-s753bw-02` shows it inverted): fixed. 3.0.1 and 4.0.5 have the same LDEF, so their other lists of pictures in colour (Surrender, Give, Send Message) keep their colours too (done the same day, `hiliteSrc20` in `js/skins/mac12/ui.js`; 4.0.5's shots 021 and 022 show the rule to the pixel).
 - **Sparse** (icon 3051): its mask is only the dots, but the window shows the whole icon; all five looks had lost it.
 - On a phone the start screens no longer slide sideways (the hidden game's menu bar and the pickers were wider than the page), in every look.
 
