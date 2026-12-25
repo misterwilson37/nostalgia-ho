@@ -117,6 +117,7 @@ So `checkElimination` in `js/rules-dos.js` (reviving a player with `!p.alive` wh
 
 2.0.1 with its dice pinned against the remake with the same dice (`docs/game-file-20.md`, "Comparing games exactly"). 142 turns were exact then (272 since, below); these had not been:
 
+- **Compare Players and Show Skills, their dress** (25 Dec 2026). DLOG 6050 is procID 1: a plain dialog box, no title bar or close box; DITL 6050's OK (82 x 20, the default's ring) and Show Skills (87 x 20) are ordinary buttons. The remake drew them square, the words low and touching the edge, and a close box; now as 3.0.1's (`js/skins/mac12/panel.css`). The skills list has its vertical scroll bar: `InitSkillsList` @122240 calls LNew with it, as 3.0.1's does. Built from the resource and the code; no capture of 2.0.1's own two windows to compare with.
 - **Out in Compare Players a turn too late.** A player who has just lost the last colony (state 5) is already out in that window: `EndTurn` @a0004 writes figures only for a state under 4, else -1 in all nine, `ComparePlayers` @1208d4 counts only those
   still in, and says "You were elminated in ..." with this year. The remake waited for the turn after. Fixed in `js/engine.js` (`compareTable`, `compareInfo`, `G.cmp`) for every ruleset whose players can be `p.dying`: 1.0 to 2.0 and the Amiga (its own test, at 6865 and 10215 of its `all.c`,
   is the same). 3.0.1 and 4.0.5 have no such state and are untouched (the same digests).
