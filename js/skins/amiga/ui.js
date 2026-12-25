@@ -1425,7 +1425,9 @@ function openShipyard(sid) {
 // "Name" renames it.
 function openTypes() {
   const a = api(), G = a.G, ME = a.ME, p = a.me();
-  const live = () => p.designs.filter(d => !d.scrapped);
+  // newest first and drawn from the small parts, as Schiffsbau's (FUN_0012255c lists them with the same FUN_0012144c, two shown), the top
+  // one chosen at the start (FUN_00121ff0 on the first row); the 2.1's full-22dec/types.png: Dragon (the fighter) over Root
+  const live = () => p.designs.filter(d => !d.scrapped).reverse();
   if (!live().length) return false;
   let cur = live()[0].id;
   const count = () => { const c = {}; for (const f of G.fleets) if (f.owner === ME) for (const k in f.ships) c[k] = (c[k] || 0) + f.ships[k]; return c; };
@@ -1434,7 +1436,7 @@ function openTypes() {
     const ds = live(); if (!ds.some(d => d.id === cur)) cur = ds.length ? ds[0].id : null;
     const d = ds.find(x => x.id === cur), n = count();
     const listBox = el('div', { class: 'am-tlist' }, ...ds.map(x => el('div', { class: 'am-ytype' + (x.id === cur ? ' sel' : ''), role: 'button', tabindex: 0,
-      onclick: () => { cur = x.id; render(); } }, shipCanvas(x), el('div', { class: 'am-ycap ' + capFont(`${x.name} (${x.W}/${x.S}) ${className(x.type)}`, 120) }, `${x.name} (${x.W}/${x.S}) ${className(x.type)}`))));
+      onclick: () => { cur = x.id; render(); } }, smallShip(x), el('div', { class: 'am-ycap ' + capFont(`${x.name} (${x.W}/${x.S}) ${className(x.type)}`, 120) }, `${x.name} (${x.W}/${x.S}) ${className(x.type)}`))));
     const c = d ? HO.designCost(G, d) : null;
     const fig = (k, v) => [el('span', null, k), el('span', null, v)];
     const marks = !!HO.rules(G).flagScrapDesign;
