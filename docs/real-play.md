@@ -195,3 +195,12 @@ Firefox: all played to the end, none stuck, no page error, the game the same aft
 
 The lists open in under 0.05 s. Not tested: the black-and-white looks, a phone. A double-click on Windows 4.0.5's clock ends two turns here as in the program: its map window ends the turn at any mouse-up on the clock (FUN_0048b4b8 and the
 drawing routine that follows it). In 3.0.1 the "please wait" window takes the second click.
+
+**The page without a mouse, every look (25 Dec 2026, `CROSSOVER.md` items 30 and 31):** the remake's own, no original's; `js/skins/classic/ui.js`, "The menus without a mouse", `renderPanel` and `mapSay`; checked by `tools/menu-keys-check.js`.
+- **Menus:** F2 goes to the menu bar and out of it; the arrows, Home, End, Return, Space, Escape and Tab do the rest. On the phones F2 opens the gear's menu; the Palm's own menus are the button after Ho!. After a click on a menu the arrows are the game's again.
+- **A menu taller than the window** scrolls: its last commands could not be reached, by the mouse either (seen in Firefox at 960 pixels: 3.0.1's and the Amiga's Ho! menus).
+- **Bars** that the shared page draws keep the keyboard after an arrow. They lost it in every look tried before the fix (classic, gemini, mac5, dos, win31, amiga, ios).
+- **The map in words**, hidden, in the five languages: how many planets and whose, and the planet or fleet just selected, only as far as the player knows. Not tried with a real screen reader.
+- Checked: all 19 looks, dos also as Windows 3.1 and ios also with 3.0.1's rules, in Chromium (960 and 640 pixels high, the Palm at 960 only); Firefox: w95, mac3c, classic, mac5, dos, win31, palm, ios, amiga; WebKit: w95, mac4c. The words of the
+  map: Chromium only, in mac10, mac12, mac2c, dos, win31, amiga, mac3c, w95, mac5, palm, ios, classic, gemini. `chat-check` was not run (it needs the Firebase emulators).
+- Not reachable by keys: the spending bars of mac10, mac12, mac2, mac2c and the Palm, and the Palm's licence window (OK).

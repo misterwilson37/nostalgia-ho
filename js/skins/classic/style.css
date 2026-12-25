@@ -673,3 +673,5 @@ html.fleetdrag #panel .planet > .btns, html.fleetdrag.fleetdrag-pad #panel .plan
 .bk-os-android4 .bk-ic i { color: #fff; } .bk-os-fireos .bk-ic i { color: #fff; }
 .bk-dock i { color: #26406b; }
 .bk-win31 .bk-ic i { color: #000080; }
+/* The command that has the keyboard, in the 5.0.5 look (its own rules mark only the one under the mouse; js/skins/classic/ui.js, "The menus without a mouse") */
+html.m5win #menubar .dropdown button[role=menuitem]:focus-visible { outline: 1px solid currentColor; outline-offset: -1px; }

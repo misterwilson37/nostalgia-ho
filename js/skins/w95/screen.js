@@ -334,12 +334,6 @@ document.addEventListener('keydown', (e) => {
   take(); a.UI.selFleet = fs[(i + (back ? fs.length - 1 : 1)) % fs.length].id; a.Sound.play(7001); a.renderPanel(); a.draw();
   const L = document.querySelector('.w95flist'), r = L && L.querySelector('.row.sel'); if (r) { const R = r.getBoundingClientRect(), B = L.getBoundingClientRect(); if (R.top < B.top || R.bottom > B.bottom) r.scrollIntoView({ block: 'nearest' }); }
 }, true);
-// (a bar moved by the arrows keeps the keyboard: the shared bar's redraw takes it away, js/skins/classic/ui.js)
-document.addEventListener('keydown', (e) => {
-  const t = e.target; if (!W95ON() || !/^Arrow/.test(e.key) || !t || !t.getAttribute || t.getAttribute('role') !== 'slider' || (t.closest && t.closest('.scrim'))) return;
-  const name = t.getAttribute('aria-label'), again = () => { if (t.isConnected || document.activeElement !== document.body) return; const n = [...document.querySelectorAll('[role=slider]')].find(x => x.getAttribute('aria-label') === name && !x.closest('.scrim')); if (n) n.focus({ preventScroll: true }); };
-  setTimeout(again, 0); setTimeout(again, 50);
-}, true);
 function fleetPanes() {
   const a = A(), g = a.G, sid = a.UI.sel, s = sid != null ? g.stars[sid] : null;
   const here = s ? a.fleetOrder(g.fleets.filter(f => f.star === s.id && f.to == null && f.owner === a.ME)) : [];

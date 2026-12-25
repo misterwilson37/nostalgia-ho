@@ -4,10 +4,10 @@
 // the classic skin's page
 const PAGE = `
 <div id="app">
-  <nav id="menubar" aria-label="Menus"><button class="mbtn logo" aria-haspopup="true" aria-label="Ho menu: this version, skin, sounds and modern conveniences">Ho!</button><span id="title"></span></nav>
+  <nav id="menubar" aria-label="Menus" aria-keyshortcuts="F2"><button class="mbtn logo" aria-haspopup="true" aria-label="Ho menu: this version, skin, sounds and modern conveniences">Ho!</button><span id="title"></span></nav>
   <div id="main">
     <aside id="panel" aria-label="Budget, technology and planet"></aside>
-    <div id="mapwrap"><canvas id="map" aria-label="Star map"></canvas><div id="msg" aria-live="polite"></div></div>
+    <div id="mapwrap"><canvas id="map" role="img" aria-label="Star map" aria-describedby="mapsum"></canvas><div id="msg" aria-live="polite"></div></div>
   </div>
 </div>
 <div id="titlescreen" hidden>
@@ -1812,7 +1812,44 @@ function budgetEntries() {
   for (const s of cols) list.push({ key: s.id, label: s.name, star: s.id, get: () => b.col[s.id] || 0, set: (v) => b.col[s.id] = v });
   return list;
 }
+// The map for a screen reader (the remake's own, 25 Dec 2026, the private repo's CROSSOVER.md item 31): the map is a picture, so what it shows is said in words,
+// in the interface's language, out of sight. #mapsum: how many planets there are and whose (read with the map); #mapsay: the planet or the fleet of yours just
+// selected. Only what the player knows of it (HO.know) and the map or the panel shows: another player's fleets are not said. The reports are read out by #msg.
+const SAID = { G: null, me: null, star: null, fleet: null };
+function mapSay() {
+  if (!G || !me()) return;
+  const box = (id, a) => $('#' + id) || document.body.appendChild(el('div', Object.assign({ id, translate: 'no', style: 'position:absolute;left:0;top:0;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap' }, a)));
+  const sum = box('mapsum'), say = box('mapsay', { role: 'status' }), put = (e, t) => { if (e.textContent !== t) e.textContent = t; };
+  if (document.querySelector('#handover:not([hidden])')) { put(sum, ''); put(say, ''); SAID.G = null; return; } // (two people at one page: nothing of the next one's before they come)
+  const p = me(), S = G.stars, sensed = HO.rules(G).sensedOwner;
+  // whose a planet is, as far as the map shows it (starLook): 'nova', 'me', a player's number, 'none', 'battle', 'unknown'
+  const whose = (s) => { const k = HO.know(G, p, s.id); return novaLook(s.owner === ME ? s : k) ? 'nova' : s.owner === ME ? 'me' : (k.explored || sensed) && k.owner >= 0 && k.owner !== ME && G.players[k.owner] ? k.owner : k.explored ? 'none' : (sensed ? k.by505 : k.battleOnly) ? 'battle' : 'unknown'; };
+  const w = S.map(whose), n = (f) => w.filter(f).length;
+  put(sum, tl('Planets: %1$d. Yours: %2$d. Other players’: %3$d. Unexplored: %4$d.', S.length, n(x => x === 'me'), n(x => typeof x === 'number'), n(x => x === 'unknown' || x === 'battle')));
+  const f = UI.selFleet != null && G.fleets.find(x => x.id === UI.selFleet && x.owner === ME), was = SAID.G === G && SAID.me === ME ? SAID : {}, out = [];
+  if (UI.sel != null && S[UI.sel] && was.star !== UI.sel) {
+    const s = S[UI.sel], k = HO.know(G, p, s.id), o = w[UI.sel], src = s.owner === ME ? s : k;
+    out.push(o === 'nova' ? tl('%s. Gone nova.', s.name) : o === 'me' ? tl('%s. Yours.', s.name) : typeof o === 'number' ? tl('%1$s. Held by %2$s.', s.name, G.players[o].name) : o === 'none' ? tl('%s. Nobody’s.', s.name) : o === 'battle' ? tl('%s. Unexplored, but there has been a battle here.', s.name) : tl('%s. Unexplored.', s.name));
+    if (o !== 'nova' && (o === 'me' || k.explored)) out.push(tl('Temperature %1$s, gravity %2$s, metal %3$s.', degF(72 + (src.t - p.homeT)), gravF(src.g, p.homeG), fmt(src.metal)));
+    const here = G.fleets.filter(x => x.owner === ME && x.star === s.id && x.to == null && !x.sat).length; if (here) out.push(tl('Your fleets here: %d.', here));
+  }
+  if (f && was.fleet !== f.id) {
+    out.push(tl('Fleet: %s.', Object.keys(f.ships).map(k => `${f.ships[k]} ${HO.getDesign(G, f.owner, +k).name}`).join(', ')));
+    if (f.dest != null && S[f.dest]) out.push(tl('Going to %s.', S[f.dest].name));
+  }
+  if (out.length) put(say, out.join(' '));
+  Object.assign(SAID, { G, me: ME, star: UI.sel, fleet: f ? f.id : null });
+}
+// A bar moved by the arrows keeps the keyboard, though the panel is drawn afresh under it: the bar with the same name (and key) in its place, in every look
+// (25 Dec 2026, the private repo's CROSSOVER.md item 31).
 function renderPanel() {
+  const t = document.activeElement, bar0 = t && t.getAttribute && t.getAttribute('role') === 'slider' && !t.closest('.scrim') ? t : null;
+  if (!bar0) { drawPanel(); return mapSay(); }
+  const key = bar0.dataset.key, name = bar0.getAttribute('aria-label'), like = () => [...document.querySelectorAll('[role=slider]')].filter(x => !x.closest('.scrim') && x.dataset.key === key && (key != null || x.getAttribute('aria-label') === name));
+  const i = like().indexOf(bar0);
+  try { drawPanel(); mapSay(); } finally { if (!bar0.isConnected && (document.activeElement === document.body || !document.activeElement)) { const n = like()[Math.max(0, i)]; if (n) n.focus({ preventScroll: true }); } }
+}
+function drawPanel() {
   if (!G) return;
   syncLang();
   const p = me();
@@ -6516,6 +6553,7 @@ function openHelp() {
     el('h4', null, 'Planets'), el('p', null, 'Good planets are near 1.00G and 72°. Terraforming moves temperature toward 72°; gravity never changes. Anything above 2.5G or below 0.4G will never turn a profit, but you can still strip-mine it and then evacuate. Every colony costs $7,500 a turn to support until its population grows.'),
     el('h4', null, 'Ships'), el('p', null, 'Range is total fuel; ships refuel at your own colonies. A path drawn with two arrowheads means the fleet can get there and back. Speed sets how far a fleet goes each turn and who shoots first. Weapons against Shields decides damage. Mini makes ships cost more money but less metal.'),
     el('h4', null, 'Money and metal'), el('p', null, 'Savings earn a little interest. You can borrow up to five times your income, at 15% a turn. Metal only comes from mining, and it runs out.'),
+    el('h4', null, 'Keyboard'), el('p', null, 'F2 goes to the menus: the left and right arrows go from one to the next, the up and down arrows through one, Return chooses, Escape closes. The Tab key goes to the bars, and the arrows move them. Shift+T ends the turn.'),
     el('h4', null, 'Tip'), el('p', { class: 'tip' }, tips.length ? tipSay(tips[Math.floor(Math.random() * tips.length)]) : ''),
     el('p', { class: 'sub' }, 'This remake uses the original art, sounds, and text. Its rules are reconstructed from the manual (the “Claude” ruleset); numbers are not the original formulas.'));
   modal('How to play', body, { cls: 'mid' });
@@ -8362,6 +8400,10 @@ function setupMenus(again) {
       // a menu near the right edge opens leftward so it stays on screen
       dd.style.left = ''; dd.style.right = '';
       if (dd.getBoundingClientRect().right > window.innerWidth - 4) { dd.style.left = 'auto'; dd.style.right = '0'; }
+      // a menu taller than what is left of the window scrolls (its last commands could not be reached, by the mouse or the keys); the phones' look fits its own (js/skins/ios/ui.js)
+      if (!document.documentElement.classList.contains('skin-ios')) { dd.style.maxHeight = dd.style.overflowY = '';
+        const r = dd.getBoundingClientRect(); if (r.bottom > window.innerHeight && r.height) { dd.style.maxHeight = Math.floor((window.innerHeight - r.top - 2) * dd.offsetHeight / r.height) + 'px'; dd.style.overflowY = 'auto'; dd.style.boxSizing = 'border-box'; } }
+      if (byKey) setTimeout(() => menuGo(dd, 1, true), 0); // (opened from the keyboard: on its first item, once the skin has marked its own)
     }));
     return el('div', { class: 'menu' }, btn, dd);
   };
@@ -8387,6 +8429,58 @@ function setupMenus(again) {
   document.addEventListener('ho-os', () => { if (bar.isConnected) setupMenus(true); });
   document.addEventListener('click', () => document.querySelectorAll('.dropdown.open').forEach(d => { d.classList.remove('open'); d.previousElementSibling.setAttribute('aria-expanded', 'false'); }));
 }
+// The menus without a mouse (the remake's own, in every look; 25 Dec 2026, the private repo's CROSSOVER.md item 30). F2 goes to the menu bar (F10 is DOS 2.0's boss
+// key), and out of it again; the left and right arrows go along it, Return, Space or the down arrow opens a menu. In an open one, however it was opened:
+// the arrows, Home and End go through the commands that can be chosen, left and right to the next menu, Return or Space chooses, Escape closes it, Tab closes it and
+// goes on. The keys are taken only while a menu is open or a menu's name was reached from the keyboard (byKey), so after a click on a menu the arrows are the game's again.
+// The DOS look moves its program's own highlight (.dhl, js/skins/dos/ui.js) up and down, so those keys are left to it. The Palm's own menus (drawn on its screen, after
+// the Ho! menu: js/skins/palm/screen.js) take the arrows themselves once open. The Amiga's names show while the bar has the keyboard. The phones' menu is the gear's.
+let byKey = false; // (the last thing the player did was press a key, not the mouse or a finger)
+window.addEventListener('pointerdown', () => { byKey = false; }, true);
+const menuNames = () => [...document.querySelectorAll('#menubar .mbtn')].filter(b => b.getClientRects().length && getComputedStyle(b).visibility !== 'hidden');
+const menuShut = (dd) => { dd.classList.remove('open'); if (dd.previousElementSibling) dd.previousElementSibling.setAttribute('aria-expanded', 'false'); };
+function menuGo(dd, d, first) { // (d: 1 the next command, -1 the one before; first: from the end it starts at)
+  if (!dd.classList.contains('open') || dd.querySelector('.dhl')) return;
+  const it = [...dd.querySelectorAll('button[role=menuitem]:not(:disabled)')].filter(b => b.getClientRects().length); if (!it.length) return;
+  const i = first ? -1 : it.indexOf(document.activeElement); it[i < 0 ? (d > 0 ? 0 : it.length - 1) : (i + d + it.length) % it.length].focus();
+}
+window.addEventListener('keydown', guard((e) => { // (the window, capturing: before the skins' keys on the map)
+  const own = byKey; byKey = true;
+  if (e.ctrlKey || e.metaKey || e.altKey || e.shiftKey && e.key !== 'Tab' || e.isComposing || UI.modal || document.querySelector('.scrim, .ios-gscrim')) return;
+  const k = e.key, dd = document.querySelector('#menubar .dropdown.open'), at = document.activeElement, names = menuNames();
+  if (document.documentElement.classList.contains('palmmenuopen')) return;
+  const take = () => { e.preventDefault(); e.stopImmediatePropagation(); }, along = (b, d) => names[(Math.max(0, names.indexOf(b)) + d + names.length) % names.length];
+  const gear = document.querySelector('.ios-gear'), gm = document.querySelector('.ios-am.open:not([hidden])');
+  if (gm && !dd) { // (the phones' menu)
+    const it = [...gm.querySelectorAll('.ios-ami:not(.off):not(:disabled)')], i = it.indexOf(at);
+    if (k === 'Escape' || k === 'F2') { take(); gear.click(); gear.focus(); if (k === 'F2') gear.blur(); }
+    else if (/^Arrow/.test(k) && it.length) { take(); const d = k === 'ArrowDown' || k === 'ArrowRight' ? 1 : -1; it[i < 0 ? (d > 0 ? 0 : it.length - 1) : (i + d + it.length) % it.length].focus(); }
+    else if ((k === 'Enter' || k === ' ') && i >= 0) { take(); if (!e.repeat) { at.blur(); at.click(); const n = menuNames()[0]; if (n) n.focus(); } } // (More menus...: the page's own, now shown)
+    return;
+  }
+  if (k === 'F2' && !names.length && !e.repeat) {
+    const bar = document.getElementById('menubar'); bar.tabIndex = -1; bar.focus(); names.push(...menuNames()); // (the Amiga's)
+    if (!names.length && gear && gear.getClientRects().length) { take(); gear.click(); const f = document.querySelector('.ios-am .ios-ami:not(.off):not(:disabled)'); if (f) f.focus(); return; }
+  }
+  if (k === 'F2') { if (!names.length || e.repeat) return; take(); if (dd) menuShut(dd); if (dd || names.includes(at)) { if (at) at.blur(); } else names[0].focus(); return; }
+  if (dd) {
+    const btn = dd.previousElementSibling, item = dd.contains(at) ? at : null, dos = !!dd.querySelector('.dhl');
+    if (k === 'Escape') { take(); menuShut(dd); if (item || own) btn.focus(); return; }
+    if (k === 'Tab') { menuShut(dd); btn.focus(); e.stopImmediatePropagation(); return; } // (the browser goes on from the menu's name)
+    if (k === 'ArrowLeft' || k === 'ArrowRight') { take(); const n = along(btn, k === 'ArrowRight' ? 1 : -1); if (n && n !== btn) { menuShut(dd); n.focus(); n.click(); } return; }
+    if (dos) return;
+    if (k === 'ArrowDown' || k === 'ArrowUp') { take(); menuGo(dd, k === 'ArrowDown' ? 1 : -1); return; }
+    if (k === 'Home' || k === 'End') { take(); menuGo(dd, k === 'Home' ? 1 : -1, true); return; }
+    if ((k === 'Enter' || k === ' ') && item) { take(); if (!e.repeat) { item.blur(); item.click(); } }
+    return;
+  }
+  if (!names.includes(at) || !barByKey) return;
+  if (k === 'ArrowLeft' || k === 'ArrowRight') { take(); along(at, k === 'ArrowRight' ? 1 : -1).focus(); }
+  else if (k === 'ArrowDown' || k === 'ArrowUp' || k === 'Enter' || k === ' ') { take(); if (!e.repeat) at.click(); }
+  else if (k === 'Escape') { take(); at.blur(); }
+}), true);
+let barByKey = false; // (the menu's name with the keyboard was reached by a key)
+document.addEventListener('focusin', (e) => { barByKey = byKey && !!(e.target.closest && e.target.closest('#menubar .mbtn')); });
 // A skin may lay these same items out as its original's menus did
 // (T.menuLayout, js/skins/mac4): { menu: [[label, 'Menu/label'], '-', …] },
 // where 'Menu/label' names an item above by its menu and label ('Menu/#n'
