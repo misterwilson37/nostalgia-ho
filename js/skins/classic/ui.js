@@ -2260,13 +2260,14 @@ function renderMsg0() {
     const m = UI.inbox[UI.msgIdx];
     if (Prefs.important && m.quiet && !m.battle && UI.msgIdx < UI.inbox.length - 1) { UI.msgIdx++; return renderMsg(); }
     const look = originalLook(m);
-    let sound = look ? look.sound : m.sound, icon = look ? look.icon : m.icon;
-    if (T.messageLook) { const t = T.messageLook(m, { icon, sound }, { G, ME, starLook, first: UI.msgIdx === 0 }); if (t) { icon = t.icon; if (ownSounds()) sound = t.sound; } } // (first: the report the bubble opens with)
+    let sound = look ? look.sound : m.sound, icon = look ? look.icon : m.icon, hush = false; // (hush, a look's `silent`: no sound and no beep, the first report's in 1.2 and 2.0)
+    if (T.messageLook) { const t = T.messageLook(m, { icon, sound }, { G, ME, starLook, first: UI.msgIdx === 0 }); if (t) { icon = t.icon; if (ownSounds()) { sound = t.sound; hush = !!t.silent; } } } // (first: the report the bubble opens with)
     // (rs.sysBeep: 1.2's PlayAnnounceSound @130f08 beeps (SysBeep) for every report without a sound of its own, but the credits and
     // the battle results, which are silent)
     const sysBeep = HO.rules(G).sysBeep || !!(T.sysBeep && T.sysBeep(G)); // (a skin may be the program's: Mac 2.0.1's PlayAnnounceSound beeps, its skins say so)
     const wl = HO.rules(G).welcome, credit = sysBeep && Array.isArray(wl) && wl.some(w => w[0] === m.text);
-    if (credit || (sysBeep && (m.battle || m.won != null))) { /* silent */ }
+    const lostColony = sysBeep && HO.report20Kind && HO.report20Kind(m.text) === 1009; // (a colony destroyed, a battle too, is 2001, the bad news, in both tables)
+    if (hush || credit || (sysBeep && !lostColony && (m.battle || m.won != null))) { /* silent */ }
     else if (sysBeep && !(sound && A.snd[sound])) beep();
     else if (sound) Sound.play(sound);
     if (prefReview() && m.battle && !m._reviewed) { m._reviewed = true; setTimeout(() => openBattle(m.battle, true), 50); }

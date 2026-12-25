@@ -106,7 +106,7 @@ function reportOf(G, pid, P, o, ref, bad) {
     case 1055: return ['You have just been eliminated from the game.', { icon: 'p3040', sound: 7020, big: 'p3040' }];
     case 1056: return [`${N(who(2))} has just won the game.`, { icon: 'p3040', sound: 7020, big: 'p3040' }];
     case 1057: return ['Congratulations! You have just won the game.', { icon: 'p3030', sound: 7021, big: 'p3030' }];
-    case 1059: if (rs.id === '12' && s) return st('', { icon: 'white0_0' }); break; // (a colony wiped out by meteors: 1.2 has no template of that number, a blank line; js/rules-12.js pass2_12)
+    case 1059: if (rs.id === '12' && s) return st('', { icon: 'white0_0', sound: 2001 }); break; // (a colony wiped out by meteors: 1.2 has no template of that number, a blank line; js/rules-12.js pass2_12)
     case 1058: return ['You are not spending any money on technology research.', { icon: 'm9011', quiet: true }];
   }
   if (code >= 1036 && code <= 1050) { // messages: he, she, and the sender's own copy; the sender (or whom it was sent to) at +4, the star or player spoken of at +2

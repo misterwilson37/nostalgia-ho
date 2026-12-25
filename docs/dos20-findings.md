@@ -37,6 +37,9 @@ compared yet" below are the November starting point, kept as history), and Jake'
      Organize, the network turn and a window of three timer slots (`FUN_b000_bbad`, `FUN_b000_bcb5`), none of them the map.
    - **Read with it:** a click on a row of the Reports window ends in `FUN_b000_88b3` with its second argument 1, which plays the click
      for the new year's report (kind 1010). Built in the DOS look; not heard.
+   - **The rows of the Reports window, read from the bytes 25 Dec 2026** (Ghidra had failed on `FUN_b000_88b3`; the Windows program's `FUN_10c0_12de` is the same): a click on a battle's
+     report (1009, 1033 to 1035) opens its replay, on a credit (1000, 1001) About, and on the new year's plays the click in Windows too. The remake had opened no replay and no About. Tried
+     in both looks. And Windows' first report is silent, as DOS's (`docs/12-findings.md`, "Every sound checked").
 4. **End Turn in other languages:** done (`d5000-de/fr/tr/es`).
 5. ~~**The two LIKELY guesses**~~ **Settled 7 Dec 2026** (`docs/dos-findings.md`): the You Won / You Lost boxes' OK button is in
    their dialog templates, and a report names a fleet with MakeFleetDescription ("one Sparrow (1/1) Scout", German "Ein Spatz
