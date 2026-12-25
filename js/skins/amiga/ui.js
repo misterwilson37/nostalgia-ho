@@ -86,6 +86,8 @@ const WORDS = {
   ok: ['Ok', 'Ok, ok', 'OK', 'Tamam', 'Aceptar'], cancel: ['Abbruch', 'Cancel', 'Annuler', 'İptal', 'Cancelar'],
   yes: ['Ja', 'Yep', 'Oui', 'Evet', 'Sí'], no: ['Nein', 'Nope', 'Non', 'Hayır', 'No'], // (strings 0 and 1)
   // (string 35: Schließen with something changed, FUN_00109a6e)
+  // (string 37: the year-2000 End Turn's question, js below playAloneAsk; the English 2.1's in two lines, the German 2.0's in one)
+  aloneAsk: ['Wollen Sie alleine spielen?', 'Do you want to play alone\nor wait for other humans to join?', 'Voulez-vous jouer seul\nou attendre que d’autres humains se joignent ?', 'Tek başına mı oynamak istersin,\nyoksa başka insanların katılmasını mı beklersin?', '¿Quieres jugar solo\no esperar a que se unan otros humanos?'],
   closeAsk: ['Wollen Sie die durchgeführten\nÄnderungen abspeichern,\nbevor Sie das Spiel beenden?', 'Would you like to save the changes\nbefore leaving game?', 'Voulez-vous enregistrer les modifications\navant de quitter la partie ?', 'Oyundan çıkmadan önce\ndeğişiklikleri kaydetmek ister misin?', '¿Quieres guardar los cambios\nantes de salir de la partida?'],
   build: ['Schiffsbau', 'Ship Building', 'Construction', 'Gemi yapımı', 'Astillero'], queueAt: ['Auftragsliste bei %1', 'Ship Building Queue at %1', 'Commandes à %1', '%1 sipariş listesi', 'Encargos en %1'], types: ['Vorhandene Typen', 'Typs available', 'Types existants', 'Var olan tipler', 'Tipos existentes'], waiting: ['Auf Warteliste:', 'Ship Building Queue:', 'En attente :', 'Sırada:', 'En espera:'],
   done: ['%1% fertig', '%1% ready', '%1 % fini', '%%1 bitti', '%1 % hecho'], newType: ['Neuer Typ…', 'New type…', 'Nouveau type…', 'Yeni tip…', 'Tipo nuevo…'], noShip: ['Keine Schiffsbaugelder: Schf. im Sternfenster.', 'No shipbuilding money: Ship bar in the star panel.', 'Pas d’argent pour la construction : barre Prod dans la fenêtre de l’étoile.', 'Gemi yapımına para yok: yıldız panelinde Gemi çubuğu.', 'No hay dinero para construir: barra Naves en el panel de la estrella.'],
@@ -1732,7 +1734,11 @@ function openCompare() {
   const cats = [['cProfit', q => HO.projected(G, q).income], ['cMetal', q => q.metal], ['cPlanets', q => HO.colonies(G, q.id).length], ['cShips', ships],
     ['range', q => q.tech.range], ['vel', q => q.tech.speed], ['weapons', q => q.tech.weapons], ['cShields', q => q.tech.shields], ['mini', q => q.tech.mini]];
   const others = alive.filter(q => q.id !== ME);
-  const place = (fn) => {
+  // (the ruleset's own figures where it has them, HO.compareInfo: Schiffe is the ships' strength (CalcShipPower), not their count: the 2.0 in
+  // 2010 on the emulator ranked Rover's 3 Storms (582) over the computer's 7 one-ship fleets (91), its file's own figures, 25 Dec 2026)
+  const info = HO.rules(G).compare && HO.compareInfo ? HO.compareInfo(G, ME) : null, rows = info && info.kind === 'ranks' ? info.scores : null;
+  const place = (fn, k) => {
+    if (rows) return info.n > 1 ? rows[k] / (10 * (info.n - 1)) : 0;
     if (!others.length) return 0;
     const v = fn(me); let sc = 0;
     for (const q of others) { const u = fn(q); if (v < u) sc += 10; else if (v === u) sc += 5; }
@@ -1744,10 +1750,19 @@ function openCompare() {
   const title = G.year <= 2000 ? (lang() === 'en' ? '' : w('noCompare')) : over ? w(me.alive && !me.surrendered ? 'cWon' : 'cLost', G.year) : w('compare', alive.length, G.year);
   const plot = G.year <= 2000 || over ? el('div', { class: 'am-cplot am-cnone' + (G.year <= 2000 ? ' am-c2000' : '') }) : el('div', { class: 'am-cplot' },
     ...[w('first'), w('middle'), w('last')].map((t, i) => el('span', { class: 'am-crank r' + i }, t)),
-    ...cats.map(([k, fn], i) => el('div', { class: 'am-ccat', style: `--i:${i}` }, el('span', { class: 'am-cpic', style: `--y:${place(fn)}` }, img(icon)), el('span', { class: 'am-cname' }, w(k)))));
+    ...cats.map(([k, fn], i) => el('div', { class: 'am-ccat', style: `--i:${i}` }, el('span', { class: 'am-cpic', style: `--y:${place(fn, i)};top:calc(${1 + Math.floor(91 * place(fn, i) + 1e-9)} * var(--v))` }, img(icon)), el('span', { class: 'am-cname' }, w(k)))));
   const body = el('div', { class: 'am-compare' }, frame('am-cframe', plot),
     el('div', { class: 'am-cbtns' }, btn(w('ok'), () => a.closeModal()), btn(w('info'), () => { a.closeModal(); openPlayerList(); }, 'am-default')));
   amWin(title, body, 'am-wcompare');
+  // (the face a whole row down, rounded down: a tie of two at 46, the emulator 25 Dec 2026; and each name on whole pixels, where the
+  // browser's centring left half of them on a half pixel)
+  for (const n of body.querySelectorAll('.am-cname')) {
+    const U = amUnits(n).U; if (!U) continue;
+    const r = document.createRange(); r.selectNodeContents(n);
+    const tw = Math.round(r.getBoundingClientRect().width / U), W = Math.round(n.getBoundingClientRect().width / U);
+    // (at its tick less 1 and half its width rounded up: the nine names of the 2.0 in 2010, each to the pixel; the box starts 39 before the tick)
+    Object.assign(n.style, { textAlign: 'left', paddingLeft: `calc(${Math.floor((W - 1) / 2) - Math.ceil(tw / 2)} * var(--u))` });
+  }
   return true;
 }
 // "Liste aller Spieler und ihrer Eigenschaften" (FUN_00123a8c, table
@@ -2504,6 +2519,37 @@ function saveGame() {
   noteClean(true);
   savingPanel();
 }
+// Zug Ende in 2000 asks "Wollen Sie alleine spielen?" (the German 2.0's End Turn, thunk_FUN_0010913c @00119a32): once every human has
+// ended the year (FUN_001098b8), when the header's +0xc is still -1, the galaxy has fewer than 20 players and fewer than two humans, the
+// first human is asked string 37 (FUN_00108096 kind 0: the question mark, Ja and Nein, Nein the default: the emulator, 25 Dec 2026,
+// CLSF of 2000 written by the remake). Ja sets +0xc to 0 and the turn is worked out; Nein leaves it -1, so no turn runs and Zug Ende
+// asks again. (Two humans or more are asked string 38 instead: the remake's hot seat has its own hand-over, as the DOS look's.) In the
+// Amiga ruleset only (the question is the program's); the answer kept with the game, as js/skins/dos/ui.js playAloneWin's.
+function playAloneAsk(g, go) {
+  const a = api(); if (!g || g.year !== 2000 || g.alone20 || g.players.length >= 20 || HO.rules(g).id !== 'amiga') return false;
+  if (g.players.filter(p => p.human).length >= 2 || !a.me || !a.me()) return false;
+  askSize(alertWindow(w('aloneAsk'), [[w('yes'), () => { g.alone20 = true; a.closeModal(); go(); }], [w('no'), () => a.closeModal(), true]], { pic: 'a539', cls: 'am-wask3 am-wask2' }));
+  return true;
+}
+// A requester's size from its text (FUN_001079f8): the widest line's width t and the count of lines n make the window t + 113 by
+// 100 + 13 (n - 1), the text box t + 21 by 34 + 13 (n - 1) and the buttons' row 53 + 13 (n - 1) down; the window centred on the screen,
+// rounded down. (Measured: Zug Ende's question in the 2.0, one line of 152, 265 x 100 at 187,78; and the Close question's fixed sizes
+// agree, the 2.0's three lines 392 x 126 with a box 300 x 60, the 2.1's two 368 x 113 with 276 x 47: the emulator, 25 Dec 2026.)
+function askSize(win) {
+  const p = win && win.querySelector('.am-atext p'); if (!p) return;
+  const U = amUnits(win), lines = p.textContent.split('\n'), n = lines.length;
+  const probe = el('span', { style: 'position:absolute;visibility:hidden;white-space:pre' }); p.append(probe);
+  let t = 0; for (const l of lines) { probe.textContent = l; t = Math.max(t, Math.round(probe.getBoundingClientRect().width / (U.U || 1))); }
+  probe.remove();
+  const W = t + 113, H = 100 + 13 * (n - 1), box = win.querySelector('.am-atext'), row = win.querySelector('.am-abtn2');
+  Object.assign(win.style, { width: `calc(${W} * var(--u))`, height: `calc(${H} * var(--v))`, marginLeft: W % 2 ? 'calc(-1 * var(--u))' : '', marginTop: H % 2 ? 'calc(-1 * var(--v))' : '' });
+  Object.assign(box.style, { width: `calc(${t + 21} * var(--u))`, height: `calc(${34 + 13 * (n - 1)} * var(--v))` });
+  Object.assign(row.style, { width: `calc(${t + 21} * var(--u))`, top: `calc(${53 + 13 * (n - 1)} * var(--v))` });
+  // (every button the widest label and 30; two of them at the box's left and a column inside its right: Nein 56 in the 2.0)
+  const bs = [...row.querySelectorAll('.am-btn')]; let bw = 0;
+  for (const b of bs) { probe.textContent = b.textContent; row.append(probe); bw = Math.max(bw, Math.round(probe.getBoundingClientRect().width / (U.U || 1)) + 30); probe.remove(); }
+  bs.forEach((b, i) => Object.assign(b.style, { width: `calc(${bw} * var(--u))`, left: i === bs.length - 1 && i ? `calc(${t + 20 - bw} * var(--u))` : '0', right: 'auto' }));
+}
 // Schließen with something changed asks first (FUN_00109a6e with string 35, the requester of kind 1: the question mark, image 539,
 // and Ja, Nein, Abbruch, Abbruch the default; the emulator, 25 Dec 2026): Ja saves, then closes; Nein closes without saving;
 // Abbruch stays. (Zug Ende asks nothing: the emulator, the same day, a one-person game with Speichern on.)
@@ -2939,6 +2985,7 @@ window.HOTHEME_OVER = {
   // the game lost (Jake's photos, 22 Nov): the alert with the vulture over the planet (d5050) and "You have just been eliminated from
   // the game.", Ok, ok, then the same words as the turn's report (T.youWonLayout 'lost', below)
   // the skin's own alert, saving panel, busy pointer and dragged route (Jake's captures), and no other route lines
+  turnProgress(g, go) { if (!playAloneAsk(g, go)) go(); },
   alert: amigaAlert, beforeFirstTurn: spieleintrag, onSave: savingPanel, busy, dragRoute, routes: false, showMsgsPref: true,
   // the game won (Jake's ks204 shots 840-842): the alert with the conquering portrait (d5040) and "Congratulations! You have just won
   // the game." (626), then "Name a Star" (the table at 202e3e), then the same words as the turn's report

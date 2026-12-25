@@ -684,16 +684,18 @@ html.amiga .win.am-wcompare { width: calc(616 * var(--u)); height: calc(200 * va
 html.amiga .am-cframe { left: calc(16 * var(--u)); top: calc(8 * var(--v)); width: calc(576 * var(--u)); height: calc(144 * var(--v)); }
 html.amiga .am-cplot { position: absolute; inset: 0; }
 html.amiga .am-cplot.am-c2000::before { content: none; } /* (nothing drawn in the frame before 2010: capture 073) */
-html.amiga .am-cplot::before { content: ''; position: absolute; left: calc(53 * var(--u)); top: calc(1 * var(--v)); width: calc(521 * var(--u)); height: calc(123 * var(--v)); border-left: calc(1 * var(--u)) solid #000; border-bottom: calc(1 * var(--v)) solid #000; }
+/* (the axes at x 86 and row 176 of the screen, the ticks across them, the rank words a column off their tick, the names a row under the
+   ticks: the German 2.0 in 2010 on the emulator, 25 Dec 2026, its first view with years; the 2.1's not yet seen with years) */
+html.amiga .am-cplot::before { content: ''; position: absolute; left: calc(54 * var(--u)); top: calc(1 * var(--v)); width: calc(520 * var(--u)); height: calc(124 * var(--v)); border-left: calc(1 * var(--u)) solid #000; border-bottom: calc(1 * var(--v)) solid #000; }
 /* (the tick after each label is a background in 4 units of padding, so it lies inside the box: as a ::after outside it, it counted as overflow) */
-html.amiga .am-crank { position: absolute; right: calc(520 * var(--u)); padding-right: calc(4 * var(--u)); white-space: nowrap; background: linear-gradient(#000, #000) no-repeat right 0 top calc(4 * var(--v)) / calc(3 * var(--u)) calc(1 * var(--v)); }
+html.amiga .am-crank { position: absolute; right: calc(520 * var(--u)); padding-right: calc(5 * var(--u)); white-space: nowrap; background: linear-gradient(#000, #000) no-repeat right 0 top calc(4 * var(--v)) / calc(3 * var(--u)) calc(1 * var(--v)); }
 html.amiga .am-crank.r0 { top: calc(13 * var(--v)); } html.amiga .am-crank.r1 { top: calc(58 * var(--v)); } html.amiga .am-crank.r2 { top: calc(104 * var(--v)); }
-html.amiga .am-ccat { position: absolute; left: calc(82.5 * var(--u) + var(--i) * 57 * var(--u) - 28 * var(--u)); top: 0; width: calc(56 * var(--u)); height: 100%; }
-html.amiga .am-ccat::after { content: ''; position: absolute; left: calc(28 * var(--u)); top: calc(125 * var(--v)); width: calc(1 * var(--u)); height: calc(2 * var(--v)); background: #000; }
+html.amiga .am-ccat { position: absolute; left: calc(83 * var(--u) + var(--i) * 57 * var(--u) - 28 * var(--u)); top: 0; width: calc(56 * var(--u)); height: 100%; }
+html.amiga .am-ccat::after { content: ''; position: absolute; left: calc(28 * var(--u)); top: calc(123 * var(--v)); width: calc(1 * var(--u)); height: calc(3 * var(--v)); background: #000; }
 html.amiga .am-cpic { position: absolute; left: calc(12 * var(--u)); }
 html.amiga .am-cpic img { display: block; width: calc(32 * var(--u)); height: calc(32 * var(--v)); }
 html.amiga .am-cpic.r0 { top: calc(1 * var(--v)); } html.amiga .am-cpic.r1 { top: calc(46 * var(--v)); } html.amiga .am-cpic.r2 { top: calc(92 * var(--v)); }
-html.amiga .am-cname { position: absolute; left: calc(-10 * var(--u)); right: calc(-10 * var(--u)); top: calc(127 * var(--v)); text-align: center; white-space: nowrap; }
+html.amiga .am-cname { position: absolute; left: calc(-11 * var(--u)); right: calc(-10 * var(--u)); top: calc(127 * var(--v)); text-align: center; white-space: nowrap; }
 html.amiga .am-cbtns { inset: 0; pointer-events: none; }
 html.amiga .am-cbtns .am-btn { pointer-events: auto; top: calc(155 * var(--v)); }
 html.amiga .am-cbtns .am-btn:nth-child(1) { left: calc(180 * var(--u)); width: calc(100 * var(--u)); } html.amiga .am-cbtns .am-btn:nth-child(2) { left: calc(328 * var(--u)); width: calc(100 * var(--u)); } /* (the table, 202ba4: 328, 100 wide; the emulator agrees) */
@@ -1047,6 +1049,8 @@ html.amiga .am-wask3 .am-apic::before, html.amiga .am-wask3 .am-apic::after { co
 html.amiga .am-wask3 .am-apic::before { right: 0; top: 0; }
 html.amiga .am-wask3 .am-apic::after { left: calc(1 * var(--u)); bottom: 0; }
 html.amiga .am-wask3 .am-gad.am-depth { background-image: var(--am-depth-a) !important; }
+/* the requester of kind 0 (FUN_001080ca: the question mark, Ja and Nein, Nein the default; Zug Ende's "Wollen Sie alleine spielen?",
+   the emulator, 25 Dec 2026): the Close question's, sized from its text and its buttons' labels by js/skins/amiga/ui.js askSize */
 /* the English 2.1's (the emulator, 25 Dec 2026): 24 narrower and 13 lower, the buttons 70 wide a 102 apart */
 html.amiga:not(.am-old) .win.am-walert.am-wask3 { width: calc(368 * var(--u)); height: calc(113 * var(--v)); margin-top: calc(-1 * var(--v)); } /* (at row 71: (256 - 113) / 2 rounded down, where the grid's centring puts it on 71.5) */
 html.amiga:not(.am-old) .am-wask3 .am-atext { width: calc(276 * var(--u)); height: calc(47 * var(--v)); }

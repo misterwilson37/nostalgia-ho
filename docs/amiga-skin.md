@@ -168,6 +168,22 @@ The German 2.0 (FS-UAE, Kickstart 2.04) with `CLSF-written-by-the-remake.HO!` op
   pointer. The 2.0 has no "Comp 0": its routine (`FUN_00123a8c`) lists every entry of the player list with its name and its level
   (header +0x2fa), the computers' too ("Alex  Normal" over "Rover  Normal"); the 2.1 keeps "Comp 0" with no level. Also fixed: the 2.0's
   old bar here; the level a pixel nearer (x 291 with the window at 138) and the "Computerintelligenz" line a row higher, in both.
+- **Zug Ende in 2000** (`alone20.png`): the 2.0 asks "Wollen Sie alleine spielen?" (string 37; the 2.1's "Do you want to play alone
+  or wait for other humans to join?"), which the remake never asked in the Amiga looks. The End Turn (`thunk_FUN_0010913c`) asks it once
+  every human has ended 2000 (`FUN_001098b8`), while the header's +0xc is -1, with fewer than 20 players and fewer than two humans; Ja sets
+  +0xc to 0 and works the turn out, Nein leaves it -1, so no turn runs and Zug Ende asks again (as the DOS look's Wait). Now asked in the
+  Amiga ruleset (`playAloneAsk`, the answer kept as `G.alone20`, as the DOS look keeps it). Its window is the requester of kind 0, the
+  Close question's with two buttons, sized from its text (`FUN_001079f8`; `askSize`): the window the widest line and 113 by 100 and 13
+  for each line more, the text box the line and 21, every button the widest label and 30, centred on the screen rounded down. The same
+  in every pixel but 3 (two of the frame's corners and one of Nein's ring, at this window's odd x 187; the Close question sits at an even
+  x). The 2.1's two-line question is sized by the same rule and **not yet seen** on the emulator.
+- **Spielervergleich in 2010** (`compare2010.png`, after Ja): the same in every pixel. Fixed: the axes a column right and a row lower
+  (x 86, row 176 of the screen), the ticks across them, the rank words a column off their tick, the names a row under the ticks on whole
+  pixels (each at its tick less 1 and half its width rounded up), the face's row rounded down (a tie of two 46 rows down); and Schiffe is
+  the ships' strength (CalcShipPower, `HO.compareInfo`), not their count: Rover's 3 Storms (582) over the computer's 7 one-ship fleets
+  (91), the file's own figures (`CLSF-2010-by-the-original.HO!`). The 2.1's chart is drawn by the same rules, not seen with years.
+  The original's 2010 differs from the remake's in its dice only (population +532 against +520 at a full home; this copy's dice
+  aren't pinned).
 
 ## Aufteilen der Schiffe on the emulator (25 Dec 2026)
 
