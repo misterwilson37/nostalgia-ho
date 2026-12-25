@@ -45,7 +45,7 @@ function chunks(b) {
         // (the last whole word of a length that is a multiple of four is left plain, any other's is ciphered; Windows' blocks are all multiples of 32, so the same rule. It had been told by its look, which failed
         // when a view's last word held a fleet at the last star: DOS 2.0's own turns, 24 Dec 2026. A galaxy isn't rounded up by Windows, so its last letters tell)
         if (end >= 4 && tag !== 'GLX') { if (d.length % 4) flip(end - 4); }
-        else if (end >= 4 && tag === 'GLX' && d.subarray(end - 4, end).some(x => x > 0 && x < 32 || x > 126)) flip(end - 4);
+        else if (end >= 4 && tag === 'GLX' && d.subarray(end - 4, end).some(x => x > 0 && x < 32 || x > 126)) { flip(end - 4); Object.defineProperty(out, 'glxWin', { value: true }); } // (glxWin: Windows began the galaxy)
       }
       out[tag + id] = d;
     }

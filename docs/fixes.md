@@ -294,7 +294,7 @@ The program's own credits read "Version 2.0.1" (string 672), so its patch is 2.0
 15. **`lastName`: the last name of every list never comes up** (added 24 Dec 2026, Jake: "Patch may as well fix the name bug"). DOS and Windows only (`only: 'dos'`: Mac 2.0.1 and the Amiga copy this list without it;
    3.0.1 and 4.0.5 have lists of their own). The programs draw up to one less than there are: no Walter, Anne, Enterprise, Nightmare, Hardy or Berry. *Fix:* `namesFile` (`js/engine.js`) draws from the whole list.
 16. **`dosFile`: Windows misreads the end of a DOS file** (added 24 Dec 2026, at Jake's ask). The Windows look only; what it loses is in `docs/dos20-findings.md`. *Fix:* the file is read as DOS wrote it. Opening a DOS file
-   that loses something there asks each time: as the original did, read right, or in DOS's own look (`dosInWindows` in `js/skins/classic/ui.js`, `asWindows` and `dosLoses` in `js/ho2-write.js`); New Game's patch box decides which comes first.
+   (or, since 25 Dec 2026, one a DOS and a Windows PC have both written in) that loses something there asks each time: as the original did, read right, or in DOS's own look (`dosInWindows` in `js/skins/classic/ui.js`, `asWindows` and `dosLoses` in `js/ho2-write.js`); New Game's patch box decides which comes first.
 17. **`starve32`: a big colony in debt loses nearly everybody** (24 Dec 2026). As 1.2's (the turn's economy). The people an underfunded colony can still keep are its people times the money it was
    given, over what it needs; the product is taken in 32 bits, so past 2,147,483,647 it wraps and the colony is left with a few thousand, or none, where it could have kept most.
    Seen in the running 1.2F, 2.0.1, DOS 2.0, Windows 2.0 and Amiga 2.1 (274,000 people left as about 15,700). *Fix:* the product isn't cut (`js/rules-dos.js` `economy20`). 1.0 is left without the fault: there is no program of it to say.
@@ -499,10 +499,10 @@ that first entry it changes nothing.)
 
 0. **`autoOpens`: a game saved on Auto Play waits for you** (Jake, 24 Dec 2026). The player's state in the file's header (+0x2b8: 3 or 2) sets
    `PollNextTurn` @12112c going as the game opens (seen in the program). *Fix:* the Auto Play window opens first, showing the choice; OK plays on (`resumeAuto` in `js/skins/classic/ui.js`).
-0. **`keptSort`: the sorted planet list isn't always kept** (Jake, 23 Dec 2026; Windows 4.0.5 too). `OpenPlayer @1206be` (4.0.5 @e000c, Windows
+0. **`keptSort`: the sorted planet list isn't always kept** (Jake, 23 Dec 2026). `OpenPlayer @1206be` (4.0.5 @e000c, Windows
    FUN_00480291) sorts the list after clearing the "something to save" flag, so a turn without an order is played from the old, unsorted list. *Fix:* the turn uses the
-   list as shown (`js/rules-301.js` `turnFrom`). 24 Dec 2026: Windows 4.0.5 only for a turn you end yourself, without a time limit (FUN_0047f76e writes the player when
-   the computer has played the turn or there is a limit); the Mac's 4.0.1 and 4.0.5 write it at every End Turn (@e0920), so they never had this and the Mac's patch no longer lists it. Choosing Auto Play is no order (3.0.1's ChangeAutoPlay @1217ea).
+   list as shown (`js/rules-301.js` `turnFrom`). 25 Dec 2026: 3.0.1 only. 4.0.x writes the player at every End Turn (the Mac's @e0920; Windows' FUN_0047f76e
+   by FUN_00486c0c, seen in the program with a turn ended by hand and no order given), so it never had this, and its patches don't list it. Choosing Auto Play is no order (3.0.1's ChangeAutoPlay @1217ea).
 1. **`skip2010`: the computers skip 2010 on Spiral and Cluster maps.** `DoComputerTurn`
    does nothing while galaxy +0x10 is set (@9002a-9003a); `CreateGalaxy @f0004` sets it for
    those styles so the map is laid out in 2010, and nothing clears it before the

@@ -1852,7 +1852,7 @@ T.youWonLayout = (kind, Y, done) => {
   dl.by[1161].textContent = Y.text || dl.by[1161].textContent; dl.by[1161].classList.add('ml');
   const im = a.IMG['w95:b' + (kind === 'lost' ? 3010 : 3000)], pc = dl.by[1160];
   if (im && im.src) { pc.style.background = `#000 url("${im.src}") center / contain no-repeat`; pc.style.imageRendering = 'pixelated'; } // (on black: shots 295, 323)
-  dl.by[1].addEventListener('click', () => a.closeModal());
+  dl.by[1].dataset.ends = 1; dl.by[1].addEventListener('click', () => a.closeModal());
   a.modal('', dl.el, { cls: dlgCls(dl), sticky: true, label: kind === 'lost' ? 'You lost' : 'You won', onClose: done });
   return true;
 };

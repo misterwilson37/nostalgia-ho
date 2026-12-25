@@ -40,6 +40,8 @@ const SETS = {
   // two people in one game of 2.0 on two machines (net3: orders of their own, `o` being the file with both people's; the rest End Turn or Auto Play)
   mac20n: { what: 'Mac 2.0.1, on a network', pack: 'audit/mac-2.0.1/network-2026-12-24/saves.tar.xz', tool: 'save-compare-20.js', turns: 63, games: of20 },
   dosn: { what: 'DOS 2.0, on a network', pack: 'audit/dos-2.0.1/network-2026-12-24/saves.tar.xz', tool: 'save-compare-20.js', turns: 23, games: of20 },
+  // (one game on a DOS PC and a Windows PC. Windows worked out mxtwo's 2140, and its misreading took a computer's home world; every turn of the others is DOS's or the same by either)
+  pc20n: { what: 'DOS and Windows 2.0 in one game', pack: 'audit/win-2.0/network-dos-2026-12-25/saves.tar.xz', tool: 'save-compare-20.js', turns: 37, games: (d) => of20(d).map(g => Object.assign(g, { opts: { mxtwo: ['--win=Scout', '--windows=2140'], mxtoo: ['--win=Rider'] }[g.name.split('-')[0]] || ['--win=Scout'] })) },
   win20n: { what: 'Windows 2.0, on a network', pack: 'audit/win-2.0/network-2026-12-24/saves.tar.xz', tool: 'save-compare-20.js', turns: 23, games: of20 },
   // the German Amiga 2.0 (audit/game-files-20/README.md; loose files), and two people in one game on two Amigas
   amiga: { what: 'Amiga 2.0', pack: 'audit/game-files-20/pinned-16384', tool: 'save-compare-amiga.js', turns: 17, games: (d) => Object.entries(byYear(d, /^(\w+)-(\d{4})()\.HO!$/)).map(([name, g]) => Object.assign(g, { name, F: 16384, opts: ['--lang=de'] })) },

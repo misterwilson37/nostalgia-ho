@@ -552,22 +552,22 @@ missing, rather than claim it. Mac 1.0 (`10`) is 1.2's ruleset copied (js/rules-
 | original | `fleetsInOrder` | the fleets arrive in the order they were made | not read: found in Mac 3.0.1 (`docs/status-301.md`, 23 Dec 2026), not yet looked for in this version |
 | original | `joinKeepsFuel` | a ship that joins a fleet fills the whole fleet's fuel | not read: found in Mac 3.0.1 (`docs/status-301.md`, 23 Dec 2026), not yet looked for in this version |
 | original | `surrenderInPass1` | a player who has just surrendered gets no first pass (no research, no scrapping of its own) | not read: found in Mac 3.0.1 (`docs/status-301.md`, 23 Dec 2026), not yet looked for in this version |
-| original | `turnFrom` | the turn is played from the planet list as it is shown | not read: found in 3.0.1 and 4.0.5 (`docs/status-301.md`, 23 Dec 2026), not yet looked for in this version |
+| original | `turnFrom` | the turn is played from the planet list as it is shown | not read: found in 3.0.1 (`docs/status-301.md`, 23 Dec 2026; 4.0.x keeps the sorted list at every End Turn), not yet looked for in this version |
 | palm | `battlesByStar` | the battles go in the order the fleets reached their stars | not read: found in Mac 3.0.1 (`docs/status-301.md`, 23 Dec 2026), not yet looked for in this version |
 | palm | `fleetsInOrder` | the fleets arrive in the order they were made | not read: found in Mac 3.0.1 (`docs/status-301.md`, 23 Dec 2026), not yet looked for in this version |
 | palm | `joinKeepsFuel` | a ship that joins a fleet fills the whole fleet's fuel | not read: found in Mac 3.0.1 (`docs/status-301.md`, 23 Dec 2026), not yet looked for in this version |
 | palm | `surrenderInPass1` | a player who has just surrendered gets no first pass (no research, no scrapping of its own) | not read: found in Mac 3.0.1 (`docs/status-301.md`, 23 Dec 2026), not yet looked for in this version |
-| palm | `turnFrom` | the turn is played from the planet list as it is shown | not read: found in 3.0.1 and 4.0.5 (`docs/status-301.md`, 23 Dec 2026), not yet looked for in this version |
+| palm | `turnFrom` | the turn is played from the planet list as it is shown | not read: found in 3.0.1 (`docs/status-301.md`, 23 Dec 2026; 4.0.x keeps the sorted list at every End Turn), not yet looked for in this version |
 | ios | `battlesByStar` | the battles go in the order the fleets reached their stars | not read: found in Mac 3.0.1 (`docs/status-301.md`, 23 Dec 2026), not yet looked for in this version |
 | ios | `fleetsInOrder` | the fleets arrive in the order they were made | not read: found in Mac 3.0.1 (`docs/status-301.md`, 23 Dec 2026), not yet looked for in this version |
 | ios | `joinKeepsFuel` | a ship that joins a fleet fills the whole fleet's fuel | not read: found in Mac 3.0.1 (`docs/status-301.md`, 23 Dec 2026), not yet looked for in this version |
 | ios | `surrenderInPass1` | a player who has just surrendered gets no first pass (no research, no scrapping of its own) | not read: found in Mac 3.0.1 (`docs/status-301.md`, 23 Dec 2026), not yet looked for in this version |
-| ios | `turnFrom` | the turn is played from the planet list as it is shown | not read: found in 3.0.1 and 4.0.5 (`docs/status-301.md`, 23 Dec 2026), not yet looked for in this version |
+| ios | `turnFrom` | the turn is played from the planet list as it is shown | not read: found in 3.0.1 (`docs/status-301.md`, 23 Dec 2026; 4.0.x keeps the sorted list at every End Turn), not yet looked for in this version |
 | android | `battlesByStar` | the battles go in the order the fleets reached their stars | not read: found in Mac 3.0.1 (`docs/status-301.md`, 23 Dec 2026), not yet looked for in this version |
 | android | `fleetsInOrder` | the fleets arrive in the order they were made | not read: found in Mac 3.0.1 (`docs/status-301.md`, 23 Dec 2026), not yet looked for in this version |
 | android | `joinKeepsFuel` | a ship that joins a fleet fills the whole fleet's fuel | not read: found in Mac 3.0.1 (`docs/status-301.md`, 23 Dec 2026), not yet looked for in this version |
 | android | `surrenderInPass1` | a player who has just surrendered gets no first pass (no research, no scrapping of its own) | not read: found in Mac 3.0.1 (`docs/status-301.md`, 23 Dec 2026), not yet looked for in this version |
-| android | `turnFrom` | the turn is played from the planet list as it is shown | not read: found in 3.0.1 and 4.0.5 (`docs/status-301.md`, 23 Dec 2026), not yet looked for in this version |
+| android | `turnFrom` | the turn is played from the planet list as it is shown | not read: found in 3.0.1 (`docs/status-301.md`, 23 Dec 2026; 4.0.x keeps the sorted list at every End Turn), not yet looked for in this version |
 
 ## Settled from the versions' code (October 2026)
 

@@ -2694,8 +2694,6 @@ E.registerRules('405', Object.assign({}, D, {
       text: 'Windows 4.0.5 opened a game saved by the Mac’s 4.0.5, but not its History file, which has its numbers the other way round, so it began an empty one: the earlier battles couldn’t be reviewed, or a later battle came up in their place, and Graph History started again. The patch reads the History file too.' },
     { id: 'keptStarNames', title: 'Every star a winner named is in the next galaxies',
       text: 'The names winners gave stars were numbered one place late when a new galaxy was made: the first became “Hope”, the program’s own 191st name, and the last one named was never used. The patch puts every kept name in.' },
-    { id: 'keptSort', title: 'The planet list you see is the one the turn uses',
-      text: 'With Automatically Sort Planet List on, the list was sorted as your turn opened, but the sorted list was saved only if you gave an order that turn. If you gave none, the turn went by the old, unsorted list. The patch always uses the list as it is shown.' },
     { id: 'poorestOut', title: 'Players who are out don’t count as the poorest',
       text: 'A computer looking for the poorest and richest players skipped players who were out by a mark they no longer had, so an out player (with no money) usually counted as the poorest, and a computer was seldom “far the poorest”. The patch leaves out players who are out, as 3.0.1 and 5.0.5 do.' },
     { id: 'designs30', title: 'With 30 designs, the computers keep last turn’s designs',
@@ -2934,8 +2932,9 @@ E.registerRules('405', Object.assign({}, D, {
   // fleets, routes and colonies
   fleetFor, shipsAdded, builtAt, yardRoom, route, path301: path405, path405, givePath, settle, colOrder, abandon, evacuate: evacuate405, dragShare, flagScrap, flagScrapDesign, newDesign, fleetList, placeFleet,
   terraLeft: (G, p, s) => bars(s)[0] !== -1, bars, setBars, slots301: slots, sortSlots301, openPlayer: (...a) => R301().openPlayer(...a), noteOrders: (...a) => R301().noteOrders(...a), turnFrom: (...a) => R301().turnFrom(...a),
+  okAfter: { secs: 300, ends: true }, // (a battle's result, the radical cards, You Won and You Lost take OK by themselves: js/skins/classic/ui.js)
   autoTimed: true, // (Auto Play waits for a window, and answers a battle's result and the radical cards itself: js/skins/classic/ui.js runAutoPlay)
-  keepsSort: (G, p) => !!p.auto || G.opts.timeLimit > 0, // (FUN_0047f76e: the player is written, the sorted planet list too; js/rules-301.js openPlayer)
+  keepsSort: () => true, // (every End Turn hands the whole player over, the sorted planet list too: FUN_0047f76e packs it with FUN_00486c0c and FUN_00473550 stores it; seen in the program, 25 Dec 2026)
   colSlots, share20, keyPm, setKeyPm, giveBarPercent,
   // diplomacy and the end of the game (engine hooks): surrenders before pass 1,
   // the rest in pass 2

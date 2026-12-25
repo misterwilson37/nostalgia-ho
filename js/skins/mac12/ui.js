@@ -2835,7 +2835,7 @@ function youWon405(kind, Y, done) {
   const close = () => { back.remove(); if (done) done(); };
   const back = el('div', { class: 'scrim', onkeydown: (e) => { if (e.key === 'Escape' || e.key === 'Enter') { e.stopPropagation(); close(); } } },
     el('div', { class: 'win small alert notitle mac12 dl20w', role: 'alertdialog', 'aria-modal': 'true', 'aria-label': Y.text },
-      dlog20(226, 262, el('button', { type: 'button', class: 'ok20 def20', style: at20(won ? [220, 92, 240, 150] : [220, 80, 240, 151]) + ';min-width:0;padding:0', onclick: close }, raw('span', won ? 'OK' : 'Oh, well…')),
+      dlog20(226, 262, el('button', { type: 'button', 'data-ends': 1, class: 'ok20 def20', style: at20(won ? [220, 92, 240, 150] : [220, 80, 240, 151]) + ';min-width:0;padding:0', onclick: close }, raw('span', won ? 'OK' : 'Oh, well…')),
         txt20(won ? 'Congratulations! You have conquered the galaxy!' : 'Unfortunately, you have been eliminated from the game…', won ? [13, 13, 49, 215] : [13, 13, 47, 222]),
         im ? el('img', { src: im.src, alt: '', style: at20(won ? [52, 39, 203, 188] : [52, 39, 204, 188]) + ';image-rendering:pixelated' }) : null)));
   document.body.append(back); back.querySelector('button').focus();
@@ -5997,7 +5997,7 @@ if (V3) {
     ...(V4 ? { youWonLayout: (kind, Y, done) => (own() && G() ? youWon405(kind, Y, done) : false), nameStarLayout, confirm: (text, yes, labels) => (own() && /armageddon|losing big time|sissy way|ultimate feeling|laughing matter|really late|not launching/.test(String(text)) ? armAsk405(text, yes, labels) : false) } : {}),
     // (3.0.1: the Armageddon alerts and Name a Star are 4.0.5's (ALRT 3240-3255, DLOG 4050: the same items and sizes, audit dialogs-301.tsv);
     // You Won and You Lost 2.0.1's ALRT 5040 / 5050 and their colour twins (Jake's shots 149-195))
-    ...(V3 ? { nameStarLayout, youWonLayout: (kind, Y, done) => { if (!own() || !G()) return false; alertById20(String((kind === 'won' ? 5040 : 5050) + (COLOUR3 ? 1 : 0)), [Y.text], Y.ok, done); return true; },
+    ...(V3 ? { nameStarLayout, youWonLayout: (kind, Y, done) => { if (!own() || !G()) return false; alertById20(String((kind === 'won' ? 5040 : 5050) + (COLOUR3 ? 1 : 0)), [Y.text], Y.ok, done).querySelector('button').dataset.ends = 1; return true; },
       // the page's own alerts (a battle whose record is gone, a turn already ended) are the program's StandardAlert, picture and all; words that don't fit its text keep the plain window
       alertBox: (paras) => { if (!G()) return null; const b = std301(paras.join('\n')), t = b.querySelector('.dt20'); if (t && t.scrollHeight > t.clientHeight + 1) { b.remove(); return null; } b.setAttribute('translate', 'no'); return b; },
       // (3.0.1's FollowPathDrag, before @151aa0: ALRT 3330 the first time in a session a fleet is dragged out of its reach, the flag DAT_00eff3c8; after that the
