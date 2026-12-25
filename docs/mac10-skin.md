@@ -305,3 +305,13 @@ What was drawn that day ("Drawn for it, 17 December 2026" above), each looked at
   Message, Surrender and Rank history with the 1.0 faces and the tin star (Playwright screenshots, 1100 x 800).
 - `tools/real-play.js --skin=mac10 --rules=405,original --size=desktop`: 2 of 2 passed, with the warnings it gave before 17 Dec;
   `tools/ui-lang-audit.js mac10`: all five languages ok.
+
+## The bars by keys (25 Dec 2026, CROSSOVER 38)
+
+The Budget, Planet and Tech Spending windows' bars, drawn on canvases, can now be reached with Tab and moved with the arrows (a twentieth
+of a bar at a press; Page Up and Down scroll the Budget Window's colonies). They are the remake's own, as the 3.0.1 looks' `keyBars301`: a
+slider over each bar (`js/skins/mac10/ten.js`, `keys10`), seen only as the ring round the one with the keyboard. A press is handed to the
+window's own drag code at the bar's new place, so the share is set by the same rule as a drag. Checked: `tools/menu-keys-check.js
+--only='^mac10$'` ok (10 bars); a key test in Chromium moved Range 20 to 38, Savings 0 to 10 and Mining 20 to 32, the keyboard kept each
+time, the windows drawn as before (looked at); `tools/real-play.js --skin=mac10 --rules=10 --size=desktop` passed. Not tested: Firefox; a
+screen reader.

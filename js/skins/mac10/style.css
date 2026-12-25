@@ -87,3 +87,9 @@ html.mac10lay .scrim:has(> .win.remake12) { background: none; backdrop-filter: n
 html.mac10lay .ranks12 img.rkpic { content: url("../../../assets/skins/mac10/sprites/m10badge.png"); width: 128px; height: 128px; image-rendering: pixelated; filter: none; }
 html.mac10lay .hpic.master img { content: url("../../../assets/skins/mac10/sprites/m10badge.png"); width: 40px; height: 40px; image-rendering: pixelated; filter: none; background: none; }
 html.mac10lay .hpic.master { background: none; }
+
+/* the bars without a mouse (ten.js keys10): a slider over each bar, seen only as the ring round the one with the keyboard */
+.kw10 { position: relative; line-height: 0; }
+.kw10 > canvas { display: block; }
+.kb10 { position: absolute; pointer-events: none; outline: none; background: none; }
+.kb10:focus-visible { outline: 2px solid #000; outline-offset: 0; }

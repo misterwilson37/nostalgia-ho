@@ -107,6 +107,35 @@ window.HOMAC10_BUILD = (K) => {
   // ---------- the windows ----------
   // a windoid: 1.2's title bar (11 rows dotted round a close box, no title: the figures on pp. 7-18 have the same) over its body; the close box
   // closes it (the Windows menu opens it again)
+  // The bars without a mouse (the remake's own, as the 3.0.1 looks' keyBars301 in js/skins/mac12/ui.js; nothing to see but the ring round the
+  // one that has the keyboard; 25 Dec 2026, CROSSOVER 38): a slider over each bar a window's canvas lists in its data-bars, which a screen
+  // reader speaks. An arrow presses the bar a twentieth of its length further on and lets go there, so the window's own drag code sets it,
+  // by the program's rule for a drag, and the game is saved and drawn afresh; the bar keeps the keyboard. page(d): Page Up and Down, where
+  // more bars than show (the Budget Window's colonies).
+  function keys10(c, id, page) {
+    const L = JSON.parse(c.dataset.bars || '[]'); if (!L.length) return c;
+    const W = +c.dataset.w, H1 = +c.dataset.h, a = A(), wrap = a.el('div', { class: 'kw10' }, c);
+    const back = (i) => requestAnimationFrame(() => { const all = document.querySelectorAll(`[data-kbar10^="${id}:"]`), n = document.querySelector(`[data-kbar10="${id}:${i}"]`) || all[all.length - 1]; if (n) n.focus({ preventScroll: true }); });
+    L.forEach((b, i) => {
+      const pct = Math.round(b.frac * 100), n = a.el('div', { class: 'kb10', role: 'slider', tabindex: 0, 'data-kbar10': id + ':' + i, 'aria-label': b.label, 'aria-valuemin': 0, 'aria-valuemax': 100, 'aria-valuenow': pct, 'aria-valuetext': pct + '%', 'aria-orientation': b.vert ? 'vertical' : 'horizontal',
+        style: `left:${100 * (b.x - 2) / W}%;top:${100 * (b.y - 2) / H1}%;width:${100 * (b.w + 4) / W}%;height:${100 * (b.h + 4) / H1}%` });
+      n.addEventListener('keydown', (e) => {
+        if (e.ctrlKey || e.metaKey || e.altKey) return;
+        const d = { ArrowRight: 0.05, ArrowUp: 0.05, ArrowLeft: -0.05, ArrowDown: -0.05 }[e.key], pg = { PageDown: 1, PageUp: -1 }[e.key];
+        if (pg && page) { e.preventDefault(); e.stopPropagation(); page(pg); a.renderPanel(); back(i); return; }
+        if (d == null) return;
+        e.preventDefault(); e.stopPropagation();
+        const f = Math.max(0, Math.min(1, b.frac + d)), cv = wrap.querySelector('canvas') || c, r = cv.getBoundingClientRect();
+        // (the Budget Window's bars start a pixel right of its axis, from which it measures; the vertical bars measure from the top, floored)
+        const h = b.vert ? b.x + b.w / 2 : b.x - 1 + f * b.w, v = b.vert ? b.y + b.h * (1 - f) + 0.01 : b.y + b.h / 2;
+        const at = { clientX: r.left + h * r.width / W, clientY: r.top + v * r.height / H1, bubbles: true, button: 0, buttons: 1, isPrimary: true, pointerId: 1 };
+        cv.dispatchEvent(new PointerEvent('pointerdown', at)); window.dispatchEvent(new PointerEvent('pointerup', Object.assign({}, at, { buttons: 0 })));
+        back(i);
+      });
+      wrap.append(n);
+    });
+    return wrap;
+  }
   function windoid(key, w, body, label) {
     const a = A(), tb = K.titleBar12(w);
     tb.addEventListener('click', (e) => { const r = tb.getBoundingClientRect(), x = (e.clientX - r.left) * w / r.width; if (x >= 5 && x <= 16) { closed.add(key); saveClosed(); redraw(); } });
@@ -195,6 +224,7 @@ window.HOMAC10_BUILD = (K) => {
   function planet10() {
     const a = A(), g = G(), p = a.me(), s = a.UI.sel != null ? g.stars[a.UI.sel] : null, Wd = 247, HT = 105;
     const q = K.qdCanvas(Wd, HT, s ? s.name : 'Planet Window');
+    q.c.dataset.w = String(Wd); q.c.dataset.h = String(HT);
     q.c.dataset.help = 'planet';
     if (!s) return q.c;
     const k = H().know(g, p, s.id), mineS = s.owner === ME();
@@ -284,6 +314,7 @@ window.HOMAC10_BUILD = (K) => {
     const keys = ['range', 'speed', 'weapons', 'shields', 'mini'].concat(rad ? ['radical'] : []), names = ['Range', 'Speed', 'Weapons', 'Defense', 'Mini'].concat(rad ? ['Radical'] : []);
     const geo = rad ? { b: 14, g: 8 } : null, step = rad ? 22 : 27, bx = rad ? 104 : 105, bw = rad ? 14 : 18;
     const q = K.qdCanvas(Wd, HT, 'Tech Spending Window');
+    q.c.dataset.w = String(Wd); q.c.dataset.h = String(HT);
     q.c.dataset.help = 'tech';
     const toPix = (v) => Math.trunc(50 * sc.toX(v)), fromPix = (px) => sc.toValue(px / 50);
     const vals = () => { const t = keys.reduce((s, k) => s + (p.talloc[k] || 0), 0) || 1; return keys.map(k => Math.round(1000 * (p.talloc[k] || 0) / t)); };
@@ -531,7 +562,7 @@ window.HOMAC10_BUILD = (K) => {
     PB = B;
     de.classList.add('mac10lay'); de.classList.toggle('mac10help', shown('help'));
     panel.innerHTML = '';
-    panel.append(windoid('budget', 283, budget10(), 'Budget Window'), windoid('planet', 247, planet10(), 'Planet Window'), windoid('fleet', 247, fleet10(), 'Fleet Window'), windoid('tech', 245, tech10(), 'Tech Spending Window'), windoid('help', 174, help10(), 'Help Window'));
+    panel.append(windoid('budget', 283, keys10(budget10(), 'budget', (d) => { BTOP += d * 6; }), 'Budget Window'), windoid('planet', 247, keys10(planet10(), 'planet'), 'Planet Window'), windoid('fleet', 247, fleet10(), 'Fleet Window'), windoid('tech', 245, keys10(tech10(), 'tech'), 'Tech Spending Window'), windoid('help', 174, help10(), 'Help Window'));
     let low = document.getElementById('low10');
     if (!low) { low = el('div', { id: 'low10' }); const m = document.getElementById('main'); if (m) m.append(low); }
     low.innerHTML = '';
