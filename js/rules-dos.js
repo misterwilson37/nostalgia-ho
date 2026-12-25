@@ -881,6 +881,13 @@ function refightDuel(G, R, lim) {
   return r;
 }
 
+// rs.reviewOld: a battle older than the last 60 kept with every shot (js/engine.js G.oldDuels), fought again from its record, as the programs' Review does. 5.0.5's, inherited, threw
+// on this family's records. The Amiga's review is fought with 4 groups, but with the patch as the turn's duel was (js/rules-amiga.js reviewBattle). 3.0.1 and 4.0.5 have their own.
+function reviewOld20(G, id) {
+  const r = (G.oldDuels || []).find(x => x.id === id && x.re && x.re.ships); if (!r) return null;
+  return refightDuel(G, r, E.rules(G).battleRefight && !E.fixed(G, 'battleGroups') ? 4 : r.re.lim != null ? r.re.lim : 5);
+}
+
 // ---------- what a player learns from a battle (FUN_1018_260b) ----------
 // CONFIRMED (FUN_1018_260b, Mac 1.2's MakeResultMessages @d2828, the same
 // routine): each player's knowledge of a star holds the year of the last
@@ -2638,6 +2645,7 @@ E.registerRules('dos', Object.assign({}, O, {
   // the battle window in another language (js/languages.js)
   battlePanel20, describe20, fleetDesc20At, refightDuel, metalDef20, macRand, findRoute: route,
   duelSeed: 'pc', // (battle, above; each ruleset built on this one says for itself)
+  reviewOld: reviewOld20,
   // the fleets' words in the reports and rows (MakeFleetDescription, above)
   fleetDesc: FLEET20.fleetDesc, shipsDesc: FLEET20.shipsDesc,
   // not in 2.0 (CONFIRMED: no text or code for them)
