@@ -6657,9 +6657,9 @@ function openSavedGames(id) {
   const S = screensOf(id) || {}, L = savedGames(id);
   const fileIn = el('input', { type: 'file', multiple: true, hidden: true, onchange: (e) => {
     const f = [...e.target.files]; if (!f.length) return;
-    gameFile(f, (t, old) => { if (old) return importPlain(t, old); withUnlocked(t, (t) => { try { HO.load(t); } catch (x) { toast('That file isn’t a saved game this remake can read.'); return; } localStorage.setItem('ho5.save', t); closeScreen(); continueGame(); }); });
+    gameFile(f, (t, old) => { if (old) return importPlain(t, old); withUnlocked(t, (t) => { try { HO.load(t); } catch (x) { toast('That file isn’t a saved game this remake can read.'); return; } if (!putGame(t)) return; closeScreen(); continueGame(); }); });
   } });
-  const open = (g) => { if (G) save(); localStorage.setItem('ho5.save', g.data); closeScreen(); continueGame(); };
+  const open = (g) => { if (G) save(); if (!putGame(g.data)) return; closeScreen(); continueGame(); };
   const download = (g) => {
     const a = el('a', { href: URL.createObjectURL(new Blob([g.data], { type: 'application/json' })), download: `${g.galaxy} ${g.year}.hogame`.replace(/[\\/:*?"<>|]+/g, '-') });
     document.body.append(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 1000);
@@ -6871,9 +6871,14 @@ if (CLOUD) CLOUD.onSaveProblem = (t) => toast(t);
 function openGameText(t, when) {
   try { HO.load(t); } catch (x) { toast('That saved game can’t be read by this version of the remake.'); return false; }
   if (G) save();
-  localStorage.setItem('ho5.save', t); lsSet('ho5.save.when', String(when || Date.now()));
+  if (!putGame(t, when)) return false;
   closeModal(); closeScreen(); continueGame();
   return true;
+}
+// a game's text put in the browser as the one Continue opens. False, and said, when the browser has no room for it: the game on the screen stays (25 Dec 2026: the refusal had come up as a fault of the remake's)
+function putGame(t, when) {
+  try { localStorage.setItem('ho5.save', t); } catch (e) { toast('There’s no room left in this browser for another saved game. Delete one in Saved Games.'); return false; }
+  lsSet('ho5.save.when', String(when || Date.now())); return true;
 }
 const gameFileName = (g) => `${g.galaxy || 'Spaceward Ho'} ${g.year}.hogame`.replace(/[\\/:*?"<>|]+/g, '-');
 // Optional password on an exported file (off unless the player turns it on;
@@ -7054,7 +7059,7 @@ function importPlain(t, old) { // (old: the original program it was saved by, a 
   const own = (F) => { // the game kept as the one to go on with, in the other skin (or its other look)
     g.opts.os = F[2]; t = HO.save(g);
     if (window.HOSKINS.current === F[1]) return open();
-    if (G) save(); G = null; localStorage.setItem('ho5.save', t); lsSet('ho5.save.when', String(Date.now())); window.HOSKINS.switchTo(F[1], F[2]);
+    if (G) save(); if (!putGame(t)) return; G = null; window.HOSKINS.switchTo(F[1], F[2]);
   };
   const open = () => {
     if (openGameText(t) && !old) toast(online ? 'This was an online game. It opens here as a local game, every player on this computer: nothing done in it reaches the online game.' : 'The imported game is open.');
@@ -8206,12 +8211,26 @@ let NOTKEPT = null; // { at: the turn it was said for, json: the game as last re
 function notKept(json) {
   const at = G.gameId + ':' + G.turn + ':' + G.year; if (G.online) return;
   if (NOTKEPT && NOTKEPT.at === at) { NOTKEPT.json = json; return; }
-  const n = NOTKEPT = { at, json }, g = { galaxy: G.opts && G.opts.galaxy, player: (me() || {}).name, year: G.year };
-  for (const d of document.querySelectorAll('.toast.notkept')) d.remove();
-  const d = el('div', { class: 'toast notkept', role: 'alert' }, el('div', null, 'This browser has no room left, so the game isn’t being saved. Keep it as a file (Import a game… brings it back), or delete a saved game.'),
-    el('div', { class: 'btns right' }, el('button', { type: 'button', onclick: () => { downloadText(n.json, gameFileName(g)); d.remove(); } }, 'Download the saved game'), el('button', { type: 'button', class: 'quiet', onclick: () => d.remove() }, 'Close')));
+  const n = NOTKEPT = { at, json };
+  keepBox('notkept', 'This browser has no room left, so the game isn’t being saved. Keep it as a file (Import a game… brings it back), or delete a saved game.', () => n.json);
+}
+// a box that stays until it is answered, with the game to keep as a file (json(): its text at the click)
+function keepBox(cls, text, json) {
+  const g = { galaxy: G.opts && G.opts.galaxy, player: (me() || {}).name, year: G.year };
+  for (const d of document.querySelectorAll('.toast.' + cls)) d.remove();
+  const d = el('div', { class: 'toast ' + cls, role: 'alert' }, el('div', null, text),
+    el('div', { class: 'btns right' }, el('button', { type: 'button', onclick: () => { downloadText(json(), gameFileName(g)); d.remove(); } }, 'Download the saved game'), el('button', { type: 'button', class: 'quiet', onclick: () => d.remove() }, 'Close')));
   document.body.append(d);
 }
+// The game open in two tabs, or two games in two: each save takes the place of the other's ("ho5.save"), and only the last is there for Continue. The tab that was overwritten says so, once a game, when it is
+// looked at. Not for an online game (the server's), nor another game of a version whose Saved Games keep each one.
+let OTHERTAB = null;
+window.addEventListener('storage', (e) => {
+  if (e.key !== 'ho5.save' || !e.newValue || !G || G.online || OTHERTAB === G.gameId) return;
+  const id = (e.newValue.match(/"gameId":(\d+)/) || [])[1], S = screensOf(G.rules); if (S && S.savedGames && id && +id !== G.gameId) return;
+  const g = OTHERTAB = G.gameId, say = () => { document.removeEventListener('visibilitychange', say); if (!G || G.gameId !== g) return; const mine = HO.save(G); keepBox('othertab', 'Another tab of this browser has saved a game since this one. Only the last one saved is kept for Continue: play in one tab, or keep this one as a file (Import a game… brings it back).', () => (G && G.gameId === g ? HO.save(G) : mine)); };
+  if (document.hidden) document.addEventListener('visibilitychange', say); else say();
+});
 
 // ---------- menus ----------
 // Leaving a game for the title screen (every skin's Quit / Main Menu / Close / Exit). The originals left at once (the
