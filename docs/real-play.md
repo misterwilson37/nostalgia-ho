@@ -200,6 +200,9 @@ drawing routine that follows it). In 3.0.1 the "please wait" window takes the se
 - **Menus:** F2 goes to the menu bar and out of it; the arrows, Home, End, Return, Space, Escape and Tab do the rest. On the phones F2 opens the gear's menu; the Palm's own menus are the button after Ho!. After a click on a menu the arrows are the game's again.
 - **A menu taller than the window** scrolls: its last commands could not be reached, by the mouse either (seen in Firefox at 960 pixels: 3.0.1's and the Amiga's Ho! menus).
 - **Bars** that the shared page draws keep the keyboard after an arrow. They lost it in every look tried before the fix (classic, gemini, mac5, dos, win31, amiga, ios).
+- **Tab in Firefox** (item 40, found by one-two): once an arrow had moved a bar, Tab went round the first few and never on (Firefox goes on from the page's caret, which the redrawn panel leaves at its top).
+  `tabCaret` puts it where the keyboard is, in every look; the copies in `js/skins/mac12/ui.js` and `js/skins/dos/ui.js` are gone. Shift+Tab from the map goes to the page in the looks that have no fleet key of
+  their own too (it was the next fleet). The tool now goes from bar to bar by Tab, moving each: all looks in Chromium; w95, mac3, mac4c, mac12, classic, ios, amiga and palm in Firefox, where w95 and mac3 failed before.
 - **The map in words**, hidden, in the five languages: how many planets and whose, and the planet or fleet just selected, only as far as the player knows. Not tried with a real screen reader.
 - Checked: all 19 looks, dos also as Windows 3.1 and ios also with 3.0.1's rules, in Chromium (960 and 640 pixels high, the Palm at 960 only); Firefox: w95, mac3c, classic, mac5, dos, win31, palm, ios, amiga; WebKit: w95, mac4c. The words of the
   map: Chromium only, in mac10, mac12, mac2c, dos, win31, amiga, mac3c, w95, mac5, palm, ios, classic, gemini. `chat-check` was not run (it needs the Firebase emulators).

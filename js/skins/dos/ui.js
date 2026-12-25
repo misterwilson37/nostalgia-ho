@@ -1331,9 +1331,8 @@ const KEYON = { key: false, on: false };
 document.addEventListener('pointerdown', (e) => { if (e.isTrusted) { KEYON.key = false; KEYON.on = false; } }, true);
 document.addEventListener('keydown', (e) => { if (e.isTrusted) KEYON.key = true; }, true);
 document.addEventListener('focusin', () => { KEYON.on = KEYON.key; }, true);
-const tabPage = (e) => { const t = e.target, on = KEYON.on && t !== document.body && !(t.closest && t.closest('#msg .card')), c = on && getSelection();
-  // (Firefox's Tab goes on from the page's caret, which a panel drawn afresh leaves at its top: from the second bar it went back to the first, round and round. So the caret is put where the keyboard is)
-  if (c && c.isCollapsed) c.collapse(t, 0);
+const tabPage = (e) => { const t = e.target, on = KEYON.on && t !== document.body && !(t.closest && t.closest('#msg .card'));
+  // (where Firefox's Tab goes on from: js/skins/classic/ui.js, tabCaret)
   return e.shiftKey || on; };
 function vbarHit(x0, y0, n, pt, geo) { const BW = (geo && geo.b) || 18, GP = (geo && geo.g) || 9, i = Math.floor((pt.h - x0 - GP) / (GP + BW)), off = (pt.h - x0 - GP) - (GP + BW) * i; return i >= 0 && i < n && off >= 0 && off < BW && pt.v >= y0 - 2 && pt.v <= y0 + 52 ? i : -1; }
 function spread(vals, i, nv) {

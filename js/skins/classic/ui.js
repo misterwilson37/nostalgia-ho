@@ -8442,6 +8442,9 @@ function setupMenus(again) {
 // goes on. The keys are taken only while a menu is open or a menu's name was reached from the keyboard (byKey), so after a click on a menu the arrows are the game's again.
 // The DOS look moves its program's own highlight (.dhl, js/skins/dos/ui.js) up and down, so those keys are left to it. The Palm's own menus (drawn on its screen, after
 // the Ho! menu: js/skins/palm/screen.js) take the arrows themselves once open. The Amiga's names show while the bar has the keyboard. The phones' menu is the gear's.
+// Firefox's Tab goes on from the page's caret, not from what has the keyboard, and a panel drawn afresh leaves the caret at its top: Tab went round the first bars and
+// never on (25 Dec 2026, CROSSOVER.md item 40, found by one-two). So on the press the caret is put where the keyboard is; not in a field, nor where text is selected.
+const tabCaret = () => { const t = document.activeElement, c = getSelection(); if (t && t !== document.body && !t.isContentEditable && !/^(INPUT|SELECT|TEXTAREA|IFRAME)$/.test(t.tagName) && c && c.isCollapsed) c.collapse(t, 0); };
 let byKey = false; // (the last thing the player did was press a key, not the mouse or a finger)
 window.addEventListener('pointerdown', () => { byKey = false; }, true);
 const menuNames = () => [...document.querySelectorAll('#menubar .mbtn')].filter(b => b.getClientRects().length && getComputedStyle(b).visibility !== 'hidden');
@@ -8449,10 +8452,10 @@ const menuShut = (dd) => { dd.classList.remove('open'); if (dd.previousElementSi
 function menuGo(dd, d, first) { // (d: 1 the next command, -1 the one before; first: from the end it starts at)
   if (!dd.classList.contains('open') || dd.querySelector('.dhl')) return;
   const it = [...dd.querySelectorAll('button[role=menuitem]:not(:disabled)')].filter(b => b.getClientRects().length); if (!it.length) return;
-  const i = first ? -1 : it.indexOf(document.activeElement); it[i < 0 ? (d > 0 ? 0 : it.length - 1) : (i + d + it.length) % it.length].focus();
+  const i = first ? -1 : it.indexOf(document.activeElement); const n = it[i < 0 ? (d > 0 ? 0 : it.length - 1) : (i + d + it.length) % it.length]; n.focus(); n.scrollIntoView({ block: 'nearest' }); // (Firefox leaves one that shows in part as it is)
 }
 window.addEventListener('keydown', guard((e) => { // (the window, capturing: before the skins' keys on the map)
-  const own = byKey; byKey = true;
+  const own = byKey; byKey = true; if (e.key === 'Tab') tabCaret();
   if (e.ctrlKey || e.metaKey || e.altKey || e.shiftKey && e.key !== 'Tab' || e.isComposing || UI.modal || document.querySelector('.scrim, .ios-gscrim')) return;
   const k = e.key, dd = document.querySelector('#menubar .dropdown.open'), at = document.activeElement, names = menuNames();
   if (document.documentElement.classList.contains('palmmenuopen')) return;
@@ -8473,7 +8476,7 @@ window.addEventListener('keydown', guard((e) => { // (the window, capturing: bef
   if (dd) {
     const btn = dd.previousElementSibling, item = dd.contains(at) ? at : null, dos = !!dd.querySelector('.dhl');
     if (k === 'Escape') { take(); menuShut(dd); if (item || own) btn.focus(); return; }
-    if (k === 'Tab') { menuShut(dd); btn.focus(); e.stopImmediatePropagation(); return; } // (the browser goes on from the menu's name)
+    if (k === 'Tab') { menuShut(dd); btn.focus(); tabCaret(); e.stopImmediatePropagation(); return; } // (the browser goes on from the menu's name)
     if (k === 'ArrowLeft' || k === 'ArrowRight') { take(); const n = along(btn, k === 'ArrowRight' ? 1 : -1); if (n && n !== btn) { menuShut(dd); n.focus(); n.click(); } return; }
     if (dos) return;
     if (k === 'ArrowDown' || k === 'ArrowUp') { take(); menuGo(dd, k === 'ArrowDown' ? 1 : -1); return; }
@@ -8623,7 +8626,7 @@ window.addEventListener('keydown', guard((e) => { // (the window, in the bubblin
 const END_KEY = () => `Keyboard: Shift+T${T.endTurnKey ? ` (in the original: ${T.endTurnKey})` : ''}`;
 document.addEventListener('keydown', guard((e) => {
   if (UI.modal || !G) return;
-  if (e.key === 'Tab' && e.target === document.body) { e.preventDefault(); nextFleet(); }
+  if (e.key === 'Tab' && !e.shiftKey && e.target === document.body) { e.preventDefault(); nextFleet(); } // (Shift+Tab: the way from the map to the page's buttons and bars, as in every look)
 }));
 
 // The browser's own shortcuts. ⌘T, ⌘W, ⌘N, ⌘Q (Ctrl+T, Ctrl+W, Ctrl+N on a PC) never reach a page: the browser opens its tab or window and the game hears
