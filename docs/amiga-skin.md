@@ -157,11 +157,18 @@ organize.png`, MEGALOMARS 2000) against the remake opening the same new game:
 ## Typed chat in a later version's game (25 Dec 2026)
 
 Neither Amiga version had typed chat (`docs/archive/brief-chat.md`), so an Amiga game has none. A 5.0.5 game in this skin (and a 4.0.5 one
-online, once its rules have it) shows `js/chat.js`'s panel dressed with the program's own parts, nothing invented: shut, one of its
+online) shows `js/chat.js`'s panel dressed with the program's own parts, nothing invented: shut, one of its
 buttons with the unread count in red; open, a window as Reports is (cyan bar, close gadget, the black line under the bar, cyan sides,
 grey body, the prop gadget's dithered track and grey knob), "Send To:" as the cycle gadget with Intuition's glyph, the line as the
 program's string gadget (kind 6, the red ring while it has the cursor), Send as its buttons; at the windows' scale. The CSS is at the
 end of `js/skins/amiga/style.css`; the words are the panel's own, in the five languages.
+
+4.0.5 games, 25 Dec 2026 (after 67aa656 turned their chat on): tried online in a copy of `tools/chat-check.js --four` with amiga and
+amiga21 in two of the three browsers (10 checks ok: lines both ways, 240 characters, an empty line, the same game everywhere, the lines
+after a reload). A 4.0.5 game sends to everyone, so the row has no "Send To:". That test showed the log had no scroll arrows of the
+Amiga's own: they are now the Reports window's (`.am-prop .am-up`/`.am-down`'s pictures) on the dithered track. In that test the Amiga
+browsers played no sound for "LOL" (the 5.0.5 one played 7025); the Amiga has none of 4.0.5's chat sounds, and which sound a look
+should play for another version's chat wasn't looked into.
 
 ## The type
 
