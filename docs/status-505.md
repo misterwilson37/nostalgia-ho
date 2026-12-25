@@ -51,8 +51,8 @@ The rules are done (`coverage-505.md`), the display audit is finished (`node too
    ~~the report pictures' white edges on the bubble (5)~~ (done 16 Dec 2026: the PICTs' mask regions, `tools/extract/repmasks.py`); Connect To Server and Balloon Help dimmed (6, by choice); ~~the name field's rules
    for an existing design and Arriving In from the engine's arrival (7)~~ (done 12 Dec 2026); ~~the dressed windows' last pixels (8)~~ (done 16 Dec 2026: Send Message, Dip, Give and Surrender at their PPob places, beside shots 025-028); ~~the pause between a
    battle's rounds, not found in the code (10)~~ (none: settled 12 Dec 2026).
-3. ~~**The Mac OS X (Aqua) look** put right by Jake's captures of 5.0.5 on Mac OS X 10.4~~ (done 25 Dec 2026, item 46). It keeps its "i" (`mac505-aqua`) for what the captures don't
-   show: the Help menu (it still lists OS 9's Balloon Help), the yellow Help Tag, and the windows other than New Game, Preferences and Build Ships.
+3. ~~**The Mac OS X (Aqua) look** put right by Jake's captures of 5.0.5 on Mac OS X 10.4~~ (done 25 Dec 2026, items 46 and 47). It keeps its "i" (`mac505-aqua`) for what the captures don't
+   show: the yellow Help Tag, and the windows other than New Game, Preferences and Build Ships.
 4. **Jake's play-test issues** (`docs/issues-505-android.md`): M1, M3 and M5 settled or done; M2 answered by the code (Build
    opens on the design chosen last this game, else the newest: FUN_10099420, unit 7, as the remake does); M4 (the nameless design)
    traced in the code 30 Nov (Build with no design selected, `FUN_1005cf40`, the window's unfilled record), waiting on Jake's
@@ -360,6 +360,9 @@ The rules are done (`coverage-505.md`), the display audit is finished (`node too
     developed type already. The captures are scaled and compressed, so colours are by eye and sizes within a pixel or so. The windows not captured follow the same parts; the lists' headings there are still OS 9's.
     Two faults the captures showed, **in the OS 9 look too**: the most that can be built is a plain figure ("46"; the "<10>" of the OS 9 pictures is the resource's own placeholder, as their "$100" and "999" are), and **Range starts at 0, not 1**
     (`FUN_10099ea0`: 0 for Range and Mini, 1 for the rest; iOS's `0x1000b745c` the same; `designMin` in `js/rules-original.js`, for iOS and Android too), so a type of Range 0 can be made. German's "Geschwindigkeit:" no longer runs over its figure.
+47. **The Mac OS X look measured (25 Dec 2026;** the full-size originals, private repo `audit/mac-5.0.5/tiger-2026-12-25/raw/`, scaled to the Mac's own 1280 x 1024 and read through their colour profile: the picked ship comes out `#b5d5ff`, Aqua's own). The **Help menu**: "Spaceward Ho! Help" alone (picture 16), no Balloon Help. Read off, no longer by eye: menu bar and title bars 22 high and their shades, push buttons 21, pop-ups 17, check boxes 14, text fields 20, the grooves, knobs, lights, stripes (two and two), group boxes, the list's ring, its pick and its rows, the menus' lines and keys, Message History's title 16, the players' pop-ups at 90.
+    **New Game has a layout of its own there**: PPob 133; 233, which both looks used, is the program's "(OS9)" one. The IQ slider further right, the rest a pixel higher, the small system font at 11, the sections' lines from their titles on, grey ticks.
+    Not matched: how high the words stand (Lucida Grande isn't in the cloud session, so a stand-in was drawn); why the design list's rows are 1 shorter there than the code's arithmetic, the first 2 (as measured in picture 13, applied as measured); a ticked box in blue and a slider standing up (no picture has one).
 
 ## Where it stood (26 Nov 2026; history: `mac5` has been built since, see the units)
 

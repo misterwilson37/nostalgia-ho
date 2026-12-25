@@ -102,7 +102,7 @@ function caption() {
   const t = document.getElementById('title'); if (t) cap.insertBefore(t, cap.lastChild);
   const app = document.getElementById('app'); if (app) app.insertBefore(cap, document.getElementById('main'));
   // (the Aqua look, by Jake's captures of 5.0.5 on Tiger, 25 Dec 2026; the mark, for what they don't show, is under that look only, style.css)
-  const w = cap; inferred(w, 'mac505-aqua', 'Mac OS X’s look, by captures of 5.0.5 on Mac OS X 10.4: the main window, the menus, New Game, Preferences and Build Ships. The Help menu, the yellow Help Tags and the other windows follow them: no one has captured those yet.');
+  const w = cap; inferred(w, 'mac505-aqua', 'Mac OS X’s look, by captures of 5.0.5 on Mac OS X 10.4: the main window, the menus, New Game, Preferences and Build Ships. The yellow Help Tags and the other windows follow them: no one has captured those yet.');
 }
 // (T.page: the page has just been written; js/skins/classic/ui.js)
 T.page = (doc) => { caption(); startup(doc || document); };
@@ -192,7 +192,7 @@ const LAYOUT9 = {
 // ends at Select All (5.0.5 running on Tiger: private repo audit/mac-5.0.5/tiger-2026-12-25, pictures 04 to 09, 25 Dec 2026)
 const aqua = () => de.classList.contains('os-macosx');
 const LAYOUTX = {};
-for (const m in LAYOUT9) LAYOUTX[m === 'File' ? 'Game' : m] = m === 'File' ? LAYOUT9.File.slice(0, -2).map((x, i) => (i === 1 ? [lab('Open…'), ...x.slice(1)] : x)) : m === 'Edit' ? LAYOUT9.Edit.slice(0, -3) : LAYOUT9[m];
+for (const m in LAYOUT9) LAYOUTX[m === 'File' ? 'Game' : m] = m === 'File' ? LAYOUT9.File.slice(0, -2).map((x, i) => (i === 1 ? [lab('Open…'), ...x.slice(1)] : x)) : m === 'Edit' ? LAYOUT9.Edit.slice(0, -3) : m === 'Help' ? LAYOUT9.Help.slice(-1) : LAYOUT9[m]; // (Help: its one item, picture 16: no Balloon Help on Mac OS X)
 T.menuLayoutNow = () => (aqua() ? LAYOUTX : LAYOUT9);
 T.menuLayout = LAYOUT9;
 // (the menu's own word: the page's "Ho!" on OS 9, where the Apple menu stood)
@@ -2084,12 +2084,13 @@ function dress(name) {
     const rt = f.querySelector('.rating'); if (rt) { rt.classList.add('m5f-rating'); rt.dataset.m5 = TL('Game Difficulty Rating:'); }
     const deco = elx('div', 'm5ngdeco'); deco.setAttribute('aria-hidden', 'true');
     [['Player Information', 13, 27, 118, 38, 313], ['Computer Players', 13, 73, 112, 84, 319], ['Galaxy', 13, 149, 52, 160, 379], ['Details', 13, 292, 52, 303, 379]].forEach(([t, x, y, lx, ly, lw]) => {
-      deco.append(at(elx('span', 'm5t b', TL(t)), x, y, null, 14), at(elx('i', 'm5sepl'), lx, ly, lw, 3)); });
+      deco.append(at(elx('span', 'm5t b m5sect', TL(t)), x, y, null, 14), at(elx('i', 'm5sepl'), lx, ly, lw, 3)); });
+    [[331, 110], [414, 110], [270, 216], [400, 216], [270, 265], [400, 265]].forEach(([x, y]) => deco.append(at(elx('i', 'm5tick'), x, y, 1, 5))); // (Mac OS X's ticks, picture 02: that look only, style.css)
     deco.append(at(elx('i', 'm5ngmap'), 57, 171, 120, 120));
-    [['Small', 256, 221], ['Large', 385, 221], ['Dense', 258, 270], ['Sparse', 381, 270]].forEach(([t, x, y]) => deco.append(at(elx('span', 'm5t b', TL(t)), x, y, 50, 14)));
+    [['Small', 256, 221], ['Large', 385, 221], ['Dense', 258, 270], ['Sparse', 381, 270]].forEach(([t, x, y]) => deco.append(at(elx('span', 'm5t b m5end', TL(t)), x, y, 50, 14)));
     // (IQ's ends, Txtr 133 centred: "50" at (310, 114) and the highest IQ, 'mxIQ', at (383, 114); the sliders Platinum's with ticks, shot 002)
     const iq = f.querySelector('input[name=o_iq]');
-    if (iq) { const lo = at(elx('span', 'm5t b m5c', iq.min || '50'), 310, 113, 26, 14), hi = at(elx('span', 'm5t b m5c', iq.max || '100'), 383, 113, 31, 14); deco.append(lo, hi);
+    if (iq) { const lo = at(elx('span', 'm5t b m5c m5iqlo', iq.min || '50'), 310, 113, 26, 14), hi = at(elx('span', 'm5t b m5c m5iqhi', iq.max || '100'), 383, 113, 31, 14); deco.append(lo, hi);
       const upd = () => { lo.textContent = iq.min || '50'; hi.textContent = iq.max || '100'; }; iq.addEventListener('input', upd); f.addEventListener('change', () => setTimeout(upd)); }
     ['o_iq', 'o_size', 'o_density'].forEach(n => { const c = f.querySelector(`input[name=${n}]`); if (c) c.classList.add('m5slid', 'pt', 'm5tk'); });
     const cancel = at(elx('button', 'm5btn m5ngcancel', TL('Cancel')), 272, 362, 69, 20); cancel.type = 'button'; cancel.addEventListener('click', () => A().closeModal());

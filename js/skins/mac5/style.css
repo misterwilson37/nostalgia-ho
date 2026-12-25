@@ -1098,3 +1098,95 @@ html.m5win.os-macosx .m5armsw::-webkit-slider-thumb { background: linear-gradien
 html.m5win.os-macosx .m5armsw::-moz-range-thumb { background: linear-gradient(#fff, #dcdcdc); border-color: #686868; border-radius: 0; box-shadow: none; }
 /* (a label longer than its place, German's "Geschwindigkeit:", grows to the left, not over its figure) */
 html.m5win .m5buildwin .m5build > .m5t.r { display: flex; justify-content: flex-end; }
+
+/* ======== the same look by the captures' full-size originals (private repo, audit/mac-5.0.5/tiger-2026-12-25/raw/, 25 Dec 2026), each scaled to the Mac's own 1280 x 1024 and read
+   pixel by pixel, the colours through the pictures' own profile (the picked ship comes out #b5d5ff, html.m5win.os-macosx qua's own): the sizes and shades below are read off, no longer by eye. ======== */
+html.m5win.os-macosx {
+  --aqpin: repeating-linear-gradient(#f0f0f0 0 calc(2 * var(--u)), #ebebeb calc(2 * var(--u)) calc(4 * var(--u)));
+  --aqtit: linear-gradient(#efefef, #e6e6e6 12%, #e2e2e2 40%, #cccccc);
+  --aqgel: linear-gradient(#f8f8f8, #ededed 40%, #d9d9d9 48%, #e4e4e4 65%, #f5f5f5 82%, #ffffff);
+  --aqblue: linear-gradient(#bdd3ef, #9ac1e9 28%, #85b5eb 42%, #5ea5f2 47%, #7fc2ff 62%, #a4e2ff 88%, #cfffff);
+  --aqblueh: linear-gradient(90deg, #6595d7, #92bceb 32%, #458be0 40%, #76b6ff 60%, #a4edff); }
+/* (the menu bar 22 high; the menus square, striped, 12 for a line between items, the keys ranged right) */
+html.m5win.os-macosx #menubar { height: calc(22 * var(--u)); border-bottom: 0; background: linear-gradient(#ffffff 0 9%, #f5f5f5 20%, #f1f1f1 48%, #e6e6e6 50%, #ffffff 86%, #ffffff 95%, #b8b8b8 96%); }
+html.m5win.os-macosx #menubar .mbtn[aria-expanded="true"], html.m5win.os-macosx #menubar .dropdown button[role=menuitem]:hover:not(:disabled), html.m5win.os-macosx .m5ctx button[role=menuitem]:hover:not(:disabled) { background: linear-gradient(#247ee8, #015dda); }
+html.m5win.os-macosx #menubar .dropdown, html.m5win.os-macosx .m5ctx { border: 0; border-radius: 0; background: repeating-linear-gradient(rgba(240, 240, 240, .96) 0 calc(2 * var(--u)), rgba(235, 235, 235, .96) calc(2 * var(--u)) calc(4 * var(--u))); }
+html.m5win.os-macosx #menubar .dropdown hr, html.m5win.os-macosx .m5ctx hr { margin: calc(5 * var(--u)) 0 calc(6 * var(--u)); border-top-color: #d0d0d0; }
+html.m5win.os-macosx #menubar .dropdown button[role=menuitem]:disabled, html.m5win.os-macosx .m5ctx button[role=menuitem]:disabled { color: #858585; opacity: 1; }
+html.m5win.os-macosx #menubar .dropdown { top: calc(22 * var(--u)); }
+html.m5win.os-macosx #menubar .mkey { width: auto; }
+html.m5win.os-macosx #menubar .mbtn { height: calc(22 * var(--u)); }
+html.m5win.os-macosx #menubar .mbtn.logo { margin-right: 0; }
+/* (title bars 22 high, a dialog’s own edge among them, with the line under them; a front window's shaded grey, without stripes) */
+html.m5win.os-macosx .win.m5dlg > .wtitle { box-sizing: border-box; height: calc(21 * var(--u)); border-bottom: var(--u) solid #777; background: var(--aqtit); }
+html.m5win.os-macosx .win.m5dlg > .wtitle, html.m5win.os-macosx .win.m5dlg > .wtitle span { line-height: calc(20 * var(--u)); color: #000; }
+html.m5win.os-macosx .win.m5dlg { border-color: rgba(0, 0, 0, .3); }
+html.m5win.os-macosx #m5cap { background: var(--aqtit); border-color: #b4b4b4; border-bottom-color: #8a8a8a; }
+html.m5win.os-macosx #m5cap #title { color: #000; }
+html.m5win.os-macosx #m5hist .m5wtitle, html.m5win.os-macosx #m5graphwin .m5wtitle { box-sizing: border-box; height: calc(16 * var(--u)); border-bottom: var(--u) solid #7c7c7c; background: var(--aqtit); }
+html.m5win.os-macosx #m5hist .m5wtitle span, html.m5win.os-macosx #m5graphwin .m5wtitle span { line-height: calc(15 * var(--u)); color: #000; }
+html.m5win.os-macosx #m5hist .m5close, html.m5win.os-macosx #m5graphwin .m5close { top: calc(2 * var(--u)); width: calc(11 * var(--u)); height: calc(11 * var(--u)); }
+html.m5win.os-macosx #m5cap .m5close { top: calc(4 * var(--u)); width: calc(14 * var(--u)); height: calc(14 * var(--u)); border-radius: 0; box-shadow: none; background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 14 14'%3E%3Cdefs%3E%3ClinearGradient id='g' x2='0' y2='1'%3E%3Cstop offset='0' stop-color='%23a89e9e'/%3E%3Cstop offset='0.13' stop-color='%23f4f1f1'/%3E%3Cstop offset='0.22' stop-color='%23ddb1b2'/%3E%3Cstop offset='0.32' stop-color='%23c35c54'/%3E%3Cstop offset='0.4' stop-color='%23c44a44'/%3E%3Cstop offset='0.55' stop-color='%23e57169'/%3E%3Cstop offset='0.75' stop-color='%23fa9f95'/%3E%3Cstop offset='1' stop-color='%23fabaae'/%3E%3C/linearGradient%3E%3ClinearGradient id='e' x2='0' y2='1'%3E%3Cstop stop-color='%23101010'/%3E%3Cstop offset='1' stop-color='%23723f37'/%3E%3C/linearGradient%3E%3C/defs%3E%3Ccircle cx='7' cy='7' r='6.4' fill='url(%23g)' stroke='url(%23e)' stroke-width='1.2'/%3E%3C/svg%3E") center / 100% 100% no-repeat; }
+html.m5win.os-macosx #m5cap .m5boxes { top: calc(4 * var(--u)); left: calc(29 * var(--u)); width: calc(35 * var(--u)); height: calc(14 * var(--u)); background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 14 14'%3E%3Cdefs%3E%3ClinearGradient id='g' x2='0' y2='1'%3E%3Cstop offset='0' stop-color='%23b29d9d'/%3E%3Cstop offset='0.13' stop-color='%23f2ecee'/%3E%3Cstop offset='0.22' stop-color='%23ead2b5'/%3E%3Cstop offset='0.32' stop-color='%23e0a345'/%3E%3Cstop offset='0.4' stop-color='%23e8a027'/%3E%3Cstop offset='0.55' stop-color='%23fac04f'/%3E%3Cstop offset='0.75' stop-color='%23ffef7c'/%3E%3Cstop offset='1' stop-color='%23fefd94'/%3E%3C/linearGradient%3E%3ClinearGradient id='e' x2='0' y2='1'%3E%3Cstop stop-color='%23101010'/%3E%3Cstop offset='1' stop-color='%23767526'/%3E%3C/linearGradient%3E%3C/defs%3E%3Ccircle cx='7' cy='7' r='6.4' fill='url(%23g)' stroke='url(%23e)' stroke-width='1.2'/%3E%3C/svg%3E") left center / calc(14 * var(--u)) 100% no-repeat, url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 14 14'%3E%3Cdefs%3E%3ClinearGradient id='g' x2='0' y2='1'%3E%3Cstop offset='0' stop-color='%239b9c9a'/%3E%3Cstop offset='0.13' stop-color='%23ededec'/%3E%3Cstop offset='0.22' stop-color='%23c1d8b6'/%3E%3Cstop offset='0.32' stop-color='%2381b349'/%3E%3Cstop offset='0.4' stop-color='%2373af2d'/%3E%3Cstop offset='0.55' stop-color='%2399d053'/%3E%3Cstop offset='0.75' stop-color='%23c5fd80'/%3E%3Cstop offset='1' stop-color='%23dcfe99'/%3E%3C/linearGradient%3E%3ClinearGradient id='e' x2='0' y2='1'%3E%3Cstop stop-color='%23101010'/%3E%3Cstop offset='1' stop-color='%235c772d'/%3E%3C/linearGradient%3E%3C/defs%3E%3Ccircle cx='7' cy='7' r='6.4' fill='url(%23g)' stroke='url(%23e)' stroke-width='1.2'/%3E%3C/svg%3E") right center / calc(14 * var(--u)) 100% no-repeat; }
+/* (push buttons 21 high) */
+html.m5win.os-macosx :is(.m5btn, .win.m5dlg .btns button) { border-color: #505050 #5a5a5a #686868 !important; box-shadow: 0 var(--u) calc(2 * var(--u)) rgba(0, 0, 0, .35) !important; }
+html.m5win.os-macosx :is(.m5btn.def, .win.m5dlg .btns button[type=submit], .m5prefs .btns button:last-child) { border-color: #141391 #2b5d9c #646868 !important; }
+html.m5win.os-macosx :is(.m5buildwin .m5btn, .win.m5dlg .btns button) { height: calc(21 * var(--u)) !important; border-radius: calc(10.5 * var(--u)) !important; }
+/* (pop-ups 17 high; the players' at 90, not 82) */
+html.m5win.os-macosx :is(.m5pop, .m5pop5, .win.m5dlg select) { border-color: #6f6f6f #b0b0b0 #5a5a5a !important; box-shadow: 0 var(--u) calc(1.5 * var(--u)) rgba(0, 0, 0, .28); }
+html.m5win.os-macosx .m5pop5, html.m5win.os-macosx .m5buildwin select.m5pop5 { box-sizing: border-box; height: calc(17 * var(--u)) !important; }
+html.m5win.os-macosx .m5prow .m5pop { margin-right: calc(2 * var(--u)); }
+html.m5win.os-macosx :is(.m5prefs, form.newgame.m5ng label[data-m5]) select { box-sizing: border-box; height: calc(17 * var(--u)) !important; }
+/* (fields: 2 smaller all round, the room of the ring; grey above, pale at the sides and foot) */
+html.m5win.os-macosx .m5buildwin :is(.m5name, .m5n2) { margin: calc(2 * var(--u)); border-color: #676767 #c0c0c0 #d7d7d7; box-shadow: inset 0 var(--u) 0 #cacaca; }
+html.m5win.os-macosx .m5buildwin .m5name { width: calc(176 * var(--u)) !important; height: calc(20 * var(--u)) !important; }
+html.m5win.os-macosx .m5buildwin .m5n2 { width: calc(46 * var(--u)) !important; height: calc(20 * var(--u)) !important; }
+/* (sliders: the groove alone, 5 high, no box round it; the knobs 17 x 19 and 16 round) */
+html.m5win.os-macosx .m5slid { box-shadow: none !important; }
+html.m5win.os-macosx .m5slid::-webkit-slider-runnable-track { border: 0; background: linear-gradient(#535353, #737373 25%, #898989 50%, #a5a5a5 75%, #a8a8a8); box-shadow: 0 var(--u) 0 #f7f7f7; }
+html.m5win.os-macosx .m5slid::-moz-range-track { border: 0; background: linear-gradient(#535353, #737373 25%, #898989 50%, #a5a5a5 75%, #a8a8a8); box-shadow: 0 var(--u) 0 #f7f7f7; }
+html.m5win.os-macosx .win:not(.m5buildwin) .m5slid::-webkit-slider-runnable-track { background: linear-gradient(#9e9e9e, #afafaf 25%, #bfbfbf 50%, #c8c8c8); }
+html.m5win.os-macosx .win:not(.m5buildwin) .m5slid::-moz-range-track { background: linear-gradient(#9e9e9e, #afafaf 25%, #bfbfbf 50%, #c8c8c8); }
+html.m5win.os-macosx .m5slid.pt { --aqk: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 17 19'%3E%3Cdefs%3E%3ClinearGradient id='g' x2='0' y2='1'%3E%3Cstop offset='0' stop-color='%23ffffff'/%3E%3Cstop offset='0.1' stop-color='%23dedede'/%3E%3Cstop offset='0.36' stop-color='%23cacaca'/%3E%3Cstop offset='0.38' stop-color='%23b6b6b6'/%3E%3Cstop offset='0.5' stop-color='%23cfcfcf'/%3E%3Cstop offset='0.75' stop-color='%23f2f2f2'/%3E%3Cstop offset='1' stop-color='%23ffffff'/%3E%3C/linearGradient%3E%3ClinearGradient id='e' x2='0' y2='1'%3E%3Cstop stop-color='%23303030'/%3E%3Cstop offset='.35' stop-color='%237c7c7c'/%3E%3C/linearGradient%3E%3C/defs%3E%3Cpath d='M3 .6h11q2.4 0 2.4 2.4v7.7L8.5 18.4.6 10.7V3Q.6.6 3 .6z' fill='url(%23g)' stroke='url(%23e)' stroke-width='1.2'/%3E%3C/svg%3E"); }
+html.m5win.os-macosx .m5buildwin .m5slid.pt { --aqk: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 17 19'%3E%3Cdefs%3E%3ClinearGradient id='g' x2='0' y2='1'%3E%3Cstop offset='0' stop-color='%23c1cae5'/%3E%3Cstop offset='0.1' stop-color='%23a0c1e4'/%3E%3Cstop offset='0.36' stop-color='%23689dd9'/%3E%3Cstop offset='0.38' stop-color='%233983d2'/%3E%3Cstop offset='0.5' stop-color='%2367abef'/%3E%3Cstop offset='0.75' stop-color='%23a2e1ff'/%3E%3Cstop offset='1' stop-color='%23d0ffff'/%3E%3C/linearGradient%3E%3ClinearGradient id='e' x2='0' y2='1'%3E%3Cstop stop-color='%2300005d'/%3E%3Cstop offset='.35' stop-color='%2346658e'/%3E%3C/linearGradient%3E%3C/defs%3E%3Cpath d='M3 .6h11q2.4 0 2.4 2.4v7.7L8.5 18.4.6 10.7V3Q.6.6 3 .6z' fill='url(%23g)' stroke='url(%23e)' stroke-width='1.2'/%3E%3C/svg%3E"); }
+html.m5win.os-macosx .m5slid:not(.pt)::-webkit-slider-thumb { width: calc(16 * var(--u)); height: calc(16 * var(--u)); border-radius: 0; box-shadow: none; background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cdefs%3E%3ClinearGradient id='g' x2='0' y2='1'%3E%3Cstop offset='0' stop-color='%23f4fbff'/%3E%3Cstop offset='0.12' stop-color='%23bccee9'/%3E%3Cstop offset='0.42' stop-color='%2378ade3'/%3E%3Cstop offset='0.45' stop-color='%2366a6e8'/%3E%3Cstop offset='0.65' stop-color='%23a2dbff'/%3E%3Cstop offset='1' stop-color='%23dbffff'/%3E%3C/linearGradient%3E%3ClinearGradient id='e' x2='0' y2='1'%3E%3Cstop stop-color='%2300005d'/%3E%3Cstop offset='.5' stop-color='%230049b0'/%3E%3Cstop offset='1' stop-color='%23636565'/%3E%3C/linearGradient%3E%3C/defs%3E%3Ccircle cx='8' cy='8' r='7.4' fill='url(%23g)' stroke='url(%23e)' stroke-width='1.2'/%3E%3C/svg%3E") center / 100% 100% no-repeat; }
+html.m5win.os-macosx .m5slid:not(.pt)::-moz-range-thumb { width: calc(16 * var(--u)); height: calc(16 * var(--u)); border-radius: 0; box-shadow: none; background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cdefs%3E%3ClinearGradient id='g' x2='0' y2='1'%3E%3Cstop offset='0' stop-color='%23f4fbff'/%3E%3Cstop offset='0.12' stop-color='%23bccee9'/%3E%3Cstop offset='0.42' stop-color='%2378ade3'/%3E%3Cstop offset='0.45' stop-color='%2366a6e8'/%3E%3Cstop offset='0.65' stop-color='%23a2dbff'/%3E%3Cstop offset='1' stop-color='%23dbffff'/%3E%3C/linearGradient%3E%3ClinearGradient id='e' x2='0' y2='1'%3E%3Cstop stop-color='%2300005d'/%3E%3Cstop offset='.5' stop-color='%230049b0'/%3E%3Cstop offset='1' stop-color='%23636565'/%3E%3C/linearGradient%3E%3C/defs%3E%3Ccircle cx='8' cy='8' r='7.4' fill='url(%23g)' stroke='url(%23e)' stroke-width='1.2'/%3E%3C/svg%3E") center / 100% 100% no-repeat; }
+/* (the groups: their inside is the window's own) */
+html.m5win.os-macosx .m5grp::before, html.m5win.os-macosx :is(.m5prefs, form.m5auto) .m5gbox { background: none; border-color: #a5a5a5 #c0c0c0 #dedede; box-shadow: inset 0 var(--u) 0 rgba(0, 0, 0, .13), inset 0 calc(2 * var(--u)) 0 rgba(0, 0, 0, .04), inset var(--u) 0 0 rgba(0, 0, 0, .03); }
+html.m5win.os-macosx .m5buildwin .m5grp::before { top: calc(11 * var(--u)); height: calc(100% - 12 * var(--u)); }
+/* (check boxes 14 square) */
+html.m5win.os-macosx :is(.m5dlg .m5chk, form.m5auto, .m5prefs) input[type=checkbox] { width: calc(14 * var(--u)) !important; height: calc(14 * var(--u)) !important; margin: calc(-1 * var(--u)) calc(-1 * var(--u)) calc(-1 * var(--u)) 0 !important; }
+html.m5win.os-macosx :is(.m5dlg .m5chk, form.m5auto, .m5prefs) input[type=checkbox]:not(:checked) { border-color: #626262 #a0a0a0 #484848 !important; background: var(--aqgel) !important; }
+/* (lists: the ring a soft glow of three; the picked ship's blue in from the sides, a row a pixel shorter than on Mac OS 9, the first one two) */
+html.m5win.os-macosx .win.m5dlg :is(.m5blist, .m5lv), html.m5win.os-macosx .m5buildwin .m5blist { border-color: #8496a8 #97adc4 #93a9c1 #acbdcf; box-shadow: 0 0 0 var(--u) #99b9da, 0 0 0 calc(2 * var(--u)) #b8cbe0, 0 0 0 calc(3 * var(--u)) #d9e2ea; }
+html.m5win.os-macosx .m5buildwin .m5blist { width: calc(145 * var(--u)) !important; }
+html.m5win.os-macosx .m5buildwin .m5brow.m5sr { margin-bottom: calc(-1 * var(--u)); background: none !important; border: 0 !important; }
+html.m5win.os-macosx .m5buildwin .m5brow.m5sr:first-child { margin-bottom: calc(-2 * var(--u)); }
+html.m5win.os-macosx .m5buildwin .m5brow.m5sr > .shippic { translate: 0 calc(-1 * var(--u)); }
+html.m5win.os-macosx .m5buildwin .m5brow.m5sr.on { background: linear-gradient(#b5d5ff, #b5d5ff) calc(3 * var(--u)) 0 / calc(100% - 7 * var(--u)) calc(100% - 3 * var(--u)) no-repeat !important; }
+/* (an empty scroll bar's groove; the graph buttons, those shown darker) */
+html.m5win.os-macosx :is(.m5sb, #m5hist .m5hsb).off, html.m5win.os-macosx #m5hist .m5hsb.off .tr { background: linear-gradient(90deg, #b5b5b5, #c7c7c7 14%, #dbdbdb 30%, #ebebeb 45%, #f9f9f9 65%, #fcfcfc 80%, #ededed); }
+html.m5win.os-macosx .m5gbtns .m5bevel { border-color: #676767 #838383 #858585 !important; background-image: linear-gradient(#f9f9f9, #d8d8d8 10%, #e8e8e8 60%, #eeeeee 90%, #dedede) !important; }
+html.m5win.os-macosx .m5gbtns .m5bevel.on { border-color: #303030 #454545 #585858 !important; background-image: linear-gradient(#9b9b9b, #737373 14%, #909090 40%, #c4c4c4 82%, #cdcdcd) !important; box-shadow: none !important; }
+/* (New Game: a section's line starts 3 after its title; a slider's ticks thin grey lines under the groove; its field 116 x 19) */
+html.m5win form.newgame.m5ng .m5ngdeco .m5tick { display: none; }
+html.m5win.os-macosx form.newgame.m5ng .m5ngdeco .m5sepl { display: none; }
+html.m5win.os-macosx form.newgame.m5ng .m5ngdeco .m5sect { display: flex; width: calc(418 * var(--u)); }
+html.m5win.os-macosx form.newgame.m5ng .m5ngdeco .m5sect::after { content: ''; flex: 1; margin: calc(11 * var(--u)) 0 0 calc(3 * var(--u)); border-top: var(--u) solid #8b8b8b; }
+html.m5win.os-macosx form.newgame.m5ng input.m5tk { background: none !important; }
+html.m5win.os-macosx form.newgame.m5ng .m5ngdeco .m5tick { display: block; background: #a2a2a2; }
+html.m5win.os-macosx form.newgame.m5ng .m5f-galaxy input { width: calc(116 * var(--u)) !important; height: calc(19 * var(--u)) !important; margin: calc(2 * var(--u)) !important; border-color: #676767 #c0c0c0 #d7d7d7; box-shadow: inset 0 var(--u) 0 #cacaca; }
+html.m5win.os-macosx form.newgame.m5ng .m5f-buddies:has(input:disabled)::after { color: #858585; }
+/* (New Game under Mac OS X is a layout of the program's own, PPob 133; 233, the base above, is titled "(OS9)": from the second line on everything a pixel higher, the IQ
+   and its slider further right, the sliders' ends centred on their marks; the small system font, 11: docs/505-windows.md) */
+html.m5win.os-macosx form.newgame.m5ng :is(.m5f-start, .m5f-computers, .m5f-o_iq, .m5f-o_cstart, .m5f-o_shape, .m5f-o_size, .m5f-o_density, .m5f-o_years, .ngtop, .m5ngcancel, .m5ngmap, .m5sect:not(:first-child)) { translate: 0 calc(-1 * var(--u)); }
+html.m5win.os-macosx form.newgame.m5ng .m5f-o_iq { left: calc(252 * var(--u)); grid-template-columns: calc(30 * var(--u)) calc(30 * var(--u)) calc(100 * var(--u)); column-gap: calc(5 * var(--u)) !important; }
+html.m5win.os-macosx form.newgame.m5ng .m5ngdeco .m5iqlo { left: calc(317 * var(--u)) !important; top: calc(115 * var(--u)) !important; }
+html.m5win.os-macosx form.newgame.m5ng .m5ngdeco .m5iqhi { left: calc(400 * var(--u)) !important; top: calc(115 * var(--u)) !important; }
+html.m5win.os-macosx form.newgame.m5ng .m5ngdeco .m5end { text-align: center; translate: 0 calc(3 * var(--u)); margin-left: calc(-9 * var(--u)); }
+html.m5win.os-macosx form.newgame.m5ng .m5f-rating { left: calc(18 * var(--u)); top: calc(364 * var(--u)); gap: 0; }
+html.m5win.os-macosx form.newgame.m5ng .m5f-rating::before { width: calc(146 * var(--u)); }
+html.m5win.os-macosx form.newgame.m5ng label[data-m5]::before, html.m5win.os-macosx form.newgame.m5ng .m5f-buddies::after, html.m5win.os-macosx form.newgame.m5ng .m5f-rating::before, html.m5win.os-macosx form.newgame.m5ng .m5f-rating :is(b, output), html.m5win.os-macosx form.newgame.m5ng label[data-m5] :is(output, select, input), html.m5win.os-macosx form.newgame.m5ng .m5ngdeco .m5sect { font-size: calc(11 * var(--u)) !important; }
+html.m5win.os-macosx form.newgame.m5ng .m5ngdeco :is(.m5end, .m5c) { font-size: calc(10 * var(--u)) !important; }
+html.m5win.os-macosx .win.m5dlg form.m5auto input[type=checkbox] { margin: calc(-1 * var(--u)) 0 calc(-1 * var(--u)) calc(-2 * var(--u)) !important; }
+html.m5win.os-macosx form.newgame.m5ng :is(.m5f-buddies, .m5tk) { translate: 0 calc(-1.5 * var(--u)); }
