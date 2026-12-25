@@ -225,7 +225,7 @@ The German 2.0 (FS-UAE, Kickstart 2.04) with `CLSF-written-by-the-remake.HO!` op
   English, the same file): the same three windows, but the win window comes first and the battle opens over it while it is still up, and
   after Name a Star it stays in 2090 with the clock box (the report card underneath reads "Congratulations! You…"). ~~The order is the
   shared page's, not this skin's: for Jake~~ **fixed 25 Dec 2026** (`winReport`, `js/skins/classic/ui.js`: a battle won had passed for the winner's report): the battle first, then the win window and Name a Star. Not compared pixel
-  for pixel yet (the battle covered the remake's win window); whether the remake should play on in Auto Play after a win not checked.
+  for pixel yet (the battle covered the remake's win window); ~~whether the remake should play on in Auto Play after a win not checked~~ it should, and does (25 Dec 2026: tried in `amiga21`, a win made by script, 2020 to 2070 by itself once Name a Star was shut).
   The original's 2010 differs from the remake's in its dice only (population +532 against +520 at a full home; this copy's dice
   aren't pinned).
 - **The map at its foot** (`mapfoot.png`): the knob dragged to the

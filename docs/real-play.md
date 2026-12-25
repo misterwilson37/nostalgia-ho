@@ -152,7 +152,7 @@ Playwright's own builds: `tools/in-engine.js` (a tool that plays games without a
   ("d is undefined", 3.0.1 in Firefox; passes with a guard); `login-check` in WebKit misses the space where DOS's alert wraps (the picture is the same).
 - `font-firefox` in WebKit: all 56 faces load; 51 measure a few pixels off at 14, where the pixel fonts are rounded to whole pixels there. MS Sans Serif at its own 11 is the same.
 - **Not run there:** phones and touch, other sizes, real-play of the other looks, sound.
-- **25 Dec 2026, later:** `real-play` at desktop size, cozy and gemini with the `claude` and `gemini` rules: 4 of 4 ok in Firefox and in Chromium. Who runs which of the other looks: `CROSSOVER.md` in the private repo, item 17.
+- **25 Dec 2026, later:** `real-play` at desktop size, cozy and gemini with the `claude` and `gemini` rules: 4 of 4 ok in Firefox and in Chromium. Who runs which of the other looks: `CROSSOVER.md` in the private repo, item 18.
 
 **Getting Firefox in a cloud session** (365 MB, seconds; conda-forge's own Firefox and geckodriver, from a host the sessions may reach; outside the repo):
 
