@@ -218,6 +218,14 @@ The German 2.0 (FS-UAE, Kickstart 2.04) with `CLSF-written-by-the-remake.HO!` op
   and the 2.1 skin in German give the requester; the 2.0 in English and the 2.1 in English don't. To make it the version's, the
   ruleset would need to know the version: a second ruleset for the 2.1 (a new entry among the versions) or the skin telling it,
   which a ruleset may not hear. Not changed; his call.
+- **The 2.1's win, seen** (25 Dec 2026, `audit/amiga-2.1/windows-25dec/won21-*.png`: the 2.0's AUTO-2080 opened as Pilot in the English
+  2.1, Auto Play on, dice not pinned, the same battle at Flaff in 2090). The 2.1 shows the battle as it is fought, then "Congratulations!
+  You have just won the game." with the portrait and "Ok, ok", then "Name a Star"; after Cancel, Auto Play went on to 2110 with the usual
+  report card. **There is no separate win card** (the item "the 2.1's win card's place" is moot for this path). The remake (`amiga21`,
+  English, the same file): the same three windows, but the win window comes first and the battle opens over it while it is still up, and
+  after Name a Star it stays in 2090 with the clock box (the report card underneath reads "Congratulations! You…"). The order is the
+  shared page's (`js/skins/classic/ui.js`, `openWinWindows`, opened from the report cards), not this skin's: for Jake. Not compared pixel
+  for pixel yet (the battle covered the remake's win window); whether the remake should play on in Auto Play after a win not checked.
   The original's 2010 differs from the remake's in its dice only (population +532 against +520 at a full home; this copy's dice
   aren't pinned).
 - **The map at its foot** (`mapfoot.png`): the knob dragged to the
