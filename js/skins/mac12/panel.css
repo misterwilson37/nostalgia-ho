@@ -156,6 +156,8 @@ html.col20 .win.dl20w .dl20 { margin: 3px; }
 /* The black-and-white Mac's dialog box (dBoxProc: 2.0.1's System 6 captures, the licence box DLOG 4030 at 64, 50 with its outer line at 57, 43): a black line,
    a white one, two black, then three white to the items' origin; no title bar, no close box. 3.0.1's About, Auto Play and Config, captured on Mac OS 9
    6 Dec 2026, are plain boxes too (DLOG procID 1). Only the black-and-white skins under System 6 and 7: the colour ones have the bevel above. */
+html.mac201:not(.col20):is(.os-system6, .os-system7, .os-system75) .win:has(.origdlg) .origdlg { margin: 6px; } /* (2.0.1's Compare Players and Show Skills: 3.0.1's black-and-white ones are for its own session to check) */
+html.mac201:not(.col20):is(.os-system6, .os-system7, .os-system75) .win:has(.origdlg) { border: 1px solid #000; border-radius: 0; padding: 0; background: #fff; box-shadow: inset 0 0 0 1px #fff, inset 0 0 0 3px #000; }
 html.macfam:not(.col20):is(.os-system6, .os-system7, .os-system75) .win.dl20w:not(.alert) { border: 1px solid #000; border-radius: 0; padding: 0; background: #fff;
   box-shadow: inset 0 0 0 1px #fff, inset 0 0 0 3px #000; }
 html.macfam:not(.col20):is(.os-system6, .os-system7, .os-system75) .win.dl20w:not(.alert) > .wtitle { display: none; }
@@ -164,20 +166,20 @@ html.macfam:not(.col20):is(.os-system6, .os-system7, .os-system75) .win.dl20w:no
 /* the status window's bar (DLOG 7000: status20; 2.0.1's shot031, lost003-007, 3.0.1's 017-019): a 200 x 16 black-lined box, filled with a one-pixel black and white checker */
 .bar20 { box-sizing: border-box; width: 200px; height: 16px; border: 1px solid #000; background: #fff; box-shadow: 1px 1px 0 #000; }
 .bar20 .fill20 { height: 100%; width: 0; background: repeating-conic-gradient(#000 0 25%, #fff 0 50%) 0 0 / 2px 2px; image-rendering: pixelated; }
-/* 3.0.1: the classic page's windows laid out at a DITL's rectangles (origDialog: Compare Players, Show Skills, the explored stars ...) in the
+/* 3.0.1, and 2.0.1 since 25 Dec 2026 (its DLOG 6050 is proc 1, no title bar or close box, and its DITL's buttons are plain ones 20 high with OK's ring: they had been square, the words low and touching the edge): the classic page's windows laid out at a DITL's rectangles (origDialog: Compare Players, Show Skills, the explored stars ...) in the
    program's own dress, as its dialogs (dl20): no title bar, the colour Mac's frame, Chicago, the 58 x 20 round buttons and the default's ring
    (Jake's captures 067-075) */
-html.mac301 .win:has(.origdlg) .wtitle { display: none; }
-html.mac301 .win:has(.origdlg) .wbody { padding: 0; }
-html.mac301.col20 .win:has(.origdlg) { border: 5px solid #000; border-radius: 0; border-image: url(data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAsAAAALBAMAAABbgmoVAAAAD1BMVEX////MzP+7u7t6epkAAAD0LWHOAAAAOElEQVR42gXBwQ2EQAwEMCeaN7rQB13QPhKlUMCiw64TVt6bPmIoUT+PZjaahSYIl138B+mB1GB9dvwIohJCjjQAAAAASUVORK5CYII=) 5 / 5px stretch; box-shadow: none; background: #fff; }
-html.mac301.col20 .win:has(.origdlg) .origdlg { margin: 3px; }
-html.mac301 .origdlg { font: 15px/1.2 'Mac Chicago 12', Chicago, Charcoal, Geneva, sans-serif; letter-spacing: 0; color: #000; background: #fff; }
-html.mac301 .origdlg button, html.mac301 .origdlg select { font: 15px/1 'Mac Chicago 12', Chicago, Charcoal, Geneva, sans-serif !important; letter-spacing: 0; }
-html.mac301 .origdlg button { border-radius: 5px !important; border-width: 1px !important; min-width: 0; padding: 0 0 2px !important; /* (!important: base.css's button rule, 3px 12px, outweighed it and pushed Show Skills 6 pixels right; and 2 at the bottom puts the words a pixel higher, as capture 067 has them, 21 Dec 2026) */ letter-spacing: 0 !important; white-space: nowrap; }
-html.mac301 .origdlg button.default { outline: 3px solid #000; outline-offset: 1px; }
+html:is(.mac301, .mac201) .win:has(.origdlg) .wtitle { display: none; }
+html:is(.mac301, .mac201) .win:has(.origdlg) .wbody { padding: 0; }
+html:is(.mac301, .mac201).col20 .win:has(.origdlg) { border: 5px solid #000; border-radius: 0; border-image: url(data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAsAAAALBAMAAABbgmoVAAAAD1BMVEX////MzP+7u7t6epkAAAD0LWHOAAAAOElEQVR42gXBwQ2EQAwEMCeaN7rQB13QPhKlUMCiw64TVt6bPmIoUT+PZjaahSYIl138B+mB1GB9dvwIohJCjjQAAAAASUVORK5CYII=) 5 / 5px stretch; box-shadow: none; background: #fff; }
+html:is(.mac301, .mac201).col20 .win:has(.origdlg) .origdlg { margin: 3px; }
+html:is(.mac301, .mac201) .origdlg { font: 15px/1.2 'Mac Chicago 12', Chicago, Charcoal, Geneva, sans-serif; letter-spacing: 0; color: #000; background: #fff; }
+html:is(.mac301, .mac201) .origdlg button, html:is(.mac301, .mac201) .origdlg select { font: 15px/1 'Mac Chicago 12', Chicago, Charcoal, Geneva, sans-serif !important; letter-spacing: 0; }
+html:is(.mac301, .mac201) .origdlg button { border-radius: 5px !important; border-width: 1px !important; min-width: 0; padding: 0 0 2px !important; /* (!important: base.css's button rule, 3px 12px, outweighed it and pushed Show Skills 6 pixels right; and 2 at the bottom puts the words a pixel higher, as capture 067 has them, 21 Dec 2026) */ letter-spacing: 0 !important; white-space: nowrap; }
+html:is(.mac301, .mac201) .origdlg button.default { outline: 3px solid #000; outline-offset: 1px; }
 /* (its static texts drawn from the top of their rectangles, as TextBox draws them and the alerts' are (.dt20): Skills' title and Computer Intelligence were
    2 pixels low and 1 left, centred in theirs; capture 071, 21 Dec 2026) */
-html.mac301 .origdlg .cmptitle { display: block; line-height: 16px; translate: 1px 0; }
+html:is(.mac301, .mac201) .origdlg .cmptitle { display: block; line-height: 16px; translate: 1px 0; }
 /* 3.0.1's lists (List of All Fleets: a List Manager list in Chicago 12, the picked row inverted) */
 .lst301 { overflow-y: auto; overflow-x: hidden; background: #fff; }
 .lst301 .li301 { height: 16px; line-height: 16px; padding: 0 3px; white-space: nowrap; overflow: hidden; cursor: default; }
@@ -391,9 +393,9 @@ html.mac301 :is(.dl20 button.ok20, .origdlg > button) { border: 1px solid transp
   background: transparent !important; border-image: url(data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAkAAAAJCAYAAADgkQYQAAAAQUlEQVR42o2QSQoAMAwCnf7/z/ZQaJZSiCcDEyNBVU6ebixJdjAQzLoRdo3MC2e2fgK0NNAYIpV8TpXiHcwzkz9t0LEQFnuaC3sAAAAASUVORK5CYII=) 4 fill / 4px !important; }
 html.mac301 :is(.dl20 button.ok20, .origdlg > button):active:not(:disabled) { background: transparent !important; border-image: url(data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAkAAAAJCAYAAADgkQYQAAAAMElEQVR42mNkQAX/kdiM6Iz/DLgBIxMDEYCRgCkMDAwMDESZRLQiRkJOItrhBMMJAFasBBDYI1xwAAAAAElFTkSuQmCC) 4 fill / 4px !important; }
 /* (the classic page's dimmed buttons keep their grey frame: no capture shows one; 22 Dec 2026) */
-html.mac301 .origdlg > button:disabled { border-image: url(data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAkAAAAJCAYAAADgkQYQAAAASElEQVR42o2QwQ3AMAgDQ9RZYaZjWfpyRfqI8MsGGwS2GoASjwgTf3rT3XumZN6q/AynBuoGoPYaYGS6rtRB36TMPIJd2+RPL+AVTziBLnu+AAAAAElFTkSuQmCC) 4 fill / 4px !important; }
-html.mac301 :is(.dl20 button.ok20.def20, .origdlg > button.default) { outline: none !important; }
-html.mac301 :is(.dl20 button.ok20.def20, .origdlg > button.default)::before { content: ''; position: absolute; inset: -5px; border: 8px solid transparent;
+html:is(.mac301, .mac201) .origdlg > button:disabled { border-image: url(data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAkAAAAJCAYAAADgkQYQAAAASElEQVR42o2QwQ3AMAgDQ9RZYaZjWfpyRfqI8MsGGwS2GoASjwgTf3rT3XumZN6q/AynBuoGoPYaYGS6rtRB36TMPIJd2+RPL+AVTziBLnu+AAAAAElFTkSuQmCC) 4 fill / 4px !important; }
+html:is(.mac301, .mac201) :is(.dl20 button.ok20.def20, .origdlg > button.default) { outline: none !important; }
+html:is(.mac301, .mac201) :is(.dl20 button.ok20.def20, .origdlg > button.default)::before { content: ''; position: absolute; inset: -5px; border: 8px solid transparent;
   border-image: url(data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABEAAAARCAYAAAA7bUf6AAAAW0lEQVR42t1UMRIAIAgSr/9/2aYGSy2tKUYPEDsukA0hH9gNIrGr5aKB4iMwwOGZaIficCkXzljScSKFy2N6gM9NJFu0YYLLIGbZJNlYRayUDvOboGIQCVP/SQdudg8i7AU4wgAAAABJRU5ErkJggg==) 8 / 8px; pointer-events: none; }
 /* (the program's pop-up menus, its CDEF 1000, as Jake's captures 065 and 068 show them: the box 18 high from the control's top, from its left plus the
    title's width (the CNTL's max) to 2 short of its right (the CNTL's own width from the item's left); the shadow a pixel wide from 3 in; the triangle 6 down, its right end 3 in. 21 Dec 2026) */
@@ -409,13 +411,13 @@ html.mac301 .dl20 input[type=text], html.mac301 .dl20 input[type=password] { box
 html.mac301 .dl20 input[type=text].all405 { background: #000 !important; color: #fff; }
 html.mac301 .dl20 input[type=password]:disabled { opacity: 1; }
 /* the classic page's drawings of the program's windows in the Mac skins (origDialog: Compare Players, the skills list): System 7's buttons too */
-html.mac301 .origdlg button { background: #fff !important; color: #000 !important; border: 1px solid #000 !important; box-shadow: none !important; border-radius: 5px !important; }
-html.mac301 .origdlg button:active { background: #000 !important; color: #fff !important; }
+html:is(.mac301, .mac201) .origdlg button { background: #fff !important; color: #000 !important; border: 1px solid #000 !important; box-shadow: none !important; border-radius: 5px !important; }
+html:is(.mac301, .mac201) .origdlg button:active { background: #000 !important; color: #fff !important; }
 /* 4.0.5's skills list (ListPlayerSkills @1026d0, InitSkillsList @1027c8: List Manager cells 16 high, the name then the skill in fields of 150;
    Jake's System 7 capture 9), and 3.0.1's, the same (InitSkillsList @1427e6; capture 071, 21 Dec 2026) */
-html.mac301 .origdlg.skills .skillist { padding: 0; }
-html.mac301 .origdlg.skills .skillrow { height: 16px; line-height: 16px; padding: 0 0 0 2px; }
-html.mac301 .origdlg.skills .skillrow span:first-child { flex: 0 0 150px; }
+html:is(.mac301, .mac201) .origdlg.skills .skillist { padding: 0; }
+html:is(.mac301, .mac201) .origdlg.skills .skillrow { height: 16px; line-height: 16px; padding: 0 0 0 2px; }
+html:is(.mac301, .mac201) .origdlg.skills .skillrow span:first-child { flex: 0 0 150px; }
 /* 4.0.5's LDEF 1001 cells (Create New Galaxy's lists, Surrender's and Give's players): the words in the bitmap Geneva 9 (12 CSS pixels to its 9;
    Jake's captures 002, and Surrender in the System 7 set, index 5); in Create New Galaxy the chosen cell black behind its icon and white words,
    the icon itself not inverted in colour (in black and white it is: mac405-s753bw-02, 25 Dec 2026), and each icon on its own dark ground (the icl8's, which the Sparse sprite lost) */

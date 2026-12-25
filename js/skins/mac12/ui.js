@@ -3312,6 +3312,8 @@ function snapTitles301(root) {
   requestAnimationFrame(() => requestAnimationFrame(() => { go(); bare(); }));
 }
 // (and every other 3.0.1 or 4.0.5 dialog as it opens: Surrender To's OK was at x .5 and drawn soft, capture 208, 21 Dec 2026)
+// (2.0.1's skills list has the scroll bar too: InitSkillsList @122240 calls LNew as 3.0.1's does, 25 Dec 2026)
+if (V2) new MutationObserver((ms) => { for (const m of ms) for (const n of m.addedNodes) if (n.nodeType === 1) n.querySelectorAll('.origdlg.skills').forEach(d => requestAnimationFrame(() => skBar301(d))); }).observe(document.body, { childList: true, subtree: true });
 new MutationObserver((ms) => {
   if (!document.documentElement.classList.contains('mac301')) return;
   for (const m of ms) for (const n of m.addedNodes) if (n.nodeType === 1 && n.classList && (n.classList.contains('scrim') || n.classList.contains('win')) && (n.matches('.win.dl20w, .win:has(.origdlg)') || n.querySelector('.win.dl20w, .origdlg'))) snapTitles301(n);
@@ -6325,7 +6327,7 @@ function place405(win) {
 // (3.0.1's too: its InitSkillsList @1427e6 makes the same list, the rectangle inset a pixel and 15 off its right, cells 16 high, LDEF 1000's
 // fields at 2 and 150; Jake's capture 071 shows the bar's line, 21 Dec 2026)
 function skBar301(d) {
-  const sk = V3 && d && d.matches('.origdlg.skills') ? d.querySelector('.skillist') : null;
+  const sk = (V2 || V3) && d && d.matches('.origdlg.skills') ? d.querySelector('.skillist') : null;
   if (sk && !d.querySelector('canvas.skbar405')) { const bar = listBar20(sk, [26, 347, 252, 363], 16); bar.classList.add('skbar405'); d.append(bar); }
 }
 // (every window an added node holds: Config's box arrives with Auto Play's kept behind it, under20)

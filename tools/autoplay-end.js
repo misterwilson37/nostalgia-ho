@@ -1,9 +1,9 @@
-// What the end of the game does to Auto Play in 4.0.5 (rs.autoEnds; js/skins/classic/ui.js runAutoPlay), in a browser:
+// What the end of the game does to Auto Play in 4.0.5 and 5.0.5 (rs.autoEnds; js/skins/classic/ui.js runAutoPlay), in a browser:
 //   node tools/autoplay-end.js [--only=<regexp of skin/rules>] [--shots=<folder>]
 // The end is SET UP (the others', or the person's, planets and ships are taken away), and the version's own rules then find it, with "Have computer play for me" on.
 //   Mac 4.0.5: after a win its reports wait for the person, and the turn ends by itself when they are read (IdleTheHo @1a14bc, CheckOnAutoplay @14114a); after a loss it plays on.
 //   Windows 4.0.5: plays on after a win, reports and all (FUN_0047d52b); You Lost switches Auto Play off (FUN_00470dec, case 0x432).
-//   Both: "until something interesting happens" stops at either. 5.0.5 (no autoEnds) stops at a win, as before.
+//   Both: "until something interesting happens" stops at either. 5.0.5 plays on after either (seen running); the Palm, iOS and Android stop.
 'use strict';
 const { chromium } = require('playwright'), { spawn } = require('child_process'), path = require('path'), PORT = +(process.env.PORT || 8783);
 const opt = (k) => (process.argv.find(a => a.startsWith(`--${k}=`)) || '').slice(k.length + 3), only = new RegExp(opt('only') || '.'), shots = opt('shots'); let bad = 0;
@@ -15,7 +15,7 @@ const made = (rules, end) => {
 };
 // what each must do: 'on' (turn after turn by itself), 'waits' (for the reports, then on), 'off'
 const CASES = [['mac4c', 'mac405', 'won', 'computer', 'waits'], ['mac4', 'mac405', 'won', 'done', 'waits'], ['mac4c', 'mac405', 'won', 'until', 'off'], ['mac4c', 'mac405', 'lost', 'computer', 'on'], ['mac4c', 'mac405', 'lost', 'until', 'off'],
-  ['w95', '405', 'won', 'computer', 'on'], ['w95', '405', 'won', 'done', 'on'], ['w95', '405', 'won', 'until', 'off'], ['w95', '405', 'lost', 'computer', 'off'], ['mac5', 'original', 'won', 'computer', 'off']].filter(c => only.test(`${c[0]}/${c[1]}`));
+  ['w95', '405', 'won', 'computer', 'on'], ['w95', '405', 'won', 'done', 'on'], ['w95', '405', 'won', 'until', 'off'], ['w95', '405', 'lost', 'computer', 'off'], ['mac5', 'original', 'won', 'computer', 'on'], ['mac5', 'original', 'won', 'done', 'on'], ['mac5', 'original', 'won', 'until', 'off'], ['mac5', 'original', 'lost', 'computer', 'on'], ['mac5', 'original', 'lost', 'until', 'off'], ['palm', 'palm', 'won', 'computer', 'off'], ['ios', 'ios', 'won', 'computer', 'off'], ['android', 'android', 'won', 'computer', 'off']].filter(c => only.test(`${c[0]}/${c[1]}`));
 async function one(b, [skin, rules, end, mode, want]) {
   const p = await (await b.newContext({ viewport: { width: 1280, height: 960 } })).newPage(), said = [], ready = () => p.waitForFunction(() => window.HOAPI && document.querySelector('#titlescreen')); p.on('pageerror', e => said.push(e.message));
   await p.goto(`http://127.0.0.1:${PORT}/?skin=${skin}`); await ready(); await p.evaluate((s) => { localStorage.setItem('ho5.save', s); localStorage.setItem('ho5.name', 'Ann'); }, made(rules, end)); await p.reload(); await p.waitForFunction(() => window.HOAPI && document.querySelector('#tcont') && !document.querySelector('#titlescreen').classList.contains('loading')); await p.waitForTimeout(700);
