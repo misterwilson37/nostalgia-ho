@@ -8173,11 +8173,24 @@ function save(urgent) {
   if (!G.gameId) G.gameId = Date.now();
   const run = AUTORUN && AUTORUN.kept && !AUTORUN.stopped ? AUTORUN : null, q = me(); if (run && run.computer) q.auto = true;
   const json = HO.save(G); if (run) q.auto = false;
-  try { localStorage.setItem('ho5.save', json); localStorage.setItem('ho5.save.when', String(Date.now())); } catch (e) {}
+  let kept = false; try { localStorage.setItem('ho5.save', json); kept = true; localStorage.setItem('ho5.save.when', String(Date.now())); } catch (e) {}
+  if (!kept) notKept(json); else if (NOTKEPT) { NOTKEPT = null; for (const d of document.querySelectorAll('.toast.notkept')) d.remove(); }
   // online: the turn's orders so far, so a reload (or another skin) goes on from them
   if (G.online && OL() && OL().recording && ONL.id === G.online.id) try { localStorage.setItem(turnKey(ONL.id), JSON.stringify({ turn: ONL.turn, log: OL().orders() })); } catch (e) {}
-  saveSlot();
+  if (kept) saveSlot();
   cloudNoteSave(json, urgent === true);
+}
+// The browser refused the save (its store is full, or closed to the page): say so once a turn, with the game to keep as a file, until a save goes through again. (25 Dec 2026: nothing was kept
+// and nothing said. An online game is the server's.)
+let NOTKEPT = null; // { at: the turn it was said for, json: the game as last refused }
+function notKept(json) {
+  const at = G.gameId + ':' + G.turn + ':' + G.year; if (G.online) return;
+  if (NOTKEPT && NOTKEPT.at === at) { NOTKEPT.json = json; return; }
+  const n = NOTKEPT = { at, json }, g = { galaxy: G.opts && G.opts.galaxy, player: (me() || {}).name, year: G.year };
+  for (const d of document.querySelectorAll('.toast.notkept')) d.remove();
+  const d = el('div', { class: 'toast notkept', role: 'alert' }, el('div', null, 'This browser has no room left, so the game isn’t being saved. Keep it as a file (Import a game… brings it back), or delete a saved game.'),
+    el('div', { class: 'btns right' }, el('button', { type: 'button', onclick: () => { downloadText(n.json, gameFileName(g)); d.remove(); } }, 'Download the saved game'), el('button', { type: 'button', class: 'quiet', onclick: () => d.remove() }, 'Close')));
+  document.body.append(d);
 }
 
 // ---------- menus ----------
