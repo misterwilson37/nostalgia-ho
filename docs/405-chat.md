@@ -17,8 +17,14 @@ The remake's: `rs.typedChat` (`js/rules-405.js` `chat405`, `js/rules-mac405.js`)
 | Laugh | "LOL" or "ROFL": sound 7006 | "L0L", **with a zero**: GOODMMM. "LOL" does nothing |
 | Smile | ":)" or ":-)": 7007 | the same: VERYGOOD |
 | Wink | ";)" or ";-)": 7010 | the same: HYAHH |
-| A long line | whole | over 127 characters, a box (or a letter) before it: its length, taken for a negative number (`FUN_0042fc82`); seen, with leftover memory after a line of 128 |
+| A long line | whole | over 127 characters, a box (from 160 on, a letter or sign) before it: its length, taken for a negative number (`FUN_0042fc82`); and after it whatever lay behind it in memory, up to the first 0 (seen; below). Not one that begins with an accented letter |
 | Longest line | 240; what is typed or pasted past it is cut, with the beep (seen) | the field takes 255, but only the **first 239** are sent (seen) |
+
+**What follows a long Windows line** is `FUN_00446290`'s own uncleared memory, sent and filed with the line. Three runs of the program had the same bytes there but for a few (window handles: "SÐ▮" behind 128 characters in two, "SÈ▮" in one). 134 characters have a box behind
+them, 143 two, 157 "`▮®", 161 "T÷³"; 137 and 160 nothing (seen). The remake has the bytes of one run (`js/rules-405.js` `LEFT`); a line in a program's own file keeps the ones it has.
+
+**Mac 4.0.1** shows the lines that were in the file as it was opened as "Anonymous: ...", and new ones with their names (seen): it names a line only with the galaxy in memory (`FUN_00130808`), which comes after. 4.0.5 asks something else.
+The remake does the same in a game from 4.0.1's file.
 
 ## In the game's file
 
@@ -50,9 +56,9 @@ Its frame sizes it, down to 112 x 27; the lines get a little less than half the 
 - Each look plays its own set's sounds: the laugh is 7006, GOODMMM or, in 5.0.5's look, its 7025; a look without the smile and the wink is silent.
 - **Patch:** Windows' `chatLol` ("LOL" and "ROFL" laugh too, and the field stops at 239); the Mac's `chatField` (the field follows what is typed). `docs/fixes.md`.
 - **Since 25 Dec 2026, as the originals:** somebody who opens the game later reads the last twenty lines (those who were there keep them all while the page is open); the lobby has its chat, under 4.0.5's rules, in the remake's own lobby window; the two windows are
-  sized by the grow box or the frame, and the page keeps the size; the last twenty lines are in a saved game's file, and in a one-computer game's own save. The lobby's chat needs `firestore.rules` of 25 Dec 2026 or later published: until then the line can't be sent and stays in its field.
-- **Patch, Windows:** `chatLong` (no stray character before a long line).
-- **Kept differences:** an empty line is stored as a space, since the server takes no empty text; the leftover memory after a 128-character line isn't copied, only the box before it; a window being sized is drawn live, not as an outline.
-- **Not tested:** a file of Mac 4.0.1 with lines in it opened in the running 4.0.1 (the remake writes and reads its own back).
+  sized by the grow box or the frame, and the page keeps the size; the last twenty lines are in a saved game's file, and in a one-computer game's own save. The lobby's chat needs the `firestore.rules` of 25 Dec 2026 (published that day).
+- **Patch, Windows:** `chatLong` (no stray characters before or after a long line).
+- **Kept differences:** an empty line is stored as a space, since the server takes no empty text; a window being sized is drawn live, not as an outline.
+- A file of Mac 4.0.1 with twenty lines, written by the remake, was opened in the running 4.0.1 (25 Dec 2026; private repo `audit/mac-4.0.1/chat-2026-12-25/`).
 
 Tests: `node tools/chat-looks-check.js`, `node tools/saves-check.js 24 --only=405` (and `mac405`), and online `node tools/chat-check.js --four` (`docs/online.md`, "Testing").

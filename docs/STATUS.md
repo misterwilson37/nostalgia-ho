@@ -203,7 +203,10 @@ code on 7 Dec unless it says otherwise.
 
 - **Fixed 7 Dec:** the mac4 and w95 skins' report pictures matched "ally" inside other words ("drastic-ally"), so those reports
   showed the alliance picture; they now match whole words, as the dos skin did (`docs/mac12-fill/HANDOFF.md`).
-- **Open, for Jake: publish `firestore.rules` again** (25 Dec 2026): 4.0.5's lobby chat needs it. Until then a line typed in the lobby can't be sent; everything else works.
+- ~~**Open, for Jake: publish `firestore.rules` again**~~ published 25 Dec 2026, the same as the repo's, word for word: 4.0.5's lobby chat can be used.
+- ~~Windows 4.0.5's network games weren't known by themselves~~ (25 Dec 2026): a file picked without its History was refused once a third person had joined, or one had joined again, as the word at +2 counts the joinings and only 2 was let through (`js/ho-mac-save.js` `find`).
+  Now they open. The same day: what follows a long chat line in Windows, and Mac 4.0.1's "Anonymous" (`docs/405-chat.md`).
+- **Open, for the 1.2, 2.0.1 and DOS sessions** (25 Dec 2026; read in Mac 2.0.1's code, not run): the name a scrapped type leaves behind the list counts as taken for the next new type, and each refusal is another roll, as in 3.0.1 (`js/rules-301.js` `newDesign`). `js/rules-dos.js` `designName` doesn't know it. Mac 2.0.1: `MaintainShipTypes` @93cdc counts the new type before it names it (`GiveTypeCoolName` @9457e), and `ScrapFleetsAndTypes` (the block move @a137a) leaves the last record in place; Mac 1.2 has routines of the same sizes; DOS, Windows 2.0 and the Amiga not looked at.
 - **Typed chat in the 1.0, 1.2, 2.0.1 and DOS looks** (4.0.5's and 5.0.5's games; their own had none): done 25 Dec 2026, `503836e4`, each in its own style. Left, for job 1: in the dos look the shut button covers a report's right end (`docs/archive/brief-chat.md`, step 3).
 - ~~**Chat under 5.0.5's rules** shows 5.0.5's colour chat picture (`m9024`) in the dos, amiga, mac2 and mac2c skins
   (`docs/mac12-fill/HANDOFF.md`).~~ **Already fixed (found 9 Dec 2026):** since d534f14 (6 Dec) the dos skin's `messageLook`, which

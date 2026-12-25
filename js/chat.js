@@ -40,7 +40,7 @@ const on = () => { const g = G0(), r = rule(); return !!(r && people(g) > 1 && (
 // The last lines, kept with the game (4.0.5's file has room for 20: slots of 0x102 bytes, HandleSendMessageEvent @1431dc, CheckForNewMessages @143302). A game on one computer has them itself,
 // g.chat405 [{ n, seat, text }]; an online one's stay with the server, or each player's copy of the game would differ, and are put with it only when it's exported (forFile)
 const everyone = (g) => g.players.filter(p => p.human).map(p => p.id);
-const fromGame = (g) => (g.chat405 || []).map(l => ({ id: 'n' + l.n, n: l.n, seat: l.seat, to: -4, text: l.text, who: everyone(g) }));
+const fromGame = (g) => (g.chat405 || []).map(l => ({ id: 'n' + l.n, n: l.n, seat: l.seat, to: -4, text: l.text, tail: l.tail, old: true, who: everyone(g) })); // (tail: js/rules-405.js LEFT; old: from before the game was opened)
 const last = (L) => (L.length ? L[L.length - 1].n : null);
 const toGame = (g, l, keep) => { const L = g.chat405 || [], n = (last(L) || 0) + 1; g.chat405 = L.concat([{ n, seat: l.seat, text: l.text }]).slice(-keep); C.kept = g.chat405; return n; };
 const forFile = () => { const g = G0(), r = rule(); if (!g || !r || !r.keep) return null; return g.online ? C.lines.slice(-r.keep).map((l, i) => ({ n: i + 1, seat: l.seat, text: l.text })) : g.chat405 || null; };
@@ -55,7 +55,7 @@ function settle() {
 const alliesOf = (g, me, k) => g.players.filter(p => p.id !== me && (k === -3 ? H().isAllied(g, me, p.id) : H().isBuddy(g, me, p.id)));
 const readers = (g, me, to) => [me, ...g.players.filter(p => p.human && p.id !== me && (to === -4 || p.id === to || to < -1 && alliesOf(g, me, to).includes(p))).map(p => p.id)];
 const lines = () => { settle(); const me = A().ME; return C.lines.filter(l => l.who.includes(me)); };
-const say = (l) => { const a = A(), g = a.G, r = rule(); return r.say(r.line(l, { me: a.ME, name: (i) => (g.players[i] ? g.players[i].name : '?'), tl: TL }), a.Prefs.vocal !== false, l, g); };
+const say = (l) => { const a = A(), g = a.G, r = rule(); return r.say(r.line(l, { me: a.ME, unnamed: !!(l.old && g.v401), name: (i) => (g.players[i] ? g.players[i].name : '?'), tl: TL }), a.Prefs.vocal !== false, l, g); };
 const field = () => { const r = rule(); return r.field && !H().fixed(G0(), 'chatLol') ? r.field : r.max; };
 const shown = (l) => say(l)[0];
 // "Allies" and "Best Buddies" can't be chosen with none, nor can oneself or a beaten player; a choice that goes becomes Everyone

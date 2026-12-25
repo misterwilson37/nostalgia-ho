@@ -202,8 +202,8 @@ async function find(buf, name, more) { // (more: other files chosen with it, [{ 
   for (const f of F) {
     if (/^SH3\xb6/.test(f.type)) { games.push({ name: f.name, year: (view(f.data).getUint32(4) ^ 0x29bd5e3a) >> 16, game: { sh3: f.data, name: f.name, rules: '301' }, file: Object.assign(f, { creator: 'SH3\xc6' }) }); continue; } // (3.0.1's: js/ho3-save.js)
     // 4.0.5's (js/ho4-save.js): the Mac's "NAME" (type SH4§) and Windows' "NAME.Ho!" are one format, and their battles and graphs are in a second file beside it, "NAME History", which starts with the galaxy's own number,
-    // a PC's way round or the Mac's: that tells which program kept the game last. Without one, the file's type does, or the length at the galaxy's +0x354, 0 in a galaxy begun in Windows
-    if (f.data.length > 0x1c00 && (f.type === 'SH4\xa4' ? [0x195, 0x191].includes(view(f.data).getInt16(0)) : [0x01950002, 0x01910002].includes(view(f.data).getInt32(0)))) {
+    // a PC's way round or the Mac's: that tells which program kept the game last. Without one, the file's type does, or the length at the galaxy's +0x354, 0 in a galaxy begun in Windows. (+2 counts the people as they join, again and again: 2 to 4 in the files kept, any number in a long network game; +4 is 1 once the game has begun)
+    if (f.data.length > 0x1c00 && [0x195, 0x191].includes(view(f.data).getInt16(0)) && (f.type === 'SH4\xa4' || (view(f.data).getUint16(2) < 256 && view(f.data).getUint16(4) < 2))) {
       // (Mac 4.0.1's, 0x191: the same but for a few places, so it is looked at in 4.0.5's shape; the file itself is handed on, js/ho4-save.js knows it)
       const v401 = four().is401(f.data); let u = f.data, begun = true; if (v401) try { u = four().moved401(f.data, true); } catch (e) { begun = false; } // (not begun, or broken: the reader says which)
       const d = view(u), name = f.name.replace(/\.ho!$/i, ''), go = d.getInt32(0x178), mine = !begun ? [] : F.filter(h => h !== f && (h.type === 'SH4h' || !h.type) && four().orderOf(u, h.data)), mate = mine.find(h => h.name.toLowerCase() === name.toLowerCase() + ' history') || mine[0] || null;

@@ -79,7 +79,7 @@ function chatOut(box, to) {
   const d = view(box), at = d.getInt32(0x16c), L = []; if (at < 0x60 || at + PLACES * PLACE > box.length) return L;
   for (let k = 0; k < PLACES; k++) {
     const n = d.getInt32(0xa + 4 * k), o = at + PLACE * k, t = o + 2, len = box[t]; if (n <= 0) continue; let end = t; while (end < o + PLACE && box[end]) end++;
-    const s = d.getInt16(o), whole = WIN && len > 127 && end - t <= len; L.push({ n, seat: s >= 0 && s < 99 ? to(s) : s, text: (WIN ? ansi : roman).decode(whole ? box.slice(t, end) : box.slice(t + 1, t + 1 + Math.min(len, PLACE - 3))) || ' ' });
+    const s = d.getInt16(o), whole = WIN && len > 127 && end - t <= len, left = WIN && len > 127 && !whole ? [...box.slice(t + 1 + len, end)] : null, tail = left && String(left) !== String(RS().typedChat.leftOver(len)) ? { tail: left } : null; /* (js/rules-405.js LEFT) */ L.push(Object.assign({ n, seat: s >= 0 && s < 99 ? to(s) : s, text: (WIN ? ansi : roman).decode(whole ? box.slice(t, end) : box.slice(t + 1, t + 1 + Math.min(len, PLACE - 3))) || ' ' }, tail));
   }
   return L.sort((a, b) => a.n - b.n);
 }
@@ -88,7 +88,7 @@ function chatIn(box, L) {
   const d = view(box), at = d.getInt32(0x16c); let next = d.getInt32(6); const first = next; if (at < 0x60 || at + PLACES * PLACE > box.length) return;
   for (const l of L) {
     if (l.n < first) continue; let k = 0; for (let i = 0; i < PLACES; i++) { const n = d.getInt32(0xa + 4 * i); if (!n) { k = i; break; } if (n < d.getInt32(0xa + 4 * k)) k = i; }
-    const o = at + PLACE * k, c = [...(l.text === ' ' ? '' : l.text)].slice(0, 240).map(HO3._.code8); box.fill(0, o, o + PLACE); d.setInt16(o, l.seat); box.set(WIN && c[0] > 127 ? c : [c.length, ...c], o + 2);
+    const o = at + PLACE * k, c = [...(l.text === ' ' ? '' : l.text)].slice(0, 240).map(HO3._.code8); box.fill(0, o, o + PLACE); d.setInt16(o, l.seat); box.set(WIN && c[0] > 127 ? c : [c.length, ...c, ...(WIN && c.length > 127 ? l.tail || RS().typedChat.leftOver(c.length) : [])].slice(0, PLACE - 2), o + 2);
     d.setInt32(0xa + 4 * k, next++); d.setInt32(6, next);
   }
 }
@@ -504,7 +504,7 @@ function build(G, kept) {
     else for (const [text, star, battle, own] of p.told301 || []) { const r = recordFrom(G, p, { text, star, battle, own }, N, (id) => num.get(id)); if (r) add(r.slice()); else if (r === null) lost.add(text); }
     if (lost.size) warn.push(`${p.name}: reports 4.0.5 has no words for: ${[...lost].slice(0, 5).join(' | ')}`); return L;
   }
-  const chat = (G.chat405 || []).map(l => ({ n: l.n, seat: l.seat >= 0 && l.seat < 99 ? N[l.seat] ?? 99 : l.seat, text: String(l.text) }));
+  const chat = (G.chat405 || []).map(l => ({ n: l.n, tail: l.tail, seat: l.seat >= 0 && l.seat < 99 ? N[l.seat] ?? 99 : l.seat, text: String(l.text) }));
   return { S, B, stars, players, battles, last, nP, nS, warn, name, big, year, chat };
 }
 // a ship type (56 bytes): what it costs and can take is worked out as the program does (js/rules-405.js designCost)
