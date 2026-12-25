@@ -51,8 +51,8 @@ The rules are done (`coverage-505.md`), the display audit is finished (`node too
    ~~the report pictures' white edges on the bubble (5)~~ (done 16 Dec 2026: the PICTs' mask regions, `tools/extract/repmasks.py`); Connect To Server and Balloon Help dimmed (6, by choice); ~~the name field's rules
    for an existing design and Arriving In from the engine's arrival (7)~~ (done 12 Dec 2026); ~~the dressed windows' last pixels (8)~~ (done 16 Dec 2026: Send Message, Dip, Give and Surrender at their PPob places, beside shots 025-028); ~~the pause between a
    battle's rounds, not found in the code (10)~~ (none: settled 12 Dec 2026).
-3. **The Mac OS X (Aqua) look** carries the "i" (`mac505-aqua`). Jake captured 5.0.5 on Mac OS X on 25 Dec 2026: **what is left is to put the look right by it**,
-   from the numbered list in the private repo's `audit/mac-5.0.5/tiger-2026-12-25/README.md` (menus, label font, pop-ups, sliders, scroll bars and more).
+3. ~~**The Mac OS X (Aqua) look** put right by Jake's captures of 5.0.5 on Mac OS X 10.4~~ (done 25 Dec 2026, item 46). It keeps its "i" (`mac505-aqua`) for what the captures don't
+   show: the Help menu (it still lists OS 9's Balloon Help), the yellow Help Tag, and the windows other than New Game, Preferences and Build Ships.
 4. **Jake's play-test issues** (`docs/issues-505-android.md`): M1, M3 and M5 settled or done; M2 answered by the code (Build
    opens on the design chosen last this game, else the newest: FUN_10099420, unit 7, as the remake does); M4 (the nameless design)
    traced in the code 30 Nov (Build with no design selected, `FUN_1005cf40`, the window's unfilled record), waiting on Jake's
@@ -353,6 +353,13 @@ The rules are done (`coverage-505.md`), the display audit is finished (`node too
     before, the Palm answered "no longer available" for every battle of a game sent to it. (4) The file now carries a type's **rusty** mark (+0xd): more than 3 behind in both Weapons and Shields, set at each turn's end, so never on a type made this year;
     the rule holds for all 11,567 types in the kept files, and for the 6,140 in their battles by the technology before the turn. Seen in the running Palm; (1) and (4) not tried in the running 5.0.5 or iOS.
     Checked: every kept turn of every version still exact (`tools/save-turns.js`), `saves-check`, `online-sim`, `switch-check`; only the 5.0.5 group's digests changed.
+46. **The Mac OS X look by Jake's captures (25 Dec 2026;** private repo, `audit/mac-5.0.5/tiger-2026-12-25/`, 5.0.5's demo on Mac OS X 10.4, its README's 18 points). Menus: **Spaceward Ho!** with About, Rank History, Preferences (⌘,),
+    Services, Hide, Hide Others, Show All and Quit (⌘Q), the page's own commands after them; **Game** with Open… and no Quit; Edit ending at Select All; the day before the clock. Services, the two Hides and Show All are dimmed: a web page can't do them.
+    Windows: Lucida Grande for the system's words, black pop-up arrows, white pointed knobs (blue in Build Ships, none for a technology of one level), round-cornered groups, Message History on pinstripes with a grey light, no frame round the
+    main window, empty grooves for bars with nothing to scroll, square graph buttons, everything pale behind a window, Build's list white with a light blue pick, a blue OK in Preferences, a blue ring round the field typed in. Dev Cost was grey for a
+    developed type already. The captures are scaled and compressed, so colours are by eye and sizes within a pixel or so. The windows not captured follow the same parts; the lists' headings there are still OS 9's.
+    Two faults the captures showed, **in the OS 9 look too**: the most that can be built is a plain figure ("46"; the "<10>" of the OS 9 pictures is the resource's own placeholder, as their "$100" and "999" are), and **Range starts at 0, not 1**
+    (`FUN_10099ea0`: 0 for Range and Mini, 1 for the rest; iOS's `0x1000b745c` the same; `designMin` in `js/rules-original.js`, for iOS and Android too), so a type of Range 0 can be made. German's "Geschwindigkeit:" no longer runs over its figure.
 
 ## Where it stood (26 Nov 2026; history: `mac5` has been built since, see the units)
 
