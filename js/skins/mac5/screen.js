@@ -2339,7 +2339,7 @@ function radWindow() {
     btns.push(b); body.append(b, at(elx('span', 'm5radname', name), 126, 62 + [0, 59, 118, 177][i], 276, 20));
   });
   kr.addEventListener('change', () => { if (kr.checked) { pick = -1; a.Sound.play(7001); paint(); } });
-  const ok = at(elx('button', 'm5btn def', TL('OK')), 344, 333, 69, 20); ok.type = 'button';
+  const ok = at(elx('button', 'm5btn def', TL('OK')), 344, 333, 69, 20); ok.type = 'button'; ok.dataset.timed = 1; // (it is pressed by itself after ten minutes: rs.okAfter)
   ok.addEventListener('click', () => { a.closeModal(); if (pick >= 0) { RH.discard(g, a.me(), cards[pick].id); a.save(); } });
   body.append(keep, ok); paint();
   const w = a.modal(TL('Radical Research'), body, { cls: 'm5dlg m5radwin', label: 'Radical Research' });

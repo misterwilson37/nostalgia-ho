@@ -2006,6 +2006,7 @@ function openRadicalIOS() {
       for (const x of items) x.show();
       dlg.append(menu);
     } });
+  { const ck = L.dlg.querySelector('.ios-bcheck, .ios-gcheck'); if (ck) ck.dataset.timed = 1; } // (5.0.5's and 4.0.5's rules press it after their time: rs.okAfter)
   L.scrim.classList.add('ios-gtop'); document.body.append(L.scrim);
   return L;
 }
@@ -3752,7 +3753,7 @@ function openBattleIOS(b, k) {
     if (ev.k) alive[ev.ti] = false;
   };
   const afterReview = () => { // 0x100095770 (the strings are Misc Strings 53-58: you / your best buddy won, lost, or has no information)
-    over = true; S.done = true; refresh();
+    over = true; S.done = true; if (a.battleOver) a.battleOver(); refresh();
     const me = viewer === ME, won = surv(viewer), oneRound = dreadIn || nRounds === 1; // the record's +0x1a: one round, or a dreadnought group made by CreateOneGroup
     const text = miscS(won ? (me ? 53 : 56) : oneRound ? (me ? 55 : 58) : (me ? 54 : 57)); // (the app's own list, in the game's language)
     const t = tl(text), avail = cw - 2 * gd.a80, tw = textW(t, 16), size = tw > avail ? 16 * avail / tw : 16, top = ch - 4 * gd.a80 - LH(16) - gd.a80;

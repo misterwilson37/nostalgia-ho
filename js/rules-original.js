@@ -3500,6 +3500,9 @@ Object.defineProperties(E.RULESETS.original, Object.fromEntries(Object.entries({
   // the canned-message window (FUN_1005d940) adds one. The computers' outbox
   // (FUN_100880f0) is the same 3 (js/ai-original.js say).
   chatLimit: 3,
+  // CONFIRMED (0x1005cf10, FUN_10024ad0, FUN_10024d10; docs/status-505.md, item 44): Build Ships, Organize Fleets, the Radical cards, a battle, You Won and You Lost shut
+  // by themselves 600 seconds after they open, or after Auto Play's seconds; and Auto Play waits while a window is open (the count at 0x100ef750, FUN_10066260)
+  okAfter: { secs: 600, ends: true, opened: true, windows: ['build', 'organize'] }, autoTimed: true,
   // CONFIRMED (docs/status-505.md, item 38): what people type to each other (js/chat.js; the strip, js/skins/mac5/screen.js). A line as each program
   // shows it (FUN_10050fd0, "%s (to %s): %s"; the writer reads "You"), 191 characters.
   typedChat: { max: 191, groups: true, netOnly: false, say: vocal505,

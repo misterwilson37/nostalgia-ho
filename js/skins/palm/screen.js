@@ -1049,10 +1049,11 @@ function formRole(name) {
   if (!name) { h.removeAttribute('role'); h.removeAttribute('aria-label'); delete h.dataset.form; return; }
   h.setAttribute('role', 'dialog'); h.setAttribute('aria-label', name); h.dataset.form = PS.form;
   let c = FS.on ? ['Cancel', 49, fsTop() + 44, 36, () => closeFind()] : FORM_CLOSE[PS.form];
-  if (PD.on && PD.def.close) { const F = pdF(), o = F.objects.find(q => q.id === PD.def.close[0]); if (o) c = [o.text, o.frame[0] + F.frame[0], o.frame[1] + F.frame[1], o.frame[2], () => pdCancel()]; }
+  if (PD.on && PD.def.close) { const F = pdF(), o = F.objects.find(q => q.id === PD.def.close[0]); if (o) c = [o.text, o.frame[0] + F.frame[0], o.frame[1] + F.frame[1], o.frame[2], () => (PD.def.timed ? PD.def.press(o.id) : pdCancel())]; }
   if (!c) return;
   const btn = document.createElement('button'); btn.className = 'palmformclose'; btn.type = 'button'; btn.setAttribute('aria-label', TL(c[0]));
   Object.assign(btn.style, { left: `calc(${c[1]}px * var(--pp))`, top: `calc(${c[2]}px * var(--pp))`, width: `calc(${c[3]}px * var(--pp))`, height: `calc(12px * var(--pp))` });
+  if (PD.on && PD.def.timed) btn.dataset[PD.def.timed] = 1; // (its OK is pressed by itself after the ruleset's time: rs.okAfter)
   btn.addEventListener('click', (e) => { if (e.detail === 0) c[4](); }); h.append(btn);
 }
 function bsNameInput() {
@@ -1459,7 +1460,7 @@ function btFinish() {
   const b = BT.b; BT.gen++; BT.box = null; BT.shot = null; BT.boom = null;
   for (const r of b.rounds) for (const ev of r) { if (ev.f != null && !ev.p) BT.hurt[ev.ti] = { n: ++BT.seq, f: ev.f }; if (ev.k && !ev.p) BT.alive[ev.ti] = false; }
   if (b.popR && b.popR.length) BT.pop = b.popR[b.popR.length - 1];
-  BT.over = true; BT.mode = 2; BT.result = btResult(); paint();
+  BT.over = true; if (API().battleOver) API().battleOver(); BT.mode = 2; BT.result = btResult(); paint();
 }
 function btRound(r) {
   const b = BT.b; if (r >= b.rounds.length) return btFinish();
@@ -1815,7 +1816,7 @@ const PDF = {
     text: (id) => { const k = RAD_SLOTS.findIndex(sl => sl[1] === id); if (k < 0) return null; const c = radCards()[k]; return c ? window.HO.say(API().G, c.text) : ''; },
     press: (id) => { if (id !== 3010) return; const a = API(), RH = window.HO.rules(a.G).radicalHand, k = RAD_SLOTS.findIndex(sl => sl[0] === PD.st.pick), c = k >= 0 && radCards()[k];
       if (c) { RH.discard(a.G, a.G.players[a.ME], c.id); a.save(); } pdClose(); },
-    cancel: () => () => {}, close: [3010] },
+    cancel: () => () => {}, close: [3010], timed: 'timed' },
   types: { form: 2400, open: () => 'own', init: () => { PD.st.top = 0; },
     draw: (o, x, y) => { if (o.id !== 2401) return false; const R = scrapRows(API()), V = 7, top = PD.st.top = Math.max(0, Math.min(PD.st.top, R.length - V));
       frame(x, y, o.frame[2], o.frame[3], BLACK, false);
@@ -1831,7 +1832,7 @@ const PDF = {
   // Game Over (tFRM 3400; captures 180, 209): the page's You Won / You Lost words (rs.youWon, rs.youLost) in field 3404, the picture
   // 9403 (won) or 9404 (lost) at (2, 42), OK (T.youWonLayout)
   gameover: { form: 3400, open: () => 'own', text: (id) => (id === 3404 ? TL(PD.def.Y.text) : null),
-    bitmap: (o) => o.bitmap === (PD.def.kind === 'won' ? 9403 : 9404), press: (id) => { if (id === 3403) pdClose(); }, cancel: () => () => {}, close: [3403] },
+    bitmap: (o) => o.bitmap === (PD.def.kind === 'won' ? 9403 : 9404), press: (id) => { if (id === 3403) pdClose(); }, cancel: () => () => {}, close: [3403], timed: 'ends' },
   ranks: { form: 2800, open: () => 'own', init: () => { PD.st.top = 0; },
     text: (id) => { const a = API(), pr = a.profile(), R = window.HO.DATA.ranks || [], cur = a.rankOf(pr.points);
       return id === 2807 ? TL(R[cur][0]) : id === 2805 ? a.fmt(pr.points) : id === 2806 ? (R[cur + 1] ? a.fmt(R[cur + 1][1] - pr.points) : '') : id === 2811 ? '' : null; },

@@ -3580,7 +3580,8 @@ function skinWindow(name, ...a) {
   if (skipSkinWin === name) { skipSkinWin = null; return false; }
   return !!(T.window && T.window(name, ...a));
 }
-function openBuild(sid) {
+function openBuild(sid) { openBuild0(sid); timedWin('build'); }
+function openBuild0(sid) {
   if (skinWindow('build', sid)) return;
   const p = me(), s = G.stars[sid];
   const types = ['scout', 'fighter', 'colony', 'satellite', 'tanker', 'dread', 'bio', 'decoy'].filter(t => HO.canBuildType(G, p, t));
@@ -3753,7 +3754,8 @@ function organizeStyle() { return !!G && !G.over && HO.rules(G).organizeFleets; 
 // the window's name: iOS and the Palm's "Organize Fleets", 5.0.5's "Group Fleets"
 const organizeName = () => (G && HO.rules(G).organizeWord) || (organizeStyle() === 'ios' || organizeStyle() === 'palm' ? 'Organize fleets…' : 'Group fleets…'); // (rs.organizeWord: the version's own name, 4.0.5's "Organize Ships…")
 const pileStance = (f, did) => f.dstance && f.dstance[did] != null ? f.dstance[did] : (f.delayed ? 1 : 0) | (f.stance === 'defensive' ? 2 : f.stance === 'offensive' ? 4 : 0);
-function openOrganize(sid) {
+function openOrganize(sid) { openOrganize0(sid); timedWin('organize'); }
+function openOrganize0(sid) {
   if (turnLock('organize')) return;
   const style = organizeStyle();
   if (!style || sid == null) return;
@@ -3969,7 +3971,8 @@ function pileShots(round, e, VB) {
 // 10 x damage / the ship's hit points, 3002 for a hit on a colony and 3003 when it is wiped out; the rules put it in the event as snd)
 // plays that; the others keep the remake's own scheme
 function shotSnd(ev, dflt) { return HO.rules(G).battleSounds && ev.snd ? ev.snd : dflt; }
-function openBattle(bid, live) { // (live: announced in the turn's reports, not reviewed from a menu; a skin's own window may draw the two apart)
+function openBattle(bid, live) { openBattle0(bid, live); timedWin('battle'); }
+function openBattle0(bid, live) { // (live: announced in the turn's reports, not reviewed from a menu; a skin's own window may draw the two apart)
   const rs = HO.rules(G), gone = rs.battleGone; let b = G.battles.find(x => x.id === bid) || (bid < 0 && rs.battleNumbered ? rs.battleNumbered(G, -1 - bid) : rs.reviewOld ? rs.reviewOld(G, bid) : null);
   if (!b && gone) { alertOver([gone]); return; }
   if (!b) { const aw = alertWords('battleGone'); if (aw) alertOver(aw, (G.opts && G.opts.lang) || HO.ownLanguage(HO.ownRules(G))); else toast('The record of that battle is no longer available.'); return; }
@@ -5277,7 +5280,7 @@ function setAutoState(n) {
 }
 const AUTO = { poll: Date.now(), msg: null, at: 0, turn: null, sent: 0 };
 // the battle window on the screen has shown its last shot (each skin's own says so)
-function battleDone() { UI.battleEnd = { win: UI.modal, at: Date.now() }; }
+function battleDone() { UI.battleEnd = { win: topWin(), at: Date.now() }; }
 function autoIdle() {
   const now = Date.now(), secs = (Prefs.autoSecs != null ? Prefs.autoSecs : 2) * 1000, due = now - AUTO.poll >= (Prefs.poll != null ? Prefs.poll : ((HO.rules(G).options || {}).poll || {}).def || 8) * 1000;
   if (due) AUTO.poll = now;
@@ -5304,16 +5307,24 @@ function autoOver(o) { if (AUTORUN !== o) return; AUTORUN = null; if (G && !o.st
 // Windows that take OK by themselves (rs.okAfter: 1.2 to 4.0.x; DOS and Windows 2.0 288 seconds, the Amiga 30: their rulesets). TIMEDOKMODALFILTER (3.0.1 @1104fa, 4.0.5 @a05fa) presses OK 18000 ticks, five minutes, after a battle's
 // result is shown (3.0.1 @e0aee, 4.0.5 @6094e, Windows FUN_00422339), whatever is clicked meanwhile; in 4.0.x also the radical cards ([data-timed]; @1529e2, FUN_00471587) and
 // You Won / You Lost ([data-ends]; SimpleOKDialog @17209e, FUN_00470dec). With Auto Play on it is the Auto Play seconds instead: autoIdle and runAutoPlay do the first two.
-let OKWAIT = null;
+// 5.0.5 (w.opened; docs/status-505.md, item 44): ten minutes from the window's opening, or under Auto Play its own seconds, 0 counting as 1; Build Ships (Cancel) and Organize
+// Fleets (Done) as well (w.windows). A battle's OK can't be pressed before it shows, so one longer than that shuts as it ends (FUN_10015470).
+let OKWAIT = null, TIMEDWIN = null;
+const topWin = () => { const w = document.querySelectorAll('.scrim, .ios-gscrim, .palmformhit[role="dialog"]'); return UI.modal || w[w.length - 1] || null; };
+// (kind: 'build', 'organize', 'battle'; a window drawn afresh in the place of one of its kind goes on by that one's clock)
+function timedWin(kind) { const now = Date.now(), t = TIMEDWIN, win = topWin(); TIMEDWIN = win ? { kind, win, at: t && t.kind === kind && now - t.seen < 700 ? t.at : now, seen: now } : null; }
 setInterval(() => {
-  const w = G && HO.rules(G).okAfter, e = UI.battleEnd, end = w && w.ends && document.querySelector('.scrim [data-ends]');
-  const what = !w ? null : end || document.querySelector('.scrim [data-timed]') || (e && UI.modal && e.win === UI.modal ? e : null);
+  const w = G && HO.rules(G).okAfter, e = UI.battleEnd, end = w && w.ends && document.querySelector('.scrim [data-ends], .palmformclose[data-ends]'), top = topWin(), now = Date.now();
+  const tw = TIMEDWIN && TIMEDWIN.win === top && w && w.opened ? TIMEDWIN : null; if (tw) tw.seen = now;
+  const what = !w ? null : end || document.querySelector('.scrim [data-timed], .ios-gscrim [data-timed], .palmformclose[data-timed]') || (e && top && e.win === top ? e : tw && (w.windows || []).includes(tw.kind) ? tw : null);
   if (!what) { OKWAIT = null; return; }
-  if (!OKWAIT || OKWAIT.what !== what) OKWAIT = { what, at: what === e ? e.at : Date.now() };
-  const L = AUTO.last, on = AUTORUN || autoState() !== 1; if (on && !end) return;
-  const secs = on ? (Prefs.autoSecs != null ? Prefs.autoSecs : 2) : end && L && L.game === G && L.turn === G.turn ? L.secs : w.secs;
-  if (Date.now() - OKWAIT.at < secs * 1000) return;
-  OKWAIT = null; if (what === e) closeModal(); else if (what.tagName === 'FORM') what.requestSubmit(); else what.click();
+  if (!OKWAIT || OKWAIT.what !== what) OKWAIT = { what, at: what === tw || (what === e && tw) ? tw.at : what === e ? e.at : now };
+  const L = AUTO.last, on = AUTORUN || autoState() !== 1; if (on && !end && !w.opened) return;
+  let secs = on ? (w.opened && AUTORUN ? AUTORUN.every || 0 : Prefs.autoSecs != null ? Prefs.autoSecs : 2) : end && L && L.game === G && L.turn === G.turn ? L.secs : w.secs;
+  if (w.opened) secs = Math.max(1, secs);
+  if (now - OKWAIT.at < secs * 1000) return;
+  OKWAIT = null;
+  if (what === e || what === tw) { if (UI.modal) closeModal(); else { const x = top.querySelector('.ios-gx, .ios-bcancel, .palmformclose'); if (x) x.click(); } TIMEDWIN = null; } else if (what.tagName === 'FORM') what.requestSubmit(); else what.click();
 }, 500);
 function runAutoPlay(o) {
   if (keepsAuto()) {
@@ -5328,6 +5339,7 @@ function runAutoPlay(o) {
   let seen = null, since = 0;
   const held = (f) => {
     if (!holds || o.stopped || G !== game || G.over || !UI.modal) return false;
+    if ((HO.rules(G).okAfter || {}).opened) { setTimeout(f, 100); return true; } // (5.0.5: the clock above shuts it)
     const t = UI.modal.querySelector('[data-timed]'), e = UI.battleEnd; if (t !== seen) { seen = t; since = Date.now(); }
     if (t && Date.now() - since >= o.every * 1000) { seen = null; if (t.tagName === 'FORM') t.requestSubmit(); else t.click(); } else if (!t && e && e.win === UI.modal && Date.now() - e.at >= o.every * 1000) closeModal();
     setTimeout(f, 100); return true;
