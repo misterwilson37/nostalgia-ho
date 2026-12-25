@@ -5594,7 +5594,9 @@ function sharedStars(id, NS, kept) {
 }
 // (G.wonHere: the win's turn is told and the game goes on, HO.playOn; false for a win an original's file brought, or once nothing is due)
 const iWon = () => !!G && (G.over || !!G.wonHere) && HO.hasWon(G, ME);
-const winReport = (m) => m && (m.big === 'p3030' || m.won) && iWon();
+// (the win's points, m9035 with won, are 5.0.5's report read from its file; a battle's won: true is only for Auto Play. It had counted here too, so in the winning turn the first
+// battle won brought the You Won window up, and the battle opened over it: seen against the Amiga 2.1, 25 Dec 2026)
+const winReport = (m) => m && (m.big === 'p3030' || (m.won === true && m.icon === 'm9035' && m.battle == null)) && iWon();
 // what this player has had of the win's windows (at one computer, each winner his own)
 const winSeen = (k) => G[k] === true || !!(G[k] && G[k][ME]);
 const seeWin = (k) => { G[k] = hotSeat() || (G[k] && G[k] !== true) ? Object.assign({}, G[k] === true ? null : G[k], { [ME]: 1 }) : true; };
