@@ -224,6 +224,7 @@ code on 7 Dec unless it says otherwise.
   copied controls (Plan route…, Split…, Stay here, Scrap, the stance menu, late arrival) did nothing; each now works its original (`wireCopy` in
   `js/skins/ios/ui.js`; commit `14a73d4`; `docs/real-play.md`, "Bugs found"). real-play now fails, not warns, when Plan route starts nothing.
   Its three untriaged findings (route lost at End Turn, End Turn doing nothing, a star under the Organize button) were not reproduced in 3 runs each.
+- **Safari, two things to look at on a Mac or an iPhone** (25 Dec 2026; found in WebKit on Linux, not known to be in Safari): joining an online game may be slow, and the Mac looks' menu letters may have gaps (`docs/online.md`, "Between browsers").
 - **Browsers never compared with the real thing:** the Safari, Firefox, Netscape, System 7.5 and Windows XP looks were drawn from
   references, not side by side with the real programs (`docs/browser-looks*/`).
 - ~~**`tools/real-play.js --skin=dos --rules=dos` fails**~~ **Fixed 7 Dec 2026** (the test, not the game): End Turn opens the DOS

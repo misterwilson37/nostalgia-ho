@@ -487,11 +487,18 @@ node tools/firebase/rules-test.mjs             # "rules ok"
 NODE_PATH=$(npm root -g) node tools/online-test.js   # "online ok" (Playwright, Chromium)
 #   (--only=play1 … play4 runs one of its four online games, to run them side by side)
 NODE_PATH=$(npm root -g) node tools/chat-check.js    # "chat ok": the chat strip, three browsers (--mixed: three looks; --four: a 4.0.5 game and its lobby; --old-rules: under rules without the lobby's chat)
+node tools/chat-browsers.js                    # the chat between Chromium, Firefox and WebKit in one online game (what it needs: its first lines)
 node tools/online-sim.js                       # "online sim ok" (no emulators needed)
 node tools/decency-test.js                     # "decency ok"
 ```
 
 25 Dec 2026 (the chat, with the lobby's): "rules ok: 189 cases", `--four` "chat ok: 24 checks", and under the rules from before `--four --old-rules` 18 and `--mixed` 18. Last run of the whole, 12 Dec 2026: "online ok: 133 checks" (Google sign-in skipped in the cloud sandbox), "rules ok: 141 cases", "online sim ok: 3488 checks"; one intermittent 4.0.5 failure is open (`docs/STATUS.md`). In a cloud session start the emulators and the server in the same background job as the test: a background job is stopped after its time limit, and the test then fails partway.
+
+**Between browsers, 25 Dec 2026** (`tools/chat-browsers.js`): Chromium 159, Firefox 153 and WebKitGTK 2.52 (Safari's engine built for Linux, not Safari) in one game: lines both ways, accents, an emoji, the unread count, a private line,
+a reload. A 4.0.5 game in the mac2, mac12 and dos looks, "ok: 32 checks", and a 5.0.5 game in dos, mac10 and mac2c, "ok: 34 checks". **Open, for somebody with a Mac or an iPhone:**
+1. In that WebKit a Firestore *write* waits 45 seconds (joining stands at "Joining…"), unless the SDK is told `experimentalForceLongPolling`, which the test does for it. Reads are quick, and Firefox and Chromium are fine. The emulator speaks HTTP/1.1
+   and Google's server doesn't, so it isn't known whether Safari does the same against the real one: join an online game in Safari; if it takes long, that setting (`js/cloud.js`, `initializeFirestore`) is the cure.
+2. Also there, the menus in "Mac Chicago 12" (seen in the 1.2, 2.0.1, 3.0.1 and 4.0.5 looks) have gaps in their letters at a zoom of 1.25 or 1.5: `-webkit-font-smoothing: none` with that zoom; smoothed, they are whole. Safari on a Mac knows that setting too: look at the menus.
 
 The emulators' ports are in `firebase.json` (Auth 8811, Firestore 8810). The page uses
 the emulators when served from localhost with `?emulator=1` (their usual ports, 9099 and
