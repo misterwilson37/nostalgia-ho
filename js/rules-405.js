@@ -2683,6 +2683,9 @@ E.registerRules('405', Object.assign({}, D, {
   // InitStarsList @1001a2, MakeOneListedStar; MENU 6040): 3.0.1's list again (js/rules-301.js): Sort By Metal, Quality, Gravity or
   // Owner over the names, five fields in pixel columns. The sort the window opens with is the Preferences' (Windows +0xc2, Mac +0x8e),
   // kept from one opening to the next (sortKeep; 3.0.1 sets Quality at every opening): Quality here at first, its default was not found.
+  // CONFIRMED (FUN_0048e55e, the map's mark; the Mac's DrawOneColorStarSubProc @112206 and RecalcFleetsAtNewStar @110644, ColonizeAndExplore @c41f2): whose fleets a player sees at a star: with the star yours, or a fleet of yours there,
+  // everybody's; an alliance has no part in it. Not one made this year (+9): it shows from the next turn on (the star's word of who is there is written as the turn is played)
+  seesFleet: (G, me, f) => f.owner === me || (!f.newThisTurn && ((G.stars[f.star] || {}).owner === me || G.fleets.some(x => x.owner === me && x.star === f.star && x.to == null))),
   exploredList: Object.assign({}, D.exploredList, { layout: 'mac', sortBy: ['Metal', 'Quality', 'Gravity', 'Owner'], sortLabel: 'Sort By:', sortDefault: 1, sortKeep: true, sortReset: true, quality: (p, k) => O.starRating(p, k),
     // (FUN_0045470f and the Mac's MakeOneListedStar @1005d0: as 3.0.1's, the star's icon (20 wide) first and no Own / Explored / Enemy column;
     // read 16 Dec 2026)

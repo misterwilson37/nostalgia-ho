@@ -2233,6 +2233,9 @@ E.registerRules('301', Object.assign({}, D, {
   // the middle three. Unlike 1.2's and 2.0's list, with no groups.
   // (MakeOneListedStar @14073e: five fields, the star's icon (20 wide), the name (100), the temperature, gravity and metal (75 each); no Own /
   // Explored / Enemy column, Jake's capture 072. DLOG / DITL 6040, 424 x 303: the heading, the list, the Sort By menu (CNTL 6040), Go To Star, OK)
+  // CONFIRMED (RecalcFleetsAtNewStar @15078c, and the map's mark, DrawOneColorStarSubProc): whose fleets a player sees at a star: with the star yours, or a fleet of yours there,
+  // everybody's; an alliance has no part in it. Not one made this year (+9): it shows from the next turn on (the star's word of who is there is written as the turn is played)
+  seesFleet: (G, me, f) => f.owner === me || (!f.newThisTurn && ((G.stars[f.star] || {}).owner === me || G.fleets.some(x => x.owner === me && x.star === f.star && x.to == null))),
   exploredList: Object.assign({}, D.exploredList, { layout: 'mac', sortBy: ['Metal', 'Quality', 'Gravity', 'Owner'], sortLabel: 'Sort By:', sortDefault: 1, quality: (p, k) => O.starRating(p, k),
     icon: true, status: false, dlg: { w: 424, h: 303, title: [13, 2, 178, 21], list: [13, 26, 362, 222], sort: [20, 264, 214, 20], go: [229, 264, 82, 20], ok: [321, 264, 82, 20] } }),
   // CONFIRMED (LongToNiceString @1206c): 2.0's numbers, "12,345K" from ten million (engine niceNum)
