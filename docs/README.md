@@ -64,11 +64,11 @@ their routine lists.
 | `research-log.md` | Every research question met, and how it was settled. |
 | `proofread-2026-10.md` | The October 2026 translation proofread. |
 | `contrast-2026-10.md` | The October 2026 contrast and Safari pass. |
-| `archive/` | Briefs whose job is finished (`brief-*.md`; the keyboard shortcuts' brief and plan, and the boss key's brief, done 9 Dec 2026, the Android 5 look's, done 15 Dec 2026, the DOS pixel pass's, done 16 Dec 2026, and `briefs-for-other-claudes.md`, closed 18 Dec 2026, are here). |
+| `archive/` | Briefs whose job is finished (`brief-*.md`; the keyboard shortcuts' brief and plan, and the boss key's brief, done 9 Dec 2026, the Android 5 look's, done 15 Dec 2026, the DOS pixel pass's, done 16 Dec 2026, typed chat's (`brief-chat.md`), done 25 Dec 2026, and `briefs-for-other-claudes.md`, closed 18 Dec 2026, are here). |
 
 ## 5. Briefs: jobs written for another session
 
-`briefs/`: the jobs still open: `saved-games.md` (24 Dec 2026: every original's saved games there and back and its turns compared, four jobs, who does which); `chat.md` (25 Dec 2026: typed chat between people in every look, what each version had, who builds which). Before it none since 18 Dec 2026 (`briefs-for-other-claudes.md`'s last job, release months, was closed by Jake and the file moved to `archive/`). A new brief goes here, with a banner saying what is open. When one is finished,
+`briefs/`: the jobs still open: `saved-games.md` (24 Dec 2026: every original's saved games there and back and its turns compared, four jobs, who does which). Before it none since 18 Dec 2026 (`briefs-for-other-claudes.md`'s last job, release months, was closed by Jake and the file moved to `archive/`). A new brief goes here, with a banner saying what is open. When one is finished,
 move it to `archive/`, fix the links (`grep -rn brief-<name>`), and update `STATUS.md`.
 
 ## 6. Hand-back packages (one session's work, integrated)

@@ -1,7 +1,6 @@
 # Typed chat between people, in every look
 
-> **Open since 25 Dec 2026.** Jake's decision that day: wire up what each version had; a look worn by a newer game shows that game's chat in the look's own style, as with everything else. **Step 1 is done: jobs 2, 3 and 4 can start.**
-> When your part is done, strike it through with the date and the commit and change the version's line in `docs/STATUS.md`. When all are, this file goes to `docs/archive/`.
+> **Done 25 Dec 2026, all four jobs.** History. Jake's decision that day: wire up what each version had; a look worn by a newer game shows that game's chat in the look's own style, as with everything else. 
 
 ## What the versions had (read in the originals' code and manuals, 25 Dec 2026)
 
@@ -31,7 +30,7 @@ The **ruleset** says whether a game has typed chat and to whom (4.0.5: everyone;
 3. ~~**Job 3 (1.0, 1.2, 2.0).** mac10, mac12, mac2, mac2c and dos, in their own style, for 4.0.5 and 5.0.5 games. Nothing for their own games: those had none.~~ Done 25 Dec 2026, `503836e4`: the plain panel dressed (`js/skins/mac12/style.css`, `js/skins/dos/style.css`, "typed chat"): the Macs' floating window
    with its dotted bar, DOS's Reports window, a Windows 3.1 window. Looked at in two sizes and on a phone, in all five languages but Spanish, with and without "Send To:" (4.0.5 has none; tried with a 5.0.5 game told so, as 4.0.5's rules hadn't theirs yet). Not tried: an online game in these looks, and Firefox or Safari.
    *Open (job 1, `js/chat.js` `place()`):* in the dos look the shut button covers the right end of a report at the map's foot: there `#msg` is as big as the map, so the panel doesn't see the report; its `.card` is the one to keep clear of.
-4. **Job 4 (Amiga).** amiga and amiga21, the same.
+4. ~~**Job 4 (Amiga).** amiga and amiga21, the same.~~ Done 25 Dec 2026: the plain panel dressed in `js/skins/amiga/style.css` (its end) with the program's own parts, nothing new: shut, one of its buttons; open, a window as Reports is (the cyan bar and close gadget, the grey body, the prop gadget's track and knob), "Send To:" as the cycle gadget, the line as its string gadget (kind 6), Send as its buttons. Tested: `chat-looks-check.js amiga,amiga21` (also `--phone`), the five languages, an Amiga game (none), and online in a copy of `chat-check.js --mixed` with amiga and amiga21 in two of the three browsers (17 checks ok). A 4.0.5 game gets it once job 2 turns 4.0.5's on (online only). (A note for job 3: `js/skins/dos/style.css`'s phone rules for `#hochat` aren't scoped to the DOS looks and reach every look; the Amiga's rules outweigh them.)
 
 **How a look gets its own:** `T.ownChat = () => true` while it shows it (the plain panel then stays away), and draw from `HOCHAT` (`lines`, `shown`, `choices`, `send`) in `T.onChat` and `T.afterDraw`; `js/skins/mac5/screen.js`, "the chat strip", is the example. Or only dress the panel: `#hochat`'s
 `--hc-*` colours in the skin's CSS (`js/skins/ios/style.css`, its end). Every look has the plain one meanwhile, so nobody misses a line.

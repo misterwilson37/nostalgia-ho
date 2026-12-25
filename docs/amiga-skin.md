@@ -154,6 +154,15 @@ organize.png`, MEGALOMARS 2000) against the remake opening the same new game:
   (after one person's Zug Ende it waits, and the next opens the file under their own name, the Spieleintrag), so it isn't drawn as
   an Amiga window.
 
+## Typed chat in a later version's game (25 Dec 2026)
+
+Neither Amiga version had typed chat (`docs/archive/brief-chat.md`), so an Amiga game has none. A 5.0.5 game in this skin (and a 4.0.5 one
+online, once its rules have it) shows `js/chat.js`'s panel dressed with the program's own parts, nothing invented: shut, one of its
+buttons with the unread count in red; open, a window as Reports is (cyan bar, close gadget, the black line under the bar, cyan sides,
+grey body, the prop gadget's dithered track and grey knob), "Send To:" as the cycle gadget with Intuition's glyph, the line as the
+program's string gadget (kind 6, the red ring while it has the cursor), Send as its buttons; at the windows' scale. The CSS is at the
+end of `js/skins/amiga/style.css`; the words are the panel's own, in the five languages.
+
 ## The type
 
 The Amiga game brings its own fonts on disk 1, `HO!1:fonts`: HoFont 9, 11 and 13, HoBold 11

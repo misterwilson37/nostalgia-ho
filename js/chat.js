@@ -1,4 +1,4 @@
-// Typed chat between the people of a game (docs/briefs/chat.md): what is shared by every look.
+// Typed chat between the people of a game (docs/archive/brief-chat.md): what is shared by every look.
 // The RULESET says whether its game has it, and how: rs.typedChat (4.0 brought it, 5.0.5 has it; nothing older, nor the Palm, iOS or Android):
 //   { max,            the longest line (5.0.5's field: 191; 4.0.5's: the Mac's 240, Windows' 239)
 //     field,          what the field takes, where that is more than is sent (Windows 4.0.5's: 255); HOCHAT.field()

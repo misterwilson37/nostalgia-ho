@@ -198,7 +198,7 @@ html .win a { color: #000; text-decoration: underline; }
 #msg .clock.pic.unseen img, .fixclk12 .clock.pic.unseen img { visibility: hidden; }
 
 /* ====================================================================================================================
-   TYPED CHAT in a 4.0.5 or 5.0.5 game (js/chat.js's panel, #hochat; docs/briefs/chat.md), for mac12, mac10, mac2 and mac2c: none of their programs had it.
+   TYPED CHAT in a 4.0.5 or 5.0.5 game (js/chat.js's panel, #hochat; docs/archive/brief-chat.md), for mac12, mac10, mac2 and mac2c: none of their programs had it.
    Drawn as their own floating windows are (js/skins/mac12/ui.js titleBar12 and drawBar): the 11-pixel dotted title bar with its close box, a 1-pixel frame and
    shadow, Geneva 9 on lines of 12, the 16-pixel scroll bar, Chicago 12 for the controls. --hu: one of the game's own pixels (on a phone at least 4/3, so that
    the field's letters are 16 pixels and the page doesn't zoom to it). Shut, it is a button in Chicago 12.

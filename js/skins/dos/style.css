@@ -398,7 +398,7 @@ html.dosframe:not(.os-win31) .dosroster .rdone { left: calc(1 * var(--du)); top:
 html.dosframe #panel .dosbudget h3.dosstrip { position: sticky; top: 0; z-index: 2; background: #fff; order: -9; }
 html.dosframe:not(.os-win31) #panel .dosbudget { padding-bottom: calc(2 * var(--du)); }
 
-/* ---- typed chat in a 4.0.5 or 5.0.5 game (js/chat.js's panel, #hochat; docs/briefs/chat.md): neither 2.0 had it. In the DOS program's look as its Reports window
+/* ---- typed chat in a 4.0.5 or 5.0.5 game (js/chat.js's panel, #hochat; docs/archive/brief-chat.md): neither 2.0 had it. In the DOS program's look as its Reports window
    is (v20dos-orig-reports.png): the 5-pixel frame, the teal bar with the box of three lines, Geneva 9, the 8-pixel scroll bar; its fields and buttons as Player Entry's
    (v20dos-orig-playerentry-name.png: grey, no frame). --hu: one pixel of the 640 x 476 screen (on a phone at least 4/3, so the field's letters are 16 pixels). ---- */
 html #hochat { --hu: calc(1px * var(--u, 1)); -webkit-font-smoothing: none; font-synthesis: none; }
