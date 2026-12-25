@@ -346,6 +346,12 @@ The rules are done (`coverage-505.md`), the display audit is finished (`node too
     count at 0x100ef750, `FUN_10066260`). **Seen running:** Build Ships, left alone, shut at 599 seconds with nothing built (private repo, `audit/mac-5.0.5/ten-minutes-2026-12-25/`); the others and Auto Play's seconds are from the code only.
     Checked by `node tools/ok-after-check.js` in the `mac5`, `classic`, `w95`, `ios` and `palm` looks. The iOS and Palm looks also shut a battle, the Radical cards and the end's windows after an older ruleset's own time now. iOS and Android's rules: no timer found
     behind any window but the animations', so none. The Palm's: none among its clock readings (its empty events, one every 70 ticks, not followed), so none. The reconnect box has no counterpart in the remake.
+45. **Found beside the running Palm (25 Dec 2026), shared by 5.0.5, the Palm, iOS and Android:** (1) fleets joined or split keep the **fuel used**, as the program keeps it (the larger of the two on joining), not the fuel left: with
+    different ranges the two differ. (2) A review of a long battle plays **every shot**: the kept record stops at 80 shots a round and 60 rounds, so ships already dead stood at the end (4,007 battles fought again: the
+    kept part is the same, the dice untouched; one round really had 132). (3) A game begun in the remake **numbers its battles** from 1 (all were 0), and the Palm's file keeps them by that number (the Mac's, iOS's and Android's by 1000 more):
+    before, the Palm answered "no longer available" for every battle of a game sent to it. (4) The file now carries a type's **rusty** mark (+0xd): more than 3 behind in both Weapons and Shields, set at each turn's end, so never on a type made this year;
+    the rule holds for all 11,567 types in the kept files, and for the 6,140 in their battles by the technology before the turn. Seen in the running Palm; (1) and (4) not tried in the running 5.0.5 or iOS.
+    Checked: every kept turn of every version still exact (`tools/save-turns.js`), `saves-check`, `online-sim`, `switch-check`; only the 5.0.5 group's digests changed.
 
 ## Where it stood (26 Nov 2026; history: `mac5` has been built since, see the units)
 

@@ -222,12 +222,12 @@ function cut(s, w, bold) { if (width(s, bold) <= w) return s; while (s.length &&
 const BUTTONS = [[1405, 'G', 147, 1], [1403, '$', 147, 14], [1404, 'H', 147, 27], [1402, 'B', 147, 42], [1408, 'F', 147, 55], [1406, 'E', 147, 71], [1407, 'I', 147, 146]];
 // (where a button is on a grown screen: the column at the right edge, the strip's button at the bottom)
 const at = (id, x, y) => [x + DX, id === 1407 ? y + DY : y];
-function pushButton(label, x, y, on) {
+function pushButton(label, x, y, on, bold = true) {
   frame(x, y, 12, 12, BLACK, false);
   fill(x, y, 12, 12, on ? PUSHED : WHITE);
-  const w = width(label, true);
+  const w = width(label, bold);
   text(label, x + Math.ceil((12 - w) / 2), y, // (CtlDrawControl: (12 - width + 1) / 2 in, the captures
-    on ? WHITE : BLACK, true);
+    on ? WHITE : BLACK, bold);
 }
 // the year downwards: bold figures 9 pixels apart from (154, 94) (the captures), from (154, 84) once it has five (FUN_0006854a)
 function year(y) { const y0 = y >= 10000 ? 84 : 94; String(y).split('').forEach((ch, i) => text(ch, 154 + DX, y0 + 9 * i, BLACK, true)); }
@@ -368,12 +368,11 @@ function paint0() {
   clear();
   if (PS.form === '$') { paintMoney(a, G, ME); finishPaint(G); return; }
   if (PS.form === 'H') { paintHistory(a, G, ME); finishPaint(G); return; }
-  // the map's corners (its erase, a corner of 7, white round it)
-  for (let k = 0; k < 4; k++) { const n = inset(7, k); fill(0, k, n, 1, WHITE); fill(MW() - n, k, n, 1, WHITE); }
+  // (the map's corners: T.mapUnder, under the stars)
   fill(MW(), 0, 17, PS.H, WHITE);
   // the strip (FUN_0003b230)
-  fill(0, 132 + DY, MW(), 28, WHITE);
   if (PS.strip) {
+    fill(0, 132 + DY, MW(), 28, WHITE);
     fillRound(0, 135 + DY, MW(), 24, 3, STRIP);
     frame(1, 135 + DY, MW() - 2, 24, BLACK, true);
     if (PS.mode === 'planet') stripPlanet(G, ME, UI.sel);
@@ -465,25 +464,27 @@ function paintMoney(a, G, ME) {
   { const iv = Math.round(p.oInterest || 0), cur = H.currency(G), S = rs.shortMoney; text('( ' + cur + (Math.abs(iv) < 10000 || !S ? (iv < 0 ? '-' : '') + Math.abs(iv).toLocaleString('en-US') : S.fn(iv, false)) + ')', 89, 16, BLACK); }
   text(TL('Income:'), 4, 30, BLACK); text(a.panelFig('income', pr.income, true), 36, 30, BLACK); text(chg('income'), 89, 30, BLACK);
   // the Planets and Tech push buttons
-  for (const [tab, label, x] of [['planets', TL('Planets'), 37], ['tech', TL('Tech'), 77]]) {
+  // (the one that is on last: the edge between them is its own, 77 or 76; the emulator, 25 Dec 2026)
+  for (const [tab, label, x] of [['tech', TL('Tech'), 77], ['planets', TL('Planets'), 37]].sort((q, r) => (q[0] === PS.tab) - (r[0] === PS.tab))) {
     const on = PS.tab === tab; frame(x, 50, 40, 12, BLACK, false); fill(x, 50, 40, 12, on ? PUSHED : WHITE);
     text(label, x + Math.ceil((40 - width(label)) / 2), 50, on ? WHITE : BLACK);
   }
   // the bars
   const rows = moneyRows(a, G, ME), sc = H.barScale(G, PS.tab === 'tech' ? 'tech' : 'budget', PS.tab === 'tech' ? undefined : a.budgetScale().id);
-  const bottom = Math.min(PS.H - 5, Math.max(...rows.map(r => r.y + 10)));
+  const bottom = Math.min(PS.H - 5, Math.max(...rows.map(r => r.y + 11)));
   fill(51, 70, 1, PS.H - 5 - 70, BLACK);
   const BW = MBW(), at = sc.id === 'log' ? barAt(BW) : (v) => Math.round(sc.toX(v) * BW);
   if (PS.tab === 'planets') fill(51, 96, BW + 2, 1, BLACK);
   // (FUN_00048e7a draws one row past the page, into the bars' window, which ends at y 155: the row under the last whole one shows cut
   // off, seen on the emulator 16 Dec 2026. A row's words, its name and a locked bar's, in FUN_0004a948's colour: Tech's rows and Savings
   // and Tech black (entry 0), Savings red (entry 4) while dipping; a colony being evacuated grey (entry 3), one whose last turn's income
-  // (its row's +6, s.oInc) is below 0 red (entry 4), else blue (entry 6); the selected one underlined in its own colour. Black instead
+  // (its row's +6, s.oInc) is below 0 red (entry 4), else blue (entry 6); the selected one underlined in its own colour,
+  // and Tech with no planet selected: its row's number is -1, and so is "none" (FUN_00048e7a; the emulator, 25 Dec 2026). Black instead
   // of blue when the screen's depth is 4, which the colour Palm's never is.)
   CLIPB = PS.H - 5; const words = [];
   for (const r of rows) {
     if (r.y >= PS.H - 5) continue;
-    const sel = r.star != null && r.star === a.UI.sel, st = r.star != null ? G.stars[r.star] : null;
+    const sel = r.star != null ? r.star === a.UI.sel : r.key === 'tech' && PS.tab === 'planets' && a.UI.sel == null, st = r.star != null ? G.stars[r.star] : null;
     const ink = st ? (st.abandon301 ? entry(3) : (st.oInc != null ? st.oInc : H.planetIncome(G, p, st)) < 0 ? entry(4) : entry(6)) : r.key === 'savings' && (p.dip || 0) > 0 ? entry(4) : BLACK;
     text(r.label, 2, r.y, ink, false, 48, true);
     if (sel) fill(2, r.y + 10, Math.min(48, width(r.label)), 1, ink);
@@ -501,17 +502,19 @@ function paintMoney(a, G, ME) {
   // the scroll bar (1612 at 145, 97, 7 x 60), when the colonies don't all fit (drawn as the Message History's, captures 080, 015)
   const n = PS.tab === 'planets' ? H.colonies(G, ME).length : 0, fit = colFit();
   PS.scrollOn = n > fit; scrollHit();
-  if (PS.scrollOn) scrollBar(145 + DX, 97, PS.mscroll, n - fit);
+  if (PS.scrollOn) scrollBar(145 + DX, 97, PS.mscroll, n - fit, 60, fit);
 }
 // A Palm OS scroll bar 7 x 60 at (X, Y), as captures 015 and 080 show 2202: an arrow 1, 3, 5, 7 wide at each end (rows 1-4 and 55-58), the
 // track a dotted 3-wide column (rows 6-53), the car solid 3 x 10 with a white row above and below, its top at the track's top plus 38 x
 // value / max.
+// (cut to a whole pixel, not rounded: the emulator, 25 Dec 2026, the History's 11 of 75 and the $ form's nine colonies)
 // (h: another bar's height; page: the car sized to the page, (h - 12) x page / (max + page), as Enemies and Allies' 3101 on 087, 088)
 // (the trough's grey is the screen's own pattern, black where x + y is odd: the captures' 46 bars, and the emulator, 24 Dec 2026)
 function scrollBar(X, Y, value, max, h = 60, page = 0) {
   for (let k = 0; k < 4; k++) { fill(X + 3 - k, Y + 1 + k, 1 + 2 * k, 1, BLACK); fill(X + 3 - k, Y + h - 2 - k, 1 + 2 * k, 1, BLACK); }
   for (let y = Y + 6; y <= Y + h - 7; y++) { if ((X + 3 + y) % 2) px(X + 3, y, BLACK); else { px(X + 2, y, BLACK); px(X + 4, y, BLACK); } }
-  const ch = page ? Math.floor((h - 12) * page / (max + page)) : 10, cy = Y + 6 + Math.round((h - 12 - ch) * Math.max(0, Math.min(1, max > 0 ? value / max : 0)));
+  const ch = page ? Math.floor((h - 12) * page / (max + page)) : 10, cy = Y + 6 + Math.floor((h - 12 - ch) * Math.max(0, Math.min(1, max > 0 ? value / max : 0)));
+  if (X === 145 + DX) PS.car = [cy, cy + ch]; // (the strip's own bar, for its taps)
   fill(X + 2, Math.max(Y + 5, cy - 1), 3, ch + 2, WHITE); fill(X + 2, cy, 3, ch, BLACK);
 }
 function scrollHit() { const e = document.querySelector('.palmscroll'); if (e) { e.style.display = ON() && ((PS.form === '$' && PS.scrollOn) || PS.form === 'H') ? 'block' : 'none'; e.style.left = `calc(${145 + DX}px * var(--pp))`; } }
@@ -661,7 +664,7 @@ function historyTap(x, y) {
 // ---------- Palm OS controls, drawn as Palm OS 4.1 draws them (measured on the captures) ----------
 // a popup trigger: the down arrow (rows 8, 6, 4, 2 wide) at (x + 3, y + 4), its words at x + 16 (capture 010)
 // (a trigger taller than 12, the Creation's 13-high ones, has both 1 lower: the 11-high font centred, seen on the emulator 22 Dec 2026)
-function popupTrigger(o, label) { const [x, y0, , h] = o.frame, y = y0 + Math.max(0, Math.floor(((h || 12) - 11) / 2)); for (let k = 0; k < 4; k++) fill(x + 3 + k, y + 4 + k, 8 - 2 * k, 1, BLACK); text(label, x + (o.tx || 16), y, BLACK, o.font === 1); }
+function popupTrigger(o, label) { const [x, y0, , h] = o.frame, y = y0 + Math.max(0, Math.floor(((h || 12) - 11) / 2)); for (let k = 0; k < 4; k++) fill(x + 3 + k, y + 4 + k, 8 - 2 * k, 1, BLACK); text(label, x + (o.tx || 15), y, BLACK, o.font === 1); }
 // a feedback slider: Palm OS's own bitmaps from the ROM (Tbmp 13351 the background, 114 x 15, drawn as its left w / 2 and its right
 // w / 2 columns: seen on the emulator 22 Dec 2026, Auto Play's 50-wide sliders, the centre tick under the thumb not drawn; Tbmp 13350 the thumb, 9 x 11, 2 down, at (value - min) x (w - 9) / (max - min)) (capture 010)
 const SLIDER = {"13350":["000111000","001000100","011000110","101000101","101000101","101000101","101000101","101000101","011000110","001000100","000111000"],"13351":["000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000","000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000","000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000","000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000","000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000","000000111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111000000","000011000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000110000","000010111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111010000","000011000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000110000","000000111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111000000","000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000","000010000001000000100000010000001000000100000010000001000000100000010000001000000100000010000001000000100000010000","000010000001000000100000010000001000000100000010000001000000100000010000001000000100000010000001000000100000010000","000010000001000000100000010000001000000100000010000001000000100000010000001000000100000010000001000000100000010000","000111000000000000000000111000000000000000000111000000000000000000111000000000000000000111000000000000000000111000"]};
@@ -678,7 +681,7 @@ const sliderValue = (o, x) => Math.round(o.min + Math.max(0, Math.min(1, (x - o.
 // corners and the bottom-left are cut; the shadow column x + w + 1 from y + 1 to y + h - 1 and row y + h + 1 from x + 1 to x + w - 1)
 function popupList(L, items, chosen) {
   const [x, y, w] = L.frame, h = items.length * 11;
-  fill(x - 2, y - 1, w + 5, h + 4, WHITE);
+  fill(x - 2, y - 2, w + 5, h + 5, WHITE);
   fill(x, y - 1, w, 1, BLACK); fill(x - 1, y, 1, h, BLACK); fill(x + w, y, 1, h, BLACK); fill(x, y + h, w + 1, 1, BLACK);
   fill(x + w + 1, y + 1, 1, h - 1, BLACK); fill(x + 1, y + h + 1, w - 1, 1, BLACK);
   items.forEach((t, i) => { const on = i === chosen; if (on) fill(x, y + 11 * i, w, 11, PUSHED); text(t, x + 2, y + 11 * i, on ? WHITE : BLACK, false, w - 3, true); });
@@ -900,7 +903,7 @@ const KINDS = ['scout', 'dread', 'fighter', 'tanker', 'colony', 'satellite'];
 const KIND_NAME = { scout: 'Scout', dread: 'Dreadnought', fighter: 'Fighter', tanker: 'Tanker', colony: 'Colony Ship', satellite: 'Satellite', bio: 'Biological' };
 // a rusty type (FUN_0005249e sets type +0xd): more than 3 below its owner's technology in both Weapons (player +0x6c, type +6) and
 // Shields (+0x6e, +8); the map draws its ships in outline, Build's S view says "rusty"
-const isRusty = (owner, d) => !!(owner && owner.tech && d && owner.tech.weapons - d.W > 3 && owner.tech.shields - d.S > 3);
+const isRusty = (owner, d) => { const H = window.HO, G = API().G, R = H.rules(G).rusty; return R ? R(G, owner, d) : !!(owner && owner.tech && d && owner.tech.weapons - d.W > 3 && owner.tech.shields - d.S > 3); };
 const STATS = [['R', 'range', 'Rng'], ['V', 'speed', 'Spd'], ['W', 'weapons', 'Wpn'], ['S', 'shields', 'Shl'], ['M', 'mini', 'Min']];
 const INFO_ICON = ['000111111000', '001110011100', '011110011110', '011111111110', '011100011110', '011110011110', '011110011110', '011110011110', '001100001100', '000111111000'];
 function bsDesigns(G, p) { return p.designs.filter(d => !d.scrapped && window.HO.canBuildType(G, p, d.type)); }
@@ -909,30 +912,36 @@ function bsKind(G, p, t) { const L = window.HO.designLimits(G, p, t); BS.spec = 
 // (a new type is given a name at once, as capture 077's "Mercy": the page's own naming, rs.designName / the ships' names list)
 const bsNewName = (G, p) => { try { return window.HO.designName(G, p, BS.spec.type); } catch (e) { return ''; } };
 function bsMatch(p) { const c = BS.spec; return p.designs.find(d => !d.scrapped && d.type === c.type && d.R === c.R && d.V === c.V && d.W === c.W && d.S === c.S && d.M === c.M); }
+// Cancel's and Build's left edge: 123 as the form has it (32 wide), further left for a longer language's words
+const bsBtnX = () => Math.max(93, Math.min(123, 155 - 6 - Math.max(width(TL('Cancel'), false), width(TL('Build'), true))));
 function bsCosts(a) {
   const H = window.HO, G = a.G, p = G.players[a.ME], d = bsMatch(p), c = H.designCost(G, BS.spec), proto = d && (d.built || d.free) ? 0 : c.proto;
   const first = c.money + proto, floor = BS.debt ? H.borrowLimit(G, p) : 0;
   const cost = (n) => ({ money: n > 0 ? first + (n - 1) * c.money : 0, metal: n * c.metal });
-  let max = 0; while (max < 999 && p.savings - cost(max + 1).money >= floor && p.metal >= cost(max + 1).metal) max++;
-  // (FUN_0004435a: the least of money, metal and the colony's room left, star +10 - +0xe; 0 for a type marked to scrap, +0xc)
-  const yl = H.yardLeft(G, p, G.stars[BS.sid]); if (yl) max = Math.min(max, yl.left);
+  // (FUN_0004435a: the least of money, metal and the colony's room left, its people less the ships built there this turn, star +10 - +0xe; 0 for a type marked to scrap, +0xc. With Allow Debt the
+  // money is the savings and the credit. A new type wants more than its first ship's price, not just as much; read again and beside the emulator, 25 Dec 2026)
+  const t = Math.trunc, old = !!(d && (d.built || d.free)), money = t(p.savings) - t(floor), rest = old ? money : money - first > 0 ? money - first : 0;
+  let max = Math.max(0, Math.min(c.money < 1 ? 0 : t(rest / c.money) + (!old && rest > 0 ? 1 : 0), c.metal > 0 ? t(p.metal / c.metal) : 9999));
+  const st = G.stars[BS.sid], yl = H.yardLeft(G, p, st), left = yl && (yl.left >= 9999 ? Math.max(0, H.popNum(G, st.pop) - yl.built) : yl.left); if (yl) max = Math.min(max, left);
   if (d && d.scrap301) max = 0;
-  return { c, first, cost, max, d };
+  return { c, first, cost, max, d, money: max ? money : p.savings, left };
 }
 function paintBuild(a) {
   const H = window.HO, G = a.G, p = G.players[a.ME], s = G.stars[BS.sid], D = bsDesigns(G, p), Y = 2;
   fill(0, 0, PS.W, PS.H, WHITE);
   fill(0, 0, PS.W, 14, PUSHED); const t = TL('Build Ships'); text(t, Math.ceil((PS.W - width(t, true)) / 2), 2, WHITE, true);
-  INFO_ICON.forEach((row, j) => { for (let i = 0; i < 12; i++) if (row[i] === '1') px(146 + i, 2 + j, WHITE); });
+  INFO_ICON.forEach((row, j) => { for (let i = 0; i < 12; i++) if (row[i] === '1') px(147 + i, 2 + j, WHITE); });
   // the list
   frame(1, 15 + Y, 86, 44, BLACK, false);
   D.slice(BS.scroll, BS.scroll + 4).forEach((d, i) => {
     const on = BS.sel === BS.scroll + i, y = 15 + Y + 11 * i;
     if (on) fill(1, y, 86, 11, PUSHED);
-    text(`[${TL(KIND_NAME[d.type]).slice(0, 2)}] (${d.W}/${d.S}) ${d.name}`, 3, y, on ? WHITE : BLACK, false, D.length > BS.scroll + 4 && i === 3 ? 74 : 83, true);
+    // (the list's draw function, 0x44c90: WinDrawTruncChars in the list's width less 4; the arrows' own patch hides what lies under them: the emulator, 25 Dec 2026)
+    const nm = `[${TL(KIND_NAME[d.type]).slice(0, 2)}] (${d.W}/${d.S}) ${d.name}`, col = on ? WHITE : BLACK, arrow = (D.length > BS.scroll + 4 && i === 3) || (BS.scroll > 0 && i === 0);
+    text(cut(nm, 82, false), 3, y, col); if (arrow) fill(78, y, 9, 11, on ? PUSHED : WHITE);
     if (d.scrap301) fill(2, y + 5, 83, 1, on ? WHITE : BLACK); // (a type marked to scrap: struck through, the list's draw function at 0x44c90)
   });
-  if (D.length > BS.scroll + 4) { const x = 79, y = 15 + Y + 33 + 1; fill(x + 2, y, 3, 4, BLACK); for (let k = 0; k < 4; k++) fill(x + k, y + 4 + k, 7 - 2 * k, 1, BLACK); }
+  if (D.length > BS.scroll + 4) { const x = 79, y = 15 + Y + 33 + 2; fill(x + 2, y, 3, 3, BLACK); for (let k = 0; k < 4; k++) fill(x + k, y + 3 + k, 7 - 2 * k, 1, BLACK); }
   if (BS.scroll > 0) { const x = 79, y = 15 + Y + 1; for (let k = 0; k < 4; k++) fill(x + 3 - k, y + k, 1 + 2 * k, 1, BLACK); fill(x + 2, y + 4, 3, 4, BLACK); }
   // the class and the five values
   popupTrigger({ frame: [90, 15 + Y], font: 0 }, TL(KIND_NAME[BS.spec.type]));
@@ -947,40 +956,40 @@ function paintBuild(a) {
   // the name, Allow Debt
   // (the name field 1823: a real input laid over it, 16 characters; FUN_00043754 reads it only at Build, for a new type)
   const ni = bsNameInput(); if (ni.dataset.src !== BS.name) { ni.value = BS.name; ni.dataset.src = BS.name; }
-  const nw = text(ni.value, 2, 61 + Y, BLACK, false, 70, true);
-  fieldLine(2, 61 + Y, 70); if (document.activeElement === ni) insertion(2, 61 + Y, width(ni.value), 70);
-  frame(3, 76 + Y, 8, 8, BLACK, false); if (BS.debt) { for (let k = 0; k < 4; k++) { px(4 + k, 79 + Y + k, BLACK); px(4 + k, 80 + Y + k, BLACK); } for (let k = 0; k < 5; k++) { px(7 + k, 82 + Y - k, BLACK); px(7 + k, 83 + Y - k, BLACK); } }
-  text(TL('Allow Debt'), 18, 74 + Y, BLACK, true);
+  fieldLine(2, 61 + Y, 70); text(ni.value, 2, 61 + Y, BLACK, false, 70, true); if (document.activeElement === ni) insertion(2, 61 + Y, width(ni.value), 70);
+  checkBox(1, 74 + Y, BS.debt);
+  { const t = TL('Allow Debt'), b = width(t, true) <= 73; text(t, 18, 74 + Y, BLACK, b, 73); } // (a longer language's in the plain font)
   // C and S, the box
-  for (const [l, x, on] of [['C', 94, BS.view === 'C'], ['S', 106, BS.view === 'S']]) pushButton(l, x, 90 + Y, on);
+  for (const [l, x, on] of [['C', 94, BS.view === 'C'], ['S', 106, BS.view === 'S']]) pushButton(l, x, 90 + Y, on, false);
   fill(0, 89 + Y, 91, 1, BLACK); fill(90, 89 + Y, 1, PS.H - 89 - Y, BLACK); // (FUN_00042902: (0, 89)-(90, 89), (90, 89) down, in the form's window)
   const k = bsCosts(a);
   if (BS.view === 'C') {
     text(TL('Dev/Pro Cost ($)'), 0, 91 + Y, BLACK, true);
     // (FUN_00044722: "dev : pro", the type's stored Dev (type +0xe, the first ship's whole price) in entry 3, grey, once built (type
     // +0x1e over 0): then every ship is charged Pro, FUN at 0x445d8)
-    const dv = k.c.money + k.c.proto ? a.money(k.c.money + k.c.proto) : TL('(no cost)'), w1 = text(dv, 0, 101 + Y, k.d && (k.d.built || k.d.free) ? entry(3) : BLACK, false, 90, true);
+    const dc = k.c.money + (k.d && k.d.free ? 0 : k.c.proto), dv = dc ? a.money(dc) : TL('(no cost)'), w1 = 1 + text(dv, 1, 101 + Y, k.d && k.d.built ? entry(3) : BLACK, false, 90, true);
     text(' : ' + a.money(k.c.money), w1, 101 + Y, BLACK, false, 90 - w1, true);
     text(TL('Metal:'), 0, 112 + Y, BLACK, true); text(a.fmt(k.c.metal), 39, 111 + Y, BLACK);
     text(TL('Cost'), 1, 123 + Y, BLACK, true); text(TL('Reserves'), 42, 123 + Y, BLACK, true);
-    const c = k.cost(BS.n);
-    text(a.money(c.money), 0, 134 + Y, BLACK, false, 44, true); text(a.money(p.savings - c.money), 44, 134 + Y, p.savings - c.money < 0 ? entry(4) : BLACK, false, 46, true);
-    text(a.fmt(c.metal), 0, 148 + Y, BLACK, false, 44, true); text(a.fmt(p.metal - c.metal), 44, 148 + Y, BLACK, false, 46, true);
+    const c = k.cost(k.max ? BS.n : 0), S = H.rules(G).shortMoney, fig = (v, cur) => (S && (v < 0 || v >= 1e6) ? S.fn(v, cur ? H.currency(G) : false) : cur ? a.money(v) : a.fmt(v)); // (FUN_00044722)
+    text(fig(c.money, true), 0, 134 + Y, BLACK, false, 44, true); text(fig(k.money - c.money, true), 44, 134 + Y, BLACK, false, 46, true);
+    text(fig(c.metal), 0, 148 + Y, BLACK, false, 44, true); text(fig(p.metal - c.metal), 44, 148 + Y, BLACK, false, 46, true);
   } else {
-    const yl = H.yardLeft ? H.yardLeft(G, p, s) : null, d = k.d;
+    const d = k.d;
     const inService = d ? G.fleets.filter(f => f.owner === a.ME).reduce((n, f) => n + (f.ships[d.id] || 0), 0) : 0;
     // (FUN_00044722: at (1, 92), (20, 104), (1, 116), (1, 128) in the form's window; "rusty" bold at (1, 140) for a rusty type)
-    text(TL('Build capacity left:'), 1, 92 + Y, BLACK); text(yl ? String(yl.left) : '-', 20, 104 + Y, BLACK);
+    text(TL('Build capacity left:'), 1, 92 + Y, BLACK); text(k.left != null ? a.fmt(k.left) : '-', 20, 104 + Y, BLACK);
     text(TL('Built: %s').replace('%s', d ? d.built || 0 : 0), 1, 116 + Y, BLACK); text(TL('In Service: %s').replace('%s', inService), 1, 128 + Y, BLACK);
     if (d && isRusty(p, d)) text(TL('rusty'), 1, 140 + Y, BLACK, true);
   }
-  if (bsCanMax(G, p)) button(TL('Max'), 123, 101 + Y, 32); // (FUN_00043c02: in either view while a value can still go up)
-  button(TL('Cancel'), 123, 117 + Y, 32); button(TL('Build'), 123, 133 + Y, 32, true);
+  const bx = bsBtnX(); if (bsCanMax(G, p)) button(TL('Max'), 123, 101 + Y, 32); // (FUN_00043c02: in either view while a value can still go up)
+  button(TL('Cancel'), bx, 117 + Y, 155 - bx); button(TL('Build'), bx, 133 + Y, 155 - bx, true);
   // the count and its arrows
   BS.n = Math.max(0, Math.min(BS.n, k.max)); // (FUN_000425b6: the count within 0 and the most that can be built, +0x17a)
-  for (let k2 = 0; k2 < 6; k2++) { if (BS.n > 0) fill(120 + k2, 154 - k2, 1, 1 + 2 * k2, BLACK); if (BS.n < k.max) fill(155 - k2, 154 - k2, 1, 1 + 2 * k2, BLACK); } // (◀ only above 0, ▶ only below the most: 0x42d90-0x42e0a)
-  const ns = String(BS.n); text(ns, 147 - width(ns), 147 + Y, BLACK);
-  if (BS.open) { const [lid, items, chosen] = BS.open; popupList({ frame: lid }, items, chosen); }
+  for (let k2 = 0; k2 < 6; k2++) { if (BS.n > 0) fill(119 + k2, 154 - k2, 1, 1 + 2 * k2, BLACK); if (BS.n < k.max) fill(156 - k2, 154 - k2, 1, 1 + 2 * k2, BLACK); } // (◀ only above 0, ▶ only below the most: 0x42d90-0x42e0a)
+  const ns = String(BS.n); text(ns, 148 - width(ns), 147 + Y, BLACK);
+  if (BS.open) { const [lid, items, chosen, , sk] = BS.open, n = items.length, top = sk ? BS.vtop[sk] || 0 : 0, vis = Math.min(14, n);
+    popupList({ frame: lid }, items.slice(top, top + vis), chosen - top); if (n > vis) listArrows(lid[0], lid[1], lid[2], vis, top > 0, top + vis < n, 2, 3); }
 }
 // Max (FUN_00043a7e): the five values to the tops the technology allows for the class (designLimits), then the matching type or a
 // new name; the count stays. Shown while some value is below its top (a Satellite's Range not counted; never for a Biological).
@@ -991,7 +1000,10 @@ function bsStep(d) { const a = API(); let reps = 0; const step = () => { const m
 function buildDown(x, y) {
   const a = API(), H = window.HO, G = a.G, p = G.players[a.ME], D = bsDesigns(G, p), Y = 2, inR = (r) => x >= r[0] && x < r[0] + r[2] && y >= r[1] && y < r[1] + r[3];
   if (!BS.open && x >= 146 && y < 14) { palmHelp(window.PALMFORMS.forms[1800].help); return; }
-  if (BS.open) { const [lid, items, , pick] = BS.open, r = [lid[0], lid[1], lid[2], items.length * 11]; BS.open = null; if (inR(r)) pick(Math.floor((y - r[1]) / 11)); paint(); return; }
+  if (BS.open) { const [lid, items, , pick, sk] = BS.open, n = items.length, vis = Math.min(14, n), top = sk ? BS.vtop[sk] || 0 : 0, r = [lid[0], lid[1], lid[2], vis * 11], row = Math.floor((y - r[1]) / 11);
+    // (more than fourteen lines: Palm OS's list arrows, thirteen at a tap)
+    if (inR(r) && x >= r[0] + r[2] - 9 && ((row === 0 && top > 0) || (row === vis - 1 && top + vis < n))) { BS.vtop[sk] = Math.max(0, Math.min(n - vis, top + (row ? vis - 1 : 1 - vis))); paint(); return; }
+    BS.open = null; if (inR(r)) pick(top + row); paint(); return; }
   if (inR([1, 15 + Y, 86, 44])) {
     if (x >= 78 && y >= 15 + Y + 33 && D.length > BS.scroll + 4) { BS.scroll++; paint(); return; }
     if (x >= 78 && y < 15 + Y + 11 && BS.scroll > 0) { BS.scroll--; paint(); return; }
@@ -1002,8 +1014,10 @@ function buildDown(x, y) {
   for (let i = 0; i < 5; i++) {
     const [k] = STATS[i], yy = 27 + Y + 12 * i, min = H.designMin(G, k, BS.spec.type), max = Math.max(min, L[k] || min);
     if (inR([134, yy, 24, 12]) && max > min && !(k === 'R' && BS.spec.type === 'satellite')) {
-      const vals = []; for (let v = max; v >= min; v--) vals.push(v);
-      BS.open = [[134, yy, 24], vals.map(String), vals.indexOf(BS.spec[k]), (j) => { BS.spec[k] = vals[j]; const m = bsMatch(p); BS.sel = m ? D.indexOf(m) : -1; BS.name = m ? m.name : (BS.sel < 0 && BS.name && !D.some(d => d.name === BS.name) ? BS.name : bsNewName(G, p)); BS.n = 1; }]; paint(); return;
+      const vals = []; for (let v = min; v <= max; v++) vals.push(v); // (upwards: the emulator, 25 Dec 2026)
+      // (moved up to end at 158 at the lowest; it opens where it was left, from the first line when the form is new, whether the value chosen shows or not: the emulator, 25 Dec 2026)
+      const vis = Math.min(14, vals.length); BS.vtop[k] = Math.max(0, Math.min(vals.length - vis, BS.vtop[k] || 0));
+      BS.open = [[134, Math.min(yy, 158 - 11 * vis), 24], vals.map(String), vals.indexOf(BS.spec[k]), (j) => { BS.spec[k] = vals[j]; const m = bsMatch(p); BS.sel = m ? D.indexOf(m) : -1; BS.name = m ? m.name : (BS.sel < 0 && BS.name && !D.some(d => d.name === BS.name) ? BS.name : bsNewName(G, p)); BS.n = 1; }, k]; paint(); return;
     }
   }
   if (inR([1, 74 + Y, 74, 12])) { if (!BS.debtFixed) BS.debt = !BS.debt; paint(); return; }
@@ -1012,8 +1026,8 @@ function buildDown(x, y) {
   if (bsCanMax(G, p) && inR([123, 101 + Y, 32, 12])) { bsMax(G, p); paint(); return; }
   if (BS.n > 0 && inR([116, 147 + Y, 12, 12])) return bsStep(-1);
   if (BS.n < bsCosts(a).max && inR([148, 147 + Y, 12, 12])) return bsStep(1);
-  if (inR([123, 117 + Y, 32, 12])) { closeBuild(); return; }
-  if (inR([123, 133 + Y, 32, 12])) {
+  if (inR([bsBtnX(), 117 + Y, 155 - bsBtnX(), 12])) { closeBuild(); return; }
+  if (inR([bsBtnX(), 133 + Y, 155 - bsBtnX(), 12])) {
     // FUN_00043754: for a new type, the field's first 16 characters, those below 32 (signed: 0x80-0xFF too) taken out
     // (FUN_0002a556), trailing spaces and tabs trimmed (FUN_0002a5a4); it names the type when it is not empty and not the made-up name
     const typed = String(BS.inp ? BS.inp.value : '').slice(0, 16).replace(/[\u0000-\u001f\u0080-\uffff]/g, '').replace(/[ \t]+$/, '');
@@ -1023,11 +1037,12 @@ function buildDown(x, y) {
     // Talt 2400 with 6004.35 / 6004.36, Cancel builds none; then as many as can be paid, and always back to the Galaxy form)
     if (lim && !bsMatch(p) && H.liveDesigns(p) >= lim) { if (!palmAlert(2300, [H.say(G, H.DATA.alerts[15]).trim()])) a.toast(H.say(G, H.DATA.alerts[15])); return; }
     const k = bsCosts(a), n = Math.min(BS.n, k.max);
-    const go = () => {
+    const go = () => { let last = -1;
       if (n >= 1) { const d = H.findOrCreateDesign(G, p, spec); let built = 0;
+        last = bsDesigns(G, p).indexOf(d);
         built = H.buildShips(G, a.ME, BS.sid, d.id, n); // (the whole order: FUN_00043754 tries every ship, rules-original buildFailed505)
         if (built && a.Sound) a.Sound.play(7006); }
-      closeBuild(); a.renderPanel(); a.draw(); a.save(); };
+      closeBuild(); a.renderPanel(); a.draw(); a.save(); if (last >= 0) PS.lastBuilt = [G.gameId, last]; };
     const MS = H.rules(G).manyShips, ask = MS && n >= MS.at && (spec.type === 'scout' ? 35 : spec.type === 'tanker' ? 36 : 0);
     if (ask) { palmAlert(2400, [H.say(G, H.DATA.alerts[ask])], (b) => { if (b === 0) go(); else { closeBuild(); a.renderPanel(); a.draw(); } }); return; }
     go(); return;
@@ -1035,8 +1050,10 @@ function buildDown(x, y) {
 }
 function openPalmBuild(sid) {
   const a = API(), G = a.G, p = G.players[a.ME], D = bsDesigns(G, p);
-  BS.sid = sid; BS.open = null; BS.scroll = 0; BS.view = 'C'; BS.n = 1; { const R = window.HO.rules(G); BS.debtFixed = !(R.turn505 || R.allowDebt); BS.debt = BS.debtFixed || !!(R.allowDebt || {}).on; } // (5.0.5's, the Palm's and the apps' choice; every other ruleset buys down to the borrowing limit, so there the box stays ticked)
-  if (D.length) { BS.sel = 0; bsLoad(D[0]); } else bsKind(G, p, 'fighter');
+  BS.sid = sid; BS.open = null; BS.vtop = {}; BS.scroll = 0; BS.view = 'C'; BS.n = 1; { const R = window.HO.rules(G); BS.debtFixed = !(R.turn505 || R.allowDebt); BS.debt = BS.debtFixed || !!(R.allowDebt || {}).on; } // (5.0.5's, the Palm's and the apps' choice; every other ruleset buys down to the borrowing limit, so there the box stays ticked)
+  // (it opens on the type you last built in this game, FUN_00043754's DAT_00efefce, a place in the list, else the first; scrolled only if it is out of view: Palm OS's LstMakeItemVisible)
+  const L0 = PS.lastBuilt && PS.lastBuilt[0] === G.gameId && PS.lastBuilt[1] < D.length ? PS.lastBuilt[1] : 0; if (L0 > 3) BS.scroll = Math.min(L0, D.length - 4);
+  if (D.length) { BS.sel = L0; bsLoad(D[L0]); } else bsKind(G, p, 'fighter');
   BS.name = BS.name || '';
   de.classList.add('palmform', 'palmbuilding'); PS.prevForm = PS.form; PS.form = 'build'; formRole(TL('Build Ships')); layoutButtons(); paint();
   return true;
@@ -1070,7 +1087,7 @@ function closeBuild() { if (BS.inp) BS.inp.blur(); BS.open = null; formRole(null
 // The form from tFRM 2300, objects 2 lower, as captures 019, 055, 071, 072 show it: two fleet popups (your fleets at the star and "Empty
 // Fleet"), each with the list of its piles ("1 Col (2/2)": the count, the class's first three letters, Weapons / Shields); the arrow
 // between them (▶ when the selected pile is on the left, ◀ on the right) moves the whole selected pile to the other side's fleet or to a
-// new one (rs.pileMove, FUN_0004af48); for the selected pile R, S (its design's range and speed), F (the fleet's fuel), C (colonists),
+// new one (rs.pileMove, FUN_0004af48); for the selected pile's fleet R, S (its shortest range and slowest speed) and F (its fuel), and the pile's own C (colonists),
 // Delayed Arrival and Battle Attitude (Normal, Offensive, Defensive: the pile's stance bits, fleet dstance); for its fleet ETA, Scrap
 // (the metal its scrapping would give, the engine's scrapReturn), To and Final; Split and Group All (5.0.5's, as the page's window), Done.
 // The popup triggers' labels are 15 to the right, not Creation's 16, as captures 019 and 071 show (why is not traced).
@@ -1079,8 +1096,18 @@ function closeBuild() { if (BS.inp) BS.inp.blur(); BS.open = null; formRole(null
 // the big arrow moves that many (FUN_000790ea). At 0 only ▶ shows (no big arrow, no ◀); at the most ◀ shows, not ▶; between, both.
 // No pile, or both popups on the same fleet: none of the four. After a move both lists are deselected and the counter hidden.
 // (Typing a count into the field is the Palm's; here the arrows only.)
-const OF = { sid: null, L: null, R: 'empty', sel: null, open: null, cnt: 0, max: 0, none: false, rep: null, top: { L: 0, R: 0 } };
-function ofPick(sel, n) { OF.sel = sel; OF.none = false; OF.cnt = OF.max = n; }
+const OF = { sid: null, L: null, R: 'empty', sel: null, open: null, cnt: 0, max: 0, rep: null, top: { L: 0, R: 0 } };
+function ofPick(sel, n) { OF.sel = sel; OF.cnt = OF.max = n; }
+// The first pile of a side's fleet picked, and the list put back to its top; false when that side is "Empty Fleet"
+function ofFirst(a, side) { const f = ofF(a, OF[side]), p0 = ofPiles(a, f)[0]; if (!p0) return false; OF.top[side] = 0; ofPick({ fid: f.id, did: p0.did, side }, p0.n); return true; }
+// After a change (FUN_00078724): each popup keeps its place in the list, not its fleet (+0x386, +0x388; past the end, the left goes to the first, the right to the last, "Empty Fleet"), then the left fleet's first pile is picked, or with
+// the left one empty the right's. (The emulator, 25 Dec 2026: after a move the left's first row is picked again; until then the page left nothing picked.)
+function ofChange(a, fn) {
+  const ids = () => [...ofFleets(a).map(f => f.id), 'empty'], c0 = ids(), at = [c0.indexOf(OF.L), c0.indexOf(OF.R)];
+  fn(); const c1 = ids(), to = (i, past) => c1[i < 0 || i >= c1.length ? past : i];
+  OF.L = to(at[0], 0); OF.R = to(at[1], c1.length - 1); OF.sel = null; OF.cnt = OF.max = 0; ofFirst(a, 'L') || ofFirst(a, 'R');
+  a.renderPanel(); a.draw(); paint();
+}
 const ABBR3 = (t) => TL(KIND_NAME[t] || 'Fighter').slice(0, 3);
 function ofFleets(a) { const G = a.G; const fl = G.fleets.filter(f => f.owner === a.ME && f.star === OF.sid && f.to == null && !f.sat && window.HO.fleetCount(f) > 0); return a.fleetOrder ? a.fleetOrder(fl) : fl; }
 function ofPiles(a, f) { if (!f) return []; const out = []; for (const k in f.ships) if (f.ships[k] > 0) { const d = window.HO.getDesign(a.G, f.owner, +k); if (d) out.push({ did: +k, d, n: f.ships[k], text: `${f.ships[k]} ${ABBR3(d.type)} (${d.W}/${d.S})` }); } return out; }
@@ -1089,7 +1116,7 @@ const ofF = (a, id) => (id === 'empty' || id == null ? null : a.G.fleets.find(f 
 // one pile; each popup item cut to 17)
 const ofLabel = (a, f) => { if (!f) return TL('Empty Fleet'); const P = ofPiles(a, f); if (!P.length) return ''; const att = (q) => { try { return q.n * (window.HO.designCost(a.G, q.d).att || 0); } catch (e) { return 0; } };
   const top = P.reduce((b, q) => (att(q) > att(b) ? q : b)); return (top.text + (P.length > 1 ? '+' : '')).slice(0, 17); };
-const STANCES = [['Normal', 0], ['Offensive', 4], ['Defensive', 2]];
+const STANCES = [['Offensive', 4], ['Defensive', 2], ['Normal', 0]]; // (list 2329's order; the emulator, 25 Dec 2026)
 function ofBits(f, did) { return f.dstance && f.dstance[did] != null ? f.dstance[did] : (f.delayed ? 1 : 0) | (f.stance === 'defensive' ? 2 : f.stance === 'offensive' ? 4 : 0); }
 function paintOrganize(a) {
   const H = window.HO, G = a.G, Y = 2, fl = ofFleets(a);
@@ -1097,10 +1124,10 @@ function paintOrganize(a) {
   if (OF.R !== 'empty' && !ofF(a, OF.R)) OF.R = 'empty';
   const FL = ofF(a, OF.L), FR = ofF(a, OF.R);
   if (OF.sel && !(ofF(a, OF.sel.fid) && ofF(a, OF.sel.fid).ships[OF.sel.did] > 0)) OF.sel = null;
-  if (!OF.sel && FL && !OF.none) { const p0 = ofPiles(a, FL)[0]; if (p0) ofPick({ fid: FL.id, did: p0.did, side: 'L' }, p0.n); }
+  if (!OF.sel) ofFirst(a, 'L') || ofFirst(a, 'R');
   fill(0, 0, PS.W, PS.H, WHITE);
   fill(0, 0, PS.W, 14, PUSHED); const t = TL('Organize Fleets'); text(t, Math.floor((PS.W - width(t, true)) / 2), 2, WHITE, true);
-  INFO_ICON.forEach((row, j) => { for (let i = 0; i < 12; i++) if (row[i] === '1') px(146 + i, 2 + j, WHITE); });
+  INFO_ICON.forEach((row, j) => { for (let i = 0; i < 12; i++) if (row[i] === '1') px(147 + i, 2 + j, WHITE); });
   popupTrigger({ frame: [0, 14 + Y], tx: 15 }, ofLabel(a, FL)); popupTrigger({ frame: [92, 14 + Y], tx: 15 }, ofLabel(a, FR));
   for (const [side, x, f] of [['L', 1, FL], ['R', 89, FR]]) {
     frame(x, 29 + Y, 70, 33, BLACK, false);
@@ -1114,27 +1141,33 @@ function paintOrganize(a) {
   const sf = OF.sel && ofF(a, OF.sel.fid), sp = sf && ofPiles(a, sf).find(q => q.did === OF.sel.did);
   if (!sp) checkBox(147, 81 + Y, false);
   const same = OF.L !== 'empty' && OF.L === OF.R, arrows = sp && !same && OF.max > 0;
-  if (arrows && OF.cnt > 0) { const ax = 74 + 3, ay = 33 + Y + 1; for (let k = 0; k < 6; k++) { if (OF.sel.side === 'L') fill(ax + k, ay + k, 1, 11 - 2 * k, BLACK); else fill(ax + 5 - k, ay + k, 1, 11 - 2 * k, BLACK); } }
+  if (arrows && OF.cnt > 0) { const ax = 74 + 3, ay = 33 + Y; for (let k = 0; k < 6; k++) { if (OF.sel.side === 'L') fill(ax + k, ay + k, 1, 11 - 2 * k, BLACK); else fill(ax + 5 - k, ay + k, 1, 11 - 2 * k, BLACK); } }
+  text(TL('ships'), 1, 67 + Y, BLACK, true);
   if (sp) {
-    text(TL('ships'), 1, 67 + Y, BLACK, true); const ns = String(OF.cnt); text(ns, 61 - width(ns), 66 + Y, BLACK);
+    const ns = String(OF.cnt); text(ns, 61 - width(ns), 66 + Y, BLACK);
     if (arrows && OF.cnt > 0) for (let k = 0; k < 6; k++) fill(32 + k, 66 + Y + 5 - k, 1, 1 + 2 * k, BLACK); // ◀ 2347
     if (arrows && OF.cnt < OF.max) for (let k = 0; k < 6; k++) fill(64 + k, 66 + Y + k, 1, 11 - 2 * k, BLACK); // ▶ 2346
   }
   text('R:', 2, 81 + Y, BLACK, true); text('S:', 4, 92 + Y, BLACK, true); text('F:', 30, 81 + Y, BLACK, true); text('C:', 29, 92 + Y, BLACK, true);
   text(TL('Delayed Arrival'), 67, 81 + Y, BLACK, true); text(TL('Battle Attitude'), 77, 93 + Y, BLACK, true);
   if (sp) {
-    text(String(sp.d.type === 'satellite' ? 0 : sp.d.R), 14, 81 + Y, BLACK); text(String(sp.d.V), 14, 92 + Y, BLACK);
+    // (the fleet's own: R its range, S its speed, the least of its types', FUN_0004b236, FUN_0004b17e; the emulator, 25 Dec 2026. They had been the pile's)
+    text(String(H.fleetMaxRange(G, sf)), 14, 81 + Y, BLACK); text(String(H.fleetSpeed(G, sf)), 14, 92 + Y, BLACK);
     text(String(Math.round(sf.fuel || 0)), 40, 81 + Y, BLACK); text(String(sf.colonists || 0), 40, 92 + Y, BLACK);
     const bits = ofBits(sf, sp.did);
     checkBox(147, 81 + Y, !!(bits & 1));
-    popupTrigger({ frame: [100, 105 + Y], tx: 15 }, TL((STANCES.find(st => st[1] === (bits & 6)) || STANCES[0])[0]));
+    popupTrigger({ frame: [100, 105 + Y], tx: 15 }, TL((STANCES.find(st => st[1] === (bits & 6)) || STANCES[2])[0]));
+  }
+  if (!sf) { // (both sides "Empty Fleet": zeros, Normal and n/a, FUN_00079204, FUN_00079676; the emulator, 25 Dec 2026)
+    for (const [x, y] of [[14, 81], [14, 92], [40, 81], [40, 92], [4, 130], [30, 130]]) text('0', x, y + Y, BLACK);
+    popupTrigger({ frame: [100, 105 + Y], tx: 15 }, TL('Normal')); for (const y of [118, 130]) text(TL('n/a'), 95, y + Y, BLACK, false, 64, true);
   }
   text(TL('ETA'), 4, 118 + Y, BLACK, true); text(TL('Scrap'), 30, 118 + Y, BLACK, true); text(TL('To:'), 76, 118 + Y, BLACK, true); text(TL('Final:'), 66, 130 + Y, BLACK, true);
   if (sf) {
     const dest = sf.dest != null ? sf.dest : null, last = sf.path && sf.path.length ? sf.path[sf.path.length - 1] : dest;
     const eta = dest != null ? H.arrivalYear(G, Math.ceil(H.starDist(G, sf.star, dest) / H.fleetSpeed(G, sf))) : 0;
     let metal = 0; const rate = H.rules(G).scrapReturn(G, G.players[sf.owner]); for (const k in sf.ships) { const d = H.getDesign(G, sf.owner, +k); if (d) metal += H.designCost(G, d).metal * sf.ships[k] * rate; }
-    text(String(eta), 4, 130 + Y, BLACK); text(a.fmt(Math.round(metal)), 30, 130 + Y, BLACK, false, 34, true);
+    text(String(eta), 4, 130 + Y, BLACK); { const S = H.rules(G).shortMoney, m = Math.trunc(metal); text(m >= 10000 && S ? S.fn(m, false) : a.fmt(m), 30, 130 + Y, BLACK, false, 34, true); } // (from 10,000 the short form, "28.07 K": FUN_00079676)
     text(dest != null ? G.stars[dest].name : TL('n/a'), 95, 118 + Y, BLACK, false, 64, true); text(last != null ? G.stars[last].name : TL('n/a'), 95, 130 + Y, BLACK, false, 64, true);
   }
   button(TL('Split'), 1, 145 + Y, 40); button(TL('Group All'), 45, 145 + Y, 40); button(TL('Done'), 119, 145 + Y, 40, true);
@@ -1145,8 +1178,8 @@ function organizeDown(x, y) {
   if (!OF.open && x >= 146 && y < 14) { palmHelp(window.PALMFORMS.forms[2300].help); return; }
   if (OF.open) { const [fr, items, , pick] = OF.open, r = [fr[0], fr[1], fr[2], items.length * 11]; OF.open = null; if (inR(r)) pick(Math.floor((y - r[1]) / 11)); paint(); return; }
   const fl = ofFleets(a), choices = [...fl.map(f => f.id), 'empty'], labels = choices.map(id => ofLabel(a, ofF(a, id)));
-  if (inR([0, 14 + Y, 70, 12])) { OF.open = [[0, 15 + Y, 68], labels, choices.indexOf(OF.L), (i) => { OF.L = choices[i]; OF.sel = null; }]; paint(); return; }
-  if (inR([92, 14 + Y, 66, 12])) { OF.open = [[92, 15 + Y, 68], labels, choices.indexOf(OF.R), (i) => { OF.R = choices[i]; }]; paint(); return; }
+  if (inR([0, 14 + Y, 70, 12])) { OF.open = [[1, 15 + Y, 68], labels, choices.indexOf(OF.L), (i) => { if (OF.L === choices[i]) return; OF.L = choices[i]; OF.sel = null; ofFirst(a, 'L') || ofFirst(a, 'R'); }]; paint(); return; }
+  if (inR([92, 14 + Y, 66, 12])) { OF.open = [[90, 15 + Y, 68], labels, choices.indexOf(OF.R), (i) => { if (OF.R === choices[i]) return; OF.R = choices[i]; OF.sel = null; ofFirst(a, 'R') || ofFirst(a, 'L'); }]; paint(); return; }
   for (const [side, x0, id] of [['L', 1, OF.L], ['R', 89, OF.R]]) {
     if (!inR([x0, 29 + Y, 70, 33])) continue;
     const f = ofF(a, id), P = ofPiles(a, f), top = OF.top[side] || 0, row = Math.floor((y - 29 - Y) / 11);
@@ -1158,10 +1191,8 @@ function organizeDown(x, y) {
   const sf = OF.sel && ofF(a, OF.sel.fid);
   const arrows = sf && !(OF.L !== 'empty' && OF.L === OF.R) && OF.max > 0;
   if (arrows && OF.cnt > 0 && inR([74, 33 + Y, 12, 12])) {
-    const to = ofF(a, OF.sel.side === 'L' ? OF.R : OF.L), nf = H.rules(G).pileMove(G, sf, OF.sel.did, to, OF.cnt);
-    if (nf) { if (OF.sel.side === 'L') OF.R = nf.id; else OF.L = nf.id; if (!ofF(a, OF.L)) OF.L = nf.id; }
-    OF.sel = null; OF.none = true; OF.cnt = OF.max = 0; // (FUN_00079204: both lists deselected, the counter hidden)
-    a.renderPanel(); a.draw(); paint(); return;
+    const to = ofF(a, OF.sel.side === 'L' ? OF.R : OF.L), did = OF.sel.did, n = OF.cnt;
+    ofChange(a, () => H.rules(G).pileMove(G, sf, did, to, n)); return;
   }
   for (const [r, d] of [[[29, 66 + Y, 12, 12], -1], [[61, 66 + Y, 12, 12], 1]]) {
     if (!arrows || !inR(r) || (d < 0 ? OF.cnt <= 0 : OF.cnt >= OF.max)) continue;
@@ -1170,22 +1201,19 @@ function organizeDown(x, y) {
   }
   if (sf && inR([147, 81 + Y, 19, 12])) { const b = ofBits(sf, OF.sel.did) ^ 1; (sf.dstance = sf.dstance || {})[OF.sel.did] = b; paint(); return; }
   if (sf && inR([100, 105 + Y, 47, 12])) { const bits = ofBits(sf, OF.sel.did); OF.open = [[100, 105 + Y, 58], STANCES.map(st => TL(st[0])), STANCES.findIndex(st => st[1] === (bits & 6)), (i) => { (sf.dstance = sf.dstance || {})[OF.sel.did] = (ofBits(sf, OF.sel.did) & 1) | STANCES[i][1]; }]; paint(); return; }
-  if (inR([1, 145 + Y, 40, 12]) && sf) { // Split (5.0.5's, as the page's window)
-    const n = sf.ships[OF.sel.did]; let nf = null;
-    if (n > 1) nf = H.splitFleet(G, sf, { [OF.sel.did]: n >> 1 });
-    else for (const k of Object.keys(sf.ships).filter(k => sf.ships[k] > 0).slice(1)) nf = H.splitFleet(G, sf, { [k]: sf.ships[k] }) || nf;
-    if (nf) OF.R = nf.id; a.renderPanel(); a.draw(); paint(); return;
+  if (inR([1, 145 + Y, 40, 12]) && sf) { // Split (FUN_00079ea8): a fleet of one type gives half its ships (rounded down) to a new fleet; one of several, each type but the first a fleet of its own
+    const kinds = Object.keys(sf.ships).filter(k => sf.ships[k] > 0);
+    ofChange(a, () => { if (kinds.length === 1) { const n = sf.ships[kinds[0]] >> 1; if (n > 0) H.splitFleet(G, sf, { [kinds[0]]: n }); } else for (const k of kinds.slice(1)) H.splitFleet(G, sf, { [k]: sf.ships[k] }); }); return;
   }
-  if (inR([45, 145 + Y, 40, 12])) { // Group All (5.0.5's, as the page's window)
+  if (inR([45, 145 + Y, 40, 12])) { // Group All (FUN_00079a18)
     const allBio = (f) => { const ds = H.fleetDesigns(G, f); return ds.length > 0 && ds.every(d => d.type === 'bio'); };
-    for (const bio of [false, true]) { const same = fl.filter(f => allBio(f) === bio), tgt = sf && allBio(sf) === bio ? sf : same[0];
-      for (const f of same) if (f !== tgt && G.fleets.includes(f) && G.fleets.includes(tgt) && H.canMerge(G, tgt, f)) H.mergeFleets(G, tgt, f); }
-    OF.R = 'empty'; OF.sel = null; a.renderPanel(); a.draw(); paint(); return;
+    ofChange(a, () => { for (const bio of [false, true]) { const same = fl.filter(f => allBio(f) === bio), tgt = sf && allBio(sf) === bio ? sf : same[0];
+      for (const f of same) if (f !== tgt && G.fleets.includes(f) && G.fleets.includes(tgt) && H.canMerge(G, tgt, f)) H.mergeFleets(G, tgt, f); } }); return;
   }
   if (inR([119, 145 + Y, 40, 12])) { closeOrganize(); return; }
 }
 function openPalmOrganize(sid) {
-  const a = API(); OF.sid = sid; OF.open = null; OF.top = { L: 0, R: 0 }; OF.sel = null; OF.none = false; OF.cnt = OF.max = 0; const fl = ofFleets(a); OF.L = fl[0] ? fl[0].id : 'empty'; OF.R = 'empty';
+  const a = API(); OF.sid = sid; OF.open = null; OF.top = { L: 0, R: 0 }; OF.sel = null; OF.cnt = OF.max = 0; const fl = ofFleets(a); OF.L = fl[0] ? fl[0].id : 'empty'; OF.R = 'empty';
   de.classList.add('palmform'); PS.prevForm = PS.form; PS.form = 'organize'; formRole(TL('Organize Fleets')); layoutButtons(); paint(); return true;
 }
 function closeOrganize() { OF.open = null; formRole(null); de.classList.remove('palmform'); PS.form = PS.prevForm && !['organize', 'build'].includes(PS.prevForm) ? PS.prevForm : 'G'; const a = API(); if (a) { a.save(); a.renderPanel(); a.draw(); } layoutButtons(); paint(); }
@@ -1344,7 +1372,7 @@ function sprite(n) {
 // table, 0x18 a colony) is above 0. +6 is the colony's income as the turn's end left it (FUN_00054d94: what it earns less its upkeep,
 // added to the player's totals; read 16 Dec 2026), the engine's s.oInc (-7501 for a colony not yet through a turn)
 function palmHat(G, p, s) {
-  const H = window.HO, Q = (H.rules(G).exploredList || {}).quality, r = Q ? Q(p, s) : 0;
+  const H = window.HO, R = H.rules(G), Q = (R.exploredList || {}).quality || R.starRating, r = Q ? Q(p, s) : 0; // (the Palm's own rules have no exploredList: the rating itself)
   const k = r > 15 ? 0 : r > 5 ? 1 : r > 1 ? 2 : (s.oInc != null ? s.oInc : H.planetIncome(G, p, s)) > 0 ? 2 : 3;
   return 2901 + k + (p.female ? 4 : 0);
 }
@@ -1379,7 +1407,7 @@ const BT = { b: null, mode: 0, alive: null, hurt: null, seq: 0, pop: 0, over: fa
 const BT_NAVY = [0x33, 0x00, 0x66], RED = [255, 0, 0];
 const btGroups = () => { const a = API(), G = a.G, b = BT.b; return window.HO.rules(G).battlePanel(G, b, { alive: BT.alive, hurt: BT.hurt, pop: BT.pop, over: BT.over, won: false }, a.ME).cols; };
 function btWhere() { const m = new Map(); btGroups().forEach((col, ci) => col.forEach((g, k) => { const at = { x: ci ? 90 : 1, y: 35 * k, ci }; if (g.planet) m.set(-1, at); for (const i of g.units || []) m.set(i, at); })); return m; }
-// the ship's picture at the Palm's own density (the special pictures, else engine, hull and nose 20 apart: js/skins/palm/ui.js shipPic)
+// the ship's picture at the Palm's own density, [picture, x, y] in the group's box: the special pictures (FUN_00030e04), else hull, engine and nose (FUN_000310a6)
 function btShipParts(d, fix) {
   const W = d.W || 0, S = d.S || 0, R = d.R || 0, V = d.V || 0, M = d.M || 0, cl = (v, lo, hi) => Math.max(lo, Math.min(hi, v)), tr = Math.trunc;
   let one = null;
@@ -1389,9 +1417,10 @@ function btShipParts(d, fix) {
   else if (d.type === 'fighter' && W < 9 && V > 5) one = 6007;
   else if (d.type === 'fighter' && W === 12 && S < 11) one = 6008;
   else if (d.type === 'satellite') one = W === 5 && S >= 4 && S <= 6 ? 6010 : W === 15 && S >= 14 && S <= 16 ? 6011 : W < 9 && S >= 10 && S <= 14 ? 6012 : S < 5 && W >= 16 && W <= 20 ? 6013 : 6400 + cl(tr((W - 1) / 6), 0, 4);
-  if (one != null) return [[one, 0]];
+  if (one != null) return [[one, d.type === 'satellite' ? 22 : one === 6000 ? 3 : one === 6014 ? 8 : 0, d.type === 'satellite' ? 2 : d.type === 'bio' ? 3 : d.type === 'fighter' ? 4 : 0]];
   const top = fix ? 4 : 5;
-  return [[6200 + cl(tr((R + V - 8) / 5), 0, top), 0], [d.type === 'colony' ? 6003 : d.type === 'tanker' ? 6015 : 6300 + cl(tr((S - 1) / 6), 0, 4), 20], [6100 + cl(tr((W - 1) / 5), 0, top), 40]];
+  const big = d.type === 'colony' || d.type === 'tanker', x = big ? 0 : 3;
+  return [[d.type === 'colony' ? 6003 : d.type === 'tanker' ? 6015 : 6300 + cl(tr((S - 1) / 6), 0, 4), big ? 20 : 23, big ? 0 : 3], [6200 + cl(tr((R + V - 8) / 5), 0, top), x, 3], [6100 + cl(tr((W - 1) / 5), 0, top), big ? 45 : 43, 3]];
 }
 function btDamage(g) {
   if (!g.n) return 1; let f = 0, q = -1;
@@ -1403,14 +1432,16 @@ function btPic(g, ci) {
   const a = API(), G = a.G, W = 65, H = 26, d = new Uint8ClampedArray(W * H * 4);
   for (let k = 3; k < d.length; k += 4) d[k] = 255;
   const put = (n, x0, y0) => { const sp = sprite(n); if (!sp) return; for (let j = 0; j < sp.h; j++) for (let i = 0; i < sp.w; i++) { const k = (j * sp.w + i) * 4, x = x0 + i, y = y0 + j; if (sp.d[k + 3] < 128 || x >= W || y >= H) continue; const o = (y * W + x) * 4; d[o] = sp.d[k]; d[o + 1] = sp.d[k + 1]; d[o + 2] = sp.d[k + 2]; } };
-  if (g.planet) put(6009, 0, 0);
-  else { const ds = window.HO.getDesign(G, g.o, g.did) || { type: 'fighter', W: 1, S: 1, R: 1, V: 1 }; for (const [n, x] of btShipParts(ds, !!window.HO.fixed(G, 'palmPictures'))) put(n, x, 0); }
+  if (g.planet) put(6009, 17, 0);
+  else { const ds = window.HO.getDesign(G, g.o, g.did) || { type: 'fighter', W: 1, S: 1, R: 1, V: 1 }; for (const [n, x, y] of btShipParts(ds, !!window.HO.fixed(G, 'palmPictures'))) put(n, x, y); }
   // (a planet (FUN_00030768): 0% passed with the people as the count, so FUN_00030a80 hatches all of it once they are 0, else none)
-  const pct = g.planet ? (BT.pop <= 0.0005 ? 100 : 0) : Math.round(btDamage(g) * 100), hs = sprite(3500);
-  if (pct > 0 && hs) { const x0 = W - Math.round(W * pct / 100); for (let j = 0; j < H; j++) for (let i = x0; i < W; i++) { const k = (j * hs.w + i) * 4; if (hs.d[k + 3] < 128) continue; const o = (j * W + i) * 4; d[o] = hs.d[k]; d[o + 1] = hs.d[k + 1]; d[o + 2] = hs.d[k + 2]; } }
+  const pct = g.planet ? (BT.pop <= 0.0005 ? 100 : 0) : Math.trunc(btDamage(g) * 100), hs = sprite(3500);
+  if (pct > 0 && hs) { const x0 = W - Math.trunc(W * pct / 100); for (let j = 0; j < H; j++) for (let i = x0; i < W; i++) { const k = (j * hs.w + i) * 4; if (hs.d[k + 3] < 128) continue; const o = (j * W + i) * 4; d[o] = hs.d[k]; d[o + 1] = hs.d[k + 1]; d[o + 2] = hs.d[k + 2]; } }
   if (ci) for (let j = 0; j < H; j++) for (let i = 0; i < W >> 1; i++) for (let c = 0; c < 4; c++) { const p1 = (j * W + i) * 4 + c, p2 = (j * W + W - 1 - i) * 4 + c, t = d[p1]; d[p1] = d[p2]; d[p2] = t; }
   return { w: W, h: H, d };
 }
+// (FUN_0003e41e: as many letters as fit, no ellipsis, centred only when all of them do)
+const btWords = (t, x, y, w) => { let s = t; while (s && width(s) > w) s = s.slice(0, -1); text(s, s === t ? x + ((w - width(s)) >> 1) : x, y, WHITE, false, 160, true); };
 function paintBattle() {
   const a = API(), G = a.G, b = BT.b, OX = 2, OY = 14, clip = [2, 14, 156, 144];
   fill(0, 0, PS.W, PS.H, WHITE); modalFrame(0, 160, 160);
@@ -1418,9 +1449,9 @@ function paintBattle() {
   fill(2, 14, 156, 144, BLACK);
   btGroups().forEach((col, ci) => col.forEach((g, k) => {
     const x = (ci ? 90 : 1) + OX, y = 35 * (k - BT.scroll) + OY; if (y < OY || y - OY >= 140) return;
-    if (BT.mode !== 0) { const rx = ci ? x - 12 : x, w = width(a.tl(g.text)); const tt = cut(a.tl(g.text), 77); text(tt, rx + Math.max(0, Math.floor((77 - width(tt)) / 2)), y + 25, WHITE, false, 160, true); }
+    if (BT.mode !== 0) btWords(a.tl(g.text), ci ? x - 12 : x, y + 25, 77);
     else if (g.o != null) { const lk = /^[+-]/.exec(g.owner || ''), nm = (lk ? lk[0] : '') + ((G.players[g.o] || {}).name || ''); // (the name, not the page's "You": video001's "+Peter")
-      const tt = cut(nm, 65); text(tt, x + Math.max(0, Math.floor((65 - width(tt)) / 2)), y + 25, WHITE, false, 160, true); }
+      btWords(nm, x, y + 25, 65); }
     blit(btPic(g, ci), x, y, clip);
     if (BT.boom && BT.boom.at && BT.boom.at.ci === ci && BT.boom.at.y === 35 * k) blit(BT.boom.n, x, y, clip);
     if (BT.mode === 0 && g.o != null) { const pl = G.players[g.o] || {}; blit(g.o === a.ME ? 2901 : T.palmBad(pl.face, pl.female, true), x + 20, y + 1, clip); }
@@ -1430,8 +1461,8 @@ function paintBattle() {
   if (BT.over && BT.mode === 2 && BT.result) btBox(BT.result);
   // (FUN_00031cca: the arrows 2103 / 2104, Tbmp 1171 / 1173 at the form's (73, 18) / (73, 33), shown once the battle is over, +0x46,
   // with 4 rows or more, in views 0 and 1; 1170 / 1172, their pressed looks, are not drawn: a tap here scrolls at once)
-  if (BT.over && BT.mode !== 2 && Math.max(...btGroups().map(c => c.length)) >= 4) { blit(1171, 75, 20, [0, 0, 160, 160]); blit(1173, 75, 35, [0, 0, 160, 160]); }
-  if (BT.over) for (const [w, y] of [['Info', 126], ['OK', 142]]) { fillRound(69, y, 24, 12, 2, WHITE); const tw = width(TL(w), true); text(TL(w), 69 + Math.ceil((24 - tw) / 2), y, BLACK, true); }
+  if (BT.over && BT.mode !== 2 && Math.max(...btGroups().map(c => c.length)) >= 4) { blit(1171, 75, 20, [0, 0, 160, 160]); blit(1173, 75, 35, [0, 0, 160, 160]); for (const y of [20, 35]) frame(75, y, 11, 11, BLACK, true); } // (a button's black frame, over the words)
+  if (BT.over) for (const [w, y] of [['Info', 126], ['OK', 142]]) { fillRound(69, y, 24, 12, 2, WHITE); frame(69, y, 24, 12, BLACK, true); const tw = width(TL(w), true); text(TL(w), 69 + Math.ceil((24 - tw) / 2), y, BLACK, true); }
 }
 function btLine(x1, y1, x2, y2, c) { const n = Math.max(Math.abs(x2 - x1), Math.abs(y2 - y1), 1); for (let i = 0; i <= n; i++) px(Math.round(x1 + (x2 - x1) * i / n), Math.round(y1 + (y2 - y1) * i / n), c); }
 // FUN_00031a6c: the words wrapped at 130, centred on the form's (77, 66), a white box with a 2-pixel frame, room above for a picture
@@ -1440,7 +1471,7 @@ function btBoxOf(words, extra, pic) {
   return { lines, x: 77 - (tw >> 1) - 4 + 2, y: 66 - ((11 + extra) >> 1) - 4 + 2, w, h, extra, pic };
 }
 function btBox(B) {
-  fill(B.x, B.y, B.w, B.h, WHITE); frame(B.x, B.y, B.w, B.h, BT_NAVY, true); frame(B.x - 1, B.y - 1, B.w + 2, B.h + 2, BT_NAVY, true);
+  fillRound(B.x - 2, B.y - 2, B.w + 4, B.h + 4, 2, BT_NAVY); fill(B.x + 1, B.y, B.w - 2, B.h, WHITE); fill(B.x, B.y + 1, B.w, B.h - 2, WHITE);
   if (B.pic) blit(B.pic, B.x + ((B.w - 40) >> 1), B.y + 2);
   B.lines.forEach((ln, i) => text(ln, B.x + 4, B.y + 4 + B.extra + 11 * i, BT_NAVY, false, 160, true));
 }
@@ -1456,9 +1487,10 @@ function btResult() {
     : (me ? 'Unfortunately, you lost the battle.' : 'Darn. Your best buddy lost this battle.');
   return btBoxOf(a.tl(words), 40, won ? 9036 : 9037);
 }
+const btF = (ev) => (ev.f != null ? ev.f : ev.hf); // (the damage after the shot: hf is 5.0.5's rules' and the Palm's own)
 function btFinish() {
   const b = BT.b; BT.gen++; BT.box = null; BT.shot = null; BT.boom = null;
-  for (const r of b.rounds) for (const ev of r) { if (ev.f != null && !ev.p) BT.hurt[ev.ti] = { n: ++BT.seq, f: ev.f }; if (ev.k && !ev.p) BT.alive[ev.ti] = false; }
+  for (const r of b.rounds) for (const ev of r) { if (btF(ev) != null && !ev.p) BT.hurt[ev.ti] = { n: ++BT.seq, f: btF(ev) }; if (ev.k && !ev.p) BT.alive[ev.ti] = false; }
   if (b.popR && b.popR.length) BT.pop = b.popR[b.popR.length - 1];
   BT.over = true; if (API().battleOver) API().battleOver(); BT.mode = 2; BT.result = btResult(); paint();
 }
@@ -1474,7 +1506,7 @@ function btEvent(r, e) {
   if (BT.skip) return btFinish();
   const ev = round[e], W = btWhere(), from = W.get(ev.si != null && ev.si >= 0 ? ev.si : -1), to = ev.p ? W.get(-1) : W.get(ev.ti);
   const next = round[e + 1], last = !next || W.get(next.si) !== from;
-  const apply = () => { if (ev.p) { /* the people's loss shows when the round ends */ } else { if (ev.f != null) BT.hurt[ev.ti] = { n: ++BT.seq, f: ev.f }; if (ev.k) BT.alive[ev.ti] = false; } };
+  const apply = () => { if (ev.p) { /* the people's loss shows when the round ends */ } else { if (btF(ev) != null) BT.hurt[ev.ti] = { n: ++BT.seq, f: btF(ev) }; if (ev.k) BT.alive[ev.ti] = false; } };
   if (!(last || ev.k) || !from || !to) { apply(); return btEvent(r, e + 1); }
   btWait(10, () => {
     // FUN_000314ec: each end from the group's y less the scroll: above the window (80, 0), below it (80, 140), else (66 or 90, y + 13);
@@ -1777,8 +1809,8 @@ function laPaint() {
       cell(r.cap ? `${TL('People:')} ${r.ppl}/${r.cap}` : `${TL('People:')} ${TL('n/a')}`, px2, y + 13, k === 1 ? 110 : 99, k === 2); cell(r.ord, 6, y + 24, 142, k === 3); return; }
     const y = 24 + 40 * i, k = LA.starKey, wide = k === 3 || k === 5, rx = wide ? 91 : 80, gr = Math.round(r.k.g * 100 / p.homeG);
     const pic = gr > 250 ? 2201 : gr > 200 ? 2202 : gr > 125 ? 2203 : gr > 75 ? 2204 : gr > 50 ? 2205 : gr >= 40 ? 2206 : 2207;
-    blit(pic, 4, y + 10);
-    const o = r.k.owner; if (o === a.ME) blit(palmHat(G, p, r.s), 4, y + 8); else if (o >= 0 && G.players[o]) blit(T.palmBad(G.players[o].face, G.players[o].female, true), 3, y + 8); // (FUN_0001360c: yours through FUN_00013580, another's at the box's (x - 1, y - 2))
+    blit(pic, 4, y + 8);
+    const o = r.k.owner; if (o === a.ME) blit(palmHat(G, p, r.s), 4, y + 6); else if (o >= 0 && G.players[o]) blit(T.palmBad(G.players[o].face, G.players[o].female, true), 3, y + 6); // (FUN_0001360c: yours through FUN_00013580, another's at the box's (x - 1, y - 2))
     cell(r.s.name, 30, y + 2, 50, k === 0); cell(`${TL('Qual:')} ${String(Math.floor(r.q / 2)).padStart(2, ' ')}.${(r.q % 2) * 5}`, rx, y + 2, 68, k === 1);
     cell(`${TL('Grv:')} ${H.gravText(G, r.k.g, p.homeG)}`, 30, y + 13, wide ? 72 : 61, k === 3); cell(`${TL('Tmp:')} ${a.degF(72 + (r.k.t - p.homeT))}`, rx, y + 13, 68, k === 2);
     cell(`${TL('Met:')} ${a.fmt(Math.max(0, r.k.metal || 0))}`, 30, y + 24, wide ? 72 : 61, k === 5); cell(`${TL('Yr:')} ${r.yr >= G.year ? TL('Current') : r.yr}`, rx, y + 24, 68, k === 4);
@@ -1926,7 +1958,7 @@ function tapButton(id) {
   if (id === 1611 || id === 1610) { PS.tab = id === 1610 ? 'tech' : 'planets'; de.classList.toggle('palmtech', PS.tab === 'tech'); a.renderPanel(); paint(); return; }
   if (id === 1406 && autoOn()) { document.getElementById('autostop').click(); paint(); return; }
   if (id === 1406) return a.doEndTurn && a.doEndTurn();
-  if (id === 1407) { PS.strip = !PS.strip; paint(); }
+  if (id === 1407) { PS.strip = !PS.strip; de.classList.toggle('palmnostrip', !PS.strip); a.resize(); paint(); }
 }
 function buildScreen() {
   fbInit();
@@ -1982,7 +2014,14 @@ function buildScreen() {
   main.append(hh);
   document.addEventListener('keydown', (e) => { if (!ON() || PS.form !== 'H' || PM.open || (API() && API().UI.modal)) return; if (e.key === 'ArrowUp' || e.key === 'PageUp') { PS.hNum++; paint(); e.preventDefault(); } else if (e.key === 'ArrowDown' || e.key === 'PageDown') { PS.hNum--; paint(); e.preventDefault(); } });
   const sc = document.createElement('div'); sc.className = 'palmscroll';
-  sc.addEventListener('click', (e) => { const r = sc.getBoundingClientRect(), y = (e.clientY - r.top) / PS.s; if (PS.form === 'H') { PS.hNum += y < 30 ? 1 : -1; paint(); } else moneyScroll(y < 30 ? -1 : 1); });
+  // (as Palm OS's: an arrow steps one and goes on while it is held, about every 100 ms in the $ form and 300 in the History, which takes it longer to draw; the trough beside the car moves a
+  // page, the $ form's rows or one report. Timed on the emulator, 25 Dec 2026)
+  { let t = null; const stop = () => { clearTimeout(t); t = null; };
+    const by = (d) => { if (PS.form === 'H') { PS.hNum -= d; paint(); } else moneyScroll(d); };
+    sc.addEventListener('pointerdown', (e) => { e.preventDefault(); e.stopPropagation(); stop(); const r = sc.getBoundingClientRect(), y = (e.clientY - r.top) / PS.s, H1 = PS.form === 'H';
+      if (y >= 6 && y < 54) { const C = PS.car; if (C && y + 97 >= C[0] && y + 97 < C[1]) return; by((C ? y + 97 < C[0] : y < 30) ? (H1 ? -1 : -colFit()) : H1 ? 1 : colFit()); return; }
+      const d = y < 30 ? -1 : 1; by(d); const on = () => { if (!ON() || (PS.form !== 'H' && PS.form !== '$')) return stop(); by(d); t = setTimeout(on, H1 ? 300 : 100); }; t = setTimeout(on, H1 ? 300 : 140); });
+    for (const n of ['pointerup', 'pointercancel', 'blur']) window.addEventListener(n, stop); }
   main.append(sc);
   main.addEventListener('wheel', (e) => { if (!ON() || PS.form !== '$' || !PS.scrollOn) return; e.preventDefault(); moneyScroll(e.deltaY > 0 ? 1 : -1); }, { passive: false });
   // the strip: a tap on a fleet's dot picks it
@@ -2027,12 +2066,17 @@ function layoutButtons() {
 // zoom / 2, 1 above. A marker (FUN_00013e00): an icon a design in the fleet, 9 apart (FUN_00014156: scout, dreadnought, fighter,
 // tanker, colony ship, satellite, biological, FUN_00014a5c ... FUN_00015aee, pixel lists read from the 68k code), in the owner's colour,
 // pointing right for yours; outline only for a rusty design (its Weapons 3 or more below its owner's); no centre pixel for a fleet
-// under orders or an empty colony ship. The selected fleet of yours in a round white frame. (Others' fleets: not drawn yet.)
+// that has flown since it was last refuelled (+0x7a, 0x13ee8; read as "under orders" until 25 Dec 2026) or an empty colony ship. The selected fleet of yours in a round white frame. (Others' fleets: not drawn yet.)
 const ICONS = {"scout":{"L11":"3,2;4,1;4,2;4,3;5,0;5,1;5,2;5,3;5,4","L10":"3,2;4,1;4,2;4,3;5,0;5,1;5,3;5,4","L01":"3,2;4,1;4,3;5,0;5,2;5,4","L00":"3,2;4,1;4,3;5,0;5,4","R11":"2,0;2,1;2,2;2,3;2,4;3,1;3,2;3,3;4,2","R10":"2,0;2,1;2,3;2,4;3,1;3,2;3,3;4,2","R01":"2,0;2,2;2,4;3,1;3,3;4,2","R00":"2,0;2,4;3,1;3,3;4,2"},"dread":{"L11":"1,2;2,1;2,2;2,3;3,0;3,1;3,2;3,3;3,4;4,0;4,1;4,2;4,3;4,4;5,0;5,1;5,2;5,3;5,4","L10":"1,2;2,1;2,2;2,3;3,0;3,1;3,2;3,3;3,4;4,0;4,1;4,3;4,4;5,0;5,1;5,3;5,4","L01":"1,2;2,1;2,3;3,0;3,4;4,0;4,2;4,4;5,0;5,2;5,4","L00":"1,2;2,1;2,3;3,0;3,4;4,0;4,4;5,0;5,4","R11":"2,0;2,1;2,2;2,3;2,4;3,0;3,1;3,2;3,3;3,4;4,0;4,1;4,2;4,3;4,4;5,1;5,2;5,3;6,2","R10":"2,0;2,1;2,3;2,4;3,0;3,1;3,3;3,4;4,0;4,1;4,2;4,3;4,4;5,1;5,2;5,3;6,2","R01":"2,0;2,2;2,4;3,0;3,2;3,4;4,0;4,4;5,1;5,3;6,2","R00":"2,0;2,4;3,0;3,4;4,0;4,4;5,1;5,3;6,2"},"fighter":{"L11":"2,2;3,1;3,2;3,3;4,0;4,1;4,2;4,3;4,4;5,0;5,1;5,2;5,3;5,4","L10":"2,2;3,1;3,2;3,3;4,0;4,1;4,2;4,3;4,4;5,0;5,1;5,3;5,4","L01":"2,2;3,1;3,3;4,0;4,2;4,4;5,0;5,2;5,4","L00":"2,2;3,1;3,3;4,0;4,4;5,0;5,4","R11":"2,0;2,1;2,2;2,3;2,4;3,0;3,1;3,2;3,3;3,4;4,1;4,2;4,3;5,2","R10":"2,0;2,1;2,3;2,4;3,0;3,1;3,2;3,3;3,4;4,1;4,2;4,3;5,2","R01":"2,0;2,2;2,4;3,0;3,2;3,4;4,1;4,3;5,2","R00":"2,0;2,4;3,0;3,4;4,1;4,3;5,2"},"tanker":{"L11":"0,2;1,1;1,2;1,3;2,1;2,2;2,3;3,2;4,2;5,1;5,2;5,3;6,1;6,2;6,3","L10":"0,2;1,1;1,2;1,3;2,1;2,2;2,3;3,2;4,2;5,1;5,3;6,1;6,3","L01":"0,2;1,1;1,3;2,1;2,3;5,1;5,2;5,3;6,1;6,2;6,3","L00":"0,2;1,1;1,3;2,1;2,3;5,1;5,3;6,1;6,3","R11":"0,1;0,2;0,3;1,1;1,2;1,3;2,2;3,2;4,1;4,2;4,3;5,1;5,2;5,3;6,2","R10":"0,1;0,3;1,1;1,3;2,2;3,2;4,1;4,2;4,3;5,1;5,2;5,3;6,2","R01":"0,1;0,2;0,3;1,1;1,2;1,3;4,1;4,3;5,1;5,3;6,2","R00":"0,1;0,3;1,1;1,3;4,1;4,3;5,1;5,3;6,2"},"colony":{"L11":"0,2;1,1;1,2;1,3;2,1;2,2;2,3;3,1;3,2;3,3;4,2;5,1;5,2;5,3;6,1;6,2;6,3;7,1;7,2;7,3","L10":"0,2;1,1;1,2;1,3;2,1;2,2;2,3;3,1;3,2;3,3;4,2;5,1;5,2;5,3;6,1;6,3;7,1;7,3","L01":"0,2;1,1;1,3;2,1;2,3;3,1;3,3;5,1;5,3;6,1;6,2;6,3;7,1;7,2;7,3","L00":"0,2;1,1;1,3;2,1;2,3;3,1;3,3;5,1;5,3;6,1;6,3;7,1;7,3","R11":"0,1;0,2;0,3;1,1;1,2;1,3;2,1;2,2;2,3;3,2;4,1;4,2;4,3;5,1;5,2;5,3;6,1;6,2;6,3;7,2","R10":"0,1;0,3;1,1;1,3;2,1;2,2;2,3;3,2;4,1;4,2;4,3;5,1;5,2;5,3;6,1;6,2;6,3;7,2","R01":"0,1;0,2;0,3;1,1;1,2;1,3;2,1;2,3;4,1;4,3;5,1;5,3;6,1;6,3;7,2","R00":"0,1;0,3;1,1;1,3;2,1;2,3;4,1;4,3;5,1;5,3;6,1;6,3;7,2"},"satellite":{"L11":"-3,2;-3,3;-2,2;-2,3;-1,0;-1,1;-1,2;-1,3;-1,4;0,1;0,2;1,1;1,2","L10":"-3,2;-3,3;-2,2;-2,3;-1,0;-1,1;-1,2;-1,3;-1,4;0,1;0,2;1,1;1,2","L01":"-3,2;-3,3;-2,2;-2,3;-1,0;-1,1;-1,3;-1,4;0,1;0,2;1,1;1,2","L00":"-3,2;-3,3;-2,2;-2,3;-1,0;-1,1;-1,3;-1,4;0,1;0,2;1,1;1,2","R11":"-3,2;-2,2;-1,0;-1,1;-1,2;-1,3;-1,4;0,2;1,2","R10":"-3,2;-2,2;-1,0;-1,1;-1,2;-1,3;-1,4;0,2;1,2","R01":"-3,2;-2,2;-1,0;-1,1;-1,3;-1,4;0,2;1,2","R00":"-3,2;-2,2;-1,0;-1,1;-1,3;-1,4;0,2;1,2"},"bio":{"L11":"1,1;2,0;2,1;2,2;3,1;4,1;5,0;5,1;5,2","L10":"1,1;2,0;2,1;2,2;3,1;4,1;5,0;5,2","L01":"1,1;2,0;2,2;5,0;5,1;5,2","L00":"1,1;2,0;2,2;5,0;5,2","R11":"1,0;1,1;1,2;2,1;3,1;4,0;4,1;4,2;5,1","R10":"1,0;1,2;2,1;3,1;4,0;4,1;4,2;5,1","R01":"1,0;1,1;1,2;4,0;4,2;5,1","R00":"1,0;1,2;4,0;4,2;5,1"}};
 const KIND = { scout: 'scout', dread: 'dread', fighter: 'fighter', tanker: 'tanker', colony: 'colony', satellite: 'satellite', bio: 'bio' };
 const css = (c) => `rgb(${c[0]},${c[1]},${c[2]})`;
-const RING = PAL[0x42];
+const RING = entry(16); // (#00FF99: FUN_000128e8, 0x12a1c; the emulator, 25 Dec 2026)
 const zoomOf = (v) => Math.round(v.s / 2); // (the Palm's zoom: 3, 6, 12)
+// The Palm's star point (FUN_0003ad58) is the origin plus trunc(tenths x zoom / 10), and the middle of the star's picture is half the zoom past it (3 at zoom 3): the page's view keeps the
+// middle, so its origin is that much more than the Palm's. mapPt: the page's star position made the Palm's whole number (25 Dec 2026, beside the emulator)
+const midOf = (z) => (z < 5 ? 3 : Math.trunc(z / 2));
+const palmAt = (q, z) => Math.trunc(Math.round(q * 20) * z / 10);
+const mapPt = (px, q, v) => { const z = zoomOf(v); return v.s === 2 * z ? Math.round(px - q * v.s) + palmAt(q, z) : Math.round(px); };
 function cxPx(cx, x, y, c) { cx.fillStyle = css(c); cx.fillRect(x, y, 1, 1); }
 function cxText(cx, str, x, y, c, bold) {
   const f = fontOf(bold); let pen = x; cx.fillStyle = css(c);
@@ -2041,18 +2085,29 @@ function cxText(cx, str, x, y, c, bold) {
     pen += g[1]; }
 }
 function cxImg(cx, IMG, n, x, y) { const im = IMG['palm:l' + n] || IMG['palm:b' + n]; if (im && im.width) cx.drawImage(im, x, y); }
-const invert = (c) => PAL[(PAL.findIndex(q => q[0] === c[0] && q[1] === c[1] && q[2] === c[2]) ^ 0xFF) & 0xFF];
+const invert = (c) => c === PAL[0x24] ? [0x77, 0x77, 0x77] : PAL[ // (0x24, #99FFFF: the emulator's is #777777, not 0xDB's #555555; why isn't known)
+  (PAL.findIndex(q => q[0] === c[0] && q[1] === c[1] && q[2] === c[2]) ^ 0xFF) & 0xFF];
 function gravInset(G, p, k) { // FUN_000137ac
   const r = k && k.explored && k.g != null ? Math.trunc(Math.round(k.g * 100) * 100 / Math.max(1, Math.round(p.homeG * 100))) : 0;
   return r < 40 ? 7 : r < 51 ? 6 : r < 76 ? 5 : r < 126 ? 4 : r < 201 ? 3 : r < 251 ? 2 : 1;
 }
+// a star the Palm leaves out at the map's edge (FUN_0003ad58's test, in tenths): more than half the zoom and 10 past the left or the top (at zoom 3, the zoom), or past the right or the foot
+function offEdge(o) {
+  const z = zoomOf(o.view); if (o.view.s !== 2 * z) return false;
+  const m = midOf(z), back = z > 4 ? Math.trunc(z / 2) + 10 : z, X = Math.round(o.s.x * 20), Y = Math.round(o.s.y * 20);
+  const l = Math.trunc(-10 * (Math.round(o.view.ox) - m) / z), t = Math.trunc(-10 * (Math.round(o.view.oy) - m) / z);
+  return !(X > l - back && X < l + Math.trunc(MW() * 10 / z) && Y > t - back && Y < t + Math.trunc(((PS.strip ? 136 : 160) + DY) * 10 / z));
+}
 function drawStarPalm(cx, o) {
-  const { s, x, y, look, sel, IMG, view, G, ME } = o, z = zoomOf(view), p = G.players[ME], H = window.HO, k = H.know(G, p, s.id);
+  const x = mapPt(o.x, o.s.x, o.view), y = mapPt(o.y, o.s.y, o.view);
+  const { s, look, sel, IMG, view, G, ME } = o; if (offEdge(o)) return 'all';
+  const z = zoomOf(view), p = G.players[ME], H = window.HO, k = H.know(G, p, s.id);
   cx.imageSmoothingEnabled = false;
   const mine = s.owner === ME, other = !mine && k.explored && k.owner >= 0 && k.owner !== ME;
   if (z < 5) {
+    const other = !mine && k.owner >= 0 && k.owner !== ME; // (known to be someone's, explored or not: view +0x29; the emulator, 25 Dec 2026)
     const X = Math.round(x) - 3, Y = Math.round(y) - 3;
-    if (sel) { cx.save(); cx.translate(0, 0); const fr = (dx, dy) => cxPx(cx, X + dx, Y + dy, RING); for (let i = 2; i <= 6; i++) { fr(i - 1, -2); fr(i - 1, 8); fr(-2, i - 1); fr(8, i - 1); } fr(0, -1); fr(-1, 0); fr(6, -1); fr(7, 0); fr(-1, 6); fr(0, 7); fr(7, 6); fr(6, 7); cx.restore(); }
+    if (sel) { cx.save(); cx.translate(0, 0); const fr = (dx, dy) => cxPx(cx, X + dx, Y + dy, RING); for (let i = 2; i <= 6; i++) { fr(i - 1, -2); fr(i - 1, 8); fr(-2, i - 1); fr(8, i - 1); } for (const [dx, dy] of [[-1, -1], [7, -1], [-1, 7], [7, 7]]) fr(dx, dy); fr(0, -1); fr(-1, 0); fr(6, -1); fr(7, 0); fr(-1, 6); fr(0, 7); fr(7, 6); fr(6, 7); cx.restore(); }
     // (FUN_000128e8: unexplored entry 3, #666666; explored white; an owner entry 6 + p; a nova under way (star +0x14 1-209) entry 17
     // with an inverted X; gone (210 and up) the box black: nothing shows)
     const nova = s.nova || 0; if (nova >= 210) return 'all';
@@ -2060,26 +2115,30 @@ function drawStarPalm(cx, o) {
     const ins = [2, 1, 0, 0, 0, 1, 2];
     for (let j = 0; j < 7; j++) { cx.fillStyle = css(col); cx.fillRect(X + ins[j], Y + j, 7 - 2 * ins[j], 1); }
     const inv = invert(col);
-    if (nova > 0) { for (let i = 1; i <= 5; i++) { cxPx(cx, X + i, Y + i, inv); cxPx(cx, X + i, Y + 6 - i, inv); } }
-    else if (mine) { for (let j = 1; j <= 5; j++) if (j !== 3) cxPx(cx, X + 3, Y + j, inv); for (let i = 0; i <= 6; i++) if (i !== 3) cxPx(cx, X + i, Y + 3, inv); }
-    else if (other) for (let i = 0; i <= 6; i++) cxPx(cx, X + i, Y + 3, inv);
+    if (nova > 0) { for (let i = 1; i <= 5; i++) if (i !== 3) { // (the middle, inverted by both lines, is itself again)
+      cxPx(cx, X + i, Y + i, inv); cxPx(cx, X + i, Y + 6 - i, inv); } }
+    else if (mine) { for (let j = 1; j <= 5; j++) if (j !== 3) cxPx(cx, X + 3, Y + j, inv); for (let i = 1; i <= 5; i++) if (i !== 3) cxPx(cx, X + i, Y + 3, inv); }
+    else if (other) for (let i = 1; i <= 5; i++) cxPx(cx, X + i, Y + 3, inv);
     return 'all';
   }
   const bx = Math.round(x) - 10, by = Math.round(y) - 10;
   if (sel) cxImg(cx, IMG, 3101, bx - 11, by - 10);
   const nova = s.nova || 0;
   const m = /^palm:[bl](\d+)$/.exec(look.base || '');
-  if (nova >= 10 && m && +m[1] >= 2712) cxImg(cx, IMG, +m[1], bx - (nova < 71 ? 5 : 6), by - 5);
+  // (a star on its way to a supernova, by its own counter whether you know the star or not: 2712, 2713 from 71, 2714 from 91, and nothing
+  // else; gone, 210 and up: a black disc (16, 16, 16 on the emulator) and no name; 25 Dec 2026)
+  if (nova >= 210) { const ins = [6, 4, 3, 2, 1, 1, 0, 0, 0, 0, 0, 0, 0, 0, 1, 1, 2, 3, 4, 6]; cx.fillStyle = 'rgb(16,16,16)'; for (let j = 0; j < 20; j++) cx.fillRect(bx + ins[j], by + j, 20 - 2 * ins[j], 1); return 'all'; }
+  if (nova > 0) cxImg(cx, IMG, nova > 90 ? 2714 : nova > 70 ? 2713 : 2712, bx - (nova < 71 ? 5 : 6), by - 5);
   else if (m) cxImg(cx, IMG, +m[1], bx, by);
-  const hm = /(white|bad)(\d+)_(\d)/.exec(look.hat || '');
+  const hm = nova > 0 ? null : /(white|bad)(\d+)_(\d)/.exec(look.hat || '');
   if (hm && hm[1] === 'bad') {
     cxImg(cx, IMG, T.palmBad(+hm[2], +hm[3], true), bx - 2, by - 4);
     if (H.feature(G, 'alliances') && H.isAllied(G, ME, s.owner)) cxImg(cx, IMG, H.isBuddy(G, ME, s.owner) ? 3401 : 3400, bx, by - 4);
   } else if (hm) cxImg(cx, IMG, palmHat(G, G.players[s.owner], s), bx, by - 2);
   if (z > 8) {
     let name = s.name; if (sel && name.length > 9) name = name.slice(0, 9) + '…';
-    const w = width(name, sel), nx = bx + 10 - Math.floor(w / 2);
-    cxText(cx, name, nx, by + 25, WHITE, sel);
+    const w = width(name, sel), nv = nova > 0, nx = bx + (nv ? 16 - (nova < 71 ? 5 : 6) : 10) - Math.floor(w / 2); // (an exploding star's box is 32 x 32: its name 7 lower)
+    cxText(cx, name, nx, by + (nv ? 32 : 25), WHITE, sel);
     // (your colony to be evacuated (colony +0x11): a line in entry 4, red, from 2 before the name to 2 past it, 6 below its top: through
     // the letters; not on a star gone supernova)
     const EV = H.rules(G).evacuateToggle;
@@ -2088,15 +2147,15 @@ function drawStarPalm(cx, o) {
   return 'all';
 }
 function drawFleetsPalm(cx, o) {
-  const { s, x, y, here, ME, sel, selFleet, view } = o, z = zoomOf(view), a = API(), G = a.G, H = window.HO;
-  if (z < 5) return [];
-  const p = G.players[ME], k = H.know(G, p, s.id), inset = gravInset(G, p, k), bx = Math.round(x) - 10, by = Math.round(y) - 10;
+  const { s, here, ME, sel, selFleet, view } = o, z = zoomOf(view), x = mapPt(o.x, s.x, view), y = mapPt(o.y, s.y, view), a = API(), G = a.G, H = window.HO;
+  if (z < 5 || offEdge(o)) return [];
+  const p = G.players[ME], k = H.know(G, p, s.id), inset = gravInset(G, p, k), nv = s.nova > 0 && s.nova < 210, bx = Math.round(x) - 10 - (nv ? (s.nova < 71 ? 5 : 6) : 0), by = Math.round(y) - 10 - (nv ? 5 : 0), bw = nv ? 32 : 20; // (an exploding star's box, moved and 32 wide, is the fleets' too)
   const mineF = here.filter(f => f.owner === ME), ordered = (a.fleetOrder ? a.fleetOrder(mineF) : mineF).concat(here.filter(f => f.owner !== ME).sort((p, q) => p.owner - q.owner));
   const ships = ordered.filter(f => !f.sat), sats = ordered.filter(f => f.sat), boxes = [];
   const marker = (f, X, Y, satRow) => {
     const own = f.owner === ME, col = playerColour(f.owner), owner = G.players[f.owner];
     const ds = []; for (const kk in f.ships) if (f.ships[kk] > 0) { const d = H.getDesign(G, f.owner, +kk); if (d) ds.push(d); }
-    const noDot = f.dest != null || !!(f.path && f.path.length), step = satRow ? -6 : 9;
+    const noDot = !f.sat && f.fuel != null && f.fuel < H.fleetMaxRange(G, f) - 1e-9, step = satRow ? -6 : 9;
     ds.forEach((d, j) => {
       const rusty = isRusty(owner, d), emptyCol = d.type === 'colony' && !f.colonists;
       const key = (own ? 'R' : 'L') + (rusty ? 0 : 1) + (noDot || emptyCol ? 0 : 1);
@@ -2114,8 +2173,8 @@ function drawFleetsPalm(cx, o) {
     boxes.push(satRow ? { x: X - 4 - 9 * (n - 1), y: Y, w: 9 * n, h: 7, f: f.id, star: s.id, mine: own, sat: true } : { x: X - 1, y: Y, w: 9 * n, h: 7, f: f.id, star: s.id, mine: own, sat: false });
   };
   const maxShips = sel ? ships.length : 4;
-  ships.slice(0, maxShips).forEach((f, i) => marker(f, bx + 20 - inset + Math.trunc(z * 2 / 4), by - 2 + 8 * i, false));
-  if (ships.length > maxShips) { cx.fillStyle = css(WHITE); for (let i = 0; i < 3; i++) cx.fillRect(bx + 20 + 6 + 2 * i, by + 20 + 9, 1, 1); }
+  ships.slice(0, maxShips).forEach((f, i) => marker(f, bx + bw - inset + Math.trunc(z * 2 / 4), by - 2 + 8 * i, false));
+  if (ships.length > maxShips) { cx.fillStyle = css(WHITE); for (let i = 0; i < 3; i++) cx.fillRect(bx + bw + 6 + 2 * i, by + bw + 9, 1, 1); }
   sats.slice(0, 3).forEach((f, i) => marker(f, bx + inset - Math.trunc(z * 2 / 4), by - 1 + 8 * i, true));
   return boxes;
 }
@@ -2161,25 +2220,26 @@ function groupFleets(a, G, UI) { const sid = UI.sel; if (sid == null) return pal
 // 0xe7ee84, which FUN_0003a25e writes: +0xc FUN_00034834 the zoom, +0x10 FUN_0003ac80, +0x14 FUN_0003ad58 the drawing; read 16 Dec 2026):
 // with c the middle of the view's rectangle (its width +0x22 and height +0x24, halved, whole numbers), the origin becomes
 // c - trunc((c - origin) / old zoom) x new zoom, so the point at the middle stays, to the whole number, and the last step leaves the
-// view where the chain does. Here the view's rectangle is the remake's map (a.map()).)
+// view where the chain does. Here the view's rectangle is the remake's map (a.map()); the Palm's is 160 high, 136 (not 132) with the I
+// panel up: the emulator, 25 Dec 2026.)
 let zoomAnim = 0;
 function zoomStep(dir) {
   const a = API(); if (!a || !a.G) return; const m = a.map(), v = a.UI.view, px = m.w / 2, py = m.h / 2;
   if (zoomAnim) { cancelAnimationFrame(zoomAnim); zoomAnim = 0; }
   const z0 = zoomOf(v), z1 = dir > 0 ? (z0 === 3 ? 6 : z0 === 6 ? 12 : z0) : (z0 === 6 ? 3 : z0 === 12 ? 6 : z0);
   if (z1 === z0) return a.zoomAt(px, py, dir > 0 ? 2 : 0.5);
-  const cx = Math.trunc(m.w / 2), cy = Math.trunc(m.h / 2), d = dir > 0 ? 1 : -1;
-  const v0 = { s: v.s, ox: v.ox, oy: v.oy }, at = { ox: v.ox, oy: v.oy };
+  const cx = Math.trunc(m.w / 2), cy = Math.trunc((m.h + (PS.strip ? 4 : 0)) / 2), d = dir > 0 ? 1 : -1;
+  const v0 = { s: v.s, ox: v.ox, oy: v.oy }, at = { ox: Math.round(v.ox) - midOf(z0), oy: Math.round(v.oy) - midOf(z0) }; // (the Palm's own origin)
   let z = z0;
   const setZoom = (zn) => { at.ox = cx - Math.trunc((cx - at.ox) / z) * zn; at.oy = cy - Math.trunc((cy - at.oy) / z) * zn; z = zn; };
   const tick = () => {
     setZoom(z + d); zoomAnim = 0;
     if (z === z1) { // (the page's own zoom, for what it tells the skin; then the view where SetZoom's chain leaves it)
       Object.assign(v, v0); a.zoomAt(px, py, dir > 0 ? 2 : 0.5);
-      if (v.s === 2 * z1) { v.ox = at.ox; v.oy = at.oy; a.draw(); }
+      if (v.s === 2 * z1) { v.ox = at.ox + midOf(z1); v.oy = at.oy + midOf(z1); a.draw(); }
       return;
     }
-    v.s = 2 * z; v.ox = at.ox; v.oy = at.oy; a.draw(); zoomAnim = requestAnimationFrame(tick);
+    v.s = 2 * z; v.ox = at.ox + midOf(z); v.oy = at.oy + midOf(z); a.draw(); zoomAnim = requestAnimationFrame(tick);
   };
   zoomAnim = requestAnimationFrame(tick);
 }
@@ -2191,7 +2251,28 @@ function goStar(a, sid) {
   if (ON() && a.Prefs && a.Prefs.autoZoom) UI.view.s = 24;
   centerOnStar(a, a.G, UI); a.renderPanel(); a.draw();
 }
-function centerOnStar(a, G, UI) { if (UI.sel == null) return palmAlert(1400) || palmAlertMsg(TL('You have not selected a planet.')); const s = G.stars[UI.sel], v = UI.view, m = a.map(); v.ox = m.w / 2 - s.x * v.s; v.oy = m.h / 2 - s.y * v.s; a.draw(); }
+// Where the map may be moved to (FUN_0003d354, the map object's +0x20: Center On Star, Find, the pen's drags): with W the galaxy's side (+0x1e0, the page's G.W x 2) times the zoom, each of the
+// origin's two between 0 and the map's width - W, whichever is the greater (down as well as across it is the width: the original's own). Seen on the emulator, 25 Dec 2026: at zoom 3 Center On Star
+// hardly moves a small galaxy.
+function palmClamp(v, G) {
+  const z = zoomOf(v), m = midOf(z), W = Math.round(G.W * 2) * z, cl = (o, len) => { const e = len - W; return Math.max(Math.min(0, e), Math.min(Math.max(0, e), o)); };
+  v.ox = cl(v.ox - m, 143 + DX) + m; v.oy = cl(v.oy - m, 143 + DY) + m;
+}
+// the map's corners (its erase, a corner of 7, white round it; the lower ones when the I panel is off), under the stars: a star or a name in a corner shows whole (the emulator, 25 Dec 2026)
+const prevMapUnder = T.mapUnder;
+T.mapUnder = (cx, o) => {
+  if (!ON()) return prevMapUnder && prevMapUnder(cx, o);
+  cx.fillStyle = '#fff';
+  for (let k = 0; k < 4; k++) { const n = inset(7, k); for (const y of PS.strip ? [k] : [k, PS.H - 1 - k]) { cx.fillRect(0, y, n, 1); cx.fillRect(MW() - n, y, n, 1); } }
+};
+const prevClampView = T.clampView;
+T.clampView = (v, c) => {
+  if (ON() && v.s === 2 * zoomOf(v)) return palmClamp(v, c.G);
+  if (prevClampView) return prevClampView(v, c);
+  const ax = (o, len, view) => len <= view ? Math.min(Math.max(o, 0), view - len) : Math.min(0, Math.max(o, view - len)); // (the page's own, clampView in js/skins/classic/ui.js: the screen not shown)
+  v.ox = ax(v.ox - 30, c.G.W * v.s + 60, c.mapW) + 30; v.oy = ax(v.oy - 30, c.G.H * v.s + 60, c.mapH) + 30;
+};
+function centerOnStar(a, G, UI) { if (UI.sel == null) return palmAlert(1400) || palmAlertMsg(TL('You have not selected a planet.')); const s = G.stars[UI.sel], v = UI.view, m = a.map(), z = zoomOf(v); if (ON() && v.s === 2 * z) { v.ox = 70 + midOf(z) - palmAt(s.x, z); v.oy = 79 + midOf(z) - palmAt(s.y, z); palmClamp(v, a.G); } else { v.ox = m.w / 2 - s.x * v.s; v.oy = m.h / 2 - s.y * v.s; } a.draw(); } // (FUN_0003d3f2: the star's point at (70, 79), the I panel up or not)
 // Find A Star (tFRM 3800; captures 154, 155): a modal form at the screen's foot over the map (its frame (2, 100, 156, 58): the alerts'
 // frame from y 98), "Find:" bold, the field (12 characters) with Palm OS's dotted underline (fieldLine), OK (bold) and Cancel. OK: findGo (FUN_00070516, FUN_000705ca), then
 // goStar (Auto-Zoom). The field is a real input laid over it
@@ -2433,33 +2514,37 @@ T.drawFleets = (cx, o) => (ON() ? drawFleetsPalm(cx, o) : null);
 // distance flown since the last refuel, which grows only on arrival, so in flight it is the fuel at the leg's start (f.fuel; under
 // rules that take the leg at departure, plus the leg); later legs all of them. White (entry 5), the selected fleet's in entry 15
 // (#00FF99), each of its legs with its distance bold, white on black (a box (x - 2, y - 2, w + 4, 15), corner 5) off the leg's middle.
-function palmLine(cx, x1, y1, x2, y2, c) { const n = Math.max(Math.abs(x2 - x1), Math.abs(y2 - y1), 1); cx.fillStyle = css(c); for (let i = 0; i <= n; i++) cx.fillRect(Math.round(x1 + (x2 - x1) * i / n), Math.round(y1 + (y2 - y1) * i / n), 1, 1); }
+function palmLine(cx, x1, y1, x2, y2, c) { // (Palm OS's: whole numbers, one step at a time)
+  if (Math.abs(y2 - y1) > Math.abs(x2 - x1) ? y1 > y2 : x1 > x2) [x1, y1, x2, y2] = [x2, y2, x1, y1]; // (from the left, a steep one from the top)
+  const dx = Math.abs(x2 - x1), dy = Math.abs(y2 - y1), sx = x2 < x1 ? -1 : 1, sy = y2 < y1 ? -1 : 1, steep = dy > dx, n = steep ? dy : dx, m = steep ? dx : dy;
+  cx.fillStyle = css(c); let x = x1, y = y1, e = 2 * m - n;
+  for (let i = 0; i <= n; i++) { cx.fillRect(x, y, 1, 1); if (e >= 0) { if (steep) x += sx; else y += sy; e -= 2 * n; } if (steep) y += sy; else x += sx; e += 2 * m; }
+}
 function palmRoutes(cx, o) {
-  const a = API(), G = o.G, H = window.HO, z = zoomOf(o.view), UI = a.UI, pt = (sid) => { const st = G.stars[sid]; return [Math.round(o.sx(st.x)) + (z < 5 ? 1 : 0), Math.round(o.sy(st.y)) + (z < 5 ? 1 : 0)]; };
-  const labels = [];
+  const a = API(), G = o.G, H = window.HO, z = zoomOf(o.view), UI = a.UI, pt = (sid) => { const st = G.stars[sid]; return [mapPt(o.sx(st.x), st.x, o.view) + (z < 5 ? 1 : 0), mapPt(o.sy(st.y), st.y, o.view) + (z < 5 ? 1 : 0)]; };
   for (const f of G.fleets) {
     if (f.owner !== o.ME) continue;
     const first = f.to != null ? [f.from, f.to] : f.dest != null ? [f.star, f.dest] : null; if (!first) continue;
     const legs = [first]; let at = first[1]; for (const sid of f.path || []) { legs.push([at, sid]); at = sid; }
     const sel = f.id === UI.selFleet, col = sel ? entry(15) : entry(5), sp = H.fleetSpeed(G, f) || 1;
     legs.forEach(([u, v], li) => {
-      const dist = H.starDist(G, u, v), n = Math.max(1, Math.ceil(dist / sp - 1e-9)), [x1, y1] = pt(u), [x2, y2] = pt(v), L = Math.hypot(x2 - x1, y2 - y1) || 1;
+      const dist = H.starDist(G, u, v), n = Math.max(1, Math.ceil(dist / sp - 1e-9)), [x1, y1] = pt(u), [x2, y2] = pt(v), L = Math.trunc(Math.hypot(x2 - x1, y2 - y1)) || 1, gap = Math.trunc(40000 / L);
       let from = 0, k = n;
       if (li === 0) { if (f.to != null) from = n - Math.max(0, Math.ceil((dist - (f.prog || 0)) / sp - 1e-9)); k = from + Math.trunc(((f.fuel || 0) + (f.to != null && f.legFuel == null ? (f.dist || dist) : 0)) / (dist / n) + 1e-9); }
       for (let i = from; i < n; i++) {
-        const t0 = i / n, t1 = (i + 1) / n, in0 = i > 0 ? 4 / L : 0, in1 = i < n - 1 ? 4 / L : 0;
-        if (t1 - in1 <= t0 + in0) continue;
-        palmLine(cx, x1 + (x2 - x1) * (t0 + in0), y1 + (y2 - y1) * (t0 + in0), x1 + (x2 - x1) * (t1 - in1), y1 + (y2 - y1) * (t1 - in1), i < k ? col : BLACK);
+        // (its own sums, in ten-thousandths of the leg)
+        const s0 = Math.trunc(10000 * (n - i) / n) - (i > 0 ? gap : 0), s1 = Math.trunc(10000 * (n - i - 1) / n) + (i < n - 1 ? gap : 0), at = (p, q, s) => Math.trunc((q * (10000 - s) + p * s) / 10000);
+        palmLine(cx, at(x1, x2, s0), at(y1, y2, s0), at(x1, x2, s1), at(y1, y2, s1), i < k ? col : BLACK);
       }
-      if (sel) labels.push({ d: String(Math.round(dist)), mx: Math.trunc((x1 + x2) / 2), my: Math.trunc((y1 + y2) / 2), dx: x2 - x1, dy: y2 - y1 });
+      if (sel) routeLabel(cx, { // (each leg's number right after its line: the next leg's line crosses it)
+        d: String(Math.round(dist)), mx: Math.trunc((x1 + x2) / 2), my: Math.trunc((y1 + y2) / 2), dx: x2 - x1, dy: y2 - y1 });
     });
   }
-  for (const l of labels) routeLabel(cx, l);
 }
 function routeLabel(cx, l) {
   const w = width(l.d, true); let tx = Math.trunc(l.dx * l.dy >= 0 ? l.mx + 5 : l.mx - 5 - w), ty = Math.trunc(l.my - 5); // (FUN_0003cad2, 0x3cb7c-0x3cb92)
   if (tx > 143) tx = 138; if (ty >= 135) ty = 134;
-  cx.fillStyle = css(BLACK); for (let j = 0; j < 15; j++) { const n = j < 4 ? [3, 2, 1, 1][j] : j > 10 ? [1, 1, 2, 3][j - 11] : 0; cx.fillRect(tx - 2 + n, ty - 2 + j, w + 4 - 2 * n, 1); }
+  cx.fillStyle = css(BLACK); for (let j = 0; j < 15; j++) { const n = j < 2 ? 2 - j : j > 12 ? j - 12 : 0; cx.fillRect(tx - 2 + n, ty - 2 + j, w + 4 - 2 * n, 1); }
   cxText(cx, l.d, tx, ty, WHITE, true);
 }
 // The route while a fleet is dragged (FUN_0003cffa, from FUN_00034d08): each leg of the planned path a 1-pixel line star to star, in
@@ -2507,7 +2592,7 @@ T.fitView = (v, c) => {
   const home = c.G.stars[c.G.players[c.ME].homeStar];
   // (FUN_000696ba, FUN_0003d3f2: zoom 12, the origin 70 - trunc(x10 x 12 / 10), 79 - ...: your home's box at (66, 75), its centre (76, 85),
   // as capture 012's Hadar; the clamp, FUN_0003d354, never bites there)
-  v.s = 24; v.ox = 76 - home.x * v.s; v.oy = 85 - home.y * v.s;
+  v.s = 24; v.ox = 76 - palmAt(home.x, 12); v.oy = 85 - palmAt(home.y, 12);
 };
 // the 160 x 160 screen's own pictures: the low-density ones (tools/extract/palm.py, 'l' + the number) where the game has them (a planet
 // in a box under 26 pixels: 2201-2207 for 2101-2107, FUN_000144b4)

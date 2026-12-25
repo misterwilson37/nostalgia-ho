@@ -55,15 +55,13 @@ The rule: what the original shows, the remake shows; a capture missing is no rea
   battle window's luck pictures, the rivals' home line in the players list, the About box's animation, and the start-up windows (Please
   Identify Yourself, Waiting For Other Players). No gaps. "Save changes?" is settled: it shows on New, Open or Exit when a one-human game
   has changed; the remake keeps the game as it goes, so it has nothing to ask.
-- **Palm OS 5 1.0.4:** marked above: Congratulation! (the emulator's game wouldn't reach a win: 22 Dec 2026). **Captured on the
+- **Palm OS 5 1.0.4:** ~~Congratulation!~~ captured 24 Dec 2026 (private repo `audit/palm-5/won-2026-12-24/`). **Captured on the
   emulator, 22 Dec 2026** (CloudPilot, exact 160 x 160 frames, private repo `audit/palm-5/captures-emu-22dec/`), and now matching the
   remake pixel for pixel but for the game's own state: Send Message and its Say What list, Surrender and its list, Armageddon off and on
   and its alert, About, Processing Turn and Calculating Turn, the four menus and Creation's (MBAR 1300), Auto Play, Rank History,
-  Preferences, Quit Current Game, the Creation form and "The computer has already calculated your move for this turn.". Smaller parts
-  no capture shows yet: the $ form's scroll bar (five or more colonies), the Creation form's Best Buddies box (rank 22 and up),
-  Organize Fleets' Delayed Arrival ticked and its lists past three piles, the zoom-3 map's nova and gone stars, an evacuating colony's
-  red line, a fleet's route dashes past its fuel, the battle's scroll arrows (four rows or more), another player's hat in List All.
-  From the display audit (docs/display/palm5.json, docs/status-palm.md 8), which found these last three.
+  Preferences, Quit Current Game, the Creation form and "The computer has already calculated your move for this turn.". ~~Smaller parts
+  no capture shows yet~~ captured and matched 25 Dec 2026 (private repo `audit/palm-5/small-parts-2026-12-25/`; `docs/status-palm.md` 9), all
+  but the Creation form's Best Buddies box (rank 22 and up), which is drawn from the code.
 
 ## DOS 2.0 (DOSHO.EXE)
 

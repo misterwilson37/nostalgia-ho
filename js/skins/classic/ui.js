@@ -366,7 +366,7 @@ function shipPic(d, owner) {
   const p = G && G.players[owner == null ? 0 : owner];
   // a design whose weapons and shields are both more than 3 levels behind
   // its owner's research is drawn rusty (design flag +0xd, FUN_10074c10)
-  const rusty = !!(p && p.tech && d.type !== 'bio' && p.tech.weapons - d.W > 3 && p.tech.shields - d.S > 3);
+  const RR = HO.rules(G).rusty, rusty = RR ? d.type !== 'bio' && RR(G, p, d) : !!(p && p.tech && d.type !== 'bio' && p.tech.weapons - d.W > 3 && p.tech.shields - d.S > 3);
   // the Palm patch (fix 'palmPictures') draws the parts the Palm game lacked
   const palmFix = !!(G && HO.fixed(G, 'palmPictures'));
   const key = [d.type, d.R, d.V, d.W, d.S, d.M, rusty].join(':') + (palmFix ? ':fix' : '');

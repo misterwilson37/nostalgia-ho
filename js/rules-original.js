@@ -382,6 +382,9 @@ function newDesign505(G, p, spec) {
   if (d) return d;
   return findOrCreateDesign(G, p, Object.assign({}, spec, { name: shipName505(G, p, spec.type, true) }));
 }
+// CONFIRMED (type +0xd: Palm FUN_0005249e, FUN_00043658; 11,567 types in the originals' own files, 25 Dec 2026): a type is rusty when it is more than 3 behind its owner in both Weapons and Shields. The end of
+// the turn sets it, so a type made this year isn't yet, however old its technology (d.made, js/engine.js findOrCreateDesign).
+const rusty505 = (G, p, d) => !!(p && p.tech && d) && d.made !== G.year && p.tech.weapons - d.W > 3 && p.tech.shields - d.S > 3;
 const designName505 = (G, p, type) => shipName505(G, p, type, false);
 // CONFIRMED (5.0.5 FUN_10079860 decoy, FUN_1007997c bio, FUN_10079c18 the
 // prototypes; iOS 0x10002dca8 cases 0xb, 0xc, 0xe): a Radical discovery always
@@ -485,7 +488,20 @@ function welcome505(G) {
 // and the stances of the one it came from, and no orders.
 const allBio505 = (G, f) => { const ds = fleetDesigns(G, f); return ds.length > 0 && ds.every(d => d.type === 'bio'); };
 const canMerge505 = (G, a, b) => allBio505(G, a) === allBio505(G, b);
+// (The program keeps the fuel used, not the fuel left: with another shortest range in the fleet, the fuel left is that range less the same
+// used. So a Scout split from a full fleet with a shorter Tanker in it has its own full range at once, seen on the Palm's running program,
+// 25 Dec 2026; the page had kept the fuel left.)
+function fuelUsed505(G, f, fuel, less) { // f's fuel used, from its range (the ships in `less` not counted) and the fuel it had
+  let r = Infinity; for (const k in f.ships) if (f.ships[k] - ((less && less.ships[k]) || 0) > 0) { const d = getDesign(G, f.owner, +k); if (d) r = Math.min(r, d.R); }
+  return r === Infinity ? 0 : r - fuel;
+}
 function organized505(G, f, merged, nf, orders) {
+  if (!f.sat && merged && orders && orders.fuel) f.fuel = fleetMaxRange(G, f) - Math.max(fuelUsed505(G, f, orders.fuel.a, merged), fuelUsed505(G, merged, orders.fuel.b));
+  else if (!f.sat && nf) {
+    const both = E.fleetCount(f) > 0 ? Math.min(fleetMaxRange(G, f), fleetMaxRange(G, nf)) : fleetMaxRange(G, nf), used = both - f.fuel;
+    if (E.fleetCount(f) > 0) f.fuel = fleetMaxRange(G, f) - used;
+    nf.fuel = fleetMaxRange(G, nf) - used;
+  }
   if (merged) {
     if (orders) { f.dest = orders.a.dest; f.path = orders.a.path; f.routeTo = orders.a.routeTo; }
     f.newThisTurn = !!f.newThisTurn && !!merged.newThisTurn;
@@ -2687,7 +2703,7 @@ function fight505(G, B) {
             // (sn: display only, the Sounds item the iOS app plays: CBattleStage::HaveGroupShoot 0x228970 plays one sound per volley, after its last shot or when the group is gone: 5 when
             // the group is gone, else 4 at a colony)
             const last = i === g.n0 - 1 && j === g.shots - 1, sn = t.n === 0 ? 5 : 4;
-            if (ev.length < 80) ev.push(last || t.n === 0 ? { a: g.owner, si, p: 1, sn } : { a: g.owner, si, p: 1 });
+            if (B.full || ev.length < 80) ev.push(last || t.n === 0 ? { a: g.owner, si, p: 1, sn } : { a: g.owner, si, p: 1 });
           } else {
             let dmg = Math.max(1, trunc(base / 6)); if (carry > 0) { dmg += carry; carry = 0; }
             t.dmg += dmg; cum += dmg;
@@ -2695,13 +2711,13 @@ function fight505(G, B) {
             if (t.hp <= t.dmg) { carry = t.dmg - t.hp; t.dmg = 0; t.n--; debris += t.debris; killed = 1; hits[g.owner][0]++; }
             // (sn: the app's sound, see above: 5 when a ship died or the group is gone, else by the volley's damage x 10 over a ship's hit points: over 4 hard (4), 2 to 4 medium (3), under 2 soft (2))
             const last = i === g.n0 - 1 && j === g.shots - 1, q = trunc(cum * 10 / t.hp), sn = killed || t.n === 0 ? 5 : q > 4 ? 4 : q < 2 ? 2 : 3;
-            if (ev.length < 80) ev.push({ a: g.owner, si, t: t.owner, k: killed, ti, hf: killed ? 0 : t.dmg / t.hp, ...(last || t.n === 0 ? { sn } : {}) }); // (hf: display only, the target's damage as a fraction of its hit points after the shot: the iOS battle screen's damage bar)
+            if (B.full || ev.length < 80) ev.push({ a: g.owner, si, t: t.owner, k: killed, ti, hf: killed ? 0 : t.dmg / t.hp, ...(last || t.n === 0 ? { sn } : {}) }); // (hf: display only, the target's damage as a fraction of its hit points after the shot: the iOS battle screen's damage bar)
           }
         }
       }
       for (const g of groups) g.n0 = g.n;
     }
-    if (rec.rounds.length < 60) { rec.rounds.push(ev); rec.popR.push(planet ? planet.hp / 1000 : B.pop0); }
+    if (B.full || rec.rounds.length < 60) { rec.rounds.push(ev); rec.popR.push(planet ? planet.hp / 1000 : B.pop0); }
   }
   for (const g of groups) if (!g.planet) g.side.surv[g.d.id] = (g.side.surv[g.d.id] || 0) + g.n;
   if (dice != null) G.die5 = dice; else delete G.die5;
@@ -2711,14 +2727,14 @@ function fight505(G, B) {
   for (const x of sides) { rec.survivors[x.o] = left(x); rec.lost[x.o] = x.ships - left(x); }
   rec.end = rec.start.map((_, i) => alive.has(i) ? 1 : 0); rec.planetDied = !!planet && planet.hp <= 0; rec.pop1 = planet ? planet.hp / 1000 : B.pop0;
   // (what a saved game keeps of it, and a review needs)
-  rec.re = { seed: B.seed, debris, rounds, dread: dreadIn, left: planet ? planet.hp : -1, sides: sides.map(x => ({ o: x.o, luck: x.luck, ally: x.ally, pop: x.pop, W: x.W, S: x.S, n: x.n, ...(x.ds0 ? { d0: x.ds0.map(d => d.id) } : {}), t: x.ds.map(d => [d.id, x.cnt[d.id].off, x.cnt[d.id].nor, x.cnt[d.id].def, x.surv[d.id] || 0, x.ds0 ? x.ds0.indexOf(d) : 0]) })) };
+  rec.re = { seed: B.seed, debris, rounds, dread: dreadIn, left: planet ? planet.hp : -1, sides: sides.map(x => ({ o: x.o, luck: x.luck, ally: x.ally, pop: x.pop, W: x.W, S: x.S, n: x.n, ...(x.ds0 ? { d0: x.ds0.map(d => d.id), tw: x.tw } : {}), t: x.ds.map(d => [d.id, x.cnt[d.id].off, x.cnt[d.id].nor, x.cnt[d.id].def, x.surv[d.id] || 0, x.ds0 ? x.ds0.indexOf(d) : 0]) })) };
   return { rec, planet, debris, dreadIn, rounds, left };
 }
 // a battle fought again from what was kept of it (r: { id, star, year, pop0?, re }): the record a review plays
-function refight505(G, r) {
+function refight505(G, r, full) { // (full: every shot, not the 80 a round and 60 rounds a kept record has)
   const re = r.re, mask = {}; for (const q of re.sides) mask[q.o] = q.ally;
   const sides = re.sides.map(q => { const ds = q.t.map(t => G.players[q.o].designs.find(d => d.id === t[0])), cnt = {}; let ships = 0; q.t.forEach(t => { cnt[t[0]] = { off: t[1], nor: t[2], def: t[3] }; ships += t[1] + t[2] + t[3]; }); return { o: q.o, luck: q.luck, ally: q.ally, pop: q.pop, W: q.W, S: q.S, n: q.n, ships, cnt, ds, surv: {} }; });
-  const B = fight505(G, { sides, star: r.star, year: r.year, id: r.id, pop0: Math.max(0, ...re.sides.map(q => q.pop)) / 1000, seed: re.seed, allied: (a, b) => a === b || !!(mask[a] >> b & mask[b] >> a & 1) }), rec = B.rec;
+  const B = fight505(G, { sides, star: r.star, year: r.year, id: r.id, pop0: Math.max(0, ...re.sides.map(q => q.pop)) / 1000, seed: re.seed, full, allied: (a, b) => a === b || !!(mask[a] >> b & mask[b] >> a & 1) }), rec = B.rec;
   B.rec.re.sides.forEach((q, i) => q.t.forEach((t, k) => { t[5] = re.sides[i].t[k][5]; })); if (r.duel != null) rec.duel = r.duel; if (r.no != null) rec.no = r.no; return rec;
 }
 // the record of a battle a report tells of that G.battles no longer has: fought again from what was kept (G.oldDuels)
@@ -2745,7 +2761,7 @@ function battleAt505(G, sid, pass, ids) {
         side.ships += n;
       }
     }
-    side.ds0 = P.designs.filter(d => !d.scrapped); side.ds = side.ds0.filter(d => side.cnt[d.id]); side.n = side.ds0.length; side.ally = (P.allies || []).reduce((m, q) => m | 1 << q, 1 << o);
+    side.ds0 = P.designs.filter(d => !d.scrapped); side.ds = side.ds0.filter(d => side.cnt[d.id]); side.n = side.ds0.length; side.tw = [P.tech.weapons, P.tech.shields]; side.ally = (P.allies || []).reduce((m, q) => m | 1 << q, 1 << o);
     if (side.ships > 0 || side.pop > 0) sides.push(side);
   }
   if (!hostile(sides.map(x => x.o))) return;
@@ -3302,6 +3318,9 @@ E.registerRules('original', {
   maxPop: (G, p, s) => maxPopU(p, s) / 1000,
   planetClass, planetIncome,
   designLimits, designCost, ppcCosts: true,
+  // (a battle is shown by fighting it again, as the program does (the record is its sides and seed): the record kept in the game has 80 shots a round at most, so in a big battle ships died and stood on
+  // unhurt in the window; 25 Dec 2026, beside the Palm)
+  reviewBattle: (G, b) => { if (!b.re) return b; try { const { rounds, popR } = refight505(G, b, true); return Object.assign({}, b, { rounds, popR }); } catch (e) { return b; } },
   duelSeed: 'ho5', refight505, reviewOld: reviewOld505, // (the file keeps every battle's sides and seed: js/ho5-save.js)
   designMin: (G, k) => k === 'M' ? 0 : 1,
   // computers above Dumb never pay development costs (FUN_10086830, FUN_100852d0)
@@ -3459,7 +3478,7 @@ Object.defineProperties(E.RULESETS.original, Object.fromEntries(Object.entries({
   // the computers' sexes and names, the ship type names, the first messages
   // (FUN_10059570, FUN_1006d0c0, FUN_1007dcf0, FUN_1006f870; above)
   diceSetup: true, pickStarNames: pickStarNames505, // the whole set-up with the program's dice, in its order
-  computerIdentity: computerIdentity505, designName: designName505, newDesign505, shipName505, welcome: welcome505,
+  computerIdentity: computerIdentity505, designName: designName505, newDesign505, rusty: rusty505, shipName505, welcome: welcome505,
   // CONFIRMED (FUN_10055050, called by the report formatter FUN_1009c240 with
   // no currency and by the income view FUN_10098650, the budget bars
   // FUN_1008a120 and the planet panel FUN_10092300 with it; formats read in

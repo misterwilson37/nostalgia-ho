@@ -153,7 +153,7 @@ function convert(M, opts = {}) {
     FLAGS.forEach((k, b) => { if (w(0x8e) >> b & 1) p.flags[k] = true; }); TECHS.forEach((t, k) => { p.tech[t] = w(0x68 + 2 * k); p.tprog[t] = w(0x74 + 2 * k); p.talloc[t] = w(0x80 + 2 * k); });
     // the ship types: class +0, R V W S M from +2, marked to be scrapped +0xc, the costs to develop +0x10, to build +0x14, built +0x20, name +0x2c (a decoy is a Fighter of Mini -1, FUN_10079860)
     R.q.kinds.forEach((b, k) => {
-      const D = Object.assign({ id: did(i, k) }, typeOf(b), { scrapped: false }); if (D.type === 'decoy') p.hasDecoy = true; if (D.type === 'bio') p.hasBio = true; if (b[0xc] === 1) D.scrap301 = true; p.designs.push(D);
+      const D = Object.assign({ id: did(i, k) }, typeOf(b), { scrapped: false }); if (D.type === 'decoy') p.hasDecoy = true; if (D.type === 'bio') p.hasBio = true; if (b[0xc] === 1) D.scrap301 = true; if (!b[0xd] && p.tech.weapons - D.W > 3 && p.tech.shields - D.S > 3) D.made = year; p.designs.push(D);
     });
     // the budget: Savings (-2), Technology (-1) and the colonies as they stand (a row's share, its two bars, income +8, people +0xc, ships built this turn +0x10, starving +0x12, evacuating +0x13, finished +0x14, sunk +0x16, star +0x18)
     p.budget = { savings: 0, tech: 0, col: {} }; p.slots301 = []; const built = [];
@@ -335,12 +335,15 @@ function eventRec(e) {
 const there = (G, d) => G.fleets.reduce((n, f) => n + (f.ships[d.id] || 0), 0); // (how many of a type there are)
 // the master points a win may still bring, noted when the game is joined (+0x2a; FUN_10063a40, js/rules-original.js addMasterPoints505): 0 there and a win brings none. G.joinPoints: the points at the start, or { cap } from a file
 const pointsLeft = (G) => { const j = G.joinPoints, C = HO.RULESETS.original.mpCap505; return j && j.cap != null ? j.cap : C(typeof j === 'number' ? j : 0); };
-const kindRec = (G, d) => { const c = d.c505 || RS().designCost(G, d), money = c.money, all = d.free ? money : c.protoTotal; return new Rec().b(0, TYPES.indexOf(d.type === 'decoy' ? 'fighter' : d.type)).w(2, d.R).w(4, d.V).w(6, d.W).w(8, d.S).w(0xa, d.M).b(0xc, d.scrap301 ? 1 : 0).l(0x10, all).l(0x14, money).l(0x18, c.metal).l(0x1c, c.att).w(0x20, d.built || 0).w(0x22, there(G, d)).w(0x24, -1).l(0x28, c.hp).s(0x2c, 16, d.name); };
+// (+0xd: rusty, more than 3 behind in both Weapons and Shields, set at each turn's end: Palm FUN_0005249e; so in every kept file, and in a battle's copies by the Weapons and Shields its owner had going into that turn: q.tw, 25 Dec 2026)
+const kindRec = (G, d, [tW, tS], year = G.year) => { const c = d.c505 || RS().designCost(G, d), money = c.money, all = d.free ? money : c.protoTotal; return new Rec().b(0, TYPES.indexOf(d.type === 'decoy' ? 'fighter' : d.type)).w(2, d.R).w(4, d.V).w(6, d.W).w(8, d.S).w(0xa, d.M).b(0xc, d.scrap301 ? 1 : 0).b(0xd, d.made !== year && tW - d.W > 3 && tS - d.S > 3 ? 1 : 0).l(0x10, all).l(0x14, money).l(0x18, c.metal).l(0x1c, c.att).w(0x20, d.built || 0).w(0x22, there(G, d)).w(0x24, -1).l(0x28, c.hp).s(0x2c, 16, d.name); };
 // gravity against yours, the larger way round, in hundredths (row +0x15, FUN_10077200), and as it is (a star's picture, FUN_1007ba90)
 const g100 = (g) => Math.round(g * 100), gRatio = (p, g) => { const a = g100(g), h = g100(p.homeG); return a < h ? trunc(h * 100 / a) : trunc(a * 100 / h); };
 const face = (G, p, s, k, by) => { const own = k.owner ?? -1; if (k.explored && own === p.id && s.owner === p.id) { if ((s.oInc == null ? -7501 : s.oInc) >= 0) return 0x10; const r = trunc(g100(s.g) * 100 / g100(p.homeG)); return r < 60 || r > 174 ? 2 : 3; } return own < 0 ? k.explored ? 0xe : by >= 2000 ? 0x11 : 9 : 0x11; };
 // the game (G) as lists of fields
 function build(G) {
+  // (a game begun here has no battle numbers: they are given now, from 1 as the program's, and the count goes on from there; without them every record was number 0 and the program couldn't find any, 25 Dec 2026)
+  if (G.no505 == null) { let n = 1; for (const b of (G.oldDuels || []).concat(G.battles)) if (b.re) b.no = n++; G.no505 = n; }
   const rs = RS(), nP = G.players.length, nS = G.stars.length, mask = (L) => (L || []).reduce((a, i) => a | 1 << i, 0), n10 = (v, k) => Math.round((v || 0) * k), o = G.opts, warn = [];
   const live = (p) => p.designs.filter(d => !d.scrapped), GR = (x) => 6 + x - 0x1b8, GT = (x) => 0x56 + x - 0x208, pacts = G.pactCur505 || {};
   const won = G.over && G.winners ? G.winners : G.wonFile || [], S = new Rec().l(0, G.year).w(4, nS).l(GR(0x1b8), won.length ? G.winYear || G.year : -1).w(GR(0x1bc), mask(won)).b(GR(0x1be), G.allyWarn505 ? 1 : 0).b(GR(0x1bf), G.gaveUp505 || 0).w(GR(0x200), mask(Object.keys(G.armMask505 || {}).filter(k => G.armMask505[k]).map(Number)))
@@ -377,7 +380,7 @@ function build(G) {
       return { key: f.id, r: q.w(0x8e, legs[0] || 0).w(0x90, sum(legs)).w(0x92, turns[0] || 0).w(0x94, all) };
     });
     const V = G.stars.map((s, q) => { const k = p.know[q] || {}, e = k.est || {}, been = !!k.explored, own = k.owner ?? -1; const b = k.by505 && last[q + ' ' + k.by505 + ' ' + i], v = new Rec(); if (b) v.w(0x10, b[1]).w(0x12, b[0]); else if (k.big505 && k.big505 === k.by505) v.w(0x12, -8);  const held = been || k.gone505; return v.l(0, been ? 2000 + 10 * k.seen : k.gone505 ? -1 : 0).l(4, held ? Math.round(k.metal || 0) : 0).w(8, held ? n10(k.g, 100) : 0).w(0xa, held ? n10(k.t, 10) : 0).l(0xc, k.by505 || e.by || 0).l(0x14, own === i ? 0 : n10(k.pop, 1000)).l(0x18, e.e16 || 0).l(0x1c, e.e1a || 0).l(0x20, e.e1e || 0).l(0x24, e.e22 || 0).B(0x28, face(G, p, s, k, k.by505 || e.by || 0)).b(0x29, own); });
-    return { p, r, rows, fleets, V, kinds: T.map(d => ({ key: d.id, r: kindRec(G, d) })), years: p.hist.filter(h => h.hx).map(h => { const q = new Rec(), x = h.hx; [h.y, x.net, x.met, x.sav, x.pw, x.rk, ...x.tr].forEach((v, k) => q.l(4 * k, v)); return { key: h.y, r: q }; }) };
+    return { p, r, rows, fleets, V, kinds: T.map(d => ({ key: d.id, r: kindRec(G, d, [p.tech.weapons, p.tech.shields]) })), years: p.hist.filter(h => h.hx).map(h => { const q = new Rec(), x = h.hx; [h.y, x.net, x.met, x.sav, x.pw, x.rk, ...x.tr].forEach((v, k) => q.l(4 * k, v)); return { key: h.y, r: q }; }) };
   });
   return { G, S, stars, players, battles, nP, nS, warn };
 }
@@ -385,7 +388,7 @@ const leftIn = (r) => r.sides.reduce((m, q) => m | (r.survivors[q] > 0 || (r.pla
 function battleRec(G, r) {
   const n = r.re.sides.length, R = RS().refight505(G, r), u = new Uint8Array(26 + SIDE * n), d = view(u); d.setUint32(0, r.re.seed); d.setInt16(4, r.no); d.setInt32(6, r.year); d.setInt16(0xe, r.star); d.setInt16(0x10, R.re.rounds); d.setUint16(0x12, leftIn(R)); d.setInt32(0x16, n);
   r.re.sides.forEach((q, i) => {
-    const o = 26 + SIDE * i, w = (x, v) => d.setInt16(o + x, v), P = G.players[q.o]; w(0, q.o); w(2, q.luck); d.setUint16(o + 4, q.ally); w(6, R.hits[q.o][0]); d.setInt32(o + 8, R.hits[q.o][1]); d.setInt32(o + 0xc, q.pop); d.setInt32(o + 0x10, q.pop > 0 ? R.re.left || 0 : -1); w(0x14, q.W); w(0x16, q.S); w(0x18, q.n); let ships = 0; const live = P.designs.filter(x => !x.scrapped), kind = (D, k) => { for (const f of kindRec(G, D).f) put(d, [o + 0xdc + KIND * k + f[0], f[1], f[2]]); };
+    const o = 26 + SIDE * i, w = (x, v) => d.setInt16(o + x, v), P = G.players[q.o]; w(0, q.o); w(2, q.luck); d.setUint16(o + 4, q.ally); w(6, R.hits[q.o][0]); d.setInt32(o + 8, R.hits[q.o][1]); d.setInt32(o + 0xc, q.pop); d.setInt32(o + 0x10, q.pop > 0 ? R.re.left || 0 : -1); w(0x14, q.W); w(0x16, q.S); w(0x18, q.n); let ships = 0; const live = P.designs.filter(x => !x.scrapped), kind = (D, k) => { for (const f of kindRec(G, D, q.tw || [P.tech.weapons, P.tech.shields], r.year - 10).f) put(d, [o + 0xdc + KIND * k + f[0], f[1], f[2]]); };
     for (let k = 0; k < Math.min(24, q.n); k++) { const D = q.d0 ? P.designs.find(x => x.id === q.d0[k]) : live[k]; if (D) kind(D, k); } // (all the types of the time, those that weren't there too)
     R.re.sides[i].t.forEach((t, j) => { const k = t[5] != null ? t[5] : j, D = P.designs.find(x => x.id === t[0]); [0x1c, 0x4c, 0x7c, 0xac].forEach((x, y) => w(x + 2 * k, t[1 + y])); ships += t[1] + t[2] + t[3]; if (D) kind(D, k); }); w(0x1a, ships);
   });

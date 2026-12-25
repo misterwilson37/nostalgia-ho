@@ -59,7 +59,7 @@ function toMac(set) {
     LISTS.forEach(([size, map], k) => { for (let j = 0; j < n[k]; j++) { L.push(up(map, r.subarray(o, o + P[size]), M[size])); o += P[size]; } });
     const raw = cat(L), packed = H5.pack(raw), t = new Uint8Array(0x20 + packed.length), d = view(t); t.set(u.subarray(0, 0x1e)); d.setInt32(0, i); d.setInt32(0xc, packed.length); d.setInt32(0x10, raw.length); d.setInt16(0x1c, 0); t.set(packed, 0x1e); piece(t);
   });
-  const B = F.D[2].recs.filter(r => r.d.length > 12); out.push(long(B.length)); for (const r of B) { const d = view(r.d); out.push(r.d.subarray(0, 8)); piece(battle(r.d.subarray(12, 12 + d.getInt32(8)), P, M, (u) => up(KIND, u, M.KIND))); }
+  const B = F.D[2].recs.filter(r => r.d.length > 12); out.push(long(B.length)); for (const r of B) { const d = view(r.d); out.push(long(1000 + d.getInt32(0)), r.d.subarray(4, 8)); piece(battle(r.d.subarray(12, 12 + d.getInt32(8)), P, M, (u) => up(KIND, u, M.KIND))); }
   return cat(out);
 }
 // ---------- and back: b, a file as js/ho5-save.js writes it; was: the databases the game came from, or nothing. A field the Mac has no room for keeps what it was ----------
@@ -79,7 +79,8 @@ function fromMac(b, was) {
   const now = F.P.map((p) => { const n = Math.max(0, Math.min(80, view(p.raw).getInt16(0x14e))); return [...Array(n).keys()].map(k => p.raw.slice(0x150 + 0x30 * k, 0x180 + 0x30 * k)); }), at = now.map(() => 0), kept = [];
   now.forEach((L, i) => { const O = D[1].recs.filter(r => (r.a & 15) === i); let s = 0; while (s < O.length && !(L.length && O.slice(s).every((r, k) => L[k] && eq(r.d, L[k])))) s++; O.slice(s).forEach(r => kept.push(r)); at[i] = O.length - s; });
   const said = { head: D[1].head, recs: D[1].recs.filter(r => kept.includes(r)).concat(...now.map((L, i) => L.slice(at[i]).map(u => ({ a: 0x40 | i, d: u })))) };
-  const fought = { head: D[2].head, recs: F.battles.slice(-31).map(x => { const r = D[2].recs.find(q => view(q.d).getInt32(0) === x.id && view(q.d).getInt32(4) === x.year); if (r) return r; const u = battle(x.data, M, P, (k) => down(KIND, k, P.KIND)); return { a: 0x40, d: cat([long(x.id), long(x.year), long(u.length), u, new Uint8Array(2)]) }; }) };
+  // (a battle's record goes by its own number; the Mac's, iOS's and Android's by 1000 more. Until 25 Dec 2026 the Mac's was written here for a new record, and the Palm answered "the battle record for this battle is no longer available")
+  const fought = { head: D[2].head, recs: F.battles.slice(-31).map(x => { const no = view(x.data).getInt16(4), r = D[2].recs.find(q => view(q.d).getInt32(0) === no && view(q.d).getInt32(4) === x.year); if (r) return r; const u = battle(x.data, M, P, (k) => down(KIND, k, P.KIND)); return { a: 0x40, d: cat([long(no), long(x.year), long(u.length), u, new Uint8Array(2)]) }; }) };
   return [saved, said, fought].map(bytes);
 }
 

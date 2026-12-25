@@ -880,6 +880,7 @@ function findOrCreateDesign(G, p, spec) {
   const d = p.designs.find(x => !x.scrapped && x.type === spec.type && x.R === spec.R && x.V === spec.V && x.W === spec.W && x.S === spec.S && x.M === spec.M);
   if (d) return d;
   const nd = { id: G.nextId++, type: spec.type, R: spec.R, V: spec.V, W: spec.W, S: spec.S, M: spec.M, built: 0, name: spec.name || designName(G, p, spec.type), free: false };
+  if (p.human && rules(G).rusty) nd.made = G.year; // (5.0.5's: not rusty before the year's end)
   p.designs.push(nd); if (p.oldNames) p.oldNames.shift(); // (4.0.5's: js/rules-405.js newDesign)
   return nd;
 }

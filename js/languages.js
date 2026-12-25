@@ -1242,7 +1242,7 @@ function palmPanelText(lang, patched) {
   const cls = lang === 'es' ? (c, plural) => { const k = EN_CLASS.get(c); return k ? esClass(k, plural ? 2 : 1) : c; }
     : lang === 'de' ? (c, plural) => { const k = EN_CLASS.get(c); return k ? (plural ? PLURAL_DE_ALL : CLASS_DE_ALL)[k] : c; }
     : (c, plural) => { const SC = L('en', 'Ship Class Names'), SCT = Lt(lang, 'Ship Class Names'); if (c === 'Decoy') return Lt(lang, 'Misc Strings')[1]; const i = SC.indexOf(c); return i >= 0 && i < 7 ? SCT[plural && !sing ? i + 7 : i] : c; };
-  const desc = (t, plural) => { const m = /^(\d+ )?(.+?) (\(\d+\/\d+\))$/.exec(t); return m ? `${m[1] || ''}${cls(m[2], plural || (m[1] && +m[1] > 1))} ${m[3]}` : t; };
+  const desc = (t, plural) => { const m = /^(\d+ )?(.+?) (\(\d+\/\d+\))$/.exec(t); return m ? `${m[1] || ''}${cls(m[2], plural || (m[1] && +m[1] > 1)).slice(0, 3)} ${m[3]}` : t; };
   const N = '([\\d,.]+[KM]?)';
   return {
     head: lang === 'es' ? PANEL505_ES.head : lang === 'de' ? PANEL505_DE.head : iosPanelText(lang, patched).head,
