@@ -159,6 +159,7 @@ function convert(M, opts = {}) {
     p.auto = human && status(i) === 3; // (Auto Play, ChangeAutoPlay @1217ea: EndTurn @a0374 has a computer take the turn)
     FLAGS.forEach((k, b) => { if (w(0x5c) >> b & 1) p.flags[k] = true; }); TECHS.forEach((t, k) => { p.tech[t] = w(0x34 + 2 * k); p.tprog[t] = w(0x40 + 2 * k); p.talloc[t] = w(0x4c + 2 * k); });
     for (let k = 0; k < Math.min(20, w(0x60)); k++) { const o = 0x62 + SHIP * k; p.designs.push({ id: did(i, k), type: TYPES[w(o)] || 'scout', R: w(o + 2), V: w(o + 4), W: w(o + 6), S: w(o + 8), M: w(o + 10), built: w(o + 0x1c), name: pstr(R, o + 0x28, 16), free: l(o + 12) === l(o + 16), scrap301: w(o + 0x26) !== 0, scrapped: false }); }
+    p.oldNames = []; for (let k = p.designs.length; k < 20; k++) p.oldNames.push(pstr(R, 0x62 + SHIP * k + 0x28, 16)); while (p.oldNames.length && !p.oldNames[p.oldNames.length - 1]) p.oldNames.pop(); // (js/rules-301.js newDesign)
     // the budget's rows: Ships (-2), Tech (-1), the colonies, the newest first (ColonizeStar @a566a)
     p.budget = { tech: 0, savings: 0, col: {} }; p.slots301 = []; p.colOrder = [];
     for (let k = 0; k < w(0x28); k++) {
@@ -352,7 +353,7 @@ function build(G, kept) {
       r.w(0, y); if (seen || fresh) r.w(2, seen ? Math.round(g * 100) : 0).w(4, seen ? Math.round(T * 10) : 0).l(6, seen ? metal : 0); // (unseen: whatever was there)
       r.w(10, cls).w(12, icon).w(14, by).l(18, x.e16 || 0).l(22, x.e1a || 0).l(26, x.e1e || 0).l(30, x.e22 || 0).w(34, n(ow)).w(36, R ? num.get(R.id) : 0).l(38, x.pop || 0); if (R || fresh) r.w(16, R && R.re ? n(R.re.win) : -1); /* (who won there stays known when the battle's record is gone) */ if (fresh) r.w(42, 0).w(44, -1); return r;
     });
-    return { p, T, types: ks.map(d => ({ key: d.id, r: kindRec(G, p, d) })), rows, fleets, V, log: (raw) => reports(p, raw), graph: (raw) => graph(G, p, raw, kept ? kept.year : null) };
+    return { p, T, types: ks.map(d => ({ key: d.id, r: kindRec(G, p, d) })), old: p.oldNames, rows, fleets, V, log: (raw) => reports(p, raw), graph: (raw) => graph(G, p, raw, kept ? kept.year : null) };
   });
   // the reports: the file's own, then the new ones; at eighty the oldest ten go (AddReport @160d46). A computer's the same (rs.tellComputer)
   function reports(p, raw) {
@@ -400,7 +401,9 @@ function bytesOf(A, B, F, kept) {
   const rows = (L, W, raw, at, size, to, dst) => L.forEach((e, i) => { const k = raw ? was(W, e.key) : -1, b = dst.subarray(to + size * i, to + size * (i + 1)); b.fill(0); if (k >= 0) b.set(raw.subarray(at + size * k, at + size * (k + 1))); e.r.into(b, k >= 0 ? W[k].r : null); });
   const recs = A.players.map((q, i) => {
     const Q = F && F.P[i], b = B && B.players[i], R = Q && Q.rec, d = R && view(R), had = d ? d.getInt16(0x2a) : 0, places = (n, had, first, more) => { let k = had || first; while (k < n) k += more; return k; }, np = places(q.rows.length, had, 4, 3), rec = new Uint8Array(TOP + ROW * np); if (R) rec.set(R.subarray(0, TOP));
-    q.T.into(rec, b && b.T); rows(q.types, b && b.types, R, 0x62, SHIP, 0x62, rec); if (R) rec.set(R.subarray(TOP, TOP + ROW * Math.min(np, had)), TOP); rows(q.rows, b && b.rows, R, TOP, ROW, TOP, rec);
+    q.T.into(rec, b && b.T); rows(q.types, b && b.types, R, 0x62, SHIP, 0x62, rec);
+    (q.old || []).slice(0, 20 - q.types.length).forEach((n, k) => { const o = 0x62 + SHIP * (q.types.length + k) + 0x28; if (pstr(rec, o, 16) !== n) putS(rec, o, 16, n); }); // (the names left behind the list)
+    if (R) rec.set(R.subarray(TOP, TOP + ROW * Math.min(np, had)), TOP); rows(q.rows, b && b.rows, R, TOP, ROW, TOP, rec);
     const D = view(rec), n = d ? d.getInt16(0x58a) : 0, log = q.log(R ? [...Array(n).keys()].map(k => R.slice(0x58c + REPORT * k, 0x58c + REPORT * (k + 1))) : null); D.setInt16(0x58a, log.length); log.forEach((r, k) => rec.set(r, 0x58c + REPORT * k)); rec.set(q.graph(R && R.subarray(0x15b8, 0x1960)), 0x15b8);
     const fp = places(q.fleets.length, d ? d.getInt16(0x2e) : 0, 5, 10), fleets = new Uint8Array(FLEET * fp); D.setInt16(0x2a, np); D.setInt16(0x2e, fp); if (Q) fleets.set(Q.fleets.subarray(0, fleets.length)); rows(q.fleets, b && b.fleets, Q && Q.fleets, 0, FLEET, 0, fleets);
     const vw = new Uint8Array(VIEW * A.nS); if (Q) vw.set(Q.view.subarray(0, vw.length)); q.V.forEach((r, k) => r.into(vw.subarray(VIEW * k, VIEW * (k + 1)), b && b.V[k])); return [rec, fleets, vw];

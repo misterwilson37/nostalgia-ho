@@ -16,6 +16,9 @@ Sources (private repo `nostalgia-ho-sources`):
 
 Every window and alert of 3.0.1 is built and, but for Quick Help 3010 (below), checked against a capture. What is still open:
 
+25 Dec 2026: the name a scrapped type leaves behind the list counts as taken for the next new type, and each refusal is another roll (`ScrapFleetsAndTypes` @a1e52, `MaintainShipTypes` @94794, `GiveTypeCoolName` @95296); the remake
+didn't know it, so games in which a type is scrapped go on differently now. The names are read from the file and written to it. Read in the code and seen in the program's files; the 261 turns, whose dice were pinned, couldn't show the extra roll.
+
 24 Dec 2026: a battle that is no longer in the file says so in 3.0.1's own words (STR# 4001.16, `ReviewBattle` @e2d36), in its own box with the planet (`StandardAlert` @13030, `HOMAC301.alertBox`).
 
 **(a) ~~Needs a capture~~** (done 21 Dec 2026 but for 3010, in Basilisk II, System 7.5.3, 256 colours; the private repo's

@@ -70,9 +70,9 @@ function net(file, want) {
   const who = at_(process.argv).split('+').map(e => e.split('@')), kinds = [...new Set(who.map(e => e[1]))], of = {}, own = {}, G0 = HO4.convert({ sh4: file, name: 'X' }, { auto: true }).G, places = G0.players.filter(p => !p.human).map(p => G0.order20[p.id]);
   for (const kind of kinds) {
     const a = withComputers(file, KEPT[kind] && KEPT[kind].file, places), open = () => HO4.convert({ sh4: a, name: 'X', rules: kind }, { auto: true }).G, G = open(), head = V(split(a).head);
-    for (const p of G.players) if (p.human) { if (HO.rules(G).openPlayer) HO.rules(G).openPlayer(G, p, true); if (head.getInt16(0x84 + 10 * G.order20[p.id]) > G.year) p.auto = false; } else if (KEPT[kind]) p.oldNames = KEPT[kind].old[p.name]; // (the names behind the list of types: a file of the remake's hasn't them)
+    for (const p of G.players) if (p.human) { if (HO.rules(G).openPlayer) HO.rules(G).openPlayer(G, p, true); if (head.getInt16(0x84 + 10 * G.order20[p.id]) > G.year) p.auto = false; }
     global.Z = V(split(a).sky).getInt32(6); global.PIN = PIN; global.MAC = kind === 'mac405'; HO.endTurn(G); global.PIN = null; const z = global.Z, K = open(), at = (name) => { const p = G.players.find(q => q.human && q.name === name); if (p) G.cur = p.id; const m = parse(HO4.compose(G, { sh4: a, G: K }).data); m['gal.seed'] = z; return m; };
-KEPT[kind] = { file: new Uint8Array(HO4.compose(G, { sh4: a, G: K }).data), old: Object.fromEntries(G.players.map(p => [p.name, p.oldNames])) };
+KEPT[kind] = { file: new Uint8Array(HO4.compose(G, { sh4: a, G: K }).data) };
     for (const [n, k] of who) if (k === kind) { const m = of[kind] = at(n); for (const f in m) if (f.startsWith(`[${n}] `) && /\] (view .*\.icon|type\d+)$/.test(f)) own[f] = m[f]; }
   }
   if (!want) return null; { const v = want['box.dead'], w = ((v & 255) << 24 | (v & 0xff00) << 8 | v >>> 8 & 0xff00 | v >>> 24) | 0; for (const k of kinds) if (((v | w) & 0xffff) === of[k]['box.dead']) of[k]['box.dead'] = v; } // (who is dead: a PC writes this word, 0x164, the other way round, FUN_00474d9e leaves it out)

@@ -331,7 +331,7 @@ dragging a fleet): the remake has its own windows for them, and the rule behind 
 | `ScrapOldSats` @94d22 | scrap retired satellites | RULE, implemented | js/ai-301.js scrapOldSats |
 | `ScrapOldShips` @94e3e | scrap or send home retired ships (passes the list index as the Range) | RULE, implemented | js/ai-301.js scrapOldShips |
 | `RefuelFighters` @9508a | stranded fighter fleets ask for a colony (its reach test reads a flag just cleared) | RULE, implemented | js/ai-301.js refuelFighters |
-| `GiveTypeCoolName` @95296 | a new design's name from STR# 2001-2004, not one the player has, 100 tries | RULE, implemented | js/rules-301.js designName |
+| `GiveTypeCoolName` @95296 | a new design's name from STR# 2001-2004, not one the player has, 100 tries; the name a scrapped type left in the new one's place counts as had, and costs another roll (25 Dec 2026) | RULE, implemented | js/rules-301.js designName |
 | `MsgReactDetermineAllies` @9537e | feelings from last turn's reports and messages; alliances | RULE, implemented | js/ai-301.js msgReactDetermineAllies |
 | `ModifyAlliances` @95dc8 | change one feeling, the others the opposite way by a sixth | RULE, implemented | js/ai-301.js modifyAlliances |
 | `SendAMessage` @95f14 | a computer sends a canned message (at most 10 a turn) | RULE, implemented | js/ai-301.js say |

@@ -145,9 +145,13 @@ function aiSpec(p, type) {
   return spec;
 }
 // a design of 3.0.1's: always a new record, named at random (GiveTypeCoolName
-// @95296); MaintainShipTypes and DoSomethingRadical never reuse an old one
+// @95296); MaintainShipTypes and DoSomethingRadical never reuse an old one.
+// CONFIRMED (both count the new record before they name it; the block move of ScrapFleetsAndTypes @a1e52 leaves the
+// last type's record behind the list): the name its place still holds from a type scrapped earlier counts as used
+// too, and costs another roll. p.oldNames: the names behind the last type, as 4.0.5's (js/rules-405.js newDesign)
 function newDesign(G, p, spec) {
-  const d = { id: G.nextId++, type: spec.type, R: spec.R, V: spec.V, W: spec.W, S: spec.S, M: spec.M, built: 0, name: designName(G, p, spec.type), free: false };
+  const d = { id: G.nextId++, type: spec.type, R: spec.R, V: spec.V, W: spec.W, S: spec.S, M: spec.M, built: 0, name: designName(G, p, spec.type, (p.oldNames || [])[0]), free: false };
+  if (p.oldNames) p.oldNames.shift();
   p.designs.push(d);
   return d;
 }
@@ -543,6 +547,7 @@ function scrapFleetsAndTypes(G, p) {
   }
   for (const d of dead) {
     const t = tally.get(d) || { n: 0, m: 0 };
+    const live = p.designs.filter(x => !x.scrapped); if (live.length) (p.oldNames = p.oldNames || []).unshift(live[live.length - 1].name); // (newDesign)
     d.scrapped = true; d.scrap301 = false;
     msg(G, p.id, `Your “${d.name}” ship type has been scrapped. ${t.n} of this type scrapped for ${num(G, t.m)} metal.`, { icon: 'm9014', quiet: true });
   }
@@ -2111,9 +2116,9 @@ const SHIP_NAMES = {
   satellite: ['Defender', 'Stopper', 'Protector', 'Eye', 'Armor', 'Shield', 'Peach', 'Caltrop', 'Washington', 'Gabriel', 'Sun Dog', 'Mercy',
     'Vision', 'Apple', 'Pebble', 'Rock', 'Stone', 'Berry'],
 };
-function designName(G, p, type) {
+function designName(G, p, type, left) {
   const names = SHIP_NAMES[type] || ['Ship'];
-  const used = new Set(p.designs.filter(d => !d.scrapped).map(d => d.name));
+  const used = new Set(p.designs.filter(d => !d.scrapped).map(d => d.name)); if (typeof left === 'string' && left) used.add(left);
   let n = names[0];
   for (let i = 0; i < 100; i++) { n = names[RI(G, 1, names.length) - 1]; if (!used.has(n)) break; }
   return n;
