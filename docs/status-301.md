@@ -85,8 +85,8 @@ Not the same, by choice or left:
     the English box. (From the resources; 3.0.1F has not been run.)
   - since 24 Dec the program's box had shown these alerts in English in every language; they are in the game's language again where the remake has the words.
   - **You Won and You Lost had no picture in black and white** (2.0.1's and 4.0.5's looks too): the odd ids are the ones for fewer than 16 colours (@161f7c, @161faa), and the remake had them the other way round.
-  - **Open:** the other windows 3.0.1F lays out anew (22 DLOGs, Preferences and Build a Ship among them) still have the English places in a French game; and fourteen of 3.0.1's alerts, with 4.0.5's "already ended your turn", have no German, Turkish or Spanish words
-    yet (they show in English): `docs/301fr-findings.md`, "The windows' places".
+  - ~~the other windows 3.0.1F lays out anew (most of their words were still English too); the alerts with no German, Turkish or Spanish~~ done 25 Dec 2026 (`node tools/french-windows-check.js`): `docs/301fr-findings.md`,
+    "The windows' places". The second Armageddon question's buttons stand where each alert has them, in English too.
 
 **(a2) Done but for the items below (21 Dec 2026):** 3.0.1's other dialogs set against their captures for that pixel. Fixed, each checked by a black-pixel diff
 at 1x against the capture (`js/skins/mac12/panel.css`, `ui.js`):

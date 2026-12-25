@@ -265,9 +265,12 @@ Force Turn Update item and the colour fallback are not differences the remake ca
 date keeps the English form in French, as the program prints it; the fleet reports and rows are the French descriptions (the `MakeFleetDescription` row).
 
 **The windows' places (25 Dec 2026).** 3.0.1F's DLOGs and ALRTs are the English ones' sizes, but 54 of them move or widen items for the French words. In the remake: the alerts (`STD301F`, `ALERTS301F`, `ALERTS301FEND` in
-`js/skins/mac12/ui.js`). Not yet, by the number of items that differ: DLOG 4000 (3), 4010 (7), 4020 (4), 4021 (2), 4030 (2), 4040 (6), 4050 (1), 4070 (2), 4080 (1), 4100 (10), 4110 (11), 6000 (9), 6030 (5), 6040 (5), 6050 (3), 6060 (8), 6070 (2),
-6080 (8), 6100 (3), 6110 (3), 6120 (2), 6150 (14), and the Armageddon questions (ALRT 3240 to 3255), whether they look wrong for it not looked at.
-Alerts with no German, Turkish or Spanish words: STR# 4001's satellites, ship name, hyperspace, colonists, metal and debt lines and 3.0.1's "battle information", and ALRT 3020, 3030, 3060, 3280, 3330, 3410 and 3420.
+`js/skins/mac12/ui.js`), and since later the same day the other windows and the Armageddon questions (`PLACES301F`, made from the two programs' resource forks: each item's English place and its French one; `french301` finds a
+window's items by their words, gives them 3.0.1F's and moves them by as much as 3.0.1F did). New Game's lists have the names of 3.0.1F's icons (ICN# 3020 to 3051: "Forte", "Géante", "Monstre"). Checked with
+`node tools/french-windows-check.js` (34 windows, colour and black and white: no English word left, none cut, no button too narrow; the English windows as before, pixel for pixel, but for the Armageddon boxes and the Hall's
+"All editions…", the remake's button, 4 pixels wider). From the resources: 3.0.1F was not run beside it. Not in it: DLOG 4030 (the licence) and 4040, which this skin doesn't draw. 4.0.5 had no French: its windows that are 3.0.1's
+take these too, and its own (New Game, Preferences, Organize Fleets with Split All, Build) stay as they were.
+In German, Turkish and Spanish, 3.0.1's alerts all have their words since 25 Dec 2026 (`js/ui-text.js`), but for the ones a page never shows (files, disks, networks); `tools/alert-box-check.js` fails on a new one without.
 
 **Seen, not changed.** STR# 1020.12 and .16 are "%ème" and "%ème ex-aequo": a `%` followed by `è`, no `d`; what the program's
 `_doprnt` prints for it was not read, so the remake's French rank ("4ème") is left as it is. (The fleet descriptions of the reports and rows, seen here before, are done: the `MakeFleetDescription` row.)

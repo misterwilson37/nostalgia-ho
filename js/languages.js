@@ -1635,7 +1635,7 @@ function buildText(lang, rs, o) {
   if (rs.conquered) out.conquered = T.text(rs.conquered);
   if (rs.armageddonAsk) out.armageddonAsk = rs.armageddonAsk.map(l => l.map(t => T.text(t)));
   // (3.0.1's DITL buttons: OK and Cancel stay the interface's; the others are the remake's words in tr, de, es, 3.0.1F's own in fr below)
-  if (rs.armageddonButtons && !(lang === 'fr' && F301 && E301 && rs.id === '301')) out.armageddonButtons = rs.armageddonButtons.map(l => l.map(b => b.map(t => (t === 'OK' || t === 'Cancel' ? t : T.text(t)))));
+  if (rs.armageddonButtons && !(lang === 'fr' && F301 && E301)) out.armageddonButtons = rs.armageddonButtons.map(l => l.map(b => b.map(t => (t === 'OK' || t === 'Cancel' ? t : T.text(t)))));
   // Fix Spending's lines (3.0.1: Mac 2.0.1's)
   if (rs.fixSpending && rs.fixSpending.lines) out.fixSpending = Object.assign({}, rs.fixSpending, { lines: rs.fixSpending.lines.map(t => (T.line(t) ? T.text(t) : (T.missing.push(t), t))) });
   // (and with the patch's wording, where it has some: the Turkish case endings)
@@ -1654,11 +1654,12 @@ function buildText(lang, rs, o) {
   out.hintAdapted = hints.filter(t => (T.line(t) || [])[1] === 'adapted');
   return out;
 }
+const armageddon301F = () => [[3240, 3241, 3242, 3243, 3244], [3250, 3251, 3252, 3253, 3254, 3255]].map(l => l.map(id => F301.DITL[id].filter(it => it[0] === 'button').map(it => lineOf301(it[1]))));
 const LANG_KEYS405 = LANG_KEYS.concat(['conquered', 'armageddonAsk']);
 const W405 = E.RULESETS['405'], M405 = E.RULESETS.mac405;
 function welcomeLines(rs) { return [].concat(rs.welcome({ opts: {} }), rs.welcome({ opts: { hints: false } })).map(x => x[0]); }
 if (W405) {
-  const lines = (rs, mac) => () => TEXT405.concat(engineLines(), welcomeLines(rs), [rs.colorMonitorBW ? rs.colorMonitorBW.text : null].filter(Boolean),
+  const lines = (rs, mac) => () => TEXT405.concat(engineLines(), welcomeLines(rs), [rs.colorMonitorBW ? rs.colorMonitorBW.text : null, rs.turnEnded ? rs.turnEnded.text : null].filter(Boolean),
     mac ? ['%s says, “I like you.”', '%s says, “I hate you.”'].concat((E.DATA.reports || []).slice(39, 69)) : [], ['Spaceward Ho! Version 4.0.5 by Peter Commons.', 'Spaceward Ho! Version 4.0.3 by Peter Commons.']);
 
   const make = (lang, rs, mac) => lazyLang(() => {
@@ -1668,8 +1669,10 @@ if (W405) {
     // French: 3.0.1F's windows' words over the interface's, for what 4.0.5 shares with 3.0.1
     // (the same English), as in a 3.0.1 game (rule 4; HO.windowWords)
     if (lang === 'fr' && F301 && E301) out.officialWindows = windows301();
+    // (Mac 4.0.1 and 4.0.5: Armageddon's buttons, the same alerts as 3.0.1's)
+    if (lang === 'fr' && F301 && E301 && rs.armageddonButtons) out.armageddonButtons = armageddon301F();
     return out;
-  }, LANG_KEYS405);
+  }, LANG_KEYS405.concat(mac ? ['armageddonButtons'] : []));
   for (const [rs, mac] of [[W405, false], [M405, true]]) {
     if (!rs) continue;
     rs.languages = ['en', 'fr', 'tr', 'de', 'es'];
@@ -1790,7 +1793,7 @@ if (R301) {
       // reads from STR# 1020.22-23, SetButtonStates @132bf0: "Recycler tous", "Ne pas recycler")
       out.remake = false; out.officialWindows = windows301().concat([['Scrap All', F301['1020'][21]], ['Don’t Scrap', F301['1020'][22]]].filter(p => !windows301().some(q => q[0] === p[0])));
       // Armageddon's questions with 3.0.1F's own buttons (DITL 3240-3244, 3250-3255)
-      out.armageddonButtons = [[3240, 3241, 3242, 3243, 3244], [3250, 3251, 3252, 3253, 3254, 3255]].map(l => l.map(id => F301.DITL[id].filter(it => it[0] === 'button').map(it => lineOf301(it[1]))));
+      out.armageddonButtons = armageddon301F();
       // its battle window in its own words and fleet lines (MakeFleetDescription @130fa0, DrawOneGroup @e2702), the names over the
       // columns two pixels higher (DoOneBattle @e0a8a: 12 above the picture's bottom, the English's 10)
       out.battlePanel = DOS.battlePanel20({ dots: '…', cols: 'mac', shade: true, nameUp: 2, words: BATTLE_301F });
