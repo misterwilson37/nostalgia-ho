@@ -683,7 +683,7 @@ html.amiga .am-cbtns .am-btn:nth-child(1) { left: calc(180 * var(--u)); width: c
 /* Aufteilen der Schiffe (608 x 168) */
 html.amiga .win.am-wsplit { width: calc(608 * var(--u)); height: calc(168 * var(--v)); }
 html.amiga .am-split > p { left: calc(10 * var(--u)); margin: 0 !important; white-space: nowrap; }
-html.amiga .am-split > p:nth-of-type(1) { top: calc(11 * var(--v)); } html.amiga .am-split > p:nth-of-type(2) { top: calc(26 * var(--v)); }
+html.amiga .am-split > p:nth-of-type(1) { top: calc(10 * var(--v)); } html.amiga .am-split > p:nth-of-type(2) { top: calc(25 * var(--v)); } /* (rows 26 and 41 of the window in both versions: the emulator, 2.0 25 Dec 2026, 2.1 22 Dec 2026) */
 html.amiga .am-sframe { left: calc(8 * var(--u)); top: calc(39 * var(--v)); width: calc(584 * var(--u)); height: calc(84 * var(--v)); }
 /* (the table's kind 12 box, 8,39 584 x 84, pen 14: the emulator draws it white all round, two pixels wide and a row deep, 22 Dec 2026) */
 html.amiga .am-split > .am-sframe { box-shadow: inset calc(2 * var(--u)) 0 0 #fff, inset calc(-2 * var(--u)) 0 0 #fff, inset 0 var(--v) 0 #fff, inset 0 calc(-1 * var(--v)) 0 #fff !important; border: 0 !important; }
@@ -799,8 +799,9 @@ html.amiga .wbody h3, html.amiga .wbody h4, html.amiga .wbody b, html.amiga .wbo
 /* Aufteilen der Schiffe: the 4 x 2 cells, 145 x 41 pixels, filled down then across (ho! FUN_0012263e) */
 html.amiga .am-sgrid { position: absolute; left: calc(2 * var(--u)); top: calc(1 * var(--v)); width: calc(580 * var(--u)); height: calc(82 * var(--v)); touch-action: none; }
 html.amiga .am-scell { position: absolute; left: calc(var(--c) * 145 * var(--u)); top: calc(var(--r) * 41 * var(--v)); width: calc(144 * var(--u)); height: calc(40 * var(--v)); cursor: grab; }
-html.amiga .am-scell .am-sn { position: absolute; left: calc(2 * var(--u)); bottom: calc(4 * var(--v)); }
-html.amiga .am-scell .am-ship { position: absolute; left: calc(24 * var(--u)); top: 0; width: calc(120 * var(--u)); height: calc(40 * var(--v)); background: #000; }
+html.amiga .am-scell .am-sn { position: absolute; left: 0; bottom: calc(2 * var(--v)); } /* (the count at x 16, rows 84-91 of the window in both versions' emulator captures) */
+html.amiga .am-scell .am-sbox { position: absolute; left: calc(24 * var(--u)); top: 0; width: calc(120 * var(--u)); height: calc(40 * var(--v)); background: #000; overflow: hidden; }
+html.amiga .am-scell .am-sbox .am-ship { position: absolute; image-rendering: pixelated; }
 html.amiga .am-scell.am-sfrom, html.amiga .am-scell.am-sto { outline: calc(1 * var(--u)) dashed #000; outline-offset: calc(-1 * var(--u)); }
 html.amiga .am-sall .am-scell.am-sfrom { outline-style: solid; }
 html.amiga .am-spbtns .am-btn:nth-child(1) { left: calc(70 * var(--u)); } html.amiga .am-spbtns .am-btn:nth-child(2) { left: calc(190 * var(--u)); }

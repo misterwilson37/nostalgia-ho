@@ -66,6 +66,11 @@ The display audit is finished (`node tools/display-audit.js amiga20`: 861 functi
    Vega), and Speichern was ghosted afterwards. The code says why: Zug Ende saves first whenever the flag is set (`FUN_0010913c`,
    `FUN_00109fe2(1,0)`, which clears it), so string 34's question in `FUN_0010993c` finds the flag clear. The remake already does
    the same (its clean mark moves on with the year or the player).
+7. **Open, for Jake (25 Dec 2026): satellites in Aufteilen der Schiffe.** The German 2.0 takes every fleet of the selected fleet's
+   type at the star into the window, satellites too (`FUN_001229ea` tests the type and the star only; on the emulator a satellite
+   fleet showed in cell 1), and Ok splits and joins them as any fleet. The remake's engine keeps one satellite fleet a star and
+   neither splits nor merges it (`js/engine.js`, `mergeFleets` and the split refuse `f.sat`), so the skin now shows them but Ok
+   changes nothing for satellites. Changing that is the engine's (shared) and the rules', not the skin's.
 
 
 The project's rule is that answers come from the version's own code, so the skin follows the
@@ -115,6 +120,24 @@ the Typen Manager and a card with "--mehr--".
 
 **Version 2.1.** The Amiga's 2.1 (German 1995-01-09, English 1995-06-06) is studied in
 `docs/amiga-21.md`: the same game, pictures and windows, with its own English text file.
+
+## Aufteilen der Schiffe on the emulator (25 Dec 2026)
+
+The German 2.0 (FS-UAE, Kickstart 2.04; MULTI.HO! in 2170, Rover's satellite fleet at Cepheus selected; private repo
+`audit/amiga-2.0/split-25dec/`) against the remake opening the same file, and the English 2.1's capture of 22 Dec (`full-22dec/
+organize.png`, MEGALOMARS 2000) against the remake opening the same new game:
+- **The ships are the small parts** (40 x 40: the DOS skin's big parts' numbers + 500; engines 12600 + Range + Speed - 8, hulls
+  12699 + Shields, the colony pod 12750, noses 12849 + Weapons, satellites 12900 + Weapons), side by side at their own size and
+  centred in the 120 x 40 black box: the satellite (d12903) at (94, 100) in the box at (54, 100), every pixel; the 2.1's two
+  three-part ships fill their boxes. The skin had stretched the big picture (81 x 76 a part) into the box (`smallShip`).
+- **A satellite fleet shows** when it is the one selected (it had shown an empty grid); see What is left, item 7.
+- **The help lines** a row higher (rows 26 and 41 of the window in both versions) and **the count** 2 pixels left and 2 lower (x 16,
+  rows 84-91).
+- **Every button's words on whole pixels** (`pinLabels`, for every window `amWin` opens): Intuition puts a gadget's text at (width −
+  length) / 2 rounded down; the browser's centring had put an odd difference on a half pixel ("Ok, ok" and "Single" blurred). The 2.1's
+  Ship Types and Compare captures each come 118 pixels closer with it, and none of the windows checked got worse (the Schließen
+  requester still 5 corner pixels).
+- What is left in both: only the mouse pointer the captures show (2.0: 106 pixels, 2.1: 114).
 
 ## The type
 

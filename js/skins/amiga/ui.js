@@ -1273,7 +1273,23 @@ function toggleNews() {
 function amWin(title, body, cls, opts) {
   const a = api();
   const win = a.modal(title, body, Object.assign({ cls: 'am-win ' + cls }, opts || {}));
+  requestAnimationFrame(() => pinLabels(win));
   return win;
+}
+// A button's words on whole pixels: Intuition puts a gadget's text at (width - its length) / 2, rounded down, where the
+// browser's centring puts an odd difference on a half pixel and blurs it (the 2.1's Group Ships on the emulator, 22 Dec 2026:
+// "Ok, ok" and "Single" a pixel left of the remake's half-pixel centre, 25 Dec 2026).
+function pinLabels(root) {
+  if (!root || !root.isConnected) return;
+  for (const b of root.querySelectorAll('button.am-btn')) {
+    if (b.children.length || !b.textContent.trim() || b.dataset.amPinned) continue;
+    const U = amUnits(b).U; if (!U) continue;
+    const r = document.createRange(); r.selectNodeContents(b);
+    const tw = Math.round(r.getBoundingClientRect().width / U), W = Math.round(b.getBoundingClientRect().width / U);
+    if (!tw || !W || tw >= W) continue;
+    b.style.textAlign = 'left'; b.style.paddingLeft = `calc(${Math.floor((W - tw) / 2)} * var(--u))`; b.style.paddingRight = '0';
+    b.dataset.amPinned = '1';
+  }
 }
 // (a label of nine letters or more, the patch's German "Abbrechen" for the Amiga's "Abbruch", gets the wider button its window gives it: am-long)
 const btn = (label, fn, cls) => el('button', { type: 'button', class: 'am-btn' + (String(label).length > 8 ? ' am-long' : '') + (cls ? ' ' + cls : ''), onclick: fn }, label);
@@ -1285,6 +1301,37 @@ function shipCanvas(d, owner) {
   if (c.toDataURL) { try { src = c.toDataURL(); } catch (e) { // (a canvas the browser counts as tainted: shown as a copy of itself, as the classic skin's canvasPic)
     const k = el('canvas', { class: 'am-ship', 'aria-hidden': 'true' }); k.width = c.width; k.height = c.height; k.getContext('2d').drawImage(c, 0, 0); return k; } }
   return el('img', { class: 'am-ship', alt: '', src, draggable: 'false' });
+}
+
+// A ship's picture as Aufteilen der Schiffe draws it: from the small parts (40 x 40, the DOS skin's big parts' numbers + 500:
+// engines 12600 + Range + Speed - 8, hulls 12699 + Shields, the colony pod 12750, the special ships 12751-12756, noses
+// 12849 + Weapons, satellites 12900 + Weapons), side by side at their own size, centred in a black box of 120 x 40 (the
+// emulator, 25 Dec 2026: a satellite of Weapons 3, d12903, at (94, 100) in the box at (54, 100), every pixel). A type the
+// small set has no parts for (Tanker, Dreadnought, Biological) falls back to its big picture at half size.
+function smallShip(d, owner) {
+  const a = api(), IMG = a.IMG || {}, box = el('div', { class: 'am-sbox' });
+  const pic = (n) => IMG[P + 'd' + (12600 + n)], cl = (v, lo, hi) => Math.max(lo, Math.min(hi, v));
+  let parts = null;
+  if (d.type === 'satellite') parts = [pic(301 + cl(d.W - 1, 0, 25))];
+  else if (['scout', 'fighter', 'decoy', 'colony'].includes(d.type)) {
+    if (d.type !== 'colony' && d.W === 12 && d.S === 12 && d.R > 8 && d.R < 12) parts = [pic(151), pic(152), pic(153)];
+    else if (d.type !== 'colony' && d.W === 15 && d.S === 15 && d.R > 11 && d.R < 15) parts = [pic(154), pic(155), pic(156)];
+    else parts = [pic(cl(d.R + d.V - 8, 0, 23)), d.type === 'colony' ? pic(150) : pic(99 + cl(d.S - 1, 0, 25)), pic(250 + cl(d.W - 1, 0, 29))];
+  }
+  if (parts && parts.every(im => im && im.width)) {
+    const c = el('canvas', { class: 'am-ship', 'aria-hidden': 'true' }); c.width = parts.length * 40; c.height = 40;
+    const x = c.getContext('2d'); x.imageSmoothingEnabled = false;
+    parts.forEach((im, k) => x.drawImage(im, k * 40, 0));
+    c.style.cssText = `left: calc(${(120 - c.width) / 2} * var(--u)); top: 0; width: calc(${c.width} * var(--u)); height: calc(40 * var(--v))`;
+    box.append(c);
+    return box;
+  }
+  const big = a.shipPic(d, owner);
+  if (!big) return box;
+  const im = shipCanvas(d, owner), w = big.width / 2, h = big.height / 2;
+  im.style.cssText = `left: calc(${Math.floor((120 - w) / 2)} * var(--u)); top: calc(${Math.floor((40 - h) / 2)} * var(--v)); width: calc(${w} * var(--u)); height: calc(${h} * var(--v))`;
+  box.append(im);
+  return box;
 }
 
 // Schiffsbau (13.png; ho! FUN_00120e12, table data+0x2afa, the one for a
@@ -1723,7 +1770,10 @@ function openSplitter(f0) {
   const did0 = +Object.keys(f0.ships)[0];
   const only = (f) => Object.keys(f.ships).length === 1 && +Object.keys(f.ships)[0] === did0;
   if (!only(f0)) return a.classic('split', a.openSplit, f0); // a fleet of several types: the classic window
-  const fleets = a.fleetOrder(G.fleets.filter(f => f.owner === ME && f.star === sid && f.to == null && !f.sat && only(f)));
+  // (the original takes every fleet of the type at the star, satellites too (FUN_001229ea: the type and the star, nothing else; the
+  // emulator, 25 Dec 2026, a satellite fleet shown in cell 1). The engine keeps one satellite fleet a star and neither merges nor
+  // splits it, so with satellites Ok changes nothing here: docs/amiga-skin.md, "Aufteilen der Schiffe on the emulator".)
+  const fleets = a.fleetOrder(G.fleets.filter(f => f.owner === ME && f.star === sid && f.to == null && !f.sat === !f0.sat && only(f)));
   const d = HO.getDesign(G, ME, did0);
   const N = 8, cells = new Array(N).fill(0);
   fleets.forEach((f, i) => { cells[Math.min(i, N - 1)] += HO.fleetCount(f); });
@@ -1732,7 +1782,7 @@ function openSplitter(f0) {
   const grid = el('div', { class: 'am-sgrid' });
   const paint = () => {
     grid.replaceChildren(...cells.map((n, i) => el('div', { class: 'am-scell', 'data-i': i, style: `--c:${Math.floor(i / 2)};--r:${i % 2}` },
-      n ? el('span', { class: 'am-sn' }, num(n)) : null, n ? shipCanvas(d) : null)));
+      n ? el('span', { class: 'am-sn' }, num(n)) : null, n ? smallShip(d) : null)));
   };
   // a drag: one ship, or the whole cell with Shift (or after a long press)
   let drag = null;
