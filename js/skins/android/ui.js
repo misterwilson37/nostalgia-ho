@@ -95,6 +95,7 @@ function backKey(doc) {
       if (b) { b.click(); e.preventDefault(); e.stopImmediatePropagation(); }
       return;
     }
+    if (!top && window.HOCHAT && HOCHAT.close()) { e.preventDefault(); e.stopImmediatePropagation(); return; } // (the open chat: js/chat.js)
     const dd = doc.querySelector('.dropdown.open'), sm = doc.querySelector('.starmenu');
     const title = $('#titlescreen');
     let used = true;

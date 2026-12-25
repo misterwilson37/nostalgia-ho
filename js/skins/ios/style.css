@@ -568,3 +568,7 @@ html.skin-ios .win.ios-remake[data-remake^="dressed"] { width: calc(520 * var(--
    field is too (Jake, November 2026; no original to follow: the app's own rank dialog, openRankIOS, centres its field) */
 html.skin-ios .namestar > label { display: flex; flex-direction: column; align-items: center; justify-self: center; text-align: center; }
 html.skin-ios .namestar > label input[name=star] { text-align: center; }
+/* Typed chat in a game that has it (js/chat.js; the apps' own games have none): dressed as the apps' dialogs, .ios-am's blue and frame */
+html.skin-ios #hochat { --hc-bg: #181c5a; --hc-ink: #fff; --hc-line: #393cd6; --hc-paper: #fff; --hc-paperink: #000; border: 2px solid #393cd6; box-shadow: 0 0 0 2px #181c5a; font-family: var(--appfont, Arial, Helvetica, sans-serif); }
+html.skin-ios #hochat .hc-row input, html.skin-ios #hochat .hc-to select { background: #fff; color: #000; border: 1px solid #393cd6; border-radius: 0; box-shadow: none; padding: 4px 6px; }
+html.skin-ios #hochat .hc-send { background: #393cd6; color: #fff; border: 0; border-radius: 0; box-shadow: none; padding: 5px 14px; }

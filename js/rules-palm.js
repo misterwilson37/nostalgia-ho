@@ -395,6 +395,7 @@ const rs = Object.assign(base, { ppcCosts: false, // (its sums, FUN_0004ce40, ro
   // bytes a player (FUN_000500d4, 4 x 0x2e). The remake, which can't do that, lets you
   // send as many as you like; the 1.0.4.1 patch keeps to 3 (fix 'palmMessages').
   chatLimit: (G) => E.fixed(G, 'palmMessages') ? 3 : 0,
+  typedChat: null, // (5.0.5's typed chat isn't in the Palm's program: docs/briefs/chat.md)
   // CONFIRMED (tFRM 2600 "Send Message", FUN_00075266, FUN_000754b6): "To
   // Whom:" lists only the others still in (player +0x36), from the first;
   // "Say What:" Thank You, Sorry, %$*^&%!! (0x417 + the item); OK and
