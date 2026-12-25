@@ -1511,7 +1511,7 @@ function organize(f0) {
       if (i < 12 && piles[i] > 0) { f.ships[did] = piles[i]; f.fuel = fuel; if (col) f.colonists = (f.colonists || 0) > 0 ? 10 * piles[i] : 0; }
       else { g.fleets.splice(g.fleets.indexOf(f), 1); if (a.UI.selFleet === f.id) a.UI.selFleet = null; }
     });
-    for (let k = fleets.length; k < 12; k++) if (piles[k] > 0) { const nf = H().newFleet(g, a.ME, f0.star, false); nf.ships[did] = piles[k]; nf.fuel = fuel; nf.newThisTurn = fresh; if (col) nf.colonists = 10 * piles[k]; if (H().rules(g).placeFleet) H().rules(g).placeFleet(g, nf); }
+    for (let k = fleets.length; k < 12; k++) if (piles[k] > 0) { const nf = H().newFleet(g, a.ME, f0.star, !!f0.sat); nf.ships[did] = piles[k]; nf.fuel = fuel; nf.newThisTurn = fresh; if (col) nf.colonists = 10 * piles[k]; if (H().rules(g).placeFleet) H().rules(g).placeFleet(g, nf); }
     if (a.UI.selFleet == null) { const f = a.fleetOrder(g.fleets.filter(x => x.owner === a.ME && x.star === f0.star && x.to == null))[0]; if (f) a.UI.selFleet = f.id; }
     a.closeModal(); a.save(); a.renderPanel(); a.draw();
   };
