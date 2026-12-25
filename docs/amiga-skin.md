@@ -781,7 +781,9 @@ the title screen. The same file was then opened in the English 2.1.
     +0x30; not written back: a remake game writes −1), the list scrolled by the 2.0's rule and by whole rows, a scrolled-out row not
     drawn, and the list's stray grey line (a 1-pixel border) and half-row drop gone. Against the 2.0, the panel agrees in every pixel
     but the bar's five (above) and, with the second marked, three more: a marked row's letters run a row past its red, black in the
-    2.0 and white in the remake (~~not built~~ built 24 Dec 2026, below). Not tried: the edited file marking the third (the remake: rows 2-3, Mutter marked); the
+    2.0 and white in the remake (~~not built~~ built 24 Dec 2026, below). ~~Not tried: the edited file marking the third (the remake: rows 2-3, Mutter marked)~~ **tried 25 Dec 2026**: the 2.0 opens it
+    at rows 2-3, Mutter marked, and the whole screen agrees with the remake's but for the mouse pointer (private repo
+    `audit/game-files-20/demars-2030-german-2.0-edited-mark3.png`, 24e35879); the
     ~~English 2.1 (its code laid out otherwise, not read; the remake keeps the old behaviour there, and its list keeps the grey line)~~.
     **The English 2.1, 24 Dec 2026, on the emulator** with the same edited file (`audit/game-files-20/demars-2030-english-2.1-edited-mark2-*.png`):
     it counts right, opening at rows 2-3 with the second fleet marked in the top row; no grey line, its rows where the 2.0's are.
