@@ -154,6 +154,9 @@ Playwright's own builds: `tools/in-engine.js` (a tool that plays games without a
 - **Not run there:** phones and touch, other sizes, real-play of the other looks, sound.
 - **25 Dec 2026, later:** `real-play` at desktop size, cozy and gemini with the `claude` and `gemini` rules: 4 of 4 ok in Firefox and in Chromium. Who runs which of the other looks: `CROSSOVER.md` in the private repo, item 18.
 
+- **25 Dec 2026, the remake's own looks (classic, cozy, gemini):** `real-play` with the `original` and `claude` rules at desktop and phone-l in Chromium, 12 of 12 ok; classic at desktop in Firefox ok; `skin-endgame`, a win and a loss each, ok in both browsers.
+- **The tools now get past every look's own questions** (25 Dec 2026): `real-play` answers the Amiga's "Do you want to play alone" (Yep), and `skin-endgame` that one, DOS's and Windows 3.1's, the DOS licence window, the Amiga's name, and 1.0's End Turn in the File menu; it no longer expects 1.0 to name a winner (`rs.noWinner`), nor bars drawn on a canvas in looks that have none. `skin-endgame`, a win and a loss: 1.0, both Amigas and DOS ok in Chromium; the Amigas' win and DOS ok in Firefox.
+
 **Getting Firefox in a cloud session** (365 MB, seconds; conda-forge's own Firefox and geckodriver, from a host the sessions may reach; outside the repo):
 
 ```bash

@@ -30,14 +30,28 @@ const submitForm = async (form) => { const b = form.locator('button[type=submit]
     await page.addInitScript(() => { try { localStorage.clear(); for (const k of ['rules.claude', 'rules.gemini', 'skins.cozy', 'skins.gemini']) localStorage.setItem('ho5.homage.hide.' + k, '1'); } catch (e) {} });
     const seen = [];
     try {
-      await page.goto(`http://localhost:${PORT}/?skin=${SKIN}`); await page.waitForSelector('#tnew', { state: 'visible' }); await page.click('#tnew');
+      await page.goto(`http://localhost:${PORT}/?skin=${SKIN}`); await page.waitForSelector('#tnew', { state: 'visible' }); await sleep(500);
+      { const lic = page.locator('[aria-label="Spaceward Ho! License"]').first(); if (await lic.isVisible().catch(() => false)) { await lic.locator('input').first().fill('Player'); await page.keyboard.press('Enter'); await sleep(600); } } // (DOS 2.0's licence window)
+      await page.click('#tnew');
       const form = page.locator('form.newgame'); await form.waitFor({ state: 'attached' }); // (the iOS skin draws its own New Game screen over the form, which it fills)
     await form.locator('select[name=rules]').selectOption(rules, { force: true });
       { const sk = form.locator('select[name=skin]'); if (await sk.count()) await sk.selectOption(SKIN, { force: true }); }
       await form.locator('select[name=computers]').selectOption('2', { force: true }).catch(() => {});
       await (async (l) => { if (await l.locator('button[type=submit]:visible').count()) await l.locator('button[type=submit]:visible').first().click(); else await l.evaluate(f => f.requestSubmit()); })(form); await page.waitForFunction(() => window.HOAPI && HOAPI.G, null, { timeout: 15000 }); await sleep(600);
+      { const nm = page.locator('.am-enname').first(); if (await nm.isVisible().catch(() => false)) { await nm.fill('Ann'); await page.keyboard.press('Enter'); await sleep(500); } } // (the Amiga's Enter game asks for a name)
+      const bars0 = await page.evaluate(() => document.querySelectorAll('#panel canvas').length); // (Cozy and Gemini draw their bars without one)
       const drain = async () => { for (let n = 0; n < 40 && await page.locator('.card:not(.end):not(.waiting)').count(); n++) { if (await page.locator('.scrim').count()) { await page.keyboard.press('Escape'); await sleep(60); continue; } if (await page.evaluate(() => { const g = [...document.querySelectorAll('.ios-gscrim .ios-gdlg')].pop(); const b = g && [...g.querySelectorAll('.ios-bcheck, .ios-gx')].find(x => x.offsetParent); if (b) b.click(); return !!b; })) { await sleep(150); continue; } /* (an app dialog of the iOS and Android skins, e.g. Radical Research as its report comes up: its check) */ await page.locator('.card').first().dispatchEvent('click').catch(() => {}); await sleep(40); } };
-      const endTurn = async () => { await page.evaluate(() => { const c = document.querySelector('#msg .clock'); if (c) c.click(); }); await sleep(1500); await page.waitForFunction(() => !document.documentElement.classList.contains('palmbusy')); };
+      const endTurn = async () => {
+        // the clock, or where a look has none (1.0) the menu's End Turn, as tools/real-play.js finds it
+        const clock = await page.evaluate(() => { const c = document.querySelector('#msg .clock'); if (c) c.click(); return !!c; });
+        if (!clock) for (let m = 0, n = await page.locator('#menubar .mbtn').count(); m < n; m++) {
+          await page.evaluate((m) => document.querySelectorAll('#menubar .mbtn')[m].click(), m); await sleep(150);
+          if (await page.evaluate(() => { const x = [...document.querySelectorAll('#menubar .dropdown.open [role=menuitem]:not([disabled])')].find(y => /^end\s*turn\b(?!.*switch)/i.test(y.textContent.trim())); if (x) x.click(); return !!x; })) break;
+          await page.evaluate(() => document.body.click());
+        }
+        await sleep(300); // "do you want to play alone" at the first End Turn: DOS and Windows 3.1 (Continue), the Amiga ("Yep", the left one)
+        await page.evaluate(() => { const x = [...document.querySelectorAll('.dd-alert .dd-btn, .w31alert button')].find(y => /^continue$/i.test(y.textContent.trim())) || document.querySelector('.am-wask3 .am-abtn2 button'); if (x) x.click(); });
+        await sleep(1200); await page.waitForFunction(() => !document.documentElement.classList.contains('palmbusy')); };
       await drain(); await endTurn(); await drain(); await page.evaluate(() => document.querySelectorAll('.scrim').forEach(x => x.remove())); // one real turn: a first-year dimming is over
       await page.evaluate((mode) => {
         const a = HOAPI, g = a.G, ME = a.ME, ai = g.players.filter(p => !p.human && p.alive);
@@ -66,7 +80,7 @@ const submitForm = async (form) => { const b = form.locator('button[type=submit]
       const over = await page.evaluate(() => !!HOAPI.G.over);
       const playsOn = !['claude', 'gemini'].includes(rules), won = await page.evaluate(() => HO.hasWon(HOAPI.G, HOAPI.ME));
       if (playsOn && (over || reachedEnd)) note('the game ended, and this version plays on');
-      if (playsOn && mode === 'conquer' && !won) note('the win was not kept');
+      if (playsOn && mode === 'conquer' && !won && !await page.evaluate(() => HO.rules(HOAPI.G).noWinner)) note('the win was not kept'); // (1.0 names no winner: rs.noWinner, its manual, p. 5)
       if (await page.locator('.scrim').count()) note('a window is left open that the script could not close: ' + await page.evaluate(() => (document.querySelector('.scrim .win') || {}).textContent.replace(/\s+/g, ' ').slice(0, 80)));
       else if (playsOn) {
         const t0 = await page.evaluate(() => HOAPI.G.turn); for (let k = 0; k < 3; k++) { await endTurn(); if (await page.evaluate(() => HOAPI.UI.inbox.some(m => m.big === 'p3030' || m.won))) note('the win is told again'); await drain(); await page.evaluate(() => { const x = [...document.querySelectorAll('.scrim .win button')].find(y => /^Not now|^OK/i.test(y.textContent.trim())); x && x.click(); }); await sleep(250); }
@@ -78,8 +92,8 @@ const submitForm = async (form) => { const b = form.locator('button[type=submit]
         if (!ng) note('no "New game" on the end card');
         else if (!(await page.locator('form.newgame').count())) note('"New game" did not open the New Game window');
         else { await (async (l) => { if (await l.locator('button[type=submit]:visible').count()) await l.locator('button[type=submit]:visible').first().click(); else await l.evaluate(f => f.requestSubmit()); })(page.locator('form.newgame')); await sleep(1800); await drain();
-          const a2 = await page.evaluate(() => ({ turn: HOAPI.G.turn, over: !!HOAPI.G.over, canvases: document.querySelectorAll('#panel canvas').length + document.querySelectorAll('#panel .ios-bars-tech, #panel .ios-bars-budget').length /* (the iOS and Android skins draw the panel's bars without a canvas) */, menubar: !!document.querySelector('#menubar') }));
-          if (a2.turn !== 0 || a2.over || a2.canvases < 1 || !a2.menubar) note('the new game after the end is not a fresh game: ' + JSON.stringify(a2)); }
+          const a2 = await page.evaluate(() => ({ turn: HOAPI.G.turn, over: !!HOAPI.G.over, canvases: document.querySelectorAll('#panel canvas').length + document.querySelectorAll('#panel .ios-bars-tech, #panel .ios-bars-budget').length /* (the iOS and Android skins draw the panel's bars without a canvas) */, menubar: !!document.querySelector('#menubar'), panel: document.querySelector('#panel').children.length }));
+          if (a2.turn !== 0 || a2.over || (bars0 && a2.canvases < 1) || !a2.panel || !a2.menubar) note('the new game after the end is not a fresh game: ' + JSON.stringify(a2)); }
       }
     } catch (e) { note('script stopped: ' + e.message.split('\n')[0].slice(0, 160)); }
     console.log(`${rules} ${mode}: ${seen.join(' > ')}; ${probs.length} problem(s)`); for (const p of probs) console.log('   !! ' + p); all.push(...probs.map(p => `${rules} ${mode}: ${p}`));

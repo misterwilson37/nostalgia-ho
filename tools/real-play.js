@@ -399,6 +399,8 @@ async function playRun(browser, job, outDir, idx) {
       await press('.w31alert button', { re: /^continue$/i, soft: true, what: 'End Turn question (Continue)', wait: 150 });
       // (and the DOS look's, the same alert in DOSHO.EXE: Wait drawn as the default, Continue the right button)
       await press('.dd-alert .dd-btn', { re: /^continue$/i, soft: true, what: 'End Turn question (DOS Continue)', wait: 150 });
+      // (and the Amiga's, playAloneAsk in js/skins/amiga/ui.js: "Nope" the default, "Yep", the left one, plays)
+      await press('.am-wask3 .am-abtn2 button', { nth: 0, soft: true, what: 'End Turn question (Amiga, Yes)', wait: 150 });
       for (let i = 0; i < 40; i++) { await sleep(150); if ((await G(() => HOAPI.G.turn)) !== t0) break; await drain('end turn'); }
       // (the Palm skin's " Processing Turn…" box, held 2 seconds as the Palm holds it: a person waits for it to go)
       await ev(() => new Promise(r => { const t = Date.now(), i = setInterval(() => { if (!document.documentElement.classList.contains('palmbusy') || Date.now() - t > 5000) { clearInterval(i); r(); } }, 100); }));
