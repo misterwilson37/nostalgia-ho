@@ -204,7 +204,10 @@ The German 2.0 (FS-UAE, Kickstart 2.04) with `CLSF-written-by-the-remake.HO!` op
 - **The English 2.1's map knobs** (25 Dec 2026, `knob21.png`: Reports closed after the turn): the vertical knob rows 87-174, its length
   cut (88 for 88.7) but its place to the nearest (60 for 59.5), as the 2.0's place; the remake had cut both. Across, the track ends a
   column short of the right arrow, black between (x 606), so the knob at the scroll's end is 259 from x 346, where the remake drew 260.
-  Both built; a place between the ends across not yet seen.
+  Both built; ~~a place between the ends across not yet seen~~ **seen 25 Dec 2026** (`hmid21.png`: CLSF 2000, Reports closed, the
+  knob dragged so the map is 51 pixels from its left end): the knob 259 from x 296 in both, and the map and everything left of it
+  the same in every pixel; the rest differed only by which window was active (the emulator's map, after the drag; the remake's
+  Tech Spending, the remake's scroll having been set by script).
   The original's 2010 differs from the remake's in its dice only (population +532 against +520 at a full home; this copy's dice
   aren't pinned).
 - **The map at its foot** (`mapfoot.png`): the knob dragged to the
@@ -892,8 +895,8 @@ the title screen. The same file was then opened in the English 2.1.
     The old look's map is a column wider, to x 622. Against the 2.0's opening shot, the map with both bars and Nachrichten agree in
     every pixel; the fleet list's bar but 5 (column 239, which the panel clips, and x 224 row 113; ~~open~~ built 24 Dec 2026, below). Also matched in that shot: the
     German title a row higher, and the totals' change column ending at x 233 (5 from the panel's right, as in English). Not built:
-    the 2.0's other bars (the dialogs', Technik Ausgaben's lists, the players'), not measured; the English 2.1's knob is still cut,
-    not rounded (not yet seen where they differ).
+    the 2.0's other bars (the dialogs', Technik Ausgaben's lists, the players'), not measured; ~~the English 2.1's knob is still cut,
+    not rounded~~ (25 Dec 2026, cf5fc519: its length cut, its place to the nearest, below).
   - ~~**Version, not language**~~ **done 24 Dec 2026** (Jake: "we should be able to play every version in every language … if 2
     was different than 2.1 in some way, it should be different and the same different in every language"; two versions, the
     German 2.1 v1.02 left out, his choice). The skin `amiga` is the 2.0 (1994) and `amiga21` the 2.1 (1995, the build 1.05):
