@@ -419,5 +419,12 @@ function compose(G, K) {
   return { data: a, warn: A.warn };
 }
 HO2.sh3 = convert; // (js/ho2-save.js convert hands it what js/ho-mac-save.js finds)
-return { convert, compose, pieces, cipher, TYPE, CREATOR, _: { build, bytesOf, recordOf, reportOf, Rec, putS, code8, letters, said } };
+// ---------- a report's number from its words, and its sound (for the looks: js/skins/mac3/pictures.js, js/skins/mac12/ui.js) ----------
+const codeOf = (text) => { const t = String(text || ''), W = RS().welcome.findIndex(w => w[0] === t); if (W >= 0) return 1000 + W; const x = RE.find(x => x.re.test(t)); return x ? x.e[0] : null; };
+// PlayAnnounceSound @16156e, its jump table at @161596 (1000 to 1114): undefined: the default, 7001; null: none; 'explore': 6000, 6001 or 6002 by DetermineStarQuality
+const byNumber = (o) => { const m = new Map(); for (const [s, l] of o) for (const c of l) m.set(c, s); return m; };
+const SOUND = byNumber([[null, [1000, 1001, 1031, 1032, 1033]], [2000, [1002, 1003, 1004, 1005, 1006, 1007, 1026, 1030, 1065, 1068, 1075, 1077, 1079, 1081, 1084, 1085, 1088, 1089, 1098, 1099, 1100, 1101, 1102, 1105, 1113, 1114]],
+  [2001, [1010, 1019, 1066, 1067, 1076, 1078, 1080, 1082, 1090, 1091, 1104, 1106, 1107, 1108, 1111]], [3002, [1012]], ['explore', [1029]], [5002, [1042, 1056]], [5003, [1043, 1057]], [5001, [1044, 1058]], [3003, [1064, 1070, 1074]], [8000, [1109, 1112]]]);
+const soundOf = (code) => (SOUND.has(code) ? SOUND.get(code) : 7001);
+return { convert, compose, pieces, cipher, codeOf, soundOf, byNumber, TYPE, CREATOR, _: { build, bytesOf, recordOf, reportOf, Rec, putS, code8, letters, said } };
 });

@@ -140,8 +140,12 @@ window.HOTHEME_OVER = {
   // Report pictures, as 3.0.1 picks them (GetIconID @161216: by report
   // template, STR# 1000), matched here by the text; the sound and anything
   // not listed are the DOS skin's choice. 3161 (the scroll) is for chat.
+  // The sound (PlayAnnounceSound @16156e, by the report's number: js/ho3-save.js soundOf; it was the DOS game's until 25 Dec 2026). The report the bubble opens with has none:
+  // InitAnnouncements @161828 only puts the bubble at the year's report, and PlayAnnounceSound's one caller is GoToNextAnnouncement @161bc8
   messageLook(m, cur, ctx) {
-    const look = window.HOTHEME.base.messageLook(m, cur, ctx);
+    const look = Object.assign({}, window.HOTHEME.base.messageLook(m, cur, ctx)), S = window.HO3SAVE, code = S && window.HO.rules(ctx.G).id === '301' ? S.codeOf(m.text) : null;
+    if (code != null) { const s = S.soundOf(code); look.sound = s === 'explore' ? (m.explore === 'good' ? 6000 : m.explore === 'mediocre' ? 6002 : 6001) : s; if (s === null) look.silent = true; }
+    if (ctx.first) { look.sound = null; look.silent = true; }
     const n = window.HOFILL.look301(m, String(m.text || '')), me = ctx.G.players[ctx.ME];
     if (n === 'own') return Object.assign({}, look, { icon: P + 'i' + (me.female ? 1500 : 1000) });
     if (n) return Object.assign({}, look, { icon: P + 'i' + n });

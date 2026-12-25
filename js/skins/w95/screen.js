@@ -541,6 +541,12 @@ function reportOver(t) {
   else if (/\b(ally|allies|alliance|buddy|buddies)\b/.test(t)) who = P.find(p => p.id !== a.ME && t.includes(p.name));
   return who ? (who.id === a.ME ? (who.female ? 8905 : 8405) : (who.female ? 9500 : 9000) + (who.face || 0) % 20) : 0;
 }
+// A click on a report (thunk_FUN_0046e660, FUN_00470dec with 1): the credits open About, a report of an alliance (1085 to 1096) opens Alliances, and every one plays its sound (FUN_0046fe1b). 25 Dec 2026
+function reportClick(m) {
+  const a = A(), S = window.HO4SAVE, code = S && /405$/.test(H().rules(a.G).id) ? S.codeOf(a.G, m) : null, look = T.messageLook(m, {}, { G: a.G, ME: a.ME, starLook: a.starLook });
+  if (code === 1000 || code === 1002) aboutDialog(); else if (code >= 1085 && code <= 1096) allianceDialog(); else a.reportAction(m);
+  if (code != null && look.sound) a.Sound.play(look.sound);
+}
 function reportWindow() {
   const a = A(), w = toolWin('report', TL('Report Messages')), body = w.querySelector('.tbody'), list = document.createElement('ul');
   list.className = 'rl'; list.setAttribute('role', 'list');
@@ -549,7 +555,7 @@ function reportWindow() {
     const li = document.createElement('li'); const ic = span('ri', ''), ov = reportOver(String(m.text || '')), im = ov > 0 && a.IMG['w95:b' + ov]; ic.append(a.msgIconEl(m));
     if (ov === 'cross') ic.classList.add('gone'); else if (im && im.src) { const f = document.createElement('i'); f.style.backgroundImage = `url("${im.src}")`; ic.append(f); }
     li.append(ic, span('rt', H().say ? H().say(a.G, m.text) : m.text));
-    li.addEventListener('click', () => a.reportAction(m)); list.append(li);
+    li.addEventListener('click', () => reportClick(m)); list.append(li);
   });
   body.innerHTML = ''; body.append(list);
   const now = list.children[old.length]; if (old.length && now) list.scrollTop = now.offsetTop - list.offsetTop;

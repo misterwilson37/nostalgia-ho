@@ -635,5 +635,16 @@ const read = convert, wrote = compose; convert = (M, opts) => is401(M.sh4) ? as4
   const z = within(false, () => wrote(G, Object.assign({}, K, { sh4: moved401(K.sh4, true) }))); return Object.assign(z, { data: z.same ? K.sh4 : moved401(z.data, false, K.sh4.length) }); // (a game that came from 4.0.1 goes back to it)
 };
 HO2.sh4 = convert; // (js/ho2-save.js convert hands it what js/ho-mac-save.js finds)
-return { convert, compose, early, unstick, pieces, is401, moved401, ofWindows, orderOf, turnHistory, turned, expand, compress, checksum, TYPE, HISTORY, CREATOR, _: { build, bytesOf, recordOf, reportOf, eventOf } };
+// ---------- a report's number from its words, and its sound (for the looks: js/skins/mac4/ui.js, js/skins/w95/ui.js) ----------
+const codeOf = (G, m) => {
+  const t = String(m.text || ''), W = first(G).findIndex(w => w[0] === t); if (W === 1 || /^Spaceward Ho! Version 4\.0\.\d by/.test(t)) return 1000; if (W === 2) return 1002; if (W >= 0 || m.hint) return 24;
+  const x = /^You now have .* (Range|Speed|Weapons|Shield|Miniaturization) Technology \(\d+\)\.$/.exec(t); if (x) return 1003 + TL.indexOf(x[1]);
+  const e = RE.find(e => e.re.test(t)); return e ? e.e[0] : null;
+};
+// PlayAnnounceSound @151b6c, its jump table at @151b94 (1003 to 1145), and Windows' FUN_0046fe1b, the same table by the sounds' names (js/skins/w95/ui.js): as js/ho3-save.js's
+const SOUND = HO3.byNumber([[2000, [1003, 1004, 1005, 1006, 1007, 1008, 1029, 1083, 1102, 1103, 1114, 1115, 1116, 1117, 1118, 1119, 1120, 1124, 1133]], [2001, [1011, 1074, 1075, 1090, 1096, 1104, 1105, 1130]], [3002, [1013]],
+  [7020, [1020, 1084, 1086, 1088, 1092, 1094, 1123, 1125, 1126, 1127, 1135]], [7013, [1025, 1026]], ['explore', [1032, 1033]], [7018, [1034]], [null, [1035, 1036, 1037]], [5002, [1046, 1062]], [5003, [1047, 1063]], [5001, [1048, 1064, 1145]],
+  [7016, [1052, 1068]], [3003, [1072, 1078, 1082]], [7021, [1073, 1076]], [7017, [1089, 1095]], [7015, [1098, 1099, 1100, 1101, 1142, 1143, 1144]], [8000, [1128, 1131]], [7014, [1132]], [7019, [1134]]]);
+const soundOf = (code) => (SOUND.has(code) ? SOUND.get(code) : 7001);
+return { convert, compose, codeOf, soundOf, early, unstick, pieces, is401, moved401, ofWindows, orderOf, turnHistory, turned, expand, compress, checksum, TYPE, HISTORY, CREATOR, _: { build, bytesOf, recordOf, reportOf, eventOf } };
 });
