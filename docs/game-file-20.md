@@ -216,8 +216,8 @@ So `js/ho-ios-save.js` turns the file into one of 5.0.5's and back, and `js/ho5-
 proved on 5.0.5's own files; every place in the lists against the offsets both apps' decompiles use; 130 of 5.0.5's own files put into this form and back (only the bytes 5.0.5 leaves unset in a ship type differ); and three games begun in the remake under the apps' rules, written, read and
 played on 46 times with every field the same (`node tools/saves-check.js 45 --only=ios`, `--only=android`). In the browser: opened in both looks and in the Mac's, saved again untouched, byte for byte. **Not checked:** a real file, and a real app opening ours.
 
-**Getting a real one (iPhone or iPad).** On the title screen tap the name, "Ho!": a mail opens with every saved game attached, up to 50 (`-[WelcomeScene email]`; it needs Mail set up). It is addressed to the game's makers, so change the address to your own. In the Saved Games
-list, holding "Ho!" for 3 seconds adds "Email game" for one game. The Android app has no such tap. Neither app has a way to bring a file in: it goes in the app's Documents folder with a backup tool.
+**Getting a real one (iPhone or iPad).** Continue opens the Saved Games list; there hold the sideways "Spaceward Ho!" name for more than 3 seconds and let go: each game shows "Email", and a tap mails that one (`-[SavedGameScene ccTouchEnded:withEvent:]`, `emailGame:`; it needs Mail set up, and doesn't check).
+It is addressed to the game's makers, so change the address to your own. (~~On the title, a tap on the name mails them all~~: `-[WelcomeScene email]` is there, but 1.2.9's title never registers for touches, as `-[SavedGameScene onEnter]` does, so nothing happens: Jake tried it, 24 Dec 2026.) The Android app has no such tap. Neither app has a way to bring a file in: it goes in the app's Documents folder with a backup tool.
 
 **Opening one** shows the report that was on the screen, or none when all were read (player +0x15c, `-[TurnMessageLayer updateMessageState]` 0x10001cde0), as 5.0.5; the remake does so in both apps' rules now, where it had put "Welcome back" over the year's reports.
 
