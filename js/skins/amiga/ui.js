@@ -997,8 +997,10 @@ function drawStar(cx, o) {
   if (ring) cx.drawImage(ring, L - (big ? 12 : 5), T0 - (big ? 9 : 5));
   const im = look.pic || IMG[big ? look.base : smallPic(look.base)] || IMG[look.base];
   if (im) cx.drawImage(im, L, T0, n, n);
-  // satellites (yours, or anyone's you can see there): the white circle
-  if (G.fleets.some(f => f.star === s.id && f.sat && f.to == null && (f.owner === ME || visibleAt(G, ME, s.id)))) cx.drawImage(big ? S.sat16 : S.sat8, X - n / 2, Y - n / 2);
+  // satellites, your own alone: the white circle (FUN_00104ade draws it where the low 14 bits of your view's +0x2e are set, and
+  // FUN_001172ee fills that word from your own fleet list only: a satellite fleet adds its ships, any other sets bit 0x40, the
+  // fleet marker; the 2.1 the same. CROSSOVER 34, 25 Dec 2026: until then anyone's you could see was ringed)
+  if (G.fleets.some(f => f.star === s.id && f.sat && f.to == null && f.owner === ME)) cx.drawImage(big ? S.sat16 : S.sat8, X - n / 2, Y - n / 2);
   cx.font = big ? '16px HoFont11, sans-serif' : '16px HoFont9, sans-serif';
   cx.textAlign = 'left'; cx.textBaseline = 'alphabetic'; cx.fillStyle = '#ffffff';
   const len = Math.round(cx.measureText(s.name).width);

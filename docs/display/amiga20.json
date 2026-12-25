@@ -912,14 +912,15 @@
    "a": "00104ade",
    "seg": "code",
    "size": 846,
-   "status": "matched",
+   "status": "fixed",
    "shows": "The map: the stars in view; one star by the zoom (a circle, DrawEllipse, under 7; picture 239 or 242 with its name close up; the green ring on the selected one).",
    "remake": [
     "js/skins/amiga/ui.js:drawStar",
     "js/skins/amiga/ui.js:ellipse",
     "js/skins/amiga/ui.js:sprite"
    ],
-   "how": "Read in all.c beside the skin's function (3 Dec 2026). docs/amiga-skin.md, \"The map\" (the skin checked there against the program and Jake's captures)."
+   "how": "Read in all.c beside the skin's function (3 Dec 2026). docs/amiga-skin.md, \"The map\" (the skin checked there against the program and Jake's captures). 25 Dec 2026 (CROSSOVER 34): the satellites' circle is drawn where the low 14 bits of your view's +0x2e are set, which FUN_001172ee fills from your own fleet list alone; the skin had ringed anyone's satellites you could see, now your own only.",
+   "fix": "110fd76f"
   },
   {
    "r": "FUN_00104e2c",
