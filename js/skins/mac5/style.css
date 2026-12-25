@@ -223,6 +223,7 @@ html.m5win .m5bub .m5ric.m5rface { top: calc(1 * var(--u)); }
 html.m5win .m5rep .m5rlev { position: absolute; left: calc(1 * var(--u)); top: calc(-1 * var(--u)); display: flex; pointer-events: none; }
 html.m5win .m5rep .m5rlev i { width: calc(14 * var(--u)); height: calc(20 * var(--u)); margin-right: calc(-2 * var(--u)); background: url("../../../assets/skins/mac5/lev16.png") 0 0 / calc(140 * var(--u)) calc(20 * var(--u)); image-rendering: pixelated; }
 html.m5win .m5rep .m5rtext { position: absolute; left: calc(54 * var(--u)); top: calc(1 * var(--u)); width: calc(146 * var(--u)); overflow: hidden; max-height: calc(46 * var(--u)); padding-bottom: calc(2 * var(--u)); }
+html.m5win #m5hist .m5rtext.m5t5 { line-height: calc(9 * var(--u)); padding-bottom: 0; } html.m5win #m5hist .m5rtext.m5t6 { font-size: calc(8 * var(--u)); line-height: calc(7.6 * var(--u)); padding-bottom: 0; } /* (a translation of five lines, of six: closeUp) */
 html.m5win .m5rep .m5year { position: absolute; left: calc(54 * var(--u)); top: calc(4 * var(--u)); display: flex; }
 html.m5win .m5rep .m5year i { width: calc(24 * var(--u)); height: calc(29 * var(--u)); background: url("../../../assets/skins/mac5/digits.png") 0 0 / calc(240 * var(--u)) calc(29 * var(--u)); image-rendering: pixelated; }
 html.m5win .m5rep .m5more { position: absolute; left: 0; top: calc(50 * var(--u)); }
