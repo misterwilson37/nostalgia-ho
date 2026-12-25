@@ -101,8 +101,8 @@ function caption() {
   cap.innerHTML = '<i class="m5close"></i><i class="m5boxes"></i>';
   const t = document.getElementById('title'); if (t) cap.insertBefore(t, cap.lastChild);
   const app = document.getElementById('app'); if (app) app.insertBefore(cap, document.getElementById('main'));
-  // (the Aqua look, Mac OS X's, which 5.0.5 ran under as a Carbon program: Jake, 6 Dec 2026, no capture of it yet; the mark shows under that look only, style.css)
-  const w = cap; inferred(w, 'mac505-aqua', 'Mac OS X’s look, drawn from how Aqua dressed Carbon programs: no one has captured 5.0.5 running on Mac OS X yet.');
+  // (the Aqua look, by Jake's captures of 5.0.5 on Tiger, 25 Dec 2026; the mark, for what they don't show, is under that look only, style.css)
+  const w = cap; inferred(w, 'mac505-aqua', 'Mac OS X’s look, by captures of 5.0.5 on Mac OS X 10.4: the main window, the menus, New Game, Preferences and Build Ships. The Help menu, the yellow Help Tags and the other windows follow them: no one has captured those yet.');
 }
 // (T.page: the page has just been written; js/skins/classic/ui.js)
 T.page = (doc) => { caption(); startup(doc || document); };
@@ -159,7 +159,7 @@ const boxOff = () => de.classList.contains('m5nobox');
 const setBox = (on) => { de.classList.toggle('m5nobox', !on); const a = A(); if (a && a.G) a.draw(); };
 // a game opens on the budget's first colony, the newest (FUN_1005c650, asked for star -1; seen in the running 5.0.5 in four games, 24 Dec 2026)
 T.openingSel = (G, me) => { const p = G.players[me], rs = H().rules(G), L = rs.slots301 ? rs.slots301(G, p).filter(k => typeof k === 'number') : []; return L.length ? L[0] : G.stars[p.homeStar].owner === me ? p.homeStar : (H().colonies(G, me)[0] || G.stars[p.homeStar]).id; };
-T.menuLayout = {
+const LAYOUT9 = {
   // (the Apple menu: MENU 128; the page's Ho! button stands in its place, its own items after these two)
   File: [[lab('New Local Game…'), 'Game/New game…', null, null, null], [lab('Open Local Game…'), () => A().importGame(), null, null, null, 'O'], [lab('Connect To Server...'), () => {}, null, null, dim], '-',
     [lab('End Turn'), clickEndTurn, null, null, () => noGame() || over(), 'T'], '-',
@@ -188,15 +188,30 @@ T.menuLayout = {
     [lab('Clean Up Windows'), () => { const w = document.getElementById('m5hist'); if (w) ['left', 'top', 'right', 'bottom', 'width', 'height', 'maxHeight'].forEach(k => { w.style[k] = ''; }); }, null, null, noGame]],
   Help: [[lab('About Balloon Help…'), () => {}, null, null, dim], [lab('Show Balloons'), () => {}, null, null, dim], '-', [lab('Spaceward Ho! Help'), () => A().openHelp(), null, null, null, '?']], /* (⌘? as shot 033; the two Balloon Help items are Mac OS's own, enabled there: dimmed here) */
 };
+// Under Mac OS X the program menu, "Spaceward Ho!", has About, Rank History, Preferences and Quit; the second menu is Game, its second command "Open…", and Edit
+// ends at Select All (5.0.5 running on Tiger: private repo audit/mac-5.0.5/tiger-2026-12-25, pictures 04 to 09, 25 Dec 2026)
+const aqua = () => de.classList.contains('os-macosx');
+const LAYOUTX = {};
+for (const m in LAYOUT9) LAYOUTX[m === 'File' ? 'Game' : m] = m === 'File' ? LAYOUT9.File.slice(0, -2).map((x, i) => (i === 1 ? [lab('Open…'), ...x.slice(1)] : x)) : m === 'Edit' ? LAYOUT9.Edit.slice(0, -3) : LAYOUT9[m];
+T.menuLayoutNow = () => (aqua() ? LAYOUTX : LAYOUT9);
+T.menuLayout = LAYOUT9;
+// (the menu's own word: the page's "Ho!" on OS 9, where the Apple menu stood)
+function logoWord() { const l = document.querySelector('#menubar .logo'); if (!l || !de.classList.contains('m5win')) return; const w = aqua() ? 'Spaceward Ho!' : 'Ho!'; if (l.textContent !== w) l.textContent = w; }
+document.addEventListener('ho-os', logoWord);
 // the keys MENU 129-136 give the items the page already has (the layout's own items carry theirs above)
 const KEYS = { 'New game…': 'N', 'Saved games…': 'O', 'Export this game…': 'S', 'Quit to title': 'Q', 'Build ships at selected colony…': 'B',
   'Review battle…': 'R', 'List explored stars…': 'L', 'Auto-play this turn': 'U', 'Zoom in': '=', 'Zoom out': '-' };
 const DIMS = { 'Review battle…': () => !battleHere(), 'Zoom in': () => !!(A() && A().G && near(A().UI.view.s) >= CELLS.length - 1), 'Zoom out': () => !!(A() && A().G && near(A().UI.view.s) <= 0) }; // (Zoom In dimmed at the closest cell, 24: shot 031)
-let M5MENUS = null;
+let M5MENUS = null, M5AGAIN = false;
 T.menus = (menus, ho) => {
-  M5MENUS = menus;
+  M5AGAIN = !!M5MENUS; M5MENUS = menus; T.menuLayout = T.menuLayoutNow(); setTimeout(logoWord);
   // (the Apple menu, MENU 128: About Spaceward Ho!... and Rank History..., first in the Ho! menu, which stands in its place)
-  if (ho && mapOn() !== null) ho.unshift([lab('About Spaceward Ho!…'), () => aboutWindow()], ['-']);
+  if (ho && mapOn() !== null) {
+    const g = (k) => (menus.Game || []).find(x => x[0] === k) || [k, () => {}], own = (word, k, key) => { const it = g(k).slice(), f = it[2]; it[0] = lab(word); it[2] = () => aqua() && (!f || (typeof f === 'function' ? !!f() : !!(A() && A().G && H().feature(A().G, f)))); it[5] = key; return it; };
+    const os = (word, key) => [lab(word), () => {}, aqua, null, dim, key]; // (Mac OS X's own commands: a web page can't do them, so they are dimmed, as the Balloon Help items are)
+    ho.unshift([lab('About Spaceward Ho!…'), () => aboutWindow()], own('Rank History…', 'Rank history…'), own('Preferences…', 'Preferences…', ','), ['-'], os('Services', '▸'), ['-'], os('Hide Spaceward Ho!', 'H'), os('Hide Others', '⌥⌘H'), os('Show All'), ['-'],
+      own('Quit Spaceward Ho!', 'Quit to title', 'Q'), ['-']);
+  }
   for (const m in menus) for (const it of menus[m]) {
     if (typeof it[0] !== 'string') continue;
     if (KEYS[it[0]]) it[5] = KEYS[it[0]];
@@ -244,10 +259,12 @@ T.mapContextMenu = (x, y) => {
   setTimeout(() => document.addEventListener('pointerdown', out, true));
   return true;
 };
-T.keyName = (k) => '⌘' + k;
+T.keyName = (k) => (/^[▸⌥]/.test(k) ? k : '⌘' + k);
 T.ownOrganize = false;
 T.leftoverMenu = 'Galaxy';
-T.covers = ['Galaxy/Players and alliances…']; // (5.0.5 sets a pact with the pop-up in its players list, above: no menu item; the page's window is not added) // (the page's game commands 5.0.5's menus lack, modern conveniences only: Galaxy, beside its Auto Play, not the Ho! menu)
+// (Rank History, Preferences and Quit are in one menu or another by either look, above; when the look is changed in a game, the Ho! menu has the page's own commands already)
+T.covers = () => ['Galaxy/Players and alliances…', 'Game/Rank history…', 'Game/Preferences…', 'Game/Quit to title'].concat(!M5AGAIN ? [] :
+  Object.keys(M5MENUS).filter(m => m !== 'Ships' && m !== 'Galaxy').flatMap(m => M5MENUS[m].map((it, i) => (m === 'Game' && (i === 1 || /^(Auto|Rank|Master|Hall|Force)/.test(it[0])) ? null : m + '/#' + i)).filter(Boolean))); // (5.0.5 sets a pact with the pop-up in its players list, above: no menu item; the page's window is not added) // (the page's game commands 5.0.5's menus lack, modern conveniences only: Galaxy, beside its Auto Play, not the Ho! menu)
 T.leftoversIntoHo = () => true;
 T.menuName = (name) => TL(name);
 // Cancel Fleet Trip (Mcmd 5036): the selected fleet of yours, under way to another star, stays where it is
@@ -1181,8 +1198,9 @@ function menuRight() {
   const mb = document.getElementById('menubar'); if (!mb) return;
   let r = mb.querySelector('.m5mbr');
   if (!r) { r = document.createElement('div'); r.className = 'm5mbr'; r.setAttribute('aria-hidden', 'true'); r.innerHTML = '<span class="m5tm" translate="no"></span><i class="m5gv"></i><span class="m5ap"><i class="m5ic"></i><span translate="no">Spaceward Ho!</span></span>'; mb.append(r); }
-  const d = new Date(), h = d.getHours(), t = (h % 12 || 12) + ':' + String(d.getMinutes()).padStart(2, '0') + (h < 12 ? ' AM' : ' PM');
-  const tm = r.querySelector('.m5tm'); if (tm.textContent !== t) tm.textContent = t;
+  const d = new Date(), h = d.getHours(), t = (h % 12 || 12) + ':' + String(d.getMinutes()).padStart(2, '0') + (h < 12 ? ' AM' : ' PM'), day = aqua() ? d.toLocaleDateString(de.lang || 'en', { weekday: 'short' }) + ' ' : ''; // ("Thu 10:15 PM" on Mac OS X)
+  const tm = r.querySelector('.m5tm'); if (tm.textContent !== day + t) tm.textContent = day + t;
+  logoWord();
 }
 setInterval(() => { if (de.classList.contains('m5win')) menuRight(); }, 10000);
 const prevAfterDrawSB = T.afterDraw;
@@ -1560,7 +1578,7 @@ function buildWindow(sid) {
     const yl = H().yardLeft(g, p, star), cap = yl ? (yl.left >= 9999 ? Math.max(0, Math.round(star.pop * 1000) - yl.built) : yl.left) : 9999; mx = Math.min(mx, cap);
     if (d && d.scrap301) mx = 0;
     maxNow = mx; bcap.textContent = yl ? H().niceNum(cap) : '';
-    nsl.max = String(mx); maxn.textContent = '<' + mx + '>'; nsl.disabled = n2.disabled = mx < 1;
+    nsl.max = String(mx); maxn.textContent = String(mx); /* (the "<10>" of the OS 9 pictures is the resource's own placeholder, shown before the window is filled in; Tiger's picture 13 has "46") */ nsl.disabled = n2.disabled = mx < 1;
     if (st.n > mx) st.n = mx; if (st.n < 0) st.n = 0;
     n2.value = String(st.n); nsl.value = String(st.n);
     const cm = st.n > 0 ? (built === 0 ? dev + (st.n - 1) * pro : st.n * pro) : 0, cmt = st.n * mtl;

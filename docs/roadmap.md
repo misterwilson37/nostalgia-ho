@@ -347,4 +347,4 @@ https://www.deltatao.com/ho/ho4faq/.
   mac5 skin offers the Mac OS X look too (OS 9 stays the default): only what the system draws is dressed in Aqua (menu bar and menus, title
   bars and their lights, scroll bars, pop-ups, push buttons, sliders, the pinstripes, Lucida Grande), the program's own drawing unchanged,
   5.0.5's window sizes kept; `js/skins/mac5/style.css` "the Aqua look", marked "i" (`mac505-aqua`). A capture of 5.0.5 on Mac OS X (10.1-10.4
-  on PowerPC, or Rosetta up to 10.6) would check it: the application menu's items, the Help menu, the pop-ups' and bevel buttons' Aqua forms. **Captured 25 Dec 2026 (Jake, 10.4)**, all but the Help menu; the look is still to be put right by it (`docs/status-505.md`, "What is left", 3).
+  on PowerPC, or Rosetta up to 10.6) would check it: the application menu's items, the Help menu, the pop-ups' and bevel buttons' Aqua forms. **Captured 25 Dec 2026 (Jake, 10.4)**, all but the Help menu; the look was put right by it the same day (`docs/status-505.md`, item 46).

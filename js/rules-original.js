@@ -3322,7 +3322,8 @@ E.registerRules('original', {
   // unhurt in the window; 25 Dec 2026, beside the Palm)
   reviewBattle: (G, b) => { if (!b.re) return b; try { const { rounds, popR } = refight505(G, b, true); return Object.assign({}, b, { rounds, popR }); } catch (e) { return b; } },
   duelSeed: 'ho5', refight505, reviewOld: reviewOld505, // (the file keeps every battle's sides and seed: js/ho5-save.js)
-  designMin: (G, k) => k === 'M' ? 0 : 1,
+  // Range and Mini from 0, the other three from 1 (FUN_10099ea0: the least figure is 0 for sliders 0 and 4; shot 015 and Tiger's picture 13, "0 ... 9"; iOS's 0x1000b745c the same)
+  designMin: (G, k) => (k === 'M' || k === 'R' ? 0 : 1),
   // computers above Dumb never pay development costs (FUN_10086830, FUN_100852d0)
   paysPrototype: (G, p) => p.human || !p.ai || p.ai.iq < 2,
   canBuild: (G, p, type) => type === 'bio' ? !!p.hasBio : type === 'decoy' ? !!p.hasDecoy : true,
