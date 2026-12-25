@@ -166,3 +166,6 @@ Then, in this repo (leave out the first line's variables, `-r ./tools/other-brow
 NODE_PATH=$(npm root -g) OTHER=firefox GECKO=/tmp/ff/env/bin/geckodriver FIREFOX=/tmp/ff/env/bin/firefox \
   node -r ./tools/other-browser.js tools/real-play.js --browser=firefox --skin=cozy --rules=claude --size=desktop --jobs=2 --turns=3 --out=/tmp/ff/rp
 ```
+
+**Again the same evening, at `ce6b15f7`** (after the Shift note, the pictures' colours and whose fleets show), in both: `shift-keys` and `shift-keys --chat`, `chat-looks-check` (mac3, mac3c, mac4, mac4c, w95, mac5, dos), `alert-box-check`, `french-windows-check`,
+`real-play` at desktop size (mac3c, mac4c and w95, each under 3.0.1's and both 4.0.5s' rules), `notes-check`, `lang-test`, `save-turns` 3433 of 3433, and `test.js --digest` for 301, 405 and mac405, the same as Node's. No failures. Two checks can't run `shift-keys` at once: it has one port.
