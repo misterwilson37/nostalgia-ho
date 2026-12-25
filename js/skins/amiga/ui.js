@@ -1867,8 +1867,8 @@ function openSplitter(f0) {
   const only = (f) => Object.keys(f.ships).length === 1 && +Object.keys(f.ships)[0] === did0;
   if (!only(f0)) return a.classic('split', a.openSplit, f0); // a fleet of several types: the classic window
   // (the original takes every fleet of the type at the star, satellites too (FUN_001229ea: the type and the star, nothing else; the
-  // emulator, 25 Dec 2026, a satellite fleet shown in cell 1). The engine keeps one satellite fleet a star and neither merges nor
-  // splits it, so with satellites Ok changes nothing here: docs/amiga-skin.md, "Aufteilen der Schiffe on the emulator".)
+  // emulator, 25 Dec 2026, a satellite fleet shown in cell 1), and Ok splits and joins satellites as any fleet: the engine's
+  // splitFleet and mergeFleets, Jake 25 Dec 2026; docs/amiga-skin.md, What is left item 7.)
   const fleets = a.fleetOrder(G.fleets.filter(f => f.owner === ME && f.star === sid && f.to == null && !f.sat === !f0.sat && only(f)));
   const d = HO.getDesign(G, ME, did0);
   const N = 8, cells = new Array(N).fill(0);

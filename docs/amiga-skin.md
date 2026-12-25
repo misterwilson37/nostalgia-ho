@@ -70,7 +70,7 @@ The display audit is finished (`node tools/display-audit.js amiga20`: 861 functi
    Vega), and Speichern was ghosted afterwards. The code says why: Zug Ende saves first whenever the flag is set (`FUN_0010913c`,
    `FUN_00109fe2(1,0)`, which clears it), so string 34's question in `FUN_0010993c` finds the flag clear. The remake already does
    the same (its clean mark moves on with the year or the player).
-7. **Satellites in Aufteilen der Schiffe: Jake said yes (25 Dec 2026), and the engine does it** (`splitFleet`: what is split off a satellite fleet is one too; `tools/split-check.js`). Left for this skin: see it in the window, and take out the comment in `openSplitter` that says Ok changes nothing. As it was: The German 2.0 takes every fleet of the selected fleet's
+7. **Satellites in Aufteilen der Schiffe: Jake said yes (25 Dec 2026), and the engine does it** (`splitFleet`: what is split off a satellite fleet is one too; `tools/split-check.js`). ~~Left for this skin: see it in the window~~ **seen 25 Dec 2026** (the remake, AUTO-2080 as Pilot, in the 2.0's look in German and the 2.1's in English: 3 satellites at star 5, Vereinzeln and Ok made 1+1+1, Gruppieren and Ok made 3 again), and the comment in `openSplitter` corrected. As it was: The German 2.0 takes every fleet of the selected fleet's
    type at the star into the window, satellites too (`FUN_001229ea` tests the type and the star only; on the emulator a satellite
    fleet showed in cell 1), and Ok splits and joins them as any fleet. The remake's engine keeps one satellite fleet a star and
    neither splits nor merges it (`js/engine.js`, `mergeFleets` and the split refuse `f.sat`), so the skin now shows them but Ok
