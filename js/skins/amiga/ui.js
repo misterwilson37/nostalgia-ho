@@ -2060,6 +2060,17 @@ function page(doc) {
   const mbar = doc.getElementById('menubar');
   if (mbar) new MutationObserver(() => { markKeys(mbar); sizeMenus(mbar); }).observe(mbar, { childList: true, subtree: true });
   if (mbar && doc.fonts && doc.fonts.ready) doc.fonts.ready.then(() => sizeMenus(mbar));
+  // a ghosted menu item's dots are the screen's too (the German 2.0's Optionen on the emulator, 25 Dec 2026, and the
+  // English 2.1's captures of 22 Dec: white at the screen's x 1 mod 4 on even rows, 3 mod 4 on odd ones, whatever the menu)
+  const menuGhost = (dd) => { const o = mbar.getBoundingClientRect(), u = parseFloat(getComputedStyle(dd).borderLeftWidth) / 2;
+    for (const b of dd.querySelectorAll('button[role=menuitem]:disabled')) {
+      const r = b.getBoundingClientRect(), v = r.height / 13;
+      if (!(u > 0 && v > 0)) continue;
+      const bx = Math.round((r.left - o.left) / u), by = Math.round((r.top - o.top) / v);
+      b.style.setProperty('--am-gpos', `calc(${(((1 - bx) % 4) + 4) % 4} * var(--u)) calc(${(((0 - by) % 2) + 2) % 2} * var(--v))`);
+    } };
+  if (mbar) new MutationObserver((ms) => { for (const m of ms) if (m.target.classList && m.target.classList.contains('dropdown') && m.target.classList.contains('open')) menuGhost(m.target); })
+    .observe(mbar, { subtree: true, attributes: true, attributeFilter: ['class'] });
   // a disabled button's dots are anchored to the window, not to the button (the emulator, 22 Dec 2026: white dots at the body's x 1 mod 4 on
   // its even rows, 3 mod 4 on its odd ones, whatever the button's place); the pattern's cell starts at its own 0,0, so it is shifted to suit
   let ghostQ = 0;
@@ -2610,8 +2621,16 @@ function markKeys(root) {
 // gets the widest one's. On the emulator (Kickstart 2.04) this gives each box to the pixel: Project 194, Options 136,
 // Ships 167, Galaxy 144, Windows 155 (docs/amiga-skin.md, "The menus on the emulator"). Intuition then puts the key's
 // letter in a cell as wide as the menu's widest key letter and 1 more, at the select box's right end, the glyph 3 pixels
-// before it. The remake measures its own labels (the program's Ships items start as padded placeholders, 167 wide).
+// before it. The Ships items start as padded placeholders (SHIPS_FIRST below), so that box keeps its first width.
 const NUL_ADV = 9; // HoFont 13's default glyph (characters outside 32-255: the table's NUL), kern + space
+// The Ships menu's first labels, which size its box for good (the program relabels those items later, FUN_00102d98 runs once):
+// the German 2.0's menu table (its program, hunk 3, read 25 Dec 2026) and the English 2.1's (texte.pff string 842,
+// assets/skins/amiga/strings-en.json), spaces included. Keyed by the item's Amiga-key; '' is the last item, which has none.
+// Other languages have no original table: there the box is measured from the labels shown.
+const SHIPS_FIRST = {
+  v20de: { G: 'Keine Schiffe da', B: 'Kein Bau hier möglich  ', V: 'Verschrotten      ', '': 'Kein Kampf hier         ' },
+  v21en: { G: 'No Ships             ', B: 'No Building possible ', V: 'Scrap                ', '': 'No Battle here          ' },
+};
 const MCTX = document.createElement('canvas').getContext('2d');
 function sizeMenus(root) {
   for (const dd of root.querySelectorAll('.dropdown')) {
@@ -2624,13 +2643,16 @@ function sizeMenus(root) {
     const adv = (c) => (c === '\0' ? NUL_ADV : MCTX.measureText(c).width / u);
     const TL = (str) => [...str].reduce((a, c) => a + adv(c), 0);
     const key = (b) => { const k = b.querySelector('.am-akey, .mkey'); return k ? k.textContent.trim() : ''; };
-    const label = (b) => [...b.childNodes].filter(n => n.nodeType === 3).map(n => n.textContent).join('').trim();
-    const entry = (b) => '1' + (b.classList.contains('check') ? '^' : '') + (key(b) ? '~' + key(b) : '') + label(b);
+    const shown = (b) => [...b.childNodes].filter(n => n.nodeType === 3).map(n => n.textContent).join('').trim();
+    const keys = items.map(key).join('');
+    const first = keys === 'NLGBV' ? SHIPS_FIRST[(v20() ? 'v20' : 'v21') + lang()] : null;
+    const label = (b, i) => (first && i > 0 && first[key(b)] != null && (key(b) || i === items.length - 1) ? first[key(b)] : shown(b));
+    const entry = (b, i) => '1' + (b.classList.contains('check') ? '^' : '') + (key(b) ? '~' + key(b) : '') + label(b, i);
     let mw = 0, kw = 0;
     items.forEach((b, i) => {
       const chk = b.classList.contains('check'), k = key(b), p = (chk ? 1 : 0) + (k ? 2 : 0);
-      const after = '\0' + (items[i + 1] ? entry(items[i + 1]) : '0');
-      mw = Math.max(mw, (chk ? 16 : 0) + (k ? 32 : 0) + TL(label(b) + after.slice(0, p)));
+      const after = '\0' + (items[i + 1] ? entry(items[i + 1], i + 1) : '0');
+      mw = Math.max(mw, (chk ? 16 : 0) + (k ? 32 : 0) + TL(label(b, i) + after.slice(0, p)));
       if (k) kw = Math.max(kw, TL(k) + 1);
     });
     dd.style.setProperty('--am-mw', String(Math.ceil(mw - 0.01)));

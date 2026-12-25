@@ -51,6 +51,9 @@ The display audit is finished (`node tools/display-audit.js amiga20`: 861 functi
    updating over the night, too"). Split and Join are ported from FUN_00127760 and FUN_00127b7c, and offered as the program offers
    them (FUN_00107198): with two or more people, to the first person only. The batch run (BATCH and FORCE) is `tools/ho-batch.js`.
    The original opened and joined the remake's files and the remake's split matches its own (`docs/game-file-20.md`, "Play by mail").
+6. **Datei > Speichern and Zurücksetzen** (25 Dec 2026): the German 2.0 ghosts both while nothing has changed since the file was
+   opened or saved (the flag at 0x204640); the remake keeps Speichern on. Which actions set the flag needs its eleven functions
+   read first: "The German 2.0's menus with a game open", below.
 
 
 The project's rule is that answers come from the version's own code, so the skin follows the
@@ -394,8 +397,10 @@ and the skin changed to match (the last block of `js/skins/amiga/style.css`; `si
   before the next menu). Every item gets the widest one's. With the English table (texte.pff) this gives each box the
   emulator drew, to the pixel: Project 194, Options 136, Ships 167, Galaxy 144, Windows 155. The program sizes the menus once,
   from its first labels: the Ships items start as placeholders padded with spaces ("No Ships             ") and are relabelled
-  later. The remake measures its own current labels, so its Ships box widens with a long one ("Build Ships at Adhara") where
-  the Amiga's keeps 167.
+  later. ~~The remake measures its own current labels, so its Ships box widens with a long one ("Build Ships at Adhara") where
+  the Amiga's keeps 167.~~ **Done 25 Dec 2026**: `sizeMenus` measures the Ships box from the program's first labels
+  (`SHIPS_FIRST`: the German 2.0's table, read from its program, and texte.pff string 842 for the English 2.1), so it keeps
+  its first width whatever the labels become. Other languages have no original table: there it is measured from the labels shown.
 - **The key's place**: Intuition puts the letter in a cell as wide as the menu's widest key letter and 1 more, at the select
   box's right end, and the glyph 3 pixels before it. So it is 36 pixels from the end in most menus and 38 in Project, whose W
   is 11 wide.
@@ -407,6 +412,27 @@ and the box a row taller at each end; each of the five boxes' edges now on the e
 above). What still differs inside them is which items are ghosted, as the captures had no galaxy open. One oddity seen and not followed:
 with no galaxy open, the emulator drew Close's key letter as a lower-case "w"; Jake's shot 636 (a galaxy open) has "W", as the
 table does.
+
+**The German 2.0's menus with a game open (25 Dec 2026).** DEMARS (`M3.HO!`) open in the German 2.0 on the emulator, each of
+the six menus held open (Datei, Optionen, Schiffe, Galaxis, Fenster, Info; Optionen also with Autospiel under the pointer), the
+remake on the same file. Found and fixed, in both versions (the English 2.1's captures above show the same):
+
+- **The items' text was a row low**: each item's letters start one row below its select box's top, the remake had two. The key
+  letter likewise, and a pixel too far right; the key's glyph was right and stays.
+- **Ghosted items were faded**: `js/os/base.css` gives every disabled button opacity .45, which the menus didn't cancel (the
+  dialogs' buttons did), so a ghosted item was grey instead of black with white dots.
+- **The ghost dots' phase** was the item's, not the screen's: white at the screen's x 1 mod 4 on even rows and 3 mod 4 on odd
+  ones, whatever the menu. `ui.js` now sets it from each ghosted item's place as its menu opens (as it already did for dialog
+  buttons).
+- **Schiffe's width**: above.
+
+After this every pixel below the strip agrees with the emulator in Optionen, Schiffe, Galaxis, Fenster and Info, and in Datei
+all but Speichern: the strip itself differs only by the pointer and the remake's own Befehle and Ho! titles. **Open:** the 2.0
+ghosts Speichern and Zurücksetzen while nothing has changed since the file was opened or saved (`FUN_0010708c`: Datei items 2
+and 3 off while the word at 0x204640 is 0; `FUN_00109fe2`, the save, clears it, and some seventeen places set it, in
+`FUN_00106f24`, `FUN_0011146e`, `FUN_001120d4`, `FUN_00112960`, `FUN_00112d6a`, `FUN_001191f4`, `FUN_00120e12`, `FUN_00121cda`,
+`FUN_00122412`, `FUN_001229ea` and `FUN_00124aa0`). The remake keeps Speichern on, and Zurücksetzen on once Speichern has kept a
+state; which of the remake's actions count as a change needs those functions read first.
 
 ## What is still guessed, and why
 

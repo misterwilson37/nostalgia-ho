@@ -125,7 +125,7 @@ html.amiga .am-sdepth { position: absolute; right: 0; top: 0; width: calc(23 * v
    with BlockPen dots (0x8888 / 0x2222). The separators are the remake's own (the program has none),
    drawn as a GadTools bar label. */
 html.amiga .dropdown { position: absolute; top: calc(14 * var(--v)); left: 0; width: max-content; min-width: 0; padding: 0; background: var(--am-blue); border: calc(1 * var(--v)) solid #fff; border-left-width: calc(2 * var(--u)); border-right-width: calc(2 * var(--u)); box-shadow: none; border-radius: 0; z-index: 30; }
-html.amiga .dropdown button[role=menuitem] { display: flex; align-items: center; width: 100%; text-align: left; padding: 0; height: calc(13 * var(--v)); line-height: calc(13 * var(--v)); border: 0; border-radius: 0; background: none; color: #000; white-space: nowrap; cursor: pointer; position: relative; }
+html.amiga .dropdown button[role=menuitem] { display: flex; align-items: center; width: 100%; text-align: left; padding: 0 0 calc(2 * var(--v)); box-sizing: border-box; height: calc(13 * var(--v)); line-height: calc(13 * var(--v)); border: 0; border-radius: 0; background: none; color: #000; white-space: nowrap; cursor: pointer; position: relative; }
 html.amiga .dropdown button.check { padding-left: calc(16 * var(--u)); }
 html.amiga .dropdown button.check.on::before { content: ''; position: absolute; left: 0; top: calc(2 * var(--v)); width: calc(14 * var(--u)); height: calc(9 * var(--v)); margin: 0; background: var(--am-mcheck) 0 0 / 100% 100% no-repeat; }
 html.amiga .dropdown button.check:not(.on)::before { content: none; }
@@ -135,7 +135,7 @@ html.amiga .dropdown button[role=menuitem]:hover, html.amiga .dropdown button[ro
 html.amiga .dropdown button.check.on:hover::before, html.amiga .dropdown button.check.on:focus-visible::before { background-image: var(--am-mcheckhi); }
 html.amiga .dropdown button:hover .am-akey, html.amiga .dropdown button:focus-visible .am-akey { color: #000; }
 html.amiga .dropdown button:hover .am-akey::before, html.amiga .dropdown button:focus-visible .am-akey::before { background-image: var(--am-akeyhi); }
-html.amiga .dropdown button[role=menuitem]:disabled { cursor: default; background: none; color: #000; }
+html.amiga .dropdown button[role=menuitem]:disabled { cursor: default; background: none; color: #000; opacity: 1; } /* (not js/os/base.css's faded disabled button: Intuition only dots the item) */
 html.amiga .dropdown button[role=menuitem]:disabled::after { content: ''; position: absolute; inset: 0; background: var(--am-mghost) 0 0 / calc(4 * var(--u)) calc(2 * var(--v)) repeat; }
 html.amiga .dropdown hr { border: 0; height: calc(2 * var(--v)); margin: calc(3 * var(--v)) 0 calc(2 * var(--v)); background: #fff; }
 html.amiga .am-popup { position: fixed; z-index: 90; }
@@ -1223,13 +1223,16 @@ html.amiga .dropdown button.check.on:hover::before, html.amiga .dropdown button.
    3 pixels and a cell as wide as the menu's widest key letter and 1 more (--am-kw) end at the select box's right end */
 html.amiga .dropdown button[role=menuitem] { box-sizing: border-box; min-width: calc(var(--am-mw, 0) * var(--u)); }
 html.amiga .dropdown .am-akey, html.amiga .dropdown .mkey { align-self: stretch; align-items: flex-start; padding: 0 0 0 calc(4 * var(--u)); margin: 0 0 0 auto; box-sizing: content-box; width: calc((26 + var(--am-kw, 10)) * var(--u)); flex: none; }
+/* (the letter one row up and a pixel left of where the glyph leaves it, on the same row as the item's text: the German 2.0
+   on the emulator, 25 Dec 2026, and the English 2.1's captures of 22 Dec; the glyph stays) */
+html.amiga .dropdown .am-akey, html.amiga .dropdown .mkey { position: relative; top: calc(-1 * var(--v)); left: calc(-1 * var(--u)); }
+html.amiga .dropdown .am-akey::before, html.amiga .dropdown .mkey::before { position: relative; top: calc(1 * var(--v)); left: calc(1 * var(--u)); }
 html.amiga .dropdown .am-akey::before, html.amiga .dropdown .mkey::before { content: ''; width: calc(23 * var(--u)); height: calc(8 * var(--v)); margin: 0 calc(3 * var(--u)) 0 0; background: var(--am-akey3) 0 0 / 100% 100% no-repeat; }
 html.amiga .dropdown button:hover .am-akey::before, html.amiga .dropdown button:focus-visible .am-akey::before,
 html.amiga .dropdown button:hover .mkey::before, html.amiga .dropdown button:focus-visible .mkey::before { background-image: var(--am-akey3hi); }
 html.amiga .dropdown button[role=menuitem]:disabled:hover .am-akey::before, html.amiga .dropdown button[role=menuitem]:disabled:hover .mkey::before { background-image: var(--am-akey3); }
-html.amiga .dropdown button[role=menuitem]:disabled::after { background: var(--am-mghost3) 0 0 / calc(4 * var(--u)) calc(2 * var(--v)) repeat; }
-/* (the ghost pattern is the screen's: items are 13 rows, so every other item starts it a row later) */
-html.amiga .dropdown button[role=menuitem]:nth-of-type(even):disabled::after { background-position: 0 calc(1 * var(--v)); }
+/* (the ghost pattern is the screen's: ui.js sets --am-gpos from each item's place on the screen as its menu opens) */
+html.amiga .dropdown button[role=menuitem]:disabled::after { background: var(--am-mghost3) var(--am-gpos, 0 0) / calc(4 * var(--u)) calc(2 * var(--v)) repeat; }
 
 /* the program's own string gadgets (kind 6, 0010da68: Rename Ship, Construction, Enter game), as the emulator draws them (22 Dec 2026): a raised
    ring round a recessed one, each a row deep and two pixels wide, 19 rows in all, the text 13 rows high from row 3 and 5 pixels in; while it
